@@ -30,6 +30,7 @@ import { QUARTER, quarterBenches, streetsOnFoot } from '../lojmans/people.js';
 import { BOWL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
+import { STAFF_HOUSES, staffDoors, staffWays, yardBenches, yardStays } from '../staff-quarter.js';
 import { entrances, gatheringDoors } from './entrances.js';
 import { OUT, STAY } from './hours.js';
 import { OUTDOOR_POSTS } from './staff.js';
@@ -68,6 +69,7 @@ const OVER_PAVING = [
 /** What only a few wear on the whole campus, who are told one by one, and on its outer ways alone (`wears`): nobody has it by chance. */
 export const HEADSCARVES = ['headscarf', 'headscarf and trousers'];
 
+const NORTH = QUARTER.within[3]; // z where the north of the staff's quarter begins
 /** The parts of the campus, each with people of its own: the ground they keep to, `[x0, z0, x1, z1]`, how many there are at the busiest hour, and what is theirs alone. */
 const PARTS = [
   {
@@ -108,7 +110,12 @@ const PARTS = [
   },
   DORM_PART,
   SPORTS_PART,
-  QUARTER,
+  // the south of the staff's quarter and the market: some on their way, somebody on a bench, children in the yard with whoever minds them; its north is `QUARTER`'s
+  {
+    ...{ name: 'by the market', within: [22, NORTH, 262, -330], count: 50, who: QUARTER.who },
+    ...{ rings: `${yardStays.rings} ${yardStays.play}`, doors: staffDoors.filter(({ z }) => z > NORTH) },
+  },
+  { ...QUARTER, doors: [...QUARTER.doors, ...staffDoors.filter(({ z }) => z <= NORTH)] },
 ]; // prettier-ignore
 
 const areaOf = line => readMapLine(line),
@@ -116,7 +123,7 @@ const areaOf = line => readMapLine(line),
   isInside = ({ points, box: [x0, x1, z0, z1] }, x, z) => x > x0 && x < x1 && z > z0 && z < z1 && insidePolygon(points, x, z),
   // The recessed entrances and the arcade follow the cut in the ground, beyond the map's outline.
   walls = [
-    ...HOUSES.filter(house => !DORMITORIES.some(plan => plan.name === house.name)).map(({ line }) => areaOf(line)),
+    ...[...HOUSES, ...STAFF_HOUSES].filter(house => !DORMITORIES.some(plan => plan.name === house.name)).map(({ line }) => areaOf(line)),
     ...DORMITORIES.map(plan => groundUnder(plan).points),
   ],
   waters = [WATERS.square, WATERS.bubble, WATERS.channel].map(areaOf),
@@ -126,6 +133,7 @@ const areaOf = line => readMapLine(line),
   roads = ROADS.map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   ways = joinWays([
     ...[...WALKS, ...STEPS, ...OVER_PAVING, ...WAYS_HERE].map(({ line, width }) => ({ line: readMapLine(line), width })),
+    ...staffWays,
     ...streetsOnFoot,
   ]);
 
@@ -303,7 +311,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
         // (the benches of the staff's streets are among what stands there)
         ...outOfViews(staysOn(quarterBenches, within, groundAt)),
         ...clearOf(stands, [
-          ...staysOn(BENCHES, within, groundAt),
+          ...staysOn([...BENCHES, ...yardBenches], within, groundAt),
           ...flightStays(within, flights),
           ...ringStays(rings),
           ...lawnStays(lawns, standing, groundAt),

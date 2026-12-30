@@ -692,15 +692,16 @@ rodMount(into, { at: top.at, holds: 'mirror' });
 microscopeBody(new GeometryBuilder(), { eyes: 1, color: 0x8a6a2c }); // of brass, with one eyepiece
 ```
 
-## An ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; wings on a helm or a standard
+## An ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; a great round relief on a wall; wings on a helm or a standard
 
-`sunburst` of `geometry/props/ornament-parts.js` ([Parts](part.md)). What only pleases the eye: a sunburst, rays round a disc over a rail, to crown a chair's back, a gate or a chest; metal bands round its posts; a small wheel of metal, a token, a badge or a brooch; and a pair of spread wings for a helm, a staff's head or a skull.
+`sunburst` of `geometry/props/ornament-parts.js` ([Parts](part.md)). What only pleases the eye: a sunburst, rays round a disc over a rail, to crown a chair's back, a gate or a chest; metal bands round its posts; a small wheel of metal, a token, a badge or a brooch; a round relief for the wall of a hall; and a pair of spread wings for a helm, a staff's head or a skull.
 
 ```js
-import { sunburst, wheelToken } from 'roamwright/geometry/props/ornament-parts.js';
+import { roundRelief, sunburst, wheelToken } from 'roamwright/geometry/props/ornament-parts.js';
 
 sunburst(into, { wide: 1.4, reach: 0.5, heart: 0x4f8a79 }); // or a row of a recipe: { part: sunburst, on: 'back.crest' }
 wheelToken(into, { wide: 0.11, spokes: 6 }); // it lies flat
+roundRelief(into, { wide: 2.5, blocks: 44 }); // against a wall, and looks to +z
 ```
 
 ## Broken pottery lying about, on a rubbish heap, a ruin or the floor of a kitchen

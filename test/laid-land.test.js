@@ -207,23 +207,23 @@ test('grass is worn where feet have trodden it, and blades grow on grass alone',
   assert.equal(Math.max(...wornBy({}).on), 0, 'without a cover no grass is worn');
 });
 
-test('the page and workers claim each share once, including a failed order and the country put off until later', async () => {
-  const country = { tiles: Array(39), first: 24, buildTile: i => ({ faces: 1, i }) },
+test('the page and workers claim each share once, including a failed order and the plain ones that lie where roads wait', async () => {
+  const country = { tiles: Array(39), first: 24, buildTile: i => ({ faces: 1, i }), buildPlain: i => ({ faces: 1, i }) },
     taken = [],
     requested = [],
     pool = {
-      async run(_, { share, of, isLater }) {
-        requested.push([share, isLater]);
+      async run(_, { share, of, isPlain }) {
+        requested.push([share, isPlain]);
         if (share === 1) throw new Error('worker gone');
         const built = [];
-        for (let i = (isLater ? country.first : 0) + share; i < (isLater ? country.tiles.length : country.first); i += of)
-          built.push(country.buildTile(i));
+        for (let i = (isPlain ? country.first : 0) + share; i < (isPlain ? country.tiles.length : country.first); i += of)
+          built.push({ ...country.buildTile(i), tile: i });
         return built;
       },
     };
-  for (const isLater of [false, true]) {
-    await takeLandTiles(beginLandTiles(pool, 2, isLater), tile => taken.push(tile.i), country);
-    const end = isLater ? country.tiles.length : country.first;
+  for (const isPlain of [false, true]) {
+    await takeLandTiles(beginLandTiles(pool, 2, isPlain), tile => taken.push(tile.i), country);
+    const end = isPlain ? country.tiles.length : country.first;
     assert.deepEqual(
       taken.sort((a, b) => a - b),
       Array.from({ length: end }, (_, i) => i),
@@ -244,6 +244,64 @@ test('an exception taking a worker tile reaches the loading page', async () => {
     ),
     /bad tile/,
   );
+});
+
+// Whether ground is drawn at a place, by some of its faces.
+function isLaidAt(meshes, x, z) {
+  const side = ([ax, az], [bx, bz]) => (bx - ax) * (z - az) - (bz - az) * (x - ax);
+  return meshes.some(({ geometry }) => {
+    const { position } = geometry?.attributes ?? {};
+    for (let k = 0; k < (position?.array.length ?? 0); k += 12) {
+      const corners = [0, 3, 9, 6].map(c => [position.array[k + c], position.array[k + c + 2]]),
+        sides = corners.map((corner, c) => side(corner, corners[(c + 1) % 4]));
+      if ((sides.every(v => v >= 0) || sides.every(v => v <= 0)) && sides.some(v => v)) return true;
+    }
+    return false;
+  });
+}
+
+test('far roads lie plainly till somebody comes near, the nearest are laid first, and before anybody is set down among them', async () => {
+  const heightAt = (x, z) => 4 * Math.sin(x / 90) + 3 * Math.cos(z / 70),
+    road = { line: [[-1000, 10], [1000, 40]], width: 9, surface: 'asphalt', colour: 0x555555, edge: { width: 0.2 } }, // prettier-ignore
+    options = { size: 128, heightAt, round: { size: 2048, cell: 16, fine: 4, later: 200, ways: [road] } },
+    jobs = landJobs(() => options),
+    asked = [],
+    pool = {
+      pooled: () => true,
+      async run(job, input) {
+        if (job === 'land tile') asked.push(input.tile);
+        return jobs[job](input);
+      },
+    },
+    { tiles, first } = layCountry(options),
+    land = await createLaidLand({ parent: new THREE.Group(), breathe: async () => {}, ...options, builders: pool }),
+    wayTo = tile => Math.max(tiles[tile].x0, -tiles[tile].x1),
+    rest = () => new Promise(resolve => setTimeout(resolve, 5));
+  assert.ok(tiles.length - first > 8);
+  for (let x = -1010; x < 1010; x += 37)
+    for (const z of [-300, 9 + x * 0.015, 25 + x * 0.015, 700]) assert.ok(isLaidAt(land.mesh.children, x, z), `bare at ${x}, ${z}`);
+  assert.deepEqual(asked, [], 'nobody is near');
+  const laidIn = land.mesh.children.length;
+  for (let i = 0; i < 12; i++) {
+    land.update(i, null, { x: 60, y: 10, z: 0 }, 0.02);
+    await rest();
+  }
+  assert.ok(asked.length && asked.length < tiles.length - first, 'only those near');
+  assert.ok(asked.every((tile, i) => !i || Math.abs(wayTo(tile)) >= Math.abs(wayTo(asked[i - 1])) - 128 * 2));
+  assert.equal(land.mesh.children.length, laidIn, 'each took the place of a plain one');
+  const sent = asked.length,
+    laying = land.laidBefore({ x: 900, z: 40 });
+  assert.ok(laying);
+  await laying;
+  assert.equal(land.laidBefore({ x: 900, z: 40 }), null, 'all lies there now');
+  assert.ok(asked.length > sent);
+  land.follow({ reach: Infinity });
+  for (let i = 0; i < 40; i++) {
+    land.update(i, null, { x: 60, y: 10, z: 0 }, 0.02);
+    await rest();
+  }
+  assert.equal(new Set(asked).size, tiles.length - first, 'the level that holds nothing back lays all of them');
+  land.dispose();
 });
 
 test('grass tufts clear both flush and raised stonework, even across the edge of a cell', async () => {

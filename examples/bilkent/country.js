@@ -8,6 +8,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildFarFlats } from 'roamwright/geometry/towns/far-flats.js';
 import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 import { HOUSES } from './data/houses.js';
+import { STAFF_ROWS } from './data/staff-houses.js';
 import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods } from './outskirts.js';
 
 /** The campus's own land, metres: laid finely, from the staff quarter down to past the dormitories and out to past their sports ground. Its sides lie on the lines of the coarse land's squares. */
@@ -37,7 +38,7 @@ export const isBeyond = point => isOut(point);
 export const countryAreas = () => [...patches, ...cityAreas()];
 
 /** The same footprints on the map and in the clearings left by the trees. */
-export const outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
+export const outlines = [...[...HOUSES, ...STAFF_ROWS].map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
 /** Whether any of the campus or surrounding houses covers this spot. */
 export const builtAt = insideFootprints(outlines);
 

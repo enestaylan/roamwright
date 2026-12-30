@@ -34,6 +34,13 @@ export const KINDS = {
   willow: { tree: 'willow', forms: 1 },
   locust: { tree: 'locust', forms: 2 },
   plum: { tree: 'plum', forms: 1 },
+  // broad and golden, as the two before UNICEF's house
+  goldenCypress: {
+    tree: 'cypress',
+    forms: 1,
+    whorls: { foot: 0.28, reach: 3.65, pitch: [0.38, 1.02], profile: [0.84, 1, 0.92, 0.74, 0.55, 0.36, 0.1] },
+    greens: [0x6e763a, 0x898c4d, 0x555e30, 0x757e41, 0x626b34],
+  },
   redPlum: { park: 'plum' },
 };
 /** What is no tree, by a name of its own: the engine's plant, how large, and its colours, linear, one of which each takes. */
@@ -495,3 +502,5 @@ export const MEDIAN_LOW = [
 
 /** Bushes among the park trees, and how far in metres to keep other plants from them. */
 export const BUSHES = { juniper: 1.6, privet: 0.9 };
+/** Lawns that no tree of the rows and woods stands on, a line round each: the one before G's ribs, over which the lane looks at the creeper that climbs them. */
+export const TREELESS = ['33.5,66 47,66 47,80 33.5,80'];

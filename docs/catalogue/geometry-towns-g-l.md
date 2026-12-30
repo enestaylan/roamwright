@@ -65,6 +65,22 @@ gabledHall(into, { aside: 48, wide: 12, deep: 16, high: 7, storeys: 2, bells: 2,
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
+## A crash barrier along the outside of a bend, a bank or a bridge
+
+`guardRail` of `geometry/towns/guard-rail.js` ([Parts](part.md)). A guard rail beside a road: a galvanised beam rolled in two waves, on posts of folded steel, over any slope and round any bend, with small red reflectors that a car's lamps find. Fifty metres are some fourteen hundred faces. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+
+const faces = new CityFaces(),
+  { solids } = guardRail(faces, { line: [[0, 0], [30, 0], [50, 8]] }); // the road to its right as the line runs
+scene.add(cityMesh(faces, kit.outside));
+```
+
+**Gives back:** What nobody walks through, for `addHouses`. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+
 ## A dome on a building, with ribs, a drum and windows under it
 
 `builtDomeForm` of `geometry/towns/house-kit-dome.js` ([Parts](part.md)). A house kit's dome over a building: its cap (the surface, and ribs from its foot to its crown where it has them), and the built dome a style asks for: a drum with lights under a collar, the cap laid in gores of sheet or stone or as one shell of glazed tile or limewashed plaster, and a lantern or finial at the crown. A look may make its smaller domes a house's low saucer. Shared by the courtyard house's roof dome (house-kit-courtyard-roof.js), the domed building (house-kit-forms.js) and the round house (house-parts.js's `domeRoof`); a town's far houses read the same form (town-houses.js). Worker-safe.

@@ -23,7 +23,9 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { FOOTING } from '../geometry/premises/plan-rooms.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
-const campus = layCountry(campusGround(laidPlans));
+const campus = layCountry(campusGround(laidPlans)),
+  // It stands by files of its own (examples/bilkent/odeon/) in place of a body, and its doors open on the stone those lay.
+  OF_ITSELF = 'odeon';
 
 test('every file of a building is on the campus, in place of a closed body', () => {
   const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, '')),
@@ -34,7 +36,7 @@ test('every file of a building is on the campus, in place of a closed body', () 
     'and is not on the campus as well',
   );
   assert.deepEqual(placed.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
-  assert.deepEqual(placed.filter(name => !HOUSES.some(({ file }) => file === name)), [], 'with no body in data/houses.js'); // prettier-ignore
+  assert.deepEqual(placed.filter(name => name !== OF_ITSELF && !HOUSES.some(({ file }) => file === name)), [], 'with no body in data/houses.js'); // prettier-ignore
 });
 
 test('the square lies at nought, the terraces over it, and one stands on the ground at every view', () => {
@@ -137,7 +139,7 @@ test('every road is level across, and its kerb stands in the ground on either si
 
 test('the ground comes up to the doors of the buildings one walks into', () => {
   const off = [];
-  for (const plan of plans) {
+  for (const plan of plans.filter(({ name }) => name !== BUILDINGS[OF_ITSELF].default.name)) {
     const { doors, at, y, turn = 0, name } = readBuilding(plan),
       [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     for (const door of doors.filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)) {
@@ -191,7 +193,8 @@ test('no steps of the map run through those a house brings with it', () => {
 });
 
 test('every closed body is a building that can be read, on its own outline', () => {
-  for (const house of HOUSES) {
+  // the school's houses are built whole by `lojmans/school.js`
+  for (const house of HOUSES.filter(({ ofSchool }) => !ofSchool)) {
     const { outline, at } = readBuilding(closedBody(house, campus.heightAt)),
       [first] = readMapLine(house.line);
     assert.ok(outline.length > 2 && Math.hypot(outline[0][0] + at[0] - first[0], outline[0][1] + at[1] - first[1]) < 400, house.name);

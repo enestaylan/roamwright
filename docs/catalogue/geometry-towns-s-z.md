@@ -703,7 +703,7 @@ glow.build(walls, glass);
 
 **Gives back:** `areas` for `layGround`, after those it stands on; `outline` its ground plan; `solids` what holds a walker at its sides and its back, for `addHouses`; `build` adds the sides and the back; `seats({ taken, seed, from, ways, doing })` tells who sits on its steps, for `createOpenWalkers`: the share of its places taken, by parties, from which step up; how often each way to sit is met (`ground`, `cross`) and what they do there (`phone`, `chat`, `eat`, `drink` ..., '' for nothing). **Shown by:** [bilkent/dorms/sports-ground.js](../../examples/bilkent/dorms/sports-ground.js), [times-square/ground.js](../../examples/times-square/ground.js).
 
-## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins or a roof over parked cars, for a street, a square, a park or a campus
+## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, for a street, a yard, a square, a park or a campus
 
 `buildFitting` of `geometry/towns/street-fittings.js` ([Groups and places](place.md)). What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards, hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. `says what stands where, {@link buildFitting` makes it of faces. Worker-safe.
 
@@ -1330,6 +1330,23 @@ buildGarland(faces, { from: [0, 0.95, 4], to: [2, 0.95, 4], hangs: 'none', sag: 
 ```
 
 **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [istanbul-today/square.js](../../examples/istanbul-today/square.js).
+
+## Swings, a slide, washing lines or a sandpit for a yard, a park or a school
+
+`YARD_FITTINGS` of `geometry/towns/yard-fittings.js` ([Parts](part.md)). What stands in the yard between houses of flats: a frame of swings, a slide with its ladder, a seesaw, a duck on a spring, a sandpit within boards, posts with lines of washing, a beam to beat carpets on. `buildFitting` (street-fittings.js) makes each by its name. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { YARD_FITTINGS } from 'roamwright/geometry/towns/yard-fittings.js';
+
+const faces = new CityFaces();
+Object.keys(YARD_FITTINGS); // every kind there is
+buildFitting(faces, { kind: 'swings', seats: 2, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+buildFitting(faces, { kind: 'slide', colour: 0xc8402c, x: 6, y: 0, z: 1, ax: 0, az: 1, pick: 0.6 });
+```
+
+**In `YARD_FITTINGS`:** `swings`, `slide`, `seesaw`, `rider`, `sandpit`, `clothesLines`, `stairDoor`, `speedHump`, `nameBoard`, `carpetBeam`.
 
 ## The city beyond a quarter: a skyline of towers on a grid, with the known ones in their places
 

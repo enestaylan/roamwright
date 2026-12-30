@@ -63,7 +63,7 @@ export const sportsHall = shellPlan({
     // to the west small ones by the corner, and to the north along the upper floor; below, where the hill falls away, a row of piers with shade behind them
     { near: [-28.6, -38.5], storeys: [0, 1], windows: { ...PANE, width: 0.9, at: [30.6, 32.8, 35, 37.2] } },
     { near: [-28.6, -38.5], storeys: [-1], windows: { ...LOGGIA, at: [2.6, 5.8, 9, 12.2, 15.4, 18.6, 21.8] } },
-    { near: [0, -59.1], storeys: [1], windows: { ...PANE, width: 1.2, at: [3, 7.6, 12.2, 16.8, { u: 28.6, width: 8.6, sill: 0.3, head: 3.8, panes: [6, 2] }, 40.4, 45, 49.6, 54.2] } },
+    { near: [0, -59.1], storeys: [1], windows: { ...PANE, width: 1.2, at: [3, 7.6, 12.2, 16.8, { at: 28.6, width: 8.6, sill: 0.3, head: 3.8, panes: [6, 2] }, 40.4, 45, 49.6, 54.2] } },
     { near: [0, -59.1], storeys: [-1], windows: { ...LOGGIA, at: [32, 35.4, 38.8, 42.2, 45.6, 49, 52.4, 55.2] } },
   ], // prettier-ignore
   roof: {

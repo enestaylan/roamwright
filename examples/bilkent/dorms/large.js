@@ -28,19 +28,19 @@ const LEVELS = [3.4, 3, 3, 3, 3],
 // Where the windows of a wall stand: a gable has three, two and its stair; a long wall twos and now and then a three; a short one two or a stair.
 function windowsOf(long, isLeft) {
   if (long < 2.4) return null;
-  if (long < 3.4) return [{ u: long / 2, ...STAIR }];
-  if (long < 6.5) return [{ u: long / 2, group: 2 }];
-  if (long < 9.5) return [0.26, 0.74].map(share => ({ u: long * share, group: 2 }));
+  if (long < 3.4) return [{ at: long / 2, ...STAIR }];
+  if (long < 6.5) return [{ at: long / 2, group: 2 }];
+  if (long < 9.5) return [0.26, 0.74].map(share => ({ at: long * share, group: 2 }));
   if (long < 20) {
     const from = [
-      { u: long * 0.24, group: 3 },
-      { u: long * 0.58, group: 2 },
-      { u: long * 0.84, ...STAIR },
+      { at: long * 0.24, group: 3 },
+      { at: long * 0.58, group: 2 },
+      { at: long * 0.84, ...STAIR },
     ];
-    return isLeft ? from.map(({ u, ...row }) => ({ ...row, u: long - u })) : from;
+    return isLeft ? from.map(({ at: u, ...row }) => ({ ...row, at: long - u })) : from;
   }
   const many = Math.round(long / 4.5);
-  return Array.from({ length: many }, (_, i) => ({ u: ((i + 0.5) * long) / many, group: i % 4 === 1 ? 3 : 2 }));
+  return Array.from({ length: many }, (_, i) => ({ at: ((i + 0.5) * long) / many, group: i % 4 === 1 ? 3 : 2 }));
 }
 
 const large = ({ outline, parts, doors, wall = PANEL, blind = [], pipes = 14, own = [], around, ...told }) => {
@@ -103,7 +103,7 @@ const RAIL = { at: [0.04, 0.96], thick: 0.045, bars: 1, colour: 0x2a2c2d },
 const grilles = (outline, { door }) =>
   wallsOf(outline).flatMap(({ long }, i) => {
     const wall = wallOf(outline[i], outline[(i + 1) % outline.length]);
-    return (windowsOf(long, i % 2 === 1) ?? []).flatMap(({ u, group = 1, width }) => {
+    return (windowsOf(long, i % 2 === 1) ?? []).flatMap(({ at: u, group = 1, width }) => {
       if (width) return [];
       const place = wall.place(u);
       return Math.hypot(place[0] - door[0], place[1] - door[1]) < 5.4 ? [] : [{ thing: 'windowGrille', wide: group * (WINDOW.width + WINDOW.gap) + 0.12, high: 1.6, y: WINDOW.sill - 0.1, places: [place] }]; // prettier-ignore
@@ -155,7 +155,7 @@ export const yurt77 = large({
   ...{ name: '77. Yurt', at: [-256.6, 548], turn: 0.0589, y: 35.45 },
   outline: AROUND_77,
   parts: [box(-7.5, 40, -20.7, -0.5), box(35.7, 56.5, -66.1, 3.9)],
-  own: [{ near: ROAD, at: [{ u: 1.1 }, { u: 4.1, group: 2 }, { u: 7.1 }] }], // prettier-ignore
+  own: [{ near: ROAD, at: [{ at: 1.1 }, { at: 4.1, group: 2 }, { at: 7.1 }] }], // prettier-ignore
   doors: [{ at: ROAD, wide: 4.2, high: 2.55 }, { at: LAWN, wide: 1.8, high: 2.4 }], // prettier-ignore
   blind: [[55.4, -0.2], ROAD, [18, 0]], // prettier-ignore
   around: {

@@ -10,9 +10,11 @@ import { isPlayedOn } from './dorms/sports-ground.js';
 import { LAID } from './data/furniture.js';
 import { avenueLamps, junctionPosts } from './center/roadside.js';
 import { builtAt, outlines } from './country.js';
+import { creepersOnWalls } from './creepers.js';
 import { furniture } from './furnished.js';
 import { crossings, doorsOfCampus } from './ground.js';
 import { isOdeon } from './odeon/figures.js';
+import { gardenShrubs, yardPlaces } from './staff-quarter.js';
 import { SLOPE_SHEDS } from './lojmans/slope.js';
 import { PLAY_CLEAR } from './lojmans/playground.js';
 import { quarterPlants } from './lojmans/wood.js';
@@ -45,15 +47,15 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z) && !isPlayedO
  * @param {(x: number, z: number) => string} land.surfaceAt What it is of.
  * @param {(x: number, z: number) => number} land.groundAt Its height, metres.
  * @param {object[]} roads The roads of `campusGround`, between which the wood of the staff's quarter stands.
- * @returns {{ furnished: object[], trees: Float32Array, pits: object[], low: object[], solids: object[], blocks: { x: number, z: number, r: number }[] }} `furnished`: rows for `buildInSquares`, and `solids` what of
- *   them bars the way; `trees`, `pits` and `low` as `plantedPlaces` tells them; `blocks`: all of it as `createPlacePeople` takes it.
+ * @returns {{ furnished: object[], trees: Float32Array, pits: object[], low: object[], climbing: object[], solids: object[], blocks: { x: number, z: number, r: number }[] }} `furnished`: rows for `buildInSquares`, and `solids` what of
+ *   them bars the way; `trees`, `pits` and `low` as `plantedPlaces` tells them; `climbing`: what grows on the walls, as `low`; `blocks`: all of it as `createPlacePeople` takes it.
  */
 export function standingOn({ surfaceAt, groundAt }, roads) {
   const known = [...ROUNDED, ...avenueLamps(() => 0), ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
     isSoft = (x, z) => !isOdeon(x, z) && !HARD.has(surfaceAt(x, z)),
     isOpen = (x, z) => isOutside(x, z) && !isPlayedOn(x, z) && isSoft(x, z),
     crossed = crossings(),
-    furnished = furniture({ standing: known, crossings: crossed, isFree: isOpen }),
+    furnished = furniture({ standing: [...known, ...yardPlaces], crossings: crossed, isFree: isOpen }),
     clear = [
       ...[...furnished, ...known].map(({ x, z }) => ({ x, z, r: 2 })),
       ...BENCHES.map(({ x, z }) => ({ x, z, r: 2.3 })), // no bough in the lap of who sits there
@@ -61,12 +63,14 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
     ],
     more = quarterPlants({ isSoft, roads, houses: [...outlines, ...BARE], things: clear }),
-    { trees, pits, low } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more }),
+    { trees, pits, low: planted } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more }),
+    low = [...planted, ...gardenShrubs(groundAt, isOpen)],
     solids = solidsOfRows(furnished, { heightAt: groundAt }),
     rounds = (rows, numbers, r) =>
       Array.from({ length: rows.length / numbers }, (_, i) => ({ x: rows[i * numbers], z: rows[i * numbers + 2], r }));
   return {
     ...{ furnished, trees, pits, low, solids },
+    climbing: creepersOnWalls(groundAt, SEED),
     blocks: [
       ...rounds(trees, TREE_NUMBERS, TRUNK),
       ...known.slice(ROUNDED.length).map(({ x, z }) => ({ x, z, r: POST })),

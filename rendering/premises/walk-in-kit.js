@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { createRoomMirror } from '../materials/room-mirror.js';
 import { createIndoorKit } from '../rooms/indoor-kit.js';
-import { createRoomLightRuntime, updateRoomLight } from '../rooms/room-light.js';
+import { createRoomLightRuntime, lampsOpen, updateRoomLight } from '../rooms/room-light.js';
 import { footShadeMaterial } from '../shadows/foot-shades.js';
 import { cityGlassUniforms, createCityGlass } from '../towns/city-glass.js';
 import { createSharedTurns } from '../../runtime/frames/shared-turns.js';
@@ -32,6 +32,8 @@ export const FURNITURE_STUFFS = Object.freeze({
 const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass shows: by day it mirrors the sky, by night one sees a lit hall through it
   TINTED = { vertexColors: true, roughness: 0.05, metalness: 0.35, transparent: true, opacity: COATED.day, depthWrite: false }, // glass coated against the sun: a fifth of the light comes through
   CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false },
+  BURNS = 3, // how bright a lamp's glass is, times white, and
+  OUT = 0.62, // by day, when the lamp is out
   NO_STREET = -1e4, // the height of the street whose mud splashes a wall's foot: far under every room
   LAMP_TINT = [1, 0.9, 0.76], // of the lamps of `ROOM_LAMPS`, linear
   NOWHERE = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 };
@@ -84,7 +86,8 @@ export function createWalkInKit({
     ),
     clear = new THREE.MeshStandardMaterial(CLEAR),
     tinted = new THREE.MeshStandardMaterial(TINTED),
-    flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }),
+    flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(BURNS, BURNS, BURNS) }),
+    flameOpen = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(BURNS, BURNS, BURNS) }), // of a lamp out of doors, which is out by day
     footShade = footShadeMaterial(),
     outside = createCityMaterial(uniforms),
     painted = createCityGlass(glass),
@@ -101,15 +104,18 @@ export function createWalkInKit({
     turns: createSharedTurns(), // all rooms that are being built take of a frame together what one may
     bakeWorker: workers ? (input, transfer) => workers.run('room light', input, transfer) : undefined,
     furnisher: workers ? input => workers.run('room furniture', input) : undefined,
-    inside: { ...indoors.materials, clear, tinted, flame, footShade },
+    inside: { ...indoors.materials, clear, tinted, flame, flameOpen, footShade },
     lampLight,
     update(dt, sky) {
       updateRoomLight(light, dt, sky);
       lampLight.setRGB(...LAMP_TINT).multiplyScalar(indoors.uniforms.uLampGlow.value);
+      const lit = lampsOpen(sky.day);
+      flameOpen.color.setScalar(OUT * sky.day + (BURNS - OUT * sky.day) * lit);
       tinted.opacity = COATED.night + (COATED.day - COATED.night) * sky.day;
     },
     dispose() {
-      for (const material of [outside, painted, clear, tinted, flame, footShade, ...Object.values(indoors.materials)]) material.dispose();
+      for (const material of [outside, painted, clear, tinted, flame, flameOpen, footShade, ...Object.values(indoors.materials)])
+        material.dispose();
       stock?.dispose();
     },
   };

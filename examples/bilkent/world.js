@@ -39,9 +39,11 @@ import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, laidPlans, plans } from './buildings.js';
 import { buildQuarters, outlines } from './country.js';
+import { LABELS } from './data/groceries.js';
 import { showQuarter } from './lojmans/show.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
@@ -53,6 +55,7 @@ import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
 import { HABITS, lights } from './life/roads.js';
 import { BAYS, BY_ROADS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
+import { buildYards } from './staff-quarter.js';
 import { HARD, SEED, clearOfTrees, isGrown, standingOn } from './standing.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
@@ -101,11 +104,13 @@ const NIGHT = {
 
 function build(world) {
   const { worldGroup: group, spaces, land } = world,
-    premises = standWorldPremises(world, { plans, awake }),
+    premises = standWorldPremises(world, { plans, awake, kit: { stock: createGoodsStock({ labels: LABELS }) } }),
     { kit } = premises,
     faces = new CityFaces(),
     { lamps, junctions, solids } = buildThings(faces, land.groundAt, land.bareAt),
     lampsOfLights = createSignalLamps({ items: junctions, signals: lights }),
+    yards = new CityFaces(),
+    fenced = buildYards(yards, land.groundAt),
     outskirts = new CityFaces(),
     sports = new CityFaces(),
     playing = buildSportsGround(sports, land.groundAt),
@@ -118,7 +123,12 @@ function build(world) {
   garden.stand();
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
   lampsOfLights.update(0);
-  group.add(lampsOfLights.mesh, cityMesh(faces, kit.outside), Object.assign(cityMesh(sports, kit.outside), { name: 'sports ground' }));
+  group.add(
+    lampsOfLights.mesh,
+    cityMesh(faces, kit.outside),
+    cityMesh(yards, kit.outside),
+    Object.assign(cityMesh(sports, kit.outside), { name: 'sports ground' }),
+  );
   for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
     group.add(Object.assign(cityMesh(square, kit.outside), { name: 'furniture' }));
   buildQuarters(outskirts, land.groundAt);
@@ -155,7 +165,9 @@ function build(world) {
     shape: world.workers.run('statue shape', { name: 'founder' }),
   });
   group.add(statue.group);
-  addHouses(spaces, [...solids, ...playing.solids, ...quarter.solids, ...statue.solids, ...standing.solids], { room: 0.2 });
+  addHouses(spaces, [...solids, ...playing.solids, ...quarter.solids, ...fenced.solids, ...statue.solids, ...standing.solids], {
+    room: 0.2,
+  });
   // the library is not walked into yet, but it is lit till late
   const lit = [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(({ name }) => name.startsWith('Kütüphane'))],
     fronts = lit.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),

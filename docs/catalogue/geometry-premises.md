@@ -38,7 +38,7 @@ building.rooms.map(room => room.name); // ['hall']
 building.doors[0].b; // null: it leads out of doors
 ```
 
-**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops` (`stopsOf`). **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/dorms/life.js](../../examples/bilkent/dorms/life.js).
+**Gives back:** All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`, its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors), the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops` (`stopsOf`). **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/creepers.js](../../examples/bilkent/creepers.js).
 
 **Made of:**
 
@@ -143,6 +143,22 @@ const rails = joinRails([{ from: [0, 0], to: [4, 0], y: 3 }, { from: [4, 0], to:
 
 **Gives back:** `line`, `y`. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
 
+## A gabled porch before a shop, a station or a village hall
+
+`layGablePorch` of `geometry/premises/gable-porch.js` ([Parts](part.md)). A porch under a gable: two slopes of sheet or tiles on a frame of square box beams, its front open but for the two sloping beams, the one across under them, and upright bars or slats parallel to the roof. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layGablePorch } from 'roamwright/geometry/premises/gable-porch.js';
+
+const faces = new CityFaces(),
+  porch = layGablePorch({ from: [4, 11], to: [4, 0], deep: 4, under: 3, rise: 1.8, colour: 0xe0a91f });
+porch.build(faces);
+porch.name; // the middle of the beam across, where letters stand
+```
+
+**Gives back:** `name` is `[x, y, z]`.
+
 ## A garden wall with a gate, a screen of stone with square openings, a loggia's back wall
 
 `thickWall` of `geometry/premises/thick-wall.js` ([Parts](part.md)). A wall that stands free with holes one sees through and doors one goes through: both its faces, its top, its ends and the sides of its holes, and what of it bars the way. Worker-safe.
@@ -156,6 +172,21 @@ const faces = new CityFaces().use(SURFACE.stone, [0.6, 0.55, 0.45], 0.4),
 ```
 
 **Gives back:** For `createPrismField`. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
+
+## A hipped roof of tiles over any convex outline, with caps on its hips and chimneys
+
+`pitchRoof` of `geometry/premises/pitched-roof.js` ([Parts](part.md)). The roof of a building that slopes in from every side of its outline, with its edge, what is seen from under it, the capping tiles along its hips and its ridge, and its chimneys. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildChimneys, pitchRoof } from 'roamwright/geometry/premises/pitched-roof.js';
+
+const faces = new CityFaces(),
+  roof = { kind: 'pitched', slope: 0.5, eave: 0.6, surface: 'pantiles', colour: 0xa9573c, chimneys: 2 },
+  outline = [[0, 0], [0, 9], [16, 9], [16, 0]];
+pitchRoof(faces, outline, { top: 6, roof, within: outline });
+buildChimneys(faces, { top: 6, roof, pieces: [outline] });
+```
 
 ## A house among others of which only the entrance hall is worth walking into
 
@@ -175,6 +206,23 @@ const plan = hallOnlyPlan({
 ```
 
 **Gives back:** A plan, as `readBuilding` takes it. **Shown by:** [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js), [bilkent/buildings/nanotam.js](../../examples/bilkent/buildings/nanotam.js).
+
+## A house whose walls lie under creeper, up to the eaves and round its windows
+
+`coverFronts` of `geometry/premises/covered-fronts.js` ([Parts](part.md)). Where ivy and creeper cover the walls of a house: along the walls it is told of it climbs from the ground in tongues that broaden as they rise and run together, up to the eaves or over them, round the corners, thick in its middle and thin at its rim, with bare stems where it has died back, and leaves its windows and doors free. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { coverFronts } from 'roamwright/geometry/premises/covered-fronts.js';
+import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
+import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
+
+const plan = { name: 'hall', outline: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [9, 0] }] } }, { height: 3.4, rooms: { name: 'loft' } }] };
+const beds = coverFronts(readBuilding(plan), [{ along: [[0, 0], [0, 12]], full: 1 }], { groundAt: () => 0 });
+createPlantBeds({ material: createSmallPlants().shrubBatchMaterial }).standRows(scene, beds);
+```
+
+**Gives back:** Beds for `createPlantBeds`: patches of `WALL_COVERS` (geometry/plants/wall-cover-kinds.js) by kind, each row `[x, y, z, size, turn, red, green, blue]`. **Shown by:** [bilkent/creepers.js](../../examples/bilkent/creepers.js).
 
 ## A ledge, an eave or a base that goes round a corner
 
@@ -483,6 +531,20 @@ theatre.seats[0]; // { x, y, z, yaw }: where one sits, looking at the middle
 ```
 
 **Gives back:** `rows` from the lowest up, `y` what one stands on; `top` where the highest thing ends outward and the level there; `solids` for `createPrismField`. **Shown by:** [bilkent/odeon/figures.js](../../examples/bilkent/odeon/figures.js).
+
+## Balconies and loggias on the front of a house of flats told as data, some glazed in, lived in
+
+`balconyPlaces` of `geometry/premises/front-balconies.js` ([Parts](part.md)). The balconies of a building told by its plan: where they are along a front, the glass doors that lead onto them, and what stands out of the wall there: the slab, its parapet or rail, cheeks to both sides that make a shaded loggia of it, and what those who live there keep on it. The make of a rail and the things on it are the town's (`buildBalcony`). Worker-safe.
+
+```js
+import { balconyPlaces } from 'roamwright/geometry/premises/front-balconies.js';
+
+// one storey over another from the first floor up, as `balconies` of a front (`planFront`, `buildFront`) has them
+const balconies = { every: 8, wide: 5, kinds: 'solid', things: { washing: 0.4, plants: 0.5 } };
+balconyPlaces(balconies, { length: 24, levels: [0, 3, 6, 9] }).length; // 6
+```
+
+**Gives back:** `storey` is counted from the lowest cellar, as in a hole.
 
 ## Daylight from above in a room under a flat roof
 

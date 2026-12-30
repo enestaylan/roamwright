@@ -45,7 +45,7 @@ const PLATE = { inset: 0.45, deep: 0.6, wide: 1.5, colour: 0xd9a520, surface: 't
  * @typedef {object} RoadMark
  * @property {number[][]} line `[x, z]` points, metres: the middle of the lane or the road, or, for bars, from kerb to kerb. Repeat the first point at the end for a closed loop.
  * @property {number[]} [at=[0]] How far to the right of it each line is painted, as one goes along it.
- * @property {number} [width] How broad each is. @property {number[]} [dash] Metres painted and metres left out; whole if not given.
+ * @property {number} [width] How broad each is. @property {number[]} [dash] Metres painted and metres left out; whole if not given. @property {number} [least] Metres of a stroke or of a dash's rest that is still painted.
  * @property {number[]} [ends=[0, 0]] Metres left out at its two ends.
  * @property {number[][]} [gaps] Intervals `[from, to]` in metres along the centre line where longitudinal paint stops. Dashes start again beyond each gap.
  * @property {{ long: number, wide: number, gap: number }} [bars] A crossing in place of lines: bars `long` metres across the way of those who cross, each `wide`, with `gap` between.
@@ -264,7 +264,20 @@ function onOffset(line, own, distance) {
  */
 export function roadMarks(rows) {
   return rows.flatMap(
-    ({ line, at = [0], width = ROAD_MARK.width, dash = null, ends = [0, 0], gaps = [], bars, plates, hump, rise, ...more }) => {
+    ({
+      line,
+      at = [0],
+      width = ROAD_MARK.width,
+      dash = null,
+      least = LEAST,
+      ends = [0, 0],
+      gaps = [],
+      bars,
+      plates,
+      hump,
+      rise,
+      ...more
+    }) => {
       const { surface, colour, wear, y, under, seed, follows = surface === 'tactile' } = { ...ROAD_MARK, ...more },
         look = { surface, colour, wear, group: 'marks', ...(y !== undefined && { y }), ...(rise !== undefined && { rise }) };
       if (surface === 'marking' && under !== undefined) look.seed = markSeed(under);
@@ -279,7 +292,7 @@ export function roadMarks(rows) {
           areas = [];
         let start = ends[0];
         function draw(to) {
-          for (let from = start; from < to - LEAST; from += paint + gap)
+          for (let from = start; from < to - least; from += paint + gap)
             areas.push({
               ...look,
               line: stretch(own, from, Math.min(to, from + paint)),

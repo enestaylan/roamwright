@@ -16,6 +16,7 @@ import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS 
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { MIDDLES } from './data/avenue.js';
 import { PARKING, ROADS } from './data/map.js';
+import { STAFF_ROWS } from './data/staff-houses.js';
 import { WAYS_HERE } from './coffee-house/grounds.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
 import { KERBS } from './data/worked.js';
@@ -25,6 +26,7 @@ import { isTennis } from './lojmans/courts.js';
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
 export const MADE = new Set([
   ...WAYS_HERE,
+  ...STAFF_ROWS.map(({ way }) => way), // `staff-quarter.js` has the staff's houses
   // The divided road from the gate to the eastern drive, and the links across it.
   204495341,
   1537412234,

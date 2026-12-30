@@ -127,11 +127,12 @@ export const framedPicture = definePart(
     thick: [0.03, 0.004, 0.3, 'm'],
     mount: [0.07, 0, 0.5, 'm'], // the card round the picture
     shows: [['fields', 'sketch', 'land', 'poster']],
+    titles: [null], // of studies, where it shows one
     paper: [0xf3f0e6],
     inks: [PALETTES], // the colours of one, or several lists of them of which its seed picks one
   },
   (into, own) => {
-    const { wide, high, frame, of, broad, thick, mount, shows, paper, inks, detail } = own;
+    const { wide, high, frame, of, broad, thick, mount, shows, titles, paper, inks, detail } = own;
     within(
       into,
       'cloth',
@@ -158,7 +159,7 @@ export const framedPicture = definePart(
       ...sheet,
       at: standAt(own, [0, -sheet.high / 2, thick * 0.66]).at,
       bone: own.bone,
-      shows,
+      ...{ shows, titles },
       paper,
       inks,
       curls: 0,

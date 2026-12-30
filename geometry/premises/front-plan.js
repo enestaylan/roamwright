@@ -15,11 +15,13 @@
  * @module
  */
 
+import { balconyDoors, balconyPlaces } from './front-balconies.js';
+
 /**
  * @typedef {object} FrontWindows
  * @property {number} [every=3] Metres from one group to the next.
- * @property {(number | object)[]} [at] In place of that, the middle of each group, metres from the wall's left end as seen from outside; or `{ u, ... }`, that middle with whatever these windows have
- *   otherwise than the rest: `{ u: 4.2, group: 3 }`, `{ u: 9, width: 1.8, sill: 0.1 }`.
+ * @property {(number | object)[]} [at] In place of that, the middle of each group, metres from the wall's left end as seen from outside; one that differs from the others is told as `{ at, width, sill, ... }`,
+ *   with whatever of these words it has of its own.
  * @property {number} [width=1.2] Of one window.
  * @property {number} [group=1] How many stand together.
  * @property {number} [gap=0.3] Metres between two of a group.
@@ -34,9 +36,9 @@
  * @property {{ surface?: string, colour: number }} [over] And one over it.
  * @property {{ out: number, high?: number, colour?: number }} [hood] A ledge over it.
  * @property {{ out?: number, high?: number, colour?: number }} [ledge] The slab of its sill, that throws the rain off the wall.
+ * @property {number} [stain=0] How dark the rain has run down the wall under it, 0 to 1; no two alike.
  * @property {{ at: number[], width?: number, sill?: number, head?: number, colour?: number }} [slits] Narrow blind strips of dark stone or glass in the wall beside it: `at`, the middle of each,
  *   metres from the window's own, less than 0 to its left; `sill` and `head` over the floor, the window's own unless told. One that would run into a window, a door or a corner is left out.
- * @property {number} [stain=0] How dark the rain has run down the wall under it, 0 to 1; no two alike.
  */
 
 /** What a front has that does not say. */
@@ -71,17 +73,18 @@ export function frontWith(front, more = {}) {
 /**
  * Plans the holes of one wall.
  *
- * @param {object} front What it says, over {@link FRONT_DEFAULTS}: `wall`, `margin`, `windows` ({@link FrontWindows}, or null for none), and `storeys`, a list of
+ * @param {object} front What it says, over {@link FRONT_DEFAULTS}: `wall`, `margin`, `windows` ({@link FrontWindows}, or null for none), `balconies` (`FrontBalconies`), whose doors are among the holes, and `storeys`, a list of
  *   what a storey says otherwise, the lowest first; a storey that says `null` has no windows.
  * @param {object} wall
  * @param {number} wall.length Metres.
  * @param {number[]} wall.levels The height of each floor and, last, of the wall's top.
  * @param {number} [wall.lowest=0] How many of the storeys are cellars: `front.storeys` counts from the first over them.
+ * @param {number} [wall.ground] The same for its balconies, where `front.storeys` tells of the cellars too.
  * @param {{ u: number, storey: number, width: number, high: number }[]} [wall.doors=[]] Doors in it, `u` metres along it their middle; no window stands in their way.
  * @param {(u: number, storey: number) => boolean} [wall.isOpen] Whether a window may be here: false where the ground stands against the wall.
  * @returns {object[]} From left to right by storeys: `{ u0, u1, v0, v1, storey, kind: 'window' | 'door', ... }` with what the window or the door says of itself.
  */
-export function planFront(front, { length, levels, lowest = 0, doors = [], isOpen = () => true }) {
+export function planFront(front, { length, levels, lowest = 0, ground = lowest, doors = [], isOpen = () => true }) {
   const whole = frontWith({ ...FRONT_DEFAULTS, wall: { ...FRONT_DEFAULTS.wall }, windows: FRONT_DEFAULTS.windows }, front),
     holes = doors.map(door => ({
       ...door,
@@ -93,33 +96,26 @@ export function planFront(front, { length, levels, lowest = 0, doors = [], isOpe
     })),
     taken = (u0, u1, v0, v1) =>
       holes.some(hole => hole.kind === 'door' && hole.u0 < u1 + 0.2 && hole.u1 > u0 - 0.2 && hole.v0 < v1 && hole.v1 > v0);
+  const balconies = balconyPlaces(front.balconies, { length, levels, lowest: ground }).filter(
+    ({ u0, u1, storey }) => !taken(u0, u1, levels[storey], levels[storey] + 2.4) && isOpen((u0 + u1) / 2, storey),
+  );
+  holes.push(...balconyDoors(front.balconies, balconies, levels, whole.windows));
   for (let storey = 0; storey + 1 < levels.length; storey++) {
     const own = front.storeys?.[storey - lowest];
     if (own === null || (storey < lowest && own === undefined && !front.cellar)) continue;
     const here = frontWith(whole, storey < lowest ? front.cellar : own),
       { windows, margin } = here;
     if (!windows) continue;
-    const { every, width, group, gap, sill, head, span, band } = windows,
-      room = length - margin * 2,
-      foot = levels[storey] + sill,
-      top = levels[Math.min(levels.length - 2, storey + span - 1)] + head;
+    const { every, width, group, gap, band } = windows,
+      room = length - margin * 2;
     if (room < Math.min(width, 0.5)) continue;
-    const add = (u0, u1, own = windows, v0 = foot, v1 = top) => {
-      if (u1 - u0 < 0.25 || taken(u0, u1, v0, v1) || !isOpen((u0 + u1) / 2, storey)) return;
-      holes.push({ ...own, kind: 'window', u0, u1, v0, v1, storey });
+    const add = (u0, u1, words = windows) => {
+      const foot = levels[storey] + words.sill,
+        top = levels[Math.min(levels.length - 2, storey + words.span - 1)] + words.head;
+      if (u1 - u0 < 0.25 || taken(u0, u1, foot, top) || !isOpen((u0 + u1) / 2, storey)) return;
+      if (balconies.some(at => at.storey === storey && at.u0 < u1 + 0.1 && at.u1 > u0 - 0.1)) return;
+      holes.push({ ...words, kind: 'window', u0, u1, v0: foot, v1: top, storey });
     };
-    if (windows.at) {
-      for (const told of windows.at) {
-        const { u, ...own } = typeof told === 'number' ? { u: told, ...windows } : { ...windows, ...told },
-          step = own.width + own.gap,
-          last = levels[Math.min(levels.length - 2, storey + own.span - 1)];
-        for (let k = 0; k < own.group; k++) {
-          const middle = u + (k - (own.group - 1) / 2) * step;
-          add(middle - own.width / 2, middle + own.width / 2, own, levels[storey] + own.sill, last + own.head);
-        }
-      }
-      continue;
-    }
     if (band) {
       const count = Math.max(1, Math.round(room / every));
       for (let i = 0; i < count; i++) add(margin + (room * i) / count + 0.04, margin + (room * (i + 1)) / count - 0.04);
@@ -128,15 +124,19 @@ export function planFront(front, { length, levels, lowest = 0, doors = [], isOpe
     const wide = group * width + (group - 1) * gap,
       count = Math.max(1, Math.floor((room - wide) / every) + 1),
       begins = length / 2 - ((count - 1) * every) / 2;
-    if (wide > room + 0.01) {
+    if (!windows.at && wide > room + 0.01) {
       add((length - Math.min(room, width)) / 2, (length + Math.min(room, width)) / 2);
       continue;
     }
-    for (let i = 0; i < count; i++)
-      for (let k = 0; k < group; k++) {
-        const u0 = begins + i * every - wide / 2 + k * (width + gap);
-        add(u0, u0 + width);
+    for (const place of windows.at ?? Array.from({ length: count }, (_, i) => begins + i * every)) {
+      const { at, ...own } = typeof place === 'number' ? { at: place } : place,
+        words = { ...windows, ...own },
+        from = at - (words.group * words.width + (words.group - 1) * words.gap) / 2;
+      for (let k = 0; k < words.group; k++) {
+        const u0 = from + k * (words.width + words.gap);
+        add(u0, u0 + words.width, words);
       }
+    }
   }
   // a storey skipped by the windows of the one below has none of its own
   return holes

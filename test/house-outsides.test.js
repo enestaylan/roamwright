@@ -42,7 +42,7 @@ test('bays are cut back into a wall and stand out of it, and say where their wal
 
 test('a window told by its place may have a breadth, a sill and a group of its own', () => {
   const holes = planFront(
-    { windows: { width: 1, gap: 0.2, sill: 1, head: 2, at: [3, { u: 9, group: 2 }, { u: 14, width: 2, sill: 0.1, head: 2.7 }] } },
+    { windows: { width: 1, gap: 0.2, sill: 1, head: 2, at: [3, { at: 9, group: 2 }, { at: 14, width: 2, sill: 0.1, head: 2.7 }] } },
     { length: 20, levels: [0, 3] },
   );
   assert.deepEqual(holes.map(({ u0, u1, v0, v1 }) => [u0, u1, v0, v1].map(v => +v.toFixed(2))), [[2.5, 3.5, 1, 2], [7.9, 8.9, 1, 2], [9.1, 10.1, 1, 2], [13, 15, 0.1, 2.7]]); // prettier-ignore
@@ -123,14 +123,14 @@ test('a fire stair has a landing at every floor, and sails and pavilions are as 
 test('permanent panes hide the backs of window bars and only recessed frames lose their outer edges', () => {
   for (const sunk of [0.18, 0.02]) {
     const windows = { every: 5, width: 1.5, panes: [2, 2], sunk, bar: 0.05, sill: 1, head: 2.4 },
-      building = readBuilding(house({ front: { windows } })),
+      building = readBuilding(house({ front: { windows, entrance: { panes: [2, 2] } } })),
       count = building.fronts.flatMap(front => front.holes).filter(hole => hole.kind === 'window').length,
       whole = buildOutside(building),
       shut = buildOutside(building, { closed: true });
     assert.ok(count > 0);
     assert.deepEqual(shut.painted.parts(), whole.painted.parts());
     assert.deepEqual(shut.panes, whole.panes);
-    assert.equal(whole.faces.faces - shut.faces.faces, count * (sunk === 0.18 ? 10 : 6));
+    assert.equal(whole.faces.faces - shut.faces.faces, count * (sunk === 0.18 ? 10 : 6) + 10);
     // Each remaining face has its original corners, in order.
     const before = told(whole.faces),
       after = told(shut.faces);

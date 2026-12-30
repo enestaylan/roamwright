@@ -31,7 +31,7 @@ function scattered({ near, long }, storeys, hash, wall) {
         width = a < 0.42 ? 1.75 : 1.2,
         off = (b - 0.5) * 0.9,
         side = off > 0 ? -1 : 1;
-      return { u: (i + 0.5) * bay + off, width, panes: [width > 1.5 ? 2 : 1, 1], slits: { at: [side * (width / 2 + 0.5), ...(c < 0.45 ? [side * (width / 2 + 1.02)] : [])], width: 0.2, colour: 0x5d6061 } }; // prettier-ignore
+      return { at: (i + 0.5) * bay + off, width, panes: [width > 1.5 ? 2 : 1, 1], slits: { at: [side * (width / 2 + 0.5), ...(c < 0.45 ? [side * (width / 2 + 1.02)] : [])], width: 0.2, colour: 0x5d6061 } }; // prettier-ignore
     });
     return { near, storeys: [k], windows: { ...WINDOW, head: k ? 2.6 : 3.4, at } };
   });
