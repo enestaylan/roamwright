@@ -281,7 +281,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'meteksan-market', view: 'market', at: [195, -385] },
+    slug: 'meteksan-market',
     name: 'Meteksan Market',
     title: 'Meteksan Market, Bilkent University, in 3D',
     description:
@@ -293,7 +293,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'staff-house-2', view: 'lojman', at: [180, -455] },
+    slug: 'staff-house-2',
     name: 'Staff Houses',
     native: 'Lojmanlar',
     title: 'Bilkent staff houses (Lojmanlar) in 3D',
@@ -306,7 +306,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'unicef-house', view: 'unicef', at: [125, -424] },
+    slug: 'unicef-house',
     name: 'UNICEF House',
     title: 'The UNICEF house at Bilkent University in 3D',
     description:

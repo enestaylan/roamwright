@@ -40,6 +40,27 @@ test('a shut door fills its hole and stays behind the face of the wall, with a p
   assert.deepEqual([door(1), two].map(pulls), [1, 2]);
 });
 
+test('a door in a glazed front has its leaves in the middle and fixed panes beside them, in the frame it is told', () => {
+  const door = glazed =>
+      made(faces => {
+        faces.place(wallFrame([0, 0], [10, 0], 0).frame);
+        buildShutDoor(faces, { u0: 3, u1: 6.3, v0: 0, v1: 3.45 }, { thick: 0.35, leaves: 2, glazed });
+      }),
+    pullsOf = list => list.filter(({ surface }) => surface === SURFACE.steel),
+    four = door({ across: 4, up: [2.4, 1.05], frame: 0xffffff });
+  near(spanOf(four, 0), [3, 6.3]);
+  near(spanOf(four, 1), [0, 3.45]);
+  near([spanOf(pullsOf(four), 0).reduce((from, to) => (from + to) / 2)], [4.65]);
+  // posts between the lights over the leaves, one at each joint
+  const joints = new Set(
+    four
+      .filter(face => spanOf([face], 1)[0] > 2.4 && spanOf([face], 0)[1] - spanOf([face], 0)[0] < 0.06)
+      .map(face => Math.round((spanOf([face], 0)[0] - 3) / 0.7975)),
+  );
+  assert.ok(joints.size >= 4, [...joints].join());
+  assert.ok(four.length > door(undefined).length);
+});
+
 test('the doors of a closed house have leaves, as wide as it was told', () => {
   const plan = more =>
       houseBody(

@@ -98,10 +98,10 @@ function shutDoors(faces, { fronts }) {
   for (const { from, to, words, holes, number = 0 } of fronts)
     for (const hole of holes) {
       if (hole.kind !== 'door' || hole.door.kind === 'open') continue;
-      const { leaves, look } = hole.door;
+      const { leaves, look, glazed } = hole.door;
       faces.place(wallFrame(from, to, 0).frame);
       faces.seed = (number * 17 + 5) & 255;
-      buildShutDoor(faces, hole, { thick: words.thick, reveal: words.thick / 2, leaves, look, wall: words.wall });
+      buildShutDoor(faces, hole, { thick: words.thick, reveal: words.thick / 2, leaves, look, glazed, wall: words.wall });
     }
 }
 

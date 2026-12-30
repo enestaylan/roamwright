@@ -26,9 +26,9 @@ export const views = [
   { name: 'library', eye: [14, 1.7, -64], look: [44, 5, -110], hour: 9 },
   { name: 'promenade', eye: [-25.5, 1.7, 190], look: [-27, 6, 260], hour: 10 },
   { name: 'court', eye: [24, 1.7, 283], look: [4, 3, 268], hour: 13 },
-  { name: 'market', eye: [207, 1.7, -375], look: [194, 2.5, -386], hour: 11 },
-  { name: 'lojman', eye: [205, 1.7, -441], look: [176, 3, -462], hour: 16 },
-  { name: 'unicef', eye: [112.1, 1.65, -436.55], look: [121.65, 3.3, -428.3], hour: 15 },
+  { name: 'market', eye: [207, 1.7, -375], look: [194, 2.5, -386], hour: 11, place: 'Meteksan Market' },
+  { name: 'lojman', eye: [205, 1.7, -441], look: [176, 3, -462], hour: 16, place: '2. Lojman' },
+  { name: 'unicef', eye: [112.1, 1.65, -436.55], look: [121.65, 3.3, -428.3], hour: 15, place: 'UNICEF' },
   { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15, place: 'Şenlik Çim Alanı' },
   // without a key of their own, for the pages that tell of these places (pages.js)
   { name: 'statue-near', eye: [-25.4, 1.5, 25.2], look: [-30.2, 2.3, 27.3], hour: 9.5 },
