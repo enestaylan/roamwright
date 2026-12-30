@@ -129,7 +129,7 @@ await comers.readyBefore({ x: 900, z: -1200 }); // before somebody is set down t
 sheds.drop();
 ```
 
-**Gives back:** `add` takes more of them, and gives those of them that are within their reach and how to be rid of all; `near` gives those of everybody: whoever does not stand (`stands`) is late; `follow` looks what is due and makes some of it; `makeSome` works until the clock says so, true once nothing near is lacking; `readyBefore` has all made round a place, null where it is.
+**Gives back:** `add` takes more of them, and gives those of them that are within their reach and how to be rid of all; `near` gives those of everybody: whoever does not stand (`stands`) is late; `follow` looks what is due and makes some of it; `makeSome` works until the clock says so, true once nothing near is lacking; `readyBefore` has all made that is seen from a place, and what lies behind whoever will `look` that way right after it; null where it is.
 
 ## An end of the world without a wall
 

@@ -62,3 +62,18 @@ test('who is set down far off finds the things of its streets there, and nobody 
   assert.equal([...held.values()].filter(Boolean).length, near().length);
   assert.equal(comers.readyBefore({ x: 2000, z: 0 }), null);
 });
+
+test('who is set down looking one way waits for what lies there, and the rest comes at once after', async () => {
+  const { comers, near } = street(),
+    eye = { x: 2000, z: 0 };
+  await turns(comers, 0);
+  let isReady = false;
+  void comers.readyBefore({ ...eye, look: { x: 2100, z: 0 } }).then(() => (isReady = true));
+  while (!isReady) await turns(comers, 0, 1);
+  comers.follow(0, { ...eye, y: 1.7 });
+  const [before, behind] = [near().filter(({ x }) => x > 1980), near().filter(({ x }) => x < 1960)];
+  assert.ok(before.length > 5 && before.every(({ stands }) => stands));
+  assert.ok(behind.length > 3 && !behind.every(({ stands }) => stands), 'nobody waited for what is behind them');
+  await turns(comers, 2000, 30);
+  assert.ok(near().every(({ stands }) => stands));
+});
