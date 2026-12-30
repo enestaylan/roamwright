@@ -120,9 +120,9 @@ stoneVein(into, { points: [[-3, 1], [3, 2.6]] });
 dryWall(into, { points: [[-3, 4], [0, 5], [3, 4]], high: 1.1 });
 ```
 
-## A fume cupboard, a reagent shelf, gas taps, a rack of test tubes, an emergency shower
+## A fume cupboard, a reagent shelf, the legs of a bench with sockets, gas taps, a rack of test tubes, an emergency shower
 
-`serviceShelf` of `geometry/props/lab-parts.js` ([Parts](part.md)). What a laboratory has beside its benches and cases: the shelf for reagents that stands along a bench, its taps for gas and water, the cabinet whose air is drawn off behind a sliding pane, a rack of glass tubes, and the shower one steps under when something was spilt. All but the shower and the cabinet stand on a top.
+`serviceShelf` of `geometry/props/lab-parts.js` ([Parts](part.md)). What a laboratory has beside its benches and cases: the shelf for reagents that stands along a bench, its taps for gas and water, the cabinet whose air is drawn off behind a sliding pane, a rack of glass tubes, and the shower one steps under when something was spilt. A frame of square legs with sockets in its apron bears the top of a bench for experiments. All but the frame, the shower and the cabinet stand on a top.
 
 ```js
 import { GeometryBuilder } from 'roamwright';

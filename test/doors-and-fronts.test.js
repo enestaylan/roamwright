@@ -106,6 +106,16 @@ test('a row of letters stands on its line, as high as told, no longer than it ma
   assert.throws(() => strokesOf('A§'), /no letter "§"/);
 });
 
+test('mixed case keeps small letters, accents and descenders on a sign', () => {
+  const text = 'abcdefghijklmnopqrstuvwxyzı®',
+    { low, high } = boundsOf(into => letterRow(into, { text, capitals: false, high: 1 }));
+  assert.ok(low[1] < -0.2 && high[1] >= 1);
+  const lower = boundsOf(into => letterRow(into, { text: 'room', capitals: false, high: 1 }));
+  assert.ok(lower.high[1] < 0.85 && lower.high[1] > 0.65);
+  assert.deepEqual(strokesOf('room'), strokesOf('ROOM'));
+  assert.ok(strokesOf('ö', { capitals: false }).strokes.length > 1);
+});
+
 test('coated glass goes to a builder of its own, in its colour, where there is one', () => {
   const filled = (stuffs, coat) => {
     const into = Object.fromEntries(['metal', ...stuffs].map(stuff => [stuff, new GB()]));

@@ -134,6 +134,15 @@ const FIRST_FACES = 128;
 const CORNERS = 4;
 const DRIP_FADES = 2.2; // metres under a ledge over which the dirt washed off it fades out
 
+/**
+ * On tiled faces the material reads the seed as a length. Keep the joints at the same spacing round corners.
+ * @param {number} [tile=0.1] Side of a square tile, metres.
+ * @returns {number} Centimetres in one byte, as `faces.use(SURFACE.tile, colour, wear, tileSeed(0.15))` takes them.
+ */
+export function tileSeed(tile = 0.1) {
+  return Math.max(2, Math.min(255, Math.round(tile * 100)));
+}
+
 /** Seeds of `grass` with fallen `leaves` or paired pine `needles`. They lie in drifts and thin out where feet pass. */
 export const GRASS_LITTER = Object.freeze({ leaves: 251, needles: 252 });
 
