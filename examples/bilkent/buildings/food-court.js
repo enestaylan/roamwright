@@ -544,7 +544,7 @@ const foodCourt = {
                       {
                         thing: 'doorCanopy',
                         ...{ wide: 5.6, deep: 3.2, high: 3.72, thick: 0.09, posts: 0, lamps: 6 },
-                        ...{ of: 'wood', soffit: 'slats', slatPitch: 0.16, color: 0x211f1b, under: 0x574534 },
+                        ...{ of: 'wood', soffit: 'slats', slatPitch: 0.16, color: 0x211f1b, under: 0x40382d },
                         places: [[28, 43.68, Math.PI]],
                       },
                       { thing: 'plantWall', wide: 2.36, high: 2.55, y: 0.93, grown: 0.76, seed: 19, places: [[24.36, 43.68, Math.PI]] },
@@ -713,7 +713,7 @@ const bookshop = {
   fronts: [
     {
       near: [40.5, 14],
-      wall: { surface: 'panel', colour: 0xe4d6bc, wear: 0.24 },
+      wall: { surface: 'panel', colour: 0xcab9ac, wear: 0.24 },
       bands: { low: 3.35, high: 3.42, out: 0.12, storeys: [0], surface: 'concrete', colour: 0xd6c9b1 },
       windows: {
         ...{ at: [3.25, 13.55], width: 4.48, panes: [4, 1], sill: 0.42, head: 2.56, frame: WHITE, bar: 0.075 },
@@ -1002,14 +1002,14 @@ const aroundBookshop = {
   things: [
     {
       thing: 'shopSign',
-      ...{ wide: 5.18, high: 0.74, deep: 1.26, frame: 0.028, frameColor: 0x777e80, of: 'glow', color: 0xa7abad },
+      ...{ wide: 5.18, high: 0.74, deep: 1.26, frame: 0.028, frameColor: 0x777e80, of: 'glow', color: 0x9e9f9f },
       ...{ arms: 3, armOut: 0.44, armUp: 0.19, lit: true, glass: 0xffefd0 },
       lines: [
-        { text: 'METEKSAN', high: 0.41, broad: 1.48, stroke: 0.22, color: 0x216246, out: 0.018, y: 0.26 },
+        { text: 'METEKSAN', high: 0.41, broad: 1.48, stroke: 0.22, color: 0x305542, out: 0.018, y: 0.26 },
         { text: 'KİTAP & KIRTASİYE', high: 0.135, gap: 0.84, broad: 1.38, color: 0x692e2b, y: 0.06 },
       ],
       ends: [
-        { text: 'METEKSAN', high: 0.16, stroke: 0.19, color: 0x216246 },
+        { text: 'METEKSAN', high: 0.16, stroke: 0.19, color: 0x305542 },
         { text: 'KİTAP & KIRTASİYE', high: 0.085, color: 0x692e2b },
       ],
       y: 2.59,

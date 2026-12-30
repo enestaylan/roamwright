@@ -7,11 +7,11 @@
  *
  * @module
  */
-const CREAM = 0xcdc6a4,
+const CREAM = 0xc7c2a3,
   BROWN = 0x6b4a38,
   GREEN = 0x3a7d5c,
   OAK = 0xa9804f,
-  PAVING = 0xbdb6a8,
+  PAVING = 0x79766b,
   // The cage roof is level with the heads of the low slots from the street.
   WALK = 1.6,
   RAIL = { at: [0, 1], colour: 0x8b8e90 },
@@ -45,7 +45,7 @@ export default {
   },
   front: { wall: { surface: 'render', colour: CREAM, wear: 0.25 }, windows: null },
   roof: {
-    ...{ kind: 'gabled', slope: 0.3, eave: 0.35, verge: 0.3, surface: 'paint', colour: 0xe4e6e4, wear: 0.35, seams: 0.3 },
+    ...{ kind: 'gabled', slope: 0.3, eave: 0.35, verge: 0.3, surface: 'paint', colour: 0xe8eff2, wear: 0.35, seams: 0.3 },
     soffit: { surface: 'paint', colour: BROWN },
     gable: { surface: 'render', colour: CREAM },
   },
@@ -189,9 +189,20 @@ export const around = {
     { thing: 'wallName', text: 'MESCİT', high: 0.42, y: 2.78, places: [[7.6, -0.06, Math.PI]], color: GREEN },
     { thing: 'bench', places: [[12.8, -0.8, Math.PI]] },
     // on the pavement at the street's side, where the bags are fetched
-    { thing: 'barredCage', wide: 2.9, deep: 1.1, high: 1.45, every: 0.42, thick: 0.045, ajar: 0.5, y: WALK, places: [[-0.65, 16, EAST]] },
-    { thing: 'sack', wide: 0.55, long: 0.7, cloth: 0x1d1f22, y: WALK, places: [[-0.45, 15.3, 0.4], [-0.8, 16.5, 2.1], [-0.4, 17, 1.2]] }, // prettier-ignore
-    { thing: 'lyingSack', wide: 0.6, long: 0.8, cloth: 0x23262a, y: WALK, places: [[-0.6, 15.95, 1.4]] },
+    {
+      thing: 'barredCage',
+      metal: 0x545336,
+      wide: 2.9,
+      deep: 1.1,
+      high: 1.45,
+      every: 0.42,
+      thick: 0.045,
+      ajar: 0.5,
+      y: WALK,
+      places: [[-0.65, 16, EAST]],
+    },
+    { thing: 'sack', wide: 0.55, long: 0.7, cloth: 0x444244, y: WALK, places: [[-0.45, 15.3, 0.4], [-0.8, 16.5, 2.1], [-0.4, 17, 1.2]] }, // prettier-ignore
+    { thing: 'lyingSack', wide: 0.6, long: 0.8, cloth: 0x474749, y: WALK, places: [[-0.6, 15.95, 1.4]] },
   ],
 };
 

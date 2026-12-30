@@ -25,7 +25,7 @@ import {
 } from '../data/ff-teaching.js';
 
 const RED = 0xd4512a,
-  BEIGE = 0xdcd3bf,
+  BEIGE = 0xdcd4c8,
   GREEN = 0x2f6b4a;
 
 const BARE = { surface: 'concrete', colour: 0x9a978f };
@@ -256,7 +256,16 @@ export default {
     crown: { high: 0.5, out: 0.7, surface: 'metal', colour: 0x4b3b30, kind: 'eave' },
   },
   // red tiles, a hipped roof over each wing
-  roof: { kind: 'pitched', slope: 0.3, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, parts: 'wings', gutter: true },
+  roof: {
+    kind: 'pitched',
+    slope: 0.3,
+    eave: 0.7,
+    surface: 'pantiles',
+    colour: 0xa4553c,
+    parts: 'wings',
+    soffit: { surface: 'paint', colour: 0x251e1b },
+    gutter: true,
+  },
   fronts: [
     { near: [-3, 17.3], storeys: [1, 2], windows: null },
     { near: [-29.3, 40], storeys: [1], windows: null }, // blind panels to the hill
@@ -439,9 +448,9 @@ const riser = -street / 16,
   upper = -7 * riser,
   SETTS = { surface: 'setts', colour: 0x6e6a66 },
   PAVED = { surface: 'flags', colour: 0x8f8a82 },
-  STEPS = { surface: 'granite', colour: 0x5a5754, rail: { at: [0, 0.5, 1], colour: GREEN } },
-  SLAB = { surface: 'render', colour: BEIGE },
-  COLUMN = { broad: 0.42, surface: 'paint', colour: 0xded3bd };
+  STEPS = { surface: 'granite', colour: 0xc7bcb5, rail: { at: [0, 0.5, 1], colour: GREEN } },
+  SLAB = { surface: 'render', colour: 0xc8c2b7 },
+  COLUMN = { broad: 0.42, surface: 'paint', colour: 0xe6e2d8 };
 const CORNER = { at: [1.3, 17.3], from: Math.PI, sweep: Math.PI / 2, house: OUTLINE },
   LID = { inner: 8.4, outer: 17.5, under: 11.7, thick: 0.5, ...SLAB, wear: 0.2 },
   terraceLevel = LID.under + LID.thick;
