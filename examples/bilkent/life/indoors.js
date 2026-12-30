@@ -376,7 +376,7 @@ export const HOUSES_WITH_PEOPLE = [
     rows: [{ room: 'foyer', does: { phone: 3, read: 2, chat: 3 }, share: 0.6, seats: ['beamSeats'], hours: WAITING }],
     staff: [{ look: 'guard', at: { '': 4, phone: 1 }, spots: [[6, 0.55], [6, 0.85]], yaw: Math.PI / 2, hours: OPEN }],
   }, // prettier-ignore
-  all('ff', { most: 825, teachers: 10 }),
+  all('ff', { most: 830, teachers: 10 }),
   all('fc', { most: 365, teachers: 6 }),
   all('fb', { most: 370, teachers: 4 }),
   all('fa', { most: 315, teachers: 1 }),

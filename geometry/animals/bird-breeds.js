@@ -62,6 +62,21 @@ export const BIRD_BREEDS = Object.freeze({
       ...{ rump: 0x84786a, under: 0xb0a594, fringe: 0xa48a6c, edge: 0.75, shine: 0, horn: 0x3b342e, leg: 0xa37a62, iris: 0x24160e },
     },
   },
+  // the house martin's build with the barn swallow's forked tail: long pointed wings, hardly a foot, always on the wing about the eaves it nests under
+  swallow: {
+    title: 'swallow',
+    breed: {
+      ...{ like: 'starling', mass: 0.019, span: 0.33, wing: 0.121, chord: 0.05, area: 0.0135, hand: 'pointed' },
+      ...{ tail: 0.085, fork: 0.5, tailWide: 0.011, trunk: 0.05, head: [0.0195, 0.0096, 0.0108], neck: 0.01, neckWide: 0.95 },
+      ...{ bill: { length: 0.008, depth: 0.0035, width: 0.0075, hook: 0.1 }, tarsus: 0.011, toe: 0.015, shank: 0.008 },
+      ...{ stand: 0.4, carry: 0.35, stout: 1.1, air: 11 },
+    },
+    coat: {
+      ...{ color: 0x1f2a42, back: 0x1d2a47, belly: 0xe6dccb, throat: 0x8c4630, neck: 0x23304c, head: 0x1f2b48, wing: 0x1c2338 },
+      ...{ flight: 0x20222a, tail: 0x1b2130, under: 0xcfc4b2, rump: 0x22304e, fringe: 0x35415c, edge: 0.2, gloss: [0.2, 0.32, 0.6] },
+      ...{ shine: 0.8, speckle: null, horn: 0x17181a, leg: 0x2c2522, iris: 0x1c120c },
+    },
+  },
   // the crow of the towns from the Balkans to the Near East: a crow's shape, ash-grey but for the head, the bib, the wings and the tail
   'hooded crow': {
     title: 'hooded crow',

@@ -1,5 +1,5 @@
 /**
- * What stands in a square, a park and on a campus: globe lamps with one globe, a pair or a cluster, bowls that light the trees over them, bins on a post, floodlights on the ground and on masts, bare
+ * What stands in a square, a park and on a campus: globe lamps with one globe, a pair or a cluster, bowls that light the trees over them, bins on a post or between two, floodlights on the ground and on masts, bare
  * flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park. `buildFitting` (street-fittings.js) makes each by its name.
  *
  * @level part
@@ -214,6 +214,15 @@ export const SQUARE_FITTINGS = Object.freeze({
     faces.turned([0, 0.42, 0.2], [[0, 0], [0.14, 0], [0.155, 0.02], [0.18, 0.54], [0.192, 0.55], [0.192, 0.57], [0.17, 0.57]]); // prettier-ignore
     faces.use(SURFACE.paint, C(bagColour), 0.1);
     faces.turned([0, 0.42, 0.2], [[0.198, 0.5], [0.2, 0.565], [0.186, 0.585], [0.165, 0.55], [0.13, 0.34], [0, 0.3]]); // prettier-ignore
+  },
+  /** A box of sheet metal between two posts, open at the top: `size` `[wide, deep, high]` of the box, `foot` metres under it. */
+  boxBin(faces, { colour = 0x24473a, size: [wide, deep, high] = [0.6, 0.34, 0.56], foot = 0.34 }) {
+    const [half, out, thin, top] = [wide / 2, deep / 2, 0.008, foot + high];
+    faces.use(SURFACE.metal, C(colour), 0.45);
+    for (const u of [-half - 0.03, half + 0.03]) faces.slab([u - 0.02, u + 0.02], [0, top + 0.08], [-0.02, 0.02], SIDE.all);
+    faces.slab([-half, half], [foot, foot + 0.03], [-out, out], SIDE.all);
+    for (const o of [-out, out - 2 * thin]) faces.slab([-half, half], [foot + 0.03, top], [o, o + 2 * thin], SIDE.all);
+    for (const u of [-half, half - 2 * thin]) faces.slab([u, u + 2 * thin], [foot + 0.03, top], [2 * thin - out, out - 2 * thin], SIDE.all);
   },
   /** A crown of `heads` floodlights on a tapering mast, `up` metres high. `reach` to the centre of each fitting, `wide` across it. */
   lightMast(faces, { up = 18, heads = 6, reach = 0.86, wide = 0.48, coat = IRON, lean = -0.62 }) {
