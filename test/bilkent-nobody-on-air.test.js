@@ -3,6 +3,7 @@ import test, { before, describe } from 'node:test';
 import { closedBody } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { EXTRA_POSTS } from '../examples/bilkent/extras/index.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
 import { PLAYGROUND } from '../examples/bilkent/lojmans/playground.js';
@@ -274,7 +275,7 @@ describe('out of doors', () => {
   });
 
   test('whoever keeps a post out of doors stands on the ground', () => {
-    for (const { spots, y } of OUTDOOR_POSTS)
+    for (const { spots, y } of [...OUTDOOR_POSTS, ...EXTRA_POSTS])
       for (const [x, z] of spots) assert.ok(Math.abs(outside.off(x, z, y ?? campus.heightAt(x, z))) < OFF, `at ${x}, ${z}`);
   });
 

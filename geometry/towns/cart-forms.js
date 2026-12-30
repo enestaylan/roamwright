@@ -36,8 +36,8 @@ import { kindOf } from '../../runtime/kinds/kinds.js';
  * @property {{ high?: number, shelves?: number, across?: number[], deep?: number, lit?: boolean }} [glass] A case on its counter: `across` as shares of its
  *   length, `lit` with a lamp in it.
  * @property {{ across: number[], flue?: number }} [grill] A plate that things are fried on, with glowing coals under it; `flue` how high its pipe is.
- * @property {{ high: number, over?: number, paint?: number, stripes?: number, second?: number, hangs?: number, posts?: boolean, peak?: number }} [roof] `high` over the
- *   ground, `over` how far past its body, `hangs` how deep its edge hangs down in stripes, `peak` how much its middle rises.
+ * @property {{ high: number, over?: number, paint?: number, stripes?: number, second?: number, hangs?: number, posts?: boolean, peak?: number, arch?: number }} [roof] `high` over the
+ *   ground, `over` how far past its body, `hangs` how deep its edge hangs down in stripes, `peak` how much its middle rises, `arch` the same of one bent over hoops from end to end.
  * @property {{ high: number, hatch: number[] }} [walls] A closed wagon with somebody in it: how high it is, and where the hatch is, as shares of its length.
  * @property {ReadonlyArray<{ what: string, on?: 'counter' | 'case' | 'top' | 'grill', across?: number[], high?: number, full?: number, size?: number, colours?: number[] }>} [goods]
  *   What lies on it (`layGoods`): on the counter behind the case, in the case, on top of that or on the grill, and over which share of that place's length.
@@ -87,6 +87,24 @@ export const CART_FORMS = Object.freeze({
       { what: 'rings', on: 'case', high: 4 },
       { what: 'rings', on: 'top', high: 2 },
     ],
+  },
+  // a tall case of popcorn on two large wheels, under a roof bent like a barrel
+  popcorn: {
+    title: 'Popcorn cart',
+    long: 1.15,
+    deep: 0.72,
+    counter: 0.92,
+    of: 'paint',
+    paint: 0x8c1d1b,
+    trim: 0xd9b45a,
+    fields: 2,
+    clear: 0.4,
+    wheels: { count: 2, radius: 0.36, spokes: 14, at: 0.42 },
+    handle: { long: 0.34, high: 0.94 },
+    glass: { high: 0.74, shelves: 1, across: [0, 1], lit: true },
+    roof: { high: 1.92, over: 0.14, paint: 0xb3241f, second: 0xefe9db, stripes: 11, hangs: 0.16, arch: 0.24, posts: true },
+    goods: [{ what: 'popcorn', on: 'case' }],
+    name: 'POPCORN',
   },
   // a wooden barrow with fruit in heaps
   barrow: {
