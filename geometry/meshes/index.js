@@ -23,3 +23,6 @@ export { createCutShell, roundCube, roundedNodes } from './cut-shell.js';
 export { NOWHERE, boxDistance, roundedOutline, within } from './panel-outlines.js';
 export { beyondStrips, straightCuts } from './straight-cuts.js';
 export { joinGeometries } from './joined-geometry.js';
+export { sidesFor } from './round-sides.js';
+export { wornParts, wornPartsWork, wornQuads } from './worn-parts.js';
+export { LEVEL_SIDE, UPRIGHT_SIDE, wornSides } from './worn-sides.js';

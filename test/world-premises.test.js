@@ -127,11 +127,14 @@ test('a room furnished by a worker stands as the page would have furnished it', 
     jobs = worldJobs(),
     asked = [];
   async function stood(workers) {
-    const world = { ...worldBy(12, 1), workers },
+    const waited = [],
+      toCard = async sent => void waited.push(...sent.map(mesh => [mesh, mesh.visible])),
+      world = { ...worldBy(12, 1), workers, toCard },
       premises = standWorldPremises(world, { plans: [plan] });
     world.camera.position.set(6, 1.7, 14);
     premises.update(1 / 60);
     await premises.buildings[0].settle();
+    assert.ok(waited.length && waited.every(([mesh, wasShown]) => !wasShown && mesh.visible), 'furniture is shown once the card has it');
     const meshes = [];
     premises.buildings[0].group.traverse(({ geometry, material }) => {
       if (!geometry?.attributes.aInteriorSky) return;
@@ -224,6 +227,16 @@ test('a court has its own way in and out, lit from its landing, with the pillar 
     ],
   };
   assert.equal(doorsOut(plan).length, 1, 'only the street needs grading');
+  const span = { from: [5, 0], to: [5, -8], wide: 2.4, y: 4 };
+  const crossed = { ...plan, around: { bridges: [span] } };
+  const ways = () => doorsOut(crossed, { courts: true, houses: [crossed] });
+  assert.equal(ways().length, 2, 'the door below the bridge and the door inside the outline both lead outdoors');
+  span.y = 0;
+  assert.deepEqual(
+    ways().map(door => door.court !== null),
+    [true],
+    'only the court remains when the bridge meets the street sill',
+  );
   const world = worldBy(12, 1),
     premises = standWorldPremises(world, { plans: [plan] }),
     lights = world.worldGroup.getObjectByName('doors one can enter'),

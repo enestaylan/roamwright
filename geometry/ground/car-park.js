@@ -4,7 +4,7 @@
  * askew through, its bays are tried from the other side and then along its border, and it keeps what holds the most. Worker-safe.
  *
  * ```js
- * import { carPark } from 'roamwright/geometry/ground/car-park.js';
+ * import { carPark, parkingStrip } from 'roamwright/geometry/ground/car-park.js';
  * import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
  *
  * const lot = [[0, 0], [40, 0], [40, 17], [0, 17]],
@@ -12,6 +12,7 @@
  * console.log(bays.length); // a car may stand at the `x`, `z` of each, turned by its `yaw`
  * const beside = carPark({ points: [[0, 0], [24, 0], [24, 3], [0, 3]], kerb: [[0, 0], [24, 0]], paint: 0 }); // four cars facing east without painted dividers
  * const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1: 32 }, areas: [{ points: lot, surface: 'asphalt', colour: 0x55565a }, ...marks] });
+ * const strip = parkingStrip([0,0],[40,0]); // bays to the left, looking down the aisle
  * ```
  *
  * @level part
@@ -257,4 +258,25 @@ function layBays({ ways, bay, isStrip = false, isDirected = false, points, lanes
   // The overlap test uses the painted bay axes. A parallel car faces along the long side instead.
   if (isStrip) for (const spot of bays) spot.way = [Math.sin(spot.yaw), Math.cos(spot.yaw)];
   return { bays, lines, noted, ways, bay, isStrip };
+}
+
+/**
+ * @param {number[]} a First end of an aisle, [x,z].
+ * @param {number[]} b Last end.
+ * @param {number} [out=5.2] Depth of the bays on the left. A negative depth puts them on the right.
+ * @returns {number[][]} Four corners in order for carPark or a paved border.
+ */
+export function parkingStrip(a, b, out = 5.2) {
+  const [ax, az] = a,
+    [bx, bz] = b,
+    long = Math.hypot(bx - ax, bz - az);
+  if (!long) throw new RangeError('A parking strip needs distinct ends');
+  const nx = ((bz - az) / long) * out,
+    nz = (-(bx - ax) / long) * out;
+  return [
+    [ax, az],
+    [bx, bz],
+    [bx + nx, bz + nz],
+    [ax + nx, az + nz],
+  ];
 }

@@ -18,13 +18,22 @@
  * @need the people of a house made by a worker while the page is open
  * @module
  */
-import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
+import { pageShare } from '../../runtime/frames/frame-share.js';
 import { createPosts } from './at-posts.js';
 import { createPlacePeople } from './place-people.js';
 import { createGaze } from './street-gaze.js';
 
 const SET_DOWN = 4, // milliseconds of a frame for setting them down
   TOGETHER = 3; // so many next to one another are never clothed alike
+
+// Does a piece of work in a frame that has room for it.
+async function inShare(work) {
+  await pageShare.turn();
+  const began = performance.now(),
+    done = work();
+  pageShare.took(performance.now() - began);
+  return done;
+}
 
 /**
  * @param {object} o
@@ -64,10 +73,8 @@ export function createLatePeople({ most, looks = [], dressed = {}, keepers = {},
       const own = [...mine, ...free.splice(0, Math.max(0, options.count - mine.length))],
         count = Math.min(options.count, own.length);
       if (count <= 0) continue;
-      if (settled.length) await nextFrameOrTurn();
-      const people = createPlacePeople({ ...options, count, hour, figures: own, isAtOnce: false });
-      do await nextFrameOrTurn();
-      while (people.putSome(SET_DOWN));
+      const people = await inShare(() => createPlacePeople({ ...options, count, hour, figures: own, isAtOnce: false }));
+      while (await inShare(() => people.putSome(pageShare.left(SET_DOWN))));
       settled.push(people);
     }
     // whoever is dressed as a post wants it keeps it, or else anyone of them

@@ -16,3 +16,6 @@ export { pavedSquare, pavedWays, WAY_MAKES, WAY_PARTS } from './paved-ways.js';
 export { ROAD_MARK, roadMarks } from './road-marks.js';
 export { junctionKerbs, trafficIslands } from './junction-kerbs.js';
 export { roadMends } from './road-mends.js';
+export { kerbBays, kerbPlaces } from './kerb-rows.js';
+export { parkingStrip } from './car-park.js';
+export { kerbOpenings } from './beside-roads.js';

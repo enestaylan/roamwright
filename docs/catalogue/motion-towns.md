@@ -432,6 +432,18 @@ const walk = { width: 2 },
 
 **Gives back:** The ways, those that meet joined. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
+## People sitting together at tables or standing in groups by a display
+
+`atChairs` of `motion/towns/chair-parties.js` ([Groups and places](place.md)). Seat people on furniture in a room or on a terrace. Use `placesOf` for the same turn and translation on nearby obstacles. For fitted rooms, `seatParties` groups neighbours and `seatedAt` places each group in the world.
+
+```js
+import { atChairs } from 'roamwright/motion/towns/chair-parties.js';
+
+const stays = atChairs([{ places: [[0, 0, 0], [0, 1.5, Math.PI]] }], { table: 0.75 });
+```
+
+**Gives back:** The outdoor crowd's `stays`, in the world. **Shown by:** [bilkent/library.js](../../examples/bilkent/library.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+
 ## People who go round posts, walls, rails and benches
 
 `blocksOf` of `motion/towns/foot-blocks.js` ([Parts](part.md)). What bars people's way, as the round `blocks` that ways on foot are laid round (foot-net.js): posts, walls and rails told as the prisms of a house or of what stands round it, and as the boxes of a flight's rails.

@@ -23,7 +23,8 @@ import { definePart } from '../builder/assemble.js';
 import { C, TRS } from '../builder/primitives.js';
 import { sampleSurface } from '../shapes/sampled-surface.js';
 import { standAt, underOf, within } from './craft.js';
-import { bentRod, hollow, plainer, radiusAt, sidesFor, turned } from './turned.js';
+import { bentRod, hollow, plainer, radiusAt, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 import { writeShared } from './shared-corners.js';
 import { vesselJoints } from './vessel-parts.js';
 

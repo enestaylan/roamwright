@@ -8,7 +8,8 @@
 
 import { citySoil } from './city-soil.js';
 import { lampSpillRead } from '../light/lamp-light.js';
-import { COPING, GLOSS, KERB_STONES, SURFACE } from '../../geometry/builder/city-surface.js';
+import { COPING, GLOSS, KERB_STONES, SURFACE, SURFACES, WORN_BY } from '../../geometry/builder/city-surface.js';
+import { wornEdgeAssign, wornEdgeDeclarations, wornEdgeVertex } from '../materials/worn-edges.js';
 import { readStreetHeight, streetHeightFragment, streetHeightVertex } from './street-heights.js';
 
 /** Up to how many metres over its floor a face indoors tells how high it is (`CityFaces.panel`, `seen`). */
@@ -17,6 +18,8 @@ export const INDOOR_REACH = 5;
 const SIGNAL_BY_DAY = 0.36; // how brightly what always shines does so at noon, of what it does by night: read in the sun, without a halo
 
 const is = name => `kind == ${SURFACE[name]}`;
+
+const wornTable = WORN_BY.map(metres => metres.toFixed(3)).join(', ');
 
 /**
  * What the fragment shader declares: the uniforms, what the vertex shader hands on, and the helpers. `cityJoint(e, half)` is how much of
@@ -33,7 +36,8 @@ uniform vec4 uSettFans[20];
 ${streetHeightFragment}
 ${lampSpillRead}varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
 float cityGloss, cityMetal, cityGlow, cityRough, cityStands;
-float cityHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+const float WORN_BY[${SURFACES}] = float[${SURFACES}](${wornTable});
+${wornEdgeDeclarations}float cityHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float cityJoint(float e, float halfWide, float pixel) { return clamp((halfWide - e) / max(pixel, 1e-4) + 0.5, 0.0, 1.0); }
 // how much of a pixel a crack covers that lies e metres away: one much thinner than the pixel only greys it
 float cityHairline(float e, float halfWide, float pixel) { return (1.0 - smoothstep(halfWide, halfWide + 0.002 + pixel, e)) * min(1.0, 3.0 * halfWide / pixel); }
@@ -130,9 +134,9 @@ void cityBands(vec2 q, vec4 frame, vec4 course, float pixel, float grain, inout 
 export const cityVertex = Object.freeze({
   declarations: /* glsl */ `
 attribute vec4 aPaint; attribute vec2 aAlong; attribute vec4 aKind;
-varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
+varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade; ${wornEdgeVertex}
 ${streetHeightVertex}`,
-  assign: `vPaint = aPaint; vAlong = aAlong; vSeen = aKind.zw / 255.0; vMade = aKind.xy; ${readStreetHeight('vL.xz')}`,
+  assign: `vPaint = aPaint; vAlong = aAlong; vSeen = aKind.zw / 255.0; vMade = vec2(mod(aKind.x, ${SURFACES}.0), aKind.y); ${readStreetHeight('vL.xz')}${wornEdgeAssign(`int(aKind.x) / ${SURFACES}`)}`,
 });
 
 // The walls. Each sets \`tone\` (what the colour is multiplied by), \`relief\` (0 to 1) and the gloss.
@@ -528,6 +532,13 @@ export const cityColour = /* glsl */ `
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.065, 0.025), foot * wear * smoothstep(0.6, 0.8, broad.b) * 0.6);
     }
     gH = relief;
+    float wornBy = WORN_BY[kind] * (0.45 + 1.1 * wear);
+    if (wornBy > 0.0 && uPlain < 0.5) {
+      // worn more here and less there, with a chip out of it now and then; rubbed paler where it is
+      float rubbed = wearEdges(wornBy * (0.55 + 0.7 * mid.g + 1.6 * smoothstep(0.66, 0.8, fine.r) * wear));
+      diffuseColor.rgb *= 1.0 + rubbed * (0.1 + 0.16 * wear) * (1.0 - cityMetal);
+      cityRough = mix(cityRough, max(cityRough, 0.6), rubbed);
+    }
     cityRough -= cityGloss;
     if (${is('lamp')}) { cityGlow = uNight * (1.0 - wear); diffuseColor.rgb = body * mix(0.75, 1.0, uNight); }
     if (${is('signal')}) cityGlow = mix(${SIGNAL_BY_DAY}, 1.0, uNight);

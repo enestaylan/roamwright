@@ -27,8 +27,12 @@ import { layRibbedEave } from './ribbed-eave.js';
 const LAMP = { reach: 15, bright: 1.5, least: 1.8 }, // metres; how bright the ground under a lamp is for the light its flame gives; and the lowest a lamp counts as
   FRONT = { wide: 4, reach: 14, bright: 0.75 }; // a glazed front, as wide as it says
 
-const roomsIn = told =>
-  told ? (told.parts ?? (told.part ? [told.part] : [told])).flatMap(each => (each === told ? [told] : roomsIn(each))) : [];
+const roomsIn = told => {
+  if (!told) return [];
+  if (Array.isArray(told)) return told;
+  if (told.parts) return told.parts.flatMap(roomsIn);
+  return told.part ? roomsIn(told.part) : [told];
+};
 
 /**
  * Finds them.

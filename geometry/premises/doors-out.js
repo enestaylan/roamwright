@@ -44,9 +44,10 @@ function outerDoors(plan) {
   return read.get(plan);
 }
 
-const isOnBridge = (plan, place) => {
+const isOnBridge = (plan, place, sill) => {
   const [x, z] = within(plan, place);
-  return (plan.around?.bridges ?? []).some(({ from: [ax, az], to: [bx, bz], wide = 2.4 }) => {
+  return (plan.around?.bridges ?? []).some(({ from: [ax, az], to: [bx, bz], wide = 2.4, y = 0 }) => {
+    if (Math.abs(sill - (plan.y ?? 0) - y) > BESIDE) return false;
     const [ux, uz] = [bx - ax, bz - az],
       share = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz)));
     return Math.hypot(x - ax - ux * share, z - az - uz * share) < wide / 2 + BESIDE;
@@ -59,13 +60,22 @@ const isOnBridge = (plan, place) => {
  * @param {object} plan The door's, as `readBuilding` takes it, with what stands round it as `around`.
  * @param {number[]} before `[x, z]`, a metre before the door, in the plan's frame.
  * @param {object[]} houses The plans of all the houses near.
+ * @param {number} [over=0] Height of the sill above the ground floor, so a bridge over the door leaves the way to it free.
  * @returns {boolean}
  */
-export function leadsOn(plan, before, houses) {
-  const place = putBy(plan)(before);
+export function leadsOn(plan, before, houses, over = 0) {
   return (
-    (plan.around?.decks ?? []).some(({ outline }) => insidePolygon(outline, ...before)) ||
-    houses.some(other => isOnBridge(other, place) || insidePolygon(other.outline, ...within(other, place)))
+    (plan.around?.decks ?? []).some(({ outline }) => insidePolygon(outline, ...before)) || joinsHouse(plan, before, houses, over, false)
+  );
+}
+
+// A door into its own open court is inside the outline, but still leads outdoors.
+function joinsHouse(plan, before, houses, over, court) {
+  const place = putBy(plan)(before);
+  return houses.some(
+    other =>
+      isOnBridge(other, place, (plan.y ?? 0) + over) ||
+      ((!court || other !== plan) && insidePolygon(other.outline, ...within(other, place))),
   );
 }
 
@@ -88,7 +98,7 @@ export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDeck
     closed = [...leaveOut, ...decks];
   return doors
     .filter(({ b }) => b === null || courts)
-    .filter(({ x, z, nx, nz }) => !houses.length || !leadsOn({ ...plan, around: { ...plan.around, decks: [] } }, [x + nx, z + nz], houses))
+    .filter(({ b, x, z, nx, nz, y }) => !houses.length || !joinsHouse(plan, [x + nx, z + nz], houses, y, b !== null))
     .map(({ b: court, x: u, z: v, nx, nz, y: over, wide = 1.8, high = 2.3, opening, ways, ax, az }) => {
       const [x, z] = toWorld([u, v]);
       return {

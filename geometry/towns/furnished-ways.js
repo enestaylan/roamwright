@@ -25,7 +25,7 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { CityFaces } from '../builder/city-surface.js';
 import { chainRoads } from '../ground/smooth-roads.js';
-import { feetOnGround } from './feet-on-ground.js';
+import { feetOnGround, groundBearing } from './feet-on-ground.js';
 import { boxesOf } from './fitting-room.js';
 import { bollardSize } from './square-fittings.js';
 import { PLAIN_KINDS, buildFitting } from './street-fittings.js';
@@ -100,11 +100,13 @@ function* along(line, every, loose, random) {
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether something may stand there: not in a house, on a path or on steps. The islands between two carriageways are not asked for.
  * @param {{ x: number, z: number, r: number }[]} [o.clear=[]] What nothing stands nearer to than `r` metres: crossings, doors, views.
  * @param {{ x: number, z: number }[]} [o.standing=[]] What stands there already.
+ * @param {((x: number, z: number) => number) | null} [o.heightAt] The ground's height, metres: a thing whose feet would reach over a terrace's edge or a step then stands a little way off, or is left out ({@link geometry/towns/feet-on-ground!groundBearing}); level ground if not given.
  * @param {number} [o.seed=0] The same seed gives the same.
  * @returns {object[]} Rows for `buildFitting`, without `y`.
  */
-export function furnishWays({ ways, isOnRoad = null, isFree = () => true, clear = [], standing = [], seed = 0 }) {
-  const random = mulberry32(seed + 9173),
+export function furnishWays({ ways, isOnRoad = null, isFree = () => true, clear = [], standing = [], heightAt = null, seed = 0 }) {
+  const bearing = heightAt ? groundBearing({ heightAt }) : row => row,
+    random = mulberry32(seed + 9173),
     rows = [],
     taken = new Map(), // what stands in each square of four metres
     keyOf = (x, z) => `${Math.floor(x / 4)},${Math.floor(z / 4)}`,
@@ -150,13 +152,19 @@ export function furnishWays({ ways, isOnRoad = null, isFree = () => true, clear 
         if (edge === null) continue;
         const off = isMedian ? islandAt(at, out, edge) : edge + back;
         if (off === null) continue;
-        const [x, z] = [at[0] + out[0] * off, at[1] + out[1] * off];
-        if (!isAlone(x, z) || (!isMedian && !isRoom(x, z))) continue;
-        hold(x, z);
+        const [x, z] = [at[0] + out[0] * off, at[1] + out[1] * off],
+          mayStand = (px, pz) => isAlone(px, pz) && (isMedian || isRoom(px, pz));
+        if (!mayStand(x, z)) continue;
         // who comes along on its side drives with the way on the right, and against it on the left of a road that is driven both ways
         const comes = isOneWay || hand > 0 ? -1 : 1,
           [nx, nz] = looks === 'traffic' ? [way[0] * comes, way[1] * comes] : looks === 'away' ? out : [-out[0], -out[1]];
-        rows.push({ ...thing, ...(forms && forms[Math.floor(pick * forms.length)]), x, z, ax: nz, az: -nx, pick });
+        const row = bearing(
+          { ...thing, ...(forms && forms[Math.floor(pick * forms.length)]), x, z, ax: nz, az: -nx, pick },
+          (px, pz) => mayStand(px, pz) && !isOnRoad?.(px, pz),
+        );
+        if (!row) continue;
+        hold(row.x, row.z);
+        rows.push(row);
       }
   return rows;
 }

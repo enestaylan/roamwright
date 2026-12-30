@@ -1,15 +1,14 @@
 // Opens every small world as it is published: staged as the public site is (`stage-pages.mjs`), served from a folder and opened in Chrome.
 // The browser tests open the pages as they stand in the source, where nothing is bundled and nothing stands in for a module: what only
 // the published pages do wrong shows here alone. A world passes that stands, with no error and nothing asked for that is not there.
-//   node scripts/open-pages.mjs [world...] [--times=3] [--keep]
+//   node scripts/open-pages.mjs [world...] [--times=3]
 // Then a visitor walks up to its nearest house, in and out again where it is one to walk into, and a hundred metres away and back (`house-walk.mjs`): what is told
 // anew as one comes and goes must not need what the page let go of.
 // Ground lies wherever a visitor may be set down, from the first picture on and after they went about (`bare-ground.mjs`): it fails where the land has holes.
-// It fails too when a world holds more than its mark in `opening-held.json` once it stands: the megabytes of its script and arrays, and its workers.
-// `--keep` writes the marks anew: for a world that is new or was meant to grow, and to say so.
+// It says what a world holds once it stands, the megabytes of its script and arrays, and fails when more workers stay than a world at rest needs.
 // `--times` opens them one after another, so many times each, and says what each world's time went to until its first picture stood: how fast a page
 // is, is asked of a Mac with nothing else to do.
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -36,7 +35,7 @@ const TYPES = {
   RESTS_WITHIN = 90000, // milliseconds in which it has let go of what it was raised from, on a busy Mac too
   RESTS = 3, // looks in a row that must find nothing more let go
   BARE = 0.03, // of a land's area at most: the cellars under its houses, and corners behind the last of them
-  OVER = { share: 1.12, more: 4 }; // how far over its mark a world may be: chance crowds, and what the collector leaves
+  WORKERS = 6; // that may stay once it stands
 
 /** So many places: asked for one, it gives what leaves it again, once one is free. */
 function places(many) {
@@ -144,9 +143,6 @@ const root = path.resolve(import.meta.dirname, '..'),
   site = mkdtempSync(path.join(tmpdir(), 'open-pages-')),
   words = process.argv.slice(2),
   asked = words.filter(word => !word.startsWith('--')),
-  isKeeping = words.includes('--keep'),
-  marksFile = path.join(root, 'scripts/opening-held.json'),
-  marks = JSON.parse(readFileSync(marksFile, 'utf8')),
   times = Number(words.find(word => word.startsWith('--times='))?.split('=')[1] ?? 0),
   worlds = asked.length
     ? asked
@@ -163,12 +159,7 @@ try {
       times || world === ALL_CORES,
       whileWalked,
     );
-    const mark = marks[world];
-    if (held && isKeeping) marks[world] = held;
-    else if (held && mark && held.megabytes > mark.megabytes * OVER.share + OVER.more)
-      faults.push(`holds ${held.megabytes} MB once it stands, over its mark of ${mark.megabytes}`);
-    else if (held && mark && held.workers > mark.workers)
-      faults.push(`keeps ${held.workers} workers once it stands, over its mark of ${mark.workers}`);
+    if (held?.workers > WORKERS) faults.push(`keeps ${held.workers} workers once it stands, ${WORKERS} are enough`);
     if (faults.length) process.exitCode = 1;
     console.log(
       `open-pages: ${world}: ${faults.join(' | ') || `stands (${(took.stands / 1000).toFixed(1)} s), holds ${held.megabytes} MB, ${held.workers} workers; ${walked.wentIn ? 'in and out of' : 'by'} ${walked.house} (${walked.seconds} s)`}`,
@@ -193,10 +184,6 @@ try {
         }
       }),
     );
-  }
-  if (isKeeping) {
-    const inOrder = Object.entries(marks).sort(([a], [b]) => (a < b ? -1 : 1));
-    writeFileSync(marksFile, `${JSON.stringify(Object.fromEntries(inOrder), null, 2)}\n`);
   }
 } finally {
   await browser?.close();

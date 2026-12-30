@@ -36,8 +36,7 @@ export function createHouseFronts(plans, { buildingOf = () => undefined } = {}) 
       return kept.get(key);
     },
     houseOf = place => once(houses, place, () => planAt(plans, place, (place.reach ?? 0) / 2)),
-    doorsOf = plan =>
-      once(doors, plan, () => doorsOut(plan, { courts: true, building: buildingOf(plan), houses: plans.filter(other => other !== plan) }));
+    doorsOf = plan => once(doors, plan, () => doorsOut(plan, { courts: true, building: buildingOf(plan), houses: plans }));
   return {
     ...{ houseOf, doorsOf },
     doorOf(place) {

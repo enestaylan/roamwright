@@ -33,7 +33,13 @@ import { coveredGround, quarterCover } from './lojmans/cover.js';
 import { PLAYGROUND } from './lojmans/playground.js';
 import { schoolGround, schoolSteps } from './lojmans/school.js';
 import { slopeGround } from './lojmans/slope.js';
-import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
+import { FAR_ROADS, ROUND_ROADS, courts, farWoods, lakes, roadSheet } from './outskirts.js';
+import { clubAreas } from './estates/club.js';
+import { estateCourts } from './estates/courts.js';
+import { pathAreas } from './estates/paths.js';
+import { pondAreas } from './estates/pond.js';
+import { STREETS, streetAreas, streetMouths } from './estates/streets.js';
+import { estateCover, woodCover } from './estates/wood.js';
 import { AT, FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
 import { onRoads } from './roads.js';
 import { ASPHALT, HEXAGONS, KERB, PAINT, classOf, kerbSides, roadAt } from './road-looks.js';
@@ -199,7 +205,7 @@ export function askedOfWays(plans) {
     ...{ rounds, doors },
     asked: {
       own: rounds.flatMap(round => round.flights),
-      level: rounds.flatMap(({ grades }) => grades.map(({ points }) => points)),
+      level: rounds.flatMap(({ grades }) => grades),
       // (the Odeon's doors open on its own forecourt, and none needs a path)
       feet: doors.flatMap((each, i) =>
         each
@@ -239,6 +245,7 @@ export function campusGround(plans) {
       ...staffGrades(),
       ...doors.flat().map(door => placeBefore(door)),
       ...rounds.flatMap(({ grades }) => grades),
+      ...estateCourts(bareLand).grades,
     ],
     around = [
       ...roads.flatMap(road => graded([road], besideRoad(road), 7)).map(road => ({ ...road, first: true })),
@@ -359,14 +366,8 @@ export function campusGround(plans) {
       later: 900,
       cell: 16,
       fine: 4,
-      base: STEPPE,
-      areas: [
-        ...countryAreas(),
-        ...each(
-          WOODS.filter(line => readMapLine(line).some(isBeyond)),
-          { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 },
-        ),
-      ],
+      base: { ...STEPPE, covered: true },
+      areas: countryAreas(),
       ways: [
         { ...ODEON_LAND, points: insetPolygon(FOOTPRINT, -9) ?? FOOTPRINT },
         ...[...courts(), ...beside.walks, ...ways, ...beside.islands].filter(isOver),
@@ -375,17 +376,28 @@ export function campusGround(plans) {
         ...centerGrounds.areas,
         ...ofHouses.filter(isOver),
         ...coffeeGrounds.areas, // its drive ends under the avenue
+        ...streetAreas(),
         ...asphalt.filter(isOver),
         ...junctions.corners,
         ...pavement.filter(pastCampus),
         ...marked.filter(isOver),
+        ...pathAreas(),
+        ...pondAreas(),
+        ...clubAreas(),
+        ...estateCourts(bareLand).areas,
+        ...streetMouths(roadSheet().isOnRoad),
       ],
+      cover: createNaturalCover({
+        ...{ country: 'steppe', seed: 7, held: 6, tones: { straw: 0x979064, grass: 0x86855a } },
+        areas: [...[...farWoods(), ...WOODS.map(readMapLine).filter(line => line.some(isBeyond))].map(woodCover), ...estateCover()],
+      }),
       hem: 5,
     },
     roads: [
       ...ROUND_ROADS.map(({ name, width, line }) => ({ name, width, line })),
       ...WALKS.map(({ name, width, line }) => ({ name, width, line: readMapLine(line), isPath: true })),
       ...FAR_ROADS,
+      ...STREETS,
     ],
     walls: WALLS.map(line => readMapLine(line)),
   };

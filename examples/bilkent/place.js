@@ -5,6 +5,7 @@ import { HOUSES } from './data/houses.js';
 import { EXTRA_PLACES } from './extras/where.js';
 import { PLACE as ODEON } from './odeon/figures.js';
 import { englishName } from './english.js';
+import { estatePlaces } from './estates/places.js';
 import { PLAIN } from './outskirts.js';
 import { STAFF_HOUSES } from './staff-quarter.js';
 
@@ -32,14 +33,14 @@ export const views = [
   { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15, place: 'Şenlik Çim Alanı' },
   // without a key of their own, for the pages that tell of these places (pages.js)
   { name: 'statue-near', eye: [-25.4, 1.5, 25.2], look: [-30.2, 2.3, 27.3], hour: 9.5 },
-  { name: 'library-door', eye: [27, 1.7, -72], look: [40, 6, -118], hour: 9.5, place: 'Kütüphane' },
+  { name: 'library-door', eye: [45.41, 2.12, -120.02], look: [45.74, 3.25, -127.58], hour: 9.5, place: 'Kütüphane' },
   { name: 'law', eye: [-43, 1.7, 14], look: [-74, 6, 34], hour: 9.5, place: 'Hukuk Fakültesi (B)' },
   { name: 'science', eye: [-22, 1.7, 112], look: [-60, 5, 152], hour: 9, place: 'Fen Fakültesi' },
   {
     name: 'economics',
-    eye: [126, 1.7, 214],
-    look: [96, 7, 190],
-    hour: 9.5,
+    eye: [0, 1.7, 121.7],
+    look: [21, 6.8, 116],
+    hour: 15,
     place: 'İktisadi, İdari ve Sosyal Bilimler Fakültesi (A, H, MA)',
   },
   { name: 'education', eye: [14, 1.7, 14], look: [42, 5, 38], hour: 16.5, place: 'Eğitim Fakültesi (G)' },
@@ -67,7 +68,7 @@ export const views = [
  * to him than `free` metres.
  */
 export const spots = {
-  'man-economics': { x: 1.4, z: 118.9, yaw: -1.3, free: 2.1 }, // on the wide paving that leads to the west door of A, clear of the stairs and of the way to T
+  'man-economics': { x: 10.3, z: 119.3, yaw: -1.34, free: 2.1 }, // on the level paving beside the foot of the main stair of A and H
   'man-rectorate': { x: 90.5, z: -229, yaw: 1, free: 2.1 }, // on the paving six metres before the revolving doors of EA, aside of the way to them
   'statue-man': { place: 'statue-man', x: -33.4, z: 25, yaw: 2.5, free: 2.1 },
 };
@@ -117,6 +118,16 @@ const buildings = [...HOUSES, ...STAFF_HOUSES, ...PLAIN]
 export const places = [
   ...[
     {
+      name: 'Kütüphane',
+      called: 'Library',
+      aliases: ['Bilkent Library', 'Main Library', 'Library entrance', 'Kütüphane girişi'],
+      x: 45.44,
+      z: -127.98,
+      reach: 3,
+      kind: 'landmark',
+      desc: 'Enter A Block through the oak doors under the glazed bridge. The bridge leads to B Block from the floor above.',
+    },
+    {
       name: 'İhsan Doğramacı',
       x: -30.3,
       z: 28.3,
@@ -161,6 +172,7 @@ export const places = [
       kind: 'district',
       desc: 'The great car park under the slope, between the glasshouse and the Odeon.',
     },
+    ...estatePlaces,
   ].map(place => inEnglish(place)),
   ...EXTRA_PLACES,
   ...buildings,
@@ -168,7 +180,6 @@ export const places = [
 
 /** What several houses are together, each named on the map by itself: the search finds them, and each has its address. */
 export const groups = [
-  { name: 'Kütüphane', called: 'Library', x: 46, z: -118, reach: 50 },
   { name: 'Fen Fakültesi', called: 'Faculty of Science', x: -74, z: 130, reach: 62 },
   { name: 'Mühendislik Fakültesi', called: 'Faculty of Engineering', x: 100, z: -290, reach: 80 },
   { name: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi', called: 'Art, Design and Architecture', x: 30, z: 305, reach: 80 },

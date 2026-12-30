@@ -544,6 +544,19 @@ clockFace(new GeometryBuilder(), { wide: 0.4, hour: 10.15 });
 pointsBoard(new GeometryBuilder(), { home: 48, away: 52, left: '07:35' });
 ```
 
+## A single squared stone that is not a perfect box
+
+`workedStone` of `geometry/props/worked-stone.js` ([Matter and motion](matter.md)). A block as a mason leaves it and as years wear it: its edges knocked off, no two of its corners quite alike. It has the corners of a plain box and stands where a box would, for whatever is near enough for its outline to be seen against something else: a door's jambs, a sill, a kerb, a step.
+
+```js
+import { GB } from 'roamwright/geometry/builder/builder.js';
+import { workedStone } from 'roamwright/geometry/props/worked-stone.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const blocks = new GB();
+workedStone(blocks, [0, 0, 0], [0.5, 0.3, 0.25], { chance: mulberry32(4) }, [0.34, 0.29, 0.21]);
+```
+
 ## A slaughtered sheep, a goat or game hung up by its hind legs
 
 `strungBeast` of `geometry/props/strung-beast.js` ([Parts](part.md)). A dead beast strung up by its hind legs: a sheep or a goat at a butcher's, a hare or a deer from the hunt, an offering on a pole. It hangs straight down from its joint, whatever way that looks.
@@ -690,6 +703,7 @@ buildThing(new GeometryBuilder(), 'slattedBench', { wide: 2, stone: 0xbfbcb2, bo
 - `geometry/props/kitchen-kinds.js`: The recipes of a large kitchen's things: a stove with pots on it, a worktop, a sink, a hood, wire shelves, a refrigerator, and the machines of one that feeds hundreds.
 - `geometry/props/lab-kinds.js`: The recipes of a laboratory: benches with their cases, shelf and taps, a bench with a basin, the cabinet whose air is drawn off, a table for optics with what stands on it, a microscope, glassware and the shower beside the door.
 - `geometry/props/left-kinds.js`: The recipes of what people leave behind them in a house of today: coats on their pegs and over a chair, umbrellas in a stand by the door.
+- `geometry/props/library-kinds.js`: Where people read and where the books stand.
 - `geometry/props/lift-kinds.js`: The recipes of lifts as one sees them from a floor, with the plate one calls them by and the number over the door.
 - `geometry/props/light-kinds.js`: The recipes of what gives light: lamps, lanterns, torches, braziers and a censer, each a row of parts.
 - `geometry/props/lounge-kinds.js`: The recipes of what makes a court, a café or a lobby its own: chairs woven of cane, slats of wood on a wall or by themselves, sound-absorbing panels, a bed of pebbles, round seats of stone, still water in a basin.
@@ -1105,6 +1119,29 @@ watch.scale.setScalar(0.12);
 ```
 
 **Gives back:** One shape with `color` to a corner, and `shine`: how much of a metal it is there and how smooth, each 0 to 1.
+
+## Stacks of books or files, an end panel, sloped shelves for journals, a cart for returns
+
+`bookRun` of `geometry/props/stack-parts.js` ([Parts](part.md)). Shelves of a library, a cart for returns and a stand for current issues. A row of volumes fits one bay. A room with a painter for goods draws the same rows as stock.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { bookRun, shelfEnd, slopingRack, cartShelves } from 'roamwright/geometry/props/stack-parts.js';
+
+const hall = new GeometryBuilder();
+buildThing(hall, 'bookStack', { wide: 5.4, text: 'QA 76\nQA 90' });
+buildThing(new GeometryBuilder(), 'bookStack', { sides: 1, shelves: 4, high: 1.4, wood: 0xe4e2da }); // children's books
+buildThing(new GeometryBuilder(), 'bookStack', { wide: 1.8, goods: 'files', run: 8, full: 1 }); // records
+bookRun(new GeometryBuilder(), { full: 0.6 });
+shelfEnd(new GeometryBuilder(), { text: 'A - F' });
+slopingRack(new GeometryBuilder(), { rows: 2, high: 0.94 }); // sheet music
+buildThing(new GeometryBuilder(), 'journalRack', { wide: 2.4 });
+buildThing(new GeometryBuilder(), 'journalRack', { rows: 3, shows: ['plan'], full: 1 }); // maps
+cartShelves(new GeometryBuilder(), { tiers: 2 });
+buildThing(new GeometryBuilder(), 'bookCart', { full: 0.4 });
+buildThing(new GeometryBuilder(), 'bookCart', { metal: 0xd0d2cf, goods: 'boxes', tiers: 2 }); // supplies
+```
 
 ## Stocks or a pillory on a square, in a court or before a gaol
 

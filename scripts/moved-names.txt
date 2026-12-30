@@ -35,6 +35,7 @@ geometry/props/tool-kinds.js geometry/props/blade-kind.js bladeKind
 geometry/props/tool-kinds.js geometry/props/build-tool.js toolOf buildTool buildSheath lyingFlat
 geometry/props/tool-parts.js geometry/props/bow-parts.js crossbowProd windingStuds bowStave
 geometry/props/tool-parts.js geometry/props/mace-parts.js flangedHead slackChain spikedBall
+geometry/props/turned.js geometry/meshes/round-sides.js sidesFor
 geometry/stones/stone-edges.js math/numbers/vectors.js unit
 geometry/towns/camp-layout.js geometry/towns/camp-primitives.js CAMP_DEFAULTS RAMPART_DEFAULTS buildCampRampart buildTentLines buildWagonLine campFootprintStrip campWalker createCampGround inCamp routeCampLooks
 geometry/towns/camp-layout.js geometry/towns/wagon-camp.js buildPicketLine buildWagonCamp
