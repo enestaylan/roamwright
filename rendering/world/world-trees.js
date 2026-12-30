@@ -12,18 +12,49 @@
  * @module
  */
 import { partsGeometry } from '../../geometry/plants/foliage.js';
-import { createPlantTints } from '../../geometry/plants/plant-tints.js';
+import { TREE_KINDS } from '../../geometry/plants/tree-kinds.js';
 import { createTrees } from '../../geometry/plants/plant-trees.js';
 import { createNoise } from '../../math/numbers/noise.js';
-import { createHash, mulberry32 } from '../../math/numbers/random.js';
+import { mulberry32 } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
-import { standPlaceTrees } from '../plants/place-trees.js';
+import { grownTreeKind, standPlaceTrees } from '../plants/place-trees.js';
 import { createTreeMaterial } from '../plants/tree-material.js';
 
 /** The kinds of trees a world may ask for by name. */
-export const WORLD_TREES = Object.freeze(
-  'broadleaf conifer pine cedar cypress willow olive fruitTree acacia thornTree burntTree'.split(' '),
-);
+export const WORLD_TREES = Object.freeze([
+  'broadleaf',
+  'conifer',
+  'olive',
+  'fruitTree',
+  'acacia',
+  'thornTree',
+  'burntTree',
+  ...Object.keys(TREE_KINDS),
+]);
+
+/**
+ * Turn the trees of a plan with the house. Each group can give its places as they are drawn, even from a generator.
+ *
+ * ```js
+ * const trees = treesInPlan([{ kind: 'ash', size: 0.6, places: [[2, 3], [6, 3]] }], ([x, y, z]) => [12 + z, y, 20 - x]);
+ * ```
+ *
+ * @param {{ kind: string, size?: number, places: Iterable<number[]> }[]} rows Each kind and its places in plan metres, `[x, z]`.
+ * @param {(point: number[]) => number[]} [put] From plan to world metres as `[x, y, z]`, unchanged by default.
+ * @returns {{ count: number, kinds: string[], at: {kind: string, size: number, x: number, z: number}[] }} The `trees` of `createWorld`, with no trees scattered between those on the plan.
+ */
+export function treesInPlan(rows, put = point => point) {
+  const kinds = new Set(),
+    at = [];
+  for (const { kind, size = 1, places } of rows) {
+    kinds.add(kind);
+    for (const [u, v] of places) {
+      const [x, , z] = put([u, 0, v]);
+      at.push({ kind, size, x, z });
+    }
+  }
+  return { count: 0, kinds: [...kinds], at };
+}
 
 const TRIES = 30, // for each tree
   GROVES = 0.011, // groves to a metre: one in some ninety
@@ -31,14 +62,17 @@ const TRIES = 30, // for each tree
 
 /**
  * @param {object} options
- * @param {THREE.Object3D} options.parent What the meshes join.
- * @param {THREE.PerspectiveCamera} options.camera
+ * @param {import('three').Object3D} options.parent What the meshes join.
+ * @param {import('three').PerspectiveCamera} options.camera
  * @param {(x: number, z: number) => number} options.groundAt The ground's height, metres.
  * @param {number} [options.size=900] Side of the land they stand on.
  * @param {[number, number]} [options.middle=[0, 0]] Its middle, `[x, z]`: elsewhere for a far shore's own trees.
  * @param {number} [options.count=500] How many trees.
  * @param {string[]} [options.kinds=['broadleaf', 'conifer']] Names of {@link WORLD_TREES}; those beside each other in the list mix most.
- * @param {{ x: number, z: number, size?: number }[]} [options.at=[]] Trees that have their place, besides those: in a yard, at a well; `size` 1 unless given.
+ * @param {Record<string, { form?: number, greens?: number[], wood?: number, whorls?: object }>} [options.growth] Form, colours and tiers of branches by registered name, as for `growKind`.
+ * @param {Omit<NonNullable<Parameters<typeof createTreeMaterial>[0]>, 'wind'>} [options.canopy] Light through the leaves and the bark surface for the whole stand.
+ * @param {{ x: number, z: number, size?: number, kind?: string }[]} [options.at=[]] Trees that have their place, besides those: in a yard, at a well; `size` 1 unless given,
+ *   `kind` one of `kinds`, left to chance unless given.
  * @param {(x: number, z: number) => boolean} [options.clearAt] Whether a tree may stand there.
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {object | null} [options.workers=null] A pool (`createWorldWorkers`) that takes the trees' pictures for the distance; else the page does.
@@ -57,6 +91,8 @@ export function standWorldTrees({
   middle: [east, south] = [0, 0],
   count = 500,
   kinds = ['broadleaf', 'conifer'],
+  growth = {},
+  canopy,
   at = [],
   clearAt = () => true,
   seed = 0,
@@ -66,16 +102,21 @@ export function standWorldTrees({
 }) {
   for (const kind of kinds)
     if (!WORLD_TREES.includes(kind)) throw new TypeError(`standWorldTrees: there is no tree "${kind}", only: ${WORLD_TREES.join(', ')}`);
+  for (const kind of Object.keys(growth))
+    if (!Object.hasOwn(TREE_KINDS, kind) || !kinds.includes(kind))
+      throw new TypeError(`standWorldTrees: growth needs a registered tree in kinds, got "${kind}"`);
   const noise = createNoise(seed),
-    hash = createHash(seed),
     random = mulberry32(seed * 7 + 11),
-    trees = createTrees({ hash, ...createPlantTints({ vnoise: noise.vnoise, hash }), seed }),
-    { material, update } = createTreeMaterial({ wind }),
+    trees = createTrees({ seed }),
+    { material, update } = createTreeMaterial({ ...canopy, wind }),
     numbers = [],
     places = [];
-  for (const { x, z, size: share = 1 } of at) {
+  for (const { x, z, size: share = 1, kind } of at) {
+    if (kind && !kinds.includes(kind))
+      throw new TypeError(`standWorldTrees: a tree in its place is a "${kind}", which \`kinds\` does not name: ${kinds.join(', ')}`);
     places.push({ x, z });
-    numbers.push(x, 0, z, share * (0.8 + random() * 0.4), random() * 0.999);
+    const [grows, own] = [random(), random() * 0.999];
+    numbers.push(x, 0, z, share * (0.8 + grows * 0.4), kind ? (kinds.indexOf(kind) + 0.5) / kinds.length : own);
   }
   for (let tries = 0; places.length < count + at.length && tries < count * TRIES; tries++) {
     const [x, z] = [east + (random() - 0.5) * size * 0.98, south + (random() - 0.5) * size * 0.98],
@@ -98,9 +139,12 @@ export function standWorldTrees({
     {
       parent,
       camera,
-      kinds: kinds.map(kind => () => {
-        const { near, far } = trees[kind](0);
-        return { near: partsGeometry(near), far: partsGeometry(far) };
+      kinds: kinds.map(kind => {
+        if (Object.hasOwn(TREE_KINDS, kind)) return grownTreeKind(workers, kind, { seed, ...growth[kind] });
+        return () => {
+          const { near, far } = trees[kind](0);
+          return { near: partsGeometry(near), far: partsGeometry(far) };
+        };
       }),
       material,
       seed,

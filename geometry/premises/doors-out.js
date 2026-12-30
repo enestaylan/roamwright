@@ -34,7 +34,7 @@ const putBy = ({ at = [0, 0], turn = 0 }) => {
 
 const opensOut = ({ doors, at, y, turn }) => ({
   ...{ at, y, turn },
-  doors: doors.filter(({ isOuter, barred, b }) => isOuter && !barred && b === null),
+  doors: doors.filter(({ isOuter, barred }) => isOuter && !barred),
 });
 
 // Of each plan nothing but these doors is kept: to read a great house takes a while, and its doors are asked for by the ground, the people and the way in, each for itself.
@@ -64,10 +64,18 @@ const isOnBridge = (plan, place, sill) => {
  * @returns {boolean}
  */
 export function leadsOn(plan, before, houses, over = 0) {
-  const place = putBy(plan)(before);
   return (
-    (plan.around?.decks ?? []).some(({ outline }) => insidePolygon(outline, ...before)) ||
-    houses.some(other => isOnBridge(other, place, (plan.y ?? 0) + over) || insidePolygon(other.outline, ...within(other, place)))
+    (plan.around?.decks ?? []).some(({ outline }) => insidePolygon(outline, ...before)) || joinsHouse(plan, before, houses, over, false)
+  );
+}
+
+// A door into its own open court is inside the outline, but still leads outdoors.
+function joinsHouse(plan, before, houses, over, court) {
+  const place = putBy(plan)(before);
+  return houses.some(
+    other =>
+      isOnBridge(other, place, (plan.y ?? 0) + over) ||
+      ((!court || other !== plan) && insidePolygon(other.outline, ...within(other, place))),
   );
 }
 
@@ -76,22 +84,22 @@ export function leadsOn(plan, before, houses, over = 0) {
  * @param {object} [o]
  * @param {number} [o.least=2.4] Metres the way to a door is broad at the least. @param {number} [o.spare=0.8] And how much broader than the door.
  * @param {number[][][]} [o.leaveOut=[]] Outlines in the world: a door that leads into one is left out, as one into a court dug down (`sunk` of `groundAround`), to which the land must not come up.
+ * @param {boolean} [o.courts=false] Include doors onto open courts and roof terraces too, for lights and the way out. Their floors need no grade.
  * @param {boolean} [o.onDecks=true] Whether those are told too that lead onto a deck of the house's own.
  * @param {object[]} [o.houses=[]] The plans of the houses near: a door that leads onto a bridge of one of them, or straight into one, is left out.
  * @param {ReturnType<typeof readBuilding>} [o.building] The plan as it was read, if it was: else it is read here, once for each plan.
- * @returns {{ x: number, z: number, y: number, nx: number, nz: number, width: number, wide: number, high: number, leaves: { x: number, z: number, wide: number, high: number }[] }[]} Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, how broad a way to them is, how large the opening in the wall, and in it the leaves that open, each with its own middle: the rest is a glazed front.
+ * @returns {{ x: number, z: number, y: number, nx: number, nz: number, width: number, wide: number, high: number, court: number | null, leaves: { x: number, z: number, wide: number, high: number }[] }[]} Those that open: the room number of the court or null for the street, their middles, halfway through the wall, and sills in the world, the way out of them, how broad a way to them is, how large the opening in the wall, and in it the leaves that open, each with its own middle: the rest is a glazed front.
  */
-export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDecks = true, houses = [], building } = {}) {
+export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDecks = true, houses = [], courts = false, building } = {}) {
   const { doors, at, y, turn } = building ? opensOut(building) : outerDoors(plan),
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     toWorld = putBy({ at, turn }),
     decks = onDecks ? [] : (plan.around?.decks ?? []).map(({ outline }) => outline.map(toWorld)),
     closed = [...leaveOut, ...decks];
   return doors
-    .filter(
-      ({ x, z, nx, nz, y }) => !houses.length || !leadsOn({ ...plan, around: { ...plan.around, decks: [] } }, [x + nx, z + nz], houses, y),
-    )
-    .map(({ x: u, z: v, nx, nz, y: over, wide = 1.8, high = 2.3, opening, ways, ax, az }) => {
+    .filter(({ b }) => b === null || courts)
+    .filter(({ b, x, z, nx, nz, y }) => !houses.length || !joinsHouse(plan, [x + nx, z + nz], houses, y, b !== null))
+    .map(({ b: court, x: u, z: v, nx, nz, y: over, wide = 1.8, high = 2.3, opening, ways, ax, az }) => {
       const [x, z] = toWorld([u, v]);
       return {
         x,
@@ -102,6 +110,7 @@ export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDeck
         width: Math.max(least, wide + spare),
         wide: opening.wide,
         high: opening.high,
+        court,
         leaves: ways.map(({ off, wide: broad }) => {
           const [lx, lz] = toWorld([u + ax * off, v + az * off]);
           return { x: lx, z: lz, wide: Math.min(broad, opening.wide), high: Math.min(high, opening.high) };
@@ -112,16 +121,19 @@ export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDeck
 }
 
 /**
- * The door a house is gone into by: the widest, and of those the lowest.
+ * The main entrance from the street. Among the widest street doors the lowest one wins. A court door may be wider.
  *
  * @param {ReturnType<typeof doorsOut>} doors Of one house.
  * @returns {ReturnType<typeof doorsOut>[number] | null} Null for a house without any.
  */
-export const mainDoor = doors =>
-  doors.reduce(
-    (best, door) => (!best || door.wide > best.wide + 0.1 || (door.wide > best.wide - 0.1 && door.y < best.y) ? door : best),
-    null,
-  );
+export function mainDoor(doors) {
+  let best = null;
+  for (const door of doors) {
+    if (door.court !== null) continue;
+    if (!best || door.wide > best.wide + 0.1 || (door.wide > best.wide - 0.1 && door.y < best.y)) best = door;
+  }
+  return best;
+}
 
 /**
  * The house that a point of the land lies in, or whose middle lies nearest to it.

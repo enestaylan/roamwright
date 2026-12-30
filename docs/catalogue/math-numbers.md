@@ -72,7 +72,7 @@ const random = mulberry32(7);
 random(); // from 0 to 1; the next call gives the next number, and seed 7 always the same run
 ```
 
-**Shown by:** [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js), [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js).
+**Shown by:** [bilkent/buildings/mosque.js](../../examples/bilkent/buildings/mosque.js), [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js).
 
 ## Hills, stains and patterns that are the same on every visit
 
