@@ -13,7 +13,7 @@ const canopyRoom = ({ wide = 4, deep = 2.2, high = 2.7 }) => ({ wide, deep, high
 
 /**
  * The recipes of what stands at a public door and hangs beside it, by name, as `buildThing` takes them.
- * @type {Object<string, { title: string, usual?: object, hangs?: boolean, recipe: object }>}
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, barsBy?: string, recipe: object }>}
  */
 export const ENTRANCE = {
   doorCanopy: {
@@ -22,6 +22,18 @@ export const ENTRANCE = {
     bars: false,
     usual: { posts: 2, lamps: 2 },
     recipe: { canopy: { part: entranceCanopy } },
+  },
+  freeCanopy: {
+    takesRoom: ({ wide = 4, deep = 4, high = 2.3, rise = 0.45, thick = 0.08, shape }) => ({
+      wide,
+      deep,
+      high: high + thick + (shape === 'flat' ? 0 : rise),
+      back: 0,
+    }),
+    title: 'Free-standing shelter',
+    barsBy: 'canopy.posts',
+    usual: { deep: 4, high: 2.3, of: 'iron', shape: 'arched', broad: 0.12, thick: 0.08 },
+    recipe: { canopy: { part: entranceCanopy, held: 'posts' } },
   },
   foldedCanopy: {
     takesRoom: canopyRoom,

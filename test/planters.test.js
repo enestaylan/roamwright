@@ -41,6 +41,19 @@ test('a plant keeps to the size it is clipped to, whatever its shape, and each s
   assert.throws(() => build(clippedPlant, { shape: 'swan' }), /no shape "swan"/);
 });
 
+test('a clipped hedge carries leaves across its top and grows no longer shoots in a longer box', () => {
+  for (const [wide, deep] of [
+    [4, 0.7],
+    [0.7, 4],
+    [8, 0.7],
+  ]) {
+    const words = { shape: 'box', wide, deep, stem: 0, high: 0.5, long: 0.08, shaggy: 0.22, seed: 123 };
+    const leaves = pointsOf(build(clippedPlant, words).into.leaf);
+    assert.ok(leaves.some(([x, y, z]) => y > words.high && Math.abs(x) < wide * 0.3 && Math.abs(z) < deep * 0.3));
+    assert.ok(leaves.every(([x, , z]) => Math.abs(x) < wide / 2 + 0.1 && Math.abs(z) < deep / 2 + 0.1));
+  }
+});
+
 test('a meal stands on some of many tables, the same ones each time', () => {
   const laid = share => {
     const use = [{ thing: 'table', along: [0.5, 0.5], rows: [5, 6], aisle: 1, bears: [['plate', 0, 0]], laid: share }];
