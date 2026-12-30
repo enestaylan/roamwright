@@ -57,7 +57,7 @@ export const LEVELS = [
   // Dug as deep as the foot of the walls about it: its driveway comes down to it, and the sills of the ground floor stay clear.
   { name: 'dean', y: -22.5, points: readMapLine(DEAN_PARK), first: true, flat: 2.4, blend: 5, bank: 1.6 },
   // The few bays by the foot of EE's east stair lie as low as the road, under the planted bank (north/89).
-  { name: 'stairPark', y: -29.95, points: readMapLine('186.6,-341.6 192,-341.8 192,-334.4 186.6,-334.4'), blend: 1.6 },
+  { name: 'stairPark', y: -29.95, points: readMapLine('186.2,-341.6 192,-341.8 192,-333.6 186.2,-333.6'), blend: 1.6 },
   ...APPROACHES,
 ];
 

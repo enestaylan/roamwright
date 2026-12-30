@@ -15,7 +15,7 @@ import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { HOME_CAR } from './data/lojman-life.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
-import { ARTS_PARK, BEDS, COMMITTEE_PARK, MARKET_PARK, PARKING } from './data/map.js';
+import { ARTS_PARK, BEDS, COMMITTEE_PARK, MARKET_PARK, PARKING, STAIR_PARK } from './data/map.js';
 import { STOPS } from './stops.js';
 import { BAYS_FIT } from './data/worked.js';
 import { LIBRARY_BAYS, ROUND_ROADS, roadSheet, campusRoute } from './outskirts.js';
@@ -67,6 +67,8 @@ function markingsOf(lot, isFree) {
       bay: [2.5, 4.85],
       wear: 0.22,
     };
+  // One bay, nose to the bank, clear of the white wall of the stair: the asphalt runs on under it (north/89).
+  if (lot === STAIR_PARK) return { aisles: [{ line: readMapLine('192.6,-337.2 192.6,-334.65'), width: 3 }] };
   if (lot === COMMITTEE_PARK) return { parallel: true, colour: YELLOW };
   if (lot !== MARKET_PARK) return {};
   // Cars face the bank on the north and east edges. Keep the turn in from the road clear (north/26).
