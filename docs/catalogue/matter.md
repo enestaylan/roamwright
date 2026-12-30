@@ -1362,6 +1362,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `hideStages` of `rendering/materials/creature-hide.js`: [its smallest example](rendering-materials.md#the-skin-of-a-frog-a-seal-or-a-beetle-to-shine-as-wet-skin-and-shell-do).
 
+## The slopes, hips, valleys and ridges of a roof over any outline
+
+`roofOnOutline` of `math/plane/roof-on-outline.js`: [its smallest example](math-plane.md#the-slopes-hips-valleys-and-ridges-of-a-roof-over-any-outline).
+
 ## The streaks out of the light on a smooth body whose triangles are long and thin
 
 `turnEdges` of `geometry/meshes/mesh-even.js`: [its smallest example](geometry-meshes.md#the-streaks-out-of-the-light-on-a-smooth-body-whose-triangles-are-long-and-thin).
@@ -1593,6 +1597,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Which leaves the engine can hang on a tree: broad, round, narrow, needles
 
 `tileLeaves` of `geometry/plants/leaf-tiles.js`: [its smallest example](geometry-plants.md#which-leaves-the-engine-can-hang-on-a-tree-broad-round-narrow-needles).
+
+## Which of thousands of convex parts, small and wide, lies uppermost at a place
+
+`createFiledParts` of `geometry/ground/filed-parts.js`: [its smallest example](geometry-ground.md#which-of-thousands-of-convex-parts-small-and-wide-lies-uppermost-at-a-place).
 
 ## Which parts of a floor somebody can get to on foot
 
