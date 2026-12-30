@@ -4,7 +4,7 @@
  * @module
  */
 import { roundPoint } from 'roamwright/geometry/premises/round-loggia.js';
-import { crossing, libraryA, DRUM_FLOORS } from '../data/library.js';
+import { crossing, libraryA, DRUM_CENTRE, DRUM_FLOORS } from '../data/library.js';
 import { accessible, catalogue, entrance } from '../data/library-landing.js';
 import { reference, referenceEnd } from '../data/reference-hall.js';
 import { forUse } from '../house-uses.js';
@@ -17,7 +17,7 @@ const { name, y, cellars, colour, storeys } = libraryA,
   WHITE = 0xcfcbb6,
   EAST = Math.PI / 2;
 const ANGLE = Math.acos(13.5 / 32.6),
-  DRUM = { at: [-7, 1.9], from: Math.PI + ANGLE, sweep: -2 * ANGLE };
+  DRUM = { at: DRUM_CENTRE, from: Math.PI + ANGLE, sweep: -2 * ANGLE };
 const curve = Array.from({ length: 49 }, (_, i) => roundPoint(DRUM, 32.6, i / 48));
 const drumWall = {
   margin: 0.06,

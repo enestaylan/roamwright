@@ -3,14 +3,17 @@
  * to divided desks beside the windows. The shorter banks follow the curve of the drum.
  * @module
  */
-const AXIS = 1.9,
+import { facingSeats } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { DRUM_CENTRE } from './library.js';
+
+const AXIS = DRUM_CENTRE[1],
   MAPLE = { of: 'wood', color: 0xe2cfa9 },
   STEEL = { color: 0x888885 },
   CHAIR = { thing: 'shellChair', shell: { shell: 0x393a36, pad: 0x731f2b }, frame: STEEL },
   TALL = { thing: 'bookStack', wide: 3.6, wood: 0xe2a84e, full: 0.91 },
   COLUMN = { wide: 0.56, colour: 0xf9edc6, surface: 'paint' };
 
-const low = (z, colors) => ({
+const LOW = {
   thing: 'bookStack',
   high: 1.16,
   wide: 2.7,
@@ -19,39 +22,32 @@ const low = (z, colors) => ({
   full: 0.98,
   run: 6,
   goods: { form: 'book', wide: [0.036, 0.069], high: [0.245, 0.314], deep: 0.21, gap: 0.002, stuff: 'cloth' },
-  colors,
-  places: [[-29.5, z]],
-});
+};
 
-// The stations on opposite sides share the same rail. Pull chairs back just clear of the table edge.
+const TABLE = { thing: 'tubeTable', wide: 1.46, deep: 0.94, top: MAPLE, frame: STEEL };
+const CARREL = {
+  thing: 'readingTable',
+  top: MAPLE,
+  frame: STEEL,
+  divider: {
+    high: 0.46,
+    stations: 3,
+    wing: 0.5,
+    power: true,
+    over: 0.09,
+    coping: 0.024,
+    cap: 0xc8c8bf,
+    color: 0xbcbdb6,
+    glass: 0xa7c6c3,
+  },
+};
+
+// The four-seat tables and six-seat window carrels have different depths.
 function study(tables, carrels) {
-  const seats = (places, offsets, reach) =>
-    places.flatMap(([x, z]) =>
-      offsets.flatMap(dx => [
-        [x + dx, z - reach],
-        [x + dx, z + reach, Math.PI],
-      ]),
-    );
   return [
-    { thing: 'tubeTable', wide: 1.46, deep: 0.94, top: MAPLE, frame: STEEL, places: tables },
-    {
-      thing: 'readingTable',
-      top: MAPLE,
-      frame: STEEL,
-      divider: {
-        high: 0.46,
-        stations: 3,
-        wing: 0.5,
-        power: true,
-        over: 0.09,
-        coping: 0.024,
-        cap: 0xc8c8bf,
-        color: 0xbcbdb6,
-        glass: 0xa7c6c3,
-      },
-      places: carrels,
-    },
-    { ...CHAIR, places: [...seats(tables, [-0.36, 0.36], 0.715), ...seats(carrels, [-0.8, 0, 0.8], 0.89)] },
+    { ...TABLE, places: tables },
+    { ...CARREL, places: carrels },
+    { ...CHAIR, places: [...facingSeats(tables, [-0.36, 0.36], 0.715), ...facingSeats(carrels, [-0.8, 0, 0.8], 0.89)] },
   ];
 }
 
@@ -89,8 +85,8 @@ export const reference = {
     ],
   },
   things: [
-    low(0.4, [0x403a31, 0x645039, 0x363841, 0x654027]),
-    low(3.4, [0xd94332, 0xbc352e, 0x604037, 0xe0ba75]),
+    { ...LOW, colors: [0x403a31, 0x645039, 0x363841, 0x654027], places: [[-29.5, 0.4]] },
+    { ...LOW, colors: [0xd94332, 0xbc352e, 0x604037, 0xe0ba75], places: [[-29.5, 3.4]] },
     { ...TALL, places: [-6.05, -4.2, -2.35, -0.5, 4.3, 6.15, 8, 9.85].map(z => [-24.25, z]) },
     ...study(
       [-4.6, -1.42, 5.22, 8.4].flatMap(z => [
