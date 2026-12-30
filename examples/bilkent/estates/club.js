@@ -48,7 +48,7 @@ const parking = () => ROOFS.map(({ line, deep }, i) => ({ line: readMapLine(line
 /** The bays under Sports International's solar roofs. */
 export const clubBays = () => parking().flatMap(carportBays);
 
-/** The white arched halls and the roofs over the club car park. */
+/** @returns {object[]} The white arched halls and the roofs over the club car park. */
 export const clubThings = () => [
   ...CITY_HOUSES.filter(({ way }) => HALL_WAYS.includes(way)).map(({ line }, i) =>
     hallOnOutline(readMapLine(line), { pick: i / 12, high: 8.4, eaves: 3, arches: 5, colour: 0xe6e3da }),

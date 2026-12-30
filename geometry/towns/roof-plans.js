@@ -37,7 +37,10 @@ function cornersOf(points) {
 
 /**
  * @param {number[][]} points A hall's outline as [x,z] pairs.
- * @param {object} [options] Options of the fabricHall fitting. `over` extends the width on each side, in metres. `solidHeight` sets the top of the collision volume above ground.
+ * @param {object} [options] Options of the fabricHall fitting.
+ * @param {number} [options.pick=0] Variation in the fabric from zero to one.
+ * @param {number} [options.over=0.2] Extra width on each side in metres.
+ * @param {number} [options.solidHeight=6] Height of the collision volume in metres above ground.
  * @returns {object} A hall for {@link buildRoofs}, its ridge along the longer side.
  */
 export function hallOnOutline(points, { over = 0.2, pick = 0, ...look } = {}) {
