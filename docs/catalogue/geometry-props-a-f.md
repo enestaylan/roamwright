@@ -510,6 +510,20 @@ wallNiche(into, { wide: 0.6, high: 1.2, up: 0.9, arch: 'round', of: 'stone' }); 
 speakingSteps(into, { steps: 7 });
 ```
 
+## A printed study for a corridor of a faculty, a fair or a laboratory
+
+`drawStudy` of `geometry/props/drawn-study.js` ([Parts](part.md)). The poster of a study, as it hangs in the halls of a faculty: a band with its title and who made it, columns of small print under headings, a graph with its curves, a chart of bars, a drawing of what was built. `drawnSheet` (drawn-sheet.js) shows it as `study`; its title is one of the sheet's `titles`.
+
+```js
+import { drawStudy } from 'roamwright/geometry/props/drawn-study.js';
+
+const drawn = [], // here a pen that only keeps what it is told; `drawnSheet` hands out one that draws
+  keep = (...told) => drawn.push(told),
+  pen = { line: keep, patch: keep, write: keep };
+const inks = [[0.05, 0.06, 0.08], [0.1, 0.3, 0.6]];
+drawStudy(pen, inks, Math.random, { ratio: 0.75, high: 1.2, title: 'Light in thin glass' });
+```
+
 ## A punt or a flat boat drawn up on a bank, or afloat on still water
 
 `flatBoat` of `geometry/props/flat-boat.js` ([Parts](part.md)). A flat-bottomed boat of planks, as anybody can nail one together for a lake or a marsh: a punt, a scow, a duck boat. Its bottom rises to a square end at either side of a flat middle, its sides lean out, and a few boards across it are what one sits on.
@@ -951,9 +965,9 @@ wallFeet(into, { lines: [[[-20, 8], [20, 9]]], wide: 0.9, high: [0.5, 0.7], gone
 wornPaving(into, { wide: 13, round: 1, gone: 0.12, groundAt }); // a temple's floor, its flags heaved and some of them lost
 ```
 
-## The front of a shop in a mall, a roller shutter, wall panels, an open grid ceiling, a sign that hangs over a way
+## The front of a shop in a mall, a roller shutter, wall panels, an open grid ceiling, a sign that hangs over a way, the names of departments along a wall, a bumper along a counter
 
-`shopFront` of `geometry/props/arcade-parts.js` ([Parts](part.md)). What a hall of shops is dressed with: the front of a shop in its frame with panes, a way in, its name over it and a shutter; walls of framed panels that are all of unlike sizes; an open grid for a ceiling, with boxes of light under it; boards that hang over a way. Each stands at its joint, x along it and its front to +z.
+`shopFront` of `geometry/props/arcade-parts.js` ([Parts](part.md)). What a hall of shops is dressed with: the front of a shop in its frame with panes, a way in, its name over it and a shutter; walls of framed panels that are all of unlike sizes; an open grid for a ceiling, with boxes of light under it; boards that hang over a way; a band along a wall that names what is sold under it; a kerb with a bumper before what trolleys run into. Each stands at its joint, x along it and its front to +z.
 
 ```js
 import { shopFront } from 'roamwright/geometry/props/arcade-parts.js';

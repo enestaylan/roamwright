@@ -65,6 +65,22 @@ gabledHall(into, { aside: 48, wide: 12, deep: 16, high: 7, storeys: 2, bells: 2,
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
+## A crash barrier along the outside of a bend, a bank or a bridge
+
+`guardRail` of `geometry/towns/guard-rail.js` ([Parts](part.md)). A guard rail beside a road: a galvanised beam rolled in two waves, on posts of folded steel, over any slope and round any bend, with small red reflectors that a car's lamps find. Fifty metres are some fourteen hundred faces. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+
+const faces = new CityFaces(),
+  { solids } = guardRail(faces, { line: [[0, 0], [30, 0], [50, 8]] }); // the road to its right as the line runs
+scene.add(cityMesh(faces, kit.outside));
+```
+
+**Gives back:** What nobody walks through, for `addHouses`. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+
 ## A dome on a building, with ribs, a drum and windows under it
 
 `builtDomeForm` of `geometry/towns/house-kit-dome.js` ([Parts](part.md)). A house kit's dome over a building: its cap (the surface, and ribs from its foot to its crown where it has them), and the built dome a style asks for: a drum with lights under a collar, the cap laid in gores of sheet or stone or as one shell of glazed tile or limewashed plaster, and a lantern or finial at the crown. A look may make its smaller domes a house's low saucer. Shared by the courtyard house's roof dome (house-kit-courtyard-roof.js), the domed building (house-kit-forms.js) and the round house (house-parts.js's `domeRoof`); a town's far houses read the same form (town-houses.js). Worker-safe.
@@ -238,6 +254,20 @@ buildHouse(houses.site(houses.kitNew(), { seed: 3 }), HOUSES.gable.recipe, { w: 
 
 **In `HOUSES`:** `gable`, `hip`, `tower`, `round`, `roundCone`, `flat`, `dome`, `roundDome`, `courtyard`.
 
+## A lattice girder, a truss, a steel arch over a stage or a stand, a lattice mast, a beam for stage lamps
+
+`archLine` of `geometry/towns/lattice-truss.js` ([Parts](part.md)). A lattice of steel tubes along any line: two chords or three, laced to one another from bay to bay. Straight it is a beam that lamps hang from, bent an arch over a hall, upright a mast. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { archLine, layTruss } from 'roamwright/geometry/towns/lattice-truss.js';
+
+const faces = new CityFaces();
+layTruss(faces, { line: archLine({ from: [-20, 0, 0], to: [20, 0, 0], rise: 9 }), wide: 1.6, deep: 1.8, bay: 2 });
+```
+
+**Gives back:** `parts + 1` points. **Shown by:** [bilkent/odeon/roof.js](../../examples/bilkent/odeon/roof.js).
+
 ## A longhouse, a keep, a hut of reeds or a round house under turf
 
 `tellLandHouses` of `geometry/towns/land-houses.js` ([Wholes](whole.md)). Houses that belong to one kind of land: a longhouse, a keep, a hut of reeds, a round house under turf. The house kit does not know them by itself, so that a page which stands none does not load them: a world tells the ones it wants, and names them in a house's `form` from then on. What a spec says of such a house in words of its own (`keep`, `hangings`, `doorWidth`) its row hands to the parts. Worker-safe.
@@ -261,7 +291,7 @@ const { kits } = houses.housesFromSpecs([hall]);
 
 ## A niche for bins, a roof over parked cars or a kiosk at the edge of a quiet street, and any of a street's things turned to a place
 
-`lookingAt` of `geometry/towns/lane-fittings.js` ([Parts](part.md)). What stands at the edge of a quiet street among houses: a niche of concrete with the bins of a house in it, a roof on posts for cars, a transformer's kiosk. `buildFitting` (street-fittings.js) makes each by its name; both open to the way the thing looks. `lookingAt` turns any fitting to a place.
+`lookingAt` of `geometry/towns/lane-fittings.js` ([Parts](part.md)). What stands at the edge of a quiet street among houses: a niche of concrete with the bins of a house in it, a roof on posts for cars, a transformer's kiosk, the square of earth round a tree. `buildFitting` (street-fittings.js) makes each by its name; both open to the way the thing looks. `lookingAt` turns any fitting to a place.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -512,7 +542,7 @@ buildIronFence(faces, { ...IRON_FENCES.park, line: [[0, 20], [30, 20]], open: [[
 buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
 ```
 
-**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js), [bilkent/staff-quarter.js](../../examples/bilkent/staff-quarter.js).
 
 **In `IRON_FENCES`:** `bed`, `park`, `tube`, `hoops`.
 

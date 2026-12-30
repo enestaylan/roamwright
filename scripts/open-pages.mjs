@@ -2,6 +2,9 @@
 // The browser tests open the pages as they stand in the source, where nothing is bundled and nothing stands in for a module: what only
 // the published pages do wrong shows here alone. A world passes that stands, with no error and nothing asked for that is not there.
 //   node scripts/open-pages.mjs [world...] [--times=3] [--keep]
+// Then a visitor walks up to its nearest house, in and out again where it is one to walk into, and a hundred metres away and back (`house-walk.mjs`): what is told
+// anew as one comes and goes must not need what the page let go of.
+// Ground lies wherever a visitor may be set down, from the first picture on and after they went about (`bare-ground.mjs`): it fails where the land has holes.
 // It fails too when a world holds more than its mark in `opening-held.json` once it stands: the megabytes of its script and arrays, and its workers.
 // `--keep` writes the marks anew: for a world that is new or was meant to grow, and to say so.
 // `--times` opens them one after another, so many times each, and says what each world's time went to until its first picture stood: how fast a page
@@ -11,6 +14,9 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import fewCores from '../tools/few-cores.cjs';
+import { bareGround } from './bare-ground.mjs';
+import { WALKED_WITHIN, walkByHouse } from './house-walk.mjs';
 import { stagePages } from './stage-pages.mjs';
 
 const TYPES = {
@@ -21,12 +27,14 @@ const TYPES = {
     '.json': 'application/json',
     '.svg': 'image/svg+xml',
   },
+  ALL_CORES = 'times-square', // the one soonest there: with two workers none would be seen to stay too many
   STANDS_WITHIN = 300000, // milliseconds: a world that is at fault says so at once, a slow one only shares a busy Mac
-  AT_ONCE = 3, // each has workers for every core: more together only wait for each other
+  AT_ONCE = 2, // each builds with a third of the computer's cores (tools/few-cores.cjs)
   AFTER = 2000, // and as long again for what a world only asks for once it stands
   GOES_WITHIN = 10000, // milliseconds in which a title goes once all of the world stands
   RESTS_WITHIN = 90000, // milliseconds in which it has let go of what it was raised from, on a busy Mac too
   RESTS = 3, // looks in a row that must find nothing more let go
+  BARE = 0.03, // of a land's area at most: the cellars under its houses, and corners behind the last of them
   OVER = { share: 1.12, more: 4 }; // how far over its mark a world may be: chance crowds, and what the collector leaves
 
 /** Serves a folder as the public host does: a folder's address gives its page, and what is not there is a 404. */
@@ -59,7 +67,7 @@ async function heldBy(page) {
 }
 
 /** Opens one world and says what was wrong with it, nothing when the list is empty, and what its time went to until it stood, in milliseconds. */
-async function openWorld(browser, address) {
+async function openWorld(browser, address, hasAll) {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } }),
     faults = new Set();
   // a world whose script stopped will not stand any more: it is not waited for
@@ -69,13 +77,21 @@ async function openWorld(browser, address) {
       resolve();
     }),
   );
+  // (what the page itself tells as an error: a change of an array that it has let go of, which would never be drawn)
+  page.on('console', message => message.type() === 'error' && faults.add(message.text().slice(0, 300)));
   page.on('response', response => response.status() >= 400 && faults.add(`${response.status()} ${new URL(response.url()).pathname}`));
+  if (!hasAll) await fewCores.tellCores(page, fewCores.fewOf());
   await page.goto(address, { waitUntil: 'commit', timeout: STANDS_WITHIN });
   const stands = page
     .waitForFunction(() => window.world?.camera, null, { timeout: STANDS_WITHIN })
     .catch(() => faults.add(`does not stand after ${STANDS_WITHIN / 1000} s`));
   await Promise.race([stands, stopped]);
   const took = await page.evaluate(() => ({ stands: Math.round(performance.now()), ...window.world?.took })).catch(() => null);
+  const lookForGround = async when => {
+    const { share, at } = await page.evaluate(bareGround).catch(error => ({ share: 0, at: void faults.add(error.message) }));
+    if (share > BARE) faults.add(`no ground lies on ${(share * 100).toFixed(1)} % of its land ${when}, first at x ${at[0]}, z ${at[1]}`);
+  };
+  if (!faults.size) await lookForGround('as it opens');
   await page.waitForTimeout(AFTER);
   // the title goes once those near stand: one that stays on while everybody does waits for what was never told
   const goes = await page
@@ -92,9 +108,13 @@ async function openWorld(browser, address) {
     .then(told => told.jsonValue())
     .catch(() => 'stays');
   if (goes === 'stays') faults.add(`its title stays though all of it stands (${GOES_WITHIN / 1000} s)`);
-  const held = faults.size ? null : await heldBy(page);
+  const held = faults.size ? null : await heldBy(page),
+    walked =
+      held &&
+      (await page.evaluate(walkByHouse, { pace: 12, rests: 2, within: WALKED_WITHIN }).catch(error => void faults.add(error.message)));
+  if (walked) await lookForGround('after one went about in it');
   await page.close();
-  return { faults: [...faults], took, held };
+  return { faults: [...faults], took, held, walked };
 }
 
 const root = path.resolve(import.meta.dirname, '..'),
@@ -114,7 +134,11 @@ try {
   server = await serve(site);
   browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
   const open = async world => {
-    const { faults, took, held } = await openWorld(browser, `http://127.0.0.1:${server.address().port}/examples/${world}/`);
+    const { faults, took, held, walked } = await openWorld(
+      browser,
+      `http://127.0.0.1:${server.address().port}/examples/${world}/`,
+      times || world === ALL_CORES,
+    );
     const mark = marks[world];
     if (held && isKeeping) marks[world] = held;
     else if (held && mark && held.megabytes > mark.megabytes * OVER.share + OVER.more)
@@ -123,7 +147,7 @@ try {
       faults.push(`keeps ${held.workers} workers once it stands, over its mark of ${mark.workers}`);
     if (faults.length) process.exitCode = 1;
     console.log(
-      `open-pages: ${world}: ${faults.join(' | ') || `stands (${(took.stands / 1000).toFixed(1)} s), holds ${held.megabytes} MB, ${held.workers} workers`}`,
+      `open-pages: ${world}: ${faults.join(' | ') || `stands (${(took.stands / 1000).toFixed(1)} s), holds ${held.megabytes} MB, ${held.workers} workers; ${walked.wentIn ? 'in and out of' : 'by'} ${walked.house} (${walked.seconds} s)`}`,
     );
     if (times) console.log(JSON.stringify(took));
   };

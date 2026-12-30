@@ -15,6 +15,7 @@
  * ```
  *
  * @level place
+ * @need the lists of things for a room of work today: an office, a class, a laboratory
  * @module
  */
 

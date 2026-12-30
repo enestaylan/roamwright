@@ -10,10 +10,10 @@ import { RESEARCH_FURNITURE } from '../examples/bilkent/data/furniture.js';
 import { furniture } from '../examples/bilkent/furnished.js';
 import { flowersAt, ROUNDED } from '../examples/bilkent/things.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
-import { RESEARCH_PARKING, RESEARCH_PATHS } from '../examples/bilkent/data/map.js';
+import { PARKING, RESEARCH_PATHS, RESEARCH_ROWS } from '../examples/bilkent/data/map.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
-import { BAYS, BOOMS, takenAt } from '../examples/bilkent/roads.js';
+import { BAYS, BOOMS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { heldHeights, workedHeights } from '../geometry/ground/ground-heights.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
@@ -191,28 +191,34 @@ test('the west aisle and the drive around the garden connect to roads at both en
   assert.ok(isOnRoad(boom.x + boom.ax * 2.5, boom.z + boom.az * 2.5));
 });
 
-test('each research car park is a quarter to half full, with cars aligned to the angled and parallel rows', () => {
+// How far a car lies along the longest side of its strip: 1 is parallel, 0 is across.
+const alongStrip = (strip, yaw) => {
+  const sides = strip.map(([x, z], i) => [strip[(i + 1) % strip.length][0] - x, strip[(i + 1) % strip.length][1] - z]),
+    [dx, dz] = sides.reduce((best, side) => (Math.hypot(...side) > Math.hypot(...best) ? side : best));
+  return Math.abs(Math.sin(yaw) * dx + Math.cos(yaw) * dz) / Math.hypot(dx, dz);
+};
+
+test('each parking strip of the research blocks is a quarter to half full, with cars aligned to the angled and parallel rows', () => {
   const { isOnRoad } = roadSheet(),
-    cars = carsInBays(BAYS, { heightAt: () => 0, seed: 5, taken: takenAt });
-  for (const parking of new Set(RESEARCH_PARKING.values())) {
-    const bays = BAYS.filter(bay => bay.parking === parking),
+    cars = carsInBays(BAYS, { heightAt: () => 0, seed: 5, taken: PARKED_SHARE }),
+    strips = [...RESEARCH_ROWS].map(([line, { lot = PARKING.indexOf(line), slant }]) => ({ line, lot, slant }));
+  for (const lot of new Set(strips.map(strip => strip.lot))) {
+    const rows = strips.filter(strip => strip.lot === lot),
+      bays = BAYS.filter(bay => bay.lot === lot),
       parked = cars.filter(car => bays.some(({ x, z }) => Math.hypot(x - car.x, z - car.z) < 0.5)),
       ratio = parked.length / bays.length;
-    assert.ok(ratio >= 0.25 && ratio <= 0.5, `row ${parking.seed}: ${parked.length} of ${bays.length}`);
-    if (!parking.strip) continue;
-    for (const [line, group] of RESEARCH_PARKING) {
-      if (group !== parking) continue;
-      const strip = readMapLine(line);
-      assert.ok(
-        bays.some(({ x, z }) => insidePolygon(strip, x, z)),
-        line,
-      );
+    assert.ok(ratio >= 0.25 && ratio <= 0.5, `${lot}: ${parked.length} of ${bays.length}`);
+    for (const { line, slant } of rows) {
+      const strip = readMapLine(line),
+        within = bays.filter(({ x, z }) => insidePolygon(strip, x, z));
+      assert.ok(within.length, line);
+      if (!slant)
+        for (const { x, z, yaw } of within) assert.ok(alongStrip(strip, yaw) > 0.97, `${lot}: a car across its strip at ${x},${z}`);
     }
     for (const { x, z } of bays) assert.ok(ROUND_ROADS.every(road => lineDistance(road.line, x, z) > road.width / 2));
-    if (parking.slant) assert.ok(bays.length >= 9 && bays.every(bay => bay.way[0] > 0.8 && bay.way[1] < -0.06));
-    else assert.ok(bays.every(({ yaw, way: [x, z] }) => Math.abs(Math.sin(yaw) * x + Math.cos(yaw) * z) < 0.001));
+    if (rows[0].slant) assert.ok(bays.length >= 9 && bays.every(bay => bay.way[0] > 0.8 && bay.way[1] < -0.06));
     for (const { points } of solidsOfCars(parked))
-      for (const [x, z] of points) assert.ok(isOnRoad(x, z), `row ${parking.seed}: car off asphalt at ${x},${z}`);
+      for (const [x, z] of points) assert.ok(isOnRoad(x, z), `${lot}: car off asphalt at ${x},${z}`);
   }
 });
 
@@ -235,8 +241,7 @@ test('garden paths meet the aprons and both ends of the railed stair, across mar
     assert.ok(nearest(x, z) < 0.05 && Math.abs(height(x, z) - y) < 0.05, `landing at ${x},${z}`);
   }
   for (const { x, z, road } of crossings()) if (road.hasCrossing) assert.ok(nearest(x, z) < 0.1);
-  for (const { x, z, yaw, parking } of BAYS) {
-    if (!parking) continue;
+  for (const { x, z, yaw } of BAYS) {
     for (const along of [-2.2, 0, 2.2])
       for (const out of [-0.9, 0.9]) {
         const px = x + Math.sin(yaw) * along - Math.cos(yaw) * out,
@@ -293,12 +298,7 @@ test('the research verges carry the ash trees, low lights and flower beds clear 
 test('research visitors stay on their own side of the building, clear of parked cars and closed entrances', () => {
   const { isOnRoad } = roadSheet(),
     wings = Object.values(RESEARCH).map(({ name }) => readMapLine(HOUSES.find(house => house.name === name).line)),
-    cars = solidsOfCars(
-      carsInBays(
-        BAYS.filter(({ parking }) => parking),
-        { heightAt: () => 0, seed: 5, taken: takenAt },
-      ),
-    ),
+    cars = solidsOfCars(carsInBays(BAYS, { heightAt: () => 0, seed: 5, taken: PARKED_SHARE })),
     groups = researchVisitors(() => 0);
   assert.equal(groups.length, 2);
   for (const options of groups) {

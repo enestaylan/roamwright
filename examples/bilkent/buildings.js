@@ -20,6 +20,8 @@ import * as g from './buildings/g.js';
 import * as l from './buildings/l.js';
 import * as marmara from './buildings/marmara.js';
 import * as mescit from './buildings/mescit.js';
+import * as meteksan from './buildings/meteksan.js';
+import * as odeon from './buildings/odeon.js';
 import * as rectorate from './buildings/rectorate-ea.js';
 import * as sa from './buildings/sa.js';
 import * as saygun from './buildings/saygun.js';
@@ -47,6 +49,8 @@ export const BUILDINGS = {
   l,
   marmara,
   mescit,
+  meteksan,
+  odeon,
   'rectorate-ea': rectorate,
   sa,
   saygun,
@@ -56,6 +60,9 @@ export const BUILDINGS = {
   t,
   v,
 };
+
+/** Files of houses that have only their own page yet (`building.html?name=`): on the campus their closed body stands until the land is laid for them. */
+export const ON_THEIR_PAGE = ['center'];
 
 /** The plan of every one of them, each with what stands round it: for the ground (`campusGround`) and for `standWorldPremises`. */
 export const plans = Object.values(BUILDINGS).flatMap(file =>

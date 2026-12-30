@@ -36,9 +36,15 @@ function nameOn(faces, { name, roof, walls, long, deep, counter, trim, ink }) {
     hangs = roof?.hangs > 0.15,
     wide = textWidth(name),
     high = Math.min(hangs ? roof.hangs * 0.5 : 0.16, ((hangs ? long + over * 2 : long) * 0.86) / wide),
-    foot = hangs ? roof.high - roof.hangs * 0.68 : walls ? walls.high - 0.27 : counter - 0.28;
+    foot = hangs ? roof.high - roof.hangs * 0.68 : walls ? walls.high - 0.27 : counter - 0.28,
+    out = deep / 2 + (hangs ? over + 0.004 : 0.014);
+  if (hangs && roof.stripes) {
+    // over stripes a name is read only on a strip of its own
+    faces.use(SURFACE.cloth, C(roof.second), 0.2);
+    faces.panel((-wide * high) / 2 - high * 0.6, foot - high * 0.32, (wide * high) / 2 + high * 0.6, foot + high * 1.32, out);
+  }
   faces.use(SURFACE.paint, C(hangs ? ink : trim), 0.1);
-  layWriting(faces, name, { u: (-wide * high) / 2, v: foot, high, out: deep / 2 + (hangs ? over + 0.004 : 0.014), pen: 0.17 });
+  layWriting(faces, name, { u: (-wide * high) / 2, v: foot, high, out: out + (hangs ? 0.004 : 0), pen: 0.17 });
 }
 
 /**

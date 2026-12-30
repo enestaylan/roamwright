@@ -12,6 +12,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import fewCores from '../tools/few-cores.cjs';
 import { PLACE_PICTURE } from '../runtime/pages/place-page.js';
 import { readWorldPlaces } from './place-pages.mjs';
 
@@ -106,10 +107,16 @@ async function picturesOf(world) {
   return wanted;
 }
 
-const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }),
+// The browser and the server share a machine. A host's certificate may belong to another checkout.
+const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
+    cwd: root,
+    env: { ...process.env, SERVE_CERTIFICATE: '', SERVE_HOST: '127.0.0.1' },
+    stdio: ['ignore', 'pipe', 'ignore'],
+  }),
   [line] = await once(createInterface({ input: site.stdout }), 'line'),
   browser = await chromium.launch({ args: ['--mute-audio', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 try {
+  fewCores.withFewCores(browser);
   const [world, ...names] = process.argv.slice(2),
     wanted = (await picturesOf(world)).filter(({ name }) => !names.length || names.includes(name));
   if (!wanted.length) throw new Error(`${world}: there is no picture to take${names.length ? ` called ${names.join(', ')}` : ''}`);

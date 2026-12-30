@@ -38,7 +38,8 @@ const hues = (...list) => Object.freeze(list),
  * - `boughs`: how many ends the stems divide into; `spray`: the twigs at the end of each and `twig` their length; `zigzag`: how
  *   sharply a twig turns at each joint, radians; `spines`: metres;
  * - `leaf`: [length, half-width], `leaves` on a twig, `order` of them at a joint, `greens`, `droop`, `fold`; `cluster`: the length
- *   of what the shader draws a crown's mass of, where the leaves are too small to be told apart (else the leaf's own);
+ *   of what the shader draws a crown's mass of, where the leaves are too small to be told apart (else the leaf's own), and
+ *   `needles`: whether these are sprigs of needles in place of leaves;
  * - `shorn`: 0 to 1, how close the shears keep its sprays to its outline; `tint`: how much of a leaf's colour the plant's place tints;
  * - `core`: how far out, as a share of the crown, it is closed by its own shade, and `sprays`: how many sprays of leaf lie over that
  *   dark (`rendering/plants/plant-material.js` draws the leaves of both); `heart`: in a crown with no core, how many small sprays are within;
@@ -46,8 +47,11 @@ const hues = (...list) => Object.freeze(list),
  *   `litter`: how many dead leaves lie at its foot; `drift`: the colour of the sand blown up on its lee;
  * - `cords`, in place of boughs and sprays, for shoots clothed in leaves too small to be told apart: { coat: the sprays that close the
  *   crown, coatBloom: how much of one is flowers at the most, branches: how many cover it, along: the shoots on each, long: a branch,
- *   shoot: a shoot, width: half of it, spread: how far shoots stand off their branch, rise: how upright the branches, inFlower: the
- *   share of them }. Its `bloom` without petals clothes the end of a shoot; with them, flowers sit at the shoot's foot.
+ *   shoot: a shoot, width: half of it, spread: how far shoots stand off their branch, rise: how upright the branches, level: how far those
+ *   on top lie outward like those at its sides, 0 to 1 (0), bend: how far a
+ *   branch's end turns up, or with a minus over, as a share of its length (0.22), inFlower: the share of them (none), tuft: the least and
+ *   the most of a spray of the coat, as a share of the half-breadth, plumes: how many times as long as broad each lies outward, if it does }. Its `bloom`
+ *   without petals clothes the end of a shoot; with them, flowers sit at the shoot's foot.
  */
 export const SHRUBS = Object.freeze({
   // arching canes of coarse, toothed leaf in threes over their own dead wood
@@ -284,6 +288,36 @@ export const SHRUBS = Object.freeze({
       spread: 1.1,
       rise: 0.5,
       inFlower: 0.42,
+    },
+  }),
+  // a juniper that spreads over a bank or a wall's coping: low, far broader than high, feathered grey-green plumes that arch outward in tiers over their own dark
+  spreadingJuniper: kind({
+    crown: [1.35, 0.95, 1.35],
+    build: 'dome',
+    lift: 0.02,
+    ragged: 0.3,
+    stems: 8,
+    girth: 0.016,
+    wood: hues(0x5c4a3e, 0x5e5a41),
+    leaf: [0.03, 0.0022],
+    cluster: 0.022,
+    needles: true,
+    greens: hues(0x3f4932, 0x4b543b, 0x343e2b, 0x555d42, 0x444e36),
+    litter: 6,
+    core: 0.72,
+    cords: {
+      coat: 340,
+      tuft: [0.055, 0.1],
+      plumes: 2.2,
+      branches: 170,
+      along: 12,
+      long: 0.34,
+      shoot: 0.1,
+      width: 0.008,
+      spread: 0.75,
+      rise: 0.34,
+      level: 0.8,
+      bend: -0.06,
     },
   }),
   // a garden's round bush, a metre across; its place gives it its whole colour, as it does the two below

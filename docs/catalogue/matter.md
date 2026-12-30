@@ -46,6 +46,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `stoneShape` of `geometry/stones/stones.js`: [its smallest example](geometry-stones.md#a-boulder-a-cobble-a-slab-or-gravel-to-lay-by-the-thousand).
 
+## A box with rounded corners among a town's faces: a cabinet, a machine, a crate
+
+`softBox` of `geometry/builder/city-soft.js`: [its smallest example](geometry-builder.md#a-box-with-rounded-corners-among-a-towns-faces-a-cabinet-a-machine-a-crate).
+
 ## A broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own
 
 `brokenRock` of `geometry/stones/broken-rock.js`: [its smallest example](geometry-stones.md#a-broken-blocks-bare-corners-for-stones-drawn-by-the-hundred-or-at-rest-on-ground-of-your-own).
@@ -165,6 +169,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A gait stored for the graphics card, so that a thousand can walk
 
 `packPoseTable` of `motion/bodies/pose-table.js`: [its smallest example](motion-bodies.md#a-gait-stored-for-the-graphics-card-so-that-a-thousand-can-walk).
+
+## A glass curtain on cables, a shingled glass roof, a net with panes in it
+
+`createPaneNet` of `rendering/materials/pane-net.js`: [its smallest example](rendering-materials.md#a-glass-curtain-on-cables-a-shingled-glass-roof-a-net-with-panes-in-it).
 
 ## A great mesh of which only what is in view is drawn
 
@@ -413,6 +421,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A shape that no box or tube gives: a gourd, a statue's cloak, a hide
 
 `createSculptor` of `geometry/shapes/sculpt.js`: [its smallest example](geometry-shapes.md#a-shape-that-no-box-or-tube-gives-a-gourd-a-statues-cloak-a-hide).
+
+## A sheet of cloth, net or pierced metal whose corners came from a worker, as a mesh
+
+`sheetMesh` of `rendering/materials/sheet-mesh.js`: [its smallest example](rendering-materials.md#a-sheet-of-cloth-net-or-pierced-metal-whose-corners-came-from-a-worker-as-a-mesh).
 
 ## A sheet of water, clear at its edge and dark where it is deep
 
@@ -858,6 +870,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `installLocalLightCulling` of `rendering/light/local-lights.js`: [its smallest example](rendering-light.md#many-lamps-in-a-street-of-which-each-wall-is-lit-only-by-those-that-reach-it).
 
+## Many leaves on a plant of my own for a few faces
+
+`laySpray` of `geometry/plants/leaf-spray.js`: [its smallest example](geometry-plants.md#many-leaves-on-a-plant-of-my-own-for-a-few-faces).
+
 ## Many long jobs at once that together may not hold a frame
 
 `createSharedTurns` of `runtime/frames/shared-turns.js`: [its smallest example](runtime-frames.md#many-long-jobs-at-once-that-together-may-not-hold-a-frame).
@@ -966,6 +982,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `standUnderLamps` of `rendering/light/lamp-light.js`: [its smallest example](rendering-light.md#people-who-are-lit-as-they-walk-under-a-street-lamp-at-night).
 
+## Perforated metal, wire net or a fine grille one can see through
+
+`createPiercedSheet` of `rendering/materials/pierced-sheet.js`: [its smallest example](rendering-materials.md#perforated-metal-wire-net-or-a-fine-grille-one-can-see-through).
+
 ## Pieces of a shattered floor, a tombstone or a great slab
 
 `buildBrokenSlab` of `geometry/land/broken-slab.js`: [its smallest example](geometry-land-a-f.md#pieces-of-a-shattered-floor-a-tombstone-or-a-great-slab).
@@ -1049,6 +1069,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Several built shapes drawn as one
 
 `joinParts` of `geometry/meshes/part-ranges.js`: [its smallest example](geometry-meshes.md#several-built-shapes-drawn-as-one).
+
+## Several things of a town's faces side by side, each turned its own way
+
+`standTurned` of `geometry/builder/city-frame.js`: [its smallest example](geometry-builder.md#several-things-of-a-towns-faces-side-by-side-each-turned-its-own-way).
 
 ## Shadows of leaves, cloth and crowds that have the shape they are drawn in
 

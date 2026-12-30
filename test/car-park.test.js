@@ -1,7 +1,7 @@
 // Car parks: rows of bays beside the aisles, only where a whole one fits; cars left in them stand between the lines, nose in; the iron of a road lies by its kerbs.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { carPark, occupiedBays } from '../geometry/ground/car-park.js';
+import { carPark } from '../geometry/ground/car-park.js';
 import { kerbIron } from '../geometry/ground/drains.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
@@ -115,15 +115,100 @@ test('slanted rows keep the full width across a car, with its corners clear of t
   assert.throws(() => carPark({ points, slant: Math.PI / 2 }), RangeError);
 });
 
-test('each row gets a repeatable number of cars, even in a short strip', () => {
-  const { bays } = carPark({ points: lot(40, 2.4) });
-  for (const seed of [0, 9, 52]) {
-    for (const share of [0, 0.25, 0.4, 0.5, 1]) {
-      const chosen = occupiedBays(bays, { share, seed });
-      assert.equal(chosen.size, Math.round(share * bays.length));
-      assert.deepEqual(chosen, occupiedBays(bays, { share, seed }));
-      assert.ok([...chosen].every(place => bays.includes(place)));
-    }
+test('parallel bays on both sides of a mapped aisle face along it, also from recorded fits', () => {
+  const lotPlan = {
+    points: lot(24, 12),
+    aisles: [
+      {
+        line: [
+          [0, 6],
+          [24, 6],
+        ],
+        width: 5,
+      },
+    ],
+    parallel: true,
+  };
+  const parked = carPark(lotPlan);
+  assert.equal(parked.bays.length, 8);
+  for (const {
+    yaw,
+    way: [x, z],
+  } of parked.bays) {
+    assert.equal(Math.abs(x), 1);
+    assert.ok(Math.abs(z) < 1e-6 && Math.abs(Math.sin(yaw) - x) < 1e-6);
   }
-  assert.notDeepEqual(occupiedBays(bays), occupiedBays(bays, { seed: 52 }));
+  assert.deepEqual(carPark({ ...lotPlan, fits: parked.fits }), parked);
+});
+
+test('the blue field of a parallel bay lies along the parked car', () => {
+  const { bays, marks } = carPark({
+    points: lot(24, 12),
+    aisles: [
+      {
+        line: [
+          [0, 6],
+          [24, 6],
+        ],
+        width: 5,
+      },
+    ],
+    parallel: true,
+    isKept: ({ x, z }) => x < 6 && z > 6,
+  });
+  const kept = bays.filter(bay => bay.isKept),
+    fields = marks.filter(mark => mark.width > 1);
+  assert.equal(kept.length, 1);
+  assert.equal(fields.length, 1);
+  const [
+    {
+      line: [[x0, z0], [x1, z1]],
+      width,
+    },
+  ] = fields;
+  assert.ok(width > 2 && width < 2.4);
+  assert.ok(Math.abs(x1 - x0) > 5 && Math.abs(z1 - z0) < 1e-6);
+  assert.ok(Math.abs((x0 + x1) / 2 - kept[0].x) < 1e-6 && Math.abs(z0 - kept[0].z) < 1e-6);
+});
+
+test('parallel bays follow a directed kerb around the bend and keep the cars facing traffic', () => {
+  const kerb = [
+      [0, 0],
+      [17, 0],
+      [34, 4],
+    ],
+    points = [...kerb, [34, 6.5], [17, 2.5], [0, 2.5]];
+  const { bays, fits, marks } = carPark({ points, kerb, bay: [5.6, 2.3] });
+  assert.equal(bays.length, 6);
+  assert.ok(marks.length >= 7);
+  const unmarked = carPark({ points, kerb, bay: [5.6, 2.3], paint: 0 });
+  assert.deepEqual(unmarked.bays, bays);
+  assert.equal(unmarked.marks.length, 0);
+  assert.deepEqual(carPark({ points, kerb, bay: [5.6, 2.3], fits }).bays, bays);
+  for (const { x, z, way, yaw } of bays) {
+    assert.ok(insidePolygon(points, x, z));
+    assert.ok(way[0] > 0.95 && (x < 17 ? Math.abs(way[1]) < 1e-6 : way[1] > 0.2));
+    assert.ok(Math.abs(Math.sin(yaw) - way[0]) < 1e-6);
+  }
+  const cars = carsInBays(bays, { heightAt: () => 0, taken: 1, backed: 1 });
+  assert.ok(cars.every(({ yaw }) => Math.sin(yaw) > 0.94));
+  const inferred = carPark({ points: lot(36, 2.4) }).bays;
+  assert.ok(inferred.length && inferred.every(({ way, yaw }) => Math.abs(Math.sin(yaw) - way[0]) < 1e-6));
+});
+
+test('even interleaved lots keep their own share of cars in unevenly spaced bays', () => {
+  const bays = Array.from({ length: 45 }, (_, i) => ({ x: i * 6, z: 0, yaw: 0, lot: i === 44 ? 3 : i < 8 ? i % 2 : 2 }));
+  const park = seed => carsInBays(bays, { heightAt: () => 0, seed, taken: [0.25, 0.5] }).map(({ x }) => Math.round(x / 6));
+  const choices = new Set();
+  for (let seed = 1; seed <= 16; seed++) {
+    const indices = park(seed);
+    assert.deepEqual(indices, park(seed));
+    for (const lot of [0, 1, 2, 3]) {
+      const size = bays.filter(b => b.lot === lot).length,
+        used = indices.filter(i => bays[i].lot === lot).length;
+      assert.ok(used >= size / 4 && used <= Math.max(1, size / 2));
+    }
+    choices.add(indices.join());
+  }
+  assert.ok(choices.size > 12);
 });

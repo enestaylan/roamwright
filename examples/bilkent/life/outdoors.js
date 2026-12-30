@@ -21,12 +21,14 @@ import { guestsOutside } from '../coffee-house/people.js';
 import { HOUSES } from '../data/houses.js';
 import { GARDEN_STAIR, RESEARCH_PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { RESEARCH } from '../data/research.js';
+import { EXTRA_POSTS, extraStays } from '../extras/index.js';
 import { LEVELS } from '../levels.js';
 import { spots, views } from '../place.js';
 import { QUARTER, quarterBenches, streetsOnFoot } from '../lojmans/people.js';
 import { BOWL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
+import { STAFF_HOUSES, staffDoors, staffWays, yardBenches, yardStays } from '../staff-quarter.js';
 import { entrances, gatheringDoors } from './entrances.js';
 import { OUT, STAY } from './hours.js';
 import { OUTDOOR_POSTS } from './staff.js';
@@ -66,6 +68,7 @@ const OVER_PAVING = [
 /** What only a few wear on the whole campus, who are told one by one, and on its outer ways alone (`wears`): nobody has it by chance. */
 export const HEADSCARVES = ['headscarf', 'headscarf and trousers'];
 
+const NORTH = QUARTER.within[3]; // z where the north of the staff's quarter begins
 /** The parts of the campus, each with people of its own: the ground they keep to, `[x0, z0, x1, z1]`, how many there are at the busiest hour, and what is theirs alone. */
 const PARTS = [
   {
@@ -104,13 +107,18 @@ const PARTS = [
     ...{ name: 'studios', within: [62, 205, 118, 340], count: 20, lawns: [], rings: '96,300 88,270' }, // the ways behind the houses of art
     wears: HEADSCARVES,
   },
-  QUARTER,
+  // the south of the staff's quarter and the market: some on their way, somebody on a bench, children in the yard with whoever minds them; its north is `QUARTER`'s
+  {
+    ...{ name: 'by the market', within: [22, NORTH, 262, -330], count: 50, who: QUARTER.who },
+    ...{ rings: `${yardStays.rings} ${yardStays.play}`, doors: staffDoors.filter(({ z }) => z > NORTH) },
+  },
+  { ...QUARTER, doors: [...QUARTER.doors, ...staffDoors.filter(({ z }) => z <= NORTH)] },
 ]; // prettier-ignore
 
 const areaOf = line => readMapLine(line),
   boxOf = points => [0, 1].map(axis => points.map(point => point[axis])).flatMap(values => [Math.min(...values), Math.max(...values)]),
   isInside = ({ points, box: [x0, x1, z0, z1] }, x, z) => x > x0 && x < x1 && z > z0 && z < z1 && insidePolygon(points, x, z),
-  walls = HOUSES.map(({ line }) => areaOf(line)),
+  walls = [...HOUSES, ...STAFF_HOUSES].map(({ line }) => areaOf(line)),
   waters = [WATERS.square, WATERS.bubble, WATERS.channel].map(areaOf),
   barred = [...walls, ...waters].map(points => ({ points, box: boxOf(points) })),
   isIn = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
@@ -120,6 +128,7 @@ const areaOf = line => readMapLine(line),
     ...[...WALKS, ...STEPS, ...OVER_PAVING]
       .filter(path => path !== GARDEN_STAIR && !RESEARCH_PATHS.includes(path))
       .map(({ line, width }) => ({ line: readMapLine(line), width })),
+    ...staffWays,
     ...streetsOnFoot,
   ]);
 
@@ -239,6 +248,7 @@ const STANDING_THINGS = {
     roundTable: [0.9, 0.9],
     footTable: [1.2, 0.8],
     shellChair: [0.5, 0.5],
+    paddedChair: [0.55, 0.55],
     bench: [1.8, 0.6],
     stoneBench: [7, 0.6],
     trough: [6.8, 0.95],
@@ -301,7 +311,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
         // (the benches of the staff's streets are among what stands there)
         ...outOfViews(staysOn(quarterBenches, within, groundAt)),
         ...clearOf(stands, [
-          ...staysOn(BENCHES, within, groundAt),
+          ...staysOn([...BENCHES, ...yardBenches], within, groundAt),
           ...flightStays(within, flights),
           ...ringStays(rings),
           ...lawnStays(lawns, standing, groundAt),
@@ -314,6 +324,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
               ]
             : []),
         ]),
+        ...outOfViews(extraStays(within)), // (each beside its own thing, not in it)
       ],
       blocks: [...ROUNDED, ...kept, ...bars.filter(({ x, z }) => isIn(within, x, z)), ...standing.filter(({ x, z }) => isIn(within, x, z))],
       heightAt: isSquare ? (x, z) => shuttle.floorAt(x, z) ?? groundAt(x, z) : groundAt,
@@ -342,7 +353,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
         : [],
     ),
     reserved = [...parts, guests].flatMap(({ stays }) => stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 0.85 })))),
-    posts = OUTDOOR_POSTS.flatMap(post => post.spots.map(([x, z]) => ({ x, z, r: 1 }))),
+    posts = [...OUTDOOR_POSTS, ...EXTRA_POSTS].flatMap(post => post.spots.map(([x, z]) => ({ x, z, r: 1 }))),
     atDoors = doorGroups({
       doors: gatheringDoors,
       heightAt: groundAt,

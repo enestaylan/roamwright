@@ -86,10 +86,10 @@ void main() {
     vec2 out2 = vec2(abs(vAt.x) - vHalf.x, vAt.y - vHalf.y);
     float past = max(out2.x, out2.y), // metres past the case, under 0 within it
       halo = length(max(out2, 0.0)),
-      line = exp(-pow(past / 0.07, 2.0)),
-      within = past < 0.0 ? 0.05 + 0.5 * exp(9.0 * past) : 0.0, // the pane keeps its own colour, the light lies along its case
-      round_ = past >= 0.0 ? 0.5 * exp(-3.2 * halo) * (1.0 - smoothstep(0.6, 1.0, halo / ${REACH.toFixed(2)})) : 0.0;
-    light = within + round_ + 0.9 * line;
+      line = exp(-past * past / 0.0049), // no pow: of a number under 0, as within the case, it is undefined, and lit the whole pane
+      within = past < 0.0 ? 0.38 * exp(18.0 * past) : 0.0, // the pane keeps its own colour, the light lies along its case
+      round_ = past >= 0.0 ? 0.38 * exp(-8.0 * halo) * (1.0 - smoothstep(0.6, 1.0, halo / ${REACH.toFixed(2)})) : 0.0;
+    light = within + round_ + 0.52 * line;
   }
   light *= strength * breath * mix(0.33, 1.0, smoothstep(spans.x, spans.y, vFar)) * (1.0 - smoothstep(spans.z, spans.w, vFar));
   // by day a light that is only added is lost on a sunlit wall: there it covers some of what is under it too

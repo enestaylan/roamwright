@@ -588,7 +588,7 @@ buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** The mesh. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** The mesh. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## The houses of a place from its map, stood where the viewer goes
 
@@ -863,7 +863,8 @@ import { awakeAt, cityGlassUniforms, createCityGlass } from 'roamwright/renderin
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 
 const glassUniforms = cityGlassUniforms(cityUniforms(), texture), // the sky the panes mirror
-  windows = createCityGlass(glassUniforms);
+  windows = createCityGlass(glassUniforms),
+  clear = createCityGlass(glassUniforms, { clear: true }); // the same panes when the rooms themselves are drawn
 glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half past nine
 ```
 

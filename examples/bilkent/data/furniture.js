@@ -27,6 +27,9 @@ export const RESEARCH_FURNITURE = [
   { kind: 'roadLamp', up: 8, arms: 1, bend: 'neck', arm: 1.45, colour: 0xa59f95, x: -180.95, z: 225.1, ax: 0.14, az: -0.99 },
 ];
 
+/** What is laid here for feet and wheels, on which nothing grows and nothing is set by chance. */
+export const LAID = ['gravel', 'asphalt', 'marking', 'tactile', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain'];
+
 /** Along the roads; a mast in the island (`median`) where a road has two carriageways. Metres behind the kerb include the pavement of that class. */
 export const BY_ROADS = {
   west: [
