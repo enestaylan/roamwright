@@ -116,13 +116,16 @@ export function dressedPeople({
           orderCrowdLook: createBodyOrders(workers, { lookJob: TODAY_JOBS.look, needs }).orderCrowdLook,
           looksAtOnce: () => looksBesideHeads(workers),
         }),
-        nearHeads: pooled &&
+        // (a head of one's own comes from a worker: without workers the option is not given at all, and the crowd has none)
+        ...(pooled &&
           nearHeads && {
-            createMaterials: lamps ? streetHeadMaterials(lamps) : headMaterials,
-            order: (look, seed) => workers.run(TODAY_JOBS.head, { look, seed }, [], needs),
-            prepare: () => personTexturesPainted(),
-            ...nearHeads,
-          },
+            nearHeads: {
+              createMaterials: lamps ? streetHeadMaterials(lamps) : headMaterials,
+              order: (look, seed) => workers.run(TODAY_JOBS.head, { look, seed }, [], needs),
+              prepare: () => personTexturesPainted(),
+              ...nearHeads,
+            },
+          }),
       }),
       { build } = crowd;
     crowd.heads?.warm({ ...dressed.looks[0][1], ...STAND_IN }, 1);
