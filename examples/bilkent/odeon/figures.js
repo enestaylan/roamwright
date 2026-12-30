@@ -13,7 +13,7 @@ export const AT = Object.freeze({ x: 265.5, y: -56, z: -712.6 });
 export const STONE = Object.freeze({ surface: 'travertine', colour: 0xdccfb8, wear: 0.3 });
 
 /** The same white enamel on the perforated sheet and its rolled tubes. The open sides admit cool daylight under the cloth. */
-export const CHAIR = Object.freeze({ wide: 0.55, colour: 0xded9cc, sky: [0.56, 0.58, 0.59] });
+export const CHAIR = Object.freeze({ wide: 0.55, colour: 0xded9d0, sky: [0.64, 0.555, 0.48] });
 
 /** How high one stands: on the stage, on the upper and the lower forecourt, in the foyer and the loggias; `under`, how deep its walls go. */
 export const LEVELS = Object.freeze({ stage: 1, plaza: -3.8, court: -5, foyer: -2.3, loggia: 0, under: -5.4 });
