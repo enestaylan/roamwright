@@ -4,7 +4,7 @@
  *
  * ```js
  * const faces = new CityFaces();
- * buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9, pole: 'metal', poleColour: [0.9, 0.9, 0.85] }); // square, over a table of a tea garden
+ * buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9, pole: 'metal', poleColour: [0.9, 0.9, 0.85], ballast: 0.88 }); // square, over a table of a tea garden
  * buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.06, 0.05], [0.8, 0.78, 0.7]], lean: 0.2 }); // a street seller's
  * buildParasol(faces, { x: 12, y: 0, z: 1, sides: 4, reach: 2.1, legs: true, hem: 0.28, words: { text: 'TOMBOLA' } }); // a tent on four legs, put up for a day
  * buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
@@ -22,6 +22,45 @@ const LEG = { half: 0.016, within: 0.03, shears: 0.42 }; // metres: how thick a 
 const TIED = 0.09, // metres: how thick one is that is folded up
   TUCKED = 0.3; // of a folded one: how far out the cloth between two ribs lies, as a share of theirs
 const POLES = { wood: [SURFACE.wood, [0.42, 0.27, 0.14]], metal: [SURFACE.metal, [0.62, 0.62, 0.6]] };
+
+const CONCRETE = [0.3, 0.3, 0.29];
+const TRAY = 0.065, // metres from the paving to the underside of the weights
+  BLOCK = 0.12;
+
+/** Height to the top of the four loose stones, in metres, for a walking obstruction. */
+export const BALLAST_HEIGHT = TRAY + BLOCK;
+
+/**
+ * A pole socket and its weights in the current frame, centred at the origin. One cast slab, or four loose stones on a steel tray.
+ *
+ * @param {import('../builder/city-surface.js').CityFaces} faces Where the stand is drawn.
+ * @param {object} [o]
+ * @param {number} [o.ballast=0] Width of the tray in metres, at least 0.4. Zero for the single slab.
+ * @param {number[]} [o.ballastColour] Linear colour of the stone.
+ * @param {number[]} [o.poleColour] Linear colour of the metalwork.
+ * @param {number} [o.wear=0.35] Wear from zero to one.
+ */
+export function buildParasolFoot(faces, { ballast = 0, ballastColour = CONCRETE, poleColour = POLES.metal[1], wear = 0.35 } = {}) {
+  if (!ballast) {
+    faces.use(SURFACE.concrete, ballastColour, wear);
+    faces.slab([-0.27, 0.27], [0, 0.08], [-0.27, 0.27], SIDE.all);
+    faces.drum([0, 0.08, 0], 0.22, [0.045, 0.04], { sides: 8 });
+    return;
+  }
+  const half = ballast / 2,
+    pad = half * 0.77;
+  faces.use(SURFACE.metal, poleColour, wear);
+  for (const u of [-pad, pad]) for (const v of [-pad, pad]) faces.drum([u, 0, v], TRAY - 0.025, [0.035, 0.035], { capped: false });
+  faces.slab([-half, half], [TRAY - 0.025, TRAY], [-half, half], SIDE.all);
+  faces.drum([0, TRAY, 0], 0.32, [0.05, 0.042]);
+  // A hand's breadth between the stones leaves room for the socket.
+  const spans = [
+    [-half + 0.008, -0.038],
+    [0.038, half - 0.008],
+  ];
+  faces.use(SURFACE.concrete, ballastColour, wear);
+  for (const across of spans) for (const along of spans) faces.slab(across, [TRAY, BALLAST_HEIGHT], along, SIDE.all ^ SIDE.bottom);
+}
 
 /**
  * Builds one.
@@ -41,6 +80,8 @@ const POLES = { wood: [SURFACE.wood, [0.42, 0.27, 0.14]], metal: [SURFACE.metal,
  * @param {boolean} [o.vented=false] Whether a small second roof stands over a hole at its top, for the wind.
  * @param {number[][]} [o.colours] The colours of its breadths by turns, linear.
  * @param {'wood' | 'metal'} [o.pole='wood'] What its pole is of.
+ * @param {number} [o.ballast=0] Width of a stand with four paving stones, metres. Zero for a single slab.
+ * @param {number[]} [o.ballastColour] Linear colour of the stones.
  * @param {boolean} [o.legs=false] On a leg at each corner, with rails under its hem, and no pole in its middle: the tent of a stand that folds up. It neither leans nor folds here.
  * @param {number[]} [o.poleColour] And its colour, linear, of its ribs too; that of its stuff unless given.
  * @param {number} [o.lean=0] How far it is tipped towards its front, radians.
@@ -66,6 +107,8 @@ export function buildParasol(
     colours = [[0.74, 0.7, 0.58]],
     pole = 'wood',
     legs = false,
+    ballast = 0,
+    ballastColour,
     poleColour = POLES[pole][1],
     lean = 0,
     open = 1,
@@ -87,11 +130,7 @@ export function buildParasol(
     bar([0, 0, 0], [0, bend, 0], 0.024);
     bar([0, bend, 0], [0, top + (open < 0.5 ? 0.03 : 0.1), 0], 0.02);
   }
-  if (!isPlain && !legs) {
-    faces.use(SURFACE.concrete, [0.3, 0.3, 0.29], wear);
-    faces.slab([-0.27, 0.27], [0, 0.08], [-0.27, 0.27], SIDE.all);
-    faces.drum([0, 0.08, 0], 0.22, [0.045, 0.04], { sides: 8 });
-  }
+  if (!isPlain && !legs) buildParasolFoot(faces, { ballast, ballastColour, poleColour, wear });
 
   const share = Math.max(0, Math.min(1, open)),
     rim = TIED + (reach - TIED) * share,

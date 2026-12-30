@@ -7,6 +7,7 @@
  *
  * wayBoard(new GeometryBuilder(), { rows: ['< LIBRARY', 'SPORTS HALL >'] }); // on two posts
  * wayBoard(new GeometryBuilder(), { rows: ['EXIT >'], posts: 0, wide: 0.9, each: 0.25, high: 0.3, color: 0x1f7a4a }); // on a wall
+ * wayBoard(new GeometryBuilder(), { rows: ['P'], barred: true, wide: 0.34, each: 0.36, high: 1.1, posts: 1, deep: 0.32 }); // portable
  * floorsBoard(new GeometryBuilder(), { title: 'TOWN HALL', floors: [{ name: 'First floor', rooms: ['REGISTRY'] }, { name: 'Ground floor', tag: 'East', rooms: ['CASH DESK', 'LIFTS'] }] });
  * clockFace(new GeometryBuilder(), { wide: 0.4, hour: 10.15 });
  * pointsBoard(new GeometryBuilder(), { home: 48, away: 52, left: '07:35' });
@@ -19,7 +20,7 @@
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
-import { paintedLine } from './painted-line.js';
+import { arcOf, paintedLine } from './painted-line.js';
 import { metalBench } from './sheet-metal.js';
 import { letterRow } from './stroke-letters.js';
 
@@ -36,6 +37,8 @@ export const wayBoard = definePart(
     high: [2.6, 0.1, 12, 'm'], // the upper edge over the ground
     posts: [2, 0, 6],
     post: [0.07, 0.02, 0.5, 'm'],
+    deep: [0, 0, 3, 'm'], // depth of a shared steel foot for a portable board, zero for fixed posts
+    barred: [false], // circle and slash through the top row
     founded: [0, 0, 5, 'm'], // how far they go into the ground
     of: ['iron'],
     color: [0x1f4f9a],
@@ -43,19 +46,30 @@ export const wayBoard = definePart(
     metal: [0x9ba0a2],
   },
   (into, own) => {
-    const { rows, wide, each, gap, high, posts, post, founded, of, color, ink, metal, detail } = own,
+    const { rows, wide, each, gap, high, posts, post, deep, barred, founded, of, color, ink, metal, detail } = own,
       face = posts ? post / 2 + 0.025 : 0.025;
     within(into, 'iron', own, builder => {
-      const { tube } = metalBench(builder, own, metal);
+      const { tube, casing } = metalBench(builder, own, metal),
+        sole = posts && deep ? Math.min(0.055, high * 0.08) : 0;
+      if (sole) casing([-wide / 2, 0, -deep / 2], [wide / 2, sole, deep / 2]);
       for (let i = 0; i < posts; i++) {
         const x = posts > 1 ? (i / (posts - 1) - 0.5) * wide * 0.72 : 0;
-        tube([[x, -founded, 0], [x, high, 0]], { thick: post }); // prettier-ignore
+        tube([[x, sole || -founded, 0], [x, high, 0]], { thick: post }); // prettier-ignore
       }
     });
     within(into, of, own, builder => {
       const { casing } = metalBench(builder, own, color);
       rows.forEach((_, i) => casing([-wide / 2, high - (i + 1) * each - i * gap, face - 0.025], [wide / 2, high - i * (each + gap), face]));
     });
+    if (barred && rows.length && detail < 2)
+      within(into, 'cloth', own, builder => {
+        const r = Math.min(wide, each) * 0.39,
+          middle = high - each / 2,
+          reach = r * Math.SQRT1_2,
+          stroke = { wide: r * 0.12, over: face + 0.004 };
+        paintedLine(builder, arcOf(r, { middle: [0, middle], each: 0.14 }), { ...stroke, closed: true }, C(ink));
+        paintedLine(builder, [[-reach, middle + reach], [reach, middle - reach]], stroke, C(ink)); // prettier-ignore
+      });
     if (detail < 2)
       rows.forEach((text, i) => {
         const align = text.startsWith('<') ? 'left' : text.endsWith('>') ? 'right' : 'middle',
@@ -67,7 +81,7 @@ export const wayBoard = definePart(
           text,
           align,
           high: each * 0.38,
-          fit: wide - each * 0.6,
+          fit: barred && !i ? Math.min(wide, each) * 0.46 : wide - each * 0.6,
           color: ink,
           detail,
         });

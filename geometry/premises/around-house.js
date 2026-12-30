@@ -21,10 +21,11 @@
  */
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
+import { rectangleCorners } from '../../math/plane/rectangles.js';
 import { paint } from '../builder/stuff.js';
 import { ironCover } from '../ground/drains.js';
 import { flightsRound } from '../ground/outdoor-flight.js';
-import { buildParasol } from '../towns/parasol.js';
+import { BALLAST_HEIGHT, buildParasol } from '../towns/parasol.js';
 import { layAreaway } from './areaway.js';
 import { layCladTower } from './clad-tower.js';
 import { layColonnade } from './colonnade.js';
@@ -52,16 +53,32 @@ function namesOnHems({ says, places, y, reach = 1.5, sides = 8, height = 2.35, h
 }
 
 // Parasols of one kind, each with the solid of its pole, turned as whatever else stands there.
-const layParasols = ({ places, y = 0, colours, poleColour, hemColour, words, says, ...told }) => ({
+const layParasols = ({ places, y = 0, colours, poleColour, ballastColour, hemColour, words, says, ...told }) => ({
   things: namesOnHems({ says, places, y, ...told }),
-  solids: places.map(([x, z]) => ({ points: [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, w]) => [x + u * POLE, z + w * POLE]), y0: y, y1: y + (told.height ?? 2.35) })), // prettier-ignore
+  solids: places.flatMap(([x, z, yaw = 0]) => {
+    const pole = { points: rectangleCorners(x, z, POLE * 2, POLE * 2, 0), y0: y, y1: y + (told.height ?? 2.35) };
+    if (!told.ballast || told.isPlain || told.legs) return [pole];
+    return [pole, { points: rectangleCorners(x, z, told.ballast, told.ballast, yaw), y0: y, y1: y + BALLAST_HEIGHT }];
+  }),
   build(faces) {
-    const cloth = colours?.map(colour => paint(faces, colour)),
+    const stone = ballastColour === undefined ? undefined : paint(faces, ballastColour),
+      cloth = colours?.map(colour => paint(faces, colour)),
       finish = poleColour === undefined ? undefined : paint(faces, poleColour);
     const hem = hemColour === undefined ? undefined : paint(faces, hemColour),
       lettering = words?.colour === undefined ? words : { ...words, colour: paint(faces, words.colour) };
     for (const [x, z, turn = 0] of places)
-      buildParasol(faces, { ...told, x, y, z, turn: -turn, colours: cloth, poleColour: finish, hemColour: hem, words: lettering });
+      buildParasol(faces, {
+        ...told,
+        x,
+        y,
+        z,
+        turn: -turn,
+        colours: cloth,
+        ballastColour: stone,
+        poleColour: finish,
+        hemColour: hem,
+        words: lettering,
+      });
   },
 });
 

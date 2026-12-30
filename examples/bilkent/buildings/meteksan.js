@@ -5,7 +5,7 @@
  *
  * @module
  */
-import { terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 import { GOODS as G, TICKETS as tickets } from '../data/groceries.js';
 
 const PALE = 0xd8dadb,
@@ -211,13 +211,18 @@ export default {
   roof: { kind: 'pitched', slope: 0.17, eave: 0.32, surface: 'metal', colour: 0xd9cfa0, wear: 0.4, parts: [[[-15.6, -16.7], [-15.6, 27.35], [0, 27.35], [0, -16.7]]] }, // prettier-ignore
 };
 
-const seats = terrace(
-  [
-    [2.7, 18.4],
-    [2.7, 24.9],
-  ],
-  { color: 0x7a3f2a, cloth: [0xe9e2d0], reach: 1.35 },
-);
+// The tables are like Marmara's. Leave the two metres across the doors open, and the street side of each table for the parasol weights.
+const cafeTable = (at, turn, chairs, drinks) =>
+  tableWithChairs(at, {
+    turn,
+    chairs,
+    wide: 0.88,
+    deep: 0.88,
+    apart: 0.36,
+    table: { thing: 'footTable', high: 0.74, round: false, of: 'polished', top: 0xdddcd8, metal: 0x262526 },
+    chair: { thing: 'wovenChair', wide: 0.6, deep: 0.58, cane: 0x22201f, metal: 0x211e1c },
+    bears: [{ thing: 'napkinBox', y: 0.74, color: 0xe1e0d6 }, ...drinks],
+  });
 
 /** What stands before its doors. */
 export const around = {
@@ -232,7 +237,23 @@ export const around = {
     { line: [[2.5, 9], [2.5, 16.4]], width: 4.9, surface: 'flags', colour: 0x94928c, wear: 0.55 }, // prettier-ignore
   ],
   things: [
-    ...seats.things,
+    ...cafeTable([1.64, 18.3], NORTH - 0.06, 2, []),
+    ...cafeTable([1.72, 24.85], NORTH + 0.04, 3, [{ thing: 'teaGlass', y: 0.74 }]),
+    {
+      thing: 'wayBoard',
+      posts: 1,
+      post: 0.05,
+      deep: 0.36,
+      wide: 0.4,
+      high: 1.07,
+      each: 0.44,
+      rows: ['P'],
+      barred: true,
+      color: 0xe9dfcd,
+      metal: 0x433932,
+      ink: 0x312f2b,
+      places: [[3.88, 23.5, EAST + 0.35]],
+    },
     { thing: 'wallName', text: 'METEKSAN', high: 0.55, out: 0.05, of: 'glow', color: 0xf1f2ee, y: 3.23, places: [[4.17, 4.15, EAST]] },
     { thing: 'wallName', text: 'market', high: 0.27, out: 0.05, of: 'glow', color: 0xf1f2ee, y: 3.23, places: [[4.17, 1.25, EAST]] },
     { thing: 'glassCanopy', wide: 2.6, deep: 1.1, high: 2.95, places: [[0.02, -0.9, EAST], [0.02, 7, EAST]] }, // prettier-ignore
@@ -246,10 +267,28 @@ export const around = {
     { thing: 'bench', wide: 1.8, places: [[0.55, 12.2, EAST], [3.4, -1.9, NORTH]] }, // prettier-ignore
     { thing: 'wasteBin', places: [[0.4, 13.6, EAST], [3.7, 8.2, EAST], [0.35, -2.5, EAST]] }, // prettier-ignore
     { thing: 'noticeBoard', wide: 1.4, high: 1, y: 1, places: [[0.02, -13.8, EAST]] },
-    { thing: 'pottedPlant', high: 1.3, places: [[3.5, 17.4, 0], [3.7, 26.6, 0.8], [0.5, 25.6, 1.7]] }, // prettier-ignore
+    { thing: 'pottedPlant', high: 1.3, places: [[3.7, 17.24, 0], [3.63, 26.55, 0.8], [0.58, 26.67, 1.7]] }, // prettier-ignore
     { thing: 'palletPile', places: [[-4.2, -17.6, 0.05], [-3.6, -18.6, -0.1]], y: 0, goods: { goods: { form: 'carton', wide: 0.3, high: 0.22, deep: 0.26, labels: ['su', 'cay'], layers: 3, run: 9 } } }, // prettier-ignore
   ],
-  parasols: [seats.parasols],
+  parasols: [
+    {
+      places: [
+        [2.64, 18.3],
+        [2.76, 24.85],
+      ],
+      sides: 4,
+      reach: 2.06,
+      height: 2.36,
+      rise: 0.46,
+      hem: 0.2,
+      colours: [0xfff7e3],
+      hemColour: 0xeeeaf0,
+      pole: 'metal',
+      poleColour: 0xd1bc9f,
+      ballast: 0.82,
+      ballastColour: 0xa09a94,
+    },
+  ],
   services: { pipes: 12, units: 3, hoods: 2, seed: 4 },
 };
 
@@ -273,9 +312,15 @@ export const known = [
   'outline, the porch before it (map)',
   'white panels with dark glass between, a grey-blue sheet band over them, two sliding doors, in at the north and out at the south',
   'the yellow steel gable with silver letters, red mats, a bench, bins',
+  'a portable parking prohibition by the market',
 ];
 /** Nobody could look these up: mend them here when somebody has been there. */
-export const guessed = ['floor at -31.2 m', 'where everything stands within', 'the size of the café and what is behind it'];
+export const guessed = [
+  'floor at -31.2 m',
+  'where everything stands within',
+  'the size of the café and what is behind it',
+  'terrace furniture after Marmara, position of the parking sign',
+];
 /** What the map tells of it. */
 export const place = {
   name: 'Meteksan Market',

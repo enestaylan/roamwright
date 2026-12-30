@@ -32,6 +32,7 @@ import { cameraBody, draftingTable, frameEasel, softLight } from '../geometry/pr
 import { changingBench, lockers, shoeRack, showerRow, tapRow } from '../geometry/props/washroom-parts.js';
 import { roomOf } from '../geometry/props/spread.js';
 import { benchVice, kiln, workBench } from '../geometry/props/workshop-parts.js';
+import { wayBoard } from '../geometry/props/telling-parts.js';
 import { turned } from '../geometry/props/turned.js';
 
 const at = joint => new Vector3().setFromMatrixPosition(joint.at),
@@ -398,6 +399,21 @@ test('a name on a wall reads what it is told, by a word of its own or of its let
   const [short, long] = [widthOf({ text: 'EA', high: 0.7 }), widthOf({ text: 'SPOR SALONU', high: 0.7 })];
   assert.ok(long > short * 3, `${short} and ${long} m`);
   assert.ok(Math.abs(widthOf({ letters: { text: 'EA', high: 0.7 } }) - short) < 1e-6);
+});
+
+test('a movable notice stands on its foot, and a wall plate has none', () => {
+  const sign = { posts: 1, wide: 0.36, deep: 0.32, high: 1.1, each: 0.37, rows: ['P'], barred: true },
+    { low, high } = boundsOf(wayBoard, sign);
+  assert.ok(near(low[1], 0) && near(high[1], sign.high));
+  assert.ok(near(low[2], -0.16) && near(high[2], 0.16));
+  assert.equal(THINGS.wayBoard.takesRoom(sign).deep, sign.deep);
+  assert.ok(boundsOf(wayBoard, { ...sign, posts: 0 }).low[2] > -0.001);
+  const count = barred => {
+    const into = new GB();
+    wayBoard(into, { ...sign, barred });
+    return into.count;
+  };
+  assert.ok(count(true) > count(false));
 });
 
 test('what tells and airs a house: a clock at its hour, points as they stand, a pipe out to its gutter, as many fans as told', () => {
