@@ -1,5 +1,5 @@
 /**
- * Crowd figure GPU geometry and lightweight 18-bone Euler skeleton rig for instanced crowd
+ * Crowd figure GPU geometry and lightweight Euler skeleton rig for instanced crowd
  * pose-texture skinning.
  *
  * @level place
@@ -20,6 +20,7 @@ import {
   EYE_R,
   FORE_L,
   FORE_R,
+  HAIR,
   HAND_L,
   HAND_R,
   HEAD,
@@ -37,7 +38,7 @@ import {
 import { armOut } from '../../motion/bodies/arm-follow.js';
 import { PERSON_SKELETON, bindBody } from '../../geometry/bodies/skeleton.js';
 
-import { CROWD_BONES, CROWD_BONE_OF, CROWD_CHEST, CROWD_MORE } from '../../geometry/people/crowd-weld.js';
+import { CROWD_BONES, CROWD_BONE_OF, CROWD_CHEST, CROWD_HAIR, CROWD_MORE } from '../../geometry/people/crowd-weld.js';
 
 /** Number of sampled frames per baked faraway gait clip. */
 export const CROWD_FAR_FRAMES = 40;
@@ -58,12 +59,11 @@ export const CROWD_FAR_CYCLE = 3;
 export const CROWD_FAR_STILL = 8;
 
 /**
- * Extracts the 18-bone crowd rig from an assembled figure skeleton, reparenting upper-body bones
+ * Extracts the crowd rig from an assembled figure skeleton, reparenting upper-body bones
  * onto `CROWD_CHEST` and weapon bones onto the shins as ankles, and detaching plain XYZ Euler rotations
  * so crowd posing can evaluate forward kinematics without Three.js quaternion churn.
  *
  * @param {{ hi: { skeleton: THREE.Skeleton } }} figure Assembled figure with a `hi.skeleton`.
- * @param {boolean} [swings=false] Whether their hanging hair swings (`hairSwings`): the bone a cloak would hang by then stands at the nape.
  * @returns {{
  *   bones: THREE.Bone[],
  *   body: import('../../geometry/bodies/skeleton.js').Body,
@@ -75,14 +75,19 @@ export const CROWD_FAR_STILL = 8;
  *   more: import('../../motion/crowds/crowd-more-arms.js').CrowdArm[],
  * }} `more`: the arms past the first two. `sockets`: where each bone of the face turns, metres in the figure as it is modelled, for the near heads (crowd-heads.js).
  */
-export function crowdRig(figure, swings = false) {
+export function crowdRig(figure) {
   const skeleton = figure.hi.skeleton,
     skeletonBones = skeleton.bones;
   // a head's own size is the poser's (a look's `headSize`), and not part of how the rig is bound
   skeletonBones[HEAD].scale.setScalar(1);
   // (nor is how long its neck is and how it leans: figure-skeleton.js)
-  const stands = skeletonBones[HEAD].position.clone();
+  const hair = skeletonBones[HAIR],
+    stands = skeletonBones[HEAD].position.clone(),
+    hangs = hair.position.clone(),
+    thick = hair.scale.x;
   skeletonBones[HEAD].position.set(HEAD_JOINT[0], HEAD_JOINT[1] - CHEST_AT, HEAD_JOINT[2]);
+  hair.position.set(0, NAPE[0] - CHEST_AT, NAPE[1]);
+  hair.scale.setScalar(1);
   // and so is that of a broad one's hands: a crowd's bones are bound by a shift alone, and larger from the wrist on once they are
   const hands = [HAND_L, HAND_R].map(i => skeletonBones[i].scale.x);
   for (const i of [HAND_L, HAND_R]) skeletonBones[i].scale.setScalar(1);
@@ -101,11 +106,10 @@ export function crowdRig(figure, swings = false) {
   const chest = skeletonBones[CROWD_CHEST];
   chest.position.copy(skeletonBones[CHEST].position);
   skeletonBones[ROOT].add(chest);
-  for (const hung of [HEAD, ARM_L, ARM_R, CLOAK]) chest.add(skeletonBones[hung]);
+  for (const hung of [HEAD, ARM_L, ARM_R, CLOAK, HAIR]) chest.add(skeletonBones[hung]);
   // what hangs behind from the belt turns where the thighs do, and folds with them into a seat (motion/people/seated-skirt.js)
   skeletonBones[ROOT].add(skeletonBones[BELT]);
   skeletonBones[BELT].position.set(0, skeletonBones[LEG_L].position.y, 0);
-  if (swings) skeletonBones[CLOAK].position.set(0, NAPE[0] - CHEST_AT, NAPE[1]);
   // Weapon slots 15 and 16 are repurposed as the left and right ankles for crowd figures.
   skeletonBones[7].add(skeletonBones[15]);
   skeletonBones[9].add(skeletonBones[16]);
@@ -116,13 +120,16 @@ export function crowdRig(figure, swings = false) {
   skeletonBones[0].updateWorldMatrix(true, true);
   skeleton.calculateInverses();
   skeletonBones[HEAD].position.copy(stands);
+  hair.position.copy(hangs);
+  hair.scale.setScalar(thick);
   [HAND_L, HAND_R].forEach((i, n) => skeletonBones[i].scale.setScalar(hands[n]));
-  const bones = skeletonBones.slice(0, CROWD_BONES),
+  const ownBones = all => [...all.slice(0, CROWD_HAIR), all[HAIR]], // the hair's comes last
+    bones = ownBones(skeletonBones),
     parentOf = bones.map(bone => bones.indexOf(bone.parent)),
     order = [ROOT, CROWD_CHEST];
   for (let i = 1; i < CROWD_BONES; i++) if (i !== CROWD_CHEST) order.push(i);
   if (order.some((i, n) => (n ? !order.slice(0, n).includes(parentOf[i]) : parentOf[i] !== -1)))
-    throw new Error('crowdRig: a crowd bone hangs from one outside the eighteen, or from one walked after it');
+    throw new Error('crowdRig: a crowd bone hangs from one outside its nineteen, or from one walked after it');
   for (const bone of bones) {
     if (bone.rotation.order !== 'XYZ') throw new Error('crowdRig: the walk reads angles in XYZ order');
     Object.defineProperty(bone, 'rotation', { value: bone.rotation.clone(), configurable: true, enumerable: true });
@@ -140,7 +147,7 @@ export function crowdRig(figure, swings = false) {
     more,
     bones,
     body: bindBody(PERSON_SKELETON, name => bones[CROWD_BONE_OF[name]]),
-    boneInverses: skeleton.boneInverses.slice(0, CROWD_BONES),
+    boneInverses: ownBones(skeleton.boneInverses),
     parentOf,
     order,
     base: (skeletonBones[0].parent?.matrixWorld ?? new THREE.Matrix4()).clone(),

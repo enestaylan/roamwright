@@ -6,6 +6,8 @@ import { plantModels } from '../geometry/plants/plant-models.js';
 import { WALL_COVERS } from '../geometry/plants/wall-cover-kinds.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { coverFronts } from '../geometry/premises/covered-fronts.js';
+import { roomsOfHouses } from '../geometry/premises/houses-apart.js';
+import { withNeighbours } from '../geometry/premises/houses-beside.js';
 import { guardRail } from '../geometry/towns/guard-rail.js';
 
 const LAND = 100,
@@ -54,6 +56,26 @@ test('single tongues cover less, with bare stems among them; a corner that stand
   const turned = cover([[0, 6], [0, 12], [8, 12]], { full: 1, over: 1 }).filter(({ turn }) => Math.abs(Math.cos(turn - 0.4 + Math.PI / 4)) > 0.99); // prettier-ignore
   assert.ok(turned.length > 6);
   assert.throws(() => cover([[0, 30], [9, 30]]), /hall: no wall runs/); // prettier-ignore
+});
+
+test('in a corner and beside a taller house its leaves end at the walls: none comes into a room', () => {
+  const wing = readBuilding({ name: 'wing', at: [0, 0], outline: [[0, 0], [0, 12], [6, 12], [6, 5], [14, 5], [14, 0]], storeys: [storey('low', [{ at: [2, 0] }]), storey('high')] }), // prettier-ignore
+    plain = { name: 'plain', at: [0, 0], outline: [[0, 0], [0, 12], [10, 12], [10, 0]], storeys: [storey('hall', [{ at: [2, 0] }])] }, // prettier-ignore
+    beside = { ...plain, name: 'beside', at: [10, 4], storeys: [storey('hall', [{ at: [2, 0] }]), storey('loft')] },
+    houses = withNeighbours([plain, beside]).map(readBuilding);
+  for (const [house, along, all] of [
+    [wing, [[14, 5], [6, 5], [6, 12]], [wing]], // prettier-ignore
+    [houses[0], [[10, 12], [10, 0]], houses], // prettier-ignore
+  ]) {
+    const rooms = roomsOfHouses(all),
+      patches = coverFronts(house, [{ along, full: 1, over: 1 }], { groundAt: () => 0 }).flatMap(({ rows }) => rows);
+    assert.ok(patches.length > 12, `${patches.length} patches`);
+    for (const [x, y, z, size, turn] of patches)
+      for (const side of [-0.8, 0, 0.8]) {
+        const at = [x + (Math.cos(turn) * side + Math.sin(turn) * 0.1) * size, z + (Math.cos(turn) * 0.1 - Math.sin(turn) * side) * size];
+        assert.equal(rooms.at(...at, y, y, 0.35), null, `leaves at ${at} in ${house.name}`);
+      }
+  }
 });
 
 test('a patch is cheaper the farther off it is, and what is thick stands farther out than what is thin', () => {
