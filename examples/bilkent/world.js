@@ -67,6 +67,7 @@ import { standOdeon } from './odeon/stand.js';
 import { roadSheet } from './outskirts.js';
 import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
+import { FLOCKS } from './life/birds.js';
 import { campusLife } from './life/people.js';
 import { HABITS, lights } from './life/roads.js';
 import { schoolSounds } from './lojmans/school.js';
@@ -206,11 +207,11 @@ function build(world) {
       ...{ uniforms: kit.uniforms, glassUniforms: kit.glass, renderer, scene, camera },
     });
   addHouses(spaces, solidsOfCars(parked), { room: 0.2 });
-  const birds = createStandingFlocks(GREEN_BIRDS, { heightAt: land.groundAt, lens: camera, random: mulberry32(23) });
-  group.add(birds.group);
   const mirror = createBasinMirror({ renderer, scene, camera, basins: land.pools, material: land.water.mesh.material });
   const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
-    ball = createGameBall(group, kit.inside.cloth);
+    ball = createGameBall(group, kit.inside.cloth),
+    birds = createStandingFlocks([...FLOCKS, ...GREEN_BIRDS], { heightAt: land.groundAt, lens: camera, random: mulberry32(SEED) });
+  group.add(birds.group);
   const campusStands = Promise.all([shut.ready, trees.ready, statue.ready, cars.ready, graduate.ready, buses.ready]),
     odeon = standOdeon(world, { kit, after: campusStands });
   let stands = false,

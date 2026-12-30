@@ -865,7 +865,7 @@ scene.add(createScorpionFigure({ length: 0.1, shell: 0x715336, plate: 0x866941, 
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { createStandingFlocks } from 'roamwright/rendering/animals/standing-flocks.js';
 
-const flocks = createStandingFlocks([{ x: 4, z: 12, count: 24, reach: 5 }], { heightAt: () => 0, lens: camera, random: mulberry32(7) });
+const flocks = createStandingFlocks([{ x: 4, z: 12, count: 24, reach: 5, on: [[8, 12, 3.4]] }], { heightAt: () => 0, lens: camera, random: mulberry32(7) });
 scene.add(flocks.group);
 flocks.update(1 / 60, 1); // each frame: its seconds, and how much of a day it is
 ```
