@@ -96,6 +96,9 @@ export const OPEN_GRASS = Object.freeze({
 // Grass that nobody cuts: how many times as tall and as wide as the lawn's it stands, metres to which the lowest of it comes, and how much of it has gone to straw by summer.
 const UNMOWN = { tall: 4.4, wide: 0.5, least: 0.3, sere: 0.3 };
 
+// How dry the ground may be for what is left to grow on it to flower: past this it has withered.
+const WITHERED = 0.9;
+
 const SHORE = -0.7, // metres of water: nearer the water's level than this the ground is too wet for grass
   TIDE = [-2, 0.6], // and between these a shore may have weed
   NONE = () => null;
@@ -116,7 +119,7 @@ const SHORE = -0.7, // metres of water: nearer the water's level than this the g
  *   (`createSetOut`).
  * @param {(spot: object) => string | null} [country.weedAt] What the sea has left there (`createWrack`).
  * @param {(spot: object, cover: ArrayLike<number>) => string | null} [country.floorAt] What grows there in a wood's shade.
- * @param {(ground: 'damp' | 'dry' | 'fair' | 'left', x: number, z: number, ix: number, iz: number) => string | null} [country.flowerAt] What flowers among it, `left` where nobody mows.
+ * @param {(ground: 'damp' | 'dry' | 'fair' | 'left', x: number, z: number, ix: number, iz: number) => string | null} [country.flowerAt] What flowers among it, `left` where nobody mows and it is not parched.
  * @param {(x: number, z: number) => number} [country.unmownAt] How far a mown sward is left to grow there, 0 to 1: tall, going to seed, some of it straw.
  * @param {number} [country.ceiling=Infinity] Metres up, over which no grass grows.
  * @returns {(x: number, z: number, chance: number, mix: number, ix: number, iz: number, tuft: object, cell: number) => boolean} Writes the tuft of a cell
@@ -180,7 +183,13 @@ export function createOpenGrass({
       tintTuft(tuft, color, 0, 1.1);
       return layLitter(tuft, chance);
     }
-    tuft.among = flowerAt(left > 0.6 ? 'left' : cover[1] > fair[0] ? 'damp' : parched(cover) > fair[1] ? 'dry' : 'fair', x, z, ix, iz);
+    tuft.among = flowerAt(
+      left > 0.6 && cover[0] < WITHERED ? 'left' : cover[1] > fair[0] ? 'damp' : parched(cover) > fair[1] ? 'dry' : 'fair',
+      x,
+      z,
+      ix,
+      iz,
+    );
     tuft.plant = growth.plant;
     return tintTuft(tuft, color, 0, 0.96 + chance * 0.3, growth);
   };

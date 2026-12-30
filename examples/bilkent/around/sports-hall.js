@@ -205,15 +205,6 @@ export const around = {
         [44.62, 7.9, LEFT],
       ],
     },
-    // the blind north wall is green from end to end, up to the eaves; the lane before it falls to the street
-    ...[
-      [6.8, 2.45, 13.4, COURT_ROOF],
-      [19.5, 1.95, 13, COURT_ROOF],
-      [35.2, 1.4, 18.2, ANNEX],
-    ].map(([along, y, wide, roof], i) => ({
-      ...{ thing: 'climber', wide, high: roof - 0.16 - y, top: 0.96, leafLong: 0.25, thick: 1.7, y, seed: i + 3 },
-      places: [[along, 0, Math.PI]],
-    })),
     // to the lane at the north-west corner
     {
       thing: 'wayBoard',
