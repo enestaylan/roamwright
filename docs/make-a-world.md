@@ -201,7 +201,7 @@ When a worker builds a town, [`drawAhead`](catalogue/part.md#the-first-picture-c
 
 The kinds of trees, and all other options of each part, are in the [lists](catalogue/lists.md). Rivers, cliffs and coasts are cut into a height function by the modules under "ground" in the [catalogue](catalogue/place.md); [From map data to a world](map-data.md) begins with a real place's heights.
 
-**A square, a campus, a park or a town's streets** is a land of its own kind, `createLaidLand`: areas of paving, lawn or asphalt given by their outlines or as a way with a width, each cut exactly along its edge. An area lies on the land (`rise` higher or lower) or at a height of its own (`y`); where two levels meet, `edge` makes the kerb, the rim or the wall. `flights` are steps between two levels, `basins` pools with their jets, `holes` the room for houses with cellars.
+**A square, a campus, a park or a town's streets** is a land of its own kind, `createLaidLand`: areas of paving, lawn or asphalt given by their outlines or as a way with a width, each cut exactly along its edge. An area lies on the land (`rise` higher or lower) or at a height of its own (`y`); where two levels meet, `edge` makes the kerb, the rim or the wall. `flights` are steps between two levels, `basins` pools with their jets, `holes` the room for houses with cellars. A wide land is drawn in fewer calls with a larger `tile` than its 48 metres.
 
 ```js
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
@@ -346,13 +346,13 @@ await createWorld({
 });
 ```
 
-**A house that is heard** from within is `createHouseSounds` (`runtime/sound/house-sounds.js`): its outline and floor, talk by its hours, and rows as `createSoundPlaces` takes them, those `isOutside` heard only at its tables outside. A coffee machine's milk is the voice `steam`. `examples/bilkent/coffee-house/sounds.js` has one.
+**A house that is heard** from within is `createHouseSounds` (`runtime/sound/house-sounds.js`): its outline and floor, talk by its hours, and rows as `createSoundPlaces` takes them, those `isOutside` heard only at its tables outside. A coffee machine's milk is the voice `steam`. `examples/bilkent/coffee-house/sounds.js` has one. `practiceSounds` (`runtime/sound/practice-sounds.js`) gives such rows for a school of music or a flat: a piano, a violin or a clarinet behind a window, at scales and phrases that are begun again.
 
 **Seen from a roof or from the air**, such a town is all towers, roofs and streets to the horizon. `towerStyle` (`geometry/towns/tower-styles.js`) picks a house its way of building by its height and age out of eleven kinds, from brick lofts and stepped cakes of 1930 to glass needles, and `planSkyline` asks it for every house of its own; `masses` in a style say how such a tower steps back, notches its corners, wears a crown and stops for a storey of machines. `fingerPiers` (`geometry/towns/finger-piers.js`) runs piers into a river, and `createCityHorizon` (`rendering/towns/city-horizon.js`) draws the rest of the city, with its cars, parks and water. The shadows of the whole town come with `standCityQuarter`: `shade: { houses }` names more houses that throw one, `shade: null` leaves only the sharp shadow round the visitor. And `air: { light: { clears: 0.9, opposite: 0.6, window: 0.7 } }` lets walls and panes that look away from a low sun stand in the blue of the sky, as towers do; in a narrow street leave them out.
 
 **Beasts among them** are rows too: `bringHerds({ herds, strays, seed })` (`rendering/world/world-herds.js`) is the `bring` of the world's `people`, with herds that graze about a place and dogs and cats that go about among the people. Whoever is added to the crowds after they are raised is not drawn. Give the crowds `herdSkins: createHerdSkins({ run })` with the loader of `rendering/animals/creature-herd-cast.js` in your world's worker, and its workers cast the beasts while the page draws on.
 
-**The people of a place with a day of its own**, a campus, a station, a market, are `createPlacePeople` (`motion/towns/place-people.js`): they come out of one door and go in at another, sit down on benches, steps, a low wall or the grass, read, write, eat and talk there in twos and threes, stand in a line at a kiosk, and get up and go on. How many are about, and how many of them stay, goes by the hour (`lessonHours` empties the lecture rooms at the change); rain sends whoever sits in the open indoors. `ringOf`, `onBench`, `rowAlong` and `strewn` (`motion/towns/place-spots.js`) lay out where they stay. A world takes them as `movers`:
+**The people of a place with a day of its own**, a campus, a station, a market, are `createPlacePeople` (`motion/towns/place-people.js`): they come out of one door and go in at another, sit down on benches, steps, a low wall or the grass, read, write, eat and talk there in twos and threes, stand in a line at a kiosk, and get up and go on. How many are about, and how many of them stay, goes by the hour (`lessonHours` empties the lecture rooms at the change); rain sends whoever sits in the open indoors. `ringOf`, `onBench`, `rowAlong` and `strewn` (`motion/towns/place-spots.js`) lay out where they stay. For a café, pass the same groups from `tableWithChairs` that furnished the terrace to [`terraceGuests`](../motion/towns/terrace-guests.js). It fits the guests to those chairs and nearby benches, and gives `createPlacePeople` the paths, doors and obstacles in map coordinates. A world takes them as `movers`:
 
 ```js
 import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
@@ -382,6 +382,8 @@ const people = {
 ```
 
 **On ground that is not level** they keep to it by themselves. Give `heightAt` as the ground is drawn (`layGround(...).heightAt`, `layCountry(...).heightAt`): each foot of a walker comes down on a step or along a slope, whoever sits on a lawn leans with it, and a place over an edge or inside a wall is left out (`spotsOnGround`, `motion/towns/spots-on-ground.js`). A way that goes over a brink without steps ends before it. What stands in the way goes into `blocks`: `blocksOf` (`motion/towns/foot-blocks.js`) makes them of walls, rails and benches, `solidsAround` (`geometry/premises/around-house.js`) finds those round a house, and `heightOnFloors` has people stand on the landing before its door.
+
+**Somebody with a dog, and a bench that is theirs.** `dogs: ['dog walker']` sends one of them out with a dog on a lead, who walks alone and never sits down; the lead is in the hand of that look. For an old couple who go to their own bench and home again give a mover of their own: `roundTrips: true`, their door, and one stay whose `looks` say who the two are. Paths that a map ends at the kerb are led on to the middle of their street by `ledToStreets` (`motion/towns/foot-net.js`), or nobody would come along them.
 
 **Groups outside a door.** Give `doorGroups` the outer doors of neighbouring buildings together so that the people at one keep the next approach clear too. It returns one set of `createPlacePeople` options for each entrance with room. Use `canStay` to leave roads clear, `blocks` for pillars and trees, and `seats` for spare places on steps or low walls. The groups leave and return through their own door. For a layout of your own, use `roundTrips: true` with a single door and one to three spots per stay. As the share out rises, the stays fill in order. `layPlaces` gives the connected ways and destinations separately.
 
@@ -421,6 +423,8 @@ const roads = planRoads({
 // in `build`: const { line } = life.show(world, glass);
 // createLineRoad({ traffic: line.traffic, habits: { plates: ['?? ### ??'] }, heightAt, group, ... }): `?` is a letter, `#` a figure, drawn for each
 ```
+
+**A car that comes home** is one of `homes` of `createRoadLife` (`motion/towns/cars-home.js`): two bays, the streets between them and the way from each to a door. Its driver walks to it, gets in, backs out, drives to the other bay, goes in and later comes home again; `createPlaceLife` has the drivers among its people. Give `carsInBays` all bays but these two.
 
 `createRoadWatch` (`motion/towns/road-watch.js`) is how they mind each other. Whatever else drives there, a tractor of your own, gives its `vehicles` and asks it for its `room`; its `isDriven` keeps people at the kerb (`waitsFor` of `createPlacePeople`).
 

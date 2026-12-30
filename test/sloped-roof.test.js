@@ -97,6 +97,26 @@ test('a ring of beams meets in mitres', () => {
   assert.ok(Math.abs(far - 1.2) < 1e-6, `${far}`);
 });
 
+test('a lattice beam follows the ceiling and leaves the next solid beam in its own frame', () => {
+  const faces = new CityFaces(),
+    line = [
+      [-3, 0],
+      [3, 0],
+    ],
+    slope = x => 5 + x / 10;
+  layBeams(faces, [{ line, lift: 0, deep: 0.8, lattice: { chords: 2, bay: 1, chord: 0.04, lace: 0.02 } }], slope);
+  const heights = cornersOf(faces).map(([x, y]) => slope(x) - y);
+  assert.ok(heights.some(drop => Math.abs(drop - 0.8) < 0.05));
+  assert.ok(heights.some(drop => Math.abs(drop) < 0.05));
+  assert.ok(heights.every(drop => drop > -0.06 && drop < 0.87));
+  const both = new CityFaces(),
+    solid = new CityFaces(),
+    beam = { line, wide: 0.4 };
+  layBeams(both, [{ line, lattice: { chords: 3 } }, beam], slope);
+  layBeams(solid, [beam], slope);
+  assert.deepEqual(cornersOf(both).slice(-solid.faces * 4), cornersOf(solid));
+});
+
 test('it stops whoever flies and bears whoever lands', () => {
   const solids = buildingSolids(readBuilding(planOf({ lantern: LANTERN }))),
     top = (x, z) => Math.max(...solids.filter(({ points, floor }) => floor && insidePolygon(points, x, z)).map(({ y1 }) => y1));

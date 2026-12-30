@@ -103,8 +103,9 @@ const INSIDE = 0,
  * @param {string[]} [o.without=[]] Looks, by name, that nobody else of them has: what is not worn there.
  * @param {object[]} [o.figures] As `partiesOf` takes them: for people who are told of after their crowd was made (late-people.js).
  * @param {object} [o.who] Who they are, by the names of their looks, as `partiesOf` takes it: the families of a quarter where people live, say.
- * @returns {{ figures: object[], walkers: object[], bodies: { x: number, y: number, z: number, vx: number, vz: number, radius: number }[], middle: { x: number, z: number }, reach: number, on: () => number,
- *   told: () => { out: number, staying: number, queueing: number }, update: (dt: number, hour?: number) => void }} `figures` for a crowd; `bodies` those before a door, for whatever opens it
+ * @param {string[]} [o.dogs=[]] Looks, by name, of those who are out with a dog on a lead, one each, as `partiesOf` takes them (`'dog walker'` of `TODAY_LOOKS`).
+ * @returns {{ figures: object[], owners: number[], walkers: object[], bodies: { x: number, y: number, z: number, vx: number, vz: number, radius: number }[], middle: { x: number, z: number }, reach: number, on: () => number,
+ *   told: () => { out: number, staying: number, queueing: number }, update: (dt: number, hour?: number) => void }} `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it
  *   (`standWorldPremises`); `middle` and `reach` the ground they are on.
  */
 export function createPlacePeople({
@@ -127,6 +128,7 @@ export function createPlacePeople({
   figures: given,
   who,
   wears = [],
+  dogs = [],
   without = [],
   free = null,
   waitsFor = null,
@@ -149,7 +151,7 @@ export function createPlacePeople({
       manners,
     }),
     visits = roundTrips ? stayPlaces.map(place => place.told) : undefined,
-    { figures, parties } = partiesOf({ count, visits, from: doors[0], manners, random, figures: given, who }),
+    { figures, parties } = partiesOf({ count, visits, from: doors[0], manners, random, figures: given, who, dogs }),
     bodies = [],
     _ahead = { x: 0, y: 0, z: 0 },
     footing = (x, z) => heightAt(x, z),
@@ -160,7 +162,7 @@ export function createPlacePeople({
       ...{ places: { doorways, stayPlaces, queuePlaces, houses }, parties, figures, about, day, roundTrips, free, manners, random },
     });
   // (the first parties are the first to come out and the last to go in: whoever is told of is about whenever some are)
-  wears.slice(0, parties.length).forEach((look, i) => (figures[parties[i].members[0].n].look = look));
+  wears.slice(0, parties.length - dogs.length).forEach((look, i) => (figures[parties[dogs.length + i].members[0].n].look = look));
   let now = 0,
     thinks = 0;
 
@@ -544,6 +546,7 @@ export function createPlacePeople({
   putAll();
   return {
     figures,
+    owners: parties.filter(({ dog }) => dog).map(({ members: [{ n }] }) => n),
     without,
     walkers: [],
     bodies,

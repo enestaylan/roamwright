@@ -20,6 +20,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { COUNTRY } from './around/hold.js';
 import { avenueAreas } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
+import { centerGrounds } from './center/grounds.js';
 import { DRY, LAND, countryAreas, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT } from './data/dry-ground.js';
 import { BEDS, COMMITTEE_PARK, LAWNS, MARKET_PARK, PARKING, POINTS, SPORTS_HALL_PARK, WALLS, WOODS } from './data/map.js';
@@ -129,7 +130,8 @@ const isBy = (line, [x, z], reach) =>
 
 // Mown grass: strawy under the woods, and thin and trodden bare along the paths, most where they are narrow for all who come by; nobody waters
 // the slopes at the campus's edge.
-const CELL = 2; // metres between the points at which the land's height is held
+const CELL = 2, // metres between the points at which the land's height is held
+  TILE = 72; // and to a side of the squares it is drawn in: a third fewer draws over the whole campus than with 48
 const fromSquare = line => Math.hypot(line[line.length >> 1][0] + 30, line[line.length >> 1][1] - 60); // metres from the middle of the campus to that of a line
 const grassOfCampus = () =>
   createNaturalCover({
@@ -241,6 +243,7 @@ export function campusGround(plans) {
       ...slope.grades,
       ...play.grades,
       ...coffeeGrounds.grades,
+      ...centerGrounds.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
@@ -279,7 +282,7 @@ export function campusGround(plans) {
     pastCampus = ({ line, points = line, width = 0 }) => points.some(([x, z]) => z <= LAND.z0 + width / 2 || x >= LAND.x1 - width / 2),
     isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
   return {
-    ...{ rect: LAND, cell: CELL, heightAt: bareLand },
+    ...{ rect: LAND, cell: CELL, tile: TILE, heightAt: bareLand },
     base: { surface: 'grass', colour: 0x666a4b, wear: 0.5, seed: 4 },
     grades,
     areas: [
@@ -336,6 +339,8 @@ export function campusGround(plans) {
         ...[...courts(), ...beside.walks, ...ways, ...beside.islands].filter(isOver),
         ...walks.filter(pastCampus),
         ...junctions.islands,
+        ...centerGrounds.areas,
+        ...ofHouses.filter(isOver),
         ...coffeeGrounds.areas, // its drive ends under the avenue
         ...streetAreas(),
         ...asphalt.filter(isOver),

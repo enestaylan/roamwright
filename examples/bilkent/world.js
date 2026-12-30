@@ -6,7 +6,10 @@
 import { Matrix4 } from 'three';
 import { plantOut } from 'roamwright/geometry/plants/house-green.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
+import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
 import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
+import { LABELS as CENTER_LABELS } from './center/goods.js';
+import { centerGrounds } from './center/grounds.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { soundsOfHouse } from './coffee-house/sounds.js';
 import { createWorld } from 'roamwright';
@@ -39,6 +42,7 @@ import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js'
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+import { readyForLand } from 'roamwright/geometry/ground/laid-country.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
@@ -61,7 +65,8 @@ import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
 import { HABITS, lights } from './life/roads.js';
-import { BAYS, BY_ROADS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
+import { schoolSounds } from './lojmans/school.js';
+import { BY_ROADS, FREE_BAYS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
 import { buildYards } from './staff-quarter.js';
 import { HARD, SEED, clearOfTrees, isGrown, standingOn } from './standing.js';
 import { founder } from './statue.js';
@@ -111,7 +116,7 @@ const NIGHT = {
 
 function build(world) {
   const { worldGroup: group, spaces, land } = world,
-    premises = standWorldPremises(world, { plans, awake, kit: { stock: createGoodsStock({ labels: LABELS }) } }),
+    premises = standWorldPremises(world, { plans, awake, kit: { stock: createGoodsStock({ labels: { ...LABELS, ...CENTER_LABELS } }) } }),
     { kit } = premises,
     faces = new CityFaces(),
     { lamps, junctions, solids } = buildThings(faces, land.groundAt, land.bareAt),
@@ -179,7 +184,11 @@ function build(world) {
   kit.uniforms.uSpill.value = 1.3;
   const buses = life.show(world, kit.glass),
     parked = [
-      ...carsInBays([...BAYS, ...coffeeGrounds.bays], { heightAt: land.groundAt, seed: 5, taken: PARKED_SHARE }),
+      ...carsInBays([...FREE_BAYS, ...coffeeGrounds.bays, ...centerGrounds.bays], {
+        heightAt: land.groundAt,
+        seed: 5,
+        taken: PARKED_SHARE,
+      }),
       ...carsInBays([...estateBays(roadSheet().isOnRoad), ...clubBays()], {
         heightAt: land.groundAt,
         seed: 6,
@@ -244,14 +253,23 @@ window.world = await createWorld({
         'campus standing',
         () => null,
         async () => standingOn(await laying, ground.roads),
+        1,
+        readyForLand(given.workers),
       );
     [laid] = await Promise.all([laying, told.then(all => (standing = all))]);
     return laid;
   },
   sound(given) {
     const house = soundsOfHouse(given.camera.position),
+      school = createSoundPlaces(schoolSounds),
       surfaceAt = (x, z) => (house.isWithin(x, z) || HARD.has(laid.surfaceAt(x, z)) ? 'stone' : 'earth');
-    return createWorldSound({ ...given, surfaceAt, also: sound => house.play(sound, given.air.time * 24) });
+    return createWorldSound({
+      ...given,
+      surfaceAt,
+      also(sound) {
+        for (const places of [house, school]) places.play(sound, given.air.time * 24);
+      },
+    });
   },
   map: drawMap,
   search: { entries: groups },

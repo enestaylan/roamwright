@@ -17,7 +17,7 @@
  * ```
  *
  * @level place
- * @need a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, a porter's hut or a wall with an estate's name at its gate, a hall of stretched fabric over a tennis court, a roof of solar panels over a row of parked cars, for a street, a yard, a square, a park or a campus
+ * @need a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, a porter's hut or a wall with an estate's name at its gate, a hall of stretched fabric over a tennis court, a roof of solar panels over a row of parked cars, for a street, a yard, a square, a park or a campus, swings and a slide, a line of washing, a house number, steps to a raised door or a roof over parked cars
  * @module
  */
 
@@ -34,6 +34,7 @@ import { bags, board, bowls, cones, container, demijohns, pots, rack, scooters, 
 import { gully, lid, litter } from './underfoot-things.js';
 import { coil, crates, drums, nets, ring } from './quay-things.js';
 import { buildParasol } from './parasol.js';
+import { HOUSE_FITTINGS } from './house-fittings.js';
 import { LANE_FITTINGS } from './lane-fittings.js';
 import { SQUARE_FITTINGS } from './square-fittings.js';
 import { YARD_FITTINGS } from './yard-fittings.js';
@@ -441,6 +442,8 @@ const BUILDERS = {
   ...SQUARE_FITTINGS,
   ...YARD_FITTINGS,
   ...LANE_FITTINGS,
+  ...HOUSE_FITTINGS,
+  ...YARD_FITTINGS,
   ...STREET_IRON,
   ...AVENUE_THINGS,
   ...PARKED_CYCLES,

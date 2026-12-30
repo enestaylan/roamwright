@@ -5,12 +5,16 @@
  * @level part
  * @module
  */
+import { keptOnce } from '../../runtime/workers/kept-once.js';
 import { headForm } from './head-form.js';
 
 const STEP = 4, // millimetres between the lattice's points: a skull is a few hundredths of one from flat between them
   FROM = [-132, -252, -192], // its corner,
   COUNT = [67, 115, 85]; //   and how many points it has each way
-const kept = new Float32Array(COUNT[0] * COUNT[1] * COUNT[2]).fill(NaN);
+// what is measured of it so far: it fills as it is asked, and whoever takes it over from another worker goes on filling it
+let kept = null;
+
+const lattice = () => new Float32Array(COUNT[0] * COUNT[1] * COUNT[2]).fill(NaN);
 
 function corner(i, j, k) {
   const o = (k * COUNT[1] + j) * COUNT[0] + i;
@@ -29,6 +33,7 @@ function about(x, y, z) {
     i = Math.floor(u),
     j = Math.floor(v),
     k = Math.floor(w);
+  kept ??= keptOnce('about the head', lattice);
   if (i < 0 || j < 0 || k < 0 || i > COUNT[0] - 2 || j > COUNT[1] - 2 || k > COUNT[2] - 2) return false;
   for (let c = 0; c < 8; c++) cell[c] = corner(i + (c & 1), j + ((c >> 1) & 1), k + (c >> 2));
   part[0] = u - i;

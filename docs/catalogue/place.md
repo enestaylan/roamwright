@@ -562,9 +562,9 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createPropDig` of `rendering/props/prop-dig.js`: [its smallest example](rendering-props.md#a-street-dug-up-for-repair).
 
-## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, a porter's hut or a wall with an estate's name at its gate, a hall of stretched fabric over a tennis court, a roof of solar panels over a row of parked cars, for a street, a yard, a square, a park or a campus
+## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, a porter's hut or a wall with an estate's name at its gate, a hall of stretched fabric over a tennis court, a roof of solar panels over a row of parked cars, for a street, a yard, a square, a park or a campus, swings and a slide, a line of washing, a house number, steps to a raised door or a roof over parked cars
 
-`buildFitting` of `geometry/towns/street-fittings.js`: [its smallest example](geometry-towns-s-z.md#a-street-lamp-a-globe-lamp-a-road-sign-a-direction-board-a-bench-a-bin-a-bollard-a-hydrant-a-floodlight-at-a-monument-a-flagpole-a-pillar-of-posters-a-glazed-notice-board-a-niche-for-a-houses-bins-a-roof-over-parked-cars-swings-and-a-slide-or-a-line-of-washing-a-porters-hut-or-a-wall-with-an-estates-name-at-its-gate-a-hall-of-stretched-fabric-over-a-tennis-court-a-roof-of-solar-panels-over-a-row-of-parked-cars-for-a-street-a-yard-a-square-a-park-or-a-campus).
+`buildFitting` of `geometry/towns/street-fittings.js`: [its smallest example](geometry-towns-s-z.md#a-street-lamp-a-globe-lamp-a-road-sign-a-direction-board-a-bench-a-bin-a-bollard-a-hydrant-a-floodlight-at-a-monument-a-flagpole-a-pillar-of-posters-a-glazed-notice-board-a-niche-for-a-houses-bins-a-roof-over-parked-cars-swings-and-a-slide-or-a-line-of-washing-a-porters-hut-or-a-wall-with-an-estates-name-at-its-gate-a-hall-of-stretched-fabric-over-a-tennis-court-a-roof-of-solar-panels-over-a-row-of-parked-cars-for-a-street-a-yard-a-square-a-park-or-a-campus-swings-and-a-slide-a-line-of-washing-a-house-number-steps-to-a-raised-door-or-a-roof-over-parked-cars).
 
 ## A street that climbs a hill in steps
 
@@ -1413,6 +1413,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Soldiers who do not stand in one another on the march or in a melee
 
 `createTroopSpacing` of `motion/troops/troop-spacing.js`: [its smallest example](motion-troops.md#soldiers-who-do-not-stand-in-one-another-on-the-march-or-in-a-melee).
+
+## Somebody who comes home by car, parks and goes in at their door
+
+`createCarsHome` of `motion/towns/cars-home.js`: [its smallest example](motion-towns.md#somebody-who-comes-home-by-car-parks-and-goes-in-at-their-door).
 
 ## Somebody who crawls or walks through a tunnel, his hands on its floor
 
