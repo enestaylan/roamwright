@@ -49,6 +49,7 @@ const STRAIGHT_ON = 0.6, // radians within which one goes straight on
  * @property {number} from The number of the junction it comes from; `to` that it leads to.
  * @property {number} pace What is driven on it, metres a second.
  * @property {number} rank Whose street gives way: the lower.
+ * @property {number} drawn How much more often one turns into it than into another.
  * @property {{ from: number, to: number, pace: number }[]} slows Where one goes slower, metres along it: a bend, a hump, a crossing.
  * @property {number[]} links The numbers of the links it may be left by.
  */
@@ -116,6 +117,7 @@ function lanesOf(leg, number, drive) {
         to: reversed ? leg.from : leg.to,
         pace: leg.pace ?? PACES[leg.kind] ?? PACES.street,
         rank: leg.rank ?? RANKS[leg.kind] ?? RANKS.street,
+        drawn: leg.drawn ?? 1,
         slows: (leg.slows ?? [])
           .map(({ from, to, pace }) => ({ from: here(reversed ? to : from), to: here(reversed ? from : to), pace }))
           .sort((a, b) => a.from - b.from),
@@ -194,7 +196,7 @@ const near = (one, other) => {
  * Works out the lanes and links of a plan.
  *
  * @param {ReturnType<typeof import('../../geometry/towns/street-plan.js').planStreets>} plan The plan. A street may carry a `pace` (metres a
- *   second) and a `rank` of its own; the lower rank gives way. With `oneWay` all its lanes go the way its line was drawn; `aside` is how many metres
+ *   second) and a `rank` of its own; the lower rank gives way; `drawn` is how much more often one turns into it than into another. With `oneWay` all its lanes go the way its line was drawn; `aside` is how many metres
  *   its lanes lie to the right of that line, where a strip for bicycles or a rank of taxis takes one side. One of no `lanes` is for people on foot. Its `slows`, `{ from, to, pace }` in
  *   metres along its line, are where one goes slower. `lines`, `{ s, light }` or null for either end, is a line painted before a light, metres along it, and the `[leg, end]` of
  *   that light for `createSignals`; without them a street's own number and end are it. The roads of a real map: `planRoads` (geometry/maps/road-plan.js).
