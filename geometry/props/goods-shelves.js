@@ -146,7 +146,7 @@ export const shelfGoods = definePart(
     const chance = mulberry32(seed),
       kind = kinds.length > 1 ? kinds[Math.floor(chance() * kinds.length)] : kinds[0],
       between = range => rangeOf(range)[0] + (rangeOf(range)[1] - rangeOf(range)[0]) * chance(),
-      deep = Math.min(kind.deep, shelf - 0.02);
+      deep = Math.min(kind.deep, shelf - 0.02); // each stands up to so far back from the edge
     within(into, kind.stuff ?? 'cloth', own, builder => {
       const isRound = kind.round ?? STOCK_FORMS[kind.form].round === 2,
         gap = kind.gap ?? 0.008,

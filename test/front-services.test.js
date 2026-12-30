@@ -74,12 +74,26 @@ test('at each door hang a lamp and a camera, all on the outside, clear of window
     faces = built();
   assert.ok(faces.faces > 60);
   assert.equal(built({ atDoors: false }).faces, 0);
-  assert.ok(built({}, [{ thing: 'wallName', places: [[9, 0, 0]] }]).faces < faces.faces);
+  const named = built({}, [{ thing: 'wallName', places: [[9, 0, 0]] }]);
+  assert.ok(named.faces < faces.faces);
+  assert.equal(built({}, [{ thing: 'wallName', x: 9, z: 0 }]).faces, named.faces);
+  assert.equal(built({}, [{ thing: 'wallName', x: 9, places: [{ z: 0 }] }]).faces, named.faces);
   for (let at = 0; at < faces.faces * 12; at += 3) {
     const [x, y, z] = faces.position.slice(at, at + 3);
     assert.ok(z < 0.04 && z > -0.4 && Math.abs(x - 9) < 3.5, `${x}, ${z} is not at the wall of the door`);
     assert.ok(y > 2.3 || Math.abs(x - 9) > 1.05, `${x}, ${y} is before the door`);
   }
+});
+
+test('a fitting at roof height reserves the same space by row or by place', () => {
+  const house = readBuilding(plan()),
+    units = beside => of(houseServices(house, told, beside).things, 'roofUnit')[0].places,
+    free = units([]),
+    [[x, z]] = free,
+    held = units([{ thing: 'roofUnit', y: house.top, places: [[x, z]] }]);
+  assert.notDeepEqual(held, free);
+  assert.deepEqual(units([{ thing: 'roofUnit', places: [{ x, z, y: house.top }] }]), held);
+  assert.deepEqual(units([{ thing: 'roofUnit', y: house.top, places: [{ x, z, y: 0 }] }]), free);
 });
 
 test('on a flat roof stand the head of the stairs, lights and panels, apart from one another and from the edge', () => {

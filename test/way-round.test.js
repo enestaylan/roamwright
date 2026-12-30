@@ -56,3 +56,15 @@ test('a way on foot is led round what stands between the lane and a seat', () =>
   assert.deepEqual(points.at(-1), [0, -1.2]);
   assert.ok(nearest(points, TABLE) > -1e-6);
 });
+
+test('a goal that is shut in is given up after a few places, not after every line there is', () => {
+  const stands = Array.from({ length: 60 }, (_, i) => ({ x: (i % 10) * 2 - 9, z: Math.floor(i / 10) * 2 - 5, r: 0.5 })),
+    isWithin = ([x, z]) => Math.hypot(x - 1, z - 9) < 1.5; // walls about the goal
+  let asked = 0;
+  const way = wayRound([-9, -8], [1, 9], stands, (a, b) => {
+    asked++;
+    return isWithin(a) === isWithin(b);
+  });
+  assert.deepEqual(way, [[1, 9]]);
+  assert.ok(asked < 1500, `${asked} lines were asked for`);
+});

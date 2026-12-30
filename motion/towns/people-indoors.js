@@ -300,6 +300,7 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
 
 /**
  * Finds where people are in a house, as plain data that a worker can hand over: reading its rooms takes some tenths of a second, which no page that is drawn has the time for.
+ * People enter and leave by stairs and unbarred outer doors.
  *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
  * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, line?: number[][], serves?: number, spots?: number[][], rest?: string, busy?: number, isAlone?: boolean, isApart?: boolean, works?: string, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], along?: number[][][], teacher?: string, staff?: boolean }[]} rows Each a `room` by its name on a

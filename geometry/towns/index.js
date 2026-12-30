@@ -222,7 +222,7 @@ export { buildClubStand, planClubStand } from './club-stand.js';
 export { STAND_PARTS, layLeaflets, layTableCloth } from './stand-parts.js';
 export { layPrint } from './printed-face.js';
 export { KIND_THINGS, RECYCLED } from './kind-things.js';
-export { SERVICE_THINGS, layDanger } from './service-things.js';
+export { SERVICE_THINGS, cabinetSize, layDanger } from './service-things.js';
 export { WALL_MACHINES, layScreen } from './wall-machines.js';
 export { GOODS } from './shop-trades.js';
 export { houseGlows } from './city-shops.js';

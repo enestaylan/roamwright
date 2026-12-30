@@ -82,10 +82,14 @@ staff.update(1 / 60, 12); // each frame, at noon
 import { lessonHours, shareAt } from 'roamwright/motion/towns/place-hours.js';
 
 const out = lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, during: 0.4, between: 1 });
+const bell = { first: 9, long: 0.75, gap: 0.25, count: 7 };
+lessonHours({ ...bell, periods: [0, 2, 5] }); // one classroom
+lessonHours({ ...bell, periods: [1, 3], during: 0.6 }); // a smaller class
+lessonHours({ first: 6, long: 3, gap: 0.5, count: 4, periods: [0, 3] }); // split shift
 shareAt(out, 9.4); // 1: a lesson has just ended
 ```
 
-**Shown by:** [bilkent/coffee-house/sounds.js](../../examples/bilkent/coffee-house/sounds.js).
+**Shown by:** [bilkent/coffee-house/sounds.js](../../examples/bilkent/coffee-house/sounds.js), [bilkent/life/indoors-south.js](../../examples/bilkent/life/indoors-south.js).
 
 ## A plough or a line of reapers that work a field row by row
 

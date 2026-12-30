@@ -70,7 +70,8 @@ export function houseServices(building, told = {}, beside = []) {
     { fronts, roof, base, top, outline, storeys } = building,
     chance = mulberry32(seed * 6101 + 5),
     pick = mulberry32(seed * 7331 + 3), // for what came later, so that the pipes and boxes stay where they are
-    keep = beside.filter(({ thing }) => !/Canopy|doormat/.test(thing)).flatMap(({ places = [] }) => places),
+    keep = [],
+    standing = [],
     onWalls = [],
     onRoof = [],
     seen = { doors: 0 },
@@ -78,6 +79,14 @@ export function houseServices(building, told = {}, beside = []) {
     isBare = ({ from, to }) => bareSides.includes(nearestSide(outline, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]).side),
     eave = ['pitched', 'gabled'].includes(roof.kind) ? roof.eave * 0.85 : 0,
     found = { pipes: [], boxes: [], units: [], hoods: [] };
+  // A place can override the row's coordinates and level, as in furnishRows.
+  for (const { thing, places = [{}], x, z, y = 0 } of beside)
+    for (const place of places) {
+      const [px = x, pz = z] = Array.isArray(place) ? place : [place.x, place.z];
+      if (!Number.isFinite(px) || !Number.isFinite(pz)) continue;
+      if (!/Canopy|doormat/.test(thing)) keep.push([px, pz]);
+      if ((place.y ?? y) > top - 1) standing.push([px, pz, APART]);
+    }
   for (const front of fronts) {
     const { from, to, holes, levels, storeys: own } = front,
       length = Math.hypot(to[0] - from[0], to[1] - from[1]),
@@ -141,8 +150,7 @@ export function houseServices(building, told = {}, beside = []) {
       for (let u = NETWORK.every * 0.5; u < length; u += NETWORK.every) hang('network', SHIFTS.map(by => [u + by, NETWORK.up])); // prettier-ignore
   }
   if (roof.kind === 'flat') {
-    const standing = beside.filter(({ y = 0 }) => y > top - 1).flatMap(({ places = [] }) => places.map(([x, z]) => [x, z, APART])),
-      line = storeys.at(-1).outline ?? outline,
+    const line = storeys.at(-1).outline ?? outline,
       [low, high] = [Math.min, Math.max].map(most => [0, 1].map(axis => most(...line.map(point => point[axis])))),
       taken = storeys.at(-1).rooms.flatMap(({ rooflights = [], isSky, parts }) => (isSky || rooflights.length ? parts : [])),
       isFree = (x, z, radius = APART) => {

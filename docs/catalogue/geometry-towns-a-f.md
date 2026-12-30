@@ -1403,8 +1403,8 @@ ways.filter(({ crosses }) => crosses !== undefined).length; // 1
 import { boxesOf, roundPlacesOf } from 'roamwright/geometry/towns/fitting-room.js';
 
 const row = { kind: 'cabinet', x: 4, z: 2, ax: 1, az: 0 };
-boxesOf(row); // [{ points: [[3.35, 1.75], ...], high: 1.35 }]
-roundPlacesOf(row); // [{ x: 3.68, z: 2, r: 0.5 }, ...] for the `blocks` of a crowd
+boxesOf(row); // [{ points: [[3.37, 1.75], ...], high: 1.345 }]
+roundPlacesOf(row); // [{ x: 3.685, z: 2, r: 0.49 }, ...] for the `blocks` of a crowd
 ```
 
 **Gives back:** `[x, z]` corners, and metres over the ground. **Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js).
