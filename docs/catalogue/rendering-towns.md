@@ -207,6 +207,26 @@ createQuayside({ ...drawn, walls: [{ line: [[60, 0], [60, -40]], y: 6, foot: 1.1
 
 **Gives back:** `decks`: floors one can stand on, for a space's `decks`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
+## A real country round a world, out to the horizon
+
+`createFarCountry` of `rendering/towns/far-country.js` ([A world](world.md)). The country round a place, seen and never walked: its hills, fields, woods, quarters, traffic and lamps out to the horizon and the mountains behind it, as the workers build them from what is told of it (`farCountryJobs`, geometry/towns/far-country.js). It comes after the first picture and out of the haze, the near parts first. What it is made of is drawn by `paintedLand`, `createFarHouses`, `createFarCrowns`, `createFarTrees` and `createLightPoints`, any of which a world may use alone.
+
+```js
+import * as THREE from 'three';
+import { farCountryJobs } from 'roamwright/geometry/towns/far-country.js';
+import { createFarCountry } from 'roamwright/rendering/towns/far-country.js';
+
+// these jobs belong in the script of the world's workers; here they are done where the page is
+const jobs = farCountryJobs(() => ({ hole: { x0: -600, z0: -600, x1: 600, z1: 600 }, reach: 5000, heightAt: x => Math.sin(x / 900) * 40 })),
+  workers = { run: async (job, input) => jobs[job](input) },
+  uniforms = { uNight: { value: 0 }, uAwake: { value: new THREE.Vector2(0.6, 0.2) } },
+  country = createFarCountry({ parent: worldGroup, workers, uniforms, renderer, camera, size: 256 });
+country.setLevel({ reach: 0.7 }); // `world.followLevel({ houses: true }, country.setLevel)`
+country.update(1 / 60); // every frame
+```
+
+**Gives back:** `ready` is kept when all of it is there. `setLevel`: at a `reach` under 1 the small houses past the last of the country's `tiers` go, under 0.6 the trees there, the lamps and the traffic too. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## A town of today on a hill lit by its street lamps
 
 `laySlopingStreets` of `rendering/towns/street-heights.js` ([Matter and motion](matter.md)). How high the streets of a town lie, for all its materials: over a street the lamps hang, dirt splashes and houses are mirrored, and in a town on a hill each street has a height of its own. The vertex shaders read it from a map of the ground; a level town needs none, its one height stands in `uStreet`.
@@ -806,6 +826,21 @@ fountain.setTime(seconds);
 
 **Gives back:** `pools`, `setTime`, `dispose`. **Ends:** `dispose()`.
 
+## Thousands of far houses with windows, by day and at night
+
+`createFarHouses` of `rendering/towns/far-houses.js` ([Groups and places](place.md)). Draws the houses of `buildFarHouses`: quarters by the thousand in a few draws, with rows of windows and balconies that melt into the colour of the wall as they grow smaller than a dot, and windows alight at night, more of them in the evening than toward morning.
+
+```js
+import * as THREE from 'three';
+import { buildFarHouses } from 'roamwright/geometry/towns/far-houses.js';
+import { createFarHouses } from 'roamwright/rendering/towns/far-houses.js';
+
+const quarters = createFarHouses({ parent: worldGroup, uniforms: { uNight: { value: 0 }, uAwake: { value: new THREE.Vector2(0.6, 0.2) } } });
+quarters.add(buildFarHouses({ boxes: [{ x: 900, z: -300, long: 24, deep: 14, turn: 0.4, storeys: 8, look: 'flats' }], heightAt: () => 0 }));
+```
+
+**Gives back:** `add` takes what `buildFarHouses` gave. **Ends:** `dispose()`.
+
 ## To see on the page the houses I have built with the house kit
 
 `createHouseKitMeshes` of `rendering/towns/house-kit-meshes.js` ([Parts](part.md)). A house kit's arrays as meshes: one mesh to a kind, instanced copies of them, or the cells of a cut kit as batches that cull cell by cell and are written to the graphics card a frame's share at a time.
@@ -822,6 +857,21 @@ createHouseKitMeshes().kitStatic(kit, scene);
 ```
 
 **Gives back:** `materials` (the resolved material map), `kitStatic(kit, parent, materialOf, pad)`, `kitMeshes(parts, parent, materialOf, pad)`, `kitMeshesPaced(parts, parent, breathe, materialOf, pad)`, `instancedOf(meshes, n, group)`, `kitInstanced(kit, n, group)`, `cellPieces(cellsOfKinds, parent, far, detail, materialOf)`, `pieceSwitch(batch, id)`, and `toCard(steps, signal)`. **Shown by:** [camps-and-villages.js](../../examples/camps-and-villages.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+
+## Traffic on roads far off
+
+`createFarTraffic` of `rendering/towns/far-traffic.js` ([Groups and places](place.md)). Draws the traffic of `planFarTraffic`: by day small bodies that drive along the far roads, at night their lamps, white coming and red going. Two draws and no script a frame but the clock.
+
+```js
+import { planFarTraffic } from 'roamwright/geometry/towns/far-traffic.js';
+import { createFarTraffic } from 'roamwright/rendering/towns/far-traffic.js';
+
+const plan = planFarTraffic({ roads: [{ width: 11, cars: 20, lines: [[[700, 0], [3000, 200]]] }], heightAt: () => 0 }),
+  traffic = createFarTraffic({ parent: worldGroup, ...plan, uniforms: { uNight: { value: 0 } }, pointScale: { value: 900 } });
+traffic.update(1 / 60); // every frame
+```
+
+**Gives back:** `group`, `update`, `dispose`. **Ends:** `dispose()`.
 
 ## Walls of loose stone round fields, paddocks and farmyards
 
