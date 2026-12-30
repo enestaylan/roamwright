@@ -22,6 +22,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { buildOutside } from '../../geometry/premises/building-outside.js';
 import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { buildingSolids } from '../../geometry/premises/building-solids.js';
@@ -113,7 +114,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     behind = cityMesh(painted, kit.painted),
     before = new THREE.Mesh(new THREE.BufferGeometry(), kit.window),
     above = lids.map(lid => ({ cell: lid.cell, mesh: cityMesh(lid.faces, kit.outside) }));
-  for (const { geometry } of [outside, behind]) geometry.applyMatrix4(stands.matrix);
+  for (const { geometry } of [outside, behind]) cardOnly(geometry.applyMatrix4(stands.matrix), { isOwn: true });
   // the clear panes are the same faces, of which each mesh draws its own
   for (const [name, attribute] of Object.entries(behind.geometry.attributes)) before.geometry.setAttribute(name, attribute);
   before.geometry.setIndex(behind.geometry.index.clone());
