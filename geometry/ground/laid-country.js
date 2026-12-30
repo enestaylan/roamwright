@@ -113,6 +113,7 @@ function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [
         within: (x, z) => isInner(x, z) || !has(x, z),
         tile: side,
       })),
+    letGoPlain: () => (plain = null),
     has,
     isCrossed: ({ x0, z0 }) => crossed.has(`${Math.floor((x0 + half) / side)},${Math.floor((z0 + half) / side)}`),
   };
@@ -133,9 +134,9 @@ function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [
  *   where something else lies on it, as a city to the horizon does. Its roads that lie wholly farther than `later` metres from the origin are laid finely when somebody comes near (`tiles` past the `first`), and until then plainly (`buildPlain`).
  * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, areaAt: Function, laidAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
  *   first: number, buildTile: (index: number) => import('../builder/city-surface.js').CityFaces,
- *   buildPlain: (index: number) => import('../builder/city-surface.js').CityFaces }} `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and
+ *   buildPlain: (index: number) => import('../builder/city-surface.js').CityFaces, letGoPlain: () => void }} `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and
  *   the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of
- *   them are all but those `round.later` puts off, in whose place `buildPlain` lays the same roads in broad squares, without kerbs, stones and steps.
+ *   them are all but those `round.later` puts off, in whose place `buildPlain` lays the same roads in broad squares, without kerbs, stones and steps, from a ground of its own that `letGoPlain` lets go of.
  */
 export function layCountry({
   size = 384,
@@ -218,6 +219,7 @@ export function layCountry({
     first: all.length - late.length,
     buildTile: index => all[index].laid.buildBox(all[index].box),
     buildPlain: index => coarse.plain().buildBox(all[index].box),
+    letGoPlain: () => coarse?.letGoPlain?.(),
   };
 }
 
@@ -329,6 +331,7 @@ export async function takeLandTiles(work, take, country, breathe = async () => {
     }
   }
   async function help() {
+    if (isPlain) return; // the page would have to lay that ground as well
     for (let share; (share = work.takeLast()) !== null; ) await buildHere(share);
   }
   await Promise.all([...work.first.map(accept), help()]);

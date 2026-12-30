@@ -127,6 +127,7 @@ export async function createLaidLand({
     await layHere(0, laid.first, laid.buildTile, lay);
     await layHere(laid.first, laid.tiles.length, laid.buildPlain, layPlain);
   }
+  laid.letGoPlain();
   const nearby = isPutOff
     ? createLandNearby({
         country: laid,
