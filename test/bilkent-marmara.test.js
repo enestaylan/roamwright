@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import plan, { around, TERRACE_TABLES } from '../examples/bilkent/buildings/marmara.js';
 import { terracePeople } from '../examples/bilkent/green/life.js';
+import { buildOutside } from '../geometry/premises/building-outside.js';
 import { stepPrisms } from '../geometry/premises/entrance-steps.js';
 import { HANDS } from '../motion/people/pastime-places.js';
 import { STANDER_SIZE } from '../motion/crowds/crowd-stander.js';
@@ -80,6 +81,7 @@ test('both west courts have four clear doorways and the north steps lead into di
   const { floors, rails } = stepPrisms(around.flights[0]),
     { actor, building, land } = visit(plan, around, [...floors, ...rails]),
     { player } = actor;
+  assert.ok(buildOutside(building).faces.faces > 0);
   for (const name of ['north', 'main']) {
     const door = building.doors.find(d => d.name === name);
     assert.equal(door.ways.length, 4);

@@ -57,7 +57,8 @@ test('the eave spans a recessed entrance and the lining meets the wall behind it
     openings = [[5, 16, 2, 3]],
     walls = [[0, 0], [0, 12], [3, 12], [3, 18], [0, 18], ...outline.slice(1)]; // prettier-ignore
   buildFoldedRoof(plain, { ...roof, openings });
-  const { heightAt } = buildFoldedRoof(recessed, { ...roof, outline: walls, eaveOutline: outline, openings });
+  // A plan can give its original perimeter in either order. The eave depths follow the cleaned wall order.
+  const { heightAt } = buildFoldedRoof(recessed, { ...roof, outline: walls, eaveOutline: [...outline].reverse(), openings });
   const before = facesOf(plain),
     after = facesOf(recessed),
     sheet = face => face.looks[1] > 0,

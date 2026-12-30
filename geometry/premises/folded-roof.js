@@ -25,7 +25,7 @@
  */
 import { OPEN_SKY, SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
-import { convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
+import { cleanOutline, convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
 import { insetPolygon } from '../../math/plane/polygon.js';
 
 const PLAN = Object.freeze({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 }), // the plan's own frame
@@ -55,7 +55,7 @@ export const FOLDED_ROOF = Object.freeze({
  * @param {object} o
  * @param {number[][]} o.outline The walls it lies on, `[x, z]`, counter-clockwise seen from above. @param {number} o.y The top of those walls, metres: the roof meets it where it is lowest.
  * @param {number[][]} o.ridge Two places of the line it is folded along. @param {number} [o.slope=0.06] Metres up to a metre, on both sides.
- * @param {number[][]} [o.eaveOutline] Perimeter from which to measure the eaves. Defaults to the walls. Enclose them to span recesses while lining the underside up to the real walls.
+ * @param {number[][]} [o.eaveOutline] Perimeter from which to measure the eaves, with offsets in the cleaned counter-clockwise order. Defaults to the walls. Enclose them to span recesses while lining the underside up to the real walls.
  * @param {number | number[]} [o.eave=1] How far it goes out from that perimeter: one for all, or one for each side. @param {number | number[]} [o.out=0] How far the walls lean out at their top, likewise.
  * @param {number} [o.thick=0.3] Of its edge. @param {number} [o.seam=0.5] From one seam to the next. @param {number} [o.board=0.3] A board's breadth under the eave.
  * @param {object} [o.sheet] `{ colour, wear }` of the metal; @param {object} [o.edge] `{ surface, colour, wear }` of its edge, @param {object} [o.under] of the boards and
@@ -67,7 +67,7 @@ export const FOLDED_ROOF = Object.freeze({
  * @returns {{ heightAt: (x: number, z: number) => number }} How high the sheet lies at a place, for whatever else stands on it.
  */
 export function buildFoldedRoof(faces, o) {
-  const { outline, y, ridge, slope, eave, eaveOutline = outline, out = 0, thick, seam, board, openings = [], dormers = [], boxes = [] } = { ...FOLDED_ROOF, ...o },
+  const { outline, y, ridge, slope, eave, eaveOutline, out = 0, thick, seam, board, openings = [], dormers = [], boxes = [] } = { ...FOLDED_ROOF, ...o },
     look = name => ({ ...FOLDED_ROOF[name], ...o[name] }),
     [[ax, az], [bx, bz]] = ridge,
     long = Math.hypot(bx - ax, bz - az),
@@ -77,7 +77,7 @@ export function buildFoldedRoof(faces, o) {
     top = y + slope * Math.max(...outline.map(point => offRidge(...point))) + thick,
     heightAt = (x, z) => top - slope * offRidge(x, z),
     grown = (line, by) => insetPolygon(line, Array.isArray(by) ? by.map(value => -value) : -by),
-    rim = grown(eaveOutline, eave),
+    rim = grown(eaveOutline ? cleanOutline(eaveOutline) : outline, eave),
     // two sides of the ridge, each one plane
     halvesOf = piece => Object.values(splitByLine(piece, ridge[0], ridge[1])).filter(Boolean),
     box = ([x, z, wide, deep]) => [[x - wide / 2, z - deep / 2], [x - wide / 2, z + deep / 2], [x + wide / 2, z + deep / 2], [x + wide / 2, z - deep / 2]]; // prettier-ignore
