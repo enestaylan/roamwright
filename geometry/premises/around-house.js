@@ -114,19 +114,22 @@ const THING_HIGH = 0.8; // as far up as it is in anybody's way
  * What bars the way round a house, in the world, before anything of it is built: its posts, its walls and its rails, and of its things those whose size is told.
  *
  * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
- * @param {object} around As `layAround` takes it.
+ * @param {object} around As `layAround` takes it. Things use `furnishRows` positions, by coordinates or by name.
  * @param {Record<string, [number, number]>} [sizes={}] By a thing's name, how broad and how deep it stands on the ground, metres: `{ bench: [1.8, 0.6] }`.
  * @returns {{ points: number[][], y0: number, y1: number, floor?: boolean }[]}
  */
 export function solidsAround({ outline, at = [0, 0], y = 0, turn = 0, name }, around, sizes = {}) {
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  const things = (around.things ?? []).flatMap(({ thing, places = [], y: foot = 0 }) => {
+  const things = (around.things ?? []).flatMap(({ thing, places = [{}], x, z, yaw: facing = 0, y: level = 0 }) => {
     const [wide, deep] = sizes[thing] ?? [];
     if (!wide) return [];
-    return places.map(([px, pz, yaw = 0]) => {
+    return places.flatMap(place => {
+      const [px = x, pz = z, yaw = facing] = Array.isArray(place) ? place : [place.x, place.z, place.yaw],
+        foot = place.y ?? level;
+      if (!Number.isFinite(px) || !Number.isFinite(pz)) return [];
       const [c, s] = [Math.cos(yaw), Math.sin(yaw)],
         points = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [(u * wide) / 2, (v * deep) / 2]).map(([u, v]) => [px + u * c + v * s, pz - u * s + v * c]); // prettier-ignore
-      return { points, y0: foot, y1: foot + THING_HIGH };
+      return [{ points, y0: foot, y1: foot + THING_HIGH }];
     });
   });
   return [...layAround({ outline, name }, { ...around, services: undefined }).solids, ...things].map(({ points, y0, y1, ...solid }) => ({
