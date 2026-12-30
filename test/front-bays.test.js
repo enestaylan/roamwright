@@ -81,6 +81,9 @@ test('sheets go on in line from a wall over its piers, bands and crown', () => {
   const mixed = seedsOf({ wall: sheets, piers: { at: [2, 7, 13], past: 0.2, finishes: { 1: { surface: 'tile', tile: 0.16 } } } });
   assert.deepEqual([...mixed.get(SURFACE.tile)], [16]);
   assert.deepEqual([...mixed.get(SURFACE.cladding)], [105]);
+  const slabs = seedsOf({ wall: { surface: 'slabPanels', slab: [3, 2.7] } });
+  assert.deepEqual([...slabs.get(SURFACE.slabPanels)], [10 * 16 + 9]);
+  assert.ok(!slabs.has(SURFACE.cladding));
   // what is of another stuff keeps its own stains
   assert.ok(!seedsOf({ wall: sheets }).get(SURFACE.concrete).has(105));
 });

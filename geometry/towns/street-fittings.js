@@ -85,7 +85,7 @@ const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket:
  * One thing on a pavement.
  * @typedef {object} Fitting
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
- *   `bicycles` or `pit` (a tree's: `half` from its middle to its rim, {@link geometry/towns/lane-fittings!PIT_HALF} unless told; `lean` how much it rises for a metre along its street and for one out of it, where the paving slopes); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
+ *   `bicycles` or `pit` (a tree's: `half` from its middle to its rim, {@link geometry/towns/lane-fittings!PIT_HALF} unless told; `lean` how much it rises for a metre along its street and for one out of it, where the paving slopes); a `bollard` of form `capped` with a `cap` colour (sRGB hex) is a low painted stump under it; and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
  *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `boxBin`, `lightMast`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
  *   a `clubStand` with its `stand` ({@link geometry/towns/club-stand!ClubStand}); its parts ({@link geometry/towns/stand-parts!STAND_PARTS}), what stands about a stage ({@link geometry/towns/stage-things!STAGE_THINGS}), bicycles and
@@ -460,7 +460,6 @@ const BUILDERS = {
   ...YARD_FITTINGS,
   ...LANE_FITTINGS,
   ...HOUSE_FITTINGS,
-  ...YARD_FITTINGS,
   ...STREET_IRON,
   ...AVENUE_THINGS,
   ...PARKED_CYCLES,

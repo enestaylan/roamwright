@@ -563,6 +563,8 @@ export const MEDIAN_LOW = [
   { kinds: ['bunchGrass'], every: 1.1, back: 0.6, loose: 0.8, chance: 0.3, needs: 0.3, size: [0.6, 1] },
 ];
 
+/** Bushes among the park trees, and how far in metres to keep other plants from them. */
+export const BUSHES = { juniper: 1.6, privet: 0.9 };
 /** Verges kept mown, a line round each, on which nothing grows but what is named for them (`RESEARCH_TREES`, `GROUPS`): the lawn between the road and NANOTAM. */
 export const MOWN = ['-200,128 -178.5,128 -176,215 -172,240 -186.5,240'];
 
@@ -595,8 +597,13 @@ const CLIMB = '-29.9,164 -33.5,262 -21.4,262 -19,164',
 /** Open grass without beds or trees. */
 export const OPEN_GRASS = [MAYFEST_LAWN, RIDGE_TIP, CLIMB, LIBRARY_STEPS];
 
-/** The lawn before G also has no trees. */
-export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', ...OPEN_GRASS];
+/** Keep trees off the lawn before G and out of the view of 78. */
+export const TREELESS = [
+  '33.5,66 47,66 47,80 33.5,80',
+  ...OPEN_GRASS,
+  // Between the plums at 78 the low junipers leave its numbered canopy in view from the steps.
+  '-249,442 -227,439.8 -227,448.4 -249,451.4',
+];
 
 /** Only the surveyed trees of BY_EE stand between the east front and the car park. */
 export const EAST_BANK = '174,-352 206,-352 206,-312 174,-312';

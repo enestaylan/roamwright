@@ -16,9 +16,9 @@ import { clubAreas } from './estates/club.js';
 import { estateGround, isInEstates } from './estates/wood.js';
 import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods, openPlaces } from './outskirts.js';
 
-/** The campus's own land, metres: laid finely, from over the staff's quarter down to past the dormitories. */
-export const LAND = { x0: -416, z0: -960, x1: 416, z1: 736 };
-const INNER = 416, // where the country begins
+/** The campus's own land, metres: laid finely, from the staff quarter down to past the dormitories and out to past their sports ground. Its sides lie on the lines of the coarse land's squares. */
+export const LAND = { x0: -608, z0: -960, x1: 416, z1: 736 };
+const INNER = 416, // from where on the country's patches lie
   OUTER = 2064, // how far out something may lie
   { hole } = COUNTRY,
   isHere = ([x, z]) => x > hole.x0 && x < hole.x1 && z > hole.z0 && z < hole.z1,
@@ -28,9 +28,17 @@ const INNER = 416, // where the country begins
 // the photographs from the car park and from the air show.
 export const DRY = [
   '385,40 412,-20 330,-150 300,-260 380,-460 460,-460 460,790 90,790 105,690 200,560 265,380 256,200 250,166 300,142 338,112 360,82',
-  '-460,690 130,690 130,790 -460,790',
-  '-460,-460 -375,-460 -380,790 -460,790',
+  '-460,-460 -375,-460 -380,418 -460,450',
 ];
+
+// Below the courts the last of the watered grass runs diagonally up to the car park. The same field wraps round the west bank of the track.
+// Give the colour room to change on both sides of that line.
+export const SOUTH_FIELD = {
+  verge: readMapLine('-650,345 -544,362 -524,620 -501,675 -389,686 -252,625 -142,656 130,657 130,790 -650,790'),
+  straw: readMapLine(
+    '-650,388 -572,408 -563,639 -539,707 -409,719 -340,699 -248,658 -136,687 130,690 104,760 28,786 -152,778 -289,803 -411,786 -543,798 -621,766 -664,688 -659,546 -684,459',
+  ),
+};
 
 // What the dry land is made of, in the same tones on either side of the campus's border.
 const DRIED = { grass: 0x76784e, straw: 0x948a6b, earth: 0x86765c, stones: 0x958c7e };
@@ -41,7 +49,7 @@ const HILL = readMapLine('416,55 470,-15 570,60 570,700 122,700 130,690 215,560 
   VALLEY = readMapLine('1200,-1330 1236,-1275 1268,-1168 1264,-850 1412,-190 1560,-190 1430,-850 1420,-1200 1330,-1420');
 
 const roads = [...ROUND_ROADS, ...FAR_ROADS],
-  isOut = ([x, z], spare = 0) => Math.max(Math.abs(x), z - (LAND.z1 - INNER), LAND.z0 + INNER - z) > INNER + spare;
+  isOut = ([x, z], spare = 0) => Math.max(LAND.x0 - x, x - LAND.x1, LAND.z0 - z, z - LAND.z1) > spare;
 
 // The avenue has mown grass between its two ways and beside them: no bare earth or stones come up to it.
 const GREEN = 20, // metres from the middle of either way
