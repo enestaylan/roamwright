@@ -89,6 +89,7 @@ export const LOW = {
   oleaster: { plant: 'saltbush', size: 1.5 },
   santolina: { plant: 'saltbush', size: 0.8 },
   broom: { plant: 'broom', size: 1.05 },
+  ailanthus: { plant: 'ailanthusShoot', size: 0.94 },
   bunchGrass: { plant: 'bunchGrass', size: 0.62 },
   thistle: { plant: 'thistle', size: 0.6 },
   yarrow: { plant: 'yarrow', size: 0.8 },
