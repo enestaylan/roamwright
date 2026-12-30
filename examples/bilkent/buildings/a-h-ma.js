@@ -433,7 +433,7 @@ export default {
     { near: [12, 35.2], storeys: [0], windows: null }, // under the ground
     { near: [0.6, -34.9], storeys: [0], windows: null },
     { near: [34, -22.7], storeys: [0], windows: null },
-    { near: [31, -21.2], windows: null },
+    { near: [31, -21.2], base: null, windows: null },
     { near: [22.1, 53], storeys: [1], windows: null },
     // the south ends of the bays, blind, a thin joint in the render at each floor
     ...[[25.2, 55], [26.8, 58.1], [30.4, 59], [43, 57.8], [46.5, 59], [58.9, 57.6], [62.4, 58.8]].map(near => ({ near, ...BLIND })), // prettier-ignore
