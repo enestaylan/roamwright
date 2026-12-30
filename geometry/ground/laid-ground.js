@@ -26,7 +26,7 @@ import { cleanOutline, convexParts, cutBy, squaresUnder, squaresWithin, wayGroun
 import { CityFaces, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { STANDS, beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
-import { segmentDistance } from './path-field.js';
+import { pathBox, segmentDistance } from './path-field.js';
 import { CROOKED, groundPieces, joinPieces } from './ground-pieces.js';
 import { groundSides } from './ground-sides.js';
 import { layLandingRails } from './landing-rails.js';
@@ -74,17 +74,6 @@ function crownHeight(crown, x, z) {
     dz = v - crown[3] * along;
   return crown[6] * Math.max(0, 1 - (dx * dx + dz * dz) / (crown[5] * crown[5]));
 }
-
-const boxOf = points => {
-  let [x0, z0, x1, z1] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const [x, z] of points) {
-    x0 = Math.min(x0, x);
-    z0 = Math.min(z0, z);
-    x1 = Math.max(x1, x);
-    z1 = Math.max(z1, z);
-  }
-  return { x0, z0, x1, z1 };
-};
 
 const inConvex = (part, x, z) => {
   for (let i = 0, j = part.length - 1; i < part.length; j = i++)
@@ -155,7 +144,8 @@ export function layGround({
     tileX = x => Math.floor((x - rect.x0) / side),
     tileZ = z => Math.floor((z - rect.z0) / side);
   function file(into, part, row) {
-    const piece = { ...row, part, box: boxOf(part), order: filed++ };
+    const [x0, x1, z0, z1] = pathBox(part),
+      piece = { ...row, part, x0, x1, z0, z1, order: filed++ };
     squaresUnder(part, reach, (i, j) => {
       const key = keyOf(i, j),
         list = into.get(key);
@@ -167,8 +157,8 @@ export function layGround({
     const list = from.get(keyOf(Math.floor(x / reach), Math.floor(z / reach)));
     if (!list) return null;
     for (let i = list.length - 1; i >= 0; i--) {
-      const { box, part } = list[i];
-      if (x < box.x0 - ROUNDING || x > box.x1 + ROUNDING || z < box.z0 - ROUNDING || z > box.z1 + ROUNDING) continue;
+      const { x0, x1, z0, z1, part } = list[i];
+      if (x < x0 - ROUNDING || x > x1 + ROUNDING || z < z0 - ROUNDING || z > z1 + ROUNDING) continue;
       if ((!isMeant || isMeant(list[i])) && inConvex(part, x, z)) return list[i];
     }
     return null;
@@ -345,16 +335,20 @@ export function layGround({
         many = closed ? line.length : line.length - 1,
         spare = (edge?.width ?? 0.15) + 0.1;
       for (let first = 0, end; first < many; first = end) {
-        const box = boxOf([line[first]]);
+        let [x0, z0] = line[first],
+          [x1, z1] = line[first];
         for (end = first; end < many && end - first < MOST; end++) {
           const [x, z] = line[(end + 1) % line.length];
-          if (end > first && Math.max(x - box.x0, box.x1 - x, z - box.z0, box.z1 - z) > LONG) break;
-          Object.assign(box, { x0: Math.min(box.x0, x), z0: Math.min(box.z0, z), x1: Math.max(box.x1, x), z1: Math.max(box.z1, z) });
+          if (end > first && Math.max(x - x0, x1 - x, z - z0, z1 - z) > LONG) break;
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+          z0 = Math.min(z0, z);
+          z1 = Math.max(z1, z);
         }
         const part = { area, edge, line, closed, first, end, order: told++, beams: null, isLaid: false };
         own.push(part);
-        for (let i = tileX(box.x0 - spare); i <= tileX(box.x1 + spare); i++)
-          for (let j = tileZ(box.z0 - spare); j <= tileZ(box.z1 + spare); j++) {
+        for (let i = tileX(x0 - spare); i <= tileX(x1 + spare); i++)
+          for (let j = tileZ(z0 - spare); j <= tileZ(z1 + spare); j++) {
             const key = keyOf(i, j),
               list = parts.get(key);
             if (list) list.push(part);
@@ -427,8 +421,8 @@ export function layGround({
         const list = index.get(keyOf(i, j));
         if (!list) continue;
         for (let k = 0; k < list.length; k++) {
-          const { box, part } = list[k];
-          if (x + spread < box.x0 || x - spread > box.x1 || z + spread < box.z0 || z - spread > box.z1) continue;
+          const { x0, x1, z0, z1, part } = list[k];
+          if (x + spread < x0 || x - spread > x1 || z + spread < z0 || z - spread > z1) continue;
           if (index !== pieces && inConvex(part, x, z)) return true;
           for (let a = 0, b = part.length - 1; a < part.length; b = a++) {
             if (segmentDistance(x, z, part[a], part[b], closest) > spread) continue;
@@ -507,7 +501,7 @@ export function layGround({
     for (let i = Math.floor(x / reach); i <= i1; i++)
       for (let j = Math.floor(z / reach); j <= j1; j++)
         for (const piece of from.get(keyOf(i, j)) ?? [])
-          if (piece.box.x1 > x && piece.box.x0 < x + cell && piece.box.z1 > z && piece.box.z0 < z + cell) over.add(piece);
+          if (piece.x1 > x && piece.x0 < x + cell && piece.z1 > z && piece.z0 < z + cell) over.add(piece);
     return over;
   }
   function laySquare(faces, x, z) {
