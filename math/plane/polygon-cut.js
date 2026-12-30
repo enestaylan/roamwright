@@ -75,12 +75,15 @@ export function trianglesOf(points) {
   return triangles;
 }
 
+const isPoint = (p, q) => p === q,
+  isPlace = (p, q) => Math.abs(p[0] - q[0]) < SAME && Math.abs(p[1] - q[1]) < SAME;
+
 // Two convex outlines joined over the edge they share, or null where the whole would not be convex.
-function joined(one, other) {
+function joined(one, other, isSame = isPoint) {
   for (let i = 0; i < one.length; i++) {
     const a = one[i],
       b = one[(i + 1) % one.length],
-      at = other.findIndex((p, k) => p === b && other[(k + 1) % other.length] === a);
+      at = other.findIndex((p, k) => isSame(p, b) && isSame(other[(k + 1) % other.length], a));
     if (at < 0) continue;
     const whole = [];
     for (let k = 1; k <= one.length; k++) whole.push(one[(i + k) % one.length]);
@@ -108,6 +111,22 @@ export function convexParts(points) {
       k = i; // whatever it touches now
     }
   return parts;
+}
+
+/**
+ * Two convex pieces as one, where they share a whole edge and are convex together: what was cut by a line that parts nothing.
+ *
+ * @param {number[][]} one Counter-clockwise. @param {number[][]} other Counter-clockwise.
+ * @returns {number[][] | null} The whole, without the corners that now lie on a straight side; null where they do not go together.
+ */
+export function joinedPiece(one, other) {
+  const whole = joined(one, other, isPlace);
+  if (!whole) return null;
+  const corners = whole.filter((p, k) => {
+    const [a, b] = [whole.at(k - 1), whole[(k + 1) % whole.length]];
+    return Math.abs(cross(a, b, p)) > SAME * (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1);
+  });
+  return corners.length > 2 ? corners : whole;
 }
 
 // On which side of the line through a and b a piece lies whole: 1 left, -1 right, 0 where the line cuts it.

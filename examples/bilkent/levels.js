@@ -3,13 +3,14 @@
  * known to be level hold, and the slopes between them share out what is left.
  * @module
  */
-import { fillGap, inOneFall, leadToWays } from 'roamwright/geometry/ground/fitted-ways.js';
+import { fillGap, inOneFall, leadToWays, splitAtSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { besideRoads, movedOffRoads, stopsAtKerbs } from 'roamwright/geometry/ground/beside-roads.js';
 import { gradeRoads, roadHeights } from 'roamwright/geometry/ground/graded-roads.js';
 import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { gradeWays } from 'roamwright/geometry/ground/graded-ways.js';
-import { flightsAlong } from 'roamwright/geometry/ground/outdoor-flight.js';
+import { evenedLand, levelLots, lotHeights } from 'roamwright/geometry/ground/level-lots.js';
+import { flightsAlong, guardFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { holdHeights } from 'roamwright/geometry/maps/held-heights.js';
 import { createRasterGround } from 'roamwright/geometry/maps/map-heights.js';
@@ -19,7 +20,7 @@ import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CAMPUS, COUNTRY, SURROUNDS } from './data/heights.js';
 import { HOUSES } from './data/houses.js';
-import { BEDS, DEAN_PARK, LAWNS, STEPS, WATERS } from './data/map.js';
+import { BEDS, DEAN_PARK, LAWNS, PARKING, STEPS, WATERS } from './data/map.js';
 import { STREETS } from './data/worked.js';
 import { SLOPE_LEVELS } from './lojmans/slope-levels.js';
 import { STREET_LEVELS } from './lojmans/street-levels.js';
@@ -43,7 +44,7 @@ export const PRECINCT = readMapLine(
   '-19,-81.5 -9.6,-77 -4.9,-91.3 -3.9,-98.9 -0.8,-116 5.4,-116 5.2,-100.2 22.6,-100.2 27,-101.5 34.5,-104.5 45.4,-103.4 48.6,-97.4 49.4,-79.9 64,-78.8 104.6,-75.7 104,-61.6 94,-60.5 37,-60 40.5,-38 38.8,5 36.5,28 33,33 13,32 12,48 19,55 29.6,57 28,66.5 0,65.4 -4.3,75.5 -5.6,104 -3,112.5 16,113.4 16,118.6 2.2,119 0.4,203.5 -4,206 -5.5,258 11.5,265.5 34,271 33.4,300 26.5,304 2,304.5 -3.5,322 -8,332 -16,342 -23,359 -41,361 -46,346 -44,300 -41.5,268 -35,228 -36.5,201 -34.8,188 -34,170 -46,166 -58.5,157 -66.5,146 -68.6,130.5 -73,125.3 -83,123.4 -81.6,115 -75,102 -59.6,91.5 -55.5,84.5 -54,65.8 -114,63 -114,55.4 -61,53.6 -60.5,45 -63.8,34 -71,25 -74,18 -100,-10.5 -98,-15 -72,8.6 -56,10.3 -55,0 -51.4,-9 -45.5,-15.8 -33.2,-21.6 -31.8,-57 -31,-66.5',
 );
 
-/** Places known to be level: the main square, the round terrace behind its pool, the planted walk, the science fountain's floor, the bays before the student deans, those by EE's east stair and the Odeon's forecourt. Metres, the square is 0; what else a row has is as `grades` of `workedHeights`. */
+/** Places known to be level: the main square, the round terrace behind its pool, the planted walk, the café tables, the science fountain's floor, the bays before the student deans, those by EE's east stair and the Odeon's forecourt. Metres, the square is 0; what else a row has is as `grades` of `workedHeights`. */
 export const LEVELS = [
   { name: 'square', y: 0, points: readMapLine('-53.5,11.5 -52.4,51.8 -10,51.4 -7.2,11.5') },
   {
@@ -54,6 +55,8 @@ export const LEVELS = [
     }),
   },
   { name: 'walk', y: 2.36, points: readMapLine('-36.6,67.8 -38,95 -28.6,95 -28,67.8') },
+  // Carry the upper landing under the tables to the next ground points. A separate slab leaves a lip across the square.
+  { name: 'Coffee Break', y: 2.67, points: readMapLine('-20.5,93.5 -20.5,110.5 -13.5,110.5 -13.5,105 -11.5,105 -11.5,93.5'), firm: true },
   { name: 'science', y: 3.5, points: readMapLine('-46.5,121 -20,121 -18.4,135 -20,150 -28,150 -46,143') },
   // Dug as deep as the foot of the walls about it: its driveway comes down to it, and the sills of the ground floor stay clear.
   { name: 'dean', y: -22.5, points: readMapLine(DEAN_PARK), first: true, flat: 2.4, blend: 5, bank: 1.6 },
@@ -163,6 +166,14 @@ const nearestTo = (points, x, z) =>
     return Math.min(near, Math.hypot(x - ax - dx * along, z - az - dz * along));
   }, Infinity);
 
+// The avenue meets the pale forecourt below the eight steps at G. Allow a slight fall from its 1.62 m landing to the pavement.
+const ROAD_HEIGHTS = [
+  { x: 126.9, z: 63.4, y: 1.38 },
+  { x: 127.7, z: 74.6, y: 1.62 },
+  // Start down just beyond the junction on 1609, so the drive has room to ease into the bays of U.
+  { x: 104, z: -360.1, y: -21.05 },
+];
+
 // What is known of the height of a point of a way: a level place, or the door of a house whose floor is known.
 function pinsOf(ways, aprons = []) {
   const floors = HOUSES.filter(({ y }) => y !== undefined).map(({ y, line }) => ({ y, points: readMapLine(line) }));
@@ -178,6 +189,10 @@ function pinsOf(ways, aprons = []) {
     }),
   );
 }
+
+const LOTS = PARKING.map(line => readMapLine(line)),
+  // a lane between parked cars is no carriageway of the street beside the lot, and keeps the lot's height
+  isInLot = line => line.filter(([x, z]) => LOTS.some(lot => insidePolygon(lot, x, z))).length > line.length / 3;
 
 const lengthOf = line => line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - line[i][0], z - line[i][1]), 0);
 
@@ -223,7 +238,7 @@ function broadSteps(stairs) {
  * @param {object[]} [o.feet=[]] Where one stands who has come out of each door that is open (`footOfDoor`): a path leads on from there, if none does.
  * @param {{points:number[][], y:number}[]} [o.level=[]] Heights and outlines of what the houses have level before them: steps that would lie wholly on one lead nowhere, and are left out.
  * @param {boolean} [o.isAnew=false] Whether the roads' heights are worked out, and not read as they are written down (`worked.js`).
- * @returns {{ roads: object[], levelled: number[][][], paths: object[], flights: object[], steps: object[] }} `levelled` the roads before they are bent, `flights` for `layGround`, `steps` their lines.
+ * @returns {{ roads: object[], levelled: number[][][], lots: object[], paths: object[], flights: object[], steps: object[] }} `levelled` the roads before they are bent, `lots` the car parks as grades, `flights` for `layGround`, `steps` their lines.
  */
 export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } = {}) {
   const read = (rows, more) => rows.map(row => ({ ...row, ...more, line: readMapLine(row.line) })),
@@ -244,16 +259,22 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
     // the roads go first, and what comes up to them meets them where they lie
     streets = led.ways.filter(({ isRoad }) => isRoad),
     levelled = isAnew
-      ? gradeRoads({ heightAt: bareLand, roads: streets, pins: [...JUNCTIONS, ...pinsOf(streets)] }).map(({ line }) => line)
+      ? gradeRoads({
+          heightAt: evenedLand({ heightAt: bareLand, lots: LOTS }),
+          roads: streets.map(street => (isInLot(street.line) ? { ...street, isOneWay: false } : street)),
+          pins: [...JUNCTIONS, ...ROAD_HEIGHTS, ...pinsOf(streets)],
+        }).map(({ line }) => line)
       : readPackedLines(STREETS, 3),
     roads = smoothRoads(levelled.map((line, i) => ({ ...streets[i], line }))),
     onRoad = roadHeights(roads),
+    lots = levelLots({ lots: LOTS, heightAt: bareLand, roads }),
+    inLot = lotHeights(lots, 1),
     { isOnRoad } = roadSheet(),
     ways = [
       ...led.ways.filter(({ isRoad }) => !isRoad),
       ...led.paths.map(path => ({
         ...path,
-        line: stopsAtKerbs(path.line, (x, z) => onRoad(x, z) !== null).map(({ at }) => at),
+        line: stopsAtKerbs(path.line, isOnRoad).map(({ at }) => at),
         isDoors: true,
       })),
       // steps the map has right over a road end at its kerb and go on from the other
@@ -270,7 +291,7 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
     // The centres of the boarding pads lie just beyond the ordinary walk. They follow the road too.
     kerbs = ways.flatMap(({ line, isFlight, isStop }) =>
       line.flatMap(([x, z]) => {
-        const y = byRoad[isStop ? 2 : isFlight ? 1 : 0](x, z) ?? (isFlight && isByAsphalt(x, z) ? byRoad[2](x, z) : null);
+        const y = byRoad[isStop ? 2 : isFlight ? 1 : 0](x, z) ?? inLot(x, z) ?? (isFlight && isByAsphalt(x, z) ? byRoad[2](x, z) : null);
         return y === null ? [] : [{ x, z, y }];
       }),
     ),
@@ -287,31 +308,43 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
     ],
     pins = [...paving, ...ends.filter(({ x, z }) => onRoad(x, z) === null), ...kerbs, ...feet, ...pinsOf(ways, level)],
     graded = gradeWays({ heightAt: bareLand, ways, pins }).map(({ line }, i) => ({ ...ways[i], line })),
-    steps = graded.filter(({ isFlight }) => isFlight).map(row => ({ ...row, line: movedOffRoads(row.line, isOnRoad) })),
+    // A landing shared with the next flight stays where it was surveyed if the treads still fit.
+    steps = graded
+      .filter(({ isFlight }) => isFlight)
+      .map(row => {
+        const rise = Math.abs(row.line.at(-1)[1] - row.line[0][1]),
+          run = Math.max(1, Math.round(rise / RISER)) * 0.32;
+        return { ...row, line: movedOffRoads(row.line, isOnRoad, 4, run) };
+      }),
     // a path to a door has steps where it is steep, and is a path between them
-    legs = graded
-      .filter(({ isDoors }) => isDoors)
-      .flatMap(({ line, width }) => line.slice(1).map((to, i) => ({ line: [line[i], to], width }))),
-    isSteep = ({ line: [[ax, ay, az], [bx, by, bz]] }) => Math.abs(by - ay) / Math.hypot(bx - ax, bz - az) > STEEP,
-    steepLegs = legs.filter(isSteep),
+    approaches = splitAtSteps(
+      graded.filter(({ isDoors }) => isDoors),
+      STEEP,
+    ),
+    steepLegs = approaches.steps.filter(({ line }) => !isOnRoad(...middleOf(...line.map(([x, , z]) => [x, z])))),
     // the map has steps where none are
     flights = [...steps, ...steepLegs].flatMap(flightsOf).filter(({ y0, y1 }) => Math.abs(y1 - y0) > 0.05),
     isInPaving = ({ from, to }) => isPaved(middleOf(from, to));
   return {
-    ...{ roads, levelled },
-    paths: [...graded.filter(({ isFlight, isDoors }) => !isFlight && !isDoors), ...legs.filter(leg => !isSteep(leg))],
+    ...{ roads, levelled, lots },
+    paths: [...graded.filter(({ isFlight, isDoors }) => !isFlight && !isDoors), ...approaches.paths],
     steps: [...steps, ...steepLegs],
     flights: [...flights.filter(flight => !isInPaving(flight)), ...inOneFall(flights.filter(isInPaving), { heightAt: bareLand })],
   };
 }
 
-function flightsOf({ line, count, width, rail, cheeks }) {
-  const look = {
+// Dark andesite steps between sloping, rendered cheeks on the planted walk.
+const PROMENADE = { colour: 0x7a767a, cheeks: { width: 0.3, rise: 0.6, surface: 'concrete', colour: 0x9a969a } };
+function flightsOf({ line, count, width, rail, cheeks, promenade }) {
+  const look = guardFlight({
     ...{ width, surface: 'granite', colour: 0x9a958c, wear: 0.5 },
-    cheeks: cheeks ?? (width > 4 ? { width: 0.3, rise: 0.08, colour: 0xb4aea3 } : null),
+    ...(width > 4 && { cheeks: { width: 0.3, rise: 0.08, colour: 0xb4aea3 } }),
+    ...(promenade && PROMENADE),
+    ...(cheeks && { cheeks }),
     rail,
-  };
-  if (!count || line.length > 2 || lengthOf(line.map(([x, , z]) => [x, z])) > LONG) return flightsAlong(line, { riser: RISER, ...look });
+  });
+  if (!count || line.length > 2 || lengthOf(line.map(([x, , z]) => [x, z])) > LONG)
+    return flightsAlong(line, { riser: RISER, landing: width + 2 * look.cheeks.width, ...look });
   const [[x0, y0, z0], [x1, y1, z1]] = line;
   return [{ from: [x0, z0], to: [x1, z1], y0, y1, steps: Math.max(1, Math.round(Math.abs(y1 - y0) / RISER)), ...look }];
 }

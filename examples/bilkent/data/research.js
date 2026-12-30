@@ -3,6 +3,8 @@
  * Coordinates run along the walls, from the southwest corner of NANOTAM and the northwest corner of UNAM.
  * @module
  */
+import { approach } from '../approach.js';
+
 const CREAM = { surface: 'render', colour: 0xd4cdb6, wear: 0.23 },
   BROWN = { surface: 'panel', colour: 0x5e4b49, wear: 0.24 },
   GREY = { surface: 'panel', colour: 0x737575, wear: 0.19 },
@@ -98,7 +100,7 @@ const GRILLE = { thing: 'slatPanel', lying: true, broad: 0.033, gap: 0.025, deep
       { near: [7, -49.7], ...TOWER },
       { near: [11.4, -46], ...TOWER, windows: { ...GLASS, width: 0.95, panes: [1, 5] } },
     ],
-    around: {
+    around: approach({
       things: [
         { thing: 'wallName', letters: { ...LETTERS, text: 'BİLKENT', high: 0.51, fit: 3.1 }, y: 10.48, places: [[-0.954, -1.8, WEST]] },
         {
@@ -159,7 +161,7 @@ const GRILLE = { thing: 'slatPanel', lying: true, broad: 0.033, gap: 0.025, deep
           colour: 0xc8c2b4,
         },
       ],
-    },
+    }),
   };
 
 const TERRACOTTA = { surface: 'tile', tile: 0.13, colour: 0xa95e41, wear: 0.25 },
@@ -233,7 +235,7 @@ const TERRACOTTA = { surface: 'tile', tile: 0.13, colour: 0xa95e41, wear: 0.25 }
       { near: [13.1, 33], wall: CREAM, windows: { band: false, every: 4.2, width: 1.8, head: 2.7 } },
       { near: [17, 38.4], wall: CREAM, windows: { band: false, every: 4, width: 1.7, head: 2.7 } },
     ],
-    around: {
+    around: approach({
       things: [
         {
           thing: 'doorCanopy',
@@ -328,7 +330,7 @@ const TERRACOTTA = { surface: 'tile', tile: 0.13, colour: 0xa95e41, wear: 0.25 }
           colour: 0xd1c7b7,
         },
       ],
-    },
+    }),
   };
 
 /** The closed houses with their own forecourts, keyed as on the map. */
