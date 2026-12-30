@@ -138,6 +138,7 @@ export const GATHERING_USES = {
     { thing: 'lockers', against: 'right', along: 0.5 },
     {
       thing: 'changingBench',
+      told: { sides: 2 }, // out in the room its pegs need posts
       along: [0.5, 0.5],
       rows: [1, 3],
       aisle: 1.3,

@@ -31,6 +31,7 @@ import { createWalkInKit } from '../premises/walk-in-kit.js';
 import { awakeAt } from '../towns/city-glass.js';
 import { mainDoor } from '../../geometry/premises/doors-out.js';
 import { createHouseFronts } from '../../geometry/premises/house-fronts.js';
+import { withNeighbours } from '../../geometry/premises/houses-beside.js';
 import { createForesight } from '../../motion/visitor/foresight.js';
 import { createCloseQuarters } from '../../motion/visitor/close-quarters.js';
 import { createDoorLights } from './door-lights.js';
@@ -120,7 +121,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
       ...more,
     }),
     fronts = createHouseFronts(plans, { buildingOf: plan => buildings[plans.indexOf(plan)].building }),
-    buildings = plans.map(plan => createWalkInBuilding({ plan, kit, parent, spaces, list, reach })),
+    buildings = withNeighbours(plans).map(plan => createWalkInBuilding({ plan, kit, parent, spaces, list, reach })),
     lights = doorLights && lightDoors(world, plans, fronts, doorLights),
     out = createWayOut(buildings.map(({ building }, i) => ({ plan: plans[i], building }))),
     body = { x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: 0.3, visitor: true },
