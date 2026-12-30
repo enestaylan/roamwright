@@ -18,6 +18,9 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, polygonArea, stretchCrossing } from '../math/plane/polygon.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 
+const ground = campusGround(laidPlans),
+  { heightAt, surfaceAt, worked } = layCountry(ground);
+
 test('no car park is without cars, and none is full', () => {
   const cars = carsInBays(BAYS, { heightAt: () => 0, seed: 5, taken: PARKED_SHARE }),
     outlines = PARKING.map(readMapLine),
@@ -37,8 +40,7 @@ test('no car park is without cars, and none is full', () => {
 });
 
 test('the south-east kerb at Mescit follows the aisle across the last row of bays', () => {
-  const ground = campusGround(laidPlans),
-    drawn = heldHeights(layCountry(ground).worked, ground.cell);
+  const drawn = heldHeights(worked, ground.cell);
   // A shallow hollow over many bays can pass the six-metre check at every point along the kerb.
   for (let x = 232.5; x <= 269.5; x += 0.5) {
     const rise = drawn(x, 309.8) - drawn(x, 301.6);
@@ -73,8 +75,6 @@ test('the bays below the ridge face both banks and leave the lanes and hatching 
     }
   }
 });
-
-const { heightAt, surfaceAt } = layCountry(campusGround(laidPlans));
 
 test('each dormitory car park has a quarter to two fifths of its bays taken on the slope', () => {
   const parked = carsInBays(FREE_BAYS, { heightAt, seed: 5, taken: PARKED_SHARE }),
@@ -138,8 +138,7 @@ test('the works car park has painted, occupied rows around the earth yard and a 
 });
 
 test('the works car park has separate passages and the open leaves miss even empty bays', () => {
-  const { heightAt, surfaceAt } = layCountry(campusGround(plans)),
-    { solids } = buildMeshFence(new CityFaces(), { ...WORKS_WIRE, heightAt }),
+  const { solids } = buildMeshFence(new CityFaces(), { ...WORKS_WIRE, heightAt }),
     blocked = outline => solids.some(({ points }) => rectanglesOverlap(points, outline));
   for (const [z, width, surface] of [
     [253, 1.1, 'setts'],
