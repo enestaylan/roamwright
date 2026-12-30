@@ -68,7 +68,7 @@ function bay({ x, z, yaw }) {
  *
  * @param {{ onMap: (x: number, z: number) => number[], FLOOR: number }} [where] A place of the house's own frame on the map, and the height of its floor, metres; as `./place.js` has them.
  * @returns {{ areas: object[], grades: object[], bays: { x: number, z: number, yaw: number }[], trees: { kind: string, x: number, z: number, size: number }[], greens: object[] }} The `areas` for `round.ways` of a
- *   laid land, the later over the earlier; the `grades` it is worked to; where cars stand, and every tree, by a kind of `../planting.js`; the hedges and shrubs as `greens`, rows of `plantOut`.
+ *   laid land, the later over the earlier; the `grades` it is worked to; `plot`, the outline of all that is its own; where cars stand, and every tree, by a kind of `../planting.js`; the hedges and shrubs as `greens`, rows of `plantOut`.
  */
 export function groundsAt({ onMap, FLOOR } = groundOf) {
   const flat = line => line.map(([x, , z]) => onMap(x, z)),
@@ -108,7 +108,7 @@ export function groundsAt({ onMap, FLOOR } = groundOf) {
     return { ...own, x: px, z: pz };
   };
   return {
-    ...{ areas, grades, bays: [...ON_DRIVE, ...ON_LANE].map(standing) },
+    ...{ areas, grades, plot: put(PLOT), bays: [...ON_DRIVE, ...ON_LANE].map(standing) },
     greens: GREENS.map(({ hedge, places, ...own }) =>
       hedge ? { ...own, hedge: put(hedge) } : { ...own, places: places.map(([x, z, ...size]) => [...onMap(x, z), ...size]) },
     ),

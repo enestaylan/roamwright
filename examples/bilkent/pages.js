@@ -317,7 +317,7 @@ const PLACES = [
     text: [
       'On the downhill side of the market, the road curves past a garden fence and the sign for 2. Lojman. The number identifies the building. Look for another number by the next gate.',
       'From the street you can see how the houses fit the hillside. A level that disappears into the ground on one side opens onto the garden on the other. Some families have enclosed their balconies in glass.',
-      'The homes stay private in the model. Follow the paths outside to find the playground and the washing lines between the buildings.',
+      'The homes stay private in the model. Follow the paths outside to find the playground and the gardens between the buildings.',
     ],
   },
   {

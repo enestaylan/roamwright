@@ -111,6 +111,7 @@ const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket:
  * @property {number[]} [size] For a cabinet, the body dimensions in metres. See {@link geometry/towns/service-things!cabinetSize} for its full extent.
  * @property {number} leg The number of its street in the plan.
  * @property {number} pick 0 to 1: which of its forms and colours it has.
+ * @property {number} [scale] How large it is of its usual size, about its foot (1).
  * @property {number} [colour] sRGB, for instance the boards of a `bench` or the finish of a `cabinet`.
  */
 
@@ -528,7 +529,9 @@ export function buildFitting(faces, item) {
   if (!build) throw new RangeError(`Unknown thing on a pavement "${item.kind}". Expected one of: ${FITTING_KINDS.join(', ')}`);
   faces.place({ x: item.x, y: item.y, z: item.z, ax: item.ax, az: item.az, nx: -item.az, nz: item.ax }, item.view ?? { gap: 16, rise: 12 });
   faces.seed = Math.floor(item.pick * 255);
+  const first = faces.faces;
   build(faces, item);
+  if (item.scale) faces.scaleFrom(first, item, item.scale);
 }
 
 /**
