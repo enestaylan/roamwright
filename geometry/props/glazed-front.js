@@ -17,9 +17,12 @@
  * @need a glass front with doors in it, straight or curved, for a hall, a shop or a station
  * @module
  */
+import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { leavesIn } from './hung-doors.js';
+import { addSheet, writeShared } from './shared-corners.js';
 import { metalBench } from './sheet-metal.js';
 
 const PANE = 0.01, // metres of glass
@@ -75,6 +78,33 @@ export function planGlazedFront({ wide, high, across = 4, up = 2, doors = [] }) 
   return { columns, rows, panes, doors: ways.map(({ column: _, over: __, ...way }) => way) };
 }
 
+// Which colour each pane of a coloured front has: none beside or over one of its own.
+function tintsOf({ colours, from = 0, to = Infinity }, { seed, across, up }) {
+  const chance = mulberry32(seed * 31 + 7),
+    laid = Array.from({ length: up * across }, () => -1);
+  for (let row = 0; row < up; row++)
+    for (let column = 0; column < across; column++) {
+      const near = [column ? laid[row * across + column - 1] : -1, row ? laid[(row - 1) * across + column] : -1],
+        free = colours.map((_, i) => i).filter(i => !near.includes(i));
+      laid[row * across + column] = free[Math.floor(chance() * free.length)] ?? 0;
+    }
+  return ({ row, column }) => (row >= from && row <= to ? colours[laid[row * across + column]] : null);
+}
+
+// The hall sees daylight. The street sees light from the hall through the tint, so keep that face behind the glass.
+function lightBehind(into, own, { pane, long, inset, tint, shine, outward }) {
+  const [half, low, high] = [long / 2 - inset, pane.v0 + inset, pane.v1 - inset];
+  within(into, 'glow', own, builder => {
+    const [corners, triangles] = [[], []],
+      side = (x, z, normal, power) => {
+        addSheet(corners, triangles, [[-x, low, z], [x, low, z], [x, high, z], [-x, high, z]], [0, 0, normal], power); // prettier-ignore
+      };
+    if (shine) side(half, PANE, 1, shine);
+    if (outward) side(-half, PANE * 2, -1, outward);
+    writeShared(builder, corners, triangles, C(tint));
+  });
+}
+
 /**
  * Builds the front, its foot's middle at the joint and its outside to +z. Joints: `leaves`, where the leaves of its doors hang (`hungLeaf` of hung-doors.js),
  * `ways`, the middle of each doorway's foot with its `wide` and `high`, `panes`, the middle of each pane, and `top`.
@@ -96,12 +126,14 @@ export const glazedFront = definePart(
     color: [0x232528],
     board: [null], // of the blind rows; the frame's if not said
     coat: [null], // the colour of glass coated against the sun, which one sees less through; clear if not said
+    tints: [null], // coloured panes, here and there as they come: `{ colours, from, to, shine, outward, unbacked }`, rows from 0 at the foot and brightness on the +z and −z sides
     glass: [0xc4d2d0], // null leaves the panes empty, for whoever draws them otherwise
   },
   (into, own) => {
     const { wide, high, radius, bar, deep, blind, of, color, board, coat, glass } = own,
       edge = own.edge ?? bar,
       { columns, rows, panes, doors } = planGlazedFront(own),
+      tintOf = own.tints ? tintsOf(own.tints, { seed: own.seed, across: columns.length, up: rows.length }) : () => null,
       last = columns.length - 1,
       // a point of the front by how far along it is, and the frame of a stretch of it, which is straight from bar to bar
       pointAt = u => {
@@ -161,7 +193,16 @@ export const glazedFront = definePart(
         );
       };
     for (const pane of panes) {
-      if (blind.includes(pane.row)) fill(of, pane, board ?? color, deep * 0.4);
+      const tint = tintOf(pane);
+      if (tint !== null) {
+        fill('tinted', pane, tint, PANE);
+        const { shine = 0.5, outward = 0 } = own.tints;
+        // Without a luminous backing the street and the hall see each other through the coloured glass.
+        if ((shine || outward) && !own.tints.unbacked?.includes(pane.row)) {
+          const each = stretches[pane.column];
+          lightBehind(into, { ...own, at: frameOf(each).at }, { pane, long: each.long, inset, tint, shine, outward });
+        }
+      } else if (blind.includes(pane.row)) fill(of, pane, board ?? color, deep * 0.4);
       else if (glass !== null) fill(coat === null ? 'clear' : 'tinted', pane, coat ?? glass, PANE);
     }
     const ways = doors.map(({ u0, u1, v1, leaves, hand }) => {

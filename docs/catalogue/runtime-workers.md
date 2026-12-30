@@ -57,6 +57,20 @@ const handOver = createHandOver({ painted: () => new Promise(requestAnimationFra
 
 **Gives back:** The share, in bytes: `frameShare()` is all of it, `shareLeft()` what is left, `frameFull()` whether none is; `countHanded(bytes)` takes from it, `nextShare(paint)` promises the next frame's, and `frameDrawn()`, after each frame, gives it. The work: `handToCard(roots, signal)` promises when all of `roots` is on the card; `paced(steps, signal)` runs a generator that yields the bytes it wrote at each step, a share a frame, and `drain(steps, signal)` runs one to its end at once. `heldBytes(geometry)` is what a geometry has still to hand over, `hasPending()` whether any work waits, `anyFrameDrawn()` whether a frame has been drawn yet, and `framesDrawn()` how many, for work worth doing once a drawn frame and not at every step of the world. **Shown by:** [from-map.js](../../examples/from-map.js).
 
+## A table that every worker needs, worked out by one of them
+
+`keptOnce` of `runtime/workers/kept-once.js` ([Matter and motion](matter.md)). What is worked out once in a script and kept, by its name: so that one worker of a page can hand it to the others, and none works it out again.
+
+```js
+import { keptBy, keptOnce, takeKept } from 'roamwright/runtime/workers/kept-once.js';
+
+const circle = n => keptOnce(`circle ${n}`, () => Float32Array.from({ length: n }, (_, i) => Math.sin((i / n) * 2 * Math.PI)));
+const things = keptBy(() => circle(64)); // in one worker: goes to the page as a message, and from it to the others
+takeKept(things); // in another: circle(64) is there
+```
+
+**Gives back:** It is everybody's: not to be written to.
+
 ## A village or a fort built on a worker as one piece of work
 
 `createRegionPass` of `runtime/workers/region-pass.js` ([Groups and places](place.md)). A place's builders run whole as one pass, on a worker of a pool or on the page, and what they make is handed back as plain data (structured-clone safe) for the page to lay (`createRegionPasses`). A pass changes nothing where it runs: what the builders leave in shared lists is taken back out. Worker-safe: no Three.js and no page.

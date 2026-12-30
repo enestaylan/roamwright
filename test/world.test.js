@@ -1,10 +1,10 @@
 /** `createWorld`: a world from its data alone, each part off, by option and replaced, and what it says to a wrong option. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import test, { beforeEach } from 'node:test';
+import test, { afterEach, beforeEach } from 'node:test';
 import * as THREE from 'three';
 import { createWorldLand } from '../rendering/world/world-land.js';
-import { createWorld } from '../rendering/world/world.js';
+import { createWorld as makeWorld } from '../rendering/world/world.js';
 import { openTitle } from '../rendering/pages/open-title.js';
 import { PAGE_PARTS, WORLD_PARTS } from '../rendering/world/world-parts.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
@@ -22,18 +22,36 @@ const street = {
   seed: 7,
   roads: [{ name: 'The street', line: [[-50, 0], [50, 0]] }], // prettier-ignore
   houses: 10,
-  trees: 0,
+  trees: false,
+  grass: false,
   places: [{ name: 'The western hill', x: -190, z: -30 }],
   context,
   sky: false,
   warm: false,
   workers: false,
+  stuffs: false, // to paint walls and grow trees and grass is nearly all of a world's making: the first test has them
   people: { count: 20, createCrowds },
 };
 const small = { ...street, title: false, land: { size: 160 }, houses: 2, people: { count: 2, createCrowds } }; // quick to make, many times
 const run = count => {
   for (let i = 0; i < count; i++) frames.splice(0).forEach(work => work(100 + 16 * i));
 };
+
+// A world goes on looking for what to send to the card until it is closed: one that a test leaves open would keep this file from ending.
+const open = new Set();
+async function createWorld(given) {
+  const world = await makeWorld(given),
+    { dispose } = world;
+  open.add(world);
+  world.dispose = () => {
+    open.delete(world);
+    dispose();
+  };
+  return world;
+}
+afterEach(() => {
+  for (const world of open) world.dispose();
+});
 
 beforeEach(() => {
   const page = fakePage();
@@ -45,8 +63,9 @@ beforeEach(() => {
 });
 
 test('a street of ten houses and twenty people from its data alone', async () => {
-  const world = await createWorld({ ...street, title: false });
+  const world = await createWorld({ ...street, title: false, stuffs: undefined, trees: 0, grass: undefined });
   assert.equal(world.homes.length, 10);
+  assert.ok(world.stuffs.materials, 'built of weathered stuffs');
   assert.equal(world.people.people.length, 20);
   assert.ok(
     world.homes.every(({ x, z, y }) => Math.abs(y + 0.15 - world.ground(x, z)) < 1.5),
@@ -85,6 +104,7 @@ test('the title tells each step on its one bar and goes by itself once the first
     say = () => told.push(body.querySelector('.ld-bar span').textContent);
   const world = await createWorld({
     ...street,
+    trees: 0,
     title: { sub: 'By the water' },
     async build(_, tell) {
       say();

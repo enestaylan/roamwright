@@ -9,6 +9,8 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { SAPLINGS } from './center/library-bed.js';
 import { PRECINCT } from './levels.js';
+import { TERRACE_FITTINGS } from './data/food-terrace.js';
+import { COURT_FITTINGS } from './data/sports-garden.js';
 import { STREET_THINGS } from './lojmans/street-things.js';
 import { BY_ROADS, BY_WALKS, LOT_LAMP, MASTS_AT_KERB, SHELTER } from './data/furniture.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
@@ -50,7 +52,7 @@ export function furniture({ standing, crossings, isFree }) {
     known = campusSigns({ isFree, isOnRoad, crossings }),
     // The short stop by the lawn has a paved base and a twin-arm mast to its right.
     mast = { ...LOT_LAMP, x: 201.6, z: 145.2, ax: MESCIT.ax, az: MESCIT.az, up: 9.6 },
-    placed = [...lots, ...stops, MESCIT, mast, ...known, ...STREET_THINGS],
+    placed = [...lots, ...stops, MESCIT, mast, ...known, ...STREET_THINGS, ...COURT_FITTINGS, ...TERRACE_FITTINGS],
     // The adjoining road can put a mast in the same island. Its staked trees stand before any more furniture.
     occupied = [...standing, ...placed, ...SAPLINGS],
     clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...[...stops, MESCIT].map(({ x, z }) => ({ x, z, r: 5 }))],

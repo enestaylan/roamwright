@@ -2,6 +2,7 @@
  * What stands and lies in the square and along the walks: benches and bins, lamps, planters with their flagpoles, notices, leaves and stains.
  * @module
  */
+import { OPEN_SKY } from 'roamwright/geometry/builder/city-surface.js';
 import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
@@ -10,6 +11,7 @@ import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GUARD_RAIL } from './data/dry-ground.js';
+import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
 import { POINTS, WATERS } from './data/map.js';
 import { BOWL_FLOWERS, DRUM } from './data/planting.js';
 import { LEVELS } from './levels.js';
@@ -17,6 +19,7 @@ import { BOOMS } from './roads.js';
 import { STAIR_DOORS } from './staff-quarter.js';
 import { BOWL, PANELS, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
+import { centerGrounds } from './center/grounds.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
 import { buildStops } from './stops.js';
 
@@ -125,7 +128,7 @@ export const ROUNDED = [
  * @returns {{ lamps: object[], junctions: object[], solids: object[] }} `lamps` as `lightStreets` takes them, `solids` as `addHouses` does.
  */
 export function buildThings(faces, groundAt, bareAt = groundAt) {
-  const lamps = avenueLamps(bareAt),
+  const lamps = [...avenueLamps(bareAt), ...centerGrounds.lamps.map(lamp => ({ ...lamp, view: OPEN_SKY, y: bareAt(lamp.x, lamp.z) }))],
     junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
   solids.push(...tendLibraryBed(faces, groundAt));
@@ -166,6 +169,7 @@ const patch = (x, z, wide, deep, colour, y, surface = 'setts') => ({
 export function thingsInPaving() {
   const [square, terrace, walk] = ['square', 'terrace', 'walk'].map(name => level(name).y);
   return [
+    ...COURT_BORDERS,
     // Paving runs behind the round bed, separating it from the long strip of junipers.
     { ...PANELS, points: readMapLine('-26,280 -16,280 -16,286.8 -26,286.8') },
     {
@@ -204,7 +208,7 @@ export function thingsInPaving() {
 }
 
 /**
- * The beds of flowers at the maples' feet and round the bowl of the fountain.
+ * The beds of flowers at the maples' feet, round the bowl of the fountain and along the sports hall stair.
  * @param {(x: number, z: number) => number} groundAt How high the land lies, metres.
  * @returns {object[]} As `flowerBed` takes them.
  */
@@ -214,6 +218,7 @@ export const flowersAt = groundAt => [
     ...{ points, blossoms, groundAt, seed: i + 9 },
     ...{ apart: 0.18, high: 0.27, head: 0.037, each: 4, layers: 3, leaves: 8, slim: 0.17 },
   })),
+  ...COURT_FLOWERS.map(bed => ({ ...bed, groundAt })),
 ];
 
 /** @returns {object} What lies on the paving, as `strewPaving` takes it: leaves under the maples and along the pool's rim, gum and ends where people sit and wait, stains. */

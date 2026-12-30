@@ -228,7 +228,7 @@ import { raisedRows, rowsPlan } from 'roamwright/geometry/props/raised-rows.js';
 const told = { wide: 12, rows: 11, rise: 0.3, aisles: [[-0.96, 1.1], [0.96, 1.1]] };
 const { rows } = raisedRows(into, told); // a joint for each stretch of seats
 const { heightAt } = rowsPlan(told); // how high the floor is, for whoever walks there
-raisedRows(into, { wide: 14, rows: 9, rise: 0.25, radius: 11, aisles: [[0, 1.2]] }); // a theatre's, bent round its stage
+raisedRows(into, { wide: 14, rows: 9, rise: 0.25, radius: 11, aisles: [[0, 1.2]], stepLight: 0xffaa56 }); // a theatre with a lit aisle
 raisedRows(into, { wide: 24, rows: 5, deep: 0.7, rise: 0.42, base: 0.42, open: true, thick: 0.05, floor: 0x7a6248 }); // boards by a tilting yard
 ```
 
@@ -330,6 +330,8 @@ import { GeometryBuilder } from 'roamwright';
 import { lowWall } from 'roamwright/geometry/props/room-divider-parts.js';
 
 lowWall(new GeometryBuilder(), { wide: 4, high: 1.05, screen: 0.5 });
+lowWall(new GeometryBuilder(), { wide: 3, deep: 0.55, trough: 0.3 }); // a planted divider
+lowWall(new GeometryBuilder(), { wide: 8, high: 0.6, of: 'stone', kick: 0, coping: 0, ease: 0.025 }); // cast in one piece
 ```
 
 ## A mace, a flail, or a ball on a chain
@@ -380,6 +382,7 @@ mine.propTimbering(into, drift, mulberry32(4), { half: 1.4 });
 ```js
 import { noticeBoard } from 'roamwright/geometry/props/notice-parts.js';
 
+noticeBoard(into, { wide: 2.4, high: 1.56, full: 1, sizes: [[0.594, 0.841], [0.42, 0.594]] }); // fill down to the smaller format
 noticeBoard(into, { wide: 2.4, full: 0.9 }); // a corridor's, in term time
 noticeBoard(into, { wide: 1.9, stands: true, both: true }); // in the middle of a hall, read from both its sides
 noticeBoard(into, { wide: 1.2, stands: true, roofed: true, surface: 0x4a3626, shows: ['words'] }); // a village's
@@ -611,6 +614,17 @@ standOnGround(kit, 'crate', { x: 2.8, z: -1, yaw: 0.3, wood: 0x6d583f });
 
 **Gives back:** The joints of its parts. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
+## A water channel in a mall or a garden, modern leaning lamps, a cast-iron lamp post, a lit sign with a brand
+
+`waterRun` of `geometry/props/mall-street-parts.js` ([Parts](part.md)). What stands along the street of a shopping centre, under glass or in its court: a pair of leaning lamps with lit tips, the cast post of an old street lamp, a winding channel of water with green islands between raised kerbs, a lit box with a maker's name.
+
+```js
+import { waterRun } from 'roamwright/geometry/props/mall-street-parts.js';
+
+const { islands } = waterRun(into, { line: [[-12, 0], [-4, 1], [4, -1], [12, 0]], wide: 2.6, islands: 3 });
+// on each island a plant of one's own
+```
+
 ## A yurt of hides, a clan's standard and a hearth on the steppe
 
 `createSteppeCampProps` of `geometry/props/prop-steppe-camp.js` ([Groups and places](place.md)). A steppe people's camp: a yurt of lashed hides under a cone of hide, a skull on its pole with a mane of burnt grass, a clan's standard hung with skulls and hides, and a ring of hearth stones round a fire's charred sticks. Built like any prop into a kit's builders (`wood`, `cloth`, `trim`, `stone`) about its own origin, from a stream (`R`) in a fixed order. Worker-safe.
@@ -653,9 +667,9 @@ const knife = buildKnifeGeometry();
 
 **Gives back:** Built arrow geometry.
 
-## An escalator from one floor to the next in a shopping centre, a station or an airport
+## An escalator or a sloped moving walk from one floor to the next in a shopping centre, a station or an airport
 
-`stepsOfMovingStair` of `geometry/props/moving-stair.js` ([Parts](part.md)). Moving stairs: lanes of grooved steps side by side that rise out of a comb plate and flatten again before the next, each between two balustrades of glass or of sheet metal with a black handrail that goes round their ends, on a clad girder. They stand still as they are built.
+`stepsOfMovingStair` of `geometry/props/moving-stair.js` ([Parts](part.md)). Moving stairs: lanes of grooved steps side by side that rise out of a comb plate and flatten again before the next, each between two balustrades of glass or of sheet metal with a black handrail that goes round their ends, on a clad girder; with `belt`, the moving walk on which trolleys go up. They stand still as they are built.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
@@ -663,6 +677,7 @@ import { movingStair, stepsOfMovingStair } from 'roamwright/geometry/props/movin
 
 const told = { high: 4.5, long: 7.8, lanes: 2 };
 movingStair(new GeometryBuilder(), told);
+movingStair(new GeometryBuilder(), { high: 3.4, long: 13, belt: 1, wide: 1 }); // a sloped moving walk
 stepsOfMovingStair(told); // how many steps lie between the two floors
 ```
 

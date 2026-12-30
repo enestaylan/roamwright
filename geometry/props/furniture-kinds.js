@@ -68,6 +68,14 @@ export const FURNITURE = {
       slab: { part: dressed, on: 'feet.top', wide: null, deep: null, high: 0.09, over: 0.04 },
     },
   },
+  slattedBench: {
+    title: 'Planks on stone feet',
+    usual: { wide: 1.85, deep: 0.46, high: 0.41 },
+    recipe: {
+      feet: { part: dressed, many: 2, thick: 0.18 },
+      board: { part: plankTop, on: 'feet.top', rests: true, planks: 5, thick: 0.05 },
+    },
+  },
   stoneThrone: {
     title: 'Throne cut from the rock',
     recipe: { step: { part: dressed, wide: 3, deep: 2.2, high: 0.35, ease: 0.04 }, seat: { part: hewnSeat, on: 'step.top' } },

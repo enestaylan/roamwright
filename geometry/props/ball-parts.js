@@ -7,6 +7,7 @@
  *
  * playBall(new GeometryBuilder(), { wide: 0.24, color: 0xc4622d }); // for basketball
  * playBall(new GeometryBuilder(), { wide: 0.65, color: 0x4f7fa8, seams: 0 }); // to sit and stretch on
+ * ballRack(new GeometryBuilder(), { caged: true }); // wire sides to hold the balls in transit
  * ballRack(new GeometryBuilder(), { across: 5, down: 3, balls: [0xc4622d, 0xe6e2d4, 0x2f5f9a] });
  * ```
  *
@@ -72,20 +73,21 @@ export const ballRack = definePart(
     ball: [0.24, 0.05, 1, 'm'],
     full: [0.8, 0, 1],
     wheels: [true],
+    caged: [false], // bars around the shelf rails to keep the balls in as it rolls
     balls: [[LEATHER, LEATHER, 0xe6e2d4]],
     metal: [0x2c2f33],
   },
   (into, own) => {
-    const { across, down, ball, full, wheels, balls, metal, detail, seed } = own,
+    const { across, down, ball, full, wheels, caged, balls, metal, detail, seed } = own,
       each = ball * 1.08,
       x = (across * each) / 2 + 0.03,
-      z = ball * 0.42,
+      z = caged ? ball / 2 + 0.014 : ball * 0.42,
       low = wheels ? 0.16 : 0.1,
       rise = ball * 1.45,
       high = low + (down - 1) * rise + ball * 1.1,
       places = [];
     within(into, 'iron', own, builder => {
-      const { tube, chance } = metalBench(builder, own, metal);
+      const { tube, chance, plate } = metalBench(builder, own, metal);
       for (const side of [-1, 1]) {
         for (const deep of [-1, 1]) tube([[side * x, wheels ? 0.06 : 0, deep * z], [side * x, high, deep * z]], { thick: 0.028 }); // prettier-ignore
         for (const y of [low, high]) tube([[side * x, y, -z], [side * x, y, z]], { thick: 0.024 }); // prettier-ignore
@@ -97,6 +99,19 @@ export const ballRack = definePart(
         for (let i = 0; i < across; i++)
           if (chance() < full)
             places.push([(i - (across - 1) / 2) * each, y + ball * 0.41, 0, balls[Math.floor(chance() * balls.length)], chance() * TAU]);
+      }
+      // Retain the balls at the back and sides. At the front they lift over a lip on each shelf.
+      if (caged) {
+        for (const y of [low, high]) plate([-x, y, -z], [x, y, -z], 0.018, 0.018, { ease: 0 });
+        for (let i = 1; i < 2 * across; i++) {
+          const at = (i / across - 1) * x;
+          plate([at, low, -z], [at, high, -z], 0.008, 0.008, { ease: 0 });
+        }
+        for (const side of [-1, 1]) plate([side * x, low, 0], [side * x, high, 0], 0.009, 0.009, { ease: 0 });
+        for (let shelf = 0; shelf < down; shelf++) {
+          const y = low + shelf * rise + ball * 0.22;
+          plate([-x, y, z], [x, y, z], 0.016, 0.016, { ease: 0 });
+        }
       }
     });
     within(into, 'cloth', own, builder => {

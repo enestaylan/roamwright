@@ -1,7 +1,7 @@
 // What stands along roads: lamps over the lane, signs with their faces and words, and rows of both set out behind the kerb.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CityFaces } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { buildInSquares, furnishWays, joinedWays, solidsOfRows } from '../geometry/towns/furnished-ways.js';
 import { ROAD_LAMPS, roadLampLights } from '../geometry/towns/road-lamps.js';
 import { ROAD_SIGNS, SIGN_FACES, signFace } from '../geometry/towns/road-signs.js';
@@ -24,6 +24,36 @@ const boxOf = faces => {
   });
   return box;
 };
+
+test('a street cabinet and its solid turn together and take the same outside dimensions', () => {
+  for (const [size, wide, deep, high] of [
+    [undefined, 1.26, 0.5, 1.345],
+    [[1.14, 0.38, 1.185], 1.24, 0.48, 1.33],
+    [[0.75, 0.32, 0.855], 0.85, 0.42, 1],
+    [[1.5, 0.7, 1.955], 1.6, 0.8, 2.1],
+  ]) {
+    const item = { ...HERE, kind: 'cabinet', size, stickers: 0, ax: 0, az: -1, x: 4, z: -3, y: 1.5 };
+    const [solid] = solidsOfRows([item], { heightAt: () => 0 });
+    const bounds = boxOf(built(item));
+    const expected = [4 - deep / 2, 4 + deep / 2, 1.5, 1.5 + high, -3 - wide / 2, -3 + wide / 2];
+    assert.ok(bounds.every((v, i) => Math.abs(v - expected[i]) < 1e-6));
+    assert.ok(Math.abs(solid.y1 - expected[3]) < 1e-12);
+    const corners = [
+      [0, 5],
+      [1, 5],
+      [1, 4],
+      [0, 4],
+    ];
+    assert.equal(solid.points.length, corners.length);
+    for (const [i, [x, z]] of corners.entries()) {
+      assert.ok(Math.abs(solid.points[i][0] - expected[x]) < 1e-12);
+      assert.ok(Math.abs(solid.points[i][1] - expected[z]) < 1e-12);
+    }
+    const finish = pick => built({ ...item, pick, colour: 0xb9c9dc }).paint;
+    assert.deepEqual(finish(0.2), finish(0.9));
+    assert.notDeepEqual(finish(0.2), built(item).paint);
+  }
+});
 
 test('a road lamp is as high as it says, and its light hangs over the road', () => {
   for (const bend of ['neck', 'straight']) {
@@ -115,4 +145,49 @@ test('a shelter and a board on two posts bar the way, a lamp does not', () => {
   assert.ok(solids.every(({ y0, y1 }) => y0 < 3 && y1 > 4));
   // a shelter's back wall lies behind whoever waits in it
   assert.ok(solids[0].points.every(([, z]) => z < 0));
+});
+
+test('a bollard keeps its size from the pavement to the top of its solid, except for slim posts', () => {
+  const ground = { heightAt: () => 1.25 },
+    post = { ...HERE, kind: 'bollard' };
+  delete post.y;
+  assert.deepEqual(solidsOfRows([post], ground), []);
+  assert.deepEqual(built({ kind: 'bollard' }).paint, built({ kind: 'bollard', form: 'post', colour: 0x2b2f31 }).paint);
+  assert.throws(() => built({ kind: 'bollard', form: 'unknown' }), /no form/);
+  for (const form of ['ball', 'drum', 'dome', 'post']) {
+    for (const item of [
+      { ...post, form },
+      { ...post, form, wide: 0.64, high: 0.28 },
+    ]) {
+      const [left, right, low, top, back, front] = boxOf(built({ ...item, y: ground.heightAt() }));
+      assert.ok(Math.abs(low - 1.25) < 1e-6);
+      if (form === 'post' && !item.wide) continue;
+      const [solid] = solidsOfRows([item], ground);
+      const width = item.wide ?? solid.points[1][0] - solid.points[0][0];
+      assert.ok(Math.abs(right - left - width) < 1e-6 && Math.abs(front - back - width) < 1e-6);
+      assert.ok(Math.abs(top - solid.y1) < 1e-6);
+      if (item.high) assert.ok(Math.abs(top - low - item.high) < 1e-6);
+    }
+  }
+});
+
+test('floodlights share one foot and fan their lenses out from the centre', () => {
+  for (const lamps of [1, 2, 3, 4]) {
+    const spread = 0.32,
+      apart = 0.6,
+      faces = built({ kind: 'floodlight', lamps, spread, apart });
+    let lenses = 0;
+    for (let i = 0; i < faces.faces; i++) {
+      const [x, y, z] = faces.position.subarray(i * 12, i * 12 + 3);
+      if (y < 0.001) assert.ok(Math.abs(x) < 0.15 && Math.abs(z) < 0.1);
+      if (faces.kind[i * 16] !== SURFACE.lamp) continue;
+      const angle = (lenses - (lamps - 1) / 2) * spread;
+      const dx = faces.position[i * 12 + 3] - x,
+        dz = faces.position[i * 12 + 5] - z;
+      assert.ok(Math.abs(Math.atan2(-dz, dx) - angle) < 1e-5);
+      assert.ok(Math.abs(x - apart * (lenses - (lamps - 1) / 2)) < 0.25);
+      lenses++;
+    }
+    assert.equal(lenses, lamps);
+  }
 });
