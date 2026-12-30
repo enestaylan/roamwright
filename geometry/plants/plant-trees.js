@@ -2,14 +2,19 @@
  * Trees of the plant kit, each returning `{ near, far }` parts for `partsGeometry`, with its foot at the origin: the broadleaf,
  * conifer, burnt tree, thorn tree, park acacia and cedar. Worker-safe.
  *
+ * Grow a street, park or wood tree by name with `growKind`: `whitePoplar` for a tall narrow crown with pale bark, `creepingJuniper` for a low spreading shrub,
+ * `maple`, `ash`, `blackPine`, `blueSpruce`, `oak`, `spruce`, `cedar`, `pine`, `willow` or `cypress`.
+ *
  * ```js
  * const { broadleaf } = createTrees({ seed: 3 });
  * const { near, far } = broadleaf(1);
  * const tree = partsGeometry(near);
+ * growKind('whitePoplar', { form: 1, seed: 8 }); // an older tree with a broader crown
+ * growKind('creepingJuniper'); // a shrub about a metre high
  * ```
  *
  * @level whole
- * @need an oak, a spruce, an olive, a cedar, an acacia or a burnt tree of the engine's
+ * @need an oak, a spruce, an olive, a cedar, an acacia or a burnt tree of the engine's; trees and shrubs of streets, parks and woods grown by species
  * @module
  */
 

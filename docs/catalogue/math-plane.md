@@ -67,7 +67,7 @@ import { spacedCurve } from 'roamwright/math/plane/curve.js';
 const line = spacedCurve([[0, 0, 0], [40, 2, 10], [60, 1, 50]], 2); // a point every two metres
 ```
 
-**Gives back:** The points, both ends included. **Shown by:** [bilkent/buildings/sb.js](../../examples/bilkent/buildings/sb.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** The points, both ends included. **Shown by:** [bilkent/buildings/sb.js](../../examples/bilkent/buildings/sb.js), [bilkent/data/avenue.js](../../examples/bilkent/data/avenue.js).
 
 ## A temple or a guildhall set beside its street, and the ground of a town's plan that no house may take
 
@@ -149,7 +149,7 @@ placesAlong([[0, 0], [0, 8]], 1.6).length; // 6: both ends and what lies between
 placesAlong([[0, 0], [3, 0], [3, 3]], i => 1 + i * 0.1)[1]; // { x: 1, z: 0, yaw: ... }: the way back along the line
 ```
 
-**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [bilkent/coffee-house/grounds.js](../../examples/bilkent/coffee-house/grounds.js), [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js).
+**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/center/hill-trees.js](../../examples/bilkent/center/hill-trees.js).
 
 ## Put a printed map's coast, roads and mountains into a land's metres
 
@@ -376,7 +376,7 @@ const isInside = insidePolygon(field, 12, 5);
 const inner = insetPolygon(field, 1); // told the other way round, it is drawn out
 ```
 
-**Gives back:** True inside; either on the line itself. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js).
+**Gives back:** True inside; either on the line itself. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js).
 
 ## To know whether two houses or carts, turned as they stand, overlap
 
@@ -388,7 +388,7 @@ import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 const corners = rectangleCorners(4, -2, 8, 6, 0.4); // its middle, its breadth and depth, its turn
 ```
 
-**Gives back:** The corners as [x, z], in order round it.
+**Gives back:** The corners as [x, z], in order round it. **Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Triangles between scattered points: a net, a ground, a map
 

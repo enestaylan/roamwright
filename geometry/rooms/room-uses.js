@@ -34,6 +34,7 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {number} [up=0] Metres over the floor, of what hangs on a wall.
  * @property {number} [next] It stands in one line with the thing told before it, at the right of it as one faces them, so many metres on: 0 is side by side. It then needs no `against`.
  * @property {object} [told] What this one alone is told, beside the style: `{ wide: 3 }`.
+ * @property {object} [underSill] What it is told beside that where only a place before a window is left and it is higher than the sill, `{ high: 0.95, shelves: 3 }`: low shelves under the windows, tall ones between them. Without it, it is left out there.
  * @property {string | [string, object]} [seats] What people sit on at it, and what that alone is told, `['chair', { wood: 0x222222 }]`: chairs along its free sides.
  * @property {number} [sides=4] At how many of its sides: 1 its front, 2 the long ones, 4 all.
  * @property {number} [tuck=-0.12] How many metres the fronts of its seats are pushed in under it; less than 0, how far they are pulled out. A deep armchair needs some for whoever eats in it.
@@ -324,7 +325,7 @@ export function* furnishingSteps(room, use, options) {
         last = { ...place, ...size, area: areas[0] };
         return true;
       });
-    if (!at) return null;
+    if (!at) return row.underSill && lower.length ? put({ ...row, told: { ...row.told, ...row.underSill }, underSill: null }, spots) : null;
     const isLeft = row.askew && !seats.length, // a chair by itself, as whoever sat there got up
       joints = stand(row.thing, inRoom(isLeft ? { ...at, yaw: (at.yaw ?? 0) + (chance() - 0.5) * 0.7 * row.askew } : at, row.up), row.told),
       top = Object.values(joints)
