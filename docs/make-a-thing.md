@@ -21,45 +21,45 @@ const furniture = into.build();
 
 A word goes to every part that takes it, unless the kind's recipe has fixed it for one (a cork is no wider for a wider jar); a part's own name with words in braces changes that part alone, and `null` leaves it out. Seats and beds take `high` as the height one sits or lies at. Things stand with their foot at the origin, y up, their front to +z. `at` stands one elsewhere, `seed` makes another of the same kind, `detail` is 0 near, 1 and 2 farther off, and `size` makes the whole larger or smaller.
 
-| What for | Names |
-| --- | --- |
-| To sit and to eat | `table`, `roundTable`, `trestleTable`, `desk`, `counter`, `bench`, `curvedBench`, `stoneBench`, `slattedBench` (`high` to the top of the stone feet, `board: { thick: 0.05, planks: 5 }` above them by `plankTop` with `rests: true`), `settle`, `stool`, `chair`, `elbowChair`, `armchair`, `throne`, `stoneThrone`, `foldingStool`, `foldingChair`; on steel tube `shellChair` (`frame: { stance }` on `'legs'`, a `'sled'` or a `'cantilever'`; `shell: { parted: true, of: 'wood' }` of bent plywood), `tabletChair` (with a board to write on), `swivelChair`, `highStool`, `tubeTable`, `beamSeats` (`count` in a row, `beam: { tables: [3] }` with a small table in a place) |
-| In a hall and at its door | `shopSign`, `lectureRows`, `auditorium`, `openStand`, `deskRow`, `foldingSeats`, `whiteboard`, `slidingBoards`, `standingBoard`, `blackboard`, `noticeBoard`, `standingNotices`, `noticeStand`, `doorCanopy`, `foldedCanopy`, `glassCanopy`, `domeAwning`, `roundPavilion` (iron posts under a pointed cloth), `shadeSail` (taut cloth between masts, or between steel beams with `girders`) |
-| To keep things in | `shelves`, `openShelves`, `bookcase`, `cupboard`, `chestOfDrawers`, `chest`, `openChest`, `coffer`, `crate`, `pantry`, `bottleRack`, `scrollRack` |
-| To work at | `officeDesk`, `drawerPedestal`, `filingCabinet`, `glassCabinet`, `steelShelves`, `computerPlace` (a desk with screen, keyboard, mouse and case), `monitor` and `wallScreen` (`screen: { shows }` a `'page'`, `'code'`, a `'chart'`, a `'picture'`, or `'dark'`), `keyboard`, `mouse`, `laptop`, `computerCase`, `deskPhone` (with `wall: true` a hooded call box, back centred at the joint, `wide` across the case, `color` and `key` for case and keys, `off` hangs the receiver by the cord), `projector` (`drop` hangs it), `rollScreen` |
-| To sleep in | `bed`, `bunk`, `cot`, `bedroll`, `stretcher`, `laidStretcher` (its `body.neck` is where a `head` goes), `travois` (two poles and a load, for a beast or a man to draw) |
-| To eat and to pour from | `jar`, `amphora`, `jug`, `bottle`, `flask`, `decanter`, `cup`, `tankard`, `goblet`, `bowl`, `dish`, `plate`, `basin`, `pan`, `cauldron`, `bucket`, `barrel`, `basket`, `brokenJar` |
-| To lie about | `book`, `openBook`, `books`, `scroll`, `papers`, `clayTablet`, `scribers`, `inkwell`, `loaf`, `roll`, `cheese`, `fish`, `roastFowl`, `slicedMeat`, `apple`, `onion`, `fruitBowl`, `jars`, `fruitBox`, `rug`, `tableCloth`, `foldedCloth`, `droppedCloth`, `pitBoard`, `counters`, `sack`, `lyingSack`, `firewood`, `logBasket`, `fishSpine`, `satchel` (open, with room in its mouth for what sticks out), `card`, `cardSpill`, `doll`, `ragBeast`, `openSack`, `boot`, `irons` (cast off, their chain slack), `pack` (its `pouches` left, right or both), `marchingPack` (one with a bedroll on it), `torc`, `chart`, `waterskin`, `scales`, `flake` |
-| To carry and to hand over | `heldWaterskin`, `phial`, `gourd`, `gourdLadle`, `gourdFunnel`, `eel`, `legOfMeat`, `cutOfMeat`, `clayBomb`, `breachingCharge`, `boneWhistle`, `conch`, `fanShell`, `acorn`, `coin`, `knucklebone`, `paintedCard`, `cardDeck`, `carriedChild`, `swaddledChild`, `hideBundle`, `slungPack`, `handledCrate`, `quiver`, `breastplate`, `shoulderPiece`, `spreadWings` |
-| To give light | `candle`, `dishCandle`, `candlestick`, `candelabra`, `oilLamp`, `lampStand`, `lantern`, `torch`, `poleTorch`, `brazier`, `tallBrazier`, `columnBrazier`, `censer`; on a wall `wallLantern`, `wallTorch`, `wallCresset`, `wallSconce`, `crystalSconce`; on a `chain` `hangingLantern`, `hangingLamp`; and by electricity `ceilingBox` (`case: { front }` `'milky'`, `'slats'` or `'tubes'`), `tubeLight`, `downlight` (`can: { out, stem, tilt }` under the ceiling, or turned at a wall), `uplight` (the same `spotCan` set `up: true` in a floor), `pathLamp` (a low post beside a way), `shadeLamp` (`shade: { shape }` a `'dome'`, `'cone'`, `'drum'` or `'bell'`), `wallGlobe`, `exitSign`, `wordSign` (`sign: { wide, ground }`, `words: { text }`): these are set down where the ceiling or the wall is |
-| Doors and fronts | `roomDoor`, `panelledDoor`, `glazedDoors`, `glazedEntrance`: see [Doors, glazed fronts and names](#doors-glazed-fronts-and-names) |
-| On a corridor's wall | `radiator` (`body: { make }` a `'panel'`, `'columns'` or `'rungs'`), `hoseCabinet`, `firstAidCase`, `fuseBox` (`case: { open, pane, sunk }`), `alarmBox`, `lightSwitch`, `wallSocket` (`box: { fields }` side by side), `wallClock` (`clock: { hour, square, numbers }`), `roomSign`, `wallName` (`text`, `high`, `color`) |
-| On a large house of today, outside | `drainpipe` (`high`, `reach` out to the gutter, `square`, `hopper`), `roofUnit` (`fans`, `duct`), `ventHood` (`hood: false` for an open flue, `wide` over the flange, `neck` as a fraction of it, `seam` in metres between joints, at least 0.25 or 0 to omit them), `coolingBox`, `fireStair` (`floors`, `each`, `first`, `barred`), `spiralFireStair` (`wide`, `turns`) for a slot, `windowGrille` (`bulge`, `apart`), `sunPanels` (`across`, `rows`, `tilt`), `parcelLockers` (`wide`, `screen`, `roof`, `band`), `wayBoard` (`rows: ['< LIBRARY', 'SPORTS HALL >']`, on `posts` or, with 0, on a wall) |
-| Under the ceiling, in the windows, along the walls of today | `windowBlind` (`make` `'roller'`, `'slats'` or `'strips'`, `drawn` 0 to 1, `askew`, `off`), `smokeDetector`, `domeCamera` (`onWall: true` to face out, centred on its mounting), `radioPoint`, `ceilingGrille`, `ceilingTruss`, `hungProjector`, `wireDuct`, `airUnit`, `cardReader`, `wallSheet`, `wasteBin`; a house sets them by itself: `style: { dressing: 'today' }` |
-| Out of doors | `stall`, `marketShade`, `grill`, `skewer`, `ridgeTent`, `wallTent`, `hearth`, `cookfire`, `logSeat`, `choppingBlock`, `woodpile`, `ashes`, `fallenTent`, `blanketOver` (over who sleeps or what is hidden), `tipi`, `domeTent`, `burntTent`, `yurt`, `poleTripod`, `meatTripod` |
-| In a farmyard | `well`, `trough` (of `'stone'` or `'wood'`), `strawBale` (`round` or not), `straw` over a floor, `plough`, `punt`, a `punt` on the bank |
-| In a hall and a tomb | `armsRack` (`arms: { tools: [['sword'], ['daggers', 'knife']] }`, a row of names for each rail in `frame: { hung }`), `pegRail`, `shield`, `looseTool` (any `tool` by its name, lying, or it `leans`), `practicePost`, `fireplace` (`beam: 0x4a3826` for a mantel of wood), `stoneCoffin`, `boneThrone`, `doorLeaf` (whole or `split`) |
-| Rock | `boulder`, `rock`, `slab`, `standingStone`, `rubble`, `scree`, `cairn`, `stoneRing`, `crag`, `rockFace`, `ledgedStone` (cut back by the wind), `brick`, `waymark`, `waymark` (a cairn whose top stone points a way) |
-| What grew | `stump`, `snappedStump`, `deadTree`, `leafTree` (the trunk’s `body` sets the solid below its crown), `snag`, `fallenTree`, `driftwood`, `root`, `mushroom`, `mushrooms` |
-| Cloth and rope | `curtain`, `doorCurtain`, `tapestry`, `wallBanner`, `wallPegs`, `banner`, `standingBanner`, `standard`, `flagpole`, `clothesline`, `bunting`, `canopy`, `coveredGoods`, `bundle`, `packedBedroll`, `shroud`, `netRack`, `netHeap`, `ropeCoil`, `noose`, `tassel`, `rope`, `leatherStrap` and `bentRod` through the places you tell, `chainHeap` |
-| The dead | `skull`, `beastSkull`, `bone`, `ribs`, `skeleton`, `standingSkeleton` (a great beast on two legs, put up again), `carcass`, `strewnBones`, `boneHeap`, `grave` |
-| Ruins | `brokenWall`, `brokenCorner`, `houseShell`, `footings`, `column`, `brokenColumn`, `fallenColumn`, `holeThrough`, `burntHouse`, `burntHouse` (its charred posts still up) |
-| Doors that stand by themselves | `revolvingDoor`, `wideRevolvingDoor` (three wings, a motor), `turnstile` (of bars, as high as a man), `armGate` (a case beside the way, `closed: 'arms'`, `'pane'` as a library's, or `'none'` for the last of a row; `shown`, its light); to turn, see [A door that revolves](#a-door-that-revolves) |
-| To serve many from | `warmCounter`, `coldCounter`, `plainCounter`, `cutleryStand`, `trayPile`, `mealTray`, `usedTray`, `trayTrolley`, `juiceTap`, `teaUrn`, `standingCard` (`text`, a price), `teaGlass`, `paperCup` (`sleeve` and `lid`, each with a `color`, or null), `waterBottle` |
-| In a large kitchen | `stove`, `busyStove`, `steelTable`, `steelSink`, `extractHood` (it hangs `under` metres up), `wireShelves`, `refrigerator`, `glassRefrigerator`, `potShelves`, `canShelves`, `drinksCabinet`, `tiltKettle`, `steamOven`, `hoodWasher`, `kitchenCounter` (cupboards under a top with a basin), `hungCupboards` (`up` a wall), `floorDrain`, `airDuct` (it hangs under the ceiling) |
-| What lies about where many are cooked for | `ladleRail`, `panRail`, `knifeStrip`, `apronHooks` (they hang), `choppingBoard`, `platePile`, `bowlPile`, `glassRack`, `stockPot`, `breadBasket`, `tableStand` (salt, pepper, oil, napkins), `napkinBox` |
-| To keep a house clean | `wheeledBin` (`opened`, how far its lid is thrown back; `text`), `roundBin` (with its bag), `wetFloorSign`, `mopBucket`, `barredCage` (bags of rubbish wait in it; `gate`, `ajar`) |
-| To part a large room | `lowWall` (`wide`, `high`, its `coping` and `cap`, or `coping: 0` and `ease` in metres for a bevel), `plantedWall`, `screenWall` (a pane on it) |
-| Where guests are received and people meet | `meetingTable`, `paddedChair`, `paddedBench`, `receptionDesk`, `till`, and over them `hoopLamp`, `candleHoop`, `bulbString`, `bulbHoop` and `boardedCeiling` (they hang at the height they are set at) |
-| In a laboratory and a studio | `oscilloscope`, `powerSupply`, `equipmentRack`, `mixingDesk`, `microphone` |
-| Where things are built | `circuitBoard`, `tryingBoard`, `solderStation`, `smallDrawers`, `magnifierLamp`, `wheeledRobot`, `multicopter`, `turningLathe`, `uprightMill`, `postGrinder`, `instrumentCabinet` (a glass case of them) |
-| Where people sit about and wait | `wovenChair` (`wide` makes a bench of it, `arms: 1` a tub), `slatPanel` (strips before a wall, `metal` for painted louvres, `lying: true` for horizontal blades, `board: false` for open rails), `paddedPanel` (cloth that swallows the echo of a hall), `slatScreen` (strips one sees through), `pebbleBed` (`heap`, `kerb`, `stone`, `colors`), `drumSeat` (a round stool of stone; `waist`), `brimBasin` (still water level with its rim) |
-| Lifts | `liftDoor` (`front: { leaves, aside, open }`), `goodsLift`, `cageLift` (its leaves a lattice) |
-| In a washroom | `washbasins`, `washbasin`, `closet`, `squatCloset`, `cubicles` (a closet in each), `towelBox`, `soapBox`, `handDryer` |
-| Planted before a door or on a sill | `planter` (a stone trough with a clipped spiral), `plantTub` (wood, a cone), `plantBowl` (stone, round), `windowBox` (it hangs); `box: { ... }` tells the trough and `plant: { shape }` what grows in it: `'ball'`, `'cone'`, `'column'`, `'box'` or `'spiral'`; a round one may swell (`belly`) and have a stripe about it (`band`) |
-| In a laboratory | `labBench`, `labIsland` (one works at both its sides), `labSink`, `fumeCupboard` (`cabinet: { open }` its pane, from 0 to 1), `opticalTable`, `opticMount` (`mount: { holds }` a `'lens'`, `'mirror'`, `'laser'` or `'stage'`), `microscope` (`eyes`, `objectives`), `tubeRack`, `conicalFlask`, `roundFlask`, `beaker`, `measuringGlass`, `reagentBottle`, `drenchShower`, `socketBench` (sockets in its apron, for a class), `gasBottle`, `wetBench`, `processTool`, `inspectionStation` |
-| In a sickroom | `examCouch` and `hospitalBed` (`pads: { raised }` the head), `bedCurtain` (it hangs from the ceiling; `cloth: { drawn }`), `bodyScales`, `dripStand`, `medicineCabinet`, `trolley` |
-| In a hall of many storeys | `piercedWall`, `tallWindow`, `barrelSkylight`, `galleryEdge`, `roundStair`, `wallRelief`, and the green in it, `pottedPlant`, `hangingIvy`, `plantWall`: see [A hall of many storeys](#a-hall-of-many-storeys) |
+| What for                                                    | Names                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| To sit and to eat                                           | `table`, `roundTable`, `trestleTable`, `desk`, `counter`, `bench`, `curvedBench`, `stoneBench`, `slattedBench` (`high` to the top of the stone feet, `board: { thick: 0.05, planks: 5 }` above them by `plankTop` with `rests: true`), `settle`, `stool`, `chair`, `elbowChair`, `armchair`, `throne`, `stoneThrone`, `foldingStool`, `foldingChair`; on steel tube `shellChair` (`frame: { stance }` on `'legs'`, a `'sled'` or a `'cantilever'`; `shell: { parted: true, of: 'wood' }` of bent plywood), `tabletChair` (with a board to write on), `swivelChair`, `highStool`, `tubeTable`, `beamSeats` (`count` in a row, `beam: { tables: [3] }` with a small table in a place)                                                                                                                           |
+| In a hall and at its door                                   | `shopSign`, `lectureRows`, `auditorium`, `openStand`, `deskRow`, `foldingSeats`, `whiteboard`, `slidingBoards`, `standingBoard`, `blackboard`, `noticeBoard`, `standingNotices`, `noticeStand`, `doorCanopy`, `foldedCanopy`, `glassCanopy`, `domeAwning`, `roundPavilion` (iron posts under a pointed cloth), `shadeSail` (taut cloth between masts, or between steel beams with `girders`)                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| To keep things in                                           | `shelves`, `openShelves`, `bookcase`, `cupboard`, `chestOfDrawers`, `chest`, `openChest`, `coffer`, `crate`, `pantry`, `bottleRack`, `scrollRack`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| To work at                                                  | `officeDesk`, `drawerPedestal`, `filingCabinet`, `glassCabinet`, `steelShelves`, `computerPlace` (a desk with screen, keyboard, mouse and case), `monitor` and `wallScreen` (`screen: { shows }` a `'page'`, `'code'`, a `'chart'`, a `'picture'`, or `'dark'`), `keyboard`, `mouse`, `laptop`, `computerCase`, `deskPhone` (with `wall: true` a hooded call box, back centred at the joint, `wide` across the case, `color` and `key` for case and keys, `off` hangs the receiver by the cord), `projector` (`drop` hangs it), `rollScreen`                                                                                                                                                                                                                                                                  |
+| To sleep in                                                 | `bed`, `bunk`, `cot`, `bedroll`, `stretcher`, `laidStretcher` (its `body.neck` is where a `head` goes), `travois` (two poles and a load, for a beast or a man to draw)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| To eat and to pour from                                     | `jar`, `amphora`, `jug`, `bottle`, `flask`, `decanter`, `cup`, `tankard`, `goblet`, `bowl`, `dish`, `plate`, `basin`, `pan`, `cauldron`, `bucket`, `barrel`, `basket`, `brokenJar`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| To lie about                                                | `book`, `openBook`, `books`, `scroll`, `papers`, `clayTablet`, `scribers`, `inkwell`, `loaf`, `roll`, `cheese`, `fish`, `roastFowl`, `slicedMeat`, `apple`, `onion`, `fruitBowl`, `jars`, `fruitBox`, `rug`, `tableCloth`, `foldedCloth`, `droppedCloth`, `pitBoard`, `counters`, `sack`, `lyingSack`, `firewood`, `logBasket`, `fishSpine`, `satchel` (open, with room in its mouth for what sticks out), `card`, `cardSpill`, `doll`, `ragBeast`, `openSack`, `boot`, `irons` (cast off, their chain slack), `pack` (its `pouches` left, right or both), `marchingPack` (one with a bedroll on it), `torc`, `chart`, `waterskin`, `scales`, `flake`                                                                                                                                                         |
+| To carry and to hand over                                   | `heldWaterskin`, `phial`, `gourd`, `gourdLadle`, `gourdFunnel`, `eel`, `legOfMeat`, `cutOfMeat`, `clayBomb`, `breachingCharge`, `boneWhistle`, `conch`, `fanShell`, `acorn`, `coin`, `knucklebone`, `paintedCard`, `cardDeck`, `carriedChild`, `swaddledChild`, `hideBundle`, `slungPack`, `handledCrate`, `quiver`, `breastplate`, `shoulderPiece`, `spreadWings`                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| To give light                                               | `candle`, `dishCandle`, `candlestick`, `candelabra`, `oilLamp`, `lampStand`, `lantern`, `torch`, `poleTorch`, `brazier`, `tallBrazier`, `columnBrazier`, `censer`; on a wall `wallLantern`, `wallTorch`, `wallCresset`, `wallSconce`, `crystalSconce`; on a `chain` `hangingLantern`, `hangingLamp`; and by electricity `ceilingBox` (`case: { front }` `'milky'`, `'slats'` or `'tubes'`), `tubeLight`, `downlight` (`can: { out, stem, tilt }` under the ceiling, or turned at a wall), `uplight` (the same `spotCan` set `up: true` in a floor), `pathLamp` (a low post beside a way), `shadeLamp` (`shade: { shape }` a `'dome'`, `'cone'`, `'drum'` or `'bell'`), `wallGlobe`, `exitSign`, `wordSign` (`sign: { wide, ground }`, `words: { text }`): these are set down where the ceiling or the wall is |
+| Doors and fronts                                            | `roomDoor`, `panelledDoor`, `glazedDoors`, `glazedEntrance`: see [Doors, glazed fronts and names](#doors-glazed-fronts-and-names)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| On a corridor's wall                                        | `radiator` (`body: { make }` a `'panel'`, `'columns'` or `'rungs'`), `hoseCabinet`, `firstAidCase`, `fuseBox` (`case: { open, pane, sunk }`), `alarmBox`, `lightSwitch`, `wallSocket` (`box: { fields }` side by side), `wallClock` (`clock: { hour, square, numbers }`), `roomSign`, `wallName` (`text`, `high`, `color`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| On a large house of today, outside                          | `drainpipe` (`high`, `reach` out to the gutter, `square`, `hopper`), `roofUnit` (`fans`, `duct`), `ventHood` (`hood: false` for an open flue, `wide` over the flange, `neck` as a fraction of it, `seam` in metres between joints, at least 0.25 or 0 to omit them), `coolingBox`, `fireStair` (`floors`, `each`, `first`, `barred`), `spiralFireStair` (`wide`, `turns`) for a slot, `windowGrille` (`bulge`, `apart`), `sunPanels` (`across`, `rows`, `tilt`), `parcelLockers` (`wide`, `screen`, `roof`, `band`), `wayBoard` (`rows: ['< LIBRARY', 'SPORTS HALL >']`, on `posts` or, with 0, on a wall)                                                                                                                                                                                                    |
+| Under the ceiling, in the windows, along the walls of today | `windowBlind` (`make` `'roller'`, `'slats'` or `'strips'`, `drawn` 0 to 1, `askew`, `off`), `smokeDetector`, `domeCamera` (`onWall: true` to face out, centred on its mounting), `radioPoint`, `ceilingGrille`, `ceilingTruss`, `hungProjector`, `wireDuct`, `airUnit`, `cardReader`, `wallSheet`, `wasteBin`; a house sets them by itself: `style: { dressing: 'today' }`                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Out of doors                                                | `stall`, `marketShade`, `grill`, `skewer`, `ridgeTent`, `wallTent`, `hearth`, `cookfire`, `logSeat`, `choppingBlock`, `woodpile`, `ashes`, `fallenTent`, `blanketOver` (over who sleeps or what is hidden), `tipi`, `domeTent`, `burntTent`, `yurt`, `poleTripod`, `meatTripod`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| In a farmyard                                               | `well`, `trough` (of `'stone'` or `'wood'`), `strawBale` (`round` or not), `straw` over a floor, `plough`, `punt`, a `punt` on the bank                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| In a hall and a tomb                                        | `armsRack` (`arms: { tools: [['sword'], ['daggers', 'knife']] }`, a row of names for each rail in `frame: { hung }`), `pegRail`, `shield`, `looseTool` (any `tool` by its name, lying, or it `leans`), `practicePost`, `fireplace` (`beam: 0x4a3826` for a mantel of wood), `stoneCoffin`, `boneThrone`, `doorLeaf` (whole or `split`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Rock                                                        | `boulder`, `rock`, `slab`, `standingStone`, `rubble`, `scree`, `cairn`, `stoneRing`, `crag`, `rockFace`, `ledgedStone` (cut back by the wind), `brick`, `waymark`, `waymark` (a cairn whose top stone points a way)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| What grew                                                   | `stump`, `snappedStump`, `deadTree`, `leafTree` (the trunk’s `body` sets the solid below its crown), `snag`, `fallenTree`, `driftwood`, `root`, `mushroom`, `mushrooms`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Cloth and rope                                              | `curtain`, `doorCurtain`, `tapestry`, `wallBanner`, `wallPegs`, `banner`, `standingBanner`, `standard`, `flagpole`, `clothesline`, `bunting`, `canopy`, `coveredGoods`, `bundle`, `packedBedroll`, `shroud`, `netRack`, `netHeap`, `ropeCoil`, `noose`, `tassel`, `rope`, `leatherStrap` and `bentRod` through the places you tell, `chainHeap`                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| The dead                                                    | `skull`, `beastSkull`, `bone`, `ribs`, `skeleton`, `standingSkeleton` (a great beast on two legs, put up again), `carcass`, `strewnBones`, `boneHeap`, `grave`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Ruins                                                       | `brokenWall`, `brokenCorner`, `houseShell`, `footings`, `column`, `brokenColumn`, `fallenColumn`, `holeThrough`, `burntHouse`, `burntHouse` (its charred posts still up)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Doors that stand by themselves                              | `revolvingDoor`, `wideRevolvingDoor` (three wings, a motor), `turnstile` (of bars, as high as a man), `armGate` (a case beside the way, `closed: 'arms'`, `'pane'` as a library's, or `'none'` for the last of a row; `shown`, its light); to turn, see [A door that revolves](#a-door-that-revolves)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| To serve many from                                          | `warmCounter`, `coldCounter`, `plainCounter`, `cutleryStand`, `trayPile`, `mealTray`, `usedTray`, `trayTrolley`, `juiceTap`, `teaUrn`, `standingCard` (`text`, a price), `teaGlass`, `paperCup` (`sleeve` and `lid`, each with a `color`, or null), `waterBottle`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| In a large kitchen                                          | `stove`, `busyStove`, `steelTable`, `steelSink`, `extractHood` (it hangs `under` metres up), `wireShelves`, `refrigerator`, `glassRefrigerator`, `potShelves`, `canShelves`, `drinksCabinet`, `tiltKettle`, `steamOven`, `hoodWasher`, `kitchenCounter` (cupboards under a top with a basin), `hungCupboards` (`up` a wall), `floorDrain`, `airDuct` (it hangs under the ceiling)                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| What lies about where many are cooked for                   | `ladleRail`, `panRail`, `knifeStrip`, `apronHooks` (they hang), `choppingBoard`, `platePile`, `bowlPile`, `glassRack`, `stockPot`, `breadBasket`, `tableStand` (salt, pepper, oil, napkins), `napkinBox`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| To keep a house clean                                       | `wheeledBin` (`opened`, how far its lid is thrown back; `text`), `roundBin` (with its bag), `wetFloorSign`, `mopBucket`, `barredCage` (bags of rubbish wait in it; `gate`, `ajar`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| To part a large room                                        | `lowWall` (`wide`, `high`, its `coping` and `cap`, or `coping: 0` and `ease` in metres for a bevel), `plantedWall`, `screenWall` (a pane on it)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Where guests are received and people meet                   | `meetingTable`, `paddedChair`, `paddedBench`, `receptionDesk`, `till`, and over them `hoopLamp`, `candleHoop`, `bulbString`, `bulbHoop` and `boardedCeiling` (they hang at the height they are set at)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| In a laboratory and a studio                                | `oscilloscope`, `powerSupply`, `equipmentRack`, `mixingDesk`, `microphone`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Where things are built                                      | `circuitBoard`, `tryingBoard`, `solderStation`, `smallDrawers`, `magnifierLamp`, `wheeledRobot`, `multicopter`, `turningLathe`, `uprightMill`, `postGrinder`, `instrumentCabinet` (a glass case of them)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Where people sit about and wait                             | `wovenChair` (`wide` makes a bench of it, `arms: 1` a tub), `slatPanel` (strips before a wall, `metal` for painted louvres, `lying: true` for horizontal blades, `board: false` for open rails), `paddedPanel` (cloth that swallows the echo of a hall), `slatScreen` (strips one sees through), `pebbleBed` (`heap`, `kerb`, `stone`, `colors`), `drumSeat` (a round stool of stone; `waist`), `brimBasin` (still water level with its rim)                                                                                                                                                                                                                                                                                                                                                                  |
+| Lifts                                                       | `liftDoor` (`front: { leaves, aside, open }`), `goodsLift`, `cageLift` (its leaves a lattice)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| In a washroom                                               | `washbasins`, `washbasin`, `closet`, `squatCloset`, `cubicles` (a closet in each), `towelBox`, `soapBox`, `handDryer`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Planted before a door or on a sill                          | `planter` (a stone trough with a clipped spiral), `plantTub` (wood, a cone), `plantBowl` (stone, round), `windowBox` (it hangs); `box: { ... }` tells the trough and `plant: { shape }` what grows in it: `'ball'`, `'cone'`, `'column'`, `'box'` or `'spiral'`; a round one may swell (`belly`) and have a stripe about it (`band`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| In a laboratory                                             | `labBench`, `labIsland` (one works at both its sides), `labSink`, `fumeCupboard` (`cabinet: { open }` its pane, from 0 to 1), `opticalTable`, `opticMount` (`mount: { holds }` a `'lens'`, `'mirror'`, `'laser'` or `'stage'`), `microscope` (`eyes`, `objectives`), `tubeRack`, `conicalFlask`, `roundFlask`, `beaker`, `measuringGlass`, `reagentBottle`, `drenchShower`, `socketBench` (sockets in its apron, for a class), `gasBottle`, `wetBench`, `processTool`, `inspectionStation`                                                                                                                                                                                                                                                                                                                    |
+| In a sickroom                                               | `examCouch` and `hospitalBed` (`pads: { raised }` the head), `bedCurtain` (it hangs from the ceiling; `cloth: { drawn }`), `bodyScales`, `dripStand`, `medicineCabinet`, `trolley`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| In a hall of many storeys                                   | `piercedWall`, `tallWindow`, `barrelSkylight`, `galleryEdge`, `roundStair`, `wallRelief`, and the green in it, `pottedPlant`, `hangingIvy`, `plantWall`: see [A hall of many storeys](#a-hall-of-many-storeys)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 A builder of your own takes everything in one mesh. A table of them by stuff (`{ wood, metal, cloth, stone }`), as a room and a house kit have, takes each stuff in its own. The silver of a mirror goes to `mirror` where the table has one, for `createRoomMirror` (`rendering/materials/room-mirror.js`), which shows a blurred room in it, and else with what is polished. What glows, a lantern's panes and a fire's coals, goes to `flame` in such a table, and leaves to `leaf`; both go with the cloth where there is none.
 
@@ -130,29 +130,29 @@ Use `flameSize: 0` for a light behind a lens that glows by itself. It still ligh
 
 A door that is slammed, pages that fly out of a book, the moon on a floor, an owl that takes a mouse: each is told as data and set by the seconds since its beginning, so it can be shown from any moment on.
 
-| What for | Made by | File |
-| --- | --- | --- |
-| A door, a lid, a drawer, a ramp that is let fall | `createMovingProp` | `rendering/props/moving-prop.js` |
-| What falls, hops, leans, grows or sways as the seconds go by | `createTimedPose` | `motion/machines/timed-pose.js` |
-| The heaved ridges at the edge of an ice field | `layPressureRidges` | `geometry/land/pressure-ridges.js` |
-| Far fields told as colours of the ground | `fieldPatchwork` | `geometry/land/field-patchwork.js` |
-| Deep water seen from its bed | `createWaterOverhead` | `rendering/effects/water-overhead.js` |
-| An army's camp, its lines, fires and rampart, in my own props | `createCampLines` | `rendering/props/camp-lines.js` |
-| Walls in the way only while a camp or a barricade stands | `createPassingSolids` | `motion/solids/passing-solids.js` |
-| Tongs, a staff or a rope between two moving things | `layBetween` | `motion/machines/held-between.js` |
-| People who talk round a fire | `settleToTalk`, `talkInTurn` | `motion/people/fireside-talk.js` |
-| Pages, letters, cards or feathers that settle on the floor | `createScatteredLeaves` | `rendering/props/scattered-leaves.js` |
-| Moonlight on a floor, a glow in a window, with no lamp | `createLightPatches` | `rendering/light/light-patches.js` |
-| A glow that gathers in the air and lights what is round it | `createGlowCloud` | `rendering/light/glow-cloud.js` |
-| A huge moon low over the land, that comes up out of the dark | `createHungMoon` | `rendering/sky/hung-moon.js` |
-| Where a fiddle, its bow and the player's two hands go | `createFiddlePlaying` | `motion/people/fiddle-playing.js` |
-| Spiders' silk let down, a web over someone who lies there | `createWebOver` | `rendering/props/spider-silk.js` |
-| A crowd of spiders or rats that bursts apart and is gone | `createCrawlerScatter` | `rendering/animals/crawler-pack.js` |
-| A bird that stoops, strikes and climbs away with what it caught | `createHuntingBird` | `rendering/animals/hunting-bird.js` |
-| Threads or webs, slung and drawn taut, or adrift and cut | `createSlungThreads`, `createDriftingThreads` | `rendering/effects/loose-threads.js` |
-| A wave of mist that curls over, a gate adrift | `createVeilSheets` | `rendering/props/veil-sheets.js` |
-| A cut-off head that still blinks | `createBlinkingHead` | `rendering/people/blinking-head.js` |
-| Fire in the hand, of wood or of all colours (`hues`) | `createHeldFlames` | `rendering/effects/held-flames.js` |
+| What for                                                        | Made by                                       | File                                  |
+| --------------------------------------------------------------- | --------------------------------------------- | ------------------------------------- |
+| A door, a lid, a drawer, a ramp that is let fall                | `createMovingProp`                            | `rendering/props/moving-prop.js`      |
+| What falls, hops, leans, grows or sways as the seconds go by    | `createTimedPose`                             | `motion/machines/timed-pose.js`       |
+| The heaved ridges at the edge of an ice field                   | `layPressureRidges`                           | `geometry/land/pressure-ridges.js`    |
+| Far fields told as colours of the ground                        | `fieldPatchwork`                              | `geometry/land/field-patchwork.js`    |
+| Deep water seen from its bed                                    | `createWaterOverhead`                         | `rendering/effects/water-overhead.js` |
+| An army's camp, its lines, fires and rampart, in my own props   | `createCampLines`                             | `rendering/props/camp-lines.js`       |
+| Walls in the way only while a camp or a barricade stands        | `createPassingSolids`                         | `motion/solids/passing-solids.js`     |
+| Tongs, a staff or a rope between two moving things              | `layBetween`                                  | `motion/machines/held-between.js`     |
+| People who talk round a fire                                    | `settleToTalk`, `talkInTurn`                  | `motion/people/fireside-talk.js`      |
+| Pages, letters, cards or feathers that settle on the floor      | `createScatteredLeaves`                       | `rendering/props/scattered-leaves.js` |
+| Moonlight on a floor, a glow in a window, with no lamp          | `createLightPatches`                          | `rendering/light/light-patches.js`    |
+| A glow that gathers in the air and lights what is round it      | `createGlowCloud`                             | `rendering/light/glow-cloud.js`       |
+| A huge moon low over the land, that comes up out of the dark    | `createHungMoon`                              | `rendering/sky/hung-moon.js`          |
+| Where a fiddle, its bow and the player's two hands go           | `createFiddlePlaying`                         | `motion/people/fiddle-playing.js`     |
+| Spiders' silk let down, a web over someone who lies there       | `createWebOver`                               | `rendering/props/spider-silk.js`      |
+| A crowd of spiders or rats that bursts apart and is gone        | `createCrawlerScatter`                        | `rendering/animals/crawler-pack.js`   |
+| A bird that stoops, strikes and climbs away with what it caught | `createHuntingBird`                           | `rendering/animals/hunting-bird.js`   |
+| Threads or webs, slung and drawn taut, or adrift and cut        | `createSlungThreads`, `createDriftingThreads` | `rendering/effects/loose-threads.js`  |
+| A wave of mist that curls over, a gate adrift                   | `createVeilSheets`                            | `rendering/props/veil-sheets.js`      |
+| A cut-off head that still blinks                                | `createBlinkingHead`                          | `rendering/people/blinking-head.js`   |
+| Fire in the hand, of wood or of all colours (`hues`)            | `createHeldFlames`                            | `rendering/effects/held-flames.js`    |
 
 ```js
 import { MeshStandardMaterial } from 'three';
@@ -776,55 +776,55 @@ furnish(room, 'tapRow', { x: -8, z: 20, taps: 5, stools: true });
 - A kiln, a showcase or a locker stands `open` or `ajar` as told; what is within has a joint.
 - `rowedCarpet` lays a row for each line of people, with a `places` woven for each if told, and turns the rows by `aslant` within a carpet that still ends at the walls, for a house not built the way its people face; `wallNiche`, which takes `aslant` too, is `pointed`, `round` or `flat`, down to the floor or `up` a wall for a lamp or a statue.
 
-| What for | Names |
-| --- | --- |
-| To draw, make and show in | `draftingTable`, `frameEasel`, `easelWithCanvas`, `backdrop`, `studioCamera`, `softLight`, `workBench`, `viceBench`, `columnDrill`, `bandSaw`, `kiln`, `topKiln`, `throwingWheel`, `plinth`, `glassCase`, `cardModel`, `modelOnPlinth`, `showcase`, `framedPicture`, `displayScreen`, `spotRail` |
-| To play and train at | `courtLines`, `wallHoop`, `postHoop`, `volleyballNet`, `tennisNet`, `wallBars`, `tableTennis`, `weightRack`, `pressBench`, `runningBelt`, `pedalBike`, `pullTower` (`seat: 0` to stand at), `matPile`, `layMat`, `wallMirror` (`panes`, `frame`; hang it with `y`), `wonCup` |
-| To change and wash at | `lockers`, `changingBench`, `showerRow`, `tapRow`, `shoeRack` |
-| In a shop or a café | `shopCounter`, `cakeCounter`, `coffeeCounter`, `barCounter`, `chilledCase`, `espressoMachine`, `filterBrewer`, `orangePress`, `snackOven`, `cupStacks`, `mosaicPanel`, `displayShelves`, `bookDisplay`, `menuBoard`, `queueRail`, `rimmedTable`, `sofa`, `hoodedStove`, `ceilingCassette`, `footTable`, `highTable`, `tubChair`, `sortingBins` |
-| Clipped, in the ground | `clippedBush` |
-| On a terrace | `slatTable`, `wovenChair`, `patioHeater`, `glowBar` |
-| In a supermarket | `longShelves`, `coolShelves`, `coolDoors`, `coolChest`, `fruitStand`, `breadStand`, `fishCounter`, `freshCounter`, `meatCounter`, `checkout`, `shoppingTrolley`, `trolleyRow`, `handBaskets`, `watchedWay`, `palletPile`, `aisleBoard` |
-| In a hall of shops | `shopFront`, `patchPanels`, `gridCeiling`, `glowBox`, `clothesRail`, `dressForm` |
-| In a hall of prayer | `rowedCarpet`, `wallNiche`, `speakingSteps`, `frettedScreen`, `starRoundel`, `foldedPier`, `ringChandelier`, `bookRest`, `beadRow` |
-| By a door of today | `doormat`, `coolingBox`, `extinguisher`, `bendingPost` |
-| In every room of today | `windowBlind`, `ceilingTruss`, `smokeDetector`, `domeCamera`, `radioPoint`, `ceilingGrille`, `hungProjector`, `wireDuct`, `airUnit`, `cardReader`, `wallSheet`, `wasteBin` |
+| What for                  | Names                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| To draw, make and show in | `draftingTable`, `frameEasel`, `easelWithCanvas`, `backdrop`, `studioCamera`, `softLight`, `workBench`, `viceBench`, `columnDrill`, `bandSaw`, `kiln`, `topKiln`, `throwingWheel`, `plinth`, `glassCase`, `cardModel`, `modelOnPlinth`, `showcase`, `framedPicture`, `displayScreen`, `spotRail`                                               |
+| To play and train at      | `courtLines`, `wallHoop`, `postHoop`, `volleyballNet`, `tennisNet`, `wallBars`, `tableTennis`, `weightRack`, `pressBench`, `runningBelt`, `pedalBike`, `pullTower` (`seat: 0` to stand at), `matPile`, `layMat`, `wallMirror` (`panes`, `frame`; hang it with `y`), `wonCup`                                                                   |
+| To change and wash at     | `lockers`, `changingBench`, `showerRow`, `tapRow`, `shoeRack`                                                                                                                                                                                                                                                                                  |
+| In a shop or a café       | `shopCounter`, `cakeCounter`, `coffeeCounter`, `barCounter`, `chilledCase`, `espressoMachine`, `filterBrewer`, `orangePress`, `snackOven`, `cupStacks`, `mosaicPanel`, `displayShelves`, `bookDisplay`, `menuBoard`, `queueRail`, `rimmedTable`, `sofa`, `hoodedStove`, `ceilingCassette`, `footTable`, `highTable`, `tubChair`, `sortingBins` |
+| Clipped, in the ground    | `clippedBush`                                                                                                                                                                                                                                                                                                                                  |
+| On a terrace              | `slatTable`, `wovenChair`, `patioHeater`, `glowBar`                                                                                                                                                                                                                                                                                            |
+| In a supermarket          | `longShelves`, `coolShelves`, `coolDoors`, `coolChest`, `fruitStand`, `breadStand`, `fishCounter`, `freshCounter`, `meatCounter`, `checkout`, `shoppingTrolley`, `trolleyRow`, `handBaskets`, `watchedWay`, `palletPile`, `aisleBoard`                                                                                                         |
+| In a hall of shops        | `shopFront`, `patchPanels`, `gridCeiling`, `glowBox`, `clothesRail`, `dressForm`                                                                                                                                                                                                                                                               |
+| In a hall of prayer       | `rowedCarpet`, `wallNiche`, `speakingSteps`, `frettedScreen`, `starRoundel`, `foldedPier`, `ringChandelier`, `bookRest`, `beadRow`                                                                                                                                                                                                             |
+| By a door of today        | `doormat`, `coolingBox`, `extinguisher`, `bendingPost`                                                                                                                                                                                                                                                                                         |
+| In every room of today    | `windowBlind`, `ceilingTruss`, `smokeDetector`, `domeCamera`, `radioPoint`, `ceilingGrille`, `hungProjector`, `wireDuct`, `airUnit`, `cardReader`, `wallSheet`, `wasteBin`                                                                                                                                                                     |
 
 Their parts, for things of your own:
 
-| Module | Parts |
-| --- | --- |
-| `geometry/props/studio-parts.js` | `draftingTable`, `frameEasel`, `backdropSweep`, `cameraBody`, `softLight` |
-| `geometry/props/workshop-parts.js` | `workBench`, `benchVice`, `columnDrill`, `bandSaw`, `kiln`, `throwingWheel` |
-| `geometry/props/exhibit-parts.js` | `plinth`, `vitrine`, `framedPicture`, `displayScreen`, `spotRail` |
-| `geometry/props/card-models.js` | `cardModel`: a model of a `house` or of a `quarter`, cut from card |
-| `geometry/props/court-lines.js` | `courtLines` |
-| `geometry/props/sport-parts.js` | `ballHoop`, `courtNet`, `wallBars`, `playTable`, `weightRack`, `pressBench`, `runningBelt` |
-| `geometry/props/gym-parts.js` | `pedalBike`, `pullTower`, `pileOfMats`, `wallMirror`, `wonCup` |
-| `geometry/props/gate-parts.js` | `armGate` |
-| `geometry/props/washroom-parts.js` | `lockers`, `changingBench`, `tapRow`, `showerRow`, `shoeRack` |
-| `geometry/props/restroom-parts.js` | `basinRow`, `closet`, `cubicles`, `wallDispenser` |
-| `geometry/props/planter-parts.js` | `planter`, `clippedPlant` |
-| `geometry/props/goods-shelves.js` | `shelfGoods`, `displayShelves` |
-| `geometry/props/laid-goods.js` | `layGoods`, `leaningBeds`, `iceBed`, `pallet` |
-| `geometry/props/cold-parts.js` | `coolWall`, `coolChest` |
-| `geometry/props/checkout-parts.js` | `beltCounter`, `laneSign`, `trolleys`, `handBaskets`, `watchedWay` |
-| `geometry/props/arcade-parts.js` | `shopFront`, `patchPanels`, `gridCeiling`, `glowBox`, `hungBoard` |
-| `geometry/props/clothes-parts.js` | `clothesRail`, `dressForm` |
-| `geometry/props/shop-parts.js` | `menuBoard`, `queueRail`, `footTable`, `tubChair`, `sortingBins`, `coffeeMachine` |
-| `geometry/props/cafe-parts.js` | `barCounter`, `chilledCase`, `cupStacks`, `rimmedTable`, `mosaicPanel`, `ceilingCassette` |
-| `geometry/props/bar-machines.js` | `filterBrewer`, `orangePress`, `snackOven` |
-| `geometry/props/sofa-parts.js` | `sofa` |
-| `geometry/props/tiled-stove.js` | `slabbed`, `hoodedStove` |
-| `geometry/props/terrace-parts.js` | `slatTable`, `patioHeater`, `glowBar` |
-| `geometry/props/devotion-parts.js` | `rowedCarpet`, `wallNiche`, `speakingSteps` |
-| `geometry/props/star-work.js` | `frettedScreen`, `starRoundel` |
-| `geometry/props/folded-pier.js` | `foldedPier` |
-| `geometry/props/ring-lights.js` | `ringChandelier` |
-| `geometry/props/reading-rest.js` | `bookRest`, `beadRow` |
-| `geometry/props/doorside-parts.js` | `doormat`, `coolingBox`, `extinguisher`, `bendingPost` |
-| `geometry/props/window-blind.js` | `windowBlind` |
-| `geometry/props/service-parts.js` | `ceilingTruss`, `ceilingHead`, `airGrille`, `wireDuct`, `airUnit`, `wasteBin` |
+| Module                             | Parts                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------ |
+| `geometry/props/studio-parts.js`   | `draftingTable`, `frameEasel`, `backdropSweep`, `cameraBody`, `softLight`                  |
+| `geometry/props/workshop-parts.js` | `workBench`, `benchVice`, `columnDrill`, `bandSaw`, `kiln`, `throwingWheel`                |
+| `geometry/props/exhibit-parts.js`  | `plinth`, `vitrine`, `framedPicture`, `displayScreen`, `spotRail`                          |
+| `geometry/props/card-models.js`    | `cardModel`: a model of a `house` or of a `quarter`, cut from card                         |
+| `geometry/props/court-lines.js`    | `courtLines`                                                                               |
+| `geometry/props/sport-parts.js`    | `ballHoop`, `courtNet`, `wallBars`, `playTable`, `weightRack`, `pressBench`, `runningBelt` |
+| `geometry/props/gym-parts.js`      | `pedalBike`, `pullTower`, `pileOfMats`, `wallMirror`, `wonCup`                             |
+| `geometry/props/gate-parts.js`     | `armGate`                                                                                  |
+| `geometry/props/washroom-parts.js` | `lockers`, `changingBench`, `tapRow`, `showerRow`, `shoeRack`                              |
+| `geometry/props/restroom-parts.js` | `basinRow`, `closet`, `cubicles`, `wallDispenser`                                          |
+| `geometry/props/planter-parts.js`  | `planter`, `clippedPlant`                                                                  |
+| `geometry/props/goods-shelves.js`  | `shelfGoods`, `displayShelves`                                                             |
+| `geometry/props/laid-goods.js`     | `layGoods`, `leaningBeds`, `iceBed`, `pallet`                                              |
+| `geometry/props/cold-parts.js`     | `coolWall`, `coolChest`                                                                    |
+| `geometry/props/checkout-parts.js` | `beltCounter`, `laneSign`, `trolleys`, `handBaskets`, `watchedWay`                         |
+| `geometry/props/arcade-parts.js`   | `shopFront`, `patchPanels`, `gridCeiling`, `glowBox`, `hungBoard`                          |
+| `geometry/props/clothes-parts.js`  | `clothesRail`, `dressForm`                                                                 |
+| `geometry/props/shop-parts.js`     | `menuBoard`, `queueRail`, `footTable`, `tubChair`, `sortingBins`, `coffeeMachine`          |
+| `geometry/props/cafe-parts.js`     | `barCounter`, `chilledCase`, `cupStacks`, `rimmedTable`, `mosaicPanel`, `ceilingCassette`  |
+| `geometry/props/bar-machines.js`   | `filterBrewer`, `orangePress`, `snackOven`                                                 |
+| `geometry/props/sofa-parts.js`     | `sofa`                                                                                     |
+| `geometry/props/tiled-stove.js`    | `slabbed`, `hoodedStove`                                                                   |
+| `geometry/props/terrace-parts.js`  | `slatTable`, `patioHeater`, `glowBar`                                                      |
+| `geometry/props/devotion-parts.js` | `rowedCarpet`, `wallNiche`, `speakingSteps`                                                |
+| `geometry/props/star-work.js`      | `frettedScreen`, `starRoundel`                                                             |
+| `geometry/props/folded-pier.js`    | `foldedPier`                                                                               |
+| `geometry/props/ring-lights.js`    | `ringChandelier`                                                                           |
+| `geometry/props/reading-rest.js`   | `bookRest`, `beadRow`                                                                      |
+| `geometry/props/doorside-parts.js` | `doormat`, `coolingBox`, `extinguisher`, `bendingPost`                                     |
+| `geometry/props/window-blind.js`   | `windowBlind`                                                                              |
+| `geometry/props/service-parts.js`  | `ceilingTruss`, `ceilingHead`, `airGrille`, `wireDuct`, `airUnit`, `wasteBin`              |
 
 A wall-mounted `extinguisher` can hang on its hook or behind glass. Give it `cabinet: true` for a `wallCase`, with `enamel` for the colour of its frame. The case fits the bottle and its handle. The sign stays above the case unless `sign: 0` leaves it off. `extinguisherRoom({ cabinet: true })` from `geometry/props/doorside-parts.js` gives the space to reserve from the wall and floor in metres.
 
@@ -940,162 +940,162 @@ A kind of yours whose first part has no `wide` and `deep` that are its whole flo
 
 ## The parts
 
-| Module | Parts |
-| --- | --- |
-| `geometry/props/furniture-parts.js` | `legs`, `trestles`, `backrest`, `armrests`, `cushion` |
-| `geometry/props/raised-rows.js` | `raisedRows` (`rowsPlan` tells its heights without drawing it) |
-| `geometry/props/hall-seat-parts.js` | `tipSeats`, `rowDesk` |
-| `geometry/props/writing-board.js` | `writingBoard` |
-| `geometry/props/notice-parts.js` | `noticeBoard` |
-| `geometry/props/drawn-sheet.js` | `drawnSheet` |
-| `geometry/props/canopy-parts.js` | `entranceCanopy` |
-| `geometry/props/plank-top.js` | `plankTop` |
-| `geometry/props/box-parts.js` | `boardBox`, `lid`, `lidHandle`, `ironBands` |
-| `geometry/props/door-leaf.js` | `plankLeaf` |
-| `geometry/props/hung-doors.js` | `doorCase`, `hungLeaf` |
-| `geometry/props/glazed-front.js` | `glazedFront` |
-| `geometry/props/stroke-letters.js` | `letterRow` |
-| `geometry/props/telling-parts.js` | `wayBoard`, `clockFace`, `pointsBoard` |
-| `geometry/props/facade-parts.js` | `downPipe`, `roofUnit`, `ventHood` |
-| `geometry/props/fire-stair.js` | `fireStair` |
-| `geometry/props/parcel-lockers.js` | `parcelLockers` |
-| `geometry/props/shade-parts.js` | `roundPavilion`, `shadeSail` |
-| `geometry/props/carried-bags.js` | `carriedBag`: a pack, a bag for sport, a bag of cloth by its measures |
-| `geometry/props/ball-parts.js` | `playBall`, `ballRack` |
-| `geometry/props/wall-fittings.js` | `radiatorBody`, `wallCase`, `wallBox`, `wallPlate` |
-| `geometry/props/tube-parts.js` | `tubeFrame`, `shellSeat`, `writingArm`, `sheetTop` |
-| `geometry/props/beam-seats.js` | `seatBeam` |
-| `geometry/props/desk-parts.js` | `panelEnds`, `steelCase`, `uprightShelving` |
-| `geometry/props/lab-parts.js` | `serviceShelf`, `serviceTaps`, `drawnCabinet`, `tubeRack`, `drenchShower` |
-| `geometry/props/optics-parts.js` | `holedSlab`, `stoutLegs`, `rodMount`, `microscopeBody` |
-| `geometry/props/sickroom-parts.js` | `paddedTop`, `curtainRail`, `standingScales`, `dripStand` |
-| `geometry/props/hall-parts.js` | `piercedWall`, `barrelSkylight`, `edgeRail` |
-| `geometry/props/round-stair.js` | `roundStair` (`stepOfRoundStair` tells how high its steps are) |
-| `geometry/props/house-plant.js` | `archingLeaves`, `hangingStems` |
-| `geometry/props/wall-creeper.js` | `wallCreeper` |
-| `geometry/props/screen-parts.js` | `flatScreen`, `keyPad`, `mouseOnPad`, `laptopBody`, `towerCase`, `deskTelephone`, `projectorBody`, `rollSheet` |
-| `geometry/props/electric-parts.js` | `lightCase`, `spotCan`, `cordShade`, `litSign` |
-| `geometry/props/casework-parts.js` | `doors`, `drawers` |
-| `geometry/props/shelf-parts.js` | `shelving`, `panelling`, `heldRail` |
-| `geometry/props/revolving-parts.js` | `doorDrum`, `revolvingWings`, and `drumWalls` for what stops a visitor |
-| `geometry/props/serving-parts.js` | `counterCase`, `sunkPans`, `glassGuard`, `trayRail`, `heatLamps` |
-| `geometry/props/paper-cup.js` | `cupSleeve`, `cupLid`, and `cupHeld` for where a hand takes such a cup |
-| `geometry/props/tray-parts.js` | `tray`, `cutlery`, `looseCutlery`, `trayTrolley` |
-| `geometry/props/kitchen-parts.js` | `legTable`, `stoveBody`, `burners`, `extractHood`, `sinkTop`, `wireShelving`, `uprightCabinet` |
-| `geometry/props/canteen-machine-parts.js` | `tiltKettle`, `steamOven`, `hoodWasher`, `drinksTap`, `airDuct`, `floorDrain` |
-| `geometry/props/cookware-parts.js` | `hookRail`, `knifeRack`, `choppingBoard`, `dishPile`, `glassRack`, `caddy`, `bottleRows`, `napkinBox`, `standingCard` |
-| `geometry/props/cleaning-parts.js` | `lidBin`, `foldedSign`, `mopBucket`, `barredCage` |
-| `geometry/props/room-divider-parts.js` | `lowWall` |
-| `geometry/props/meeting-parts.js` | `shapedTable`, `longBench`, `receptionFront`, `till` |
-| `geometry/props/strung-line.js` | `strungLine`: a slack line with places to hang bulbs, lanterns or flags on |
-| `geometry/props/hoop-parts.js` | `hangingHoop` |
-| `geometry/props/instrument-parts.js` | `instrumentCase`, `equipmentFrame`, `rackUnit`, `sliderDesk`, `armMicrophone` |
-| `geometry/props/electronics-parts.js` | `circuitBoard`, `solderStation`, `smallDrawers`, `magnifierLamp`, `wheeledRobot`, `multicopter` |
-| `geometry/props/machine-tool-parts.js` | `turningLathe`, `uprightMill`, `postGrinder` |
-| `geometry/props/lift-parts.js` | `liftFront`, `liftButtons` |
-| `geometry/props/woven-seat.js` | `wovenChair` |
-| `geometry/props/slat-parts.js` | `slatPanel` |
-| `geometry/props/pebble-bed.js` | `pebbleBed` |
-| `geometry/props/court-parts.js` | `drumSeat`, `brimBasin` |
-| `geometry/props/ceiling-parts.js` | `tileCeiling`, `boardCeiling` |
-| `geometry/props/bed-parts.js` | `bedstead`, `sling`, `bedding`, `bedroll` |
-| `geometry/props/vessel-parts.js` | `vessel` (from an outline), `staveBody`, `bail` |
-| `geometry/props/ware-parts.js` | `wickerBody`, `loopHandle`, `panHandle`, `afloat`, `stopper` |
-| `geometry/props/book-parts.js` | `book`, `bookRow`, `openBook`, `scroll`, `papers`, `quills` |
-| `geometry/props/chart-part.js` | `chart` |
-| `geometry/props/small-parts.js` | `loaf`, `cheese`, `candle`, `firewood` |
-| `geometry/props/round-food.js` | `roundFood` |
-| `geometry/props/cloth-parts.js` | `rug`, `heapedCloth`, `tableCloth` |
-| `geometry/props/sacking.js` | `foldedCloth`, `sack` |
-| `geometry/props/ornament-parts.js` | `sunburst`, `postBands`, `wheelToken`, `roundRelief`, `spreadWings` |
-| `geometry/props/light-parts.js` | `bracket`, `lanternBody`, `fireBasket`, `wick`, `branches` |
-| `geometry/props/fire-parts.js` | `splayedLegs`, `chain`, `coals`, `torchStave` |
-| `geometry/props/chain-heap.js` | `chainHeap` |
-| `geometry/props/pieced-blade.js` | `piecedBlade` (shards run together, frosted or spotted) |
-| `geometry/props/hearth-parts.js` | `stoneHearth`, `trunk` |
-| `geometry/props/ring-seat.js` | `ringSeat` |
-| `geometry/props/dressed-parts.js` | `dressed` (squared stone), `hewnSeat` |
-| `geometry/props/rock-parts.js` | `stone`, `ledgedStone`, `stones` (`strewn`, `heaped` or in a `ring`) |
-| `geometry/props/crag-part.js` | `crag` |
-| `geometry/props/growth-parts.js` | `bole`, `bough`, `root`, `rootPlate`, `stalk`, `cap` |
-| `geometry/props/moss-part.js` | `mossCushions` |
-| `geometry/props/silk-nest-part.js` | `silkNest` |
-| `geometry/props/ground-parts.js` | `sward`, `antNest`, `mudPile` |
-| `geometry/props/laid-stones.js` | `stoneLine`, `stoneVein`, `dryWall`: along a line, on the ground wherever it goes |
-| `geometry/props/line-parts.js` | `bentLimbs`, `slungThreads`: roots, withies and webs told by their lines alone |
-| `geometry/props/grasping-roots.js` | `graspingRoots`, `burntRemains`: roots that seize a place or a man, and a burnt body |
-| `geometry/props/beaten-way.js` | `beatenWay`, `wayRags`: the way an army has trodden, and what it has let fall |
-| `geometry/props/distant-figure.js` | `distantFigure`: one of a host, by the thousand |
-| `geometry/props/hoop-tent.js` | `hoopTent`: a round tent of hides, whole, burnt or fallen |
-| `geometry/props/plains-tents.js` | `feltTent` (a yurt) |
-| `geometry/props/bark-canoe.js` | `barkCanoe`: ashore, whole or stove in |
-| `geometry/towns/earthwork-parts.js` | `earthBank`, `craterRim`, `blastPit`, `dugTrench`, `holeMouth` |
-| `geometry/props/footing-parts.js` | `wallFeet`, `wornPaving` |
-| `geometry/towns/ship-bones.js` | `shipBones` |
-| `geometry/props/boarding-parts.js` | `gangplank`, `boardSteps` |
-| `geometry/props/leaf-parts.js` | `leafClump`, `palmFrond` |
-| `geometry/props/hanging-parts.js` | `hanging`, `flag`, `pole`, `polePair`, `curtainRod`, `postFrame`, `pegs` |
-| `geometry/props/rope-parts.js` | `rope`, `hangingRope`, `ropeCoil`, `net`, `netHeap`, `strayRopes`, `ropeTurns` |
-| `geometry/props/plait-parts.js` | `plait`, `wrap` |
-| `geometry/props/round-paint.js` | `roundPaint` |
-| `geometry/props/laid-cloth.js` | `laidCloth` |
-| `geometry/props/blanket-over.js` | `blanketOver` |
-| `geometry/props/hung-thing.js` | `hungThing` hangs any thing by any end |
-| `geometry/props/strap-part.js` | `strapThrough`, `rodThrough`: leather and metal through the places you tell |
-| `geometry/props/bound-cloth.js` | `boundCloth`, `cover` |
-| `geometry/props/standing-bones.js` | `standingBones` |
-| `geometry/props/ruined-seats.js` | `steppedDais`, `smashedThrone`, `ringInstrument`, `clawScores` |
-| `geometry/props/ragged-figure.js` | `raggedFigure` |
-| `geometry/props/held-captive.js` | `heldCaptive` |
-| `geometry/props/wind-drift.js` | `windDrift` |
-| `geometry/props/metal-dome.js` | `metalDome`, `wroughtCrown` |
-| `geometry/props/bone-parts.js` | `skull`, `beastSkull` |
-| `geometry/props/bone-throne.js` | `boneThrone` |
-| `geometry/props/skeleton-parts.js` | `longBone`, `ribcage`, `hipBones`, `limbBones`, `barbedSpine` |
-| `geometry/props/grave-parts.js` | `graveMound` |
-| `geometry/props/ruin-parts.js` | `brokenWall`, `houseShell`, `brokenColumn`, `fallenDrums`, `beamHeap` |
-| `geometry/props/tent-parts.js` | `ridgeCanvas`, `hideTent` |
-| `geometry/props/stall-parts.js` | `stallFrame`, `awning` |
-| `geometry/props/cookshop-parts.js` | `ridgeFrame`, `builtHearth`, `skewer` |
-| `geometry/props/flat-boat.js` | `flatBoat` |
-| `geometry/props/farmyard-parts.js` | `wellCurb`, `windlass`, `trough`, `bale`, `strewnStraw`, `plough` |
-| `geometry/props/shield-parts.js` | `shield` |
-| `geometry/props/spread.js` | `spread` sets any things out on a joint: in a `row`, `strewn`, `heaped` or in `courses`; `gone` leaves places empty |
-| `geometry/props/folding-parts.js` | `crossedLegs`, `slungCloth` |
-| `geometry/props/atelier-parts.js` | `toolBoard`, `planChest`, `cuttingSheet`, `pencilPot`, `paintKit`, `lightTable`, `armLamp` |
-| `geometry/props/print-parts.js` | `etchingPress`, `screenTable`, `dryingRack`, `widePrinter`, `laserCutter`, `enlarger` |
-| `geometry/props/textile-parts.js` | `floorLoom`, `tailorsForm`, `sewingMachine`, `clothRolls`, `yarnCones` |
-| `geometry/props/plaster-parts.js` | `plasterCast`: a head, a hand or solids to draw after |
-| `geometry/people/life-casts.js` | `lifeCast`: a head or a hand taken from life; `castsFromLife` for `defineKind` |
-| `geometry/props/writing-parts.js` | `clayTablet`, `rodBundle` |
-| `geometry/props/meal-parts.js` | `fish`, `roastFowl`, `slicedMeat`, `meatOnBone`, `drumstick`, `driedMeat`, `clayCrust`, `inside`, `meatFork` |
-| `geometry/props/game-parts.js` | `pitBoard`, `counters`, `card`, `cardSpill`, `knucklebone` |
-| `geometry/props/worn-parts.js` | `faceMask`, `woundBand`, `goredCap`, `dressing`, `soakedStain`, `brokenSkull` |
-| `geometry/props/easel-parts.js` | `easel`, `paintedBoard` |
-| `geometry/props/toy-parts.js` | `clothDoll`, `ragBeast` |
-| `geometry/props/flake-part.js` | `flake` |
-| `geometry/props/reaping-parts.js` | `sweptBlade`, `shaftPegs` |
-| `geometry/props/satchel-part.js` | `openSatchel` |
-| `geometry/props/carried-parts.js` | `clayBomb`, `breachingCharge`, `boneWhistle`, `eel`, `carriedChild`, `swaddledChild` |
-| `geometry/props/quiver-part.js` | `quiver` |
-| `geometry/props/painted-card.js` | `paintedCard`, `cardDeck`: with a sign by its name or a drawer of your own |
-| `geometry/props/waterskin-part.js` | `waterskin` |
-| `geometry/props/tassel-parts.js` | `tassel` |
-| `geometry/props/stretcher-parts.js` | `carryingPoles`, `underBlanket` |
-| `geometry/props/wall-hole.js` | `holeThrough` |
-| `geometry/props/litter-parts.js` | `woodLitter`: splinters, torn twigs and dry needles on the ground of a wood |
-| `geometry/props/plank-door.js` | `plankDoor`, `roundLight`: a door shut in its frame, and a round window with a metal rim |
-| `geometry/people/shrouded-figure.js` | `shroudedFigure`: one of the risen dead or a mourner, stooped in a torn shroud, its arms held out, for a crowd of copies |
-| `geometry/props/lashed-cover.js` | `lashedCover`: cloth over cargo, corded down, with a fringe |
-| `geometry/props/tiered-heap.js` | `tieredHeap`: fruit, shot or shellfish piled in rings, whole or split |
-| `geometry/props/broken-tiles.js` | `brokenTiles`: a floor heaved up and cracked, some of it gone |
-| `geometry/props/scales-part.js` | `pairOfScales`: a merchant's scales, which tip |
-| `geometry/props/stick-nest.js` | `stickNest`: a great bird's nest of sticks |
-| `geometry/props/hung-bark.js` | `hungBark`: strips of bark that hang from a bole |
-| `geometry/props/creeping-vine.js` | `creepingVine`: runners over the ground with their fruit; it gives back where its leaves stand |
-| `geometry/props/splintered-mass.js` | `splinteredMass`: what hangs in the air of a giant, a moon or a berg that burst |
-| `geometry/props/bone-arch.js` | `buildBoneArch`: a gate heaped of bones, by its `archLine`; `archSeat`: how a body, a vine or a carving lies on it; bones loose about its feet |
-| `geometry/props/bone-field.js` | `strewSplinters`, `strewBones`: bones and their splinters over a stretch of ground |
+| Module                                    | Parts                                                                                                                                          |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `geometry/props/furniture-parts.js`       | `legs`, `trestles`, `backrest`, `armrests`, `cushion`                                                                                          |
+| `geometry/props/raised-rows.js`           | `raisedRows` (`rowsPlan` tells its heights without drawing it)                                                                                 |
+| `geometry/props/hall-seat-parts.js`       | `tipSeats`, `rowDesk`                                                                                                                          |
+| `geometry/props/writing-board.js`         | `writingBoard`                                                                                                                                 |
+| `geometry/props/notice-parts.js`          | `noticeBoard`                                                                                                                                  |
+| `geometry/props/drawn-sheet.js`           | `drawnSheet`                                                                                                                                   |
+| `geometry/props/canopy-parts.js`          | `entranceCanopy`                                                                                                                               |
+| `geometry/props/plank-top.js`             | `plankTop`                                                                                                                                     |
+| `geometry/props/box-parts.js`             | `boardBox`, `lid`, `lidHandle`, `ironBands`                                                                                                    |
+| `geometry/props/door-leaf.js`             | `plankLeaf`                                                                                                                                    |
+| `geometry/props/hung-doors.js`            | `doorCase`, `hungLeaf`                                                                                                                         |
+| `geometry/props/glazed-front.js`          | `glazedFront`                                                                                                                                  |
+| `geometry/props/stroke-letters.js`        | `letterRow`                                                                                                                                    |
+| `geometry/props/telling-parts.js`         | `wayBoard`, `clockFace`, `pointsBoard`                                                                                                         |
+| `geometry/props/facade-parts.js`          | `downPipe`, `roofUnit`, `ventHood`                                                                                                             |
+| `geometry/props/fire-stair.js`            | `fireStair`                                                                                                                                    |
+| `geometry/props/parcel-lockers.js`        | `parcelLockers`                                                                                                                                |
+| `geometry/props/shade-parts.js`           | `roundPavilion`, `shadeSail`                                                                                                                   |
+| `geometry/props/carried-bags.js`          | `carriedBag`: a pack, a bag for sport, a bag of cloth by its measures                                                                          |
+| `geometry/props/ball-parts.js`            | `playBall`, `ballRack`                                                                                                                         |
+| `geometry/props/wall-fittings.js`         | `radiatorBody`, `wallCase`, `wallBox`, `wallPlate`                                                                                             |
+| `geometry/props/tube-parts.js`            | `tubeFrame`, `shellSeat`, `writingArm`, `sheetTop`                                                                                             |
+| `geometry/props/beam-seats.js`            | `seatBeam`                                                                                                                                     |
+| `geometry/props/desk-parts.js`            | `panelEnds`, `steelCase`, `uprightShelving`                                                                                                    |
+| `geometry/props/lab-parts.js`             | `serviceShelf`, `serviceTaps`, `drawnCabinet`, `tubeRack`, `drenchShower`                                                                      |
+| `geometry/props/optics-parts.js`          | `holedSlab`, `stoutLegs`, `rodMount`, `microscopeBody`                                                                                         |
+| `geometry/props/sickroom-parts.js`        | `paddedTop`, `curtainRail`, `standingScales`, `dripStand`                                                                                      |
+| `geometry/props/hall-parts.js`            | `piercedWall`, `barrelSkylight`, `edgeRail`                                                                                                    |
+| `geometry/props/round-stair.js`           | `roundStair` (`stepOfRoundStair` tells how high its steps are)                                                                                 |
+| `geometry/props/house-plant.js`           | `archingLeaves`, `hangingStems`                                                                                                                |
+| `geometry/props/wall-creeper.js`          | `wallCreeper`                                                                                                                                  |
+| `geometry/props/screen-parts.js`          | `flatScreen`, `keyPad`, `mouseOnPad`, `laptopBody`, `towerCase`, `deskTelephone`, `projectorBody`, `rollSheet`                                 |
+| `geometry/props/electric-parts.js`        | `lightCase`, `spotCan`, `cordShade`, `litSign`                                                                                                 |
+| `geometry/props/casework-parts.js`        | `doors`, `drawers`                                                                                                                             |
+| `geometry/props/shelf-parts.js`           | `shelving`, `panelling`, `heldRail`                                                                                                            |
+| `geometry/props/revolving-parts.js`       | `doorDrum`, `revolvingWings`, and `drumWalls` for what stops a visitor                                                                         |
+| `geometry/props/serving-parts.js`         | `counterCase`, `sunkPans`, `glassGuard`, `trayRail`, `heatLamps`                                                                               |
+| `geometry/props/paper-cup.js`             | `cupSleeve`, `cupLid`, and `cupHeld` for where a hand takes such a cup                                                                         |
+| `geometry/props/tray-parts.js`            | `tray`, `cutlery`, `looseCutlery`, `trayTrolley`                                                                                               |
+| `geometry/props/kitchen-parts.js`         | `legTable`, `stoveBody`, `burners`, `extractHood`, `sinkTop`, `wireShelving`, `uprightCabinet`                                                 |
+| `geometry/props/canteen-machine-parts.js` | `tiltKettle`, `steamOven`, `hoodWasher`, `drinksTap`, `airDuct`, `floorDrain`                                                                  |
+| `geometry/props/cookware-parts.js`        | `hookRail`, `knifeRack`, `choppingBoard`, `dishPile`, `glassRack`, `caddy`, `bottleRows`, `napkinBox`, `standingCard`                          |
+| `geometry/props/cleaning-parts.js`        | `lidBin`, `foldedSign`, `mopBucket`, `barredCage`                                                                                              |
+| `geometry/props/room-divider-parts.js`    | `lowWall`                                                                                                                                      |
+| `geometry/props/meeting-parts.js`         | `shapedTable`, `longBench`, `receptionFront`, `till`                                                                                           |
+| `geometry/props/strung-line.js`           | `strungLine`: a slack line with places to hang bulbs, lanterns or flags on                                                                     |
+| `geometry/props/hoop-parts.js`            | `hangingHoop`                                                                                                                                  |
+| `geometry/props/instrument-parts.js`      | `instrumentCase`, `equipmentFrame`, `rackUnit`, `sliderDesk`, `armMicrophone`                                                                  |
+| `geometry/props/electronics-parts.js`     | `circuitBoard`, `solderStation`, `smallDrawers`, `magnifierLamp`, `wheeledRobot`, `multicopter`                                                |
+| `geometry/props/machine-tool-parts.js`    | `turningLathe`, `uprightMill`, `postGrinder`                                                                                                   |
+| `geometry/props/lift-parts.js`            | `liftFront`, `liftButtons`                                                                                                                     |
+| `geometry/props/woven-seat.js`            | `wovenChair`                                                                                                                                   |
+| `geometry/props/slat-parts.js`            | `slatPanel`                                                                                                                                    |
+| `geometry/props/pebble-bed.js`            | `pebbleBed`                                                                                                                                    |
+| `geometry/props/court-parts.js`           | `drumSeat`, `brimBasin`                                                                                                                        |
+| `geometry/props/ceiling-parts.js`         | `tileCeiling`, `boardCeiling`                                                                                                                  |
+| `geometry/props/bed-parts.js`             | `bedstead`, `sling`, `bedding`, `bedroll`                                                                                                      |
+| `geometry/props/vessel-parts.js`          | `vessel` (from an outline), `staveBody`, `bail`                                                                                                |
+| `geometry/props/ware-parts.js`            | `wickerBody`, `loopHandle`, `panHandle`, `afloat`, `stopper`                                                                                   |
+| `geometry/props/book-parts.js`            | `book`, `bookRow`, `openBook`, `scroll`, `papers`, `quills`                                                                                    |
+| `geometry/props/chart-part.js`            | `chart`                                                                                                                                        |
+| `geometry/props/small-parts.js`           | `loaf`, `cheese`, `candle`, `firewood`                                                                                                         |
+| `geometry/props/round-food.js`            | `roundFood`                                                                                                                                    |
+| `geometry/props/cloth-parts.js`           | `rug`, `heapedCloth`, `tableCloth`                                                                                                             |
+| `geometry/props/sacking.js`               | `foldedCloth`, `sack`                                                                                                                          |
+| `geometry/props/ornament-parts.js`        | `sunburst`, `postBands`, `wheelToken`, `roundRelief`, `spreadWings`                                                                            |
+| `geometry/props/light-parts.js`           | `bracket`, `lanternBody`, `fireBasket`, `wick`, `branches`                                                                                     |
+| `geometry/props/fire-parts.js`            | `splayedLegs`, `chain`, `coals`, `torchStave`                                                                                                  |
+| `geometry/props/chain-heap.js`            | `chainHeap`                                                                                                                                    |
+| `geometry/props/pieced-blade.js`          | `piecedBlade` (shards run together, frosted or spotted)                                                                                        |
+| `geometry/props/hearth-parts.js`          | `stoneHearth`, `trunk`                                                                                                                         |
+| `geometry/props/ring-seat.js`             | `ringSeat`                                                                                                                                     |
+| `geometry/props/dressed-parts.js`         | `dressed` (squared stone), `hewnSeat`                                                                                                          |
+| `geometry/props/rock-parts.js`            | `stone`, `ledgedStone`, `stones` (`strewn`, `heaped` or in a `ring`)                                                                           |
+| `geometry/props/crag-part.js`             | `crag`                                                                                                                                         |
+| `geometry/props/growth-parts.js`          | `bole`, `bough`, `root`, `rootPlate`, `stalk`, `cap`                                                                                           |
+| `geometry/props/moss-part.js`             | `mossCushions`                                                                                                                                 |
+| `geometry/props/silk-nest-part.js`        | `silkNest`                                                                                                                                     |
+| `geometry/props/ground-parts.js`          | `sward`, `antNest`, `mudPile`                                                                                                                  |
+| `geometry/props/laid-stones.js`           | `stoneLine`, `stoneVein`, `dryWall`: along a line, on the ground wherever it goes                                                              |
+| `geometry/props/line-parts.js`            | `bentLimbs`, `slungThreads`: roots, withies and webs told by their lines alone                                                                 |
+| `geometry/props/grasping-roots.js`        | `graspingRoots`, `burntRemains`: roots that seize a place or a man, and a burnt body                                                           |
+| `geometry/props/beaten-way.js`            | `beatenWay`, `wayRags`: the way an army has trodden, and what it has let fall                                                                  |
+| `geometry/props/distant-figure.js`        | `distantFigure`: one of a host, by the thousand                                                                                                |
+| `geometry/props/hoop-tent.js`             | `hoopTent`: a round tent of hides, whole, burnt or fallen                                                                                      |
+| `geometry/props/plains-tents.js`          | `feltTent` (a yurt)                                                                                                                            |
+| `geometry/props/bark-canoe.js`            | `barkCanoe`: ashore, whole or stove in                                                                                                         |
+| `geometry/towns/earthwork-parts.js`       | `earthBank`, `craterRim`, `blastPit`, `dugTrench`, `holeMouth`                                                                                 |
+| `geometry/props/footing-parts.js`         | `wallFeet`, `wornPaving`                                                                                                                       |
+| `geometry/towns/ship-bones.js`            | `shipBones`                                                                                                                                    |
+| `geometry/props/boarding-parts.js`        | `gangplank`, `boardSteps`                                                                                                                      |
+| `geometry/props/leaf-parts.js`            | `leafClump`, `palmFrond`                                                                                                                       |
+| `geometry/props/hanging-parts.js`         | `hanging`, `flag`, `pole`, `polePair`, `curtainRod`, `postFrame`, `pegs`                                                                       |
+| `geometry/props/rope-parts.js`            | `rope`, `hangingRope`, `ropeCoil`, `net`, `netHeap`, `strayRopes`, `ropeTurns`                                                                 |
+| `geometry/props/plait-parts.js`           | `plait`, `wrap`                                                                                                                                |
+| `geometry/props/round-paint.js`           | `roundPaint`                                                                                                                                   |
+| `geometry/props/laid-cloth.js`            | `laidCloth`                                                                                                                                    |
+| `geometry/props/blanket-over.js`          | `blanketOver`                                                                                                                                  |
+| `geometry/props/hung-thing.js`            | `hungThing` hangs any thing by any end                                                                                                         |
+| `geometry/props/strap-part.js`            | `strapThrough`, `rodThrough`: leather and metal through the places you tell                                                                    |
+| `geometry/props/bound-cloth.js`           | `boundCloth`, `cover`                                                                                                                          |
+| `geometry/props/standing-bones.js`        | `standingBones`                                                                                                                                |
+| `geometry/props/ruined-seats.js`          | `steppedDais`, `smashedThrone`, `ringInstrument`, `clawScores`                                                                                 |
+| `geometry/props/ragged-figure.js`         | `raggedFigure`                                                                                                                                 |
+| `geometry/props/held-captive.js`          | `heldCaptive`                                                                                                                                  |
+| `geometry/props/wind-drift.js`            | `windDrift`                                                                                                                                    |
+| `geometry/props/metal-dome.js`            | `metalDome`, `wroughtCrown`                                                                                                                    |
+| `geometry/props/bone-parts.js`            | `skull`, `beastSkull`                                                                                                                          |
+| `geometry/props/bone-throne.js`           | `boneThrone`                                                                                                                                   |
+| `geometry/props/skeleton-parts.js`        | `longBone`, `ribcage`, `hipBones`, `limbBones`, `barbedSpine`                                                                                  |
+| `geometry/props/grave-parts.js`           | `graveMound`                                                                                                                                   |
+| `geometry/props/ruin-parts.js`            | `brokenWall`, `houseShell`, `brokenColumn`, `fallenDrums`, `beamHeap`                                                                          |
+| `geometry/props/tent-parts.js`            | `ridgeCanvas`, `hideTent`                                                                                                                      |
+| `geometry/props/stall-parts.js`           | `stallFrame`, `awning`                                                                                                                         |
+| `geometry/props/cookshop-parts.js`        | `ridgeFrame`, `builtHearth`, `skewer`                                                                                                          |
+| `geometry/props/flat-boat.js`             | `flatBoat`                                                                                                                                     |
+| `geometry/props/farmyard-parts.js`        | `wellCurb`, `windlass`, `trough`, `bale`, `strewnStraw`, `plough`                                                                              |
+| `geometry/props/shield-parts.js`          | `shield`                                                                                                                                       |
+| `geometry/props/spread.js`                | `spread` sets any things out on a joint: in a `row`, `strewn`, `heaped` or in `courses`; `gone` leaves places empty                            |
+| `geometry/props/folding-parts.js`         | `crossedLegs`, `slungCloth`                                                                                                                    |
+| `geometry/props/atelier-parts.js`         | `toolBoard`, `planChest`, `cuttingSheet`, `pencilPot`, `paintKit`, `lightTable`, `armLamp`                                                     |
+| `geometry/props/print-parts.js`           | `etchingPress`, `screenTable`, `dryingRack`, `widePrinter`, `laserCutter`, `enlarger`                                                          |
+| `geometry/props/textile-parts.js`         | `floorLoom`, `tailorsForm`, `sewingMachine`, `clothRolls`, `yarnCones`                                                                         |
+| `geometry/props/plaster-parts.js`         | `plasterCast`: a head, a hand or solids to draw after                                                                                          |
+| `geometry/people/life-casts.js`           | `lifeCast`: a head or a hand taken from life; `castsFromLife` for `defineKind`                                                                 |
+| `geometry/props/writing-parts.js`         | `clayTablet`, `rodBundle`                                                                                                                      |
+| `geometry/props/meal-parts.js`            | `fish`, `roastFowl`, `slicedMeat`, `meatOnBone`, `drumstick`, `driedMeat`, `clayCrust`, `inside`, `meatFork`                                   |
+| `geometry/props/game-parts.js`            | `pitBoard`, `counters`, `card`, `cardSpill`, `knucklebone`                                                                                     |
+| `geometry/props/worn-parts.js`            | `faceMask`, `woundBand`, `goredCap`, `dressing`, `soakedStain`, `brokenSkull`                                                                  |
+| `geometry/props/easel-parts.js`           | `easel`, `paintedBoard`                                                                                                                        |
+| `geometry/props/toy-parts.js`             | `clothDoll`, `ragBeast`                                                                                                                        |
+| `geometry/props/flake-part.js`            | `flake`                                                                                                                                        |
+| `geometry/props/reaping-parts.js`         | `sweptBlade`, `shaftPegs`                                                                                                                      |
+| `geometry/props/satchel-part.js`          | `openSatchel`                                                                                                                                  |
+| `geometry/props/carried-parts.js`         | `clayBomb`, `breachingCharge`, `boneWhistle`, `eel`, `carriedChild`, `swaddledChild`                                                           |
+| `geometry/props/quiver-part.js`           | `quiver`                                                                                                                                       |
+| `geometry/props/painted-card.js`          | `paintedCard`, `cardDeck`: with a sign by its name or a drawer of your own                                                                     |
+| `geometry/props/waterskin-part.js`        | `waterskin`                                                                                                                                    |
+| `geometry/props/tassel-parts.js`          | `tassel`                                                                                                                                       |
+| `geometry/props/stretcher-parts.js`       | `carryingPoles`, `underBlanket`                                                                                                                |
+| `geometry/props/wall-hole.js`             | `holeThrough`                                                                                                                                  |
+| `geometry/props/litter-parts.js`          | `woodLitter`: splinters, torn twigs and dry needles on the ground of a wood                                                                    |
+| `geometry/props/plank-door.js`            | `plankDoor`, `roundLight`: a door shut in its frame, and a round window with a metal rim                                                       |
+| `geometry/people/shrouded-figure.js`      | `shroudedFigure`: one of the risen dead or a mourner, stooped in a torn shroud, its arms held out, for a crowd of copies                       |
+| `geometry/props/lashed-cover.js`          | `lashedCover`: cloth over cargo, corded down, with a fringe                                                                                    |
+| `geometry/props/tiered-heap.js`           | `tieredHeap`: fruit, shot or shellfish piled in rings, whole or split                                                                          |
+| `geometry/props/broken-tiles.js`          | `brokenTiles`: a floor heaved up and cracked, some of it gone                                                                                  |
+| `geometry/props/scales-part.js`           | `pairOfScales`: a merchant's scales, which tip                                                                                                 |
+| `geometry/props/stick-nest.js`            | `stickNest`: a great bird's nest of sticks                                                                                                     |
+| `geometry/props/hung-bark.js`             | `hungBark`: strips of bark that hang from a bole                                                                                               |
+| `geometry/props/creeping-vine.js`         | `creepingVine`: runners over the ground with their fruit; it gives back where its leaves stand                                                 |
+| `geometry/props/splintered-mass.js`       | `splinteredMass`: what hangs in the air of a giant, a moon or a berg that burst                                                                |
+| `geometry/props/bone-arch.js`             | `buildBoneArch`: a gate heaped of bones, by its `archLine`; `archSeat`: how a body, a vine or a carving lies on it; bones loose about its feet |
+| `geometry/props/bone-field.js`            | `strewSplinters`, `strewBones`: bones and their splinters over a stretch of ground                                                             |
 
 `buildThing` brings every recipe with it. A module of a page's first load takes `buildFrom(recipes, into, name, options)` (`geometry/props/barrel-kind.js`) with only the recipes it needs: the house kit its `BARREL`, the builders of towns and camps the short list `STREET` (`geometry/props/street-kinds.js`: casks, crates, a stall and its goods, sacks, tents, a cookfire, a brazier). `standFrom(recipes, kit, name, options)` (`geometry/props/stand-from.js`) is `standOnGround` with such a list. The rest is fetched with the first place that has any.
 

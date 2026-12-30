@@ -344,6 +344,36 @@ layFlushLamps(faces, { places: [[1.5, 3], [4.5, 3]], y: 2.6 });
 
 **Gives back:** The height its letters have. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
 
+## A long front with recesses and projections, told by its rhythm
+
+`bayedOutline` of `geometry/premises/wall-bays.js` ([Parts](part.md)). Bays in the walls of a house: stretches that stand back or stand out, cut into an outline by where they are along each wall, so that a long front is told by its rhythm and not corner by corner. What each bay's wall is like is told by its middle, as every row of a plan's `fronts`. Worker-safe.
+
+```js
+import { bayedOutline } from 'roamwright/geometry/premises/wall-bays.js';
+import { LOOKS } from 'roamwright/rendering/materials/bright-materials.js';
+
+const { outline, bays } = bayedOutline([[0, 0], [0, 9], [40, 9], [40, 0]], [
+  { side: 1, from: 8, to: 11.4, deep: 0.6, look: 'boarded' }, // the wall from the second corner to the third, 8 to 11.4 m along it, 60 cm back
+  { side: 1, from: 20, to: 24, deep: -0.8, look: 'porch' }, // and one that stands out
+]);
+const fronts = bays.map(({ near, look }) => ({ near, ...LOOKS[look] }));
+```
+
+**Gives back:** The outline with their corners in it, and the rows with `near`, the middle of each one's wall. **Shown by:** [bilkent/dorms/shell.js](../../examples/bilkent/dorms/shell.js), [bilkent/dorms/single.js](../../examples/bilkent/dorms/single.js).
+
+## A low curved roof over a hall, a school, a dormitory or a station
+
+`layBarrelRoof` of `geometry/premises/barrel-roof.js` ([Parts](part.md)). A roof that goes over a house from one long side to the other, its ends closed over the walls: a low vault of sheets. Told in a plan as `roof: { kind: 'barrel', rise: 1.6, eave: 0.8 }` (docs/walk-in-buildings.md); over each four-sided piece of the top storey it runs along the longer side, or the way it is told. Worker-safe.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { layBarrelRoof } from 'roamwright/geometry/premises/barrel-roof.js';
+
+const faces = new CityFaces();
+faces.use(SURFACE.metal, [0.05, 0.05, 0.05], 0.3);
+layBarrelRoof(faces, [[0, 0], [0, 9], [30, 9], [30, 0]], { top: 12, rise: 1.4, eave: 0.7, ends: { surface: SURFACE.render, colour: [0.7, 0.7, 0.68] } });
+```
+
 ## A minaret, a bell tower or a clock tower of today beside a house
 
 `layCladTower` of `geometry/premises/clad-tower.js` ([Parts](part.md)). A slim tower of today beside a house, clad in slabs: square with its corners cut, narrowing in stages, with narrow slots that are lit at night, small box balconies on its four sides and a tall pointed cap. A minaret, the bell tower of a church, the clock or stair tower of a school. An old one of many sides, in a builder's stone, is `slenderTower` (geometry/towns/slender-tower.js). Told in `around` as `towers`. Worker-safe.
@@ -468,7 +498,7 @@ const { faces } = buildOutside(readBuilding(plan));
 
 ## A roof with a gable at both ends over a school, a hall or a shed, of tiles or of sheet with seams
 
-`gabledRoof` of `geometry/premises/gabled-roof.js` ([Parts](part.md)). A roof with two slopes and a gable at each end, over a long plain part of a building: a school, a hall, a barn, a shed. Its ridge runs the longer way; it may be of sheet with raised seams, each of its slopes in a colour of its own. Worker-safe.
+`gabledRoof` of `geometry/premises/gabled-roof.js` ([Parts](part.md)). A roof with two slopes and a gable at each end, over a long plain part of a building: a school, a hall, a barn, a shed. Its ridge runs the longer way unless told otherwise; it may be of sheet with raised seams, each of its slopes in a colour of its own. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -1027,6 +1057,16 @@ const building = readBuilding({
 
 - `geometry/premises/off-walls.js`: What a plan sets down with its back to a wall stands before it and not in it: a plan tells the middle of a bench, and how far the bench reaches behind that middle is the bench's own.
 
+## The head of a stair or a lift, a tank room or a shaft on a roof
+
+`layRoofHouses` of `geometry/premises/roof-houses.js` ([Parts](part.md)). What stands up through the roof of a large house: the heads of its stairs and lifts, tank rooms, vents built of the wall's own stuff, with a few small panes. Told in a plan as `roof: { houses: [{ at: [12, 4], wide: 4, deep: 3, high: 3.2, panes: [2, 2] }] }` (docs/walk-in-buildings.md). Worker-safe.
+
+```js
+import { layRoofHouses } from 'roamwright/geometry/premises/roof-houses.js';
+
+layRoofHouses(faces, [{ at: [12, 4], wide: 4, deep: 3, high: 3.2, panes: [2, 2], colour: 0xf0eee8 }], { top: 18, wall: { surface: 'render', colour: 0xd8d0c0 } });
+```
+
 ## The land made to come up to every door of a house, and paths that begin at its steps
 
 `doorsOut` of `geometry/premises/doors-out.js` ([Parts](part.md)). The doors of a building that lead out onto the land, where they stand in the world, and the ground before them. Worker-safe.
@@ -1232,6 +1272,18 @@ const faces = new CityFaces();
 faces.place(wallFrame([0, 0], [12, 0], 0).frame);
 buildShutDoor(faces, { u0: 5, u1: 6.8, v0: 0, v1: 2.2 }, { thick: 0.35, leaves: 2, look: { frame: 0xe9e7e0 } });
 ```
+
+## The span across a vault or a ridge, even one turned across the shorter side
+
+`roofSpan` of `geometry/premises/roof-span.js` ([Parts](part.md)). Which way a roof runs over four corners. Both its slopes and the ground a visitor finds on them start at the same wall.
+
+```js
+import { roofSpan } from 'roamwright/geometry/premises/roof-span.js';
+
+const { wide } = roofSpan([[0, 0], [0, 6], [14, 6], [14, 0]], [0, 1]); // 14 metres across the ridge
+```
+
+**Gives back:** The same corners beginning with an eave, its length and the distance to the other eave.
 
 ## The switches, sockets, blinds, radiators, signs and detectors of every room of a house, without naming their places
 
