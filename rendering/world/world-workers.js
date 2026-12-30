@@ -18,9 +18,8 @@ import { createPool, PHONE_WORN_MS, workerCapacity } from '../../runtime/workers
 import { workerImports } from '../../runtime/workers/worker-imports.js';
 
 // Each worker reads the world's ground for itself, and a browser gives one page and all its workers together four gigabytes for what scripts hold: with fourteen of them, on a Mac of
-// fifteen cores, a campus of a thousand houses broke the page before it stood. And more of them bring no world sooner: the page's own thread is the
-// slowest, so that with eight of them the campus stood as soon as with six and cost all cores together a tenth more.
-const MOST_WORKERS = 6;
+// fifteen cores, a campus of a thousand houses broke the page before it stood.
+const MOST_WORKERS = 8;
 
 // Where the page's import map has the engine's folder, for a world's own worker that names its modules as the page does.
 function engineByName() {
