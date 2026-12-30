@@ -12,6 +12,19 @@ import { createPlaceAddresses } from '../runtime/pages/place-addresses.js';
 
 const [SN, SL] = plans.map(readBuilding);
 
+test('the tiled ridge of SN runs north to south and the longer ridge of SL runs across it', () => {
+  for (const { roof, name } of [SN, SL]) {
+    assert.equal(roof.kind, 'pitched');
+    assert.equal(roof.surface, 'pantiles');
+    const [wing] = roof.parts;
+    const span = axis => {
+      const values = wing.map(point => point[axis]);
+      return Math.max(...values) - Math.min(...values);
+    };
+    assert.ok(name === 'SN' ? span(1) > span(0) : span(0) > span(1), name);
+  }
+});
+
 function fitted(building, name, storey = 0) {
   const room = building.storeys[storey].rooms.find(each => each.name === name),
     cell = building.cells.find(each => each.rooms.includes(room)),
