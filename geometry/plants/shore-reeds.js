@@ -282,7 +282,10 @@ export function marshBeds(rows, { waterLevel, noise, shape = {} }) {
 /**
  * Patchy beds following a mapped waterline, thinning towards both ends.
  * @example
- * const reeds = mappedReeds([[0,0], [40,0], [40,20], [0,20]], [{ x: 10, z: 0, radius: 8 }]);
+ * ```js
+ * import { mappedReeds } from 'roamwright/geometry/plants/shore-reeds.js';
+ * const reeds = mappedReeds([[0, 0], [40, 0], [40, 20], [0, 20]], [{ x: 10, z: 0, radius: 8 }]);
+ * ```
  * @param {number[][]} shore Water polygon, in metres.
  * @param {{x:number,z:number,radius:number,every?:number}[]} beds Each bed's centre, radius and spacing along the shore.
  * @param {object} [options]

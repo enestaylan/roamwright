@@ -84,7 +84,10 @@ export function buildCourtGroups(faces, groups, heightAt = () => 0) {
  * @param {object} [options.terrace] Optional `places` from `terracePlaces`, centre `at` and options of `buildPoolTerrace`.
  * @returns {{walls:object[],solids:object[],meshes:object}} Batched faces, obstacles and mesh panels for fences and nets.
  * @example
- * const ground = buildSportsGround({ groups: [courtGroup({ outlines: [[[0,0],[32,0],[32,18],[0,18]]] })] });
+ * ```js
+ * import { buildSportsGround, courtGroup } from 'roamwright/geometry/towns/court-group.js';
+ * const ground = buildSportsGround({ groups: [courtGroup({ outlines: [[[0, 0], [32, 0], [32, 18], [0, 18]]] })] });
+ * ```
  */
 export function buildSportsGround({ groups = [], roofs = [], heightAt = () => 0, at, terrace }) {
   const faces = new CityFaces(),

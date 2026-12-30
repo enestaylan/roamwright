@@ -266,10 +266,13 @@ function layBays({ ways, bay, isStrip = false, isDirected = false, points, lanes
  * @param {number} [out=5.2] Depth of the bays on the left. A negative depth puts them on the right.
  * @returns {number[][]} Four corners in order for carPark or a paved border.
  */
-export function parkingStrip([ax, az], [bx, bz], out = 5.2) {
-  const long = Math.hypot(bx - ax, bz - az),
-    [nx, nz] = [((bz - az) / long) * out, (-(bx - ax) / long) * out];
+export function parkingStrip(a, b, out = 5.2) {
+  const [ax, az] = a,
+    [bx, bz] = b,
+    long = Math.hypot(bx - ax, bz - az);
   if (!long) throw new RangeError('A parking strip needs distinct ends');
+  const nx = ((bz - az) / long) * out,
+    nz = (-(bx - ax) / long) * out;
   return [
     [ax, az],
     [bx, bz],
