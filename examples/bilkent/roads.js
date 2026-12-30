@@ -14,7 +14,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
-import { BEDS, COMMITTEE_PARK, MARKET_PARK, PARKING } from './data/map.js';
+import { ARTS_PARK, BEDS, COMMITTEE_PARK, MARKET_PARK, PARKING } from './data/map.js';
 import { STOPS } from './stops.js';
 import { BAYS_FIT } from './data/worked.js';
 import { LIBRARY_BAYS, ROUND_ROADS, roadSheet, campusRoute } from './outskirts.js';
@@ -56,6 +56,16 @@ const KEPT = readMapLine(
   ),
   isKept = ({ x, z }) => KEPT.some(([kx, kz]) => Math.hypot(kx - x, kz - z) < 1);
 function markingsOf(lot, isFree) {
+  // The approach comes in north of the middle. Cars turn west at the end, with the path between that row and the others (south-middle/56, 64).
+  if (lot === ARTS_PARK)
+    return {
+      aisles: [
+        { line: readMapLine('53.3,349.1 78.3,349.1'), width: 4.7 },
+        { line: readMapLine('51.6,349.3 51.6,354.3'), width: 4.7 },
+      ],
+      bay: [2.5, 4.85],
+      wear: 0.22,
+    };
   if (lot === COMMITTEE_PARK) return { parallel: true, colour: YELLOW };
   if (lot !== MARKET_PARK) return {};
   // Cars face the bank on the north and east edges. Keep the turn in from the road clear (north/26).
@@ -140,7 +150,9 @@ const isInBay = (x, z) =>
     return Math.abs(dx * wx + dz * wz) < CAR[0] + 0.2 && Math.abs(dz * wx - dx * wz) < CAR[1] + 0.25;
   });
 const between = [];
-for (const { x, z, way, directed } of BAYS) {
+for (const { x, z, way, directed, lot } of BAYS) {
+  // The north and west edges at the arts faculties have their own barberry, birches and clusters of globes.
+  if (PARKING[lot] === ARTS_PARK && way[1] <= 0) continue;
   if (directed || (!isNear([x, z], 420) && !isWhole([x, z]))) continue;
   const at = [x + way[0] * NOSE + way[1] * 1.25, z + way[1] * NOSE - way[0] * 1.25];
   if (between.some(other => Math.hypot(other[0] - at[0], other[1] - at[1]) < EVERY)) continue;
