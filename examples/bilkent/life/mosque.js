@@ -9,6 +9,7 @@ import { inRows } from 'roamwright/motion/towns/place-spots.js';
 import { SEASON, menAtPrayer } from './season.js';
 
 const MEN = menAtPrayer(SEASON),
+  IMAM = ['imam'],
   SCARVED = ['headscarf', 'headscarf and trousers', 'lecturer in a scarf'];
 
 // The world's sun rises at six and sets at eighteen: the prayers of the day of the year on which it does here.
@@ -32,7 +33,7 @@ const SERVICE = gatheringHours([10.5], { long: 1.1 }),
  * @type {object[]}
  */
 export const IN_MOSQUE = [
-  { room: 'hall', looks: ['imam'], stays: [{ spots: [{ x: 0, z: 10 * ROWS, yaw: 0 }], rest: 'heels', rite: PRAYING }], minutes: [20, 30], hours: PRAYED },
+  { room: 'hall', looks: IMAM, stays: [{ spots: [{ x: 0, z: 10 * ROWS, yaw: 0 }], rest: 'heels', rite: PRAYING }], minutes: [20, 30], hours: PRAYED },
   {
     ...{ room: 'hall', looks: MEN, many: 64, minutes: [15, 35], hours: FEW_BETWEEN },
     stays: inRows({ x: 0, z: 9 * ROWS, wide: 21, rows: 6, deep: ROWS, fills: 0.7, rest: 'heels', at: { read: 1, listen: 3 }, rite: PRAYING, seed: 4 }),
@@ -51,7 +52,8 @@ export const IN_MOSQUE = [
   { room: 'west room', does: QUIET, many: 5, minutes: [15, 50], hours: EVENING },
   { room: 'west office', does: 'work', many: 2, hours: OFFICE },
   { room: 'east office', does: 'work', many: 2, hours: OFFICE },
-  { does: 'pass', many: 7 },
+  // The straight aisle between the tree beds meets the deep reveal squarely, for every group crossing the court.
+  ...[[IMAM, 0], [MEN, 0], [[], 7]].map(([looks, many]) => ({ room: 'court', does: 'pass', looks, many, along: [[[0, -46], [0, -31]]] })),
   { storey: 1, room: 'east seminar', does: 'lecture', share: 0.6, hours: [[13.4, 0], [13.6, 1], [15, 1], [15.1, 0], [18.8, 0], [19, 0.6], [20.4, 0.6], [20.5, 0]] },
   { storey: 1, room: 'landing', does: 'wait', share: 0.5 },
 ]; // prettier-ignore
