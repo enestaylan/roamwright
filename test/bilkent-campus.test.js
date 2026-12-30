@@ -18,7 +18,7 @@ import { PAGES } from '../examples/bilkent/pages.js';
 import { addressSlug, createPlaceAddresses } from '../runtime/pages/place-addresses.js';
 import { groups, places, spots, views } from '../examples/bilkent/place.js';
 import { STATUE } from '../examples/bilkent/square.js';
-import { ROUNDED } from '../examples/bilkent/things.js';
+import { FLOODS, ROUNDED } from '../examples/bilkent/things.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
@@ -135,12 +135,52 @@ test('the square lies at nought, the terraces over it, and one stands on the gro
     if (insidePolygon(points, x, z)) assert.ok(Math.abs(campus.heightAt(x, z) - y) < 1, `${name}: ${campus.heightAt(x, z)}`);
   }
   assert.equal(campus.heightAt(-28, 14), 0);
-  const { x, z } = spots['statue-man'];
+  const { x, z, free } = spots['statue-man'];
+  assert.ok(x < STATUE.x && free >= 2.1);
+  assert.equal(campus.surfaceAt(x, z + 1), 'setts');
+  assert.equal(campus.surfaceAt(x, z + 1.3), 'granite');
   for (const [a, b] of [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.5], [0, -0.7]]) assert.equal(campus.heightAt(x + a, z + b), 0); // prettier-ignore
   for (const { name, eye, fly } of views) {
     const inside = HOUSES.find(({ line }) => insidePolygon(readMapLine(line), eye[0], eye[2]));
     assert.ok(fly || !inside, `${name} is seen from inside ${inside?.name}`);
   }
+});
+
+test('the steps rise between two grass fans with pale ribs, curved kerbs and a level pool rim', () => {
+  const { x, y, z } = STATUE;
+  for (const [at, up] of [
+    [25.8, 0],
+    [26.08, 0.16],
+    [26.43, 0.32],
+    [26.8, y],
+    [z, y],
+  ]) {
+    assert.equal(campus.heightAt(x, at), up);
+    assert.equal(campus.growsAt(x, at), false);
+  }
+  for (const side of [-1, 1]) {
+    for (const [d, at] of [
+      [2.4, 26.7],
+      [2.4, 27.7],
+      [2.45, 28.67],
+      [1.3, 29.05],
+    ]) {
+      const on = x + side * d;
+      assert.ok(campus.growsAt(on, at, 0.04), `lawn at ${on}, ${at}`);
+      assert.ok(Math.abs(campus.heightAt(on, at) - 0.4) < 0.02);
+    }
+    const rib = x + side * 2.4;
+    assert.equal(campus.surfaceAt(rib, 27.29 + side * 0.05), 'granite');
+    assert.equal(campus.growsAt(rib, 27.29 + side * 0.05), false);
+    assert.equal(campus.heightAt(x + side * 4, 27.8), 0.47);
+    assert.equal(campus.surfaceAt(x + side * 4.5, 27.5), 'setts');
+    assert.ok(Math.abs(campus.heightAt(x + side * 1.4, 29.9) - 0.42) < 1e-5);
+  }
+  for (const {
+    at: [a, , b],
+  } of FLOODS)
+    assert.ok(Math.abs(campus.heightAt(a, b) - y) < 0.08);
+  assert.equal(campus.surfaceAt(x, 31), 'tile');
 });
 
 // The graduate at each of his places, and the students about him: where each of them stands.
@@ -162,6 +202,10 @@ test('the graduate and his students stand on paving, both feet, wherever he is m
         [0, -0.3],
       ]) {
         const ground = campus.surfaceAt(x + a, z + b);
+        if (name === 'statue-man') {
+          assert.equal(ground, 'setts');
+          assert.equal(campus.heightAt(x + a, z + b), 0);
+        }
         if (!['setts', 'flags', 'granite'].includes(ground)) off.push(`${name}: ${ground} at ${(x + a).toFixed(1)}, ${(z + b).toFixed(1)}`);
         if (Math.abs(campus.heightAt(x + a, z + b) - campus.heightAt(x, z)) > 0.1)
           off.push(`${name}: a step at ${x.toFixed(1)}, ${z.toFixed(1)}`);
