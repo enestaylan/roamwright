@@ -5,7 +5,7 @@
  * @module
  */
 
-import { tileSeed } from 'roamwright/geometry/builder/city-surface.js';
+import { GLOSS, tileSeed } from 'roamwright/geometry/builder/city-surface.js';
 import { hallBays } from 'roamwright/geometry/premises/open-hall.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 import { lowerShops, upperShops } from './shops.js';
@@ -22,7 +22,7 @@ const BRIDGE = 98,
 export const escalators = [32.25, 37.75].map(z => ({
   area: [BRIDGE - 8.5, z - 0.7, BRIDGE, z + 0.7],
   up: '+x',
-  moving: { lanes: 1, step: 0x424344, stripe: 0x777775, color: 0xaba9a3, glass: 0xcdcccc, hand: 0x202023 },
+  moving: { lanes: 1, step: 0x777267, stripe: 0x777775, color: 0xaba9a3, glass: 0xcdcccc, hand: 0x202023 },
 }));
 
 // Inside/42. The pale panel sits inside a dark hoop. The two narrow feet
@@ -54,7 +54,7 @@ const iron = 0x242426,
       thick: plate,
       tiers: [],
       bars: false,
-      color: 0xdbd4c5,
+      color: 0x897447,
       y: 2.32,
       places: face(rim + plate / 2),
     },
@@ -87,8 +87,8 @@ const lantern = {
   foot: 5.96,
   eye: 1.22,
   rise: 2.72,
-  barrel: { long: 54, every: 6, bars: 3, glass: 0xcbddea },
-  lining: PAINT,
+  barrel: { long: 54, every: 6, bars: 3, glass: 0x84a9d2 },
+  lining: { ...PAINT, colour: 0x90969d },
   beams: { ...PAINT, colour: 0xf2f1ec, broad: 0.19 },
   steel: { colour: 0xadb2b7 },
   roof: { colour: 0xb6bec4 },
@@ -104,8 +104,9 @@ const piers = Array.from({ length: 11 }, (_, i) => 35.25 + 6 * i),
     ]),
     round: true,
     wide: 0.68,
-    surface: 'steel',
-    colour: 0xada496,
+    surface: 'metal',
+    seed: GLOSS,
+    colour: 0xffe6be,
     wear: 0.12,
     joints: { every, colour: 0x514a43, high: 0.018 },
   }),
@@ -143,11 +144,12 @@ const piers = Array.from({ length: 11 }, (_, i) => 35.25 + 6 * i),
       })),
     ],
   },
+  border = 0x817e76,
   walk = {
     ...TILE,
     inlays: [
       ...[25.75, 28.25, 41.75, 44.25].map(z => ({
-        colour: SLATE,
+        colour: border,
         wide: 0.5,
         line: [
           [22, z],
@@ -155,7 +157,7 @@ const piers = Array.from({ length: 11 }, (_, i) => 35.25 + 6 * i),
         ],
       })),
       ...[32, 50, 68, 86, 98].map(x => ({
-        colour: SLATE,
+        colour: border,
         wide: 0.5,
         line: [
           [x, 24],
@@ -228,14 +230,14 @@ const cornice = (name, things) => ({
 const gallery = {
   inset: rectangleCorners(65, 35, 66, 12, 0),
   parts: [
-    { name: 'well', over: 'hall', lantern, wall: { ...PAINT, fascia }, ceiling: PAINT, lamps: null },
+    { name: 'well', over: 'hall', lantern, wall: { ...PAINT, colour: 0xaca48d, fascia }, ceiling: PAINT, lamps: null },
     {
       name: 'gallery',
       things: [...upperShops.west.fronts, ...upperShops.east.fronts, ...upperShops.things],
       sides: { well: 'open' },
       columns: columns(2.46),
       floor: walk,
-      wall: { ...PAINT, fascia: { ...fascia, vents: true } },
+      wall: { ...PAINT, colour: 0xbac5ca, fascia: { ...fascia, vents: true } },
       ceiling: PAINT,
       lamps: spots,
     },

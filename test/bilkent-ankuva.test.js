@@ -206,6 +206,26 @@ test('both walks lead through each shopfront and on to the stairs and bank machi
   assert.deepEqual(blocked, []);
 });
 
+test('both jeweller’s boards sit on the fitted shop front with their lettering towards the gallery', () => {
+  const building = readBuilding(plan),
+    room = building.rooms.find(room => room.name === 'northLights'),
+    cell = building.cells.find(cell => cell.rooms.includes(room)),
+    { fits } = fitRoom(building, room, buildCell(building, cell).floors.get(room.id), { detail: 1, isMarked: true });
+  // The fitter can move a shop front off the wall. Measure after that move.
+  const { builders, marks } = fits.find(fit => fit.marks.some(mark => mark.name === 'shopSign')),
+    depth = ({ from, to }, surface) =>
+      builders[surface].positions.subarray(3 * from[surface], 3 * to[surface]).filter((_, i) => i % 3 === 2),
+    front = marks.find(mark => mark.name === 'shopFront' && mark.told.name?.text === 'BİLKENT KUYUMCULUK'),
+    face = Math.max(...depth(front, 'metal')),
+    boards = marks.filter(mark => mark.name === 'shopSign' && mark.told.lines[0].text === 'KUYUMCU');
+  assert.equal(boards.length, 2);
+  for (const board of boards) {
+    assert.ok(Math.abs(Math.min(...depth(board, 'wood')) - face) < 0.001);
+    const letters = depth(board, 'cloth');
+    assert.ok(letters.length && Math.min(...letters) > face + 0.01);
+  }
+});
+
 test('the chemist stocks medicines, the two cases flank the jeweller’s door and diners have seats where they eat', () => {
   const building = readBuilding(plan);
   const furnish = name => {

@@ -14,6 +14,9 @@ const DARK = 0x301e20,
   PALE = 0xf3e7d2,
   tile = colour => ({ surface: 'tile', colour }),
   wood = colour => ({ surface: 'wood', colour }),
+  // The shop front stands clear of the wall line by half its depth and a 2 cm gap.
+  frontDepth = 0.14,
+  boardBack = 24 + frontDepth + 0.02,
   jeweller = {
     name: 'jeweller',
     wide: 10,
@@ -24,7 +27,7 @@ const DARK = 0x301e20,
     letters: { high: 0.155, fit: 2.26, color: PALE },
     lit: 0xffefc9,
     floor: tile(0xe3dbcb),
-    front: { color: DARK, each: 2 },
+    front: { color: DARK, each: 2, deep: frontDepth },
     use: [
       { thing: 'shopCounter', against: 'back', along: 0.5, off: 1.25, told: { wide: 2.5, color: DARK, of: 'wood' } },
       ...['left', 'right'].map(against => ({
@@ -43,25 +46,10 @@ const DARK = 0x301e20,
         {
           thing: 'jewelCounter',
           wide: 3.73,
+          panel: 0x250f07,
           places: [
             [24.12, 23.48],
             [29.88, 23.48],
-          ],
-        },
-        {
-          thing: 'shopSign',
-          wide: 3.62,
-          high: 0.66,
-          frame: 0.052,
-          frameColor: DARK,
-          of: 'wood',
-          color: PALE,
-          ink: 0x79583c,
-          lines: [{ text: 'KUYUMCU', high: 0.38 }],
-          y: 2.85,
-          places: [
-            [23.94, 24.07],
-            [30.06, 24.07],
           ],
         },
       ],
@@ -212,7 +200,28 @@ const across = { from: 22, to: 108, deep: 14.5, height: UPPER, dress: { front: 3
 
 /** Fronts on the walk side of each shop. The nearest pair of bins stands against the rail. */
 export const upperShops = {
-  north,
+  north: {
+    ...north,
+    fronts: [
+      ...north.fronts,
+      {
+        thing: 'shopSign',
+        wide: 3.62,
+        high: 0.66,
+        frame: 0.052,
+        frameColor: DARK,
+        of: 'wood',
+        color: 0xd4ba9c,
+        ink: 0x79583c,
+        lines: [{ text: 'KUYUMCU', high: 0.38 }],
+        y: 2.85,
+        places: [
+          [23.94, boardBack],
+          [30.06, boardBack],
+        ],
+      },
+    ],
+  },
   south,
   west,
   east,

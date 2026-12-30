@@ -12,10 +12,10 @@ const NAVY = 0x23354e,
   CHALK = 0xeee8df,
   IRON = 0x363238,
   CHERRY = 0x753933,
-  MAPLE = 0xcbb68f,
+  MAPLE = 0xa99a70,
   EAST = Math.PI / 2,
   LID = 3.5,
-  ceiling = { high: LID, surface: 'paint', colour: 0xe4ded1 },
+  ceiling = { high: LID, surface: 'paint', colour: 0xdaccac },
   panels = { size: [1.16, 0.56], every: 3.6, colour: 0xfff6ee, power: 0.92 },
   carpet = { surface: 'cloth', colour: 0x3b3945, wear: 0.32 };
 
@@ -100,7 +100,17 @@ const bowling = {
       const first = 2 * i + 1,
         [home, away] = scores[i];
       return [
-        { thing: 'bowlingPair', places: [[x, back + deep / 2]], first, text: 'Rollhouse', seed: 128 + i, high: LID, ...standingPins[i] },
+        {
+          thing: 'bowlingPair',
+          places: [[x, back + deep / 2]],
+          first,
+          maple: MAPLE,
+          gutter: 0xa1a6ae,
+          text: 'Rollhouse',
+          seed: 128 + i,
+          high: LID,
+          ...standingPins[i],
+        },
         { thing: 'ballReturn', places: [[x, edge - 1.25]], y: deck, count: [6, 5, 7, 4, 8][i % 5], seed: i + 5 },
         {
           thing: 'pointsBoard',
