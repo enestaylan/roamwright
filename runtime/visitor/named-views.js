@@ -102,6 +102,8 @@ export function viewInAddress(host = globalThis) {
  * @param {HTMLElement | null} [options.canvas=null] What the visitor presses to take the camera.
  * @param {Partial<typeof VIEW_DRIFT>} [options.drift] Changes to {@link VIEW_DRIFT}.
  * @param {(view: object) => void} [options.onView] Told of each view that is gone to.
+ * @param {(at: { x: number, y: number, z: number }) => Promise<void> | null} [options.readyBefore] Has what is made only near the camera made round a view before it is shown (`world.readyBefore`): the
+ *   last one stays for that moment.
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {{ views: object[], now: () => object | null, standAt: (view: object) => { eye: number[], look: number[] }, open: () => void, go: (name: string | number) => boolean, take: () => void,
  *   leave: () => void, press: (event: KeyboardEvent) => boolean, update: (seconds: number) => boolean, dispose: () => void }} `standAt` tells where a view stands and
@@ -120,6 +122,7 @@ export function createNamedViews({
   canvas = null,
   drift: changes = {},
   onView = () => {},
+  readyBefore = () => null,
   host = globalThis,
 }) {
   checkViews('createNamedViews', views);
@@ -129,6 +132,8 @@ export function createNamedViews({
     from = { x: 0, y: 0, z: 0 },
     to = { x: 0, y: 0, z: 0 };
   let now = null,
+    next = null, // the view that waits for what is made round it
+    isOpen = false, // at first all of it stands behind the loading
     clock = 0;
 
   const lay = ([x, up, z], level, out) => Object.assign(out, { x, y: (level ?? groundAt(x, z)) + up, z });
@@ -154,6 +159,14 @@ export function createNamedViews({
   function go(which) {
     const view = typeof which === 'number' ? views[which] : views.find(({ name }) => name === which);
     if (!view) return false;
+    const ready = isOpen ? readyBefore(lay(view.eye, view.level, {})) : null;
+    next = view;
+    if (ready) void ready.then(() => next === view && show(view));
+    else show(view);
+    return true;
+  }
+  function show(view) {
+    next = null;
     visitor?.end();
     now = view;
     clock = 0;
@@ -165,7 +178,6 @@ export function createNamedViews({
     rainAs(view.rain);
     onView(view);
     if (view.begins) take();
-    return true;
   }
   const standAt = ({ eye, look, level }) => {
     const heightOf = point => Object.values(lay(point, level, {}));
@@ -174,6 +186,10 @@ export function createNamedViews({
   const named = () => viewInAddress(host);
   // The visit begins in the air, a little over where a walker's eyes would be, unless its first view says `fly: false`.
   function open() {
+    begin();
+    isOpen = true;
+  }
+  function begin() {
     if (go(named())) return;
     go(0);
     if (!now || !visitor) return; // it began by itself, or nobody is here to set off
@@ -183,6 +199,7 @@ export function createNamedViews({
     visitor.begin(isAloft);
   }
   function leave() {
+    next = null;
     if (!now) return;
     now = null;
     setAngle(usual);

@@ -110,6 +110,18 @@ attachWorker({ port: self, jobs: { double: ({ value }) => value * 2 } });
 
 **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-1580/worker.js](../../examples/istanbul-1580/worker.js).
 
+## A worker that does not hold for good what a few jobs needed once
+
+`heldWhileAsked` of `runtime/workers/held-while.js` ([Matter and motion](matter.md)). A thing that is costly to work out and large to hold, for as long as somebody goes on asking for it: jobs that come one after another share it, and a while after the last of them it is let go. It is worked out again for whoever asks later.
+
+```js
+import { heldWhileAsked } from 'roamwright/runtime/workers/held-while.js';
+
+const sheet = heldWhileAsked(() => new Float32Array(1 << 20));
+sheet().length; // worked out
+sheet().length; // there still
+```
+
 ## One long piece of work that several ask for and nobody has to finish
 
 `createWithdrawableTask` of `runtime/workers/withdrawable-task.js` ([Matter and motion](matter.md)). One long piece of work shared by everybody who asks for it while it runs, which can be called off when nobody wants it any more.

@@ -221,6 +221,21 @@ const cells = cutBuilderCells(builder, 60); // a set of arrays for each square o
 
 **Gives back:** One set of arrays to each cell that holds anything.
 
+## A wide surface of many small faces that weighs less on the card
+
+`sharedCorners` of `geometry/builder/shared-corners.js` ([Matter and motion](matter.md)). The corners of a surface's faces, each once: where faces of one stuff lie side by side they meet in the same corners, and the card then holds, and moves, less than half of them. What is drawn is the same to the last bit, for only corners that are alike in everything are taken as one.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { sharedCorners } from 'roamwright/geometry/builder/shared-corners.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+
+const faces = new CityFaces(); // … with what is built into it
+scene.add(cityMesh(sharedCorners(faces.parts()), material));
+```
+
+**Gives back:** The same with every corner once and an `index`, as `cityMesh` takes it; `faces` counts what it did.
+
 ## Copies with no tint drawn by the program of tinted ones
 
 `whiteInstanceColor` of `geometry/builder/instance-color.js` ([Matter and motion](matter.md)). The colours of instances: a white one for a batch that has none of its own.

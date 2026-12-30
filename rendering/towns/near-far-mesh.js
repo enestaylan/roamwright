@@ -18,7 +18,9 @@
  * @need bicycles, market carts or hydrants that are fine near by and cost little from afar
  * @module
  */
-import { Vector3 } from 'three';
+import { Box3, Sphere, Vector3 } from 'three';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
+import { overFrames } from '../../runtime/frames/in-steps.js';
 import { cityMesh } from './city-mesh.js';
 
 const PER_FACE = 6; // corners in the index
@@ -28,23 +30,67 @@ const PER_FACE = 6; // corners in the index
  * @param {import('three').Material} material One of the town's own (`createCityMaterial`).
  * @param {object} [o]
  * @param {number} [o.reach=26] Metres from the eye within which any of them being near has them all drawn in full. At that distance a bicycle's wheel is some forty pixels high.
+ * @param {ReturnType<import('../../motion/visitor/world-comers.js').createWorldComers>} [o.comers] Who has those in full built as somebody comes near, where the square is built with `isLater` (`world.comers`).
  * @returns {import('three').Mesh} The mesh; each eye that draws it goes by its own distance, and its shadow is always that of the plain ones.
  */
-export function nearFarMesh({ faces, plain, shared, fine }, material, { reach = 26 } = {}) {
+export function nearFarMesh({ faces, plain, shared, fine, inFull }, material, { reach = 26, comers = null } = {}) {
   const mesh = cityMesh(faces, material);
   if (!plain) return mesh;
   const { geometry } = mesh,
-    eye = new Vector3(),
     [far, near] = [
       [0, plain + shared],
       [plain, faces.faces - plain],
     ].map(stretch => stretch.map(count => count * PER_FACE)),
-    isNear = () => fine.some(({ x, y, z }) => Math.hypot(x - eye.x, y - eye.y, z - eye.z) < reach);
+    isNear = nearEye(mesh, fine, reach);
+  let full = inFull ? null : mesh; // where those in full are
   geometry.setDrawRange(...far);
-  mesh.onBeforeRender = (_renderer, _scene, camera) => {
-    mesh.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld));
-    geometry.setDrawRange(...(isNear() ? near : far));
-  };
+  mesh.onBeforeRender = (_renderer, _scene, camera) => geometry.setDrawRange(...(full && isNear(camera) ? near : far));
   mesh.onBeforeShadow = () => geometry.setDrawRange(...far);
+  if (inFull && comers)
+    comers.add([
+      {
+        ...ballAbout(fine),
+        reach: () => reach,
+        make: async () => (await overFrames(inFull())).parts(),
+        stand(parts) {
+          full = fullMesh(parts, material, isNear);
+          mesh.add(full);
+          return {
+            show() {}, // (each eye that draws it sees for itself)
+            letGo() {
+              full.removeFromParent();
+              full.geometry.dispose();
+              full = null;
+            },
+          };
+        },
+      },
+    ]);
+  return mesh;
+}
+
+// Whether an eye is near any of the things.
+function nearEye(mesh, things, reach) {
+  const eye = new Vector3();
+  return camera => {
+    mesh.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld));
+    return things.some(({ x, y, z }) => Math.hypot(x - eye.x, y - eye.y, z - eye.z) < reach);
+  };
+}
+
+function ballAbout(things) {
+  const box = new Box3().setFromPoints(things.map(({ x, y, z }) => new Vector3(x, y, z))),
+    { center, radius } = box.getBoundingSphere(new Sphere());
+  return { x: center.x, y: center.y, z: center.z, radius };
+}
+
+// Those in full by themselves: drawn for an eye that is near, and never in a shadow, which is the plain ones'.
+function fullMesh(parts, material, isNear) {
+  const mesh = cityMesh(parts, material),
+    { geometry } = mesh,
+    whole = geometry.index.count;
+  cardOnly(geometry, { isOwn: true });
+  mesh.castShadow = false;
+  mesh.onBeforeRender = (_renderer, _scene, camera) => geometry.setDrawRange(0, isNear(camera) ? whole : 0);
   return mesh;
 }

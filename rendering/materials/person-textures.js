@@ -12,6 +12,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { onCardOnly } from '../gpu/textures.js';
 import { MARKS } from '../../geometry/people/face-marks.js';
 import { CHARTS, GRAIN, skinPixels } from '../../math/people/skin-textures.js';
 
@@ -45,7 +46,7 @@ function skinTexture(what, across, up, wrap) {
   texture.colorSpace = THREE.NoColorSpace;
   const fill = pixels => {
     texture.image.data = pixels;
-    texture.needsUpdate = true;
+    onCardOnly(texture).needsUpdate = true;
   };
   if (painter) painting.push(painter(what).then(fill, () => fill(skinPixels(what))));
   else fill(skinPixels(what));
