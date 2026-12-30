@@ -332,7 +332,11 @@ const { declarations } = skinPatternShader({ colour: [0.1, 0.2, 0.4], spacing: 0
 import * as THREE from 'three';
 import { createPiercedSheet } from 'roamwright/rendering/materials/pierced-sheet.js';
 
-const plate = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), createPiercedSheet({ color: 0xe8e6de, hole: 0.008, pitch: 0.012 }));
+const panel = new THREE.PlaneGeometry(1, 1);
+const enamel = { color: 0xe8e6de, hole: 0.008, pitch: 0.012 };
+const outside = new THREE.Mesh(panel, createPiercedSheet(enamel));
+// The same paint under an awning. Only the light arriving indirectly is dimmer.
+const sheltered = new THREE.Mesh(panel, createPiercedSheet({ ...enamel, sky: [0.55, 0.6, 0.65] }));
 ```
 
 **Gives back:** Seen from both sides. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).

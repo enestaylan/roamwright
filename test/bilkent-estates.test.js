@@ -70,3 +70,15 @@ test('the country beyond the campus is told whole, and nothing grows by itself o
     middle = points => [0, 1].map(axis => points.reduce((sum, at) => sum + at[axis], 0) / points.length);
   for (const [x, z] of [...openPlaces().map(middle), ...ROUND_ROADS.map(({ line }) => line[0])]) assert.equal(inside(x, z, 'green'), false);
 });
+
+test('nobody hangs washing out in Bilkent', async () => {
+  const { estateHouses } = await import('../examples/bilkent/estates/houses.js'),
+    { houseLook } = await import('../geometry/towns/city-building.js');
+  for (const { style, ...house } of estateHouses())
+    assert.ok(!houseLook({ ...house, height: house.storeys * 3, style }).style.balconies?.things?.washing, style.like);
+  const { readdirSync, readFileSync } = await import('node:fs'),
+    world = new URL('../examples/bilkent/', import.meta.url),
+    files = readdirSync(world, { recursive: true }).filter(name => name.endsWith('.js') && !/node_modules|photos/.test(name));
+  for (const name of files)
+    assert.doesNotMatch(readFileSync(new URL(name, world), 'utf8'), /clothesLine|\bwashing: (?!false)[\d.[{]|'washing'/, name);
+});
