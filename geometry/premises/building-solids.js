@@ -318,8 +318,7 @@ export function buildingSolids(building) {
     }
     const top = storey.y + storey.height,
       over = storeys[storey.index + 1],
-      isPitched = roof.kind !== 'flat' && !over;
-    const pitches = isPitched ? roof.parts : [];
+      pitches = roof.hasPitches && !over ? roof.parts : [];
     for (const piece of pitches) pitchedSolids(piece, roof, top, add);
     for (const points of pitches.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), openTop(storey, over)))
       add({ points, y0: top - SLAB, y1: top, floor: true });

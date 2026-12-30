@@ -69,7 +69,7 @@ export function buildOutside(building, { closed = false } = {}) {
     painted = new CityFaces({ panes: true }),
     panes = [],
     last = storeys.length - 1,
-    hasPitches = ['pitched', 'gabled', 'barrel'].includes(roof.kind),
+    { hasPitches } = roof,
     isSloped = roof.kind === 'sloped',
     // a wall ends at the underside of the slope over it
     underRoof = (x, z) => {

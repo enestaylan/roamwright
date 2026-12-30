@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { buildFoldedRoof } from '../geometry/premises/folded-roof.js';
 
 const outline = [[0, 0], [0, 30], [18, 30], [18, 0]], // prettier-ignore
@@ -20,6 +22,18 @@ function facesOf(faces) {
 }
 const area = ([[ax, , az], [bx, , bz], [cx, , cz], [dx, , dz]]) =>
   (Math.abs((bx - ax) * (cz - az) - (cx - ax) * (bz - az)) + Math.abs((cx - bx) * (dz - bz) - (dx - bx) * (cz - bz))) / 2;
+
+test('a folded sheet leaves the flat slab over the hall', () => {
+  const hall = readBuilding({
+      name: 'Hall',
+      outline,
+      roof: { kind: 'folded', ridge: roof.ridge, slope: roof.slope },
+      storeys: [{ height: 7, rooms: { name: 'hall', doors: [{ at: [9, 0] }] } }],
+    }),
+    upper = buildingSolids(hall).filter(({ floor, y1 }) => floor && y1 > 0);
+  assert.equal(hall.roof.hasPitches, false);
+  assert.ok(upper.length && upper.every(({ y1 }) => y1 === 7));
+});
 
 test('a folded roof falls from its ridge to eaves as deep as told', () => {
   const faces = new CityFaces(),

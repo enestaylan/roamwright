@@ -77,7 +77,7 @@ export function houseServices(building, told = {}, beside = []) {
     seen = { doors: 0 },
     bareSides = bare.map(point => nearestSide(outline, point).side),
     isBare = ({ from, to }) => bareSides.includes(nearestSide(outline, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]).side),
-    eave = ['pitched', 'gabled', 'barrel'].includes(roof.kind) ? roof.eave * 0.85 : 0,
+    eave = roof.hasPitches ? roof.eave * 0.85 : 0,
     found = { pipes: [], boxes: [], units: [], hoods: [] };
   // A place can override the row's coordinates and level, as in furnishRows.
   for (const { thing, places = [{}], x, z, y = 0 } of beside)

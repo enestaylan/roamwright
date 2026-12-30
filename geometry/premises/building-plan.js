@@ -62,9 +62,12 @@ export function readBuilding(plan) {
     stuffOf = (part, told) => (told === null ? null : { ...ROOM_STYLE[part], ...style[part], ...told }),
     outline = cleanOutline(plan.outline),
     isSloped = roof.kind === 'sloped',
+    hasPitches = ['pitched', 'gabled', 'barrel'].includes(roof.kind),
     // over the storey that is on top
     over = {
-      ...{ ...ROOF, ...roof },
+      ...ROOF,
+      ...roof,
+      hasPitches,
       ...(roof.parts === 'wings' && { parts: wingsOf(cleanOutline(plan.storeys.at(-1).outline ?? plan.outline), { least: roof.least }) }),
       ...(isSloped && readSlopes(roof, who)),
     };
@@ -139,8 +142,7 @@ export function readBuilding(plan) {
     const over = storeys[i + 1]?.rooms.flatMap(room => room.parts) ?? [];
     for (const room of storey.rooms) {
       room.rooflights = readRoofLights(room.told.rooflights, room, over);
-      if (room.rooflights.length && ['pitched', 'gabled', 'barrel'].includes(roof.kind) && !storeys[i + 1])
-        throw new TypeError(`${room.where}: a roof light is for a flat roof`);
+      if (room.rooflights.length && hasPitches && !storeys[i + 1]) throw new TypeError(`${room.where}: a roof light is for a flat roof`);
     }
   });
   // Keep the order of a span's corners: the two slopes may have different colours.
