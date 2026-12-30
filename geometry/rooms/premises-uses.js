@@ -407,7 +407,7 @@ export const PREMISES_USES = {
     { thing: 'softLight', against: 'back', along: 0.95, off: 0.1, least: 30 },
     { thing: 'tubChair', against: 'right', along: 0.7, least: 30 },
     { thing: 'tubChair', against: 'right', along: 0.85, least: 30 },
-    { thing: 'layMat', along: [0.45, 0.42], told: { color: 0x4a3436, wide: 2.6, deep: 2 }, least: 30 },
+    { thing: 'layMat', along: [0.45, 0.42], told: { colors: [0x4a3436], wide: 2.6, deep: 2 }, least: 30 },
     // boards of felt on the walls, for the echo
     ...['left', 'right', 'back'].map(against => ({
       ...{ against, every: 1.3, flat: true, off: 0, up: 1.3 },
