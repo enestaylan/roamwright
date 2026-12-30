@@ -13,7 +13,8 @@
  * @module
  */
 import { TAU, sstep } from '../../math/numbers/scalar.js';
-import { clusterMapPoints, sightFraction } from '../../runtime/maps/map-view.js';
+import { sightFraction } from '../../math/plane/map-window.js';
+import { clusterMapPoints } from '../../runtime/maps/map-view.js';
 import { DEFAULT_MAP_FONT, drawMapGlyph } from './map-glyphs.js';
 import { paintFloor } from './map-floor.js';
 import { drawMapNote, drawMapScaleBar } from './map-furniture.js';

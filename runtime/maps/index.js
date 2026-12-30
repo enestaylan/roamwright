@@ -10,7 +10,6 @@ export {
   rectUnionOutline,
   sheetMaxZoom,
   sheetMinZoom,
-  sightFraction,
 } from './map-view.js';
 export {
   CLUSTER_ZOOM_STEP,

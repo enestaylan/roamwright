@@ -5,7 +5,7 @@
  */
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 import { roadsideFences } from 'roamwright/geometry/towns/roadside-fences.js';
-import { LAID } from '../data/furniture.js';
+import { isSoil } from '../ground.js';
 import { ROUND_ROADS } from '../outskirts.js';
 
 const bend = read('1188,-1274 1205,-1253 1212,-1237 1222,-1208 1203,-1195 1176,-1240 1176,-1259'),
@@ -54,7 +54,7 @@ export function officeRailings({ heightAt, surfaceAt }) {
     piece: 38,
     far: { bar: 0.56, post: 5.3, heads: 'plain' },
     heightAt,
-    isOpen: (x, z) => !LAID.includes(surfaceAt(x, z)),
+    isOpen: (x, z) => isSoil(surfaceAt(x, z)),
   });
 }
 

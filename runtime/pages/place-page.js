@@ -15,7 +15,7 @@
  * @level page
  * @need a page for each place of a world, for readers and for search engines
  */
-import { sightFraction } from '../maps/map-view.js';
+import { sightFraction } from '../../math/plane/map-window.js';
 import { escapeHtml } from './html-text.js';
 import { breadcrumbs, describePage, pageHead } from './page-head.js';
 import { PLACE_FOLDER, wholeName } from './place-addresses.js';

@@ -27,23 +27,6 @@ export function clampViewCenter(center, viewSpan, origin, size) {
 }
 
 /**
- * How far along a ray from the centre of a map a sight can be marked without crossing its rim.
- * A point on the sheet stays where it is. For example, `sightFraction(500, 200, 250, 150)` gives 0.5.
- *
- * @param {number} dx Horizontal offset of the sight from the centre.
- * @param {number} dy Vertical offset, in the same units.
- * @param {number} halfWidth Half the usable width, inside the margin.
- * @param {number} halfHeight Half the usable height.
- * @param {boolean} [round=false] Whether the rim is an ellipse.
- * @returns {number} The fraction to multiply both offsets by.
- */
-export function sightFraction(dx, dy, halfWidth, halfHeight, round = false) {
-  const x = Math.abs(dx) / halfWidth,
-    y = Math.abs(dy) / halfHeight;
-  return 1 / Math.max(1, round ? Math.hypot(x, y) : Math.max(x, y));
-}
-
-/**
  * Computes a map sheet's transform (`k`, `x0`, `z0`, `w`, `h`, `u`, `mini`) in place on `out`,
  * returning the clamped centre `[mx, mz]`. When `whole` is true the entire sheet fits inside
  * the canvas at zoom 1; otherwise the shorter canvas side fills edge to edge at zoom 1.
