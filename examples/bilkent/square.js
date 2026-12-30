@@ -7,6 +7,7 @@ import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { bentOutline } from 'roamwright/math/plane/curve.js';
 import { WATERS } from './data/map.js';
+import { CHEEK, LAWNS, TREADS } from './data/statue-ground.js';
 import { LEVELS } from './levels.js';
 
 /** Where the statue stands: the middle of its plinth, metres. */
@@ -65,18 +66,8 @@ export function squareAreas() {
     ...apse(),
   ];
 }
-// From the pool looking north, the low granite wall turns in to meet each cheek.
-// Metres from the centre line, then campus z. The pale stone between the lawns
-// follows the radial joints and the slight turn of the pool (south-middle 22, 24, 97 and 109).
-const CHEEK =
-    '1.48,25.95 1.9,25.895 2.32,25.84 2.74,25.785 3.17,25.73 3.45,26.06 3.7,26.46 3.91,26.89 4.05,27.32 4.14,27.75 4.18,28.18 4.18,28.75',
-  LAWNS = [
-    '1.11,27.58 1.19,26.69 1.81,26.54 1.81,26.2 3.03,26.07 3.22,26.31 3.45,26.69 3.55,26.91',
-    '1.11,27.71 3.61,27.03 3.71,27.34 3.80,27.76 3.82,28.13 1.11,28.13',
-    '1.11,28.26 3.19,28.26 3.19,29.33 3.03,29.33 1.11,28.48',
-    '1.11,28.62 2.73,29.33 1.11,29.33',
-  ],
-  COPING_STONE = { ...GREY, width: 0.23, seed: COPING, nose: 0.009, y: 0.47, colour: 0x747881 },
+
+const COPING_STONE = { ...GREY, width: 0.23, seed: COPING, nose: 0.009, y: 0.47, colour: 0x747881 },
   RIBS = { ...PAVING, y: 0.42, colour: 0xb2b3b5, edge: COPING_STONE },
   TURF = { surface: 'grass', y: 0.404, colour: 0x404f27, wear: 0.32 },
   LANDING = { ...PAVING, colour: 0x999b99 };
@@ -88,36 +79,12 @@ function apse() {
     flank = sign => [...side(CHEEK, sign), [x + sign * 3.3, z + 2]],
     bank = { ...RIBS, points: [...flank(-1), ...flank(1).reverse(), [x + 1.48, 26.57], [x - 1.48, 26.57]] },
     beds = LAWNS.flatMap(line => [-1, 1].map(sign => ({ ...TURF, points: side(line, sign) }))),
-    tread = (step, front, back, half) => ({
-      ...LANDING,
-      y: (y * step) / 3,
-      points: [
-        [x - 1.48, front],
-        [x - half, back],
-        [x + half, back],
-        [x + 1.48, front],
-      ],
+    steps = TREADS.map(({ step, profile }) => {
+      const half = readMapLine(profile),
+        edge = sign => half.map(([d, along]) => [x + sign * d, z + along]);
+      return { ...LANDING, y: (y * step) / 3, points: [...edge(-1), ...edge(1).reverse()] };
     });
-  return [
-    bank,
-    ...beds,
-    tread(1, z - 2.38, z - 2.04, 1.48),
-    tread(2, z - 2.04, z - 1.7, 1.48),
-    // The landing draws in just behind the nosing, clear of both floodlight feet.
-    tread(3, z - 1.7, z - 1.56, 1.15),
-    {
-      ...LANDING,
-      y,
-      points: [
-        [x - 1.15, z - 1.56],
-        [x - 0.98, z - 0.92],
-        [x - 0.98, z + 1.05],
-        [x + 0.98, z + 1.05],
-        [x + 0.98, z - 0.92],
-        [x + 1.15, z - 1.56],
-      ],
-    },
-  ];
+  return [bank, ...beds, ...steps];
 }
 
 /** @returns {object[]} Pools, as `basinArea` takes them. */
