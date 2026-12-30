@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { buildHouse } from '../geometry/towns/city-building.js';
+import { buildHouse, houseLook } from '../geometry/towns/city-building.js';
 import { buildQuarterPiece, planQuarter } from '../geometry/towns/city-quarter.js';
 import { CITY_STYLES } from '../geometry/towns/city-styles.js';
 import { LEVEL } from '../geometry/towns/city-window.js';
@@ -74,4 +74,19 @@ test('mapped rooms without a place of their own keep the shader text they had', 
     mappedRoom({ dimensions: 'w, h, 5.0', place: 'vAt', shade: '' }),
     /#define ROOM vec3\(w, h, 5\.0\)[^]*vec2 p = vAt \/ ROOM\.xy;/,
   );
+});
+
+test('a way of building with `washing: false` hangs none out, whatever the one it is like does', () => {
+  const spec = { age: 26, seed: 3, height: 24 },
+    hangs = ({ style }) => [
+      style.balconies?.things?.washing,
+      style.marks?.washing,
+      ...(style.onRoof ?? []).filter(([name]) => name === 'washing'),
+    ];
+  let some = 0;
+  for (const like of Object.keys(CITY_STYLES)) {
+    some += hangs(houseLook({ ...spec, style: { like } })).filter(Boolean).length;
+    assert.deepEqual(hangs(houseLook({ ...spec, style: { like, washing: false } })).filter(Boolean), [], like);
+  }
+  assert.ok(some > 0);
 });
