@@ -7,6 +7,7 @@ import { solidsAround } from '../geometry/premises/around-house.js';
 import { groundBearing } from '../geometry/towns/feet-on-ground.js';
 import { buildInSquares, buildNearAndFar, furnishWays } from '../geometry/towns/furnished-ways.js';
 import { PLAIN_KINDS } from '../geometry/towns/street-fittings.js';
+import { createWorldComers } from '../motion/visitor/world-comers.js';
 import { nearFarMesh } from '../rendering/towns/near-far-mesh.js';
 
 const slope = (x, z) => 3 + x * 0.06 - z * 0.04,
@@ -81,6 +82,28 @@ test('what has two forms is drawn in full near by and plainly from afar and in i
   mesh.onBeforeShadow();
   assert.deepEqual([mesh.geometry.drawRange.start / 6, mesh.geometry.drawRange.count / 6], far);
   assert.equal(buildNearAndFar(rows.slice(2), { heightAt: slope })[0].plain, 0);
+});
+
+test('those in full are built as somebody comes near, and are the same as if they had been built at once', async () => {
+  const rows = [
+      { ...row, kind: 'bicycles', count: 5, parked: 1 },
+      { ...row, x: 34, kind: 'bench' },
+    ],
+    [whole] = buildNearAndFar(rows, { heightAt: slope }),
+    [square] = buildNearAndFar(rows, { heightAt: slope, isLater: true }),
+    comers = createWorldComers(),
+    mesh = nearFarMesh(square, new MeshBasicMaterial(), { comers }),
+    goes = async metres => {
+      for (let i = 0; i < 6; i++) {
+        comers.follow(1, { x: row.x - metres, y: slope(row.x, row.z), z: row.z });
+        await new Promise(done => setTimeout(done, 1));
+      }
+      return mesh.children.map(({ geometry }) => geometry.index.count / 6);
+    };
+  assert.equal(square.faces.faces, square.plain + square.shared);
+  assert.deepEqual(await goes(200), []);
+  assert.deepEqual(await goes(10), [whole.faces.faces - whole.plain - whole.shared]);
+  assert.deepEqual(await goes(300), []);
 });
 
 test('every kind that has a plain form is lighter in it', () => {

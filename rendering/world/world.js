@@ -49,6 +49,7 @@ import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { sightRanges } from './world-places.js';
 import { freeBefore, offRoads, openGround } from './open-ground.js';
 import { createWorldAddresses } from './world-addresses.js';
+import { createWorldComers } from '../../motion/visitor/world-comers.js';
 import { worldContract } from './world-contract.js';
 import { createWorldFilms, raiseWorldStage } from './world-films.js';
 import { rowsOf, worldData } from './world-data.js';
@@ -160,7 +161,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {HTMLCanvasElement} [options.canvas] The page's first, or a new one that fills it.
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {Promise<object>} Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`,
- *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds
+ *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `comers` (`createWorldComers`: what is held
+ *   only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds
  *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`.
  * @throws {TypeError} In one line, for an option that is not there or holds what it cannot.
  */
@@ -231,7 +233,11 @@ export async function createWorld(options = {}) {
   const levels = createWorldLevels(),
     isWhole = !!openedByHand(id, { storage: host }); // the page was opened on a level that holds nothing back
   // `nearby`: who walks near the lens, a `createNearWalkers` of each crowd system
-  Object.assign(world, { followLevel: levels.follow, crowdsAbout: levels.crowds, nearby: new Set() });
+  Object.assign(world, { followLevel: levels.follow, crowdsAbout: levels.crowds, nearby: new Set(), comers: createWorldComers() });
+  world.readyBefore = at => {
+    const waits = [world.land?.laidBefore?.(at), world.comers.readyBefore(at)].filter(Boolean);
+    return waits.length ? Promise.all(waits).then(() => {}) : null;
+  };
   function enter() {
     hasEntered = true;
     drawn = 0;
@@ -390,7 +396,7 @@ export async function createWorld(options = {}) {
       await painted();
     });
     world.addresses?.begin(); // by the houses and the trees that stand now
-    const underfoot = world.land.laidBefore?.(camera.position);
+    const underfoot = world.readyBefore(camera.position);
     const programs = makes.warm && createWorldWarmup({ renderer, scene, camera, picture: world.picture, make: makes.warm });
     if (programs) undo.push(programs.dispose);
     // the card makes its shaders while the page waits for its workers; not yet where lamps are still to shine, which changes them
@@ -533,6 +539,7 @@ export async function createWorld(options = {}) {
         camera,
         groundAt: land.groundAt,
         host,
+        readyBefore: world.readyBefore,
         raiseStage: (films, more) => raiseWorldStage(films, more, { world, renderer, fxScene, camera, worldGroup, kinds, seed }),
         onChange: film => (film ? world.page.hide() : world.page.show()),
       }) ?? null;
@@ -544,6 +551,7 @@ export async function createWorld(options = {}) {
         solids: spaces.solids,
         visitor: world.visitor,
         host,
+        readyBefore: world.readyBefore,
         ...(sky?.setHour && { setHour: sky.setHour }),
         ...(sky?.holdRain && { setRain: sky.holdRain }),
       }) ?? null;

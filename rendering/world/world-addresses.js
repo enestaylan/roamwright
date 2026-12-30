@@ -98,17 +98,17 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
     if (stand && visitor.hover) visitor.hover(stand);
     else visitor.arrive?.(place ?? start);
   }
-  // Where the land is laid finely only as somebody comes near, it is laid before they stand there: they are where they were for that moment. Whoever asks again meanwhile goes there instead.
+  // Where the land is laid finely and the things of a street are made only as somebody comes near, that is done before they stand there: they are where they were for that moment. Whoever asks again meanwhile goes there instead.
   let onWay = null;
   function whenLaid({ x, z }, go) {
     const way = (onWay = {}),
-      laid = world.land?.laidBefore?.({ x, z });
+      ready = world.readyBefore?.({ x, z });
     function arrive() {
       if (onWay !== way || isOver) return;
       onWay = null;
       go();
     }
-    if (laid) void laid.then(arrive);
+    if (ready) void ready.then(arrive);
     else arrive();
   }
   function travel(place, then = () => {}) {
