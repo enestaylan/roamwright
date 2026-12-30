@@ -128,6 +128,23 @@ People go only where a way leads them, along the corridors and through the rooms
 
 A game goes on beside them: `createCourtGame({ court: { x, z, yaw, y, long, wide }, many: 5, hours })` (`motion/towns/court-game.js`) is one more mover of `people`, two teams who run, bounce a ball, throw it on and at the hoops; `createGameBall(group, material)` (`rendering/people/game-ball.js`) draws its `ball`. `houseMovers({ plan, rows, hour })` (`motion/towns/house-movers.js`) makes all the movers of a house at once: a row `{ game: { court, many, hours } }` among the others is a game, its court in the plan's metres. All of them are `inRooms`: `standWorldPremises` hands the light of the rooms' lamps on to them (`rendering/people/crowd-room-light.js`), so that they are not dark in a lit room by night.
 
+For tenpin bowling put the foul line at the centre of the pair's near edge. The pins are toward −z. Reserve one side of the pair for the moving pins and the third place on that side of the return for the player's ball. For example, with the floor at zero and a 5.4 m approach, the room and its people use the same origin.
+
+```js
+import { bowlingSize } from 'roamwright/geometry/props/bowling-lanes.js';
+import { houseGames } from 'roamwright/motion/towns/house-movers.js';
+
+const { deck, deep } = bowlingSize();
+const things = [
+  { thing: 'bowlingPair', right: [], places: [[0, -deep / 2]] },
+  { thing: 'ballReturn', y: deck, count: 4, places: [[0, 4.15]] },
+];
+const rows = [{ game: { lane: { x: 0, z: 0 }, speed: 7.2, offset: 1.4, seed: 2 } }];
+const games = houseGames({ at: [0, 0] }, rows.map(row => row.game), 12);
+```
+
+Use `left: []` with `lane.side: -1` on the other side. The lane's `y` is the floor before the rise of the deck. Its `yaw`, `run` to the pins and `approach` from foul line to step must match the room. Place the return 1.25 m from that step. Stagger players with `offset` in seconds after release. The `hours` table starts play at half attendance. One `createGameBall` follows all the games after each crowd update, with a shared pin shape and the same doorway visibility as the players. To use a lane alone see `createBowlingGame` in `motion/towns/bowling-game.js`.
+
 `premises.update(seconds, people.movers.flatMap(({ bodies }) => bodies))` lets the doors open before them.
 
 Those who come together sit together, across a table or side by side, and as many come alone, in twos and in threes as the room has places for. At a table one sits as near as the table needs: on a deep armchair one comes forward to eat, for each seat says how far off the edge of its table is (`edge`, `geometry/premises/room-fittings.js`).

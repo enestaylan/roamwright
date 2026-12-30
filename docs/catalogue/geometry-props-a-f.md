@@ -1012,7 +1012,7 @@ const { spots } = lanePair(into, { run: 8, maple: 0xdabb8e });
 for (const spot of spots) tenpin(into, { at: spot.at, stripe: 0x295470 });
 ```
 
-**Shown by:** [bilkent/ankuva/cellar.js](../../examples/bilkent/ankuva/cellar.js).
+**Shown by:** [bilkent/ankuva/cellar.js](../../examples/bilkent/ankuva/cellar.js), [bilkent/data/ankuva.js](../../examples/bilkent/data/ankuva.js).
 
 ## Planks and spars afloat after a wreck, jammed in a channel or heaped along a flood's edge
 

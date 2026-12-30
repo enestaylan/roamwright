@@ -649,7 +649,7 @@ coffee.name; // 'cup': for `createStandingHands` and `createTalk`, as `holds: { 
 
 ## The ball of a match somebody watches
 
-`createGameBall` of `rendering/people/game-ball.js` ([Groups and places](place.md)). The ball of a game (`createCourtGame`), drawn: it is where the players have it, turns as it flies, and is put away while nobody plays.
+`createGameBall` of `rendering/people/game-ball.js` ([Groups and places](place.md)). The ball of each game (`createCourtGame` or `createBowlingGame`), drawn. It is where the players have it, turns as it flies, and is put away while nobody plays.
 
 ```js
 import { MeshStandardMaterial } from 'three';
@@ -662,6 +662,10 @@ onFrame(seconds => ball.follow([game], seconds));
 ```
 
 **Gives back:** `mesh`, `follow`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+
+**Made of:**
+
+- `rendering/people/bowling-pieces.js`: One rack drawn as instances of a single tenpin.
 
 ## The shape of a statue, or of any figure at rest, made on a worker as one still mesh
 

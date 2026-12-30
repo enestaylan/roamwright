@@ -10,7 +10,9 @@ import { rectangleCorners, rectanglesOverlap } from '../math/plane/rectangles.js
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { createFootRoutes, footNet, islandsOf } from '../motion/towns/foot-net.js';
 import { createPosts } from '../motion/towns/at-posts.js';
-import { createHousePeople, houseJobs, housePosts } from '../motion/towns/house-people.js';
+import { bowlingSize } from '../geometry/props/bowling-lanes.js';
+import { houseGames } from '../motion/towns/house-movers.js';
+import { createHousePeople, houseJobs, housePosts, standHousePeople } from '../motion/towns/house-people.js';
 import { doorsOut } from '../geometry/premises/doors-out.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
 
@@ -115,4 +117,42 @@ test('both malls staff their counters, keep families together on the walks and c
       else assert.ok(people.length > 0 && people.length < noon, file + ' at ' + hour + ' has ' + people.length);
     }
   }
+});
+
+test('Rollhouse plays the two open decks with the spectator behind the step', () => {
+  const plan = { ...ankuva, at: [0, 0], turn: 0, y: 0 },
+    { rows, games } = HOUSES_WITH_PEOPLE.find(h => h.name === 'ankuva'),
+    room = readBuilding(plan).rooms.find(r => r.name === 'bowling'),
+    pairs = room.told.things.filter(t => t.thing === 'bowlingPair' && !t.right?.length && t.right),
+    { deck, deep, axis } = bowlingSize(),
+    players = houseGames(plan, games, 12);
+  assert.equal(players.length, 2);
+  assert.deepEqual(
+    pairs.map(p => p.first + 1),
+    [6, 16],
+  );
+  for (const [i, game] of players.entries()) {
+    const [[x, z]] = pairs[i].places;
+    assert.ok(game.visibleFrom({}, plan, () => true));
+    assert.ok(!game.visibleFrom({}, plan, () => false));
+    assert.ok(!game.visibleFrom({ x: -10, y: 1, z: -10 }, null));
+    for (let frame = 0; frame < 960; frame++) {
+      game.update(1 / 60, 12);
+      const player = game.figures[0];
+      assert.equal(player.ground, room.y + deck);
+      assert.ok(player.az > z + deep / 2 && player.az < 34.8);
+      assert.ok(player.ax - x > 0.55 && player.ax - x < axis);
+    }
+    assert.ok(game.ball.bounces > 0);
+    game.update(1 / 60, 23);
+    assert.equal(game.figures[0].out, 0);
+  }
+  const spectators = standHousePeople(
+    plan,
+    rows.filter(r => r.room === 'bowling'),
+    { hour: 12, seed: 7 },
+  );
+  const seats = spectators.flatMap(m => m.figures).filter(p => p.role === 'sit');
+  assert.equal(seats.length, 1);
+  assert.ok(seats[0].az > 34.8 && seats[0].perch > 0);
 });

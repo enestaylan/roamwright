@@ -25,13 +25,24 @@ import { standAt, within } from './craft.js';
 import { metalBench } from './sheet-metal.js';
 import { turned } from './turned.js';
 
-const RADIUS = 0.108,
-  RAIL = 0.016, // tube radius
+/** Radius in metres of a ball on the return and in play. */
+export const BALL_RADIUS = 0.108;
+const RAIL = 0.016, // tube radius
   GAP = 0.073, // half the distance between rail centres
   HEIGHT = 0.5,
   TRACK = 0.126,
   SHELL = 0.62,
-  PITCH = 0.222;
+  PITCH = 0.222,
+  AXIS = HEIGHT + Math.sqrt((BALL_RADIUS + RAIL) ** 2 - GAP ** 2);
+
+/**
+ * @param {number} i Place on the rails, from zero at the left stop, alternating sides.
+ * @param {number} [deep] Overall length of the return in metres.
+ * @returns {number[]} Centre of a resting ball in the return's frame.
+ */
+export function ballCradle(i, deep = 2.3) {
+  return [(i % 2 ? 1 : -1) * TRACK, AXIS, deep / 2 - 0.046 - 0.098 - PITCH * Math.floor(i / 2)];
+}
 
 /** Twin tracks and a cowling. The `cradles` are the centres of balls resting on both rails, `mouth` the exit from the machine. */
 export const returnRails = definePart(
@@ -48,7 +59,6 @@ export const returnRails = definePart(
       end = deep / 2,
       mouth = SHELL - end,
       stop = end - 0.046,
-      axis = HEIGHT + Math.sqrt((RADIUS + RAIL) ** 2 - GAP ** 2),
       cradles = [];
     if (Math.ceil(count / 2) * PITCH > stop - mouth) throw new RangeError('returnRails needs a longer track for that many balls');
     within(into, 'iron', own, builder => {
@@ -90,10 +100,9 @@ export const returnRails = definePart(
           { bend: 0.061, thick: RAIL * 2 },
         );
       }
-      for (let i = 0; i < count; i++)
-        cradles.push(standAt(own, [(i % 2 ? 1 : -1) * TRACK, axis, stop - 0.098 - PITCH * Math.floor(i / 2)]));
+      for (let i = 0; i < count; i++) cradles.push(standAt(own, ballCradle(i, deep)));
     });
-    return { cradles, mouth: standAt(own, [0, axis, mouth]) };
+    return { cradles, mouth: standAt(own, [0, AXIS, mouth]) };
   },
 );
 
@@ -106,8 +115,8 @@ export const bowlingBall = definePart(
   },
   (into, own) => {
     const { seed, detail, colours, hole } = own,
-      radius = (own.fits?.wide ?? 2 * RADIUS) / 2,
-      scale = radius / RADIUS,
+      radius = (own.fits?.wide ?? 2 * BALL_RADIUS) / 2,
+      scale = radius / BALL_RADIUS,
       rings = [12, 8, 6][detail],
       outline = Array.from({ length: rings + 1 }, (_, i) => {
         const angle = (Math.PI * i) / rings;

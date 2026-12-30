@@ -5,7 +5,7 @@
  * @module
  */
 import { bowlingSize } from 'roamwright/geometry/props/bowling-lanes.js';
-import { BILLIARDS, BOWLING } from '../data/ankuva.js';
+import { BILLIARDS, BOWLING, PAIRS as centres, FOUL as foul } from '../data/ankuva.js';
 import { gamesRooms } from './rollhouse.js';
 
 const NAVY = 0x23354e,
@@ -24,8 +24,6 @@ const NAVY = 0x23354e,
 // The chairs face the pins. A second aisle runs behind the racks to the counter.
 const { wide, deep, deck } = bowlingSize(),
   { back, edge, groups, posts } = BOWLING,
-  foul = back + deep,
-  centres = groups.flatMap(x => [x - wide / 2, x + wide / 2]),
   standingPins = [
     {},
     { right: [3, 6, 10] },
@@ -43,12 +41,12 @@ const { wide, deep, deck } = bowlingSize(),
   scores = [
     [48, 62],
     [27, 34],
-    [0, 0],
+    [35, 47],
     [81, 93],
     [0, 0],
     [0, 0],
     [61, 78],
-    [0, 0],
+    [17, 24],
     [132, 109],
     [0, 0],
     [114, 102],
@@ -96,6 +94,7 @@ const bowling = {
   things: [
     ...centres.flatMap((x, i) => {
       const first = 2 * i + 1,
+        live = BOWLING.played.includes(first + 1),
         [home, away] = scores[i];
       return [
         {
@@ -108,8 +107,9 @@ const bowling = {
           seed: 128 + i,
           high: LID,
           ...standingPins[i],
+          ...(live && { right: [] }),
         },
-        { thing: 'ballReturn', places: [[x, edge - 1.25]], y: deck, count: [6, 5, 7, 4, 8][i % 5], seed: i + 5 },
+        { thing: 'ballReturn', places: [[x, edge - 1.25]], y: deck, count: live ? 4 : [6, 5, 7, 4, 8][i % 5], seed: i + 5 },
         {
           thing: 'pointsBoard',
           places: [[x - 0.65, 29.18]],
@@ -255,7 +255,7 @@ const lobby = {
 
 /** The public part of the basement follows the two halls and the way down to them. */
 export const cellar = {
-  height: 4,
+  height: BOWLING.height,
   outline: [
     [26, 9.5],
     [26, 53],

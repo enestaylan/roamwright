@@ -347,7 +347,14 @@ const all = (name, { teachers = 0, sellers = {}, ...house }) => {
  * them teach, how far from the house's own place they are where that is not all of it, and who works there, `[x, z, yaw]` in the house's own frame: behind the counters, at a desk.
  */
 export const HOUSES_WITH_PEOPLE = [
-  { name: 'ankuva', most: 45, teachers: { seller: 31 }, staff: STAFF_HERE.ankuva, rows: INDOORS_HERE.ankuva },
+  {
+    name: 'ankuva',
+    most: 45,
+    teachers: { seller: 31 },
+    staff: STAFF_HERE.ankuva,
+    rows: ankuvaRows.filter(row => !row.game),
+    games: ankuvaRows.flatMap(row => row.game ?? []),
+  },
   ...families,
   { name: 'library-a', most: 80, middle: [-20, 1], reach: 41, rows: INDOORS_HERE['library-a'] },
   { name: 'library-b', most: 68, middle: [21, -5], reach: 36, rows: INDOORS_HERE['library-b'] },

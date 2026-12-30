@@ -40,3 +40,57 @@ test('a game stands on its court in the world, and its ball is drawn while it is
   ball.dispose();
   assert.equal(parent.children.length, 0);
 });
+
+test('two turned bowling lanes play beside a court, clear the pins in order and hide with their crowds', () => {
+  const lanes = [1, -1].map((side, i) => ({
+    game: {
+      lane: { x: 6 + i * 4, y: -4, z: 19, side },
+      offset: i ? -1.5 : 0,
+      hours: [
+        [8, 0],
+        [10, 1],
+        [20, 1],
+        [22, 0],
+      ],
+    },
+  }));
+  const movers = houseMovers({ plan, rows: [...lanes, ...rows], hour: 18 }),
+    parent = new Group(),
+    drawing = createGameBall(parent, new MeshBasicMaterial()),
+    [first, second] = movers;
+  let visible = true;
+  for (const game of movers) game.ball.shown = () => visible;
+  const draw = (seconds, hour = 18) => {
+    for (const game of movers) game.update(seconds, hour);
+    drawing.follow(movers, seconds);
+  };
+  draw(0.2);
+  const racks = parent.children.filter(m => m.isInstancedMesh);
+  assert.equal(racks.length, 2);
+  assert.equal(racks[0].geometry, racks[1].geometry);
+  assert.ok(racks.every(r => r.count === 10 && r.visible));
+  assert.ok(drawing.mesh.visible);
+  assert.ok(first.ball.x < 119 && first.ball.y > -1.8);
+  assert.ok(second.ball.inHand && !first.ball.inHand);
+  const pins = first.bowling.pins;
+  for (let i = 0; i < 150; i++) draw(1 / 60);
+  assert.equal(first.ball.bounces, 1);
+  assert.equal(second.ball.bounces, 0);
+  assert.ok(pins[0].tilt > 0 && pins[9].tilt === 0);
+  draw(1.5);
+  assert.equal(racks[0].count, 0);
+  draw(1.5);
+  assert.equal(racks[0].count, 10);
+  assert.ok(pins.every(p => p.tilt === 0 && p.y === 0));
+  visible = false;
+  draw(0.1);
+  assert.ok(parent.children.every(m => !m.visible));
+  visible = true;
+  draw(0.1, 23);
+  assert.ok(racks.every(r => r.visible && r.count === 10));
+  assert.ok(!first.ball.on && !second.ball.on);
+  draw(0.1);
+  assert.ok(first.ball.on && first.figures[0].out === 1);
+  drawing.dispose();
+  assert.equal(parent.children.length, 0);
+});

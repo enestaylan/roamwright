@@ -3,6 +3,7 @@
  * and leave the lower entrance and the stairs free for those passing through.
  * @module
  */
+import { BOWLING, FOUL, PAIRS } from '../data/ankuva.js';
 import { COFFEE, OPEN } from '../data/center.js';
 import { barista, table, trade, turns } from '../life/trading.js';
 
@@ -47,6 +48,15 @@ export const rows = [
     ],
     0,
   ),
+  ...BOWLING.played.map((number, i) => ({
+    game: {
+      lane: { x: PAIRS[number / 2 - 1], z: FOUL, y: -BOWLING.height, approach: BOWLING.edge - FOUL },
+      hours: OPEN,
+      seed: i,
+      speed: i ? 6.75 : 7.4,
+      offset: i ? -1.37 : 1.24,
+    },
+  })),
   { storey: 0, room: 'bowling', does: 'wait', seats: ['shellChair'], many: 1, isApart: true, hours: OPEN },
 ];
 

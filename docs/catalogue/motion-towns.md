@@ -113,6 +113,19 @@ shareAt(sung, 10.8); // a third of them are there already
 
 **Shown by:** [bilkent/coffee-house/sounds.js](../../examples/bilkent/coffee-house/sounds.js), [bilkent/life/indoors-south.js](../../examples/bilkent/life/indoors-south.js).
 
+## A player taking a ball from a return, bowling and knocking down pins
+
+`createBowlingGame` of `motion/towns/bowling-game.js` ([Groups and places](place.md)). A bowler on a raised approach. Put the empty side of a bowlingPair under the live rack, and leave the third ball on that side of the return to the player.
+
+```js
+import { createBowlingGame } from 'roamwright/motion/towns/bowling-game.js';
+
+const game = createBowlingGame({ lane: { x: 0, z: 0 }, speed: 7.4 });
+game.update(1 / 60, 12); // one of the movers followed by createGameBall
+```
+
+**Gives back:** A crowd mover with one figure, a ball and ten pins in the frame of the head pin.
+
 ## A plough or a line of reapers that work a field row by row
 
 `fieldTeamAt` of `motion/towns/field-teams.js` ([Groups and places](place.md)). Teams that work a field row by row: a plough, a harrow, a line of reapers.
