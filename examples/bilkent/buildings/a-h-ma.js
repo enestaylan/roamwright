@@ -324,7 +324,7 @@ const EVERY = {
   southH: [['{H}02', 'office', [46, -33.8]], ['{H}03', 'seminarRoom', [58.4, -33.8]]], // prettier-ignore
   hall: { name: 'hall', over: 'hall' },
   middle: [['{A}28', 'classroom', [9.2, 15.6]]],
-  bays: [['{A}29', 'seminarRoom', [18, -18.8]], ['{A}30', 'classroom', [18, -5.3]]], // prettier-ignore
+  bays: [['{A}29', 'seminarRoom', [18, -18.8]], ['{A}30', 'bayClass', [18, -5.3]]], // prettier-ignore
   aheadWest: [['deanMA{floor}', 'office', [74, 25.6]], ['officeMA{floor}A', 'office', [74, 33.8]]], // prettier-ignore
   aheadEast: [['meetingMA{floor}', 'meetingRoom', [76.4, 25.6]], ['officeMA{floor}B', 'office', [76.4, 33.8]]], // prettier-ignore
   corner: [['{A}31', 'classroom', [14, 36.6]]],
@@ -383,7 +383,9 @@ const THIRD = {
   west: alongWest('office', 'office', 'office', 'office', 'meetingRoom', 'office'),
   hallMA: { things: [...studyTables(BRICK_RED, [79.6, 43]), ...EASY_MA] },
 };
-const LIKE_ALL = { classroom: { use: 'classroom', sign: '{name}' } };
+// The gallery wall takes the board and screen. The window bay belongs behind the last row.
+const classroom = { use: 'classroom', sign: '{name}' },
+  LIKE_ALL = { classroom, bayClass: { ...classroom, towards: '-x' } };
 const rooms = (pattern, told, words) => storeyRooms(pattern, told, { uses: LIKE_ALL, use: 'classroom', words });
 
 const BLIND = {
