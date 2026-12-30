@@ -26,10 +26,10 @@ const DESK = [['papers'], ['cup'], ['book'], ['openBook'], ['mug']];
 const TEACHING_WALL = [
   { thing: 'whiteboard', against: 'back', anyway: true, along: 0.6, off: 0, up: 0.9, told: { written: 0.7 } }, // the last lecture's
   { thing: 'tubeTable', against: 'back', along: 0.75, off: 0.8, left: { many: 1.2, of: DESK } },
-  { thing: 'rollScreen', against: 'back', along: 0.12, off: 0 },
+  { thing: 'rollScreen', against: 'back', along: 0.12, off: 0, up: 0 },
   { thing: 'standingBoard', against: 'back', along: 0.95, off: 0.9, told: { written: 0.5 }, least: 70 },
   { thing: 'lectern', against: 'back', along: 0.36, off: 1.1, least: 70 },
-];
+].map(each => ({ ...each, once: true }));
 
 /**
  * What stands in each such room and where, what matters most first; `ROOM_USES` has them all, and a world changes a copy.
@@ -93,14 +93,14 @@ export const WORKPLACES = {
       down: { many: 0.3, of: [['dayPack'], ['clothBag'], ['waterBottle'], ['dayPack', { color: 0x2f4a6a }]] },
     },
     {
-      ...{ thing: 'officeDesk', against: 'back', along: 0.9, off: 0.2 },
+      ...{ thing: 'officeDesk', against: 'back', along: 0.9, off: 0.2, once: true },
       bears: [
         ['laptop', -0.3, 0.2],
         ['deskPhone', 0.72, -0.1],
       ],
       left: { many: 1.6, of: [['papers'], ['cup'], ['book'], ['waterBottle']] },
     },
-    { thing: 'rollScreen', against: 'back', along: 0.4, off: 0 },
+    { thing: 'rollScreen', against: 'back', along: 0.4, off: 0, up: 0, once: true },
     { thing: 'widePrinter', against: 'right', along: 0.02, least: 60 },
     { thing: 'steelShelves', against: 'left', along: 0.98, least: 45 },
     { thing: 'equipmentRack', against: 'right', along: 0.98, least: 45 },
@@ -141,7 +141,7 @@ export const WORKPLACES = {
       askew: 0.8,
       left: { many: 1.2, of: DESK },
     },
-    { thing: 'wallScreen', against: 'back', anyway: true, along: 0.5, off: 0, up: 1.45 },
+    { thing: 'wallScreen', against: 'back', anyway: true, along: 0.5, off: 0, up: 1.45, once: true },
     // in a large one those who work by themselves sit behind, and what they need stands along the walls
     ...[0.16, 0.5, 0.84].map(along => ({
       thing: 'tubeTable',

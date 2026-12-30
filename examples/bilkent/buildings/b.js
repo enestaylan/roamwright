@@ -113,13 +113,14 @@ const terrazzo = { floor: { surface: 'granite', colour: 0xc4b698, wear: 0.15 } }
 const WOODEN = { top: { color: OAK } },
   LECTURE = [
     { thing: 'tubeTable', told: { wide: 1.8, deep: 0.5, ...WOODEN }, along: [0.5, 0.7], rows: [4, 6], beside: 0.3, aisle: 0.85, seats: ['shellChair', { shell: 0x34506b }], sides: 1, many: 3 }, // prettier-ignore
-    { thing: 'whiteboard', against: 'back', anyway: true, along: 0.6, off: 0, up: 0.9 },
-    { thing: 'officeDesk', against: 'back', along: 0.8, off: 0.9 },
-    { thing: 'rollScreen', against: 'back', along: 0.14, off: 0 },
+    { thing: 'whiteboard', against: 'back', anyway: true, along: 0.6, off: 0, up: 0.9, once: true },
+    { thing: 'officeDesk', against: 'back', along: 0.8, off: 0.9, once: true },
+    { thing: 'rollScreen', against: 'back', along: 0.14, off: 0, up: 0, once: true },
   ],
+  // (one court: a bay of its room holds only those who listen)
   COURT = [
-    { thing: 'officeDesk', against: 'back', along: 0.5, off: 1.1, told: { wide: 3.6, color: OAK } },
-    ...[0.42, 0.5, 0.58].map(along => ({ thing: 'swivelChair', against: 'back', along, off: 0.35 })),
+    { thing: 'officeDesk', against: 'back', along: 0.5, off: 1.1, told: { wide: 3.6, color: OAK }, once: true },
+    ...[0.42, 0.5, 0.58].map(along => ({ thing: 'swivelChair', against: 'back', along, off: 0.35, once: true })),
     ...[0.25, 0.75].map(along => ({
       thing: 'tubeTable',
       told: { wide: 1.8, ...WOODEN },
@@ -127,12 +128,13 @@ const WOODEN = { top: { color: OAK } },
       seats: 'shellChair',
       sides: 1,
       many: 2,
+      once: true,
     })),
     { thing: 'shellChair', along: [0.5, 0.78], rows: [10, 3], yaw: Math.PI, beside: 0.08, aisle: 0.4 },
-    { thing: 'standard', against: 'back', along: 0.24, off: 0.3 },
+    { thing: 'standard', against: 'back', along: 0.24, off: 0.3, once: true },
     // where one speaks from, a rail between those who argue and those who listen, and what lies on the bench
-    { thing: 'lectern', along: [0.5, 0.36], yaw: 0 },
-    { thing: 'wallPanel', against: 'back', along: 0.5, off: 0, up: 0, told: { wide: 5, high: 2.6 } },
+    { thing: 'lectern', along: [0.5, 0.36], yaw: 0, once: true },
+    { thing: 'wallPanel', against: 'back', along: 0.5, off: 0, up: 0, told: { wide: 5, high: 2.6 }, once: true },
     { thing: 'glassCabinet', against: 'left', along: 0.55 },
     { thing: 'bookcase', against: 'left', along: 0.75 },
   ],
