@@ -1,13 +1,13 @@
 /**
- * 71. to 74. Yurt: four sisters in a row up the hill, strong yellow, with broad flat piers from the foot to the roof and between them cream strips in which narrow windows stand now to one side, now to the
+ * 71. to 74. Yurt: four sisters in a row up the hill, mustard yellow, with broad flat piers from the foot to the roof and between them cream strips in which narrow windows stand now to one side, now to the
  * other.
  * @module
  */
 import { steppedHouses } from 'roamwright/geometry/premises/stepped-houses.js';
 import { leavesAt } from 'roamwright/geometry/premises/shell-plan.js';
 
-const YELLOW = 0xe3c12c,
-  CREAM = 0xefe39f,
+const YELLOW = 0xd4b56b,
+  CREAM = 0xefe3c4,
   TEAK = 0x7c3f1e,
   RAIL = 0x1f5f4c,
   LEVELS = [3.3, 2.65, 2.75, 2.75, 2.75, 2.75, 2.75, 2.75],
