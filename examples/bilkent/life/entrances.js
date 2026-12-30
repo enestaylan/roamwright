@@ -54,6 +54,7 @@ const MEALS = [[0, 0.25], [7, 0.25], [8, 0.5], [11, 0.6], [12, 1], [13.5, 1], [1
 const readingAndCafe = [],
   dayDoors = [];
 for (const plan of plans) {
+  if (plan.name === 'Odeon') continue; // Its visitors gather in odeon/life.js.
   const meals = ['Yemek alanı', 'Marmara Yemekhanesi'].includes(plan.name),
     library = plan.name === libraryA.name || plan.name === libraryB.name,
     doors = doorsOut(plan, { houses: plans });
