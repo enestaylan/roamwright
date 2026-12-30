@@ -249,11 +249,12 @@ function bankPlaces(isFree, seed, inPits) {
   const onLawns = [...GROUPS, ...DRY_SHRUBS]
     .filter(({ half }) => !half)
     .flatMap(bush => readMapLine(bush.at).map(([x, z]) => ({ x, z, bush })));
+  // (those set one by one on a lawn are told of: they stand on a verge kept mown too)
   for (const { x, z, bush } of [...inPits, ...onLawns])
     for (let k = 0; bush && k < bush.count; k++) {
       const [turn, out] = [((k + 0.6 * random()) * 6.283) / bush.count, bush.reach * Math.sqrt(0.1 + 0.9 * random())],
         [px, pz] = [x + Math.cos(turn) * out, z + Math.sin(turn) * out];
-      if (bush.half || DRY_SHRUBS.includes(bush) || isFree(px, pz, bush.kind))
+      if (bush.half || DRY_SHRUBS.includes(bush) || isFree(px, pz, bush.kind, true))
         set.push({ x: px, z: pz, kind: bush.kind, size: sizedBy(random, bush.size), turn: 6.3 * random(), r: 1 });
     }
   // A low fringe at the rim and taller shoots between the stems. Keep the spreading tips off the bench.
@@ -400,19 +401,20 @@ function lowPlaces(isOpen, seed, clear, inPits, bushes) {
   const inHouse = createOutlineField(outlines),
     off = clear.map(({ x, z, r }) => ({ x, z, r: Math.max(0.6, r - 1.2) })),
     kept = new PointBuckets(off, 8, one => one.r),
-    isFree = (x, z, kind) => {
+    // `told`: a group set one by one, which stands on a verge kept mown as the trees named for it do; nothing else grows there
+    isFree = (x, z, kind, told = false) => {
       const away = LOW[kind].room ?? 0.7;
       return (
         isOpen(x, z) &&
         !isDry(x, z) &&
         !isOfQuarter(x, z) &&
-        !isMown(x, z) &&
+        (told || !isMown(x, z)) &&
         ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * away, z + dz * away)) &&
         inHouse(x, z) < 0
       );
     },
     banks = bankPlaces(
-      (x, z, kind) => isFree(x, z, kind) && !kept.some(x, z, 0, one => Math.hypot(one.x - x, one.z - z) < one.r, true),
+      (x, z, kind, told) => isFree(x, z, kind, told) && !kept.some(x, z, 0, one => Math.hypot(one.x - x, one.z - z) < one.r, true),
       seed,
       inPits,
     );
