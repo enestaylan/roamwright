@@ -181,13 +181,30 @@ test('a tuft as broad as its cell is drawn in beside a road, and one well away f
   const clearAt = x => x < 20 || x > 26, // a road six metres wide
     place = x => clearAt(x),
     settled = options => {
-      const plants = makePatch({ rings: SWARD_RINGS, place, ...options });
+      const plants = makePatch({ rings: SWARD_RINGS, place, ...options }),
+        { batch } = plants.patch;
       plants.settle();
-      return plants.drawn().map(({ at }) => plants.patch.batch.plantAt(at)[0]);
+      // A root drawn back from the road may cross a ring's cutoff. Count every root in the same tiles,
+      // and check the ordinary view against the new positions before comparing the two plantings.
+      const visible = new Set(plants.drawn().map(({ at }) => at));
+      SWARD_RINGS.forEach((_, level) => batch.span(level, 0, Infinity, false));
+      const roots = new Map();
+      for (const { at, level } of plants.drawn()) {
+        const [x, y, z] = batch.plantAt(at),
+          distance = Math.hypot(x, (y - plants.camera.position.y) * PLANT_FADE.lift, z),
+          near = level ? SWARD_RINGS[level - 1].reach * PLANT_FADE.from : 0;
+        assert.equal(visible.delete(at), distance >= near && distance < SWARD_RINGS[level].reach);
+        roots.set(at, x);
+      }
+      assert.equal(visible.size, 0);
+      return roots;
     },
-    [free, drawn] = [settled(), settled({ clearAt })],
+    before = settled(),
+    after = settled({ clearAt }),
+    free = [...before.values()],
+    drawn = [...after.values()],
     by = list => list.filter(x => x > 18.8 && x < 27.2).length;
-  assert.equal(drawn.length, free.length, 'none is left out');
+  assert.deepEqual(new Set(after.keys()), new Set(before.keys()), 'none is left out');
   assert.ok(drawn.every(clearAt), 'none is pushed onto it');
   assert.ok(by(free) > 40 && by(drawn) < by(free) * 0.6, `${by(drawn)} of ${by(free)} stand at its very edge`);
   const away = list => list.filter(x => x < 12).sort((a, b) => a - b);
