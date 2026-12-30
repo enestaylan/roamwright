@@ -1314,10 +1314,6 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createStaticPointShadow` of `rendering/shadows/static-point-shadow.js`: [its smallest example](rendering-shadows.md#a-lamps-shadow-of-walls-and-furniture-for-the-price-of-what-moves).
 
-## A land of kilometres whose far roads are laid finely only where somebody comes near
-
-`createLandNearby` of `rendering/world/land-nearby.js`: [its smallest example](rendering-world.md#a-land-of-kilometres-whose-far-roads-are-laid-finely-only-where-somebody-comes-near).
-
 ## A land or a place raised in a fixed order, part of it by workers
 
 `inTurn` of `runtime/loading/in-turn.js`: [its smallest example](runtime-loading.md#a-land-or-a-place-raised-in-a-fixed-order-part-of-it-by-workers).

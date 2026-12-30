@@ -133,7 +133,7 @@ out.spot().z > 8; // true: out of doors, before the door
 
 ## A land of kilometres whose far roads are laid finely only where somebody comes near
 
-`createLandNearby` of `rendering/world/land-nearby.js` ([Parts](part.md)). The parts of a large land that are laid finely as somebody comes near: until then its roads lie there plainly, in their own colours, so that nobody ever sees bare air where the ground should be. What is nearest, and what one makes for, comes first.
+`createLandNearby` of `rendering/world/land-nearby.js` ([Groups and places](place.md)). The parts of a large land that are laid finely as somebody comes near: until then its roads lie there plainly, in their own colours, so that nobody ever sees bare air where the ground should be. What is nearest, and what one makes for, comes first.
 
 ```js
 import { createLandNearby } from 'roamwright/rendering/world/land-nearby.js';

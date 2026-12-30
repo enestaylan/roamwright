@@ -8,7 +8,7 @@
  * await nearby.laidBefore({ x: 1010, z: -1662 }); // before somebody is set down there
  * ```
  *
- * @level part
+ * @level place
  * @need a land of kilometres whose far roads are laid finely only where somebody comes near
  * @module
  */
