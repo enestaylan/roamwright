@@ -22,7 +22,7 @@ import { backLight } from './city-material.js';
 import { layTownShade, sunShadeRead } from './city-sun-shade-read.js';
 import { shopDazzle } from './city-shop-dazzle-shader.js';
 import { shopGoods } from './city-shop-shader.js';
-import { cityVertex } from './city-surface-shader.js';
+import { paneVertex } from './city-surface-shader.js';
 import { streetHeightFragment } from './street-heights.js';
 import { mappedRoom } from '../materials/interior-mapping.js';
 import { createProjectedMaterial, projectedVaryings } from '../materials/surface-projection.js';
@@ -349,7 +349,7 @@ export function createCityGlass(uniforms, { clear = false, over = false, rooms =
       {
         cacheKey: 'city-glass-clear',
         uniforms,
-        vertex: cityVertex,
+        vertex: paneVertex,
         declarations: projectedVaryings + glassDeclarations + screenLightRead + mirror,
         color: clearPane,
         finish(shader) {
@@ -370,7 +370,7 @@ export function createCityGlass(uniforms, { clear = false, over = false, rooms =
   return createProjectedMaterial(parameters, {
     cacheKey: ['city-glass', ...(rooms ?? [])].join(' '),
     uniforms,
-    vertex: cityVertex,
+    vertex: paneVertex,
     declarations: projectedVaryings + declarations + screenLightRead,
     color: paint,
     finish(shader) {
