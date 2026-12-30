@@ -35,6 +35,7 @@ import { groundSides } from './ground-sides.js';
 import { layFlight } from './outdoor-flight.js';
 import { layRamp } from './outdoor-ramp.js';
 
+const STONES_KEPT = 4096; // of the edges asked about last: a long pavement lies in many tiles, and each that is built asks for its stones again
 const LONG = 24, // metres that one part of an edge goes on at the most
   MOST = 40, // and pieces of its line in it
   BESIDE = 0.01, // metres off a line at which what stands beside it is asked for
@@ -307,8 +308,9 @@ export function layGround({
   const parts = new Map(), // by the tiles they lie in, so that who builds one tile lays little of another
     seen = new Set(), // those squares whose edges are laid
     partsOf = new Map();
+  const kept = new Set(); // those whose stones are kept, the longest unasked first
   let told = 0,
-    building = null; // those whose stones are kept while a tile is built
+    keptStones = 0;
   for (const area of edged) {
     const own = [];
     partsOf.set(area, own);
@@ -338,10 +340,14 @@ export function layGround({
   }
   const heldSide = area => (area.isKerb ? (held.get(area.group) ?? areas.find(({ group }) => group === area.group)) : area);
   function beamsOf(part) {
-    if (part.beams) return part.beams;
+    if (part.beams) {
+      kept.delete(part);
+      kept.add(part);
+      return part.beams;
+    }
     const { area, edge, line, closed, first, end } = part,
       { width = 0.15, rise = 0, y } = edge ?? { width: 0 };
-    const beams = beamsAlong({
+    part.beams = beamsAlong({
       ...{ line, closed, width, first, end },
       beyond(x, z, inX, inZ) {
         if (area.isKerb && !isHere(x, z)) return null;
@@ -366,12 +372,15 @@ export function layGround({
       },
       bends: crossings,
     });
-    // (a tile that is built asks for them twice; else who has filed them needs them no more)
-    if (building) {
-      part.beams = beams;
-      building.push(part);
+    kept.add(part);
+    keptStones += part.beams.length;
+    for (const old of kept) {
+      if (keptStones <= STONES_KEPT || old === part) break;
+      kept.delete(old);
+      keptStones -= old.beams.length;
+      old.beams = null;
     }
-    return beams;
+    return part.beams;
   }
   function layEdges(i, j) {
     const key = keyOf(i, j);
@@ -549,7 +558,6 @@ export function layGround({
   }
   function buildBox(box) {
     const faces = new CityFaces();
-    building = [];
     for (let z = box.z0; z < box.z1 - 1e-6; z += cell)
       for (let x = box.x0; x < box.x1 - 1e-6; x += cell) if (!isElsewhere(x, z)) laySquare(faces, x, z);
     buildEdges(faces, box);
@@ -558,8 +566,6 @@ export function layGround({
       if (middle.x >= box.x0 && middle.x < box.x1 && middle.z >= box.z0 && middle.z < box.z1)
         build(faces, { heightAt: drawnLand, crossings });
     if (skirt) hang(faces, box);
-    for (const part of building) part.beams = null;
-    building = null;
     return faces;
   }
 
