@@ -110,11 +110,11 @@ readBuilding(plan); // as `standClosedHouses` builds it
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { layBridge } from 'roamwright/geometry/premises/covered-bridge.js';
 
-const [faces, panes] = [new CityFaces(), new CityFaces()];
+const [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
 layBridge({ from: [0, 0], to: [0, 14], y: 4.2, wide: 2.4, high: 2.8, glazed: true }).build(faces, panes);
 ```
 
-**Gives back:** `solids`, `build`.
+**Gives back:** `things`, `solids`, `build`.
 
 ## A floor a few steps up within a room, with a low wall along its edge
 
@@ -769,7 +769,7 @@ const dressing = schoolDressing({
 console.log(style.dressing.length);
 ```
 
-**Gives back:** For a house's `style.dressing`. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).
+**Gives back:** For a house's `style.dressing`. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js), [bilkent/library.js](../../examples/bilkent/library.js).
 
 ## The doors of a building with rooms, hung in its walls and ready to move
 
@@ -1017,7 +1017,7 @@ import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 
 const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] },
   around = { flights: [{ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 }], things: [{ thing: 'doorCanopy', wide: 3, places: [[6, 8, 0]] }] },
-  [faces, panes] = [new CityFaces(), new CityFaces()];
+  [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
 const { areas, flights, grades } = groundAround(plan, around); // for `layGround` and `workedHeights`
 const { solids, build, things } = layAround(readBuilding(plan), around);
 build(faces, panes);
@@ -1099,7 +1099,7 @@ dressRoom(building, room, within, { rules: DRESSINGS.today }); // [{ thing: 'lig
 dressRoom(building, room, within, { rules: [{ thing: 'wallTorch', at: 'wall', every: 4, up: 1.6 }] });
 ```
 
-**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them.
+**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them. **Shown by:** [bilkent/library.js](../../examples/bilkent/library.js).
 
 **In `DRESSINGS`:** `today`, `old`.
 

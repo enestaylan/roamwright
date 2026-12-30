@@ -98,7 +98,7 @@ function buildDoorway({ walls, glass }, half) {
  *   gives a house's.
  */
 export function buildSteppedTower({ x, y = 0, z, yaw = 0, size, height }, { level = LEVEL.near, steps = TOWER_STEPS } = {}) {
-  const work = { walls: new CityFaces(), glass: new CityFaces(), level },
+  const work = { walls: new CityFaces(), glass: new CityFaces({ panes: true }), level },
     { walls, glass } = work,
     breadth = Math.min(...size),
     middle = { x, y, z, ax: Math.cos(yaw), az: Math.sin(yaw), nx: -Math.sin(yaw), nz: Math.cos(yaw) };
@@ -159,6 +159,6 @@ export function buildSteppedTower({ x, y = 0, z, yaw = 0, size, height }, { leve
     { sides: 10 },
   );
   walls.use(SURFACE.lamp, [1, 0.09, 0.05], 0);
-  walls.drum([0, foot + height * 0.16, 0], 0.4, [0.16, 0.16], 6);
+  walls.drum([0, foot + height * 0.16, 0], 0.4, [0.16, 0.16], { sides: 6 });
   return { walls: walls.parts(), glass: glass.parts() };
 }

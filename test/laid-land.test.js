@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { beginLandTiles, landJobs, layCountry, takeLandTiles } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { createNaturalCover } from '../geometry/land/natural-cover.js';
+import { createEdgesAhead } from '../rendering/world/edges-ahead.js';
 import { createLaidLand } from '../rendering/world/laid-land.js';
 
 test('a laid land gives a world its ground, its water and what bars the way', async () => {
@@ -157,6 +158,22 @@ test('grass that is covered has the colour of its cover, from place to place', (
   assert.ok(redsOf({ covered: true }).size > 12, 'no edge between the two');
 });
 
+test('the country round a land has a cover of its own', () => {
+  const straw = { x: 120, z: 0, radius: 20, soft: 12, dry: 1, damp: 0, tones: { straw: 0xa04020 } },
+    cover = createNaturalCover({ country: 'lawn', areas: [straw] }),
+    grass = { surface: 'grass', colour: 0x5c7a3a, covered: true },
+    colours = round => {
+      const country = layCountry({ size: 64, base: grass, round: { size: 512, cell: 16, base: grass, ...round } }),
+        found = new Set();
+      country.tiles.forEach((_, i) => {
+        const { faces, paint } = country.buildTile(i).parts();
+        for (let k = 0; k < faces * 4; k++) found.add(paint[k * 4]);
+      });
+      return found.size;
+    };
+  assert.ok(colours({ cover }) > colours({}) + 5, 'no soft edge out in the country');
+});
+
 test('a land whose tiles workers build is the same land, and the page builds what no worker could', async () => {
   const options = { size: 128, heightAt: (x, z) => x * 0.03 + z * 0.01, round: { size: 512, cell: 16 } },
     jobs = landJobs(() => options),
@@ -176,6 +193,19 @@ test('a land whose tiles workers build is the same land, and the page builds wha
   assert.ok(trianglesOf(own) > 0);
   assert.equal(trianglesOf(shared), trianglesOf(own));
   assert.equal(shared.groundAt(200, 40), own.groundAt(200, 40));
+});
+
+test('a worker lets go of a land that no more tiles are asked of, and lays it again for the next', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let laid = 0;
+  const jobs = landJobs(() => (laid++, { size: 64 })),
+    { 'land tiles': build } = jobs,
+    first = build({ share: 0, of: 4 });
+  build({ share: 1, of: 4 });
+  assert.equal(laid, 1, 'one land for all shares asked one after another');
+  t.mock.timers.tick(10000);
+  assert.deepEqual(build({ share: 0, of: 4 }), first);
+  assert.equal(laid, 2);
 });
 
 test('a job of the world itself asks the land its worker has laid, once', async () => {
@@ -259,6 +289,26 @@ test('an exception taking a worker tile reaches the loading page', async () => {
     ),
     /bad tile/,
   );
+});
+
+test('a lake out in the country lies over the yard round it, and its shore keeps to the level it was worked to', () => {
+  const lake = [[84, -20], [130, -26], [138, 8], [118, 30], [90, 14]], // prettier-ignore
+    heightAt = x => (x - 100) * 0.12,
+    country = layCountry({
+      ...{ size: 64, heightAt, grades: [{ points: lake, blend: 16, y: 0 }] },
+      basins: [{ points: lake, y: 0, rise: 0, depth: 1.6, rim: { width: 1 } }],
+      round: { size: 512, cell: 16, fine: 4, ways: [{ points: [[70, -40], [150, -40], [150, 40], [70, 40]], surface: 'flags', colour: 0xbbbbbb }] }, // prettier-ignore
+    });
+  assert.ok(Math.abs(country.heightAt(110, 0) + 1.6) < 1e-6);
+  lake.forEach(([ax, az], i) => {
+    const [bx, bz] = lake[(i + 1) % lake.length],
+      long = Math.hypot(bx - ax, bz - az),
+      [x, z] = [(ax + bx) / 2 + ((bz - az) / long) * 1.5, (az + bz) / 2 - ((bx - ax) / long) * 1.5];
+    assert.ok(
+      Math.abs(country.heightAt(x, z) - country.worked(x, z)) < 0.5,
+      `${i}: ${country.heightAt(x, z)}, worked ${country.worked(x, z)}`,
+    );
+  });
 });
 
 // Whether ground is drawn at a place, by some of its faces.
@@ -407,4 +457,36 @@ test('a path beside a road can have stones only along its far side', () => {
     assert.equal(ground.growsAt(0, 1.05 * direction, 0.08), false);
     assert.ok([...ground.tiles()].length);
   }
+});
+
+test('the kerbs round a visitor are worked out a few in a frame, and lie as they would have', () => {
+  const line = at => Array.from({ length: 60 }, (_, i) => [-90 + i * 3, at + (i % 2)]),
+    told = {
+      ...{ rect: { x0: -96, z0: -96, x1: 96, z1: 96 }, heightAt: x => x * 0.02 },
+      areas: [
+        {
+          line: line(0),
+          width: 6,
+          y: 1,
+          surface: 'road',
+          colour: 0x444444,
+          edge: { width: 0.3, rise: 0.12, surface: 'granite', colour: 0x888888 },
+        },
+      ],
+    },
+    [ahead, asked] = [layGround(told), layGround(told)],
+    here = { x: 10, y: 2, z: 0 };
+  let clock = 0,
+    most = 0,
+    begun = 0;
+  const count = { edgesAhead: (x, z) => ahead.edgesAhead(x, z) && (begun++, (clock += 1), true) },
+    edges = createEdgesAhead(count, { reach: 60, now: () => clock });
+  for (let frame = 0; frame < 40; frame++) {
+    begun = 0;
+    edges.follow(1 / 60, here);
+    most = Math.max(most, begun);
+  }
+  assert.equal(most, 2, 'of a millisecond each');
+  assert.equal(ahead.edgesAhead(here.x, here.z), false, 'nothing is left near by');
+  for (let x = -30; x < 40; x += 0.7) for (const z of [-3, -2.9, 3, 3.1, 3.9]) assert.equal(ahead.heightAt(x, z), asked.heightAt(x, z));
 });

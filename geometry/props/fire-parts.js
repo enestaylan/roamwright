@@ -22,7 +22,8 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
-import { bentRod, sidesFor, turned } from './turned.js';
+import { bentRod, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const WIRE = 0.13, // how thick a link's wire is beside its length
   LINK = [12, 7, 6]; // points round a link, by how near it is

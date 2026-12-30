@@ -339,7 +339,7 @@ const lamps = { uNight: { value: 1 }, uLampMap: { value: texture }, uLampRect: {
 coat.onBeforeCompile = shader => standUnderLamps(shader, lamps);
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## People, beasts or machines of my world on its screens, posters and advertisements, moving
 

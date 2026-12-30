@@ -11,7 +11,7 @@ import { once } from 'node:events';
 import { availableParallelism } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { createPlaneFinder } from '../geometry/meshes/one-plane.js';
 import { quadIndices } from '../geometry/meshes/quad-parts.js';
 import { layAround } from '../geometry/premises/around-house.js';
@@ -24,7 +24,7 @@ import { gatherStock } from '../geometry/props/stock-rows.js';
 import { furnish } from '../geometry/rooms/furnish.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 
-const NAMES = Object.fromEntries(Object.entries(SURFACE).map(([name, id]) => [id, name])),
+const NAMES = Object.fromEntries(Object.entries(SURFACE).map(([name, kind]) => [kind, name])),
   WITHIN = 35, // metres from which a thing in a room is seen at the most
   WITHOUT = 110, // and the outside of a house
   THINGS_WITHIN = 25, // and what a thing is made of
@@ -47,7 +47,8 @@ export function bodiesOfFaces(faces, name, more = {}) {
   const parts = faces.parts(),
     kinds = new Map();
   for (let i = 0; i < parts.faces; i++) {
-    const kind = parts.kind[i * 16];
+    const corner = parts.kind[i * 16],
+      kind = parts.panes ? corner : corner % SURFACES; // Worn sides do not change the material.
     if (!kinds.has(kind)) kinds.set(kind, []);
     kinds.get(kind).push(i);
   }
@@ -58,7 +59,7 @@ export function bodiesOfFaces(faces, name, more = {}) {
     const { paint, position } = parts;
     return {
       name,
-      stuff: `${NAMES[kind]}`,
+      stuff: parts.panes ? 'pane' : NAMES[kind],
       position,
       index,
       lookAt: i => bytes(paint[i * 4], paint[i * 4 + 1], paint[i * 4 + 2]),
@@ -177,12 +178,9 @@ function bodiesOfDoor(door, building) {
 function* lotsOfShell(plan, building, { isBare, list, fitted, within }) {
   const { faces, painted } = buildOutside(building),
     before = [], // the things that stand round it
-    outside = [
-      ...bodiesOfFaces(faces, 'outside', { light: 'open' }),
-      ...bodiesOfFaces(painted, 'windows', { light: 'open' }).map(body => ({ ...body, stuff: 'pane' })),
-    ];
+    outside = [...bodiesOfFaces(faces, 'outside', { light: 'open' }), ...bodiesOfFaces(painted, 'windows', { light: 'open' })];
   if (plan.around) {
-    const [solid, panes] = [new CityFaces(), new CityFaces()],
+    const [solid, panes] = [new CityFaces(), new CityFaces({ panes: true })],
       { things, build } = layAround(building, plan.around),
       room = { id: null, name: building.name, y: 0, told: { things, dressing: null } };
     build(solid, panes);

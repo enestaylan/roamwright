@@ -16,6 +16,7 @@
  * @need the floor, walls, ceiling and stairs of a room told in a plan
  * @module
  */
+import { sidesFor } from '../meshes/round-sides.js';
 import { CityFaces, OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layFlight } from '../ground/outdoor-flight.js';
@@ -235,7 +236,7 @@ function edgeBetween(piece, next) {
  */
 export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   const faces = new CityFaces(),
-    panes = new CityFaces(),
+    panes = new CityFaces({ panes: true }),
     [windows, lamps, occluders] = [[], [], []],
     floors = new Map(),
     { rooms, stairs } = building,
@@ -321,7 +322,14 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     for (const { x, z, wide, round, told } of columnsOf(room)) {
       faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
       use(faces, { ...room.wall, ...told });
-      for (const [low, high] of [[room.y, (room.y + top) / 2], [(room.y + top) / 2, top]]) if (round) faces.turned([0, low, 0], [[wide / 2, 0], [wide / 2, high - low]], { sides: ROUND_SIDES }); else faces.slab([-wide / 2, wide / 2], [low, high], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom); // prettier-ignore
+      for (const [low, high] of [
+        [room.y, (room.y + top) / 2],
+        [(room.y + top) / 2, top],
+      ]) {
+        if (round)
+          faces.drum([0, low, 0], high - low, [wide / 2, wide / 2], { sides: Math.max(ROUND_SIDES, sidesFor(wide / 2)), capped: false });
+        else faces.slab([-wide / 2, wide / 2], [low, high], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom);
+      }
       // (what shades is a box: of a round one it lies within, or the column would stand in its own shadow at four of its sides)
       const half = (wide / 2) * (round ? 0.68 : 1);
       occluders.push({ x, y: (room.y + top) / 2, z, hx: half, hy: (top - room.y) / 2, hz: half });

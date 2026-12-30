@@ -18,7 +18,8 @@ import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { metalBench } from './sheet-metal.js';
 import { timber } from './timber.js';
-import { sidesFor, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { turned } from './turned.js';
 
 const mixed = (a, b, share) => a.map((value, i) => value + (b[i] - value) * share),
   minus = (a, b) => a.map((value, i) => value - b[i]),

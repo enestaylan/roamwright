@@ -21,7 +21,8 @@ import { C } from '../builder/primitives.js';
 import { joinersBench, standAt, within } from './craft.js';
 import { WOODEN } from './plank-top.js';
 import { STEEL, metalBench } from './sheet-metal.js';
-import { sidesFor, turned } from './turned.js';
+import { turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 /** A bench to work at: a thick top on stout legs, a shelf beneath, drawers under one end. Joints: `top`, `edge` (its front corner, for a vice), `shelf`. */
 export const workBench = definePart(

@@ -19,7 +19,8 @@ import { C } from '../builder/primitives.js';
 import { FACES, standAt, UNDER, within } from './craft.js';
 import { ringed } from './limb.js';
 import { metalBench } from './sheet-metal.js';
-import { sidesFor, turnedAt } from './turned.js';
+import { turnedAt } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const STONE = 0xb9ae98,
   EARTH = 0x3d3026,
