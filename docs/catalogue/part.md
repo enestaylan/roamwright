@@ -2502,9 +2502,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createBladeTrailPool` of `rendering/effects/blade-trails.js`: [its smallest example](rendering-effects.md#a-streak-of-light-behind-a-sword-as-it-is-swung).
 
-## A street lamp with one arm or two, a mast on a median, a lamp for a car park or a path
+## A street lamp with one or more arms, a mast on a median, a lamp for a car park or a path
 
-`roadLampLights` of `geometry/towns/road-lamps.js`: [its smallest example](geometry-towns-m-r.md#a-street-lamp-with-one-arm-or-two-a-mast-on-a-median-a-lamp-for-a-car-park-or-a-path).
+`roadLampLights` of `geometry/towns/road-lamps.js`: [its smallest example](geometry-towns-m-r.md#a-street-lamp-with-one-or-more-arms-a-mast-on-a-median-a-lamp-for-a-car-park-or-a-path).
 
 ## A street or a lane of an old town that climbs in long low steps with worn stones at their edges
 
