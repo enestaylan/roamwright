@@ -14,7 +14,7 @@ import { atOnce, isWork } from '../frames/in-steps.js';
 // Until the messages that have come are handed out. (A timer waits 4 ms once they follow one another.)
 function turn() {
   return new Promise(resolve => {
-    if (typeof setImmediate === 'function') return void setImmediate(resolve);
+    if (globalThis.setImmediate) return void globalThis.setImmediate(resolve);
     const { port1, port2 } = new MessageChannel();
     port1.onmessage = () => {
       port1.close();
