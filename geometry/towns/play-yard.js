@@ -23,7 +23,7 @@ import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { buildMeshFence } from './mesh-fence.js';
 import { buildPlayFrame, buildToyHouse } from './play-frame.js';
-import { buildFitting } from './street-fittings.js';
+import { standFitting } from './feet-on-ground.js';
 
 const THICK = 0.11, // half of a wall
   STEP = 1.1, // metres after which a wall that falls has a step
@@ -37,7 +37,7 @@ const THICK = 0.11, // half of a wall
  * @property {{ line: number[][], width: number, surface: string, colour: number }[]} [paths] Ways to its gate, as areas.
  * @property {object} [fence] As `buildMeshFence` takes it. @property {{ line: number[][], colour: number, high: number[] }[]} [walls] Each from one point to another, `high` over the ground at both ends.
  * @property {object[]} [frames] As `buildPlayFrame` takes them. @property {object[]} [houses] As `buildToyHouse` does.
- * @property {({ kind: string, at: number[], turn?: number } & object)[]} [things] Fittings by their kind, with what `buildFitting` takes for it.
+ * @property {({ kind: string, at: number[], turn?: number } & object)[]} [things] Fittings by their kind, with what `standFitting` takes for it.
  */
 
 /**
@@ -85,7 +85,7 @@ export function buildPlayYard(faces, { fence, walls = [], frames = [], houses = 
     climbed = frames.map(form => buildPlayFrame(faces, { y: groundAt(...form.at), ...form })),
     lived = houses.map(form => buildToyHouse(faces, { y: groundAt(...form.at), ...form }));
   things.forEach(({ at: [x, z], turn = 0, ...thing }, i) =>
-    buildFitting(faces, { pick: ((i + 1) * 0.618) % 1, ...thing, x, y: groundAt(x, z), z, ax: Math.cos(turn), az: Math.sin(turn) }),
+    standFitting(faces, { pick: ((i + 1) * 0.618) % 1, ...thing, x, z, ax: Math.cos(turn), az: Math.sin(turn) }, { heightAt: groundAt }),
   );
   return {
     panels: [fenced, ...climbed].flatMap(({ panels }) => panels),
