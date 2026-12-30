@@ -112,9 +112,11 @@ test('every seat in use indoors bears the hips and feet of whoever sits there', 
 function drawOutside() {
   const told = campusGround(laidPlans),
     campus = layCountry(told),
-    outside = drawnSurfaces();
+    outside = drawnSurfaces(),
+    // A house beyond the campus has guests on the walks and drive around it too.
+    plots = [CAMPUS, ...laidPlans.map(({ at: [x, z] }) => ({ x0: x - 35, x1: x + 35, z0: z - 35, z1: z + 35 }))];
   campus.tiles.forEach((tile, i) => {
-    if (tile.x1 > CAMPUS.x0 && tile.x0 < CAMPUS.x1 && tile.z1 > CAMPUS.z0 && tile.z0 < CAMPUS.z1)
+    if (plots.some(({ x0, x1, z0, z1 }) => tile.x1 > x0 && tile.x0 < x1 && tile.z1 > z0 && tile.z0 < z1))
       outside.add(campus.buildTile(i), 'ground');
   });
   for (const plan of [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(plan => !plan.plain)]) {

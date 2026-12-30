@@ -12,7 +12,7 @@ import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
-import { treesAround } from './country.js';
+import { isBeyond, treesAround } from './country.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, WOODS } from './data/map.js';
 import {
@@ -66,10 +66,13 @@ const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN),
   outlines = HOUSES.map(({ line }) => readMapLine(line)),
   mainWalk = MAIN_WALK.map(part => ({ ...part, line: readMapLine(part.line), width: 7 })),
   // the walls of a house as a way round it, what grows there outside it
-  round = outlines.map(points => {
-    const line = polygonArea(points) < 0 ? [...points].reverse() : points;
-    return { line: [...line, line[0]], width: 0 };
-  });
+  // Outlying houses have their own gardens, with chairs where the campus hedge would be.
+  round = outlines
+    .filter(points => !points.every(isBeyond))
+    .map(points => {
+      const line = polygonArea(points) < 0 ? [...points].reverse() : points;
+      return { line: [...line, line[0]], width: 0 };
+    });
 
 const isClearOf = field => (x, z, away) => field(x, z) < 0 && ROUND.every(([dx, dz]) => field(x + dx * away, z + dz * away) < 0);
 

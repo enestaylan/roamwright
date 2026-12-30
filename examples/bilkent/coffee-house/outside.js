@@ -31,6 +31,7 @@ const RAMP = 1.5,
 // black cane in the gardens, grey on the veranda: a woven back and arms on legs
 const CHAIR = {
     thing: 'wovenChair',
+    high: 0.45,
     cane: 0x2a2a2d,
     metal: 0x1b1c1e,
     wide: 0.55,
