@@ -16,6 +16,7 @@
 import { createFootLayer, createFootRoutes, footNet, islandsOf, waysOnFoot } from './foot-net.js';
 import { roomToStand } from './foot-steps.js';
 import { queueSpots } from './place-settling.js';
+import { spaceStays } from './standing-room.js';
 import { spotsOnGround } from './spots-on-ground.js';
 
 /** Metres straight out from a doorway before a group can turn aside. */
@@ -69,8 +70,7 @@ export function layPlaces({
   const net = footNet(waysOnFoot(ways, heightAt)),
     { nearest, route } = createFootRoutes(net),
     layer = createFootLayer({ heightAt, isFree, blocks, free }),
-    canStand = roomToStand({ heightAt, obstacles }),
-    fitted = spotsOnGround(stays, { heightAt, isFree });
+    canStand = roomToStand({ heightAt, obstacles });
   if (!net.links.length) throw new RangeError('createPlacePeople: give `ways` with two points or more');
   // Each place where one may go: where it is on the net, and the points from there to it.
   const middleOf = spots => [spots.reduce((s, { x }) => s + x, 0) / spots.length, spots.reduce((s, { z }) => s + z, 0) / spots.length],
@@ -83,7 +83,6 @@ export function layPlaces({
     island = islandForDoors(islands, entries),
     reached = places => places.filter(({ on }) => islands.of[on.link] === island),
     doorPlaces = reached(entries),
-    stayPlaces = reached(fitted.map(stay => placeOf(stay, middleOf(stay.spots), stay.by ?? []))),
     queuePlaces = reached(
       queues.flatMap(queue => {
         const line = queueSpots({ line: queue.line, ...manners.queue, ...(queue.apart && { apart: queue.apart }), layer }),
@@ -96,7 +95,16 @@ export function layPlaces({
         const past = queue.through && { told: queue, on: nearest(...queue.through.at(-1)), by: queue.through.toReversed() };
         return [{ ...placeOf(queue, [tail.x, tail.z], []), line, waits: [], past }];
       }),
-    );
+    ),
+    // A round trip has only a landing and already fitted groups, with no through walk.
+    placed = roundTrips
+      ? stays
+      : spaceStays([{ ways, stays, blocks, heightAt, isFree }], {
+          reserved: queuePlaces.flatMap(queue => queue.line),
+          canStay: canStand,
+        })[0].stays,
+    fitted = spotsOnGround(placed, { heightAt, isFree }),
+    stayPlaces = reached(fitted.map(stay => placeOf(stay, middleOf(stay.spots), stay.by ?? [])));
   const doorways = doorPlaces.filter(({ told }) => !told.isOpen),
     houses = doorways.filter(({ told }) => told.yaw !== undefined),
     passing = doorPlaces.filter(({ told }) => told.isOpen),
@@ -107,7 +115,7 @@ export function layPlaces({
     throw new RangeError(
       'createPlacePeople: no way leads from any of its `doors` to another; let their `ways` share a point (`joinWays`, foot-net.js)',
     );
-  const spread = [...net.nodes, ...(doors ?? []), ...stays.flatMap(({ spots }) => spots)],
+  const spread = [...net.nodes, ...(doors ?? []), ...fitted.flatMap(({ spots }) => spots)],
     [least, most] = [Math.min, Math.max].map(end => [end(...spread.map(({ x }) => x)), end(...spread.map(({ z }) => z))]),
     middle = { x: (least[0] + most[0]) / 2, z: (least[1] + most[1]) / 2 };
   return {

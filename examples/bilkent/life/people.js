@@ -6,6 +6,7 @@ import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';
 import { STUDENT_LOOKS, STUDENT_SECONDS } from 'roamwright/geometry/people/looks-students.js';
 import { TODAY_CUTS } from 'roamwright/geometry/people/persons-today.js';
 import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
+import { spaceStays, spacePosts } from 'roamwright/motion/towns/standing-room.js';
 import { createPlaceLife } from 'roamwright/rendering/world/place-life.js';
 import { EXTRA_POSTS } from '../extras/index.js';
 import { HOME_LOOKS, childrenAtPlay } from '../lojmans/people.js';
@@ -44,6 +45,25 @@ export const CAMPUS_DRESS = {
 };
 
 /**
+ * The outdoor districts and their staff share the same walks, including the wings of the stage.
+ * @param {object[]} flights Outdoor stairs and ramps from campusGround.
+ * @param {() => { x: number, z: number, r: number }[]} standing Obstacles on the laid ground, in metres.
+ * @returns {object} The outdoors function and posts for createPlaceLife. Laying out the districts places the stage crew.
+ */
+export function campusGatherings(flights, standing) {
+  const crew = { posts: ODEON_POSTS, seed: 9 };
+  return {
+    posts: [{ posts: [...OUTDOOR_POSTS, ...EXTRA_POSTS], seed: 3 }, crew, { posts: GATE_POSTS, seed: 12 }],
+    outdoors(groundAt, shuttle) {
+      const [court, hall] = odeonPeople(groundAt);
+      crew.posts = spacePosts(ODEON_POSTS, hall);
+      const reserved = crew.posts.flatMap(post => post.spots.map(([x, z]) => ({ x, z })));
+      return [...campusOutdoors(groundAt, shuttle, flights, standing()), ...spaceStays([court, hall], { reserved })];
+    },
+  };
+}
+
+/**
  * Whoever is about on the campus, in its canteens and on its shuttle.
  *
  * @param {number} hour The hour the page begins at. @param {object[]} flights The steps of its ground (`campusGround`).
@@ -57,16 +77,11 @@ export const campusLife = (hour, flights, standing, lamps) =>
       hour,
       // whoever lives in the staff's houses is met out of doors alone
       crowds: { ...CAMPUS_DRESS, characters: [...STAFF_LOOKS, ...HOME_LOOKS], lamps, clothes: CLOTHES },
-      outdoors: (groundAt, shuttle) => [...campusOutdoors(groundAt, shuttle, flights, standing()), ...odeonPeople(groundAt)],
+      ...campusGatherings(flights, standing),
       games: (groundAt, at, free) => [...childrenAtPlay(groundAt, at), campusTour(at, groundAt, flights, standing(), free)],
       houses: HOUSES_READ,
       beasts: BEASTS,
     },
     without: HEADSCARVES,
     ...{ startLine: startRoads, showLine: showShuttle },
-    posts: [
-      { posts: [...OUTDOOR_POSTS, ...EXTRA_POSTS], seed: 3 },
-      { posts: ODEON_POSTS, seed: 9 },
-      { posts: GATE_POSTS, seed: 12 },
-    ],
   });
