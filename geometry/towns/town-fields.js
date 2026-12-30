@@ -55,7 +55,7 @@ export function mudRun(gb, random, { x0, z0, x1, z1, height, color }) {
       z0 + (z1 - z0) * t,
       len / n + 0.06,
       height + 0.45 + (random() - 0.5) * 0.35,
-      0.45,
+      0.45 + (i % 2) * 0.03, // no two lengths flush where they go into each other
       dim(color, 0.86 + random() * 0.16),
       yaw,
     );

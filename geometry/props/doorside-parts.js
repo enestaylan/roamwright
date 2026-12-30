@@ -94,13 +94,13 @@ export const coolingBox = definePart(
         paintedLine(
           builder,
           arcOf(sweep / 2, { middle: [x, y], each: detail ? 0.8 : 0.35 }),
-          { wide: sweep * 0.9, closed: true, over: z + 0.002 },
+          { wide: sweep * 0.9, closed: true, over: z + 0.007 },
           C(dark),
         );
         if (detail > 1) continue;
         const pale = C(metal);
         for (const share of detail ? [0.98] : [0.3, 0.52, 0.75, 0.98])
-          paintedLine(builder, arcOf(sweep * share, { middle: [x, y], each: 0.35 }), { wide: 0.007, closed: true, over: z + 0.012 }, pale);
+          paintedLine(builder, arcOf(sweep * share, { middle: [x, y], each: 0.35 }), { wide: 0.007, closed: true, over: z + 0.018 }, pale);
         for (let k = 0; k < 4; k++) {
           const turn = (k * Math.PI) / 4,
             [a, b] = [Math.cos(turn) * sweep, Math.sin(turn) * sweep];
@@ -110,7 +110,7 @@ export const coolingBox = definePart(
               [x - a, y - b],
               [x + a, y + b],
             ],
-            { wide: 0.007, over: z + 0.011 },
+            { wide: 0.007, over: z + 0.017 },
             pale,
           );
         }
