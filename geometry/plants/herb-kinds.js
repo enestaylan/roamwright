@@ -1,8 +1,9 @@
 /**
- * The flowers and weeds `geometry/plants/plant-herb.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
+ * The flowers, weeds and young shoots `geometry/plants/plant-herb.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
  *
  * ```js
- * const tall = { ...HERBS.poppy, high: 0.9 };
+ * const young = { ...HERBS.ailanthusShoot, stalks: 2 };
+ * const shoot = herbGeometry(young, { seed: 7 });
  * ```
  *
  * @level whole
@@ -421,6 +422,16 @@ export const HERBS = Object.freeze({
     head: { spike: 0.045, size: 0.0052, colour: linear(0x6f5a9c), heartColour: linear(0x8f7cbc) },
     clump: [1, 2, 4],
     reach: 0.34,
+  },
+  // A young tree of heaven sends up a few green stems from one root before it branches.
+  ailanthusShoot: {
+    high: [0.84, 1.36],
+    stalks: 3,
+    lean: 0.51,
+    girth: 0.006,
+    stem: linear(0x706345),
+    up: leaves(13, 0.78, 0.092, { order: 1, from: 0.12, to: 1, taper: 0.9, lift: 0.74, droop: 0.69, parts: 15, colour: linear(0x52691e) }),
+    clump: [1, 1, 1],
   },
   petunia: petunia(0x55206f, 0x6f3190, 0x2a1038),
   pinkPetunia: petunia(0xb83a86, 0xcf62a2, 0x6a1c50),

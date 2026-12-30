@@ -2411,6 +2411,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [people who keep to the footway when carts go down the street](motion-towns.md#people-who-keep-to-the-footway-when-carts-go-down-the-street): `cartway`
 - [people who never move: oarsmen, the fallen on a battlefield, statues](rendering-people.md#people-who-never-move-oarsmen-the-fallen-on-a-battlefield-statues): `posedFigureGeometry`
 - [people who run from an explosion, or crowd round a fight](motion-crowds.md#people-who-run-from-an-explosion-or-crowd-round-a-fight): `createCrowdAlarms`
+- [people who stop in a corridor to talk or to look at a telephone, away from its stair](motion-towns.md#people-who-stop-in-a-corridor-to-talk-or-to-look-at-a-telephone-away-from-its-stair): `corridorStops`
 - [people who wait in line before a narrow stair or a gate](motion-rooms.md#people-who-wait-in-line-before-a-narrow-stair-or-a-gate): `createPassageQueue`
 - [people who walk their dogs](motion-towns.md#people-who-walk-their-dogs): `createDogsOnLeads`
 - [people, souls or spirits shut up in a jewel, a sphere, a bubble or a phial](rendering-people.md#people-souls-or-spirits-shut-up-in-a-jewel-a-sphere-a-bubble-or-a-phial): `crowdedOrb`
@@ -2940,7 +2941,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 46 components, 6 other modules
+- [motion/towns](motion-towns.md): 47 components, 6 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 12 components, 1 other module

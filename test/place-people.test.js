@@ -226,7 +226,8 @@ test('who comes to the open end of a way while somebody looks turns round there,
 
 test('whoever is pushed back as far as they step does not move their legs', () => {
   // (a wall that throws them back)
-  const obstacles = { push: (x, z, _ground, _hip, hit) => x > 0 && Object.assign(hit, { x: -0.02, z }) && true, clear: () => true },
+  const isIn = x => x > 0 && x < 0.9,
+    obstacles = { push: (x, z, _ground, _hip, hit) => isIn(x) && Object.assign(hit, { x: -0.02, z }) && true, clear: x => !isIn(x) },
     people = createPlacePeople({
       ways: [{ line: [[-20, 0], [20, 0]], width: 2 }],
       doors: [{ x: -20, z: 0 }, { x: 20, z: 0 }],
