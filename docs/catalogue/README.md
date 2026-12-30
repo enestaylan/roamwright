@@ -229,6 +229,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a step that leaves the ground and comes down without a jolt](motion-bodies.md#a-step-that-leaves-the-ground-and-comes-down-without-a-jolt): `footOnward`
 - [a stone broken from a cliff, rolled by a river or lying in a field](geometry-stones.md#a-stone-broken-from-a-cliff-rolled-by-a-river-or-lying-in-a-field): `stoneBody`
 - [a table of whole numbers small enough to keep in a script](geometry-meshes.md#a-table-of-whole-numbers-small-enough-to-keep-in-a-script): `numbersAsText`
+- [a table that every worker needs, worked out by one of them](runtime-workers.md#a-table-that-every-worker-needs-worked-out-by-one-of-them): `keptOnce`
 - [a texture from a few lines of arithmetic](rendering-gpu.md#a-texture-from-a-few-lines-of-arithmetic): `pixelTexture`
 - [a thin sheet with two faces: a bat's wing, a fin, a sail](geometry-animals.md#a-thin-sheet-with-two-faces-a-bats-wing-a-fin-a-sail): `membrane`
 - [a thing drawn finely near by, with no flicker at the edge](runtime-frames.md#a-thing-drawn-finely-near-by-with-no-flicker-at-the-edge): `detailLens`
@@ -1617,6 +1618,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the feathers of an arrow or a bolt, or its head](geometry-props-a-f.md#the-feathers-of-an-arrow-or-a-bolt-or-its-head): `fletching`
 - [the fire and the light of a brazier that stands in the open](geometry-props-a-f.md#the-fire-and-the-light-of-a-brazier-that-stands-in-the-open): `brazierFire`
 - [the fires, smokes and mists of a town, only those near by at work](runtime-towns.md#the-fires-smokes-and-mists-of-a-town-only-those-near-by-at-work): `fireOnCoals`
+- [the first of my people made as quickly as those who come after](geometry-people-m-r.md#the-first-of-my-people-made-as-quickly-as-those-who-come-after): `peopleKit`
 - [the first picture comes sooner, for the card makes its largest shaders while the page is still building](rendering-loading.md#the-first-picture-comes-sooner-for-the-card-makes-its-largest-shaders-while-the-page-is-still-building): `drawAhead`
 - [the floor plan of the storey one stands on, for a map](geometry-premises.md#the-floor-plan-of-the-storey-one-stands-on-for-a-map): `sketchFloor`
 - [the floor underfoot and the sounds about, the same question in a land and in a room](motion-solids.md#the-floor-underfoot-and-the-sounds-about-the-same-question-in-a-land-and-in-a-room): `stoneUnder`
@@ -2819,7 +2821,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, a-f](geometry-people-a-f.md): 40 components, 67 other modules
 - [geometry/people, s-z](geometry-people-s-z.md): 18 components, 18 other modules
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
-- [geometry/people, m-r](geometry-people-m-r.md): 12 components, 10 other modules
+- [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 57 components, 11 other modules
 - [geometry/premises](geometry-premises.md): 63 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 84 components, 4 other modules
@@ -2903,4 +2905,4 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [runtime/towns](runtime-towns.md): 6 components, 0 other modules
 - [runtime/visitor](runtime-visitor.md): 22 components, 0 other modules
 - [runtime/wiki](runtime-wiki.md): 11 components, 1 other module
-- [runtime/workers](runtime-workers.md): 14 components, 0 other modules
+- [runtime/workers](runtime-workers.md): 15 components, 0 other modules
