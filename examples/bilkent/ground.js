@@ -26,7 +26,19 @@ import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
 import { DRY, LAND, countryAreas, countryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT } from './data/dry-ground.js';
-import { BEDS, COMMITTEE_PARK, LAWNS, MARKET_PARK, PARKING, PINE_BEND, POINTS, SPORTS_HALL_PARK, WALLS, WOODS } from './data/map.js';
+import {
+  BEDS,
+  COMMITTEE_PARK,
+  LAWNS,
+  MARKET_PARK,
+  PARKING,
+  PINE_BEND,
+  POINTS,
+  RIDGE_ROWS,
+  SPORTS_HALL_PARK,
+  WALLS,
+  WOODS,
+} from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { RESEARCH } from './data/research.js';
 import { VERGES } from './data/planting.js';
@@ -315,6 +327,7 @@ export function campusGround(plans) {
       [COMMITTEE_PARK, 0xa6aaa7],
       [MARKET_PARK, 0xbdb6aa],
       [SPORTS_HALL_PARK, PALE_ASPHALT],
+      ...Array.from(RIDGE_ROWS.keys(), line => [line, PALE_ASPHALT]),
     ]),
     avenue = ROUND_ROADS.filter(road => road.isAvenue),
     boulevard = { ...ASPHALT, wear: 0.36, colour: 0xa2a4a3, seed: 0, edge: false },

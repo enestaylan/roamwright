@@ -1,11 +1,13 @@
 // Every car park of the campus has bays and cars in them, a quarter to a half: none is empty, none is full.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PARKING } from '../examples/bilkent/data/map.js';
-import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
+import { PARKING, RIDGE_ROWS } from '../examples/bilkent/data/map.js';
+import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
+import { BAYS, FREE_BAYS, onRoads, PARKED_SHARE } from '../examples/bilkent/roads.js';
+import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
-import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
-import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
+import { insidePolygon, polygonArea, stretchCrossing } from '../math/plane/polygon.js';
+import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 
 test('no car park is without cars, and none is full', () => {
   const cars = carsInBays(BAYS, { heightAt: () => 0, seed: 5, taken: PARKED_SHARE }),
@@ -23,4 +25,32 @@ test('no car park is without cars, and none is full', () => {
     if (of.length > 30) assert.ok(taken > of.length * 0.15 && taken < of.length * 0.6, `car park ${lot}: ${taken} of ${of.length}`);
   });
   assert.ok(cars.length > BAYS.length * 0.22 && cars.length < BAYS.length * 0.5, `${cars.length} of ${BAYS.length}`);
+});
+
+test('the bays below the ridge face both banks and leave the lanes and hatching clear', () => {
+  const road = ROUND_ROADS.find(r => r.name === '1598. Cadde'),
+    { isOnRoad } = roadSheet(),
+    bays = FREE_BAYS.filter(({ lot }) => RIDGE_ROWS.has(PARKING[lot])),
+    cars = carsInBays(FREE_BAYS, { heightAt: () => 0, seed: 5, taken: PARKED_SHARE }),
+    parked = solidsOfCars(cars.filter(car => bays.some(({ x, z }) => Math.hypot(x - car.x, z - car.z) < 0.6)));
+  for (const side of [-1, 1]) assert.ok(bays.some(({ way }) => side * way[0] > 0.8));
+  for (const { x, z, way } of bays) {
+    assert.ok(Math.abs(way[0]) > 0.8 && lineDistance(road.line, x, z) > 5, `bay at ${x}, ${z}`);
+  }
+  assert.ok(parked.length > 0);
+  for (const { points } of parked) {
+    for (const [x, z] of points) assert.ok(isOnRoad(x, z) && lineDistance(road.line, x, z) >= road.width / 2, `car at ${x}, ${z}`);
+  }
+  const hatching = onRoads([]).filter(
+    ({ surface, line, width }) =>
+      surface === 'marking' && width === 0.1 && line?.every(([x, z]) => x > 192 && x < 226 && z > -266 && z < -156),
+  );
+  assert.ok(new Set(hatching.map(mark => mark.colour)).size >= 2);
+  for (const { line } of hatching) {
+    for (const [x, z] of line) assert.ok(isOnRoad(x, z), `stripe beyond kerb at ${x}, ${z}`);
+    for (const { points } of parked) {
+      for (const [i, corner] of points.entries())
+        assert.ok(!stretchCrossing(line[0], line[1], points.at(i - 1), corner), `stripe under car at ${corner}`);
+    }
+  }
 });

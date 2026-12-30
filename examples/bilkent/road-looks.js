@@ -7,7 +7,7 @@ import { stopsAtKerbs } from 'roamwright/geometry/ground/beside-roads.js';
 import { nearestOnWays } from 'roamwright/geometry/towns/way-places.js';
 import { dressKerbs } from 'roamwright/geometry/ground/kerb-side.js';
 import { markSeed, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
-import { roadHump } from 'roamwright/geometry/ground/road-symbols.js';
+import { hatchedCorner, roadHump } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { hasPaintedRing, isReservation } from './center/avenue.js';
@@ -179,6 +179,27 @@ const humps = () =>
     }),
   );
 
+// White ladders at the foot of the path, diagonal hatching in the turning spaces. Across
+// 1598 a yellow band protects the long concrete refuge (around/42, 93, 97).
+const RIDGE_WHITE = { ...PAINT, colour: 0xedeae3, wear: 0.18, width: 0.1 };
+const RIDGE_MARKS = [
+  ...hatchedCorner({ ...RIDGE_WHITE, points: readMapLine('192.85,-265.6 197.55,-265.6 198.35,-256.3 194.1,-255.7') }),
+  ...hatchedCorner({ ...RIDGE_WHITE, points: readMapLine('204.4,-199.6 209.25,-200.5 209.55,-194.6 204.45,-194.5') }),
+  ...hatchedCorner({ ...RIDGE_WHITE, points: readMapLine('205.1,-170.4 210.3,-170.57 210.32,-169.75 205.13,-169.58'), slant: Math.PI / 2 }),
+  ...hatchedCorner({ ...RIDGE_WHITE, points: readMapLine('205.6,-162.2 210.8,-163.2 212.1,-159 208.55,-156.4') }),
+  ...hatchedCorner({ ...RIDGE_WHITE, points: readMapLine('217.8,-167.45 222.95,-167.85 225.15,-164 219.9,-163.1') }),
+  ...hatchedCorner({ ...RIDGE_WHITE, points: readMapLine('216.45,-196.2 217.45,-196.22 218.1,-176.25 217.1,-176.22'), colour: YELLOW }),
+  {
+    surface: 'flags',
+    seed: 1,
+    wear: 0.48,
+    colour: 0xc3bfb6,
+    rise: 0,
+    points: readMapLine('217.75,-196.4 221.9,-196.5 222.45,-176 218.4,-175.9'),
+    edge: { width: 0.19, surface: 'granite', colour: 0xb6afa3 },
+  },
+];
+
 /**
  * What is painted on the roads.
  *
@@ -193,12 +214,13 @@ export function paintedOnRoads(isAlone, crossings) {
       road.width < 5.5 ? [] : openParts(road.line, isAlone(road, 0.3)).map(line => ({ ...ASPHALT, line, width: 6.2, seed: 2, follows: true, edge: false })),
     ),
     ...streets.flatMap(road => {
+      // The broken yellow line stops where 1598 becomes a parking aisle below the ridge.
       const { middle } = LOOKS[classOf(road)];
       if (!middle || road.width < 5.5) return [];
       const isOpen = isAlone(road, 0.6),
         parts = middle.dash ? [road.line] : openParts(road.line, isOpen);
       return parts
-        .flatMap(line => roadMarks([{ ...PAINT, ...middle, line }]))
+        .flatMap(line => roadMarks([{ ...PAINT, ...middle, line, ends: road.name === '1598. Cadde' ? [0, 58] : undefined }]))
         .filter(({ line }) => !middle.dash || line.every(([x, z]) => isOpen(x, z)));
     }),
     ...roadMarks([
@@ -214,6 +236,7 @@ export function paintedOnRoads(isAlone, crossings) {
         return roadMarks([{ ...PAINT, line: [at(from), at(to)], width: 0.32 }])[0];
       }),
     ),
+    ...RIDGE_MARKS,
     ...humps(),
   ]; // prettier-ignore
 }

@@ -15,7 +15,7 @@ import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { HOME_CAR } from './data/lojman-life.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
-import { ARTS_PARK, BEDS, COMMITTEE_PARK, MARKET_PARK, PARKING, RESEARCH_ROWS, STAIR_PARK } from './data/map.js';
+import { ARTS_PARK, BEDS, COMMITTEE_PARK, MARKET_PARK, PARKING, RESEARCH_ROWS, RIDGE_ROWS, STAIR_PARK } from './data/map.js';
 import { STOPS } from './stops.js';
 import { BAYS_FIT } from './data/worked.js';
 import { LIBRARY_BAYS, ROUND_ROADS, roadSheet, campusRoute } from './outskirts.js';
@@ -57,6 +57,12 @@ const KEPT = readMapLine(
   ),
   isKept = ({ x, z }) => KEPT.some(([kx, kz]) => Math.hypot(kx - x, kz - z) < 1);
 function markingsOf(lot, isFree) {
+  const rows = RIDGE_ROWS.get(lot);
+  if (rows)
+    return {
+      aisles: rows.map(line => ({ line: readMapLine(line), width: 6.5 })),
+      wear: 0.2,
+    };
   // The approach comes in north of the middle. Cars turn west at the end, with the path between that row and the others (south-middle/56, 64).
   if (lot === ARTS_PARK)
     return {
@@ -161,6 +167,8 @@ const between = [];
 for (const { x, z, way, directed, lot } of BAYS) {
   // The north and west edges at the arts faculties have their own barberry, birches and clusters of globes.
   if (PARKING[lot] === ARTS_PARK && way[1] <= 0) continue;
+  // On 1598 only the head of the upper row has a tree. Farther down they grow on the bank behind the kerb.
+  if (RIDGE_ROWS.has(PARKING[lot]) && z > -290) continue;
   if (directed || STRIPS.has(lot) || (!isNear([x, z], 420) && !isWhole([x, z]))) continue;
   const at = [x + way[0] * NOSE + way[1] * 1.25, z + way[1] * NOSE - way[0] * 1.25];
   if (between.some(other => Math.hypot(other[0] - at[0], other[1] - at[1]) < EVERY)) continue;
