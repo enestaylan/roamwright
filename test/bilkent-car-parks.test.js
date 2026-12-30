@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { plans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
+import { heldHeights } from '../geometry/ground/ground-heights.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { LOWER_PARK, PARKING, RIDGE_ROWS, WORKS_PARK } from '../examples/bilkent/data/map.js';
 import { furniture } from '../examples/bilkent/furnished.js';
@@ -29,6 +30,16 @@ test('no car park is without cars, and none is full', () => {
     if (of.length > 30) assert.ok(taken > of.length * 0.15 && taken < of.length * 0.6, `car park ${lot}: ${taken} of ${of.length}`);
   });
   assert.ok(cars.length > BAYS.length * 0.22 && cars.length < BAYS.length * 0.5, `${cars.length} of ${BAYS.length}`);
+});
+
+test('the south-east kerb at Mescit follows the aisle across the last row of bays', () => {
+  const ground = campusGround(plans),
+    drawn = heldHeights(layCountry(ground).worked, ground.cell);
+  // A shallow hollow over many bays can pass the six-metre check at every point along the kerb.
+  for (let x = 232.5; x <= 269.5; x += 0.5) {
+    const rise = drawn(x, 309.8) - drawn(x, 301.6);
+    assert.ok(Math.abs(rise) < 0.05, `at x=${x} the kerb is ${rise.toFixed(3)} m above the aisle`);
+  }
 });
 
 test('the bays below the ridge face both banks and leave the lanes and hatching clear', () => {
