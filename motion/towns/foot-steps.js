@@ -158,13 +158,15 @@ export function createFootSteps({ heightAt, figures, obstacles, clear = null }) 
     figure.speed = Math.min(pace, gets);
     figure.pushesOn = Math.max(0, (figure.pushesOn ?? 0) - Math.max(went, pace * dt * HELD));
     if (figure.isFreed) {
-      figure.isFreed = !!obstacles && !obstacles.clear(figure.ax, figure.az, figure.ground, HIP);
+      // (`obstacles` knows the large things only: what is small enough to be missing there is stepped over within `PAST`)
+      figure.freedFor -= went;
+      figure.isFreed = figure.freedFor > 0 || (!!obstacles && !obstacles.clear(figure.ax, figure.az, figure.ground, HIP));
       return went;
     }
     figure.stoodFor = Math.min(gets, went / dt) < pace * HELD ? (figure.stoodFor ?? 0) + dt : Math.max(0, (figure.stoodFor ?? 0) - dt);
     if (figure.stoodFor > PATIENCE && !figure.pushesOn) figure.pushesOn = PAST;
     if (figure.stoodFor > PATIENCE + (figure.goesRound ? FREES * 2 : FREES))
-      Object.assign(figure, { stoodFor: 0, isFreed: true, goesRound: null });
+      Object.assign(figure, { stoodFor: 0, isFreed: true, freedFor: PAST, goesRound: null });
     return went;
   }
 
