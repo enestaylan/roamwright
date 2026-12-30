@@ -12,6 +12,7 @@ const stair = { area: [84.2, 12, 87.8, 18.4], up: '-z', turns: 1, surface: 'gran
 /** The lift opens onto all three landings. */
 export default {
   ...shape,
+  peopleAtDoors: 5,
   lifts: [{ area: [92, 13, 94.5, 15.5], door: '+z', wide: 1.16 }],
   storeys: [
     { ...cellar, stairs: [stair] },

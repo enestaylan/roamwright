@@ -121,6 +121,8 @@ export const bistros = [
             [48.8, 47.2],
           ],
           each: 3,
+          chair: 'paddedChair',
+          off: 0.24,
           bears: [['cup', 1]],
           seed: 44,
         }),
