@@ -341,3 +341,83 @@ test('the billiard lamps light the cloth and the players sit clear of the ball r
     }
   }
 });
+
+test('Rollhouse opens from the landing to the screens, both sides of the dining room and the lanes', () => {
+  const { building, actor, field } = visit(plan, around);
+  const roomOf = name => building.rooms.find(room => room.name === name),
+    lounge = roomOf('lounge'),
+    consoles = roomOf('consoles'),
+    games = roomOf('games'),
+    y = games.y;
+  assert.ok(Math.abs(lounge.area - 165) < 1e-6);
+  actor.place(86, 21, 0);
+  actor.player.y = EYE + y;
+  for (const point of [
+    [86, 29.5],
+    // Get past the backs to both ranks of screens, even at the enclosed end.
+    [78.72, 29.5],
+    [78.72, 27.2],
+    [75.41, 27.2],
+    [82.08, 27.2],
+    [78.72, 27.2],
+    [78.72, 31.8],
+    [75.41, 31.8],
+    [82.08, 31.8],
+    [78.72, 31.8],
+    [78.72, 29.5],
+    [86, 29.5],
+    [86, 32.5],
+    [90.67, 32.5],
+    [90.67, 27],
+    [90.67, 32.5],
+    [94.22, 32.5],
+    [94.22, 41],
+    [94.22, 32.5],
+    [86, 32.5],
+    [86, 40],
+    [71.8, 40],
+    [71.8, 44],
+  ]) {
+    assert.ok(goTo(actor, point, { seconds: 10 }), 'blocked approaching ' + point + ' at ' + [actor.player.x, actor.player.z]);
+    assert.ok(Math.abs(actor.player.y - y - EYE) < 0.02);
+  }
+  for (const [x, z] of games.told.things.find(row => row.thing === 'tableTennis').places) {
+    assert.ok(!field.clear(x, z, y, 0.25));
+    for (const dx of [-2.4, 2.4]) assert.ok(field.clear(x + dx, z, y, 0.4));
+  }
+  for (const room of [lounge, consoles, games]) {
+    const cell = building.cells.find(cell => cell.rooms.includes(room)),
+      floor = buildCell(building, cell).floors.get(room.id),
+      { seats, solids, lamps, fits } = fitRoom(building, room, floor, { detail: 0 });
+    // Leaves and upholstery can reach past the seat or pot that stops a walker.
+    for (const {
+      builders: { cloth },
+    } of fits) {
+      for (let i = 0; i < cloth.count; i += 3) {
+        const x = cloth.positions[i],
+          z = cloth.positions[i + 2];
+        if (!floor.some(p => insidePolygon(p, x, z))) assert.fail(room.name + ' through wall at ' + [x, z]);
+      }
+    }
+    const placesOf = thing => room.told.things.find(row => row.thing === thing).places;
+    if (room === lounge) {
+      assert.ok(seats.every(seat => seat.desk > 0.73 && seat.desk < 0.75));
+      assert.equal(placesOf('goblet').length, seats.length);
+      assert.equal(placesOf('plate').length, seats.length);
+      assert.equal(lamps.length, placesOf('shadeLamp').length);
+      for (const light of lamps) assert.ok(light.y - y > 2.2 && light.y - y < 2.7);
+    } else if (room === consoles) {
+      const screens = placesOf('wallScreen');
+      assert.equal(seats.length, 2 * screens.length);
+      for (const [x, z] of screens) {
+        const pair = seats.filter(seat => Math.abs(seat.x - x) < 0.85 && Math.abs(seat.z - z) < 2.1);
+        assert.equal(pair.length, 2);
+        for (const seat of pair) assert.ok((z - seat.z) * Math.cos(seat.yaw) > 1.65);
+      }
+    }
+    for (const seat of seats) {
+      const blockers = solids.filter(({ points, y0, y1 }) => y0 <= seat.y && y1 > seat.y - 0.1 && insidePolygon(points, seat.x, seat.z));
+      assert.ok(blockers.length <= 1, 'obstructed ' + seat.thing + ' at ' + [seat.x, seat.z]);
+    }
+  }
+});

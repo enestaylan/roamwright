@@ -5,6 +5,7 @@
  * @module
  */
 import { bowlingSize } from 'roamwright/geometry/props/bowling-lanes.js';
+import { gamesRooms } from './rollhouse.js';
 
 const NAVY = 0x23354e,
   YELLOW = 0xe5b82d,
@@ -276,7 +277,7 @@ export const cellar = {
     at: [74],
     parts: [
       { cut: 'z', at: [42], parts: [bowling, billiards] },
-      { cut: 'z', at: [26], parts: [lobby, { name: 'games', floor: carpet, wall: red, ceiling, lamps: panels }] },
+      { cut: 'z', at: [26], parts: [lobby, gamesRooms] },
     ],
   },
 };
