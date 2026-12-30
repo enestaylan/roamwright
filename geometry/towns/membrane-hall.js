@@ -18,7 +18,8 @@
 import { SURFACE } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 
-const ROUND = 14, // faces over the arch
+const DOOR = { wide: 2.4, high: 2.5, colour: 0x5c6468 },
+  ROUND = 14, // faces over the arch
   SEAM = 0.09, // metres, half of the band at an arch
   PROUD = 0.03; // and how far it lies over the cloth
 
@@ -81,7 +82,7 @@ export function buildMembraneHall(
     const at = Math.max(-long / 2, Math.min(long / 2 - 2 * SEAM, -long / 2 + i * deep - SEAM));
     band(at, at + 2 * SEAM, PROUD);
   }
-  const { wide: open, high: tall, colour } = { wide: 2.4, high: 2.5, colour: 0x5c6468, ...door };
+  const { wide: open, high: tall, colour } = { ...DOOR, ...door };
   faces.use(SURFACE.metal, paint(faces, colour), 0.35, 3);
   faces.slab([-open / 2, open / 2], [0, tall], [long / 2, long / 2 + 0.12]);
   return {

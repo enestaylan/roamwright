@@ -3,6 +3,10 @@
  * `roof: { houses: [{ at: [12, 4], wide: 4, deep: 3, high: 3.2, panes: [2, 2] }] }` (docs/walk-in-buildings.md). Worker-safe.
  *
  * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { layRoofHouses } from 'roamwright/geometry/premises/roof-houses.js';
+ *
+ * const faces = new CityFaces();
  * layRoofHouses(faces, [{ at: [12, 4], wide: 4, deep: 3, high: 3.2, panes: [2, 2], colour: 0xf0eee8 }], { top: 18, wall: { surface: 'render', colour: 0xd8d0c0 } });
  * ```
  *
@@ -13,7 +17,8 @@
 import { OPEN_SKY, SIDE, SURFACE, stuffSeed, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 
-const COPING = { high: 0.08, out: 0.05 }, // metres
+const FELT = 0x8c8a84,
+  COPING = { high: 0.08, out: 0.05 }, // metres
   PANE = { wide: 0.42, gap: 0.16, sunk: 0.09, under: 0.55, colour: 0x252b30 }; // `under`: from the coping down to the uppermost
 
 /**
@@ -68,7 +73,7 @@ export function layRoofHouses(faces, houses, { top, wall, foot = 1 }) {
           faces.panel(u, v, u + PANE.wide, v + PANE.wide, 0.012);
         }
     });
-    faces.use(SURFACE.felt, C(0x8c8a84), 0.5, seed);
+    faces.use(SURFACE.felt, C(FELT), 0.5, seed);
     faces.place(wallFrame(corners[1], corners[2], 0).frame, OPEN_SKY);
     faces.face([[0, top + high, 0], [wide, top + high, 0], [0, top + high, -deep], [wide, top + high, -deep]]); // prettier-ignore
   }

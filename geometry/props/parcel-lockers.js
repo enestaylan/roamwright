@@ -37,6 +37,9 @@ export const parcelLockers = definePart(
     color: [0xf2c21f],
     band: [0x25356f], // along the top, and of the post's foot
     frame: [0x3c4246],
+    bezel: [0x0e1722],
+    display: [0x8fb7d8],
+    canopy: [0x8d9396],
   },
   (into, own) => {
     const { wide, high, deep, column, screen, roof, color, band, frame, seed, detail } = own,
@@ -71,11 +74,11 @@ export const parcelLockers = definePart(
         }
       }
       box(frame, [post - POST / 2 + GAP, post + POST / 2 - GAP], [foot + GAP, top], [deep - 0.02, deep + 0.05]);
-      box(0x0e1722, [post - 0.17, post + 0.17], [1.28, 1.56], [deep + 0.05, deep + 0.056]);
-      box(0x8fb7d8, [post - 0.15, post + 0.15], [1.3, 1.54], [deep + 0.056, deep + 0.06]);
+      box(own.bezel, [post - 0.17, post + 0.17], [1.28, 1.56], [deep + 0.05, deep + 0.056]);
+      box(own.display, [post - 0.15, post + 0.15], [1.3, 1.54], [deep + 0.056, deep + 0.06]);
       box(band, [post - 0.17, post + 0.17], [0.96, 1.14], [deep + 0.05, deep + 0.08]);
       if (roof > 0) {
-        const slope = metalBench(builder, own, 0x8d9396);
+        const slope = metalBench(builder, own, own.canopy);
         slope.plate([0, high + 0.06, -0.06], [0, high + 0.2, deep + roof], wide + 0.4, 0.04, { across: [1, 0, 0] });
         for (const x of [-edge - 0.1, edge + 0.1]) box(frame, [x - 0.03, x + 0.03], [0, high + 0.17], [deep + roof - 0.18, deep + roof - 0.12]); // prettier-ignore
       }

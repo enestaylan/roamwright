@@ -1062,8 +1062,10 @@ const building = readBuilding({
 `layRoofHouses` of `geometry/premises/roof-houses.js` ([Parts](part.md)). What stands up through the roof of a large house: the heads of its stairs and lifts, tank rooms, vents built of the wall's own stuff, with a few small panes. Told in a plan as `roof: { houses: [{ at: [12, 4], wide: 4, deep: 3, high: 3.2, panes: [2, 2] }] }` (docs/walk-in-buildings.md). Worker-safe.
 
 ```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { layRoofHouses } from 'roamwright/geometry/premises/roof-houses.js';
 
+const faces = new CityFaces();
 layRoofHouses(faces, [{ at: [12, 4], wide: 4, deep: 3, high: 3.2, panes: [2, 2], colour: 0xf0eee8 }], { top: 18, wall: { surface: 'render', colour: 0xd8d0c0 } });
 ```
 

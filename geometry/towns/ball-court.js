@@ -24,6 +24,7 @@ import { buildIronFence } from './iron-fence.js';
 
 const FULL = 105, // metres of a full football field, by which a smaller one's circle, boxes and goals are drawn smaller
   WHITE = 0xe9eae6,
+  KIT = { goalNet: 0xdfe2e0, support: 0x3c4a5c, backboard: 0xecebe6, rim: 0xb8462c, basket: 0xe4e4df, posts: 0x2c5b48, net: 0x23282a, tape: 0xeeeeea, housing: 0x3a3d40, bulb: 0xfff6e2 },
   FENCE = { high: 4, post: 3, bar: 0.24, colour: 0x2d4a3c, wear: 0.4 },
   FLOORS = {
     football: { surface: 'grass', colour: 0x4f7a36, wear: 0.1, seed: 4 },
@@ -159,7 +160,7 @@ function addGoal(faces, wide) {
   }
   faces.bar([-half - 0.05, high, 0], [half + 0.05, high, 0], 0.055);
   faces.bar([-half, 0.03, -deep], [half, 0.03, -deep], 0.02);
-  faces.use(SURFACE.cloth, paint(faces, 0xdfe2e0), 0.2, 3);
+  faces.use(SURFACE.cloth, paint(faces, KIT.goalNet), 0.2, 3);
   const cord = 0.007,
     count = Math.round(wide / 0.3);
   for (let i = 1; i < count; i++) {
@@ -176,16 +177,16 @@ function addGoal(faces, wide) {
 
 function addHoop(faces) {
   const [rim, reach] = [3.05, 1.2]; // metres up, and from the post to the board
-  faces.use(SURFACE.metal, paint(faces, 0x3c4a5c), 0.4, 3);
+  faces.use(SURFACE.metal, paint(faces, KIT.support), 0.4, 3);
   faces.drum([0, 0, 0], rim + 0.3, [0.09, 0.08], 10);
   faces.bar([0, rim + 0.2, 0], [0, rim + 0.3, reach], 0.05);
   faces.bar([0, rim - 0.7, 0], [0, rim + 0.05, reach], 0.035);
-  faces.use(SURFACE.paint, paint(faces, 0xecebe6), 0.35, 3);
+  faces.use(SURFACE.paint, paint(faces, KIT.backboard), 0.35, 3);
   faces.slab([-0.9, 0.9], [rim - 0.15, rim + 0.9], [reach, reach + 0.04], SIDE.all);
-  faces.use(SURFACE.paint, paint(faces, 0xb8462c), 0.4, 3);
+  faces.use(SURFACE.paint, paint(faces, KIT.rim), 0.4, 3);
   const at = i => [Math.sin((i / 12) * Math.PI * 2) * 0.23, rim, reach + 0.34 + Math.cos((i / 12) * Math.PI * 2) * 0.23];
   for (let i = 0; i < 12; i++) faces.bar(at(i), at(i + 1), 0.011);
-  faces.use(SURFACE.cloth, paint(faces, 0xe4e4df), 0.3, 3);
+  faces.use(SURFACE.cloth, paint(faces, KIT.basket), 0.3, 3);
   for (let i = 0; i < 12; i++) {
     const [u, , out] = at(i);
     faces.bar([u, rim, out], [u * 0.55, rim - 0.42, reach + 0.34 + (out - reach - 0.34) * 0.55], 0.006);
@@ -195,9 +196,9 @@ function addHoop(faces) {
 function addNet(faces, wide) {
   const half = wide / 2,
     high = u => 0.914 + 0.156 * Math.abs(u / half); // lower in the middle, by the rules
-  faces.use(SURFACE.metal, paint(faces, 0x2c5b48), 0.4, 3);
+  faces.use(SURFACE.metal, paint(faces, KIT.posts), 0.4, 3);
   for (const side of [-1, 1]) faces.drum([side * half, 0, 0], 1.1, [0.045, 0.045], 8);
-  faces.use(SURFACE.cloth, paint(faces, 0x23282a), 0.3, 3);
+  faces.use(SURFACE.cloth, paint(faces, KIT.net), 0.3, 3);
   const count = Math.round(wide / 0.16);
   for (let i = 1; i < count; i++) {
     const u = -half + (wide * i) / count;
@@ -205,7 +206,7 @@ function addNet(faces, wide) {
   }
   for (const share of [0.04, 0.24, 0.44, 0.64, 0.84])
     for (const side of [-1, 1]) faces.bar([side * half, high(half) * share, 0], [0, high(0) * share, 0], 0.005);
-  faces.use(SURFACE.cloth, paint(faces, 0xeeeeea), 0.2, 3);
+  faces.use(SURFACE.cloth, paint(faces, KIT.tape), 0.2, 3);
   for (const side of [-1, 1]) faces.bar([side * half, high(half), 0], [0, high(0), 0], 0.03);
 }
 
@@ -237,11 +238,11 @@ export function buildLightMast(faces, { x: atX, y: foot, z: atZ, looks = 0, ...o
     for (let i = 0; i < heads; i++) {
       const u = -wide / 2 + (i + 0.5) * apart,
         v = high + row * up;
-      faces.use(SURFACE.metal, paint(faces, 0x3a3d40), 0.3, 3);
+      faces.use(SURFACE.metal, paint(faces, KIT.housing), 0.3, 3);
       faces.slab([u - 0.25, u + 0.25], [v, v + 0.4], [0.05, 0.2], SIDE.all);
       lit.push([u, v]);
     }
-  faces.use(SURFACE.lamp, paint(faces, 0xfff6e2), 0, 3);
+  faces.use(SURFACE.lamp, paint(faces, KIT.bulb), 0, 3);
   for (const [u, v] of lit) faces.panel(u - 0.21, v + 0.04, u + 0.21, v + 0.36, 0.21);
   const [x, y, z] = faces.point(0, high, 0.4);
   return { lamps: [{ x, y, z }], solids: [{ points: AROUND.map(([a, b]) => [atX + a * 0.2, atZ + b * 0.2]), y0: foot, y1: foot + 2.4 }] };

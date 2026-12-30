@@ -146,12 +146,9 @@ function build(world) {
   const closed = closedPlans(Object.keys(BUILDINGS)),
     shut = standClosedHouses({ plans: closed, begun, kit, parent: group, spaces, reach: 100 });
   lampsOfLights.update(0);
-  group.add(
-    lampsOfLights.mesh,
-    cityMesh(faces, kit.outside),
-    cityMesh(yards, kit.outside),
-    Object.assign(cityMesh(sports, kit.outside), { name: 'sports ground' }),
-  );
+  group.add(lampsOfLights.mesh);
+  // Each ground has its own bounds so the distant courts can be culled independently.
+  for (const batch of [faces, yards, sports]) group.add(cityMesh(batch, kit.outside));
   for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt }))
     group.add(Object.assign(nearFarMesh(square, kit.outside), { name: 'furniture' }));
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
