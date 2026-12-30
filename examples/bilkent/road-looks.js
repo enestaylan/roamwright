@@ -134,12 +134,13 @@ const through = ROUND_ROADS.filter(road => !road.isLane),
 const panel = {
     surface: 'flags',
     seed: 4,
-    colour: 0xc5c0b5,
+    colour: 0xdad8cc,
     wear: 0.35,
     group: 'paving',
     width: 1.55,
-    edge: { width: 0.1, surface: 'granite', colour: 0xb7a597 },
+    edge: { width: 0.1, surface: 'granite', colour: 0xd4cbb9 },
   },
+  marketPanel = { ...panel, colour: 0xcfcbbe },
   terrace = { ...WALKS.dark, edge: { width: 0.09, colour: YELLOW } };
 
 // Keep the road intact for driving and paint. Only the finishes beside it change at the car park and the fork in the pines.
@@ -151,7 +152,8 @@ function northernWalks(road) {
 
   const kind = classOf(road),
     base = gritty[kind],
-    both = { left: { ...base.left, walk: panel }, right: { ...base.right, walk: panel } },
+    walk = name === '1598. Cadde' ? marketPanel : panel,
+    both = { left: { ...base.left, walk }, right: { ...base.right, walk } },
     left = { ...both, right: { ...base.right, walk: null } },
     right = { ...both, left: { ...base.left, walk: null } },
     park = { ...both, right: { ...base.right, walk: terrace } };
