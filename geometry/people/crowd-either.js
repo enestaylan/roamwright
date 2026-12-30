@@ -16,6 +16,7 @@
 import { EITHER_CHOICES, EITHER_GROUPS } from './crowd-own.js';
 
 const SLOT = 3, // bits of the palette's slot, under those of the choices
+  MOST_POINTS = 2 ** 17, // of one look: three of their numbers make one
   TINT_APART = 10, // of 255: how far two shades of one point may lie apart and be one point still
   LISTS = [
     ['position', 3],
@@ -61,8 +62,16 @@ export function looksOf(look) {
 function pointsKept(bodies) {
   const has = LISTS.filter(([name]) => bodies.some(body => body[name])),
     out = Object.fromEntries([...has.map(([name]) => [name, []]), ['aPalette', []]]),
-    at = new Map(), // where a point lies → the last kept there
-    before = []; // … and the one kept before it
+    at = new Map(), // a number for where a point lies → the last kept there; two places may have one number, and `same` tells them apart
+    before = [], // … and the one kept before it
+    place = new Float32Array(3),
+    bits = new Int32Array(place.buffer);
+  function numberOf(x, y, z) {
+    place[0] = x + 0; // (minus nothing is nothing)
+    place[1] = y + 0;
+    place[2] = z + 0;
+    return (Math.imul(bits[0], 73856093) ^ Math.imul(bits[1], 19349663) ^ Math.imul(bits[2], 83492791)) >> 1;
+  }
   const same = (body, i, v) => {
     if (out.aPalette[v] !== body.aPalette[i]) return false;
     for (const [name, size] of has) {
@@ -73,11 +82,12 @@ function pointsKept(bodies) {
   };
   const add = (body, i) => {
     const p = body.position,
-      key = `${p[i * 3]},${p[i * 3 + 1]},${p[i * 3 + 2]}`;
+      key = numberOf(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
     let v = at.get(key) ?? -1;
     while (v >= 0 && !same(body, i, v)) v = before[v];
     if (v >= 0) return v;
     v = out.aPalette.length;
+    if (v === MOST_POINTS) throw new RangeError(`A look's bodies have over ${MOST_POINTS} points together`);
     before.push(at.get(key) ?? -1);
     at.set(key, v);
     out.aPalette.push(body.aPalette[i]);
@@ -99,7 +109,9 @@ export function mergeChoices(bodies, of, either) {
   if (bodies.length === 1) return bodies[0];
   const { has, out, add } = pointsKept(bodies),
     whole = either.reduce((bits, { length }, group) => bits | (((1 << length) - 1) << (group * EITHER_CHOICES)), 0),
-    faces = new Map(); // a triangle, for all or for one group's choices alone → its points and the choices it is seen in
+    faces = [], // the triangles: their points and the choices they are seen in
+    ofAll = new Map(), // by their points, those of the first body …
+    ofGroup = either.map(() => new Map()); // … and those of one group's choices alone
   bodies.forEach((body, b) => {
     const { group, choice } = of[b],
       points = Array.from(body.aPalette, (_, i) => add(body, i)),
@@ -108,29 +120,30 @@ export function mergeChoices(bodies, of, either) {
       let [x, y, z] = [points[body.index[i]], points[body.index[i + 1]], points[body.index[i + 2]]];
       if (x === y || y === z || z === x) continue;
       while (x > y || x > z) [x, y, z] = [y, z, x];
-      const key = `${x},${y},${z}`;
+      const key = (x * MOST_POINTS + y) * MOST_POINTS + z;
       if (b === 0) {
         // seen in the first choice of every group, until another choice's body has it too
-        faces.set(key, { x, y, z, seen: either.reduce((bits, _, g) => bits | (1 << (g * EITHER_CHOICES)), 0) });
+        if (!ofAll.has(key)) ofAll.set(key, faces.push({ x, y, z, seen: 0 }) - 1);
+        faces[ofAll.get(key)].seen = either.reduce((bits, _, g) => bits | (1 << (g * EITHER_CHOICES)), 0);
         continue;
       }
-      const common = faces.get(key);
-      if (common) {
-        common.seen |= bit;
+      const common = ofAll.get(key);
+      if (common !== undefined) {
+        faces[common].seen |= bit;
         continue;
       }
-      const own = `${group}:${key}`,
-        kept = faces.get(own),
+      const own = ofGroup[group],
+        kept = own.get(key),
         others = whole & ~(15 << (group * EITHER_CHOICES)); // what the other groups choose is nothing to it
-      if (kept) kept.seen |= bit;
-      else faces.set(own, { x, y, z, seen: others | bit });
+      if (kept !== undefined) faces[kept].seen |= bit;
+      else own.set(key, faces.push({ x, y, z, seen: others | bit }) - 1);
     }
   });
   const points = new Map(), // a point and the choices it is hidden in → its number in the whole
     from = [],
     slots = [],
     index = [];
-  for (const { x, y, z, seen } of faces.values()) {
+  for (const { x, y, z, seen } of faces) {
     const hidden = whole & ~seen;
     for (const v of [x, y, z]) {
       const key = v * 4096 + hidden;

@@ -32,13 +32,15 @@ const putBy = ({ at = [0, 0], turn = 0 }) => {
     return [dx * cos - dz * sin, dx * sin + dz * cos];
   };
 
-// The doors to the open of a plan and how its house stands: to read a great house takes a while, and its doors are asked for by the ground, the people and the way in, each for itself.
+const opensOut = ({ doors, at, y, turn }) => ({
+  ...{ at, y, turn },
+  doors: doors.filter(({ isOuter, barred, b }) => isOuter && !barred && b === null),
+});
+
+// Of each plan nothing but these doors is kept: to read a great house takes a while, and its doors are asked for by the ground, the people and the way in, each for itself.
 const read = new WeakMap();
 function outerDoors(plan) {
-  if (!read.has(plan)) {
-    const { doors, at, y, turn } = readBuilding(plan);
-    read.set(plan, { ...{ at, y, turn }, doors: doors.filter(({ isOuter, barred, b }) => isOuter && !barred && b === null) });
-  }
+  if (!read.has(plan)) read.set(plan, opensOut(readBuilding(plan)));
   return read.get(plan);
 }
 
@@ -74,10 +76,11 @@ export function leadsOn(plan, before, houses) {
  * @param {number[][][]} [o.leaveOut=[]] Outlines in the world: a door that leads into one is left out, as one into a court dug down (`sunk` of `groundAround`), to which the land must not come up.
  * @param {boolean} [o.onDecks=true] Whether those are told too that lead onto a deck of the house's own.
  * @param {object[]} [o.houses=[]] The plans of the houses near: a door that leads onto a bridge of one of them, or straight into one, is left out.
+ * @param {ReturnType<typeof readBuilding>} [o.building] The plan as it was read, if it was: else it is read here, once for each plan.
  * @returns {{ x: number, z: number, y: number, nx: number, nz: number, width: number, wide: number, high: number, leaves: { x: number, z: number, wide: number, high: number }[] }[]} Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, how broad a way to them is, how large the opening in the wall, and in it the leaves that open, each with its own middle: the rest is a glazed front.
  */
-export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDecks = true, houses = [] } = {}) {
-  const { doors, at, y, turn } = outerDoors(plan),
+export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDecks = true, houses = [], building } = {}) {
+  const { doors, at, y, turn } = building ? opensOut(building) : outerDoors(plan),
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     toWorld = putBy({ at, turn }),
     decks = onDecks ? [] : (plan.around?.decks ?? []).map(({ outline }) => outline.map(toWorld)),

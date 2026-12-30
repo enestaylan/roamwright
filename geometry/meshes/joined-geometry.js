@@ -13,6 +13,7 @@
  * @need several geometries of one material as one mesh
  * @module
  */
+import { numbersOf } from './dropped-arrays.js';
 import * as THREE from 'three';
 import { attributeOver, attributeStore } from './geometry-view.js';
 
@@ -28,7 +29,7 @@ export function joinGeometries(geometries) {
     merged = new THREE.BufferGeometry(),
     vertices = geometries.reduce((sum, geometry) => sum + geometry.getAttribute('position').count, 0);
   for (const [name, firstAttribute] of Object.entries(first.attributes)) {
-    const stored = geometry => attributeStore(geometry.getAttribute(name)).array,
+    const stored = geometry => numbersOf(attributeStore(geometry.getAttribute(name)).store),
       length = geometries.reduce((sum, geometry) => sum + stored(geometry).length, 0),
       array = new (stored(first).constructor)(length);
     let offset = 0;
@@ -44,7 +45,7 @@ export function joinGeometries(geometries) {
   }
   if (first.index) {
     const length = geometries.reduce((sum, geometry) => sum + geometry.index.count, 0),
-      IndexArray = vertices > 65535 ? Uint32Array : first.index.array.constructor,
+      IndexArray = vertices > 65535 ? Uint32Array : numbersOf(first.index).constructor,
       index = new IndexArray(length);
     let offset = 0,
       vertexOffset = 0;
