@@ -11,6 +11,19 @@
  */
 import { atOnce, isWork } from '../frames/in-steps.js';
 
+// Until the messages that have come are handed out. (A timer waits 4 ms once they follow one another.)
+function turn() {
+  return new Promise(resolve => {
+    if (globalThis.setImmediate) return void globalThis.setImmediate(resolve);
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      port1.close();
+      resolve();
+    };
+    port2.postMessage(null);
+  });
+}
+
 // Transfer backing stores once, including when several views share a buffer.
 function transferList(result) {
   const buffers = new Set();
@@ -33,7 +46,7 @@ function transferList(result) {
 /**
  * Bind a pool worker to a message port. Jobs receive the input carried in the
  * request, and may answer with a generator (runtime/frames/in-steps.js), which is run to its end. A loader returns a module exposing a jobs
- * object, which may supply several handlers at once. Requests, including asynchronous work, finish FIFO. ArrayBuffers in a
+ * object, which may supply several handlers at once. Requests, including asynchronous work, finish FIFO, but for one in a hurry (`isUrgent`), which goes before all that wait. ArrayBuffers in a
  * successful result transfer to the caller. A handler that needs its own copy must keep a separate buffer before returning the
  * result.
  *
@@ -58,18 +71,29 @@ export function attachWorker({ port, jobs = {}, loaders = {} }) {
     await load(name);
     return null;
   });
-  async function answer({ job, input }) {
+  async function answer({ job, input, number }) {
     try {
       await load(job);
       const answer = await handlers.get(job)(input),
         result = isWork(answer) ? atOnce(answer) : answer;
-      port.postMessage({ result }, transferList(result));
+      port.postMessage({ result, number }, transferList(result));
     } catch (error) {
-      port.postMessage({ error: String(error?.message ?? error) || 'Job failed' });
+      port.postMessage({ error: String(error?.message ?? error) || 'Job failed', number });
     }
   }
-  let previous = Promise.resolve();
+  const waiting = [];
+  let isWorking = false;
+  async function workOff() {
+    isWorking = true;
+    while (waiting.length) {
+      const hurried = waiting.findIndex(({ isUrgent }) => isUrgent);
+      await answer(waiting.splice(Math.max(0, hurried), 1)[0]);
+      if (waiting.length) await turn(); // so that what was sent meanwhile is among those to choose from
+    }
+    isWorking = false;
+  }
   port.onmessage = ({ data }) => {
-    previous = previous.then(() => answer(data));
+    waiting.push(data);
+    if (!isWorking) void workOff();
   };
 }

@@ -149,7 +149,7 @@ nearby.follow(1 / 60, camera.position); // once a frame
 await nearby.laidBefore({ x: 1010, z: -1662 }); // before somebody is set down there
 ```
 
-**Gives back:** `laidBefore` gives null where all lies already; `settled`: when what was near at first lies; `waiting`: the numbers of those that still lie plainly. **Ends:** `dispose()`.
+**Gives back:** `laidBefore` gives null where all lies already; `foresee` has the workers begin with a place one may be set down at soon; `settled`: when what was near at first lies; `waiting`: the numbers of those that still lie plainly. **Ends:** `dispose()`.
 
 ## A lit square of a city of today with its people, cars, things and screens, by one call
 
@@ -381,7 +381,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`; `bareAt` and `map.ground` sample the surface without raised rims for the relief and plants; `farther`: when what of `round.later` was near the visitor at first lies finely; `laidBefore`: lays it finely round a place before somebody is set down there, null where it lies so already; `update` needs their `eye` and the `seconds` since the last frame for it. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`; `bareAt` and `map.ground` sample the surface without raised rims for the relief and plants; `farther`: when what of `round.later` was near the visitor at first lies finely; `laidBefore`: lays it finely round a place before somebody is set down there, null where it lies so already; `foresee` has the workers begin with a place somebody may go to in a moment; `update` needs their `eye` and the `seconds` since the last frame for it. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## A world whose steps of quality can be measured
 

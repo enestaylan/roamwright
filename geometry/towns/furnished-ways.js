@@ -210,17 +210,16 @@ export function buildInSquares(rows, { heightAt, square = 130 }) {
 }
 
 /**
- * The same, with those that have a plain form ({@link geometry/towns/street-fittings!PLAIN_KINDS}) in both: first the plain ones, then what has one form, then those in full. Whoever draws a square draws
- * a stretch of it, the first two or the last two, in one go (`nearFarMesh`, rendering/towns/near-far-mesh.js).
+ * The same, with those that have a plain form ({@link geometry/towns/street-fittings!PLAIN_KINDS}) in both: the faces hold first the plain ones, then what has one form, and those in full are built by `inFull`, a thing
+ * at a time (`overFrames`), for whoever comes near (`nearFarMesh`, rendering/towns/near-far-mesh.js).
  *
  * @param {object[]} rows As {@link buildInSquares} takes them.
  * @param {object} o
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
  * @param {number} [o.square=130] The side of one, metres.
- * @param {boolean} [o.isLater=false] Whether those in full are left out of the faces and built by `inFull`, a thing at a time (`overFrames`), for whoever comes near.
- * @returns {{ inFull?: () => Generator<void, CityFaces>, faces: CityFaces, plain: number, shared: number, fine: { x: number, y: number, z: number }[] }[]} How many of the faces are plain and how many of one form, and where what has two stands.
+ * @returns {{ inFull: () => Generator<void, CityFaces>, faces: CityFaces, plain: number, shared: number, fine: { x: number, y: number, z: number }[] }[]} How many of the faces are plain and how many of one form, and where what has two stands.
  */
-export function buildNearAndFar(rows, { heightAt, square = 130, isLater = false }) {
+export function buildNearAndFar(rows, { heightAt, square = 130 }) {
   return bySquares(rows, { heightAt, square }).map(list => {
     const faces = new CityFaces(),
       hasTwo = ({ row: { kind, plain } }) => PLAIN_KINDS.has(kind) && !plain,
@@ -232,11 +231,11 @@ export function buildNearAndFar(rows, { heightAt, square = 130, isLater = false 
       list.filter(one => !hasTwo(one)),
       heightAt,
     );
-    const shared = faces.faces - plain,
-      fine = two.map(({ row: { x, y, z } }) => ({ x, y, z }));
-    if (isLater) return { faces, plain, shared, fine, inFull: () => standEach(new CityFaces(), two, heightAt) };
-    standAll(faces, two, heightAt);
-    return { faces, plain, shared, fine };
+    return {
+      ...{ faces, plain, shared: faces.faces - plain },
+      fine: two.map(({ row: { x, y, z } }) => ({ x, y, z })),
+      inFull: () => standEach(new CityFaces(), two, heightAt),
+    };
   });
 }
 
