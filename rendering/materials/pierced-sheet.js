@@ -6,7 +6,11 @@
  * import * as THREE from 'three';
  * import { createPiercedSheet } from 'roamwright/rendering/materials/pierced-sheet.js';
  *
- * const plate = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), createPiercedSheet({ color: 0xe8e6de, hole: 0.008, pitch: 0.012 }));
+ * const panel = new THREE.PlaneGeometry(1, 1);
+ * const enamel = { color: 0xe8e6de, hole: 0.008, pitch: 0.012 };
+ * const outside = new THREE.Mesh(panel, createPiercedSheet(enamel));
+ * // The same paint under an awning. Only the light arriving indirectly is dimmer.
+ * const sheltered = new THREE.Mesh(panel, createPiercedSheet({ ...enamel, sky: [0.55, 0.6, 0.65] }));
  * ```
  *
  * @level matter
@@ -22,7 +26,7 @@ import { glslFloat, glslVec3 } from '../gpu/glsl-literal.js';
  * @param {number} [o.hole=0.008] Metres across a hole. @param {number} [o.pitch=0.0125] From one to the next.
  * @param {number} [o.roughness=0.55]
  * @param {number} [o.dusty=0.35] How uneven dust and rain have left it, 0 to 1.
- * @param {number[]} [o.sky=[1, 1, 1]] What the light from all round it is multiplied by, red, green and blue: under a roof it is less and warmer than under the sky.
+ * @param {number[]} [o.sky=[1, 1, 1]] Red, green and blue multipliers for indirect diffuse light and reflections. Direct sunlight keeps its colour and strength.
  * @returns {THREE.MeshStandardMaterial} Seen from both sides.
  */
 export function createPiercedSheet({
