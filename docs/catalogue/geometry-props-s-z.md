@@ -556,6 +556,7 @@ import { clockFace, floorsBoard, pointsBoard, wayBoard } from 'roamwright/geomet
 
 wayBoard(new GeometryBuilder(), { rows: ['< LIBRARY', 'SPORTS HALL >'] }); // on two posts
 wayBoard(new GeometryBuilder(), { rows: ['EXIT >'], posts: 0, wide: 0.9, each: 0.25, high: 0.3, color: 0x1f7a4a }); // on a wall
+wayBoard(new GeometryBuilder(), { rows: ['P'], barred: true, wide: 0.34, each: 0.36, high: 1.1, posts: 1, deep: 0.32 }); // portable
 floorsBoard(new GeometryBuilder(), { title: 'TOWN HALL', floors: [{ name: 'First floor', rooms: ['REGISTRY'] }, { name: 'Ground floor', tag: 'East', rooms: ['CASH DESK', 'LIFTS'] }] });
 clockFace(new GeometryBuilder(), { wide: 0.4, hour: 10.15 });
 pointsBoard(new GeometryBuilder(), { home: 48, away: 52, left: '07:35' });
