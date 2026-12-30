@@ -5,8 +5,8 @@
 import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { mappedQuarterJobs } from 'roamwright/geometry/towns/mapped-quarter-jobs.js';
-import { LEDGES } from '../around/west-bank.js';
 import { buildRockOutcrop } from 'roamwright/geometry/towns/rock-outcrop.js';
+import { LEDGES } from '../around/west-bank.js';
 import { LOWER_WALL } from '../around/lower-bank.js';
 import { officeRailings, WALK_WIRE } from '../around/dogramaci.js';
 import { fitBoulevardMasts } from '../around/masts.js';
@@ -40,16 +40,12 @@ function freeGround() {
   return (x, z) => offRoads(x, z) && offDrive(x, z) && !builtAt(x, z) && !onPaving(x, z);
 }
 
+// The opposite banks of the two parking aisles on 1598.
+const banks = heightAt => [LOWER_WALL.build(), buildRockOutcrop({ ...LEDGES, heightAt })];
+
 // Keep the club and the boulevard on the same weave, with a separate mesh for the metalwork.
 const grounds = land => ({
-  parts: [
-    estateWalls(),
-    pondDeck(),
-    clubHalls(),
-    officeRailings(land),
-    LOWER_WALL.build(),
-    buildRockOutcrop({ ...LEDGES, heightAt: land.heightAt }),
-  ],
+  parts: [estateWalls(), pondDeck(), clubHalls(), officeRailings(land), ...banks(land.heightAt)],
   wire: WALK_WIRE,
   heightAt: land.heightAt,
   fittings: posts => fitBoulevardMasts(posts, land.bareAt),
