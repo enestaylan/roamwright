@@ -65,6 +65,7 @@ const CORNERS = 8, // of the post nobody walks through
  * @param {object} world.spaces What nobody walks through.
  * @param {import('three').Camera} world.camera The visitor's eyes.
  * @param {{ groundAt: (x: number, z: number) => number }} world.land The land they stand on.
+ * @param {ReturnType<import('../world/world-comers.js').createWorldComers>} [world.comers] Who has made what is near: the company of a place is then there only while the visitor is by it.
  * @param {object} options
  * @param {string} options.name Their name among the people of that job.
  * @param {(bodies: { near: object, far: object }) => import('./person.js').Person} options.make Makes them of those bodies, in the movement they stand in.
@@ -82,14 +83,14 @@ const CORNERS = 8, // of the post nobody walks through
  *   `update` goes once a frame: the seconds since the last, and the bodies of whoever moves about.
  */
 export function standPerson(
-  { worldGroup, renderer, scene, workers, spaces, camera, land },
+  { worldGroup, renderer, scene, workers, spaces, camera, land, comers = null },
   { name, make, at, as, heeds = {}, lamps, room = 0.32, high = 1.9, seen = 90 },
 ) {
   const about = { visitor: camera.position, others: [] },
     places = [at].flat().map(place => {
       const y = land.groundAt(place.x, place.z);
       return {
-        ...{ yaw: 0, ...place, y, how: place.talk, company: null, talk: null }, // (the company once it is built, and the talk once they are among them)
+        ...{ yaw: 0, ...place, y, how: place.talk, company: null, met: null, talk: null }, // (the company while it is there, who is of it once they were, and the talk once they are among them)
         ball: new THREE.Sphere(new THREE.Vector3(place.x, y + high / 2, place.z), place.with ? ABOUT + 1 : ABOUT),
       };
     }),
@@ -163,31 +164,59 @@ export function standPerson(
     ahead.dispose();
   }
   const bodiesOf = one => runWithKit(workers, 'person bodies', { name: one.name });
-  // The company of a place, their shapes on the card but not shown.
+  // The company of a place, their shapes on the card but not shown. Once made they keep their bones and their stuffs, and are only given their bodies again.
   async function assemble(place, making = place.with.map(bodiesOf)) {
-    const company = [];
+    place.met ??= [];
     for (const [i, one] of place.with.entries()) {
-      const { made, hands } = await bring(making[i], one);
-      await personTexturesPainted();
-      company.push({ ...one, person: made, holds: hands });
-      await send(made);
-      made.group.visible = false;
-      worldGroup.add(made.group);
+      const again = place.met[i];
+      if (again) again.person.takeBodies(await making[i]);
+      else {
+        const { made, hands } = await bring(making[i], one);
+        await personTexturesPainted();
+        made.forgetPoints?.();
+        place.met.push({ ...one, person: made, holds: hands });
+      }
+      const { group } = place.met[i].person;
+      await send(place.met[i].person);
+      group.visible = false;
+      worldGroup.add(group);
     }
-    place.company = company;
+    place.company = place.met;
   }
+  // Nobody is near: they go, and whoever stands there is alone.
+  function dismiss(place) {
+    for (const { person: one } of place.company) {
+      one.group.removeFromParent();
+      one.letGoBodies();
+    }
+    place.company = null;
+    if (stands === place) showHeld(false);
+  }
+  const companyOf = place => ({
+    ...{ x: place.x, y: place.y, z: place.z, radius: place.ball.radius, reach: () => seen },
+    make: async () => {
+      if (!place.company) await assemble(place);
+      return place;
+    },
+    stand() {
+      if (stands === place) join(place);
+      return { show() {}, letGo: () => dismiss(place) };
+    },
+  });
 
   async function stand() {
     // what everybody's skin is drawn with takes the page a third of a second, if a crowd has not had it painted yet
     paintPersonTexturesBy(what => workers.run('person skin', what));
     const first = nearest(),
       making = bodiesOf({ name }), // (they and their company at once, each by a worker)
-      others = first.with?.map(bodiesOf),
+      isBy = !comers || Math.sqrt(farOff(first)) < seen * 1.5, // (a company nobody can see waits until somebody comes)
+      others = isBy ? first.with?.map(bodiesOf) : null,
       { made, hands } = await bring(making, { make, holds: as?.holds });
     person = made;
     made.group.name = name; // by which a picture of the world can leave them out
     held = hands;
-    if (first.with) await assemble(first, others);
+    if (others) await assemble(first, others);
+    made.forgetPoints?.();
     goTo(isMetAt(nearest()) ? nearest() : first); // (the visitor may have gone on meanwhile)
     await personTexturesPainted();
     await send(made);
@@ -209,8 +238,9 @@ export function standPerson(
   }
 
   const ready = stand();
-  // the company of the other places, one after the other, while the visitor looks about at the first
+  // the company of the other places as the visitor comes near them, or one after the other while they look about at the first
   ready.then(async () => {
+    if (comers) return void comers.add(places.filter(place => place.with).map(companyOf));
     const left = () => places.filter(place => place.with && !place.company);
     while (left().length) await assemble(nearest(left()));
   });
@@ -225,7 +255,7 @@ export function standPerson(
       if (stands.company) for (const { person: one } of stands.company) one.group.visible = person.group.visible;
       if (camera.position.distanceTo(person.group.position) > seen) return;
       about.others = others;
-      if (stands.talk) return stands.talk.update(clock, about);
+      if (stands.talk && stands.company) return stands.talk.update(clock, about);
       person.update(clock, camera.position);
       attention.update(clock, about);
     },

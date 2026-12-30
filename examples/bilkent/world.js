@@ -134,8 +134,8 @@ function build(world) {
   lampsOfLights.update(0);
   group.add(lampsOfLights.mesh);
   group.add(cityMesh(faces, kit.outside), cityMesh(yards, kit.outside));
-  for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt }))
-    group.add(Object.assign(nearFarMesh(square, kit.outside), { name: 'furniture' }));
+  for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt, isLater: true }))
+    group.add(Object.assign(nearFarMesh(square, kit.outside, { comers: world.comers }), { name: 'furniture' }));
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   const byLamps = material => putUnderLamps(material, kit.uniforms);
   group.add(createStrewnPaving({ ...strewnThere(), lit: byLamps, groundAt: land.groundAt, isOpen: isTrodden(land) }).group);

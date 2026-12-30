@@ -24,6 +24,7 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { createCellLod } from '../batches/cell-lod.js';
 import { meshTreeBins } from './plant-cells.js';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { treeImpostorAtlasOfRows } from '../batches/tree-impostor-atlas.js';
 import { bakeTreeImpostorRow } from '../batches/tree-impostor-row.js';
 
@@ -204,6 +205,7 @@ export function standPlaceTrees(
     shareByThickness(stood, { whole, most });
     const made = createCellLod({ compact: true, instanceJitter: 0.15, impostorAtlas });
     made.batch(stood, parent);
+    for (const geometry of [...forms.near, ...forms.far]) cardOnly(geometry);
     stands.push({ cells: stood, lod: made });
     return stood.reduce((sum, { full }) => sum + full, 0);
   }

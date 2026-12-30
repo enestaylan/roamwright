@@ -18,6 +18,7 @@
  * @need a real country round a place out to the horizon, built beside the page
  * @module
  */
+import { heldWhileAsked } from '../../runtime/workers/held-while.js';
 import { midwardSheet } from '../../math/land/drawn-in-picture.js';
 import { planFarWoods } from '../plants/far-woods.js';
 import { buildFarHouses } from './far-houses.js';
@@ -108,30 +109,32 @@ function lampsAlong({ roads = [], heightAt, isFree }) {
 }
 
 /**
- * @param {() => FarCountry} told Read once in each worker, when it is first asked for a part.
+ * @param {() => FarCountry} told Read in each worker that is asked for a part, and let go of some seconds after the last.
  * @returns {Record<string, (input: { part: string, size?: number, from?: number, to?: number }) => object>} The job `far country` for `attachWorker`. Its parts: `land`, the rows
  *   `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps`, `traffic` and `crests`.
  */
 export function farCountryJobs(told) {
-  let country, houses, picture;
+  // what one part needs of another, or a stretch of the picture of the last: held while the parts are asked for, as nobody asks again once the land stands
+  const kept = heldWhileAsked(() => ({ country: null, houses: null, picture: null }));
   // of whatever stands in the hole somebody else takes care
   function readOnce() {
     const given = told(),
       { hole, isFree = () => true } = given;
     return { ...given, isFree: (x, z) => (x < hole.x0 || x > hole.x1 || z < hole.z0 || z > hole.z1) && isFree(x, z) };
   }
-  const read = () => (country ??= readOnce()),
+  const read = () => (kept().country ??= readOnce()),
     builtHouses = () => {
       const { houses: of = {}, heightAt, isFree, seed = 0 } = read();
-      return (houses ??= buildFarHouses({ ...of, heightAt, isFree, seed, fileOf: farFiles(read()) }));
+      return (kept().houses ??= buildFarHouses({ ...of, heightAt, isFree, seed, fileOf: farFiles(read()) }));
     },
     pictureOf = (size, stands = []) => {
       const { reach, hole, heightAt, covers, roads, colour, land, kinds, seed = 0 } = read(),
         middle = [(hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2],
         meets = colour === undefined ? undefined : { colour, hole, over: MEETS };
-      if (picture?.size !== size || picture.stands !== stands.length)
-        picture = { size, stands: stands.length, ...landCoverPicture({ sheet: midwardSheet({ size, reach: reach * 1.01, near: NEAR, middle }), heightAt, covers, kinds, land, roads, stands, meets, seed }) }; // prettier-ignore
-      return picture;
+      const all = kept();
+      if (all.picture?.size !== size || all.picture.stands !== stands.length)
+        all.picture = { size, stands: stands.length, ...landCoverPicture({ sheet: midwardSheet({ size, reach: reach * 1.01, near: NEAR, middle }), heightAt, covers, kinds, land, roads, stands, meets, seed }) }; // prettier-ignore
+      return all.picture;
     },
     parts = {
       land() {
@@ -140,8 +143,8 @@ export function farCountryJobs(told) {
       }, // prettier-ignore
       picture: ({ size, from, to }) => ({ dots: pictureOf(size, builtHouses().stands).paint(from, to) }),
       houses() {
-        const { copies, walls } = builtHouses();
-        houses = { stands: houses.stands }; // the rest leaves this worker
+        const { copies, walls, stands } = builtHouses();
+        kept().houses = { stands }; // the rest leaves this worker
         return { copies, walls };
       },
       woods() {

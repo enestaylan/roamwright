@@ -21,6 +21,7 @@
 
 import * as THREE from 'three';
 import { geometryOf } from '../../geometry/meshes/geometry-view.js';
+import { skinOnCard } from './figure-maker.js';
 import { CROWD_BONES, CROWD_CHEST, crowdJoint } from '../../geometry/people/crowd-weld.js';
 import {
   BONES,
@@ -273,7 +274,8 @@ export function createCrowdHeads({
     }
   }
 
-  const geometryFor = kept => (kept.geometry ??= nearGeometry({ parts: { position: new Float32Array(0) }, head: kept.head }, geometryOf));
+  const geometryFor = kept =>
+    (kept.geometry ??= nearGeometry({ parts: { position: new Float32Array(0) }, head: kept.head }, parts => skinOnCard(geometryOf(parts))));
 
   // Has the shaders of all heads built with the first: they differ in nothing the card builds for.
   function askReady(slot, kept) {

@@ -12,6 +12,7 @@
  */
 
 import * as THREE from 'three';
+import { onCardOnly } from '../gpu/textures.js';
 import { buildCoveragePreservingMipmaps } from '../gpu/alpha-mips.js';
 import { atlasOptions, bakeTreeImpostorRow } from './tree-impostor-row.js';
 
@@ -120,6 +121,7 @@ export function treeImpostorAtlasOfRows(rows, options = {}) {
   texture.colorSpace = THREE.NoColorSpace;
   texture.flipY = false;
   texture.needsUpdate = true;
+  onCardOnly(texture);
 
   const species = rows.map(row => ({
       ...row.species,

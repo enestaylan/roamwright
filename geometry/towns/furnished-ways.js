@@ -22,6 +22,7 @@
  * @need lamps, signs, bins and benches along a road, a path, an avenue or a campus
  * @module
  */
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { CityFaces } from '../builder/city-surface.js';
 import { chainRoads } from '../ground/smooth-roads.js';
@@ -172,13 +173,16 @@ function bySquares(rows, { heightAt, square = 130 }) {
   return [...squares.values()];
 }
 
-function standAll(faces, list, heightAt, more) {
+function* standEach(faces, list, heightAt, more) {
   for (const { row, isOnGround } of list) {
     const from = faces.faces;
     buildFitting(faces, { ...row, ...more });
     if (isOnGround) feetOnGround(faces, from, row, { heightAt });
+    yield;
   }
+  return faces;
 }
+const standAll = (...of) => atOnce(standEach(...of));
 
 /**
  * Builds things by squares, so that those behind one are not drawn. On a slope each stands on the ground under its feet.
@@ -205,9 +209,10 @@ export function buildInSquares(rows, { heightAt, square = 130 }) {
  * @param {object} o
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
  * @param {number} [o.square=130] The side of one, metres.
- * @returns {{ faces: CityFaces, plain: number, shared: number, fine: { x: number, y: number, z: number }[] }[]} How many of the faces are plain and how many of one form, and where what has two stands.
+ * @param {boolean} [o.isLater=false] Whether those in full are left out of the faces and built by `inFull`, a thing at a time (`overFrames`), for whoever comes near.
+ * @returns {{ inFull?: () => Generator<void, CityFaces>, faces: CityFaces, plain: number, shared: number, fine: { x: number, y: number, z: number }[] }[]} How many of the faces are plain and how many of one form, and where what has two stands.
  */
-export function buildNearAndFar(rows, { heightAt, square = 130 }) {
+export function buildNearAndFar(rows, { heightAt, square = 130, isLater = false }) {
   return bySquares(rows, { heightAt, square }).map(list => {
     const faces = new CityFaces(),
       hasTwo = ({ row: { kind, plain } }) => PLAIN_KINDS.has(kind) && !plain,
@@ -219,9 +224,11 @@ export function buildNearAndFar(rows, { heightAt, square = 130 }) {
       list.filter(one => !hasTwo(one)),
       heightAt,
     );
-    const shared = faces.faces - plain;
+    const shared = faces.faces - plain,
+      fine = two.map(({ row: { x, y, z } }) => ({ x, y, z }));
+    if (isLater) return { faces, plain, shared, fine, inFull: () => standEach(new CityFaces(), two, heightAt) };
     standAll(faces, two, heightAt);
-    return { faces, plain, shared, fine: two.map(({ row: { x, y, z } }) => ({ x, y, z })) };
+    return { faces, plain, shared, fine };
   });
 }
 

@@ -24,8 +24,8 @@ import { lookOf, ofPeople } from '../../geometry/people/people-look.js';
 import { putParts } from '../../geometry/people/person-parts.js';
 import { createMovement } from '../../motion/people/movement.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
-import { createFigureMaker } from './figure-maker.js';
-import { dropNearSkins } from './figure-near-skins.js';
+import { createFigureMaker, skinOnCard } from './figure-maker.js';
+import { NO_SKIN, dropNearSkins, giveNearSkins } from './figure-near-skins.js';
 import { createFigureAssembler } from './figure-skeleton.js';
 import { createSurfaceMaterialFactory } from '../materials/surface-material.js';
 
@@ -70,6 +70,9 @@ const plainMaterials = () =>
  * @property {(thing: THREE.Object3D, on: string) => THREE.Object3D} hang Hangs something of yours on a joint, `'rightHand.palm'`: it goes with the part from then on.
  * @property {object} look The look they were built from.
  * @property {object} figure Its bones and meshes, for whoever poses them by hand (rendering/people/figure-skeleton.js).
+ * @property {() => void} forgetPoints Has the page keep nothing of their skins once the card has them: nobody reads them then.
+ * @property {() => void} letGoBodies Leaves the bones, which go on moving, without the bodies on them, some megabytes on the card, while nobody is near.
+ * @property {(bodies: { far: object, near?: object }) => void} takeBodies Gives them their bodies back, as the `bodies` of `createPerson`.
  * @property {() => void} dispose Lets its geometries go.
  */
 
@@ -101,11 +104,14 @@ export function createPeopleMaker({ material, head, kit = {}, kinds, mount, plai
       kinds,
       mount,
     }),
-    { buildFigure } = createFigureMaker({ buildBody, assembleFigure, keepsPoints: true });
+    { buildFigure, nearBody, farBody } = createFigureMaker({ buildBody, assembleFigure, keepsPoints: true });
   return (look, seed, isNear = true, bodies) => {
     const far = bodies?.far ?? buildBody(isNear && level === FAR_LEVEL ? { ...look, alike: true } : look, seed, isNear ? level : 1),
       near = isNear ? (bodies?.near ?? buildBody(look, seed, 0)) : null;
-    return { figure: buildFigure(look, seed, isNear, [far, near]), far, near };
+    return {
+      ...{ figure: buildFigure(look, seed, isNear, [far, near]), far, near },
+      bodiesOf: given => ({ near: given.near && nearBody(look, seed, given.near), far: farBody(given.far.parts) }),
+    };
   };
 }
 
@@ -131,7 +137,7 @@ export function createPeopleMaker({ material, head, kit = {}, kinds, mount, plai
 export function createPerson(words = {}, { detail = 0, material, head, kit = {}, bodies, kinds } = {}) {
   const { seed = 1, ...said } = words,
     look = personLook(said, kinds),
-    { figure, far, near } = createPeopleMaker({ material, head, kit, kinds, plain: FAR_LEVEL })(look, seed, !detail, bodies),
+    { figure, far, near, bodiesOf } = createPeopleMaker({ material, head, kit, kinds, plain: FAR_LEVEL })(look, seed, !detail, bodies),
     parts = jointsBack(near ?? far),
     isNear = !!near, // (what is given back holds on to neither body: they are megabytes of arrays that the card has)
     tall = figure.group.scale.y;
@@ -174,6 +180,20 @@ export function createPerson(words = {}, { detail = 0, material, head, kit = {},
       thing.applyMatrix4(new THREE.Matrix4().multiplyMatrices(skeleton.boneInverses[found.bone], found.at));
       skeleton.bones[found.bone].add(thing);
       return thing;
+    },
+    forgetPoints() {
+      void figure.habits; // (what their hands do at rest is found from those)
+      for (const { geometry } of [figure.lo, ...skins]) if (geometry.attributes.skinIndex) skinOnCard(geometry);
+    },
+    letGoBodies() {
+      dropNearSkins(figure.hi);
+      figure.lo.geometry.dispose();
+      figure.lo.geometry = NO_SKIN;
+    },
+    takeBodies(given) {
+      const own = bodiesOf(given);
+      figure.lo.geometry = own.far;
+      if (own.near) giveNearSkins(figure.hi, own.near);
     },
     dispose() {
       dropNearSkins(figure.hi);
