@@ -52,7 +52,7 @@ const place = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, bank: 0, from: 0, to: 0, mix
  * @param {object} options.kind A row of `geometry/animals/bird-kinds.js`.
  * @param {number} options.size Times as large as the living bird.
  * @param {() => number} options.random A number from 0 to 1.
- * @param {{ x: number, y: number, z: number, yaw?: number }[]} [options.perches] A place to stand for each bird, or for the first of them.
+ * @param {{ x: number, y: number, z: number, yaw?: number, ground?: boolean }[]} [options.perches] A place to stand for each bird, or for the first of them. Set `ground` on the ground where a bird often pecks.
  * @param {number} [options.roostUp=9] Metres over their perches at which those that have one wheel.
  * @param {number} [options.startle=0] Metres within which somebody who comes near sends them up; 0 for never.
  * @returns {object} The `birds`, and what moves them on and reads their poses.
@@ -80,7 +80,7 @@ export function createBirdFlight({ count, kind, size, random, perches = [], star
       state: perches[i] ? PERCHED : FLYING,
       since: 0,
       wait: Infinity, // when it leaves
-      stands: perches[i] ? standing(random) : null,
+      stands: perches[i] ? standing(random, perches[i].ground) : null,
       x: 0,
       y: 0,
       z: 0,

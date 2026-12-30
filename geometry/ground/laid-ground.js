@@ -49,7 +49,7 @@ export const GROUND_FIELDS = Object.freeze({
   colour: 'colour',
   'covered?': 'flag', // grass whose colour is that of the `cover` from place to place, in the place of `colour`: green, straw, needles and earth go over into each other without an edge
   'wear?': 'number',
-  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of seeds 1 to 4 in four sizes, 5 as mixed grey slabs, 6 as paired half-metre squares; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 8 in configurable patterns (`SETT_FANS`)
+  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of seeds 1 to 4 in four sizes, 5 as mixed grey slabs, 6 as paired half-metre squares; `precast` of `plankSeed` as planks of granite; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 8 in configurable patterns (`SETT_FANS`)
   'kerbColour?': 'colour', // colour of a separate kerb where it borders this area
   'kerbNose?': 'number', // rounding in metres along that part of the kerb
   'turn?': 'number', // radians its pattern is turned by

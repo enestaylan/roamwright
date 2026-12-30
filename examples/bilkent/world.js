@@ -18,12 +18,14 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { beginClosedHouses } from 'roamwright/geometry/premises/closed-squares.js';
 import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { buildNearAndFar } from 'roamwright/geometry/towns/furnished-ways.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { createSignalLamps } from 'roamwright/rendering/light/signal-lamps.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
+import { createStandingFlocks } from 'roamwright/rendering/animals/standing-flocks.js';
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
@@ -58,11 +60,14 @@ import { standEstates } from './estates/stand.js';
 import { estateBays } from './estates/streets.js';
 import { orderTrees } from './estates/work.js';
 import { graduateStands } from './graduate-stands.js';
+import { GREEN_BIRDS } from './green/life.js';
+import { greenStrewn } from './green/things.js';
 import { campusGround } from './ground.js';
 import { standOdeon } from './odeon/stand.js';
 import { roadSheet } from './outskirts.js';
 import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
+import { FLOCKS } from './life/birds.js';
 import { campusLife } from './life/people.js';
 import { HABITS, lights } from './life/roads.js';
 import { schoolSounds } from './lojmans/school.js';
@@ -97,7 +102,8 @@ const DUSK = 0.3; // of a day's light in the rooms, below which the buses' lamps
 const isTrodden = land => {
   const waters = [WATERS.square, WATERS.bubble].map(readMapLine);
   return (x, z) =>
-    ['setts', 'granite', 'concrete', 'flags'].includes(land.surfaceAt(x, z)) && !waters.some(points => insidePolygon(points, x, z));
+    ['setts', 'granite', 'concrete', 'flags', 'precast'].includes(land.surfaceAt(x, z)) &&
+    !waters.some(points => insidePolygon(points, x, z));
 };
 // a globe's light is a lantern's to the map of lights
 const lampOf = item => (item.kind === 'globe' ? { ...item, kind: 'lantern' } : item);
@@ -130,7 +136,8 @@ function build(world) {
   const garden = createWorldGarden({ parent: group, frame: new Matrix4(), wind: world.sky?.wind, seed: world.seed });
   addHouses(spaces, plantOut(garden.plant, coffeeGrounds.greens, { ground: land.groundAt }), { room: 0.2 });
   garden.stand();
-  const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
+  const closed = closedPlans(Object.keys(BUILDINGS)),
+    shut = standClosedHouses({ plans: closed, begun, kit, parent: group, spaces, reach: 100 });
   lampsOfLights.update(0);
   group.add(lampsOfLights.mesh);
   group.add(cityMesh(faces, kit.outside), cityMesh(yards, kit.outside));
@@ -138,7 +145,8 @@ function build(world) {
     group.add(Object.assign(nearFarMesh(square, kit.outside), { name: 'furniture' }));
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   const byLamps = material => putUnderLamps(material, kit.uniforms);
-  group.add(createStrewnPaving({ ...strewnThere(), lit: byLamps, groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
+  for (const strewn of [strewnThere(), greenStrewn()])
+    group.add(createStrewnPaving({ ...strewn, lit: byLamps, groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
   group.add(
     createStrewnPaving({
       ...strewnByRoads(),
@@ -202,8 +210,11 @@ function build(world) {
   addHouses(spaces, solidsOfCars(parked), { room: 0.2 });
   const mirror = createBasinMirror({ renderer, scene, camera, basins: land.pools, material: land.water.mesh.material });
   const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
-    ball = createGameBall(group, kit.inside.cloth);
-  const campusStands = Promise.all([shut.ready, trees.ready, statue.ready, cars.ready, graduate.ready, buses.ready]),
+    ball = createGameBall(group, kit.inside.cloth),
+    birds = createStandingFlocks([...FLOCKS, ...GREEN_BIRDS], { heightAt: land.groundAt, lens: camera, random: mulberry32(SEED) });
+  group.add(birds.group);
+  shut.update(world.camera, world.quality?.getLevel().reach);
+  const campusStands = Promise.all([shut.settled(), trees.ready, statue.ready, cars.ready, graduate.ready, buses.ready]),
     odeon = standOdeon(world, { kit, after: campusStands });
   let stands = false,
     drawn = 0;
@@ -213,9 +224,11 @@ function build(world) {
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
+    shut.update(world.camera, world.quality?.getLevel().reach);
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update((clock += seconds));
+    birds.update(seconds, kit.glass.uDaylight.value[0]);
     lampsOfLights.update(buses.line.seconds);
     odeon.update(seconds);
     country.update(seconds);

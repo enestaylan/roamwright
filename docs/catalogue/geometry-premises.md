@@ -218,7 +218,7 @@ const plan = hallOnlyPlan({
 }); // as `readBuilding` takes it
 ```
 
-**Gives back:** A plan, as `readBuilding` takes it. **Shown by:** [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js), [bilkent/buildings/nanotam.js](../../examples/bilkent/buildings/nanotam.js).
+**Gives back:** A plan, as `readBuilding` takes it.
 
 ## A house on uneven ground whose door is neither buried nor in the air
 
@@ -687,6 +687,19 @@ console.log(climbs[0].part, climbs[0].footAt(climbs[0].u0)); // flight, and how 
 
 **Gives back:** Round stairs have none.
 
+## Security cameras, bulkhead lamps, wifi boxes, alarm boxes and meter boxes on the walls of a house
+
+`layWallService` of `geometry/premises/wall-services.js` ([Parts](part.md)). The small things on the outer walls of a house of today: a camera under its dark dome, the lamp over a side door, the box of a wireless network, the alarm's, the meters' beside a door. They go into the faces of the wall, so that they cost no draw of their own, and the lamp and the alarm's light burn by night. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layWallService } from 'roamwright/geometry/premises/wall-services.js';
+
+const faces = new CityFaces(); // its frame stands at the foot of the wall and looks out of it
+layWallService(faces, 'doorLamp', [0, 2.6]);
+layWallService(faces, 'camera', [0.9, 2.9]);
+```
+
 ## Several storeys with the same walls and other rooms in them, their doors numbered
 
 `roomsTold` of `geometry/premises/rooms-told.js` ([Parts](part.md)). One plan of walls for many storeys: the cuts of a storey told once, and for each storey what its rooms are, by their names. Worker-safe.
@@ -708,17 +721,19 @@ export const storeys = [
 
 ## The back and the roof of a large house that do not look new from the box
 
-`serviceRows` of `geometry/premises/front-services.js` ([Parts](part.md)). What a house of today carries outside because it is in use, set where its windows and doors leave room: drainpipes down the walls, boxes of air conditioners under some windows, ventilation units and hoods on a flat roof. A house has it by the word `services` of what stands `around` it. Worker-safe.
+`houseServices` of `geometry/premises/front-services.js` ([Parts](part.md)). What a house of today carries outside because it is in use, set where its windows and doors leave room: drainpipes down the walls, boxes of air conditioners under some windows, a lamp and a camera at a door, the boxes of the network, the alarm and the meters; on a flat roof the house of a lift over its shaft, the head of the stairs, ventilation units and hoods, roof lights, aerials, panels to the sun. A house has it by the word `services` of what stands `around` it. Worker-safe.
 
 ```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
-import { serviceRows } from 'roamwright/geometry/premises/front-services.js';
+import { houseServices } from 'roamwright/geometry/premises/front-services.js';
 
 const plan = { name: 'house', outline: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [9, 0] }] } }] };
-const rows = serviceRows(readBuilding(plan), { pipes: 12, boxes: 0.2, units: 2, hoods: 3 }); // as a room's `things`
+const { things, build } = houseServices(readBuilding(plan), { pipes: 12, boxes: 0.2, units: 2, hoods: 3 }); // `things` as a room's
+build(new CityFaces(), new CityFaces()); // the small ones and the roof's, into the faces of the house
 ```
 
-**Gives back:** Rows as a room's `things`, heights over the ground floor.
+**Gives back:** `things`: rows as a room's, heights over the ground floor; `build` adds what is of faces.
 
 ## The corridors, halls and stairs of a school of art hung with work, with no long bare wall in the house
 
@@ -827,7 +842,7 @@ storeyRooms(FLOOR, { north: ['101', '102', ['deans', 'office']], hall: { things:
 // the `rooms` of a storey: three rooms with their doors to the corridor, the corridor, and the hall with its seats
 ```
 
-**Gives back:** The `rooms` of a storey, as `readBuilding` takes them. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/b.js](../../examples/bilkent/buildings/b.js).
+**Gives back:** The `rooms` of a storey, as `readBuilding` takes them. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
 
 ## The floors, walls and stairs of a building with rooms, to walk on and be stopped by
 
@@ -1026,6 +1041,27 @@ stairRails(building).map(({ byWall, line }) => [byWall, line.length]); // each a
 ```
 
 **Gives back:** In the plan's frame; none of a round stair, whose strings are its rail (that of the hole over it is among `railsOf`), nor of one told without a rail.
+
+## The roof of a canteen, a hall or a terminal: sheet metal in one low fold with deep eaves
+
+`buildFoldedRoof` of `geometry/premises/folded-roof.js` ([Parts](part.md)). A broad roof of sheet metal over a large house of today, folded once along a ridge: standing seams that run down from it, an eave far out over the walls with boards under it, the walls drawn up to it at its ends, holes where the rooms below have their roof lights, dormers of dark glass that lean out of it and boxes for the air. A plan has it by `roof: { kind: 'folded', ... }`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFoldedRoof } from 'roamwright/geometry/premises/folded-roof.js';
+
+const faces = new CityFaces();
+buildFoldedRoof(faces, {
+  outline: [[0, 0], [0, 30], [18, 30], [18, 0]],
+  y: 7,
+  ridge: [[9, 0], [9, 30]],
+  eave: [1.5, 0.8, 1.2, 0.8], // one for each side of the outline
+  dormers: [{ at: [4, 8], wide: 3.4, deep: 1.8, high: 1.1 }],
+  boxes: [{ at: [13, 24], wide: 2.4, deep: 1.4, high: 1.9 }],
+});
+```
+
+**Gives back:** How high the sheet lies at a place, for whatever else stands on it.
 
 ## The shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles
 

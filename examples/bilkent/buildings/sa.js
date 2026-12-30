@@ -494,7 +494,6 @@ export const around = {
   bridges: [
     { from: [-26.5, -26.5], to: [-34.3, -31.4], y: 4.2, wide: 2.4, high: 3, glazed: true, name: 'to SB' }, // from storey to storey, upstairs
     { from: [-28.9, -4.6], to: [-36.2, -4.5], y: 4.2, wide: 2.2, high: 2.8, glazed: true, name: 'to SU' },
-    { from: [15.5, 29.9], to: [15.7, 44.6], y: 4.2, wide: 2.4, high: 1.1, open: true, name: 'to SL' }, // a way in the open, with rails
   ],
 };
 

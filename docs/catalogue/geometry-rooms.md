@@ -43,7 +43,7 @@ const things = cafeTables({ places: [[2, 1], [4.4, 1.3]], paints: [0xc8452f, 0x3
 const oneByOne = tableWithChairs([2, 1], { wide: 1.2, deep: 0.7, turn: 0.3, table: { thing: 'slatTable' }, chair: { thing: 'wovenChair' } }); // where the plan has each
 ```
 
-**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js), [bilkent/center/outside.js](../../examples/bilkent/center/outside.js).
+**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js), [bilkent/buildings/marmara.js](../../examples/bilkent/buildings/marmara.js).
 
 ## A cave one walks into through a split in the rock, standing out of a hillside
 
@@ -74,6 +74,24 @@ dustHeap(room, { x: 1, z: 1, r: 0.8, high: 0.3, seed: 4 });
 ```
 
 **Gives back:** `stoneTone(x, y, z, dust, gain)`: the stone's linear colour at a point. `stoneSheet(room, across, up, at, options)`: a rough sheet through the points `at` gives. `archedWall(room, wall)`: a wall of blocks with an arch. `etchedPlate(room, plate)`: a smoothed plate with signs in it. `dustHeap(room, heap)`: a low mound.
+
+## A clean room with a gowning room, a wet laboratory, a physics laboratory for a class or an office kitchenette
+
+`researchFittings` of `geometry/rooms/research-uses.js` ([Groups and places](place.md)). Rooms in a research building, as lists for `furnishRoom`. A gowning room has a change of clothes and a place for shoes. In the clean room, inspection takes the middle and the cabinets stand along the walls. The wet laboratory keeps the gas cylinders at a wall too. In the physics laboratory a class sits at benches in rows, facing the board, with the instruments in glazed cupboards along the walls. The kitchenette is for the break between shifts.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
+import { RESEARCH, researchFittings } from 'roamwright/geometry/rooms/research-uses.js';
+
+const room = startRoom('inspection', { x: 0, z: 0 });
+furnishRoom(room, 'cleanRoom', { wide: 8, deep: 6, doors: [[0, 3]] });
+const benches = RESEARCH.wetLab.filter(row => row.thing !== 'gasBottle');
+const style = { dressing: researchFittings({ every: 2 }) };
+console.log(benches.length, style.dressing.length);
+```
+
+**Gives back:** Rules for the room dressing. **Shown by:** [bilkent/buildings/sn-sl.js](../../examples/bilkent/buildings/sn-sl.js).
 
 ## A hall or a cave hewn out of columns of rock
 
@@ -152,7 +170,7 @@ const room = startRoom('hall', { x: 0, z: 0 });
 furnishRoom(room, 'diningHall', { wide: 6, deep: 5, style: { wood: 0x5a4030 } });
 ```
 
-**Gives back:** What stands where, and where in the world a flame burns, `[x, y, z]`, for the page's lamps. **Shown by:** [scenes-room.js](../../examples/scenes-room.js).
+**Gives back:** What stands where, and where in the world a flame burns, `[x, y, z]`, for the page's lamps. **Shown by:** [bilkent/buildings/sn-sl.js](../../examples/bilkent/buildings/sn-sl.js), [scenes-room.js](../../examples/scenes-room.js).
 
 **Made of:**
 
@@ -420,7 +438,7 @@ lightReaching(room, [0, 3.2, 0], { far: 4, light: 0.5 }); // as through a rift: 
 
 ## Layouts for classrooms, laboratories and offices that I can change before furnishing a room
 
-`WORKPLACES` of `geometry/rooms/workplace-uses.js` ([Groups and places](place.md)). Rooms people work, learn and wait in today: an office, a room of computers, a class, a table for a seminar, a laboratory, a waiting room and a doctor's. Each a list as `ROOM_USES` has it, for `furnishRoom`; its front wall, +z, has the door and its back wall the board. Told less room they hold less.
+`WORKPLACES` of `geometry/rooms/workplace-uses.js` ([Groups and places](place.md)). Rooms people work, learn and wait in today: an office, a room of computers, a class, a table for a seminar, a laboratory, a waiting room and a doctor's. Each a list as `ROOM_USES` has it, for `furnishRoom`; its front wall, +z, has the door and its back wall the board. Office desks bring their own swivel chair within reach of the keyboard. Told less room they hold less.
 
 ```js
 import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';

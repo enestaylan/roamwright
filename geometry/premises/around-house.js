@@ -22,6 +22,7 @@
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, insidePolygon } from '../../math/plane/polygon.js';
 import { paint } from '../builder/stuff.js';
+import { ironCover } from '../ground/drains.js';
 import { flightsRound } from '../ground/outdoor-flight.js';
 import { buildParasol } from '../towns/parasol.js';
 import { layAreaway } from './areaway.js';
@@ -29,7 +30,7 @@ import { layColonnade } from './colonnade.js';
 import { layBridge } from './covered-bridge.js';
 import { layGablePorch } from './gable-porch.js';
 import { layDeck, layPorch } from './level-decks.js';
-import { serviceRows } from './front-services.js';
+import { houseServices } from './front-services.js';
 import { nearestSide } from './level-faces.js';
 
 // A name on every side of the hems of open parasols, as rows of `wallName`.
@@ -48,13 +49,16 @@ function namesOnHems({ says, places, y, reach = 1.5, sides = 8, height = 2.35, h
 }
 
 // Parasols of one kind, each with the solid of its pole, turned as whatever else stands there.
-const layParasols = ({ places, y = 0, colours, poleColour, says, ...told }) => ({
+const layParasols = ({ places, y = 0, colours, poleColour, hemColour, words, says, ...told }) => ({
   things: namesOnHems({ says, places, y, ...told }),
   solids: places.map(([x, z]) => ({ points: [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, w]) => [x + u * POLE, z + w * POLE]), y0: y, y1: y + (told.height ?? 2.35) })), // prettier-ignore
   build(faces) {
     const cloth = colours?.map(colour => paint(faces, colour)),
       finish = poleColour === undefined ? undefined : paint(faces, poleColour);
-    for (const [x, z, turn = 0] of places) buildParasol(faces, { ...told, x, y, z, turn: -turn, colours: cloth, poleColour: finish });
+    const hem = hemColour === undefined ? undefined : paint(faces, hemColour),
+      lettering = words?.colour === undefined ? words : { ...words, colour: paint(faces, words.colour) };
+    for (const [x, z, turn = 0] of places)
+      buildParasol(faces, { ...told, x, y, z, turn: -turn, colours: cloth, poleColour: finish, hemColour: hem, words: lettering });
   },
 });
 
@@ -86,7 +90,7 @@ function checked(around, name) {
  * Lays what a house brings with it.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building To its walls roofs go back.
- * @param {object} around Its `porches`, `gables`, `decks`, `colonnades`, `bridges`, `things` and `services` (`serviceRows`); the other words are the ground's.
+ * @param {object} around Its `porches`, `gables`, `decks`, `colonnades`, `bridges`, `things` and `services` (`houseServices`); the other words are the ground's.
  * @returns {{ solids: { points: number[][], y0: number, y1: number, floor?: boolean }[], things: object[], build: (faces: import('../builder/city-surface.js').CityFaces, panes: import('../builder/city-surface.js').CityFaces) => void }}
  *   All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`.
  */
@@ -94,16 +98,14 @@ export function layAround(building, around) {
   const { outline } = building;
   checked(around, building.name);
   const wallAt = point => nearestSide(outline, point).at,
+    services = around.services ? houseServices(building, around.services, around.things) : null,
     made = Object.entries(STANDING).flatMap(([word, lay]) => (around[word] ?? []).map(row => lay({ ...row, wallAt, house: outline })));
   return {
     solids: made.flatMap(({ solids }) => solids),
-    things: [
-      ...(around.things ?? []),
-      ...made.flatMap(({ things = [] }) => things),
-      ...(around.services ? serviceRows(building, around.services) : []),
-    ],
+    things: [...(around.things ?? []), ...made.flatMap(({ things = [] }) => things), ...(services?.things ?? [])],
     build(faces, panes) {
       for (const each of made) each.build(faces, panes);
+      services?.build(faces, panes);
     },
   };
 }
@@ -175,7 +177,7 @@ export function groundAround(plan, around) {
     isSunk = end => sunk.some(points => insidePolygon(points, ...end) || nearestSide(points, end).off < AT_DECK),
     areas = [],
     grades = [],
-    level = (points, high) => grades.push({ points, y: high, blend: BLEND }),
+    level = (points, high, blend = BLEND) => grades.push({ points, y: high, blend }),
     laid = [...flights.flatMap(row => (row.round ? flightsRound(row) : [row])), ...ramps.map(ramp => ({ ...ramp, isRamp: true }))].map(
       row => {
         const flight = { ...row, from: toWorld(row.from), to: toWorld(row.to), ...(row.y0 !== undefined && { y0: row.y0 + y }), ...(row.y1 !== undefined && { y1: row.y1 + y }) }, // prettier-ignore
@@ -208,20 +210,30 @@ export function groundAround(plan, around) {
     seed,
     turn: across,
     group,
+    covers = [],
+    follows = false,
+    blend,
   } of aprons) {
-    const paved = points.map(toWorld);
-    areas.push({
-      points: paved,
-      y: high + y,
-      surface,
-      colour,
-      wear,
-      ...(edge !== undefined && { edge }),
-      ...(seed !== undefined && { seed }),
-      ...(across !== undefined && { turn: across }),
-      ...(group !== undefined && { group }),
-    });
-    level(cleanOutline(paved), high + y);
+    const paved = points.map(toWorld),
+      look = {
+        ...{ surface, colour, wear },
+        ...(edge !== undefined && { edge }),
+        ...(seed !== undefined && { seed }),
+        ...(across !== undefined && { turn: across }),
+        ...(group !== undefined && { group }),
+      };
+    if (follows) {
+      if (covers.length) throw new TypeError(`${name}: iron covers lie in a level apron, not in one that follows the land`);
+      areas.push({ points: paved, ...look });
+      continue;
+    }
+    areas.push({ points: paved, y: high + y, ...look });
+    // The concrete rim must be above its own paving, including on a raised entrance.
+    for (const { at: centre, turn: angle = 0, ...cover } of covers) {
+      const [x, z] = toWorld(centre);
+      areas.push(...ironCover(x, z, { ...cover, y: high + y + 0.003, turn: turn + angle }));
+    }
+    level(cleanOutline(paved), high + y, blend);
   }
   // a way follows the land from a door to the street, and lies under what is laid level
   for (const { line, width = 2, surface = 'flags', colour = 0xa39c8f, wear = 0.4, ...more } of ways)
