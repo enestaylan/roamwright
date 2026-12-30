@@ -82,6 +82,7 @@ export const LISTENING = Object.freeze({ '': 7, picture: 1, phone: 0.6 });
  * @param {number | [number, number][]} [o.hours=1] When they are there, 0 or 1 by the hour (`shareAt`).
  * @param {number[]} [o.minutes=[1.2, 2.6]] How long at a stop, from and to. @param {number} [o.pace=1.1] The guide's, metres a second.
  * @param {typeof LISTENING} [o.at=LISTENING] What the hands of those who listen are at.
+ * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] An opening view to leave clear. The guide speaks at a stop outside it until the view is released. Where no stop is clear, the group comes afterwards.
  * @param {number} [o.hour=12] The hour it begins at. @param {number} [o.seed=0] The same seed gives the same people.
  * @returns {{ figures: object[], bodies: object[], middle: { x: number, z: number }, reach: number, told: () => { stop: number, isGoing: boolean }, update: (dt: number, hour?: number) => void }} `figures`, the
  *   guide's first; `told` the number of the stop they are at or going to.
@@ -95,6 +96,7 @@ export function createGuidedGroup({
   heightAt,
   isFree,
   blocks = [],
+  free = null,
   hours = 1,
   minutes = [1.2, 2.6],
   pace = 1.1,
@@ -143,7 +145,14 @@ export function createGuidedGroup({
     hour = begins,
     stop = Math.floor(random() * stops.length),
     leaves = 60 * lerp(...minutes, random()) * random() + 6;
-  const isOn = () => shareAt(hours, hour) > 0.5,
+  // The whole bow needs room. A listener can stand in the view even when the guide stands outside it.
+  const clearStop = ({ told }) => told.spots.every(({ x, z }) => !free.holds(x, z));
+  if (free?.isKept() && !clearStop(stayPlaces[stop])) {
+    const other = stayPlaces.findIndex(clearStop);
+    if (other >= 0) stop = other;
+  }
+  const waitsOutside = free?.isKept() && !clearStop(stayPlaces[stop]),
+    isOn = () => shareAt(hours, hour) > 0.5 && !(waitsOutside && free.isKept()),
     wholeOf = ({ way }) => way.at.at(-1) ?? 0;
 
   function begin(member) {
@@ -302,7 +311,7 @@ export function createGuidedGroup({
     begin(member);
     Object.assign(figures[member.n], {
       ax: x, az: z, yaw, dir: yaw, ground: heightAt(x, z), footing: heightAt,
-      at: member.task, doing: member.task ? 1 : 0, settled: 1, home: isOn() ? 1 : -1,
+      at: member.task, doing: member.task ? 1 : 0, settled: 1, home: isOn() ? 1 : -1, out: isOn() ? 1 : 0,
     }); // prettier-ignore
   }
 
@@ -319,7 +328,7 @@ export function createGuidedGroup({
         if (figures[i].out > 0) visible = true;
       }
       if (home < 0 && !visible) return;
-      if (now >= leaves) {
+      if (now >= leaves && !free?.isKept()) {
         leaves = Infinity;
         setOut();
       }

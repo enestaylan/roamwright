@@ -48,7 +48,7 @@ export const campusLife = (hour, flights, standing, lamps) =>
       // whoever lives in the staff's houses is met out of doors alone
       crowds: { ...CAMPUS_DRESS, characters: [...STAFF_LOOKS, ...HOME_LOOKS], lamps, clothes: CLOTHES },
       outdoors: (groundAt, shuttle) => [...campusOutdoors(groundAt, shuttle, flights, standing()), ...odeonPeople(groundAt)],
-      games: (groundAt, at) => [...childrenAtPlay(groundAt, at), campusTour(at, groundAt, flights, standing())],
+      games: (groundAt, at, free) => [...childrenAtPlay(groundAt, at), campusTour(at, groundAt, flights, standing(), free)],
       houses: HOUSES_READ,
       beasts: BEASTS,
     },
