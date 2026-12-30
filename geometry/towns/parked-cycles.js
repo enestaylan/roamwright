@@ -77,7 +77,8 @@ const RUBBER = C(0x17181a),
   STEEL = C(0xb4b8b9),
   BLACK = C(0x202224),
   LENS = C(0xe8e6dc),
-  RED = C(0x8e1a16);
+  RED = C(0x8e1a16),
+  HUB = C(0x3a3c3e); // of a kick scooter's wheels
 /** Of the bicycles in a stand: mostly dark and grey, some in a strong colour. */
 const PAINTS = [0x23262a, 0x27333f, 0x6f7477, 0xd9dad6, 0xb03226, 0x2f5f8a, 0x3f6b4a, 0x7f9fa0, 0x1f2023, 0xc9762c];
 
@@ -313,7 +314,7 @@ export function layKickScooter(
       axle = place([u, wheel, 1]).map((n, i) => n - middle[i]);
     faces.use(SURFACE.paint, RUBBER, 0.6);
     layRing(faces, middle, axle, { radius: wheel - tyre, thick: tyre, round: 16, sides: 6 });
-    faces.use(SURFACE.paint, C(0x3a3c3e), 0.3);
+    faces.use(SURFACE.paint, HUB, 0.3);
     layRound(faces, place([u, wheel, -0.03]), axle, [[1e-3, 0], [wheel - tyre * 1.7, 0.006], [wheel - tyre * 1.7, 0.054], [1e-3, 0.06]], 14); // prettier-ignore
   }
   // the board one stands on, its battery in it

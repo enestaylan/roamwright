@@ -29,6 +29,24 @@ import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layPrint } from './printed-face.js';
 
+// sRGB, of what the parts here are made of beside the colour each is given
+const TINTS = {
+  legs: 0x8b8f91, // of a table
+  text: 0x4b5a72, // on a leaflet
+  clipboard: 0x8a6a44,
+  list: 0xf6f5ef,
+  lines: 0x7d8794,
+  pen: 0x1c3f8a,
+  cup: 0x2f3a44,
+  pens: [0x1c3f8a, 0xb3262b, 0x202224, 0x2f7d4a],
+  waterBag: 0x2b2d30,
+  flagPole: 0xd5d7d6,
+  footing: 0x8c8a84,
+  cords: 0xd9d6cb,
+  tripod: 0x35383b,
+  grille: 0x2c2f31,
+  cones: 0x15171a, // of a loudspeaker
+};
 const STEEL = 0xb4b7b8,
   DARK = 0x222426,
   PLASTIC = 0xe6e4dc,
@@ -95,7 +113,7 @@ export function layTableCloth(faces, { long, deep, high, colour = 0x1f3f7a, drop
 
 /** Two pairs of crossed steel legs under a table. */
 function layLegs(faces, { long, deep, high }) {
-  faces.use(SURFACE.metal, C(0x8b8f91), 0.4);
+  faces.use(SURFACE.metal, C(TINTS.legs), 0.4);
   for (const u of [-long * 0.36, long * 0.36]) {
     for (const out of [-deep * 0.38, deep * 0.38]) pipe(faces, [u, 0, out], [u, high - 0.04, out], 0.0125, 0.0125, 7);
     pipe(faces, [u, 0.02, -deep * 0.38], [u, 0.02, deep * 0.38], 0.0125, 0.0125, 7);
@@ -117,7 +135,7 @@ export function layLeaflets(faces, { long, deep, up, heaps = 4, colours = SHEETS
       standTurned(faces, { u, v, out, turn }, () => {
         faces.use(SURFACE.paint, C(colour), 0.08);
         faces.slab([-wide / 2, wide / 2], [0, 0.0022], [-tall / 2, tall / 2], SIDE.all - SIDE.bottom);
-        faces.use(SURFACE.paint, C(0x4b5a72), 0.05);
+        faces.use(SURFACE.paint, C(TINTS.text), 0.05);
         faces.face([[-wide * 0.36, 0.0036, -tall * 0.2], [wide * 0.36, 0.0036, -tall * 0.2], [-wide * 0.36, 0.0036, -tall * 0.38], [wide * 0.36, 0.0036, -tall * 0.38]]); // prettier-ignore
       });
   for (let i = 0; i < heaps; i++) {
@@ -139,19 +157,19 @@ export function layLeaflets(faces, { long, deep, up, heaps = 4, colours = SHEETS
   }
   // the list one signs, with a pen on it, and a cup of more
   standTurned(faces, { u: long * 0.38, v: up, out: deep * 0.08, turn: 0.14 }, () => {
-    faces.use(SURFACE.wood, C(0x8a6a44), 0.3);
+    faces.use(SURFACE.wood, C(TINTS.clipboard), 0.3);
     faces.slab([-0.12, 0.12], [0.001, 0.006], [-0.17, 0.17], SIDE.all - SIDE.bottom);
-    layPrintFlat(faces, { ground: 0xf6f5ef, lines: [{ from: 0.06, to: 0.94, count: 13, colour: 0x7d8794, x: [0.06, 0.94] }] }, [0.21, 0.297], 0.009);
+    layPrintFlat(faces, { ground: TINTS.list, lines: [{ from: 0.06, to: 0.94, count: 13, colour: TINTS.lines, x: [0.06, 0.94] }] }, [0.21, 0.297], 0.009);
     faces.use(SURFACE.steel, C(STEEL), 0.2);
     faces.slab([-0.05, 0.05], [0.006, 0.02], [-0.165, -0.14], SIDE.all - SIDE.bottom);
-    faces.use(SURFACE.paint, C(0x1c3f8a), 0.1);
+    faces.use(SURFACE.paint, C(TINTS.pen), 0.1);
     pipe(faces, [0.03, 0.019, 0.02], [0.07, 0.019, 0.14], 0.0045, 0.003, 6);
   }); // prettier-ignore
   const cup = [-long * 0.42, up, -deep * 0.24];
-  faces.use(SURFACE.paint, C(0x2f3a44), 0.1);
+  faces.use(SURFACE.paint, C(TINTS.cup), 0.1);
   faces.turned(cup, [[0.032, 0], [0.036, 0.095], [0.032, 0.095], [0.029, 0.01]], { sides: 12 }); // prettier-ignore
   for (let i = 0; i < 4; i++) {
-    faces.use(SURFACE.paint, C([0x1c3f8a, 0xb3262b, 0x202224, 0x2f7d4a][i]), 0.1);
+    faces.use(SURFACE.paint, C(TINTS.pens[i]), 0.1);
     const angle = i * 1.7;
     pipe(
       faces,
@@ -285,13 +303,13 @@ export const STAND_PARTS = Object.freeze({
       pipe(faces, [0, 0.03, 0], [Math.sin(angle) * 0.42, 0.012, Math.cos(angle) * 0.42], 0.012, 0.01, 6);
     }
     // a bag of water weighs it down
-    faces.use(SURFACE.paint, C(0x2b2d30), 0.3);
+    faces.use(SURFACE.paint, C(TINTS.waterBag), 0.3);
     layRing(faces, [0, 0.055, 0], [0, 1, 0], { radius: 0.24, thick: 0.05, round: 22, sides: 8 });
     standTurned(faces, { turn }, () => {
       // the pole is straight to two thirds of its height and then bends over
       const bent = v => (v < high * 0.62 ? 0 : wide * ((v - high * 0.62) / (high * 0.38)) ** 2.4),
         line = [0, 0.3, 0.62, 0.72, 0.8, 0.87, 0.93, 0.97, 1].map(share => [bent(share * high), share * high, 0]);
-      faces.use(SURFACE.metal, C(0xd5d7d6), 0.2);
+      faces.use(SURFACE.metal, C(TINTS.flagPole), 0.2);
       line.slice(1).forEach((to, i) => pipe(faces, line[i], to, 0.014 - i * 0.001, 0.013 - i * 0.001, 7));
       const foot = 0.62,
         tall = high - foot - 0.02,
@@ -318,7 +336,7 @@ export const STAND_PARTS = Object.freeze({
   polesBanner(faces, { long = 4, high = 0.9, up = 2.4, print = {}, posts = true, post = 0x8d9092, blown = 0.14, back = 0xdcdbd4, both = false }) {
     const reach = long / 2 + 0.32;
     if (posts) {
-      faces.use(SURFACE.concrete, C(0x8c8a84), 0.6);
+      faces.use(SURFACE.concrete, C(TINTS.footing), 0.6);
       for (const s of [-1, 1]) faces.turned([s * reach, 0, 0], [[0.24, 0], [0.24, 0.16], [0.22, 0.2], [0.05, 0.22]], { sides: 18 }); // prettier-ignore
       faces.use(SURFACE.metal, C(post), 0.4);
       for (const s of [-1, 1]) {
@@ -336,7 +354,7 @@ export const STAND_PARTS = Object.freeze({
       const behind = (x, y) => at(-x, y).map((n, axis) => (axis === 2 ? n - 0.004 : n));
       layPrint(faces, print, { wide: long, high, at: behind, pieces: [20, 5], cloth: true, wear: 0.2 });
     }
-    faces.use(SURFACE.cloth, C(0xd9d6cb), 0.4);
+    faces.use(SURFACE.cloth, C(TINTS.cords), 0.4);
     for (const s of [-1, 1]) for (const y of [0.03, high / 2, high - 0.03]) pipe(faces, at(s * (long / 2 - 0.02), y), [s * reach, up + y + (y - high / 2) * 0.22, 0], 0.005, 0.005, 5);
   },
   /** A notice on a post, `high` metres to its middle, that stands on a plate and can be carried off: `size` `[wide, tall]` of its board, `print` on both sides, `post` its colour; `round` its foot is round, else square. */
@@ -385,7 +403,7 @@ export const STAND_PARTS = Object.freeze({
   speaker(faces, { up = 1.55, wide = 0.34, colour = 0x1f2123 }) {
     const tall = wide * 1.65,
       deep = wide * 0.85;
-    faces.use(SURFACE.metal, C(0x35383b), 0.4);
+    faces.use(SURFACE.metal, C(TINTS.tripod), 0.4);
     for (let i = 0; i < 3; i++) {
       const angle = (i / 3) * Math.PI * 2 + 0.5;
       pipe(faces, [0, 0.62, 0], [Math.sin(angle) * 0.48, 0.01, Math.cos(angle) * 0.48], 0.012, 0.012, 6);
@@ -394,9 +412,9 @@ export const STAND_PARTS = Object.freeze({
     faces.use(SURFACE.paint, C(colour), 0.35);
     const ring = (v, share, out = 0) => ({ at: [0, v, out], wide: (deep / 2) * share, high: (wide / 2) * share, tilt: Math.PI / 2, square: 0.82 });
     loftFaces(faces, [ring(up - tall / 2, 0.05), ring(up - tall / 2, 0.95), ring(up - tall / 2 + 0.012, 1), ring(up + tall / 2 - 0.012, 1), ring(up + tall / 2, 0.95), ring(up + tall / 2, 0.05)], { sides: 16 });
-    faces.use(SURFACE.felt, C(0x2c2f31), 0.4);
+    faces.use(SURFACE.felt, C(TINTS.grille), 0.4);
     faces.panel(-wide * 0.43, up - tall * 0.45, wide * 0.43, up + tall * 0.45, deep / 2 + 0.004);
-    faces.use(SURFACE.metal, C(0x15171a), 0.2);
+    faces.use(SURFACE.metal, C(TINTS.cones), 0.2);
     for (const [v, r] of [[-0.18, 0.36], [0.26, 0.16]]) layRound(faces, [0, up + v * tall, deep / 2 + 0.005], [0, 0, 1], [[r * wide, 0], [r * wide * 0.96, 0.006], [r * wide * 0.3, 0.001], [0.001, 0.004]], 20); // prettier-ignore
   },
 }); // prettier-ignore
