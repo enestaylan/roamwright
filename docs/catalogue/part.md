@@ -666,9 +666,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `plankLeaf` of `geometry/props/door-leaf.js`: [its smallest example](geometry-props-a-f.md#a-door-by-itself-pulled-back-against-a-wall-broken-in-fallen).
 
-## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a post that bends when a car touches it
+## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a cash machine in a wall, a post that bends when a car touches it
 
-`doormat` of `geometry/props/doorside-parts.js`: [its smallest example](geometry-props-a-f.md#a-door-mat-an-air-conditioners-box-on-a-wall-a-fire-extinguisher-with-its-sign-a-post-that-bends-when-a-car-touches-it).
+`doormat` of `geometry/props/doorside-parts.js`: [its smallest example](geometry-props-a-f.md#a-door-mat-an-air-conditioners-box-on-a-wall-a-fire-extinguisher-with-its-sign-a-cash-machine-in-a-wall-a-post-that-bends-when-a-car-touches-it).
 
 ## A door of today: flush, panelled or glazed, one leaf or two, with its case, handle and closer
 
@@ -777,6 +777,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A farm or a house in ruins, its roof fallen in
 
 `fallenRoof` of `geometry/towns/fallen-roof.js`: [its smallest example](geometry-towns-a-f.md#a-farm-or-a-house-in-ruins-its-roof-fallen-in).
+
+## A feather flag or a beach flag before a shop, at a fair, by a club's table
+
+`featherFlag` of `geometry/props/feather-flag.js`: [its smallest example](geometry-props-a-f.md#a-feather-flag-or-a-beach-flag-before-a-shop-at-a-fair-by-a-clubs-table).
 
 ## A few boulders and outcrops to copy all over a land
 
@@ -1686,9 +1690,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `tray` of `geometry/vehicles/vehicle-fixtures.js`: [its smallest example](geometry-vehicles.md#a-panel-a-window-a-tray-a-canopy-a-lamp-a-seat-or-handlebars-for-a-vehicle-of-my-own).
 
-## A parasol over a table or a stall
+## A parasol over a table or a stall, or a tent on four legs at a fair
 
-`buildParasol` of `geometry/towns/parasol.js`: [its smallest example](geometry-towns-m-r.md#a-parasol-over-a-table-or-a-stall).
+`buildParasol` of `geometry/towns/parasol.js`: [its smallest example](geometry-towns-m-r.md#a-parasol-over-a-table-or-a-stall-or-a-tent-on-four-legs-at-a-fair).
 
 ## A part of a ship that the engine has not, written by myself
 
@@ -2333,6 +2337,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A square or a court paved in fields with bands between them
 
 `bandedPaving` of `geometry/ground/banded-paving.js`: [its smallest example](geometry-ground.md#a-square-or-a-court-paved-in-fields-with-bands-between-them).
+
+## A square with rings or arcs in its paving, an oval place, bands that run round a middle
+
+`eyeOutline` of `geometry/ground/ringed-paving.js`: [its smallest example](geometry-ground.md#a-square-with-rings-or-arcs-in-its-paving-an-oval-place-bands-that-run-round-a-middle).
 
 ## A square, a court or a walk on a slope, paved from steps to steps in level terraces
 
@@ -3324,7 +3332,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Fields, plots of young wood and lone trees in open country round a place
 
-`countryPatches` of `geometry/land/country-patches.js`: [its smallest example](geometry-land-a-f.md#fields-plots-of-young-wood-and-lone-trees-in-open-country-round-a-place).
+`countryBelt` of `geometry/land/country-patches.js`: [its smallest example](geometry-land-a-f.md#fields-plots-of-young-wood-and-lone-trees-in-open-country-round-a-place).
 
 ## Fingers that close round a cup, a sword hilt or a book
 
@@ -4637,6 +4645,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The record a land of my own notes down each place in, for its colours, its rain and its fields to read
 
 `createLandSite` of `geometry/land/land-site.js`: [its smallest example](geometry-land-g-l.md#the-record-a-land-of-my-own-notes-down-each-place-in-for-its-colours-its-rain-and-its-fields-to-read).
+
+## The roof of a canteen, a hall or a terminal: sheet metal in one low fold with deep eaves
+
+`buildFoldedRoof` of `geometry/premises/folded-roof.js`: [its smallest example](geometry-premises.md#the-roof-of-a-canteen-a-hall-or-a-terminal-sheet-metal-in-one-low-fold-with-deep-eaves).
 
 ## The ropes a ship, a boat or a balloon is tied up by, which follow it as it rides
 

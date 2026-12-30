@@ -231,18 +231,19 @@ tint(120, -40); // [red, green, blue], 0 to 255
 
 ## Fields, plots of young wood and lone trees in open country round a place
 
-`countryPatches` of `geometry/land/country-patches.js` ([Parts](part.md)). What an open country is to the eye round a place that stands in it: ground in patches of a few kinds, long the way they are ploughed, young wood planted on some, trees along the roads and here and there one alone. The patches are areas for `layGround` or for `round` of `createLaidLand`.
+`countryBelt` of `geometry/land/country-patches.js` ([Parts](part.md)). What an open country is to the eye round a place that stands in it: ground in patches of a few kinds, long the way they are ploughed, young wood planted on some, trees along the roads and here and there one alone. The patches are areas for `layGround` or for `round` of `createLaidLand`.
 
 ```js
-import { countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';
+import { countryBelt, countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';
 
 const inside = (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 400,
   grounds = [{ surface: 'grass', colour: 0xa3966a }, { surface: 'soil', colour: 0x8f7859 }, { surface: 'grass', colour: 0x5f6a42 }],
   patches = countryPatches({ seed: 61, count: 40, near: 460, far: 1400, grounds });
+const margin = countryBelt({ x0: -400, x1: 400, z0: -400, z1: 400 }, 60, { sides: [2, 1, 1, 1] });
 countryTrees({ seed: 17, reach: 1600, inside, planted: patches.filter((_, i) => i % 3 === 2), roads: [] }); // [{ x, z, isPlanted, size }, ...]
 ```
 
-**Gives back:** Areas with their `points`; the later lie over the earlier. **Shown by:** [bilkent/country.js](../../examples/bilkent/country.js).
+**Gives back:** The outer outline, for a ground area's `points`. **Shown by:** [bilkent/country.js](../../examples/bilkent/country.js).
 
 ## Heaped earth to look at: a ramp, a dam, a barrow or a drift of sand
 

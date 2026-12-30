@@ -106,20 +106,16 @@ export const ROAD_LAMPS = Object.freeze({
     faces.use(SURFACE.lamp, LIT, 0);
     faces.turned([0, up - 0.26, 0], [[0.05, 0], [0.085, 0.03], [0.095, 0.2], [0.06, 0.26]], { sides: 12 }); // prettier-ignore
   },
-  /** A square post in one colour with a band in another, and a lit head of the post's own breadth: `up` metres high. */
-  bandLamp(faces, { up = 4.6, colour = 0xa8322c, bandColour = 0xe9e7e0, wide = 0.14 }) {
-    const half = wide / 2;
+  /** A square post, `up` metres high and `wide` broad, with a band of white glass round it that is its light: `band` metres of it, `cap` metres under its top. */
+  bandLamp(faces, { up = 5.2, colour = 0xa8322c, wide = 0.16, band = 0.46, cap = 0.42 }) {
+    const half = wide / 2,
+      glass = half - 0.006;
     faces.use(SURFACE.metal, C(IRON), 0.4);
     faces.slab([-half - 0.05, half + 0.05], [0, 0.03], [-half - 0.05, half + 0.05], SIDE.all - SIDE.bottom);
-    const stretch = (from, to, tone) => {
-      faces.use(SURFACE.paint, C(tone), 0.25, GLOSS);
-      faces.slab([-half, half], [from, to], [-half, half], SIDE.all - SIDE.bottom);
-    };
-    stretch(0.03, up * 0.6, colour);
-    stretch(up * 0.6, up * 0.68, bandColour);
-    stretch(up * 0.68, up - 0.62, colour);
+    faces.use(SURFACE.paint, C(colour), 0.25, GLOSS);
+    faces.slab([-half, half], [0.03, up - cap - band], [-half, half], SIDE.all - SIDE.bottom);
+    faces.slab([-half, half], [up - cap, up], [-half, half], SIDE.all);
     faces.use(SURFACE.lamp, LIT, 0);
-    faces.slab([-half + 0.01, half - 0.01], [up - 0.62, up - 0.06], [-half + 0.01, half - 0.01], SIDE.all - SIDE.bottom - SIDE.top);
-    stretch(up - 0.06, up, colour);
+    faces.slab([-glass, glass], [up - cap - band, up - cap], [-glass, glass], SIDE.all - SIDE.bottom - SIDE.top);
   },
 });

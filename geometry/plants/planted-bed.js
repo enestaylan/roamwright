@@ -6,6 +6,8 @@
  * ```js
  * const outline = [[0, 0], [8, 0], [8, 5], [0, 5]],
  *   beds = plantBed(outline, { layers: PLANTINGS.garden, heightAt: () => 0, keepOff: [{ x: 4, z: 2, radius: 0.6 }] });
+ * plantBeds([{ points: outline, layers: PLANTINGS.garden }], { seed: 5 }); // batch all layers with the same plants
+ * climbingRows([[2, 5, 3]], { yaw: 0 }); // ivy three metres up the wall
  * plantBed(outline, { layers: PLANTINGS.border }); // flowers behind a clipped edge
  * plantBed(outline, { layers: [{ names: ['reed', 'rush'], every: 0.4, to: 1.2 }] }); // reeds round a pond's rim
  * ```
@@ -121,4 +123,54 @@ export function plantBed(outline, { layers, heightAt = () => 0, keepOff = [], se
       return { names, rows };
     },
   );
+}
+
+/**
+ * Plant several beds together, keeping one list of positions for each mixture of plants.
+ * @param {{points:number[][],layers:readonly PlantLayer[]}[]} beds The outlines and the layers planted in each.
+ * @param {object} [o]
+ * @param {(x:number,z:number)=>number} [o.heightAt] The ground's height.
+ * @param {{x:number,z:number,radius:number}[]} [o.keepOff] Places to leave clear.
+ * @param {number} [o.seed=0] First bed's seed. @param {number} [o.step=13] How far apart the seeds lie.
+ * @returns {{ names: readonly string[], rows: number[][] }[]} As `plantBed` gives them, grouped for `standRows`.
+ */
+export function plantBeds(beds, { heightAt, keepOff, seed = 0, step = 13 } = {}) {
+  const groups = new Map();
+  beds.forEach(({ points, layers }, i) => {
+    for (const bed of plantBed(points, { layers, heightAt, keepOff, seed: seed + i * step })) {
+      const key = bed.names.join();
+      if (!groups.has(key)) groups.set(key, bed);
+      else {
+        const rows = groups.get(key).rows;
+        for (const row of bed.rows) rows.push(row);
+      }
+    }
+  });
+  return [...groups.values()];
+}
+
+/**
+ * Climbers spread sideways along the wall, thinning towards the tips.
+ * @param {number[][]} roots Each plant's [x, z, height], metres.
+ * @param {object} [o]
+ * @param {(x:number,z:number)=>number} [o.heightAt] The ground's height.
+ * @param {number[]} [o.sample] Offset [x, z] in metres to read the ground outside a wall.
+ * @param {number} [o.yaw=0] Wall normal in radians from +z.
+ * @param {number} [o.every=0.95] Metres between shoots.
+ * @param {number} [o.spread=0.34] Metres to either side.
+ * @param {number} [o.size=1.15] Size at the foot. @param {number} [o.taper=0.08] How much each shoot loses in size.
+ * @returns {number[][]} Positions for a climbing plant in `standRows`.
+ */
+export function climbingRows(
+  roots,
+  { heightAt = () => 0, sample = [0, 0], yaw = 0, every = 0.95, spread = 0.34, size = 1.15, taper = 0.08 } = {},
+) {
+  if (!(every > 0)) throw new RangeError('The distance between shoots must be positive');
+  return roots.flatMap(([x, z, high], k) => {
+    const base = heightAt(x + sample[0], z + sample[1]);
+    return Array.from({ length: Math.ceil(high / every) }, (_, i) => {
+      const aside = i ? spread * Math.sin(k * 7 + i * 2.4) : 0;
+      return [x + Math.cos(yaw) * aside, base + i * every, z - Math.sin(yaw) * aside, Math.max(0.1, size - taper * i), yaw];
+    });
+  });
 }
