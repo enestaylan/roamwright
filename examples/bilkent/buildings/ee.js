@@ -11,7 +11,7 @@ import { DRESSED, board, hose, picture, posters, pots, seats, standing } from '.
 import { USES, forUse } from '../house-uses.js';
 import { ENGINEERING, STUDIES } from '../notices.js';
 
-const TRAVERTINE = 0xddd6c8,
+const TRAVERTINE = 0xd1ccbf,
   METAL = 0x85888a, // of the roof
   PALE = { surface: 'paint', colour: 0xc9d3d0 }, // the panels between a window and the next one over it
   FRAME = 0x6d8494,
@@ -579,11 +579,11 @@ export default {
   ],
   roof: { kind: 'flat', surface: 'metal', colour: METAL, wear: 0.2 },
   front: {
-    wall: { surface: 'stone', colour: TRAVERTINE, wear: 0.1 },
+    wall: { surface: 'travertinePanels', colour: TRAVERTINE, wear: 0.14 },
     thick: 0.45,
     margin: 0.3,
     windows: { width: 1, sill: 0.6, head: 3.2, sunk: 0.4, frame: 0x59646a },
-    crown: { kind: 'parapet', high: 0.35, surface: 'stone', colour: TRAVERTINE },
+    crown: { kind: 'parapet', high: 0.35, surface: 'travertinePanels', colour: TRAVERTINE },
   },
   fronts: [
     // smooth stone to both sides of the portal, with one row of windows each, one over the other
@@ -710,7 +710,7 @@ export const around = {
   ],
   porches: [
     // the wall over the portal, and the beams under it, each lower than the one before it
-    { outline: [[0, PORTAL + 6], [DEEP, PORTAL + 3.8], [DEEP, PORTAL - 3.8], [0, PORTAL - 6]], under: 10.3, thick: 2.65, surface: 'stone', colour: TRAVERTINE }, // prettier-ignore
+    { outline: [[0, PORTAL + 6], [DEEP, PORTAL + 3.8], [DEEP, PORTAL - 3.8], [0, PORTAL - 6]], under: 10.3, thick: 2.65, surface: 'travertinePanels', colour: TRAVERTINE }, // prettier-ignore
     // the first a little behind the wall it bears
     ...[0.02, 0.75, 1.5, 2.25, 3].map((x, i) => {
       const half = 6 - (x + 0.35) * (2.2 / DEEP);

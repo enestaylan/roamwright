@@ -111,11 +111,11 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
   const { faces, painted, panes, lids } = buildOutside(building),
     outside = cityMesh(faces, kit.outside),
     behind = cityMesh(painted, kit.painted),
-    before = new THREE.Mesh(new THREE.BufferGeometry(), kit.clear),
+    before = new THREE.Mesh(new THREE.BufferGeometry(), kit.window),
     above = lids.map(lid => ({ cell: lid.cell, mesh: cityMesh(lid.faces, kit.outside) }));
   for (const { geometry } of [outside, behind]) geometry.applyMatrix4(stands.matrix);
   // the clear panes are the same faces, of which each mesh draws its own
-  for (const name of ['position', 'normal']) before.geometry.setAttribute(name, behind.geometry.getAttribute(name));
+  for (const [name, attribute] of Object.entries(behind.geometry.attributes)) before.geometry.setAttribute(name, attribute);
   before.geometry.setIndex(behind.geometry.index.clone());
   for (const { geometry } of [behind, before]) geometry.index.keeps = true; // written anew whenever a room is drawn or let go
   before.geometry.boundingSphere = behind.geometry.boundingSphere;

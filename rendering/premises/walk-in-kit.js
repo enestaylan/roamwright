@@ -53,8 +53,8 @@ const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass sho
  * @param {((meshes: THREE.Mesh[]) => Promise<void>) | null} [o.toCard=null] Sends the furniture of a room to the card before it is shown (`send` of `createSentAhead`); without it the frame that shows it does.
  * @param {{ run: Function } | null} [o.workers] The world's workers, to furnish its rooms and work out their light ('room furniture' and 'room light' of `worldJobs`); without them the page does it.
  * @param {ReturnType<import('../props/goods-stock.js').createGoodsStock>} [o.stock] Who paints the goods of its rooms' shelves; without one each shelf draws its own.
- * @returns {{ whole: boolean, outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, stock: object | null, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
- *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes; `lampLight` the colour of the rooms' lamps, as bright as they burn now.
+ * @returns {{ whole: boolean, outside: THREE.Material, painted: THREE.Material, window: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, stock: object | null, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
+ *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes and the clear exterior windows; `lampLight` the colour of the rooms' lamps, as bright as they burn now.
  *   `turns`, `furnisher` and `bakeWorker` are for who builds rooms with it.
  */
 export function createWalkInKit({
@@ -93,6 +93,7 @@ export function createWalkInKit({
     footShade = footShadeMaterial(),
     outside = createCityMaterial(uniforms),
     painted = createCityGlass(glass),
+    window = createCityGlass(glass, { clear: true }),
     light = Object.assign(createRoomLightRuntime({ id: 'premises', bounds: NOWHERE, uniforms: indoors.uniforms }), {
       dayLamp,
       dayWindow,
@@ -102,7 +103,7 @@ export function createWalkInKit({
   dry.uStreet.value = NO_STREET;
   dry.uIndoors.value = 1;
   return {
-    ...{ outside, painted, clear, glass, uniforms, stock, whole, toCard },
+    ...{ outside, painted, window, clear, glass, uniforms, stock, whole, toCard },
     turns: createSharedTurns(), // all rooms that are being built take of a frame together what one may
     bakeWorker: workers ? (input, transfer) => workers.run('room light', input, transfer) : undefined,
     furnisher: workers ? input => workers.run('room furniture', input) : undefined,
@@ -116,7 +117,7 @@ export function createWalkInKit({
       tinted.opacity = COATED.night + (COATED.day - COATED.night) * sky.day;
     },
     dispose() {
-      for (const material of [outside, painted, clear, tinted, flame, flameOpen, footShade, ...Object.values(indoors.materials)])
+      for (const material of [outside, painted, window, clear, tinted, flame, flameOpen, footShade, ...Object.values(indoors.materials)])
         material.dispose();
       stock?.dispose();
     },
