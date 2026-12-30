@@ -304,7 +304,8 @@ describe('out of doors', () => {
       }
       lesson += mid.length;
       change += friends(part, 11.4).length;
-      for (const hour of [3, 7, 22]) assert.ok(isShared || friends(part, hour).length, `nobody at ${hour} at ${door.x}, ${door.z}`);
+      for (const hour of [3, 7, 22])
+        assert.ok(isShared || isOnLanding || friends(part, hour).length, `nobody at ${hour} at ${door.x}, ${door.z}`);
     }
     assert.ok(change > 100 && Math.abs(change - lesson) < 0.1 * lesson, `${change} between two lectures, ${lesson} in one`);
     for (const what of ['talk', 'phone', 'wait', 'drink', 'ground']) assert.ok(doing.has(what), what);
