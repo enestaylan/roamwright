@@ -85,6 +85,7 @@ import { doorCase, hungLeaf } from 'roamwright/geometry/props/hung-doors.js';
 const into = new GeometryBuilder(),
   { leaves } = doorCase(into, { wide: 1.8, high: 2.3, leaves: 2, color: 0x222427 }); // each joint says how wide, how high, and which hand
 for (const fits of leaves) hungLeaf(into, { at: fits.at, fits, panes: [1, 1], handle: 'pull', color: 0x222427, open: 0.6 });
+hungLeaf(into, { wide: 1, handle: 'bow', grip: 1.1, metal: 0x514236 }); // a short arched pull on each face
 ```
 
 ## A field littered with bones, or a mound of bones and skulls under a throne or a gate
