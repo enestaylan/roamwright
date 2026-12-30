@@ -5,7 +5,6 @@
  */
 import { KERB_STONES } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 import { WALK_BEDS } from './map.js';
 
 // South-middle 02, 03, 09, 11, 108, 113. The granite lip and dark nosing are different stones.
@@ -54,7 +53,5 @@ export const WALK_COVER = { transverse: true, width: 0.32, colour: 0xbfc2d2, wea
 /** Twin globes on the grass side, including the pair at the twelve steps. */
 export const WALK_POSTS = '-19.05,-34 -18.6,-52 -20.03,172 -21.15,196 -22,222 -22.9,246';
 
-const FOOT = { surface: 'concrete', colour: 0x938f8e, wear: 0.58, rise: 0.045 };
-
 /** The cast feet of the lamps in the grass (south-middle 114). */
-export const WALK_FEET = readMapLine(WALK_POSTS).map(([x, z]) => ({ ...FOOT, points: rectangleCorners(x, z, 0.48, 0.48, 0) }));
+export const WALK_FOOT = { side: 0.48, finish: { surface: 'concrete', colour: 0x938f8e, wear: 0.58, rise: 0.045 } };
