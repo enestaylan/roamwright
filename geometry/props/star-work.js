@@ -23,7 +23,7 @@ import { joinersBench, standAt, standing, within } from './craft.js';
 import { paintedLine } from './painted-line.js';
 import { WOODEN } from './plank-top.js';
 import { writeShared } from './shared-corners.js';
-import { sidesFor } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const SQUARE = Math.SQRT1_2 / 2, // half the side of the upright square whose corners lie as far out as those of the one on its corner
   ringOf = corners => corners.map((corner, i) => [corner, corners[(i + 1) % corners.length]]),

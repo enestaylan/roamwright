@@ -314,6 +314,7 @@ const MOVED = 0.25, // metres from one try to the next
 
 /**
  * Flights moved, each whole and as little as it takes, off what no steps may lie on: a carriageway, a pool.
+ * The foot includes the lip of the first tread, even when the flight runs downhill.
  *
  * @param {OutdoorFlight[]} flights
  * @param {(x: number, z: number) => boolean} isTaken Whether a place is such a one (`coveredBy`, road-surface.js).
@@ -332,18 +333,31 @@ export function flightsBeside(flights, isTaken, { most = 5 } = {}) {
       long = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1,
       [dx, dz] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long],
       half = Math.max(width, widthTo) / 2 + (cheeks?.width ?? 0),
+      climbs = (flight.y1 ?? 0) >= (flight.y0 ?? 0),
       rows = Math.max(1, Math.ceil(long / LOOKS)),
       wide = Math.max(1, Math.ceil((2 * half) / LOOKS)),
-      isFree = ([along, aside]) => {
-        for (let i = 0; i <= rows; i++)
-          for (let k = 0; k <= wide; k++) {
-            const [u, v] = [along + (long * i) / rows, aside + half * ((2 * k) / wide - 1)];
-            if (isTaken(from[0] + dx * u - dz * v, from[1] + dz * u + dx * v)) return false;
-          }
+      clearAcross = (u, aside) => {
+        for (let k = 0; k <= wide; k++) {
+          const v = aside + half * ((2 * k) / wide - 1);
+          if (isTaken(from[0] + dx * u - dz * v, from[1] + dz * u + dx * v)) return false;
+        }
         return true;
+      },
+      clearRun = (along, aside) => {
+        for (let i = 0; i <= rows; i++) if (!clearAcross(along + (long * i) / rows, aside)) return false;
+        return true;
+      },
+      lip = climbs ? -NOSE : long + NOSE,
+      fit = (along, aside) => {
+        if (!clearRun(along, aside)) return null;
+        if (clearAcross(along + lip, aside)) return [along, aside];
+        // Only the lip crosses the kerb. Try its own depth before moving the whole flight another quarter metre.
+        const back = along + (climbs ? NOSE : -NOSE);
+        return Math.abs(back) <= most && clearRun(back, aside) && clearAcross(back + lip, aside) ? [back, aside] : null;
       };
-    if (isFree([0, 0])) return [flight];
-    const found = tries.find(isFree);
+    let found = fit(0, 0);
+    if (found && !found[0] && !found[1]) return [flight];
+    for (let i = 0; !found && i < tries.length; i++) found = fit(...tries[i]);
     if (!found) return [];
     const [along, aside] = found,
       moved = ([x, z]) => [x + dx * along - dz * aside, z + dz * along + dx * aside];

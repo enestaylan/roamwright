@@ -20,7 +20,8 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { standAt, standing, within } from './craft.js';
-import { bentRod, sidesFor, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { bentRod, turned } from './turned.js';
 
 const LIGHTS_APART = 0.55, // metres between two globes, when nobody says how many
   SPREAD = 2.6, // metres across that one flame lights by itself; a broader ring has several

@@ -18,7 +18,8 @@ import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { timber } from './timber.js';
-import { sidesFor, turnedAt } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { turnedAt } from './turned.js';
 
 /** A round seat. Joint: `top`. */
 export const drumSeat = definePart(

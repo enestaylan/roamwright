@@ -139,7 +139,8 @@ function brimOf(outline, free, thick) {
  * @param {object} deck
  * @param {number[][]} deck.outline `[[x, z], ...]`, metres.
  * @param {number} [deck.y=0] The height one walks at. @param {number} [deck.thick=0.3]
- * @param {{ high?: number, colour?: number, hand?: number, upright?: boolean }} [deck.rail] A rail of steel along its edges; `hand` is the colour of its top, `upright` stands its bars on end.
+ * @param {{ high?: number, colour?: number, hand?: number, upright?: boolean, glass?: boolean }} [deck.rail] A rail of steel along its edges; `hand` is the colour of its top, `upright` stands its bars on end.
+ *   Use `glass: true` for panes between its posts in place of bars.
  * @param {{ high?: number, thick?: number, surface?: string, colour?: number, wear?: number }} [deck.parapet] A low wall there, with the rail on it if there is one too.
  * @param {number[][]} [deck.open=[]] Points: the edge nearest to each has neither.
  * @param {number[]} [deck.about] The middle of the round it is one piece of, `[x, z]`.
@@ -166,14 +167,14 @@ export function layDeck(deck) {
       ...convexParts(outline).map(points => ({ points, y0: y - thick, y1: y, floor: true })),
       ...edges.map(({ strip }) => ({ points: strip, y0: y, y1: y + tall })),
     ],
-    build(faces) {
+    build(faces, panes) {
       use(faces, deck);
       buildBlock(faces, outline, [y - thick, y], { worn: WORN, cuts: free, about });
       if (wall) use(faces, { surface: deck.surface, colour: deck.colour, wear: deck.wear, ...parapet });
       if (wall) for (const { strip } of edges) buildBlock(faces, strip, [y, y + lift], { about });
       if (rail)
         for (const each of joinRails(edges.map(({ from, to }) => ({ from, to, y: y + lift }))))
-          buildRail(faces, each, { ...hand, high: tall - lift });
+          buildRail(faces, each, { ...hand, high: tall - lift }, { panes });
     },
   };
 }

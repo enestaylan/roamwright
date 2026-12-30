@@ -712,7 +712,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## Ground made level under a square and graded under paths, running out into the land
 
-`workedHeights` of `geometry/ground/ground-heights.js`: [its smallest example](geometry-ground.md#ground-made-level-under-a-square-and-graded-under-paths-running-out-into-the-land).
+`gradeBeside` of `geometry/ground/ground-heights.js`: [its smallest example](geometry-ground.md#ground-made-level-under-a-square-and-graded-under-paths-running-out-into-the-land).
 
 ## Ground that is damp in one place, stony in another and worn where people walk
 

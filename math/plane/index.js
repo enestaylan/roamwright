@@ -1,5 +1,6 @@
 /** Shapes on the ground plan: outlines, rectangles, curves, ways, and a map laid flat: what `roamwright` gives of them. @module */
 
+export { stripBeside } from './ways.js';
 export { placesAlong } from './along-line.js';
 export { placesApart } from './apart.js';
 export { heightsFrom, mirrorPlaces, turnedAbout } from './turned.js';
