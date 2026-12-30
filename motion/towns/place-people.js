@@ -100,7 +100,7 @@ const INSIDE = 0,
  * @param {typeof PLACE_PEOPLE} [o.manners]
  * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] A place kept free for a while (kept-free.js): they go round it, and nobody stays or comes out in it; where no way leads round it they wait before it.
  * @param {?(x: number, z: number) => boolean} [o.waitsFor=null] Whether something drives over a place now or in a moment (`isDriven`, road-watch.js): they wait before it until it has gone by.
- * @param {string[]} [o.wears=[]] Looks, by name, that some of them have, one each and each in other company: they are about whenever a few are. The others are dressed by chance.
+ * @param {(string | string[])[]} [o.wears=[]] Looks, by name, that some of them have, one each and each in other company; a list of them is worn by friends who go together. The parties with dogs keep their own looks. They are about whenever a few are. The others are dressed by chance.
  * @param {string[]} [o.without=[]] Looks, by name, that nobody else of them has: what is not worn there.
  * @param {object[]} [o.figures] As `partiesOf` takes them: for people who are told of after their crowd was made (late-people.js).
  * @param {object} [o.who] Who they are, by the names of their looks, as `partiesOf` takes it: the families of a quarter where people live, say.
@@ -165,8 +165,12 @@ export function createPlacePeople({
     { allowed, doorFor, isDry, isInKept, nearDoorOf, nextFor } = createPlaceChoice({
       ...{ places: { doorways, stayPlaces, queuePlaces, houses }, parties, figures, about, day, roundTrips, free, manners, random },
     });
-  // (the first parties are the first to come out and the last to go in: whoever is told of is about whenever some are)
-  wears.slice(0, parties.length - dogs.length).forEach((look, i) => (figures[parties[dogs.length + i].members[0].n].look = look));
+  // Dog walkers have their own looks and take the first parties. Dress the next ones while they are still among the first to come out.
+  for (let i = 0; i < wears.length && dogs.length + i < parties.length; i++) {
+    const looks = Array.isArray(wears[i]) ? wears[i] : [wears[i]],
+      { members } = parties[dogs.length + i];
+    for (let k = 0; k < members.length && k < looks.length; k++) figures[members[k].n].look = looks[k];
+  }
   let now = 0,
     thinks = 0;
 

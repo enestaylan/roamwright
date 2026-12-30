@@ -273,6 +273,21 @@ test('a crowd whose people are named has families with a child, and never a chil
   for (const [first] of kinOf.values()) assert.ok(!['boy', 'girl'].includes(first.look));
 });
 
+test('friends can wear outfits together after the parties with dogs have their own looks', () => {
+  const place = {
+      ways: [{ line: [[0, 0], [0, 1.3]], width: 3 }],
+      doors: [{ x: 0, z: 0, yaw: 0 }],
+      stays: [1, 2, 3, 1].map((count, i) => ringOf({ x: i * 3 - 6, z: 6, count, rest: count > 1 ? 'talk' : 'wait' })),
+      ...{ roundTrips: true, heightAt: () => 0, wears: [['coat', 'other coat'], 'cap'] },
+    }, // prettier-ignore
+    looks = people => people.figures.map(({ look }) => look),
+    friends = createPlacePeople({ ...place, stays: place.stays.slice(1) }),
+    together = createPlacePeople({ ...place, dogs: ['dog walker'], isAtOnce: false });
+  assert.deepEqual(looks(friends), ['coat', 'other coat', 'cap', undefined, undefined, undefined]);
+  together.putSome();
+  assert.deepEqual(looks(together), ['dog walker', ...looks(friends)]);
+});
+
 test('terrace seats use the actual chairs and follow their doors, paths and benches onto the map', () => {
   const group = tableWithChairs([1, 2], { chairs: 3, turn: 0.35, bears: [{ thing: 'paperCup', y: 0.75 }] }),
     { ways, doors, stays, blocks } = terraceGuests({

@@ -49,13 +49,16 @@ function namesOnHems({ says, places, y, reach = 1.5, sides = 8, height = 2.35, h
 }
 
 // Parasols of one kind, each with the solid of its pole, turned as whatever else stands there.
-const layParasols = ({ places, y = 0, colours, poleColour, says, ...told }) => ({
+const layParasols = ({ places, y = 0, colours, poleColour, hemColour, words, says, ...told }) => ({
   things: namesOnHems({ says, places, y, ...told }),
   solids: places.map(([x, z]) => ({ points: [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, w]) => [x + u * POLE, z + w * POLE]), y0: y, y1: y + (told.height ?? 2.35) })), // prettier-ignore
   build(faces) {
     const cloth = colours?.map(colour => paint(faces, colour)),
       finish = poleColour === undefined ? undefined : paint(faces, poleColour);
-    for (const [x, z, turn = 0] of places) buildParasol(faces, { ...told, x, y, z, turn: -turn, colours: cloth, poleColour: finish });
+    const hem = hemColour === undefined ? undefined : paint(faces, hemColour),
+      lettering = words?.colour === undefined ? words : { ...words, colour: paint(faces, words.colour) };
+    for (const [x, z, turn = 0] of places)
+      buildParasol(faces, { ...told, x, y, z, turn: -turn, colours: cloth, poleColour: finish, hemColour: hem, words: lettering });
   },
 });
 

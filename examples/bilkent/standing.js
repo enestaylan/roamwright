@@ -16,6 +16,7 @@ import { builtAt, outlines } from './country.js';
 import { creepersOnWalls } from './creepers.js';
 import { EXTRA_BLOCKS, EXTRA_ROWS, EXTRA_SPOTS } from './extras/index.js';
 import { furniture } from './furnished.js';
+import { isPlantedHere } from './green/planting.js';
 import { crossings, doorsOfCampus, thingsByHouses } from './ground.js';
 import { isOdeon } from './odeon/figures.js';
 import { gardenShrubs, yardPlaces } from './staff-quarter.js';
@@ -69,7 +70,7 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z);
 export function standingOn({ surfaceAt, groundAt }, roads) {
   const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
     isSoft = (x, z) => !isOdeon(x, z) && !HARD.has(surfaceAt(x, z)),
-    isOpen = (x, z) => isOutside(x, z) && isSoft(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
+    isOpen = (x, z) => isOutside(x, z) && isSoft(x, z) && !isPlantedHere(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
     crossed = crossings(),
     placed = [...known, ...EXTRA_BLOCKS],
     byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen, heightAt: groundAt }),

@@ -5,6 +5,7 @@ import { HOUSES } from './data/houses.js';
 import { EXTRA_PLACES } from './extras/where.js';
 import { PLACE as ODEON } from './odeon/figures.js';
 import { englishName } from './english.js';
+import { GREEN_PLACES, GREEN_VIEWS } from './green/places.js';
 import { estatePlaces } from './estates/places.js';
 import { PLAIN } from './outskirts.js';
 import { STAFF_HOUSES } from './staff-quarter.js';
@@ -57,6 +58,7 @@ export const views = [
   { name: 'center', eye: [814, 1.7, -1578], look: [824.5, 5, -1608], hour: 11, place: 'Bilkent Center' },
   { name: 'coffee-house', eye: [1048.8, 1.7, -1597.4], look: [1043.6, 1.6, -1582], hour: 10.5, place: 'Starbucks' },
   { name: 'sports', eye: [-20, 1.7, 258], look: [-48, 5, 276], hour: 10, place: 'Merkez Spor Salonu' },
+  ...GREEN_VIEWS,
   // the staff's quarter in its wood, its courts, its children's park, the slope with its glasshouse
   { name: 'quarter', eye: [115, 85, -435], look: [178, 0, -700], hour: 10, fly: true },
   { name: 'tennis', eye: [118, 1.7, -615], look: [150, 2, -650], hour: 16, place: 'Tenis Kortları' },
@@ -152,6 +154,7 @@ export const places = [
     { name: 'Şenlik Çim Alanı', x: 261, z: 86, reach: 40, kind: 'district', desc: 'The lawn of the Mayfest.' },
     { name: 'Akademik Otopark', x: 156, z: 92, reach: 25, kind: 'district' },
     { name: 'Mescit Otoparkı', x: 191, z: 233, reach: 50, kind: 'district' },
+    ...GREEN_PLACES,
     {
       name: 'Merkez Lojmanlar',
       x: 122,

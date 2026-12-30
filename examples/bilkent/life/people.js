@@ -13,7 +13,8 @@ import { HEADSCARVES, campusOutdoors } from './outdoors.js';
 import { ODEON_POSTS, odeonPeople } from '../odeon/life.js';
 import { startRoads } from './roads.js';
 import { showShuttle } from './shuttle.js';
-import { BEASTS, HOUSES_READ, OUTDOOR_POSTS } from './staff.js';
+import { BEASTS, GATE_POSTS, HOUSES_READ, OUTDOOR_POSTS } from './staff.js';
+import { campusTour } from './tour.js';
 
 /** The colours of what they wear: mostly white, black, grey, navy and denim, as students are; a strong colour is on one of three. */
 export const CLOTHES = [
@@ -47,7 +48,7 @@ export const campusLife = (hour, flights, standing, lamps) =>
       // whoever lives in the staff's houses is met out of doors alone
       crowds: { ...CAMPUS_DRESS, characters: [...STAFF_LOOKS, ...HOME_LOOKS], lamps, clothes: CLOTHES },
       outdoors: (groundAt, shuttle) => [...campusOutdoors(groundAt, shuttle, flights, standing()), ...odeonPeople(groundAt)],
-      games: childrenAtPlay,
+      games: (groundAt, at) => [...childrenAtPlay(groundAt, at), campusTour(at, groundAt, flights, standing())],
       houses: HOUSES_READ,
       beasts: BEASTS,
     },
@@ -56,5 +57,6 @@ export const campusLife = (hour, flights, standing, lamps) =>
     posts: [
       { posts: [...OUTDOOR_POSTS, ...EXTRA_POSTS], seed: 3 },
       { posts: ODEON_POSTS, seed: 9 },
+      { posts: GATE_POSTS, seed: 12 },
     ],
   });

@@ -38,3 +38,16 @@ test('a flock stands about its place, goes up when somebody walks into it, and f
   lens.position.set(40, 2, 4);
   assert.ok(show(60, 0).length <= 3);
 });
+
+test('some of a flock stand on what is there, as high as it is told', () => {
+  const lens = new THREE.PerspectiveCamera(),
+    { group, update } = createStandingFlocks([{ ...FLOCK, count: 4, on: [[12, 8, 3.4]] }], { heightAt: () => 0.5, lens, random: mulberry32(3) }); // prettier-ignore
+  lens.position.set(40, 2, 4);
+  lens.updateMatrixWorld();
+  update(0.05, 1);
+  const birds = birdsOf(group),
+    up = birds.filter(({ y }) => y > 3);
+  assert.equal(birds.length, 5);
+  assert.equal(up.length, 1);
+  assert.ok(Math.hypot(up[0].x - 12, up[0].z - 8) < 0.2 && up[0].y > 3.85 && up[0].y < 4.3, `${up[0].y}`);
+});

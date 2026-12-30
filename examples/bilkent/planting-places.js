@@ -3,6 +3,7 @@
  * in `data/planting.js`; the engine's rule (`plantWays`) sets it out. It asks the ground at every step, which takes a second: `standing.js` has it done by a worker.
  * @module
  */
+import { greenTrees } from './green/planting.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
@@ -321,6 +322,10 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
   // The terrace planting has fixed forms, so it spends none of the draws for the woods.
   for (const { name, x, z, size, form } of TERRACE_PLANTS) set(name, x, z, size, form);
   standing.push(...TERRACE_PLANTS);
+  for (const { kind, x, z, size } of greenTrees()) {
+    set(kind, x, z, size, hash(Math.round(x * 10), Math.round(z * 10), 17));
+    standing.push({ x, z, r: 4.5 });
+  }
   const along = plantWays({
     ways: [
       ...[...mainWalk, ...strips].filter(({ trees }) => trees).map(part => ({ ...part, plants: part.trees })),
