@@ -2831,7 +2831,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/plants](geometry-plants.md): 57 components, 11 other modules
 - [geometry/premises](geometry-premises.md): 64 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 84 components, 4 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 87 components, 50 other modules
+- [geometry/props, s-z](geometry-props-s-z.md): 88 components, 51 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 67 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 37 components, 11 other modules
@@ -2862,10 +2862,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-  <<<<<<< this branch
-- # [motion/towns](motion-towns.md): 41 components, 6 other modules
-- [motion/towns](motion-towns.md): 42 components, 6 other modules
-  > > > > > > > merged in
+- [motion/towns](motion-towns.md): 43 components, 6 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 11 components, 1 other module
