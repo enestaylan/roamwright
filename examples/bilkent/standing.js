@@ -11,6 +11,7 @@ import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js'
 import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
 import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
 import { plans } from './buildings.js';
+import { EASTERN_VERGE } from './around/eastern-verge.js';
 import { WEST_BANK } from './around/west-bank.js';
 import { GATE_WOOD } from './around/boulevard.js';
 import { OFFICE_WOOD, WALK_WOOD } from './around/dogramaci.js';
@@ -92,19 +93,21 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
     place = { isSoft, roads, houses: [...outlines, ...BARE], things: clear },
     more = quarterPlants(place),
     fillSlopes = (stems, beds) =>
-      [MARKET_BANK, EAST_HILL, GATE_WOOD, OFFICE_WOOD, WALK_WOOD, LOWER_BANK, WEST_BANK].map(({ rect, tracks = [], ways, ...stand }) => {
-        const hedges = beds.filter(({ x, z }) => x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1);
-        const wood = standWoodsAmong({
-          ...place,
-          ...stand,
-          boughs: BOUGHS,
-          roads: [...roads, ...tracks],
-          things: [...clear, ...treeStems(stems, { rect, r: 2.6 }), ...hedges.map(({ x, z }) => ({ x, z, r: 1.3 }))],
-        });
-        // Keep each hedge with its wood so planting another hillside cannot change its colours.
-        if (ways) wood.shrubs.push(...plantWays({ ways, isFree: isOpen, clear, seed: SEED }));
-        return wood;
-      }),
+      [MARKET_BANK, EAST_HILL, GATE_WOOD, OFFICE_WOOD, WALK_WOOD, LOWER_BANK, WEST_BANK, EASTERN_VERGE].map(
+        ({ rect, tracks = [], ways, ...stand }) => {
+          const hedges = beds.filter(({ x, z }) => x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1);
+          const wood = standWoodsAmong({
+            ...place,
+            ...stand,
+            boughs: BOUGHS,
+            roads: [...roads, ...tracks],
+            things: [...clear, ...treeStems(stems, { rect, r: 2.6 }), ...hedges.map(({ x, z }) => ({ x, z, r: 1.3 }))],
+          });
+          // Keep each hedge with its wood so planting another hillside cannot change its colours.
+          if (ways) wood.shrubs.push(...plantWays({ ways, isFree: isOpen, clear, seed: SEED }));
+          return wood;
+        },
+      ),
     { trees, pits, low: planted } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more, fillSlopes }),
     low = [...planted, ...gardenShrubs(groundAt, isOpen)],
     solids = solidsOfRows(furnished, { heightAt: groundAt }),

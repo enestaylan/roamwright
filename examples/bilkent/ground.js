@@ -49,6 +49,7 @@ import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
 import { CLEARING, LOWER_COVER, LOWER_GRASS, LOWER_WALL } from './around/lower-bank.js';
+import { DRY_DITCH, VERGE_COVER, VERGE_GRASS } from './around/eastern-verge.js';
 import { HILL_COVER, HILL_GRASS, HILL_TRACKS } from './around/east-hill.js';
 import { GARDEN_TRACKS } from './around/market-bank.js';
 import { coveredGround, quarterCover } from './lojmans/cover.js';
@@ -203,6 +204,7 @@ const grassOfCampus = () =>
       { x: 228, z: -153, radius: 6, soft: 3, dry: 0.98, damp: 0, worn: 0.73, stony: 0.18, tones: { earth: 0xb39570, straw: 0xc1a476 } },
       ...banks,
       ...WEST_COVER,
+      ...VERGE_COVER,
       ...DRY_GROUND.map(({ line, cover }) => ({ points: readMapLine(line), ...cover })),
     ],
     unmown: [
@@ -218,6 +220,7 @@ const grassOfCampus = () =>
       ...HILL_GRASS,
       LOWER_GRASS,
       WEST_GRASS,
+      ...VERGE_GRASS,
       ...DRY_GROUND.flatMap(({ unmown }) => (unmown ? [{ ...unmown, line: readMapLine(unmown.line) }] : [])),
     ],
     ways: [
@@ -319,6 +322,7 @@ export function campusGround(plans) {
       { points: readMapLine(MARKET_PARK), y: roadHeights(marketRoad, 50), first: true, flat: 1.6, blend: 8, bank: 2 },
       { points: readMapLine(LOWER_PARK), y: roadHeights(lowerRoad, 55), first: true, flat: 1, blend: 9, bank: 2 },
       LOWER_WALL.grade,
+      DRY_DITCH,
       ...LEVELS.filter(level => !level.firm).map(({ name, ...level }) => ({ blend: 3, ...level })),
       ...staffGrades(),
       ...greenLevels(),

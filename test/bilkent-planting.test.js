@@ -14,6 +14,7 @@ import { ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { officeRailings } from '../examples/bilkent/around/dogramaci.js';
 import { buildRockOutcrop } from '../geometry/towns/rock-outcrop.js';
 import { DISHES, LEDGES, VALLEY_TRACK, WEST_CUT } from '../examples/bilkent/around/west-bank.js';
+import { DRY_DITCH } from '../examples/bilkent/around/eastern-verge.js';
 import { HILL_TRACKS } from '../examples/bilkent/around/east-hill.js';
 import { CLEARING, LOWER_WALL } from '../examples/bilkent/around/lower-bank.js';
 import { GARDEN_TRACKS } from '../examples/bilkent/around/market-bank.js';
@@ -270,6 +271,27 @@ test('the market bank has a shaded upper edge and dry planted rows with clear tr
     for (const [x, z] of line) assert.ok(ground.cover.at(x, z, [])[3] > 0.8, `unworn at ${x},${z}`);
     for (const { x, z } of near) assert.ok(lineDistance(line, x, z) > width / 2 + 0.45, `blocked at ${x},${z}`);
   }
+});
+
+test('the dry ditch stays open above the road and the falling verge shelters the parking bays', () => {
+  const bed = DRY_DITCH.line.map(([x, , z]) => [x, z]),
+    verge = ({ x, z }) => x > 222 && x < 241 && z > -193 && z < -162;
+  let previous = -Infinity;
+  for (const [x, z] of bed) {
+    const y = land.heightAt(x, z),
+      [dry, , stony] = ground.cover.at(x, z, []);
+    assert.ok(isOpen(x, z) && dry > 0.85 && stony > 0.45);
+    assert.ok(y > previous && y + 0.2 < Math.min(land.heightAt(x - 4, z), land.heightAt(x + 4, z)), `ditch at ${x},${z}`);
+    previous = y;
+  }
+  for (const { x, z } of [...stems, ...shrubs]) {
+    if (x > 305 && x < 357 && z > -351 && z < -212) assert.ok(lineDistance(bed, x, z) > DRY_DITCH.width / 2);
+  }
+  const treesHere = stems.filter(verge),
+    brush = shrubs.filter(verge);
+  assert.ok(treesHere.length >= 12 && brush.length >= 40);
+  assert.ok([...treesHere, ...brush].every(({ x, z }) => isOpen(x, z)));
+  assert.ok(ground.cover.at(225, -178, [])[0] > 0.85 && ground.cover.unmownAt(225, -178) > 0.4);
 });
 
 test('the eastern hill has planted shoulders and rough grass beside two clear paths to the car park', () => {
