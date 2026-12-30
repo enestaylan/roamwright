@@ -19,6 +19,7 @@ import { C } from '../builder/primitives.js';
 
 const TURN = Math.PI * 2,
   PAPER = 0xe9e2d0, // of the cones that nuts are sold in
+  STRIPES = [0xf2eee2, 0xb3241f], // of a paper bag
   TIN = 0xc9ccce,
   ZINC = 0x9aa0a2, // of buckets
   STALKS = 0x3f6134, // sRGB, of cut flowers
@@ -117,7 +118,7 @@ const LAY = {
       for (let k = 0; k < 8; k++) {
         const [a, b] = [k, k + 1].map(n => (n / 8) * TURN),
           point = (angle, v) => [foot[0] + Math.cos(angle) * (0.032 + v * 0.1), foot[1] + v, foot[2] - Math.sin(angle) * (0.032 + v * 0.1)];
-        faces.use(SURFACE.paint, C(k % 2 ? 0xb3241f : 0xf2eee2), 0.05);
+        faces.use(SURFACE.paint, C(STRIPES[k % 2]), 0.05);
         faces.face([point(a, 0), point(b, 0), point(a, 0.12), point(b, 0.12)]);
       }
     }
