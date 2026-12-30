@@ -457,6 +457,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [thousands of still things whose places are worked out once](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once): `trackWorldMatrices`
 - [to add, turn and cross points held as three numbers in a row, without Three.js](math-numbers.md#to-add-turn-and-cross-points-held-as-three-numbers-in-a-row-without-threejs): `cross`
 - [to be told what is wrong in a film I wrote as data](runtime-films.md#to-be-told-what-is-wrong-in-a-film-i-wrote-as-data): `filmLength`
+- [to be told which shape's numbers are gone from the page, and how they are kept, instead of an error about null](geometry-meshes.md#to-be-told-which-shapes-numbers-are-gone-from-the-page-and-how-they-are-kept-instead-of-an-error-about-null): `numbersOf`
 - [to find what stands near a place without looking at everything](math-plane.md#to-find-what-stands-near-a-place-without-looking-at-everything): `cellKey`
 - [to find where a coast or a field's edge runs dead straight and looks drawn by hand](geometry-ground.md#to-find-where-a-coast-or-a-fields-edge-runs-dead-straight-and-looks-drawn-by-hand): `traceZero`
 - [to free the memory of a place that the visitor has left](rendering-gpu.md#to-free-the-memory-of-a-place-that-the-visitor-has-left): `markSharedGeometry`
@@ -1398,6 +1399,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [my own skeleton to nod, bow, wave, throw or do an act of my own](motion-people.md#my-own-skeleton-to-nod-bow-wave-throw-or-do-an-act-of-my-own): `gestureAt`
 - [nests and perches for ravens, eagles or gulls on a crag](geometry-land-m-r.md#nests-and-perches-for-ravens-eagles-or-gulls-on-a-crag): `rockRoosts`
 - [no grass where a camp's floor or a road has been laid](rendering-land.md#no-grass-where-a-camps-floor-or-a-road-has-been-laid): `createLaidFloors`
+- [no jolt when one turns round or flies on, and no second copy of what the card has](rendering-loading.md#no-jolt-when-one-turns-round-or-flies-on-and-no-second-copy-of-what-the-card-has): `createSentAhead`
 - [no shader is made in the middle of a world's first picture](rendering-world.md#no-shader-is-made-in-the-middle-of-a-worlds-first-picture): `createWorldWarmup`
 - [no two people of a crowd with the same face, build, hair and clothes](geometry-people-a-f.md#no-two-people-of-a-crowd-with-the-same-face-build-hair-and-clothes): `choicesOf`
 - [nobody who walks or stands before the eye as a world opens](motion-towns.md#nobody-who-walks-or-stands-before-the-eye-as-a-world-opens): `keptBefore`
@@ -1728,6 +1730,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [what grows on each square of a wide farmland, in a byte or two](geometry-towns-a-f.md#what-grows-on-each-square-of-a-wide-farmland-in-a-byte-or-two): `softenFieldCoverage`
 - [what I add to a running world does not make it stutter](rendering-loading.md#what-i-add-to-a-running-world-does-not-make-it-stutter): `createNewcomers`
 - [what is left beside a wine press, or thrown out of a kitchen](geometry-props-m-r.md#what-is-left-beside-a-wine-press-or-thrown-out-of-a-kitchen): `pressedFruit`
+- [what lies ahead of a visitor, made ready before they are there](motion-visitor.md#what-lies-ahead-of-a-visitor-made-ready-before-they-are-there): `createForesight`
 - [what people wear in the streets of a city of today, by season and quarter](geometry-people-m-r.md#what-people-wear-in-the-streets-of-a-city-of-today-by-season-and-quarter): `wardrobeOf`
 - [whatever floats on my water to rise with its waves and heel in its gusts](motion-ships.md#whatever-floats-on-my-water-to-rise-with-its-waves-and-heel-in-its-gusts): `createWaterRide`
 - [where a cart's axles are and where its horses stand](motion-vehicles.md#where-a-carts-axles-are-and-where-its-horses-stand): `vehicleReach`
@@ -2073,6 +2076,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a river or a bay full of drifting ice](geometry-land-g-l.md#a-river-or-a-bay-full-of-drifting-ice): `planIceFloes`
 - [a river's gorge with walls of rock, drifting ice and a bridge from rim to rim](rendering-land.md#a-rivers-gorge-with-walls-of-rock-drifting-ice-and-a-bridge-from-rim-to-rim): `raiseGorge`
 - [a room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory, a shop of a mall](geometry-rooms.md#a-room-furnished-by-its-use-in-a-style-of-my-own-a-study-a-tavern-an-office-a-class-a-waiting-room-a-canteen-a-large-kitchen-a-laboratory-a-shop-of-a-mall): `furnishRoom`
+- [a room furnished without holding a frame](geometry-premises.md#a-room-furnished-without-holding-a-frame): `furnishedRoom`
 - [a room indoors with walls, a floor, a ceiling, lamps and furniture](geometry-rooms.md#a-room-indoors-with-walls-a-floor-a-ceiling-lamps-and-furniture): `createRoomKit`
 - [a room or a hallway that was fought over: a barricaded door, splinters, blood soaked into the boards](geometry-rooms.md#a-room-or-a-hallway-that-was-fought-over-a-barricaded-door-splinters-blood-soaked-into-the-boards): `barricade`
 - [a room that can be walked into: its walls, lamps and light finished and ready](rendering-rooms.md#a-room-that-can-be-walked-into-its-walls-lamps-and-light-finished-and-ready): `finishRoom`
@@ -2756,13 +2760,13 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/land, m-r](geometry-land-m-r.md): 23 components, 0 other modules
 - [geometry/machines](geometry-machines.md): 7 components, 4 other modules
 - [geometry/maps](geometry-maps.md): 12 components, 5 other modules
-- [geometry/meshes](geometry-meshes.md): 23 components, 0 other modules
+- [geometry/meshes](geometry-meshes.md): 24 components, 0 other modules
 - [geometry/people, a-f](geometry-people-a-f.md): 40 components, 67 other modules
 - [geometry/people, s-z](geometry-people-s-z.md): 18 components, 18 other modules
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 12 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 54 components, 11 other modules
-- [geometry/premises](geometry-premises.md): 50 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 51 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 83 components, 4 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 85 components, 49 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
@@ -2798,7 +2802,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/towns](motion-towns.md): 38 components, 6 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
-- [motion/visitor](motion-visitor.md): 10 components, 1 other module
+- [motion/visitor](motion-visitor.md): 11 components, 1 other module
 - [motion/walking](motion-walking.md): 14 components, 8 other modules
 - [motion/weather](motion-weather.md): 5 components, 0 other modules
 - [rendering/animals](rendering-animals.md): 64 components, 14 other modules
@@ -2810,7 +2814,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/gpu](rendering-gpu.md): 16 components, 0 other modules
 - [rendering/land](rendering-land.md): 60 components, 2 other modules
 - [rendering/light](rendering-light.md): 36 components, 4 other modules
-- [rendering/loading](rendering-loading.md): 16 components, 1 other module
+- [rendering/loading](rendering-loading.md): 17 components, 1 other module
 - [rendering/machines](rendering-machines.md): 2 components, 0 other modules
 - [rendering/maps](rendering-maps.md): 17 components, 6 other modules
 - [rendering/marks](rendering-marks.md): 9 components, 1 other module

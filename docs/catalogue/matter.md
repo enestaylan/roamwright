@@ -1378,6 +1378,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `filmLength` of `runtime/films/film-rows.js`: [its smallest example](runtime-films.md#to-be-told-what-is-wrong-in-a-film-i-wrote-as-data).
 
+## To be told which shape's numbers are gone from the page, and how they are kept, instead of an error about null
+
+`numbersOf` of `geometry/meshes/dropped-arrays.js`: [its smallest example](geometry-meshes.md#to-be-told-which-shapes-numbers-are-gone-from-the-page-and-how-they-are-kept-instead-of-an-error-about-null).
+
 ## To find what stands near a place without looking at everything
 
 `cellKey` of `math/plane/cell-key.js`: [its smallest example](math-plane.md#to-find-what-stands-near-a-place-without-looking-at-everything).

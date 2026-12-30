@@ -216,6 +216,7 @@ export function layCountry({
 }
 
 const TILES = 'land tiles',
+  HELD = 4000, // milliseconds after the last job that asked for it, for which a worker holds the land it laid
   SHARES = 4; // jobs to a worker, so that one with easy tiles gets more of them
 
 // The tiles of one share, of those that are waited for or of those that come later.
@@ -229,23 +230,42 @@ function* indicesOf({ tiles, first }, { share, of, isLater }) {
  * @param {() => object} options Gives the same options as the page gives `createLaidLand`, in the worker; asked once, when the first tiles are wanted.
  * @param {(land: () => ReturnType<typeof layCountry>) => Record<string, Function>} [others] A world's own jobs that ask the same land, which is laid once in a worker and takes a second of a
  *   large one: where its trees stand, how high its walls. They are given `land`, to be called when a job runs.
- * @returns {Record<string, Function>} The jobs by their names, for `attachWorker`.
+ * @returns {Record<string, Function>} The jobs by their names, for `attachWorker`. A worker lets the land go when none of them has asked for it for a while.
  */
 export function landJobs(options, others = () => ({})) {
-  let country = null;
+  let country = null,
+    letGo = null;
   const land = () => (country ??= layCountry(options()));
-  return {
+  // from the end of a job, not its beginning: on a slow device one takes longer than the land is held
+  function holdOn() {
+    clearTimeout(letGo);
+    letGo = setTimeout(() => (country = null), HELD);
+    letGo.unref?.(); // (outside a browser it keeps nothing awake)
+  }
+  const jobs = {
     ...others(land),
     [TILES]({ share, of, isLater = false }) {
-      const country = land(),
-        built = [];
-      for (const i of indicesOf(country, { share, of, isLater })) {
-        const faces = country.buildTile(i);
+      const built = [];
+      for (const i of indicesOf(land(), { share, of, isLater })) {
+        const faces = land().buildTile(i);
         if (faces.faces) built.push(faces.parts());
       }
       return built;
     },
   };
+  return Object.fromEntries(
+    Object.entries(jobs).map(([name, job]) => [
+      name,
+      (...given) => {
+        clearTimeout(letGo);
+        try {
+          return job(...given);
+        } finally {
+          if (country) holdOn();
+        }
+      },
+    ]),
+  );
 }
 
 /**

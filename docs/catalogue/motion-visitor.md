@@ -156,6 +156,21 @@ const rests = isAtRest(eye.x, eye.y, eye.z, performance.now());
 
 **Gives back:** `atRest(x, y, z, now)`: the viewer's place in metres and the clock in milliseconds; whether it has stood within `reach` of one place for `ms` or more.
 
+## What lies ahead of a visitor, made ready before they are there
+
+`createForesight` of `motion/visitor/foresight.js` ([Parts](part.md)). Where a visitor will be in a moment, from where they are and how they go: what takes long to make ready is begun for there, and stands when they come.
+
+```js
+import { createForesight } from 'roamwright/motion/visitor/foresight.js';
+
+const foresight = createForesight();
+// each frame:
+const soon = foresight.follow(dt, camera.position); // the places they pass in the next seconds, the last the farthest
+if (soon.some(([x, , z]) => Math.hypot(x - door.x, z - door.z) < 12)) openRoom(door);
+```
+
+**Gives back:** `soon`: the places ahead, the nearest first, written anew by each `follow`; none for one who stands or was set down just now.
+
 ## Where the visitor will be in a second, to have the ground ready
 
 `createGroundLookahead` of `motion/visitor/ground-lookahead.js` ([Matter and motion](matter.md)). Guesses where somebody on foot will be in a moment, so that what lies there can be built before they come.

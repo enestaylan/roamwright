@@ -25,9 +25,9 @@ export function clearPlace(wall, rooms, { walls, wide, asked, least }) {
   const [ax, az] = [(wall.to[0] - wall.from[0]) / wall.length, (wall.to[1] - wall.from[1]) / wall.length],
     sides = rooms.map(room => ({
       room,
-      beside: walls.filter(
-        each => each !== wall && each.length > 0.01 && (each.a === room.id || each.b === room.id) && !isInLine(each, wall),
-      ),
+      beside: walls
+        .filter(each => each !== wall && each.length > 0.01 && (each.a === room.id || each.b === room.id) && !isInLine(each, wall))
+        .map(lineOf),
     })),
     out = insetOf(wall) + BEFORE,
     isClearAt = u =>
@@ -35,7 +35,7 @@ export function clearPlace(wall, rooms, { walls, wide, asked, least }) {
         // the side the room is on: the one of the two that lies in it
         [out, -out].some(off => {
           const [x, z] = [wall.from[0] + ax * u - az * off, wall.from[1] + az * u + ax * off];
-          return isIn(room, x, z) && beside.every(each => farFromLine(each, x, z) > insetOf(each) - SPARE);
+          return isIn(room, x, z) && beside.every(line => farFromLine(line, x, z) > line.inset - SPARE);
         }),
       ),
     known = new Map(),
@@ -60,11 +60,16 @@ const isInLine = (a, b) => {
   return [a.from, a.to].every(([x, z]) => Math.abs((x - b.from[0]) * az - (z - b.from[1]) * ax) < 0.03);
 };
 
+// A wall as what `farFromLine` asks of it, for it is asked at every place that is tried.
+function lineOf({ from: [x0, z0], to, length, kind, thick }) {
+  return { x0, z0, ax: (to[0] - x0) / length, az: (to[1] - z0) / length, length, inset: insetOf({ kind, thick }) };
+}
+
 // How far a place is from a wall's line, which at a corner that stands into the room goes on by its thickness.
-function farFromLine({ from, to, length, ...wall }, x, z) {
-  const [ax, az] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length],
-    [dx, dz] = [x - from[0], z - from[1]],
+function farFromLine({ x0, z0, ax, az, length, inset }, x, z) {
+  const dx = x - x0,
+    dz = z - z0,
     along = dx * ax + dz * az,
-    beyond = Math.max(0, -insetOf(wall) - along, along - length - insetOf(wall));
+    beyond = Math.max(0, -inset - along, along - length - inset);
   return Math.hypot(dx * az - dz * ax, beyond);
 }

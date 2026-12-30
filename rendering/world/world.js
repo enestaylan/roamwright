@@ -43,6 +43,7 @@ import { disposeUniqueMeshRoots } from '../gpu/dispose-meshes.js';
 import { createViewportSizer } from '../gpu/viewport.js';
 import { GRASS_WHOLE, growGrass } from '../plants/grass-about.js';
 import { createNewcomers } from '../loading/newcomers.js';
+import { createSentAhead } from '../loading/sent-ahead.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { viewInAddress } from '../../runtime/visitor/named-views.js';
 import { freeBefore, offRoads, openGround } from './open-ground.js';
@@ -411,6 +412,16 @@ export async function createWorld(options = {}) {
     await begin('first');
     viewport.resize();
     world.loop.start();
+    // what nobody has seen yet goes to the card before they do
+    const ahead = createSentAhead({ renderer, scene, camera, mayGo: () => !page.measuring && !host.document?.hidden });
+    undo.push(ahead.dispose);
+    void firstPicture.then(ahead.start);
+    // raised by all the cores there are, and walked in with some of them left to the frame
+    if (world.workers?.keepFewer)
+      Promise.all([firstPicture, world.land?.farther]).then(
+        () => world.workers.keepFewer(),
+        () => {},
+      );
     clock('shown');
     return world;
   }
