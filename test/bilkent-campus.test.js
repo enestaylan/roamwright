@@ -16,7 +16,7 @@ import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
 import { places, spots, views } from '../examples/bilkent/place.js';
 import { STATUE } from '../examples/bilkent/square.js';
-import { ROUNDED } from '../examples/bilkent/things.js';
+import { BOWL_LIGHTS, FLOODS, ROUNDED } from '../examples/bilkent/things.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
@@ -90,6 +90,32 @@ test('the square lies at nought, the terraces over it, and one stands on the gro
     const inside = HOUSES.find(({ line }) => insidePolygon(readMapLine(line), eye[0], eye[2]));
     assert.ok(fly || !inside, `${name} is seen from inside ${inside?.name}`);
   }
+});
+
+test('a continuous pale walk between ribbed lawns meets the plinth and the level pool rim', () => {
+  const { x, y, z } = STATUE;
+  for (const side of [-1, 1]) {
+    const out = x + side * 2;
+    assert.deepEqual(
+      [26.9, 27.48, 27.95, 28.3, 28.65].map(at => campus.surfaceAt(out, at)),
+      ['grass', 'granite', 'grass', 'granite', 'grass'],
+    );
+    let last = 0;
+    for (let i = 0; i <= 40; i++) {
+      const high = campus.heightAt(x + side * 0.8, z - 4 + 0.1 * i);
+      assert.ok(high >= last - 1e-6 && high - last < 0.02, `approach from ${last} to ${high}`);
+      last = high;
+    }
+    assert.equal(last, y);
+  }
+  for (const {
+    at: [a, high, b],
+  } of FLOODS) {
+    assert.equal(campus.surfaceAt(a, b), 'grass');
+    assert.equal(campus.heightAt(a, b) + 0.15, high);
+  }
+  for (const { x: a, z: b } of BOWL_LIGHTS) assert.equal(campus.heightAt(a, b), campus.heightAt(x, 30));
+  assert.equal(campus.heightAt(x, 30), 0.42);
 });
 
 // The graduate at each of his places, and the students about him: where each of them stands.
