@@ -73,6 +73,20 @@ test('the ends of long planters bar the path even beside smaller ones of the sam
   assert.ok(!bars(blocks, 8.75, 0));
 });
 
+test('a hedge and a planted trough bar the way as wide and as high as they say, a doormat and a canopy do not', () => {
+  const plan = { outline: box(-5, -5, 5, 5), y: 2 },
+    things = [
+      { thing: 'hedge', wide: 6, deep: 0.7, high: 0.4, places: [[12, 0]] },
+      { thing: 'planter', wide: 9.6, deep: 1, high: 0.2, plant: { high: 0.4 }, places: [[12, 6]] },
+      { thing: 'doormat', wide: 2, deep: 1.5, places: [[12, 9]] },
+      { thing: 'step', wide: 2, deep: 1.5, high: 0.16, places: [[12, 12]] },
+      { thing: 'canopy', wide: 2.6, deep: 1.1, high: 2.95, places: [[12, 15]] },
+    ],
+    broad = ({ points }) => Math.max(...points.map(([x]) => x)) - Math.min(...points.map(([x]) => x)),
+    told = solidsAround(plan, { things }, { planter: [1.2, 0.6] });
+  assert.deepEqual(told.map(solid => [broad(solid), solid.y1 - solid.y0].map(n => +n.toFixed(3))), [[6, 0.4], [9.6, 0.6]]); // prettier-ignore
+});
+
 test('named and listed places bar the same ground at the height of each seat', () => {
   const plan = { outline: box(-5, -5, 5, 5), y: 2 },
     yaw = Math.PI / 2,

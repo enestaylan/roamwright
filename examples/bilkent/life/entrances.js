@@ -75,7 +75,7 @@ for (const plan of plans) {
     const entries = library || terrace ? readingAndCafe : dayDoors;
     entries.push({
       ...door,
-      groups: library ? 2 : meals || (i === 0 && door.width > 2.5) ? 4 : 3,
+      groups: meals || (i === 0 && door.width > 2.5) ? 3 : 2,
       hours: library ? LATE : meals || terrace ? MEALS : AT_DOORS,
       wears: IN_COATS[plan.name]?.[i],
     });

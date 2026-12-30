@@ -95,7 +95,7 @@ export const startRoads = (heightAt, onFoot) =>
     roads: driven,
     signals: lights,
     isRoad: ([x, z]) => roadSheet().isOnRoad(x, z),
-    count: 138,
+    count: 76,
     kinds,
     homes: [{ ...homeCar, kind: kinds.find(({ name }) => name === 'hatch') }],
     line: { line: CIRCUIT, stops: ringStops, count: 4, right: 1.85 },

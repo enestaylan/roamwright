@@ -161,7 +161,7 @@ try {
     base = 'http://localhost:' + startup.match(/ port (\d+)/)[1] + '/';
   browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_EXECUTABLE || undefined,
-    args: ['--mute-audio', '--enable-webgl', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist',
+    args: ['--mute-audio', '--disable-audio-output', '--enable-webgl', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist',
       ...(flags.frames === 'free' ? ['--disable-gpu-vsync', '--disable-frame-rate-limit', '--enable-precise-memory-info'] : [])], // prettier-ignore
   });
   if (!flags.frames && !flags.holds && !flags.profile) fewCores.withFewCores(browser); // a look that times nothing
