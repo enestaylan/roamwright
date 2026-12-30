@@ -386,11 +386,8 @@ test('the wire and ivy beside the western walk leave both drives open and keep c
         wood.every(p => Math.hypot(x - p.x, z - p.z) > 0.53),
         'trunk through wire at ' + [x, z],
       );
-      if (z < -685)
-        assert.ok(
-          hedge.some(p => Math.hypot(x - p.x, z - p.z) < 2),
-          'break in ivy at ' + [x, z],
-        );
+      const covered = hedge.some(p => Math.hypot(x - p.x, z - p.z) < (z < -685 ? 2 : 4) && (z >= -685 || p.size >= 1.6));
+      assert.ok(covered, 'break in ivy at ' + [x, z]);
     }
   }
   assert.ok(length > 680 && length < 690);

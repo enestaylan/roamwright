@@ -71,6 +71,8 @@ export const LOW = {
   lilac: { plant: 'thicket', size: 1.45 },
   thicket: { plant: 'thicket', size: 1.2 },
   wildHedge: { plant: 'hedge', size: 1.05 },
+  // Broad ivy in the shade of the boulevard trees.
+  ivyScreen: { plant: 'hedge', size: 1.05, tones: [[0.54, 0.72, 0.64], [0.45, 0.58, 0.56], [0.54, 0.67, 0.67]] }, // prettier-ignore
   ivyBank: { plant: 'ivyBank', size: 1.05, room: 0.35 },
   ivy: { plant: 'ivyMat', size: 1.05, room: 0.5 },
   bramble: { plant: 'bramble', size: 0.9 },

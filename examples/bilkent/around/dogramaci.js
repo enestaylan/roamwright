@@ -70,7 +70,7 @@ const ivy = read('1232.4,-846 1236.2,-819 1242.69,-785 1247.8,-761 1264.4,-688')
 /** Green chain link under the ivy, showing through the thorn and dry grass farther south. */
 export const WALK_WIRE = [ivy, scrub].map(line => ({ line, high: 1.8, post: 2.8, colour: 0x495948, wear: 0.42 }));
 
-const clipped = { kinds: ['wildHedge'], every: 2.85, side: 1, back: 0.42, loose: 0.035, needs: 1.1, isHedge: true, size: [1.19, 1.38] },
+const clipped = { kinds: ['ivyScreen'], every: 2.85, side: 1, back: 0.32, loose: 0.035, needs: 1.1, isHedge: true, size: [1.55, 1.71] },
   fringe = { kinds: ['ivyBank', 'ivyBank', 'thicket'], every: 1.8, side: 1, back: 0.22, loose: 0.13, needs: 0.6, size: [0.63, 0.95] };
 
 /** The thick green screen gives way to a looser belt of locusts and oleaster on the climb. */
@@ -83,17 +83,17 @@ export const WALK_WOOD = {
       line: scrub,
       width: 0,
       plants: [
-        { ...clipped, every: 3.3, back: 0.86, chance: 0.79, size: [1.12, 1.61] },
-        { ...fringe, kinds: ['bramble', 'thicket', 'oleaster', 'underwood'], every: 2.05, back: 0.62, run: 12, size: [0.72, 1.21] },
+        { ...clipped, every: 3.14, back: 0.63, chance: 0.965, size: [1.24, 1.86] },
+        { ...fringe, kinds: ['ivyBank', 'thicket', 'oleaster', 'underwood'], every: 2.05, back: 0.49, run: 8, size: [0.76, 1.24] },
         {
-          kinds: ['bunchGrass', 'bunchGrass', 'broom'],
+          kinds: ['bunchGrass', 'ivy', 'bunchGrass'],
           every: 1.55,
           side: 1,
           back: 0.08,
           loose: 0.12,
           needs: 0.29,
           chance: 0.73,
-          size: [0.7, 1.28],
+          size: [0.54, 0.95],
         },
       ],
     },
