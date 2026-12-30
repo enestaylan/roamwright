@@ -38,6 +38,15 @@ test('they are dressed as told from the first, for a crowd dresses its figures b
   assert.deepEqual(people.figures.map(({ look }) => look), worn); // prettier-ignore
 });
 
+test('whom a crowd has dressed keeps the number of their look, the first of the table too, whatever their place would have them wear', async () => {
+  const told = { ...PLACE, looks: ['headscarf', 'lecturer'], wears: ['hooded', ['jacketed', 'jacketed']] },
+    people = createLatePeople({ most: 9, middle: { x: 10, z: 0 }, reach: 12, told: () => Promise.resolve([told]) });
+  people.figures.forEach((figure, i) => (figure.look = i % 3)); // as crowd-batches.js leaves them
+  await people.ready;
+  people.update(0.1, 12);
+  assert.deepEqual(people.figures.map(({ look }) => look), [0, 1, 2, 0, 1, 2, 0, 1, 2]); // prettier-ignore
+});
+
 test('of figures that a crowd has dressed already only those in kit run on a belt, and they are where the belts are', async () => {
   const belts = Array.from({ length: 6 }, (_, i) => ({
       spots: [{ x: 3 + i * 2, z: 2, y: 3, yaw: 0 }],

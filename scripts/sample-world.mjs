@@ -143,6 +143,11 @@ try {
     if (held.length) faults.push(`${view.name}: ${held.length} walk on the spot, as at ${held[0]}`);
     stills.push({ says: `${view.kind}: ${view.name}`, data: (await page.screenshot({ type: 'jpeg', quality: 82 })).toString('base64') });
   }
+  if (!stills.length)
+    stills.push({
+      says: 'as it opens: it names no views',
+      data: (await page.screenshot({ type: 'jpeg', quality: 82 })).toString('base64'),
+    });
   const shut = await page.evaluate(doorsFlownAt, { many: 3, seed: Math.floor(random() * 1e6) });
   for (const door of shut) faults.push(`no visitor flies in at ${door}`);
   const sheet = await page.evaluate(
