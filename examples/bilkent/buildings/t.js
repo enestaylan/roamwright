@@ -432,9 +432,6 @@ export const around = {
   parasols: [TABLES.parasols],
   things: [
     ...TABLES.things,
-    // creepers over the blind end walls, up to the eaves
-    { thing: 'climber', wide: 5.6, high: 9.6, top: 0.55, y: -2.05, places: [[-25.5, -41, -QUARTER]] },
-    { thing: 'climber', wide: 2.9, high: 8.6, top: 0.3, y: -3.1, seed: 4, places: [[-27.9, -71.8, -QUARTER]] },
     ...atDoor([-27.9, -64.2, -QUARTER], { y: -3, lamps: false }),
     ...atDoor([-12.5, -38.2, 0], { wide: 7, lamps: false }),
     // the porch of the health centre, white, with its name in red

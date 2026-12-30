@@ -132,7 +132,7 @@ if (inCell(12, -4, 0.45, spot)) into.box(spot.x, groundAt(spot.x, spot.z), spot.
 
 ## A plant by its name, with its lighter versions for afar
 
-`plantModels` of `geometry/plants/plant-models.js` ([Wholes](whole.md)). Every plant that is stood one by one, by its name: shrubs and succulents, grass in tussocks, what grows by water and in the shade, creepers, vegetables, the flowers of a garden and the wild ones, each near, far and distant as `standPlants` (`rendering/plants/plant-stand.js`) asks for it. Worker-safe.
+`plantModels` of `geometry/plants/plant-models.js` ([Wholes](whole.md)). Every plant that is stood one by one, by its name: shrubs and succulents, grass in tussocks, what grows by water and in the shade, creepers and what covers a wall, vegetables, the flowers of a garden and the wild ones, each near, far and distant as `standPlants` (`rendering/plants/plant-stand.js`) asks for it. Worker-safe.
 
 ```js
 import { plantModels } from 'roamwright/geometry/plants/plant-models.js';
@@ -292,6 +292,19 @@ rootWall(roots, crowns, { from: [-10, 0], to: [10, 4], height: 7, way: 1, random
 groundRoot(roots, { x: 0, z: 9, turn: 0.4, length: 14, radius: 0.3, depth: 1, random, groundAt: () => 0 });
 rootNet(roots, { count: 40, place: random => [random() * 60 - 30, 20 + random() * 30], random, groundAt: () => 0 });
 ```
+
+## A wall wholly under ivy or Virginia creeper, up to its eaves
+
+`wallCoverGeometry` of `geometry/plants/plant-wall-cover.js` ([Wholes](whole.md)). What covers a whole wall: ivy or creeper as patches a stride broad, which lie over one another as slates do, thick in its middle, thin at its rim, and of bare stems where it has died back. A thick patch hides its wall behind a dark inside; over that hang sprays of leaves, and close by single leaves and young shoots. A kind is a row of numbers (`geometry/plants/wall-cover-kinds.js`). Which patch stands where on the walls of a house, clear of its windows, is said by `coverFronts` (`geometry/premises/covered-fronts.js`). Drawn by `rendering/plants/plant-material.js`. Worker-safe.
+
+```js
+import { wallCoverGeometry } from 'roamwright/geometry/plants/plant-wall-cover.js';
+import { WALL_COVERS } from 'roamwright/geometry/plants/wall-cover-kinds.js';
+
+const patch = wallCoverGeometry(WALL_COVERS.ivyThick); // on the plane z = 0, seen from +z, about the origin
+```
+
+**Gives back:** In the layout of `geometry/plants/plant-parts.js`; null where nothing of it is to be seen so far off.
 
 ## A wood, a grove, a planted slope or undergrowth within an outline
 
@@ -504,6 +517,18 @@ const across = TUFT_SHAPE.spread * 2 * 0.4; // metres, of one stood at 0.4 of it
 
 - `geometry/plants/plant-crop.js`: What a sown field grows, a tuft to a cell: wheat and barley in ear, flax in flower and in seed, and the stubble the reapers leave.
 
+## Ivy or Virginia creeper thick over a wall, thin at its rim, or bare stems on one
+
+`WALL_COVERS` of `geometry/plants/wall-cover-kinds.js` ([Wholes](whole.md)). What `geometry/plants/plant-wall-cover.js` grows over a wall, each a row of numbers. A world adds its own beside them. Worker-safe.
+
+```js
+import { WALL_COVERS } from 'roamwright/geometry/plants/wall-cover-kinds.js';
+
+const { leaf } = WALL_COVERS.ivyThick; // [length, half its breadth], metres
+```
+
+**In `WALL_COVERS`:** `ivyThick`, `ivyThin`, `creeperThick`, `creeperThin`, `bareStems`.
+
 ## Ivy up a wall, or flowers that hang from a balcony
 
 `creeperGeometry` of `geometry/plants/plant-creeper.js` ([Wholes](whole.md)). What climbs and what hangs, each by its own habit: ivy that creeps up a wall by its rootlets, forking as it goes, its leaves laid over one another like slates to face the light; a trailer that falls over an edge; what winds round a pole, always the same way; and a vine on its stake, an old bent trunk with this year's canes. A kind is a row of numbers (`geometry/plants/creeper-kinds.js`). Drawn by `rendering/plants/plant-material.js`. Worker-safe.
@@ -567,6 +592,18 @@ addTipSprays(parts, { tips }, (x, y, z, out) => out.splice(0, 3, 0.1, 0.17, 0.05
 ```
 
 **Gives back:** The cards written.
+
+## Many leaves on a plant of my own for a few faces
+
+`laySpray` of `geometry/plants/leaf-spray.js` ([Matter and motion](matter.md)). A spray of leaves as one flat patch of two triangles, out of which the shader of the small plants cuts its leaves (`MASS_PART` of `geometry/plants/plant-parts.js`): how a crown, and what covers a wall, bear thousands of leaves for the price of a few faces. Worker-safe.
+
+```js
+import { laySpray } from 'roamwright/geometry/plants/leaf-spray.js';
+import { createPlantShape } from 'roamwright/geometry/plants/plant-parts.js';
+
+const shape = createPlantShape();
+laySpray(shape, { at: [0, 1, 0], across: [1, 0, 0], over: [0, 1, 0], radius: 3, leafLong: 0.1, number: 1, outward: [0, 0, 1], colour: [0.05, 0.12, 0.03], light: 0.6 });
+```
 
 ## Poppies, daisies, thistles and other wild flowers, or one of my own
 
