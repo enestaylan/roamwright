@@ -548,25 +548,6 @@ const near = LEVEL.near; // one of three, each with fewer parts
 
 - `geometry/towns/city-window-head.js`: The heads of the windows of a house of today, flat or round, and what stands over them: a stone across, a border, a small roof on brackets, a gable.
 
-## A newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack
-
-`stairHole` of `geometry/towns/avenue-things.js` ([Parts](part.md)). What stands on the pavements of a great city's avenue: boxes that sell newspapers, a newsstand with its magazines, steel fences that hold a crowd back, a stair down to the underground railway, the shed of planks and poles under a house that is being mended, a striped stack that carries steam over the road. Kinds of `buildFitting`, each by its numbers. Worker-safe.
-
-```js
-import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { stairHole, stairSolid } from 'roamwright/geometry/towns/avenue-things.js';
-import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
-
-const faces = new CityFaces(),
-  stair = { kind: 'subwayStair', x: 8, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, long: 6.5, name: 'SUBWAY' };
-buildFitting(faces, { kind: 'newsstand', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3, name: 'NEWS  SNACKS' });
-buildFitting(faces, stair);
-const holes = [stairHole(stair)]; // what `layGround` is to leave open for it
-const solids = [stairSolid(stair)]; // and what `addHouses` is to keep visitors out of
-```
-
-**Shown by:** [times-square/pavement.js](../../examples/times-square/pavement.js).
-
 ## A painted picture of food on a board, a sign or a menu
 
 `layFoodPicture` of `geometry/towns/food-pictures.js` ([Parts](part.md)). Pictures of food as a sign painter does them, flat on a board: each thing its shade, itself and the light on it, in coats a hair apart. For the boards of a cart, a shop's sign, a menu by a door. Worker-safe.
@@ -1326,6 +1307,27 @@ const { rows } = netPlan(cleft, CLEFT_HARBOUR_DEFAULTS, rim, rim.map(() => 24), 
 ```
 
 **Gives back:** Each crossing (`a` and `b` its rim points' indices) with its knots [x, y, z] in the kit's space (x = u, z = -v), and how many pieces a crossing is cut into.
+
+## Pedestrian crossing and speed hump signs, a newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack
+
+`stairHole` of `geometry/towns/avenue-things.js` ([Parts](part.md)). What stands on the pavements of a great city's avenue: boxes that sell newspapers, a newsstand with its magazines, steel fences that hold a crowd back, a stair down to the underground railway, the shed of planks and poles under a house that is being mended, a striped stack that carries steam over the road. Kinds of `buildFitting`, each by its numbers. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { stairHole, stairSolid } from 'roamwright/geometry/towns/avenue-things.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  stair = { kind: 'subwayStair', x: 8, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, long: 6.5, name: 'SUBWAY' };
+buildFitting(faces, { kind: 'newsstand', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3, name: 'NEWS  SNACKS' });
+buildFitting(faces, { kind: 'humpSign', x: 2, y: 0, z: 0, ax: 1, az: 0, pick: 0.2, name: 'HUMP' });
+buildFitting(faces, { kind: 'crossingSign', x: 5, y: 0, z: 0, ax: 0, az: 1, pick: 0, wide: 0.64, foot: 1.75 });
+buildFitting(faces, stair);
+const holes = [stairHole(stair)]; // what `layGround` is to leave open for it
+const solids = [stairSolid(stair)]; // and what `addHouses` is to keep visitors out of
+```
+
+**Shown by:** [times-square/pavement.js](../../examples/times-square/pavement.js).
 
 ## People to walk along the pavements of a real map and to cross where it says so
 

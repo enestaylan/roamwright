@@ -206,7 +206,7 @@ export { massesOf } from './tower-masses.js';
 export { planSkyline } from './skyline.js';
 export { TOWER_STYLES, towerStyle } from './tower-styles.js';
 export { footWays, mapCrossings } from './foot-ways.js';
-export { placeThings, doorsteps, DOORSTEP_KINDS } from './quarter-things.js';
+export { placeThings, medianFittings, doorsteps, DOORSTEP_KINDS } from './quarter-things.js';
 export { STAND_SIDES, stepStand } from './step-stand.js';
 export { arcLine, buildScreens } from './screen-walls.js';
 export { LEVEL } from './city-window.js';

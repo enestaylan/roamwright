@@ -26,14 +26,19 @@ import { clamp } from '../../math/numbers/scalar.js';
  * @param {number} z
  * @param {[number, number]} start
  * @param {[number, number]} end
+ * @param {number[]} [closest] Writes the nearest point on the segment here as `[x, z]`, when given.
  * @returns {number} The distance.
  */
-export function segmentDistance(x, z, start, end) {
+export function segmentDistance(x, z, start, end, closest) {
   const dx = end[0] - start[0],
     dz = end[1] - start[1];
   const px = x - start[0],
     pz = z - start[1];
   const fraction = clamp((px * dx + pz * dz) / (dx * dx + dz * dz || 1), 0, 1);
+  if (closest) {
+    closest[0] = start[0] + dx * fraction;
+    closest[1] = start[1] + dz * fraction;
+  }
   return Math.hypot(px - dx * fraction, pz - dz * fraction);
 }
 

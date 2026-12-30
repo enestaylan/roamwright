@@ -5,6 +5,7 @@
  */
 import { countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { COUNTRY } from './around/hold.js';
 import { HOUSES } from './data/houses.js';
@@ -52,25 +53,21 @@ export const isBeyond = point => isOut(point);
 /** @returns {object[]} The areas of the country round the campus's own land, as `round` of `createLaidLand` takes them. */
 export const countryAreas = () => [...patches, ...cityAreas()];
 
+/** The same footprints on the map and in the clearings left by the trees. */
+export const outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
+/** Whether any of the campus or surrounding houses covers this spot. */
+export const builtAt = insideFootprints(outlines);
+
 let around = null;
 /** @returns {object[]} Trees that stand out there, as `countryTrees` gives them: in the planted plots, along the avenue, and here and there one alone. */
 export const treesAround = () => (around ??= standAround());
 function standAround() {
-  const outlines = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)].map(points => ({
-    points,
-    x: points[0][0],
-    z: points[0][1],
-    long: Math.max(...points.map(([x, z]) => Math.hypot(x - points[0][0], z - points[0][1]))) + 3,
-  }));
   return countryTrees({
     ...{ seed: 17, reach: OUTER, roads, alone: 420 },
     planted: [
       ...patches.filter(({ colour }) => colour === GROUNDS.at(-1).colour),
       ...[...farWoods(), HILL, VALLEY].map(points => ({ points })),
     ],
-    inside: (x, z) =>
-      !isHere([x, z]) ||
-      (!isOut([x, z], 10) && !insidePolygon(HILL, x, z)) ||
-      outlines.some(house => Math.hypot(x - house.x, z - house.z) < house.long && insidePolygon(house.points, x, z)),
+    inside: (x, z) => !isHere([x, z]) || (!isOut([x, z], 10) && !insidePolygon(HILL, x, z)) || builtAt(x, z),
   });
 }

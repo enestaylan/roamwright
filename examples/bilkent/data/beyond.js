@@ -2,7 +2,8 @@
  * What lies past the campus: roads and tracks, car parks, woods, water and where one plays, from the main junctions in the north to the city in the south.
  *
  * Map data © OpenStreetMap contributors, https://www.openstreetmap.org/copyright, under the Open Database License (ODbL 1.0), which holds for this file. Taken in December 2026.
- * Changed: fewer points, and only what reaches into `COUNTRY.hole` (`around/hold.js`); farther out `around.js` has it. Metres as in `map.js`; `way` is the number the map itself has for a thing.
+ * Only ways reaching into `COUNTRY.hole` are included here. Farther out they are in `around.js`.
+ * Changed: fewer points. Where the divided road continues a way, only the rest of it is given here. Metres as in `map.js`; `way` is the number the map itself has for a thing.
  * @module
  */
 
@@ -25,14 +26,14 @@ export const CITY_ROADS = [
     name: 'İhsan Doğramacı Bulvarı',
     width: 10.5,
     isOneWay: true,
-    line: '1036.8,-1688.5 1120.6,-1778.5 1162.3,-1803.8 1234.1,-1838.4 1260.8,-1853.4 1275.1,-1862.1 1299.3,-1881.6 1320.7,-1908.2 1353.4,-1957.5 1412.8,-2064.6 1440.6,-2088.9',
+    line: '1336,-1930.5 1353.4,-1957.5 1412.8,-2064.6 1440.6,-2088.9',
   },
   {
     way: 1298766373,
     name: 'İhsan Doğramacı Bulvarı',
     width: 10.5,
     isOneWay: true,
-    line: '1462.8,-2281.2 1433.1,-2164.7 1402.6,-2082.8 1337.1,-1953.9 1310.2,-1912.2 1287,-1886.2 1266.2,-1870.9 1241.9,-1856.4 1127.2,-1804 1106.5,-1790.4 1084.1,-1771.7 1024.7,-1697',
+    line: '1462.8,-2281.2 1433.1,-2164.7 1402.6,-2082.8 1337.1,-1953.9 1322.7,-1931.5',
   },
   { way: 225760000, width: 10, line: '1160.3,861.1 1162.7,869.3' },
   { way: 722199556, name: 'Şehit Mustafa Tayyarcan Caddesi', width: 10, line: '-698.7,867.8 -701.1,798 -672.7,514.7 -655.8,378.5' },
@@ -68,7 +69,7 @@ export const CITY_ROADS = [
   },
   { way: 90064701, name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '754.9,-1436 593.4,-1358.6 479.1,-1309.5' },
   { way: 204495301, name: '1600. Cadde', width: 7, isOneWay: true, line: '1368.9,-2.4 1399.5,-1.5' },
-  { way: 204495305, name: 'İhsan Doğramacı Bulvarı', width: 7, isOneWay: true, line: '1399.2,-16.8 1399.3,22.9' },
+  { way: 204495305, name: 'İhsan Doğramacı Bulvarı', width: 7, isOneWay: true, line: '1399.5,-1.5 1399.3,22.9' },
   { way: 204495322, name: '1600. Cadde', width: 7, isOneWay: true, line: '1296.9,-90.4 1335.9,-20.1 1348.7,-3.4' },
   { way: 204495336, name: 'Bilkent 9. Cadde', width: 7, isOneWay: true, line: '1399.5,-1.5 1410.5,-0.9' },
   { way: 204495339, name: '1600. Cadde', width: 7, isOneWay: true, line: '1062.5,-468.9 1277.7,-120.5' },
@@ -115,7 +116,7 @@ export const CITY_ROADS = [
     isOneWay: true,
     line: '1431.1,351.4 1434,392.1 1432.7,433.9 1408.1,612.9 1399.4,651.6 1381.1,692.5 1352.3,741.6 1328,768.3 1284.7,804.5 1250.7,823 1202.6,844.1 1003.6,924.1 956.8,939.9 939.7,947.5',
   },
-  { way: 266740651, name: 'İhsan Doğramacı Bulvarı', width: 7, isOneWay: true, line: '1441.3,351.1 1412,174.7 1408.8,120.8 1410.9,-17.1' },
+  { way: 266740651, name: 'İhsan Doğramacı Bulvarı', width: 7, isOneWay: true, line: '1441.3,351.1 1412,174.7 1408.8,120.8 1410.5,-0.9' },
   {
     way: 848617127,
     name: '1600. Cadde',
@@ -233,13 +234,13 @@ export const CITY_ROADS = [
   {
     way: 28229252,
     width: 6,
-    line: '1060.4,-1605.5 1039.4,-1596.5 1014.3,-1577.6 928.5,-1489.2 903.9,-1459.6 875.3,-1441.4 865.3,-1432.1 820.2,-1380.1',
+    line: '1060.4,-1605.5 1039.4,-1596.5 1014.3,-1577.6 928.5,-1489.2 903.9,-1459.6 875.3,-1441.4',
   },
   {
     way: 172496979,
     name: '1597. Cadde',
     width: 6,
-    line: '400,-1605.4 393.8,-1394.4 396.3,-1368.9 408.5,-1349.2 429.3,-1336.3 436.5,-1333.7 461.1,-1330.3 479.9,-1334.4 533.2,-1357.3 571.8,-1378.9 608.7,-1407.3 646.6,-1440.6',
+    line: '400,-1605.4 393.8,-1394.4 396.3,-1368.9 408.5,-1349.2 429.3,-1336.3 436.5,-1333.7 461.1,-1330.3 479.9,-1334.4 493.3,-1339.9',
   },
   { way: 172496982, width: 6, line: '671.9,-1694.2 670.9,-1607.7' },
   { way: 204495300, width: 6, line: '1131.7,-103.4 1164.6,-15.6' },
@@ -257,7 +258,7 @@ export const CITY_ROADS = [
   {
     way: 208807780,
     width: 6,
-    line: '776.6,-1330.4 789.1,-1317.3 833.7,-1279.4 840.8,-1263.7 839.3,-1254.2 834.3,-1242 822.6,-1236.5 805.5,-1236.6 777.5,-1242.1 745.7,-1253.1',
+    line: '840.8,-1263.7 839.3,-1254.2 834.3,-1242 822.6,-1236.5 805.5,-1236.6 777.5,-1242.1 745.7,-1253.1',
   },
   { way: 208807781, width: 6, line: '928.5,-1489.2 954.1,-1435.7 956.1,-1408.9 941.9,-1398.3 928.3,-1394.8 865.3,-1432.1' },
   { way: 208807784, width: 6, isOneWay: true, line: '1235.3,-879.3 1210.5,-860.8 1197.6,-857.6 1186.5,-859 1175.1,-868.3 1169,-878.6' },
@@ -274,7 +275,7 @@ export const CITY_ROADS = [
   {
     way: 213088806,
     width: 6,
-    line: '820.2,-1380.1 776.6,-1330.4 754.9,-1296.1 745.7,-1253.1 731.9,-1170.5 724.3,-1115.6 731.6,-1094.2 743.5,-1078.8 753,-1071.7 773.8,-1061 798.4,-1061 873.1,-1077.1 887.1,-1081.7 951.1,-1093.5 980.4,-1114.2 1154.7,-1384.4',
+    line: '754.9,-1296.1 745.7,-1253.1 731.9,-1170.5 724.3,-1115.6 731.6,-1094.2 743.5,-1078.8 753,-1071.7 773.8,-1061 798.4,-1061 873.1,-1077.1 887.1,-1081.7 951.1,-1093.5 980.4,-1114.2 1154.7,-1384.4',
   },
   { way: 213092578, width: 6, line: '662.6,-987.2 666.3,-1008 698.3,-1003 763.9,-1038.2 766.6,-1041.4 773.8,-1061' },
   { way: 217930490, width: 6, line: '714.5,-1281.9 754.9,-1296.1' },
@@ -342,7 +343,7 @@ export const CITY_ROADS = [
   { way: 1222985673, name: '1597. Cadde', width: 6, line: '400.7,-1618.9 400,-1605.4' },
   { way: 1539811100, width: 6, line: '1419.7,590.7 1511.9,602.3' },
   { way: 12230266, width: 6, line: '579.1,-1737.3 550.9,-1809.9 537,-1832.7 517,-1856 486.4,-1883.8 439.9,-1916.9' },
-  { way: 25412596, name: '1597. Cadde', width: 6, line: '966,-1725.5 944.8,-1737.3 908.5,-1752.8 886.9,-1756.3 867.2,-1757.3 740.7,-1753' },
+  { way: 25412596, name: '1597. Cadde', width: 6, line: '853.3,-1756.9 740.7,-1753' },
   {
     way: 208809225,
     width: 6,

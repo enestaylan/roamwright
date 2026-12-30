@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { beginLandTiles, landJobs, layCountry, takeLandTiles } from '../geometry/ground/laid-country.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
 import { createNaturalCover } from '../geometry/land/natural-cover.js';
 import { createLaidLand } from '../rendering/world/laid-land.js';
 
@@ -25,6 +26,14 @@ test('a laid land gives a world its ground, its water and what bars the way', as
   assert.ok(Math.abs(land.groundAt(4.9, 0) - 0.4) < 1e-6);
   assert.equal(land.solids.length, 2);
   assert.equal(land.strikes.length, 1);
+  // once drawn its tiles are on the card alone, and it still knows its heights
+  const [{ geometry }] = land.mesh.children;
+  for (const attribute of [geometry.index, ...Object.values(geometry.attributes)]) {
+    attribute.onUploadCallback.call(attribute);
+    assert.equal(attribute.array, null);
+  }
+  assert.ok(geometry.boundingSphere.radius > 0);
+  assert.equal(land.groundAt(15, 3), 0);
   land.update(4, { day: 0.25, wet: 0.5 });
   assert.deepEqual([land.uniforms.uNight.value, land.uniforms.uWet.value], [0.75, 0.5]);
   assert.equal(parent.children.length, 1);
@@ -250,4 +259,94 @@ test('an exception taking a worker tile reaches the loading page', async () => {
     ),
     /bad tile/,
   );
+});
+
+test('grass tufts clear both flush and raised stonework, even across the edge of a cell', async () => {
+  const cover = createNaturalCover({ country: 'lawn' });
+  for (const rise of [0, 0.17]) {
+    const land = await createLaidLand({
+      parent: new THREE.Group(),
+      breathe: async () => {},
+      cover,
+      size: 64,
+      base: { surface: 'grass', colour: 0x446633 },
+      areas: [
+        {
+          points: [
+            [-6, -4],
+            [-6, 4],
+            [7.8, 4],
+            [7.8, -4],
+          ],
+          surface: 'asphalt',
+          colour: 0x555555,
+          edge: { width: 0.18, rise },
+        },
+      ],
+    });
+    assert.equal(land.surfaceAt(8.1, 1), 'grass');
+    assert.equal(land.growsAt(8.1, 1), false);
+    assert.equal(land.growsAt(8.7, 1), true);
+    assert.equal(land.growsAt(8.06, 4.2), false);
+    assert.equal(land.growsAt(8.6, 4.8), true);
+    land.dispose();
+  }
+});
+
+test('tufts clear the ends and sides of unedged paving, including a lawn cut into it', () => {
+  const land = layCountry({
+    size: 64,
+    areas: [
+      {
+        line: [
+          [-6, 3],
+          [7.9, 3],
+        ],
+        width: 2,
+        surface: 'flags',
+        edge: false,
+      },
+      {
+        line: [
+          [-2, 3],
+          [2, 3],
+        ],
+        width: 3,
+        surface: 'grass',
+        edge: false,
+      },
+    ],
+  });
+  assert.equal(land.growsAt(8.2, 4.35, 0.5), false);
+  assert.equal(land.growsAt(8.3, 4.4, 0.5), true);
+  assert.equal(land.growsAt(4, 1.6, 0.5), false);
+  assert.equal(land.growsAt(4, 1.6), true);
+  assert.equal(land.growsAt(1.7, 3, 0.5), false);
+  assert.equal(land.growsAt(2, 3, 0.5), false);
+  assert.equal(land.growsAt(0, 3, 0.5), true);
+  assert.equal(land.growsAt(0, 4.1, 0.5), true);
+});
+
+test('a path beside a road can have stones only along its far side', () => {
+  for (const side of ['left', 'right']) {
+    const path = {
+        line: [
+          [-5, 0],
+          [5, 0],
+        ],
+        width: 2,
+        surface: 'flags',
+        colour: 0xababa9,
+        rise: 0.15,
+        edge: { side, width: 0.12, rise: 0.09 },
+      },
+      ground = layGround({ heightAt: () => 0, areas: [path], rect: { x0: -6, z0: -6, x1: 6, z1: 6 } }),
+      direction = side === 'right' ? 1 : -1,
+      stones = ground.edgesOf(path);
+    assert.ok(stones.length && stones.every(({ from }) => from[1] === direction));
+    assert.equal(ground.heightAt(0, 0.95 * direction), 0.24);
+    assert.equal(ground.heightAt(0, -0.95 * direction), 0.15);
+    assert.equal(ground.growsAt(0, 1.05 * direction, 0.08), false);
+    assert.ok([...ground.tiles()].length);
+  }
 });

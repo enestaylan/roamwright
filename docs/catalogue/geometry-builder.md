@@ -170,9 +170,9 @@ faces.place(frame).use(SURFACE.brick, [0.25, 0.07, 0.04], 0.4); // what it is ma
 faces.panel(0, 0, length, 3); // three metres high
 ```
 
-**Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/lojmans/courts.js](../../examples/bilkent/lojmans/courts.js).
+**Shown by:** [bilkent/center/library-bed.js](../../examples/bilkent/center/library-bed.js), [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js).
 
-**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `veneer`, `travertine`, `gutter`.
+**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `veneer`, `travertine`, `tactile`, `gutter`.
 
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 

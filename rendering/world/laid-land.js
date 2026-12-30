@@ -23,8 +23,10 @@
  * @module
  */
 import * as THREE from 'three';
+import { TUFT_SHAPE } from '../../geometry/plants/plant-tuft.js';
 import { beginLandTiles, layCountry, takeLandTiles } from '../../geometry/ground/laid-country.js';
 import { createLaidCover } from '../../geometry/ground/laid-cover.js';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
 import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 import { cityMesh } from '../towns/city-mesh.js';
@@ -43,8 +45,8 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {object[]} [o.grades=[]] Where it is worked level or to a slope, as `workedHeights` takes them.
  * @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {object[]} [o.kerbs=[]] @param {number} [o.cell=2] As `layGround` takes them.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas.
- * @param {ReturnType<import('../../geometry/land/natural-cover.js').createNaturalCover>} [o.cover] What its grass is like, from place to place: blades then stand about the visitor on all that is
- *   laid as grass, and its earth lies bare on `ways` and along paving that feet cut the corners of. Without it the areas supply their own turf.
+ * @param {ReturnType<import('../../geometry/land/natural-cover.js').createNaturalCover>} [o.cover] What its grass is like, from place to place: blades then stand about the visitor on what is
+ *   laid as grass clear of paving and edging by a tuft’s spread (`growsAt(x, z)`), and its earth lies bare on `ways` and along paving that feet cut the corners of. Without it the areas supply their own turf.
  * @param {number} [o.bound] How far from the middle the visitor gets, metres; not quite to the edge of the finer land if not given.
  * @param {ReturnType<import('../../motion/visitor/soft-border.js').borderBeside>} [o.border] In the place of `bound`, a border that follows the ways and places one may visit.
  * @param {number} [o.softBorder=0] Metres before either over which whoever goes on out grows slower, so that they stand without a wall (`slackenAtBorder`).
@@ -56,7 +58,7 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  *   not given, the water at `seaLevel` is another's to draw.
  * @param {number} [o.rim=size/2] How far from the middle the haze closes over the land's end, metres; farther where a country is drawn beyond it (`createFarCountry`).
  * @param {ReturnType<typeof cityUniforms>} [o.uniforms] The light its stuffs share with the houses': night, wet. @param {THREE.Material} [o.material] What the ground is drawn with.
- * @param {object[]} [o.fans] How to lay the `setts` whose seed is 4 to 7: a row for each of them (`SETT_FANS`, city-material.js).
+ * @param {object[]} [o.fans] How to lay the `setts` whose seed is 4 to 8: a row for each of them (`SETT_FANS`, city-material.js).
  * @param {object} [o.water] Changes to the pools' water (`createBasinWater`).
  * @param {object | false} [o.turf] Changes to `LAID_TURF`, how the grass of its areas of `grass` stands (`createLaidCover`), which a world with a sky grows about the visitor; false for none.
  * @param {number} [o.seed=0] Other patches in it; the world's own unless given.
@@ -101,6 +103,7 @@ export async function createLaidLand({
   const mesh = new THREE.Group();
   function lay(faces) {
     const tile = cityMesh(faces, material);
+    cardOnly(tile.geometry); // whoever asks for a height asks `laid`
     tile.matrixAutoUpdate = false;
     mesh.add(tile);
   }
@@ -141,7 +144,7 @@ export async function createLaidLand({
   return {
     ...{ mesh, water, pools, uniforms, roads, seaLevel, farther },
     // the grass a world grows on it by itself: only where grass is laid
-    ...(grass && { cover: () => grass, growsAt: (x, z) => laid.laidAt(x, z)?.surface === 'grass' }),
+    ...(grass && { cover: () => grass, growsAt: (x, z) => laid.growsAt(x, z, TUFT_SHAPE.spread) }),
     map: { ground: laid.bareAt }, // a relief of a kilometre shows no kerb
     ...{
       bareAt: laid.bareAt,
