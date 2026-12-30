@@ -344,8 +344,6 @@ layFlushLamps(faces, { places: [[1.5, 3], [4.5, 3]], y: 2.6 });
 
 **Gives back:** The height its letters have. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
 
-<<<<<<< this branch
-
 ## A minaret, a bell tower or a clock tower of today beside a house
 
 `layCladTower` of `geometry/premises/clad-tower.js` ([Parts](part.md)). A slim tower of today beside a house, clad in slabs: square with its corners cut, narrowing in stages, with narrow slots that are lit at night, small box balconies on its four sides and a tall pointed cap. A minaret, the bell tower of a church, the clock or stair tower of a school. An old one of many sides, in a builder's stone, is `slenderTower` (geometry/towns/slender-tower.js). Told in `around` as `towers`. Worker-safe.
@@ -361,7 +359,7 @@ layCladTower({ at: [12, 0], wide: 4, cut: 0, stages: [{ to: 14, wide: 4, slots: 
 layCladTower({ at: [24, 0], wide: 3, stages: [{ to: 12, wide: 3 }], wall: { surface: 'brick', colour: 0x9a5a40 }, cap: null }).build(faces); // a stair
 ```
 
-# **Gives back:** `top` is its height with its cap.
+**Gives back:** `top` is its height with its cap.
 
 ## A pitched glass roof over a mall's street, an arcade or a market hall
 
@@ -378,8 +376,6 @@ layRidgeSteel(steel, ridge, 8.5, true);
 ```
 
 **Gives back:** The words with their defaults, `isX`, the way the ridge runs, and the four sides `x0`, `x1`, `z0`, `z1`.
-
-> > > > > > > merged in
 
 ## A porch on piers over a door, or a terrace that stands free of the ground
 

@@ -2840,22 +2840,13 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, a-f](geometry-people-a-f.md): 40 components, 67 other modules
 - [geometry/people, s-z](geometry-people-s-z.md): 18 components, 18 other modules
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
-  <<<<<<< this branch
-- [geometry/people, m-r](geometry-people-m-r.md): 12 components, 10 other modules
-- [geometry/plants](geometry-plants.md): 58 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 66 components, 10 other modules
-- [geometry/props, a-f](geometry-props-a-f.md): 86 components, 4 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 87 components, 50 other modules
-- [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
-- # [geometry/props, m-r](geometry-props-m-r.md): 68 components, 9 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
-- [geometry/plants](geometry-plants.md): 57 components, 11 other modules
-- [geometry/premises](geometry-premises.md): 64 components, 10 other modules
-- [geometry/props, a-f](geometry-props-a-f.md): 84 components, 4 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 87 components, 50 other modules
+- [geometry/plants](geometry-plants.md): 58 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 70 components, 10 other modules
+- [geometry/props, a-f](geometry-props-a-f.md): 86 components, 4 other modules
+- [geometry/props, s-z](geometry-props-s-z.md): 88 components, 51 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
-- [geometry/props, m-r](geometry-props-m-r.md): 67 components, 9 other modules
-  > > > > > > > merged in
+- [geometry/props, m-r](geometry-props-m-r.md): 69 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 37 components, 11 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
@@ -2884,10 +2875,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-  <<<<<<< this branch
-- # [motion/towns](motion-towns.md): 41 components, 6 other modules
-- [motion/towns](motion-towns.md): 42 components, 6 other modules
-  > > > > > > > merged in
+- [motion/towns](motion-towns.md): 43 components, 6 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 11 components, 1 other module
