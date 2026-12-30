@@ -19,6 +19,7 @@ import { RETURNED_LIGHT_GLSL } from '../materials/returned-light.js';
 
 /**
  * Creates a reusable sky + cloud dome + ground-bounce PMREM environment probe.
+ * Pass linear `zenith` and `horizon` colours to its `update` for light different from the visible sky.
  *
  * @param {object} options
  * @param {THREE.WebGLRenderer} options.renderer
@@ -50,8 +51,8 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
     fog: false,
     uniforms: {
       uSunDir: uSky.uSunDir,
-      uZenith: uSky.uZenith,
-      uHorizon: uSky.uHorizon,
+      uZenith: { value: uSky.uZenith.value },
+      uHorizon: { value: uSky.uHorizon.value },
       uSunCol: uSky.uSunCol,
       uDay: uSky.uDay,
       uLow: uSky.uLow,
@@ -217,6 +218,8 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
    */
   function update({
     elapsedSeconds,
+    zenith = uSky.uZenith.value,
+    horizon = uSky.uHorizon.value,
     sunDir,
     cloud,
     wet,
@@ -227,6 +230,8 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
     indoorBlend = 0,
     force = false,
   }) {
+    probe.uniforms.uZenith.value = zenith;
+    probe.uniforms.uHorizon.value = horizon;
     groundBounce.value.copy(bounceColor);
     if (returnedLight) returned.value.copy(returnedLight);
     if (indoorColor && indoorBlend > 0) {
