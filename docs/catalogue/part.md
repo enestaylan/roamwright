@@ -4386,6 +4386,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `bookRun` of `geometry/props/stack-parts.js`: [its smallest example](geometry-props-s-z.md#stacks-of-books-or-files-an-end-panel-sloped-shelves-for-journals-a-cart-for-returns).
 
+## Standing groups clear of other parties and passing walkers
+
+`spaceStays` of `motion/towns/standing-room.js`: [its smallest example](motion-towns.md#standing-groups-clear-of-other-parties-and-passing-walkers).
+
 ## Steam from a manhole, a pipe, a food cart
 
 `createSteam` of `rendering/effects/steam.js`: [its smallest example](rendering-effects.md#steam-from-a-manhole-a-pipe-a-food-cart).
