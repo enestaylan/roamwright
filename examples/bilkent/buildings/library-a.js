@@ -4,7 +4,9 @@
  * @module
  */
 import { roundPoint } from 'roamwright/geometry/premises/round-loggia.js';
-import { crossing, libraryA, DRUM_FLOORS } from '../data/library.js';
+import { crossing, libraryA, DRUM_CENTRE, DRUM_FLOORS } from '../data/library.js';
+import { accessible, catalogue, entrance } from '../data/library-landing.js';
+import { reference, referenceEnd } from '../data/reference-hall.js';
 import { forUse } from '../house-uses.js';
 import { libraryPlan, passage, reading } from '../library.js';
 
@@ -15,7 +17,7 @@ const { name, y, cellars, colour, storeys } = libraryA,
   WHITE = 0xcfcbb6,
   EAST = Math.PI / 2;
 const ANGLE = Math.acos(13.5 / 32.6),
-  DRUM = { at: [-7, 1.9], from: Math.PI + ANGLE, sweep: -2 * ANGLE };
+  DRUM = { at: DRUM_CENTRE, from: Math.PI + ANGLE, sweep: -2 * ANGLE };
 const curve = Array.from({ length: 49 }, (_, i) => roundPoint(DRUM, 32.6, i / 48));
 const drumWall = {
   margin: 0.06,
@@ -58,29 +60,6 @@ const STAIRS = [
   { area: [-8.8, -28, -5.2, -22.4], up: '-z', turns: 1, surface: 'concrete', colour: WHITE },
   { area: [-8.8, 26, -5.2, 31.8], up: '+z', turns: 1, surface: 'concrete', colour: WHITE },
 ];
-const ENTRANCE = [
-  { thing: 'armGate', closed: 'none', shown: 0x308bea, places: [0.1, 1.36, 2.84, 4.1].map(z => [-5.1, z, EAST]) },
-  { thing: 'receptionDesk', wide: 2.2, high: 0.86, places: [[-5.3, -2.4, EAST]] },
-  { thing: 'swivelChair', places: [[-6.3, -2.4, EAST]] },
-  { thing: 'receptionDesk', wide: 4.2, high: 0.86, places: [[-11, 7.6, Math.PI]] },
-  { thing: 'receptionDesk', wide: 1.7, high: 0.86, places: [[-8.5, 8.05, EAST]] },
-  {
-    thing: 'swivelChair',
-    places: [
-      [-10, 8.65, Math.PI],
-      [-11.8, 8.65, Math.PI],
-    ],
-  },
-  { thing: 'bookCart', places: [[-14.4, 8.8, EAST]] },
-  {
-    thing: 'pottedPlant',
-    places: [
-      [-4.5, -3.3],
-      [-4.5, 6.4],
-    ],
-  },
-];
-
 // Both end stairs come up beside a passage running back to the landing.
 const wing = (end, i) => {
   const [room, use, other] = DRUM_FLOORS[i][end],
@@ -89,7 +68,9 @@ const wing = (end, i) => {
     front = end + 'Room',
     coffee = room === 'coffee',
     first = { name: room, ...forUse(use), doors: [way] },
-    second = { name: front, ...forUse(other), doors: [way] };
+    office = { name: front, ...forUse(other), doors: [way] },
+    northGround = i === cellars && end === 'north',
+    second = northGround ? { cut: 'z', at: [-25.8], parts: [office, accessible] } : office;
   return {
     cut: 'x',
     at: [-13.3, -10],
@@ -98,7 +79,10 @@ const wing = (end, i) => {
       {
         name: way,
         sides: { landing: 'open' },
-        things: [{ thing: 'wallClock', y: 2.2, places: [[-11.7, end === 'north' ? -32.22 : 36.22, end === 'north' ? 0 : Math.PI]] }],
+        things: [
+          ...(northGround ? catalogue : []),
+          { thing: 'wallClock', y: 2.2, places: [[-11.7, end === 'north' ? -32.22 : 36.22, end === 'north' ? 0 : Math.PI]] },
+        ],
       },
       {
         cut: 'z',
@@ -134,20 +118,11 @@ const landing = i => ({
   wall: { surface: 'stone', colour: 0xafa48f, wear: 0.15 },
   lamps: { every: 2.8 },
   doors: i === cellars ? [ENTRY] : i === cellars + 1 ? [{ at: crossing.from, ...passage }] : [],
-  columns: {
-    at: [
-      [-8.6, -0.8],
-      [-8.6, 5.1],
-    ],
-    round: true,
-    wide: 0.9,
-    surface: 'stone',
-    colour: 0xc5b895,
-  },
-  things:
-    i === cellars
-      ? ENTRANCE
-      : [
+  ...(i === cellars
+    ? entrance
+    : {
+        columns: { ...entrance.columns, wide: 0.9 },
+        things: [
           { thing: 'paddedBench', places: [[-8.8, 9.85, Math.PI]] },
           { thing: 'journalRack', places: [[-5, 8.4, -EAST]] },
           { thing: 'pottedPlant', places: [[-14.7, 9]] },
@@ -164,31 +139,39 @@ const landing = i => ({
               ]
             : []),
         ],
+      }),
 });
 
 const drum = i => ({
   cut: 'z',
   at: [-7, 10.8],
-  parts: [
-    // On the top floor the shelves continue into the north bay, without a detour through the silent room.
-    reading('northStacks', DRUM_FLOORS[i].north[0], DRUM_FLOORS[i].hall === 'stacks' ? { sides: { stacks: 'open' } } : undefined),
-    DRUM_FLOORS[i].hall === 'gallery'
-      ? { name: 'gallery', use: 'gallery', doors: [{ to: 'landing', wide: 1.7, leaves: 2, along: 0.48 }] }
-      : reading(DRUM_FLOORS[i].hall, 'landing', {
-          columns: {
-            at: [
-              [-27, -3.5],
-              [-27, 7.8],
-              [-34, -3.5],
-              [-34, 7.8],
-            ],
-            wide: 0.55,
-            surface: 'paint',
-            colour: WHITE,
-          },
-        }),
-    reading('southStacks', DRUM_FLOORS[i].south[0]),
-  ],
+  parts:
+    i === cellars
+      ? [
+          reading('northStacks', DRUM_FLOORS[i].north[0], referenceEnd(-1)),
+          reading('reference', 'landing', reference),
+          reading('southStacks', DRUM_FLOORS[i].south[0], referenceEnd(1)),
+        ]
+      : [
+          // On the top floor the shelves continue into the north bay, without a detour through the silent room.
+          reading('northStacks', DRUM_FLOORS[i].north[0], DRUM_FLOORS[i].hall === 'stacks' ? { sides: { stacks: 'open' } } : undefined),
+          DRUM_FLOORS[i].hall === 'gallery'
+            ? { name: 'gallery', use: 'gallery', doors: [{ to: 'landing', wide: 1.7, leaves: 2, along: 0.48 }] }
+            : reading(DRUM_FLOORS[i].hall, 'landing', {
+                columns: {
+                  at: [
+                    [-27, -3.5],
+                    [-27, 7.8],
+                    [-34, -3.5],
+                    [-34, 7.8],
+                  ],
+                  wide: 0.55,
+                  surface: 'paint',
+                  colour: WHITE,
+                },
+              }),
+          reading('southStacks', DRUM_FLOORS[i].south[0]),
+        ],
 });
 
 /** The arc has a band across each bay. The blind half-round ends carry the two back stairs. */
