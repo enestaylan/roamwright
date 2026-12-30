@@ -94,6 +94,7 @@ function boltedPlate(faces, radius) {
 
 // Outside dimensions also set the ground that a broad bollard takes up.
 const BOLLARDS = {
+  capped: { high: 0.43, wide: 0.48, surface: 'paint', colour: 0xe2dfd6 },
   post: { high: 0.91, wide: 0.15, surface: 'metal', colour: 0x2b2f31 },
   ball: { high: 0.48, wide: 0.42, surface: 'concrete', colour: 0xd9d5c8 },
   dome: { high: 0.36, wide: 0.5, surface: 'stone', colour: 0xddd6be },
@@ -102,7 +103,7 @@ const BOLLARDS = {
 
 /**
  * A bollard's dimensions and finish, with the defaults of its form.
- * @param {{ form?: 'post' | 'ball' | 'dome' | 'drum', wide?: number, high?: number, surface?: string, colour?: number }} [row] Metres, a surface and an sRGB colour.
+ * @param {{ form?: 'post' | 'capped' | 'ball' | 'dome' | 'drum', wide?: number, high?: number, surface?: string, colour?: number }} [row] Metres, a surface and an sRGB colour.
  * @returns {{ wide: number, high: number, surface: string, colour: number }}
  */
 export function bollardSize({ form = 'post', wide, high, surface, colour } = {}) {
@@ -117,6 +118,15 @@ function buildBollard(faces, row) {
     { high, wide, surface, colour } = bollardSize(row),
     radius = wide / 2;
   faces.use(SURFACE[surface], C(colour), wear);
+  if (form === 'capped') {
+    const neck = high * (26 / 43),
+      lip = high * (7 / 43);
+    faces.drum([0, 0, 0], neck, [radius * (16 / 24), radius * (13 / 24)], 10);
+    faces.use(SURFACE.paint, C(row.cap ?? colour), wear);
+    faces.drum([0, neck, 0], lip, [radius, radius * (23 / 24)], 12);
+    faces.drum([0, neck + lip, 0], high - neck - lip, [radius * (23 / 24), radius / 4], 12);
+    return;
+  }
   if (form === 'post') {
     const neck = high * (82 / 91);
     faces.drum([0, 0, 0], neck, [radius * (13 / 15), radius * (10 / 15)], 8);

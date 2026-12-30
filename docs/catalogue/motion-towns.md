@@ -578,7 +578,7 @@ const stays = [
 const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
 ```
 
-**Shown by:** [bilkent/green/life.js](../../examples/bilkent/green/life.js), [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js).
+**Shown by:** [bilkent/dorms/life.js](../../examples/bilkent/dorms/life.js), [bilkent/dorms/sports-ground.js](../../examples/bilkent/dorms/sports-ground.js).
 
 ## Somebody walks round a thing that stands across their way
 

@@ -61,6 +61,7 @@ test('a house has one over its walls and nothing flat under it, and one can stan
   assert.ok(!heights.some((y, i) => y > 4.9 && y < 5.1 && normal[i * 4 + 1] > 120), 'a flat roof under it');
   // the steps of its slopes run from gable to gable and end under the ridge
   const top = solids.reduce((a, b) => (b.y1 > a.y1 ? b : a));
+  assert.equal(building.roof.hasPitches, true);
   assert.ok(top.y1 > 7.3 && top.y1 <= 8.3, `${top.y1}`);
   assert.ok(Math.max(...top.points.map(([x]) => x)) > 29.9 && Math.min(...top.points.map(([x]) => x)) < 0.1);
   assert.ok(top.points.every(([, z]) => Math.abs(z + 6) < 1.2));

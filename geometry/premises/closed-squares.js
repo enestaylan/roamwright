@@ -22,6 +22,7 @@
 import { insetPolygon, polygonArea } from '../../math/plane/polygon.js';
 import { CityFaces, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+import { boxOf, sphereOf } from '../meshes/geometry-view.js';
 import { stepFloors } from '../towns/house-fittings.js';
 import { buildPlainHouse } from '../towns/plain-house.js';
 import { buildFitting } from '../towns/street-fittings.js';
@@ -40,7 +41,7 @@ const LINED = { off: 0.35, colour: 0x17181a }, // metres behind the face of the 
 export const CLOSED_CELL = 160;
 
 // Dark walls that look inward, behind the panes: a picture taken from inside such a house, or as one passes its corner, never shows its window frames
-// hanging in the air before the world outside.
+// hanging in the air before the world outside. Each storey has its own, so that none stands over the roof of a lower wing.
 function line(faces, { outline, base, top, fronts }) {
   const isOutward = polygonArea(outline) > 0,
     moved = insetPolygon(outline, isOutward ? LINED.off : -LINED.off),
@@ -61,31 +62,23 @@ function line(faces, { outline, base, top, fronts }) {
 }
 
 // Sets a house's faces where it stands in the world.
-function setDown({ position, normal, ...rest }, { at: [x, z], y, turn }) {
+function setDown(body, { at: [x, z], y, turn }) {
+  const { position, normal, faces } = body,
+    corners = faces * 4;
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  for (let i = 0; i < position.length; i += 3) {
+  for (let i = 0; i < corners * 3; i += 3) {
     const [u, w] = [position[i], position[i + 2]];
     position[i] = x + u * cos + w * sin;
     position[i + 1] += y;
     position[i + 2] = z - u * sin + w * cos;
   }
   if (turn)
-    for (let i = 0; i < normal.length; i += 4) {
+    for (let i = 0; i < corners * 4; i += 4) {
       const [u, w] = [normal[i], normal[i + 2]];
       normal[i] = Math.round(u * cos + w * sin);
       normal[i + 2] = Math.round(w * cos - u * sin);
     }
-  return { position, normal, ...rest };
-}
-
-function sphereOf(position) {
-  const low = [Infinity, Infinity, Infinity],
-    high = [-Infinity, -Infinity, -Infinity];
-  position.forEach((value, i) => {
-    low[i % 3] = Math.min(low[i % 3], value);
-    high[i % 3] = Math.max(high[i % 3], value);
-  });
-  return [...low.map((value, i) => (value + high[i]) / 2), Math.hypot(...low.map((value, i) => high[i] - value)) / 2];
+  return body;
 }
 
 // A body in two: all that is broad, and the faces of bars and beads.
@@ -99,33 +92,38 @@ function sifted(body) {
       high = Math.max(far(at + 3, at + 6), far(at + 9, at));
     (Math.min(wide, high) < THIN ? thin : broad).push(i);
   }
-  return [broad, thin].map(rows => ({
-    faces: rows.length,
-    ...Object.fromEntries(
-      Object.entries(SIZES).map(([name, size]) => {
-        const into = new body[name].constructor(rows.length * 4 * size);
-        rows.forEach((row, i) => into.set(body[name].subarray(row * 4 * size, (row + 1) * 4 * size), i * 4 * size));
-        return [name, into];
-      }),
-    ),
-  }));
+  // Keep the order of the faces, but wait for the whole square before copying their corners.
+  return [broad, thin].map(rows => ({ body, rows, faces: rows.length }));
 }
 
+// Copy the filled corners straight into the square. Only the final mesh needs bounds and arrays sized to fit.
 function joined(bodies) {
   const faces = bodies.reduce((sum, body) => sum + body.faces, 0);
   if (!faces) return null;
   const all = Object.fromEntries(
     Object.entries(SIZES).map(([name, size]) => {
-      const into = new bodies[0][name].constructor(faces * 4 * size);
+      const stride = 4 * size,
+        into = new bodies[0].body[name].constructor(faces * stride);
       let at = 0;
-      for (const body of bodies) {
-        into.set(body[name], at);
-        at += body[name].length;
+      for (const { body, rows } of bodies) {
+        const source = body[name];
+        if (!rows || rows.length === body.faces) {
+          const length = body.faces * stride;
+          into.set(source.subarray(0, length), at);
+          at += length;
+          continue;
+        }
+        // Interleaved trim can leave runs only one face long. Avoid a subarray object for each of them.
+        for (const row of rows) {
+          const start = row * stride;
+          for (let i = start; i < start + stride; i++) into[at++] = source[i];
+        }
       }
       return [name, into];
     }),
   );
-  return { ...all, faces, sphere: sphereOf(all.position) };
+  const box = boxOf(all.position);
+  return { ...all, faces, box, sphere: sphereOf(all.position, box) };
 }
 
 // The case and the leaves of its doors, before the pane that `buildOutside` hangs in each.
@@ -143,7 +141,7 @@ function shutDoors(faces, { fronts }) {
 function closedHouse(plan) {
   const building = readBuilding(plan),
     { name, at, y, turn, storeys } = building,
-    { faces, painted } = buildOutside(building),
+    { faces, painted } = buildOutside(building, { closed: true }),
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     houses = [];
   // Neither the dark lining nor the solid below a terrace may continue up through the air.
@@ -164,8 +162,8 @@ function closedHouse(plan) {
   }
   shutDoors(faces, building);
   return {
-    walls: setDown(faces.parts(), building),
-    panes: painted.faces ? setDown(painted.parts(), building) : null,
+    walls: setDown(faces, building),
+    panes: painted.faces ? setDown(painted, building) : null,
     more: fittingsOf(plan),
     houses,
   };
@@ -176,13 +174,13 @@ function fittingsOf({ fittings }) {
   if (!fittings?.length) return null;
   const faces = new CityFaces();
   for (const row of fittings) buildFitting(faces, row);
-  return faces.parts();
+  return faces;
 }
 
 function plainHouse({ name, plain }) {
   const [walls, panes] = [new CityFaces(), new CityFaces()],
     solid = buildPlainHouse({ walls, panes }, plain);
-  return { walls: walls.parts(), panes: panes.faces ? panes.parts() : null, houses: [{ name, ...solid }] };
+  return { walls, panes: panes.faces ? panes : null, houses: [{ name, ...solid }] };
 }
 
 // The plans by the square each stands in, always in the same order.
@@ -222,7 +220,7 @@ export function closedSquares(plans, { cell = CLOSED_CELL, share = 0, of = 1 } =
           .map(own => ({ body: joined(own.flatMap(i => parts[i]).map(([, thin]) => thin)), of: own.map(i => plans.indexOf(square[i])) }))
           .filter(({ body }) => body)
           .map(({ body, of: numbers }) => ({ ...body, of: numbers })),
-        panes: joined(built.flatMap(({ panes }) => panes ?? [])),
+        panes: joined(built.flatMap(({ panes }) => (panes ? [{ body: panes, faces: panes.faces }] : []))),
         houses: built.flatMap(({ houses }) => houses),
         steps: square.flatMap(({ fittings = [] }) => fittings.flatMap(stepFloors)),
       };

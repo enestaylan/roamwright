@@ -54,6 +54,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `gabledHall` of `geometry/towns/gabled-hall.js`: [its smallest example](geometry-towns-g-l.md#a-church-with-a-gabled-roof-and-a-bell-over-its-door-a-barn-a-school-or-a-guildhall).
 
+## A closed house with recessed bays, glazed doors and signs, on sloping ground
+
+`baysOf` of `geometry/premises/shell-plan.js`: [its smallest example](geometry-premises.md#a-closed-house-with-recessed-bays-glazed-doors-and-signs-on-sloping-ground).
+
 ## A club's stand on a campus, an information stand in a square, a table of a fair with people at it
 
 `buildClubStand` of `geometry/towns/club-stand.js`: [its smallest example](geometry-towns-a-f.md#a-clubs-stand-on-a-campus-an-information-stand-in-a-square-a-table-of-a-fair-with-people-at-it).
@@ -134,6 +138,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `buildStreetCart` of `geometry/towns/street-cart.js`: [its smallest example](geometry-towns-s-z.md#a-food-cart-a-bakers-or-a-fruit-sellers-barrow-an-ice-cream-chest-a-coffee-wagon-in-a-street).
 
+## A football pitch, a tennis or a basketball court in the open, fenced and lit
+
+`ballCourt` of `geometry/towns/ball-court.js`: [its smallest example](geometry-towns-a-f.md#a-football-pitch-a-tennis-or-a-basketball-court-in-the-open-fenced-and-lit).
+
 ## A footbridge that hangs over a river
 
 `buildSuspensionBridge` of `geometry/towns/landmark-bridge.js`: [its smallest example](geometry-towns-g-l.md#a-footbridge-that-hangs-over-a-river).
@@ -202,6 +210,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `middleDoor` of `geometry/towns/house-kit-courtyard.js`: [its smallest example](geometry-towns-g-l.md#a-house-round-a-court-with-its-door-where-i-want-it).
 
+## A house with twin ends, mirrored bays and a set-back top floor
+
+`bayHouse` of `geometry/premises/bay-house.js`: [its smallest example](geometry-premises.md#a-house-with-twin-ends-mirrored-bays-and-a-set-back-top-floor).
+
 ## A house, a shop, an office or a tower of today from its footprint
 
 `buildHouse` of `geometry/towns/city-building.js`: [its smallest example](geometry-towns-a-f.md#a-house-a-shop-an-office-or-a-tower-of-today-from-its-footprint).
@@ -261,6 +273,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A painting or a severed head whose eyes follow the visitor
 
 `createWatchingEyes` of `rendering/people/watching-eyes.js`: [its smallest example](rendering-people.md#a-painting-or-a-severed-head-whose-eyes-follow-the-visitor).
+
+## A panel house with grouped windows, stair lights, grilles and service towers
+
+`panelHouse` of `geometry/premises/panel-house.js`: [its smallest example](geometry-premises.md#a-panel-house-with-grouped-windows-stair-lights-grilles-and-service-towers).
 
 ## A person who sits in a vehicle, seen through its windows
 
@@ -349,6 +365,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## A shoal of small fish that swims along a path
 
 `createFishShoal` of `rendering/animals/fish-shoal.js`: [its smallest example](rendering-animals.md#a-shoal-of-small-fish-that-swims-along-a-path).
+
+## A slab house with offset windows, slit panels and glass stair towers
+
+`slabHouse` of `geometry/premises/slab-house.js`: [its smallest example](geometry-premises.md#a-slab-house-with-offset-windows-slit-panels-and-glass-stair-towers).
 
 ## A slender tower or a minaret among a town's houses
 
@@ -462,6 +482,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createVeilSheets` of `rendering/props/veil-sheets.js`: [its smallest example](rendering-props.md#a-wave-of-mist-or-magic-that-comes-down-a-passage-or-a-gate-of-light-adrift).
 
+## A white tent hall over courts, an ice rink or a store
+
+`buildMembraneHall` of `geometry/towns/membrane-hall.js`: [its smallest example](geometry-towns-m-r.md#a-white-tent-hall-over-courts-an-ice-rink-or-a-store).
+
 ## A whole city on the horizon in one mesh
 
 `buildPlainHouse` of `geometry/towns/city-plain.js`: [its smallest example](geometry-towns-a-f.md#a-whole-city-on-the-horizon-in-one-mesh).
@@ -565,6 +589,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## Flowers planted in beds, tubs or round trees, drawn in one call
 
 `createFlowerBeds` of `rendering/plants/flower-beds.js`: [its smallest example](rendering-plants.md#flowers-planted-in-beds-tubs-or-round-trees-drawn-in-one-call).
+
+## Gabled wings with spiral fire stairs and a lower entrance wing
+
+`gabledWing` of `geometry/premises/gabled-wings.js`: [its smallest example](geometry-premises.md#gabled-wings-with-spiral-fire-stairs-and-a-lower-entrance-wing).
 
 ## Grass, corn and shrubs that bend in the wind and part before whoever walks through
 
