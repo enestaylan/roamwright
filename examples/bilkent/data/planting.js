@@ -326,8 +326,8 @@ export const GROUPS = [
   { at: '36.5,63 39.5,67.5 60,88.5 47,86.5 70,93', kind: 'silverBrush', reach: 1.4, count: 4, size: [0.8, 1.15] },
   // low before the spruces of the Faculty of Law
   { at: '-91.1,9.9 -96.6,10.2 -102,9.3 -107.5,9.6 -113,8.7 -118.5,9', kind: 'spreadingJuniper', reach: 1.5, count: 5, size: [1, 1.45] },
-  // one by one along the drive west of NANOTAM and in the planted pocket below its pylon
-  { at: '-181.9,176.8 -180.6,178.6 -181.2,181.9 -180.35,192.3 -179.7,194.2', kind: 'ball', reach: 0.15, count: 1, size: [1.1, 1.3] },
+  // one by one along the drive west of NANOTAM, on its verge south of the crossing and north of its bed: none within the 7 m a crossing keeps
+  { at: '-180.5,175 -178.9,175.6 -182.2,192.8 -180.35,192.3 -179.7,194.2', kind: 'ball', reach: 0.15, count: 1, size: [1.1, 1.3] },
 ]; // prettier-ignore
 
 /** Single trees, `x,z` each: the birches on the lawn before B, four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and limes on the library's lawn. */
