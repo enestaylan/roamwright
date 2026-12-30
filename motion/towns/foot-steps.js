@@ -147,17 +147,21 @@ export function createFootSteps({ heightAt, figures, obstacles, clear = null }) 
     return side * Math.min(1, most * 1.8) * width;
   }
 
-  // What they really went, by which their legs move: nobody walks on the spot. Whoever is held by somebody who stays squeezes past, and at last out from between a table and a chair.
+  // What they really went, by which their legs move: nobody walks on the spot. It is taken with its direction, for whoever is pushed back as far as they step goes nowhere. Whoever is held by somebody who stays squeezes past, and at last out from between a table and a chair.
   function tell(figure, fromX, fromZ, pace, dt) {
     const went = Math.hypot(figure.ax - fromX, figure.az - fromZ);
     if (!(dt > 0)) return went;
-    figure.speed = lerp(figure.speed ?? 0, Math.min(pace, went / dt), Math.min(1, dt * GAIT));
+    const soon = Math.min(1, dt * GAIT);
+    figure.goesX = lerp(figure.goesX ?? 0, (figure.ax - fromX) / dt, soon);
+    figure.goesZ = lerp(figure.goesZ ?? 0, (figure.az - fromZ) / dt, soon);
+    const gets = Math.hypot(figure.goesX, figure.goesZ);
+    figure.speed = Math.min(pace, gets);
     figure.pushesOn = Math.max(0, (figure.pushesOn ?? 0) - Math.max(went, pace * dt * HELD));
     if (figure.isFreed) {
       figure.isFreed = !!obstacles && !obstacles.clear(figure.ax, figure.az, figure.ground, HIP);
       return went;
     }
-    figure.stoodFor = went < pace * dt * HELD ? (figure.stoodFor ?? 0) + dt : Math.max(0, (figure.stoodFor ?? 0) - dt);
+    figure.stoodFor = Math.min(gets, went / dt) < pace * HELD ? (figure.stoodFor ?? 0) + dt : Math.max(0, (figure.stoodFor ?? 0) - dt);
     if (figure.stoodFor > PATIENCE && !figure.pushesOn) figure.pushesOn = PAST;
     if (figure.stoodFor > PATIENCE + (figure.goesRound ? FREES * 2 : FREES))
       Object.assign(figure, { stoodFor: 0, isFreed: true, goesRound: null });

@@ -33,7 +33,7 @@ const BESIDE = 0.01; // metres off a pit at which the ground beside it is asked 
  * @param {(x: number, z: number) => number} o.heightAt How high the ground lies.
  * @param {(from: number[], to: number[]) => number[]} [o.crossings] Metres along a line at which the ground may bend; none unless told.
  * @param {{ points: number[][], floorAt: (x: number, z: number) => number, walls?: object[], surface?: string, colour?: number, wear?: number }[]} [o.pits=[]] What is dug: its outline and how deep its floor lies; `walls`, those with an
- *   `outline` that stand along it already.
+ *   `outline` that stand along it already; of one that tells its `topAt` too, the bank that stands over it is still closed.
  * @returns {{ digSides: (faces: object, box: object) => void, hang: (faces: object, box: object) => void }} Each adds to `faces` what lies in a box `{ x0, z0, x1, z1 }`.
  */
 export function groundSides({ rect, cell, base, skirt = 0, isElsewhere = null, heightAt, crossings = () => [], pits = [] }) {
@@ -44,26 +44,36 @@ export function groundSides({ rect, cell, base, skirt = 0, isElsewhere = null, h
         const from = outline[(i + 1) % outline.length], // the other way round: it looks into the pit
           { frame, length } = wallFrame(from, to, 0),
           beside = (height, u, off) => height(from[0] + frame.ax * u + frame.nx * off, from[1] + frame.az * u + frame.nz * off),
+          beyond = [(from[0] + to[0]) / 2 - frame.nx * BESIDE, (from[1] + to[1]) / 2 - frame.nz * BESIDE],
+          wall = walls.find(({ outline: own }) => insidePolygon(own, ...beyond)),
           topAt = u => beside(heightAt, u, -BESIDE),
-          footAt = u => beside(floorAt, u, BESIDE),
+          footAt = u => beside(wall?.topAt ?? floorAt, u, BESIDE),
           stops = [0, ...crossings(from, to).filter(u => u > 0.01 && u < length - 0.01), length];
-        const beyond = [(from[0] + to[0]) / 2 - frame.nx * BESIDE, (from[1] + to[1]) / 2 - frame.nz * BESIDE];
-        if (walls.some(({ outline: wall }) => insidePolygon(wall, ...beyond))) return;
+        if (wall && !wall.topAt) return;
         faces.place(frame, OPEN_SKY);
         faces.use(SURFACE[surface], paint(faces, colour), wear);
         const dig = (u0, u1) => {
-          const [a, b] = [topAt(u0 + 1e-3), topAt(u1 - 1e-3)],
-            [c, d] = [footAt(u0 + 1e-3), footAt(u1 - 1e-3)];
-          if (Math.max(Math.abs(a - b), Math.abs(c - d)) > STANDS && u1 - u0 > 0.02) {
+          const [top0, top1] = [topAt(u0 + 1e-3), topAt(u1 - 1e-3)],
+            [foot0, foot1] = [footAt(u0 + 1e-3), footAt(u1 - 1e-3)];
+          let isBroken = Math.max(Math.abs(top0 - top1), Math.abs(foot0 - foot1)) > STANDS;
+          if (wall) {
+            // the cheek of a flight slopes evenly: divided at bends or where the bank breaks through, not at each change in height
+            const mid = (u0 + u1) / 2,
+              top = topAt(mid),
+              foot = footAt(mid);
+            if (Math.max(top0 - foot0, top1 - foot1, top - foot) < 1e-6) return;
+            isBroken = Math.max(Math.abs(top - (top0 + top1) / 2), Math.abs(foot - (foot0 + foot1) / 2)) > 0.005;
+          }
+          if (isBroken && u1 - u0 > 0.02) {
             // it may step between them: found by halves
             dig(u0, (u0 + u1) / 2);
             dig((u0 + u1) / 2, u1);
-          } else if (a > c || b > d) faces.face([[u0, c, 0], [u1, d, 0], [u0, Math.max(c, a), 0], [u1, Math.max(d, b), 0]]); // prettier-ignore
+          } else if (top0 > foot0 || top1 > foot1) faces.face([[u0, foot0, 0], [u1, foot1, 0], [u0, Math.max(foot0, top0), 0], [u1, Math.max(foot1, top1), 0]]); // prettier-ignore
         };
         for (let k = 0; k + 1 < stops.length; k++) {
           const u = (stops[k] + stops[k + 1]) / 2,
             [x, z] = [from[0] + frame.ax * u, from[1] + frame.az * u];
-          if (x >= box.x0 && x < box.x1 && z >= box.z0 && z < box.z1) dig(stops[k], stops[k + 1]);
+          if (x >= box.x0 && x < box.x1 && z >= box.z0 && z < box.z1 && !isElsewhere?.(x, z)) dig(stops[k], stops[k + 1]);
         }
       });
     }

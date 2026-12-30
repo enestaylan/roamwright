@@ -272,7 +272,7 @@ test('the research verges carry the ash trees, low lights and flower beds clear 
       assert.ok(!isOnRoad(x, z) && isFree(x, z), `${surfaceAt(x, z)} at ${x},${z}`);
       for (const { line, width } of walks) assert.ok(lineDistance(line, x, z) > width / 2, String([x, z]));
     },
-    rows = furniture({ standing: ROUNDED, crossings: crossings(), isFree }),
+    rows = furniture({ standing: ROUNDED, crossings: crossings(), surfaceAt, isFree }),
     lamps = rows.filter(row => row.kind === 'bollardLamp' && RESEARCH_FURNITURE.includes(row));
   assert.equal(lamps.filter(row => row.x < -175).length, 4);
   assert.ok(lamps.some(row => row.x > -150));

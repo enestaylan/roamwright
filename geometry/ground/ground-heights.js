@@ -24,7 +24,7 @@ const CELL = 12, // metres, of the squares what is near is filed in
   FIRM = 0.004, // square metres: how much more what is trodden counts than what is a step beside it
   BLEND = 5,
   STEEPEST_AT = 1.5, // times as steep as on the whole a bank is in its middle
-  GIVING_WAY = 3, // metres past the level beside a road over which a path comes to its own height
+  GIVING_WAY = 3, // metres past the level beside a road over which a path comes to its own height, and past that beside a car park
   WIDEST_BANK = 26; // metres a bank runs out at the most
 
 /**
@@ -61,10 +61,11 @@ export function gradeBeside({ wall: [a, b], foot, axis = 1, side = -1, climb = 0
   };
 }
 
-const easeIn = share => share * share * (3 - 2 * share);
+const rankOf = ({ first, firm }) => (first ? 2 : firm ? 1 : 0),
+  easeIn = share => share * share * (3 - 2 * share);
 
-// How far a point lies from a graded shape, and its height there, into `out`.
-function reachOf(grade, x, z, out) {
+// How far a point lies from a graded shape, and its height there, into `out`; of a line only the `pieces` that come near its square are asked.
+function reachOf({ grade, pieces }, x, z, out) {
   const { points, line, y } = grade;
   if (points) {
     out.y = typeof y === 'function' ? y(x, z) : y;
@@ -74,8 +75,9 @@ function reachOf(grade, x, z, out) {
     return (out.away = near);
   }
   let near = Infinity;
-  for (let i = 0; i + 1 < line.length; i++) {
-    const [a, b] = [line[i], line[i + 1]],
+  for (const i of pieces) {
+    const a = line[i],
+      b = line[i + 1],
       d = toStretch(a, b, x, z, 0, 2);
     if (d >= near) continue;
     near = d;
@@ -95,10 +97,12 @@ function toStretch(a, b, x, z, ix, iz) {
 /**
  * @param {object} options
  * @param {(x: number, z: number) => number} options.heightAt The bare land, metres.
- * @param {({ points: number[][], y: number | Function, blend?: number, firm?: boolean } | { line: number[][], width: number, blend?: number, flat?: number, bank?: number, first?: boolean })[]} options.grades
+ * @param {({ points: number[][], y: number | Function, blend?: number, flat?: number, firm?: boolean } | { line: number[][], width: number, blend?: number, flat?: number, bank?: number, first?: boolean })[]} options.grades
  *   Places at a height `y` (a number, or a function of x and z) within an outline, and ways along `[x, y, z]` points, so wide. `blend` is how many metres
- *   beside it the land takes to come back, 5 unless given. A `firm` place is that height to its very edge, whatever runs into it. What is told as `first`, a road, holds over all others, firm
- *   ones too. `flat` metres beside it are as high as it is, before the land begins to come back; with `bank`, metres out to one up, it takes so much longer where the land lies far over it or under it that no bank is steeper (2: one in two).
+ *   beside it the land takes to come back, 5 unless given. `flat` metres beside it are as high as it is, before the land begins to come back; with `bank`, metres
+ *   out to one up, it takes so much longer where the land lies far over it or under it that no bank is steeper (2: one in two). A `firm` place is its height to its
+ *   very edge, whatever runs into it; one that is told `flat` too, a car park, keeps its margin against paths and other places that are not firm. What
+ *   is told as `first`, a road, holds over all others, firm ones too.
  * @param {number} [options.cell=0] Metres between the points at which the land will be held (`layGround`): a way is then `flat` over the whole of every square it touches, and lies level across.
  * @returns {(x: number, z: number) => number}
  */
@@ -108,26 +112,27 @@ export function workedHeights({ heightAt, grades, cell = 0 }) {
   for (const grade of grades) {
     const { points, line, width = 0, blend = BLEND } = grade,
       far = (grade.bank ? Math.max(blend, WIDEST_BANK) : blend) + flatOf(grade) + width / 2,
-      add = (x0, z0, x1, z1) => {
+      add = (x0, z0, x1, z1, piece) => {
         for (let i = Math.floor((x0 - far) / CELL); i <= Math.floor((x1 + far) / CELL); i++)
           for (let j = Math.floor((z0 - far) / CELL); j <= Math.floor((z1 + far) / CELL); j++) {
-            const key = i * 8192 + j,
-              list = cells.get(key);
-            if (!list) cells.set(key, [grade]);
-            else if (list.at(-1) !== grade) list.push(grade);
+            const key = i * 8192 + j;
+            let list = cells.get(key);
+            if (!list) cells.set(key, (list = []));
+            if (list.at(-1)?.grade !== grade) list.push({ grade, pieces: [] });
+            list.at(-1).pieces.push(piece);
           }
       };
     if (points) {
       const xs = points.map(p => p[0]),
         zs = points.map(p => p[1]);
-      add(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
+      add(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs), 0);
     } else
       for (let i = 0; i + 1 < line.length; i++) {
         const [a, b] = [line[i], line[i + 1]];
-        add(Math.min(a[0], b[0]), Math.min(a[2], b[2]), Math.max(a[0], b[0]), Math.max(a[2], b[2]));
+        add(Math.min(a[0], b[0]), Math.min(a[2], b[2]), Math.max(a[0], b[0]), Math.max(a[2], b[2]), i);
       }
   }
-  for (const list of cells.values()) list.sort((a, b) => !!b.first - !!a.first);
+  for (const list of cells.values()) list.sort((a, b) => rankOf(b.grade) - rankOf(a.grade));
   const out = { away: 0, y: 0 };
   return (x, z) => {
     const list = cells.get(Math.floor(x / CELL) * 8192 + Math.floor(z / CELL));
@@ -137,11 +142,12 @@ export function workedHeights({ heightAt, grades, cell = 0 }) {
       covered = 0,
       isHeld = false,
       free = 1, // how much what is not a road counts here: nothing right beside one
+      soft = 1, // and a path or apron beside a firm place with a level margin
       land;
     for (let i = 0; i < list.length; i++) {
-      const grade = list[i];
+      const { grade } = list[i];
       if (isHeld && !grade.first) continue;
-      const away = reachOf(grade, x, z, out),
+      const away = reachOf(list[i], x, z, out),
         off = Math.max(0, away - flatOf(grade));
       let blend = grade.blend ?? BLEND;
       if (grade.bank && off < WIDEST_BANK)
@@ -152,9 +158,11 @@ export function workedHeights({ heightAt, grades, cell = 0 }) {
         isHeld = grade.first;
       }
       if (grade.first) free = Math.min(free, easeIn(Math.min(1, off / GIVING_WAY)));
-      else if (!free) continue;
+      else if (grade.firm && grade.flat) soft = Math.min(soft, easeIn(Math.min(1, off / GIVING_WAY)));
+      const counts = grade.first ? 1 : grade.firm ? free : Math.min(free, soft);
+      if (!counts) continue;
       const held = easeIn(1 - off / blend),
-        w = ((grade.first ? 1 : free) * held) / (away * away + FIRM);
+        w = (counts * held) / (away * away + FIRM);
       sum += w * out.y;
       weight += w;
       if (held > covered) covered = held;
