@@ -396,7 +396,7 @@ export default {
               { name: 'fans', doors: ['crossNorth'] },
               { name: 'liftHall', sides: { terraceEast: 'glass' } },
               { name: 'tanks', doors: ['crossSouth'] },
-              { name: 'crossSouth', doors: ['terrace'] },
+              { name: 'crossSouth', doors: [{ to: 'terrace', along: 0.45 }] },
             ],
           },
           { name: 'terraceEast', sky: true, floor: { surface: 'flags', colour: 0x3c4146 }, doors: [{ to: 'crossNorth' }] },
