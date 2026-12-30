@@ -2980,7 +2980,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## An entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones
 
-`studyTables` of `geometry/rooms/furniture-groups.js`: [its smallest example](geometry-rooms.md#an-entrance-hall-a-foyer-or-a-coffee-house-furnished-with-groups-of-things-and-not-with-single-ones).
+`facingSeats` of `geometry/rooms/furniture-groups.js`: [its smallest example](geometry-rooms.md#an-entrance-hall-a-foyer-or-a-coffee-house-furnished-with-groups-of-things-and-not-with-single-ones).
 
 ## An escalator or a sloped moving walk from one floor to the next in a shopping centre, a station or an airport
 
