@@ -9,7 +9,6 @@ import { BOARDS, LEAF, southGallery, southHall, southStair } from '../marmara-so
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 
 const TRAVERTINE = 0x97958a,
-  PURPLE = { cloth: 0x4b2a63, figures: [], border: 0.02 },
   WALNUT = 0x80533a,
   BEECH = 0xb98d5e;
 
@@ -601,9 +600,6 @@ const troughs = {
   ],
 };
 
-// the bank's machine in the west wall, between two groups of windows
-const cashpoint = { thing: 'cashMachine', sign: 'ATM', band: 0x1f4e8c, y: -0.12, places: [[-1.2, -11.82, -Math.PI / 2 - 0.066]] };
-
 // The terrace over the valley, a storey above the land: slate, a rail of glass, cream parasols in a row at its edge, tables of cane chairs, two flat white roofs along the wall.
 const TERRACE = [[21.47, 5.3], [28.7, 5.3], [28.7, -25.6], [26.2, -25.6], [26.2, -39.8], [21.9, -39.8]]; // prettier-ignore
 const PARASOLS = [-22.7, -19.1, -15.8, -12.3, -9, -5.2, -1.6, 2].map((z, i) => [28.05, z, -(Math.PI / 4 + 0.05 * Math.sin(i * 7))]);
@@ -647,13 +643,8 @@ const tea = { thing: 'teaGlass', y: 0.76, places: TABLES_THERE.filter((_, i) => 
 /** What stands before its doors, for the land and the place; the plan has nothing of it. */
 export const around = {
   things: [
-    ...[troughs, cashpoint, westPipes, ...TERRACE_TABLES.flat(), napkins, tea],
+    ...[troughs, westPipes, ...TERRACE_TABLES.flat(), napkins, tea],
     { thing: 'planter', box: { wide: 2.1, deep: 0.8, high: 0.5, rim: 0.05, color: 0x8f8d88 }, plant: { high: 1.1, wide: 0.9 }, places: [-23.4, -20.9, -18.4].map(z => [22.7, z, Math.PI / 2]) }, // prettier-ignore
-    // purple banners on the upper wall, and two flags on bowed rods by the doors
-    { thing: 'wallBanner', y: 5.1, wide: 0.9, long: 2.8, cloth: PURPLE, places: [[-1.45, -8.4, -Math.PI / 2 - 0.066]] },
-    { thing: 'wallBanner', y: 3.1, wide: 0.55, long: 1.8, cloth: PURPLE, places: [-16.1, -20.5, -24.8, -29.3].map(z => [(z + 2.85) * -0.0662 - 1.86, z, -Math.PI / 2 - 0.066]) }, // prettier-ignore
-    { thing: 'featherFlag', flag: { cloth: 0x4b2a63 }, y: -0.7, places: [[-3.6, -50.6, 1.9]] },
-    { thing: 'featherFlag', flag: { cloth: 0x4b2a63 }, places: [[-3.4, 1.6, 2.4]] },
     // bags put down beside the tables, out of the aisle
     {
       thing: 'dayPack',
