@@ -39,6 +39,7 @@ import {
 } from '../examples/bilkent/data/planting.js';
 import { ARTS_PARK, BEDS, PARKING } from '../examples/bilkent/data/map.js';
 import { GUARD_RAIL } from '../examples/bilkent/data/dry-ground.js';
+import { worldOf } from '../examples/bilkent/dorms/clear.js';
 import { isPlayedOn } from '../examples/bilkent/dorms/sports-ground.js';
 import { campusGround, isSoil, isSwept, thingsByHouses } from '../examples/bilkent/ground.js';
 import { SLOPE_BEDS } from '../examples/bilkent/lojmans/slope.js';
@@ -186,11 +187,16 @@ test('the weeds along a road stand in the joints on both sides of its kerbstone,
 
 test('beside-houses: no hedge or trunk stands in what a house has on the ground before it', () => {
   const things = thingsByHouses(), // the benches before them, the prayer house's cage for bags of rubbish; `r` reaches 1.6 m past each
-    plants = [
-      ...stems,
-      ...low.flatMap(({ rows }) => Array.from({ length: rows.length / 8 }, (_, i) => ({ x: rows[i * 8], z: rows[i * 8 + 2] }))),
-    ];
+    plants = [...stems, ...shrubs],
+    dorm = laidPlans.find(plan => plan.name === '78. Yurt'),
+    grilles = dorm.around.things.filter(row => row.thing === 'windowGrille');
   assert.ok(things.length > 0);
+  assert.ok(grilles.length > 0);
+  for (const { places, wide } of grilles)
+    for (const place of places) {
+      const [x, z] = worldOf(dorm, place);
+      assert.ok(things.some(one => Math.hypot(one.x - x, one.z - z) < 0.01 && one.r >= wide / 2 + 1.6));
+    }
   // (a plant in the middle of a pot is what the pot is for)
   const isIn = (thing, { x, z }, off = Math.hypot(x - thing.x, z - thing.z)) => off > 0.05 && off < thing.r - 1.5,
     inOne = things.flatMap(thing => plants.filter(plant => isIn(thing, plant)).map(({ x, z }) => [thing, x, z]));

@@ -197,13 +197,16 @@ function bedNear(place) {
   return BED_LINES.reduce((best, bed) => (near(bed) < near(best) ? bed : best));
 }
 
+// Low branches need less space than a crown, but still have to clear the full width of a fitting.
+const shrubRoom = r => Math.max(0.6, r - 1.2);
+
 // What the photographs show one by one, the beds of the square and the promenade and the young trees of the car parks: all else is planted round them, `r` metres off.
 function firstPlaces(isOpen, seed, clear) {
   const random = mulberry32(seed * 7 + 3), // where they stand: the same whatever kinds there are
     pick = mulberry32(seed * 11 + 5), // which they are
     first = [],
     planted = new PointBuckets(first, 4),
-    kept = new PointBuckets(clear, 4),
+    kept = new PointBuckets(clear, 4, one => one.r),
     // no tree in another's place
     stand = (name, x, z, size, isTold = false) => {
       const isBush = name in BUSHES,
@@ -217,8 +220,9 @@ function firstPlaces(isOpen, seed, clear) {
   for (const [name, [line, size]] of Object.entries(SINGLES))
     for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   for (const { kind, x, z, size } of plantsHere()) {
-    const room = kind in BUSHES ? 0.8 : 3;
-    if (isOpen(x, z) && !kept.some(x, z, room, one => Math.hypot(one.x - x, one.z - z) < Math.min(one.r, room))) stand(kind, x, z, size);
+    const low = kind in BUSHES,
+      tooNear = one => Math.hypot(one.x - x, one.z - z) < (low ? shrubRoom(one.r) : one.r);
+    if (isOpen(x, z) && !kept.some(x, z, 0, tooNear, true)) stand(kind, x, z, size);
   }
   for (const { beds, kinds, apart, inside = 0, size } of STANDS)
     for (const { points, rim } of beds.map(bedNear))
@@ -438,7 +442,7 @@ function treePlaces(isOpen, seed, clear = [], standing = [], more = [], fillSlop
  */
 function lowPlaces(isOpen, seed, clear, inPits, bushes) {
   const inHouse = createOutlineField(outlines),
-    off = clear.map(({ x, z, r }) => ({ x, z, r: Math.max(0.6, r - 1.2) })),
+    off = clear.map(({ x, z, r }) => ({ x, z, r: shrubRoom(r) })),
     kept = new PointBuckets(off, 8, one => one.r),
     // `told`: a group set one by one, which stands on a verge kept mown as the trees named for it do; nothing else grows there
     isFree = (x, z, kind, told = false) => {
