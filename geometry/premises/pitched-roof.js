@@ -151,7 +151,7 @@ function capHips(faces, caps, { roof, heightAt }) {
     const key = ends.map(([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`).sort().join(); // prettier-ignore
     if (done.has(key) || Math.hypot(ends[0][0] - ends[1][0], ends[0][1] - ends[1][1]) < 0.2) continue;
     done.add(key);
-    const [from, to] = ends.map(([x, z]) => [x, heightAt(x, z) + 0.02, z]);
+    const [from, to] = ends.map(([x, z]) => [x, heightAt(x, z) + 0.012, z]);
     faces.bar(from, to, CAP);
   }
 }
