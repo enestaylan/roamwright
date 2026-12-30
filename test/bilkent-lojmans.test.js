@@ -8,7 +8,8 @@ import { buildCourts } from '../examples/bilkent/lojmans/courts.js';
 import { buildSchool, schoolPlans } from '../examples/bilkent/lojmans/school.js';
 import { PARTS, quarterPlants } from '../examples/bilkent/lojmans/wood.js';
 import { PLAIN } from '../examples/bilkent/outskirts.js';
-import { BAYS, takenAt } from '../examples/bilkent/roads.js';
+import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
+import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
@@ -72,5 +73,10 @@ test('the car parks of the quarter have their bays, each of them a quarter to a 
   assert.ok(at(272, -620, 324, -450) > 150);
   assert.ok(at(284, -444, 318, -360) > 40);
   assert.ok(at(76, -577, 101, -544) > 14);
-  for (const bay of BAYS.filter(({ isKept }) => !isKept)) assert.ok(takenAt(bay) >= 0.25 && takenAt(bay) <= 0.5);
+  const cars = carsInBays(BAYS, { seed: 5, taken: PARKED_SHARE, heightAt: () => 0 });
+  for (const lot of new Set(BAYS.map(bay => bay.lot))) {
+    const bays = BAYS.filter(bay => bay.lot === lot),
+      full = cars.filter(car => bays.some(bay => Math.hypot(car.x - bay.x, car.z - bay.z) < 0.5)).length;
+    assert.ok(full >= bays.length / 4 && full <= Math.max(1, bays.length / 2), `car park ${lot}: ${full} of ${bays.length}`);
+  }
 });
