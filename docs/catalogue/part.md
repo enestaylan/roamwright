@@ -2854,6 +2854,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `workBench` of `geometry/props/workshop-parts.js`: [its smallest example](geometry-props-s-z.md#a-workshops-machines-and-its-bench-a-vice-a-drill-a-band-saw-a-kiln-a-potters-wheel).
 
+## A world of any size held by what is near alone, which nobody sees come or go
+
+`createWorldComers` of `motion/visitor/world-comers.js`: [its smallest example](motion-visitor.md#a-world-of-any-size-held-by-what-is-near-alone-which-nobody-sees-come-or-go).
+
 ## A wound where a blade or an arrow went in, on a body or a carcass
 
 `wound` of `geometry/people/wound-part.js`: [its smallest example](geometry-people-s-z.md#a-wound-where-a-blade-or-an-arrow-went-in-on-a-body-or-a-carcass).

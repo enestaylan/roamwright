@@ -12,7 +12,7 @@
  * sheds.drop();
  * ```
  *
- * @level world
+ * @level part
  * @need a world of any size held by what is near alone, which nobody sees come or go
  * @module
  */

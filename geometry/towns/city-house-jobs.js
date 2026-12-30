@@ -11,7 +11,7 @@
  * const makeHouse = orderCityHouses(pool); // the `makeHouse` of `createCityQuarterView`; without workers the page builds them itself
  * ```
  *
- * @level whole
+ * @level place
  * @need a town's houses built without holding a frame
  * @module
  */

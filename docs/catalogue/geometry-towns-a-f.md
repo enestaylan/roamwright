@@ -878,7 +878,7 @@ buildPolylineWall({ wall, rawGates: [{ id: 'south', x: 0, z: -40 }], ground: gro
 
 ## A town's houses built without holding a frame
 
-`cityHouseJobs` of `geometry/towns/city-house-jobs.js` ([Wholes](whole.md)). The houses of a town of today built on workers, one form of one house at a time: a finely made house is some tens of milliseconds' work, which no frame has when one walks into a street.
+`cityHouseJobs` of `geometry/towns/city-house-jobs.js` ([Groups and places](place.md)). The houses of a town of today built on workers, one form of one house at a time: a finely made house is some tens of milliseconds' work, which no frame has when one walks into a street.
 
 ```js
 import { cityHouseJobs, orderCityHouses } from 'roamwright/geometry/towns/city-house-jobs.js';

@@ -31,7 +31,8 @@ const GREENS = LOW.privet.tones; // of the campus's own hedges
 
 /**
  * @param {object} world What `createWorld` hands to `build`: the group all stands in (`worldGroup`), who draws it (`renderer`) and looks (`camera`), who builds it (`workers`), the ground (`land`),
- *   what stops a visitor (`spaces`), and the `seed` of it all.
+ *   what stops a visitor (`spaces`), who has made what is near
+ *   (`comers`), and the `seed` of it all.
  * @param {{ uniforms: object, glass: object, outside: object }} kit What the world's walls and windows share, and the material of what stands outside.
  * @returns {{ begin: () => void, isBy: () => boolean, raised: () => number, update: () => void }} Nothing is made before `begin`: whoever opens the world at the square waits for none of it.
  *   `isBy`: whether the eye is so near that it must stand first; `raised`: how much of it stands, 0 to 1; `update`, once a frame.

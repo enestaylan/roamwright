@@ -123,6 +123,8 @@ export const FILM_WORDS = Object.freeze({ end: 'Leave the film' });
  * @param {object} [options.stage] More for that stage: `underfoot`, `performer`, `people` ...
  * @param {THREE.PerspectiveCamera} options.camera
  * @param {(x: number, z: number) => number} options.groundAt
+ * @param {(at: { x: number, z: number }) => Promise<void> | null} [options.readyBefore] Has what is seen from a film's place ready before its curtain opens
+ *   (`world.readyBefore`); nothing is waited for unless given.
  * @param {(film: object | null) => void} [options.onChange] Told as the first curtain opens on a film, and with null as the last does on the world.
  * @param {Partial<typeof FILM_WORDS>} [options.words] What is said round a film, in the world's language.
  * @param {HTMLElement} [options.mount] What the lines of a film are put into; the page's body unless given.

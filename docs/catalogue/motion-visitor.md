@@ -112,7 +112,7 @@ player.update(1 / 60);
 
 ## A world of any size held by what is near alone, which nobody sees come or go
 
-`createWorldComers` of `motion/visitor/world-comers.js` ([A world](world.md)). What a world holds only while somebody is near it: each thing is made as the visitor comes near or is about to, stands before it is within its reach, and is let go again behind their back, from the page and from the card. How much a world holds then depends on where one is in it, and not on how large it is.
+`createWorldComers` of `motion/visitor/world-comers.js` ([Parts](part.md)). What a world holds only while somebody is near it: each thing is made as the visitor comes near or is about to, stands before it is within its reach, and is let go again behind their back, from the page and from the card. How much a world holds then depends on where one is in it, and not on how large it is.
 
 ```js
 import * as THREE from 'three';
