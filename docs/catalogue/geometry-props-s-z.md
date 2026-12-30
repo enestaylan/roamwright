@@ -529,6 +529,19 @@ clockFace(new GeometryBuilder(), { wide: 0.4, hour: 10.15 });
 pointsBoard(new GeometryBuilder(), { home: 48, away: 52, left: '07:35' });
 ```
 
+## A single squared stone that is not a perfect box
+
+`workedStone` of `geometry/props/worked-stone.js` ([Matter and motion](matter.md)). A block as a mason leaves it and as years wear it: its edges knocked off, no two of its corners quite alike. It has the corners of a plain box and stands where a box would, for whatever is near enough for its outline to be seen against something else: a door's jambs, a sill, a kerb, a step.
+
+```js
+import { GB } from 'roamwright/geometry/builder/builder.js';
+import { workedStone } from 'roamwright/geometry/props/worked-stone.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const blocks = new GB();
+workedStone(blocks, [0, 0, 0], [0.5, 0.3, 0.25], { chance: mulberry32(4) }, [0.34, 0.29, 0.21]);
+```
+
 ## A slaughtered sheep, a goat or game hung up by its hind legs
 
 `strungBeast` of `geometry/props/strung-beast.js` ([Parts](part.md)). A dead beast strung up by its hind legs: a sheep or a goat at a butcher's, a hare or a deer from the hunt, an offering on a pole. It hangs straight down from its joint, whatever way that looks.

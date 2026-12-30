@@ -220,6 +220,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a shape that no box or tube gives: a gourd, a statue's cloak, a hide](geometry-shapes.md#a-shape-that-no-box-or-tube-gives-a-gourd-a-statues-cloak-a-hide): `createSculptor`
 - [a sheet of cloth, net or pierced metal whose corners came from a worker, as a mesh](rendering-materials.md#a-sheet-of-cloth-net-or-pierced-metal-whose-corners-came-from-a-worker-as-a-mesh): `sheetMesh`
 - [a sheet of water, clear at its edge and dark where it is deep](rendering-water.md#a-sheet-of-water-clear-at-its-edge-and-dark-where-it-is-deep): `createSimpleWater`
+- [a single squared stone that is not a perfect box](geometry-props-s-z.md#a-single-squared-stone-that-is-not-a-perfect-box): `workedStone`
 - [a small plant of my own, made of blades, stalks and leaves](geometry-plants.md#a-small-plant-of-my-own-made-of-blades-stalks-and-leaves): `createPlantShape`
 - [a small plant or shape of my own put together once and copied many times](geometry-plants.md#a-small-plant-or-shape-of-my-own-put-together-once-and-copied-many-times): `addShape`
 - [a small raised picture on a pendant, a brooch, a seal or a plaque](geometry-shapes.md#a-small-raised-picture-on-a-pendant-a-brooch-a-seal-or-a-plaque): `drawRelief`
@@ -279,6 +280,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [cobbles, field stones or a rutted earth track for a village's roads](rendering-land.md#cobbles-field-stones-or-a-rutted-earth-track-for-a-villages-roads): `createStreetSurfaces`
 - [copies with no tint drawn by the program of tinted ones](geometry-builder.md#copies-with-no-tint-drawn-by-the-program-of-tinted-ones): `whiteInstanceColor`
 - [doors and windows with sharp straight edges in a body of few triangles](geometry-meshes.md#doors-and-windows-with-sharp-straight-edges-in-a-body-of-few-triangles): `straightCuts`
+- [edge marks packed into the normals of a builder’s mesh](geometry-meshes.md#edge-marks-packed-into-the-normals-of-a-builders-mesh): `wornParts`
 - [fallen or stacked drums of columnar basalt](geometry-land-a-f.md#fallen-or-stacked-drums-of-columnar-basalt): `columnBlock`
 - [feet that stay put on the ground for a machine or a creature on two legs](motion-animals.md#feet-that-stay-put-on-the-ground-for-a-machine-or-a-creature-on-two-legs): `createPlantedGait`
 - [flagstones and beaten earth in a town's streets, light under its lanterns](rendering-land.md#flagstones-and-beaten-earth-in-a-towns-streets-light-under-its-lanterns): `nearestTownGLSL`
@@ -384,6 +386,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [scorched earth or snow laid over a ground that is made already](rendering-materials.md#scorched-earth-or-snow-laid-over-a-ground-that-is-made-already): `patchLandMaterial`
 - [several built shapes drawn as one](geometry-meshes.md#several-built-shapes-drawn-as-one): `joinParts`
 - [several things of a town's faces side by side, each turned its own way](geometry-builder.md#several-things-of-a-towns-faces-side-by-side-each-turned-its-own-way): `standTurned`
+- [shader code to soften the edges marked in a mesh’s normals](rendering-materials.md#shader-code-to-soften-the-edges-marked-in-a-meshs-normals): `wornEdgeAssign`
 - [shadows of leaves, cloth and crowds that have the shape they are drawn in](rendering-materials.md#shadows-of-leaves-cloth-and-crowds-that-have-the-shape-they-are-drawn-in): `installShadowDepth`
 - [shadows that are drawn once for what never moves](geometry-meshes.md#shadows-that-are-drawn-once-for-what-never-moves): `markStill`
 - [shadows warmed by the light the ground throws back](rendering-materials.md#shadows-warmed-by-the-light-the-ground-throws-back): `setReturnedLight`
@@ -419,6 +422,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [the box, cylinder, cone and stone that everything is put together from](geometry-builder.md#the-box-cylinder-cone-and-stone-that-everything-is-put-together-from): `createUnitShapes`
 - [the colour of the sky at the horizon, for water or haze](rendering-sky.md#the-colour-of-the-sky-at-the-horizon-for-water-or-haze): `sampleAtmosphereHorizon`
 - [the colours of bark and leaves, mottled as in life, for a tree of my own](geometry-plants.md#the-colours-of-bark-and-leaves-mottled-as-in-life-for-a-tree-of-my-own): `createPlantTints`
+- [the exposed edges of adjoining four-cornered faces](geometry-meshes.md#the-exposed-edges-of-adjoining-four-cornered-faces): `wornSides`
 - [the faces of a town of today as a mesh of their own](rendering-towns.md#the-faces-of-a-town-of-today-as-a-mesh-of-their-own): `cityMesh`
 - [the faces of one building out of a kit that holds a whole street](geometry-builder.md#the-faces-of-one-building-out-of-a-kit-that-holds-a-whole-street): `facesSince`
 - [the grain and the marks of skin, one image for everybody](rendering-materials.md#the-grain-and-the-marks-of-skin-one-image-for-everybody): `paintPersonTexturesBy`
@@ -436,6 +440,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [the lines of a palm and the nails of a hand seen close to](math-people.md#the-lines-of-a-palm-and-the-nails-of-a-hand-seen-close-to): `handChart`
 - [the mottled colour of a bare hide](geometry-animals.md#the-mottled-colour-of-a-bare-hide): `blend`
 - [the noise my sky's clouds are made of](math-textures.md#the-noise-my-skys-clouds-are-made-of): `createCloudTextures`
+- [the number of sides for a round object at a given radius and detail](geometry-meshes.md#the-number-of-sides-for-a-round-object-at-a-given-radius-and-detail): `sidesFor`
 - [the outline a belt, a rope or a cloth pulled tight makes round something](math-plane.md#the-outline-a-belt-a-rope-or-a-cloth-pulled-tight-makes-round-something): `hullOf`
 - [the outline of a window, a hatch or a badge to cut into a panel](geometry-meshes.md#the-outline-of-a-window-a-hatch-or-a-badge-to-cut-into-a-panel): `roundedOutline`
 - [the page to use less memory once a shape is on the graphics card](geometry-rooms.md#the-page-to-use-less-memory-once-a-shape-is-on-the-graphics-card): `cardOnly`
@@ -2837,7 +2842,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/land, m-r](geometry-land-m-r.md): 23 components, 0 other modules
 - [geometry/machines](geometry-machines.md): 7 components, 4 other modules
 - [geometry/maps](geometry-maps.md): 12 components, 5 other modules
-- [geometry/meshes](geometry-meshes.md): 24 components, 0 other modules
+- [geometry/meshes](geometry-meshes.md): 27 components, 0 other modules
 - [geometry/people, a-f](geometry-people-a-f.md): 40 components, 67 other modules
 - [geometry/people, s-z](geometry-people-s-z.md): 18 components, 18 other modules
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
@@ -2845,7 +2850,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/plants](geometry-plants.md): 58 components, 11 other modules
 - [geometry/premises](geometry-premises.md): 65 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 84 components, 4 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 89 components, 51 other modules
+- [geometry/props, s-z](geometry-props-s-z.md): 90 components, 51 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 67 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 38 components, 10 other modules
@@ -2895,7 +2900,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/machines](rendering-machines.md): 2 components, 0 other modules
 - [rendering/maps](rendering-maps.md): 17 components, 6 other modules
 - [rendering/marks](rendering-marks.md): 9 components, 1 other module
-- [rendering/materials](rendering-materials.md): 41 components, 18 other modules
+- [rendering/materials](rendering-materials.md): 42 components, 18 other modules
 - [rendering/measure](rendering-measure.md): 16 components, 6 other modules
 - [rendering/mirrors](rendering-mirrors.md): 9 components, 3 other modules
 - [rendering/pages](rendering-pages.md): 10 components, 3 other modules

@@ -7,7 +7,7 @@
  * import { buildPlainHouse } from 'roamwright/geometry/towns/city-plain.js';
  * import { planSkyline } from 'roamwright/geometry/towns/skyline.js';
  *
- * const walls = new CityFaces(), glass = new CityFaces();
+ * const walls = new CityFaces(), glass = new CityFaces({ panes: true });
  * for (const house of planSkyline({ seed: 2, reach: 900 })) buildPlainHouse(house, { walls, glass });
  * ```
  *
@@ -92,7 +92,7 @@ export function buildPlainHouse(spec, { walls, glass }) {
     slopesBetween(walls, [drawn(1.02), top + 0.2], [drawn(1.01), top + Math.min(5, high * 0.2)], y);
     walls.place({ ...frame, x: centre[0], z: centre[1] }, OPEN);
     walls.use(SURFACE.metal, [0.5, 0.51, 0.5], 0.4, dress.seed);
-    if (height > 160) walls.drum([0, top + high, 0], height * 0.09, [0.7, 0.15], 4, false);
+    if (height > 160) walls.drum([0, top + high, 0], height * 0.09, [0.7, 0.15], { sides: 4, capped: false });
     return;
   }
   if (dress.roofForm === 'hip') return;

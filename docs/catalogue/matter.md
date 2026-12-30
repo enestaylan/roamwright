@@ -430,6 +430,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createSimpleWater` of `rendering/water/water-simple.js`: [its smallest example](rendering-water.md#a-sheet-of-water-clear-at-its-edge-and-dark-where-it-is-deep).
 
+## A single squared stone that is not a perfect box
+
+`workedStone` of `geometry/props/worked-stone.js`: [its smallest example](geometry-props-s-z.md#a-single-squared-stone-that-is-not-a-perfect-box).
+
 ## A small plant of my own, made of blades, stalks and leaves
 
 `createPlantShape` of `geometry/plants/plant-parts.js`: [its smallest example](geometry-plants.md#a-small-plant-of-my-own-made-of-blades-stalks-and-leaves).
@@ -665,6 +669,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Doors and windows with sharp straight edges in a body of few triangles
 
 `straightCuts` of `geometry/meshes/straight-cuts.js`: [its smallest example](geometry-meshes.md#doors-and-windows-with-sharp-straight-edges-in-a-body-of-few-triangles).
+
+## Edge marks packed into the normals of a builder’s mesh
+
+`wornParts` of `geometry/meshes/worn-parts.js`: [its smallest example](geometry-meshes.md#edge-marks-packed-into-the-normals-of-a-builders-mesh).
 
 ## Fallen or stacked drums of columnar basalt
 
@@ -1086,6 +1094,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `standTurned` of `geometry/builder/city-frame.js`: [its smallest example](geometry-builder.md#several-things-of-a-towns-faces-side-by-side-each-turned-its-own-way).
 
+## Shader code to soften the edges marked in a mesh’s normals
+
+`wornEdgeAssign` of `rendering/materials/worn-edges.js`: [its smallest example](rendering-materials.md#shader-code-to-soften-the-edges-marked-in-a-meshs-normals).
+
 ## Shadows of leaves, cloth and crowds that have the shape they are drawn in
 
 `installShadowDepth` of `rendering/materials/shadow-depth.js`: [its smallest example](rendering-materials.md#shadows-of-leaves-cloth-and-crowds-that-have-the-shape-they-are-drawn-in).
@@ -1226,6 +1238,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createPlantTints` of `geometry/plants/plant-tints.js`: [its smallest example](geometry-plants.md#the-colours-of-bark-and-leaves-mottled-as-in-life-for-a-tree-of-my-own).
 
+## The exposed edges of adjoining four-cornered faces
+
+`wornSides` of `geometry/meshes/worn-sides.js`: [its smallest example](geometry-meshes.md#the-exposed-edges-of-adjoining-four-cornered-faces).
+
 ## The faces of a town of today as a mesh of their own
 
 `cityMesh` of `rendering/towns/city-mesh.js`: [its smallest example](rendering-towns.md#the-faces-of-a-town-of-today-as-a-mesh-of-their-own).
@@ -1293,6 +1309,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## The noise my sky's clouds are made of
 
 `createCloudTextures` of `math/textures/cloud-textures.js`: [its smallest example](math-textures.md#the-noise-my-skys-clouds-are-made-of).
+
+## The number of sides for a round object at a given radius and detail
+
+`sidesFor` of `geometry/meshes/round-sides.js`: [its smallest example](geometry-meshes.md#the-number-of-sides-for-a-round-object-at-a-given-radius-and-detail).
 
 ## The outline a belt, a rope or a cloth pulled tight makes round something
 

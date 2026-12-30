@@ -110,7 +110,7 @@ readBuilding(plan); // as `standClosedHouses` builds it
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { layBridge } from 'roamwright/geometry/premises/covered-bridge.js';
 
-const [faces, panes] = [new CityFaces(), new CityFaces()];
+const [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
 layBridge({ from: [0, 0], to: [0, 14], y: 4.2, wide: 2.4, high: 2.8, glazed: true }).build(faces, panes);
 ```
 
@@ -998,7 +998,7 @@ import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 
 const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] },
   around = { flights: [{ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 }], things: [{ thing: 'doorCanopy', wide: 3, places: [[6, 8, 0]] }] },
-  [faces, panes] = [new CityFaces(), new CityFaces()];
+  [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
 const { areas, flights, grades } = groundAround(plan, around); // for `layGround` and `workedHeights`
 const { solids, build, things } = layAround(readBuilding(plan), around);
 build(faces, panes);

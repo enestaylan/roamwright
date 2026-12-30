@@ -314,7 +314,7 @@ buildLogPalisade(into, { points: [[0, 0], [20, 0], [20, 15]], groundAt });
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { FERRY_HALLS, buildFerryHall } from 'roamwright/geometry/towns/ferry-hall.js';
 
-const faces = new CityFaces(), glass = new CityFaces(),
+const faces = new CityFaces(), glass = new CityFaces({ panes: true }),
   quay = { x: 0, y: 0, z: 10, ax: 1, az: 0, nx: 0, nz: 1 }; // y the water's level, the quay behind it, open water before it
 buildFerryHall(faces, glass, { ...quay, up: 1.5 }, { ...FERRY_HALLS.hall, name: 'OLD QUAY' }); // hipped tiles and wood
 buildFerryHall(faces, glass, { ...quay, x: 60, up: 1.5 }, { ...FERRY_HALLS.pavilion, name: 'NORTH PIER', length: 24 }); // a flat roof and glass
@@ -985,7 +985,7 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildPlainHouse } from 'roamwright/geometry/towns/city-plain.js';
 import { planSkyline } from 'roamwright/geometry/towns/skyline.js';
 
-const walls = new CityFaces(), glass = new CityFaces();
+const walls = new CityFaces(), glass = new CityFaces({ panes: true });
 for (const house of planSkyline({ seed: 2, reach: 900 })) buildPlainHouse(house, { walls, glass });
 ```
 
@@ -1139,7 +1139,7 @@ import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
 const walls = new CityFaces(),
   random = mulberry32(3),
   style = CITY_STYLES.apartment,
-  work = { walls, glass: new CityFaces(), style, dress: dressHouse(style, 110, random), level: 0, chance: createHash(3) };
+  work = { walls, glass: new CityFaces({ panes: true }), style, dress: dressHouse(style, 110, random), level: 0, chance: createHash(3) };
 buildBalcony(work, [0, 1.8], 4); // iron bars on two brackets
 buildBalcony(work, [3, 9], 4, { kind: 'stone', foot: 'moulding', depth: 0.9, things: { plants: 0.7 } }); // a long one, of a great house
 buildBalcony(work, [10, 12.4], 4, { kind: 'closed', foot: 'struts', things: { cooler: 1 } }); // glazed in to win a room
