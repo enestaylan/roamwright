@@ -121,11 +121,11 @@ export const flags = () =>
 
 /** Where its swallows hunt, in twos and threes, each a round of its own, as `createBirdFlock` is told each frame: round `x, y, z` of the campus, `wide` and `deep`. */
 export const SWALLOWS = [
-  [3, 39, 9, 24, 22, 5],
+  [3, 40, 9, 24, 20, 5],
   [2, 34, 14, 6, 13, 4],
-  [3, 45, 8, -8, 26, 4],
+  [3, 46, 8, -8, 22, 4],
   [2, 40, 12, -32, 18, 6],
-  [3, 27, 17, -14, 30, 5],
+  [3, 40, 20, -14, 26, 4],
 ].map(([count, x, y, z, wide, deep]) => ({ count, x: AT.x + x, y: AT.y + y, z: AT.z + z, wide, deep }));
 
 const home = ([x, z, yaw, rest, seconds]) => ({ x: x + AT.x, y: AT.y + plaza, z: z + AT.z, yaw, rest, seconds });
