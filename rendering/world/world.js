@@ -31,6 +31,7 @@ import { readDevice } from '../../runtime/device/device.js';
 import { pictureLimit } from '../../runtime/device/picture-limits.js';
 import { openedByHand } from '../../runtime/device/quality-store.js';
 import { painted } from '../../runtime/frames/frame-yield.js';
+import { pageShare } from '../../runtime/frames/frame-share.js';
 import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { cardFinishes } from '../gpu/gpu-fence.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
@@ -418,6 +419,8 @@ export async function createWorld(options = {}) {
     const ahead = createSentAhead({ renderer, scene, camera, mayGo: () => !page.measuring && !host.document?.hidden });
     undo.push(ahead.dispose);
     void firstPicture.then(ahead.start);
+    void firstPicture.then(() => (world.toCard = ahead.send));
+    void firstPicture.then(pageShare.shareOut); // from now on somebody sees a frame that comes late
     // raised by all the cores there are, and walked in with some of them left to the frame
     if (world.workers?.keepFewer)
       Promise.all([firstPicture, world.land?.farther]).then(

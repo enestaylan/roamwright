@@ -145,8 +145,9 @@ export function buildStairHead(work, pick) {
   // the rain off its top, and the cable that feeds its lamp
   walls.bar([-half + 0.12, 0.25, deep + 0.05], [-half + 0.12, high - 0.1, deep + 0.05], 0.035);
   walls.use(SURFACE.paint, DARK, 0.2);
-  walls.bar([side, 2.56, deep + 0.012], [half - 0.1, 2.56, deep + 0.012], 0.01);
-  walls.bar([half - 0.1, 0, deep + 0.012], [half - 0.1, 2.56, deep + 0.012], 0.01);
+  const cable = high - 0.14; // enters the lamp below the metal lip of the roof
+  walls.bar([side, cable, deep + 0.012], [half - 0.1, cable, deep + 0.012], 0.01);
+  walls.bar([half - 0.1, 0, deep + 0.012], [half - 0.1, cable, deep + 0.012], 0.01);
   walls.use(SURFACE.metal, STEEL, 0.6);
   walls.drum([half * 0.4, high, -deep * 0.4], 0.45, [0.11, 0.11], { sides: 8, capped: false });
   walls.drum([half * 0.4, high + 0.45, -deep * 0.4], 0.14, [0.2, 0.05], { sides: 8 });

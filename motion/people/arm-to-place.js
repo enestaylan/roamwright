@@ -12,7 +12,7 @@
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';
-import { cross, unit, joinedTurns } from '../../math/numbers/vectors.js';
+import { cross, unit } from '../../math/numbers/vectors.js';
 import { FOREARM, SHOULDERS, UPPER_ARM } from '../../geometry/bodies/figure-bones.js';
 import { gripMiddle, sidesOf } from './hand-grasp.js';
 
@@ -66,6 +66,7 @@ const BOUNDS = [
   WRIST = 4, // which of them is the wrist's bend
   ROUNDS = 60,
   STEP = 1e-4,
+  THERE = 1e-6, // radians: a round that would turn no joint by more has nothing left to do
   WEIGHTS = { place: 12, along: 1, palm: 0.6 };
 
 /**
@@ -93,16 +94,42 @@ export function turn([x, y, z]) {
  * @returns {{ at: number[], along: number[], out: number[] }} The middle of what it holds, the way that lies through the fist (forward, of a hand that
  *   hangs), and the way the back of the hand looks.
  */
-export function handOf([armX, armY, armZ, bend, wristX, twist = 0, palm = 0], side, breadth, grip = gripOf()) {
-  const upper = turn([armX, side * armY, side * armZ]),
-    lower = joinedTurns(upper, turn([bend, side * twist, 0])),
-    hand = joinedTurns(lower, turn([wristX, side * palm, 0])),
-    base = [side * breadth, SHOULDERS, 0];
-  return {
-    at: base.map((v, k) => v - UPPER_ARM * upper[1][k] - FOREARM * lower[1][k] - side * grip.in * hand[0][k] - grip.down * hand[1][k]),
-    along: hand[2],
-    out: hand[0].map(v => v * side),
-  };
+export function handOf(row, side, breadth, grip = gripOf()) {
+  handInto(_hand, row, side, breadth, grip);
+  const three = from => [_hand[from], _hand[from + 1], _hand[from + 2]];
+  return { at: three(0), along: three(3), out: three(6) };
+}
+
+// The same as nine numbers. An arm that is brought to a place asks for some hundreds of them: they are worked out in the same few arrays.
+const _hand = new Float64Array(9),
+  [_upper, _lower, _palm, _turn] = Array.from({ length: 4 }, () => new Float64Array(9)); // each the columns of a turn, one after another
+function turnInto(to, x, y, z) {
+  const [cx, sx, cy, sy, cz, sz] = [Math.cos(x), Math.sin(x), Math.cos(y), Math.sin(y), Math.cos(z), Math.sin(z)];
+  to[0] = cy * cz;
+  to[1] = cx * sz + sx * sy * cz;
+  to[2] = sx * sz - cx * sy * cz;
+  to[3] = -cy * sz;
+  to[4] = cx * cz - sx * sy * sz;
+  to[5] = sx * cz + cx * sy * sz;
+  to[6] = sy;
+  to[7] = -sx * cy;
+  to[8] = cx * cy;
+  return to;
+}
+function joinInto(to, last, before) {
+  for (let col = 0; col < 9; col += 3)
+    for (let k = 0; k < 3; k++) to[col + k] = last[k] * before[col] + last[3 + k] * before[col + 1] + last[6 + k] * before[col + 2];
+}
+function handInto(to, row, side, breadth, grip) {
+  turnInto(_upper, row[0], side * row[1], side * row[2]);
+  joinInto(_lower, _upper, turnInto(_turn, row[3], side * (row[5] ?? 0), 0));
+  joinInto(_palm, _lower, turnInto(_turn, row[4], side * (row[6] ?? 0), 0));
+  for (let k = 0; k < 3; k++) {
+    const base = k === 0 ? side * breadth : k === 1 ? SHOULDERS : 0;
+    to[k] = base - UPPER_ARM * _upper[3 + k] - FOREARM * _lower[3 + k] - side * grip.in * _palm[k] - grip.down * _palm[3 + k];
+    to[3 + k] = _palm[6 + k];
+    to[6 + k] = _palm[k] * side;
+  }
 }
 
 /**
@@ -121,34 +148,55 @@ export function handOf([armX, armY, armZ, bend, wristX, twist = 0, palm = 0], si
  * @returns {number[]} The row.
  */
 export function reachTo({ side, breadth, at, along = null, out = null, thick, ease = 0.05, wrist = 0.9 }, from) {
-  const grip = gripOf(thick);
-  let row = from.slice();
-  const missed = now => {
-    const hand = handOf(now, side, breadth, grip),
-      far = hand.at.map((v, k) => (v - at[k]) * WEIGHTS.place);
-    if (along) far.push(...hand.along.map((v, k) => (v - along[k]) * WEIGHTS.along));
-    if (out) far.push(...hand.out.map((v, k) => (v - out[k]) * WEIGHTS.palm));
-    now.forEach((v, k) => far.push((v - from[k]) * ease));
-    return far;
-  };
+  const grip = gripOf(thick),
+    joints = from.length,
+    many = 9 + joints,
+    slopes = from.map(() => new Float64Array(many));
+  let row = from.slice(),
+    now = new Float64Array(many),
+    there = new Float64Array(many);
+  // how far a row is from what is wanted, each part by its weight; its squares' sum
+  function missed(angles, to) {
+    handInto(to, angles, side, breadth, grip);
+    let sum = 0;
+    for (let k = 0; k < 3; k++) {
+      to[k] = (to[k] - at[k]) * WEIGHTS.place;
+      to[3 + k] = along ? (to[3 + k] - along[k]) * WEIGHTS.along : 0;
+      to[6 + k] = out ? (to[6 + k] - out[k]) * WEIGHTS.palm : 0;
+    }
+    for (let k = 0; k < joints; k++) to[9 + k] = (angles[k] - from[k]) * ease;
+    for (let i = 0; i < many; i++) sum += to[i] * to[i];
+    return sum;
+  }
   let damp = 1e-2,
-    now = missed(row),
-    sum = now.reduce((s, v) => s + v * v, 0);
+    sum = missed(row, now);
   for (let round = 0; round < ROUNDS; round++) {
-    const slopes = row.map((_, k) => missed(row.map((v, i) => (i === k ? v + STEP : v))).map((v, i) => (v - now[i]) / STEP)),
-      normal = slopes.map(a => slopes.map(b => a.reduce((s, v, i) => s + v * b[i], 0))),
-      right = slopes.map(a => -a.reduce((s, v, i) => s + v * now[i], 0));
+    slopes.forEach((slope, k) => {
+      const angle = row[k];
+      row[k] = angle + STEP;
+      missed(row, slope);
+      row[k] = angle;
+      for (let i = 0; i < many; i++) slope[i] = (slope[i] - now[i]) / STEP;
+    });
+    const normal = slopes.map(a => slopes.map(b => product(a, b))),
+      right = slopes.map(a => -product(a, now));
     normal.forEach((line, k) => (line[k] += damp));
     const by = solved(normal, right),
       next = row.map((v, k) => (k === WRIST ? clamp(v + by[k], -wrist, wrist) : clamp(v + by[k], ...BOUNDS[k]))),
-      there = missed(next),
-      left = there.reduce((s, v) => s + v * v, 0);
+      left = missed(next, there);
     if (left < sum) {
-      [row, now, sum] = [next, there, left];
+      [row, sum] = [next, left];
+      [now, there] = [there, now];
       damp = Math.max(1e-5, damp * 0.4);
     } else damp *= 5;
+    if (by.every(turned => Math.abs(turned) < THERE)) break;
   }
   return row;
+}
+function product(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += a[i] * b[i];
+  return sum;
 }
 
 // A small set of linear equations, by elimination.

@@ -661,7 +661,7 @@ export const around = {
     },
   ],
   parasols: [{ places: PARASOLS, y: 0, reach: 2.1, sides: 4, height: 2.35, rise: 0.5, hem: 0.2, colours: [0xe6dfca], hemColour: 0xe2dac4, pole: 'metal' }], // prettier-ignore
-  services: { pipes: 11, boxes: 0, units: 0, hoods: 0, colour: 0x4a5054 },
+  services: { pipes: 11, boxes: 0, units: 0, hoods: 0, lights: 0, stairs: 0, seed: 59, colour: 0x4a5054 },
   // the last one climbs the bank from the slate to the campus's footpath
   flights: [
     {
