@@ -16,7 +16,7 @@
 import { createNoise } from '../../math/numbers/noise.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
-import { moved, unit } from '../../math/numbers/vectors.js';
+import { mixed, moved, unit } from '../../math/numbers/vectors.js';
 import { createPlantShape, direction, limberOf, linear } from './plant-parts.js';
 
 const STEM = linear(0x5f7336),
@@ -33,6 +33,13 @@ const STEM = linear(0x5f7336),
     Object.freeze({ leaves: 0.7, parts: 0, florets: 0.5, broad: 1.25, stalks: 0.6 }),
     Object.freeze({ leaves: 0.45, parts: 0, florets: 0, broad: 1.8, stalks: 0.34 }),
   ]);
+
+// Attach leaves to the straight sections actually drawn. On long shoots the arc can clear the stalk by several centimetres.
+function onStalk(foot, bend, tip, turn, end, t) {
+  if (t >= end) return tip;
+  if (!bend) return mixed(foot, tip, t / end);
+  return t < turn ? mixed(foot, bend, t / turn) : mixed(bend, tip, (t - turn) / (end - turn));
+}
 
 // One leaf, whole or in its leaflets: a feather of pairs with one at its end, or a clover's three from one point.
 function frond(shape, spec, kept, { at, heading, size, colour, light, outward }) {
@@ -80,13 +87,16 @@ function frond(shape, spec, kept, { at, heading, size, colour, light, outward })
       p[1] -= spec.droop * length * t * t;
       return p;
     },
+    bend = point(0.5),
+    end = point(0.92),
+    joint = t => onStalk(foot, bend, end, 0.5, 0.92, t),
     pairs = Math.floor(spec.parts / 2);
-  shape.stalk([foot, point(0.5), point(0.92)], [0.0011, 0.0009, 0.0004], { colour, part, light, tint: 0.55 });
+  shape.stalk([foot, bend, end], [0.0011, 0.0009, 0.0004], { colour, part, light, tint: 0.55 });
   for (let k = 0; k < pairs; k++) {
     const t = 0.28 + (k / pairs) * 0.6;
     for (const side of [-1, 1])
       shape.leaf({
-        at: point(t),
+        at: joint(t),
         way: direction(heading + side * 0.95, Math.PI / 2 - lift * 0.6 + spec.droop * t),
         length: spec.width * size * 2.3 * (1 - Math.abs(t - 0.5) * 0.7),
         width: spec.width * size * 0.52,
@@ -98,7 +108,7 @@ function frond(shape, spec, kept, { at, heading, size, colour, light, outward })
       });
   }
   shape.leaf({
-    at: point(0.76),
+    at: joint(0.76),
     way: direction(heading, Math.PI / 2 - lift + spec.droop * 1.4),
     length: length * 0.26,
     width: spec.width * size * 0.62,
@@ -389,18 +399,20 @@ export function herbGeometry(spec, { detail = 0, seed = 5 } = {}) {
         girth = spec.girth,
         stem = spec.stem ?? STEM;
       const branches = detail === 2 ? 1 : (spec.branches ?? 1),
-        fork = branches > 1 ? 0.62 : 1;
+        fork = branches > 1 ? 0.62 : 1,
+        bend = kept.parts ? point(0.4) : null,
+        tip = point(fork);
       // a stalk is drawn a pixel wide at least, so far off thin ones would stand as bars where in truth none is made out
       if (kept.florets || girth > MADE_OUT)
-        shape.stalk(
-          kept.parts ? [foot, point(0.4), point(fork)] : [foot, point(fork)],
-          kept.parts ? [girth * 1.3, girth, girth * 0.75] : [girth * 1.3, girth * 0.8],
-          { colour: stem, tint: 0.5, light: [0.1, 0.85] },
-        );
+        shape.stalk(bend ? [foot, bend, tip] : [foot, tip], kept.parts ? [girth * 1.3, girth, girth * 0.75] : [girth * 1.3, girth * 0.8], {
+          colour: stem,
+          tint: 0.5,
+          light: [0.1, 0.85],
+        });
       if (up)
         for (let k = 0, joints = Math.ceil((up.count * kept.leaves) / up.order); k < joints; k++) {
           const t = lerp(up.from, barren ? BARREN_TOP : up.to, joints > 1 ? k / (joints - 1) : 0.5),
-            at = point(Math.min(t, fork));
+            at = onStalk(foot, bend, tip, 0.4, fork, t);
           for (let j = 0; j < up.order; j++)
             frond(shape, up, kept, {
               at,

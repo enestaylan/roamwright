@@ -91,7 +91,8 @@ test('between two lessons more go along the corridors, and to an upper storey th
       ],
     }),
     [there] = peopleIndoors(upper, [{ storey: 1, does: 'pass', many: 20, hours: [[9, 0.2], [9.8, 0.2], [9.9, 1], [10, 0.2]] }]); // prettier-ignore
-  assert.equal(there.count, 20);
+  // (by its only stair no more come than find a place to stand along it)
+  assert.ok(there.count > 4 && there.count <= 20, `${there.count} come`);
   assert.ok(there.doors.length >= 1, 'nobody can come up');
   assert.ok(Math.abs(shareAt(there.day.out, 9.5) - 0.2) < 1e-6 && Math.abs(shareAt(there.day.out, 9.9) - 1) < 1e-6);
 });
@@ -126,7 +127,8 @@ test('they stand before what is shown, run on belts, serve at a place of their o
     rests = new Set(told.stays.map(({ rest }) => rest));
   assert.equal(told.queues.length, 1);
   assert.ok(!told.manners.carries.push && !told.manners.carries.basket, 'a counter line does not give the visitors trolleys');
-  assert.deepEqual([...rests].sort(), ['look', 'make', 'run']);
+  // (those who only pass stop to talk or with a telephone, as one door is all there is)
+  assert.deepEqual([...rests].sort(), ['look', 'make', 'phone', 'run', 'talk']);
   assert.equal(told.queues.length, 1);
   for (const { rest, spots } of told.stays)
     if (rest === 'run') for (const { x, z, y } of spots) assert.ok(y > told.heightAt(x, z), 'the running belt is above the floor');
@@ -510,4 +512,22 @@ test('of the rooms of one use as many hold a lesson as the list has it', () => {
     lessons = seed => restOfHouse({ rooms }, [], { classroom: [{ does: 'lecture' }, null] }, seed).map(({ room }) => room);
   for (const seed of [0, 1, 2, 3]) assert.equal(lessons(seed).length, 6);
   assert.notDeepEqual(lessons(1).sort(), lessons(2).sort());
+});
+
+test('up a lone stair one goes somewhere: nobody makes a knot at its head', () => {
+  const building = readBuilding({
+      ...{ name: 'one stair', at: [0, 0], outline: [[0, 0], [30, 0], [30, 3], [0, 3]] },
+      storeys: [{ height: 3.2, rooms: { name: 'corridor', use: 'studyCorridor', doors: [{ at: [15, 0] }] } }],
+    }), // prettier-ignore
+    [storey] = peopleIndoors(building, [{ does: 'pass', many: 30 }], { seed: 3 }),
+    people = createPlacePeople({ ...storey, hour: 12 }),
+    [door] = storey.doors,
+    atDoor = ({ ax, az, out, home }) => out === 1 && home !== -1 && Math.hypot(ax - door.x, az - door.z) < 1.6;
+  assert.ok(storey.count > 5 && storey.count <= 30, `${storey.count} go along it`);
+  let most = 0;
+  for (let i = 0; i < 900; i++) {
+    people.update(0.1, 12);
+    if (i > 100) most = Math.max(most, people.figures.filter(atDoor).length);
+  }
+  assert.ok(most <= 6, `${most} at the door at once`);
 });
