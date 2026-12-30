@@ -19,7 +19,7 @@ export const LOWER_WALL = retainingWall({
   blend: 14,
   pitch: 0.91,
   lift: 2.55,
-  colour: 0xcac4b6,
+  colour: 0xe4dece,
   wear: 0.84,
   seed: 48,
   rail: { colour: 0x676859, high: 1.05 },
@@ -46,13 +46,14 @@ const high = read('317,-185 350,-179 382,-157 370,-127 334,-112 309,-140'),
 
 /** Unwatered ground up to the lip and over the cut. */
 export const LOWER_COVER = {
-  points: CLEARING,
-  soft: 7,
+  // Leave a margin of litter under the trees so the straw fades before the edge of the wood.
+  points: read('248,-131 273,-144 294,-175 322,-181 348,-178 370,-161 353,-145 370,-131 347,-114 331,-90 306,-97 280,-89 261,-108'),
+  soft: 14,
   dry: 0.98,
   damp: 0,
   stony: 0.28,
   worn: 0.34,
-  tones: { grass: 0x7d794d, straw: 0xa48f6c, earth: 0x988060, stones: 0xb2a58e },
+  tones: { grass: 0x7d794d, straw: 0x8f835f, earth: 0x8a795f, stones: 0xb2a58e },
 };
 
 /** Rough grass along the outside of the turn. */

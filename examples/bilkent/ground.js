@@ -46,7 +46,7 @@ import { RESEARCH } from './data/research.js';
 import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
-import { LOWER_COVER, LOWER_GRASS, LOWER_WALL } from './around/lower-bank.js';
+import { CLEARING, LOWER_COVER, LOWER_GRASS, LOWER_WALL } from './around/lower-bank.js';
 import { HILL_COVER, HILL_GRASS, HILL_TRACKS } from './around/east-hill.js';
 import { GARDEN_TRACKS } from './around/market-bank.js';
 import { coveredGround, quarterCover } from './lojmans/cover.js';
@@ -177,7 +177,7 @@ const CELL = 2, // metres between the points at which the land's height is held
 const fromSquare = line => Math.hypot(line[line.length >> 1][0] + 30, line[line.length >> 1][1] - 60); // metres from the middle of the campus to that of a line
 const LEAF_BED = { grass: 0x606646 };
 // Both grids sample the same soil where a slope crosses their common edge.
-const banks = [...quarterCover(), ...HILL_COVER, LOWER_COVER];
+const banks = [...quarterCover(), ...HILL_COVER, { points: CLEARING, soft: 3, dry: 0.3, tones: LEAF_BED }, LOWER_COVER];
 // Inside the bend between 1609 and 1610 the pines stand over pale needles, with only a little rough grass at the verge.
 const grassOfCampus = () =>
   createNaturalCover({
@@ -411,7 +411,7 @@ export function campusGround(plans) {
       })),
       ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
       ...DRY_GROUND.map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
-      { ...STEPPE, points: LOWER_COVER.points },
+      { ...STEPPE, points: CLEARING },
       coveredGround(),
       ...slope.areas,
       ...school.areas,
