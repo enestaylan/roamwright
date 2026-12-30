@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Ray, Vector3 } from 'three';
+import { SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { beamsAlong } from '../geometry/ground/area-edges.js';
 import { basinArea, roundOutline } from '../geometry/ground/basin.js';
 import { gradeWays } from '../geometry/ground/graded-ways.js';
@@ -293,7 +294,7 @@ test('a kerb stops where another way of its kind runs in', () => {
   for (const { faces } of ground.tiles()) {
     const { position, kind, normal, faces: count } = faces.parts();
     for (let f = 0; f < count; f++)
-      if (kind[f * 16] === 9 && normal[f * 16 + 1] > 100)
+      if (kind[f * 16] % SURFACES === SURFACE.granite && normal[f * 16 + 1] > 100)
         tops.push([0, 1, 2, 3].map(k => [position[(f * 4 + k) * 3], position[(f * 4 + k) * 3 + 2]]));
   }
   const bars = tops.filter(top => top.every(([x, z]) => Math.abs(x) < 1.9 && z > 2.5 && z < 3.1));

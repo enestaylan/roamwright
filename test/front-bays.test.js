@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { buildFront } from '../geometry/premises/front-faces.js';
 import { FRONT_DEFAULTS, planFront, windowsOfBays } from '../geometry/premises/front-plan.js';
 
@@ -69,7 +69,10 @@ test('sheets go on in line from a wall over its piers, bands and crown', () => {
     );
     const { kind } = faces.parts(),
       seeds = new Map();
-    for (let i = 0; i < kind.length; i += 4) seeds.set(kind[i], (seeds.get(kind[i]) ?? new Set()).add(kind[i + 1]));
+    for (let i = 0; i < kind.length; i += 4) {
+      const surface = kind[i] % SURFACES;
+      seeds.set(surface, (seeds.get(surface) ?? new Set()).add(kind[i + 1]));
+    }
     return seeds;
   };
   const sheets = { surface: 'cladding', seed: 105 },

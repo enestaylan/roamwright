@@ -187,7 +187,7 @@ export default {
                   { thing: 'pottedPlant', wide: 0.5, places: [[0.4, 5.6, 0]] },
                   { thing: 'umbrellaStand', places: [[0.3, 2.4, 0]] },
                   { thing: 'noticeBoard', wide: 1.8, y: 0.95, texts: ['BU AKŞAM\n20.00', 'Piyano resitali', 'Salon alt kattadır'], places: [[2.6, 6.55, NORTH]] }, // prettier-ignore
-                  { thing: 'framedPicture', wide: 0.7, high: 0.9, y: 1.6, places: [[2.9, -2.85, 0]] },
+                  { thing: 'framedPicture', wide: 0.7, high: 0.9, y: 1.6, places: [[1.6, -2.85, 0]] },
                   { thing: 'sofa', cloth: 0x4b4f55, places: [[2.6, 5.9, NORTH]] },
                 ],
                 doors: [
