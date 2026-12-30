@@ -8,10 +8,13 @@ import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
+import { groundBearing, standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 import { GUARD_RAIL } from './data/dry-ground.js';
 import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
+import { WALK_POSTS, WALK_COVER, WALK_DRAINS, WALK_FOOT } from './data/promenade.js';
 import { POINTS, WATERS } from './data/map.js';
 import { GREEN_ROUNDED, buildGreenThings } from './green/things.js';
 import { BOWL_FLOWERS, DRUM } from './data/planting.js';
@@ -62,19 +65,19 @@ const STANDING = [
   // Clusters over the barberry between FB and FC (south-middle/56).
   { kind: 'globe', globes: 4, colour: CAST, up: 3.45, round: 0.19, at: '56.2,341 71.4,341' },
   // the promenade's and the approaches'
-  { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 -45,428' },
+  { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: `${WALK_POSTS} -5.2,-34 -5.4,-52 7,-34 8,-52 -8.2,172 -8.6,196 -9.6,222 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 -45,428` },
   { kind: 'bowl', up: 3.9, round: 0.3, deep: 0.4, flutes: 12, colour: CAST, at: BOWLS },
   { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: BURNERS },
   // by the bridge of EE, across the road from it, and before the porch of EB
   { kind: 'globe', colour: CAST, at: '121,-339.4 121,-322.6 107.4,-316 104.6,-326 36.6,-293.4 29.4,-281.6' },
-  { kind: 'planter', poles: 2, balls: 3, colour: TRAVERTINE, solid: [1.7, 0.8, 1.1], at: '-45.3,52.6 -16.6,53.4' },
+  { kind: 'planter', poles: 2, balls: 3, colour: TRAVERTINE, solid: [1.7, 0.8, 1.1], at: '-45.3,53.6 -16.6,53.4' },
   { kind: 'postBin', scale: BIN_SCALE, to: 'pool', at: '-48.2,31.4 -41.2,43.6 -21,43.4 -48.6,45.4 -35.2,73.8 -29.8,88 -13.2,194.6 -36.2,2.6' },
   { kind: 'noticeBoard', to: [-40, 22], papers: 18, at: '-51.2,19.4' },
   { kind: 'noticeBoard', to: [-20, 70], papers: 13, wide: 1.2, at: '-13.6,62.6' },
   { kind: 'pillar', posters: 16, at: '-12.2,17.6', solid: [0.6, 0.6, 3] },
   { kind: 'bicycles', parked: 0.55, colour: 0x2f5f46, at: '-12.6,22.6 -51.4,38.6 119,-309.2 121.6,-309.2' },
   { kind: 'bollard', at: '-46,12.6 -43,12.5 -18,12.2 -15,12.2' },
-  { kind: 'hydrant', at: '-52.2,49.4' },
+  { kind: 'hydrant', at: '-52.6,49.4' },
   { kind: 'cabinet', to: [-30, 30], at: '-8.8,47.6' },
   // Beside the uphill bus shelter, facing the two lanes below the Engineering crossing.
   { kind: 'crossingSign', at: '2.4,-230.8', to: [-6,-224], wide: 0.66, foot: 1.74, plate: 0x253fff, solid: [0.05,0.05,2.4] },
@@ -146,21 +149,21 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
     });
   }
   let count = 0;
-  const pickOf = () => (++count * 0.618) % 1;
+  const pickOf = () => (++count * 0.618) % 1,
+    bearing = groundBearing({ heightAt: groundAt, reach: 0.8 }), // a step off the edge of a terrace
+    stand = row => standFitting(faces, bearing(row) ?? row, { heightAt: groundAt });
   for (const { kind, at, to, solid, ...words } of STANDING)
     for (const [x, z] of readMapLine(at)) {
-      const y = groundAt(x, z);
-      buildFitting(faces, { ...words, kind, x, y, z, pick: pickOf(), ...(Array.isArray(to) ? facing(x, z, to) : toPool(x, z)), ...(kind === 'planter' && { ax: 1, az: 0 }) }); // prettier-ignore
+      const { y } = stand({ ...words, kind, x, z, pick: pickOf(), ...(Array.isArray(to) ? facing(x, z, to) : toPool(x, z)), ...(kind === 'planter' && { ax: 1, az: 0 }) }); // prettier-ignore
       if (kind === 'globe' || kind === 'bowl') lamps.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
       if (!solid) continue;
       const [wide, deep, high] = solid;
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
   solids.push(...guardRail(faces, { ...GUARD_RAIL, heightAt: groundAt }).solids);
-  for (const boom of BOOMS) buildFitting(faces, { ...boom, kind: 'boom', y: groundAt(boom.x, boom.z), pick: pickOf() });
+  for (const boom of BOOMS) stand({ ...boom, kind: 'boom', pick: pickOf() });
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
-  for (const { x, z, looks } of BENCHES)
-    buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
+  for (const { x, z, looks } of BENCHES) stand({ kind: 'bench', x, z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
   lamps.push(...buildGreenThings(faces, groundAt));
   return { lamps, junctions, solids };
 }
@@ -190,11 +193,14 @@ export function thingsInPaving() {
     patch(-33.6, 60.2, 3.1, 0.8, 0x8f8a84, terrace),
     ...slotDrain(readMapLine('-52.9,26.6 -46,27 -45.9,27'), { y: square + 0.002 }),
     ...slotDrain(readMapLine('-53.4,56.7 -12.6,57.2'), { y: terrace, transverse: true, width: 0.4 }),
-    // On the landings, just clear of the treads. The covers follow the fall of the paving.
-    ...slotDrain(readMapLine('-29.35,193.65 -21.85,194.01'), { transverse: true, width: 0.32 }),
-    ...slotDrain(readMapLine('-30.35,218.65 -22.45,219.03'), { transverse: true, width: 0.32 }),
-    ...slotDrain(readMapLine('-31.3,245.3 -23.35,245.68'), { transverse: true, width: 0.32 }),
-    ...slotDrain(readMapLine('-32.3,68.4 -33.2,94.6'), { y: walk + 0.002, width: 0.36 }),
+    ...WALK_DRAINS.flatMap(line => slotDrain(readMapLine(line), WALK_COVER)),
+    ...readMapLine(WALK_POSTS).map(([x, z]) => ({
+      ...WALK_FOOT.finish,
+      points: rectangleCorners(x, z, WALK_FOOT.side, WALK_FOOT.side, 0),
+    })),
+    // The channel has open water down the middle. A single cast cover sits beyond its head (108).
+    ...slotDrain(readMapLine('-33.64,92.4 -32.96,92.43'), { y: walk, transverse: true, width: 0.72 }),
+    ...slotDrain(readMapLine('-17.35,121.8 -16.4,142.3'), { width: 0.23 }),
     ...ironCover(-39.7, 18.1, { y: square + 0.003 }),
     ...ironCover(-18.6, 22.8, { y: square + 0.003, round: 0.3 }),
     ...ironCover(-26.2, 17.2, { y: square + 0.003, square: true, round: 0.22, turn: 0.05 }),
