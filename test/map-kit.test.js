@@ -356,6 +356,17 @@ test('a distant sight has a bearing on each map, picked on the large one at the 
     );
     assert.ok(labels.includes('Ridge'));
     if (mini) assert.equal(hits.length, 0);
-    else assert.ok(hits.some(({ x, y, loc }) => x > 175 && x < 200 && y === 100 && loc === ridge));
+    else assert.ok(hits.some(({ x, y, loc }) => x > 125 && x <= 145 && y === 100 && loc === ridge));
+  }
+  // The same view on a dense phone display, with a bearing across the third zoom button.
+  for (const u of [1, 3]) {
+    ridge.sight = [3000, 240, -500];
+    hits.length = 0;
+    paintLandSheet(pen, { land, x0: -380, z0: -167, k: u, w: 760 * u, h: 334 * u, u }, { layers: { landmarks: true }, hits });
+    assert.equal(hits.length, 2);
+    for (const mark of hits) assert.ok(mark.x <= 710 * u || mark.y >= 134 * u);
+    const [arrow] = hits;
+    assert.ok(arrow.x >= 690 * u);
+    assert.ok(Math.abs((arrow.y - 167 * u) * 6 + (arrow.x - 380 * u)) < 1e-6);
   }
 });

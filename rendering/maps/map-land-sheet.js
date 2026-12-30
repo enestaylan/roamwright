@@ -22,6 +22,7 @@ import { keepOffPick, paintMapPick, paintMapVisitor } from './map-signs.js';
 
 const MINI_NAMED = 0.72; // of the mini-map's radius: a name further out would be cut by its rim
 const INK = '#f3ecd9';
+const ZOOM_BOX = { width: 50, height: 134 }; // three buttons at the top right, in CSS pixels
 const BEARING = { inset: 15, arrow: 5, name: 11, small: 9, gap: 10 }; // CSS pixels, inside the rim
 const SMALL_NAME = 11.5; // the height of a district's and a landmark's name, in the sheet's units
 
@@ -203,8 +204,14 @@ function paintBearings(context, places, sheet, names, hits, ink, placeOpen) {
       dy = sheet.Z(loc.sight[2]) - cy,
       distance = Math.hypot(dx, dy),
       extent = round ? distance / (cx - margin) : Math.max(Math.abs(dx) / (cx - margin), Math.abs(dy) / (cy - margin)),
-      x = cx + dx / Math.max(1, extent),
-      y = cy + dy / Math.max(1, extent);
+      left = width - (ZOOM_BOX.width + BEARING.gap) * u,
+      below = (ZOOM_BOX.height + BEARING.gap) * u;
+    let fraction = 1 / Math.max(1, extent);
+    // Stop on the same ray where it enters the corner reserved for the controls.
+    if (!round && dx > 0 && cx + dx * fraction > left && cy + dy * fraction < below)
+      fraction = Math.max(0, (left - cx) / dx, dy < 0 ? (below - cy) / dy : 0);
+    const x = cx + dx * fraction,
+      y = cy + dy * fraction;
     const label = names.beside(loc.name, x, y, (round ? BEARING.small : BEARING.name) * u, { gap: BEARING.gap, italic: true });
     if (!label) continue;
     context.save();
@@ -480,7 +487,8 @@ export function paintLandSheet(context, view, options) {
     if (miniNames) paintMiniPlaces(context, land.locations.filter(placeOpen), sheet, { width, drawGlyph, font });
     return;
   }
-  const names = createMapLabelSet(context, width, height, u, { font, ink: colours.name, halo: colours.halo ?? undefined }),
+  const reserved = [[width - ZOOM_BOX.width * u, 0, width, ZOOM_BOX.height * u]],
+    names = createMapLabelSet(context, width, height, u, { font, ink: colours.name, halo: colours.halo ?? undefined, reserved }),
     zoom = ((k / u) * land.size) / SHEET_CSS, // the zoom this scale would be on a sheet of the usual size
     clusters = layers.scenes
       ? clusterMapPoints(
