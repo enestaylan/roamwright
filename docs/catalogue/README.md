@@ -1142,6 +1142,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a stand of fruit and vegetables, a bed of ice with fish, a pile of goods on a pallet](geometry-props-g-l.md#a-stand-of-fruit-and-vegetables-a-bed-of-ice-with-fish-a-pile-of-goods-on-a-pallet): `layGoods`
 - [a stand of steps to sit on and look out from: glowing glass, boards or stone](geometry-towns-s-z.md#a-stand-of-steps-to-sit-on-and-look-out-from-glowing-glass-boards-or-stone): `stepStand`
 - [a statue, a scarecrow, a doll or a body broken in pieces on the ground](geometry-people-a-f.md#a-statue-a-scarecrow-a-doll-or-a-body-broken-in-pieces-on-the-ground): `breakBody`
+- [a steel arch with lettering between piers, a word round a circle, a polygonal badge with a round hole](geometry-props-a-f.md#a-steel-arch-with-lettering-between-piers-a-word-round-a-circle-a-polygonal-badge-with-a-round-hole): `archFrame`
 - [a stone bridge of one arch over a stream or a gorge](geometry-towns-a-f.md#a-stone-bridge-of-one-arch-over-a-stream-or-a-gorge): `buildStoneBridge`
 - [a storey parted into rooms by a few lines](geometry-premises.md#a-storey-parted-into-rooms-by-a-few-lines): `cutRooms`
 - [a storm's cloud that closes over the whole sky and opens again](rendering-sky.md#a-storms-cloud-that-closes-over-the-whole-sky-and-opens-again): `createCloudLid`
@@ -2884,7 +2885,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
 - [geometry/premises](geometry-premises.md): 75 components, 10 other modules
-- [geometry/props, a-f](geometry-props-a-f.md): 88 components, 3 other modules
+- [geometry/props, a-f](geometry-props-a-f.md): 89 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 91 components, 53 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 71 components, 9 other modules

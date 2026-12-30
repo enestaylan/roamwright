@@ -2446,6 +2446,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `breakBody` of `geometry/people/broken-body.js`: [its smallest example](geometry-people-a-f.md#a-statue-a-scarecrow-a-doll-or-a-body-broken-in-pieces-on-the-ground).
 
+## A steel arch with lettering between piers, a word round a circle, a polygonal badge with a round hole
+
+`archFrame` of `geometry/props/arch-sign.js`: [its smallest example](geometry-props-a-f.md#a-steel-arch-with-lettering-between-piers-a-word-round-a-circle-a-polygonal-badge-with-a-round-hole).
+
 ## A stone bridge of one arch over a stream or a gorge
 
 `buildStoneBridge` of `geometry/towns/bridge-masonry.js`: [its smallest example](geometry-towns-a-f.md#a-stone-bridge-of-one-arch-over-a-stream-or-a-gorge).

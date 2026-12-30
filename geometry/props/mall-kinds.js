@@ -4,6 +4,7 @@
  * @level whole
  * @module
  */
+import { archFrame, archSize, piercedBadge, radialLetters } from './arch-sign.js';
 import { archingLeaves } from './house-plant.js';
 import { lanternBody } from './light-parts.js';
 import { castPost, forkedLamp, litBox, waterRun } from './mall-street-parts.js';
@@ -17,6 +18,20 @@ const letters = (on, more) => ({ part: letterRow, on, text: 'A', stroke: 0.2, ou
  * @type {Object<string, { title: string, usual?: object, hangs?: boolean, bars?: boolean, barsBy?: string | string[], takesRoom?: Function, flame?: object, recipe: object }>}
  */
 export const MALL = {
+  archSign: {
+    title: 'Name on a steel arch',
+    takesRoom: options => {
+      const { wide, high, deep } = archSize(options);
+      return {
+        wide,
+        high,
+        deep: deep + Math.max(options.name?.out ?? options.out ?? 0.06, options.badge?.thick ?? options.thick ?? 0.045),
+        back: 0,
+      };
+    },
+    bars: false,
+    recipe: { frame: { part: archFrame }, name: { part: radialLetters, on: 'frame.name' }, badge: { part: piercedBadge, on: 'frame.hub' } },
+  },
   gableCanopy: {
     title: 'Glass gable over an entrance',
     takesRoom: ({ wide = 14, deep = 6, eaves = 8, rise = 2.6 }) => ({ wide, deep, high: eaves + rise, back: 0 }),

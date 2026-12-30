@@ -666,6 +666,23 @@ import { beastSkull } from 'roamwright/geometry/props/bone-parts.js';
 beastSkull(into, { long: 0.5, horns: 0.35 });
 ```
 
+## A steel arch with lettering between piers, a word round a circle, a polygonal badge with a round hole
+
+`archFrame` of `geometry/props/arch-sign.js` ([Parts](part.md)). A sign hung between two piers. The spring of its arch carries a badge. Two curved rails carry the name, each letter standing upright on its own radius. Its foot is the lowest point of the middle hoop, its back at z = 0.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { archFrame, radialLetters, piercedBadge } from 'roamwright/geometry/props/arch-sign.js';
+
+buildThing(new GeometryBuilder(), 'archSign', { text: 'GARDENS' });
+buildThing(new GeometryBuilder(), 'archSign', { wide: 12, text: 'HALL', badge: { sides: 4 }, bays: 10 });
+const into = new GeometryBuilder();
+const { name, hub } = archFrame(into, { wide: 6, deep: 0.24 });
+radialLetters(into, { at: name.at, fits: name, text: 'PIER' });
+piercedBadge(into, { at: hub.at, fits: hub, sides: 6 });
+```
+
 ## A sword or a knife of my own, with its hilt and the sheath that fits it
 
 `bladeKind` of `geometry/props/blade-kind.js` ([Parts](part.md)). A kind of blade of one's own, for a tool or a weapon: its measures and its hilt, and the sheath that fits it.
