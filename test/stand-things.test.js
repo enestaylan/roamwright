@@ -4,6 +4,7 @@ import { standTurned } from '../geometry/builder/city-frame.js';
 import { softBox } from '../geometry/builder/city-soft.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { buildClubStand } from '../geometry/towns/club-stand.js';
+import { boxesOf, roundPlacesOf } from '../geometry/towns/fitting-room.js';
 import { BICYCLES, PARKED_CYCLES, atCycleLock, layBicycle } from '../geometry/towns/parked-cycles.js';
 import { layPrint } from '../geometry/towns/printed-face.js';
 import { SERVICE_THINGS } from '../geometry/towns/service-things.js';
@@ -113,4 +114,25 @@ test('the outer lock reserves a bicycle even in an otherwise empty rack, with it
         ),
       );
   }
+});
+
+test('a bicycle rack keeps both wheels clear of walkers and leaves room to unlock the last bicycle', () => {
+  for (const count of [1, 3, 4, 5, 8])
+    for (const apart of [0.85, 1.2]) {
+      const row = { kind: 'bicycles', x: 7, z: 4, ax: 0.8, az: -0.6, count, apart, lock: true },
+        rider = atCycleLock(row),
+        blocks = roundPlacesOf(row),
+        [a, , , b] = boxesOf(row)[0].points;
+      assert.ok(Math.abs(Math.hypot(a[0] - b[0], a[1] - b[1]) - ((count - 1) * apart + 0.85)) < 1e-6);
+      assert.ok(blocks.every(({ x, z, r }) => Math.hypot(x - rider.x, z - rider.z) > r));
+      for (const side of [-1, 1]) {
+        const along = ((count - 1) * apart) / 2,
+          wheel = 0.65 * side;
+        assert.ok(
+          blocks.some(
+            ({ x, z, r }) => Math.hypot(x - row.x - along * row.ax + wheel * row.az, z - row.z - along * row.az - wheel * row.ax) < r,
+          ),
+        );
+      }
+    }
 });

@@ -14,12 +14,13 @@
  * @need people who walk round the carts, stands, bicycles and cabinets of a street
  * @module
  */
+import { bicycleStands } from './parked-cycles.js';
 import { cabinetSize } from './service-things.js';
 import { planClubStand } from './club-stand.js';
 import { RECYCLED } from './kind-things.js';
 
 const POST = 0.2, // half the ground of a post with its foot
-  STAND = 0.85; // metres from hoop to hoop
+  STAND = 0.85; // breadth of a hoop with a bicycle each side, metres
 
 const known =
   (wide, before, behind, high) =>
@@ -35,7 +36,6 @@ const ROOM = {
   cart: known(1.9, 0.5, 0.5, 2),
   featherFlag: () => ({ wide: 0.8, before: 0.4, behind: 0.4, high: 3 }),
   postNotice: () => ({ wide: 0.4, before: POST, behind: POST, high: 1.6 }),
-  bicycles: ({ count = 4 }) => ({ wide: count * STAND, before: 0.9, behind: 0.9, high: 1 }),
   bicycle: () => ({ wide: 1.6, before: 0.3, behind: 0.3, high: 1 }),
   kickScooters: ({ count = 3 }) => ({ wide: count * 0.56, before: 0.6, behind: 0.6, high: 1.1 }),
   scooters: ({ count = 2 }) => ({ wide: count * 0.75, before: 0.9, behind: 0.9, high: 1.1 }),
@@ -69,6 +69,10 @@ function partsOf(row) {
     const { tables = 1, size: [long, deep] = [1.6, 0.7] } = row.stand;
     return [{ at: [0, 0], wide: tables * (long + 0.04), deep, high: 0.8 }];
   }
+  if (row.kind === 'bicycles') {
+    const hoops = bicycleStands(row);
+    return hoops.length ? [{ at: [0, 0], wide: hoops.at(-1) - hoops[0] + STAND, deep: 1.8, high: 1 }] : [];
+  }
   const room = ROOM[row.kind]?.(row);
   return room ? [{ at: [0, (room.before - room.behind) / 2], wide: room.wide, deep: room.before + room.behind, high: room.high }] : [];
 }
@@ -95,10 +99,17 @@ export const boxesOf = row =>
 export function roundPlacesOf(row, free = 0.12) {
   if (row.kind === 'clubStand') return planClubStand(row.stand, { ...row, turn: Math.atan2(-(row.az ?? 0), row.ax ?? 1) }).blocks;
   return partsOf(row).flatMap(({ at: [along, out], wide, deep }) => {
-    const count = Math.max(1, Math.ceil(wide / Math.max(1, deep)));
-    return Array.from({ length: count }, (_, i) => {
-      const [x, z] = pointOf(row, along + ((i + 0.5) / count - 0.5) * wide, out);
-      return { x, z, r: Math.hypot(wide / count, deep) * 0.46 + free };
+    // One circle across both wheels reaches beyond the end of the rack into the rider at the lock.
+    const rows = row.kind === 'bicycles' ? 2 : 1,
+      depth = deep / rows,
+      count = Math.max(1, Math.ceil(wide / Math.max(1, depth)));
+    return Array.from({ length: count * rows }, (_, i) => {
+      const [x, z] = pointOf(
+        row,
+        along + (((i % count) + 0.5) / count - 0.5) * wide,
+        out + (Math.floor(i / count) - (rows - 1) / 2) * depth,
+      );
+      return { x, z, r: Math.hypot(wide / count, depth) * 0.46 + free };
     });
   });
 }
