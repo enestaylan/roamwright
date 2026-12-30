@@ -6,6 +6,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { floorOnSlope, houseBody } from 'roamwright/geometry/premises/house-body.js';
 import { stepFloors } from 'roamwright/geometry/towns/house-fittings.js';
 import { HOUSES } from './data/houses.js';
+import { DORMITORIES } from './dorms/index.js';
 import { RESEARCH } from './data/research.js';
 import { schoolPlans } from './lojmans/school.js';
 import { slopePlans } from './lojmans/slope.js';
@@ -255,10 +256,14 @@ export const doorSteps = () => plainOnes().flatMap(({ fittings = [] }) => fittin
  * @returns {object[]}
  */
 export const closedPlans = open => [
-  ...[...HOUSES.filter(({ file, onSlope, ofSchool }) => !open.includes(file) && !onSlope && !ofSchool), ...STAFF_HOUSES].map(
-    house => RESEARCH[house.file] ?? closedBody(house, bareLand),
-  ),
+  ...[
+    ...HOUSES.filter(
+      ({ file, name, onSlope, ofSchool }) => !open.includes(file) && !onSlope && !ofSchool && !DORMITORIES.some(plan => plan.name === name),
+    ),
+    ...STAFF_HOUSES,
+  ].map(house => RESEARCH[house.file] ?? closedBody(house, bareLand)),
   ...slopePlans(bareLand),
   ...schoolPlans(bareLand),
+  ...DORMITORIES,
   ...plainOnes(),
 ];

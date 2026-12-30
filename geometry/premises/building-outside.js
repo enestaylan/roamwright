@@ -16,14 +16,15 @@
  * @need the outside of a building whose rooms are walked into
  * @module
  */
-import { CityFaces, OPEN_SKY, ROOM, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { CityFaces, OPEN_SKY, ROOM, SURFACE, stuffSeed, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { addPane } from '../towns/city-window.js';
-import { cleanOutline, convexParts, cutBy } from '../../math/plane/polygon-cut.js';
+import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { FRONT_DEFAULTS } from './front-plan.js';
 import { gabledRoof } from './gabled-roof.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
+import { layBarrelRoof } from './barrel-roof.js';
 import { openTop } from './building-solids.js';
 import { layFlight } from '../ground/outdoor-flight.js';
 import { laidFloor } from './floor-stripes.js';
@@ -32,6 +33,7 @@ import { buildFront } from './front-faces.js';
 import { buildHallLanternOutside } from './hall-lantern.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
 import { lay } from './level-faces.js';
+import { layRoofHouses } from './roof-houses.js';
 import { higherThan } from './houses-beside.js';
 import { EDGE, buildChimneys, pitchRoof, roofBehind, standsOverRoof } from './pitched-roof.js';
 import { buildLanternOutside } from './roof-lantern.js';
@@ -47,7 +49,8 @@ const FELT = 0x77736b,
   GATHER = /hall|refectory|servery|kitchen|gym|studio|theatre|library/i, // uses of rooms full of light while the house is open
   UNDERSIDE = Object.freeze({ surface: 'render', colour: 0xd9d5ca, wear: 0.3 }); // of a storey that stands out over the one below
 
-const use = (faces, { surface = 'felt', colour = FELT, wear = 0.4, seed = 9 }) => faces.use(SURFACE[surface], C(colour), wear, seed);
+const use = (faces, { surface = 'felt', colour = FELT, wear = 0.4, seed = 9, slab }) =>
+  faces.use(SURFACE[surface], C(colour), wear, stuffSeed({ surface, slab }, seed));
 
 // What a pane shows of the room behind it: that of its front's own word, else by the room's use and size.
 function shownBy(told, rooms) {
@@ -60,17 +63,19 @@ function shownBy(told, rooms) {
  * Builds it.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building With `grounded`, each wing has a footing at its own lowest floor. Of it are read `fronts`, `storeys`, `walls`, `rooms`, `roof` and `base`, how deep it goes down.
+ * @param {object} [o]
+ * @param {boolean} [o.closed=false] All windows keep their painted panes. Omit the hidden faces of their frames.
  * @returns {{ faces: CityFaces, painted: CityFaces, panes: { cells: number[], isDoor: boolean, first: number }[], lids: { cell: number, faces: CityFaces }[] }} In the plan's frame. `painted` has one face for each of
  *   `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door
  *   or in the open side of a gallery and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
  */
-export function buildOutside(building) {
+export function buildOutside(building, { closed = false } = {}) {
   const { fronts, storeys, walls, rooms, roof, base, grounded, beside } = building,
     faces = new CityFaces(),
     painted = new CityFaces({ panes: true }),
     panes = [],
     last = storeys.length - 1,
-    isPitched = ['pitched', 'gabled'].includes(roof.kind),
+    { hasPitches } = roof,
     isSloped = roof.kind === 'sloped',
     // a wall ends at the underside of the slope over it
     underRoof = (x, z) => {
@@ -88,12 +93,14 @@ export function buildOutside(building) {
       own = walls.filter(wall => wall.front === front),
       isTop = front.storeys.includes(last),
       raised = raisedWalls(roof, front),
-      isUnder = ((isPitched || isSloped) && isTop && !(roof.kind === 'pitched' && standsOverRoof(front))) || raised.length > 0;
+      isUnder =
+        (isTop && !roof.parapet && (hasPitches || isSloped) && !(roof.kind === 'pitched' && standsOverRoof(front))) || raised.length > 0;
     buildFront(faces, front, {
       fronts,
+      closed,
       foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
       crowned: !isUnder,
-      pierTop: isUnder && isPitched ? storeys[last].y + storeys[last].height - roof.slope * roof.eave - EDGE : undefined,
+      pierTop: isUnder && hasPitches ? storeys[last].y + storeys[last].height - roof.eave * (roof.kind === 'pitched' ? roof.slope : 0.5) - EDGE : undefined, // prettier-ignore
       painted,
     });
     for (let first = paneBegins; first < painted.faces; first++) panes.push({ cells: [], isDoor: false, first }); // of balconies glazed in
@@ -192,14 +199,25 @@ export function buildOutside(building) {
     const top = storey.y + storey.height,
       below = storeys[i - 1],
       lights = roofLightsOver(storey);
-    const isCovered = i === last && roof.kind === 'pitched' ? roofBehind(fronts.filter(front => front.storeys.includes(last))) : null,
-      pitches = i === last && isPitched ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
-    if (pitches.length && roof.kind === 'gabled') {
-      gabledRoof(faces, cleanOutline(storey.outline), { top, roof: { ...roof, gable: { ...fronts[0].words.wall, ...roof.gable } } });
-      faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
-    } else
-      for (const piece of pitches)
-        pitchRoof(faces, piece, { top, roof, within: storey.outline, isCovered, beside: higherThan(beside, top) });
+    const pitches = i === last && hasPitches ? roof.parts : [],
+      pitched = pitches.length && roof.kind === 'pitched',
+      isCovered = pitched ? roofBehind(fronts.filter(front => front.storeys.includes(last))) : null,
+      neighbours = pitched ? higherThan(beside, top) : null;
+    for (const piece of pitches) {
+      if (pitched) pitchRoof(faces, piece, { top, roof, within: storey.outline, isCovered, beside: neighbours });
+      else if (roof.kind === 'gabled') {
+        gabledRoof(faces, piece, { top, roof: { ...roof, gable: { ...fronts[0].words.wall, ...roof.gable } } });
+      } else {
+        const { surface = 'render', colour = UNDERSIDE.colour, wear = 0.3, slab } = roof.ends ?? {};
+        use(faces, roof);
+        layBarrelRoof(faces, piece, {
+          ...roof,
+          top,
+          ends: { surface: SURFACE[surface], colour: C(colour), wear, seed: stuffSeed({ surface, slab }) },
+        });
+      }
+    }
+    if (pitches.length) faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
     if (pitches.length && roof.chimneys && roof.kind === 'pitched') buildChimneys(faces, { top, roof, pieces: pitches });
     // flat felt over the rest, but where a room says its ceiling is open
     use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
@@ -224,5 +242,6 @@ export function buildOutside(building) {
       for (const piece of out) lay(faces, piece, () => storey.y - SLAB, -1);
     }
   });
+  if (roof.houses?.length) layRoofHouses(faces, roof.houses, { top: building.top, wall: fronts[0]?.words.wall ?? {} });
   return { faces, painted, panes, lids };
 }

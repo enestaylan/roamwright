@@ -60,6 +60,19 @@ test('the things round a house bar the way where the house stands and is turned,
   assert.ok(Math.abs(Math.min(...zs) - 41) < 1e-9 && Math.abs(Math.max(...zs) - 43) < 1e-9 && Math.abs(Math.max(...xs) - 100.25) < 1e-9, JSON.stringify(bench.points)); // prettier-ignore
 });
 
+test('the ends of long planters bar the path even beside smaller ones of the same kind', () => {
+  const plan = { outline: box(-5, -5, 5, 5) },
+    things = [
+      { thing: 'tub', box: { wide: 1.5, deep: 0.8 }, places: [[8, 0, Math.PI / 2]] },
+      { thing: 'tub', box: { wide: 0.6, deep: 0.6 }, places: [[10, 0, Math.PI / 2]] },
+    ],
+    solids = solidsAround(plan, { things }, { tub: row => [row.box.wide, row.box.deep] }),
+    blocks = blocksOf(solids, { heightAt: flat });
+  assert.ok(bars(blocks, 8.3, 0.72));
+  assert.ok(!bars(blocks, 10.3, 0.72));
+  assert.ok(!bars(blocks, 8.75, 0));
+});
+
 test('a hedge and a planted trough bar the way as wide and as high as they say, a doormat and a canopy do not', () => {
   const plan = { outline: box(-5, -5, 5, 5), y: 2 },
     things = [

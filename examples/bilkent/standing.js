@@ -10,6 +10,7 @@ import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
 import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
 import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
+import { isPlayedOn } from './dorms/sports-ground.js';
 import { plans } from './buildings.js';
 import { EASTERN_VERGE } from './around/eastern-verge.js';
 import { WEST_BANK } from './around/west-bank.js';
@@ -82,7 +83,7 @@ const terraces = () =>
 export const isOutside = (x, z) => !builtAt(x, z);
 
 /** @param {number} x @param {number} z @returns {boolean} Whether blades of grass may grow there: in no house, and not on the Odeon's stone. */
-export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z);
+export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z) && !isPlayedOn(x, z);
 
 /**
  * @param {object} land The ground as it is laid.
@@ -95,7 +96,8 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z);
 export function standingOn({ surfaceAt, groundAt }, roads) {
   const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
     isSoft = (x, z) => !isOdeon(x, z) && isSoil(surfaceAt(x, z)),
-    isOpen = (x, z) => isOutside(x, z) && isSoft(x, z) && !isPlantedHere(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
+    isOpen = (x, z) =>
+      isOutside(x, z) && !isPlayedOn(x, z) && isSoft(x, z) && !isPlantedHere(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
     crossed = crossings(),
     placed = [...known, ...EXTRA_BLOCKS],
     byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen, surfaceAt, heightAt: groundAt }),

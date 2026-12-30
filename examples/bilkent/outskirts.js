@@ -13,6 +13,7 @@ import { courtOnOutline } from 'roamwright/geometry/towns/court-on-outline.js';
 import { playCourt } from 'roamwright/geometry/towns/play-court.js';
 import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { isOfGround } from './dorms/sports-ground.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { MIDDLES } from './data/avenue.js';
@@ -24,6 +25,7 @@ import { WAYS_HERE } from './coffee-house/grounds.js';
 import { lojmanPlace, lojmanPlan } from './lojmans/houses.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
 import { KERBS, LOJMAN_GROUND } from './data/worked.js';
+import { STANDS_FOR } from './dorms/numbers.js';
 import { HALL_WAYS } from './estates/club.js';
 import { isOwnCourt } from './estates/courts.js';
 import { ESTATE_WAYS } from './estates/houses.js';
@@ -92,9 +94,9 @@ export const MADE = new Set([
   974771794,
   1537412233,
 ]);
-/** Keep the outlines on the map, but only the walkable buildings on the ground. */
+/** Keep the outlines on the map, but only the detailed buildings on the ground. */
 // The Odeon stands separately. The small south-west annex belongs to the Center's fashion house.
-export const RAISED = new Set([423422561, 1233512109, ...CITY_HOUSES.filter(row => row.file).map(row => row.way)]);
+export const RAISED = new Set([423422561, 1233512109, ...CITY_HOUSES.filter(row => row.file).map(row => row.way), ...STANDS_FOR]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
@@ -248,9 +250,9 @@ export const cityAreas = () => [
   ...FAR_ROADS.map(({ name, line, width }) => ({ ...(name === '1600. Cadde' ? FRESH : STRIP), line, width })),
 ];
 
-/** @returns {object[]} Courts and pitches, as areas that want a fine ground. */
+/** @returns {object[]} Courts and pitches, as areas that want a fine ground; those by the dormitories are built in full (`dorms/sports-ground.js`). */
 export const courts = () =>
-  PITCHES.flatMap(({ game, line }) => {
+  PITCHES.filter(row => !isOfGround(row)).flatMap(({ game, line }) => {
     const points = readMapLine(line);
     if (isOwnCourt(points[0]) || isTennis(points[0])) return [];
     return COURTS[game].floor ? playCourt({ ...courtOnOutline(points, game), ...COURTS[game] }).areas : [{ ...COURTS[game], points }];
