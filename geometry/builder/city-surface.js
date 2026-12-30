@@ -251,6 +251,23 @@ export class CityFaces {
   }
 
   /**
+   * Makes the faces added last smaller or larger about a point, what is on them with them.
+   *
+   * @param {number} first How many faces (`faces`) there were before the first of them.
+   * @param {{ x: number, y: number, z: number }} about The point that stays, metres.
+   * @param {number} by How large they become, of what they are.
+   * @returns {CityFaces} This.
+   */
+  scaleFrom(first, { x, y, z }, by) {
+    const { position, along } = this,
+      [from, to] = [first * CORNERS, this.faces * CORNERS],
+      still = [x, y, z];
+    for (let i = from * 3; i < to * 3; i++) position[i] = still[i % 3] + (position[i] - still[i % 3]) * by;
+    for (let i = from * 2; i < to * 2; i++) along[i] *= by;
+    return this;
+  }
+
+  /**
    * Sets what the next faces are made of.
    *
    * @param {number} surface One of {@link SURFACE}.

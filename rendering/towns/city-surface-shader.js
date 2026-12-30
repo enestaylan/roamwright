@@ -130,14 +130,20 @@ void cityBands(vec2 q, vec4 frame, vec4 course, float pixel, float grain, inout 
 
 `;
 
-/** What the vertex shader declares and hands on; the options `vertex` of `createProjectedMaterial` takes. */
-export const cityVertex = Object.freeze({
-  declarations: /* glsl */ `
+const handedOn = /* glsl */ `
 attribute vec4 aPaint; attribute vec2 aAlong; attribute vec4 aKind;
-varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade; ${wornEdgeVertex}
-${streetHeightVertex}`,
-  assign: `vPaint = aPaint; vAlong = aAlong; vSeen = aKind.zw / 255.0; vMade = vec2(mod(aKind.x, ${SURFACES}.0), aKind.y); ${readStreetHeight('vL.xz')}${wornEdgeAssign(`int(aKind.x) / ${SURFACES}`)}`,
+varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;`;
+const handOn = kind =>
+  `vPaint = aPaint; vAlong = aAlong; vSeen = aKind.zw / 255.0; vMade = vec2(${kind}, aKind.y); ${readStreetHeight('vL.xz')}`;
+
+/** What the vertex shader of solids declares and hands on; the options `vertex` of `createProjectedMaterial` takes. */
+export const cityVertex = Object.freeze({
+  declarations: `${handedOn} ${wornEdgeVertex}\n${streetHeightVertex}`,
+  assign: `${handOn(`mod(aKind.x, ${SURFACES}.0)`)}${wornEdgeAssign(`int(aKind.x) / ${SURFACES}`)}`,
 });
+
+/** The same for panes, which wear no edges: their whole number is the room behind, or how large the windows of a distant front are. */
+export const paneVertex = Object.freeze({ declarations: `${handedOn}\n${streetHeightVertex}`, assign: handOn('aKind.x') });
 
 // The walls. Each sets \`tone\` (what the colour is multiplied by), \`relief\` (0 to 1) and the gloss.
 const walls = /* glsl */ `

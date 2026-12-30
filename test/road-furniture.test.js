@@ -202,3 +202,10 @@ test('floodlights share one foot and fan their lenses out from the centre', () =
     assert.equal(lenses, lamps);
   }
 });
+
+test('a thing told its scale keeps its foot and is as much smaller every way', () => {
+  const row = { kind: 'postBin', x: 4, z: -3, y: 1.5 },
+    [whole, half] = [boxOf(built(row)), boxOf(built({ ...row, scale: 0.5 }))],
+    foot = [4, 4, 1.5, 1.5, -3, -3];
+  half.forEach((edge, i) => assert.ok(Math.abs(edge - foot[i] - (whole[i] - foot[i]) / 2) < 1e-6));
+});

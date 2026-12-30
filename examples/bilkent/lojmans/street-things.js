@@ -5,6 +5,7 @@
  */
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 import { lookingAt } from 'roamwright/geometry/towns/lane-fittings.js';
+import { BIN_SCALE } from '../bins.js';
 
 const GLOBE = { kind: 'globe', up: 3, colour: 0x24272a, ax: 1, az: 0 };
 
@@ -20,9 +21,9 @@ export const STREET_THINGS = [
     { kind: 'binNiche', x: 189.6, z: -803.2, to: [184, -796], roofed: true },
     { kind: 'binNiche', x: 232.4, z: -599.6, to: [240, -594] },
     { kind: 'stop', x: 25.2, z: -648.6, to: [20, -652], long: 4, poster: false, paint: [0.02, 0.022, 0.024] },
-    { kind: 'postBin', x: 53.8, z: -673.2, to: [55, -678], colour: 0x3f6a4a },
-    { kind: 'postBin', x: 111, z: -650.6, to: [116, -652], colour: 0x3f6a4a },
-    { kind: 'postBin', x: 208.6, z: -889.6, to: [213, -886], colour: 0x3f6a4a },
+    { kind: 'postBin', scale: BIN_SCALE, x: 53.8, z: -673.2, to: [55, -678], colour: 0x3f6a4a },
+    { kind: 'postBin', scale: BIN_SCALE, x: 111, z: -650.6, to: [116, -652], colour: 0x3f6a4a },
+    { kind: 'postBin', scale: BIN_SCALE, x: 208.6, z: -889.6, to: [213, -886], colour: 0x3f6a4a },
     { kind: 'bench', x: 207.4, z: -888, to: [212, -884] },
     { kind: 'bench', x: 110.4, z: -705.2, to: [112, -700] },
     { kind: 'bicycles', x: 198.2, z: -578.6, to: [214, -574] },

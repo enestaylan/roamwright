@@ -24,7 +24,7 @@ import { COUNTRY } from './around/hold.js';
 import { avenueAreas } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
-import { DRY, LAND, SOUTH_FIELD, countryAreas, isBeyond } from './country.js';
+import { DRY, LAND, SOUTH_FIELD, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT } from './data/dry-ground.js';
 import { BEDS, COMMITTEE_PARK, LAWNS, MARKET_PARK, PARKING, PINE_BEND, POINTS, SPORTS_HALL_PARK, WALLS, WOODS } from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
@@ -148,7 +148,7 @@ const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
     areas: [
-      ...DRY.map(line => ({ points: readMapLine(line), soft: 18, dry: 0.95, damp: 0, worn: 0.42 })),
+      ...dryCover(),
       { points: SOUTH_FIELD.straw, soft: 18, dry: 0.95, damp: 0, worn: 0, tones: { straw: STEPPE.colour } },
       ...WOODS.map(line => ({
         points: readMapLine(line),
@@ -332,10 +332,10 @@ export function campusGround(plans) {
     isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
   return {
     ...{ rect: LAND, cell: CELL, tile: TILE, heightAt: bareLand },
-    base: { surface: 'grass', colour: 0x666a4b, wear: 0.5, seed: 4 },
+    base: { surface: 'grass', colour: 0x666a4b, wear: 0.5, seed: 4, covered: true },
     grades,
     areas: [
-      ...each([DRY[0], LAWNS[SLOPE]], { ...STEPPE, colour: 0x8b8878 }), // a little cooler than out there, for its cover (`grassOfCampus`) warms it; up to the road, whose verge is mown: elsewhere the green goes over into it by the cover alone
+      ...each([...DRY, LAWNS[SLOPE]], { ...STEPPE, covered: true }), // up to the road, whose verge is mown
       { ...STEPPE, points: SOUTH_FIELD.verge, covered: true },
       ...WOODS.map(line => ({
         points: readMapLine(line),
@@ -427,7 +427,11 @@ export function campusGround(plans) {
       ],
       cover: createNaturalCover({
         ...{ country: 'steppe', seed: 7, held: 6, tones: { straw: 0x979064, grass: 0x86855a } },
-        areas: [...[...farWoods(), ...WOODS.map(readMapLine).filter(line => line.some(isBeyond))].map(woodCover), ...estateCover()],
+        areas: [
+          ...countryCover(),
+          ...[...farWoods(), ...WOODS.map(readMapLine).filter(line => line.some(isBeyond))].map(woodCover),
+          ...estateCover(),
+        ],
       }),
       hem: 5,
     },

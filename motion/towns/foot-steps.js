@@ -7,6 +7,7 @@
  */
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
+import { wayRound } from './go-round.js';
 import { footPlace } from './pavement-ways.js';
 
 const SLOPE = 0.5, // up to which rise by the metre their own height is the ground's; a step is taken more evenly,
@@ -26,7 +27,13 @@ const SLOPE = 0.5, // up to which rise by the metre their own height is the grou
   CLOSEST = 0.46, // between two middles, inside which they are pushed apart,
   PARTS = 4, //   by how much of it in a second
   SPARE = 0.08, // how much nearer than their line they may come to what stands beside it
-  CREEPS = 0.8; // metres a second, over the last steps to a place
+  CREEPS = 0.8, // metres a second, over the last steps to a place
+  HELD = 0.3, // the share of their pace below which something holds them,
+  PATIENCE = 0.6, //   how many seconds of it they bear,
+  PAST = 1.2, //   how many metres they then go straight on past whoever it is,
+  FREES = 2, //   and after how many seconds more, where it is no person, they step over it back to their line
+  NEARER = 0.2, // how far ahead on their line they look meanwhile
+  GAIT = 8; // how fast their legs take up the pace they really make
 
 /**
  * Has somebody who was moved go on over the ground: their height, and as many steps as the way takes, one to a stair.
@@ -103,6 +110,7 @@ export function createFootSteps({ heightAt, figures, obstacles, clear = null }) 
       side = 0;
     room = 1;
     pushX = pushZ = 0;
+    if (figure.pushesOn > 0 || figure.isFreed) return 0;
     for (let i = i0 - 1; i <= i0 + 1; i++)
       for (let k = k0 - 1; k <= k0 + 1; k++)
         for (let n = heads[cellOf(i, k)]; n >= 0; n = nexts[n]) {
@@ -139,8 +147,30 @@ export function createFootSteps({ heightAt, figures, obstacles, clear = null }) 
     return side * Math.min(1, most * 1.8) * width;
   }
 
+  // What they really went, by which their legs move: nobody walks on the spot. Whoever is held by somebody who stays squeezes past, and at last out from between a table and a chair.
+  function tell(figure, fromX, fromZ, pace, dt) {
+    const went = Math.hypot(figure.ax - fromX, figure.az - fromZ);
+    if (!(dt > 0)) return went;
+    figure.speed = lerp(figure.speed ?? 0, Math.min(pace, went / dt), Math.min(1, dt * GAIT));
+    figure.pushesOn = Math.max(0, (figure.pushesOn ?? 0) - Math.max(went, pace * dt * HELD));
+    if (figure.isFreed) {
+      figure.isFreed = !!obstacles && !obstacles.clear(figure.ax, figure.az, figure.ground, HIP);
+      return went;
+    }
+    figure.stoodFor = went < pace * dt * HELD ? (figure.stoodFor ?? 0) + dt : Math.max(0, (figure.stoodFor ?? 0) - dt);
+    if (figure.stoodFor > PATIENCE && !figure.pushesOn) figure.pushesOn = PAST;
+    if (figure.stoodFor > PATIENCE + (figure.goesRound ? FREES * 2 : FREES))
+      Object.assign(figure, { stoodFor: 0, isFreed: true, goesRound: null });
+    return went;
+  }
+
   // A bend cut short or a shoulder in the way may take a walker off a clear route.
   function advance(figure, x, z) {
+    if (figure.isFreed) {
+      figure.ax = x;
+      figure.az = z;
+      return;
+    }
     if (obstacles && obstacles.push(x, z, figure.ground, HIP, hit)) {
       x = hit.x;
       z = hit.z;
@@ -155,8 +185,34 @@ export function createFootSteps({ heightAt, figures, obstacles, clear = null }) 
     figure.az = z;
   }
 
+  function goRound(walker, figure) {
+    const { ax: x, az: z, ground } = figure;
+    figure.goesRound = wayRound({ way: walker.way, gone: walker.gone, x, z, isClear: (px, pz) => obstacles.clear(px, pz, ground, HIP) });
+    if (figure.goesRound) figure.stoodFor = 0;
+  }
+
+  // From corner to corner, until they are on their own line again.
+  function followRound(walker, figure, pace, dt) {
+    const { points, gone } = figure.goesRound,
+      [x, z] = points[0],
+      { ax, az } = figure,
+      off = Math.hypot(x - ax, z - az),
+      moved = Math.min(pace * walker.slowed * dt, off);
+    if (off > 0.05) figure.yaw += wrapRadians(Math.atan2(x - ax, z - az) - figure.yaw) * Math.min(1, dt * TURN);
+    figure.ax += ((x - ax) / (off || 1)) * moved;
+    figure.az += ((z - az) / (off || 1)) * moved;
+    stepOver(figure, tell(figure, ax, az, pace * walker.slowed, dt), heightAt);
+    if (off - moved > 0.05) return;
+    points.shift();
+    if (points.length) return;
+    figure.goesRound = null;
+    walker.gone = gone;
+  }
+
   function go(walker, figure, pace, dt) {
-    footPlace(walker.way, walker.gone + AHEAD, spot);
+    if (figure.stoodFor > PATIENCE && !figure.goesRound && obstacles) goRound(walker, figure);
+    if (figure.goesRound) return followRound(walker, figure, pace, dt);
+    footPlace(walker.way, walker.gone + (figure.pushesOn > 0 || figure.isFreed ? NEARER : AHEAD), spot); // (round a corner by the line itself)
     let [dx, dz] = [spot.x - figure.ax, spot.z - figure.az],
       off = Math.hypot(dx, dz) || 1e-3;
     const aside = asideFor(walker, figure, dx / off, dz / off, off);
@@ -166,12 +222,13 @@ export function createFootSteps({ heightAt, figures, obstacles, clear = null }) 
     off = Math.hypot(dx, dz) || 1e-3;
     if (off > 0.05) figure.yaw += wrapRadians(Math.atan2(dx, dz) - figure.yaw) * Math.min(1, dt * TURN);
     const paced = pace * walker.slowed * room * dt,
-      moved = Math.min(paced, off);
+      moved = Math.min(paced, off),
+      { ax, az } = figure;
     const parts = Math.min(1, dt * PARTS);
     advance(figure, figure.ax + (dx / off) * moved + pushX * parts, figure.az + (dz / off) * moved + pushZ * parts);
-    walker.gone += far < AHEAD * 1.35 ? paced : paced * 0.35;
-    figure.speed = pace * walker.slowed * room;
-    const steep = stepOver(figure, moved, heightAt);
+    const went = tell(figure, ax, az, pace * walker.slowed, dt);
+    walker.gone += far < AHEAD * 1.35 ? paced : Math.min(paced, went) * 0.35; // (their line waits for who is held)
+    const steep = stepOver(figure, went, heightAt);
     walker.slowed += (1 / (1 + UPHILL * steep) - walker.slowed) * Math.min(1, dt * 2);
   }
 
@@ -185,17 +242,18 @@ export function createFootSteps({ heightAt, figures, obstacles, clear = null }) 
     }
     const pace = Math.min(CREEPS, 0.25 + off * 1.6),
       moved = Math.min(pace * dt, off),
+      { ax, az } = figure,
       round = wrapRadians(Math.atan2(dx, dz) - figure.yaw);
     // (a small step is taken as one stands)
     if (off > 0.16) figure.yaw += round * Math.min(1, dt * TURN);
     advance(figure, figure.ax + (dx / off) * moved, figure.az + (dz / off) * moved);
-    stepOver(figure, moved, heightAt);
-    figure.speed = pace;
+    stepOver(figure, tell(figure, ax, az, pace, dt), heightAt);
     return false;
   }
 
   function putAlong(walker, figure) {
     footPlace(walker.way, walker.gone, spot);
+    Object.assign(figure, { stoodFor: 0, pushesOn: 0, isFreed: false, goesRound: null });
     advance(figure, spot.x, spot.z);
     figure.ground = heightAt(figure.ax, figure.az);
     footPlace(walker.way, walker.gone + 0.5, spot);
