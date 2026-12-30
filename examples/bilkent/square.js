@@ -59,7 +59,7 @@ export function squareAreas() {
       y: terrace.y,
       edge: { width: 0.35, rise: 0.02, colour: 0x96938c },
     },
-    { ...PANELS, points: walk.points, y: walk.y, edge: { width: 0.2, colour: 0xb09d92 } },
+    { ...PANELS, points: walk.points, y: walk.y },
     ...RILL_BANKS,
     // Unframed fans run out from the seats as far as the plane trees (south-middle 14–16).
     { ...FANS, points: readMapLine('-35,120 -17.5,120.8 -16.2,145 -27.6,150 -36,144') },

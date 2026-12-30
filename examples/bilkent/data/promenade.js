@@ -9,11 +9,11 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { WALK_BEDS } from './map.js';
 
 // South-middle 02, 03, 09, 11, 108, 113. The granite lip and dark nosing are different stones.
-const CAP = { high: 0.085, out: 0.032, long: 1.2, colour: 0xa5a5ae },
-  WALL = { width: 0.3, rise: 0.6, surface: 'render', colour: 0xa7a4b0, cap: CAP },
+const CAP = { high: 0.085, out: 0.032, long: 1.2, colour: 0xb5b7c6 },
+  WALL = { width: 0.3, rise: 0.6, surface: 'render', colour: 0xb0b2c9, cap: CAP },
   RIM = { ...WALL, rise: 0.21 },
-  KERB = { width: 0.24, rise: 0.15, surface: 'granite', colour: 0x79676a, nose: 0.016, seed: KERB_STONES },
-  STONE = { colour: 0x746f75, treadColour: 0x96949b };
+  KERB = { width: 0.24, rise: 0.15, surface: 'granite', colour: 0x7b747d, nose: 0.016, seed: KERB_STONES },
+  STONE = { colour: 0x787782, treadColour: 0x96949b };
 
 /** Above the open crossings the steps have tall cheeks. Beside the rill and the island the rim stays low. */
 export const WALK_STEPS = {
@@ -47,7 +47,7 @@ export const WALK_LAWNS = [
 export const RILL_BANKS = [WALK_BEDS.channelWest, WALK_BEDS.channelEast].map(line => turf(line));
 
 // South-middle 04, 06, 13. From kerb to wall, angled with the grid. The first and last slots stay clear of the stone.
-const COVERS = { transverse: true, width: 0.32, colour: 0xbebdc3, wear: 0.46 },
+const COVERS = { transverse: true, width: 0.32, colour: 0xbfc2d2, wear: 0.46 },
   ACROSS = ['-29.167,193.65 -21.762,194.01', '-30.483,218.65 -22.616,219.03', '-31.538,245.3 -23.613,245.68'];
 
 /** Twin globes on the grass side, including the pair at the twelve steps. */

@@ -18,6 +18,7 @@ import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { DEAN_PARK, PARKING } from '../examples/bilkent/data/map.js';
 import { UPPER_COURT } from '../examples/bilkent/data/food-terrace.js';
+import { BENCHES } from '../examples/bilkent/things.js';
 import { WALK_POSTS } from '../examples/bilkent/data/promenade.js';
 import { LEVELS, bareLand } from '../examples/bilkent/levels.js';
 import { STAFF_HOUSES, staffAreas } from '../examples/bilkent/staff-quarter.js';
@@ -402,6 +403,19 @@ test('the grid runs down the promenade and turns below the statue, with cast cov
       for (const side of [-0.18, 0.18]) assert.ok(Math.abs(land.heightAt(x, z + side) - land.heightAt(x, z)) < 0.025, told([x, z]));
     }
   }
+});
+
+test('the four bench recesses beside the rill open flush onto the paving', () => {
+  const recesses = BENCHES.filter(({ x, z }) => x > -40 && x < -26 && z > 68 && z < 95);
+  assert.equal(recesses.length, 4);
+  const walk = LEVELS.find(({ name }) => name === 'walk');
+  for (const { x, z } of recesses)
+    for (const dz of [-0.7, 0, 0.7])
+      for (let i = -2; i <= 11; i++) {
+        const u = x + (x < -33 ? 1 : -1) * i * 0.1;
+        assert.equal(land.surfaceAt(u, z + dz), 'setts', told([u, z + dz]));
+        assert.equal(land.heightAt(u, z + dz), walk.y, told([u, z + dz]));
+      }
 });
 
 test('the promenade keeps every lamp clear of the coping and the side paths open', () => {

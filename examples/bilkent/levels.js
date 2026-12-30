@@ -57,7 +57,8 @@ export const LEVELS = [
       straight: 9.5,
     }),
   },
-  { name: 'walk', y: 2.36, points: readMapLine('-36.6,67.8 -38,95 -28.6,95 -28,67.8') },
+  // Keep the four recesses for benches at the level of the water walk, out to the scalloped kerb.
+  { name: 'walk', y: 2.36, points: readMapLine('-38.9,67.8 -40.2,95 -27,95 -26.3,67.8') },
   // Carry the upper landing under the tables to the next ground points. A separate slab leaves a lip across the square.
   { name: 'Coffee Break', y: 2.67, points: readMapLine('-20.5,93.5 -20.5,110.5 -13.5,110.5 -13.5,105 -11.5,105 -11.5,93.5'), firm: true },
   { name: 'science', y: 3.5, firm: true, points: readMapLine('-46.5,121 -20,121 -18.4,135 -20,150 -28,150 -46,143') },
