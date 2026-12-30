@@ -172,7 +172,8 @@ function drawOutside() {
     if (WALKED.some(({ x0, z0, x1, z1 }) => tile.x1 > x0 && tile.x0 < x1 && tile.z1 > z0 && tile.z0 < z1))
       outside.add(campus.buildTile(i), 'ground');
   });
-  for (const plan of [...plans, ...closedPlans(Object.keys(BUILDINGS))]) {
+  const isWalkedBy = ({ at: [x, z] }) => WALKED.some(({ x0, z0, x1, z1 }) => x > x0 - 60 && x < x1 + 60 && z > z0 - 60 && z < z1 + 60);
+  for (const plan of [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(isWalkedBy)]) {
     for (const row of plan.fittings ?? []) {
       const steps = new CityFaces();
       buildFitting(steps, row);
