@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { clearOfSigns } from '../geometry/maps/map-woods.js';
 import { standFitting } from '../geometry/towns/feet-on-ground.js';
-import { farFromWay, signsAstray, thingsInAir } from '../geometry/towns/stands-right.js';
+import { farFromWay, signsAstray, thingBefore, thingsInAir } from '../geometry/towns/stands-right.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
 
 const heightAt = (x, z) => 2 + x * 0.15 + z * 0.08,
@@ -56,4 +56,16 @@ test('a tree whose leaves would grow through a sign goes, and so does one right 
   assert.equal(kept([tree(0, 3.5)]), 0);
   assert.equal(kept([tree(0, -3.5), tree(4, 0), tree(1, -1.5, 0.4)]), 3);
   assert.equal(clearOfSigns(tree(0, 1), [sign], () => 0).length, 5); // what creeps below it
+});
+
+test('a barrier before the lens is found, also where only its arm crosses the view, and a kerb or what stands behind is not', () => {
+  const [boom, kerb] = [new CityFaces(), new CityFaces()];
+  buildFitting(boom, { kind: 'boom', x: 0, z: 0, ax: 1, az: 0, pick: 0.4, y: 0, long: 4 });
+  kerb.bar([-3, 0.05, 0], [3, 0.05, 0], 0.08);
+  const before = (eye, look) => thingBefore(boom, { eye, look }, { heightAt: () => 0 }),
+    arm = before([2, 1.7, 2], [2, 1, -9]);
+  assert.ok(arm?.far > 1.5 && arm.far < 2.1 && arm.high > 0.6, JSON.stringify(arm));
+  assert.equal(before([2, 1.7, 2], [2, 1, 9]), null);
+  assert.equal(before([2, 1.7, 3.4], [2, 1, -9]), null);
+  assert.equal(thingBefore(kerb, { eye: [0, 1.7, 1], look: [0, 1, -9] }, { heightAt: () => 0 }), null);
 });

@@ -44,7 +44,7 @@ import { spots, views } from '../place.js';
 import { kerbSides } from '../road-looks.js';
 import { BOWL, BOWL_WALL } from '../square.js';
 import { STOPS } from '../stops.js';
-import { BENCHES, ROUNDED } from '../things.js';
+import { BENCHES, ROUNDED, benchesOn } from '../things.js';
 import { STAFF_HOUSES, staffDoors, staffWays, yardBenches, yardStays } from '../staff-quarter.js';
 import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
 import { areBirdsBy } from './birds.js';
@@ -414,6 +414,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
     ],
     bars = [...TABLES, ...barriers(flights, groundAt), ...SHELTER_BENCH, ...counterBlocks(EXTRA_POSTS)],
     stands = new PointBuckets(standing, 4, ({ r }) => r),
+    benches = [...benchesOn(landAt), ...yardBenches],
     [boarding, alighting] = shuttle.doors;
   const parts = PARTS.map(({ name, within, count, rings, crowded, lawns = [], wears, who, dogs, day, doors: ofHouses = [] }, i) => {
     const own = waysWithin(within),
@@ -431,7 +432,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
         ...outOfViews(staysOn(freeBenches, within, groundAt)),
         ...clearOf(stands, [
           ...(isSquare ? UNDER_PARASOLS : []),
-          ...staysOn([...BENCHES, ...yardBenches], within, groundAt, name),
+          ...staysOn(benches, within, groundAt, name),
           ...flightStays(within, flights),
           ...ringStays(rings),
           ...greenStays((x, z) => isIn(within, x, z) && isSquare === z >= -100, groundAt),
