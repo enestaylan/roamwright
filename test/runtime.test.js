@@ -78,6 +78,17 @@ test('a rested pool keeps as many workers of a preparation as are to stay warm',
   assert.equal(await pool.run('draw', null, [], 'ready'), 0);
 });
 
+test('a preparation that passes is let go of when the pool rests: a worker started later is sent none', async t => {
+  const installs = [],
+    createWorker = () => endpoint(t, { ready: input => installs.push(input), draw: () => 0 }),
+    pool = createPool({ createWorker, maxWorkers: 1, idleMs: 5 });
+  pool.prepare('ready', 'tables', 1, true);
+  await pool.run('draw', null, [], 'ready');
+  await new Promise(done => setTimeout(done, 60));
+  await pool.run('draw', null, [], 'ready');
+  assert.deepEqual(installs, ['tables', null]);
+});
+
 test('prepareOnce shares its first input across requests and skips it without workers', async t => {
   const installs = [];
   const worker = endpoint(t, { configure: input => installs.push(input), tile: input => input });
