@@ -1478,6 +1478,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `peopleIndoors` of `motion/towns/people-indoors.js`: [its smallest example](motion-towns.md#students-in-the-rooms-of-a-building-people-in-an-office-a-waiting-room-a-canteen).
 
+## Talk where people meet, quiet rooms, the sound of a court, a bus line and fountains
+
+`createLifeSounds` of `runtime/sound/life-sounds.js`: [its smallest example](runtime-sound.md#talk-where-people-meet-quiet-rooms-the-sound-of-a-court-a-bus-line-and-fountains).
+
 ## The ball of a match somebody watches
 
 `createGameBall` of `rendering/people/game-ball.js`: [its smallest example](rendering-people.md#the-ball-of-a-match-somebody-watches).

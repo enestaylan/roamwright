@@ -17,6 +17,9 @@ import { showShuttle } from './shuttle.js';
 import { BEASTS, GATE_POSTS, HOUSES_READ, OUTDOOR_POSTS } from './staff.js';
 import { campusTour } from './tour.js';
 
+/** Voices carry across the dining tables. In the stacks they drop to a whisper. */
+export const VOICE_LEVELS = { 'library-a': 0.035, 'library-b': 0.035, 'food-court': 1.6, marmara: 1.6, mescit: 0.08 };
+
 /** The colours of what they wear: mostly white, black, grey, navy and denim, as students are; a strong colour is on one of three. */
 export const CLOTHES = [
   ...[0xe2dfd6, 0xd8d4c8, 0xcfd2d4, 0x23262e, 0x1f2023, 0x2c2e33, 0x8b8f96, 0x5d6168, 0xa9abab, 0x26344d, 0x2f4a6d, 0x31405a],

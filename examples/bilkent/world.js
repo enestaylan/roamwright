@@ -68,7 +68,7 @@ import { roadSheet } from './outskirts.js';
 import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { FLOCKS } from './life/birds.js';
-import { campusLife } from './life/people.js';
+import { VOICE_LEVELS, campusLife } from './life/people.js';
 import { HABITS, lights } from './life/roads.js';
 import { schoolSounds } from './lojmans/school.js';
 import { BY_ROADS, FREE_BAYS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
@@ -273,12 +273,15 @@ window.world = await createWorld({
   sound(given) {
     const house = soundsOfHouse(given.camera.position),
       school = createSoundPlaces(schoolSounds),
-      surfaceAt = (x, z) => (house.isWithin(x, z) || HARD.has(laid.surfaceAt(x, z)) ? 'stone' : 'earth');
+      surfaceAt = (x, z, inside) => (inside || HARD.has(laid.surfaceAt(x, z)) ? 'stone' : 'earth');
     return createWorldSound({
       ...given,
       surfaceAt,
+      life: life.sounds({ strikes: laid.strikes, levels: VOICE_LEVELS }),
       also(sound) {
-        for (const places of [house, school]) places.play(sound, given.air.time * 24);
+        const hour = given.air.time * 24;
+        house.play(sound, hour);
+        school.play(sound, hour);
       },
     });
   },
