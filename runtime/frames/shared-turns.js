@@ -19,7 +19,7 @@
  * @need many long jobs at once that together may not hold a frame
  * @module
  */
-import { nextFrameOrTurn } from './frame-yield.js';
+import { pageShare } from './frame-share.js';
 import { createNextTask } from './next-task.js';
 
 const BUDGET_MS = 6; // of a frame's sixteen, for all of them together
@@ -29,11 +29,11 @@ const BUDGET_MS = 6; // of a frame's sixteen, for all of them together
  *
  * @param {object} [o]
  * @param {number} [o.budgetMs=6] For how long of a frame another job is let on; the last one let on ends its own piece.
- * @param {() => Promise<void>} [o.wait] Waits for the next frame.
+ * @param {() => Promise<void>} [o.wait] Waits for the next frame that has room (frame-share.js).
  * @param {() => number} [o.now] A clock, milliseconds.
  * @returns {{ join: () => () => Promise<void> }} `join` gives a job its place: a function that waits for its next turn, to be called between two of its pieces.
  */
-export function createSharedTurns({ budgetMs = BUDGET_MS, wait = nextFrameOrTurn, now = () => performance.now() } = {}) {
+export function createSharedTurns({ budgetMs = BUDGET_MS, wait = pageShare.turn, now = () => performance.now() } = {}) {
   const waiting = [],
     nextTask = createNextTask(),
     pieceDone = () => new Promise(resolve => nextTask(resolve)); // what a turn has let on runs before the next task does
@@ -43,13 +43,15 @@ export function createSharedTurns({ budgetMs = BUDGET_MS, wait = nextFrameOrTurn
     isRunning = true;
     while (waiting.length) {
       await wait();
-      const began = now();
+      const began = now(),
+        most = pageShare.left(budgetMs);
       do {
         const first = waiting.reduce((least, job) => (job.place < least.place ? job : least));
         waiting.splice(waiting.indexOf(first), 1);
         first.goOn();
         await pieceDone();
-      } while (waiting.length && now() - began < budgetMs);
+      } while (waiting.length && now() - began < most);
+      pageShare.took(now() - began);
     }
     isRunning = false;
   }

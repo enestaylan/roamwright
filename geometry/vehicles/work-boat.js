@@ -188,13 +188,13 @@ function gear(faces, [u0, u1], half, foot, seed) {
   const own = k => ((Math.sin((seed + 1) * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1, // prettier-ignore
     middle = u0 + (u1 - u0) * 0.35;
   faces.use(SURFACE.cloth, C(NET[Math.floor(own(1) * NET.length)]), 0.9, 65);
-  faces.turned([middle, foot - 0.02, 0.1], [[0.62, 0], [0.6, 0.12], [0.44, 0.27], [0.2, 0.36], [0.01, 0.38]], { sides: 12 }); // prettier-ignore
-  faces.turned([middle + 0.42, foot - 0.02, -0.28], [[0.4, 0], [0.36, 0.14], [0.18, 0.23], [0.01, 0.25]], { sides: 10 }); // prettier-ignore
+  faces.turned([middle, foot - 0.02, 0.1], [[0.62, 0], [0.6, 0.12], [0.44, 0.27], [0.2, 0.36], [0.01, 0.38]]); // prettier-ignore
+  faces.turned([middle + 0.42, foot - 0.02, -0.28], [[0.4, 0], [0.36, 0.14], [0.18, 0.23], [0.01, 0.25]]); // prettier-ignore
   for (let k = 0; k < 9; k++) {
     const turn = own(10 + k) * Math.PI * 2,
       away = 0.15 + own(20 + k) * 0.38;
     faces.use(SURFACE.paint, C(FLOATS[k % FLOATS.length]), 0.6, 66);
-    faces.drum([middle + Math.sin(turn) * away, foot + 0.34 * (1 - away) + 0.06, 0.1 + Math.cos(turn) * away], 0.09, [0.05, 0.05], 7);
+    faces.drum([middle + Math.sin(turn) * away, foot + 0.34 * (1 - away) + 0.06, 0.1 + Math.cos(turn) * away], 0.09, [0.05, 0.05]);
   }
   for (let k = 0; k < 3; k++) {
     const u = u1 - 0.35 - (k % 2) * 0.05,
@@ -292,10 +292,10 @@ export function layWorkBoat(faces, form, { seed = 0 } = {}) {
     const u = house ? house[0] : 0,
       foot = house ? floor + house[2] : floor;
     faces.use(SURFACE.metal, STUFF.rail, 0.4, 60);
-    faces.drum([u, foot, 0], mast, [0.035, 0.022], 7);
+    faces.drum([u, foot, 0], mast, [0.035, 0.022]);
     faces.bar([u, foot + mast * 0.7, -0.35], [u, foot + mast * 0.7, 0.35], 0.012);
     faces.use(SURFACE.lamp, [1, 0.95, 0.85], 0.1);
-    faces.drum([u, foot + mast, 0], 0.1, [0.05, 0.04], 8);
+    faces.drum([u, foot + mast, 0], 0.1, [0.05, 0.04]);
   }
   faces.use(SURFACE.paint, RUBBER, 0.8, 50);
   for (let i = 0; i < tyres; i++)

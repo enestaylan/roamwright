@@ -22,7 +22,8 @@ import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { drawnSheet } from './drawn-sheet.js';
 import { STEEL, metalBench } from './sheet-metal.js';
-import { sidesFor, turnedAt } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { turnedAt } from './turned.js';
 
 // The colours of what is small on them and nobody tells.
 const OWN = Object.freeze({

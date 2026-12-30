@@ -36,15 +36,15 @@ function waterTank(work, pick, grown) {
   }
   walls.slab([-radius, radius], [legs - 0.05, legs + 0.12], [-radius, radius], SIDE.all);
   walls.use(SURFACE.wood, STAVES, 0.8, dress.seed);
-  walls.drum([0, legs + 0.12, 0], high, [radius, radius * 0.96], sides, false);
+  walls.drum([0, legs + 0.12, 0], high, [radius, radius * 0.96], { sides, capped: false });
   if (level === LEVEL.near) {
     walls.use(SURFACE.metal, [0.12, 0.09, 0.07], 0.9, dress.seed);
     for (let i = 0; i < 6; i++)
-      walls.drum([0, legs + 0.3 + i * (0.34 + i * 0.03), 0], 0.045, [radius + 0.015, radius + 0.015], sides, false);
+      walls.drum([0, legs + 0.3 + i * (0.34 + i * 0.03), 0], 0.045, [radius + 0.015, radius + 0.015], { sides, capped: false });
     walls.bar([radius + 0.06, 0, 0], [radius + 0.06, legs + high, 0], 0.03);
   }
   walls.use(SURFACE.felt, [0.1, 0.095, 0.09], 0.6, dress.seed);
-  walls.drum([0, legs + high + 0.12, 0], 0.95, [radius + 0.1, 0.05], sides, false);
+  walls.drum([0, legs + high + 0.12, 0], 0.95, [radius + 0.1, 0.05], { sides, capped: false });
 }
 
 function cooler(work, pick) {
@@ -62,9 +62,9 @@ function cooler(work, pick) {
   const fans = half > 1 ? [-half / 2, half / 2] : [0];
   for (const u of fans) {
     walls.use(SURFACE.metal, GREY, 0.6, dress.seed);
-    walls.drum([u, 0.18 + high, 0], 0.13, [0.4, 0.4], 12, false);
+    walls.drum([u, 0.18 + high, 0], 0.13, [0.4, 0.4], { sides: 12, capped: false });
     walls.use(SURFACE.paint, BLACK, 0.4, dress.seed);
-    walls.drum([u, 0.18 + high, 0], 0.06, [0.39, 0.39], 12);
+    walls.drum([u, 0.18 + high, 0], 0.06, [0.39, 0.39], { sides: 12 });
   }
 }
 
@@ -91,8 +91,8 @@ function vents(work, pick) {
   const count = 1 + Math.floor(pick * 3);
   for (let i = 0; i < count; i++) {
     const high = 0.5 + ((pick * 7 + i * 0.37) % 1) * 0.7;
-    walls.drum([i * 0.55, 0, (i % 2) * 0.4], high, [0.07, 0.07], 8, false);
-    walls.drum([i * 0.55, high, (i % 2) * 0.4], 0.12, [0.15, 0.06], 8);
+    walls.drum([i * 0.55, 0, (i % 2) * 0.4], high, [0.07, 0.07], { sides: 8, capped: false });
+    walls.drum([i * 0.55, high, (i % 2) * 0.4], 0.12, [0.15, 0.06], { sides: 8 });
   }
 }
 
@@ -136,7 +136,7 @@ function aerial(work, pick) {
     return;
   }
   walls.use(SURFACE.metal, PALE, 0.5, dress.seed);
-  walls.drum([0, 1.1, 0.1], 0.14, [0.12, 0.42], 12);
+  walls.drum([0, 1.1, 0.1], 0.14, [0.12, 0.42], { sides: 12 });
 }
 
 // Rows of panels that lean to the sun, each panel in its pale frame; far off a row is one.
@@ -223,7 +223,7 @@ export function buildChimney(work, [u, v, out], high, pots) {
   walls.slab([u - half - 0.07, u + half + 0.07], [v + high - 0.12, v + high + 0.06], [out - deep - 0.07, out + deep + 0.07], SIDE.all);
   if (level === LEVEL.far) return;
   walls.use(SURFACE.paint, POT, 0.8, dress.seed);
-  for (let i = 0; i < pots; i++) walls.drum([u, v + high + 0.06, out + (i - (pots - 1) / 2) * 0.34], 0.42, [0.12, 0.09], 8);
+  for (let i = 0; i < pots; i++) walls.drum([u, v + high + 0.06, out + (i - (pots - 1) / 2) * 0.34], 0.42, [0.12, 0.09], { sides: 8 });
 }
 
 /**

@@ -93,7 +93,7 @@ export function buildIronFence(faces, form) {
     for (const v of heights) slope([0, long], [v - rail, v + rail], rail);
     for (const u of isLast ? [0, long] : [0]) {
       faces.slab([u - POST, u + POST], [up(u) - SUNK * !wall, up(u) + high + 0.05], [-POST, POST], SIDE.all - SIDE.bottom);
-      layRound(faces, [u, up(u) + high + 0.05, 0], [0, 1, 0], [[0.02, 0], [0.036, 0.03], [0.028, 0.06], [1e-3, 0.072]], 6); // prettier-ignore
+      layRound(faces, [u, up(u) + high + 0.05, 0], [0, 1, 0], [[0.02, 0], [0.036, 0.03], [0.028, 0.06], [1e-3, 0.072]]); // prettier-ignore
     }
     const bars = Math.max(1, Math.round(long / bar));
     for (let n = 1; n < bars && heads !== 'none'; n++) {

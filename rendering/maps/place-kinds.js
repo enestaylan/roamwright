@@ -19,6 +19,7 @@ export const PLACE_FIELDS = Object.freeze({
   x: 'number', // where it is, metres
   z: 'number', // north is -z
   'called?': 'text', // what the page calls it, in its own language, where the name is in another: its address, the tab and the search have it
+  'aliases?': 'texts', // other local and familiar names to find in search
   'kind?': Object.keys(PLACE_KINDS), // its sign on the map: `landmark` unless given; a `region` and a `district` are written across the ground
   'desc?': 'text', // a line about it, on its card
   'reach?': 'number', // how far about its middle a tap or a look finds it, metres (`createWorldTells`)

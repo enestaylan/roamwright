@@ -7,7 +7,7 @@ import { deckTop } from '../motion/solids/spaces.js';
 const AT = { x: 40, y: 0, z: 100, ax: 0.96, az: -0.28, nx: 0.28, nz: 0.96, up: 1.5 };
 
 function built(form, options) {
-  const [faces, glass] = [new CityFaces(), new CityFaces()],
+  const [faces, glass] = [new CityFaces(), new CityFaces({ panes: true })],
     made = buildFerryHall(faces, glass, AT, form, options);
   return { ...made, faces: faces.parts(), glass: glass.parts() };
 }

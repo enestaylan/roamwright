@@ -137,6 +137,8 @@ draw(0); // and from here on renderer.setAnimationLoop(draw)
 
 The example page adds woods (`standPlaceTrees`), bridges, quays, boats, lamps and dusk: [`from-map.js`](https://github.com/enestaylan/roamwright/blob/main/examples/from-map.js) and [`from-map-town.js`](https://github.com/enestaylan/roamwright/blob/main/examples/from-map-town.js). To build a part your own way, take the numbers from `place` (its `streets`, `bridges`, `rivers`, `housesOf(tile)`) or call the steps one by one as the table above has them.
 
+A wood that nobody sees from the door need not hold the door shut. Give the place a function `later` that orders its trees (five numbers each, as `treesOf` gives them): it is called when the others stand, `ready` does not wait for it, and `farther` tells when those trees stand too.
+
 ## Which maker builds which house
 
 `makerOf` is asked for every building and answers with the name of a maker, or `null` for a place you fill by hand. A maker is any function of a building and its ground. The building tells it everything it needs: its outline, the rectangles its plan is made of, each turned to its street, which walls a neighbour covers and how high, its storeys, its floor over the slope and how deep its foundation goes. So old houses and houses of today can stand in one street, each by its own maker:

@@ -60,7 +60,7 @@ function shownBy(told, rooms) {
 export function buildOutside(building) {
   const { fronts, storeys, walls, rooms, roof, base, grounded } = building,
     faces = new CityFaces(),
-    painted = new CityFaces(),
+    painted = new CityFaces({ panes: true }),
     panes = [],
     last = storeys.length - 1,
     isPitched = ['pitched', 'gabled'].includes(roof.kind),

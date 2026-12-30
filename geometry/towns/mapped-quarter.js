@@ -5,7 +5,7 @@
  * a seed. The sister of `planQuarter` for a place that exists; the same view draws both. Worker-safe.
  *
  * ```js
- * import { planMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
+ * import { planMappedQuarter, buildMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
  *
  * const quarter = planMappedQuarter({
  *   houses: [
@@ -25,6 +25,7 @@
  *   ],
  *   streets: [{ line: [[-10, -5], [110, -5]], width: 10 }, { line: [[65, -10], [65, 50]], width: 9 }],
  * });
+ * const reply = buildMappedQuarter({ houses: [{ outline: [[0,0],[18,0],[18,10],[0,10]] }] }, { allFronts: true });
  * ```
  *
  * @level place
@@ -32,10 +33,11 @@
  * @module
  */
 
+import { LEVEL } from './city-window.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
 import { insidePolygon, polygonArea, polygonCentre, polygonSides } from '../../math/plane/polygon.js';
-import { houseLook } from './city-building.js';
+import { buildHouse, houseLook } from './city-building.js';
 import { CROWN_HEIGHT } from './city-facade.js';
 import { divideBlock } from './city-lots.js';
 import { CITY_STYLES } from './city-styles.js';
@@ -360,4 +362,21 @@ export function planMappedQuarter({
     ...{ houses: planned, landmarks: [...landmarks], pieces, heightAt, seed, houseAt },
     fittings: { items, trees: trees.map(({ x, z, ...tree }, i) => ({ x, y: heightAt(x, z), z, pick: (i * 0.618) % 1, ...tree })) },
   };
+}
+
+/**
+ * Build a mapped quarter on a worker, leaving the ground sampler and lookup functions there.
+ * @param {Parameters<typeof planMappedQuarter>[0]} plan Houses, streets, ground and furnishings.
+ * @param {object} [options]
+ * @param {boolean} [options.allFronts=false] Give every exposed side the same treatment as a street front.
+ * @param {(house:object)=>object[]|undefined} [options.shops] Supply the shops on each house after its fronts have been chosen.
+ * @returns {{ houses:object[], pieces:object[], fittings:object, plain:object[] }} The planned houses, fittings and distant forms for createCityQuarterView.
+ */
+export function buildMappedQuarter(plan, { allFronts = false, shops } = {}) {
+  const { houses, pieces, fittings } = planMappedQuarter(plan);
+  for (const house of houses) {
+    if (allFronts) house.sides = house.sides.map(side => (side === 'party' ? side : 'street'));
+    if (shops) house.trades = shops(house);
+  }
+  return { houses, pieces, fittings, plain: houses.map(house => buildHouse(house, { level: LEVEL.far, styles: plan.styles })) };
 }

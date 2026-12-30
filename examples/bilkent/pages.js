@@ -57,7 +57,7 @@ const PLACES = [
     text: [
       'The library is two buildings with a street of stairs between them. A Block, the older one, has a round drum of four stacked galleries and square corner towers; B Block beside it is lower, with walls folded like a screen on its south side.',
       'A glazed bridge on white ribs joins the two above the passage, and under it a curved wall of small wooden panes holds the main door. The passage steps down to the north in short flights with long landings between them, with benches under the vault.',
-      'It lies at the foot of the stairs from the main square, so that the founder’s statue looks straight at it. In the 3D campus you arrive on the paved forecourt with both buildings before you, and can walk or fly round them.',
+      'It lies at the foot of the stairs from the main square, so that the founder’s statue looks straight at it. Follow the passage to the oak doors under the bridge. Step into the entrance hall and go up one floor to cross to B Block.',
     ],
   },
   {
@@ -83,7 +83,7 @@ const PLACES = [
     text: [
       'B Building stands on the west side of the main square and houses the Faculty of Law. It shows the square a half-round end of tall, even windows between flat piers, with the winter garden of a café at its foot.',
       'Its long sides are pale travertine and grey-beige render. The piers carry fields of small square holes, and the windows stand in upright sets two storeys high under a low, dark red roof. Birches grow along the wall.',
-      'The public door is on the south side, on the paved way between this building and the Faculty of Science. In the 3D campus it opens on the halls, stairs and lecture rooms within.',
+      'The main entrance faces the Faculty of Science. From the square, walk between the parasols and through the glass door into the winter garden. The stairs beyond the pastry counter lead up to the café on the main floor.',
     ],
   },
   {
