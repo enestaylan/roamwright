@@ -11,7 +11,8 @@ import { garden, rise, SITE } from '../mosque/site.js';
 import * as inside from '../mosque-inside.js';
 
 const STONE = { surface: 'mottledTravertine', colour: 0xcad3df, wear: 0.15 },
-  CONCRETE = { surface: 'concrete', colour: 0xc3d6e9, wear: 0.2 },
+  // The blue on the shaded face of a pier comes from the sky.
+  CONCRETE = { surface: 'concrete', colour: 0xd3d6d9, wear: 0.2 },
   BRONZE = 0xd6c7a8,
   TIMBER = 0xa87442,
   BLACK = 0x34363a,
@@ -87,7 +88,7 @@ export default {
     ceiling: { surface: 'paint', colour: 0xe8e2d4 },
     lamps: { every: 4.2, colour: 0xffe0b0, power: 0.55 },
     door: { color: 0x6b4526 },
-    rail: { high: 1, colour: 0xd1dce6, courtColour: 0xc7daea, hand: 0xb4b7b6, filled: true },
+    rail: { high: 1, colour: 0xd1dce6, courtColour: CONCRETE.colour, hand: 0xb4b7b6, filled: true },
     dressing: null,
   },
   storeys: [
@@ -423,7 +424,7 @@ export const around = {
     // the screen before the north front, its gate as deep as a porch
     {
       line: [[-14.05, -72.5], [14.05, -72.5]], // prettier-ignore
-      ...{ high: 8.65, thick: 1.94, ...STONE },
+      ...{ high: 8.65, thick: 1.94, ...CONCRETE },
       openings: [{ at: [0, -72.5], wide: 5, to: 5.5 }],
     },
     // between the garden and the bier court
@@ -440,7 +441,6 @@ export const around = {
       column: { kind: 'slant', broad: 2.8, deep: foot ? 0.5 : 1.32, slant: Math.sign(x) * Math.atan(0.5) },
       beam: { high: foot ? 0.58 : 0.36, deep: 1.36 },
       ...CONCRETE,
-      colour: 0xafd8ff,
     })),
   ),
   aprons: [
