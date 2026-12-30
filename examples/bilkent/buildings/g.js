@@ -482,7 +482,7 @@ export const around = {
   ways: [
     {
       line: [
-        [105.1, 3.15],
+        [104.9, 3.15], // the paving turns towards the avenue, so both edges start under the tread
         [112.4, 2.8],
       ],
       width: 10.6,

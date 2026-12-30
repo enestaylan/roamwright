@@ -231,7 +231,8 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
           const isOn = !free.some(part => part.from < pier.u1 - NEAR && part.to > pier.u0 + NEAR),
             // in an inner corner the one of two is a hair lower than the other, whose top lies over its own
             less = pier.u0 < NEAR && isInner ? LIFTED : 0;
-          return { ...pier, v0: (low ?? (isOn ? levels[0] : foot + LIFTED)) + less, v1: high - less * 2 };
+          // The base returning round the corner already has its underside at foot + LIFTED.
+          return { ...pier, v0: (low ?? (isOn ? levels[0] : foot + 2 * LIFTED)) + less, v1: high - less * 2 };
         });
     },
     layUprights = (list, told, sides) => {
