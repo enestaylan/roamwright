@@ -114,17 +114,18 @@ const THING_HIGH = 0.8; // as far up as it is in anybody's way
  *
  * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
  * @param {object} around As `layAround` takes it.
- * @param {Record<string, [number, number]>} [sizes={}] By a thing's name, how broad and how deep it stands on the ground, metres: `{ bench: [1.8, 0.6] }`.
+ * @param {Record<string, [number, number, number?]>} [sizes={}] By a thing's name, how broad and how deep it stands on the ground, metres, and how far before its place its middle is where that is not in it:
+ *   `{ bench: [1.8, 0.6], shelves: [1.1, 0.3, 0.15] }`.
  * @returns {{ points: number[][], y0: number, y1: number, floor?: boolean }[]}
  */
 export function solidsAround({ outline, at = [0, 0], y = 0, turn = 0, name }, around, sizes = {}) {
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   const things = (around.things ?? []).flatMap(({ thing, places = [], y: foot = 0 }) => {
-    const [wide, deep] = sizes[thing] ?? [];
+    const [wide, deep, ahead = 0] = sizes[thing] ?? [];
     if (!wide) return [];
     return places.map(([px, pz, yaw = 0]) => {
       const [c, s] = [Math.cos(yaw), Math.sin(yaw)],
-        points = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [(u * wide) / 2, (v * deep) / 2]).map(([u, v]) => [px + u * c + v * s, pz - u * s + v * c]); // prettier-ignore
+        points = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [(u * wide) / 2, (v * deep) / 2 + ahead]).map(([u, v]) => [px + u * c + v * s, pz - u * s + v * c]); // prettier-ignore
       return { points, y0: foot, y1: foot + THING_HIGH };
     });
   });
