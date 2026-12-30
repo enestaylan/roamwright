@@ -76,7 +76,7 @@ import { createSailclothMaterial } from 'roamwright/rendering/ships/sailcloth-ma
 const canvasCloth = createSailclothMaterial({ time: { value: 0 } });
 ```
 
-**Gives back:** The material; its two textures are its own. **Shown by:** [camps-shelters.js](../../examples/camps-shelters.js), [small-world-life.js](../../examples/small-world-life.js).
+**Gives back:** The material; its two textures are its own. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [camps-shelters.js](../../examples/camps-shelters.js).
 
 ## The ropes a ship, a boat or a balloon is tied up by, which follow it as it rides
 
