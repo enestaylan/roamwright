@@ -6,17 +6,45 @@
  */
 import { entranceCanopy } from './canopy-parts.js';
 import { bendingPost, cashMachine, coolingBox, doormat, extinguisher, extinguisherRoom } from './doorside-parts.js';
+import { hungLeaf } from './hung-doors.js';
+import { vestibuleSides } from './vestibule-sides.js';
 import { noticeBoard } from './notice-parts.js';
 import { signBoard } from './sign-board-parts.js';
 import { onWall } from './spread.js';
+
+const glazed = {
+  part: hungLeaf,
+  wide: null,
+  high: null,
+  thick: 0.05,
+  of: 'iron',
+  panes: [1, 2],
+  stile: 0.066,
+  bar: 0.065,
+  foot: 0.12,
+  color: 0xbfc2bb,
+};
 
 const canopyRoom = ({ wide = 4, deep = 2.2, high = 2.7 }) => ({ wide, deep, high, back: 0 }); // out from its wall
 
 /**
  * The recipes of what stands at a public door and hangs beside it, by name, as `buildThing` takes them.
- * @type {Object<string, { title: string, usual?: object, hangs?: boolean, barsBy?: string, recipe: object }>}
+ * @type {Object<string, { title: string, usual?: object, hangs?: boolean, barsBy?: string | string[], recipe: object }>}
  */
 export const ENTRANCE = {
+  windLobby: {
+    title: 'Glazed vestibule',
+    usual: { wide: 4, deep: 2.4, high: 2.5, color: 0xeee6d5 },
+    takesRoom: ({ wide = 4, deep = 2.4, high = 2.5, thick = 0.22 }) => ({ wide, deep, high: high + thick, back: 0 }),
+    shades: false, // a single shadow box would fill the doorway
+    barsBy: ['sides.walls', 'roof.slab', 'lights.body', 'doors.body'],
+    recipe: {
+      sides: { part: vestibuleSides },
+      roof: { part: entranceCanopy },
+      lights: { ...glazed, on: 'sides.lights', handle: 'none', open: 0 },
+      doors: { ...glazed, on: 'sides.leaves', handle: 'push', open: -Math.PI / 2 },
+    },
+  },
   doorCanopy: {
     takesRoom: canopyRoom,
     title: 'Canopy over a door',
