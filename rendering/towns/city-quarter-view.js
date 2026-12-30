@@ -190,24 +190,45 @@ export function createCityQuarterView({
     radiusOf = ({ x, z, wide, of }) =>
       wide * Math.SQRT1_2 || (itemsOf.get(of) ?? []).reduce((most, item) => Math.max(most, Math.hypot(item.x - x, item.z - z) + ITEM), 0),
     own = comers ? null : createWorldComers(),
-    things = (comers ?? own).add(
+    keeper = comers ?? own,
+    things = keeper.add(
       quarter.pieces.filter(comes).map(piece => ({
         ...{ x: piece.x, y: quarter.heightAt?.(piece.x, piece.z) ?? 0, z: piece.z, radius: radiusOf(piece) },
         reach: () => far[piece.kind === 'small' ? 'small' : 'fittings'] * scale,
         make: () => (makeThings ? makeThings(itemsOf.get(piece.of) ?? []) : buildQuarterPiece(quarter, piece)),
-        ...(itemsOf.has(piece.of) && { holds: byThings(itemsOf.get(piece.of)) }), // whoever sits on its benches
+        ...(piece.kind === 'fittings' && { holds: byThings(itemsOf.get(piece.of) ?? []) }), // whoever sits on its benches
         stand: standThings,
       })),
     );
-  function standThings(parts, isShown) {
+  // By the share of them that is seen, how they are drawn while they come into view: there from the first, so that it is linked before the world opens.
+  const comingThings = new Map(keeper.places.shares.map(share => [share, batches.things.materialView(givingWayOf(solid, share))]));
+  function standThings(parts, isShown, place = null, isAwaited = false) {
     if (!parts.faces) return { show() {}, letGo() {} };
     if (!allFit([[batches.things, parts]])) {
       if (performance.now() - roomMade > UNTENDED) makeRoom(); // before a world is shown nobody calls `update`
       return null;
     }
     const id = batches.things.add(cityGeometry(parts));
+    let share = place && opened && isShown && !isAwaited ? keeper.places.slot() : null;
+    const whole = () => {
+      if (!share) return;
+      keeper.places.free(share);
+      share = null;
+      batches.things.setView(id);
+    };
     batches.things.show(id, isShown);
-    return { show: is => batches.things.show(id, is), letGo: () => batches.things.remove(id) };
+    if (share) {
+      batches.things.setView(id, comingThings.get(share));
+      void place.come(share).then(whole);
+    }
+    return {
+      comes: !!share,
+      show: is => batches.things.show(id, is),
+      letGo() {
+        whole();
+        batches.things.remove(id);
+      },
+    };
   }
   let last = null;
   function secondsSince(moment) {
@@ -471,6 +492,7 @@ export function createCityQuarterView({
         batch.free();
       }
       for (const material of [solid, laid, panes, shopPanes, flatPanes]) material.dispose();
+      for (const view of comingThings.values()) view.material.dispose();
       for (const { finer, plainer } of ways.flat())
         for (const view of [...Object.values(finer), ...Object.values(plainer)]) view?.material.dispose();
     },

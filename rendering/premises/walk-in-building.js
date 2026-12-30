@@ -206,9 +206,10 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
           if (solids.length) hold(prismsOf(solids), removals);
         },
         places,
-        onFurnished(room, share) {
+        async onFurnished(room, share) {
           laid.set(room, share ?? THERE);
-          return seats?.come(share);
+          await seats?.come(share);
+          if (laid.get(room) === share) laid.set(room, THERE); // (the share is somebody else's next)
         },
       });
     if (kit.stock && !kit.stock.near.parent) parent.add(kit.stock.near);

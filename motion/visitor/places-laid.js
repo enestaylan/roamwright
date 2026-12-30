@@ -106,6 +106,7 @@ export function createPlacesLaid() {
         ...{ changed, drop: () => keep(false) },
       };
     },
+    shares: slots,
     slot() {
       const share = slots.find(each => !taken.has(each)) ?? null;
       if (!share) return null;

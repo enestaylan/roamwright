@@ -27,11 +27,13 @@ test('who sits before a house or in it is drawn with their chair and not before,
     house = createWalkInBuilding({ plan: DINER, kit, parent }),
     crowds = createCrowdSystem({
       ...{ scene: parent, camera },
+      looks: [['plain', { person: {}, garb: 'tunic', hairStyle: 'long' }]], // (one body to make)
+      byRole: { other: ['plain'] },
       ...{ getTime: () => 0, getLightDir: () => new THREE.Vector3(0, 1, 0), getSpace: () => ({ id: 'world', ground: () => 0 }) },
     }),
     [outside, inside, onGrass] = [[5, 12], [3, 3], [5, 30]].map(at => ({ ...inWorld(at), settled: 1, role: 'sit', yaw: 0 })), // prettier-ignore
     people = [outside, inside, onGrass].map(({ x, z, ...rest }) => ({ ...rest, x, z, ax: x, az: z, dir: 0, ground: 0, home: 1 }));
-  crowds.addCrowd(people, { tones: [0x8c4b3a], x: 100, z: 0, range: 300, kind: 'city' });
+  crowds.addCrowd(people, { tones: [0x8c4b3a], x: 100, z: 0, range: 300, kind: 'plain' });
   crowds.build();
   camera.position.set(inWorld([5, 20]).x, 1.7, inWorld([5, 20]).z);
   camera.lookAt(inWorld([5, 0]).x, 1, inWorld([5, 0]).z);
@@ -60,6 +62,9 @@ test('who sits before a house or in it is drawn with their chair and not before,
   }
   assert.ok(began > 5, 'over some frames, not at a blow');
   assert.deepEqual(frame(), [1, 1, 1]);
+  await turns();
+  for (let i = 0; i < 9; i++) comers.places.slot(); // others come in after them by the same shares
+  assert.deepEqual(frame(), [1, 1, 1], 'who has come stays');
   crowds.dispose();
   house.dispose();
 });

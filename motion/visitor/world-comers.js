@@ -30,6 +30,9 @@ const READY = 1.15, // times its reach within which a thing is made, round the e
   SPARE_AWAITED = 7, //   and while somebody waits for it
   ABOUT = 25, // metres round the place one is set down at where all stands before that, and beyond them what lies before the eye:
   WIDE = Math.PI / 3, //   so far to each side of where it looks. The rest is made at once after, before anybody has turned round
+  RESTED = 45, // metres within which what people rest at is made before all else,
+  FIRST = 1e5, //   as if it were so much nearer
+  PASSED = 6, // full frames in a row after which something is stood all the same
   HELD = 5; // seconds a place somebody is set down at is kept ready for them
 
 const KEEPERS = new WeakMap(); // by the group whose things they keep
@@ -78,6 +81,7 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
     all = new Set();
   let lacking = [],
     ordered = 0,
+    passed = 0, // frames in a row that had no time left for what lacks
     goal = null; // where somebody is about to be set down, and how long that has stood ready
   const awayFrom = ({ x, y, z, radius }, at) => Math.hypot(x - at.x, y - (at.y ?? y), z - at.z) - radius,
     isWanted = (away, reach) => away < Math.max(reach * READY, reach + EARLY),
@@ -121,7 +125,7 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
   function bringOn(thing, isAwaited = false) {
     if (!thing.hasCome && !thing.isOrdered && (isAwaited || ordered < ORDERED)) order(thing);
     if (!thing.hasCome) return false;
-    thing.standing = thing.stand(thing.made, thing.away < thing.reach(), thing.place);
+    thing.standing = thing.stand(thing.made, thing.away < thing.reach(), thing.place, isAwaited);
     if (thing.standing) {
       thing.made = null;
       if (!thing.standing.comes) void thing.place?.come();
@@ -158,7 +162,8 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
       if (!thing.stays && soonest > Math.max(reach * LET_GO, reach + KEPT)) letGo(thing);
       else thing.standing.show(thing.away < reach);
     } else if (isWanted(soonest, reach)) {
-      thing.urgent = soonest - reach;
+      // What somebody sits or stands at near by goes before all that only fills the view, however deep within its reach that is
+      thing.urgent = thing.place && soonest < RESTED ? soonest - FIRST : soonest - reach;
       lacking.push(thing);
     } else if (thing.hasCome) letGo(thing); // (nobody came)
   }
@@ -181,8 +186,14 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
       lacking.sort((a, b) => a.urgent - b.urgent);
       if (goal?.isReady && (goal.held += seconds) > HELD) goal = null;
       const began = performance.now(),
+        isDue = lacking.length > 0 && lacking[0].urgent < RESTED - FIRST,
         most = pageShare.left(SPARE);
-      if (most > 0 && lacking.length) makeSome(began + most);
+      passed = most > 0 || !lacking.length ? 0 : passed + 1;
+      // (where every frame is full already, they come nevertheless)
+      if (lacking.length && (most > 0 || passed > (isDue ? 1 : PASSED))) {
+        passed = 0;
+        makeSome(began + most);
+      }
       pageShare.took(performance.now() - began);
     },
     add(rows) {
