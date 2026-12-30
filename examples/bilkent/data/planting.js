@@ -324,6 +324,8 @@ export const GROUPS = [
   { at: '64,150.5 55.5,170.5 70,169 60,178', kind: 'spreadingJuniper', reach: 1.2, count: 4, size: [0.85, 1.2] },
   { at: '127.6,147.2', kind: 'spreadingJuniper', reach: 3.2, count: 13, size: [0.9, 1.3] },
   { at: '36.5,63 39.5,67.5 60,88.5 47,86.5 70,93', kind: 'silverBrush', reach: 1.4, count: 4, size: [0.8, 1.15] },
+  // low before the spruces of the Faculty of Law
+  { at: '-91.1,9.9 -96.6,10.2 -102,9.3 -107.5,9.6 -113,8.7 -118.5,9', kind: 'spreadingJuniper', reach: 1.5, count: 5, size: [1, 1.45] },
 ]; // prettier-ignore
 
 /** Single trees, `x,z` each: the birches on the lawn before B, four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and limes on the library's lawn. */
@@ -345,6 +347,11 @@ export const BY_ODEON = {
   cedar: ['336.5,-738 337,-727 336.8,-705 337.4,-691 336.2,-679.5', 1.05],
   birch: ['331,-764.5 332.6,-768.5 330.4,-772 334,-761', 1],
   redPlum: ['281.4,-762.4 281.2,-662.9', 1.05],
+};
+
+/** Before the pierced piers of the Faculty of Law: dark spruces as tall as its first floor, one at each bay and pier. */
+export const BY_LAW = {
+  spruce: ['-88.5,12.9 -94,13.1 -99.4,12.2 -105,12.4 -110.4,11.6 -115.9,11.8 -121.3,11', 0.7],
 };
 
 /**

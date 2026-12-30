@@ -135,7 +135,7 @@ const NORTH = {
             board(TRADE, [51, -33.91, Math.PI]),
             seats([35, -36.06], [53.4, -36.06], [62.4, -34.14, Math.PI]),
             hose([41.2, -36.29]),
-            pots([72.6, -34.2]),
+            pots([71.2, -35.3]),
           ],
         },
         {
@@ -213,7 +213,7 @@ const SOUTH_END = {
           things: [
             board(TRADE, [14.11, 42.6, QUARTER], [14.11, 46.2, QUARTER]),
             ...studyTables(BLUE, [28, 48], [28, 52]),
-            ...easy('tubChair', LEATHER, [17, 50]),
+            ...easy('tubChair', LEATHER, [18.6, 46.6]),
             pots([30.6, 40.4], [14.8, 39.2]),
           ],
         },

@@ -268,7 +268,7 @@ export const barrelSkylight = definePart(
           casing([-x, kerb, s * z - rib * 0.3], [x, kerb + rib * 0.6, s * z + rib * 0.3]);
           for (let i = 1; i < bars && detail < 2; i++) {
             const [px, py] = place(i / bars);
-            casing([px - rib * 0.2, kerb, s * z - rib * 0.2], [px + rib * 0.2, py - rib * 0.4, s * z + rib * 0.2]);
+            casing([px - rib * 0.2, kerb + rib * 0.3, s * z - rib * 0.2], [px + rib * 0.2, py - rib * 0.4, s * z + rib * 0.2]);
           }
         }
     });

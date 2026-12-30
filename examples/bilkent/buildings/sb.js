@@ -210,14 +210,16 @@ export const around = {
   ],
   // one level under the canopy and before the steps
   aprons: [{ outline: [[0.1, -5.2], [0.1, -1], [5, -1], [5, 6.2], [7.6, 6.2], [11, 2.4], [13.6, -2], [13.8, -8.4], [8, -6.6]], y: -1.8, ...PANELS }], // prettier-ignore
-  // the canopy that flies in a curve towards the square, as a bridge would, on double square columns
+  // the canopy that flies in a curve towards the square, as a bridge would: a broad pale eave on short posts over clusters of travertine, two square columns with a fluted
+  // shaft between and a block for their head
   colonnades: [
     {
       line: spacedCurve([[0, -2.5], [4.6, -2.7], [9.2, -4.2], [13, -7.4]], 0.7), // prettier-ignore
-      ...{ foot: -1.8, high: 7.76, every: 4.6, pair: 0.9, beam: { high: 0.8, deep: 3.4 } },
-      column: { kind: 'square', broad: 0.6 },
-      ...{ surface: 'concrete', colour: RENDER },
-      dado: { high: 7.6, surface: 'stone', colour: TRAVERTINE },
+      ...{ foot: -1.8, high: 7.76, every: 5.6, pair: 1.15, column: { kind: 'square', broad: 0.7 } },
+      ...{ plinth: { high: 0.18, out: 0.15 }, head: { high: 2.2, out: 0.1 }, between: { kind: 'fluted', broad: 0.52, out: 0.2 } },
+      post: { high: 0.7, broad: 0.8, surface: 'concrete', colour: RENDER },
+      beam: { high: 1.3, deep: 3.4, surface: 'concrete', colour: RENDER },
+      ...{ surface: 'stone', colour: TRAVERTINE },
     },
   ],
   services: { pipes: 13, boxes: 0.08, units: 4, hoods: 7, colour: RENDER, seed: 5 },
