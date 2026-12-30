@@ -103,7 +103,7 @@ const SERVICES = [
   { ...CABINET, x: -58.4, z: 57.2, turn: HALF, danger: true, colour: 0x5d6a5c },
   { ...CABINET, x: 99.4, z: -124.4, turn: HALF, size: [0.8, 0.36, 1.45], doors: 1, label: 'K 12', pick: 0.9 },
   { ...CABINET, x: 0.4, z: 111.4, turn: -0.05, size: [0.9, 0.38, 1.25], doors: 1, danger: true, colour: 0x9b9d97 },
-  { ...CABINET, x: 128.6, z: -300.6, turn: 0, danger: true, colour: 0x8e8f89, pick: 0.2 },
+  { ...CABINET, x: 124.8, z: -298.6, turn: 0, danger: true, colour: 0x8e8f89, pick: 0.2 },
   { ...CABINET, x: 86.4, z: 25.6, turn: Math.PI, size: [0.9, 0.36, 1.3], doors: 1, colour: 0x5d6a5c, pick: 0.5 },
   { kind: 'transformer', x: 56.5, z: 91.5, turn: 0, label: 'TRANSFORMER 4' },
   { kind: 'binCage', x: 53.5, z: 82.5, turn: -HALF, size: [2.4, 1.4, 1.8], skirt: 0.55, sacks: 7, colour: 0x1f3b2c, pick: 0.6 },

@@ -244,6 +244,7 @@ const STANDING_THINGS = {
     roundTable: [0.9, 0.9],
     footTable: [1.2, 0.8],
     shellChair: [0.5, 0.5],
+    paddedChair: [0.55, 0.55],
     bench: [1.8, 0.6],
     stoneBench: [7, 0.6],
     trough: [6.8, 0.95],
