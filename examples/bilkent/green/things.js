@@ -64,7 +64,7 @@ const STANDING = [
   ...readMapLine(LAMPS).map(([x, z]) => ({ kind: 'globe', globes: 2, colour: CAST, up: 3.7, x, z, ...wrap(TILT) })),
   ...readMapLine(RED_LAMPS).map(([x, z]) => ({ kind: 'bandLamp', x, z, ...wrap(TILT) })),
   { kind: 'hydrant', x: 91.4, z: -167.9, pick: 0.2, ...wrap(0) },
-  { kind: 'noticeBoard', x: 105.4, z: -147.4, wide: 1.5, papers: 7, ...wrap(2.6) },
+  { kind: 'noticeBoard', x: 105.4, z: -147.4, wide: 1.5, papers: 13, ...wrap(2.6) },
   { kind: 'bicycles', x: 112.2, z: -178.4, ...wrap(Math.PI / 2 - 0.07) },
   // The back of one round sign shows above the kerb on 1609. Sokak.
   { kind: 'roadSign', x: 101.6, z: -101.6, up: 1.8, colour: CAST, face: 'noParking', ...wrap(-0.13) },
