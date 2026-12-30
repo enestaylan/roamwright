@@ -17,6 +17,25 @@ import { workedHeights } from './ground-heights.js';
 import { layGround } from './laid-ground.js';
 import { partsWithin } from '../../math/plane/polygon-cut.js';
 
+// The edge of a coarse square is straight between its corners. Put the finer nodes on that same line, including under a road.
+function joinedHeight(heightAt, { x0, x1, z0, z1 }, { cell = 16, fine }, has) {
+  return (x, z) => {
+    if (x === x0 || x === x1) {
+      const step = has?.(x + (x === x0 ? -1 : 1), z) ? fine : cell,
+        from = Math.floor(z / step) * step,
+        t = (z - from) / step;
+      return (1 - t) * heightAt(x, from) + t * heightAt(x, from + step);
+    }
+    if (z === z0 || z === z1) {
+      const step = has?.(x, z + (z === z0 ? -1 : 1)) ? fine : cell,
+        from = Math.floor(x / step) * step,
+        t = (x - from) / step;
+      return (1 - t) * heightAt(from, z) + t * heightAt(from + step, z);
+    }
+    return heightAt(x, z);
+  };
+}
+
 const VERGE = 6; // metres beside a road of the country that are laid as finely as it is
 
 // The squares of the country a road runs through, asked by any place in them.
@@ -121,8 +140,9 @@ function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [
  * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `ways` the
  *   areas of its roads (`line`, `width`) and of its yards and courts (`points`), which are laid in squares of `fine` metres, as finely as the land itself unless given; not drawn (`isDrawn: false`)
  *   where something else lies on it, as a city to the horizon does. What lies wholly farther than `later` metres from the origin is built when all else lies.
- * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, areaAt: Function, laidAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
- *   first: number, buildTile: (index: number) => import('../builder/city-surface.js').CityFaces }} `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and
+ * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, areaAt: Function, laidAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
+ *   first: number, buildTile: (index: number) => import('../builder/city-surface.js').CityFaces }} `growsAt(x, z, spread)` checks grass clearance as in `layGround`;
+ *   `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and
  *   the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of
  *   them are all but those `round.later` puts off.
  */
@@ -152,12 +172,6 @@ export function layCountry({
     [near, far] = [false, true].map(isOut =>
       flights.filter(({ from, to }) => (!!round && !isInside((from[0] + to[0]) / 2, (from[1] + to[1]) / 2)) === isOut),
     ),
-    ground = layGround({
-      ...{ base, flights: near, holes, kerbs, cell, rect, cover },
-      heightAt: worked,
-      areas: [...areas, ...pools.filter(pool => !isFar(pool)).map(({ area }) => area)],
-      skirt: round ? (round.hem ?? 2) : 0,
-    }),
     coarse =
       round &&
       roundOf(
@@ -172,8 +186,16 @@ export function layCountry({
         worked,
         rect,
       ),
+    ground = layGround({
+      ...{ base, flights: near, holes, kerbs, cell, rect, cover },
+      heightAt: round ? joinedHeight(worked, rect, { fine: cell, ...round }, coarse.has) : worked,
+      areas: [...areas, ...pools.filter(pool => !isFar(pool)).map(({ area }) => area)],
+      skirt: round ? (round.hem ?? 2) : 0,
+    }),
     from = name =>
-      coarse ? (x, z) => (isInside(x, z) ? ground : coarse.has?.(x, z) ? coarse.roads : coarse.ground)[name](x, z) : ground[name],
+      coarse
+        ? (x, z, spread) => (isInside(x, z) ? ground : coarse.has?.(x, z) ? coarse.roads : coarse.ground)[name](x, z, spread)
+        : ground[name],
     away = ({ x0, z0, x1, z1 }) => Math.hypot(x0 + x1, z0 + z1),
     tilesOf = (laid, isOne = () => true) =>
       (laid
@@ -195,6 +217,7 @@ export function layCountry({
       heightAt: from('heightAt'),
       bareAt: from('bareAt'),
       surfaceAt: from('surfaceAt'),
+      growsAt: from('growsAt'),
       areaAt: from('areaAt'),
       laidAt: from('laidAt'),
       worked,
@@ -208,6 +231,7 @@ export function layCountry({
 }
 
 const TILES = 'land tiles',
+  HELD = 4000, // milliseconds after the last job that asked for it, for which a worker holds the land it laid
   SHARES = 4; // jobs to a worker, so that one with easy tiles gets more of them
 
 // The tiles of one share, of those that are waited for or of those that come later.
@@ -221,23 +245,42 @@ function* indicesOf({ tiles, first }, { share, of, isLater }) {
  * @param {() => object} options Gives the same options as the page gives `createLaidLand`, in the worker; asked once, when the first tiles are wanted.
  * @param {(land: () => ReturnType<typeof layCountry>) => Record<string, Function>} [others] A world's own jobs that ask the same land, which is laid once in a worker and takes a second of a
  *   large one: where its trees stand, how high its walls. They are given `land`, to be called when a job runs.
- * @returns {Record<string, Function>} The jobs by their names, for `attachWorker`.
+ * @returns {Record<string, Function>} The jobs by their names, for `attachWorker`. A worker lets the land go when none of them has asked for it for a while.
  */
 export function landJobs(options, others = () => ({})) {
-  let country = null;
+  let country = null,
+    letGo = null;
   const land = () => (country ??= layCountry(options()));
-  return {
+  // from the end of a job, not its beginning: on a slow device one takes longer than the land is held
+  function holdOn() {
+    clearTimeout(letGo);
+    letGo = setTimeout(() => (country = null), HELD);
+    letGo.unref?.(); // (outside a browser it keeps nothing awake)
+  }
+  const jobs = {
     ...others(land),
     [TILES]({ share, of, isLater = false }) {
-      const country = land(),
-        built = [];
-      for (const i of indicesOf(country, { share, of, isLater })) {
-        const faces = country.buildTile(i);
+      const built = [];
+      for (const i of indicesOf(land(), { share, of, isLater })) {
+        const faces = land().buildTile(i);
         if (faces.faces) built.push(faces.parts());
       }
       return built;
     },
   };
+  return Object.fromEntries(
+    Object.entries(jobs).map(([name, job]) => [
+      name,
+      (...given) => {
+        clearTimeout(letGo);
+        try {
+          return job(...given);
+        } finally {
+          if (country) holdOn();
+        }
+      },
+    ]),
+  );
 }
 
 /**

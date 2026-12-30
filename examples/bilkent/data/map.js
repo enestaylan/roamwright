@@ -8,6 +8,8 @@
  * @module
  */
 
+import { AVENUE } from './avenue.js';
+
 /** Whose numbers these are, for the map's foot. */
 export const CREDITS = [
   { text: '© OpenStreetMap contributors', url: 'https://www.openstreetmap.org/copyright' },
@@ -17,8 +19,9 @@ export const CREDITS = [
   },
 ];
 
-/** Roads; `isLane` for a service lane, `isOneWay` for one of two carriageways. */
+/** Roads; `isLane` for a service lane, `isOneWay` for one of two carriageways, `ring` for the order on the shuttle circuit, `hill` for its extension to the dormitories, `drive` for that of the avenue (negative on the way back). */
 export const ROADS = [
+  ...AVENUE.map(road => ({ ...road, isAvenue: true })),
   {
     width: 6,
     line: '84.6,-517.8 91.5,-504.7 101.9,-488.4 104.2,-483.2 115.7,-463.1 121.7,-454 132.2,-441.2 145.7,-430.7 161.3,-422.7 171.3,-418.5 180.3,-416.3 186,-414.5 190.7,-413 198.2,-406.5 202.5,-393.4 206.6,-359.1 205.2,-339.9 204.4,-330.9 202.9,-317.5 200.7,-290.6 200.7,-273.7 202,-258.1 212.3,-198.8 213.1,-188.6 213.4,-173.7 214.2,-166.5 216.5,-160.4 226.3,-143.6',
@@ -29,22 +32,18 @@ export const ROADS = [
     line: '-101.5,-667.5 -129.9,-649.7 -268.1,-561 -280.9,-552.7 -298.4,-540.7 -313.5,-528.6 -327.6,-516.4 -340.2,-503.1 -346.5,-495.8 -366.9,-471.7',
   },
   {
-    name: 'Prof. Dr. İlber Ortaylı Caddesi',
-    width: 7,
-    isOneWay: true,
-    line: '340.8,-1233.6 314.8,-1208.2 278.4,-1171.2 260.2,-1148.8 123.5,-945.5 89.8,-897.8 0.3,-790.3 -23.2,-754.1 -48.4,-702.6 -51.2,-696.1 -53.4,-689.3 -53.9,-680.5 -52.7,-660.3 -26.1,-449.2 -25.1,-438.3 -24.7,-427.5 -24.6,-417.6',
-  },
-  {
     name: '1610. Sokak',
     width: 6,
     line: '59.8,-679.2 93,-667.2 107.3,-660.4 115.5,-652.2 119,-640.4 120.2,-618.9 119.7,-581.8 117.3,-568.5 112.9,-558.6 84.6,-517.8 61.4,-493.5 3.2,-432.1',
   },
-  { width: 7, line: '-12.7,-259.1 -3.4,-259.3' },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-3.4,-259.3 -8.8,-391.4' },
+  { width: 7, ring: 3, line: '-3.4,-259.3 -12.7,-259.1' },
+  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, drive: 7, line: '-3.4,-259.3 -8.8,-391.4' },
   {
     name: 'Prof. Dr. İlber Ortaylı Caddesi',
     width: 7,
     isOneWay: true,
+    ring: 4,
+    drive: -3,
     line: '-12.7,-259.1 -12.9,-199.5 -13.8,-139.3 -18.5,-119 -21.5,-110.9',
   },
   {
@@ -78,6 +77,7 @@ export const ROADS = [
   {
     name: '1607. Cadde',
     width: 6,
+    hill: 2,
     line: '-195.4,384 -190.5,392.9 -186.4,403.5 -188.5,423.5 -188,446.9 -185.1,483.8 -179.4,523.5 -177.4,539.5 -172.2,552.9 -172.4,576.6',
   },
   {
@@ -90,6 +90,7 @@ export const ROADS = [
     name: 'Prof. Dr. İlber Ortaylı Caddesi',
     width: 7,
     isOneWay: true,
+    drive: 2,
     line: '-50.6,421.7 -59.2,421.3 -67.3,420.4 -76.6,416 -86.5,410 -151.8,359.1',
   },
   { width: 5, isLane: true, line: '-316.7,409 -318.3,393.4' },
@@ -147,30 +148,34 @@ export const ROADS = [
   { width: 6, line: '13.9,-262.5 10.9,-260.2 6.9,-259 -3.4,-259.3' },
   { name: '1609. Sokak', width: 6, isOneWay: true, line: '-0.8,-409.4 -3.6,-413.7 -4.6,-418.5 -3,-424' },
   { width: 6, isOneWay: true, line: '-10.3,-413.4 -3,-424 3.2,-432.1' },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-5.2,-119.5 -3.9,-199.6 -3.4,-259.3' },
+  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, ring: 2, drive: 6, line: '-5.2,-119.5 -3.9,-199.6 -3.4,-259.3' },
   { name: '1609. Sokak', width: 6, isOneWay: true, line: '-10.3,-413.4 -0.8,-409.4' },
   {
     name: 'Prof. Dr. İlber Ortaylı Caddesi',
     width: 7,
     isOneWay: true,
+    ring: 1,
+    drive: 5,
     line: '-166.9,337.9 -171.2,326.8 -176.4,310 -189.7,209.6 -191.9,194.1 -200.9,131.9 -206.9,90.3 -220.2,-2.1 -219.8,-13.5 -217.2,-21.8 -212.7,-27.1 -205.8,-31.6 -198.2,-33.4 -118.7,-38.4 -107.5,-40 -101.5,-41.1 -82.7,-47.4 -62.5,-52.8 -46.5,-58.6 -36.4,-64.4 -28.9,-71 -24.8,-74.7 -20.4,-79.5 -17,-83.5 -11.2,-93.5 -7.7,-104.3 -5.2,-119.5',
   },
   {
     name: 'Prof. Dr. İlber Ortaylı Caddesi',
     width: 7,
     isOneWay: true,
+    ring: 5,
+    drive: -4,
     line: '-21.5,-110.9 -27.7,-98.4 -33.6,-90.9 -38.5,-84.7 -40.7,-82.5 -48.7,-74.5 -61.8,-66 -75.8,-59.8 -91.4,-55.3 -112.7,-50.6 -133.9,-47.7 -191.3,-42.1 -204.4,-39.4 -215.2,-35.2 -221.1,-31.1 -226,-24.5 -228.7,-17.9 -229.6,-10.8 -228.9,-1.9 -182.1,328.5 -179.5,344.4',
   },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-23.3,-412.6 -19.2,-395.7 -15.7,-362.4 -12.7,-259.1' },
-  { name: '1609. Sokak', width: 6, line: '-8.8,-391.4 -5.7,-397.5 -0.5,-401.2 4.8,-402.5 14.5,-403.2' },
-  { name: '1610. Sokak', width: 6, isOneWay: true, line: '3.2,-432.1 -10.8,-427' },
   {
     name: 'Prof. Dr. İlber Ortaylı Caddesi',
     width: 7,
     isOneWay: true,
-    line: '-10.3,-419.3 -10.8,-427 -12.4,-437.5 -20,-496.2 -36.3,-595.4 -38.3,-628.5 -38.5,-655.7 -37.1,-681.8 -35.2,-691.5 -23.5,-720.4 -4.3,-763.5 14.8,-792.4 91.4,-886.6 130.4,-941 239.7,-1107.5 279.2,-1160.3 313.1,-1195.8 340.3,-1218.9 356.2,-1227.4 373,-1235 382,-1238.2 393.6,-1242.7 403.4,-1247.8 415.4,-1255.6 430.9,-1266.2',
+    drive: -2,
+    line: '-23.3,-412.6 -19.2,-395.7 -15.7,-362.4 -12.7,-259.1',
   },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-8.8,-391.4 -10.3,-413.4' },
+  { name: '1609. Sokak', width: 6, line: '-8.8,-391.4 -5.7,-397.5 -0.5,-401.2 4.8,-402.5 14.5,-403.2' },
+  { name: '1610. Sokak', width: 6, isOneWay: true, line: '3.2,-432.1 -10.8,-427' },
+  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, drive: 8, line: '-8.8,-391.4 -10.3,-413.4' },
   { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-17.9,-424 -22.4,-422.3 -24.6,-417.6' },
   {
     name: '1609. Sokak',
@@ -242,8 +247,8 @@ export const ROADS = [
   { width: 5, isLane: true, line: '120.9,-360 90.9,-359.8' },
   { width: 3.6, isLane: true, isOneWay: true, line: '-135,2 -134.2,11.5 -133.4,15 -131.6,15 -130.8,11.5 -130,1.8' },
   { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-23.3,-412.6 -19.8,-409.8 -14.6,-409.7 -10.3,-413.4' },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-10.3,-413.4 -10.3,-419.3' },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-24.6,-417.6 -23.3,-412.6' },
+  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, drive: 9, line: '-10.3,-413.4 -10.3,-419.3' },
+  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, drive: -1, line: '-24.6,-417.6 -23.3,-412.6' },
   {
     width: 6,
     line: '396.7,-582.8 388.5,-535.9 379.5,-509.1 358,-462.4 355.9,-456.3 342.8,-416.9 321.5,-374.9 311.4,-361.4 301.7,-353.3 294.6,-352.3 289.9,-356.5 287.7,-361.9 281,-445.9 280.6,-460.6 285.8,-517.6',
@@ -358,11 +363,12 @@ export const ROADS = [
     name: '1607. Cadde',
     width: 6,
     isOneWay: true,
+    hill: 1,
     line: '-179.5,344.4 -179.4,352.8 -178.6,359.9 -178.6,365.9 -179.1,370.2 -181.2,376 -185.4,379.7 -192.2,383.3 -195.4,384 -203.5,385.9 -223.4,389.9 -259.8,394.4',
   },
   { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-179.5,344.4 -177.8,349.6 -170.5,358 -158.4,368.3' },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-151.8,359.1 -160.3,350.1 -163.8,343.5' },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-163.8,343.5 -166.9,337.9' },
+  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, drive: 3, line: '-151.8,359.1 -160.3,350.1 -163.8,343.5' },
+  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, drive: 4, line: '-163.8,343.5 -166.9,337.9' },
   // from there to the campus's real edge
   { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-36.3,-692.7 -40.8,-696.9 -43.6,-698.3 -47.9,-697.8' },
   { name: '1601. Cadde', width: 5, isOneWay: true, line: '389.6,-1239.6 394.9,-1235.1 404.4,-1224.7 420.7,-1202.7' },
@@ -429,7 +435,7 @@ export const ROADS = [
   { width: 5, isLane: true, line: '-355.1,509.8 -370.5,510.4' },
   { width: 3.6, isLane: true, line: '-376.6,468.6 -403.5,470.2' },
   { width: 5, isLane: true, line: '-406.4,522.7 -408.7,478.8' },
-  { name: '1608. Cadde', width: 5, isOneWay: true, line: '-47.8,474.9 -36.8,436.3' },
+  { name: '1608. Cadde', width: 5, isOneWay: true, hill: 5, line: '-47.8,474.9 -36.8,436.3' },
   { width: 6, line: '46.2,433.3 48.7,447.3 48,461.2 42.8,477.9 36.1,493.7 34,504' },
   { width: 6, line: '-18.4,605.8 -2.7,612.9' },
   { width: 5, isOneWay: true, line: '57.2,548.4 53.3,537.6 46.4,525.7 37.3,512.7 34,504' },
@@ -444,11 +450,13 @@ export const ROADS = [
   {
     name: '1608. Cadde',
     width: 6,
+    hill: 4,
     line: '-18.4,605.8 -22.3,590.8 -23.5,582.4 -23,571.6 -19.6,544.2 -19.8,534.1 -23.5,526.3 -27.1,520.6 -37.8,510 -42.3,503 -45.5,492.3 -47.8,474.9',
   },
   {
     name: '1608. Cadde',
     width: 6,
+    hill: 3,
     line: '-171.3,577.1 -151.1,583 -114.7,591.3 -103.7,594.7 -93.6,600 -83,610.6 -74.1,620.8 -66.6,626 -56.9,629 -45.2,629.7 -35.4,626.7 -27.6,621.9 -22.8,616 -18.4,605.8',
   },
   { width: 3.6, isLane: true, line: '-440.1,456.1 -441.8,429.9 -440,424.4 -431.8,415.1' },
@@ -463,8 +471,6 @@ export const ROADS = [
     line: '551.5,-720.3 561.2,-698.9 574.6,-661.6 586.7,-609.9 589.4,-583 590.3,-526.8 579.8,-461.2 527.6,-314',
   },
   { name: '3. Cadde', width: 6, isOneWay: true, line: '511.9,-194.1 520.6,-172.8' },
-  { width: 8, line: '464.2,-1303 472.1,-1289.5' },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '432.6,-1267.2 472.1,-1289.5' },
   { name: '1601. Cadde', width: 6, isOneWay: true, line: '531.4,-185.7 528.6,-194.8' },
   {
     width: 6,
@@ -551,12 +557,6 @@ export const ROADS = [
   { width: 5, isLane: true, line: '-505,-125.2 -501.7,-59.3 -572.9,-54.6' },
   { width: 5, isLane: true, line: '-428.8,-70.8 -502.2,-69.2' },
   { width: 5, isOneWay: true, line: '57.2,548.4 43.7,552.7' },
-  {
-    name: 'Prof. Dr. İlber Ortaylı Caddesi',
-    width: 7,
-    isOneWay: true,
-    line: '479.1,-1309.5 418.3,-1283 400.4,-1278.5 385.9,-1272.9 377.1,-1266.6 347.4,-1240',
-  },
   { width: 5, isOneWay: true, line: '-449,-423 -427.4,-420.9 -421.8,-421 -418.1,-422.1' },
   { name: '1607. Cadde', width: 5, isOneWay: true, line: '-595.5,402.1 -578.9,406.2 -565.5,407.8' },
   { name: '1605. Cadde', width: 6, line: '-183.8,-1060.5 -200.5,-1066.5' },
@@ -576,10 +576,9 @@ export const ROADS = [
   { name: '1607. Cadde', width: 5, isOneWay: true, line: '-620.4,383.8 -635.5,381 -655.8,378.5' },
   { width: 6, line: '-173.3,578.6 -176.6,622.3' },
   // the short ones that close its junctions
-  { name: '1608. Cadde', width: 7, isOneWay: true, line: '-33.9,430.8 -35,427 -38.1,422.7 -40.2,419.9' },
-  { name: '1608. Cadde', width: 7, isOneWay: true, line: '-40.2,419.9 -46.7,420.2 -50.6,421.7' },
-  { name: '1608. Cadde', width: 7, isOneWay: true, line: '-36.2,434.5 -33.9,430.8' },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '347.4,-1240 340.8,-1233.6' },
+  { name: '1608. Cadde', width: 7, isOneWay: true, hill: 7, line: '-33.9,430.8 -35,427 -38.1,422.7 -40.2,419.9' },
+  { name: '1608. Cadde', width: 7, isOneWay: true, drive: 1, line: '-40.2,419.9 -46.7,420.2 -50.6,421.7' },
+  { name: '1608. Cadde', width: 7, isOneWay: true, hill: 6, line: '-36.2,434.5 -33.9,430.8' },
   { width: 6, line: '405.6,-582.2 399,-582.6' },
   { name: '1608. Cadde', width: 7, isOneWay: true, line: '-50.6,421.7 -52.9,425.6 -54.1,430.8 -54.4,434.6' },
   { name: '1608. Cadde', width: 7, isOneWay: true, line: '-54.4,434.6 -52.6,435.8 -49.6,436.2 -46.7,436.2 -41.2,435.5 -36.2,434.5' },
@@ -912,7 +911,8 @@ export const STEPS = [
   { width: 2.4, line: '54.3,78.6 38.3,79.5' },
   { width: 2.4, line: '-9.7,377.3 -9.8,379.8' },
   { width: 2.4, line: '23.5,-201.5 45.1,-189.4' },
-  { width: 2.4, line: '1.4,-180.7 22.6,-184 45.1,-189.4' },
+  // The bottom step meets the back of the pavement, clear of the parallel bays.
+  { width: 2.4, line: '3.7,-181.1 22.6,-184 45.1,-189.4' },
   { width: 2.4, line: '192.3,-331 179.6,-331.1' },
   { count: 17, width: 2.4, line: '-78.7,59.2 -78.2,53.1' },
   { count: 14, width: 2.4, climbs: 1, line: '-39,283 -44.3,282.8' },
@@ -1053,7 +1053,7 @@ export const PARKING = [
   '110.5,139.5 113.7,139.8 113.4,148.9 110.2,148.8',
   '36,82.4 35.7,98 45.4,98.8',
   '-198.9,-24.6 -106.8,-29 -106,-18.9 -198.5,-14.5',
-  '0.3,-132.7 3.9,-133 1.8,-150.8 1.2,-196.2 -1.6,-196.8 -1.5,-171.9 -1,-152.1',
+  '-2,-136.3 3.45,-136.7 1.8,-150.8 1.2,-196.2 -1.6,-196.8 -1.5,-171.9 -1.6,-152.1',
   '-1,-270 1.2,-270.1 -1.4,-378.5 -4.9,-378.2',
   '112.1,-335.9 114.9,-337.4 117.1,-334 114.6,-331.8',
   '119.4,-371.7 125.4,-371.3 124.9,-350.4 119.4,-350.2',

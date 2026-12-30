@@ -5,13 +5,15 @@ import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { closedBody } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, laidPlans, ON_THEIR_PAGE, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { COMPANY } from '../examples/bilkent/graduate-company.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
-import { spots, views } from '../examples/bilkent/place.js';
+import { addressedPlaces } from '../rendering/world/world-places.js';
+import { createPlaceAddresses } from '../runtime/pages/place-addresses.js';
+import { groups, places, spots, views } from '../examples/bilkent/place.js';
 import { STATUE } from '../examples/bilkent/square.js';
 import { ROUNDED } from '../examples/bilkent/things.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -24,9 +26,15 @@ import { insidePolygon } from '../math/plane/polygon.js';
 const campus = layCountry(campusGround(laidPlans));
 
 test('every file of a building is on the campus, in place of a closed body', () => {
-  const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, ''));
-  assert.deepEqual(files.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
-  assert.deepEqual(files.filter(name => !HOUSES.some(({ file }) => file === name)), [], 'with no body in data/houses.js'); // prettier-ignore
+  const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, '')),
+    placed = files.filter(name => !ON_THEIR_PAGE.includes(name));
+  assert.equal(placed.length, files.length - ON_THEIR_PAGE.length, 'a house told to have its page alone has a file');
+  assert.ok(
+    ON_THEIR_PAGE.every(name => !BUILDINGS[name]),
+    'and is not on the campus as well',
+  );
+  assert.deepEqual(placed.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
+  assert.deepEqual(placed.filter(name => !HOUSES.some(({ file }) => file === name)), [], 'with no body in data/houses.js'); // prettier-ignore
 });
 
 test('the square lies at nought, the terraces over it, and one stands on the ground at every view', () => {
@@ -188,4 +196,11 @@ test('every closed body is a building that can be read, on its own outline', () 
       [first] = readMapLine(house.line);
     assert.ok(outline.length > 2 && Math.hypot(outline[0][0] + at[0] - first[0], outline[0][1] + at[1] - first[1]) < 400, house.name);
   }
+});
+
+test('every new residence has its own address as well as the view of the dormitories', () => {
+  const addresses = createPlaceAddresses(addressedPlaces({ places, search: { entries: groups } }));
+  for (const number of [69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82])
+    assert.equal(addresses.find(`location/dormitory-${number}`)?.name, `${number}. Yurt`);
+  assert.equal(addresses.find('location/dormitories')?.name, views.find(view => view.name === 'dormitories').place);
 });

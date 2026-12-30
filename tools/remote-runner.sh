@@ -96,6 +96,10 @@ SITED=
 KIND="${RUNNER_KIND:-measure}"
 [ -z "${RUNNER_KIND:-}" ] && case " $LOOKS " in *" ${1##*/} "*) KIND=look ;; esac
 [ "$KIND" != measure ] || RUNNER_TIMED=1
+# a look builds its page with few of the Mac's cores, so that the runs beside it go on; whatever times what it sees has them all (few-cores.cjs).
+# ROAMWRIGHT_CORES from the caller says otherwise for a look: a number, or all
+CORES=${ROAMWRIGHT_CORES:-few}
+[ -z "${RUNNER_TIMED:-}" ] || CORES=all
 # HOLDS: a measurement that has the remote Mac alone from its start to its end; COUNTS: one that holds the others while it counts
 HOLDS= COUNTS=
 [ "$KIND" != measure ] || [ -n "${RUNNER_HELD:-}" ] || if [ -n "${RUNNER_COUNTS:-}" ]; then COUNTS=1; else HOLDS=1; fi
@@ -260,6 +264,7 @@ run_here() {
     "${ENV_PREFIX}_BASE=$BASE_HERE" \
     "${ENV_PREFIX}_BASE2=$BASE2_HERE" \
     "${ENV_PREFIX}_BENCH=" \
+    "ROAMWRIGHT_CORES=$CORES" \
     node "$@"
 }
 
@@ -542,6 +547,7 @@ ssh "$HOST" "
     \"${ENV_PREFIX}_BASE=\$_rw_base\" \
     \"${ENV_PREFIX}_BASE2=\$_rw_base2\" \
     \"${ENV_PREFIX}_BENCH=${RUNNER_BENCH:-}\" \
+    \"ROAMWRIGHT_CORES=$CORES\" \
     \"ROAMWRIGHT_HUSH=${TURN_PRIORITY:+\$HOME/$WORK_DIR}\" \
     \"ROAMWRIGHT_TURN_WORK=$([ -z "$TURN_PRIORITY" ] && [ "$KIND" = look ] && printf '%s' "\$HOME/$WORK_DIR")\" \
     \"ROAMWRIGHT_TURN_PID=\$\$\" \

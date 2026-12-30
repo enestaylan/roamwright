@@ -37,7 +37,7 @@ const FAR = 1, // the levels of detail a builder of bodies knows them by
  * @param {(look: object, seed: number, lod: number) => object} options.buildBody Builds a body's arrays (`createFigureBuilder`).
  * @param {Function} options.assembleFigure Puts bodies on their skeleton (`createFigureAssembler`).
  * @param {string} [options.kind='human'] What kind of figure it is told they are.
- * @param {boolean} [options.keepsPoints=false] Whether the points of the skins stay on the page after they are on the card, for a world that reads them there.
+ * @param {boolean} [options.keepsPoints=false] Whether the points of the skins and the triangles between them stay on the page after they are on the card, for a world that reads them there.
  * @returns {{
  *   buildFigure: (look: object, seed?: number, near?: boolean, bodies?: Array<object | undefined> | null) => object,
  *   nearBody: (look: object, seed: number, built?: object) => import('three').BufferGeometry,
@@ -48,13 +48,16 @@ export function createFigureMaker({ buildBody, assembleFigure, kind = 'human', k
   function skin(parts) {
     const geometry = geometryOf(parts);
     if (!keepsPoints) for (const name of SKIN) geometry.attributes[name]?.onUpload(releaseArray);
+    else if (geometry.index) geometry.index.keeps = true; // points say nothing of a surface without the triangles between them
     return geometry;
   }
   const nearBody = (look, seed, built = buildBody(look, seed, NEAR)) => nearGeometry(built, skin);
   function buildFigure(look, seed = 7, near = true, bodies = null) {
     const far = bodies?.[0] ?? buildBody(look, seed, FAR),
       close = bodies?.[1] ?? (near ? buildBody(look, seed, NEAR) : null);
-    return assembleFigure(look, kind, { ...far, geo: skin(far.parts) }, close && { ...close, geo: nearBody(look, seed, close) }, seed);
+    // a figure keeps what its bodies say of themselves, and not their arrays: those are the geometries' own, which let go of them once the card has them
+    const told = (body, geo) => ({ ...body, parts: null, head: null, geo });
+    return assembleFigure(look, kind, told(far, skin(far.parts)), close && told(close, nearBody(look, seed, close)), seed);
   }
   return { buildFigure, nearBody };
 }

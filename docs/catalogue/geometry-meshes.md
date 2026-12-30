@@ -215,6 +215,8 @@ const crate = new THREE.BoxGeometry(1, 1, 1),
   shared = geometryView(crate); // its own identity, the same buffers on the card
 ```
 
+**Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
+
 ## Right light on a cloth or a wave whose points move each frame
 
 `writeSmoothNormals` of `geometry/meshes/smooth-normals.js` ([Matter and motion](matter.md)). Smooth vertex normals for a mesh re-laid every frame (a wave's front, a cloth): the same sums as Three.js's `computeVertexNormals` (each triangle's unnormalised face normal added to its three corners, then each normalised), written straight into the geometry's typed arrays, with no vector objects and no per-vertex calls, several times faster.
@@ -293,6 +295,17 @@ import { turnEdges } from 'roamwright/geometry/meshes/mesh-even.js';
 const points = new Float64Array([0, 0, 0, 4, 0, 0, 4, 0, 1, 0, 0, 1]),
   triangles = new Uint32Array([0, 1, 2, 0, 2, 3]);
 turnEdges(points, triangles);
+```
+
+## To be told which shape's numbers are gone from the page, and how they are kept, instead of an error about null
+
+`numbersOf` of `geometry/meshes/dropped-arrays.js` ([Matter and motion](matter.md)). Says in clear words that somebody reads numbers of a shape that the page has let go of: only the graphics card has them then, and what three.js itself says of it ("Cannot read properties of null") names neither the shape's part nor what to do.
+
+```js
+import { numbersOf } from 'roamwright/geometry/meshes/dropped-arrays.js';
+
+const { array } = geometry.attributes.position;
+numbersOf(geometry.attributes.position) === array; // while the page has them; afterwards it throws, and says how they are kept
 ```
 
 ## Walls and boxes that take a third less of the graphics card's memory

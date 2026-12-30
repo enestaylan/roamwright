@@ -2,23 +2,31 @@
  * The ring road, the stops of the campus shuttle on it, and the green shelters where people wait. "Tunus", below the main square, is the long one.
  * @module
  */
-import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { STOP_FORM, buildStop, stopPlaces } from 'roamwright/geometry/towns/street-stop.js';
-import { ROADS } from './data/map.js';
+import { buildStop, stopPaving, stopPlaces, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
+import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
+import { AVENUE_WALK } from './data/avenue.js';
+import { ENGINEERING, LIBRARY, STOPS_ON_RING } from './data/stops.js';
+import { campusRoute, ROUND_ROADS } from './outskirts.js';
 
-const lineOf = i => readMapLine(ROADS[i].line);
+/** The way the shuttle goes round, `[x, z]`: down past the library, round by the rectorate and back up past the car parks. */
+export const RING = campusRoute(road => road.ring);
 
-// Leave the westbound carriageway at the fork beside 78, pass 77 and the canteen, then take the roundabout back to the faculties.
-const hill = [...lineOf(152).slice(0, 9), ...[22, 214, 213, 201, 286, 284, 285, 24, 154, 155].flatMap(lineOf)],
-  same = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz) < 0.2,
-  around = [...lineOf(50), [-12.7, -259.1], ...lineOf(6), ...lineOf(53), ...hill, ...lineOf(52)];
-/** The way the shuttle goes round, `[x, z]`, bent as the roads are: down past the library, round the dormitories and back up past the car parks. */
-export const RING = smoothRoads([{ line: around.filter((point, i) => !i || !same(point, around[i - 1])), width: 7 }])[0].line;
+// Turn off by 78, pass 77 and the canteen, then rejoin the avenue at the roundabout.
+// The first road runs past the fork. Take it only up to the point nearest the next one's mouth.
+const [approach, ...hillRoads] = ROUND_ROADS.filter(road => road.hill).sort((a, b) => a.hill - b.hill),
+  [forkX, forkZ] = hillRoads[0].line[0],
+  distance = ([px, pz]) => Math.hypot(px - forkX, pz - forkZ),
+  fork = approach.line.reduce((best, point) => (distance(point) < distance(best) ? point : best)),
+  hill = [
+    ...approach.line.slice(0, approach.line.indexOf(fork)),
+    ...hillRoads.flatMap(road => road.line),
+    ...campusRoute(({ drive }) => drive <= 4 && drive),
+  ];
+/** The whole circuit as it is driven, including the dormitories. Leave no zero-length leg where the mapped stretches meet. */
+export const CIRCUIT = [...RING, ...hill].filter(([x, z], i, route) => !i || Math.hypot(x - route[i - 1][0], z - route[i - 1][1]) > 0.2);
 
-const TUNUS = '-64.4,-44.1',
-  STOPS_ON_RING = `${TUNUS} -128.2,-34.1 2.4,-223.6 -17.7,-223.6 -186.6,-48.8 -2.3,-153.9`,
-  HALF = 3.5, // of the road, metres
+const HALF = 3.5, // of the road, metres
   PAD = { width: 5.4, over: 2.5, off: HALF + 2.75 },
   WALK = HALF + 1.55, // how far from the middle of the road one walks along the kerb
   SHELTER = HALF + 3.6,
@@ -26,48 +34,49 @@ const TUNUS = '-64.4,-44.1',
   EVERY = 3; // metres between two points of a pad
 
 /** Bottle-green steel under white barrel roofs, with a bench of slats. */
-const GREEN = [0.012, 0.07, 0.04],
-  FORM = { deep: 1.5, high: 2.35, roof: 'arched', cover: [0.72, 0.74, 0.72], poster: false, paint: GREEN, plate: [0.75, 0.2, 0.015] };
+const GREEN = [0.015, 0.04, 0.027],
+  SCREEN = { frosted: [0.98, 0.87, 0.56], ribs: 3, fascia: 0.32 },
+  SHORT = { ...SCREEN, long: 4.2 },
+  LONG = { ...SCREEN, long: 7.4, ribs: 5, high: 2.72 },
+  FLAG = { long: 0, paint: GREEN, plate: [0.48, 0.115, 0.018], postHeight: 2.64, plateSize: [0.31, 0.4] },
+  FORM = { deep: 1.5, high: 2.35, roof: 'arched', cover: [0.95, 0.97, 0.95], poster: false, paint: GREEN, plate: [0.75, 0.2, 0.015] };
 
 // The ring by metres: the point `off` metres to the right of it at `s`, and the way it goes there.
 const gone = [0];
-for (let i = 1; i < RING.length; i++) gone.push(gone[i - 1] + Math.hypot(RING[i][0] - RING[i - 1][0], RING[i][1] - RING[i - 1][1]));
+for (let i = 1; i < CIRCUIT.length; i++)
+  gone.push(gone[i - 1] + Math.hypot(CIRCUIT[i][0] - CIRCUIT[i - 1][0], CIRCUIT[i][1] - CIRCUIT[i - 1][1]));
 function at(s, off) {
   const i = Math.max(1, gone.findIndex(metres => metres >= s)), // prettier-ignore
-    [[ax, az], [bx, bz]] = [RING[i - 1], RING[i]],
+    [[ax, az], [bx, bz]] = [CIRCUIT[i - 1], CIRCUIT[i]],
     long = gone[i] - gone[i - 1],
     [ux, uz] = [(bx - ax) / long, (bz - az) / long],
     on = s - gone[i - 1];
   return { x: ax + ux * on - uz * off, z: az + uz * on + ux * off, ux, uz };
 }
-function nearestOnRing([x, z]) {
-  let [best, least] = [0, Infinity];
-  for (let s = 1, i = 1; s < gone.at(-1); s += 0.5) {
-    while (gone[i] < s) i++;
-    const [[ax, az], [bx, bz]] = [RING[i - 1], RING[i]],
-      share = (s - gone[i - 1]) / (gone[i] - gone[i - 1]),
-      off = Math.hypot(ax + (bx - ax) * share - x, az + (bz - az) * share - z);
-    if (off < least) [best, least] = [s, off];
-  }
-  return best;
-}
 
 const stops = readMapLine(STOPS_ON_RING).map((point, i) => {
-  const s = nearestOnRing(point),
+  const station = nearestOnLine(RING, ...point).along,
+    // At the library a strip of parallel parking separates the walk from the through lane.
+    parking = point.join() === LIBRARY ? 2.95 : 0,
+    // How much narrower the walk becomes at each end of the slab, where the parking kerb bends.
+    setbacks = parking ? [0.76, 0.35] : point.join() === ENGINEERING ? [0.6, 0.6] : null,
     half = i ? 2.1 : 11.7,
-    front = at(s + FORWARD, HALF + 0.4),
+    front = at(station + FORWARD, HALF + 0.4),
     strip = off => {
       const many = Math.ceil((2 * (half + PAD.over)) / EVERY);
-      return Array.from({ length: many + 1 }, (_, n) => at(s - half - PAD.over + (2 * (half + PAD.over) * n) / many, off)).map(({ x, z }) => [x, z]);
+      return Array.from({ length: many + 1 }, (_, n) => at(station - half - PAD.over + (2 * (half + PAD.over) * n) / many, off)).map(({ x, z }) => [x, z]);
     },
-    shelters = (i ? [0] : [-7.8, 0, 7.8]).map(along => {
-      const { x, z, ux, uz } = at(s + along, SHELTER);
-      return { x, z, ax: ux * -1, az: uz * -1, nx: uz, nz: -ux, form: { ...FORM, long: i ? 4.2 : 7.4 } };
+    shelters = (i ? [0] : [-7.8, 0, 7.8]).map((along, index) => {
+      const { x, z, ux, uz } = at(station + along, SHELTER + parking);
+      return { x, z, ax: ux * -1, az: uz * -1, nx: uz, nz: -ux, form: { ...FORM, ...(i ? SHORT : LONG), post: !setbacks && index === 0 } };
     });
-  return { x: front.x, z: front.z, pad: strip(PAD.off), walk: strip(WALK), shelters };
+  // The uphill stops have a separate flag on the verge, edge-on from the opposite pavement.
+  const { x, z, ux, uz } = at(station - 3.52, SHELTER + parking - 1.02),
+    flag = setbacks ? { x, z, ax: -ux, az: -uz, nx: uz, nz: -ux, form: FLAG } : null;
+  return { x: front.x, z: front.z, flag, setbacks, pad: strip(PAD.off + parking), walk: strip(WALK + parking), shelters };
 }); // prettier-ignore
 
-/** Each stop: where the front door of the bus comes to stand (`x`, `z`), its paving (`pad`), the line one walks along at the kerb and its shelters. */
+/** Each stop: where the front door of the bus comes to stand (`x`, `z`), its paving (`pad`), the line one walks along at the kerb and its shelters with a separate flag where the walk has a verge. */
 export const STOPS = stops;
 const written = line => line.map(([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`).join(' ');
 
@@ -98,11 +107,30 @@ const UP_THE_HILL = {
   ],
 };
 
-// The stop at 77 already has its own canopy and paving. The other shelter is across the median, on the outward carriageway.
-export const ringStops = [...STOPS, at(nearestOnRing([UP_THE_HILL.shelters[0].x, UP_THE_HILL.shelters[0].z]) + FORWARD, HALF + 0.4)];
+// The shelter at 77 has its own paving. The one at 69 is across the median, on the outward carriageway.
+const canopy = UP_THE_HILL.shelters[0];
+/** Stops on the driven circuit, including the one at the steps of 77. */
+export const ringStops = [...STOPS, at(nearestOnLine(CIRCUIT, canopy.x, canopy.z).along + FORWARD, HALF + 0.4)];
 
-/** The paving of the stops, as rows of paths. */
-export const PADS = STOPS.map(({ pad }) => ({ width: PAD.width, line: written(pad) }));
+/**
+ * @param {(x:number,z:number)=>number} heightAt The paving beside the road.
+ * @param {object} verge The ground under the trees at the ends of the avenue shelters.
+ * @returns {object[]} The concrete slabs under the green shelters, with a narrow joint between consecutive roofs.
+ */
+export const shelterPads = (heightAt, verge) =>
+  STOPS.flatMap(({ shelters, setbacks }) =>
+    shelters.flatMap(frame =>
+      stopPaving(frame, frame.form, heightAt, {
+        apron: 0.18,
+        // At the long stop the pavement rises by two metres. Keep only the bench bay level.
+        ...(shelters.length > 1 ? { ends: [-1.9, -1.9], sides: 2, approach: 2.35, rear: 1.5 } : { sides: 1.5, approach: 1.8 }),
+        ...(setbacks && { paving: AVENUE_WALK, verge, setbacks, rear: 1.5 }),
+      }),
+    ),
+  );
+
+/** Grade the paths to meet the road even where the avenue already has a walk. */
+export const PADS = STOPS.map(({ pad, setbacks }) => ({ width: PAD.width, line: written(pad), gradeOnly: !!setbacks }));
 
 /**
  * Where one waits at a stop.
@@ -121,19 +149,16 @@ export function waitingAt({ shelters }) {
  * Builds the shelters.
  * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces
  * @param {(x: number, z: number) => number} groundAt
- * @param {{ shelters: object[] }[]} [stops] Which; all of them unless given.
  * @returns {object[]} What is solid of them, for `addHouses`.
  */
-export function buildStops(faces, groundAt, stops = [...STOPS, UP_THE_HILL]) {
-  return stops.flatMap(({ shelters }) =>
-    shelters.map(({ form, ...frame }, i) => {
-      const { x, z, ax, az, nx, nz } = frame,
-        y = groundAt(x, z),
-        { long, deep } = { ...STOP_FORM, ...form },
-        corner = (u, v) => [x + ax * u + nx * v, z + az * u + nz * v];
-      faces.place({ ...frame, y });
-      buildStop(faces, { ...form, ...(i > 0 && { post: false }) });
-      return { points: [corner(-long / 2, -deep / 2 - 0.05), corner(long / 2, -deep / 2 - 0.05), corner(long / 2, -deep / 2 + 0.5), corner(-long / 2, -deep / 2 + 0.5)], y0: y - 0.5, y1: y + 2.3 };
+export function buildStops(faces, groundAt) {
+  return [...STOPS, UP_THE_HILL].flatMap(({ shelters, flag }) =>
+    (flag ? [...shelters, flag] : shelters).flatMap(({ form, ...frame }) => {
+      const placed = { ...frame, y: groundAt(frame.x, frame.z) },
+        slope = shelters.length > 1 ? groundAt : undefined;
+      faces.place(placed);
+      buildStop(faces, form, slope);
+      return stopSolids(placed, form, slope);
     }),
-  ); // prettier-ignore
+  );
 }

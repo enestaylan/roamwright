@@ -81,8 +81,8 @@ function nearestOf({ at: body, limb }, at, limbs = null) {
     for (let r = 0; r < 24 && best > ((r - 1) * cell) ** 2; r++)
       for (let i = -r; i <= r; i++)
         for (let j = -r; j <= r; j++)
-          for (let k = -r; k <= r; k++) {
-            if (Math.max(Math.abs(i), Math.abs(j), Math.abs(k)) !== r) continue;
+          // only the shell of the cube: what is within it was looked through before
+          for (let k = -r; k <= r; k += Math.abs(i) === r || Math.abs(j) === r ? 1 : 2 * r) {
             const list = grid.get(key(ci + i, cj + j, ck + k));
             if (list)
               for (const q of list) {

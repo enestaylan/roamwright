@@ -208,7 +208,9 @@ export const embankment = placedPart(
           at = off => [middle[0] + wx * off, middle[1] + wz * off],
           lay = (builder, off, up, high, deep, color, more = 0.12) => {
             const [x, z] = at(off);
-            builder.box(x, up, z, run + more, high, deep, color, angle);
+            // lengths go into each other at a bend, and each has its own tone: every other one is a hair larger
+            const larger = (i % 2) * 0.01;
+            builder.box(x, up, z, run + more, high + larger, deep + 2 * larger, color, angle);
           };
         lay(stone, 0, -down, down - 0.04, thick, shaded(brick, vary, chance));
         if (own.but?.(i - 1, middle)) continue;

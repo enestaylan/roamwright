@@ -274,6 +274,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createLand` of `geometry/land/land.js`: [its smallest example](geometry-land-g-l.md#a-lands-ground-from-two-or-three-functions-of-your-own).
 
+## A large round fountain before a public building, with a bowl that runs over
+
+`bowlFountain` of `geometry/towns/bowl-fountain.js`: [its smallest example](geometry-towns-a-f.md#a-large-round-fountain-before-a-public-building-with-a-bowl-that-runs-over).
+
 ## A leaking dam, a failing dyke or spouts, moving and with their spray
 
 `createWaterJets` of `rendering/water/water-jets.js`: [its smallest example](rendering-water.md#a-leaking-dam-a-failing-dyke-or-spouts-moving-and-with-their-spray).
@@ -418,6 +422,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `furnishRoom` of `geometry/rooms/room-uses.js`: [its smallest example](geometry-rooms.md#a-room-furnished-by-its-use-in-a-style-of-my-own-a-study-a-tavern-an-office-a-class-a-waiting-room-a-canteen-a-large-kitchen-a-laboratory-a-shop-of-a-mall).
 
+## A room furnished without holding a frame
+
+`furnishedRoom` of `geometry/premises/room-furniture.js`: [its smallest example](geometry-premises.md#a-room-furnished-without-holding-a-frame).
+
 ## A room indoors with walls, a floor, a ceiling, lamps and furniture
 
 `createRoomKit` of `geometry/rooms/room-kit.js`: [its smallest example](geometry-rooms.md#a-room-indoors-with-walls-a-floor-a-ceiling-lamps-and-furniture).
@@ -477,6 +485,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A shipwright's or a timber yard, a corral or boats on a beach, placed in a town's plan
 
 `raiseTownYards` of `geometry/towns/town-yards.js`: [its smallest example](geometry-towns-s-z.md#a-shipwrights-or-a-timber-yard-a-corral-or-boats-on-a-beach-placed-in-a-towns-plan).
+
+## A shop of a mall with the goods and labels of my own world on its shelves
+
+`stockedWith` of `geometry/rooms/mall-uses.js`: [its smallest example](geometry-rooms.md#a-shop-of-a-mall-with-the-goods-and-labels-of-my-own-world-on-its-shelves).
 
 ## A shopping mall, an arcade, a station with a row of shops, out of a list of names
 
@@ -604,7 +616,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## A town's traffic and its parked cars, drawn
 
-`standingCars` of `rendering/vehicles/street-traffic-view.js`: [its smallest example](rendering-vehicles.md#a-towns-traffic-and-its-parked-cars-drawn).
+`carsInBays` of `rendering/vehicles/street-traffic-view.js`: [its smallest example](rendering-vehicles.md#a-towns-traffic-and-its-parked-cars-drawn).
 
 ## A tram's rails in the road and its wire over them
 
@@ -621,6 +633,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A valley, an island or a land of your own height function, with its roads
 
 `createWorldLand` of `rendering/world/world-land.js`: [its smallest example](rendering-world.md#a-valley-an-island-or-a-land-of-your-own-height-function-with-its-roads).
+
+## A very large hall in a building one walks into: a supermarket, a factory floor, an exhibition hall
+
+`openHall` of `geometry/premises/open-hall.js`: [its smallest example](geometry-premises.md#a-very-large-hall-in-a-building-one-walks-into-a-supermarket-a-factory-floor-an-exhibition-hall).
 
 ## A village or a fort built on a worker as one piece of work
 
@@ -697,6 +713,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## An altar with candles, a painting on a wall or a bar with its shelves
 
 `createRoomChamber` of `geometry/rooms/room-chamber.js`: [its smallest example](geometry-rooms.md#an-altar-with-candles-a-painting-on-a-wall-or-a-bar-with-its-shelves).
+
+## An amphitheatre, an odeon, a Greek or Roman theatre, a stand of rows in the round before a stage
+
+`roundTheatre` of `geometry/premises/round-theatre.js`: [its smallest example](geometry-premises.md#an-amphitheatre-an-odeon-a-greek-or-roman-theatre-a-stand-of-rows-in-the-round-before-a-stage).
 
 ## An arena with its rows of stone seats and gates
 
@@ -1246,6 +1266,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createStandingFlocks` of `rendering/animals/standing-flocks.js`: [its smallest example](rendering-animals.md#pigeons-in-a-square-that-fly-up-when-somebody-walks-through-them).
 
+## Plant rows of trees and shrubs along a road through existing woods
+
+`treeRows` of `geometry/maps/map-woods.js`: [its smallest example](geometry-maps.md#plant-rows-of-trees-and-shrubs-along-a-road-through-existing-woods).
+
 ## Pools of light on the street under its lamps and windows
 
 `createLampLightMap` of `rendering/light/lamp-light-map.js`: [its smallest example](rendering-light.md#pools-of-light-on-the-street-under-its-lamps-and-windows).
@@ -1518,6 +1542,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `packStreetMaps` of `rendering/towns/street-atlas.js`: [its smallest example](rendering-towns.md#the-lit-and-paved-streets-of-several-towns-drawn-by-one-ground).
 
+## The long street of a large shopping centre, an airport's pier, a station's hall, with shops along it
+
+`longArcade` of `geometry/premises/long-arcade.js`: [its smallest example](geometry-premises.md#the-long-street-of-a-large-shopping-centre-an-airports-pier-a-stations-hall-with-shops-along-it).
+
 ## The lush, the parched and the shaded reaches of open country in the ground's own colours
 
 `colourOpenCountry` of `geometry/land/open-country-colour.js`: [its smallest example](geometry-land-m-r.md#the-lush-the-parched-and-the-shaded-reaches-of-open-country-in-the-grounds-own-colours).
@@ -1565,6 +1593,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## The same face for somebody in all their clothes and years, and faces for everybody else
 
 `giveKnownPeople` of `geometry/people/known-people.js`: [its smallest example](geometry-people-g-l.md#the-same-face-for-somebody-in-all-their-clothes-and-years-and-faces-for-everybody-else).
+
+## The shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles
+
+`marketAisles` of `geometry/premises/market-aisles.js`: [its smallest example](geometry-premises.md#the-shelves-and-tills-of-a-supermarket-a-hardware-store-a-librarys-stacks-with-boards-over-the-aisles).
 
 ## The small rooms down both sides of a hallway, one behind each door
 
@@ -1657,10 +1689,6 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Traffic lights that change in turn, and when people may cross
 
 `createSignals` of `motion/towns/signal-phases.js`: [its smallest example](motion-towns.md#traffic-lights-that-change-in-turn-and-when-people-may-cross).
-
-## Trees on the open ground of a map that knows only houses and streets
-
-`mapTrees` of `geometry/maps/map-woods.js`: [its smallest example](geometry-maps.md#trees-on-the-open-ground-of-a-map-that-knows-only-houses-and-streets).
 
 ## Trees over a land, near and far
 

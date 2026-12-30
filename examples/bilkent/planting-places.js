@@ -4,21 +4,30 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
+import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
+import { PointBuckets, insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
 import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
+import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
+import { hillTrees } from './center/hill-trees.js';
+import { SAPLINGS } from './center/library-bed.js';
+import { medianWay } from './center/median.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { isBeyond, treesAround } from './country.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, WOODS } from './data/map.js';
 import {
+  BANKS,
   BUSHES,
+  BY_ODEON,
   BY_WALLS,
   GREENS,
+  GROUPS,
   KINDS,
   LOT_KINDS,
   LOW,
@@ -28,6 +37,7 @@ import {
   SINGLES,
   SINGLES_IN_PITS,
   STANDS,
+  STRIPS,
   TREES_BY_ROADS,
   TREES_BY_WALKS,
   WOOD,
@@ -39,6 +49,7 @@ import { ROUND_ROADS } from './outskirts.js';
 import { views } from './place.js';
 import { classOf } from './road-looks.js';
 import { LOT_TREES } from './roads.js';
+import { STOPS } from './stops.js';
 import { WALKS } from './walks.js';
 
 // each form of each kind is grown once and stands many times: those of a park by their own numbers, the rest by name
@@ -51,10 +62,11 @@ const { forms: FORMS, pick: formOf } = treeForms(
   SEEN = 640, // and within which the roads are planted
   GREEN = { x0: -290, x1: 330, z0: -450, z1: 480 }, // the campus's greens
   CLUMP = 27, // metres of a clump of one mixture
+  BY_TRUNK = 1, // metres from a bush to a trunk
   BY_TREE = 2.4, // metres between two trunks at the least, and
-  BY_TRUNK = 1, // between a trunk and a bush
   PIT = 0.95, // metres from a trunk in the paving to where nothing but its setts may lie, and
   LEVEL = 0.2, // how much higher or lower they may be there
+  BEFORE_EYES = 6.5, // metres round a view's eyes, a cedar's bough and a little
   CROWN = 2.7, // metres from a wall within which no tree stands
   ROUND = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
 
@@ -65,6 +77,7 @@ const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN),
   walks = WALKS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })).filter(({ line, width }) => width >= 1.6 && isNear(line)),
   outlines = HOUSES.map(({ line }) => readMapLine(line)),
   mainWalk = MAIN_WALK.map(part => ({ ...part, line: readMapLine(part.line), width: 7 })),
+  strips = STRIPS.map(part => ({ ...part, line: readMapLine(part.line), width: 0 })),
   // the walls of a house as a way round it, what grows there outside it
   // Outlying houses have their own gardens, with chairs where the campus hedge would be.
   round = outlines
@@ -73,6 +86,17 @@ const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN),
       const line = polygonArea(points) < 0 ? [...points].reverse() : points;
       return { line: [...line, line[0]], width: 0 };
     });
+
+// Allow for the low, spreading boughs of maples and conifers on both sides of a shelter.
+const byShelters = reach =>
+  insideFootprints(
+    STOPS.flatMap(({ shelters }) =>
+      shelters.map(({ x, z, nx, nz, form }) => rectangleCorners(x, z, form.long + 2 * reach, form.deep + 2 * reach, Math.atan2(nx, nz))),
+    ),
+  );
+const conifers = new Set(['blackPine', 'cedar', 'blueSpruce', 'spruce']),
+  nearRoof = byShelters(4),
+  nearScreen = byShelters(2.8);
 
 const isClearOf = field => (x, z, away) => field(x, z) < 0 && ROUND.every(([dx, dz]) => field(x + dx * away, z + dz * away) < 0);
 
@@ -95,61 +119,110 @@ const LINES = views.flatMap(({ name, eye: [x, , z], look: [lx, , lz] }) => {
   });
 });
 
+// Whether a tree of the rows and woods laid out elsewhere, which know nothing of the views, keeps its boughs out of the eyes of who stands at one.
+const EYES = views.filter(({ fly }) => !fly).map(({ eye: [x, , z] }) => ({ x, z })),
+  isPastEyes = ({ x, z }) => EYES.every(eye => Math.hypot(eye.x - x, eye.z - z) > BEFORE_EYES);
+
+const isToned = plant => Object.values(LOW).every(one => one.plant !== plant || one.tones);
 const sizedBy = (random, [least, most]) => least + (most - least) * random();
+
+const BED_LINES = BEDS.map(readMapLine).map(points => ({ points, rim: [...points, points[0]], middle: polygonCentre(points) }));
+
+// The bed whose middle is nearest to a place told as `x,z`.
+function bedNear(place) {
+  const [x, z] = place.split(',').map(Number),
+    near = ({ middle }) => Math.hypot(middle[0] - x, middle[1] - z);
+  return BED_LINES.reduce((best, bed) => (near(bed) < near(best) ? bed : best));
+}
 
 // What the photographs show one by one, the beds of the square and the promenade and the young trees of the car parks: all else is planted round them, `r` metres off.
 function firstPlaces(isOpen, seed, clear) {
   const random = mulberry32(seed * 7 + 3), // where they stand: the same whatever kinds there are
     pick = mulberry32(seed * 11 + 5), // which they are
-    beds = BEDS.map(readMapLine).map(points => ({ points, middle: polygonCentre(points) })),
     first = [],
-    // no tree in another's place, no bush in a trunk
+    // no tree in another's place
     stand = (name, x, z, size) => {
       const isBush = name in BUSHES,
         isTaken = one => Math.hypot(one.x - x, one.z - z) < (isBush || one.isBush ? BY_TRUNK : BY_TREE);
       if (!first.some(isTaken)) first.push({ name, x, z, size, isBush, r: BUSHES[name] ?? 4.5 });
     };
+  // Keep the survey trees ahead of the scattered ones, so that none grows in the stays or the shelter.
+  for (const { kind, x, z, size } of SAPLINGS) stand(kind, x, z, size);
+  stand('ash', 5.15, -228.4, 0.84);
+  stand('ash', 5.4, -219.55, 0.79);
   for (const [name, [line, size]] of Object.entries(SINGLES))
     for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   for (const { kind, x, z, size } of plantsHere())
     if (isOpen(x, z) && !clear.some(one => Math.hypot(one.x - x, one.z - z) < Math.min(one.r, kind in BUSHES ? 0.8 : 3)))
       stand(kind, x, z, size);
-  for (const { beds: wanted, kinds, apart, size } of STANDS)
-    for (const place of wanted) {
-      const [x, z] = place.split(',').map(Number),
-        near = ({ middle }) => Math.hypot(middle[0] - x, middle[1] - z),
-        { points } = beds.reduce((best, bed) => (near(bed) < near(best) ? bed : best));
-      for (const [px, pz] of spread(points, apart, random))
-        if (isOpen(px, pz)) stand(kinds[Math.floor(pick() * kinds.length)], px, pz, sizedBy(pick, size));
-    }
+  for (const { beds, kinds, apart, inside = 0, size } of STANDS)
+    for (const { points, rim } of beds.map(bedNear))
+      for (const [x, z] of spread(points, apart, random))
+        if (isOpen(x, z) && lineDistance(rim, x, z) > inside) stand(kinds[Math.floor(pick() * kinds.length)], x, z, sizedBy(pick, size));
   for (const { x, z } of LOT_TREES) stand(LOT_KINDS[Math.floor(pick() * LOT_KINDS.length)], x, z, 0.46 + 0.2 * pick());
+  for (const [name, [line, size]] of Object.entries(BY_ODEON))
+    for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   return first;
 }
 
+// The shrubs that fill beds of the map or hang over their rims, and those in groups, on a lawn or over a square of earth in the paving.
+function bankPlaces(isFree, seed, inPits) {
+  const random = mulberry32(seed * 13 + 9),
+    set = [],
+    buckets = new PointBuckets(set, 4);
+  // first those along its rim, hard by the paving, which grow out over it
+  function* placesIn({ points, rim }, apart) {
+    for (const { x, z, yaw } of placesAlong(rim, () => apart * (0.45 + 0.7 * random())))
+      for (const side of [0.45, -0.45])
+        yield [x + Math.cos(yaw) * side * (0.8 + 0.7 * random()), z - Math.sin(yaw) * side * (0.8 + 0.7 * random())];
+    yield* spread(points, apart, random);
+  }
+  for (const { beds, rim: deep = Infinity, kinds, apart, chance = 1, size } of BANKS)
+    for (const bed of beds.map(bedNear))
+      for (const [x, z] of placesIn(bed, apart)) {
+        const kind = kinds[Math.floor(random() * kinds.length)],
+          one = { x, z, kind, size: sizedBy(random, size), turn: 6.3 * random(), r: apart * 0.6 };
+        if (random() > chance || !insidePolygon(bed.points, x, z) || lineDistance(bed.rim, x, z) > deep || !isFree(x, z, kind)) continue;
+        if (!buckets.some(x, z, one.r, other => Math.hypot(other.x - x, other.z - z) < one.r)) set.push(one);
+      }
+  const onLawns = GROUPS.filter(({ half }) => !half).flatMap(bush => readMapLine(bush.at).map(([x, z]) => ({ x, z, bush })));
+  for (const { x, z, bush } of [...inPits, ...onLawns])
+    for (let k = 0; bush && k < bush.count; k++) {
+      const [turn, out] = [((k + 0.6 * random()) * 6.283) / bush.count, bush.reach * Math.sqrt(0.1 + 0.9 * random())],
+        [px, pz] = [x + Math.cos(turn) * out, z + Math.sin(turn) * out];
+      if (bush.half || isFree(px, pz, bush.kind))
+        set.push({ x: px, z: pz, kind: bush.kind, size: sizedBy(random, bush.size), turn: 6.3 * random(), r: 1 });
+    }
+  return set;
+}
+
 /**
- * The trees that stand in the paving of the main walk, each in a square of earth: where that is setts and not steep, off its stairs and the paths that come in.
+ * What stands in the paving, each in a square of earth: the trees of the main walk and by the fountain, and groups of shrubs. Only where that is setts and not steep, off the stairs and the paths that come in.
  *
  * @param {{ heightAt: (x: number, z: number) => number, surfaceAt: (x: number, z: number) => string }} land @param {number} seed @param {{ x: number, z: number, r: number }[]} clear
- * @returns {{ x: number, z: number, name: string, size: number, r: number }[]}
+ * @returns {{ x: number, z: number, r: number, half?: number, name?: string, size?: number, bush?: object }[]} `name` and `size` of a tree, `bush` of a group of shrubs, a row of `GROUPS`.
  */
 function pitPlaces(land, seed, clear) {
   const isOffWalls = isClearOf(createOutlineField(outlines)),
-    isLevel = (x, z) => {
+    isLevel = ({ x, z, half = PIT }) => {
       const y = land.heightAt(x, z);
       return ROUND.every(([dx, dz]) => {
-        const [ax, az] = [x + dx * PIT, z + dz * PIT];
+        const [ax, az] = [x + dx * half, z + dz * half];
         return land.surfaceAt(ax, az) === 'setts' && Math.abs(land.heightAt(ax, az) - y) < LEVEL;
       });
     };
-  const singles = Object.entries(SINGLES_IN_PITS).flatMap(([name, [line, size]]) =>
-      readMapLine(line).map(([x, z]) => ({ x, z, name, size, r: 4.5 })),
-    ),
+  const singles = [
+      ...Object.entries(SINGLES_IN_PITS).flatMap(([name, [line, size]]) =>
+        readMapLine(line).map(([x, z]) => ({ x, z, name, size, r: 4.5 })),
+      ),
+      ...GROUPS.filter(({ half }) => half).flatMap(bush => readMapLine(bush.at).map(([x, z]) => ({ x, z, bush, half: bush.half, r: 2 }))),
+    ].filter(isLevel),
     rows = plantWays({
       ways: [...mainWalk.map(part => ({ ...part, plants: part.pits })), ...walks.filter(({ width }) => width < mainWalk[0].width)],
-      isFree: (x, z) => isOffWalls(x, z, CROWN) && isLevel(x, z),
+      isFree: (x, z) => isOffWalls(x, z, CROWN) && isLevel({ x, z }),
       ...{ seed: seed + 2, clear: [...clear, ...LINES, ...singles] },
     });
-  return [...singles.filter(({ x, z }) => isLevel(x, z)), ...rows.map(({ x, z, kind, size }) => ({ x, z, name: kind, size, r: 3 }))];
+  return [...singles, ...rows.map(({ x, z, kind, size }) => ({ x, z, name: kind, size, r: 3 }))];
 }
 
 /**
@@ -157,23 +230,28 @@ function pitPlaces(land, seed, clear) {
  *
  * @param {(x: number, z: number) => boolean} isOpen Whether a tree may stand there. @param {number} seed
  * @param {{ x: number, z: number, r: number }[]} [clear=[]] What none grows near: lamps, signs, doors, crossings.
- * @param {{ x: number, z: number, name: string, size: number, r: number }[]} [first=[]] Those that stand already, of a name in `KINDS`.
+ * @param {{ x: number, z: number, name: string, size: number, r: number }[]} [standing=[]] Those that stand already, of a name in `KINDS`.
  * @param {{ kind: string, x: number, z: number, size: number }[]} [more=[]] Trees that are set elsewhere.
  * @returns {Float32Array} `x, 0, z`, the size and the kind's share, five numbers a tree.
  */
-function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
+function treePlaces(isOpen, seed, clear = [], standing = [], more = []) {
   const random = mulberry32(seed * 7 + 3),
     { vnoise } = createNoise(seed + 71),
     hash = createHash(seed + 5),
     numbers = [],
-    set = (name, x, z, size) => numbers.push(x, 0, z, size, formOf(name, random())),
+    set = (name, x, z, size) => {
+      const form = formOf(name, random());
+      if (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z)) return;
+      numbers.push(x, 0, z, size, form);
+    },
     sized = size => sizedBy(random, size),
-    standing = [...first, ...firstPlaces(isOpen, seed, clear)],
     isOffWalls = isClearOf(createOutlineField(outlines)),
+    ofShrubs = BANKS.filter(({ isBare }) => isBare).flatMap(({ beds }) => beds.map(bedNear)),
     // on open ground on every side, so that no trunk stands at the very edge of the paving
     isFree = (x, z) =>
       isOpen(x, z) &&
       !isOfQuarter(x, z) &&
+      !ofShrubs.some(({ points }) => insidePolygon(points, x, z)) &&
       ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * 0.8, z + dz * 0.8)) &&
       isOffWalls(x, z, CROWN),
     // the mixture of the clump a place lies in, whose border wanders
@@ -185,14 +263,14 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
   for (const { name, x, z, size } of standing) set(name, x, z, size);
   const along = plantWays({
     ways: [
-      ...mainWalk.map(part => ({ ...part, plants: part.trees })),
+      ...[...mainWalk, ...strips].filter(({ trees }) => trees).map(part => ({ ...part, plants: part.trees })),
       ...roads.map(road => ({ ...road, plants: TREES_BY_ROADS[classOf(road)] })),
       ...walks.map(walk => ({ ...walk, plants: TREES_BY_WALKS })),
       ...round.map(way => ({ ...way, plants: BY_WALLS.trees })),
     ],
     ...{ isFree, seed, clear: [...clear, ...LINES, ...standing] },
   });
-  for (const { x, z, kind, size } of [...along, ...more]) set(kind, x, z, size);
+  for (const { x, z, kind, size } of [...along, ...more.filter(isPastEyes)]) set(kind, x, z, size);
   // the woods and the greens fill what is left
   const stood = [...standing, ...along],
     stems = new PointBuckets(stood, 8),
@@ -215,6 +293,7 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
     fill(x, z, isDry ? { ...GREENS, clumps: GREENS.dry } : GREENS, 6);
   }
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
+  for (const { kind, x, z, size } of hillTrees(numbers, isOpen)) if (isPastEyes({ x, z })) set(kind, x, z, size);
   for (const { kind, x, z, size } of coffeeGrounds.trees) set(kind, x, z, size);
   return Float32Array.from(numbers);
 }
@@ -222,20 +301,15 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
 /**
  * Where the hedges, the shrubs and the rough grass stand.
  *
- * @param {(x: number, z: number) => boolean} isOpen @param {number} seed @param {{ x: number, z: number, r: number }[]} [clear=[]] As {@link treePlaces} takes them.
+ * @param {(x: number, z: number) => boolean} isOpen @param {number} seed @param {{ x: number, z: number, r: number }[]} clear As {@link treePlaces} takes them.
+ * @param {object[]} inPits As {@link pitPlaces} tells them.
+ * @param {object[]} bushes Bushes already set out among the trees.
  * @returns {{ x: number, z: number, kind: string, size: number, turn: number }[]} `kind` a name of `LOW`.
  */
-function lowPlaces(isOpen, seed, clear = []) {
+function lowPlaces(isOpen, seed, clear, inPits, bushes) {
   const inHouse = createOutlineField(outlines),
-    bushes = firstPlaces(isOpen, seed, clear).filter(({ isBush }) => isBush);
-  return plantWays({
-    ways: [
-      ...mainWalk.map(part => ({ ...part, plants: part.low })),
-      ...round.map(way => ({ ...way, plants: BY_WALLS.low })),
-      ...roads.map(road => ({ ...road, plants: LOW_BY_ROADS[classOf(road)] })),
-      ...walks.map(walk => ({ ...walk, plants: LOW_BY_WALKS })),
-    ],
-    isFree: (x, z, kind) => {
+    off = clear.map(({ x, z, r }) => ({ x, z, r: Math.max(0.6, r - 1.2) })),
+    isFree = (x, z, kind) => {
       const away = LOW[kind].room ?? 0.7;
       return (
         isOpen(x, z) &&
@@ -244,8 +318,18 @@ function lowPlaces(isOpen, seed, clear = []) {
         inHouse(x, z) < 0
       );
     },
-    ...{ seed: seed + 1, clear: [...clear.map(({ x, z, r }) => ({ x, z, r: Math.max(0.6, r - 1.2) })), ...LINES, ...bushes] },
+    banks = bankPlaces((x, z, kind) => isFree(x, z, kind) && !off.some(one => Math.hypot(one.x - x, one.z - z) < one.r), seed, inPits);
+  const along = plantWays({
+    ways: [
+      ...[...strips, ...mainWalk].map(part => ({ ...part, plants: part.low })),
+      ...round.map(way => ({ ...way, plants: BY_WALLS.low })),
+      medianWay,
+      ...roads.map(road => ({ ...road, plants: LOW_BY_ROADS[classOf(road)] })),
+      ...walks.map(walk => ({ ...walk, plants: LOW_BY_WALKS })),
+    ],
+    ...{ isFree, seed: seed + 1, clear: [...off, ...LINES, ...banks, ...bushes] },
   });
+  return [...banks, ...along];
 }
 
 /**
@@ -254,27 +338,30 @@ function lowPlaces(isOpen, seed, clear = []) {
  * @param {{ heightAt: (x: number, z: number) => number, surfaceAt: (x: number, z: number) => string }} land The ground laid (`layCountry`).
  * @param {{ isOpen: (x: number, z: number) => boolean, seed: number, clear: { x: number, z: number, r: number }[], more: { trees: object[], low: object[] } }} told
  *   Where something may grow, what nothing grows near, and `more` that is set elsewhere: rows of `{ kind, x, z, size }`, the low ones with their `turn`.
- * @returns {{ trees: Float32Array, pits: { x: number, y: number, z: number, down: number }[], low: { names: string[], rows: Float32Array }[] }} `pits` where the paving is open round a tree, `low` the beds as `createPlantBeds` stands them, one for each of the engine's plants.
+ * @returns {{ trees: Float32Array, pits: { x: number, y: number, z: number, lean: number[] }[], low: { names: string[], rows: Float32Array }[] }} `pits` where the paving is open round a tree, `low` the beds as `createPlantBeds` stands them, one for each of the engine's plants.
  */
 export function plantedPlaces(land, { isOpen, seed, clear, more = { trees: [], low: [] } }) {
   const inPits = pitPlaces(land, seed, clear),
+    first = firstPlaces(isOpen, seed, clear),
+    bushes = first.filter(({ isBush }) => isBush),
     beds = new Map(),
     random = mulberry32(seed + 77);
-  const atFeet = inPits.map(({ x, z }) => ({ x, z, kind: 'ivy', size: 0.42 + 0.14 * random(), turn: 6 * random() }));
-  for (const { x, z, kind, size, turn } of [...atFeet, ...lowPlaces(isOpen, seed, clear), ...more.low]) {
+  const atFeet = inPits
+    .filter(({ name }) => name)
+    .map(({ x, z }) => ({ x, z, kind: 'ivy', size: 0.42 + 0.14 * random(), turn: 6 * random() }));
+  for (const { x, z, kind, size, turn } of [...atFeet, ...lowPlaces(isOpen, seed, clear, inPits, bushes), ...more.low]) {
     const { plant, size: own, tones } = LOW[kind],
       shade = tones ? tones[Math.floor(random() * tones.length)] : Array(3).fill(0.88 + 0.24 * random());
-    // a plant whose place gives it its colour is grown once, any other twice
-    if (!beds.has(plant)) beds.set(plant, { names: tones ? [plant] : [plant, plant], rows: [] });
+    // a plant whose place always gives it its colour is grown once, any other twice
+    if (!beds.has(plant)) beds.set(plant, { names: isToned(plant) ? [plant] : [plant, plant], rows: [] });
     beds.get(plant).rows.push(x, land.heightAt(x, z), z, own * size, turn, ...shade);
   }
   return {
-    trees: treePlaces(isOpen, seed, clear, inPits, more.trees),
-    // level with the paving at its highest corner, its rim down to the lowest
-    pits: inPits.map(({ x, z }) => {
-      const corners = ROUND.map(([dx, dz]) => land.heightAt(x + dx * PIT, z + dz * PIT)),
-        y = Math.max(...corners);
-      return { x, y, z, down: y - Math.min(...corners) };
+    trees: treePlaces(isOpen, seed, clear, [...inPits.filter(({ name }) => name), ...first], more.trees),
+    // in the paving as that slopes
+    pits: inPits.map(({ x, z, bush, half = PIT }) => {
+      const rise = (dx, dz) => (land.heightAt(x + dx * half, z + dz * half) - land.heightAt(x - dx * half, z - dz * half)) / (2 * half);
+      return { x, y: land.heightAt(x, z), z, lean: [rise(0, 1), -rise(1, 0)], ...(bush && { half }) };
     }),
     low: [...beds.values()].map(({ names, rows }) => ({ names, rows: Float32Array.from(rows) })),
   };

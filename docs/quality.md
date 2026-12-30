@@ -47,6 +47,8 @@ A visitor chooses between Automatic, which is the default, and four levels. They
 | the same upright               | 885 x 1920              | 664 x 1440             |
 | phone, 800 x 360 at two dots   | 1600 x 720              | 1440 x 648             |
 
+**The smoothed picture** (`rendering/picture/taa.js`) keeps what is thinner than a dot for eight frames, all the steps of the lens, except where somebody walks or has just walked, so that nobody leaves a trail. Whoever walks near the lens carries only what is theirs.
+
 **The most frames** are sixty a second (`MOST_FRAMES`, `runtime/frames/frame-cap.js`): on a screen of 120 or 144 Hz the refreshes between are passed over. A tool that times frames lifts it (`ROAMWRIGHT.uncapFrames()`).
 
 **Automatic** follows the device: it opens on what is guessed for it, or on what held on the last visit, and moves by the frames. **A level chosen by hand** is kept in the browser, stands still however slow it is, and is there on the next visit; choosing Automatic again takes the kept choice away. Where the browser keeps nothing a choice holds for the page. The settings name both: `Automatic (Medium)`, and in one line what is reduced now.

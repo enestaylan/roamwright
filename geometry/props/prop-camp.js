@@ -90,7 +90,7 @@ export function createCampProps({ shapes, palette = HOUSE_PALETTE, haycock }) {
           TRS(Math.cos(a) * r, course * 0.34, Math.sin(a) * r, 0.5 + random() * 0.12, 0.36, 0.42, -a, (random() - 0.5) * 0.1),
         );
       }
-    builders.cloth.add(shapes.cyl16, [0.008, 0.009, 0.01], TRS(0, 0.3, 0, 1.7, 0.06, 1.7)); // the shaft, dark
+    builders.cloth.add(shapes.cyl16, [0.008, 0.009, 0.01], TRS(0, 0.29, 0, 1.7, 0.06, 1.7)); // the shaft, dark
     builders.stone.add(shapes.cyl16, [0.11, 0.1, 0.085], TRS(0, -0.02, 0, 4.6, 0.04, 4.2)); // the wet, trodden ground round the curb
     for (const sx of [-1, 1]) {
       stick(builders.wood, [sx * 1.45, -0.3, 0], [sx * 1.4, 2.25, 0], 0.075, tim); // a forked post

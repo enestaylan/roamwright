@@ -4,7 +4,7 @@
  *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]] [--why]
  *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile] [--layers] [--load=90]
  *
- * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or, for a world of `createWorld`, a place
+ * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or behind a folder's (`location/the-old-mill/`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
  * each look, and `--frames=free` does so without waiting for the screen, which tells what a frame costs, with the megabytes the page's scripts and
  * its shapes hold; `--why` beside it names the functions the longest of them was spent in. `--holds` tells each frame that took over 50 ms since the page opened, and which scripts in it did,
@@ -18,6 +18,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import fewCores from '../tools/few-cores.cjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)),
   words = process.argv.slice(2),
@@ -119,6 +120,7 @@ try {
     args: ['--mute-audio', '--enable-webgl', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist',
       ...(flags.frames === 'free' ? ['--disable-gpu-vsync', '--disable-frame-rate-limit', '--enable-precise-memory-info'] : [])], // prettier-ignore
   });
+  if (!flags.frames && !flags.holds && !flags.profile) fewCores.withFewCores(browser); // a look that times nothing
   const context = await browser.newContext({
       viewport: { width, height },
       ...(isPhone && { deviceScaleFactor: 2, isMobile: true, hasTouch: true }),

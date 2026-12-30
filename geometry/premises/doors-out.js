@@ -22,12 +22,12 @@ import { readBuilding } from './building-plan.js';
 
 const BESIDE = 0.6; // metres past the edge of a bridge that still count as on it
 
-const putBy = ({ at, turn = 0 }) => {
+const putBy = ({ at = [0, 0], turn = 0 }) => {
     const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     return ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos];
   },
   // the other way: a place of the land in a plan's own frame
-  within = ({ at, turn = 0 }, [x, z]) => {
+  within = ({ at = [0, 0], turn = 0 }, [x, z]) => {
     const [cos, sin, dx, dz] = [Math.cos(turn), Math.sin(turn), x - at[0], z - at[1]];
     return [dx * cos - dz * sin, dx * sin + dz * cos];
   };
@@ -64,10 +64,14 @@ export function leadsOn(plan, before, houses) {
  * @param {number[][][]} [o.leaveOut=[]] Outlines in the world: a door that leads into one is left out, as one into a court dug down (`sunk` of `groundAround`), to which the land must not come up.
  * @param {boolean} [o.onDecks=true] Whether those are told too that lead onto a deck of the house's own.
  * @param {object[]} [o.houses=[]] The plans of the houses near: a door that leads onto a bridge of one of them, or straight into one, is left out.
+ * @param {ReturnType<typeof readBuilding>} [o.building] The plan as it was read, if it was: reading it takes tens of milliseconds.
  * @returns {{ x: number, z: number, y: number, nx: number, nz: number, width: number, wide: number, high: number, leaves: { x: number, z: number, wide: number, high: number }[] }[]} Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, how broad a way to them is, how large the opening in the wall, and in it the leaves that open, each with its own middle: the rest is a glazed front.
  */
-export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDecks = true, houses = [] } = {}) {
-  const { doors, at, y, turn } = readBuilding(plan),
+export function doorsOut(
+  plan,
+  { least = 2.4, spare = 0.8, leaveOut = [], onDecks = true, houses = [], building = readBuilding(plan) } = {},
+) {
+  const { doors, at, y, turn } = building,
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     toWorld = putBy({ at, turn }),
     decks = onDecks ? [] : (plan.around?.decks ?? []).map(({ outline }) => outline.map(toWorld)),
@@ -93,6 +97,38 @@ export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDeck
       };
     })
     .filter(({ x, z, nx, nz }) => !closed.some(points => insidePolygon(points, x + nx, z + nz)));
+}
+
+/**
+ * The door a house is gone into by: the widest, and of those the lowest.
+ *
+ * @param {ReturnType<typeof doorsOut>} doors Of one house.
+ * @returns {ReturnType<typeof doorsOut>[number] | null} Null for a house without any.
+ */
+export const mainDoor = doors =>
+  doors.reduce(
+    (best, door) => (!best || door.wide > best.wide + 0.1 || (door.wide > best.wide - 0.1 && door.y < best.y) ? door : best),
+    null,
+  );
+
+/**
+ * The house that a point of the land lies in, or whose middle lies nearest to it.
+ *
+ * @param {object[]} plans As `readBuilding` takes them.
+ * @param {{ x: number, z: number }} point
+ * @param {number} [near=0] Metres off the middle of a house at which it still counts: one round a court has its middle in no room.
+ * @returns {object | null} Its plan.
+ */
+export function planAt(plans, { x, z }, near = 0) {
+  const over = plans.find(plan => insidePolygon(plan.outline, ...within(plan, [x, z])));
+  if (over) return over;
+  const awayOf = plan => {
+      const [dx, dz] = within(plan, [x, z]),
+        middle = axis => plan.outline.reduce((sum, corner) => sum + corner[axis], 0) / plan.outline.length;
+      return Math.hypot(dx - middle(0), dz - middle(1));
+    },
+    [nearest] = plans.map(plan => ({ plan, away: awayOf(plan) })).sort((a, b) => a.away - b.away);
+  return nearest && nearest.away < near ? nearest.plan : null;
 }
 
 /**

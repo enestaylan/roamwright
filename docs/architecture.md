@@ -221,10 +221,11 @@ Building takes long: a town is seconds of arithmetic. A page that did it at once
 
 - **Work is written once, as plain arithmetic over arrays**, with no page and no graphics card in it. Long work is a generator that pauses every fraction of a millisecond (`runtime/frames/in-steps.js`); many long jobs at once share one budget of each frame (`runtime/frames/shared-turns.js`).
 - **A worker runs it to its end.** `runtime/workers/pool.js` hands jobs to whichever worker is free, and the finished arrays are moved to the page, not copied.
-- **A worker does not keep what it built from.** What finished jobs leave behind is collected late, and on a phone three workers held more than the page did. So a pool lets a worker go once it has worked for `wornMs` and has nothing left to do, and the next job starts a fresh one: `createWorldWorkers` does so on a phone by itself. End a stage whose grids the next has no use for with `pool.renew()`.
+- **A worker does not keep what it built from.** What finished jobs leave behind is collected late, and on a phone three workers held more than the page did. So a pool lets a worker go once it has worked for `wornMs` and has nothing left to do, and the next job starts a fresh one: `createWorldWorkers` does so on a phone by itself. End a stage whose grids the next has no use for with `pool.renew()`. A world is raised by as many workers as the device has cores to spare; once it stands, `createWorld` keeps fewer (`pool.keepFewer()`, `workersWhileMoving`), so that the frame, the sound and the system have cores of their own and what the others built from goes with them.
 - **An array never stands twice.** Let one that grows do so by `roomier`, and hand back one you are done with by `letGo` (`math/numbers/array-room.js`): both free it at once, where the browser's collector may take seconds. `tools/memory-peak.cjs` says what a page's worst moment is made of.
+- **A page that is only looked at takes few cores.** A tool that opens pages and measures nothing tells them so before their scripts run (`tools/few-cores.cjs`), and the pool goes by it (`coresToUse`): three of ten cores, four of fifteen. A visitor's page and a measured one take all, and the level of quality a page opens at does not go by it.
 - **Where there is no worker, the page runs the same code a few milliseconds of each frame.** The result is the same to the last bit.
-- **The page alone makes meshes, materials and textures** from those arrays, and lets go of its copy once the card has it.
+- **The page alone makes meshes, materials and textures** from those arrays, and lets go of its copy once the card has it. `cityMesh` and `createVehicleFleet` do so by themselves; a mesh of your own does with `cardOnly` (`geometry/rooms/card-only.js`). What is read or cut later is kept by `keepArrays`. What nobody has looked at yet is sent once the first picture stands, a little in each frame and the nearest first (`createSentAhead`, by `createWorld`): the frame that first shows it then waits for nothing.
 
 So a function that builds a shape gives _arrays_, and `geometryOf` of `geometry/meshes/geometry-view.js` makes them a geometry. Functions named `…Work` are the ones to give to a worker; the same name with `AtOnce` is for a test or a tool, where no frame waits.
 
@@ -253,6 +254,8 @@ A thing is built in several levels, and what is far takes the cheapest one that 
 The ground's levels go by its shape too: a chunk whose triangles would miss the ground by more than 2 m at a kilometre is drawn finer, so a summit on the skyline is round and not a spike, and a plain costs no more.
 
 A river's banks keep the fine ground further than the open land does (`geometry/land/held-lines.js`): in a coarse mesh the shore jumps, then the river falls dry in stretches.
+
+What is shown by its distance alone goes through `isInReach`, which keeps it 5 % beyond its reach, so nothing comes and goes at the edge. A pattern in a shader fades, its relief too, before its period is a few pixels.
 
 A world's presets move these distances; they do not change the rule. On a desk everything is shown at its best, and nothing is thinned. What is done for a phone is an option, off unless the world asks for it.
 

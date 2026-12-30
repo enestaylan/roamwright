@@ -50,17 +50,19 @@ export const entrances = [
 const MEALS = [[0, 0.25], [7, 0.25], [8, 0.5], [11, 0.6], [12, 1], [13.5, 1], [15, 0.5], [18, 0.9], [20, 0.5], [21, 0.25]],
   LATE = [[0, 0.5], [2, 0.25], [6, 0.25], [8, 0.6], [10, 0.8], [12, 1], [21, 1], [23, 0.75]]; // prettier-ignore
 
-/** All entrances to the open air, including those away from a map path. The library still has only the doors of its mapped outlines. */
+/** All entrances to the open air, including those away from a map path; but for the Odeon's, which has people of its own (`odeon/life.js`). The library still has only the doors of its mapped outlines. */
 export const gatheringDoors = [
-  ...plans.flatMap(plan => {
-    const meals = ['Yemek alanı', 'Marmara Yemekhanesi'].includes(plan.name),
-      doors = doorsOut(plan, { houses: plans });
-    return doors.map((door, i) => ({
-      ...door,
-      groups: meals || (i === 0 && door.width > 2.5) ? 4 : 3,
-      hours: meals ? MEALS : AT_DOORS,
-    }));
-  }),
+  ...plans
+    .filter(({ name }) => name !== 'Odeon')
+    .flatMap(plan => {
+      const meals = ['Yemek alanı', 'Marmara Yemekhanesi'].includes(plan.name),
+        doors = doorsOut(plan, { houses: plans });
+      return doors.map((door, i) => ({
+        ...door,
+        groups: meals || (i === 0 && door.width > 2.5) ? 4 : 3,
+        hours: meals ? MEALS : AT_DOORS,
+      }));
+    }),
   ...doorsHere.map(({ x, z, yaw }) => ({ x, z, nx: Math.sin(yaw), nz: Math.cos(yaw), groups: 2, hours: AT_DOORS })),
   ...entrances
     .filter(({ house }) => house.file?.startsWith('library-'))

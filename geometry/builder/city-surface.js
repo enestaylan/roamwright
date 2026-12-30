@@ -17,7 +17,7 @@
  */
 
 import { roomier } from '../../math/numbers/array-room.js';
-import { sphereOf } from '../meshes/geometry-view.js';
+import { boxOf, sphereOf } from '../meshes/geometry-view.js';
 
 /** The seed of `metal` that is under gloss paint, as lamp posts and railings are: black that still has the sky on it. */
 export const GLOSS = 254;
@@ -31,8 +31,8 @@ export const SURFACE = Object.freeze({
   render: 4,
   metal: 5,
   asphalt: 6,
-  flags: 7, // slabs of stone in rows; from a seed of ten on square ones, as many centimetres a side, a floor's stoneware in dark joints
-  setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 7 (`SETT_FANS`)
+  flags: 7, // slabs of stone in rows; square tiles with seed 3 or 4, mixed grey slabs with 5, paired light and dark half-metre squares with 6; from a seed of ten on square ones, as many centimetres a side, a floor's stoneware in dark joints
+  setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 8 (`SETT_FANS`)
   granite: 9,
   marking: 10, // paint on a road; its seed says how bright the road under it is (`markSeed`)
   felt: 11,
@@ -55,8 +55,10 @@ export const SURFACE = Object.freeze({
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
   veneer: 31, // sheets of thin wood on board, varnished: wainscots, cupboards, doors; metres up run along its grain
+  travertine: 32, // sawn slabs in courses, hardly a shade between them, the stone's level beds and pits in each; on a floor the same slabs, larger
+  tactile: 33, // 30 cm paving with warning studs, or with seed many ribs running along the walk
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
-  cladding: 32, // thin slabs of stone or cast panels hung before a wall; its seed is the size of one (`slabSeed`)
+  cladding: 34, // thin slabs of stone or cast panels hung before a wall; its seed is the size of one (`slabSeed`)
 });
 
 const SLAB_UNIT = 0.3; // metres
@@ -363,8 +365,9 @@ export class CityFaces {
    * @param {number[]} across The hole's left and right.
    * @param {number[]} up Its foot and top.
    * @param {number[]} deep Its back and its front, metres out of the wall.
+   * @param {boolean} [hasSill=true] Whether its lower face is wanted: not where a slab of its own lies on it, in the same plane.
    */
-  recess([u0, u1], [v0, v1], [rear, front]) {
+  recess([u0, u1], [v0, v1], [rear, front], hasSill = true) {
     this.face([
       [u0, v0, front],
       [u0, v0, rear],
@@ -377,12 +380,13 @@ export class CityFaces {
       [u1, v1, rear],
       [u1, v1, front],
     ]);
-    this.face([
-      [u0, v0, front],
-      [u1, v0, front],
-      [u0, v0, rear],
-      [u1, v0, rear],
-    ]);
+    if (hasSill)
+      this.face([
+        [u0, v0, front],
+        [u1, v0, front],
+        [u0, v0, rear],
+        [u1, v0, rear],
+      ]);
     this.face([
       [u0, v1, rear],
       [u1, v1, rear],
@@ -519,21 +523,23 @@ export class CityFaces {
   }
 
   /**
-   * What was collected, as arrays that fit, with the sphere round them.
+   * What was collected, as arrays that fit, with the sphere and the box round them.
    *
    * @returns {{ position: Float32Array, normal: Int8Array, paint: Uint8Array, along: Float32Array, kind: Uint8Array,
-   *   sphere: number[], faces: number }} Four corners to a face; the sphere is `[x, y, z, radius]`.
+   *   sphere: number[], box: number[], faces: number }} Four corners to a face; the sphere is `[x, y, z, radius]`, the box as `boxOf` gives it.
    */
   parts() {
     const corners = this.faces * CORNERS,
-      position = this.position.slice(0, corners * 3);
+      position = this.position.slice(0, corners * 3),
+      box = boxOf(position);
     return {
       position,
       normal: this.normal.slice(0, corners * 4),
       paint: this.paint.slice(0, corners * 4),
       along: this.along.slice(0, corners * 2),
       kind: this.kind.slice(0, corners * 4),
-      sphere: sphereOf(position),
+      sphere: sphereOf(position, box),
+      box,
       faces: this.faces,
     };
   }

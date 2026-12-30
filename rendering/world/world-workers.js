@@ -13,9 +13,13 @@
  * @need a world's slow work done by workers
  * @module
  */
-import { readDevice } from '../../runtime/device/device.js';
-import { createPool, PHONE_WORN_MS } from '../../runtime/workers/pool.js';
+import { coresToUse, readDevice } from '../../runtime/device/device.js';
+import { createPool, PHONE_WORN_MS, workerCapacity } from '../../runtime/workers/pool.js';
 import { workerImports } from '../../runtime/workers/worker-imports.js';
+
+// Each worker reads the world's ground for itself, and a browser gives one page and all its workers together four gigabytes for what scripts hold: with fourteen of them, on a Mac of
+// fifteen cores, a campus of a thousand houses broke the page before it stood.
+const MOST_WORKERS = 8;
 
 // Where the page's import map has the engine's folder, for a world's own worker that names its modules as the page does.
 function engineByName() {
@@ -32,7 +36,7 @@ function engineByName() {
  * @param {URL} [options.script] The world's own worker in place of the engine's, with `worldJobs` and what else it has to do. Where a bundler writes the page, give
  *   `createWorker` instead, for it finds a worker only where one is made.
  * @param {() => Worker} [options.createWorker] Starts one.
- * @param {number} [options.maxWorkers] As `createPool` takes it.
+ * @param {number} [options.maxWorkers] As `createPool` takes it: one for every core but one unless given, and at most 8, for all of them share the page's memory.
  * @param {number} [options.wornMs] As `createPool` takes it: on a phone `PHONE_WORN_MS`, elsewhere never, unless given.
  * @returns {Promise<object>} The pool of `createPool`, whose `pooled()` says whether there are workers.
  */
@@ -51,6 +55,7 @@ export async function createWorldWorkers({ host = globalThis, script: own, ...po
       return null;
     });
   return createPool({
+    maxWorkers: Math.min(workerCapacity(coresToUse(host)), MOST_WORKERS),
     wornMs: readDevice(host).aim === 'performance' ? PHONE_WORN_MS : Infinity,
     createWorker: () =>
       script ? new Worker(script, { type: 'module' }) : new Worker(new URL('./world-worker.js', import.meta.url), { type: 'module' }),

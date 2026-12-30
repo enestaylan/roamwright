@@ -105,9 +105,11 @@ export function createWorldProgress({ steps, words, id = 'world', storage = glob
       );
     },
     raised(parts) {
-      const rows = Object.entries(parts).map(([said, part]) =>
-          typeof part === 'number' ? { said, all: part, inSight: part } : { said, ...part },
-        ),
+      const rows = Object.entries(parts).map(([said, part]) => {
+          const { all, inSight } = typeof part === 'number' ? { all: part, inSight: part } : part;
+          // where all stand, those in sight do: they are counted a frame earlier, and what is all there is not told again
+          return { said, all, inSight: all >= 1 ? 1 : inSight };
+        }),
         next = rows.find(({ inSight }) => inSight < 1);
       raising = next ? { words: next.said, share: rows.reduce((sum, { inSight }) => sum + inSight / rows.length, 0) } : null;
       return rows.every(({ all }) => all >= 1);

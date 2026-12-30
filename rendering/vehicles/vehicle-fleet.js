@@ -17,6 +17,7 @@
  */
 
 import * as THREE from 'three';
+import { releaseArray, releaseIndexArray, releasePositionArray } from '../../geometry/meshes/geometry-view.js';
 import { vehicleForms } from '../../geometry/vehicles/vehicle-jobs.js';
 import { vehicleKinds } from '../../geometry/vehicles/vehicle-kinds.js';
 import { createVehicleGround, tyresOf } from './vehicle-ground.js';
@@ -46,7 +47,8 @@ function joined(one, other) {
   return both;
 }
 
-// A vehicle's form, and behind it in the same buffers the plainer one that throws its shadow and is seen in a mirror of water.
+// A vehicle's form, and behind it in the same buffers the plainer one that throws its shadow and is seen in a mirror of water. The page lets go of
+// both once the card has them, but not of the copies' rows, which it writes in each frame.
 function vehicleGeometry(parts, copies, plainer = null) {
   const geometry = new THREE.BufferGeometry(),
     corners = parts.position.length / 3;
@@ -57,7 +59,13 @@ function vehicleGeometry(parts, copies, plainer = null) {
     ['aWheel', 'wheel', 3],
     ['aMark', 'mark', 3],
   ])
-    geometry.setAttribute(name, new THREE.BufferAttribute(plainer ? joined(parts[key], plainer[key]) : parts[key], size));
+    geometry.setAttribute(
+      name,
+      new THREE.BufferAttribute(plainer ? joined(parts[key], plainer[key]) : parts[key], size).onUpload(
+        name === 'position' ? releasePositionArray : releaseArray,
+      ),
+    );
+  geometry.computeBoundingSphere(); // while its corners are here
   for (const [name, attribute] of Object.entries(copies)) geometry.setAttribute(name, attribute);
   const index = plainer
     ? joined(
@@ -65,7 +73,7 @@ function vehicleGeometry(parts, copies, plainer = null) {
         Uint32Array.from(plainer.index, corner => corner + corners),
       )
     : parts.index;
-  geometry.setIndex(new THREE.BufferAttribute(index, 1));
+  geometry.setIndex(new THREE.BufferAttribute(index, 1).onUpload(releaseIndexArray));
   geometry.setDrawRange(0, parts.index.length);
   return geometry;
 }
@@ -102,7 +110,8 @@ function drawPlainer(mesh, own, plainer) {
  *   behind them (`createFirstDraws`): until it is ready a vehicle near by is drawn in the form of one farther off, whose windows are shut.
  * @param {number} [o.dirt=0] How dirty they are, 0 to 1.
  * @returns {{ kinds: object, shapeOf: (name: string) => import('../../geometry/vehicles/vehicle-build.js').VehicleShape, begin: (camera: THREE.Camera) => void, put: Function, end: () => void, setReach: (scale: number) => void,
- *   meshes: THREE.InstancedMesh[], dispose: () => void }} `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look)` for each, then `end`. `look`: `{ r, g, b, metal,
+ *   meshes: THREE.InstancedMesh[], dispose: () => void }} `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look, bank = 0)` for each, then `end`.
+ *   Angles in radians: pitch raises the nose, bank raises the right side of the whole vehicle on a cross slope. `look`: `{ r, g, b, metal,
  *   roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves
  *   the driver's seat empty.
  */
@@ -176,6 +185,7 @@ export function createVehicleFleet({
     seen = new THREE.Frustum(),
     through = new THREE.Matrix4(),
     ball = new THREE.Sphere();
+  ahead = null; // their shapes are in the meshes: what is given back must not hold them a second time
   let open = !warm, // whether one may look in through the windows
     scale = 1,
     lens = 1; // how much larger the view shows things than one of 50 degrees
@@ -193,19 +203,31 @@ export function createVehicleFleet({
   }
 
   // Writes the matrix of the vehicle in hand, `lift` metres over where it stands.
-  const at = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
+  const at = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, bank: 0 };
   function turn(into, to, lift = 0) {
     const sine = Math.sin(at.yaw),
       cosine = Math.cos(at.yaw),
       dip = Math.sin(at.pitch),
       level = Math.cos(at.pitch);
-    into[to] = cosine;
-    into[to + 1] = 0;
-    into[to + 2] = -sine;
+    if (at.bank) {
+      // Turn the lateral and up axes together so the tyre shadows stay directly under the wheels.
+      const s = Math.sin(at.bank),
+        c = Math.cos(at.bank);
+      into[to] = cosine * c - sine * dip * s;
+      into[to + 1] = level * s;
+      into[to + 2] = -sine * c - cosine * dip * s;
+      into[to + 4] = -cosine * s - sine * dip * c;
+      into[to + 5] = level * c;
+      into[to + 6] = sine * s - cosine * dip * c;
+    } else {
+      into[to] = cosine;
+      into[to + 1] = 0;
+      into[to + 2] = -sine;
+      into[to + 4] = -sine * dip;
+      into[to + 5] = level;
+      into[to + 6] = -cosine * dip;
+    }
     into[to + 3] = 0;
-    into[to + 4] = -sine * dip;
-    into[to + 5] = level;
-    into[to + 6] = -cosine * dip;
     into[to + 7] = 0;
     into[to + 8] = sine * level;
     into[to + 9] = dip;
@@ -233,7 +255,7 @@ export function createVehicleFleet({
       riders.make();
       riders.begin();
     },
-    put(name, x, y, z, yaw, pitch, look) {
+    put(name, x, y, z, yaw, pitch, look, bank = 0) {
       const { long, wide, tyres, seats, levels } = fleet.get(name),
         away = Math.hypot(x - eye.x, y - eye.y, z - eye.z) - long / 2;
       if (away > reach.far * Math.max(1, scale)) return;
@@ -252,6 +274,7 @@ export function createVehicleFleet({
       at.z = z;
       at.yaw = yaw;
       at.pitch = pitch;
+      at.bank = bank;
       turn(mesh.instanceMatrix.array, i * 16);
       if (away < GROUND) ground.put(turn, wide / 2, long / 2, tyres);
       iPaint.setXYZW(i, look.r, look.g, look.b, look.metal);

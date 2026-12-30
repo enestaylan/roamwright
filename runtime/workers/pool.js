@@ -10,6 +10,7 @@
  * @need work done on other threads, so that the picture never waits
  * @module
  */
+import { coresToUse } from '../device/device.js';
 import { isWork, overFrames } from '../frames/in-steps.js';
 
 /**
@@ -25,11 +26,22 @@ const STARTS_AGAIN = [150, 500, 1500];
 /**
  * The pool can use every logical processor the browser exposes beyond its main thread.
  *
- * @param {number} [cores] Logical processors; the browser's own count when left out.
+ * @param {number} [cores] Logical processors; as many as `coresToUse` (runtime/device/device.js) says when left out.
  * @returns {number} One fewer than that, and at least 1.
  */
-export function workerCapacity(cores = globalThis.navigator?.hardwareConcurrency) {
+export function workerCapacity(cores = coresToUse()) {
   return Number.isFinite(cores) ? Math.max(1, Math.floor(cores) - 1) : 1;
+}
+
+/**
+ * How many workers a page keeps once a visitor moves about in it: the frame, the sound, the graphics card's own process and the system
+ * keep a core each, and what still comes of the world comes a little at a time.
+ *
+ * @param {number} [cores] Logical processors; as many as `coresToUse` (runtime/device/device.js) says when left out.
+ * @returns {number} From 1 to 6.
+ */
+export function workersWhileMoving(cores = coresToUse()) {
+  return Number.isFinite(cores) ? Math.min(6, Math.max(1, Math.floor(cores) - 4)) : 1;
 }
 
 /**
@@ -157,6 +169,25 @@ export function createPool({
       for (const job of jobs) fetchFor(slot, job);
     }
   }
+  // Whether there are more workers than there may be, and this one has nothing to do: each holds what it built from.
+  const isSpare = slot => elastic && slots.length > capacity && !slot.tasks.length && !slot.ahead && !isWarm(slot);
+  const isWarm = slot =>
+    [...warm].some(([name, count]) => slot.holds.has(name) && slots.filter(({ holds }) => holds.has(name)).length <= count);
+  function endSpare(slot) {
+    if (!isSpare(slot)) return;
+    slots.splice(slots.indexOf(slot), 1);
+    end(slot);
+  }
+  /**
+   * From now on have no more workers than this: for a world that stands and is walked in, after it was raised by as many as the device has. What they were
+   * given is done; whoever then has nothing left to do goes, with all it held, but for those of `keepWarm`. For a pool that grows (`createWorker`).
+   *
+   * @param {number} [count] At least 1; as many as `workersWhileMoving` says unless given. It never becomes more than it was.
+   */
+  function keepFewer(count = workersWhileMoving()) {
+    capacity = Math.min(capacity, Math.max(1, Math.floor(count)));
+    for (const slot of [...slots]) endSpare(slot);
+  }
   /** Change after how many milliseconds of work a worker is let go at its next rest. */
   function setWornMs(ms) {
     if (ms > 0) wornAfter = ms;
@@ -271,6 +302,7 @@ export function createPool({
     else if (task.spoiled) task.refuse(refusal(task.job, `its preparation, ${task.spoiled}, failed`));
     else task.keep(answer.result);
     endWorn(slot);
+    if (slots.includes(slot)) endSpare(slot);
     restWhenIdle();
     if (replyObservers) for (const observe of replyObservers) observe(answer);
   }
@@ -418,6 +450,7 @@ export function createPool({
   return {
     doOnPage,
     keepAwake,
+    keepFewer,
     keepWarm,
     mostWorkers,
     observeReplies,

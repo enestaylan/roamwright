@@ -12,6 +12,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { watchDropped } from './dropped-arrays.js';
 
 // An opt-in draw-merge probe needs the source arrays after their first upload. Ordinary visits never create this set, and the
 // probe releases every retained attribute afterwards, so production keeps no second CPU copy.
@@ -36,6 +37,7 @@ function releaseArray() {
   if (!this.array) return;
   this.bytes = this.array.byteLength; // what stands on the card, for the reckoning of memory
   if (this.keeps) return;
+  watchDropped();
   if (retainedArrays) retainedArrays.add(this);
   else this.array = null;
 }
@@ -90,6 +92,7 @@ function releaseUploadedGeometryBuffer(attr, isIndex) {
   if (!attr.array) return;
   attr.bytes = attr.array.byteLength;
   if (attr.keeps) return;
+  watchDropped();
   if (uploadGl && !uploadedBuffers.has(attr)) {
     const binding = isIndex ? uploadGl.ELEMENT_ARRAY_BUFFER_BINDING : uploadGl.ARRAY_BUFFER_BINDING;
     const buffer = uploadGl.getParameter(binding);
