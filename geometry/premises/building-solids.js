@@ -22,6 +22,7 @@ import { FOOTING, SLAB } from './plan-rooms.js';
 import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
 import { roofHeight, slopeSolids } from './sloped-roof.js';
+import { standsOverRoof } from './pitched-roof.js';
 import { railsOfStairs } from './stair-rails.js';
 import { facesRound, wallFrom } from './stair-well.js';
 import { drumWalls } from '../props/revolving-parts.js';
@@ -302,7 +303,11 @@ export function buildingSolids(building) {
   leaningSolids(fronts, add);
   for (const front of fronts) {
     const { kind = 'parapet', high = PARAPET } = front.words.crown ?? {};
-    if (kind !== 'parapet' || (roof.kind !== 'flat' && front.storeys.includes(storeys.length - 1))) continue;
+    if (
+      kind !== 'parapet' ||
+      (roof.kind !== 'flat' && front.storeys.includes(storeys.length - 1) && !(roof.kind === 'pitched' && standsOverRoof(front)))
+    )
+      continue;
     for (const { from, to } of front.bare)
       add({ points: strip(front, from, to, -0.25, 0), y0: front.levels.at(-1), y1: front.levels.at(-1) + high });
   }

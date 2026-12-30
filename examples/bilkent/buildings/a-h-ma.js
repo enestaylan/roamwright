@@ -12,6 +12,7 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { lounge, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { COURT_WALL, courtFront } from '../court-front.js';
 import { FACULTY_WALL } from '../data/houses.js';
 import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { entrances } from '../faculty-entrances.js';
@@ -21,7 +22,6 @@ import { TRADE } from '../notices.js';
 
 const ROUGHCAST = FACULTY_WALL.A,
   PALE = 0xe2e4e6,
-  COURT = 0x77715c,
   TRAVERTINE = 0xcdbfa4,
   TILES = 0xb0573a,
   BLUE = 0x8fb6c9,
@@ -386,6 +386,12 @@ const THIRD = {
 const LIKE_ALL = { classroom: { use: 'classroom', sign: '{name}' } };
 const rooms = (pattern, told, words) => storeyRooms(pattern, told, { uses: LIKE_ALL, use: 'classroom', words });
 
+const BLIND = {
+  wall: { surface: 'render', colour: 0x9e968d, wear: 0.2 },
+  windows: null,
+  bands: { low: -0.03, high: 0, out: 0.012, colour: 0x7d766e },
+};
+
 /** The three houses as `readBuilding` takes them: one building, for one walks from each into the next on every floor. */
 export default {
   name: 'İktisadi, İdari ve Sosyal Bilimler Fakültesi (A, H, MA)',
@@ -412,19 +418,21 @@ export default {
       under: { surface: 'render', colour: PALE },
     },
     base: { high: 0.5, surface: 'concrete', colour: 0x8f8b82 },
-    crown: { kind: 'eave', high: 0.35, out: 0.5, colour: 0x5c5444 },
+    crown: { kind: 'parapet', high: 0.9, out: 0.03, overRoof: true }, // the tiles lie behind it
   },
   fronts: [
     { near: [0.5, -43], windows: null }, // against T
-    { near: [3, -48.6], windows: null },
-    // The olive frame on the north court ends at the turn towards the avenue.
-    ...[[44, -46.1], [61, -48.6], [67, -46.9]].map(near => ({ near, wall: { colour: COURT } })), // prettier-ignore
+    // The olive frame on the north court, under its thin eave, ends at the turn towards the avenue. T stands against the west end of A's wall.
+    ...courtFront([17, -48.6], { long: 29.7, bays: 8, top: 3, free: [0, 24.5] }),
+    ...courtFront([44, -46.1], { long: 29.1, bays: 8, top: 3 }),
+    ...[[30.2, -47.4], [59.2, -47.3], [61, -48.6], [64.1, -47.8], [67, -46.9]].map(near => ({ near, ...COURT_WALL })), // prettier-ignore
     { near: [12, 35.2], storeys: [0], windows: null }, // under the ground
     { near: [0.6, -34.9], storeys: [0], windows: null },
     { near: [34, -22.7], storeys: [0], windows: null },
     { near: [31, -21.2], windows: null },
     { near: [22.1, 53], storeys: [1], windows: null },
-    { near: [25.2, 55], windows: null },
+    // the south ends of the bays, blind, a thin joint in the render at each floor
+    ...[[25.2, 55], [26.8, 58.1], [30.4, 59], [43, 57.8], [46.5, 59], [58.9, 57.6], [62.4, 58.8]].map(near => ({ near, ...BLIND })), // prettier-ignore
     // the land rises along the lowest storey: its windows are strips under the ceiling
     ...[
       [-1, 0],
@@ -463,16 +471,12 @@ export default {
       [77.6, 50],
       [74, 53.1],
       [67.4, 55.9],
-      [62.4, 58.8],
-      [58.9, 57.6],
       [87, 30],
       [84.8, 40.3],
       [75, 19.1],
       [63.7, 27],
       [48, 35.2],
       [51.7, 55.7],
-      [46.5, 59],
-      [43, 57.8],
       [35.8, 55.5],
     ].map(near => ({
       // prettier-ignore
@@ -492,7 +496,7 @@ export default {
   ],
   // tiles over each wing and each bay; what lies under none of them is flat
   roof: {
-    ...{ kind: 'pitched', slope: 0.3, eave: 0.6, surface: 'pantiles', colour: TILES },
+    ...{ kind: 'pitched', slope: 0.3, eave: 0.6, surface: 'pantiles', colour: TILES, soffit: { surface: 'render', colour: 0x4b463a } },
     parts: [
       [
         [0, -48.6],

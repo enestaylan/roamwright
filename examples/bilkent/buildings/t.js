@@ -10,6 +10,7 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, seatedRound, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { courtFront } from '../court-front.js';
 import { FACULTY_WALL } from '../data/houses.js';
 import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
@@ -408,6 +409,7 @@ export default {
   fronts: [
     { near: [0.5, -43], windows: null }, // against A
     { near: [3, -48.6], windows: null },
+    ...courtFront([5.65, -60], { long: 24.4, bays: 7, top: 2, cellars: 1 }), // on the court with A and H
     // the storey below lies in the ground at the south and the east
     ...[[-12, -38.2], [5.65, -60]].map(near => ({ near, storeys: [0], windows: null })), // prettier-ignore
     { near: [-25.4, -41], windows: null },
