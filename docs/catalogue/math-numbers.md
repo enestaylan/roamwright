@@ -146,4 +146,4 @@ const share = sstep(10, 30, 18); // 0 up to 10, 1 from 30 on, smooth between
 const height = lerp(2, 8, clamp(share, 0, 1));
 ```
 
-**Gives back:** The value, or the limit it passed. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** The value, or the limit it passed. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js), [bilkent/levels.js](../../examples/bilkent/levels.js).

@@ -110,6 +110,21 @@ player.update(1 / 60);
 
 - `motion/visitor/walker-drop.js`: What a walker's own height does when the ground drops away: a true fall, whatever its height, and legs that take it up.
 
+## An end of the world without a wall
+
+`borderBeside` of `motion/visitor/soft-border.js` ([Matter and motion](matter.md)). The end of a land that nobody runs against: whoever goes on toward it grows slower and slower and stands before it, walking or flying, and turns back as freely as ever. It is a square or a circle about a middle, or runs beside all ways and places one may visit, as far from each (`borderBeside`).
+
+```js
+import { borderBeside, slackenAtBorder } from 'roamwright/motion/visitor/soft-border.js';
+
+const player = { x: 460, z: 0, vx: 5, vz: 1 };
+slackenAtBorder(player, { cx: 0, cz: 0, bx: 470, bz: 470 }, 40, 5); // vx is 1.25, vz as it was
+const border = borderBeside({ lines: [[[0, 0], [900, 0], [900, 700]]], reach: 100 });
+border.away(300, 80); // 80
+```
+
+**Gives back:** `away`: metres from a spot to the nearest of them, 0 within an outline; `out` then holds the nearest point. `extent`: the oblong all of the land within the border lies in. **Shown by:** [bilkent/around/hold.js](../../examples/bilkent/around/hold.js).
+
 ## The keys and the stick a visitor walks and flies by
 
 `createPad` of `motion/visitor/walk-keys.js` ([Parts](part.md)). What a visitor asks for by the keys they hold and the thumbs on the glass, as `createPlayer`'s `input` takes it: which way, how fast, up or down, a jump. W A S D or the arrows go, Shift hurries, Space or E rises, Q or C sinks.
