@@ -1,9 +1,10 @@
 /**
- * The rooms of a storey out of the cuts a plan tells: an outline cut by lines into parts, and those again. Worker-safe.
+ * The rooms of a storey out of the cuts a plan tells: an outline cut by lines or smaller outlines into parts, and those again. Worker-safe.
  *
  * ```js
  * const rooms = cutRooms({ cut: 'z', at: [5], parts: [{ name: 'hall' }, { cut: 'x', into: 3, part: { name: 'class' } }] }, [[0, 0], [0, 12], [18, 12], [18, 0]]);
  * // hall, class1, class2, class3, each with the convex `parts` of its floor and the lines `round` it
+ * const landing = cutRooms({ inset: [[2, 0], [2, 4], [5, 4], [6, 3], [6, 0]], parts: [{ name: 'well', over: 'hall' }, { name: 'gallery', sides: { well: 'open' } }] }, [[0, 0], [0, 7], [9, 7], [9, 0]]);
  * ```
  *
  * @level part
@@ -13,6 +14,7 @@
 import { cleanOutline, convexParts, splitByLine } from '../../math/plane/polygon-cut.js';
 import { polygonArea } from '../../math/plane/polygon.js';
 import { outlineRound } from '../../math/plane/shared-edges.js';
+import { patchedFloor } from './floor-patches.js';
 
 /** The thickness of a floor with the ceiling's slab under it, metres. */
 export const SLAB = 0.3;
@@ -47,6 +49,14 @@ function linesOf(cut, parts, where) {
 }
 
 function cutRoom(told, parts, where, found) {
+  if (told.inset) {
+    if (told.parts?.length !== 2) throw new TypeError(`${where}: an inset needs two parts, inside and outside`);
+    const { own, laid } = patchedFloor(parts, [{ outline: told.inset }]);
+    if (!own.length || !laid[0].parts.length) throw new RangeError(`${where}: an inset must leave floor on both sides`);
+    cutRoom(told.parts[0], laid[0].parts, where, found);
+    cutRoom(told.parts[1], own, where, found);
+    return;
+  }
   const isCut = told.cut !== undefined || told.line !== undefined;
   if (!isCut) {
     found.push({ told, parts });
@@ -86,7 +96,8 @@ function cutRoom(told, parts, where, found) {
 /**
  * Parts a storey into its rooms.
  *
- * @param {object | object[]} rooms A room, a cut (`{ cut: 'x' | 'z', at | into, parts | part }`, `{ line, parts }`), or a list of rooms with an `outline` each.
+ * @param {object | object[]} rooms A room, a cut (`{ cut: 'x' | 'z', at | into, parts | part }`, `{ line, parts }`, `{ inset, parts }`), or a list of rooms with an `outline` each.
+ *   An `inset` is an outline in metres. Its two parts take the floor inside and the rest, respectively.
  * @param {number[][]} outline The storey's.
  * @param {string} [where='The storey'] What an error names.
  * @returns {{ name: string, told: object, parts: number[][][], round: number[][][], area: number }[]} `parts` are convex pieces of its floor, `round` the lines round it,

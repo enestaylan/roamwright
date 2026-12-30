@@ -20,7 +20,7 @@ import {
   TREELESS,
 } from '../examples/bilkent/data/planting.js';
 import { ARTS_PARK, BEDS, PARKING } from '../examples/bilkent/data/map.js';
-import { campusGround } from '../examples/bilkent/ground.js';
+import { campusGround, thingsByHouses } from '../examples/bilkent/ground.js';
 import { SLOPE_BEDS } from '../examples/bilkent/lojmans/slope.js';
 import { isOdeon } from '../examples/bilkent/odeon/figures.js';
 import { FORMS } from '../examples/bilkent/planting-places.js';
@@ -126,6 +126,18 @@ test('all that stands there can come from a worker, and whoever walks goes round
       `none by the coffee house at ${x},${z}`,
     );
   assert.ok(stems.every(({ x, z }) => barred.has(`${x},${z}`)));
+});
+
+test('beside-houses: no hedge or trunk stands in what a house has on the ground before it', () => {
+  const things = thingsByHouses(),
+    cage = things.find(({ x, z }) => Math.hypot(x - 132.1, z - 198.5) < 0.5), // the prayer house's, for bags of rubbish
+    plants = [
+      ...stems,
+      ...low.flatMap(({ rows }) => Array.from({ length: rows.length / 8 }, (_, i) => ({ x: rows[i * 8], z: rows[i * 8 + 2] }))),
+    ];
+  assert.ok(cage);
+  const inIt = plants.filter(({ x, z }) => Math.hypot(x - cage.x, z - cage.z) < 1.6);
+  assert.deepEqual(inIt, []);
 });
 
 test('no tree stands on the setts before the Odeon, nor in the first 25 metres before whoever comes to its address', () => {

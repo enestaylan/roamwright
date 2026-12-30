@@ -44,3 +44,16 @@ test('one plan of walls makes storeys of other rooms, their doors numbered', () 
 test('a name no room has is an error that says which there are', () => {
   assert.throws(() => roomsTold(WALLS, { nort: {} }), /There is no room "nort" here. There are corridor, west, east/);
 });
+
+test('a directory signs only the named rooms and their internal doors', () => {
+  const walls = { name: 'shop', doors: ['store', { to: 'hall', sign: 9 }, { at: [0, 1] }] },
+    shop = roomsTold(walls, {}, { signs: { shop: 'B-08C' } });
+  assert.equal(shop.sign, 'B-08C');
+  assert.deepEqual(
+    shop.doors.map(door => door.sign),
+    ['B-08C', 'B-08C', undefined],
+  );
+  assert.equal(roomsTold(walls, {}, { signs: {} }).sign, null);
+  assert.equal(walls.doors[1].sign, 9);
+  assert.throws(() => roomsTold(walls, {}, { signs: { shed: '2' } }), /no room "shed"/);
+});

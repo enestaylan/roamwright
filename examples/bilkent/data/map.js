@@ -909,7 +909,7 @@ export const STEPS = [
   },
   { count: 17, width: 2.4, climbs: -1, line: '-176.4,310 -171,305.3 -156.1,290.5 -154,287.4' },
   { width: 2.4, line: '176.2,248.1 172.3,248 156.1,240.2 149.4,239.8' },
-  { width: 2.4, line: '120.5,210.3 130.6,211.4' },
+  { width: 2.4, rail: true, line: '120.5,210.3 128,211.1' }, // ends at the foot of the prayer house's wall, which the map lets it run into
   { width: 2.4, line: '54.3,78.6 38.3,79.5' },
   { width: 2.4, line: '-9.7,377.3 -9.8,379.8' },
   { width: 2.4, line: '23.5,-201.5 45.1,-189.4' },

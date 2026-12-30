@@ -173,7 +173,7 @@ import { placesOnArc } from 'roamwright/math/plane/arc-places.js';
 const seats = placesOnArc({ count: 14, radius: 11, from: Math.PI, to: 2 * Math.PI }); // fourteen, on the north half
 ```
 
-**Gives back:** Each `[x, z]`.
+**Gives back:** Each `[x, z]`. **Shown by:** [bilkent/data/ff-hall.js](../../examples/bilkent/data/ff-hall.js).
 
 ## Tents, trees or people spaced so that none touches another
 
@@ -251,7 +251,7 @@ const ofHouse = turnedAbout(40, -12, 0.6);
 const [x, z] = ofHouse(2, 4); // two metres along its front and four out
 ```
 
-**Gives back:** Where a point of the frame lies, `[x, z]`.
+**Gives back:** Where a point of the frame lies, `[x, z]`. **Shown by:** [bilkent/data/food-terrace.js](../../examples/bilkent/data/food-terrace.js), [bilkent/data/sports-garden.js](../../examples/bilkent/data/sports-garden.js).
 
 ## The plan of a maze, whole or in ruins, for hedges or walls
 

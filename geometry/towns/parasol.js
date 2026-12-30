@@ -4,7 +4,7 @@
  *
  * ```js
  * const faces = new CityFaces();
- * buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9 }); // square, over a table of a tea garden
+ * buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9, pole: 'metal', poleColour: [0.9, 0.9, 0.85] }); // square, over a table of a tea garden
  * buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.06, 0.05], [0.8, 0.78, 0.7]], lean: 0.2 }); // a street seller's
  * buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
  * ```
@@ -35,6 +35,7 @@ const POLES = { wood: [SURFACE.wood, [0.42, 0.27, 0.14]], metal: [SURFACE.metal,
  * @param {boolean} [o.vented=false] Whether a small second roof stands over a hole at its top, for the wind.
  * @param {number[][]} [o.colours] The colours of its breadths by turns, linear.
  * @param {'wood' | 'metal'} [o.pole='wood'] What its pole is of.
+ * @param {number[]} [o.poleColour] And its colour, linear, of its ribs too; that of its stuff unless given.
  * @param {number} [o.lean=0] How far it is tipped towards its front, radians.
  * @param {number} [o.open=1] 1 open; under a half it is folded, its breadths tucked in between the ribs: 0 tied to the pole, 0.25 let hang.
  * @param {number} [o.wear=0.35] 0 to 1.
@@ -55,6 +56,7 @@ export function buildParasol(
     vented = false,
     colours = [[0.74, 0.7, 0.58]],
     pole = 'wood',
+    poleColour = POLES[pole][1],
     lean = 0,
     open = 1,
     wear = 0.35,
@@ -70,7 +72,7 @@ export function buildParasol(
   const bar = (from, to, half) => faces.bar(tipped(from), tipped(to), half),
     face = (corners, along) => faces.face(corners.map(tipped), along);
 
-  faces.use(POLES[pole][0], POLES[pole][1], wear);
+  faces.use(POLES[pole][0], poleColour, wear);
   bar([0, 0, 0], [0, bend, 0], 0.024);
   bar([0, bend, 0], [0, top + (open < 0.5 ? 0.03 : 0.1), 0], 0.02);
   if (!isPlain) {
@@ -171,7 +173,7 @@ export function buildParasol(
     faces.drum([0, low + (top - low) * 0.52, 0], 0.05, [tied * 0.9, tied * 0.82], 12, false);
     return;
   }
-  faces.use(POLES[pole][0], POLES[pole][1], wear);
+  faces.use(POLES[pole][0], poleColour, wear);
   for (let i = 0; i < sides; i++) {
     bar([0, top - 0.03, 0], corner(i, rim, low - 0.02), 0.009);
     bar([0, height - 0.12, 0], corner(i, rim * 0.52, heightOf(0.52) - 0.03), 0.008);

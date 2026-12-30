@@ -28,6 +28,18 @@ import { GLOSS, SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layPrint } from './printed-face.js';
 
+const CABINET = [1.16, 0.4, 1.2];
+
+/**
+ * Outside dimensions of a street cabinet, including its slab and lid.
+ * @param {object} [item] A cabinet as `buildFitting` takes it.
+ * @param {number[]} [item.size] Width, depth and height of its body in metres.
+ * @returns {{ wide: number, deep: number, high: number }}
+ */
+export function cabinetSize({ size: [wide, deep, high] = CABINET } = {}) {
+  return { wide: wide + 0.1, deep: deep + 0.1, high: high + 0.145 };
+}
+
 // sRGB, of what the things here are made of beside the colour each is given
 const TINTS = {
   warning: 0xf2c21c, // the triangle on a plate that warns of electricity
@@ -199,18 +211,18 @@ export const SERVICE_THINGS = Object.freeze({
    * A cabinet on its slab: `size` `[wide, deep, high]`, how many `doors`, `colour`; `danger` puts the warning of electricity on its first door, `label` a small plate with those capitals on its last;
    * `stickers` how many leaflets people have stuck on it; `plain` with fewer faces, for one of a whole city's.
    */
-  cabinet(faces, { pick = 0, size: [wide, deep, high] = [1.16, 0.4, 1.2], doors = 2, colour = pick < 0.5 ? 0x5d6a5c : 0x9b9d97, danger = false, label = '', stickers = 1, plain = false }) {
-    const paint = C(colour),
+  cabinet(faces, { pick = 0, size = CABINET, doors = 2, colour = pick < 0.5 ? 0x5d6a5c : 0x9b9d97, danger = false, label = '', stickers = 1, plain = false }) {
+    const [wide, deep, high] = size, outside = cabinetSize({ size }), paint = C(colour),
       steps = plain ? 1 : 3,
       random = mulberry32(Math.floor(pick * 9973) + 3);
     faces.use(SURFACE.concrete, SLAB, 0.7);
-    softBox(faces, { wide: wide + 0.1, deep: deep + 0.1, to: 0.09, round: 0.03, steps });
+    softBox(faces, { wide: outside.wide, deep: outside.deep, to: 0.09, round: 0.03, steps });
     faces.use(SURFACE.metal, C(TINTS.plinth), 0.6);
     softBox(faces, { wide: wide - 0.03, deep: deep - 0.03, from: 0.08, to: 0.17, round: 0.01, steps: 1 });
     faces.use(SURFACE.metal, paint, 0.6);
     softBox(faces, { wide, deep, from: 0.16, to: 0.1 + high, round: 0.022, under: !plain, steps });
     // a lid that sheds the rain forward
-    softBox(faces, { wide: wide + 0.05, deep: deep + 0.06, from: 0.1 + high, to: 0.145 + high, out: 0.005, round: 0.025, under: !plain, steps });
+    softBox(faces, { wide: wide + 0.05, deep: deep + 0.06, from: 0.1 + high, to: outside.high, out: 0.005, round: 0.025, under: !plain, steps });
     layDoors(faces, { wide, foot: 0.2, head: 0.07 + high, out: deep / 2, doors, colour: paint, plain });
     const each = (wide - 0.05) / doors,
       front = deep / 2 + 0.0145;

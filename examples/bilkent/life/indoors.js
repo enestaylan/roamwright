@@ -239,7 +239,7 @@ const MEALS = [[8, 0.05], [9, 0.2], [11.4, 0.35], [12.2, 1], [13.4, 1], [14.2, 0
 /** Who works in a house that has a page of its own (`building.html`), as {@link HOUSES_WITH_PEOPLE} tells it: by house. */
 export const STAFF_HERE = { 'coffee-house': coffeeHouseStaff };
 
-// All of a house, however many storeys it has; `teachers` are how many hold a lesson there at once, `sellers` who is behind its tills and counters, by look.
+// Teachers cover all lesson hours. Sellers staff the tills and counters by trade.
 const all = (name, { teachers = 0, sellers = {}, ...house }) => {
   const rows = INDOORS_HERE[name];
   return {
@@ -263,12 +263,9 @@ export const HOUSES_WITH_PEOPLE = [
   { name: 'coffee-house', most: 34, middle: [1.5, 0], reach: 12, rows: coffeeHouseRows, staff: coffeeHouseStaff },
   {
     name: 'food-court',
-    ...{ most: 125, middle: [26, 30], reach: 24 },
-    rows: [
-      { room: 'hall', does: 'eat', share: 0.92, minutes: [14, 40], hours: MEALS },
-      { room: 'corner', does: 'eat', share: 0.8, minutes: [14, 40], hours: MEALS },
-      { does: 'pass', many: 9 },
-    ],
+    ...{ most: 200, middle: [26, 30], reach: 24 },
+    rows: SOUTH_INDOORS['food-court'][0],
+    teachers: { seller: 2 }, // the tills in the servery and the red hall
     staff: [
       { look: 'cook', spots: [[15.75, 20.6], [15.75, 23]] },
       { look: 'server', spots: [[15.75, 25.4], [15.75, 27.8]] },
@@ -280,7 +277,8 @@ export const HOUSES_WITH_PEOPLE = [
   {
     name: 'bookshop',
     ...{ file: 'food-court', part: 1, most: 16, middle: [31, 9], reach: 12 },
-    rows: SOUTH_INDOORS['food-court'][1],
+    // On campus the shopkeeper below already works this till.
+    rows: SOUTH_INDOORS['food-court'][1].map(row => ({ ...row, staff: false })),
     staff: [{ look: 'shopkeeper', at: { '': 4, leaf: 1 }, spots: [[38.55, 13.6], [38.6, 13.2]], yaw: -Math.PI / 2, hours: [[8.2, 0], [8.4, 1], [20.9, 1], [21, 0]] }],
   }, // prettier-ignore
   {
@@ -306,12 +304,12 @@ export const HOUSES_WITH_PEOPLE = [
     rows: [{ room: 'foyer', does: { phone: 3, read: 2, chat: 3 }, share: 0.6, seats: ['beamSeats'], hours: WAITING }],
     staff: [{ look: 'guard', at: { '': 4, phone: 1 }, spots: [[6, 0.55], [6, 0.85]], yaw: Math.PI / 2, hours: OPEN }],
   }, // prettier-ignore
-  all('ff', { most: 445, teachers: 1 }),
-  all('fc', { most: 265 }),
-  all('fb', { most: 210 }),
-  all('fa', { most: 315 }),
+  all('ff', { most: 825, teachers: 10 }),
+  all('fc', { most: 365, teachers: 6 }),
+  all('fb', { most: 370, teachers: 4 }),
+  all('fa', { most: 315, teachers: 1 }),
   all('fd', { most: 215 }),
-  all('v', { most: 160, teachers: 2 }),
+  all('v', { most: 480, teachers: 4 }),
   all('meteksan', { most: 50, sellers: { cashier: 3, server: 1, butcher: 1 } }),
   all('sports-hall', { most: 75, dressed: { sport: 18 } }),
   all('a-h-ma', { most: 700, teachers: 28 }),
