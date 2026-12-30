@@ -313,6 +313,11 @@ test('terrace seats use the actual chairs and follow their doors, paths and benc
     stays[1].spots.map(spot => spot.z),
     [12, 11, 10],
   );
+  const box = { box: { wide: 2.1, deep: 0.8 }, places: [[3, 5, Math.PI / 2]] };
+  assert.deepEqual(
+    terraceGuests({ boxes: [box] }).blocks.map(({ x, z, r }) => [x, z, r].map(value => +value.toFixed(2))),
+    [[3, 5.7, 0.85], [3, 5, 0.85], [3, 4.3, 0.85]], // prettier-ignore
+  );
   assert.deepEqual(terraceGuests({ benches: [[2, 4, 0]] }).stays, [onBench({ x: 2, z: 4, yaw: 0 })]);
 });
 
