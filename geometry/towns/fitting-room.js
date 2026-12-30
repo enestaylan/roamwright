@@ -16,6 +16,7 @@
  */
 import { cabinetSize } from './service-things.js';
 import { planClubStand } from './club-stand.js';
+import { RECYCLED } from './kind-things.js';
 
 const POST = 0.2, // half the ground of a post with its foot
   STAND = 0.85; // metres from hoop to hoop
@@ -46,6 +47,8 @@ const ROOM = {
   transformer: known(3.8, 1.5, 1.5, 2.65),
   binCage: known(2.2, 0.75, 0.75, 1.75),
   skip: known(2.5, 0.8, 0.8, 1.3),
+  recyclingPoint: ({ bins = RECYCLED, each = 0.62 }) => ({ wide: bins.length * each + 0.14, before: 0.38, behind: 0.38, high: 1.35 }),
+  animalHut: () => ({ wide: 0.85, before: 0.65, behind: 0.35, high: 0.65 }),
   ashPost: () => ({ wide: 0.3, before: 0.15, behind: 0.15, high: 1 }),
   chargingPost: () => ({ wide: 0.5, before: POST, behind: POST, high: 1.55 }),
   // their backs are at the wall
