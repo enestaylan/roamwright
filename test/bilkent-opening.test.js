@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { plans } from '../examples/bilkent/buildings.js';
+import { COMPANY } from '../examples/bilkent/graduate-company.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { campusLife } from '../examples/bilkent/life/people.js';
+import { campusTour } from '../examples/bilkent/life/tour.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { spots, views } from '../examples/bilkent/place.js';
@@ -57,18 +59,36 @@ test('nobody walks, stands or sits before the statue as the campus opens, for ha
   assert.ok(come > 0, 'the square stays empty there');
 });
 
+const parts = campusOutdoors(
+    campus.heightAt,
+    startRoads(campus.heightAt, () => []),
+    told.flights,
+    standing.blocks,
+  ),
+  taken = parts.flatMap(({ stays }) => stays.flatMap(stay => stay.spots));
+
 test('nobody has a seat or a group to stand in before any view one is led to, at any hour', () => {
   assert.equal(opening.hour, 10);
-  const parts = campusOutdoors(
-      campus.heightAt,
-      startRoads(campus.heightAt, () => []),
-      told.flights,
-      standing.blocks,
-    ),
-    taken = parts.flatMap(({ stays }) => stays.flatMap(stay => stay.spots));
   assert.ok(taken.length > 1000, `${taken.length} places to stay`);
   for (const { name, eye } of views.filter(({ eye }) => eye[1] < 5)) {
     const close = taken.filter(({ x, z }) => Math.hypot(x - eye[0], z - eye[2]) < 6);
     assert.deepEqual(close.map(({ x, z }) => [x.toFixed(1), z.toFixed(1)]), [], name); // prettier-ignore
+  }
+});
+
+test('the tour leaves room to walk past the conversation at the statue', () => {
+  const tour = campusTour(opening.hour, campus.heightAt, told.flights, standing.blocks, null),
+    { x, z, free } = spots['statue-man'],
+    // Even with a student on the near side, leave a walking lane and room for both people's shoulders.
+    reach = Math.max(...COMPANY['statue-man'].with.map(({ at }) => Math.hypot(...at))),
+    room = Math.max(free + 0.3, reach + 1.6);
+  assert.equal(tour.told().stop, 0);
+  for (const { ax, az } of tour.figures) {
+    const gap = Math.hypot(ax - x, az - z);
+    assert.ok(gap > room, `only ${gap.toFixed(2)} m from the graduate`);
+    assert.ok(gap < 20, 'still at the statue');
+    assert.equal(campus.surfaceAt(ax, az), 'setts');
+    const nearest = Math.min(...taken.map(spot => Math.hypot(spot.x - ax, spot.z - az)));
+    assert.ok(nearest > 1.2, `another group can stop only ${nearest.toFixed(2)} m from the tour`);
   }
 });
