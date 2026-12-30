@@ -54,6 +54,7 @@ test('a glazed walk has a ribbed roof with headroom down the middle and solid ha
   const room = startRoom('around', { x: 0, z: 0 }, { surfaces: DOOR_STUFFS });
   furnishRows(room, things);
   assert.ok(room.B.clear.count > 0);
+  assert.equal(room.solid.length, 0, 'its panes are bars of its own: nothing under it bars the way');
   for (let dz = -1.45; dz < 1.5; dz += 0.1) {
     const shell = solids.filter(({ floor, y0, points }) => floor && y0 > 4 && insidePolygon(points, 12, 6 + dz));
     const top = roof.y + Math.sqrt(1.5 ** 2 - dz ** 2);

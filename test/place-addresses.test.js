@@ -166,7 +166,11 @@ test('a picture that stands in the page keeps its file when the address changes'
   createAddressBar({ name: 'The town', places: createPlaceAddresses([MILL]), where: () => null, lead() {}, host });
   assert.deepEqual(
     all.map(({ attributes }) => Object.values(attributes)[0]),
-    ['https://example.com/town/title.webp', 'https://example.com/town/tall.webp', 'a.webp 1x, b.webp 2x'],
+    [
+      'https://example.com/town/title.webp',
+      'https://example.com/town/tall.webp',
+      'https://example.com/town/a.webp 1x, https://example.com/town/b.webp 2x',
+    ],
   );
 });
 

@@ -23,7 +23,9 @@ import { resolveFlightCeiling, resolveFlightEnvelope } from '../solids/spaces.js
 import { createWalkerDrop, fallingOn } from './walker-drop.js';
 
 const DRAWS = 4, // metres a second towards the middle of a door for each metre beside it, for a flyer who comes to it
-  INDOORS = 0.35; // metres a flyer keeps from walls within a building and in its doors
+  INDOORS = 0.35, // metres a flyer keeps from walls within a building and in its doors
+  RISES = 0.002, // metres a floor lies over a flyer who came to it before it counts as one that rose under them
+  WEDGED = 0.8; // of the room a flyer keeps from a face: with less over them, where the floor rises, they are wedged. A low door leaves more
 const WALKER_DEPTH = 0.6; // how far within a solid, in clearances, a walker's eye is surely in it: a baked distance is coarse
 
 /**
@@ -237,7 +239,7 @@ export function createPlayer(spatial, options = {}) {
     if (player.y < floor) {
       player.y = floor;
       player.vy = 0;
-      if (solids) keepFromWedge();
+      if (solids && floor > from.y + RISES) keepFromWedge();
     }
     const ceiling = resolveFlightCeiling(space, floor, eye, player.x, player.z, flightDefaults);
     if (!space.air && space.flightRoom !== undefined && space.ceiling) {
@@ -256,10 +258,11 @@ export function createPlayer(spatial, options = {}) {
     player.grounded = false;
   }
 
-  // Where the ground rises to meet a roof or a brow, it lifts a low flyer against the face: that step is not taken.
+  // Where the ground rises to meet a roof or a brow, it lifts a low flyer against the face: that step is not taken. (On a level floor, as in a
+  // doorway, one who only sinks onto it goes on.)
   function keepFromWedge() {
     const room = solids.distance(player.x, player.y, player.z);
-    if (room >= sweeping.close || room >= solids.distance(from.x, from.y, from.z)) return;
+    if (room >= sweeping.close * WEDGED || room >= solids.distance(from.x, from.y, from.z)) return;
     player.x = from.x;
     player.y = from.y;
     player.z = from.z;

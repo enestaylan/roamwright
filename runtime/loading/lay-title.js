@@ -40,9 +40,9 @@ export const TITLE_WORDS = Object.freeze({
  * @param {Record<string, string>} [title.look={}] Its other custom properties, by their full names (`--tt-ground`, `title-style.js`).
  * @param {any} [title.backdrop] Its background (`openTitle`): the colours of its sky are the ground until it is drawn; with `false` there is
  *   no canvas for one.
- * @param {{ src: string, tall?: { src: string } } | null} [title.picture] A picture of the world in the canvas's place, by its address
- *   beside the page, and a `tall` one for a page that stands upright, as a phone's does, which would see but a strip of the wide one
- *   (`scripts/world-pictures.mjs` takes both); the colours of the backdrop's sky are the ground until it has come.
+ * @param {{ src: string, sharp?: string, tall?: { src: string } } | null} [title.picture] A picture of the world in the canvas's place, by its address
+ *   beside the page, a `sharp` one twice as wide that a browser takes where the screen can show it, and a `tall` one for a page that stands upright, as a phone's does, which would see but a strip of the wide one
+ *   (`scripts/world-pictures.mjs` takes them all); the colours of the backdrop's sky are the ground until it has come.
  * @param {keyof typeof import('../pages/tab-icon.js').TAB_ICONS | string} [title.icon] The picture on the browser's tab, as `tabIcon` takes it, in the title's colours; without it the engine's own.
  * @returns {{ html: string, icon: string, styles: Array<[string, string]> }} `icon`: its address; `styles`: each style sheet with the id it goes by, in the order they stand.
  */

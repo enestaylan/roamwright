@@ -275,6 +275,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [bronze, marble or granite of a statue that has stood in the rain for years](rendering-materials.md#bronze-marble-or-granite-of-a-statue-that-has-stood-in-the-rain-for-years): `createMonumentMaterial`
 - [brown water where a river runs into the sea](rendering-water.md#brown-water-where-a-river-runs-into-the-sea): `setSeaPlume`
 - [building work done all at once, for a test or a tool that shows no frames](runtime-frames.md#building-work-done-all-at-once-for-a-test-or-a-tool-that-shows-no-frames): `unpaced`
+- [car parks laid nearly level on a slope, at one height with their lanes and with the road beside them](geometry-ground.md#car-parks-laid-nearly-level-on-a-slope-at-one-height-with-their-lanes-and-with-the-road-beside-them): `levelLots`
 - [cattle, sheep or goats of one herd with a coat each, pied, dun or white-faced](geometry-animals.md#cattle-sheep-or-goats-of-one-herd-with-a-coat-each-pied-dun-or-white-faced): `wearCoat`
 - [chain link, a welded mesh, a court's net or any wire one sees through](rendering-towns.md#chain-link-a-welded-mesh-a-courts-net-or-any-wire-one-sees-through): `createWireMesh`
 - [chance that falls the same way on every visit](math-numbers.md#chance-that-falls-the-same-way-on-every-visit): `mulberry32`
@@ -1160,7 +1161,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a student or another young person of today who is seen from near by](geometry-people-s-z.md#a-student-or-another-young-person-of-today-who-is-seen-from-near-by): `todaysPeople`
 - [a studio: a drafting table, a painter's easel, a photographer's backdrop and lights](geometry-props-s-z.md#a-studio-a-drafting-table-a-painters-easel-a-photographers-backdrop-and-lights): `draftingTable`
 - [a subway grating, cellar doors in a pavement, a steel plate over a trench, a utility's paint marks](geometry-towns-s-z.md#a-subway-grating-cellar-doors-in-a-pavement-a-steel-plate-over-a-trench-a-utilitys-paint-marks): `strewIron`
-- [a surface cut into convex pieces that has no more of them than it needs](math-plane.md#a-surface-cut-into-convex-pieces-that-has-no-more-of-them-than-it-needs): `joinPieces`
 - [a swarm that settles, rises and follows in a film](motion-acting.md#a-swarm-that-settles-rises-and-follows-in-a-film): `createSwarmActing`
 - [a sword or a knife of my own, with its hilt and the sheath that fits it](geometry-props-a-f.md#a-sword-or-a-knife-of-my-own-with-its-hilt-and-the-sheath-that-fits-it): `bladeKind`
 - [a sword that burns in a fighter's hand](rendering-effects.md#a-sword-that-burns-in-a-fighters-hand): `createBladeBurn`
@@ -1532,6 +1532,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [pricked, hanging or folded ears for a breed of dog of my own](geometry-animals.md#pricked-hanging-or-folded-ears-for-a-breed-of-dog-of-my-own): `CANINE_EARS`
 - [quality for phone and desk that fits itself to the device](rendering-world.md#quality-for-phone-and-desk-that-fits-itself-to-the-device): `createWorldQuality`
 - [quarters of tall flats on the horizon](geometry-towns-a-f.md#quarters-of-tall-flats-on-the-horizon): `buildFarFlats`
+- [rails round the exposed sides of a stair landing](geometry-ground.md#rails-round-the-exposed-sides-of-a-stair-landing): `layLandingRails`
 - [recycling bins in several colours, a wooden hut and bowls for street cats and dogs](geometry-towns-g-l.md#recycling-bins-in-several-colours-a-wooden-hut-and-bowls-for-street-cats-and-dogs): `RECYCLED`
 - [reed walls and thatch for a hut](geometry-towns-m-r.md#reed-walls-and-thatch-for-a-hut): `reedWall`
 - [rings on a pool or a pond where a hand, a stone or a foot touches it, at a moment of a film's own](rendering-water.md#rings-on-a-pool-or-a-pond-where-a-hand-a-stone-or-a-foot-touches-it-at-a-moment-of-a-films-own): `createWaterRings`
@@ -2431,6 +2432,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [soldiers in ranks and files that are not a chessboard](motion-troops.md#soldiers-in-ranks-and-files-that-are-not-a-chessboard): `formationSlot`
 - [soldiers on a wall's walk, or bodies in a heap](motion-troops.md#soldiers-on-a-walls-walk-or-bodies-in-a-heap): `troopMemberLift`
 - [soldiers who do not stand in one another on the march or in a melee](motion-troops.md#soldiers-who-do-not-stand-in-one-another-on-the-march-or-in-a-melee): `createTroopSpacing`
+- [somebody walks round a thing that stands across their way](motion-towns.md#somebody-walks-round-a-thing-that-stands-across-their-way): `wayRound`
 - [somebody who comes home by car, parks and goes in at their door](motion-towns.md#somebody-who-comes-home-by-car-parks-and-goes-in-at-their-door): `createCarsHome`
 - [somebody who crawls or walks through a tunnel, his hands on its floor](motion-rooms.md#somebody-who-crawls-or-walks-through-a-tunnel-his-hands-on-its-floor): `createPassageSurface`
 - [spiders, ants or beetles that swarm over the ground and up the walls](rendering-animals.md#spiders-ants-or-beetles-that-swarm-over-the-ground-and-up-the-walls): `createCrawlerMill`
@@ -2875,7 +2877,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/bodies](geometry-bodies.md): 7 components, 0 other modules
 - [geometry/builder](geometry-builder.md): 27 components, 2 other modules
 - [geometry/cloth](geometry-cloth.md): 5 components, 0 other modules
-- [geometry/ground](geometry-ground.md): 46 components, 2 other modules
+- [geometry/ground](geometry-ground.md): 48 components, 2 other modules
 - [geometry/land, a-f](geometry-land-a-f.md): 31 components, 5 other modules
 - [geometry/land, s-z](geometry-land-s-z.md): 38 components, 5 other modules
 - [geometry/land, g-l](geometry-land-g-l.md): 58 components, 1 other module
@@ -2906,7 +2908,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [math/light](math-light.md): 6 components, 2 other modules
 - [math/numbers](math-numbers.md): 11 components, 0 other modules
 - [math/people](math-people.md): 3 components, 2 other modules
-- [math/plane](math-plane.md): 33 components, 1 other module
+- [math/plane](math-plane.md): 32 components, 1 other module
 - [math/textures](math-textures.md): 12 components, 1 other module
 - [motion/acting](motion-acting.md): 12 components, 0 other modules
 - [motion/animals](motion-animals.md): 48 components, 17 other modules
@@ -2921,7 +2923,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 45 components, 6 other modules
+- [motion/towns](motion-towns.md): 46 components, 6 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 12 components, 1 other module

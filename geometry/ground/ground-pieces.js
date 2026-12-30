@@ -8,6 +8,7 @@
 import { SURFACE } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { SRGB2LIN } from '../../math/numbers/color.js';
+import { joinedPiece } from '../../math/plane/polygon-cut.js';
 
 /** Metres the four corners of a square of the land may lie off one plane before it is laid in two halves and its pieces are fitted to each other. */
 export const CROOKED = 0.02;
@@ -33,6 +34,26 @@ function patternOf({ turn = 0, about }, lies, near) {
     [x0, z0] = lies?.at ?? [0, 0],
     along = lies?.along ?? 0;
   return (x, z) => [(x - x0) * cos + (z - z0) * sin, along + (z - z0) * cos - (x - x0) * sin];
+}
+
+/**
+ * What was cut by lines under it that one never sees, as few pieces: those of one area that share a side go together. All lie in one plane.
+ *
+ * @param {{ part: number[][], area: object | null, lies?: object | null }[]} laid Convex pieces, of a square of the land or of one of its halves.
+ * @returns {{ part: number[][], area: object | null, lies?: object | null }[]} The same ground.
+ */
+export function joinPieces(laid) {
+  const pieces = [...laid];
+  for (let i = 0; i < pieces.length; i++)
+    for (let k = i + 1; k < pieces.length; k++) {
+      if (pieces[i].area !== pieces[k].area || pieces[i].lies !== pieces[k].lies) continue;
+      const part = joinedPiece(pieces[i].part, pieces[k].part);
+      if (!part) continue;
+      pieces[i] = { ...pieces[i], part };
+      pieces.splice(k, 1);
+      k = i; // whatever it touches now
+    }
+  return pieces;
 }
 
 /**

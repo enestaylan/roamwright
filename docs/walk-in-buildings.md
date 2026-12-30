@@ -703,6 +703,14 @@ The holes are true ones: whoever stands outside sees the room behind, whoever st
 
 ## Around a house
 
+For exposed steps use `guardFlight(flight, { wide: 5, width: 0.2, rise: 0.12 })` from `geometry/ground/outdoor-flight.js`. The cheeks are 20 cm thick and stand 12 cm above the steps. Both edges get a handrail. With `returns: true` the rails follow the sides of the top landing and the wrapped treads stay open without cheeks. Over 5 m a middle rail joins them. Call it once on a round stair before dividing it with `flightsRound`. The arc of its outer edge determines the width.
+
+To lead a path from a door, use `footOfDoor(door, laidBefore(round, door))` with the result of `groundAround`. This finds the exact outer edge of the paving or steps along the door normal, including narrow and angled edges. For a further flight beside the door, pass that result and `round.flights` to `pastSteps`. Use the returned position, height and width in `leadToWays` so the new path begins flush with the last tread. These three path functions are in `geometry/ground/fitted-ways.js` and `laidBefore` is in `geometry/premises/doors-out.js`.
+
+After grading, `splitAtSteps(ways, 0.13)` from the same path module keeps bends in `paths` and gives each stretch steeper than 13% in `steps`. Use a smaller limit for a garden path, or a larger one on a hillside. For a stair up to a deck, use `landingsOf(flights, { feet, cell: 2 })` with the starts of the paths as `feet`. A start within a centimetre of the end edge anywhere across its width levels that landing, leaving the ground under the deck alone. Lay `stairAprons(flights, { feet, long: 1 })` beneath the paths to pave a metre out from those edges, including the corners where a path turns or narrows. Use `landingSlabs(flights, { feet, heightAt, off: 0.015 })` to bridge a dip where the far edge of the slab meets the path within 15 mm. On a cross slope, add `blend: 0.6` to grade the next 60 cm of paving from the slab to the path. Keep each strip’s `meet` when choosing its surface.
+
+For a path with turns, `flightsAlong(line, { width: 2.6, landing: 3 })` leaves room for a three metre landing. Lay the polygons from `landingSlabs` between the runs. With `rail: {}`, `layGround` also joins the two side rails at every shared turn. The level bars meet the uprights below the bent ends. A centre rail stops at the landing so a walker can turn. For a stair built separately, pass the results of `layFlight` to `layLandingRails` from `geometry/ground/landing-rails.js`. Each guard gives its `solids` and `build(faces)`. Beside a road `flightsBeside(flights, isOnRoad, { most: 2, trim: true })` can shorten an end by up to two metres if moving the whole run fails. It keeps all the steps. Use `stairAprons(flights, { isOnRoad, reach: 3 })` from `geometry/ground/fitted-ways.js` to meet kerbs within three metres. Lay these areas before the other paths and roads so they follow the verge and end at the kerb. `layGround` passes `{ heightAt, crossings }` to the flight’s `build` so the footing reaches below the slope along every edge.
+
 An open court or roof terrace counts as outdoors, even on its steps. `doorsOut(plan, { courts: true })` includes doors onto it. Each gives the room number in `court`, or `null` for the street. Both kinds glow, with the pillar at a street entrance. Esc from inside returns to the entrance, following the paving down if it lands on a court stair.
 
 The land comes level to each open door by `doorsOut(plan, { houses, onDecks: false })` and `placeBefore(door)` (`geometry/premises/doors-out.js`), rows for the `grades` of the ground; a door that leads on to a bridge, a deck or into the house beside gets none.
@@ -743,6 +751,7 @@ Porches, decks, colonnades, bridges and things come with the house. Steps, ramps
 ```js
 import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
+import { guardFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 
@@ -752,7 +761,7 @@ const plan = {
   storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
 };
 const around = {
-  flights: [{ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 }],
+  flights: [guardFlight({ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 })],
   things: [{ thing: 'doorCanopy', wide: 3, places: [[6, 8, 0]] }],
 };
 const { areas, flights, grades } = groundAround(plan, around),

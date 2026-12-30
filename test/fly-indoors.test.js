@@ -20,11 +20,11 @@ const HALL = {
   },
   FRAME = 1 / 60;
 
-function flyerBefore({ out, high, beside = 0, turned = 0 }) {
-  const building = readBuilding(HALL),
+function flyerBefore({ out, high, beside = 0, turned = 0, plan = HALL }) {
+  const building = readBuilding(plan),
     spaces = createSpaces({ id: 'yard', flyable: true, bound: 300 }),
     { player, input, update } = createPlayer(spaces, { fly: 24, flyFast: 70, flyRoom: 4.5, solidClearance: 1.2 }),
-    [door] = doorsOut(HALL),
+    [door] = doorsOut(plan),
     prisms = createPrismField(buildingSolids(building));
   spaces.addOverhead(prisms);
   spaces.solids.add(prisms);
@@ -52,6 +52,21 @@ test('who flies at a door comes in by it, from above and from the side, and slow
     go(5);
     assert.ok(past() < -1 && player.close === 1, `${JSON.stringify(from)}: ${past()} m before the door`);
     assert.ok(Math.hypot(player.vx, player.vz) < 5);
+  }
+});
+
+test('in a high glazed front one is drawn to the doors, not to the glass over and between them', () => {
+  const front = { at: [8, 12], wide: 1.8, high: 2.3, glazed: { wide: 7, high: 3.2, across: 7, doors: [0.2, 0.8] } },
+    plan = { ...HALL, storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [front] } }] };
+  const [door] = readBuilding(plan).doors;
+  assert.ok(door.opening.high > door.high && door.opening.wide > door.wide, 'the front is larger than its door');
+  for (const from of [
+    { out: 14, high: 6 },
+    { out: 9, high: 4, beside: 2 },
+  ]) {
+    const { past, go } = flyerBefore({ ...from, plan });
+    go(5);
+    assert.ok(past() < -1, `${JSON.stringify(from)}: ${past()} m before the door`);
   }
 });
 
