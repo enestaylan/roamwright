@@ -7,4 +7,5 @@ export { createSurfaceClassifier, stillWaterAt } from './foley-surface.js';
 export { createWorldSound, soundFromFirstTouch } from './world-sound.js';
 export { callShare, createCallPlaces, DAYBREAK } from './call-places.js';
 export { createSoundPlaces, isBetween } from './sound-places.js';
+export { practiceSounds, practisedPhrase } from './practice-sounds.js';
 export { createHouseSounds } from './house-sounds.js';

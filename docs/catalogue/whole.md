@@ -642,6 +642,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `farCrowdFigure` of `geometry/people/crowd-far.js`: [its smallest example](geometry-people-a-f.md#people-of-very-few-triangles-for-a-crowd-far-away).
 
+## People who sit at a terrace's tables and on its benches, and walk round them
+
+`terraceGuests` of `motion/towns/terrace-guests.js`: [its smallest example](motion-towns.md#people-who-sit-at-a-terraces-tables-and-on-its-benches-and-walk-round-them).
+
 ## People who walk round the carts, stands, bicycles and cabinets of a street
 
 `boxesOf` of `geometry/towns/fitting-room.js`: [its smallest example](geometry-towns-a-f.md#people-who-walk-round-the-carts-stands-bicycles-and-cabinets-of-a-street).

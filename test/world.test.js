@@ -22,12 +22,14 @@ const street = {
   seed: 7,
   roads: [{ name: 'The street', line: [[-50, 0], [50, 0]] }], // prettier-ignore
   houses: 10,
-  trees: 0,
+  trees: false,
+  grass: false,
   places: [{ name: 'The western hill', x: -190, z: -30 }],
   context,
   sky: false,
   warm: false,
   workers: false,
+  stuffs: false, // to paint walls and grow trees and grass is nearly all of a world's making: the first test has them
   people: { count: 20, createCrowds },
 };
 const small = { ...street, title: false, land: { size: 160 }, houses: 2, people: { count: 2, createCrowds } }; // quick to make, many times
@@ -45,8 +47,9 @@ beforeEach(() => {
 });
 
 test('a street of ten houses and twenty people from its data alone', async () => {
-  const world = await createWorld({ ...street, title: false });
+  const world = await createWorld({ ...street, title: false, stuffs: undefined, trees: 0, grass: undefined });
   assert.equal(world.homes.length, 10);
+  assert.ok(world.stuffs.materials, 'built of weathered stuffs');
   assert.equal(world.people.people.length, 20);
   assert.ok(
     world.homes.every(({ x, z, y }) => Math.abs(y + 0.15 - world.ground(x, z)) < 1.5),
@@ -85,6 +88,7 @@ test('the title tells each step on its one bar and goes by itself once the first
     say = () => told.push(body.querySelector('.ld-bar span').textContent);
   const world = await createWorld({
     ...street,
+    trees: 0,
     title: { sub: 'By the water' },
     async build(_, tell) {
       say();
