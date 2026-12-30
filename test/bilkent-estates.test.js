@@ -33,3 +33,11 @@ test('mapped streets, planting, houses and fences retain their geometry and soli
   assert.equal(digest(jobs['estate walls']()), '5864b2b783f62232a257061c46c48d7b2ebb54e762ba133ff67a326a063f6133');
   assert.equal(digest(jobs['estate trees']()), '299db4217bfe6d19048f7d493c3feb93ae555c497aeec90630bdf28ffbeef92f');
 });
+
+test('the country beyond the campus is told whole, and nothing grows by itself on a court or a road of it', async () => {
+  const { aroundCampus } = await import('../examples/bilkent/around/country.js');
+  const { ROUND_ROADS, openPlaces } = await import('../examples/bilkent/outskirts.js');
+  const { inside } = aroundCampus().woods,
+    middle = points => [0, 1].map(axis => points.reduce((sum, at) => sum + at[axis], 0) / points.length);
+  for (const [x, z] of [...openPlaces().map(middle), ...ROUND_ROADS.map(({ line }) => line[0])]) assert.equal(inside(x, z, 'green'), false);
+});
