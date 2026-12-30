@@ -65,13 +65,54 @@ export function squareAreas() {
     ...apse(),
   ];
 }
+// From the pool looking north, the low granite wall turns in to meet each cheek.
+// Metres from the centre line, then campus z. The pale stone between the lawns
+// follows the radial joints and the slight turn of the pool (south-middle 22, 24, 97 and 109).
+const CHEEK = '1.48,25.95 3.17,25.73 3.45,26.06 3.7,26.46 3.91,26.89 4.05,27.32 4.14,27.75 4.18,28.18 4.18,28.75',
+  LAWNS = [
+    '1.11,27.58 1.24,26.76 1.81,26.54 1.81,26.2 3.03,26.07 3.22,26.31 3.45,26.69 3.55,26.91',
+    '1.11,27.71 3.61,27.03 3.71,27.34 3.80,27.76 3.82,28.13 1.11,28.13',
+    '1.11,28.26 3.19,28.26 3.19,29.33 3.03,29.33 1.11,28.48',
+    '1.11,28.62 2.73,29.33 1.11,29.33',
+  ],
+  COPING_STONE = { ...GREY, width: 0.23, seed: COPING, nose: 0.009, y: 0.47, colour: 0x93959e },
+  RIBS = { ...PAVING, y: 0.42, colour: 0xbcbcb8, edge: COPING_STONE },
+  TURF = { surface: 'grass', y: 0.404, colour: 0x4f632f, wear: 0.32 };
+
 function apse() {
   const { x, z, y } = STATUE,
-    slab = (half, back, up) => ({
-      ...{ surface: 'granite', colour: 0xa9a39a, wear: 0.35, y: up },
-      points: [[x - half, z - back], [x - half, z + 2], [x + half, z + 2], [x + half, z - back]], // prettier-ignore
+    side = (line, sign) => readMapLine(line).map(([d, at]) => [x + sign * d, at + (at - 26.6) * sign * d * 0.03]),
+    // The back is cut by the pool, including at its two returns.
+    flank = sign => [...side(CHEEK, sign), [x + sign * 3.3, z + 2]],
+    bank = { ...RIBS, points: [...flank(-1), ...flank(1).reverse(), [x + 1.48, 26.57], [x - 1.48, 26.57]] },
+    beds = LAWNS.flatMap(line => [-1, 1].map(sign => ({ ...TURF, points: side(line, sign) }))),
+    tread = (step, front, back, half) => ({
+      ...PAVING,
+      y: (y * step) / 3,
+      points: [
+        [x - 1.48, front],
+        [x - half, back],
+        [x + half, back],
+        [x + 1.48, front],
+      ],
     });
-  return [3, 2, 1].map(step => slab(1.6, 1.7 + step * 0.34 - 0.34, (y / 3) * (4 - step)));
+  return [
+    bank,
+    ...beds,
+    tread(1, z - 2.38, z - 2.04, 1.48),
+    tread(2, z - 2.04, z - 1.7, 1.48),
+    tread(3, z - 1.7, z - 0.92, 0.98),
+    {
+      ...PAVING,
+      y,
+      points: [
+        [x - 0.98, z - 0.92],
+        [x - 0.98, z + 1.05],
+        [x + 0.98, z + 1.05],
+        [x + 0.98, z - 0.92],
+      ],
+    },
+  ];
 }
 
 /** @returns {object[]} Pools, as `basinArea` takes them. */
