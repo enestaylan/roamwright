@@ -317,8 +317,9 @@ test('they queue before a counter and walk round what stands in the middle, alon
       { room: 'hall', does: { drink: 1 }, share: 1, along },
       { room: 'hall', does: 'wait', line: [[1, 6], [3.6, 6]], serves: 6, many: 5 }, // prettier-ignore
     ]),
-    people = createPlacePeople({ ...told, hour: 12 });
+    people = createPlacePeople({ ...told, hour: 12, isRaining: () => true });
   assert.equal(told.queues.length, 1);
+  assert.ok(told.queues[0].roofed);
   let queued = 0;
   for (let i = 0; i < 4000; i++) {
     people.update(1 / 20, 12);

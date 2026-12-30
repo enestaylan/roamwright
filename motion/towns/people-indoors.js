@@ -382,7 +382,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         if (row.line) {
           const line = row.line.map(([px, pz]) => put(px, pz)),
             most = row.many ?? Math.round(lengthOf([line[0], line.at(-1)]) / PLACE_PEOPLE.queue.apart);
-          queues.push({ line, serves: row.serves, hours: row.hours, busy: row.busy ?? 6 });
+          queues.push({ line, roofed: true, serves: row.serves, hours: row.hours, busy: row.busy ?? 6 });
           seated.push({ many: most, hours: row.hours, at: line.at(-1) });
           continue;
         }
@@ -475,6 +475,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
             line: line.map(point => put(...point)),
             through: through.map(point => put(...point)),
             apart: AT_TILL,
+            roofed: true,
             hours: row.hours,
           });
     }

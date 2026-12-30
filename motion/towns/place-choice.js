@@ -63,7 +63,7 @@ export function createPlaceChoice({
     isInKept = ({ told: { x, z, spots, line } }) =>
       !!free?.isKept() && (spots ?? line?.map(([px, pz]) => ({ x: px, z: pz })) ?? [{ x, z }]).some(spot => free.holds(spot.x, spot.z));
   const doorFor = party => drawn(doorways, place => place !== party.at) ?? doorways[0],
-    isDry = ({ told }) => !about.isWet || told.roofed;
+    isDry = ({ told }) => !about.isWet || told.roofed || told.inRain;
   function stayFor(party) {
     const isFor = place => {
       const { spots, rest = 'sit', dressedFor } = place.told;

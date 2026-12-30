@@ -48,7 +48,8 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
  * @property {string[]} [looks] On `roundTrips`, who goes there: the looks of each by name.
  * @property {number} [busy=1] How often it is chosen beside the others.
  * @property {string} [dressedFor] A station reserved for its outfit, such as `sport` or `laboratory`. Whoever wears it takes only those stations.
- * @property {boolean} [roofed=false] Whether it is dry there in the rain.
+ * @property {boolean} [roofed=false] Whether they are under cover and put their umbrellas down here.
+ * @property {boolean} [inRain=false] Whether they stay even in the rain, with umbrellas up.
  * @property {number} [door] The number of the door, one that `isOpen` at times, that they wait for there: a bus's.
  */
 

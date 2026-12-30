@@ -366,9 +366,10 @@ import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 
 const people = {
   clothes: [0xd8d4c8, 0x23262e, 0x7d2f34, 0x2f4a6d],
-  createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'warm', looks: STUDENT_LOOKS }) }),
-  movers: ({ groundAt }) => [
+  createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'warm', looks: STUDENT_LOOKS, umbrellas: 0.5 }) }),
+  movers: ({ groundAt, isRaining }) => [
     createPlacePeople({
+      isRaining,
       ways: [{ line: [[-40, 0], [0, 0], [40, 0]], width: 5 }], // prettier-ignore
       doors: [{ x: -40, z: 0 }, { x: 40, z: 6, yaw: Math.PI, busy: 2 }], // prettier-ignore
       stays: [
@@ -382,6 +383,8 @@ const people = {
   ],
 };
 ```
+
+In rain, people leave open seats and queues. Set `roofed: true` on a stay or queue under cover to keep people there with umbrellas down. With `inRain: true` on a stay, people remain in the open with umbrellas up. The standing groups at a door with `keeps` do this. Their neighbours on exposed steps go inside.
 
 By default `lessonHours` gives the share of people on the street. To fill a room during selected lessons, use `lessonHours({ first: 9, long: 0.75, gap: 0.25, count: 6, periods: [0, 2, 5] })`. The room fills for the first, third and sixth lessons and empties between them. Set `during` to give the share present in class (1 by default).
 

@@ -83,7 +83,7 @@ const INSIDE = 0,
  *   where they are out of sight or go on unseen. `behind` is how far behind the door one is gone (0.75 m), `busy` is how much one is used beside the others (1), `hours` when. One with `isOpen` is there only at times, a bus's (`createBusLine`):
  *   nobody but who stays where that is its `door` goes in there, and comes out at one of the doors it `leadsTo`, once that is open; `comers`, where given, is kept at how many are on their way to it.
  * @param {import('./place-spots.js').Stay[]} [o.stays=[]] Where they stay a while; fitted to the ground, and left out where nothing would hold them (`spotsOnGround`, spots-on-ground.js).
- * @param {{ line: number[][], serves?: number, apart?: number, through?: number[][], hours?: number | [number, number][], busy?: number }[]} [o.queues=[]] Where they stand in a line: from the counter back; `serves`, seconds each is
+ * @param {{ line: number[][], roofed?: boolean, serves?: number, apart?: number, through?: number[][], hours?: number | [number, number][], busy?: number }[]} [o.queues=[]] Where they stand in a line: from the counter back; `serves`, seconds each is
  *   at it; `apart`, metres from one to the next; `through`, the points one goes on by once served, as past a till: whoever had a basket carries a bag from there.
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres: on stairs, the step's.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether one can walk at a place: a line that runs into a wall is drawn in.
@@ -91,7 +91,7 @@ const INSIDE = 0,
  * @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Round things nobody walks through.
  * @param {{ out?: number | [number, number][], stay?: number | [number, number][] }} [o.day] By the hour, 0 to 1: how many of them are `out`, and how many of those
  *   `stay` somewhere, beside those who go from door to door (`lessonHours`, place-hours.js).
- * @param {() => boolean} [o.isRaining] In the rain only what is `roofed` is used, and whoever sat outside goes in.
+ * @param {() => boolean} [o.isRaining] Rain clears exposed seats and lines. A `roofed` stay or line keeps its visitors with umbrellas down.
  * @param {boolean} [o.roundTrips=false] Short trips out and back through one door. One party for each stay (one to three spots), filling in order by the share out.
  * @param {number} [o.keeps=0] With `roundTrips`, how many parties are always out by the door while the hour has that many out: whoever would go in stays on until enough others are there.
  * @param {number} [o.count] How many people there are at the busiest hour. Required unless `roundTrips` gives the number from the stays.
@@ -254,6 +254,7 @@ export function createPlacePeople({
       }
       layer.bend(way, clamp(party.own + (beside / manners.beside) * 0.3, 0, 1));
       member.gone = 0;
+      figure.sheltered = !!figure.inRoom;
       figure.role = member.habit;
       figure.at = member.carries;
       figure.doing = 1;
@@ -315,7 +316,11 @@ export function createPlacePeople({
   }
 
   // ── While they stay ──
+  function takeCover(party) {
+    if (party.goal.told.roofed) for (const member of party.members) figures[member.n].sheltered = true;
+  }
   function arrive(party) {
+    takeCover(party);
     const { told } = party.goal,
       [from, to] = told.minutes ?? manners.minutes;
     party.at = party.goal;
@@ -361,8 +366,10 @@ export function createPlacePeople({
     });
     if (!done) return;
     if (isDoor(party.goal)) goIn(party);
-    else if (isQueue(party.goal)) party.state = LINE;
-    else {
+    else if (isQueue(party.goal)) {
+      takeCover(party);
+      party.state = LINE;
+    } else {
       party.state = COME;
       for (const member of party.members) member.settled = 0;
     }
@@ -463,6 +470,7 @@ export function createPlacePeople({
   }
   // Party after party for so many milliseconds; true while some are left.
   function putSome(ms = Infinity) {
+    about.isWet = !!isRaining();
     const until = performance.now() + ms;
     about.isPlacing = true;
     while (put < parties.length) {
@@ -507,6 +515,10 @@ export function createPlacePeople({
     isAtOpenEnd = ({ isIn, at }) => !!isIn && !!at && at.told.yaw === undefined;
   function think() {
     about.isWet = !!isRaining();
+    // Turn back before reaching a wet seat. A queue holds a place even for those still walking to it.
+    if (about.isWet)
+      for (const party of parties)
+        if ((party.state === LINE || (party.state === GO && !isDoor(party.goal))) && !isDry(party.goal)) hurryIn(party);
     const wanted = allowed();
     about.out = parties.reduce((sum, { isIn }) => sum + (isIn ? 0 : 1), 0);
     // as the hour empties the place, those too many get up one after another
@@ -566,7 +578,6 @@ export function createPlacePeople({
     for (let i = 0; i < put; i++) if (!parties[i].isIn) step(parties[i], dt);
   }
 
-  about.isWet = !!isRaining();
   putAnew();
   if (isAtOnce) putSome();
   return {

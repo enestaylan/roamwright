@@ -206,6 +206,55 @@ test('the rain sends in who sat outside', () => {
   assert.equal(people.told().staying, 0);
 });
 
+test('rain at the instant of placing people keeps them off the grass and out of open lines', () => {
+  let wet = false;
+  const isRaining = () => wet,
+    people = square({ isRaining }),
+    later = square({ isRaining, isAtOnce: false });
+  assert.ok(people.told().queueing > 0 && people.told().staying > 0);
+  wet = true;
+  later.putSome();
+  people.update(0.01, 13);
+  for (const crowd of [people, later]) {
+    assert.equal(crowd.told().queueing, 0);
+    assert.equal(crowd.told().staying, 0);
+  }
+  wet = false;
+  people.update(0.01, 12);
+  assert.ok(people.told().staying > 0 && people.told().queueing > 0);
+  wet = true;
+  for (let i = 0; i < 10; i++) people.update(0.1, 12);
+  assert.equal(people.told().queueing, 0);
+});
+
+test('umbrellas go down under cover and come back up on the way home', () => {
+  const group = (x, extra) => ringOf({ x, z: 4, count: 2, rest: 'talk', ...extra }),
+    people = square({
+      roundTrips: true,
+      doors: [{ x: 0, z: 0, yaw: 0 }],
+      stays: [group(-4, { roofed: true }), group(4, { inRain: true }), group(9, {})],
+      isRaining: () => true,
+      queues: [],
+      day: { out: 1 },
+      manners: { ...PLACE_PEOPLE, minutes: [0.05, 0.05] },
+    });
+  assert.equal(people.told().staying, 4);
+  assert.deepEqual(
+    people.figures.filter(f => f.out).map(f => f.sheltered),
+    [true, true, false, false],
+  );
+  let left = false;
+  for (let i = 0; i < 150; i++) {
+    people.update(0.1);
+    const first = people.figures[0];
+    if (first.out && first.speed > 0 && first.ax > -3 && first.ax < -1) {
+      assert.equal(first.sheltered, false);
+      left = true;
+    }
+  }
+  assert.ok(left);
+});
+
 test('the same seed gives the same people, and a place without two doors is refused', () => {
   const at = people => people.figures.map(({ ax, az }) => [ax, az]);
   assert.deepEqual(at(square()), at(square()));
