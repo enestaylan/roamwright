@@ -5,7 +5,7 @@
 import { netChair } from 'roamwright/geometry/props/net-chair.js';
 import { roofed } from 'roamwright/geometry/builder/roofed-faces.js';
 import { dressOdeon, dressStage } from './dressing.js';
-import { AT, rows } from './figures.js';
+import { AT, CHAIR, rows } from './figures.js';
 import { buildEnds } from './ends.js';
 import { buildForecourt } from './forecourt.js';
 import { buildBooths, buildFoyer, buildStage, buildTowers, buildWings } from './house.js';
@@ -56,8 +56,8 @@ export function odeonRoof() {
 
 /** @returns {{ near: object, far: object }} The chair, whole and for the rows across the round. */
 export const odeonChair = () => ({
-  near: netChair({ wide: 0.55, colour: 0xd6d0c0, sky: ROOFED }),
-  far: netChair({ wide: 0.55, detail: 0 }),
+  near: netChair({ wide: CHAIR.wide, colour: CHAIR.colour, sky: ROOFED }),
+  far: netChair({ wide: CHAIR.wide, detail: 0 }),
 });
 
 /** @returns {Record<string, () => object>} The jobs of the campus's workers for it, by name. */
