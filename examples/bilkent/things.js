@@ -11,6 +11,7 @@ import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GUARD_RAIL } from './data/dry-ground.js';
+import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
 import { POINTS, WATERS } from './data/map.js';
 import { BOWL_FLOWERS, DRUM } from './data/planting.js';
 import { LEVELS } from './levels.js';
@@ -168,6 +169,7 @@ const patch = (x, z, wide, deep, colour, y, surface = 'setts') => ({
 export function thingsInPaving() {
   const [square, terrace, walk] = ['square', 'terrace', 'walk'].map(name => level(name).y);
   return [
+    ...COURT_BORDERS,
     // Paving runs behind the round bed, separating it from the long strip of junipers.
     { ...PANELS, points: readMapLine('-26,280 -16,280 -16,286.8 -26,286.8') },
     {
@@ -206,7 +208,8 @@ export function thingsInPaving() {
 }
 
 /**
- * The beds of flowers at the maples' feet and round the bowl of the fountain, the lavender borders of the west steps and the roses against the cream wall.
+ * The beds of flowers at the maples' feet, round the bowl of the fountain and along the sports hall stair, the lavender borders of the west steps and the roses
+ * against the cream wall.
  * @param {(x: number, z: number) => number} groundAt How high the land lies, metres.
  * @returns {object[]} As `flowerBed` takes them.
  */
@@ -236,6 +239,7 @@ export const flowersAt = groundAt => [
     head: 0.046,
     blossoms: [0xb83a46, 0xe09589],
   })),
+  ...COURT_FLOWERS.map(bed => ({ ...bed, groundAt })),
 ];
 
 /** @returns {object} What lies on the paving, as `strewPaving` takes it: leaves under the maples and along the pool's rim, gum and ends where people sit and wait, stains. */

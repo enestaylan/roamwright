@@ -364,9 +364,12 @@ import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
 const room = startRoom('study', { x: 0, z: 0 });
 const { board } = furnish(room, 'table', { x: 1, z: 0.5, yaw: 0.2, wide: 1.6 });
 furnish(room, 'jug', { on: board.top, x: 0.3 });
+furnish(room, 'spotRail', { y: 3, bakedLight: { power: 1.5 } });
+furnish(room, 'spotRail', { y: 6, wide: 8, every: 2, bakedLight: { power: 5, range: 14 } });
+furnish(room, 'softLight', { x: -2, bakedLight: { joint: 'light', colour: 0xddeaff, down: 0 } });
 ```
 
-**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped, rail? }` (`isStation` where one stands, runs or lies: a running belt, a mat), `rail` the drop from a stool seat to its footrest and the distance ahead of its centre (metres), `tipped` where it is folded up, `y` the height of the seat and `board` that of the arm to write on it has, or 0. Where one stands before it, or behind it to serve, is noted in its `stands` (`standsOf`, stands.js), if its kind tells of that.
+**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped, rail? }` (`isStation` where one stands, runs or lies: a running belt, a mat), `rail` the drop from a stool seat to its footrest and the distance ahead of its centre (metres), `tipped` where it is folded up, `y` the height of the seat and `board` that of its writing arm or desk, or 0. Where one stands before it, or behind it to serve, is noted in its `stands` (`standsOf`, stands.js), if its kind tells of that.
 
 ## A wall of dust or mist that stands round a place
 
@@ -432,6 +435,24 @@ import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
 const room = startRoom('vault', { x: 0, z: 0 });
 lightReaching(room, [0, 3.2, 0], { far: 4, light: 0.5 }); // as through a rift: half a lit room's light four metres off
 ```
+
+## Layouts for classrooms, laboratories and offices that I can change before furnishing a room
+
+`WORKPLACES` of `geometry/rooms/workplace-uses.js` ([Groups and places](place.md)). Rooms people work, learn and wait in today: an office, a room of computers, a class, a table for a seminar, a laboratory, a waiting room and a doctor's. Each a list as `ROOM_USES` has it, for `furnishRoom`; its front wall, +z, has the door and its back wall the board. Told less room they hold less.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
+
+import { WORKPLACES } from 'roamwright/geometry/rooms/workplace-uses.js';
+
+const room = { wide: 9, deep: 7, doors: [[3.6, 3.5]] };
+furnishRoom(startRoom('lab', { x: 0, z: 0 }), 'computerRoom', room);
+const withoutScreen = WORKPLACES.classroom.filter(({ thing }) => thing !== 'rollScreen'); // or one of them changed
+furnishRoom(startRoom('class', { x: 20, z: 0 }), withoutScreen, room);
+```
+
+**Shown by:** [bilkent/data/ff-teaching.js](../../examples/bilkent/data/ff-teaching.js).
 
 ## People who keep out of the tables and counters of a room without being told of each
 

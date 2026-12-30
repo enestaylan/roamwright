@@ -8,7 +8,7 @@
  * const told = { wide: 12, rows: 11, rise: 0.3, aisles: [[-0.96, 1.1], [0.96, 1.1]] };
  * const { rows } = raisedRows(into, told); // a joint for each stretch of seats
  * const { heightAt } = rowsPlan(told); // how high the floor is, for whoever walks there
- * raisedRows(into, { wide: 14, rows: 9, rise: 0.25, radius: 11, aisles: [[0, 1.2]] }); // a theatre's, bent round its stage
+ * raisedRows(into, { wide: 14, rows: 9, rise: 0.25, radius: 11, aisles: [[0, 1.2]], stepLight: 0xffaa56 }); // a theatre with a lit aisle
  * raisedRows(into, { wide: 24, rows: 5, deep: 0.7, rise: 0.42, base: 0.42, open: true, thick: 0.05, floor: 0x7a6248 }); // boards by a tilting yard
  * ```
  *
@@ -70,6 +70,17 @@ export function rowsPlan({ wide = 10, rows = 8, deep = 0.95, rise = 0.3, radius 
   return { stretches, ways, place, heightAt, deep };
 }
 
+function sheet(builder, list, color) {
+  const corners = [],
+    triangles = [];
+  for (const four of list) {
+    const at = corners.length;
+    corners.push(...four);
+    triangles.push(at, at + 1, at + 2, at, at + 2, at + 3);
+  }
+  if (corners.length) writeShared(builder, corners, triangles, color);
+}
+
 /**
  * The floor. Joints: `rows`, the middle of each stretch of a row between two aisles, `wide` and `deep` as there is room, `row` its number from the
  * front, and `radius` how far off the middle is that it is bent round (0 for straight); `ends`, the top of each aisle; `behind`, the middle of the back.
@@ -86,6 +97,7 @@ export const raisedRows = definePart(
     aisles: [[]], // `[share of half the breadth, metres broad]` of each way up; -1 and 1 are the two sides
     steps: [2, 1, 6], // from one row to the next, in the aisles
     nosing: [0.04, 0, 0.3, 'm'], // the strip along each edge; 0 for none
+    stepLight: [null], // colour of the luminous strip in place of each aisle nosing, null for ordinary edges
     open: [false], // a stand of boards: nothing under the rows but the frames that carry them
     thick: [0.12, 0.01, 1, 'm'], // of a row that is open underneath
     frames: [2.4, 0, 20, 'm'], // under open rows, from one frame that carries them to the next; 0 for rows that something else carries
@@ -101,25 +113,16 @@ export const raisedRows = definePart(
       half = own.wide / 2,
       tread = C(floor),
       upright = C(riser ?? floor),
-      strip = C(edge);
+      strip = C(edge),
+      lights = own.stepLight == null ? null : [];
     within(into, 'stone', own, builder => {
       // one length of floor from share to share: its top, what stands under its front, its two ends and, last of all, its back
-      const length = (from, to, near, far, low, high, { back = false, ends = [true, true], lip = nosing } = {}) => {
+      const length = (from, to, near, far, low, high, { back = false, ends = [true, true], lip = nosing, lit = false } = {}) => {
         const metres = (to - from) * half * (radius ? (radius + far) / radius : 1),
           pieces = radius ? Math.max(1, Math.ceil(metres / (PIECE * (1 + detail * 2)))) : 1,
           tops = [],
           fronts = [],
-          strips = [],
-          sheet = (list, color) => {
-            const corners = [],
-              triangles = [];
-            for (const four of list) {
-              const at = corners.length;
-              corners.push(...four);
-              triangles.push(at, at + 1, at + 2, at, at + 2, at + 3);
-            }
-            if (corners.length) writeShared(builder, corners, triangles, color);
-          },
+          strips = lit ? lights : [],
           up = (reach, along, y, tone = 1) => {
             const [x, z] = place(reach, along);
             return [x, y, z, 0, 1, 0, tone];
@@ -129,7 +132,7 @@ export const raisedRows = definePart(
               turn = radius ? (along * half) / radius : 0;
             return [x, y, z, -Math.sin(turn) * sign, 0, Math.cos(turn) * sign, tone];
           };
-        const inner = lip && !detail ? near + lip : near;
+        const inner = lip && (lit || !detail) ? Math.min(far, near + lip) : near;
         for (let i = 0; i < pieces; i++) {
           const here = from + ((to - from) * i) / pieces,
             next = from + ((to - from) * (i + 1)) / pieces;
@@ -165,9 +168,9 @@ export const raisedRows = definePart(
             ];
           fronts.push(end ? side : [...side].reverse());
         }
-        sheet(tops, tread);
-        sheet(fronts, upright);
-        sheet(strips, strip);
+        sheet(builder, tops, tread);
+        sheet(builder, fronts, upright);
+        if (!lit) sheet(builder, strips, strip);
       };
       for (const { row, from, to, level } of stretches) {
         if (!level) continue; // it is the floor
@@ -182,9 +185,12 @@ export const raisedRows = definePart(
           length(from, to, row * deep + step * each, row * deep + (step + 1) * each, open ? high - Math.min(thick, high) : 0, high, {
             back: row === rows - 1 || open,
             lip: nosing * 0.8,
+            lit: lights !== null,
           });
         }
     });
+    // Replace the strip itself. A second face on the same tread would flicker.
+    if (lights?.length) within(into, 'glow', own, builder => sheet(builder, lights, C(own.stepLight)));
     if (open && own.frames)
       within(into, own.of, own, builder => {
         const count = Math.max(1, Math.round(own.wide / own.frames)),

@@ -23,6 +23,7 @@
 import * as THREE from 'three';
 import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { placePrism } from '../../geometry/premises/building-solids.js';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { CLOSED_CELL, closedSquares } from '../../geometry/premises/closed-squares.js';
 import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
@@ -101,8 +102,7 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CL
   parent.add(group);
   function meshOf(parts, material, name) {
     const mesh = Object.assign(cityMesh(parts, material), { name });
-    cardOnly(mesh.geometry);
-    held.push(mesh.geometry);
+    held.push(cardOnly(mesh.geometry, { isOwn: true }));
     return mesh;
   }
   function stand(squares) {

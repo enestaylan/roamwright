@@ -9,6 +9,7 @@
  *
  * letterRow(new GeometryBuilder(), { text: 'LIBRARY', high: 0.4, out: 0.04, of: 'iron', color: 0x2b2d30 }); // solid, on a wall
  * letterRow(new GeometryBuilder(), { text: 'Studio', capitals: false, high: 0.25 });
+ * letterRow(new GeometryBuilder(), { text: 'OPEN', high: 0.3, out: 0.03, rim: 0.35, rimColor: 0xd8b25a, color: 0x8a1f1f }); // red letters edged with brass
  * letterRow(new GeometryBuilder(), { text: 'B-204', high: 0.05, stroke: 0.12, color: 0x1d3557 }); // painted, on a door's plate
  * ```
  *
@@ -153,7 +154,46 @@ function squared(points, half) {
   return [drawn(points[0], points[1]), ...points.slice(1, -1), drawn(points.at(-1), points.at(-2))];
 }
 
-/** A row of letters, or several with `\n` between them. Its joint is the middle of the lowest row's foot, or its left or right end by `align`. */
+/**
+ * Lays rows of letters out in metres, as `letterRow` draws them: for a part that sets something else along the strokes, such as bulbs or nails.
+ *
+ * @param {string} text What it says, its rows parted by `\n`.
+ * @param {object} o As `letterRow` takes it.
+ * @param {number} o.high Metres, of a capital. @param {number} [o.stroke=0.15] The breadth of a stroke beside it.
+ * @param {number} [o.gap=0.3] Between two letters. @param {number} [o.broad=1] How broad they run. @param {number} [o.lead=1.6] From row to row.
+ * @param {number | null} [o.fit] The longest a row may be, metres. @param {'left' | 'middle' | 'right'} [o.align='middle']
+ * @param {boolean} [o.capitals=true] False keeps the written case.
+ * @param {number} [o.extend=0] Extend an open stroke by this many capital heights at each end, before vertical compression.
+ * @returns {{ strokes: { points: number[][], closed: boolean, trim?: number[] }[], high: number, wide: number, tall: number }} The middle lines of the
+ *   strokes; `trim`, the lines a letter's body stands between; how high a capital came out, and how wide and tall the whole is.
+ */
+export function layLetters(
+  text,
+  { high: asked, stroke = 0.15, gap = 0.3, broad = 1, lead = 1.6, fit = null, align = 'middle', extend = 0, capitals = true },
+) {
+  const rows = text.split('\n').map(row => strokesOf(row, { gap, broad, capitals })),
+    longest = Math.max(...rows.map(row => row.wide)),
+    high = Math.min(asked, fit && longest ? fit / (longest + stroke) : Infinity),
+    strokes = rows.flatMap(({ strokes: own, wide }, i) => {
+      const left = align === 'left' ? 0 : align === 'right' ? -wide : -wide / 2,
+        foot = (rows.length - 1 - i) * lead;
+      return own.map(points => ({
+        points: (extend ? squared(points, extend) : points).map(([x, y]) => [
+          (left + x) * high,
+          (foot + stroke / 2 + y * (1 - stroke)) * high,
+        ]),
+        closed: points.closed,
+        // an accent over it or a tail under it is not cut off
+        ...(points.every(([, y]) => y >= 0 && y <= 1) && { trim: [foot * high, (foot + 1) * high] }),
+      }));
+    });
+  return { strokes, high, wide: longest * high, tall: ((rows.length - 1) * lead + 1) * high };
+}
+
+/**
+ * A row of letters, or several with `\n` between them. Its joint is the middle of the lowest row's foot, or its left or right end by `align`. With a `rim` they
+ * have an edge of another colour: letters cut from two sheets, or a painted outline.
+ */
 export const letterRow = definePart(
   'letterRow',
   {
@@ -168,35 +208,26 @@ export const letterRow = definePart(
     align: ['middle'], // or 'left', 'right'
     out: [0, 0, 3, 'm'], // how far they stand out of what they are on; 0 is paint
     over: [0.0015, 0, 0.5, 'm'], // how far paint lies off it, so that it is seen
+    rim: [0, 0, 0.8, 'times'], // how much of a stroke's breadth its edge takes, both sides together
+    rimColor: [0xc9a050],
     of: ['cloth'],
     color: [0x202224],
   },
   (into, own) => {
-    const { text, capitals, stroke, gap, broad, lead, fit, align, out, over, of, color } = own,
-      rows = text.split('\n').map(row => strokesOf(row, { gap, broad, capitals })),
-      longest = Math.max(...rows.map(row => row.wide)),
-      high = Math.min(own.high, fit && longest ? fit / (longest + stroke) : Infinity);
-    within(into, of, own, builder =>
-      rows.forEach(({ strokes, wide }, i) => {
-        const left = align === 'left' ? 0 : align === 'right' ? -wide : -wide / 2,
-          foot = (rows.length - 1 - i) * lead;
-        for (const points of strokes) {
-          const isBody = points.every(([, y]) => y >= 0 && y <= 1); // and no accent over it or tail under it
-          paintedLine(
-            builder,
-            squared(points, stroke / 2).map(([x, y]) => [(left + x) * high, (foot + stroke / 2 + y * (1 - stroke)) * high]),
-            {
-              wide: stroke * high,
-              closed: points.closed,
-              over: out || over,
-              solid: out > 0,
-              ...(isBody && { trim: [foot * high, (foot + 1) * high] }),
-            },
-            C(color),
-          );
-        }
-      }),
-    );
-    return { top: standAt(own, [0, ((rows.length - 1) * lead + 1) * high, 0], longest * high) };
+    const { text, stroke, out, over, rim, rimColor, of, color } = own,
+      { strokes, high, wide, tall } = layLetters(text, { ...own, extend: stroke / 2 });
+    within(into, of, own, builder => {
+      const draw = (paths, breadth, depth, solid, tint) => {
+        const colour = C(tint);
+        for (const { points, closed, trim } of paths)
+          paintedLine(builder, points, { wide: breadth * high, closed, trim, over: depth, solid }, colour);
+      };
+      draw(strokes, stroke, out || over, out > 0, rim ? rimColor : color);
+      if (rim) {
+        const inner = stroke * (1 - rim);
+        draw(layLetters(text, { ...own, extend: inner / 2 }).strokes, inner, (out || over) + Math.max(0.0015, high * 0.004), false, color);
+      }
+    });
+    return { top: standAt(own, [0, tall, 0], wide) };
   },
 );

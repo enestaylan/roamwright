@@ -9,6 +9,7 @@
  *   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
  * faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
  * faces.panel(0, 0, length, 3); // three metres high
+ * faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pine wood's floor
  * ```
  *
  * @level matter
@@ -98,6 +99,12 @@ const DRIP_FADES = 2.2; // metres under a ledge over which the dirt washed off i
 export function tileSeed(tile = 0.1) {
   return Math.max(2, Math.min(255, Math.round(tile * 100)));
 }
+
+/** Seeds of `grass` with fallen `leaves` or paired pine `needles`. They lie in drifts and thin out where feet pass. */
+export const GRASS_LITTER = Object.freeze({ leaves: 251, needles: 252 });
+
+/** Seed for `granite` on an area's edge: one coping stone per side of the outline, its joints following the mitres. */
+export const COPING = 249;
 
 /** The seed of `granite` that is laid as kerbs: single stones with open joints, some chipped, and no soot at their foot. */
 export const KERB_STONES = 250;

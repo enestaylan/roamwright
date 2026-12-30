@@ -1,19 +1,28 @@
 /**
  * Art, design and architecture, FA (OpenStreetMap way 1317148000; map data © OpenStreetMap contributors, ODbL), in the frame the four houses round the column court
  * share. Known: outline (a horseshoe open to the east), the row of glass doors 7 m wide on the west at the head of 5 pale steps, two doors for escape to the yard,
- * numbers from 118 to 320. Guessed: the walls within.
+ * nine teaching room numbers from the room directory. Guessed: where each room lies.
  *
  * @module
  */
+import { CLEARED, DISPLAY, DRAWING } from '../data/drawing-studios.js';
+import { bandedPaving } from 'roamwright/geometry/ground/banded-paving.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
-import { STUDIOS } from '../dress.js';
+import { GLAZED_STUDIOS } from '../dress.js';
 
-const CREAM = 0xdccfa6,
+const CREAM = 0xe5e6e8,
+  GLASS = 0x23322c,
+  SPANDREL = { surface: 'metal', colour: 0x39383e },
   DARK = 0x2a2a2c,
   GREEN = 0x3f6b4a;
 
-const SLABS = { surface: 'stone', colour: 0xb8b2a6, wear: 0.15 },
+// On the car park side a single frame holds three lights. Only the narrow slot runs through the floor lines.
+const CASEMENT = { group: 1, width: 2.05, every: 4.4, sill: 1.02, head: 2.72, panes: [3, 2], stain: 0.12 };
+const EXIT = { wide: 1, leaves: 1, barred: true, look: { color: DARK, closer: true } };
+const SLOT = { group: 1, width: 1.16, sill: 0.45, head: 3.1, panes: [2, 2], under: SPANDREL, over: SPANDREL };
+
+const SLABS = { surface: 'stone', colour: 0x999899, wear: 0.15 },
   LINO = { surface: 'paint', colour: 0x86796a, wear: 0.4 };
 
 const STAIRS = [
@@ -21,8 +30,9 @@ const STAIRS = [
   { area: [92.6, 5, 96.8, 8.4], up: '+x', turns: 1, wide: 1.5, surface: 'stone', colour: 0xaaa498, rail: { colour: GREEN } },
 ];
 
-// The walls of a storey, alike in all four; `sign` is a door's number.
-const door = (to, sign, more = {}) => [{ to, along: 0.25, wide: 1.1, sign, ...more }];
+// All four storeys share the walls. The directory is different on every floor.
+const door = (to, more = {}) => [{ to, along: 0.25, wide: 1.1, ...more }];
+const TO_SPINE = door('spine', { wide: 1.8, leaves: 2 });
 const WALLS = {
   cut: 'x',
   at: [66, 69],
@@ -31,9 +41,9 @@ const WALLS = {
       cut: 'z',
       at: [18.4, 33.2],
       parts: [
-        { name: 'northWest', doors: door('spine', 1, { along: 0.55, wide: 1.6, leaves: 2 }) },
+        { name: 'northWest', doors: door('spine', { along: 0.55, wide: 1.6, leaves: 2 }) },
         { name: 'hall', sides: { spine: 'open' }, floor: SLABS },
-        { name: 'southWest', doors: door('spine', 2, { wide: 1.6, leaves: 2 }) },
+        { name: 'southWest', doors: door('spine', { wide: 1.6, leaves: 2 }) },
       ],
     },
     { name: 'spine', use: 'studyCorridor', floor: SLABS },
@@ -45,8 +55,8 @@ const WALLS = {
           cut: 'x',
           at: [80.6],
           parts: [
-            { name: 'north1', doors: door('corridorNorth', 11) },
-            { name: 'north2', doors: door('corridorNorth', 12) },
+            { name: 'north1', doors: door('corridorNorth') },
+            { name: 'north2', doors: door('corridorNorth') },
           ],
         },
         { name: 'corridorNorth', use: 'studyCorridor', sides: { spine: 'open' }, floor: SLABS },
@@ -54,24 +64,24 @@ const WALLS = {
           cut: 'x',
           at: [77, 85, 91],
           parts: [
-            ...[13, 14, 15].map((sign, i) => ({ name: `inner${i + 1}`, doors: door('corridorNorth', sign) })),
+            ...[1, 2, 3].map(i => ({ name: `inner${i}`, doors: door('corridorNorth') })),
             { name: 'eastStairs', sides: { corridorNorth: 'open' }, floor: SLABS },
           ],
         },
         {
           cut: 'z',
           at: [20.2],
-          parts: [18, 20].map((sign, i) => ({ name: `middle${i + 1}`, doors: door('spine', sign, { wide: 1.8, leaves: 2 }) })),
+          parts: [1, 2].map(i => ({ name: `middle${i}`, doors: TO_SPINE })),
         },
-        { cut: 'x', at: [77, 85], parts: [23, 24, 25].map((sign, i) => ({ name: `inner${i + 4}`, doors: door('corridorSouth', sign) })) },
+        { cut: 'x', at: [77, 85], parts: [4, 5, 6].map(i => ({ name: `inner${i}`, doors: door('corridorSouth') })) },
         { name: 'corridorSouth', use: 'studyCorridor', sides: { spine: 'open' }, floor: SLABS },
         {
           cut: 'x',
           at: [77, 86],
           parts: [
-            { name: 'south1', doors: door('corridorSouth', 26) },
-            { name: 'south2', doors: door('corridorSouth', 27) },
-            { name: 'south3', doors: [{ to: 'corridorSouth', at: [91.4, 38.2], wide: 1.1, sign: 28 }] },
+            { name: 'south1', doors: door('corridorSouth') },
+            { name: 'south2', doors: door('corridorSouth') },
+            { name: 'south3', doors: [{ to: 'corridorSouth', at: [91.4, 38.2], wide: 1.1 }] },
           ],
         },
       ],
@@ -80,8 +90,7 @@ const WALLS = {
 };
 const STOREY = { height: 3.7, stairs: STAIRS };
 
-const drawing = { use: 'drawingStudio' },
-  painting = { use: 'paintingStudio' },
+const painting = { use: 'paintingStudio' },
   office = { use: 'office' },
   seminar = { use: 'seminarRoom' },
   WASHROOM = {
@@ -90,6 +99,9 @@ const drawing = { use: 'drawingStudio' },
     wall: { surface: 'tile', colour: 0xe4e4e0, dado: null, skirting: null },
   },
   OFFICES = { inner1: WASHROOM, inner2: office, inner3: office, inner4: office, inner5: office, inner6: office };
+
+/** The foot of the steps, relative to the entrance floor. */
+export const street = -0.85;
 
 /** The house as a plan. */
 export default {
@@ -149,7 +161,8 @@ export default {
     [64.3, 5.1],
   ],
   style: {
-    ...STUDIOS,
+    ...GLAZED_STUDIOS,
+    things: { artSeed: 1 },
     floor: LINO,
     wall: {
       surface: 'paint',
@@ -160,20 +173,47 @@ export default {
       casing: { colour: 0x3f6b4a },
     },
     ceiling: { surface: 'paint', colour: 0xebe9e3 },
-    door: { color: GREEN },
-    rail: { high: 1, colour: GREEN, hand: GREEN },
+    door: { color: 0x392527 },
+    rail: { high: 1, colour: 0xdeddd4, hand: 0x976b42 },
   },
   front: {
-    wall: { surface: 'render', colour: CREAM, wear: 0.25 },
+    wall: { surface: 'render', colour: CREAM, wear: 0.08 },
     windows: { every: 2.9, width: 0.85, group: 2, gap: 0.2, sill: 0.7, head: 2.9, panes: [1, 2], frame: DARK },
-    base: { high: 0.6, out: 0.05, surface: 'stone', colour: 0xb3a68f },
-    crown: { high: 0.5, out: 0.8, surface: 'metal', colour: 0x54463c, kind: 'eave' },
+    bands: { low: -0.025, high: 0, out: 0.012, surface: 'render', colour: 0xb7b4ac, storeys: [1, 2, 3] },
+    crown: { kind: 'parapet', high: 0.68, out: 0.07 },
   },
-  roof: { kind: 'pitched', parts: 'wings', slope: 0.28, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, gutter: true },
+  roof: { kind: 'flat', surface: 'felt', colour: 0x948f85 },
   fronts: [
-    [58.5, 6.5],
-    [56.9, 12.5],
-  ].map(near => ({ near, windows: null })), // against FB
+    ...[
+      [58.5, 6.5],
+      [56.9, 12.5], // against FB
+      [95.9, 0],
+      [98.7, 6.2],
+      [98, 34.6],
+      [95.2, 41], // the blind ends seen from 8. Cadde
+      [59.8, 45.5], // the west wing projects into the car park
+    ].map(near => ({ near, windows: null })),
+    ...[
+      [63.2, 43.6],
+      [67.4, 41.7],
+      [83, 43.5],
+      [88.8, 45.7],
+      [83.6, 14.7],
+      [83.6, 25.7],
+    ].map(near => ({
+      near,
+      margin: 0.7,
+      windows: CASEMENT,
+    })),
+    { near: [77.3, 45.7], windows: SLOT },
+    { near: [90, 9.7], windows: { ...SLOT, every: 6.1, width: 0.85, panes: [1, 2] } },
+    { near: [89, 30.5], windows: CASEMENT },
+    {
+      near: [55.2, 24.4],
+      windows: { every: 4.65, width: 0.67, gap: 0.43, sill: 0.48, head: 3.07, under: SPANDREL, over: SPANDREL },
+      base: { high: street + 0.21, out: 0.04, surface: 'stone', colour: 0xb9b6b1 },
+    },
+  ],
   storeys: [
     {
       ...STOREY,
@@ -187,8 +227,12 @@ export default {
           north2: { use: 'pottery' },
           eastStairs: { things: underStairs([96.2, 6.7]) },
           inner2: { use: 'supplyRoom' },
-          middle1: painting,
-          middle2: painting,
+          middle1: { ...painting, doors: [...TO_SPINE, { ...EXIT, at: [82.7, 12.1], name: 'north escape' }] },
+          // The room already puts a green casing over the metal jamb here.
+          middle2: {
+            ...painting,
+            doors: [...TO_SPINE, { ...EXIT, look: { ...EXIT.look, case: { trim: 0 } }, at: [82.7, 28.3], name: 'south escape' }],
+          },
           south1: seminar,
           south2: { use: 'computerRoom' },
           south3: { use: 'computerRoom' },
@@ -196,11 +240,19 @@ export default {
             doors: [
               {
                 at: [55.2, 24.4],
-                glazed: { wide: 7, high: 3, across: 7, up: [2.3, 0.7], frame: DARK, doors: [0.22, 0.5, 0.78] },
-                wide: 1.6,
+                glazed: {
+                  wide: 7,
+                  high: 3,
+                  across: 7,
+                  up: [1.18, 1.12, 0.7],
+                  frame: 0x19191b,
+                  coat: GLASS,
+                  doors: [0.21, 0.36, 0.5, 0.64, 0.79],
+                },
+                wide: 1,
                 high: 2.3,
-                leaves: 2,
-                look: { color: DARK, panes: true },
+                leaves: 1,
+                look: { color: 0x19191b, panes: [1, 2], bar: 0.077, coat: GLASS, closer: true },
                 name: 'main',
               },
             ],
@@ -231,7 +283,7 @@ export default {
             ],
           },
         },
-        { signs: 'FA-0' },
+        { signs: {} },
       ),
     },
     {
@@ -240,18 +292,18 @@ export default {
         WALLS,
         {
           ...OFFICES,
-          northWest: drawing,
-          southWest: drawing,
+          northWest: DISPLAY,
+          southWest: CLEARED,
           north1: { use: 'sculptureStudio' },
-          north2: drawing,
+          north2: DRAWING,
           middle1: { use: 'paintingStudio' },
           middle2: { use: 'paintingStudio' },
           south1: seminar,
-          south2: drawing,
+          south2: DRAWING,
           south3: { use: 'printShop' },
           hall: { things: [{ thing: 'hungScreen', places: [[60, 24, Math.PI / 2]] }] },
         },
-        { signs: 'FA-1' },
+        { signs: { middle1: 'FA-118', middle2: 'FA-122' } },
       ),
     },
     {
@@ -260,18 +312,18 @@ export default {
         WALLS,
         {
           ...OFFICES,
-          northWest: drawing,
+          northWest: DRAWING,
           southWest: painting,
           north1: { use: 'paintingStudio' },
           north2: seminar,
-          middle1: drawing,
+          middle1: DISPLAY,
           middle2: { use: 'computerRoom' },
           south1: seminar,
-          south2: drawing,
+          south2: DRAWING,
           south3: { use: 'photoStudio' },
           hall: { things: [{ thing: 'paddedBench', places: [[60, 19.2, 0]] }] },
         },
-        { signs: 'FA-2' },
+        { signs: { middle2: 'FA-213', northWest: 'FA-214', southWest: 'FA-217', middle1: 'FA-220' } },
       ),
     },
     {
@@ -282,13 +334,13 @@ export default {
           ...OFFICES,
           northWest: painting,
           southWest: painting,
-          north1: drawing,
-          north2: drawing,
+          north1: DRAWING,
+          north2: DRAWING,
           middle1: painting,
-          middle2: drawing,
+          middle2: DRAWING,
           south1: office,
-          south2: seminar,
-          south3: drawing,
+          south2: { use: 'classroom', towards: '+x' },
+          south3: CLEARED,
           hall: {
             things: [
               {
@@ -301,67 +353,153 @@ export default {
             ],
           },
         },
-        { signs: 'FA-3' },
+        { signs: { south2: 'FA-313', northWest: 'FA-314', southWest: 'FA-317' } },
       ),
     },
   ],
 };
 
-/** What stands outside it: five broad pale steps with a green rail in the middle, a landing, a flat grey roof over the row of doors. */
+// The bottom of the seven shallow steps meets the path crossing from FD.
+const WEST_WALK = -1.5,
+  paving = {
+    y: street,
+    band: 0.18,
+    slab: { surface: 'flags', colour: 0xd7d8da, wear: 0.17 },
+    strip: { surface: 'flags', colour: 0x988483, wear: 0.23 },
+  },
+  plum = { leaf: [0xb05f70, 0x975264, 0xc07f8d, 0x85435d], long: 0.135, full: 0.57, mottled: 0.2 };
+
+/** The west approach, south-middle 28 and 63. */
 export const around = {
   services: { pipes: 13, boxes: 0.04, seed: 13 },
   aprons: [
     {
       outline: [
-        [52.4, 19],
-        [55.2, 19],
-        [55.2, 29.8],
-        [52.4, 29.8],
+        [52.4, 20.2],
+        [55.2, 20.2],
+        [55.2, 28.6],
+        [52.4, 28.6],
       ],
       y: 0,
-      surface: 'stone',
-      colour: 0xd6cebd,
+      surface: 'granite',
+      colour: 0xc8cad1,
     },
     {
       outline: [
-        [43.4, 15],
-        [50.4, 15],
-        [50.4, 33.8],
-        [43.4, 33.8],
+        [40.8, 23.8],
+        [42.3, 23.8],
+        [42.3, 27.8],
+        [40.8, 27.8],
       ],
-      y: -0.85,
-      surface: 'flags',
-      colour: 0xd0ccc2,
+      y: WEST_WALK,
+      surface: 'setts',
+      colour: 0xaaa498,
+    },
+    ...bandedPaving({ ...paving, at: [45.24, 15.1], bays: [2, 6], bay: [2.49, 3.1] }).aprons,
+    ...bandedPaving({ ...paving, at: [50.4, 28.6], bays: [2, 2], bay: [2.31, 3.1] }).aprons,
+    {
+      outline: [
+        [52.32, 31.24],
+        [53.48, 31.24],
+        [53.48, 32.42],
+        [52.32, 32.42],
+      ],
+      y: street,
+      surface: 'soil',
+      colour: 0x544235,
     },
   ],
   flights: [
+    // The map path ends at x 43.54. Keep that point nearer the foot so the way in takes the lower level.
+    {
+      from: [42.3, 25.8],
+      to: [45.24, 25.8],
+      y0: WEST_WALK,
+      y1: street,
+      width: 4,
+      steps: 7,
+      cheeks: { width: 0.18, rise: 0.09, surface: 'granite', colour: 0xc8cad1 },
+      surface: 'granite',
+      colour: 0xc8cad1,
+      rail: { at: [0, 1], colour: GREEN, bars: 1 },
+    },
     {
       from: [50.4, 24.4],
       to: [52.4, 24.4],
-      y0: -0.85,
+      y0: street,
       y1: 0,
-      width: 10.8,
+      width: 8.4,
       steps: 5,
-      surface: 'stone',
-      colour: 0xd6cebd,
-      rail: { at: [0.5], colour: GREEN },
+      surface: 'granite',
+      colour: 0xc8cad1,
+      rail: { at: [0.5], colour: 0x355355, bars: 1, thick: 0.052 },
     },
   ],
   things: [
     {
       thing: 'doorCanopy',
-      wide: 8.4,
-      deep: 2.7,
-      high: 3.3,
-      thick: 0.3,
+      wide: 9,
+      deep: 3.4,
+      high: 3.16,
+      thick: 0.48,
       of: 'iron',
-      color: 0x9da2a3,
+      color: 0x686b73,
+      metal: 0x82848a,
+      panels: 9,
+      under: 0xeee6d1,
+      soffit: 'slats',
+      slatPitch: 0.48,
       posts: 0,
-      lamps: 4,
+      lamps: 0,
       places: [[55.2, 24.4, -Math.PI / 2]],
     },
-    { thing: 'wallName', text: 'FA', high: 0.6, y: 3.64, places: [[52.62, 27.6, -Math.PI / 2]], color: GREEN },
-    { thing: 'bench', places: [[54.6, 18, -Math.PI / 2]] },
+    {
+      thing: 'deskPhone',
+      wall: true,
+      wide: 0.32,
+      color: 0x78756e,
+      key: 0x343331,
+      y: street + 1.3,
+      places: [[55.2, 31.1, -Math.PI / 2]],
+    },
+    {
+      thing: 'leafTree',
+      y: street,
+      seed: 28,
+      high: 5.6,
+      thick: 0.27,
+      boughs: 13,
+      clear: 0.19,
+      reach: 1.08,
+      trunk: { bends: 0.48, towards: -1.55, lean: 0.13 },
+      limbs: { bends: 0.92, forks: 2, rise: 0.22 },
+      roots: 0,
+      leaves: { ...plum, on: 'limbs.tips', wide: 1.35, high: 1.03 },
+      crown: { ...plum, wide: 1.58 },
+      places: [[52.9, 31.83, 0]],
+    },
+    {
+      thing: 'slattedBench',
+      y: street,
+      wood: 0x986649,
+      stone: 0xddd7c9,
+      places: [
+        [51.65, 30.4, -Math.PI / 2],
+        [51.65, 32.42, -Math.PI / 2],
+      ],
+    },
+    {
+      thing: 'wheeledBin',
+      y: street,
+      wide: 0.49,
+      deep: 0.47,
+      high: 0.72,
+      bin: { wheels: false, lid: false, color: 0x425158 },
+      places: [
+        [53.35, 29.2, -Math.PI / 2],
+        [53.9, 32.4, -Math.PI / 2],
+      ],
+    },
   ],
 };
 
@@ -388,11 +526,17 @@ export const place = {
 /** What the map and the pictures tell of it. */
 export const known = [
   'outline (map)',
-  'five broad pale steps with a green rail in the middle, a landing, a row of dark-framed glass doors 7 m wide under a flat canopy of grey metal; a yard of white slabs with brown bands',
+  'nine room numbers and the uses of seven (2020 room directory)',
+  'five broad pale steps with a green rail in the middle, a landing, a row of dark-framed glass doors 7 m wide under a flat canopy of grey metal; paired window strips, a yard of white slabs with brown bands, two benches under a dark red tree',
   'two doors on the east for need only (map)',
+  'blank east ends with floor joints and a narrow coping, three lights to a frame on the car park side',
 ];
 /** What no source shows and is made up here. */
-export const guessed = ['the walls within and what most rooms are', 'the windows of the other sides', 'the bench'];
+export const guessed = [
+  'the walls, locations and fittings within, including the uses of FA-118 and FA-122',
+  'the windows of the north wall, exact positions in the recesses and the roof behind the parapet',
+  'the species of the tree and the sizes of the benches',
+];
 /** Who is where at which hours of a working day in term: `{ storey, room, does, hours, people }`, `people` at the fullest; `outside` is what stands around the house. */
 export const life = [
   { storey: 0, room: 'hall', does: 'they come and go, two sit over a drink, one reads the notices', hours: [[8.3, 22]], people: 8 },

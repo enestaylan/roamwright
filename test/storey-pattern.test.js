@@ -17,6 +17,26 @@ const FLOOR = {
   USES = { classroom: { use: 'lessons', along: 0.88, sign: 'Class {name}' } },
   options = floor => ({ uses: USES, use: 'classroom', words: { floor } });
 
+test('an inset follows a bent wall within a cut and leaves the rest to be divided again', () => {
+  const inset = [
+    [4, -1],
+    [4, 4],
+    [8, 4],
+    [8, 2],
+    [10, 2],
+    [10, -1],
+  ];
+  const shop = { inset, parts: [{ name: 'shop' }, { cut: 'x', at: [7], parts: [{ name: 'west' }, { name: 'east' }] }] };
+  const rooms = cutRooms({ cut: 'z', at: [6], parts: [shop, { name: 'yard' }] }, OUTLINE);
+  assert.deepEqual(
+    rooms.map(r => Math.round(r.area)),
+    [20, 30, 58, 144],
+  );
+  assert.equal(rooms[0].round[0].length, 6);
+  assert.throws(() => cutRooms({ ...shop, parts: [] }, OUTLINE), /two parts/);
+  assert.throws(() => cutRooms({ ...shop, inset: OUTLINE }, OUTLINE), /both sides/);
+});
+
 test('a pattern is a storey of its own with each row of rooms told', () => {
   const rooms = storeyRooms(
     FLOOR,
