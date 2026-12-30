@@ -308,6 +308,7 @@ const besideRoads = groundAt =>
  *
  * @param {number[]} within `[x0, z0, x1, z1]`.
  * @param {(x: number, z: number) => number} landAt @param {object[]} flights @param {{ x: number, z: number, r: number }[]} standing As for `campusOutdoors`.
+ * @returns {{ ways: object[], heightAt: Function, blocks: { x: number, z: number, r: number }[], isFree: (x: number, z: number) => boolean }} Metres.
  */
 export function openGround(within, landAt, flights, standing) {
   const heightAt = heightOnFloors(landAt, aroundHouses),
