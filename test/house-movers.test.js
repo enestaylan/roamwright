@@ -58,12 +58,17 @@ test('two turned bowling lanes play beside a court, clear the pins in order and 
     parent = new Group(),
     drawing = createGameBall(parent, new MeshBasicMaterial()),
     [first, second] = movers;
-  let visible = true;
+  let visible = false;
   for (const game of movers) game.ball.shown = () => visible;
   const draw = (seconds, hour = 18) => {
     for (const game of movers) game.update(seconds, hour);
     drawing.follow(movers, seconds);
   };
+  // Leave before the first visit. No equipment has been made yet.
+  drawing.follow(movers, 0);
+  assert.deepEqual(parent.children, [drawing.mesh]);
+  drawing.follow(undefined, 0);
+  visible = true;
   draw(0.2);
   const racks = parent.children.filter(m => m.isInstancedMesh);
   assert.equal(racks.length, 2);

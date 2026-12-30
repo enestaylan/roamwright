@@ -8,7 +8,8 @@
  *
  * const game = createCourtGame({ court: { x: 0, z: 0 } }), // one of the `movers` of a world's people
  *   ball = createGameBall(scene, new MeshStandardMaterial({ vertexColors: true })); // in a house its kit's `inside.cloth`
- * onFrame(seconds => ball.follow([game], seconds));
+ * const movers = [game];
+ * onFrame(seconds => ball.follow(movers, seconds));
  * ```
  *
  * @level place
@@ -18,8 +19,8 @@
 import { Mesh } from 'three';
 import { GeometryBuilder } from '../../geometry/builder/builder.js';
 import { buildThing } from '../../geometry/props/thing-kinds.js';
-
 import { bowlingPieces, pinGeometry } from './bowling-pieces.js';
+
 const TURNS = 5; // radians a second
 
 /**
@@ -39,7 +40,7 @@ export function createGameBall(parent, material, words = {}) {
     lanes = [];
   let enamel, list;
   function clear() {
-    for (const lane of lanes) lane.drawing.dispose();
+    for (const lane of lanes) lane.drawing?.dispose();
     lanes.length = 0;
     for (let i = 1; i < courts.length; i++) courts[i].removeFromParent();
     courts.length = 1;
