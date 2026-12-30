@@ -4,12 +4,12 @@
  *
  * @module
  */
-const TRAVERTINE = 0xcdb793,
+const TRAVERTINE = 0x958f79,
   WALNUT = 0x80533a,
   BEECH = 0xb98d5e,
   STEEL = 0x8f969a,
   LEAF = { color: 0x7e868a, panes: true },
-  GLASS_WALL = { wide: 5, high: 6.6, across: 4, up: [2.4, 2.1, 2.1], frame: STEEL, doors: [0.125, 0.375, 0.625, 0.875] };
+  GLASS_WALL = { wide: 5, high: 6.6, across: 4, up: [2.4, 2.1, 2.1], frame: STEEL, coat: 0x36464e, doors: [0.125, 0.375, 0.625, 0.875] };
 
 const TABLES = { table: { wide: 2.6, deep: 0.9, wood: WALNUT, legs: { shape: 'turned' } }, chair: { wood: BEECH } };
 

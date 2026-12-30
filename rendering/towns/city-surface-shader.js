@@ -150,8 +150,8 @@ const walls = /* glsl */ `
     float bed = 0.5;
     if (afar < 1.0) bed = texture2D(uDetail, q * vec2(0.12, 1.7) + vec2(cut, mid.r * 0.05)).r;
     float pores = smoothstep(0.63, 0.83, fine.g * 0.6 + bed * 0.4) * (1.0 - afar);
-    tone *= 1.0 + (0.13 * (cut - 0.5) - 0.15 * step(0.975, cut) * wear) * near + 0.15 * (mid.r - 0.5) + 0.12 * (bed - 0.5) * (1.0 - afar);
-    tone *= 1.0 - 0.32 * pores - 0.46 * joint;
+    tone *= 1.0 + (0.2 * (cut - 0.5) - 0.32 * step(0.975, cut) * wear) * near + 0.15 * (mid.r - 0.5) + 0.12 * (bed - 0.5) * (1.0 - afar);
+    tone *= 1.0 - 0.32 * pores - 0.66 * joint;
     relief = (1.0 - joint) * (0.93 - 0.4 * pores); cityRough = 0.68 + 0.12 * mid.g; cityStands = 0.003;
   } else if (${is('stone')}) {
     float row = floor(q.y / 0.42), wide = 0.72 + 0.34 * cityHash(vec2(row, seed));

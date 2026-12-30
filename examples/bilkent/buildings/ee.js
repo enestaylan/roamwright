@@ -11,7 +11,7 @@ import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.j
 import { USES, forUse } from '../house-uses.js';
 import { ENGINEERING } from '../notices.js';
 
-const TRAVERTINE = 0xe6dbc2,
+const TRAVERTINE = 0xd1ccbf,
   FRAME = 0x6d8494,
   BLUE = 0x34506b,
   AMBER = 0xe9a94a,
