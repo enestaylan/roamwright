@@ -48,12 +48,11 @@ function buildUndercroft({ box, column }, mirror) {
 }
 
 // Up between two walls to a landing at the rows' back, whence a way goes in behind them.
-function buildNarrowStair({ box, block, faces, use }, mirror) {
+function buildNarrowStair({ box, block, faces, use, flight }, mirror) {
   const tread = (FOOT - HEAD) / STEPS,
-    rise = (LEVELS.loggia - LEVELS.plaza) / STEPS,
-    { side, screen } = HOUSE;
-  for (let i = 0; i < STEPS - 1; i++)
-    box(FOOT - (i + 1) * tread, FOOT - i * tread, NEAR * mirror, FAR * mirror, BASE, LEVELS.plaza + (i + 1) * rise, { worn: 0.015 }); // prettier-ignore
+    wide = FAR - NEAR,
+    { side, screen } = HOUSE,
+    { rail } = flight({ foot: [FOOT, ((NEAR + FAR) / 2) * mirror], way: [-1, 0], steps: STEPS, tread, wide, from: LEVELS.plaza, to: LEVELS.loggia, under: BASE }); // prettier-ignore
   box(1.3, HEAD + tread, 41.9 * mirror, FAR * mirror, BASE, LEVELS.loggia, WORN);
   box(1, 1.3, 41.9 * mirror, (FAR + 0.4) * mirror, BASE, LEVELS.loggia + 1.1);
   // the pier at the rows' end stands over the way in; from there the wall goes on beside the stair, falling as the rows do
@@ -86,10 +85,7 @@ function buildNarrowStair({ box, block, faces, use }, mirror) {
   // a rail on each side, bent level at both its ends
   use();
   faces.use(SURFACE.metal, C(0xa3a7a9), 0.3, 7);
-  for (const z of [NEAR + 0.09, FAR - 0.09]) {
-    const line = [[FOOT + 0.35, LEVELS.plaza + 0.9], [FOOT, LEVELS.plaza + 0.95], [HEAD + tread, LEVELS.loggia + 0.92], [HEAD - 0.3, LEVELS.loggia + 0.92]]; // prettier-ignore
-    layTube(faces, line.map(([x, y]) => [x, y, z * mirror]), RAIL, { sides: 8 }); // prettier-ignore
-  }
+  for (const sign of SIDES) layTube(faces, rail({ across: sign * (wide / 2 - 0.09), high: 0.92, after: 0.3 + tread }), RAIL, { sides: 8 });
 }
 
 function buildBank({ block }, mirror) {

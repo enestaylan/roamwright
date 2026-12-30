@@ -618,7 +618,7 @@ scene.add(gulls.mesh);
 gulls.update(0, 26, 0, 40, 8, seconds, 9); // round (0, 26, 0), 40 m wide and 8 m deep, at 9 m a second
 ```
 
-**Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [istanbul-today/birds.js](../../examples/istanbul-today/birds.js).
+**Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [istanbul-1580/life.js](../../examples/istanbul-1580/life.js).
 
 ## Butterflies or moths that hop from perch to perch
 
