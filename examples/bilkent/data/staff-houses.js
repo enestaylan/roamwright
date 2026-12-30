@@ -262,6 +262,7 @@ export const STAFF_ROWS = [
     way: 423422556,
     name: '4. Lojman',
     storeys: 5,
+    floor: -39.1, // the car park before it was cut into the hill
     door: '187.6,-509.8',
     path: '187.6,-509.8 189.8,-509.8 193.6,-509.8',
     line: '187.8,-521.6 187.4,-498 170.5,-498.3 170.6,-505.1 157.5,-505.3 157.8,-522.1',
