@@ -38,8 +38,9 @@ const READY = 1.15, // times its reach within which a thing is made, round the e
  */
 /**
  * @returns {{ add: (rows: WorldComer[]) => { near: () => { x: number, y: number, z: number, radius: number, stands: boolean }[], drop: () => void },
- *   follow: (seconds: number, eye: { x: number, y: number, z: number }) => void, makeSome: (until?: number) => boolean,
- *   readyBefore: (at: { x: number, y?: number, z: number }) => Promise<void> | null }} `add` takes more of them, and gives those of them that are within their reach and how to be rid of all;
+ *   follow: (seconds: number, eye: { x: number, y: number, z: number }) => void, near: () => object[], makeSome: (until?: number) => boolean,
+ *   readyBefore: (at: { x: number, y?: number, z: number }) => Promise<void> | null }} `add` takes more of them, and gives those of them that are within their reach and how to be rid of all; `near` gives those of everybody: whoever
+ *   does not stand (`stands`) is late;
  *   `follow` looks what is due and makes some of it; `makeSome` works until the clock says so, true once nothing near is lacking; `readyBefore` has all made round a place, null where it is.
  */
 export function createWorldComers() {
@@ -51,6 +52,10 @@ export function createWorldComers() {
   const awayFrom = ({ x, y, z, radius }, at) => Math.hypot(x - at.x, y - (at.y ?? y), z - at.z) - radius,
     isWanted = (away, reach) => away < Math.max(reach * READY, reach + EARLY),
     isBesideGoal = thing => isWanted(awayFrom(thing, goal), thing.reach());
+  const nearOf = things =>
+    [...things]
+      .filter(({ away, reach }) => away < reach())
+      .map(({ x, y, z, radius, standing }) => ({ x, y, z, radius, stands: !!standing }));
   function letGo(thing) {
     thing.standing?.letGo();
     Object.assign(thing, { standing: null, made: null, hasCome: false });
@@ -115,6 +120,7 @@ export function createWorldComers() {
   }
   return {
     makeSome,
+    near: () => nearOf(all),
     follow(seconds, eye) {
       const soon = foresight.follow(seconds, eye);
       lacking = [];
@@ -130,8 +136,7 @@ export function createWorldComers() {
       const own = rows.map(row => ({ ...row, standing: null, made: null, hasCome: false, isOrdered: false, away: Infinity, urgent: 0 }));
       for (const thing of own) all.add(thing);
       return {
-        near: () =>
-          own.filter(({ away, reach }) => away < reach()).map(({ x, y, z, radius, standing }) => ({ x, y, z, radius, stands: !!standing })),
+        near: () => nearOf(own),
         drop() {
           for (const thing of own) {
             all.delete(thing);
