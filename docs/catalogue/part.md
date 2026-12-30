@@ -2994,6 +2994,14 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `layBicycle` of `geometry/towns/parked-cycles.js`: [its smallest example](geometry-towns-m-r.md#bicycles-in-their-stands-electric-scooters-left-on-a-pavement).
 
+## Bicycles, market carts or hydrants that are fine near by and cost little from afar
+
+`nearFarMesh` of `rendering/towns/near-far-mesh.js`: [its smallest example](rendering-towns.md#bicycles-market-carts-or-hydrants-that-are-fine-near-by-and-cost-little-from-afar).
+
+## Bicycles, stands, carts and cabinets that stand on a slope without a foot in the air
+
+`feetOnGround` of `geometry/towns/feet-on-ground.js`: [its smallest example](geometry-towns-a-f.md#bicycles-stands-carts-and-cabinets-that-stand-on-a-slope-without-a-foot-in-the-air).
+
 ## Birds that sit in the crown of a tree
 
 `crownRoosts` of `geometry/plants/crown-roosts.js`: [its smallest example](geometry-plants.md#birds-that-sit-in-the-crown-of-a-tree).
