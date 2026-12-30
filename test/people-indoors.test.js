@@ -102,6 +102,8 @@ test('they stand before what is shown, run on belts, serve at a place of their o
       { does: 'pass', many: 4 },
     ]),
     rests = new Set(told.stays.map(({ rest }) => rest));
+  assert.equal(told.queues.length, 1);
+  assert.ok(!told.manners.carries.push && !told.manners.carries.basket, 'a counter line does not give the visitors trolleys');
   assert.deepEqual([...rests].sort(), ['look', 'make', 'run']);
   assert.ok(told.doors.length >= 2, 'the only door is gone in at and out by');
   const people = createPlacePeople(told);

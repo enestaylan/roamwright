@@ -35,8 +35,7 @@ const OPEN_LATE = [[7, 0], [7.2, 1], [22.6, 1], [23, 0]], // prettier-ignore
 const STUDYING = { does: 'study', share: 0.5, hours: STUDY };
 
 const LATE = [[8.4, 0], [9.5, 0.6], [12.4, 0.4], [14, 1], [17.5, 0.9], [20, 0.6], [23.5, 0.15], [24, 0]]; // prettier-ignore
-const MARKET_OPEN = [[7.9, 0], [8, 1], [22.4, 1], [22.6, 0]], // prettier-ignore
-  SHOPPING = [[8, 0], [8.4, 0.4], [12, 0.8], [13.2, 1], [15, 0.7], [17.6, 1], [19.5, 0.8], [22, 0.3], [22.5, 0]]; // prettier-ignore
+const SHOPPING = [[8, 0], [8.4, 0.4], [12, 0.8], [13.2, 1], [15, 0.7], [17.6, 1], [19.5, 0.8], [22, 0.3], [22.5, 0]]; // prettier-ignore
 
 // Who measures and builds: more is done with the hands at the bench than is written down.
 const AT_BENCH = { write: 4, type: 4, read: 2, chat: 3, listen: 1 };
@@ -98,8 +97,6 @@ export const INDOORS_HERE = {
         [[-1.25, 7], [1.55, 7], [1.55, 21.6], [-0.8, 21.6]],
       ],
     },
-    // who sells
-    { room: 'hall', does: 'wait', isAlone: true, share: 1, busy: 30, minutes: [20, 60], hours: MARKET_OPEN, spots: [[-3.05, 5.55, 0], [-3.05, 7.65, 0], [-10.6, -8.6, 0], [-7.8, -8.6, 0]] },
     { room: 'hall', does: 'wait', rest: 'talk', share: 0.75, minutes: [1, 3], hours: SHOPPING, spots: [[-3.6, 6.95, Math.PI], [-4.3, 7, 1.9], [-3.4, 9.05, Math.PI], [-4.4, 9.1, 1.7]] },
     { room: 'cafe', does: { drink: 5, chat: 5, type: 2, read: 2, phone: 2 }, share: 0.55, minutes: [8, 40], hours: SHOPPING },
     { room: 'office', does: 'work', many: 1, hours: OFFICES },

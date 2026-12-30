@@ -18,6 +18,7 @@ import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { buildInSquares } from 'roamwright/geometry/towns/furnished-ways.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { createSignalLamps } from 'roamwright/rendering/light/signal-lamps.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
@@ -41,7 +42,7 @@ import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js
 import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
-import { buildQuarters } from './country.js';
+import { buildQuarters, outlines } from './country.js';
 import { LABELS } from './data/groceries.js';
 import { showQuarter } from './lojmans/show.js';
 import { CREDITS, WATERS } from './data/map.js';
@@ -51,10 +52,10 @@ import { standOdeon } from './odeon/stand.js';
 import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
-import { HABITS } from './life/roads.js';
-import { BAYS, BY_ROADS, strewnByRoads, takenAt, weedsByRoads } from './roads.js';
+import { HABITS, lights } from './life/roads.js';
+import { BAYS, BY_ROADS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
 import { buildYards } from './staff-quarter.js';
-import { HARD, SEED, clearOfTrees, isGrown, outlines, standingOn } from './standing.js';
+import { HARD, SEED, clearOfTrees, isGrown, standingOn } from './standing.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
@@ -105,7 +106,8 @@ function build(world) {
     premises = standWorldPremises(world, { plans, awake, kit: { stock: createGoodsStock({ labels: LABELS }) } }),
     { kit } = premises,
     faces = new CityFaces(),
-    { lamps, solids } = buildThings(faces, land.groundAt),
+    { lamps, junctions, solids } = buildThings(faces, land.groundAt, land.bareAt),
+    lampsOfLights = createSignalLamps({ items: junctions, signals: lights }),
     yards = new CityFaces(),
     fenced = buildYards(yards, land.groundAt),
     outskirts = new CityFaces(),
@@ -117,6 +119,8 @@ function build(world) {
   addHouses(spaces, plantOut(garden.plant, coffeeGrounds.greens, { ground: land.groundAt }), { room: 0.2 });
   garden.stand();
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
+  lampsOfLights.update(0);
+  group.add(lampsOfLights.mesh);
   group.add(cityMesh(faces, kit.outside), cityMesh(yards, kit.outside));
   for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
     group.add(Object.assign(cityMesh(square, kit.outside), { name: 'furniture' }));
@@ -171,7 +175,7 @@ function build(world) {
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
   const buses = life.show(world, kit.glass),
-    parked = carsInBays([...BAYS, ...coffeeGrounds.bays], { heightAt: land.groundAt, seed: 5, taken: takenAt }),
+    parked = carsInBays([...BAYS, ...coffeeGrounds.bays], { heightAt: land.groundAt, seed: 5, taken: PARKED_SHARE }),
     { renderer, scene, camera, workers } = world,
     cars = createLineRoad({
       ...{ traffic: buses.line.traffic, standing: parked, habits: HABITS, heightAt: land.groundAt, group, pool: workers },
@@ -192,6 +196,7 @@ function build(world) {
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update((clock += seconds));
+    lampsOfLights.update(buses.line.seconds);
     odeon.update(seconds);
     garden.update(clock);
     // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it
