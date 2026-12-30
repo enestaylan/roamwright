@@ -1,4 +1,4 @@
-// What grows on the campus stands on open ground, or in its own square of earth, and the main walk is a green tunnel.
+// What grows on the campus stands on open ground, or in its own square of earth, clear of stairs, landings and the slabs at their feet, and the main walk is a green tunnel.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GRASS_LITTER } from '../geometry/builder/city-surface.js';
@@ -23,21 +23,24 @@ import {
   TREELESS,
 } from '../examples/bilkent/data/planting.js';
 import { ARTS_PARK, BEDS, PARKING } from '../examples/bilkent/data/map.js';
-import { campusGround, thingsByHouses } from '../examples/bilkent/ground.js';
+import { campusGround, isSoil, isSwept, thingsByHouses } from '../examples/bilkent/ground.js';
 import { SLOPE_BEDS } from '../examples/bilkent/lojmans/slope.js';
 import { isOdeon } from '../examples/bilkent/odeon/figures.js';
 import { FORMS } from '../examples/bilkent/planting-places.js';
 import { views } from '../examples/bilkent/place.js';
-import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
+import { KERB_WIDTH } from '../examples/bilkent/road-looks.js';
+import { BAYS, LOT_TREES, PARKED_SHARE, weedsByRoads } from '../examples/bilkent/roads.js';
 import { MESCIT } from '../examples/bilkent/stops.js';
 import { BENCHES, ROUNDED } from '../examples/bilkent/things.js';
 import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
-import { HARD, isOutside, standingOn } from '../examples/bilkent/standing.js';
+import { isOutside, standingOn } from '../examples/bilkent/standing.js';
 
 const ground = campusGround(plans),
   land = layCountry(ground),
   standing = standingOn({ surfaceAt: land.surfaceAt, groundAt: land.heightAt }, ground.roads),
-  { trees, pits, low, blocks } = standing,
+  { trees, pits, low, blocks, furnished } = standing,
+  isOpen = (x, z) => isOutside(x, z) && isSoil(land.surfaceAt(x, z)),
+  isInPit = ({ x, z }) => pits.some(({ half = 0, ...pit }) => Math.hypot(pit.x - x, pit.z - z) < 0.01 + half * 1.5),
   stems = Array.from({ length: trees.length / 5 }, (_, i) => ({ x: trees[i * 5], z: trees[i * 5 + 2], size: trees[i * 5 + 3] })),
   shrubs = low.flatMap(({ names, rows }) =>
     Array.from({ length: rows.length / 8 }, (_, i) => ({ name: names[0], x: rows[i * 8], z: rows[i * 8 + 2], size: rows[i * 8 + 3] })),
@@ -93,8 +96,6 @@ test('along the main walk a tree stands on either side of whoever goes there, an
 });
 
 test('a tree stands on open ground or in a square of earth, a shrub on open ground or in such a square', () => {
-  const isOpen = (x, z) => isOutside(x, z) && !HARD.has(land.surfaceAt(x, z)),
-    isInPit = ({ x, z }) => pits.some(({ half = 0, ...pit }) => Math.hypot(pit.x - x, pit.z - z) < 0.01 + half * 1.5);
   assert.ok(pits.length > 8);
   for (const [line] of Object.values(SINGLES_IN_PITS))
     for (const [x, z] of readMapLine(line)) assert.ok(isInPit({ x, z }), `none at ${x},${z}`);
@@ -141,6 +142,31 @@ test('all that stands there can come from a worker, and whoever walks goes round
   assert.ok(stems.every(({ x, z }) => barred.has(`${x},${z}`)));
 });
 
+test('no shrub, sign or post stands on a stair, a landing or the slabs before a door', () => {
+  const onStairs = ({ x, z }) => isSwept(land.surfaceAt(x, z)) || !!land.areaAt(x, z)?.stepAt,
+    say = ({ x, z }) => `${land.surfaceAt(x, z)} at ${x.toFixed(1)}, ${z.toFixed(1)}`;
+  assert.deepEqual(shrubs.filter(onStairs).map(say), []);
+  assert.deepEqual(furnished.filter(onStairs).map(say), []);
+  // the trees seen one by one in the photographs and those of the car parks stand where they are told
+  const paved = stems.filter(
+    tree => !isOpen(tree.x, tree.z) && !isInPit(tree) && !LOT_TREES.some(({ x, z }) => Math.hypot(tree.x - x, tree.z - z) < 0.1),
+  );
+  assert.ok(paved.length < 60, `${paved.length} trees on paving`);
+  assert.deepEqual(paved.filter(({ x, z }) => ['asphalt', 'paint', 'tile'].includes(land.surfaceAt(x, z))).map(say), []);
+  // and the woods and the greens are as thick as they were
+  assert.ok(stems.length > 21000 && shrubs.length > 10000, `${stems.length} trees, ${shrubs.length} shrubs`);
+});
+
+test('the weeds along a road stand in the joints on both sides of its kerbstone, not on it', () => {
+  const { weeds } = weedsByRoads();
+  assert.ok(weeds.length > 10 && weeds.length % 2 === 0);
+  for (let i = 0; i < weeds.length; i += 2) {
+    const [gutter, behind] = [weeds[i], weeds[i + 1]],
+      between = Math.hypot(gutter.line[0][0] - behind.line[0][0], gutter.line[0][1] - behind.line[0][1]);
+    assert.ok(between - gutter.reach - behind.reach > KERB_WIDTH - 1e-6, `${between} m between the two rows`);
+  }
+});
+
 test('beside-houses: no hedge or trunk stands in what a house has on the ground before it', () => {
   const things = thingsByHouses(),
     cage = things.find(({ x, z }) => Math.hypot(x - 132.1, z - 198.5) < 0.5), // the prayer house's, for bags of rubbish
@@ -162,7 +188,7 @@ test('no tree stands on the setts before the Odeon, nor in the first 25 metres b
       ahead = dx * ux + dz * uz,
       aside = Math.abs(dx * uz - dz * ux);
     assert.ok(Math.hypot(dx, dz) > 5 && !(ahead > 0 && ahead < 25 && aside < 6 + ahead * 0.6), `a tree at ${x}, ${z}`);
-    if (isOdeon(x, z)) assert.ok(!HARD.has(land.surfaceAt(x, z)), `a tree in the paving at ${x}, ${z}`);
+    if (isOdeon(x, z)) assert.ok(isSoil(land.surfaceAt(x, z)), `a tree in the paving at ${x}, ${z}`);
   }
 });
 

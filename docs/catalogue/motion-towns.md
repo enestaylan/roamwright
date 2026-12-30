@@ -633,7 +633,7 @@ const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => create
 
 ## The doors, seats and queues reachable on a network of footpaths
 
-`layPlaces` of `motion/towns/place-layout.js` ([Groups and places](place.md)). Where the people of a place can go on foot. Keeps the largest connected set of ways and fits the doors, seats and queues to it.
+`layPlaces` of `motion/towns/place-layout.js` ([Groups and places](place.md)). Where the people of a place can go on foot. Fits doors, seats and queues to the longest connected set of ways linking two permanent entrances, or reaching the one door for round trips. A guided group without doors uses the longest stretch.
 
 ```js
 import { layPlaces } from 'roamwright/motion/towns/place-layout.js';
