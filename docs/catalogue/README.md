@@ -2834,10 +2834,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/plants](geometry-plants.md): 57 components, 11 other modules
 - [geometry/premises](geometry-premises.md): 64 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 84 components, 4 other modules
-  <<<<<<< this branch
-- # [geometry/props, s-z](geometry-props-s-z.md): 87 components, 49 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 87 components, 50 other modules
-  > > > > > > > merged in
+- [geometry/props, s-z](geometry-props-s-z.md): 88 components, 50 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 67 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 37 components, 11 other modules
