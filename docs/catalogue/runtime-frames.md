@@ -199,6 +199,24 @@ for (const house of ['mill', 'inn']) {
 
 **Gives back:** Kept when the next frame begins. **Shown by:** [from-map.js](../../examples/from-map.js).
 
+## Many kinds of work in the background that together never hold a frame
+
+`createFrameShare` of `runtime/frames/frame-share.js` ([Matter and motion](matter.md)). What of a frame may go to work nobody waits for, once for the whole page: rooms being furnished, long work in steps, kerbs laid ahead, people who settle in a house. Each keeps to a few milliseconds by itself; all in the same frame they would hold it for many times that. Here the first takes what it needs, and the others what that leaves or the next frame.
+
+```js
+import { createFrameShare } from 'roamwright/runtime/frames/frame-share.js';
+
+const share = createFrameShare();
+share.shareOut(); // once the page is seen: until then nobody notices a long frame, and all go on at once
+const things = [{}, {}],
+  began = performance.now(),
+  until = began + share.left(6); // no milliseconds at all where others had them
+while (things.length && performance.now() < until) things.pop();
+share.took(performance.now() - began);
+```
+
+**Gives back:** `left` how many milliseconds of this frame are left for one who would take `most`; `took` tells how many it was; `turn` waits for a frame that has room, three at the most.
+
 ## Many long jobs at once that together may not hold a frame
 
 `createSharedTurns` of `runtime/frames/shared-turns.js` ([Matter and motion](matter.md)). One budget of a frame's time for many long jobs at once: rooms that are furnished, houses that go up. Each job by itself holds a frame for a few milliseconds and waits for the next; thirty of them side by side would hold it for thirty times as long. Here they take turns, and the one that began first goes on first, so that things come whole one after another rather than all of them at the very end.
@@ -251,7 +269,7 @@ await overFrames(paintHouses(houses));
 atOnce(paintHouses(houses)); // the same work, for a test or a build
 ```
 
-**Gives back:** What it returns. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** What it returns. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## Small jobs done in what a frame has to spare
 

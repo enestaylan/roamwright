@@ -25,6 +25,8 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { FOOTING } from '../geometry/premises/plan-rooms.js';
 import { insidePolygon } from '../math/plane/polygon.js';
+import { PLACE_FIELDS } from '../rendering/maps/place-kinds.js';
+import { checkWholeRows } from '../runtime/kinds/check-rows.js';
 
 const ground = campusGround(laidPlans),
   campus = layCountry(ground),
@@ -67,6 +69,10 @@ test('every marked space in the Center car park is available to the cars, clear 
     for (const dx of [-1.275, 1.275])
       for (const dz of [-2.5, 2.5]) assert.ok(insidePolygon(lot, x + dx, z + dz), `off the asphalt at ${x}, ${z}`);
   }
+});
+
+test('the page takes every place that has a name', () => {
+  assert.equal(checkWholeRows('createWorld', 'places', places, PLACE_FIELDS), places);
 });
 
 test('the square lies at nought, the terraces over it, and one stands on the ground at every view', () => {
@@ -217,7 +223,7 @@ test('the ground comes up to the doors of the buildings one walks into', () => {
     for (const door of doors.filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)) {
       const [u, w] = [door.x + door.nx, door.z + door.nz],
         ground = campus.heightAt(at[0] + u * cos + w * sin, at[1] - u * sin + w * cos);
-      if (!leadsOn(plan, [u, w], plans) && Math.abs(ground - y - door.y) > 0.5)
+      if (!leadsOn(plan, [u, w], plans, door.y) && Math.abs(ground - y - door.y) > 0.5)
         off.push(`${name}: ${u.toFixed(1)}, ${w.toFixed(1)}: ${(ground - y - door.y).toFixed(2)}`);
     }
   }

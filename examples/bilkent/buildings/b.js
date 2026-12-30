@@ -4,14 +4,14 @@
  *
  * The plan lies along the house's own walls, `[0, 0]` at the door in the south wall. Its outline is from OpenStreetMap (© OpenStreetMap contributors, ODbL).
  * Known: the outline, the door, the round well with its white parapet and wooden rail, the round white columns, the laboratory behind a glazed wall beside it,
- * the café in the round end, the numbers of the rooms by floors. How the rooms lie, and both stairs, are a guess.
+ * the café in the round end, the numbers of the rooms by floors. How the rooms lie, and the stairs between them, are inferred.
  *
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
-import { atDoor, lounge, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { atDoor, lounge, seatedRound, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
-import { USES, forUse } from '../house-uses.js';
+import { USES } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { COMPUTING, LAW } from '../notices.js';
 
@@ -154,16 +154,113 @@ const ROOMS = { ...USES, classroom: { ...USES.classroom, use: LECTURE, serves: '
   floor = (told, texts = LAW) => storeyRooms(FLOOR, { ...dress(texts), ...told }, { uses: ROOMS, use: 'classroom' });
 const OPEN_WELL = { well: { over: 'well' } };
 
+const UPPER = [
+  ...[[-26.5, 0], [5.5, 0], [16.7, 0], [16.7, -9.7], [8, -9.7], [8, -12.5], [9.9, -12.5], [9.6, -14.1], [9, -18.9], [5.7, -25.4]], // prettier-ignore
+  ...[[0.9, -29.3], [-5.5, -32.3], [-8.8, -32.8], [-10.6, -32.8], [-10.5, -30.9], [-12.3, -30.8], [-12.3, -34.45], [-45.6, -34.45]], // prettier-ignore
+  ...[[-45.5, -27.7], [-49.1, -27.6], [-49.1, -14.8], [-46.1, -14.7], [-46.1, -12.5], [-24.7, -12.5], [-24.7, -9.7], [-26.5, -9.7]], // prettier-ignore
+];
+
+// Only the lowest floor reaches out under the awning. The two glass doors face one another, from the parasols through to the counter.
+const TERRACE = -3.4,
+  GARDEN_FACE = [[9.776, -27.629], [2.247, -33.746]], // prettier-ignore
+  THRESHOLD = [6.012, -30.687],
+  BACK = [3.3, -27.35],
+  TABLE_TOPS = [[6.69, -27.59], [2.79, -30.62]], // prettier-ignore
+  OCHRE = 0xaa632e,
+  GARDEN = {
+    name: 'winterGarden',
+    outline: [UPPER[9], ...GARDEN_FACE, UPPER[10]],
+    serves: 'café',
+    floor: { surface: 'tile', colour: 0xcab89f, wear: 0.42 },
+    wall: { surface: 'stone', colour: TRAVERTINE, dado: { high: 0.78, surface: 'wood', colour: 0x956441 } },
+    lamps: { every: 2.5, power: 0.78, colour: 0xffe3ba },
+    dressing: null,
+    doors: [
+      {
+        at: THRESHOLD,
+        name: 'terrace',
+        wide: 1.2,
+        high: 2.3,
+        leaves: 1,
+        // Seven equal bays leave 65 cm of stone at each acute corner, clear of the side window heads.
+        glazed: { wide: 8.4, high: 2.97, across: 7, up: [0.78, 1.52, 0.67], blind: [0], board: 0x855836, frame: DARK },
+        look: { of: 'iron', color: DARK, panes: true, closer: true },
+      },
+      {
+        at: BACK,
+        name: 'pastryHall',
+        to: 'lowerCafe',
+        wide: 1.15,
+        high: 2.25,
+        // Leave a full pier where the slanting east wall returns behind the glass.
+        glazed: { wide: 3.45, high: 2.8, across: 3, up: [0.9, 1.35, 0.55], blind: [0], board: 0x87522f, frame: 0x4a3427, of: 'wood' },
+        look: { of: 'wood', color: OCHRE, panes: true, handle: 'pull', closer: true },
+      },
+    ],
+    things: [
+      { thing: 'footTable', wide: 0.8, of: 'polished', top: 0xb3aaa0, places: TABLE_TOPS },
+      ...TABLE_TOPS.map((middle, i) =>
+        seatedRound('wovenChair', middle, i ? 3 : 4, 0.82, { chair: { cane: i ? 0xaa702e : 0xb98241, cushion: 0x674563 } }),
+      ),
+      { thing: 'cup', y: 0.74, places: [[6.55, -27.71], [6.84, -27.45], [2.57, -30.51]] }, // prettier-ignore
+      { thing: 'papers', y: 0.74, places: [[2.92, -30.7, 0.6]] },
+      pots([2.86, -32.48, 1], [8.41, -27.96, 2]),
+      { thing: 'doormat', wide: 1.6, deep: 1, places: [[5.48, -30.03, -0.682]] },
+      { thing: 'windowBlind', wide: 3.78, high: 2.1, drawn: 0.36, y: 2.96, places: [[3.83, -32.19, -0.682]] },
+      { thing: 'windowBlind', wide: 3.78, high: 2.1, drawn: 0.22, y: 2.96, places: [[7.83, -28.94, -0.682]] },
+    ],
+  };
+
+// The book room stops at the gallery wall below the laboratory. The stairs are inside the stone hall, leaving the low glass room free.
+const BOOK_CORNER = [-1.5, -30.425],
+  CAFE_STAIR = {
+    area: [4.1, -22.55, 5.94, -16.95],
+    up: '+z',
+    surface: 'granite',
+    colour: 0xab9c85,
+    rail: { filled: false, bars: 5, colour: DARK, hand: OAK },
+  },
+  LOWER_CAFE = {
+    name: 'lowerCafe',
+    outline: [...GROUND.roundEast.slice(1), UPPER[9], UPPER[10], BOOK_CORNER],
+    serves: 'café',
+    wall: { surface: 'paint', colour: 0xeee3cd, dado: { high: 0.92, surface: 'wood', colour: 0x986640 } },
+    floor: { surface: 'tile', colour: 0xd9cdb9, wear: 0.35 },
+    lamps: { every: 2.9, colour: 0xffe8c8, power: 0.85 },
+    doors: [{ to: 'galleryEast', at: [-1.5, -22.62], wide: 1.5, leaves: 2, look: { color: OCHRE, panes: true } }],
+    things: [
+      { thing: 'cakeCounter', wide: 1.8, places: [[0, -26.77, Math.PI / 2]] },
+      { thing: 'coffeeCounter', wide: 1.8, places: [[0, -24.92, Math.PI / 2]] },
+      { thing: 'menuBoard', y: 1.93, places: [[-1.38, -25.8, Math.PI / 2]] },
+      { thing: 'drinksCabinet', places: [[-0.91, -28.4, Math.PI / 2]] },
+      { thing: 'tubeTable', wide: 2.3, deep: 0.82, top: { color: 0xcbad83 }, places: [[1.28, -20.45], [1.28, -17.48], [1.28, -14.52]] }, // prettier-ignore
+      {
+        thing: 'shellChair',
+        shell: 0xf2f1ec,
+        places: [-20.45, -17.48, -14.52].flatMap(z =>
+          [0.54, 1.28, 2.02].flatMap(x => [
+            [x, z - 0.77, 0],
+            [x, z + 0.77, Math.PI],
+          ]),
+        ),
+      },
+      { thing: 'cup', y: 0.74, places: [[0.6, -20.27], [0.76, -17.68], [1.17, -14.74], [2.09, -14.36]] }, // prettier-ignore
+      { thing: 'openBook', y: 0.74, places: [[1.42, -17.37, 0.04]] },
+      { thing: 'sortingBins', places: [[7.9, -13.04, Math.PI]] },
+      pots([8.28, -17.1, 0], [-0.93, -13.1, 2]),
+    ],
+  };
+
+const BAYS = [[9.5, -16.5], [7.4, -22.2], BACK, [-2.3, -30.8], [-7.2, -32.6]], // prettier-ignore
+  OLIVE = { surface: 'render', colour: 0x999481, wear: 0.24 },
+  RIBBON = { band: true, every: 1.18, group: 1, sill: 0.8, head: 2.97, panes: [1, 1], frame: DARK };
+
 /** The house as `readBuilding` takes it: a cellar and four storeys, whole inside. */
 export default {
   name: 'Hukuk Fakültesi (B)',
   ...{ at: [-78.2, 53.1], y: 2, turn: -0.056 },
   cellars: 1,
-  outline: [
-    ...[[-26.5, 0], [5.5, 0], [16.7, 0], [16.7, -9.7], [8, -9.7], [8, -12.5], [9.9, -12.5], [9.6, -14.1], [9, -18.9], [5.7, -25.4]], // prettier-ignore
-    ...[[0.9, -29.3], [-5.5, -32.3], [-8.8, -32.8], [-10.6, -32.8], [-10.5, -30.9], [-12.3, -30.8], [-12.3, -34.45], [-45.6, -34.45]], // prettier-ignore
-    ...[[-45.5, -27.7], [-49.1, -27.6], [-49.1, -14.8], [-46.1, -14.7], [-46.1, -12.5], [-24.7, -12.5], [-24.7, -9.7], [-26.5, -9.7]], // prettier-ignore
-  ],
+  outline: [...UPPER.slice(0, 10), ...GARDEN_FACE, ...UPPER.slice(10)],
   style: {
     ...dressedAs(LAW, ['book', 'openBook', 'wonCup', 'books', 'scroll']),
     wall: {
@@ -185,23 +282,58 @@ export default {
     piers: { every: 4.7, width: 0.9, out: 0.12, surface: 'stone', colour: TRAVERTINE },
     crown: { kind: 'parapet', high: 0.7, surface: 'stone', colour: TRAVERTINE },
   },
-  // the half round: tall windows between flat piers
-  fronts: [[9.5, -16.5], [7.4, -22.2], [3.3, -27.4], [-2.3, -30.8], [-7.2, -32.6]].map(near => ({ near, windows: { every: 1.9, width: 1.1, sill: 0.5, head: 2.9, panes: [1, 3], frame: DARK }, piers: { every: 1.9, width: 0.5, out: 0.1, surface: 'render', colour: RENDER } })), // prettier-ignore
+  // Square windows in pale stone below three tiers of tall recessed bays.
+  fronts: [
+    ...BAYS.map(near => ({
+      near,
+      storeys: [1],
+      wall: SMOOTH,
+      windows: { every: 3.7, group: 1, width: 1.36, sill: 1.45, head: 2.86, panes: [1, 1], frame: DARK },
+      piers: { every: 3.7, width: 0.92, out: 0.26, ...SMOOTH },
+    })),
+    ...BAYS.map(near => ({
+      near,
+      storeys: [2, 3, 4],
+      wall: OLIVE,
+      windows: { every: 1.84, group: 1, width: 1.22, sill: 0.34, head: 3.16, panes: [1, 3], frame: DARK, sunk: 0.26 },
+      piers: { every: 1.84, width: 0.46, out: 0.09, ...OLIVE },
+    })),
+    ...[[7.74, -26.51], [1.57, -31.52], THRESHOLD].map(near => ({
+      near,
+      wall: SMOOTH,
+      windows: near === THRESHOLD ? null : RIBBON,
+      piers: null,
+      crown: null,
+      margin: 0.65,
+    })),
+  ],
   // of steel, in a surround of oak, beside the round well
   lifts: [{ area: [-14.5, -22, -12.3, -19.8], door: '+x', look: { case: { of: 'wood', color: OAK, trim: 0.12 } } }],
   storeys: [
     {
-      ...{ height: 3.4, stairs: STAIRS, front: { wall: SMOOTH, windows: { group: 2, sill: 1.6, head: 2.6, panes: [1, 1] } } },
+      ...{
+        height: -TERRACE,
+        stairs: [...STAIRS, CAFE_STAIR],
+        front: { wall: SMOOTH, windows: { group: 2, sill: 1.6, head: 2.6, panes: [1, 1] } },
+      },
       rooms: floor({
         north: ['B10', 'B11', ['archive', 'store'], ['plant', 'plant']],
         south: [['women', 'washroom'], ['men', 'washroom'], ['storeC', 'store']], // prettier-ignore
         arm: [['storeD', 'store'], ['boilers', 'plant']], // prettier-ignore
         armEast: [['storeF', 'store', 0.87]],
-        roundNorth: { name: 'lawBooks', use: BOOKS, serves: 'library', doors: ['galleryWest'], sign: 'HUKUK KİTAPLIĞI' },
-        roundEast: { name: 'storeG', ...forUse('store'), doors: ['galleryEast'] },
+        roundNorth: {
+          outline: [GROUND.roundNorth[0], GROUND.galleryEast[0], BOOK_CORNER, ...GROUND.roundNorth.slice(4)],
+          name: 'lawBooks',
+          use: BOOKS,
+          serves: 'library',
+          doors: ['galleryWest'],
+          sign: 'HUKUK KİTAPLIĞI',
+        },
+        roundEast: [LOWER_CAFE, GARDEN],
       }),
     },
     {
+      outline: UPPER,
       ...{ height: 3.6, stairs: STAIRS, front: { wall: SMOOTH, windows: { group: 2, sill: 0.9, head: 2.4, panes: [1, 1] } } },
       rooms: floor({
         north: ['Z01', 'Z02', 'Z03', 'Z04'],
@@ -229,6 +361,7 @@ export default {
       }),
     },
     {
+      outline: UPPER,
       ...{ height: 3.6, stairs: STAIRS, front: { windows: { head: 3.58 } } }, // with those above it, windows two storeys high
       rooms: floor({
         ...OPEN_WELL,
@@ -241,6 +374,7 @@ export default {
       }),
     },
     {
+      outline: UPPER,
       ...{ height: 3.6, stairs: STAIRS, front: { windows: { sill: 0.02 } } },
       rooms: floor({
         ...OPEN_WELL,
@@ -253,6 +387,7 @@ export default {
       }),
     },
     {
+      outline: UPPER,
       height: 3.6,
       rooms: floor(
         {
@@ -290,16 +425,16 @@ export default {
 };
 
 // The café's tables at the foot of the half round.
-const TERRACE = -2.1; // metres its paving lies over the ground floor
-const TABLES = terrace([[4, -33.6], [9.1, -29.8], [6, -36], [8.7, -34.2], [11, -32.2]], { y: TERRACE, color: 0x8a6a48, cloth: [0xe9e2d2, 0x5c2f2c] }); // prettier-ignore
-
+const WHITE = terrace([[5.15, -33.9], [9.32, -30.48], [7.56, -36.39]], { y: TERRACE, color: 0x906942, cloth: [0xe9e4da] }); // prettier-ignore
+const RED = terrace([[11.23, -33.49]], { y: TERRACE, color: 0x845c38, cloth: [0xa33732] });
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
   services: { pipes: 14, boxes: 0.05, colour: 0x6d4148, seed: 3 },
-  parasols: [TABLES.parasols],
+  parasols: [WHITE.parasols, RED.parasols],
   things: [
-    ...TABLES.things,
+    ...WHITE.things,
+    ...RED.things,
     ...atDoor([0, 0.02, 0], { bins: 3.4 }),
     // fields of nine small holes on the piers of the front to the road
     {
@@ -315,20 +450,14 @@ export const around = {
       y: 7.9,
       places: Array.from({ length: 6 }, (_, i) => [-40.84 + i * 4.757, -34.62, Math.PI]),
     },
-    // the café's winter garden at the foot of the half round, its roof an awning; it stands on the land, lower than the floor within
-    { thing: 'domeAwning', wide: 9.2, deep: 3.5, high: 2.6, rise: 0.7, color: 0x5c2f2c, y: -2, places: [[3.3, -27.4, 2.5]] },
-    {
-      thing: 'glazedEntrance',
-      front: { wide: 9, high: 2.6, across: 7, up: [2.2, 0.4], doors: [{ column: 3, columns: 1, high: 2.2, leaves: 1 }] },
-      color: 0x4a4038,
-      y: -2,
-      places: [[5.2, -30, 2.5]],
-    },
-    { thing: 'glazedEntrance', front: { wide: 3.2, high: 2.6, across: 3, up: [2.2, 0.4], doors: [] }, color: 0x4a4038, y: -2, places: [[7.78, -26.05, 0.93], [0.74, -31.31, -2.21]] }, // prettier-ignore
+    // The curved cloth lies over the garden roof and turns down beyond the frame.
+    { thing: 'domeAwning', wide: 10, deep: 4.72, high: 3, rise: 0.74, color: 0x744347, y: TERRACE, places: [[...BACK, 2.4593]] },
     { thing: 'wallName', letters: { text: 'B', high: 0.6, out: 0.05, color: 0x4a4642 }, y: 2.8, places: [[-2.2, 0.02, 0]] },
   ],
   // the paving under the parasols, from the winter garden out
-  aprons: [{ outline: [[9.1, -27.4], [1.7, -33], [5.9, -38.6], [13.3, -33]], y: TERRACE }], // prettier-ignore
+  aprons: [{ outline: [[10.35, -26.52], [1.04, -34.08], [6.15, -40.37], [15.46, -32.8]], y: TERRACE, surface: 'granite', colour: 0xb6a89e, wear: 0.54, edge: { width: 0.18, colour: 0xd8cbbc } }], // prettier-ignore
+  // The walk skirts the top of the lawn and widens into the square.
+  ways: [{ line: [[10.68, -36.41], [12.39, -38.03], [14.43, -39.11], [16.52, -39.49], [22.76, -39.84]], width: 2.25, surface: 'granite', colour: 0xb6a89e, wear: 0.55 }], // prettier-ignore
   flights: [{ from: [0, 1.9], to: [0, 0.9], y0: -0.48, y1: 0, width: 3.4, steps: 3, colour: 0xa39d92, rail: { at: [0, 1] } }], // prettier-ignore
 };
 
@@ -352,9 +481,10 @@ export const people = [
   { use: 'stair', does: 'walk', many: 8, hours: CHANGES },
   { rooms: ['galleryWest', 'galleryEast'], use: 'rail', does: 'talk', many: 4, hours: DAY },
   { rooms: ['practiceCourt'], does: 'argue', many: 7, hours: [[17.5, 19.5]] },
+  { rooms: ['winterGarden'], use: 'wovenChair', does: 'sit', with: ['coffee', 'phone'], share: 0.7, hours: DAY },
   { rooms: ['lawBooks'], use: 'shellChair', does: 'read', share: 0.4, hours: [...DAY, ...EVENING] },
-  { rooms: ['cafe'], use: 'shellChair', does: 'sit', with: ['coffee', 'phone', 'laptop'], share: 0.45, hours: DAY },
-  { rooms: ['cafe'], use: 'coffeeCounter', does: 'serve', many: 2, hours: DAY },
+  { rooms: ['cafe', 'lowerCafe'], use: 'shellChair', does: 'sit', with: ['coffee', 'phone', 'laptop'], share: 0.45, hours: DAY },
+  { rooms: ['cafe', 'lowerCafe'], use: 'coffeeCounter', does: 'serve', many: 2, hours: DAY },
   { use: 'beamSeats', does: 'sit', with: ['book', 'phone'], share: 0.4, hours: DAY },
   { use: 'swivelChair', does: 'write', share: 0.55, hours: OFFICE },
   { use: 'computerPlace', does: 'type', share: 0.6, hours: DAY },
@@ -371,6 +501,6 @@ export const views = [
   { name: 'classroom', eye: [-29.7, 1.7, -25.6], look: [-36, 1.2, -33], fov: 68 },
   { name: 'cafe', eye: [0.8, 1.7, -21.2], look: [6, 1.1, -14], fov: 68 },
   { name: 'court', eye: [4.2, 5.3, -25.5], look: [-9, 4.6, -29], fov: 68 },
-  { name: 'books', eye: [3.8, -1.7, -25.7], look: [-9, -2.3, -29.5], fov: 68 },
+  { name: 'books', eye: [-2.2, -1.7, -25.7], look: [-9, -2.3, -29.5], fov: 68 },
   { name: 'laboratory', eye: [4.2, 1.7, -25.5], look: [-8, 1.2, -29], fov: 68 },
 ];

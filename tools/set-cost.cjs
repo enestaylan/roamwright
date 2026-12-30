@@ -187,7 +187,9 @@ function formatSetCompareReport(results, options = {}) {
       refRows = ref.flat();
     const said = { newly: [], undecided: [], unwarmed: [] };
     const tell = line => lines.push(line);
-    for (const id of [...new Set(cand.map(r => r.id))].sort()) {
+    // The undecided sets are raised again in this order. A dependent raised first
+    // would build its prerequisite too, leaving no separate reading for it.
+    for (const id of new Set(cand.map(r => r.id))) {
       const mine = cand.filter(r => r.id === id),
         theirs = refRows.filter(r => r.id === id);
       const spans = `${mine.map(r => r.ms).join(', ')} ms, on the reference ${theirs.map(r => r.ms).join(', ') || 'no such set'}${theirs.length ? ' ms' : ''}`;

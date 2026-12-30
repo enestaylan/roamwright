@@ -175,11 +175,11 @@ export function roofPots(work, pick) {
       out = (share(pick, i + 7) - 0.5) * 0.4,
       tall = size * (1.6 + 2.6 * share(pick, i + 3));
     walls.use(SURFACE.paint, some(TINS, pick, i), 0.6, dress.seed);
-    walls.drum([u, 0, out], size * 1.7, [size * 0.8, size], sides);
+    walls.drum([u, 0, out], size * 1.7, [size * 0.8, size], { sides });
     walls.use(SURFACE.grass, some(LEAVES, pick, i), 0.2, dress.seed);
-    walls.drum([u, size * 1.6, out], tall * 0.5, [size * 0.7, size * 1.7], sides, false);
+    walls.drum([u, size * 1.6, out], tall * 0.5, [size * 0.7, size * 1.7], { sides, capped: false });
     if (share(pick, i + 13) < 0.4) walls.use(SURFACE.grass, some(BLOOMS, pick, i), 0.1, dress.seed);
-    walls.drum([u, size * 1.6 + tall * 0.5, out], tall * 0.5, [size * 1.7, size * 0.5], sides);
+    walls.drum([u, size * 1.6 + tall * 0.5, out], tall * 0.5, [size * 1.7, size * 0.5], { sides });
   }
 }
 

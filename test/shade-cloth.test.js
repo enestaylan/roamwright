@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CityFaces } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { AWNING_KINDS, buildAwning } from '../geometry/towns/city-awning.js';
 import { buildParasol } from '../geometry/towns/parasol.js';
 
@@ -43,12 +43,43 @@ test('the cloth of an awning has the pattern asked for', () => {
     const { paint, kind } = awning(1, { pattern, edge: 'straight' }),
       count = {};
     for (let i = 0; i < kind.length; i += 16)
-      if (kind[i] === 21) count[paint[i] > 150 ? 'other' : 'own'] = (count[paint[i] > 150 ? 'other' : 'own'] ?? 0) + 1;
+      if (kind[i] % SURFACES === 21) count[paint[i] > 150 ? 'other' : 'own'] = (count[paint[i] > 150 ? 'other' : 'own'] ?? 0) + 1;
     return count;
   };
   assert.equal(colours('plain').other, undefined);
   assert.equal(colours('striped').other, colours('striped').own);
   assert.ok(colours('edged').other < colours('edged').own);
+});
+
+test('a tent stands on a leg at each corner and has nothing in its middle', () => {
+  const { position } = parasol({ sides: 4, reach: 2.1, height: 2.2, legs: true }),
+    feet = new Set();
+  for (let i = 0; i < position.length; i += 3) {
+    const [x, y, z] = position.slice(i, i + 3);
+    if (y < 1.5) feet.add([Math.sign(x), Math.sign(z)].join());
+    if (y < 1.5) assert.ok(Math.hypot(x, z) > 1.95 && Math.hypot(x, z) < 2.17);
+  }
+  assert.equal(feet.size, 4);
+});
+
+test('what is lettered on a parasol lies on its hem, on every side', () => {
+  const o = { sides: 4, reach: 2, height: 2.3, hem: 0.24, turn: 0.4 },
+    [bare, lettered] = [parasol(o), parasol({ ...o, hemColour: [0, 0.1, 0], words: { text: 'CAFE' } })],
+    written = lettered.faces - bare.faces,
+    off = 2 * Math.SQRT1_2 + 0.006;
+  assert.ok(written > 0 && written % 4 === 0);
+  let found = 0;
+  for (let i = 0; i < lettered.faces; i++) {
+    const at = [0, 1, 2, 3].map(k => [...lettered.position.slice((i * 4 + k) * 3, (i * 4 + k) * 3 + 3)]),
+      [cos, sin] = [Math.cos(0.4), Math.sin(0.4)];
+    if (lettered.kind[i * 16] % SURFACES !== SURFACE.paint) continue;
+    found++;
+    for (const [x, y, z] of at) {
+      assert.ok(y > 2.06 && y < 2.3);
+      assert.ok(Math.abs(Math.max(Math.abs(x * cos + z * sin), Math.abs(z * cos - x * sin)) - off) < 1e-3);
+    }
+  }
+  assert.equal(found, written);
 });
 
 test('a parasol is as wide and as high as asked, sinks together when folded, and tips over its joint', () => {

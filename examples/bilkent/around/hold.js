@@ -3,6 +3,7 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { ESTATES } from '../estates/extent.js';
 import { borderBeside } from 'roamwright/motion/visitor/soft-border.js';
 
 /** The oblong the campus's own data fills, where the far land and its haze end and how far one sees, all in metres from the square, and the colour in which both lands meet. */
@@ -14,8 +15,9 @@ export const COUNTRY = Object.freeze({
   sees: 13000, // metres, by a clear summer's day
 });
 
-// Where one may go as one likes: the campus, the shops with the hotel before its gate, the mosque.
+// Where one may go as one likes: the campus, the shops with the hotel before its gate, the mosque, the sports club and the estates.
 const PLACES = [
+    '1030,-1640 1130,-1760 1220,-1720 1300,-1450 1250,-1330 1160,-1330',
     '-400,-300 -290,-510 0,-690 180,-880 250,-1090 290,-1080 260,-700 560,-620 530,0 420,300 70,640 -220,690 -527,719 -554,458 -400,330 -480,-50',
     '390,-1360 640,-1450 925,-1580 925,-1750 660,-1760 390,-1640',
     '990,-1865 1060,-1865 1060,-1770 990,-1770',
@@ -29,7 +31,7 @@ const PLACES = [
 
 /** The end of it for whoever walks or flies: a hundred metres past the last place one may visit, and before it one slackens, so that nobody runs against it. */
 export const BORDER = {
-  border: borderBeside({ lines: WAYS.map(readMapLine), outlines: PLACES.map(readMapLine), reach: 100 }),
+  border: borderBeside({ lines: WAYS.map(readMapLine), outlines: [...PLACES.map(readMapLine), ESTATES], reach: 100 }),
   softBorder: 45,
 };
 

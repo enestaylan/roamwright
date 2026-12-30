@@ -8,7 +8,8 @@
 
 import { SIDE } from '../builder/city-surface.js';
 
-const BORDER = { broad: 0.16, out: 0.05 }; // metres: the stone round a window
+/** The stone round a window: how `broad` it is and how far `out` it stands, metres. */
+export const BORDER = Object.freeze({ broad: 0.16, out: 0.05 });
 const KEYSTONE = { half: 0.1, high: 0.3, out: 0.09 };
 const STEPS = { near: 8, plain: 4 }; // straight pieces of a round head
 

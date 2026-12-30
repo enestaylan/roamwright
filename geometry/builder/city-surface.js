@@ -21,9 +21,26 @@
 import { roomier } from '../../math/numbers/array-room.js';
 import { indexQuadParts } from '../meshes/quad-parts.js';
 import { boxOf, sphereOf } from '../meshes/geometry-view.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { wornSides } from '../meshes/worn-sides.js';
 
 /** The seed of `metal` that is under gloss paint, as lamp posts and railings are: black that still has the sky on it. */
 export const GLOSS = 254;
+
+/** The seeds of `precast` that lay it as planks of granite (`plankSeed`): from the `first` on, with up to `most` bars in a hundred. */
+export const PLANKS = Object.freeze({ first: 100, most: 60 });
+
+/**
+ * The seed that lays `precast` as long thin planks of sawn granite, among them bars of dark basalt and of white stone, as the squares of new campuses have them. Metres along
+ * run across the planks, which are 0.3 m broad and about 1.2 m long.
+ *
+ * @param {object} [o]
+ * @param {number} [o.strewn=0.3] How much of it is bars, two thirds of them dark, 0 to 0.6.
+ * @param {boolean} [o.seams=false] Whether an open seam runs through all strips every 2.4 m; without, no two strips begin at one place.
+ * @returns {number} For `faces.use('precast', ...)` or the `seed` of an area laid (`GROUND_FIELDS`).
+ */
+export const plankSeed = ({ strewn = 0.3, seams = false } = {}) =>
+  PLANKS.first + Math.round(Math.min(PLANKS.most, Math.max(0, strewn * 100))) + (seams ? PLANKS.most + 1 : 0);
 
 /** What a face can be made of, as the number its corners carry; `rendering/towns/city-material.js` draws each. */
 export const SURFACE = Object.freeze({
@@ -34,7 +51,7 @@ export const SURFACE = Object.freeze({
   render: 4,
   metal: 5,
   asphalt: 6,
-  flags: 7, // slabs of stone in rows; square tiles with seed 3 or 4, mixed grey slabs with 5, paired light and dark half-metre squares with 6; from a seed of ten on square ones, as many centimetres a side, a floor's stoneware in dark joints
+  flags: 7, // slabs of stone in rows; square tiles with seed 3 or 4, mixed grey slabs with 5, paired light and dark half-metre squares with 6; from a seed of ten on square ones, as many centimetres a side, a floor's stoneware in dark joints. Damp, worn joints gather moss
   setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 8 (`SETT_FANS`)
   granite: 9,
   marking: 10, // paint on a road; its seed says how bright the road under it is (`markSeed`)
@@ -53,7 +70,7 @@ export const SURFACE = Object.freeze({
   steel: 23, // bright sheet that has been rubbed one way: a counter, a flue, a can; dull and dented as it wears
   pantiles: 24, // a sloping roof's hollow tiles: metres along are along its eaves, metres up run up its slope
   rubble: 25, // stones as they came from the hill, no two of one size, in wide joints of lime: old towers, terraces, a town's old wall
-  precast: 26, // long cast slabs side by side in strips, each strip begun elsewhere, some darker, some with a coin of steel in them; a square's paving
+  precast: 26, // long cast slabs side by side in strips, each strip begun elsewhere, some darker, some with a coin of steel in them; a square's paving. With a seed of `plankSeed` planks of sawn granite with bars strewn in
   grate: 27, // a grid of flat steel bars over a shaft: metres along run along its bars
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
@@ -61,8 +78,9 @@ export const SURFACE = Object.freeze({
   veneer: 31, // sheets of thin wood on board, varnished: wainscots, cupboards, doors; metres up run along its grain
   travertine: 32, // sawn slabs in courses, hardly a shade between them, the stone's level beds and pits in each; on a floor the same slabs, larger
   tactile: 33, // 30 cm paving with warning studs, or with seed many ribs running along the walk
+  seamed: 35, // sheet metal in long trays with standing seams between them, or boards with a groove: metres along run across them; its seed is a tray's breadth in centimetres, fifty where it is under ten
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
-  cladding: 34, // thin slabs of stone or cast panels hung before a wall; its seed is the size of one (`slabSeed`)
+  cladding: 36, // thin slabs of stone or cast panels hung before a wall; its seed is the size of one (`slabSeed`)
 });
 
 const SLAB_UNIT = 0.3; // metres
@@ -80,13 +98,38 @@ export function slabSeed(size) {
 }
 
 /**
- * The seed of a stuff told in words: of `cladding` it is the size of its slabs, which it must have, of anything else what it was given.
+ * The seed of a stuff told in words: of `cladding` it is the size of its slabs, which it must have, of tile the width of one tile, of anything else what it was given.
  *
- * @param {{ surface?: string, slab?: number[] | null }} stuff Its name in {@link SURFACE}, and `[wide, high]` of its slabs, 1.2 by 0.6 metres unless told.
+ * @param {{ surface?: string, slab?: number[] | null, tile?: number }} stuff Its name in {@link SURFACE}, and `[wide, high]` of its slabs, 1.2 by 0.6 metres unless told, or the side of a tile in metres.
  * @param {number} [seed=0] 0 to 255.
  * @returns {number} 0 to 255.
  */
-export const stuffSeed = ({ surface, slab }, seed = 0) => (surface === 'cladding' ? slabSeed(slab ?? [1.2, 0.6]) : seed);
+export const stuffSeed = ({ surface, slab, tile }, seed = 0) =>
+  surface === 'tile' ? tileSeed(tile) : surface === 'cladding' ? slabSeed(slab ?? [1.2, 0.6]) : seed;
+/** A solid corner carries its surface in six bits and its two worn sides (`wornSides`) in the remaining bits. */
+export const SURFACES = 64;
+
+/**
+ * Metres that the edge of each surface, by its number, is worn round by when it is neither new nor ruined; none where nothing has an edge to wear, as
+ * a painted line or a lawn.
+ */
+export const WORN_BY = Object.freeze(
+  Object.entries({
+    ...{ paint: 0.004, metal: 0.003, steel: 0.003, chequer: 0.003, panel: 0.004, tile: 0.003, wood: 0.005, slate: 0.005, cloth: 0.006 },
+    ...{
+      brick: 0.007,
+      pantiles: 0.008,
+      precast: 0.01,
+      concrete: 0.012,
+      flags: 0.012,
+      render: 0.013,
+      stone: 0.014,
+      travertine: 0.014,
+      setts: 0.014,
+    },
+    ...{ granite: 0.016, quay: 0.022, rubble: 0.026 },
+  }).reduce((all, [name, metres]) => all.with(SURFACE[name], metres), new Array(SURFACES).fill(0)),
+);
 
 /**
  * What lies behind a pane, as the number its corners carry; `rendering/towns/city-glass.js` draws each. A `hall` is full of light all evening, as a
@@ -116,6 +159,15 @@ export const SIDE = Object.freeze({ front: 1, back: 2, left: 4, right: 8, top: 1
 const FIRST_FACES = 128;
 const CORNERS = 4;
 const DRIP_FADES = 2.2; // metres under a ledge over which the dirt washed off it fades out
+
+/**
+ * On tiled faces the material reads the seed as a length. Keep the joints at the same spacing round corners.
+ * @param {number} [tile=0.1] Side of a square tile, metres.
+ * @returns {number} Centimetres in one byte, as `faces.use(SURFACE.tile, colour, wear, tileSeed(0.15))` takes them.
+ */
+export function tileSeed(tile = 0.1) {
+  return Math.max(2, Math.min(255, Math.round(tile * 100)));
+}
 
 /** Seeds of `grass` with fallen `leaves` or paired pine `needles`. They lie in drifts and thin out where feet pass. */
 export const GRASS_LITTER = Object.freeze({ leaves: 251, needles: 252 });
@@ -152,8 +204,14 @@ const share = value => Math.max(0, Math.min(255, Math.round(value * 255)));
  * `out` metres out of it. Set the frame ({@link CityFaces.place}), then what the faces are made of ({@link CityFaces.use}), then add.
  */
 export class CityFaces {
-  /** Begins empty, its frame at the origin and looking along +z. */
-  constructor() {
+  /**
+   * Begins empty, its frame at the origin and looking along +z.
+   *
+   * @param {object} [o]
+   * @param {boolean} [o.panes=false] Its faces are panes of glass, which say {@link ROOM} in place of a surface and have no edges to wear.
+   */
+  constructor({ panes = false } = {}) {
+    this.panes = panes;
     this.faces = 0;
     this.position = new Float32Array(FIRST_FACES * CORNERS * 3);
     this.normal = new Int8Array(FIRST_FACES * CORNERS * 4);
@@ -452,16 +510,18 @@ export class CityFaces {
    * @param {number[]} foot `[u, v, out]` of its middle.
    * @param {number} height Metres.
    * @param {number[]} radii At its foot and its top, metres.
-   * @param {number} [sides=8] How many faces go round it.
-   * @param {boolean} [capped=true] Whether it is closed on top (with a cone of flat faces to its middle).
+   * @param {object} [o]
+   * @param {number} [o.sides] How many faces go round it: as many as it needs to look round from near ({@link geometry/meshes/round-sides!sidesFor | sidesFor}), if not given.
+   * @param {boolean} [o.capped=true] Whether it is closed on top (with a cone of flat faces to its middle).
    */
-  drum([u, v, out], height, [low, high], sides = 8, capped = true) {
+  drum([u, v, out], height, [low, high], { sides = sidesFor(Math.max(low, high)), capped = true } = {}) {
     for (let i = 0; i < sides; i++) {
       const from = (i / sides) * Math.PI * 2,
         to = ((i + 1) / sides) * Math.PI * 2,
         at = (angle, radius, up) => [u + Math.sin(angle) * radius, up, out + Math.cos(angle) * radius],
         round = low * from,
-        next = low * to;
+        next = low * to,
+        look = angle => [Math.sin(angle) * height, low - high, Math.cos(angle) * height]; // lit as one round thing
       this.face(
         [at(from, low, v), at(to, low, v), at(from, high, v + height), at(to, high, v + height)],
         [
@@ -470,6 +530,7 @@ export class CityFaces {
           [round, height],
           [next, height],
         ],
+        [look(from), look(to), look(from), look(to)],
       );
       if (capped && high > 0.01)
         this.face([at(from, high, v + height), at(to, high, v + height), [u, v + height, out], [u, v + height, out]]);
@@ -482,11 +543,11 @@ export class CityFaces {
    * @param {number[]} foot `[u, v, out]`: the middle, from which the profile's heights are counted.
    * @param {number[][]} profile From its foot to its top, `[radius, height]` in metres.
    * @param {object} [o]
-   * @param {number} [o.sides=16] How many faces go round the whole of it.
+   * @param {number} [o.sides] How many faces go round the whole of it; as {@link CityFaces.drum}'s.
    * @param {number[]} [o.arc=[0, 1]] The part of a turn it has; 0 looks out of the wall, a quarter along it.
    * @param {(turn: number, at: number) => number} [o.drip] How dirty it is at a share of the turn and a point of the profile, 0 to 1: under a sill, a spout.
    */
-  turned([u, v, out], profile, { sides = 16, arc = [0, 1], drip = null } = {}) {
+  turned([u, v, out], profile, { sides = sidesFor(Math.max(...profile.map(([radius]) => radius))), arc = [0, 1], drip = null } = {}) {
     const { ax, az, nx, nz } = this.frame,
       count = Math.max(1, Math.round(sides * (arc[1] - arc[0]))),
       widest = Math.max(...profile.map(([radius]) => radius)),
@@ -552,21 +613,29 @@ export class CityFaces {
    * What was collected, as arrays that fit, with the sphere and the box round them.
    *
    * @returns {{ position: Float32Array, normal: Int8Array, paint: Uint8Array, along: Float32Array, kind: Uint8Array,
-   *   sphere: number[], box: number[], faces: number }} Four corners to a face; the sphere is `[x, y, z, radius]`, the box as `boxOf` gives it.
+   *   sphere: number[], box: number[], faces: number, panes: boolean }} Four corners to a face; the sphere is `[x, y, z, radius]`, the box as `boxOf` gives it.
+   *   Panes use the whole kind byte for the room or distant front. Solids share it with the worn sides.
    */
   parts() {
     const corners = this.faces * CORNERS,
       position = this.position.slice(0, corners * 3),
-      box = boxOf(position);
+      box = boxOf(position),
+      normal = this.normal.slice(0, corners * 4),
+      kind = this.kind.slice(0, corners * 4);
+    if (!this.panes) {
+      const sides = wornSides(position, this.faces, { normal, takes: face => WORN_BY[kind[face * CORNERS * 4]] > 0 });
+      sides.forEach((mark, corner) => (kind[corner * 4] += mark * SURFACES));
+    }
     return {
       position,
-      normal: this.normal.slice(0, corners * 4),
+      normal,
       paint: this.paint.slice(0, corners * 4),
       along: this.along.slice(0, corners * 2),
-      kind: this.kind.slice(0, corners * 4),
+      kind,
       sphere: sphereOf(position, box),
       box,
       faces: this.faces,
+      panes: this.panes,
     };
   }
 }
@@ -579,15 +648,18 @@ const PER_FACE = { position: 12, normal: 16, paint: 16, along: 8, kind: 16 };
  *
  * @param {ReturnType<CityFaces['parts']>} parts The faces.
  * @param {number[]} kinds Numbers of `SURFACE`, or of `ROOM` for panes.
- * @returns {ReturnType<CityFaces['parts']>[]} `[those, the others]`, each with the sphere of all; `parts` itself where all are of one side.
+ * @returns {ReturnType<CityFaces['parts']>[]} `[those, the others]`, each with the sphere and box of all; `parts` itself where all are of one side.
  */
 export function facesApart(parts, kinds) {
-  const isAsked = Array.from({ length: parts.faces }, (_, i) => kinds.includes(parts.kind[i * PER_FACE.kind])),
+  const isAsked = Array.from({ length: parts.faces }, (_, i) => {
+      const kind = parts.kind[i * PER_FACE.kind];
+      return kinds.includes(parts.panes ? kind : kind % SURFACES);
+    }),
     asked = isAsked.filter(Boolean).length;
   return [true, false].map(side => {
     const faces = side ? asked : parts.faces - asked;
     if (faces === parts.faces) return parts;
-    const taken = { sphere: parts.sphere, faces };
+    const taken = { sphere: parts.sphere, box: parts.box, faces, panes: parts.panes };
     for (const [name, size] of Object.entries(PER_FACE)) {
       const to = (taken[name] = new parts[name].constructor(faces * size));
       let at = 0;

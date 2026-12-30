@@ -74,6 +74,26 @@ staff.update(1 / 60, 12); // each frame, at noon
 
 **Gives back:** One of the `movers` of `standWorldPeople`, as `createPlacePeople` is.
 
+## A guide with a group of visitors who go from sight to sight
+
+`createGuidedGroup` of `motion/towns/guided-group.js` ([Groups and places](place.md)). A guide who shows a place to a small group: they stand in a bow before the guide and listen, look up at what is shown, take a picture of it, and go on behind the guide, in ones and twos, to the next stop. Each has a pace and a place of their own; whoever goes first goes through to the far side of the bow. One of the movers of a world's people, as `createPlacePeople` is.
+
+```js
+import { createGuidedGroup } from 'roamwright/motion/towns/guided-group.js';
+
+const tour = createGuidedGroup({
+  ways: [{ line: [[0, 0], [30, 0], [30, 24]], width: 4 }],
+  stops: [{ x: 0, z: 4, yaw: Math.PI }, { x: 34, z: 24, yaw: -Math.PI / 2 }], // where the guide stands, and the way the guide looks
+  guide: 'steward',
+  count: 7,
+  heightAt: () => 0,
+  hours: [[9.9, 0], [10, 1], [16, 1], [16.1, 0]],
+});
+tour.update(1 / 60, 11); // each frame, at eleven
+```
+
+**Gives back:** `figures`, the guide's first; `told` the number of the stop they are at or going to. **Shown by:** [bilkent/life/tour.js](../../examples/bilkent/life/tour.js).
+
 ## A place that is busy at the change of a lesson, at noon and when offices close
 
 `shareAt` of `motion/towns/place-hours.js` ([Parts](part.md)). The hours a place keeps: how much of something there is by the clock, as a table of hours and shares, and such a table for a place that is run by a timetable of lessons or shifts, whose ways fill when one ends and the next begins.
@@ -414,6 +434,18 @@ const walk = { width: 2 },
 
 **Gives back:** The ways, those that meet joined. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
+## People sitting together at tables or standing in groups by a display
+
+`atChairs` of `motion/towns/chair-parties.js` ([Groups and places](place.md)). Seat people on furniture in a room or on a terrace. Use `placesOf` for the same turn and translation on nearby obstacles. For fitted rooms, `seatParties` groups neighbours and `seatedAt` places each group in the world.
+
+```js
+import { atChairs } from 'roamwright/motion/towns/chair-parties.js';
+
+const stays = atChairs([{ places: [[0, 0, 0], [0, 1.5, Math.PI]] }], { table: 0.75 });
+```
+
+**Gives back:** The outdoor crowd's `stays`, in the world. **Shown by:** [bilkent/library.js](../../examples/bilkent/library.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+
 ## People who go round posts, walls, rails and benches
 
 `blocksOf` of `motion/towns/foot-blocks.js` ([Parts](part.md)). What bars people's way, as the round `blocks` that ways on foot are laid round (foot-net.js): posts, walls and rails told as the prisms of a house or of what stands round it, and as the boxes of a flight's rails.
@@ -501,13 +533,14 @@ dogs.update(dt, seconds);
 `ringOf` of `motion/towns/place-spots.js` ([Parts](part.md)). Where people come to rest about a place, as groups of spots for `createPlacePeople`: a ring on a lawn or on a square, a row along a step, a wall or a kerb, the places round a bench that is told, people strewn over a lawn.
 
 ```js
-import { onFlight, ringOf, rowAlong, seatsOf, strewn } from 'roamwright/motion/towns/place-spots.js';
+import { beforeGuide, onFlight, ringOf, rowAlong, seatsOf, strewn } from 'roamwright/motion/towns/place-spots.js';
 
 const stays = [
   ringOf({ x: 4, z: 8, count: 4, wide: 0.9, rest: 'cross' }), // four on the grass
   ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk' }), // three who stand and talk
   ...rowAlong({ line: [[0, 0], [9, 0]], y: 0.48, perch: 0.48, rest: 'ground' }), // on a low wall, their feet on the ground
   ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
+  beforeGuide({ x: 0, z: 20, yaw: 0, count: 7 }), // who listens to a guide
   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
 ];
 const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`

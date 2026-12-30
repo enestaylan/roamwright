@@ -13,6 +13,7 @@
 
 import { letGo, roomier } from '../../math/numbers/array-room.js';
 import { indexParts } from './index-parts.js';
+import { atOnce } from '../../runtime/frames/in-steps.js';
 
 // A pair of triangles with the same attributes along its shared edge only needs
 // four vertices. All such pairs can use the same index buffer on the card.
@@ -80,17 +81,29 @@ export function indexQuadParts(parts) {
  * lone triangle gets a degenerate neighbour. Attributes must be interpolated,
  * independent of vertex ID and provoking vertex.
  * @param {object} parts - Typed attribute arrays, including `position`, with complete vertices.
+ * @param {string[]} [apart] - Attributes that may differ where two triangles meet, as a corner's own number: the first triangle's are kept there.
  * @returns {object} New arrays of the same types, four vertices for each pair or lone triangle.
  */
-export function quadParts(parts) {
+export function quadParts(parts, apart) {
+  return atOnce(quadPartsWork(parts, apart));
+}
+
+/**
+ * Pack the same faces as {@link quadParts}, pausing between runs of faces while looking for pairs and writing attributes.
+ * @param {object} parts Complete triangle attributes.
+ * @param {string[]} [apart] Names left out of the comparison.
+ * @returns {Generator<void, object>} Work returning the packed arrays.
+ */
+export function* quadPartsWork(parts, apart = []) {
   const vertices = parts.position.length / 3;
   if (parts.index || vertices % 3 !== 0) throw new TypeError('Expected a non-indexed triangle list');
   if (!vertices) return parts;
   const attributes = Object.entries(parts).map(([name, data]) => ({ name, data, size: data.length / vertices }));
   if (attributes.some(({ size }) => !Number.isInteger(size) || size <= 0)) throw new TypeError('Expected complete vertex attributes');
-  const matches = new Uint8Array(vertices / 3);
+  const alike = attributes.filter(({ name }) => !apart.includes(name)),
+    matches = new Uint8Array(vertices / 3);
   function equal(first, second) {
-    for (const { data, size } of attributes) {
+    for (const { data, size } of alike) {
       for (let i = 0; i < size; i++) if (!Object.is(data[first * size + i], data[second * size + i])) return false;
     }
     return true;
@@ -114,6 +127,7 @@ export function quadParts(parts) {
       }
     }
     matches[faceCount++] = match;
+    if (faceCount % 1024 === 0) yield;
     source += match ? 6 : 3;
   }
   const packed = {};
@@ -122,6 +136,7 @@ export function quadParts(parts) {
     let source = 0,
       write = 0;
     for (let face = 0; face < faceCount; face++) {
+      if (face && face % 4096 === 0) yield;
       const match = matches[face],
         firstRotation = match ? Math.floor((match - 1) / 3) : 0,
         secondShared = match ? (match - 1) % 3 : 0;

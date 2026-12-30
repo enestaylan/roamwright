@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { buildEmbankment } from '../geometry/towns/city-embankment.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { quarterBounds, skylineHouses } from '../geometry/towns/city-skyline.js';
-import { CityFaces, OPEN_SKY, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, OPEN_SKY, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { FERRY } from '../geometry/vehicles/ferry.js';
 import { createCityFerry } from '../rendering/towns/city-ferry.js';
 import { glowTexels } from '../math/light/lamp-texels.js';
@@ -16,9 +16,10 @@ import { lampsOf, lightStreets } from '../rendering/towns/street-light-map.js';
 import { RENDER_LAYERS } from '../rendering/gpu/context.js';
 import { createStreetTrees } from '../rendering/towns/street-trees.js';
 
-test('each city surface has its own byte on a face', () => {
+test('each city surface fits in the bits left by the worn sides', () => {
   const kinds = Object.values(SURFACE);
-  assert.equal(new Set(Uint8Array.from(kinds)).size, kinds.length);
+  assert.ok(kinds.every(n => Number.isInteger(n) && n >= 0 && n < SURFACES));
+  assert.equal(new Set(kinds).size, kinds.length);
 });
 
 const quarter = planQuarter({ seed: 7 }),
@@ -182,9 +183,9 @@ test('painted lamps in the open receive the whole sky down to the foot', () => {
   };
   const bare = parts({}),
     painted = parts({ coat: 0xd6d8d9, view: OPEN_SKY });
-  assert.equal(bare[0], SURFACE.metal);
+  assert.equal(bare[0] % SURFACES, SURFACE.metal);
   assert.ok(bare[3] < 255);
-  assert.equal(painted[0], SURFACE.paint);
+  assert.equal(painted[0] % SURFACES, SURFACE.paint);
   assert.equal(painted[3], 255);
 });
 
@@ -212,7 +213,7 @@ test('twin street lamps throw their two pools from the centres of the lenses on 
     const { kind, position } = faces.parts();
     let heads = 0;
     for (let i = 0; i < position.length / 3; i += 4) {
-      if (kind[i * 4] !== SURFACE.lamp) continue;
+      if (kind[i * 4] % SURFACES !== SURFACE.lamp) continue;
       const centre = [0, 1, 2].map(axis => [0, 1, 2, 3].reduce((sum, k) => sum + position[(i + k) * 3 + axis] / 4, 0));
       assert.ok(lights.some(({ x, y, z }) => Math.hypot(centre[0] - x, centre[1] - y, centre[2] - z) < 1e-5));
       heads++;

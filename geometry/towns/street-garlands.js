@@ -58,16 +58,16 @@ function layFrame(faces, { from, to }) {
 const HUNG = {
   bulbs(faces, [u, v], colour) {
     faces.use(SURFACE.paint, C(BLACK), 0.2);
-    faces.drum([u, v - 0.06, 0], 0.06, [0.018, 0.014], 5, false);
+    faces.drum([u, v - 0.06, 0], 0.06, [0.018, 0.014], { sides: 6, capped: false });
     faces.use(SURFACE.lamp, C(colour), 0);
-    faces.turned([u, v - 0.14, 0], [[0.004, 0], [0.034, 0.026], [0.038, 0.05], [0.018, 0.082]], { sides: 6 }); // prettier-ignore
+    faces.turned([u, v - 0.14, 0], [[0.004, 0], [0.034, 0.026], [0.038, 0.05], [0.018, 0.082]], { sides: 10 }); // prettier-ignore
   },
   lanterns(faces, [u, v], colour) {
     faces.use(SURFACE.lamp, C(colour), 0.45);
-    faces.turned([u, v - 0.42, 0], [[0.05, 0], [0.13, 0.05], [0.165, 0.15], [0.13, 0.25], [0.05, 0.3]], { sides: 12 }); // prettier-ignore
+    faces.turned([u, v - 0.42, 0], [[0.05, 0], [0.13, 0.05], [0.165, 0.15], [0.13, 0.25], [0.05, 0.3]]); // prettier-ignore
     faces.use(SURFACE.paint, C(BLACK), 0.2);
-    faces.drum([u, v - 0.13, 0], 0.13, [0.052, 0.006], 6, false);
-    faces.drum([u, v - 0.44, 0], 0.025, [0.052, 0.052], 8);
+    faces.drum([u, v - 0.13, 0], 0.13, [0.052, 0.006], { capped: false });
+    faces.drum([u, v - 0.44, 0], 0.025, [0.052, 0.052]);
   },
   pennants(faces, [u, v], colour, luck) {
     faces.use(SURFACE.cloth, C(colour), 0.1);
@@ -108,9 +108,9 @@ export function buildGarland(faces, garland) {
     const [u, v] = at(s),
       foot = v - posts;
     faces.use(SURFACE.steel, BRASS, 0.2);
-    faces.drum([u, foot, 0], 0.03, [0.17, 0.15], 12);
-    faces.drum([u, foot + 0.03, 0], posts - 0.03, [0.024, 0.024], 8, false);
-    faces.turned([u, v - 0.01, 0], [[0.024, 0], [0.045, 0.02], [0.045, 0.05], [0, 0.08]], { sides: 8 }); // prettier-ignore
+    faces.drum([u, foot, 0], 0.03, [0.17, 0.15]);
+    faces.drum([u, foot + 0.03, 0], posts - 0.03, [0.024, 0.024], { capped: false });
+    faces.turned([u, v - 0.01, 0], [[0.024, 0], [0.045, 0.02], [0.045, 0.05], [0, 0.08]]); // prettier-ignore
   }
 }
 

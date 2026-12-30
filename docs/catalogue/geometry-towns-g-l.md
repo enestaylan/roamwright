@@ -274,6 +274,18 @@ buildHouse(houses.site(houses.kitNew(), { seed: 3 }), HOUSES.gable.recipe, { w: 
 
 **In `HOUSES`:** `gable`, `hip`, `tower`, `round`, `roundCone`, `flat`, `dome`, `roundDome`, `courtyard`.
 
+## A landing on piles reached by a railed footbridge
+
+`landingDeck` of `geometry/towns/landing-deck.js` ([Wholes](whole.md)). A footbridge ending in a timber landing on piles. Boarded strips, rails and collision footprints use the same openings. Dimensions are in metres along the bridge and to its right.
+
+```js
+import { landingDeck } from 'roamwright/geometry/towns/landing-deck.js';
+
+const { walls, solids } = landingDeck({ approach: 12, openings: [[[14,18],[-1,1]]] });
+```
+
+**Gives back:** One batch of faces, walking surfaces and obstructions in world coordinates. **Shown by:** [bilkent/estates/pond-deck.js](../../examples/bilkent/estates/pond-deck.js).
+
 ## A lattice girder, a truss, a steel arch over a stage or a stand, a lattice mast, a beam for stage lamps
 
 `archLine` of `geometry/towns/lattice-truss.js` ([Parts](part.md)). A lattice of steel tubes along any line: two chords or three, laced to one another from bay to bay. Straight it is a beam that lamps hang from, bent an arch over a hall, upright a mast. Worker-safe.
@@ -699,6 +711,22 @@ kitPop();
 ```
 
 **Gives back:** `kitFrame`, the frame's matrix (stable, read by every builder); `kitPush`, moves it by a translation in metres and turns about y then z in radians, remembering the old one; `kitTilt`, the same but tipped about x; `kitPop`, puts the old one back; `kitNew(lean, kinds)`, a fresh kit of builders, one per kind (`lean`: built for the middle distance, where a house that knows how gives its rounded and finer parts fewer faces; `kinds`: a bit each, `EVERY_KIND`'s, the others keep nothing); `kitAt(kit, x, y, z, ry, streetLit, fn, random)`, calls fn(kit, random) with the frame at (x, y, z) turned by ry, its glass lit by street light at height y when `streetLit`; `kitAtPaced`, the same for a prop made in steps (`work(kit, random)`, runtime/frames/in-steps.js) with a breath between two, the frame and the ground's height given back for as long as each breath lasts.
+
+## Recycling bins in several colours, a wooden hut and bowls for street cats and dogs
+
+`RECYCLED` of `geometry/towns/kind-things.js` ([Parts](part.md)). What the people of a street put out for one another and for its animals: a point for what is used again, a bin for each kind with its slot and its words, and a small wooden house for the cats or the dogs that live there, with two bowls before it. Kinds of `buildFitting`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { RECYCLED } from 'roamwright/geometry/towns/kind-things.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  at = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...at, kind: 'recyclingPoint', x: 0 });
+buildFitting(faces, { ...at, kind: 'recyclingPoint', x: 4, bins: [...RECYCLED, { name: 'BATTERIES', colour: 0xb04a2c, slot: 'round' }] });
+buildFitting(faces, { ...at, kind: 'animalHut', x: 7 });
+```
 
 ## Stains, soot and wear on walls and before doors
 

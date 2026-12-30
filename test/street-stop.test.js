@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { layGround } from '../geometry/ground/laid-ground.js';
-import { CityFaces, GLOSS, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, GLOSS, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { STOP_FORM, buildStop, stopPlaces, stopPaving, stopSolids } from '../geometry/towns/street-stop.js';
 import { quarterRounds, roundStops } from '../motion/towns/street-rounds.js';
@@ -63,7 +63,7 @@ test('the barrel has smooth ribs, an attached light and untiled diffusing sheets
   assert.equal(faces.seed, 9);
   for (let i = 0; i < position.length / 3; i++) {
     const [x, y, z] = position.subarray(i * 3, i * 3 + 3),
-      surface = kind[i * 4],
+      surface = kind[i * 4] % SURFACES,
       up = normal[i * 4 + 1];
     assert.notEqual(surface, SURFACE.panel);
     if (surface === SURFACE.paint && z < -0.72) tones.add(paint[i * 4]);
@@ -204,7 +204,7 @@ test('a long stop keeps its bench level and fits its posts to a steady grade at 
     [flag, wall] = stopSolids(frame, form, heightAt);
   for (let i = 0; i < position.length; i += 3) {
     const [x, y, z] = position.subarray(i, i + 3);
-    if (kind[(4 * i) / 3] === SURFACE.paint && x > 0.7) assert.ok(y > heightAt(x, z) + 0.12);
+    if (kind[(4 * i) / 3] % SURFACES === SURFACE.paint && x > 0.7) assert.ok(y > heightAt(x, z) + 0.12);
   }
   for (const z of [-4, 4])
     for (const x of [-0.665, 0.75]) {

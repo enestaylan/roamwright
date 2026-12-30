@@ -22,15 +22,54 @@
  */
 import * as THREE from 'three';
 import { readBuilding } from '../../geometry/premises/building-plan.js';
+import { placePrism } from '../../geometry/premises/building-solids.js';
 import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { CLOSED_CELL, closedSquares } from '../../geometry/premises/closed-squares.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { createPrismField } from '../../motion/solids/prism-field.js';
-import { cityMesh } from '../towns/city-mesh.js';
 import { drawAround } from './drawn-around.js';
+import { cityMesh } from '../towns/city-mesh.js';
 
-const REACH = 160, // metres from the house at which canopies, letters and lamps are built
-  FORGET = 1.5; // a wider circle on the way out keeps a turn at the edge from rebuilding them
+// Doors and glass stay in the wall batch. Only the fittings around the building need to come and go.
+function detailOf(plan, group, kit, spaces, list) {
+  const radius = Math.max(...plan.outline.map(([x, z]) => Math.hypot(x, z))),
+    [x, z] = plan.at;
+  let removals = null;
+  async function raise(own) {
+    const yieldFrame = kit.turns.join();
+    await yieldFrame();
+    if (own !== removals) return;
+    const building = readBuilding(plan),
+      place = placePrism(building),
+      matrix = new THREE.Matrix4().makeRotationY(building.turn).setPosition(x, building.y, z),
+      beside = drawAround({ building, around: plan.around, kit, matrix, list, yieldFrame }),
+      hold = solids => {
+        if (!spaces || !solids.length || own !== removals) return;
+        const field = createPrismField(solids.map(place));
+        own.push(spaces.addOverhead(field), spaces.solids.add(field));
+      };
+    group.add(beside.group);
+    own.push(beside.dispose);
+    hold(beside.solids);
+    await beside.stands(hold);
+  }
+  function remove() {
+    if (removals) for (const undo of removals) undo();
+    removals = null;
+  }
+  return {
+    remove,
+    update(eye, reach) {
+      const distance = Math.hypot(eye.x - x, eye.z - z) - radius;
+      if (!removals && distance < reach) {
+        removals = [];
+        return raise(removals);
+      }
+      // A visitor going back and forth on the edge should keep the same fittings.
+      if (removals && distance > reach * 1.25) remove();
+    },
+  };
+}
 
 const FINE_SEEN = 110; // metres past a square of houses to which the bars of its windows and railings are drawn
 
@@ -38,22 +77,25 @@ const FINE_SEEN = 110; // metres past a square of houses to which the bars of it
  * Stands them.
  *
  * @param {object} o
- * @param {object[]} o.plans Each as `readBuilding` takes it, with a door to the open, which stays shut. What one tells as `around` stands before it, as before a house one walks into; its steps, ramps and
- *   paving are laid with the ground (`groundAround`).
- * @param {ReturnType<import('./walk-in-kit.js').createWalkInKit>} o.kit Of it are `outside` and `painted` taken.
+ * @param {object[]} o.plans Each as `readBuilding` takes it, with a door to the open, which stays shut.
+ * @param {ReturnType<import('./walk-in-kit.js').createWalkInKit>} o.kit Gives the walls and painted rooms, and the materials of what stands `around` a house.
+ * @param {number} [o.reach=160] Metres from the bounds of a plan with `around` at which its fittings are built. They are let go a quarter farther off.
+ * @param {object} [o.list] The world's own kinds of things for `drawAround`.
  * @param {THREE.Object3D} o.parent
  * @param {ReturnType<import('../../motion/solids/spaces.js').createSpaces>} [o.spaces] The walker's, to be told their walls and roofs.
  * @param {number} [o.cell=160] The side of the squares whose houses are one mesh, metres.
  * @param {ReturnType<import('../../geometry/premises/closed-squares.js').beginClosedHouses>} [o.begun] What the page's workers have begun to build of the same plans, in the same squares: the
  *   page then builds only what none of them could. All is made here, at once, unless given.
- * @param {object} [o.list] The world's own kinds of things, for what stands around them. @param {number} [o.reach=160] Metres from a house at which that is built. Beyond one and a half times that distance it is released.
- * @returns {{ group: THREE.Group, houses: { name: string, points: number[][], y0: number, y1: number }[], ready: Promise<void>, update: (camera: THREE.Camera) => void, dispose: () => void }} `houses` as `addHouses` takes them, their
- *   outlines in the world; `ready` once all stand; `update`, once a frame, has built what is around the houses one comes near to.
+ * @returns {{ group: THREE.Group, houses: { name: string, points: number[][], y0: number, y1: number }[], ready: Promise<void>, update: (camera: THREE.Camera, scale?: number) => void, settled: () => Promise<void>, dispose: () => void }} `houses` as `addHouses` takes them, their
+ *   outlines in the world; `ready` once the shells stand. Call `update(camera, level.reach)` each frame. Infinity keeps every fitting. Await `settled()` for a still.
  */
-export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CLOSED_CELL, begun = null, list, reach = REACH }) {
+export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CLOSED_CELL, begun = null, reach = 160, list }) {
   const group = new THREE.Group(),
     houses = [],
     held = [],
+    details = plans.filter(plan => plan.around).map(plan => detailOf(plan, group, kit, spaces, list)),
+    eye = new THREE.Vector3(),
+    pending = new Set(),
     takeAway = [];
   let isGone = false;
   parent.add(group);
@@ -92,43 +134,6 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CL
       takeAway.push(spaces.addOverhead(field), spaces.solids.add(field));
     }
   }
-  const beside = plans
-    .filter(({ around, plain }) => around && !plain)
-    .map(plan => {
-      const { at = [0, 0], y = 0, turn = 0, outline } = plan,
-        matrix = new THREE.Matrix4().makeRotationY(turn).setPosition(at[0], y, at[1]),
-        middle = outline.reduce(([x, z], point) => [x + point[0] / outline.length, z + point[1] / outline.length], [0, 0]),
-        where = new THREE.Vector3(middle[0], 0, middle[1]).applyMatrix4(matrix),
-        round = Math.max(...outline.map(([x, z]) => Math.hypot(x - middle[0], z - middle[1])));
-      return { bounds: new THREE.Sphere(where, round), plan, matrix, release: null };
-    });
-  const eye = new THREE.Vector3(),
-    view = new THREE.Frustum(),
-    projection = new THREE.Matrix4();
-  function drawRound(building, around, matrix) {
-    const undo = [],
-      { y } = building,
-      drawn = drawAround({ building, around, kit, matrix, list, yieldFrame: kit.turns?.join() }),
-      corner = new THREE.Vector3(),
-      hold = solids => {
-        if (!spaces || !solids.length) return;
-        const prisms = createPrismField(
-          solids.map(({ points, y0, y1, ...more }) => ({
-            ...more,
-            points: points.map(([x, z]) => (corner.set(x, 0, z).applyMatrix4(matrix), [corner.x, corner.z])),
-            ...{ y0: y0 + y, y1: y1 + y },
-          })),
-        );
-        undo.push(spaces.addOverhead(prisms), spaces.solids.add(prisms));
-      };
-    group.add(drawn.group);
-    hold(drawn.solids);
-    drawn.stands(hold);
-    return () => {
-      drawn.dispose();
-      for (const remove of undo) remove();
-    };
-  }
   let ready = Promise.resolve();
   if (begun)
     ready = Promise.all(
@@ -140,37 +145,25 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CL
   else stand(closedSquares(plans, { cell }));
   return {
     ...{ group, houses, ready },
-    update(camera) {
-      if (isGone || !beside.length) return;
+    update(camera, scale = kit.whole ? Infinity : 1) {
+      if (isGone || !details.length) return;
       eye.setFromMatrixPosition(camera.matrixWorld);
-      view.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-      // One new approach per frame. Work behind the visitor gets a turn once the view is ready.
-      let next = null,
-        least = Infinity;
-      for (let i = 0; i < beside.length; i++) {
-        const item = beside[i],
-          distance = item.bounds.distanceToPoint(eye);
-        if (item.release) {
-          if (distance > reach * FORGET) {
-            item.release();
-            item.release = null;
-          }
-          continue;
-        }
-        if (distance > reach) continue;
-        const cost = Math.max(0, distance) + (view.intersectsSphere(item.bounds) ? 0 : reach);
-        if (cost < least) {
-          least = cost;
-          next = item;
+      for (let i = 0; i < details.length; i++) {
+        const work = details[i].update(eye, reach * scale);
+        if (work) {
+          const done = work.finally(() => pending.delete(done));
+          pending.add(done);
         }
       }
-      if (next) next.release = drawRound(readBuilding(next.plan), next.plan.around, next.matrix);
+    },
+    async settled() {
+      await ready;
+      await Promise.all(pending);
     },
     dispose() {
       isGone = true;
+      for (const detail of details) detail.remove();
       for (const undo of takeAway) undo?.();
-      for (const item of beside) item.release?.();
-      beside.length = 0;
       for (const geometry of held) geometry.dispose();
       group.removeFromParent();
     },

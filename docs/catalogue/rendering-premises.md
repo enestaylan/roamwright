@@ -69,7 +69,7 @@ const kit = createWalkInKit({ mirrored: skyTexture }),
 standClosedHouses({ plans: [shed], kit, parent: scene });
 ```
 
-**Gives back:** `houses` as `addHouses` takes them, their outlines in the world; `ready` once all stand; `update`, once a frame, has built what is around the houses one comes near to. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `houses` as `addHouses` takes them, their outlines in the world; `ready` once the shells stand. Call `update(camera, level.reach)` each frame. Infinity keeps every fitting. Await `settled()` for a still. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## The materials of buildings one walks into, lit by their windows and lamps
 

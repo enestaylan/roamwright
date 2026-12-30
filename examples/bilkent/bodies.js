@@ -7,6 +7,7 @@ import { floorOnSlope, houseBody } from 'roamwright/geometry/premises/house-body
 import { stepFloors } from 'roamwright/geometry/towns/house-fittings.js';
 import { HOUSES } from './data/houses.js';
 import { DORMITORIES } from './dorms/index.js';
+import { RESEARCH } from './data/research.js';
 import { schoolPlans } from './lojmans/school.js';
 import { slopePlans } from './lojmans/slope.js';
 import { STAFF_HOUSES } from './staff-quarter.js';
@@ -260,7 +261,7 @@ export const closedPlans = open => [
       ({ file, name, onSlope, ofSchool }) => !open.includes(file) && !onSlope && !ofSchool && !DORMITORIES.some(plan => plan.name === name),
     ),
     ...STAFF_HOUSES,
-  ].map(house => closedBody(house, bareLand)),
+  ].map(house => RESEARCH[house.file] ?? closedBody(house, bareLand)),
   ...slopePlans(bareLand),
   ...schoolPlans(bareLand),
   ...DORMITORIES,

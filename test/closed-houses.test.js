@@ -85,6 +85,26 @@ test('who stands inside a closed house sees dark walls, not the backs of its win
     }
 });
 
+test('a closed house leaves the terrace outside its upper storey clear', () => {
+  const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
+    plan = shed('Tower', 0, 0);
+  plan.storeys.push({ height: 3, rooms: { name: 'work' } });
+  plan.storeys.push({ height: 4, outline: [[2, 2], [2, 6], [10, 6], [10, 2]], rooms: { name: 'loft' } }); // prettier-ignore
+  const { houses, group, dispose } = standClosedHouses({ plans: [plan], kit, parent: new THREE.Group() });
+  assert.deepEqual(
+    houses.map(({ y0, y1 }) => [y0, y1]),
+    [
+      [0, 6.4],
+      [6.4, 10.4],
+    ],
+  );
+  assert.equal(Math.min(...houses[1].points.map(([x]) => x)), 2);
+  group.updateMatrixWorld(true);
+  const out = new THREE.Raycaster(new THREE.Vector3(1, 8, 4), new THREE.Vector3(-1, 0, 0));
+  assert.equal(out.intersectObject(group, true).length, 0);
+  dispose();
+});
+
 test('the dark walls of a house with an inward corner meet there', () => {
   const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
     bent = { ...shed('L', 0, 0, [4, 16]), outline: [[0, 0], [0, 16], [8, 16], [8, 8], [12, 8], [12, 0]] }, // prettier-ignore
@@ -131,46 +151,40 @@ test('the same houses stand whether the page builds them, its workers do, or som
   );
 });
 
-test('what is told round a shut house stands once one comes near to it, and bars the way', () => {
+test('what is told round a shut house stands once one comes near to it, and bars the way', async () => {
   const paint = () => new THREE.MeshBasicMaterial(),
-    kit = { outside: paint(), painted: paint(), inside: { cloth: paint(), wood: paint(), iron: paint(), glass: paint() } },
+    kit = {
+      turns: { join: () => async () => {} },
+      outside: paint(),
+      painted: paint(),
+      inside: { cloth: paint(), wood: paint(), iron: paint(), glass: paint() },
+    },
     spaces = createSpaces({ ground: () => 0 }),
     around = { porches: [{ outline: [[4, 8], [4, 10], [8, 10], [8, 8]], under: 2.6, thick: 0.3, surface: 'concrete', colour: 0xffffff, piers: { places: [[4.4, 9.6]], size: [0.4, 0.4] } }] }, // prettier-ignore
     plans = [{ ...shed('A', 0, 0), around }, shed('B', 40, 0)],
-    { group, update, dispose } = standClosedHouses({ plans, kit, parent: new THREE.Group(), spaces, reach: 50 }),
+    { group, update, settled, dispose } = standClosedHouses({ plans, kit, parent: new THREE.Group(), spaces, reach: 50 }),
     camera = new THREE.PerspectiveCamera(),
-    look = x => {
+    look = async x => {
       camera.position.set(x, 1.7, 0);
       camera.updateMatrixWorld();
       update(camera);
+      await settled();
       return group.children.length;
     },
     before = group.children.length,
     walls = spaces.overheads.length;
-  assert.equal(look(300), before);
-  assert.equal(look(40), before + 1);
-  assert.equal(look(40), before + 1); // once
+  assert.equal(await look(300), before);
+  assert.equal(await look(40), before + 1);
+  assert.equal(await look(40), before + 1); // once
   assert.ok(spaces.overheads.length > walls);
   const porch = group.getObjectByName('around A');
-  assert.equal(look(68), before + 1); // past reach but still close
-  assert.equal(look(300), before);
+  assert.equal(await look(68), before + 1); // past reach but still close
+  assert.equal(await look(300), before);
   assert.equal(spaces.overheads.length, walls);
-  assert.equal(look(40), before + 1);
+  assert.equal(await look(40), before + 1);
   assert.notEqual(group.getObjectByName('around A'), porch);
   dispose();
   assert.equal(spaces.overheads.length, 0);
-});
-
-test('the nearest porch in view comes before its neighbours and the one behind the eye', () => {
-  const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
-    plans = [50, 20, -15].map(z => ({ ...shed(String(z), -6, -z), around: {} })),
-    camera = new THREE.PerspectiveCamera(),
-    { group, update, dispose } = standClosedHouses({ plans, kit, parent: new THREE.Group() });
-  for (const z of [20, 50, -15]) {
-    update(camera);
-    assert.equal(group.children.at(-1).name, `around ${z}`);
-  }
-  dispose();
 });
 
 test('the dark lining of a shut house stays under the roof of its lower wing', () => {
@@ -203,4 +217,56 @@ test('a closed square joins only the occupied corners and bounds them after plac
     assert.deepEqual(body.box, [...box.min.toArray(), ...box.max.toArray()]);
     assert.deepEqual(body.sphere, [...sphere.center.toArray(), sphere.radius]);
   }
+});
+
+test('a closed house keeps its door in the walls and brings only fittings into reach', async () => {
+  const material = new THREE.MeshBasicMaterial(),
+    kit = { outside: material, painted: material, inside: new Proxy({}, { get: () => material }), turns: { join: () => async () => {} } },
+    camera = new THREE.PerspectiveCamera(),
+    parent = new THREE.Group(),
+    spaces = createSpaces({ ground: () => 0 }),
+    plan = {
+      ...shed('Shop', 30, 20),
+      y: 2,
+      turn: Math.PI / 2,
+      around: { things: [{ thing: 'doorCanopy', wide: 3, high: 3, deep: 2, places: [[6, 8, 0]] }] },
+    },
+    row = standClosedHouses({ plans: [plan], kit, parent, spaces, reach: 40 }),
+    walls = row.group.children.slice(),
+    visit = (x, scale) => {
+      camera.position.set(x, 4, 14);
+      camera.updateMatrixWorld();
+      row.update(camera, scale);
+    };
+  visit(200);
+  await row.settled();
+  assert.deepEqual(row.group.children, walls);
+  visit(41);
+  visit(200);
+  await row.settled();
+  assert.deepEqual(row.group.children, walls);
+  visit(41);
+  await row.settled();
+  const canopy = row.group.getObjectByName('around Shop');
+  assert.equal(row.group.children.length, walls.length + 1);
+  const bounds = new THREE.Box3().setFromObject(canopy);
+  assert.ok(bounds.max.x > 39 && bounds.max.y > 4.9 && Math.abs(bounds.getCenter(new THREE.Vector3()).z - 14) < 0.1);
+  let freed = false;
+  canopy.children[0].geometry.addEventListener('dispose', () => {
+    freed = true;
+  });
+  visit(200);
+  assert.ok(freed);
+  assert.deepEqual(row.group.children, walls);
+  visit(200, Infinity);
+  await row.settled();
+  assert.ok(row.group.getObjectByName('around Shop')?.children.length);
+  visit(200, 1);
+  assert.deepEqual(row.group.children, walls);
+  visit(41);
+  await row.settled();
+  assert.ok(row.group.getObjectByName('around Shop')?.children.length);
+  row.dispose();
+  assert.equal(parent.children.length, 0);
+  material.dispose();
 });

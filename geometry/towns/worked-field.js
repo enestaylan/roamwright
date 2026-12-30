@@ -10,6 +10,7 @@
  * @need a field half ploughed, with its furrows, clods and wet ground
  * @module
  */
+import { atOnce, inBreaths } from '../../runtime/frames/in-steps.js';
 import * as THREE from 'three';
 import { TAU } from '../../math/numbers/scalar.js';
 import { C as defaultColor, TRS as defaultTransform, stick } from '../builder/primitives.js';
@@ -90,7 +91,7 @@ function mound() {
  * @param {Function} [options.color] sRGB hex to linear RGB, with optional jitter.
  * @param {Function} [options.transform] Unit geometry transform.
  * @returns {{buildRidges: Function, buildPatches: Function, buildWorks: Function}}
- *   The rows, draped patches and static field works (see the methods below).
+ *   The rows, draped patches and static field works. Each method takes an optional final frame breather.
  */
 export function createWorkedField({
   bounds,
@@ -424,9 +425,14 @@ export function createWorkedField({
    * Stone, timber and soil are geometry builders; rocks is an instance builder for the shared rock shape.
    * The trough callback receives local X, Z and yaw, and may draw from the same random stream.
    */
-  function buildWorks({ stone, timber, rocks, soil }, at, rng, placeTrough) {
+  function buildWorks(builders, at, rng, placeTrough, breathe) {
+    const work = fieldWorks(builders, at, rng, placeTrough);
+    return breathe ? inBreaths(work, breathe) : atOnce(work);
+  }
+  function* fieldWorks({ stone, timber, rocks, soil }, at, rng, placeTrough) {
     const between = (a, b) => a + rng() * (b - a);
     for (let k = 0; k < clods; k++) {
+      if (k && k % 256 === 0) yield;
       const lz = between(bounds.z0, bounds.z1),
         lx = between(bounds.x0, frontAt(lz) + 3),
         s = between(0.1, 0.28);
@@ -437,6 +443,7 @@ export function createWorkedField({
       );
     }
     for (let k = 0; k < crustStones; k++) {
+      if (k % 256 === 0) yield;
       // stones still lying on the crust, to be cleared
       const lx = between(frontAt(0) + 2, bounds.x1),
         lz = between(bounds.z0, bounds.z1),
@@ -447,11 +454,19 @@ export function createWorkedField({
         transform(lx, at.Y(lx, lz) + 0.03, lz, s, s * 0.6, s, rng() * TAU),
       );
     }
+    yield;
     fieldWall(rocks, at, rng);
+    yield;
     for (const [x, z] of layout.stones) stoneHeap(rocks, at, rng, x, z, 2.2);
+    yield;
     earthHeap(soil, rocks, timber, at, rng);
+    yield;
     shadeRoof(stone, timber, at, rng);
-    for (const s of layout.sweeps) wellSweep(timber, rocks, at, rng, s, placeTrough);
+    for (const s of layout.sweeps) {
+      yield;
+      wellSweep(timber, rocks, at, rng, s, placeTrough);
+    }
+    yield;
     channels(stone, soil, at, rng);
   }
 

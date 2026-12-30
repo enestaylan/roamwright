@@ -283,16 +283,17 @@ plankLeaf(new GeometryBuilder(), { wide: 1.1, high: 2.1 });
 plankLeaf(new GeometryBuilder(), { split: 0.4, hangs: 0.06 }); // broken in, and off its upper hinge
 ```
 
-## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a post that bends when a car touches it
+## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a cash machine in a wall, a post that bends when a car touches it
 
-`doormat` of `geometry/props/doorside-parts.js` ([Parts](part.md)). What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher under its sign; and the soft post that keeps cars off the kerb before it.
+`doormat` of `geometry/props/doorside-parts.js` ([Parts](part.md)). What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher under its sign, a bank's machine let into a wall and the soft post that keeps cars off the kerb before it.
 
 ```js
-import { bendingPost, coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
+import { bendingPost, cashMachine, coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
 
 doormat(into, { wide: 1.8, deep: 0.9 });
 coolingBox(into, { pipe: 3 }); // on a wall, its joint under the box
 extinguisher(into, {}); // on a wall, its joint on the floor
+cashMachine(into, { sign: 'BANK', band: 0x0a4f9e }); // in a wall, its joint on the ground before it
 extinguisher(into, { cabinet: true }); // behind glass in a passage
 extinguisher(into, { cabinet: true, enamel: 0xe5e2dc, high: 0.32, thick: 0.1, sign: 0 }); // in a small boat
 bendingPost(into, {}); // on a road
@@ -310,6 +311,7 @@ downPipe(new GeometryBuilder(), { high: 9, hopper: true }); // of zinc, from a b
 downPipe(new GeometryBuilder(), { high: 6, square: true, color: 0x3a3c3e, spills: false }); // flat, into the drain
 roofUnit(new GeometryBuilder(), { wide: 4.2, fans: 3, duct: 2.5 });
 ventHood(new GeometryBuilder(), { wide: 0.5, high: 0.9 });
+ventHood(new GeometryBuilder(), { hood: false, wide: 1.2, high: 16, neck: 0.8, seam: 3 });
 ```
 
 ## A drawing, a plan, a poster, a painting or a page of print for a wall, a table or a board, each another
@@ -325,6 +327,16 @@ drawnSheet(into, { shows: 'figure', artSeed: 7, inks: [0x4b4040] }); // a charco
 drawnSheet(into, { wide: 0.9, high: 0.6, shows: ['elevation', 'axonometric'], lies: true }); // at a drawing office
 drawnSheet(into, { shows: 'stillLife', paper: 0xe2d7c3, inks: [0x503a29, 0xc88a4c, 0x887459] }); // a kitchen print
 drawnSheet(into, { text: 'Chess club\nThursday 17.30\nroom 104', paper: 0xf2e39a }); // a notice, its first row the largest
+```
+
+## A feather flag or a beach flag before a shop, at a fair, by a club's table
+
+`featherFlag` of `geometry/props/feather-flag.js` ([Parts](part.md)). The tall narrow flag that stands before a shop, a fair or a students' club: a rod that bows over at its top, a cloth sewn on it all the way round the bow, and a flat foot of steel. Worker-safe.
+
+```js
+import { featherFlag } from 'roamwright/geometry/props/feather-flag.js';
+
+featherFlag(into, { high: 3.4, wide: 0.7, cloth: 0x4b2a63, figures: [{ shape: 'disc', wide: 0.34, at: [0.5, 0.3] }] });
 ```
 
 ## A fiddle, a viol or the bow either is played with

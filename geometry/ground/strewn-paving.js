@@ -18,6 +18,7 @@
  * @need fallen leaves, weeds in the joints of a kerb, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
  * @module
  */
+import { roomier } from '../../math/numbers/array-room.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
@@ -35,20 +36,34 @@ const LYING = 0.004, // metres over the paving
   WEEDS = [0x6f7f3a, 0x7f8a48, 0x5e7034, 0xa39a5c, 0xb3a46a], // green where the rain stands, straw where it does not
   CIGARETTE = { filter: 0xb9803f, paper: 0xdedacd };
 
-function sheet() {
-  const position = [],
-    color = [],
-    index = [];
+// A road can carry hundreds of thousands of blades. Grow the mesh itself so a second
+// copy of every corner never has to fit in the page's heap while the trees are made.
+function sheet(channels) {
+  let position = new Float32Array(0),
+    color = new Float32Array(0),
+    index = new Uint32Array(0),
+    vertices = 0,
+    used = 0;
   return {
-    ...{ position, color, index },
     /** Corners `[x, y, z]` and their colours, and the triangles of them. */
     lay(points, tones, corners) {
-      const first = position.length / 3;
-      for (const point of points) position.push(...point);
-      for (const tone of tones) color.push(...tone);
-      for (const corner of corners) index.push(first + corner);
+      const end = vertices + points.length;
+      if (end * 3 > position.length) {
+        const room = Math.max(256, end, (position.length / 3) * 2);
+        position = roomier(position, room * 3);
+        color = roomier(color, room * channels);
+      }
+      if (used + corners.length > index.length) index = roomier(index, Math.max(768, used + corners.length, index.length * 2));
+      for (const corner of corners) index[used++] = vertices + corner;
+      for (let i = 0; i < points.length; i++) {
+        position.set(points[i], vertices * 3);
+        color.set(tones[i], vertices * channels);
+        vertices++;
+      }
     },
-    arrays: () => ({ position: Float32Array.from(position), color: Float32Array.from(color), index: Uint32Array.from(index) }),
+    arrays() {
+      return { position: roomier(position, vertices * 3), color: roomier(color, vertices * channels), index: roomier(index, used) };
+    },
   };
 }
 
@@ -70,8 +85,8 @@ function sheet() {
  */
 export function strewPaving({ groundAt, isOpen = () => true, leaves = [], kerbs = [], weeds = [], trodden = [], stains = [], seed = 1 }) {
   const random = mulberry32(seed * 131 + 17),
-    things = sheet(),
-    films = sheet(),
+    things = sheet(3),
+    films = sheet(4),
     { cos, sin, sqrt, log, max, min, floor, hypot } = Math,
     pick = list => list[floor(random() * list.length)],
     // a bell's worth of straying, of one metre

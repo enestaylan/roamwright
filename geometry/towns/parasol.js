@@ -6,16 +6,19 @@
  * const faces = new CityFaces();
  * buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9, pole: 'metal', poleColour: [0.9, 0.9, 0.85] }); // square, over a table of a tea garden
  * buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.06, 0.05], [0.8, 0.78, 0.7]], lean: 0.2 }); // a street seller's
+ * buildParasol(faces, { x: 12, y: 0, z: 1, sides: 4, reach: 2.1, legs: true, hem: 0.28, words: { text: 'TOMBOLA' } }); // a tent on four legs, put up for a day
  * buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
  * ```
  *
  * @level part
- * @need a parasol over a table or a stall
+ * @need a parasol over a table or a stall, or a tent on four legs at a fair
  * @module
  */
 
 import { SIDE, SURFACE } from '../builder/city-surface.js';
+import { layWriting, textWidth } from './sign-letters.js';
 
+const LEG = { half: 0.016, within: 0.03, shears: 0.42 }; // metres: how thick a leg is, how far inside the corner, and how far below the rim its rails begin
 const TIED = 0.09, // metres: how thick one is that is folded up
   TUCKED = 0.3; // of a folded one: how far out the cloth between two ribs lies, as a share of theirs
 const POLES = { wood: [SURFACE.wood, [0.42, 0.27, 0.14]], metal: [SURFACE.metal, [0.62, 0.62, 0.6]] };
@@ -32,9 +35,13 @@ const POLES = { wood: [SURFACE.wood, [0.42, 0.27, 0.14]], metal: [SURFACE.metal,
  * @param {number} [o.height=2.35] The height of its rim, metres.
  * @param {number} [o.rise=0.55] How much higher its top is than its rim.
  * @param {number} [o.hem=0.16] How far the cloth hangs down from the rim; 0 for none.
+ * @param {number[]} [o.hemColour] The colour of that hem, linear; unless told, the next breadth's.
+ * @param {{ text: string, high?: number, colour?: number[] }} [o.words] What is lettered on the hem of every side, as a café has it: `text` as `layWriting` takes it, `high` the
+ *   height of a letter (half the hem's unless told), `colour` linear, white unless told. Only one that stands upright and open has it.
  * @param {boolean} [o.vented=false] Whether a small second roof stands over a hole at its top, for the wind.
  * @param {number[][]} [o.colours] The colours of its breadths by turns, linear.
  * @param {'wood' | 'metal'} [o.pole='wood'] What its pole is of.
+ * @param {boolean} [o.legs=false] On a leg at each corner, with rails under its hem, and no pole in its middle: the tent of a stand that folds up. It neither leans nor folds here.
  * @param {number[]} [o.poleColour] And its colour, linear, of its ribs too; that of its stuff unless given.
  * @param {number} [o.lean=0] How far it is tipped towards its front, radians.
  * @param {number} [o.open=1] 1 open; under a half it is folded, its breadths tucked in between the ribs: 0 tied to the pole, 0.25 let hang.
@@ -53,9 +60,12 @@ export function buildParasol(
     height = 2.35,
     rise = 0.55,
     hem = 0.16,
+    hemColour,
+    words,
     vented = false,
     colours = [[0.74, 0.7, 0.58]],
     pole = 'wood',
+    legs = false,
     poleColour = POLES[pole][1],
     lean = 0,
     open = 1,
@@ -73,12 +83,14 @@ export function buildParasol(
     face = (corners, along) => faces.face(corners.map(tipped), along);
 
   faces.use(POLES[pole][0], poleColour, wear);
-  bar([0, 0, 0], [0, bend, 0], 0.024);
-  bar([0, bend, 0], [0, top + (open < 0.5 ? 0.03 : 0.1), 0], 0.02);
-  if (!isPlain) {
+  if (!legs) {
+    bar([0, 0, 0], [0, bend, 0], 0.024);
+    bar([0, bend, 0], [0, top + (open < 0.5 ? 0.03 : 0.1), 0], 0.02);
+  }
+  if (!isPlain && !legs) {
     faces.use(SURFACE.concrete, [0.3, 0.3, 0.29], wear);
     faces.slab([-0.27, 0.27], [0, 0.08], [-0.27, 0.27], SIDE.all);
-    faces.drum([0, 0.08, 0], 0.22, [0.045, 0.04], 8);
+    faces.drum([0, 0.08, 0], 0.22, [0.045, 0.04], { sides: 8 });
   }
 
   const share = Math.max(0, Math.min(1, open)),
@@ -93,6 +105,19 @@ export function buildParasol(
     rows = share > 0.5 ? [0, 0.5, 1] : [0, 1],
     heightOf = t => top - (top - low) * (share > 0.5 ? t ** 1.12 : t),
     from = vented && share > 0.5 ? 0.16 : 0;
+
+  if (legs)
+    for (let i = 0; i < sides; i++) {
+      const [ux, , uz] = corner(i, 1, 0),
+        foot = reach - LEG.within,
+        at = v => [ux * foot, v, uz * foot],
+        [nx, , nz] = corner(i + 1, foot, 0);
+      bar(at(0), at(height), LEG.half);
+      // two rails that cross like shears from leg to leg
+      bar(at(height - LEG.shears), [(ux * foot + nx) / 2, height - 0.04, (uz * foot + nz) / 2], LEG.half * 0.5);
+      bar([nx, height - LEG.shears, nz], [(ux * foot + nx) / 2, height - 0.04, (uz * foot + nz) / 2], LEG.half * 0.5);
+      if (!isPlain) faces.slab([ux * foot - 0.05, ux * foot + 0.05], [0, 0.012], [uz * foot - 0.05, uz * foot + 0.05], SIDE.all);
+    }
 
   const breadth = (i, near, far, lift, colour) => {
     faces.use(SURFACE.cloth, colour, wear, i);
@@ -154,7 +179,7 @@ export function buildParasol(
       const [a, b] = [corner(i - 1, rim, low), corner(i, rim, low)],
         lower = p => [p[0], p[1] - hem, p[2]],
         front = [lower(a), lower(b), a, b];
-      faces.use(SURFACE.cloth, colours[(i + 1) % colours.length], wear, i);
+      faces.use(SURFACE.cloth, hemColour ?? colours[(i + 1) % colours.length], wear, i);
       face(front);
       faces.shade = 0.7;
       face([1, 0, 3, 2].map(n => front[n].map((value, axis) => (axis === 1 ? value : value * 0.997))));
@@ -162,6 +187,18 @@ export function buildParasol(
     }
   }
   if (isPlain) return;
+  if (words && hem && share > 0.5 && !lean) {
+    const { text, high = hem / 2, colour = [0.86, 0.85, 0.8] } = words;
+    for (let i = 0; i < sides; i++) {
+      const angle = turn - (i / sides) * Math.PI * 2, // of the side's own way along the ground
+        [ux, uz] = [Math.cos(angle), Math.sin(angle)],
+        off = rim * Math.cos(Math.PI / sides);
+      faces.place({ x: x - uz * off, y: y + low - hem, z: z + ux * off, ax: ux, az: uz, nx: -uz, nz: ux }, { gap: 16, rise: 12 });
+      faces.use(SURFACE.paint, colour, wear);
+      layWriting(faces, text, { u: (-textWidth(text) * high) / 2, v: (hem - high) / 2, high, out: 0.006, steps: 5 });
+    }
+    faces.place({ x, y, z, ax, az, nx: -az, nz: ax }, { gap: 16, rise: 12 });
+  }
   if (share < 0.5) {
     // the strap it is tied with
     faces.use(
@@ -170,12 +207,12 @@ export function buildParasol(
       wear,
     );
     const tied = TIED + (rim - TIED) * 0.5;
-    faces.drum([0, low + (top - low) * 0.52, 0], 0.05, [tied * 0.9, tied * 0.82], 12, false);
+    faces.drum([0, low + (top - low) * 0.52, 0], 0.05, [tied * 0.9, tied * 0.82], { sides: 12, capped: false });
     return;
   }
   faces.use(POLES[pole][0], poleColour, wear);
   for (let i = 0; i < sides; i++) {
     bar([0, top - 0.03, 0], corner(i, rim, low - 0.02), 0.009);
-    bar([0, height - 0.12, 0], corner(i, rim * 0.52, heightOf(0.52) - 0.03), 0.008);
+    if (!legs) bar([0, height - 0.12, 0], corner(i, rim * 0.52, heightOf(0.52) - 0.03), 0.008);
   }
 }

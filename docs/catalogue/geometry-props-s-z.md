@@ -113,7 +113,9 @@ ceilingTruss(new GeometryBuilder(), { long: 22, wide: 1.2, bays: 14, color: 0x91
 ceilingTruss(new GeometryBuilder(), { long: 3, wide: 0.16, bays: 12, of: 'wood', color: 0x976440 }); // a model bridge
 ceilingHead(new GeometryBuilder(), {}); // it warns of smoke
 ceilingHead(new GeometryBuilder(), { wide: 0.14, drop: 0.05, dome: 0.045, eye: 0x101214 }); // a camera
+ceilingHead(new GeometryBuilder(), { onWall: true, dome: 0.045 }); // its centre on the wall, looking out
 airGrille(new GeometryBuilder(), { wide: 0.6, deep: 0.6, make: 'rings' });
+airGrille(new GeometryBuilder(), { make: 'swirl' }); // a round ceiling diffuser
 wireDuct(new GeometryBuilder(), { wide: 3, sockets: 1.2 });
 airUnit(new GeometryBuilder(), {});
 wasteBin(new GeometryBuilder(), { square: true, lid: 'swing', high: 0.62 });
@@ -383,13 +385,14 @@ soakedStain(into, { wide: 0.05, aside: 0.1, color: 0x692327 }); // on a shirt, o
 
 ## A name over a door, a room's number, a word on a sign, a shop or a plinth
 
-`letterRow` of `geometry/props/stroke-letters.js` ([Parts](part.md)). Letters made of strokes: a name over a door, the number of a room, a word on a plinth. Painted flat or standing out as solid letters, in capitals with figures, marks and the accents of many tongues; the breadth of the stroke, the space between letters and how broad they run are told. Up close they are true edges, with no picture to blur.
+`letterRow` of `geometry/props/stroke-letters.js` ([Parts](part.md)). Letters made of strokes: a name over a door, the number of a room, a word on a plinth. Painted flat or standing out as solid letters, in mixed case or capitals with figures, marks and the accents of many tongues; the breadth of the stroke, the space between letters and how broad they run are told. Up close they are true edges, with no picture to blur.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { letterRow } from 'roamwright/geometry/props/stroke-letters.js';
 
 letterRow(new GeometryBuilder(), { text: 'LIBRARY', high: 0.4, out: 0.04, of: 'iron', color: 0x2b2d30 }); // solid, on a wall
+letterRow(new GeometryBuilder(), { text: 'Studio', capitals: false, high: 0.25 });
 letterRow(new GeometryBuilder(), { text: 'OPEN', high: 0.3, out: 0.03, rim: 0.35, rimColor: 0xd8b25a, color: 0x8a1f1f }); // red letters edged with brass
 letterRow(new GeometryBuilder(), { text: 'B-204', high: 0.05, stroke: 0.12, color: 0x1d3557 }); // painted, on a door's plate
 ```
@@ -454,10 +457,11 @@ scene.add(supper());
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { radiatorBody, wallCase } from 'roamwright/geometry/props/wall-fittings.js';
+import { radiatorBody, wallCase, wallPlate } from 'roamwright/geometry/props/wall-fittings.js';
 
 radiatorBody(new GeometryBuilder(), { wide: 1.4, high: 0.6 });
 wallCase(new GeometryBuilder(), { color: 0xb3261e, holds: 'hose', open: 1.2 });
+wallPlate(new GeometryBuilder(), { wide: 0.24, high: 0.24, band: 0, sign: 'warning', color: 0xf1c237 });
 ```
 
 ## A scimitar, a billhook, a stone axe or a war hammer with my own measures
@@ -539,6 +543,19 @@ wayBoard(new GeometryBuilder(), { rows: ['< LIBRARY', 'SPORTS HALL >'] }); // on
 wayBoard(new GeometryBuilder(), { rows: ['EXIT >'], posts: 0, wide: 0.9, each: 0.25, high: 0.3, color: 0x1f7a4a }); // on a wall
 clockFace(new GeometryBuilder(), { wide: 0.4, hour: 10.15 });
 pointsBoard(new GeometryBuilder(), { home: 48, away: 52, left: '07:35' });
+```
+
+## A single squared stone that is not a perfect box
+
+`workedStone` of `geometry/props/worked-stone.js` ([Matter and motion](matter.md)). A block as a mason leaves it and as years wear it: its edges knocked off, no two of its corners quite alike. It has the corners of a plain box and stands where a box would, for whatever is near enough for its outline to be seen against something else: a door's jambs, a sill, a kerb, a step.
+
+```js
+import { GB } from 'roamwright/geometry/builder/builder.js';
+import { workedStone } from 'roamwright/geometry/props/worked-stone.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const blocks = new GB();
+workedStone(blocks, [0, 0, 0], [0.5, 0.3, 0.25], { chance: mulberry32(4) }, [0.34, 0.29, 0.21]);
 ```
 
 ## A slaughtered sheep, a goat or game hung up by its hind legs
@@ -684,8 +701,9 @@ buildThing(new GeometryBuilder(), 'slattedBench', { wide: 2, stone: 0xbfbcb2, bo
 - `geometry/props/hall-kinds.js`: The recipes of what stands in a guards' hall, an armoury and a tomb: a rack with its swords, a shield, a helmet, a post to strike at, a fireplace, a coffin of stone and the dead in a shroud.
 - `geometry/props/hall-room-kinds.js`: The recipes of what gives a hall of several storeys its shape: a wall with round heads in tiers, a tall window, a skylight, the edge of a gallery and a round stair, the relief on its wall and the green that stands and hangs in it; each may be set down by its name in a plan.
 - `geometry/props/kitchen-kinds.js`: The recipes of a large kitchen's things: a stove with pots on it, a worktop, a sink, a hood, wire shelves, a refrigerator, and the machines of one that feeds hundreds.
-- `geometry/props/lab-kinds.js`: The recipes of a laboratory: benches with their cases, shelf and taps, a bench with a basin, the cabinet whose air is drawn off, a table for optics with what stands on it, a microscope, glassware and the shower beside the door.
+- `geometry/props/lab-kinds.js`: Benches with cases, shelves, taps and basins, benches on legs with sockets in their aprons, fume cupboards, optical tables, microscopes, glassware and a safety shower.
 - `geometry/props/left-kinds.js`: The recipes of what people leave behind them in a house of today: coats on their pegs and over a chair, umbrellas in a stand by the door.
+- `geometry/props/library-kinds.js`: Where people read and where the books stand.
 - `geometry/props/lift-kinds.js`: The recipes of lifts as one sees them from a floor, with the plate one calls them by and the number over the door.
 - `geometry/props/light-kinds.js`: The recipes of what gives light: lamps, lanterns, torches, braziers and a censer, each a row of parts.
 - `geometry/props/lounge-kinds.js`: The recipes of what makes a court, a café or a lobby its own: chairs woven of cane, slats of wood on a wall or by themselves, padded cloth that swallows sound, a bed of pebbles.
@@ -1126,6 +1144,29 @@ watch.scale.setScalar(0.12);
 
 **Gives back:** One shape with `color` to a corner, and `shine`: how much of a metal it is there and how smooth, each 0 to 1.
 
+## Stacks of books or files, an end panel, sloped shelves for journals, a cart for returns
+
+`bookRun` of `geometry/props/stack-parts.js` ([Parts](part.md)). Shelves of a library, a cart for returns and a stand for current issues. A row of volumes fits one bay. A room with a painter for goods draws the same rows as stock.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { bookRun, shelfEnd, slopingRack, cartShelves } from 'roamwright/geometry/props/stack-parts.js';
+
+const hall = new GeometryBuilder();
+buildThing(hall, 'bookStack', { wide: 5.4, text: 'QA 76\nQA 90' });
+buildThing(new GeometryBuilder(), 'bookStack', { sides: 1, shelves: 4, high: 1.4, wood: 0xe4e2da }); // children's books
+buildThing(new GeometryBuilder(), 'bookStack', { wide: 1.8, goods: 'files', run: 8, full: 1 }); // records
+bookRun(new GeometryBuilder(), { full: 0.6 });
+shelfEnd(new GeometryBuilder(), { text: 'A - F' });
+slopingRack(new GeometryBuilder(), { rows: 2, high: 0.94 }); // sheet music
+buildThing(new GeometryBuilder(), 'journalRack', { wide: 2.4 });
+buildThing(new GeometryBuilder(), 'journalRack', { rows: 3, shows: ['plan'], full: 1 }); // maps
+cartShelves(new GeometryBuilder(), { tiers: 2 });
+buildThing(new GeometryBuilder(), 'bookCart', { full: 0.4 });
+buildThing(new GeometryBuilder(), 'bookCart', { metal: 0xd0d2cf, goods: 'boxes', tiers: 2 }); // supplies
+```
+
 ## Stocks or a pillory on a square, in a court or before a gaol
 
 `stocks` of `geometry/props/stocks-part.js` ([Parts](part.md)). Stocks and a pillory: two posts with a board of two halves between them, closed round a neck and two wrists, or round ankles.
@@ -1255,13 +1296,14 @@ const goods = Object.keys(MARKET_GOODS);
 
 ## Wooden slats on a wall, a screen or a fence of slats, a lining of battens
 
-`slatPanel` of `geometry/props/slat-parts.js` ([Parts](part.md)). Slats of wood in a row, on a wall, before a window or by themselves to part a room: narrow or broad, upright or lying.
+`slatPanel` of `geometry/props/slat-parts.js` ([Parts](part.md)). Slats of wood or metal on a wall, before a window or by themselves to part a room: narrow or broad, upright or lying.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { slatPanel } from 'roamwright/geometry/props/slat-parts.js';
 
 slatPanel(new GeometryBuilder(), { wide: 4, high: 2.6, wood: 0xb07a45 }); // before a dark board, on the wall behind it
+slatPanel(new GeometryBuilder(), { wide: 2, high: 1, lying: true, metal: 0x8e9293 }); // ventilation louvres
 ```
 
 ## Inner parts that several share

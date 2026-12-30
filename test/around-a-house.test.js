@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Matrix4, MeshBasicMaterial, PerspectiveCamera, Vector3 } from 'three';
 
 import { pitchRoof } from '../geometry/premises/pitched-roof.js';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { drawAround } from '../rendering/premises/drawn-around.js';
@@ -156,7 +156,7 @@ test('only the edge and underside of a roof take the soffit finish', () => {
   pitchRoof(faces, within, { top: 6, roof, within });
   const { normal, kind } = faces.parts();
   assert.ok(kind.length > 0);
-  for (let i = 0; i < kind.length; i += 4) assert.equal(kind[i], normal[i + 1] > 0 ? SURFACE.metal : SURFACE.paint);
+  for (let i = 0; i < kind.length; i += 4) assert.equal(kind[i] % SURFACES, normal[i + 1] > 0 ? SURFACE.metal : SURFACE.paint);
 });
 
 test('piers end under the eave, and the base of a front goes round the windows of a cellar', () => {
@@ -229,7 +229,7 @@ test("around a house: the steps, the ramp and the paving are the ground's, the r
     heightAt = workedHeights({ heightAt: () => -0.64, grades }),
     ground = layGround({ rect: { x0: -40, z0: -40, x1: 60, z1: 60 }, heightAt, areas, flights, holes: [groundUnder(GATE_HOUSE)] }),
     { solids, things, build } = layAround(house, ROUND_GATE_HOUSE),
-    [faces, panes] = [new CityFaces(), new CityFaces()];
+    [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
   build(faces, panes);
   assert.ok(faces.faces > 500 && panes.faces === 2, `${faces.faces} faces, ${panes.faces} panes`);
   assert.equal(things.length, 2);
@@ -324,6 +324,21 @@ test('what stands outside a house is built as it is told, also where the house d
   await drawn.stands(solids => (bars = solids));
   assert.ok(drawn.group.children.length > 0 && bars.length > 0);
   drawn.dispose();
+});
+
+test('a terrace with a rail of glass puts its panes among the clear ones, and a parasol over it has the hem it is told', () => {
+  const built = around => {
+    const [faces, panes] = [new CityFaces(), new CityFaces()];
+    layAround(house, around).build(faces, panes);
+    return { faces, panes };
+  };
+  const deck = rail => ({ decks: [{ outline: [[20, 0], [20, 6], [28, 6], [28, 0]], y: 1, rail, open: [[20, 3]] }] }), // prettier-ignore
+    [barred, glazed] = [built(deck({})), built(deck({ glass: true }))];
+  assert.equal(barred.panes.faces, 0);
+  assert.ok(glazed.panes.faces >= 6);
+  const parasol = more => built({ parasols: [{ places: [[24, 3, 0.3]], y: 1, sides: 4, colours: [0xffffff], ...more }] }).faces.parts();
+  assert.ok(parasol({ words: { text: 'CAFE', colour: 0xffffff } }).faces > parasol({}).faces);
+  assert.notDeepEqual([...parasol({ hemColour: 0x003300 }).paint], [...parasol({}).paint]);
 });
 
 test('a parasol takes one painted finish on the metal pole and all its ribs', () => {

@@ -337,7 +337,7 @@ export function buildStop(faces, form = {}, groundAt) {
       foot = footing(faces.frame, groundAt, end - POST_RADIUS, end + POST_RADIUS, front - POST_RADIUS, front + POST_RADIUS),
       top = foot + postHeight - 0.08;
     faces.use(SURFACE.metal, whole.paint, 0.35, GLOSS);
-    faces.drum([end, foot, front], postHeight, [POST_RADIUS, 0.026], 10);
+    faces.drum([end, foot, front], postHeight, [POST_RADIUS, 0.026]);
     // The turned lip of the plate meets the shaft.
     faces.use(SURFACE.paint, plate, 0.2, seed);
     faces.slab([end - 0.02, end + 0.02], [top - height, top], [front - width, front - 0.016], SIDE.all);

@@ -41,14 +41,7 @@ export const CLOSED_CELL = 160;
 
 // Dark walls that look inward, behind the panes: a picture taken from inside such a house, or as one passes its corner, never shows its window frames
 // hanging in the air before the world outside. Each storey has its own, so that none stands over the roof of a lower wing.
-function line(faces, { storeys, base, top, fronts }) {
-  const runs = [];
-  storeys.forEach(({ outline, y }, i) => {
-    if (outline !== storeys[i - 1]?.outline) runs.push({ outline, from: i ? y : base });
-  });
-  runs.forEach(({ outline, from }, i) => lineStoreys(faces, { fronts, outline, base: from, top: runs[i + 1]?.from ?? top }));
-}
-function lineStoreys(faces, { outline, base, top, fronts }) {
+function line(faces, { outline, base, top, fronts }) {
   const isOutward = polygonArea(outline) > 0,
     moved = insetPolygon(outline, isOutward ? LINED.off : -LINED.off),
     behind = moved ?? outline; // a house too narrow for it has them right at its walls
@@ -135,25 +128,41 @@ function shutDoors(faces, { fronts }) {
   for (const { from, to, words, holes, number = 0 } of fronts)
     for (const hole of holes) {
       if (hole.kind !== 'door' || hole.door.kind === 'open') continue;
-      const { leaves, look } = hole.door;
+      const { leaves, look, glazed } = hole.door;
       faces.place(wallFrame(from, to, 0).frame);
       faces.seed = (number * 17 + 5) & 255;
-      buildShutDoor(faces, hole, { thick: words.thick, reveal: words.thick / 2, leaves, look, wall: words.wall });
+      buildShutDoor(faces, hole, { thick: words.thick, reveal: words.thick / 2, leaves, look, glazed, wall: words.wall });
     }
 }
 
 function closedHouse(plan) {
   const building = readBuilding(plan),
-    { name, at, y, turn, outline, base, top } = building,
+    { name, at, y, turn, storeys } = building,
     { faces, painted } = buildOutside(building, { closed: true }),
-    [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  line(faces, building);
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+    houses = [];
+  // Neither the dark lining nor the solid below a terrace may continue up through the air.
+  for (let first = 0; first < storeys.length; ) {
+    const { outline, y: base } = storeys[first];
+    let end = first + 1;
+    while (end < storeys.length && storeys[end].outline === outline) end++;
+    const last = storeys[end - 1],
+      top = last.y + last.height;
+    line(faces, { outline, base, top, fronts: building.fronts });
+    houses.push({
+      name,
+      points: outline.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]),
+      y0: y + base,
+      y1: y + top,
+    });
+    first = end;
+  }
   shutDoors(faces, building);
   return {
     walls: setDown(faces, building),
     panes: painted.faces ? setDown(painted, building) : null,
     more: fittingsOf(plan),
-    house: { name, points: outline.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]), y0: y + base, y1: y + top },
+    houses,
   };
 }
 
@@ -162,13 +171,13 @@ function fittingsOf({ fittings }) {
   if (!fittings?.length) return null;
   const faces = new CityFaces();
   for (const row of fittings) buildFitting(faces, row);
-  return faces.parts();
+  return faces;
 }
 
 function plainHouse({ name, plain }) {
   const [walls, panes] = [new CityFaces(), new CityFaces()],
     solid = buildPlainHouse({ walls, panes }, plain);
-  return { walls, panes: panes.faces ? panes : null, house: { name, ...solid } };
+  return { walls, panes: panes.faces ? panes : null, houses: [{ name, ...solid }] };
 }
 
 // The plans by the square each stands in, always in the same order.
@@ -206,7 +215,7 @@ export function closedSquares(plans, { cell = CLOSED_CELL, share = 0, of = 1 } =
         walls: joined(parts.flat().map(([broad]) => broad)),
         fine: [...fine.values()].map(own => joined(own.flat().map(([, thin]) => thin))).filter(Boolean),
         panes: joined(built.flatMap(({ panes }) => panes ?? [])),
-        houses: built.map(({ house }) => house),
+        houses: built.flatMap(({ houses }) => houses),
         steps: square.flatMap(({ fittings = [] }) => fittings.flatMap(stepFloors)),
       };
     });
