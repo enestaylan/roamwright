@@ -126,7 +126,7 @@ export const glazedFront = definePart(
     color: [0x232528],
     board: [null], // of the blind rows; the frame's if not said
     coat: [null], // the colour of glass coated against the sun, which one sees less through; clear if not said
-    tints: [null], // coloured panes, here and there as they come: `{ colours, from, to, shine, outward }`, rows from 0 at the foot and brightness on the +z and −z sides
+    tints: [null], // coloured panes, here and there as they come: `{ colours, from, to, shine, outward, unbacked }`, rows from 0 at the foot and brightness on the +z and −z sides
     glass: [0xc4d2d0], // null leaves the panes empty, for whoever draws them otherwise
   },
   (into, own) => {
@@ -197,7 +197,8 @@ export const glazedFront = definePart(
       if (tint !== null) {
         fill('tinted', pane, tint, PANE);
         const { shine = 0.5, outward = 0 } = own.tints;
-        if (shine || outward) {
+        // Without a luminous backing the street and the hall see each other through the coloured glass.
+        if ((shine || outward) && !own.tints.unbacked?.includes(pane.row)) {
           const each = stretches[pane.column];
           lightBehind(into, { ...own, at: frameOf(each).at }, { pane, long: each.long, inset, tint, shine, outward });
         }

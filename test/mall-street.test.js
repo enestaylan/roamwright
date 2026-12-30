@@ -136,6 +136,24 @@ test('the light from a hall faces the street behind the glass and leaves the cle
   for (let i = 0; i < glow.attributes.normal.count; i++) assert.ok(glow.attributes.normal.getZ(i) < -0.99);
 });
 
+test('a see-through band keeps its coloured glass without either light sheet', () => {
+  const into = bench();
+  glazedFront(into, {
+    wide: 3,
+    high: 6,
+    across: 2,
+    up: 3,
+    tints: { colours: [0xff0000, 0x00ff00, 0x0000ff], from: 1, unbacked: [1], shine: 0.5, outward: 0.2 },
+  });
+  const light = into.flame.build(),
+    glass = into.tinted.build();
+  light.computeBoundingBox();
+  glass.computeBoundingBox();
+  assert.equal(light.index?.count ?? light.attributes.position.count, 24);
+  assert.ok(light.boundingBox.min.y >= 4);
+  assert.ok(glass.boundingBox.min.y >= 2 && glass.boundingBox.min.y < 3 && glass.boundingBox.max.y > 5);
+});
+
 test('a moving walk has a belt without a step', () => {
   const [stair, walk] = [0, 1].map(belt => {
     const into = bench();

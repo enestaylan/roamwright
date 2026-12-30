@@ -11,13 +11,13 @@ const DARK = 0x24282b,
   SIDEWAYS = Math.PI / 2;
 
 /** The colours of the panes, as the photographs have them in the shade. */
-const PANES = [0xb8463c, 0xd9822b, 0xd8d040, 0x2e8b57, 0x2f5fb3, 0xc9dcd8];
+const PANES = [0xbd5147, 0xe28b4b, 0xc6d049, 0x38955c, 0x365ebc, 0x94b73a];
 
 /** Where the gable stands in the south wall, between which two x, and the wall's z there. */
 export const GABLE = { from: 126, to: 142, z: 116.17 };
 
 /** The coloured panes over its doors. */
-export const TINTS = { colours: PANES, from: 1, shine: 0.16, outward: 0.17 };
+export const TINTS = { colours: PANES, from: 1, unbacked: [1], shine: 0.16, outward: 0.17 };
 
 /** How far the sunken court lies under the ground floor, metres. */
 export const DEEP = 3.4;
@@ -35,7 +35,7 @@ const plate = (text, color, ground, x, y, z, yaw, { wide = 4.6, high = 1.1, ink 
 const hedge = (x, z, yaw = 0, wide = 3.6) => ({
   ...{ thing: 'windowBox', places: [[x, z, yaw]] },
   box: { wide, deep: 1, high: 0.52, wall: 0.07, of: 'stone', color: 0xcfccc4 },
-  plant: { wide: wide - 0.3, deep: 0.74, high: 0.5, long: 0.08, shaggy: 0.22, seed: Math.round(x) },
+  plant: { wide: wide - 0.3, deep: 0.74, high: 0.42, leaf: 0x77863e, long: 0.08, shaggy: 0.22, seed: Math.round(x * 10 + z) },
 });
 
 /** The tables before the restaurants and the cafés, `[x, z, turn]`. */
@@ -68,7 +68,7 @@ const court = [
       chair: { thing: 'chair', wood: 0x2c2622 },
     }),
   ),
-  { thing: 'plantTub', box: { wide: 0.95, high: 0.75 }, plant: { shape: 'ball', stem: 0.7, high: 1.1, wide: 1.1, shaggy: 0.18, long: 0.07 }, places: [[125, 122.8], [143.3, 120.2, 1], [151, 134.8, 2], [116.6, 131, 0.6], [77, 131, 1.4]] }, // prettier-ignore
+  { thing: 'plantTub', box: { wide: 0.95, high: 0.75 }, plant: { shape: 'ball', stem: 0.62, high: 1.7, wide: 1.1, leaf: 0x546a33, shaggy: 0.13, long: 0.07 }, places: [[125, 122.8], [143.3, 120.2, 1], [151, 134.8, 2], [116.6, 131, 0.6], [77, 131, 1.4]] }, // prettier-ignore
   {
     thing: 'roundBin',
     color: 0x8f9493,
