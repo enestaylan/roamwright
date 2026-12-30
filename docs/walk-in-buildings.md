@@ -699,7 +699,7 @@ To clad one pier differently, use `piers: { every: 6, finishes: { 0: { surface: 
 
 What a wall is goes by this order, the later over the earlier: `front`, the storey's own `front`, the rows of `fronts`. **A cellar has no windows** unless its storey's `front` or a row that names the storey gives it some: `front: { windows: {} }` in the storey gives them all round, and `fronts: [{ near, storeys: [0], windows: null }]` takes them from the one wall that is under the ground.
 
-From afar, before its rooms are drawn, a door and the open side of a gallery show a painted room behind them.
+From afar, before its rooms are drawn, a door and the open side of a gallery show a painted room behind them. The painted face meets the gallery sill halfway into the wall. In a passage open right through, it meets the outside face.
 
 For a shop window with bars and a smaller window above, set `windows: { width: 3, sill: 0.4, head: 2.5, guard: { bars: 8 }, rows: [{ width: 0.7, sill: 3, head: 3.7, guard: null }] }`. Each extra row inherits the first row's settings, leaving out holes taken by earlier rows and doors. Set `guard.upright` for vertical bars. `thick` and `out` set their thickness and distance from the glass in metres. The finish defaults to the frame's `colour`.
 

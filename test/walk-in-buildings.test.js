@@ -288,13 +288,35 @@ test('a gallery that is open to a court has a painted room in its open side unti
     openTo = part => (part.name === 'court' ? Object.assign(part, { sides: { reading: 'open' } }) : part.parts?.forEach(openTo));
   openTo(rooms);
   const building = readBuilding({ ...COURT_HOUSE, storeys: [ground, { ...upper, rooms }] }),
-    { panes, painted } = buildOutside(building),
+    { faces, panes, painted } = buildOutside(building),
     { cell } = building.rooms.find(({ name }) => name === 'reading'),
     side = building.walls.find(({ a, side }) => side === 'open' && building.rooms[a].cell === cell);
   assert.ok(side.length > 2);
   const pane = panes.find(({ cells, isDoor }) => isDoor && cells.length === 1 && cells[0] === cell),
     heights = [0, 1, 2, 3].map(i => painted.position[(pane.first * 4 + i) * 3 + 1]);
   assert.ok(Math.max(...heights) - Math.min(...heights) > 1.5);
+  const walls = new Set();
+  for (let i = 0; i < faces.faces * 12; i += 3) walls.add(faces.position.slice(i, i + 3).join());
+  for (let i = 0; i < 4; i++) {
+    const start = pane.first * 12 + i * 3;
+    assert.ok(walls.has(painted.position.slice(start, start + 3).join()), 'the painted corner meets the reveal');
+  }
+});
+
+test('an open passage with no outer reveal is closed at the face until the room stands', () => {
+  const building = readBuilding({
+    name: 'Arcade',
+    outline: [
+      [0, 0],
+      [0, 6],
+      [8, 6],
+      [8, 0],
+    ],
+    storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [4, 6], kind: 'open' }] } }],
+  });
+  const { painted, panes } = buildOutside(building);
+  const { first } = panes.find(pane => pane.isDoor);
+  for (let i = 0; i < 4; i++) assert.equal(painted.position[first * 12 + i * 3 + 2], 6);
 });
 
 test('what a house says of its lamps is added to what lamps are, and they shine', () => {
