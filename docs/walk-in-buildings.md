@@ -487,7 +487,7 @@ const rack = {
 
 Each unit takes its own `color`. A patch cord joins two numbered sockets and hangs by a given drop in metres. A fourth value gives its colour. Count from zero along the top row then the lower one. Each row holds one socket per 23 mm of clear width, with a minimum of four. Leave space below and in front for the loops.
 
-A gallery can have a metal hand and twin posts. Use `style: { rail: { glass: true, paired: true, tube: true } }` on the building. Omit `glass` for horizontal bars. Omit `tube` for a wood hand.
+A gallery can have a metal hand and twin posts. Use `style: { rail: { glass: true, paired: true, tube: true } }` on the building. Omit `glass` for horizontal bars. Omit `tube` for a wood hand. To paint rails over an open court separately, use `style: { rail: { filled: true, colour: 0xb99c79, courtColour: 0xbacbd6 } }`. Both sides of the court parapet take that colour. Indoor rails keep `colour`.
 
 On the room facing a drop, `wall: { fascia: { every: 3, square: 0.46, vents: true } }` trims the exposed edge of the floor below the rail. It trims the face of a lower ceiling across an open side too. Use `ceiling: { high: 3.5 }` in the room behind it. The solid part of a lowered flat ceiling stops flight at that height. `ceilingOver(building, room)` in `geometry/premises/building-solids.js` gives its pieces before the walls take their thickness. Wells and lights remain open. For the edging alone see `trimFascia` in `geometry/premises/gallery-trim.js`.
 
@@ -822,7 +822,7 @@ export const plan = {
 ```
 
 - `foot` and `eye` are metres from its middle (`at`, the room's if not said) to where the lining begins and to the ring it rises to, `rise` how far that is above the ceiling, `sides` and `tiers` how the lining is folded. The lining bows up a little on its way; where the roof over it is too flat for that, it comes down under it by itself.
-- `drum` is how high the ring stands under the dome, `star` lays beams across it. `dome: null` is a flat round of glass; `dome.point`, 0 to 1, draws it up into a point. For stained glass inside, `dome.panes: [[0x244e94, 0x5e97cb, 0x244e94], [0x344987, 0x244e94, 0x344987]]` repeats each equal-length row between ribs, cycling through the rows from the spring to the top, one per course. `dome.glass` still colours the outside. With `dome.braced: true`, diagonal bars brace the panels between the outer hoops. `glow` is how bright its glass is by night from outside.
+- `drum` is how high the ring stands under the dome, `star` lays beams across it. `dome: null` is a flat round of glass; `dome.point`, 0 to 1, draws it up into a point. For stained glass inside, `dome.panes: [[0x244e94, 0x5e97cb, 0x244e94], [0x344987, 0x244e94, 0x344987]]` repeats each equal-length row between ribs, cycling through the rows from the spring to the top, one per course. `dome.glass` still colours the outside. The drum and inner ribs use `steel`. The outer ribs, hoops, braces and cap use `dome.colour`. With `dome.braced: true`, diagonal bars brace the panels between the outer hoops. `dome.glow` is how bright its glass is by night from outside.
 - `lining`, `beams`, `steel`, `roof` are stuffs, `{ surface, colour, wear }`; the roof also has a `gutter` and lapped `bands`.
 - A hall of prayer: eight sides under a round dome. A chapel: `sides: 4, tiers: 1` and a pointed one. A market or a reading room: `sides: 12, dome: null`.
 - The roof of the building is flat, and nothing stands over the lantern.
