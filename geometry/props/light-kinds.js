@@ -16,6 +16,7 @@ import { loopHandle } from './ware-parts.js';
 import { chain, coals, splayedLegs, torchStave } from './fire-parts.js';
 import { FIRE_BOWL, STREET, metal } from './street-kinds.js';
 import { onWall } from './spread.js';
+import { letterRow } from './stroke-letters.js';
 
 const IRON = 0x3e3a37,
   BRASS = 0x9b7a3c,
@@ -213,6 +214,16 @@ export const LIGHTS = {
     bars: false,
     flame: { size: 0.01, light: 0.08, tint: [0.4, 1, 0.6] },
     recipe: { sign: { part: litSign } },
+  },
+  wordSign: {
+    takesRoom: ({ sign: { wide = 1.2, high = 0.26, thick = 0.07 } = {} }) => ({ wide, deep: thick, high }),
+    title: 'Lit sign with words',
+    bars: false,
+    flame: { size: 0.01, light: 0.12, tint: [1, 0.96, 0.88] },
+    recipe: {
+      sign: { part: litSign, wide: 1.2, high: 0.26, thick: 0.07, shows: [], ground: 0xf1efe6, color: 0x2b2d30 },
+      words: { part: letterRow, on: 'sign.foot', text: 'LIFT', high: 0.13, fit: 1.1, of: 'glow', color: 0x15171a, over: 0.002 },
+    },
   },
   torch: { title: 'Torch', flame: { size: 0.26, light: 0.8 }, recipe: { torch: { part: torchStave } } },
   poleTorch: STREET.poleTorch,

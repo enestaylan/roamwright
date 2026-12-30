@@ -78,7 +78,7 @@ country.heightAt(300, 0);
 country.tiles.forEach((tile, i) => country.buildTile(i)); // `CityFaces`, each when it is wanted
 ```
 
-**Gives back:** `growsAt(x, z, spread)` checks grass clearance as in `layGround`; `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of them are all but those `round.later` puts off. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-today/worker.js](../../examples/istanbul-today/worker.js).
+**Gives back:** `growsAt(x, z, spread)` checks grass clearance as in `layGround`; `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of them are all but those `round.later` puts off, in whose place `buildPlain` lays the same roads in broad squares, without kerbs, stones and steps, from a ground of its own that `letGoPlain` lets go of. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-today/worker.js](../../examples/istanbul-today/worker.js).
 
 ## A path from every door to the next way, and steps as broad as the place between two lawns
 
@@ -243,7 +243,7 @@ const areas = [
 ];
 ```
 
-**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/road-looks.js](../../examples/bilkent/road-looks.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
 
 ## An old street whose asphalt was dug up and patched
 
@@ -453,7 +453,7 @@ roads[0].line; // [[0, y, 0], [0, y, 6], ...]
 roadHeights(roads)(1, 30); // the first one's there
 ```
 
-**Gives back:** For each road its points as `[x, y, z]`, more of them than were given. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** For each road its points as `[x, y, z]`, more of them than were given. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## Roads that bend in curves, though the map tells them by a few points
 

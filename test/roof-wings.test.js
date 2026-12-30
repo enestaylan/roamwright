@@ -29,6 +29,7 @@ test('a roof over the wings covers all of the house and rises from every wall', 
     },
     { faces } = buildOutside(readBuilding(plan)),
     tops = Array.from({ length: faces.position.length / 3 }, (_, i) => faces.position[i * 3 + 1]).slice(0, faces.faces * 4);
-  // half of eight metres at a slope of a half, over a wall of three
-  assert.ok(Math.abs(Math.max(...tops) - 5) < 0.05, `its ridge is ${Math.max(...tops)} m up`);
+  // half of eight metres at a slope of a half, over a wall of three, and the round of the tiles that cap it
+  const ridge = Math.max(...tops) - 5;
+  assert.ok(ridge > 0.02 && ridge < 0.12, `its ridge is ${ridge} m over where its slopes meet`);
 });

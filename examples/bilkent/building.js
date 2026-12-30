@@ -14,6 +14,7 @@ import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+import { LABELS } from './data/groceries.js';
 import { peopleOf } from './life/one-house.js';
 
 const asked = new URLSearchParams(location.search),
@@ -47,7 +48,7 @@ let premises,
   ball,
   garden,
   clock = 0;
-const stock = createGoodsStock(file.labels ? { labels: file.labels } : { labels: {}, size: 16 });
+const stock = createGoodsStock({ labels: file.labels ?? LABELS }); // a house with shops of its own brings its own
 
 window.world = await createWorld({
   tells: true,

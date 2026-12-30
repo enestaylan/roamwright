@@ -270,6 +270,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `bakeLandInOrder` of `runtime/workers/land-shaping.js`: [its smallest example](runtime-workers.md#a-land-of-a-million-points-baked-in-seconds-with-its-wear-its-horizon-and-its-woods-each-on-a-core-of-its-own).
 
+## A land of kilometres whose far roads are laid finely only where somebody comes near
+
+`createLandNearby` of `rendering/world/land-nearby.js`: [its smallest example](rendering-world.md#a-land-of-kilometres-whose-far-roads-are-laid-finely-only-where-somebody-comes-near).
+
 ## A land's ground from two or three functions of your own
 
 `createLand` of `geometry/land/land.js`: [its smallest example](geometry-land-g-l.md#a-lands-ground-from-two-or-three-functions-of-your-own).
@@ -550,9 +554,9 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createPropDig` of `rendering/props/prop-dig.js`: [its smallest example](rendering-props.md#a-street-dug-up-for-repair).
 
-## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins or a roof over parked cars, for a street, a square, a park or a campus
+## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, for a street, a yard, a square, a park or a campus
 
-`buildFitting` of `geometry/towns/street-fittings.js`: [its smallest example](geometry-towns-s-z.md#a-street-lamp-a-globe-lamp-a-road-sign-a-direction-board-a-bench-a-bin-a-bollard-a-hydrant-a-floodlight-at-a-monument-a-flagpole-a-pillar-of-posters-a-glazed-notice-board-a-niche-for-a-houses-bins-or-a-roof-over-parked-cars-for-a-street-a-square-a-park-or-a-campus).
+`buildFitting` of `geometry/towns/street-fittings.js`: [its smallest example](geometry-towns-s-z.md#a-street-lamp-a-globe-lamp-a-road-sign-a-direction-board-a-bench-a-bin-a-bollard-a-hydrant-a-floodlight-at-a-monument-a-flagpole-a-pillar-of-posters-a-glazed-notice-board-a-niche-for-a-houses-bins-a-roof-over-parked-cars-swings-and-a-slide-or-a-line-of-washing-for-a-street-a-yard-a-square-a-park-or-a-campus).
 
 ## A street that climbs a hill in steps
 
@@ -1609,6 +1613,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## The stone quays of a place from its map, and the water of its rivers
 
 `buildMapQuays` of `geometry/maps/map-works.js`: [its smallest example](geometry-maps.md#the-stone-quays-of-a-place-from-its-map-and-the-water-of-its-rivers).
+
+## The sun's shadows in a hall of many things without drawing every one of them
+
+`isLitBy` of `rendering/premises/sunlit-things.js`: [its smallest example](rendering-premises.md#the-suns-shadows-in-a-hall-of-many-things-without-drawing-every-one-of-them).
 
 ## The switches, sockets, blinds, radiators, signs and detectors of every room of a house, without naming their places
 
