@@ -16,7 +16,7 @@ const slope = (x, z) => 3 + x * 0.06 - z * 0.04,
 test('on a slope each foot of a row of bicycles, a stand and a cart is on the ground, and all of it leans with them', () => {
   for (const thing of [
     { kind: 'bicycles', count: 6, parked: 1 },
-    { kind: 'cart', form: 'simit' },
+    { kind: 'cart', form: 'rings' },
     { kind: 'clubStand', stand: { name: 'CHESS', tables: 2, rollUps: [{}] } },
   ]) {
     const flat = corners(built(thing, () => 0)),
@@ -54,7 +54,7 @@ test('at the edge of a terrace a thing is left as it stands, and so is one whose
 test('what has two forms is drawn in full near by and plainly from afar and in its shadow, the rest always', () => {
   const rows = [
       { ...row, kind: 'bicycles', count: 5, parked: 1 },
-      { ...row, x: 26, kind: 'cart', form: 'simit' },
+      { ...row, x: 26, kind: 'cart', form: 'rings' },
       { ...row, x: 34, kind: 'bench' },
     ],
     [square, ...others] = buildNearAndFar(rows, { heightAt: slope }),

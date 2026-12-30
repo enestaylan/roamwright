@@ -24,7 +24,7 @@ import { cityMesh } from './city-mesh.js';
 const PER_FACE = 6; // corners in the index
 
 /**
- * @param {ReturnType<typeof import('../../geometry/towns/furnished-ways.js').buildNearAndFar>[number]} square The faces, and how they lie.
+ * @param {ReturnType<typeof import('../../geometry/towns/furnished-ways.js').buildNearAndFar>[number]} square The `faces`, how many of them are `plain` and how many `shared` by both forms, and where the `fine` things stand.
  * @param {import('three').Material} material One of the town's own (`createCityMaterial`).
  * @param {object} [o]
  * @param {number} [o.reach=26] Metres from the eye within which any of them being near has them all drawn in full. At that distance a bicycle's wheel is some forty pixels high.

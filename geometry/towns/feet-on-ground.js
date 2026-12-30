@@ -31,7 +31,7 @@ const LEVEL = new Set([
 /**
  * Sets the last faces, those of one thing, on the ground. Where the ground breaks off under it, at the edge of a terrace, it is left as it stands.
  *
- * @param {import('../builder/city-surface.js').CityFaces} faces What the thing was added to.
+ * @param {import('../builder/city-surface.js').CityFaces} faces What the thing was added to; the corners in its `position` are moved.
  * @param {number} from How many faces there were before it.
  * @param {import('./street-fittings.js').Fitting} row The thing, as `buildFitting` took it, with its `y`.
  * @param {object} o
