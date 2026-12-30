@@ -80,6 +80,19 @@ test('the FD lawn leaves a paved path along the gallery and a gap at the end of 
   assert.ok(wz - wall.wide / 2 > 9.5 && wz + wall.wide / 2 < 22);
 });
 
+test('the FF terrace has an open slot below a solid band and a red handrail on the first flight', () => {
+  const { porches, flights, things } = ff.around,
+    rim = porches.filter(p => p.about && p.under > 12),
+    slab = porches.find(p => p.about && p.under > 11 && p.under < 12),
+    piers = porches.find(p => p.piers && p.y > 12),
+    name = things.find(t => t.thing === 'wallName');
+  assert.ok(rim.length > 10 && rim.every(p => p.thick > 1 && p.under > slab.under + slab.thick + 0.5));
+  assert.ok(piers.y <= slab.under + slab.thick && piers.y + piers.under > rim[0].under);
+  assert.equal(flights[0].rail.colour, 0x943d48);
+  assert.ok(flights[0].rail.at.includes(0.5));
+  assert.ok(name.of === 'glow' && name.y > 2.3 && name.y + name.high < 4.1);
+});
+
 test('the FF south stair looks through a tall grid beside the paired lights on the hill', () => {
   const building = readBuilding(ff.default),
     end = z => building.fronts.find(f => Math.abs(f.from[1] - z) < 0.01 && Math.abs(f.to[1] - z) < 0.01),

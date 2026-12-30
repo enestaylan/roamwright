@@ -6,10 +6,12 @@ import { C } from '../geometry/builder/primitives.js';
 import { layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
-import { railsOf } from '../geometry/premises/building-solids.js';
+import { buildingSolids, railsOf } from '../geometry/premises/building-solids.js';
 import { layCladTower } from '../geometry/premises/clad-tower.js';
 import { layColonnade } from '../geometry/premises/colonnade.js';
 import { layRibbedEave } from '../geometry/premises/ribbed-eave.js';
+import { prepareInteriorBake } from '../math/light/interior-bake.js';
+import { insidePolygon } from '../math/plane/polygon.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 
 const plan = (lantern, more = {}) => ({
@@ -49,6 +51,14 @@ const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0),
       if (size > 1e-4) assert.ok(dot(looks, told) > 0.3, `${what}: a face at ${middle.map(v => v.toFixed(1))} is wound against its light`);
   };
 
+function overhead(seen, x, z, sign, low) {
+  return seen.some(({ corners: [a, b, c, d], looks, middle }) => {
+    if (sign * looks[1] < 0.02 || middle[1] < low) return false;
+    const inside = [[a, b], [b, d], [d, c], [c, a]].map(([p, q]) => (q[0] - p[0]) * (z - p[2]) - (q[2] - p[2]) * (x - p[0])); // prettier-ignore
+    return inside.every(v => v >= -1e-6) || inside.every(v => v <= 1e-6);
+  });
+}
+
 for (const [name, lantern] of Object.entries(FORMS))
   test(`the lantern of a ${name} closes over its hall, and lets light in`, () => {
     const building = readBuilding(plan(lantern)),
@@ -68,15 +78,7 @@ for (const [name, lantern] of Object.entries(FORMS))
       [3, 3],
       [15.5, 4],
     ])
-      // prettier-ignore
-      assert.ok(
-        seen.some(({ corners: [a, b, c, d], looks, middle }) => {
-          if (looks[1] > -0.02 || middle[1] < 2) return false;
-          const inside = [[a, b], [b, d], [d, c], [c, a]].map(([p, q]) => (q[0] - p[0]) * (z - p[2]) - (q[2] - p[2]) * (x - p[0])); // prettier-ignore
-          return inside.every(v => v >= -1e-6) || inside.every(v => v <= 1e-6);
-        }),
-        `${name}: open to the sky at ${x}, ${z}`,
-      );
+      assert.ok(overhead(seen, x, z, -1, 2), `${name}: open to the sky at ${x}, ${z}`);
   });
 
 test('the roof outside lies over the lining within', () => {
@@ -305,4 +307,66 @@ test('folds on a returning eave stop at its mitres, with a strip of light in fro
       const depth = Math.min(x, 10 - x, -z, 8 + z);
       assert.ok(depth >= 0 && depth <= 2 && y >= 6.16 - 0.2 * depth - 1e-5 && y <= eave.solids[0].y1 + 1e-5);
     }
+});
+
+for (const [name, turn, foot, eye, long, rise] of [
+  ['passage', 0, 2, 0.6, 11, 1],
+  ['station', Math.PI / 2, 4, 1.2, 8, 3],
+  ['winter garden', 0.67, 3.6, 2.2, 9, 4],
+])
+  test(`the barrel of a ${name} closes both ways and lights the length of the hall`, () => {
+    const building = readBuilding(plan({ turn, foot, eye, rise, barrel: { long, every: 3.2, bars: 2 } })),
+      { faces, windows, bounds } = buildCell(building, building.cells[0]),
+      { top, ceiling, roofFoot, frame } = building.rooms[0].lantern,
+      outside = buildOutside(building).faces,
+      under = facesOf(faces),
+      above = facesOf(outside),
+      solids = buildingSolids(building),
+      lights = windows.filter(win => win.ny === -1),
+      { winData } = prepareInteriorBake({ windows: lights });
+    assert.equal(lights.length, 1);
+    assert.ok(Math.abs(winData[6] - frame.ax * long) < 1e-5 && Math.abs(winData[8] - frame.az * long) < 1e-5);
+    assert.ok(Math.abs(winData[12] - long * eye * 2) < 1e-5);
+    assert.ok(bounds.y1 >= top && Math.abs(top - roofFoot - rise) < 0.02);
+    agree(faces, name);
+    agree(outside, name);
+    for (const [x, z] of [
+      [0, 0],
+      [long / 3, eye],
+      [0, foot * 0.99],
+      [-long / 2 - foot * 0.8, 0],
+      [long / 2 + foot * 0.65, -foot * 0.5],
+      [1, foot + 0.4],
+    ]) {
+      const px = frame.x + x * frame.ax + z * frame.nx,
+        pz = frame.z + x * frame.az + z * frame.nz;
+      assert.ok(overhead(under, px, pz, -1, ceiling - 0.01), `open from below at ${x},${z}`);
+      assert.ok(overhead(above, px, pz, 1, roofFoot - 0.01), `open from above at ${x},${z}`);
+      const lids = solids.filter(p => p.floor && p.y1 >= roofFoot && insidePolygon(p.points, px, pz));
+      assert.ok(lids.length, `no solid over ${x},${z}`);
+      if (x === 0 && z === 0) {
+        assert.ok(lids.every(p => p.y0 > ceiling + rise - 0.33 && Math.abs(p.y1 - top) < 1e-6));
+        assert.ok(
+          !overhead(
+            above.filter(face => face.middle[1] < roofFoot + rise * 0.5),
+            px,
+            pz,
+            1,
+            roofFoot - 0.01,
+          ),
+          'flat roof left inside',
+        );
+      }
+    }
+  });
+test('a barrel needs room for both half domes and a narrower strip of glass', () => {
+  const vaulted = { foot: 3, eye: 1, barrel: { long: 10 } };
+  const overlap = plan(vaulted);
+  overlap.storeys[0].rooms.rooflights = [[9, 9, 2, 2]];
+  assert.throws(() => readBuilding(overlap), /crosses/);
+  assert.throws(() => readBuilding(plan({ ...vaulted, at: [6, 9] })), /does not stand/);
+  assert.throws(() => readBuilding(plan({ ...vaulted, eye: 3 })), /narrower/);
+  assert.throws(() => readBuilding(plan({ ...vaulted, barrel: { bars: 0 } })), /whole bars/);
+  assert.throws(() => readBuilding(plan({ ...vaulted, dome: { high: 1 } })), /barrel or a dome/);
+  assert.throws(() => readBuilding(plan({ ...vaulted, barrel: { length: 10 } })), /no word/);
 });

@@ -337,7 +337,7 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildParasol } from 'roamwright/geometry/towns/parasol.js';
 
 const faces = new CityFaces();
-buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9, pole: 'metal', poleColour: [0.9, 0.9, 0.85] }); // square, over a table of a tea garden
+buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9, pole: 'metal', poleColour: [0.9, 0.9, 0.85], ballast: 0.88 }); // square, over a table of a tea garden
 buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.06, 0.05], [0.8, 0.78, 0.7]], lean: 0.2 }); // a street seller's
 buildParasol(faces, { x: 12, y: 0, z: 1, sides: 4, reach: 2.1, legs: true, hem: 0.28, words: { text: 'TOMBOLA' } }); // a tent on four legs, put up for a day
 buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
@@ -493,6 +493,18 @@ const slit = { face: 'front', up: 8, wide: 1.4, high: 1.3 }, way = { face: 'back
 const { spots, faces, top } = rakedWalls(into, { ...walls, spots: [slit, way, hook] });
 fossils(into, { at: faces.at, fits: faces, count: 80 });
 ```
+
+## A steep cut in a hillside held by weathered concrete, with a guarded upper edge
+
+`retainingWall` of `geometry/towns/retaining-wall.js` ([Parts](part.md)). A ribbed concrete retaining wall with a rail along the drop. The bank meets the coping at both ends. Give the grade to workedHeights and build the two views in the worker that makes the street.
+
+```js
+import { retainingWall } from 'roamwright/geometry/towns/retaining-wall.js';
+const bank = retainingWall({ from: [0, 0], to: [40, 0], high: 5, cell: 2, ivy: [{ start: 21, long: 5 }] });
+const grades = [bank.grade], { walls, solids } = bank.build();
+```
+
+**Gives back:** A firm grade and a maker of walls and solids for buildQuarterGrounds. **Shown by:** [bilkent/around/lower-bank.js](../../examples/bilkent/around/lower-bank.js).
 
 ## A stone channel of water beside a road, with crossings
 
@@ -867,6 +879,20 @@ const lanterns = planPoleLanterns({ line: [[0, 0], [80, 0]], every: 20, back: 2,
 ```
 
 **Gives back:** Where each flame is, `up` over the ground, and the way its arm reaches. **Costs:** some 200 triangles a lantern **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
+
+## Ledges of exposed stone or a spill of scree beside a street
+
+`buildRockOutcrop` of `geometry/towns/rock-outcrop.js` ([Parts](part.md)). Broken rock showing through a bank. Lay each seam in the same worker and distance cells as the walls of a quarter.
+
+```js
+import { buildRockOutcrop } from 'roamwright/geometry/towns/rock-outcrop.js';
+const { walls, solids } = buildRockOutcrop({
+  heightAt: x => x / 3,
+  seams: [{ line: [[0, 0], [2, 5]], size: [0.3, 1.6], count: 24 }],
+});
+```
+
+**Gives back:** Near and distant parts for buildQuarterGrounds and the stones that bar the way. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js).
 
 ## Old graves in the open: leaning headstones, sunken mounds, cairns
 
