@@ -14,8 +14,10 @@ import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
-import { insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
+import { insetPolygon, insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
+import { turnedAbout } from 'roamwright/math/plane/turned.js';
+import marmara, { around as canteen } from './buildings/marmara.js';
 import { centerGrounds } from './center/grounds.js';
 import { hillTrees } from './center/hill-trees.js';
 import { SAPLINGS } from './center/library-bed.js';
@@ -41,6 +43,7 @@ import {
   MAIN_WALK,
   MAYFEST_LAWN,
   MAYFEST_ROW,
+  RESEARCH_TREES,
   SINGLES,
   SINGLES_IN_PITS,
   STANDS,
@@ -54,7 +57,7 @@ import { PRECINCT } from './levels.js';
 import { isOfQuarter } from './lojmans/wood.js';
 import { ROUND_ROADS } from './outskirts.js';
 import { views } from './place.js';
-import { classOf } from './road-looks.js';
+import { classOf, isMown } from './road-looks.js';
 import { LOT_TREES } from './roads.js';
 import { STOPS } from './stops.js';
 import { WALKS } from './walks.js';
@@ -143,7 +146,10 @@ const EYES = views.filter(({ fly }) => !fly).map(({ eye: [x, , z] }) => ({ x, z 
 
 const pineBend = readMapLine(PINE_BEND),
   mayfest = readMapLine(MAYFEST_LAWN),
-  treeless = TREELESS.map(readMapLine),
+  // The map stops at the dining room wall. On the slope below the projecting deck, crowns reach the tables.
+  onBank = turnedAbout(...marmara.at, marmara.turn ?? 0),
+  terraces = canteen.decks.map(({ outline }) => insetPolygon(outline, -CROWN).map(([x, z]) => onBank(x, z))),
+  treeless = [...TREELESS.map(readMapLine), ...terraces],
   isTreeless = (x, z) => treeless.some(points => insidePolygon(points, x, z));
 
 const untoned = new Set(
@@ -182,6 +188,7 @@ function firstPlaces(isOpen, seed) {
       for (const [x, z] of spread(points, apart, random))
         if (isOpen(x, z) && lineDistance(rim, x, z) > inside) stand(kinds[Math.floor(pick() * kinds.length)], x, z, sizedBy(pick, size));
   for (const { x, z } of LOT_TREES) stand(LOT_KINDS[Math.floor(pick() * LOT_KINDS.length)], x, z, 0.46 + 0.2 * pick());
+  for (const [name, size, line] of RESEARCH_TREES) for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   stand('goldenCypress', 123.56, -432.39, 0.41);
   stand('goldenCypress', 117.33, -426.91, 0.57);
   // Broad crowns behind the kerb and down the bank opposite the market (north/23, 26).
@@ -306,6 +313,7 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
       isOpen(x, z) &&
       !isDry(x, z) &&
       !isOfQuarter(x, z) &&
+      !isMown(x, z) &&
       !ofShrubs.some(({ points }) => insidePolygon(points, x, z)) &&
       ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * 0.8, z + dz * 0.8)) &&
       isOffWalls(x, z, CROWN),
@@ -378,6 +386,7 @@ function lowPlaces(isOpen, seed, clear = [], inPits = []) {
         isOpen(x, z) &&
         !isDry(x, z) &&
         !isOfQuarter(x, z) &&
+        !isMown(x, z) &&
         ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * away, z + dz * away)) &&
         inHouse(x, z) < 0
       );

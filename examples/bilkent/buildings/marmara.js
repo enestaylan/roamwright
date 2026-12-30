@@ -4,7 +4,7 @@
  *
  * @module
  */
-import { cafeTables } from 'roamwright/geometry/rooms/cafe-tables.js';
+import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 
 const TRAVERTINE = 0x958f79,
   PURPLE = { cloth: 0x4b2a63, figures: [], border: 0.02 },
@@ -582,34 +582,31 @@ const SHELTERS = ROOF_SPANS.map(([from, to]) => ({
   piers: { places: [0.03, 0.35, 0.67, 0.97].map(share => [25.4, from + (to - from) * share]), ...POSTS },
 }));
 
-const TABLES_THERE = [
-  // The poles stand outboard of the chairs, clear of their backs.
-  ...PARASOLS.map(([x, z]) => [x - 1.38, z]),
-  ...[-11.6, -8.6, -5.6, -2.6, -28.4, -31.6, -34.8].map(z => [23.55, z]),
-];
-const TERRACE_FINISHES = {
-  table: { deep: 0.85, wood: 0x6b665f },
-  wovenChair: { cane: 0x2a2725, metal: 0x232323 },
-};
-const TERRACE_TABLES = {
-  places: TABLES_THERE,
-  table: 'table',
-  chair: 'wovenChair',
-  off: 0.42,
-  wide: 0.85,
-  seed: 11,
-  bears: [['tableStand', 0.8], ['teaGlass', 0.9], ['paperCup', 0.4], ['mealTray', 0.3], ['waterBottle', 0.3]], // prettier-ignore
-};
-const onTerrace = cafeTables(TERRACE_TABLES).map(row => ({ ...row, ...TERRACE_FINISHES[row.thing] }));
-const chairs = onTerrace.find(({ thing }) => thing === TERRACE_TABLES.chair).places;
+// Leave the pole side free, and space by the door to join the aisle.
+const BY_GLASS = [-11.6, -8.6, -5.6, -2.6, -28.4, -31.6, -34.8];
+const TABLES_THERE = [...PARASOLS.map(([x, z]) => [x - 1.38, z, 3, 0.26]), ...BY_GLASS.map((z, i) => [23.15, z, i ? 4 : 3, 0.35])];
 
-/** The chairs of each table there, `[x, z, yaw]`. */
-export const TERRACE_CHAIRS = TABLES_THERE.map(([x, z]) => chairs.filter(([u, w]) => Math.hypot(u - x, w - z) < 1.2));
+/** Tables and their chairs, in plan metres. The first two seats face each other, parallel to the aisle. */
+export const TERRACE_TABLES = TABLES_THERE.map(([x, z, chairs, apart]) =>
+  tableWithChairs([x, z], {
+    wide: 1.06,
+    deep: 1.06,
+    chairs,
+    apart,
+    turn: Math.PI,
+    table: { thing: 'table', wood: 0x817e78 },
+    chair: { thing: 'wovenChair', cane: 0x2a2725, metal: 0x232323 },
+  }),
+);
+
+// Keep the middle clear for two diners' trays, one from each end.
+const napkins = { thing: 'napkinBox', color: 0xe1e0d6, y: 0.76, places: TABLES_THERE.map(([x, z]) => [x + 0.41, z]) };
+const tea = { thing: 'teaGlass', y: 0.76, places: TABLES_THERE.filter((_, i) => i % 3).map(([x, z]) => [x - 0.4, z]) };
 
 /** What stands before its doors, for the land and the place; the plan has nothing of it. */
 export const around = {
   things: [
-    ...[troughs, cashpoint, ...onTerrace],
+    ...[troughs, cashpoint, ...TERRACE_TABLES.flat(), napkins, tea],
     { thing: 'planter', box: { wide: 2.1, deep: 0.8, high: 0.5, rim: 0.05, color: 0x8f8d88 }, plant: { high: 1.1, wide: 0.9 }, places: [-23.4, -20.9, -18.4].map(z => [22.7, z, Math.PI / 2]) }, // prettier-ignore
     // purple banners on the upper wall, and two flags on bowed rods by the doors
     { thing: 'wallBanner', y: 5.1, wide: 0.9, long: 2.8, cloth: PURPLE, places: [[-1.45, -8.4, -Math.PI / 2 - 0.066]] },

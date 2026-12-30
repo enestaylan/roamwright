@@ -15,7 +15,7 @@
  * @need a porch on piers over a door, or a terrace that stands free of the ground
  * @module
  */
-import { SURFACE } from '../builder/city-surface.js';
+import { SURFACE, tileSeed } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { cleanOutline, convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon } from '../../math/plane/polygon.js';
@@ -27,8 +27,8 @@ const LOOK = Object.freeze({ surface: 'concrete', colour: 0xb0aa9d, wear: 0.35 }
   PARAPET = Object.freeze({ high: 0.95, thick: 0.18 }),
   ROUND = 20; // sides of a round pier
 
-const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear, seed = 17 }) =>
-  faces.use(SURFACE[surface], C(colour), wear, seed);
+const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear, tile, seed = 17 }) =>
+  faces.use(SURFACE[surface], C(colour), wear, surface === 'tile' ? tileSeed(tile) : seed);
 
 function pierOutline([x, z], { size: [wide, deep] = [0.5, 0.5], round = false }) {
   const corners = round
@@ -82,7 +82,7 @@ function climbing({ from: [ax, az], to: [bx, bz], high }, foot) {
  * @param {{ near: number[], lines?: string[], letter?: number, middle?: number, ink?: number, surface?: string, colour?: number, wear?: number, over?: number }} [porch.fascia] A board with
  *   raised letters along the side nearest to the point `near`, as `layFascia` has it; `over`, metres it goes on over and under that brim (0.02).
  * @param {{ places: number[][], size?: number, deep?: number, colour?: number }} [porch.lamps] Round lamps flush under it, as `layFlushLamps` has them.
- * @param {string} [porch.surface='concrete'] A name of `SURFACE`. @param {number} [porch.colour] sRGB. @param {number} [porch.wear=0.35]
+ * @param {string} [porch.surface='concrete'] A name of `SURFACE`. @param {number} [porch.tile=0.1] Side of a tile, metres. @param {number} [porch.colour] sRGB. @param {number} [porch.wear=0.35]
  * @returns {{ solids: { points: number[][], y0: number, y1: number, floor?: boolean }[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }}
  */
 export function layPorch(porch) {
@@ -106,7 +106,7 @@ export function layPorch(porch) {
         use(faces, { ...ceiling });
         buildBlock(faces, outline, [low, low + LINING]);
       }
-      if (piers) use(faces, { surface: porch.surface, colour: porch.colour, wear: porch.wear, ...piers });
+      if (piers) use(faces, { surface: porch.surface, colour: porch.colour, wear: porch.wear, tile: porch.tile, ...piers });
       for (const points of stands) buildBlock(faces, points, [y, low]);
       if (fascia) {
         const { near, over = 0.02, ...board } = fascia,
@@ -144,7 +144,7 @@ function brimOf(outline, free, thick) {
  * @param {{ high?: number, thick?: number, surface?: string, colour?: number, wear?: number }} [deck.parapet] A low wall there, with the rail on it if there is one too.
  * @param {number[][]} [deck.open=[]] Points: the edge nearest to each has neither.
  * @param {number[]} [deck.about] The middle of the round it is one piece of, `[x, z]`.
- * @param {string} [deck.surface='concrete'] A name of `SURFACE`. @param {number} [deck.colour] sRGB. @param {number} [deck.wear=0.35]
+ * @param {string} [deck.surface='concrete'] A name of `SURFACE`. @param {number} [deck.tile=0.1] Side of a tile, metres. @param {number} [deck.colour] sRGB. @param {number} [deck.wear=0.35]
  * @returns {ReturnType<typeof layPorch>}
  */
 export function layDeck(deck) {
@@ -170,7 +170,7 @@ export function layDeck(deck) {
     build(faces, panes) {
       use(faces, deck);
       buildBlock(faces, outline, [y - thick, y], { worn: WORN, cuts: free, about });
-      if (wall) use(faces, { surface: deck.surface, colour: deck.colour, wear: deck.wear, ...parapet });
+      if (wall) use(faces, { surface: deck.surface, colour: deck.colour, wear: deck.wear, tile: deck.tile, ...parapet });
       if (wall) for (const { strip } of edges) buildBlock(faces, strip, [y, y + lift], { about });
       if (rail)
         for (const each of joinRails(edges.map(({ from, to }) => ({ from, to, y: y + lift }))))

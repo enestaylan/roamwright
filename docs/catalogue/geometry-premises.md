@@ -218,7 +218,7 @@ const plan = hallOnlyPlan({
 }); // as `readBuilding` takes it
 ```
 
-**Gives back:** A plan, as `readBuilding` takes it. **Shown by:** [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js), [bilkent/buildings/nanotam.js](../../examples/bilkent/buildings/nanotam.js).
+**Gives back:** A plan, as `readBuilding` takes it.
 
 ## A house on uneven ground whose door is neither buried nor in the air
 
@@ -860,7 +860,7 @@ storeyRooms(FLOOR, { north: ['101', '102', ['deans', 'office']], hall: { things:
 // the `rooms` of a storey: three rooms with their doors to the corridor, the corridor, and the hall with its seats
 ```
 
-**Gives back:** The `rooms` of a storey, as `readBuilding` takes them. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/b.js](../../examples/bilkent/buildings/b.js).
+**Gives back:** The `rooms` of a storey, as `readBuilding` takes them. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
 
 ## The floors, walls and stairs of a building with rooms, to walk on and be stopped by
 

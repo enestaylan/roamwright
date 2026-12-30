@@ -536,7 +536,7 @@ placedThing(into, { kind: 'stool', aside: 0.8, pair: true, told: { high: 0.44, w
 
 ## A street lamp with one arm or two, a mast on a median, a lamp for a car park or a path
 
-`roadLampLights` of `geometry/towns/road-lamps.js` ([Parts](part.md)). The lamps of roads and car parks: a mast with one arm or two, straight or bent over like a neck, each with a flat head; a low post under a dish; a post with a coloured band and a lit head, as new squares have them. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
+`roadLampLights` of `geometry/towns/road-lamps.js` ([Parts](part.md)). The lamps of roads and car parks: a mast with one arm or two, straight or bent over like a neck, each with a flat head; a low post under a dish; a post with a coloured band and a lit head, as new squares have them; a louvred bollard for a garden path. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -547,6 +547,7 @@ const faces = new CityFaces(),
   here = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 0 }); // one bent arm out over the road
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
+buildFitting(faces, { ...here, kind: 'bollardLamp', up: 0.85, colour: 0x2e3236, x: 17 });
 buildFitting(faces, { ...here, kind: 'dishLamp', x: 20 });
 buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });
 const [light] = roadLampLights({ ...here, kind: 'roadLamp', x: 0 }); // where it shines from, over the lane
