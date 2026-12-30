@@ -19,7 +19,7 @@ export const LOWER_WALL = retainingWall({
   blend: 14,
   pitch: 0.91,
   lift: 2.55,
-  colour: 0xa39e92,
+  colour: 0xcac4b6,
   wear: 0.84,
   seed: 48,
   rail: { colour: 0x676859, high: 1.05 },
@@ -37,12 +37,12 @@ export const CLEARING = read('235,-132 258,-146 273,-159 284,-190 317,-204 366,-
 const high = read('317,-185 350,-179 382,-157 370,-127 334,-112 309,-140'),
   ridge = read('325,-103 364,-116 348,-88 309,-77 295,-93'),
   crown = read('302,-105 318,-123 327,-106 305,-88 287,-83'),
-  ends = read('250,-106 268,-103 284,-84 262,-92'),
+  ends = read('246,-120 271,-115 284,-92 279,-80 252,-94'),
   low = read('241,-129 267,-144 286,-172 323,-157 279,-103 253,-115'),
-  clump = read('272,-147 286,-173 304,-169 289,-149'),
+  clump = read('275,-146 284,-179 315,-185 328,-163 306,-148 301,-141'),
   pines = { blackPine: 6, greenCedar: 3, cedar: 1 },
-  brush = { locust: 4, ash: 2, maple: 1 },
-  scrub = { bunchGrass: 5, underwood: 3, thistle: 2 };
+  brush = { locust: 2, ash: 5, maple: 3 },
+  scrub = { bunchGrass: 3, underwood: 4, thistle: 2, thicket: 1 };
 
 /** Unwatered ground up to the lip and over the cut. */
 export const LOWER_COVER = {
@@ -52,7 +52,7 @@ export const LOWER_COVER = {
   damp: 0,
   stony: 0.28,
   worn: 0.34,
-  tones: { grass: 0x7d794d, straw: 0xb1976e, earth: 0x988060, stones: 0xb2a58e },
+  tones: { grass: 0x7d794d, straw: 0xa48f6c, earth: 0x988060, stones: 0xb2a58e },
 };
 
 /** Rough grass along the outside of the turn. */
@@ -64,15 +64,15 @@ export const LOWER_BANK = {
   seed: 158,
   tracks: [{ line: [from, to], width: 11.4 }],
   trees: [
-    { points: high, kinds: pines, apart: 6.8, rows: 1.98, size: [0.18, 0.38], kept: 0.67 },
+    { points: high, kinds: pines, apart: 5.7, rows: 1.98, size: [0.23, 0.42], kept: 0.67 },
     { points: ridge, kinds: pines, apart: 5.8, rows: 1.45, size: [0.21, 0.46], kept: 0.81 },
-    { points: crown, kinds: brush, apart: 5, size: [0.29, 0.63], kept: 0.7 },
-    { points: ends, kinds: brush, apart: 4.5, size: [0.42, 0.74], kept: 0.86 },
-    { points: clump, kinds: brush, apart: 4.6, size: [0.3, 0.56], kept: 0.83 },
-    { points: low, kinds: brush, apart: 6.1, size: [0.17, 0.32], kept: 0.36 },
+    { points: crown, kinds: brush, apart: 4.1, size: [0.44, 0.72], kept: 0.84 },
+    { points: ends, kinds: brush, apart: 4.1, size: [0.48, 0.77], kept: 0.9 },
+    { points: clump, kinds: brush, apart: 4.3, size: [0.38, 0.68], kept: 0.78 },
+    { points: low, kinds: brush, apart: 6.1, size: [0.25, 0.48], kept: 0.42 },
   ],
   shrubs: [
-    { points: low, kinds: scrub, apart: 2.1, size: [0.7, 1.35], kept: 0.72 },
+    { points: low, kinds: scrub, apart: 2.6, size: [0.52, 1.12], kept: 0.48 },
     { points: high, kinds: scrub, apart: 4.2, size: [0.62, 1.1], kept: 0.38 },
   ],
 };

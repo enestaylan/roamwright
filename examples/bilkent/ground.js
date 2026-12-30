@@ -411,6 +411,7 @@ export function campusGround(plans) {
       })),
       ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
       ...DRY_GROUND.map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
+      { ...STEPPE, points: LOWER_COVER.points },
       coveredGround(),
       ...slope.areas,
       ...school.areas,
