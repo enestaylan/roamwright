@@ -45,7 +45,8 @@ export const northDoor = { ...entrance, name: 'north', at: [3.5, -43.15] };
 const slate = { y: 0.035, thick: 0.15, surface: 'flags', colour: 0x474c53, wear: 0.45 };
 /** Slate laid over the exposed cellar top, the full width of the steps at the north. */
 export const landings = [
-  { ...slate, outline: [SOUTH, southBack, POINT] },
+  // A 5 cm nose over the diagonal keeps the slate fascia clear of the cellar facing.
+  { ...slate, outline: [[1.8, 2.945], southBack, [-1.86, -2.85]] },
   { ...slate, outline: [[0.52, -39.64], [0.63, -39.64], nearSteps, northBack, farBack, pastSteps, NORTH, [0.07, -46.62]] }, // prettier-ignore
 ];
 
