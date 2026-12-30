@@ -86,7 +86,7 @@ const FENCES = [
     bench: '110.4,-525,0 115.6,-532,2 158,-488.6,0 115.5,-424.4,1',
   },
   MORE = { swings: [{ seats: 3 }] },
-  EACH = { container: { colour: 0x5a93dc, wear: 0.4, slab: true } };
+  EACH = { container: { colour: 0x5a93dc, wear: 0.2, isPainted: true, slab: true } };
 
 // The committee house faces across the parking aisle. Its three stone steps run up to the glazed door.
 const committee = corner.find(({ name }) => name === 'UNICEF'),

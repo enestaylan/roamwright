@@ -27,6 +27,9 @@ export const LIBRARY_BED = {
   ],
 };
 
+/** The dark walk through it, level with the road from one crossing to the other. */
+export const LIBRARY_PASSAGE = { from: [-18.1, -111.8], to: [-9.7, -109.5], width: 3.4 };
+
 // The row turns with the road. Turn the stays between the laterals and leave the mast at the bend on its own.
 export const SAPLINGS = [
   [-9.21,-149.75,0.94,0.3],[-9.38,-145.68,1.01,1.6],[-9.54,-141.33,0.9,2.6],[-9.86,-137.14,0.96,4.8],

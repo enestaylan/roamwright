@@ -9,7 +9,7 @@ import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/
 import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
 import { footOfDoor, landingSlabs, landingsOf, pastSteps, stairAprons } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadHeights } from 'roamwright/geometry/ground/graded-roads.js';
-import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { crossingApron, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
 import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
@@ -27,6 +27,7 @@ import { avenueAreas } from './center/avenue.js';
 import { BARS_DOWNHILL, BARS_UPHILL } from './data/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
+import { LIBRARY_PASSAGE } from './center/library-bed.js';
 import { DRY, LAND, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT, WORKS_GROUND } from './data/dry-ground.js';
 import {
@@ -129,8 +130,8 @@ const zebras = () =>
     ...{ line: [[x - ox * half, z - oz * half], [x + ox * half, z + oz * half]], bars: { long: 3.4, wide: 0.5, gap: 0.5 }, ...PAINT }, // prettier-ignore
   }));
 // At both its ends the kerb is lowered: the pavement runs down to the road.
-const LOWERED = { long: 1.5, width: 2.6, lip: 0.02 }; // metres
-function loweredKerbs(kerbs, heightAt, isOnRoad) {
+const LOWERED = { long: 1.5, width: 2.6, flare: 0.9, lip: 0.02 }; // metres
+function loweredKerbs(kerbs, isOnRoad) {
   return crossings().flatMap(({ x, z, over, half }) =>
     [-1, 1].flatMap(side => {
       const [ox, oz] = [over[0] * side, over[1] * side];
@@ -146,6 +147,7 @@ function loweredKerbs(kerbs, heightAt, isOnRoad) {
           if (along > half - 1) far = Math.min(far, along);
         });
       const at = [far + 0.01, far + LOWERED.long].map(along => [x + ox * along, z + oz * along]);
+      if (isBy([LIBRARY_PASSAGE.from, LIBRARY_PASSAGE.to], at[1], LIBRARY_PASSAGE.width / 2)) return []; // level with the road already
       if (far > half + 6 || ROUND_ROADS.some(({ line, width }) => isBy(line, at[1], width / 2 + 0.3))) return [];
       // nor where the pavement is an island narrower than it is long, or bends away beside it
       const across = [-0.5, 0, 0.5].map(share => share * LOWERED.width);
@@ -156,8 +158,16 @@ function loweredKerbs(kerbs, heightAt, isOnRoad) {
         )
       )
         return [];
-      const [y0, y1] = at.map(([px, pz]) => heightAt(px, pz));
-      return [{ ...LANDING, from: at[0], to: at[1], y0: y0 - KERB + LOWERED.lip, y1, width: LOWERED.width, isRamp: true }];
+      // It begins under the road, whose kerb cuts it, and falls away to the pavement on either side of itself.
+      return crossingApron({
+        from: [x + ox * (far - 0.8), z + oz * (far - 0.8)],
+        to: at[1],
+        run: LOWERED.long - 0.05,
+        width: LOWERED.width - 0.8,
+        flare: LOWERED.flare,
+        rise: LOWERED.lip - KERB,
+        paving: LANDING,
+      });
     }),
   );
 }
@@ -392,7 +402,7 @@ export function campusGround(plans) {
       ...Array.from(RIDGE_ROWS.keys(), line => [line, PALE_ASPHALT]),
     ]),
     avenue = ROUND_ROADS.filter(road => road.isAvenue),
-    boulevard = { ...ASPHALT, wear: 0.36, colour: 0xa2a4a3, seed: 0, edge: false },
+    boulevard = { ...ASPHALT, wear: 0.36, colour: 0xa39e95, seed: 0, edge: false },
     junctions = junctionAreas(avenue, boulevard),
     { walks, pavement } = avenueAreas(avenue, boulevard, junctions.sweeps, isOnRoad),
     asphalt = sheet.flatMap(({ lot, points }) =>
@@ -457,6 +467,7 @@ export function campusGround(plans) {
       ...beside.islands,
       ...RESEARCH_VERGES,
       ...walks.filter(onCampus),
+      ...loweredKerbs(kerbs, isOnRoad),
       ...shelterPads(laid, LAWN),
       ...asphalt, // and with it the roads, over all that is told before them
       ...pavement.filter(onCampus),
@@ -467,13 +478,7 @@ export function campusGround(plans) {
       ...ofHouses.filter(({ line }) => !line),
     ],
     kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: ASPHALT })),
-    flights: [
-      ...flights,
-      HOUSE_STEPS,
-      ...loweredKerbs(kerbs, laid, isOnRoad),
-      ...tableSlopes(laid, KERB),
-      ...rounds.flatMap(round => round.flights),
-    ],
+    flights: [...flights, HOUSE_STEPS, ...tableSlopes(laid, KERB), ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: [...squareBasins(), ...open.basins],
     fans: [

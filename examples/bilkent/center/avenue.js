@@ -22,7 +22,7 @@ import {
   STONE_CHANGES,
 } from '../data/avenue.js';
 import { LIBRARY_BAYS, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../outskirts.js';
-import { LIBRARY_BED } from './library-bed.js';
+import { LIBRARY_BED, LIBRARY_PASSAGE } from './library-bed.js';
 import { signalCrossings } from './junctions.js';
 import { EAST_MEDIAN, medianBed } from './median.js';
 
@@ -33,10 +33,10 @@ const HILL = { surface: 'flags', colour: 0xf7f6ef, wear: 0.54, seed: 6 },
   WALL = { ...LIP, width: 0.24, rise: 0.22, colour: 0xf4f3ed, nose: 0.035 },
   STONE = { kerbColour: 0xc6c3bb, kerbNose: 0.025, edge: LIP },
   ASPHALT = { colour: 0xc3c1bc, wear: 0.47 },
-  EAST_ROAD = { colour: 0x626e7a, wear: 0.49 },
+  EAST_ROAD = { colour: 0xa39e95, wear: 0.49 }, // where the sun strikes it (road/17, 27, 35): most pictures have it in the shade, blue from the sky
   LIBRARY_PATH = { ...WALK, colour: 0x69635c },
   SLABS = { surface: 'flags', colour: 0xb5b3b2, wear: 0.45, seed: 1 },
-  EAST_FLAGS = { ...SLABS, colour: 0x787e85 },
+  EAST_FLAGS = { ...SLABS, colour: 0x9f9a91 },
   GUIDE = { surface: 'tactile', colour: 0xd2c8bb, wear: 0.56, seed: 6 },
   PAINT = { colour: 0xe0b857, width: 0.15, wear: 0.13 },
   WHITE = { colour: 0xf5f4f1, width: 0.12, wear: 0.16 },
@@ -316,7 +316,7 @@ function avenueWalks(roads, rise) {
     { from: [-15.6, -231], to: [-18, -231.02], paving: HILL },
     { from: [-0.8, -231], to: [1.62, -230.95], paving: WALK },
     { from: [-10, -231], to: [-6.5, -231], run: 0, paving: median },
-    { from: [-18.1, -111.8], to: [-9.7, -109.5], width: 3.4, run: 0, paving: LIBRARY_PATH },
+    { ...LIBRARY_PASSAGE, run: 0, paving: LIBRARY_PATH },
   ].flatMap(row => crossingApron({ ...row, rise }));
   return [
     median,
