@@ -6,6 +6,7 @@
 import { countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
+import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { COUNTRY } from './around/hold.js';
 import { HOUSES } from './data/houses.js';
@@ -44,8 +45,15 @@ const HILL = readMapLine('416,55 470,-15 570,60 570,700 122,700 130,690 215,560 
 const roads = [...ROUND_ROADS, ...FAR_ROADS],
   isOut = ([x, z], spare = 0) => Math.max(Math.abs(x), z - (LAND.z1 - INNER), LAND.z0 + INNER - z) > INNER + spare;
 
-const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OUTER, grounds: GROUNDS }).filter(({ points }) =>
-  points.every(isHere),
+// The avenue has mown grass between its two ways and beside them: no bare earth or stones come up to it.
+const GREEN = 20, // metres from the middle of either way
+  avenue = ROUND_ROADS.filter(({ isAvenue }) => isAvenue).map(({ line }) => line),
+  isByAvenue = points =>
+    avenue.some(
+      line => points.some(([x, z]) => nearestOnLine(line, x, z).away < GREEN) || line.some(([x, z]) => insidePolygon(points, x, z)),
+    );
+const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OUTER, grounds: GROUNDS }).filter(
+  ({ points, surface }) => points.every(isHere) && (surface === 'grass' || !isByAvenue(points)),
 );
 
 /** @param {number[]} point `[x, z]` @returns {boolean} Whether it lies past the campus's own land. */
