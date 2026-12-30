@@ -493,6 +493,16 @@ test('the west path of the prayer house meets the stair level and stays paved ar
   }
 });
 
+test('the square stays level across the edge of the café seating', () => {
+  // Cross the outside row of tables from the walk. A level slab alone can leave a raised edge underfoot.
+  for (let z = 96; z <= 107; z += 0.5) {
+    for (let x = -19.5; x <= -16; x += 0.25) {
+      assert.equal(land.areaAt(x, z)?.surface, 'setts', told([x, z]));
+      assert.ok(Math.abs(land.heightAt(x, z) - 2.67) < 0.015, told([x, z]));
+    }
+  }
+});
+
 test('the planted walk rises in short and long flights with the panel grid reaching each step', () => {
   const stairs = ground.flights
     .filter(({ from: [x, z], isRamp }) => !isRamp && x > -30 && x < -21 && z > 180 && z < 248)

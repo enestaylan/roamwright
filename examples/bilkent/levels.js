@@ -44,7 +44,7 @@ export const PRECINCT = readMapLine(
   '-19,-81.5 -9.6,-77 -4.9,-91.3 -3.9,-98.9 -0.8,-116 5.4,-116 5.2,-100.2 22.6,-100.2 27,-101.5 34.5,-104.5 45.4,-103.4 48.6,-97.4 49.4,-79.9 64,-78.8 104.6,-75.7 104,-61.6 94,-60.5 37,-60 40.5,-38 38.8,5 36.5,28 33,33 13,32 12,48 19,55 29.6,57 28,66.5 0,65.4 -4.3,75.5 -5.6,104 -3,112.5 16,113.4 16,118.6 2.2,119 0.4,203.5 -4,206 -5.5,258 11.5,265.5 34,271 33.4,300 26.5,304 2,304.5 -3.5,322 -8,332 -16,342 -23,359 -41,361 -46,346 -44,300 -41.5,268 -35,228 -36.5,201 -34.8,188 -34,170 -46,166 -58.5,157 -66.5,146 -68.6,130.5 -73,125.3 -83,123.4 -81.6,115 -75,102 -59.6,91.5 -55.5,84.5 -54,65.8 -114,63 -114,55.4 -61,53.6 -60.5,45 -63.8,34 -71,25 -74,18 -100,-10.5 -98,-15 -72,8.6 -56,10.3 -55,0 -51.4,-9 -45.5,-15.8 -33.2,-21.6 -31.8,-57 -31,-66.5',
 );
 
-/** Places known to be level: the main square, the round terrace behind its pool, the planted walk, the science fountain's floor, the bays before the student deans and the Odeon's forecourt. Metres, the square is 0; what else a row has is as `grades` of `workedHeights`. */
+/** Places known to be level: the main square, the round terrace behind its pool, the planted walk, the café tables, the science fountain's floor, the bays before the student deans and the Odeon's forecourt. Metres, the square is 0; what else a row has is as `grades` of `workedHeights`. */
 export const LEVELS = [
   { name: 'square', y: 0, points: readMapLine('-53.5,11.5 -52.4,51.8 -10,51.4 -7.2,11.5') },
   {
@@ -55,6 +55,8 @@ export const LEVELS = [
     }),
   },
   { name: 'walk', y: 2.36, points: readMapLine('-36.6,67.8 -38,95 -28.6,95 -28,67.8') },
+  // Carry the upper landing under the tables to the next ground points. A separate slab leaves a lip across the square.
+  { name: 'Coffee Break', y: 2.67, points: readMapLine('-20.5,93.5 -20.5,110.5 -13.5,110.5 -13.5,105 -11.5,105 -11.5,93.5'), firm: true },
   { name: 'science', y: 3.5, points: readMapLine('-46.5,121 -20,121 -18.4,135 -20,150 -28,150 -46,143') },
   // Dug as deep as the foot of the walls about it: its driveway comes down to it, and the sills of the ground floor stay clear.
   { name: 'dean', y: -22.5, points: readMapLine(DEAN_PARK), first: true, flat: 2.4, blend: 5, bank: 1.6 },
