@@ -74,8 +74,8 @@ export function sealPrint({ wide, high, upper, lower, seal, slant = 0, size = 0.
   const round = (share, colour, over) => ({ disc: [0.5, at, (size * share) / 2], colour, over }),
     letter = (size * wide) / Math.max(6, word.length);
   return {
-    ground: upper,
-    bands: [{ from: 0, to: 0.5 - slant / 2, colour: lower, slant }],
+    ground: lower,
+    bands: [{ from: 0.5, to: 1 + Math.abs(slant) / 2, colour: upper, slant }],
     shapes: [round(1, seal, 0), round(0.84, lower, 1)],
     words: word ? [{ text: word, at: at - letter / high / 2, high: letter, colour: seal }] : [],
   };
