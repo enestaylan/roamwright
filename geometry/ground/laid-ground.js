@@ -22,10 +22,11 @@
  * @need a square, a park or a campus: paving, lawns, roads, terraces, walls and steps cut exactly along their edges
  * @module
  */
-import { cleanOutline, convexParts, cutBy, squaresUnder, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
+import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
 import { CityFaces, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { STANDS, beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
+import { createFiledParts, inConvex } from './filed-parts.js';
 import { segmentDistance } from './path-field.js';
 import { CROOKED, groundPieces } from './ground-pieces.js';
 import { groundSides } from './ground-sides.js';
@@ -34,8 +35,6 @@ import { layRamp } from './outdoor-ramp.js';
 
 const LONG = 24, // metres that one part of an edge goes on at the most
   MOST = 40, // and pieces of its line in it
-  FILED = [8, 6], // metres, of the squares the areas are filed in, at the least; and of a larger tile a sixth: one of fields to the horizon would fill a million of the smallest
-  ROUNDING = 1e-8, // square metres, so two pieces cannot both reject a point on their shared line, however their corners were rounded; and metres over the box of one
   BESIDE = 0.01, // metres off a line at which what stands beside it is asked for
   KERB_OVER = 0.005, // metres a kerb stands over what it holds: the edging of a pavement drawn a finger's breadth off its line would else lie in its top
   DROPPED = 0.03; // metres between its two sides under which a kerb is let down, for wheels to cross: there it stands over them ever less, and not at all where they meet
@@ -50,7 +49,7 @@ export const GROUND_FIELDS = Object.freeze({
   colour: 'colour',
   'covered?': 'flag', // grass whose colour is that of the `cover` from place to place, in the place of `colour`: green, straw, needles and earth go over into each other without an edge
   'wear?': 'number',
-  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of seeds 1 to 4 in four sizes, 5 as mixed grey slabs, 6 as paired half-metre squares; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 8 in configurable patterns (`SETT_FANS`)
+  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of seeds 1 to 4 in four sizes, 5 as mixed grey slabs, 6 as paired half-metre squares; `precast` of `plankSeed` as planks of granite; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 8 in configurable patterns (`SETT_FANS`)
   'kerbColour?': 'colour', // colour of a separate kerb where it borders this area
   'kerbNose?': 'number', // rounding in metres along that part of the kerb
   'turn?': 'number', // radians its pattern is turned by
@@ -73,23 +72,6 @@ function crownHeight(crown, x, z) {
     dz = v - crown[3] * along;
   return crown[6] * Math.max(0, 1 - (dx * dx + dz * dz) / (crown[5] * crown[5]));
 }
-
-const boxOf = points => {
-  let [x0, z0, x1, z1] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const [x, z] of points) {
-    x0 = Math.min(x0, x);
-    z0 = Math.min(z0, z);
-    x1 = Math.max(x1, x);
-    z1 = Math.max(z1, z);
-  }
-  return { x0, z0, x1, z1 };
-};
-
-const inConvex = (part, x, z) => {
-  for (let i = 0, j = part.length - 1; i < part.length; j = i++)
-    if ((part[i][1] - part[j][1]) * (x - part[j][0]) - (part[i][0] - part[j][0]) * (z - part[j][1]) < -ROUNDING) return false;
-  return true;
-};
 
 const keyOf = (i, j) => i * 8192 + j;
 
@@ -125,8 +107,9 @@ const keyOf = (i, j) => i * 8192 + j;
  *   sides must fall on the lines of this ground's own squares.
  * @param {number} [options.skirt=0] How far a hem hangs down from its border, metres, and from the seam round what is laid elsewhere, to close it whichever of the two grounds stands higher there.
  * @param {number} [options.tile=48] The side of what is given at once, metres.
- * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, areaAt: Function, laidAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[], edgesOf: Function }} `heightAt(x, z)` is where one stands, on a step and
+ * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, edgesAhead: (x: number, z: number) => boolean, areaAt: Function, laidAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[], edgesOf: Function }} `heightAt(x, z)` is where one stands, on a step and
  *   a rim too. `growsAt(x, z, spread = 0)` asks whether a tuft centred on grass clears paving and raised and flush edging by its spread in metres.
+ *   `edgesAhead(x, z)` lays one stretch of the edges near a place, which else are laid all together when a height there is first asked for, and says whether there was one left.
  *   `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `laidAt` includes the base and omits the stones of an edge; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
  *   flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
  */
@@ -144,34 +127,15 @@ export function layGround({
   skirt = 0,
   tile = 48,
 }) {
-  const pieces = new Map(), // what lies where, by squares
-    rims = new Map(), // what stands on it
-    beds = new Map(), // and where a rim lies in it, and no ground under that
-    lines = new Map(); // of each area: the lines of its edge
   let filed = 0;
-  const side = Math.round(tile / cell) * cell,
-    reach = Math.max(FILED[0], side / FILED[1]),
-    tileX = x => Math.floor((x - rect.x0) / side),
+  const side = Math.round(tile / cell) * cell;
+  const ordered = () => filed++,
+    pieces = createFiledParts(ordered, side), // what lies where
+    rims = createFiledParts(ordered, side), // what stands on it
+    beds = createFiledParts(ordered, side), // and where a rim lies in it, and no ground under that
+    lines = new Map(); // of each area: the lines of its edge
+  const tileX = x => Math.floor((x - rect.x0) / side),
     tileZ = z => Math.floor((z - rect.z0) / side);
-  function file(into, part, row) {
-    const piece = { ...row, part, box: boxOf(part), order: filed++ };
-    squaresUnder(part, reach, (i, j) => {
-      const key = keyOf(i, j),
-        list = into.get(key);
-      if (list) list.push(piece);
-      else into.set(key, [piece]);
-    });
-  }
-  function at(from, x, z, isMeant = null) {
-    const list = from.get(keyOf(Math.floor(x / reach), Math.floor(z / reach)));
-    if (!list) return null;
-    for (let i = list.length - 1; i >= 0; i--) {
-      const { box, part } = list[i];
-      if (x < box.x0 - ROUNDING || x > box.x1 + ROUNDING || z < box.z0 - ROUNDING || z > box.z1 + ROUNDING) continue;
-      if ((!isMeant || isMeant(list[i])) && inConvex(part, x, z)) return list[i];
-    }
-    return null;
-  }
 
   // Each square of the land is two level halves, as it is drawn: two pieces of a square then meet without a gap.
   // Its corners are held in blocks, for one asks for those of a neighbourhood again and again.
@@ -203,11 +167,11 @@ export function layGround({
     return node(i + 1, j + 1) * (a + b - 1) + right * (1 - b) + far * (1 - a);
   }
   function areaAt(x, z) {
-    if (!held.size) return at(pieces, x, z)?.area ?? null;
+    if (!held.size) return pieces.at(x, z)?.area ?? null;
     const sheet = sheetAt(x, z),
       since = begins.get(sheet) ?? 0;
     return (
-      at(pieces, x, z, ({ area, order }) => order >= since && (!held.has(area.group) || area.group === sheet))?.area ??
+      pieces.at(x, z, ({ area, order }) => order >= since && (!held.has(area.group) || area.group === sheet))?.area ??
       (sheet && held.get(sheet))
     );
   }
@@ -228,9 +192,9 @@ export function layGround({
     },
     rimAt = (x, z) => {
       layEdges(tileX(x), tileZ(z));
-      return at(rims, x, z);
+      return rims.at(x, z);
     },
-    heightAt = (x, z) => (rimAt(x, z) ?? at(beds, x, z))?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
+    heightAt = (x, z) => (rimAt(x, z) ?? beds.at(x, z))?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
 
   // ── What is laid ──
   const sheets = new Map(), // what kerbs go round, by their group
@@ -271,7 +235,7 @@ export function layGround({
     const by = cuts.flatMap(convexParts);
     parts.forEach((part, i) => {
       const row = { area, lies: area.follows && lies ? lies[i] : null };
-      for (const left of by.reduce((list, cut) => list.flatMap(each => cutBy(each, cut).outside), [part])) file(pieces, left, row);
+      for (const left of by.reduce((list, cut) => list.flatMap(each => cutBy(each, cut).outside), [part])) pieces.file(left, row);
     });
   }
   for (const group of held.keys()) if (!begins.has(group)) begins.set(group, filed);
@@ -283,11 +247,11 @@ export function layGround({
     }),
   );
   for (const flight of stairs) {
-    file(pieces, flight.outline, { area: flight });
-    for (const { outline, topAt } of flight.walls) file(rims, outline, { topAt });
+    pieces.file(flight.outline, { area: flight });
+    for (const { outline, topAt } of flight.walls) rims.file(outline, { topAt });
   }
   for (const { points, y, open = false, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of holes)
-    for (const part of convexParts(points)) file(pieces, part, { area: { y, surface, colour, wear, isHole: true, isBare: open } });
+    for (const part of convexParts(points)) pieces.file(part, { area: { y, surface, colour, wear, isHole: true, isBare: open } });
 
   // where a line from place to place crosses the lines of the land's squares and those between their halves, metres along it: there alone its height bends
   function crossings(from, to) {
@@ -339,7 +303,8 @@ export function layGround({
         many = closed ? line.length : line.length - 1,
         spare = (edge?.width ?? 0.15) + 0.1;
       for (let first = 0, end; first < many; first = end) {
-        const box = boxOf([line[first]]);
+        const [x0, z0] = line[first],
+          box = { x0, z0, x1: x0, z1: z0 };
         for (end = first; end < many && end - first < MOST; end++) {
           const [x, z] = line[(end + 1) % line.length];
           if (end > first && Math.max(x - box.x0, box.x1 - x, z - box.z0, box.z1 - z) > LONG) break;
@@ -394,6 +359,14 @@ export function layGround({
     seen.add(key);
     for (const part of parts.get(key) ?? []) if (!part.isLaid) layStones(part);
   }
+  /** Lays one stretch of the edges near a place that nobody has asked about yet; false when all of them lie. */
+  function edgesAhead(x, z) {
+    const key = keyOf(tileX(x), tileZ(z)),
+      part = seen.has(key) ? null : parts.get(key)?.find(({ isLaid }) => !isLaid);
+    if (part) layStones(part);
+    else seen.add(key);
+    return !!part;
+  }
   function layStones(part) {
     part.isLaid = true;
     const { edge } = part,
@@ -403,7 +376,7 @@ export function layGround({
     for (const beam of beams) {
       const { frame, length } = wallFrame(beam.from, beam.to, 0),
         [y0, y1] = beam.top;
-      file(stands ? rims : beds, beamOutline(beam), {
+      (stands ? rims : beds).file(beamOutline(beam), {
         topAt: (x, z) =>
           y0 + (y1 - y0) * Math.max(0, Math.min(1, ((x - beam.from[0]) * frame.ax + (z - beam.from[1]) * frame.az) / length)),
       });
@@ -413,33 +386,23 @@ export function layGround({
     grassAt = (x, z) => (areaAt(x, z)?.surface ?? base.surface) === 'grass';
   // A tuft rooted in grass may still straddle an edge. Stones have their own footprints. For the ground itself ask
   // what shows just across the nearest edge, since a lawn can lie over older paving, or stop to let it show through.
-  function meetsHardGround(index, x, z, spread) {
-    const endX = Math.floor((x + spread) / reach),
-      endZ = Math.floor((z + spread) / reach);
-    for (let i = Math.floor((x - spread) / reach); i <= endX; i++)
-      for (let j = Math.floor((z - spread) / reach); j <= endZ; j++) {
-        const list = index.get(keyOf(i, j));
-        if (!list) continue;
-        for (let k = 0; k < list.length; k++) {
-          const { box, part } = list[k];
-          if (x + spread < box.x0 || x - spread > box.x1 || z + spread < box.z0 || z - spread > box.z1) continue;
-          if (index !== pieces && inConvex(part, x, z)) return true;
-          for (let a = 0, b = part.length - 1; a < part.length; b = a++) {
-            if (segmentDistance(x, z, part[a], part[b], closest) > spread) continue;
-            if (index !== pieces) return true;
-            const [u, v] = closest;
-            if (!grassAt(u, v)) return true;
-            if (list[k].area.surface !== 'grass') continue;
-            // Outward from the lawn even if the centre lies exactly on its boundary.
-            const dx = part[a][0] - part[b][0],
-              dz = part[a][1] - part[b][1],
-              step = 0.001 / (Math.hypot(dx, dz) || 1);
-            if (!grassAt(u - dz * step, v + dx * step)) return true;
-          }
-        }
+  const meetsHardGround = (index, x, z, spread) =>
+    index.some(x - spread, z - spread, x + spread, z + spread, ({ part, area }) => {
+      if (index !== pieces && inConvex(part, x, z)) return true;
+      for (let a = 0, b = part.length - 1; a < part.length; b = a++) {
+        if (segmentDistance(x, z, part[a], part[b], closest) > spread) continue;
+        if (index !== pieces) return true;
+        const [u, v] = closest;
+        if (!grassAt(u, v)) return true;
+        if (area.surface !== 'grass') continue;
+        // Outward from the lawn even if the centre lies exactly on its boundary.
+        const dx = part[a][0] - part[b][0],
+          dz = part[a][1] - part[b][1],
+          step = 0.001 / (Math.hypot(dx, dz) || 1);
+        if (!grassAt(u - dz * step, v + dx * step)) return true;
       }
-    return false;
-  }
+      return false;
+    });
   function growsAt(x, z, spread = 0) {
     if (!grassAt(x, z) || (spread > 0 && meetsHardGround(pieces, x, z, spread))) return false;
     const endX = tileX(x + spread),
@@ -454,7 +417,7 @@ export function layGround({
     return [0.05, 0.5, 0.95].every(share =>
       [-BESIDE, BESIDE].some(out => {
         const [x, z] = [from[0] + ax * length * share + az * out, from[1] + az * length * share - ax * out];
-        return at(rims, x, z)?.topAt(x, z) > high - STANDS;
+        return rims.at(x, z)?.topAt(x, z) > high - STANDS;
       }),
     );
   }
@@ -494,25 +457,15 @@ export function layGround({
 
   // ── The land, square by square ──
   const drawPieces = groundPieces({ base, cell, cover, drawnLand, heightOf });
-  // what of a file lies in the square that begins here
-  function overSquare(from, x, z) {
-    const over = new Set(),
-      [i1, j1] = [Math.floor((x + cell - 1e-6) / reach), Math.floor((z + cell - 1e-6) / reach)];
-    for (let i = Math.floor(x / reach); i <= i1; i++)
-      for (let j = Math.floor(z / reach); j <= j1; j++)
-        for (const piece of from.get(keyOf(i, j)) ?? [])
-          if (piece.box.x1 > x && piece.box.x0 < x + cell && piece.box.z1 > z && piece.box.z0 < z + cell) over.add(piece);
-    return over;
-  }
   function laySquare(faces, x, z) {
     const [near, far, right, back] = [[x, z], [x + cell, z + cell], [x + cell, z], [x, z + cell]], // prettier-ignore
       twist = drawnLand(...near) + drawnLand(...far) - drawnLand(...right) - drawnLand(...back);
     // (one that lies in its plane needs no halves)
     let left = Math.abs(twist) > CROOKED ? [[near, back, right], [right, back, far]] : [[near, back, far, right]]; // prettier-ignore
     for (let i = tileX(x); i <= tileX(x + cell - 1e-6); i++) for (let j = tileZ(z); j <= tileZ(z + cell - 1e-6); j++) layEdges(i, j);
-    const edges = [...overSquare(beds, x, z)];
+    const edges = beds.over(x, z, cell);
     for (const { part } of edges) left = left.flatMap(each => cutBy(each, part).outside);
-    const over = [...overSquare(pieces, x, z)].sort((a, b) => b.order - a.order),
+    const over = pieces.over(x, z, cell).reverse(),
       laid = [];
     if (held.size)
       for (const { part, group } of sheetsOver(x, z))
@@ -564,7 +517,8 @@ export function layGround({
     buildEdges(faces, box);
     digSides(faces, box);
     for (const { middle, build } of stairs)
-      if (middle.x >= box.x0 && middle.x < box.x1 && middle.z >= box.z0 && middle.z < box.z1) build(faces);
+      if (middle.x >= box.x0 && middle.x < box.x1 && middle.z >= box.z0 && middle.z < box.z1)
+        build(faces, { heightAt: drawnLand, crossings });
     if (skirt) hang(faces, box);
     return faces;
   }
@@ -574,7 +528,8 @@ export function layGround({
     bareAt: (x, z) => heightOf(areaAt(x, z), x, z),
     areaAt,
     growsAt,
-    laidAt: (x, z) => (rimAt(x, z) || at(beds, x, z) ? null : (areaAt(x, z) ?? base)),
+    edgesAhead,
+    laidAt: (x, z) => (rimAt(x, z) || beds.at(x, z) ? null : (areaAt(x, z) ?? base)),
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
     solids: stairs.flatMap(({ solids }) => solids),

@@ -441,14 +441,14 @@ export const around = {
     ...[[9.5, 1.8], [-1.8, -9.5]].map(([x, z], i) => ({ thing: 'grassTufts', wide: 6.6, deep: 0.8, count: 120, high: 0.26, grass: [0x4f6a34, 0x5c7a3c], flowers: 1, flower: [0xc23a5a, 0xd9698f, 0xe9e0e6, 0x7a3a8a], petal: 0.05, y: 0.31, seed: i + 5, places: [[x + 1.05, z - 1.05, i ? 2.55 : 2.15]] })), // prettier-ignore
   ],
   aprons: [
-    // the paving of its forecourt, from wing to wing, and a step's breadth before the side door
+    // the paving of its forecourt, from wing to wing, and the landing under the upper crossing, north of the facing stairs
     { outline: [...FRONT, [-4, -31], [31, 4]], y: 0, surface: 'flags', colour: 0xb4ab98, wear: 0.2 },
     {
       outline: [
-        [-28.9, -4.5],
-        [-32, -4.5],
-        [-32, -1.3],
-        [-28.9, -1.3],
+        [-28.9, -9.2],
+        [-32.4, -9.2],
+        [-32.4, -2.25],
+        [-28.9, -2.25],
       ],
       y: 0,
       surface: 'flags',
@@ -494,7 +494,6 @@ export const around = {
   bridges: [
     { from: [-26.5, -26.5], to: [-34.3, -31.4], y: 4.2, wide: 2.4, high: 3, glazed: true, name: 'to SB' }, // from storey to storey, upstairs
     { from: [-28.9, -4.6], to: [-36.2, -4.5], y: 4.2, wide: 2.2, high: 2.8, glazed: true, name: 'to SU' },
-    { from: [15.5, 29.9], to: [15.7, 44.6], y: 4.2, wide: 2.4, high: 1.1, open: true, name: 'to SL' }, // a way in the open, with rails
   ],
 };
 

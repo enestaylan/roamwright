@@ -4,22 +4,36 @@
  *
  * ```js
  * const people = createLatePeople({
- *   most: 90,
- *   ...{ middle: { x: 40, z: 12 }, reach: 25, seen: 50 },
- *   told: pool.run('people indoors', 'refectory').then(storeys => storeys.map(indoorsOf)),
- * }); // one of the `movers` of `standWorldPeople`
+ *   most: 12, middle: { x: 40, z: 12 }, reach: 12, seen: 50,
+ *   told: async () => [{ // a passage, read on approach
+ *     ways: [{ line: [[30, 12], [50, 12]] }],
+ *     doors: [{ x: 30, z: 12, yaw: Math.PI / 2 }, { x: 50, z: 12, yaw: -Math.PI / 2 }],
+ *     heightAt: () => 0, count: 12,
+ *   }],
+ * });
+ * await people.ready; // ask for the passage now
  * ```
  *
  * @level place
  * @need the people of a house made by a worker while the page is open
  * @module
  */
-import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
+import { pageShare } from '../../runtime/frames/frame-share.js';
 import { createPosts } from './at-posts.js';
 import { createPlacePeople } from './place-people.js';
 import { createGaze } from './street-gaze.js';
 
-const TOGETHER = 3; // so many next to one another are never clothed alike
+const SET_DOWN = 4, // milliseconds of a frame for setting them down
+  TOGETHER = 3; // so many next to one another are never clothed alike
+
+// Does a piece of work in a frame that has room for it.
+async function inShare(work) {
+  await pageShare.turn();
+  const began = performance.now(),
+    done = work();
+  pageShare.took(performance.now() - began);
+  return done;
+}
 
 /**
  * @param {object} o
@@ -27,27 +41,29 @@ const TOGETHER = 3; // so many next to one another are never clothed alike
  * @param {{ x: number, z: number }} o.middle The middle of the ground they are on. @param {number} o.reach And how far it goes from there, metres.
  * @param {Record<string, number>} [o.dressed={}] How many of them are dressed for what: `{ sport: 20 }`. A crowd is dressed before it is told what each does, and nobody else runs or plays.
  * @param {number} [o.seen] Metres past that to which they are drawn.
+ * @param {string[]} [o.looks=[]] What they wear, by the names of the crowd's looks: told here, for a crowd is dressed when it is made.
  * @param {Record<string, number>} [o.keepers={}] How many beside them keep a post, by the names of their looks: `{ professor: 6 }`; those are the `posts` of what is told.
  * @param {Promise<object[]> | (() => Promise<object[]>)} o.told The options of `createPlacePeople`, one or a few: a building's storeys (`peopleIndoors`). As a function it is asked once somebody comes near.
  * @param {number} [o.hour=12] The hour it begins at.
  * @returns {{ figures: object[], bodies: object[], middle: object, reach: number, seen?: number, ready: Promise<void>, told: () => object[], update: (dt: number, hour?: number) => void }} `ready` once they are there; whoever asks for it has them told.
  */
-export function createLatePeople({ most, dressed = {}, keepers = {}, middle, reach, seen, told, hour: begins = 12 }) {
+export function createLatePeople({ most, looks = [], dressed = {}, keepers = {}, middle, reach, seen, told, hour: begins = 12 }) {
   const kits = Object.entries(dressed).flatMap(([kit, many]) => Array.from({ length: many }, () => kit)),
-    looks = Object.entries(keepers).flatMap(([look, many]) => Array.from({ length: many }, () => look)),
-    figures = Array.from({ length: most + looks.length }, (_, i) => ({
+    postLooks = Object.entries(keepers).flatMap(([look, many]) => Array.from({ length: many }, () => look)),
+    figures = Array.from({ length: most + postLooks.length }, (_, i) => ({
       ...{ ax: middle.x, az: middle.z, ground: 0, onGround: false, yaw: 0, speed: 0, travel: 0, gaze: createGaze(), role: 'wait' },
       ...{ ph: i * 0.77, s: 1, kin: 1 + Math.floor(i / TOGETHER), home: -1, out: 0, steady: false },
       ...(i < kits.length && { dressedFor: kits[i] }),
-      ...(i >= most && { look: looks[i - most], kin: undefined }),
+      ...(i < most && looks.length && { look: looks[i % looks.length] }),
+      ...(i >= most && { look: postLooks[i - most], kin: undefined }),
     })),
     bodies = [];
   let places = [],
     hour = begins;
-  // a storey to a frame: a whole house of people at once held one for some thirty milliseconds
+  // a few of them to a frame: those of a refectory at once would hold one for many
   const settle = async all => {
     const free = figures.slice(0, most),
-      idle = looks.map((look, i) => ({ look, figure: figures[most + i] })),
+      idle = postLooks.map((look, i) => ({ look, figure: figures[most + i] })),
       kitted = free.splice(0, kits.length),
       settled = [];
     for (const options of all) {
@@ -57,8 +73,9 @@ export function createLatePeople({ most, dressed = {}, keepers = {}, middle, rea
       const own = [...mine, ...free.splice(0, Math.max(0, options.count - mine.length))],
         count = Math.min(options.count, own.length);
       if (count <= 0) continue;
-      if (settled.length) await nextFrameOrTurn();
-      settled.push(createPlacePeople({ ...options, count, hour, figures: own }));
+      const people = await inShare(() => createPlacePeople({ ...options, count, hour, figures: own, isAtOnce: false }));
+      while (await inShare(() => people.putSome(pageShare.left(SET_DOWN))));
+      settled.push(people);
     }
     // whoever is dressed as a post wants it keeps it, or else anyone of them
     const posts = all.flatMap(({ posts: theirs = [] }) => theirs).slice(0, idle.length);

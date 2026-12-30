@@ -24,7 +24,8 @@ import { writeShared } from './shared-corners.js';
 import { STEEL, metalBench } from './sheet-metal.js';
 import { timber } from './timber.js';
 import { strokesOf } from './stroke-letters.js';
-import { sidesFor, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { turned } from './turned.js';
 
 const PLAIN = { ease: 0, step: Infinity, end: 1 };
 

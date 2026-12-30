@@ -39,6 +39,8 @@ const LEAF_WORDS = [
   'thick',
   'panes',
   'fill',
+  'fret',
+  'straps',
   'stile',
   'foot',
   'bar',
@@ -108,7 +110,7 @@ export function hangDoor(door, { at, y: base, turn }) {
     leafWords = kept(look, LEAF_WORDS);
   let joints;
   if (glazed) {
-    const { up = [door.high, Math.max(0.3, opening.high - door.high)], frame = look.color, bar, coat = null, tints = null } = glazed,
+    const { up = [door.high, Math.max(0.3, opening.high - door.high)], frame = look.color } = glazed,
       { columns } = door.ways[0];
     joints = glazedFront(still, {
       ...{
@@ -118,8 +120,7 @@ export function hangDoor(door, { at, y: base, turn }) {
         across: glazed.across ?? columns,
         up,
         color: frame,
-        ...{ coat, tints },
-        ...(bar === undefined ? {} : { bar }),
+        ...kept(glazed, ['bar', 'coat', 'tints', 'blind', 'board', 'of']),
       },
       doors: door.ways.map(({ column, over }) => ({
         column: side > 0 ? column : columns - over - column,

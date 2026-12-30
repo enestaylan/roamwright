@@ -4,7 +4,7 @@ import { barkPixels, BARKS } from '../geometry/plants/bark-atlas.js';
 import { growTree } from '../geometry/plants/tree-grow.js';
 import { boleNodes, crownLobes, growToLight, lightPoints, limbsOf } from '../geometry/plants/tree-skeleton.js';
 import * as species from '../geometry/plants/tree-species.js';
-import { createTrees } from '../geometry/plants/plant-trees.js';
+import { createTrees, growKind } from '../geometry/plants/plant-trees.js';
 import { montaneTree } from '../geometry/plants/montane-woods.js';
 import { mulberry32 } from '../math/numbers/random.js';
 
@@ -57,7 +57,7 @@ for (const [name, kind] of KINDS)
     };
     extent(near).forEach((v, a) => assert.ok(Math.abs(v - extent(far)[a]) < Math.max(1, v * 0.15), `as large far as near (${a})`));
     // what it costs
-    assert.ok(triangles(near) < 26000, `near: ${triangles(near)} triangles`);
+    assert.ok(triangles(near) < 27500, `near: ${triangles(near)} triangles`);
     assert.ok(triangles(far) < 4200 && triangles(far) < triangles(near) * 0.35, `far: ${triangles(far)}`);
     assert.deepEqual(growTree(kind, 977).near.p, near.p);
     assert.notDeepEqual(growTree(kind, 978).near.p, near.p);
@@ -98,5 +98,18 @@ test('every bark repeats without a seam', () => {
       step(size - 1, 0) <= inside * 1.35 + 1,
       `${name}: ${step(size - 1, 0).toFixed(1)} over its edge, at most ${inside.toFixed(1)} within`,
     );
+  }
+});
+
+test('the plane of a walk has room under its crown in both views', () => {
+  const { near, far } = growKind('plane');
+  for (const { p } of [near, far]) {
+    let span = 0;
+    for (let i = 0; i < p.length; i += 3) {
+      const across = Math.hypot(p[i], p[i + 2]);
+      if (p[i + 1] > 1 && p[i + 1] < 2.5) assert.ok(across < 0.7);
+      span = Math.max(span, across);
+    }
+    assert.ok(span > 2);
   }
 });

@@ -129,7 +129,7 @@ out.isIn(); // true
 out.spot().z > 8; // true: out of doors, before the door
 ```
 
-**Gives back:** `home` is the plan of the house they are in, null for one out of doors; `spot` is the place to stand at, `y` at its sill, and the way one looks there, away from the house; null for a visitor who is in none.
+**Gives back:** `home` is the plan of the house they are in, null for one out of doors; `spot` is the place to stand at, `y` at its sill or on the court steps below, and the way one looks there, away from the house; null for a visitor who is in none.
 
 ## A land of kilometres whose far roads are laid finely only where somebody comes near
 
@@ -277,6 +277,19 @@ title.joinSearch(null); // there is none here; given that of `createWorldSearch`
 ```
 
 **Gives back:** As `createTitleWays` gives it, and `tellKeys(rows)`, which puts the rows of the page's corner on it once the world knows them all; `joinSearch(search)`, which gives its search button the world's search (`createWorldSearch`), or takes the button away where there is none: pressed earlier it waits for it, and the title stays as long as the search is open; `over()`, for that search's own `over`.
+
+## A town of a thousand kerbs that one walks through without a hitch
+
+`createEdgesAhead` of `rendering/world/edges-ahead.js` ([Groups and places](place.md)). The kerbs and edges of a laid land worked out before somebody treads there. A height on the ground is asked for wherever one stands, and the first who asks near a square has all its stones laid: tens of milliseconds, which no frame has. Here they are laid one stretch after another in what a frame has to spare, the nearest first, round the visitor and where they go.
+
+```js
+import { createEdgesAhead } from 'roamwright/rendering/world/edges-ahead.js';
+
+const edges = createEdgesAhead(country); // of `layCountry`, or of `layGround`
+edges.follow(1 / 60, camera.position); // once a frame
+```
+
+**Gives back:** `follow`.
 
 ## A town of many buildings that stops walkers, hides what is behind it and is drawn a square at a time
 
@@ -759,7 +772,7 @@ const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900,
 trees.update(seconds); // each frame
 ```
 
-**Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## Vines, vegetables and bushes that the parts of a town plant, drawn in a world
 

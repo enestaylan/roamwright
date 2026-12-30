@@ -274,7 +274,7 @@ test('remote-runner.sh: local run_here breaks a stale quiet file after kill -9 a
   const stub = (name, text) => fs.writeFileSync(path.join(bin, name), text, { mode: 0o755 });
   stub('chrome-headless-shell', '#!/bin/sh\nexit 0\n');
   stub('curl', '#!/bin/sh\n'); // the stand-in for the page's server answers
-  stub('python3', '#!/bin/sh\n[ "$1" = "-c" ] && { echo 45678; exit 0; }\n[ "$1" = "-" ] && exit 0\nexec /bin/sleep 60\n');
+  stub('python3', '#!/bin/sh\n[ "$1" = "-" ] && exit 0\necho "Serving Roamwright on port 45678"\nexec /bin/sleep 60\n');
   stub('node', '#!/bin/sh\necho ran-probe\nexit 0\n');
   // every sleep of the runner lasts 0.05 s and is noted: it looks at the quiet lock after each
   const sleeps = countedSleep(bin, '0.05');

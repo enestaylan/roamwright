@@ -16,7 +16,8 @@ import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { overFrames } from 'roamwright/runtime/frames/in-steps.js';
 import { KINDS } from './data/planting.js';
-import { FORMS } from './planting-places.js';
+import { greenRows } from './green/planting.js';
+import { FORMS, treeRows } from './planting-places.js';
 
 // What lies under the trees; returns how it is told the time it sways by.
 function plantLow({ worldGroup: group, land, seed, sky }, { low, climbing }) {
@@ -30,11 +31,12 @@ function plantLow({ worldGroup: group, land, seed, sky }, { low, climbing }) {
     });
   // Prepare each kind once while the trees grow on the workers. Keep the single batch for all beds of a reach.
   function* grow() {
-    for (const { names } of [...low, ...climbing]) {
+    const bedsBelow = [...low, ...greenRows(land.groundAt)];
+    for (const { names } of [...bedsBelow, ...climbing]) {
       beds.modelsOf(names);
       yield;
     }
-    beds.standRows(group, low, { seenTo: 230 });
+    beds.standRows(group, bedsBelow, { seenTo: 230 });
     yield;
     beds.standRows(group, climbing, { seenTo: 420, foot: 0 }); // a green wall is seen from as far as its house
   }
@@ -53,9 +55,10 @@ function layPits({ worldGroup: group }, pits, stuff) {
  *   who takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
  * @param {{ trees: Float32Array, pits: object[], low: object[], climbing: object[] }} places What grows where, as `plantedPlaces` tells it (`standing.js` has it).
  * @param {import('three').Material} stuff What the edges of the earth round the trees in the paving are drawn with, as the ground is.
+ * @param {() => Promise<object[]>} more Orders the trees that are set elsewhere, `{ kind, x, z, size }`, when the campus's own stand.
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
-export function plantCampus(world, places, stuff) {
+export function plantCampus(world, places, stuff, more) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
     { ready, sway } = plantLow(world, places),
     { material, update } = createTreeMaterial({ wind: sky.wind });
@@ -71,7 +74,11 @@ export function plantCampus(world, places, stuff) {
       return { near: geometryOfParts(near), far: geometryOfParts(far), row };
     },
     trees = standPlaceTrees(
-      { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, places.trees) },
+      {
+        ...{ heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }] },
+        treesOf: async () => (await leaves, places.trees),
+        later: async () => [treeRows(await more(), seed)],
+      },
       {
         ...{ parent, camera, seed, workers, sun: () => sky.sun },
         material: putPlantsUnderLamps(material, land.uniforms),

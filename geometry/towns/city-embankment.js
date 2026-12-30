@@ -54,7 +54,7 @@ function layRailing(faces, [u0, u1]) {
   for (let i = 0; i <= posts; i++) {
     const u = u0 + 0.06 + ((u1 - u0 - 0.12) * i) / posts;
     faces.slab([u - 0.06, u + 0.06], [foot, 1.28], [out - 0.06, out + 0.06], SIDE.all);
-    faces.drum([u, 1.28, out], 0.12, [0.07, 0.02], 6);
+    faces.drum([u, 1.28, out], 0.12, [0.07, 0.02]);
   }
 }
 
@@ -104,8 +104,8 @@ function layStair(faces, u0, level) {
   }
   // two bollards on the landing
   for (const u of [end + 0.7, end + landing - 0.6]) {
-    faces.drum([u, level + over, wide - 0.15], 0.42, [0.12, 0.1], 10, false);
-    faces.drum([u, level + over + 0.42, wide - 0.15], 0.1, [0.15, 0.13], 10);
+    faces.drum([u, level + over, wide - 0.15], 0.42, [0.12, 0.1], { capped: false });
+    faces.drum([u, level + over + 0.42, wide - 0.15], 0.1, [0.15, 0.13]);
   }
 }
 
@@ -159,7 +159,7 @@ const rowsOf = (length, every) =>
 function layBollard(faces, u, top) {
   faces.use(SURFACE.metal, CAST, 0.75, 49);
   faces.slab([u - 0.26, u + 0.26], [top, top + 0.03], [-0.86, -0.34], SIDE.all - SIDE.bottom);
-  faces.turned([u, top, -0.6], [[0.17, 0.03], [0.13, 0.1], [0.115, 0.3], [0.14, 0.36], [0.21, 0.4], [0.2, 0.47], [0.1, 0.52], [0.01, 0.53]], { sides: 14 }); // prettier-ignore
+  faces.turned([u, top, -0.6], [[0.17, 0.03], [0.13, 0.1], [0.115, 0.3], [0.14, 0.36], [0.21, 0.4], [0.2, 0.47], [0.1, 0.52], [0.01, 0.53]]); // prettier-ignore
 }
 
 // An old tyre on two chains before the wall, its middle at `v`.

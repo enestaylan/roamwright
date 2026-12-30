@@ -48,6 +48,18 @@ test('a leaf turns about its hinge towards +z, whichever hand it is', () => {
   }
 });
 
+test('fretted panels and hinge straps follow each hand without changing the latch or crossing the free edge', () => {
+  const look = { panes: [1, 1], fill: 'panel', fret: { pattern: 'diamond' }, straps: 0.8, handle: 'none' };
+  for (const hand of [-1, 1]) {
+    const leaf = { wide: 1, hand, open: Math.PI / 2 },
+      { joints, low, high } = boundsOf(into => hungLeaf(into, { ...look, ...leaf }));
+    near(placeOf(joints.latch).z, 1);
+    near(high[2], 1, 0.002);
+    assert.ok(low[0] < -0.025 && high[0] > 0.025);
+  }
+  assert.throws(() => hungLeaf(new GB(), { ...look, fill: 'glass' }), /panel fill/);
+});
+
 test('panes and doors cover a front once: none behind a leaf, no sliver over one', () => {
   const front = { wide: 6, high: 3.4, across: [1, 2, 2, 1], up: [0.8, 1.45, 1.15], doors: [{ column: 1, high: 2.2, leaves: 1 }] },
     { panes, doors, columns, rows } = planGlazedFront(front),
@@ -92,6 +104,16 @@ test('a row of letters stands on its line, as high as told, no longer than it ma
   assert.ok(high[0] - low[0] <= 1.001 && high[0] - low[0] > 0.9);
   assert.ok(strokesOf('Çİğş').strokes.length > strokesOf('CIGS').strokes.length, 'accents are strokes of their own');
   assert.throws(() => strokesOf('A§'), /no letter "§"/);
+});
+
+test('mixed case keeps small letters, accents and descenders on a sign', () => {
+  const text = 'abcdefghijklmnopqrstuvwxyzı®',
+    { low, high } = boundsOf(into => letterRow(into, { text, capitals: false, high: 1 }));
+  assert.ok(low[1] < -0.2 && high[1] >= 1);
+  const lower = boundsOf(into => letterRow(into, { text: 'room', capitals: false, high: 1 }));
+  assert.ok(lower.high[1] < 0.85 && lower.high[1] > 0.65);
+  assert.deepEqual(strokesOf('room'), strokesOf('ROOM'));
+  assert.ok(strokesOf('ö', { capitals: false }).strokes.length > 1);
 });
 
 test('coated glass goes to a builder of its own, in its colour, where there is one', () => {

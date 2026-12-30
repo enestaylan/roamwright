@@ -196,6 +196,19 @@ test('steps are moved off a road whole and no further than need be, and left out
   );
 });
 
+test('the lip of the lowest tread stays off the road at either end of a flight', () => {
+  const steps = { from: [0, 0.01], to: [0, 3.01], y0: 0, y1: 1.2, width: 2, steps: 8 },
+    down = { ...steps, from: steps.to, to: steps.from, y0: steps.y1, y1: steps.y0 },
+    isRoad = (x, z) => z < 0,
+    [uphill, downhill] = flightsBeside([steps, down], isRoad);
+  near(uphill.from[1], 0.03);
+  near(downhill.to[1], uphill.from[1]);
+  near(downhill.from[1], uphill.to[1]);
+  assert.deepEqual(flightsBeside([steps], isRoad, { most: 0 }), []);
+  const [moved] = flightsBeside([steps], (x, z) => z < 0.25);
+  near(moved.from[1], 0.28);
+});
+
 test('a path stops at a kerb, steps over a road are cut there or moved, and a bed lies whole on one side', () => {
   const isOn = (x, z) => Math.abs(z) < 3,
     stops = stopsAtKerbs([[0, -10], [0, 10]], isOn); // prettier-ignore

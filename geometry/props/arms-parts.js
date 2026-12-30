@@ -24,7 +24,8 @@ import { joinersBench, standAt, within } from './craft.js';
 import { IRON } from './fire-parts.js';
 import { strapThrough } from './strap-part.js';
 import { timber } from './timber.js';
-import { sidesFor, turned } from './turned.js';
+import { turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const OAK = 0x5f3f2c,
   PEG = 0.017; // metres: how thick an iron peg is

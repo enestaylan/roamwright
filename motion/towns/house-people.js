@@ -16,6 +16,7 @@
  */
 import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { createLatePeople } from './late-people.js';
+import { placesOf } from './chair-parties.js';
 import { indoorsOf, peopleIndoors, readIndoors } from './people-indoors.js';
 import { createPosts } from './at-posts.js';
 import { createPlacePeople } from './place-people.js';
@@ -38,6 +39,7 @@ export const HOUSE_SEEN = 45;
  * @property {Object<string, object | (object | null)[]>} [usual] Who is in the rooms no row tells of, by their use (`restOfHouse`).
  * @property {[number, number]} middle The middle of the rooms they are in, `[x, z]` of the plan. @property {number} reach How far those go from there, metres.
  * @property {object[]} rows Who is in it (`peopleIndoors`).
+ * @property {string[]} [looks] What all of them wear, by the names of the crowd's looks. A house whose people are dressed in more ways than one is told once for each, by another `name`.
  * @property {object[]} [games] What is played in its halls (`houseGames`, house-movers.js).
  * @property {object[]} [staff] Who works behind its counters: posts of `createPosts` whose `spots` are `[x, z]` of the plan, with one `yaw` for all of them, in the plan too, or `[x, z, yaw, what their hands are at there]`, and the `storey` they are on (0).
  */
@@ -68,12 +70,11 @@ export const houseJobs = (houses, { seed = 7 } = {}) => ({
  */
 export function createHousePeople(houses, { workers = null, hour = 12, seed = 7, seen = HOUSE_SEEN } = {}) {
   const here = houseJobs(houses, { seed });
-  return houses.map(({ name, plan, most, dressed, teachers, middle: [x, z], reach }) => {
-    const { at, turn = 0 } = plan,
-      [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+  return houses.map(({ name, plan, most, dressed, looks, teachers, middle: [x, z], reach }) => {
+    const [mx, mz] = placesOf(plan)(x, z),
       read = () => Promise.resolve(workers).then(pool => (pool?.pooled() ? pool.run(JOB, name) : here[JOB](name)));
     const people = createLatePeople({
-      ...{ most, dressed, keepers: teachers, reach, hour, seen, middle: { x: at[0] + x * cos + z * sin, z: at[1] - x * sin + z * cos } },
+      ...{ most, dressed, looks, keepers: teachers, reach, hour, seen, middle: { x: mx, z: mz } },
       told: () => read().then(storeys => storeys.map(indoorsOf)),
     });
     return Object.assign(people, { inRooms: true }); // the rooms' lamps light them
@@ -89,12 +90,12 @@ export function createHousePeople(houses, { workers = null, hour = 12, seed = 7,
 export function housePosts(houses) {
   return houses.flatMap(({ plan, staff = [] }) => {
     if (!staff.length) return [];
-    const { at, turn, y, rooms } = readBuilding(plan),
-      [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const { turn, y, rooms } = readBuilding(plan),
+      put = placesOf(plan);
     return staff.map(({ storey = 0, spots, yaw = 0, ...post }) => ({
       ...{ at: BEHIND_COUNTER, minutes: STAYS, ...post },
       y: y + rooms.find(room => room.storey === storey).y,
-      spots: spots.map(([x, z, own = yaw, ...hands]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos, own + turn, ...hands]),
+      spots: spots.map(([x, z, own = yaw, ...hands]) => [...put(x, z), own + turn, ...hands]),
     }));
   });
 }

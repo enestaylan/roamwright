@@ -8,6 +8,7 @@
  *
  * const flags = createFrontFlags([
  *   { x: 0, y: 7, z: 0, ax: 0, az: 1, kind: 'striped', colours: [0x9c1c28, 0xe9e5da, 0x20305c] },
+ *   { x: 5, y: 0, z: 0, ax: 0, az: 1, kind: 'crescent', colours: [0x1f5a3c, 0xffffff], lean: Math.PI / 2, long: 9 },
  *   { x: 8, y: 12, z: 0, ax: 0, az: 1, kind: 'disc', lean: Math.PI / 2, long: 5 }, // roof mast
  *   { x: 2, y: 1, z: 4, ax: 1, az: 0, kind: 'halves', size: [0.4, 0.6], long: 1 }, // course marker
  * ], { uniforms: cityUniforms(), wind: [2, 0.6] });
@@ -23,8 +24,11 @@ import * as THREE from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { screenLightRead, screenLightUniforms } from '../light/screen-light-read.js';
 
-/** What may be on a flag, by three colours: bars across with a field of dots at the pole, two halves, or a disc on a plain cloth between two edges. */
-export const FLAG_KINDS = Object.freeze({ striped: 0, halves: 1, disc: 2 });
+/**
+ * What may be on a flag, by three colours: bars across with a field of dots at the pole, two halves, a disc on a plain cloth between two edges, a crescent open to the free end with a star in
+ * it (the first colour's cloth, the second's figure), or two halves, the first the lower, under a disc.
+ */
+export const FLAG_KINDS = Object.freeze({ striped: 0, halves: 1, disc: 2, crescent: 3, sealed: 4 });
 
 const ALONG = 5, // pieces of a cloth along its pole
   OFF = 12, // and away from it
@@ -63,6 +67,16 @@ vec3 flagInk() {
     return mix(vThree, vTwo, soft > 0.5 ? 0.25 : star);
   }
   if (vFlag.x < 1.5) return mix(vOne, vTwo, smoothstep(0.5 - w.x, 0.5 + w.x, at.x));
+  if (vFlag.x > 2.5) {
+    // metres as shares of the cloth's height, from the middle of the pole's side outwards
+    vec2 on = vec2(at.y * vFlag.z, at.x - 0.5); float soft = max(w.x, w.y * vFlag.z);
+    if (vFlag.x > 3.5) return mix(mix(vOne, vTwo, smoothstep(0.5 - w.x, 0.5 + w.x, at.x)), vThree, smoothstep(0.3 + soft, 0.3 - soft, length(on - vec2(0.5 * vFlag.z, 0.0))));
+    float moon = smoothstep(0.25 + soft, 0.25 - soft, length(on - vec2(0.5, 0.0))) * smoothstep(0.2 - soft, 0.2 + soft, length(on - vec2(0.5625, 0.0)));
+    vec2 far = on - vec2(0.82, 0.0); float turn = mod(atan(far.y, -far.x) + 0.6283185, 1.2566371) - 0.6283185; vec2 near = length(far) * vec2(cos(turn), abs(sin(turn)));
+    // the star's edge runs from its point to the notch between two
+    float star = smoothstep(soft, -soft, dot(near - vec2(0.125, 0.0), vec2(0.309017, 0.951057)));
+    return mix(vOne, vTwo, max(moon, star));
+  }
   float edge = smoothstep(0.1 + w.x, 0.1 - w.x, min(at.x, 1.0 - at.x)), r = length((at - vec2(0.5, 0.42)) * vec2(1.0, vFlag.z)); return mix(mix(vOne, vThree, edge), vTwo, smoothstep(0.26 + w.x, 0.26 - w.x, r));
 }`;
 

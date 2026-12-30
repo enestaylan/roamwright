@@ -5,7 +5,7 @@ import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { closedBody } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, ON_THEIR_PAGE, plans } from '../examples/bilkent/buildings.js';
 import { groundOf } from '../examples/bilkent/center/place.js';
 import { centerGrounds } from '../examples/bilkent/center/grounds.js';
 import { PLAIN, RAISED } from '../examples/bilkent/outskirts.js';
@@ -14,7 +14,7 @@ import { COMPANY } from '../examples/bilkent/graduate-company.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
-import { spots, views } from '../examples/bilkent/place.js';
+import { places, spots, views } from '../examples/bilkent/place.js';
 import { STATUE } from '../examples/bilkent/square.js';
 import { ROUNDED } from '../examples/bilkent/things.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -23,16 +23,24 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { FOOTING } from '../geometry/premises/plan-rooms.js';
 import { insidePolygon } from '../math/plane/polygon.js';
+import { PLACE_FIELDS } from '../rendering/maps/place-kinds.js';
+import { checkWholeRows } from '../runtime/kinds/check-rows.js';
 
 const campus = layCountry(campusGround(plans)),
   // It stands by files of its own (examples/bilkent/odeon/) in place of a body, and its doors open on the stone those lay.
   OF_ITSELF = 'odeon';
 
-test('every file of a building is on the campus, in place of a closed body', () => {
+test('every building beyond its standalone page replaces a mapped body on campus', () => {
   const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, '')),
+    placed = files.filter(name => !ON_THEIR_PAGE.includes(name)),
     bodies = [...HOUSES, ...PLAIN.filter(({ way }) => RAISED.has(way))];
-  assert.deepEqual(files.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
-  assert.deepEqual(files.filter(name => name !== OF_ITSELF && !bodies.some(({ file }) => file === name)), [], 'without a mapped body'); // prettier-ignore
+  assert.equal(placed.length, files.length - ON_THEIR_PAGE.length, 'each standalone building has its own file');
+  assert.ok(
+    ON_THEIR_PAGE.every(name => !BUILDINGS[name]),
+    'a standalone building is not also on campus',
+  );
+  assert.deepEqual(placed.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
+  assert.deepEqual(placed.filter(name => name !== OF_ITSELF && !bodies.some(({ file }) => file === name)), [], 'without a mapped body'); // prettier-ignore
 });
 
 test('the whole Center footprint, including the annex, stays clear of trees and plain buildings', () => {
@@ -64,6 +72,10 @@ test('every marked space in the Center car park is available to the cars, clear 
     for (const dx of [-1.275, 1.275])
       for (const dz of [-2.5, 2.5]) assert.ok(insidePolygon(lot, x + dx, z + dz), `off the asphalt at ${x}, ${z}`);
   }
+});
+
+test('the page takes every place that has a name', () => {
+  assert.equal(checkWholeRows('createWorld', 'places', places, PLACE_FIELDS), places);
 });
 
 test('the square lies at nought, the terraces over it, and one stands on the ground at every view', () => {
@@ -172,7 +184,7 @@ test('the ground comes up to the doors of the buildings one walks into', () => {
     for (const door of doors.filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)) {
       const [u, w] = [door.x + door.nx, door.z + door.nz],
         ground = campus.heightAt(at[0] + u * cos + w * sin, at[1] - u * sin + w * cos);
-      if (!leadsOn(plan, [u, w], plans) && Math.abs(ground - y - door.y) > 0.5)
+      if (!leadsOn(plan, [u, w], plans, door.y) && Math.abs(ground - y - door.y) > 0.5)
         off.push(`${name}: ${u.toFixed(1)}, ${w.toFixed(1)}: ${(ground - y - door.y).toFixed(2)}`);
     }
   }

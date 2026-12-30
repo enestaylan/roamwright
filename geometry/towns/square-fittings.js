@@ -1,5 +1,5 @@
 /**
- * What stands in a square, a park and on a campus: globe lamps with one globe, a pair or a cluster, bowls that light the trees over them, bins on a post, floodlights on the ground and on masts, bare
+ * What stands in a square, a park and on a campus: globe lamps with one globe, a pair or a cluster, bowls that light the trees over them, bins on a post or between two, floodlights on the ground and on masts, bare
  * flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park. `buildFitting` (street-fittings.js) makes each by its name.
  *
  * @level part
@@ -163,18 +163,18 @@ export const SQUARE_FITTINGS = Object.freeze({
       }),
       top = globes > 1 ? up - round - 0.28 : up - round + 0.02;
     faces.use(SURFACE.metal, C(colour), 0.3, GLOSS);
-    faces.turned([0, 0, 0], [[0.13, 0], [0.13, 0.05], [0.105, 0.09], [0.105, 0.34], [0.05, 0.46], [0.04, 0.5], [0.032, top]], { sides: 12 }); // prettier-ignore
+    faces.turned([0, 0, 0], [[0.13, 0], [0.13, 0.05], [0.105, 0.09], [0.105, 0.34], [0.05, 0.46], [0.04, 0.5], [0.032, top]]); // prettier-ignore
     for (const [x, z] of cups) {
       if (reach) {
         const elbow = [x * 0.75, top + 0.02, z * 0.75];
         faces.bar([0, top - 0.05, 0], elbow, 0.018);
         faces.bar(elbow, [x, up - round, z], 0.018);
       }
-      faces.turned([x, up - round, z], [[0.05, -0.05], [0.1, 0], [0.1, 0.045], [0.07, 0.06]], { sides: 10 }); // prettier-ignore
+      faces.turned([x, up - round, z], [[0.05, -0.05], [0.1, 0], [0.1, 0.045], [0.07, 0.06]]); // prettier-ignore
     }
     faces.use(SURFACE.lamp, LIT, 0);
     const glass = ball(round, 9);
-    for (const [x, z] of cups) faces.turned([x, up, z], glass, { sides: 16 });
+    for (const [x, z] of cups) faces.turned([x, up, z], glass);
   },
   /**
    * A post with a bowl that throws its light up: `up` metres to its rim, `round` the bowl's radius, `deep` how deep it is against a round one (a flat dish at 0.35); with `flutes` its shaft is a cast one, so many ribs round it, with
@@ -208,12 +208,21 @@ export const SQUARE_FITTINGS = Object.freeze({
   /** A bin that hangs before a post, open at the top, a bag's edge over its rim, of `bagColour`. */
   postBin(faces, { colour = 0x2f5a3c, bagColour = 0x23262a }) {
     faces.use(SURFACE.metal, C(IRON), 0.4);
-    faces.drum([0, 0, -0.06], 1.12, [0.03, 0.03], 8);
+    faces.drum([0, 0, -0.06], 1.12, [0.03, 0.03]);
     for (const v of [0.5, 0.88]) faces.slab([-0.03, 0.03], [v, v + 0.03], [-0.05, 0.04], SIDE.all);
     faces.use(SURFACE.metal, C(colour), 0.65);
-    faces.turned([0, 0.42, 0.2], [[0, 0], [0.14, 0], [0.155, 0.02], [0.18, 0.54], [0.192, 0.55], [0.192, 0.57], [0.17, 0.57]], { sides: 14 }); // prettier-ignore
+    faces.turned([0, 0.42, 0.2], [[0, 0], [0.14, 0], [0.155, 0.02], [0.18, 0.54], [0.192, 0.55], [0.192, 0.57], [0.17, 0.57]]); // prettier-ignore
     faces.use(SURFACE.paint, C(bagColour), 0.1);
-    faces.turned([0, 0.42, 0.2], [[0.198, 0.5], [0.2, 0.565], [0.186, 0.585], [0.165, 0.55], [0.13, 0.34], [0, 0.3]], { sides: 14 }); // prettier-ignore
+    faces.turned([0, 0.42, 0.2], [[0.198, 0.5], [0.2, 0.565], [0.186, 0.585], [0.165, 0.55], [0.13, 0.34], [0, 0.3]]); // prettier-ignore
+  },
+  /** A box of sheet metal between two posts, open at the top: `size` `[wide, deep, high]` of the box, `foot` metres under it. */
+  boxBin(faces, { colour = 0x24473a, size: [wide, deep, high] = [0.6, 0.34, 0.56], foot = 0.34 }) {
+    const [half, out, thin, top] = [wide / 2, deep / 2, 0.008, foot + high];
+    faces.use(SURFACE.metal, C(colour), 0.45);
+    for (const u of [-half - 0.03, half + 0.03]) faces.slab([u - 0.02, u + 0.02], [0, top + 0.08], [-0.02, 0.02], SIDE.all);
+    faces.slab([-half, half], [foot, foot + 0.03], [-out, out], SIDE.all);
+    for (const o of [-out, out - 2 * thin]) faces.slab([-half, half], [foot + 0.03, top], [o, o + 2 * thin], SIDE.all);
+    for (const u of [-half, half - 2 * thin]) faces.slab([u, u + 2 * thin], [foot + 0.03, top], [2 * thin - out, out - 2 * thin], SIDE.all);
   },
   /** A crown of `heads` floodlights on a tapering mast, `up` metres high. `reach` to the centre of each fitting, `wide` across it. */
   lightMast(faces, { up = 18, heads = 6, reach = 0.86, wide = 0.48, coat = IRON, lean = -0.62 }) {
@@ -267,7 +276,7 @@ export const SQUARE_FITTINGS = Object.freeze({
   /** A mast beside a playing court or a yard, `up` metres high: `lamps` heads two and two in a square basket at its top, turned down to what lies along its frame, `lean` radians under the level; its foot of concrete is of `footColour`. */
   floodMast(faces, { up = 11, lamps = 4, lean = 0.75, colour = 0x9da29f, footColour = 0x9a968c }) {
     faces.use(SURFACE.concrete, C(footColour), 0.6);
-    faces.drum([0, -0.3, 0], 0.38, [0.24, 0.24], 12);
+    faces.drum([0, -0.3, 0], 0.38, [0.24, 0.24]);
     faces.use(SURFACE.metal, C(colour), 0.45);
     faces.turned([0, 0.08, 0], [[0.16, 0], [0.16, 0.02], [0.085, 0.03], [0.08, up * 0.5], [0.05, up - 0.4]], { sides: 12 }); // prettier-ignore
     const rows = Math.max(1, Math.ceil(lamps / 2)),
@@ -298,8 +307,8 @@ export const SQUARE_FITTINGS = Object.freeze({
   /** A bare pole with its ball and its line, of `lineColour`. */
   flagpole(faces, { up = 8.4, colour = 0xd8dadb, lineColour = 0xc9c6bb }) {
     faces.use(SURFACE.metal, C(colour), 0.12);
-    faces.turned([0, 0, 0], [[0.1, 0], [0.1, 0.03], [0.062, 0.06], [0.058, up * 0.4], [0.034, up - 0.08], [0.02, up - 0.05]], { sides: 12 }); // prettier-ignore
-    faces.turned([0, up, 0], ball(0.06, 6), { sides: 10 });
+    faces.turned([0, 0, 0], [[0.1, 0], [0.1, 0.03], [0.062, 0.06], [0.058, up * 0.4], [0.034, up - 0.08], [0.02, up - 0.05]]); // prettier-ignore
+    faces.turned([0, up, 0], ball(0.06, 6));
     faces.slab([-0.02, 0.02], [1.1, 1.3], [0.06, 0.09], SIDE.all);
     faces.use(SURFACE.cloth, C(lineColour), 0.5);
     for (const u of [-0.014, 0.014]) faces.bar([u, 1.16, 0.095], [u * 0.6, up - 0.12, 0.05], 0.0035);
@@ -380,7 +389,7 @@ export const SQUARE_FITTINGS = Object.freeze({
     faces.use(SURFACE.grass, C(leafColour), 0.2);
     for (let i = 0; i < balls; i++) {
       const round = Math.min(out - rim * 0.6, u / balls) * (0.62 + 0.16 * random());
-      faces.turned([-u + (wide * (i + 0.5)) / balls, high - 0.1 + round * 0.86, 0], ball(round, 8), { sides: 14 });
+      faces.turned([-u + (wide * (i + 0.5)) / balls, high - 0.1 + round * 0.86, 0], ball(round, 8));
     }
     for (let i = 0; i < poles; i++) {
       const at = -u + (wide * (i + 0.5)) / poles;
@@ -394,9 +403,8 @@ export const SQUARE_FITTINGS = Object.freeze({
           [0.056, up * 0.4],
           [0.034, up],
         ],
-        { sides: 12 },
       );
-      faces.turned([at, high - 0.06 + up, 0], ball(0.06, 6), { sides: 10 });
+      faces.turned([at, high - 0.06 + up, 0], ball(0.06, 6));
     }
   },
 });
