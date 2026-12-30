@@ -12,7 +12,6 @@ export const KINDS = {
   greenCedar: { park: 'greenCedar' },
   spruce: { tree: 'spruce', forms: 1 },
   blueSpruce: { park: 'blueSpruce' },
-  privet: { park: 'privet' },
   juniper: { park: 'juniper' }, // a bush of level boughs, in the gardens of the staff's quarter
   standingJuniper: { tree: 'juniper', forms: 1 },
   ash: { park: 'ash' },
