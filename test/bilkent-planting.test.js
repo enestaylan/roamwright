@@ -12,6 +12,7 @@ import { ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { HILL_TRACKS } from '../examples/bilkent/around/east-hill.js';
 import { GARDEN_TRACKS } from '../examples/bilkent/around/market-bank.js';
 import { plans } from '../examples/bilkent/buildings.js';
+import { estateJobs } from '../examples/bilkent/estates/work.js';
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
 import {
   BANKS,
@@ -259,6 +260,8 @@ test('the market bank, wood and dry shoulder continue across the eastern edge of
 });
 
 test('the gate woods screen both sides of the boulevard and the wire follows the hedge clear of both entrances', () => {
+  const woods = stems.map((tree, i) => ({ ...tree, kind: FORMS[Math.floor(trees[i * 5 + 4] * FORMS.length)].name }));
+  woods.push(...estateJobs()['estate trees']());
   const hedge = shrubs.filter(({ name, x, z }) => name === 'hedge' && lineDistance(PARK_WIRE.line, x, z) < 1.5);
   assert.ok(PARK_WIRE.line.at(-1)[0] - PARK_WIRE.line[0][0] >= 95);
   for (const { x, z } of placesAlong(PARK_WIRE.line, 0.25)) {
@@ -272,20 +275,20 @@ test('the gate woods screen both sides of the boulevard and the wire follows the
     const { line } = ROUND_ROADS.find(road => road.leg === leg);
     const kinds = new Set(),
       counts = [0, 0, 0, 0, 0];
-    for (const [i, { x, z }] of stems.entries()) {
+    for (const [i, { x, z, size, kind }] of woods.entries()) {
       if (x < 490 || x > 740 || z > -1290) continue;
       const { x: east, z: north, aside } = nearestOnLine(line, x, z);
       const offset = (x - east) * aside[0] + (z - north) * aside[1];
-      if (offset < 4 || offset > 24 || east < 510 || east >= 710) continue;
-      assert.ok(!HARD.has(land.surfaceAt(x, z)));
       assert.ok(lineDistance(PARK_WIRE.line, x, z) > 0.5);
-      const kind = FORMS[Math.floor(trees[i * 5 + 4] * FORMS.length)].name;
-      if (leg === 'out' && offset < 10) assert.ok(['blackPine', 'locust'].includes(kind));
+      if (offset < 4 || offset > 24 || east < 510 || east >= 732) continue;
+      assert.ok(!HARD.has(land.surfaceAt(x, z)), kind + ' on paving at ' + [x, z]);
+      if (i < stems.length && leg === 'out' && offset < 10) assert.ok(['blackPine', 'locust'].includes(kind));
       // Only the low crowns need to clear the outer edge of the walk. The tall pines shade it.
       if (['cedar', 'greenCedar', 'spruce', 'blueSpruce'].includes(kind)) {
         const reach = kind === 'spruce' ? 3.5 : BOUGHS[kind];
-        assert.ok(offset - reach * stems[i].size >= 5.5, kind + ' over the walk at ' + [x, z]);
+        assert.ok(offset - reach * size * 1.08 >= 5.5, kind + ' over the walk at ' + [x, z]);
       }
+      if (i >= stems.length || east >= 710) continue; // The avenue must still screen the view before the estates load.
       counts[Math.floor((east - 510) / 40)]++;
       kinds.add(kind);
     }

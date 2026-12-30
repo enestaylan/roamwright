@@ -516,8 +516,8 @@ export const GATE_ROWS = [
   ['out', 512, 742, { ...HILL_WOOD, aside: 18, kinds: ['blackPine', 'blackPine', 'blueSpruce'] }],
   ['out', 512, 742, { ...HILL_WOOD, aside: 24.5, kinds: ['blackPine', 'blackPine', 'ash'], kept: 0.8 }],
   ['back', 500, 722, { ...HILL_WOOD, aside: 8.6, apart: 9, kinds: ['maple', 'ash', 'blackPine', 'ash'], size: [0.8, 1.15] }],
-  ['back', 500, 722, { ...HILL_WOOD, aside: 14.5, apart: 6.6, kinds: ['blackPine', 'spruce', 'cedar'] }],
-  ['back', 500, 722, { ...HILL_WOOD, aside: 21, apart: 6.6, kinds: ['blackPine'] }],
+  ['back', 500, 722, { ...HILL_WOOD, aside: 14.5, apart: 6.6, kinds: ['blackPine', 'spruce', 'blackPine'] }],
+  ['back', 500, 722, { ...HILL_WOOD, aside: 21, apart: 6.6, kinds: ['blackPine', 'blackPine', 'cedar'] }],
   ['back', 500, 722, { ...HILL_WOOD, aside: 28, apart: 7, kinds: ['blackPine', 'blackPine', 'ash'], kept: 0.85 }],
 ];
 
