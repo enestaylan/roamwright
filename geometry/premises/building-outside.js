@@ -140,7 +140,7 @@ export function buildOutside(building) {
     for (const { from, to, high } of raised) {
       const last = faces.faces;
       faces.place(frame, OPEN_SKY);
-      use(faces, { ...FRONT_DEFAULTS.wall, ...front.words.wall, ...front.own?.at(-1)?.wall, seed: (front.number * 17 + 5) & 255 });
+      use(faces, { ...FRONT_DEFAULTS.wall, seed: (front.number * 17 + 5) & 255, ...front.words.wall, ...front.own?.at(-1)?.wall });
       wallRound(faces, { across: [from, to], up: [front.levels.at(-1), high] });
       endUnder(faces, last, underRoof, seams);
     }

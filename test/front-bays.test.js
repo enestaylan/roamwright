@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CityFaces } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { buildFront } from '../geometry/premises/front-faces.js';
 import { FRONT_DEFAULTS, planFront, windowsOfBays } from '../geometry/premises/front-plan.js';
 
@@ -52,4 +52,29 @@ test('a parapet stands off its wall in pieces between the piers, their ends cut 
   const top = bands => Math.max(...cornersOf({ bands }).map(([, y]) => y));
   assert.ok(top({ ...band, storeys: [2], past: true }) > 7.9);
   assert.ok(top({ ...band, storeys: [2] }) < 7.2);
+});
+
+test('sheets go on in line from a wall over its piers, bands and crown', () => {
+  const seedsOf = words => {
+    const faces = new CityFaces();
+    buildFront(
+      faces,
+      wall({
+        piers: { every: 5, width: 0.4, out: 0.1 },
+        bands: { low: -0.4, high: 0, out: 0.1, storeys: [1] },
+        crown: { kind: 'parapet', high: 0.9 },
+        ...words,
+      }),
+      { foot: 0 },
+    );
+    const { kind } = faces.parts(),
+      seeds = new Map();
+    for (let i = 0; i < kind.length; i += 4) seeds.set(kind[i], (seeds.get(kind[i]) ?? new Set()).add(kind[i + 1]));
+    return seeds;
+  };
+  const sheets = { surface: 'cladding', seed: 105 },
+    alike = seedsOf({ wall: sheets, bands: { low: -0.4, high: 0, out: 0.1, storeys: [1], surface: 'cladding' } });
+  assert.deepEqual([...alike.get(SURFACE.cladding)], [105]);
+  // what is of another stuff keeps its own stains
+  assert.ok(!seedsOf({ wall: sheets }).get(SURFACE.concrete).has(105));
 });

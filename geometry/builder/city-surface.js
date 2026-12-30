@@ -55,6 +55,7 @@ export const SURFACE = Object.freeze({
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
   travertinePanels: 34, // vein-cut panels a metre wide, shallow and deep courses with flush joints
+  cladding: 35, // smooth sheets hung on a wall in line with dark open joints, of three breadths and two heights; its seed is their module in centimetres, 60 to 180
   veneer: 31, // sheets of thin wood on board, varnished: wainscots, cupboards, doors; metres up run along its grain
   travertine: 32, // sawn slabs in courses, hardly a shade between them, the stone's level beds and pits in each; on a floor the same slabs, larger
   tactile: 33, // 30 cm paving with warning studs, or with seed many ribs running along the walk

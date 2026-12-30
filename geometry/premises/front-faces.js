@@ -30,8 +30,11 @@ const STAINED = 0.004, // metres before the wall
   NEAR = 0.02, // metres at which two are at one place
   LIFTED = 0.005, // metres over the wall's own foot at which what stands before it ends, so that it is over the ceiling of the room below, not in it
   EAVE_BACK = 0.5; // metres an eave goes in over the wall
-const paintedWith = (faces, { surface = 'render', colour = 0xcfc8ba, wear = 0.35 }, seed) =>
-  faces.use(SURFACE[surface], C(colour), wear, seed);
+const paintedWith = (faces, { surface = 'render', colour = 0xcfc8ba, wear = 0.35, seed }, own) =>
+  faces.use(SURFACE[surface], C(colour), wear, seed ?? own);
+
+// What stands on a wall of the same stuff has its seed too, so that sheets and their joints go on in line.
+const seedOf = (wall, surface) => (surface === wall.surface ? wall.seed : undefined);
 
 /**
  * The bars of a window and the sides of its hole, out to the face of the wall.
@@ -178,8 +181,8 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
           return { ...pier, v0: (low ?? (isOn ? levels[0] : foot + LIFTED)) + less, v1: high - less * 2 };
         });
     },
-    layUprights = (list, { surface = wall.surface, colour = wall.colour, wear = 0.4 } = {}, sides) => {
-      paintedWith(faces, { surface, colour, wear }, own);
+    layUprights = (list, { surface = wall.surface, colour = wall.colour, wear = 0.4, seed = seedOf(wall, surface) } = {}, sides) => {
+      paintedWith(faces, { surface, colour, wear, seed }, own);
       for (const { u0, u1, v0, v1, out } of list) faces.slab([u0, u1], [v0, v1], [0, out], sides);
     },
     piers = uprights(words.piers),
@@ -210,8 +213,8 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
     // what stands on the wall has the band round its own foot
     stoodOn = bare.length ? [{ from: 0, to: bare[0].from }, ...bare.map(({ to: end }, i) => ({ from: end, to: bare[i + 1]?.from ?? length }))] : [{ from: 0, to: length }]; // prettier-ignore
   for (const band of bandsOf(words)) {
-    const { low, high, out, surface = 'concrete', colour, wear, back, pieces, past } = band;
-    paintedWith(faces, { surface, colour, wear }, own);
+    const { low, high, out, surface = 'concrete', colour, wear, seed = seedOf(wall, surface), back, pieces, past } = band;
+    paintedWith(faces, { surface, colour, wear, seed }, own);
     for (let k = 0; k < levels.length; k++) {
       if (!isBanded(band, k, lowest)) continue;
       const v1 = past ? levels[k] + high : Math.min(top, levels[k] + high),
@@ -238,7 +241,7 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
     }
   }
   if (base) {
-    const { high, out, surface, colour, wear } = base,
+    const { high, out, surface, colour, wear, seed = seedOf(wall, surface) } = base,
       low = foot + LIFTED,
       cut = [...holes.filter(hole => hole.v0 < rim), ...before(low, rim, out)].sort((a, b) => a.u0 - b.u0),
       alike = other => {
@@ -246,7 +249,7 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
         return itsHigh === high && other.storeys[0] === front.storeys[0] && { out: itsOut };
       },
       put = (u0, u1, v0, v1) => u1 - u0 > 0.05 && v1 - v0 > 0.03 && run([u0, u1], [v0, v1], out, front.storeys?.[lowest], alike);
-    paintedWith(faces, { surface, colour, wear }, own);
+    paintedWith(faces, { surface, colour, wear, seed }, own);
     let left = 0;
     for (const { u0 } of [...cut, { u0: length }]) {
       if (u0 < left) continue;
@@ -281,7 +284,7 @@ const crownOf = ({ crown }) => ({ kind: 'parapet', high: PARAPET.high, out: 0.06
 
 // The top of a wall, along one stretch of it that nothing stands on.
 function buildCrown(faces, front, { from, to }, { top, wall, own, fronts }) {
-  const { kind, high, out, surface = wall.surface, colour = wall.colour, wear = 0.5 } = crownOf(front.words),
+  const { kind, high, out, surface = wall.surface, colour = wall.colour, wear = 0.5, seed = seedOf(wall, surface) } = crownOf(front.words),
     { thick, cap } = PARAPET,
     { length } = front,
     isEave = kind === 'eave';
@@ -302,7 +305,7 @@ function buildCrown(faces, front, { from, to }, { top, wall, own, fronts }) {
         ...{ across: [from - (isCap ? ends[0].past : 0), to + (isCap ? ends[1].past : 0)], up, deep: [back(out), before(out)], sides },
         ends: ends.map(end => (end.at ? { at: end.at, deep: [back(end.out), before(end.out)] } : null)),
       });
-  paintedWith(faces, { surface, colour, wear }, own);
+  paintedWith(faces, { surface, colour, wear, seed }, own);
   if (isEave) {
     run([top, top + high], [() => -EAVE_BACK, wide => wide], SIDE.all, true);
     return;
