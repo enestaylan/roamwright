@@ -99,7 +99,7 @@ const INSIDE = 0,
  * @param {typeof PLACE_PEOPLE} [o.manners]
  * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] A place kept free for a while (kept-free.js): they go round it, and nobody stays or comes out in it; where no way leads round it they wait before it.
  * @param {?(x: number, z: number) => boolean} [o.waitsFor=null] Whether something drives over a place now or in a moment (`isDriven`, road-watch.js): they wait before it until it has gone by.
- * @param {string[]} [o.wears=[]] Looks, by name, that some of them have, one each and each in other company: they are about whenever a few are. The others are dressed by chance.
+ * @param {(string | string[])[]} [o.wears=[]] Looks, by name, that some of them have, one each and each in other company; a list of them is worn by friends who go together: they are about whenever a few are. The others are dressed by chance.
  * @param {string[]} [o.without=[]] Looks, by name, that nobody else of them has: what is not worn there.
  * @param {object[]} [o.figures] As `partiesOf` takes them: for people who are told of after their crowd was made (late-people.js).
  * @param {object} [o.who] Who they are, by the names of their looks, as `partiesOf` takes it: the families of a quarter where people live, say.
@@ -160,7 +160,9 @@ export function createPlacePeople({
       ...{ places: { doorways, stayPlaces, queuePlaces, houses }, parties, figures, about, day, roundTrips, free, manners, random },
     });
   // (the first parties are the first to come out and the last to go in: whoever is told of is about whenever some are)
-  wears.slice(0, parties.length).forEach((look, i) => (figures[parties[i].members[0].n].look = look));
+  wears
+    .slice(0, parties.length)
+    .forEach((looks, i) => parties[i].members.slice(0, [looks].flat().length).forEach(({ n }, k) => (figures[n].look = [looks].flat()[k])));
   let now = 0,
     thinks = 0;
 

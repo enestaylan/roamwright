@@ -80,7 +80,7 @@ export function createBirdFlight({ count, kind, size, random, perches = [], star
       state: perches[i] ? PERCHED : FLYING,
       since: 0,
       wait: Infinity, // when it leaves
-      stands: perches[i] ? standing(random) : null,
+      stands: perches[i] ? standing(random, perches[i].ground) : null,
       x: 0,
       y: 0,
       z: 0,

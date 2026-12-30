@@ -5,6 +5,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { doorsOut } from 'roamwright/geometry/premises/doors-out.js';
 import { doorInWall } from 'roamwright/motion/towns/place-spots.js';
+import { LAB_COATS } from 'roamwright/geometry/people/looks-staff.js';
 import { plans } from '../buildings.js';
 import { AT_DOORS } from './hours.js';
 import { HOUSES } from '../data/houses.js';
@@ -46,6 +47,13 @@ export const entrances = ENTRANCES.flatMap(({ busy, hours, at }) =>
 const MEALS = [[0, 0.25], [7, 0.25], [8, 0.5], [11, 0.6], [12, 1], [13.5, 1], [15, 0.5], [18, 0.9], [20, 0.5], [21, 0.25]],
   LATE = [[0, 0.5], [2, 0.25], [6, 0.25], [8, 0.6], [10, 0.8], [12, 1], [21, 1], [23, 0.75]]; // prettier-ignore
 
+// Whoever has come out of a laboratory for a moment, still in its coat: two together at the door to the fountain, one among others elsewhere. By the house, and the number of its door.
+const IN_COATS = {
+  'Fen Fakültesi (SA)': [[LAB_COATS]],
+  'Fen Fakültesi (SB)': [[LAB_COATS[0]]],
+  'UNAM (SU)': [[LAB_COATS[1], LAB_COATS[0]]],
+};
+
 /** All entrances to the open air, including those away from a map path; but for the Odeon's, which has people of its own (`odeon/life.js`). The library still has only the doors of its mapped outlines. */
 export const gatheringDoors = [
   ...plans
@@ -57,6 +65,7 @@ export const gatheringDoors = [
         ...door,
         groups: meals || (i === 0 && door.width > 2.5) ? 4 : 3,
         hours: meals ? MEALS : AT_DOORS,
+        wears: IN_COATS[plan.name]?.[i],
       }));
     }),
   ...entrances

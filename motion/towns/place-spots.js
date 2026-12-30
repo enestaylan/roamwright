@@ -8,6 +8,7 @@
  *   ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk' }), // three who stand and talk
  *   ...rowAlong({ line: [[0, 0], [9, 0]], y: 0.48, perch: 0.48, rest: 'ground' }), // on a low wall, their feet on the ground
  *   ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
+ *   beforeGuide({ x: 0, z: 20, yaw: 0, count: 7 }), // who listens to a guide
  *   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
  * ];
  * const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
@@ -29,6 +30,7 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
   EDGE = 0.35, // from the side of a flight to whoever sits next to it
   AGAINST_BACK = 0.13, // metres behind a bench's middle that the spot is, for their hips are before it: well on the seat, the back near its back
   SHOULDERS = 0.56, // from one to the next of those who are on a picture together
+  BOW = { away: 1.9, row: 0.95, step: 0.52, front: 4 }, // of those who listen: metres from the guide, from row to row, radians from one to the next, and how many are in the first row
   SEAT_ON = 0.3, // metres behind the edge of a round step
   BENDS = 67, // pieces a half turn of it is cut into
   TRIES = 30;
@@ -110,6 +112,32 @@ export function pictureOf({ x, z, yaw, count = 4, away = 2.4, ...stay }) {
       return { x: x + sin * ahead + cos * aside, z: z + cos * ahead - sin * aside, yaw: yaw + Math.PI + aside * 0.2, at: {} };
     });
   return { spots: [{ x, z, yaw, at: { picture: 1 } }, ...others], minutes: [0.7, 2], ...stay, rest: 'look' };
+}
+
+/**
+ * A guide and those who listen: in a bow of one or two rows before the guide, the second looking between the first, all with the face to who speaks. The first spot is the guide's.
+ *
+ * @param {object} o What a `Stay` has, and besides
+ * @param {number} o.x Where the guide stands. @param {number} o.z
+ * @param {number} o.yaw The way the guide looks, radians: to the group, the back to what is shown.
+ * @param {number} [o.count=7] How many listen: up to nine have room.
+ * @returns {Stay}
+ */
+export function beforeGuide({ x, z, yaw, count = 7, ...stay }) {
+  const { away, row, step, front } = BOW,
+    first = Math.min(count, front),
+    at = (i, many, far, by) => {
+      const own = ((i + by * 5) * 0.618034) % 1, // (nobody stands on a line drawn with compasses)
+        turn = yaw + (i - (many - 1) / 2) * step + (own - 0.5) * 0.12,
+        off = far + (own - 0.5) * 0.28;
+      return { x: x + Math.sin(turn) * off, z: z + Math.cos(turn) * off, yaw: turn + Math.PI + (own - 0.5) * 0.24 };
+    },
+    spots = [
+      { x, z, yaw },
+      ...Array.from({ length: first }, (_, i) => at(i, first, away, 0)),
+      ...Array.from({ length: count - first }, (_, i) => at(i, count - first, away + row, 1)),
+    ];
+  return { spots, minutes: [1, 3], ...stay, rest: 'wait' };
 }
 
 /**
@@ -275,8 +303,9 @@ export function seatsOf(stays, { taken = 0.6, seed = 0 } = {}) {
 
 /** How people are about a lawn, unless told: how they rest, in how many, and what they do. */
 export const ON_LAWNS = Object.freeze([
-  { rest: 'cross', count: [3, 5], wide: 0.75, weight: 3, at: { chat: 5, eat: 1, phone: 1 } },
-  { rest: 'cross', count: [3, 4], wide: 0.8, weight: 0.3, at: { listen: 4, chat: 2, phone: 0.5 }, first: { play: 1 } }, // who has a guitar with them
+  { rest: 'cross', count: [3, 5], wide: 0.75, weight: 2.4, at: { chat: 5, eat: 1, phone: 1 } },
+  { rest: 'cross', count: [2, 4], wide: 0.75, weight: 1.2, at: { eat: 4, drink: 3, chat: 4 } }, // who have brought something to eat
+  { rest: 'cross', count: [3, 4], wide: 0.8, weight: 0.5, at: { listen: 4, chat: 2, phone: 0.5 }, first: { play: 1 } }, // who has a guitar with them
   { rest: 'cross', count: [1, 2], wide: 0.7, weight: 2, at: { read: 2, type: 2, write: 1, chat: 2, phone: 1 } },
   { rest: 'lie', count: [1, 2], wide: 0.35, weight: 2, at: { read: 2, rest: 3 }, side: true },
   { rest: 'prone', count: [1, 2], wide: 0.35, weight: 1.6, at: { read: 3, type: 2, write: 1, chat: 1 }, side: true },

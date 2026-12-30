@@ -32,6 +32,8 @@ import { BOWL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
 import { STAFF_HOUSES, staffDoors, staffWays, yardBenches, yardStays } from '../staff-quarter.js';
+import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
+import { areBirdsBy } from './birds.js';
 import { entrances, gatheringDoors } from './entrances.js';
 import { OUT, STAY } from './hours.js';
 import { OUTDOOR_POSTS } from './staff.js';
@@ -84,6 +86,7 @@ const PARTS = [
       { count: 9, area: '4,128 19,130 19,196 4,196' },
     ],
     rings: '-12.4,23.8 -17,24 -8.4,19 -36.4,16.2 -47.6,24.2 -47,59.4 -21.6,60.4 -31,-49 2.6,-57 6.6,-64.6 -30.8,99.6 -46,104 12.6,116.4 -6.4,120 -52,28.6 -11.6,41',
+    wears: TEACHERS, // one of them among students, on the grass, on the steps or on the way
   },
   {
     ...{ name: 'library green', within: [-2, -234, 118, -100], count: 48 }, // few ways and two doors: between the library, the rectorate and the refectory
@@ -236,6 +239,7 @@ function lawnStays(lawns, standing, groundAt) {
       near = standing.filter(({ x, z }) => isAbout([x0, x1, z0, z1], x, z)),
       by = lanes.filter(({ line }) => line.some(([x, z], n) => n && x > x0 - 60 && x < x1 + 60 && z > z0 - 60 && z < z1 + 60));
     const isFree = (x, z) => {
+      if (areBirdsBy(x, z, 1.2)) return false;
       if (near.some(one => Math.hypot(one.x - x, one.z - z) < one.r + 1.4)) return false;
       if (barred.some(area_ => isInside(area_, x, z) || (x > area_.box[0] - 2 && x < area_.box[1] + 2 && z > area_.box[2] - 2 && z < area_.box[3] + 2 && toLine([...area_.points, area_.points[0]], x, z) < 1.8))) return false;
       if (by.some(({ line, half }) => toLine(line, x, z) < half + 1.7)) return false;
@@ -298,6 +302,19 @@ const besideRoads = groundAt =>
       day: { out: OUT, stay: 0 },
     }))
     .filter(({ doors }) => doors.length > 1);
+
+/**
+ * A piece of the campus as whoever goes about on it by a mover of their own takes it (`createGuidedGroup`): `ways`, `heightAt`, `blocks`, those who sit on the steps or stand about there among them, and `isFree`.
+ *
+ * @param {number[]} within `[x0, z0, x1, z1]`.
+ * @param {(x: number, z: number) => number} landAt @param {object[]} flights @param {{ x: number, z: number, r: number }[]} standing As for `campusOutdoors`.
+ */
+export function openGround(within, landAt, flights, standing) {
+  const heightAt = heightOnFloors(landAt, aroundHouses),
+    sat = [...flightStays(within, flights), ...PARTS.flatMap(({ rings, crowded = '' }) => ringStays(`${rings} ${crowded}`.trim()))],
+    blocks = [...ROUNDED, ...barriers(flights, heightAt), ...standing, ...sat.flatMap(({ spots: taken }) => taken.map(({ x, z }) => ({ x, z, r: 0.45 })))];
+  return { ways: waysWithin(within), heightAt, blocks: blocks.filter(({ x, z }) => isIn(within, x, z)), isFree: (x, z) => !barred.some(area => isInside(area, x, z)) };
+} // prettier-ignore
 
 /**
  * The people out of doors of each part of the campus.

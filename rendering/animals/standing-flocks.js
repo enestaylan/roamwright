@@ -3,7 +3,7 @@
  * once or twice over the roofs' foot and comes down again. By night most of them are at roost.
  *
  * ```js
- * const flocks = createStandingFlocks([{ x: 4, z: 12, count: 24, reach: 5 }], { heightAt: () => 0, lens: camera, random: mulberry32(7) });
+ * const flocks = createStandingFlocks([{ x: 4, z: 12, count: 24, reach: 5, on: [[8, 12, 3.4]] }], { heightAt: () => 0, lens: camera, random: mulberry32(7) });
  * scene.add(flocks.group);
  * flocks.update(1 / 60, 1); // each frame: its seconds, and how much of a day it is
  * ```
@@ -24,12 +24,14 @@ const perchesOf = ({ x, z, count, reach }, heightAt, random) =>
   Array.from({ length: count }, () => {
     const [turn, far] = [random() * 2 * Math.PI, reach * random() ** 0.8],
       at = { x: x + Math.cos(turn) * far, z: z + Math.sin(turn) * far };
-    return { ...at, y: heightAt(at.x, at.z), yaw: random() * 2 * Math.PI };
+    return { ...at, y: heightAt(at.x, at.z), yaw: random() * 2 * Math.PI, ground: true };
   });
+// And on what stands there, where nothing is pecked.
+const topsOf = (on, heightAt, random) => on.map(([x, z, up]) => ({ x, z, y: heightAt(x, z) + up, yaw: random() * 2 * Math.PI }));
 
 /**
- * @param {{ x: number, z: number, count: number, reach: number, kind?: string, startle?: number, up?: number, wide?: number }[]} rows The flocks: where, how many, how far they stand
- *   about it in metres; `kind` of bird (`pigeon`), how near one may come (`startle`, 2.4 m), how high they turn over it (`up`, 9 m) and on how wide a round (`wide`, 15 m).
+ * @param {{ x: number, z: number, count: number, reach: number, on?: number[][], kind?: string, startle?: number, up?: number, wide?: number }[]} rows The flocks: where, how many, how far they stand
+ *   about it in metres; `kind` of bird (`pigeon`), how near one may come (`startle`, 2.4 m), how high they turn over it (`up`, 9 m) and on how wide a round (`wide`, 15 m); `on`, those besides who stand on a lamp, a post or a roof, one each: `[x, z, metres over the ground]`.
  * @param {object} o
  * @param {(x: number, z: number) => number} o.heightAt The ground's height. @param {import('three').Camera} o.lens Whose coming startles them.
  * @param {() => number} o.random @param {number} [o.showNear=130] Metres from which they are drawn.
@@ -37,9 +39,9 @@ const perchesOf = ({ x, z, count, reach }, heightAt, random) =>
  */
 export function createStandingFlocks(rows, { heightAt, lens, random, showNear = 130 }) {
   const group = new THREE.Group(),
-    flocks = rows.map(({ kind = 'pigeon', startle = 2.4, up = 9, wide = 15, ...row }) => {
-      const perches = perchesOf(row, heightAt, random),
-        birds = createBirdFlock({ kind, count: row.count, lens, random, showNear, shadows: true, perches, startle });
+    flocks = rows.map(({ kind = 'pigeon', startle = 2.4, up = 9, wide = 15, on = [], ...row }) => {
+      const perches = [...perchesOf(row, heightAt, random), ...topsOf(on, heightAt, random)],
+        birds = createBirdFlock({ kind, count: perches.length, lens, random, showNear, shadows: true, perches, startle });
       group.add(birds.mesh);
       return { birds, at: [row.x, heightAt(row.x, row.z) + up, row.z, wide, up / 3] };
     });

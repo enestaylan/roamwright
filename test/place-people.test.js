@@ -232,3 +232,14 @@ test('a crowd whose people are named has families with a child, and never a chil
   assert.deepEqual([...named].sort(), ['aunt', 'boy', 'girl', 'parent', 'uncle']);
   for (const [first] of kinOf.values()) assert.ok(!['boy', 'girl'].includes(first.look));
 });
+
+test('friends who go together wear what is told for them as one, and a look by itself is one of others', () => {
+  const people = createPlacePeople({
+      ways: [{ line: [[0, 0], [0, 1.3]], width: 3 }],
+      doors: [{ x: 0, z: 0, yaw: 0 }],
+      stays: [2, 3, 1].map((count, i) => ringOf({ x: i * 3 - 3, z: 6, count, rest: count > 1 ? 'talk' : 'wait' })),
+      ...{ roundTrips: true, heightAt: () => 0, wears: [['coat', 'other coat'], 'cap'] },
+    }), // prettier-ignore
+    looks = people.figures.map(({ look }) => look);
+  assert.deepEqual(looks, ['coat', 'other coat', 'cap', undefined, undefined, undefined]);
+});
