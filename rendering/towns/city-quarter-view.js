@@ -28,7 +28,7 @@ import { LEVEL } from '../../geometry/towns/city-window.js';
 import { createCityGlass } from './city-glass.js';
 import { createCityMaterial } from './city-material.js';
 import { cityGeometry } from './city-mesh.js';
-import { createWorldComers } from '../../motion/visitor/world-comers.js';
+import { comersOf, createWorldComers } from '../../motion/visitor/world-comers.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
 import { CHANGE_SECONDS, givingWayOf } from '../materials/material-lod.js';
 
@@ -75,9 +75,9 @@ export function quarterGlass(glassUniforms) {
  * @param {object[]} [options.beyond=[]] Houses always drawn in their plainest form, as a skyline round the quarter.
  * @param {(spec: object, level: number) => object | Promise<object>} [options.makeHouse] Makes a house's faces; `buildHouse` on the page if not
  *   given. One that asks a worker answers with a promise (`orderCityHouses`).
- * @param {(items: object[]) => Promise<object>} [options.makeThings] Has a worker make what stands in one stretch of a street (`orderStreetThings`): it is then made as somebody comes near
+ * @param {(items: object[]) => Promise<object>} [options.makeThings] Has a worker make what stands in one stretch of a street (`orderStreetThings`), as `orderCityHouses` brings it along: it is then made as somebody comes near
  *   and let go behind them. Without it all of it is made here at once, as no frame has the time later.
- * @param {ReturnType<typeof createWorldComers>} [options.comers] Who has what is near made (`world.comers`); its own if not given.
+ * @param {ReturnType<typeof createWorldComers>} [options.comers] Who has what is near made (`world.comers`): that of the world the group is in, or its own.
  * @param {object[]} [options.plain=[]] The plainest forms of the first of its houses, in their order, where a worker has made them beforehand: `buildHouse` at
  *   `LEVEL.far`. The others are made here.
  * @param {Partial<typeof CITY_REACH>} [options.reach] Changes to {@link CITY_REACH}.
@@ -99,8 +99,8 @@ export function createCityQuarterView({
   shops = quarterGlass(glassUniforms).shops,
   beyond = [],
   makeHouse = (spec, level) => buildHouse(spec, { level }),
-  makeThings = null,
-  comers = null,
+  makeThings = makeHouse.things ?? null,
+  comers = comersOf(group),
   plain: madePlain = [],
   reach = {},
   now = () => performance.now() / 1000,

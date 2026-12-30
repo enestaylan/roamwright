@@ -26,6 +26,7 @@ import { placePrism } from '../../geometry/premises/building-solids.js';
 import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { CLOSED_CELL, closedSquares } from '../../geometry/premises/closed-squares.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
+import { comersOf } from '../../motion/visitor/world-comers.js';
 import { createPrismField } from '../../motion/solids/prism-field.js';
 import { drawAround } from './drawn-around.js';
 import { cityMesh } from '../towns/city-mesh.js';
@@ -97,7 +98,7 @@ export function standClosedHouses({
   spaces = null,
   cell = CLOSED_CELL,
   begun = null,
-  comers = null,
+  comers = comersOf(parent),
   reach = 160,
   list,
 }) {

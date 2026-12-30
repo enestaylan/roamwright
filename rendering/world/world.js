@@ -234,6 +234,7 @@ export async function createWorld(options = {}) {
     isWhole = !!openedByHand(id, { storage: host }); // the page was opened on a level that holds nothing back
   // `nearby`: who walks near the lens, a `createNearWalkers` of each crowd system
   Object.assign(world, { followLevel: levels.follow, crowdsAbout: levels.crowds, nearby: new Set(), comers: createWorldComers() });
+  keepWith(worldGroup, world.comers);
   world.readyBefore = at => {
     const waits = [world.land?.laidBefore?.(at), world.comers.readyBefore(at)].filter(Boolean);
     return waits.length ? Promise.all(waits).then(() => {}) : null;
