@@ -131,7 +131,7 @@ const { data, unread } = readMapFeatures({ features: [{ geometry: street, proper
 const river = readMapLine('0,0 30,12 80,20'); // a line written short, for a smaller file
 ```
 
-**Gives back:** The points. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js), [bilkent/country.js](../../examples/bilkent/country.js).
+**Gives back:** The points. **Shown by:** [bilkent/around/hold.js](../../examples/bilkent/around/hold.js), [bilkent/bodies.js](../../examples/bilkent/bodies.js).
 
 ## Terraces, banks and cuttings that a coarse height file has smoothed away
 
@@ -180,6 +180,20 @@ const ground = createMapGround({ data, noise: createNoise(3) });
 ```
 
 **Shown by:** [galata-ground/ground.js](../../examples/galata-ground/ground.js).
+
+## The hills and valleys round a real place, out to the horizon, from few numbers
+
+`nestedHeights` of `geometry/maps/nested-heights.js` ([Groups and places](place.md)). The height of a wide land from several grids of measured heights, fine in the middle and coarser round it: at the edge of each it goes over, unseen, into the next.
+
+```js
+import { nestedHeights } from 'roamwright/geometry/maps/nested-heights.js';
+
+const square = (side, step) => ({ columns: side, rows: side, x0: (-step * (side - 1)) / 2, z0: (-step * (side - 1)) / 2, spacing: step, values: new Float32Array(side * side) });
+const { heightAt } = nestedHeights([square(21, 50), square(41, 400)]);
+heightAt(5200, -300);
+```
+
+**Gives back:** Metres; past the last grid the land goes on as at its edge. `reach` is how far that lies from the origin. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js).
 
 ## The stone quays of a place from its map, and the water of its rivers
 

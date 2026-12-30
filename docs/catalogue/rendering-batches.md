@@ -43,7 +43,6 @@ lod.update(cells, eye.x, eye.z, 400, 80, 1); // each frame: out to 400 m, in ful
 - `rendering/batches/cell-lod-shown.js`: Telling the far batches what is shown.
 - `rendering/batches/cell-lod-swap.js`: Setting a cell's own meshes to the choice its copies were given: its near mesh (and an unbatched far copy, where it has one) draws the copies of its tier, from the cell's own buffers while it draws all of them or none, and from a packed copy of those it does while it draws some; and packing what a compact far batch or an impostor batch draws from the cells it holds.
 - `rendering/batches/cell-lod-tiers.js`: Choosing what each cell shows from where the camera is: a whole object by distance, a cell's copies whole (near or far), or each copy by its own hashed handover distances (`near -> far -> impostor`), with a hysteresis so none flickers at an edge.
-- `rendering/batches/tree-impostor.js`: Eight-heading real-prototype tree impostor material and instanced billboard renderer.
 
 ## A new part of the world that comes in without a jerk while the visitor walks
 
@@ -140,6 +139,25 @@ const oak = { geometry: tree, silhouette: 'round', crownColor: [0.1, 0.16, 0.05]
 ```
 
 **Gives back:** `rgba`: the row's texels, `headings * tileSize` wide and `tileSize` tall, each channel as the atlas's; `species`: what the material reads of the tree (as `createTreeImpostorAtlas` gives it, its crown and trunk colours as `[r, g, b]`). **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+
+## Distant trees drawn together from one atlas
+
+`createTreeImpostorBatch` of `rendering/batches/tree-impostor.js` ([Parts](part.md)). Eight-heading real-prototype tree impostor material and instanced billboard renderer. Blends real-tree atlas captures toward analytic species silhouettes at small mip levels.
+
+```js
+import * as THREE from 'three';
+import { createTreeImpostorAtlas } from 'roamwright/rendering/batches/tree-impostor-atlas.js';
+import { createTreeImpostorBatch } from 'roamwright/rendering/batches/tree-impostor.js';
+
+const atlas = createTreeImpostorAtlas([new THREE.ConeGeometry(1.4, 6)]),
+  trees = createTreeImpostorBatch(atlas, { capacity: 2 });
+trees.setInstance(0, 12, 0, -420, 1, 1, 0, 0, 0.3); // slot, x, y, z, width and height scales, yaw, atlas row, variation
+trees.setInstance(1, 17, 0, -425, 0.9, 0.8, 1, 0, 0.7);
+trees.commit(2);
+scene.add(trees.mesh);
+```
+
+**Gives back:** Batch controller `{ mesh, material, capacity, setInstance, setFromMatrix, commit, setLensScale, dispose }`.
 
 ## How much room many copies of one thing take together
 

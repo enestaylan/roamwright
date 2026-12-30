@@ -2,20 +2,36 @@
  * The ring road, the stops of the campus shuttle on it, and the green shelters where people wait. "Tunus", below the main square, is the long one.
  * @module
  */
+import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
+import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildStop, stopPaving, stopPlaces, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { AVENUE_WALK } from './data/avenue.js';
-import { ENGINEERING, LIBRARY, STOPS_ON_RING, TURNS } from './data/stops.js';
+import { ROADS } from './data/map.js';
+import { ENGINEERING, LIBRARY, STOPS_ON_RING } from './data/stops.js';
 import { campusRoute } from './outskirts.js';
 
 /** The way the shuttle goes round, `[x, z]`: down past the library, round by the rectorate and back up past the car parks. */
 export const RING = campusRoute(road => road.ring);
 
-const turn = readMapLine(TURNS),
-  SOUTH = Math.min(...turn.map(([, z]) => z)); // from where on it turns
-/** The same as it is driven, a closed line: its two ends joined by the turn at the south end. */
-export const CIRCUIT = [...RING.filter(([, z]) => z < SOUTH), ...turn];
+// Buses keep a little to the right of the ring. A road narrower than most of it is driven nearer to its middle: there the way lies so much to the left of the road's own line.
+const LEFT = { 5: -1.05, 6: -0.75 }; // metres, by the breadth of the road
+const between = [RING.at(-1)],
+  legs = ROADS.filter(({ dorms }) => dorms).sort((a, b) => Math.abs(a.dorms) - Math.abs(b.dorms));
+legs.forEach(({ dorms, width, line }, i) => {
+  const points = readMapLine(line),
+    [x, z] = between.at(-1);
+  if (dorms < 0) points.reverse();
+  // each is come into where the one before it ends; the last point of a narrow one is the next road's, if that is broader or narrower
+  const far = points.map(point => Math.hypot(point[0] - x, point[1] - z)),
+    from = far.indexOf(Math.min(...far)) + 1;
+  between.push(
+    ...(LEFT[width] ? besideLine(points, LEFT[width]).slice(from, legs[i + 1].width === width ? undefined : -1) : points.slice(from)),
+  );
+});
+/** The same as it is driven, a closed line: at the south end over the islands to the dormitories, round between them and back. */
+export const CIRCUIT = [...RING, ...smoothRoads([{ line: between, width: 7 }])[0].line.slice(1, -1)];
 
 const HALF = 3.5, // of the road, metres
   PAD = { width: 5.4, over: 2.5, off: HALF + 2.75 },

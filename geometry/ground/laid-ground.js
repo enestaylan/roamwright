@@ -35,8 +35,8 @@ import { layRamp } from './outdoor-ramp.js';
 
 const LONG = 24, // metres that one part of an edge goes on at the most
   MOST = 40, // and pieces of its line in it
-  FILED = 8, // metres, of the squares the areas are filed in
-  ROUNDING = 1e-8, // square metres, so the two halves of a long road cannot both reject a point on their shared line
+  FILED = [8, 6], // metres, of the squares the areas are filed in, at the least; and of a larger tile a sixth: one of fields to the horizon would fill a million of the smallest
+  ROUNDING = 1e-8, // square metres, so two pieces cannot both reject a point on their shared line, however their corners were rounded; and metres over the box of one
   BESIDE = 0.01, // metres off a line at which what stands beside it is asked for
   KERB_OVER = 0.005, // metres a kerb stands over what it holds: the edging of a pavement drawn a finger's breadth off its line would else lie in its top
   DROPPED = 0.03; // metres between its two sides under which a kerb is let down, for wheels to cross: there it stands over them ever less, and not at all where they meet
@@ -86,7 +86,6 @@ const boxOf = points => {
   return { x0, z0, x1, z1 };
 };
 
-const HAIR = 1e-9; // metres: on the seam of two pieces one stands on both, not between them
 const inConvex = (part, x, z) => {
   for (let i = 0, j = part.length - 1; i < part.length; j = i++)
     if ((part[i][1] - part[j][1]) * (x - part[j][0]) - (part[i][0] - part[j][0]) * (z - part[j][1]) < -ROUNDING) return false;
@@ -152,11 +151,12 @@ export function layGround({
     lines = new Map(); // of each area: the lines of its edge
   let filed = 0;
   const side = Math.round(tile / cell) * cell,
+    reach = Math.max(FILED[0], side / FILED[1]),
     tileX = x => Math.floor((x - rect.x0) / side),
     tileZ = z => Math.floor((z - rect.z0) / side);
   function file(into, part, row) {
     const piece = { ...row, part, box: boxOf(part), order: filed++ };
-    squaresUnder(part, FILED, (i, j) => {
+    squaresUnder(part, reach, (i, j) => {
       const key = keyOf(i, j),
         list = into.get(key);
       if (list) list.push(piece);
@@ -164,11 +164,11 @@ export function layGround({
     });
   }
   function at(from, x, z, isMeant = null) {
-    const list = from.get(keyOf(Math.floor(x / FILED), Math.floor(z / FILED)));
+    const list = from.get(keyOf(Math.floor(x / reach), Math.floor(z / reach)));
     if (!list) return null;
     for (let i = list.length - 1; i >= 0; i--) {
       const { box, part } = list[i];
-      if (x < box.x0 - HAIR || x > box.x1 + HAIR || z < box.z0 - HAIR || z > box.z1 + HAIR) continue;
+      if (x < box.x0 - ROUNDING || x > box.x1 + ROUNDING || z < box.z0 - ROUNDING || z > box.z1 + ROUNDING) continue;
       if ((!isMeant || isMeant(list[i])) && inConvex(part, x, z)) return list[i];
     }
     return null;
@@ -420,10 +420,10 @@ export function layGround({
   // A tuft rooted in grass may still straddle an edge. Stones have their own footprints. For the ground itself ask
   // what shows just across the nearest edge, since a lawn can lie over older paving, or stop to let it show through.
   function meetsHardGround(index, x, z, spread) {
-    const endX = Math.floor((x + spread) / FILED),
-      endZ = Math.floor((z + spread) / FILED);
-    for (let i = Math.floor((x - spread) / FILED); i <= endX; i++)
-      for (let j = Math.floor((z - spread) / FILED); j <= endZ; j++) {
+    const endX = Math.floor((x + spread) / reach),
+      endZ = Math.floor((z + spread) / reach);
+    for (let i = Math.floor((x - spread) / reach); i <= endX; i++)
+      for (let j = Math.floor((z - spread) / reach); j <= endZ; j++) {
         const list = index.get(keyOf(i, j));
         if (!list) continue;
         for (let k = 0; k < list.length; k++) {
@@ -503,9 +503,9 @@ export function layGround({
   // what of a file lies in the square that begins here
   function overSquare(from, x, z) {
     const over = new Set(),
-      [i1, j1] = [Math.floor((x + cell - 1e-6) / FILED), Math.floor((z + cell - 1e-6) / FILED)];
-    for (let i = Math.floor(x / FILED); i <= i1; i++)
-      for (let j = Math.floor(z / FILED); j <= j1; j++)
+      [i1, j1] = [Math.floor((x + cell - 1e-6) / reach), Math.floor((z + cell - 1e-6) / reach)];
+    for (let i = Math.floor(x / reach); i <= i1; i++)
+      for (let j = Math.floor(z / reach); j <= j1; j++)
         for (const piece of from.get(keyOf(i, j)) ?? [])
           if (piece.box.x1 > x && piece.box.x0 < x + cell && piece.box.z1 > z && piece.box.z0 < z + cell) over.add(piece);
     return over;

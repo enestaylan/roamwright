@@ -285,6 +285,18 @@ const ice = new GB();
 const plates = [...layPressureRidges(ice, { ground: () => 0, ridges: { count: 6 } })].flat(); // a ridge at a time: a frame may be drawn between
 ```
 
+## The land round a finer one, one mesh to the horizon without a seam between coarse and fine
+
+`ringLand` of `geometry/land/ring-land.js` ([Parts](part.md)). The net of a wide land seen from its middle: rings round a hole, close together at the hole and wider and wider apart, so that every square of it is about as large in the picture. The hole is an oblong, along whose very edge the first ring runs, and the last ring is a circle. Worker-safe.
+
+```js
+import { ringLand } from 'roamwright/geometry/land/ring-land.js';
+
+const { positions, normals, index } = ringLand({ hole: { x0: -400, z0: -400, x1: 400, z1: 400 }, reach: 9000, heightAt: (x, z) => Math.sin(x / 900) * 40 });
+```
+
+**Gives back:** `positions`, `normals`, `index`, `rings`, `spokes`.
+
 ## The lush, the parched and the shaded reaches of open country in the ground's own colours
 
 `colourOpenCountry` of `geometry/land/open-country-colour.js` ([Groups and places](place.md)). The tones of a land's open country laid over its sheet's own: lush and parched by the lie of the land and its soil, and the shaded floor of its woods (`open-country.js` says where each lies). What must keep its own colour (trodden, tilled, sandy, white, a face of rock) is the caller's to say. Plain arithmetic, for a worker as for the page.

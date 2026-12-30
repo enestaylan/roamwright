@@ -2,7 +2,17 @@
  * Eight-heading real-prototype tree impostor material and instanced billboard renderer.
  * Blends real-tree atlas captures toward analytic species silhouettes at small mip levels.
  *
+ * ```js
+ * const atlas = createTreeImpostorAtlas([new THREE.ConeGeometry(1.4, 6)]),
+ *   trees = createTreeImpostorBatch(atlas, { capacity: 2 });
+ * trees.setInstance(0, 12, 0, -420, 1, 1, 0, 0, 0.3); // slot, x, y, z, width and height scales, yaw, atlas row, variation
+ * trees.setInstance(1, 17, 0, -425, 0.9, 0.8, 1, 0, 0.7);
+ * trees.commit(2);
+ * scene.add(trees.mesh);
+ * ```
+ *
  * @level part
+ * @need distant trees drawn together from one atlas
  * @module
  */
 

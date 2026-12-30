@@ -471,6 +471,40 @@ test('a kerb shows its end only where nothing goes on from it', () => {
   assert.equal(beamsAlong({ line: [[0, 0], [9, 0], [9, 9], [0, 9]], closed: true, width: 0.2, beyond: () => 'grass', levels: () => [0, 0.12] }).filter(({ open }) => open[0] || open[1]).length, 0); // prettier-ignore
 });
 
+test('a land given in large pieces is the one given in small', () => {
+  const field = { points: [[-900, -900], [-900, 900], [900, 900], [900, -900]], surface: 'soil', colour: 0x7a6a50 }, // prettier-ignore
+    yard = { points: [[-60, -50], [-60, 40], [30, 40], [30, -50]], surface: 'gravel', colour: 0x8a8478, edge: false }, // prettier-ignore
+    lane = { line: [[-400, -30], [0, 10], [400, 80]], width: 5, surface: 'asphalt', colour: 0x8a8478, edge: false }, // prettier-ignore
+    lay = tile =>
+      layGround({
+        heightAt: (x, z) => x / 40 + z / 90,
+        rect: { x0: -512, z0: -512, x1: 512, z1: 512 },
+        areas: [field, yard, lane],
+        cell: 16,
+        tile,
+      }),
+    [wide, narrow] = [512, 64].map(lay);
+  const sizeOf = ground => {
+    let sum = 0;
+    for (const box of ground.boxes()) {
+      const { position: p, faces } = ground.buildBox(box);
+      for (let f = 0; f < faces; f++)
+        for (const [a, b, c] of [
+          [0, 3, 6],
+          [6, 3, 9],
+        ].map(three => three.map(n => f * 12 + n)))
+          sum += ((p[b + 2] - p[a + 2]) * (p[c] - p[a]) - (p[b] - p[a]) * (p[c + 2] - p[a + 2])) / 2;
+    }
+    return sum;
+  };
+  assert.ok(Math.abs(sizeOf(wide) - 1024 * 1024) < 1 && Math.abs(sizeOf(narrow) - 1024 * 1024) < 1);
+  for (let i = 0; i < 2000; i++) {
+    const [x, z] = [Math.sin(i * 12.9) * 500, Math.sin(i * 78.2) * 500];
+    assert.equal(wide.areaAt(x, z)?.surface, narrow.areaAt(x, z)?.surface);
+    assert.equal(wide.heightAt(x, z), narrow.heightAt(x, z));
+  }
+});
+
 test('a road that continues in smaller squares outside a town joins at their actual grade', () => {
   const way = {
     line: [
