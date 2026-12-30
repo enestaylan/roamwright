@@ -58,8 +58,8 @@ function alley(builder, own, x, half, random) {
     start = x - LANE / 2,
     line = half - 0.02;
   for (let i = 0; i < BOARDS; i++) {
-    const a = start + i * board,
-      b = a + board;
+    const left = start + i * board,
+      right = left + board;
     let z = -half;
     while (z < line) {
       const end = own.detail ? line : Math.min(line, z + 2 + 4 * random());
@@ -67,10 +67,10 @@ function alley(builder, own, x, half, random) {
         corners,
         triangles,
         [
-          [a, DECK, z],
-          [a, DECK, end],
-          [b, DECK, end],
-          [b, DECK, z],
+          [left, DECK, z],
+          [left, DECK, end],
+          [right, DECK, end],
+          [right, DECK, z],
         ],
         [0, 1, 0],
         0.86 + random() * 0.26,
