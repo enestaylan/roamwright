@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import plan, { around, TERRACE_TABLES } from '../examples/bilkent/buildings/marmara.js';
 import { terracePeople } from '../examples/bilkent/green/life.js';
+import { buildOutside } from '../geometry/premises/building-outside.js';
+import { stepPrisms } from '../geometry/premises/entrance-steps.js';
 import { HANDS } from '../motion/people/pastime-places.js';
 import { STANDER_SIZE } from '../motion/crowds/crowd-stander.js';
 import { EYE, goTo, visit } from './visit-building.js';
@@ -73,4 +75,35 @@ test('Marmara south entrance reaches both furnished dining rooms on foot and lea
   assert.ok(Math.abs(player.y - EYE) < 0.1);
   reach(inside, true);
   reach(outside, true);
+});
+
+test('both west courts have four clear doorways and the north steps lead into dining', () => {
+  const { floors, rails } = stepPrisms(around.flights[0]),
+    { actor, building, land } = visit(plan, around, [...floors, ...rails]),
+    { player } = actor;
+  assert.ok(buildOutside(building).faces.faces > 0);
+  for (const name of ['north', 'main']) {
+    const door = building.doors.find(d => d.name === name);
+    assert.equal(door.ways.length, 4);
+    assert.ok(door.nx < -0.99);
+    for (const { off } of door.ways) {
+      const z = door.z + door.az * off,
+        inside = [door.x + 1.3, z],
+        outside = [door.x - 1.25, z];
+      actor.place(...outside, 0);
+      player.y = EYE;
+      for (const fly of [false, true])
+        for (const point of [inside, outside])
+          assert.ok(goTo(actor, point, { fly }), `${name} pair at ${z} blocked at ${player.x}, ${player.z}`);
+    }
+  }
+  const passage = building.doors.find(d => building.rooms[d.teller].name === 'northHall' && !d.isOuter),
+    route = [[0.75, -43.78], [5.1, -43.78], [6.4, passage.z], [9.1, passage.z]]; // prettier-ignore
+  land.y = -0.8;
+  actor.place(-2.25, -43.78, 0);
+  player.y = EYE - 0.8;
+  for (const point of route) {
+    assert.ok(goTo(actor, point), `toward ${point} stopped at ${player.x}, ${player.y}, ${player.z}`);
+    assert.ok(Math.abs(player.y - EYE) < 0.1);
+  }
 });
