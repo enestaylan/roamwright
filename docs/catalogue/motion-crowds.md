@@ -107,7 +107,7 @@ const motion = crowdMotion(); // written afresh for each of them; `pose(member, 
 - `motion/crowds/crowd-bones.js`: The bones of a crowd's rig in the world, from the turns a pose gave them: worked out by plain numbers, without a scene, for the rows of the pose texture (crowd-pose.js).
 - `motion/crowds/crowd-guard.js`: How one of the many fights and stands ready, near enough to be read and cheap enough for an army: the feet through the same stride as a walker's (biped-cycle.js), so that they hold the ground, the trunk and arms over them.
 - `motion/crowds/crowd-pastimes.js`: What a crowd's people do with their hands as they rest or stand: a member's `at` (`read`, `write`, `type`, `eat`, `listen`, `chat`) laid over how they rest, and where the thing they do it with is by then, for whoever draws it (rendering/people/things-at-hand.js).
-- `motion/crowds/crowd-play-pose.js`: The arms of people at a ball game, or at an easel or a bench on their feet, over the walk and the run of a crowd's rig (`crowd-pose.js`): ready, with the ball before the breast, bouncing it, up for it or for a throw, and out to both sides before somebody who has it; with a brush, and with both hands at what lies before them.
+- `motion/crowds/crowd-play-pose.js`: The arms of people at a ball game, or at a bench on their feet, over the walk and the run of a crowd's rig (`crowd-pose.js`): ready, with the ball before the breast, bouncing it, up for it or for a throw, and out to both sides before somebody who has it; with both hands at what lies before them.
 
 ## Hands of a stout or heavily dressed person that do not go through the clothes
 

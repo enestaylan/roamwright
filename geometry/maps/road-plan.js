@@ -227,6 +227,7 @@ function bendPace(pts, i) {
  * @property {number} width Metres. @property {boolean} [isOneWay=false]
  * @property {number} [lanes] How many in all; by its width if not said. @property {number} [pace] Metres a second; by its lanes if not said.
  * @property {number} [rank] Who gives way at a junction: the lower. By its width if not said.
+ * @property {number} [drawn=1] How much more often one turns into it than into another: a road by the houses where many live.
  * @property {number} [aside] Metres its lanes lie to the right of the line: where the two halves of a road touch.
  * @property {number} [joins] Metres within which each of its ends is the nearest end of another road: a map may leave the halves of a divided road that far from where they part.
  */
@@ -252,7 +253,7 @@ export function planRoads({ roads, within: box, leadsOn = () => false, slows = [
     ),
     numbers = [...new Set(whole.flatMap(({ from, to }) => [from, to]))],
     nodes = numbers.map(() => ({ x: 0, z: 0, legs: [] })),
-    legs = whole.map(({ line, from, to, width, isOneWay = false, lanes, pace, rank, aside }) => {
+    legs = whole.map(({ line, from, to, width, isOneWay = false, lanes, pace, rank, aside, drawn }) => {
       const way = wayThrough(eased(line)),
         isLoop = isOneWay && from === to && way.length <= ROUND, // too tight for two abreast
         each = Math.max(isOneWay ? 1 : 2, isLoop ? 1 : (lanes ?? Math.round(width / LANE))),
@@ -260,7 +261,12 @@ export function planRoads({ roads, within: box, leadsOn = () => false, slows = [
       return {
         ...{ line, way, from: numbers.indexOf(from), to: numbers.indexOf(to), width, oneWay: isOneWay },
         ...{ lanes: many, laneWidth: width / many, half: width / 2, kind: 'street', crossings: [null, null] },
-        ...{ pace: pace ?? (many > (isOneWay ? 1 : 2) ? 11 : 8), rank: rank ?? Math.round(width), ...(aside && { aside }) },
+        ...{
+          pace: pace ?? (many > (isOneWay ? 1 : 2) ? 11 : 8),
+          rank: rank ?? Math.round(width),
+          ...(aside && { aside }),
+          ...(drawn && { drawn }),
+        },
       };
     });
   legs.forEach((leg, number) => {

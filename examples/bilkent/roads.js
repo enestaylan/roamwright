@@ -80,6 +80,19 @@ function markingsOf(lot, isFree) {
 }
 
 const fitting = BAYS_FIT.split(' '); // which bays of each lot have room, by `worked.js`
+const isAsphalt = (x, z) => roadSheet().isOnRoad(x, z),
+  CAR = [2.2, 0.9], // half as long and as wide as one, metres
+  // whether a whole car stands on the asphalt there: the round corner of a car park cuts some off, and in some lies an island
+  isUsable = ({ x, z, yaw }) => {
+    const [ax, az] = [Math.sin(yaw) * CAR[0], Math.cos(yaw) * CAR[0]],
+      [bx, bz] = [(az * CAR[1]) / CAR[0], (-ax * CAR[1]) / CAR[0]];
+    return [-1, -0.33, 0.33, 1].every(u =>
+      [-1, 0, 1].every(v => {
+        const at = [x + ax * u + bx * v, z + az * u + bz * v];
+        return isAsphalt(...at) && !LOT_ISLANDS.some(({ points }) => insidePolygon(points, ...at));
+      }),
+    );
+  };
 // The two single spaces on the west side of 1608. Cadde share one street count; the map's path begins in one of them.
 const SINGLE_SPACES = [29, 46];
 const layLots = isAnew => {
@@ -103,6 +116,7 @@ const layLots = isAnew => {
       lot: isSingle ? '1608-west' : lot,
       aisles,
       isFree,
+      isUsable,
       ...(kerb && { kerb, bay: [5.8, 2.3], paint: 0 }),
       ...markingsOf(PARKING[lot], isFree),
       rise: -KERB,
@@ -120,20 +134,8 @@ export const workBays = () =>
     .map(({ fits }) => fits)
     .join(' ');
 
-const isAsphalt = (x, z) => roadSheet().isOnRoad(x, z),
-  CAR = [2.2, 0.9]; // half as long and as wide as one, metres
-/** Where a car may stand: the bays of all car parks, but for those the round corner of one cuts off or an island lies in. */
-export const BAYS = lots
-  .flatMap(({ bays }) => bays)
-  .filter(({ x, z, way: [wx, wz] }) =>
-    [-1, -0.33, 0.33, 1].every(u =>
-      [-1, 0, 1].every(v => {
-        const [along, across] = [u * CAR[0], v * CAR[1]],
-          at = [x + wx * along - wz * across, z + wz * along + wx * across];
-        return isAsphalt(...at) && !LOT_ISLANDS.some(({ points }) => insidePolygon(points, ...at));
-      }),
-    ),
-  );
+/** Where a car may stand: the bays of all car parks, each with its `lot`. */
+export const BAYS = lots.flatMap(({ bays }) => bays);
 
 // Between the noses of the cars, every so many bays: a young tree in a square cut out of the asphalt, and every few of these a lamp in its place.
 const NOSE = 2.62, // metres from the middle of a bay to where its line ends

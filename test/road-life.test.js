@@ -175,3 +175,42 @@ test('the halves of a road that a map leaves short of where they part are joined
     down = lanes.find(({ leg, index }) => plan.legs[leg].line.at(-1)[0] < 0 && index === 0);
   assert.ok(Math.abs(down.way.pts.at(-1)[0] + 5) < 0.05); // half a lane to the left of the middle at -6, and 0.5 to the right
 });
+
+test('two who each want the short lane the other stands on do not wait for good', () => {
+  // a town with short ways out of it, and more cars than those hold
+  const NEAR = 20,
+    town = [
+      { line: [[-NEAR, 0], [0, 0], [200, 0]], width: 7 },
+      { line: [[0, -NEAR], [0, 0]], width: 7 },
+      { line: [[200, 0], [200, 200], [0, 200], [0, 0]], width: 7 },
+      { line: [[200, 0], [200 + NEAR, 0]], width: 7 },
+    ]; // prettier-ignore
+  for (const seed of [1, 2, 3, 4]) {
+    const { traffic, update } = createRoadLife({
+        roads: planRoads({ roads: town, leadsOn: () => true }),
+        count: 12,
+        heightAt: () => 0,
+        seed,
+      }),
+      stood = traffic.vehicles.map(() => 0);
+    let most = 0;
+    for (let i = 0; i < 4000; i++) {
+      update(0.1);
+      traffic.vehicles.forEach(({ v }, n) => (most = Math.max(most, (stood[n] = v > 0.3 ? 0 : stood[n] + 0.1))));
+    }
+    assert.ok(most < 60, `seed ${seed}: one stood ${most.toFixed(0)} s`);
+  }
+});
+
+test('a bend is taken so wide that it keeps half a metre off the kerb', () => {
+  const corner = planRoads({ roads: [{ line: [[-80, 0], [0, 0], [80, 0]], width: 7 }, { line: [[0, 0], [0, 80]], width: 7 }], leadsOn: () => true }), // prettier-ignore
+    bends = isRoad => streetLanes(corner, { through: true, isRoad }).links.filter(({ isAway, turn }) => !isAway && turn === 'right'),
+    middle = ({ way: { pts } }) => pts[pts.length >> 1],
+    [first] = bends(() => true),
+    [mx, mz] = middle(first),
+    // two streets with a kerb round the corner between them, a hand's breadth from where the first bend was driven
+    reach = Math.hypot(mx, mz) + 0.1,
+    isRoad = ([x, z]) => Math.abs(z) < 3.5 || Math.abs(x) < 3.5 || (x * mx + z * mz) / Math.hypot(mx, mz) < reach;
+  const [taken] = bends(isRoad).filter(({ from, to }) => from === first.from && to === first.to);
+  assert.ok(Math.hypot(...middle(taken)) < reach - 0.45, `${Math.hypot(...middle(taken))} of ${reach}`);
+});

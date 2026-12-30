@@ -20,7 +20,7 @@ export const CREDITS = [
   },
 ];
 
-/** Roads; `isLane` for a service lane, `isOneWay` for one of two carriageways, `ring` for the order of the shuttle circuit, `drive` for that of the avenue (negative on the way back). */
+/** Roads; `isLane` for a service lane, `isOneWay` for one of two carriageways, `ring` for the order of the shuttle circuit, `drive` for that of the avenue (negative on the way back), `dorms` for that of the shuttle's way round between the dormitories (negative where it goes against the line). */
 export const ROADS = [
   ...AVENUE.map(road => ({ ...road, isAvenue: true })),
   {
@@ -78,12 +78,14 @@ export const ROADS = [
   {
     name: '1607. Cadde',
     width: 6,
+    dorms: -6,
     line: '-195.4,384 -190.5,392.9 -186.4,403.5 -188.5,423.5 -188,446.9 -185.1,483.8 -179.4,523.5 -177.4,539.5 -175.4,552.9 -173.1,576.6',
   },
   {
     name: 'Prof. Dr. İlber Ortaylı Caddesi',
     width: 7,
     isOneWay: true,
+    dorms: 2,
     line: '-158.4,368.3 -75.8,426.8 -70.8,429.5 -65.8,431.5 -54.4,434.6',
   },
   {
@@ -350,13 +352,20 @@ export const ROADS = [
     line: '-28.9,-71 -32.1,-70.7 -35.1,-71.8 -38.3,-74.3 -39.9,-77.5 -40.7,-82.5',
   },
   { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-166.9,337.9 -170.5,338 -174,338.8 -177.7,341 -179.5,344.4' },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-170.5,358 -166.9,354.6 -164.3,347.1 -163.8,343.5' },
+  {
+    name: 'Prof. Dr. İlber Ortaylı Caddesi',
+    width: 7,
+    isOneWay: true,
+    dorms: 8,
+    line: '-170.5,358 -166.9,354.6 -164.3,347.1 -163.8,343.5',
+  },
   { width: 6, isOneWay: true, line: '-162.6,333.3 -166.9,337.9' },
   { width: 6, isOneWay: true, line: '-163.8,343.5 -162.6,333.3' },
   {
     name: '1607. Cadde',
     width: 6,
     isOneWay: true,
+    dorms: 7,
     line: '-259.8,394.4 -243.1,396.7 -230.3,397 -207.5,396.8 -198.8,395.6 -190.5,392.9 -183.8,388.8 -177.6,383.3 -172.4,372.8 -170.5,364.8 -170.5,358',
   },
   {
@@ -365,9 +374,15 @@ export const ROADS = [
     isOneWay: true,
     line: '-179.5,344.4 -179.4,352.8 -178.6,359.9 -178.6,365.9 -179.1,370.2 -181.2,376 -185.4,379.7 -192.2,383.3 -195.4,384 -203.5,385.9 -223.4,389.9 -259.8,394.4',
   },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-179.5,344.4 -177.8,349.6 -170.5,358 -158.4,368.3' },
+  {
+    name: 'Prof. Dr. İlber Ortaylı Caddesi',
+    width: 7,
+    isOneWay: true,
+    dorms: 1,
+    line: '-179.5,344.4 -177.8,349.6 -170.5,358 -158.4,368.3',
+  },
   { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, drive: 3, line: '-151.8,359.1 -160.3,350.1 -163.8,343.5' },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, drive: 4, line: '-163.8,343.5 -166.9,337.9' },
+  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, drive: 4, dorms: 9, line: '-163.8,343.5 -166.9,337.9' },
   // from there to the campus's real edge
   { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-36.3,-692.7 -40.8,-696.9 -43.6,-698.3 -47.9,-697.8' },
   { name: '1601. Cadde', width: 5, isOneWay: true, line: '389.6,-1239.6 394.9,-1235.1 404.4,-1224.7 420.7,-1202.7' },
@@ -390,7 +405,7 @@ export const ROADS = [
   { width: 3.6, isLane: true, isOneWay: true, line: '580,50 574.3,36.2 556.3,1.7' },
   { width: 5, isLane: true, line: '559.3,-28.5 568.5,-25.9 598,38.6' },
   { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-52.6,-680.3 -49.9,-679.8 -42.6,-679.9 -38.9,-681.2' },
-  { name: '1608. Cadde', width: 5, isOneWay: true, line: '-52.5,437.4 -52.3,442.1 -47.8,474.9' },
+  { name: '1608. Cadde', width: 5, isOneWay: true, dorms: 3, line: '-52.5,437.4 -52.3,442.1 -47.8,474.9' },
   { width: 6, line: '161.2,-693.4 122,-697 75.7,-702.2' },
   { width: 6, line: '220.7,-833.2 171.5,-831.3 143.3,-828.9 125.2,-825.6' },
   { width: 6, line: '164.7,-617.8 122.1,-618.9' },
@@ -449,11 +464,13 @@ export const ROADS = [
   {
     name: '1608. Cadde',
     width: 6,
+    dorms: -4,
     line: '-18.4,605.8 -22.3,590.8 -23.5,582.4 -23,571.6 -19.6,544.2 -19.8,534.1 -23.5,526.3 -27.1,520.6 -37.8,510 -42.3,503 -45.5,492.3 -47.8,474.9',
   },
   {
     name: '1608. Cadde',
     width: 6,
+    dorms: -5,
     line: '-171.3,577.1 -151.1,583 -114.7,591.3 -103.7,594.7 -93.6,600 -83,610.6 -74.1,620.8 -66.6,626 -56.9,629 -45.2,629.7 -35.4,626.7 -27.6,621.9 -22.8,616 -18.4,605.8',
   },
   { width: 3.6, isLane: true, line: '-440.1,456.1 -441.8,429.9 -440,424.4 -431.8,415.1' },

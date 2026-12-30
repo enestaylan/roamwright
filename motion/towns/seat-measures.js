@@ -10,4 +10,4 @@ export const SEAT_HEIGHT = 0.45;
 /** Metres between the middles of two seats up to which they are side by side. */
 export const MOST_SEATS_APART = 0.95;
 /** The ways to stay somewhere on one's feet, by which no seat is asked for. */
-export const STANDING = new Set(['talk', 'wait', 'phone', 'look', 'paint', 'make', 'run']);
+export const STANDING = new Set(['talk', 'wait', 'phone', 'look', 'make', 'run']);
