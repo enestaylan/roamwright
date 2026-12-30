@@ -257,7 +257,7 @@ export const plan = {
 ```
 
 - **`slopes`** are flat, convex pieces `[[x, y, z], ...]`, counter-clockwise from above, metres over the ground floor. `roundSlopes` makes them from the eaves round one point, but for an `opening` round it: a corner farther out has the flatter slopes, two corners in one direction from the middle are a step, whose wall is built (of the `step`'s stuff, `{ surface, colour, wear }`). `overSlopes(slopes, laid)` lays others over them, as a strip of tiles along a step or the roof of a dormer, and cuts away what lies beneath. The storey is told as high as the walls would go without a roof: walls, piers, panes and columns end at its underside.
-- A slope of other stuff than the roof is `{ points: [[x, y, z], ...], surface, colour, wear }`: tiles over a loft, felt over the level part beside it. **`seams: 0.5`** lays raised seams up the fall every so many metres, for a roof of sheet. An outer wall under the roof goes on up to it, but for one whose front says `crown: { kind: 'none' }`.
+- A slope of other stuff than the roof is `{ points: [[x, y, z], ...], surface, colour, wear }`: tiles over a loft, felt over the level part beside it. **`seams: 0.5`** lays raised seams up the fall every so many metres, for a roof of sheet. An outer wall under the roof goes on up to it, but for one whose front says `crown: { kind: 'none' }`, for the whole wall or for its last storeys: say it over a porch cut into the house.
 - **`thick`**, **`edge`** `{ high, surface, colour }` (the board along every free edge), **`gutter`** `{ wide, deep, colour }` along level ones, **`caps`** `{ wide, high, colour }` over hips; `null` leaves the last two out. **`under`** `{ surface, colour }` is what one sees under the eaves, or `under: { boards }`: eaves that reach far out are a veranda, and its piers are things or `colonnades` of `around`.
 - **`lantern`** `{ outline, foot, curb, rise, colour, glass }` glazes the opening its slopes leave: the day falls through it, one sees in from above.
 - **`ceiling.follows: 'roof'`** makes the underside of the roof the room's ceiling, level at `high` where the roof is higher.
@@ -489,6 +489,8 @@ The parts are to be had by themselves: `liftCabin` and `buttonPlate` (`geometry/
 | `storeys`       | in a row of `fronts`: `[0, 1]`, the only storeys it speaks of, counted from the lowest, cellars too. A row without it speaks of the whole wall                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 What a wall is goes by this order, the later over the earlier: `front`, the storey's own `front`, the rows of `fronts`. **A cellar has no windows** unless its storey's `front` or a row that names the storey gives it some: `front: { windows: {} }` in the storey gives them all round, and `fronts: [{ near, storeys: [0], windows: null }]` takes them from the one wall that is under the ground.
+
+From afar, before its rooms are drawn, a door and the open side of a gallery show a painted room behind them.
 
 The holes are true ones: whoever stands outside sees the room behind, whoever stands within sees the land.
 
