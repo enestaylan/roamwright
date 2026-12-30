@@ -27,7 +27,7 @@ export const GAP = 0.004;
 export const WOODEN = { wood: [OAK], wear: [0.4, 0, 1] };
 
 /**
- * A top of planks, square or round, its joint in the middle of its upper face. Joints: `top`, `back` and `front` (its edges).
+ * A top of planks, square or round, its joint in the middle of its upper face, or its underside with `rests: true`. Joints: `top`, `back` and `front` (its edges).
  */
 export const plankTop = definePart(
   'plankTop',
@@ -35,6 +35,7 @@ export const plankTop = definePart(
     wide: [null, 0.05, 40, 'm'], // as wide as what it lies on, if not said; `deep` likewise
     deep: [null, 0.05, 6, 'm'],
     thick: [0.035, 0.005, 0.4, 'm'],
+    rests: [false],
     planks: [null, 1, 24],
     round: [false],
     ends: [false], // a board across each end holds the planks level
@@ -47,7 +48,8 @@ export const plankTop = definePart(
       deep = own.deep ?? fits?.deep ?? 0.75,
       planks = detail > 1 ? 1 : (own.planks ?? Math.max(1, Math.round(deep / PLANK))),
       end = ends && !detail ? Math.min(0.09, wide * 0.08) : 0;
-    within(into, 'wood', own, builder => {
+    const face = own.rests ? standAt(own, [0, thick, 0]) : own;
+    within(into, 'wood', face, builder => {
       const { board, flat, chance } = joinersBench(builder, own, wood);
       if (round && planks === 1) {
         flat(roundOutline(wide, deep, detail ? 12 : 20), -thick, 0, { round: 1, dished, tone: 1.06, easedUnder: false });
@@ -81,9 +83,9 @@ export const plankTop = definePart(
           });
     });
     return {
-      top: standAt(own, [0, 0, 0], wide * (round ? 0.8 : 1), deep * (round ? 0.8 : 1)),
-      back: standAt(own, [0, 0, -deep / 2], wide, deep),
-      front: standAt(own, [0, 0, deep / 2], wide, deep),
+      top: standAt(face, [0, 0, 0], wide * (round ? 0.8 : 1), deep * (round ? 0.8 : 1)),
+      back: standAt(face, [0, 0, -deep / 2], wide, deep),
+      front: standAt(face, [0, 0, deep / 2], wide, deep),
     };
   },
 );

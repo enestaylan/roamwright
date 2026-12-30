@@ -22,6 +22,7 @@
  */
 
 import { SEATED_LOOKS, seatPerson } from '../people/seated-person.js';
+import { runWithKit } from '../people/crowd-today-jobs.js';
 import { buildVehicle } from './vehicle-build.js';
 import { DRIVES } from './vehicle-inside.js';
 import { vehicleKind, vehicleKinds } from './vehicle-kinds.js';
@@ -88,7 +89,11 @@ export async function orderVehicles(pool, { list, names = Object.keys(vehicleKin
         const made = has.made ?? has.seen.deref();
         if (made) return made;
       }
-      const order = { of, made: pool.run(job, input).catch(() => (own.delete(key), null)), seen: null };
+      const order = {
+        of,
+        made: (job === JOBS.riders ? runWithKit(pool, job, input) : pool.run(job, input)).catch(() => (own.delete(key), null)),
+        seen: null,
+      };
       own.set(key, order);
       // whoever asks while it is made, or while another still has it, is given the same; it is not held for those who may never ask
       void order.made.then(made => {

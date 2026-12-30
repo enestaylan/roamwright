@@ -25,20 +25,32 @@
  * @param {object} rooms A room or a cut, as a storey's `rooms`. It stays as it is.
  * @param {Object<string, object>} words What each room is told besides, by its name: what is told here holds before what the plan of walls has.
  * @param {object} [options]
- * @param {string} [options.signs=''] Goes before every `sign` of a door that is a number, which then has two digits: `'FF-1'` makes 7 to FF-107.
+ * @param {string | Record<string, string>} [options.signs=''] A prefix before each numeric door sign, padded to two digits. Or a directory by room name:
+ *   only the named rooms have plates, with the same text on their internal doors.
  * @returns {object} The same cuts with the rooms' own words.
  */
 export function roomsTold(rooms, words, { signs = '' } = {}) {
-  const names = new Set(),
+  const directory = typeof signs === 'object' ? signs : null,
+    names = new Set(),
     signed = door => (typeof door?.sign === 'number' ? { ...door, sign: `${signs}${String(door.sign).padStart(2, '0')}` } : door),
     tell = room => {
       if (room.parts) return { ...room, parts: room.parts.map(tell) };
       names.add(room.name);
       const told = { ...room, ...words[room.name] };
+      if (directory) {
+        const sign = Object.hasOwn(directory, room.name) ? directory[room.name] : null;
+        told.sign = sign;
+        if (told.doors)
+          told.doors = told.doors.map(door => {
+            if (typeof door === 'string') return { to: door, sign };
+            return door.to === undefined ? door : { ...door, sign };
+          });
+        return told;
+      }
       return told.doors ? { ...told, doors: told.doors.map(signed) } : told;
     },
     told = tell(rooms),
-    lost = Object.keys(words).filter(name => !names.has(name));
+    lost = Object.keys({ ...words, ...directory }).filter(name => !names.has(name));
   if (lost.length)
     throw new RangeError(`There is no room ${lost.map(name => `"${name}"`).join(', ')} here. There are ${[...names].join(', ')}.`);
   return told;

@@ -10,7 +10,7 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { stripedFloor } from '../geometry/premises/floor-stripes.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { airDuct, drinksTap, hoodWasher, steamOven, tiltKettle } from '../geometry/props/canteen-machine-parts.js';
-import { foldedSign, lidBin, mopBucket } from '../geometry/props/cleaning-parts.js';
+import { barredCage, foldedSign, lidBin, mopBucket } from '../geometry/props/cleaning-parts.js';
 import { bottleRows, dishPile, glassRack, hookRail } from '../geometry/props/cookware-parts.js';
 import { CLEANING, COOKWARE, DIVIDERS } from '../geometry/props/cookware-kinds.js';
 import { lowWall } from '../geometry/props/room-divider-parts.js';
@@ -72,6 +72,39 @@ test('piles, racks, rails and bins are what they are told', () => {
   assert.ok(sizeOf(lidBin, { high: 0.8, opened: 1.5 }).high[1] > 1.1, 'its lid stands up');
   assert.ok(Math.abs(sizeOf(foldedSign, { high: 0.9 }).high[1] - 0.9 * Math.cos(0.24)) < 0.02);
   assert.ok(sizeOf(mopBucket, { mop: 0 }).high[1] < 0.5);
+});
+
+test('a cage of bars keeps to its size with its gate shut, and the gate swings out before it', () => {
+  const [wide, deep, high] = [2.9, 1.1, 1.45],
+    shut = sizeOf(barredCage, { wide, deep, high }),
+    ajar = sizeOf(barredCage, { wide, deep, high, gate: 0.8, ajar: 1.2 });
+  for (const [i, half] of [
+    [0, wide / 2],
+    [2, deep / 2],
+  ])
+    assert.ok(Math.abs(shut.high[i] - half) < 0.01 && Math.abs(shut.low[i] + half) < 0.01);
+  assert.ok(Math.abs(shut.high[1] - high) < 0.01 && Math.abs(shut.low[1]) < 0.01, 'it stands on the ground');
+  assert.ok(ajar.high[2] > deep / 2 + 0.6 && ajar.high[0] < wide / 2 + 0.01);
+  assert.ok(sizeOf(barredCage, { wide, deep, high, gate: 0 }).high[0] > 1.4, 'it may have no gate');
+});
+
+test('a cast wall has a continuous bevel across the top but a full foot', () => {
+  const into = new GB();
+  lowWall(into, { wide: 8, high: 0.6, deep: 0.2, kick: 0, coping: 0, ease: 0.025 });
+  const { position } = into.parts(false);
+  let crown = 0,
+    foot = 0;
+  for (let i = 0; i < position.length; i += 3) {
+    const x = Math.abs(position[i]),
+      y = position[i + 1],
+      z = Math.abs(position[i + 2]);
+    if (y > 0.599) {
+      assert.ok(x > 3.97 && x < 3.98);
+      crown = Math.max(crown, z);
+    }
+    if (y < 0.001) foot = Math.max(foot, z);
+  }
+  assert.ok(Math.abs(crown - 0.075) < 0.001 && Math.abs(foot - 0.1) < 0.001);
 });
 
 test('a low wall holds earth or a screen where it is told to', () => {

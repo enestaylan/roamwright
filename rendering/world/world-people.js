@@ -14,6 +14,7 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
+import { createDogsOnLeads } from '../../motion/towns/dogs-on-leads.js';
 import { planPeople } from '../../motion/towns/people-rows.js';
 import { planRoadWalkers } from '../../motion/towns/road-walkers.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
@@ -80,8 +81,8 @@ export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds }
  * @param {(options: object) => object} [options.createCrowds=createCrowdSystem] Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
  * @param {?ReturnType<typeof import('../../motion/towns/kept-free.js').keepFree>} [options.free=null] A place kept free for a while, as a world's opening view gives it: who is planned along a road over it comes when that is over, and `movers` is given it.
- * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function, free?: object, isRaining: () => boolean }) => { figures: object[], middle: { x: number, z: number }, reach: number, without?: string[], seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
- *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). Looks named in `without` nobody among them has by chance.
+ * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function, free?: object, isRaining: () => boolean }) => { figures: object[], owners?: number[], dog?: string, middle: { x: number, z: number }, reach: number, without?: string[], seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
+ *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). The `owners` among them, by number, have each a dog on a lead, of the kind `dog` (`'dog'`). Looks named in `without` nobody among them has by chance.
  * @param {(own: { people: object[], crowds: object }) => void} [options.bring] Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds
  *   are raised: who comes later is not drawn.
  * @param {(given: { groundAt: (x: number, z: number) => number, seed: number }) => { kind: string, places: object[], size?: number, coat?: number }[]} [options.beasts] Gives the
@@ -139,7 +140,8 @@ export function standWorldPeople({
       ...(workers?.pooled() && { orderCrowdLook: createBodyOrders(workers).orderCrowdLook }),
       ...(roomLight && { roomLight }),
       // (some tenths of a second's work for each kind of beast)
-      ...(beasts && workers?.pooled() && { herdSkins: createHerdSkins({ run: (job, input) => workers.run(job, input) }) }),
+      ...((beasts || moved.some(({ owners }) => owners?.length)) &&
+        workers?.pooled() && { herdSkins: createHerdSkins({ run: (job, input) => workers.run(job, input) }) }),
       ...more,
       kinds: own.kinds,
     });
@@ -147,6 +149,16 @@ export function standWorldPeople({
     if (inRooms) for (const figure of figures) figure.inRoom = true;
     crowds.addCrowd(figures, { tones: clothes, x: middle.x, z: middle.z, range: reach + seen, kind, without });
   }
+  const led = new Map(
+    moved
+      .filter(({ owners }) => owners?.length)
+      .map(mover => {
+        const { figures, owners, middle, reach, dog = 'dog' } = mover,
+          dogs = createDogsOnLeads({ people: figures, owners });
+        crowds.beastsLed(dog, dogs.figures, middle.x, middle.z, reach + BEASTS_SEEN);
+        return [mover, dogs];
+      }),
+  );
   const beastsHere = beasts?.({ groundAt, seed }) ?? [];
   if (beastsHere.length) {
     const spots = beastsHere.flatMap(({ places }) => places),
@@ -271,8 +283,10 @@ export function standWorldPeople({
         if (
           Math.hypot(mover.middle.x - camera.position.x, mover.middle.z - camera.position.z) <
           mover.reach + (mover.seen ?? SEEN_WITHIN) + AHEAD
-        )
+        ) {
           mover.update(Math.min(seconds, LONGEST), hour);
+          led.get(mover)?.update(Math.min(seconds, LONGEST), passed);
+        }
       updater.updateCrowds();
       if (everyoneCame && !crowds.batches.looksWanted?.()) everyoneCame = everyoneCame();
     },

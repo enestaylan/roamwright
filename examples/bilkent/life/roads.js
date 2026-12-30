@@ -10,6 +10,7 @@ import { createSignals } from 'roamwright/motion/towns/signal-phases.js';
 import { ROUND_KINDS } from 'roamwright/motion/towns/street-rounds.js';
 import { avenueSignals, linesAtLights } from '../center/junctions.js';
 import { POINTS } from '../data/map.js';
+import { homeCar } from '../lojmans/people.js';
 import { ROUND_ROADS, roadSheet } from '../outskirts.js';
 import { CIRCUIT, STOPS } from '../stops.js';
 
@@ -94,6 +95,7 @@ export const startRoads = (heightAt, onFoot) =>
     isRoad: ([x, z]) => roadSheet().isOnRoad(x, z),
     count: 138,
     kinds,
+    homes: [{ ...homeCar, kind: kinds.find(({ name }) => name === 'hatch') }],
     line: { line: CIRCUIT, stops: STOPS, count: 4, right: 1.85 },
     heightAt,
     onFoot,

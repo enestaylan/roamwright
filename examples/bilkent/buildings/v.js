@@ -5,22 +5,44 @@
  *
  * @module
  */
-import { LECTURES } from '../dress.js';
+import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
+import { porterDesk } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { AUDIENCE, LECTURES } from '../dress.js';
 
 const STONE = 0xb9a08d,
-  CREAM = 0xe2d8c2,
-  OAK = 0xc99c64,
+  CREAM = 0xe2dfd2,
+  OAK = 0xc48e51,
   DARK = 0x2b2a28;
 
-const FLOOR = { surface: 'granite', colour: 0x9a8f82, wear: 0.15 },
+const FLOOR = { surface: 'granite', colour: 0x959499, wear: 0.15 },
   WHITE = { surface: 'paint', colour: 0xebe9e3 };
 
 const PANELS = { surface: 'wood', colour: OAK, wear: 0.1 };
 
+// Horizontal shadow gaps across the oak facing, and the blue plate over the landing doors.
+const HALL_WALL = {
+  ...PANELS,
+  joints: { every: 0.6, high: 0.012, colour: 0x825c3c },
+  casing: { wide: 0.12, colour: 0x976433, surface: 'wood' },
+};
+// The long wall is split at each change of room behind it, including both returns of the shaft.
+const OAK_WALLS = [11.4, 20.5, 24.6, 30.5].map(x => ({ near: [x, 5.6], ...HALL_WALL }));
+const HIGH_BAYS = [12.6, 16.8, 21, 25.2, 29.4];
+const LIFT_SIGN = {
+  thing: 'roomSign',
+  places: [[20.5, 5.52, Math.PI]],
+  y: 2.62,
+  plate: { wide: 0.58, high: 0.16, from: 0, band: 0, color: 0x234771 },
+  name: { text: 'ASANSÖR', high: 0.076, color: 0xf3f3ef },
+  under: { text: '' },
+};
+
 // Eleven rows that rise from a stage of oak at the north wall, beside the door.
-const lecture = (name, middle, door, sign, side = door > middle ? -1 : 1) => ({
+const lecture = (name, middle, door, side = door > middle ? -1 : 1) => ({
   name,
   serves: 'lectureRoom',
+  dressing: AUDIENCE,
+  towards: '-z',
   hall: {
     foot: [middle, 7.4],
     yaw: Math.PI,
@@ -30,15 +52,35 @@ const lecture = (name, middle, door, sign, side = door > middle ? -1 : 1) => ({
     rise: 0.2,
     gap: 2,
     stage: { deep: 2.4, wood: 0xb98d58 },
-    boards: { thing: 'slidingBoards', wide: 4.8 },
+    boards: null, // fixed to the wall behind the stage
     desks: { wood: 0xddd2ba, paint: 0x9b9d9e }, // cream boards before grey skirts, seats of red-brown wood
     seats: { wood: 0x7a3f2a },
   },
   floor: { surface: 'granite', colour: 0x5c5650 },
   wall: { ...PANELS, dado: { high: 1.2, surface: 'wood', colour: 0xab7f4e } },
-  ceiling: { surface: 'panel', colour: 0xc9c7c2, high: 6.6 },
   things: [
-    { thing: 'rollScreen', places: [[middle, 5.9, 0]], y: 3.3, wide: 3.2, high: 2 },
+    {
+      thing: 'roundSpeaker',
+      places: [
+        [middle - 3.95, 5.6, 0],
+        [middle + 3.95, 5.6, 0],
+      ],
+      y: 3.75,
+    },
+    { thing: 'curtain', places: [[middle, 20.9, Math.PI]], y: 6.52, wide: 2.12, long: 1.73, cloth: 0x252426 },
+    { thing: 'slidingBoards', places: [[middle, 5.6, 0]], y: 1.1, wide: 4.8 },
+    { thing: 'rollScreen', places: [[middle, 5.6, 0]], y: 3.3, from: 0, wide: 3.2, high: 2 },
+    ...[
+      [11, 3.2],
+      [16.5, 4.3],
+    ].map(([z, y]) => ({
+      thing: 'roundSpeaker',
+      y,
+      places: [
+        [middle + side * 5.7, z, (-side * Math.PI) / 2],
+        [middle - side * 6.1, z, (side * Math.PI) / 2],
+      ],
+    })),
     { thing: 'tubeTable', places: [[middle + 3.4, 7.2, 0]], y: 0.2, wide: 1.6, deep: 0.7 },
     // what whoever speaks has about them, and what the last lecture left
     { thing: 'laptop', places: [[middle + 3.1, 7.2, Math.PI]], y: 0.94 },
@@ -47,68 +89,54 @@ const lecture = (name, middle, door, sign, side = door > middle ? -1 : 1) => ({
     { thing: 'swivelChair', places: [[middle + 3.5, 6.45, 0.4]], y: 0.2 },
     { thing: 'lectern', places: [[middle - 3.1, 7.3, 0]], y: 0.2 },
     { thing: 'equipmentRack', places: [[middle + side * 5.3, 6.15, 0]] },
-    { thing: 'standingBoard', places: [[middle + side * 5.2, 8.3, -side * 1.1]], written: 0.6 },
     { thing: 'extinguisher', places: [[middle + side * 5.6, 5.72, 0]], y: 0.45 },
-    { thing: 'wallClock', places: [[middle + side * 4.6, 5.72, 0]], y: 3 },
+    { thing: 'wallClock', places: [[middle + side * 4.6, 5.6, 0]], y: 3 },
     { thing: 'dayPack', places: [[middle + 2.2, 6.4, 1]], y: 0.2 },
   ],
-  doors: [{ to: 'hall', at: [door, 5.6], wide: 1.6, high: 2.5, leaves: 2, look: { color: OAK }, sign }],
+  doors: [{ to: 'hall', at: [door, 5.6], wide: 1.6, high: 2.5, leaves: 2, look: { color: OAK } }],
 });
 const services = {
   cut: 'x',
-  at: [19.4],
+  at: [21.6], // align the washroom partition with the far side of the shaft
   parts: [
     { name: 'stairs', sides: { hall: 'open' }, floor: FLOOR },
     {
       name: 'washrooms',
       use: 'washroom',
-      doors: ['hall'],
+      doors: [{ to: 'hall', at: [24.65, 5.6] }],
       floor: { surface: 'tile', colour: 0xd6d3cc },
       wall: { surface: 'tile', colour: 0xe9e7e2 },
     },
   ],
 };
 const middle = back => ({ cut: 'z', at: [13.4], parts: [services, back] });
-const seminar = sign => ({ name: 'seminar', use: 'seminarRoom', doors: [{ to: 'stairs', at: [13, 13.4], wide: 0.95, sign }] });
+const seminar = { name: 'seminar', use: 'seminarRoom', doors: [{ to: 'stairs', at: [13, 13.4], wide: 0.95 }] };
 
-// One storey with the feet of two halls, and the one over it.
+// One storey with the feet of two halls, and the one over it: behind the hall at the north wall.
+const behind = (north, parts) => ({ cut: 'z', at: [5.6], parts: [north, { cut: 'x', at: [12.2, 27.6], parts }] });
+const HALLS = [lecture('west', 6.1, 10.8), middle(seminar), lecture('east', 33.7, 29)];
 const lower = (signs, north) => ({
   height: 3.6,
-  rooms: {
-    cut: 'z',
-    at: [5.6],
-    parts: [
-      north,
-      {
-        cut: 'x',
-        at: [12.2, 27.6],
-        parts: [lecture('west', 6.1, 10.8, signs[0]), middle(seminar(signs[2])), lecture('east', 33.7, 29, signs[1])],
-      },
-    ],
-  },
-  stairs: [
-    { area: [13.9, 6.9, 18.7, 12.1], up: '+z', turns: 1, wide: 2, surface: 'granite', colour: 0x6b645d, rail: { colour: 0x1d1d1d } },
-  ],
+  rooms: roomsTold(behind(north, HALLS), {}, { signs }),
+  stairs: UP,
 });
-const GALLERY = { name: 'hall', sides: { void: 'open' }, floor: FLOOR, walls: [23.5, 30.5].map(x => ({ near: [x, 5.6], ...PANELS })) };
+const GALLERY = {
+  name: 'hall',
+  things: [LIFT_SIGN, { thing: 'noticeBoard', places: [[26.2, 5.52, Math.PI]], y: 1.04, wide: 1.65 }],
+  sides: { void: 'open' },
+  floor: FLOOR,
+  walls: OAK_WALLS,
+};
+const HIGH_ROOM = {
+  wall: PANELS,
+  ceiling: { surface: 'panel', colour: 0xc9c7c2, high: 3 },
+  lamps: { every: 3.2, size: 0.2 },
+};
+const TUTORS = { name: 'tutors', use: 'office', doors: [{ to: 'stairs', at: [13, 13.4], wide: 0.95 }] };
+const TOPS = [{ name: 'west', over: 'west', ...HIGH_ROOM }, middle(TUTORS), { name: 'east', over: 'east', ...HIGH_ROOM }];
 const over = (north, stairs) => ({
   height: 3.6,
-  rooms: {
-    cut: 'z',
-    at: [5.6],
-    parts: [
-      north,
-      {
-        cut: 'x',
-        at: [12.2, 27.6],
-        parts: [
-          { name: 'west', over: 'west', wall: PANELS },
-          middle({ name: 'tutors', use: 'office', doors: [{ to: 'stairs', at: [13, 13.4], wide: 0.95 }] }),
-          { name: 'east', over: 'east', wall: PANELS },
-        ],
-      },
-    ],
-  },
+  rooms: roomsTold(behind(north, TOPS), {}, { signs: {} }),
   stairs,
 });
 const UP = [
@@ -133,6 +161,7 @@ export default {
   ],
   style: {
     ...LECTURES,
+    called: {},
     floor: FLOOR,
     wall: WHITE,
     ceiling: { surface: 'paint', colour: 0xebeae6 },
@@ -140,7 +169,7 @@ export default {
     rail: { high: 1, colour: 0x1d1d1d, hand: 0x1d1d1d },
   },
   front: {
-    wall: { surface: 'render', colour: CREAM, wear: 0.3 },
+    wall: { surface: 'render', colour: CREAM, wear: 0.08 },
     thick: 0.4,
     windows: { band: true, every: 3.2, sill: 1.1, head: 2.6, panes: [2, 1], frame: DARK },
     bands: { low: -0.25, high: 0.15, out: 0.04, surface: 'stone', colour: STONE },
@@ -151,145 +180,198 @@ export default {
     // the ends are warm stone; the halls behind them are dark but for one window at the top of their back wall
     { near: [0, 12], wall: { surface: 'stone', colour: STONE, wear: 0.25 }, windows: null },
     { near: [39.8, 13], wall: { surface: 'stone', colour: STONE, wear: 0.25 }, windows: null },
-    { near: [39.8, 13], storeys: [1, 3], windows: { band: true, every: 3.2, sill: 1.5, head: 2.8, panes: [2, 1], frame: DARK } },
+    // Tall panes between the white piers of the foyer, below the office ribbons. Measured from the east end.
+    {
+      near: [18, 0],
+      storeys: [0, 1],
+      windows: {
+        band: false,
+        at: [8.6, 11.8, 15, 18.2, 21.4, 25.5, 28.5, 31.5],
+        width: 2.72,
+        sill: 0.14,
+        head: 3.26,
+        panes: [2, 2],
+        frame: DARK,
+      },
+    },
     // the corner beside the door is glass from the ground to the roof
     { near: [36.6, -0.15], glazed: { across: 4, up: 2, frame: DARK } },
     { near: [39.95, 2.8], glazed: { across: 4, up: 2, frame: DARK } },
     { near: [20, 21.1], windows: null },
     { near: [20, 21.1], storeys: [1, 3], windows: { at: [6.1, 20, 33.7], width: 1.8, sill: 1.4, head: 2.8, frame: DARK } },
   ],
+  lifts: [{ area: [19.4, 5.6, 21.6, 7.8], door: '-z', cabin: { walls: 'wood', wood: OAK, mirror: true } }],
   storeys: [
-    lower(['V-01', 'V-02', 'V-05'], {
-      cut: 'x',
-      at: [9.4, 33.4],
-      parts: [
-        {
-          name: 'cafe',
-          use: 'cafe',
-          sides: { hall: 'glass' },
-          doors: [{ to: 'hall', wide: 1.6, leaves: 2, look: { panes: true }, sign: 'CAFÉ' }],
-        },
-        {
-          name: 'hall',
-          walls: [23.5, 30.5].map(x => ({ near: [x, 5.6], ...PANELS })),
-          sides: { corner: 'open' },
-          doors: [
-            {
-              at: [29.4, 0],
-              glazed: { wide: 6, high: 6.4, across: 5, up: [2.4, 1.6], frame: DARK },
-              wide: 1.9,
-              high: 2.4,
-              leaves: 2,
-              look: { color: DARK, panes: true },
-              name: 'main',
-            },
-          ],
-          things: [
-            {
-              thing: 'paddedBench',
-              places: [
-                [21.2, 5, Math.PI],
-                [26, 5, Math.PI],
-              ],
-            },
-            { thing: 'noticeBoard', places: [[21.4, 5.46, Math.PI]], y: 0.9 },
-            { thing: 'doormat', places: [[29.4, 1.3, 0]] },
-            // where one waits for the lecture before: high tables under the windows, what is on this week, the machines
-            {
-              thing: 'highTable',
-              places: [
-                [13.4, 1.35, 0],
-                [16.6, 1.5, 0.4],
-                [19.8, 1.3, 0],
-              ],
-            },
-            {
-              thing: 'highStool',
-              places: [
-                [12.6, 1.5, 1],
-                [14.2, 1.2, -1.2],
-                [15.8, 1.7, 0.6],
-                [17.3, 1.8, -2],
-                [20.6, 1.4, -1],
-              ],
-            },
-            {
-              thing: 'paperCup',
-              places: [
-                [13.5, 1.25, 0],
-                [16.5, 1.65, 0],
-              ],
-              y: 1.05,
-            },
-            { thing: 'laptop', places: [[19.8, 1.3, 0]], y: 1.08 },
-            { thing: 'standingNotices', places: [[24, 1.6, 0.5]] },
-            { thing: 'drinksCabinet', places: [[28, 5.1, Math.PI]] },
-            {
-              thing: 'pottedPlant',
-              places: [
-                [23.2, 0.95, 0],
-                [32.8, 5.1, 0],
-              ],
-            },
-          ],
-        },
-        {
-          name: 'corner',
-          things: [
-            {
-              thing: 'footTable',
-              places: [
-                [36.2, 1.8, 0],
-                [36.4, 4, 0],
-              ],
-            },
-            {
-              thing: 'tubChair',
-              places: [
-                [35, 1.8, Math.PI / 2],
-                [37.4, 1.8, -Math.PI / 2],
-                [35.2, 4, Math.PI / 2],
-                [37.6, 4, -Math.PI / 2],
-              ],
-            },
-          ],
-        },
-      ],
-    }),
+    lower(
+      { west: 'V-01', east: 'V-02' },
+      {
+        cut: 'x',
+        at: [9.4, 33.4],
+        parts: [
+          {
+            name: 'cafe',
+            use: 'cafe',
+            sides: { hall: 'glass' },
+            doors: [{ to: 'hall', wide: 1.6, leaves: 2, look: { panes: true } }],
+          },
+          {
+            name: 'hall',
+            walls: OAK_WALLS,
+            sides: { corner: 'open' },
+            doors: [
+              {
+                at: [29.4, 0],
+                glazed: { wide: 6, high: 6.4, across: 5, up: [2.4, 1.6], frame: DARK },
+                wide: 1.9,
+                high: 2.4,
+                leaves: 2,
+                look: { color: DARK, panes: true },
+                name: 'main',
+              },
+            ],
+            things: [
+              LIFT_SIGN,
+              ...porterDesk([24.7, 2.45, 0], { color: OAK }),
+              { thing: 'wallClock', places: [[23, 5.52, Math.PI]], y: 2.54 },
+              { thing: 'paddedBench', wide: 1.85, places: [[26.55, 5, Math.PI]] },
+              { thing: 'noticeBoard', places: [[26.55, 5.52, Math.PI]], y: 1.04, wide: 1.62 },
+              {
+                thing: 'wasteBin',
+                places: [
+                  [10.1, 0.83, 0],
+                  [22, 0.8, 0],
+                ],
+                wide: 0.31,
+                high: 0.64,
+                color: 0x62402e,
+              },
+              // The ceiling is on the storey over the hall. Leave the lower lamps under the gallery.
+              {
+                thing: 'ceilingGrille',
+                places: HIGH_BAYS.flatMap(x => [
+                  [x, 0.67],
+                  [x, 3],
+                ]),
+                wide: 3.1,
+                deep: 0.14,
+                y: 6.9,
+              },
+              {
+                thing: 'shadeLamp',
+                places: HIGH_BAYS.map(x => [x, 1.85, 0]),
+                y: 6.9,
+                shape: 'drum',
+                twin: true,
+                diffuser: true,
+                wide: 0.94,
+                high: 0.21,
+                drop: 1.12,
+                color: 0x9f7037,
+                cord: 0x544433,
+                light: 3.2,
+              },
+              { thing: 'doormat', places: [[29.4, 1.3, 0]] },
+              // where one waits for the lecture before: high tables under the windows, what is on this week, the machines
+              {
+                thing: 'highTable',
+                places: [
+                  [13.4, 1.35, 0],
+                  [16.6, 1.5, 0.4],
+                  [19.8, 1.3, 0],
+                ],
+              },
+              {
+                thing: 'highStool',
+                places: [
+                  [12.6, 1.5, 1],
+                  [14.2, 1.2, -1.2],
+                  [15.8, 1.7, 0.6],
+                  [17.3, 1.8, -2],
+                  [20.6, 1.4, -1],
+                ],
+              },
+              {
+                thing: 'paperCup',
+                places: [
+                  [13.5, 1.25, 0],
+                  [16.5, 1.65, 0],
+                ],
+                y: 1.05,
+              },
+              { thing: 'laptop', places: [[19.8, 1.3, 0]], y: 1.08 },
+              { thing: 'standingNotices', places: [[31.65, 1.3, -0.56]] },
+              { thing: 'drinksCabinet', places: [[31.25, 5.1, Math.PI]] },
+              {
+                thing: 'pottedPlant',
+                places: [
+                  [22.9, 0.95, 0],
+                  [32.8, 5.1, 0],
+                ],
+              },
+            ],
+          },
+          {
+            name: 'corner',
+            things: [
+              {
+                thing: 'footTable',
+                places: [
+                  [36.2, 1.8, 0],
+                  [36.4, 4, 0],
+                ],
+              },
+              {
+                thing: 'tubChair',
+                places: [
+                  [35, 1.8, Math.PI / 2],
+                  [37.4, 1.8, -Math.PI / 2],
+                  [35.2, 4, Math.PI / 2],
+                  [37.6, 4, -Math.PI / 2],
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ),
     over(
       {
         cut: 'x',
         at: [9.4, 33.4],
         parts: [
           { name: 'reading', use: 'seminarRoom', doors: ['hall'] },
-          { cut: 'z', at: [3.4], parts: [{ name: 'void', over: 'hall' }, GALLERY] },
+          { cut: 'z', at: [3.4], parts: [{ name: 'void', over: 'hall', lamps: null }, GALLERY] },
           { name: 'office', use: 'office', doors: ['hall'] },
         ],
       },
       UP,
     ),
-    lower(['V-03', 'V-04', 'V-06'], {
-      cut: 'x',
-      at: [9.4, 33.4],
-      parts: [
-        { name: 'reading', use: 'seminarRoom', doors: ['hall'] },
-        {
-          name: 'hall',
-          things: [
-            {
-              thing: 'paddedBench',
-              places: [
-                [16, 1, 0],
-                [21, 1, 0],
-                [26, 1, 0],
-              ],
-            },
-            { thing: 'noticeBoard', places: [[21.5, 5.46, Math.PI]], y: 0.9 },
-          ],
-        },
-        { name: 'office', use: 'office', doors: ['hall'] },
-      ],
-    }),
+    lower(
+      { west: 'V-03', east: 'V-04' },
+      {
+        cut: 'x',
+        at: [9.4, 33.4],
+        parts: [
+          { name: 'reading', use: 'seminarRoom', doors: ['hall'] },
+          {
+            name: 'hall',
+            things: [
+              LIFT_SIGN,
+              {
+                thing: 'paddedBench',
+                places: [
+                  [16, 1, 0],
+                  [21, 1, 0],
+                  [26, 1, 0],
+                ],
+              },
+              { thing: 'noticeBoard', places: [[26.55, 5.52, Math.PI]], y: 1.04, wide: 1.62 },
+            ],
+          },
+          { name: 'office', use: 'office', doors: ['hall'] },
+        ],
+      },
+    ),
     over({
       cut: 'x',
       at: [9.4, 33.4],
@@ -298,6 +380,7 @@ export default {
         {
           name: 'hall',
           things: [
+            LIFT_SIGN,
             {
               thing: 'paddedBench',
               places: [
@@ -383,110 +466,13 @@ export const known = [
   'the glazed double door in a dark frame in the north wall, 10 m from the east end, level with the ground, beside a glass corner',
   'the walk under concrete beams from the door north to the next house, over paving',
   'lecture halls V-01 to V-04 alike: eleven rows, long desks, folding seats of red-brown wood, a stage of oak planks, two pairs of sliding white boards, oak panels, a tall double door of oak beside the stage, one window at the top of the back wall',
-  'the hall two storeys high with its boards and gallery, the coffee house',
+  'the hall two storeys high with oak boards, drum lights, a gallery and lift, the coffee house',
 ];
 /** What no source shows and is made up here. */
 export const guessed = [
   'the south and the west wall',
   'which hall lies where, and 154 seats in each',
-  'the stair, the washrooms, the seminar rooms, the offices and the room of computers',
+  'the position of the lift and porter, the stair, the washrooms, the seminar rooms, the offices and the room of computers',
   'the breadth of the walk, how many portals, their height',
   'the paving before the glass corner',
-];
-
-/**
- * Who is where at which hours of a working day in term, for the people of the campus to be taken from: `{ storey, room, does, hours, people }`, hours in pairs of
- * clock time, `people` at the fullest. Lectures begin at 40 past and end at half past, so between two of them the halls empty into the corridor.
- */
-export const life = [
-  { storey: 0, room: 'west', does: 'a lecture: they sit in the rows and write, one speaks from the stage and writes on the boards', hours: [[8.67, 12.5], [13.67, 17.5]], people: 110 }, // prettier-ignore
-  {
-    storey: 0,
-    room: 'east',
-    does: 'a lecture, with pictures on the sheet and the lamps low',
-    hours: [
-      [9.67, 12.5],
-      [13.67, 16.5],
-    ],
-    people: 90,
-  },
-  {
-    storey: 2,
-    room: 'west',
-    does: 'a lecture',
-    hours: [
-      [8.67, 11.5],
-      [14.67, 17.5],
-    ],
-    people: 70,
-  },
-  {
-    storey: 2,
-    room: 'east',
-    does: 'a lecture; in the evening a club shows a film',
-    hours: [
-      [10.67, 12.5],
-      [13.67, 15.5],
-      [18.5, 20.5],
-    ],
-    people: 80,
-  },
-  {
-    storey: 0,
-    room: 'hall',
-    does: 'they wait on the benches before a lecture, read the notices, stream in and out when one ends',
-    hours: [[8.3, 17.7]],
-    people: 25,
-  },
-  { storey: 0, room: 'corner', does: 'two at each table over a cup, one with a laptop', hours: [[9.5, 18.5]], people: 4 },
-  {
-    storey: 0,
-    room: 'cafe',
-    does: 'one behind the counter, a queue of up to five between lectures, the tables full in the afternoon',
-    hours: [[8.3, 18.5]],
-    people: 14,
-  },
-  {
-    storey: 0,
-    room: 'seminar',
-    does: 'a seminar round the table',
-    hours: [
-      [9.67, 12.5],
-      [13.67, 16.5],
-    ],
-    people: 9,
-  },
-  { storey: 2, room: 'seminar', does: 'a seminar round the table', hours: [[13.67, 17.5]], people: 8 },
-  {
-    storey: 1,
-    room: 'reading',
-    does: 'a study group',
-    hours: [
-      [10, 12.5],
-      [14, 20],
-    ],
-    people: 6,
-  },
-  { storey: 3, room: 'reading', does: 'they work at the computers', hours: [[9, 21]], people: 8 },
-  {
-    storey: 1,
-    room: 'office',
-    does: 'one at the desk, now and then somebody before it',
-    hours: [
-      [9, 12],
-      [13.5, 17.5],
-    ],
-    people: 2,
-  },
-  {
-    storey: 1,
-    room: 'tutors',
-    does: 'one at the desk',
-    hours: [
-      [10, 12],
-      [14, 16],
-    ],
-    people: 2,
-  },
-  { storey: 1, room: 'hall', does: 'one or two at the rail of the gallery, looking down', hours: [[9, 17.5]], people: 3 },
 ];
