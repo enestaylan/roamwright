@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createGuidedGroup } from '../motion/towns/guided-group.js';
+import { keptBefore } from '../motion/towns/kept-free.js';
 import { beforeGuide } from '../motion/towns/place-spots.js';
 
 const DT = 1 / 30,
@@ -52,6 +53,20 @@ test('a guide takes the whole group from stop to stop, and nobody goes through a
   assert.ok(wasGoing);
   assert.equal(been.size, 2);
   assert.ok(least > 0.36, `${least} m between two of them`);
+});
+
+test('they stay where they are while the ground before the opening view is kept free, and go on after it', () => {
+  const free = keptBefore({ eye: [0, 1.7, 0], look: [0, 1, 9] }),
+    tour = createGuidedGroup({ ...TOUR, minutes: [0, 0], free }),
+    goes = seconds => {
+      for (let i = 0; i < seconds / DT; i++) tour.update(DT);
+      return tour.told().isGoing;
+    };
+  for (const figure of tour.figures) figure.out = 1;
+  assert.equal(goes(20), false);
+  free.begin();
+  free.pass(31);
+  assert.equal(goes(1), true);
 });
 
 test('they are there by their hours, and are told what a stop lacks', () => {
