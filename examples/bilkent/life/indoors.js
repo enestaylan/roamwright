@@ -224,6 +224,7 @@ export const HOUSES_WITH_PEOPLE = [
     name: 'food-court',
     ...{ most: 200, middle: [26, 30], reach: 24 },
     rows: SOUTH_INDOORS['food-court'][0],
+    teachers: { seller: 2 }, // the tills in the servery and the red hall
     staff: [
       { look: 'cook', spots: [[15.75, 20.6], [15.75, 23]] },
       { look: 'server', spots: [[15.75, 25.4], [15.75, 27.8]] },
@@ -235,7 +236,8 @@ export const HOUSES_WITH_PEOPLE = [
   {
     name: 'bookshop',
     ...{ file: 'food-court', part: 1, most: 16, middle: [31, 9], reach: 12 },
-    rows: SOUTH_INDOORS['food-court'][1],
+    // On campus the shopkeeper below already works this till.
+    rows: SOUTH_INDOORS['food-court'][1].map(row => ({ ...row, staff: false })),
     staff: [{ look: 'shopkeeper', at: { '': 4, leaf: 1 }, spots: [[38.55, 13.6], [38.6, 13.2]], yaw: -Math.PI / 2, hours: [[8.2, 0], [8.4, 1], [20.9, 1], [21, 0]] }],
   }, // prettier-ignore
   {

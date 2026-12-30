@@ -641,20 +641,29 @@ test('the art school passages seat the groups between classes clear of the thres
   }
 });
 
-test('south houses have figures for the upper floors, the teachers of each period and both food queues', () => {
+test('south houses have figures for the upper floors, each lesson, both food queues and their tills', () => {
   const read = houseJobs(HOUSES_READ)['people indoors'];
-  for (const { name, file, most, teachers, rows } of HOUSES_READ) {
+  for (const { name, file, most, teachers, rows, staff } of HOUSES_READ) {
     if (!((file ?? name) in SOUTH_INDOORS)) continue;
     const parts = read(name),
       needed = parts.reduce((sum, part) => sum + part.count, 0),
       posts = parts.flatMap(part => part.posts ?? []),
+      sellers = posts.filter(post => post.look === 'seller'),
       classes = rows.filter(row => row.does === 'lecture');
     // Each floor takes its figures before the hour decides which of them come out.
     assert.ok(needed > 0 && needed <= most, `${name} needs ${needed} of ${most}`);
     if (name === 'food-court') assert.equal(parts.flatMap(part => part.queues).length, 2);
-    assert.equal(posts.length, classes.length, name);
+    if (name === 'bookshop')
+      assert.deepEqual(
+        staff.map(post => post.look),
+        ['shopkeeper'],
+      );
+    assert.equal(sellers.length, name === 'food-court' ? 2 : 0, name);
+    assert.ok(sellers.every(post => shareAt(post.hours, 13) === 1 && shareAt(post.hours, 23) === 0));
+    assert.equal(posts.length, classes.length + sellers.length, name);
     for (const { look, hours } of posts) {
       assert.ok(posts.filter(post => post.look === look).length <= teachers[look], look);
+      if (look === 'seller') continue;
       assert.ok(
         classes.some(row => row.teacher === look && row.hours === hours),
         name,
