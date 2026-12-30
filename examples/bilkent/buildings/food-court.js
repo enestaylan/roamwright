@@ -1002,7 +1002,7 @@ const aroundBookshop = {
   things: [
     {
       thing: 'shopSign',
-      ...{ wide: 5.18, high: 0.74, deep: 1.26, frame: 0.028, frameColor: 0x777e80, color: 0xa7abad },
+      ...{ wide: 5.18, high: 0.74, deep: 1.26, frame: 0.028, frameColor: 0x777e80, of: 'glow', color: 0xa7abad },
       ...{ arms: 3, armOut: 0.44, armUp: 0.19, lit: true, glass: 0xffefd0 },
       lines: [
         { text: 'METEKSAN', high: 0.41, broad: 1.48, stroke: 0.22, color: 0x216246, out: 0.018, y: 0.26 },

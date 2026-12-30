@@ -513,6 +513,7 @@ export const around = {
       high: 0.3,
       y: 3.25,
       places: [[1.24, 11.35, -Math.PI / 2]], // in the middle of its wall, which it nearly fills
+      of: 'glow',
       color: BLUE,
     },
     { thing: 'bench', places: [[-11.4, 13.4, 0]], y: lower },
