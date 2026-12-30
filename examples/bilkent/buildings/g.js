@@ -452,6 +452,7 @@ export const around = {
       y1: 0,
       width: 9,
       steps: 8,
+      cheeks: { width: 0.36, rise: 0.42 },
       surface: 'stone',
       colour: 0xcdbfa4,
       rail: { at: [0.5], colour: 0xb08d4a },

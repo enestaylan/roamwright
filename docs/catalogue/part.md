@@ -4010,6 +4010,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `buildFarFlats` of `geometry/towns/far-flats.js`: [its smallest example](geometry-towns-a-f.md#quarters-of-tall-flats-on-the-horizon).
 
+## Rails round the exposed sides of a stair landing
+
+`layLandingRails` of `geometry/ground/landing-rails.js`: [its smallest example](geometry-ground.md#rails-round-the-exposed-sides-of-a-stair-landing).
+
 ## Recycling bins in several colours, a wooden hut and bowls for street cats and dogs
 
 `RECYCLED` of `geometry/towns/kind-things.js`: [its smallest example](geometry-towns-g-l.md#recycling-bins-in-several-colours-a-wooden-hut-and-bowls-for-street-cats-and-dogs).

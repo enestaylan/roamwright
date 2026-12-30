@@ -10,7 +10,6 @@ import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
 import { isPlayedOn } from './dorms/sports-ground.js';
 import { plans } from './buildings.js';
 import { DRUM } from './data/planting.js';
-import { LAID } from './data/furniture.js';
 import { centerGrounds } from './center/grounds.js';
 import { avenueLamps, junctionPosts } from './center/roadside.js';
 import { builtAt, outlines } from './country.js';
@@ -18,7 +17,7 @@ import { creepersOnWalls } from './creepers.js';
 import { EXTRA_BLOCKS, EXTRA_ROWS, EXTRA_SPOTS } from './extras/index.js';
 import { furniture } from './furnished.js';
 import { isPlantedHere } from './green/planting.js';
-import { crossings, doorsOfCampus, thingsByHouses } from './ground.js';
+import { crossings, doorsOfCampus, isSoil, thingsByHouses } from './ground.js';
 import { isOdeon } from './odeon/figures.js';
 import { gardenShrubs, yardPlaces } from './staff-quarter.js';
 import { SLOPE_SHEDS } from './lojmans/slope.js';
@@ -31,8 +30,6 @@ import { BENCHES, ROUNDED } from './things.js';
 /** The seed of all that grows and stands there. */
 export const SEED = 11;
 
-/** Paving and roads that keep grass out and ring underfoot, with the floors of sport, the lines and the covers on them. */
-export const HARD = new Set([...LAID, 'paint', 'marking', 'metal']);
 const GROUND_COVER = new Set(['bunchGrass', 'thistle', 'yarrow', 'ivyMat']), // which one walks through
   TRUNK = 0.5, // metres about a tree's middle which nobody walks through
   BUSH = 0.55,
@@ -70,12 +67,12 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z) && !isPlayedO
  */
 export function standingOn({ surfaceAt, groundAt }, roads) {
   const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
-    isSoft = (x, z) => !isOdeon(x, z) && !HARD.has(surfaceAt(x, z)),
+    isSoft = (x, z) => !isOdeon(x, z) && isSoil(surfaceAt(x, z)),
     isOpen = (x, z) =>
       isOutside(x, z) && !isPlayedOn(x, z) && isSoft(x, z) && !isPlantedHere(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
     crossed = crossings(),
     placed = [...known, ...EXTRA_BLOCKS],
-    byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen, heightAt: groundAt }),
+    byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen, surfaceAt, heightAt: groundAt }),
     furnished = [...byWays, ...EXTRA_ROWS],
     clear = [
       ...[...furnished, ...placed, ...EXTRA_SPOTS].map(({ x, z }) => ({ x, z, r: 2 })),

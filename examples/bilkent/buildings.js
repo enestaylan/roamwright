@@ -4,6 +4,7 @@
  * `file` in `data/houses.js` then goes.
  * @module
  */
+import { approach } from './approach.js';
 import { DORMITORIES } from './dorms/index.js';
 import * as faculties from './buildings/a-h-ma.js';
 import * as ab from './buildings/ab.js';
@@ -77,7 +78,7 @@ export const plans = Object.values(BUILDINGS).flatMap(file =>
   [file.default].flat().map((plan, i) => ({
     ...plan,
     style: { ...plan.style, things: { ...HALL_BINS, ...plan.style?.things } },
-    around: plan.around ?? [file.around].flat()[i],
+    around: approach(plan.around ?? [file.around].flat()[i]),
   })),
 );
 

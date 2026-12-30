@@ -62,7 +62,7 @@ import { orderTrees } from './estates/work.js';
 import { graduateStands } from './graduate-stands.js';
 import { GREEN_BIRDS } from './green/life.js';
 import { greenStrewn } from './green/things.js';
-import { campusGround } from './ground.js';
+import { campusGround, isSoil, isSwept } from './ground.js';
 import { standOdeon } from './odeon/stand.js';
 import { defineCityVehicles } from 'roamwright/geometry/vehicles/vehicle-kinds.js';
 import { CABS, PICKUP } from './extras/pickup.js';
@@ -76,7 +76,7 @@ import { HABITS, lights } from './life/roads.js';
 import { schoolSounds } from './lojmans/school.js';
 import { BY_ROADS, FREE_BAYS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
 import { buildYards } from './staff-quarter.js';
-import { HARD, SEED, clearOfTrees, isGrown, standingOn } from './standing.js';
+import { SEED, clearOfTrees, isGrown, standingOn } from './standing.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
@@ -164,7 +164,12 @@ function build(world) {
       isOpen: (x, z) => land.surfaceAt(x, z) === 'asphalt',
     }).group,
   );
-  group.add(createStrewnPaving({ ...weedsByRoads(), ...BY_ROADS, lit: byLamps, groundAt: land.groundAt }).group);
+  group.add(
+    createStrewnPaving({
+      ...{ ...weedsByRoads(), ...BY_ROADS, lit: byLamps, groundAt: land.groundAt },
+      isOpen: (x, z) => !isSwept(land.surfaceAt(x, z)), // before the doors feet and brooms leave none
+    }).group,
+  );
   // the pool's leaves lie on its water
   const pool = ground.basins[0],
     inPool = readMapLine(WATERS.square);
@@ -284,7 +289,7 @@ window.world = await createWorld({
   sound(given) {
     const house = soundsOfHouse(given.camera.position),
       school = createSoundPlaces(schoolSounds),
-      surfaceAt = (x, z) => (house.isWithin(x, z) || HARD.has(laid.surfaceAt(x, z)) ? 'stone' : 'earth');
+      surfaceAt = (x, z) => (house.isWithin(x, z) || !isSoil(laid.surfaceAt(x, z)) ? 'stone' : 'earth');
     return createWorldSound({
       ...given,
       surfaceAt,

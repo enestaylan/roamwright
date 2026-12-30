@@ -2,24 +2,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CityFaces } from '../geometry/builder/city-surface.js';
+import { footOfDoor } from '../geometry/ground/fitted-ways.js';
+import { heldHeights } from '../geometry/ground/ground-heights.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
-import { readMapLine } from '../geometry/maps/map-features.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
-import { layAround } from '../geometry/premises/around-house.js';
+import { groundAround, layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { closedSquares } from '../geometry/premises/closed-squares.js';
+import { doorsOut } from '../geometry/premises/doors-out.js';
+import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { closedBody, closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
-import { DEAN_PARK } from '../examples/bilkent/data/map.js';
+import { DEAN_PARK, PARKING } from '../examples/bilkent/data/map.js';
 import { bareLand } from '../examples/bilkent/levels.js';
 import { STAFF_HOUSES, staffAreas } from '../examples/bilkent/staff-quarter.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { BAYS } from '../examples/bilkent/roads.js';
+import { solidBox } from '../motion/solids/solid-field.js';
 import { createSight } from './seen-ground.js';
 
 const ground = campusGround(laidPlans),
@@ -42,12 +46,11 @@ function kinks(line, closed) {
   });
 }
 
-test('the ground nearest to the square stays within the opening geometry budget', () => {
-  // The land itself took 117,216 faces round the square; the lines, arrows, humps and kept bays painted on its roads, the pavements, the paved islands and the grit at the foot of every kerb take some 49,000 more. Count faces
-  // rather than time a busy machine.
+test('the ground nearest to the square stays within the opening geometry budget', t => {
+  // Some 150,000 as it is laid now: half are the land and its roads, the rest the marks, the pavements, the paved islands and every kerb. Count faces rather than time a busy machine.
   // As much land as 48 squares of 48 metres hold, however large those are that it is laid in.
   const area = 48 ** 3,
-    budget = 220000;
+    budget = 172000;
   let [faces, laid, i] = [0, 0, 0];
   while (laid < area) {
     const { x0, z0, x1, z1 } = land.tiles[i],
@@ -56,7 +59,58 @@ test('the ground nearest to the square stays within the opening geometry budget'
     laid += size;
   }
   assert.ok(i <= land.first);
+  t.diagnostic(`${faces} faces in the first ${area} square metres`);
   assert.ok(faces <= budget, `${faces} faces, budget ${budget}`);
+});
+
+test('car parks lie about level, but for the narrow ones along a steep road', t => {
+  const STEEP = 0.08,
+    LARGE = 400, // square metres
+    ALONG_A_FALL = '254,-156', // the road through it falls eight metres on its way
+    steep = [];
+  let [area, over] = [0, 0];
+  for (const points of PARKING.map(line => readMapLine(line))) {
+    const [xs, zs] = [0, 1].map(axis => points.map(point => point[axis])),
+      falls = [];
+    let [east, south] = [0, 0];
+    for (let x = Math.min(...xs) + 0.5; x < Math.max(...xs); x++)
+      for (let z = Math.min(...zs) + 0.5; z < Math.max(...zs); z++) {
+        const beside = [[x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]]; // prettier-ignore
+        if (!beside.every(([a, b]) => insidePolygon(points, a, b))) continue;
+        const [e, w, s, n] = beside.map(([a, b]) => land.worked(a, b));
+        falls.push(Math.hypot(e - w, s - n) / 2);
+        east += x;
+        south += z;
+      }
+    area += falls.length;
+    over += falls.filter(fall => fall > STEEP).length;
+    falls.sort((a, b) => a - b);
+    const at = [east, south].map(sum => Math.round(sum / falls.length)).join();
+    if (falls.length > LARGE && falls[falls.length >> 1] > STEEP + 0.005 && at !== ALONG_A_FALL) steep.push(at);
+  }
+  assert.deepEqual(steep, []);
+  t.diagnostic(`${over} of ${area} interior samples exceed ${STEEP * 100} % across ${PARKING.length} lots`);
+  // as the land lies a quarter of it would be steeper
+  assert.ok(over / area < 0.09, `${((over / area) * 100).toFixed(1)} % of the lots is steep`);
+});
+
+test('the kerb of a car park runs even, whatever walk passes it at another height', () => {
+  const REACH = 3, // metres either way
+    drawn = heldHeights(land.worked, ground.cell);
+  let [count, uneven] = [0, 0];
+  for (const points of PARKING.map(line => readMapLine(line)))
+    points.forEach(([x0, z0], i) => {
+      const [x1, z1] = points[(i + 1) % points.length],
+        long = Math.hypot(x1 - x0, z1 - z0),
+        yAt = d => drawn(x0 + ((x1 - x0) * d) / long, z0 + ((z1 - z0) * d) / long);
+      for (let d = REACH; d < long - REACH; d++) {
+        const off = Math.abs(yAt(d) - (yAt(d - REACH) + yAt(d + REACH)) / 2);
+        count++;
+        if (off > 0.08) uneven++;
+        assert.ok(off < 0.6, `${told([x0 + ((x1 - x0) * d) / long, z0 + ((z1 - z0) * d) / long])}: ${off.toFixed(2)}`);
+      }
+    });
+  assert.ok(uneven / count < 0.03, `${((uneven / count) * 100).toFixed(1)} % of ${count}`);
 });
 
 test('the bank clears the ground floor glazing of the two houses by the market', () => {
@@ -147,6 +201,43 @@ test('a kerb has asphalt on one side and none on the other, all the way round', 
       if (isOnRoad(x + nx, z + nz) === isOnRoad(x - nx, z - nz)) wrong.push(told([x, z]));
     });
   assert.deepEqual(wrong, []);
+});
+
+// On a climb the inner edge of a hairpin lies at another point of the slope than its outer one.
+const HAIRPIN = 6; // metres, the radius
+test('every road lies level from kerb to kerb, and none has a hump', () => {
+  const [tilted, humps] = [[], []];
+  for (const { line, width } of ROUND_ROADS) {
+    const across = width / 2 - 0.3,
+      heights = [], // a metre apart
+      ways = [],
+      places = [];
+    let skip = 0;
+    for (let i = 1; i < line.length; i++) {
+      const [[x0, z0], [x1, z1]] = [line[i - 1], line[i]],
+        long = Math.hypot(x1 - x0, z1 - z0),
+        way = [(x1 - x0) / long, (z1 - z0) / long];
+      for (; skip < long; skip++) {
+        const place = [x0 + way[0] * skip, z0 + way[1] * skip];
+        places.push(place);
+        ways.push(way);
+        heights.push(land.heightAt(...place));
+      }
+      skip -= long;
+    }
+    places.forEach(([x, z], i) => {
+      const [dx, dz] = ways[i],
+        [from, to] = [ways[Math.max(0, i - 3)], ways[Math.min(ways.length - 1, i + 3)]],
+        turn = Math.abs(Math.atan2(from[0] * to[1] - from[1] * to[0], from[0] * to[0] + from[1] * to[1])),
+        side = off => land.heightAt(x - dz * off, z + dx * off),
+        slope = Math.abs(side(across) - side(-across)) / (2 * across);
+      if (slope > (turn > 6 / HAIRPIN ? 0.1 : 0.06)) tilted.push(`${told([x, z])}: ${(slope * 100).toFixed(1)} %`);
+      if (i < 4 || i + 4 >= heights.length) return;
+      const hump = Math.abs(heights[i] - (heights[i - 4] + heights[i + 4]) / 2);
+      if (hump > 0.15) humps.push(`${told([x, z])}: ${hump.toFixed(2)} m`);
+    });
+  }
+  assert.deepEqual([tilted, humps], [[], []]);
 });
 
 test('no steps, no path, no bed and no house lies on a road', () => {
@@ -299,6 +390,194 @@ test('the grid runs down the promenade and turns below the statue, with cast cov
         z = az + (bz - az) * t;
       assert.equal(land.surfaceAt(x, z), 'drain', told([x, z]));
       for (const side of [-0.18, 0.18]) assert.ok(Math.abs(land.heightAt(x, z + side) - land.heightAt(x, z)) < 0.025, told([x, z]));
+    }
+  }
+});
+
+test('every exposed campus stair has two cheeks and rails, with a middle rail over five metres', () => {
+  const stairs = ground.flights.filter(row => !row.isRamp && row.widthTo === undefined);
+  assert.ok(stairs.length > 100);
+  for (const flight of stairs) {
+    const label = told(flight.from);
+    assert.ok(flight.cheeks?.width > 0 && flight.cheeks.rise > 0, label);
+    assert.deepEqual(flight.cheeks.sides, [-1, 1], label);
+    for (const at of flight.width > 5 ? [0, 0.5, 1] : [0, 1]) assert.ok(flight.rail.at.includes(at), label);
+  }
+  for (const plan of plans)
+    for (const row of plan.around?.flights ?? [])
+      if (row.round) {
+        assert.deepEqual(row.rail.at, [0, 0.5, 1]);
+        assert.deepEqual(row.cheeks.sides, [-1, 1]);
+      }
+});
+
+test('the west stair above the car park has level turns clear of both roads', () => {
+  const west = ground.flights.filter(({ from: [x, z], isRamp }) => !isRamp && x < -94 && x > -120 && z > 230 && z < 254);
+  assert.ok(west.length >= 5);
+  const rails = land.solids
+    .filter(({ x, z }) => x < -94 && x > -120 && z > 230 && z < 254)
+    .map(row => solidBox({ ...row, angle: row.rot, y0: 0, y1: 25 }));
+  const clearance = (x, z) => Math.min(...rails.map(solid => solid.distance(x, 10, z)));
+  for (const { from, to, turnFrom, y0, width } of west) {
+    assert.ok(Math.abs(from[0] - to[0]) < 0.01 || Math.abs(from[1] - to[1]) < 0.01);
+    if (turnFrom) {
+      assert.ok(Math.abs(land.heightAt(...turnFrom) - y0) < 0.01, told(turnFrom));
+      assert.ok(!isOnRoad(...turnFrom));
+      const [x, z] = turnFrom,
+        reach = width / 2 - 0.06;
+      assert.ok(clearance(x, z) > 1, told(turnFrom));
+      // At each right angle two edges are guarded and two lead to the next steps.
+      const distances = [clearance(x - reach, z), clearance(x + reach, z), clearance(x, z - reach), clearance(x, z + reach)];
+      assert.equal(distances.filter(distance => distance < 0).length, 2, told(turnFrom));
+      assert.equal(distances.filter(distance => distance > 1).length, 2, told(turnFrom));
+    }
+  }
+});
+
+test('both ends of the stair from the west road to the car park are paved all the way to the kerb', () => {
+  const flight = ground.flights.find(({ from: [x, z] }) => Math.hypot(x + 172, z - 306) < 1);
+  assert.ok(flight);
+  const { from, to, width } = flight,
+    run = Math.hypot(from[0] - to[0], from[1] - to[1]),
+    along = (to[0] - from[0]) / run,
+    across = (to[1] - from[1]) / run;
+  for (const side of [-1, 1]) {
+    const [x, z] = side < 0 ? from : to;
+    for (const off of [-0.45, 0, 0.45]) {
+      let met = false;
+      for (let d = 0.05; d < 3; d += 0.1) {
+        const px = x + side * d * along - off * width * across,
+          pz = z + side * d * across + off * width * along;
+        const road = isOnRoad(px, pz);
+        met ||= road;
+        const { surface, group } = land.areaAt(px, pz);
+        if (road) assert.ok((group === 'road' && surface === 'asphalt') || (group === 'marks' && surface === 'marking'), told([px, pz]));
+        else {
+          assert.equal(group, 'paving', told([px, pz]));
+          assert.equal(surface, side < 0 ? 'asphalt' : 'granite', told([px, pz]));
+        }
+      }
+      assert.ok(met, told([x, z]));
+    }
+  }
+});
+
+function approachAt(a, b) {
+  const flight = ground.flights.find(({ from: [x, z] }) => Math.hypot(x - a, z - b) < 0.15);
+  assert.ok(flight, told([a, b]));
+  const {
+      from: [x, z],
+      to: [u, v],
+      width,
+    } = flight,
+    run = Math.hypot(x - u, z - v),
+    dx = (x - u) / run,
+    dz = (z - v) / run;
+  return { flight, point: (q, d) => [x + d * dx - q * width * dz, z + d * dz + q * width * dx] };
+}
+
+test('the west path of the prayer house meets the stair level and stays paved around its turn', () => {
+  // The door is measured at mid-wall. The two treads start at the outside edge of its paving.
+  const plan = plans.find(plan => plan.name === 'Mescit'),
+    door = doorsOut(plan).find(({ nx }) => nx < -0.9);
+  assert.ok(door);
+  const apron = footOfDoor(door, groundAround(plan, plan.around).areas),
+    run = 2 * 0.3;
+  const {
+    flight: { y0 },
+    point,
+  } = approachAt(apron.x + run * door.nx, apron.z + run * door.nz);
+  for (const q of [-0.42, 0, 0.42]) {
+    for (let d = 0.01; d <= 4; d += 0.05) {
+      const [a, b] = point(q, d);
+      if (isOnRoad(a, b)) break;
+      assert.equal(land.areaAt(a, b)?.group, 'paving', told([a, b]));
+      if (d < 1.2) assert.ok(Math.abs(land.heightAt(a, b) - y0) < 0.015, told([a, b]));
+    }
+  }
+});
+
+test('the square stays level across the edge of the café seating', () => {
+  // Cross the outside row of tables from the walk. A level slab alone can leave a raised edge underfoot.
+  for (let z = 96; z <= 107; z += 0.5) {
+    for (let x = -19.5; x <= -16; x += 0.25) {
+      assert.equal(land.areaAt(x, z)?.surface, 'setts', told([x, z]));
+      assert.ok(Math.abs(land.heightAt(x, z) - 2.67) < 0.015, told([x, z]));
+    }
+  }
+});
+
+test('the planted walk rises in short and long flights with the panel grid reaching each step', () => {
+  const stairs = ground.flights
+    .filter(({ from: [x, z], isRamp }) => !isRamp && x > -30 && x < -21 && z > 180 && z < 248)
+    .sort((a, b) => a.from[1] - b.from[1]);
+  assert.deepEqual(
+    stairs.map(s => s.steps),
+    [3, 12, 3, 10, 4],
+  );
+  const walk = land.areaAt(-25, 169);
+  for (const {
+    from: [x, z],
+    to: [u, v],
+    steps,
+    width,
+    cheeks,
+    y0,
+    y1,
+  } of stairs) {
+    const tread = Math.hypot(x - u, z - v) / steps;
+    assert.ok(tread > 0.32 && tread < 0.38 && width > 7, told([x, z]));
+    assert.ok(Math.abs((y0 - y1) / steps - 0.155) < 0.005, told([x, z]));
+    assert.equal(cheeks.rise, 0.6);
+    for (const [a, b, h] of [
+      [x, z + 0.2, y0],
+      [u, v - 0.2, y1],
+    ]) {
+      const area = land.areaAt(a, b);
+      assert.equal(area.surface, 'setts', told([a, b]));
+      assert.equal(area.seed, walk.seed);
+      assert.equal(area.turn, walk.turn);
+      assert.ok(Math.abs(land.heightAt(a, b) - h) < 0.015, told([a, b]));
+    }
+  }
+});
+
+test('the G forecourt stays paved from its eight steps to the avenue without a second stair', () => {
+  const {
+    flight: { width, steps, y0 },
+    point,
+  } = approachAt(120.6, 71.4);
+  assert.equal(steps, 8);
+  assert.equal(width, 9);
+  for (const q of [-0.4, 0, 0.4]) {
+    let y = y0,
+      d = 0.02;
+    for (; d < 5; d += 0.05) {
+      const [a, b] = point(q, d);
+      if (isOnRoad(a, b)) break;
+      const area = land.areaAt(a, b),
+        high = land.heightAt(a, b);
+      assert.ok(!area.stepAt && ['stone', 'granite'].includes(area.surface), told([a, b]));
+      assert.ok(Math.abs(high - y) < 0.007, told([a, b]));
+      y = high;
+    }
+    assert.ok(d > 2.7 && d < 5, `kerb at ${d}`);
+  }
+});
+
+test('the upper corners of both sunken FD entries start on paving', () => {
+  for (const [a, b] of [
+    [34.1, 312.2],
+    [24.1, 328.9],
+  ]) {
+    const {
+      flight: { y0 },
+      point,
+    } = approachAt(a, b);
+    for (const q of [-0.4, 0, 0.4]) {
+      const [px, pz] = point(q, 0.02);
+      assert.ok(['setts', 'granite'].includes(land.surfaceAt(px, pz)), told([px, pz]));
+      assert.ok(Math.abs(land.heightAt(px, pz) - y0) < 0.015, told([px, pz]));
     }
   }
 });

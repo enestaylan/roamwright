@@ -153,10 +153,14 @@ export const shelterPads = (heightAt, verge) => [
   ...STOPS.flatMap(({ shelters, setbacks }) =>
     shelters.flatMap(frame =>
       stopPaving(frame, frame.form, heightAt, {
-        apron: 0.18,
+        rear: 1.5,
+        // Take the slab level from the walk beyond the posts, keeping the narrower frontage on the avenue.
+        sides: 1.5,
+        apron: 0.48,
+        approach: 1.5,
+        ...(setbacks && { paving: AVENUE_WALK, verge, setbacks, apron: 0.18, approach: 1.8 }),
         // At the long stop the pavement rises by two metres. Keep only the bench bay level.
-        ...(shelters.length > 1 ? { ends: [-1.9, -1.9], sides: 2, approach: 2.35, rear: 1.5 } : { sides: 1.5, approach: 1.8 }),
-        ...(setbacks && { paving: AVENUE_WALK, verge, setbacks, rear: 1.5 }),
+        ...(shelters.length > 1 && { ends: [-1.9, -1.9], sides: 2, apron: 0.18, approach: 2.35 }),
       }),
     ),
   ),

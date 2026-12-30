@@ -9,6 +9,7 @@ import { besideWay } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { SAPLINGS } from './center/library-bed.js';
+import { isSwept } from './ground.js';
 import { RESEARCH_PATHS } from './data/map.js';
 import { PRECINCT } from './levels.js';
 import { TERRACE_FITTINGS } from './data/food-terrace.js';
@@ -42,15 +43,22 @@ const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN |
  * @param {{ x: number, z: number }[]} o.standing What stands there already (`things.js`).
  * @param {object[]} o.crossings Where people cross the roads.
  * @param {(x: number, z: number) => boolean} o.isFree Whether a thing may stand there: on grass or earth, outside every house.
+ * @param {(x: number, z: number) => string} o.surfaceAt The laid surface, including ramps beside parking bays.
  * @param {((x: number, z: number) => number) | null} [o.heightAt] The ground's height, metres: nothing then stands over the edge of a terrace.
  * @returns {object[]} Rows for `buildInSquares`.
  */
-export function furniture({ standing, crossings, isFree, heightAt = null }) {
+export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = null }) {
   const { isOnRoad } = roadSheet(),
     bearing = heightAt ? groundBearing({ heightAt }) : row => row,
     isGround = (x, z) => !isOnRoad(x, z) && isFree(x, z),
     onGround = rows => rows.map(row => bearing(row, isGround)).filter(Boolean),
-    lots = LOT_LAMPS.map(({ x, z, way: [wx, wz] }) => ({ ...LOT_LAMP, x, z, ax: wz, az: -wx })),
+    lots = LOT_LAMPS.filter(({ x, z }) => !isSwept(surfaceAt(x, z))).map(({ x, z, way: [wx, wz] }) => ({
+      ...LOT_LAMP,
+      x,
+      z,
+      ax: wz,
+      az: -wx,
+    })),
     stops = OTHER_STOPS.flatMap(at => {
       const spot = besideWay(ROUND_ROADS, at, { back: 3, isOnRoad });
       return spot && isFree(spot.x, spot.z) ? [{ kind: 'stop', pick: 0.5, ...SHELTER, ...spot }] : [];
