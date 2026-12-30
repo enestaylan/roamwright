@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import { createPlacesLaid } from '../motion/visitor/places-laid.js';
 import { createWorldComers, keepWith } from '../motion/visitor/world-comers.js';
 import { createCrowdSystem } from '../rendering/people/crowd-system.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { drawAround } from '../rendering/premises/drawn-around.js';
 import { createWalkInBuilding } from '../rendering/premises/walk-in-building.js';
 import { createWalkInKit } from '../rendering/premises/walk-in-kit.js';
 
@@ -83,4 +85,15 @@ test('of what is let go nobody is left behind sitting, and more things than have
   assert.ok(slots[0] && slots.at(-1) === null);
   places.free(slots[0]);
   assert.ok(places.slot());
+});
+
+test('while all workers are busy the page lays the chairs round a house itself', { timeout: 20000 }, async () => {
+  const building = readBuilding(DINER),
+    material = new THREE.MeshBasicMaterial(),
+    kit = { outside: material, clear: material, inside: new Proxy({}, { get: () => material }), furnisher: () => new Promise(() => {}) },
+    around = drawAround({ building, around: DINER.around, kit, matrix: new THREE.Matrix4(), yieldFrame: turns });
+  let barring = null;
+  await around.stands(solids => (barring = solids));
+  assert.ok(barring.length && around.group.children.length);
+  around.dispose();
 });

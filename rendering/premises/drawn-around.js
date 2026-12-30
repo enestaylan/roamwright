@@ -56,12 +56,26 @@ export function drawAround({ building, around, kit, matrix, list, yieldFrame = n
       return null; // a world whose things are told by functions of its own
     }
   }
-  // By a worker, all of one stuff in one mesh; where none can, here, a little a frame.
+  // Here, a little a frame; null once nobody wants it any more.
+  async function makeHere(isOver) {
+    const furnished = await overTurns(openSteps(open, { list }), yieldFrame, isOver);
+    if (isOver()) return null;
+    const meshes = await overTurns(furnitureMeshes(furnished.fits), yieldFrame, isOver);
+    return isOver() ? null : { solids: furnished.solids, meshes };
+  }
+  // By a worker, all of one stuff in one mesh. On a slow device all of them may be seconds deep in work they began before: people wait for these
+  // things, so the page then begins as well, and what is ready first is taken.
   async function make() {
-    const made = furnisher && !list ? await asked() : null;
-    if (made || isGone) return made;
-    const { fits, solids: barring } = await overTurns(openSteps(open, { list }), yieldFrame, () => isGone);
-    return isGone ? null : { solids: barring, meshes: await overTurns(furnitureMeshes(fits), yieldFrame, () => isGone) };
+    if (!furnisher || list) return makeHere(() => isGone);
+    let hasCome = false;
+    const answer = asked().then(made => {
+        hasCome = !!made;
+        return made;
+      }),
+      soon = await Promise.race([answer, new Promise(resolve => setTimeout(resolve, PATIENCE, 'nobody'))]);
+    if (isGone) return null;
+    if (soon && soon !== 'nobody') return soon;
+    return (await makeHere(() => isGone || hasCome)) ?? (isGone ? null : answer);
   }
   async function bring(made, waiting = place) {
     if (isGone || !made?.meshes) return;
@@ -99,7 +113,8 @@ export function drawAround({ building, around, kit, matrix, list, yieldFrame = n
   };
 }
 
-const SPAN = 4; // milliseconds a turn of a frame
+const SPAN = 4, // milliseconds a turn of a frame
+  PATIENCE = 250; // milliseconds for which a worker is waited for alone
 
 async function overTurns(steps, yieldFrame, isGone) {
   let step = steps.next(),
