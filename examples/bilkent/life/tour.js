@@ -11,7 +11,7 @@ const WITHIN = [-60, 4, 16, 150]; // the ground between its stops, `[x0, z0, x1,
 /**
  * @param {number} hour The hour the page begins at.
  * @param {(x: number, z: number) => number} landAt @param {object[]} flights @param {object[]} standing As for `campusOutdoors`.
- * @param {?object} free The ground before the opening view, kept free for its first half minute (kept-free.js).
+ * @param {object | null} free The opening view kept clear by the world.
  * @returns {object} One of the movers of a world's people, drawn up to 160 m past them.
  */
 export const campusTour = (hour, landAt, flights, standing, free) => ({

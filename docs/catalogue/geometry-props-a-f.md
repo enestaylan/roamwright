@@ -854,6 +854,19 @@ const { long, at } = archLine(shape), crown = at(long / 2, 0.6, 0); // [x, y, z]
 
 **Gives back:** How long it is, and the place `s` metres along it, `out` metres outside the line and `depth` towards +z.
 
+## An escape stair of steel on the back or the gable of a house of today
+
+`fireStair` of `geometry/props/fire-stair.js` ([Parts](part.md)). A stair of steel on the outside of a house, by which its floors are left when it burns: flights to and fro between landings, each landing at a floor's height before its door, in a cage of four posts with rails; or, where there is only a slot in the wall for it, one that winds round a post.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { fireStair, spiralFireStair } from 'roamwright/geometry/props/fire-stair.js';
+
+fireStair(new GeometryBuilder(), { floors: 5, each: 2.9, color: 0xa8322c }); // five floors, painted red
+fireStair(new GeometryBuilder(), { floors: 3, each: 3.2, wide: 5, barred: true }); // with upright bars from top to foot
+spiralFireStair(new GeometryBuilder(), { floors: 4, each: 2.9, wide: 2 }); // in a slot two metres broad
+```
+
 ## An exhibition, a museum or a showroom: plinths, glass cases, screens, framed pictures and the lamps on them
 
 `plinth` of `geometry/props/exhibit-parts.js` ([Parts](part.md)). What an exhibition is hung on and stands on: a plinth, a glass case over it, a screen on feet with pictures on both sides, a frame round a picture, a rail under the ceiling with lamps that point where they are told.

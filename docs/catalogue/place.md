@@ -490,6 +490,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `roundWalls` of `geometry/rooms/room-round.js`: [its smallest example](geometry-rooms.md#a-round-room-a-towers-chamber-a-cave-a-well-house).
 
+## A row of houses with staggered windows and stepped approaches
+
+`steppedHouses` of `geometry/premises/stepped-houses.js`: [its smallest example](geometry-premises.md#a-row-of-houses-with-staggered-windows-and-stepped-approaches).
+
 ## A running herd's look, shared by several herds
 
 `bindRunLook` of `rendering/animals/herd-run-poses.js`: [its smallest example](rendering-animals.md#a-running-herds-look-shared-by-several-herds).
@@ -1077,6 +1081,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Ground many kilometres wide, fine underfoot and coarse far off
 
 `terrainChunks` of `geometry/land/terrain-chunks.js`: [its smallest example](geometry-land-s-z.md#ground-many-kilometres-wide-fine-underfoot-and-coarse-far-off).
+
+## Groves, individual trees, clipped hedges and mixed planting along building walls
+
+`plantedBeds` of `geometry/land/planted-beds.js`: [its smallest example](geometry-land-m-r.md#groves-individual-trees-clipped-hedges-and-mixed-planting-along-building-walls).
 
 ## Gulls over a harbour or crows over a field that come down on the roofs
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { plans } from '../examples/bilkent/buildings.js';
+import { laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { HEADSCARVES, campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { peopleOf } from '../examples/bilkent/life/one-house.js';
@@ -19,7 +19,7 @@ import { STUDENT_LOOKS } from '../geometry/people/looks-students.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 
-const told = campusGround(plans),
+const told = campusGround(laidPlans),
   campus = layCountry(told),
   standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }, told.roads);
 

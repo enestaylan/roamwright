@@ -658,7 +658,8 @@ import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
 
 const game = createCourtGame({ court: { x: 0, z: 0 } }), // one of the `movers` of a world's people
   ball = createGameBall(scene, new MeshStandardMaterial({ vertexColors: true })); // in a house its kit's `inside.cloth`
-onFrame(seconds => ball.follow([game], seconds));
+const movers = [game];
+onFrame(seconds => ball.follow(movers, seconds));
 ```
 
 **Gives back:** `mesh`, `follow`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).

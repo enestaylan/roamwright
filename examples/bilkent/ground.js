@@ -26,7 +26,7 @@ import { TERRACE, west } from './mosque/site.js';
 import { avenueAreas } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
-import { DRY, LAND, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
+import { DRY, LAND, SOUTH_FIELD, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT, WORKS_GROUND } from './data/dry-ground.js';
 import {
   BEDS,
@@ -46,6 +46,8 @@ import {
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { RESEARCH } from './data/research.js';
 import { VERGES } from './data/planting.js';
+import { CAFE_CORNER, SOUTH_CORNER } from './dorms/new.js';
+import { LEVEL_HERE, groundsHere } from './dorms/sports-ground.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
 import { CLEARING, LOWER_COVER, LOWER_GRASS, LOWER_WALL } from './around/lower-bank.js';
@@ -195,6 +197,7 @@ const grassOfCampus = () =>
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
     areas: [
       ...dryCover(),
+      { points: SOUTH_FIELD.straw, soft: 18, dry: 0.95, damp: 0, worn: 0, tones: { straw: STEPPE.colour } },
       ...WOODS.map(line => ({
         points: readMapLine(line),
         soft: 2.5,
@@ -339,6 +342,7 @@ export function campusGround(plans) {
       DRY_DITCH,
       ...LEVELS.filter(level => !level.firm).map(({ name, ...level }) => ({ blend: 3, ...level })),
       ...staffGrades(),
+      ...LEVEL_HERE.map(level => ({ blend: 7, ...level })),
       ...greenLevels(),
       ...doors.flat().map(door => placeBefore(door)),
       ...rounds.flatMap(({ grades }) => grades),
@@ -417,6 +421,7 @@ export function campusGround(plans) {
       })),
     beside = kerbSides(laid),
     marked = [...onRoads(crossings()), ...roadMarks(zebras())],
+    sports = groundsHere(),
     ofHouses = rounds.flatMap(({ areas }) => areas),
     isOver = ({ line, points = line }) => points.some(isBeyond),
     // Both grids take the same strips across the north edge, including any stripe that straddles it.
@@ -430,6 +435,7 @@ export function campusGround(plans) {
     grades,
     areas: [
       ...each([...DRY, LAWNS[SLOPE]], { ...STEPPE, covered: true }), // up to the road, whose verge is mown
+      { ...STEPPE, points: SOUTH_FIELD.verge },
       ...WOODS.map(line => ({
         points: readMapLine(line),
         surface: 'grass',
@@ -448,8 +454,11 @@ export function campusGround(plans) {
       ...school.areas,
       ...play.areas,
       ...courts(),
+      ...sports,
       ...aprons,
       ...tennis.areas,
+      { ...SLABS, colour: 0xb9b4aa, points: CAFE_CORNER },
+      { ...SLABS, points: SOUTH_CORNER },
       ...beside.walks,
       ...ways,
       ...staffAreas(),
@@ -497,10 +506,14 @@ export function campusGround(plans) {
       cell: 16,
       fine: 4,
       base: STEPPE,
-      areas: countryAreas(),
+      areas: [
+        ...countryAreas(),
+        // The meadow continues beyond the courts, over the generated patches of farmland.
+        { ...STEPPE, points: SOUTH_FIELD.straw },
+      ],
       ways: [
         { ...ODEON_LAND, points: insetPolygon(FOOTPRINT, -9) ?? FOOTPRINT },
-        ...[...courts(), ...aprons, ...beside.walks, ...ways, ...slabs, ...beside.islands].filter(isOver),
+        ...[...courts(), ...sports, ...aprons, ...beside.walks, ...ways, ...slabs, ...beside.islands].filter(isOver),
         ...walks.filter(pastCampus),
         ...junctions.islands,
         ...centerGrounds.areas,

@@ -5,18 +5,20 @@ import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { closedBody } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { groundOf } from '../examples/bilkent/center/place.js';
 import { centerGrounds } from '../examples/bilkent/center/grounds.js';
 import { PLAIN, RAISED } from '../examples/bilkent/outskirts.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { CAFE_WALK } from '../examples/bilkent/dorms/life.js';
 import { COMPANY } from '../examples/bilkent/graduate-company.js';
-import { campusGround } from '../examples/bilkent/ground.js';
+import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { doorsOut, leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
-import { PAGES } from '../examples/bilkent/pages.js';
+import { addressedPlaces } from '../rendering/world/world-places.js';
 import { addressSlug, createPlaceAddresses } from '../runtime/pages/place-addresses.js';
 import { groups, places, spots, views } from '../examples/bilkent/place.js';
+import { PAGES } from '../examples/bilkent/pages.js';
 import { STATUE } from '../examples/bilkent/square.js';
 import { FLOODS, ROUNDED } from '../examples/bilkent/things.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -24,12 +26,13 @@ import { layGround } from '../geometry/ground/laid-ground.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { FOOTING } from '../geometry/premises/plan-rooms.js';
+import { along, wayThrough } from '../math/plane/ways.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
 import { PLACE_FIELDS } from '../rendering/maps/place-kinds.js';
 import { checkWholeRows } from '../runtime/kinds/check-rows.js';
 
-const groundPlan = campusGround(plans),
+const groundPlan = campusGround(laidPlans),
   campus = layCountry(groundPlan),
   // It stands by files of its own (examples/bilkent/odeon/) in place of a body, and its doors open on the stone those lay.
   OF_ITSELF = 'odeon';
@@ -236,6 +239,54 @@ const circles = Object.entries(COMPANY).map(([name, { with: students }]) => {
   return { name, stand: [[x, z], ...students.map(({ at: [aside, on] }) => [x + aside * cos + on * sin, z - aside * sin + on * cos])] };
 });
 
+test('the walk past the planters of Çatı stays on paving round the corner of 81', () => {
+  const walk = wayThrough(readMapLine(CAFE_WALK.line));
+  // Keep the whole path off the gutter where the taxi pulls in between the crossing and the terrace.
+  const samples = Math.ceil(walk.length / 0.25);
+  for (const [x, z] of [
+    ...Array.from({ length: samples + 1 }, (_, i) => {
+      const { x, z } = along(walk, (i / samples) * walk.length, {});
+      return [x, z];
+    }),
+    [-194, 615.5],
+    [-189, 616],
+    [-182, 617],
+    [-180, 611],
+    [-180, 604],
+    [-179, 599],
+    [-181, 628.3],
+    [-180, 628.25],
+    [-179, 629.7],
+  ]) {
+    // The narrow footway along the east wall and the road below its kerb both have asphalt.
+    const { surface, group } = campus.areaAt(x, z) ?? {};
+    assert.ok(
+      ['flags', 'setts', 'granite', 'concrete'].includes(surface) || (surface === 'asphalt' && group === 'paving'),
+      `${surface} (${group}) at ${x},${z}`,
+    );
+  }
+  for (const [x, z, across] of [
+    [-205, 620, 1],
+    [-175.6, 629.9, 0],
+  ]) {
+    const zebra = crossings().find(row => Math.hypot(row.x - x, row.z - z) < 0.45);
+    assert.ok(zebra && Math.abs(zebra.over[across]) > 0.95, `a crossing at ${x},${z}`);
+  }
+});
+
+test('the grass below the courts dries to the colour of the adjoining field', () => {
+  const { x0, z1 } = groundPlan.rect;
+  function atEdge(x, z, dx, dz) {
+    const outside = campus.areaAt(x + dx, z + dz) ?? groundPlan.round.base;
+    assert.ok(campus.areaAt(x - dx, z - dz)?.covered, `no cover at ${x},${z}`);
+    const [r, g, b] = groundPlan.cover.colorAt(x - dx, z - dz, []);
+    assert.equal(outside.surface, 'grass');
+    assert.equal((r << 16) | (g << 8) | b, outside.colour, `a colour seam at ${x},${z}`);
+  }
+  for (const x of [-530, -480, -425, -355, -300]) atEdge(x, z1, 0, 1);
+  for (const z of [520, 640, 712]) atEdge(x0, z, -1, 0);
+});
+
 test('the graduate and his students stand on paving, both feet, wherever he is met', () => {
   const off = [];
   for (const { name, stand } of circles)
@@ -379,4 +430,11 @@ test('every closed body is a building that can be read, on its own outline', () 
       [first] = readMapLine(house.line);
     assert.ok(outline.length > 2 && Math.hypot(outline[0][0] + at[0] - first[0], outline[0][1] + at[1] - first[1]) < 400, house.name);
   }
+});
+
+test('every new residence has its own address as well as the view of the dormitories', () => {
+  const addresses = createPlaceAddresses(addressedPlaces({ places, search: { entries: groups } }));
+  for (const number of [69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 81, 82])
+    assert.equal(addresses.find(`location/dormitory-${number}`)?.name, `${number}. Yurt`);
+  assert.equal(addresses.find('location/dormitories')?.name, views.find(view => view.name === 'dormitories').place);
 });

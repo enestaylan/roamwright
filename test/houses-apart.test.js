@@ -12,6 +12,17 @@ const OUTLINE = [[0, 0], [0, 8], [8, 8], [8, 0]], // prettier-ignore
   house = (name, at, high, more) => ({ name, at, outline: OUTLINE, storeys: Array.from({ length: high }, (_, i) => storey(i)), ...more }),
   ROOFS = {
     pitched: { roof: { kind: 'pitched', eaves: 0.7, gutter: true } },
+    'two-part pitched': {
+      roof: {
+        kind: 'pitched',
+        eave: 0.7,
+        gutter: true,
+        parts: [
+          [[0, 0], [0, 4], [8, 4], [8, 0]],
+          [[0, 4], [0, 8], [8, 8], [8, 4]],
+        ], // prettier-ignore
+      },
+    },
     flat: { front: { crown: { kind: 'eave', high: 0.4, out: 0.6 } } },
   },
   strangers = plans => strangersInRooms(plans.map(plan => readBuilding(plan))).map(({ of, house }) => `${of} in ${house}`);

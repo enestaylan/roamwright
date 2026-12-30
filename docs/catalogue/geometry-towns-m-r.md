@@ -699,6 +699,21 @@ roundTower(into, { aside: 9, pair: true, wide: 5, high: 9, loops: 6 });
 stairFlight(into, { ahead: -9, long: 6, rise: 3, wide: 4, cheek: 0.5 }); // up to its back
 ```
 
+## A white tent hall over courts, an ice rink or a store
+
+`buildMembraneHall` of `geometry/towns/membrane-hall.js` ([Wholes](whole.md)). A hall of white cloth stretched over arches of steel, as a town puts up over courts for the winter: its arch, its two ends, the seams at its arches, the skirt it is held down by, and a door in an end. As a town's faces. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildMembraneHall } from 'roamwright/geometry/towns/membrane-hall.js';
+
+const faces = new CityFaces();
+const { solids } = buildMembraneHall(faces, { x: 0, z: 0, wide: 36, long: 38, high: 9 });
+buildMembraneHall(faces, { x: 60, z: 0, turn: Math.PI / 2, wide: 18, long: 36, high: 8, bays: 6, cloth: 0xc9d6dc });
+```
+
+**Gives back:** What one cannot walk through. **Shown by:** [bilkent/dorms/sports-ground.js](../../examples/bilkent/dorms/sports-ground.js).
+
 ## A windmill or a watermill
 
 `tellMills` of `geometry/towns/mill-kinds.js` ([Wholes](whole.md)). Mills: a tower whose sails the wind turns, and a house over a stream whose wheel the water does. The house kit does not know them by itself, so that a page which stands none does not load them: a world tells the ones it wants, and names them in a house's `form` from then on. Worker-safe.

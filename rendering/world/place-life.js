@@ -33,8 +33,8 @@ const POSTS_SEEN = 160, // metres past those who work at which they are drawn
  * @param {number} [o.hour=12] The hour the page begins at.
  * @param {object} o.crowds How they are dressed: the options of `dressedPeople`, and `clothes`, the colours of their clothes.
  * @param {(groundAt: (x: number, z: number) => number, line: object | null) => object[]} [o.outdoors] Who is out of doors: options of `createPlacePeople`, a part of the place each. `line` is what `startLine` gave.
- * @param {(groundAt: (x: number, z: number) => number, hour: number, free: ?object) => object[]} [o.games] Who plays or is led about out of doors, given also what ground is kept free for a while (kept-free.js), or null: movers of their own, as `createTagGame` and `createCourtGame` give them, each with
- *   `seen`, metres past them to which they are drawn.
+ * @param {(groundAt: (x: number, z: number) => number, hour: number, free: ?ReturnType<typeof import('../../motion/towns/kept-free.js').keepFree>) => object[]} [o.games] Who plays out of doors: movers of their own, as `createTagGame` and `createCourtGame` give them, each with
+ *   `seen`, metres past them to which they are drawn. Pass `free` to a guided group so it leaves the opening view clear.
  * @param {import('../../motion/towns/house-people.js').HouseWithPeople[]} [o.houses=[]] The houses with people in them and behind their counters; the world's worker does `houseJobs` of them.
  * @param {{ posts: object[], seed?: number, seen?: number }[]} [o.posts=[]] Who works out of doors (`createPosts`), and metres past them to which they are drawn: 160, unless given.
  * @param {object[]} [o.beasts=[]] Cats, dogs and other beasts: `beasts` of a world's people.
