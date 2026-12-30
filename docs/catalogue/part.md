@@ -1354,6 +1354,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `inTurn` of `runtime/loading/in-turn.js`: [its smallest example](runtime-loading.md#a-land-or-a-place-raised-in-a-fixed-order-part-of-it-by-workers).
 
+## A land out to the horizon in one draw
+
+`paintedLand` of `rendering/land/painted-land.js`: [its smallest example](rendering-land.md#a-land-out-to-the-horizon-in-one-draw).
+
 ## A land's ground baked on every core
 
 `createLandBake` of `runtime/workers/land-bake.js`: [its smallest example](runtime-workers.md#a-lands-ground-baked-on-every-core).
@@ -2986,6 +2990,14 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `layBicycle` of `geometry/towns/parked-cycles.js`: [its smallest example](geometry-towns-m-r.md#bicycles-in-their-stands-electric-scooters-left-on-a-pavement).
 
+## Bicycles, market carts or hydrants that are fine near by and cost little from afar
+
+`nearFarMesh` of `rendering/towns/near-far-mesh.js`: [its smallest example](rendering-towns.md#bicycles-market-carts-or-hydrants-that-are-fine-near-by-and-cost-little-from-afar).
+
+## Bicycles, stands, carts and cabinets that stand on a slope without a foot in the air
+
+`feetOnGround` of `geometry/towns/feet-on-ground.js`: [its smallest example](geometry-towns-a-f.md#bicycles-stands-carts-and-cabinets-that-stand-on-a-slope-without-a-foot-in-the-air).
+
 ## Birds that sit in the crown of a tree
 
 `crownRoosts` of `geometry/plants/crown-roosts.js`: [its smallest example](geometry-plants.md#birds-that-sit-in-the-crown-of-a-tree).
@@ -3169,6 +3181,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Dice or coins cast, that must fall as told
 
 `createThrownThings` of `rendering/props/thrown-things.js`: [its smallest example](rendering-props.md#dice-or-coins-cast-that-must-fall-as-told).
+
+## Distant trees drawn together from one atlas
+
+`createTreeImpostorBatch` of `rendering/batches/tree-impostor.js`: [its smallest example](rendering-batches.md#distant-trees-drawn-together-from-one-atlas).
 
 ## Doors one can enter by, told from the others by light
 
@@ -3745,6 +3761,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## People of one crowd who differ in hair, hood or pelt without a body for each
 
 `looksOf` of `geometry/people/crowd-either.js`: [its smallest example](geometry-people-a-f.md#people-of-one-crowd-who-differ-in-hair-hood-or-pelt-without-a-body-for-each).
+
+## People on the pavements of a real map's roads, and over them where they are crossed
+
+`roadsideWays` of `motion/towns/roadside-ways.js`: [its smallest example](motion-towns.md#people-on-the-pavements-of-a-real-maps-roads-and-over-them-where-they-are-crossed).
 
 ## People round a fire who talk with one another, without a crowd or a film
 
@@ -4465,6 +4485,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The land made to come up to every door of a house, and paths that begin at its steps
 
 `doorsOut` of `geometry/premises/doors-out.js`: [its smallest example](geometry-premises.md#the-land-made-to-come-up-to-every-door-of-a-house-and-paths-that-begin-at-its-steps).
+
+## The land round a finer one, one mesh to the horizon without a seam between coarse and fine
+
+`ringLand` of `geometry/land/ring-land.js`: [its smallest example](geometry-land-m-r.md#the-land-round-a-finer-one-one-mesh-to-the-horizon-without-a-seam-between-coarse-and-fine).
 
 ## The largest box in a room of any outline, and its bays
 

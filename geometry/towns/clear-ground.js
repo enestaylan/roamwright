@@ -19,7 +19,7 @@
 import { cellKey } from '../../math/plane/cell-key.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 
-const SQUARE = 24; // metres a side of the squares streets and houses are looked up by
+const FILED = 50; // metres, the side of a square
 
 // Metres from a place to the stretch between two others.
 function awayFrom(x, z, [ax, az], [bx, bz]) {
@@ -37,38 +37,32 @@ function awayFrom(x, z, [ax, az], [bx, bz]) {
  * @returns {(x: number, z: number) => boolean} Whether a place is clear.
  */
 export function clearGround({ roads = [], houses = [], verge = 4, apart = 6 }) {
-  const boxOf = (points, out) => {
-      const [xs, zs] = [0, 1].map(axis => points.map(point => point[axis]));
-      return [Math.min(...xs) - out, Math.max(...xs) + out, Math.min(...zs) - out, Math.max(...zs) + out];
-    },
-    stretches = roads.flatMap(({ width, line }) =>
-      line.slice(1).map((to, i) => ({ from: line[i], to, wide: width / 2 + verge, box: boxOf([line[i], to], width / 2 + verge) })),
-    ),
-    outlines = houses.map(({ footprint }) => ({ footprint, box: boxOf(footprint, apart) })),
-    squares = new Map(), // what reaches into each, found as it is first asked for
-    reaching = (rows, x, z) => rows.filter(({ box: [x0, x1, z0, z1] }) => x1 >= x && x0 <= x + SQUARE && z1 >= z && z0 <= z + SQUARE);
-  function near(x, z) {
-    const [column, row] = [Math.floor(x / SQUARE), Math.floor(z / SQUARE)],
-      key = cellKey(column, row);
-    let square = squares.get(key);
-    if (!square) {
-      square = [stretches, outlines].map(rows => reaching(rows, column * SQUARE, row * SQUARE));
-      squares.set(key, square);
-    }
-    return square;
+  // both are filed by squares of the land, so that a place asks only what lies about its own, however large the town
+  const squares = new Map(),
+    none = { stretches: [], outlines: [] };
+  function file(list, points, wide, item) {
+    const [i0, i1, j0, j1] = [0, 1].flatMap(axis => {
+      const at = points.map(point => point[axis]);
+      return [Math.floor((Math.min(...at) - wide) / FILED), Math.floor((Math.max(...at) + wide) / FILED)];
+    });
+    for (let i = i0; i <= i1; i++)
+      for (let j = j0; j <= j1; j++) {
+        const key = cellKey(i, j);
+        if (!squares.has(key)) squares.set(key, { stretches: [], outlines: [] });
+        squares.get(key)[list].push(item);
+      }
   }
+  for (const { width, line } of roads)
+    line.slice(1).forEach((to, i) => file('stretches', [line[i], to], width / 2 + verge, { from: line[i], to, wide: width / 2 + verge }));
+  for (const { footprint } of houses) file('outlines', footprint, apart, footprint);
   return (x, z) => {
-    const [ways, walls] = near(x, z);
+    const { stretches, outlines } = squares.get(cellKey(Math.floor(x / FILED), Math.floor(z / FILED))) ?? none;
     return (
-      !ways.some(({ from, to, wide }) => awayFrom(x, z, from, to) < wide) &&
-      !walls.some(
-        ({ footprint, box: [x0, x1, z0, z1] }) =>
-          x > x0 &&
-          x < x1 &&
-          z > z0 &&
-          z < z1 &&
-          (insidePolygon(footprint, x, z) ||
-            footprint.some((from, i) => awayFrom(x, z, from, footprint[(i + 1) % footprint.length]) < apart)),
+      !stretches.some(({ from, to, wide }) => awayFrom(x, z, from, to) < wide) &&
+      !outlines.some(
+        footprint =>
+          insidePolygon(footprint, x, z) ||
+          footprint.some((from, i) => awayFrom(x, z, from, footprint[(i + 1) % footprint.length]) < apart),
       )
     );
   };
