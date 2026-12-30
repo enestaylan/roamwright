@@ -213,6 +213,14 @@ HANDS.leaf = {
     ...{ right: { place: [0.12, 0.785, 0.46], held: 'flat' }, looksAt: [0, 0.77, 0.53] },
   },
 };
+// One hand braces the barrel while the other rolls its dials.
+HANDS.unlock = {
+  bend: {
+    left: { place: [0.066, 0.839, 0.42], held: 'over', grasp: 'shaft' },
+    right: { place: [0.021, 0.854, 0.416], held: 'over', grasp: 'shaft' },
+    looksAt: [0, 0.834, 0.42],
+  },
+};
 HANDS.point = {
   lean: {
     ...{ left: null, right: null, reach: { trunk: [0.02, 1.2, 0.45], held: 'facing' } },

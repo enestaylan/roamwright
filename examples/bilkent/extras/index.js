@@ -4,6 +4,7 @@
  */
 import { planClubStand } from 'roamwright/geometry/towns/club-stand.js';
 import { roundPlacesOf } from 'roamwright/geometry/towns/fitting-room.js';
+import { atCycleLock } from 'roamwright/geometry/towns/parked-cycles.js';
 import { atCart } from 'roamwright/geometry/towns/who-waits.js';
 import { CARTS, CLUB_STANDS, ROWS } from './where.js';
 
@@ -32,8 +33,7 @@ export const EXTRA_POSTS = [
 ]; // prettier-ignore
 
 const isIn = ([x0, z0, x1, z1], { x, z }) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
-  spotsOf = places => places.map(({ x, z, turn, yaw = turn }) => ({ x, z, yaw })),
-  ownBicycles = EXTRA_ROWS.filter(({ kind }) => kind === 'bicycles').slice(0, 2);
+  spotsOf = places => places.map(({ x, z, turn, yaw = turn }) => ({ x, z, yaw }));
 
 const STAYS = [
   ...kept.flatMap(({ keepers, visitors }) => [
@@ -43,10 +43,9 @@ const STAYS = [
   ]),
   ...sold.map(([, ...buyers]) => ({ spots: spotsOf(buyers), rest: 'wait', at: { eat: 2, '': 3 }, minutes: [1.5, 4], busy: 16, hours: BY_DAY })),
   // at the end of a row of hoops, over the lock of one's own
-  ...ownBicycles.map(({ x, z, ax, az, count, turn }) => {
-    const [along, out] = [count * 0.425 + 0.35, 0.55];
-    return { spots: [{ x: x + ax * along - az * out, z: z + az * along + ax * out, yaw: turn - 2.2 }], rest: 'wait', at: { type: 1 }, minutes: [0.7, 1.6], busy: 6, hours: BY_DAY };
-  }),
+  ...EXTRA_ROWS.filter(row => row.kind === 'bicycles' && row.lock).map(row => ({
+    spots: [atCycleLock(row)], rest: 'bend', at: { unlock: 1 }, minutes: [0.3, 0.8], busy: 180, hours: BY_DAY,
+  })),
 ]; // prettier-ignore
 
 /** The stays at these within a part of the campus, `[x0, z0, x1, z1]`, for `createPlacePeople`. */
