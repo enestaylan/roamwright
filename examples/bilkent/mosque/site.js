@@ -26,10 +26,19 @@ export const acrossBeds = -Math.PI / 4,
 
 const FOOT = 20,
   CLIMB = 0.04; // the rise of the bank above the gallery is estimated
-/** How high a seat or lamp stands over the hall floor, by distance up the path. */
+/**
+ * @param {number} up Metres up the path from the gallery.
+ * @returns {number} Height of the foot of a seat or lamp above the hall floor in metres.
+ */
 export const rise = up => Math.max(0, up - FOOT) * CLIMB;
 
-/** The rising lawn. The little page turns it about zero and the campus about the hall. */
+/**
+ * The rising lawn on the building page and on campus.
+ * @param {object} o
+ * @param {number} o.FLOOR Hall floor height in metres.
+ * @param {Function} [o.put=turnedAbout(0, 0, SITE.turn)] From plan metres to world metres, turned about the origin on the building page.
+ * @returns {object} The grass and its grade for the ground. The trees stand separately.
+ */
 export function grounds({ FLOOR, put = turnedAbout(0, 0, SITE.turn) }) {
   const at = (along, up) => put(...garden(along, up)),
     points = [at(-12, 6), at(-19, 45), at(-18, 79), at(-8, 94), at(26, 95), at(30, 67), at(25, 24), at(7, 6)],
