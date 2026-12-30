@@ -186,7 +186,7 @@ faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pi
 
 **Shown by:** [bilkent/center/library-bed.js](../../examples/bilkent/center/library-bed.js), [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js).
 
-**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `veneer`, `travertine`, `tactile`, `seamed`, `gutter`.
+**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `cladding`, `veneer`, `travertine`, `tactile`, `seamed`, `gutter`.
 
 **In `GRASS_LITTER`:** `leaves`, `needles`.
 

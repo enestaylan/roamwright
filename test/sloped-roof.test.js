@@ -10,7 +10,15 @@ import { dressRoom } from '../geometry/premises/room-dressing.js';
 import { ceilingParts, lampPlaces } from '../geometry/premises/room-ceiling.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { createRoomSight } from '../geometry/premises/room-sight.js';
-import { overSlopes, readSlopes, roofHeight, roundOpening, roundSlopes } from '../geometry/premises/sloped-roof.js';
+import {
+  buildSlopes,
+  overSlopes,
+  raisedWalls,
+  readSlopes,
+  roofHeight,
+  roundOpening,
+  roundSlopes,
+} from '../geometry/premises/sloped-roof.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const OPENING = [[-1, -1], [-1, 1], [1, 1], [1, -1]], // prettier-ignore
@@ -147,4 +155,56 @@ test('it stops whoever flies and bears whoever lands', () => {
   assert.ok(Math.abs(top(0, 4.6) - 3.2) < 0.3, `${top(0, 4.6)}`);
   assert.ok(Math.abs(top(0, 2) - 4.5) < 0.3, `${top(0, 2)}`);
   assert.ok(top(0.2, 0.1) > 5);
+});
+
+test('slopes that fall inward to a court have walls up to their high eaves, seams of sheet and no parapet', () => {
+  const eaves = [[-10.1, -8.1], [-10.1, 8.1], [10.1, 8.1], [10.1, -8.1]], // prettier-ignore
+    court = [[-3, -2], [-3, 2], [3, 2], [3, -2]], // prettier-ignore
+    slopes = eaves.map(([ax, az], i) => {
+      const [[bx, bz], [cx, cz], [dx, dz]] = [eaves[(i + 1) % 4], court[(i + 1) % 4], court[i]];
+      return [[ax, 7, az], [bx, 7, bz], [cx, 4.4, cz], [dx, 4.4, dz]]; // prettier-ignore
+    }),
+    built = seams => {
+      const building = readBuilding({
+        name: 'Institute',
+        outline: [[-10, -8], [-10, 8], [10, 8], [10, -8]], // prettier-ignore
+        storeys: [
+          {
+            height: 4,
+            rooms: { cut: 'x', at: [-3, 3], parts: [{ name: 'west', doors: [{ at: [-10, 0] }] }, { cut: 'z', at: [-2, 2], parts: [{ name: 'north', doors: ['west', 'east'] }, { name: 'court', sky: true }, { name: 'south', doors: ['west'] }] }, { name: 'east' }] }, // prettier-ignore
+          },
+        ],
+        roof: { kind: 'sloped', slopes, surface: 'metal', colour: 0x85888a, gutter: null, caps: null, thick: 0.25, seams },
+      });
+      return { building, ...buildOutside(building) };
+    },
+    { building, faces } = built(0.5),
+    wall = building.fronts.find(({ from, to }) => from[0] === 10 && to[0] === 10);
+  assert.ok(Math.abs(raisedWalls(building.roof, wall)[0].high - 6.75) < 0.1);
+  // told for the whole front, or for the last storey of it alone, as below a porch that is cut into the house
+  const none = { crown: { kind: 'none' } };
+  assert.deepEqual(raisedWalls(building.roof, { ...wall, words: none, own: undefined }), []);
+  assert.deepEqual(raisedWalls(building.roof, { ...wall, own: [none] }), []);
+  assert.equal(raisedWalls(building.roof, { ...wall, own: [none, {}] }).length, 1);
+  // the wall is closed from its ceiling to its eaves, also at its corners
+  const upper = cornersOf(faces).filter(([x, y]) => Math.abs(x - 10) < 1e-6 && y > 4.01);
+  assert.ok(upper.some(([, y, z]) => y > 6.6 && z < -7.9) && upper.some(([, y, z]) => y > 6.6 && z > 7.9));
+  assert.ok(
+    cornersOf(faces).every(([, y]) => y < 7.1),
+    'nothing over its eaves',
+  );
+  assert.ok(faces.faces > built(undefined).faces.faces + 4 * 20, 'seams');
+  const inWay = buildingSolids(building).filter(({ points, floor }) => !floor && points.some(([x]) => x > 9.9));
+  assert.ok(Math.max(...inWay.map(({ y1 }) => y1)) > 6.6);
+});
+
+test('a slope may be of other stuff than the roof', () => {
+  const points = [[-5, 4, -5], [-5, 4, 5], [5, 4, 5], [5, 4, -5]], // prettier-ignore
+    coloursOf = slope => {
+      const faces = new CityFaces();
+      buildSlopes(faces, { ...readSlopes({ slopes: [slope] }, 'A roof'), surface: 'pantiles', colour: 0xb4694a }, []);
+      return [...faces.parts().paint.slice(0, 3)];
+    };
+  assert.notDeepEqual(coloursOf(points), coloursOf({ points, surface: 'felt', colour: 0x222222 }));
+  assert.deepEqual(coloursOf(points), coloursOf({ points }));
 });

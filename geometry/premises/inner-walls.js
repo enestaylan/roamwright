@@ -6,6 +6,7 @@
  */
 import { lineCrossing } from '../../math/plane/polygon.js';
 import { overlapsOf } from '../../math/plane/shared-edges.js';
+import { wallFrame } from '../builder/city-surface.js';
 
 const FAR_MET = 1, // metres: farther from a corner of the plan two walls' faces do not meet, if they go on the same way
   FAR_POINT = 5; // and if they come back beside each other, in the point of a sharp corner
@@ -135,4 +136,26 @@ function endBetween(walls, { a: start, b: end }, next) {
     end,
     ...(square(wayOn) ? [[end[0] + wayOn[0] * half, end[1] + wayOn[1] * half]] : []),
   ];
+}
+
+/**
+ * The faces of a room's walls that things hang on.
+ *
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {object} room One of its `rooms`.
+ * @returns {{ wall: object, frame: object, offset: number, u0: number, u1: number, holes: object[], isSolid: boolean }[]} Each with its frame, how far along it the room goes (`u0` to
+ *   `u1`), the holes in that stretch, and whether it is a wall at all: not glass, nor open.
+ */
+export function stretchesOf(building, room) {
+  return innerWalls(building, room).flatMap(line =>
+    line.map(({ wall, line: { from, to }, inner, offset, isB }) => {
+      const { frame, length } = wallFrame(to, from, 0),
+        uOf = ([x, z]) => (x - to[0]) * frame.ax + (z - to[1]) * frame.az,
+        [u0, u1] = [uOf(inner[1]), uOf(inner[0])],
+        holes = wall.holes
+          .map(hole => ({ ...hole, ...(isB ? {} : { u0: length - hole.u1, u1: length - hole.u0 }) }))
+          .filter(hole => hole.u1 > u0 + 0.05 && hole.u0 < u1 - 0.05);
+      return { wall, frame, offset, u0, u1, holes, isSolid: wall.kind === 'wall' || wall.kind === 'outer' };
+    }),
+  );
 }

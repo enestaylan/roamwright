@@ -3,6 +3,7 @@ import test from 'node:test';
 import { Matrix4, PerspectiveCamera } from 'three';
 
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { buildOutside } from '../geometry/premises/building-outside.js';
 import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { buildFront } from '../geometry/premises/front-faces.js';
@@ -251,6 +252,21 @@ test('nothing stands on a stair nor before it, and a room has a style of its own
   const plain = fitRoom(building, { ...room, told: { ...room.told, style: undefined } }, floors.get(room.id)),
     coloursOf = ({ builders }) => builders.wood.build().getAttribute('color').array.slice(0, 3).join();
   assert.notEqual(coloursOf(fits[0]), coloursOf(plain.fits[0]));
+});
+
+test('a gallery that is open to a court has a painted room in its open side until its own is there', () => {
+  const [ground, upper] = COURT_HOUSE.storeys,
+    rooms = structuredClone(upper.rooms),
+    openTo = part => (part.name === 'court' ? Object.assign(part, { sides: { reading: 'open' } }) : part.parts?.forEach(openTo));
+  openTo(rooms);
+  const building = readBuilding({ ...COURT_HOUSE, storeys: [ground, { ...upper, rooms }] }),
+    { panes, painted } = buildOutside(building),
+    { cell } = building.rooms.find(({ name }) => name === 'reading'),
+    side = building.walls.find(({ a, side }) => side === 'open' && building.rooms[a].cell === cell);
+  assert.ok(side.length > 2);
+  const pane = panes.find(({ cells, isDoor }) => isDoor && cells.length === 1 && cells[0] === cell),
+    heights = [0, 1, 2, 3].map(i => painted.position[(pane.first * 4 + i) * 3 + 1]);
+  assert.ok(Math.max(...heights) - Math.min(...heights) > 1.5);
 });
 
 test('what a house says of its lamps is added to what lamps are, and they shine', () => {

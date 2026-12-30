@@ -517,7 +517,8 @@ export function layGround({
     buildEdges(faces, box);
     digSides(faces, box);
     for (const { middle, build } of stairs)
-      if (middle.x >= box.x0 && middle.x < box.x1 && middle.z >= box.z0 && middle.z < box.z1) build(faces);
+      if (middle.x >= box.x0 && middle.x < box.x1 && middle.z >= box.z0 && middle.z < box.z1)
+        build(faces, { heightAt: drawnLand, crossings });
     if (skirt) hang(faces, box);
     return faces;
   }
