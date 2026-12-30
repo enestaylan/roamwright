@@ -80,6 +80,8 @@ export const PALE_ASPHALT = 0xb5b0a4;
 
 /** West of the sports hall, facing the traffic to the right. The posts follow the back of the kerb round the bend between the two drives (south-middle/30, 112, 118). */
 export const GUARD_RAIL = {
+  bolts: true,
+  reflector: 0xa72a1c,
   line: readMapLine(
     '-142.5,288 -139,288.2 -135.8,288.95 -132.8,290.45 -130.25,292.72 -128.45,295.45 -127.4,298.9 -126.25,306.4 -124,322.2 -123.22,325.3 -122.02,328.9',
   ),

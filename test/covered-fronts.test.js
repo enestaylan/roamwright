@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { CityFaces } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { plantModels } from '../geometry/plants/plant-models.js';
 import { WALL_COVERS } from '../geometry/plants/wall-cover-kinds.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
@@ -76,6 +76,41 @@ test('a guard rail follows its line over the land, its waves towards the road', 
   assert.ok(Math.max(...over) < 0.85 && Math.max(...over) > 0.7);
   const beam = corners.filter(([x, y, z]) => x < 19 && y - heightAt(x) > 0.5 && z > 0.1);
   assert.ok(beam.length > 100, 'to the right of a line that runs east is south');
-  assert.equal(solids.length, 8, 'one from post to post');
+  assert.equal(solids.length, 31, 'one for each straight section of the beam');
+  for (const [i, { points }] of solids.slice(1).entries()) {
+    assert.deepEqual(points[0], solids[i].points[1]);
+    assert.deepEqual(points[3], solids[i].points[2]);
+  }
   assert.ok(solids.at(-1).y1 > 3.5);
+});
+
+test('a bolted beam carries tapered reflectors towards traffic, including on a short last span', () => {
+  for (const side of [1, -1]) {
+    const line = [
+        [0, 0],
+        [11, 0],
+      ],
+      heightAt = x => x * 0.05,
+      faces = new CityFaces(),
+      plain = new CityFaces(),
+      { solids } = guardRail(faces, { line, heightAt, side, bolts: true });
+    guardRail(plain, { line, heightAt, side, reflector: null });
+    const flags = [];
+    let bolts = 0;
+    for (let i = 0; i < faces.faces; i++) {
+      const [x, y, z, x1, , , x2, , , x3] = faces.position.slice(i * 12, i * 12 + 12);
+      if (faces.kind[i * 16] === SURFACE.paint) {
+        assert.ok(side * z > 0.17 && Math.abs(x1 - x) < Math.abs(x3 - x2));
+        assert.ok(Math.abs(y - heightAt(x) - 0.527) < 0.001);
+        flags.push((x + x1) / 2);
+      } else if (Math.abs(side * z - 0.165) < 0.0001 && Math.abs(side * faces.position[i * 12 + 8] - 0.173) < 0.0001) bolts++;
+    }
+    assert.deepEqual(
+      flags.map(x => Math.round(x * 100)),
+      [200, 950],
+    );
+    assert.equal(bolts, 16);
+    assert.ok(faces.faces > plain.faces + bolts);
+    assert.equal(solids.at(-1).points[1][0], 11);
+  }
 });
