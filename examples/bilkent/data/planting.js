@@ -42,6 +42,8 @@ export const KINDS = {
   },
   redPlum: { park: 'plum' },
   privet: { park: 'privet' }, // grown out by itself, at the ends of the market's terrace
+  // Young, sunlit trees above the bare rock on 1598 (north/32 and around/96).
+  ridgeSpruce: { tree: 'spruce', forms: 1, greens: [0xa79836, 0xafa73b, 0x958e32, 0xaca035, 0xa09b32] },
 };
 /** How far the lowest boughs of each kind reach at size 1, metres. */
 export const BOUGHS = {
@@ -69,7 +71,8 @@ export const LOW = {
   spreadingJuniper: { plant: 'spreadingJuniper', size: 1, room: 0.3 },
   ball: { plant: 'bush', size: 1.2, tones: [[0.09, 0.15, 0.045], [0.11, 0.17, 0.055], [0.08, 0.125, 0.05]] }, // prettier-ignore
   // The yellow-green leaf at the back of the bays on 1598 (around/96).
-  dryBrush: { plant: 'thicket', size: 1.32, tones: [[1, 0.96, 0.42], [0.9, 0.95, 0.52], [1.03, 1.02, 0.36]] }, // prettier-ignore
+  dryBrush: { plant: 'thicket', size: 1.32, tones: [[3.34, 2.8, 1.4], [3.28, 2.71, 1.43], [3.52, 2.88, 1.21]] }, // prettier-ignore
+  dryBramble: { plant: 'bramble', size: 0.9, tones: [[2.79, 2.51, 1.3], [2.67, 2.42, 1.25]] }, // prettier-ignore
   lilac: { plant: 'thicket', size: 1.45 },
   thicket: { plant: 'thicket', size: 1.2 },
   wildHedge: { plant: 'hedge', size: 1.05 },

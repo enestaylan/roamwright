@@ -64,7 +64,7 @@ export const WEST_BANK = {
   seed: 196,
   tracks: [VALLEY_TRACK, ...LEDGES.seams.map(({ line, spread }) => ({ line, width: 2 * spread }))],
   trees: [
-    { points: crest, kinds: { greenCedar: 5, blackPine: 3, spruce: 2 }, apart: 3.4, rows: 1.08, size: [0.31, 0.56], kept: 0.88 },
+    { points: crest, kinds: { ridgeSpruce: 8, blackPine: 1, greenCedar: 1 }, apart: 3.4, rows: 1.08, size: [0.38, 0.65], kept: 0.88 },
     { points: scrub, kinds: { ash: 4, locust: 4, cedar: 1 }, apart: 3.6, size: [0.24, 0.51], kept: 0.85 },
     { points: saplings, kinds: { locust: 5, ash: 3 }, apart: 3.3, rows: 0.96, size: [0.16, 0.31], kept: 0.64 },
   ],
@@ -78,7 +78,7 @@ export const WEST_BANK = {
       line: edge,
       width: 0,
       plants: [
-        { kinds: ['dryBrush', 'bramble', 'dryBrush'], every: 1.76, side: 1, back: 1.46, loose: 0.15, needs: 0.64, size: [0.91, 1.42] },
+        { kinds: ['dryBrush', 'dryBramble', 'dryBrush'], every: 1.76, side: 1, back: 1.46, loose: 0.15, needs: 0.64, size: [0.91, 1.42] },
         { kinds: ['broom', 'dryBrush', 'underwood'], every: 2.1, side: 1, back: 2.5, loose: 0.27, needs: 0.7, size: [0.68, 1.35] },
         { kinds: ['bunchGrass', 'thistle'], every: 1.5, side: 1, back: 1.47, loose: 0.35, needs: 0.26, size: [0.6, 1.1] },
       ],
