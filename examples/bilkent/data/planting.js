@@ -524,8 +524,8 @@ export const MAYFEST_ROW =
 /** Mown all the way out to the kerb beside the Mescit stop. */
 export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 305,88 281,112 250,131 221,145 188,146';
 
-/**
- * Lawns that no tree of the rows and woods stands on, a line round each: before G, between the spruce row and the bend of the road round the Mayfest lawn, and the bank
- * between EE's east front and its car park, where only the few of `BY_EE` stand.
- */
-export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', MAYFEST_LAWN, '174,-352 206,-352 206,-312 174,-312'];
+/** Lawns with no trees: before G and behind the Mayfest shelter. */
+export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', MAYFEST_LAWN];
+
+/** Only the surveyed trees of BY_EE stand between the east front and the car park. */
+export const EE_BANK = '174,-352 206,-352 206,-312 174,-312';

@@ -27,6 +27,7 @@ import { BEDS, LAWNS, PINE_BEND, WOODS } from './data/map.js';
 import {
   BANKS,
   BY_EE,
+  EE_BANK,
   BY_ODEON,
   BY_WALLS,
   DRUM,
@@ -132,6 +133,7 @@ const EYES = views.filter(({ fly }) => !fly).map(({ eye: [x, , z] }) => ({ x, z 
 
 const pineBend = readMapLine(PINE_BEND),
   mayfest = readMapLine(MAYFEST_LAWN),
+  eastBank = readMapLine(EE_BANK),
   treeless = TREELESS.map(readMapLine),
   isTreeless = (x, z) => treeless.some(points => insidePolygon(points, x, z));
 
@@ -279,7 +281,7 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
         size *= 0.8;
       }
       const form = formOf(name, random());
-      if (!isTold && isTreeless(x, z)) return;
+      if (isTreeless(x, z) || (!isTold && insidePolygon(eastBank, x, z))) return;
       if (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z)) return;
       numbers.push(x, 0, z, size, form);
     },
