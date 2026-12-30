@@ -286,6 +286,21 @@ test('the colours between the ribs belong to the inner glass alone', () => {
   assert.throws(() => hall([[0x113763], [0x184987, 0x449acf]]), /dome.panes/);
 });
 
+test('the outer lattice and glass change independently of the stained dome inside', () => {
+  const hall = finish => {
+      const dome = { ...FORMS.mosque.dome, panes: [[0x184987, 0x449acf]], ...finish },
+        building = readBuilding(plan({ ...FORMS.mosque, dome }));
+      return { inside: buildCell(building, building.cells[0]).faces.parts(), outside: buildOutside(building).faces.parts() };
+    },
+    original = hall({});
+  for (const finish of [{ colour: 0x57493a }, { glass: 0x253858 }]) {
+    const changed = hall(finish);
+    assert.deepEqual(changed.inside, original.inside);
+    assert.deepEqual(changed.outside.position, original.outside.position);
+    assert.notDeepEqual(changed.outside.paint, original.outside.paint);
+  }
+});
+
 test('folds on a returning eave stop at its mitres, with a strip of light in front of the facing', () => {
   const line = [
       [0, 0],

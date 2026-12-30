@@ -6,6 +6,7 @@ import { plans } from '../examples/bilkent/buildings.js';
 import mosque, { around, trees } from '../examples/bilkent/buildings/mosque.js';
 import { campusGround, isSoil } from '../examples/bilkent/ground.js';
 import { IN_MOSQUE } from '../examples/bilkent/life/mosque.js';
+import { COURT } from '../examples/bilkent/mosque/court.js';
 import { gardens } from '../examples/bilkent/mosque/gardens.js';
 import { garden, onMap, rise, SITE } from '../examples/bilkent/mosque/site.js';
 import { standingOn } from '../examples/bilkent/standing.js';
@@ -66,6 +67,19 @@ test('one ash in each court planter and all the garden trees clear of paving', (
       if (at(...onMap(x, z)) !== 1 || (kind !== 'ash' && !isSoil(paving(x, z)))) faults.push([kind, x, z, paving(x, z)]);
     }
   assert.deepEqual(faults, []);
+});
+
+test('the gate and both tiers of court piers share light grey concrete before the sky lights them', () => {
+  const north = Math.min(...mosque.outline.map(([, z]) => z)),
+    gate = around.walls.find(wall => wall.openings && wall.line[0][1] < north),
+    upper = mosque.fronts.find(front => front.near[1] === COURT.north && front.storeys.includes(1)).wall,
+    colour = mosque.style.rail.courtColour,
+    channels = [colour >> 16, (colour >> 8) & 255, colour & 255];
+  assert.ok(Math.min(...channels) >= 192 && Math.max(...channels) - Math.min(...channels) <= 6);
+  for (const face of [gate, upper, ...around.colonnades]) {
+    assert.equal(face.surface, 'concrete');
+    assert.equal(face.colour, colour);
+  }
 });
 
 test('every group crosses between the court beds and straight through the splayed main door', () => {
