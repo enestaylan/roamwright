@@ -22,7 +22,7 @@ import { avenueAreas } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { DRY, LAND, countryAreas, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT } from './data/dry-ground.js';
-import { BEDS, COMMITTEE_PARK, LAWNS, MARKET_PARK, PARKING, POINTS, SPORTS_HALL_PARK, WALLS, WOODS } from './data/map.js';
+import { BEDS, COMMITTEE_PARK, LAWNS, MARKET_PARK, PARKING, PINE_BEND, POINTS, SPORTS_HALL_PARK, WALLS, WOODS } from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
@@ -126,7 +126,6 @@ const isBy = (line, [x, z], reach) =>
 const CELL = 2; // metres between the points at which the land's height is held
 const fromSquare = line => Math.hypot(line[line.length >> 1][0] + 30, line[line.length >> 1][1] - 60); // metres from the middle of the campus to that of a line
 // Inside the bend between 1609 and 1610 the pines stand over pale needles, with only a little rough grass at the verge.
-const pineBend = WOODS.find(line => insidePolygon(readMapLine(line), 55, -420));
 const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
@@ -136,7 +135,7 @@ const grassOfCampus = () =>
         points: readMapLine(line),
         soft: 2.5,
         damp: 0.05,
-        ...(line === pineBend ? { dry: 0.95, worn: 0.39, tones: { straw: 0xb89f80, earth: 0x998268 } } : { dry: 0.62, worn: 0.3 }),
+        ...(line === PINE_BEND ? { dry: 0.95, worn: 0.39, tones: { straw: 0xb89f80, earth: 0x998268 } } : { dry: 0.62, worn: 0.3 }),
       })),
       // The verge is worn to earth under the ash trees behind the uphill stop.
       { x: 5, z: -224, radius: 8, soft: 4, dry: 0.94, damp: 0.02, worn: 0.8 },
@@ -289,7 +288,7 @@ export function campusGround(plans) {
         surface: 'grass',
         colour: 0x606646,
         wear: 0.55,
-        ...(line === pineBend ? { seed: GRASS_LITTER.needles, covered: true } : { seed: GRASS_LITTER.leaves }),
+        ...(line === PINE_BEND ? { seed: GRASS_LITTER.needles, covered: true } : { seed: GRASS_LITTER.leaves }),
       })),
       ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
       ...DRY_GROUND.map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
