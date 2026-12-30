@@ -1,7 +1,8 @@
 // Every car park of the campus has bays and cars in them, a quarter to a half: none is empty, none is full.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PARKING, RIDGE_ROWS } from '../examples/bilkent/data/map.js';
+import { LOWER_PARK, PARKING, RIDGE_ROWS } from '../examples/bilkent/data/map.js';
+import { furniture } from '../examples/bilkent/furnished.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { BAYS, FREE_BAYS, onRoads, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
@@ -52,5 +53,31 @@ test('the bays below the ridge face both banks and leave the lanes and hatching 
       for (const [i, corner] of points.entries())
         assert.ok(!stretchCrossing(line[0], line[1], points.at(i - 1), corner), `stripe under car at ${corner}`);
     }
+  }
+});
+
+test('the return lane on 1598 faces a raised island with two masts and clear turns', () => {
+  const bays = FREE_BAYS.filter(({ lot }) => PARKING[lot] === LOWER_PARK),
+    lot = readMapLine(LOWER_PARK),
+    island = onRoads([]).find(area => area.surface === 'flags' && area.points?.every(point => insidePolygon(lot, ...point))),
+    masts = furniture({ standing: [], crossings: [], isFree: () => true }).filter(
+      ({ kind, arms, x, z }) => kind === 'roadLamp' && arms === 2 && insidePolygon(lot, x, z),
+    );
+  assert.ok(island?.edge && island.rise === 0);
+  assert.equal(masts.length, 2);
+  for (const { x, z } of masts) assert.ok(insidePolygon(island.points, x, z));
+  const [a, b] = masts,
+    road = ROUND_ROADS.find(({ line }) => lineDistance(line, a.x, a.z) < 5 && lineDistance(line, b.x, b.z) < 5);
+  for (const [x, z] of island.points) assert.ok(lineDistance(road.line, x, z) > road.width / 2);
+  assert.ok(bays.length >= 20);
+  for (const side of [-1, 1]) assert.ok(bays.some(({ x, z }) => side * ((z - a.z) * a.ax - (x - a.x) * a.az) > 2));
+  for (const { x, z, way } of bays) {
+    assert.ok(way[1] < 0 && !insidePolygon(island.points, x, z));
+    assert.ok(lineDistance(road.line, x, z) > 5);
+  }
+  const cars = carsInBays(bays, { heightAt: () => 0, seed: 5, taken: PARKED_SHARE });
+  assert.ok(cars.length >= bays.length / 4 && cars.length <= bays.length / 2);
+  for (const { points } of solidsOfCars(cars)) {
+    for (const point of points) assert.ok(roadSheet().isOnRoad(...point) && !insidePolygon(island.points, ...point));
   }
 });

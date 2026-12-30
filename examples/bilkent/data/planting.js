@@ -570,8 +570,14 @@ export const MAYFEST_ROW =
 /** Mown all the way out to the kerb beside the Mescit stop. */
 export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 305,88 281,112 250,131 221,145 188,146';
 
-/** Lawns with no trees: before G and behind the Mayfest shelter. */
-export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', MAYFEST_LAWN];
+// The trees above the return lane stop short of the dusty point between the two rows (around/44, 94).
+const RIDGE_TIP = '222.9,-158.1 230.6,-158.6 233.8,-153 227.1,-148.2';
+
+/** Open grass without beds or trees. */
+export const OPEN_GRASS = [MAYFEST_LAWN, RIDGE_TIP];
+
+/** The lawn before G also has no trees. */
+export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', ...OPEN_GRASS];
 
 /** Only the surveyed trees of BY_EE stand between the east front and the car park. */
 export const EAST_BANK = '174,-352 206,-352 206,-312 174,-312';

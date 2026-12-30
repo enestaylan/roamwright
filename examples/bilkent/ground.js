@@ -30,6 +30,7 @@ import {
   BEDS,
   COMMITTEE_PARK,
   LAWNS,
+  LOWER_PARK,
   MARKET_PARK,
   PARKING,
   PINE_BEND,
@@ -181,6 +182,8 @@ const grassOfCampus = () =>
       })),
       // The verge is worn to earth under the ash trees behind the uphill stop.
       { x: 5, z: -224, radius: 8, soft: 4, dry: 0.94, damp: 0.02, worn: 0.8 },
+      // A dry, trampled nose at the turn, with straw left on the uphill side (around/44, 94).
+      { x: 228, z: -153, radius: 6, soft: 3, dry: 0.98, damp: 0, worn: 0.73, stony: 0.18, tones: { earth: 0xb39570, straw: 0xc1a476 } },
       ...banks,
       ...DRY_GROUND.map(({ line, cover }) => ({ points: readMapLine(line), ...cover })),
     ],
@@ -193,6 +196,7 @@ const grassOfCampus = () =>
           return openParts(line, (x, z) => !isMown(x, z)).map(part => ({ line: part, width: deep, soft: 0.8, tall }));
         }),
       ),
+      { line: readMapLine('225,-161 228,-157 231,-156'), width: 3.7, soft: 1, tall: 0.28 },
       ...HILL_GRASS,
       ...DRY_GROUND.flatMap(({ unmown }) => (unmown ? [{ ...unmown, line: readMapLine(unmown.line) }] : [])),
     ],
@@ -279,12 +283,14 @@ export function campusGround(plans) {
     open = lakes(bareLand),
     // The road carries its grade across the market bays. The hillside drops away beyond the kerb (north/23, 26).
     marketRoad = roads.filter(({ line }) => isBy(flat(line), [203, -390], 3)),
+    lowerRoad = roads.filter(({ line }) => isBy(flat(line), [239, -150.5], 3)),
     tennis = courtGround(bareLand),
     slope = slopeGround(bareLand),
     school = schoolGround(bareLand),
     play = playYardLand({ ...PLAYGROUND, y: bareLand(56, -706) }),
     fixed = [
       { points: readMapLine(MARKET_PARK), y: roadHeights(marketRoad, 50), first: true, flat: 1.6, blend: 8, bank: 2 },
+      { points: readMapLine(LOWER_PARK), y: roadHeights(lowerRoad, 55), first: true, flat: 1, blend: 9, bank: 2 },
       ...LEVELS.map(({ name, ...level }) => ({ blend: 3, ...level })),
       ...staffGrades(),
       ...greenLevels(),
@@ -327,6 +333,7 @@ export function campusGround(plans) {
       [COMMITTEE_PARK, 0xa6aaa7],
       [MARKET_PARK, 0xbdb6aa],
       [SPORTS_HALL_PARK, PALE_ASPHALT],
+      [LOWER_PARK, 0xc5c0b6],
       ...Array.from(RIDGE_ROWS.keys(), line => [line, PALE_ASPHALT]),
     ]),
     avenue = ROUND_ROADS.filter(road => road.isAvenue),

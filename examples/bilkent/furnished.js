@@ -58,17 +58,22 @@ export function furniture({ standing, crossings, isFree, heightAt = null }) {
     known = campusSigns({ isFree, isOnRoad, crossings }),
     // The short stop by the lawn has a paved base and a twin-arm mast to its right.
     mast = { ...LOT_LAMP, x: 201.6, z: 145.2, ax: MESCIT.ax, az: MESCIT.az, up: 9.6 },
-    placed = onGround([
-      ...lots,
-      ...stops,
-      MESCIT,
-      mast,
-      ...known,
-      ...STREET_THINGS,
-      ...COURT_FITTINGS,
-      ...TERRACE_FITTINGS,
-      ...RESEARCH_FURNITURE,
-    ]),
+    placed = [
+      // The island between the aisles of 1598 is raised above the asphalt (north/33).
+      { ...LOT_LAMP, x: 239.57, z: -146.01, ax: 0.866, az: -0.5 },
+      { ...LOT_LAMP, x: 260.62, z: -158.16, ax: 0.866, az: -0.5 },
+      ...onGround([
+        ...lots,
+        ...stops,
+        MESCIT,
+        mast,
+        ...known,
+        ...STREET_THINGS,
+        ...COURT_FITTINGS,
+        ...TERRACE_FITTINGS,
+        ...RESEARCH_FURNITURE,
+      ]),
+    ],
     // The adjoining road can put a mast in the same island. Its staked trees stand before any more furniture.
     occupied = [...standing, ...placed, ...SAPLINGS],
     clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...[...stops, MESCIT].map(({ x, z }) => ({ x, z, r: 5 }))],

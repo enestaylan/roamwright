@@ -153,7 +153,15 @@ export const bareLand = workedHeights({
 });
 
 // Where roads meet at a height the land about them does not tell. A road falls evenly from bend to bend: this one brings the drive up to AB's steps, north of it.
-const JUNCTIONS = [{ x: -155.1, z: 124.3, y: 7 }];
+const JUNCTIONS = [
+  { x: -155.1, z: 124.3, y: 7 },
+  // The two rows of 1598 lie on a shelf in the descent, not on the hillside above it.
+  // Estimate its fall between the turn and the far end of the island (north/33, around/44).
+  { x: 226.3, z: -143.6, y: -35 },
+  { x: 239, z: -150.5, y: -36 },
+  { x: 261.2, z: -163.4, y: -38 },
+  { x: 274.9, z: -172.8, y: -39.85 },
+];
 
 const nearestTo = (points, x, z) =>
   points.reduce((near, [bx, bz], i) => {

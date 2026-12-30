@@ -46,8 +46,8 @@ import {
   LOW_BY_ROADS,
   LOW_BY_WALKS,
   MAIN_WALK,
-  MAYFEST_LAWN,
   MAYFEST_ROW,
+  OPEN_GRASS,
   RESEARCH_TREES,
   SINGLES,
   SINGLES_IN_PITS,
@@ -150,7 +150,7 @@ const EYES = views.filter(({ fly }) => !fly).map(({ eye: [x, , z] }) => ({ x, z 
   isPastEyes = ({ x, z }) => EYES.every(eye => Math.hypot(eye.x - x, eye.z - z) > BEFORE_EYES);
 
 const pineBend = readMapLine(PINE_BEND),
-  mayfest = readMapLine(MAYFEST_LAWN),
+  openGrass = createOutlineField(OPEN_GRASS.map(readMapLine)),
   eastBank = readMapLine(EAST_BANK),
   // The map stops at the dining room wall. On the slope below the projecting deck, crowns reach the tables.
   onBank = turnedAbout(...marmara.at, marmara.turn ?? 0),
@@ -458,7 +458,7 @@ export function plantedPlaces(land, { isOpen, seed, clear, more = { trees: [], l
     const { plant, size: own, tones } = LOW[kind],
       shade = tones ? tones[Math.floor(random() * tones.length)] : Array(3).fill(0.88 + 0.24 * random());
     // Mow after choosing the shades so the other beds keep their colours.
-    if (insidePolygon(mayfest, x, z)) continue;
+    if (openGrass(x, z) >= 0) continue;
     const angle = turn ?? random() * 2 * Math.PI;
     if (onTrack(x, z, 0.5)) continue;
     // a plant whose place always gives it its colour is grown once, any other twice
