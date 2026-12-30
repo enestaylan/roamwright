@@ -26,7 +26,7 @@ import { avenueAreas } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
 import { DRY, LAND, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
-import { DRY_GROUND, PALE_ASPHALT } from './data/dry-ground.js';
+import { DRY_GROUND, PALE_ASPHALT, WORKS_GROUND } from './data/dry-ground.js';
 import {
   BEDS,
   COMMITTEE_PARK,
@@ -40,6 +40,7 @@ import {
   SPORTS_HALL_PARK,
   WALLS,
   WOODS,
+  WORKS_PARK,
 } from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { RESEARCH } from './data/research.js';
@@ -363,6 +364,7 @@ export function campusGround(plans) {
       [COMMITTEE_PARK, 0xa6aaa7],
       [MARKET_PARK, 0xbdb6aa],
       [SPORTS_HALL_PARK, PALE_ASPHALT],
+      [WORKS_PARK, 0x9e978d],
       [LOWER_PARK, 0xc5c0b6],
       ...Array.from(RIDGE_ROWS.keys(), line => [line, PALE_ASPHALT]),
     ]),
@@ -408,6 +410,7 @@ export function campusGround(plans) {
       })),
       ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
       ...DRY_GROUND.map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
+      ...WORKS_GROUND,
       coveredGround(),
       ...slope.areas,
       ...school.areas,
