@@ -15,6 +15,7 @@ import { plans } from '../examples/bilkent/buildings.js';
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
 import {
   BANKS,
+  BOUGHS,
   DRUM,
   GROUPS,
   MAIN_WALK,
@@ -280,6 +281,11 @@ test('the gate woods screen both sides of the boulevard and the wire follows the
       assert.ok(lineDistance(PARK_WIRE.line, x, z) > 0.5);
       const kind = FORMS[Math.floor(trees[i * 5 + 4] * FORMS.length)].name;
       if (leg === 'out' && offset < 10) assert.ok(['blackPine', 'locust'].includes(kind));
+      // Only the low crowns need to clear the outer edge of the walk. The tall pines shade it.
+      if (['cedar', 'greenCedar', 'spruce', 'blueSpruce'].includes(kind)) {
+        const reach = kind === 'spruce' ? 3.5 : BOUGHS[kind];
+        assert.ok(offset - reach * stems[i].size >= 5.5, kind + ' over the walk at ' + [x, z]);
+      }
       counts[Math.floor((east - 510) / 40)]++;
       kinds.add(kind);
     }

@@ -14,8 +14,8 @@ export const GATE_WOOD = {
   rect: { x0: 500, x1: 713, z0: -1444, z1: -1322 },
   seed: 327,
   trees: [
-    { points: neck, kinds: { blackPine: 6, locust: 3, spruce: 2 }, apart: 3.7, size: [0.78, 1.09] },
-    { points: grove, kinds: { blackPine: 6, locust: 2, blueSpruce: 1 }, apart: 4.8, size: [0.72, 1.07], kept: 0.7 },
+    { points: neck, kinds: { blackPine: 7, locust: 3 }, apart: 3.7, size: [0.78, 1.09] },
+    { points: grove, kinds: { blackPine: 6, locust: 2 }, apart: 4.8, size: [0.72, 1.07], kept: 0.7 },
   ],
   shrubs: [
     { points: neck, kinds: { underwood: 5, thicket: 4, lowJuniper: 1 }, apart: 2.3, size: [0.85, 1.6], kept: 0.84 },
