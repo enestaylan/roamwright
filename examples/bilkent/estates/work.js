@@ -23,14 +23,17 @@ const HOUSES = 'estate houses',
   HEDGES = 'estate hedges',
   WALLS = 'estate walls';
 
-// What is there besides the estates themselves: the roads they open on, the houses round about, and the coffee house in its garden at their gate.
+// What the estates' own planting has to keep clear of besides themselves: the roads they open on, the houses round about, and the coffee house in its garden at their gate.
 const COFFEE_WAYS = coffeeGrounds.areas.filter(({ line }) => line),
-  onPaving = insideFootprints(
-    coffeeGrounds.areas.filter(({ points, surface }) => points && surface !== 'grass').map(({ points }) => points),
-  ),
-  offRoads = clearGround({ roads: ROUND_ROADS, verge: BROAD }),
-  offDrive = clearGround({ roads: COFFEE_WAYS, verge: 0.5 }),
-  isFree = (x, z) => offRoads(x, z) && offDrive(x, z) && !builtAt(x, z) && !onPaving(x, z);
+  woods = () =>
+    estateTrees({ heightAt: bareLand, roads: [...ROUND_ROADS, ...FAR_ROADS, ...COFFEE_WAYS], outlines: [...outlines, coffeeGrounds.plot] });
+function freeGround() {
+  const paved = coffeeGrounds.areas.filter(({ points, surface }) => points && surface !== 'grass').map(({ points }) => points),
+    onPaving = insideFootprints(paved),
+    offRoads = clearGround({ roads: ROUND_ROADS, verge: BROAD }),
+    offDrive = clearGround({ roads: COFFEE_WAYS, verge: 0.5 });
+  return (x, z) => offRoads(x, z) && offDrive(x, z) && !builtAt(x, z) && !onPaving(x, z);
+}
 
 // The wire mesh belongs to the sports club. Its solids join the garden walls and the pond deck in the same collision index.
 function wallsAndGrounds() {
@@ -43,17 +46,12 @@ function wallsAndGrounds() {
 export const estateJobs = () => ({
   [HOUSES]: () =>
     buildMappedQuarter(
-      { houses: estateHouses(), streets: STREETS, heightAt: bareLand, things: estateThings(isFree) },
+      { houses: estateHouses(), streets: STREETS, heightAt: bareLand, things: estateThings(freeGround()) },
       { allFronts: true, shops: shopsOfHouse },
     ),
-  [HEDGES]: () => ({ hedges: estateHedges(isFree), ...estateGardens(), reeds: pondReeds() }),
+  [HEDGES]: () => ({ hedges: estateHedges(freeGround()), ...estateGardens(), reeds: pondReeds() }),
   [WALLS]: wallsAndGrounds,
-  [TREES]: () =>
-    estateTrees({
-      heightAt: bareLand,
-      roads: [...ROUND_ROADS, ...FAR_ROADS, ...COFFEE_WAYS],
-      outlines: [...outlines, coffeeGrounds.plot],
-    }).map(({ kind, x, z, size }) => ({ kind, x, z, size })),
+  [TREES]: () => woods().map(({ kind, x, z, size }) => ({ kind, x, z, size })),
 });
 
 /**
