@@ -10,7 +10,7 @@ import { entrances } from './shape.js';
 const OAK = 0x986e4e,
   PORT = 0x642c29,
   DARK = 0x392b26,
-  RED = 0x8c160c,
+  RED = 0x990e02,
   WHITE = 0xeee9dc,
   RIGHT = Math.PI / 2,
   lamps = { every: 3.6, size: 0.24, colour: 0xffcb8c, power: 0.54 },
@@ -23,7 +23,7 @@ const OAK = 0x986e4e,
 
 /** The low back of the kiosk carries its red fascia. The short end is open for the agent. */
 export const kiosk = [
-  { thing: 'shopCounter', wide: 3.24, high: 1.03, color: 0xc6b899, top: WHITE, of: 'wood', places: [[68.07, 37.8, Math.PI]] },
+  { thing: 'shopCounter', wide: 3.24, high: 1.03, color: 0xb29e77, top: WHITE, of: 'wood', places: [[68.07, 37.8, Math.PI]] },
   {
     thing: 'piercedWall',
     wide: 3.6,
