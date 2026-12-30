@@ -75,3 +75,39 @@ test('the two entrance halls leave a broad way through and the dining rooms seat
     for (const at of [107, 122]) assert.ok(seats.filter(s => s.desk > 0 && Math.abs(s.z - at) < 3).length >= 4, name);
   }
 });
+
+test('the west street, market and Station have clear ways through the shop fronts', () => {
+  const mall = readBuilding(center);
+  const byName = name => mall.rooms.find(r => r.name === name);
+  // Check both rooms. A shop front or its opposite furniture may belong to either.
+  for (const [inside, outside, x0, z0, x1, z1] of [
+    ['storesWest', 'street1', 12.35, 61, 14.25, 74],
+    ['foodHall', 'street1', 7.8, 75, 8.7, 107.5],
+    ['market7', 'street2', 32.95, 49.2, 33.85, 73],
+    ['market8', 'street3', 65.5, 62, 66.5, 73],
+    ['market9', 'street4', 91.5, 62, 92.5, 73],
+    ['cinema', 'station', 211.8, 121, 220, 123],
+  ]) {
+    const rooms = [byName(inside), byName(outside)];
+    assert.ok(
+      mall.walls.some(w => w.kind === 'open' && rooms.every(r => w.a === r.id || w.b === r.id)),
+      inside,
+    );
+    for (const room of rooms) {
+      const { solids, seats } = fitted(mall, room);
+      if (room.name === 'cinema' || room.name === 'storesWest') {
+        assert.ok(room.told.lamps && seats.length >= 8, room.name);
+      }
+      for (const { floor, points, y0, y1 } of solids) {
+        if (floor || y1 <= room.y + 0.08 || y0 > room.y + 2.1) continue;
+        assert.ok(
+          points.every(([x]) => x < x0) ||
+            points.every(([x]) => x > x1) ||
+            points.every(([, z]) => z < z0) ||
+            points.every(([, z]) => z > z1),
+          room.name,
+        );
+      }
+    }
+  }
+});

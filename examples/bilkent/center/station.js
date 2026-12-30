@@ -58,7 +58,7 @@ const things = [
   { thing: 'plantTub', places: [[155.6, NORTH + 1.6], [155.6, SOUTH - 1.6], [177.4, SOUTH - 1.5], [182.6, SOUTH - 1.5]] }, // prettier-ignore
   { thing: 'paddedBench', wide: 1.8, places: [[180, SOUTH - 1.4, Math.PI]] },
   { thing: 'roundBin', color: 0x2b2c2e, places: [[176, NORTH + 1], [212.6, SOUTH - 1.2]] }, // prettier-ignore
-  { thing: 'shopFront', wide: 9.6, high: 4.4, brow: 1.2, door: 0, browColor: 0x17191b, name: { text: 'BİLKENT SİNEMASI', high: 0.55, fit: 8 }, places: [[EAST - 0.16, MIDDLE, -SIDEWAYS]] }, // prettier-ignore
+  { thing: 'shopFront', wide: 9.6, high: 4.4, brow: 1.2, door: 3.8, browColor: 0x17191b, name: { text: 'BİLKENT SİNEMASI', high: 0.55, fit: 8 }, places: [[EAST - 0.16, MIDDLE, -SIDEWAYS]] }, // prettier-ignore
 ];
 
 /**

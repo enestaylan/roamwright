@@ -10,6 +10,7 @@ import { shopArcade } from 'roamwright/geometry/premises/shop-arcade.js';
 import { MALL_USES } from 'roamwright/geometry/rooms/mall-uses.js';
 import { frontageBays } from 'roamwright/math/plane/frontage.js';
 import { DECK, HALL, HEIGHT, LID, STREET } from '../data/center.js';
+import { cinema, showroom, stockRoom } from '../center/ends.js';
 import { LABELS } from '../center/goods.js';
 import { market } from '../center/market.js';
 import { groundOf, place } from '../center/place.js';
@@ -43,7 +44,6 @@ const TILES = { surface: 'flags', seed: 60, colour: 0x968d80, wear: 0.3 }, // gr
     ...{ ceiling: paint(0x3a3c3e, { high: LID }), lamps: { every: 4.2, power: 0.95 } },
     dress: { lights: 0, grid: 0.6, tiles: { colours: [0xff4f86, 0xff8a3c, 0xff6a5a], share: 0.13, power: 0.42 } },
   },
-  store = (name, more) => ({ name, dressing: null, lamps: null, ...more }),
   between = (at, parts) => ({ cut: 'x', at, parts });
 
 const marketFront = (from, to, door, along) => ({
@@ -143,14 +143,14 @@ const newWalk = longArcade({
     cut: 'z',
     at: [NEW[0] - 14, NEW[0], NEW[1], NEW[1] + 11.5],
     parts: [
-      store('storesNorth'),
+      stockRoom('storesNorth'),
       between(
         [138, STATION],
         newWalk.stretches.map(({ back }) => back),
       ),
-      between([215.2], [newWalk.walk, store('walkEnd')]),
-      between([138, STATION, 215.2], [...newWalk.stretches.map(({ front }) => front), store('frontEnd')]),
-      between([138, STATION], [north5, north6, store('storesEast')]),
+      between([215.2], [newWalk.walk, stockRoom('walkEnd')]),
+      between([138, STATION, 215.2], [...newWalk.stretches.map(({ front }) => front), stockRoom('frontEnd')]),
+      between([138, STATION], [north5, north6, stockRoom('storesEast')]),
     ],
   };
 
@@ -378,7 +378,7 @@ const across = (at, parts) => ({ cut: 'z', at, parts });
 const west = between(
     [HALL[0]],
     [
-      across([FOOD_END], [between([34], [foodHall, across([GLASS[0]], [south2, store('storesSouth')])]), fashionHouse]),
+      across([FOOD_END], [between([34], [foodHall, across([GLASS[0]], [south2, stockRoom('storesSouth')])]), fashionHouse]),
       across([HALL[2]], [wayWest, hallAbove]),
     ],
   ),
@@ -387,8 +387,8 @@ const west = between(
   east = across(
     [GLASS[0]],
     [
-      between([STATION, STREET_END], [south6, down, store('storesEast2')]),
-      between([152.6, 214], [quickChina, stationRooms(HEIGHT), store('cinema')]),
+      between([STATION, STREET_END], [south6, down, stockRoom('storesEast2')]),
+      between([152.6, 214], [quickChina, stationRooms(HEIGHT), cinema]),
     ],
   );
 
@@ -432,8 +432,8 @@ export default {
     {
       height: HEIGHT,
       rooms: across(STREET, [
-        between([STORES, MARKET_END], [store('storesWest'), market.rooms, northEast]),
-        between([STREET_END], [street.walk, store('stationNorth')]),
+        between([STORES, MARKET_END], [showroom, market.rooms, northEast]),
+        between([STREET_END], [street.walk, stockRoom('stationNorth')]),
         between([HALL[1], GABLE.from, GABLE.to], [west, middlePart, wayEast, east]),
       ]),
     },
