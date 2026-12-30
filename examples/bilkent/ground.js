@@ -36,7 +36,7 @@ import { coveredGround, quarterCover } from './lojmans/cover.js';
 import { PLAYGROUND } from './lojmans/playground.js';
 import { schoolGround, schoolSteps } from './lojmans/school.js';
 import { slopeGround } from './lojmans/slope.js';
-import { FAR_ROADS, ROUND_ROADS, courts, farWoods, lakes, roadSheet } from './outskirts.js';
+import { FAR_ROADS, PAVED_LOTS, ROUND_ROADS, courts, farWoods, lakes, roadSheet } from './outskirts.js';
 import { clubAreas } from './estates/club.js';
 import { estateCourts } from './estates/courts.js';
 import { pathAreas } from './estates/paths.js';
@@ -304,7 +304,7 @@ export function campusGround(plans) {
     junctions = junctionAreas(avenue, boulevard),
     { walks, pavement } = avenueAreas(avenue, boulevard, junctions.sweeps, isOnRoad),
     asphalt = sheet.flatMap(({ lot, points }) =>
-      lot === undefined || lot >= PARKING.length
+      lot === undefined || lot >= PAVED_LOTS.length
         ? []
         : [{ ...ASPHALT, colour: worn.get(PARKING[lot]) ?? 0xa6a49b, seed: 0, points, edge: false }],
     ),
