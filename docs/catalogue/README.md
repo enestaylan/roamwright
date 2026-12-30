@@ -333,6 +333,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [long work cut into small pieces that run at once and still let the page breathe](runtime-frames.md#long-work-cut-into-small-pieces-that-run-at-once-and-still-let-the-page-breathe): `createNextTask`
 - [long work that lets the page draw between its steps](runtime-frames.md#long-work-that-lets-the-page-draw-between-its-steps): `nextFrame`
 - [many beasts that go from walk to trot smoothly though the card draws them](motion-bodies.md#many-beasts-that-go-from-walk-to-trot-smoothly-though-the-card-draws-them): `PoseMix`
+- [many kinds of work in the background that together never hold a frame](runtime-frames.md#many-kinds-of-work-in-the-background-that-together-never-hold-a-frame): `createFrameShare`
 - [many lamps in a street, of which each wall is lit only by those that reach it](rendering-light.md#many-lamps-in-a-street-of-which-each-wall-is-lit-only-by-those-that-reach-it): `installLocalLightCulling`
 - [many leaves on a plant of my own for a few faces](geometry-plants.md#many-leaves-on-a-plant-of-my-own-for-a-few-faces): `laySpray`
 - [many long jobs at once that together may not hold a frame](runtime-frames.md#many-long-jobs-at-once-that-together-may-not-hold-a-frame): `createSharedTurns`
@@ -2185,6 +2186,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a thing stood on open ground, its shade under it](geometry-props-m-r.md#a-thing-stood-on-open-ground-its-shade-under-it): `standOnGround`
 - [a thousand people who walk, sit, trade and fight, posed without a skeleton each](motion-crowds.md#a-thousand-people-who-walk-sit-trade-and-fight-posed-without-a-skeleton-each): `crowdMotion`
 - [a town by night: lanterns along its streets, braziers in its squares, smoke from its hearths](geometry-towns-s-z.md#a-town-by-night-lanterns-along-its-streets-braziers-in-its-squares-smoke-from-its-hearths): `createTownLights`
+- [a town of a thousand kerbs that one walks through without a hitch](rendering-world.md#a-town-of-a-thousand-kerbs-that-one-walks-through-without-a-hitch): `createEdgesAhead`
 - [a town seen across a strait or a plain, by day and by night](rendering-towns.md#a-town-seen-across-a-strait-or-a-plain-by-day-and-by-night): `createFarTown`
 - [a town that burns house by house as the wind carries the fire](rendering-effects.md#a-town-that-burns-house-by-house-as-the-wind-carries-the-fire): `createDistrictFire`
 - [a town that is built in detail only when somebody heads for it](rendering-towns.md#a-town-that-is-built-in-detail-only-when-somebody-heads-for-it): `createSettlementApproach`
@@ -2916,10 +2918,10 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/towns](rendering-towns.md): 52 components, 12 other modules
 - [rendering/vehicles](rendering-vehicles.md): 12 components, 4 other modules
 - [rendering/water](rendering-water.md): 35 components, 5 other modules
-- [rendering/world](rendering-world.md): 44 components, 6 other modules
+- [rendering/world](rendering-world.md): 45 components, 6 other modules
 - [runtime/device](runtime-device.md): 11 components, 2 other modules
 - [runtime/films](runtime-films.md): 23 components, 1 other module
-- [runtime/frames](runtime-frames.md): 24 components, 0 other modules
+- [runtime/frames](runtime-frames.md): 25 components, 0 other modules
 - [runtime/graph](runtime-graph.md): 27 components, 1 other module
 - [runtime/kinds](runtime-kinds.md): 4 components, 0 other modules
 - [runtime/loading](runtime-loading.md): 25 components, 0 other modules
