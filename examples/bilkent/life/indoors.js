@@ -3,6 +3,7 @@
  * @module
  */
 import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
+import { rows as ankuvaRows } from '../ankuva/people.js';
 import { CENTER, CENTER_STAFF } from './center.js';
 import { rows as coffeeHouseRows, staff as coffeeHouseStaff } from '../coffee-house/people.js';
 import { WAITING } from './hours.js';
@@ -101,6 +102,7 @@ const alongAll = many => many.map((each, storey) => passes(each, storey));
  * @type {Object<string, object[]>}
  */
 export const INDOORS_HERE = {
+  ankuva: ankuvaRows,
   marmara: [
     { storey: 1, room: 'lowerHall', does: 'eat', many: 76, hours: MEALS },
     atRail(1, MEALS),
@@ -344,6 +346,7 @@ const all = (name, { teachers = 0, sellers = {}, ...house }) => {
  * them teach, how far from the house's own place they are where that is not all of it, and who works there, `[x, z, yaw]` in the house's own frame: behind the counters, at a desk.
  */
 export const HOUSES_WITH_PEOPLE = [
+  { name: 'ankuva', most: 3, teachers: { seller: 1 }, rows: INDOORS_HERE.ankuva },
   { name: 'library-a', most: 80, middle: [-20, 1], reach: 41, rows: INDOORS_HERE['library-a'] },
   { name: 'library-b', most: 68, middle: [21, -5], reach: 36, rows: INDOORS_HERE['library-b'] },
   // the shopping centre in two: the walks with their shops and restaurants, and the market, which has gates and ways of its own

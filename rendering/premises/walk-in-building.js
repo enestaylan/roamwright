@@ -63,9 +63,9 @@ export const WALK_IN = Object.freeze({
  * @param {Partial<typeof WALK_IN>} [o.reach] Of {@link WALK_IN}, what is otherwise.
  * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame, while a room is built; else all rooms of a kit share one budget of each frame.
  * @returns {{ building: object, group: THREE.Group, field: object, doors: object[], lifts: object[], update: (dt: number, frame: { camera: THREE.Camera, bodies?: object[], visitor?: object, soon?: number[][] }) => void,
- *   settle: () => Promise<void>, told: { seen: number, built: number, shells: number, within: boolean }, dispose: () => void }} `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y
+ *   settle: () => Promise<void>, told: { seen: number, built: number, shells: number, within: boolean, furnished: boolean }, dispose: () => void }} `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y
  *   their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, whose `y` a lift raises, as it does that of all who stand in it, and whose look the camera's is, and as `lightDir` where the sun or moon stands, a unit; `soon` tells where the eye will be in a moment (`createForesight`), and what one is making for is built before they are there; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built,
- *   those whose walls had to be built in the frame that showed them, and whether the eye is in one of them.
+ *   those whose walls had to be built in the frame that showed them, whether the eye is in one of them and whether the first rooms seen on this approach have been furnished.
  */
 export function createWalkInBuilding({ plan, around = plan.around, kit, parent, spaces = null, list, reach = {}, yieldFrame }) {
   const building = readBuilding(plan),
@@ -80,7 +80,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     hung = new Map(), // the doors, likewise
     raised = new Map(), // the lifts one has come near to, by their names
     takeAway = [],
-    told = { seen: 0, built: 0, shells: 0, within: false },
+    told = { seen: 0, built: 0, shells: 0, within: false, furnished: false },
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     toPlan = ([x, z]) => [(x - at[0]) * cos - (z - at[1]) * sin, (x - at[0]) * sin + (z - at[1]) * cos],
     toWorld = ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos],
@@ -257,6 +257,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       for (const each of built.values()) each.group.visible = false;
       told.seen = 0;
       told.within = false;
+      told.furnished = false;
       if (coming) buildNext(NONE, null, [ex, ey, ez], coming);
       told.built = built.size;
       return;
@@ -285,6 +286,9 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
           buildRoom(id);
           told.shells++;
         }
+    // At a direct arrival the walls can precede the chairs. Once the first view is furnished,
+    // building the next room must never make those already seated disappear.
+    if (plan.peopleAtDoors != null && !told.furnished && told.seen && !works.size) told.furnished = true;
     if (away < far.builds || coming) buildNext(seen, home, [ex, ey, ez], coming);
     if (lightDir) sun.set(lightDir.x * cos - lightDir.z * sin, lightDir.y, lightDir.x * sin + lightDir.z * cos);
     for (const [id, each] of built) {
