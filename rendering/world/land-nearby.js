@@ -110,7 +110,8 @@ export function createLandNearby({ country, show, take, builders = null, reach, 
       const all = near([[x, z]], BEFORE);
       if (!all.length) return null;
       // the workers begin with the farthest and the page with the nearest: it is soon done though the workers are at something long
-      if (builders?.pooled()) builders.hurry(() => all.toReversed().forEach(ask));
+      const { hurry = work => work() } = builders ?? {}; // (a pool of the page's own may know of no hurry)
+      if (builders?.pooled()) hurry(() => all.toReversed().forEach(ask));
       return (async () => {
         for (const tile of all) {
           if (!waiting.has(tile)) continue;
