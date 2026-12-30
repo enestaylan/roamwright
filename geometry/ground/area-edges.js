@@ -34,6 +34,43 @@ const OUTWARD = 0.05, // metres past an edge at which is asked what lies there
  */
 
 /**
+ * Seat the last stone of a landing wall on a stair cheek of the same section. At the foot the cheek already stands
+ * one riser above the approach. A sloping bank may instead carry the wall higher than the cheek.
+ * @param {Beam[]} beams
+ * @param {number[][]} line
+ * @param {{ width: number, rise: number, cap: { long?: number } }} edge
+ * @param {object[]} stairs
+ * @param {object[]} flights
+ */
+export function joinCoping(beams, line, edge, stairs, flights) {
+  const reach = edge.cap.long ?? 1.2,
+    joints = [];
+  for (const [i, { cheeks }] of flights.entries()) {
+    if (!cheeks?.cap || cheeks.width !== edge.width || cheeks.rise !== edge.rise) continue;
+    for (const { outline, topAt } of stairs[i].walls)
+      for (const [x, z] of outline) {
+        // The landing must share the corner, to the precision of a surveyed outline.
+        if (line.some(([u, v]) => Math.hypot(x - u, z - v) < 0.002)) joints.push({ x, z, y: topAt(x, z) });
+      }
+  }
+  if (!joints.length) return;
+  for (const { from, to, top } of beams) {
+    for (const [k, [u, v]] of [from, to].entries()) {
+      // On a short landing each end belongs to its nearer flight.
+      let nearest = reach,
+        height = top[k];
+      for (const { x, z, y } of joints) {
+        const away = Math.hypot(u - x, v - z);
+        if (away >= nearest) continue;
+        nearest = away;
+        height = y;
+      }
+      top[k] += (height - top[k]) * (1 - nearest / reach);
+    }
+  }
+}
+
+/**
  * Where along a line what lies beside it changes.
  *
  * @param {number} long Metres.

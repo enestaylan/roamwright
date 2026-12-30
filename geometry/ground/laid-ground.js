@@ -1,6 +1,7 @@
 /**
  * Ground laid out in areas, as in a park, a square or a campus: paving, lawns, roads and beds, each cut exactly along its edge, some lower or
  * higher than what is beside them, with kerbs and walls where two meet, flights of steps between two levels, and holes where houses stand.
+ * A capped edge sharing a corner, width and rise with a capped stair cheek meets its top across the last coping stone. An explicit edge height takes precedence.
  * One call tells how high it is anywhere, what it is made of, and gives it square by square as faces of the town's material. Worker-safe.
  *
  * ```js
@@ -25,7 +26,7 @@
 import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
 import { CityFaces, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
-import { STANDS, beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
+import { STANDS, beamOutline, beamsAlong, buildBeam, buildStep, joinCoping } from './area-edges.js';
 import { CROOKED, groundPieces, joinPieces } from './ground-pieces.js';
 import { createFiledParts, inConvex } from './filed-parts.js';
 import { createFiledStones } from './filed-stones.js';
@@ -380,6 +381,7 @@ export function layGround({
       },
       bends: crossings,
     });
+    if (edge?.cap && y === undefined) joinCoping(part.beams, line, edge, stairs, flights);
     kept.add(part);
     keptStones += part.beams.length;
     for (const old of kept) {
