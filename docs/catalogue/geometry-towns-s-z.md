@@ -768,7 +768,7 @@ const faces = new CityFaces();
 buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, coat: 0xc3c4c6, view: OPEN_SKY, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
 buildFitting(faces, { kind: 'lightMast', heads: 6, up: 18, x: 15, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
 buildFitting(faces, { kind: 'islandSign', fork: true, x: 18, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
-buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+buildFitting(faces, { kind: 'globe', globes: 4, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
 buildFitting(faces, { kind: 'nameWall', text: 'PARK EVLERİ', badge: 'fir', long: 6, x: 9, y: 0, z: 0, ax: 1, az: 0, pick: 0.2 }); // by an estate's gate
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
@@ -781,7 +781,7 @@ buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0,
 - `geometry/towns/estate-gate.js`: The gate of an estate, a hospital, a campus or a works of today: the porter's hut with glass on all sides, and the wall that bears the name in letters of steel on a board.
 - `geometry/towns/fabric-roofs.js`: Light roofs of today over large ground: the hall of white fabric stretched over arches in which one plays tennis in winter, and the roof of sun panels over a row of parked cars.
 - `geometry/towns/quay-things.js`: What lies about on a quay where boats are worked: stacks of crates, some with fish on ice, heaps of net with their floats, coils of rope, drums and the rings boats are made fast to.
-- `geometry/towns/square-fittings.js`: What stands in a square, a park and on a campus: globe lamps with one globe or two, bowls that light the trees over them, bins on a post, floodlights on the ground and on masts, bare flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park.
+- `geometry/towns/square-fittings.js`: What stands in a square, a park and on a campus: globe lamps with one globe, a pair or a cluster, bowls that light the trees over them, bins on a post, floodlights on the ground and on masts, bare flagpoles, a pillar pasted with posters, a glazed notice board, a stone box of clipped balls, the boom before a car park.
 
 ## A street or a lane of an old town that climbs in long low steps with worn stones at their edges
 

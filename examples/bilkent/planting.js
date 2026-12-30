@@ -14,6 +14,7 @@ import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js
 import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
 import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { overFrames } from 'roamwright/runtime/frames/in-steps.js';
 import { KINDS } from './data/planting.js';
 import { FORMS, treeRows } from './planting-places.js';
 
@@ -27,9 +28,17 @@ function plantLow({ worldGroup: group, land, seed, sky }, { low, climbing }) {
       casts: castMaterial,
       seed,
     });
-  beds.standRows(group, low, { seenTo: 230 });
-  beds.standRows(group, climbing, { seenTo: 420, foot: 0 }); // a green wall is seen from as far as its house
-  return seconds => (uTime.value = seconds);
+  // Prepare each kind once while the trees grow on the workers. Keep the single batch for all beds of a reach.
+  function* grow() {
+    for (const { names } of [...low, ...climbing]) {
+      beds.modelsOf(names);
+      yield;
+    }
+    beds.standRows(group, low, { seenTo: 230 });
+    yield;
+    beds.standRows(group, climbing, { seenTo: 420, foot: 0 }); // a green wall is seen from as far as its house
+  }
+  return { ready: overFrames(grow()), sway: seconds => (uTime.value = seconds) };
 }
 
 // The squares of earth in the paving.
@@ -49,7 +58,7 @@ function layPits({ worldGroup: group }, pits, stuff) {
  */
 export function plantCampus(world, places, stuff, more) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
-    sway = plantLow(world, places),
+    { ready, sway } = plantLow(world, places),
     { material, update } = createTreeMaterial({ wind: sky.wind });
   layPits(world, places.pits, stuff);
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
@@ -80,7 +89,7 @@ export function plantCampus(world, places, stuff, more) {
     );
   followLevel({}, ({ reach }) => trees.setReach(reach));
   return {
-    ready: trees.ready,
+    ready: Promise.all([trees.ready, ready]).then(([count]) => count),
     update(seconds) {
       update(seconds);
       trees.update();
