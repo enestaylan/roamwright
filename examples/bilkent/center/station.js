@@ -49,7 +49,10 @@ const things = [
   { thing: 'shopFront', wide: 9.6, high: 4.4, brow: 1.2, door: 0, browColor: 0x17191b, name: { text: 'BİLKENT SİNEMASI', high: 0.55, fit: 8 }, places: [[EAST - 0.16, MIDDLE, -SIDEWAYS]] }, // prettier-ignore
 ];
 
-/** Its rooms, the walk between two rows of restaurants, for the part of the plan between `x` 152.6 and 214. `height` is the storey's. */
+/**
+ * @param {number} height Height of the storey in metres.
+ * @returns {object} The walk and its two rows of restaurants, cut into the plan between x 152.6 and 214.
+ */
 export const stationRooms = height =>
   shopArcade({
     ...{ area: [WEST, 94, EAST, 138], along: 'x', height },

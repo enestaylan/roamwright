@@ -3,7 +3,13 @@
  * from below. A roof light of a plan has it by its word `pitched`. Worker-safe.
  *
  * ```js
- * const street = { name: 'street', ceiling: { surface: 'paint', high: 8 }, rooflights: { at: [[20, 6, 36, 8]], high: 0.5, pitched: { rise: 2.6, truss: 6 } } };
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { readRidge, layRidgeSteel } from 'roamwright/geometry/premises/glass-ridge.js';
+ *
+ * const hole = [[2, 2], [2, 10], [38, 10], [38, 2]];
+ * const ridge = readRidge({ rise: 2.6, truss: 6 }, hole, 'street');
+ * const steel = new CityFaces();
+ * layRidgeSteel(steel, ridge, 8.5, true);
  * ```
  *
  * @level part

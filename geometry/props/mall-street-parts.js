@@ -165,17 +165,17 @@ export const waterRun = definePart(
     // a wall along both sides, its top rounded over in three
     put('stone', color, sheet => {
       for (let i = 0; i + 1 < line.length; i++)
-        for (const s of [-1, 1]) {
+        for (const side of [-1, 1]) {
           const [a, b] = [line[i], line[i + 1]],
             [p, q] = [halfAt(i), halfAt(i + 1)],
             profile = [[kerb, 0], [kerb, high * 0.88], [kerb * 0.84, high], [kerb * 0.16, high], [0, high * 0.88], [0, 0]], // prettier-ignore
-            out = [-a.az * s, a.ax * s];
+            out = [-a.az * side, a.ax * side];
           for (let k = 0; k + 1 < profile.length; k++) {
             const [[u0, y0], [u1, y1]] = [profile[k], profile[k + 1]],
               [nu, ny] = [y1 - y0, u0 - u1],
               long = Math.hypot(nu, ny) || 1,
               normal = [(out[0] * nu) / long, ny / long, (out[1] * nu) / long],
-              points = [raised(y0, beside(a, s * (p + u0))), raised(y0, beside(b, s * (q + u0))), raised(y1, beside(b, s * (q + u1))), raised(y1, beside(a, s * (p + u1)))]; // prettier-ignore
+              points = [raised(y0, beside(a, side * (p + u0))), raised(y0, beside(b, side * (q + u0))), raised(y1, beside(b, side * (q + u1))), raised(y1, beside(a, side * (p + u1)))]; // prettier-ignore
             sheet(points, normal, 0.95 + 0.05 * ((i * 7 + k) % 3));
           }
         }
