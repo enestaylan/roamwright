@@ -31,12 +31,25 @@ const approach = (corners, [x, z]) => {
   return nearest;
 };
 
+const ROOM = 0.45; // metres between a box and the middle of whoever goes by
+
+// Rounds about a metre apart from one end of a box to the other.
+function* alongBox({ wide, deep }, [x, z], yaw) {
+  const count = Math.ceil(wide);
+  for (let i = 0; i < count; i++) {
+    const along = (wide * (i + 0.5)) / count - wide / 2;
+    yield { x: x + along * Math.cos(yaw), z: z - along * Math.sin(yaw), r: deep / 2 + ROOM };
+  }
+}
+
 /**
  * @param {object} [o] All positions in the plan's metres, angles in radians from +z towards +x.
  * @param {object[][]} [o.tables=[]] One group of rows per table from `tableWithChairs`.
  * @param {number[][]} [o.benches=[]] Each bench's [x, z, yaw].
  * @param {{ line: number[][], width?: number }[]} [o.ways=[]] Footways through the terrace.
  * @param {{ at: number[], yaw?: number, busy?: number }[]} [o.doors=[]] Doors of the place, each at [x, z].
+ * @param {{ box: { wide: number, deep: number }, places: number[][] }[]} [o.boxes=[]] Rows of boxes of green on the paving, as the thing `windowBox` has them,
+ *   each at `[x, z, yaw]`: people go round them along their whole length.
  * @param {(x: number, z: number) => number[]} [o.onMap] From plan to map, the same coordinates if left out.
  * @param {number} [o.turn=0] How far the plan turns on the map.
  * @param {number} [o.y] Height of the paving, the ground's if left out.
@@ -49,6 +62,7 @@ export function terraceGuests({
   benches = [],
   ways = [],
   doors = [],
+  boxes = [],
   onMap = (x, z) => [x, z],
   turn = 0,
   y,
@@ -83,6 +97,8 @@ export function terraceGuests({
       { spots } = onBench({ x, z, yaw, count, apart, offsets, back, y });
     stays.push(seats(at, bench.radius ?? 0.8, spots, bench.stay));
   }
+  for (const { box, places } of boxes)
+    for (const [x, z, yaw = 0] of places) for (const at of alongBox(box, [x, z], yaw)) blocks.push(put(at));
   return {
     ways: ways.map(({ line, ...way }) => ({ ...way, line: line.map(point) })),
     doors: doors.map(({ at: [x, z], ...door }) => put({ x, z, ...door })),
