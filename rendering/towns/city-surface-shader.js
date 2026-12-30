@@ -7,6 +7,7 @@
  */
 
 import { citySoil } from './city-soil.js';
+import { cityTravertine } from './city-travertine.js';
 import { lampSpillRead } from '../light/lamp-light.js';
 import { COPING, GLOSS, KERB_STONES, PLANKS, SURFACE, SURFACES, WORN_BY } from '../../geometry/builder/city-surface.js';
 import { wornEdgeAssign, wornEdgeDeclarations, wornEdgeVertex } from '../materials/worn-edges.js';
@@ -186,14 +187,8 @@ const walls = /* glsl */ `
     float joint = cityJoints(fract(c), size, 0.004, pixel);
     tone *= (0.88 + 0.2 * cityHash(floor(c) + seed)) * (0.86 + 0.3 * mid.r) * (0.94 + 0.12 * fine.g) * (1.0 - 0.45 * joint);
     relief = (1.0 - joint) * (0.85 + 0.15 * fine.r); cityRough = 0.82; cityStands = 0.005;
-  } else if (${is('travertine')}) {
-    // sawn slabs, all but of one shade: its beds run level through each, broken into short dark pits, and no slab goes on with its neighbour's
-    float high = level ? 0.6 : 0.4, row = floor(q.y / high), wide = level ? 1.2 : 0.66 + 0.16 * cityHash(vec2(row, seed)); vec2 size = vec2(wide, high), c = vec2(q.x / wide + 0.5 * mod(row, 2.0), q.y / high);
-    float joint = cityJoints(fract(c), size, 0.0025, pixel), h = cityHash(floor(c) + seed), beds = afar < 1.0 ? mix(texture2D(uDetail, vec2(q.x * 0.31 + h * 7.0, q.y * 3.7 + h * 3.0)).r, 0.5, afar) : 0.5;
-    float pits = grey < 1.0 ? smoothstep(0.74, 0.86, texture2D(uDetail, vec2(q.x * 2.3 + h * 5.0, q.y * 11.0)).g * 0.75 + 0.35 * (beds - 0.2)) * (1.0 - grey) : 0.0;
-    tone *= mix(0.94 + 0.1 * h, 0.985, afar * 0.5) * (0.93 + 0.14 * beds) * (0.95 + 0.1 * mid.r) * (1.0 - 0.3 * joint) * (1.0 - 0.32 * pits);
-    tone *= mix(vec3(1.0), h > 0.5 ? vec3(1.03, 1.0, 0.95) : vec3(0.98, 1.0, 1.02), 0.8);
-    relief = (1.0 - joint) * (0.92 + 0.08 * fine.r) * (1.0 - 0.5 * pits); cityRough = 0.72; cityStands = 0.003;
+  } else if (${is('travertine')} || ${is('mottledTravertine')}) {
+${cityTravertine}
   } else if (${is('rubble')}) {
     // broken stones laid as they fit: rows that wander, each stone its own length and shade, their corners worn round, lime between them
     // and in patches of a few metres what was mended in another age: with small stuff, or with great squared blocks, greyer or redder than the rest
