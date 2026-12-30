@@ -4,7 +4,20 @@
  * @module
  */
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
-import { BALLS, NORTH, NORTH_EAST, NORTH_WEST, SOUTH, SOUTH_WEST, STANDS, TONES, WEST, WING_NORTH } from '../data/coffee-house.js';
+import {
+  BALLS,
+  NORTH,
+  NORTH_EAST,
+  NORTH_WEST,
+  SOUTH,
+  SOUTH_EAST,
+  SOUTH_WEST,
+  STANDS,
+  TONES,
+  WEST,
+  WING_NORTH,
+  WING_SOUTH,
+} from '../data/coffee-house.js';
 import { FRONT, wallOf } from './shape.js';
 
 const { black, green, letters, white, dark, fascia, foot } = TONES,
@@ -54,7 +67,7 @@ const TABLES = [
   ...[[8.75, -8.35, { turn: 0.38 }], [8.6, -6.15, { turn: 0.3 }], [8.35, -4.05, { turn: 0.6 }], [5.2, -7.75, { turn: 0.4, chairs: 3 }]].map(([x, z, words]) => [x, z, { ...words, seat: GREY, top: 0x8d8272 }, 0]), // prettier-ignore
   ...OPEN.flatMap(([x, z, turn]) => [[x + 1, z + 0.2, { turn, wide: 1.2 }, LOW], [x - 1, z - 0.3, { turn: turn + 0.1 }, LOW]]), // prettier-ignore
   ...FOLDED.map(([x, z, turn]) => [x + 1.1, z - 0.5, { turn }, LOW]),
-  ...[[-2.4, 11.4, { wide: 1.2, turn: 0.2 }], [1.2, 12.2, { wide: 1.2, turn: -0.1 }], [4.6, 10.4, { wide: 1.2, turn: 0.4 }], [7.6, 12.4, { turn: 0.7 }]].map(row => [...row, LOW]), // prettier-ignore
+  ...[[-2.4, 11.4, { wide: 1.2, turn: 0.2 }], [1.2, 12.2, { wide: 1.2, turn: -0.1 }], [4.6, 10.4, { wide: 1.2, turn: 0.4 }], [7.6, 12.4, { turn: 0.7 }], [8.85, 6.5, { chairs: 2, turn: 0.42 }]].map(row => [...row, LOW]), // prettier-ignore
 ].map(([x, z, words, y]) => ({ x, z, y, things: set([x, z], words).map(row => ({ ...row, y })) }));
 
 // The balls on the bank by the steps. What else is green there is planted by `./grounds.js`.
@@ -67,8 +80,18 @@ const clippedBalls = BALLS.map(([x, z, high], i) => ({
 /** The tables outside: the middle of each, the height of the floor under it, and its chairs, `[x, z, the way one looks who sits there]`. */
 export const outsideTables = TABLES.map(({ x, z, y, things }) => ({ x, z, y, chairs: things[1].places }));
 
-/** The ramp, for whoever walks up it, and the outline of the veranda's floor. */
-export const walked = { ramp, veranda: [NORTH, NORTH_EAST, WING_NORTH, BY_WING, BY_GARDEN, RAIL_ENDS, BY_RAMP, BY_DOOR] };
+// The way into the garden behind: a landing before the door in the wing's south wall, and three steps down to the gravel.
+const south = wallOf(SOUTH_EAST, WING_SOUTH),
+  GARDEN_DOOR = 1.35, // metres along that wall
+  LANDING = 1.3,
+  WAY_OUT = [0.35, 2.35].map(u => south.at(u, 0)),
+  garden = {
+    landing: [...WAY_OUT, south.at(2.35, -LANDING), south.at(0.35, -LANDING)],
+    steps: { from: south.at(GARDEN_DOOR, -LANDING - 0.96), to: south.at(GARDEN_DOOR, -LANDING) },
+  };
+
+/** The ramp and the garden's steps, for whoever walks up them, and the outlines of the veranda's floor and of the landing behind. */
+export const walked = { ramp, garden, veranda: [NORTH, NORTH_EAST, WING_NORTH, BY_WING, BY_GARDEN, RAIL_ENDS, BY_RAMP, BY_DOOR] };
 
 // Before the face of a wall that runs from one corner of the house to the next, `u` metres along it and looking out.
 const outOf = (from, to) => {
@@ -90,18 +113,34 @@ export const around = {
       rail: { high: 1, colour: black, hand: 0x7a5634, upright: true },
       open: [front.at(WIDE - 1.6, 0.45), [2.7, -6.5], [7.6, -3.4]],
     },
+    {
+      outline: garden.landing,
+      ...{ y: 0, thick: 0.6, surface: 'flags', seed: 61, colour: 0xc6c4bd, wear: 0.3 },
+      rail: { high: 1, colour: black, hand: 0x7a5634, upright: true },
+      open: [south.at(GARDEN_DOOR, 0), south.at(GARDEN_DOOR, -LANDING)],
+    },
   ],
   ramps: [{ ...ramp, y0: LOW, y1: 0, width: RAMP, surface: 'wood', colour: 0x74695d, rail: { colour: black, bars: 2 } }],
-  flights: [{ from: front.at(STEPS_AT, -1.15), to: front.at(STEPS_AT, 0.3), y0: LOW, y1: 0, width: 1.35, steps: 3, surface: 'concrete', colour: 0xa39f97, wear: 0.4 }], // prettier-ignore
+  flights: [{ from: front.at(STEPS_AT, -1.15), to: front.at(STEPS_AT, 0.3), y0: LOW, y1: 0, width: 1.35, steps: 3, surface: 'concrete', colour: 0xa39f97, wear: 0.4 },
+    { ...garden.steps, y0: LOW, y1: 0, width: 2, steps: 3, surface: 'concrete', colour: 0xa39f97, wear: 0.4, rail: { colour: black, bars: 2 } }], // prettier-ignore
   // the dark board under the eaves that bears the name
-  porches: [{ outline: [front.at(0.2, 0.2), front.at(WIDE - 0.2, 0.2), front.at(WIDE - 0.2, 0.29), front.at(0.2, 0.29)], under: 2.36, thick: 0.5, surface: 'paint', colour: fascia, wear: 0.15 }], // prettier-ignore
+  porches: [
+    { outline: [front.at(0.2, 0.2), front.at(WIDE - 0.2, 0.2), front.at(WIDE - 0.2, 0.29), front.at(0.2, 0.29)], under: 2.36, thick: 0.5, surface: 'paint', colour: fascia, wear: 0.15 }, // prettier-ignore
+    // the small roof over the door to the garden behind, on two posts, a table in its shade
+    {
+      ...{ outline: [south.at(0.05, -0.02), south.at(4.12, -0.02), south.at(4.12, -3.35), south.at(0.05, -3.35)], y: LOW, under: 2.5 - LOW, thick: 0.16 }, // prettier-ignore
+      ...{ surface: 'paint', colour: fascia, wear: 0.2, ceiling: { surface: 'planks', colour: 0x7d431e, wear: 0.2 } },
+      piers: { places: [south.at(0.25, -3.2), south.at(3.92, -3.2)], size: [0.12, 0.12], surface: 'paint', colour: black, wear: 0.15 },
+      lamps: { places: [south.at(1.35, -1.9), south.at(3.1, -1.9)] },
+    },
+  ],
   things: [
     { ...LETTERS, high: 0.35, out: 0.05, y: 2.44, places: [place(WIDE / 2, -0.2)] },
     ...TABLES.flatMap(({ things }) => things),
     { thing: 'glowBar', y: 2.75, places: [[6.2, -7.6, 0.4], [8.6, -6, 1.2]] }, // prettier-ignore
     ...clippedBalls,
     // lamps on the two posts of the front and over the garden behind
-    { thing: 'wallGlobe', y: 1.95, places: [place(0.35, -0.24), place(WIDE - 0.35, -0.24), back(1.4), back(4.4)] }, // prettier-ignore
+    { thing: 'wallGlobe', y: 1.95, places: [place(0.35, -0.24), place(WIDE - 0.35, -0.24), back(1.4), back(4.4), [...south.at(0.02, -0.02), south.yaw + Math.PI], [...south.at(2.85, -0.02), south.yaw + Math.PI]] }, // prettier-ignore
     // by the staff's door the bins, and the boxes that cool the hall
     { thing: 'wheeledBin', color: 0x3c4a3e, y: LOW, places: [yard(3.1, 0.5), yard(3.75, 0.55)] }, // prettier-ignore
     { thing: 'coolingBox', y: 2, pipe: 0.6, places: [yard(3.4), yard(4.7)] }, // prettier-ignore
