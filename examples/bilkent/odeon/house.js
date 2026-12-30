@@ -89,7 +89,7 @@ export function buildStage(mason) {
   });
   for (const sign of SIDES) buildStageSteps(mason, sign);
   // the box behind, lined with wood, its floor over the foyer
-  block([[plane, -wide], [plane, wide], [back, narrow], [back, -narrow]], [LEVELS.foyer + FOYER.high + 0.01, LEVELS.stage], { stuff: BLOND, worn: 0 }); // prettier-ignore
+  block([[plane, -wide], [plane, wide], [back, narrow], [back, -narrow]], [LEVELS.foyer + FOYER.high + 0.01, LEVELS.stage], { stuff: VARNISHED, worn: 0 }); // prettier-ignore
   for (const sign of SIDES) {
     block([[plane + 0.3, wide * sign], [back, narrow * sign], [back, (narrow + 1.8) * sign], [plane + 0.3, (wide + 0.9) * sign]], [LEVELS.stage, high], { stuff: LINING, worn: 0 }); // prettier-ignore
     column(plane - 0.1, (wide - 0.05) * sign, 0.44, [LEVELS.stage - 0.03, high]);
