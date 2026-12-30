@@ -8,7 +8,7 @@
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, coffeeHouse, lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, posters, pots, seats, standing } from '../dress.js';
-import { COURT, COURT_LIFTS, TOWER } from '../ee-court.js';
+import { COURT, COURT_LIFTS, TOWER, WINDOW_SEATS } from '../ee-court.js';
 import { USES, forUse } from '../house-uses.js';
 import { ENGINEERING, STUDIES } from '../notices.js';
 
@@ -18,9 +18,23 @@ const TRAVERTINE = 0xd1ccbf,
   FRAME = 0x83888a, // of grey metal, round the court
   PORTAL = -12, // z of its middle, on the axis of the court
   BLUE = 0x34506b,
-  AMBER = 0xe9a94a,
-  WOOD = 0xb07a45,
+  AMBER = 0xffaf18,
+  WOOD = 0x77482b,
   WHITE = { surface: 'render', colour: 0xefece3, wear: 0.16 }; // round the court
+
+// The menu fits on the pier between two windows. Keep the cups clear of the machine.
+const CAFE = coffeeHouse({ chairs: [0x5a3a24, 0xb8863a], counter: 0xbfc1be, top: 0x8d5f38, rows: [4, 3] }).map(row => {
+  if (row.thing === 'menuBoard') return { ...row, along: 0.52, told: { panels: 2, each: 0.72 } };
+  if (row.thing !== 'coffeeCounter') return row;
+  return {
+    ...row,
+    bears: [
+      ['cupStacks', -0.7, -0.25, { stacks: 3, lids: 1 }],
+      ['waterBottle', 0.56, 0.42],
+      ['paperCup', 0.77, 0.18],
+    ],
+  };
+});
 
 const EAST_STAIRS = { area: [41.4, -19.7, 47.4, -16.6], up: '+x', turns: 1, wide: 1.4 },
   STAIRS = [{ area: [14.3, -3.2, 17.9, 2.8], up: '+z', turns: 1, wide: 1.6 }, EAST_STAIRS];
@@ -431,6 +445,21 @@ export default {
         {
           ...SEATS_MORE,
           corridorSouth: { things: [] }, // the café is behind glass there
+          corridorEast: {
+            things: [...EAST, ...WINDOW_SEATS],
+            doors: [
+              {
+                to: 'court',
+                at: [29.6, -12.8],
+                wide: 1,
+                high: 2.26,
+                leaves: 1,
+                swings: 'in',
+                glazed: { wide: 7.08, high: 3.68, across: 6, up: [2.26, 1.42], doors: [0.08, 0.92], frame: FRAME, bar: 0.045 },
+                look: { panes: true, color: FRAME },
+              },
+            ],
+          },
           west: {
             cut: 'z',
             at: [-20.4, -8.4],
@@ -467,13 +496,43 @@ export default {
             wall: { surface: 'paint', colour: 0xd9c9a4, wear: 0.08, dado: { high: 1.05, surface: 'wood', colour: 0x7c5230 } },
             lamps: { every: 3.4, colour: 0xffdfae, power: 0.55 },
             doors: [{ to: 'corridorSouth', wide: 1.8, leaves: 2, look: { panes: true }, sign: 'KAFE' }],
-            use: coffeeHouse({ chairs: [0x5a3a24, 0xb8863a], counter: WOOD, top: 0x8d5f38, rows: [4, 3] }),
+            use: CAFE,
             things: [
-              // slats before both side walls, and lamps of yellow glass over the tables
-              { thing: 'slatPanel', wide: 9, high: 2.7, wood: WOOD, places: [[18.62, 0.6, Math.PI / 2], [32.28, 0.6, -Math.PI / 2]] }, // prettier-ignore
               {
-                ...{ thing: 'shadeLamp', y: 3.18, wide: 0.3, high: 0.26, drop: 1, shape: 'bell', glass: true, color: AMBER },
-                places: [20.2, 23.7, 27.2, 30.7].flatMap(x => [-3.4, -1.3, 0.8].map(z => [x, z, 0])),
+                thing: 'slatPanel',
+                wide: 1.99,
+                high: 0.64,
+                broad: 0.09,
+                gap: 0.17,
+                deep: 0.014,
+                lying: true,
+                y: 0.17,
+                board: 0xbfc1be,
+                wood: WOOD,
+                places: [[25.442, 6.05, Math.PI]],
+              },
+              // Horizontal battens on the bright lining, and a row of bells over the two counters.
+              { thing: 'slatPanel', wide: 9, high: 2.88, broad: 0.1, gap: 0.18, lying: true, board: 0xd5d3cc, wood: WOOD, places: [[18.62, 0.6, Math.PI / 2], [32.28, 0.6, -Math.PI / 2]] }, // prettier-ignore
+              {
+                thing: 'slatPanel',
+                wide: 4.25,
+                high: 0.14,
+                broad: 0.14,
+                deep: 0.43,
+                lying: true,
+                y: 3.06,
+                wood: WOOD,
+                places: [[26.35, 6.45, Math.PI]],
+              },
+              {
+                thing: 'shadeLamp',
+                y: 3.06,
+                wide: 0.28,
+                high: 0.25,
+                drop: 0.62,
+                shape: 'bell',
+                color: AMBER,
+                places: [24.6, 25.3, 26, 26.7, 27.4, 28.1].map(x => [x, 6.22]),
               },
             ],
           },
@@ -737,14 +796,8 @@ export default {
       },
     },
     ...TOWER,
-    // the court's east side: a wall of blue glass that leans over it; its others are white, with open galleries to the north and south
-    {
-      near: [29.6, -12.8],
-      storeys: [1, 2, 3, 4],
-      lean: 0.04,
-      wall: { surface: 'paint', colour: FRAME },
-      glazed: { across: 6, up: [1, 2, 1], frame: FRAME, bar: 0.06 },
-    },
+    // A white wall above the café and open galleries to either side.
+    { near: [29.6, -12.8], storeys: [1, 2, 3, 4], wall: WHITE, windows: null },
     ...[-16.6, -9].map(z => ({
       near: [16.5, z],
       storeys: [1, 2, 3, 4],
@@ -881,5 +934,5 @@ export const guessed = [
   'all walls but those round the court, the bridges across the high hall, what every room holds',
   'the north front',
   'how high the eaves and the edge at the court lie; that the topmost row is one of rooms on the east alone',
-  'on which side of the court the leaning wall of blue glass and the white pebbles are',
+  'the service counter to the south of the window seats and the extent of the white gravel',
 ];
