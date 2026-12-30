@@ -117,6 +117,7 @@ const isBy = (line, [x, z], reach) =>
 
 // Mown grass: strawy under the woods, and thin and trodden bare along the paths, most where they are narrow for all who come by.
 const CELL = 2; // metres between the points at which the land's height is held
+const fromSquare = line => Math.hypot(line[line.length >> 1][0] + 30, line[line.length >> 1][1] - 60); // metres from the middle of the campus to that of a line
 const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
@@ -127,10 +128,10 @@ const grassOfCampus = () =>
       ...quarterCover(),
     ],
     unmown: ROUND_ROADS.flatMap(road =>
-      (VERGES[classOf(road)] ?? []).map(({ side, back, deep, tall }) => ({
-        line: besideLine(road.line, side * (road.width / 2 + back + deep / 2)),
-        ...{ width: deep, soft: 0.8, tall },
-      })),
+      (VERGES[classOf(road)] ?? []).flatMap(({ side, back, deep, tall, isOutside }) => {
+        const line = besideLine(road.line, side * (road.width / 2 + back + deep / 2));
+        return isOutside && fromSquare(line) < fromSquare(road.line) ? [] : [{ line, width: deep, soft: 0.8, tall }];
+      }),
     ),
     ways: WALKS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
   });

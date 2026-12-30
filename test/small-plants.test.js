@@ -241,6 +241,16 @@ test('the stems of a creeping herb come up apart, and are not all in flower at o
   assert.ok(Math.max(...bright) - Math.min(...bright) > 0.35);
 });
 
+test('a juniper that spreads is far broader than high, and the more `level` its branches, the lower its crown', () => {
+  const [upright, level] = [0, 1].map(share => {
+    const spec = { ...SHRUBS.spreadingJuniper, cords: { ...SHRUBS.spreadingJuniper.cords, level: share } },
+      { position } = shrubGeometry(spec, { seed: 3 }).attributes;
+    return new THREE.Box3().setFromBufferAttribute(position);
+  });
+  assert.ok(level.max.y < upright.max.y);
+  assert.ok(level.max.x - level.min.x > 2 * (level.max.y - level.min.y));
+});
+
 test('no bush is a dome: its crown stands out farther one way than another', () => {
   for (const name of ['bush', 'bramble', 'heather', 'gorse']) {
     const { position } = shrubGeometry(SHRUBS[name], { distant: true }).attributes,
