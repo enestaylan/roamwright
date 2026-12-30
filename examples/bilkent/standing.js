@@ -4,6 +4,7 @@
  * @module
  */
 import { solidsAround } from 'roamwright/geometry/premises/around-house.js';
+import { treeStems } from 'roamwright/geometry/maps/map-woods.js';
 import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
 import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
@@ -34,7 +35,6 @@ const GROUND_COVER = new Set(['bunchGrass', 'thistle', 'yarrow', 'ivyMat']), // 
   TRUNK = 0.5, // metres about a tree's middle which nobody walks through
   BUSH = 0.55,
   POST = 0.45,
-  TREE_NUMBERS = 5, // of each in the list of trees
   LOW_NUMBERS = 8; // of each in a bed's rows
 
 // outlines beside the map's houses in which nothing grows
@@ -91,7 +91,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
     ...{ furnished, trees, pits, low, solids },
     climbing: creepersOnWalls(groundAt, SEED),
     blocks: [
-      ...rounds(trees, TREE_NUMBERS, TRUNK),
+      ...treeStems(trees, { r: TRUNK }),
       ...known.slice(ROUNDED.length).map(({ x, z }) => ({ x, z, r: POST })),
       ...low.filter(({ names: [plant] }) => !GROUND_COVER.has(plant)).flatMap(({ rows }) => rounds(rows, LOW_NUMBERS, BUSH)),
       ...blocksOf(solidsOfRows(byWays, { heightAt: groundAt }), { heightAt: groundAt }),
@@ -106,10 +106,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
  * @returns {(x: number, z: number, room: number) => boolean} Whether a point is in no house and has no tree within `room` metres.
  */
 export function clearOfTrees(trees) {
-  const stems = new PointBuckets(
-    Array.from({ length: trees.length / TREE_NUMBERS }, (_, i) => ({ x: trees[i * TREE_NUMBERS], z: trees[i * TREE_NUMBERS + 2] })),
-    8,
-  );
+  const stems = new PointBuckets(treeStems(trees), 8);
   // (the map's outline of the Odeon reaches over its front steps: what stands there is told by its own solids)
   return (x, z, room) => (isOutside(x, z) || isOdeon(x, z)) && !stems.some(x, z, room, stem => Math.hypot(stem.x - x, stem.z - z) < room);
 }

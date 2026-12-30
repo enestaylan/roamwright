@@ -5,8 +5,9 @@
  * Worker-safe.
  *
  * ```js
- * import { treeRows } from 'roamwright/geometry/maps/map-woods.js';
+ * import { treeRows, treeStems } from 'roamwright/geometry/maps/map-woods.js';
  *
+ * treeStems([0, 2, 8, 1, 0.4], { r: 3 }); // [{ x: 0, z: 8, r: 3 }] for standWoodsAmong's things
  * const line = [[0, 0], [0, -50], [20, -80]];
  * treeRows([{ line, aside: 6, apart: 5, kinds: ['ash', 'poplar'] }]); // on the right, round the bend
  * ```
@@ -96,6 +97,25 @@ export function mapTrees({ square, noise, isOpen, heightAt, seed = 0, shape = {}
 }
 
 /**
+ * The trunks to keep clear of when planting among existing trees or placing things under them.
+ * @param {ArrayLike<number>} trees The five numbers per tree of {@link mapTrees}.
+ * @param {object} [options]
+ * @param {number} [options.r=0] Space to leave around each trunk, metres.
+ * @param {{x0:number, z0:number, x1:number, z1:number}} [options.rect] Limit the search to this rectangle enlarged by `r` on each side.
+ * @returns {{x:number, z:number, r:number}[]} Circles for the `things` list of `standWoodsAmong`.
+ */
+export function treeStems(trees, { r = 0, rect } = {}) {
+  const stems = [];
+  for (let i = 0; i < trees.length; i += TREE_NUMBERS) {
+    const x = trees[i],
+      z = trees[i + 2];
+    if (rect && (x + r < rect.x0 || x - r > rect.x1 || z + r < rect.z0 || z - r > rect.z1)) continue;
+    stems.push({ x, z, r });
+  }
+  return stems;
+}
+
+/**
  * Trees in rows beside ways. Spacing carries across the short pieces of a bend. Each place draws its own kind and size before the ground is checked, so an entrance
  * cut through the trees does not change the others.
  *
@@ -110,10 +130,9 @@ export function mapTrees({ square, noise, isOpen, heightAt, seed = 0, shape = {}
  * @throws {RangeError} For a nonpositive or nonfinite spacing or an empty list of kinds.
  */
 export function treeRows(rows, { trees = [], isOpen = () => true, seed = 1 } = {}) {
-  const stems = [],
+  const stems = treeStems(trees),
     near = new PointBuckets(stems, 6),
     planted = [];
-  for (let i = 0; i < trees.length; i += TREE_NUMBERS) stems.push({ x: trees[i], z: trees[i + 2] });
   const random = mulberry32(seed);
   for (const { line, kinds, aside, apart, loose = 0, size: [small, large] = [0.8, 1.1], clear = apart / 2, kept = 1 } of rows) {
     if (!(apart > 0 && Number.isFinite(apart) && kinds.length))

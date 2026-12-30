@@ -2362,7 +2362,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [people, souls or spirits shut up in a jewel, a sphere, a bubble or a phial](rendering-people.md#people-souls-or-spirits-shut-up-in-a-jewel-a-sphere-a-bubble-or-a-phial): `crowdedOrb`
 - [piers along a city's river](geometry-towns-a-f.md#piers-along-a-citys-river): `fingerPiers`
 - [pigeons in a square that fly up when somebody walks through them](rendering-animals.md#pigeons-in-a-square-that-fly-up-when-somebody-walks-through-them): `createStandingFlocks`
-- [plant rows of trees and shrubs along a road through existing woods](geometry-maps.md#plant-rows-of-trees-and-shrubs-along-a-road-through-existing-woods): `treeRows`
+- [plant rows of trees and shrubs along a road through existing woods](geometry-maps.md#plant-rows-of-trees-and-shrubs-along-a-road-through-existing-woods): `treeStems`
 - [pools of light on the street under its lamps and windows](rendering-light.md#pools-of-light-on-the-street-under-its-lamps-and-windows): `createLampLightMap`
 - [poolside loungers in pairs under parasols](geometry-towns-m-r.md#poolside-loungers-in-pairs-under-parasols): `terracePlaces`
 - [porters who carry goods from the harbour, and travellers through a town's gates](motion-crowds.md#porters-who-carry-goods-from-the-harbour-and-travellers-through-a-towns-gates): `giveSettlementErrands`

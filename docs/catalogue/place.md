@@ -1304,7 +1304,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## Plant rows of trees and shrubs along a road through existing woods
 
-`treeRows` of `geometry/maps/map-woods.js`: [its smallest example](geometry-maps.md#plant-rows-of-trees-and-shrubs-along-a-road-through-existing-woods).
+`treeStems` of `geometry/maps/map-woods.js`: [its smallest example](geometry-maps.md#plant-rows-of-trees-and-shrubs-along-a-road-through-existing-woods).
 
 ## Pools of light on the street under its lamps and windows
 
