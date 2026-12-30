@@ -12,7 +12,7 @@
  * // up a park, with two landings, low walls and a rail in the middle
  * layFlight({
  *   ...{ from: [10, 20], to: [10, 0], y0: 0, y1: 3.6, width: 7, steps: 24, landings: [{ after: 8, long: 2 }, { after: 16, long: 2 }] },
- *   ...{ cheeks: { width: 0.4, rise: 0.3 }, rail: { at: [0.5] } },
+ *   ...{ cheeks: { width: 0.4, rise: 0.3, cap: { high: 0.08 } }, rail: { at: [0.5] } },
  * }).build(faces);
  * // a lane that climbs between houses, in as many steps as it takes
  * for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
@@ -25,6 +25,7 @@
 import { OPEN_SKY, SIDE, SURFACE } from '../builder/city-surface.js';
 import { layTube, roundLine } from '../builder/city-tube.js';
 import { paint } from '../builder/stuff.js';
+import { buildStoneCap } from './stone-cap.js';
 import { railSolid } from './landing-rails.js';
 
 const FOOT = 0.4, // metres below its foot or the lowest adjoining ground
@@ -45,8 +46,8 @@ const FOOT = 0.4, // metres below its foot or the lowest adjoining ground
  * @property {boolean} [returns=false] On a straight solid flight, wrap each tread round both ends up to the back. The width is at the foot.
  *   Each higher step is one tread narrower on each side. A landing after the last step lengthens its level top.
  * @property {{ after: number, long: number }[]} [landings=[]] Level places: after how many steps from its foot, and how long.
- * @property {{ width: number, rise: number, sides?: number[], surface?: string, colour?: number }} [cheeks] Walls at its sides, `rise` metres over the steps; `sides`
- *   -1 for the left of who climbs, 1 for the right, both unless given.
+ * @property {{ width: number, rise: number, sides?: number[], surface?: string, colour?: number, cap?: import('./stone-cap.js').StoneCap }} [cheeks] Walls at its sides, `rise` metres over the steps; `sides`
+ *   -1 for the left of who climbs, 1 for the right, both unless given. A projecting granite `cap` is included in the rise.
  * @property {{ at?: number[], high?: number, every?: number, thick?: number, bars?: number, surface?: string, colour?: number }} [rail] Handrails, `at` shares of the width
  *   from the left (`[0, 1]`: one at each side), `high` over the steps, a post every so many metres, and so many bars under the hand's.
  * @property {number} [thick] How thick the stuff under its steps is, metres, for a flight one may stand under; down to the ground unless given.
@@ -284,23 +285,44 @@ export function layFlight(flight) {
           faces.shade = 1;
         }
       }
-      const beam = ([s0, m0], [s1, m1], lift) => {
-        const [left, right] = [along => sideAt(s0, m0, along), along => sideAt(s1, m1, along)];
+      const beam = side => {
+        const { width, rise, cap } = cheeks,
+          lift = rise - (cap?.high ?? 0);
+        const left = along => sideAt(side, side < 0 ? -width : 0, along),
+          right = along => left(along) + width;
         for (let i = 0; i + 1 < line.length; i++) {
           const [[a0, h0], [a1, h1]] = [line[i], line[i + 1]];
           faces.face([[left(a1), base, -a1], [left(a0), base, -a0], [left(a1), h1 + lift, -a1], [left(a0), h0 + lift, -a0]]); // prettier-ignore
           faces.face([[right(a0), base, -a0], [right(a1), base, -a1], [right(a0), h0 + lift, -a0], [right(a1), h1 + lift, -a1]]); // prettier-ignore
-          faces.face([[left(a0), h0 + lift, -a0], [right(a0), h0 + lift, -a0], [left(a1), h1 + lift, -a1], [right(a1), h1 + lift, -a1]]); // prettier-ignore
+          if (!cap) faces.face([[left(a0), h0 + lift, -a0], [right(a0), h0 + lift, -a0], [left(a1), h1 + lift, -a1], [right(a1), h1 + lift, -a1]]); // prettier-ignore
         }
         faces.panel(left(0), base, right(0), foot + riser + lift, 0);
         faces.face([[right(run), base, -run], [left(run), base, -run], [right(run), top + lift, -run], [left(run), top + lift, -run]]); // prettier-ignore
+        if (!cap) return;
+        for (let i = 0; i + 1 < line.length; i++) {
+          const starts = line[i][0];
+          buildStoneCap(
+            faces,
+            {
+              width,
+              starts,
+              length: line[i + 1][0] - starts,
+              open: [i === 0, i === line.length - 2],
+              at(end, depth, down) {
+                const [along, y] = line[i + end];
+                return [right(along) - depth, y + rise - down, -along];
+              },
+            },
+            cap,
+          );
+        }
       };
-      if (cheeks) {
-        faces.use(SURFACE[cheeks.surface ?? surface], paint(faces, cheeks.colour ?? colour), wear);
-        for (const side of sides)
-          if (side < 0) beam([-1, -cheeks.width], [-1, 0], cheeks.rise);
-          else beam([1, 0], [1, cheeks.width], cheeks.rise);
+      const seed = faces.seed;
+      for (const side of sides) {
+        faces.use(SURFACE[cheeks.surface ?? surface], paint(faces, cheeks.colour ?? colour), wear, seed);
+        beam(side);
       }
+      faces.seed = seed;
       if (!rail) return;
       faces.use(SURFACE[metal], paint(faces, shade), 0.25);
       for (const share of rails) {

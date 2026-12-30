@@ -6,6 +6,7 @@
  * @level matter
  * @module
  */
+import { buildStoneCap } from './stone-cap.js';
 import { COPING, SURFACE, wallFrame } from '../builder/city-surface.js';
 
 /** Metres under which a rim is walked over, and a step between two areas left open. */
@@ -188,9 +189,11 @@ export function beamOutline(beam) {
  * @param {Beam} beam
  * @param {number} [nose=0] How far the exposed upper edge is rounded off, metres.
  * @param {boolean} [inside=false] Round the lip facing into the area, as on a road below its pavement.
+ * @param {import('./stone-cap.js').StoneCap} [cap] A separate course within the top of the beam, with its own eased edges.
  */
-export function buildBeam(faces, beam, nose = 0, inside = false) {
-  const { from, to, length, width, low, top, inset, starts, open } = beam,
+export function buildBeam(faces, beam, nose = 0, inside = false, cap) {
+  const { from, to, length, width, low, inset, starts, open } = beam,
+    top = cap ? beam.top.map(y => y - cap.high) : beam.top,
     { frame } = wallFrame(from, to, 0),
     coping = faces.surface === SURFACE.granite && faces.seed === COPING,
     // The four corners alternate ends. Follow the mitre even on a rounded lip, keeping the same fraction at both sides of a cut.
@@ -203,7 +206,7 @@ export function buildBeam(faces, beam, nose = 0, inside = false) {
       corners.map(([u, v, out], i) => [stoneAt(u, (first + i) % 2), flat ? out : v]),
     );
   };
-  const round = Math.min(nose, width / 2),
+  const round = cap ? 0 : Math.min(nose, width / 2),
     bent = round * (1 - Math.SQRT1_2),
     outer = inside ? 0 : round,
     inner = inside ? round : 0;
@@ -237,7 +240,7 @@ export function buildBeam(faces, beam, nose = 0, inside = false) {
     }
   }
   add([[length - inset[1], low[1], -width], [inset[0], low[0], -width], point(1,width,inner), point(0,width,inner)], 1); // prettier-ignore
-  add([point(0, outer, 0), point(1, outer, 0), point(0, width - inner, 0), point(1, width - inner, 0)]);
+  if (!cap) add([point(0, outer, 0), point(1, outer, 0), point(0, width - inner, 0), point(1, width - inner, 0)]);
   // Close only exposed ends. Their upper outline follows the same two facets as the worn lip.
   for (let end = 0; end < 2; end++) {
     if (!open?.[end]) continue;
@@ -245,7 +248,7 @@ export function buildBeam(faces, beam, nose = 0, inside = false) {
       const drawn = (inset[end] * depth) / width;
       return [end ? length - drawn : drawn, y, -depth];
     };
-    const cap = (outer, inner, down0, down1) => {
+    const close = (outer, inner, down0, down1) => {
       const a = at(outer, low[end]),
         b = at(inner, low[end]),
         c = at(outer, top[end] - down0),
@@ -257,15 +260,16 @@ export function buildBeam(faces, beam, nose = 0, inside = false) {
       );
     };
     if (outer) {
-      cap(0, bent, round, bent);
-      cap(bent, round, bent, 0);
+      close(0, bent, round, bent);
+      close(bent, round, bent, 0);
     }
-    cap(outer, width - inner, 0, 0);
+    close(outer, width - inner, 0, 0);
     if (inner) {
-      cap(width - round, width - bent, 0, bent);
-      cap(width - bent, width, bent, round);
+      close(width - round, width - bent, 0, bent);
+      close(width - bent, width, bent, round);
     }
   }
+  if (cap) buildStoneCap(faces, { width, length, starts, open, at: (end, depth, down) => point(end, depth, down - cap.high) }, cap);
 }
 
 /**

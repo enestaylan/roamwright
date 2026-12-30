@@ -8,7 +8,7 @@
  *   heightAt: (x, z) => x * 0.03,
  *   rect: { x0: -60, z0: -60, x1: 60, z1: 60 },
  *   areas: [
- *     { points: [[-20, -20], [20, -20], [20, 20], [-20, 20]], surface: 'setts', colour: 0x9a948a, edge: { width: 0.3, rise: 0.02 } },
+ *     { points: [[-20, -20], [20, -20], [20, 20], [-20, 20]], surface: 'setts', colour: 0x9a948a, edge: { width: 0.3, rise: 0.4, cap: { high: 0.08 } } },
  *     { line: [[20, 0], [60, 4]], width: 6, surface: 'asphalt', colour: 0x55555a, rise: -0.12, group: 'road', edge: { width: 0.15 } },
  *     { line: [[20, 4], [60, 8]], width: 2, surface: 'flags', colour: 0xaba79d, edge: { side: 'right', width: 0.12, rise: 0.09 } },
  *   ],
@@ -63,7 +63,7 @@ export const GROUND_FIELDS = Object.freeze({
   'rise?': 'number', // or how much higher than the land it lies
   'crown?': 'number[]', // a rounded ridge over the surface: [x, z, dx, dz, length, radius, height], unit direction along the crest
   'group?': 'text', // no edge between two of one group
-  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, seed, nose, side }: the stone along it, its `seed` `KERB_STONES` (city-surface.js) for single stones with open joints, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off; without one, a bare step
+  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, seed, nose, side, cap }: the stone along it, its `seed` `KERB_STONES` (city-surface.js) for single stones with open joints, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off, or a granite `cap` as in stone-cap.js within its height; without one, a bare step
 });
 
 // Square distance to the nearest point of the crest, for a strip and its two round ends.
@@ -475,7 +475,7 @@ export function layGround({
           faces.use(SURFACE[surface], paint(faces, colour), wear, (edge.seed ?? area.seed ?? 0) & 255);
           // The edge belongs to the area, which may be either the high walk or the sunken road beside it.
           const inside = nose > 0 && heightOf(heldSide(area), x, z) < heightOf(beam.there === base ? null : beam.there, x, z);
-          buildBeam(faces, beam, nose, inside);
+          buildBeam(faces, beam, nose, inside, edge.cap);
           continue;
         }
         const inner = heightOf(area, x, z),
