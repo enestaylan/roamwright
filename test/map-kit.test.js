@@ -370,3 +370,14 @@ test('a distant sight has a bearing on each map, picked on the large one at the 
     assert.ok(Math.abs((arrow.y - 167 * u) * 6 + (arrow.x - 380 * u)) < 1e-6);
   }
 });
+
+test('a crowded rim has diagonal room for a bearing but never writes over an obstacle', () => {
+  const pen = { measureText: () => ({ width: 50 }) },
+    label = reserved => createMapLabelSet(pen, 200, 100, 1, { reserved }).beside('Summit', 100, 15, 11, { gap: 10, rim: true });
+  const at = label([
+    [0, 0, 100, 100],
+    [100, 0, 200, 23],
+  ]);
+  assert.ok(at && at.x > 100 && at.y > 23);
+  assert.equal(label([[0, 0, 200, 100]]), null);
+});

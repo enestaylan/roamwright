@@ -152,3 +152,14 @@ test('every example world gives each of its places an address of its own, read f
       if (page) assert.ok(existsSync(new URL(`${world}/places/${slug}.webp`, examples)), `${world}: no picture of ${slug}`);
   }
 });
+
+test('the index points at a distant sight and links to the lookout, leaving crowded links accessible', async () => {
+  const { placesPageHtml } = await import('../runtime/pages/place-page.js');
+  const places = WORLD.places.map(row => (row.slug === 'mill' ? { ...row, sight: [1000, 60, 0] } : row));
+  const html = placesPageHtml({ ...WORLD, places }, { address: ADDRESS, box: [-100, -100, 100, 100] });
+  assert.match(html, /href="..\/location\/mill\/" class="sight west" style="left:97.07%;top:50.00%;--turn:0.0000rad"/);
+  const crowd = Array.from({ length: 12 }, (_, i) => ({ ...places[0], slug: 'view-' + i }));
+  const page = placesPageHtml({ ...WORLD, places: crowd }, { address: ADDRESS, box: [-100, -100, 100, 100] });
+  assert.equal(page.match(/aria-label="The mill"/g).length, crowd.length);
+  assert.equal(page.match(/class="names"/g).length, 3);
+});

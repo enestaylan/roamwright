@@ -13,7 +13,7 @@
  * @module
  */
 import { TAU, sstep } from '../../math/numbers/scalar.js';
-import { clusterMapPoints } from '../../runtime/maps/map-view.js';
+import { clusterMapPoints, sightFraction } from '../../runtime/maps/map-view.js';
 import { DEFAULT_MAP_FONT, drawMapGlyph } from './map-glyphs.js';
 import { paintFloor } from './map-floor.js';
 import { drawMapNote, drawMapScaleBar } from './map-furniture.js';
@@ -202,17 +202,16 @@ function paintBearings(context, places, sheet, names, hits, ink, placeOpen) {
     if (!loc.sight || (placeOpen && !placeOpen(loc))) continue;
     const dx = sheet.X(loc.sight[0]) - cx,
       dy = sheet.Z(loc.sight[2]) - cy,
-      distance = Math.hypot(dx, dy),
-      extent = round ? distance / (cx - margin) : Math.max(Math.abs(dx) / (cx - margin), Math.abs(dy) / (cy - margin)),
       left = width - (ZOOM_BOX.width + BEARING.gap) * u,
       below = (ZOOM_BOX.height + BEARING.gap) * u;
-    let fraction = 1 / Math.max(1, extent);
+    let fraction = sightFraction(dx, dy, cx - margin, cy - margin, round);
     // Stop on the same ray where it enters the corner reserved for the controls.
     if (!round && dx > 0 && cx + dx * fraction > left && cy + dy * fraction < below)
       fraction = Math.max(0, (left - cx) / dx, dy < 0 ? (below - cy) / dy : 0);
     const x = cx + dx * fraction,
       y = cy + dy * fraction;
-    const label = names.beside(loc.name, x, y, (round ? BEARING.small : BEARING.name) * u, { gap: BEARING.gap, italic: true });
+    const size = (round ? BEARING.small : BEARING.name) * u;
+    const label = names.beside(loc.name, x, y, size, { gap: BEARING.gap, italic: true, rim: true });
     if (!label) continue;
     context.save();
     context.translate(x, y);
