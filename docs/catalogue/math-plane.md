@@ -173,7 +173,7 @@ import { placesOnArc } from 'roamwright/math/plane/arc-places.js';
 const seats = placesOnArc({ count: 14, radius: 11, from: Math.PI, to: 2 * Math.PI }); // fourteen, on the north half
 ```
 
-**Gives back:** Each `[x, z]`.
+**Gives back:** Each `[x, z]`. **Shown by:** [bilkent/data/ff-hall.js](../../examples/bilkent/data/ff-hall.js).
 
 ## Tents, trees or people spaced so that none touches another
 
@@ -212,7 +212,7 @@ import { frontageBays } from 'roamwright/math/plane/frontage.js';
 frontageBays([-40, -15, -11, 9], 8.5); // three houses, a lane of four metres, two houses
 ```
 
-**Gives back:** The bays: the middle and breadth of each, where its front begins and ends, and whether it is the first or the last of that.
+**Gives back:** The bays: the middle and breadth of each, where its front begins and ends, and whether it is the first or the last of that. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js).
 
 ## The outline a belt, a rope or a cloth pulled tight makes round something
 
@@ -251,7 +251,7 @@ const ofHouse = turnedAbout(40, -12, 0.6);
 const [x, z] = ofHouse(2, 4); // two metres along its front and four out
 ```
 
-**Gives back:** Where a point of the frame lies, `[x, z]`.
+**Gives back:** Where a point of the frame lies, `[x, z]`. **Shown by:** [bilkent/data/food-terrace.js](../../examples/bilkent/data/food-terrace.js), [bilkent/data/sports-garden.js](../../examples/bilkent/data/sports-garden.js).
 
 ## The plan of a maze, whole or in ruins, for hedges or walls
 

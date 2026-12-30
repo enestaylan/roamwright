@@ -3,10 +3,13 @@
  * whenever a corner of it is seen; cut into open parts, only those are that are near and in sight. One tells the hall once, and what stands in it by its place in the plan. Worker-safe.
  *
  * ```js
+ * import { hallBays, openHall } from 'roamwright/geometry/premises/open-hall.js';
+ *
+ * const { bays, cuts } = hallBays({ x: [0, 20, 40, 60], z: [0, 18, 36] });
  * const { rooms, names } = openHall({
  *   name: 'market',
- *   x: [20, 40], // where it is cut, in the plan's own metres: two lines, three parts across
- *   z: [18],
+ *   ...cuts, // x: [20, 40], z: [18]
+ *   columns: bays.map(({ x, z }) => [x, z]),
  *   floor: { surface: 'tile', colour: 0xd9d8d2 }, // any word of a room, for all of it
  *   things: [{ thing: 'longShelves', wide: 8, places: [[8, 6, 0], [28, 6, 0], [48, 6, 0]] }],
  *   own: { market5: { lamps: null } }, // and of one part alone
@@ -65,4 +68,25 @@ export function openHall({ name, x = [], z = [], things = [], columns = [], colu
       ),
     );
   return { rooms: cutBy('z', z, rows), names };
+}
+
+/**
+ * Lay out things that span a bay, such as ceiling panels or ducts, so each goes with its part of an open hall.
+ *
+ * @param {object} o
+ * @param {number[]} o.x West to east, the cuts including the two outer walls, in plan metres.
+ * @param {number[]} o.z North to south, likewise.
+ * @param {number[]} [o.gap=[0, 0]] Metres left free across and along, half at each edge.
+ * @returns {{ cuts: { x: number[], z: number[] }, bays: { x: number, z: number, wide: number, deep: number }[] }} Cuts for `openHall` and each bay's middle and clear span, down each column in turn.
+ */
+export function hallBays({ x, z, gap = [0, 0] }) {
+  const spans = (edges, clearance) =>
+    edges.slice(1).map((end, i) => {
+      const start = edges[i];
+      if (end - start <= clearance) throw new RangeError('hallBays: each span must be wider than its gap');
+      return [(start + end) / 2, end - start - clearance];
+    });
+  const down = spans(z, gap[1]),
+    bays = spans(x, gap[0]).flatMap(([across, wide]) => down.map(([along, deep]) => ({ x: across, z: along, wide, deep })));
+  return { cuts: { x: x.slice(1, -1), z: z.slice(1, -1) }, bays };
 }

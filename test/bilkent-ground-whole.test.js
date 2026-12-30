@@ -42,14 +42,20 @@ function kinks(line, closed) {
   });
 }
 
-test('the first 48 ground tiles stay within the opening geometry budget', () => {
+test('the ground nearest to the square stays within the opening geometry budget', () => {
   // The land itself took 117,216 faces round the square; the lines, arrows, humps and kept bays painted on its roads, the pavements, the paved islands and the grit at the foot of every kerb take some 49,000 more. Count faces
   // rather than time a busy machine.
-  const tiles = 48,
+  // As much land as 48 squares of 48 metres hold, however large those are that it is laid in.
+  const area = 48 ** 3,
     budget = 220000;
-  assert.ok(land.first >= tiles);
-  let faces = 0;
-  for (let i = 0; i < tiles; i++) faces += land.buildTile(i).faces;
+  let [faces, laid, i] = [0, 0, 0];
+  while (laid < area) {
+    const { x0, z0, x1, z1 } = land.tiles[i],
+      size = (x1 - x0) * (z1 - z0);
+    faces += land.buildTile(i++).faces * Math.min(1, (area - laid) / size);
+    laid += size;
+  }
+  assert.ok(i <= land.first);
   assert.ok(faces <= budget, `${faces} faces, budget ${budget}`);
 });
 

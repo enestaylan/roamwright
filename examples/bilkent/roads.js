@@ -13,6 +13,7 @@ import { disabledBay } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
+import { HOME_CAR } from './data/lojman-life.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import { ARTS_PARK, BEDS, COMMITTEE_PARK, MARKET_PARK, PARKING } from './data/map.js';
 import { STOPS } from './stops.js';
@@ -170,7 +171,8 @@ for (const { x, z, way, directed, lot } of BAYS) {
 const isLamp = i => i % 4 === 2;
 // a car park whose trees stand on islands has none between its bays
 const withIslands = PARKING.map(readMapLine).filter(points => LOT_ISLANDS.some(({ trees: [{ x, z }] }) => insidePolygon(points, x, z))),
-  hasIslands = (x, z) => withIslands.some(points => insidePolygon(points, x, z));
+  VILLAS = { x: 255, z: -922, far: 8 }, // the few bays before the villa at the head of 2. Sokak have none either
+  hasIslands = (x, z) => withIslands.some(points => insidePolygon(points, x, z)) || Math.hypot(x - VILLAS.x, z - VILLAS.z) < VILLAS.far;
 /** The young trees of the car parks, and the lamps that stand between them, `way` the one the bays are driven into. */
 export const LOT_TREES = between.filter(([x, z], i) => !isLamp(i) && !hasIslands(x, z)).map(([x, z]) => ({ x, z })),
   LOT_LAMPS = between.filter((_, i) => isLamp(i)).map(([x, z, way]) => ({ x, z, way }));
@@ -202,6 +204,9 @@ export const BOOMS = PARKING.map(readMapLine)
   .map(gateOf)
   .filter(Boolean)
   .map(({ x, z, way: [wx, wz] }, i) => ({ x: x - wz * 2.6, z: z + wx * 2.6, ax: wz, az: -wx, open: i % 3 === 1 ? 1.35 : 0 }));
+
+/** Those that are free for anybody's car: all but the two that the car which comes home drives to. */
+export const FREE_BAYS = BAYS.filter(({ x, z }) => !HOME_CAR.bays.some(bay => Math.hypot(bay.x - x, bay.z - z) < 1));
 
 /**
  * The avenue's two carriageways from the south of the campus up to the main gate, on the very bends that are laid there.

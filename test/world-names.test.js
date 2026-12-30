@@ -102,3 +102,21 @@ test('a long name stands in two lines of about one length, parted between words,
       assert.ok(longest <= Math.max(widthOf(words.slice(0, i).join(' ')), widthOf(words.slice(i).join(' '))), `${name} parts better`);
   }
 });
+
+test('many names that come into view at once are looked for over several frames, and all are read in the end', () => {
+  const places = Array.from({ length: 5 }, (_, i) => ({ name: `Tower ${i}`, x: (i - 2) * 90, z: -200, h: 40 }));
+  let asked = 0;
+  const { names, after } = square({
+    places,
+    groundAt() {
+      asked++;
+      for (const until = performance.now() + 0.01; performance.now() < until; );
+      return 0;
+    },
+  });
+  names.update(1 / 30);
+  const first = asked;
+  after(1);
+  assert.ok(asked > first * 2, `${first} of ${asked} at once`);
+  assert.equal(names.shown().length, 5);
+});

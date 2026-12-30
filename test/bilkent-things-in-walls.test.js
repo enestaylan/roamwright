@@ -3,11 +3,14 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
+import { Box3 } from 'three';
 
+import { GB } from '../geometry/builder/builder.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { stretchesOf } from '../geometry/premises/room-dressing.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { letterRow } from '../geometry/props/stroke-letters.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const FOLDER = new URL('../examples/bilkent/buildings/', import.meta.url),
@@ -89,3 +92,31 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
       assert.ok(wrong.length <= (ALLOWED[file] ?? 0), wrong.join('\n'));
     });
 }
+
+test('a name on the outside of a house of the campus ends before the wall it comes to', async () => {
+  let names = 0;
+  for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
+    const { default: plan, around } = await import(new URL(file, FOLDER));
+    if (!plan?.outline) continue;
+    const storeys = readBuilding(plan).storeys;
+    for (const { thing, places = [], letters, y, ...told } of around?.things ?? []) {
+      if (thing !== 'wallName') continue;
+      const row = { high: 0.3, ...told, ...letters },
+        builder = new GB();
+      letterRow(builder, row);
+      // an upper storey may stand back from the ground's outline, or have a porch cut into it
+      const storey = storeys.findLast(floor => floor.y <= (y ?? 0)) ?? storeys[0];
+      const { min, max } = new Box3().setFromBufferAttribute(builder.build().attributes.position);
+      for (const [x, z, yaw = 0] of places)
+        for (const along of [min.x, max.x]) {
+          const [px, pz] = [x + along * Math.cos(yaw) + 0.05 * Math.sin(yaw), z - along * Math.sin(yaw) + 0.05 * Math.cos(yaw)];
+          assert.ok(
+            !insidePolygon(storey.outline, px, pz),
+            `${file}: "${row.text}" goes into the house at ${px.toFixed(2)}, ${pz.toFixed(2)}`,
+          );
+          names++;
+        }
+    }
+  }
+  assert.ok(names > 0);
+});

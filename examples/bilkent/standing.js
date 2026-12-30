@@ -11,12 +11,13 @@ import { isPlayedOn } from './dorms/sports-ground.js';
 import { plans } from './buildings.js';
 import { DRUM } from './data/planting.js';
 import { LAID } from './data/furniture.js';
+import { centerGrounds } from './center/grounds.js';
 import { avenueLamps, junctionPosts } from './center/roadside.js';
 import { builtAt, outlines } from './country.js';
 import { creepersOnWalls } from './creepers.js';
 import { EXTRA_BLOCKS, EXTRA_ROWS } from './extras/index.js';
 import { furniture } from './furnished.js';
-import { crossings, doorsOfCampus } from './ground.js';
+import { crossings, doorsOfCampus, thingsByHouses } from './ground.js';
 import { isOdeon } from './odeon/figures.js';
 import { gardenShrubs, yardPlaces } from './staff-quarter.js';
 import { SLOPE_SHEDS } from './lojmans/slope.js';
@@ -66,7 +67,7 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z) && !isPlayedO
  *   them bars the way; `trees`, `pits` and `low` as `plantedPlaces` tells them; `climbing`: what grows on the walls, as `low`; `blocks`: all of it as `createPlacePeople` takes it.
  */
 export function standingOn({ surfaceAt, groundAt }, roads) {
-  const known = [...ROUNDED, ...avenueLamps(() => 0), ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
+  const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
     isSoft = (x, z) => !isOdeon(x, z) && !HARD.has(surfaceAt(x, z)),
     isOpen = (x, z) => isOutside(x, z) && !isPlayedOn(x, z) && isSoft(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
     crossed = crossings(),
@@ -79,6 +80,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
       ...BENCHES.map(({ x, z }) => ({ x, z, r: 2.3 })), // no bough in the lap of who sits there
       ...crossed.map(({ x, z }) => ({ x, z, r: 7 })),
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
+      ...thingsByHouses(),
     ],
     more = quarterPlants({ isSoft, roads, houses: [...outlines, ...BARE], things: clear }),
     { trees, pits, low: planted } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more }),

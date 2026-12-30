@@ -7,8 +7,10 @@
  *
  * rowedCarpet(into, { wide: 12, deep: 9.6, each: 1.2, places: 0.6 }); // rows with a place woven for each who stands there
  * rowedCarpet(into, { wide: 2, deep: 8, each: 8, places: 0, border: 0.18 }); // a runner down a corridor
+ * rowedCarpet(into, { wide: 14.5, deep: 20.8, aslant: 0.33 }); // wall to wall in a house that was not built the way its people face
  * wallNiche(into, { wide: 1.1, high: 2.5, arch: 'pointed' });
  * wallNiche(into, { wide: 0.6, high: 1.2, up: 0.9, arch: 'round', of: 'stone' }); // for a statue or a lamp
+ * wallNiche(into, { wide: 1.3, aslant: 0.33 }); // on a wall that does not lie the way its people face
  * speakingSteps(into, { steps: 7 });
  * ```
  *
@@ -16,6 +18,7 @@
  * @need a prayer room or a hall of assembly: a rowed carpet, a niche, steps to speak from
  * @module
  */
+import { clipTo } from '../../math/plane/polygon-cut.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { joinersBench, standAt, within } from './craft.js';
@@ -30,13 +33,35 @@ const ARCHES = {
   flat: () => 0,
 };
 
-/** A carpet laid wall to wall in rows across it, the first at -z. Joints: `rows`, the middle of each, looking to -z. */
+/** The ends of the line at `d` along the rows' way that lie within a rectangle, as shares of metres along it; null where it passes beside. */
+function spanWithin(turned, d, halfWide, halfDeep) {
+  const [ax, az] = turned(0, d),
+    [bx, bz] = turned(1, d);
+  let [from, to] = [-Infinity, Infinity];
+  for (const [start, step, half] of [
+    [ax, bx - ax, halfWide],
+    [az, bz - az, halfDeep],
+  ]) {
+    // prettier-ignore
+    if (Math.abs(step) < 1e-9) {
+      if (Math.abs(start) > half) return null;
+      continue;
+    }
+    const ends = [(-half - start) / step, (half - start) / step];
+    from = Math.max(from, Math.min(...ends));
+    to = Math.min(to, Math.max(...ends));
+  }
+  return to > from ? [from, to] : null;
+}
+
+/** A carpet laid wall to wall in rows across it, the first at -z. Joints: `rows`, the middle of each, looking the way its people do: to -z, or `aslant` of it. */
 export const rowedCarpet = definePart(
   'rowedCarpet',
   {
     wide: [8, 0.4, 80, 'm'],
     deep: [6, 0.4, 80, 'm'],
     each: [1.2, 0.3, 40, 'm'], // the depth of a row
+    aslant: [0, -1.5, 1.5], // radians the rows are turned within the carpet's own edges, as a joint's turn goes
     places: [0, 0, 4, 'm'], // the breadth of the place woven for one; 0 for plain rows
     band: [0.1, 0, 1, 'm'], // the stripe between two rows
     border: [0, 0, 1, 'm'], // the stripe round all of it
@@ -46,68 +71,78 @@ export const rowedCarpet = definePart(
     figure: [0x8f3a37], // the places' own color
   },
   (into, own) => {
-    const { wide, deep, each, places, band, border, thick, cloth, stripe, figure, detail } = own,
-      rows = Math.max(1, Math.round(deep / each)),
-      row = deep / rows,
-      count = places ? Math.max(1, Math.floor((wide - border * 2) / places)) : 0;
+    const { wide, deep, each, aslant, places, band, border, thick, cloth, stripe, figure, detail } = own,
+      [sin, cos] = [Math.sin(aslant), Math.cos(aslant)],
+      // from the rows' own frame, x along a row, to the carpet's
+      turned = (x, z) => [x * cos + z * sin, z * cos - x * sin],
+      reach = deep * cos + wide * Math.abs(sin), // of all rows together, and
+      long = wide * cos + deep * Math.abs(sin), // of the longest there could be
+      rows = Math.max(1, Math.round(reach / each)),
+      row = reach / rows,
+      middleOf = i => -reach / 2 + (i + 0.5) * row,
+      count = places ? Math.max(1, Math.floor((long - border * 2) / places)) : 0,
+      [x1, z1] = [wide / 2 - border, deep / 2 - border],
+      field = [[-x1, z1], [x1, z1], [x1, -z1], [-x1, -z1]]; // prettier-ignore
     within(into, 'cloth', own, builder => {
       builder.box(0, 0, 0, wide, thick, deep, C(cloth));
       const over = thick + 0.0015,
         color = C(stripe),
-        lay = (points, shape) => paintedLine(builder, points, { lies: true, over, ...shape }, color);
+        sheet = (points, y, tint) =>
+          writeShared(
+            builder,
+            points.map(([x, z]) => [x, y, z, 0, 1, 0, 1]),
+            points.slice(2).flatMap((_, n) => [0, n + 1, n + 2]),
+            tint,
+          );
       if (band)
         for (let i = 1; i < rows; i++) {
-          const z = -deep / 2 + i * row;
-          lay(
-            [
-              [-wide / 2 + border, z],
-              [wide / 2 - border, z],
-            ],
-            { wide: band },
-          );
+          const z = i * row - reach / 2,
+            across = [[-long, z + band / 2], [long, z + band / 2], [long, z - band / 2], [-long, z - band / 2]], // prettier-ignore
+            seen = clipTo(
+              across.map(point => turned(...point)),
+              field,
+            );
+          if (seen.length) sheet(seen, over, color);
         }
       if (border) {
-        const [x, z] = [wide / 2 - border / 2, deep / 2 - border / 2];
-        lay(
-          [
-            [-x, -z],
-            [x, -z],
-            [x, z],
-            [-x, z],
-          ],
-          { wide: border, closed: true },
-        );
+        const [x, z] = [(wide - border) / 2, (deep - border) / 2],
+          round = [[-x, -z], [x, -z], [x, z], [-x, z]]; // prettier-ignore
+        paintedLine(builder, round, { lies: true, over, wide: border, closed: true }, color);
       }
       if (!count || detail > 1) return;
       const [half, back, front] = [places * 0.4, row / 2 - band / 2 - 0.05, -row / 2 + band / 2 + 0.05],
         spring = front + half * 0.9,
         outline = [
-          [-half, back],
-          [-half, spring],
-          ...(detail ? [0] : [-0.6, 0, 0.6]).map(s => [s * half, spring - ARCHES.pointed(Math.abs(s)) * half * 0.8]),
-          [half, spring],
           [half, back],
-        ];
+          [half, spring],
+          ...(detail ? [0] : [0.6, 0, -0.6]).map(s => [s * half, spring - ARCHES.pointed(Math.abs(s)) * half * 0.8]),
+          [-half, spring],
+          [-half, back],
+        ],
+        isWhole = points => points.every(([x, z]) => Math.abs(x) <= x1 && Math.abs(z) <= z1);
       for (let i = 0; i < rows; i++)
         for (let k = 0; k < count; k++) {
-          const [x, z] = [(k - (count - 1) / 2) * places, -deep / 2 + (i + 0.5) * row],
-            at = outline.map(([a, b]) => [x + a, z + b]);
-          writeShared(
-            builder,
-            at.map(([a, b]) => [a, over - 0.0007, b, 0, 1, 0, 1]),
-            at.slice(2).flatMap((_, n) => [0, n + 2, n + 1]),
-            C(figure),
-          );
-          if (!detail) lay(at, { wide: 0.018, closed: true });
+          const at = outline.map(([a, b]) => turned((k - (count - 1) / 2) * places + a, middleOf(i) + b));
+          if (aslant && !isWhole(at)) continue; // the walls cut through it: plain cloth there
+          sheet(at, over - 0.0007, C(figure));
+          if (!detail) paintedLine(builder, at, { lies: true, over, wide: 0.018, closed: true }, color);
         }
     });
     return {
-      rows: Array.from({ length: rows }, (_, i) => standAt(own, [0, thick, -deep / 2 + (i + 0.5) * row], wide, row, { turn: Math.PI })),
+      rows: Array.from({ length: rows }, (_, i) => {
+        const span = spanWithin(turned, middleOf(i), wide / 2, deep / 2);
+        if (!span) return null;
+        const [x, z] = turned((span[0] + span[1]) / 2, middleOf(i));
+        return standAt(own, [x, thick, z], span[1] - span[0], row, { turn: Math.PI + aslant });
+      }).filter(Boolean),
     };
   },
 );
 
-/** A niche hollowed into a slab that stands before a wall, its hollow half a round, under an arch. The wall is behind it. Joints: `floor` of the hollow, `face`. */
+/**
+ * A niche hollowed into a slab that stands before a wall, its hollow half a round, under an arch. The wall is behind it, whichever way its face is turned: `aslant`
+ * leaves no gap there. Joints: `floor` of the hollow, `face`.
+ */
 export const wallNiche = definePart(
   'wallNiche',
   {
@@ -118,14 +153,20 @@ export const wallNiche = definePart(
     up: [0, 0, 6, 'm'], // its floor over the joint
     margin: [0.35, 0.02, 3, 'm'], // the slab round it
     slab: [null, 0, 4, 'm'], // how far that stands before the wall; null, a little more than the hollow is deep
+    aslant: [0, -1.2, 1.2], // radians its face is turned from the wall's, as a joint's turn goes
     trim: [0.05, 0, 0.6, 'm'], // the band round the arch and the slab; 0 for none
     of: ['polished'], // tiled; 'stone', 'wood'
     color: [0xe4ddcc],
     inner: [0x2d6a78],
     band: [0xb08d4e],
   },
-  (into, own) => {
-    const { wide, high, hollow, arch, up, margin, trim, of, color, inner, band, detail } = own,
+  (into, told) => {
+    const { wide, high, hollow, arch, up, margin, trim, of, color, inner, band, aslant, detail } = told,
+      side = wide / 2 + margin,
+      // turned, it stands out until the nearer of its two back corners is at the wall
+      out = side * Math.sin(Math.abs(aslant)),
+      own = aslant ? { ...told, at: standAt(told, [0, 0, out], 0, 0, { turn: aslant }).at } : told,
+      wallAt = x => (aslant ? (x * Math.sin(aslant) - out) / Math.cos(aslant) : 0), // where the wall is behind it, in the face's own frame
       shape = ARCHES[arch];
     if (!shape) throw new Error(`A niche's arch is ${Object.keys(ARCHES).join(', ')}, not "${arch}".`);
     const front = own.slab ?? hollow + 0.05,
@@ -134,7 +175,6 @@ export const wallNiche = definePart(
       spring = up + high - crown,
       steps = detail ? 8 : 18,
       top = up + high + margin,
-      side = half + margin,
       across = Array.from({ length: steps + 1 }, (_, i) => -Math.cos((i / steps) * Math.PI)), // closer towards the sides, where the arch is steep
       headOf = s => spring + shape(Math.abs(s)) * half;
     within(into, of, own, builder => {
@@ -163,19 +203,24 @@ export const wallNiche = definePart(
       for (const way of [-1, 1]) {
         const x = way * side,
           edge = [
-            [x, 0, way > 0 ? front : 0, way, 0, 0, 0.85],
-            [x, 0, way > 0 ? 0 : front, way, 0, 0, 0.85],
-            [x, top, way > 0 ? 0 : front, way, 0, 0, 0.95],
-            [x, top, way > 0 ? front : 0, way, 0, 0, 0.95],
+            [x, 0, way > 0 ? front : wallAt(x), way, 0, 0, 0.85],
+            [x, 0, way > 0 ? wallAt(x) : front, way, 0, 0, 0.85],
+            [x, top, way > 0 ? wallAt(x) : front, way, 0, 0, 0.95],
+            [x, top, way > 0 ? front : wallAt(x), way, 0, 0, 0.95],
           ];
         four(...edge);
       }
-      four([-side, top, front, 0, 1, 0, 1], [side, top, front, 0, 1, 0, 1], [side, top, 0, 0, 1, 0, 1], [-side, top, 0, 0, 1, 0, 1]);
+      four(
+        [-side, top, front, 0, 1, 0, 1],
+        [side, top, front, 0, 1, 0, 1],
+        [side, top, wallAt(side), 0, 1, 0, 1],
+        [-side, top, wallAt(-side), 0, 1, 0, 1],
+      );
       writeShared(builder, corners, triangles, C(color));
     });
     within(into, of, own, builder => {
       const [corners, triangles] = [[], []],
-        floor = Math.max(up, 0.012), // over what lies on the floor it stands on
+        floor = Math.max(up, 0.02), // over the carpet that lies before it, stripes and all
         backOf = s => front - Math.sqrt(Math.max(0, 1 - s * s)) * hollow;
       for (const s of across) {
         const [x, z] = [s * half, backOf(s)],

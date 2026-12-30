@@ -27,7 +27,7 @@ const GROWN = { thick: null, long: null },
 
 /**
  * What is left of trees, and what grows beside them.
- * @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean }>}
+ * @type {Object<string, { title: string, usual?: object, recipe: object, bars?: boolean, barsBy?: string }>}
  */
 export const GROWTH = {
   stump: { title: 'Stump', usual: { roots: 5 }, recipe: { trunk: { part: bole }, footing: ROOTS } },
@@ -49,6 +49,7 @@ export const GROWTH = {
   },
   leafTree: {
     title: 'Tree in leaf',
+    barsBy: 'trunk.body', // the way beneath the crown is open
     usual: { high: 7, thick: 0.4, boughs: 9, clear: 0.4, roots: 5, top: 'whole' },
     recipe: {
       trunk: { part: bole, bends: 0.25 },

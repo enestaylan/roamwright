@@ -33,6 +33,7 @@ import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom, fittingSteps, isFitted } from '../geometry/premises/room-fittings.js';
 import { buildInSquares } from '../geometry/towns/furnished-ways.js';
 import { buildPlayYard } from '../geometry/towns/play-yard.js';
+import { buildFitting } from '../geometry/towns/street-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { housePosts } from '../motion/towns/house-people.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
@@ -41,10 +42,12 @@ import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
-  DRAWN = [
+  // as far as anybody walks: the campus with the staff's quarter, round the coffee house by the traffic lights, and before Bilkent Center
+  WALKED = [
     { x0: -550, z0: -960, x1: 340, z1: 690 },
     { x0: 1000, z0: -1640, x1: 1100, z1: -1530 },
-  ], // the campus, and round the coffee house by the traffic lights
+    { x0: 730, z0: -1630, x1: 920, z1: -1540 },
+  ],
   SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
   RESTING = new Set([...Object.keys(SEATED), 'lean']);
 
@@ -168,12 +171,19 @@ function drawOutside() {
     campus = layCountry(told),
     outside = drawnSurfaces(),
     // A house beyond the campus has guests on the walks and drive around it too.
-    plots = [...DRAWN, ...laidPlans.map(({ at: [x, z] }) => ({ x0: x - 35, x1: x + 35, z0: z - 35, z1: z + 35 }))];
+    plots = [...WALKED, ...laidPlans.map(({ at: [x, z] }) => ({ x0: x - 35, x1: x + 35, z0: z - 35, z1: z + 35 }))];
   campus.tiles.forEach((tile, i) => {
     if (plots.some(({ x0, x1, z0, z1 }) => tile.x1 > x0 && tile.x0 < x1 && tile.z1 > z0 && tile.z0 < z1))
       outside.add(campus.buildTile(i), 'ground');
   });
-  for (const plan of [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(plan => !plan.plain)]) {
+  const isWalkedBy = ({ at: [x, z] }) => WALKED.some(({ x0, z0, x1, z1 }) => x > x0 - 60 && x < x1 + 60 && z > z0 - 60 && z < z1 + 60);
+  for (const plan of [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(isWalkedBy)]) {
+    for (const row of plan.fittings ?? []) {
+      const steps = new CityFaces();
+      buildFitting(steps, row);
+      outside.add(steps, 'steps before a door');
+    }
+    if (!plan.storeys) continue; // (a plain house, which nobody comes nearer to than its steps)
     const building = readBuilding(plan),
       place = placeOf(building);
     outside.add(buildOutside(building).faces, 'house', place);

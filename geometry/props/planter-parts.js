@@ -96,6 +96,19 @@ export const planter = definePart(
   },
 );
 
+// Travel round a clipped hedge by distance. On a long sill the ends need far fewer shoots than the long sides.
+function hedgeEdge(wide, deep, sides) {
+  const half = Math.floor(sides / 2),
+    across = clamp(Math.round((half * wide) / (wide + deep)), 1, half - 1);
+  return turn => {
+    const step = turn * 2 * half,
+      side = step < half ? 1 : -1,
+      along = step % half;
+    if (along < across) return [side * wide * (along / across - 0.5), (side * deep) / 2, side > 0 ? 0 : Math.PI];
+    return [(side * wide) / 2, side * deep * (0.5 - (along - across) / (half - across)), (side * Math.PI) / 2];
+  };
+}
+
 /** A plant kept to a shape with shears, on a bare stem or from the ground up. Joint: `tip`. */
 export const clippedPlant = definePart(
   'clippedPlant',
@@ -118,14 +131,20 @@ export const clippedPlant = definePart(
       crown = high - stem,
       chance = mulberry32(seed),
       color = C(leaf, 0.08, chance),
-      sides = [22, 12, 7][detail] ?? 7,
-      rows = (shape === 'spiral' ? [40, 18, 6] : [14, 8, 5])[detail] ?? 5,
-      // round, or for a box out to its sides, its corners a little rounded
+      box = shape === 'box',
+      // A low hedge needs most of its points round its perimeter. Tall narrow forms need them up the sides.
+      low = box && Math.max(wide, deep) > 2 * crown,
+      sides = (low ? [56, 24, 10] : box ? [22, 12, 6] : [22, 12, 7])[detail] ?? 7,
+      edge = box && hedgeEdge(wide, deep, sides),
+      growth = shaggy * Math.min(wide, deep, crown),
+      rows = (low ? [4, 3, 2] : shape === 'spiral' ? [40, 18, 6] : [14, 8, 5])[detail] ?? 5,
       reach = (share, angle) => {
-        const [s, c] = [Math.sin(angle), Math.cos(angle)],
-          out = reachAt(share, angle),
-          far = shape === 'box' ? Math.min(0.5 / Math.max(Math.abs(s), 1e-6), 0.5 / Math.max(Math.abs(c), 1e-6), 0.66) : 0.5;
-        return [s * far * out * wide, c * far * out * deep, out];
+        const out = reachAt(share, angle);
+        if (box) {
+          const [x, z, normal] = edge(angle / TAU);
+          return [x * out, z * out, out, normal];
+        }
+        return [(Math.sin(angle) * out * wide) / 2, (Math.cos(angle) * out * deep) / 2, out, angle];
       };
     if (!reachAt) throw new RangeError(`clippedPlant: there is no shape "${shape}". It is one of ${Object.keys(SHAPES).join(', ')}.`);
     if (stem > 0.02)
@@ -133,20 +152,21 @@ export const clippedPlant = definePart(
         turnedAt(builder, [0, 0, 0], [[thick / 2, 0], [thick * 0.42, stem + crown * 0.3]], { sides: sidesFor(thick / 2, detail) }, C(bark)),
       ); // prettier-ignore
     within(into, 'leaf', own, builder => {
-      const shares =
-        shape === 'box'
-          ? [0, 0.001, ...Array.from({ length: rows - 1 }, (_, i) => (i + 1) / rows), 0.999, 1]
-          : Array.from({ length: rows + 1 }, (_, i) => i / rows);
+      const shares = box
+        ? [0, 0.001, ...Array.from({ length: rows - 1 }, (_, i) => (i + 1) / rows), 0.999, 1]
+        : Array.from({ length: rows + 1 }, (_, i) => i / rows);
       ringed(
         builder,
         shares.map(share =>
           Array.from({ length: sides }, (_, k) => {
             const [x, z, out] = reach(share, (k / sides) * TAU),
-              grown = 1 - shaggy / 2 + shaggy * chance();
+              // A shoot grows by its own length, never by a fraction of the whole trough.
+              grown = (chance() - 0.5) * (box ? growth : shaggy),
+              rise = low && out ? (chance() - 0.5) * Math.min(growth, crown / rows) : 0;
             return [
-              x * grown,
-              stem + crown * share,
-              z * grown,
+              x * (1 + (box ? grown / wide : grown)),
+              stem + crown * share + (share < 0.01 ? 0 : rise),
+              z * (1 + (box ? grown / deep : grown)),
               lerp(0.5, 1, share) *
                 lerp(0.55, 1, out > 0.02 ? Math.min(1, out / Math.max(0.05, 1 - share * 0.86)) : 1) *
                 (0.86 + 0.28 * chance()),
@@ -158,19 +178,26 @@ export const clippedPlant = definePart(
       if (detail > 1) return;
       const size = long * (detail ? 2 : 1),
         count = Math.min(MOST_LEAVES, Math.round((0.7 * Math.PI * ((wide + deep) / 2) * crown) / size ** 2));
+      const onTop = box ? (wide * deep) / (wide * deep + 2 * (wide + deep) * crown) : 0;
       for (let i = 0; i < count; i++) {
-        const share = clamp((i + chance()) / count, 0.01, 0.99),
-          angle = chance() * TAU,
-          [x, z, out] = reach(share, angle);
+        const top = box && chance() < onTop,
+          share = top ? 1 : clamp((i + chance()) / count, 0.01, 0.99),
+          turn = chance() * TAU,
+          [x, z, out, angle] = top ? [wide * (chance() - 0.5), deep * (chance() - 0.5), 1, turn] : reach(share, turn);
         if (out < 0.08) continue;
         const [sine, cosine] = [Math.sin(angle), Math.cos(angle)],
-          up = shape === 'ball' ? 2 * share - 1 : 0.25,
+          up = top ? 1 : shape === 'ball' ? 2 * share - 1 : 0.25,
           grows = size * (0.5 + 0.6 * chance()),
           [ax, ay, az] = [(chance() - 0.5) * size * 0.7, (chance() - 0.5) * size * 0.7, (chance() - 0.5) * size * 0.7],
-          root = [x * 0.97, stem + crown * share, z * 0.97],
-          tip = [x + sine * grows * shaggy * 8 + ax, root[1] + grows * (0.3 + up * 0.5), z + cosine * grows * shaggy * 8 + az],
+          shoot = grows * (box ? shaggy * 3 : shaggy * 8),
+          // Sink the stalk inside the uneven clipped surface while keeping the leaf tip in the light.
+          dip = box ? growth * 0.5 : 0,
+          root = top
+            ? [x * (1 - dip / wide), high - dip - grows * 0.2, z * (1 - dip / deep)]
+            : [x * (0.97 - dip / wide), stem + crown * share, z * (0.97 - dip / deep)],
+          tip = [x + sine * shoot + ax, root[1] + (top ? dip : 0) + grows * (0.3 + up * 0.5), z + cosine * shoot + az],
           middle = [0, 1, 2].map(k => (root[k] + tip[k]) / 2),
-          tone = dim(color, lerp(0.7, 1.25, share) * (0.8 + 0.45 * chance())),
+          tone = dim(color, lerp(0.7, 1.25, share) * (box ? 0.52 + 0.98 * chance() : 0.8 + 0.45 * chance())),
           corners = [
             root,
             [middle[0] + cosine * size * 0.24, middle[1] + ay * 0.4, middle[2] - sine * size * 0.24],

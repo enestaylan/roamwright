@@ -70,3 +70,44 @@ test('the edge round an opening closes from the wall to its reveal, looking out 
     }
   }
 });
+
+test('level wall joints turn the corner and stop at the door without overlapping the boards', () => {
+  const building = readBuilding({
+    name: 'Shop',
+    front: { windows: null },
+    outline: [[0, 0], [0, 8], [6, 8], [6, 4], [12, 4], [12, 0]], // prettier-ignore
+    storeys: [
+      {
+        height: 3.4,
+        rooms: {
+          name: 'hall',
+          wall: { surface: 'wood', joints: { every: 0.6, high: 0.012, surface: 'steel' } },
+          doors: [{ at: [2, 8], wide: 1 }],
+        },
+      },
+    ],
+  });
+  const { faces } = buildCell(building, building.cells[0]);
+  const quads = quadsOf(faces),
+    lines = quads.filter((_, i) => faces.kind[i * 16] === SURFACE.steel);
+  assert.ok(lines.some(quad => quad.some(({ looks: [x, , z] }) => Math.abs(x) > 0.2 && Math.abs(z) > 0.2)));
+  const courses = new Set();
+  for (const quad of lines) {
+    const ys = quad.map(({ at }) => at[1]);
+    courses.add(+Math.max(...ys).toFixed(2));
+    assert.ok(Math.abs(Math.max(...ys) - Math.min(...ys) - 0.012) < 1e-5);
+    if (Math.max(...ys) < 2 && quad.every(({ at }) => at[2] > 7.5))
+      assert.ok(quad.every(({ at }) => at[0] < 1.51) || quad.every(({ at }) => at[0] > 2.49));
+  }
+  assert.deepEqual([...courses].sort(), [0.6, 1.2, 1.8, 2.4, 3]);
+  // Only coplanar boards can overlap these strips. A door reveal runs unbroken down to the floor.
+  const north = lines.find(quad => quad.every(({ looks }) => looks[2] === 1))[0].at[2];
+  const boards = quads.filter(
+    (quad, i) => faces.kind[i * 16] === SURFACE.wood && quad.every(({ at, looks }) => at[2] === north && looks[2] === 1),
+  );
+  assert.ok(boards.length);
+  for (const quad of boards) {
+    const ys = quad.map(({ at }) => at[1]);
+    for (const y of courses) assert.ok(Math.max(...ys) < y - 0.011 || Math.min(...ys) > y - 0.001);
+  }
+});

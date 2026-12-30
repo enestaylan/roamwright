@@ -29,6 +29,45 @@ test('houses near one another are one mesh a material, far ones others, and each
   assert.equal(parent.children.length, 0);
 });
 
+test('one goes up the steps to the door of a closed house', () => {
+  const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
+    spaces = createSpaces({ ground: () => 0 }),
+    steps = { kind: 'doorSteps', x: 6, y: 1, z: 8, ax: 1, az: 0, drop: 1, deep: 1.5, wide: 2.4 },
+    { dispose } = standClosedHouses({ plans: [{ ...shed('A', 0, 0), y: 1, fittings: [steps] }], kit, parent: new THREE.Group(), spaces }),
+    highest = (x, z, feet) => Math.max(0, ...spaces.overheads.map(({ ground }) => ground?.(x, z, feet + 0.4) ?? -Infinity));
+  let feet = 0;
+  for (let z = 12; z > 8.5; z -= 0.1) {
+    const next = highest(6, z, feet);
+    assert.ok(next >= feet && next - feet < 0.2, `a step of ${next - feet}`);
+    feet = next;
+  }
+  assert.ok(Math.abs(feet - 0.98) < 1e-6);
+  assert.equal(highest(9, 9, 0), 0); // beside them is the ground
+  dispose();
+  assert.equal(spaces.overheads.length, 0);
+});
+
+test('the bars of the windows are bodies of their own, which are not drawn from afar', () => {
+  const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
+    front = { windows: { every: 3, width: 1.2, sill: 0.9, head: 2.2, panes: [2, 2], bar: 0.06 } },
+    { group } = standClosedHouses({ plans: [{ ...shed('A', 0, 0), front }], kit, parent: new THREE.Group() }),
+    [near] = group.children.filter(({ isLOD }) => isLOD),
+    [bars] = near.children,
+    camera = new THREE.PerspectiveCamera();
+  group.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(bars);
+  assert.ok(box.min.x > -0.5 && box.max.x < 12.5, 'where the house stands');
+  for (const [away, isSeen] of [
+    [60, true],
+    [400, false],
+  ]) {
+    camera.position.set(0, 2, away);
+    camera.updateMatrixWorld();
+    near.update(camera);
+    assert.equal(bars.visible, isSeen);
+  }
+});
+
 test('who stands inside a closed house sees dark walls, not the backs of its windows in the air', () => {
   const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
     { group } = standClosedHouses({ plans: [shed('A', 0, 0)], kit, parent: new THREE.Group(), spaces: createSpaces({ ground: () => 0 }) });
@@ -66,7 +105,8 @@ test('the same houses stand whether the page builds them, its workers do, or som
     told = async begun => {
       const { group, houses, ready } = standClosedHouses({ plans, kit, parent: new THREE.Group(), begun });
       await ready;
-      const corners = group.children.map(({ geometry }) => geometry.attributes.position.array.reduce((sum, value) => sum + value, 0));
+      const corners = [];
+      group.traverse(({ geometry }) => geometry && corners.push(geometry.attributes.position.array.reduce((sum, value) => sum + value, 0)));
       return [houses.map(({ name }) => name).sort(), corners.map(Math.round).sort((a, b) => a - b)];
     },
     here = await told();

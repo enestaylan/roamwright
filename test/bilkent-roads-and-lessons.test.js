@@ -21,7 +21,11 @@ test('some cars and a bus of the ring are always under way, on the west road too
   for (let i = 0; i < (minutes * 60) / STEP; i++) {
     update(STEP);
     fewest = Math.min(fewest, traffic.vehicles.filter(({ v }) => v > 0.5).length);
-    [...traffic.vehicles, ...buses].forEach(({ v }, n) => (most = Math.max(most, (stood[n] = v > 0.3 ? 0 : stood[n] + STEP))));
+    // (the car that comes home stands before its house as long as it likes)
+    [...traffic.vehicles, ...buses].forEach(({ v, state }, n) => {
+      stood[n] = v > 0.3 || state === 'stands' ? 0 : stood[n] + STEP;
+      most = Math.max(most, stood[n]);
+    });
     if (buses.some(({ v }) => v > 0.3)) bus += STEP;
     if (traffic.bodies.some(({ x, z, v }) => v > 1 && x > -200 && x < -10 && z > 480 && z < 630)) carsByDorms += STEP;
     if (buses.some(({ x, z, open }) => open && Math.hypot(x + 177, z - 545) < 10)) shuttleByDorms += STEP;

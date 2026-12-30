@@ -5,7 +5,10 @@ import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { closedBody } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, laidPlans, ON_THEIR_PAGE, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
+import { groundOf } from '../examples/bilkent/center/place.js';
+import { centerGrounds } from '../examples/bilkent/center/grounds.js';
+import { PLAIN, RAISED } from '../examples/bilkent/outskirts.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { COMPANY } from '../examples/bilkent/graduate-company.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
@@ -30,14 +33,40 @@ const ground = campusGround(laidPlans),
 
 test('every file of a building is on the campus, in place of a closed body', () => {
   const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, '')),
-    placed = files.filter(name => !ON_THEIR_PAGE.includes(name));
-  assert.equal(placed.length, files.length - ON_THEIR_PAGE.length, 'a house told to have its page alone has a file');
-  assert.ok(
-    ON_THEIR_PAGE.every(name => !BUILDINGS[name]),
-    'and is not on the campus as well',
-  );
-  assert.deepEqual(placed.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
-  assert.deepEqual(placed.filter(name => name !== OF_ITSELF && !HOUSES.some(({ file }) => file === name)), [], 'with no body in data/houses.js'); // prettier-ignore
+    bodies = [...HOUSES, ...PLAIN.filter(({ way }) => RAISED.has(way))];
+  assert.deepEqual(files.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
+  assert.deepEqual(files.filter(name => name !== OF_ITSELF && !bodies.some(({ file }) => file === name)), [], 'without a mapped body'); // prettier-ignore
+});
+
+test('the whole Center footprint, including the annex, stays clear of trees and plain buildings', () => {
+  const outline = BUILDINGS.center.default.outline.map(([x, z]) => groundOf.onMap(x, z));
+  for (const { x, z } of centerGrounds.trees) assert.ok(!insidePolygon(outline, x, z), `tree at ${x}, ${z}`);
+  for (const { way, points } of PLAIN) {
+    if (RAISED.has(way)) continue;
+    assert.ok(!points.some(([x, z]) => insidePolygon(outline, x, z)), `overlapping way ${way}`);
+  }
+});
+
+test('every marked space in the Center car park is available to the cars, clear of the crossing and trolley return', () => {
+  const { areas, bays } = centerGrounds,
+    lot = areas.find(({ surface, points }) => surface === 'asphalt' && points).points,
+    stripes = areas
+      .filter(({ surface, points }) => surface === 'paint' && points[2][0] - points[0][0] < 0.11)
+      .map(({ points: [[left, start], , [right, end]] }) => ({ x: (left + right) / 2, z: (start + end) / 2 })),
+    spaces = stripes.filter(({ x, z }) => stripes.some(other => other.z === z && Math.abs(other.x - x - 2.55) < 0.001));
+  assert.ok(spaces.length);
+  assert.equal(spaces.length, bays.length);
+  for (const { x, z } of spaces)
+    assert.ok(
+      bays.some(bay => Math.abs(bay.x - x - 1.275) < 0.001 && Math.abs(bay.z - z) < 0.06),
+      `no cars beside ${x}, ${z}`,
+    );
+  for (const { x, z } of bays) {
+    assert.ok(x < 796 || x > 806 || z > -1562, 'crossing');
+    assert.ok(Math.abs(x - 815.75) > 2.55 || Math.abs(z + 1555.3) > 2.5, 'trolley return');
+    for (const dx of [-1.275, 1.275])
+      for (const dz of [-2.5, 2.5]) assert.ok(insidePolygon(lot, x + dx, z + dz), `off the asphalt at ${x}, ${z}`);
+  }
 });
 
 test('the square lies at nought, the terraces over it, and one stands on the ground at every view', () => {
