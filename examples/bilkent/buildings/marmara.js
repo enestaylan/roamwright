@@ -226,6 +226,41 @@ export default {
                   { thing: 'extinguisher', against: 'right', along: 0.75, up: 0.85, off: 0, flat: true },
                 ],
                 floor: KITCHEN_FLOOR,
+                // what has just come in, on its pallets before the door, and what carries it to the stores
+                things: [
+                  {
+                    thing: 'palletPile',
+                    places: [
+                      [18.6, -46.2, 0.06],
+                      [16.9, -46.1, -0.04],
+                      [18.2, -57, 0.1],
+                      [12.4, -56.2, 1.52],
+                    ],
+                  },
+                  { thing: 'palletPile', deep: 1, places: [[14.9, -57.4, -0.08]] },
+                  {
+                    thing: 'trolley',
+                    wide: 1.1,
+                    deep: 0.65,
+                    high: 0.92,
+                    places: [
+                      [17.2, -49.4, 0.5],
+                      [12.6, -47.6, EAST],
+                    ],
+                  },
+                  {
+                    thing: 'trayTrolley',
+                    places: [
+                      [13.9, -45, Math.PI],
+                      [13.1, -45, Math.PI],
+                    ],
+                  },
+                  { thing: 'handBaskets', places: [[20.2, -46.4, 0.2]] },
+                  { thing: 'table', wide: 1.2, deep: 0.6, places: [[20.4, -55.2, WEST]] },
+                  { thing: 'papers', y: 0.76, places: [[20.4, -55.4, WEST]] },
+                  { thing: 'shellChair', places: [[19.6, -55.2, EAST]] },
+                  { thing: 'doormat', wide: 2.2, places: [[21.1, -51.75, WEST]] },
+                ],
                 doors: [
                   { at: [22, -51.75], wide: 2.4, leaves: 2 },
                   { to: 'kitchen', wide: 1.8, leaves: 2, swings: 'both' },
@@ -263,6 +298,54 @@ export default {
                 use: 'waitingRoom',
                 doors: ['scullery'],
                 things: [
+                  // where they change, and eat before the noon rush
+                  {
+                    thing: 'lockers',
+                    places: [
+                      [9.4, -9.4, 0],
+                      [10.35, -9.4, 0],
+                      [11.3, -9.4, 0],
+                      [15.4, -9.4, 0],
+                      [16.35, -9.4, 0],
+                      [17.3, -9.4, 0],
+                    ],
+                  },
+                  {
+                    thing: 'changingBench',
+                    places: [
+                      [10.4, -7.9, 0],
+                      [16.4, -7.9, 0],
+                    ],
+                  },
+                  {
+                    thing: 'table',
+                    wide: 1.8,
+                    deep: 0.8,
+                    places: [
+                      [14.6, -2.2, 0],
+                      [14.6, 1.4, 0.04],
+                    ],
+                  },
+                  {
+                    thing: 'shellChair',
+                    shell: 0xd96a24,
+                    places: [-2.2, 1.4].flatMap(z => [
+                      [14.1, z - 0.75, 0.1],
+                      [15.2, z - 0.7, -0.2],
+                      [14.2, z + 0.75, Math.PI],
+                      [15.1, z + 0.85, 2.9],
+                    ]),
+                  },
+                  {
+                    thing: 'teaGlass',
+                    y: 0.76,
+                    places: [
+                      [14.3, -2.4, 0],
+                      [15, -2, 1],
+                      [14.8, 1.2, 0],
+                    ],
+                  },
+                  { thing: 'waterBottle', y: 0.76, places: [[14.6, 1.6, 0]] },
                   hung('apronHooks', 1.65, [
                     [8.12, -5, EAST],
                     [8.12, -3.4, EAST],

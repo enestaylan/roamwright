@@ -11,6 +11,8 @@ import { plans } from '../examples/bilkent/buildings.js';
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
 import {
   BANKS,
+  BY_EE,
+  EAST_BANK,
   DRUM,
   GROUPS,
   MAIN_WALK,
@@ -162,6 +164,14 @@ test('no tree stands on the setts before the Odeon, nor in the first 25 metres b
     assert.ok(Math.hypot(dx, dz) > 5 && !(ahead > 0 && ahead < 25 && aside < 6 + ahead * 0.6), `a tree at ${x}, ${z}`);
     if (isOdeon(x, z)) assert.ok(!HARD.has(land.surfaceAt(x, z)), `a tree in the paving at ${x}, ${z}`);
   }
+});
+
+test("on the bank before EE's east front only the few trees told one by one stand", () => {
+  const told = Object.values(BY_EE).flatMap(([line]) => readMapLine(line)),
+    bank = readMapLine(EAST_BANK),
+    there = stems.filter(({ x, z }) => insidePolygon(bank, x, z));
+  assert.equal(there.length, told.length);
+  for (const [x, z] of told) assert.ok(there.some(tree => Math.hypot(tree.x - x, tree.z - z) < 0.01), `none at ${x},${z}`); // prettier-ignore
 });
 
 test('the three saplings share a raised bed with the junipers and the bench stands off its rim', () => {
