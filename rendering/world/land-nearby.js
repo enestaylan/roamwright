@@ -3,8 +3,12 @@
  * the ground should be. What is nearest, and what one makes for, comes first.
  *
  * ```js
- * const nearby = createLandNearby({ country, show, take, builders: world.workers, reach: 900 });
- * nearby.follow(seconds, camera.position); // once a frame
+ * const country = layCountry({ rect: { x0: -40, z0: -40, x1: 40, z1: 40 }, base: { surface: 'grass', colour: 0x586046 } }),
+ *   show = faces => scene.add(cityMesh(faces)),
+ *   take = tile => plain[tile]?.removeFromParent(), // what lay there plainly
+ *   plain = [];
+ * const nearby = createLandNearby({ country, show, take, reach: 900 }); // with `builders: world.workers` the page itself does nothing
+ * nearby.follow(1 / 60, camera.position); // once a frame
  * await nearby.laidBefore({ x: 1010, z: -1662 }); // before somebody is set down there
  * ```
  *
