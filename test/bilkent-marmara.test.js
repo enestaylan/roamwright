@@ -60,10 +60,16 @@ test('Marmara south entrance reaches both furnished dining rooms on foot and lea
   for (const point of hall) reach(point);
   reach([9.1, 0]);
   reach([6.15, 0]);
-  for (const point of stairs) reach(point);
+  reach(stairs[0]);
+  reach(stairs[1]);
+  assert.ok(Math.abs(player.y - EYE - 2) < 0.1);
+  reach(stairs[2]);
+  reach(stairs[3]);
   reach([9.1, 1.4]);
   assert.ok(Math.abs(player.y - EYE - 4) < 0.1);
-  for (const point of [...stairs.reverse(), ...hall.reverse(), outside]) reach(point);
+  for (const point of stairs.reverse()) reach(point);
+  for (const point of hall.reverse()) reach(point);
+  reach(outside);
   assert.ok(Math.abs(player.y - EYE) < 0.1);
   reach(inside, true);
   reach(outside, true);
