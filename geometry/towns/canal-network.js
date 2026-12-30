@@ -33,6 +33,7 @@ import { C as defaultColor, stick, TRS } from '../builder/primitives.js';
 import { createShipKit } from '../ships/ship-kit.js';
 import { SHIP_PRESETS } from '../ships/ship-presets.js';
 import { polylineSegments, canalSampleAt } from './canal-line.js';
+import { LAP } from './fort-parts.js';
 
 /** Default proportions (metres) and weathered muted sRGB hex tones for a town canal network. */
 export const CANAL_NETWORK = Object.freeze({
@@ -280,7 +281,7 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
           along = -run * 0.5 + (i + 0.5) * tread,
           su = sample.u + sample.du * along + sample.nu * across * side,
           sv = sample.v + sample.dv * along + sample.nv * across * side;
-        stone.box(su, waterY - 0.5, -sv, tread + 0.04, stepTop - (waterY - 0.5), stairW, dim(stoneCol, 0.92 + 0.08 * (i % 2)), sample.ang);
+        stone.box(su, waterY - 0.5, -sv, tread + LAP, stepTop - (waterY - 0.5), stairW, dim(stoneCol, 0.92 + 0.08 * (i % 2)), sample.ang);
       }
       const landLen = 1.8,
         landingU = sample.u + sample.du * (run * 0.5 + landLen * 0.5) + sample.nu * across * side,

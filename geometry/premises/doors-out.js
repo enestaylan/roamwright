@@ -66,10 +66,14 @@ export function leadsOn(plan, before, houses, over = 0) {
  * @param {number[][][]} [o.leaveOut=[]] Outlines in the world: a door that leads into one is left out, as one into a court dug down (`sunk` of `groundAround`), to which the land must not come up.
  * @param {boolean} [o.onDecks=true] Whether those are told too that lead onto a deck of the house's own.
  * @param {object[]} [o.houses=[]] The plans of the houses near: a door that leads onto a bridge of one of them, or straight into one, is left out.
+ * @param {ReturnType<typeof readBuilding>} [o.building] The plan as it was read, if it was: reading it takes tens of milliseconds.
  * @returns {{ x: number, z: number, y: number, nx: number, nz: number, width: number, wide: number, high: number, leaves: { x: number, z: number, wide: number, high: number }[] }[]} Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, how broad a way to them is, how large the opening in the wall, and in it the leaves that open, each with its own middle: the rest is a glazed front.
  */
-export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDecks = true, houses = [] } = {}) {
-  const { doors, at, y, turn } = readBuilding(plan),
+export function doorsOut(
+  plan,
+  { least = 2.4, spare = 0.8, leaveOut = [], onDecks = true, houses = [], building = readBuilding(plan) } = {},
+) {
+  const { doors, at, y, turn } = building,
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     toWorld = putBy({ at, turn }),
     decks = onDecks ? [] : (plan.around?.decks ?? []).map(({ outline }) => outline.map(toWorld)),

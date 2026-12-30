@@ -22,11 +22,13 @@ import { doorsOut, mainDoor, planAt } from './doors-out.js';
  * Reads them, each once it is asked for.
  *
  * @param {object[]} plans Each as `readBuilding` takes it.
+ * @param {object} [options]
+ * @param {(plan: object) => object | undefined} [options.buildingOf] The building of a plan, where it was read already (`readBuilding`): it is not read again.
  * @returns {{ houseOf: (place: { x: number, z: number, reach?: number }) => object | null, doorsOf: (plan: object) => ReturnType<typeof doorsOut>,
  *   doorOf: (place: { x: number, z: number, reach?: number }) => ReturnType<typeof doorsOut>[number] | null }} `houseOf`: the plan of the house a place is, by where its name stands, null for one that is
  *   none of them; `doorsOf`: the doors of a plan that lead in from the open, and not from the house beside it; `doorOf`: the main one of a place's house.
  */
-export function createHouseFronts(plans) {
+export function createHouseFronts(plans, { buildingOf = () => undefined } = {}) {
   const houses = new Map(),
     doors = new Map(),
     once = (kept, key, find) => {
@@ -34,7 +36,7 @@ export function createHouseFronts(plans) {
       return kept.get(key);
     },
     houseOf = place => once(houses, place, () => planAt(plans, place, (place.reach ?? 0) / 2)),
-    doorsOf = plan => once(doors, plan, () => doorsOut(plan, { houses: plans }));
+    doorsOf = plan => once(doors, plan, () => doorsOut(plan, { building: buildingOf(plan), houses: plans }));
   return {
     ...{ houseOf, doorsOf },
     doorOf(place) {

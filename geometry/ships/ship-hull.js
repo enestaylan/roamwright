@@ -216,7 +216,7 @@ export const rudder = definePart('rudder', { wide: [null, 0.1, 6, 'm'], thick: [
     timber.add(blade, dim(C(own.wood ?? vessel.hull), 0.85), TRS(0, 0, 0));
     for (const t of [0.15, 0.5, 0.85]) {
       const [, y, z] = lines.frame(L, lerp(k0, k1, t));
-      iron.add(defaultUnitShapes().box, IRON, TRS(0, y, z + 0.12, 0.14 * heft + 0.06, 0.06, 0.5));
+      iron.add(defaultUnitShapes().box, IRON, TRS(0, y, z + 0.12, 0.14 * heft + 0.08, 0.06, 0.5));
     }
   });
   return {};

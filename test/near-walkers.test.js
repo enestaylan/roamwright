@@ -47,3 +47,17 @@ test('a picture in which somebody walks near a still lens is not read as one tha
   assert.match(TAA_FS, /walkedClip\(p, stood\)/);
   assert.doesNotMatch(taaFragment({ fast: true }), /walked|alongEdge/, 'a weak device is spared it');
 });
+
+test('a step is taken once, however many frames are drawn after it', () => {
+  const walkers = createCarriedWalkers(),
+    key = {},
+    at = x => [{ list: [{ key, x, y: 0, z: 0, high: 2 }] }],
+    lens = new THREE.Matrix4();
+  walkers.carry(at(0));
+  walkers.follow(lens, lens);
+  walkers.carry(at(0.02));
+  assert.equal(walkers.follow(lens, lens), true, 'whoever went on is followed');
+  assert.equal(walkers.follow(lens, lens), false, 'and stands in a frame of which nobody told anything');
+  walkers.carry(at(0.04));
+  assert.equal(walkers.follow(lens, lens), true);
+});
