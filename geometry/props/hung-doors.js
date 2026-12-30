@@ -12,6 +12,7 @@
  * const into = new GeometryBuilder(),
  *   { leaves } = doorCase(into, { wide: 1.8, high: 2.3, leaves: 2, color: 0x222427 }); // each joint says how wide, how high, and which hand
  * for (const fits of leaves) hungLeaf(into, { at: fits.at, fits, panes: [1, 1], handle: 'pull', color: 0x222427, open: 0.6 });
+ * hungLeaf(into, { wide: 1, handle: 'bow', grip: 1.1, metal: 0x514236 }); // a short arched pull on each face
  * ```
  *
  * @level part
@@ -33,7 +34,7 @@ const OAK = 0x7a5534,
   GLASS = 0xc4d2d0,
   PANE = 0.008,
   SCRATCHES = 9, // on one face of a plate at the foot
-  HANDLES = ['lever', 'pull', 'push', 'knob', 'none'];
+  HANDLES = ['lever', 'pull', 'bow', 'push', 'knob', 'none'];
 
 // What a leaf is told of its make.
 const LEAF = {
@@ -48,7 +49,7 @@ const LEAF = {
   peep: [null], // of a flush leaf: `[wide, high, middle]` metres, a small pane and how high its middle is
   grille: [0, 0, 1.2, 'm'], // slats at the foot of a flush leaf, so high
   kick: [0, 0, 1, 'm'], // a metal plate at the foot, so high
-  handle: ['lever'], // or 'pull', a long bar, 'push', a bar across, 'knob', 'none'
+  handle: ['lever'], // or 'pull', a long bar, 'bow', a short arched pull, 'push', a bar across, 'knob', 'none'
   grip: [1.02, 0.2, 2, 'm'], // how high the hand finds it
   closer: [false],
   of: ['wood'],
@@ -251,6 +252,17 @@ function furnishFace(builder, put, { face, z, gripX, grip, handle, wide, hand, d
   if (handle === 'lever') {
     laid(gripX - 0.02, gripX + 0.02, grip - 0.11, grip + 0.06, z, z + 0.006);
     bentRod(builder, [[gripX * hand, grip, face * z], [gripX * hand, grip, out], [(gripX - 0.02) * hand, grip, out + face * 0.004], [(gripX - 0.13) * hand, grip, out]], { thick: 0.018, across: [0, 1, 0], sides }, shade); // prettier-ignore
+  } else if (handle === 'bow') {
+    // An elliptical pull returns into its plate at both ends. The crown meets the same hand joint as the straight bar.
+    const segments = detail ? 6 : 12,
+      half = 0.155,
+      path = [];
+    laid(gripX - 0.024, gripX + 0.024, grip - half - 0.02, grip + half + 0.02, z, z + 0.007);
+    for (let i = 0; i <= segments; i++) {
+      const angle = (Math.PI * i) / segments;
+      path.push([gripX * hand, grip - half * Math.cos(angle), face * z + (out - face * z) * Math.sin(angle)]);
+    }
+    bentRod(builder, path, { thick: 0.026, sides, sunk: true }, shade);
   } else if (handle === 'pull') {
     const [low, high] = [grip - 0.3, grip + 0.3];
     bentRod(builder, [[gripX * hand, low, out], [gripX * hand, high, out]], { thick: 0.028, sides }, shade); // prettier-ignore
