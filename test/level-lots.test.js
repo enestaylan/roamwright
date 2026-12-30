@@ -87,3 +87,21 @@ test('a walk past a lot at another height leaves its kerb even, where the lot ke
   assert.ok(offKerb(kept) < 0.01, `${offKerb(kept)}`);
   assert.ok(Math.abs(kept(30, -20) - 5.5) < 0.01, 'and further off it has its own height');
 });
+
+test('a raised porch beside a car park cannot pull up the asphalt through the grid below the kerb', () => {
+  const [lot] = levelLots({ lots: [LOT], heightAt: () => 3 }),
+    porch = {
+      points: [
+        [20, -1.1],
+        [40, -1.1],
+        [40, -9],
+        [20, -9],
+      ],
+      y: 4.5,
+    },
+    paved = flat => heldHeights(workedHeights({ heightAt: () => 3, grades: [porch, { ...lot, flat }], cell: 2 }), 2, [0, 1]),
+    withMargin = paved(2 * Math.SQRT2);
+  assert.ok(paved(0)(30, 0) > 3.5);
+  assert.ok(Math.abs(withMargin(30, 0) - 3) < 0.01);
+  assert.ok(Math.abs(withMargin(30, -7) - porch.y) < 0.01);
+});

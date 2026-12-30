@@ -65,7 +65,7 @@ function toStretch(a, b, x, z, ix, iz) {
  *   Places at a height `y` (a number, or a function of x and z) within an outline, and ways along `[x, y, z]` points, so wide. `blend` is how many metres
  *   beside it the land takes to come back, 5 unless given. `flat` metres beside it are as high as it is, before the land begins to come back; with `bank`, metres
  *   out to one up, it takes so much longer where the land lies far over it or under it that no bank is steeper (2: one in two). A `firm` place is its height to its
- *   very edge, whatever runs into it; one that is told `flat` too, a car park, keeps that margin against the ways beside it, which come to its height there. What
+ *   very edge, whatever runs into it; one that is told `flat` too, a car park, keeps its margin against paths and other places that are not firm. What
  *   is told as `first`, a road, holds over all others, firm ones too.
  * @param {number} [options.cell=0] Metres between the points at which the land will be held (`layGround`): a way is then `flat` over the whole of every square it touches, and lies level across.
  * @returns {(x: number, z: number) => number}
@@ -106,7 +106,7 @@ export function workedHeights({ heightAt, grades, cell = 0 }) {
       covered = 0,
       isHeld = false,
       free = 1, // how much what is not a road counts here: nothing right beside one
-      freeWay = 1, // and a way beside a firm place with a level margin
+      soft = 1, // and a path or apron beside a firm place with a level margin
       land;
     for (let i = 0; i < list.length; i++) {
       const { grade } = list[i];
@@ -122,8 +122,8 @@ export function workedHeights({ heightAt, grades, cell = 0 }) {
         isHeld = grade.first;
       }
       if (grade.first) free = Math.min(free, easeIn(Math.min(1, off / GIVING_WAY)));
-      else if (grade.firm && grade.flat) freeWay = Math.min(freeWay, easeIn(Math.min(1, off / GIVING_WAY)));
-      const counts = grade.first ? 1 : grade.line ? Math.min(free, freeWay) : free;
+      else if (grade.firm && grade.flat) soft = Math.min(soft, easeIn(Math.min(1, off / GIVING_WAY)));
+      const counts = grade.first ? 1 : grade.firm ? free : Math.min(free, soft);
       if (!counts) continue;
       const held = easeIn(1 - off / blend),
         w = (counts * held) / (away * away + FIRM);
