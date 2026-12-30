@@ -17,3 +17,17 @@ test('cardOnly keeps the bounds and lets every array go once uploaded', () => {
     assert.equal(attribute.bytes, bytes);
   }
 });
+
+test('arrays that nobody else holds give their memory back at once, and only those', () => {
+  const [own, shared] = [new THREE.BoxGeometry(1, 1, 1), new THREE.BoxGeometry(1, 1, 1)],
+    [ownArray, sharedArray] = [own, shared].map(({ attributes }) => attributes.position.array),
+    part = new Float32Array(new ArrayBuffer(400), 40, 72); // (one buffer for several)
+  own.attributes.normal = new THREE.BufferAttribute(part, 3);
+  cardOnly(own, { isOwn: true });
+  cardOnly(shared);
+  for (const { attributes } of [own, shared]) for (const attribute of Object.values(attributes)) attribute.onUploadCallback();
+  assert.equal(own.attributes.position.array, null);
+  assert.equal(own.attributes.position.count, 24);
+  assert.equal(ownArray.length, 0);
+  assert.deepEqual([sharedArray.length, part.length], [72, 72]);
+});

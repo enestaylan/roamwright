@@ -4,7 +4,7 @@
  */
 import { terraceGuests } from 'roamwright/motion/towns/terrace-guests.js';
 import { PLACE_PEOPLE } from 'roamwright/motion/towns/place-people.js';
-import { BENCHES, TABLES } from './outside.js';
+import { BENCHES, PLANTERS, TABLES } from './outside.js';
 import { groundOf } from './place.js';
 
 const OUT = [[9.4, 0], [10.2, 0.4], [12.4, 0.9], [15, 0.8], [18, 1], [20.4, 0.7], [22, 0.25], [23, 0]], // prettier-ignore
@@ -45,8 +45,11 @@ const COURT = {
  * @returns {object} Its options.
  */
 export function guestsInCourt(groundAt, { onMap, FLOOR, turn } = groundOf) {
+  const { blocks, ...guests } = terraceGuests({ ...COURT, onMap, turn, y: FLOOR - 0.03 }),
+    planters = PLANTERS.map(([x, z]) => onMap(x, z)).map(([x, z]) => ({ x, z, r: 0.85 }));
   return {
-    ...terraceGuests({ ...COURT, onMap, turn, y: FLOOR - 0.03 }),
+    ...guests,
+    blocks: [...blocks, ...planters],
     heightAt: groundAt,
     manners: { ...PLACE_PEOPLE, together: [0.4, 0.4, 0.2] },
     day: { out: OUT, stay: 0.55 },

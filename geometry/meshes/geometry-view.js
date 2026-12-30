@@ -31,6 +31,16 @@ function releaseRetainedArrays() {
 }
 
 /**
+ * Gives an array's memory back now, not when the browser next looks for what nobody holds: hundreds of megabytes wait for that after a world was raised. Whoever still
+ * held it would find it empty, so this is for an array that one alone has. One that shares its buffer with others is left as it is.
+ *
+ * @param {ArrayBufferView | null} array
+ */
+function freeArray(array) {
+  if (array && array.byteLength === array.buffer.byteLength) array.buffer.transfer?.(0);
+}
+
+/**
  * Three.js calls this upload callback with the attribute as its receiver. Static geometry can release its CPU copy once the GPU owns the buffer.
  */
 function releaseArray() {
@@ -38,8 +48,18 @@ function releaseArray() {
   this.bytes = this.array.byteLength; // what stands on the card, for the reckoning of memory
   if (this.keeps) return;
   watchDropped();
-  if (retainedArrays) retainedArrays.add(this);
-  else this.array = null;
+  letGo(this);
+}
+
+// `isOwn` is said of an attribute whose array nobody else holds (`cardOnly`).
+function letGo(attribute) {
+  if (retainedArrays) {
+    retainedArrays.add(attribute);
+    return;
+  }
+  const { array } = attribute;
+  attribute.array = null;
+  if (attribute.isOwn) freeArray(array);
 }
 
 // Weak registry mapping uploaded static position/index attributes to their GPU WebGLBuffer metadata (no CPU vertex copy retained)
@@ -98,8 +118,7 @@ function releaseUploadedGeometryBuffer(attr, isIndex) {
     const buffer = uploadGl.getParameter(binding);
     if (buffer) rememberUploadedBuffer(attr, buffer, attr.array, isIndex);
   }
-  if (retainedArrays) retainedArrays.add(attr);
-  else if (!globalThis.__roamwrightRetainPositions) attr.array = null;
+  if (retainedArrays || !globalThis.__roamwrightRetainPositions) letGo(attr);
 }
 
 /** The callback of a geometry's points: their array goes, and where the card keeps them is remembered. */
@@ -348,6 +367,7 @@ export {
   attributeStore,
   keepArrays,
   boxOf,
+  freeArray,
   geometryOf,
   geometryView,
   lighterTwin,
