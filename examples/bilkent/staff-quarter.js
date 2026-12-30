@@ -1,5 +1,5 @@
 /**
- * The quarter north of EE where the staff live, and the ground round its houses: the path to every door, the low walls with their iron fences along the pavements, a playground, lines of washing, bins,
+ * The quarter north of EE where the staff live, and the ground round its houses: the path to every door, the low walls with their iron fences along the pavements, a playground, bins,
  * and what grows in the gardens. Outlines and roads are the map's; fences, playground and gardens are set after what one sees from the road, not measured.
  * @module
  */
@@ -7,6 +7,7 @@ import { floorOnSlope } from 'roamwright/geometry/premises/house-body.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
+import { guardFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { doorInWall } from 'roamwright/motion/towns/place-spots.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
@@ -15,11 +16,12 @@ import market from './buildings/meteksan.js';
 import { HOUSES } from './data/houses.js';
 import { ROUND_ROADS } from './outskirts.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
+import { TRAVERTINE } from './lojmans/houses.js';
 import { isOfStaff } from './road-looks.js';
 import { bareLand } from './levels.js';
 
 const CREAMS = [0xe6dfcd, 0xe2dac6, 0xe9e3d4, 0xddd4be],
-  TILES = { kind: 'pitched', slope: 0.44, eave: 0.95, surface: 'pantiles', colour: 0xa85a40, wear: 0.5, parts: 'wings', chimneys: 2 };
+  TILES = { kind: 'pitched', slope: 0.44, eave: 0.95, surface: 'pantiles', colour: 0xb08468, wear: 0.5, parts: 'wings', chimneys: 2 };
 
 const STOREY = 3, // metres
   STEP = 0.17; // of the sill before a door
@@ -37,7 +39,9 @@ export const STAFF_HOUSES = STAFF_ROWS.map(({ storeys, ...row }, i) => ({
   storeys: Array.from({ length: storeys + standOf(row).cellars }, () => STOREY),
   colour: CREAMS[i % CREAMS.length],
   look: 'staff',
-  roof: { ...TILES, chimneys: storeys > 3 ? 4 : 2 },
+  roof: TILES,
+  // 43 to 46, the high ones, are of travertine under dark roofs
+  ...(storeys > 3 && { colour: TRAVERTINE.colour, look: 'travertine', roof: { ...TRAVERTINE.roof, chimneys: 4 } }),
 }));
 
 /** The doors of their stairs, each in its wall as `doorInWall` tells it, with two flats to a storey behind it. */
@@ -71,21 +75,19 @@ const FENCES = [
     seesaw: '109.5,-530,3',
     rider: '113.6,-530.4,2 106.6,-536.2,5',
     sandpit: '109.4,-538.6,1 153.4,-452.6,0',
-    clothesLines:
-      '146.6,-453.6,1 131.5,-480.5,0 129.6,-530.8,2 146,-506.8,0 188.6,-470.6,0 217,-502,1 163,-532,0 104,-588,2 163.6,-588.4,0',
     carpetBeam: '152.6,-457.2,0 134.6,-500,2 190,-527,0 160.8,-484.6,1',
     container: '152.4,-440.6,3 154,-441.8,3 118.8,-496.6,0 196.4,-463.8,6 206.2,-503.4,2 164.6,-568.6,0 98.4,-552,2',
     bicycles: '126.8,-463,2 189.2,-506.6,2 170.6,-558,0',
     postBin: '123.4,-459.8,0 196.3,-447.6,0 102.4,-500.4,0 182.4,-410.6,0 163.6,-428.4,0',
     bench: '110.4,-525,0 115.6,-532,2 158,-488.6,0 115.5,-424.4,1',
   },
-  MORE = { carpetBeam: [{ carpet: 0x7a2a2c }, {}, { carpet: 0x8a6a4a }, {}], swings: [{ seats: 3 }] };
+  MORE = { swings: [{ seats: 3 }] };
 
 // The committee house faces across the parking aisle. Its three stone steps run up to the glazed door.
 const committee = corner.find(({ name }) => name === 'UNICEF'),
   [threshold] = readMapLine(committee.door);
 /** The flight on the car park side, in campus metres. */
-export const HOUSE_STEPS = {
+export const HOUSE_STEPS = guardFlight({
   from: [120.23, -429.91],
   to: threshold,
   steps: 3,
@@ -98,7 +100,7 @@ export const HOUSE_STEPS = {
   surface: 'granite',
   colour: 0xe3e1d5,
   wear: 0.42,
-};
+});
 const FASCIA = [
   { off: -1.44, wide: 1.4, lines: ['Milli Komite', 'Evi'] },
   { off: -0.08, wide: 1.32, lines: ['unicef'], colour: 0x68ccfb, ink: 0xf6fafc, size: 0.276 },
@@ -176,7 +178,9 @@ export const staffGrades = () => [
           return [x, dugTo(x, z), z];
         });
       });
-    return { line: walls, width: 3.4, blend: 4, bank: 1.6, first: true };
+    // The flats have narrow planted strips between their walls and the drive. Only U needs a broad cut under its glazing.
+    const verge = letter === 'U' ? { width: 3.4 } : { width: 1.5, flat: 0.6 };
+    return { line: walls, ...verge, blend: 4, bank: 1.6, first: true };
   }),
   ...STAFF_HOUSES.map(({ y }, i) => {
     const [[ax, az], [bx, bz]] = WAYS[i],
@@ -408,8 +412,8 @@ export const staffDoors = [
     ],
   })),
 ];
-/** The benches of the yards, and last the market's by its wall, as `BENCHES` of `things.js` are told: `looks`, the way whoever sits there faces. */
-export const yardBenches = placesOf(`${YARD.bench} 197.0,-371.5,-2.16`).map(([x, z, turn]) => ({ x, z, looks: (-turn * Math.PI) / 4 }));
+/** The benches of the yards, as `BENCHES` of `things.js` are told: `looks`, the way whoever sits there faces. */
+export const yardBenches = placesOf(YARD.bench).map(([x, z, turn]) => ({ x, z, looks: (-turn * Math.PI) / 4 }));
 /** Where children play and their elders stand by, `x,z` each. */
 export const yardStays = {
   rings: '200.4,-381.2 200.2,-374.6 202.4,-364.3 104.4,-533.6 112.4,-528 156.6,-486.6 131.6,-478.4 187.6,-469.4 176.4,-413.6',

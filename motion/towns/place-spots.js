@@ -1,6 +1,6 @@
 /**
  * Where people come to rest about a place, as groups of spots for `createPlacePeople`: a ring on a lawn or on a square, a row along a step, a wall or a kerb, the
- * places round a bench that is told, people strewn over a lawn.
+ * places round a bench that is told, people strewn over a lawn, rows that face one way on the floor of a hall.
  *
  * ```js
  * const stays = [
@@ -8,13 +8,16 @@
  *   ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk' }), // three who stand and talk
  *   ...rowAlong({ line: [[0, 0], [9, 0]], y: 0.48, perch: 0.48, rest: 'ground' }), // on a low wall, their feet on the ground
  *   ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
+ *   beforeGuide({ x: 0, z: 20, yaw: 0, count: 7 }), // who listens to a guide
  *   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
+ *   ...inRows({ x: 0, z: 40, yaw: 0, wide: 12, rows: 4, rest: 'heels' }), // side by side on a carpet, the front row the first to fill
  * ];
  * const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
  * ```
  *
  * @level part
  * @need places for people to sit in a ring, on a step, on a wall, about a lawn
+ * @need rows of people who face one way on the floor: at prayer, at a class, before a stage in a park
  * @module
  */
 import { layFlight } from '../../geometry/ground/outdoor-flight.js';
@@ -29,6 +32,7 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
   EDGE = 0.35, // from the side of a flight to whoever sits next to it
   AGAINST_BACK = 0.13, // metres behind a bench's middle that the spot is, for their hips are before it: well on the seat, the back near its back
   SHOULDERS = 0.56, // from one to the next of those who are on a picture together
+  BOW = { away: 1.9, row: 0.95, step: 0.52, front: 4 }, // of those who listen: metres from the guide, from row to row, radians from one to the next, and how many are in the first row
   SEAT_ON = 0.3, // metres behind the edge of a round step
   BENDS = 67, // pieces a half turn of it is cut into
   TRIES = 30;
@@ -38,14 +42,17 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
  * @property {{ x: number, z: number, y?: number, yaw: number, perch?: number, footAhead?: number, table?: number, aside?: number, at?: Record<string, number> }[]} spots Each one's place and the way they face, radians, 0 to +z;
  *   `y` the height they rest on, metres (the ground's if left out), `perch` how much lower their feet stand, `footAhead` how far ahead the middle of each shoe rests on a rail or tread, `table` how high the table before them is, and
  *   `aside` on which side of the chair they come to it, metres to their left; `at` what this one does, where the others do something else.
- * @property {string} [rest='sit'] `sit`, `ground`, `cross`, `lie`, `prone`, `lean`, or upright: `talk`, `wait`, `phone`.
+ * @property {string} [rest='sit'] `sit`, `ground`, `cross`, `heels`, `lie`, `prone`, `lean`, or upright: `talk`, `wait`, `phone`.
  * @property {Record<string, number>} [at] What they do there, each with how often (`PASTIMES`, people/pastimes.js).
  * @property {number[]} [minutes] How long they stay, from and to.
  * @property {number | [number, number][]} [hours=1] How often it is chosen by the hour, 0 to 1 (`shareAt`, place-hours.js).
  * @property {number[][]} [by] `[x, z]` they go by from the ways to it.
+ * @property {string[]} [looks] On `roundTrips`, who goes there: the looks of each by name.
  * @property {number} [busy=1] How often it is chosen beside the others.
- * @property {string} [dressedFor] Only for who is dressed for it: `sport`.
- * @property {boolean} [roofed=false] Whether it is dry there in the rain.
+ * @property {string} [dressedFor] A station reserved for its outfit, such as `sport` or `laboratory`. Whoever wears it takes only those stations.
+ * @property {boolean} [roofed=false] Whether they are under cover and put their umbrellas down here.
+ * @property {boolean} [inRain=false] Whether they stay even in the rain, with umbrellas up.
+ * @property {{ name: string, hours?: number | [number, number][] }} [rite] What all who rest here do together (people/rites.js), and when, where that is less than the `hours`: half of it or more.
  * @property {number} [door] The number of the door, one that `isOpen` at times, that they wait for there: a bus's.
  */
 
@@ -70,21 +77,23 @@ export function ringOf({ x, z, count, wide = 0.8, turn = 0, y, ...stay }) {
 }
 
 /**
- * People on a bench with a back, side by side: the street's own (`buildFitting`, geometry/towns/street-fittings.js), or any as deep.
+ * People on a bench, side by side: the street's own (`buildFitting`, geometry/towns/street-fittings.js), or any as deep.
  *
  * @param {object} o What a `Stay` has, and besides
  * @param {number} o.x Its middle. @param {number} o.z
  * @param {number} o.yaw The way they face, radians, 0 to +z.
  * @param {number} [o.count=2] How many it seats. @param {number} [o.apart=0.84] Metres from one to the next.
+ * @param {number[]} [o.offsets] Metres along the bench from its middle for each seat, in place of count and spacing.
+ * @param {number} [o.back=0.13] Metres behind its middle to sit, zero for a bench without a back.
  * @param {number} [o.y] The height of the ground it stands on, metres, for one on a slope: that of the ground under each of them if left out.
  * @returns {Stay}
  */
-export function onBench({ x, z, yaw, count = 2, apart = 0.84, y, ...stay }) {
-  const spots = Array.from({ length: count }, (_, i) => {
-    const by = (i - (count - 1) / 2) * apart;
+export function onBench({ x, z, yaw, count = 2, apart = 0.84, offsets, back = AGAINST_BACK, y, ...stay }) {
+  const spots = Array.from({ length: offsets?.length ?? count }, (_, i) => {
+    const by = offsets ? offsets[i] : (i - (count - 1) / 2) * apart;
     return {
-      x: x + Math.cos(yaw) * by - Math.sin(yaw) * AGAINST_BACK,
-      z: z - Math.sin(yaw) * by - Math.cos(yaw) * AGAINST_BACK,
+      x: x + Math.cos(yaw) * by - Math.sin(yaw) * back,
+      z: z - Math.sin(yaw) * by - Math.cos(yaw) * back,
       yaw,
       ...(y !== undefined && { y }),
     };
@@ -110,6 +119,34 @@ export function pictureOf({ x, z, yaw, count = 4, away = 2.4, ...stay }) {
       return { x: x + sin * ahead + cos * aside, z: z + cos * ahead - sin * aside, yaw: yaw + Math.PI + aside * 0.2, at: {} };
     });
   return { spots: [{ x, z, yaw, at: { picture: 1 } }, ...others], minutes: [0.7, 2], ...stay, rest: 'look' };
+}
+
+/**
+ * A guide and those who listen: in a bow of one or two rows before the guide, the second looking between the first, all with the face to who speaks. The first spot is the guide's.
+ *
+ * @param {object} o What a `Stay` has, and besides
+ * @param {number} o.x Where the guide stands. @param {number} o.z
+ * @param {number} o.yaw The way the guide looks, radians: to the group, the back to what is shown.
+ * @param {number} [o.count=7] How many listen: up to nine have room.
+ * @returns {Stay}
+ */
+export function beforeGuide({ x, z, yaw, count = 7, ...stay }) {
+  if (!Number.isInteger(count) || count < 1 || count > 2 * BOW.front + 1)
+    throw new RangeError('beforeGuide: the two rows have room for one to nine listeners');
+  const { away, row, step, front } = BOW,
+    first = Math.min(count, front),
+    at = (i, many, far, by) => {
+      const own = ((i + by * 5) * 0.618034) % 1, // (nobody stands on a line drawn with compasses)
+        turn = yaw + (i - (many - 1) / 2) * step + (own - 0.5) * 0.12,
+        off = far + (own - 0.5) * 0.28;
+      return { x: x + Math.sin(turn) * off, z: z + Math.cos(turn) * off, yaw: turn + Math.PI + (own - 0.5) * 0.24 };
+    },
+    spots = [
+      { x, z, yaw },
+      ...Array.from({ length: first }, (_, i) => at(i, first, away, 0)),
+      ...Array.from({ length: count - first }, (_, i) => at(i, count - first, away + row, 1)),
+    ];
+  return { spots, minutes: [1, 3], ...stay, rest: 'wait' };
 }
 
 /**
@@ -149,6 +186,41 @@ export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back
     stays.push({ spots, ...stay });
     at += between * lerp(0.6, 1.4, random());
   }
+  return stays;
+}
+
+/**
+ * People in rows on a floor or a lawn who all face one way, in ones, twos and threes that sit side by side: a hall at prayer, a class on its mats, whoever sits before an open-air stage.
+ * The front rows fill first, from their middle.
+ *
+ * @param {object} o What a `Stay` has, and besides
+ * @param {number} o.x The middle of the front row. @param {number} o.z
+ * @param {number} [o.yaw=0] The way they face, radians, 0 to +z.
+ * @param {number} o.wide How long a row is, metres. @param {number} o.rows How many there are, each behind the one before.
+ * @param {number} [o.beside=0.72] Metres from one to the next. @param {number} [o.deep=1.2] And from row to row.
+ * @param {number} [o.fills=0.55] How much less often a row is chosen than the one before it, 0 to 1; 1: all as often, as where nobody minds.
+ * @param {number} [o.y] The height they rest on, metres; the ground's if left out.
+ * @param {number} [o.loose=0] How far one may be off their place, metres: on a lawn nobody sits in line.
+ * @param {number} [o.seed=0]
+ * @returns {Stay[]} One for each group, `busy` by its row.
+ */
+export function inRows({ x, z, yaw = 0, wide, rows, beside = 0.72, deep = 1.2, fills = 0.55, y, loose = 0, seed = 0, ...stay }) {
+  const random = mulberry32(seed + 7219),
+    [ux, uz, bx, bz] = [Math.cos(yaw), -Math.sin(yaw), -Math.sin(yaw), -Math.cos(yaw)], // along a row, and back from it
+    many = Math.max(1, Math.floor(wide / beside)),
+    off = () => (loose ? (random() * 2 - 1) * loose : 0),
+    stays = [];
+  for (let row = 0; row < rows; row++)
+    for (let n = 0; n < many; ) {
+      const size = Math.min(many - n, 1 + Math.floor(random() ** 1.4 * 3)),
+        middle = Math.abs(n + (size - many) / 2) / many, // 0 in the middle of the row to a half at its ends
+        spots = Array.from({ length: size }, (_, i) => {
+          const [along, back] = [(n + i - (many - 1) / 2) * beside + off(), row * deep + off()];
+          return { x: x + ux * along + bx * back, z: z + uz * along + bz * back, yaw, ...(y !== undefined && { y }) };
+        });
+      stays.push({ spots, busy: size * fills ** row * (1.5 - middle * (fills < 1 ? 1 : 0)), ...stay });
+      n += size;
+    }
   return stays;
 }
 
@@ -275,8 +347,9 @@ export function seatsOf(stays, { taken = 0.6, seed = 0 } = {}) {
 
 /** How people are about a lawn, unless told: how they rest, in how many, and what they do. */
 export const ON_LAWNS = Object.freeze([
-  { rest: 'cross', count: [3, 5], wide: 0.75, weight: 3, at: { chat: 5, eat: 1, phone: 1 } },
-  { rest: 'cross', count: [3, 4], wide: 0.8, weight: 0.3, at: { listen: 4, chat: 2, phone: 0.5 }, first: { play: 1 } }, // who has a guitar with them
+  { rest: 'cross', count: [3, 5], wide: 0.75, weight: 2.4, at: { chat: 5, eat: 1, phone: 1 } },
+  { rest: 'cross', count: [2, 4], wide: 0.75, weight: 1.2, at: { eat: 4, drink: 3, chat: 4 } }, // who have brought something to eat
+  { rest: 'cross', count: [3, 4], wide: 0.8, weight: 0.5, at: { listen: 4, chat: 2, phone: 0.5 }, first: { play: 1 } }, // who has a guitar with them
   { rest: 'cross', count: [1, 2], wide: 0.7, weight: 2, at: { read: 2, type: 2, write: 1, chat: 2, phone: 1 } },
   { rest: 'lie', count: [1, 2], wide: 0.35, weight: 2, at: { read: 2, rest: 3 }, side: true },
   { rest: 'prone', count: [1, 2], wide: 0.35, weight: 1.6, at: { read: 3, type: 2, write: 1, chat: 1 }, side: true },

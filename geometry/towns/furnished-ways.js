@@ -22,11 +22,14 @@
  * @need lamps, signs, bins and benches along a road, a path, an avenue or a campus
  * @module
  */
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { CityFaces } from '../builder/city-surface.js';
 import { chainRoads } from '../ground/smooth-roads.js';
+import { feetOnGround, groundBearing } from './feet-on-ground.js';
 import { boxesOf } from './fitting-room.js';
-import { buildFitting } from './street-fittings.js';
+import { bollardSize } from './square-fittings.js';
+import { PLAIN_KINDS, buildFitting } from './street-fittings.js';
 import { STOP_FORM } from './street-stop.js';
 
 /**
@@ -98,11 +101,13 @@ function* along(line, every, loose, random) {
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether something may stand there: not in a house, on a path or on steps. The islands between two carriageways are not asked for.
  * @param {{ x: number, z: number, r: number }[]} [o.clear=[]] What nothing stands nearer to than `r` metres: crossings, doors, views.
  * @param {{ x: number, z: number }[]} [o.standing=[]] What stands there already.
+ * @param {((x: number, z: number) => number) | null} [o.heightAt] The ground's height, metres: a thing whose feet would reach over a terrace's edge or a step then stands a little way off, or is left out ({@link geometry/towns/feet-on-ground!groundBearing}); level ground if not given.
  * @param {number} [o.seed=0] The same seed gives the same.
  * @returns {object[]} Rows for `buildFitting`, without `y`.
  */
-export function furnishWays({ ways, isOnRoad = null, isFree = () => true, clear = [], standing = [], seed = 0 }) {
-  const random = mulberry32(seed + 9173),
+export function furnishWays({ ways, isOnRoad = null, isFree = () => true, clear = [], standing = [], heightAt = null, seed = 0 }) {
+  const bearing = heightAt ? groundBearing({ heightAt }) : row => row,
+    random = mulberry32(seed + 9173),
     rows = [],
     taken = new Map(), // what stands in each square of four metres
     keyOf = (x, z) => `${Math.floor(x / 4)},${Math.floor(z / 4)}`,
@@ -148,19 +153,47 @@ export function furnishWays({ ways, isOnRoad = null, isFree = () => true, clear 
         if (edge === null) continue;
         const off = isMedian ? islandAt(at, out, edge) : edge + back;
         if (off === null) continue;
-        const [x, z] = [at[0] + out[0] * off, at[1] + out[1] * off];
-        if (!isAlone(x, z) || (!isMedian && !isRoom(x, z))) continue;
-        hold(x, z);
+        const [x, z] = [at[0] + out[0] * off, at[1] + out[1] * off],
+          mayStand = (px, pz) => isAlone(px, pz) && (isMedian || isRoom(px, pz));
+        if (!mayStand(x, z)) continue;
         // who comes along on its side drives with the way on the right, and against it on the left of a road that is driven both ways
         const comes = isOneWay || hand > 0 ? -1 : 1,
           [nx, nz] = looks === 'traffic' ? [way[0] * comes, way[1] * comes] : looks === 'away' ? out : [-out[0], -out[1]];
-        rows.push({ ...thing, ...(forms && forms[Math.floor(pick * forms.length)]), x, z, ax: nz, az: -nx, pick });
+        const row = bearing(
+          { ...thing, ...(forms && forms[Math.floor(pick * forms.length)]), x, z, ax: nz, az: -nx, pick },
+          (px, pz) => mayStand(px, pz) && !isOnRoad?.(px, pz),
+        );
+        if (!row) continue;
+        hold(row.x, row.z);
+        rows.push(row);
       }
   return rows;
 }
 
+// The rows of each square, with the height of the ground at their feet.
+function bySquares(rows, { heightAt, square = 130 }) {
+  const squares = new Map();
+  for (const row of rows) {
+    const key = `${Math.floor(row.x / square)},${Math.floor(row.z / square)}`;
+    if (!squares.has(key)) squares.set(key, []);
+    squares.get(key).push({ row: { ...row, y: row.y ?? heightAt(row.x, row.z) }, isOnGround: row.y === undefined });
+  }
+  return [...squares.values()];
+}
+
+function* standEach(faces, list, heightAt, more) {
+  for (const { row, isOnGround } of list) {
+    const from = faces.faces;
+    buildFitting(faces, { ...row, ...more });
+    if (isOnGround) feetOnGround(faces, from, row, { heightAt });
+    yield;
+  }
+  return faces;
+}
+const standAll = (...of) => atOnce(standEach(...of));
+
 /**
- * Builds things by squares, so that those behind one are not drawn.
+ * Builds things by squares, so that those behind one are not drawn. On a slope each stands on the ground under its feet.
  *
  * @param {object[]} rows As `buildFitting` takes them; `y` is the ground's unless given.
  * @param {object} o
@@ -169,17 +202,50 @@ export function furnishWays({ ways, isOnRoad = null, isFree = () => true, clear 
  * @returns {CityFaces[]}
  */
 export function buildInSquares(rows, { heightAt, square = 130 }) {
-  const squares = new Map();
-  for (const row of rows) {
-    const key = `${Math.floor(row.x / square)},${Math.floor(row.z / square)}`;
-    if (!squares.has(key)) squares.set(key, new CityFaces());
-    buildFitting(squares.get(key), { ...row, y: row.y ?? heightAt(row.x, row.z) });
-  }
-  return [...squares.values()];
+  return bySquares(rows, { heightAt, square }).map(list => {
+    const faces = new CityFaces();
+    standAll(faces, list, heightAt);
+    return faces;
+  });
+}
+
+/**
+ * The same, with those that have a plain form ({@link geometry/towns/street-fittings!PLAIN_KINDS}) in both: first the plain ones, then what has one form, then those in full. Whoever draws a square draws
+ * a stretch of it, the first two or the last two, in one go (`nearFarMesh`, rendering/towns/near-far-mesh.js).
+ *
+ * @param {object[]} rows As {@link buildInSquares} takes them.
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {number} [o.square=130] The side of one, metres.
+ * @param {boolean} [o.isLater=false] Whether those in full are left out of the faces and built by `inFull`, a thing at a time (`overFrames`), for whoever comes near.
+ * @returns {{ inFull?: () => Generator<void, CityFaces>, faces: CityFaces, plain: number, shared: number, fine: { x: number, y: number, z: number }[] }[]} How many of the faces are plain and how many of one form, and where what has two stands.
+ */
+export function buildNearAndFar(rows, { heightAt, square = 130, isLater = false }) {
+  return bySquares(rows, { heightAt, square }).map(list => {
+    const faces = new CityFaces(),
+      hasTwo = ({ row: { kind, plain } }) => PLAIN_KINDS.has(kind) && !plain,
+      two = list.filter(hasTwo);
+    standAll(faces, two, heightAt, { plain: true });
+    const plain = faces.faces;
+    standAll(
+      faces,
+      list.filter(one => !hasTwo(one)),
+      heightAt,
+    );
+    const shared = faces.faces - plain,
+      fine = two.map(({ row: { x, y, z } }) => ({ x, y, z }));
+    if (isLater) return { faces, plain, shared, fine, inFull: () => standEach(new CityFaces(), two, heightAt) };
+    standAll(faces, two, heightAt);
+    return { faces, plain, shared, fine };
+  });
 }
 
 // What nobody walks through, where it is broader than a post: its breadth along its front, its depth and its height, metres, and how far behind its middle that lies.
 const BULKS = {
+  bollard: row => {
+    const { wide, high } = bollardSize(row);
+    return wide > 0.2 ? { wide, deep: wide, high, behind: 0 } : null;
+  },
   stop: ({ long = STOP_FORM.long, deep = STOP_FORM.deep }) =>
     long > 0 ? { wide: long, deep: 0.5, high: 2.3, behind: deep / 2 - 0.2 } : null,
   binNiche: ({ wide = 2.3, deep = 1.15, high = 1.35 }) => ({ wide, deep, high, behind: 0 }),
@@ -189,7 +255,7 @@ const BULKS = {
 };
 
 /**
- * What of these rows bars the way of whoever walks: shelters, boards on two posts, and what `boxesOf` (fitting-room.js) knows. A post is no wall.
+ * What of these rows bars the way of whoever walks: shelters, bollards wider than 20 cm, boards on two posts, and what `boxesOf` (fitting-room.js) knows. A post is no wall.
  *
  * @param {object[]} rows As {@link buildInSquares} takes them.
  * @param {object} o

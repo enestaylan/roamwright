@@ -3,6 +3,7 @@ import test from 'node:test';
 import { Matrix4, PerspectiveCamera } from 'three';
 
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { buildOutside } from '../geometry/premises/building-outside.js';
 import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { buildFront } from '../geometry/premises/front-faces.js';
@@ -18,6 +19,20 @@ import { createPrismField } from '../motion/solids/prism-field.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createPlayer } from '../motion/visitor/player.js';
 import { COURT_HOUSE, SMALL_HOUSE } from './walk-in-plan.js';
+
+test('a door can have coated moving panes independently of its fixed lights', () => {
+  const building = readBuilding(COURT_HOUSE),
+    door = building.doors.find(row => row.glazed);
+  for (const coat of [null, 0x344e52]) {
+    const { still, moving } = hangDoor({ ...door, look: { ...door.look, panes: [1, 2], coat } }, building);
+    assert.ok(still.clear.count && !still.tinted.count);
+    assert.equal(moving.length, 8);
+    for (const { parts } of moving) {
+      assert.equal(parts.clear.count > 0, coat === null);
+      assert.equal(parts.tinted.count > 0, coat !== null);
+    }
+  }
+});
 
 const EYE = 1.7,
   TICK = 1 / 60;
@@ -225,6 +240,34 @@ test('a court is open through all storeys, its sides glass, open or walls with w
   }
 });
 
+test('an open gallery can keep its rail without a wall hiding the bars', () => {
+  const { building, field } = visitorAt({
+    ...COURT_HOUSE,
+    fronts: [...COURT_HOUSE.fronts, { near: [10, 16], storeys: [1], parapet: false }],
+  });
+  const edge = building.walls.find(wall => wall.falls && building.rooms[wall.a].name === 'way');
+  assert.ok(edge.holes.some(hole => hole.kind === 'way' && hole.v0 === edge.y));
+  assert.ok(field.clear(10, 16.3, edge.y, 0.1));
+  assert.ok(!field.clear(10, 16.02, edge.y, 0.1));
+  assert.ok(field.clear(10, 16.02, edge.y + 1.1, 0.1));
+});
+
+test('a closed gallery parapet shows both faces even when the court below draws no room', () => {
+  const building = readBuilding({ ...COURT_HOUSE, style: { rail: { filled: true } } }),
+    walk = building.cells.find(cell => cell.rooms.some(room => room.name === 'way' && room.y > 0)),
+    { position, normal } = buildCell(building, walk).faces.parts();
+  // Across the open bay at z = 16, between the upper floor and its handrail.
+  const sides = new Set();
+  for (let i = 0; i < position.length; i += 12) {
+    const x = position[i],
+      z = position[i + 2];
+    if (x < 5 || x > 15 || Math.abs(z - 16) > 0.11) continue;
+    const heights = [1, 4, 7, 10].map(offset => position[i + offset]);
+    if (Math.min(...heights) < 3.9 && Math.max(...heights) > 3.9) sides.add(Math.sign(normal[(i / 12) * 16 + 2]));
+  }
+  assert.ok(sides.has(1) && sides.has(-1));
+});
+
 test('nothing stands on a stair nor before it, and a room has a style of its own', () => {
   const building = readBuilding(COURT_HOUSE),
     room = building.rooms.find(({ name }) => name === 'canteen'),
@@ -237,6 +280,43 @@ test('nothing stands on a stair nor before it, and a room has a style of its own
   const plain = fitRoom(building, { ...room, told: { ...room.told, style: undefined } }, floors.get(room.id)),
     coloursOf = ({ builders }) => builders.wood.build().getAttribute('color').array.slice(0, 3).join();
   assert.notEqual(coloursOf(fits[0]), coloursOf(plain.fits[0]));
+});
+
+test('a gallery that is open to a court has a painted room in its open side until its own is there', () => {
+  const [ground, upper] = COURT_HOUSE.storeys,
+    rooms = structuredClone(upper.rooms),
+    openTo = part => (part.name === 'court' ? Object.assign(part, { sides: { reading: 'open' } }) : part.parts?.forEach(openTo));
+  openTo(rooms);
+  const building = readBuilding({ ...COURT_HOUSE, storeys: [ground, { ...upper, rooms }] }),
+    { faces, panes, painted } = buildOutside(building),
+    { cell } = building.rooms.find(({ name }) => name === 'reading'),
+    side = building.walls.find(({ a, side }) => side === 'open' && building.rooms[a].cell === cell);
+  assert.ok(side.length > 2);
+  const pane = panes.find(({ cells, isDoor }) => isDoor && cells.length === 1 && cells[0] === cell),
+    heights = [0, 1, 2, 3].map(i => painted.position[(pane.first * 4 + i) * 3 + 1]);
+  assert.ok(Math.max(...heights) - Math.min(...heights) > 1.5);
+  const walls = new Set();
+  for (let i = 0; i < faces.faces * 12; i += 3) walls.add(faces.position.slice(i, i + 3).join());
+  for (let i = 0; i < 4; i++) {
+    const start = pane.first * 12 + i * 3;
+    assert.ok(walls.has(painted.position.slice(start, start + 3).join()), 'the painted corner meets the reveal');
+  }
+});
+
+test('an open passage with no outer reveal is closed at the face until the room stands', () => {
+  const building = readBuilding({
+    name: 'Arcade',
+    outline: [
+      [0, 0],
+      [0, 6],
+      [8, 6],
+      [8, 0],
+    ],
+    storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [4, 6], kind: 'open' }] } }],
+  });
+  const { painted, panes } = buildOutside(building);
+  const { first } = panes.find(pane => pane.isDoor);
+  for (let i = 0; i < 4; i++) assert.equal(painted.position[first * 12 + i * 3 + 2], 6);
 });
 
 test('what a house says of its lamps is added to what lamps are, and they shine', () => {
@@ -264,6 +344,11 @@ test('a ribbon has a window in every bay, and a storey its own front, a cellar t
   const ribbon = planFront({ margin: 0.5, windows: { every: 2, band: true } }, { length: 13, levels: [0, 3.4] });
   assert.equal(ribbon.length, 6);
   for (let i = 1; i < ribbon.length; i++) assert.ok(ribbon[i].u0 - ribbon[i - 1].u1 < 0.1, `a bay is left out before ${ribbon[i].u0}`);
+  const strewn = planFront(
+    { windows: { at: [2, { at: 5, width: 1.5 }, { at: 9, width: 0.5, sill: 0.1, head: 3 }], group: 1, width: 0.8, sill: 1, head: 2 } },
+    { length: 13, levels: [0, 3.4] },
+  );
+  assert.deepEqual(strewn.map(({ u0, u1, v0, v1 }) => [u0, u1, v0, v1].map(value => +value.toFixed(3))), [[1.6, 2.4, 1, 2], [4.25, 5.75, 1, 2], [8.75, 9.25, 0.1, 3]]); // prettier-ignore
   const [cellar, ...above] = SMALL_HOUSE.storeys,
     cellarWindows = plan =>
       readBuilding(plan).fronts.flatMap(({ holes, storeys }) =>
@@ -461,4 +546,66 @@ test('what hangs is set on the face of a wall when it is told inside it, and wha
   assert.ok(fromLine({ thing: 'doormat' }, 0.2) < 0.2, 'a mat may lie in a doorway');
   const around = { name: 'around', id: -1, y: 0, told: { things: [{ ...picture, places: [[5, -0.05, Math.PI]] }] } };
   assert.equal(fitRoom({ ...building, stairs: [], walls: [] }, around, []).fits.length, 1, 'what hangs outside has no room to hang in');
+});
+
+test('a street arcade is open at grade and has a parapet above, leaving its neighbours enclosed', () => {
+  const { building, field } = visitorAt({
+    name: 'Arcade',
+    outline: [
+      [0, 0],
+      [0, 10],
+      [12, 10],
+      [12, 0],
+    ],
+    style: { rail: { filled: true } },
+    storeys: [0, 1].map(level => ({
+      height: 3.5,
+      rooms: {
+        cut: 'z',
+        at: [6],
+        parts: [
+          { name: 'shop', doors: level ? [] : [{ at: [6, 0] }] },
+          { name: 'walk', openFront: true },
+        ],
+      },
+    })),
+  });
+  for (const y of [0, 3.5]) {
+    const walk = building.rooms.find(room => room.name === 'walk' && room.y === y);
+    const ways = building.walls.filter(wall => wall.a === walk.id && wall.b === null).flatMap(wall => wall.holes);
+    assert.equal(ways.length, 3);
+    assert.ok(ways.every(hole => hole.kind === 'way' && hole.v0 === (y ? y + 1 : 0)));
+    assert.ok(!field.clear(5, 6, y, 0.2));
+    assert.equal(field.clear(5, 9.95, y, 0.2), y === 0);
+    assert.ok(field.clear(5, 9.95, y + 1.1, 0.2));
+    const cell = building.cells.find(each => each.id === walk.cell);
+    assert.ok(buildCell(building, cell).faces.faces > 0);
+  }
+});
+
+test('an upper row clears the door below and its barred windows, with no second hole in an opening', () => {
+  const words = {
+    windows: {
+      at: [1.5, 4, 6.5],
+      width: 1.6,
+      sill: 0.4,
+      head: 2.4,
+      guard: { bars: 6 },
+      rows: [
+        { sill: 2.8, head: 3.5, width: 0.7, guard: null },
+        { sill: 3.1, head: 3.7 },
+      ],
+    },
+  };
+  const levels = [0, 4],
+    holes = planFront(words, { length: 8, levels, doors: [{ u: 4, storey: 0, width: 2, high: 2.6 }] });
+  assert.equal(holes.filter(h => h.guard).length, 2);
+  assert.equal(holes.filter(h => h.v0 === 2.8 && !h.guard).length, 3);
+  assert.equal(holes.length, 6);
+  const count = openings => {
+    const faces = new CityFaces();
+    buildFront(faces, { from: [0, 0], to: [8, 0], levels, holes: openings, words }, { foot: 0, crowned: false });
+    return faces.faces;
+  };
+  assert.equal(count(holes) - count(holes.map(h => ({ ...h, guard: null }))), 2 * 6 * 4);
 });

@@ -4,10 +4,13 @@
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { floorOnSlope, houseBody } from 'roamwright/geometry/premises/house-body.js';
+import { stepFloors } from 'roamwright/geometry/towns/house-fittings.js';
 import { HOUSES } from './data/houses.js';
+import { RESEARCH } from './data/research.js';
 import { schoolPlans } from './lojmans/school.js';
 import { slopePlans } from './lojmans/slope.js';
 import { STAFF_HOUSES } from './staff-quarter.js';
+import { TRAVERTINE } from './lojmans/houses.js';
 import { plainPlans } from './outskirts.js';
 import { bareLand } from './levels.js';
 import { entrances } from './life/entrances.js';
@@ -108,12 +111,13 @@ LOOKS.staff = {
       ['solid', 0.86],
       ['closed', 0.14],
     ],
-    things: { washing: 0.3, plants: 0.45, cooler: 0.18, dish: 0.22 },
+    things: { plants: 0.45, cooler: 0.18, dish: 0.22 },
     door: { wide: 1.7, high: 2.3, off: -0.9 },
     window: { wide: 1.2, sill: 0.95, head: 2.3, off: 1.4 },
   },
   base: { high: 0.55, out: 0.05, ...STONE },
 };
+LOOKS.travertine = { ...LOOKS.staff, wall: TRAVERTINE.wall };
 // The committee house has white paired casements over the dark ground-floor glazing.
 LOOKS.cottage = {
   margin: 0.5,
@@ -239,16 +243,22 @@ export const closedBody = ({ name = 'Bina', letter, line, roof, look = 'faculty'
     { looks: STRETCHES, groundAt },
   );
 
+let staffs = null; // asked for by the houses and by those who go up to their doors
+const plainOnes = () => (staffs ??= plainPlans(bareLand));
+
+/** @returns {object[]} The steps before the doors of the houses round about, for `heightOnFloors`. */
+export const doorSteps = () => plainOnes().flatMap(({ fittings = [] }) => fittings.flatMap(stepFloors));
+
 /**
  * The plans of all houses that nobody walks into yet, the same here and in a worker.
  * @param {string[]} open The names of the files of those that are walked into.
  * @returns {object[]}
  */
 export const closedPlans = open => [
-  ...[...HOUSES.filter(({ file, onSlope, ofSchool }) => !open.includes(file) && !onSlope && !ofSchool), ...STAFF_HOUSES].map(house =>
-    closedBody(house, bareLand),
+  ...[...HOUSES.filter(({ file, onSlope, ofSchool }) => !open.includes(file) && !onSlope && !ofSchool), ...STAFF_HOUSES].map(
+    house => RESEARCH[house.file] ?? closedBody(house, bareLand),
   ),
   ...slopePlans(bareLand),
   ...schoolPlans(bareLand),
-  ...plainPlans(bareLand),
+  ...plainOnes(),
 ];

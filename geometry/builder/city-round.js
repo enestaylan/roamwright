@@ -17,6 +17,7 @@
  * @module
  */
 
+import { sidesFor } from '../meshes/round-sides.js';
 import { cross, unit } from '../../math/numbers/vectors.js';
 
 const TURN = Math.PI * 2;
@@ -35,9 +36,9 @@ function spokesOf(way) {
  * @param {number[]} foot `[u, v, out]`: the point of the line from which the profile is counted.
  * @param {number[]} way Which way the line runs, of any length.
  * @param {number[][]} profile `[radius, metres along the line]`, outer sides first to last along it; on the way back it is the inside of a rim.
- * @param {number} [sides=8] How many faces go round it.
+ * @param {number} [sides] How many faces go round it: as many as it needs to look round from near ({@link geometry/meshes/round-sides!sidesFor | sidesFor}), if not given.
  */
-export function layRound(faces, foot, way, profile, sides = 8) {
+export function layRound(faces, foot, way, profile, sides = sidesFor(Math.max(...profile.map(([radius]) => radius)))) {
   const { axis, side, up } = spokesOf(way),
     spokes = Array.from({ length: sides + 1 }, (_, i) => {
       const angle = (i / sides) * TURN;
@@ -75,8 +76,9 @@ const wayOut = ({ frame: { ax, az, nx, nz } }, [along, up, out]) => [ax * along 
  * @param {number} o.thick Half as thick as it is.
  * @param {number} [o.round=14] How many pieces go round it.
  * @param {number} [o.sides=6] How many faces go round its section.
+ * @param {number[] | null} [o.only=null] Which of those are laid, where the others are hidden: 0 begins at its outer rim and they go on towards the end of `way`; all if not given.
  */
-export function layRing(faces, middle, way, { radius, thick, round = 14, sides = 6 }) {
+export function layRing(faces, middle, way, { radius, thick, round = 14, sides = 6, only = null }) {
   const { axis, side, up } = spokesOf(way),
     put = (corner, i, j) => {
       const [turn, tilt] = [(i / round) * TURN, (j / sides) * TURN],
@@ -85,8 +87,9 @@ export function layRing(faces, middle, way, { radius, thick, round = 14, sides =
         at = middle.map((n, k) => n + out[k] * radius + looks[k] * thick);
       faces.corner(corner, faces.point(...at), wayOut(faces, looks), [turn * radius, tilt * thick], [0, 0.8]);
     };
+  const laid = only ?? Array.from({ length: sides }, (_, j) => j);
   for (let i = 0; i < round; i++)
-    for (let j = 0; j < sides; j++) {
+    for (const j of laid) {
       const first = faces.claim();
       for (let corner = 0; corner < 4; corner++) put(first + corner, i + (corner & 1), j + (corner >> 1));
     }

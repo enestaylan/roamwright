@@ -28,7 +28,7 @@ import { createFootSteps } from './foot-steps.js';
 
 import { createPlaceChoice } from './place-choice.js';
 import { shareAt } from './place-hours.js';
-import { partiesOf } from './place-parties.js';
+import { isDressed, partiesOf } from './place-parties.js';
 import { footPlace } from './pavement-ways.js';
 import { alongShelf, createSettling, standsAt } from './place-settling.js';
 import { STANDING } from './seat-measures.js';
@@ -66,6 +66,7 @@ const INSIDE = 0,
   ABOARD = 14, // one party in so many is on a bus as it all begins
   LINGERS = 3, // seconds in the mean after which who stands at the open end of a way in full view turns round
   HOLDS = 1.2, // metres before a place that is kept free at which one waits who finds no way round
+  SET_DOWN = 4, // milliseconds of a frame for setting people down where that is not to be at once
   THINK = 0.4, // seconds between two looks at how many are about
   GET_UP = 0.1, // the share of those too many who get up at each of them,
   TURN = 0.35, // and of those who are to go in by a nearer door than the one they were making for
@@ -82,7 +83,7 @@ const INSIDE = 0,
  *   where they are out of sight or go on unseen. `behind` is how far behind the door one is gone (0.75 m), `busy` is how much one is used beside the others (1), `hours` when. One with `isOpen` is there only at times, a bus's (`createBusLine`):
  *   nobody but who stays where that is its `door` goes in there, and comes out at one of the doors it `leadsTo`, once that is open; `comers`, where given, is kept at how many are on their way to it.
  * @param {import('./place-spots.js').Stay[]} [o.stays=[]] Where they stay a while; fitted to the ground, and left out where nothing would hold them (`spotsOnGround`, spots-on-ground.js).
- * @param {{ line: number[][], serves?: number, apart?: number, through?: number[][], hours?: number | [number, number][], busy?: number }[]} [o.queues=[]] Where they stand in a line: from the counter back; `serves`, seconds each is
+ * @param {{ line: number[][], roofed?: boolean, serves?: number, apart?: number, through?: number[][], hours?: number | [number, number][], busy?: number }[]} [o.queues=[]] Where they stand in a line: from the counter back; `serves`, seconds each is
  *   at it; `apart`, metres from one to the next; `through`, the points one goes on by once served, as past a till: whoever had a basket carries a bag from there.
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres: on stairs, the step's.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether one can walk at a place: a line that runs into a wall is drawn in.
@@ -90,7 +91,7 @@ const INSIDE = 0,
  * @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Round things nobody walks through.
  * @param {{ out?: number | [number, number][], stay?: number | [number, number][] }} [o.day] By the hour, 0 to 1: how many of them are `out`, and how many of those
  *   `stay` somewhere, beside those who go from door to door (`lessonHours`, place-hours.js).
- * @param {() => boolean} [o.isRaining] In the rain only what is `roofed` is used, and whoever sat outside goes in.
+ * @param {() => boolean} [o.isRaining] Rain clears exposed seats and lines. A `roofed` stay or line keeps its visitors with umbrellas down.
  * @param {boolean} [o.roundTrips=false] Short trips out and back through one door. One party for each stay (one to three spots), filling in order by the share out.
  * @param {number} [o.keeps=0] With `roundTrips`, how many parties are always out by the door while the hour has that many out: whoever would go in stays on until enough others are there.
  * @param {number} [o.count] How many people there are at the busiest hour. Required unless `roundTrips` gives the number from the stays.
@@ -99,12 +100,16 @@ const INSIDE = 0,
  * @param {typeof PLACE_PEOPLE} [o.manners]
  * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] A place kept free for a while (kept-free.js): they go round it, and nobody stays or comes out in it; where no way leads round it they wait before it.
  * @param {?(x: number, z: number) => boolean} [o.waitsFor=null] Whether something drives over a place now or in a moment (`isDriven`, road-watch.js): they wait before it until it has gone by.
- * @param {string[]} [o.wears=[]] Looks, by name, that some of them have, one each and each in other company: they are about whenever a few are. The others are dressed by chance.
+ * @param {(string | string[])[]} [o.wears=[]] Looks, by name, that some of them have, one each and each in other company; a list of them is worn by friends who go together. The parties with dogs keep their own looks. They are about whenever a few are. The others are dressed by chance.
  * @param {string[]} [o.without=[]] Looks, by name, that nobody else of them has: what is not worn there.
  * @param {object[]} [o.figures] As `partiesOf` takes them: for people who are told of after their crowd was made (late-people.js).
+ * @param {string[]} [o.looks] What they wear, by the names of the crowd's looks; else whatever those wear who walk or sit.
  * @param {object} [o.who] Who they are, by the names of their looks, as `partiesOf` takes it: the families of a quarter where people live, say.
- * @returns {{ figures: object[], walkers: object[], bodies: { x: number, y: number, z: number, vx: number, vz: number, radius: number }[], middle: { x: number, z: number }, reach: number, on: () => number,
- *   told: () => { out: number, staying: number, queueing: number }, update: (dt: number, hour?: number) => void }} `figures` for a crowd; `bodies` those before a door, for whatever opens it
+ * @param {string[]} [o.dogs=[]] Looks, by name, of those who are out with a dog on a lead, one each, as `partiesOf` takes them (`'dog walker'` of `TODAY_LOOKS`).
+ * @param {boolean} [o.isAtOnce=true] Whether all are set down before it returns, which takes a frame or many where there are hundreds between tables. Else `putSome(ms)` does so party after party, true while
+ *   some are left, and `update` goes on with it: they come to the same places.
+ * @returns {{ figures: object[], putSome: (ms?: number) => boolean, owners: number[], walkers: object[], bodies: { x: number, y: number, z: number, vx: number, vz: number, radius: number }[], middle: { x: number, z: number }, reach: number, on: () => number,
+ *   told: () => { out: number, staying: number, queueing: number }, update: (dt: number, hour?: number) => void }} `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it
  *   (`standWorldPremises`); `middle` and `reach` the ground they are on.
  */
 export function createPlacePeople({
@@ -125,19 +130,19 @@ export function createPlacePeople({
   seed = 0,
   manners = PLACE_PEOPLE,
   figures: given,
+  looks,
   who,
   wears = [],
+  dogs = [],
   without = [],
   free = null,
   waitsFor = null,
+  isAtOnce = true,
 }) {
-  if (roundTrips && (doors?.length !== 1 || !stays.length || stays.some(stay => !stay.spots.length || stay.spots.length > 3)))
-    throw new RangeError('createPlacePeople: round trips need one door and stays for one to three people each');
-  if (!roundTrips && !(doors?.length >= 2))
-    throw new RangeError('createPlacePeople: people come out of one of its `doors` and go in at another; give two or more');
   const random = mulberry32(seed + 60013),
     { net, nearest, route, layer, doorPlaces, doorways, stayPlaces, queuePlaces, houses, passing, alights, middle, reach } = layPlaces({
       ways,
+      roundTrips,
       doors,
       stays,
       queues,
@@ -149,7 +154,7 @@ export function createPlacePeople({
       manners,
     }),
     visits = roundTrips ? stayPlaces.map(place => place.told) : undefined,
-    { figures, parties } = partiesOf({ count, visits, from: doors[0], manners, random, figures: given, who }),
+    { figures, parties } = partiesOf({ count, visits, from: doors[0], manners, random, figures: given, looks, who, dogs }),
     bodies = [],
     _ahead = { x: 0, y: 0, z: 0 },
     footing = (x, z) => heightAt(x, z),
@@ -159,23 +164,21 @@ export function createPlacePeople({
     { allowed, doorFor, isDry, isInKept, nearDoorOf, nextFor } = createPlaceChoice({
       ...{ places: { doorways, stayPlaces, queuePlaces, houses }, parties, figures, about, day, roundTrips, free, manners, random },
     });
-  // (the first parties are the first to come out and the last to go in: whoever is told of is about whenever some are)
-  wears.slice(0, parties.length).forEach((look, i) => (figures[parties[i].members[0].n].look = look));
+  // Dog walkers have their own looks and take the first parties. Dress the next ones while they are still among the first to come out.
+  for (let i = 0; i < wears.length && dogs.length + i < parties.length; i++) {
+    const looks = Array.isArray(wears[i]) ? wears[i] : [wears[i]],
+      { members } = parties[dogs.length + i];
+    for (let k = 0; k < members.length && k < looks.length; k++)
+      if (!isDressed(figures[members[k].n])) figures[members[k].n].look = looks[k];
+  }
   let now = 0,
     thinks = 0;
 
   const isShut = ({ told }) => !!told.isOpen && !told.isOpen();
   const doorOf = ({ told }) => passing.find(place => place.told === doors[told.door]); // the one whoever stays there waits for
-  if (roundTrips) {
-    if (!stayPlaces.length || !doorways.length) throw new RangeError('createPlacePeople: a round trip crosses a gap');
-    parties.forEach((party, i) => (party.visit = stayPlaces[i]));
-  } else if (doorways.length < 2)
-    throw new RangeError(
-      'createPlacePeople: no way leads from any of its `doors` to another; let their `ways` share a point (`joinWays`, foot-net.js)',
-    );
+  if (roundTrips) parties.forEach((party, i) => (party.visit = stayPlaces[i]));
 
   // ── Where to ──
-  // The door nearest to them: whoever's lecture begins goes in where they are, by a true door if there is one; at the open end of a way they would stand in view.
   const makesForDoor = ({ isIn, state, goal }) => !isIn && state === GO && isDoor(goal);
   // Who is still about as the hour empties the place turns to the nearest door, wherever they were going, and hurries.
   function hurryIn(party) {
@@ -244,10 +247,12 @@ export function createPlacePeople({
       }
       layer.bend(way, clamp(party.own + (beside / manners.beside) * 0.3, 0, 1));
       member.gone = 0;
+      figure.sheltered = !!figure.inRoom;
       figure.role = member.habit;
       figure.at = member.carries;
       figure.doing = 1;
       figure.bag = false;
+      figure.rite = '';
       figure.talk = null;
       figure.settled = 1;
       figure.perch = figure.table = figure.footAhead = 0;
@@ -298,14 +303,18 @@ export function createPlacePeople({
       figure.dir = figure.yaw;
       onSill(figure, party.at);
     });
-    party.isLate = false;
+    party.isLate = party.isSent = false;
     party.isFresh = true;
     show(party, true);
     setOut(party, nextFor(party));
   }
 
   // ── While they stay ──
+  function takeCover(party) {
+    if (party.goal.told.roofed) for (const member of party.members) figures[member.n].sheltered = true;
+  }
   function arrive(party) {
+    takeCover(party);
     const { told } = party.goal,
       [from, to] = told.minutes ?? manners.minutes;
     party.at = party.goal;
@@ -351,8 +360,10 @@ export function createPlacePeople({
     });
     if (!done) return;
     if (isDoor(party.goal)) goIn(party);
-    else if (isQueue(party.goal)) party.state = LINE;
-    else {
+    else if (isQueue(party.goal)) {
+      takeCover(party);
+      party.state = LINE;
+    } else {
       party.state = COME;
       for (const member of party.members) member.settled = 0;
     }
@@ -414,11 +425,15 @@ export function createPlacePeople({
       for (const member of party.members) all = settle(member, rest, dt) && all;
       if (all) arrive(party);
     } else if (state === STAY) {
-      for (const member of party.members) passTime(party, member, rest, { now, dt });
+      for (const member of party.members) passTime(party, member, rest, { now, dt, hour: about.hour });
       const door = place.told.door === undefined ? null : doorOf(place),
-        isCalled = !!door && !isShut(door) && random() < dt / CALLED;
+        isCalled = !!door && !isShut(door) && random() < dt / CALLED,
+        inRite = party.members.some(({ n }) => figures[n].rite); // (nobody gets up in the midst of what they all do)
       if (isCalled) party.next = door;
-      if (isCalled || (now >= party.until && !isNeeded(party)) || !isDry(place) || shareAt(place.told.hours ?? 1, about.hour) <= 0) {
+      if (
+        !inRite &&
+        (isCalled || (now >= party.until && !isNeeded(party)) || !isDry(place) || shareAt(place.told.hours ?? 1, about.hour) <= 0)
+      ) {
         party.state = RISE;
         party.until = Math.min(party.until, now);
         party.members.forEach((member, i) => (member.until = now + 0.7 * i * random()));
@@ -438,40 +453,56 @@ export function createPlacePeople({
     setOut(party, next && !isShut(next) ? next : nextFor(party));
   }
 
-  // ── All at once: as they are at this hour, wherever that is ──
+  // ── Set down as they are at this hour, wherever that is ──
   const kept = party => isInKept(party.at) || (roundTrips && (isInKept(party.visit) || !isDry(party.visit)));
-  function putAll() {
-    about.isPlacing = true;
+  let put = 0, // how many of the parties are set down
+    wanted = 0;
+  function putAnew() {
+    put = 0;
     for (const place of [...stayPlaces, ...queuePlaces]) {
       place.taken = 0;
       if (place.waits) place.waits.length = 0;
     }
-    const wanted = allowed();
+    wanted = allowed();
     about.out = 0; // (whoever was out at the hour before does not count)
-    parties.forEach((party, i) => {
-      const isAboard = alights.length && i % ABOARD === 1;
-      party.at = isAboard ? alights[i % alights.length] : doorways[Math.floor(random() * doorways.length)];
-      if (isAboard || kept(party) || (roundTrips ? i >= wanted : (i * 0.618034) % 1 >= wanted / parties.length)) {
-        party.goal = party.at;
-        goIn(party);
-        return;
-      }
-      comeOut(party);
-      const { goal } = party;
-      along(party, isDoor(goal) ? 0.05 + 0.9 * random() : 1);
-      // (who would be set down before what is kept free, or in it, begins at their door)
-      if (party.members.some(member => isHeld(member) || free?.holds(figures[member.n].ax, figures[member.n].az))) along(party, 0);
-      if (isDoor(goal) || isQueue(goal)) return;
-      for (const member of party.members) {
-        const { rest = 'sit' } = goal.told;
-        member.settled = STANDING.has(rest) ? 0 : 1;
-        restAt(member, rest);
-        figures[member.n].yaw = figures[member.n].dir = member.spot.yaw;
-      }
-      arrive(party);
-      party.until = now + (party.until - now) * random() + 4;
-    });
+  }
+  // Party after party for so many milliseconds; true while some are left.
+  function putSome(ms = Infinity) {
+    about.isWet = !!isRaining();
+    const until = performance.now() + ms;
+    about.isPlacing = true;
+    while (put < parties.length) {
+      putDown(parties[put], put);
+      put++;
+      if (performance.now() >= until) break;
+    }
     about.isPlacing = false;
+    return put < parties.length;
+  }
+  function putDown(party, i) {
+    const isAboard = alights.length && i % ABOARD === 1;
+    party.at = isAboard ? alights[i % alights.length] : doorways[Math.floor(random() * doorways.length)];
+    if (isAboard || kept(party) || (roundTrips ? i >= wanted : (i * 0.618034) % 1 >= wanted / parties.length)) {
+      party.goal = party.at;
+      goIn(party);
+      return;
+    }
+    comeOut(party);
+    const { goal } = party;
+    along(party, isDoor(goal) ? 0.05 + 0.9 * random() : 1);
+    // (who would be set down before what is kept free, or in it, begins at their door)
+    if (party.members.some(member => isHeld(member) || free?.holds(figures[member.n].ax, figures[member.n].az))) along(party, 0);
+    if (isDoor(goal) || isQueue(goal)) return;
+    for (const member of party.members) {
+      const { rest = 'sit' } = goal.told;
+      member.settled = STANDING.has(rest) ? 0 : 1;
+      restAt(member, rest);
+      figures[member.n].yaw = figures[member.n].dir = member.spot.yaw;
+    }
+    arrive(party);
+    party.until = now + (party.until - now) * random() + 4;
+    if (goal.told.rite)
+      for (const member of party.members) passTime(party, member, goal.told.rest ?? 'sit', { now, dt: 0, hour: about.hour, isPut: true });
   }
   function along(party, far) {
     for (const member of party.members) {
@@ -484,11 +515,17 @@ export function createPlacePeople({
     isAtOpenEnd = ({ isIn, at }) => !!isIn && !!at && at.told.yaw === undefined;
   function think() {
     about.isWet = !!isRaining();
+    // Turn back before reaching a wet seat. A queue holds a place even for those still walking to it.
+    if (about.isWet)
+      for (const party of parties)
+        if ((party.state === LINE || (party.state === GO && !isDoor(party.goal))) && !isDry(party.goal)) hurryIn(party);
     const wanted = allowed();
     about.out = parties.reduce((sum, { isIn }) => sum + (isIn ? 0 : 1), 0);
     // as the hour empties the place, those too many get up one after another
-    const leaving = parties.reduce((sum, party) => sum + (makesForDoor(party) ? 1 : 0), 0);
-    let over = Math.ceil((about.out - leaving - wanted) * GET_UP),
+    const leaving = parties.reduce((sum, party) => sum + (party.isSent || makesForDoor(party) ? 1 : 0), 0);
+    // (the hour asks for a part of a party too: nobody gets up for that, or a small room would never sit still)
+    const spare = about.out - leaving - wanted;
+    let over = spare >= 1 ? Math.ceil(spare * GET_UP) : 0,
       late = Math.ceil((about.out - wanted) * TURN);
     if (about.out > wanted * 1.1 + 1)
       for (const party of parties) {
@@ -499,8 +536,9 @@ export function createPlacePeople({
       }
     for (const party of parties) {
       if (over <= 0) break;
-      if (party.state !== STAY || party.at.told.door !== undefined || random() > 0.2) continue; // (who waits for a bus waits on)
+      if (party.isSent || party.state !== STAY || party.at.told.door !== undefined || random() > 0.2) continue; // (who waits for a bus waits on)
       party.until = Math.min(party.until, now);
+      party.isSent = true;
       over--;
     }
     for (const place of passing)
@@ -530,20 +568,22 @@ export function createPlacePeople({
       isTurned = Math.min(gone, 24 - gone) > TURNED;
     about.hour = at;
     now += dt;
-    if (isTurned) putAll();
+    if (isTurned) putAnew();
+    const isPutting = put < parties.length && putSome(isAtOnce ? Infinity : SET_DOWN);
     bodies.length = 0;
-    if ((thinks -= dt) <= 0) {
+    if (!isPutting && (thinks -= dt) <= 0) {
       thinks = THINK;
       think();
     }
     steps.begin();
-    for (const party of parties) if (!party.isIn) step(party, dt);
+    for (let i = 0; i < put; i++) if (!parties[i].isIn) step(parties[i], dt);
   }
 
-  about.isWet = !!isRaining();
-  putAll();
+  putAnew();
+  if (isAtOnce) putSome();
   return {
-    figures,
+    ...{ figures, putSome },
+    owners: parties.filter(({ dog }) => dog).map(({ members: [{ n }] }) => n),
     without,
     walkers: [],
     bodies,

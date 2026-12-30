@@ -21,7 +21,8 @@ import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { joinersBench, standAt, within } from './craft.js';
 import { ropeTurns } from './rope-parts.js';
-import { bentRod, sidesFor } from './turned.js';
+import { bentRod } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const OAK = 0x664838,
   HEMP = 0x9a825f;

@@ -5,8 +5,11 @@
  * What is told of a building is what can be seen of it; nothing is told of courses, hours or people, which change.
  * @module
  */
+import { SKYLINE_PAGES } from './around/skyline.js';
 import { CREDITS, LAWNS, ROADS, WATERS, WOODS } from './data/map.js';
 import { HOUSES } from './data/houses.js';
+import { CITY_HOUSES } from './data/plain-houses.js';
+import { GREEN_PAGES } from './green/pages.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 
 const UNIVERSITY = {
@@ -56,9 +59,10 @@ const PLACES = [
     text: [
       'The library is two buildings with a street of stairs between them. A Block, the older one, has a round drum of four stacked galleries and square corner towers; B Block beside it is lower, with walls folded like a screen on its south side.',
       'A glazed bridge on white ribs joins the two above the passage, and under it a curved wall of small wooden panes holds the main door. The passage steps down to the north in short flights with long landings between them, with benches under the vault.',
-      'It lies at the foot of the stairs from the main square, so that the founder’s statue looks straight at it. In the 3D campus you arrive on the paved forecourt with both buildings before you, and can walk or fly round them.',
+      'It lies at the foot of the stairs from the main square, so that the founder’s statue looks straight at it. Follow the passage to the oak doors under the bridge. Step into the entrance hall and go up one floor to cross to B Block.',
     ],
   },
+  ...GREEN_PAGES,
   {
     slug: 'faculty-of-science',
     name: 'Faculty of Science',
@@ -73,6 +77,71 @@ const PLACES = [
     ],
   },
   {
+    slug: 'ab',
+    name: 'AB',
+    native: 'AB Binası',
+    title: 'The AB building at Bilkent University in 3D',
+    description:
+      'Enter AB on Bilkent’s main campus in Ankara. Explore five floors of offices and seminar rooms near the nanotechnology research centres.',
+    text: [
+      'Look for the letters AB on the east side. Three steps lead under the canopy and into a hall that runs across the building.',
+      'Straight ahead, a lift and a stair connect all five floors. The corridors to either side end in daylight. On the first two floors, look for the seminar rooms near the landing.',
+      'The interior is a reconstruction based on photographs of nearby university buildings. The arrangement of rooms is approximate.',
+    ],
+  },
+  {
+    slug: 'sn',
+    name: 'SN',
+    native: 'SN Binası',
+    title: 'The SN building at Bilkent University in 3D',
+    description:
+      'Step inside SN, the small two-storey science building south of SA on Bilkent’s main campus. See its laboratories, offices and seminar room in 3D.',
+    text: [
+      'SN is the narrow, pale building on the walk behind SA. It has two floors under a flat roof, and its door faces the walk.',
+      'The hall takes up the whole front of the house. From there a corridor runs along the west windows, past the laboratories on the ground floor. Take the stair for the seminar room and the offices.',
+      'The interior is a reconstruction based on photographs of nearby university buildings. The arrangement of rooms is approximate.',
+    ],
+  },
+  {
+    slug: 'sl',
+    name: 'SL',
+    native: 'SL Binası',
+    title: 'The SL building at Bilkent University in 3D',
+    description:
+      'Walk through SL, the long science building south of SA at Bilkent University, with its physics and chemistry laboratories, classrooms and computers in 3D.',
+    text: [
+      'SL lies beside SN, behind SA. Steps lead up to the main door. A second door is near the east end, where the path from SA meets the wall.',
+      'A long corridor joins the two. The large rooms are on its south side: benches with sockets for physics, islands with sinks and glassware for chemistry, and a classroom with long rows of desks. Upstairs there is a computer room.',
+      'The interior is a reconstruction based on photographs of nearby university buildings. The arrangement of rooms is approximate.',
+    ],
+  },
+  {
+    slug: 'nanotam',
+    name: 'NANOTAM',
+    native: 'Nanoteknoloji Araştırma Merkezi',
+    title: 'NANOTAM at Bilkent University in 3D',
+    description:
+      'See Bilkent’s Nanotechnology Research Center from the west entrance, then follow the garden path below its red window bands.',
+    text: [
+      'The red letters of NANOTAM run down a cream tower beside the west entrance. Six steps lead up from the lavender beds to a glass door. Above it, a narrow strip of glass rises almost to the roof.',
+      'The hillside hides two floors from the road. From the garden on the other side you can count all five. Red sunshades project over long rows of windows between the tiled towers.',
+      'The doors stay closed in the 3D campus. For a closer look at the lower floors, take the garden walk from UNAM.',
+    ],
+  },
+  {
+    slug: 'unam-su',
+    name: 'UNAM (SU)',
+    native: 'Ulusal Nanoteknoloji Araştırma Merkezi',
+    title: 'UNAM, the SU building at Bilkent University in 3D',
+    description:
+      'Find the terracotta stair tower, the covered walk and the garden paths around Bilkent’s National Nanotechnology Research Center.',
+    text: [
+      'From the car park, look for the red letters on the low canopy. They mark the entrance to UNAM, the SU building on Bilkent’s main campus. A pair of small windows on each landing gives away the staircase in the terracotta tower beside it.',
+      'Narrow tiled piers divide the long rows of windows. The white top floor projects beyond them and casts a shadow across the wall.',
+      'In the 3D campus you can follow the covered walk past the tower or cross the garden towards NANOTAM. The research building itself is closed to visitors.',
+    ],
+  },
+  {
     slug: 'faculty-of-law',
     name: 'Faculty of Law',
     native: 'Hukuk Fakültesi (B)',
@@ -82,7 +151,7 @@ const PLACES = [
     text: [
       'B Building stands on the west side of the main square and houses the Faculty of Law. It shows the square a half-round end of tall, even windows between flat piers, with the winter garden of a café at its foot.',
       'Its long sides are pale travertine and grey-beige render. The piers carry fields of small square holes, and the windows stand in upright sets two storeys high under a low, dark red roof. Birches grow along the wall.',
-      'The public door is on the south side, on the paved way between this building and the Faculty of Science. In the 3D campus it opens on the halls, stairs and lecture rooms within.',
+      'The main entrance faces the Faculty of Science. From the square, walk between the parasols and through the glass door into the winter garden. The stairs beyond the pastry counter lead up to the café on the main floor.',
     ],
   },
   {
@@ -172,7 +241,7 @@ const PLACES = [
       'Honey-coloured travertine, two sunken glass walls and long tables inside: the Marmara canteen of Bilkent University in a walkable 3D campus.',
     text: [
       'The big students’ canteen stands beside the library, across a path lined with stone planters and box trees clipped into spirals. It is a long building of two storeys, faced with courses of honey-coloured travertine and lit by narrow upright windows in groups.',
-      'Its two entrances are glass walls sunk between stone piers on the west side. The southern one is level with the path; the northern one is reached by six dark steps, for the ground falls that way.',
+      'Its two entrances are glass walls sunk between stone piers on the west side. The southern one is level with the path; the northern one is reached by five dark steps, for the ground falls that way.',
       'Go in at noon in the 3D campus: there is a queue with trays, and nearly every table is taken.',
     ],
   },
@@ -203,6 +272,19 @@ const PLACES = [
     ],
   },
   {
+    slug: 'bilkent-center',
+    name: 'Bilkent Center',
+    native: 'Bilkent Center AVM',
+    title: 'Bilkent Center, Ankara, in 3D: shops, market and food street',
+    description:
+      'The coloured glass gable, the glazed street of shops, the market, the food court and the street of restaurants at Bilkent Center, to walk into in 3D.',
+    text: [
+      'Bilkent Center is the shopping centre at the northern end of the university’s land, where the avenue comes down to the lights. One knows it from afar by the gable of coloured glass over its doors, red, orange, yellow, green and blue in a frame of dark steel, and by the yellow and green letters on its roof.',
+      'Behind the gable lies a street under a pitched glass roof. The big market opens on its north side, with fruit, bread, cheese and fish at the back and a row of tills before the doors; shops stand along the other. A striped walk under pink and orange lights leads on to twenty more, and the food court lies at the western end.',
+      'The street of restaurants to the east has water down its middle, small islands of green in it and lamps of cast iron. In the 3D campus the centre is two kilometres north of the main square: fly there, land among the benches of the court, and go in by the gable, by the restaurants, or by the moving walks that climb from the lower court.',
+    ],
+  },
+  {
     slug: 'mayfest-lawn',
     name: 'Mayfest Lawn',
     native: 'Şenlik Çim Alanı',
@@ -216,7 +298,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'meteksan-market', view: 'market', at: [195, -385] },
+    slug: 'meteksan-market',
     name: 'Meteksan Market',
     title: 'Meteksan Market, Bilkent University, in 3D',
     description:
@@ -228,7 +310,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'staff-house-2', view: 'lojman', at: [180, -455] },
+    slug: 'staff-house-2',
     name: 'Staff Houses',
     native: 'Lojmanlar',
     title: 'Bilkent staff houses (Lojmanlar) in 3D',
@@ -237,11 +319,11 @@ const PLACES = [
     text: [
       'On the downhill side of the market, the road curves past a garden fence and the sign for 2. Lojman. The number identifies the building. Look for another number by the next gate.',
       'From the street you can see how the houses fit the hillside. A level that disappears into the ground on one side opens onto the garden on the other. Some families have enclosed their balconies in glass.',
-      'The homes stay private in the model. Follow the paths outside to find the playground and the washing lines between the buildings.',
+      'The homes stay private in the model. Follow the paths outside to find the playground and the gardens between the buildings.',
     ],
   },
   {
-    ...{ slug: 'unicef-house', view: 'unicef', at: [125, -424] },
+    slug: 'unicef-house',
     name: 'UNICEF House',
     title: 'The UNICEF house at Bilkent University in 3D',
     description:
@@ -250,6 +332,33 @@ const PLACES = [
       'At the corner of the staff quarter, look across the parking area for a blue and white sign. The four pairs of windows beneath the red tiled roof belong to UNICEF House.',
       'The taller building beyond it is Building U, home to the Office of the Dean of Students. Its wings follow the slope back towards the engineering buildings.',
       'You can see both buildings from outside in the model. Head east along the road to reach Meteksan Market.',
+    ],
+  },
+  ...SKYLINE_PAGES,
+  {
+    slug: 'dogramacizade-ali-pasa-mosque',
+    name: 'Doğramacızade Ali Paşa Mosque',
+    native: 'Doğramacızade Ali Paşa Camii',
+    title: 'Doğramacızade Ali Paşa Mosque in Bilkent, Ankara, in 3D',
+    description:
+      'Walk through the garden of Doğramacızade Ali Paşa Mosque in Bilkent, cross the courtyard and step into the prayer hall beneath its glass dome.',
+    text: [
+      'A slender square minaret marks the mosque beyond Bilkent Center. Erkut Şahinbaş designed the building, which opened in 2008. From the garden you can see the glass dome rising out of a low, bronze-coloured roof.',
+      'Follow the terrace to the opening in the middle of the long stone wall. Two covered walks flank the courtyard. Dark stone beds hold four young trees, and pale bands of pebbles cross the paving to the steps of the prayer hall.',
+      'The mosque’s name runs along the travertine above the carved doors. Inside, the stripes in the carpet mark the prayer rows. Look up past the rings of lights to see the timber ceiling fold in towards the dome.',
+    ],
+  },
+  {
+    slug: 'odeon',
+    name: 'Bilkent Odeon',
+    native: 'Bilkent Odeon',
+    title: 'Bilkent Odeon, the covered open-air theatre, in 3D',
+    description:
+      'Walk into the Bilkent Odeon in 3D: rows of white pierced chairs under a stretched roof, the stage set for an orchestra and the fountain before its doors.',
+    text: [
+      'The Odeon lies in the hillside north-east of the staff quarter. Its architects, Erkut Şahinbaş and Alpay Güleyen, first planned it as an open theatre. Then it was given its great steel arch, a stretched roof over some four thousand seats and a curtain of glass before the stage.',
+      'Come up from the fountain, cross the forecourt and take the curved steps to the glass doors between the two towers. From the foyer a stair at either side leads to the floor before the stage, and from there the aisles climb to a gallery with pairs of columns.',
+      'Graduations are held here, and the university’s symphony orchestra plays here. In the 3D campus you find the stage on a day of rehearsal, with chairs and music stands set out and a few students in the rows with a book or a sandwich.',
     ],
   },
 ];
@@ -274,6 +383,11 @@ export const PAGES = {
     text: ['Merkez Kampüs, on its hillside west of Ankara. Pick a place to read about it and step into the 3D campus at that very spot.'],
     picture: 'aerial',
   },
-  map: { houses: [...HOUSES, ...STAFF_ROWS].map(({ line }) => line), roads: ROADS, greens: [LAWNS, WOODS], waters: WATERS },
+  map: {
+    houses: [...HOUSES, ...STAFF_ROWS, ...CITY_HOUSES.filter(({ file }) => file)].map(({ line }) => line),
+    roads: ROADS,
+    greens: [LAWNS, WOODS],
+    waters: WATERS,
+  },
   places: PLACES,
 };

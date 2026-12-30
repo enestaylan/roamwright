@@ -12,8 +12,13 @@ import { HOME_LOOKS, childrenAtPlay } from '../lojmans/people.js';
 import { HEADSCARVES, campusOutdoors } from './outdoors.js';
 import { ODEON_POSTS, odeonPeople } from '../odeon/life.js';
 import { startRoads } from './roads.js';
+import { SEASON } from './season.js';
 import { showShuttle } from './shuttle.js';
-import { BEASTS, HOUSES_READ, OUTDOOR_POSTS } from './staff.js';
+import { BEASTS, GATE_POSTS, HOUSES_READ, OUTDOOR_POSTS } from './staff.js';
+import { campusTour } from './tour.js';
+
+/** Voices carry across the dining tables. In the stacks they drop to a whisper. */
+export const VOICE_LEVELS = { 'library-a': 0.035, 'library-b': 0.035, 'food-court': 1.6, marmara: 1.6, mescit: 0.08 };
 
 /** The colours of what they wear: mostly white, black, grey, navy and denim, as students are; a strong colour is on one of three. */
 export const CLOTHES = [
@@ -22,13 +27,19 @@ export const CLOTHES = [
 ];
 // most are fair and many of them blond; hardly anybody is dark
 const PEOPLES = { blond: 38, fair: 46, olive: 14, eastern: 0.6, brown: 0.7, black: 0.7 };
+/**
+ * @param {'warm'|'cool'|'cold'} season The season of the visit.
+ * @returns {ReturnType<typeof wardrobeOf>} Student outfits, including those prepared for rain.
+ */
+export const studentLooks = season => wardrobeOf({ season, city: 'turkish', most: 34, looks: STUDENT_LOOKS, umbrellas: 0.55 });
+
 /** The same clothes and hair on the way to a lecture as in the hall. */
 export const CAMPUS_DRESS = {
   cuts: {
     ...TODAY_CUTS,
     woman: { ...TODAY_CUTS.woman, young: ['long straight', 'ponytail', 'long curls', 'half up', 'high bun', 'plait'] },
   },
-  looks: wardrobeOf({ season: 'warm', city: 'turkish', most: 34, looks: STUDENT_LOOKS, umbrellas: 0.55 }),
+  looks: studentLooks(SEASON),
   ...{ characters: STAFF_LOOKS, city: PEOPLES, seconds: STUDENT_SECONDS },
 };
 
@@ -47,7 +58,7 @@ export const campusLife = (hour, flights, standing, lamps) =>
       // whoever lives in the staff's houses is met out of doors alone
       crowds: { ...CAMPUS_DRESS, characters: [...STAFF_LOOKS, ...HOME_LOOKS], lamps, clothes: CLOTHES },
       outdoors: (groundAt, shuttle) => [...campusOutdoors(groundAt, shuttle, flights, standing()), ...odeonPeople(groundAt)],
-      games: childrenAtPlay,
+      games: (groundAt, at, free) => [...childrenAtPlay(groundAt, at), campusTour(at, groundAt, flights, standing(), free)],
       houses: HOUSES_READ,
       beasts: BEASTS,
     },
@@ -56,5 +67,6 @@ export const campusLife = (hour, flights, standing, lamps) =>
     posts: [
       { posts: [...OUTDOOR_POSTS, ...EXTRA_POSTS], seed: 3 },
       { posts: ODEON_POSTS, seed: 9 },
+      { posts: GATE_POSTS, seed: 12 },
     ],
   });

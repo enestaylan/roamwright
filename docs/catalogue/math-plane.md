@@ -53,9 +53,11 @@ import { stripBeside, wayThrough } from 'roamwright/math/plane/ways.js';
 
 const road = wayThrough([[0, 0], [40, 5], [90, -10]]);
 const strip = stripBeside([[0, 0], [40, 5], [90, -10]], 3); // the ground along its right side
+const line = [[0, 0], [2, 1], [4, 1]];
+const border = stripBeside(line, 1.5, { from: 1, smooth: true }); // half a metre of flowers
 ```
 
-**Gives back:** The line and its other edge, back to its beginning. **Shown by:** [istanbul-today/streets.js](../../examples/istanbul-today/streets.js).
+**Gives back:** The first and the other edge, back to its beginning. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [istanbul-today/streets.js](../../examples/istanbul-today/streets.js).
 
 ## A smooth road, river or wall through a few points
 
@@ -173,7 +175,7 @@ import { placesOnArc } from 'roamwright/math/plane/arc-places.js';
 const seats = placesOnArc({ count: 14, radius: 11, from: Math.PI, to: 2 * Math.PI }); // fourteen, on the north half
 ```
 
-**Gives back:** Each `[x, z]`.
+**Gives back:** Each `[x, z]`. **Shown by:** [bilkent/data/ff-hall.js](../../examples/bilkent/data/ff-hall.js).
 
 ## Tents, trees or people spaced so that none touches another
 
@@ -212,7 +214,7 @@ import { frontageBays } from 'roamwright/math/plane/frontage.js';
 frontageBays([-40, -15, -11, 9], 8.5); // three houses, a lane of four metres, two houses
 ```
 
-**Gives back:** The bays: the middle and breadth of each, where its front begins and ends, and whether it is the first or the last of that.
+**Gives back:** The bays: the middle and breadth of each, where its front begins and ends, and whether it is the first or the last of that. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js).
 
 ## The outline a belt, a rope or a cloth pulled tight makes round something
 
@@ -251,7 +253,7 @@ const ofHouse = turnedAbout(40, -12, 0.6);
 const [x, z] = ofHouse(2, 4); // two metres along its front and four out
 ```
 
-**Gives back:** Where a point of the frame lies, `[x, z]`.
+**Gives back:** Where a point of the frame lies, `[x, z]`. **Shown by:** [bilkent/buildings/mosque.js](../../examples/bilkent/buildings/mosque.js), [bilkent/data/food-terrace.js](../../examples/bilkent/data/food-terrace.js).
 
 ## The plan of a maze, whole or in ruins, for hedges or walls
 
@@ -281,6 +283,19 @@ console.log(ridge.points.length);
 ```
 
 **Gives back:** `[a, b, c]`: its height is a x + b z + c; `null` for one that stands upright.
+
+## The slopes, hips, valleys and ridges of a roof over any outline
+
+`roofOnOutline` of `math/plane/roof-on-outline.js` ([Matter and motion](matter.md)). A hipped roof as a plan: which side of an outline each piece of it drains to, and how far that lies from its eaves. Any outline that does not cross itself, hollow corners, wings and crosses too: at a corner that juts out two slopes meet in a hip, in a hollow one in a valley, over the middle in a ridge. Pure arithmetic, worker-safe.
+
+```js
+import { roofOnOutline } from 'roamwright/math/plane/roof-on-outline.js';
+
+const { slopes, ridges } = roofOnOutline([[0, 0], [0, 20], [8, 20], [8, 8], [20, 8], [20, 0]]); // an L
+slopes[0]; // { side, points: [[x, z, metres in from the eaves], ...] }; times the slope, how high
+```
+
+**Gives back:** Convex pieces, counter-clockwise, which together cover the outline once: a side may have several, all in one plane. A point is `[x, z, in]`, `in` its metres in from the eaves of its side. `flat` is what lies deeper than `deepest`; `ridges` the lines, two such points each, from which it falls to both hands: hips and ridges, and no valley.
 
 ## The strips of a grid that lie in one outline and not in another
 
@@ -414,7 +429,7 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/green/planting.js](../../examples/bilkent/green/planting.js).
 
 ## Inner parts that several share
 

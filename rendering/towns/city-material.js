@@ -18,11 +18,13 @@
 
 import * as THREE from 'three';
 import { createNoise } from '../../math/numbers/noise.js';
+import { SURFACE, SURFACES } from '../../geometry/builder/city-surface.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { fillPixels } from '../../math/textures/surface-textures.js';
 import { streetHeightUniforms } from './street-heights.js';
 import { floodShader } from '../light/flood-light.js';
 import { cityColour, cityDeclarations, cityVertex } from './city-surface-shader.js';
+import { wornNormal } from '../materials/worn-edges.js';
 import { createProjectedMaterial, projectedVaryings, surfaceRelief } from '../materials/surface-projection.js';
 import { onCardOnly } from '../gpu/textures.js';
 import { layTownShade, sunShadeRead, sunShadeUniforms } from './city-sun-shade-read.js';
@@ -283,13 +285,13 @@ export function createCityMaterial(uniforms, { over = false, floods } = {}) {
   // both sides throw a shadow: the sunny side of a roof keeps the light from the foot of the wall behind it
   const parameters = { roughness: 1, metalness: 1, color: 0xffffff, shadowSide: THREE.DoubleSide };
   if (over) Object.assign(parameters, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-  return createProjectedMaterial(parameters, {
+  const material = createProjectedMaterial(parameters, {
     cacheKey: flooded ? `city-surface-flooded-${floods.length}` : 'city-surface',
     uniforms: flooded ? { ...uniforms, ...flooded.uniforms } : uniforms,
     vertex: cityVertex,
     declarations: projectedVaryings + cityDeclarations + screenLightRead + sunShadeRead + (flooded ? flooded.declarations : ''),
     color: cityColour,
-    normal: `float cityHeight = gH * cityStands * (1.0 - cityPool);${relief}`,
+    normal: `float cityHeight = gH * cityStands * (1.0 - cityPool);${relief}${wornNormal}`,
     finish(shader) {
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(cityRough, 0.045, 1.0);')
@@ -298,4 +300,7 @@ export function createCityMaterial(uniforms, { over = false, floods } = {}) {
         .replace('#include <lights_fragment_end>', lightOf(flooded));
     },
   });
+  // where its corners say which edges are worn, and what their other numbers mean: read by tools/natural-forms.cjs
+  Object.assign(material.userData, { wornMarks: 'aKind', surfaces: SURFACE, surfaceCount: SURFACES });
+  return material;
 }

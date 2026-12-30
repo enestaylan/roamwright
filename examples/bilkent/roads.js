@@ -8,19 +8,41 @@ import { kerbIron } from 'roamwright/geometry/ground/drains.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { roadMends } from 'roamwright/geometry/ground/road-mends.js';
 import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
+import { roundCorners } from 'roamwright/geometry/ground/smooth-roads.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { disabledBay } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
+import { HOME_CAR } from './data/lojman-life.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
-import { ARTS_PARK, BEDS, COMMITTEE_PARK, MARKET_PARK, PARKING } from './data/map.js';
+import {
+  ARTS_PARK,
+  BEDS,
+  COMMITTEE_PARK,
+  LOWER_PARK,
+  MARKET_PARK,
+  PARKING,
+  RESEARCH_ROWS,
+  RIDGE_ROWS,
+  STAIR_PARK,
+  WORKS_PARK,
+} from './data/map.js';
 import { STOPS } from './stops.js';
 import { BAYS_FIT } from './data/worked.js';
 import { LIBRARY_BAYS, ROUND_ROADS, roadSheet, campusRoute } from './outskirts.js';
 import { LOT_ISLANDS } from './lojmans/slope.js';
 import { WALKS } from './walks.js';
-import { KERB, PAINT, YELLOW, isOfStaff, kerbSides, paintedOnRoads } from './road-looks.js';
+import { KERB, KERB_WIDTH, PAINT, YELLOW, isOfStaff, kerbSides, paintedOnRoads } from './road-looks.js';
+
+// The twin masts stand on a narrow strip of paving, wider at both turns (north/33, around/44).
+const refuge = roundCorners(
+  readMapLine('234.2,-143.72 267.2,-162.77 270.45,-157.14 267.42,-155.39 264.88,-159.79 238.46,-144.54 241.0,-140.14 237.45,-138.09'),
+  {
+    closed: true,
+    radius: i => (i === 4 || i === 5 ? 0.25 : 3.2),
+  },
+).points;
 
 const HEART = [-30, 60],
   REACH = 330; // metres from the heart within which the roads are drawn in full
@@ -31,6 +53,7 @@ const isNear = ([x, z], reach = REACH) => Math.hypot(x - HEART[0], z - HEART[1])
   roads = ROUND_ROADS.filter(({ line }) => line.some(point => isWhole(point))),
   streets = ROUND_ROADS.filter(({ isLane }) => !isLane),
   blocks = [
+    refuge,
     ...[...STAFF_ROWS.map(({ line }) => line), ...HOUSES.map(({ line }) => line), ...BEDS].map(readMapLine),
     ...LOT_ISLANDS.map(({ points }) => points),
   ];
@@ -55,7 +78,40 @@ const KEPT = readMapLine(
     '-169.0,216.3 -166.5,216.6 -164.0,216.9 130.7,-209.6 131.0,-212.1 -62.0,377.2 47.6,21.4 50.1,21.4 146.7,177.2 149.2,177.2 151.7,177.3 -109.7,59.8 -109.8,62.3 124.3,-72.6 147.2,74.2 149.7,74.1 152.2,74.0 -217.8,198.3 -217.5,200.8 -218.1,195.9 -217.2,203.3 -218.4,193.4',
   ),
   isKept = ({ x, z }) => KEPT.some(([kx, kz]) => Math.hypot(kx - x, kz - z) < 1);
-function markingsOf(lot, isFree) {
+function markingsOf(lot, isFree, aisles) {
+  // The mapped aisle follows 7. Cadde. The short north row, the return beside the fence and the ranks before the sheds
+  // have their own aisles. Leave room to turn in at either end of the return and drive through the south gate (around/43).
+  if (lot === WORKS_PARK)
+    return {
+      aisles: [
+        ...aisles,
+        { line: readMapLine('-280,118.2 -244,118.8'), width: 6 },
+        { line: readMapLine('-232.2,132 -221.6,218'), width: 6 },
+        { line: readMapLine('-269,259 -268.6,275'), width: 6 },
+        { line: readMapLine('-253,234 -252,275'), width: 6.5 },
+        { line: readMapLine('-236,234 -235,275'), width: 6.5 },
+      ],
+      isFree: (x, z) => (x < -244 || z < 117 || (z > 126 && z < 220) || z > 228) && (z < 250 || z > 258) && isFree(x, z),
+      paint: 0.12,
+      wear: 0.22,
+    };
+  // The cars face the bank and the paved strip respectively, both to the north-west.
+  if (lot === LOWER_PARK)
+    return {
+      isUsable: bay => bay.way[1] < 0 && isUsable(bay),
+      aisles: [
+        { line: readMapLine('237.35,-149.46 265.34,-165.99'), width: 6.65 },
+        { line: readMapLine('242.92,-137.51 268.94,-152.53'), width: 6.3 },
+      ],
+      arrows: 0,
+      wear: 0.22,
+    };
+  const rows = RIDGE_ROWS.get(lot);
+  if (rows)
+    return {
+      aisles: rows.map(line => ({ line: readMapLine(line), width: 6.5 })),
+      wear: 0.2,
+    };
   // The approach comes in north of the middle. Cars turn west at the end, with the path between that row and the others (south-middle/56, 64).
   if (lot === ARTS_PARK)
     return {
@@ -66,6 +122,8 @@ function markingsOf(lot, isFree) {
       bay: [2.5, 4.85],
       wear: 0.22,
     };
+  // One bay, nose to the bank, clear of the white wall of the stair: the asphalt runs on under it (north/89).
+  if (lot === STAIR_PARK) return { aisles: [{ line: readMapLine('192.6,-337.2 192.6,-334.65'), width: 3 }] };
   if (lot === COMMITTEE_PARK) return { parallel: true, colour: YELLOW };
   if (lot !== MARKET_PARK) return {};
   // Cars face the bank on the north and east edges. Keep the turn in from the road clear (north/26).
@@ -95,30 +153,34 @@ const isAsphalt = (x, z) => roadSheet().isOnRoad(x, z),
   };
 // The two single spaces on the west side of 1608. Cadde share one street count; the map's path begins in one of them.
 const SINGLE_SPACES = [29, 46];
+// The strips round one bend share a count too.
+const rowOf = lot => RESEARCH_ROWS.get(PARKING[lot])?.lot ?? lot;
 const layLots = isAnew => {
   // Path clearance is recorded in the fits, so a visitor need only find the aisles.
   const paths = isAnew ? WALKS.map(({ line, width }) => ({ line: readMapLine(line), width })) : [];
   return PARKING.map(readMapLine).map((points, lot) => {
     const kerb = LIBRARY_BAYS.find(row => row.lot === lot)?.kerb,
       isSingle = SINGLE_SPACES.includes(lot),
+      row = RESEARCH_ROWS.get(PARKING[lot]), // a strip right beside its lane
       aisles = ROUND_ROADS.filter(({ isLane, line }) => isLane && legsIn(line, points)),
       others = isAnew
         ? [...ROUND_ROADS, ...(kerb || isSingle ? [] : paths)].filter(road => !aisles.includes(road) && isBy(points, road))
         : [],
       near = isAnew ? blocksBy(points) : [],
-      beside = kerb ? 0 : 0.2,
+      beside = kerb || row ? 0 : 0.2,
       isFree = (x, z) =>
         (!kerb || STOPS.every(stop => Math.hypot(stop.x - x, stop.z - z) > 3.5)) &&
         !near.some(block => insidePolygon(block, x, z)) &&
         !others.some(({ line, width }) => lineDistance(line, x, z) < width / 2 + beside);
     return carPark({
       points,
-      lot: isSingle ? '1608-west' : lot,
+      lot: isSingle ? '1608-west' : rowOf(lot),
       aisles,
       isFree,
+      ...(row?.slant && { slant: row.slant }),
       isUsable,
       ...(kerb && { kerb, bay: [5.8, 2.3], paint: 0 }),
-      ...markingsOf(PARKING[lot], isFree),
+      ...markingsOf(PARKING[lot], isFree, aisles),
       rise: -KERB,
       under: PAINT.under,
       arrows: 23,
@@ -149,22 +211,29 @@ const isInBay = (x, z) =>
       [wx, wz] = bay.way;
     return Math.abs(dx * wx + dz * wz) < CAR[0] + 0.2 && Math.abs(dz * wx - dx * wz) < CAR[1] + 0.25;
   });
+const STRIPS = new Set(PARKING.flatMap((line, lot) => (RESEARCH_ROWS.has(line) ? [rowOf(lot)] : []))); // whose cars stand along the road, with no tree between
 const between = [];
 for (const { x, z, way, directed, lot } of BAYS) {
   // The north and west edges at the arts faculties have their own barberry, birches and clusters of globes.
   if (PARKING[lot] === ARTS_PARK && way[1] <= 0) continue;
-  if (directed || (!isNear([x, z], 420) && !isWhole([x, z]))) continue;
+  // The trees at the works stand behind the fence, clear of the narrow return.
+  if (PARKING[lot] === WORKS_PARK && x < -220 && z < 230) continue;
+  // On 1598 only the head of the upper row has a tree. Farther down they grow on the bank behind the kerb.
+  if (RIDGE_ROWS.has(PARKING[lot]) && z > -290) continue;
+  if (directed || STRIPS.has(lot) || (!isNear([x, z], 420) && !isWhole([x, z]))) continue;
   const at = [x + way[0] * NOSE + way[1] * 1.25, z + way[1] * NOSE - way[0] * 1.25];
+  if (PARKING[lot] === LOWER_PARK && lineDistance(refuge, ...at) < BED) continue;
   if (between.some(other => Math.hypot(other[0] - at[0], other[1] - at[1]) < EVERY)) continue;
   if (roads.some(({ line, width }) => lineDistance(line, ...at) < width / 2 + 1.2) || blocks.some(block => insidePolygon(block, ...at)))
     continue;
-  const stood = wholeBeside(at, way, { isOn: isAsphalt, half: BED });
+  const stood = wholeBeside(at, way, { isOn: isAsphalt, half: BED, most: PARKING[lot] === LOWER_PARK ? 2.6 : undefined });
   if (stood && !isInBay(...stood)) between.push([...stood, way]);
 }
 const isLamp = i => i % 4 === 2;
 // a car park whose trees stand on islands has none between its bays
 const withIslands = PARKING.map(readMapLine).filter(points => LOT_ISLANDS.some(({ trees: [{ x, z }] }) => insidePolygon(points, x, z))),
-  hasIslands = (x, z) => withIslands.some(points => insidePolygon(points, x, z));
+  VILLAS = { x: 255, z: -922, far: 8 }, // the few bays before the villa at the head of 2. Sokak have none either
+  hasIslands = (x, z) => withIslands.some(points => insidePolygon(points, x, z)) || Math.hypot(x - VILLAS.x, z - VILLAS.z) < VILLAS.far;
 /** The young trees of the car parks, and the lamps that stand between them, `way` the one the bays are driven into. */
 export const LOT_TREES = between.filter(([x, z], i) => !isLamp(i) && !hasIslands(x, z)).map(([x, z]) => ({ x, z })),
   LOT_LAMPS = between.filter((_, i) => isLamp(i)).map(([x, z, way]) => ({ x, z, way }));
@@ -195,7 +264,11 @@ export const BOOMS = PARKING.map(readMapLine)
   .filter(points => points.some(point => isNear(point)) && Math.abs(polygonArea(points)) > 1800)
   .map(gateOf)
   .filter(Boolean)
-  .map(({ x, z, way: [wx, wz] }, i) => ({ x: x - wz * 2.6, z: z + wx * 2.6, ax: wz, az: -wx, open: i % 3 === 1 ? 1.35 : 0 }));
+  .map(({ x, z, way: [wx, wz] }, i) => ({ x: x - wz * 2.6, z: z + wx * 2.6, ax: wz, az: -wx, open: i % 3 === 1 ? 1.35 : 0 }))
+  .concat({ x: -188.45, z: 175.9, ax: 0.999, az: -0.045, long: 4.8, open: 0, box: 0xd96035 });
+
+/** Those that are free for anybody's car: all but the two that the car which comes home drives to. */
+export const FREE_BAYS = BAYS.filter(({ x, z }) => !HOME_CAR.bays.some(bay => Math.hypot(bay.x - x, bay.z - z) < 1));
 
 /**
  * The avenue's two carriageways from the south of the campus up to the main gate, on the very bends that are laid there.
@@ -209,7 +282,7 @@ export const carriageways = () =>
   });
 
 /** Share of the bays taken in each car park, from the quietest to the busiest. */
-export const PARKED_SHARE = [0.25, 0.5];
+export const PARKED_SHARE = [0.25, 0.4];
 
 /**
  * @param {object[]} crossings Where people cross, as `paintedOnRoads` takes them.
@@ -249,6 +322,15 @@ export function onRoads(crossings) {
       ...{ points: [[x - BED, z - BED], [x - BED, z + BED], [x + BED, z + BED], [x + BED, z - BED]], surface: 'soil', colour: 0x5a4836, wear: 0.5, rise: -KERB + 0.02 }, // prettier-ignore
       edge: { width: 0.12, rise: 0.06, surface: 'granite', colour: 0x9b978f },
     })),
+    {
+      points: refuge,
+      surface: 'flags',
+      seed: 1,
+      colour: 0xf5f2e7,
+      wear: 0.44,
+      rise: 0,
+      edge: { width: 0.19, surface: 'granite', colour: 0xb6afa3 },
+    },
     ...LOT_ISLANDS.map(({ points }) => ({
       ...{ points, surface: 'soil', colour: 0x7d6a52, wear: 0.6, rise: -KERB + 0.05 },
       edge: { width: 0.24, rise: 0.13, surface: 'granite', colour: 0xb3aa9a },
@@ -283,8 +365,8 @@ export const strewnByRoads = () => ({
 /** @returns {object} What came up in the joints of those kerbs, as `strewPaving` takes it: at their foot in the gutter, and behind the stone where the paving begins. */
 export const weedsByRoads = () => ({
   weeds: kerbsBy(560).flatMap(line => [
-    { line: besideLine(line, -0.12), each: 0.4, reach: 0.05, tall: 0.2 },
-    { line: besideLine(line, 0.13), each: 0.7, reach: 0.08, tall: 0.3 },
+    { line: besideLine(line, -0.03), each: 0.3, reach: 0.03, tall: 0.12 },
+    { line: besideLine(line, KERB_WIDTH + 0.02), each: 0.45, reach: 0.02, tall: 0.16 },
   ]),
   seed: 29,
 });

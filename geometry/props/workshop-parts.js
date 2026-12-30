@@ -21,7 +21,8 @@ import { C } from '../builder/primitives.js';
 import { joinersBench, standAt, within } from './craft.js';
 import { WOODEN } from './plank-top.js';
 import { STEEL, metalBench } from './sheet-metal.js';
-import { sidesFor, turned } from './turned.js';
+import { turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 /** A bench to work at: a thick top on stout legs, a shelf beneath, drawers under one end. Joints: `top`, `edge` (its front corner, for a vice), `shelf`. */
 export const workBench = definePart(
@@ -260,7 +261,7 @@ export const bandSaw = definePart(
       steel.casing([blade - 0.24, table - 0.035, -0.25], [blade + 0.26, table, 0.25], { ease: 0.004 });
       steel.plate([blade, table, 0], [blade, high - shell, 0], 0.0015, 0.016);
       casing([blade - 0.03, table + 0.16, -0.05], [blade + 0.03, high - shell + 0.02, -0.012]);
-      steel.casing([blade - 0.03, table + 0.13, -0.045], [blade + 0.03, table + 0.18, 0.02]);
+      steel.casing([blade - 0.034, table + 0.13, -0.045], [blade + 0.034, table + 0.18, 0.02]);
     });
     return { table: standAt(own, [blade, table, 0], 0.5, 0.5) };
   },

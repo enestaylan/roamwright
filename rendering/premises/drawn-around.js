@@ -28,7 +28,7 @@ import { cityMesh } from '../towns/city-mesh.js';
 export function drawAround({ building, around, kit, matrix, list, yieldFrame = nextFrameOrTurn }) {
   const group = new THREE.Group(),
     { solids, things, build } = layAround(building, around),
-    [faces, panes] = [new CityFaces(), new CityFaces()];
+    [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
   let isGone = false;
   group.name = `around ${building.name}`;
   function add(geometry, material, isSolid) {

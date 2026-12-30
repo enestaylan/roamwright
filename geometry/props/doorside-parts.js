@@ -1,26 +1,32 @@
 /**
  * What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher
- * under its sign; and the soft post that keeps cars off the kerb before it.
+ * under its sign, a bank's machine let into a wall and the soft post that keeps cars off the kerb before it.
  *
  * ```js
- * import { bendingPost, coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
+ * import { bendingPost, cashMachine, coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
  *
  * doormat(into, { wide: 1.8, deep: 0.9 });
  * coolingBox(into, { pipe: 3 }); // on a wall, its joint under the box
  * extinguisher(into, {}); // on a wall, its joint on the floor
+ * cashMachine(into, { sign: 'BANK', band: 0x0a4f9e }); // in a wall, its joint on the ground before it
+ * extinguisher(into, { cabinet: true }); // behind glass in a passage
+ * extinguisher(into, { cabinet: true, enamel: 0xe5e2dc, high: 0.32, thick: 0.1, sign: 0 }); // in a small boat
  * bendingPost(into, {}); // on a road
  * ```
  *
  * @level part
- * @need a door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a post that bends when a car touches it
+ * @need a door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a cash machine in a wall, a post that bends when a car touches it
  * @module
  */
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
-import { standAt, within } from './craft.js';
+import { BEHIND, standAt, within } from './craft.js';
+import { wallCase } from './wall-fittings.js';
 import { arcOf, paintedLine } from './painted-line.js';
 import { RUBBER, metalBench } from './sheet-metal.js';
-import { sidesFor, turned, turnedAt } from './turned.js';
+import { letterRow } from './stroke-letters.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { turned, turnedAt } from './turned.js';
 
 /** A mat before a door, ribbed, in a border of rubber. Joint: `top`. */
 export const doormat = definePart(
@@ -139,7 +145,29 @@ export const coolingBox = definePart(
   },
 );
 
-/** A fire extinguisher on its hook with a sign above it. The wall is behind it. Joint: `sign`. */
+// The handle projects beyond the bottle, even on a small one. Leave room for it behind the pane.
+const bottleDepth = thick => Math.max(thick, thick / 2 + 0.12) + 0.03;
+const boxBottom = up => Math.max(0, up - 0.07);
+const bottleFoot = (up, cabinet) => (cabinet ? Math.max(0.02, up) : up);
+const markHeight = (sign, top) => (sign ? Math.max(sign, top + 0.12) : 0);
+
+/**
+ * Space for a bottle, hose, sign and optional glazed case, measured from the wall.
+ *
+ * @param {{ high?: number, thick?: number, up?: number, sign?: number, cabinet?: boolean }} [o] As for `extinguisher`.
+ * @returns {{ wide: number, deep: number, high: number, back: number }} Metres for `roomOf`.
+ */
+export function extinguisherRoom({ high = 0.52, thick = 0.16, up = 0.55, sign = 1.75, cabinet = false } = {}) {
+  const top = bottleFoot(up, cabinet) + high + (cabinet ? 0.08 : 0);
+  return {
+    wide: cabinet ? thick + 0.19 : Math.max(0.2, thick + 0.06),
+    deep: bottleDepth(thick) + (cabinet ? 0.07 : 0),
+    high: sign ? markHeight(sign, top) + 0.1 : top,
+    back: 0,
+  };
+}
+
+/** A fire extinguisher on its hook, in a glazed steel case when `cabinet` is set. The wall is behind it. Joint: `sign`. */
 export const extinguisher = definePart(
   'extinguisher',
   {
@@ -147,14 +175,34 @@ export const extinguisher = definePart(
     thick: [0.16, 0.05, 0.6, 'm'],
     up: [0.55, 0, 2, 'm'], // its foot over the floor
     sign: [1.75, 0, 4, 'm'], // the middle of the sign over the floor; 0 for none
+    cabinet: [false],
+    enamel: [0x99352c], // the case
     metal: [0xa8241f],
     dark: [RUBBER],
     label: [0xefece4],
   },
   (into, own) => {
-    const { high, thick, up, sign, metal, dark, label, detail } = own,
+    const { high, thick, metal, dark, label, detail, cabinet } = own,
+      up = bottleFoot(own.up, cabinet),
+      top = up + high + (cabinet ? 0.08 : 0),
+      sign = markHeight(own.sign, top),
       [half, z] = [thick / 2, thick / 2 + 0.03],
       neck = high * 0.82;
+    if (cabinet) {
+      const from = boxBottom(up);
+      wallCase(into, {
+        at: own.at,
+        bone: own.bone,
+        wide: extinguisherRoom(own).wide,
+        high: top - from,
+        deep: bottleDepth(thick) + 0.05,
+        from,
+        color: own.enamel,
+        pane: 0.63,
+        seed: own.seed,
+        detail,
+      });
+    }
     within(into, 'iron', own, builder => {
       const profile = [
         [half * 0.94, 0, 0.7],
@@ -221,6 +269,77 @@ export const extinguisher = definePart(
       );
     });
     return { sign: standAt(own, [0, sign, 0.008], 0.2, undefined, { high: 0.2 }) };
+  },
+);
+
+/**
+ * A bank's machine let into a wall: its plate in a frame, a screen under a hood that keeps the sun off, a sloping shelf of keys, the slots for the card, the notes and
+ * the slip, and the bank's sign over it. Its joint is on the ground at the wall's face; it has no other.
+ */
+export const cashMachine = definePart(
+  'cashMachine',
+  {
+    wide: [0.62, 0.4, 1.4, 'm'],
+    high: [1.05, 0.7, 2, 'm'], // of the plate
+    up: [0.68, 0.2, 1.4, 'm'], // its foot over the ground
+    out: [0.05, 0.01, 0.4, 'm'], // how far the plate stands out of the wall
+    shelf: [0.2, 0.08, 0.5, 'm'], // how far the shelf of keys and the hood stand out of it
+    sign: ['BANK'], // the word over it; '' for a bare band
+    signHigh: [0.26, 0, 1, 'm'], // 0 for no band
+    lit: [0.75, 0, 1], // how bright its screen and its sign are
+    body: [0xc9ccca],
+    dark: [0x24282b],
+    band: [0x0a4f9e],
+    letters: [0xf2f3ee],
+    screen: [0x4d86b8],
+    keypad: [0x9aa0a2], // metal of the keys
+  },
+  (into, own) => {
+    const { wide, high, up, out, shelf, sign, signHigh, lit, body, dark, band, letters, screen, detail } = own,
+      half = wide / 2,
+      desk = up + high * 0.36, // the shelf's height
+      pane = { low: up + high * 0.5, high: up + high * 0.82, half: wide * 0.3 },
+      face = out + 0.001;
+    within(into, 'iron', own, builder => {
+      const { casing, plate } = metalBench(builder, own, body),
+        black = metalBench(builder, own, dark);
+      black.casing([-half - 0.035, up - 0.035, 0], [half + 0.035, up + high + 0.035, out * 0.7], { against: BEHIND });
+      casing([-half, up, 0], [half, up + high, out], { against: BEHIND });
+      // the hood with its two cheeks, and the shelf that slopes to the hand
+      black.plate([0, up + high * 0.88, out], [0, up + high * 0.86, out + shelf], wide * 0.86, 0.018);
+      for (const side of [-1, 1])
+        black.plate(
+          [side * wide * 0.42, up + high * 0.78, out],
+          [side * wide * 0.42, up + high * 0.84, out + shelf * 0.8],
+          0.014,
+          high * 0.1,
+        );
+      plate([0, desk + 0.05, out], [0, desk, out + shelf], wide * 0.86, 0.05);
+      black.casing([-wide * 0.3, desk - high * 0.17, face], [wide * 0.3, desk - high * 0.1, face + 0.025]); // the notes come here
+      black.casing([wide * 0.32, pane.low + 0.02, face], [wide * 0.45, pane.low + 0.055, face + 0.02]); // the card
+      black.casing([wide * 0.32, pane.high - 0.08, face], [wide * 0.45, pane.high - 0.055, face + 0.012]); // the slip
+      if (detail < 2) {
+        const keys = metalBench(builder, { seed: own.seed, detail: 2 }, own.keypad),
+          slope = -0.05 / shelf;
+        for (let row = 0; row < 4; row++)
+          for (let k = 0; k < 4; k++) {
+            const [x, z] = [-0.06 + k * 0.034 + (k === 3 ? 0.012 : 0), shelf * (0.24 + row * 0.17)];
+            keys.plate([x - 0.012, desk + 0.081 + slope * z, out + z], [x + 0.012, desk + 0.081 + slope * z, out + z], 0.02, 0.012);
+          }
+      }
+      if (signHigh) metalBench(builder, own, band).casing([-half - 0.035, up + high + 0.05, 0], [half + 0.035, up + high + 0.05 + signHigh, out + 0.06], { against: BEHIND }); // prettier-ignore
+    });
+    within(into, lit ? 'glow' : 'cloth', own, builder => {
+      const middle = (pane.low + pane.high) / 2,
+        tone = C(screen).map(value => value * (lit || 0.3));
+      builder.box(0, middle, face, pane.half * 2, pane.high - pane.low, 0.006, tone);
+    });
+    if (sign && signHigh)
+      letterRow(into, {
+        at: standAt(own, [0, up + high + 0.05 + signHigh * 0.28, out + 0.061]).at,
+        ...{ bone: own.bone, text: sign, high: signHigh * 0.44, fit: wide * 0.92, of: lit ? 'glow' : 'cloth', color: letters, detail },
+      });
+    return {};
   },
 );
 

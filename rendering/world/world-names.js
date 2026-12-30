@@ -26,6 +26,7 @@ import { createSightRay } from './world-tells.js';
 
 const OVER = 2.5, // metres a name stands above its roof
   LEAST = Object.freeze({ landmark: 5, district: 9 }), // and at least above the ground
+  SKYLINE = { far: 16000, scale: 0.76, priority: 2 }, // smaller than a roof name, read after the nearer roofs
   SKY = 460, // metres above the ground from which a roof is looked for
   FROM_AFAR = Object.freeze({ perMetre: 40, least: 260, most: 4000 }), // how far off a name is read, for each metre of its height
   TOO_NEAR = 0.8, // of its height: from nearer it would hang over one's head
@@ -36,6 +37,7 @@ const OVER = 2.5, // metres a name stands above its roof
   REACH = 10, // metres, where its row says none
   ROOF = 60, // metres over one's head up to which a ceiling is looked for
   ASKED = Object.freeze({ every: 0.3, apart: 0.037 }), // seconds between two looks at one name, and between two names
+  LOOKS = 1.5, // milliseconds of a frame for looking whether walls hide them, one of them at least: with many coming into view at once some are read a frame or two later
   AHEAD = 0.5, // a street's name lies this much before the eyes, as the cosine of its turn from where they look
   LAID_OUT = 1; // seconds after which the page's own corners are measured again
 
@@ -81,8 +83,10 @@ export function streetNameRows(streets, { apart = 80 } = {}) {
  * @param {THREE.PerspectiveCamera} options.camera
  * @param {HTMLElement} options.canvas What they are seen on.
  * @param {object} options.spaces What `createSpaces` gave: the ground, and the walls that hide.
+ * @param {(x: number, z: number) => number} [options.groundAt] The ground between the eye and a place, where that of `spaces` feels every kerb: a line over a whole campus would have all its kerbs worked out.
  * @param {object[]} [options.places=[]] Rows of `PLACE_FIELDS`. `h` is how high above the ground its name stands (else over the roof found there),
- *   `far` from how far it is read.
+ *   `far` from how far it is read. A landmark with `sight: [x, y, z]` is named just above that point in world metres,
+ *   with a smaller name. Its own x and z are the lookout, used for travel.
  * @param {{ name?: string, line: number[][] }[]} [options.streets=[]] Streets that are named as well, each along its line (`streetNameRows`); a place of the same
  *   name then stands on the map alone.
  * @param {number} [options.most=6] How many are read at once.
@@ -101,6 +105,7 @@ export function createWorldNames({
   camera,
   canvas,
   spaces,
+  groundAt = spaces.worldSpace.ground,
   places = [],
   streets = [],
   most = 6,
@@ -114,7 +119,6 @@ export function createWorldNames({
 }) {
   const { solids } = spaces,
     along = streetNameRows(streets),
-    groundAt = spaces.worldSpace.ground,
     firstOf = createSightRay({ groundAt, solids, far: FROM_AFAR.most }),
     roofRay = createSightRay({ groundAt, solids, far: ROOF }),
     from = new THREE.Vector3(),
@@ -128,6 +132,7 @@ export function createWorldNames({
     return firstOf(from.set(x, ground + SKY, z), DOWN, met) === 'solid' ? met.y - ground : 0;
   }
   function styleOf(place) {
+    if (place.sight) return [place.far ?? SKYLINE.far, 0, OVER, SKYLINE.scale, SKYLINE.priority];
     if (place.street) return [place.far, STREET.near, place.h, 0.8, 4];
     const { kind } = place,
       usual = DEFAULT_PLACE_TAG_STYLES[kind];
@@ -139,7 +144,8 @@ export function createWorldNames({
 
   // ── Whether a wall stands between: asked now and then, each name in its turn ──
   const looked = new Map();
-  let now = 0;
+  let now = 0,
+    until = 0; // when this frame has had its looks: not before the first of them
   // Who stands on the place itself, under its name or a little over it, does not have it before his eyes.
   const isOn = ({ reach = 0 }, x, y, z) => {
     const { position } = camera;
@@ -165,9 +171,15 @@ export function createWorldNames({
     if (place.street && named.get(place.name)?.row !== place) return true;
     if (isOn(place, x, y, z)) return true;
     let last = looked.get(place);
-    if (!last) looked.set(place, (last = { is: false, next: 0 }));
-    if (now < last.next) return last.is;
+    if (!last) looked.set(place, (last = { is: true, next: 0 })); // (unread until it is looked for)
+    if (now < last.next || performance.now() > until) return last.is;
+    if (until === Infinity) until = performance.now() + LOOKS;
     last.next = now + ASKED.every + looked.size * ASKED.apart;
+    // The far summit has a world height of its own, beyond the ground that can be walked.
+    if (place.sight) {
+      last.is = isHidden(place, x, place.sight[1], z, false);
+      return last.is;
+    }
     // out of doors it is the place that must be before the eyes, any part of it: its name over the roofs of others tells nobody anything
     const ground = groundAt(x, z) ?? y;
     last.top ??= roofOver(place) || (y - ground) * NO_ROOF;
@@ -232,6 +244,7 @@ export function createWorldNames({
     shown: () => names.tags.filter(({ sp }) => sp.visible).map(({ loc }) => loc.name),
     update(seconds) {
       now += seconds;
+      until = Infinity;
       page.width = bounds.rightLeft = canvas.clientWidth || 1;
       page.height = canvas.clientHeight || 1;
       measureCorners();

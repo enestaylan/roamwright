@@ -5,7 +5,7 @@
  * @level whole
  * @module
  */
-import { foldedSign, lidBin, mopBucket } from './cleaning-parts.js';
+import { barredCage, foldedSign, lidBin, mopBucket } from './cleaning-parts.js';
 import { hanging, pegs } from './hanging-parts.js';
 import { caddy, choppingBoard, dishPile, glassRack, hookRail, knifeRack, napkinBox, standingCard } from './cookware-parts.js';
 import { FITTED } from './craft.js';
@@ -137,6 +137,11 @@ export const CLEANING = {
     takesRoom: ({ wide = 0.3, deep = 0.42, high = 0.34 }) => ({ wide, deep: deep + 0.16, high }), // the mop leans out behind it
     title: 'Mop in its bucket',
     recipe: { bucket: { part: mopBucket } },
+  },
+  barredCage: {
+    takesRoom: ({ wide = 2, deep = 1, high = 1.5 }) => ({ wide, deep, high }),
+    title: 'Cage of bars for bags of rubbish',
+    recipe: { cage: { part: barredCage } },
   },
 };
 

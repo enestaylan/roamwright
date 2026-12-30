@@ -1,0 +1,130 @@
+/**
+ * The ceiling of a building's room before it is built: how much of the room lies within its walls, which of its ceiling is solid, and where its
+ * lamps hang. Whoever hangs a thing of their own there (a projector, a fan, a banner) asks the same. Worker-safe.
+ *
+ * ```js
+ * const building = readBuilding({
+ *   name: 'Reading room',
+ *   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *   storeys: [{ height: 3.4, rooms: { name: 'hall', lamps: { every: 2, size: [1.5, 0.18] }, doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ * });
+ * const [hall] = building.rooms,
+ *   panels = ceilingParts(building, hall); // solid ceiling, clear of the stair and roof lights
+ * lampPlaces(hall, panels);
+ * // A square panel, a row of battens, or a little recessed light.
+ * for (const size of [[0.6, 0.6], [0.16, 1.8], 0.15]) lampPlaces({ lamps: { size, every: 2 } }, panels);
+ * ```
+ *
+ * @level part
+ * @need where the lamps of a room hang, or where its ceiling is free for a thing of my own
+ * @module
+ */
+import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
+import { polygonArea } from '../../math/plane/polygon.js';
+import { columnsOf, floorOf } from './building-solids.js';
+import { roundHallLantern } from './hall-lantern.js';
+import { innerWalls } from './inner-walls.js';
+import { roundRoofLights } from './roof-lights.js';
+
+const LAMP = [1.26, 0.36], // metres across the casing of a flat lamp
+  farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
+
+// What of a room's floor lies in the room itself. Where the plan narrows to less than a wall is thick, the face of that wall lies past the room's open side, in the
+// next one: two floors and two ceilings would lie there in one plane.
+function inItself(pieces, parts) {
+  const beyond = parts.reduce((left, part) => left.flatMap(piece => cutBy(piece, part).outside), pieces);
+  if (beyond.reduce((sum, piece) => sum + polygonArea(piece), 0) < 1e-3) return pieces;
+  return pieces.flatMap(piece => parts.map(part => cutBy(piece, part).inside).filter(Boolean));
+}
+
+/**
+ * What of a room lies within the faces of its walls.
+ *
+ * @param {ReturnType<typeof import('./inner-walls.js').innerWalls>} lines The pieces of its walls, a ring of them round the room and one round each thing that stands free in it.
+ * @param {object} room One of a building's rooms.
+ * @returns {{ outer: number[][], within: number[][][] }} The ring of its outer walls' faces, and its floor as convex pieces, in the plan's frame.
+ */
+export function insideWalls(lines, room) {
+  const loops = lines.map(line => line.flatMap(({ inner }) => inner).filter((p, i, all) => farFrom(p, all.at(i - 1)) > 0.002)),
+    outer = loops.reduce((best, loop) => (polygonArea(loop) > polygonArea(best) ? loop : best)),
+    within = inItself(
+      loops
+        .filter(loop => loop !== outer)
+        .flatMap(loop => convexParts(loop))
+        .reduce((list, hole) => list.flatMap(part => cutBy(part, hole).outside), convexParts(outer)),
+      room.parts,
+    );
+  return { outer, within };
+}
+
+/**
+ * The solid parts of a room's ceiling, excluding wells, lanterns, roof lights and openings to the next storey.
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} building
+ * @param {object} room One of its rooms.
+ * @param {number[][][]} [within] Its floor within the walls when already known.
+ * @returns {number[][][]} Convex pieces in the plan's frame.
+ */
+export function ceilingParts(building, room, within) {
+  if (room.isOpenAbove) return [];
+  const above = building.rooms.filter(each => each.under === room),
+    holes = [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)];
+  const floor = floorOf(room, within ?? insideWalls(innerWalls(building, room), room).within, holes);
+  return roundHallLantern(roundRoofLights(floor, room.rooflights), room.lantern);
+}
+
+/**
+ * Where the flat lamps of a room hang: a grid under each piece of its ceiling.
+ *
+ * @param {{ lamps: { every: number, size?: number | number[], rim?: { out: number, deep: number, colour: number } }, told?: object, lid?: { at: Function } }} room Of `readBuilding`, one that has lamps. `size` is a diameter or fixed extents along x and z, metres.
+ *   A round lamp may have a metal `rim` within its diameter. Without a size the longer side follows the longer side of each piece of ceiling.
+ * @param {number[][][]} covered What of it has a ceiling, as convex pieces.
+ * @returns {{ x: number, z: number, long: number, wide: number, high?: number }[]} The middle and size along x and z, metres. Under a slope, `high` is the height of the casing's top above the building's ground floor.
+ */
+export function lampPlaces(room, covered) {
+  const { every, size: asked } = room.lamps,
+    size = typeof asked === 'number' ? [asked, asked] : asked,
+    columns = size && room.told?.columns ? columnsOf(room) : [],
+    hung = [];
+  if (size !== undefined && (!Array.isArray(size) || size.length !== 2 || size.some(side => !Number.isFinite(side) || side <= 0)))
+    throw new RangeError('A ceiling lamp needs a positive diameter or two positive dimensions in metres');
+  const { rim } = room.lamps;
+  if (rim && !(typeof asked === 'number' && rim.out > 0 && rim.out * 2 < asked && rim.deep > 0))
+    throw new RangeError('A rim needs a round lamp with room for its glass and positive rim dimensions');
+  for (const part of [...covered].sort((a, b) => polygonArea(b) - polygonArea(a))) {
+    const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
+      [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
+      [across, down] = [Math.max(1, Math.round((x1 - x0) / every)), Math.max(1, Math.round((z1 - z0) / every))],
+      [long, wide] = size ?? (x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]]);
+    if (x1 - x0 < 0.6 || z1 - z0 < 0.6) continue;
+    for (let i = 0; i < across; i++)
+      for (let k = 0; k < down; k++) {
+        const x = x0 + ((x1 - x0) * (i + 0.5)) / across,
+          z = z0 + ((z1 - z0) * (k + 0.5)) / down;
+        if (!convexHas(part, x, z, size)) continue;
+        if (size && columns.some(post => Math.abs(post.x - x) * 2 < long + post.wide && Math.abs(post.z - z) * 2 < wide + post.wide))
+          continue;
+        if (
+          hung.some(
+            lamp =>
+              Math.hypot(lamp.x - x, lamp.z - z) < every * 0.6 ||
+              (size && Math.abs(lamp.x - x) * 2 < long + lamp.long && Math.abs(lamp.z - z) * 2 < wide + lamp.wide),
+          )
+        )
+          continue;
+        // A level fitting meets a slope at its lowest corner. Reserve the same height for the casing and its light.
+        const high = room.lid
+          ? Math.min(...[-1, 1].flatMap(u => [-1, 1].map(w => room.lid.at(x + (u * long) / 2, z + (w * wide) / 2))))
+          : undefined;
+        hung.push({ x, z, long, wide, high });
+      }
+  }
+  return hung;
+}
+
+// The corner nearest each edge must still be under the ceiling, even beside an angled skylight.
+const convexHas = (part, x, z, size) =>
+  part.every(([ax, az], i) => {
+    const [bx, bz] = part[(i + 1) % part.length];
+    const inset = size ? (Math.abs(bz - az) * size[0] + Math.abs(bx - ax) * size[1]) / 2 : 0;
+    return (bz - az) * (x - ax) - (bx - ax) * (z - az) >= inset;
+  });

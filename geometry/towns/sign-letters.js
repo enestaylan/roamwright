@@ -129,6 +129,7 @@ const STOPS = {
   '(': { wide: 0.2, strokes: [bend(0.3, 0.42, 0.66, 0.36, 0.64, 0.3)] },
   ')': { wide: 0.2, strokes: [bend(-0.1, 0.42, 0.66, 0.14, -0.14, 0.3)] },
   '&': { wide: 0.68, strokes: [joined(line([0.68, 0], [0.16, 0.6]), bend(0.3, 0.78, 0.22, 0.6, 0, 0.19), line([0.2, 0.5]), bend(0.27, 0.26, 0.26, 0.35, 0.8, 0.27), line([0.62, 0.42]))] }, // prettier-ignore
+  '%': { wide: 0.8, strokes: [line([0.06, 0], [0.74, 1]), bend(0.17, 0.81, 0.15, 0, 1), bend(0.63, 0.19, 0.15, 0, 1)] },
   '@': { wide: 0.96, strokes: [bend(0.46, 0.4, 0.22, 0, 1, 0.18), joined(line([0.66, 0.62], [0.66, 0.28]), bend(0.8, 0.3, 0.12, 0.5, 1, 0.14), bend(0.47, 0.4, 0.58, 0, 0.86, 0.47))] }, // prettier-ignore
   ı: { wide: 0.08, strokes: [line([0.04, 0], [0.04, LOW])] },
 };
@@ -154,7 +155,9 @@ function shapeOf(sign) {
     code = letter.charCodeAt(0),
     shape = LETTERS[code - 65] ?? SMALL[code - 97] ?? DIGITS[code - 48] ?? STOPS[letter];
   if (!shape || marks.some(mark => !MARKS[mark]))
-    throw new RangeError(`No letter "${sign}": a sign is written in Latin letters, with or without a mark, digits and . , : ' - / ( ) & @`);
+    throw new RangeError(
+      `No letter "${sign}": a sign is written in Latin letters, with or without a mark, digits and . , : ' - / ( ) & @ %`,
+    );
   const apart = code > 96 ? CLOSE : APART;
   if (!marks.length) return { ...shape, apart };
   // over a small letter a mark lies lower, and an i gives up its dot

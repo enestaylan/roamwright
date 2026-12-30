@@ -38,6 +38,21 @@ test('a road bends as it is driven, no further from its line than it may, and ke
   assert.ok(bendOf({ width: 8 }) > bendOf({ width: 3 }) && bendOf({ width: 3, bend: 4 }) === 4);
 });
 
+test('a road that runs straight on keeps the heights told on its way, on both sides of a bend and round a closed one', () => {
+  const crest = [[0, 0, 0], [10, 0, 2], [20, 0, 1], [40, 0, 1], [40, 15, 4], [40, 40, 0]], // prettier-ignore
+    { points } = roundCorners(crest, { radius: () => 10, aside: 3 }),
+    holds = (all, told) => assert.ok(all.some(point => Math.hypot(...point.map((n, i) => n - told[i])) < 1e-9), `${told} is lost`); // prettier-ignore
+  for (const told of [crest[1], crest[2], crest[4]]) holds(points, told);
+  const square = [[0, 0, 0], [15, 0, 3], [30, 0, 0], [30, 30, 0], [15, 30, 5], [0, 30, 0], [0, 15, 7]], // prettier-ignore
+    round = roundCorners(square, { radius: () => 6, closed: true, aside: 3 }).points;
+  for (const told of [square[1], square[4], square[6]]) holds(round, told);
+  // each lies once, and in its order
+  const along = round.map(([x, z], i) => Math.hypot(round.at(i - 1)[0] - x, round.at(i - 1)[1] - z));
+  assert.ok(Math.min(...along) > 0.05 && along.reduce((sum, long) => sum + long, 0) < 120, 'it runs back and forth');
+  // what has no height needs no more points than its bends do
+  assert.equal(roundCorners([[0, 0], [10, 0], [20, 0]], { radius: () => 10 }).points.length, 2); // prettier-ignore
+});
+
 test('an island between two carriageways stays, also where roads cross it at both its ends', () => {
   const lane = z => ({ line: [[-70, z], [70, z]], width: 7, isOneWay: true }), // prettier-ignore
     over = x => ({ line: [[x, 0], [x, 9.1]], width: 7 }), // prettier-ignore
@@ -194,6 +209,19 @@ test('steps are moved off a road whole and no further than need be, and left out
     flightsBeside([steps], () => true),
     [],
   );
+});
+
+test('the lip of the lowest tread stays off the road at either end of a flight', () => {
+  const steps = { from: [0, 0.01], to: [0, 3.01], y0: 0, y1: 1.2, width: 2, steps: 8 },
+    down = { ...steps, from: steps.to, to: steps.from, y0: steps.y1, y1: steps.y0 },
+    isRoad = (x, z) => z < 0,
+    [uphill, downhill] = flightsBeside([steps, down], isRoad);
+  near(uphill.from[1], 0.03);
+  near(downhill.to[1], uphill.from[1]);
+  near(downhill.from[1], uphill.to[1]);
+  assert.deepEqual(flightsBeside([steps], isRoad, { most: 0 }), []);
+  const [moved] = flightsBeside([steps], (x, z) => z < 0.25);
+  near(moved.from[1], 0.28);
 });
 
 test('a path stops at a kerb, steps over a road are cut there or moved, and a bed lies whole on one side', () => {

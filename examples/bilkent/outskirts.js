@@ -9,21 +9,37 @@
 import { coveredBy, roadAreas, roadSurface } from 'roamwright/geometry/ground/road-surface.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { courtOnOutline } from 'roamwright/geometry/towns/court-on-outline.js';
+import { playCourt } from 'roamwright/geometry/towns/play-court.js';
 import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { MIDDLES } from './data/avenue.js';
+import { PICKUP } from './extras/pickup.js';
 import { PARKING, ROADS } from './data/map.js';
+import { WAYS_HERE as CENTER_WAYS } from './center/grounds.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import { WAYS_HERE } from './coffee-house/grounds.js';
+import { lojmanPlace, lojmanPlan } from './lojmans/houses.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
-import { KERBS } from './data/worked.js';
+import { KERBS, LOJMAN_GROUND } from './data/worked.js';
+import { HALL_WAYS } from './estates/club.js';
+import { isOwnCourt } from './estates/courts.js';
+import { ESTATE_WAYS } from './estates/houses.js';
+import { POND_WAYS } from './estates/pond.js';
+import { STREET_WAYS } from './estates/streets.js';
+import { isInEstates } from './estates/wood.js';
 import { isTennis } from './lojmans/courts.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
 export const MADE = new Set([
   ...WAYS_HERE,
+  ...ESTATE_WAYS,
+  ...STREET_WAYS,
+  ...HALL_WAYS,
+  ...POND_WAYS,
+  ...CENTER_WAYS,
   ...STAFF_ROWS.map(({ way }) => way), // `staff-quarter.js` has the staff's houses
   // The divided road from the gate to the eastern drive, and the links across it.
   204495341,
@@ -76,8 +92,9 @@ export const MADE = new Set([
   974771794,
   1537412233,
 ]);
-/** Those that stand by files of their own in place of their plain shape, their names and outlines on the map as before: the Odeon (`odeon/`). */
-export const RAISED = new Set([423422561]);
+/** Those that stand by files of their own in place of their plain shape, their names and outlines on the map as before: the Odeon, Bilkent Center and the mosque. */
+// The short south-west annex on the map is part of the fashion house in the Center plan.
+export const RAISED = new Set([423422561, 267154230, 1233512109, 6288828]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
@@ -126,9 +143,11 @@ export const LIBRARY_BAYS = [
   { lot: 33, kerb: readMapLine(PARKING[33]).slice(1, 3) },
 ];
 
+/** Paving for the marked lots and the pull-in, in map order, before the circular junctions. */
+export const PAVED_LOTS = [...PARKING.map(line => readMapLine(line)), PICKUP.points];
 const SHEET = {
   roads: ROUND_ROADS,
-  lots: [...PARKING.map(line => readMapLine(line)), ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],
+  lots: [...PAVED_LOTS, ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],
 };
 let sheet = null;
 /**
@@ -172,18 +191,32 @@ const RED = { form: 'hipped', colour: 0xa65b41 },
     works: { colours: [0xb9bcbc, 0xc9c6bd, 0xaeb4b8], window: [0.6, 0.24], bay: 5, storey: 4.4, isOffice: true },
     hall: { colours: [0xe2dfd6], window: [0.8, 0.6], bay: 4, storey: 4.8, isOffice: true },
     mall: { colours: [0xd9d4c8], window: [0.7, 0.3], bay: 6, storey: 5, isOffice: true },
-    mosque: { colours: [0xe6e2d8], window: [0.3, 0.5], bay: 4, storey: 5 },
   },
   BRICK = /^(5\d|6[0-4])\. Yurt/, // the old dormitories behind the south gate are of red brick
   WHITE = /^(77|8[12])\. Yurt/;
 
 /**
+ * The staff's houses among them.
+ *
+ * @param {(x: number, z: number) => number} groundAt The bare land.
+ * @returns {{ row: object, place: object }[]} Each with where it stands (`lojmanPlace`).
+ */
+export const staffHouses = groundAt => {
+  const outlines = PLAIN.map(({ points }) => points);
+  return PLAIN.map(row => ({ row, place: lojmanPlace(row, groundAt, outlines) })).filter(({ place }) => place);
+};
+
+/**
  * @param {(x: number, z: number) => number} groundAt
  * @returns {object[]} The plans of the plain houses, as `closedSquares` takes them.
  */
-export const plainPlans = groundAt =>
-  PLAIN.filter(({ way }) => !RAISED.has(way)).map(({ way, name = '', storeys, kind, roof, points, isFar }) => {
-    const { colours, ...look } = LOOKS[kind],
+export const plainPlans = groundAt => {
+  const known = readPackedLines(LOJMAN_GROUND, 1, 0.01),
+    staffs = new Map(staffHouses(groundAt).map(({ row, place }, i) => [row, lojmanPlan(row, place, known[i].flat())]));
+  return PLAIN.filter(({ way }) => !RAISED.has(way)).map(row => {
+    if (staffs.has(row)) return staffs.get(row);
+    const { way, name = '', storeys, kind, roof, points, isFar } = row,
+      { colours, ...look } = LOOKS[kind],
       [x, z] = points.reduce((sum, point) => [sum[0] + point[0] / points.length, sum[1] + point[1] / points.length], [0, 0]);
     return {
       ...{ name, at: [x, z], cell: isFar ? 640 : 220 },
@@ -195,27 +228,39 @@ export const plainPlans = groundAt =>
       },
     };
   });
+};
 
-const STRIP = { surface: 'asphalt', wear: 0.55, seed: 0 },
+// pale with sun and dust as the campus's own (`ASPHALT`), but for the one road that was laid anew not long ago
+const STRIP = { surface: 'asphalt', colour: 0xb0ada6, wear: 0.85, seed: 0 },
+  FRESH = { ...STRIP, colour: 0x6d6c6b, wear: 0.4 },
+  // tennis on violet blue in a green floor, as the satellite shows nearly all of them; what has no lines here is turf
   COURTS = {
-    tennis: { surface: 'paint', colour: 0x5a7f94, wear: 0.4 },
-    basketball: { surface: 'paint', colour: 0x9a6a58, wear: 0.5 },
+    tennis: { floor: 0x64639a, surround: 0x6b9474, wear: 0.4 },
+    basketball: { floor: 0x9a6a58, surround: 0x8f6252, wear: 0.5 },
     soccer: { surface: 'grass', colour: 0x5f7f3e, wear: 0.15 },
     american_football: { surface: 'grass', colour: 0x5a7a3a, wear: 0.15 },
-  },
-  WOOD = { surface: 'grass', colour: 0x6e7547, wear: 0.55, seed: 4 };
+  };
 
-/** @returns {object[]} The woods, tracks, car parks and roads past the campus, as areas; the later lie over the earlier. */
+/** @returns {object[]} The tracks, car parks and roads past the campus, as areas; the later lie over the earlier. */
 export const cityAreas = () => [
-  ...CITY_WOODS.map(line => ({ ...WOOD, points: readMapLine(line) })),
   ...TRACKS.map(line => ({ surface: 'unpaved', colour: 0xa99a7e, wear: 0.5, line: readMapLine(line), width: 3 })),
-  ...read(CITY_PARKING).map(({ line }) => ({ ...STRIP, colour: 0x6a6a69, points: line })),
-  ...FAR_ROADS.map(({ line, width }) => ({ ...STRIP, colour: 0x5a5b5d, line, width })),
+  ...read(CITY_PARKING).map(({ line }) => ({ ...STRIP, points: line })),
+  ...FAR_ROADS.map(({ name, line, width }) => ({ ...(name === '1600. Cadde' ? FRESH : STRIP), line, width })),
 ];
 
 /** @returns {object[]} Courts and pitches, as areas that want a fine ground. */
 export const courts = () =>
-  PITCHES.filter(({ line }) => !isTennis(readMapLine(line)[0])).map(({ game, line }) => ({ ...COURTS[game], points: readMapLine(line) }));
+  PITCHES.flatMap(({ game, line }) => {
+    const points = readMapLine(line);
+    if (isOwnCourt(points[0]) || isTennis(points[0])) return [];
+    return COURTS[game].floor ? playCourt({ ...courtOnOutline(points, game), ...COURTS[game] }).areas : [{ ...COURTS[game], points }];
+  });
+
+/** @returns {number[][][]} Where nothing grows of itself out there: the outlines of all courts, car parks and waters. */
+export const openPlaces = () =>
+  [...PITCHES.map(({ line }) => line), ...CITY_PARKING.map(({ line }) => line), ...LAKES.map(({ line }) => line), ...SWIMMING].map(
+    readMapLine,
+  );
 
 /**
  * @param {(x: number, z: number) => number} heightAt The bare land.
@@ -230,9 +275,19 @@ export function lakes(heightAt) {
       depth: 1.6,
       full: 0.8,
       floor: { surface: 'soil', colour: 0x4c5138 },
-      rim: { width: 0.8, surface: 'soil', colour: 0x7d745a },
+      // the bare bank that a falling pond leaves, and water green with what lives in it
+      rim: { width: 2.6, surface: 'unpaved', colour: 0x9a9077, wear: 0.6 },
+      water: { color: 0x1d4b45, clear: 0.35 },
     })),
-    ...SWIMMING.map(line => ({ line, blend: 4, rise: 0.1, depth: 1.5, full: 0.9, floor: { surface: 'tile', colour: 0x5fa9bd, seed: 20 } })),
+    ...SWIMMING.map(line => ({
+      line,
+      blend: 4,
+      rise: 0.1,
+      depth: 1.5,
+      full: 0.9,
+      floor: { surface: 'tile', colour: 0x7cc3cf, seed: 20 },
+      water: { color: 0x2f97a6, clear: 2.4 },
+    })),
   ].map(({ line, blend, ...basin }) => {
     const points = readMapLine(line);
     return { points, blend, basin, y: Math.min(...points.map(([x, z]) => heightAt(x, z))) };
@@ -243,5 +298,5 @@ export function lakes(heightAt) {
   };
 }
 
-/** The woods past the campus, outlines read, for whoever plants them. */
-export const farWoods = () => CITY_WOODS.map(readMapLine);
+/** The woods past the campus, outlines read, for whoever plants them; those of the estates are in `estates/wood.js`. */
+export const farWoods = () => CITY_WOODS.map(readMapLine).filter(points => !points.every(isInEstates));

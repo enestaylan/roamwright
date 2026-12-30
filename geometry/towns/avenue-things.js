@@ -211,7 +211,7 @@ export const AVENUE_THINGS = Object.freeze({
       half = wide * 0.43,
       top = up - radius - 0.025;
     faces.use(SURFACE.metal, STEEL, 0.38);
-    faces.drum([0, -0.08, 0], up + 0.14, [0.034, 0.034], 10);
+    faces.drum([0, -0.08, 0], up + 0.14, [0.034, 0.034]);
     layRound(
       faces,
       centre,
@@ -273,7 +273,7 @@ export const AVENUE_THINGS = Object.freeze({
         [0, foot, 0],
       ];
     faces.use(SURFACE.metal, TUBES, 0.48);
-    faces.drum([0, 0, 0], foot + wide * 0.85, [0.032, 0.032], 12);
+    faces.drum([0, 0, 0], foot + wide * 0.85, [0.032, 0.032]);
     foldedPlate(faces, roundLine(edge, wide * 0.07, 0.4), foot + half, 0.93, WHITE, C(plate));
     pedestrian(faces, wide, foot);
   },
@@ -291,7 +291,7 @@ export const AVENUE_THINGS = Object.freeze({
       ],
       rim = roundLine(edge, wide * 0.064, 0.38);
     faces.use(SURFACE.metal, TUBES, 0.48);
-    faces.drum([0, 0, 0], mid + high * 0.25, [0.032, 0.032], 12);
+    faces.drum([0, 0, 0], mid + high * 0.25, [0.032, 0.032]);
     foldedPlate(faces, rim, mid, 0.74, red, WHITE);
     const silhouette = u => [wide * u, foot + high * (0.22 + 0.16 * Math.max(0, 1 - (u / 0.155) ** 2) ** 2), 0.054];
     faces.use(SURFACE.paint, DARK, 0.22);
@@ -441,10 +441,10 @@ export const AVENUE_THINGS = Object.freeze({
     for (const side of [-1, 1]) {
       const at = [-u, side * (out + 0.08)];
       faces.use(SURFACE.paint, C(paint), 0.45);
-      faces.drum([at[0], 0.16, at[1]], 2.3, [0.05, 0.04], 8, false);
+      faces.drum([at[0], 0.16, at[1]], 2.3, [0.05, 0.04], { capped: false });
       faces.use(SURFACE.lamp, C(globes), 0.35);
-      faces.drum([at[0], 2.46, at[1]], 0.14, [0.09, 0.17], 10, false);
-      faces.drum([at[0], 2.6, at[1]], 0.14, [0.17, 0.08], 10);
+      faces.drum([at[0], 2.46, at[1]], 0.14, [0.09, 0.17], { capped: false });
+      faces.drum([at[0], 2.6, at[1]], 0.14, [0.17, 0.08]);
     }
     // its name on the long side towards the road and over the way in
     const board = [-u + 0.5, -u + 2.7];
@@ -510,13 +510,13 @@ export const AVENUE_THINGS = Object.freeze({
   /** A stack that lets steam out over the heads of those who drive, `high` metres, striped. */
   steamStack(faces, { high = 3, wide = 0.42, paint = 0xe8641f }) {
     faces.use(SURFACE.metal, IRON, 0.8);
-    faces.drum([0, 0, 0], 0.1, [wide * 0.95, wide * 0.8], 16);
+    faces.drum([0, 0, 0], 0.1, [wide * 0.95, wide * 0.8]);
     const bands = 6;
     for (let i = 0; i < bands; i++) {
       faces.use(SURFACE.paint, i % 2 ? WHITE : C(paint), 0.6);
-      faces.drum([0, 0.1 + (i * (high - 0.1)) / bands, 0], (high - 0.1) / bands, [wide / 2, wide / 2], 16, false);
+      faces.drum([0, 0.1 + (i * (high - 0.1)) / bands, 0], (high - 0.1) / bands, [wide / 2, wide / 2], { capped: false });
     }
     faces.use(SURFACE.paint, DARK, 0);
-    faces.drum([0, high - 0.02, 0], 0.01, [wide / 2 - 0.02, wide / 2 - 0.02], 16);
+    faces.drum([0, high - 0.02, 0], 0.01, [wide / 2 - 0.02, wide / 2 - 0.02]);
   },
 });

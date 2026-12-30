@@ -102,3 +102,31 @@ test('a long name stands in two lines of about one length, parted between words,
       assert.ok(longest <= Math.max(widthOf(words.slice(0, i).join(' ')), widthOf(words.slice(i).join(' '))), `${name} parts better`);
   }
 });
+
+test('a distant summit has a small name at its own height and a wall before the lookout hides it', () => {
+  const places = [{ name: 'The ridge', x: 0, z: 0, sight: [300, 200, -3000] }],
+    { names, after } = square({ places });
+  assert.deepEqual(after(2), ['The ridge']);
+  const [tag] = names.names.tags;
+  assert.deepEqual([tag.x, tag.z], [300, -3000]);
+  assert.ok(tag.y > 200 && tag.y < 210 && tag.T[3] < 0.9);
+  assert.deepEqual(square({ wall: true, places }).after(2), []);
+});
+
+test('many names that come into view at once are looked for over several frames, and all are read in the end', () => {
+  const places = Array.from({ length: 5 }, (_, i) => ({ name: `Tower ${i}`, x: (i - 2) * 90, z: -200, h: 40 }));
+  let asked = 0;
+  const { names, after } = square({
+    places,
+    groundAt() {
+      asked++;
+      for (const until = performance.now() + 0.01; performance.now() < until; );
+      return 0;
+    },
+  });
+  names.update(1 / 30);
+  const first = asked;
+  after(1);
+  assert.ok(asked > first * 2, `${first} of ${asked} at once`);
+  assert.equal(names.shown().length, 5);
+});

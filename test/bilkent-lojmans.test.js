@@ -7,14 +7,19 @@ import { campusGround } from '../examples/bilkent/ground.js';
 import { buildCourts } from '../examples/bilkent/lojmans/courts.js';
 import { buildSchool, schoolPlans } from '../examples/bilkent/lojmans/school.js';
 import { PARTS, quarterPlants } from '../examples/bilkent/lojmans/wood.js';
-import { PLAIN } from '../examples/bilkent/outskirts.js';
+import { homeCar, streetsOnFoot } from '../examples/bilkent/lojmans/people.js';
+import { PLAIN, plainPlans } from '../examples/bilkent/outskirts.js';
 import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
-import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
+import { BAYS, FREE_BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { bareLand } from '../examples/bilkent/levels.js';
+import { WALKS } from '../examples/bilkent/walks.js';
+import { flightLength, stepFloors } from '../geometry/towns/house-fittings.js';
+import { heightOnFloors } from '../motion/towns/foot-blocks.js';
+import { footNet, joinWays, ledToStreets, waysOnFoot } from '../motion/towns/foot-net.js';
 import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 
 const ground = campusGround(plans),
@@ -68,14 +73,36 @@ test('one goes up three steps into the school from its paved yard, under the can
     }
 });
 
+test('the doors of the staff lie over the finished ground, their steps lead down to it, and one comes to nearly all of them on foot', () => {
+  const steps = plainPlans(bareLand).flatMap(({ fittings = [] }) => fittings.filter(({ kind }) => kind === 'doorSteps')),
+    groundAt = heightOnFloors(land.heightAt, steps.flatMap(stepFloors)); // prettier-ignore
+  assert.ok(steps.length > 30);
+  for (const { x, y, z, ax, az, drop, deep, side } of steps) {
+    const at = out => land.heightAt(x - az * out, z + ax * out),
+      foot = deep + flightLength(drop) + 0.1;
+    for (let out = 0.3; out < deep; out += 0.3) assert.ok(at(out) < y + 0.03, `the ground comes through the landing at ${x}, ${z}`);
+    if (!side) assert.ok(Math.abs(y - drop - at(foot)) < 0.3, `steps ${(y - drop - at(foot)).toFixed(2)} m off the ground at ${x}, ${z}`);
+  }
+  const walks = WALKS.map(({ line, ...walk }) => ({ ...walk, line: readMapLine(line) })).filter(({ line: [[, z]] }) => z < -560),
+    { links, nodes } = footNet(waysOnFoot(joinWays([...ledToStreets(walks, streetsOnFoot, 5.2), ...streetsOnFoot]), groundAt)),
+    toDoors = links.filter(({ points: [[x, z]] }) =>
+      walks.some(({ line: [[px, pz]], isDoors }) => isDoors && Math.hypot(px - x, pz - z) < 0.5),
+    ),
+    alone = toDoors.filter(({ ends }) => ends.every(end => nodes[end].links.length === 1));
+  assert.ok(toDoors.length > 28 && alone.length < 6, `${alone.length} of ${toDoors.length} lead nowhere`);
+});
+
 test('the car parks of the quarter have their bays, each of them a quarter to a half full', () => {
   const at = (x0, z0, x1, z1) => BAYS.filter(({ x, z }) => x > x0 && x < x1 && z > z0 && z < z1).length;
   assert.ok(at(272, -620, 324, -450) > 150);
   assert.ok(at(284, -444, 318, -360) > 40);
   assert.ok(at(76, -577, 101, -544) > 14);
-  const cars = carsInBays(BAYS, { seed: 5, taken: PARKED_SHARE, heightAt: () => 0 });
-  for (const lot of new Set(BAYS.map(bay => bay.lot))) {
-    const bays = BAYS.filter(bay => bay.lot === lot),
+  const homes = BAYS.filter(bay => !FREE_BAYS.includes(bay));
+  assert.equal(homes.length, 2, 'two stand empty for the car that comes home');
+  for (const { x, z } of homes) assert.ok(homeCar.bays.some(bay => Math.hypot(bay.x - x, bay.z - z) < 0.2));
+  const cars = carsInBays(FREE_BAYS, { seed: 5, taken: PARKED_SHARE, heightAt: () => 0 });
+  for (const lot of new Set(FREE_BAYS.map(bay => bay.lot))) {
+    const bays = FREE_BAYS.filter(bay => bay.lot === lot),
       full = cars.filter(car => bays.some(bay => Math.hypot(car.x - bay.x, car.z - bay.z) < 0.5)).length;
     assert.ok(full >= bays.length / 4 && full <= Math.max(1, bays.length / 2), `car park ${lot}: ${full} of ${bays.length}`);
   }

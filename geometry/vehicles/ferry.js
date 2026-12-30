@@ -213,12 +213,12 @@ function seats(faces, { rows, length, half, upper }) {
 // Mast, searchlight and lights over a wheelhouse whose roof is `top` high.
 function mast(faces, u, top, high) {
   faces.use(SURFACE.metal, WHITE, 0.4, 18);
-  faces.drum([u - 0.6, top, 0], high, [0.07, 0.04], 8);
+  faces.drum([u - 0.6, top, 0], high, [0.07, 0.04]);
   faces.bar([u - 0.6, top + high * 0.66, -0.8], [u - 0.6, top + high * 0.66, 0.8], 0.02);
   faces.slab([u + 0.1, u + 0.7], [top + 0.25, top + 0.32], [-0.7, 0.7], SIDE.all);
-  faces.drum([u + 0.4, top, 0], 0.26, [0.06, 0.06], 8);
+  faces.drum([u + 0.4, top, 0], 0.26, [0.06, 0.06]);
   faces.use(SURFACE.lamp, [1, 0.95, 0.85], 0.1);
-  faces.drum([u - 0.6, top + high, 0], 0.14, [0.07, 0.05], 8);
+  faces.drum([u - 0.6, top + high, 0], 0.14, [0.07, 0.05]);
 }
 
 /**
@@ -289,10 +289,10 @@ export function layFerry(faces, form = FERRY) {
     bands.forEach((band, i) => {
       faces.use(SURFACE.paint, C(band), 0.45, 20 + i);
       const [low, top] = [(high * i) / bands.length, (high * (i + 1)) / bands.length];
-      faces.drum([0, upper + low, 0], top - low, [thick * (1 - (0.1 * low) / high), thick * (1 - (0.1 * top) / high)], 18, false);
+      faces.drum([0, upper + low, 0], top - low, [thick * (1 - (0.1 * low) / high), thick * (1 - (0.1 * top) / high)], { capped: false });
     });
     faces.use(SURFACE.paint, DARK, 0.8);
-    faces.drum([0, upper + high - 0.3, 0], 0.02, [thick * 0.9, thick * 0.9], 18);
+    faces.drum([0, upper + high - 0.3, 0], 0.02, [thick * 0.9, thick * 0.9]);
   }
   if (awning) {
     const under = upper + 2.35;
@@ -349,7 +349,7 @@ export function layLanding(faces, { gap, up }) {
   for (let u = left + 1; u < right; u += 2.2) faces.slab([u - 0.18, u + 0.18], [0.1, deck + 0.12], [front, front + 0.16], SIDE.all);
   // the piles it rises and sinks by
   faces.use(SURFACE.metal, STEEL, 0.6, 24);
-  for (const u of [left + 0.6, right - 0.6]) faces.drum([u, -2, back - 0.35], up + 3.6, [0.24, 0.24], 10);
+  for (const u of [left + 0.6, right - 0.6]) faces.drum([u, -2, back - 0.35], up + 3.6, [0.24, 0.24]);
   // a roof on posts, and a bench under it
   for (const u of [-4.6, 0, 4.6]) faces.bar([u, deck, back + 1.2], [u, deck + 2.7, back + 1.2], 0.06);
   faces.use(SURFACE.metal, C(0x2c4a52), 0.4, 25);

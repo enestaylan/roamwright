@@ -13,6 +13,7 @@ import { lerp } from '../../math/numbers/scalar.js';
 import { cross, dot, unit } from '../../math/numbers/vectors.js';
 import { THUMB_WAY, alongFingers, chainOf } from './hand-bones.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
+import { keptOnce } from '../../runtime/workers/kept-once.js';
 import { neighboursOf } from './cloth-drape.js';
 import { creatureNet, latticeLines, settle } from '../bodies/creature-net.js';
 import { cutMesh } from './cloth-cut.js';
@@ -226,7 +227,6 @@ function laidOut(field, hand, chains, form) {
   return { position: position.map((v, i) => (i % 3 ? v : v + ASIDE)), index };
 }
 
-const SCULPTED = new WeakMap(); // by the hand: its form at each fineness, and its skin before it is thinned
 /**
  * A hand sculpted: made once for each fineness.
  * @param {object} of - Its fingers and their bones (motion/people/figure-fingers.js, handOf).
@@ -234,41 +234,39 @@ const SCULPTED = new WeakMap(); // by the hand: its form at each fineness, and i
  * @returns {{ at: Float64Array, normal: Float64Array, index: Uint32Array, shares: number[][], chains: object[], ways: number[][] }} `at` in the arm's frame.
  */
 function sculptedHand(of, fineness = 'close') {
-  if (!SCULPTED.has(of)) SCULPTED.set(of, {});
-  const made = SCULPTED.get(of);
-  let hand = made[fineness];
-  if (!hand) {
-    const ways = sculpted(of),
-      chains = jointsAlong(of, ways);
-    for (const chain of chains)
-      chain.frames = chain.joints.slice(1).map((_, i) => boneFrame(ways[chain.first + i], chain.first === of.thumb));
-    const field = handSolid(of, chains, ASIDE);
-    if (!made.net) {
-      made.net = atOnce(drawn(field));
-      made.net.care = Float32Array.from({ length: made.net.position.length / 3 }, (_, i) =>
-        careFor([made.net.position[i * 3] - ASIDE, made.net.position[i * 3 + 1], made.net.position[i * 3 + 2]], of, chains),
-      );
-    }
-    const { net } = made,
-      { position, index } = FINENESS[fineness].palm
-        ? laidOut(field, of, chains, FINENESS[fineness])
-        : atOnce(thinMesh(net.position, net.index, FINENESS[fineness], { care: net.care })),
-      // the wrist's end is left open, inside a sleeve or a cuff
-      cut = cutMesh(
-        { at: Float64Array.from(position, (v, i) => (i % 3 ? v : v - ASIDE)), normal: waysOut(field, position, index), index },
-        (u, v) => STUB - v,
-      ),
-      mesh = fineness === 'close' || fineness === 'few' ? charted(cut, of, chains) : { ...cut, chart: null },
-      nails = fineness === 'near' ? chains.map((chain, c) => nailOn(field, chain, chartRow(of, c), c < of.fingers ? of.thick : 1)) : [],
-      flush = Float32Array.from({ length: mesh.at.length / 3 }, (_, i) =>
-        flushOf([mesh.at[i * 3], mesh.at[i * 3 + 1], mesh.at[i * 3 + 2]], mesh.normal[i * 3], of, chains),
-      ),
-      shares = Array.from({ length: mesh.at.length / 3 }, (_, i) =>
-        sharesOf([mesh.at[i * 3], mesh.at[i * 3 + 1], mesh.at[i * 3 + 2]], of, chains),
-      );
-    made[fineness] = hand = { ...mesh, shares, flush, nails, chains, ways, kinds: new Map() };
-  }
-  return hand;
+  const name = `hand ${of.fingers} ${of.joints}`;
+  return keptOnce(`${name} ${fineness}`, () => handMade(of, fineness, name));
+}
+function handMade(of, fineness, name) {
+  const ways = sculpted(of),
+    chains = jointsAlong(of, ways);
+  for (const chain of chains)
+    chain.frames = chain.joints.slice(1).map((_, i) => boneFrame(ways[chain.first + i], chain.first === of.thumb));
+  const field = handSolid(of, chains, ASIDE);
+  const net = keptOnce(`${name} before it is thinned`, () => {
+      const { position, index } = atOnce(drawn(field)),
+        care = Float32Array.from({ length: position.length / 3 }, (_, i) =>
+          careFor([position[i * 3] - ASIDE, position[i * 3 + 1], position[i * 3 + 2]], of, chains),
+        );
+      return { position, index, care };
+    }),
+    { position, index } = FINENESS[fineness].palm
+      ? laidOut(field, of, chains, FINENESS[fineness])
+      : atOnce(thinMesh(net.position, net.index, FINENESS[fineness], { care: net.care })),
+    // the wrist's end is left open, inside a sleeve or a cuff
+    cut = cutMesh(
+      { at: Float64Array.from(position, (v, i) => (i % 3 ? v : v - ASIDE)), normal: waysOut(field, position, index), index },
+      (u, v) => STUB - v,
+    ),
+    mesh = fineness === 'close' || fineness === 'few' ? charted(cut, of, chains) : { ...cut, chart: null },
+    nails = fineness === 'near' ? chains.map((chain, c) => nailOn(field, chain, chartRow(of, c), c < of.fingers ? of.thick : 1)) : [],
+    flush = Float32Array.from({ length: mesh.at.length / 3 }, (_, i) =>
+      flushOf([mesh.at[i * 3], mesh.at[i * 3 + 1], mesh.at[i * 3 + 2]], mesh.normal[i * 3], of, chains),
+    ),
+    shares = Array.from({ length: mesh.at.length / 3 }, (_, i) =>
+      sharesOf([mesh.at[i * 3], mesh.at[i * 3 + 1], mesh.at[i * 3 + 2]], of, chains),
+    );
+  return { ...mesh, shares, flush, nails, chains, ways, kinds: new Map() };
 }
 
 // The turn that takes a bone from the way it was sculpted to the way it lies in a pose, as nine numbers in rows.

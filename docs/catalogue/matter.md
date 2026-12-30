@@ -422,6 +422,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createSculptor` of `geometry/shapes/sculpt.js`: [its smallest example](geometry-shapes.md#a-shape-that-no-box-or-tube-gives-a-gourd-a-statues-cloak-a-hide).
 
+## A sheet of cloth with a star, a crescent or a figure of my own sewn on it
+
+`sewnOn` of `geometry/props/cloth-sheet.js`: [its smallest example](geometry-props-a-f.md#a-sheet-of-cloth-with-a-star-a-crescent-or-a-figure-of-my-own-sewn-on-it).
+
 ## A sheet of cloth, net or pierced metal whose corners came from a worker, as a mesh
 
 `sheetMesh` of `rendering/materials/sheet-mesh.js`: [its smallest example](rendering-materials.md#a-sheet-of-cloth-net-or-pierced-metal-whose-corners-came-from-a-worker-as-a-mesh).
@@ -429,6 +433,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A sheet of water, clear at its edge and dark where it is deep
 
 `createSimpleWater` of `rendering/water/water-simple.js`: [its smallest example](rendering-water.md#a-sheet-of-water-clear-at-its-edge-and-dark-where-it-is-deep).
+
+## A single squared stone that is not a perfect box
+
+`workedStone` of `geometry/props/worked-stone.js`: [its smallest example](geometry-props-s-z.md#a-single-squared-stone-that-is-not-a-perfect-box).
 
 ## A small plant of my own, made of blades, stalks and leaves
 
@@ -465,6 +473,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A table of whole numbers small enough to keep in a script
 
 `numbersAsText` of `geometry/meshes/number-text.js`: [its smallest example](geometry-meshes.md#a-table-of-whole-numbers-small-enough-to-keep-in-a-script).
+
+## A table that every worker needs, worked out by one of them
+
+`keptOnce` of `runtime/workers/kept-once.js`: [its smallest example](runtime-workers.md#a-table-that-every-worker-needs-worked-out-by-one-of-them).
 
 ## A texture from a few lines of arithmetic
 
@@ -554,6 +566,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `cutBuilderCells` of `geometry/builder/builder-cells.js`: [its smallest example](geometry-builder.md#a-wide-place-cut-into-squares-so-that-what-lies-behind-the-visitor-is-not-drawn).
 
+## A wide surface of many small faces that weighs less on the card
+
+`sharedCorners` of `geometry/builder/shared-corners.js`: [its smallest example](geometry-builder.md#a-wide-surface-of-many-small-faces-that-weighs-less-on-the-card).
+
 ## A wood or a meadow whose edge is ragged and thins out, instead of an oval
 
 `createRaggedCover` of `geometry/land/ragged-zones.js`: [its smallest example](geometry-land-m-r.md#a-wood-or-a-meadow-whose-edge-is-ragged-and-thins-out-instead-of-an-oval).
@@ -569,6 +585,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## A worker that does named jobs for the page
 
 `attachWorker` of `runtime/workers/worker.js`: [its smallest example](runtime-workers.md#a-worker-that-does-named-jobs-for-the-page).
+
+## A worker that does not hold for good what a few jobs needed once
+
+`heldWhileAsked` of `runtime/workers/held-while.js`: [its smallest example](runtime-workers.md#a-worker-that-does-not-hold-for-good-what-a-few-jobs-needed-once).
 
 ## An arm of a beast or a machine with three joints that reaches a point
 
@@ -630,6 +650,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `unpaced` of `runtime/frames/unpaced-budget.js`: [its smallest example](runtime-frames.md#building-work-done-all-at-once-for-a-test-or-a-tool-that-shows-no-frames).
 
+## Car parks laid nearly level on a slope, at one height with their lanes and with the road beside them
+
+`levelLots` of `geometry/ground/level-lots.js`: [its smallest example](geometry-ground.md#car-parks-laid-nearly-level-on-a-slope-at-one-height-with-their-lanes-and-with-the-road-beside-them).
+
 ## Cattle, sheep or goats of one herd with a coat each, pied, dun or white-faced
 
 `wearCoat` of `geometry/animals/coat-breeds.js`: [its smallest example](geometry-animals.md#cattle-sheep-or-goats-of-one-herd-with-a-coat-each-pied-dun-or-white-faced).
@@ -661,6 +685,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Doors and windows with sharp straight edges in a body of few triangles
 
 `straightCuts` of `geometry/meshes/straight-cuts.js`: [its smallest example](geometry-meshes.md#doors-and-windows-with-sharp-straight-edges-in-a-body-of-few-triangles).
+
+## Edge marks packed into the normals of a builder’s mesh
+
+`wornParts` of `geometry/meshes/worn-parts.js`: [its smallest example](geometry-meshes.md#edge-marks-packed-into-the-normals-of-a-builders-mesh).
 
 ## Fallen or stacked drums of columnar basalt
 
@@ -700,7 +728,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## Ground made level under a square and graded under paths, running out into the land
 
-`workedHeights` of `geometry/ground/ground-heights.js`: [its smallest example](geometry-ground.md#ground-made-level-under-a-square-and-graded-under-paths-running-out-into-the-land).
+`gradeBeside` of `geometry/ground/ground-heights.js`: [its smallest example](geometry-ground.md#ground-made-level-under-a-square-and-graded-under-paths-running-out-into-the-land).
 
 ## Ground that is damp in one place, stony in another and worn where people walk
 
@@ -870,6 +898,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `PoseMix` of `motion/bodies/pose-mix.js`: [its smallest example](motion-bodies.md#many-beasts-that-go-from-walk-to-trot-smoothly-though-the-card-draws-them).
 
+## Many kinds of work in the background that together never hold a frame
+
+`createFrameShare` of `runtime/frames/frame-share.js`: [its smallest example](runtime-frames.md#many-kinds-of-work-in-the-background-that-together-never-hold-a-frame).
+
 ## Many lamps in a street, of which each wall is lit only by those that reach it
 
 `installLocalLightCulling` of `rendering/light/local-lights.js`: [its smallest example](rendering-light.md#many-lamps-in-a-street-of-which-each-wall-is-lit-only-by-those-that-reach-it).
@@ -925,6 +957,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Old windows of small panes in lead
 
 `quarryGlass` of `rendering/materials/quarry-glass.js`: [its smallest example](rendering-materials.md#old-windows-of-small-panes-in-lead).
+
+## On which of a campus's kerbstones one stands
+
+`createFiledStones` of `geometry/ground/filed-stones.js`: [its smallest example](geometry-ground.md#on-which-of-a-campuss-kerbstones-one-stands).
 
 ## One geometry's buffers shared by several meshes, or arrays made on a worker turned into a geometry
 
@@ -1082,6 +1118,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `standTurned` of `geometry/builder/city-frame.js`: [its smallest example](geometry-builder.md#several-things-of-a-towns-faces-side-by-side-each-turned-its-own-way).
 
+## Shader code to soften the edges marked in a mesh’s normals
+
+`wornEdgeAssign` of `rendering/materials/worn-edges.js`: [its smallest example](rendering-materials.md#shader-code-to-soften-the-edges-marked-in-a-meshs-normals).
+
 ## Shadows of leaves, cloth and crowds that have the shape they are drawn in
 
 `installShadowDepth` of `rendering/materials/shadow-depth.js`: [its smallest example](rendering-materials.md#shadows-of-leaves-cloth-and-crowds-that-have-the-shape-they-are-drawn-in).
@@ -1222,6 +1262,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createPlantTints` of `geometry/plants/plant-tints.js`: [its smallest example](geometry-plants.md#the-colours-of-bark-and-leaves-mottled-as-in-life-for-a-tree-of-my-own).
 
+## The exposed edges of adjoining four-cornered faces
+
+`wornSides` of `geometry/meshes/worn-sides.js`: [its smallest example](geometry-meshes.md#the-exposed-edges-of-adjoining-four-cornered-faces).
+
 ## The faces of a town of today as a mesh of their own
 
 `cityMesh` of `rendering/towns/city-mesh.js`: [its smallest example](rendering-towns.md#the-faces-of-a-town-of-today-as-a-mesh-of-their-own).
@@ -1290,6 +1334,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createCloudTextures` of `math/textures/cloud-textures.js`: [its smallest example](math-textures.md#the-noise-my-skys-clouds-are-made-of).
 
+## The number of sides for a round object at a given radius and detail
+
+`sidesFor` of `geometry/meshes/round-sides.js`: [its smallest example](geometry-meshes.md#the-number-of-sides-for-a-round-object-at-a-given-radius-and-detail).
+
 ## The outline a belt, a rope or a cloth pulled tight makes round something
 
 `hullOf` of `math/plane/taut-line.js`: [its smallest example](math-plane.md#the-outline-a-belt-a-rope-or-a-cloth-pulled-tight-makes-round-something).
@@ -1357,6 +1405,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## The skin of a frog, a seal or a beetle to shine as wet skin and shell do
 
 `hideStages` of `rendering/materials/creature-hide.js`: [its smallest example](rendering-materials.md#the-skin-of-a-frog-a-seal-or-a-beetle-to-shine-as-wet-skin-and-shell-do).
+
+## The slopes, hips, valleys and ridges of a roof over any outline
+
+`roofOnOutline` of `math/plane/roof-on-outline.js`: [its smallest example](math-plane.md#the-slopes-hips-valleys-and-ridges-of-a-roof-over-any-outline).
 
 ## The streaks out of the light on a smooth body whose triangles are long and thin
 
@@ -1589,6 +1641,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Which leaves the engine can hang on a tree: broad, round, narrow, needles
 
 `tileLeaves` of `geometry/plants/leaf-tiles.js`: [its smallest example](geometry-plants.md#which-leaves-the-engine-can-hang-on-a-tree-broad-round-narrow-needles).
+
+## Which of thousands of convex parts, small and wide, lies uppermost at a place
+
+`createFiledParts` of `geometry/ground/filed-parts.js`: [its smallest example](geometry-ground.md#which-of-thousands-of-convex-parts-small-and-wide-lies-uppermost-at-a-place).
 
 ## Which parts of a floor somebody can get to on foot
 

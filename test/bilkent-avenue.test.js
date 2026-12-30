@@ -1,5 +1,6 @@
 // Check the actual paved surface under the visitor, including the old cut in the road above Engineering.
 import { COUNTRY } from '../examples/bilkent/around/hold.js';
+import { fitBoulevardMasts } from '../examples/bilkent/around/masts.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -18,13 +19,15 @@ import { byLibrary, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bi
 import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { HABITS } from '../examples/bilkent/life/roads.js';
 import { buildThings, ROUNDED } from '../examples/bilkent/things.js';
+import { standingOn } from '../examples/bilkent/standing.js';
 import { RING, STOPS, buildStops } from '../examples/bilkent/stops.js';
+import { markSeed, roadBrightness } from '../geometry/ground/road-marks.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { distanceToRectangle } from '../math/plane/rectangles.js';
 import { FORMS, plantedPlaces } from '../examples/bilkent/planting-places.js';
 import { KINDS } from '../examples/bilkent/data/planting.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { stopPlaces } from '../geometry/towns/street-stop.js';
 import { buildFitting, signalLenses } from '../geometry/towns/street-fittings.js';
 import { createVehicleMaterial } from '../rendering/vehicles/vehicle-material.js';
@@ -181,7 +184,12 @@ test('the three narrow medians by the library carry lamps and leave the crossing
 
 test('lamps from adjoining roads stay out of staked trees on the island', () => {
   const standing = [...ROUNDED, ...avenueLamps(land.heightAt), ...junctionPosts(land.heightAt)],
-    rows = furniture({ standing, crossings: crossings(), isFree: (x, z) => land.surfaceAt(x, z) === 'grass' && !builtAt(x, z) });
+    rows = furniture({
+      standing,
+      crossings: crossings(),
+      surfaceAt: land.surfaceAt,
+      isFree: (x, z) => land.surfaceAt(x, z) === 'grass' && !builtAt(x, z),
+    });
   const masts = rows.filter(row => row.kind === 'roadLamp' && row.arms === 2);
   assert.ok(masts.length);
   for (const { x, z } of SAPLINGS) assert.ok(masts.every(mast => Math.hypot(x - mast.x, z - mast.z) > 2));
@@ -386,7 +394,7 @@ test('the two flag courses meet the guide at full joints and only the carriagewa
 });
 
 test('paired lights stand on the median clear of the turns, from Engineering to the east gate', () => {
-  const lamps = avenueLamps(land.heightAt);
+  const lamps = avenueLamps(land.bareAt);
   assert.ok(lamps.some(({ x, z, bow }) => bow && Math.abs(x - 1253) < 6 && z < -1119 && z > -1128));
   for (const { x, y, z, twin, ax, az } of lamps) {
     assert.ok(twin);
@@ -397,7 +405,8 @@ test('paired lights stand on the median clear of the turns, from Engineering to 
       roads.every(({ line, width }) => nearestOnLine(line, x, z).away >= width / 2 + 0.25),
       [x, z].join(),
     );
-    assert.equal(land.surfaceAt(x, z), x >= 300 ? 'grass' : z > -152 ? 'gravel' : 'setts', [x, z].join());
+    const east = x > 1190 && z > -1290;
+    assert.equal(land.surfaceAt(x, z), east ? 'setts' : x >= 300 ? 'grass' : z > -152 ? 'gravel' : 'setts', [x, z].join());
   }
   for (const [x, z, swept] of [
     [46, -847, false],
@@ -460,7 +469,7 @@ test('eight crossing halves have bare gaps and a stop bar before the stripes, wi
         where = [leg, x, z].join();
       for (const d of [-2.4, 0, 2.4]) {
         assert.equal(at(d, stop).surface, 'marking', where);
-        assert.ok(at(d, stop).seed > 90 && at(d, stop).seed < 100, where);
+        assert.equal(at(d, stop).seed, markSeed(roadBrightness(at(d, -1.78).colour)), where);
         assert.equal(at(d, -1.78).surface, 'asphalt', where);
         if (gate) assert.ok(at(d, hump).crown, where);
       }
@@ -481,6 +490,58 @@ test('eight crossing halves have bare gaps and a stop bar before the stripes, wi
         assert.ok(Math.hypot(x - arm[0], z - arm[1]) > 4.5);
         assert.equal(land.surfaceAt(...arm), 'asphalt');
       }
+    }
+  }
+});
+
+test('the yellow bay dashes on the west side stop at the crossings and give way to plain lanes along the ivy', () => {
+  const on = placesAlong(legs.south, 0.25).filter(p => p.z > -1260 && p.z < -470);
+  for (const [from, to, bay] of [
+    [-1240, -1200, true],
+    [-1120, -730, false],
+    [-689, -680, true],
+    [-660, -620, true],
+    [-560, -480, false],
+  ]) {
+    const marks = on
+      .filter(p => p.z > from && p.z < to)
+      .map(({ x, z, yaw }) => land.areaAt(x + 1.57 * Math.cos(yaw), z - 1.57 * Math.sin(yaw)));
+    const yellow = marks.filter(p => p.surface === 'marking' && p.colour === 0xe0b857);
+    if (bay) assert.ok(yellow.length > marks.length * 0.23 && yellow.length < marks.length * 0.58, from.toString());
+    else assert.equal(yellow.length, 0);
+  }
+  for (const {
+    x,
+    z,
+    aside: [dx, dz],
+  } of avenueCrossings({ leg: 'south', line: legs.south })) {
+    for (const t of [-1.8, 1.8]) assert.equal(land.surfaceAt(x + 1.57 * dx + t * dz, z + 1.57 * dz - t * dx), 'asphalt');
+  }
+});
+
+test('the east reservation follows both kerbs, leaving the turns at the hotel open', () => {
+  const width = AVENUE.find(road => road.leg === 'south').width;
+  for (const { x, z } of placesAlong(legs.south, 1)) {
+    if (z < -1250 || z > -150) continue;
+    const opposite = nearestOnLine(legs.north, x, z),
+      gap = opposite.away - width;
+    assert.ok(gap > 2 && gap < 3.5, [x, z, gap].join());
+    for (const d of [0.42, gap / 2, gap - 0.42]) {
+      const t = (width / 2 + d) / opposite.away,
+        u = x + (opposite.x - x) * t,
+        v = z + (opposite.z - z) * t;
+      if (v > -613 && v < -591 && isOnRoad(u, v)) continue;
+      assert.ok(['setts', 'flags'].includes(land.surfaceAt(u, v)), [u, v, land.surfaceAt(u, v)].join());
+    }
+  }
+  for (const [x, z] of [
+    [1288.5, -606.5],
+    [1291, -595.7],
+  ]) {
+    const turn = roads.find(({ line }) => line.length === 2 && line.some(([u, v]) => Math.hypot(x - u, z - v) < 0.1));
+    assert.ok(turn);
+    for (const { x: u, z: v } of placesAlong(turn.line, 0.2)) {
+      assert.ok(isOnRoad(u, v) && ['asphalt', 'marking'].includes(land.surfaceAt(u, v)), [u, v].join());
     }
   }
 });
@@ -772,7 +833,7 @@ test('the outer posts of the long stop reach the paving at both ends of each roo
           south = z + az * u + nz * v;
         let foot = Infinity;
         for (let i = 0; i < position.length; i += 3) {
-          if (kind[(4 * i) / 3] !== SURFACE.metal || Math.hypot(position[i] - east, position[i + 2] - south) > 0.052) continue;
+          if (kind[(4 * i) / 3] % SURFACES !== SURFACE.metal || Math.hypot(position[i] - east, position[i + 2] - south) > 0.052) continue;
           foot = Math.min(foot, position[i + 1]);
         }
         const gap = foot - land.heightAt(east, south);
@@ -909,7 +970,7 @@ test('parked cars leave the library kerb, bus door and running lanes clear', () 
 
 test('the two uphill flags and the crossing sign stand clear of the walk with a solid post on their own grade', () => {
   const flags = STOPS.filter(stop => stop.flag),
-    trees = treesOf((x, z) => !builtAt(x, z) && ['grass', 'soil', 'unpaved'].includes(land.surfaceAt(x, z))),
+    { trees } = standingOn({ surfaceAt: land.surfaceAt, groundAt: land.heightAt }, ground.roads),
     sign = ROUNDED.find(({ x, z }) => x === 2.4 && z === -230.8),
     { solids } = buildThings(new CityFaces(), land.heightAt);
   assert.equal(flags.length, 2);
@@ -934,4 +995,31 @@ test('the two uphill flags and the crossing sign stand clear of the walk with a 
     assert.ok(Math.abs(post.y1 - y - (form?.postHeight ?? 2.4)) < 1e-5);
     assert.ok(!isOnRoad(x, z));
   }
+});
+
+test('the advertisements and antenna on the east boulevard fit the median between the two traffic streams', () => {
+  const lamps = avenueLamps(land.bareAt).filter(post => post.bow),
+    faces = new CityFaces(),
+    solids = fitBoulevardMasts(faces, land.bareAt);
+  assert.equal(solids.length, 10);
+  for (const { points, y0, y1 } of solids) {
+    const post = lamps.find(({ x, z }) => insidePolygon(points, x, z));
+    assert.ok(post);
+    assert.equal(post.y, land.heightAt(post.x, post.z));
+    assert.ok(y0 > post.y + 1.5 && y1 < post.y + post.up - 0.8);
+    for (const [x, z] of points) assert.ok(!isOnRoad(x, z), [x, z].join());
+  }
+  for (const [x, z] of [
+    [1258, -758],
+    [1315, -501],
+    [1332, -421],
+    [1342, -382],
+    [1380, -224],
+  ]) {
+    const post = lamps.find(p => Math.hypot(x - p.x, z - p.z) < 2);
+    assert.ok(post);
+    const sign = solids.find(({ points }) => insidePolygon(points, post.x, post.z));
+    assert.ok(sign && sign.y0 - post.y > 5 === (z === -382));
+  }
+  assert.ok(faces.parts().position.every(Number.isFinite));
 });

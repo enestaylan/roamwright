@@ -68,7 +68,7 @@ function bay({ x, z, yaw }) {
  *
  * @param {{ onMap: (x: number, z: number) => number[], FLOOR: number }} [where] A place of the house's own frame on the map, and the height of its floor, metres; as `./place.js` has them.
  * @returns {{ areas: object[], grades: object[], bays: { x: number, z: number, yaw: number }[], trees: { kind: string, x: number, z: number, size: number }[], greens: object[] }} The `areas` for `round.ways` of a
- *   laid land, the later over the earlier; the `grades` it is worked to; where cars stand, and every tree, by a kind of `../planting.js`; the hedges and shrubs as `greens`, rows of `plantOut`.
+ *   laid land, the later over the earlier; the `grades` it is worked to; `plot`, the outline of all that is its own; where cars stand, and every tree, by a kind of `../planting.js`; the hedges and shrubs as `greens`, rows of `plantOut`.
  */
 export function groundsAt({ onMap, FLOOR } = groundOf) {
   const flat = line => line.map(([x, , z]) => onMap(x, z)),
@@ -86,6 +86,8 @@ export function groundsAt({ onMap, FLOOR } = groundOf) {
     area(soft([[10.9, -14.6], [10.4, -10.6], [10.6, -2.4], [12.2, 1.4], [16.6, 1.8], [18.7, -1.6], [19, -8], [18, -14], [14.4, -16.4]]), GRAVEL), // prettier-ignore
     area(soft([[-5.6, 8.4], [-5.8, 13], [-5, 16], [1.6, 16.8], [8.2, 16.2], [11.2, 12], [10.4, 8], [6.2, 5.4], [0.4, 8.6]]), GRAVEL), // prettier-ignore
     ...TURFS.map((row, i) => area(turf(row, i), TURF)),
+    // the slabs at the foot of its steps
+    area([[6.3, 4.4], [10.1, 6.1], [9.05, 8.5], [5.2, 6.8]], PAVING), // prettier-ignore
     // the yard by the staff's door
     area([[-9.3, -6], [-9.2, -1], [-7.9, -1], [-6, -5.9], [-6.6, -7.4]], { ...PAVING, surface: 'concrete', colour: 0x8f8c86, seed: 1 }), // prettier-ignore
     ...ways.toReversed().map(({ line, width }) => ({ ...COBBLES, line: flat(line), width })),
@@ -108,7 +110,7 @@ export function groundsAt({ onMap, FLOOR } = groundOf) {
     return { ...own, x: px, z: pz };
   };
   return {
-    ...{ areas, grades, bays: [...ON_DRIVE, ...ON_LANE].map(standing) },
+    ...{ areas, grades, plot: put(PLOT), bays: [...ON_DRIVE, ...ON_LANE].map(standing) },
     greens: GREENS.map(({ hedge, places, ...own }) =>
       hedge ? { ...own, hedge: put(hedge) } : { ...own, places: places.map(([x, z, ...size]) => [...onMap(x, z), ...size]) },
     ),

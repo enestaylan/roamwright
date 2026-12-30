@@ -197,6 +197,26 @@ const { fireSite } = buildLonghouseHearth({ stone, wood }, { x: 2, z: -1 }); // 
 
 **Gives back:** `bounds`, `fireSite`. **Shown by:** [camps-longhouse.js](../../examples/camps-longhouse.js).
 
+## A house number, steps to a raised door, struts under an eave, a rain pipe, loose cables or an aerial on a house of flats
+
+`stepFloors` of `geometry/towns/house-fittings.js` ([Parts](part.md)). What hangs on the walls of a house of flats and stands at its door, once the house itself is built: its number, steps with a railing up to a raised door, a tiled porch on columns, struts under a broad eave, rain pipes with a bend at the gutter, cables gone slack, an aerial or a dish on the roof. `buildFitting` (street-fittings.js) makes each by its name, in the frame of its wall. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { stepFloors } from 'roamwright/geometry/towns/house-fittings.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  wall = { x: 0, z: 0, ax: 1, az: 0, pick: 0.4 }; // its left end, and the way along it: it looks to +z
+buildFitting(faces, { ...wall, kind: 'houseNumber', y: 5, text: '22' });
+const steps = { ...wall, kind: 'doorSteps', y: 1.2, x: 4, drop: 1.2 };
+buildFitting(faces, steps);
+stepFloors(steps); // the prisms one stands on, for `heightOnFloors`
+buildFitting(faces, { ...wall, kind: 'rainPipe', y: 0.2, x: 6, high: 8, reach: 0.7 });
+```
+
+**Gives back:** Prisms, the landing first, then each step. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js).
+
 ## A house of long ago from a line of data
 
 `createHouseKit` of `geometry/towns/house-kit.js` ([Wholes](whole.md)). The house kit: buildings assembled from real parts (window frames and glass, sills, shutters, doors and steps, jettied storeys, timber framing, eaved roofs, dormers, chimneys; and the flat-roofed courtyard house of a hot land) from plain specs, into one geometry builder per material. A world makes one with its unit shapes, its styles and palette, and the builds and extras of its own it adds. Worker-safe: a worker that builds houses makes the same kit as the page.
@@ -254,6 +274,18 @@ buildHouse(houses.site(houses.kitNew(), { seed: 3 }), HOUSES.gable.recipe, { w: 
 
 **In `HOUSES`:** `gable`, `hip`, `tower`, `round`, `roundCone`, `flat`, `dome`, `roundDome`, `courtyard`.
 
+## A landing on piles reached by a railed footbridge
+
+`landingDeck` of `geometry/towns/landing-deck.js` ([Wholes](whole.md)). A footbridge ending in a timber landing on piles. Boarded strips, rails and collision footprints use the same openings. Dimensions are in metres along the bridge and to its right.
+
+```js
+import { landingDeck } from 'roamwright/geometry/towns/landing-deck.js';
+
+const { walls, solids } = landingDeck({ approach: 12, openings: [[[14,18],[-1,1]]] });
+```
+
+**Gives back:** One batch of faces, walking surfaces and obstructions in world coordinates. **Shown by:** [bilkent/estates/pond-deck.js](../../examples/bilkent/estates/pond-deck.js).
+
 ## A lattice girder, a truss, a steel arch over a stage or a stand, a lattice mast, a beam for stage lamps
 
 `archLine` of `geometry/towns/lattice-truss.js` ([Parts](part.md)). A lattice of steel tubes along any line: two chords or three, laced to one another from bay to bay. Straight it is a beam that lamps hang from, bent an arch over a hall, upright a mast. Worker-safe.
@@ -267,6 +299,21 @@ layTruss(faces, { line: archLine({ from: [-20, 0, 0], to: [20, 0, 0], rise: 9 })
 ```
 
 **Gives back:** `parts + 1` points. **Shown by:** [bilkent/odeon/roof.js](../../examples/bilkent/odeon/roof.js).
+
+## A lighting rig over a stage, spotlights on a truss, a grid of lamps and loudspeakers that hangs on cables
+
+`layLampRig` of `geometry/towns/lamp-rig.js` ([Parts](part.md)). Girders that hang over a stage or a hall with the lamps on them: one to each side of any outline, lamps in pairs that look where they are told, black loudspeaker boxes, and the cables it all hangs from. What it lights is the world's; `lamps` tells where each hangs. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layLampRig } from 'roamwright/geometry/towns/lamp-rig.js';
+
+const faces = new CityFaces(),
+  { lamps } = layLampRig(faces, { corners: [[-5, -6], [-5, 6], [5, 6], [5, -6]], y: 9, looksTo: [0, 1, 0], hangsFrom: ([x, z]) => [x, 16, z], boxes: [0] });
+console.log(lamps.length, lamps[0].from, lamps[0].way);
+```
+
+**Gives back:** The front of each lamp and which way it shines. **Shown by:** [bilkent/odeon/roof.js](../../examples/bilkent/odeon/roof.js).
 
 ## A longhouse, a keep, a hut of reeds or a round house under turf
 
@@ -530,7 +577,7 @@ houseYard(into, { aside: 30, wide: 7, deep: 7, bound: 'none', holds: ['well', 'w
 
 ## An iron fence round a garden, a park or a monument in a town of today
 
-`buildIronFence` of `geometry/towns/iron-fence.js` ([Parts](part.md)). A fence of iron bars round a garden, a yard or a monument in a town of today, as the town's own faces: posts with their knobs, two rails, upright bars between them with points, rings or nothing on their heads, on a low wall or on the ground. It follows its line round any corner and over any slope, and leaves open what it is told to. Worker-safe.
+`buildIronFence` of `geometry/towns/iron-fence.js` ([Parts](part.md)). A fence of iron bars round a garden, a yard or a monument in a town of today, as the town's own faces: posts with their knobs, two rails, upright bars between them with points, rings, both or nothing on their heads, on a low wall or on the ground. It follows its line round any corner and over any slope, and leaves open what it is told to. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -539,6 +586,7 @@ import { IRON_FENCES, buildIronFence } from 'roamwright/geometry/towns/iron-fenc
 const faces = new CityFaces();
 buildIronFence(faces, { line: [[0, 0], [9, 0], [12, 5]] }); // knee-high round a planted bed
 buildIronFence(faces, { ...IRON_FENCES.park, line: [[0, 20], [30, 20]], open: [[13, 16]] }); // tall and pointed on a low wall, with a way in
+buildIronFence(faces, { ...IRON_FENCES.park, heads: 'ringedPoints', line: [[0, 30], [9, 30]] }); // rings between the pointed bars
 buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
 ```
 
@@ -679,6 +727,22 @@ kitPop();
 ```
 
 **Gives back:** `kitFrame`, the frame's matrix (stable, read by every builder); `kitPush`, moves it by a translation in metres and turns about y then z in radians, remembering the old one; `kitTilt`, the same but tipped about x; `kitPop`, puts the old one back; `kitNew(lean, kinds)`, a fresh kit of builders, one per kind (`lean`: built for the middle distance, where a house that knows how gives its rounded and finer parts fewer faces; `kinds`: a bit each, `EVERY_KIND`'s, the others keep nothing); `kitAt(kit, x, y, z, ry, streetLit, fn, random)`, calls fn(kit, random) with the frame at (x, y, z) turned by ry, its glass lit by street light at height y when `streetLit`; `kitAtPaced`, the same for a prop made in steps (`work(kit, random)`, runtime/frames/in-steps.js) with a breath between two, the frame and the ground's height given back for as long as each breath lasts.
+
+## Recycling bins in several colours, a wooden hut and bowls for street cats and dogs
+
+`RECYCLED` of `geometry/towns/kind-things.js` ([Parts](part.md)). What the people of a street put out for one another and for its animals: a point for what is used again, a bin for each kind with its slot and its words, and a small wooden house for the cats or the dogs that live there, with two bowls before it. Kinds of `buildFitting`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { RECYCLED } from 'roamwright/geometry/towns/kind-things.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  at = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...at, kind: 'recyclingPoint', x: 0 });
+buildFitting(faces, { ...at, kind: 'recyclingPoint', x: 4, bins: [...RECYCLED, { name: 'BATTERIES', colour: 0xb04a2c, slot: 'round' }] });
+buildFitting(faces, { ...at, kind: 'animalHut', x: 7 });
+```
 
 ## Stains, soot and wear on walls and before doors
 

@@ -23,6 +23,7 @@
  * @module
  */
 import { SCATTER_TILES, createScatterTiles } from '../../geometry/land/scatter-tiles.js';
+import { TUFT_SHAPE } from '../../geometry/plants/plant-tuft.js';
 import { SWARD_RINGS } from '../../geometry/plants/sward.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { createPlantBatch, mergePlantModels } from './plant-batch.js';
@@ -30,6 +31,7 @@ import { createPlantBatch, mergePlantModels } from './plant-batch.js';
 const FULL = 42, // what `density` says where nothing is spared
   PLACED_FOR = 1.3, // metres across the cell a caller's widths are given for when it names no rings of its own ...
   OVERLAP = 2.4, // ... and how much broader than its smaller cell's share a tuft then is, so neighbours close up into a sward
+  LEANS = TUFT_SHAPE.spread + 0.2, // metres from its middle to which a tuft one metre wide covers the ground, its leaves leaning out past its feet
   SEEDS = [301, 302], // of the two numbers every cell has: where in the cell its plant stands, and what it is like
   HELD = SCATTER_TILES.lead + SCATTER_TILES.keep,
   // the most tiles of a ring that can be held at once: all that a disc of its reach, and what is kept beyond, can touch
@@ -49,6 +51,8 @@ const FULL = 42, // what `density` says where nothing is spared
  * @param {string[]} options.plants - The names of all that may stand in a patch: with the first patch each is grown once, for the visit.
  * @param {(uniforms: object) => THREE.Material} options.batchMaterial - The material of a patch
  *   (`createSmallPlants`, rendering/plants/plant-material.js).
+ * @param {((x: number, z: number) => boolean) | null} [options.clearAt=null] - Where grass may lie: a tuft as broad as its cell, metres across far off,
+ *   that would hang over other ground, a road or a floor, is drawn in beside it. All of it may lie anywhere unless given.
  * @param {(col: number, row: number, seed: number) => number} options.hash - A seeded integer hash (`createHash`), which gives each cell
  *   its two numbers.
  * @param {ReturnType<typeof import('../land/laid-floors.js').createLaidFloors> | null} [options.floors=null] - The floors laid over the land: no
@@ -65,6 +69,7 @@ export function createTuftPatch({
   plants,
   plantGeometry,
   batchMaterial,
+  clearAt = null,
   hash,
   floors = null,
 }) {
@@ -96,6 +101,20 @@ export function createTuftPatch({
     broad: 1, // its blades' breadth, times their own
     among: null, // a flower or weed standing in the same cell among its leaves, by its name, or null
   };
+
+  // how far a tuft's leaves may lie one way: all of `far`, or short of what is not grass
+  const roomTo = (dx, dz, far) =>
+    !clearAt(tuft.x + (dx * far) / 2, tuft.z + (dz * far) / 2) ? far / 4 : clearAt(tuft.x + dx * far, tuft.z + dz * far) ? far : far / 2;
+  function drawIn(ground) {
+    const far = tuft.wide * LEANS,
+      [east, west, south, north] = [roomTo(1, 0, far), roomTo(-1, 0, far), roomTo(0, 1, far), roomTo(0, -1, far)];
+    if (east + west + south + north === 4 * far) return;
+    const y = ground(tuft.x, tuft.z);
+    tuft.x += (east - west) / 2;
+    tuft.z += (south - north) / 2;
+    tuft.y += ground(tuft.x, tuft.z) - y;
+    tuft.wide = Math.min(east + west, south + north) / 2 / LEANS;
+  }
 
   /**
    * A patch of plants in the space `home()`, whose ground is `ground(x, z)`.
@@ -144,7 +163,10 @@ export function createTuftPatch({
           tuft.among = null;
           tuft.turn = like * TAU;
           if (!place(tuft.x, tuft.z, stood, like, col, row, tuft, cell) || floors?.covers(tuft.x, tuft.z, stood)) continue;
-          if (!tuft.whole) tuft.wide *= spread;
+          if (!tuft.whole) {
+            tuft.wide *= spread;
+            if (clearAt) drawIn(ground);
+          }
           batch.note(kindIn(tuft.plant, tile.level), tuft);
           if (!tuft.among) continue;
           // the flower among them has a size and a colour of its own, a little its neighbours' unlike

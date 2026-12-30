@@ -253,6 +253,23 @@ test('set-cost --compare takes the two builds by turns and goes on only with wha
   );
 });
 
+test('set-cost retries keep a prerequisite ahead of the set that would raise it', async () => {
+  const { ok, said } = await comparedBy((at, ids) => {
+    // A set leaves the list of declared sets as soon as it stands.
+    const open = new Set(ids),
+      rows = [];
+    for (const id of ids) {
+      if (!open.delete(id)) continue;
+      if (id === 'town') open.delete('town_far');
+      rows.push({ id, ms: at === 'http://main' ? 17 : 50, took: 100, stood: true });
+    }
+    return rows;
+  }, 'location/a:town_far,town');
+  assert.equal(ok, false);
+  for (const id of ['town_far', 'town'])
+    assert.ok(said.includes(`compare location/a: ${id} newly holds a frame: 50, 50, 50 ms, on the reference 17, 17, 17 ms`));
+});
+
 test('set-cost compare report: an unwarmed program the reference has too fails nothing and is named; one more, or of another kind, fails', () => {
   const row = (...unwarmed) => ({ id: 'palms', ms: 17, took: 300, stood: true, unwarmed });
   const plain = { signature: 'standard:flora:0.8' },

@@ -355,7 +355,7 @@ const saloon = vehicleKind('saloon');
 defineKind('vehicle', 'longSaloon', { ...saloon, recipe: { ...saloon.recipe, body: { ...saloon.recipe.body, long: 5.4 } } });
 ```
 
-**Gives back:** Its row. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js), [times-square/streets.js](../../examples/times-square/streets.js).
+**Gives back:** Its row. **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 **Made of:**
 
@@ -365,7 +365,7 @@ defineKind('vehicle', 'longSaloon', { ...saloon, recipe: { ...saloon.recipe, bod
 
 ## The wood, iron and cloth of a cart, a mill or a crane I build myself
 
-`beam` of `geometry/vehicles/part-stuffs.js` ([Parts](part.md)). What the parts of a cart, a mill or a gate share: the builder of each stuff they are made of, the frame they are built in, a sawn timber from one place to another, and a thing turned on a lathe. Worker-safe.
+`beam` of `geometry/vehicles/part-stuffs.js` ([Parts](part.md)). What the parts of a cart, a mill or a gate share: the builder of each stuff they are made of, the frame they are built in, a sawn timber from one place to another, a lattice of iron, and a thing turned on a lathe. Worker-safe.
 
 ```js
 import { beam } from 'roamwright/geometry/vehicles/part-stuffs.js';

@@ -25,6 +25,7 @@ const FEELS = [14, 7], // metres from a door at which it begins to draw one who 
   FACED = [0.6, 0.88], // how squarely it is looked at, as a cosine, for that
   BY = 2.6, // metres from its middle at which one who does not fly along the wall is drawn to it, whichever way it lies
   BESIDE = 0.45, // metres a flyer keeps from its posts and its lintel
+  LEVEL = 2, // how much more a metre up or down parts them from a door than one along
   STOREY = 2.5; // metres over or under it beyond which a door within belongs to another floor
 
 /**
@@ -43,22 +44,26 @@ export function createCloseQuarters(buildings, { eye = 1.7 } = {}) {
         [mx, mz] = [0, 1].map(i => points.reduce((sum, point) => sum + point[i], 0) / points.length),
         doors = building.doors
           .filter(({ barred }) => !barred)
-          .map(({ x, z, y: over, nx, nz, opening, isOuter }) => {
-            const [wx, wz] = toWorld([x, z]);
-            return {
-              x: wx,
-              z: wz,
-              y: y + over,
-              nx: nx * cos + nz * sin,
-              nz: nz * cos - nx * sin,
-              wide: opening.wide,
-              high: opening.high,
-              isOuter,
-            };
-          });
+          // (a glazed front is wider and higher than the doors in it: one goes in by those)
+          .flatMap(({ x, z, y: over, nx, nz, ax, az, high, wide, opening, isOuter, ways = [{ off: 0, wide }] }) =>
+            ways.map(way => {
+              const [wx, wz] = toWorld([x + ax * way.off, z + az * way.off]);
+              return {
+                x: wx,
+                z: wz,
+                y: y + over,
+                nx: nx * cos + nz * sin,
+                nz: nz * cos - nx * sin,
+                wide: Math.min(way.wide ?? opening.wide, wide ?? opening.wide),
+                high: Math.min(high ?? opening.high, opening.high),
+                isOuter,
+              };
+            }),
+          );
       return { building, doors, x: mx, z: mz, far: Math.max(...points.map(([x, z]) => Math.hypot(x - mx, z - mz))) + FEELS[0] };
     }),
     feet = [0, 0, 0];
+  let nearest = Infinity;
 
   function drawnBy({ x: wx, z: wz, y: sill, nx, nz, wide, high, isOuter }, { x, y, z, yaw }) {
     if (!isOuter && Math.abs(y - eye - sill) > STOREY) return;
@@ -72,12 +77,15 @@ export function createCloseQuarters(buildings, { eye = 1.7 } = {}) {
         sstep(FEELS[0], FEELS[1], Math.hypot(away, (y - eye - sill) * 0.5)) *
         sstep(FACED[0], FACED[1], facing) *
         sstep(0.35, 0.6, straight);
-    if (share <= told.share && !(told.share === 1 && share > 0.5)) return;
+    told.share = Math.max(told.share, share);
+    // (of two doors over one another, or side by side, the one they are level with and nearest to)
+    const apart = away + Math.abs(y - eye - sill) * LEVEL;
+    if (share < 0.05 || apart >= nearest) return;
+    nearest = apart;
     const across = ox * -nz + oz * nx,
       slack = Math.max(0, wide / 2 - BESIDE),
       off = across - clamp(across, -slack, slack),
       top = Math.max(sill + eye, sill + high - BESIDE);
-    told.share = Math.max(told.share, share);
     told.dx = nz * off * share;
     told.dz = -nx * off * share;
     told.dy = (clamp(y, sill + eye, top) - y) * share;
@@ -85,6 +93,7 @@ export function createCloseQuarters(buildings, { eye = 1.7 } = {}) {
   return flyer => {
     const { x, y, z } = flyer;
     told.share = told.dx = told.dy = told.dz = 0;
+    nearest = Infinity;
     feet[0] = x;
     feet[1] = y - eye;
     feet[2] = z;

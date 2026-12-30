@@ -1,27 +1,33 @@
 /**
  * The small services of a house of today, under its ceilings and along its walls: what warns of smoke, watches or carries the network, grilles for the
- * air, the duct that wires run in, the unit that cools a room, and the bin by the door.
+ * air, the steel truss that carries the lights, the duct that wires run in, the unit that cools a room, and the bin by the door.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { airGrille, airUnit, ceilingHead, wasteBin, wireDuct } from 'roamwright/geometry/props/service-parts.js';
+ * import { airGrille, airUnit, ceilingHead, ceilingTruss, wasteBin, wireDuct } from 'roamwright/geometry/props/service-parts.js';
  *
+ * ceilingTruss(new GeometryBuilder()); // a lighting bar
+ * ceilingTruss(new GeometryBuilder(), { long: 22, wide: 1.2, bays: 14, color: 0x918a78 }); // a hall
+ * ceilingTruss(new GeometryBuilder(), { long: 3, wide: 0.16, bays: 12, of: 'wood', color: 0x976440 }); // a model bridge
  * ceilingHead(new GeometryBuilder(), {}); // it warns of smoke
  * ceilingHead(new GeometryBuilder(), { wide: 0.14, drop: 0.05, dome: 0.045, eye: 0x101214 }); // a camera
+ * ceilingHead(new GeometryBuilder(), { onWall: true, dome: 0.045 }); // its centre on the wall, looking out
  * airGrille(new GeometryBuilder(), { wide: 0.6, deep: 0.6, make: 'rings' });
+ * airGrille(new GeometryBuilder(), { make: 'swirl' }); // a round ceiling diffuser
  * wireDuct(new GeometryBuilder(), { wide: 3, sockets: 1.2 });
  * airUnit(new GeometryBuilder(), {});
  * wasteBin(new GeometryBuilder(), { square: true, lid: 'swing', high: 0.62 });
  * ```
  *
  * @level part
- * @need a smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin
+ * @need a ceiling truss, a smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin
  * @module
  */
 import { Matrix4 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
+import { lattice } from '../vehicles/part-stuffs.js';
 import { BEHIND, OVER, standAt, within } from './craft.js';
 import { writeSheet } from './shared-corners.js';
 import { metalBench } from './sheet-metal.js';
@@ -38,11 +44,44 @@ const WHITE = 0xeeeeea,
 const hung = (x, y, z) => FLIPPED.clone().setPosition(x, y, z),
   ahead = (x, y, z) => AHEAD.clone().setPosition(x, y, z);
 
-/** A round head under a ceiling: a base, a head that hangs out of it and what is set in it, a slotted cage or a dome. Its joint is on the ceiling. Joint: `foot`, its lowest place. */
+/**
+ * A square steel truss spanning x, hung by the middle of its top. Its four chords run the full length. The number of braced bays follows
+ * the span unless specified. Joints: `ends` at the centres of its end faces and `under` for a strip of lights.
+ */
+export const ceilingTruss = definePart(
+  'ceilingTruss',
+  {
+    long: [6, 0.3, 120, 'm'],
+    wide: [0.4, 0.05, 4, 'm'], // overall depth and breadth
+    bays: [null, 1, 240],
+    of: ['iron'],
+    color: [0x989b9c],
+  },
+  (into, own) => {
+    const { long, wide, bays, of, color, detail } = own,
+      thick = wide * 0.08,
+      ends = [-1, 1].map(side => [(side * long) / 2, -wide / 2, 0]);
+    within(into, of, own, builder =>
+      lattice(
+        builder,
+        ends,
+        { wide: wide - thick, thick, inset: thick / 2, bays: bays === null ? null : Math.round(bays), detail },
+        C(color),
+      ),
+    );
+    return {
+      ends: ends.map(point => standAt(own, point, wide, wide)),
+      under: standAt(own, [0, -wide, 0], long, wide),
+    };
+  },
+);
+
+/** A round head with a slotted cage or a dome, centred on a ceiling or wall. Joint: `foot` at its tip. */
 export const ceilingHead = definePart(
   'ceilingHead',
   {
     wide: [0.105, 0.02, 2, 'm'],
+    onWall: [false], // face +z instead of down
     drop: [0.045, 0.005, 1, 'm'],
     dome: [0, 0, 0.9, 'm'], // the radius of a ball let into its foot, as a camera has; 0 for the slots that smoke goes in by
     light: [null], // the colour of a small lamp in its rim
@@ -51,6 +90,10 @@ export const ceilingHead = definePart(
     color: [WHITE],
   },
   (into, own) => {
+    if (own.onWall) {
+      const turn = new Matrix4().makeRotationX(-Math.PI / 2);
+      own = { ...own, at: own.at ? own.at.clone().multiply(turn) : turn };
+    }
     const { wide, drop, dome, light, eye, of, color, detail } = own,
       radius = wide / 2,
       sides = detail ? 9 : 18,
@@ -82,7 +125,7 @@ export const airGrille = definePart(
     deep: [0.6, 0.05, 8, 'm'],
     thick: [0.02, 0.004, 0.3, 'm'],
     rim: [0.035, 0.005, 0.5, 'm'],
-    make: ['slats'], // or 'rings', square ones one in another; or 'grid'
+    make: ['slats'], // or 'rings', square ones one in another; 'grid' or a round 'swirl'
     each: [0.045, 0.01, 0.5, 'm'], // from one bar to the next
     of: ['polished'],
     color: [WHITE],
@@ -90,7 +133,8 @@ export const airGrille = definePart(
   (into, own) => {
     const { wide, deep, thick, rim, make, each, of, color, detail } = own,
       [x, z] = [wide / 2, deep / 2];
-    if (!['slats', 'rings', 'grid'].includes(make)) throw new Error(`airGrille has no make "${make}". It is one of slats, rings, grid.`);
+    if (!['slats', 'rings', 'grid', 'swirl'].includes(make))
+      throw new Error(`airGrille has no make "${make}". It is one of slats, rings, grid, swirl.`);
     within(into, of, own, builder => {
       const { casing } = metalBench(builder, { ...own, detail: 2 }, color),
         frame = (a, b, broad, low = -thick) => {
@@ -99,6 +143,41 @@ export const airGrille = definePart(
             casing([-a + broad, low, s > 0 ? b - broad : -b], [a - broad, 0, s > 0 ? b : -b + broad], { against: OVER });
           }
         };
+      if (make === 'swirl') {
+        const radius = Math.min(x, z),
+          slots = Math.max(8, Math.round((Math.PI * radius) / each));
+        turnedAt(
+          builder,
+          [0, 0, 0],
+          [
+            [0, -thick],
+            [radius * 0.98, -thick],
+            [radius, -thick * 0.8],
+            [radius, 0],
+          ],
+          { sides: detail ? 16 : 32 },
+          C(color),
+        );
+        // The dark slots are flush with the face. Paired rows of short slots take the same slant.
+        const at = (angle, r) => [radius * r * Math.cos(angle), -thick - 0.001, radius * r * Math.sin(angle)];
+        for (let i = 0; i < slots; i++) {
+          const a = (i * 2 * Math.PI) / slots,
+            width = (Math.PI * 0.42) / slots;
+          for (const [inner, outer] of [
+            [0.18, 0.47],
+            [0.57, 0.91],
+          ]) {
+            const b = a + width * 1.6;
+            writeSheet(
+              builder,
+              [at(a - width, inner), at(b - width, outer), at(b + width, outer), at(a + width, inner)],
+              [0, -1, 0],
+              C(DARK),
+            );
+          }
+        }
+        return;
+      }
       metalBench(builder, { ...own, detail: 2 }, DARK).casing([-x + rim, -0.002, -z + rim], [x - rim, 0, z - rim], { against: OVER });
       frame(x, z, rim);
       const apart = detail ? each * 2 : each;

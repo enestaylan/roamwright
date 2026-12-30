@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { THINGS } from '../geometry/props/thing-kinds.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
-import { ROOM_USES, furnishRoom } from '../geometry/rooms/room-uses.js';
+import { ROOM_USES, furnishRoom, usesTold } from '../geometry/rooms/room-uses.js';
 import { createKindList, defineKind } from '../runtime/kinds/kinds.js';
 
 const ROOM = { wide: 6, deep: 5, doors: [[0, 2.5]] },
@@ -55,6 +55,40 @@ test('who sits in a class or at the computers faces the board', () => {
       `${use}: every seat looks to the back wall`,
     );
   }
+});
+
+test('a critiqueStudio leaves room between the models and the jury and faces the audience towards the work', () => {
+  const { placed } = furnishRoom(startRoom('review', { x: 0, z: 0 }), 'critiqueStudio', { wide: 14, deep: 12, doors: [[0, 6]] });
+  const of = thing => placed.filter(p => p.thing === thing);
+  assert.equal(of('hungScreen').length, 3);
+  assert.ok(of('pinUpWall').length >= 4);
+  assert.equal(of('tubeTable').length, 3);
+  assert.ok(of('shellChair').length > 12);
+  assert.ok(of('shellChair').every(p => Math.cos(p.yaw) < -0.85 && p.z > 0));
+  const models = of('modelOnPlinth').filter(p => Math.abs(p.x) < 3.5);
+  assert.equal(models.length, 3);
+  for (const model of models) {
+    assert.ok(of('hungScreen').every(screen => screen.z < model.z));
+    assert.ok(of('tubeTable').every(desk => desk.z - model.z > 2));
+  }
+});
+
+test('a deskClassroom seats pairs looking at the board with a clear aisle', () => {
+  const { placed } = furnishRoom(startRoom('pairs', { x: 0, z: 0 }), 'deskClassroom', { wide: 9, deep: 8, doors: [[3.5, 4]] }),
+    seats = placed.filter(item => item.thing === 'shellChair'),
+    desks = placed.filter(item => item.thing === 'tubeTable' && item.z > -2.5);
+  assert.ok(desks.length >= 6);
+  assert.equal(seats.length, desks.length * 2);
+  for (const seat of seats) {
+    assert.ok(Math.cos(seat.yaw) < -0.95);
+    assert.ok(desks.some(d => Math.abs(seat.x - d.x) < 0.66 && seat.z > d.z && seat.z - d.z < 0.8));
+    assert.ok(seat.x < 3.6);
+  }
+  for (const thing of ['whiteboard', 'rollScreen'])
+    assert.ok(
+      placed.some(item => item.thing === thing && item.z < -3.5),
+      thing,
+    );
 });
 
 test('what people left on tables and how they left their chairs: by chance, no two tables alike, within the tops', () => {
@@ -233,4 +267,15 @@ test('shelves along a wall with windows: tall between them, low under them', () 
   );
   assert.ok(filled.length > bare.length, 'the wall is filled');
   for (const [x, top] of filled) assert.ok(x > 2.7 ? top > 1.5 : top < 1, `${top} m high at ${x}`);
+});
+
+test('a use is told otherwise by the name of its things, and stays as it was itself', () => {
+  const [before, bench] = [structuredClone(ROOM_USES.laboratory), { top: { color: 0xe6e6e2 } }],
+    told = usesTold('laboratory', { labIsland: bench });
+  assert.deepEqual(ROOM_USES.laboratory, before);
+  assert.equal(told.length, before.length);
+  told.forEach((row, i) =>
+    assert.deepEqual(row, row.thing === 'labIsland' ? { ...before[i], told: { ...before[i].told, ...bench } } : before[i]),
+  );
+  assert.ok(told.some(({ thing }) => thing === 'labIsland'));
 });

@@ -6,18 +6,22 @@
  * import { boxesOf, roundPlacesOf } from 'roamwright/geometry/towns/fitting-room.js';
  *
  * const row = { kind: 'cabinet', x: 4, z: 2, ax: 1, az: 0 };
- * boxesOf(row); // [{ points: [[3.35, 1.75], ...], high: 1.35 }]
- * roundPlacesOf(row); // [{ x: 3.68, z: 2, r: 0.5 }, ...] for the `blocks` of a crowd
+ * boxesOf(row); // [{ points: [[3.37, 1.75], ...], high: 1.345 }]
+ * roundPlacesOf(row); // [{ x: 3.685, z: 2, r: 0.49 }, ...] for the `blocks` of a crowd
  * ```
  *
  * @level whole
  * @need people who walk round the carts, stands, bicycles and cabinets of a street
  * @module
  */
+import { cabinetSize } from './service-things.js';
 import { planClubStand } from './club-stand.js';
+import { bicycleStands } from './parked-cycles.js';
+import { RECYCLED } from './kind-things.js';
 
 const POST = 0.2, // half the ground of a post with its foot
-  STAND = 0.85; // metres from hoop to hoop
+  STAND = 0.85, // metres across a bicycle with its hoop
+  WHEEL = 0.9; // from the hoop to either end of the bicycle
 
 const known =
   (wide, before, behind, high) =>
@@ -33,15 +37,23 @@ const ROOM = {
   cart: known(1.9, 0.5, 0.5, 2),
   featherFlag: () => ({ wide: 0.8, before: 0.4, behind: 0.4, high: 3 }),
   postNotice: () => ({ wide: 0.4, before: POST, behind: POST, high: 1.6 }),
-  bicycles: ({ count = 4 }) => ({ wide: count * STAND, before: 0.9, behind: 0.9, high: 1 }),
+  bicycles: row => {
+    const hoops = bicycleStands(row);
+    return hoops.length ? { wide: hoops.at(-1) - hoops[0] + STAND, before: WHEEL, behind: WHEEL, high: 1 } : null;
+  },
   bicycle: () => ({ wide: 1.6, before: 0.3, behind: 0.3, high: 1 }),
   kickScooters: ({ count = 3 }) => ({ wide: count * 0.56, before: 0.6, behind: 0.6, high: 1.1 }),
   scooters: ({ count = 2 }) => ({ wide: count * 0.75, before: 0.9, behind: 0.9, high: 1.1 }),
   hydrant: () => ({ wide: 0.4, before: POST, behind: POST, high: 0.7 }),
-  cabinet: known(1.2, 0.25, 0.25, 1.35),
+  cabinet: row => {
+    const { wide, deep, high } = cabinetSize(row);
+    return { wide, before: deep / 2, behind: deep / 2, high };
+  },
   transformer: known(3.8, 1.5, 1.5, 2.65),
   binCage: known(2.2, 0.75, 0.75, 1.75),
   skip: known(2.5, 0.8, 0.8, 1.3),
+  recyclingPoint: ({ bins = RECYCLED, each = 0.62 }) => ({ wide: bins.length * each + 0.14, before: 0.38, behind: 0.38, high: 1.35 }),
+  animalHut: () => ({ wide: 0.85, before: 0.65, behind: 0.35, high: 0.65 }),
   ashPost: () => ({ wide: 0.3, before: 0.15, behind: 0.15, high: 1 }),
   chargingPost: () => ({ wide: 0.5, before: POST, behind: POST, high: 1.55 }),
   // their backs are at the wall
@@ -81,12 +93,23 @@ export const boxesOf = row =>
 /**
  * The same as round places, for whoever finds their way among them: the `blocks` of `createPlacePeople` and the like. A club's stand keeps its banners and the legs of its tent free as well.
  *
+ * A locked rack keeps the corners by its wheels clear while leaving room to reach the lock.
  * @param {object} row As `buildFitting` takes it.
  * @param {number} [free=0.12] Metres kept free about it.
  * @returns {{ x: number, z: number, r: number }[]}
  */
 export function roundPlacesOf(row, free = 0.12) {
   if (row.kind === 'clubStand') return planClubStand(row.stand, { ...row, turn: Math.atan2(-(row.az ?? 0), row.ax ?? 1) }).blocks;
+  // A circle spanning the full bike either blocks the rider at the lock or lets a walker cut the corner. Cover each wheel separately.
+  if (row.kind === 'bicycles' && row.lock) {
+    const half = WHEEL / 2;
+    return bicycleStands(row).flatMap(along =>
+      [-half, half].map(out => {
+        const [x, z] = pointOf(row, along, out);
+        return { x, z, r: Math.hypot(STAND / 2, half) + free };
+      }),
+    );
+  }
   return partsOf(row).flatMap(({ at: [along, out], wide, deep }) => {
     const count = Math.max(1, Math.ceil(wide / Math.max(1, deep)));
     return Array.from({ length: count }, (_, i) => {

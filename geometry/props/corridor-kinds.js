@@ -1,12 +1,12 @@
 /**
- * The recipes of what is on the walls of a corridor and a room of today: radiators, a hose cabinet, first aid, a fuse box, an alarm, switches, sockets, a clock, a room's plate
- * and a name in solid letters.
+ * The recipes of what is on the walls of a corridor and a room of today: radiators, a hose cabinet, first aid, a fuse box, an alarm, switches, sockets, a clock, a room's plate,
+ * a board of the house's floors and a name in solid letters.
  *
  * @level whole
  * @module
  */
 import { letterRow } from './stroke-letters.js';
-import { clockFace } from './telling-parts.js';
+import { clockFace, floorsBoard } from './telling-parts.js';
 import { radiatorBody, wallBox, wallCase, wallPlate } from './wall-fittings.js';
 
 /**
@@ -54,13 +54,25 @@ export const CORRIDOR = {
     bars: false,
     recipe: { clock: { part: clockFace } },
   },
+  floorsSign: {
+    title: 'Board of a house’s floors',
+    bars: false,
+    recipe: { board: { part: floorsBoard } },
+  },
+  warningPlate: {
+    title: 'Warning sign',
+    bars: false,
+    usual: { wide: 0.24, high: 0.24, color: 0xf1c237 },
+    takesRoom: ({ wide, high, thick = 0.006, off = 0 }) => ({ wide, high, deep: off + thick + 0.005, back: 0 }),
+    recipe: { plate: { part: wallPlate, sign: 'warning', band: 0, from: 0 } },
+  },
   roomSign: {
     title: 'Room’s plate',
     bars: false,
     recipe: {
       plate: { part: wallPlate },
-      name: { part: letterRow, on: 'plate.name', high: 0.045, text: '204', color: 0x202224 },
-      under: { part: letterRow, on: 'plate.under', high: 0.018, text: 'OFFICE', color: 0xf2f3f0 },
+      name: { part: letterRow, on: 'plate.name', high: 0.045, text: '204', fit: 0.19, color: 0x202224 },
+      under: { part: letterRow, on: 'plate.under', high: 0.018, text: 'OFFICE', fit: 0.19, color: 0xf2f3f0 },
     },
   },
   wallName: {

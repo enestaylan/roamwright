@@ -127,11 +127,14 @@ test('a room furnished by a worker stands as the page would have furnished it', 
     jobs = worldJobs(),
     asked = [];
   async function stood(workers) {
-    const world = { ...worldBy(12, 1), workers },
+    const waited = [],
+      toCard = async sent => void waited.push(...sent.map(mesh => [mesh, mesh.visible])),
+      world = { ...worldBy(12, 1), workers, toCard },
       premises = standWorldPremises(world, { plans: [plan] });
     world.camera.position.set(6, 1.7, 14);
     premises.update(1 / 60);
     await premises.buildings[0].settle();
+    assert.ok(waited.length && waited.every(([mesh, wasShown]) => !wasShown && mesh.visible), 'furniture is shown once the card has it');
     const meshes = [];
     premises.buildings[0].group.traverse(({ geometry, material }) => {
       if (!geometry?.attributes.aInteriorSky) return;
@@ -195,6 +198,65 @@ test('the light that tells its doors is not seen from within, by who walks in or
     return doors.visible;
   };
   for (const going of ['walk', null]) assert.deepEqual([isLitFrom(9, going), isLitFrom(3, going)], [true, false], `${going}`);
+  premises.dispose();
+});
+
+test('a court has its own way in and out, lit from its landing, with the pillar left in the street', () => {
+  const plan = {
+    ...HUT,
+    outline: [[0, 0], [0, 14], [10, 14], [10, 0]], // prettier-ignore
+    storeys: [
+      {
+        height: 3.4,
+        rooms: {
+          cut: 'z',
+          at: [6],
+          parts: [
+            {
+              name: 'hall',
+              doors: [
+                { at: [5, 0], wide: 1.2 },
+                { at: [5, 6], to: 'court', wide: 2.2, leaves: 2 },
+                { at: [2, 6], to: 'court', barred: true },
+              ],
+            },
+            { name: 'court', sky: true, sunken: { area: [1, 7, 9, 13], depth: 0.36, steps: 3 } },
+          ],
+        },
+      },
+    ],
+  };
+  assert.equal(doorsOut(plan).length, 1, 'only the street needs grading');
+  const span = { from: [5, 0], to: [5, -8], wide: 2.4, y: 4 };
+  const crossed = { ...plan, around: { bridges: [span] } };
+  const ways = () => doorsOut(crossed, { courts: true, houses: [crossed] });
+  assert.equal(ways().length, 2, 'the door below the bridge and the door inside the outline both lead outdoors');
+  span.y = 0;
+  assert.deepEqual(
+    ways().map(door => door.court !== null),
+    [true],
+    'only the court remains when the bridge meets the street sill',
+  );
+  const world = worldBy(12, 1),
+    premises = standWorldPremises(world, { plans: [plan] }),
+    lights = world.worldGroup.getObjectByName('doors one can enter'),
+    { walker } = world.visitor;
+  world.visitor.stand = to => Object.assign(walker.player, to);
+  assert.equal(lights.getObjectByName('door lights').geometry.instanceCount, 2);
+  assert.equal(lights.children.length, 2);
+  assert.ok(lights.children[1].position.z < 0, 'the wider court door has no pillar');
+  assert.equal(premises.doorOf({ x: 5, z: 3 }).court, null, 'a visit by address begins on the street');
+  walker.place(5, 6.7, 0);
+  premises.update(1 / 60);
+  assert.ok(lights.visible);
+  assert.equal(premises.isIn(), false);
+  walker.place(5, 5, 0);
+  premises.update(1 / 60);
+  assert.ok(!lights.visible);
+  assert.ok(premises.leave());
+  const sill = doorsOut(plan, { courts: true }).find(door => door.court !== null);
+  assert.ok(Math.abs(walker.player.z - sill.z - 2.4) < 0.01 && Math.abs(walker.player.x - sill.x) < 0.01);
+  assert.ok(Math.abs(walker.player.y - (1.7 - 0.36)) < 0.01);
   premises.dispose();
 });
 

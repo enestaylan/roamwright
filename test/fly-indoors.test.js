@@ -20,11 +20,11 @@ const HALL = {
   },
   FRAME = 1 / 60;
 
-function flyerBefore({ out, high, beside = 0, turned = 0 }) {
-  const building = readBuilding(HALL),
+function flyerBefore({ out, high, beside = 0, turned = 0, plan = HALL }) {
+  const building = readBuilding(plan),
     spaces = createSpaces({ id: 'yard', flyable: true, bound: 300 }),
     { player, input, update } = createPlayer(spaces, { fly: 24, flyFast: 70, flyRoom: 4.5, solidClearance: 1.2 }),
-    [door] = doorsOut(HALL),
+    [door] = doorsOut(plan),
     prisms = createPrismField(buildingSolids(building));
   spaces.addOverhead(prisms);
   spaces.solids.add(prisms);
@@ -55,6 +55,21 @@ test('who flies at a door comes in by it, from above and from the side, and slow
   }
 });
 
+test('in a high glazed front one is drawn to the doors, not to the glass over and between them', () => {
+  const front = { at: [8, 12], wide: 1.8, high: 2.3, glazed: { wide: 7, high: 3.2, across: 7, doors: [0.2, 0.8] } },
+    plan = { ...HALL, storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [front] } }] };
+  const [door] = readBuilding(plan).doors;
+  assert.ok(door.opening.high > door.high && door.opening.wide > door.wide, 'the front is larger than its door');
+  for (const from of [
+    { out: 14, high: 6 },
+    { out: 9, high: 4, beside: 2 },
+  ]) {
+    const { past, go } = flyerBefore({ ...from, plan });
+    go(5);
+    assert.ok(past() < -1, `${JSON.stringify(from)}: ${past()} m before the door`);
+  }
+});
+
 test('who flies past a door, or away from it, is left alone, and one on foot is close to nothing', () => {
   const { player, input, go, past } = flyerBefore({ out: 6, high: 3, turned: Math.PI / 2 });
   go(0.4);
@@ -67,11 +82,15 @@ test('who flies past a door, or away from it, is left alone, and one on foot is 
 test('the doors have their glow and the main one its pillar, and none is shown to who is within', () => {
   const parent = new THREE.Group(),
     doors = doorsOut(HALL).map(door => ({ ...door, isMain: true })),
-    lights = createDoorLights({ parent, camera: new THREE.PerspectiveCamera(), doors, topAt: () => 9 });
+    lights = createDoorLights({ parent, camera: new THREE.PerspectiveCamera(), doors, topAt: () => 9, look: { fill: 0, near: [4, 18] } });
   assert.ok(doors[0].wide === 1.8 && doors[0].high > 1.9);
   lights.update(FRAME, { night: 0.5 });
   const [group] = parent.children;
   assert.ok(group.visible && group.children.length === 2 && group.children[0].geometry.instanceCount === 1);
+  const { uniforms } = group.children[0].material;
+  assert.equal(uniforms.fill.value, 0);
+  assert.deepEqual(uniforms.spans.value.toArray().slice(0, 2), [4, 18]);
+  assert.ok(uniforms.strength.value > 0);
   lights.update(FRAME, { isShown: false });
   assert.equal(group.visible, false);
   lights.dispose();
@@ -85,6 +104,9 @@ test('the pillar of a door under a porch stands out before the porch, and one of
   let porch = 0; // metres its roof comes out before the wall
   const lights = createDoorLights({ parent, camera, doors: [door], topAt: (x, z) => (porch && z < porch ? 5 : 0), groundAt: () => 0 }),
     pillar = parent.children[0].children[1];
+  const { closeGlow, fill, spans } = parent.children[0].children[0].material.uniforms;
+  assert.ok(closeGlow.value > 0 && closeGlow.value < 0.15 && spans.value.x >= 5);
+  assert.equal(fill.value, closeGlow.value);
   lights.update(1, {});
   assert.equal(pillar.position.z, 0.9, 'nothing stands there yet');
   porch = 4;

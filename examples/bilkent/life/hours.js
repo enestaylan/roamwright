@@ -12,3 +12,6 @@ export const AT_DOORS = [[0, 0.3], [6.5, 0.3], [7.5, 0.7], [8.5, 1], [17.5, 1], 
 
 /** How many of those stay somewhere, on the grass, on the steps, on a bench, beside those who go from door to door. */
 export const STAY = [[7.5, 0.1], [9, 0.45], [10.5, 0.62], [12.4, 0.74], [13.6, 0.7], [16, 0.68], [18, 0.6], [21, 0.4], [23.5, 0.15]]; // prettier-ignore
+
+/** Who waits in the entrance halls and passes along the corridors of teaching buildings. */
+export const WAITING = [[8, 0], [8.5, 1], [19, 0.7], [22, 0]]; // prettier-ignore

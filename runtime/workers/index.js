@@ -7,6 +7,7 @@ export { createBodyOrders } from './figure-orders.js';
 export { createOnceEach } from './once-each.js';
 export { createPool } from './pool.js';
 export { bakeRowBands, cutRows } from './grid-rows.js';
+export { heldWhileAsked } from './held-while.js';
 export { createHandOver } from './hand-over.js';
 export { createWithdrawableTask } from './withdrawable-task.js';
 export { workerImports } from './worker-imports.js';

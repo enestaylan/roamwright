@@ -10,7 +10,7 @@ import { buildThing } from '../geometry/props/thing-kinds.js';
 import { createRoomKit } from '../geometry/rooms/room-kit.js';
 
 // they hang by their cap, or are let into a ceiling, and shine under it; the others over where they stand; a lit sign at its own height
-const UNDER = ['hangingGlobe', 'ceilingBox', 'tubeLight', 'downlight', 'shadeLamp', 'wallGlobe', 'exitSign'];
+const UNDER = ['hangingGlobe', 'ceilingBox', 'tubeLight', 'downlight', 'shadeLamp', 'wallGlobe'];
 const near = (a, b, off = 1e-6) => assert.ok(Math.abs(a - b) <= off, `${a} is not ${b}`);
 const lit = (name, options) => {
   const sites = [],
@@ -32,10 +32,27 @@ test('every light burns where its own flame joints are, and gives the room and t
       near(sites[i].y + sites[i].lift, y + (LIGHTS[name].flame.lift ?? 0.04)); // a fire's site lies on its coals, its light where any flame's is
       near(room.lamps[i].power, 0.7 * 1.35);
       assert.equal(sites[i].light, 0.7);
-      const low = UNDER.includes(name) ? -0.7 : 0.5;
-      assert.ok(y > low && Math.hypot(x - 41, z + 8) < 0.6, name);
+      const low = name === 'ringChandelier' ? -LIGHTS[name].takesRoom({}).high : UNDER.includes(name) ? -0.7 : 0.5; // its rings hang far down a hall
+      if (name === 'exitSign' || name === 'wordSign') near(y, 0.5);
+      else assert.ok(y > low, name);
+      assert.ok(Math.hypot(x - 41, z + 8) < 0.6, name);
     });
   }
+});
+
+test('a floor spot puts its lens and light above the paving and leaves the walk clear', () => {
+  for (const can of [{}, { stem: 0.35, out: 0.16, tilt: 0.4 }]) {
+    const { room, sites } = lit('uplight', { can }),
+      below = lit('downlight', { can }).room,
+      lens = room.B.flame,
+      heights = lens.positions.subarray(0, lens.count).filter((_, i) => i % 3 === 1);
+    assert.ok(heights.length && heights.every(y => y > 0 && y < room.lamps[0].y));
+    near(room.lamps[0].y, -below.lamps[0].y);
+    near(room.lamps[0].z, below.lamps[0].z);
+    assert.equal(room.solid.length, 0);
+    assert.equal(sites.length, 1);
+  }
+  assert.equal(lit('uplight', { lit: false }).room.lamps.length, 0);
 });
 
 test('what burns on coals is a fire seated on them, with no still flame over its bowl', () => {
@@ -66,7 +83,17 @@ test("a lantern's own frame and foot stand clear of its light, which throws no s
 });
 
 test('one that is out lights nothing, and its coals and glass do not glow', () => {
-  for (const name of ['brazier', 'lantern', 'wallCresset', 'candlestick', 'ceilingBox', 'tubeLight', 'downlight', 'shadeLamp']) {
+  for (const name of [
+    'brazier',
+    'lantern',
+    'wallCresset',
+    'candlestick',
+    'ceilingBox',
+    'tubeLight',
+    'downlight',
+    'shadeLamp',
+    'pathLamp',
+  ]) {
     const { room, sites } = lit(name, { lit: false });
     assert.deepEqual([room.lamps.length, sites.length, room.B.flame.count], [0, 0, 0], name);
   }
@@ -91,7 +118,7 @@ test('a chain goes up to the ceiling from wherever it hangs', () => {
 });
 
 test('what is fixed to a wall keeps before it', () => {
-  for (const name of ['wallTorch', 'wallCresset', 'wallSconce', 'wallGlobe', 'exitSign']) {
+  for (const name of ['wallTorch', 'wallCresset', 'wallSconce', 'wallGlobe', 'exitSign', 'wordSign']) {
     const into = { wood: new GB(), cloth: new GB() };
     buildThing(into, name);
     for (const { positions } of Object.values(into))
@@ -100,4 +127,19 @@ test('what is fixed to a wall keeps before it', () => {
         name,
       );
   }
+});
+
+test('a drum shade hangs by both rods and casts light at its diffuser', () => {
+  const options = { shape: 'drum', wide: 1, high: 0.2, drop: 1.3, twin: true, diffuser: true, y: 4, lit: true };
+  const { room, joints } = lit('shadeLamp', options);
+  const [[, height]] = flamesOf(joints);
+  near(height, 2.506);
+  const top = [];
+  for (const builder of Object.values(room.B)) {
+    for (let i = 0; i < builder.count; i += 3) if (builder.positions[i + 1] > 3.99) top.push(builder.positions[i] - 40);
+  }
+  for (const side of [-1, 1]) assert.ok(top.some(x => Math.abs(x - side * 0.1) < 0.01));
+  assert.ok(top.every(x => Math.abs(x) > 0.05));
+  assert.equal(lit('shadeLamp', { ...options, lit: false }).room.lamps.length, 0);
+  assert.throws(() => lit('shadeLamp', { ...options, shape: 'cone' }), /drum/);
 });

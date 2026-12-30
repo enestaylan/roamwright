@@ -28,6 +28,27 @@ test('its posts and its mesh climb with the ground', () => {
     foot.forEach(([x, y], i) => assert.ok(Math.abs(y - x * 0.1 - 0.05) < 1e-9 && Math.abs(top[i][1] - x * 0.1 - 1.97) < 1e-9));
 });
 
+test('mesh fence collisions climb over a crest and stay low across the level ends', () => {
+  const { solids } = buildMeshFence(new CityFaces(), {
+    line: [
+      [0, 0],
+      [18, 0],
+    ],
+    high: 1.8,
+    post: 3,
+    heightAt: x => Math.max(0, 3 - Math.abs(x - 9)),
+  });
+  assert.deepEqual(
+    solids.map(({ points, y1 }) => [points[0][0], points[1][0], y1]),
+    [
+      [0, 6, 1.8],
+      [6, 9, 4.8],
+      [9, 12, 4.8],
+      [12, 18, 1.8],
+    ],
+  );
+});
+
 test('a court lies on the land as its game has it, however many there are and whichever way they run', () => {
   const at = [140, -640],
     court = playCourt({ game: 'tennis', at, turn: 1.5, count: 2, ends: 5, sides: 3, between: 4 }),

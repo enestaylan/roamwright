@@ -100,9 +100,9 @@ function lightDoors({ worldGroup: parent, camera, spaces }, plans, fronts, look)
  * @param {(hour: number) => number[]} [o.awake] The share of homes and of offices alight at an hour, as `awakeAt` (city-glass.js) gives it, which it is unless given: a place where one works late.
  * @param {object | false} [o.doorLights] The light that tells the doors one can go in by, on unless `false`: a `look` of its own for `createDoorLights`.
  * @param {number} [o.eye=1.7] How high the visitor's eye is over their feet, metres.
- * @returns {{ kit: ReturnType<typeof createWalkInKit>, buildings: ReturnType<typeof createWalkInBuilding>[], update: (seconds: number, bodies?: object[]) => void, floor: () => object | null, leave: () => boolean, isIn: () => boolean, doorOf: (place: { x: number, z: number, reach?: number }) => object | null, isOf: (place: object) => boolean, dispose: () => void }} `update` once a frame, with
+ * @returns {{ kit: ReturnType<typeof createWalkInKit>, buildings: ReturnType<typeof createWalkInBuilding>[], update: (seconds: number, bodies?: object[]) => void, floor: () => object | null, leave: () => boolean, isIn: () => boolean, home: () => object | null, doorOf: (place: { x: number, z: number, reach?: number }) => object | null, isOf: (place: object) => boolean, dispose: () => void }} `update` once a frame, with
  *   whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's
- *   map: `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and
+ *   map. `home` gives the plan around the visitor or a fixed camera, null outside. For the map use `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and
  *   says whether there was any to leave; `doorOf` is the main door (one of `doorsOut`) of the house a place of the world is, null for one that is none of them, and `isOf`
  *   whether the visitor is in that house just now: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`. Whoever
  *   comes out, by a door or by `leave`, goes on in flight close over the ground, in a world whose visitor can fly.
@@ -113,6 +113,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     kit = createWalkInKit({
       mirrored: mirrored.texture,
       workers: world.workers,
+      toCard: meshes => world.toCard?.(meshes), // (behind the title nobody waits for a frame)
       whole: world.quality?.getLevel?.().reach === Infinity,
       ...LIGHT,
       ...(land?.uniforms && { uniforms: land.uniforms }),
@@ -157,10 +158,13 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     kit.glass.uHour.value = hour < SMALL_HOURS ? hour + 24 : hour;
     kit.glass.uAwake.value = awake(kit.glass.uHour.value);
   }
-  // whether a camera that is set down, with nobody walking, stands in a house: a view of a room
-  function isSetIndoors() {
+  // A fixed view can be in a room even when nobody is walking.
+  function home() {
+    if (visitor?.going?.()) return out.home();
     const { x, y, z } = camera.position;
-    return buildings.some(({ building }) => storeyAt(building, [x, y - eye, z]) !== null);
+    const feet = [x, y - eye, z];
+    for (let i = 0; i < buildings.length; i++) if (storeyAt(buildings[i].building, feet) !== null) return plans[i];
+    return null;
   }
   function update(seconds, bodies = []) {
     const player = visitor?.player,
@@ -179,7 +183,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     world.people?.lightRooms?.(kit.lampLight);
     camera.updateMatrixWorld();
     const soon = foresight.follow(seconds, camera.position);
-    lights?.update?.(seconds, { night: kit.glass.uNight.value, isShown: !(visitor?.going?.() ? out.isIn() : isSetIndoors()) });
+    lights?.update?.(seconds, { night: kit.glass.uNight.value, isShown: !home() });
     if (!comesIn) for (const each of buildings) each.update(seconds, { camera, bodies, soon, lightDir });
     else {
       Object.assign(body, { x: player.x, y: player.y - eye, z: player.z, vx: player.vx, vz: player.vz });
@@ -216,7 +220,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
   const { doorOf, houseOf } = fronts,
     isOf = place => out.isIn() && houseOf(place) === out.home();
   const premises = {
-    ...{ kit, buildings, update, floor, leave, isIn: out.isIn, doorOf, isOf },
+    ...{ kit, buildings, update, floor, leave, home, isIn: out.isIn, doorOf, isOf },
     dispose() {
       if (world.premises === premises) world.premises = null;
       delete spaces.space.quarters;

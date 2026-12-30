@@ -8,6 +8,7 @@ import { peopleIndoors } from '../motion/towns/people-indoors.js';
 import { restOfHouse } from '../motion/towns/rest-of-house.js';
 import { shareAt } from '../motion/towns/place-hours.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
+import { inRows } from '../motion/towns/place-spots.js';
 
 const building = readBuilding({
     name: 'School',
@@ -59,6 +60,27 @@ test('they sit in the room while it is their hour and leave it after, and walk i
   assert.equal(people.told().staying, 0);
 });
 
+test('people arrive and leave by the public door, never a barred escape', () => {
+  const plan = readBuilding({
+    name: 'Gallery',
+    outline: [
+      [0, 0],
+      [0, 6],
+      [18, 6],
+      [18, 0],
+    ],
+    storeys: [
+      {
+        height: 3.4,
+        rooms: { name: 'hall', doors: [{ at: [0, 3] }, { at: [18, 3], barred: true }] },
+      },
+    ],
+  });
+  const [hall] = peopleIndoors(plan, [{ does: 'pass', many: 6 }]);
+  assert.ok(hall.doors.length > 0);
+  assert.ok(hall.doors.every(door => Math.hypot(door.x, door.z - 3) < 1));
+});
+
 test('between two lessons more go along the corridors, and to an upper storey they come by its stairs', () => {
   const upper = readBuilding({
       name: 'School',
@@ -105,6 +127,9 @@ test('they stand before what is shown, run on belts, serve at a place of their o
   assert.equal(told.queues.length, 1);
   assert.ok(!told.manners.carries.push && !told.manners.carries.basket, 'a counter line does not give the visitors trolleys');
   assert.deepEqual([...rests].sort(), ['look', 'make', 'run']);
+  assert.equal(told.queues.length, 1);
+  for (const { rest, spots } of told.stays)
+    if (rest === 'run') for (const { x, z, y } of spots) assert.ok(y > told.heightAt(x, z), 'the running belt is above the floor');
   assert.ok(told.doors.length >= 2, 'the only door is gone in at and out by');
   const people = createPlacePeople(told);
   people.update(1 / 20, 12);
@@ -240,6 +265,136 @@ test('one sits on whatever has a seat: on the high stool of a bench and on a cha
   }
 });
 
+test('a hall whose people rest on its floor: they come round what stands there, and nobody goes through their midst', () => {
+  const studio = readBuilding({
+      ...{ name: 'Studio', at: [30, 4], turn: 0.8, y: 1.5, outline: [[0, 0], [0, 12], [10, 12], [10, 0]] }, // prettier-ignore
+      storeys: [{ height: 4, rooms: { name: 'hall', doors: [{ at: [5, 12], wide: 1.4 }] } }],
+    }),
+    rows = inRows({ x: 5, z: 2.5, yaw: Math.PI, wide: 20, rows: 4, rest: 'heels', rite: { name: 'bows' } }),
+    [storey] = peopleIndoors(
+      studio,
+      [
+        {
+          room: 'hall',
+          stays: rows,
+          minutes: [30, 60],
+          hours: [
+            [8, 0],
+            [9, 1],
+            [20, 0],
+          ],
+        },
+      ],
+      { seed: 1 },
+    ),
+    spots = storey.stays.flatMap(({ spots: own }) => own),
+    inHouse = ([x, z]) => {
+      const [dx, dz] = [x - 30, z - 4];
+      return [dx * Math.cos(0.8) - dz * Math.sin(0.8), dx * Math.sin(0.8) + dz * Math.cos(0.8)];
+    };
+  assert.equal(storey.count, spots.length);
+  assert.ok(Math.abs(storey.manners.together.reduce((sum, share) => sum + share, 0) - 1) < 1e-9);
+  assert.ok(spots.length > 30 && spots.length < rows.flatMap(({ spots: own }) => own).length, `${spots.length} have room`);
+  for (const { x, z, y, yaw } of spots) {
+    const [px, pz] = inHouse([x, z]);
+    assert.ok(px > 0 && px < 10 && pz > 0 && pz < 12, `${px.toFixed(1)}, ${pz.toFixed(1)}`);
+    assert.ok(Math.abs(y - 1.5) < 1e-9 && Math.abs(yaw - Math.PI - 0.8) < 1e-9);
+  }
+  for (const { rest, rite, by } of storey.stays) assert.ok(rest === 'heels' && rite.name === 'bows' && by.length === 2);
+  // the way that others walk stays by the wall of the door
+  for (const { line } of storey.ways.filter(({ width }) => width >= 0.8))
+    for (const point of line) assert.ok(inHouse(point)[1] > 9, `${inHouse(point)}`);
+});
+
+test('nobody walks before those who pray, wherever the door is; and whoever is there alone stays all the hours of it', () => {
+  const chapel = readBuilding({
+      ...{ name: 'Chapel', at: [0, 0], turn: 0, y: 0, outline: [[0, 0], [0, 12], [10, 12], [10, 0]] }, // prettier-ignore
+      storeys: [{ height: 4, rooms: { name: 'nave', doors: [{ at: [5, 12], wide: 1.4 }] } }],
+    }),
+    waysFor = yaw => {
+      const stays = inRows({ x: 5, z: 6, yaw, wide: 6, rows: 2, rest: 'heels', rite: { name: 'bows' } }),
+        [{ ways }] = peopleIndoors(chapel, [{ room: 'nave', stays }]);
+      return ways.filter(({ width }) => width >= 0.8 && width !== 1).concat(ways.slice(0, 1)).flatMap(({ line }) => line.map(([, z]) => z));
+    }; // prettier-ignore
+  for (const z of waysFor(0)) assert.ok(z < 2, `they look towards the door, the way is at ${z}`);
+  for (const z of waysFor(Math.PI)) assert.ok(z > 10, `they look away from it, the way is at ${z}`);
+  const hours = [[8, 0], [9, 0.6], [12, 0.6], [13, 0]], // prettier-ignore
+    [{ day }] = peopleIndoors(chapel, [{ room: 'nave', stays: [{ spots: [{ x: 5, z: 3, yaw: 0 }] }], hours }]);
+  assert.ok(Math.abs(shareAt(day.out, 10) - 0.6) < 1e-9 && shareAt(day.stay, 10) === 1);
+});
+
+test('those of a row that names looks are a crowd of their own, dressed so, and nobody else is', () => {
+  const chapel = readBuilding({
+      ...{ name: 'Chapel', at: [0, 0], turn: 0, y: 0, outline: [[0, 0], [0, 17], [10, 17], [10, 0]] }, // prettier-ignore
+      storeys: [{ height: 4, rooms: { cut: 'z', at: [14], parts: [{ name: 'nave', doors: ['porch'] }, { name: 'porch', doors: [{ at: [5, 17], wide: 1.4 }] }] } }], // prettier-ignore
+    }),
+    [before, among, plain] = [
+      { room: 'nave', looks: ['priest'], stays: [{ spots: [{ x: 5, z: 1.5, yaw: 0 }], rest: 'stand' }] },
+      { room: 'nave', looks: ['suit', 'coat'], stays: inRows({ x: 5, z: 4, yaw: Math.PI, wide: 6, rows: 3, rest: 'sit' }) },
+      { does: 'pass', many: 4 },
+    ],
+    crowds = peopleIndoors(chapel, [before, among, plain], { seed: 6 }),
+    [priest, people, passing] = crowds.map(told => createPlacePeople({ ...told, hour: 11 }).figures);
+  assert.deepEqual(crowds.map(({ looks }) => looks), [['priest'], ['suit', 'coat'], undefined]); // prettier-ignore
+  assert.deepEqual(priest.map(({ look }) => look), ['priest']); // prettier-ignore
+  assert.equal(people.length, crowds[1].stays.flatMap(({ spots }) => spots).length);
+  assert.deepEqual([...new Set(people.map(({ look }) => look))].sort(), ['coat', 'suit']);
+  assert.ok(passing.length === 4 && passing.every(({ look }) => look === undefined));
+  // whoever only goes by keeps out of the rows of the other crowds too
+  for (const { line } of crowds[2].ways.filter(({ width }) => width >= 0.8)) for (const [, z] of line) assert.ok(z > 13.9, `${z}`);
+  // and a row without looks is read as it was before there were any
+  const [alone] = peopleIndoors(chapel, [plain], { seed: 6 });
+  assert.ok(alone.count === 4 && !('looks' in alone));
+});
+
+test('those on the seats of a room keep a rite as those on a floor do: a service, all up to sing and down to hear', () => {
+  const [service] = peopleIndoors(building, [{ room: 'class', does: 'lecture', rite: { name: 'congregation' }, minutes: [60, 90] }], {
+      seed: 3,
+    }),
+    people = createPlacePeople({ ...service, hour: 10 });
+  let [together, most] = [0, 0];
+  for (let i = 0; i < 1400; i++) {
+    people.update(1 / 10, 10);
+    const keeping = people.figures.filter(({ rite }) => rite === 'congregation');
+    most = Math.max(most, keeping.length);
+    if (keeping.length > 5 && new Set(keeping.map(({ riteAt }) => riteAt)).size === 1) together++;
+  }
+  assert.ok(most > 5 && together > 500, `${most} at it, together for ${together / 10} s`);
+});
+
+test('both rooms off a small stairwell receive their own rows, even with the stair nearer one door', () => {
+  const house = readBuilding({
+    name: 'Two wings',
+    outline: [[0, 0], [0, 8], [20, 8], [20, 0]], // prettier-ignore
+    storeys: [
+      { height: 3.4, rooms: { name: 'hall', doors: [{ at: [0, 4] }] }, stairs: [{ area: [9, 1, 10.5, 6.5], up: '+z' }] },
+      {
+        height: 3.4,
+        rooms: {
+          cut: 'x',
+          at: [8, 12],
+          parts: [{ name: 'west', doors: ['stairs'] }, { name: 'stairs' }, { name: 'east', doors: ['stairs'] }],
+        },
+      },
+    ],
+  });
+  const wings = peopleIndoors(
+    house,
+    ['west', 'east'].map((room, i) => ({
+      storey: 1,
+      room,
+      looks: [room],
+      stays: [{ spots: [{ x: i ? 16 : 4, z: 4 }] }],
+    })),
+  );
+  assert.deepEqual(wings.map(({ looks }) => looks), [['west'], ['east']]); // prettier-ignore
+  for (const { doors, stays } of wings) {
+    assert.equal(stays.length, 1);
+    assert.equal(doors.length, 2);
+    for (const door of doors) assert.equal(door.x < 10, stays[0].spots[0].x < 10);
+  }
+});
+
 test('some stand where they are told, and walk along the aisles between what is there', () => {
   const shop = readBuilding({
       name: 'Shop',
@@ -296,8 +451,9 @@ test('they queue before a counter and walk round what stands in the middle, alon
       { room: 'hall', does: { drink: 1 }, share: 1, along },
       { room: 'hall', does: 'wait', line: [[1, 6], [3.6, 6]], serves: 6, many: 5 }, // prettier-ignore
     ]),
-    people = createPlacePeople({ ...told, hour: 12 });
+    people = createPlacePeople({ ...told, hour: 12, isRaining: () => true });
   assert.equal(told.queues.length, 1);
+  assert.ok(told.queues[0].roofed);
   let queued = 0;
   for (let i = 0; i < 4000; i++) {
     people.update(1 / 20, 12);
@@ -334,6 +490,19 @@ test('a lesson has somebody before it, who faces those who sit and writes on the
     assert.ok(ahead({ ...front, yaw: speaks[2] }, seat) > 0.8 && ahead({ ...wall, yaw: board[2] }, seat) < 0);
   }
   assert.deepEqual(beforeClass({ seats: [0, 1, 2, 3].map(n => ({ x: Math.sin(n * 1.57), z: Math.cos(n * 1.57), yaw: n * 1.57 })), solids: [], floor: [[[-4, -4], [4, -4], [4, 4], [-4, 4]]] }), []); // prettier-ignore
+});
+
+test('who teaches stands before the class where the wall is stepped and where the floor is cut into parts', () => {
+  // four rows that look to -z, and one chair in a nook of the wall before them
+  const seats = [...[-2, -1, 0, 1, 2].flatMap(x => [3, 4, 5, 6].map(z => ({ x, z, yaw: Math.PI }))), { x: 3, z: 0.6, yaw: Math.PI }],
+    nook = [[-4, 1], [2.4, 1], [2.4, -0.4], [4, -0.4], [4, 7], [-4, 7]], // prettier-ignore
+    cut = [[[-4, 1], [4, 7], [-4, 7]], [[-4, 1], [2.4, 1], [4, 7]], [[2.4, 1], [2.4, -0.4], [4, 7]], [[2.4, -0.4], [4, -0.4], [4, 7]]]; // prettier-ignore
+  for (const floor of [[nook], cut]) {
+    const [speaks] = beforeClass({ seats, solids: [], floor });
+    assert.ok(speaks, 'somebody stands before the class');
+    assert.ok(speaks[1] > 1.3 && speaks[1] < 2.4 && Math.abs(speaks[0]) < 2.4, `before the rows: ${speaks}`);
+    assert.ok(Math.cos(speaks[2]) > 0.9, 'with the face to them');
+  }
 });
 
 test('of the rooms of one use as many hold a lesson as the list has it', () => {

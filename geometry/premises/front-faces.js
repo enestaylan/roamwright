@@ -14,11 +14,12 @@
  * @need one wall of a large building, its windows with their bars, its piers and its crown
  * @module
  */
-import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { OPEN_SKY, SIDE, SURFACE, tileSeed, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { buildFrontBalconies } from './front-balconies.js';
+import { buildLoggia } from './front-loggias.js';
 import { isInnerCorner, layMitred, neighbourOf } from './front-corners.js';
-import { FRONT_DEFAULTS } from './front-plan.js';
+import { FRONT_DEFAULTS, crownOver } from './front-plan.js';
 import { wallRound } from './wall-round.js';
 
 const PARAPET = { high: 0.9, thick: 0.25, cap: 0.08 }, // metres
@@ -30,8 +31,12 @@ const STAINED = 0.004, // metres before the wall
   NEAR = 0.02, // metres at which two are at one place
   LIFTED = 0.005, // metres over the wall's own foot at which what stands before it ends, so that it is over the ceiling of the room below, not in it
   EAVE_BACK = 0.5; // metres an eave goes in over the wall
-const paintedWith = (faces, { surface = 'render', colour = 0xcfc8ba, wear = 0.35 }, seed) =>
-  faces.use(SURFACE[surface], C(colour), wear, seed);
+
+// Matching sheets keep their joints in line across the wall and its trim. Tiles encode their size instead.
+const paintedWith = (faces, { surface = 'render', colour = 0xcfc8ba, wear = 0.35, seed, tile }, own, wall) => {
+  const aligned = surface === wall?.surface ? wall.seed : undefined;
+  faces.use(SURFACE[surface], C(colour), wear, surface === 'tile' ? tileSeed(tile) : (seed ?? aligned ?? own));
+};
 
 /**
  * The bars of a window and the sides of its hole, out to the face of the wall.
@@ -43,11 +48,27 @@ const paintedWith = (faces, { surface = 'render', colour = 0xcfc8ba, wear = 0.35
  * @param {number} floor The height of the floor it stands over, metres: no stain runs further down.
  */
 function buildWindow(faces, hole, wall, seed, floor) {
-  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], bar = 0.05, frame = 0x4a4642, hood, ledge, stain = 0, under } = hole;
-  faces.shade = IN_SHADE;
+  const {
+      u0,
+      u1,
+      v0,
+      v1,
+      sunk = 0.18,
+      panes = [2, 1],
+      bar = 0.05,
+      frame = 0x4a4642,
+      hood,
+      ledge,
+      surround,
+      guard,
+      stain = 0,
+      under,
+    } = hole,
+    { shade } = faces;
+  faces.shade = shade * IN_SHADE;
   paintedWith(faces, wall, seed);
   faces.recess([u0, u1], [v0, v1], [-sunk, 0], !ledge); // the ledge is its floor
-  faces.shade = 1;
+  faces.shade = shade;
   if (bar > 0) {
     paintedWith(faces, { surface: 'paint', colour: frame, wear: 0.2 }, seed);
     const deep = [-sunk - 0.03, -sunk + 0.04],
@@ -61,6 +82,18 @@ function buildWindow(faces, hole, wall, seed, floor) {
     rail(v1 - bar, v1);
     for (let i = 1; i < panes[0]; i++) post(u0 + ((u1 - u0) * i) / panes[0] - half, u0 + ((u1 - u0) * i) / panes[0] + half);
     for (let i = 1; i < panes[1]; i++) rail(v0 + ((v1 - v0) * i) / panes[1] - half, v0 + ((v1 - v0) * i) / panes[1] + half);
+  }
+  if (guard) {
+    const { bars, thick = 0.022, out = 0.07, upright = false, colour = frame } = guard,
+      [from, to] = upright ? [u0 + bar, u1 - bar] : [v0 + bar, v1 - bar],
+      deep = [out - sunk - thick / 2, out - sunk + thick / 2];
+    paintedWith(faces, { surface: 'paint', colour, wear: 0.2 }, seed);
+    for (let i = 1; i <= bars; i++) {
+      const at = from + ((to - from) * i) / (bars + 1),
+        across = [at - thick / 2, at + thick / 2];
+      if (upright) faces.slab(across, [v0, v1], deep, SIDE.front + SIDE.back + SIDE.left + SIDE.right);
+      else faces.slab([u0, u1], across, deep, SIDE.front + SIDE.back + SIDE.top + SIDE.bottom);
+    }
   }
   // what the rain has washed off the sill: darker at its two ends, where it runs over
   if (stain && !under) {
@@ -81,6 +114,22 @@ function buildWindow(faces, hole, wall, seed, floor) {
     paintedWith(faces, { surface: 'concrete', colour: hood.colour ?? wall.colour, wear: 0.4 }, seed);
     faces.slab([u0 - 0.1, u1 + 0.1], [v1, v1 + (hood.high ?? 0.12)], [0, hood.out ?? 0.3], SIDE.noBack);
   }
+  if (surround) {
+    const { wide = 0.16, out = 0.1, colour = frame, surface = 'render', wear = 0.2 } = surround,
+      deep = [-LIFTED, out];
+    paintedWith(faces, { surface, colour, wear }, seed);
+    for (const high of [
+      [v0 - wide, v0],
+      [v1, v1 + wide],
+    ])
+      faces.slab([u0 - wide, u1 + wide], high, deep, SIDE.noBack);
+    // the jambs stand between the two, which close them above and below
+    for (const across of [
+      [u0 - wide, u0],
+      [u1, u1 + wide],
+    ])
+      faces.slab(across, [v0, v1], deep, SIDE.front + SIDE.left + SIDE.right);
+  }
 }
 
 /**
@@ -90,17 +139,21 @@ function buildWindow(faces, hole, wall, seed, floor) {
  * @param {object} front Of `readBuilding`: its line `from` `to` (outside to its right), its `levels`, how many of its storeys are cellars (`lowest`), its `holes`,
  *   what each of its storeys has for a wall (`own`), the stretches of its top that are `bare` (`{ from, to }` metres, the whole of it if not said), its `number`, and `words`: what `planFront` takes, and
  *   `base`: `{ high, surface, colour, out }`, its foot, counted from the first floor over the cellars;
- *   `bands`: `{ low, high, surface, colour, out, storeys, under }`, one along each floor, from `low` to `high` metres over it, and along `under` of the cellars where the land falls away from them;
- *   `piers`: `{ every, width, out, surface, colour, from, to, ends }`, upright, from storey `from` to `to`; `fins` the same, thin;
+ *   `bands`: `{ low, high, surface, colour, out, storeys, under, tip }`, one along each floor, from `low` to `high` metres over it, and along `under` of the cellars where the land falls away from them;
+ *   with `back` it stands off the wall, a parapet that many metres before it; `pieces: { slant, gap }` breaks it at each pier, its ends cut back by `slant` metres; `past` lets the one along
+ *   the wall's top rise over it. `tip` splays the front edge past free ends by that many metres.
+ *   On a tiled finish, `tile` is the side of a square in metres (default 0.1).
+ *   `piers`: `{ every, at, width, out, surface, colour, from, to, ends, past, finishes }`, upright, from storey `from` to `to` and `past` metres more, at every so many metres or at these.
+ *   Overrides in `finishes` count from zero on the left, including skipped piers. `fins` are the same, thin.
  *   `lean`: radians, how far it leans outward as it rises (`leaning-fronts.js`);
  *   `entrance`: a barred door with a glazed frame, its `panes`, `bar` and `frame` as for a window;
- *   `balconies`: `FrontBalconies` (`front-balconies.js`);
- *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour }`.
+ *   `balconies`: `FrontBalconies` (`front-balconies.js`); `loggias`: `FrontLoggias` (`front-loggias.js`);
+ *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour, overRoof }`; `overRoof`: under a pitched roof too the parapet goes up, and the roof ends behind it, with no eave there.
  * @param {object} o
  * @param {number} o.foot How far down it goes, metres.
  * @param {number} [o.pierTop] Where its piers and fins end at the highest, metres: the underside of an eave over them. The wall's top unless given.
  * @param {object[]} [o.fronts] All of the building's, so that what runs along them goes round their corners in one.
- * @param {boolean} [o.crowned=true] Whether it has its crown: a wall under a pitched roof has none.
+ * @param {boolean} [o.crowned=true] Whether it has its crown: a wall under a pitched roof has none, unless its parapet says `overRoof`.
  * @param {import('../builder/city-surface.js').CityFaces} [o.painted] Where the panes go of balconies that are glazed in, its frame set by this.
  */
 export function buildFront(faces, front, { foot, crowned = true, pierTop = Infinity, fronts = [], painted = null }) {
@@ -114,7 +167,7 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
   // the wall itself, storey by storey, so that each may have its own colour
   const { free = [{ from: 0, to: length }], bare = [{ from: 0, to: length }] } = front,
     isFree = free.length === 1 && free[0].to - free[0].from > length - NEAR,
-    crown = crownOf(words),
+    crown = crownOf(front),
     eave = crowned && crown.kind === 'eave' && bare.length === 1 && bare[0].to - bare[0].from > length - NEAR ? crown.out : 0,
     rows = [isFree ? foot : levels[0], ...levels.slice(1)];
   rows.slice(1).forEach((high, k) => {
@@ -134,6 +187,11 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
     // A closed house has only the painted lobby behind its door. Frame it where that pane stands.
     if (hole.door?.barred && words.entrance) {
       buildWindow(faces, { ...words.entrance, ...hole, sunk: words.thick }, wall, own, levels[hole.storey]);
+      continue;
+    }
+    if (hole.kind === 'loggia') {
+      const stuff = { ...wall, ...front.own?.[hole.storey]?.wall };
+      buildLoggia(faces, hole, stuff, own, inner => buildWindow(faces, inner, stuff, own, levels[hole.storey]));
       continue;
     }
     if (hole.kind !== 'window') {
@@ -159,42 +217,52 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
     // `off` metres from the wall's two ends: what runs along it ends there, in the plane of the last one's side
     uprights = (piers, off = 0) => {
       if (!piers) return [];
-      const { every = 6, out = 0.25, from: first = 0, to: last = Infinity, ends = true } = piers,
+      const { every = 6, at, out = 0.25, from: first = 0, to: last = Infinity, ends = true, past = 0 } = piers,
         width = Math.min(length, piers.width ?? 0.5),
         count = Math.max(1, Math.round(length / every)),
         low = first === 0 ? null : levels[Math.min(levels.length - 1, lowest + first)],
-        high = Math.min(pierTop, last === Infinity ? top : levels[Math.min(levels.length - 1, lowest + last)]);
-      return Array.from({ length: count + 1 }, (_, i) =>
-        Math.min(length - width / 2 - off, Math.max(width / 2 + off, (length * i) / count)),
-      )
-        .slice(ends ? 0 : 1, ends ? undefined : -1)
-        .map(u => ({ u0: u - width / 2, u1: u + width / 2, v0: low, v1: high, out }))
+        high = Math.min(pierTop, last === Infinity ? top : levels[Math.min(levels.length - 1, lowest + last)]) + past,
+        places = at ?? Array.from({ length: count + 1 }, (_, i) => (length * i) / count).slice(ends ? 0 : 1, ends ? undefined : -1);
+      return places
+        .map(u => Math.min(length - width / 2 - off, Math.max(width / 2 + off, u)))
+        .map((u, i) => ({ index: at || ends ? i : i + 1, u0: u - width / 2, u1: u + width / 2, v0: low, v1: high, out }))
         .filter(({ u0, u1 }) => !holes.some(hole => hole.kind === 'door' && hole.u0 < u1 && hole.u1 > u0))
         .map(pier => {
           const isOn = !free.some(part => part.from < pier.u1 - NEAR && part.to > pier.u0 + NEAR),
             // in an inner corner the one of two is a hair lower than the other, whose top lies over its own
             less = pier.u0 < NEAR && isInner ? LIFTED : 0;
-          return { ...pier, v0: (low ?? (isOn ? levels[0] : foot + LIFTED)) + less, v1: high - less * 2 };
+          // The base returning round the corner already has its underside at foot + LIFTED.
+          return { ...pier, v0: (low ?? (isOn ? levels[0] : foot + 2 * LIFTED)) + less, v1: high - less * 2 };
         });
     },
-    layUprights = (list, { surface = wall.surface, colour = wall.colour, wear = 0.4 } = {}, sides) => {
-      paintedWith(faces, { surface, colour, wear }, own);
-      for (const { u0, u1, v0, v1, out } of list) faces.slab([u0, u1], [v0, v1], [0, out], sides);
+    layUprights = (list, told, sides) => {
+      if (!list.length) return;
+      const finish = { surface: wall.surface, colour: wall.colour, tile: wall.tile, wear: 0.4, ...told };
+      for (const { index, u0, u1, v0, v1, out } of list) {
+        const change = told.finishes?.[index];
+        paintedWith(faces, change ? { ...finish, ...change } : finish, own, wall);
+        faces.slab([u0, u1], [v0, v1], [0, out], sides);
+      }
     },
     piers = uprights(words.piers),
     // what stands before the wall at these heights at least as far as this: what runs along it ends there
     before = (low, high, out) => piers.filter(pier => pier.out >= out && pier.v0 <= low + 2 * LIFTED && pier.v1 >= high - 2 * LIFTED),
+    // every upright that rises between these heights, a little broader: what runs along the wall is parted there
+    between = (low, high, gap = 0.01) =>
+      piers.filter(pier => pier.v0 < high && pier.v1 > low).map(({ u0, u1 }) => ({ u0: u0 - gap, u1: u1 + gap, isPier: true })),
     // a piece of what runs along the wall, round the corner in one with the wall that meets it there; `alike` finds what that one has
-    run = ([u0, u1], up, out, storey, alike) =>
+    run = ([u0, u1], up, out, storey, alike, { back = 0, tip = 0, slants = [], sides = back ? SIDE.all : SIDE.noBack } = {}) =>
       layMitred(faces, {
-        ...{ across: [u0, u1], up, deep: [0, out] },
+        ...{ across: [u0, u1], up, deep: [back, out], sides },
+        tips: tip ? [u0 < NEAR ? tip : 0, u1 > length - NEAR ? tip : 0] : undefined,
         ends: [u0 < NEAR, u1 > length - NEAR].map((isThere, i) => {
+          if (slants[i]) return { slant: slants[i] };
           const met = isThere && neighbourOf(front, fronts, storey, i === 1),
             its = met && met.at && alike(met.front);
-          return its ? { at: met.at, deep: [0, its.out] } : null;
+          return its ? { at: met.at, deep: [its.back ?? 0, its.out] } : null;
         }),
       });
-  layUprights(piers, words.piers ?? undefined, SIDE.noBack);
+  layUprights(piers, words.piers, SIDE.noBack);
   layUprights(
     uprights(words.fins && { width: 0.12, every: 1.5, ...words.fins }, LIFTED),
     words.fins,
@@ -205,17 +273,17 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
     // what stands on the wall has the band round its own foot
     stoodOn = bare.length ? [{ from: 0, to: bare[0].from }, ...bare.map(({ to: end }, i) => ({ from: end, to: bare[i + 1]?.from ?? length }))] : [{ from: 0, to: length }]; // prettier-ignore
   for (const band of bandsOf(words)) {
-    const { low, high, out, surface = 'concrete', colour, wear } = band;
-    paintedWith(faces, { surface, colour, wear }, own);
+    const { low, high, out, back, pieces, past, tip } = band;
+    paintedWith(faces, { surface: 'concrete', ...band }, own, wall);
     for (let k = 0; k < levels.length; k++) {
       if (!isBanded(band, k, lowest)) continue;
-      const v1 = Math.min(top, levels[k] + high),
+      const v1 = past ? levels[k] + high : Math.min(top, levels[k] + high),
         v0 = base && base.out >= out && levels[k] + low < rim ? Math.max(rim, foot) : levels[k] + low;
       if (v1 - v0 < NEAR) continue;
       const isTop = k === levels.length - 1,
         cut = [
-          ...holes.filter(hole => hole.v0 < v1 && hole.v1 > v0),
-          ...before(v0, v1, out),
+          ...(back ? [] : holes.filter(hole => hole.v0 < v1 && hole.v1 > v0)),
+          ...(pieces ? between(v0, v1, pieces.gap) : before(v0, v1, out)),
           ...(isTop ? stoodOn.map(part => ({ u0: part.from, u1: part.to })) : []),
         ].sort((a, b) => a.u0 - b.u0),
         storey = front.storeys?.[Math.min(k, levels.length - 2)],
@@ -223,36 +291,56 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
           const at = other.levels.findIndex(level => Math.abs(level - levels[k]) < NEAR);
           return at >= 0 && bandsOf(other.words).find(each => isBanded(each, at, other.lowest) && each.low === low && each.high === high);
         };
-      let left = 0;
+      let left = 0,
+        begins = 0; // how much its left end is cut back, as where it follows on a pier
+      const slantAt = ({ isPier }) => (isPier && pieces.slant) || 0;
       for (const each of [...cut, { u0: length, u1: length }]) {
-        if (each.u0 - left > 0.05) run([left, each.u0], [v0, v1], out, storey, alike);
-        left = Math.max(left, each.u1);
+        if (each.u0 - left > 0.05) run([left, each.u0], [v0, v1], out, storey, alike, { back, tip, slants: [begins, slantAt(each)] });
+        if (each.u1 > left) [left, begins] = [each.u1, slantAt(each)];
       }
     }
   }
   if (base) {
-    const { high, out, surface, colour, wear } = base,
+    const { high, out } = base,
       low = foot + LIFTED,
-      cut = [...holes.filter(hole => hole.v0 < rim), ...before(low, rim, out)].sort((a, b) => a.u0 - b.u0),
+      // The foot stops beside the lowest doors. Higher doors can have windows below their sills.
+      cut = [...holes, ...before(low, rim, out)]
+        .filter(hole => hole.v0 < rim && hole.v1 > low)
+        .map(({ u0, u1, v0, v1, kind }) => ({
+          u0: Math.max(0, u0),
+          u1: Math.min(length, u1),
+          // under a door higher up it ends a hair below the sill, where the paving before it lies
+          v0: kind === 'window' ? Math.max(v0, low) : v0 <= levels[0] ? low : Math.max(v0 - LIFTED, low),
+          v1: Math.min(v1, rim),
+        }))
+        .sort((a, b) => a.v0 - b.v0),
+      edges = [...new Set([0, length, ...cut.flatMap(({ u0, u1 }) => [u0, u1])])].sort((a, b) => a - b),
       alike = other => {
         const { high: itsHigh = 0.8, out: itsOut = 0.05 } = other.words.base ?? { high: NaN };
         return itsHigh === high && other.storeys[0] === front.storeys[0] && { out: itsOut };
       },
-      put = (u0, u1, v0, v1) => u1 - u0 > 0.05 && v1 - v0 > 0.03 && run([u0, u1], [v0, v1], out, front.storeys?.[lowest], alike);
-    paintedWith(faces, { surface, colour, wear }, own);
-    let left = 0;
-    for (const { u0 } of [...cut, { u0: length }]) {
-      if (u0 < left) continue;
-      put(left, u0, low, rim);
-      // round a cellar's windows, one over another on one axis
-      const same = cut.filter(hole => Math.abs(hole.u0 - u0) < 0.05).sort((a, b) => a.v0 - b.v0);
-      left = Math.max(u0, ...same.map(hole => hole.u1));
-      let begins = same[0]?.kind === 'window' ? low : Infinity;
-      for (const hole of same) {
-        put(u0, left, begins, hole.v0);
-        begins = hole.v1;
+      put = (u0, u1, v0, v1) => {
+        if (u1 - u0 < 0.001 || v1 - v0 < 0.001) return;
+        const sides = SIDE.front | SIDE.top | SIDE.bottom | (u0 === 0 ? SIDE.left : 0) | (u1 === length ? SIDE.right : 0);
+        run([u0, u1], [v0, v1], out, front.storeys?.[lowest], alike, { sides });
+      };
+    paintedWith(faces, base, own, wall);
+    // A cellar door may span several windows above it. Split at every jamb and cut each strip at all its openings.
+    for (let i = 1; i < edges.length; i++) {
+      const [left, right] = [edges[i - 1], edges[i]];
+      let begins = low;
+      for (const hole of cut) {
+        if (hole.u1 <= left || hole.u0 >= right) continue;
+        put(left, right, begins, hole.v0);
+        begins = Math.max(begins, hole.v1);
       }
-      put(u0, left, begins, rim);
+      put(left, right, begins, rim);
+    }
+    // Close the jambs only where the cut exposes stone. Two adjacent strips share no hidden faces.
+    for (const { u0, u1, v0, v1 } of cut) {
+      const up = [v0, v1];
+      if (u0 > 0) faces.slab([0, u0], up, [0, out], SIDE.right);
+      if (u1 < length) faces.slab([u1, length], up, [0, out], SIDE.left);
     }
   }
   if (words.balconies) {
@@ -265,16 +353,16 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
 const stretchesOf = ({ bare, length }) => bare ?? [{ from: 0, to: length }];
 
 const bandsOf = ({ bands }) =>
-  (bands ? [].concat(bands) : []).map(band => ({ low: -0.3, high: 0, out: 0.06, storeys: null, under: 0, ...band }));
+  (bands ? [].concat(bands) : []).map(band => ({ low: -0.3, high: 0, out: 0.06, storeys: null, under: 0, back: 0, ...band }));
 
 // Whether a band runs along the floor of a level.
 const isBanded = ({ storeys, under }, level, lowest) => level >= lowest - under && (!storeys || storeys.includes(level - lowest));
 
-const crownOf = ({ crown }) => ({ kind: 'parapet', high: PARAPET.high, out: 0.06, ...crown });
+const crownOf = front => ({ kind: 'parapet', high: PARAPET.high, out: 0.06, ...crownOver(front) });
 
 // The top of a wall, along one stretch of it that nothing stands on.
 function buildCrown(faces, front, { from, to }, { top, wall, own, fronts }) {
-  const { kind, high, out, surface = wall.surface, colour = wall.colour, wear = 0.5 } = crownOf(front.words),
+  const { kind, high, out, surface = wall.surface, colour = wall.colour, wear = 0.5, tile = wall.tile, seed } = crownOf(front),
     { thick, cap } = PARAPET,
     { length } = front,
     isEave = kind === 'eave';
@@ -283,7 +371,7 @@ function buildCrown(faces, front, { from, to }, { top, wall, own, fronts }) {
   const ends = [from < NEAR, to > length - NEAR].map((isThere, i) => {
       const met = isThere && neighbourOf(front, fronts, front.storeys?.at(-1), i === 1);
       if (!met || Math.abs(met.front.levels.at(-1) - top) > NEAR) return { past: out };
-      const its = crownOf(met.front.words),
+      const its = crownOf(met.front),
         isOn = i
           ? stretchesOf(met.front).some(part => part.from < NEAR)
           : stretchesOf(met.front).some(part => part.to > met.front.length - NEAR);
@@ -295,7 +383,7 @@ function buildCrown(faces, front, { from, to }, { top, wall, own, fronts }) {
         ...{ across: [from - (isCap ? ends[0].past : 0), to + (isCap ? ends[1].past : 0)], up, deep: [back(out), before(out)], sides },
         ends: ends.map(end => (end.at ? { at: end.at, deep: [back(end.out), before(end.out)] } : null)),
       });
-  paintedWith(faces, { surface, colour, wear }, own);
+  paintedWith(faces, { surface, colour, wear, tile, seed }, own, wall);
   if (isEave) {
     run([top, top + high], [() => -EAVE_BACK, wide => wide], SIDE.all, true);
     return;

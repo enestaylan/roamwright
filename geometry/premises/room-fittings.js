@@ -35,8 +35,10 @@ import { columnsOf } from './building-solids.js';
 import { DOOR_STUFFS } from './hung-ways.js';
 import { offWalls } from './off-walls.js';
 import { raisedFloor, readRaised } from './raised-floor.js';
-import { boxRound, dressRoom, DRESSINGS, leftAtSeats, stretchesOf } from './room-dressing.js';
-import { boxesOfRoom } from './room-boxes.js';
+import { boxRound, dressRoom, DRESSINGS, leftAtSeats } from './room-dressing.js';
+import { stretchesOf } from './inner-walls.js';
+import { boxesOfRoom, wallLessOf } from './room-boxes.js';
+import { wallsBehind } from './walls-behind.js';
 
 const BEFORE_PANE = 0.55, // metres before a window that stay clear of what is high,
   OVER_SILL = 0.12; // and how far over its lower edge a thing may come
@@ -407,25 +409,41 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
         points: [[x0, z0], [x0, z1], [x1, z1], [x1, z0]].map(([x, z]) => [at.x + x * cos + z * sin, at.z - x * sin + z * cos]), // prettier-ignore
       });
   } else if (use && Math.min(frame.wide, frame.deep) > LEAST) {
+    const beyond = []; // what a box took of the others, before a wall of theirs
     for (const [i, box] of boxes.entries()) {
       const made = start(),
+        [cos, sin] = [Math.cos(box.yaw), Math.sin(box.yaw)],
         measure = measuring(made, box),
         { wide, deep, doors } = box,
         furnishing = furnishingSteps(made, use, {
           wide,
           deep,
           doors,
-          taken: takenIn(building, room, box, list),
+          taken: [
+            ...takenIn(building, room, box, list),
+            ...beyond.map(({ x, z, ...each }) => ({
+              ...each,
+              x: (x - box.x) * cos - (z - box.z) * sin,
+              z: (x - box.x) * sin + (z - box.z) * cos,
+            })),
+          ],
           low: beforeWindows(building, room, box),
-          openings: openingsOf(building, room, box),
+          openings: [...openingsOf(building, room, box), ...wallLessOf(box, within).map(each => ({ ...each, y0: 0, y1: Infinity }))],
+          onWall: raised ? undefined : wallsBehind(building, room, box),
           style,
           list,
           seed: room.id * 37 + 1 + i,
+          isBay: i > 0,
         });
-      while (!furnishing.next().done) {
+      let step;
+      while (!(step = furnishing.next()).done) {
         if (rules) taken.push(...measure());
         yield;
       }
+      // (all boxes of a room are turned alike)
+      beyond.push(
+        ...step.value.beyond.map(({ x, z, ...each }) => ({ ...each, x: box.x + x * cos + z * sin, z: box.z - x * sin + z * cos })),
+      );
       add(made, box);
     }
   }
@@ -448,7 +466,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
         if (rules) taken.push(...measured());
       }
       if (unmanned) into.stands.length = stood;
-      for (const each of into.solid.slice(before)) each.foot = row.y ?? 0; // what hangs or lies lower bars the way there
+      for (const each of into.solid.slice(before)) each.foot ??= row.y ?? 0; // what hangs or lies lower bars the way there
       if (thins) add(into, home, { thins: true });
       yield;
     }
@@ -463,7 +481,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
       })) {
         const before = made.solid.length;
         set(made, thing, { ...told, ...place });
-        for (const each of made.solid.slice(before)) each.foot = place.y;
+        for (const each of made.solid.slice(before)) each.foot ??= place.y;
         yield;
       }
     if (rules) {

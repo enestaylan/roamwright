@@ -22,13 +22,17 @@
 import { insetPolygon, polygonArea } from '../../math/plane/polygon.js';
 import { CityFaces, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+import { stepFloors } from '../towns/house-fittings.js';
 import { buildPlainHouse } from '../towns/plain-house.js';
+import { buildFitting } from '../towns/street-fittings.js';
 import { buildOutside } from './building-outside.js';
 import { readBuilding } from './building-plan.js';
 import { buildShutDoor } from './shut-doors.js';
 
 const LINED = { off: 0.35, colour: 0x17181a }, // metres behind the face of the walls
   JOB = 'closed houses',
+  THIN = 0.08, // metres: what is narrower, the bars of a window and a railing, is under a point of the picture from afar
+  FINE_CELL = 80, // metres to a side of the squares these are filed in, for they are seen only near by
   SIZES = { position: 3, normal: 4, paint: 4, along: 2, kind: 4 }; // numbers a corner
 
 /** The side of the squares whose houses are one body, metres. */
@@ -36,12 +40,19 @@ export const CLOSED_CELL = 160;
 
 // Dark walls that look inward, behind the panes: a picture taken from inside such a house, or as one passes its corner, never shows its window frames
 // hanging in the air before the world outside.
-function line(faces, { outline, base, top }) {
+function line(faces, { outline, base, top, fronts }) {
   const isOutward = polygonArea(outline) > 0,
     moved = insetPolygon(outline, isOutward ? LINED.off : -LINED.off),
     behind = moved ?? outline; // a house too narrow for it has them right at its walls
   faces.use(SURFACE.paint, C(LINED.colour), 0);
+  // not behind a loggia, which goes deeper than they stand and would lie in their shadow
+  const isCutInto = (from, to) =>
+    fronts.some(
+      ({ holes, from: [ax, az], to: [bx, bz] }) =>
+        holes.some(({ kind }) => kind === 'loggia') && Math.hypot((ax + bx - from[0] - to[0]) / 2, (az + bz - from[1] - to[1]) / 2) < 0.1,
+    );
   behind.forEach((from, i) => {
+    if (isCutInto(outline[i], outline[(i + 1) % outline.length])) return;
     const { frame, length } = wallFrame(behind[(i + 1) % behind.length], from, 0);
     faces.place(frame);
     faces.panel(0, base, length, top);
@@ -76,6 +87,29 @@ function sphereOf(position) {
   return [...low.map((value, i) => (value + high[i]) / 2), Math.hypot(...low.map((value, i) => high[i] - value)) / 2];
 }
 
+// A body in two: all that is broad, and the faces of bars and beads.
+function sifted(body) {
+  const { position, faces } = body,
+    far = (a, b) => Math.hypot(position[a] - position[b], position[a + 1] - position[b + 1], position[a + 2] - position[b + 2]),
+    [broad, thin] = [[], []];
+  for (let i = 0; i < faces; i++) {
+    const at = i * 12,
+      wide = Math.max(far(at, at + 3), far(at + 6, at + 9)),
+      high = Math.max(far(at + 3, at + 6), far(at + 9, at));
+    (Math.min(wide, high) < THIN ? thin : broad).push(i);
+  }
+  return [broad, thin].map(rows => ({
+    faces: rows.length,
+    ...Object.fromEntries(
+      Object.entries(SIZES).map(([name, size]) => {
+        const into = new body[name].constructor(rows.length * 4 * size);
+        rows.forEach((row, i) => into.set(body[name].subarray(row * 4 * size, (row + 1) * 4 * size), i * 4 * size));
+        return [name, into];
+      }),
+    ),
+  }));
+}
+
 function joined(bodies) {
   const faces = bodies.reduce((sum, body) => sum + body.faces, 0);
   if (!faces) return null;
@@ -98,31 +132,56 @@ function shutDoors(faces, { fronts }) {
   for (const { from, to, words, holes, number = 0 } of fronts)
     for (const hole of holes) {
       if (hole.kind !== 'door' || hole.door.kind === 'open') continue;
-      const { leaves, look } = hole.door;
+      const { leaves, look, glazed } = hole.door;
       faces.place(wallFrame(from, to, 0).frame);
       faces.seed = (number * 17 + 5) & 255;
-      buildShutDoor(faces, hole, { thick: words.thick, reveal: words.thick / 2, leaves, look, wall: words.wall });
+      buildShutDoor(faces, hole, { thick: words.thick, reveal: words.thick / 2, leaves, look, glazed, wall: words.wall });
     }
 }
 
 function closedHouse(plan) {
   const building = readBuilding(plan),
-    { name, at, y, turn, outline, base, top } = building,
+    { name, at, y, turn, storeys } = building,
     { faces, painted } = buildOutside(building),
-    [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  line(faces, building);
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+    houses = [];
+  // Neither the dark lining nor the solid below a terrace may continue up through the air.
+  for (let first = 0; first < storeys.length; ) {
+    const { outline, y: base } = storeys[first];
+    let end = first + 1;
+    while (end < storeys.length && storeys[end].outline === outline) end++;
+    const last = storeys[end - 1],
+      top = last.y + last.height;
+    line(faces, { outline, base, top, fronts: building.fronts });
+    houses.push({
+      name,
+      points: outline.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]),
+      y0: y + base,
+      y1: y + top,
+    });
+    first = end;
+  }
   shutDoors(faces, building);
   return {
     walls: setDown(faces.parts(), building),
     panes: painted.faces ? setDown(painted.parts(), building) : null,
-    house: { name, points: outline.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]), y0: y + base, y1: y + top },
+    more: fittingsOf(plan),
+    houses,
   };
+}
+
+// What the plan says hangs on its walls and stands at its door, each where it is in the world.
+function fittingsOf({ fittings }) {
+  if (!fittings?.length) return null;
+  const faces = new CityFaces();
+  for (const row of fittings) buildFitting(faces, row);
+  return faces.parts();
 }
 
 function plainHouse({ name, plain }) {
   const [walls, panes] = [new CityFaces(), new CityFaces()],
     solid = buildPlainHouse({ walls, panes }, plain);
-  return { walls: walls.parts(), panes: panes.faces ? panes.parts() : null, house: { name, ...solid } };
+  return { walls: walls.parts(), panes: panes.faces ? panes.parts() : null, houses: [{ name, ...solid }] };
 }
 
 // The plans by the square each stands in, always in the same order.
@@ -140,23 +199,28 @@ function bySquare(plans, cell) {
 /**
  * Builds them.
  *
- * @param {object[]} plans Each as `readBuilding` takes it, with a door to the open, which stays shut; or, for one that is only seen from afar, its `name`, where it is `at`, and as `plain`
+ * @param {object[]} plans Each as `readBuilding` takes it, with a door to the open, which stays shut, and with `fittings`, rows of `buildFitting` in the world: its number, the porch over its door,
+ *   its rain pipes; or, for one that is only seen from afar, its `name`, where it is `at`, and as `plain`
  *   what `buildPlainHouse` takes. One with a `cell` of its own lies in squares of that size: large ones for what is far off, so that it is few draws.
  * @param {object} [o]
  * @param {number} [o.cell=160] The side of a square, metres.
  * @param {number} [o.share=0] Which of the squares: this one and every `of`th after it. @param {number} [o.of=1]
- * @returns {{ walls: object, panes: object | null, houses: { name: string, points: number[][], y0: number, y1: number }[] }[]} For each square its two bodies, as `cityMesh` takes
- *   them, and its houses as `addHouses` does, all in the world.
+ * @returns {{ walls: object, panes: object | null, houses: { name: string, points: number[][], y0: number, y1: number }[], steps: object[], fine: object[] }[]} For each square its two bodies, as `cityMesh` takes
+ *   them, `fine` more of them for the bars of its windows and railings, which nobody sees from afar, its houses as `addHouses` does, and the steps before their doors as `createPrismField` does, all in the world.
  */
 export function closedSquares(plans, { cell = CLOSED_CELL, share = 0, of = 1 } = {}) {
   return bySquare(plans, cell)
     .filter((_, i) => i % of === share)
     .map(square => {
-      const built = square.map(plan => (plan.plain ? plainHouse(plan) : closedHouse(plan)));
+      const built = square.map(plan => (plan.plain ? plainHouse(plan) : closedHouse(plan))),
+        parts = built.map(({ walls, more }) => (more ? [walls, more] : [walls]).map(sifted)),
+        fine = Map.groupBy(parts, (_, i) => square[i].at.map(value => Math.floor(value / FINE_CELL)).join());
       return {
-        walls: joined(built.map(({ walls }) => walls)),
+        walls: joined(parts.flat().map(([broad]) => broad)),
+        fine: [...fine.values()].map(own => joined(own.flat().map(([, thin]) => thin))).filter(Boolean),
         panes: joined(built.flatMap(({ panes }) => panes ?? [])),
-        houses: built.map(({ house }) => house),
+        houses: built.flatMap(({ houses }) => houses),
+        steps: square.flatMap(({ fittings = [] }) => fittings.flatMap(stepFloors)),
       };
     });
 }

@@ -199,7 +199,6 @@ const seats = [
   sofa(2, [[9.75, 3.55, -2.75]], { cloth: 0x2b2624, tufted: 0 }),
   sofa(1, [[10.75, 1.75, -1.7]], { cloth: 0x2b2624, tufted: 0 }),
   { thing: 'rimmedTable', wide: 0.7, places: [[9.55, 2.25]] },
-  ...table([7.7, 2.6], { chairs: 3, turn: 0.2 }),
   // the south side: small tables along the cream walls, and the long one with letters round its rim
   ...table(long.at(3.8, 0.85), { chairs: 2, turn: 0.5, wide: 0.7 }),
   ...table(long.at(5.5, 0.85), { chairs: 2, turn: 0.45, wide: 0.7 }),
@@ -212,7 +211,7 @@ const seats = [
 
 const PICTURE = { thing: 'framedPicture', broad: 0, wide: 0.75, high: 0.75 };
 const onWalls = [
-  { thing: 'wallSconce', color: black, y: 2.05, places: [on(long, 1.3, 0.08), on(long, 3.3, 0.08), on(toilets, 0.8, 0.08), on(toilets, 4.1, 0.08), on(wallN, 0.35, WALL), on(wallN, 3.95, WALL)] }, // prettier-ignore
+  { thing: 'wallGlobe', color: black, y: 2.05, places: [on(long, 1.3, 0.08), on(long, 3.3, 0.08), on(toilets, 0.8, 0.08), on(toilets, 4.1, 0.08), on(wallN, 0.35, WALL), on(wallN, 3.95, WALL)] }, // prettier-ignore
   { ...PICTURE, y: 1.75, places: [on(long, 2.6, 0.08), on(long, 4.4, 0.08)] },
   {
     ...PICTURE,
@@ -220,9 +219,8 @@ const onWalls = [
     high: 0.7,
     y: 1.8,
     seed: 9,
-    places: [on(wallOf(SOUTH_EAST, WING_SOUTH), 1.4, WALL), on(wallOf(SOUTH_EAST, WING_SOUTH), 2.7, WALL)],
+    places: [on(wallOf(SOUTH_EAST, WING_SOUTH), 3.4, WALL)],
   },
-  { ...PICTURE, wide: 0.5, high: 0.4, y: 1.55, seed: 4, places: [on(wallOf(SOUTH_EAST, WING_SOUTH), 2.05, WALL)] },
   { thing: 'airUnit', y: 2.45, places: [on(long, 0.9, 0.08)] },
   { thing: 'radiator', wide: 1.1, y: 0.12, places: [on(wallN, 2.0, WALL), on(long, 3.1, 0.08)] },
   { thing: 'exitSign', y: 3.05, places: [on(wallOf(NORTH_EAST, NORTH), 4.65, WALL)] },
@@ -333,6 +331,7 @@ const hall = {
       glazed: { wide: 5, high: 3.3, across: 5, up: [2.25, 1.05], frame: black, doors: [0.8] },
     },
     { at: wallOf(WING_NORTH, NORTH_EAST).at(3, 0), name: 'veranda', wide: 0.95, high: 2.2, leaves: 1, glazed: { wide: 5, high: 3, across: 5, up: [2.25, 0.75], frame: black, doors: [0.12] } }, // prettier-ignore
+    { at: wallOf(SOUTH_EAST, WING_SOUTH).at(1.35, 0), name: 'garden', wide: 1, high: 2.2, leaves: 1, glazed: { wide: 2.5, high: 3, across: 3, up: [2.25, 0.75], frame: black, doors: [0.5] } }, // prettier-ignore
     { at: wallNW.at(1.75, 0), wide: 0.9, high: 2.1, leaves: 1, barred: true, look: { color: 0xd8c7a0, peep: false } },
   ],
 };

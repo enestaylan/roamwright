@@ -6,7 +6,7 @@
  * @level matter
  * @module
  */
-import { wallFrame } from '../builder/city-surface.js';
+import { COPING, SURFACE, wallFrame } from '../builder/city-surface.js';
 
 /** Metres under which a rim is walked over, and a step between two areas left open. */
 export const STANDS = 0.02;
@@ -28,6 +28,7 @@ const OUTWARD = 0.05, // metres past an edge at which is asked what lies there
  * @property {number[]} low How low it goes at both ends, metres. @property {number[]} top How high it stands there.
  * @property {number[]} inset How far its inner side is drawn in at both ends, so that two meet at a corner on one line.
  * @property {boolean[]} open Whether nothing goes on at each of its ends, so that one sees the end itself.
+ * @property {number} span Length of the whole side, before splits at changes of height or neighbour.
  * @property {number} starts How far along its edge it begins, metres. @property {*} there What lies beside it.
  */
 
@@ -83,6 +84,7 @@ function sagsIn(from, to, topAt) {
  * @param {number[][]} o.line `[x, z]` points. @param {boolean} o.closed Whether its last point goes on to the first.
  * @param {number} o.width How broad the beam is, into the area.
  * @param {(x: number, z: number) => *} o.beyond What lies at a place outside, or null where nothing is to be laid; asked just past the edge.
+ * @param {(x: number, z: number) => boolean} [o.blocked] Whether a solid obstacle occupies the outer edge, even around a corner.
  * @param {(there: *, x: number, z: number, inX: number, inZ: number) => number[]} o.levels `[low, top]` of the beam at a place of the edge, beside what lies there; `inX`, `inZ` is its other side.
  * @param {(from: number[], to: number[]) => number[]} [o.bends] Where the land under a straight line changes its slope, metres along it: a beam that ended elsewhere would leave the land
  *   standing over it between its two ends.
@@ -90,7 +92,7 @@ function sagsIn(from, to, topAt) {
  *   worked out a part at a time, and its parts together are the whole.
  * @returns {Beam[]}
  */
-export function beamsAlong({ line, closed, width, beyond, levels, bends, first = 0, end = Infinity }) {
+export function beamsAlong({ line, closed, width, beyond, blocked, levels, bends, first = 0, end = Infinity }) {
   const beams = [],
     many = closed ? line.length : line.length - 1,
     wayOf = i => {
@@ -119,8 +121,15 @@ export function beamsAlong({ line, closed, width, beyond, levels, bends, first =
     const at = (along, out) => [a[0] + frame.ax * along + frame.nx * out, a[1] + frame.az * along + frame.nz * out],
       ends = [insetAt(i), insetAt(i + 1)].map(inset => Math.min(inset, length * 0.49));
     const turns = bends?.(a, b) ?? [],
-      asked = (along, off) => beyond(...at(along, off), ...at(along, -off)),
-      beside = along => asked(along, OUTWARD) ?? (Math.min(along, length - along) < NEAR_CORNER ? asked(along, HAIR) : null);
+      beside = along => {
+        const outer = at(along, OUTWARD);
+        // A tighter probe can find the right neighbour round a corner, but must never step past a wall.
+        if (blocked?.(...outer)) return null;
+        return (
+          beyond(...outer, ...at(along, -OUTWARD)) ??
+          (Math.min(along, length - along) < NEAR_CORNER ? beyond(...at(along, HAIR), ...at(along, -HAIR)) : null)
+        );
+      };
     for (const { from, to, there } of stretchesOf(length, beside)) {
       if (there === null || to - from < 0.01) continue;
       const topAt = along => levels(there, ...at(along, 0), ...at(along, -width))[1],
@@ -137,6 +146,7 @@ export function beamsAlong({ line, closed, width, beyond, levels, bends, first =
           inset: [u0 === 0 ? ends[0] : 0, u1 === length ? ends[1] : 0],
           open: [true, true],
           starts: u0,
+          span: length,
         });
         meet(beams.at(-2), beams.at(-1));
       }
@@ -182,9 +192,17 @@ export function beamOutline(beam) {
 export function buildBeam(faces, beam, nose = 0, inside = false) {
   const { from, to, length, width, low, top, inset, starts, open } = beam,
     { frame } = wallFrame(from, to, 0),
-    along = corners => corners.map(([u, v, out]) => [u + starts, Math.abs(corners[0][1] - corners[2][1]) < 0.02 ? out : v]);
+    coping = faces.surface === SURFACE.granite && faces.seed === COPING,
+    // The four corners alternate ends. Follow the mitre even on a rounded lip, keeping the same fraction at both sides of a cut.
+    stoneAt = (u, end) => (coping ? (starts + end * length) / beam.span : u + starts);
   faces.place(frame, faces.view);
-  const add = corners => faces.face(corners, along(corners));
+  const add = (corners, first = 0) => {
+    const flat = Math.abs(corners[0][1] - corners[2][1]) < 0.02;
+    faces.face(
+      corners,
+      corners.map(([u, v, out], i) => [stoneAt(u, (first + i) % 2), flat ? out : v]),
+    );
+  };
   const round = Math.min(nose, width / 2),
     bent = round * (1 - Math.SQRT1_2),
     outer = inside ? 0 : round,
@@ -213,12 +231,12 @@ export function buildBeam(faces, beam, nose = 0, inside = false) {
         n1 = [0, up1, sign * out1];
       faces.face(
         corners,
-        corners.map(([u, v, out]) => [u + starts, v - sign * out]),
+        corners.map(([u, v, out], i) => [stoneAt(u, (first + i) % 2), v - sign * out]),
         [n0, n0, n1, n1],
       );
     }
   }
-  add([[length - inset[1], low[1], -width], [inset[0], low[0], -width], point(1,width,inner), point(0,width,inner)]); // prettier-ignore
+  add([[length - inset[1], low[1], -width], [inset[0], low[0], -width], point(1,width,inner), point(0,width,inner)], 1); // prettier-ignore
   add([point(0, outer, 0), point(1, outer, 0), point(0, width - inner, 0), point(1, width - inner, 0)]);
   // Close only exposed ends. Their upper outline follows the same two facets as the worn lip.
   for (let end = 0; end < 2; end++) {

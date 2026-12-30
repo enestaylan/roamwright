@@ -1,7 +1,7 @@
 // The fans in which setts are laid: what a land says of them reaches its ground, and what it leaves out is as it was.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SURFACE } from '../geometry/builder/city-surface.js';
+import { SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { slotDrain } from '../geometry/ground/drains.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { SETT_FANS, cityUniforms, settFans } from '../rendering/towns/city-material.js';
@@ -53,13 +53,13 @@ test('a turned grid keeps its phase across tiles and a cast drain follows the pa
         y = position[3 * i + 1],
         z = position[3 * i + 2];
       assert.ok(Math.abs(y - heightAt(x, z)) < 1e-5);
-      if (kind[i * 4] === SURFACE.drain) {
+      if (kind[i * 4] % SURFACES === SURFACE.drain) {
         slabs++;
         assert.equal(kind[i * 4 + 1], 32);
         assert.ok(Math.abs(along[i * 2] + z) < 1e-5 && Math.abs(along[i * 2 + 1] - x - 3) < 1e-5);
       } else {
         panels++;
-        assert.equal(kind[i * 4], SURFACE.setts);
+        assert.equal(kind[i * 4] % SURFACES, SURFACE.setts);
         assert.ok(Math.abs(along[i * 2] - x * Math.cos(turn) - z * Math.sin(turn)) < 1e-5);
         assert.ok(Math.abs(along[i * 2 + 1] - z * Math.cos(turn) + x * Math.sin(turn)) < 1e-5);
       }

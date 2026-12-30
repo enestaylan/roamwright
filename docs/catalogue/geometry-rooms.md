@@ -43,7 +43,7 @@ const things = cafeTables({ places: [[2, 1], [4.4, 1.3]], paints: [0xc8452f, 0x3
 const oneByOne = tableWithChairs([2, 1], { wide: 1.2, deep: 0.7, turn: 0.3, table: { thing: 'slatTable' }, chair: { thing: 'wovenChair' } }); // where the plan has each
 ```
 
-**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js), [bilkent/coffee-house/inside.js](../../examples/bilkent/coffee-house/inside.js).
+**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js), [bilkent/buildings/marmara.js](../../examples/bilkent/buildings/marmara.js).
 
 ## A cave one walks into through a split in the rock, standing out of a hillside
 
@@ -74,6 +74,24 @@ dustHeap(room, { x: 1, z: 1, r: 0.8, high: 0.3, seed: 4 });
 ```
 
 **Gives back:** `stoneTone(x, y, z, dust, gain)`: the stone's linear colour at a point. `stoneSheet(room, across, up, at, options)`: a rough sheet through the points `at` gives. `archedWall(room, wall)`: a wall of blocks with an arch. `etchedPlate(room, plate)`: a smoothed plate with signs in it. `dustHeap(room, heap)`: a low mound.
+
+## A clean room with a gowning room, a wet laboratory, a physics laboratory for a class or an office kitchenette
+
+`researchFittings` of `geometry/rooms/research-uses.js` ([Groups and places](place.md)). Rooms in a research building, as lists for `furnishRoom`. A gowning room has a change of clothes and a place for shoes. In the clean room, inspection takes the middle and the cabinets stand along the walls. The wet laboratory keeps the gas cylinders at a wall too. In the physics laboratory a class sits at benches in rows, facing the board, with the instruments in glazed cupboards along the walls. The kitchenette is for the break between shifts.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
+import { RESEARCH, researchFittings } from 'roamwright/geometry/rooms/research-uses.js';
+
+const room = startRoom('inspection', { x: 0, z: 0 });
+furnishRoom(room, 'cleanRoom', { wide: 8, deep: 6, doors: [[0, 3]] });
+const benches = RESEARCH.wetLab.filter(row => row.thing !== 'gasBottle');
+const style = { dressing: researchFittings({ every: 2 }) };
+console.log(benches.length, style.dressing.length);
+```
+
+**Gives back:** Rules for the room dressing. **Shown by:** [bilkent/buildings/sn-sl.js](../../examples/bilkent/buildings/sn-sl.js).
 
 ## A hall or a cave hewn out of columns of rock
 
@@ -152,14 +170,13 @@ const room = startRoom('hall', { x: 0, z: 0 });
 furnishRoom(room, 'diningHall', { wide: 6, deep: 5, style: { wood: 0x5a4030 } });
 ```
 
-**Gives back:** What stands where, and where in the world a flame burns, `[x, y, z]`, for the page's lamps. **Shown by:** [scenes-room.js](../../examples/scenes-room.js).
+**Gives back:** What stands where, where in the world a flame burns, `[x, y, z]`, for the page's lamps; and `beyond`, what a bay is to leave free (its `taken`): the places before what hangs on the wall behind it. **Shown by:** [bilkent/buildings/sn-sl.js](../../examples/bilkent/buildings/sn-sl.js), [scenes-room.js](../../examples/scenes-room.js).
 
 **Made of:**
 
 - `geometry/rooms/atelier-uses.js`: Rooms where things are drawn, painted, built, thrown, printed, woven, sewn and photographed: the studios and workshops of a school of art, design and architecture.
 - `geometry/rooms/gathering-uses.js`: Rooms where people wait, train, change, look at pictures, meet, buy, eat in passing and pray: a corridor of a school, a gallery, a gym, a changing room, a shop, a bookshop, a café, a porch for shoes.
 - `geometry/rooms/premises-uses.js`: Rooms where many are fed, meet, measure and speak to those far away: a dining hall, the room its food is given out in, a large kitchen with its scullery, a room to meet in, a laboratory of electronics, a shop of machines, a studio, a washroom.
-- `geometry/rooms/workplace-uses.js`: Rooms people work, learn and wait in today: an office, a room of computers, a class, a table for a seminar, a laboratory, a waiting room and a doctor's.
 
 ## A room indoors with walls, a floor, a ceiling, lamps and furniture
 
@@ -347,9 +364,12 @@ import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
 const room = startRoom('study', { x: 0, z: 0 });
 const { board } = furnish(room, 'table', { x: 1, z: 0.5, yaw: 0.2, wide: 1.6 });
 furnish(room, 'jug', { on: board.top, x: 0.3 });
+furnish(room, 'spotRail', { y: 3, bakedLight: { power: 1.5 } });
+furnish(room, 'spotRail', { y: 6, wide: 8, every: 2, bakedLight: { power: 5, range: 14 } });
+furnish(room, 'softLight', { x: -2, bakedLight: { joint: 'light', colour: 0xddeaff, down: 0 } });
 ```
 
-**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped, rail? }` (`isStation` where one stands, runs or lies: a running belt, a mat), `rail` the drop from a stool seat to its footrest and the distance ahead of its centre (metres), `tipped` where it is folded up, `y` the height of the seat and `board` that of the arm to write on it has, or 0. Where one stands before it, or behind it to serve, is noted in its `stands` (`standsOf`, stands.js), if its kind tells of that.
+**Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped, rail? }` (`isStation` where one stands, runs or lies: a running belt, a mat), `rail` the drop from a stool seat to its footrest and the distance ahead of its centre (metres), `tipped` where it is folded up, `y` the height of the seat and `board` that of its writing arm or desk, or 0. Where one stands before it, or behind it to serve, is noted in its `stands` (`standsOf`, stands.js), if its kind tells of that.
 
 ## A wall of dust or mist that stands round a place
 
@@ -380,16 +400,18 @@ altar(room, 0, -2, { width: 1.8, depth: 0.8, height: 1 });
 
 ## An entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones
 
-`studyTables` of `geometry/rooms/furniture-groups.js` ([Parts](part.md)). Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, what is before an outer door, a coffee house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
+`facingSeats` of `geometry/rooms/furniture-groups.js` ([Parts](part.md)). Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, what is before an outer door, a coffee house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
 
 ```js
-import { lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { facingSeats, lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 
 const things = [...porterDesk([2, 1.4, 0], { color: 0x8a5c38 }), ...lounge(0xd8702a, [6, 3]), ...studyTables(0x3b5a78, [6, 8], [9, 8])];
+const desks = [[4, 12], [7, 12]];
+things.push({ thing: 'tubeTable', wide: 1.6, deep: 1, places: desks }, { thing: 'chair', places: facingSeats(desks, [-0.4, 0.4], 0.75) });
 const plan = { name: 'house', storeys: [{ height: 3.4, rooms: { name: 'hall', things, doors: [{ at: [4, 0], wide: 1.8 }] } }] };
 ```
 
-**Gives back:** Rows for a room's `things`. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
+**Gives back:** Places for a chair row, facing inwards. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
 
 ## An underground hall of stone with a vault, flagstones and doorways
 
@@ -415,6 +437,24 @@ import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
 const room = startRoom('vault', { x: 0, z: 0 });
 lightReaching(room, [0, 3.2, 0], { far: 4, light: 0.5 }); // as through a rift: half a lit room's light four metres off
 ```
+
+## Layouts for classrooms, laboratories and offices that I can change before furnishing a room
+
+`WORKPLACES` of `geometry/rooms/workplace-uses.js` ([Groups and places](place.md)). Rooms people work, learn and wait in today: an office, a room of computers, a class, a table for a seminar, a laboratory, a waiting room and a doctor's. Each a list as `ROOM_USES` has it, for `furnishRoom`; its front wall, +z, has the door and its back wall the board. Office desks bring their own swivel chair within reach of the keyboard. Told less room they hold less.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
+
+import { WORKPLACES } from 'roamwright/geometry/rooms/workplace-uses.js';
+
+const room = { wide: 9, deep: 7, doors: [[3.6, 3.5]] };
+furnishRoom(startRoom('lab', { x: 0, z: 0 }), 'computerRoom', room);
+const withoutScreen = WORKPLACES.classroom.filter(({ thing }) => thing !== 'rollScreen'); // or one of them changed
+furnishRoom(startRoom('class', { x: 20, z: 0 }), withoutScreen, room);
+```
+
+**Shown by:** [bilkent/data/ff-teaching.js](../../examples/bilkent/data/ff-teaching.js).
 
 ## People who keep out of the tables and counters of a room without being told of each
 

@@ -28,7 +28,7 @@ const life = createPlaceLife({
 const { people } = life; // of `createWorld`; its `build` calls `life.show(world, glass)`, its `onFrame` `life.update(world.camera, seconds)`
 ```
 
-**Gives back:** `people` for that of `createWorld`; `show` once its world is there, with what its windows share: `line` is what `startLine` gave, whose `traffic` `createLineRoad` draws; `update` once a frame, with whether lamps are lit. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+**Gives back:** `people` for that of `createWorld`; `sounds({ strikes, levels })` for `life` of `createWorldSound` after the movers have been made. Give it the land's fountain strikes and a multiplier for voices by house name. `show` once its world is there, with what its windows share: `line` is what `startLine` gave, whose `traffic` `createLineRoad` draws; `update` once a frame, with whether lamps are lit. **Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
 ## A few houses set down where I say, built and lit
 
@@ -129,17 +129,23 @@ out.isIn(); // true
 out.spot().z > 8; // true: out of doors, before the door
 ```
 
-**Gives back:** `home` is the plan of the house they are in, null for one out of doors; `spot` is the place to stand at, `y` at its sill, and the way one looks there, away from the house; null for a visitor who is in none.
+**Gives back:** `home` is the plan of the house they are in, null for one out of doors; `spot` is the place to stand at, `y` at its sill or on the court steps below, and the way one looks there, away from the house; null for a visitor who is in none.
 
 ## A land of kilometres whose far roads are laid finely only where somebody comes near
 
-`createLandNearby` of `rendering/world/land-nearby.js` ([Groups and places](place.md)). The parts of a large land that are laid finely as somebody comes near: until then its roads lie there plainly, in their own colours, so that nobody ever sees bare air where the ground should be. What is nearest, and what one makes for, comes first.
+`createLandNearby` of `rendering/world/land-nearby.js` ([Groups and places](place.md)). The parts of a large land that are laid finely as somebody comes near: until then its roads lie there plainly, in their own colours, so that nobody ever sees bare air where the ground should be. What is nearest, and what one makes for, comes first; what one has left far behind lies plainly again, and its fine form is let go of.
 
 ```js
+import { layCountry } from 'roamwright/geometry/ground/laid-country.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createLandNearby } from 'roamwright/rendering/world/land-nearby.js';
 
-const nearby = createLandNearby({ country, show, take, builders: world.workers, reach: 900 });
-nearby.follow(seconds, camera.position); // once a frame
+const country = layCountry({ rect: { x0: -40, z0: -40, x1: 40, z1: 40 }, base: { surface: 'grass', colour: 0x586046 } }),
+  fine = new Map(),
+  show = (faces, tile) => void (scene.add(fine.set(tile, cityMesh(faces)).get(tile)), (plain[tile].visible = false)),
+  take = tile => void (fine.get(tile).removeFromParent(), (plain[tile].visible = true)); // what lies there plainly
+const nearby = createLandNearby({ country, show, take, reach: 900 }); // with `builders: world.workers` the page itself does nothing
+nearby.follow(1 / 60, camera.position); // once a frame
 await nearby.laidBefore({ x: 1010, z: -1662 }); // before somebody is set down there
 ```
 
@@ -272,6 +278,19 @@ title.joinSearch(null); // there is none here; given that of `createWorldSearch`
 
 **Gives back:** As `createTitleWays` gives it, and `tellKeys(rows)`, which puts the rows of the page's corner on it once the world knows them all; `joinSearch(search)`, which gives its search button the world's search (`createWorldSearch`), or takes the button away where there is none: pressed earlier it waits for it, and the title stays as long as the search is open; `over()`, for that search's own `over`.
 
+## A town of a thousand kerbs that one walks through without a hitch
+
+`createEdgesAhead` of `rendering/world/edges-ahead.js` ([Groups and places](place.md)). The kerbs and edges of a laid land worked out before somebody treads there. A height on the ground is asked for wherever one stands, and the first who asks near a square has all its stones laid: tens of milliseconds, which no frame has. Here they are laid one stretch after another in what a frame has to spare, the nearest first, round the visitor and where they go.
+
+```js
+import { createEdgesAhead } from 'roamwright/rendering/world/edges-ahead.js';
+
+const edges = createEdgesAhead({ edgesAhead: (x, z) => false }); // as `layCountry` and `layGround` have it: whether there was anything to lay
+edges.follow(1 / 60, camera.position); // once a frame
+```
+
+**Gives back:** `follow`.
+
 ## A town of many buildings that stops walkers, hides what is behind it and is drawn a square at a time
 
 `createTownSite` of `rendering/world/town-site.js` ([A world](world.md)). Where a world is built upon: gives every part of a town its site by its place, gathers what is built in squares of the plan that are drawn or left out as one, keeps what stops a walker and what hides the view, and hands it all to the world. What the first picture does not show can be built after it, a step at a time.
@@ -332,7 +351,7 @@ const world = await createWorld({
 world.sky.setHour(21);
 ```
 
-**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`, `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `comers` (`createWorldComers`: what is held only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 **Made of:**
 
@@ -444,7 +463,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's map: `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and says whether there was any to leave; `doorOf` is the main door (one of `doorsOut`) of the house a place of the world is, null for one that is none of them, and `isOf` whether the visitor is in that house just now: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`. Whoever comes out, by a door or by `leave`, goes on in flight close over the ground, in a world whose visitor can fly. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's map. `home` gives the plan around the visitor or a fixed camera, null outside. For the map use `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and says whether there was any to leave; `doorOf` is the main door (one of `doorsOut`) of the house a place of the world is, null for one that is none of them, and `isOf` whether the visitor is in that house just now: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`. Whoever comes out, by a door or by `leave`, goes on in flight close over the ground, in a world whose visitor can fly. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Doors one can enter by, told from the others by light
 
@@ -753,7 +772,7 @@ const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900,
 trees.update(seconds); // each frame
 ```
 
-**Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## Vines, vegetables and bushes that the parts of a town plant, drawn in a world
 

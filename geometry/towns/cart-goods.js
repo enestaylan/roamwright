@@ -25,6 +25,9 @@ const TURN = Math.PI * 2,
   STALKS = 0x3f6134, // sRGB, of cut flowers
   LABELS = [0xf1efe6, 0xc9302c, 0x2d6fae]; // of bottles, and their caps
 
+// Of the six faces round a ring's section those one sees: of the uppermost of a pile all but the one it lies on, of the next its outer side and the upper edge of its hole, of the others the outer side.
+const RING_FACES = [[0, 1, 2, 3, 5], [0, 2, 5], [0, 5]]; // prettier-ignore
+
 const ball = (radius, pieces = 4) =>
   Array.from({ length: pieces + 1 }, (_, i) => {
     const angle = (i / pieces) * Math.PI;
@@ -48,16 +51,18 @@ function* places({ across: [left, right], deep: [rear, front], random, full }, [
 const LAY = {
   rings(faces, { size, high, up, colours, random, plain, ...shelf }) {
     const [radius, thick] = [0.066 * size, 0.0165 * size],
-      pieces = plain ? { round: 8, sides: 4 } : { round: 14, sides: 6 },
       off = amount => (random() - 0.5) * amount;
     for (const [u, out] of places({ ...shelf, random }, [radius * 2.45, radius * 2.45]))
       for (let k = 0; k < high; k++) {
         faces.use(SURFACE.paint, dim(C(pick(colours, random)), 0.85 + 0.3 * random()), 0.1);
-        layRing(faces, [u + off(0.012), up + thick * (1 + k * 1.75), out + off(0.012)], [off(0.1), 1, off(0.1)], {
-          radius,
-          thick,
-          ...pieces,
-        });
+        const [middle, way] = [
+            [u + off(0.012), up + thick * (1 + k * 1.75), out + off(0.012)],
+            [off(0.1), 1, off(0.1)],
+          ],
+          rim = radius + thick * 0.7;
+        if (plain)
+          layRound(faces, [middle[0], middle[1] - thick, middle[2]], way, [[rim, 0], [rim, thick * 1.75], ...(k + 1 < high ? [] : [[radius - thick, thick * 1.5]])], 6); // prettier-ignore
+        else layRing(faces, middle, way, { radius, thick, round: 12, only: RING_FACES[Math.min(2, high - 1 - k)] });
       }
   },
   rolls(faces, { size, high, up, colours, random, plain, ...shelf }) {
@@ -82,7 +87,7 @@ const LAY = {
       wide = Math.min(right - left, front - rear) * 0.46,
       sides = plain ? 5 : 10;
     faces.use(SURFACE.gravel, C(colours[0]), 0.2);
-    faces.turned(middle, [[wide, 0], [wide * 0.78, wide * 0.2], [wide * 0.4, wide * 0.42], [1e-3, wide * 0.5]], { sides: 18 }); // prettier-ignore
+    faces.turned(middle, [[wide, 0], [wide * 0.78, wide * 0.2], [wide * 0.4, wide * 0.42], [1e-3, wide * 0.5]]); // prettier-ignore
     // paper cones stand round it, filled
     for (let i = 0; i < 9; i++) {
       const angle = (i / 9) * TURN,
