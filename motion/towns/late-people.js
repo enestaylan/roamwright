@@ -14,7 +14,7 @@
  * @need the people of a house made by a worker while the page is open
  * @module
  */
-import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
+import { pageShare } from '../../runtime/frames/frame-share.js';
 import { createPosts } from './at-posts.js';
 import { createPlacePeople } from './place-people.js';
 import { createGaze } from './street-gaze.js';
@@ -57,8 +57,10 @@ export function createLatePeople({ most, dressed = {}, keepers = {}, middle, rea
       const own = [...mine, ...free.splice(0, Math.max(0, options.count - mine.length))],
         count = Math.min(options.count, own.length);
       if (count <= 0) continue;
-      if (settled.length) await nextFrameOrTurn();
+      await pageShare.turn();
+      const began = performance.now();
       settled.push(createPlacePeople({ ...options, count, hour, figures: own }));
+      pageShare.took(performance.now() - began);
     }
     // whoever is dressed as a post wants it keeps it, or else anyone of them
     const posts = all.flatMap(({ posts: theirs = [] }) => theirs).slice(0, idle.length);

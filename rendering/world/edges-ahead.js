@@ -11,6 +11,7 @@
  * @need a town of a thousand kerbs that one walks through without a hitch
  * @module
  */
+import { pageShare } from '../../runtime/frames/frame-share.js';
 import { createForesight } from '../../motion/visitor/foresight.js';
 
 const EVERY = 16, // metres between the places that are looked at, which no square's side is shorter than
@@ -46,8 +47,10 @@ export function createEdgesAhead({ edgesAhead }, { reach = 96, now = () => perfo
         Object.assign(last, { x: eye.x, z: eye.z });
         due = look(eye, soon);
       }
-      const until = now() + SPARE;
+      const began = now(),
+        until = began + pageShare.left(SPARE);
       while (due.length && now() < until) if (!edgesAhead(due.at(-1).x, due.at(-1).z)) due.pop();
+      pageShare.took(now() - began);
     },
   };
 }
