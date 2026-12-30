@@ -5,6 +5,7 @@
 import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { mappedQuarterJobs } from 'roamwright/geometry/towns/mapped-quarter-jobs.js';
+import { LOWER_WALL } from '../around/lower-bank.js';
 import { officeRailings, WALK_WIRE } from '../around/dogramaci.js';
 import { fitBoulevardMasts } from '../around/masts.js';
 import { bareLand } from '../levels.js';
@@ -39,7 +40,7 @@ function freeGround() {
 
 // Keep the club and the boulevard on the same weave, with a separate mesh for the metalwork.
 const grounds = land => ({
-  parts: [estateWalls(), pondDeck(), clubHalls(), officeRailings(land)],
+  parts: [estateWalls(), pondDeck(), clubHalls(), officeRailings(land), LOWER_WALL.build()],
   wire: WALK_WIRE,
   heightAt: land.heightAt,
   fittings: posts => fitBoulevardMasts(posts, land.bareAt),

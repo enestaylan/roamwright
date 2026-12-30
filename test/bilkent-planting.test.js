@@ -13,6 +13,7 @@ import { avenueLamps } from '../examples/bilkent/center/roadside.js';
 import { ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { officeRailings } from '../examples/bilkent/around/dogramaci.js';
 import { HILL_TRACKS } from '../examples/bilkent/around/east-hill.js';
+import { CLEARING, LOWER_WALL } from '../examples/bilkent/around/lower-bank.js';
 import { GARDEN_TRACKS } from '../examples/bilkent/around/market-bank.js';
 
 import marmara, { around as canteen } from '../examples/bilkent/buildings/marmara.js';
@@ -440,5 +441,22 @@ test('the poplars and young trees stand in the paved east reservation, clear of 
         assert.equal(land.surfaceAt(x + dx, z + dz), 'setts');
         assert.ok(Math.abs(pit.y + pit.lean[0] * dz - pit.lean[1] * dx - land.heightAt(x + dx, z + dz)) < 0.01, [x, z].join());
       }
+  }
+});
+
+test('the ribbed wall above the return lane stands clear of roots with its step inside the concrete', () => {
+  const {
+    solids: [{ points, y0, y1 }],
+  } = LOWER_WALL.build();
+  assert.ok(![...stems, ...shrubs].some(({ x, z }) => insidePolygon(points, x, z)));
+  const young = stems.filter(({ x, z }) => insidePolygon(CLEARING, x, z));
+  assert.ok(young.length > 30 && young.every(({ size }) => size < 0.8));
+  for (let i = 0; i <= 20; i++) {
+    const at = (a, b) => a.map((n, k) => n + ((b[k] - n) * i) / 20);
+    const back = at(points[0], points[1]),
+      front = at(points[3], points[2]);
+    assert.ok(Math.abs(land.heightAt(...back) - y1) < 0.1);
+    if (i >= 4 && i <= 16) assert.ok(Math.abs(land.heightAt(...front) - y0 - 0.4) < 0.05);
+    assert.ok(isSoil(land.surfaceAt(...front)));
   }
 });

@@ -26,6 +26,7 @@ import { hillTrees } from './center/hill-trees.js';
 import { SAPLINGS } from './center/library-bed.js';
 import { MEDIAN_TREES, medianWay } from './center/median.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
+import { CLEARING } from './around/lower-bank.js';
 import { treesAround } from './country.js';
 import { DRY_GROUND, DRY_SHRUBS, DRY_TREES } from './data/dry-ground.js';
 import { TERRACE_PLANTS } from './data/food-terrace.js';
@@ -319,7 +320,12 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = [], fillSlopes)
         size *= 0.8;
       }
       const kind = formOf(name, form ?? of(x, z, 13));
-      if (isTreeless(x, z) || onTrack(x, z, 1.1) || (!isTold && (insidePolygon(eastBank, x, z) || gardenPlots(x, z)))) return;
+      if (
+        isTreeless(x, z) ||
+        onTrack(x, z, 1.1) ||
+        (!isTold && (insidePolygon(eastBank, x, z) || insidePolygon(CLEARING, x, z) || gardenPlots(x, z)))
+      )
+        return;
       if (form === undefined && (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z))) return;
       numbers.push(x, 0, z, size, kind);
     },
@@ -400,7 +406,8 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = [], fillSlopes)
   // Plant the slopes last so neither the roads nor the woods elsewhere change their forms.
   const shrubs = [];
   for (const slope of fillSlopes?.(numbers) ?? []) {
-    for (const { kind, x, z, size } of slope.trees) if (isPastEyes({ x, z })) set(kind, x, z, size);
+    for (const { kind, x, z, size } of slope.trees)
+      if (isPastEyes({ x, z })) set(kind, x, z, size, undefined, insidePolygon(CLEARING, x, z));
     shrubs.push(...slope.shrubs);
   }
   // The island trees stand in bare pits. Keep them apart from the ivy and shrubs in the campus pits.

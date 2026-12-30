@@ -494,6 +494,18 @@ const { spots, faces, top } = rakedWalls(into, { ...walls, spots: [slit, way, ho
 fossils(into, { at: faces.at, fits: faces, count: 80 });
 ```
 
+## A steep cut in a hillside held by weathered concrete, with a guarded upper edge
+
+`retainingWall` of `geometry/towns/retaining-wall.js` ([Parts](part.md)). A ribbed concrete retaining wall with a rail along the drop. The bank meets the coping at both ends. Give the grade to workedHeights and build the two views in the worker that makes the street.
+
+```js
+import { retainingWall } from 'roamwright/geometry/towns/retaining-wall.js';
+const bank = retainingWall({ from: [0, 0], to: [40, 0], high: 5, cell: 2, ivy: [{ start: 21, long: 5 }] });
+const grades = [bank.grade], { walls, solids } = bank.build();
+```
+
+**Gives back:** A firm grade and a maker of walls and solids for buildQuarterGrounds. **Shown by:** [bilkent/around/lower-bank.js](../../examples/bilkent/around/lower-bank.js).
+
 ## A stone channel of water beside a road, with crossings
 
 `createRoadCanal` of `geometry/towns/road-canal.js` ([Groups and places](place.md)). A canal running beside a road, set in a town frame: a stone-lined channel of standing water held up on low banks of masonry a little way off the road's line, so it reads on any ground without cutting it, stepping down the slope run by run as an irrigation leat does. Where a track crosses it, the water runs on under a flat slab, a culvert one can walk over. The lining goes into a builder of the town kit's (its grey stone by default), the water into a builder of its own handed back as a still-water order (`{ mesh, mat: 'pool' }`), so the canal adds no material or program of its own. Worker-safe.
