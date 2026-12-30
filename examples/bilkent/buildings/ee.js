@@ -12,9 +12,9 @@ import { USES, forUse } from '../house-uses.js';
 import { ENGINEERING, STUDIES } from '../notices.js';
 
 const TRAVERTINE = 0xd1ccbf,
-  METAL = 0x85888a, // of the roof
+  METAL = 0xbfb6a6, // of the roof
   PALE = { surface: 'paint', colour: 0xc9d3d0 }, // the panels between a window and the next one over it
-  FRAME = 0x6d8494,
+  FRAME = 0x83888a, // of grey metal, round the court
   PORTAL = -12, // z of its middle, on the axis of the court
   BLUE = 0x34506b,
   AMBER = 0xe9a94a,
@@ -22,10 +22,8 @@ const TRAVERTINE = 0xd1ccbf,
   WHITE = { surface: 'render', colour: 0xefece3, wear: 0.16 }, // round the court
   LIFT = [32.27, -14.6, -Math.PI / 2];
 
-const STAIRS = [
-  { area: [14.3, -3.2, 17.9, 2.8], up: '+z', turns: 1, wide: 1.6 },
-  { area: [41.4, -19.7, 47.4, -16.6], up: '+x', turns: 1, wide: 1.4 },
-];
+const EAST_STAIRS = { area: [41.4, -19.7, 47.4, -16.6], up: '+x', turns: 1, wide: 1.4 },
+  STAIRS = [{ area: [14.3, -3.2, 17.9, 2.8], up: '+z', turns: 1, wide: 1.6 }, EAST_STAIRS];
 
 // The corridors: grey as high as a shoulder, where bags and trolleys rub along, and a ceiling that hangs lower than the rooms'.
 const way = {
@@ -208,10 +206,13 @@ const loftIn = colour => ({
   loft: { things: [...lounge(colour, [6, -5]), picture([8.2, -3.71, Math.PI], [11.8, -3.71, Math.PI]), pots([1.2, -4.2], [13.2, -4.1])] },
 });
 
+// The large room to the south, of another use on every storey.
+const southIn = use => ({ south: room('southRoom', use, 'corridorSouth', '{floor}17') });
+
 // What every storey over the ground has, but for its west.
 const UPPER = {
   north: pair('classroom', [12, 14]),
-  south: room('southRoom', 'seminarRoom', 'corridorSouth', '{floor}17'),
+  ...southIn('seminarRoom'),
   east: UPPER_EAST,
   court: { name: 'court', sky: true, over: 'court', sides: { corridorNorth: 'open', corridorSouth: 'open' } },
 };
@@ -227,7 +228,7 @@ const PROJECTS = [
   { thing: 'queueRail', places: [[7.4, -5.9, 0]] },
 ];
 
-// The court: chairs of woven cane round tables of steel on red-brown brick, and a bed of white pebbles along the glass.
+// The court: chairs of woven cane round tables of steel on dark brown boards, and a bed of white pebbles along the glass.
 const TABLES = [[19.4, -15.2], [23, -14.6], [26.4, -15.3], [18.9, -10.6], [22.4, -11], [25.8, -10.4]]; // prettier-ignore
 const COURT = [
   { thing: 'footTable', wide: 0.8, places: TABLES },
@@ -252,7 +253,50 @@ const DEEP = 3.6, // metres
   EAST_WALL = [48, -11],
   small = at => ({ width: 1, sill: 0.7, head: 3.2, sunk: 0.3, panes: [1, 2], under: undefined, at });
 
-/** Five storeys round a court open to the sky; one comes in on the third. */
+// The roof falls inward: four slopes of sheet from the eaves, level all round, down to the court.
+const EAVES = 17.1, // metres over the entrance
+  AT_COURT = 13.4,
+  TO_COURT = ((out, court) =>
+    out.map(([ax, az], i) => {
+      const next = (i + 1) % 4;
+      return [[ax, EAVES, az], [out[next][0], EAVES, out[next][1]], [court[next][0], AT_COURT, court[next][1]], [court[i][0], AT_COURT, court[i][1]]]; // prettier-ignore
+    }))(
+    [[-0.12, 8.42], [48.12, 8.42], [48.12, -33.02], [-0.12, -33.02]], // prettier-ignore
+    [[16.5, -8.2], [29.6, -8.2], [29.6, -17.4], [16.5, -17.4]], // prettier-ignore
+  );
+
+// The row under the eaves, on the east alone: a way along rooms that have their balconies like those below.
+const UNDER_EAVES = [[39.7, 8.3], [39.7, -32.9], [48, -32.9], [48, 8.3]], // prettier-ignore
+  attic = (to, name, at, from) => ({
+    cut: 'z',
+    at,
+    parts: Array.from({ length: at.length + 1 }, (_, i) => ({ name: `${name}${i}`, use: 'office', doors: [{ to, sign: `EE-6${String(from + i).padStart(2, '0')}` }] })), // prettier-ignore
+  }),
+  ATTIC = {
+    cut: 'z',
+    at: [-20.2, -16.2],
+    parts: [
+      {
+        cut: 'x',
+        at: [42],
+        parts: [
+          { name: 'atticNorth', ...way, ceiling: { high: 2.5 }, sides: { atticStair: 'open' }, things: [posters(STUDIES, [41.9, -23.2, -Math.PI / 2]), pots([40.5, -32.4])] }, // prettier-ignore
+          attic('atticNorth', 'north', [-28.9, -25.4], 1),
+        ],
+      },
+      { name: 'atticStair', ...way, ceiling: { high: 2.5 } },
+      {
+        cut: 'x',
+        at: [42],
+        parts: [
+          { name: 'atticSouth', ...way, ceiling: { high: 2.5 }, sides: { atticStair: 'open' }, things: [board(ENGINEERING, [40.2, -9, Math.PI / 2]), picture([40.18, -2.6, Math.PI / 2]), hose([40.2, 3, Math.PI / 2]), seats([40.44, 5.4, Math.PI / 2])] }, // prettier-ignore
+          attic('atticSouth', 'south', [-13.25, -10.15, -6.7, -2.9, 0.8, 4.3], 4),
+        ],
+      },
+    ],
+  };
+
+/** Five storeys round a court open to the sky, and a row of rooms more under the eastern eaves; one comes in on the third. */
 export default {
   name: 'Elektrik ve Elektronik Mühendisliği (EE)',
   at: [126.8, -318.6],
@@ -466,7 +510,7 @@ export default {
           court: {
             name: 'court',
             sky: true,
-            floor: { surface: 'brick', colour: 0xa5654c, wear: 0.34 },
+            floor: { surface: 'wood', colour: 0x5e4a42, wear: 0.4 },
             sides: { corridorNorth: 'glass', corridorSouth: 'glass', corridorWest: 'glass' },
             doors: [
               { to: 'corridorSouth', wide: 1.8, leaves: 2, look: { panes: true } },
@@ -520,7 +564,7 @@ export default {
                       across: [1, 1, 1.15, 1.15, 1, 1],
                       up: [2.7, 2.5, 1, 2.2, 1],
                       frame: 0xc4cbca,
-                      coat: 0x4f646c,
+                      coat: 0x93a5ab,
                     },
                     wide: 1.9,
                     leaves: 2,
@@ -562,7 +606,7 @@ export default {
       outline: WITH_PORTAL,
       rooms: storeyRooms(
         ROUND,
-        { ...UPPER, ...SEATS_MORE, west: storeyRooms(UPPER_WEST, loftIn(BLUE)) },
+        { ...UPPER, ...SEATS_MORE, ...southIn('electronicsLab'), west: storeyRooms(UPPER_WEST, loftIn(BLUE)) },
         { words: { floor: 4, westBelow: 'entrance', eastBelow: 'entrance' } },
       ),
       stairs: STAIRS,
@@ -572,12 +616,23 @@ export default {
       outline: WITH_PORTAL,
       rooms: storeyRooms(
         ROUND,
-        { ...UPPER, ...CASE_MORE, west: storeyRooms(UPPER_WEST, loftIn(0x8a4a38)) },
+        {
+          ...UPPER,
+          ...CASE_MORE,
+          ...southIn('computerRoom'),
+          west: storeyRooms(UPPER_WEST, { ...loftIn(0x8a4a38), westMiddle: { use: 'seminarRoom' } }),
+        },
         { words: { floor: 5, westBelow: 'voidWest', eastBelow: 'voidEast' } },
       ),
+      stairs: [EAST_STAIRS],
     },
+    // under the high side of the eastern slope there is room for one row more
+    { height: 3.1, outline: UNDER_EAVES, ceiling: { high: 2.55 }, rooms: ATTIC },
   ],
-  roof: { kind: 'flat', surface: 'metal', colour: METAL, wear: 0.2 },
+  roof: {
+    ...{ kind: 'sloped', slopes: TO_COURT, surface: 'metal', colour: METAL, wear: 0.2, seams: 0.5, thick: 0.25 },
+    ...{ gutter: null, caps: null, edge: { high: 0.2, surface: 'metal', colour: 0x4d5052, wear: 0.2 } },
+  },
   front: {
     wall: { surface: 'travertinePanels', colour: TRAVERTINE, wear: 0.14 },
     thick: 0.45,
@@ -593,7 +648,20 @@ export default {
     ...[-7, -17].map(z => ({ near: [1.8, z], windows: null })),
     { near: [DEEP, PORTAL], windows: null },
     // the south: a bay as broad as four of the slots that follow it
-    { near: [23.2, 8.3], windows: slots([{ at: 11.5, width: 3.8, panes: [3, 3] }, 17.1, 20.3, 23.5, 26.8, 30, 33.3, 36.5, 39.8]) },
+    {
+      near: [23.2, 8.3],
+      windows: slots([
+        { at: 11.5, width: 3.8, sill: 0.3, head: 4.12, panes: [3, 3], under: { surface: 'metal', colour: 0x46524f } },
+        17.1,
+        20.3,
+        23.5,
+        26.8,
+        30,
+        33.3,
+        36.5,
+        39.8,
+      ]),
+    },
     { near: [23.2, 8.3], storeys: [0], windows: null },
     { near: [23.2, -32.9], windows: slots([4.2, 7.4, 10.6, 13.8, 17.1, 19.8, 23, 26.4, 29.2, 32.4, 40.8, 44]) },
     { near: [23.2, -32.9], storeys: [0], windows: null },
@@ -602,11 +670,19 @@ export default {
       near: EAST_WALL,
       windows: { ...STRIP, under: PALE, at: [13.1, 26.9] },
       balconies: {
-        ...{ at: [1.9, 5.5, 9.1, ...[16.9, 20, 23.1].map(at => ({ at, wide: 3.1 })), 32.1, 35.7, 39.3], wide: 3.6, depth: 1.3, from: 0 },
-        ...{ kinds: 'rail', cheeks: 0.12, surface: 'concrete', colour: 0xc9c7bf, wear: 0.12, iron: 0x8d9294 },
+        ...{
+          at: [2.25, 5.75, 9.25, ...[16.9, 20, 23.1].map(at => ({ at, wide: 3.1 })), 31.95, 35.45, 38.95],
+          wide: 3.5,
+          depth: 1.3,
+          from: 0,
+        },
+        ...{ kinds: 'tubes', surface: 'concrete', colour: 0xc9c7bf, wear: 0.12, iron: 0x8d9294 },
+        ...{ cheeks: { thick: 0.08, surface: 'paint', colour: 0x626362 }, surround: { thick: 0.26 } }, // dark screens between them, one pale frame round each bay
         door: { wide: 2.3, high: 2.5, panes: [3, 1], frame: 0xdfe3e2 },
       },
     },
+    ...[[39.7, -12], [44, 8.3], [44, -32.9]].map(near => ({ near, storeys: [5], windows: null })), // prettier-ignore
+    { near: EAST_WALL, storeys: [5], windows: { ...STRIP, head: 2, panes: [1, 1], under: PALE, at: [13.1, 26.9] } },
     {
       near: EAST_WALL,
       storeys: [1],
@@ -666,7 +742,7 @@ const EE_NAMES = [
     thing: 'wallName',
     text,
     high: 0.17,
-    color: 0x3b3a38,
+    color: 0x77736b,
     y: 2.75 - i * 0.28,
     places: [[1.78, PORTAL + off, yaw]],
   })),
@@ -678,11 +754,11 @@ export const around = {
     {
       outline: [[-8.8, PORTAL - 6.4], [0, PORTAL - 6.4], [0, PORTAL - 6], [DEEP, PORTAL - 3.8], [DEEP, PORTAL + 3.8], [0, PORTAL + 6], [0, PORTAL + 6.6], [-8.8, PORTAL + 6.6]], // prettier-ignore
       y: 0.02,
-      thick: 0.5,
+      thick: 1.5, // down into the land, which falls away beside it
       surface: 'granite',
       colour: 0xa7a298,
       parapet: { high: 0.9, surface: 'granite', colour: 0xaaa59a },
-      rail: { colour: 0xa9adb0 },
+      rail: { colour: 0xa9adb0, hand: 0xa9adb0 },
       // to the door past the sides of the portal, and to the land
       open: [[DEEP, PORTAL], [1.8, PORTAL - 4.9], [1.8, PORTAL + 4.9], [0, PORTAL - 6.2], [0, PORTAL + 6.3], [-8.8, PORTAL]], // prettier-ignore
     },
@@ -710,16 +786,16 @@ export const around = {
   ],
   porches: [
     // the wall over the portal, and the beams under it, each lower than the one before it
-    { outline: [[0, PORTAL + 6], [DEEP, PORTAL + 3.8], [DEEP, PORTAL - 3.8], [0, PORTAL - 6]], under: 10.3, thick: 2.65, surface: 'travertinePanels', colour: TRAVERTINE }, // prettier-ignore
+    { outline: [[0, PORTAL + 6], [DEEP, PORTAL + 3.8], [DEEP, PORTAL - 3.8], [0, PORTAL - 6]], under: 10.3, thick: 5.5, surface: 'travertinePanels', colour: TRAVERTINE }, // prettier-ignore
+    // and on up to the eaves, before the roof that falls away behind it
+    { outline: [[0, PORTAL + 6], [0.3, PORTAL + 5.82], [0.3, PORTAL - 5.82], [0, PORTAL - 6]], under: 15.8, thick: 0.96, surface: 'travertinePanels', colour: TRAVERTINE }, // prettier-ignore
     // the first a little behind the wall it bears
     ...[0.02, 0.75, 1.5, 2.25, 3].map((x, i) => {
       const half = 6 - (x + 0.35) * (2.2 / DEEP);
       return { outline: [[x, PORTAL + half], [x + 0.35, PORTAL + half], [x + 0.35, PORTAL - half], [x, PORTAL - half]], under: 9.95 - i * 0.1, thick: 0.45 + i * 0.1, surface: 'stone', colour: 0xe9e4d9 }; // prettier-ignore
     }),
-    // what frames each bay of balconies at its top
-    ...[[0.25, 10.9], [15.35, 24.65], [30.3, 41]].map(([u0, u1]) => ({ outline: [[48, 8.3 - u0], [49.32, 8.3 - u0], [49.32, 8.3 - u1], [48, 8.3 - u1]], under: 11.2, thick: 0.3, surface: 'concrete', colour: 0xc9c7bf })), // prettier-ignore
   ],
-  services: { pipes: 0, boxes: 0, units: 4, hoods: 6, bare: [[0, 0], [48, -12], [23, 8.3]], seed: 9 }, // prettier-ignore
+  services: { pipes: 0, boxes: 0, units: 0, hoods: 0 },
   things: [
     ...atDoor([DEEP - 0.05, PORTAL, -Math.PI / 2], { wide: 1.9, bins: null }),
     ...[[2.7, -3.2], [2.7, 3.2], [1.7, 4], [0.7, 4.5]].map(([x, off]) => ({ thing: 'plantTub', box: { wide: 0.6, high: 0.45, color: 0x8a5a3c }, plant: { high: 1.7, wide: 0.7 }, places: [[x, PORTAL + off, 0]] })), // prettier-ignore
@@ -768,8 +844,9 @@ export const views = [
 export const known = [
   'outline and court (map)',
   'a cube of pale stone, three storeys to the west, with a splayed portal of 12 m in the middle under a beamed soffit, curtain wall and white double doors; level forecourt, granite parapet, steel rail; conifers in tubs (street view 2014)',
-  'the south front: one broad bay and eight upright slots; the east front: three bays of balconies, two strips of glass, the name over the door, broad steps (pictures of the place)',
-  'the glass corridor round the court: red-brown brick, wicker chairs, steel tables, white walls four floors high with open galleries',
+  'the south front: one broad bay and eight upright slots; the east front: two rows of windows, four rows of balconies in three framed bays, two strips of glass, the name over the door, broad steps (pictures of the place)',
+  'a roof of grey sheet in four slopes that fall inward to the court, nothing standing on it (picture from the air, 2022)',
+  'the glass corridor round the court: a deck of dark brown boards, chairs of cane, steel tables, white walls four floors high with open galleries',
   'the Mozart Café on one side of the court',
   'numbers EE-01, 03 to 05, 101 to 103, 211, 214, 317, 412, 517',
 ];
@@ -778,6 +855,7 @@ export const guessed = [
   'floor at -17 m, storeys of 4.2 m, two of them under the entrance on the west',
   'which number lies on which floor',
   'all walls but those round the court, the bridges across the high hall, what every room holds',
-  'the north front', // in the pictures there is one floor of balconies more on the east
+  'the north front',
+  'how high the eaves and the edge at the court lie; that the topmost row is one of rooms on the east alone',
   'on which side of the court the leaning wall of blue glass and the white pebbles are',
 ];

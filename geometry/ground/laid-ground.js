@@ -241,14 +241,11 @@ export function layGround({
   }
   for (const group of held.keys()) if (!begins.has(group)) begins.set(group, filed);
   const stairs = flights.map(flight =>
-    (flight.isRamp ? layRamp : layFlight)(
-      {
-        ...flight,
-        y0: flight.y0 ?? heightOf(areaAt(...flight.from), ...flight.from),
-        y1: flight.y1 ?? heightOf(areaAt(...flight.to), ...flight.to),
-      },
-      { groundAt: drawnLand },
-    ),
+    (flight.isRamp ? layRamp : layFlight)({
+      ...flight,
+      y0: flight.y0 ?? heightOf(areaAt(...flight.from), ...flight.from),
+      y1: flight.y1 ?? heightOf(areaAt(...flight.to), ...flight.to),
+    }),
   );
   const built = [...stairs, ...layLandingRails(stairs)];
   for (const flight of stairs) {
@@ -530,7 +527,7 @@ export function layGround({
       for (let x = box.x0; x < box.x1 - 1e-6; x += cell) if (!isElsewhere(x, z)) laySquare(faces, x, z);
     buildEdges(faces, box);
     digSides(faces, box);
-    for (const flight of built) if (isBuiltIn(box, flight)) flight.build(faces);
+    for (const flight of built) if (isBuiltIn(box, flight)) flight.build(faces, { heightAt: drawnLand, crossings });
     if (skirt) hang(faces, box);
     return faces;
   }

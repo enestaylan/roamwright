@@ -28,9 +28,9 @@ test('rails at both ends and the middle of a wide fan, cheeks at the ends alone'
 
 test('an exposed stair reaches below the lower bank, and keeps a handrail specified by the house', () => {
   const faces = new CityFaces(),
-    f = layFlight(guardFlight({ ...run, rail: { at: [0.35] } }), { groundAt: x => (x < -1.6 ? -2 : 0) });
+    f = layFlight(guardFlight({ ...run, rail: { at: [0.35] } }));
   assert.equal(f.solids.length, 3);
-  f.build(faces);
+  f.build(faces, { heightAt: x => (x < -1.6 ? -2 : 0), crossings: () => [] });
   const { position } = faces.parts();
   assert.ok(position.every(Number.isFinite));
   assert.ok(position.some((v, i) => i % 3 === 1 && v < -2));

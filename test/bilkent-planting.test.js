@@ -6,10 +6,13 @@ import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
+import marmara, { around as canteen } from '../examples/bilkent/buildings/marmara.js';
 import { plans } from '../examples/bilkent/buildings.js';
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
 import {
   BANKS,
+  BY_EE,
+  EAST_BANK,
   DRUM,
   GROUPS,
   MAIN_WALK,
@@ -44,6 +47,16 @@ const ground = campusGround(plans),
   ),
   lines = MAIN_WALK.map(({ line }) => readMapLine(line)),
   byWalk = stems.filter(({ x, z }) => Math.abs(x + 27) < 25 && z > 145 && z < 330);
+
+test('the trees below Marmara clear both the terrace and its glass rail', () => {
+  const [east, south] = marmara.at,
+    deck = canteen.decks[0].outline.map(([x, z]) => [x + east, z + south]),
+    rail = [...deck, deck[0]];
+  for (const { x, z } of stems) {
+    if (Math.abs(x - east) > 40 || Math.abs(z - south) > 50) continue;
+    assert.ok(!insidePolygon(deck, x, z) && lineDistance(rail, x, z) >= 2.7, `tree at ${x}, ${z}`);
+  }
+});
 
 test('the pine bend has a dry needle bed, while the lawns carry scattered leaves', () => {
   const wood = ground.areas.find(area => area.seed === GRASS_LITTER.needles && area.surface === 'grass');
@@ -177,6 +190,14 @@ test('no tree stands on the setts before the Odeon, nor in the first 25 metres b
     assert.ok(Math.hypot(dx, dz) > 5 && !(ahead > 0 && ahead < 25 && aside < 6 + ahead * 0.6), `a tree at ${x}, ${z}`);
     if (isOdeon(x, z)) assert.ok(isSoil(land.surfaceAt(x, z)), `a tree in the paving at ${x}, ${z}`);
   }
+});
+
+test("on the bank before EE's east front only the few trees told one by one stand", () => {
+  const told = Object.values(BY_EE).flatMap(([line]) => readMapLine(line)),
+    bank = readMapLine(EAST_BANK),
+    there = stems.filter(({ x, z }) => insidePolygon(bank, x, z));
+  assert.equal(there.length, told.length);
+  for (const [x, z] of told) assert.ok(there.some(tree => Math.hypot(tree.x - x, tree.z - z) < 0.01), `none at ${x},${z}`); // prettier-ignore
 });
 
 test('the three saplings share a raised bed with the junipers and the bench stands off its rim', () => {

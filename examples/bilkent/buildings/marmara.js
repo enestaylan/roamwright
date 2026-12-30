@@ -4,7 +4,7 @@
  *
  * @module
  */
-import { cafeTables } from 'roamwright/geometry/rooms/cafe-tables.js';
+import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 
 const TRAVERTINE = 0x958f79,
   PURPLE = { cloth: 0x4b2a63, figures: [], border: 0.02 },
@@ -226,6 +226,41 @@ export default {
                   { thing: 'extinguisher', against: 'right', along: 0.75, up: 0.85, off: 0, flat: true },
                 ],
                 floor: KITCHEN_FLOOR,
+                // what has just come in, on its pallets before the door, and what carries it to the stores
+                things: [
+                  {
+                    thing: 'palletPile',
+                    places: [
+                      [18.6, -46.2, 0.06],
+                      [16.9, -46.1, -0.04],
+                      [18.2, -57, 0.1],
+                      [12.4, -56.2, 1.52],
+                    ],
+                  },
+                  { thing: 'palletPile', deep: 1, places: [[14.9, -57.4, -0.08]] },
+                  {
+                    thing: 'trolley',
+                    wide: 1.1,
+                    deep: 0.65,
+                    high: 0.92,
+                    places: [
+                      [17.2, -49.4, 0.5],
+                      [12.6, -47.6, EAST],
+                    ],
+                  },
+                  {
+                    thing: 'trayTrolley',
+                    places: [
+                      [13.9, -45, Math.PI],
+                      [13.1, -45, Math.PI],
+                    ],
+                  },
+                  { thing: 'handBaskets', places: [[20.2, -46.4, 0.2]] },
+                  { thing: 'table', wide: 1.2, deep: 0.6, places: [[20.4, -55.2, WEST]] },
+                  { thing: 'papers', y: 0.76, places: [[20.4, -55.4, WEST]] },
+                  { thing: 'shellChair', places: [[19.6, -55.2, EAST]] },
+                  { thing: 'doormat', wide: 2.2, places: [[21.1, -51.75, WEST]] },
+                ],
                 doors: [
                   { at: [22, -51.75], wide: 2.4, leaves: 2 },
                   { to: 'kitchen', wide: 1.8, leaves: 2, swings: 'both' },
@@ -263,6 +298,54 @@ export default {
                 use: 'waitingRoom',
                 doors: ['scullery'],
                 things: [
+                  // where they change, and eat before the noon rush
+                  {
+                    thing: 'lockers',
+                    places: [
+                      [9.4, -9.4, 0],
+                      [10.35, -9.4, 0],
+                      [11.3, -9.4, 0],
+                      [15.4, -9.4, 0],
+                      [16.35, -9.4, 0],
+                      [17.3, -9.4, 0],
+                    ],
+                  },
+                  {
+                    thing: 'changingBench',
+                    places: [
+                      [10.4, -7.9, 0],
+                      [16.4, -7.9, 0],
+                    ],
+                  },
+                  {
+                    thing: 'table',
+                    wide: 1.8,
+                    deep: 0.8,
+                    places: [
+                      [14.6, -2.2, 0],
+                      [14.6, 1.4, 0.04],
+                    ],
+                  },
+                  {
+                    thing: 'shellChair',
+                    shell: 0xd96a24,
+                    places: [-2.2, 1.4].flatMap(z => [
+                      [14.1, z - 0.75, 0.1],
+                      [15.2, z - 0.7, -0.2],
+                      [14.2, z + 0.75, Math.PI],
+                      [15.1, z + 0.85, 2.9],
+                    ]),
+                  },
+                  {
+                    thing: 'teaGlass',
+                    y: 0.76,
+                    places: [
+                      [14.3, -2.4, 0],
+                      [15, -2, 1],
+                      [14.8, 1.2, 0],
+                    ],
+                  },
+                  { thing: 'waterBottle', y: 0.76, places: [[14.6, 1.6, 0]] },
                   hung('apronHooks', 1.65, [
                     [8.12, -5, EAST],
                     [8.12, -3.4, EAST],
@@ -582,34 +665,31 @@ const SHELTERS = ROOF_SPANS.map(([from, to]) => ({
   piers: { places: [0.03, 0.35, 0.67, 0.97].map(share => [25.4, from + (to - from) * share]), ...POSTS },
 }));
 
-const TABLES_THERE = [
-  // The poles stand outboard of the chairs, clear of their backs.
-  ...PARASOLS.map(([x, z]) => [x - 1.38, z]),
-  ...[-11.6, -8.6, -5.6, -2.6, -28.4, -31.6, -34.8].map(z => [23.55, z]),
-];
-const TERRACE_FINISHES = {
-  table: { deep: 0.85, wood: 0x6b665f },
-  wovenChair: { cane: 0x2a2725, metal: 0x232323 },
-};
-const TERRACE_TABLES = {
-  places: TABLES_THERE,
-  table: 'table',
-  chair: 'wovenChair',
-  off: 0.42,
-  wide: 0.85,
-  seed: 11,
-  bears: [['tableStand', 0.8], ['teaGlass', 0.9], ['paperCup', 0.4], ['mealTray', 0.3], ['waterBottle', 0.3]], // prettier-ignore
-};
-const onTerrace = cafeTables(TERRACE_TABLES).map(row => ({ ...row, ...TERRACE_FINISHES[row.thing] }));
-const chairs = onTerrace.find(({ thing }) => thing === TERRACE_TABLES.chair).places;
+// Leave the pole side free, and space by the door to join the aisle.
+const BY_GLASS = [-11.6, -8.6, -5.6, -2.6, -28.4, -31.6, -34.8];
+const TABLES_THERE = [...PARASOLS.map(([x, z]) => [x - 1.38, z, 3, 0.26]), ...BY_GLASS.map((z, i) => [23.15, z, i ? 4 : 3, 0.35])];
 
-/** The chairs of each table there, `[x, z, yaw]`. */
-export const TERRACE_CHAIRS = TABLES_THERE.map(([x, z]) => chairs.filter(([u, w]) => Math.hypot(u - x, w - z) < 1.2));
+/** Tables and their chairs, in plan metres. The first two seats face each other, parallel to the aisle. */
+export const TERRACE_TABLES = TABLES_THERE.map(([x, z, chairs, apart]) =>
+  tableWithChairs([x, z], {
+    wide: 1.06,
+    deep: 1.06,
+    chairs,
+    apart,
+    turn: Math.PI,
+    table: { thing: 'table', wood: 0x817e78 },
+    chair: { thing: 'wovenChair', cane: 0x2a2725, metal: 0x232323 },
+  }),
+);
+
+// Keep the middle clear for two diners' trays, one from each end.
+const napkins = { thing: 'napkinBox', color: 0xe1e0d6, y: 0.76, places: TABLES_THERE.map(([x, z]) => [x + 0.41, z]) };
+const tea = { thing: 'teaGlass', y: 0.76, places: TABLES_THERE.filter((_, i) => i % 3).map(([x, z]) => [x - 0.4, z]) };
 
 /** What stands before its doors, for the land and the place; the plan has nothing of it. */
 export const around = {
   things: [
-    ...[troughs, cashpoint, ...onTerrace],
+    ...[troughs, cashpoint, ...TERRACE_TABLES.flat(), napkins, tea],
     { thing: 'planter', box: { wide: 2.1, deep: 0.8, high: 0.5, rim: 0.05, color: 0x8f8d88 }, plant: { high: 1.1, wide: 0.9 }, places: [-23.4, -20.9, -18.4].map(z => [22.7, z, Math.PI / 2]) }, // prettier-ignore
     // purple banners on the upper wall, and two flags on bowed rods by the doors
     { thing: 'wallBanner', y: 5.1, wide: 0.9, long: 2.8, cloth: PURPLE, places: [[-1.45, -8.4, -Math.PI / 2 - 0.066]] },
