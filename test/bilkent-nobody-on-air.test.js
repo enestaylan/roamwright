@@ -16,6 +16,7 @@ import { HOUSES_READ, OUTDOOR_POSTS } from '../examples/bilkent/life/staff.js';
 import { odeonBody, odeonChair } from '../examples/bilkent/odeon/body.js';
 import { AT as ODEON } from '../examples/bilkent/odeon/figures.js';
 import { ODEON_POSTS, odeonPeople } from '../examples/bilkent/odeon/life.js';
+import { buildYards } from '../examples/bilkent/staff-quarter.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { buildThings } from '../examples/bilkent/things.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
@@ -38,8 +39,8 @@ import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
-  // as far as anybody walks: the campus with the staff's quarter, and the coffee house by the traffic lights
-  WALKED = [{ x0: -430, z0: -960, x1: 340, z1: 450 }, { x0: 1000, z0: -1620, x1: 1080, z1: -1540 }], // prettier-ignore
+  // as far as anybody walks: the campus with the staff's quarter, and round the coffee house by the traffic lights
+  WALKED = [{ x0: -430, z0: -960, x1: 340, z1: 450 }, { x0: 1000, z0: -1640, x1: 1100, z1: -1530 }], // prettier-ignore
   SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
   RESTING = new Set([...Object.keys(SEATED), 'lean']);
 
@@ -190,6 +191,7 @@ function drawOutside() {
   }
   const things = new CityFaces();
   buildThings(things, campus.heightAt);
+  buildYards(things, campus.heightAt);
   buildSchool(things, campus.heightAt);
   buildSlope(things, campus.heightAt);
   buildPlayYard(things, PLAYGROUND, { groundAt: campus.heightAt, bareAt: campus.heightAt });
@@ -236,7 +238,7 @@ describe('out of doors', () => {
       change = 0;
     const doing = new Set();
     for (const door of [...academic, ...library]) {
-      // The upper door at FF leads onto its balcony.
+      // At the sports hall the approaches are too narrow, and the coffee house's own guests fill its veranda. The upper door at FF leads onto its balcony.
       if (door.y !== undefined && door.y > groups[0].heightAt(door.x + door.nx * 0.4, door.z + door.nz * 0.4) + 1) continue;
       const part = groups.find(p => at(door, p.doors[0]));
       assert.ok(part, `at ${door.x}, ${door.z}`);

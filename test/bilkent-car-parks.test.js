@@ -17,7 +17,7 @@ test('no car park is without cars, and none is full', () => {
   for (const lot of without) assert.ok(Math.abs(polygonArea(outlines[lot])) < 170, `car park ${lot} has none`);
   bays.forEach((of, lot) => {
     const taken = cars.filter(car => of.some(({ x, z }) => Math.hypot(car.x - x, car.z - z) < 0.6)).length;
-    if (!of.length) return;
+    if (!of.length || of[0].lot !== lot) return; // (two single spaces share one count)
     assert.ok(taken > 0, `car park ${lot} is empty`);
     if (of.length > 2) assert.ok(taken < of.length, `car park ${lot} is full`);
     if (of.length > 30) assert.ok(taken > of.length * 0.15 && taken < of.length * 0.6, `car park ${lot}: ${taken} of ${of.length}`);

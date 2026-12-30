@@ -189,7 +189,8 @@ test('no steps of the map run through those a house brings with it', () => {
 });
 
 test('every closed body is a building that can be read, on its own outline', () => {
-  for (const house of HOUSES) {
+  // the school's houses are built whole by `lojmans/school.js`
+  for (const house of HOUSES.filter(({ ofSchool }) => !ofSchool)) {
     const { outline, at } = readBuilding(closedBody(house, campus.heightAt)),
       [first] = readMapLine(house.line);
     assert.ok(outline.length > 2 && Math.hypot(outline[0][0] + at[0] - first[0], outline[0][1] + at[1] - first[1]) < 400, house.name);

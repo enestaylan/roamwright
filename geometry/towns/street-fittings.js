@@ -16,7 +16,7 @@
  * ```
  *
  * @level place
- * @need a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins or a roof over parked cars, for a street, a square, a park or a campus
+ * @need a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, for a street, a yard, a square, a park or a campus
  * @module
  */
 
@@ -34,6 +34,7 @@ import { coil, crates, drums, nets, ring } from './quay-things.js';
 import { buildParasol } from './parasol.js';
 import { LANE_FITTINGS } from './lane-fittings.js';
 import { SQUARE_FITTINGS } from './square-fittings.js';
+import { YARD_FITTINGS } from './yard-fittings.js';
 import { ROAD_LAMPS } from './road-lamps.js';
 import { ROAD_SIGNS } from './road-signs.js';
 import { STREET_IRON } from './street-iron.js';
@@ -442,6 +443,7 @@ function bicycles(faces, item) {
 
 const BUILDERS = {
   ...SQUARE_FITTINGS,
+  ...YARD_FITTINGS,
   ...LANE_FITTINGS,
   ...STREET_IRON,
   ...AVENUE_THINGS,
