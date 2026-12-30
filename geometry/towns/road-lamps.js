@@ -1,5 +1,5 @@
 /**
- * The lamps of roads and car parks: a mast with one arm or two, straight or bent over like a neck, each with a flat head; a low post under a dish; a post with a coloured band and a lit
+ * The lamps of roads and car parks: a mast with arms radiating from it, straight or bent over like a neck, each with a flat head; a low post under a dish; a post with a coloured band and a lit
  * head, as new squares have them; a louvred bollard for a garden path. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
  *
  * ```js
@@ -11,6 +11,7 @@
  *   here = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
  * buildFitting(faces, { ...here, kind: 'roadLamp', x: 0 }); // one bent arm out over the road
  * buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
+ * buildFitting(faces, { ...here, kind: 'roadLamp', x: 14, arms: 3, bend: 'straight' }); // on a roundabout
  * buildFitting(faces, { ...here, kind: 'bollardLamp', up: 0.85, colour: 0x2e3236, x: 17 });
  * buildFitting(faces, { ...here, kind: 'dishLamp', x: 20 });
  * buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });
@@ -18,7 +19,7 @@
  * ```
  *
  * @level part
- * @need a street lamp with one arm or two, a mast on a median, a lamp for a car park or a path
+ * @need a street lamp with one or more arms, a mast on a median, a lamp for a car park or a path
  * @module
  */
 import { GLOSS, SIDE, SURFACE } from '../builder/city-surface.js';
@@ -33,6 +34,18 @@ const LIT = [1, 0.93, 0.8],
 /** What a road's lamp has that does not say, metres: `up` to its head, `arm` how far out over the road that is. */
 export const ROAD_LAMP = Object.freeze({ up: 8, arm: 1.7, arms: 1, bend: 'neck', colour: 0xa3a19b, headColour: 0xbcbebb });
 
+// The first head looks out over the road. Keep opposite heads exactly opposite.
+function directions({ ax, az }, arms) {
+  return Array.from({ length: arms }, (_, i) => {
+    if (!i) return { ax, az };
+    if (i * 2 === arms) return { ax: -ax, az: -az };
+    const turn = (i * 2 * Math.PI) / arms,
+      c = Math.cos(turn),
+      s = Math.sin(turn);
+    return { ax: ax * c - az * s, az: az * c + ax * s };
+  });
+}
+
 /**
  * Where the light of such a lamp comes from.
  *
@@ -42,16 +55,16 @@ export const ROAD_LAMP = Object.freeze({ up: 8, arm: 1.7, arms: 1, bend: 'neck',
 export function roadLampLights({ x, y, z, ax, az, kind, up, arm = ROAD_LAMP.arm, arms = ROAD_LAMP.arms }) {
   if (kind === 'bollardLamp') return [{ x, y: y + (up ?? BOLLARD) - 0.1, z }];
   if (kind !== 'roadLamp') return [{ x, y: y + (up ?? 4), z }];
-  return (arms > 1 ? [1, -1] : [1]).map(side => ({ x: x - az * arm * side, y: y + (up ?? ROAD_LAMP.up), z: z + ax * arm * side }));
+  return directions({ ax, az }, arms).map(({ ax, az }) => ({ x: x - az * arm, y: y + (up ?? ROAD_LAMP.up), z: z + ax * arm }));
 }
 
-// A head: a flat body like a drop, broad in its middle, from where the arm ends outward; `way` 1 over the road, -1 behind the mast. Its glass lies in its belly.
-function head(faces, { up, from, way, colour }) {
+// A head: a flat body like a drop, broad in its middle, from where the arm ends outward. Its glass lies in its belly.
+function head(faces, { up, from, colour }) {
   const LONG = 0.62,
     parts = [[0, 0.035, 0.03], [0.12, 0.07, 0.05], [0.34, 0.13, 0.07], [0.6, 0.15, 0.075], [0.84, 0.115, 0.055], [0.97, 0.05, 0.025], [1, 0.01, 0.006]], // prettier-ignore
     at = ([share, wide, high], turn) => {
       const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
-      return [sin * wide, up + 0.02 + Math.max(-0.35, cos) * high, from + way * share * LONG];
+      return [sin * wide, up + 0.02 + Math.max(-0.35, cos) * high, from + share * LONG];
     },
     looks = ([, wide, high], turn) => {
       const [u, v] = [Math.sin(turn) / wide, Math.cos(turn) / high],
@@ -62,18 +75,18 @@ function head(faces, { up, from, way, colour }) {
   for (let i = 0; i + 1 < parts.length; i++)
     for (let k = 0; k < ROUND; k++) {
       const [a, b] = [(k / ROUND) * Math.PI * 2, ((k + 1) / ROUND) * Math.PI * 2],
-        [near, far] = way > 0 ? [parts[i + 1], parts[i]] : [parts[i], parts[i + 1]];
+        [near, far] = [parts[i + 1], parts[i]];
       faces.face([at(near, a), at(near, b), at(far, a), at(far, b)], null, [looks(near, a), looks(near, b), looks(far, a), looks(far, b)]);
     }
   faces.use(SURFACE.lamp, LIT, 0);
-  const [z0, z1] = [from + way * LONG * 0.3, from + way * LONG * 0.84].sort((a, b) => a - b),
+  const [z0, z1] = [from + LONG * 0.3, from + LONG * 0.84],
     low = up - 0.012;
   faces.face([[-0.09, low, z0], [0.09, low, z0], [-0.09, low, z1], [0.09, low, z1]]); // prettier-ignore
 }
 
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const ROAD_LAMPS = Object.freeze({
-  /** A mast with `arms` 1 or 2 heads `up` metres over the ground, `arm` metres out; `bend` 'neck' for an arm bent over from the mast, 'straight' for one that rises a little. */
+  /** A mast with `arms` evenly spaced heads `up` metres over the ground, `arm` metres out; `bend` 'neck' for an arm bent over from the mast, 'straight' for one that rises a little. */
   roadLamp(faces, item) {
     const { up, arm, arms, bend, colour, headColour } = { ...ROAD_LAMP, ...item },
       isNeck = bend === 'neck',
@@ -82,18 +95,21 @@ export const ROAD_LAMPS = Object.freeze({
     faces.slab([-0.17, 0.17], [0, 0.025], [-0.17, 0.17], SIDE.all - SIDE.bottom);
     faces.turned([0, 0, 0], [[0.105, 0.02], [0.1, 1.15], [0.082, 1.22], [0.05, top]], { sides: 10 }); // prettier-ignore
     faces.slab([0.09, 0.106], [0.5, 0.85], [-0.05, 0.05], SIDE.all); // the little door to its wires
-    for (const way of arms > 1 ? [1, -1] : [1]) {
+    const { frame, view } = faces;
+    for (const { ax, az } of directions(frame, arms)) {
+      faces.place({ ...frame, ax, az, nx: -az, nz: ax }, view);
       const reach = arm - 0.3,
         points = isNeck
           ? Array.from({ length: BENT + 1 }, (_, i) => {
               const turn = (i / BENT) * Math.PI * 0.5;
-              return [0, top + (up - top) * Math.sin(turn), way * reach * (1 - Math.cos(turn))];
+              return [0, top + (up - top) * Math.sin(turn), reach * (1 - Math.cos(turn))];
             })
-          : [[0, top - 0.02, 0], [0, up + 0.02, way * reach]]; // prettier-ignore
+          : [[0, top - 0.02, 0], [0, up + 0.02, reach]]; // prettier-ignore
       faces.use(SURFACE.paint, C(colour), 0.5);
       for (let i = 0; i + 1 < points.length; i++) faces.bar(points[i], points[i + 1], 0.034);
-      head(faces, { up, from: way * (reach - 0.06), way, colour: headColour });
+      head(faces, { up, from: reach - 0.06, colour: headColour });
     }
+    faces.place(frame, view);
   },
   /** A path light, `up` metres to its cap. Three sloping rings shade the glass from above. */
   bollardLamp(faces, { up = BOLLARD, colour = IRON }) {
