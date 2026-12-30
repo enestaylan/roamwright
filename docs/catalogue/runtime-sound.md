@@ -166,6 +166,18 @@ sound.ready(); // false until the visitor first asks for sound
 - `runtime/sound/sound-voices.js`: The building blocks of a soundscape's synthesised voices: a held tone, a sliding call, a snap of noise, a low thud and boom, and a drone with a band of noise under it.
 - `runtime/sound/spatial-audio.js`: The pieces of sound in a world that do not depend on what is heard: a loop of noise to cut beds and voices from, a panner that places a sound in the world, and the listener carried with the camera.
 
+## Talk where people meet, quiet rooms, the sound of a court, a bus line and fountains
+
+`createLifeSounds` of `runtime/sound/life-sounds.js` ([Groups and places](place.md)). The voices of a place come from its people. A full hall sounds different from the same hall after supper. Out of doors one hears the jets of a basin and the buses passing.
+
+```js
+import { createLifeSounds } from 'roamwright/runtime/sound/life-sounds.js';
+const life = createLifeSounds({ outdoors: [{ figures: [{ ax: 2, az: 1, ground: 0, out: 1, role: 'talk' }] }] });
+life.mix({ listenerAt: () => ({ x: 0, y: 1.7, z: 1 }) }).talk; // gain for the bed of voices
+```
+
+**Gives back:** The mix for `createWorldSound`. Each tick plays passing sounds and returns the same record with new gains.
+
 ## The air rushing past somebody who falls
 
 `rushOfAir` of `runtime/sound/sound-falls.js` ([Matter and motion](matter.md)). The sounds of a fall through the air, methods of a soundscape as those of sound-voices.js are: the air that rushes past a body, and the cry of somebody who falls awake. Both grow with the speed of the fall and stop short as it ends.

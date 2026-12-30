@@ -130,3 +130,31 @@ test('a place may have people alone', async () => {
   await life.show({}, {}).ready;
   life.update(null, 0.1);
 });
+
+test('live voices wait for the room and court strikes sound only where the ball is', async () => {
+  const life = createPlaceLife({ crowds: { looks: TODAY_LOOKS }, houses: [house] }),
+    [people, game] = life.people.movers({ groundAt: () => 0 }),
+    sounds = life.sounds(),
+    ears = { ...stood([9, 5]), y: 3.5 },
+    hits = [],
+    sound = { listenerAt: () => ears, placed: (x, y, z, play) => play(), thud: () => hits.push(game.ball.bounces) };
+  let here = { ...plan };
+  life.show({ premises: { home: () => here } }, {});
+  assert.equal(sounds.mix(sound).crowd, 0);
+  await people.ready;
+  assert.ok(sounds.mix(sound).crowd > 0);
+  function play() {
+    for (let i = 0; i < 60; i++) {
+      game.update(1 / 60, 12);
+      if (i % 15 === 14) sounds.mix(sound);
+    }
+  }
+  play();
+  assert.deepEqual(hits, [1]);
+  here = null;
+  play();
+  assert.ok(game.ball.bounces > 1);
+  here = plan;
+  sounds.mix(sound);
+  assert.deepEqual(hits, [1]);
+});
