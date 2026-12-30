@@ -128,10 +128,12 @@ export const clippedPlant = definePart(
       chance = mulberry32(seed),
       color = C(leaf, 0.08, chance),
       box = shape === 'box',
-      sides = (box ? [22, 12, 6] : [22, 12, 7])[detail] ?? 7,
+      // A low hedge needs most of its points round its perimeter. Tall narrow forms need them up the sides.
+      low = box && Math.max(wide, deep) > 2 * crown,
+      sides = (low ? [56, 24, 10] : box ? [22, 12, 6] : [22, 12, 7])[detail] ?? 7,
       edge = box && hedgeEdge(wide, deep, sides),
       growth = shaggy * Math.min(wide, deep, crown),
-      rows = (shape === 'spiral' ? [40, 18, 6] : [14, 8, 5])[detail] ?? 5,
+      rows = (low ? [4, 3, 2] : shape === 'spiral' ? [40, 18, 6] : [14, 8, 5])[detail] ?? 5,
       reach = (share, angle) => {
         const out = reachAt(share, angle);
         if (box) {
@@ -155,10 +157,11 @@ export const clippedPlant = definePart(
           Array.from({ length: sides }, (_, k) => {
             const [x, z, out] = reach(share, (k / sides) * TAU),
               // A shoot grows by its own length, never by a fraction of the whole trough.
-              grown = (chance() - 0.5) * (box ? growth : shaggy);
+              grown = (chance() - 0.5) * (box ? growth : shaggy),
+              rise = low && out ? (chance() - 0.5) * Math.min(growth, crown / rows) : 0;
             return [
               x * (1 + (box ? grown / wide : grown)),
-              stem + crown * share,
+              stem + crown * share + (share < 0.01 ? 0 : rise),
               z * (1 + (box ? grown / deep : grown)),
               lerp(0.5, 1, share) *
                 lerp(0.55, 1, out > 0.02 ? Math.min(1, out / Math.max(0.05, 1 - share * 0.86)) : 1) *
@@ -183,10 +186,14 @@ export const clippedPlant = definePart(
           grows = size * (0.5 + 0.6 * chance()),
           [ax, ay, az] = [(chance() - 0.5) * size * 0.7, (chance() - 0.5) * size * 0.7, (chance() - 0.5) * size * 0.7],
           shoot = grows * (box ? shaggy * 3 : shaggy * 8),
-          root = top ? [x, high - grows * 0.2, z] : [x * 0.97, stem + crown * share, z * 0.97],
-          tip = [x + sine * shoot + ax, root[1] + grows * (0.3 + up * 0.5), z + cosine * shoot + az],
+          // Sink the stalk inside the uneven clipped surface while keeping the leaf tip in the light.
+          dip = box ? growth * 0.5 : 0,
+          root = top
+            ? [x * (1 - dip / wide), high - dip - grows * 0.2, z * (1 - dip / deep)]
+            : [x * (0.97 - dip / wide), stem + crown * share, z * (0.97 - dip / deep)],
+          tip = [x + sine * shoot + ax, root[1] + (top ? dip : 0) + grows * (0.3 + up * 0.5), z + cosine * shoot + az],
           middle = [0, 1, 2].map(k => (root[k] + tip[k]) / 2),
-          tone = dim(color, lerp(0.7, 1.25, share) * (0.8 + 0.45 * chance())),
+          tone = dim(color, lerp(0.7, 1.25, share) * (box ? 0.52 + 0.98 * chance() : 0.8 + 0.45 * chance())),
           corners = [
             root,
             [middle[0] + cosine * size * 0.24, middle[1] + ay * 0.4, middle[2] - sine * size * 0.24],

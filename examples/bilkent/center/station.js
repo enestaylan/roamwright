@@ -29,7 +29,7 @@ const things = [
   {
     thing: 'waterRun',
     line: [[-25, 0.3], [-17, -0.7], [-8, 0.6], [0, -0.2], [8, 0.8], [16, -0.6], [25, 0.2]], // prettier-ignore
-    ...{ wide: 2.1, sway: 0.12, islands: 6, island: 2.6, places: [[185.5, MIDDLE, 0]] },
+    ...{ wide: 2.1, sway: 0.12, color: 0x796c5b, water: 0x1b2012, turf: 0x283715, islands: 6, island: 2.6, places: [[185.5, MIDDLE, 0]] },
   },
   // Each post stands on the dry side of a bend, between the kerb and the walk.
   { thing: 'castLamp', post: { high: 3.1 }, places: [161, 168.5, 177.5, 185.5, 193.5, 201.5, 209.5].map((x, i) => [x, MIDDLE + (i % 2 ? 1.75 : -1.75)]) }, // prettier-ignore
@@ -46,7 +46,7 @@ const things = [
   ),
   // what hangs under the glass
   { thing: 'shadeLamp', y: 8.4, ...{ wide: 0.95, high: 0.5, drop: 3.4, shape: 'dome', bulb: 0.16, color: 0x17191b }, places: along(157, 211, 6).flatMap((x, i) => [[x, NORTH + 1.9 + (i % 2) * 0.5], [x + 3, SOUTH - 1.9 - (i % 2) * 0.5]]) }, // prettier-ignore
-  ...[NORTH + 1, SOUTH - 1].map(z => ({ thing: 'airDuct', y: 8.82, long: 57, wide: 0.68, round: true, drop: 2.65, mouths: 3.4, color: 0xb4b8ba, places: [[183, z, 0]] })), // prettier-ignore
+  ...[NORTH + 1, SOUTH - 1].map(z => ({ thing: 'airDuct', y: 8.82, long: 57, wide: 0.68, round: true, drop: 2.65, mouths: 3.4, of: 'iron', color: 0x66676b, places: [[183, z, 0]] })), // prettier-ignore
   // green boards over the way, and the red round box beside the lamp
   ...[
     [170, 'ŞENÇAM  >\nCOZINHA  >'],

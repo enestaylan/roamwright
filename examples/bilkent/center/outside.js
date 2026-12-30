@@ -35,7 +35,7 @@ const plate = (text, color, ground, x, y, z, yaw, { wide = 4.6, high = 1.1, ink 
 const hedge = (x, z, yaw = 0, wide = 3.6) => ({
   ...{ thing: 'windowBox', places: [[x, z, yaw]] },
   box: { wide, deep: 1, high: 0.52, wall: 0.07, of: 'stone', color: 0xcfccc4 },
-  plant: { wide: wide - 0.3, deep: 0.74, high: 0.42, leaf: 0x77863e, long: 0.08, shaggy: 0.22, seed: Math.round(x * 10 + z) },
+  plant: { wide: wide - 0.3, deep: 0.74, high: 0.42, leaf: 0xa49b44, long: 0.08, shaggy: 0.22, seed: Math.round(x * 10 + z) },
 });
 
 /** The tables before the restaurants and the cafés, `[x, z, turn]`. */
@@ -142,7 +142,7 @@ const restaurants = [
     y: 5,
     places: [[147.4, 116.8]],
   },
-  letters('QUICK CHINA', 0.52, 0xe8b84a, 147.4, 5.19, 117.43, 0),
+  letters('QUICK CHINA', 0.52, 0xe8b84a, 148.7, 5.19, 117.43, 0),
   // to the car park
   {
     thing: 'meshScreen',
