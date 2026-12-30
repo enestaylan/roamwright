@@ -46,7 +46,7 @@ function lookingAlong(at, spot, out) {
 }
 
 /**
- * A trunk, from under the ground up to where it was sawn, snapped or thins out. Joints: `foot`, `top`, and where others grow from it, each told
+ * A trunk, from under the ground up to where it was sawn, snapped or thins out. Joints: `body` (what bars the way, upright or fallen), `foot`, `top`, and where others grow from it, each told
  * how thick and how long what grows there would be: `roots` round its foot, `boughs` up its sides.
  */
 export const bole = definePart(
@@ -162,11 +162,13 @@ export const bole = definePart(
       },
       // what lies has none beneath it
       free = joint => !lies || forward.clone().transformDirection(joint.at).y > -0.35;
-    const [x, y, z] = along(1);
+    const [x, y, z] = along(1),
+      base = girth(0) * 2;
     return {
+      body: lies ? standAt(own, [y / 2, 0, 0], y, base, { high: thick }) : standAt(own, [0, 0, 0], base, base, { high: y }),
       foot: {
         at: lies ? lookingAlong(frame, [0, 0, 0], new Vector3(0, -1, 0)) : standAt(own, [0, 0, 0]).at,
-        wide: girth(0) * 2,
+        wide: base,
         bone: own.bone,
       },
       top: standAt(placed, [x, y, z], thick * narrows, thick * narrows),

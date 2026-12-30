@@ -8,6 +8,18 @@
  * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
  *
  * const faces = new CityFaces();
+ * const kerb = { kind: 'cabinet', x: 0, y: 0, z: 2, ax: 1, az: 0, pick: 0.4 };
+ * buildFitting(faces, kerb);
+ * buildFitting(faces, { ...kerb, x: 3, size: [0.75, 0.32, 0.855], colour: 0xd6dadc });
+ * buildFitting(faces, { ...kerb, x: 6, size: [1.5, 0.7, 1.955], colour: 0x35546b });
+ * const marker = { ...kerb, kind: 'bollard', z: 5 };
+ * buildFitting(faces, { ...marker, form: 'ball' });
+ * buildFitting(faces, { ...marker, x: 2, form: 'dome', wide: 0.65 });
+ * buildFitting(faces, { ...marker, x: 4, form: 'drum', surface: 'metal', high: 1 });
+ * const light = { ...kerb, kind: 'floodlight', z: 7 };
+ * buildFitting(faces, light);
+ * buildFitting(faces, { ...light, x: 2, lamps: 2, spread: 0.32 });
+ * buildFitting(faces, { ...light, x: 5, lamps: 4, wide: 0.22, apart: 0.42, lean: 1 });
  * buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, coat: 0xc3c4c6, view: OPEN_SKY, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
  * buildFitting(faces, { kind: 'lightMast', heads: 6, up: 18, x: 15, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
  * buildFitting(faces, { kind: 'islandSign', fork: true, x: 18, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
@@ -88,9 +100,10 @@ const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket:
  * @property {number} [armRise=0.27] Rise of a straight bracket from the mast to the head, metres.
  * @property {number} [bow] Metres the arm sweeps up from its foot to the head. Omit for a straight arm.
  * @property {boolean} [twin] A second lamp on the other side of the pole, over the opposite carriageway.
+ * @property {number[]} [size] For a cabinet, the body dimensions in metres. See {@link geometry/towns/service-things!cabinetSize} for its full extent.
  * @property {number} leg The number of its street in the plan.
  * @property {number} pick 0 to 1: which of its forms and colours it has.
- * @property {number} [colour] sRGB, of what can be told: the boards of a `bench`.
+ * @property {number} [colour] sRGB, for instance the boards of a `bench` or the finish of a `cabinet`.
  */
 
 // Places things along one side of a street: `put(kind, s, inset)` sets one at s metres, its middle `inset` metres from the kerb.
@@ -473,11 +486,6 @@ const BUILDERS = {
     for (const u of [-0.2, 0.2]) faces.bar([u, 0.8, 0], [u, 1, 0], 0.015);
     faces.use(SURFACE.paint, C(0x1c1d1d), 0.8);
     faces.drum([0, 0.7, 0], 0.02, [0.24, 0.24], { sides: 10 });
-  },
-  bollard(faces) {
-    faces.use(SURFACE.metal, IRON, 0.5);
-    faces.drum([0, 0, 0], 0.82, [0.065, 0.05], { sides: 8 });
-    faces.drum([0, 0.82, 0], 0.09, [0.075, 0.03], { sides: 8 });
   },
   letters(faces, { pick }) {
     faces.use(SURFACE.paint, pick < 0.5 ? C(0x9e2b24) : C(0x27466e), 0.4);

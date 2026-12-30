@@ -6,6 +6,7 @@
  * import { courtLines, courtPlan } from 'roamwright/geometry/props/court-lines.js';
  *
  * courtLines(into, { court: 'basketball', color: 0xf4f1e8, floor: 0xb98a58, around: 1.5 }); // on a floor of its own
+ * courtLines(into, { court: 'badminton', around: 1.2, runoff: 0x395a83 }); // a blue border, existing floor within
  * courtLines(into, { court: 'volleyball', color: 0x2f5f9a }); // over another's, in its own color
  * courtLines(into, { court: { long: 18, wide: 6, lines: [{ ring: [0, 0], radius: 2 }, { from: [0, -3], to: [0, 3] }] } }); // for a duel
  * const { long, wide } = courtPlan('tennis'); // metres
@@ -130,13 +131,14 @@ export const courtLines = definePart(
     court: ['basketball'], // one of COURTS, or { long, wide, lines }
     color: [0xf2efe6],
     line: [null, 0.01, 1, 'm'], // its lines' breadth; null, by the game's rules
-    floor: [null], // the color of a floor of its own; null for lines alone
+    floor: [null], // the color of a floor of its own; null to leave the playing surface visible
     around: [0, 0, 40, 'm'], // how far that floor goes on past the edge
+    runoff: [null], // a separate color for the strip `around` the court
     key: [null], // the color the boxes within it are filled with; null for none
     over: [0.01, 0, 0.1, 'm'], // how high its paint lies: another court's over it a little higher
   },
   (into, own) => {
-    const { court, color, floor, around, key, over, detail } = own,
+    const { court, color, floor, around, runoff, key, over, detail } = own,
       { long, wide, line, paths } = courtPlan(court, detail ? 0.3 : 0.12);
     within(into, 'polished', own, builder => {
       const flat = (x, z, along, across, high, paint) =>
@@ -151,7 +153,16 @@ export const courtLines = definePart(
           [0, 1, 2, 0, 2, 3],
           paint,
         );
-      if (floor !== null) flat(0, 0, long + around * 2, wide + around * 2, over / 2, C(floor));
+      // Butt the end strips against the sides. Paint nothing twice, even where the court has a floor of its own.
+      const extra = runoff === null ? 2 * around : 0;
+      if (floor !== null) flat(0, 0, long + extra, wide + extra, over / 2, C(floor));
+      if (runoff !== null && around > 0) {
+        const paint = C(runoff);
+        for (const side of [-1, 1]) {
+          flat((side * (long + around)) / 2, 0, around, wide, over / 2, paint);
+          flat(0, (side * (wide + around)) / 2, long + 2 * around, around, over / 2, paint);
+        }
+      }
       if (key !== null)
         for (const { points, closed } of paths.slice(1))
           if (closed && points.length === 4)

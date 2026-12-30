@@ -7,6 +7,7 @@
  *
  * toolBoard(into, { wide: 1.6, high: 1 }); // on a wall, its lower edge at the joint
  * const { top } = planChest(into, { drawers: 7 });
+ * planChest(into, { suspended: true, drawers: 1, foot: 0, open: 0 }); // fixed by its top
  * cuttingSheet(into, { at: top.at, seed: 3 });
  * pencilPot(into, { holds: 'brushes', count: 9 });
  * ```
@@ -119,6 +120,7 @@ export const planChest = definePart(
   {
     wide: [1.35, 0.5, 4, 'm'],
     deep: [0.95, 0.4, 2, 'm'],
+    suspended: [false], // hung by its top, as under a drawing table, fitted to that joint
     drawers: [8, 1, 24],
     tall: [0.085, 0.04, 0.3, 'm'], // of a drawer
     foot: [0.12, 0, 0.6, 'm'],
@@ -127,15 +129,17 @@ export const planChest = definePart(
     open: [0.3, 0, 1], // how likely one has been left ajar
   },
   (into, own) => {
-    const { wide, deep, drawers, tall, foot, metal, pull, open, seed, detail } = own,
+    const { drawers, tall, foot, metal, pull, open, seed, detail, suspended } = own,
+      { wide = own.wide, deep = own.deep } = (suspended && own.fits) || {},
       random = mulberry32(seed * 91 + 5),
       high = foot + drawers * tall + 0.03,
-      front = deep / 2;
-    within(into, 'iron', own, builder => {
+      front = deep / 2,
+      base = suspended ? standAt(own, [0, -high, 0]) : own;
+    within(into, 'iron', base, builder => {
       const { casing } = metalBench(builder, own, metal),
         dark = metalBench(builder, own, pull);
       casing([-wide / 2, foot, -front], [wide / 2, high, front - 0.02], { ease: detail ? 0 : 0.006 });
-      dark.casing([-wide / 2 + 0.03, 0, -front + 0.03], [wide / 2 - 0.03, foot, front - 0.05]);
+      if (foot) dark.casing([-wide / 2 + 0.03, 0, -front + 0.03], [wide / 2 - 0.03, foot, front - 0.05]);
       for (let i = 0; i < drawers; i++) {
         const y = foot + 0.012 + i * tall,
           out = random() < open * 0.4 ? 0.03 + 0.16 * random() ** 2 : 0;
@@ -150,7 +154,7 @@ export const planChest = definePart(
         builder.box(0, y + tall * 0.25, front + out + 0.001, 0.09, tall * 0.4, 0.002, C(OWN.label)); // the card that says what is in it
       }
     });
-    return { top: standAt(own, [0, high, 0], wide, deep) };
+    return { top: standAt(base, [0, high, 0], wide, deep) };
   },
 );
 
