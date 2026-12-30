@@ -212,7 +212,7 @@ const seats = [
 
 const PICTURE = { thing: 'framedPicture', broad: 0, wide: 0.75, high: 0.75 };
 const onWalls = [
-  { thing: 'wallSconce', color: black, y: 2.05, places: [on(long, 1.3, 0.08), on(long, 3.3, 0.08), on(toilets, 0.8, 0.08), on(toilets, 4.1, 0.08), on(wallN, 0.35, WALL), on(wallN, 3.95, WALL)] }, // prettier-ignore
+  { thing: 'wallGlobe', color: black, y: 2.05, places: [on(long, 1.3, 0.08), on(long, 3.3, 0.08), on(toilets, 0.8, 0.08), on(toilets, 4.1, 0.08), on(wallN, 0.35, WALL), on(wallN, 3.95, WALL)] }, // prettier-ignore
   { ...PICTURE, y: 1.75, places: [on(long, 2.6, 0.08), on(long, 4.4, 0.08)] },
   {
     ...PICTURE,

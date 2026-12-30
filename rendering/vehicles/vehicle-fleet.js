@@ -106,6 +106,8 @@ function drawPlainer(mesh, own, plainer) {
  * @param {string | null} [o.says=null] What the signs of its buses and trams say (`createVehicleMaterial`); else each a line and a place of its own.
  * @param {string[]} [o.plates] What their number plates say, one for each by its `seed`, a `?` and a `#` in it a letter and a figure drawn for each; with `letters` and `cabNumbers`, as
  *   `createVehicleMaterial` has them.
+ * @param {string} [o.cabPlate] A separate plate pattern for cabs.
+ * @param {string} [o.cabWord=TAXI] The word on the roof of an unnumbered cab.
  * @param {typeof FLEET_REACH} [o.reach] How far each level reaches.
  * @param {(mesh: THREE.InstancedMesh, tinted: boolean) => Promise<unknown>} [o.warm] Readies the card for panes one sees through and for who sits
  *   behind them (`createFirstDraws`): until it is ready a vehicle near by is drawn in the form of one farther off, whose windows are shut.
@@ -126,12 +128,14 @@ export function createVehicleFleet({
   says = null,
   plates,
   letters,
+  cabPlate,
+  cabWord,
   cabNumbers,
   reach = FLEET_REACH,
   warm = null,
   dirt = 0,
 }) {
-  const material = createVehicleMaterial(uniforms, { says, plates, letters, cabNumbers, dirt }),
+  const material = createVehicleMaterial(uniforms, { says, plates, letters, cabPlate, cabWord, cabNumbers, dirt }),
     glazing = createVehicleGlass(uniforms),
     meshOf = (geometry, look, name) => {
       const mesh = new THREE.InstancedMesh(geometry, look, capacity);
