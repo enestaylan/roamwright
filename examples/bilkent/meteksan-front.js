@@ -1,18 +1,22 @@
-/** The flags before the shop and café. The street rises southwards while the shop floor stays level. */
+/**
+ * Meteksan Market’s east face, from the display beside the staff rooms to the café. The two sliding entrances share a yellow porch.
+ *
+ * @module
+ */
 const flags = { surface: 'flags', colour: 0xd9d4ca, wear: 0.34 };
 
-// Three runs parallel the kerb, which bends in at each end. Both corners are mitred so
-// the crossfall meets the end slopes at the same height all the way along their seam.
-// prettier-ignore
+// The kerb bends by 0.20 m and 0.16 m per metre at the ends. Project the 1.8 m crossfall
+// onto each normal so the slopes agree at both mitres.
+/** The yard landing and the continuous walk where the street rises past the level shop floor. */
 export const aprons = [
-  { ...flags, outline: [[-8.3,-19],[-4.95,-19],[-4.95,-23],[-8.3,-23]], meet: [-6.4,-19.85,-6.4,-23] },
-  { ...flags, outline: [[0,-16.7],[0,16.4],[3.3,16.4],[3.3,-10],[1.96,-16.7]] },
-  { ...flags, outline: [[0,-16.7],[1.96,-16.7],[3.46,-18.2],[0,-18.2]], meet: [0,-16.7,0,-18.2] },
-  { ...flags, outline: [[1.96,-16.7],[3.3,-10],[5.1,-10],[3.46,-18.2]], meet: [3.3,-10,3.3+1.8/1.04,-10-0.36/1.04] },
-  { ...flags, outline: [[3.3,-10],[3.3,24.5],[5.1,24.5],[5.1,-10]], meet: [3.3,0,5.1,0] },
-  { ...flags, outline: [[3.3,24.5],[2.98,26.5],[4.46,28.5],[5.1,24.5]], meet: [3.3,24.5,3.3+1.8/1.0256,24.5+0.288/1.0256] },
-  { ...flags, outline: [[0,26.5],[0,28.5],[4.46,28.5],[2.98,26.5]], meet: [0,26.5,0,28.5] },
-  { ...flags, outline: [[0,16.4],[0,26.5],[2.98,26.5],[3.3,24.5],[3.3,16.4]] },
+  { ...flags, outline: [[-8.3,-19],[-4.95,-19],[-4.95,-23],[-8.3,-23]], meet: [-6.4,-19.85,-6.4,-23] }, // prettier-ignore
+  { ...flags, outline: [[0,-16.7],[0,16.4],[3.3,16.4],[3.3,-10],[1.96,-16.7]] }, // prettier-ignore
+  { ...flags, outline: [[0,-16.7],[1.96,-16.7],[3.46,-18.2],[0,-18.2]], meet: [0,-16.7,0,-18.2] }, // prettier-ignore
+  { ...flags, outline: [[1.96,-16.7],[3.3,-10],[5.1,-10],[3.46,-18.2]], meet: [3.3,-10,3.3+1.8/1.04,-10-0.36/1.04] }, // prettier-ignore
+  { ...flags, outline: [[3.3,-10],[3.3,24.5],[5.1,24.5],[5.1,-10]], meet: [3.3,0,5.1,0] }, // prettier-ignore
+  { ...flags, outline: [[3.3,24.5],[2.98,26.5],[4.46,28.5],[5.1,24.5]], meet: [3.3,24.5,3.3+1.8/1.0256,24.5+0.288/1.0256] }, // prettier-ignore
+  { ...flags, outline: [[0,26.5],[0,28.5],[4.46,28.5],[2.98,26.5]], meet: [0,26.5,0,28.5] }, // prettier-ignore
+  { ...flags, outline: [[0,16.4],[0,26.5],[2.98,26.5],[3.3,24.5],[3.3,16.4]] }, // prettier-ignore
 ];
 
 const DARK = 0x272a30,
@@ -33,6 +37,7 @@ const slide = {
 };
 const screen = { wide: 5.82, high: 2.35, across: 6, up: [1.19, 1.16], blind: [0], board: SCREEN, frame: DARK, bar: 0.05 };
 
+/** The moving pairs stay on the footpaths at −0.9 m and 7 m despite the offset of the fixed lights. */
 export const shopDoors = [
   { ...slide, at: [0, 0.07], name: 'main', glazed: { ...screen, doors: [2 / 3] } },
   { ...slide, at: [0, 6.03], name: 'out', glazed: { ...screen, doors: [1 / 3] } },
@@ -61,6 +66,7 @@ export const street = {
   ],
 };
 
+/** The three yellow slats run back to the wall above the two glass canopies. */
 export const porch = {
   from: [2.97, 8.75],
   to: [2.97, -2.65],
@@ -81,6 +87,7 @@ export const porch = {
 };
 const name = { thing: 'wallName', capitals: false, out: 0.05, of: 'glow', color: 0xf6f6f1, y: 3.29 },
   label = { thing: 'wallName', capitals: false, high: 0.21, out: 0.032, color: 0x222326, y: 2.51 };
+/** Raised lettering below the gable and on the lintels, with three fins marking each end of the fascia. */
 export const signs = [
   { ...name, text: 'METEKSAN', high: 0.63, places: [[3.08, 4.06, EAST]] },
   { ...name, text: 'market', high: 0.36, places: [[3.08, 0.76, EAST]] },
