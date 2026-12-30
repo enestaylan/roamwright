@@ -739,7 +739,7 @@ const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900,
 trees.update(seconds); // each frame
 ```
 
-**Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## Vines, vegetables and bushes that the parts of a town plant, drawn in a world
 

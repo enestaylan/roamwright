@@ -523,13 +523,15 @@ A house can also be put together from walls and roofs that are there, with a `re
 
 A house looks at the nearest road unless `rot` turns it. Trees keep off the roads, the houses and what a visitor sees first; a `clearAt: (x, z) => ...` of your own in `trees` adds to that. Trees that have their place, in a court or before a door, are `at: [{ x, z, size, kind }]`, beside the `count` that grows by itself, or alone with `count: 0`. For a high crown over a walk, use the street kit’s pruned plane, for example `trees: { kinds: ['plane'], count: 0, at: [{ kind: 'plane', x: 6, z: 8, size: 0.7 }] }`. The same tree grows from `growKind('plane')` in `geometry/plants/plant-trees.js`. Every name in `TREE_KINDS` works here, including `ash` for an open crown and `maple` for a close one. With a worker, it grows the tree and makes its distant picture together.
 
+For groups of trees on a plan, `treesInPlan(rows, put)` takes each kind and its `places` in plan metres. Pass the same `put([x, y, z])` as for the house to move and turn them together. Omit it for world coordinates.
+
 For a lighter variety in a court, set the form and colours in `growth` by registered kind. Both the wood and leaves use sRGB. The whole stand shares one `canopy`. It takes the `roughness` and `light` of `createTreeMaterial` from `rendering/plants/tree-material.js`, with the world's wind. For example, lower `through` to let less light through the leaves.
 
 ```js
+import { treesInPlan } from 'roamwright/rendering/world/world-trees.js';
+
 const trees = {
-  kinds: ['ash'],
-  count: 0,
-  at: [{ x: 6, z: 8, kind: 'ash' }],
+  ...treesInPlan([{ kind: 'ash', places: [[6, 8]] }]),
   growth: { ash: { form: 1, greens: [0x879745, 0x778d39], wood: 0xa39a85 } },
   canopy: { light: { through: 0.2 } },
 };

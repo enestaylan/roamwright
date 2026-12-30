@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test, { beforeEach } from 'node:test';
 import * as THREE from 'three';
+import { treesInPlan } from '../rendering/world/world-trees.js';
 import { createWorldLand } from '../rendering/world/world-land.js';
 import { createWorld } from '../rendering/world/world.js';
 import { openTitle } from '../rendering/pages/open-title.js';
@@ -452,9 +453,7 @@ test('a world passes the colours and crown light of a courtyard tree to the stan
   const world = await createWorld({
     ...small,
     trees: {
-      count: 0,
-      kinds: ['ash'],
-      at: [{ x: 31, z: 18, kind: 'ash' }],
+      ...treesInPlan([{ kind: 'ash', places: [[2, 1]].values() }], ([x, y, z]) => [30 + z, y, 20 - x]),
       growth: { ash: { form: 1, greens: [0x879745], wood: 0xa39a85 } },
       canopy: { light: { about: 0.27 } },
     },

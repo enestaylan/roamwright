@@ -32,6 +32,30 @@ export const WORLD_TREES = Object.freeze([
   ...Object.keys(TREE_KINDS),
 ]);
 
+/**
+ * Turn the trees of a plan with the house. Each group can give its places as they are drawn, even from a generator.
+ *
+ * ```js
+ * const trees = treesInPlan([{ kind: 'ash', size: 0.6, places: [[2, 3], [6, 3]] }], ([x, y, z]) => [12 + z, y, 20 - x]);
+ * ```
+ *
+ * @param {{ kind: string, size?: number, places: Iterable<number[]> }[]} rows Each kind and its places in plan metres, `[x, z]`.
+ * @param {(point: number[]) => number[]} [put] From plan to world metres as `[x, y, z]`, unchanged by default.
+ * @returns {{ count: number, kinds: string[], at: {kind: string, size: number, x: number, z: number}[] }} The `trees` of `createWorld`, with no trees scattered between those on the plan.
+ */
+export function treesInPlan(rows, put = point => point) {
+  const kinds = new Set(),
+    at = [];
+  for (const { kind, size = 1, places } of rows) {
+    kinds.add(kind);
+    for (const [u, v] of places) {
+      const [x, , z] = put([u, 0, v]);
+      at.push({ kind, size, x, z });
+    }
+  }
+  return { count: 0, kinds: [...kinds], at };
+}
+
 const TRIES = 30, // for each tree
   GROVES = 0.011, // groves to a metre: one in some ninety
   STEEP = 0.75; // metres risen in one, past which no tree stands
