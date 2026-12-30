@@ -25,7 +25,7 @@ import * as THREE from 'three';
 import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { buildOutside } from '../../geometry/premises/building-outside.js';
 import { readBuilding } from '../../geometry/premises/building-plan.js';
-import { buildingSolids } from '../../geometry/premises/building-solids.js';
+import { buildingSolids, placePrism } from '../../geometry/premises/building-solids.js';
 import { createRoomSight } from '../../geometry/premises/room-sight.js';
 import { fillQuadIndices } from '../../geometry/meshes/quad-parts.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
@@ -101,7 +101,8 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     removals.push(spaces.solids.add(prisms));
   }
   hold(field, takeAway);
-  const prismsOf = solids => createPrismField(solids.map(({ points, y0, y1, ...more }) => ({ ...more, points: points.map(toWorld), y0: y0 + y, y1: y1 + y }))), // prettier-ignore
+  const place = placePrism(building),
+    prismsOf = solids => createPrismField(solids.map(place)),
     beside = around ? drawAround({ building, around, kit, matrix: stands.matrix, list, yieldFrame: yieldFrame ?? kit.turns.join() }) : null;
   if (beside) {
     group.add(beside.group);

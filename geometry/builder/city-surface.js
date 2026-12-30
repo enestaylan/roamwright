@@ -25,6 +25,21 @@ import { wornSides } from '../meshes/worn-sides.js';
 /** The seed of `metal` that is under gloss paint, as lamp posts and railings are: black that still has the sky on it. */
 export const GLOSS = 254;
 
+/** The seeds of `precast` that lay it as planks of granite (`plankSeed`): from the `first` on, with up to `most` bars in a hundred. */
+export const PLANKS = Object.freeze({ first: 100, most: 60 });
+
+/**
+ * The seed that lays `precast` as long thin planks of sawn granite, among them bars of dark basalt and of white stone, as the squares of new campuses have them. Metres along
+ * run across the planks, which are 0.3 m broad and about 1.2 m long.
+ *
+ * @param {object} [o]
+ * @param {number} [o.strewn=0.3] How much of it is bars, two thirds of them dark, 0 to 0.6.
+ * @param {boolean} [o.seams=false] Whether an open seam runs through all strips every 2.4 m; without, no two strips begin at one place.
+ * @returns {number} For `faces.use('precast', ...)` or the `seed` of an area laid (`GROUND_FIELDS`).
+ */
+export const plankSeed = ({ strewn = 0.3, seams = false } = {}) =>
+  PLANKS.first + Math.round(Math.min(PLANKS.most, Math.max(0, strewn * 100))) + (seams ? PLANKS.most + 1 : 0);
+
 /** What a face can be made of, as the number its corners carry; `rendering/towns/city-material.js` draws each. */
 export const SURFACE = Object.freeze({
   paint: 0,
@@ -34,7 +49,7 @@ export const SURFACE = Object.freeze({
   render: 4,
   metal: 5,
   asphalt: 6,
-  flags: 7, // slabs of stone in rows; square tiles with seed 3 or 4, mixed grey slabs with 5, paired light and dark half-metre squares with 6; from a seed of ten on square ones, as many centimetres a side, a floor's stoneware in dark joints
+  flags: 7, // slabs of stone in rows; square tiles with seed 3 or 4, mixed grey slabs with 5, paired light and dark half-metre squares with 6; from a seed of ten on square ones, as many centimetres a side, a floor's stoneware in dark joints. Damp, worn joints gather moss
   setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 8 (`SETT_FANS`)
   granite: 9,
   marking: 10, // paint on a road; its seed says how bright the road under it is (`markSeed`)
@@ -53,7 +68,7 @@ export const SURFACE = Object.freeze({
   steel: 23, // bright sheet that has been rubbed one way: a counter, a flue, a can; dull and dented as it wears
   pantiles: 24, // a sloping roof's hollow tiles: metres along are along its eaves, metres up run up its slope
   rubble: 25, // stones as they came from the hill, no two of one size, in wide joints of lime: old towers, terraces, a town's old wall
-  precast: 26, // long cast slabs side by side in strips, each strip begun elsewhere, some darker, some with a coin of steel in them; a square's paving
+  precast: 26, // long cast slabs side by side in strips, each strip begun elsewhere, some darker, some with a coin of steel in them; a square's paving. With a seed of `plankSeed` planks of sawn granite with bars strewn in
   grate: 27, // a grid of flat steel bars over a shaft: metres along run along its bars
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
@@ -62,6 +77,7 @@ export const SURFACE = Object.freeze({
   veneer: 31, // sheets of thin wood on board, varnished: wainscots, cupboards, doors; metres up run along its grain
   travertine: 32, // sawn slabs in courses, hardly a shade between them, the stone's level beds and pits in each; on a floor the same slabs, larger
   tactile: 33, // 30 cm paving with warning studs, or with seed many ribs running along the walk
+  seamed: 35, // sheet metal in long trays with standing seams between them, or boards with a groove: metres along run across them; its seed is a tray's breadth in centimetres, fifty where it is under ten
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
 });
 
@@ -118,6 +134,15 @@ export const SIDE = Object.freeze({ front: 1, back: 2, left: 4, right: 8, top: 1
 const FIRST_FACES = 128;
 const CORNERS = 4;
 const DRIP_FADES = 2.2; // metres under a ledge over which the dirt washed off it fades out
+
+/**
+ * On tiled faces the material reads the seed as a length. Keep the joints at the same spacing round corners.
+ * @param {number} [tile=0.1] Side of a square tile, metres.
+ * @returns {number} Centimetres in one byte, as `faces.use(SURFACE.tile, colour, wear, tileSeed(0.15))` takes them.
+ */
+export function tileSeed(tile = 0.1) {
+  return Math.max(2, Math.min(255, Math.round(tile * 100)));
+}
 
 /** Seeds of `grass` with fallen `leaves` or paired pine `needles`. They lie in drifts and thin out where feet pass. */
 export const GRASS_LITTER = Object.freeze({ leaves: 251, needles: 252 });

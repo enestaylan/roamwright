@@ -3,7 +3,7 @@
  * made up after what one sees from the campus. All that lies farther out is `around/country.js`.
  * @module
  */
-import { countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';
+import { countryBelt, countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
@@ -62,8 +62,16 @@ const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OU
 /** @param {number[]} point `[x, z]` @returns {boolean} Whether it lies past the campus's own land. */
 export const isBeyond = point => isOut(point);
 
+// The campus's own grass runs on past the land that is laid finely, to a border that wanders as the scrub does: farthest in the north, round the market.
+const BELT = { colour: 0x666a4b, straw: 0x7d7a54, sides: [2.1, 0.9, 1, 0.8] }; // of the grass within, and what it goes over into
 /** @returns {object[]} The areas of the country round the campus's own land, as `round` of `createLaidLand` takes them. */
-export const countryAreas = () => [...patches.filter(({ points }) => !points.some(isInEstates)), estateGround(), ...cityAreas()];
+export const countryAreas = () => [
+  ...patches.filter(({ points }) => !points.some(isInEstates)),
+  { points: countryBelt(LAND, 105, BELT), surface: 'grass', colour: BELT.straw, wear: 0.6, seed: 4 },
+  { points: countryBelt(LAND, 66, BELT), surface: 'grass', colour: BELT.colour, wear: 0.5, seed: 4 },
+  estateGround(),
+  ...cityAreas(),
+];
 
 /** The same footprints on the map and in the clearings left by the trees. */
 export const outlines = [

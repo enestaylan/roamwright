@@ -314,7 +314,7 @@ const { walls, sherds } = buildMoundRuins({ x: 10, z: -8, r: 18, h: 4 }, 5101, f
 
 **Gives back:** `walls`, `sherds`.
 
-## A parasol over a table or a stall
+## A parasol over a table or a stall, or a tent on four legs at a fair
 
 `buildParasol` of `geometry/towns/parasol.js` ([Parts](part.md)). The large parasols that stand over tables and stalls: a pole in a weighted foot, ribs, and cloth in as many breadths that sinks between them, round or square, wide or small, with a hem or none, a vent at its top or none, open or folded up. Worker-safe.
 
@@ -325,6 +325,7 @@ import { buildParasol } from 'roamwright/geometry/towns/parasol.js';
 const faces = new CityFaces();
 buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9, pole: 'metal', poleColour: [0.9, 0.9, 0.85] }); // square, over a table of a tea garden
 buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.06, 0.05], [0.8, 0.78, 0.7]], lean: 0.2 }); // a street seller's
+buildParasol(faces, { x: 12, y: 0, z: 1, sides: 4, reach: 2.1, legs: true, hem: 0.28, words: { text: 'TOMBOLA' } }); // a tent on four legs, put up for a day
 buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
 ```
 
@@ -519,7 +520,7 @@ placedThing(into, { kind: 'stool', aside: 0.8, pair: true, told: { high: 0.44, w
 
 ## A street lamp with one arm or two, a mast on a median, a lamp for a car park or a path
 
-`roadLampLights` of `geometry/towns/road-lamps.js` ([Parts](part.md)). The lamps of roads and car parks: a mast with one arm or two, straight or bent over like a neck, each with a flat head; a low post under a dish; a post with a coloured band and a lit head, as new squares have them. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
+`roadLampLights` of `geometry/towns/road-lamps.js` ([Parts](part.md)). The lamps of roads and car parks: a mast with one arm or two, straight or bent over like a neck, each with a flat head; a low post under a dish; a post with a coloured band and a lit head, as new squares have them; a louvred bollard for a garden path. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -530,6 +531,7 @@ const faces = new CityFaces(),
   here = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 0 }); // one bent arm out over the road
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
+buildFitting(faces, { ...here, kind: 'bollardLamp', up: 0.85, colour: 0x2e3236, x: 17 });
 buildFitting(faces, { ...here, kind: 'dishLamp', x: 20 });
 buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });
 const [light] = roadLampLights({ ...here, kind: 'roadLamp', x: 0 }); // where it shines from, over the lane
@@ -946,7 +948,7 @@ buildTableSet(faces, { x: 6, y: 0, z: 0, size: 0.55, height: 0.46, seats: 3, cha
 const seats = tableSeats({ x: 0, y: 0, z: 0 }); // [{ x, y, z, yaw }, ...]
 ```
 
-**Gives back:** One a chair. At a low stool one sits as on a step (`role: 'ground'`), the feet `perch` metres lower than the stool. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [istanbul-today/square.js](../../examples/istanbul-today/square.js).
+**Gives back:** One a chair. At a low stool one sits as on a step (`role: 'ground'`), the feet `perch` metres lower than the stool. **Shown by:** [bilkent/green/life.js](../../examples/bilkent/green/life.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## The ground opened where a trench runs down into it
 

@@ -207,22 +207,32 @@ function pitchedSolids(outline, { slope, y, isGabled }, add) {
 }
 
 /**
+ * Places a plan's prisms in the world, including fittings added after the house stands.
+ *
+ * @param {{ at: number[], y: number, turn: number }} building As read by `readBuilding`.
+ * @returns {(prism: object) => object} Use `solids.map(placePrism(building))` for the prisms of `layAround`.
+ */
+export function placePrism({ at, y, turn }) {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  return ({ points, y0, y1, ...more }) => ({
+    points: points.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]),
+    y0: y0 + y,
+    y1: y1 + y,
+    ...more,
+  });
+}
+
+/**
  * All that stands, as prisms.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building With `grounded`, each wing has a footing at its own lowest floor. Of it are read `rooms`, `walls`, `stairs`, `doors`, `fronts`, `storeys` and `base` (the height of its lowest floor), and where it stands: `at`, `y`, `turn`.
  * @returns {{ points: number[][], y0: number, y1: number, floor?: boolean }[]} In the world.
  */
 export function buildingSolids(building) {
-  const { rooms, walls, stairs, doors, fronts, storeys, roof, base, grounded, at, y, turn } = building,
-    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+  const { rooms, walls, stairs, doors, fronts, storeys, roof, base, grounded } = building,
+    place = placePrism(building),
     solids = [],
-    add = ({ points, y0, y1, ...more }) =>
-      solids.push({
-        points: points.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]),
-        y0: y0 + y,
-        y1: y1 + y,
-        ...more,
-      });
+    add = prism => solids.push(place(prism));
   for (const room of rooms) if (!room.over) for (const points of floorOf(room)) add({ points, y0: room.y - SLAB, y1: room.y, floor: true });
   const isSloped = roof.kind === 'sloped',
     lastTop = storeys.at(-1).y + storeys.at(-1).height,

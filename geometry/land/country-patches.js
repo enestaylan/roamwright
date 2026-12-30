@@ -6,6 +6,7 @@
  * const inside = (x, z) => Math.max(Math.abs(x), Math.abs(z)) < 400,
  *   grounds = [{ surface: 'grass', colour: 0xa3966a }, { surface: 'soil', colour: 0x8f7859 }, { surface: 'grass', colour: 0x5f6a42 }],
  *   patches = countryPatches({ seed: 61, count: 40, near: 460, far: 1400, grounds });
+ * const margin = countryBelt({ x0: -400, x1: 400, z0: -400, z1: 400 }, 60, { sides: [2, 1, 1, 1] });
  * countryTrees({ seed: 17, reach: 1600, inside, planted: patches.filter((_, i) => i % 3 === 2), roads: [] }); // [{ x, z, isPlanted, size }, ...]
  * ```
  *
@@ -21,6 +22,29 @@ const CORNERS = 22, // points of a patch's edge
   ROW = 15, // metres from tree to tree in a planted plot,
   AVENUE = 17, // and along a road
   VERGE = 4; // metres from a road's edge to its trees
+
+/**
+ * An uneven margin of grass, sand or scrub round a rectangle of worked land.
+ * @param {{x0:number, x1:number, z0:number, z1:number}} land Its bounds, metres.
+ * @param {number} out How many metres the margin extends on average.
+ * @param {object} [o]
+ * @param {number} [o.every=24] Metres between bends.
+ * @param {number[]} [o.sides] Four multipliers for that distance, from the edge at least z towards the one at greatest x.
+ * @returns {number[][]} The outer outline, for a ground area's `points`.
+ */
+export function countryBelt({ x0, x1, z0, z1 }, out, { every = 24, sides = [1, 1, 1, 1] } = {}) {
+  if (!(every > 0)) throw new RangeError('The distance between bends must be positive');
+  const edges = [[x0, z0, x1, z0, 0, -1], [x1, z0, x1, z1, 1, 0], [x1, z1, x0, z1, 0, 1], [x0, z1, x0, z0, -1, 0]]; // prettier-ignore
+  return edges.flatMap(([ax, az, bx, bz, nx, nz], side) => {
+    const count = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / every));
+    return Array.from({ length: count }, (_, i) => {
+      const t = i / count,
+        wave = 1 + 0.3 * Math.sin(i * 0.9 + side) + 0.24 * Math.sin(i * 0.37 + side * 2 + out) + 0.12 * Math.sin(i * 2.3),
+        away = out * sides[side] * wave;
+      return [ax + (bx - ax) * t + nx * away, az + (bz - az) * t + nz * away];
+    });
+  });
+}
 
 // An outline long one way, its edge bent as a plough or the land would have it.
 function patchAt(random, near, far) {

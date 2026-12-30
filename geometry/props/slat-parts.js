@@ -1,11 +1,12 @@
 /**
- * Slats of wood in a row, on a wall, before a window or by themselves to part a room: narrow or broad, upright or lying.
+ * Slats of wood or metal on a wall, before a window or by themselves to part a room: narrow or broad, upright or lying.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
  * import { slatPanel } from 'roamwright/geometry/props/slat-parts.js';
  *
  * slatPanel(new GeometryBuilder(), { wide: 4, high: 2.6, wood: 0xb07a45 }); // before a dark board, on the wall behind it
+ * slatPanel(new GeometryBuilder(), { wide: 2, high: 1, lying: true, metal: 0x8e9293 }); // ventilation louvres
  * ```
  *
  * @level part
@@ -29,35 +30,42 @@ export const slatPanel = definePart(
     deep: [0.035, 0.005, 0.6, 'm'],
     gap: [0.045, 0, 1, 'm'], // between two
     lying: [false], // slats from side to side in place of upright ones
-    board: [0x2a2623], // the colour of what is behind them; null, and one sees through, with two rails to hold them
+    metal: [null], // paint on metal slats and rails, null for wood
+    board: [0x2a2623], // the colour of what is behind them; false, and one sees through, with two rails to hold them
     ...WOODEN,
   },
   (into, own) => {
-    const { wide, high, broad, deep, gap, lying, board, wood, detail } = own,
+    const { wide, high, broad, deep, gap, lying, board, wood, metal, detail } = own,
       [along, tall] = lying ? [high, wide] : [wide, high],
       many = Math.max(1, Math.floor((along + gap) / (broad + gap))),
       step = many > 1 ? (along - broad) / (many - 1) : 0,
-      back = board === null ? 0.03 : 0.012,
+      back = board === false ? 0.03 : 0.012,
       // a place told along the row and along a slat, as x and y
       place = (u, v, z) => (lying ? [v - wide / 2, u, z] : [u - wide / 2, v, z]);
-    if (board !== null)
+    if (board !== false)
       within(into, 'cloth', own, builder =>
         metalBench(builder, own, board).casing([-wide / 2, 0, 0], [wide / 2, high, back], { against: BEHIND, ease: 0 }),
       );
-    within(into, 'wood', own, builder => {
-      const { board: lay } = joinersBench(builder, own, wood);
-      if (detail === 2 && board !== null) {
+    within(into, metal === null ? 'wood' : 'iron', own, builder => {
+      const lay = metal === null ? joinersBench(builder, own, wood).board : metalBench(builder, own, metal).plate;
+      if (detail === 2 && board !== false) {
         // so far off that no gap is seen: one sheet as bright as slats and gaps together
         lay([0, 0, back + deep / 2], [0, high, back + deep / 2], wide, deep, { tone: 0.55 + (0.4 * broad) / (broad + gap) });
         return;
       }
       for (let i = 0; i < many; i++) {
         const u = many > 1 ? broad / 2 + i * step : along / 2;
-        lay(place(u, 0, back + deep / 2), place(u, tall, back + deep / 2), broad, deep, { step: Infinity });
+        lay(place(u, 0, back + deep / 2), place(u, tall, back + deep / 2), broad, deep, {
+          step: Infinity,
+          across: lying ? [0, 1, 0] : [1, 0, 0],
+        });
       }
-      if (board === null)
+      if (board === false)
         for (const share of [0.15, 0.85])
-          lay(place(0, tall * share, back / 2), place(along, tall * share, back / 2), 0.06, back, { tone: 0.85 });
+          lay(place(0, tall * share, back / 2), place(along, tall * share, back / 2), 0.06, back, {
+            tone: 0.85,
+            across: lying ? [1, 0, 0] : [0, 1, 0],
+          });
     });
     return {
       top: standAt(own, [0, high, (back + deep) / 2], wide, back + deep),

@@ -3,6 +3,7 @@
  * in `data/planting.js`; the engine's rule (`plantWays`) sets it out. It asks the ground at every step, which takes a second: `standing.js` has it done by a worker.
  * @module
  */
+import { greenTrees } from './green/planting.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
@@ -42,6 +43,7 @@ import {
   MAIN_WALK,
   MAYFEST_LAWN,
   MAYFEST_ROW,
+  RESEARCH_TREES,
   SINGLES,
   SINGLES_IN_PITS,
   STANDS,
@@ -55,7 +57,7 @@ import { PRECINCT } from './levels.js';
 import { isOfQuarter } from './lojmans/wood.js';
 import { ROUND_ROADS } from './outskirts.js';
 import { views } from './place.js';
-import { classOf } from './road-looks.js';
+import { classOf, isMown } from './road-looks.js';
 import { LOT_TREES } from './roads.js';
 import { STOPS } from './stops.js';
 import { WALKS } from './walks.js';
@@ -184,6 +186,7 @@ function firstPlaces(isOpen, seed) {
       for (const [x, z] of spread(points, apart, random))
         if (isOpen(x, z) && lineDistance(rim, x, z) > inside) stand(kinds[Math.floor(pick() * kinds.length)], x, z, sizedBy(pick, size));
   for (const { x, z } of LOT_TREES) stand(LOT_KINDS[Math.floor(pick() * LOT_KINDS.length)], x, z, 0.46 + 0.2 * pick());
+  for (const [name, size, line] of RESEARCH_TREES) for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   stand('goldenCypress', 123.56, -432.39, 0.41);
   stand('goldenCypress', 117.33, -426.91, 0.57);
   for (const [name, [line, size]] of Object.entries(BY_EE)) for (const [x, z] of readMapLine(line)) stand(name, x, z, size, true);
@@ -309,6 +312,7 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
       isOpen(x, z) &&
       !isDry(x, z) &&
       !isOfQuarter(x, z) &&
+      !isMown(x, z) &&
       !ofShrubs.some(({ points }) => insidePolygon(points, x, z)) &&
       ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * 0.8, z + dz * 0.8)) &&
       isOffWalls(x, z, CROWN),
@@ -322,6 +326,10 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
   // The terrace planting has fixed forms, so it spends none of the draws for the woods.
   for (const { name, x, z, size, form } of TERRACE_PLANTS) set(name, x, z, size, form);
   standing.push(...TERRACE_PLANTS);
+  for (const { kind, x, z, size } of greenTrees()) {
+    set(kind, x, z, size, hash(Math.round(x * 10), Math.round(z * 10), 17));
+    standing.push({ x, z, r: 4.5 });
+  }
   const along = plantWays({
     ways: [
       ...[...mainWalk, ...strips].filter(({ trees }) => trees).map(part => ({ ...part, plants: part.trees })),
@@ -377,6 +385,7 @@ function lowPlaces(isOpen, seed, clear = [], inPits = []) {
         isOpen(x, z) &&
         !isDry(x, z) &&
         !isOfQuarter(x, z) &&
+        !isMown(x, z) &&
         ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * away, z + dz * away)) &&
         inHouse(x, z) < 0
       );

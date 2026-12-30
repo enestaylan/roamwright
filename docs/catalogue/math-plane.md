@@ -53,9 +53,11 @@ import { stripBeside, wayThrough } from 'roamwright/math/plane/ways.js';
 
 const road = wayThrough([[0, 0], [40, 5], [90, -10]]);
 const strip = stripBeside([[0, 0], [40, 5], [90, -10]], 3); // the ground along its right side
+const line = [[0, 0], [2, 1], [4, 1]];
+const border = stripBeside(line, 1.5, { from: 1, smooth: true }); // half a metre of flowers
 ```
 
-**Gives back:** The line and its other edge, back to its beginning. **Shown by:** [istanbul-today/streets.js](../../examples/istanbul-today/streets.js).
+**Gives back:** The first and the other edge, back to its beginning. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [istanbul-today/streets.js](../../examples/istanbul-today/streets.js).
 
 ## A smooth road, river or wall through a few points
 
@@ -427,7 +429,7 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/green/planting.js](../../examples/bilkent/green/planting.js).
 
 ## Inner parts that several share
 

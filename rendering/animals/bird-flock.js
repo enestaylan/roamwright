@@ -133,7 +133,7 @@ function birdDepth(kind) {
  * @param {() => number} options.random Seeded random numbers.
  * @param {object} [options.calls] Now and then one bird calls: { sound(x, y, z, loudness), heard: metres within which it is heard (80), gap: [least, most] seconds between calls (4, 12) }.
  * @param {number} [options.showNear=Infinity] Metres from the lens beyond which the flock is neither drawn nor flown.
- * @param {{ x: number, y: number, z: number, yaw?: number }[]} [options.perches] Where the first of its birds stand until they are put up.
+ * @param {{ x: number, y: number, z: number, yaw?: number, ground?: boolean }[]} [options.perches] Where the first of its birds stand until they are put up. Set `ground` on the ground where a bird often pecks.
  * @param {number} [options.startle=0] Metres at which the visitor puts them up; 0 never.
  * @param {number} [options.roostUp] Metres over their perches at which those that were put up wheel.
  * @param {{ number: number, x: number, y: number, z: number, reach: number }} [options.noise] The world's last sudden noise, shared by its

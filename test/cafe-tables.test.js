@@ -14,6 +14,8 @@ test('every table has its chairs drawn up to it, and what lies on one is within 
     const ahead = [x + Math.sin(yaw) * 0.4, z + Math.cos(yaw) * 0.4];
     assert.ok(off(ahead) < off([x, z]), 'it looks at its table');
   }
+  const broad = cafeTables({ places, wide: 0.9, off: 0.42, chair: 'wovenChair', seed: 4 }).find(row => row.thing === 'wovenChair');
+  for (const place of broad.places) assert.ok(off(place) > 0.86 && off(place) < 1.02, 'one with arms stays off the table');
   assert.ok(of('teaGlass').length >= 12);
   for (const place of of('teaGlass')) assert.ok(off(place) < 0.4);
   assert.deepEqual(cafeTables({ places, seed: 4 }), cafeTables({ places, seed: 4 }));

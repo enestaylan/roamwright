@@ -29,7 +29,7 @@ function built(part, told) {
 // each part, three forms of it by words alone, and how wide and how high each should be
 const FORMS = [
   [wovenChair, [{}, 0.64, 0.84], [{ wide: 1.7, back: 0.5, arms: 1, skirt: 0, cushion: 0xeeeeee }, 1.7, 0.94], [{ wide: 0.4, deep: 0.38, high: 0.3, back: 0.2 }, 0.42, 0.52]], // prettier-ignore
-  [slatPanel, [{}, 3, 2.6], [{ wide: 8, high: 1.8, broad: 0.12, gap: 0.02, lying: true, board: null }, 8, 1.8], [{ wide: 0.6, high: 2, broad: 0.02, gap: 0.02 }, 0.6, 2]], // prettier-ignore
+  [slatPanel, [{}, 3, 2.6], [{ wide: 8, high: 1.8, broad: 0.12, gap: 0.02, lying: true, board: false }, 8, 1.8], [{ wide: 0.6, high: 2, broad: 0.02, gap: 0.02 }, 0.6, 2]], // prettier-ignore
   [pebbleBed, [{}, 2, 0.08], [{ wide: 9, deep: 0.5, stone: 0.05, kerb: 0 }, 9, 0.05], [{ wide: 3, deep: 3, heap: 1.2, kerb: 0, stone: 0.2, colors: [0x1c1c1e] }, 3, 1.25]], // prettier-ignore
   [liftFront, [{}, 1.08, 2.19], [{ wide: 2.2, high: 2.4, leaves: 4, frame: 0.14 }, 2.48, 2.54], [{ wide: 0.85, high: 2.05, fill: 'lattice', aside: true, leaves: 1 }, 1.03, 2.14]], // prettier-ignore
   [liftButtons, [{}, 0.09, 0.11], [{ ways: 12, across: 2 }, 0.15, 0.42], [{ ways: 3, round: 0.05, step: 0.09, lit: [1] }, 0.11, 0.32]], // prettier-ignore

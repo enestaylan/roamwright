@@ -7,6 +7,7 @@
  */
 import { panelEnds, steelCase, uprightShelving } from './desk-parts.js';
 import { deskTelephone, flatScreen, keyPad, laptopBody, mouseOnPad, projectorBody, rollSheet, towerCase } from './screen-parts.js';
+import { FITTED } from './craft.js';
 import { shelfGoods } from './goods-shelves.js';
 import { sheetTop, tubeFrame } from './tube-parts.js';
 
@@ -39,6 +40,7 @@ export const DESK_WORK = {
     usual: { wide: 0.9, deep: 0.4, high: 1.9, color: 0xe3e5e2 },
     recipe: {
       case: { part: steelCase, rows: 1, doors: 2, glazed: true, plinth: 0.08 },
+      goods: { part: shelfGoods, on: 'case.boards', ...FITTED, high: null, goods: ['files', 'boxes'], colors: FILES, full: 0.7 },
     },
   },
   steelShelves: { title: 'Steel shelves', recipe: { shelves: { part: uprightShelving } } },
