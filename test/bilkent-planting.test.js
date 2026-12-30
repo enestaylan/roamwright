@@ -7,13 +7,27 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
 import { laidPlans } from '../examples/bilkent/buildings.js';
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
-import { BANKS, GROUPS, MAIN_WALK, SINGLES, SINGLES_IN_PITS } from '../examples/bilkent/data/planting.js';
-import { BEDS } from '../examples/bilkent/data/map.js';
+import {
+  BANKS,
+  DRUM,
+  GROUPS,
+  MAIN_WALK,
+  MAYFEST_LAWN,
+  MAYFEST_ROW,
+  SINGLES,
+  SINGLES_IN_PITS,
+  TREELESS,
+} from '../examples/bilkent/data/planting.js';
+import { ARTS_PARK, BEDS, PARKING } from '../examples/bilkent/data/map.js';
 import { isPlayedOn } from '../examples/bilkent/dorms/sports-ground.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { SLOPE_BEDS } from '../examples/bilkent/lojmans/slope.js';
 import { isOdeon } from '../examples/bilkent/odeon/figures.js';
 import { views } from '../examples/bilkent/place.js';
+import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
+import { MESCIT } from '../examples/bilkent/stops.js';
+import { BENCHES, ROUNDED } from '../examples/bilkent/things.js';
+import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
 import { HARD, isOutside, standingOn } from '../examples/bilkent/standing.js';
 
 const ground = campusGround(laidPlans),
@@ -115,4 +129,48 @@ test('trees stand all over the campus, and none on a pitch', () => {
   assert.ok(many(-330, 396, 80, 700) > 300, `the dormitories have ${many(-330, 396, 80, 700)}`);
   assert.ok(many(-570, 444, -342, 732) > 100, 'the banks round the track and the courts are planted');
   assert.deepEqual(stems.filter(({ x, z }) => isPlayedOn(x, z)), []); // prettier-ignore
+});
+
+test('the three saplings share a raised bed with the junipers and the bench stands off its rim', () => {
+  const { x, z, r } = DRUM,
+    near = one => Math.hypot(x - one.x, z - one.z),
+    fringe = shrubs.filter(one => near(one) < r);
+  assert.equal(stems.filter(one => near(one) < r).length, 3);
+  assert.ok(fringe.length >= 12 && fringe.every(one => one.name === 'spreadingJuniper'));
+  const bench = BENCHES.find(one => near(one) < r + 1.4);
+  assert.ok(Math.cos(bench.looks) < -0.9);
+  for (const end of [-0.95, 0.95])
+    assert.ok(near({ x: bench.x - end * Math.cos(bench.looks), z: bench.z + end * Math.sin(bench.looks) }) > r + 0.2);
+  assert.ok(near(bench) > r + 0.5 && ROUNDED.some(one => near(one) === 0 && one.r >= r));
+  const floor = land.heightAt(bench.x, bench.z);
+  assert.equal(land.surfaceAt(bench.x, bench.z), 'setts');
+  for (const plant of [...fringe, ...DRUM.stems]) {
+    assert.equal(land.surfaceAt(plant.x, plant.z), 'soil');
+    assert.ok(land.heightAt(plant.x, plant.z) > floor + 0.44);
+  }
+});
+
+test('the Mayfest field stays open behind the shelter, with trees along its western edge', () => {
+  const lawn = readMapLine(MAYFEST_LAWN);
+  assert.ok(!shrubs.some(({ x, z }) => insidePolygon(lawn, x, z)));
+  for (const field of TREELESS.map(readMapLine)) assert.ok(!stems.some(({ x, z }) => insidePolygon(field, x, z)));
+  for (const [x, z] of readMapLine(MAYFEST_ROW)) assert.ok(stems.some(tree => Math.hypot(tree.x - x, tree.z - z) < 0.01));
+  const near = standing.furnished.filter(({ x, z }) => Math.hypot(x - MESCIT.x, z - MESCIT.z) < 10);
+  assert.equal(near.filter(one => one.kind === 'stop').length, 1);
+  assert.equal(land.surfaceAt(MESCIT.x, MESCIT.z), 'concrete');
+  assert.ok(near.some(one => one.kind === 'roadLamp' && one.arms === 2));
+  assert.ok(near.some(one => one.kind === 'postBin'));
+});
+
+test('bays face three edges of the arts court, with a clear crossing, cars and posts above the barberry', () => {
+  const lot = readMapLine(ARTS_PARK),
+    bays = BAYS.filter(b => b.lot === PARKING.indexOf(ARTS_PARK));
+  assert.equal(new Set(bays.map(({ yaw }) => yaw)).size, 3);
+  assert.ok(bays.every(({ x }) => x < 48 || x > 53));
+  const cars = carsInBays(BAYS, { heightAt: land.heightAt, seed: 5, taken: PARKED_SHARE });
+  assert.ok(cars.filter(({ x, z }) => insidePolygon(lot, x, z)).length >= 3);
+  const byKerb = ({ x, z }) => x > 51 && x < 79 && z > 337 && z < 341.8;
+  assert.ok(shrubs.filter(byKerb).length >= 10);
+  const posts = ROUNDED.filter(byKerb);
+  assert.ok(posts.length >= 2 && posts.every(({ x, z }) => land.surfaceAt(x, z) === 'grass'));
 });

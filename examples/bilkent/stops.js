@@ -2,29 +2,44 @@
  * The ring road, the stops of the campus shuttle on it, and the green shelters where people wait. "Tunus", below the main square, is the long one.
  * @module
  */
+import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
+import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
+import { besideWay } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { buildStop, stopPaving, stopPlaces, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { AVENUE_WALK } from './data/avenue.js';
+import { SHELTER as GREEN_STOP } from './data/furniture.js';
+import { POINTS, ROADS } from './data/map.js';
 import { ENGINEERING, LIBRARY, STOPS_ON_RING } from './data/stops.js';
-import { campusRoute, ROUND_ROADS } from './outskirts.js';
+import { ROUND_ROADS, campusRoute, roadSheet } from './outskirts.js';
 
 /** The way the shuttle goes round, `[x, z]`: down past the library, round by the rectorate and back up past the car parks. */
 export const RING = campusRoute(road => road.ring);
 
-// Turn off by 78, pass 77 and the canteen, then rejoin the avenue at the roundabout.
-// The first road runs past the fork. Take it only up to the point nearest the next one's mouth.
-const [approach, ...hillRoads] = ROUND_ROADS.filter(road => road.hill).sort((a, b) => a.hill - b.hill),
-  [forkX, forkZ] = hillRoads[0].line[0],
-  distance = ([px, pz]) => Math.hypot(px - forkX, pz - forkZ),
-  fork = approach.line.reduce((best, point) => (distance(point) < distance(best) ? point : best)),
-  hill = [
-    ...approach.line.slice(0, approach.line.indexOf(fork)),
-    ...hillRoads.flatMap(road => road.line),
-    ...campusRoute(({ drive }) => drive <= 4 && drive),
-  ];
-/** The whole circuit as it is driven, including the dormitories. Leave no zero-length leg where the mapped stretches meet. */
-export const CIRCUIT = [...RING, ...hill].filter(([x, z], i, route) => !i || Math.hypot(x - route[i - 1][0], z - route[i - 1][1]) > 0.2);
+// Buses keep a little to the right of the ring. A road narrower than most of it is driven nearer to its middle: there the way lies so much to the left of the road's own line.
+const LEFT = { 5: -1.05, 6: -0.75 }; // metres, by the breadth of the road
+// A southbound bus opens on the side of the glass shelter at 77. Turn onto its road
+// at the fork below 78 and return by the one-way arm of the roundabout below 69.
+const legs = ROADS.filter(({ dorms }) => dorms).sort((a, b) => a.dorms - b.dorms),
+  [forkX, forkZ] = readMapLine(legs[1].line)[0],
+  between = [RING.at(-1)];
+legs.forEach(({ width, line }, i) => {
+  const points = readMapLine(line);
+  if (!i) {
+    const distance = points.map(([x, z]) => Math.hypot(x - forkX, z - forkZ));
+    points.length = distance.indexOf(Math.min(...distance)) + 1;
+  }
+  const [x, z] = between.at(-1),
+    start = Number(Math.hypot(points[0][0] - x, points[0][1] - z) < 0.2);
+  between.push(...(LEFT[width] ? besideLine(points, LEFT[width]) : points).slice(start));
+});
+/** The same as it is driven, a closed line over the islands and round the dormitories. */
+export const CIRCUIT = [
+  ...RING,
+  ...smoothRoads([{ line: between, width: 7 }])[0].line.slice(1),
+  ...campusRoute(({ drive }) => drive <= 4 && drive),
+].filter(([x, z], i, route) => !i || Math.hypot(x - route[i - 1][0], z - route[i - 1][1]) > 0.2);
 
 const HALF = 3.5, // of the road, metres
   PAD = { width: 5.4, over: 2.5, off: HALF + 2.75 },
@@ -40,6 +55,22 @@ const GREEN = [0.015, 0.04, 0.027],
   LONG = { ...SCREEN, long: 7.4, ribs: 5, high: 2.72 },
   FLAG = { long: 0, paint: GREEN, plate: [0.48, 0.115, 0.018], postHeight: 2.64, plateSize: [0.31, 0.4] },
   FORM = { deep: 1.5, high: 2.35, roof: 'arched', cover: [0.95, 0.97, 0.95], poster: false, paint: GREEN, plate: [0.75, 0.2, 0.015] };
+
+// The shelter beside the Mayfest lawn stands apart from the shuttle circuit (south-middle/106).
+const mescit = besideWay(ROUND_ROADS, POINTS.mescit, { back: 3, isOnRoad: roadSheet().isOnRoad });
+/** The Mescit stop and its frame for paving the foot of it. */
+export const MESCIT = {
+  ...GREEN_STOP,
+  ...mescit,
+  nx: -mescit.az,
+  nz: mescit.ax,
+  kind: 'stop',
+  pick: 0.5,
+  ribs: 3,
+  frosted: [0.44, 0.48, 0.39],
+  poster: true,
+  fascia: 0.26,
+};
 
 // The ring by metres: the point `off` metres to the right of it at `s`, and the way it goes there.
 const gone = [0];
@@ -117,8 +148,9 @@ export const ringStops = [...STOPS, at(nearestOnLine(CIRCUIT, canopy.x, canopy.z
  * @param {object} verge The ground under the trees at the ends of the avenue shelters.
  * @returns {object[]} The concrete slabs under the green shelters, with a narrow joint between consecutive roofs.
  */
-export const shelterPads = (heightAt, verge) =>
-  STOPS.flatMap(({ shelters, setbacks }) =>
+export const shelterPads = (heightAt, verge) => [
+  ...stopPaving(MESCIT, MESCIT, heightAt, { approach: 1.7, sides: 0.7, rear: 0.7, verge }),
+  ...STOPS.flatMap(({ shelters, setbacks }) =>
     shelters.flatMap(frame =>
       stopPaving(frame, frame.form, heightAt, {
         apron: 0.18,
@@ -127,7 +159,8 @@ export const shelterPads = (heightAt, verge) =>
         ...(setbacks && { paving: AVENUE_WALK, verge, setbacks, rear: 1.5 }),
       }),
     ),
-  );
+  ),
+];
 
 /** Grade the paths to meet the road even where the avenue already has a walk. */
 export const PADS = STOPS.map(({ pad, setbacks }) => ({ width: PAD.width, line: written(pad), gradeOnly: !!setbacks }));

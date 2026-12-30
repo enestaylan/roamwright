@@ -5,6 +5,7 @@ import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { doorsHere } from '../examples/bilkent/dorms/life.js';
 import { buildSportsGround } from '../examples/bilkent/dorms/sports-ground.js';
+import { EXTRA_POSTS } from '../examples/bilkent/extras/index.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
 import { PLAYGROUND } from '../examples/bilkent/lojmans/playground.js';
@@ -41,7 +42,7 @@ import { drawnSurfaces } from './drawn-surfaces.js';
 
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
   DRAWN = [
-    { x0: -550, z0: -960, x1: 330, z1: 690 },
+    { x0: -550, z0: -960, x1: 340, z1: 690 },
     { x0: 1000, z0: -1640, x1: 1100, z1: -1530 },
   ], // the campus, and round the coffee house by the traffic lights
   SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
@@ -223,9 +224,9 @@ describe('out of doors', () => {
   test('some students are beside every entrance at any hour of the day, whatever is taught, and one group at least by night', () => {
     const groups = parts.filter(part => part.roundTrips),
       library = entrances.filter(({ house }) => house.file?.startsWith('library-')),
-      // (the Odeon's have people of their own, looked at above)
+      // (the Odeon's have people of their own, looked at above; at the sports hall the approaches are too narrow, and before the coffee house its guests sit)
       academic = plans
-        .filter(plan => !['Merkez Spor Salonu', 'Odeon', 'Starbucks'].includes(plan.name))
+        .filter(({ name }) => !['Merkez Spor Salonu', 'Odeon', 'Starbucks'].includes(name))
         .flatMap(plan => doorsOut(plan, { houses: plans })),
       at = (door, other) => Math.hypot(door.x - other.x, door.z - other.z) < 0.01,
       friends = (part, hour) => {
@@ -271,7 +272,7 @@ describe('out of doors', () => {
   });
 
   test('whoever keeps a post out of doors stands on the ground', () => {
-    for (const { spots, y } of OUTDOOR_POSTS)
+    for (const { spots, y } of [...OUTDOOR_POSTS, ...EXTRA_POSTS])
       for (const [x, z] of spots) assert.ok(Math.abs(outside.off(x, z, y ?? campus.heightAt(x, z))) < OFF, `at ${x}, ${z}`);
   });
 

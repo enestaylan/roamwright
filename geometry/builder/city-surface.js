@@ -7,7 +7,7 @@
  * ```js
  * const faces = new CityFaces(),
  *   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
- * faces.place(frame).use(SURFACE.brick, [0.25, 0.07, 0.04], 0.4); // what it is made of, its colour, how worn it is
+ * faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
  * faces.panel(0, 0, length, 3); // three metres high
  * ```
  *
@@ -54,6 +54,7 @@ export const SURFACE = Object.freeze({
   grate: 27, // a grid of flat steel bars over a shaft: metres along run along its bars
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
+  travertinePanels: 34, // vein-cut panels a metre wide, shallow and deep courses with flush joints
   veneer: 31, // sheets of thin wood on board, varnished: wainscots, cupboards, doors; metres up run along its grain
   travertine: 32, // sawn slabs in courses, hardly a shade between them, the stone's level beds and pits in each; on a floor the same slabs, larger
   tactile: 33, // 30 cm paving with warning studs, or with seed many ribs running along the walk
@@ -122,13 +123,17 @@ export const OPEN_SKY = Object.freeze({ gap: 1, rise: -1e3 });
 /**
  * The share of its sky that a point of a wall sees over what stands opposite.
  *
- * @param {{ gap: number, rise: number }} view How far off the houses opposite stand and how high they rise, metres.
+ * @param {{ gap: number, rise: number, eave?: { top: number, out: number } }} view How far off the houses opposite stand and how high they rise,
+ *   with the height and projection of an eave where one stands above the point, metres.
  * @param {number} height How high the point is, metres.
  * @returns {number} 0 to 1.
  */
-export function skyShare({ gap, rise }, height) {
-  const over = rise - height;
-  return over <= 0 ? 1 : 1 - over / Math.hypot(over, gap);
+export function skyShare({ gap, rise, eave }, height) {
+  const over = rise - height,
+    open = over <= 0 ? 1 : 1 - over / Math.hypot(over, gap);
+  if (!eave || height > eave.top || eave.out <= 0) return open;
+  const below = Math.min(1, (eave.top - height) / (2 * eave.out));
+  return open * (0.2 + 0.8 * below);
 }
 
 const share = value => Math.max(0, Math.min(255, Math.round(value * 255)));

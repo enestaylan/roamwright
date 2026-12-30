@@ -152,11 +152,16 @@ export const workKerbs = () =>
 /** The others, `line` read: strips of asphalt on the land. */
 export const FAR_ROADS = cityRoads.filter(road => !isFine(road));
 
+// The tower beside the gate of the east campus, as photographs show it: it is not on the map yet.
+const TOWER = { way: 28, storeys: 28, kind: 'flats', line: '1492.8,-35.3 1519.6,-32.6 1517.2,-8.7 1490.4,-11.4' };
+
 /** The outlines of all plain houses, `[x, z]` points. */
-export const PLAIN = [...read(CAMPUS_HOUSES), ...read(CITY_HOUSES).map(row => ({ ...row, isFar: true }))].map(({ line, ...row }) => ({
-  ...row,
-  points: line,
-}));
+export const PLAIN = [...read(CAMPUS_HOUSES), ...read([...CITY_HOUSES, TOWER]).map(row => ({ ...row, isFar: true }))].map(
+  ({ line, ...row }) => ({
+    ...row,
+    points: line,
+  }),
+);
 
 const RED = { form: 'hipped', colour: 0xa65b41 },
   // how a house of each kind looks: its walls in turn, its windows as shares of bay and storey, how high a storey is

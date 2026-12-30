@@ -11,7 +11,7 @@
  * buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, coat: 0xc3c4c6, view: OPEN_SKY, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
  * buildFitting(faces, { kind: 'lightMast', heads: 6, up: 18, x: 15, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
  * buildFitting(faces, { kind: 'islandSign', fork: true, x: 18, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
- * buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+ * buildFitting(faces, { kind: 'globe', globes: 4, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
  * buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
  * ```
  *
@@ -24,6 +24,7 @@ import { layRound } from '../builder/city-round.js';
 import { C } from '../builder/primitives.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
+import { buildClubStand } from './club-stand.js';
 import { buildStreetCart } from './street-cart.js';
 import { beside, sectionAt } from './street-plan.js';
 import { STREET_LEVELS } from './street-kinds.js';
@@ -39,9 +40,13 @@ import { ROAD_LAMPS } from './road-lamps.js';
 import { ROAD_SIGNS } from './road-signs.js';
 import { STREET_IRON } from './street-iron.js';
 import { AVENUE_THINGS } from './avenue-things.js';
+import { PARKED_CYCLES } from './parked-cycles.js';
+import { SERVICE_THINGS } from './service-things.js';
+import { STAND_PARTS } from './stand-parts.js';
 import { buildStop, STOP_FORM } from './street-stop.js';
 import { buildTableSet } from './pavement-tables.js';
 import { buildTallSign } from './tall-sign.js';
+import { WALL_MACHINES } from './wall-machines.js';
 
 const IRON = C(0x2b2f31),
   STEEL = C(0x8d9091),
@@ -51,6 +56,10 @@ const IRON = C(0x2b2f31),
 
 /** How far from the face of the kerb things stand, metres: lamps and signs, and the middle of a tree's pit. */
 export const FITTING_SETBACK = Object.freeze({ post: 0.55, tree: 0.95, front: 0.55 });
+
+// what a whole city has hundreds of is made with fewer faces there
+const OF_A_CITY = new Set(['hydrant', 'cabinet', 'bicycles']);
+
 const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket: 3.9, reach: 0.75 };
 
 /**
@@ -60,12 +69,14 @@ const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket:
  *   `bicycles` or `pit` (a tree's: `half` from its middle to its rim, {@link geometry/towns/lane-fittings!PIT_HALF} unless told; `lean` how much it rises for a metre along its street and for one out of it, where the paving slopes); a `bollard` with a `cap` (sRGB hex) is a low painted stump under it; and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
  *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `lightMast`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
- *   beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
+ *   a `clubStand` with its `stand` ({@link geometry/towns/club-stand!ClubStand}); its parts ({@link geometry/towns/stand-parts!STAND_PARTS}), bicycles and
+ *   scooters ({@link geometry/towns/parked-cycles!PARKED_CYCLES}), what serves the houses ({@link geometry/towns/service-things!SERVICE_THINGS}), machines at a wall ({@link geometry/towns/wall-machines!WALL_MACHINES}); beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {{gap: number, rise: number}} [view] Distance and height of the houses opposite in metres. Use OPEN_SKY in the open.
  * @property {number} [coat] Paint on the lamp or signal pole and arms, sRGB. Omit for bare metal.
  * @property {number} [up] Height in metres of a lamp post (8.2), or where a bracket hangs.
+ * @property {number} [globes=1] Number of glass globes on a globe post. Two stand along the street axis and three or more form a ring.
  * @property {number} [arm] How far a street lamp reaches from its pole, in metres (1.7).
  * @property {number} [housing] Paint on the signal heads and their curved shades, sRGB.
  * @property {number} [button] Colour of a crossing push button, sRGB. Omit for no button.
@@ -134,7 +145,7 @@ function alongSide(leg, index, side, { heightAt, random, items, trees, stands })
   const scatter = (kind, every, inset, chance) => {
     for (let s = from + 3 + random() * every; s < to - 1; s += every * (0.7 + random() * 0.6)) {
       if (random() < chance && clear(s)) {
-        items.push(put(kind, s, inset));
+        items.push(OF_A_CITY.has(kind) ? { ...put(kind, s, inset), plain: true } : put(kind, s, inset));
         lampPlaces.push(s);
       }
     }
@@ -421,32 +432,16 @@ function bench(faces, { colour }) {
   for (let i = 0; i < 3; i++) faces.slab([-0.95, 0.95], [0.54 + i * 0.12, 0.62 + i * 0.12], [0.22 + i * 0.03, 0.25 + i * 0.03], SIDE.all);
 }
 
-/**
- * Where the hoops of a row of stands for bicycles are.
- *
- * @param {Fitting} item The row, of the kind `bicycles`.
- * @returns {number[]} Metres along the street from its middle.
- */
-export function bicycleStands({ pick }) {
-  const count = 2 + Math.floor(pick * 4);
-  return Array.from({ length: count }, (_, i) => (i - (count - 1) / 2) * 0.85);
-}
-
-function bicycles(faces, item) {
-  faces.use(SURFACE.metal, STEEL, 0.4);
-  for (const u of bicycleStands(item)) {
-    faces.bar([u, 0, -0.35], [u, 0.8, -0.35], 0.024);
-    faces.bar([u, 0, 0.35], [u, 0.8, 0.35], 0.024);
-    faces.bar([u, 0.8, -0.37], [u, 0.8, 0.37], 0.024);
-  }
-}
-
 const BUILDERS = {
   ...SQUARE_FITTINGS,
   ...YARD_FITTINGS,
   ...LANE_FITTINGS,
   ...STREET_IRON,
   ...AVENUE_THINGS,
+  ...PARKED_CYCLES,
+  ...SERVICE_THINGS,
+  ...STAND_PARTS,
+  ...WALL_MACHINES,
   ...ROAD_LAMPS,
   ...ROAD_SIGNS,
   lid,
@@ -457,7 +452,6 @@ const BUILDERS = {
   signal: signalPost,
   sign: signPost,
   bench,
-  bicycles,
   bracket,
   stop: buildStop,
   tallSign: buildTallSign,
@@ -466,6 +460,7 @@ const BUILDERS = {
   parasol: (faces, { ax, az, ...cloth }) => buildParasol(faces, { ...cloth, turn: Math.atan2(az, ax) }),
   cart: (faces, { x, y, z, ax, az, pick, form = 'grill' }) =>
     buildStreetCart(faces, form, { x, y, z, turn: Math.atan2(-az, ax), seed: Math.floor(pick * 997) }),
+  clubStand: (faces, { x, y, z, ax, az, pick, stand }) => buildClubStand(faces, stand, { x, y, z, turn: Math.atan2(-az, ax), pick }),
   ...{ crates, nets, coil, drums, ring },
   ...{ bags, board, bowls, cones, container, demijohns, pots, rack, scooters, stool },
   bin(faces, { pick }) {
@@ -490,13 +485,6 @@ const BUILDERS = {
     faces.drum([0, 0, 0], 0.82, [0.065, 0.05], 8);
     faces.drum([0, 0.82, 0], 0.09, [0.075, 0.03], 8);
   },
-  hydrant(faces, { pick }) {
-    faces.use(SURFACE.paint, pick < 0.7 ? C(0xa8382a) : C(0xc89a3a), 0.6);
-    faces.drum([0, 0, 0], 0.62, [0.13, 0.11], 8);
-    faces.drum([0, 0.62, 0], 0.13, [0.14, 0.05], 8);
-    faces.slab([-0.2, 0.2], [0.4, 0.52], [-0.05, 0.05], SIDE.all);
-    faces.slab([-0.07, 0.07], [0.36, 0.5], [0, 0.18], SIDE.all);
-  },
   letters(faces, { pick }) {
     faces.use(SURFACE.paint, pick < 0.5 ? C(0x9e2b24) : C(0x27466e), 0.4);
     faces.slab([-0.25, 0.25], [0.2, 1.25], [-0.22, 0.22], SIDE.all);
@@ -505,16 +493,6 @@ const BUILDERS = {
     faces.slab([-0.16, 0.16], [1.08, 1.12], [0.1, 0.225], SIDE.front);
     for (const u of [-0.2, 0.2])
       for (const out of [-0.17, 0.17]) faces.slab([u - 0.03, u + 0.03], [0, 0.2], [out - 0.03, out + 0.03], SIDE.all);
-  },
-  cabinet(faces, { pick }) {
-    faces.use(SURFACE.concrete, C(0x8f8d86), 0.7);
-    faces.slab([-0.62, 0.62], [0, 0.1], [-0.24, 0.24], SIDE.all);
-    faces.use(SURFACE.metal, pick < 0.5 ? C(0x5d6a5c) : C(0x8e8f89), 0.75);
-    faces.slab([-0.58, 0.58], [0.1, 1.28], [-0.2, 0.2], SIDE.all);
-    faces.slab([-0.62, 0.62], [1.28, 1.33], [-0.24, 0.24], SIDE.all);
-    faces.use(SURFACE.metal, C(0x3b403b), 0.6);
-    faces.slab([-0.01, 0.01], [0.14, 1.24], [0.19, 0.206], SIDE.front);
-    faces.slab([0.06, 0.1], [0.62, 0.78], [0.19, 0.22], SIDE.all);
   },
 };
 

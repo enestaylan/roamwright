@@ -68,7 +68,7 @@ const parked = carsInBays([{ x: 2, z: 3, yaw: 0, lot: 1 }], { heightAt, taken: [
 view.update(camera, seconds, false); // each frame, after the traffic's own
 ```
 
-**Gives back:** The cars, tilted to the ground under their tyres (pitch uphill, bank up on the right, radians), `standing` for `createLineRoad` or `createStreetTrafficView`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** The cars, tilted to the ground under their tyres (pitch uphill, bank up on the left, radians), `standing` for `createLineRoad` or `createStreetTrafficView`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Boats moored along a quay, rocked by the water
 
@@ -189,7 +189,7 @@ fleet.put('saloon', 4, 0, -10, 0, 0, { r: 0.5, g: 0.1, b: 0.1, metal: 0.4, roll:
 fleet.end();
 ```
 
-**Gives back:** `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look, bank = 0)` for each, then `end`. Angles in radians: pitch raises the nose, bank raises the right side of the whole vehicle on a cross slope. `look`: `{ r, g, b, metal, roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves the driver's seat empty. **Ends:** `dispose()`.
+**Gives back:** `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look, bank = 0)` for each, then `end`. Angles in radians: pitch raises the nose, bank raises the left side of the whole vehicle on a cross slope. `look`: `{ r, g, b, metal, roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves the driver's seat empty. **Ends:** `dispose()`.
 
 **Made of:**
 

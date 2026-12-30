@@ -350,6 +350,25 @@ const yard = {
 
 **Gives back:** What it asks of the land and lays on it. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
 
+## A poster, a banner's print, a notice or a name on a cloth, with words of my own
+
+`layPrint` of `geometry/towns/printed-face.js` ([Parts](part.md)). A printed surface of a town's faces: a roll-up banner's sheet, a cloth hung between two poles, the front of a table's cloth, a notice on its post. It has a ground, bands of colour, simple shapes for a picture, words, and lines of small print; and it lies on any surface that is told, flat, leaning or hollowed by the wind. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layPrint } from 'roamwright/geometry/towns/printed-face.js';
+
+const faces = new CityFaces();
+faces.place({ x: 0, y: 1, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+layPrint(faces, {
+  ground: 0xf2f1ec,
+  bands: [{ from: 0, to: 0.2, colour: 0x24507a }],
+  shapes: [{ disc: [0.5, 0.55, 0.3], colour: 0xe0a626 }],
+  words: [{ text: 'CHESS SOCIETY', at: 0.85, high: 0.07 }, { text: 'JOIN US', at: 0.08, high: 0.05, colour: 0xffffff }],
+  lines: [{ from: 0.24, to: 0.34, count: 4 }],
+}, { wide: 0.85, high: 2 });
+```
+
 ## A quarter of a town of today on its real map, on a slope
 
 `planMappedQuarter` of `geometry/towns/mapped-quarter.js` ([Groups and places](place.md)). A quarter of a town of today on its real map: every house on its own outline and its own piece of falling street. What each side of a house looks at, how the ground lies along it, what stands opposite and what its shops sell is worked out from the outlines, the streets and the ground; whatever the map tells of a house (its height, storeys, age, use, way of building) holds, the rest is drawn from a seed. The sister of `planQuarter` for a place that exists; the same view draws both. Worker-safe.
@@ -755,6 +774,23 @@ ridgedRoof(into, { at: upper.eaves.at, fits: upper.eaves, over: 0.8 });
 **Made of:**
 
 - `geometry/towns/ridged-cover.js`: What of a roof with a ridge stops a flyer: its slopes, its hips and the tiles that ride them, as a few shapes for `solidUnder` (motion/solids/sloped-solid.js), whether it is hipped, gabled or sags.
+
+## Bicycles in their stands, electric scooters left on a pavement
+
+`layBicycle` of `geometry/towns/parked-cycles.js` ([Parts](part.md)). Bicycles and kick scooters as they stand about a town, a school or a campus: locked to a hoop, leaning on their stands, one against another. Each is a form of a few numbers, built about its frame's origin with its nose along the frame. The one somebody rides is `buildVehicle`'s (`geometry/vehicles/bicycle.js`). Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { BICYCLES, layBicycle, layKickScooter } from 'roamwright/geometry/towns/parked-cycles.js';
+
+const faces = new CityFaces();
+faces.place({ x: 4, y: 0, z: 2, ax: 1, az: 0, nx: 0, nz: 1 });
+layBicycle(faces, BICYCLES.town); // upright bars, guards, a rack
+layBicycle(faces, { ...BICYCLES.trail, paint: 0x2f7d4a, lean: 0.2, steer: 0.5 });
+layKickScooter(faces, { paint: 0x6fae3a });
+```
+
+**In `BICYCLES`:** `town`, `stepThrough`, `trail`, `race`, `small`.
 
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 

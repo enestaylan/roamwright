@@ -1,12 +1,14 @@
 /**
- * What lies round the campus: dry steppe in patches with fields and planted plots on it, the map's roads, woods and houses (`outskirts.js`), and blocks of flats past what the map was
- * asked for. The patches and where those blocks stand are made up after what one sees from the campus.
+ * What lies round the campus as far as its own land goes: dry steppe in patches with fields and planted plots on it, and the map's roads, woods and houses (`outskirts.js`). The patches are
+ * made up after what one sees from the campus. All that lies farther out is `around/country.js`.
  * @module
  */
 import { countryPatches, countryTrees } from 'roamwright/geometry/land/country-patches.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { buildFarFlats } from 'roamwright/geometry/towns/far-flats.js';
 import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
+import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { COUNTRY } from './around/hold.js';
 import { HOUSES } from './data/houses.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods } from './outskirts.js';
@@ -14,7 +16,9 @@ import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods } from './outskirts.
 /** The campus's own land, metres: laid finely, from the staff quarter down to past the dormitories and out to past their sports ground. Its sides lie on the lines of the coarse land's squares. */
 export const LAND = { x0: -608, z0: -960, x1: 416, z1: 736 };
 const INNER = 416, // from where on the country's patches lie
-  OUTER = 2340, // how far out something may lie
+  OUTER = 2064, // how far out something may lie
+  { hole } = COUNTRY,
+  isHere = ([x, z]) => x > hole.x0 && x < hole.x1 && z > hole.z0 && z < hole.z1,
   // straw, thin green after rain, bare clay, stubble, stony ground, young pines set in rows
   GROUNDS = [
     { surface: 'grass', colour: 0xa3966a, wear: 0.7 },
@@ -23,13 +27,34 @@ const INNER = 416, // from where on the country's patches lie
     { surface: 'grass', colour: 0xb3a272, wear: 0.4 },
     { surface: 'unpaved', colour: 0x9b8f7a, wear: 0.6 },
     { surface: 'grass', colour: 0x5f6a42, wear: 0.6 },
-  ],
-  PLANTED = GROUNDS.length - 1;
+  ];
+
+// What nobody waters of the campus's own land: the hills south of it and east of the road round the Mayfest lawn, and its northern and western edge. They are the steppe they run out into, as
+// the photographs from the car park and from the air show.
+export const DRY = [
+  '385,40 412,-20 330,-150 300,-260 380,-460 460,-460 460,790 90,790 105,690 200,560 265,380 256,200 250,166 300,142 338,112 360,82',
+  '-460,690 130,690 130,790 -460,790',
+  '-460,-460 -375,-460 -380,790 -460,790',
+];
+
+// Slopes set with young pines, some of them on the campus's own land: the hill behind the Mayfest lawn, and the valley east of the boulevard, as far as one comes, from the traffic lights to the
+// gate of the east campus.
+const HILL = readMapLine('416,55 470,-15 570,60 570,700 122,700 130,690 215,560 282,385 276,205 318,158 354,122 378,90'),
+  VALLEY = readMapLine('1200,-1330 1236,-1275 1268,-1168 1264,-850 1412,-190 1560,-190 1430,-850 1420,-1200 1330,-1420');
 
 const roads = [...ROUND_ROADS, ...FAR_ROADS],
   isOut = ([x, z], spare = 0) => Math.max(LAND.x0 - x, x - LAND.x1, LAND.z0 - z, z - LAND.z1) > spare;
 
-const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OUTER - 200, grounds: GROUNDS });
+// The avenue has mown grass between its two ways and beside them: no bare earth or stones come up to it.
+const GREEN = 20, // metres from the middle of either way
+  avenue = ROUND_ROADS.filter(({ isAvenue }) => isAvenue).map(({ line }) => line),
+  isByAvenue = points =>
+    avenue.some(
+      line => points.some(([x, z]) => nearestOnLine(line, x, z).away < GREEN) || line.some(([x, z]) => insidePolygon(points, x, z)),
+    );
+const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OUTER, grounds: GROUNDS }).filter(
+  ({ points, surface }) => points.every(isHere) && (surface === 'grass' || !isByAvenue(points)),
+);
 
 /** @param {number[]} point `[x, z]` @returns {boolean} Whether it lies past the campus's own land. */
 export const isBeyond = point => isOut(point);
@@ -48,21 +73,10 @@ export const treesAround = () => (around ??= standAround());
 function standAround() {
   return countryTrees({
     ...{ seed: 17, reach: OUTER, roads, alone: 420 },
-    planted: [...patches.filter((_, i) => i % GROUNDS.length === PLANTED), ...farWoods().map(points => ({ points }))],
-    inside: (x, z) => !isOut([x, z], 10) || builtAt(x, z),
+    planted: [
+      ...patches.filter(({ colour }) => colour === GROUNDS.at(-1).colour),
+      ...[...farWoods(), HILL, VALLEY].map(points => ({ points })),
+    ],
+    inside: (x, z) => !isHere([x, z]) || (!isOut([x, z], 10) && !insidePolygon(HILL, x, z)) || builtAt(x, z),
   });
 }
-
-// Quarters of flats on the rises about: the middle of each, how far it spreads, how many blocks, of how many storeys.
-const QUARTERS = [
-  { x: -1980, z: 420, over: [240, 700], count: 30, storeys: [9, 15] },
-  { x: -1850, z: -1500, over: [260, 500], count: 20, storeys: [6, 14] },
-  { x: -300, z: 2140, over: [900, 160], count: 30, storeys: [8, 17] },
-  { x: 2150, z: 700, over: [140, 700], count: 22, storeys: [5, 14] },
-];
-
-/**
- * Builds the blocks of flats.
- * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces @param {(x: number, z: number) => number} groundAt
- */
-export const buildQuarters = (faces, groundAt) => buildFarFlats(faces, { quarters: QUARTERS, groundAt, seed: 29 });
