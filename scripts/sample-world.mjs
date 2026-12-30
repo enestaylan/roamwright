@@ -85,6 +85,9 @@ function pick(views) {
       kind: isAbove ? 'from above' : 'spot',
       eye: [at[0], isAbove ? 24 : 1.8, at[1]],
       look: [to.look[0], isAbove ? 4 : 2, to.look[2]],
+      banks: views
+        .map(({ eye }) => [eye[0], eye[2]])
+        .sort((a, b) => Math.hypot(a[0] - at[0], a[1] - at[1]) - Math.hypot(b[0] - at[0], b[1] - at[1])),
     });
     about.push(from, to);
   }
@@ -132,13 +135,20 @@ try {
   const usual = await page.evaluate(() => window.world.camera.fov);
   for (const view of seen) {
     await page.evaluate(
-      ({ eye, look, hour, fov, usual }) => {
+      ({ eye, look, hour, fov, usual, banks }) => {
         const { camera, ground, sky } = window.world,
-          at = ([x, up, z]) => [x, ground(x, z) + up, z];
+          at = ([x, up, z]) => [x, ground(x, z) + up, z],
+          overWater = ([x, y, z]) => {
+            // a flat bed well below the nearest view on dry land is a river's or a sea's: the eye stands over the water, as high as that bank
+            const bed = ground(x, z),
+              isFlat = [-6, 6].every(d => Math.abs(ground(x + d, z) - bed) < 0.01 && Math.abs(ground(x, z + d) - bed) < 0.01),
+              bank = isFlat ? banks.map(([bx, bz]) => ground(bx, bz)).find(height => height > bed + 1) : undefined;
+            return [x, bank === undefined ? y : y - bed + bank, z];
+          };
         if (hour !== undefined) sky.setHour(hour);
         Object.assign(camera, { fov: fov ?? usual }); // a view's own zoom is its own
         camera.updateProjectionMatrix();
-        camera.position.set(...at(eye));
+        camera.position.set(...(banks ? overWater(at(eye)) : at(eye)));
         camera.lookAt(...at(look));
       },
       { ...view, usual },
