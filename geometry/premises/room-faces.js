@@ -25,9 +25,9 @@ import { convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js
 import { insidePolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { SLAB, ceilingOf } from './plan-rooms.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
-import { patchedFloor } from './floor-patches.js';
-import { stripedFloor } from './floor-stripes.js';
+import { laidFloor } from './floor-stripes.js';
 import { innerWalls, stepBetween } from './inner-walls.js';
+import { buildHallLanternInside } from './hall-lantern.js';
 import { buildBlock, buildRail, joinRails, lay } from './level-faces.js';
 import { BOARDS, layBeams, layBoards } from './hung-ceiling.js';
 import { buildLanternShaft } from './roof-lantern.js';
@@ -170,6 +170,13 @@ function levelUnder(lamps, covered, y) {
   return Math.max(1e-3, sum / (many || 1));
 }
 
+// The edge of a floor or a ceiling, in short lengths: light is baked at the corners, and those at its ends stand in the walls.
+function edgeAlong(faces, [u0, u1], v0, v1) {
+  const many = Math.max(1, Math.round((u1 - u0) / 1.4)),
+    at = k => u0 + ((u1 - u0) * k) / many;
+  for (let k = 0; k < many; k++) faces.panel(at(k), v0, at(k + 1), v1, 0);
+}
+
 const lowestUnder = room => (room.under ? lowestUnder(room.under) : room.y);
 
 const stuffAt = (room, middle) => {
@@ -252,21 +259,18 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     for (const [x, z] of outer)
       Object.assign(box, { x0: Math.min(box.x0, x), x1: Math.max(box.x1, x), z0: Math.min(box.z0, z), z1: Math.max(box.z1, z) });
     faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
-    if (!room.over) {
-      const { stripes, patches = [] } = room.floor,
-        { own: whole, laid } = patchedFloor(floorOf(room, within), patches),
-        { own, other } = stripes ? stripedFloor(whole, stripes) : { own: whole, other: [] };
-      for (const [stuff, parts] of [
-        [room.floor, own],
-        [{ ...room.floor, ...stripes }, other],
-        ...laid.map(({ patch, parts }) => [{ seed: 0, ...patch }, parts]),
-      ]) {
-        // prettier-ignore
+    if (!room.over && !room.court) {
+      for (const { stuff, parts } of laidFloor(floorOf(room, within), room.floor)) {
         use(faces, stuff);
         for (const piece of gridded(parts)) level(faces, piece, room.y, 1, stuff.turn);
       }
     }
     const covered = ceilingParts(building, room, within);
+    if (room.lantern) {
+      windows.push(buildHallLanternInside(faces, room.lantern));
+      box.y1 = Math.max(box.y1, room.lantern.top);
+      faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
+    }
     for (const light of room.rooflights) windows.push(buildRoofLightShaft(faces, panes, light, [lid, room.y + room.height], use));
     use(faces, room.ceiling ?? { surface: 'concrete', colour: 0xa8a49b, wear: 0.3 });
     const { boards, beams } = room.ceiling ?? {},
@@ -351,7 +355,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       // where it looks at the edge of a floor
       if (room.over && wall.falls && wall.kind === 'open') {
         use(faces, room.wall);
-        faces.panel(across[0], foot, across[1], room.y, 0);
+        edgeAlong(faces, across, foot, room.y);
       }
       if (wall.kind === 'arches' && !room.over) {
         // the floor goes on between its piers
@@ -364,7 +368,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       if (wall.kind === 'open' && !other.isSky && !other.isOpenAbove && top - under > 0.02) {
         // or at the edge of its ceiling, which hangs lower
         use(faces, room.wall);
-        faces.panel(across[0], under, across[1], top, 0);
+        edgeAlong(faces, across, under, top);
       }
       if (other.cell !== cell.id)
         windows.push(lightFrom(frame, { u0: across[0], u1: across[1], v0: room.y + (wall.falls ? 0.2 : 0), v1: top }, 0, 0.45));
@@ -376,7 +380,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       if (room.over) {
         // the edge of the floor it stands on
         use(faces, room.wall);
-        faces.panel(across[0], foot, across[1], room.y, 0);
+        edgeAlong(faces, across, foot, room.y);
       }
       panes.place(frame, OPEN_SKY);
       buildGlassWall(faces, { across, up: [room.y, top], holes, colour: bars, panes: isB ? null : panes });
@@ -549,6 +553,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     for (const lamp of lit) lamps.push({ ...lamp, r: shine[0], g: shine[1], b: shine[2], power: strength });
   }
 
+  for (const room of cell.rooms) for (const approach of room.approaches ?? []) layFlight(approach.flight).build(faces);
   for (const stair of stairs) {
     if (rooms[stair.room].cell !== cell.id || stair.moving) continue; // a moving one is built with what stands in the room
     for (const flight of stair.flights) layFlight({ ...flight, thick: 0.18, rail: null }).build(faces);
@@ -560,7 +565,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   for (const rail of railsOfStairs(building)) if (rail.cell === cell.id) buildStairRail(faces, rail, { panes });
   const isHere = id => rooms[id]?.cell === cell.id,
     rails = railsOf(building),
-    isWhole = ({ before }) => before === undefined || isHere(before);
+    // The street and open courts have no room faces. The gallery carries both faces of its parapet there.
+    isWhole = ({ before }) => before == null || rooms[before]?.isSky || isHere(before);
   for (const [some, seen] of [
     [rails.filter(rail => isHere(rail.room) && isWhole(rail)), { panes }],
     [rails.filter(rail => isHere(rail.room) && !isWhole(rail)), { front: false, panes }],

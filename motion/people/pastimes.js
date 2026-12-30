@@ -27,7 +27,7 @@ import { reachTo, turn } from './arm-to-place.js';
 import { GRASPS, handAt, handAtPen, hungOn } from './pastime-grasps.js';
 import { DOING, setArm, turnHead, within } from './pastime-moves.js';
 import { HANDS, HELD } from './pastime-places.js';
-import { REST_WAYS, wayOf } from './rest-ways.js';
+import { ON_THE_WAY, REST_WAYS, wayOf } from './rest-ways.js';
 
 const CHEST = 1.12, // metres up a person at which the chest turns on the hips,
   NECK = [1.53, -0.025], // and the head on the chest: height and depth
@@ -38,7 +38,7 @@ const CHEST = 1.12, // metres up a person at which the chest turns on the hips,
   THIGH = [0.082, 0.062]; // metres from the middle of a thigh to its top, at the hip and at the knee
 
 /** All the ways a crowd's people rest. */
-export const AT_REST = new Set(Object.keys(REST_WAYS).filter(name => name !== 'fours'));
+export const AT_REST = new Set(Object.keys(REST_WAYS).filter(name => !ON_THE_WAY.has(name)));
 
 /** What the hands of one who rests may be at, by name; `chat` besides, with whoever shares their talk. */
 export const PASTIMES = Object.freeze([
@@ -73,7 +73,8 @@ export const PASTIMES = Object.freeze([
   'chat',
 ]);
 
-const isSeat = name => name === 'sit' || name === 'ground' || name === 'cross' || name === 'stretch',
+const SEATS = new Set(['sit', 'ground', 'cross', 'heels', 'stretch']),
+  isSeat = name => SEATS.has(name),
   wayFor = (at, rest, atTable) => {
     const ways = HANDS[at];
     if (!ways) return null;
@@ -288,7 +289,7 @@ function legsOf(body, rest, n, { perch = 0, footAhead = 0 }) {
 }
 
 /**
- * Rests a body: `sit`, `ground`, `cross`, `stretch`, `lie`, `prone` or `lean`, arms and head as they are when nothing is done.
+ * Rests a body: `sit`, `ground`, `cross`, `heels`, `stretch`, `lie`, `prone` or `lean`, arms and head as they are when nothing is done.
  *
  * @param {import('../../geometry/bodies/skeleton.js').Body} body All of it is set but the fingers.
  * @param {string} name Which.

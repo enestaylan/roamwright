@@ -6,6 +6,7 @@ import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
 import { CENTER, CENTER_STAFF } from './center.js';
 import { rows as coffeeHouseRows, staff as coffeeHouseStaff } from '../coffee-house/people.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
+import { IN_MOSQUE } from './mosque.js';
 
 const WORKDAY = [[8, 0], [8.5, 1], [17.4, 1], [18, 0]], // prettier-ignore
   OFFICES = [[8.2, 0], [8.8, 1], [12.2, 1], [12.5, 0.3], [13.3, 1], [17.2, 1], [18, 0]], // prettier-ignore
@@ -86,6 +87,7 @@ const alongAll = many => many.map((each, storey) => passes(each, storey));
  * @type {Object<string, object[]>}
  */
 export const INDOORS_HERE = {
+  mosque: IN_MOSQUE,
   meteksan: [
     {
       ...{ room: 'hall', does: 'wait', isAlone: true, share: 0.42, minutes: [0.5, 2.5], hours: SHOPPING },
