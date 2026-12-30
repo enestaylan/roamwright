@@ -11,6 +11,7 @@
  *
  * const into = new GeometryBuilder(),
  *   { leaves } = doorCase(into, { wide: 1.8, high: 2.3, leaves: 2, color: 0x222427 }); // each joint says how wide, how high, and which hand
+ * // For a solid lower panel use panes: [1, 2], blind: [0], board: 0xbcc2c3.
  * for (const fits of leaves) hungLeaf(into, { at: fits.at, fits, panes: [1, 1], handle: 'pull', color: 0x222427, open: 0.6 });
  * hungLeaf(into, { wide: 1, handle: 'bow', grip: 1.1, metal: 0x514236 }); // a short arched pull on each face
  * ```
@@ -40,6 +41,8 @@ const OAK = 0x7a5534,
 const LEAF = {
   thick: [0.042, 0.008, 0.3, 'm'],
   panes: [null], // `[across, up]`: fields between stiles and rails; none for a flush leaf
+  blind: [[]], // rows of opaque infill in a glazed leaf, counted from the foot as on glazedFront
+  board: [null], // their colour, otherwise that of the frame
   fill: ['glass'], // of those fields: or 'panel'
   fret: [null], // applied lattice on both faces of a panel
   straps: [0, 0, 0.9], // length of each hinge strap as a share of the leaf
@@ -141,8 +144,14 @@ export const hungLeaf = definePart(
           const y = fields[k * panes[0]][2];
           for (const [x0, x1] of fields.slice(0, panes[0])) put(x0, x1, y - bar, y, -z * 0.8, z * 0.8);
         }
-        if (fill === 'glass') clear.push(...fields);
-        else
+        if (fill === 'glass') {
+          // A screened shop door carries its lower panels with it as it slides or swings.
+          const panel = own.board === null ? put : handed(builder, own, own.board, hand);
+          for (const [i, field] of fields.entries()) {
+            if (own.blind.includes(Math.floor(i / panes[0]))) panel(...field, -z * 0.35, z * 0.35);
+            else clear.push(field);
+          }
+        } else
           for (const [x0, x1, y0, y1] of fields) {
             put(x0, x1, y0, y1, -z * 0.35, z * 0.35, { tone: 0.94 });
             if (own.fret) {
