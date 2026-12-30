@@ -13,7 +13,7 @@
  * @need a world's slow work done by workers
  * @module
  */
-import { readDevice } from '../../runtime/device/device.js';
+import { coresToUse, readDevice } from '../../runtime/device/device.js';
 import { createPool, PHONE_WORN_MS, workerCapacity } from '../../runtime/workers/pool.js';
 import { workerImports } from '../../runtime/workers/worker-imports.js';
 
@@ -55,7 +55,7 @@ export async function createWorldWorkers({ host = globalThis, script: own, ...po
       return null;
     });
   return createPool({
-    maxWorkers: Math.min(workerCapacity(host.navigator?.hardwareConcurrency), MOST_WORKERS),
+    maxWorkers: Math.min(workerCapacity(coresToUse(host)), MOST_WORKERS),
     wornMs: readDevice(host).aim === 'performance' ? PHONE_WORN_MS : Infinity,
     createWorker: () =>
       script ? new Worker(script, { type: 'module' }) : new Worker(new URL('./world-worker.js', import.meta.url), { type: 'module' }),
