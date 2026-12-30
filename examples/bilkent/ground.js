@@ -20,6 +20,7 @@ import { turnedAbout } from 'roamwright/math/plane/turned.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GREEN_UNMOWN, GREEN_WAYS, greenAreas, greenLevels, greenTable, tableSlopes } from './green/ground.js';
 import { GREEN } from './green/layout.js';
+import { VALLEY_TRACK, WEST_COVER, WEST_CUT, WEST_GRASS } from './around/west-bank.js';
 import { COUNTRY } from './around/hold.js';
 import { TERRACE, west } from './mosque/site.js';
 import { avenueAreas } from './center/avenue.js';
@@ -47,6 +48,8 @@ import { RESEARCH } from './data/research.js';
 import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
+import { CLEARING, LOWER_COVER, LOWER_GRASS, LOWER_WALL } from './around/lower-bank.js';
+import { DRY_DITCH, VERGE_COVER, VERGE_GRASS } from './around/eastern-verge.js';
 import { HILL_COVER, HILL_GRASS, HILL_TRACKS } from './around/east-hill.js';
 import { GARDEN_TRACKS } from './around/market-bank.js';
 import { coveredGround, quarterCover } from './lojmans/cover.js';
@@ -177,7 +180,12 @@ const CELL = 2, // metres between the points at which the land's height is held
 const fromSquare = line => Math.hypot(line[line.length >> 1][0] + 30, line[line.length >> 1][1] - 60); // metres from the middle of the campus to that of a line
 const LEAF_BED = { grass: 0x606646 };
 // Both grids sample the same soil where a slope crosses their common edge.
-const banks = [...quarterCover(), ...HILL_COVER];
+const banks = [
+  ...quarterCover(),
+  ...HILL_COVER,
+  ...[CLEARING, WEST_CUT].map(points => ({ points, soft: 3, dry: 0.3, tones: LEAF_BED })),
+  LOWER_COVER,
+];
 // Inside the bend between 1609 and 1610 the pines stand over pale needles, with only a little rough grass at the verge.
 const grassOfCampus = () =>
   createNaturalCover({
@@ -195,6 +203,8 @@ const grassOfCampus = () =>
       // A dry, trampled nose at the turn, with straw left on the uphill side (around/44, 94).
       { x: 228, z: -153, radius: 6, soft: 3, dry: 0.98, damp: 0, worn: 0.73, stony: 0.18, tones: { earth: 0xb39570, straw: 0xc1a476 } },
       ...banks,
+      ...WEST_COVER,
+      ...VERGE_COVER,
       ...DRY_GROUND.map(({ line, cover }) => ({ points: readMapLine(line), ...cover })),
     ],
     unmown: [
@@ -208,6 +218,9 @@ const grassOfCampus = () =>
       ),
       { line: readMapLine('225,-161 228,-157 231,-156'), width: 3.7, soft: 1, tall: 0.28 },
       ...HILL_GRASS,
+      LOWER_GRASS,
+      WEST_GRASS,
+      ...VERGE_GRASS,
       ...DRY_GROUND.flatMap(({ unmown }) => (unmown ? [{ ...unmown, line: readMapLine(unmown.line) }] : [])),
     ],
     ways: [
@@ -319,6 +332,8 @@ export function campusGround(plans) {
         blend: 6,
         bank: 2,
       },
+      LOWER_WALL.grade,
+      DRY_DITCH,
       ...LEVELS.filter(level => !level.firm).map(({ name, ...level }) => ({ blend: 3, ...level })),
       ...staffGrades(),
       ...greenLevels(),
@@ -421,6 +436,9 @@ export function campusGround(plans) {
       })),
       ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
       ...DRY_GROUND.map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
+      { ...STEPPE, points: CLEARING },
+      { ...STEPPE, points: WEST_CUT },
+      VALLEY_TRACK,
       ...WORKS_GROUND,
       coveredGround(),
       ...slope.areas,
