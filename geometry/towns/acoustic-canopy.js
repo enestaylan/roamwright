@@ -45,6 +45,8 @@ export const ACOUSTIC_CANOPY = Object.freeze({
   rim: 0xb99a68,
   seams: 0x5c4426,
   glow: 0xffe2ae,
+  /** The ring a lamp sits in. */
+  lampRing: 0x1b1a19,
   top: 0x6d6a63,
   sides: 72,
 });
@@ -141,7 +143,7 @@ export function acousticCanopy(faces, options = {}) {
   function lamp([x, given, z]) {
     const y = given + (x - cx) * told.tilt;
     lamps.push([x, given, z]);
-    faces.use(SURFACE.metal, C(0x1b1a19), 0.2, 5);
+    faces.use(SURFACE.metal, C(told.lampRing), 0.2, 5);
     ringDown(x, y - 0.035, z, 0.23, 0.14);
     faces.use(SURFACE.lamp, C(told.glow), 0.1, 5);
     disc({ x, z }, y - 0.03, 0.15, 12);

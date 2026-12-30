@@ -25,6 +25,10 @@ export const BOWL_FOUNTAIN = Object.freeze({
   /** The ring round the water: `high` and `wide`, and how high the water stands in it. */
   rim: Object.freeze({ high: 0.42, wide: 0.62, colour: 0x5b5d60, cap: 0x8b8c8d }),
   water: 0.2,
+  /** The colours of the floor under that water, of the bowl's, and of the spouts. */
+  floor: 0x6f8d92,
+  bowl: 0x7d9a94,
+  metal: 0x25272a,
   /** The drum: its radius at the foot and at the lip as shares of the whole, its height, the lip's breadth. */
   drum: Object.freeze({ foot: 0.64, top: 0.52, high: 1.32, lip: 0.26, colour: 0x6c7075 }),
   spouts: 30,
@@ -58,16 +62,16 @@ export function bowlFountain(faces, options = {}) {
   use(rim.cap, 0.45);
   faces.turned([x, y, z], [[told.radius + 0.02, rim.high - 0.05], [told.radius, rim.high - 0.012], [told.radius - 0.03, rim.high], [within + 0.03, rim.high], [within, rim.high - 0.02], [within, 0]], more); // prettier-ignore
   // the floor of the ring, seen through the water
-  faces.use(SURFACE.tile, C(0x6f8d92), 0.4, 12);
+  faces.use(SURFACE.tile, C(told.floor), 0.4, 12);
   faces.turned([x, y, z], [[within + 0.02, 0.02], [foot - 0.1, 0.02]], more); // prettier-ignore
   use(drum.colour, 0.6);
   const streaks = turn => 0.35 + 0.35 * Math.sin(turn * 61) * Math.sin(turn * 23 + 1);
   faces.turned([x, y, z], [[foot, 0], [top + 0.05, drum.high - 0.12]], { ...more, drip: streaks }); // prettier-ignore
   use(rim.cap, 0.6);
   faces.turned([x, y, z], [[top + 0.05, drum.high - 0.12], [top + 0.09, drum.high - 0.09], [top + 0.07, drum.high - 0.02], [top + 0.02, drum.high], [top - drum.lip, drum.high - 0.015], [top - drum.lip - 0.05, drum.high - FLOOR]], more); // prettier-ignore
-  faces.use(SURFACE.tile, C(0x7d9a94), 0.45, 9);
+  faces.use(SURFACE.tile, C(told.bowl), 0.45, 9);
   faces.turned([x, y, z], [[top - drum.lip, drum.high - FLOOR], [0.01, drum.high - FLOOR]], more); // prettier-ignore
-  faces.use(SURFACE.metal, C(0x25272a), 0.4, 6);
+  faces.use(SURFACE.metal, C(told.metal), 0.4, 6);
   for (let i = 0; i < told.spouts; i++) {
     const turn = (i / told.spouts) * Math.PI * 2,
       out = top + 0.05 + (foot - top) * 0.16;
