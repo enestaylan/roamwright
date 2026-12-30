@@ -66,14 +66,14 @@ export function trimFascia(
       faces.use(SURFACE.panel, backing, 0.05);
       faces.panel(x - edge, centre - edge, x + edge, centre + edge, 0.012);
       faces.use(SURFACE.metal, metal, 0.15);
-      for (const [a, b] of [
+      for (const [from, to] of [
         [-half, -edge],
         [-bar, bar],
         [edge, half],
       ]) {
-        faces.slab([x + a, x + b], [centre - edge, centre + edge], rim, SIDE.front + SIDE.left + SIDE.right);
+        faces.slab([x + from, x + to], [centre - edge, centre + edge], rim, SIDE.front + SIDE.left + SIDE.right);
         const segments =
-          a === -bar
+          from === -bar
             ? [
                 [-edge, -bar],
                 [bar, edge],
@@ -82,9 +82,9 @@ export function trimFascia(
         for (const [u, v] of segments)
           faces.slab(
             [x + u, x + v],
-            [centre + a, centre + b],
+            [centre + from, centre + to],
             rim,
-            SIDE.front + SIDE.top + SIDE.bottom + (a === -bar ? 0 : SIDE.left + SIDE.right),
+            SIDE.front + SIDE.top + SIDE.bottom + (from === -bar ? 0 : SIDE.left + SIDE.right),
           );
       }
     }

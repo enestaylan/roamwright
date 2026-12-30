@@ -132,7 +132,15 @@ const wayIn = name => ({
   doors: [entrances[name]],
 });
 
-/** The lower street and the two entrance passages, with the terrace doors in the restaurants. */
+/**
+ * The lower street and the two entrance passages, with the terrace doors in the restaurants.
+ * @param {object} rooms
+ * @param {object} rooms.north The shops facing south across the street.
+ * @param {object} rooms.coffee The café west of the first passage, with its door to the terrace.
+ * @param {object} rooms.south The shops between the entrance passages.
+ * @param {object} rooms.restaurant The restaurant east of the arch, with its door to the terrace.
+ * @returns {object} The ground storey's room cuts in plan metres.
+ */
 export function groundRooms({ north, coffee, south, restaurant }) {
   return {
     cut: 'z',
@@ -174,7 +182,15 @@ const gallery = {
   ],
 };
 
-/** Shops on all sides of the upper walk. The ends of the walk bridge the lower street. */
+/**
+ * Shops on all sides of the upper walk. The ends of the walk bridge the lower street.
+ * @param {object} rooms
+ * @param {object} rooms.north Shops behind the northern cornice.
+ * @param {object} rooms.west Rooms beyond the western bridge.
+ * @param {object} rooms.east Rooms facing the head of the escalators.
+ * @param {object} rooms.south Shops behind the southern cornice.
+ * @returns {object} The upper storey's room cuts in plan metres, including the well.
+ */
 export function upperRooms({ north, west, east, south }) {
   return {
     cut: 'z',
