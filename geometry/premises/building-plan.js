@@ -47,6 +47,10 @@ const ROOF = Object.freeze({ kind: 'flat', slope: 0.5, eave: 0.5, surface: 'felt
 /**
  * Reads a plan.
  *
+ * For a stair up to a gallery, put the stair area inside the gallery footprint on the upper floor. Use an `inset` for the
+ * gallery and `over` for the rest of the hall. The room over the middle of the stair gets the well cut in its floor.
+ * Leave a strip of floor between the top step and the open edge. A column below the gallery needs floor over its head too.
+ *
  * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `grounded`, `storeys`, `lifts`, `front`, `fronts`, `roof`, `style`; `landAt`, the height of the land by place in its own frame, for a house in a slope.
  * @returns {{ name: string, at: number[], y: number, turn: number, outline: number[][], storeys: object[], rooms: object[], cells: object[], walls: object[], doors: object[],
  *   fronts: object[], stairs: object[], lifts: object[], roof: object, base: number, top: number, grounded: boolean }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
