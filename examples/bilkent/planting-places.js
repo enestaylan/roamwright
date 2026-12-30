@@ -274,9 +274,10 @@ function pitPlaces(land, seed, clear) {
  * @param {{ x: number, z: number, r: number }[]} [clear=[]] What none grows near: lamps, signs, doors, crossings.
  * @param {{ x: number, z: number, name: string, size: number, r: number }[]} [first=[]] Those that stand already, of a name in `KINDS`.
  * @param {{ kind: string, x: number, z: number, size: number }[]} [more=[]] Trees that are set elsewhere.
- * @returns {Float32Array} `x, 0, z`, the size and the kind's share, five numbers a tree.
+ * @param {Function} [fillBank] Planting fitted around existing trees.
+ * @returns {{trees: Float32Array, shrubs: object[]}} Five numbers a tree and the shrubs between them on the lower bank.
  */
-function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
+function treePlaces(isOpen, seed, clear = [], first = [], more = [], fillBank) {
   const random = mulberry32(seed * 7 + 3),
     { vnoise } = createNoise(seed + 71),
     hash = createHash(seed + 5),
@@ -353,7 +354,10 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
   for (const { kind, x, z, size } of hillTrees(numbers, isOpen)) if (isPastEyes({ x, z })) set(kind, x, z, size);
   for (const { kind, x, z, size } of [...coffeeGrounds.trees, ...centerGrounds.trees]) set(kind, x, z, size);
   for (const { name, x, z, size } of DRUM.stems) set(name, x, z, size);
-  return Float32Array.from(numbers);
+  // Plant the lower bank last so neither the roads nor the woods elsewhere change their forms.
+  const bank = fillBank?.(numbers);
+  if (bank) for (const { kind, x, z, size } of bank.trees) if (isPastEyes({ x, z })) set(kind, x, z, size);
+  return { trees: Float32Array.from(numbers), shrubs: bank?.shrubs ?? [] };
 }
 
 /**
@@ -399,34 +403,37 @@ function lowPlaces(isOpen, seed, clear = [], inPits = []) {
  * All of it, ready to be stood.
  *
  * @param {{ heightAt: (x: number, z: number) => number, surfaceAt: (x: number, z: number) => string }} land The ground laid (`layCountry`).
- * @param {{ isOpen: (x: number, z: number) => boolean, seed: number, clear: { x: number, z: number, r: number }[], more: { trees: object[], low: object[] } }} told
+ * @param {{ isOpen: (x: number, z: number) => boolean, seed: number, clear: { x: number, z: number, r: number }[], more?: { trees: object[], low: object[], fillBank?: Function } }} told
  *   Where something may grow, what nothing grows near, and `more` that is set elsewhere: rows of `{ kind, x, z, size }`, the low ones with their `turn`.
  * @returns {{ trees: Float32Array, pits: { x: number, y: number, z: number, lean: number[] }[], low: { names: string[], rows: Float32Array }[] }} `pits` where the paving is open round a tree, `low` the beds as `createPlantBeds` stands them, one for each of the engine's plants.
  */
 export function plantedPlaces(land, { isOpen, seed, clear, more = { trees: [], low: [] } }) {
   const inPits = pitPlaces(land, seed, clear),
+    low = [...lowPlaces(isOpen, seed, clear, inPits), ...more.low],
+    { trees, shrubs } = treePlaces(
+      isOpen,
+      seed,
+      clear,
+      inPits.filter(({ name }) => name),
+      more.trees,
+      more.fillBank && (stems => more.fillBank(stems, low)),
+    ),
     beds = new Map(),
     random = mulberry32(seed + 77);
   const atFeet = inPits
     .filter(({ name }) => name)
     .map(({ x, z }) => ({ x, z, kind: 'ivy', size: 0.42 + 0.14 * random(), turn: 6 * random() }));
-  for (const { x, z, kind, size, turn } of [...atFeet, ...lowPlaces(isOpen, seed, clear, inPits), ...more.low]) {
+  for (const { x, z, kind, size, turn } of [...atFeet, ...low, ...shrubs]) {
     const { plant, size: own, tones } = LOW[kind],
       shade = tones ? tones[Math.floor(random() * tones.length)] : Array(3).fill(0.88 + 0.24 * random());
     // Mow after choosing the shades so the other beds keep their colours.
     if (insidePolygon(mayfest, x, z)) continue;
     // a plant whose place always gives it its colour is grown once, any other twice
     if (!beds.has(plant)) beds.set(plant, { names: untoned.has(plant) ? [plant, plant] : [plant], rows: [] });
-    beds.get(plant).rows.push(x, land.heightAt(x, z), z, own * size, turn, ...shade);
+    beds.get(plant).rows.push(x, land.heightAt(x, z), z, own * size, turn ?? random() * 2 * Math.PI, ...shade);
   }
   return {
-    trees: treePlaces(
-      isOpen,
-      seed,
-      clear,
-      inPits.filter(({ name }) => name),
-      more.trees,
-    ),
+    trees,
     // in the paving as that slopes
     pits: inPits.map(({ x, z, bush, half = PIT }) => {
       const rise = (dx, dz) => (land.heightAt(x + dx * half, z + dz * half) - land.heightAt(x - dx * half, z - dz * half)) / (2 * half);

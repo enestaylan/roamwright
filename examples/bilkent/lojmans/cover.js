@@ -4,6 +4,7 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { BANK_COVER } from '../around/market-bank.js';
 import { PARTS, QUARTER } from './wood.js';
 
 // soft: metres over which it goes over into what is beside it
@@ -15,14 +16,20 @@ const LIES = {
 };
 
 /** The land north of the campus as far as it is laid finely, metres. */
-const HILL = readMapLine('-416,-960 416,-960 416,-330 340,-346 300,-352 268,-352 262,-384 224,-392 200,-412 120,-446 84,-392 20,-408 -416,-416'); // prettier-ignore
+const top = '-416,-960 416,-960 416,-330 340,-344',
+  west = '200,-412 120,-446 84,-392 20,-408 -416,-416';
+// The dry ground peters out before the painted area ends, or its colour breaks off in a line across the green.
+const HILL = readMapLine(
+    `${top} 332,-303 322,-283 314,-260 299,-241 284,-249 264,-253 251,-245 236,-251 218,-260 224,-297 216,-328 225,-371 ${west}`,
+  ),
+  ground = readMapLine(`${top} 338,-311 322,-287 320,-266 300,-221 271,-225 248,-230 224,-224 206,-237 207,-281 206,-322 206,-354 ${west}`);
 
 /** @returns {object} The area of the land whose colour is its cover's. */
-export const coveredGround = () => ({ surface: 'grass', colour: 0x8a8259, wear: 0.5, seed: 4, covered: true, points: HILL });
+export const coveredGround = () => ({ surface: 'grass', colour: 0x8a8259, wear: 0.5, seed: 4, covered: true, points: ground });
 
 /** @returns {object[]} Rows of `areas` for `createNaturalCover`: the later over the earlier. */
 export const quarterCover = () => [
   { points: HILL, soft: 6, dry: 0.7, damp: 0.02, worn: 0.24, stony: 0.12, tones: { straw: 0x958b68, earth: 0x887862, grass: 0x6a6d45 } },
   { points: QUARTER, soft: 5, dry: 0.58, damp: 0.05, worn: 0.32, tones: { straw: 0x8e8362, earth: 0x837460, grass: 0x626a42 } },
-  ...PARTS.filter(({ cover }) => cover).map(({ points, cover }) => ({ ...LIES[cover], points })),
+  ...[...PARTS, ...BANK_COVER].filter(({ cover }) => cover).map(({ points, cover }) => ({ ...LIES[cover], points })),
 ];

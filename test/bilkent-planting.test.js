@@ -6,6 +6,7 @@ import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
+import { GARDEN_TRACKS } from '../examples/bilkent/around/market-bank.js';
 import { plans } from '../examples/bilkent/buildings.js';
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
 import {
@@ -195,4 +196,18 @@ test('bays face three edges of the arts court, with a clear crossing, cars and p
   assert.ok(shrubs.filter(byKerb).length >= 10);
   const posts = ROUNDED.filter(byKerb);
   assert.ok(posts.length >= 2 && posts.every(({ x, z }) => land.surfaceAt(x, z) === 'grass'));
+});
+
+test('the market bank has a shaded upper edge and dry planted rows with clear tracks from the yard', () => {
+  const above = ({ x, z }) => x > 214 && x < 238 && z > -356 && z < -270,
+    below = ({ x, z }) => x > 288 && x < 311 && z > -308 && z < -261;
+  assert.ok(stems.filter(above).length > 40 && shrubs.filter(above).length > 40);
+  assert.ok(stems.filter(below).length > 17 && shrubs.filter(below).length > 8);
+  assert.ok(ground.cover.at(226, -324, [])[0] < 0.4 && ground.cover.at(308, -302, [])[0] > 0.7);
+  assert.ok(land.heightAt(226, -324) > land.heightAt(308, -302) + 10);
+  const near = [...stems, ...shrubs].filter(({ x, z }) => x > 242 && x < 300 && z > -360 && z < -270);
+  for (const { line, width } of GARDEN_TRACKS) {
+    for (const [x, z] of line) assert.ok(ground.cover.at(x, z, [])[3] > 0.8, `unworn at ${x},${z}`);
+    for (const { x, z } of near) assert.ok(lineDistance(line, x, z) > width / 2 + 0.45, `blocked at ${x},${z}`);
+  }
 });

@@ -7,6 +7,7 @@ import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js'
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { marketBank } from '../around/market-bank.js';
 import { PLAYGROUND } from './playground.js';
 import { LOT_ISLANDS, SLOPE_BEDS } from './slope.js';
 
@@ -119,7 +120,8 @@ const UNDER = [
 /**
  * All that grows here.
  * @param {object} place `roads`, `houses` and `isSoft`, as `standWoodsAmong` takes them.
- * @returns {{ trees: object[], low: object[] }} `{ kind, x, z, size }` each; what is low, the plants under the glass of the slope too, also with its `turn`.
+ * @returns {{ trees: object[], low: object[], fillBank: Function }} Each plant has `kind, x, z, size`, the low ones a `turn` too.
+ *   `fillBank` fits the planting below the yard around the trees of the adjoining roads and woods.
  */
 export function quarterPlants(place) {
   const { trees, shrubs } = standWoodsAmong({
@@ -135,6 +137,7 @@ export function quarterPlants(place) {
     underGlass = SLOPE_BEDS.map(([x, z]) => ({ x, z, size: 0.4 + 0.5 * random() })),
     low = [...shrubs.filter(shrub => !isSand(shrub)), ...underGlass];
   return {
+    fillBank: (stems, beds) => marketBank({ ...place, boughs: BOUGHS }, stems, beds),
     trees: [...trees, ...LOT_ISLANDS.flatMap(island => island.trees)],
     low: low.map(({ x, z, size }) => ({ x, z, size, kind: 'underwood', turn: random() * 6.28 })),
   };
