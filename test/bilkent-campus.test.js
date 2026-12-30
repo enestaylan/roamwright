@@ -69,8 +69,12 @@ test('the walk past the planters of Çatı stays on paving round the corner of 8
     [-180, 611],
     [-180, 604],
   ]) {
-    const surface = campus.surfaceAt(x, z);
-    assert.ok(['flags', 'setts', 'granite', 'concrete'].includes(surface), `${surface} at ${x},${z}`);
+    // The narrow footway along the east wall and the road below its kerb both have asphalt.
+    const { surface, group } = campus.areaAt(x, z) ?? {};
+    assert.ok(
+      ['flags', 'setts', 'granite', 'concrete'].includes(surface) || (surface === 'asphalt' && group === 'paving'),
+      `${surface} (${group}) at ${x},${z}`,
+    );
   }
 });
 
