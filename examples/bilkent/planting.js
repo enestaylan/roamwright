@@ -17,7 +17,7 @@ import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { overFrames } from 'roamwright/runtime/frames/in-steps.js';
 import { KINDS } from './data/planting.js';
 import { greenRows } from './green/planting.js';
-import { FORMS } from './planting-places.js';
+import { FORMS, treeRows } from './planting-places.js';
 
 // What lies under the trees; returns how it is told the time it sways by.
 function plantLow({ worldGroup: group, land, seed, sky }, { low, climbing }) {
@@ -55,9 +55,10 @@ function layPits({ worldGroup: group }, pits, stuff) {
  *   who takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
  * @param {{ trees: Float32Array, pits: object[], low: object[], climbing: object[] }} places What grows where, as `plantedPlaces` tells it (`standing.js` has it).
  * @param {import('three').Material} stuff What the edges of the earth round the trees in the paving are drawn with, as the ground is.
+ * @param {() => Promise<object[]>} more Orders the trees that are set elsewhere, `{ kind, x, z, size }`, when the campus's own stand.
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
-export function plantCampus(world, places, stuff) {
+export function plantCampus(world, places, stuff, more) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
     { ready, sway } = plantLow(world, places),
     { material, update } = createTreeMaterial({ wind: sky.wind });
@@ -73,7 +74,11 @@ export function plantCampus(world, places, stuff) {
       return { near: geometryOfParts(near), far: geometryOfParts(far), row };
     },
     trees = standPlaceTrees(
-      { heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }], treesOf: async () => (await leaves, places.trees) },
+      {
+        ...{ heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }] },
+        treesOf: async () => (await leaves, places.trees),
+        later: async () => [treeRows(await more(), seed)],
+      },
       {
         ...{ parent, camera, seed, workers, sun: () => sky.sun },
         material: putPlantsUnderLamps(material, land.uniforms),

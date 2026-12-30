@@ -22,7 +22,8 @@ import { definePart } from '../builder/assemble.js';
 import { C, TRS, createUnitShapes } from '../builder/primitives.js';
 import { builderOf, standAt, within } from './craft.js';
 import { writeShared } from './shared-corners.js';
-import { sidesFor, turned } from './turned.js';
+import { turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const STONES = 14,
   STONES_OUT = 0.61, // metres from the middle to the stones, at a scale of 1

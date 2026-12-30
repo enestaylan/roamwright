@@ -16,6 +16,7 @@ import { POINTS, WATERS } from './data/map.js';
 import { GREEN_ROUNDED, buildGreenThings } from './green/things.js';
 import { BOWL_FLOWERS, DRUM } from './data/planting.js';
 import { LEVELS } from './levels.js';
+import { libraryBenches } from './library.js';
 import { BOOMS } from './roads.js';
 import { STAIR_DOORS } from './staff-quarter.js';
 import { BOWL, PANELS, STATUE } from './square.js';
@@ -110,7 +111,7 @@ export const BENCHES = readMapLine(POINTS.benches)
     const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
     return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
   })
-  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 });
+  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 }, libraryBenches);
 
 // how far from the middle of a thing people keep, metres
 const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9, crossingSign: 0.45 }; // prettier-ignore

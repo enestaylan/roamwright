@@ -181,7 +181,7 @@ export function nets(faces, { pick, long = 2.4, deep = long * 0.62, high = 0.55 
   faces.use(SURFACE.paint, FLOAT[Math.floor(chance(4) * FLOAT.length)], 0.5);
   for (let i = 0; i < Math.round(long * 7); i++) {
     const [u, v, out] = at((i * 1.7 + chance(i, 5)) % rounds, 0.6 + ((i * 0.83) % (rings - 1)));
-    faces.drum([u, v - 0.02, out], 0.045, [0.036, 0.026], 9);
+    faces.drum([u, v - 0.02, out], 0.045, [0.036, 0.026], { sides: 9 });
   }
 }
 
@@ -225,7 +225,7 @@ export function drums(faces, { pick, count = 3, high = 0.88, wide = 0.29 }) {
     faces.turned([foot[0], high - 0.022, foot[2]], [[wide - 0.012, 0.022], [wide - 0.012, 0]], { sides: 20 }); // prettier-ignore
     faces.turned([foot[0], high - 0.022, foot[2]], [[wide - 0.012, 0], [0.001, 0]], { sides: 20 }); // prettier-ignore
     faces.use(SURFACE.metal, BUNG, 0.4);
-    faces.drum([foot[0] + wide * 0.6, high - 0.022, foot[2]], 0.02, [0.032, 0.032], 8);
+    faces.drum([foot[0] + wide * 0.6, high - 0.022, foot[2]], 0.02, [0.032, 0.032], { sides: 8 });
   }
 }
 

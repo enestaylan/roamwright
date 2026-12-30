@@ -25,7 +25,8 @@ import { wallCase } from './wall-fittings.js';
 import { arcOf, paintedLine } from './painted-line.js';
 import { RUBBER, metalBench } from './sheet-metal.js';
 import { letterRow } from './stroke-letters.js';
-import { sidesFor, turned, turnedAt } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { turned, turnedAt } from './turned.js';
 
 /** A mat before a door, ribbed, in a border of rubber. Joint: `top`. */
 export const doormat = definePart(

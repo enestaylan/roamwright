@@ -698,6 +698,23 @@ furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, s
 - Use `freeCanopy` for a shelter away from a wall. It uses `entranceCanopy` with `held: 'posts'`. At least two `rows` of at least two `posts` span the roof, set back by `inset` on all four sides. Only the posts block the walk.
 - What hangs on a board or a wall is a `drawnSheet`: it `shows` a `plan`, `words`, a `sketch`, `fields` of color, `land` or a `poster`, another by each seed. Its `text`, rows parted by `\n`, makes it a notice to be read; a `noticeBoard` takes a list of them as `texts`, and one that `stands` in a hall hangs full on `both` its sides.
 
+## A library
+
+Use `readingRoom` for a hall of screened reading tables and stacks, with journals and returns at the sides. Its seats are `shellChair`s. A room with a [stock painter](catalogue/matter.md#shelves-full-of-goods-in-a-supermarket-or-a-shop-at-sixty-frames-a-second) draws the volumes together.
+
+```js
+import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
+import { furnishRoom } from 'roamwright/geometry/rooms/room-uses.js';
+
+const library = startRoom('library', { x: 0, z: 0 });
+furnishRoom(library, 'readingRoom', { wide: 9, deep: 8, style: { bookStack: { text: 'A - F' } } });
+```
+
+- `bookStack` uses `displayShelves` with `capped` for equal-depth boards under a lid. Each bay has a joint per shelf per side in `boards`. Each of its two `ends` takes a `shelfEnd` in `wood` with a card for `text`. Give the frame's `wide`, `high` up to the underside of the lid, `deep` per side, `sides` (one or two), `shelves` per side and approximate bay width `bays`.
+- `bookCart` puts `cartShelves` on a `tubeFrame` with castors. It has two `grips` and boards on both sides on each of its `tiers`. On cart or stack, `bookRun` fills a share (`full`, varying between bays) of its board from the left. Give it `goods`, `colors` and `run` as on `shelfGoods`, or leave out the books with `volumes: null`.
+- `journalRack` sets a `journalCover` on each of a `slopingRack`'s occupied `places`. Give it the number of `rows`, width of `each` place, share `full`, paper colours as `papers` and what the cover `shows` as on a `drawnSheet`.
+- `readingTable` puts a `lowWall` on a `tubeTable` as its `divider`. Set `divider: { high: 0.4 }` for more privacy or `divider: null` for a shared table.
+
 ## Rooms for sport, craft, trade and prayer
 
 Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `critiqueStudio`, `modelShop`, `paintingStudio`, `sculptureStudio`, `printShop`, `textileStudio`, `pottery`, `workshop`, `photoStudio`, `darkroom` and `supplyRoom` (`geometry/rooms/atelier-uses.js`), `gallery`, `studyCorridor`, `gym`, `exerciseStudio`, `clubRoom`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`); the shops of a mall are `clothesShop`, `shoeShop`, `chemistShop`, `jewelShop`, `spectacleShop`, `phoneShop`, `toyShop`, `homeShop`, `hairdresser`, `foodCounter` and `eatingPlace` (`geometry/rooms/mall-uses.js`). The larger the room, the more of each.

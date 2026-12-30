@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Matrix4, MeshBasicMaterial, PerspectiveCamera, Vector3 } from 'three';
 
 import { pitchRoof } from '../geometry/premises/pitched-roof.js';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { drawAround } from '../rendering/premises/drawn-around.js';
@@ -156,7 +156,7 @@ test('only the edge and underside of a roof take the soffit finish', () => {
   pitchRoof(faces, within, { top: 6, roof, within });
   const { normal, kind } = faces.parts();
   assert.ok(kind.length > 0);
-  for (let i = 0; i < kind.length; i += 4) assert.equal(kind[i], normal[i + 1] > 0 ? SURFACE.metal : SURFACE.paint);
+  for (let i = 0; i < kind.length; i += 4) assert.equal(kind[i] % SURFACES, normal[i + 1] > 0 ? SURFACE.metal : SURFACE.paint);
 });
 
 test('piers end under the eave, and the base of a front goes round the windows of a cellar', () => {
@@ -229,7 +229,7 @@ test("around a house: the steps, the ramp and the paving are the ground's, the r
     heightAt = workedHeights({ heightAt: () => -0.64, grades }),
     ground = layGround({ rect: { x0: -40, z0: -40, x1: 60, z1: 60 }, heightAt, areas, flights, holes: [groundUnder(GATE_HOUSE)] }),
     { solids, things, build } = layAround(house, ROUND_GATE_HOUSE),
-    [faces, panes] = [new CityFaces(), new CityFaces()];
+    [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
   build(faces, panes);
   assert.ok(faces.faces > 500 && panes.faces === 2, `${faces.faces} faces, ${panes.faces} panes`);
   assert.equal(things.length, 2);

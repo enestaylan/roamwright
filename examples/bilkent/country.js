@@ -11,7 +11,10 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { COUNTRY } from './around/hold.js';
 import { HOUSES } from './data/houses.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
-import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods } from './outskirts.js';
+import { ESTATE_HOUSES } from './estates/houses.js';
+import { clubAreas } from './estates/club.js';
+import { estateGround, isInEstates } from './estates/wood.js';
+import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods, openPlaces } from './outskirts.js';
 
 /** The campus's own land, metres: laid finely, from over the staff's quarter down to past the dormitories. */
 export const LAND = { x0: -416, z0: -960, x1: 416, z1: 736 };
@@ -63,14 +66,19 @@ export const isBeyond = point => isOut(point);
 const BELT = { colour: 0x666a4b, straw: 0x7d7a54, sides: [2.1, 0.9, 1, 0.8] }; // of the grass within, and what it goes over into
 /** @returns {object[]} The areas of the country round the campus's own land, as `round` of `createLaidLand` takes them. */
 export const countryAreas = () => [
-  ...patches,
+  ...patches.filter(({ points }) => !points.some(isInEstates)),
   { points: countryBelt(LAND, 105, BELT), surface: 'grass', colour: BELT.straw, wear: 0.6, seed: 4 },
   { points: countryBelt(LAND, 66, BELT), surface: 'grass', colour: BELT.colour, wear: 0.5, seed: 4 },
+  estateGround(),
   ...cityAreas(),
 ];
 
 /** The same footprints on the map and in the clearings left by the trees. */
-export const outlines = [...[...HOUSES, ...STAFF_ROWS].map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)];
+export const outlines = [
+  ...[...HOUSES, ...STAFF_ROWS].map(({ line }) => readMapLine(line)),
+  ...PLAIN.map(({ points }) => points),
+  ...ESTATE_HOUSES.map(({ outline }) => outline),
+];
 /** Whether any of the campus or surrounding houses covers this spot. */
 export const builtAt = insideFootprints(outlines);
 
@@ -78,12 +86,18 @@ let around = null;
 /** @returns {object[]} Trees that stand out there, as `countryTrees` gives them: in the planted plots, along the avenue, and here and there one alone. */
 export const treesAround = () => (around ??= standAround());
 function standAround() {
+  const bare = [...openPlaces(), ...clubAreas().flatMap(({ points }) => (points ? [points] : []))];
   return countryTrees({
     ...{ seed: 17, reach: OUTER, roads, alone: 420 },
     planted: [
       ...patches.filter(({ colour }) => colour === GROUNDS.at(-1).colour),
       ...[...farWoods(), HILL, VALLEY].map(points => ({ points })),
     ],
-    inside: (x, z) => !isHere([x, z]) || (!isOut([x, z], 10) && !insidePolygon(HILL, x, z)) || builtAt(x, z),
+    inside: (x, z) =>
+      !isHere([x, z]) ||
+      (!isOut([x, z], 10) && !insidePolygon(HILL, x, z)) ||
+      isInEstates([x, z]) ||
+      builtAt(x, z) ||
+      bare.some(points => insidePolygon(points, x, z)),
   });
 }

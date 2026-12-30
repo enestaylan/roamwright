@@ -83,6 +83,16 @@ const onDry = createOutlineField(DRY_GROUND.map(({ line }) => readMapLine(line))
 
 export { FORMS };
 
+/**
+ * Trees set elsewhere as the numbers a tree is drawn by.
+ * @param {{ kind: string, x: number, z: number, size: number }[]} trees @param {number} seed
+ * @returns {Float32Array} `x, 0, z`, the size and the kind's share, five numbers a tree.
+ */
+export function treeRows(trees, seed) {
+  const random = mulberry32(seed * 13 + 3);
+  return Float32Array.from(trees.flatMap(({ kind, x, z, size }) => [x, 0, z, size, formOf(kind, random())]));
+}
+
 const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN),
   roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
   walks = WALKS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })).filter(({ line, width }) => width >= 1.6 && isNear(line)),

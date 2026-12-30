@@ -45,7 +45,7 @@ function buildRainPipe({ walls, dress, level }, u, [v0, v1], colour) {
   const near = level === LEVEL.near,
     half = 0.05;
   walls.use(SURFACE.metal, colour, Math.max(0.4, dress.wear), dress.seed);
-  if (near) walls.drum([u, v0, 0.095], v1 - v0, [half, half], 7, false);
+  if (near) walls.drum([u, v0, 0.095], v1 - v0, [half, half], { sides: 7, capped: false });
   else walls.slab([u - half, u + half], [v0, v1], [0, 0.14], SIDE.noBack - SIDE.top - SIDE.bottom);
   walls.slab([u - 0.13, u + 0.13], [v1 - 0.02, v1 + 0.26], [0, 0.22]);
   if (!near) return;

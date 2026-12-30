@@ -39,7 +39,7 @@ function joinedHeight(heightAt, { x0, x1, z0, z1 }, { cell = 16, fine }, has) {
 const VERGE = 6; // metres beside a road of the country that are laid as finely as it is
 
 // The squares of the country a road runs through, asked by any place in them.
-function squaresUnder(ways, kerbs, cell) {
+function squaresUnder(ways, kerbs, shores, cell) {
   const squares = new Set(),
     keyOf = (x, z) => Math.floor(x / cell) * 65536 + Math.floor(z / cell);
   const kept = partsWithin(
@@ -54,7 +54,7 @@ function squaresUnder(ways, kerbs, cell) {
       for (let x = Math.min(...xs) - VERGE; x < Math.max(...xs) + VERGE + cell; x += cell)
         for (let z = Math.min(...zs) - VERGE; z < Math.max(...zs) + VERGE + cell; z += cell) squares.add(keyOf(x, z));
     }
-  for (const { line, width } of ways)
+  for (const { line, width } of [...ways, ...shores])
     for (let i = 0; i + 1 < (line?.length ?? 0); i++) {
       const [[ax, az], [bx, bz]] = [line[i], line[i + 1]],
         long = Math.hypot(bx - ax, bz - az) || 1,
@@ -91,7 +91,8 @@ function alongSquares(heightAt, cell, isFiner) {
 
 // The coarser country round a land; its own squares end where the land's begin, and where its roads run.
 function roundOf(
-  { size = 0, rect: told, cell = 16, fine, base, areas = [], ways = [], kerbs = [], flights = [], hem = 2 },
+  { size = 0, rect: told, cell = 16, fine, base, areas = [], ways = [], kerbs = [], flights = [], hem = 2, cover = null },
+  pools,
   heightAt,
   inner,
 ) {
@@ -103,16 +104,18 @@ function roundOf(
       throw new RangeError(
         `A side at ${side} m, of the land or of its country, does not lie on the lines of the ${cell} m squares round it`,
       );
-  const { squares, has } = squaresUnder([...ways, ...flights.map(({ from, to, width }) => ({ line: [from, to], width }))], kerbs, cell),
+  // a shore is as crooked as a road, and the land beside it as steep
+  const shores = pools.map(({ points }) => ({ line: [...points, points[0]], width: VERGE })),
+    { squares, has } = squaresUnder([...ways, ...flights.map(({ from, to, width }) => ({ line: [from, to], width }))], kerbs, shores, cell),
     isInner = (x, z) => x >= inner.x0 && x < inner.x1 && z >= inner.z0 && z < inner.z1,
-    laid = { heightAt, rect, base, skirt: hem },
-    ground = layGround({ ...laid, areas, cell, within: (x, z) => isInner(x, z) || has(x, z), tile: cell * 32 });
-  if (!ways.length && !kerbs.length && !flights.length) return { half: most, ground };
+    laid = { heightAt, rect, base, cover, skirt: hem },
+    ground = layGround({ ...laid, areas: [...areas, ...pools], cell, within: (x, z) => isInner(x, z) || has(x, z), tile: cell * 32 });
+  if (!squares.size) return { half: most, ground };
   const side = cell * 8,
     roads = layGround({
       ...laid,
       heightAt: alongSquares(heightAt, cell, (x, z) => has(x, z) || isInner(x, z)),
-      areas: [...areas, ...ways],
+      areas: [...areas, ...ways, ...pools],
       kerbs,
       flights,
       cell: fine,
@@ -135,7 +138,7 @@ function roundOf(
     plain: () =>
       (plain ??= layGround({
         ...laid,
-        areas: [...areas, ...ways].map(area => ({ ...area, edge: false })),
+        areas: [...[...areas, ...ways].map(area => ({ ...area, edge: false })), ...pools],
         cell,
         within: (x, z) => isInner(x, z) || !has(x, z),
         tile: side,
@@ -155,8 +158,8 @@ function roundOf(
  * @param {object[]} [o.grades=[]] @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {object[]} [o.kerbs=[]] @param {number} [o.cell=2]
  *   As `workedHeights` and `layGround` take them; `flights` out in the country are laid there, as finely as its roads.
  * @param {object} [o.cover] How the grass is worn, as `layGround` takes it. @param {number} [o.tile=48] The side of the land's own tiles, metres, as `layGround` takes it.
- * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas. One that lies wholly in the country is cut into its squares.
- * @param {{ size?: number, rect?: object, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `size` metres across or in a `rect` as the land itself, `ways` the
+ * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas. One that lies wholly in the country is cut into its squares, those along its shore as fine as a road's.
+ * @param {{ size?: number, rect?: object, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number, cover?: object }} [o.round] The country round it, `size` metres across or in a `rect` as the land itself, `cover` how its own grass is worn or coloured, `ways` the
  *   areas of its roads (`line`, `width`) and of its yards and courts (`points`), which are laid in squares of `fine` metres, as finely as the land itself unless given; not drawn (`isDrawn: false`)
  *   where something else lies on it, as a city to the horizon does. Its roads that lie wholly farther than `later` metres from the origin are laid finely when somebody comes near (`tiles` past the `first`), and until then plainly (`buildPlain`).
  * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, areaAt: Function, laidAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
@@ -196,14 +199,8 @@ export function layCountry({
     coarse =
       round &&
       roundOf(
-        {
-          base,
-          kerbs,
-          fine: cell,
-          flights: far,
-          ...round,
-          areas: [...(round.areas ?? []), ...pools.filter(isFar).map(({ area }) => area)],
-        },
+        { base, kerbs, fine: cell, flights: far, ...round },
+        pools.filter(isFar).map(({ area }) => area),
         worked,
         rect,
       ),

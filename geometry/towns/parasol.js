@@ -90,7 +90,7 @@ export function buildParasol(
   if (!isPlain && !legs) {
     faces.use(SURFACE.concrete, [0.3, 0.3, 0.29], wear);
     faces.slab([-0.27, 0.27], [0, 0.08], [-0.27, 0.27], SIDE.all);
-    faces.drum([0, 0.08, 0], 0.22, [0.045, 0.04], 8);
+    faces.drum([0, 0.08, 0], 0.22, [0.045, 0.04], { sides: 8 });
   }
 
   const share = Math.max(0, Math.min(1, open)),
@@ -207,7 +207,7 @@ export function buildParasol(
       wear,
     );
     const tied = TIED + (rim - TIED) * 0.5;
-    faces.drum([0, low + (top - low) * 0.52, 0], 0.05, [tied * 0.9, tied * 0.82], 12, false);
+    faces.drum([0, low + (top - low) * 0.52, 0], 0.05, [tied * 0.9, tied * 0.82], { sides: 12, capped: false });
     return;
   }
   faces.use(POLES[pole][0], poleColour, wear);

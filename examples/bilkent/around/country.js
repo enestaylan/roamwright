@@ -11,7 +11,7 @@ import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { BOXES, COVER, CRESTS, OUTLINES, RELIEF, ROADS, SQUARES } from '../data/around.js';
 import { bareLand } from '../levels.js';
-import { FAR_ROADS, PLAIN, ROUND_ROADS, courts, farWoods } from '../outskirts.js';
+import { FAR_ROADS, PLAIN, ROUND_ROADS, farWoods, openPlaces } from '../outskirts.js';
 import { BORDER, COUNTRY } from './hold.js';
 import { LANDMARKS } from './landmarks.js';
 
@@ -33,8 +33,8 @@ const lines = (text, axes = 2, unit = 2) => readPackedLines(text, axes, 1).map(l
 // Within the campus's own land, past where one can go: the open slopes among its roads and houses are planted too.
 function openSlopes() {
   const { away, reach } = BORDER.border,
-    outlines = [...PLAIN, ...courts(), ...farWoods().map(points => ({ points }))],
-    isClear = clearGround({ roads: [...ROUND_ROADS, ...FAR_ROADS], houses: outlines.map(({ points }) => ({ footprint: points })) });
+    outlines = [...PLAIN.map(({ points }) => points), ...openPlaces(), ...farWoods()],
+    isClear = clearGround({ roads: [...ROUND_ROADS, ...FAR_ROADS], houses: outlines.map(footprint => ({ footprint })) });
   return (x, z, kind) => kind !== 'wood' && away(x, z) > reach + NEAREST && isClear(x, z);
 }
 

@@ -23,7 +23,7 @@ const sway = standGarden(new Group(), [{ names: ['ivy'], rows: [[0, 0, 0, 1, 0]]
 sway(2); // seconds since the start
 ```
 
-**Gives back:** - `modelsOf(names)`: the models of kinds that grow together, the commonest named more than once: each time another plant of it; - `standRows(group, beds, options)`: stands beds of `{ names, rows }` in `group`, the kinds of one mixed at its rows of `[x, y, z, size, turn, shade = 1]`, `y` the ground's, `shade` a number or, for a plant whose place gives it its colour (`bush`, `clipped`, `blossom`), a linear colour; or `rows` one `Float32Array` as a worker sends it, eight numbers a plant, the last three its shade; with `standPlants`'s options and `foot`, how far their roots are set into the ground, metres; returns the one batch of them all, or null; - `plantsMesh(plants, options)`: the garden a list of `{ name, matrices, colours }` makes (`createPlantList`), as a group. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** - `modelsOf(names)`: the models of kinds that grow together, the commonest named more than once: each time another plant of it; - `standRows(group, beds, options)`: stands beds of `{ names, rows }` in `group`, the kinds of one mixed at its rows of `[x, y, z, size, turn, shade = 1]`, `y` the ground's, `shade` a number or, for a plant whose place gives it its colour (`bush`, `clipped`, `blossom`), a linear colour; or `rows` one `Float32Array` as a worker sends it, eight numbers a plant, the last three its shade; with `standPlants`'s options and `foot`, how far their roots are set into the ground, metres; returns the one batch of them all, or null; - `plantsMesh(plants, options)`: the garden a list of `{ name, matrices, colours }` makes (`createPlantList`), as a group. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## A meadow that is trodden bare where a camp stands and grows over again when it has gone
 
@@ -158,7 +158,7 @@ import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js
 const { material: grass, shrubMaterial } = createSmallPlants();
 ```
 
-**Gives back:** `plantGeometry`: a herb by its name, what grows in shade (`SHADE_PLANTS`), a shore's weed, a square of a bed (`BED_PLANTS`), or a tuft (`TUFT_DETAIL`); `plants`: the names of them all. These and `batchMaterial` are what `createTuftPatch` asks for, and `shrubBatchMaterial` what `standPlants` does, with `castMaterial` for a stand that casts shadows. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** `plantGeometry`: a herb by its name, what grows in shade (`SHADE_PLANTS`), a shore's weed, a square of a bed (`BED_PLANTS`), or a tuft (`TUFT_DETAIL`); `plants`: the names of them all. These and `batchMaterial` are what `createTuftPatch` asks for, and `shrubBatchMaterial` what `standPlants` does, with `castMaterial` for a stand that casts shadows. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## Hundreds of bushes in one draw, each detailed only near the eye
 
@@ -247,7 +247,7 @@ const trees = standPlaceTrees(place, { parent: scene, camera, material, kinds: [
 trees.update(); // each frame
 ```
 
-**Gives back:** `update`, for each frame; `setReach`, how many times as far they keep their finer forms, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`), in the thickest wood too, never nearer than usual; `grown`, when the kinds are grown and their pictures taken, after which no step is long; `ready`, when all trees stand, with how many. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [from-map-town.js](../../examples/from-map-town.js).
+**Gives back:** `update`, for each frame; `setReach`, how many times as far they keep their finer forms, for a level that holds nothing back (`reach` of `QUALITY_LEVELS`), in the thickest wood too, never nearer than usual; `grown`, when the kinds are grown and their pictures taken, after which no step is long; `ready`, when all trees stand, with how many; `farther`, the same of those that come `later`. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [from-map-town.js](../../examples/from-map-town.js).
 
 ## The trees, palms, scrub and stones of a whole land raised from where they were planned to stand, near and far
 

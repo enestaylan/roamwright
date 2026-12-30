@@ -22,7 +22,8 @@ import { definePart } from '../builder/assemble.js';
 import { C, TRS } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { limb } from './limb.js';
-import { bentRod, sidesFor, turned } from './turned.js';
+import { bentRod, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const dimmed = (color, by) => color.map(value => value * by);
 

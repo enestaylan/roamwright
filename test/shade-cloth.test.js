@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { AWNING_KINDS, buildAwning } from '../geometry/towns/city-awning.js';
 import { buildParasol } from '../geometry/towns/parasol.js';
 
@@ -43,7 +43,7 @@ test('the cloth of an awning has the pattern asked for', () => {
     const { paint, kind } = awning(1, { pattern, edge: 'straight' }),
       count = {};
     for (let i = 0; i < kind.length; i += 16)
-      if (kind[i] === 21) count[paint[i] > 150 ? 'other' : 'own'] = (count[paint[i] > 150 ? 'other' : 'own'] ?? 0) + 1;
+      if (kind[i] % SURFACES === 21) count[paint[i] > 150 ? 'other' : 'own'] = (count[paint[i] > 150 ? 'other' : 'own'] ?? 0) + 1;
     return count;
   };
   assert.equal(colours('plain').other, undefined);
@@ -72,7 +72,7 @@ test('what is lettered on a parasol lies on its hem, on every side', () => {
   for (let i = 0; i < lettered.faces; i++) {
     const at = [0, 1, 2, 3].map(k => [...lettered.position.slice((i * 4 + k) * 3, (i * 4 + k) * 3 + 3)]),
       [cos, sin] = [Math.cos(0.4), Math.sin(0.4)];
-    if (lettered.kind[i * 16] !== SURFACE.paint) continue;
+    if (lettered.kind[i * 16] % SURFACES !== SURFACE.paint) continue;
     found++;
     for (const [x, y, z] of at) {
       assert.ok(y > 2.06 && y < 2.3);

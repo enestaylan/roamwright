@@ -32,7 +32,18 @@ import { mulberry32 } from 'roamwright/math/numbers/random.js';
 const rows = bankReeds({ box: [-40, 40, 10, 24], ground: heightAt, wet: (x, z, y) => (y < 1.2 ? 0.8 : 0), random: mulberry32(4) });
 ```
 
-**Gives back:** Clumps `[x, y, z, size, turn, shade]`, as `marshBeds` takes them.
+**Gives back:** Clumps `[x, y, z, size, turn, shade]`, as `marshBeds` takes them. **Shown by:** [bilkent/estates/pond-deck.js](../../examples/bilkent/estates/pond-deck.js).
+
+## A border of shrubs and flowering plants against the outside of a house
+
+`gardenBorders` of `geometry/plants/garden-borders.js` ([Groups and places](place.md)). Shrubs and groups of flowers outside buildings, in planting beds that follow the walls.
+
+```js
+import { gardenBorders } from 'roamwright/geometry/plants/garden-borders.js';
+const gardens = gardenBorders([{ outline: [[0,0],[21,0],[21,15],[0,15]] }], { isOpen: x => x < 20 });
+```
+
+**Gives back:** Each row is [x, z, size, turn, r, g, b]. **Shown by:** [bilkent/estates/gardens.js](../../examples/bilkent/estates/gardens.js).
 
 ## A clipped hedge along a path, a bush in flower or ivy up a wall
 
@@ -313,7 +324,7 @@ const patch = wallCoverGeometry(WALL_COVERS.ivyThick); // on the plane z = 0, se
 `standWoods` of `geometry/plants/wood-stands.js` ([Parts](part.md)). The trees and shrubs of woods that are given by their outlines: which kinds mix in what shares, how close they stand, by chance or in the rows they were planted in. Kinds keep together in small groups, as they do where they have sown themselves, and no two stems are too near each other, also where two stands overlap. Worker-safe.
 
 ```js
-import { standWoods } from 'roamwright/geometry/plants/wood-stands.js';
+import { standWoods, terraceTrees } from 'roamwright/geometry/plants/wood-stands.js';
 
 const hill = [[0, 0], [60, 0], [60, 40], [0, 40]],
   plants = standWoods(
@@ -324,9 +335,10 @@ const hill = [[0, 0], [60, 0], [60, 40], [0, 40]],
     { isOpen: (x, z) => x > 6, seed: 3 },
   );
 plants[0]; // { kind: 'blackPine', x, z, size, stand: 0 }
+terraceTrees([{ x: 1, z: 0 }], { rise: () => 1, heightAt: x => x / 4 }); // a tree on the nearest metre contour
 ```
 
-**Gives back:** Each plant; `stand` is the number of its row.
+**Gives back:** Each plant; `stand` is the number of its row. **Shown by:** [bilkent/estates/wood.js](../../examples/bilkent/estates/wood.js).
 
 ## An oak for woods and meadows, near and far
 

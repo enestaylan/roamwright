@@ -132,7 +132,7 @@ export function buildPlayCourt(faces, { own }, { y = 0 } = {}) {
       { x, z, ax, az } = frame(0, middle - reach, turn + Math.PI / 2);
     faces.place({ x, y, z, ax, az, nx: -az, nz: ax });
     faces.use(SURFACE.metal, C(postColour), 0.5);
-    for (const u of [0, reach * 2]) faces.drum([u, 0, 0], net.high + 0.03, [0.045, 0.045], 10);
+    for (const u of [0, reach * 2]) faces.drum([u, 0, 0], net.high + 0.03, [0.045, 0.045]);
     post(0, middle - reach, 0.06, net.high);
     post(0, middle + reach, 0.06, net.high);
     faces.use(SURFACE.cloth, C(bandColour), 0.5);

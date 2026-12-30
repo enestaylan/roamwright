@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { buildFoldedRoof } from '../geometry/premises/folded-roof.js';
 
 const outline = [[0, 0], [0, 30], [18, 30], [18, 0]], // prettier-ignore
@@ -12,7 +12,7 @@ function facesOf(faces) {
     list = [];
   for (let i = 0; i < position.length / 3; i += 4)
     list.push({
-      kind: kind[i * 4],
+      kind: kind[i * 4] % SURFACES,
       corners: [0, 1, 2, 3].map(k => [...position.slice((i + k) * 3, (i + k) * 3 + 3)]),
       looks: [...normal.slice(i * 4, i * 4 + 3)].map(value => value / 127),
     });

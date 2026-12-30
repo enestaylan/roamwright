@@ -56,16 +56,28 @@ export function jetThrown({ x, y, z, high, thick, toX, toZ, drops }, number = 0)
   };
 }
 
-function sheetGeometry(sheets) {
+// The colour of a sheet and how clear it is, `1 / (1 + clear)`: 1, as where a geometry has no such attribute, for as the stuff has it.
+const hueOf = ({ color, clear }, look) => {
+  if (color === undefined && clear === undefined) return [0, 0, 0, 1];
+  const { r, g, b } = new THREE.Color(color ?? look.color);
+  return [r, g, b, 1 / (1 + Math.max(1e-3, clear ?? look.clear))];
+};
+
+function sheetGeometry(sheets, look) {
   const position = [],
-    deep = [];
-  for (const { points, y, depth } of sheets)
+    deep = [],
+    hues = [],
+    isTold = sheets.some(({ color, clear }) => color !== undefined || clear !== undefined);
+  for (const { points, y, depth, ...own } of sheets) {
+    const hue = hueOf(own, look);
     for (const part of convexParts(points))
       for (let i = 1; i + 1 < part.length; i++)
         for (const [x, z] of [part[0], part[i], part[i + 1]]) {
           position.push(x, y, z);
           deep.push(depth);
+          if (isTold) hues.push(...hue);
         }
+  }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
   geometry.setAttribute(
@@ -76,11 +88,12 @@ function sheetGeometry(sheets) {
     ),
   );
   geometry.setAttribute('aDeep', new THREE.Float32BufferAttribute(deep, 1));
+  if (isTold) geometry.setAttribute('aHue', new THREE.Float32BufferAttribute(hues, 4));
   return geometry;
 }
 
 /**
- * The stuff of such water, for sheets that carry how deep they are (`aDeep`, metres). `createBasinMirror` lays a mirror of what stands about it on it.
+ * The stuff of such water, for sheets that carry how deep they are (`aDeep`, metres), and where one has its own colour that too (`aHue`: linear, and `1 / (1 + clear)`). `createBasinMirror` lays a mirror of what stands about it on it.
  *
  * @param {object} [o]
  * @param {number} [o.color] sRGB. @param {number} [o.clear] @param {number} [o.wind] @param {number} [o.skyShare] As {@link BASIN_WATER}.
@@ -125,8 +138,14 @@ export function createBasinWaterMaterial({
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aDeep; varying float vDeep; varying vec3 vBasin;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvDeep = aDeep; vBasin = (modelMatrix * vec4(position, 1.0)).xyz;');
+      .replace(
+        '#include <common>',
+        '#include <common>\nattribute float aDeep; attribute vec4 aHue; varying float vDeep; varying vec4 vHue; varying vec3 vBasin;',
+      )
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvDeep = aDeep; vHue = aHue; vBasin = (modelMatrix * vec4(position, 1.0)).xyz;',
+      );
     // A sky probe sees the whole sky even when the basin stands in a courtyard. Only attenuate its reflection, keeping the sun glints.
     if (skyShare !== 1)
       shader.fragmentShader = shader.fragmentShader
@@ -141,7 +160,7 @@ export function createBasinWaterMaterial({
         /* glsl */ `#include <common>
 uniform float uBasinTime, uBasinWind, uBasinClear, uBasinAround, uBasinFoam, uBasinDapple; uniform vec3 uRings[${MOST_RINGS}]; uniform int uRingCount;
 uniform float uReflOn, uReflLevel; uniform sampler2D uRefl; uniform mat4 uReflM; uniform vec4 uReflPart;
-varying float vDeep; varying vec3 vBasin;
+varying float vDeep; varying vec4 vHue; varying vec3 vBasin;
 // the slope of the water: small waves from many sides, and the rings of what falls in
 vec2 basinSlope(vec2 p) {
   vec2 slope = vec2(0.0); float pixel = length(fwidth(p)) + 1e-4;
@@ -195,6 +214,7 @@ float basinRound(vec3 way) {
       .replace(
         '#include <normal_fragment_maps>',
         /* glsl */ `#include <normal_fragment_maps>
+if (vHue.a < 0.9995) diffuseColor.rgb = vHue.rgb;
 vec2 basin = basinSlope(vBasin.xz);
 vec3 basinUp = normalize(vec3(-basin.x, 1.0, -basin.y));
 float basinWhite = uBasinFoam > 0.0 ? uBasinFoam * basinFroth(vBasin.xz) : 0.0;
@@ -208,7 +228,7 @@ roughnessFactor = mix(roughnessFactor, 0.2, uBasinWind * smoothstep(0.02, 0.35, 
         /* glsl */ `float basinSeen = abs(vBasin.y - uReflLevel) < 0.05 ? uReflOn * (1.0 - basinWhite) : 0.0;
 outgoingLight *= mix(vec3(1.0), vec3(0.2, 0.23, 0.19), (1.0 - basinSeen) * (1.0 - basinWhite) * basinRound(reflect(normalize(vBasin - cameraPosition), basinUp)));
 float basinGlance = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 5.0);
-float basinMirror = 0.02 + 0.98 * basinGlance, basinHides = 1.0 - exp2(-vDeep / uBasinClear);
+float basinMirror = 0.02 + 0.98 * basinGlance, basinHides = 1.0 - exp2(-vDeep / (vHue.a < 0.9995 ? 1.0 / vHue.a - 1.0 : uBasinClear));
 // what it throws back stands whole over it, what it is hides the floor by its depth alone
 diffuseColor.a = clamp(max(basinMirror, basinHides) + max(outgoingLight.r, outgoingLight.b) * 0.12 + basinWhite, 0.0, 1.0);
 if (basinSeen > 0.0) {
@@ -230,7 +250,7 @@ if (uBasinDapple > 0.0) {
 #include <opaque_fragment>`,
       );
   };
-  material.customProgramCacheKey = () => (skyShare === 1 ? 'roamwright-basin-water-5' : 'roamwright-basin-water-sheltered');
+  material.customProgramCacheKey = () => (skyShare === 1 ? 'roamwright-basin-water-6' : 'roamwright-basin-water-sheltered-2');
   material.userData.uniforms = uniforms;
   return material;
 }
@@ -268,7 +288,9 @@ export function createBasinWater({
     jets = [...(fountain?.meshes ?? []), ...(drops ? [drops.mesh] : [])],
     strikes = [...(fountain?.strikes ?? []), ...waterJetArrays(broken).strikes],
     stuff = material ?? createBasinWaterMaterial({ color, clear, wind, skyShare, around, foam, dapple, time, strikes }),
-    mesh = sheets.length ? new THREE.Mesh(sheetGeometry(sheets), stuff) : null;
+    mesh = sheets.length
+      ? new THREE.Mesh(sheetGeometry(sheets, { color: color ?? BASIN_WATER.color, clear: clear ?? BASIN_WATER.clear }), stuff)
+      : null;
   if (mesh) {
     mesh.receiveShadow = true;
     mesh.renderOrder = 2;

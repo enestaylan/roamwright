@@ -18,7 +18,8 @@ import { definePart } from '../builder/assemble.js';
 import { CLOTH_HOLD, clothTag } from '../cloth/cloth-tags.js';
 import { clothSheet, sewnOn, threads } from './cloth-sheet.js';
 import { standAt, within } from './craft.js';
-import { sidesFor, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { turned } from './turned.js';
 import { limb } from './limb.js';
 
 const BOW = 0.24, // of its height the rod bows over

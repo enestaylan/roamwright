@@ -150,6 +150,56 @@ export function timber(
 }
 
 /**
+ * Lays one timber that grew or was hewn bent: a brace, a cruck, a boat's rib. It bends smoothly through its points, in the light too.
+ *
+ * @param {import('../builder/builder.js').GB} builder The builder of its stuff.
+ * @param {number[][]} points Its middle line, `[x, y, z]` metres, from one end to the other.
+ * @param {object} shape
+ * @param {number} shape.wide Metres along `across`.
+ * @param {number} shape.thick Metres the other way.
+ * @param {number[]} shape.across Which way its breadth lies, a unit vector square to all of its run.
+ * @param {number} [shape.ease=0.01] Metres its edges are taken off by.
+ * @param {number} [shape.end] How bright its cut ends are.
+ * @param {number} [shape.seed=1] Which timber.
+ * @param {number[]} color Linear colour.
+ */
+export function bentTimber(builder, points, { wide, thick, across, ease = 0.01, end = END_GRAIN, seed = 1 }, color) {
+  const soft = Math.min(ease, wide * 0.3, thick * 0.3),
+    corners = [],
+    triangles = [],
+    ringOf = (place, a, b) => place.map((value, k) => value + across[k] * a + down[k] * b);
+  let down;
+  for (const [i, point] of points.entries()) {
+    const way = unit(points[Math.min(i + 1, points.length - 1)].map((value, k) => value - points[Math.max(i - 1, 0)][k])),
+      tone = unevenAt(seed, i);
+    down = unit(cross(way, across));
+    for (const [a, b, turned] of SECTION)
+      corners.push([
+        ...ringOf(point, a * (wide / 2 - (turned ? soft : 0)), b * (thick / 2 - (turned ? 0 : soft))),
+        ...(turned ? down.map(value => value * b) : across.map(value => value * a)),
+        tone,
+      ]);
+    if (i && i < points.length - 1) continue;
+    const first = corners.length,
+      facing = i ? way : way.map(value => -value);
+    for (const [a, b] of SECTION.map(([a, b, turned]) => [a * (wide / 2 - (turned ? soft : 0)), b * (thick / 2 - (turned ? 0 : soft))]))
+      corners.push([...ringOf(point, a, b), ...facing, end]);
+    for (let k = 1; k < 7; k++) triangles.push(first, ...(i ? [first + k, first + k + 1] : [first + k + 1, first + k]));
+  }
+  // the first ring has its cut end after it
+  const ring = i => (i ? i * 8 + 8 : 0);
+  for (let i = 0; i < points.length - 1; i++)
+    for (let k = 0; k < 8; k++) {
+      const next = (k + 1) % 8;
+      triangles.push(ring(i) + k, ring(i) + next, ring(i + 1) + next, ring(i) + k, ring(i + 1) + next, ring(i + 1) + k);
+    }
+  const own = builder.tv;
+  builder.tv = builder.tagAlong?.(unit(points.at(-1).map((value, k) => value - points[0][k]))) ?? own;
+  writeShared(builder, corners, triangles, color);
+  builder.tv = own;
+}
+
+/**
  * A flat piece with any outline that nowhere bends inward: the seat of a stool, a plank cut to a round top, a slab of stone, a broken board.
  *
  * @param {import('../builder/builder.js').GB} builder The builder of its stuff.

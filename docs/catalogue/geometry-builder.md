@@ -303,7 +303,7 @@ import { box, createUnitShapes } from 'roamwright/geometry/builder/primitives.js
 const { box, cyl } = createUnitShapes(); // each one metre across, to be stretched
 ```
 
-**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. **Shown by:** [bilkent/green/things.js](../../examples/bilkent/green/things.js), [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
+**Gives back:** The shapes by name. `rock` is one stone of a family: a builder and the instanced placers lay, at each place, the one that belongs there. `jamb`, `lintel` and `sill` stand against a wall like `boxF`, with a rounded lip. **Shown by:** [bilkent/green/things.js](../../examples/bilkent/green/things.js), [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
 
 ## The faces of one building out of a kit that holds a whole street
 

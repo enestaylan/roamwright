@@ -31,6 +31,7 @@ const BEFORE = 2.4; // metres from the middle of the door to where the visitor s
  *   at, `y` at its sill, and the way one looks there, away from the house; null for a visitor who is in none.
  */
 export function createWayOut(houses, { before = BEFORE } = {}) {
+  const plans = houses.map(house => house.plan);
   const known = new Map(); // the doors of each house that lead into the open, read once somebody is in it
   let home = null,
     door = null;
@@ -40,7 +41,7 @@ export function createWayOut(houses, { before = BEFORE } = {}) {
     if (!known.has(house))
       known.set(
         house,
-        doorsOut(house.plan, { building: house.building }).filter(each => !houseAt(standsBefore(each))),
+        doorsOut(house.plan, { building: house.building, houses: plans }).filter(each => !houseAt(standsBefore(each))),
       ); // one may lead into the house beside it
     return known.get(house);
   };

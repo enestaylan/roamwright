@@ -210,7 +210,7 @@ export const YARD_FITTINGS = Object.freeze({
     faces.use(SURFACE.metal, C(STUFF.iron), 0.5);
     faces.slab([-half - 0.12, half + 0.12], [up + 0.07, up + 0.14], [1.08, 1.12], SIDE.all); // the sheet round its edge
     faces.use(SURFACE.lamp, [0.95, 0.86, 0.68], 0.25);
-    faces.drum([0, up - 0.07, 0.45], 0.08, [0.09, 0.12], 12, true);
+    faces.drum([0, up - 0.07, 0.45], 0.08, [0.09, 0.12]);
     // the bells, a steel plate with a button to each
     const rows = Math.ceil(flats / 2),
       right = wide / 2 + 0.24;

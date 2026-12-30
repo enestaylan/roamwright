@@ -284,6 +284,19 @@ console.log(ridge.points.length);
 
 **Gives back:** `[a, b, c]`: its height is a x + b z + c; `null` for one that stands upright.
 
+## The slopes, hips, valleys and ridges of a roof over any outline
+
+`roofOnOutline` of `math/plane/roof-on-outline.js` ([Matter and motion](matter.md)). A hipped roof as a plan: which side of an outline each piece of it drains to, and how far that lies from its eaves. Any outline that does not cross itself, hollow corners, wings and crosses too: at a corner that juts out two slopes meet in a hip, in a hollow one in a valley, over the middle in a ridge. Pure arithmetic, worker-safe.
+
+```js
+import { roofOnOutline } from 'roamwright/math/plane/roof-on-outline.js';
+
+const { slopes, ridges } = roofOnOutline([[0, 0], [0, 20], [8, 20], [8, 8], [20, 8], [20, 0]]); // an L
+slopes[0]; // { side, points: [[x, z, metres in from the eaves], ...] }; times the slope, how high
+```
+
+**Gives back:** Convex pieces, counter-clockwise, which together cover the outline once: a side may have several, all in one plane. A point is `[x, z, in]`, `in` its metres in from the eaves of its side. `flat` is what lies deeper than `deepest`; `ridges` the lines, two such points each, from which it falls to both hands: hips and ridges, and no valley.
+
 ## The strips of a grid that lie in one outline and not in another
 
 `cellRuns` of `math/plane/cell-runs.js` ([Parts](part.md)). The ground between two outlines of one place, as rows of unit cells: what a town gained when its wall was moved, a field a river took. Each run is a strip one cell deep, so that a plan laid on a grid can keep those cells for something, or free of it.
@@ -416,7 +429,7 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/green/planting.js](../../examples/bilkent/green/planting.js).
 
 ## Inner parts that several share
 
