@@ -1,0 +1,161 @@
+/**
+ * The country round a place, seen and never walked: its hills, fields, woods, quarters, traffic and lamps out to the horizon and the mountains behind it, as the workers build them from what is told
+ * of it (`farCountryJobs`, geometry/towns/far-country.js). It comes after the first picture and out of the haze, the near parts first. What it is made of is drawn by `paintedLand`, `createFarHouses`,
+ * `createFarCrowns`, `createFarTrees` and `createLightPoints`, any of which a world may use alone.
+ *
+ * ```js
+ * // these jobs belong in the script of the world's workers; here they are done where the page is
+ * const jobs = farCountryJobs(() => ({ hole: { x0: -600, z0: -600, x1: 600, z1: 600 }, reach: 5000, heightAt: x => Math.sin(x / 900) * 40 })),
+ *   workers = { run: async (job, input) => jobs[job](input) },
+ *   uniforms = { uNight: { value: 0 }, uAwake: { value: new THREE.Vector2(0.6, 0.2) } },
+ *   country = createFarCountry({ parent: worldGroup, workers, uniforms, renderer, camera, size: 256 });
+ * country.setLevel({ reach: 0.7 }); // `world.followLevel({ houses: true }, country.setLevel)`
+ * country.update(1 / 60); // every frame
+ * ```
+ *
+ * @level world
+ * @need a real country round a world, out to the horizon
+ * @module
+ */
+import * as THREE from 'three';
+import { perspectivePointScale } from '../gpu/viewport.js';
+import { createLightPoints } from '../light/light-points.js';
+import { createFarCrowns } from '../plants/far-crowns.js';
+import { createFarTrees } from '../plants/far-trees.js';
+import { createFarHouses } from './far-houses.js';
+import { createFarTraffic } from './far-traffic.js';
+import { horizonHills, paintedLand } from '../land/painted-land.js';
+
+const LAMP = 0xffb877; // sodium lamps and warm LEDs, seen together
+
+/**
+ * @param {object} o
+ * @param {THREE.Object3D} o.parent
+ * @param {{ run: (job: string, input: object) => Promise<object> }} o.workers The world's, whose script has `farCountryJobs` among its jobs.
+ * @param {{ uNight: { value: number }, uAwake: { value: THREE.Vector2 } }} o.uniforms Shared with whoever turns the hours: 0 by day to 1 at night, and the share of the homes and of the works whose lamps burn.
+ * @param {THREE.WebGLRenderer} o.renderer @param {THREE.PerspectiveCamera} o.camera How large a lamp is drawn follows from them.
+ * @param {{ conifers: string[], leafy: string[], tint?: number[] } | null} [o.trees=null] Kinds of trees (`growKind`), as often in the list as they are common: of those within the first of the country's `tiers` the
+ *   workers then take pictures, which hold from nearer than plain crowns. Their script needs `worldJobs` for it.
+ * @param {number} [o.size=2048] Dots of the side of the ground's picture; 1024 for a phone.
+ * @param {number} [o.shares=4] In how many parts the workers paint it.
+ * @param {Promise<unknown> | null} [o.after=null] What the workers are to finish first: the place itself, which nobody shall wait for longer.
+ * @param {number} [o.fade=2.5] Seconds in which it comes out of the haze.
+ * @returns {{ group: THREE.Group, ready: Promise<void>, setLevel: (level: { reach?: number }) => void, update: (seconds: number) => void, dispose: () => void }} `ready` is kept when all of it is there. `setLevel`: at a `reach` under 1
+ *   the small houses past the last of the country's `tiers` go, under 0.6 the trees there, the lamps and the traffic too.
+ */
+export function createFarCountry({
+  parent,
+  workers,
+  uniforms: { uNight, uAwake },
+  renderer,
+  camera,
+  trees = null,
+  size = 2048,
+  shares = 4,
+  fade = 2.5,
+  after = null,
+}) {
+  const group = new THREE.Group(),
+    uShown = { value: 0 },
+    uGlow = { value: 0 },
+    pointScale = { value: 0 },
+    ask = (part, more) => Promise.resolve(after).then(() => workers.run('far country', { part, ...more })),
+    houses = createFarHouses({ parent: group, uniforms: { uNight, uAwake, uShown } }),
+    crowns = createFarCrowns({ parent: group, uniforms: { uShown } }),
+    parts = [houses, crowns];
+  let reach = 1,
+    lamps = null,
+    traffic = null,
+    stands = false,
+    gone = false;
+  group.name = 'far country';
+  parent.add(group);
+
+  // The names of the files begin with their ring: the last of them goes first.
+  function drop() {
+    const rings = [houses, crowns].flatMap(({ group: { children } }) => children.map(({ name }) => name.split('/')[0])),
+      last = rings.reduce((most, ring) => (ring > most ? ring : most), '1');
+    for (const [{ group: of }, least] of [
+      [houses, 0.8],
+      [crowns, 0.6],
+    ])
+      for (const mesh of of.children) mesh.visible = reach >= least || mesh.name < last;
+    if (lamps) lamps.visible = reach >= 0.6;
+    if (traffic) traffic.group.visible = reach >= 0.6;
+  }
+
+  async function land() {
+    const rows = Array.from({ length: shares + 1 }, (_, i) => Math.round((i / shares) * size)),
+      [net, hills, ...strips] = await Promise.all([
+        ask('land'),
+        ask('crests'),
+        ...rows.slice(1).map((to, i) => ask('picture', { size, from: rows[i], to })),
+      ]);
+    if (gone) return;
+    const dots = new Uint8Array(size * size * 4);
+    strips.forEach((strip, i) => dots.set(strip.dots, rows[i] * size * 4));
+    const painted = paintedLand({ ...net, dots, size, uniforms: { uNight, uShown } });
+    group.add(painted.mesh);
+    parts.push(painted);
+    if (!hills.index.length) return;
+    const horizon = horizonHills({ ...hills, uniforms: { uShown } });
+    group.add(horizon.mesh);
+    parts.push(horizon);
+  }
+
+  async function woods() {
+    const names = trees ? [...new Set([...trees.conifers, ...trees.leafy])] : [],
+      [{ files }, ...grown] = await Promise.all([
+        ask('woods'),
+        ...names.map(name => Promise.resolve(after).then(() => workers.run('grown tree', { name }))),
+      ]);
+    if (gone) return;
+    const rowsOf = kinds => kinds.map(name => grown[names.indexOf(name)].row),
+      pictured = trees && createFarTrees({ parent: group, conifers: rowsOf(trees.conifers), leafy: rowsOf(trees.leafy), tint: trees.tint, uniforms: { uShown } }); // prettier-ignore
+    if (pictured) parts.push(pictured);
+    for (const file of files) (pictured && file.file.startsWith('0/') ? pictured : crowns).add(file);
+  }
+
+  const ready = Promise.all([
+    land(),
+    woods(),
+    ask('houses').then(built => gone || houses.add(built)),
+    ask('lamps').then(({ positions }) => {
+      if (gone || !positions.length) return;
+      lamps = createLightPoints({ positions, color: new THREE.Color(LAMP), intensity: uGlow, pointScale, emitterDiameter: 0.5, haloDiameter: 7, minPixels: 1.6, fadeOut: [5000, 10000] }); // prettier-ignore
+      group.add(lamps);
+    }),
+    ask('traffic').then(plan => {
+      if (gone || !plan.count) return;
+      traffic = createFarTraffic({ parent: group, ...plan, uniforms: { uNight, uShown }, pointScale });
+      parts.push(traffic);
+    }),
+  ]).then(() => {
+    drop();
+    stands = true;
+  });
+
+  return {
+    group,
+    ready,
+    setLevel({ reach: to = 1 }) {
+      reach = to;
+      drop();
+    },
+    update(seconds) {
+      if (stands && uShown.value < 1) uShown.value = Math.min(1, uShown.value + seconds / fade);
+      uGlow.value = uNight.value * uShown.value;
+      if (lamps) lamps.visible = uGlow.value > 0.01 && reach >= 0.6;
+      pointScale.value = perspectivePointScale(renderer.domElement.height, camera.fov);
+      traffic?.update(seconds);
+      group.visible = stands;
+    },
+    dispose() {
+      gone = true;
+      for (const part of parts) part.dispose();
+      lamps?.geometry.dispose();
+      lamps?.material.dispose();
+      group.removeFromParent();
+    },
+  };
+}

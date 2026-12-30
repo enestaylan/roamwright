@@ -17,9 +17,10 @@ import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insetPolygon, insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { playYardLand } from 'roamwright/geometry/towns/play-yard.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { COUNTRY } from './around/hold.js';
 import { avenueAreas } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
-import { LAND, countryAreas, isBeyond } from './country.js';
+import { DRY, LAND, countryAreas, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT } from './data/dry-ground.js';
 import { BEDS, COMMITTEE_PARK, LAWNS, MARKET_PARK, PARKING, POINTS, SPORTS_HALL_PARK, WALLS, WOODS } from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
@@ -41,6 +42,8 @@ import { thingsInPaving } from './things.js';
 import { WALKS } from './walks.js';
 
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
+  STEPPE = { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: 4 }, // brown earth through dry grass, measured in photographs from the boulevard
+  SLOPE = 2, // which of the map's greens is no lawn but the dry hills to the south-east, set with pines
   KERBSTONE = { width: 0.18, surface: 'granite', colour: 0xb7a597, wear: 0.5, seed: KERB_STONES },
   LAWN = { surface: 'grass', colour: 0x586046, wear: 0.45, seed: GRASS_LITTER.leaves },
   BED = {
@@ -118,7 +121,8 @@ const isBy = (line, [x, z], reach) =>
     return Math.hypot(x - ax - dx * along, z - az - dz * along) < reach;
   });
 
-// Mown grass: strawy under the woods, and thin and trodden bare along the paths, most where they are narrow for all who come by.
+// Mown grass: strawy under the woods, and thin and trodden bare along the paths, most where they are narrow for all who come by; nobody waters
+// the slopes at the campus's edge.
 const CELL = 2; // metres between the points at which the land's height is held
 const fromSquare = line => Math.hypot(line[line.length >> 1][0] + 30, line[line.length >> 1][1] - 60); // metres from the middle of the campus to that of a line
 // Inside the bend between 1609 and 1610 the pines stand over pale needles, with only a little rough grass at the verge.
@@ -127,6 +131,7 @@ const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
     areas: [
+      ...DRY.map(line => ({ points: readMapLine(line), soft: 18, dry: 0.95, damp: 0, worn: 0.42 })),
       ...WOODS.map(line => ({
         points: readMapLine(line),
         soft: 2.5,
@@ -274,10 +279,11 @@ export function campusGround(plans) {
     pastCampus = ({ line, points = line, width = 0 }) => points.some(([x, z]) => z <= LAND.z0 + width / 2 || x >= LAND.x1 - width / 2),
     isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
   return {
-    ...{ rect: LAND, cell: CELL, bound: 2050, heightAt: bareLand },
+    ...{ rect: LAND, cell: CELL, heightAt: bareLand },
     base: { surface: 'grass', colour: 0x666a4b, wear: 0.5, seed: 4 },
     grades,
     areas: [
+      ...each([DRY[0], LAWNS[SLOPE]], { ...STEPPE, colour: 0x8b8878 }), // a little cooler than out there, for its cover (`grassOfCampus`) warms it; up to the road, whose verge is mown: elsewhere the green goes over into it by the cover alone
       ...WOODS.map(line => ({
         points: readMapLine(line),
         surface: 'grass',
@@ -285,7 +291,7 @@ export function campusGround(plans) {
         wear: 0.55,
         ...(line === pineBend ? { seed: GRASS_LITTER.needles, covered: true } : { seed: GRASS_LITTER.leaves }),
       })),
-      ...each(LAWNS, LAWN),
+      ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
       ...DRY_GROUND.map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
       coveredGround(),
       ...slope.areas,
@@ -325,11 +331,11 @@ export function campusGround(plans) {
     water: { color: 0x777043, clear: 0.18, skyShare: 0.16, around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
     cover: grassOfCampus(),
     round: {
-      size: 4800,
+      rect: COUNTRY.hole,
       later: 900,
       cell: 16,
       fine: 4,
-      base: { surface: 'grass', colour: 0x979064, wear: 0.65, seed: 4 },
+      base: STEPPE,
       areas: [
         ...countryAreas(),
         ...each(

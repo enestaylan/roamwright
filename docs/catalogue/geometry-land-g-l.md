@@ -717,6 +717,26 @@ const cracks = groundCrackArrays({ centre: { x: 4, z: 2 }, ground: groundAt, ran
 
 **Gives back:** Three vertices a triangle (`position` and `color` with three numbers each, `crack` with two), wound to face up.
 
+## The ground of a real region out to the horizon: its woods, fields, quarters and roads where the map has them
+
+`landCoverPicture` of `geometry/land/land-cover-picture.js` ([Groups and places](place.md)). The colours of a wide land as one picture, from what the map says lies on it: woods, fields, quarters, works, bare earth and water in their true outlines, roads in their breadth, and between them open grassland, greener in the hollows, bare on the steep and on the ribs. Drawn once, by the row, so that several workers may share it. Worker-safe.
+
+```js
+import { landCoverPicture } from 'roamwright/geometry/land/land-cover-picture.js';
+import { midwardSheet } from 'roamwright/math/land/drawn-in-picture.js';
+
+const sheet = midwardSheet({ size: 512, reach: 9000 }),
+  picture = landCoverPicture({
+    sheet,
+    heightAt: (x, z) => Math.sin(x / 700) * 50,
+    covers: { wood: [[[500, 0], [2500, 200], [900, 2400]]], homes: [[[-2000, 0], [-900, 0], [-900, 900]]] },
+    roads: [{ width: 11, lines: [[[-9000, 300], [9000, -200]]] }],
+  });
+const rows = picture.paint(0, 512); // RGBA, sRGB; its alpha is how much light the ground has at night, and under `WET` water
+```
+
+**Gives back:** The rows from `from` up to `to`, and what lies at a place. **Shown by:** [bilkent/around/country.js](../../examples/bilkent/around/country.js).
+
 ## The ragged outline of a reef, a tel or a butte, by its bearing
 
 `lobedOutline` of `geometry/land/lobed-outline.js` ([Parts](part.md)). The outline of a rise that weather has eaten into: an oval, drawn out along a bearing and lobed by noise, with the heads and the bays of an old reef or a tel. For what asks for a radius by its bearing: `knollRings`, `buildMesaCliff`, `flatHillRows`.

@@ -1,0 +1,166 @@
+/**
+ * All that is built of a real country round a place, in parts that several workers make at once: its relief, the picture of its ground, its quarters, its woods, the lamps along its roads and
+ * the hills on its horizon. The page only ever asks for a part by its name (`createFarCountry`, rendering/towns/far-country.js), so what is told of the country stays with the workers. Worker-safe.
+ *
+ * ```js
+ * const jobs = farCountryJobs(() => ({
+ *   hole: { x0: -600, z0: -600, x1: 600, z1: 600 },
+ *   reach: 12000,
+ *   heightAt: (x, z) => Math.sin(x / 900) * 40,
+ *   covers: { wood: [[[900, 0], [2500, 200], [900, 2400]]] },
+ *   houses: { boxes: [{ x: 900, z: -300, long: 24, deep: 14, turn: 0.4, storeys: 8, look: 'flats' }] },
+ * }));
+ * // in the worker's script they stand among its jobs: `attachWorker({ port: self, jobs: { ...worldJobs(), ...jobs } })`
+ * jobs['far country']({ part: 'houses' }).copies; // one file with one house
+ * ```
+ *
+ * @level place
+ * @need a real country round a place out to the horizon, built beside the page
+ * @module
+ */
+import { midwardSheet } from '../../math/land/drawn-in-picture.js';
+import { planFarWoods } from '../plants/far-woods.js';
+import { buildFarHouses } from './far-houses.js';
+import { planFarTraffic } from './far-traffic.js';
+import { landCoverPicture } from '../land/land-cover-picture.js';
+import { ringLand } from '../land/ring-land.js';
+
+const TIERS = [1050, 3200],
+  SECTORS = 8,
+  NEAR = 900, // metres within which the picture of the ground is about as fine as in its middle
+  MEETS = 620, // metres over which this land's colour goes over into the finer land's
+  DRAWN = 768; // dots of the picture by which the woods know the ground
+
+/**
+ * @typedef {object} FarCountry
+ * @property {{ x0: number, z0: number, x1: number, z1: number }} hole Where the finer land lies, metres. @property {number} reach Metres from its middle to the end of the far land.
+ * @property {(x: number, z: number) => number} heightAt
+ * @property {number} [colour] The finer land's at the hole's edge, `0xrrggbb`.
+ * @property {Record<string, number[][][]>} [covers] @property {object[]} [roads] As `landCoverPicture` takes them; a road with `lamps`, metres from one to the next, is lit by them, and one with `cars`, so many on a kilometre, has traffic.
+ * @property {object} [land] @property {object} [kinds] What lies between the outlines and how each kind looks, where it is not as `OPEN_LAND` and `LAND_COVERS` say.
+ * @property {{ boxes?: object[], outlines?: object[], squares?: object[] }} [houses] As `buildFarHouses` takes them. @property {(x: number, z: number) => boolean} [isFree] Whether a house, a lamp or a tree may stand there; none ever does in the hole.
+ * @property {number[]} [tiers=TIERS] Distances at which one file of houses and trees ends and the next begins: within the first a tree is drawn more finely, and what lies past the last is given up first by a slow device.
+ * @property {{ from: number, slopes: number[] }[]} [crests] The hills behind it all, the nearest first: metres to their line, and its height over the middle as a share of that, all round from the east by the south.
+ * @property {number} [eye=0] The height for which these shares hold, metres. @property {object} [woods] More for `planFarWoods`, and `inside(x, z, kind)`: where in the hole such trees may stand all the same, on open land that one sees and never comes near. @property {number} [seed=0]
+ */
+
+/**
+ * Names the files in which houses and trees are kept: a file is drawn or left out as a whole.
+ *
+ * @param {object} o
+ * @param {FarCountry['hole']} o.hole @param {number[]} [o.tiers=TIERS] As a `FarCountry` has them.
+ * @returns {(x: number, z: number) => string} The file of a place: its ring, the nearest 0, and its eighth of the round, from the east by the south: `0/3`.
+ */
+export function farFiles({ hole, tiers = TIERS }) {
+  const [mx, mz] = [(hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2];
+  return (x, z) => {
+    const sector = Math.floor(((Math.atan2(z - mz, x - mx) / (Math.PI * 2) + 1) % 1) * SECTORS),
+      far = Math.hypot(x - mx, z - mz),
+      tier = tiers.findIndex(end => far < end);
+    return `${tier < 0 ? tiers.length : tier}/${sector}`;
+  };
+}
+
+// The hills on the horizon, each line a wall whose top is the line.
+function crestWalls({ hole, crests = [], eye = 0 }) {
+  const [mx, mz] = [(hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2],
+    positions = [],
+    behind = [],
+    index = [];
+  crests.forEach(({ from, slopes }, k) => {
+    const first = positions.length / 3,
+      count = slopes.length;
+    slopes.forEach((slope, i) => {
+      const a = (i / count) * Math.PI * 2,
+        [x, z] = [mx + Math.cos(a) * from, mz + Math.sin(a) * from];
+      positions.push(x, eye + slope * from, z, x, eye - 0.035 * from, z);
+      behind.push(k, k);
+      const [at, next] = [first + i * 2, first + ((i + 1) % count) * 2];
+      index.push(at, next, at + 1, next, next + 1, at + 1);
+    });
+  });
+  return { positions: Float32Array.from(positions), behind: Float32Array.from(behind), index: Uint16Array.from(index) };
+}
+
+// Lamps on both sides of the roads that have them.
+function lampsAlong({ roads = [], heightAt, isFree }) {
+  const at = [];
+  for (const { lines, width, lamps } of roads)
+    if (lamps)
+      for (const line of lines) {
+        let left = lamps / 2,
+          side = 1;
+        for (let i = 0; i + 1 < line.length; i++) {
+          const [[ax, az], [bx, bz]] = [line[i], line[i + 1]],
+            long = Math.hypot(bx - ax, bz - az) || 1;
+          for (; left < long; left += lamps) {
+            const [x, z] = [
+              ax + ((bx - ax) * left - (bz - az) * side * width * 0.55) / long,
+              az + ((bz - az) * left + (bx - ax) * side * width * 0.55) / long,
+            ];
+            side = -side;
+            if (isFree(x, z)) at.push(x, heightAt(x, z) + 8, z);
+          }
+          left -= long;
+        }
+      }
+  return Float32Array.from(at);
+}
+
+/**
+ * @param {() => FarCountry} told Read once in each worker, when it is first asked for a part.
+ * @returns {Record<string, (input: { part: string, size?: number, from?: number, to?: number }) => object>} The job `far country` for `attachWorker`. Its parts: `land`, the rows
+ *   `from` to `to` of its `picture` of `size` dots, `houses`, `woods`, `lamps`, `traffic` and `crests`.
+ */
+export function farCountryJobs(told) {
+  let country, houses, picture;
+  // of whatever stands in the hole somebody else takes care
+  function readOnce() {
+    const given = told(),
+      { hole, isFree = () => true } = given;
+    return { ...given, isFree: (x, z) => (x < hole.x0 || x > hole.x1 || z < hole.z0 || z > hole.z1) && isFree(x, z) };
+  }
+  const read = () => (country ??= readOnce()),
+    builtHouses = () => {
+      const { houses: of = {}, heightAt, isFree, seed = 0 } = read();
+      return (houses ??= buildFarHouses({ ...of, heightAt, isFree, seed, fileOf: farFiles(read()) }));
+    },
+    pictureOf = (size, stands = []) => {
+      const { reach, hole, heightAt, covers, roads, colour, land, kinds, seed = 0 } = read(),
+        middle = [(hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2],
+        meets = colour === undefined ? undefined : { colour, hole, over: MEETS };
+      if (picture?.size !== size || picture.stands !== stands.length)
+        picture = { size, stands: stands.length, ...landCoverPicture({ sheet: midwardSheet({ size, reach: reach * 1.01, near: NEAR, middle }), heightAt, covers, kinds, land, roads, stands, meets, seed }) }; // prettier-ignore
+      return picture;
+    },
+    parts = {
+      land() {
+        const { hole, reach, heightAt } = read();
+        return { ...ringLand({ hole, reach, heightAt }), sheet: [NEAR, Math.log(1 + (reach * 1.01) / NEAR), (hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2] };
+      }, // prettier-ignore
+      picture: ({ size, from, to }) => ({ dots: pictureOf(size, builtHouses().stands).paint(from, to) }),
+      houses() {
+        const { copies, walls } = builtHouses();
+        houses = { stands: houses.stands }; // the rest leaves this worker
+        return { copies, walls };
+      },
+      woods() {
+        const { heightAt, hole, reach, woods: { inside = () => false, ...woods } = {}, isFree, seed = 0 } = read(),
+          isWithin = (x, z) => x >= hole.x0 && x <= hole.x1 && z >= hole.z0 && z <= hole.z1,
+          { kindAt } = pictureOf(DRAWN),
+          middle = [(hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2],
+          // a viewer comes to the edge of the hole
+          from = Math.min(hole.x1 - hole.x0, hole.z1 - hole.z0) / 2;
+        return {
+          files: planFarWoods({ kindAt, heightAt, from, near: from, to: Math.min(reach, 8000), middle, isFree: (x, z, kind) => (isWithin(x, z) ? inside(x, z, kind) : isFree(x, z)), fileOf: farFiles(read()), seed, ...woods }),
+        };
+      }, // prettier-ignore
+      lamps: () => ({ positions: lampsAlong(read()) }),
+      traffic() {
+        const { roads = [], heightAt, hole, seed } = read();
+        return planFarTraffic({ roads, heightAt, hole, seed });
+      },
+      crests: () => crestWalls(read()),
+    };
+  return { 'far country': input => parts[input.part](input) };
+}

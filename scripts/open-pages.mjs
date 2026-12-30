@@ -29,13 +29,31 @@ const TYPES = {
   },
   ALL_CORES = 'times-square', // the one soonest there: with two workers none would be seen to stay too many
   STANDS_WITHIN = 300000, // milliseconds: a world that is at fault says so at once, a slow one only shares a busy Mac
-  AT_ONCE = 2, // each builds with a third of the computer's cores (tools/few-cores.cjs)
+  AT_ONCE = 2, // are raised, each with a third of the computer's cores (tools/few-cores.cjs),
+  WALKED_AT_ONCE = 3, // while so many that stand are walked through, which takes its time and few cores
   AFTER = 2000, // and as long again for what a world only asks for once it stands
   GOES_WITHIN = 10000, // milliseconds in which a title goes once all of the world stands
   RESTS_WITHIN = 90000, // milliseconds in which it has let go of what it was raised from, on a busy Mac too
   RESTS = 3, // looks in a row that must find nothing more let go
   BARE = 0.03, // of a land's area at most: the cellars under its houses, and corners behind the last of them
   OVER = { share: 1.12, more: 4 }; // how far over its mark a world may be: chance crowds, and what the collector leaves
+
+/** So many places: asked for one, it gives what leaves it again, once one is free. */
+function places(many) {
+  const waiting = [];
+  let free = many;
+  return async () => {
+    if (free) free--;
+    else await new Promise(resolve => waiting.push(resolve));
+    let isIn = true;
+    return () => {
+      if (!isIn) return;
+      isIn = false;
+      if (waiting.length) waiting.shift()();
+      else free++;
+    };
+  };
+}
 
 /** Serves a folder as the public host does: a folder's address gives its page, and what is not there is a 404. */
 function serve(folder) {
@@ -66,8 +84,11 @@ async function heldBy(page) {
   }
 }
 
-/** Opens one world and says what was wrong with it, nothing when the list is empty, and what its time went to until it stood, in milliseconds. */
-async function openWorld(browser, address, hasAll) {
+/**
+ * Opens one world and says what was wrong with it, nothing when the list is empty, and what its time went to until it stood, in milliseconds.
+ * `whileWalked` is given the walk to do: by then the world stands and its place at the raising is another's.
+ */
+async function openWorld(browser, address, hasAll, whileWalked) {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } }),
     faults = new Set();
   // a world whose script stopped will not stand any more: it is not waited for
@@ -108,13 +129,15 @@ async function openWorld(browser, address, hasAll) {
     .then(told => told.jsonValue())
     .catch(() => 'stays');
   if (goes === 'stays') faults.add(`its title stays though all of it stands (${GOES_WITHIN / 1000} s)`);
-  const held = faults.size ? null : await heldBy(page),
-    walked =
+  const held = faults.size ? null : await heldBy(page);
+  return whileWalked(async () => {
+    const walked =
       held &&
       (await page.evaluate(walkByHouse, { pace: 12, rests: 2, within: WALKED_WITHIN }).catch(error => void faults.add(error.message)));
-  if (walked) await lookForGround('after one went about in it');
-  await page.close();
-  return { faults: [...faults], took, held, walked };
+    if (walked) await lookForGround('after one went about in it');
+    await page.close();
+    return { faults: [...faults], took, held, walked };
+  });
 }
 
 const root = path.resolve(import.meta.dirname, '..'),
@@ -133,11 +156,12 @@ try {
   await stagePages(root, site);
   server = await serve(site);
   browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
-  const open = async world => {
+  const open = async (world, whileWalked = walk => walk()) => {
     const { faults, took, held, walked } = await openWorld(
       browser,
       `http://127.0.0.1:${server.address().port}/examples/${world}/`,
       times || world === ALL_CORES,
+      whileWalked,
     );
     const mark = marks[world];
     if (held && isKeeping) marks[world] = held;
@@ -153,10 +177,20 @@ try {
   };
   if (times) for (let i = 0; i < times * worlds.length; i++) await open(worlds[i % worlds.length]);
   else {
-    const waiting = worlds.values();
+    const raising = places(AT_ONCE),
+      walking = places(WALKED_AT_ONCE);
     await Promise.all(
-      Array.from({ length: AT_ONCE }, async () => {
-        for (const world of waiting) await open(world);
+      worlds.map(async world => {
+        const leave = await raising();
+        try {
+          await open(world, async walk => {
+            const done = await walking();
+            leave();
+            return walk().finally(done);
+          });
+        } finally {
+          leave();
+        }
       }),
     );
   }
