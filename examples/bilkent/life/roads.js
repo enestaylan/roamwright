@@ -67,6 +67,7 @@ export const lights = createSignals(avenueSignals);
 /** Whose plates they bear: nearly all of Ankara, a few of Istanbul and Izmir; letters the country's plates have. */
 export const HABITS = {
   cabWord: 'TAKSİ',
+  cabPlate: '06 T ####',
   plates: [
     '06 ??? ##',
     '06 ?? ###',

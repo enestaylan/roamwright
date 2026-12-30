@@ -31,6 +31,7 @@ const spell = word => [...word].map(sign => LETTERS.indexOf(sign)).join(', ');
  * @property {string[]} [plates] What the number plates say, one of them for each copy by its own number, at most nine signs: a country's own order of them. `?` and `#` in it are a letter and a
  *   figure drawn for each: `['06 ??? ##', '06 ?? ###']`; two letters, two figures and three letters unless given.
  * @property {string} [letters] The letters that `?` is one of, where a country leaves some out.
+ * @property {string} [cabPlate] A separate plate pattern for cabs, unless they bear their roof number.
  * @property {string} [cabWord=TAXI] Up to six capitals or figures on the roof, unless the cabs are numbered.
  * @property {boolean} [cabNumbers=false] Whether a cab bears a number of its own, on its roof and wide on its plate.
  * @property {number} [dirt=0] How dirty they are beyond a little dust low down, 0 to 1: 1 for a town where it rains and nobody washes them.
@@ -56,11 +57,12 @@ function signOf(says) {
 
 // What a plate says: one of those there are, by the copy's number, and whatever of it is drawn for each. `from` is where a sign begins, in signs, a space being half of one.
 const PLATE = 9; // signs and spaces a plate has room for
-function plateOf(plates, letters) {
+function plateOf(plates, letters, cabPlate) {
   const own = [...letters.toUpperCase()].map(sign => LETTERS.indexOf(sign));
   if (!own.length || own.includes(-1)) throw new RangeError(`The letters of plates are some of ${LETTERS}, not "${letters}"`);
   // each sign as its letter and where it begins, -1 past the last
-  const cells = plates.flatMap(plate => {
+  const patterns = cabPlate ? [...plates, cabPlate] : plates;
+  const cells = patterns.flatMap(plate => {
     const word = plate.toUpperCase();
     if (word.length > PLATE || [...word].some(sign => sign !== ' ' && !(sign in DRAWN) && !LETTERS.includes(sign)))
       throw new RangeError(
@@ -79,7 +81,7 @@ function plateOf(plates, letters) {
   float x = (at.x - 0.075) / 0.85 * ${PLATE_SIGNS.toFixed(1)}, from = -1.0, which = 0.0, nth = 0.0;
   const vec2 signs[${cells.length}] = vec2[${cells.length}](${cells.map(([sign, at]) => `vec2(${sign.toFixed(1)}, ${at.toFixed(2)})`).join(', ')});
   const float letters[${own.length}] = float[${own.length}](${own.map(letter => letter.toFixed(1)).join(', ')});
-  int own = int(floor(fract(vMore.x) * ${plates.length.toFixed(1)})) * ${PLATE};
+  int own = ${cabPlate ? `hired ? ${plates.length * PLATE} : ` : ''}int(floor(fract(vMore.x) * ${plates.length.toFixed(1)})) * ${PLATE};
   for (int i = 0; i < ${PLATE}; i++) { vec2 one = signs[own + i]; if (one.x > -1.0 || one.x < -1.5) if (x >= one.y && x < one.y + 1.0) { from = one.y; which = one.x; nth = float(i); } }
   if (from < 0.0) return 0.0;
   // what is drawn for each
@@ -109,7 +111,7 @@ function cabSign(word, numbered) {
     return letter(vec2(x - float(i), mark.z), ${numbered ? 'cabNumber(float(i))' : 'float(taxi[i])'});`;
 }
 
-const declarationsOf = ({ says, plates, letters, cabWord, cabNumbers }) => /* glsl */ `
+const declarationsOf = ({ says, plates, letters, cabPlate, cabWord, cabNumbers }) => /* glsl */ `
 ${vehicleFragment}
 ${vehicleRoom}
 uniform float uDirt;
@@ -122,7 +124,7 @@ float braking() { return mod(floor(vState.w + 0.01), 2.0); }
 // a cab's own number: a figure, a letter and two figures
 float cabNumber(float i) { float pick = hash21(vec2(i + 1.0, vMore.x * 613.0)); return i == 1.0 ? 10.0 + floor(pick * 26.0) : 1.0 + floor(pick * 9.0); }
 // a plate's letters
-float plateLetters(vec2 at, bool hired) {${cabNumbers ? CAB_PLATE : ''}${plateOf(plates, letters)}
+float plateLetters(vec2 at, bool hired) {${cabNumbers ? CAB_PLATE : ''}${plateOf(plates, letters, cabNumbers ? null : cabPlate)}
   return letter(vec2(x - from, (at.y - 0.16) / 0.68), which);
 }
 // what a sign says: a taxi's word, or the number of a line and one of three places it goes to
@@ -334,9 +336,9 @@ function placed(shader, uniforms) {
  */
 export function createVehicleMaterial(
   uniforms,
-  { says = null, plates = PLAIN, letters = A_TO_Z, cabWord = 'TAXI', cabNumbers = false, dirt = 0 } = {},
+  { says = null, plates = PLAIN, letters = A_TO_Z, cabPlate, cabWord = 'TAXI', cabNumbers = false, dirt = 0 } = {},
 ) {
-  const declarations = declarationsOf({ says, plates, letters, cabWord, cabNumbers });
+  const declarations = declarationsOf({ says, plates, letters, cabPlate, cabWord, cabNumbers });
   const material = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, shadowSide: THREE.FrontSide });
   material.onBeforeCompile = shader => {
     placed(shader, uniforms);
@@ -350,7 +352,7 @@ export function createVehicleMaterial(
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += glow;')
       .replace('#include <lights_fragment_end>', light);
   };
-  material.customProgramCacheKey = () => `vehicle ${says ?? ''} ${plates} ${letters} ${cabWord} ${cabNumbers}`;
+  material.customProgramCacheKey = () => `vehicle ${says ?? ''} ${plates} ${letters} ${cabPlate ?? ''} ${cabWord} ${cabNumbers}`;
   return material;
 }
 

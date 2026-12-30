@@ -64,7 +64,8 @@ import { GREEN_BIRDS } from './green/life.js';
 import { greenStrewn } from './green/things.js';
 import { campusGround } from './ground.js';
 import { standOdeon } from './odeon/stand.js';
-import { PICKUP } from './extras/pickup.js';
+import { defineCityVehicles } from 'roamwright/geometry/vehicles/vehicle-kinds.js';
+import { CABS, PICKUP } from './extras/pickup.js';
 import { roadSheet } from './outskirts.js';
 import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
@@ -77,6 +78,8 @@ import { buildYards } from './staff-quarter.js';
 import { HARD, SEED, clearOfTrees, isGrown, standingOn } from './standing.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
+
+defineCityVehicles(CABS);
 
 const OPEN_SKY = [1.18, 1.06, 0.93]; // what the light of the sky is multiplied by on walls and paving: no narrow street warms it
 const ground = campusGround(plans),
