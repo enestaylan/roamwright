@@ -954,9 +954,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `roundFood` of `geometry/props/round-food.js`: [its smallest example](geometry-props-m-r.md#a-fruit-an-onion-an-egg-or-a-roll-of-my-own-or-a-ball-of-clay).
 
-## A fume cupboard, a reagent shelf, gas taps, a rack of test tubes, an emergency shower
+## A fume cupboard, a reagent shelf, the legs of a bench with sockets, gas taps, a rack of test tubes, an emergency shower
 
-`serviceShelf` of `geometry/props/lab-parts.js`: [its smallest example](geometry-props-g-l.md#a-fume-cupboard-a-reagent-shelf-gas-taps-a-rack-of-test-tubes-an-emergency-shower).
+`serviceShelf` of `geometry/props/lab-parts.js`: [its smallest example](geometry-props-g-l.md#a-fume-cupboard-a-reagent-shelf-the-legs-of-a-bench-with-sockets-gas-taps-a-rack-of-test-tubes-an-emergency-shower).
 
 ## A further arm that goes as the first two do
 
@@ -1897,6 +1897,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A prayer room or a hall of assembly: a rowed carpet, a niche, steps to speak from
 
 `rowedCarpet` of `geometry/props/devotion-parts.js`: [its smallest example](geometry-props-a-f.md#a-prayer-room-or-a-hall-of-assembly-a-rowed-carpet-a-niche-steps-to-speak-from).
+
+## A pressure regulator, a round inspection window or a chamber with supply lines
+
+`regulator` of `geometry/props/process-parts.js`: [its smallest example](geometry-props-m-r.md#a-pressure-regulator-a-round-inspection-window-or-a-chamber-with-supply-lines).
 
 ## A print shop's machines: etching press, screen printing table, drying rack, plotter, laser cutter
 

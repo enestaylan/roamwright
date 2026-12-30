@@ -21,6 +21,7 @@ import { ATELIER_USES } from './atelier-uses.js';
 import { GATHERING_USES } from './gathering-uses.js';
 import { MALL_USES } from './mall-uses.js';
 import { PREMISES_USES } from './premises-uses.js';
+import { RESEARCH } from './research-uses.js';
 import { WORKPLACES } from './workplace-uses.js';
 
 /**
@@ -69,12 +70,13 @@ const SETTING = [
 ];
 
 /**
- * The engine's uses, those of today from workplace-uses.js, premises-uses.js, gathering-uses.js, atelier-uses.js and mall-uses.js. What does
+ * The engine's uses, those of today from workplace-uses.js, premises-uses.js, gathering-uses.js, atelier-uses.js, mall-uses.js and research-uses.js. What does
  * not fit is left out, so what matters most comes first.
  * @type {Object<string, Placed[]>}
  */
 export const ROOM_USES = {
   ...WORKPLACES,
+  ...RESEARCH,
   ...GATHERING_USES,
   ...ATELIER_USES,
   ...PREMISES_USES,
@@ -219,6 +221,22 @@ function seatsAt({ wide, deep }, seat, { sides = 4, many: most = Infinity, tuck 
   if (sides > 3) row(deep, wide, (u, out) => [-out, u, Math.PI / 2]);
   return places;
 }
+
+/**
+ * A use with some of its things told otherwise, as a laboratory with white tops on its benches.
+ *
+ * ```js
+ * const chemistry = usesTold(ROOM_USES.laboratory, { labIsland: { top: { color: 0xe6e6e2 } }, labBench: { top: { color: 0xe6e6e2 } } });
+ * ```
+ *
+ * @param {string | Placed[]} use One of `ROOM_USES`, or a list like them.
+ * @param {Object<string, object>} told By a thing's name, what each of that name is told beside what the use tells it.
+ * @returns {Placed[]} A new list; the one given is as it was.
+ */
+export const usesTold = (use, told) =>
+  (typeof use === 'string' ? ROOM_USES[use] : use).map(row =>
+    told[row.thing] ? { ...row, told: { ...row.told, ...told[row.thing] } } : row,
+  );
 
 // What was left on a table's top: things at its corners, in the frame of the top, as `furnish` takes them.
 function* leftOn(top, { many, of }, chance) {

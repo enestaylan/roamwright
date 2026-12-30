@@ -491,6 +491,19 @@ import { buildPlough } from 'roamwright/geometry/props/prop-plough.js';
 buildPlough(into, { yoke: { ahead: 3.2, height: 1.25, halfWidth: 1.3 } });
 ```
 
+## A pressure regulator, a round inspection window or a chamber with supply lines
+
+`regulator` of `geometry/props/process-parts.js` ([Parts](part.md)). Fittings for a laboratory or workshop. A regulator stands on the neck of a bottle. A vacuum chamber stands on a cabinet and carries a controller on its top. Its sight glass, with a bolted flange, can be fitted to a tank or door on its own.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { regulator, sightGlass, vacuumChamber } from 'roamwright/geometry/props/process-parts.js';
+
+regulator(new GeometryBuilder(), { reading: 0.8 });
+sightGlass(new GeometryBuilder(), { wide: 0.32, bolts: 12 });
+vacuumChamber(new GeometryBuilder(), { wide: 1, lines: 4 });
+```
+
 ## A print shop's machines: etching press, screen printing table, drying rack, plotter, laser cutter
 
 `etchingPress` of `geometry/props/print-parts.js` ([Parts](part.md)). What prints are pulled with: a press with its great wheel, bed and felts, a table with a screen on hinges, a rack of wire shelves where wet sheets dry, a printer as wide as a drawing, a cutter that works by light under its lid, and the enlarger of a dark room.

@@ -94,6 +94,23 @@ test('a shop of machines has room to walk about each of them, and nothing stands
   }
 });
 
+test('a deeper office keeps every swivel chair facing a desk within reach', () => {
+  for (const deep of [3.6, 5, 7, 9]) {
+    const placed = furnished('office', 6, deep),
+      desks = placed.filter(({ thing }) => thing === 'officeDesk'),
+      chairs = placed.filter(({ thing }) => thing === 'swivelChair');
+    assert.ok(desks.length > 0);
+    assert.equal(chairs.length, desks.length);
+    for (const { x, z, yaw } of chairs) {
+      const reach = [x + 0.45 * Math.sin(yaw), z + 0.45 * Math.cos(yaw)];
+      assert.ok(
+        desks.some(desk => Math.abs(desk.x - reach[0]) < 0.2 && Math.abs(desk.z - reach[1]) < 0.4),
+        `desk in ${deep} m office`,
+      );
+    }
+  }
+});
+
 test('what a desk bears stands on the desk, and not on the drawers under it', () => {
   const placed = furnished('office', 6, 5),
     [desk, phone] = ['officeDesk', 'deskPhone'].map(name => placed.find(({ thing }) => thing === name)),

@@ -16,7 +16,7 @@
  */
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
-import { BEHIND, OVER, standAt, UNDER, within } from './craft.js';
+import { BEHIND, BESIDE, OVER, standAt, UNDER, within } from './craft.js';
 import { metalBench } from './sheet-metal.js';
 import { timber } from './timber.js';
 
@@ -25,6 +25,8 @@ const LAMINATE = 0xc9b591,
   CARD = 0xe9e6da, // the slip of paper that says what is in a drawer
   RUBBER = 0x222326,
   SEAM = 0.004, // metres of dark joint round a drawer or a door
+  BOARD = 0.018, // metres a side or a shelf behind glass is thick
+  SHELF = 0.38, // metres from one shelf behind glass to the next, about
   STUDS = 0.05; // metres from one row of slots in an upright to the next
 
 /**
@@ -63,7 +65,8 @@ export const panelEnds = definePart(
 );
 
 /**
- * A case of sheet steel or coated board with drawers, doors or both, its feet or plinth, handles and label holders. Joints: `top`, `front` and `handles`.
+ * A case of sheet steel or coated board with drawers, doors or both, its feet or plinth, handles and label holders. Joints: `top`, `front` and `handles`, and `boards`:
+ * the floor and the shelves behind glass doors, each with the room over it; none where the doors are not glazed.
  */
 export const steelCase = definePart(
   'steelCase',
@@ -114,10 +117,25 @@ export const steelCase = definePart(
       z = deep / 2,
       tall = high - plinth,
       split = leaves && rows ? plinth + tall * (1 - (drawn || Math.min(0.5, (rows * 0.16) / tall))) : rows ? plinth : high,
+      shown = glazed && leaves > 0 && !under,
+      boards = [],
       handles = [];
     within(into, of, own, builder => {
       const { casing } = metalBench(builder, own, color);
-      casing([-x, plinth, -z], [x, high, z - 0.018], { against: [...(glazed ? BEHIND : []), ...(under ? OVER : [])] });
+      if (shown) {
+        const [inner, back, face] = [x - BOARD, -z + BOARD, z - 0.018],
+          levels = Math.max(1, Math.round((split - plinth) / SHELF)),
+          low = split === high ? split - BOARD : split;
+        casing([-x, low, -z], [x, high, face]);
+        for (const s of [-1, 1])
+          casing([Math.min(s * x, s * inner), plinth, -z], [Math.max(s * x, s * inner), low, face], { against: OVER });
+        casing([-inner, plinth, -z], [inner, low, back], { against: [...OVER, ...BESIDE], tone: 0.82 });
+        for (let i = 0; i < levels; i++) {
+          const y = plinth + (i * (low - plinth)) / levels;
+          casing([-inner, y, back], [inner, y + BOARD, i ? face - 0.03 : face], { against: [...BESIDE, ...BEHIND], tone: 0.92 });
+          boards.push(standAt(own, [0, y + BOARD, (back + face - 0.03) / 2], inner * 2, face - 0.03 - back, { high: (low - plinth) / levels - BOARD })); // prettier-ignore
+        }
+      } else casing([-x, plinth, -z], [x, high, z - 0.018], { against: under ? OVER : [] });
       if (plinth && !castors) casing([-x + 0.02, 0, -z + 0.02], [x - 0.02, plinth, z - 0.05], { tone: 0.45, against: [...OVER, ...UNDER] });
       const { casing: leaf } = metalBench(builder, { ...own, seed: own.seed + 5 }, front ?? color),
         shut = (from, to) =>
@@ -178,6 +196,7 @@ export const steelCase = definePart(
       top: standAt(own, [0, own.high, 0], wide, deep),
       front: standAt(own, [0, 0, z], wide, deep),
       handles: handles.map(([hx, hy, hz]) => standAt(own, [hx, hy, hz])),
+      boards,
     };
   },
 );
@@ -196,6 +215,7 @@ function backToBack(into, own) {
     top: standAt(own, [0, own.high, 0], own.wide, own.deep),
     front: made[0].front,
     handles: made.flatMap(({ handles }) => handles),
+    boards: made.flatMap(({ boards }) => boards),
   };
 }
 

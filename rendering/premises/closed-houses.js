@@ -21,11 +21,55 @@
  * @module
  */
 import * as THREE from 'three';
+import { readBuilding } from '../../geometry/premises/building-plan.js';
+import { placePrism } from '../../geometry/premises/building-solids.js';
 import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { CLOSED_CELL, closedSquares } from '../../geometry/premises/closed-squares.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { createPrismField } from '../../motion/solids/prism-field.js';
+import { drawAround } from './drawn-around.js';
 import { cityMesh } from '../towns/city-mesh.js';
+
+// Doors and glass stay in the wall batch. Only the fittings around the building need to come and go.
+function detailOf(plan, group, kit, spaces, list) {
+  const radius = Math.max(...plan.outline.map(([x, z]) => Math.hypot(x, z))),
+    [x, z] = plan.at;
+  let removals = null;
+  async function raise(own) {
+    const yieldFrame = kit.turns.join();
+    await yieldFrame();
+    if (own !== removals) return;
+    const building = readBuilding(plan),
+      place = placePrism(building),
+      matrix = new THREE.Matrix4().makeRotationY(building.turn).setPosition(x, building.y, z),
+      beside = drawAround({ building, around: plan.around, kit, matrix, list, yieldFrame }),
+      hold = solids => {
+        if (!spaces || !solids.length || own !== removals) return;
+        const field = createPrismField(solids.map(place));
+        own.push(spaces.addOverhead(field), spaces.solids.add(field));
+      };
+    group.add(beside.group);
+    own.push(beside.dispose);
+    hold(beside.solids);
+    await beside.stands(hold);
+  }
+  function remove() {
+    if (removals) for (const undo of removals) undo();
+    removals = null;
+  }
+  return {
+    remove,
+    update(eye, reach) {
+      const distance = Math.hypot(eye.x - x, eye.z - z) - radius;
+      if (!removals && distance < reach) {
+        removals = [];
+        return raise(removals);
+      }
+      // A visitor going back and forth on the edge should keep the same fittings.
+      if (removals && distance > reach * 1.25) remove();
+    },
+  };
+}
 
 const FINE_SEEN = 110; // metres past a square of houses to which the bars of its windows and railings are drawn
 
@@ -34,19 +78,24 @@ const FINE_SEEN = 110; // metres past a square of houses to which the bars of it
  *
  * @param {object} o
  * @param {object[]} o.plans Each as `readBuilding` takes it, with a door to the open, which stays shut.
- * @param {ReturnType<import('./walk-in-kit.js').createWalkInKit>} o.kit Of it are `outside` and `painted` taken.
+ * @param {ReturnType<import('./walk-in-kit.js').createWalkInKit>} o.kit Gives the walls and painted rooms, and the materials of what stands `around` a house.
+ * @param {number} [o.reach=160] Metres from the bounds of a plan with `around` at which its fittings are built. They are let go a quarter farther off.
+ * @param {object} [o.list] The world's own kinds of things for `drawAround`.
  * @param {THREE.Object3D} o.parent
  * @param {ReturnType<import('../../motion/solids/spaces.js').createSpaces>} [o.spaces] The walker's, to be told their walls and roofs.
  * @param {number} [o.cell=160] The side of the squares whose houses are one mesh, metres.
  * @param {ReturnType<import('../../geometry/premises/closed-squares.js').beginClosedHouses>} [o.begun] What the page's workers have begun to build of the same plans, in the same squares: the
  *   page then builds only what none of them could. All is made here, at once, unless given.
- * @returns {{ group: THREE.Group, houses: { name: string, points: number[][], y0: number, y1: number }[], ready: Promise<void>, dispose: () => void }} `houses` as `addHouses` takes them, their
- *   outlines in the world; `ready` once all stand.
+ * @returns {{ group: THREE.Group, houses: { name: string, points: number[][], y0: number, y1: number }[], ready: Promise<void>, update: (camera: THREE.Camera, scale?: number) => void, settled: () => Promise<void>, dispose: () => void }} `houses` as `addHouses` takes them, their
+ *   outlines in the world; `ready` once the shells stand. Call `update(camera, level.reach)` each frame. Infinity keeps every fitting. Await `settled()` for a still.
  */
-export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CLOSED_CELL, begun = null }) {
+export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CLOSED_CELL, begun = null, reach = 160, list }) {
   const group = new THREE.Group(),
     houses = [],
     held = [],
+    details = plans.filter(plan => plan.around).map(plan => detailOf(plan, group, kit, spaces, list)),
+    eye = new THREE.Vector3(),
+    pending = new Set(),
     takeAway = [];
   let isGone = false;
   parent.add(group);
@@ -96,8 +145,24 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CL
   else stand(closedSquares(plans, { cell }));
   return {
     ...{ group, houses, ready },
+    update(camera, scale = kit.whole ? Infinity : 1) {
+      if (isGone || !details.length) return;
+      eye.setFromMatrixPosition(camera.matrixWorld);
+      for (let i = 0; i < details.length; i++) {
+        const work = details[i].update(eye, reach * scale);
+        if (work) {
+          const done = work.finally(() => pending.delete(done));
+          pending.add(done);
+        }
+      }
+    },
+    async settled() {
+      await ready;
+      await Promise.all(pending);
+    },
     dispose() {
       isGone = true;
+      for (const detail of details) detail.remove();
       for (const undo of takeAway) undo?.();
       for (const geometry of held) geometry.dispose();
       group.removeFromParent();
