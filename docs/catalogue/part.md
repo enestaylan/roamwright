@@ -3658,6 +3658,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `leafClump` of `geometry/props/leaf-parts.js`: [its smallest example](geometry-props-g-l.md#leaves-on-a-tree-or-a-shrub-of-my-own-a-dry-palm-frond-on-the-ground).
 
+## Ledges of exposed stone or a spill of scree beside a street
+
+`buildRockOutcrop` of `geometry/towns/rock-outcrop.js`: [its smallest example](geometry-towns-m-r.md#ledges-of-exposed-stone-or-a-spill-of-scree-beside-a-street).
+
 ## Left and right not to be mixed up when a body is mirrored or turned
 
 `armOn` of `motion/bodies/body-side.js`: [its smallest example](motion-bodies.md#left-and-right-not-to-be-mixed-up-when-a-body-is-mirrored-or-turned).

@@ -880,6 +880,20 @@ const lanterns = planPoleLanterns({ line: [[0, 0], [80, 0]], every: 20, back: 2,
 
 **Gives back:** Where each flame is, `up` over the ground, and the way its arm reaches. **Costs:** some 200 triangles a lantern **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
+## Ledges of exposed stone or a spill of scree beside a street
+
+`buildRockOutcrop` of `geometry/towns/rock-outcrop.js` ([Parts](part.md)). Broken rock showing through a bank. Lay each seam in the same worker and distance cells as the walls of a quarter.
+
+```js
+import { buildRockOutcrop } from 'roamwright/geometry/towns/rock-outcrop.js';
+const { walls, solids } = buildRockOutcrop({
+  heightAt: x => x / 3,
+  seams: [{ line: [[0, 0], [2, 5]], size: [0.3, 1.6], count: 24 }],
+});
+```
+
+**Gives back:** Near and distant parts for buildQuarterGrounds and the stones that bar the way. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js).
+
 ## Old graves in the open: leaning headstones, sunken mounds, cairns
 
 `openGraves` of `geometry/towns/open-graves.js` ([Groups and places](place.md)). A burial ground without a wall: graves scattered over a field or a slope as they were dug, near one another and none in another, all lying the same way, the old ones sunk and leaning, some without a stone any more. Its stones are told by weight, so that it is a churchyard, a field of the dead before a town of long ago, or a few cairns on a hill. `onGround` as all parts: each grave stands on the ground under it. A walled one, in rows, is `createTownCemetery`.
