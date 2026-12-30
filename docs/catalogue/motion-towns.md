@@ -625,9 +625,11 @@ const [{ x, z, yaw }] = home.bodies;
 
 ```js
 import { ringOf } from 'roamwright/motion/towns/place-spots.js';
+import { counterBlocks, spaceStays } from 'roamwright/motion/towns/standing-room.js';
 const ways = [{ line: [[0, 0], [10, 0]], width: 3 }];
 const stays = [ringOf({ x: 4, z: 0, rest: 'talk', count: 2, wide: 0.55 })];
-const [court] = spaceStays([{ ways, stays, heightAt: () => 0 }], { reserved: [{ x: 4, z: 1 }] });
+const posts = [{ spots: [[4, 0.4, 0]] }];
+const [court] = spaceStays([{ ways, stays, blocks: counterBlocks(posts), heightAt: () => 0 }], { reserved: [{ x: 4, z: 1 }] });
 ```
 
 **Gives back:** Districts in the same order. No input is changed. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/life/people.js](../../examples/bilkent/life/people.js).

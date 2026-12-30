@@ -34,6 +34,7 @@ import { keptBefore } from '../motion/towns/kept-free.js';
 import { queueSpots } from '../motion/towns/place-settling.js';
 import { STANDING } from '../motion/towns/seat-measures.js';
 import { createPlacePeople, PLACE_PEOPLE } from '../motion/towns/place-people.js';
+import { freeBefore } from '../rendering/world/open-ground.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 import { bodiesOfFaces } from '../tools/one-plane.mjs';
 
@@ -358,6 +359,38 @@ test('a visitor waiting at Young TEMA leaves room for both speakers and the stew
     const gap = Math.hypot(x - visitor.x, z - visitor.z);
     assert.ok(gap >= 1.2, `only ${gap.toFixed(2)} m to the waiting visitor`);
   }
+});
+
+test('walkers diverted around the opening view pass the staffed counters without crossing anyone there', t => {
+  const { parts } = outside(),
+    counters = EXTRA_ROWS.filter(row => row.kind === 'clubStand' || row.kind === 'cart'),
+    keepers = EXTRA_POSTS.filter(post => post.rest !== 'sit').flatMap(post => post.spots),
+    byCounter = (x, z) => counters.some(row => Math.hypot(x - row.x, z - row.z) < 3),
+    square = parts.find(part => part.stays.some(stay => stay.spots.some(p => byCounter(p.x, p.z))));
+  let closest = Infinity,
+    near = 0;
+  for (const hour of [10, 17.5]) {
+    const free = freeBefore({ views }, { start: {} }),
+      people = createPlacePeople({ ...square, hour, free });
+    free.begin();
+    for (let i = 0; i < 120; i++) {
+      people.update(0.1, hour);
+      free.pass(0.1);
+      const waiting = people.figures.filter(f => f.out === 1 && !f.speed && f.role === 'wait' && byCounter(f.ax, f.az));
+      for (const f of people.figures) {
+        if (f.out !== 1 || f.speed < 0.1) continue;
+        for (const [x, z] of keepers) {
+          const gap = Math.hypot(f.ax - x, f.az - z);
+          if (gap < 6) near++;
+          closest = Math.min(closest, gap);
+        }
+        for (const other of waiting) if (other.kin !== f.kin) closest = Math.min(closest, Math.hypot(f.ax - other.ax, f.az - other.az));
+      }
+    }
+  }
+  t.diagnostic(`Closest pass at the counters: ${closest.toFixed(2)} m in ${near} nearby observations`);
+  assert.ok(near > 0);
+  assert.ok(closest >= 0.46, `only ${closest.toFixed(2)} m to a keeper or waiting visitor`);
 });
 
 test('nobody walks through one of them on the way to a seat, a door or a cart', () => {

@@ -3,9 +3,11 @@
  *
  * ```js
  * import { ringOf } from 'roamwright/motion/towns/place-spots.js';
+ * import { counterBlocks, spaceStays } from 'roamwright/motion/towns/standing-room.js';
  * const ways = [{ line: [[0, 0], [10, 0]], width: 3 }];
  * const stays = [ringOf({ x: 4, z: 0, rest: 'talk', count: 2, wide: 0.55 })];
- * const [court] = spaceStays([{ ways, stays, heightAt: () => 0 }], { reserved: [{ x: 4, z: 1 }] });
+ * const posts = [{ spots: [[4, 0.4, 0]] }];
+ * const [court] = spaceStays([{ ways, stays, blocks: counterBlocks(posts), heightAt: () => 0 }], { reserved: [{ x: 4, z: 1 }] });
  * ```
  *
  * @level part
@@ -119,6 +121,21 @@ export function spaceStays(parts, { reserved = [], apart = 1.2, reach = 3, clear
       return faceCompany(placed);
     });
     return { ...part, stays };
+  });
+}
+
+/**
+ * Add standing room at fixed counters to the obstacles of a walk. A detour around a protected view
+ * can leave the usual aisle. Chairs already have a footprint and a travelling worker has no fixed station.
+ * @param {object[]} posts As for createPosts.
+ * @param {number} [radius=0.68] Metres from the worker's centre, including room for a passing shoulder.
+ * @returns {{ x: number, z: number, r: number }[]} For the district's blocks.
+ */
+export function counterBlocks(posts, radius = 0.68) {
+  return posts.flatMap(({ spots, rest }) => {
+    if (spots.length !== 1 || rest === 'sit') return [];
+    const [[x, z]] = spots;
+    return [{ x, z, r: radius }];
   });
 }
 

@@ -11,7 +11,7 @@ import { solidsAround } from 'roamwright/geometry/premises/around-house.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { wayGround } from 'roamwright/math/plane/polygon-cut.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
-import { besideWays, spaceStays } from 'roamwright/motion/towns/standing-room.js';
+import { besideWays, counterBlocks, spaceStays } from 'roamwright/motion/towns/standing-room.js';
 import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
 import { blocksOf, heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js';
 import { joinWays, ledToStreets, waysApart } from 'roamwright/motion/towns/foot-net.js';
@@ -399,7 +399,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       ...company,
       { x: eyeX - 0.6, z: eyeZ + 2, r: 4.4 }, // before the eye of whoever comes in
     ],
-    bars = [...TABLES, ...barriers(flights, groundAt), ...SHELTER_BENCH],
+    bars = [...TABLES, ...barriers(flights, groundAt), ...SHELTER_BENCH, ...counterBlocks(EXTRA_POSTS)],
     stands = new PointBuckets(standing, 4, ({ r }) => r),
     [boarding, alighting] = shuttle.doors;
   const parts = PARTS.map(({ name, within, count, rings, crowded, lawns = [], wears, who, dogs, day, doors: ofHouses = [] }, i) => {
