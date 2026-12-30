@@ -200,6 +200,22 @@ test('what cannot be made ready is said, and the world given back', async () => 
   assert.equal(lost.playback.preparing, null);
 });
 
+test('a scene whose putting away fails still gives the visitor back the world, and says what failed', async t => {
+  const said = t.mock.method(console, 'error', nothing),
+    broken = () => {
+      throw new Error('its points are gone');
+    },
+    w = world({ stage: { stage: nothing, clear: broken, rememberOpening: nothing } });
+  w.start(scene('yard'));
+  await settled();
+  w.end();
+  await settled();
+  assert.equal(w.page.mode, 'play');
+  assert.equal(w.playback.ev, null);
+  assert.ok(w.names().includes('ended: true'));
+  assert.match(said.mock.calls[0].arguments[1].message, /points are gone/);
+});
+
 test('a scene ends when the visitor goes elsewhere, and is not returned from', async () => {
   const w = world();
   w.start(scene('yard'));
