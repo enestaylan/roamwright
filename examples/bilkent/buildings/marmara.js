@@ -4,15 +4,13 @@
  *
  * @module
  */
+import { BOARDS, GLASS_WALL, LEAF, southGallery, southHall, southStair } from '../marmara-south.js';
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 
 const TRAVERTINE = 0x958f79,
   PURPLE = { cloth: 0x4b2a63, figures: [], border: 0.02 },
   WALNUT = 0x80533a,
-  BEECH = 0xb98d5e,
-  STEEL = 0x8f969a,
-  LEAF = { color: 0x7e868a, panes: true },
-  GLASS_WALL = { wide: 5, high: 6.6, across: 4, up: [2.4, 2.1, 2.1], frame: STEEL, coat: 0x36464e, doors: [0.125, 0.375, 0.625, 0.875] };
+  BEECH = 0xb98d5e;
 
 /** The glass door from the lower hall to the terrace, in the plan's frame. */
 export const TERRACE_DOOR = [21.7, -13.9];
@@ -57,8 +55,7 @@ const UPPER_ROOM = [
   { thing: 'sortingBins', against: 'front', along: 0.9, off: 0.05 },
 ];
 
-const BOARDS = { surface: 'wood', colour: 0xdcae78 }, // over the upper room and both gates
-  STRIPES = { colour: 0x8b8984, wide: [0.9, 0.45], along: 'x' }, // two greys of stone
+const STRIPES = { colour: 0x8b8984, wide: [0.9, 0.45], along: 'x' }, // two greys of stone
   WORN = { dado: { high: 1.15, surface: 'wood', colour: 0xa9794c, wear: 0.5 } }, // where chairs and trolleys rub the walls
   TILED = { surface: 'tile', colour: 0xefe9da, wear: 0.3, dado: null },
   KITCHEN_FLOOR = { surface: 'tile', colour: 0xa9a499, wear: 0.6, stripes: null };
@@ -422,27 +419,7 @@ export default {
                 wall: TILED,
                 things: LINE_WALLS,
               },
-              {
-                name: 'southHall',
-                doors: [
-                  { at: [0, 0], glazed: GLASS_WALL, wide: 1.15, high: 2.3, leaves: 2, look: LEAF, name: 'main' },
-                  { to: 'lowerHall', wide: 2.4, high: 2.6, kind: 'open' },
-                ],
-                things: [
-                  hung('noticeBoard', 1.1, [[7.86, -4.6, WEST]], { wide: 3, heading: 0x1f3358 }),
-                  hung('menuBoard', 1.5, [[7.86, 5.4, WEST]]),
-                  hung('doormat', 0, [[1.5, -0.9, -1.007]], { wide: 5, deep: 1.8 }),
-                  hung('pottedPlant', 0, [
-                    [-0.4, -6.9, 0.3],
-                    [2.7, 1.9, 2],
-                  ]),
-                  hung('sortingBins', 0, [[5.9, -7.45, 0]]),
-                  hung('paddedBench', 0, [[2.9, -7.4, 0]], { wide: 2 }),
-                  hung('extinguisher', 0.85, [[7.86, -2, WEST]]),
-                  hung('framedPicture', 1.3, [[7.86, 7.4, WEST]], { wide: 1.1, high: 0.8 }),
-                ],
-                columns: { at: [[4.5, 0.25]], round: true, wide: 0.6, surface: 'paint', colour: 0x1f3358 },
-              },
+              southHall,
             ],
           },
           {
@@ -485,6 +462,7 @@ export default {
         ],
       },
       stairs: [
+        southStair,
         { area: [2, -37.6, 5, -33.1], up: '-z', turns: 1, wide: 1.3 },
         { area: [17.4, -28.75, 20.6, -23.15], up: '-z', turns: 1, wide: 1.5 },
       ],
@@ -518,7 +496,7 @@ export default {
                 wall: TILED,
                 things: LINE_WALLS,
               },
-              { name: 'southVoid', over: 'southHall', ceiling: BOARDS, sides: { upperRoom: 'open' } },
+              southGallery,
             ],
           },
           {
@@ -899,6 +877,7 @@ export const known = [
   'pale sheet roof in one low fold with seven roof lights and four dormers, eave 1.5 m out over grey boards (satellite 2026, photograph 2022)',
   'two glass walls 5 x 7 m on the west with four double steel leaves each: the south one level on dark slate, the north one up five dark steps that narrow',
   'the dark blue round column',
+  'return stair beside the south door (Bütüner ground and upper floor plans)',
   'a terrace over the valley, 7 x 31 m, slate, rail of glass, cream parasols of 3 m, dark cane chairs, two flat white roofs along the wall (satellite 2026, photograph 2021)',
   'a cash machine in the west wall (street view 2014)',
   'upper room 50 x 14 m along the east: boards with roof lights, ring lamps of shavings 1.6 m, striped grey stone, long tables with turned legs, black and red chairs, dark bench, glass wall with red braces, servery on the west behind a low wall, stair well at the window',
@@ -909,6 +888,7 @@ export const guessed = [
   'the lower hall under the upper room, with a serving line of its own',
   'the kitchen, stores, staff room and delivery door in a storey under it, open to the east where the land falls',
   'the service stair',
+  'the turn of the south stair, its dimensions and its stone and glass after the dining room',
   'the scullery beside the kitchen',
   'the steps from the slate up to the footpath',
   'what carries the terrace, the yard before the delivery door',
