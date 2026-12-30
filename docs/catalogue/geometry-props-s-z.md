@@ -485,13 +485,13 @@ buildTool(into, 'corsairBlade');
 
 ## A screen, a keyboard, a laptop, a telephone, a projector and its sheet, for an office, a school, a shop or a control room
 
-`flatScreen` of `geometry/props/screen-parts.js` ([Parts](part.md)). Screens and what is typed on: a flat screen on a foot, on a wall or on an arm, a keyboard, a mouse, a computer that opens, its case, a telephone, a projector under a ceiling and the sheet it throws its picture on. A lit screen shows a page, lines of code, a chart or a picture of plain blocks, which no two have alike; it glows by itself, and lights nothing.
+`flatScreen` of `geometry/props/screen-parts.js` ([Parts](part.md)). Screens and what is typed on: a flat screen on a foot, on a wall or on an arm, a keyboard, a mouse, a computer that opens, its case, a telephone, a projector under a ceiling and the sheet it throws its picture on. A lit screen shows a page, code, a chart, a picture, a receipt or a menu of tiles. It glows by itself and lights nothing.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { flatScreen } from 'roamwright/geometry/props/screen-parts.js';
 
-flatScreen(new GeometryBuilder(), { wide: 1.4, high: 0.8, foot: 'wall', shows: 'chart', seed: 4 }); // on a wall, its middle at the joint
+flatScreen(new GeometryBuilder(), { wide: 1.4, high: 0.8, foot: 'wall', shows: 'menu', seed: 4 }); // on a wall, its middle at the joint
 ```
 
 ## A shield, to lean, lie or hang by itself
