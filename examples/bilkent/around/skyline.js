@@ -43,6 +43,7 @@ const SKYLINE = [
   },
   {
     name: 'Söğütözü',
+    radius: 450,
     eye: [286, 104, -418],
     fov: 28,
     sight: [3936, -12, -4851],
@@ -59,6 +60,7 @@ const SKYLINE = [
   },
   {
     name: 'Çayyolu',
+    radius: 380,
     eye: [-193, 92, 255],
     fov: 33,
     sight: [-5582, -112, -1359],
@@ -67,6 +69,7 @@ const SKYLINE = [
   },
   {
     name: 'Ümitköy',
+    radius: 380,
     eye: [-288, 98, -405],
     fov: 36,
     sight: [-3969, -78, -2711],
@@ -74,6 +77,9 @@ const SKYLINE = [
     text: 'The blocks of Ümitköy stand south of Eskişehir Road. From the western edge of the university the highway runs across the view, with higher buildings marking the route into the city.',
   },
 ];
+
+/** In the distant quarters it takes several blocks together to make the roof line. */
+export const QUARTERS = SKYLINE.filter(row => row.radius).map(({ sight: [x, , z], radius }) => ({ x, z, radius }));
 
 /** Names on the skyline. Only the lookout over the campus has an address. */
 export const SIGHTS = SKYLINE.map(({ name, called, eye: [x, , z], sight, desc }) => ({

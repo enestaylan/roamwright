@@ -38,7 +38,7 @@ const TIERS = [1050, 3200],
  * @property {number} [colour] The finer land's at the hole's edge, `0xrrggbb`.
  * @property {Record<string, number[][][]>} [covers] @property {object[]} [roads] As `landCoverPicture` takes them; a road with `lamps`, metres from one to the next, is lit by them, and one with `cars`, so many on a kilometre, has traffic.
  * @property {object} [land] @property {object} [kinds] What lies between the outlines and how each kind looks, where it is not as `OPEN_LAND` and `LAND_COVERS` say.
- * @property {{ boxes?: object[], outlines?: object[], squares?: object[] }} [houses] As `buildFarHouses` takes them. @property {(x: number, z: number) => boolean} [isFree] Whether a house, a lamp or a tree may stand there; none ever does in the hole.
+ * @property {Partial<Parameters<typeof buildFarHouses>[0]>} [houses] As `buildFarHouses` takes them. @property {(x: number, z: number) => boolean} [isFree] Whether a house, a lamp or a tree may stand there; none ever does in the hole.
  * @property {number[]} [tiers=TIERS] Distances at which one file of houses and trees ends and the next begins: within the first a tree is drawn more finely, and what lies past the last is given up first by a slow device.
  * @property {{ from: number, slopes: number[] }[]} [crests] The hills behind it all, the nearest first: metres to their line, and its height over the middle as a share of that, all round from the east by the south.
  * @property {number} [eye=0] The height for which these shares hold, metres. @property {object} [woods] More for `planFarWoods`, and `inside(x, z, kind)`: where in the hole such trees may stand all the same, on open land that one sees and never comes near. @property {number} [seed=0]

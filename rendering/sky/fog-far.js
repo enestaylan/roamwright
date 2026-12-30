@@ -11,7 +11,24 @@
  * @module
  */
 
-import { clamp } from '../../math/numbers/scalar.js';
+import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
+import { CLIP_FADE } from './height-haze.js';
+
+const DRIFT = 15, // metres round a lookout, including the swing of the camera
+  RELEASE = 100; // back to the usual reach this far away
+
+// Keep the summit on the clear side of the fade throughout the drift. Weather still veils it as usual.
+function lookoutFar(eye, lookouts, normal, step, baseFar) {
+  let reach = normal;
+  for (const point of lookouts) {
+    const squared = (point.x - eye.x) ** 2 + (point.y - eye.y) ** 2 + (point.z - eye.z) ** 2;
+    if (squared >= RELEASE * RELEASE) continue;
+    const clear = Math.min(baseFar, (point.distance + DRIFT) / CLIP_FADE[0]),
+      far = lerp(normal, clear, sstep(RELEASE, DRIFT, Math.sqrt(squared)));
+    if (far > reach) reach = Math.min(baseFar, Math.ceil(far / step) * step);
+  }
+  return reach;
+}
 
 /**
  * Keep a compact landscape visible from above. Preserve the local fog through the first 12 metres,
@@ -37,7 +54,7 @@ export function flightFogDensity(density, height) {
  * @param {import('three').PerspectiveCamera} camera Active scene camera.
  * @returns {{
  *   set: (cfg: { extinction?: number, min?: number, max?: number, step?: number, heightScale?: number } | null) => void,
- *   update: (space: { flyable?: boolean, waterLevel?: number }, fog: { density?: number } | null) => void,
+ *   update: (space: { flyable?: boolean, waterLevel?: number, lookouts?: { x: number, y: number, z: number, distance: number }[] }, fog: { density?: number } | null, day?: number) => void,
  *   clip: () => number
  * }}
  */
@@ -76,7 +93,8 @@ export function createFogFarClipper(camera) {
     const nightCap = cfg.nightMax && day < 0.05 && overGround < 40 ? cfg.nightMax : maxFar;
     const minFar = cfg.groundMin && overGround < 35 ? cfg.groundMin : (cfg.min ?? 1800);
     const cap = Math.min(maxFar, nightCap);
-    const targetFar = clamp(Math.round(raw / step) * step, Math.min(minFar, cap), cap);
+    const normal = clamp(Math.round(raw / step) * step, Math.min(minFar, cap), cap);
+    const targetFar = space.lookouts?.length ? lookoutFar(camera.position, space.lookouts, normal, step, baseFar) : normal;
     if (camera.far !== targetFar) {
       camera.far = targetFar;
       camera.updateProjectionMatrix();
