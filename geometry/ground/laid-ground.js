@@ -251,7 +251,11 @@ export function layGround({
       cuts = (area.holes ?? []).map(hole => cleanOutline(hole));
     lines.set(area, [
       ...(sides
-        ? sides.map((line, i) => ({ line, closed: false, side: i ? 'left' : 'right' }))
+        ? [
+            ...sides.map((line, i) => ({ line, closed: false, side: i ? 'left' : 'right' })),
+            // Across its two ends no stone lies, but where it stops over or under what goes on there, a step does: else one sees the sky between them.
+            ...sides.map((line, i) => ({ line: [line.at(-1), sides[1 - i][0]], closed: false, isEnd: true })),
+          ]
         : [{ line: cleanOutline(area.points), closed: true }]),
       ...cuts.map(hole => ({ line: [...hole].reverse(), closed: true })),
     ]);
@@ -326,8 +330,8 @@ export function layGround({
   for (const area of edged) {
     const own = [];
     partsOf.set(area, own);
-    for (const { line, closed, side } of lines.get(area)) {
-      const edge = side && area.edge?.side && side !== area.edge.side ? null : area.edge,
+    for (const { line, closed, side, isEnd } of lines.get(area)) {
+      const edge = isEnd || (side && area.edge?.side && side !== area.edge.side) ? null : area.edge,
         many = closed ? line.length : line.length - 1,
         spare = (edge?.width ?? 0.15) + 0.1;
       for (let first = 0, end; first < many; first = end) {
