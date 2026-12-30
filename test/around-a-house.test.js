@@ -374,3 +374,57 @@ test('an apron can carry the pattern of the square through a turned doorway', ()
   assert.equal(area.y, 3.2);
   assert.ok(Math.abs(area.points[2][0] - 2) < 1e-6 && Math.abs(area.points[2][1] + 3) < 1e-6);
 });
+
+test('a weighted parasol has four separate stones, with a turned obstacle only up to their top', () => {
+  const angle = 0.4,
+    width = 0.84,
+    floor = 1.6,
+    { solids, build } = layAround(
+      { outline: [] },
+      {
+        parasols: [{ places: [[2, 3, angle]], y: floor, ballast: width, ballastColour: 0xff0000, pole: 'metal' }],
+      },
+    ),
+    faces = new CityFaces();
+  build(faces);
+  const { position, kind, paint } = faces.parts(),
+    [pole, foot] = solids;
+  assert.ok(pole.y1 > floor + 2 && foot.y0 === floor && foot.y1 < floor + 0.2);
+  const corners = new Set();
+  let top = 0;
+  for (let i = 0; i < position.length; i += 3) {
+    const [x, y, z] = position.subarray(i, i + 3);
+    if (y > floor + 0.2) continue;
+    const u = (x - 2) * Math.cos(angle) - (z - 3) * Math.sin(angle),
+      v = (x - 2) * Math.sin(angle) + (z - 3) * Math.cos(angle);
+    assert.ok(Math.max(Math.abs(u), Math.abs(v)) <= width / 2 + 1e-5);
+    if (Math.min(Math.abs(u), Math.abs(v)) > width / 2 - 1e-5) assert.ok(foot.points.some(([a, b]) => Math.hypot(x - a, z - b) < 1e-5));
+    if (kind[(i / 3) * 4] % SURFACES !== SURFACE.concrete) continue;
+    assert.ok(paint[(i / 3) * 4] > paint[(i / 3) * 4 + 1]);
+    assert.ok(Math.hypot(u, v) > 0.05);
+    corners.add([Math.sign(u), Math.sign(v)].join());
+    top = Math.max(top, y);
+  }
+  assert.equal(corners.size, 4);
+  assert.ok(Math.abs(top - foot.y1) < 1e-5);
+});
+
+test('thin canvas takes daylight on both sides and the hem drops between its ribs', () => {
+  const faces = new CityFaces();
+  layAround({ outline: [] }, { parasols: [{ places: [[0, 0]], height: 2.4, sides: 4, translucent: true, sag: 0.08, hem: 0.2 }] }).build(
+    faces,
+  );
+  const { position, normal, kind } = faces.parts();
+  let min = Infinity,
+    lining = 0;
+  for (let i = 0; i < kind.length; i += 4) {
+    if (kind[i] % SURFACES !== SURFACE.cloth) continue;
+    const y = position[(i / 4) * 3 + 1];
+    min = Math.min(y, min);
+    if (y > 2.41) {
+      assert.ok(normal[i + 1] > 0);
+      lining++;
+    }
+  }
+  assert.ok(lining && Math.abs(min - 2.12) < 1e-5);
+});
