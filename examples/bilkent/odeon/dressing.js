@@ -125,7 +125,7 @@ export const SWALLOWS = [
   { count: 7, x: AT.x + 40, y: AT.y + 10, z: AT.z - 32, wide: 22, deep: 6 },
 ];
 
-const home = ([x, z, yaw, rest, seconds]) => ({ x: x + AT.x, z: z + AT.z, yaw, rest, seconds });
+const home = ([x, z, yaw, rest, seconds]) => ({ x: x + AT.x, y: AT.y + plaza, z: z + AT.z, yaw, rest, seconds });
 /** Its cats: one that sleeps by a planter and goes to the steps, one about the end of the front. */
 export const CATS = [
   { kind: 'cat', coat: 0x4a4038, places: [[43.7, 26.2, 4.4, 'lie', 220], [41.6, 23.6, 5.2, 'sit', 70]].map(home) },

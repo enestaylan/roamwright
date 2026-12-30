@@ -71,7 +71,7 @@ function standChairs(seats, { near, far }, group, frameMaterial) {
 
 // Its flags, which wave from however far they are seen, and its swallows, which hunt by day over the forecourt. @returns {(now: number) => void} Once a frame.
 function stir({ group, camera, kit }) {
-  const flying = createFrontFlags(flags(), { uniforms: kit.uniforms, wind: [2.4, 1.1] }),
+  const flying = createFrontFlags(flags(), { uniforms: kit.uniforms, wind: [4.4, 2] }),
     random = mulberry32(83),
     flocks = SWALLOWS.map(({ count }) => createBirdFlock({ kind: 'swallow', count, lens: camera, random, showNear: NEAR.swallows }));
   flying.mesh.castShadow = false;
