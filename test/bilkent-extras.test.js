@@ -22,7 +22,6 @@ import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { createPlaneFinder } from '../geometry/meshes/one-plane.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
-import { planClubStand } from '../geometry/towns/club-stand.js';
 import { boxesOf, roundPlacesOf } from '../geometry/towns/fitting-room.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
@@ -128,15 +127,17 @@ test('the ground under each is level, so that none hangs in the air or sinks', (
 });
 
 // (a stand's chairs stand as high as its table: beyond the edge of the square they would hang in the air)
-test('whoever keeps the stand of a club has the ground of its table under their chair and their feet', () => {
+test('whoever sits at the stand of a club has the ground of its table under their chair', () => {
   const stands = EXTRA_ROWS.filter(({ kind }) => kind === 'clubStand'),
-    off = stands.flatMap(row =>
-      planClubStand(row.stand, row).keepers.flatMap(({ x, z, seated }) => {
-        const from = campus.heightAt(x, z) - campus.heightAt(row.x, row.z);
-        return Math.abs(from) > (seated ? 0.03 : 0.1) ? [`${named({ x, z })}: ${from.toFixed(2)} m`] : [];
-      }),
-    );
-  assert.ok(stands.length > 1);
+    seats = [...EXTRA_POSTS, ...extraStays(EVERYWHERE)]
+      .filter(({ rest }) => rest === 'sit')
+      .flatMap(({ spots: places }) => places.map(place => (Array.isArray(place) ? { x: place[0], z: place[1] } : place)));
+  assert.equal(seats.length, stands.length * 2);
+  const off = seats.flatMap(({ x, z }) => {
+    const [row] = stands.toSorted((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)),
+      from = campus.heightAt(x, z) - campus.heightAt(row.x, row.z);
+    return Math.abs(from) > 0.03 ? [`${named({ x, z })}: ${from.toFixed(2)} m`] : [];
+  });
   assert.deepEqual(off, []);
 });
 
