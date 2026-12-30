@@ -11,11 +11,11 @@ import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GUARD_RAIL } from './data/dry-ground.js';
 import { POINTS, WATERS } from './data/map.js';
-import { BOWL_FLOWERS } from './data/planting.js';
+import { BOWL_FLOWERS, DRUM } from './data/planting.js';
 import { LEVELS } from './levels.js';
 import { BOOMS } from './roads.js';
 import { STAIR_DOORS } from './staff-quarter.js';
-import { BOWL, STATUE } from './square.js';
+import { BOWL, PANELS, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
 import { buildStops } from './stops.js';
@@ -100,7 +100,7 @@ const toPool = (x, z) => (Math.abs(x + 30) < 22 && z > 14 && z < 56 ? facing(x, 
 const AT_BENCH = { before: 1.1, half: 0.9 }; // metres: the feet at most, and its ends
 
 /** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it. */
-export const BENCHES = readMapLine(POINTS.benches).map(([x, z]) => {
+export const BENCHES = [...readMapLine(POINTS.benches), [DRUM.x + DRUM.r + 0.85, DRUM.z]].map(([x, z]) => {
   const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
   const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
   return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
@@ -110,6 +110,7 @@ export const BENCHES = readMapLine(POINTS.benches).map(([x, z]) => {
 const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9, crossingSign: 0.45 }; // prettier-ignore
 /** What stands on the paving that people walk round: `r` metres about each. */
 export const ROUNDED = [
+  { x: DRUM.x, z: DRUM.z, r: DRUM.r },
   ...STANDING.flatMap(({ kind, at }) => readMapLine(at).map(([x, z]) => ({ x, z, r: KEPT_FROM[kind] }))),
   { x: STATUE.x, z: STATUE.z, r: 2.4 },
 ];
@@ -163,6 +164,14 @@ const patch = (x, z, wide, deep, colour, y, surface = 'setts') => ({
 export function thingsInPaving() {
   const [square, terrace, walk] = ['square', 'terrace', 'walk'].map(name => level(name).y);
   return [
+    // Paving runs behind the round bed, separating it from the long strip of junipers.
+    { ...PANELS, points: readMapLine('-26,280 -16,280 -16,286.8 -26,286.8') },
+    {
+      ...EARTH,
+      points: roundOutline(DRUM.x, DRUM.z, DRUM.r),
+      rise: 0.54,
+      edge: { width: 0.14, rise: 0.065, surface: 'concrete', colour: 0xc0b9a9, wear: 0.32 },
+    },
     patch(-41.6, 21.3, 2.2, 1.4, 0x86807a, square),
     patch(-22.3, 18.2, 1.3, 1.9, 0xaea396, square),
     patch(-35.4, 16.2, 0.9, 0.9, 0x7d7a76, square, 'asphalt'),

@@ -4,6 +4,7 @@
  * @module
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { PointBuckets, insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
@@ -26,6 +27,7 @@ import {
   BANKS,
   BY_ODEON,
   BY_WALLS,
+  DRUM,
   GREENS,
   GROUPS,
   KINDS,
@@ -34,6 +36,7 @@ import {
   LOW_BY_ROADS,
   LOW_BY_WALKS,
   MAIN_WALK,
+  MAYFEST_ROW,
   SINGLES,
   SINGLES_IN_PITS,
   STANDS,
@@ -127,7 +130,11 @@ const EYES = views.filter(({ fly }) => !fly).map(({ eye: [x, , z] }) => ({ x, z 
 const treeless = TREELESS.map(readMapLine),
   isTreeless = (x, z) => treeless.some(points => insidePolygon(points, x, z));
 
-const isToned = plant => Object.values(LOW).every(one => one.plant !== plant || one.tones);
+const untoned = new Set(
+  Object.values(LOW)
+    .filter(one => !one.tones)
+    .map(one => one.plant),
+);
 const sizedBy = (random, [least, most]) => least + (most - least) * random();
 
 const BED_LINES = BEDS.map(readMapLine).map(points => ({ points, rim: [...points, points[0]], middle: polygonCentre(points) }));
@@ -169,6 +176,7 @@ function firstPlaces(isOpen, seed) {
   for (const [name, [line, size]] of Object.entries(BY_ODEON))
     for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   for (const [name, [line, size]] of Object.entries(DRY_TREES)) for (const [x, z] of readMapLine(line)) stand(name, x, z, size);
+  for (const [x, z] of readMapLine(MAYFEST_ROW)) stand('blueSpruce', x, z, 0.54 + 0.19 * pick());
   return first;
 }
 
@@ -206,6 +214,12 @@ function bankPlaces(isFree, seed, inPits) {
       if (bush.half || DRY_SHRUBS.includes(bush) || isFree(px, pz, bush.kind))
         set.push({ x: px, z: pz, kind: bush.kind, size: sizedBy(random, bush.size), turn: 6.3 * random(), r: 1 });
     }
+  // A low fringe at the rim and taller shoots between the stems. Keep the spreading tips off the bench.
+  for (const [i, [x, z]] of [
+    ...roundOutline(DRUM.x, DRUM.z, DRUM.r - 0.55, DRUM.r - 0.55, 12),
+    ...roundOutline(DRUM.x, DRUM.z, 0.58, 0.58, 4),
+  ].entries())
+    set.push({ x, z, kind: 'spreadingJuniper', size: (i < 12 ? 0.53 : 0.82) + random() * 0.12, turn: 6.3 * random(), r: 1 });
   return set;
 }
 
@@ -315,6 +329,7 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
   for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
   for (const { kind, x, z, size } of hillTrees(numbers, isOpen)) if (isPastEyes({ x, z })) set(kind, x, z, size);
   for (const { kind, x, z, size } of coffeeGrounds.trees) set(kind, x, z, size);
+  for (const { name, x, z, size } of DRUM.stems) set(name, x, z, size);
   return Float32Array.from(numbers);
 }
 
@@ -328,6 +343,7 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
 function lowPlaces(isOpen, seed, clear = [], inPits = []) {
   const inHouse = createOutlineField(outlines),
     off = clear.map(({ x, z, r }) => ({ x, z, r: Math.max(0.6, r - 1.2) })),
+    kept = new PointBuckets(off, 8, one => one.r),
     isFree = (x, z, kind) => {
       const away = LOW[kind].room ?? 0.7;
       return (
@@ -338,7 +354,11 @@ function lowPlaces(isOpen, seed, clear = [], inPits = []) {
         inHouse(x, z) < 0
       );
     },
-    banks = bankPlaces((x, z, kind) => isFree(x, z, kind) && !off.some(one => Math.hypot(one.x - x, one.z - z) < one.r), seed, inPits);
+    banks = bankPlaces(
+      (x, z, kind) => isFree(x, z, kind) && !kept.some(x, z, 0, one => Math.hypot(one.x - x, one.z - z) < one.r, true),
+      seed,
+      inPits,
+    );
   const along = plantWays({
     ways: [
       ...[...strips, ...mainWalk].map(part => ({ ...part, plants: part.low })),
@@ -371,7 +391,7 @@ export function plantedPlaces(land, { isOpen, seed, clear, more = { trees: [], l
     const { plant, size: own, tones } = LOW[kind],
       shade = tones ? tones[Math.floor(random() * tones.length)] : Array(3).fill(0.88 + 0.24 * random());
     // a plant whose place always gives it its colour is grown once, any other twice
-    if (!beds.has(plant)) beds.set(plant, { names: isToned(plant) ? [plant] : [plant, plant], rows: [] });
+    if (!beds.has(plant)) beds.set(plant, { names: untoned.has(plant) ? [plant, plant] : [plant], rows: [] });
     beds.get(plant).rows.push(x, land.heightAt(x, z), z, own * size, turn, ...shade);
   }
   return {
