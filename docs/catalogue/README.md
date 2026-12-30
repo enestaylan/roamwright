@@ -1532,6 +1532,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [positions beside a curved kerb, or parallel parking clear of junctions](geometry-ground.md#positions-beside-a-curved-kerb-or-parallel-parking-clear-of-junctions): `kerbPlaces`
 - [posts, people or trees at even or uneven steps along a line](math-plane.md#posts-people-or-trees-at-even-or-uneven-steps-along-a-line): `placesAlong`
 - [pricked, hanging or folded ears for a breed of dog of my own](geometry-animals.md#pricked-hanging-or-folded-ears-for-a-breed-of-dog-of-my-own): `CANINE_EARS`
+- [printed banners clamped to a lamp post or a cylindrical antenna under its arms](geometry-towns-m-r.md#printed-banners-clamped-to-a-lamp-post-or-a-cylindrical-antenna-under-its-arms): `hangMastBanners`
 - [quality for phone and desk that fits itself to the device](rendering-world.md#quality-for-phone-and-desk-that-fits-itself-to-the-device): `createWorldQuality`
 - [quarters of tall flats on the horizon](geometry-towns-a-f.md#quarters-of-tall-flats-on-the-horizon): `buildFarFlats`
 - [rails round the exposed sides of a stair landing](geometry-ground.md#rails-round-the-exposed-sides-of-a-stair-landing): `layLandingRails`
@@ -2317,6 +2318,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [dragons or giant birds that fly rounds over a place in a wedge](motion-animals.md#dragons-or-giant-birds-that-fly-rounds-over-a-place-in-a-wedge): `createEchelonFlight`
 - [dragons or winged lizards far off in the sky](rendering-animals.md#dragons-or-winged-lizards-far-off-in-the-sky): `createFlock`
 - [draught beasts that have dropped along the road of an army or a caravan](rendering-props.md#draught-beasts-that-have-dropped-along-the-road-of-an-army-or-a-caravan): `placeFallenBeasts`
+- [draw the posts, chain link and court nets of a quarter together](rendering-towns.md#draw-the-posts-chain-link-and-court-nets-of-a-quarter-together): `quarterFenceMeshes`
 - [draw what a town's builders order from a worker: trees, pools, lamplight on walls, plants, masonry](rendering-towns.md#draw-what-a-towns-builders-order-from-a-worker-trees-pools-lamplight-on-walls-plants-masonry): `createSettlementOrders`
 - [drystone walls laid over the fields, near and far](geometry-towns-s-z.md#drystone-walls-laid-over-the-fields-near-and-far): `createWallCells`
 - [earth roads and foot trails that follow the ground from place to place](rendering-land.md#earth-roads-and-foot-trails-that-follow-the-ground-from-place-to-place): `layRoads`
@@ -2403,7 +2405,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [people, souls or spirits shut up in a jewel, a sphere, a bubble or a phial](rendering-people.md#people-souls-or-spirits-shut-up-in-a-jewel-a-sphere-a-bubble-or-a-phial): `crowdedOrb`
 - [piers along a city's river](geometry-towns-a-f.md#piers-along-a-citys-river): `fingerPiers`
 - [pigeons in a square that fly up when somebody walks through them](rendering-animals.md#pigeons-in-a-square-that-fly-up-when-somebody-walks-through-them): `createStandingFlocks`
-- [plant rows of trees and shrubs along a road through existing woods](geometry-maps.md#plant-rows-of-trees-and-shrubs-along-a-road-through-existing-woods): `treeRows`
+- [plant rows of trees and shrubs along a road through existing woods](geometry-maps.md#plant-rows-of-trees-and-shrubs-along-a-road-through-existing-woods): `treeStems`
 - [pools of light on the street under its lamps and windows](rendering-light.md#pools-of-light-on-the-street-under-its-lamps-and-windows): `createLampLightMap`
 - [poolside loungers in pairs under parasols](geometry-towns-m-r.md#poolside-loungers-in-pairs-under-parasols): `terracePlaces`
 - [porters who carry goods from the harbour, and travellers through a town's gates](motion-crowds.md#porters-who-carry-goods-from-the-harbour-and-travellers-through-a-towns-gates): `giveSettlementErrands`
@@ -2417,7 +2419,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [rocks and buildings that nobody flies into, for as long as their space stands](rendering-towns.md#rocks-and-buildings-that-nobody-flies-into-for-as-long-as-their-space-stands): `markSolid`
 - [rooms, corridors and stairs one can walk through, told as boxes](geometry-rooms.md#rooms-corridors-and-stairs-one-can-walk-through-told-as-boxes): `createCellPlan`
 - [rowers and passengers in the small boats of a harbour](rendering-people.md#rowers-and-passengers-in-the-small-boats-of-a-harbour): `boatCrew`
-- [rows of trees, a belt of wood, a hedge or a rough verge along a road, a drive or a path](geometry-plants.md#rows-of-trees-a-belt-of-wood-a-hedge-or-a-rough-verge-along-a-road-a-drive-or-a-path): `plantWays`
+- [rows of trees, a belt of wood, a hedge tree pits in paving or a rough verge along a road, a drive or a path](geometry-plants.md#rows-of-trees-a-belt-of-wood-a-hedge-tree-pits-in-paving-or-a-rough-verge-along-a-road-a-drive-or-a-path): `plantWays`
 - [saddled horses for a column of riders baked into the moments of their paces](rendering-animals.md#saddled-horses-for-a-column-of-riders-baked-into-the-moments-of-their-paces): `troopWork`
 - [sand blown into the streets of a town and against its walls](geometry-towns-s-z.md#sand-blown-into-the-streets-of-a-town-and-against-its-walls): `sandStreets`
 - [seals or cattle that lie on a beach, breathe and now and then look up](rendering-animals.md#seals-or-cattle-that-lie-on-a-beach-breathe-and-now-and-then-look-up): `createRestingCrowd`
@@ -2549,6 +2551,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [woods and planted slopes that one sees from a few hundred metres](rendering-plants.md#woods-and-planted-slopes-that-one-sees-from-a-few-hundred-metres): `createFarTrees`
 - [woods on the hills round a place](rendering-plants.md#woods-on-the-hills-round-a-place): `createFarCrowns`
 - [woods, farms or ice that run on past the edge of a land's map to the haze](rendering-land.md#woods-farms-or-ice-that-run-on-past-the-edge-of-a-lands-map-to-the-haze): `createOuterCountry`
+- [worker jobs for houses, walls, garden beds and trees of a mapped quarter](geometry-towns-m-r.md#worker-jobs-for-houses-walls-garden-beds-and-trees-of-a-mapped-quarter): `mappedQuarterJobs`
 - [yards and gardens behind the houses of an old town, instead of bare ground](geometry-towns-a-f.md#yards-and-gardens-behind-the-houses-of-an-old-town-instead-of-bare-ground): `planBackYards`
 
 ## A world
@@ -2905,7 +2908,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/towns, a-f](geometry-towns-a-f.md): 116 components, 26 other modules
 - [geometry/towns, s-z](geometry-towns-s-z.md): 96 components, 12 other modules
 - [geometry/towns, g-l](geometry-towns-g-l.md): 53 components, 14 other modules
-- [geometry/towns, m-r](geometry-towns-m-r.md): 70 components, 2 other modules
+- [geometry/towns, m-r](geometry-towns-m-r.md): 72 components, 2 other modules
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 8 components, 5 other modules
 - [math/light](math-light.md): 6 components, 2 other modules
@@ -2958,7 +2961,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/shadows](rendering-shadows.md): 12 components, 0 other modules
 - [rendering/ships](rendering-ships.md): 7 components, 0 other modules
 - [rendering/sky](rendering-sky.md): 29 components, 3 other modules
-- [rendering/towns](rendering-towns.md): 52 components, 13 other modules
+- [rendering/towns](rendering-towns.md): 53 components, 13 other modules
 - [rendering/vehicles](rendering-vehicles.md): 12 components, 4 other modules
 - [rendering/water](rendering-water.md): 35 components, 5 other modules
 - [rendering/world](rendering-world.md): 45 components, 6 other modules

@@ -157,3 +157,30 @@ test('only the stretch of a road kerb by a paved strip takes its colour and roun
   }
   assert.deepEqual(seen, new Set(['lip', 'red', 'grey']));
 });
+
+test('a kerb ends at a stair cheek even where the next corner is only a hand away', () => {
+  const kerb = {
+    line: [
+      [-5, 3],
+      [-1.3, 3],
+      [-1, 3],
+      [5, 3],
+      [5, -3],
+      [-5, -3],
+    ],
+    group: 'road',
+    width: 0.18,
+    holds: { surface: 'asphalt', rise: -0.12 },
+  };
+  const ground = layGround({
+    heightAt: () => 0,
+    rect: { x0: -8, z0: -8, x1: 8, z1: 8 },
+    areas: [],
+    kerbs: [kerb],
+    flights: [{ from: [0, 2.9], to: [0, 6], width: 2, y0: 0, y1: 1.2, steps: 8, cheeks: { width: 0.25, rise: 0.4 } }],
+  });
+  const front = ground.edgesOf(kerb).filter(({ from, to }) => from[1] === 3 && to[1] === 3);
+  assert.ok(front.some(({ from }) => from[0] < -2));
+  assert.ok(front.some(({ to }) => to[0] > 2));
+  for (const { from, to } of front) assert.ok(to[0] <= -1.24 || from[0] >= 1.24);
+});

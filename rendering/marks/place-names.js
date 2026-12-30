@@ -281,8 +281,8 @@ export function createPlaceNames({
     sprite.renderOrder = 19;
     sprite.visible = false;
     onSpriteCreated(sprite);
-    const x = small ? own.origin.x + loc.off[0] : loc.x;
-    const z = small ? own.origin.z + loc.off[1] : loc.z;
+    const x = small ? own.origin.x + loc.off[0] : (loc.sight?.[0] ?? loc.x);
+    const z = small ? own.origin.z + loc.off[1] : (loc.sight?.[2] ?? loc.z);
     return {
       loc,
       sp: sprite,
@@ -295,7 +295,7 @@ export function createPlaceNames({
       d: 0,
       tw: loc.tw,
       rise: canvas.height / TAG.high, // how many times as high as a sign of one line
-      y: own.ground(x, z) + kind[2],
+      y: (loc.sight?.[1] ?? own.ground(x, z)) + kind[2],
       pr: kind[4],
       drawn: false,
       onCard: false,
@@ -408,7 +408,7 @@ export function createPlaceNames({
           t.want = 0;
           continue;
         }
-        if ((t.pr >= 2 && t.d > 120 && isHidden(t, space)) || isUnseen(t.loc, t.x, t.y, t.z)) {
+        if ((!t.loc.sight && t.pr >= 2 && t.d > 120 && isHidden(t, space)) || isUnseen(t.loc, t.x, t.y, t.z)) {
           t.want = 0;
           continue;
         }

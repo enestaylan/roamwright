@@ -3,10 +3,12 @@
  * of Bilkent Park stand in a dense wood of pines, spruces and ash; the gardens of Bilkent 1 are planted with all kinds; the hills about it are set with pines in rows along the slope.
  * @module
  */
+import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { standWoods, terraceTrees } from 'roamwright/geometry/plants/wood-stands.js';
 import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { PARK_WIRE } from '../around/boulevard.js';
 import { ESTATES } from './extent.js';
 import { PATHS, WELLS } from './paths.js';
 import { isByPond, pondTracks } from './pond.js';
@@ -233,5 +235,6 @@ export function estateTrees({ heightAt, roads, outlines }) {
       { isOpen: (x, z) => isClear(x, z) && !onLots(x, z, 1.2) && !isByPond(x, z) && !insidePolygon(FORECOURT, x, z), seed: 23 },
     ),
     placed = terraceTrees(stood, { heightAt, isClear, rise: tree => PARTS[tree.stand].terraced });
-  return [...placed, ...inWells()];
+  // The boulevard plants its own hedge and first row. Leave them room after the terraces have moved the trunks.
+  return [...placed.filter(({ x, z }) => lineDistance(PARK_WIRE.line, x, z) > 2.8), ...inWells()];
 }

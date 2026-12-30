@@ -412,7 +412,21 @@ scene.add(createWireMesh(panels)); // chain link, galvanised
 scene.add(createWireMesh(cage, { weave: 'square', cell: [0.05, 0.05], colour: 0x3f6b4a, uniforms }));
 ```
 
-**Gives back:** One mesh of them all. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+**Gives back:** One mesh of them all. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js), [bilkent/world.js](../../examples/bilkent/world.js).
+
+## Draw the posts, chain link and court nets of a quarter together
+
+`quarterFenceMeshes` of `rendering/towns/quarter-fences.js` ([Groups and places](place.md)). The fixed metalwork of a neighbourhood. Posts cast shadows and the open weaves let light through.
+
+```js
+import { MeshStandardMaterial } from 'three';
+import { buildQuarterGrounds } from 'roamwright/geometry/towns/mapped-quarter-jobs.js';
+import { quarterFenceMeshes } from 'roamwright/rendering/towns/quarter-fences.js';
+const { meshes } = buildQuarterGrounds({ wire: [{ line: [[0,0],[10,0]] }] });
+const fences = quarterFenceMeshes(meshes, new MeshStandardMaterial());
+```
+
+**Gives back:** The nonempty groups in drawing order. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js).
 
 ## Draw what a town's builders order from a worker: trees, pools, lamplight on walls, plants, masonry
 

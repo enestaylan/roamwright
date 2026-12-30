@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { bakeHorizonAngles, horizonSteps } from '../geometry/land/horizon-angles.js';
 import { sampleAtmosphereHorizon } from '../rendering/sky/atmosphere.js';
 import { createFogFarClipper } from '../rendering/sky/fog-far.js';
-import { installHeightHaze } from '../rendering/sky/height-haze.js';
+import { sightRanges } from '../rendering/world/world-places.js';
+import { CLIP_FADE, installHeightHaze } from '../rendering/sky/height-haze.js';
 import { patchGroundPhotographicLight } from '../rendering/materials/surface-light.js';
 
 test('bakeHorizonAngles encodes steep east ridge occlusion and inverts .w channels for default-zero compatibility', () => {
@@ -133,4 +134,31 @@ test('horizon steps follow the grid spacing out to the reach, and are used when 
   assert.deepEqual([coarse[0], coarse.length, coarse.at(-1)], [40, 6, 500]);
   const heights = new Float32Array(33 * 33).map((_, k) => (k % 33) * 3);
   assert.deepEqual(bakeHorizonAngles(heights, 33, 33, 5), bakeHorizonAngles(heights, 33, 33, 5, { steps: horizonSteps(5) }));
+});
+
+test('a lookout keeps the summit clear of the phone fade through the drift and releases the range on departure', () => {
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 9800),
+    clipper = createFogFarClipper(camera),
+    fog = { density: 0.0001 },
+    place = { name: 'Summit', sight: [3460, -20, -4520] },
+    view = { place: place.name, eye: [10, 90, 0] },
+    lookouts = sightRanges([place], [view], () => 30),
+    space = { flyable: true, lookouts };
+  clipper.set({ max: 5000, step: 100 });
+  assert.equal(lookouts[0].y, 120);
+  const at = (x, y = 120) => {
+    camera.position.set(x, y, 0);
+    clipper.update(space, fog);
+    return camera.far;
+  };
+  const held = at(10);
+  assert.ok(held * CLIP_FADE[0] > lookouts[0].distance + 10);
+  assert.equal(at(0), held);
+  assert.ok(at(70) > 5000 && camera.far < held);
+  assert.equal(at(130), 5000);
+  space.lookouts = sightRanges([{ ...place, sight: [10000, 120, 0] }], [{ ...view, level: 0 }], () => 30);
+  assert.equal(space.lookouts[0].y, 90);
+  assert.equal(at(10, 90), 9800);
+  clipper.set(null);
+  assert.equal(camera.far, 9800);
 });
