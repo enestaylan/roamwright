@@ -237,9 +237,7 @@ test('its panes are clear for whoever is near and painted again when they have g
       }),
     clear = () => {
       let count = 0;
-      world.worldGroup.traverse(
-        each => (count += each.material === premises.kit.clear && each.visible ? each.geometry.drawRange.count : 0),
-      );
+      world.worldGroup.traverseVisible(each => (count += each.material === premises.kit.clear ? each.geometry.drawRange.count : 0));
       return count;
     };
   const seen = [];
