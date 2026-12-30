@@ -117,6 +117,12 @@ test('at the Odeon chairs, steps, stage and floors bear whoever comes, and all w
     put = ([x, y, z]) => [ODEON.x + x, ODEON.y + y, ODEON.z + z],
     chair = { attributes: { position: { array: shell.position, count: shell.position.length / 3 } }, index: { array: shell.index, count: shell.index.length } }; // prettier-ignore
   drawn.add(faces, 'the Odeon', put);
+  // All three ways out of the foyer open on stone above the terrain. Check the landings before adding any chairs.
+  const doors = doorsOut(BUILDINGS.odeon.default);
+  assert.equal(doors.length, 3);
+  for (const { x, z, y, nx, nz } of doors)
+    for (const step of [0.5, 1])
+      assert.ok(Math.abs(drawn.off(x + step * nx, z + step * nz, y)) < OFF, `a landing at ${x}, ${z}, ${step} m out`);
   for (let i = 0; i < seats.length; i += 4)
     drawn.addGeometry(
       chair,
