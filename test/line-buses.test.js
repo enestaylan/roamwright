@@ -56,11 +56,11 @@ test('its plates say what they are told, each in the middle of it, and no more t
       ...(shader.fragmentShader.match(/signs\[\d+\] = vec2\[\d+\]\((.*)\);/)?.[1] ?? '').matchAll(/vec2\(([-\d.]+), ([\d.]+)\)/g),
     ].map(([, sign, at]) => [+sign, +at]);
   };
-  assert.deepEqual(told(null), []);
+  assert.deepEqual(told(), told(['?? ## ???']));
   const signs = told(['06 ZWK 41', '7 AB']);
   assert.equal(signs.length, 18);
   assert.deepEqual(signs.slice(0, 3), [[LETTERS.indexOf('0'), 0], [LETTERS.indexOf('6'), 1], [LETTERS.indexOf('Z'), 2.5]]); // prettier-ignore
-  assert.deepEqual(signs.slice(9, 13).map(([, at]) => at), [2.3, 3.8, 4.8, 0]); // prettier-ignore
+  assert.deepEqual(signs.slice(9, 13).map(([, at]) => at), [2.25, 3.75, 4.75, 0]); // prettier-ignore
   const taxi = told(['7 AB'], '06 T ####');
   assert.deepEqual(taxi.slice(0, 9), told(['7 AB']));
   assert.deepEqual(
