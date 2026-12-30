@@ -4,9 +4,9 @@
  *
  * @module
  */
-import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { gardens } from '../mosque/gardens.js';
 import { mirrorPlaces } from 'roamwright/math/plane/turned.js';
-import { SITE } from '../mosque/site.js';
+import { garden, rise, SITE } from '../mosque/site.js';
 import * as inside from '../mosque-inside.js';
 
 const STONE = { surface: 'mottledTravertine', colour: 0xe7ecf6, wear: 0.15 },
@@ -410,6 +410,9 @@ export default {
 
 /** What stands round it and in its open courts. */
 export const around = {
+  porches: gardens.porches,
+  // groundAround puts each way before the preceding one. Lay the path before its cross bands.
+  ways: gardens.ways.toReversed(),
   towers: [
     {
       at: [17.6, -14.95],
@@ -425,6 +428,7 @@ export const around = {
     },
   ],
   eaves: [
+    ...gardens.eaves,
     // A deep travertine fascia with exposed ribs spans the garden side.
     {
       line: [[-HALL.x, COURT.north], [-HALL.x, COURT.south]], // prettier-ignore
@@ -446,6 +450,7 @@ export const around = {
     },
   ],
   walls: [
+    ...gardens.walls,
     // The landing runs through the flared reveal. Keep the facing just below its paving.
     { line: [[9.85, -29.3], [-9.85, -29.3]], high: 6.65, thick: 0.7, ...STONE, sunk: 0, cap: null, openings: [{at: [0, -29.3], wide: 2.84, from: RISE - 0.02, to: RISE + 2.92, splay: 0.84}] }, // prettier-ignore
     // the screen before the north front, its gate as deep as a porch
@@ -473,8 +478,10 @@ export const around = {
   aprons: [
     { outline: [[-24, -52], [-24, -26], [-14.05, -26], [-14.05, -52]], y: 0, surface: 'flags', colour: 0xa19d92, wear: 0.15 }, // prettier-ignore
     { outline: [[-14.05, -84], [-14.05, -69.85], [14.05, -69.85], [14.05, -84]], y: 0, surface: 'flags', colour: 0xa19d92, wear: 0.15 }, // prettier-ignore
+    ...gardens.aprons,
   ],
   things: [
+    ...gardens.things,
     { thing: 'doormat', wide: 2.22, deep: 1.56, cloth: BLACK, y: RISE, places: [[0, -30.23]] },
     { thing: 'starRoundel', wide: 1.82, points: 16, skip: 7, rings: 2, line: 0.035, of: 'stone', color: 0xf2ebdb, figure: 0xd6ac52, y: RISE + 1.92, places: mirrorPlaces([[4.4, COURT.south - 0.7, Math.PI]]) }, // prettier-ignore
     { thing: 'frettedScreen', wide: 4.5, high: 0.94, frame: 0.048, foot: 0, each: 0.22, broad: 0.018, wood: 0xf1d389, y: RISE + 3.95, places: [[0, COURT.south - 0.715, Math.PI]] }, // prettier-ignore
@@ -519,29 +526,16 @@ export const around = {
   ],
 };
 
-// trees set by hand in a piece of ground, `apart` metres from one another, never in a line
-function* scattered([x0, z0, x1, z1], apart, seed) {
-  const random = mulberry32(seed);
-  for (let x = x0; x < x1; x += apart)
-    for (let z = z0; z < z1; z += apart) if (random() < 0.8) yield [x + random() * apart, z + random() * apart];
-}
-
 /** The light yellow-green leaves and pale trunks of the court, seen against the black granite. */
 export const growth = { ash: { greens: [0x929c4a, 0x879543, 0x99a44e, 0x818c40, 0x949f46], wood: 0xb6aa8b } };
 
-/** What grows there: four young ashes in the court's black beds, pines towards the boulevard, the young trees of the park in the west. `[x, z]` in the plan's frame. */
-export const trees = [
-  { kind: 'ash', size: 0.57, places: [[-5.65, -34], [5.65, -43.2]] }, // prettier-ignore
-  { kind: 'ash', size: 0.52, places: [[5.65, -34], [-5.65, -43.2]] }, // prettier-ignore
-  { kind: 'pine', size: 0.95, places: [...scattered([-24, 46, 72, 84], 8, 3), ...scattered([60, -58, 88, 46], 8.5, 5)] },
-  { kind: 'conifer', size: 0.7, places: [...scattered([-88, -20, -58, 44], 15, 7), ...scattered([-70, -112, 60, -98], 14, 9)] },
-  { kind: 'broadleaf', size: 0.45, places: scattered([-96, -96, -62, 40], 12, 11) },
-];
+export { grounds } from '../mosque/site.js';
+export { trees } from '../mosque/gardens.js';
 
 const put = (x, z, y) => [x, y, z];
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [
-  { name: 'way', eye: [-54, 1.7, -35], look: [0, 9, -25] },
+  { name: 'way', eye: put(...garden(0, 58), 1.7 + rise(58)), look: [-5, 6.5, -29] },
   { name: 'air', eye: [-46, 34, -78], look: [4, 4, -22] },
   { name: 'south', eye: [-34, 1.7, 40], look: [2, 9, -6] },
   { name: 'east', eye: [52, 6, -6], look: [10, 8, -20] },
@@ -578,6 +572,7 @@ export const place = {
 /** Drawn after the map and pictures of the place. */
 export const known = [
   'outline and the open court beside it (map)',
+  'the slanting walk, planted strips and pale seat walls, banded stone between cypresses and the octagonal family tomb',
   'hall, back under the gallery, entrance between two stair towers, court between walks of slanting piers, north block with a passage through; minaret, washing wing, funeral court (plans as published)',
   'travertine, grey concrete, bronze roof in bands, dome of blue glass in a lattice, brass cap with a crescent, black granite in the court',
 ];
@@ -585,6 +580,7 @@ export const known = [
 export const guessed = [
   'heights to half a metre: walls 8 m, dome 19.5 m, minaret 39.5 m; its floor at -95.6 m',
   'the pier sections and spacing, bench lengths and depth of the garden fascia',
+  'rise of the planted strips, canopy height and supports, and the spacing of the two stones',
   'the tree species, planter depths and spacing of the pebble courses and drains',
   'the rise of the three entrance steps, rails, and the steps to the side garden and inside the stair towers',
   'the curve of the passage, the screen thickness and the lights away from the court',

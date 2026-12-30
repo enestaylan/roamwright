@@ -65,7 +65,7 @@ export const views = [
   { name: 'playground', eye: [77, 1.7, -708], look: [60, 1.5, -712], hour: 11, place: 'Merkez Lojmanlar Çocuk Parkı' },
   { name: 'glasshouse', eye: [286, 1.7, -418], look: [272, 2.5, -430], hour: 10, place: 'Sera' },
   { name: 'school', eye: [169.6, 1.7, -737], look: [178, 2.4, -743], hour: 16, place: 'Müzik ve Bale Okulu' },
-  { name: 'mosque', eye: [971, 1.7, -1803.9], look: [1024.7, 9, -1815.2], hour: 15, place: BUILDINGS.mosque.default.name },
+  { name: 'mosque', eye: [971.85, 1.7, -1772.84], look: [1018.59, 6.5, -1816.96], hour: 15, place: BUILDINGS.mosque.default.name },
   { name: 'odeon', eye: [328, 1.7, -699], look: [286, 9, -713], hour: 9.5, place: 'Odeon' },
   { name: 'odeon-rows', eye: [226.5, 1.7, -712.6], look: [275, 9, -712.6], hour: 11 },
 ];

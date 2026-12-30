@@ -21,7 +21,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GREEN_UNMOWN, GREEN_WAYS, greenAreas, greenLevels, greenTable, tableSlopes } from './green/ground.js';
 import { GREEN } from './green/layout.js';
 import { COUNTRY } from './around/hold.js';
-import { TERRACE } from './mosque/site.js';
+import { TERRACE, west } from './mosque/site.js';
 import { avenueAreas } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
@@ -289,6 +289,8 @@ export function campusGround(plans) {
       ...play.grades,
       ...coffeeGrounds.grades,
       ...centerGrounds.grades,
+      // Hold the planted bank beside the road until the walk reaches the verge.
+      ...west.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
@@ -401,6 +403,7 @@ export function campusGround(plans) {
         ...junctions.islands,
         ...centerGrounds.areas,
         { points: TERRACE.points, surface: 'grass', colour: 0x7b854a, wear: 0.18 },
+        ...west.areas,
         ...ofHouses.filter(isOver),
         ...coffeeGrounds.areas, // its drive ends under the avenue
         ...streetAreas(),
