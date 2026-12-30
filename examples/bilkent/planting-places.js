@@ -283,7 +283,10 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
     const isDry = x > 150 || x < -200;
     fill(x, z, isDry ? { ...GREENS, clumps: GREENS.dry } : GREENS, 6);
   }
-  for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
+  for (const { x, z, isPlanted, size } of treesAround()) {
+    const kind = isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple';
+    if (isOpen(x, z)) set(kind, x, z, size);
+  }
   for (const { kind, x, z, size } of hillTrees(numbers, isOpen)) if (isPastEyes({ x, z })) set(kind, x, z, size);
   for (const { kind, x, z, size } of coffeeGrounds.trees) set(kind, x, z, size);
   return Float32Array.from(numbers);

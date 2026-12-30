@@ -106,6 +106,7 @@ test('no shrub, sign or post stands on a stair, a landing or the slabs before a 
     tree => !isOpen(tree.x, tree.z) && !isInPit(tree) && !LOT_TREES.some(({ x, z }) => Math.hypot(tree.x - x, tree.z - z) < 0.1),
   );
   assert.ok(paved.length < 60, `${paved.length} trees on paving`);
+  assert.deepEqual(paved.filter(({ x, z }) => ['asphalt', 'paint', 'tile'].includes(land.surfaceAt(x, z))).map(say), []);
   // and the woods and the greens are as thick as they were
   assert.ok(stems.length > 21000 && shrubs.length > 10000, `${stems.length} trees, ${shrubs.length} shrubs`);
 });
