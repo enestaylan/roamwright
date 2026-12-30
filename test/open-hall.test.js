@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readBuilding } from '../geometry/premises/building-plan.js';
-import { openHall } from '../geometry/premises/open-hall.js';
+import { hallBays, openHall } from '../geometry/premises/open-hall.js';
 import { shopArcade } from '../geometry/premises/shop-arcade.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
 
@@ -75,4 +75,16 @@ test('the rows of an arcade stand in a cut of one’s own, and two of them in on
     names = building.rooms.map(({ name }) => name);
   assert.equal(names.length, 6);
   assert.equal(new Set(names).size, 6);
+});
+
+test('long fittings end inside the same cuts that divide a hall', () => {
+  const { cuts, bays } = hallBays({ x: [-2, 4, 8], z: [1, 5, 11], gap: [0.5, 0.25] });
+  assert.deepEqual(cuts, { x: [4], z: [5] });
+  assert.deepEqual(bays, [
+    { x: 1, z: 3, wide: 5.5, deep: 3.75 },
+    { x: 1, z: 8, wide: 5.5, deep: 5.75 },
+    { x: 6, z: 3, wide: 3.5, deep: 3.75 },
+    { x: 6, z: 8, wide: 3.5, deep: 5.75 },
+  ]);
+  assert.throws(() => hallBays({ x: [2, 2], z: [0, 1] }), /span/);
 });

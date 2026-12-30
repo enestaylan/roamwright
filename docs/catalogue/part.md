@@ -1022,6 +1022,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `buildGlasshouse` of `geometry/towns/glasshouse.js`: [its smallest example](geometry-towns-g-l.md#a-glasshouse-a-greenhouse-a-hothouse-or-a-nursery-one-sees-into).
 
+## A glazed gable over an entrance, a mesh or truss facade, a sign on a roof, a flower badge
+
+`gableCanopy` of `geometry/props/steel-front-parts.js`: [its smallest example](geometry-props-s-z.md#a-glazed-gable-over-an-entrance-a-mesh-or-truss-facade-a-sign-on-a-roof-a-flower-badge).
+
 ## A glow in the air, holy or uncanny, that gathers and lights what is round it
 
 `createGlowCloud` of `rendering/light/glow-cloud.js`: [its smallest example](rendering-light.md#a-glow-in-the-air-holy-or-uncanny-that-gathers-and-lights-what-is-round-it).
@@ -1777,6 +1781,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A pillar of light over a place the visitor may go to
 
 `createWaypointBeacons` of `rendering/marks/waypoint-beacons.js`: [its smallest example](rendering-marks.md#a-pillar-of-light-over-a-place-the-visitor-may-go-to).
+
+## A pitched glass roof over a mall's street, an arcade or a market hall
+
+`readRidge` of `geometry/premises/glass-ridge.js`: [its smallest example](geometry-premises.md#a-pitched-glass-roof-over-a-malls-street-an-arcade-or-a-market-hall).
 
 ## A place along a canal, and which way it runs there
 
@@ -2730,6 +2738,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `lidBin` of `geometry/props/cleaning-parts.js`: [its smallest example](geometry-props-a-f.md#a-waste-bin-with-a-lid-or-a-bag-a-wet-floor-sign-a-mop-and-bucket).
 
+## A water channel in a mall or a garden, modern leaning lamps, a cast-iron lamp post, a lit sign with a brand
+
+`waterRun` of `geometry/props/mall-street-parts.js`: [its smallest example](geometry-props-m-r.md#a-water-channel-in-a-mall-or-a-garden-modern-leaning-lamps-a-cast-iron-lamp-post-a-lit-sign-with-a-brand).
+
 ## A waterfall in a river, with its white water, wet rock and mist
 
 `createWaterfalls` of `rendering/water/falling-water.js`: [its smallest example](rendering-water.md#a-waterfall-in-a-river-with-its-white-water-wet-rock-and-mist).
@@ -2870,9 +2882,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `studyTables` of `geometry/rooms/furniture-groups.js`: [its smallest example](geometry-rooms.md#an-entrance-hall-a-foyer-or-a-coffee-house-furnished-with-groups-of-things-and-not-with-single-ones).
 
-## An escalator from one floor to the next in a shopping centre, a station or an airport
+## An escalator or a sloped moving walk from one floor to the next in a shopping centre, a station or an airport
 
-`stepsOfMovingStair` of `geometry/props/moving-stair.js`: [its smallest example](geometry-props-m-r.md#an-escalator-from-one-floor-to-the-next-in-a-shopping-centre-a-station-or-an-airport).
+`stepsOfMovingStair` of `geometry/props/moving-stair.js`: [its smallest example](geometry-props-m-r.md#an-escalator-or-a-sloped-moving-walk-from-one-floor-to-the-next-in-a-shopping-centre-a-station-or-an-airport).
 
 ## An exercise bicycle, a cable machine, a pile of mats, a mirror along a wall, a trophy
 
