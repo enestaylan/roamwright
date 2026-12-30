@@ -1,0 +1,136 @@
+/**
+ * A fence of wire mesh between steel posts, as round a playing court, a playground, a works yard or a building site: posts with their caps, a rail at the top, one half-way up where it is
+ * high, and one at the foot; gates in frames of their own, shut or standing open. It follows its line round any corner and over any slope. The posts are faces of the town; the mesh between them is
+ * told as panels, which `createWireMesh` (rendering/towns/wire-mesh.js) draws as what one sees through. Worker-safe.
+ *
+ * ```js
+ * const faces = new CityFaces(),
+ *   { panels, solids } = buildMeshFence(faces, {
+ *     line: [[0, 0], [36, 0], [36, 18], [0, 18]],
+ *     closed: true,
+ *     gates: [{ at: 4, width: 1.1, open: 0.9 }], // metres along the line
+ *   });
+ * scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { uniforms }));
+ * ```
+ *
+ * @level part
+ * @need a chain-link fence or a mesh cage round a court, a playground, a yard or bins
+ * @module
+ */
+import { SIDE, SURFACE } from '../builder/city-surface.js';
+import { C } from '../builder/primitives.js';
+import { tellUnknown } from '../../runtime/kinds/check-options.js';
+
+const SUNK = 0.35, // metres that a post goes into the ground
+  LIFT = 0.05, // from the ground to the mesh
+  USUAL = { high: 3.5, post: 2.9, half: 0.03, rail: 0.021, middle: null, colour: 0x8f9694, wear: 0.5 },
+  KNOWN = [...Object.keys(USUAL), 'line', 'closed', 'gates', 'heightAt'];
+
+/**
+ * How it is made; metres.
+ * @typedef {object} MeshFenceForm
+ * @property {number} [high=3.5] Over the ground. @property {number} [post=2.9] From one post to the next, about. @property {number} [half=0.03] Half of a post. @property {number} [rail=0.021] Half of a rail.
+ * @property {boolean | null} [middle=null] Whether a rail runs half-way up; from 2.4 m on, if not said. @property {number} [colour=0x8f9694] sRGB, of the posts. @property {number} [wear=0.5] 0 to 1.
+ */
+
+/**
+ * A piece of mesh, upright: the ends of its foot and of its upper edge, `[x, y, z]` each. How it is woven is `createWireMesh`'s to say.
+ * @typedef {{ foot: number[][], top: number[][] }} MeshPanel
+ */
+
+/**
+ * Builds it.
+ *
+ * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to; its frame is changed.
+ * @param {MeshFenceForm & { line: number[][], closed?: boolean, gates?: { at: number, width?: number, high?: number, open?: number }[], heightAt?: (x: number, z: number) => number }} form Its
+ *   form; `line` its middle, `[x, z]`, back to its beginning where it is `closed`; `gates` begin `at` metres along the line, `width` (1.1) wide and `high` (2.1), standing `open` by so many
+ *   radians; `heightAt` what it stands on, 0 if not given.
+ * @returns {{ panels: MeshPanel[], solids: { points: number[][], y0: number, y1: number }[] }} The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by.
+ */
+export function buildMeshFence(faces, form) {
+  const slip = Object.keys(form).find(key => !KNOWN.includes(key));
+  if (slip) throw new TypeError(`buildMeshFence: ${tellUnknown('option', slip, KNOWN)}`);
+  const { line, closed = false, gates = [], heightAt = () => 0 } = form,
+    { high, post, half, rail, middle, colour, wear } = { ...USUAL, ...form },
+    hasMiddle = middle ?? high >= 2.4,
+    round = closed ? [...line, line[0]] : line,
+    panels = [],
+    solids = [],
+    ways = gates.map(({ at, width = 1.1, high: tall = 2.1, open = 0 }) => ({
+      from: at,
+      to: at + width,
+      tall: Math.min(tall, high - 0.1),
+      open,
+    }));
+  faces.use(SURFACE.metal, C(colour), wear);
+
+  const upright = (x, z, [ax, az], up, into = SUNK) => {
+    const y = heightAt(x, z);
+    faces.place({ x, y, z, ax, az, nx: -az, nz: ax });
+    faces.slab([-half, half], [-into, up], [-half, half], SIDE.all - SIDE.bottom);
+    faces.slab([-half * 1.25, half * 1.25], [up, up + 0.02], [-half * 1.25, half * 1.25], SIDE.all);
+  };
+  // between two places on the ground, from `low` to `over` metres above it: its rails and its mesh
+  function field([x0, z0], [x1, z1], low, over, rails) {
+    const [y0, y1] = [heightAt(x0, z0), heightAt(x1, z1)],
+      long = Math.hypot(x1 - x0, z1 - z0) || 1;
+    faces.place({ x: x0, y: y0, z: z0, ax: (x1 - x0) / long, az: (z1 - z0) / long, nx: -(z1 - z0) / long, nz: (x1 - x0) / long });
+    for (const up of rails) faces.bar([0, up, 0], [long, up + y1 - y0, 0], rail);
+    panels.push({ foot: [[x0, y0 + low, z0], [x1, y1 + low, z1]], top: [[x0, y0 + over, z0], [x1, y1 + over, z1]] }); // prettier-ignore
+  }
+  const bar = ([x0, z0], [x1, z1], up) => {
+    const long = Math.hypot(x1 - x0, z1 - z0) || 1,
+      [sx, sz] = [(-(z1 - z0) / long) * 0.08, ((x1 - x0) / long) * 0.08],
+      ground = [heightAt(x0, z0), heightAt(x1, z1)];
+    solids.push({ points: [[x0 - sx, z0 - sz], [x1 - sx, z1 - sz], [x1 + sx, z1 + sz], [x0 + sx, z0 + sz]], y0: Math.min(...ground) - SUNK, y1: Math.max(...ground) + up }); // prettier-ignore
+  };
+
+  let along = 0;
+  for (let i = 0; i + 1 < round.length; i++) {
+    const [[ax, az], [bx, bz]] = [round[i], round[i + 1]],
+      long = Math.hypot(bx - ax, bz - az),
+      way = [(bx - ax) / long, (bz - az) / long],
+      at = u => [ax + way[0] * u, az + way[1] * u],
+      here = ways
+        .map(gate => ({ ...gate, from: gate.from - along, to: gate.to - along }))
+        .filter(({ from, to }) => from >= 0 && to <= long),
+      stops = [0, ...here.flatMap(({ from, to }) => [from, to]).sort((a, b) => a - b), long];
+    for (let k = 0; k + 1 < stops.length; k++) {
+      const [from, to] = [stops[k], stops[k + 1]],
+        gate = here.find(each => each.from === from && each.to === to);
+      if (to - from < 1e-6) continue;
+      if (gate) {
+        gateIn(at, way, gate);
+        continue;
+      }
+      const count = Math.max(1, Math.round((to - from) / post));
+      for (let n = 0; n < count; n++) {
+        const [u0, u1] = [n, n + 1].map(each => from + ((to - from) * each) / count);
+        upright(...at(u0), way, high);
+        field(at(u0), at(u1), LIFT, high - 0.03, [LIFT, ...(hasMiddle ? [high / 2] : []), high - 0.03]);
+      }
+      bar(at(from), at(to), high);
+      const isLast = !closed && i + 2 === round.length;
+      if (k + 2 < stops.length || isLast) upright(...at(to), way, high); // the post a gate hangs on, or the line's end
+    }
+    along += long;
+  }
+
+  function gateIn(at, way, { from, to, tall, open }) {
+    const wide = to - from,
+      swung = [Math.cos(open) * way[0] - Math.sin(open) * way[1], Math.cos(open) * way[1] + Math.sin(open) * way[0]],
+      foot = at(from + half + 0.02),
+      end = [foot[0] + swung[0] * (wide - 2 * half - 0.05), foot[1] + swung[1] * (wide - 2 * half - 0.05)];
+    if (from < 1e-6) upright(...at(from), way, high);
+    field(at(from), at(to), tall + 0.08, high - 0.03, [tall + 0.08, high - 0.03]); // the mesh over it
+    field(foot, end, 0.08, tall, [0.08, tall / 2, tall]);
+    const level = heightAt(...foot);
+    for (const [x, z] of [foot, end]) {
+      faces.place({ x, y: level, z, ax: swung[0], az: swung[1], nx: -swung[1], nz: swung[0] });
+      faces.slab([-rail, rail], [0.06, tall + rail], [-rail, rail], SIDE.all);
+    }
+    faces.slab([-0.1, -0.02], [1, 1.06], [-0.04, 0.04], SIDE.all); // its latch, at the end that opens
+    bar(foot, end, tall);
+  }
+  return { panels, solids };
+}

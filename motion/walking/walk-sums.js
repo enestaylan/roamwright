@@ -2,7 +2,14 @@
  * What a walk is reckoned with: how far along it is at a moment, the smallest turn between two headings, how heavy what a walker carries
  * is, and who stands in the way, and how fast nobody is sent.
  *
+ * ```js
+ * const other = { active: true, space: actor.space, speed: 0, pose: 'idle' };
+ * const isInTheWay = isStationaryObstacle(other, actor);
+ * const share = paced(0.5, 0.1, 0.1); // how far along a walk is halfway through its time
+ * ```
+ *
  * @level matter
+ * @need whether somebody stands in the way of a walker
  * @module
  */
 

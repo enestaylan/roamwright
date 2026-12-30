@@ -5,7 +5,12 @@
  * courtyard house's roof dome (house-kit-courtyard-roof.js), the domed building (house-kit-forms.js) and the round house
  * (house-parts.js's `domeRoof`); a town's far houses read the same form (town-houses.js). Worker-safe.
  *
+ * ```js
+ * const { rise, drum } = builtDomeForm({}, 4); // metres, of one four metres in radius
+ * ```
+ *
  * @level part
+ * @need a dome on a building, with ribs, a drum and windows under it
  * @module
  */
 

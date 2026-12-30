@@ -23,6 +23,7 @@ import { broadened } from '../../geometry/plants/plant-parts.js';
 import { PLAIN_GRASS, tussockGeometry } from '../../geometry/plants/plant-tussock.js';
 import { TREE_GROVE, planScatterInstances, planTreeGrove } from '../../geometry/land/scatter-instances.js';
 import { leafCardCutout } from '../materials/leaf-card-texture.js';
+import { KEPT_BEYOND } from '../../math/numbers/kept-in-reach.js';
 
 const DEFAULT_ROUGHNESS = 0.88;
 const DEFAULT_TREE_SPECIES = Object.freeze(['broadleaf', 'conifer', 'cedar']);
@@ -418,7 +419,7 @@ export function scatterTreeGrove({
     if (far.geometry.boundingBox || far.geometry.attributes?.position?.array) far.computeBoundingBox();
     wood.position.set(mid[0], mid[1], mid[2]);
     wood.addLevel(near, 0);
-    wood.addLevel(far, nearDistance);
+    wood.addLevel(far, nearDistance, KEPT_BEYOND);
     if (parent) parent.add(wood);
     lods.push(wood);
   }

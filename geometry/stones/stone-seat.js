@@ -3,7 +3,13 @@
  * stands clear, and on a face too steep to hold it, or on the brow of a drop, it does not lie at all. Asked for while stones are being
  * strewn, before anything is built; stones already built are let down by `settleStones` (geometry/stones/stone-rest.js).
  *
+ * ```js
+ * const lie = { sink: 0, slopeX: 0, slopeZ: 0 };
+ * if (seatStone(groundAt, { x: 4, z: 9, size: 0.6 }, lie)) into.box(4, groundAt(4, 9) - lie.sink, 9, 0.6, 0.4, 0.5, [0.4, 0.38, 0.35]);
+ * ```
+ *
  * @level part
+ * @need whether a loose stone can lie at a place on a slope, and how deep and how far tilted
  * @module
  */
 

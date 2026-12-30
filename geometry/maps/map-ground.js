@@ -6,7 +6,14 @@
  * It is one function of a place, the same on a page and in a worker, and is best read through a baked sheet
  * ({@link geometry/maps/map-land!createMapLand createMapLand}).
  *
+ * ```js
+ * const heights = { x0: 0, z0: 0, spacing: 30, columns: 6, rows: 6, values: new Float32Array(36).fill(4) },
+ *   { data } = mendMapData({ heights, streets: [{ line: [[10, 20], [130, 90]], width: 6 }] });
+ * const ground = createMapGround({ data, noise: createNoise(3) });
+ * ```
+ *
  * @level place
+ * @need the ground of a real place, with its coast, rivers, streets and quays cut into it
  * @module
  */
 

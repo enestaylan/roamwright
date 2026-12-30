@@ -2,7 +2,15 @@
  * Shade trees of courtyards, gardens, estates and village greens: the caller's own grown trees, planted one by one where a builder
  * asked, each turned, stretched and tinted its own way.
  *
+ * ```js
+ * const cells = [];
+ * const { buildShadeTrees } = createShadeTrees({ ground: groundAt, group: worldGroup, material: () => material, standColourDrift: () => [1, 1, 1], addCell: cell => cells.push(cell) });
+ * const lime = { near: new THREE.ConeGeometry(0.4, 1), far: new THREE.ConeGeometry(0.4, 1, 5), impostor: null }; // a metre tall
+ * buildShadeTrees([[0, 0, 7], [12, 4, 9]], [{ upTo: 20, scale: 1, models: [lime] }]); // x, z and how tall
+ * ```
+ *
  * @level part
+ * @need single shade trees in courtyards, gardens and on a village green
  * @module
  */
 

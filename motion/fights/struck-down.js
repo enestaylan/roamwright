@@ -5,7 +5,13 @@
  * or a slip, or out of a fighter's stance, goes down by the same fall, and lives.
  * No Three.js; metres, seconds and radians.
  *
+ * ```js
+ * const deaths = createStruckDown({ groundAt });
+ * const isDown = isFalling(actor);
+ * ```
+ *
  * @level part
+ * @need somebody killed by a blow, a shot or a fall from the saddle who goes down the right way
  * @module
  */
 

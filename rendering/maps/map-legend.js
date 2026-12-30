@@ -2,7 +2,13 @@
  * The legends beside a map's sheets: rows of a glyph and a label (each row of a land's legend a switch for the layer it
  * names), the colours of a land's ground read off its own sheet, and the first names of its rivers or roads.
  *
+ * ```js
+ * const list = document.createElement('div');
+ * list.innerHTML = mapLegendRows([{ id: 'roads', label: 'Roads' }, { id: 'water', label: 'Water' }], 'button');
+ * ```
+ *
  * @level page
+ * @need a legend beside my map whose rows switch its layers
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';

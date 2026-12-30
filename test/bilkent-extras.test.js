@@ -14,7 +14,7 @@ import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { roadSheet } from '../examples/bilkent/outskirts.js';
 import { spots, views } from '../examples/bilkent/place.js';
-import { treePlaces } from '../examples/bilkent/planting.js';
+import { plantedPlaces } from '../examples/bilkent/planting-places.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { BENCHES, ROUNDED } from '../examples/bilkent/things.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
@@ -47,7 +47,7 @@ const nearLine = (line, x, z) =>
 const outlines = HOUSES.map(({ points, line, letter, name }) => ({ line: points ?? readMapLine(line), name: letter ?? name })),
   waters = Object.values(WATERS).filter(water => typeof water === 'string').map(readMapLine), // prettier-ignore
   stairs = STEPS.map(({ line, width }) => ({ line: readMapLine(line), width })),
-  trees = treePlaces(() => true, 11),
+  { trees } = plantedPlaces(campus, { isOpen: () => true, seed: 11, clear: [] }),
   doors = [
     ...entrances.map(({ x, z }) => [x, z]),
     ...plans.flatMap(plan => {
@@ -192,7 +192,7 @@ test('whoever keeps a stand, sells, buys or stops there has ground to stand on',
 
 test('nobody walks through one of them on the way to a seat, a door or a cart', () => {
   const { surfaceAt, heightAt } = campus,
-    { blocks } = standingOn({ surfaceAt, groundAt: heightAt }),
+    { blocks } = standingOn({ surfaceAt, groundAt: heightAt }, campusGround(plans).roads),
     // (a bound first: a thousand people are asked at each step)
     grounds = EXTRA_ROWS.flatMap(row => boxesOf(row).map(({ points }) => ({ row, points, far: Math.max(...points.map(([x, z]) => Math.hypot(x - row.x, z - row.z))) }))), // prettier-ignore
     parts = campusOutdoors(heightAt, startRoads(heightAt, () => []), campusGround(plans).flights, blocks), // prettier-ignore

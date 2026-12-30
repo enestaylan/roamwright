@@ -328,6 +328,17 @@ rowDesk(into, { wide: 6 }); // a lecture hall's, with a skirt before the knees
 rowDesk(into, { wide: 3, front: 'open', slope: 0.3, high: 1, wood: 0x3d2718 }); // a lectern as long as a pew
 ```
 
+## A saddle off its horse, or a bit, to lie about or be held
+
+`looseSaddle` of `geometry/props/hand-props.js` ([Wholes](whole.md)). A horse's bit and saddle: things a hand is given that are no tools (props/tool-kinds.js), each a part with its grip at the origin.
+
+```js
+import * as THREE from 'three';
+import { looseSaddle } from 'roamwright/geometry/props/hand-props.js';
+
+looseSaddle(into, { at: new THREE.Matrix4().makeTranslation(0, 0.9, 0) });
+```
+
 ## A stand of fruit and vegetables, a bed of ice with fish, a pile of goods on a pallet
 
 `layGoods` of `geometry/props/laid-goods.js` ([Parts](part.md)). Goods that lie: fruit heaped in crates that lean to whoever buys, loaves in a basket, fish on ice, packs in a freezer; and the stands they lie on.
@@ -557,6 +568,7 @@ import { displayShelves, shelfGoods } from 'roamwright/geometry/props/goods-shel
 const { boards } = displayShelves(into, { sides: 2, goods: null }); // bare ones, to be filled shelf by shelf
 shelfGoods(into, { at: boards[0].at, fits: boards[0], goods: 'books' });
 displayShelves(into, { goods: 'bottles', wide: 1.2, high: 2, metal: 0x4a3626 }); // a wine merchant's
+displayShelves(into, { wide: 1.8, bays: 0.9, says: ['TEA', 'COFFEE'], sign: 0x1f3b30 }); // with a name over each stretch
 ```
 
 ## Something to hold that is neither a tool nor a weapon
@@ -595,7 +607,3 @@ const into = new GeometryBuilder(),
 const { buttons } = buttonPlate(into, { at: plate.at, names: ['-1', '0', '1', '2'] }); // the middle of each, for whoever presses it
 console.log(buttons.length); // 4
 ```
-
-## Public, without an example yet
-
-- `geometry/props/hand-props.js`: A horse's bit and saddle: things a hand is given that are no tools (props/tool-kinds.js), each a part with its grip at the origin.

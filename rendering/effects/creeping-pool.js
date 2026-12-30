@@ -4,7 +4,14 @@
  * till it is deep enough; its rim stands up round and catches the light. The drops swell where they gather, let go, and fall as
  * slowly as they are told to; each sends a ring over the pool.
  *
+ * ```js
+ * const pool = createCreepingPool({ at: [1, 2], reach: 3, ground: groundAt });
+ * scene.add(pool.mesh);
+ * pool.update(0.4); // how far it has crept, 0 to 1
+ * ```
+ *
  * @level part
+ * @need blood, tar or lava that creeps over a floor and fills its hollows
  * @module
  */
 import * as THREE from 'three';

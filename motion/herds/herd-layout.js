@@ -6,7 +6,12 @@
  * open ground; a few beasts stand off by themselves; the young stand at their mothers' sides. Each body is as long and as broad as it
  * is, however it is turned, and no two are in one place.
  *
+ * ```js
+ * const herd = layHerd({ count: 200, random: mulberry32(4), draw: at => Object.assign(at, { x: 0, z: 0 }) });
+ * ```
+ *
  * @level place
+ * @need a herd of any number spread over the plain as beasts stand, in bands and pairs
  * @module
  */
 import { createNoise } from '../../math/numbers/noise.js';

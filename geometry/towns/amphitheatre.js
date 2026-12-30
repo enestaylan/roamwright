@@ -3,7 +3,12 @@
  * arena, with gateways through the wall and the seats on the long and short axes. Every part is a box set on the ellipse, so it
  * goes into any geometry builder with the stone of the town it stands in.
  *
+ * ```js
+ * const { arena, gates } = buildAmphitheatre(into, { x: 0, z: 0, y: 0 }); // where one may stand, and the ways in
+ * ```
+ *
  * @level place
+ * @need an arena with its rows of stone seats and gates
  * @module
  */
 
@@ -12,6 +17,8 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { GB } from '../builder/builder.js';
 import { C as defaultColor } from '../builder/primitives.js';
+
+const UNEVEN = 0.012; // metres every other length of a ring is higher
 
 /** Default proportions in metres, and the colour of the stone. */
 export const AMPHITHEATRE_DEFAULTS = Object.freeze({
@@ -85,10 +92,10 @@ export function buildAmphitheatre(builder = new GB(), at, options = {}) {
       const [gx, gz] = world(rx * Math.cos((middle * TAU) / bays), rz * Math.sin((middle * TAU) / bays));
       gates.push([gx, gz]);
     }
-  // A box on the ellipse scaled by `k` (1 the outer face), from angle a0 to a1, `depth` deep inward, from y0 to y1.
-  const ring = (k, a0, a1, depth, y0, y1, colour) => {
-    const p0 = [rx * k * Math.cos(a0), rz * k * Math.sin(a0)],
-      p1 = [rx * k * Math.cos(a1), rz * k * Math.sin(a1)],
+  // A box on the ellipse scaled by `k` (1 the outer face), from angle begin to end, `depth` deep inward, from y0 to y1.
+  const ring = (k, begin, end, depth, y0, y1, colour) => {
+    const p0 = [rx * k * Math.cos(begin), rz * k * Math.sin(begin)],
+      p1 = [rx * k * Math.cos(end), rz * k * Math.sin(end)],
       du = p1[0] - p0[0],
       dv = p1[1] - p0[1],
       len = Math.hypot(du, dv),
@@ -96,7 +103,8 @@ export function buildAmphitheatre(builder = new GB(), at, options = {}) {
       nv = -du / len, // outward
       [x, z] = world((p0[0] + p1[0]) / 2 - (nu * depth) / 2, (p0[1] + p1[1]) / 2 - (nv * depth) / 2),
       rot = Math.atan2(-(du * -sin + dv * cos), du * cos + dv * sin);
-    builder.box(x, y0, z, len + 0.06, y1 - y0, depth, colour, rot);
+    // at the inner side the lengths go into each other: every other one is a little higher
+    builder.box(x, y0, z, len + 0.002, y1 - y0 + (Math.round((begin * bays) / TAU) % 2) * UNEVEN, depth, colour, rot);
     return { x, z, len, rot };
   };
   const meanRadius = (rx + rz) / 2,
@@ -114,7 +122,7 @@ export function buildAmphitheatre(builder = new GB(), at, options = {}) {
     ring(1, fromAngle, split, arcade * 0.55, foot, wallTop - attic, shade(0.94 + random() * 0.1));
     for (let k = 0; k < storeys; k++) {
       const y = at.y + (k + 1) * storey;
-      ring(1, split, toAngle, 0.9, y - storey * 0.24, y, shade(1.04));
+      ring(1, split, toAngle, 0.9, y - storey * 0.24, y - 0.1, shade(1.04));
       ring(1.012, fromAngle, toAngle, 1.4, y - 0.36, y, shade(1.14)); // the cornice between storeys
     }
     ring(1, fromAngle, toAngle, arcade * 0.55, wallTop - attic, wallTop, shade(0.98)); // the attic
@@ -128,10 +136,12 @@ export function buildAmphitheatre(builder = new GB(), at, options = {}) {
           k1 = settings.arena + ((cavea - settings.arena) * (t + 1)) / tiers,
           depth = (k1 - k0) * Math.hypot(rx * Math.cos(midAngle), rz * Math.sin(midAngle)),
           top = at.y + podium + ((wallTop - attic - 0.6 - at.y - podium) * (t + 1)) / tiers;
-        ring(k1, fromAngle, toAngle, depth + 0.05, at.y - 0.3, top, shade(t % 2 ? 0.98 : 1.06));
+        // the topmost tier ends inside the corridor's wall, not in the plane of its face
+        const into = t === tiers - 1 ? 0.3 : 0;
+        ring(k1 - into / meanRadius, fromAngle, toAngle, depth + 0.05 - into, at.y - 0.3, top, shade(t % 2 ? 0.98 : 1.06));
       }
     }
-    ring(settings.arena + 0.02, fromAngle, toAngle, 0.9, at.y - 0.4, at.y + podium + (gate ? -podium + 0.6 : 0.9), shade(0.9)); // the podium
+    ring(settings.arena + 0.02, fromAngle, toAngle, 1.1, at.y - 0.4, at.y + podium + (gate ? -podium + 0.6 : 0.9), shade(0.9)); // the podium
   }
   if (settings.floor !== null) {
     const sand = color(settings.floor, 0.03, random),

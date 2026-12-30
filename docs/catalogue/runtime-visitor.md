@@ -65,6 +65,19 @@ import { PAGE_ICONS } from 'roamwright/runtime/pages/page-buttons.js';
 const markup = hudHtml({ buttons: [{ id: 'b-map', name: 'Map', key: 'M', icon: PAGE_ICONS.map }] });
 ```
 
+## A door that lets me in as I walk to it, and puts me outside again on clear ground
+
+`findClearExit` of `runtime/visitor/doorways.js` ([Groups and places](place.md)). Pure doorway exit-spot finder and proximity re-arm/entry trigger helpers for enterable buildings. Worker-safe: imports nothing of Three.js or the DOM.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { findClearExit } from 'roamwright/runtime/visitor/doorways.js';
+
+const { x, z, yaw } = findClearExit(4, 2, () => false, groundAt);
+```
+
+**Gives back:** `x`, `y`, `z`, `yaw`.
+
 ## A journey behind the dark, with a bar and words for each step
 
 `createGuidedJourneys` of `runtime/visitor/guided-journey.js` ([A world](world.md)). A journey the visitor does not see the inside of: the bar says where it goes, the view darkens, the work is done step by step, they are told where they are and the dark lifts. When a step fails, the screen comes back and they are told that too.
@@ -158,6 +171,55 @@ travelTo({ id: 'mill', name: 'The mill', x: 40, z: 12 });
 
 **Gives back:** `travelTo(place, 'place')` calls that arrival at its end; `travelInto` goes to a place in a space; `spot` is where such a place stands, in the world's metres, and `setDownAt` where the visitor is set down there, the last three only where the view was framed anew.
 
+## A visitor who arrives in sight of the thing he came for
+
+`projectCameraNdc` of `runtime/visitor/marker-framing.js` ([Matter and motion](matter.md)). Where one who travels to a marker stands: near enough, with the marker in the picture and nothing before it.
+
+```js
+import { projectCameraNdc } from 'roamwright/runtime/visitor/marker-framing.js';
+
+const { depth, ndcX, ndcY } = projectCameraNdc({ x: 0, y: 1.7, z: 0 }, 0, 0, { x: 0, y: 2, z: -20 });
+```
+
+**Gives back:** `depth`, `ndcX`, `ndcY`.
+
+## A visitor who goes through a door into a room and comes back out
+
+`createPassage` of `runtime/visitor/passage.js` ([A world](world.md)). Takes a visitor from one space of a world to another and back, behind the dark: into a room or a vision set apart from the land, through a second room by a door, out again to where they stood, and from one land to the next.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { handOn } from 'roamwright/motion/people/figure-link-place.js';
+import { createCurtain } from 'roamwright/runtime/loading/curtain.js';
+import { createPassage } from 'roamwright/runtime/visitor/passage.js';
+
+const spaces = { land: { id: 'land', ground: groundAt }, hut: { id: 'hut', ground: groundAt, spawn: { x: 0, z: 2, yaw: 0 } } };
+let here = spaces.land;
+const passage = createPassage({
+  page: { mode: 'play', fly: false },
+  places: { spaces, root: spaces.land, current: () => here, isLand: id => id === 'land', isRoom: id => id === 'hut', nameOf: id => id, ensure: async () => {}, show: to => (here = to), release() {} },
+  visitor: { at: player, eye: 1.7, place: (x, z, yaw) => Object.assign(player, { x, z, yaw }), look() {}, setFly() {} },
+  ...{ curtain: createCurtain({ element: () => document.createElement('div') }), screen: { clear() {}, progress() {}, done() {}, handOn() {}, say() {} } },
+  stageArrival: async ({ place }) => place(),
+});
+await passage.enter('hut'); // behind the dark; `passage.leave()` brings him back to where he stood
+```
+
+**Gives back:** - `enter(id, { at, out, stand })` resolves when the visitor is there. `at`: another of the space's ways in (`spawns`). `out`: where leaving it sets them down instead of where they stood (`{ x, y, z, yaw }`, the eye's height for `y`): outside the doorway they went in by. `stand()`: sets them down elsewhere in the space, behind the dark, which stays until it resolves. - `enterLand(id)`: with no dark and no arrival; the caller places the visitor and has made sure the land stands. - `leave(door)`: back to where they stood. `leaveTo(x, y, z, yaw)`: to a spot of the land it was entered from. - `setSpace(space, keepFrom)`: only what is drawn and walked on changes; `keepFrom` keeps the space left standing. - `lost()`: a space could not be built. `failed(name, error)`: a journey that asked for one tells the visitor.
+
+## A visitor who travels to a named place not to land inside a wall or a tree
+
+`clearEyeFromObstacles` of `runtime/visitor/place-set-down.js` ([A world](world.md)). Where a visitor is set down when travelling to a named place inside a space of its own (a room in a hold, a ship's deck, a clearing in a vision), and which way they look.
+
+```js
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+import { clearEyeFromObstacles } from 'roamwright/runtime/visitor/place-set-down.js';
+
+const pose = clearEyeFromObstacles({ pose: { x: 0, y: 1.7, z: 0, yaw: 0, pitch: 0 }, ground: groundAt, blockedEye: (x, y, z) => Math.hypot(x, z) < 1 });
+```
+
+**Gives back:** `x`, `y`, `z`, `yaw`, `pitch`, `flying`, `changed`.
+
 ## Going from one land to another, each a page of its own
 
 `createCrossing` of `runtime/visitor/crossing.js` ([A page](page.md)). Going from a page that holds one land to a page that holds another. A world too large for one page is held a land at a time: leaving for another land loads the page afresh, and a note kept for the next page says which land to raise, what to do on arriving, and what the visitor brings with them. The note stays until the visitor has arrived: a page that the browser loads again meanwhile (a phone short of memory, a picture the graphics card dropped) goes on to the same place.
@@ -245,9 +307,9 @@ write('medium'); // Quality: Medium / Automatic
 
 **Gives back:** Writes them for the level that is drawn: Low, Medium, High or Ultra by its name.
 
-## Views of a world by address and number key, with a camera that drifts until somebody takes it
+## Views of a world by name and number key, with a camera that drifts until somebody takes it
 
-`createNamedViews` of `runtime/visitor/named-views.js` ([A world](world.md)). The named views of a world, without a button on the page: each has an address (`#view=square`) and a number key, and the first is where the world opens: there the visitor is on the wing at once, just over the ground. At any other the camera drifts slowly about what it looks at until the visitor takes it, by a drag, a key or a finger, and goes on from there on foot or on the wing.
+`createNamedViews` of `runtime/visitor/named-views.js` ([A world](world.md)). The named views of a world, without a button on the page: each has a number key, and the first is where the world opens: there the visitor is on the wing at once, just over the ground. `#view=square` behind the page's address opens it at another, for whoever makes the world and wants just that picture. There the camera drifts slowly about what it looks at until the visitor takes it, by a drag, a key or a finger, and goes on from there on foot or on the wing.
 
 ```js
 import * as THREE from 'three';
@@ -259,11 +321,11 @@ const views = createNamedViews({
   groundAt: (x, z) => 0,
   setHour: hour => console.log(`it is ${hour}`), // `setHour` of a `createWorldSky`
 });
-views.open(); // the one the address names, else the first
+views.open(); // the one `#view=` names, else the first
 views.update(1 / 60); // each frame, before the picture
 ```
 
-**Gives back:** `open` goes to the view that the address names, or sets off on the wing at the first (on foot if that says `fly: false`, and drifting where there is no visitor); `go` to one by its name or its number from 0, and says whether there is one; `now` is the view on show, null once the camera is somebody else's; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether it has moved the camera. **Ends:** `dispose()`.
+**Gives back:** `standAt` tells where a view stands and what it looks at, in heights of the world; `open` goes to the view that `#view=` names, or sets off on the wing at the first (on foot if that says `fly: false`, and drifting where there is no visitor); `go` to one by its name or its number from 0, and says whether there is one; `now` is the view on show, null once the camera is somebody else's; `take` gives the camera to the visitor, `leave` to nobody; `update` says whether it has moved the camera. **Ends:** `dispose()`.
 
 ## Walking and looking by keys, mouse or thumb
 
@@ -297,10 +359,3 @@ placeSpot({ off: [4, -10], arrive: [4, 2] }, { x: 100, z: 200 }); // { x: 104, z
 ```
 
 **Gives back:** Metres; null without a spot or an anchor.
-
-## Public, without an example yet
-
-- `runtime/visitor/doorways.js`: Pure doorway exit-spot finder and proximity re-arm/entry trigger helpers for enterable buildings.
-- `runtime/visitor/marker-framing.js`: Where one who travels to a marker stands: near enough, with the marker in the picture and nothing before it.
-- `runtime/visitor/passage.js`: Takes a visitor from one space of a world to another and back, behind the dark: into a room or a vision set apart from the land, through a second room by a door, out again to where they stood, and from one land to the next.
-- `runtime/visitor/place-set-down.js`: Where a visitor is set down when travelling to a named place inside a space of its own (a room in a hold, a ship's deck, a clearing in a vision), and which way they look.

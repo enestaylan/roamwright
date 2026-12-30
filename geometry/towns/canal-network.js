@@ -7,7 +7,17 @@
  * sheet ordered with the town's pool material by default.
  * Worker-safe: pure geometry builders with no DOM, WebGL or Three.js imports.
  *
+ * ```js
+ * const { buildCanalNetwork } = createCanalNetwork();
+ * const town = {
+ *   ...{ f: townFrame({ id: 'canals', plan: { yaw: 0 }, x: 0, z: 0 }), Y: () => 6, sp: { decks: [] }, orders: [], solid() {} },
+ *   ...{ grey: new GB(), wood: new GB(), iron: new GB() },
+ * };
+ * buildCanalNetwork(town, { canals: [{ id: 'main', pts: [[-50, 20], [10, 20], [50, 40]], width: 9, bridges: [{ s: 52, width: 6.4 }] }] });
+ * ```
+ *
  * @level place
+ * @need canals through a town, with locks, bridges, stairs and boats
  * @module
  */
 
@@ -23,6 +33,7 @@ import { C as defaultColor, stick, TRS } from '../builder/primitives.js';
 import { createShipKit } from '../ships/ship-kit.js';
 import { SHIP_PRESETS } from '../ships/ship-presets.js';
 import { polylineSegments, canalSampleAt } from './canal-line.js';
+import { LAP } from './fort-parts.js';
 
 /** Default proportions (metres) and weathered muted sRGB hex tones for a town canal network. */
 export const CANAL_NETWORK = Object.freeze({
@@ -270,7 +281,7 @@ export function createCanalNetwork({ color = defaultColor, Builder = GB } = {}) 
           along = -run * 0.5 + (i + 0.5) * tread,
           su = sample.u + sample.du * along + sample.nu * across * side,
           sv = sample.v + sample.dv * along + sample.nv * across * side;
-        stone.box(su, waterY - 0.5, -sv, tread + 0.04, stepTop - (waterY - 0.5), stairW, dim(stoneCol, 0.92 + 0.08 * (i % 2)), sample.ang);
+        stone.box(su, waterY - 0.5, -sv, tread + LAP, stepTop - (waterY - 0.5), stairW, dim(stoneCol, 0.92 + 0.08 * (i % 2)), sample.ang);
       }
       const landLen = 1.8,
         landingU = sample.u + sample.du * (run * 0.5 + landLen * 0.5) + sample.nu * across * side,

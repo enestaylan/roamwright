@@ -2,10 +2,11 @@
  * What the row of a machine holds, wherever one is told: to `createMachines` (machines.js) and to `createWorld`.
  *
  * ```js
- * checkWholeRows('mine', 'machines', [{ kind: 'headFrame', x: 4, z: 9 }], MACHINE_FIELDS);
+ * const fields = Object.keys(MACHINE_FIELDS);
  * ```
  *
  * @level place
+ * @need what I may tell of a mill, a crane or a pump in its row
  * @module
  */
 

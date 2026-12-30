@@ -8,6 +8,17 @@ title: geometry/shapes
 
 Every module of `geometry/shapes/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A bent pipe, a rope, a branch or a tentacle along a curve
+
+`sweepTube` of `geometry/shapes/swept-tube.js` ([Matter and motion](matter.md)). Tubes along a curved path: a trunk, a tentacle, a pipe, a rope.
+
+```js
+import { sweepTube } from 'roamwright/geometry/shapes/swept-tube.js';
+
+const points = [[0, 0, 0], [0.2, 0.6, 0], [0.7, 1, 0.2], [1.4, 1.1, 0.6]];
+sweepTube(into, points, { sides: 10, radius: along => 0.12 * (1 - 0.6 * along), color: [0.28, 0.2, 0.13] });
+```
+
 ## A chain from a wall to a wrist, over a well or under a lamp
 
 `linkShape` of `geometry/shapes/chain-links.js` ([Parts](part.md)). Chains, link by link: where each link of one lies from its one end to its other, every other one turned on its side, for an instanced mesh of one link. A wall of irons, a well's chain and a drawbridge's are a few lines and one draw.
@@ -35,6 +46,31 @@ const ground = new GeometryBuilder();
 sampleSurface(ground, 8, 8, (u, v) => [16 * u, 2 * Math.sin(u * Math.PI), 16 * v], [0.3, 0.5, 0.2]);
 const parts = ground.parts(); // 128 triangles
 ```
+
+## A face of rock, ice or stiff cloth, sharp where it folds and smooth between
+
+`sampleRockSheet` of `geometry/shapes/creased-sheet.js` ([Matter and motion](matter.md)). Rock, snow and cloth as one sheet with sharp edges where it folds and smooth light where it does not.
+
+```js
+import { sampleRockSheet } from 'roamwright/geometry/shapes/creased-sheet.js';
+
+const face = (u, v) => [u * 12, v * 7, Math.abs(Math.sin(u * 9)) * 1.4],
+  tone = (u, v) => [0.36 + 0.1 * v, 0.34 + 0.1 * v, 0.3 + 0.1 * v];
+sampleRockSheet(into, 24, 14, face, tone, { crease: 0.8 });
+```
+
+## A great old stone, rounded and eaten by the weather
+
+`weatheredBody` of `geometry/shapes/weathered-body.js` ([Matter and motion](matter.md)). A great stone long in the weather: a block whose corners have gone round and whose faces are eaten in hollows, large, middling and small. The cut bodies of stone-body.js have flat breaks, right for a stone one can lift; on one as high as a house those would be planes metres wide. Pure arithmetic but for the shape it writes, worker-safe.
+
+```js
+import { weatheredBody } from 'roamwright/geometry/shapes/weathered-body.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const { position, normal } = weatheredBody(mulberry32(4), { long: 3, high: 2.2, deep: 1.6 });
+```
+
+**Gives back:** Three corners to a triangle.
 
 ## A pot, a tankard or a carved cup
 
@@ -88,6 +124,28 @@ rod(into, {}, [[0, 0.02, 0.02, [0.4, 0.3, 0.2]], [0.6, 0.012, 0.012, [0.4, 0.3, 
 
 **Shown by:** [scenes-movement.js](../../examples/scenes-movement.js), [scenes.js](../../examples/scenes.js).
 
+## A rope, a cable or a hose between two things that move
+
+`createSaggingTube` of `geometry/shapes/sagging-tube.js` ([Matter and motion](matter.md)). A rope, a cable or a hose that hangs between two points which may move.
+
+```js
+import { createSaggingTube } from 'roamwright/geometry/shapes/sagging-tube.js';
+
+const rope = createSaggingTube({ spanSegments: 24, radialSegments: 6, radius: 0.02, slack: 1.05 });
+```
+
+## A shape that no box or tube gives: a gourd, a statue's cloak, a hide
+
+`createSculptor` of `geometry/shapes/sculpt.js` ([Matter and motion](matter.md)). Shapes made by hand, as it were: rings lofted along a path, and a sphere pushed into any form.
+
+```js
+import { createSculptor } from 'roamwright/geometry/shapes/sculpt.js';
+
+const { loft } = createSculptor();
+```
+
+**Gives back:** The tools; `setCoarseness` sets how coarse what is made after it is cut: 0 in full, 1 half as fine, 2 for the smallest on the screen.
+
 ## A small raised picture on a pendant, a brooch, a seal or a plaque
 
 `drawRelief` of `geometry/shapes/drawn-relief.js` ([Matter and motion](matter.md)). A relief drawn in strokes: a small raised picture with an outline of its own, as on a pendant, a brooch, a seal, a coin or a plaque over a door. Each stroke is a line that swells and thins and stands up round over the others; one that is `cut` goes down into them. Where strokes meet the ground between them is darker, as old silver is.
@@ -116,6 +174,16 @@ const burn = new Mesh(laidOutlines([raggedRing(0.2, { seed: 4 })]), black);
 
 **Gives back:** With its places and which way they look.
 
+## Dry palm fronds lying under the palms
+
+`fallenPalmFrond` of `geometry/shapes/fallen-frond.js` ([Parts](part.md)). A dry palm frond lying on the ground, for a builder. Worker-safe.
+
+```js
+import { fallenPalmFrond } from 'roamwright/geometry/shapes/fallen-frond.js';
+
+fallenPalmFrond(into, 2.4, 0.4, [0.42, 0.32, 0.16]);
+```
+
 ## The shape of a line drawn by hand in sand, on a wall or on a page, with what the point pushed up beside it
 
 `drawnLine` of `geometry/shapes/drawn-line.js` ([Parts](part.md)). A line as a hand draws it: a finger in the sand, a dagger's point on a wall, chalk on a floor, a pen on a page. It is one shape whose corners follow the hand, so that the first of them are the line half drawn (`createDrawnLine`, rendering/land/laid-marks.js, shows it so).
@@ -129,12 +197,3 @@ const line = new Mesh(drawnLine(strokes, { thick: 0.02, color: [0.2, 0.13, 0.06]
 ```
 
 **Gives back:** With places, normals and colours.
-
-## Public, without an example yet
-
-- `geometry/shapes/creased-sheet.js`: Rock, snow and cloth as one sheet with sharp edges where it folds and smooth light where it does not.
-- `geometry/shapes/fallen-frond.js`: A dry palm frond lying on the ground, for a builder.
-- `geometry/shapes/sagging-tube.js`: A rope, a cable or a hose that hangs between two points which may move.
-- `geometry/shapes/sculpt.js`: Shapes made by hand, as it were: rings lofted along a path, and a sphere pushed into any form.
-- `geometry/shapes/swept-tube.js`: Tubes along a curved path: a trunk, a tentacle, a pipe, a rope.
-- `geometry/shapes/weathered-body.js`: A great stone long in the weather: a block whose corners have gone round and whose faces are eaten in hollows, large, middling and small.

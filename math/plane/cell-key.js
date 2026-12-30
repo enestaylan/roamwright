@@ -1,7 +1,13 @@
 /**
  * One key for a cell of a grid, for a Map of what stands in each cell (colliders, buckets of points).
  *
+ * ```js
+ * const cells = new Map([[cellKey(3, -2), ['a tree']]]);
+ * const here = cells.get(cellKey(Math.floor(15 / 4), Math.floor(-7 / 4)));
+ * ```
+ *
  * @level matter
+ * @need to find what stands near a place without looking at everything
  * @module
  */
 

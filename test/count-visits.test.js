@@ -26,7 +26,9 @@ test('a visit is counted on the published site alone, under its world', () => {
     { asked, told } = run(html, 'https://example.com');
   assert.deepEqual(asked, ['https://www.googletagmanager.com/gtag/js?id=G-0000000000']);
   assert.equal(told[1][1], 'G-0000000000');
-  assert.equal(told[1][2].content_group, 'Mill </script> & Brook');
+  assert.equal(told[1][2].send_page_view, false);
+  assert.deepEqual(told[2].slice(0, 2), ['event', 'page_view']);
+  assert.equal(told[2][2].content_group, 'Mill </script> & Brook');
   assert.equal(html.match(/<\/script>/g).length, 1, 'a name cannot end the script');
   assert.deepEqual(run(html, 'http://localhost:8765').asked, []);
   assert.deepEqual(run(html, 'https://example.com', true).asked, []);

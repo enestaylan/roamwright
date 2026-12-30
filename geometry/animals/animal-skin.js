@@ -3,7 +3,13 @@
  * fall, so a ribcage, a tucked belly, a thigh or a muzzle is a list of stations; and the locks of a coat. Everything goes into a GB as
  * weighted vertices (GB.raw): x is the beast's side, y up, z its nose.
  *
+ * ```js
+ * const builder = new GB();
+ * facet(builder, [0, 0, 0, 0, 1, 0, 1, 1, 1], [0, 0, 1, 0, 1, 0, 1, 1, 1], [1, 0, 1, 0, 1, 0, 1, 1, 1], [1, 0, 0, 0, 1, 0, 1, 1, 1], 0);
+ * ```
+ *
  * @level matter
+ * @need a leg, a neck or a trunk of a beast as a tube with muscles in it
  * @module
  */
 

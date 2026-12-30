@@ -1,7 +1,13 @@
 /**
  * Dogs and their kin, cats and bears with them, as kinds of creature: numbers over the bodies of animal-canine-breeds.js.
  *
+ * ```js
+ * const families = Object.keys(BREEDS);
+ * const [far, near] = atOnce(breedSkins(breedKind('wolf', undefined, undefined, BREEDS)));
+ * ```
+ *
  * @level whole
+ * @need which dogs, cats and bears the engine can make
  * @module
  */
 import { CANINE_BASE, CANINE_BREEDS } from './animal-canine-breeds.js';

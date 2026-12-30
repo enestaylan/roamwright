@@ -5,6 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { makePages } from './make-pages.mjs';
 import { landingCards } from './public-pages.mjs';
+import { deadLinks } from './sitemap.mjs';
 import { stagePages } from './stage-pages.mjs';
 
 const MAP = '<script type="importmap">{"imports":{"kit":"../node_modules/kit/main.js","kit/more/":"../node_modules/kit/extra/"}}</script>';
@@ -177,7 +178,16 @@ test("the engine's own pages are staged whole", async t => {
       .map(name => readFileSync(path.join(root, name), 'utf8'))
       .join('');
   const alone = pages.filter(page => page.startsWith('examples/') && page !== 'examples/index.html' && !told.includes(page));
-  assert.deepEqual(alone, [], 'publishing stops on a page that no other leads to: link it, or let it say noindex and stay at home');
+  const [ofPlaces, others] = [alone.filter(page => page.includes('/location/')), alone.filter(page => !page.includes('/location/'))];
+  assert.ok(ofPlaces.length > 50 && pages.includes('bilkent/location/library/index.html'), 'a page for each place of each world');
+  for (const page of ofPlaces) {
+    const [world, place] = page.split('location/');
+    assert.ok(
+      readFileSync(path.join(site, world, 'index.html'), 'utf8').includes(`href="location/${place.replace('index.html', '')}"`),
+      page,
+    );
+  }
+  assert.deepEqual(others, [], 'publishing stops on a page that no other leads to: link it, or let it say noindex and stay at home');
 });
 
 test('every example has a card on the landing page or words of its own, and every card opens an example', () => {
@@ -206,4 +216,13 @@ test('a world that the landing page opens lays no words or buttons of its own ov
       `${page}: the keys and the small map come from the kit, and nothing else stands there`,
     );
   }
+});
+
+test('a reference is asked for links that lead to no file of it, each told once', t => {
+  const folder = mkdtempSync(path.join(tmpdir(), 'dead-links-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  mkdirSync(path.join(folder, 'pages'));
+  writeFileSync(path.join(folder, 'index.html'), '<a class="x" href="pages/a.html#top">a</a><a href="https://example.org/gone">out</a>');
+  writeFileSync(path.join(folder, 'pages/a.html'), '<a href="../index.html">home</a><a href="b.md#one">b</a><a href="b.md#two">b</a>');
+  assert.deepEqual(deadLinks(folder), ['pages/a.html: a link leads to pages/b.md, which is not there']);
 });

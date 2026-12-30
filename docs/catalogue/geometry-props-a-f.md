@@ -222,6 +222,18 @@ hungCoat(new GeometryBuilder(), { cloth: 0xefece4, long: 0.95, hood: false, broa
 coatOver(new GeometryBuilder(), { cloth: 0x6b2f2a, up: 0.42, behind: 0.22 }); // over a chair whose seat is at the joint
 ```
 
+## A coffee counter, a pastry case, stacks of paper cups, a low café table, an air conditioner in a ceiling
+
+`barCounter` of `geometry/props/cafe-parts.js` ([Parts](part.md)). What a coffee house is fitted with behind and round its counter: the counter itself, whose top may run out in a round tongue over a scroll; a chilled case with lit tiers behind straight or bowed glass; cups turned over in stacks; a low table with a rim round its inlay; an air cassette let into a ceiling.
+
+```js
+import { barCounter, chilledCase, cupStacks } from 'roamwright/geometry/props/cafe-parts.js';
+
+barCounter(into, { wide: 2.6, tongue: 0.7 });
+chilledCase(into, { wide: 1.6, bowed: true });
+cupStacks(into, { stacks: 5 });
+```
+
 ## A column of salt, ice or dripstone in a cave
 
 `grownColumn` of `geometry/props/crystal-parts.js` ([Parts](part.md)). What grows out of water in a cave: a column of salt, ice or dripstone from the floor to the vault, many shafts grown into one and swollen where they meet the rock.
@@ -269,16 +281,17 @@ plankLeaf(new GeometryBuilder(), { wide: 1.1, high: 2.1 });
 plankLeaf(new GeometryBuilder(), { split: 0.4, hangs: 0.06 }); // broken in, and off its upper hinge
 ```
 
-## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign
+## A door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a post that bends when a car touches it
 
-`doormat` of `geometry/props/doorside-parts.js` ([Parts](part.md)). What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher under its sign.
+`doormat` of `geometry/props/doorside-parts.js` ([Parts](part.md)). What lies and hangs by a door and along a corridor of today: a mat, the box of an air conditioner on an outside wall with its pipe, a fire extinguisher under its sign; and the soft post that keeps cars off the kerb before it.
 
 ```js
-import { coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
+import { bendingPost, coolingBox, doormat, extinguisher } from 'roamwright/geometry/props/doorside-parts.js';
 
 doormat(into, { wide: 1.8, deep: 0.9 });
 coolingBox(into, { pipe: 3 }); // on a wall, its joint under the box
 extinguisher(into, {}); // on a wall, its joint on the floor
+bendingPost(into, {}); // on a road
 ```
 
 ## A drainpipe, a ventilation unit or a vent for a large house of today
@@ -320,6 +333,18 @@ const { grip, bridge } = fiddle(into, { wood: 0x7c4a26 }); // its foot, where a 
 fiddleBow(into, { at: grip.at }); // lying along its neck
 ```
 
+## A filter coffee brewer, an orange press, a small quick oven
+
+`filterBrewer` of `geometry/props/bar-machines.js` ([Parts](part.md)). The machines that stand on the back bar of a coffee house beside its espresso machine: a brewer of filter coffee with its two urns, a press that squeezes oranges in a glass front, and the quick oven sandwiches are warmed in.
+
+```js
+import { filterBrewer, orangePress, snackOven } from 'roamwright/geometry/props/bar-machines.js';
+
+filterBrewer(into, { urns: 2 });
+orangePress(into);
+snackOven(into);
+```
+
 ## A fireplace in a hall, a kitchen or an inn, with its mantel and its hood
 
 `chimneyBreast` of `geometry/props/chimney-parts.js` ([Parts](part.md)). A fireplace against a wall: two piers with a mantel over them, a hood of stone drawing in to the flue, its back black with soot, and a pair of iron dogs to lay the logs on. The fire itself, the pot over it and what stands on the mantel are parts of their own, on its joints.
@@ -358,6 +383,19 @@ const { seat, rest } = crossedLegs(into, { wide: 0.55, back: 0.5 });
 slungCloth(into, { at: seat.at, fits: seat, cloth: 0x8b2f3a });
 slungCloth(into, { at: rest.at, fits: rest, cloth: 0x8b2f3a, sag: 0.02 });
 ```
+
+## A great cross of lashed timbers with the spike that is driven through it
+
+`boundCross` of `geometry/props/bound-cross.js` ([Parts](part.md)). A cross of whole trunks (`boundCross`), an upright and a crossbeam each of several hewn timbers bound side by side, lashed where they meet, and the great spike that holds a body on it (`forgedSpike`). Pure geometry, worker-safe.
+
+```js
+import { boundCross, forgedSpike } from 'roamwright/geometry/props/bound-cross.js';
+
+const { face, beam } = boundCross(into, { seed: 4 });
+forgedSpike(into, [0.6, beam, face + 0.3], [0.6, beam, face - 0.2]); // from its head to its point
+```
+
+**Gives back:** How far its face stands before the upright's middle, and the crossbeam's height.
 
 ## A grenade of clay, a bone whistle, an eel or a small child in somebody's arms
 
@@ -554,6 +592,20 @@ import { beastSkull } from 'roamwright/geometry/props/bone-parts.js';
 beastSkull(into, { long: 0.5, horns: 0.35 });
 ```
 
+## A sword or a knife of my own, with its hilt and the sheath that fits it
+
+`bladeKind` of `geometry/props/blade-kind.js` ([Parts](part.md)). A kind of blade of one's own, for a tool or a weapon: its measures and its hilt, and the sheath that fits it.
+
+```js
+import { bladeKind } from 'roamwright/geometry/props/blade-kind.js';
+import { buildTool } from 'roamwright/geometry/props/build-tool.js';
+
+const glaive = bladeKind('Glaive', { long: 1.2, wide: 0.1, steel: 0x8a7a62, guard: 0 }, { r: 0.016, stow: 'back' });
+buildTool(into, glaive); // its grip at the origin, its point towards +z
+```
+
+**Gives back:** The row. **Shown by:** [scenes.js](../../examples/scenes.js).
+
 ## A table, a seat or a bed of my own, joined from legs, a back, arms and cushions
 
 `trestles` of `geometry/props/furniture-parts.js` ([Parts](part.md)). What tables and seats are joined from: legs with their rails, a trestle, a top of planks, a back, arms and a cushion. Each stands upright at its joint, x across and its front to +z, and gives back the joints the next part stands on.
@@ -733,6 +785,18 @@ layCoin(into, { at: [0.4, 0, 0], wide: 0.03 }); // one lying on its face
 // a sleeve of them down a forearm, bare on the side that lies against the body
 layCoinRows(into, { stations: [[0, 0.046, 0.047], [-0.14, 0.038, 0.04], [-0.24, 0.028, 0.033]], from: -0.6, to: 3.8, wide: 0.034 });
 coinHeap(into, { wide: 0.7, deep: 0.45, high: 0.06, count: 90 }); // what fills a chest
+```
+
+## Hands and people that find the table beside them, and keep out of it
+
+`furnitureTop` of `geometry/props/furniture-tops.js` ([Parts](part.md)). Where a place's furniture has its tops: the boards of its tables, benches, counters and beds and the bars of its rails, each noted by whatever builds it, so that people keep their bodies out of it and lay their arms on it (figure-at-furniture.js). Every length is metres in the world, `turn` radians about the vertical.
+
+```js
+import { furnitureTop, topsWithin } from 'roamwright/geometry/props/furniture-tops.js';
+
+const tops = [furnitureTop({ x: 2, z: 0, hx: 0.8, hz: 0.5, top: 0.76, under: 0.7 })], // a table 1.6 m by 1 m
+  beside = [];
+if (topsWithin(tops, { x: 1, z: 0, reach: 0.4, low: 0.5, high: 1.1 }, beside)) console.log(beside[0].top);
 ```
 
 ## Ladles on a rail, knives on a rack, a chopping board, a pile of plates, a rack of glasses, bottles on a shelf, salt and napkins, a price card
@@ -987,12 +1051,6 @@ import { distantFigure } from 'roamwright/geometry/props/distant-figure.js';
 
 distantFigure(new GeometryBuilder(), { high: 1.8, cloth: 0x57554b, helm: 0x4e5148, spear: 3.4 });
 ```
-
-## Public, without an example yet
-
-- `geometry/props/blade-kind.js`: A kind of blade of one's own, for a tool or a weapon: its measures and its hilt, and the sheath that fits it.
-- `geometry/props/bound-cross.js`: A cross of whole trunks (`boundCross`), an upright and a crossbeam each of several hewn timbers bound side by side, lashed where they meet, and the great spike that holds a body on it (`forgedSpike`).
-- `geometry/props/furniture-tops.js`: Where a place's furniture has its tops: the boards of its tables, benches, counters and beds and the bars of its rails, each noted by whatever builds it, so that people keep their bodies out of it and lay their arms on it (figure-at-furniture.js).
 
 ## Inner parts that several share
 

@@ -2,7 +2,15 @@
  * Where a vehicle's axles are along it, and where those stand that draw it, from the joints of its moving parts: what `layOnWay`
  * (motion/vehicles/vehicle-rolling.js) lays it on its way by. Worker-safe.
  *
+ * ```js
+ * const houseKit = createHouseKit({ shapes: createUnitShapes() });
+ * const { movingVehicle } = createProps({ houseKit, shapes: createUnitShapes(), vnoise: createNoise(5).vnoise, hash: createHash(5) });
+ * const wagon = movingVehicle({ kitNew: houseKit.kitNew, takeApart: splitMoving }, mulberry32(4), 'oxWagon');
+ * const { beasts, fore, aft } = vehicleReach(wagon);
+ * ```
+ *
  * @level part
+ * @need where a cart's axles are and where its horses stand
  * @module
  */
 

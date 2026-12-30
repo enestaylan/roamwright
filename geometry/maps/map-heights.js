@@ -9,7 +9,13 @@
  *
  * Plain arithmetic over arrays, for a page or a worker.
  *
+ * ```js
+ * const values = Float32Array.from({ length: 16 }, (_, i) => 2 + (i % 4)); // metres over the sea, a point every 30 m
+ * const ground = createRasterGround({ x0: 0, z0: 0, spacing: 30, columns: 4, rows: 4, values }, { noise: createNoise(3) });
+ * ```
+ *
  * @level place
+ * @need smooth ground out of a coarse grid of measured heights
  * @module
  */
 

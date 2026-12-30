@@ -22,7 +22,7 @@
  * @module
  */
 import { insidePolygon } from '../../math/plane/polygon.js';
-import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
+import { cleanOutline, convexParts, cutBy, squaresUnder, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
 import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
@@ -34,7 +34,8 @@ const LONG = 24, // metres that one part of an edge goes on at the most
   MOST = 40, // and pieces of its line in it
   FILED = 8, // metres, of the squares the areas are filed in
   STANDS = 0.02, // metres under which a rim is walked over, and a step between two areas left open
-  BESIDE = 0.01; // metres off a pit at which the ground beside it is asked for
+  BESIDE = 0.01, // metres off a pit at which the ground beside it is asked for
+  KERB_OVER = 0.005; // metres a kerb stands over what it holds: the edging of a pavement drawn a finger's breadth off its line would else lie in its top
 
 /** What an area may say of itself. */
 export const GROUND_FIELDS = Object.freeze({
@@ -44,6 +45,7 @@ export const GROUND_FIELDS = Object.freeze({
   'holes?': 'outlines',
   surface: Object.keys(SURFACE),
   colour: 'colour',
+  'covered?': 'flag', // grass whose colour is that of the `cover` from place to place, in the place of `colour`: green, straw, needles and earth go over into each other without an edge
   'wear?': 'number',
   'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes, of 5 pale and grey ones mixed; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 7 in configurable patterns (`SETT_FANS`)
   'turn?': 'number', // radians its pattern is turned by
@@ -90,7 +92,7 @@ const keyOf = (i, j) => i * 8192 + j;
  * @param {object[]} options.areas Rows of {@link GROUND_FIELDS}; a later one lies over the earlier.
  * @param {ReturnType<import('../land/natural-cover.js').createNaturalCover>} [options.cover] How its grass is worn, and where feet have trodden ways through it: the earth shows there. Give
  *   `growGrass` the same, and the blades stand where the ground is green.
- * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`. Grass unless given.
+ * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`, and `covered` as an area has it. Grass unless given.
  * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there; one that says `isRamp` is a ramp (`layRamp`).
  * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
  * @param {{ line: number[][], closed?: boolean, group: string, holds?: object, width?: number, rise?: number, surface?: string, colour?: number, wear?: number }[]} [options.kerbs=[]] Stones along lines that go
@@ -128,15 +130,13 @@ export function layGround({
     tileX = x => Math.floor((x - rect.x0) / side),
     tileZ = z => Math.floor((z - rect.z0) / side);
   function file(into, part, row) {
-    const box = boxOf(part),
-      piece = { ...row, part, box, order: filed++ };
-    for (let i = Math.floor(box.x0 / FILED); i <= Math.floor(box.x1 / FILED); i++)
-      for (let j = Math.floor(box.z0 / FILED); j <= Math.floor(box.z1 / FILED); j++) {
-        const key = keyOf(i, j),
-          list = into.get(key);
-        if (list) list.push(piece);
-        else into.set(key, [piece]);
-      }
+    const piece = { ...row, part, box: boxOf(part), order: filed++ };
+    squaresUnder(part, FILED, (i, j) => {
+      const key = keyOf(i, j),
+        list = into.get(key);
+      if (list) list.push(piece);
+      else into.set(key, [piece]);
+    });
   }
   function at(from, x, z, isMeant = null) {
     const list = from.get(keyOf(Math.floor(x / FILED), Math.floor(z / FILED)));
@@ -341,7 +341,7 @@ export function layGround({
           outer = heightOf(there === base ? null : there, x, z),
           // a kerb on a bank stands no lower than what it holds
           behind = area.isKerb ? heightOf(own, inX, inZ) : inner;
-        return [Math.min(inner, outer), y ?? Math.max(inner, outer, behind) + rise];
+        return [Math.min(inner, outer), y ?? Math.max(inner, outer, behind) + rise + (area.isKerb ? KERB_OVER : 0)];
       },
       bends: crossings,
     }));
@@ -367,6 +367,17 @@ export function layGround({
       });
     }
   }
+  // Whether the wall beside a flight of steps, or a rim, stands before a bare step along all of it, at least as high: its face is then the one that is seen, and the
+  // step's would lie in the same plane.
+  function isBehindWall({ from, to, length }, high) {
+    const [ax, az] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+    return [0.05, 0.5, 0.95].every(share =>
+      [-BESIDE, BESIDE].some(out => {
+        const [x, z] = [from[0] + ax * length * share + az * out, from[1] + az * length * share - ax * out];
+        return at(rims, x, z)?.topAt(x, z) > high - STANDS;
+      }),
+    );
+  }
   function buildEdges(faces, box) {
     const own = new Set();
     for (let i = tileX(box.x0); i <= tileX(box.x1 - 1e-6); i++)
@@ -389,7 +400,7 @@ export function layGround({
         }
         const inner = heightOf(area, x, z),
           outer = heightOf(beam.there === base ? null : beam.there, x, z);
-        if (Math.abs(inner - outer) < STANDS) continue;
+        if (Math.abs(inner - outer) < STANDS || isBehindWall(beam, Math.max(inner, outer))) continue;
         const higher = inner > outer ? area : beam.there;
         faces.use(SURFACE[higher.surface], paint(faces, higher.colour), higher.wear ?? 0.4, higher.seed ?? 0);
         buildStep(faces, beam, inner < outer);

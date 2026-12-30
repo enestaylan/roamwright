@@ -3,10 +3,17 @@
  * behind a slim one. Where a body or what it wears stands out farther, the hands are moved clear of it here, once, when the look is made: the wrist
  * is put off its surface and the arm bent anew to reach it, its elbow kept to the side it was on.
  *
+ * ```js
+ * const padded = { position: [-0.3, 0.8, 0, 0.3, 0.8, 0], aJoints: [0, 0, 0, 0] }; // a body's points and bones
+ * const [left, right] = armsOut(padded, 0.2); // how far out each arm hangs
+ * ```
+ *
  * @level part
+ * @need hands of a stout or heavily dressed person that do not go through the clothes
  * @module
  */
 import { clamp } from '../../math/numbers/scalar.js';
+import { numbersOf } from '../../geometry/meshes/dropped-arrays.js';
 import { solveTwoBone } from '../../math/people/two-bone.js';
 import { CROWD_CHEST } from '../../geometry/people/crowd-weld.js';
 import { minus, cross, dot, moved, unit, joinedTurns } from '../../math/numbers/vectors.js';
@@ -75,10 +82,10 @@ export const crowdBody = ({ position, aJoints, index }) => ({ position, joints: 
  * @returns {object}
  */
 export const figureBody = ({ index, attributes: { position, skinIndex } }) => ({
-  position: position.array,
-  joints: skinIndex.array,
+  position: numbersOf(position),
+  joints: numbersOf(skinIndex),
   each: 4,
-  index: index?.array,
+  index: index ? numbersOf(index) : undefined,
 });
 
 // How thick a forearm in its sleeve is where it is asked whether it is clear: from its bone to the farthest of its skin or cloth there.

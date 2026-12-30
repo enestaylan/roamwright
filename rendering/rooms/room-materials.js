@@ -3,7 +3,12 @@
  * and plain surfaces (copies of a world's own, so that what is built out of doors is never changed by a room), limewashed
  * plaster, polished stone, metal, the leaded glass of a window lit by the sky beyond it, and the flame of a candle or a lamp.
  *
+ * ```js
+ * const { uniforms, wood, plaster, glass } = createRoomMaterials(); // one set for all the rooms of a world
+ * ```
+ *
  * @level matter
+ * @need the wood, plaster, cloth, metal and window glass of a room, all under its own light
  * @module
  */
 

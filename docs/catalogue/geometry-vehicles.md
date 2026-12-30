@@ -363,11 +363,37 @@ defineKind('vehicle', 'longSaloon', { ...saloon, recipe: { ...saloon.recipe, bod
 - `geometry/vehicles/vehicle-large.js`: The large vehicles of a town of today as rows of numbers: a van, a delivery lorry, a bus and the cars of a tram.
 - `geometry/vehicles/vehicle-recipe.js`: The recipe of a car, a van, a bus or a car of a tram from its row of numbers: the parts such a vehicle always has, in the order they are written, each told its own of the numbers.
 
-## Public, without an example yet
+## The wood, iron and cloth of a cart, a mill or a crane I build myself
 
-- `geometry/vehicles/part-stuffs.js`: What the parts of a cart, a mill or a gate share: the builder of each stuff they are made of, the frame they are built in, a sawn timber from one place to another, and a thing turned on a lathe.
-- `geometry/vehicles/rider-on-bicycle.js`: Where a rider and a bicycle meet, by itself: the crowd's poses, which every page with people loads, need the places and not the bicycle.
-- `geometry/vehicles/vehicle-mesh.js`: What the triangles of a vehicle are gathered in, and what a face of one can be.
+`beam` of `geometry/vehicles/part-stuffs.js` ([Parts](part.md)). What the parts of a cart, a mill or a gate share: the builder of each stuff they are made of, the frame they are built in, a sawn timber from one place to another, and a thing turned on a lathe. Worker-safe.
+
+```js
+import { beam } from 'roamwright/geometry/vehicles/part-stuffs.js';
+
+beam(into, [[0, 1, -1], [0, 1, 1]], [0.12, 0.16], [0.3, 0.2, 0.12]);
+```
+
+## What a car's paint, glass, lamps and tyres are told apart by
+
+`VehicleMesh` of `geometry/vehicles/vehicle-mesh.js` ([Matter and motion](matter.md)). What the triangles of a vehicle are gathered in, and what a face of one can be. Worker-safe.
+
+```js
+import { VehicleMesh } from 'roamwright/geometry/vehicles/vehicle-mesh.js';
+
+const mesh = new VehicleMesh();
+```
+
+## Where the feet, the hands and the seat of a cyclist belong
+
+`BICYCLE_AT` of `geometry/vehicles/rider-on-bicycle.js` ([Matter and motion](matter.md)). Where a rider and a bicycle meet, by itself: the crowd's poses, which every page with people loads, need the places and not the bicycle.
+
+```js
+import { BICYCLE_AT } from 'roamwright/geometry/vehicles/rider-on-bicycle.js';
+
+const { saddle, grips, pedal } = BICYCLE_AT;
+```
+
+**In `BICYCLE_AT`:** `saddle`, `grips`, `crank`, `pedal`, `step`, `gear`.
 
 ## Inner parts that several share
 

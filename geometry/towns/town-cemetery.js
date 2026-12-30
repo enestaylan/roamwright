@@ -4,7 +4,15 @@
  * or broken slabs with standing, leaning or fallen headstones), house tombs along the back side,
  * scattered bones between rows, and wind-driven sand banked against the walls. Worker-safe.
  *
+ * ```js
+ * const plan = { yaw: 0, half: 100, depth: 200, wall: 0xb0a088, gates: [] },
+ *   town = createCityFortification().cityKit({ id: 'town', decks: [], grid: new Map(), ground: groundAt }, townFrame({ id: 'town', plan, x: 0, z: 0, water: 0 }));
+ * const { cemetery } = createTownCemetery();
+ * cemetery(town, mulberry32(42), { u: 0, v: 60, w: 36, d: 28 });
+ * ```
+ *
  * @level place
+ * @need a walled graveyard with headstones and tombs, some of them open
  * @module
  */
 import { dim } from '../../math/numbers/color.js';
@@ -69,7 +77,7 @@ export function createTownCemetery({
           middleU,
           y - 0.6,
           -middleV,
-          len + cfg.wallThickness,
+          len + cfg.wallThickness - 0.03, // at a corner its end lies inside the other wall's face
           cfg.wallHeight + 0.6,
           cfg.wallThickness,
           dim(col, 0.9 + random() * 0.06),

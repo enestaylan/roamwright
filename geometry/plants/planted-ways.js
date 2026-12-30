@@ -30,6 +30,8 @@ import { PointBuckets } from '../ground/point-buckets.js';
  * @property {readonly string[]} kinds What it is of; one named twice comes twice as often.
  * @property {number} every Metres from one to the next along the way.
  * @property {number} [back=3] Metres from the way's edge to the row, or to the belt's front.
+ * @property {number} [seek=0] For a way whose edge is not that of its paving: how far outside the way's edge the open ground may begin, metres. Each place then looks outward for the first
+ *   where its kind may stand, and `back` and `deep` are counted from there; none is planted where there is no such place.
  * @property {number} [deep=0] How far back the belt goes, metres; 0 for a single row.
  * @property {number} [apart=every] Metres between the rows of a belt.
  * @property {1 | -1 | 0} [side=0] Right or left of the way as its line runs, or both.
@@ -44,7 +46,14 @@ import { PointBuckets } from '../ground/point-buckets.js';
 
 const AWAY = 60, // metres past which a way is not asked whether a place lies on it
   LEAST = 3, // pieces of a hedge in a row
+  LOOK = 0.4, // metres from one look to the next for the edge of the paving
   CLOSE = 0.55; // of what it needs, how near a plant of another row may come
+
+// How far out from the edge of a way the first place lies where one may stand, metres; null where there is none within `seek`.
+function openFrom([ax, az], [ox, oz], half, seek, isOpen) {
+  for (let off = 0; off <= seek; off += LOOK) if (isOpen(ax + ox * (half + off), az + oz * (half + off))) return off;
+  return null;
+}
 
 // The places along a line, `gone` metres from its beginning, and which way it runs there.
 function* along(line, every, first) {
@@ -90,7 +99,7 @@ export function plantWays({ ways, isFree = () => true, clear = [], seed = 0 }) {
   let row = 0;
   for (const { line, width = 6, plants = [] } of ways)
     for (const { kinds, every, back = 3, deep = 0, apart = every, side = 0, run = 0, ...own } of plants) {
-      const { mixed = 0.15, loose = 0.12, chance = 1, size = [0.85, 1.15], needs = 2.4, isHedge = false } = own;
+      const { mixed = 0.15, loose = 0.12, chance = 1, size = [0.85, 1.15], needs = 2.4, isHedge = false, seek = 0 } = own;
       for (const hand of side ? [side] : [1, -1])
         for (let off = back; off <= back + deep; off += apart) {
           row++;
@@ -103,15 +112,18 @@ export function plantWays({ ways, isFree = () => true, clear = [], seed = 0 }) {
             place++;
             const [isThere, stray, aside, pick, grown] = [random() < chance, random(), random(), random(), random()];
             if (!isThere) continue;
-            const over = [-way[1] * hand, way[0] * hand],
-              away = width / 2 + off + (deep ? (aside - 0.5) * apart * loose * 1.6 : (aside - 0.5) * every * loose * 0.5),
-              slip = (stray - 0.5) * 2 * loose * every,
-              x = at[0] + over[0] * away + way[0] * slip,
-              z = at[1] + over[1] * away + way[1] * slip;
             // which kind the row is of here, or another between
             const stretch = run ? mulberry32(Math.floor(streams + gone / run) * 7919 + row)() : pick,
               isOdd = run && pick < mixed,
-              kind = kinds[Math.floor((isOdd ? pick / mixed : stretch) * kinds.length)];
+              kind = kinds[Math.floor((isOdd ? pick / mixed : stretch) * kinds.length)],
+              over = [-way[1] * hand, way[0] * hand],
+              slip = (stray - 0.5) * 2 * loose * every,
+              from = [at[0] + way[0] * slip, at[1] + way[1] * slip],
+              open = seek ? openFrom(from, over, width / 2, seek, (x, z) => isFree(x, z, kind)) : 0;
+            if (open === null) continue;
+            const away = width / 2 + open + off + (deep ? (aside - 0.5) * apart * loose * 1.6 : (aside - 0.5) * every * loose * 0.5),
+              x = from[0] + over[0] * away,
+              z = from[1] + over[1] * away;
             if (isCrowded(x, z, needs) || kept.find(x, z, 0, one => Math.hypot(one.x - x, one.z - z) < one.r, true)) continue;
             if (isOnWay(x, z, Math.min(back, 1.2)) || !isFree(x, z, kind)) continue; // what takes longest is asked last
             if (place > piece + 1) part++;

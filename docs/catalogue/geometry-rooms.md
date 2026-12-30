@@ -8,17 +8,42 @@ title: geometry/rooms
 
 Every module of `geometry/rooms/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A board game on a table, with its pieces, or spilled on the floor
+
+`buildGameBoard` of `geometry/rooms/board-game.js` ([Wholes](whole.md)). A game played on the ground or a table top: a long wooden board with two rows of hollows, the small pieces lying in them, and the same pieces spilled. Metres, the foot of the board and the ground under the pieces at the origin. Worker-safe.
+
+```js
+import { buildGameBoard, buildSpilledPieces } from 'roamwright/geometry/rooms/board-game.js';
+
+buildGameBoard(into, { hollows: 6 });
+buildSpilledPieces(into, { pieces: 12 });
+```
+
+## A cabin or a hold inside a ship, with ribs, a ladder, cargo and stern windows
+
+`createRoomShipboard` of `geometry/rooms/room-shipboard.js` ([Groups and places](place.md)). What makes a room the inside of a ship: the ribs of the hull and the knees that carry the deck over them, the ladder up to a hatch, cargo stowed in the hold, windows across the stern and round portlights in the side. Each is laid in a room's frame (`startRoom` of `room-frame.js`), the hull running along z with its stern at the greater z. They stand apart from the room kit, so that only a room aboard loads them.
+
+```js
+import { createRoomShipboard } from 'roamwright/geometry/rooms/room-shipboard.js';
+
+const { hullRibs } = createRoomShipboard();
+hullRibs(room, { half: 2.6, from: -5, to: 5, ceiling: 2.1 });
+```
+
+**Gives back:** `hullRibs(room, { half, from, to, ceiling, step, tone })`: the ribs of both sides with their deck beams. `hatchLadder(room, x, z, ceiling, { tone, coaming, grating })`: a steep ladder and the hatch over it. `cargoStack(room, x, z, { crates, barrels, bales, yaw, tone, cloth, cord })`: stowed goods. `sternWindows(room, z, xs, { y, width, height, frame, glass, weight })`: a row of windows that let the day in. `portlight(room, x, y, z, { side, rim, glass, weight })`: one round window in the side.
+
 ## A cafe's terrace, a canteen or a garden with tables and chairs that somebody has sat at
 
 `cafeTables` of `geometry/rooms/cafe-tables.js` ([Parts](part.md)). The tables of a coffee house set out: chairs round each, not one as straight as the next and here and there one short, and on some of them what people left. As rows of things, for a room's `things`, for what stands `around` a house, or for `furnishRows`.
 
 ```js
-import { cafeTables } from 'roamwright/geometry/rooms/cafe-tables.js';
+import { cafeTables, tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 
 const things = cafeTables({ places: [[2, 1], [4.4, 1.3]], paints: [0xc8452f, 0x3f7f8c], bears: [['teaGlass', 2], ['laptop', 0.5]], seed: 3 });
+const oneByOne = tableWithChairs([2, 1], { wide: 1.2, deep: 0.7, turn: 0.3, table: { thing: 'slatTable' }, chair: { thing: 'wovenChair' } }); // where the plan has each
 ```
 
-**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js).
+**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js), [bilkent/coffee-house/inside.js](../../examples/bilkent/coffee-house/inside.js).
 
 ## A cave one walks into through a split in the rock, standing out of a hillside
 
@@ -35,6 +60,20 @@ console.log(cave.solids.length, cave.roofAt(-3, -20)); // circles that bar the w
 ```
 
 **Gives back:** Its skins; `base`, the ground's height at its middle; the circles that bar the way round it, open at the split; and how high its vault is over the floor at a place, or null where there is none.
+
+## A cellar, a tomb or a cell of rough-hewn stone with an arch
+
+`createRoomStonework` of `geometry/rooms/room-stonework.js` ([Parts](part.md)). Heavy stone cut by hand inside a room: rough-hewn sheets for its walls, floors and roofs, walls of great blocks with a round-headed arch through them, plates with worn signs etched in them, and heaps of dust and rubble. Each builds into a room started with `startRoom`, in its frame. It stands apart from the room kit, so that only a room that wants it loads it.
+
+```js
+import { createRoomStonework } from 'roamwright/geometry/rooms/room-stonework.js';
+
+const { archedWall, dustHeap } = createRoomStonework({ stone: 0xc8b090 });
+archedWall(room, { x: 0, z: 0, yaw: 0, width: 2, height: 3, past: 3, top: 4.5, thick: 0.6 });
+dustHeap(room, { x: 1, z: 1, r: 0.8, high: 0.3, seed: 4 });
+```
+
+**Gives back:** `stoneTone(x, y, z, dust, gain)`: the stone's linear colour at a point. `stoneSheet(room, across, up, at, options)`: a rough sheet through the points `at` gives. `archedWall(room, wall)`: a wall of blocks with an arch. `etchedPlate(room, plate)`: a smoothed plate with signs in it. `dustHeap(room, heap)`: a low mound.
 
 ## A hall or a cave hewn out of columns of rock
 
@@ -87,6 +126,20 @@ shell(startRoom('gatehouse', { x: 0, z: 0 }), {
 
 **Gives back:** The fill, for `wallRun` or a row of `shell`.
 
+## A poor room that has been searched, its chest thrown open and its door kicked in
+
+`createRoomRansacked` of `geometry/rooms/room-ransacked.js` ([Groups and places](place.md)). What is left of a poor household's room once it has been searched: a pallet slit and its straw spilled, the blanket dragged off, the chest thrown open and its clothes pulled out, the table or its stool knocked over, a jug broken, a cloak still on its peg; and a door kicked from its hinges that lies on the boards. For a sacked town, a raid, a flight. It stands apart from the room kit, so that only a room that was searched loads it.
+
+```js
+import { createRoomKit } from 'roamwright/geometry/rooms/room-kit.js';
+import { createRoomRansacked } from 'roamwright/geometry/rooms/room-ransacked.js';
+
+const { fallenDoor } = createRoomRansacked({ kit: createRoomKit() });
+fallenDoor(room, 0, 1);
+```
+
+**Gives back:** `fallenDoor`, `searchedHousehold`.
+
 ## A room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory, a shop of a mall
 
 `furnishRoom` of `geometry/rooms/room-uses.js` ([Groups and places](place.md)). A room furnished by its use: a study, a bedchamber, a hall to eat in. A use is a list of what stands in such a room and where, and a style is told to all of it at once. A world gives a use of its own as a list like these, with its own kinds in it.
@@ -108,6 +161,40 @@ furnishRoom(room, 'diningHall', { wide: 6, deep: 5, style: { wood: 0x5a4030 } })
 - `geometry/rooms/mall-uses.js`: How the shops of a mall are fitted out, each a list as `ROOM_USES` has them: clothes, shoes, a chemist's, jewels, spectacles, telephones, toys, things for the home, a hairdresser, a counter that sells food, an eating place.
 - `geometry/rooms/premises-uses.js`: Rooms where many are fed, meet, measure and speak to those far away: a dining hall, the room its food is given out in, a large kitchen with its scullery, a room to meet in, a laboratory of electronics, a shop of machines, a studio, a washroom.
 - `geometry/rooms/workplace-uses.js`: Rooms people work, learn and wait in today: an office, a room of computers, a class, a table for a seminar, a laboratory, a waiting room and a doctor's.
+
+## A room indoors with walls, a floor, a ceiling, lamps and furniture
+
+`createRoomKit` of `geometry/rooms/room-kit.js` ([Groups and places](place.md)). The room kit: interiors built as spaces of their own from a description in code (a room's size, its walls and their openings, its floors and ceilings, beams, hearths, lamps, stairs and arcades, placed by name) and a seed. A room is started with `startRoom`, laid out with the kit's builders in its own frame, and finished with `finishRoom` (rendering/rooms/room-space.js), which meshes it with its light baked in. The kit holds no world: a world makes one with its unit shapes, its seeded hash and a hook for the light sites its flames and hearths make.
+
+```js
+import { createRoomKit } from 'roamwright/geometry/rooms/room-kit.js';
+
+const { startRoom, shell } = createRoomKit(),
+  cellar = startRoom('cellar', { x: 0, z: 0 });
+shell(cellar, {
+  high: 2.4,
+  walls: [
+    { from: [-3, -2], to: [3, -2] },
+    { from: [3, -2], to: [3, 2] },
+    { from: [3, 2], to: [-3, 2], gaps: [{ at: 1.5, wide: 1, high: 2, door: { open: 0.4 } }] },
+    { from: [-3, 2], to: [-3, -2] },
+  ],
+  floors: [{ x: [-3, 3], z: [-2, 2] }],
+  ceilings: [{ x: [-3, 3], z: [-2, 2] }],
+});
+```
+
+**Gives back:** Every builder of a room, flat: the frame (`startRoom`, `put`, `shape`, `panel`, `bar`, `barRound`, `occludeRoom`, `topRoom`, `wallFrame`, `onWall`, `wallBox`, `turn`), its surfaces (`boards`, `tiles`, `wallRun`, `wainscot`, `posts`, `beamedCeiling`, `plainCeiling`, `cofferedCeiling`, `slabFacing`, `slabWall`, `wallLedge`, `wallTiles`), its openings' fills (`glazed`, `doorLeaf`), all of these at once from rows of data (`shell`), its lights (`lamp`, `flame`, `candleLedge`, `hearth`, `plainHearth`), its dome (`dome`, `ceilingRound`), stairs (`stairFlight`, `stairBalustrade`, `stairSkirt`, `levelRail`, `flightHeight`, `spiralStair`), passages cut through rock (`hewnPassage`, `passageAt`), an arcade (`arcade`, `pointedArch`, `lattice`), and what people leave about them (`coverlet`, `cards`, `laidCrossbow`). Its furniture is the engine's things by name: `furnish` of `furnish.js`.
+
+**Made of:**
+
+- `geometry/rooms/room-arcade.js`: An arcade down a hall: columns of stone (a base, a polished shaft, a carved capital) carrying pointed arches of voussoirs, piers over the capitals up to the floor of a gallery behind, and over each arch the gallery's wall with an opening screened by a lattice of turned wood.
+- `geometry/rooms/room-belongings.js`: What people leave about them in a room: the cover drawn up over one who lies in bed, the cards of a game and a crossbow laid on a table.
+- `geometry/rooms/room-dome.js`: A dome seen from under it, and the flat ceiling round its drum: coffered panels between ribs that stand proud of them, round- headed windows of glass in the drum, and an open eye at the crown under a glazed lantern.
+- `geometry/rooms/room-hearth.js`: A hearth against a room's wall: a chimney breast of stone up to the ceiling, its firebox with a sooted back and cheeks, a lintel and a mantel shelf, a hearthstone, and a fire of logs on iron dogs that lights the room (an emitter of its baked light and a fire site), with the box under the mantel its smoke is held in.
+- `geometry/rooms/room-openings.js`: What fills an opening in a room's wall (`wallRun`'s holes): a window of leaded panes in a timber frame, and a door of oak planks, one leaf or a pair, shut in its frame or standing open into the room.
+- `geometry/rooms/room-stairs.js`: Stairs inside a room: a straight flight of treads and risers with the balustrade of its open side (stringer, balusters, handrail and newel posts) and the boards that shut in what is under it, and a stair that winds round a newel up a shaft, its steps wedges of stone from the newel to the walls.
+- `geometry/rooms/room-surfaces.js`: The shell of a room: floors of boards or tiles, walls with their openings cut in them, wainscots and posts against them, and ceilings of beams or plaster.
 
 ## A room or a hallway that was fought over: a barricaded door, splinters, blood soaked into the boards
 
@@ -163,6 +250,18 @@ walls[3]; // `from`, `to` and `holes`, for whatever builds a wall between two co
 ```
 
 **Gives back:** Its walls in order.
+
+## A shimmering veil in an arch, to step through
+
+`portalVeilArrays` of `geometry/rooms/portal-veil.js` ([Parts](part.md)). Pure typed-array geometry of a gateway's veil (`portalVeilArrays`): a flat round-headed arch, the shape of the opening between two jambs under a semicircular head, laid out as rows of quads from its foot to its crown with uvs across it. Worker-safe and free of Three.js.
+
+```js
+import { portalVeilArrays } from 'roamwright/geometry/rooms/portal-veil.js';
+
+const veil = portalVeilArrays({ width: 2.2, height: 3.4 });
+```
+
+**Gives back:** uv: u 0 to 1 across the opening, v 0 at the threshold to 1 at the crown.
 
 ## A sports hall, a playing field or a ring to fight in, with its lines, hoops, net and a stand
 
@@ -238,6 +337,33 @@ furnish(room, 'jug', { on: board.top, x: 0.3 });
 
 **Gives back:** The joints of its parts, for `on`. Where one can sit on it is noted in the room's `seats`: `{ thing, x, y, z, yaw, board, tipped, rail? }` (`isStation` where one stands, runs or lies: a running belt, a mat), `rail` the drop from a stool seat to its footrest and the distance ahead of its centre (metres), `tipped` where it is folded up, `y` the height of the seat and `board` that of the arm to write on it has, or 0.
 
+## A wall of dust or mist that stands round a place
+
+`dustCurtainArrays` of `geometry/rooms/curtain-sheets.js` ([Parts](part.md)). Pure geometry array builders for concentric cylindrical dust curtains and atmospheric veil sheets. Worker-safe (no Three.js or DOM imports).
+
+```js
+import { dustCurtainArrays } from 'roamwright/geometry/rooms/curtain-sheets.js';
+
+const { position, index } = dustCurtainArrays();
+```
+
+**Gives back:** `position`, `uv`, `index`.
+
+## An altar with candles, a painting on a wall or a bar with its shelves
+
+`createRoomChamber` of `geometry/rooms/room-chamber.js` ([Groups and places](place.md)). What stands in a hall, a temple or a tavern beside its tables and beds: an altar with its candles, a painted panel on a wall and a bar with the shelves behind it. Each is laid in a room's frame (`startRoom` of `room-frame.js`) and, but for the painting, bars the way as far as it reaches. They stand apart from the room kit, so that only a room that wants one loads it.
+
+```js
+import { createRoomChamber } from 'roamwright/geometry/rooms/room-chamber.js';
+import { createRoomKit } from 'roamwright/geometry/rooms/room-kit.js';
+
+const kit = createRoomKit(),
+  { altar } = createRoomChamber({ kit });
+altar(room, 0, -2, { width: 1.8, depth: 0.8, height: 1 });
+```
+
+**Gives back:** `altar(room, x, z, { y, width, depth, height, stone, cloth, candles })`: a block between a wider foot and a wider slab. `wallPainting(room, x, z, { y, width, height, yaw, ground, palette })`: bands of colour and a ring of short strokes. `barCounter(room, x, z, width, options)`: a counter along x, its customers at the greater z, and full shelves behind it.
+
 ## An entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones
 
 `studyTables` of `geometry/rooms/furniture-groups.js` ([Parts](part.md)). Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, what is before an outer door, a coffee house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
@@ -251,6 +377,19 @@ const plan = { name: 'house', storeys: [{ height: 3.4, rooms: { name: 'hall', th
 
 **Gives back:** Rows for a room's `things`. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
 
+## An underground hall of stone with a vault, flagstones and doorways
+
+`createStoneHalls` of `geometry/rooms/room-halls.js` ([Groups and places](place.md)). Underground and vaulted stone-hall masonry builders: coursed stone walls with lintelled doorways and walk colliders, flagstone floors with optional cutouts, beam-and-slab flat ceilings, ribbed barrel vaults, eight-sided chambers, and corbelled stone roofs. Worker-safe.
+
+```js
+import { createStoneHalls } from 'roamwright/geometry/rooms/room-halls.js';
+
+const { wall } = createStoneHalls();
+wall(room, [-4, 0], [4, 0], 0, 3.4, [{ at: 4, w: 1.4, h: 2.2 }]); // with a doorway in its middle
+```
+
+**Gives back:** `wall`, `flags`, `slabCeiling`, `barrelVault`, `octagonWalls`, `corbelRoof`.
+
 ## Candles, lamps and torches in a room, and light from nowhere to be seen
 
 `lightReaching` of `geometry/rooms/room-flames.js` ([Groups and places](place.md)). What gives a room its light: a lamp of any kind that burns (a candle, a hanging lamp, a torch on the wall, a brazier: `LIGHTS` in geometry/props/light-kinds.js), a bare flame, and light with nothing to see. Each flame is drawn as a small glow in the room's `flame` builder, is an emitter of the room's baked light (`R.lamps`), and is handed to the world as a light site (`addSite`, in the shape `createFlameSources` reads), so the world can give the nearest of them a real light.
@@ -262,6 +401,102 @@ import { startRoom } from 'roamwright/geometry/rooms/room-frame.js';
 const room = startRoom('vault', { x: 0, z: 0 });
 lightReaching(room, [0, 3.2, 0], { far: 4, light: 0.5 }); // as through a rift: half a lit room's light four metres off
 ```
+
+## People who keep out of the tables and counters of a room without being told of each
+
+`readTops` of `geometry/rooms/board-tops.js` ([Parts](part.md)). Finds the boards in what was built: the flat faces that look up at the height of a table, a bench, a counter or a crate, so that people keep out of every piece of furniture and no builder has to say where it set one (geometry/props/furniture-tops.js).
+
+```js
+import { readTops } from 'roamwright/geometry/rooms/board-tops.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+
+const tops = [];
+readTops(tops, worldGroup, { groundAt }); // each flat face at a table's height
+```
+
+**Gives back:** How many were found.
+
+## Rooms, corridors and stairs one can walk through, told as boxes
+
+`createCellPlan` of `geometry/rooms/room-cells.js` ([Groups and places](place.md)). A building's walkable plan laid out as boxes: rooms and corridors with flat floors, and ramps where a stair climbs from one floor to the next. Each box knows its floor under a point and the ceiling over it, so a space's `ground` and `ceiling` can be read from the plan. Boxes on different storeys must not overlap in plan: a space's colliders stand on the plan alone. Worker-safe.
+
+```js
+import { createCellPlan } from 'roamwright/geometry/rooms/room-cells.js';
+
+const plan = createCellPlan([
+  { x0: 0, x1: 6, z0: 0, z1: 5, y: 0, top: 3 },
+  { x0: 6, x1: 9, z0: 1, z1: 3, y: 0, head: 2.4, ramp: { along: 'x', from: 6, to: 9, rise: 1.5 } },
+]);
+const height = plan.ground(7, 2); // on the ramp
+```
+
+**Gives back:** `at`, `ground`, `ceiling`, `headroom`.
+
+## Several rooms in one building, laid out as a plan with doors between them
+
+`cellShell` of `geometry/rooms/room-cell-walls.js` ([Groups and places](place.md)). The walls of a building laid out as a cell plan (room-cells.js): each cell walled round from its lowest floor to its highest ceiling, open wherever another cell touches it, holed by the doors set between cells that stand a partition apart, and with a lintel over every open joint where one cell's ceiling stands higher than its neighbour's.
+
+```js
+import { cellShell } from 'roamwright/geometry/rooms/room-cell-walls.js';
+import { createRoomKit } from 'roamwright/geometry/rooms/room-kit.js';
+
+const kit = createRoomKit(),
+  house = kit.startRoom('house', { x: 0, z: 0 });
+const cells = [
+  { id: 'hall', x0: -4, x1: 0, z0: -2, z1: 2, y: 0, top: 2.8 },
+  { id: 'store', x0: 0.4, x1: 3, z0: -2, z1: 2, y: 0, top: 2.4 },
+];
+cellShell(house, kit, cells, [{ x: 0.2, z: 0, w: 1, h: 2 }]);
+```
+
+## Someone who walks up a winding stair and does not hit the turn above
+
+`createSpiralWalk` of `geometry/rooms/room-spiral-walk.js` ([Parts](part.md)). Walking a stair that winds round a newel (the room kit's `spiralStair`): the height of the tread under a point and the headroom over it, on the turn nearest the walker's feet, since every turn stands over the same ground in plan. The stair rises clockwise seen from above (bearings growing from +x towards +z), as `spiralStair` lays it. Worker-safe.
+
+```js
+import { createSpiralWalk } from 'roamwright/geometry/rooms/room-spiral-walk.js';
+
+const stair = createSpiralWalk({ start: 0, rise: 4, turns: 3 });
+const tread = stair.floor(1.4, 0.6, 4.2), // under feet that are 4.2 m up
+  above = stair.overhead(1.4, 0.6, 4.2);
+```
+
+**Gives back:** `head`, `along`, `floor`, `overhead`.
+
+## The inside of a tent, to walk into
+
+`createRoomTent` of `geometry/rooms/room-tent.js` ([Groups and places](place.md)). The inside of a tent as a room: a square marquee of canvas (the pavilion of `prop-tents.js`) with its door open to +z, poles at its corners and in the middle, ropes from them up to the peak, trodden earth that runs on outside the door, a rug and two hanging lamps. It is pitched in a room just started (`startRoom` of `room-frame.js`) and hands back what the room's finish asks of a shell, so that a world only lays the furniture. It stands apart from the room kit, so that only a room that is a tent loads it.
+
+```js
+import { createUnitShapes } from 'roamwright/geometry/builder/primitives.js';
+import { createProps } from 'roamwright/geometry/props/props.js';
+import { createRoomKit } from 'roamwright/geometry/rooms/room-kit.js';
+import { createRoomTent } from 'roamwright/geometry/rooms/room-tent.js';
+import { createHouseKit } from 'roamwright/geometry/towns/house-kit.js';
+import { createNoise } from 'roamwright/math/numbers/noise.js';
+import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
+
+const shapes = createUnitShapes(),
+  houses = createHouseKit({ shapes }),
+  kit = createRoomKit(),
+  { propPavilion: pavilion } = createProps({ houseKit: houses, shapes, vnoise: createNoise(1).vnoise, hash: createHash(1) });
+const { pitchTent } = createRoomTent({ kit, houses, pavilion });
+const inside = pitchTent(kit.startRoom('tent', { x: 0, z: 0 }), mulberry32(3), { side: 9, depth: 8 });
+```
+
+**Gives back:** `pitchTent`.
+
+## The page to use less memory once a shape is on the graphics card
+
+`cardOnly` of `geometry/rooms/card-only.js` ([Matter and motion](matter.md)). Lets the page forget a shape once the graphics card has it.
+
+```js
+import { cardOnly } from 'roamwright/geometry/rooms/card-only.js';
+
+cardOnly(geometry); // for a shape that nobody reads or changes again
+```
+
+**Gives back:** the same geometry.
 
 ## The small rooms down both sides of a hallway, one behind each door
 
@@ -306,28 +541,15 @@ heightAt(-4, 1); // how high the floor is there, for whoever walks on it
 
 **Gives back:** How high the tiers stand over a point of the room, 0 beside them.
 
-## Public, without an example yet
+## To stand or sit on a boulder, a trunk or a heap of rubble in a room
 
-- `geometry/rooms/board-game.js`: A game played on the ground or a table top: a long wooden board with two rows of hollows, the small pieces lying in them, and the same pieces spilled.
-- `geometry/rooms/board-tops.js`: Finds the boards in what was built: the flat faces that look up at the height of a table, a bench, a counter or a crate, so that people keep out of every piece of furniture and no builder has to say where it set one (geometry/props/furniture-tops.js).
-- `geometry/rooms/card-only.js`: Lets the page forget a shape once the graphics card has it.
-- `geometry/rooms/curtain-sheets.js`: Pure geometry array builders for concentric cylindrical dust curtains and atmospheric veil sheets.
-- `geometry/rooms/portal-veil.js`: Pure typed-array geometry of a gateway's veil (`portalVeilArrays`): a flat round-headed arch, the shape of the opening between two jambs under a semicircular head, laid out as rows of quads from its foot to its crown with uvs across it.
-- `geometry/rooms/room-cell-walls.js`: The walls of a building laid out as a cell plan (room-cells.js): each cell walled round from its lowest floor to its highest ceiling, open wherever another cell touches it, holed by the doors set between cells that stand a partition apart, and with a lintel over every open joint where one cell's ceiling stands higher than its neighbour's.
-- `geometry/rooms/room-cells.js`: A building's walkable plan laid out as boxes: rooms and corridors with flat floors, and ramps where a stair climbs from one floor to the next.
-- `geometry/rooms/room-chamber.js`: What stands in a hall, a temple or a tavern beside its tables and beds: an altar with its candles, a painted panel on a wall and a bar with the shelves behind it.
-- `geometry/rooms/room-halls.js`: Underground and vaulted stone-hall masonry builders: coursed stone walls with lintelled doorways and walk colliders, flagstone floors with optional cutouts, beam-and-slab flat ceilings, ribbed barrel vaults, eight-sided chambers, and corbelled stone roofs.
-- `geometry/rooms/room-kit.js`: The room kit: interiors built as spaces of their own from a description in code (a room's size, its walls and their openings, its floors and ceilings, beams, hearths, lamps, stairs and arcades, placed by name) and a seed.
-  - `geometry/rooms/room-arcade.js`: An arcade down a hall: columns of stone (a base, a polished shaft, a carved capital) carrying pointed arches of voussoirs, piers over the capitals up to the floor of a gallery behind, and over each arch the gallery's wall with an opening screened by a lattice of turned wood.
-  - `geometry/rooms/room-belongings.js`: What people leave about them in a room: the cover drawn up over one who lies in bed, the cards of a game and a crossbow laid on a table.
-  - `geometry/rooms/room-dome.js`: A dome seen from under it, and the flat ceiling round its drum: coffered panels between ribs that stand proud of them, round- headed windows of glass in the drum, and an open eye at the crown under a glazed lantern.
-  - `geometry/rooms/room-hearth.js`: A hearth against a room's wall: a chimney breast of stone up to the ceiling, its firebox with a sooted back and cheeks, a lintel and a mantel shelf, a hearthstone, and a fire of logs on iron dogs that lights the room (an emitter of its baked light and a fire site), with the box under the mantel its smoke is held in.
-  - `geometry/rooms/room-openings.js`: What fills an opening in a room's wall (`wallRun`'s holes): a window of leaded panes in a timber frame, and a door of oak planks, one leaf or a pair, shut in its frame or standing open into the room.
-  - `geometry/rooms/room-stairs.js`: Stairs inside a room: a straight flight of treads and risers with the balustrade of its open side (stringer, balusters, handrail and newel posts) and the boards that shut in what is under it, and a stair that winds round a newel up a shaft, its steps wedges of stone from the newel to the walls.
-  - `geometry/rooms/room-surfaces.js`: The shell of a room: floors of boards or tiles, walls with their openings cut in them, wainscots and posts against them, and ceilings of beams or plaster.
-- `geometry/rooms/room-ransacked.js`: What is left of a poor household's room once it has been searched: a pallet slit and its straw spilled, the blanket dragged off, the chest thrown open and its clothes pulled out, the table or its stool knocked over, a jug broken, a cloak still on its peg; and a door kicked from its hinges that lies on the boards.
-- `geometry/rooms/room-shipboard.js`: What makes a room the inside of a ship: the ribs of the hull and the knees that carry the deck over them, the ladder up to a hatch, cargo stowed in the hold, windows across the stern and round portlights in the side.
-- `geometry/rooms/room-spiral-walk.js`: Walking a stair that winds round a newel (the room kit's `spiralStair`): the height of the tread under a point and the headroom over it, on the turn nearest the walker's feet, since every turn stands over the same ground in plan.
-- `geometry/rooms/room-stonework.js`: Heavy stone cut by hand inside a room: rough-hewn sheets for its walls, floors and roofs, walls of great blocks with a round-headed arch through them, plates with worn signs etched in them, and heaps of dust and rubble.
-- `geometry/rooms/room-tent.js`: The inside of a tent as a room: a square marquee of canvas (the pavilion of `prop-tents.js`) with its door open to +z, poles at its corners and in the middle, ropes from them up to the peak, trodden earth that runs on outside the door, a rug and two hanging lamps.
-- `geometry/rooms/solid-tops.js`: Finds where the things that are no boards have their tops: a fallen trunk, a boulder, a sack, a heap of rubble.
+`solidsInTriangles` of `geometry/rooms/solid-tops.js` ([Parts](part.md)). Finds where the things that are no boards have their tops: a fallen trunk, a boulder, a sack, a heap of rubble. Each piece that hangs together is told of as rectangles that follow it, one for each stretch of its length, so that people lean on it, crouch behind it and lay a hand on it without going into it (geometry/props/furniture-tops.js). What is flat is geometry/rooms/board-tops.js's.
+
+```js
+import * as THREE from 'three';
+import { solidsInTriangles } from 'roamwright/geometry/rooms/solid-tops.js';
+import { atOnce } from 'roamwright/runtime/frames/in-steps.js';
+
+const box = new THREE.BoxGeometry(1, 1, 1).toNonIndexed().translate(0, 0.5, 0);
+const tops = atOnce(solidsInTriangles(box.attributes.position.array, () => 0));
+```

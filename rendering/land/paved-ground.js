@@ -3,7 +3,13 @@
  * streets with central foot-wear bands, and cobblestone fills with optional beaten-earth patches and
  * after-rain standing puddles. Sub-pixel stones, joints and crowns anti-alias smoothly via `fwidth`.
  *
+ * ```js
+ * const paving = createPavedGroundMaterial({ rings: [{ x: 0, z: 0, r: 9, ring: 1.4 }], strips: [{ x0: -4, z0: -22, x1: 4, z1: 22, len: 1.2, course: 0.9, along: 'z', wear: 1.8 }], wet: 0.6 });
+ * scene.add(new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), paving));
+ * ```
+ *
  * @level matter
+ * @need paved streets and squares: flagstones, cobbles, puddles in the rain
  * @module
  */
 

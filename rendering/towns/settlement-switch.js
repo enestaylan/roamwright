@@ -4,11 +4,18 @@
  * version while its near detail is still being built (`pending`: `createSettlementApproach`). A viewer at rest keeps no margin, so a
  * settlement standing still in view is drawn the same whatever way the viewer came to it.
  *
+ * ```js
+ * const settlements = createSettlementSwitch({ camera, ground: groundAt });
+ * settlements.update(); // each frame
+ * ```
+ *
  * @level place
+ * @need a town that turns into one light mesh once I am far away
  * @module
  */
 
 import { createViewerRest } from '../../motion/visitor/viewer-rest.js';
+import { isInReach } from '../../math/numbers/kept-in-reach.js';
 
 /** Metres either side of a settlement's range within which its version is kept as it is. */
 export const SWITCH_MARGIN = 40;
@@ -56,7 +63,7 @@ export function createSettlementSwitch({
       }
       if (settlement.detail)
         for (const c of settlement.detail)
-          c.m.visible = !settlement.town.isFar && Math.hypot(camera.position.x - c.x, camera.position.z - c.z) - c.r < c.far;
+          c.m.visible = !settlement.town.isFar && isInReach(c.m.visible, Math.hypot(x - c.x, z - c.z) - c.r, c.far);
     }
     for (const fn of watchers) fn();
   }

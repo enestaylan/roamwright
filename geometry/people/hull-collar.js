@@ -2,7 +2,13 @@
  * The water about a hull: the line her side cuts through the surface, and a collar of water laid along it, fine at her planking
  * and coarser outward, for the waves to be raised in where they meet her. Plain arithmetic, for workers and the page alike.
  *
+ * ```js
+ * const outline = Array.from({ length: 24 }, (_, i) => [Math.sin(i / 3.82) * 2, Math.cos(i / 3.82) * 8, 1]).flat();
+ * const collar = hullCollar(outline);
+ * ```
+ *
  * @level part
+ * @need a bow wave and foam that meet the side of my ship exactly
  * @module
  */
 

@@ -23,6 +23,21 @@ gate.enters(35, 2, 0); // true: he has come in
 
 **Gives back:** `enters` is asked each frame and says yes once, for one who was outside before; `disarm` holds whoever is in it now to be there already; `before` is where one who leaves is set down, and `facing` the way out, radians.
 
+## A spot before each place of a world from which a visitor sees it, clear of walls and trees
+
+`createPlaceStands` of `motion/visitor/place-stands.js` ([A world](world.md)). Where a visitor is set down at a place of a world, just over the ground and with the place before them: some metres out from the main door of a house one walks into, else beside the place where nothing stands about them and nothing hides it. The same place gives the same stand each time, so that its address opens on the same sight. Worker-safe.
+
+```js
+import { createSpaces } from 'roamwright/motion/solids/spaces.js';
+import { createPlaceStands } from 'roamwright/motion/visitor/place-stands.js';
+
+const spaces = createSpaces({ id: 'valley', flyable: true, ground: (x, z) => 0, bound: 400 });
+const standAt = createPlaceStands({ spaces, towards: { x: 0, z: 0 } });
+standAt({ name: 'The old mill', x: 40, z: 0, reach: 8 }); // { eye: [26, 1.8, 0], look: [40, 2.4, 0] }
+```
+
+**Gives back:** Finds a place's: `[x, y, z]`, `y` the height itself; null where there is no room anywhere about it.
+
 ## A visitor set down facing what they came to see
 
 `sceneMarkersIn` of `motion/visitor/marker-arrival.js` ([A page](page.md)). Where a visitor is set down so that they face the marker of a scene to be watched near the place they go to: a space's own way in, or a place's, is kept where its marker is already in the middle of the view, and moved round it where it is not (`arriveFacingMarker` in `runtime/visitor/marker-framing.js`).
@@ -72,7 +87,7 @@ visitor.begin();
 visitor.update(1 / 60); // once a frame, the seconds since the last
 ```
 
-**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `stand` puts them on their feet at a place, `y` at their eyes; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts them among its own; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`.
+**Gives back:** `update` moves the visitor and the camera, once a frame; `begin` sets off from where the camera is, on the wing unless told `false`; `arrive` sets them down in flight before a place, facing it, over what stands in between; `hover` sets them down in flight at an eye chosen beforehand, looking where it says; `stand` puts them on their feet at a place, `y` at their eyes; `letGo` drops every key and finger, when the page turns under them; `touch`: the stick and the buttons, for a page that puts them among its own; `where` is the visitor, or the camera while nobody goes about. **Ends:** `dispose()`.
 
 ## A visitor who walks, swims, climbs steps and flies
 
@@ -113,7 +128,42 @@ update(1 / 60);
 
 **Gives back:** The stick, -1 to 1 to the right (`x`) and downwards (`y`), the finger on it (`joyId`, -1 for none) and where that came down (`x0`, `y0`, pixels); the finger that looks about (`lookId`) and where it was last (`lx`, `ly`); `up`, the button that climbs (1) or sinks (-1); `lockFail`, whether the browser refused to hold the mouse; `mouseDown`, and where and when it was pressed (`downX`, `downY`, pixels, `downT`, milliseconds), since a short press that stays there is a click.
 
-## Public, without an example yet
+## To know that the visitor has stopped, before heavy work is done
 
-- `motion/visitor/ground-lookahead.js`: Guesses where somebody on foot will be in a moment, so that what lies there can be built before they come.
-- `motion/visitor/viewer-rest.js`: Whether a viewer has come to rest: stood within a small reach of one place for a while.
+`createViewerRest` of `motion/visitor/viewer-rest.js` ([Matter and motion](matter.md)). Whether a viewer has come to rest: stood within a small reach of one place for a while. What streams in by distance with a margin kept either way (so that it is not let go and asked for again at an edge) depends on the way the viewer came; once at rest, a stream can drop its margins and hold what is within reach of where the viewer stands, the same on every visit.
+
+```js
+import { createViewerRest } from 'roamwright/motion/visitor/viewer-rest.js';
+
+const isAtRest = createViewerRest({ ms: 1500 });
+const rests = isAtRest(eye.x, eye.y, eye.z, performance.now());
+```
+
+**Gives back:** `atRest(x, y, z, now)`: the viewer's place in metres and the clock in milliseconds; whether it has stood within `reach` of one place for `ms` or more.
+
+## What lies ahead of a visitor, made ready before they are there
+
+`createForesight` of `motion/visitor/foresight.js` ([Parts](part.md)). Where a visitor will be in a moment, from where they are and how they go: what takes long to make ready is begun for there, and stands when they come.
+
+```js
+import { createForesight } from 'roamwright/motion/visitor/foresight.js';
+
+const foresight = createForesight();
+// each frame:
+const soon = foresight.follow(dt, camera.position); // the places they pass in the next seconds, the last the farthest
+if (soon.some(([x, , z]) => Math.hypot(x - door.x, z - door.z) < 12)) openRoom(door);
+```
+
+**Gives back:** `soon`: the places ahead, the nearest first, written anew by each `follow`; none for one who stands or was set down just now.
+
+## Where the visitor will be in a second, to have the ground ready
+
+`createGroundLookahead` of `motion/visitor/ground-lookahead.js` ([Matter and motion](matter.md)). Guesses where somebody on foot will be in a moment, so that what lies there can be built before they come.
+
+```js
+import { createGroundLookahead } from 'roamwright/motion/visitor/ground-lookahead.js';
+
+const ahead = createGroundLookahead({ seconds: 1, maxDistance: 30, smoothing: 4, jumpDistance: 20, maxGap: 0.5 });
+```
+
+**Gives back:** Gives the place for where one is now; the same point is returned every time.

@@ -12,10 +12,9 @@ const VIEWS = [
 
 function around({ hash = '', going = null, ...more } = {}) {
   const heard = {},
-    told = { hours: [], rains: [], begun: [], address: [] },
+    told = { hours: [], rains: [], begun: [] },
     host = {
       location: { hash },
-      history: { replaceState: (_state, _title, to) => told.address.push(to) },
       addEventListener: (type, hear) => (heard[type] = hear),
       removeEventListener: type => delete heard[type],
     },
@@ -31,7 +30,7 @@ function around({ hash = '', going = null, ...more } = {}) {
 }
 const key = code => ({ code });
 
-test('a world opens at the first view, or at the one its address names', () => {
+test('a world opens at the first view, or at the one named behind its address', () => {
   const { views, camera, told } = around();
   views.open();
   assert.equal(views.now(), null, 'the visitor has the camera at once');
@@ -42,10 +41,10 @@ test('a world opens at the first view, or at the one its address names', () => {
     "a hand over where a walker's eyes would be",
   );
   assert.deepEqual([told.hours, told.rains], [[17], [0, null]], 'its hour stays, and the weather goes on');
+  assert.deepEqual(views.standAt(VIEWS[1]), { eye: [40, 36, 60], look: [0, 8, 0] }, 'where a visitor who travels there stands');
   const other = around({ hash: '#view=roofs' });
   other.views.open();
   assert.equal(other.views.now().name, 'roofs');
-  assert.equal(other.camera.fov, 50);
   other.host.location.hash = '#view=square';
   other.heard.hashchange();
   assert.equal(other.views.now().name, 'square');
@@ -103,10 +102,11 @@ test('in a corridor the camera does not drift through its walls', () => {
 });
 
 test('number keys lead to the views, and a key that walks takes the camera', () => {
-  const { views, told } = around();
+  const { views, camera, told } = around();
   views.go(0);
   assert.equal(views.press(key('Digit2')), true);
-  assert.deepEqual([views.now().name, told.address], ['roofs', ['#view=roofs']]);
+  assert.equal(views.now().name, 'roofs');
+  assert.equal(camera.fov, 50);
   assert.equal(views.press(key('Digit7')), false, 'there are two');
   assert.equal(views.press({ code: 'Digit1', target: { closest: () => ({}) } }), false, 'a number is written into a field');
   assert.equal(views.press(key('KeyW')), false, 'and goes on to the visitor');

@@ -4,7 +4,12 @@
  * colour internal format and depth attachment kind of a primary scene render target so graphics
  * drivers such as ANGLE/Metal reuse one compiled pipeline state across both passes.
  *
+ * ```js
+ * const target = createMatchingRenderTarget(512, 256, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }));
+ * ```
+ *
  * @level matter
+ * @need a second picture to draw into that has the same format as the first
  * @module
  */
 

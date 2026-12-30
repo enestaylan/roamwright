@@ -1,7 +1,14 @@
 /**
  * The skin of a forearm or a shin that folds halfway down, bound to the joint there (motion/people/figure-folds.js hangs and moves it).
  *
+ * ```js
+ * const [bone, top, length] = LIMB_FOLDS[0]; // a left forearm, and one point halfway down it
+ * const parts = { position: [0.3, top - length / 2, 0], skinIndex: [bone, 0, 0, 0], skinWeight: [255, 0, 0, 0] };
+ * weightFolds(parts, 16, [0.04, 0, 0, 0]); // the point now follows the joint added there
+ * ```
+ *
  * @level part
+ * @need an arm or a leg that hangs broken, or bends where no joint is
  * @module
  */
 

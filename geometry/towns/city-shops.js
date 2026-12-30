@@ -3,7 +3,12 @@
  * of glowing tubes, an awning or a shutter; and the light all that throws on the pavement by night. What a sign says and what stands
  * behind the panes are one trade (`shop-trades.js`). Worker-safe.
  *
+ * ```js
+ * const { units } = divideShops({ dress: { seed: 4, has: { awnings: true } }, chance: () => 0.4, trades: [] }, 14, 0); // along a front of 14 m
+ * ```
+ *
  * @level part
+ * @need shops along a street of today, with lit signs, panes and awnings
  * @module
  */
 
@@ -112,7 +117,7 @@ function writeSign(work, { u0, u1, unit, sign, light, deal }, [v0, v1], out) {
     high = Math.min((v1 - v0) * (0.46 + random() * 0.16), room / broad),
     long = broad * high,
     u = random() < 0.65 ? (u0 + u1 - long) / 2 : u0 + CLEAR,
-    place = { u, v: (v0 + v1 - high) / 2, high, out: out + 0.004, pen: 0.11 + random() * 0.06, steps: level === LEVEL.near ? 8 : 4 };
+    place = { u, v: (v0 + v1 - high) / 2, high, out: out + 0.012, pen: 0.11 + random() * 0.06, steps: level === LEVEL.near ? 8 : 4 };
   if (sign === 'painted') walls.use(SURFACE.paint, bright(dress.fascia.colour) ? [0.05, 0.05, 0.06] : [0.86, 0.81, 0.66], 0.08, dress.seed);
   else if (sign === 'box') walls.use(SURFACE.paint, light.glow === GLOW.window ? [0.03, 0.03, 0.035] : [0.8, 0.78, 0.72], 0.1, dress.seed);
   else walls.use(SURFACE.lamp, light.colour, DIM[sign], dress.seed);
@@ -166,7 +171,7 @@ function buildBlade(work, { u0, u1, unit, light, deal: { badge } }, foot) {
       u: -long / 2,
       v: foot + (high - size) / 2,
       high: size,
-      out: 0.004,
+      out: 0.012,
       pen: 0.17,
       steps: level === LEVEL.near ? 8 : 4,
     });
@@ -186,7 +191,7 @@ function buildShopDoor(work, at, low, room) {
   if (low > 0.1) addPane(glass, [at + 0.06, end - 0.06], [0.2, low], -0.12, room);
   if (level !== LEVEL.near) return;
   walls.use(SURFACE.metal, BRUSHED, 0.15, dress.seed);
-  walls.slab([at + 0.06, end - 0.06], [0.05, 0.17], [-0.05, -0.044], SIDE.front);
+  walls.slab([at + 0.06, end - 0.06], [0.05, 0.17], [-0.05, -0.036], SIDE.front);
   const pull = end - 0.16;
   walls.drum([pull, 0.85, -0.005], 0.5, [0.013, 0.013], 6, false);
   for (const v of [0.92, 1.28]) walls.bar([pull, v, -0.05], [pull, v, -0.005], 0.008);
@@ -197,7 +202,8 @@ function buildShutter(work, [left, right], top, seed) {
   const { walls, dress, level } = work;
   const near = level === LEVEL.near,
     steel = () => walls.use(SURFACE.metal, [0.36, 0.37, 0.37], 0.35 + dress.wear * 0.3, seed);
-  if (near) walls.use(SURFACE.paint, [0.05, 0.05, 0.052], 0, seed);
+  // behind the slats the same steel in shade: black between them would glitter from across the street, where a slat is a pixel high
+  if (near) walls.use(SURFACE.paint, [0.17, 0.175, 0.175], 0, seed);
   else steel();
   walls.panel(left, 0, right, top, -0.06);
   if (!near) return;
@@ -207,8 +213,8 @@ function buildShutter(work, [left, right], top, seed) {
     walls.face([
       [left, v, -0.018],
       [right, v, -0.018],
-      [left, v + 0.08, -0.05],
-      [right, v + 0.08, -0.05],
+      [left, v + 0.09, -0.05],
+      [right, v + 0.09, -0.05],
     ]);
   walls.slab([left, right], [0.02, 0.14], [-0.06, 0.005]);
   for (const u of [left, right - 0.07]) walls.slab([u, u + 0.07], [0, top], [-0.06, 0.02]);
@@ -270,7 +276,10 @@ function buildShop(work, shop, top, least = 0) {
   }
   wearPart(work, 'trim');
   for (const u of [u0, u1 - PILASTER]) {
-    walls.slab([u, u + PILASTER], [0, fascia[0]], [-0.3, 0.05], SIDE.noBack);
+    // only its side to the shop goes in as deep as the pane: the other would lie in the plane of the wall round the corner
+    const inner = u === u0 ? SIDE.right : SIDE.left;
+    walls.slab([u, u + PILASTER], [0, fascia[0]], [0, 0.05], SIDE.noBack - inner);
+    walls.slab([u, u + PILASTER], [0, fascia[0]], [-0.3, 0.05], inner);
     if (level !== LEVEL.near) continue;
     walls.slab([u - 0.015, u + PILASTER + 0.015], [0, 0.32], [0, 0.075], SIDE.front + SIDE.left + SIDE.right + SIDE.top);
     walls.slab([u - 0.015, u + PILASTER + 0.015], [fascia[0] - 0.16, fascia[0]], [0, 0.085], SIDE.noBack);

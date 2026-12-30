@@ -3,7 +3,14 @@
  * by name and by place. They are grown by the growers every plant is (`geometry/plants/plant-models.js`) and stood by
  * `rendering/plants/plant-beds.js`. Worker-safe.
  *
+ * ```js
+ * const plant = createPlantList();
+ * bedPlant(plant, [2, 0, 3], { leaf: [1, 1, 1], flower: [0.8, 0.3, 0.4], wide: 0.9, tall: 0.7 });
+ * const orders = plant.orders(); // what stands where, for the page to draw
+ * ```
+ *
  * @level whole
+ * @need a town's garden plants gathered in one list and drawn together
  * @module
  */
 
@@ -22,6 +29,7 @@ const _drift = [1, 1, 1];
 export const GARDEN_PLANT_SEEN = Object.freeze({
   bush: 320,
   clipped: 260,
+  thuja: 260,
   blossom: 200,
 });
 const SEEN = 170;

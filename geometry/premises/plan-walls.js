@@ -329,19 +329,29 @@ function besides({ from, to, length, words }, u, inner) {
 
 // A window that a wall meets from within is two, one on either side of it.
 function partedBy(holes, walls, front, { thick, inner }) {
+  const ends = walls.flatMap(({ u0, length, storey, y, height }) => [u0, u0 + length].map(u => ({ u, storey, y, height }))),
+    known = new Map(); // what lies beside a wall's end is the same for every window it parts
+  function gapsAt(end) {
+    const { u, storey } = end,
+      key = `${storey} ${u}`;
+    if (!known.has(key))
+      known.set(
+        key,
+        besides(
+          front,
+          u,
+          inner.filter(wall => wall.storey === storey),
+        ).map(gap => (Number.isFinite(gap) ? gap : thick / 2)),
+      );
+    return known.get(key);
+  }
   return holes.flatMap(hole => {
     if (hole.kind !== 'window') return [hole];
-    const at = walls
-      .filter(wall => wall.y < hole.v1 - 0.1 && wall.y + wall.height > hole.v0 + 0.1)
-      .flatMap(({ u0, length, storey }) => [u0, u0 + length].map(u => ({ u, storey })))
-      .filter(({ u }) => u > hole.u0 - 1.5 && u < hole.u1 + 1.5);
+    const at = ends.filter(({ u, y, height }) => u > hole.u0 - 1.5 && u < hole.u1 + 1.5 && y < hole.v1 - 0.1 && y + height > hole.v0 + 0.1);
     let pieces = [hole];
-    for (const { u, storey } of at) {
-      const [before, behind] = besides(
-        front,
-        u,
-        inner.filter(wall => wall.storey === storey),
-      ).map(gap => (Number.isFinite(gap) ? gap : thick / 2));
+    for (const end of at) {
+      const { u } = end,
+        [before, behind] = gapsAt(end);
       pieces = pieces
         .flatMap(piece => [
           { ...piece, u1: Math.min(piece.u1, u - before) },

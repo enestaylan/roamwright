@@ -3,7 +3,12 @@
  * own. Metres throughout. Where a number was measured its source stands beside it; the others are estimates from photographs of
  * standing trees. Worker-safe.
  *
+ * ```js
+ * const { near } = growTree({ ...CEDAR, bole: { ...CEDAR.bole, height: 6 } }, 5); // a lower cedar
+ * ```
+ *
  * @level whole
+ * @need how an oak or a cedar grows, in numbers, to make another tree from
  * @module
  */
 

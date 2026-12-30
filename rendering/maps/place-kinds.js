@@ -1,7 +1,12 @@
 /**
  * The kinds of place a map shows, and what the row of a place holds.
  *
+ * ```js
+ * const kinds = Object.keys(PLACE_KINDS);
+ * ```
+ *
  * @level matter
+ * @need what I may tell of a place so that the map shows it
  * @module
  */
 
@@ -13,6 +18,7 @@ export const PLACE_FIELDS = Object.freeze({
   name: 'text', // on the map and in the search
   x: 'number', // where it is, metres
   z: 'number', // north is -z
+  'called?': 'text', // what the page calls it, in its own language, where the name is in another: its address, the tab and the search have it
   'kind?': Object.keys(PLACE_KINDS), // its sign on the map: `landmark` unless given; a `region` and a `district` are written across the ground
   'desc?': 'text', // a line about it, on its card
   'reach?': 'number', // how far about its middle a tap or a look finds it, metres (`createWorldTells`)

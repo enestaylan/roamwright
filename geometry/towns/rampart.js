@@ -286,7 +286,7 @@ export const rampart = placedPart(
           reach = side * (half - parapetThick / 2),
           [x, z, turn] = [at.x + at.nx * reach, at.z + at.nz * reach, Math.atan2(at.nx, at.nz)],
           foot = at.top + parapetHigh - 0.15;
-        builder.box(x, foot, z, wide, tall + 0.15, parapetThick, shaded(wall, 0.1, chance), turn);
+        builder.box(x, foot, z, wide, tall + 0.15, parapetThick + 0.03, shaded(wall, 0.1, chance), turn);
         if (own.cap && !isLost) builder.box(x, foot + tall + 0.15, z, wide + 0.08, own.cap, parapetThick + 0.1, dim(wall, 1.1), turn);
       }
     }

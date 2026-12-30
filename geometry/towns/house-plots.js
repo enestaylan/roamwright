@@ -4,7 +4,18 @@
  * roads and the water. Villages are laid by it (`layVillage`), and so are the houses a map leaves out (`fillStreets`).
  * Worker-safe: it needs no Three.js.
  *
+ * ```js
+ * const houses = [],
+ *   road = Array.from({ length: 60 }, (_, i) => [i * 3 - 90, 0]);
+ * standHousesAlong({
+ *   ...{ centre: { x: 0, z: 0, r: 80, houses: 9 }, roads: [{ fine: road, w: 4 }], random: mulberry32(3) },
+ *   ...{ ground: () => 5, waterLevel: 0, roadDistance: (x, z) => Math.abs(z), riverDistance: () => Infinity },
+ *   ...{ free: (x, z, r) => houses.every(one => Math.hypot(one.x - x, one.z - z) > one.r + r), build: house => houses.push(house) },
+ * });
+ * ```
+ *
  * @level place
+ * @need a village's houses along its roads, each with its front to the road
  * @module
  */
 

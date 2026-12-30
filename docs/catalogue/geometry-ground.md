@@ -128,6 +128,17 @@ layRamp({ from: [5, 1.3], to: [1.2, 1.3], y0: -0.22, y1: 0, width: 1.5, rail: { 
 
 **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
+## A ramp or a gangway that can be walked up
+
+`addRampDeck` of `geometry/ground/ramp-deck.js` ([Parts](part.md)). A sloping way that is walked on, as the deck a space keeps of it: a ramp to a wall's walk, a gangway, a bridge's rise. Worker-safe.
+
+```js
+import { addRampDeck } from 'roamwright/geometry/ground/ramp-deck.js';
+
+const decks = []; // the floors of the space, which its walkers stand on
+addRampDeck(decks, (u, v) => [u, v], { u0: 0, v0: 0, u1: 8, v1: 0, y0: 0, y1: 2.4, width: 2 });
+```
+
 ## A square or a court paved in fields with bands between them
 
 `bandedPaving` of `geometry/ground/banded-paving.js` ([Parts](part.md)). A court laid in squares of slabs between bands of another stone, as the `aprons` of a plan's `around` or of a laid ground, and where its squares and the crossings of its bands have their middles, for the columns, trees or lamps that stand in them. Worker-safe.
@@ -233,6 +244,19 @@ const areas = [
 
 **Gives back:** Areas for `layGround`. **Shown by:** [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
 
+## An old street whose asphalt was dug up and patched
+
+`roadMends` of `geometry/ground/road-mends.js` ([Parts](part.md)). Where a road was dug up and mended, as areas for a laid ground: squares and short lengths of newer or older asphalt, and now and then a narrow trench from kerb to kerb where a pipe was laid. They lie on the road's own area and under its marks. Worker-safe.
+
+```js
+import { roadMends } from 'roamwright/geometry/ground/road-mends.js';
+
+const mends = roadMends({ line: [[0, 0], [80, 0]], width: 7 }, { seed: 4 }); // after the road's own area in `layGround`, before `roadMarks`
+console.log(mends.length > 3, mends[0].surface); // true 'asphalt'
+```
+
+**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
+
 ## Fallen leaves, weeds in the joints of a kerb, chewing gum, cigarette ends, scraps and stains on a square, a pavement or a platform
 
 `strewPaving` of `geometry/ground/strewn-paving.js` ([Parts](part.md)). What lies on paving that people use: leaves under the trees and blown together along kerbs and steps, weeds that came up in the joints there, chewing gum trodden flat, cigarette ends, a ticket or a cup, and the stains of years, darker where things drip and stand. Numbers for two meshes; `createStrewnPaving` (rendering/land/strewn-paving.js) draws them.
@@ -283,6 +307,20 @@ const heightAt = workedHeights({
 ```
 
 **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [istanbul-today/land.js](../../examples/istanbul-today/land.js).
+
+## How deep a foundation goes and how high a floor lies for a building on a slope
+
+`rectFooting` of `geometry/ground/footing.js` ([Matter and motion](matter.md)). Ground-footing samplers for structures placed on sloping terrain: samples the four corners of an axis-aligned or rotated rectangular footprint without allocating intermediate arrays, returning the lowest and highest ground elevations plus sunken foundation (`foot`) and raised platform (`top`) elevations so no slope shows daylight under a plinth or buries a floor. Worker-safe.
+
+```js
+import { rectFooting } from 'roamwright/geometry/ground/footing.js';
+import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
+
+const { foot, top } = rectFooting(groundAt, 20, -8, { width: 9, depth: 6, sink: 0.5, lift: 0.3 });
+into.box(20, (foot + top) / 2, -8, 9, top - foot, 6, [0.45, 0.42, 0.37]); // no daylight under any corner
+```
+
+**Gives back:** `min`, `max`, `foot`, `top`.
 
 ## How far a place lies from a road, or a road laid into a grid of the ground
 
@@ -530,6 +568,19 @@ graded[1].line; // [[0, y, 40], [0, y - 1.5, 44]]
 
 **Gives back:** For each way its points as `[x, y, z]`. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
 
+## To find where a coast or a field's edge runs dead straight and looks drawn by hand
+
+`traceZero` of `geometry/ground/outline-measure.js` ([Matter and motion](matter.md)). Trace the lines a field crosses zero along, and measure how natural they are: the longest straight run, the sharpest corner, and whether a line crosses itself. Checks of coasts, lakes and field edges use it; nothing drawn does.
+
+```js
+import { measureOutline, traceZero } from 'roamwright/geometry/ground/outline-measure.js';
+
+const [line] = traceZero((x, z) => Math.hypot(x, z) - 60, { x0: -100, z0: -100, size: 200 }, 4);
+const { run, corner } = measureOutline(line.points, line); // its longest straight run, metres, and its sharpest turn, degrees
+```
+
+**Gives back:** A line that leaves the square is not closed.
+
 ## To know where a walker bumps into a shape
 
 `footOutlines` of `geometry/ground/foot-outlines.js` ([Parts](part.md)). What of a shape stands in a walker's way: the outlines on the ground of all that is between their knees and the top of their head, each piece that stands apart from the others by itself. So one goes through between the posts of a gate and under a crane's jib, and round its feet. Worker-safe.
@@ -544,6 +595,19 @@ footOutlines(posts.p); // two, each round a post
 ```
 
 **Gives back:** Each piece's outline as `[x, z]` points and its foot and top, as `addHouses` takes them (motion/solids/house-solids.js).
+
+## To mark the squares of a grid, one bit for each, as where grass may grow
+
+`packCellMask` of `geometry/ground/cell-mask.js` ([Matter and motion](matter.md)). A yes or no for every cell of a grid, one bit to each.
+
+```js
+import { cellIsSet, packCellMask } from 'roamwright/geometry/ground/cell-mask.js';
+
+const mask = packCellMask(64, 64, index => index % 64 < 20); // yes for the first twenty columns
+if (cellIsSet(mask, 12, 40)) into.box(12, 0.1, 40, 1, 0.2, 1, [0.2, 0.3, 0.1]);
+```
+
+**Gives back:** The mask.
 
 ## To stop a visitor at the walls and pillars of a building and let them up its steps
 
@@ -573,7 +637,7 @@ const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
 near.some(2, 1, 1, () => true); // whether one stands within a metre
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 
@@ -591,10 +655,3 @@ const plots = griddedPlaces({ columns: 9, rows: 5, apart: [16, 14], loose: [2, 3
 // round a middle, and as the `places` of one part in a recipe (docs/make-a-house.md)
 const heads = asPlaces(roundPlaces({ count: 12, inner: 1.5, outer: 4 }), ({ share }) => ({ up: 0.1 * share }));
 ```
-
-## Public, without an example yet
-
-- `geometry/ground/cell-mask.js`: A yes or no for every cell of a grid, one bit to each.
-- `geometry/ground/footing.js`: Ground-footing samplers for structures placed on sloping terrain: samples the four corners of an axis-aligned or rotated rectangular footprint without allocating intermediate arrays, returning the lowest and highest ground elevations plus sunken foundation (`foot`) and raised platform (`top`) elevations so no slope shows daylight under a plinth or buries a floor.
-- `geometry/ground/outline-measure.js`: Trace the lines a field crosses zero along, and measure how natural they are: the longest straight run, the sharpest corner, and whether a line crosses itself.
-- `geometry/ground/ramp-deck.js`: A sloping way that is walked on, as the deck a space keeps of it: a ramp to a wall's walk, a gangway, a bridge's rise.

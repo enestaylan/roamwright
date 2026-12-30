@@ -7,7 +7,13 @@
  * warships, gangways, spare-spar ricks, outer anchorage and dividing yard wall (`navalYard`), plus curving breakwater
  * moles and beacon lighthouses (`seawall`, `mole`, `moleLight` via `createSeawall`). Worker-safe.
  *
+ * ```js
+ * const { quayWall } = createHarbourKit({ shapes: createUnitShapes() });
+ * quayWall(into, mulberry32(31), { width: 120, level: () => 3, stone: 0xb7ae98, bollards: { half: 50, step: 10, at: 3.5 } });
+ * ```
+ *
  * @level place
+ * @need a stone quay with bollards, piers, cranes and warehouses
  * @module
  */
 

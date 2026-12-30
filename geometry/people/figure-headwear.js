@@ -1,7 +1,13 @@
 /**
  * What is worn on a head and what grows out of it besides hair: hoods, helmets and hats, horns, antlers, tusks.
  *
+ * ```js
+ * const { buildBody } = createFigureBuilder({ bareSkull: (fig, head) => boneHelm(fig, head) }); // what a skull without hair wears
+ * const { parts } = buildBody({ skull: 1, hairStyle: 'bald' }, 0, 1);
+ * ```
+ *
  * @level part
+ * @need a hood, a helmet, a hat or horns on somebody's head
  * @module
  */
 import { sstep } from '../../math/numbers/scalar.js';

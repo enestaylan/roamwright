@@ -1,0 +1,28 @@
+/**
+ * How the ground lies in the staff's quarter and on the hill beside it: brown needles under the pines, leaves and bare earth under the ash, dry grass in the gardens,
+ * straw on the open slope. All of it goes over from one into the other.
+ * @module
+ */
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { PARTS, QUARTER } from './wood.js';
+
+// soft: metres over which it goes over into what is beside it
+const LIES = {
+  needles: { soft: 3, dry: 0.92, damp: 0, worn: 0.3, stony: 0.05, tones: { straw: 0x7c6650, earth: 0x73604c } },
+  litter: { soft: 4, dry: 0.62, damp: 0.08, worn: 0.36, stony: 0.08, tones: { straw: 0x7e7053, earth: 0x776852, grass: 0x575f3b } },
+  green: { soft: 4, dry: 0.28, damp: 0.25, worn: 0.12, tones: { grass: 0x5e6e38 } },
+  dry: { soft: 5, dry: 0.8, damp: 0, worn: 0.24, stony: 0.2, tones: { straw: 0x9a8f6b, earth: 0x90806a, grass: 0x6d7046 } },
+};
+
+/** The land north of the campus as far as it is laid finely, metres. */
+const HILL = readMapLine('-416,-960 416,-960 416,-330 340,-346 300,-352 268,-352 262,-384 224,-392 200,-412 120,-446 84,-392 20,-408 -416,-416'); // prettier-ignore
+
+/** @returns {object} The area of the land whose colour is its cover's. */
+export const coveredGround = () => ({ surface: 'grass', colour: 0x8a8259, wear: 0.5, seed: 4, covered: true, points: HILL });
+
+/** @returns {object[]} Rows of `areas` for `createNaturalCover`: the later over the earlier. */
+export const quarterCover = () => [
+  { points: HILL, soft: 6, dry: 0.7, damp: 0.02, worn: 0.24, stony: 0.12, tones: { straw: 0x958b68, earth: 0x887862, grass: 0x6a6d45 } },
+  { points: QUARTER, soft: 5, dry: 0.58, damp: 0.05, worn: 0.32, tones: { straw: 0x8e8362, earth: 0x837460, grass: 0x626a42 } },
+  ...PARTS.filter(({ cover }) => cover).map(({ points, cover }) => ({ ...LIES[cover], points })),
+];

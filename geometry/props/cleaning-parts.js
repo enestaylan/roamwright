@@ -22,6 +22,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { standAt, within } from './craft.js';
 import { metalBench, RUBBER, STEEL } from './sheet-metal.js';
 import { writeShared } from './shared-corners.js';
+import { paintedLine } from './painted-line.js';
 import { letterRow } from './stroke-letters.js';
 import { turned, turnedAt } from './turned.js';
 
@@ -163,23 +164,24 @@ export const lidBin = definePart(
   },
 );
 
-/** Two boards that lean on each other, with a warning on both. Joint: `top`. */
+/** Two boards that lean on each other, with a warning on both, in words or, where it `warns`, as the sign of a triangle with a stroke and a dot in it. Joint: `top`. */
 export const foldedSign = definePart(
   'foldedSign',
   {
     wide: [0.3, 0.1, 1.5, 'm'],
     high: [0.62, 0.15, 2, 'm'],
     lean: [0.24, 0.05, 0.7, 'radians'],
-    text: ['WET\nFLOOR'],
+    text: ['WET\nFLOOR'], // an empty string for none
+    warns: [false],
     of: ['cloth'],
     color: [YELLOW],
     ink: [0x1d1d1b],
   },
   (into, own) => {
-    const { wide, high, lean, text, of, color, ink, detail } = own,
+    const { wide, high, lean, text, warns, of, color, ink, detail } = own,
       foot = high * Math.sin(lean),
       top = high * Math.cos(lean),
-      rows = text.split('\n').length,
+      rows = text?.split('\n').length ?? 1,
       size = Math.min((high * 0.34) / rows, wide * 0.24),
       leans = Math.atan((foot * 0.9 - 0.012) / (top - high * 0.1)), // the boards themselves
       wrote = top * 0.24; // how high the last row stands
@@ -193,10 +195,20 @@ export const foldedSign = definePart(
     });
     if (detail < 2)
       for (const s of [1, -1]) {
-        const at = standAt(own, [0, wrote, s * (0.012 + (top - wrote) * Math.tan(leans) + 0.0085)], undefined, undefined, {
+        const onBoard = standAt(own, [0, wrote, s * (0.012 + (top - wrote) * Math.tan(leans) + 0.0085)], undefined, undefined, {
           turn: s > 0 ? 0 : Math.PI,
-        }).at.multiply(new Matrix4().makeRotationX(-leans));
-        letterRow(into, { at, bone: own.bone, text, high: size, fit: wide * 0.8, color: ink, detail });
+        });
+        onBoard.at.multiply(new Matrix4().makeRotationX(-leans));
+        if (text) letterRow(into, { at: onBoard.at, bone: own.bone, text, high: size, fit: wide * 0.8, color: ink, detail });
+        if (warns)
+          within(into, 'cloth', onBoard, builder => {
+            const half = wide * 0.34,
+              up = (text ? rows * size * 1.5 : 0) + half * 0.4,
+              line = (points, more) => paintedLine(builder, points.map(([x, y]) => [x * half, up + y * half]), { over: 0.001, wide: half * 0.16, ...more }, C(ink)); // prettier-ignore
+            line([[-1, 0], [1, 0], [0, 1.72]], { closed: true }); // prettier-ignore
+            line([[0, 0.55], [0, 1.08]]); // prettier-ignore
+            line([[0, 0.28], [0, 0.42]]); // prettier-ignore
+          });
       }
     return { top: standAt(own, [0, top, 0], wide) };
   },

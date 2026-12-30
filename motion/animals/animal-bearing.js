@@ -3,7 +3,13 @@
  * reaches out at a gallop, asynchronous ears that swivel and flick, a multi-joint tail that swishes and streams, a hind leg rested
  * with settled hip weight at a halt; and the moments of its stride as plain geometry, for the hundreds of a troop.
  *
+ * ```js
+ * const horse = rigHorseAtOnce(material, { hex: 0x6a4a30, build: 'horse', detail: [1, 0] });
+ * horsePose(horse, dt, seconds, 1.4); // each frame, at a walk: metres a second
+ * ```
+ *
  * @level part
+ * @need a horse that nods as it walks, turns its ears, grazes and lies down
  * @module
  */
 

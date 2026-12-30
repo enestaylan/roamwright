@@ -300,9 +300,9 @@ function roundTowerBytes() {
   return hash.digest('hex');
 }
 
-// Recorded anew when a tower's level timbers were told by their tags, so their grain runs along them, whichever way they lie.
+// Recorded anew when the parts round an opening were moved out of one another's plane, which flickered.
 test("a round tower's near build makes the bytes it made before its openings were planned", () => {
-  assert.equal(roundTowerBytes(), '68966245e106afe03612412db77b9fcb696a6d63430872bbc93c730d8478b873');
+  assert.equal(roundTowerBytes(), 'dfe14a26d3392d409b99ee81eb7fcdc2ede047d0da7f55d158ce649c77c60a2b');
 });
 
 // The windows a round tower's near build raises, read from its glass: by storey and facet, each with its light.

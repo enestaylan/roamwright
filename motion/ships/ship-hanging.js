@@ -9,7 +9,12 @@
  * time lag `tau = delta / omega`. Longer hanging lengths yield monotonically longer phase lag behind
  * the hull's roll.
  *
+ * ```js
+ * const lantern = pendulumLag(0.6, 1.2); // its period, and how far behind the hull it comes
+ * ```
+ *
  * @level part
+ * @need lanterns, flags and nets that swing as the ship rolls
  * @module
  */
 import { clamp, TAU } from '../../math/numbers/scalar.js';

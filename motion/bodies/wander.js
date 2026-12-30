@@ -4,7 +4,12 @@
  * it. This is worked out from the clock and the person alone: nothing is kept between frames, and the same person does the same
  * at every visit.
  *
+ * ```js
+ * const lean = 0.02 * wander(seconds, 41, 3); // turns about every three seconds
+ * ```
+ *
  * @level matter
+ * @need somebody who stands at rest and yet is never quite still
  * @module
  */
 

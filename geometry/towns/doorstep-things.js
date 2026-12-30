@@ -173,7 +173,7 @@ export function board(faces, { pick }) {
     faces.use(SURFACE.wood, STUFF.frame, 0.4);
     plate(-half, half, 0, high, 0);
     faces.use(SURFACE.paint, STUFF.slate, 0.6);
-    plate(-half + 0.04, half - 0.04, 0.14, high - 0.05, 0.004);
+    plate(-half + 0.04, half - 0.04, 0.14, high - 0.05, 0.008);
     // a heading, then a line for each dish with its price at the end
     for (let i = 0; i < 8; i++) {
       const v = high - 0.14 - i * 0.088,
@@ -183,10 +183,10 @@ export function board(faces, { pick }) {
       // words: strokes of uneven length, as chalk is seen from three steps away
       for (let u = start, k = 0; u < start + long; k++) {
         const word = 0.03 + 0.05 * chance(i, k, 2);
-        plate(u, Math.min(u + word, half - 0.08), v, v + (i ? 0.022 : 0.036), 0.007);
+        plate(u, Math.min(u + word, half - 0.08), v, v + (i ? 0.022 : 0.036), 0.012);
         u += word + 0.016;
       }
-      if (i) plate(half - 0.115, half - 0.07, v, v + 0.022, 0.007);
+      if (i) plate(half - 0.115, half - 0.07, v, v + 0.022, 0.012);
     }
   }
   faces.use(SURFACE.wood, STUFF.frame, 0.4);

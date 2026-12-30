@@ -2,7 +2,12 @@
  * Writes the faces of a shape into a builder with the corners they share kept once, so that light runs smoothly over an eased edge and a
  * board of many faces holds fewer corners than a plain box.
  *
+ * ```js
+ * writeSheet(into, [[0, 1, 0], [1, 1, 0], [1, 1, 0.1], [0, 1, 0.1]], [0, 1, 0], [0.4, 0.3, 0.2]); // seen from both sides
+ * ```
+ *
  * @level matter
+ * @need a plank or a tile with softly lit edges and few corners
  * @module
  */
 

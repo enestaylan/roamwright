@@ -221,6 +221,22 @@ test('parasols before a café: each over its own table, high enough to stand und
   assert.ok(over.some(([x]) => x > 6.9) && over.some(([x]) => x < 1.1));
 });
 
+test('a parasol bears the house’s name on each side of its hem, and folded it hangs narrow about its pole', () => {
+  const plan = { name: 'Café', outline: [[0, 0], [0, 6], [8, 6], [8, 0]], storeys: [{ height: 3, rooms: { name: 'room', doors: [{ at: [4, 6] }] } }] }, // prettier-ignore
+    kind = { places: [[3, 10, 0.4]], reach: 2, sides: 4, height: 2.4, hem: 0.24, says: 'CAFÉ' },
+    [open, shut] = [1, 0.1].map(share => layAround(readBuilding(plan), { parasols: [{ ...kind, open: share }] }));
+  assert.equal(open.things.length, 1);
+  assert.equal(open.things[0].places.length, 4);
+  for (const [x, z, yaw] of open.things[0].places) {
+    // each lies before its side of the cloth and looks away from the pole
+    assert.ok(Math.abs((x - 3) * Math.sin(yaw) + (z - 10) * Math.cos(yaw) - Math.SQRT2) < 0.02);
+  }
+  assert.equal(shut.things.length, 0);
+  const faces = new CityFaces();
+  shut.build(faces);
+  for (let i = 0; i < faces.faces * 4; i++) assert.ok(Math.hypot(faces.position[i * 3] - 3, faces.position[i * 3 + 2] - 10) < 0.45);
+});
+
 test('a court dug down along a house: the land stays, walls hold it, and one goes down by the steps to the lower door', () => {
   const outline = [[0, 0], [0, 10], [14, 10], [14, 0]], // prettier-ignore
     plan = { name: 'Below the street', outline, storeys: [{ height: 3, rooms: { name: 'hall', doors: [{ at: [10, 10], wide: 1.4 }] } }] },

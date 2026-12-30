@@ -55,7 +55,7 @@ export function createStreetProps({ shapes, kitGable, palette = HOUSE_PALETTE, c
     const w = C(0x5a4632, 0.15, R);
     B.wood.box(0, 0.42, 0, 1.8, 0.07, 0.42, w);
     B.wood.box(0, 0.5, -0.2, 1.8, 0.5, 0.06, w);
-    for (const sx of [-1, 1]) B.stone.box(sx * 0.75, -0.2, 0, 0.16, 0.64, 0.42, C(0x8d8676, 0.1, R));
+    for (const sx of [-1, 1]) B.stone.box(sx * 0.75, -0.2, 0, 0.16, 0.62, 0.42, C(0x8d8676, 0.1, R));
   }
   function propWell(builders, random) {
     const st = C(0x8d8676, 0.08, random),

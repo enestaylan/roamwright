@@ -3,13 +3,15 @@
  * the engine's own, the engine's own by other options, the author's instead, or none.
  *
  * ```js
- * checkOptions('createWorld', { hous: [] }, ['houses', 'roads']);
- * // createWorld: there is no option "hous" (did you mean "houses"?), only: houses, roads
+ * const options = checkOptions('createMill', { sails: 4 }, ['sails', 'height']);
+ * // of { sail: 4 } it says: createMill: there is no option "sail" (did you mean "sails"?), only: sails, height
  *
  * const makeMap = partOf('createWorld', 'map', { key: 'KeyM' }, options => createWorldMap(options), ['key', 'mini']);
- * const map = makeMap?.({ land, places }); // null where the part is `false`
+ * // makeMap({ land, places }) makes the map; null where the part is `false`
  * ```
+ *
  * @level matter
+ * @need a function of my own that tells an author of an option it does not know
  * @module
  */
 import { allowedEdits, editDistance } from './nearest-word.js';

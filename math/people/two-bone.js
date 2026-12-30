@@ -2,7 +2,13 @@
  * A limb of two bones in one plane: a leg from hip to ankle, an arm from shoulder to hand. For an end point (forward, up) from
  * the root joint, it finds how far the first bone swings from hanging straight down and how far the middle joint bends.
  *
+ * ```js
+ * const bend = [0, 0];
+ * solveTwoBone(bend, 0.42, 0.44, 0.1, -0.78, 0.2, 0.85); // of a leg: how far the thigh swings and the knee bends
+ * ```
+ *
  * @level matter
+ * @need a knee or an elbow that bends so that the foot or hand reaches a point
  * @module
  */
 import { clamp } from '../numbers/scalar.js';
