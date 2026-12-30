@@ -1001,6 +1001,14 @@ export const PAGES = {
 
 Every place of the world gets a page at its address, with its name and what is told of it; `PAGES` adds the longer words and the picture of those people look for most. `readWorldPlaces` reads the places from the world itself, `joinPages` adds `PAGES`, and `writePlacePages` (all in `scripts/place-pages.mjs`) writes the pages into the published folder and gives back their addresses for the sitemap. `node scripts/world-pictures.mjs <world>` takes the pictures, each from the view whose `place` it is.
 
+A landmark beyond the border can be seen from a lookout inside it. Give the landmark the lookout's `x` and `z` for travel and the distant summit's `sight` in world metres. Its small name stands above that point when the view is clear. Both maps show its direction where the name fits. Passing the lookout leaves the visitor's address alone. Give the place a view looking at the summit so its address and picture open on the same scene. With `level: 0` both heights are absolute.
+
+```js
+const ridge = { name: 'North ridge', kind: 'landmark', x: 15, z: -80, sight: [130, 210, -4200] };
+const lookout = { name: 'ridge', place: ridge.name, fly: true, level: 0, eye: [ridge.x, 35, ridge.z], look: ridge.sight };
+// Add ridge to places and lookout to views.
+```
+
 ## How much you write
 
 For this small place (ten houses, a street, twenty people, day and night, and a title, a map and a search to go with it):

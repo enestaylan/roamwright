@@ -334,3 +334,28 @@ test('on a round sheet a name takes the side that lies within the circle, and on
   assert.ok(Math.hypot(Math.abs(turned.x - 100) + 36, turned.y - 100) <= 100, JSON.stringify(turned));
   assert.equal(atRim, null);
 });
+
+test('a distant sight has a bearing on each map, picked on the large one at the rim', async () => {
+  const { paintLandSheet } = await import('../rendering/maps/map-land-sheet.js'),
+    ridge = { name: 'Ridge', x: 0, z: 0, sight: [3100, 240, 0], kind: 'landmark' },
+    land = { base: {}, x0: -200, z0: -200, size: 400, locations: [ridge], roads: [], rivers: [] },
+    hits = [],
+    labels = [],
+    pen = new Proxy(
+      { measureText: () => ({ width: 30 }), fillText: text => labels.push(text) },
+      {
+        get: (ctx, key) => ctx[key] ?? (() => {}),
+      },
+    );
+  for (const mini of [true, false]) {
+    labels.length = 0;
+    paintLandSheet(
+      pen,
+      { land, x0: -100, z0: -100, k: 1, w: 200, h: 200, u: 1, mini },
+      { layers: { terrain: true, landmarks: true }, hits, miniNames: true },
+    );
+    assert.ok(labels.includes('Ridge'));
+    if (mini) assert.equal(hits.length, 0);
+    else assert.ok(hits.some(({ x, y, loc }) => x > 175 && x < 200 && y === 100 && loc === ridge));
+  }
+});

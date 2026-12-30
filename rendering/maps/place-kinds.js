@@ -23,5 +23,6 @@ export const PLACE_FIELDS = Object.freeze({
   'desc?': 'text', // a line about it, on its card
   'reach?': 'number', // how far about its middle a tap or a look finds it, metres (`createWorldTells`)
   'h?': 'number', // how high above the ground its name stands, metres: over its roof unless given (`createWorldNames`)
+  'sight?': 'numbers', // a distant landmark's summit [x, y, z] in world metres. The place itself is where one looks from.
   'far?': 'number', // from how far off its name is read, metres: the taller, the farther, unless given
 });

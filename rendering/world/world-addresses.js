@@ -72,7 +72,7 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
 
   // What several houses are together, as the search finds it, has no door of its own.
   const fronts = plans ? createHouseFronts(plans) : null,
-    doorOf = place => (place.isPiece ? null : ((fronts ?? world.premises)?.doorOf?.(place) ?? null));
+    doorOf = place => (place.isPiece || place.sight ? null : ((fronts ?? world.premises)?.doorOf?.(place) ?? null));
   let standAt = null, // once there is a land
     isOver = false;
   function standOf(place) {
@@ -127,6 +127,7 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
         : createAddressBar({
             ...{ name, places: list, base, words, host, lead: place => travel(place) },
             where: () => (onWay ? null : (world.visitor?.where?.() ?? null)), // (it says where they go to, meanwhile)
+            counts: place => !place.sight, // passing under a lookout is not a visit to what it looks at
             within: () =>
               placeOf(world.views?.now?.()) ?? (world.premises?.isIn?.() ? (list.rows.find(world.premises.isOf) ?? null) : null),
             say: line => world.page?.edges.say(line, 6),
