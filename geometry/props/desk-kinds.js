@@ -76,7 +76,11 @@ export const DESK_WORK = {
     recipe: { body: { part: laptopBody } },
   },
   computerCase: { title: 'Computer’s case', recipe: { case: { part: towerCase } } },
-  deskPhone: { title: 'Telephone of a desk', recipe: { phone: { part: deskTelephone } } },
+  deskPhone: {
+    takesRoom: ({ wide = 0.19 }) => ({ wide: wide * 1.06, deep: wide * 1.1, high: wide * 0.45 }), // it stands, and no paper is laid over it
+    title: 'Telephone of a desk',
+    recipe: { phone: { part: deskTelephone } },
+  },
   projector: { title: 'Projector', bars: false, recipe: { body: { part: projectorBody } } },
   rollScreen: {
     title: 'Sheet for a thrown picture',

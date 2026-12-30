@@ -86,6 +86,7 @@ const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0
     flags: { ...SLABS, colour: 0xd0c9b9 },
     sett: { surface: 'setts', colour: 0xb0afaa, seed: 4 },
     concrete: { surface: 'concrete', colour: 0xa29e96 },
+    red: { surface: 'setts', colour: 0xb99a92, seed: 4 }, // small square ones with a pattern, faded
     asphalt: { surface: 'asphalt', colour: 0xa5a29a },
   };
 
