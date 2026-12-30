@@ -141,7 +141,21 @@ import { joinRails } from 'roamwright/geometry/premises/level-faces.js';
 const rails = joinRails([{ from: [0, 0], to: [4, 0], y: 3 }, { from: [4, 0], to: [4, 3], y: 3 }]);
 ```
 
-**Gives back:** `line`, `y`.
+**Gives back:** `line`, `y`. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
+
+## A garden wall with a gate, a screen of stone with square openings, a loggia's back wall
+
+`thickWall` of `geometry/premises/thick-wall.js` ([Parts](part.md)). A wall that stands free with holes one sees through and doors one goes through: both its faces, its top, its ends and the sides of its holes, and what of it bars the way. Worker-safe.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { thickWall } from 'roamwright/geometry/premises/thick-wall.js';
+
+const faces = new CityFaces().use(SURFACE.stone, [0.6, 0.55, 0.45], 0.4),
+  solids = thickWall(faces, { from: [0, 0], to: [12, 0], up: [0, 6], thick: 0.6, holes: [{ u0: 2, u1: 4, v0: 0, v1: 2.4 }, { u0: 6, u1: 7.5, v0: 3, v1: 4.2 }] });
+```
+
+**Gives back:** For `createPrismField`. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
 
 ## A house among others of which only the entrance hall is worth walking into
 
@@ -395,6 +409,22 @@ console.log(leansOf(building.fronts).size, buildOutside(building).faces.faces > 
 
 **Gives back:** For those that move, the way each of their ends goes in a metre of height, `[x, z]`.
 
+## An amphitheatre, an odeon, a Greek or Roman theatre, a stand of rows in the round before a stage
+
+`roundTheatre` of `geometry/premises/round-theatre.js` ([Groups and places](place.md)). An open-air theatre in the round: banks of stone rows that rise from a floor about half a circle or more, cut by stairs, with walks between the banks, a parapet along them and a roofed gallery round the top. It gives the faces, what bears and bars a walker, and where each seat stands. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { roundTheatre } from 'roamwright/geometry/premises/round-theatre.js';
+
+const theatre = roundTheatre({ radius: 6, banks: [{ rows: 8, deep: 0.8, high: 0.4 }], stairs: [-0.6, 0.6] }), // a small Greek one
+  faces = new CityFaces();
+theatre.build(faces);
+theatre.seats[0]; // { x, y, z, yaw }: where one sits, looking at the middle
+```
+
+**Gives back:** `rows` from the lowest up, `y` what one stands on; `top` where the highest thing ends outward and the level there; `solids` for `createPrismField`. **Shown by:** [bilkent/odeon/figures.js](../../examples/bilkent/odeon/figures.js).
+
 ## Daylight from above in a room under a flat roof
 
 `roofLightsOver` of `geometry/premises/roof-lights.js` ([Parts](part.md)). Glass let into the flat roof over a room: the hole through ceiling and roof with its lined shaft, the frame that stands out of the roof round it, and its pane. A plan says `rooflights` in a room; `readBuilding` reads them, the room's own faces and the outside's build each their side. Worker-safe.
@@ -610,7 +640,7 @@ const { rooms, walls } = sketchFloor(building, storeyAt(building, [6, 1.7, 4]));
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
-import { buildCell, ceilingParts, lampPlaces } from 'roamwright/geometry/premises/room-faces.js';
+import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 
@@ -621,11 +651,6 @@ const building = readBuilding({
   }),
   { faces, windows, lamps } = buildCell(building, building.cells[0]);
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
-const panels = ceilingParts(building, building.rooms[0]); // solid ceiling, clear of the stair and roof lights
-// A square panel, a row of battens, or a little recessed light.
-for (const size of [[0.6, 0.6], [0.16, 1.8], 0.15]) {
-  lampPlaces({ lamps: { size, every: 2 } }, [[[0, 0], [0, 8], [12, 8], [12, 0]]]);
-}
 ```
 
 **Gives back:** In the plan's frame: the faces of all that does not move, those of glass between rooms, and what its light is worked out from (`bakeInteriorLight`). `floors` has the floor of each of its rooms within the walls, by the room's number.
@@ -719,7 +744,7 @@ const grades = doorsOut(plan).map(door => placeBefore(door));
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
-import { boxesOfRoom } from 'roamwright/geometry/premises/room-boxes.js';
+import { boxesOfRoom, wallLessOf } from 'roamwright/geometry/premises/room-boxes.js';
 import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
 
 const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] },
@@ -898,6 +923,28 @@ walkedLines(building, hall, buildCell(building, building.cells[0]).floors.get(ha
 ```
 
 **Gives back:** In the plan's frame: `points` half a metre apart, how many go there against the busiest (`share`), and how broad the way is.
+
+## Where the lamps of a room hang, or where its ceiling is free for a thing of my own
+
+`ceilingParts` of `geometry/premises/room-ceiling.js` ([Parts](part.md)). The ceiling of a building's room before it is built: how much of the room lies within its walls, which of its ceiling is solid, and where its lamps hang. Whoever hangs a thing of their own there (a projector, a fan, a banner) asks the same. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { ceilingParts, lampPlaces } from 'roamwright/geometry/premises/room-ceiling.js';
+
+const building = readBuilding({
+  name: 'Reading room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', lamps: { every: 2, size: [1.5, 0.18] }, doors: [{ at: [6, 8], wide: 1.8 }] } }],
+});
+const [hall] = building.rooms,
+  panels = ceilingParts(building, hall); // solid ceiling, clear of the stair and roof lights
+lampPlaces(hall, panels);
+// A square panel, a row of battens, or a little recessed light.
+for (const size of [[0.6, 0.6], [0.16, 1.8], 0.15]) lampPlaces({ lamps: { size, every: 2 } }, panels);
+```
+
+**Gives back:** Convex pieces in the plan's frame.
 
 ## Inner parts that several share
 

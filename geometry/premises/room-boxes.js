@@ -3,7 +3,7 @@
  *
  * ```js
  * import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
- * import { boxesOfRoom } from 'roamwright/geometry/premises/room-boxes.js';
+ * import { boxesOfRoom, wallLessOf } from 'roamwright/geometry/premises/room-boxes.js';
  * import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
  *
  * const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] },

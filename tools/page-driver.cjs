@@ -8,12 +8,14 @@
 // A world's tools make one driver in a file of their own and take everything from it. Environment variables, with the world's
 // prefix: <ENV>_PW (Playwright's folder), <ENV>_SHELL (the headless shell), <ENV>_BASE (the page's address), <ENV>_OUT (where
 // stills and reports go), <ENV>_VERBOSE (plain notes of the log too), <ENV>_MOST_S (seconds a run may last). `--as-phone` on the command
-// line opens every page as a phone's (as-phone.cjs).
+// line opens every page as a phone's (as-phone.cjs), and ROAMWRIGHT_CORES=few in the environment, which the runner gives a look, has every page
+// build with few of the computer's cores (few-cores.cjs).
 'use strict';
 const fs = require('fs'),
   os = require('os'),
   path = require('path');
 const { PHONE_CONTEXT, openAsPhone, takePhoneWord } = require('./as-phone.cjs');
+const { coresOf, withFewCores } = require('./few-cores.cjs');
 const { yieldRemoteTurn } = require('./remote-yield.cjs');
 
 function npxCached(name) {
@@ -137,7 +139,7 @@ function createPageDriver({
     const launch = engine.launch.bind(engine);
     engine.launch = async (...options) => {
       startLimit();
-      const browser = await launch(...options),
+      const browser = withFewCores(await launch(...options), coresOf(process.env.ROAMWRIGHT_CORES)),
         open = new Set();
       const watch = page => {
         if (watchedPages.has(page)) return;

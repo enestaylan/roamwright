@@ -33,7 +33,7 @@ import { THINGS, styled } from '../props/thing-kinds.js';
 import { ceilingOf } from './plan-rooms.js';
 import { columnsOf } from './building-solids.js';
 import { innerWalls } from './inner-walls.js';
-import { ceilingParts, lampPlaces } from './room-faces.js';
+import { ceilingParts, lampPlaces } from './room-ceiling.js';
 import { climbsAlong } from './stair-walls.js';
 
 /**

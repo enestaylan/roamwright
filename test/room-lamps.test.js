@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { readBuilding } from '../geometry/premises/building-plan.js';
-import { buildCell, lampPlaces } from '../geometry/premises/room-faces.js';
+import { lampPlaces } from '../geometry/premises/room-ceiling.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
 import { bakeInteriorLightBuffers, lampsOnLevel } from '../math/light/interior-bake.js';
 
 const TABLE = 0.8; // metres over the floor

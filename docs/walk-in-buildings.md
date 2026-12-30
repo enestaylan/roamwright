@@ -404,6 +404,8 @@ A school of art has a list of its own: `dressing: artSchoolDressing({ texts })` 
 For a passage with many doors, use a single list of rules. Give `artSchoolDressing` a `waiting` object with the options for a `paddedBench`. It finds room for up to two benches and a fire point before placing display stands. This room needs no separate `use`.
 
 ```js
+import { artSchoolDressing } from 'roamwright/geometry/premises/art-school-dressing.js';
+
 const passage = {
   name: 'passage',
   dressing: artSchoolDressing({ waiting: { wide: 1.86, cloth: 0x473b36 } }),

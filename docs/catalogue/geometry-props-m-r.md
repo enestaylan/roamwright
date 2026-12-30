@@ -58,6 +58,19 @@ paintedCard(table, { sign: 'crescent', field: [0x2a2144, 0x0e0b1a], mark: 0xa99b
 cardDeck(table, { count: 30, back: 0x4a1c18 });
 ```
 
+## A chair of wire net or pierced steel, hundreds of light seats in the rows of a stand, a garden chair
+
+`netChair` of `geometry/props/net-chair.js` ([Parts](part.md)). The light chair of an open-air stand: a shell of pierced sheet or wire net, bent in one piece from the lip of the seat to the top of its back, on a frame of thin tube. Side by side they make the scalloped rows of a theatre. Worker-safe.
+
+```js
+import { netChair } from 'roamwright/geometry/props/net-chair.js';
+
+const { shell, frame } = netChair({ wide: 0.5 }); // arrays for a geometry each: `position`, `normal`, `uv` in metres, `index`
+const far = netChair({ detail: 0 }); // a few faces, for the rows across the round
+```
+
+**Gives back:** `shell` one sheet to be drawn from both sides; `frame` its tubes as faces of four corners, none far off. **Shown by:** [bilkent/odeon/body.js](../../examples/bilkent/odeon/body.js).
+
 ## A coffee to carry away: a cup, its sleeve and its lid, and how a hand holds them
 
 `cupHeld` of `geometry/props/paper-cup.js` ([Parts](part.md)). A paper cup for a hot drink as a counter hands it out: the cup, a sleeve of card about it, and a lid with a raised rim and a hole to drink through. Each is a part of its own and takes its own words; `cupHeld` says where and how thick a hand finds it, for any figure that is to carry one (rendering/people/held-in-hand.js).
