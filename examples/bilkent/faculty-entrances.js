@@ -13,6 +13,7 @@ const EAST = Math.PI / 2,
   GOLD = 0xf6dc85,
   TERRACE_PLATE = 0xbcb7b0,
   PORTAL = 0x7a7b7d,
+  LINTEL = 0xb5b4b1,
   STEP = { surface: 'granite', colour: 0xc0c2c4 },
   EDGE = { rail: { at: [0], colour: 0x77787a }, cheeks: { width: 0.12, rise: 0.04, ...STEP } },
   COURT = [
@@ -67,7 +68,7 @@ export const entrances = {
     { thing: 'wallName', letters: { text: 'H', high: 0.26, out: 0.02, color: GOLD }, y: 2.52, places: [[35.86, -22.22, 0]] },
     {
       thing: 'roomSign',
-      plate: { from: 0, wide: 5, high: 1, thick: 0.14, band: 0.5, color: PORTAL, second: PORTAL },
+      plate: { from: 0, wide: 5, high: 1, thick: 0.14, band: 0.5, color: LINTEL, second: LINTEL },
       name: { text: 'İŞLETME FAKÜLTESİ', high: 0.18, color: SILVER },
       under: { text: 'FACULTY OF BUSINESS ADMINISTRATION', high: 0.18, fit: 4.94, color: SILVER },
       y: 6.81,
@@ -135,7 +136,7 @@ export const entrances = {
       colour: 0x948e85,
       piers: { places: [[84.56, 45.95]], size: [0.68, 0.68], round: true },
     },
-    // the grey sheets at both sides of that door, and behind its name
+    // The jambs are darker than the brushed sheet across them (inside 101).
     {
       outline: [
         [82.62, 40.62],
