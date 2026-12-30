@@ -528,4 +528,4 @@ export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 305,88 281,112 250,131 
 export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', MAYFEST_LAWN];
 
 /** Only the surveyed trees of BY_EE stand between the east front and the car park. */
-export const EE_BANK = '174,-352 206,-352 206,-312 174,-312';
+export const EAST_BANK = '174,-352 206,-352 206,-312 174,-312';

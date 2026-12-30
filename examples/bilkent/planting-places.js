@@ -27,7 +27,7 @@ import { BEDS, LAWNS, PINE_BEND, WOODS } from './data/map.js';
 import {
   BANKS,
   BY_EE,
-  EE_BANK,
+  EAST_BANK,
   BY_ODEON,
   BY_WALLS,
   DRUM,
@@ -133,7 +133,7 @@ const EYES = views.filter(({ fly }) => !fly).map(({ eye: [x, , z] }) => ({ x, z 
 
 const pineBend = readMapLine(PINE_BEND),
   mayfest = readMapLine(MAYFEST_LAWN),
-  eastBank = readMapLine(EE_BANK),
+  eastBank = readMapLine(EAST_BANK),
   treeless = TREELESS.map(readMapLine),
   isTreeless = (x, z) => treeless.some(points => insidePolygon(points, x, z));
 
