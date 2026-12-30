@@ -452,6 +452,19 @@ const roads = [{ line: [[-60, 0], [60, 0]], width: 7 }, { line: [[0, 0], [0, 50]
 
 **Gives back:** Areas for `layGround`: `walks` and `islands` before those of the roads, `marks` after them; `sides` are the stretches themselves, what lies behind the kerb to their right. **Shown by:** [bilkent/around/eastern-verge.js](../../examples/bilkent/around/eastern-verge.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
+## Lowered kerbs where walks cross a street or end at a car park
+
+`pathAprons` of `geometry/ground/path-aprons.js` ([Parts](part.md)). Where footpaths meet roads, drop the kerb across the walk. This gives the paving alone, leaving the markings to the road. Lay after the paths and before the road, so the same curved kerb cuts the paving and holds the asphalt.
+
+```js
+import { pathAprons } from 'roamwright/geometry/ground/path-aprons.js';
+
+const walk = { line: [[-8, 1], [8, 3]], width: 2.4 };
+const areas = pathAprons(walk, (x, z) => Math.abs(x) < 3);
+```
+
+**Gives back:** Areas for `layGround`. A narrow island needs its own through apron with zero run. **Shown by:** [bilkent/dorms/crossings.js](../../examples/bilkent/dorms/crossings.js).
+
 ## Marks on a road: crossings, lines between lanes, a strip for bicycles
 
 `roadMarks` of `geometry/ground/road-marks.js` ([Parts](part.md)). What lies on a road, as areas for a laid ground: broad bars where people cross, with flared ramps or studded plates at the kerbs, lines whole or dashed between the lanes, a strip of colour for bicycles, a line to stop at, a speed hump. A hump is straight, other marks can bend. Worker-safe.
