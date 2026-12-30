@@ -7,6 +7,7 @@ import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { APPROACH, CUBES, LAWNS_THERE, PLACE, PLAZA, RED_HEDGE, SEATS, SUNK, TABLES, TILT } from './layout.js';
 import { greenTrees } from './planting.js';
+import { BIN_SCALE } from '../bins.js';
 
 const GRANITE = 0xb9b5ab,
   CONCRETE = 0xa8a59d,
@@ -75,7 +76,7 @@ const STANDING = [
   ].map(([x, z], i) => ({ kind: 'coil', isFlat: true, x, z, radius: 0.42, turns: 5, thick: 0.03, colour: 0x1d1f1e, ...wrap(i * 2) })),
   ...readMapLine(LIDS).map(([x, z], i) => ({ kind: 'lid', isFlat: true, x, z, ...wrap(TILT + i) })),
   ...readMapLine(GULLIES).map(([x, z]) => ({ kind: 'gully', isFlat: true, x, z, ...wrap(TILT) })),
-  ...readMapLine(BINS).map(([x, z]) => ({ kind: 'postBin', x, z, ...wrap(0) })),
+  ...readMapLine(BINS).map(([x, z]) => ({ kind: 'postBin', scale: BIN_SCALE, x, z, ...wrap(0) })),
 ];
 
 /** The café's tables as they stand, for whoever sits at them (`tableSeats`). */

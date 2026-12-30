@@ -223,10 +223,11 @@ const inWells = () =>
  * @param {object} place
  * @param {(x: number, z: number) => number} place.heightAt The land.
  * @param {{ line: number[][], width: number }[]} place.roads The roads round the estates.
+ * @param {number[][][]} place.outlines Every house there and round about, and the gardens that have trees of their own.
  * @returns {{ kind: string, x: number, z: number, size: number, stand: number }[]} Every tree of the estates, `stand` the number of its part in {@link PARTS}.
  */
-export function estateTrees({ heightAt, roads }) {
-  const houses = ESTATE_HOUSES.map(({ outline }) => ({ footprint: outline })),
+export function estateTrees({ heightAt, roads, outlines }) {
+  const houses = outlines.map(footprint => ({ footprint })),
     isClear = clearGround({ roads: [...STREETS, ...PATHS, ...pondTracks(), ...roads], houses, verge: 2.7, apart: 3.1 }),
     stood = standWoods(
       PARTS.map(({ cover, terraced, ...row }) => row),

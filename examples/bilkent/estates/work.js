@@ -2,14 +2,18 @@
  * What a worker does of the estates while the world opens: it plans their houses, makes the form each has from afar, and grows their woods.
  * @module
  */
+import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
+import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { buildMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
 import { bareLand } from '../levels.js';
+import { coffeeGrounds } from '../coffee-house/grounds.js';
+import { builtAt, outlines } from '../country.js';
 import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
 import { estateGardens } from './gardens.js';
 import { estateHouses, shopsOfHouse } from './houses.js';
 import { clubHalls } from './club-halls.js';
 import { pondDeck, pondReeds } from './pond-deck.js';
-import { STREETS } from './streets.js';
+import { BROAD, STREETS } from './streets.js';
 import { estateHedges, estateThings } from './things.js';
 import { estateWalls } from './walls.js';
 import { estateTrees } from './wood.js';
@@ -18,6 +22,15 @@ const HOUSES = 'estate houses',
   TREES = 'estate trees',
   HEDGES = 'estate hedges',
   WALLS = 'estate walls';
+
+// What is there besides the estates themselves: the roads they open on, the houses round about, and the coffee house in its garden at their gate.
+const COFFEE_WAYS = coffeeGrounds.areas.filter(({ line }) => line),
+  onPaving = insideFootprints(
+    coffeeGrounds.areas.filter(({ points, surface }) => points && surface !== 'grass').map(({ points }) => points),
+  ),
+  offRoads = clearGround({ roads: ROUND_ROADS, verge: BROAD }),
+  offDrive = clearGround({ roads: COFFEE_WAYS, verge: 0.5 }),
+  isFree = (x, z) => offRoads(x, z) && offDrive(x, z) && !builtAt(x, z) && !onPaving(x, z);
 
 // The wire mesh belongs to the sports club. Its solids join the garden walls and the pond deck in the same collision index.
 function wallsAndGrounds() {
@@ -30,13 +43,17 @@ function wallsAndGrounds() {
 export const estateJobs = () => ({
   [HOUSES]: () =>
     buildMappedQuarter(
-      { houses: estateHouses(), streets: STREETS, heightAt: bareLand, things: estateThings() },
+      { houses: estateHouses(), streets: STREETS, heightAt: bareLand, things: estateThings(isFree) },
       { allFronts: true, shops: shopsOfHouse },
     ),
-  [HEDGES]: () => ({ hedges: estateHedges(), ...estateGardens(), reeds: pondReeds() }),
+  [HEDGES]: () => ({ hedges: estateHedges(isFree), ...estateGardens(), reeds: pondReeds() }),
   [WALLS]: wallsAndGrounds,
   [TREES]: () =>
-    estateTrees({ heightAt: bareLand, roads: [...ROUND_ROADS, ...FAR_ROADS] }).map(({ kind, x, z, size }) => ({ kind, x, z, size })),
+    estateTrees({
+      heightAt: bareLand,
+      roads: [...ROUND_ROADS, ...FAR_ROADS, ...COFFEE_WAYS],
+      outlines: [...outlines, coffeeGrounds.plot],
+    }).map(({ kind, x, z, size }) => ({ kind, x, z, size })),
 });
 
 /**

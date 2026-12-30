@@ -4,6 +4,7 @@
  * @module
  */
 import { turnedAbout } from 'roamwright/math/plane/turned.js';
+import { BIN_SCALE } from '../bins.js';
 
 /** All the measurements below follow the north wall, from its western end. */
 export const FOOD_SITE = { at: [-88.2, 303.7], turn: -0.0602 };
@@ -207,7 +208,7 @@ export const TERRACE_FITTINGS = [
     const [x, z] = point(u, v);
     return { kind: 'floodlight', lamps: 2, spread: 0.33, wide: 0.38, lean: 0.47, x, z, ax: Math.cos(0.72), az: -Math.sin(0.72) };
   }),
-  { kind: 'postBin', colour: 0x252928, ax: along, az: across, x: binX, z: binZ },
+  { kind: 'postBin', scale: BIN_SCALE, colour: 0x252928, ax: along, az: across, x: binX, z: binZ },
 ];
 
 /** An upright conifer between the rail and the shop windows, and shrubs at the ends of the lawn. */
