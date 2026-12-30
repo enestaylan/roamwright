@@ -4,16 +4,17 @@ import { test } from 'node:test';
 
 import { plans } from '../examples/bilkent/buildings.js';
 import { campusGround, isSoil } from '../examples/bilkent/ground.js';
-import { STAIR_DOORS, buildYards } from '../examples/bilkent/staff-quarter.js';
+import { STAIR_DOORS, buildYards, yardPlaces } from '../examples/bilkent/staff-quarter.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { buildThings } from '../examples/bilkent/things.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
+import { treeStems } from '../geometry/maps/map-woods.js';
 import { standFitting } from '../geometry/towns/feet-on-ground.js';
 import { signsAstray, thingsInAir } from '../geometry/towns/stands-right.js';
 
 const ground = campusGround(plans),
   { heightAt, surfaceAt } = layCountry(ground),
-  { furnished } = standingOn({ surfaceAt, groundAt: heightAt }, ground.roads),
+  { furnished, trees } = standingOn({ surfaceAt, groundAt: heightAt }, ground.roads),
   told = finds =>
     finds.map(({ x, z, off, far, row }) => `${row?.kind ?? 'thing'} at ${x.toFixed(1)}, ${z.toFixed(1)}: ${(off ?? far).toFixed(2)} m`);
 
@@ -36,4 +37,9 @@ test('one step leads down from each stair of the staff to the path before it', (
         `the door at ${x.toFixed(1)}, ${z.toFixed(1)} is ${down.toFixed(2)} m over the ground ${out} m before it`,
       );
     }
+});
+
+test('no trunk stands in a container, a bench or a fence of the yards', () => {
+  const stems = treeStems(trees);
+  for (const { x, z } of yardPlaces) assert.ok(!stems.some(stem => Math.hypot(stem.x - x, stem.z - z) < 0.8), `a tree in what stands at ${x.toFixed(1)}, ${z.toFixed(1)}`); // prettier-ignore
 });

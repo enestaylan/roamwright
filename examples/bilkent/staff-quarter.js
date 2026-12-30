@@ -70,13 +70,17 @@ const FENCES = [
   FENCE = { high: 1.15, post: 2.2, bar: 0.12, colour: 0x2a2320, wall: { high: 0.4, thick: 0.24, stuff: ['concrete', 0xb3aea2, 0.6] } },
   GAP = 1.1, // metres left open to each side of a path
   PLAY = [109, -533],
+  SAND = roundOutline(...PLAY, 1).map(([x, z]) => [
+    PLAY[0] + (x - PLAY[0]) * (8 + Math.sin(x * 3)),
+    PLAY[1] + (z - PLAY[1]) * (7 + Math.cos(z * 2)),
+  ]), // the sand the children play on
   // `kind x,z turn`, a list to each kind: `turn` in eighths of a circle
   YARD = {
     swings: '112.5,-535.5,1',
     slide: '105,-531,6',
-    seesaw: '109.5,-530,3',
-    rider: '113.6,-530.4,2 106.6,-536.2,5',
-    sandpit: '109.4,-538.6,1 153.4,-452.6,0',
+    seesaw: '108.8,-532,3',
+    rider: '108.4,-528.4,2 107.4,-535,5',
+    sandpit: '112.8,-529.6,0 147.6,-451,0',
     carpetBeam: '152.6,-457.2,0 134.6,-500,2 190,-527,0 160.8,-484.6,1',
     // behind the kerb of the road or the car park they serve, on their slabs (lojmans/34)
     container: '156.9,-437.3,7 158.1,-438.5,7 119,-497.8,0 209.4,-465.2,2 206.4,-503.2,2 165.2,-568.4,0 99.4,-556.8,2',
@@ -149,10 +153,7 @@ export const staffAreas = () => [
   ...WAYS.map(line => ({ ...PAVED, line, width: 1.5 })),
   { ...PAVED, colour: 0xd1d0c4, line: [HOUSE_STEPS.to, [119.14, -431.15]], width: 6.2 },
   {
-    points: roundOutline(...PLAY, 1).map(([x, z]) => [
-      PLAY[0] + (x - PLAY[0]) * (8 + Math.sin(x * 3)),
-      PLAY[1] + (z - PLAY[1]) * (7 + Math.cos(z * 2)),
-    ]),
+    points: SAND,
     ...{ surface: 'unpaved', colour: 0xb9a37c, wear: 0.6 },
     edge: { width: 0.14, surface: 'granite', colour: 0x9a958c },
   },
@@ -164,6 +165,7 @@ const dean = corner.find(({ letter }) => letter === 'U');
 /** @returns {object[]} The land as it was made for the houses: the slope dug away above each, and level before its door; as `grades` of `createLaidLand`. */
 export const staffGrades = () => [
   { points: readMapLine('125,-434.5 113.1,-424 115.6,-421.1 127.5,-431.6'), y: HOUSE_STEPS.y0, blend: 3, firm: true },
+  { points: SAND, y: bareLand(...PLAY) - 0.7, blend: 3.5 },
   ...[...STAFF_HOUSES, dean].map(({ line, y, letter }, i) => {
     // The glazing of U runs down to the floor, lower than the sills of the flats.
     const points = readMapLine(line),
@@ -233,10 +235,11 @@ const stopsEvery = (line, apart) =>
 // `x,z,turn` each, turned by eighths of a circle.
 const placesOf = list => list.split(' ').map(place => place.split(',').map(Number));
 
-/** Where all that stands, `{ x, z }` each, its fences by a point in every two metres: nothing else is set there. */
+const AROUND = { container: 3.4, sandpit: 3 }; // metres of room round some of them
+/** Where all that stands, `{ x, z, r }` each, its fences by a point in every two metres: nothing else is set there, and no trunk stands within `r` metres. */
 export const yardPlaces = [
-  ...Object.values(YARD).flatMap(list => placesOf(list).map(([x, z]) => ({ x, z }))),
-  ...FENCES.flatMap(row => stopsEvery(readMapLine(row), 2)),
+  ...Object.entries(YARD).flatMap(([kind, list]) => placesOf(list).map(([x, z]) => ({ x, z, r: AROUND[kind] ?? 1.8 }))),
+  ...FENCES.flatMap(row => stopsEvery(readMapLine(row), 2)).map(({ x, z }) => ({ x, z, r: 1 })),
 ];
 
 /**
@@ -320,6 +323,7 @@ export function gardenShrubs(groundAt, isOpen) {
     greens = [[0.075, 0.12, 0.04], [0.1, 0.14, 0.05], [0.06, 0.1, 0.06], [0.12, 0.13, 0.05]], // prettier-ignore
     pinks = [[0.55, 0.06, 0.08], [0.6, 0.25, 0.3], [0.7, 0.62, 0.5]], // prettier-ignore
     of = list => list[Math.floor(random() * list.length)];
+  const inYard = (x, z) => yardPlaces.some(thing => thing.r > 1 && Math.hypot(thing.x - x, thing.z - z) < 1.6);
   const along = (line, off, every, share, put) => {
     line.slice(1).forEach(([bx, bz], i) => {
       const [ax, az] = line[i],
@@ -327,7 +331,7 @@ export function gardenShrubs(groundAt, isOpen) {
       for (let u = every * random(); u < long; u += every * (0.7 + 0.6 * random())) {
         const out = off + (random() - 0.5) * 0.35,
           [x, z] = [ax + ((bx - ax) * u - (bz - az) * out) / long, az + ((bz - az) * u + (bx - ax) * out) / long];
-        if (random() < share && isOpen(x, z) && !isOnWay(x, z, 1.5) && fromHouse(x, z) > 0.55) put(x, groundAt(x, z), z);
+        if (random() < share && isOpen(x, z) && !isOnWay(x, z, 1.5) && fromHouse(x, z) > 0.55 && !inYard(x, z)) put(x, groundAt(x, z), z);
       }
     });
   };

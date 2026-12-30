@@ -108,6 +108,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
       ...crossed.map(({ x, z }) => ({ x, z, r: 7 })),
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
       ...thingsByHouses(),
+      ...yardPlaces,
     ],
     place = { isSoft, roads, houses: [...outlines, ...BARE], things: clear },
     more = quarterPlants(place),
