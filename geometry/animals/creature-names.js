@@ -48,6 +48,7 @@ export const CREATURE_NAMES = Object.freeze({
     'starling',
     'hen',
     'sparrow',
+    'swallow',
     'duck',
     'goose',
     'hawk',
