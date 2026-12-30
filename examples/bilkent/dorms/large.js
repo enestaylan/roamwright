@@ -3,7 +3,8 @@
  * corner of the court, 77 with one to the road and one to the lawn behind.
  * @module
  */
-import { leavesAt, letters, shellPlan, wallOf, wallsOf } from './shell.js';
+import { panelHouse, windowGrilles } from 'roamwright/geometry/premises/panel-house.js';
+import { leavesAt, letters } from 'roamwright/geometry/premises/shell-plan.js';
 
 const LEVELS = [3.4, 3, 3, 3, 3],
   CELLAR = 2.4,
@@ -25,72 +26,7 @@ const LEVELS = [3.4, 3, 3, 3, 3],
   STAIR = { width: 0.95, sill: 0.05, head: 2.72, panes: [1, 3], room: 'stair' },
   RED = 0x8c1d28;
 
-// Where the windows of a wall stand: a gable has three, two and its stair; a long wall twos and now and then a three; a short one two or a stair.
-function windowsOf(long, isLeft) {
-  if (long < 2.4) return null;
-  if (long < 3.4) return [{ at: long / 2, ...STAIR }];
-  if (long < 6.5) return [{ at: long / 2, group: 2 }];
-  if (long < 9.5) return [0.26, 0.74].map(share => ({ at: long * share, group: 2 }));
-  if (long < 20) {
-    const from = [
-      { at: long * 0.24, group: 3 },
-      { at: long * 0.58, group: 2 },
-      { at: long * 0.84, ...STAIR },
-    ];
-    return isLeft ? from.map(({ at: u, ...row }) => ({ ...row, at: long - u })) : from;
-  }
-  const many = Math.round(long / 4.5);
-  return Array.from({ length: many }, (_, i) => ({ at: ((i + 0.5) * long) / many, group: i % 4 === 1 ? 3 : 2 }));
-}
-
-const large = ({ outline, parts, doors, wall = PANEL, blind = [], pipes = 14, own = [], around, ...told }) => {
-  const isAt = (place, near) => Math.hypot(place[0] - near[0], place[1] - near[1]) < 1,
-    walls = wallsOf(outline).map((wall, i) => ({
-      ...wall,
-      at: own.find(({ near }) => isAt(near, wall.near))?.at ?? windowsOf(wall.long, i % 2 === 1),
-    }));
-  return shellPlan({
-    ...told,
-    outline,
-    cellars: 1,
-    storeys: [{ height: CELLAR }, ...LEVELS.map(height => ({ height }))],
-    doors,
-    front: {
-      wall,
-      windows: null,
-      base: { high: 0.4, out: 0.05, surface: 'concrete', colour: 0xa49d8e },
-      crown: { kind: 'eave', high: 0.3, out: 0.12, surface: 'render', colour: 0xe4dfd2 },
-    },
-    fronts: walls.flatMap(({ near, long, at }) =>
-      !at
-        ? []
-        : [
-            { near, windows: { ...WINDOW, at } },
-            // of the cellar only small panes under the ceiling are over the grass
-            { near, storeys: [-1], windows: blind.some(place => Math.hypot(place[0] - near[0], place[1] - near[1]) < 4) || long < 4 ? null : { ...WINDOW, every: 4.5, group: 2, width: 0.8, sill: 1.5, head: 2.05, panes: [1, 1], stain: 0.2 } }, // prettier-ignore
-          ],
-    ),
-    roof: {
-      ...{
-        kind: 'pitched',
-        slope: 0.24,
-        eave: 1,
-        surface: 'tiles',
-        colour: 0xa64f36,
-        wear: 0.35,
-        gutter: { surface: 'metal', colour: 0xe9e8e3 },
-        parts,
-      },
-      // two grey boxes astride the ridge of every bar
-      houses: parts.flatMap(([[x0, z0], , [x1, z1]]) => {
-        const isAlong = x1 - x0 > z1 - z0,
-          [middle, half] = [[(x0 + x1) / 2, (z0 + z1) / 2], Math.max(x1 - x0, z1 - z0) / 7];
-        return [-half, half].map(off => ({ at: [middle[0] + (isAlong ? off : 0), middle[1] + (isAlong ? 0 : off)], wide: isAlong ? 2 : 3.2, deep: isAlong ? 3.2 : 2, high: 3.3, surface: 'metal', colour: 0x74787c })); // prettier-ignore
-      }),
-    },
-    around: { services: { pipes, boxes: 0.03, colour: 0xe9e8e3, seed: outline.length }, ...around },
-  });
-};
+const PANELS = { levels: LEVELS, cellar: CELLAR, wall: PANEL, window: WINDOW, stair: STAIR };
 const box = (x0, x1, z0, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]; // prettier-ignore
 
 const RAIL = { at: [0.04, 0.96], thick: 0.045, bars: 1, colour: 0x2a2c2d },
@@ -99,21 +35,11 @@ const RAIL = { at: [0.04, 0.96], thick: 0.045, bars: 1, colour: 0x2a2c2d },
   // the way out of a wall that looks east
   EAST = Math.PI / 2;
 
-/** White bars before the windows of a ground floor, but by its door. */
-const grilles = (outline, { door }) =>
-  wallsOf(outline).flatMap(({ long }, i) => {
-    const wall = wallOf(outline[i], outline[(i + 1) % outline.length]);
-    return (windowsOf(long, i % 2 === 1) ?? []).flatMap(({ at: u, group = 1, width }) => {
-      if (width) return [];
-      const place = wall.place(u);
-      return Math.hypot(place[0] - door[0], place[1] - door[1]) < 5.4 ? [] : [{ thing: 'windowGrille', wide: group * (WINDOW.width + WINDOW.gap) + 0.12, high: 1.6, y: WINDOW.sill - 0.1, places: [place] }]; // prettier-ignore
-    });
-  });
-
 const COURT = [0, 6.4], // the door in the court, in the wall that looks east
   AROUND_78 = [[-63.5, -8.8], [-63.5, 9.1], [-55.4, 9.1], [-55.4, 12.7], [-21, 12.7], [-21, 11.1], [-18.1, 11.1], [-18.1, 17.7], [0, 17.7], [0, -8.6], [44.4, -8.6], [44.4, -26.3], [37.5, -26.3], [37.5, -30], [-20, -30], [-20, -8.8]]; // prettier-ignore
 /** 78. Yurt, about its court with the cars in it. */
-export const yurt78 = large({
+export const yurt78 = panelHouse({
+  ...PANELS,
   ...{ name: '78. Yurt', at: [-252.7, 440.7], turn: 0.0892, y: 32.1 },
   outline: AROUND_78,
   wall: { ...PANEL, colour: 0x9e9994 },
@@ -140,7 +66,7 @@ export const yurt78 = large({
       letters('78', [3.42, COURT[1] + 0.6, EAST], 3.18, { high: 0.72, color: RED }),
       { thing: 'wallGlobe', y: 2.2, places: [-2.9, 2.9].map(off => [0.02, COURT[1] + off, EAST]) },
       { thing: 'doormat', wide: 2.4, deep: 1.6, cloth: 0x7d1f2c, places: [[1.5, COURT[1], EAST]] },
-      ...grilles(AROUND_78, { door: COURT }),
+      ...windowGrilles(AROUND_78, { ...PANELS, door: COURT }),
     ],
   },
 });
@@ -151,7 +77,8 @@ const ROAD = [54.5, -8.3],
   CLOTH = { surface: 'render', colour: 0x55565a, wear: 0.6 },
   LANDING = { x: 59.6, high: 0.75, steps: 5 }; // metres: how far the yard before the door goes, and how much lower than the road it lies
 /** 77. Yurt, along the road, whose door lies a few steps under it, with the hairdresser's. */
-export const yurt77 = large({
+export const yurt77 = panelHouse({
+  ...PANELS,
   ...{ name: '77. Yurt', at: [-256.6, 548], turn: 0.0589, y: 35.45 },
   outline: AROUND_77,
   parts: [box(-7.5, 40, -20.7, -0.5), box(35.7, 56.5, -66.1, 3.9)],
@@ -173,7 +100,7 @@ export const yurt77 = large({
       letters('77', [56.92, ROAD[1], EAST], 3.1, { high: 0.66, color: 0xb0307c }),
       { thing: 'doormat', wide: 1.8, deep: 1.2, cloth: 0x33353a, places: [[55.7, ROAD[1], EAST]] },
       { thing: 'wayBoard', rows: ['77 BAYAN KUAFÖRÜ', 'GÜZELLİK SALONU'], wide: 2.3, high: 1.5, color: 0x1f6a48, places: [[62.4, -16, EAST]] },
-      ...grilles(AROUND_77, { door: ROAD }).filter(({ places: [[x]] }) => x > 50),
+      ...windowGrilles(AROUND_77, { ...PANELS, door: ROAD }).filter(({ places: [[x]] }) => x > 50),
     ], // prettier-ignore
   },
 });

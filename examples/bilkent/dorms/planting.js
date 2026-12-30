@@ -3,10 +3,8 @@
  * lawns by 81.
  * @module
  */
-import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
+import { plantedBeds } from 'roamwright/geometry/land/planted-beds.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { mulberry32 } from 'roamwright/math/numbers/random.js';
-import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { isClear, worldOf } from './clear.js';
 import { DORMITORIES } from './index.js';
 
@@ -80,67 +78,19 @@ const HEDGES = [
   { kind: 'privet', every: 0.8, size: 0.36, line: '-282.6,616 -274.6,615.4' },
 ];
 
-const APART = 2.6, // metres two trunks are from one another at the least
-  spanOf = (points, axis) => [Math.min(...points.map(point => point[axis])), Math.max(...points.map(point => point[axis]))];
-
 let grown = null;
 /** @returns {{ kind: string, x: number, z: number, size: number }[]} Every tree and bush, the same at every call. */
-export const plantsHere = () => (grown ??= growAll());
-function growAll() {
-  const random = mulberry32(6981),
-    trees = [],
-    planted = new PointBuckets(trees, 4),
-    bushes = [];
-  for (const {
-    area,
-    kinds,
-    apart,
-    size: [least, most],
-    share = 0.92,
-  } of GROVES) {
-    const points = readMapLine(area),
-      [[x0, x1], [z0, z1]] = [spanOf(points, 0), spanOf(points, 1)];
-    for (let i = 0, z = z0; z < z1; z += apart * 0.87, i++)
-      for (let x = x0 + (i % 2) * apart * 0.5; x < x1; x += apart) {
-        const [px, pz] = [x + (random() - 0.5) * apart * 0.6, z + (random() - 0.5) * apart * 0.6],
-          kind = kinds[Math.floor(random() * kinds.length)],
-          size = least + (most - least) * random(),
-          isTaken = random() < share;
-        // a crown needs more room before a wall than a young tree's
-        if (!isTaken || !insidePolygon(points, px, pz) || !isClear(px, pz, { house: 1.6 + size * 1.9, road: 1, way: 1.1 })) continue;
-        if (planted.some(px, pz, APART, tree => Math.hypot(tree.x - px, tree.z - pz) < APART)) continue;
-        trees.push({ kind, x: px, z: pz, size });
-      }
-  }
-  for (const { at, ...tree } of SINGLES) trees.push(...readMapLine(at).map(([x, z]) => ({ ...tree, x, z })));
-  // junipers and box at the feet of the walls, with gaps
-  for (const plan of DORMITORIES)
-    plan.outline.forEach((from, i, all) => {
-      const to = all[(i + 1) % all.length],
-        long = Math.hypot(to[0] - from[0], to[1] - from[1]),
-        [ux, uz] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long];
-      for (let u = 0.9; u < long - 0.8; u += 1.15 + random() * 0.5) {
-        const isGap = Math.sin(u * 0.55 + i * 2.1) > 0.45, // in clumps
-          size = 0.3 + random() * 0.4,
-          out = 1.05 + random() * 0.35,
-          [x, z] = worldOf(plan, [from[0] + ux * u - uz * out, from[1] + uz * u + ux * out]);
-        if (!isGap && isClear(x, z, { house: 0.35, road: 0.3, way: 0.5 })) bushes.push({ kind: random() < 0.4 ? 'juniper' : 'privet', x, z, size });
-      }
-    }); // prettier-ignore
-  for (const { kind, every, size, line } of HEDGES) {
-    const points = readMapLine(line);
-    points.slice(1).forEach(([bx, bz], i) => {
-      const [ax, az] = points[i],
-        many = Math.round(Math.hypot(bx - ax, bz - az) / every);
-      for (let k = 0; k < many; k++) {
-        const [x, z] = [ax + ((bx - ax) * k) / many, az + ((bz - az) * k) / many];
-        if (isClear(x, z, { house: 0.4, road: 0.3, way: 0.3 })) bushes.push({ kind, x, z, size: size * (0.92 + 0.16 * random()) });
-      }
-    });
-  }
-  return [...trees, ...bushes];
-}
-
+export const plantsHere = () =>
+  (grown ??= plantedBeds({
+    seed: 6981,
+    groves: GROVES.map(({ area, ...row }) => ({ ...row, area: readMapLine(area) })),
+    singles: SINGLES.map(({ at, ...row }) => ({ ...row, at: readMapLine(at) })),
+    hedges: HEDGES.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })),
+    houses: DORMITORIES,
+    place: worldOf,
+    isClear,
+    spacing: 2.6,
+  }));
 /** Beds of flowers before the doors, `x,z x,z ...`, and what blooms in them. */
 const BEDS = [
   { line: '-20.4,512.6 -22.2,513.2 -22.4,522 -20.8,523.2', blossoms: [0xf4f4ee, 0xe9ece4], high: 0.3 },

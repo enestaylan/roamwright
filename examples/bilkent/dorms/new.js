@@ -3,10 +3,10 @@
  * about a front of glass behind black blades, and between the two goes a joint all of glass, with the door.
  * @module
  */
-import { createHash } from 'roamwright/math/numbers/random.js';
+import { slabHouse, panelsAt } from 'roamwright/geometry/premises/slab-house.js';
 import { terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { TABLES } from './tables.js';
-import { leavesAt, letters, shellPlan, wallsOf } from './shell.js';
+import { leavesAt, letters, shellPlan } from 'roamwright/geometry/premises/shell-plan.js';
 
 const FIRST = 4.2, // metres
   EACH = 3.15,
@@ -16,56 +16,23 @@ const FIRST = 4.2, // metres
   STONE = { surface: 'slabPanels', slab: [0.45, 1.5], colour: 0xc9bca6, wear: 0.18 },
   DARK = { surface: 'slabPanels', slab: [0.9, 1.8], colour: 0x4a4d4e, wear: 0.15 },
   ROOF = { kind: 'flat', surface: 'metal', colour: 0xa9adae, wear: 0.3 },
-  panelsAt = (y, xs, zs, more) => ({ thing: 'sunPanels', across: 4, rows: 3, y, ...more, places: xs.flatMap(x => zs.map(z => [x, z, 0])) }),
   WINDOW = { sill: 0.12, head: 2.6, panes: [2, 1], bar: 0.07, frame: ANTHRACITE, room: 'home', sunk: 0.42 },
   GLASS = { band: true, every: 1.35, sill: 0.06, head: EACH - 0.12, panes: [1, 1], bar: 0.07, frame: ANTHRACITE, sunk: 0.12, room: 'hall' };
 
-// A wall's windows: one to each room, a hand to the left or right of its middle and now broad, now narrow, with a slit or two in what is left of the room's stretch.
-function scattered({ near, long }, storeys, hash, wall) {
-  if (long < 3) return [];
-  const many = Math.max(1, Math.round(long / 3.95)),
-    bay = long / many;
-  return Array.from({ length: storeys }, (_, k) => {
-    const at = Array.from({ length: many }, (_, i) => {
-      const [a, b, c] = [1, 2, 3].map(n => hash(wall * 97 + i, k * 7 + n)),
-        width = a < 0.42 ? 1.75 : 1.2,
-        off = (b - 0.5) * 0.9,
-        side = off > 0 ? -1 : 1;
-      return { at: (i + 0.5) * bay + off, width, panes: [width > 1.5 ? 2 : 1, 1], slits: { at: [side * (width / 2 + 0.5), ...(c < 0.45 ? [side * (width / 2 + 1.02)] : [])], width: 0.2, colour: 0x5d6061 } }; // prettier-ignore
-    });
-    return { near, storeys: [k], windows: { ...WINDOW, head: k ? 2.6 : 3.4, at } };
-  });
-}
-
-const slab = ({ outline, storeys, strips, own = [], cellarOpen, seed, ...told }) => {
-  const hash = createHash(seed),
-    walls = wallsOf(outline).map((wall, i) => ({ ...wall, i })),
-    isStrip = ({ near }) => strips.some(place => Math.hypot(place[0] - near[0], place[1] - near[1]) < 0.6);
-  return shellPlan({
-    ...told,
-    outline,
-    cellars: 1,
-    storeys: [{ height: CELLAR }, ...Array.from({ length: storeys }, (_, i) => ({ height: i ? EACH : FIRST }))],
-    front: {
-      wall: STONE,
-      windows: null,
-      margin: 0.7,
-      thick: 0.5,
-      base: null,
-      crown: { kind: 'parapet', high: 1, out: 0.02, ...STONE },
-    },
-    fronts: [
-      ...walls.filter(wall => !isStrip(wall)).flatMap(wall => scattered(wall, storeys, hash, wall.i)),
-      // where the hill falls away the cellar has its windows too
-      ...walls.filter(({ near, long }) => long > 9 && cellarOpen(near)).map(({ near }) => ({ near, storeys: [-1], windows: { ...WINDOW, every: 3.95, width: 1.5, sill: 0.9, head: 2.5 } })), // prettier-ignore
-      // the stairs behind dark glass from the ground to the roof
-      ...strips.map(near => ({ near, wall: DARK, margin: 0.03, windows: { ...GLASS, every: 1.1, room: 'stair' }, crown: { kind: 'parapet', high: 1, out: 0, surface: 'metal', colour: 0x3b3f41 } })), // prettier-ignore
-      ...own,
-    ],
-    roof: { ...ROOF, ...told.roof },
-  });
+const SLAB = {
+  first: FIRST,
+  each: EACH,
+  cellar: CELLAR,
+  wall: STONE,
+  window: WINDOW,
+  roof: ROOF,
+  stair: {
+    wall: DARK,
+    margin: 0.03,
+    windows: { ...GLASS, every: 1.1, room: 'stair' },
+    crown: { kind: 'parapet', high: 1, out: 0, surface: 'metal', colour: 0x3b3f41 },
+  },
 };
-
 const LEVEL = 40.45, // both stand on one level
   DEEP = 2.4, // the frame about the glass front of 81
   HIGH = FIRST + 10 * EACH,
@@ -85,7 +52,8 @@ const sails = [2.4, 7.3, 12.2, 17.1],
   tubs = Array.from({ length: 11 }, (_, i) => 3.6 + i * 1.52),
   seats = terrace(TABLES['81. Yurt'], { color: 0xc9964e, cloth: [0xf0ede4] });
 /** 81. Yurt, the high one, its glass front to the south. */
-export const yurt81 = slab({
+export const yurt81 = slabHouse({
+  ...SLAB,
   ...{ name: '81. Yurt', at: [-202, 607.5], turn: -0.1225, y: LEVEL, seed: 81, storeys: 11 },
   // from the north end's head round by the west: the stair's glass in the west wall, then the frame open to the south
   outline: [[7.8, -55.4], [7.8, -51.7], [0, -51.7], [0, -48.6], [SHAFT, -48.6], [SHAFT, -45], [0, -45], [0, 0], [0.75, 0], [0.75, -DEEP], [18.85, -DEEP], [18.85, 0], [19.6, 0], [19.6, -51.7], [17.5, -51.7], [17.5, -55.4]], // prettier-ignore
@@ -130,7 +98,8 @@ export const yurt81 = slab({
 
 const WEST = [[-3.3, -17.9], [-3.3, -8.1], [0, -8.1], [0, 0], [54.3, 0], [54.3, -19.8], [6, -19.8], [6, -19.3], [2.4, -19.3], [2.4, -19.8], [-0.5, -19.8], [-0.5, -17.9]]; // prettier-ignore
 /** The long one of seven storeys, along the lawn behind 77, its stairs behind two strips of glass and a door to the garden in the cellar. */
-export const yurt82 = slab({
+export const yurt82 = slabHouse({
+  ...SLAB,
   ...{ name: '82. Yurt', at: [-261.9, 608], turn: 0.0885, y: LEVEL, seed: 82, storeys: 7, outline: WEST },
   strips: [[4.2, -19.3], [-3.3, -13]], // prettier-ignore
   cellarOpen: ([, z]) => z < -10,

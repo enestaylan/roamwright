@@ -1,19 +1,17 @@
 /**
- * How a dormitory is told: its walls as a rhythm of bays, its storeys from the cellars up, and what stands at its doors. Each house is told in a frame of its own, its front to +z, x to the right of
- * who stands before it.
+ * A closed house with recessed bays, glazed doors and signs, on sloping ground.
+ *
+ * ```js
+ * import { shellPlan, baysOf } from 'roamwright/geometry/premises/shell-plan.js';
+ * const plan = shellPlan({ name: 'Inn', at: [0,0], outline: [[0,0],[0,8],[12,8],[12,0]], bays: baysOf(1,[['entry',4,8,1]]), looks: {entry: {windows:null}}, doors: [[6,7]], storeys:[{height:3.5}] });
+ * ```
+ *
+ * @level whole
+ * @need a closed house with recessed bays, glazed doors and signs, on sloping ground
  * @module
  */
-import { bayedOutline } from 'roamwright/geometry/premises/wall-bays.js';
-
-const FOOT = 4, // metres its walls go down into the slope under its lowest floor
-  SHUT = { wide: 1.8, leaves: 2, barred: true };
-
-/** The colours the dormitories share. */
-export const TRAVERTINE = 0xd9c8a6,
-  WHITE = 0xe9e7df,
-  RUST = 0x7b3d2c,
-  GREEN = 0x1f5a4a;
-
+import { bayedOutline } from './wall-bays.js';
+const SHUT = { wide: 1.8, leaves: 2, barred: true };
 /**
  * Bays of one look after another along a wall.
  * @param {number} side Which wall. @param {[string, number, number, number][]} rows Each `[look, from, to, deep]`, metres.
@@ -22,7 +20,9 @@ export const TRAVERTINE = 0xd9c8a6,
 export const baysOf = (side, rows) => rows.map(([look, from, to, deep]) => ({ side, look, from, to, deep }));
 
 /**
+ * Converts ground-relative floor numbers into the indices of a building plan, including its buried footing.
  * @param {object} house
+ * @param {number} [house.foot=4] Depth below the lowest storey in metres.
  * @param {string} house.name What it is called. @param {number[]} house.at Where its own `[0, 0]` stands. @param {number} house.turn @param {number} house.y Its ground floor, metres.
  * @param {number[][]} house.outline Before its bays are cut, counter-clockwise. @param {object[]} [house.bays] Of `baysOf`. @param {Record<string, object | object[]>} [house.looks] The rows of `fronts` of each look.
  * @param {{ height: number, outline?: number[][], front?: object }[]} house.storeys From the lowest. @param {number} [house.cellars=0] How many of them are under the ground floor.
@@ -40,7 +40,8 @@ export function shellPlan({
   looks = {},
   storeys,
   cellars = 0,
-  doors,
+  foot = 4,
+  doors = [],
   front,
   fronts = [],
   roof,
@@ -55,7 +56,7 @@ export function shellPlan({
   return {
     ...{ name, at, turn, y, outline: cut.outline, cellars: cellars + 1, roof, front, around, ...more },
     fronts: rows.map(counted),
-    storeys: [{ height: FOOT, front: null }, ...storeys].map(({ height, outline: own, front: words }, i) => ({
+    storeys: [{ height: foot, front: null }, ...storeys].map(({ height, outline: own, front: words }, i) => ({
       ...{ height, ...(own && { outline: own }), ...(words !== undefined && { front: words }) },
       rooms: { name: 'rooms', doors: doorsOf(i) },
     })),

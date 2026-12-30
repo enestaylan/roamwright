@@ -3,9 +3,10 @@
  * windows between the blocks, a white floor on top under a low curved roof, and stair towers through that.
  * @module
  */
-import { bentOutline } from 'roamwright/math/plane/curve.js';
+import { bayHouse, bentFront, recessedArcade } from 'roamwright/geometry/premises/bay-house.js';
 import { terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { GREEN, TRAVERTINE, WHITE, baysOf, leavesAt, letters, shellPlan, wallOf } from './shell.js';
+import { GREEN, TRAVERTINE, WHITE } from './finishes.js';
+import { leavesAt, letters, shellPlan } from 'roamwright/geometry/premises/shell-plan.js';
 import { TABLES } from './tables.js';
 
 const BRONZE = 0x3d3731,
@@ -16,8 +17,7 @@ const BRONZE = 0x3d3731,
   ENDS = { out: 3, front: 0, back: -12.2 }, // the narrower blocks at both gables
   SET = 0.72, // metres the white bays stand back,
   HIGH_SET = 1.2, // and the white floor on top
-  LEVELS = [3.2, 2.95, 2.95, 2.95, 2.95],
-  TOP = LEVELS.length; // the white floor's number
+  LEVELS = [3.2, 2.95, 2.95, 2.95, 2.95];
 
 const STONE = { surface: 'slabPanels', slab: [1.2, 0.45], colour: TRAVERTINE, wear: 0.25 },
   BOARDS = { surface: 'slabPanels', slab: [4.5, 0.3], colour: WHITE, wear: 0.15 },
@@ -76,62 +76,50 @@ const FACE = [
     ['boarded', 37.4, 40.6, SET],
     ['block', 40.6, 48.6, 0],
     ['boarded', 48.6, LONG, SET],
-  ],
-  mirrored = rows => rows.map(([look, from, to, deep]) => [look, LONG - to, LONG - from, deep]).reverse();
-
-/** @param {{ isLeft: boolean }} o Whether the round house is at its left end, seen from before it, as 70's is. @returns {object} What the two share, in their own frame. */
-function superior({ isLeft, cellars, ...told }) {
-  const { out, front, back } = ENDS,
-    outline = [[0, BACK], [0, back], [-out, back], [-out, front], [0, front], [0, FRONT], [LONG, FRONT], [LONG, front], [LONG + out, front], [LONG + out, back], [LONG, back], [LONG, BACK]], // prettier-ignore
-    slot = side => ({ side, look: 'loggia', from: 4.9, to: 7.3, deep: 0.9 }),
-    face = isLeft ? FACE : mirrored(FACE),
-    top = [[-out, back], [-out, front], [0, front], [0, FRONT - HIGH_SET], [LONG, FRONT - HIGH_SET], [LONG, front], [LONG + out, front], [LONG + out, back], [LONG, back], [LONG, BACK + HIGH_SET], [0, BACK + HIGH_SET], [0, back]], // prettier-ignore
-    towers = [24.6, 31.2].map(x => ({ at: [isLeft ? x : LONG - x, -3], wide: 4.3, deep: 4.6, high: 4.7, panes: [2, 2] }));
-  return shellPlan({
-    ...told,
-    outline,
-    bays: [...baysOf(5, face), ...baysOf(11, REAR), slot(2), slot(8)],
-    looks: LOOKS,
-    cellars,
-    storeys: [
-      ...Array.from({ length: cellars }, () => ({ height: 3, front: { windows: { ...block.windows, sill: 1.5, head: 2.4 } } })),
-      ...LEVELS.map(height => ({ height })),
-      // white, set back behind the blocks' stone rim, and only at the gables stone up to the roof
-      { height: 2.75, outline: top },
-    ],
-    doors: [[26, BACK]],
-    front: { wall: STONE, ...block, crown: { kind: 'parapet', high: 0.95, out: 0.03, ...STONE } },
-    fronts: [
-      [0, FRONT - HIGH_SET, LONG],
-      [LONG, BACK + HIGH_SET, 0],
-    ].map(([from, z, to]) => ({
-      near: [(from + to) / 2, z],
-      storeys: [TOP],
-      wall: BOARDS,
-      windows: { ...PANE, every: 4.05, width: 1.7, sill: 1.15, head: 2.1, panes: [2, 1], sunk: 0.1 },
-    })),
-    roof: {
-      ...{
-        kind: 'barrel',
-        rise: 1.7,
-        eave: 1.15,
-        over: 0.7,
-        surface: 'metal',
-        colour: 0x8d948c,
-        wear: 0.2,
-        ends: { surface: 'render', colour: 0x55585a },
-      },
-      parts: [[[-out, BACK + HIGH_SET], [-out, FRONT - HIGH_SET], [LONG + out, FRONT - HIGH_SET], [LONG + out, BACK + HIGH_SET]]], // prettier-ignore
-      houses: [...towers, { at: [isLeft ? 27.9 : LONG - 27.9, -3.4], wide: 2.6, deep: 3.4, high: 3.2 }].map(house => ({ ...house, surface: 'render', colour: WHITE })), // prettier-ignore
-    },
-    around: { services: { pipes: 13, boxes: 0, colour: 0xe6e4dc, seed: cellars + 3 } },
-  });
-}
-
+  ];
+const PAIR = {
+  length: LONG,
+  frontLine: FRONT,
+  rearLine: BACK,
+  ends: ENDS,
+  setback: HIGH_SET,
+  facade: FACE,
+  rear: REAR,
+  recess: { look: 'loggia', from: 4.9, to: 7.3, deep: 0.9 },
+  looks: LOOKS,
+  main: { wall: STONE, ...block, crown: { kind: 'parapet', high: 0.95, out: 0.03, ...STONE } },
+  upper: { wall: BOARDS, windows: { ...PANE, every: 4.05, width: 1.7, sill: 1.15, head: 2.1, panes: [2, 1], sunk: 0.1 } },
+  levels: LEVELS,
+  topHeight: 2.75,
+  cellar: { height: 3, front: { windows: { ...block.windows, sill: 1.5, head: 2.4 } } },
+  roof: {
+    kind: 'barrel',
+    rise: 1.7,
+    eave: 1.15,
+    over: 0.7,
+    surface: 'metal',
+    colour: 0x8d948c,
+    wear: 0.2,
+    ends: { surface: 'render', colour: 0x55585a },
+  },
+  houses: [
+    ...[24.6, 31.2].map(x => ({ at: [x, -3], wide: 4.3, deep: 4.6, high: 4.7, panes: [2, 2] })),
+    { at: [27.9, -3.4], wide: 2.6, deep: 3.4, high: 3.2 },
+  ].map(house => ({ ...house, surface: 'render', colour: WHITE })),
+  services: { pipes: 13, boxes: 0, colour: 0xe6e4dc },
+};
 /** 69. Yurt, on the lower side, its cellar open to the north. */
-export const yurt69 = superior({ isLeft: false, cellars: 1, name: '69. Yurt', at: [-21.3, 492.8], turn: -Math.PI / 4, y: 30.6 });
+export const yurt69 = bayHouse({ ...PAIR, isLeft: false, cellars: 1, name: '69. Yurt', at: [-21.3, 492.8], turn: -Math.PI / 4, y: 30.6 });
 /** 70. Yurt, a floor higher up the hill. */
-export const yurt70 = superior({ isLeft: true, cellars: 0, name: '70. Yurt', at: [20.8, 538.1], turn: (-3 * Math.PI) / 4, y: 34.6 });
+export const yurt70 = bayHouse({
+  ...PAIR,
+  isLeft: true,
+  cellars: 0,
+  name: '70. Yurt',
+  at: [20.8, 538.1],
+  turn: (-3 * Math.PI) / 4,
+  y: 34.6,
+});
 
 // ── The round house ──
 
@@ -140,13 +128,11 @@ const LOWER = 3.9, // metres from the floor of 69 up to that of 70
   ROUND = [[0, 0], [6.6, 2.8], [13.5, 4], [21.1, 3], [29.9, 2], [37.7, -0.7], [46.3, -6.2]], // prettier-ignore
   slabs = { surface: 'slabPanels', slab: [0.9, 1.8], colour: TRAVERTINE, wear: 0.2 },
   // the round front in flat pieces of one bay each
-  [far, back, ...bent] = bentOutline([[46.6, -6.6], [26.2, -26.7], [-0.4, -0.4], ...ROUND.slice(1, -1)], {
+  { arc, back, walls } = bentFront([[46.6, -6.6], [26.2, -26.7], [-0.4, -0.4], ...ROUND.slice(1, -1)], {
     spacing: 4.6,
     straight: 12,
     corner: 0.5,
   }),
-  arc = [...bent, far],
-  walls = arc.slice(1).map((to, i) => wallOf(arc[i], to)),
   // where the land comes up to: the lower windows are over it only as far as here
   BURIED = 5,
   DOORS = { 69: 1, 70: walls.length - 2 },
@@ -159,9 +145,8 @@ const [low, high] = [walls[DOORS[69]], walls[DOORS[70]]],
 // Where the round wall stands on level ground it is an arcade: deep bays to the ground between broad piers, and in each a pale wall with a window over another.
 const ARCADE = { bays: 4, wide: 2.7, deep: 1.5, high: 6.2 },
   PALE = { surface: 'render', colour: 0xe6dfcf, wear: 0.15 },
-  arcade = walls.slice(0, ARCADE.bays).map(({ long }, i) => ({ side: i, look: i === DOORS[69] ? 'way' : 'pier', from: (long - ARCADE.wide) / 2, to: (long + ARCADE.wide) / 2, deep: ARCADE.deep })), // prettier-ignore
-  inBay = storeys => storeys.map(storey => ({ wall: PALE, base: null, crown: { kind: 'none' }, margin: 0.1, storeys: [storey], windows: { ...bay, at: [ARCADE.wide / 2], width: 2.15, sill: storey ? 1.1 : 0.95, head: storey ? 3.5 : 2.6, sunk: 0.14 } })), // prettier-ignore
-  lintels = arcade.map(({ from, to }, i) => ({ outline: [walls[i].at(from), walls[i].at(to), walls[i].at(to, -ARCADE.deep), walls[i].at(from, -ARCADE.deep)], under: ARCADE.high, thick: LOWER + UPPER + 0.7 - ARCADE.high, ...slabs, piers: { places: [] }, ceiling: PALE })); // prettier-ignore
+  {arcade,lintels}=recessedArcade(walls,{...ARCADE,entry:DOORS[69],top:LOWER+UPPER+0.7,face:slabs,ceiling:PALE}),
+  inBay = storeys => storeys.map(storey => ({ wall: PALE, base: null, crown: { kind: 'none' }, margin: 0.1, storeys: [storey], windows: { ...bay, at: [ARCADE.wide / 2], width: 2.15, sill: storey ? 1.1 : 0.95, head: storey ? 3.5 : 2.6, sunk: 0.14 } })); // prettier-ignore
 
 const tables = terrace(TABLES['Yurt Kantini'], { color: 0x6a4a30, cloth: [GREEN, 0xe4ddca] }); // prettier-ignore
 

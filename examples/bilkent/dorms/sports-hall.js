@@ -3,7 +3,7 @@
  * where the front meets the wings. Over the hall itself a dark hipped roof lies behind the wall's edge.
  * @module
  */
-import { baysOf, leavesAt, letters, shellPlan } from './shell.js';
+import { baysOf, leavesAt, letters, shellPlan } from 'roamwright/geometry/premises/shell-plan.js';
 
 const STONE = { surface: 'slabPanels', slab: [2.2, 0.42], colour: 0xdccaa4, wear: 0.22 },
   PLASTER = { surface: 'render', colour: 0xe6dcc6, wear: 0.2 },

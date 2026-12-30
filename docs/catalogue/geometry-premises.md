@@ -102,6 +102,17 @@ readBuilding(plan); // as `standClosedHouses` builds it
 
 **Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js), [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js).
 
+## A closed house with recessed bays, glazed doors and signs, on sloping ground
+
+`baysOf` of `geometry/premises/shell-plan.js` ([Wholes](whole.md)). A closed house with recessed bays, glazed doors and signs, on sloping ground.
+
+```js
+import { shellPlan, baysOf } from 'roamwright/geometry/premises/shell-plan.js';
+const plan = shellPlan({ name: 'Inn', at: [0,0], outline: [[0,0],[0,8],[12,8],[12,0]], bays: baysOf(1,[['entry',4,8,1]]), looks: {entry: {windows:null}}, doors: [[6,7]], storeys:[{height:3.5}] });
+```
+
+**Gives back:** As `shellPlan` takes them. **Shown by:** [bilkent/dorms/large.js](../../examples/bilkent/dorms/large.js), [bilkent/dorms/new.js](../../examples/bilkent/dorms/new.js).
+
 ## A covered bridge between two houses, storey to storey
 
 `layBridge` of `geometry/premises/covered-bridge.js` ([Parts](part.md)). A way from one building to another over what lies between them: glazed, walled with windows, or open with rails. Worker-safe.
@@ -309,6 +320,17 @@ createPlantBeds({ material: createSmallPlants().shrubBatchMaterial }).standRows(
 
 **Gives back:** Beds for `createPlantBeds`: patches of `WALL_COVERS` (geometry/plants/wall-cover-kinds.js) by kind, each row `[x, y, z, size, turn, red, green, blue]`. **Shown by:** [bilkent/creepers.js](../../examples/bilkent/creepers.js).
 
+## A house with twin ends, mirrored bays and a set-back top floor
+
+`bayHouse` of `geometry/premises/bay-house.js` ([Wholes](whole.md)). A house with twin ends, mirrored bays and a set-back top floor.
+
+```js
+import { bayHouse } from 'roamwright/geometry/premises/bay-house.js';
+const house = bayHouse({name:'Court',at:[0,0],length:28,frontLine:2,rearLine:-12,ends:{out:2,front:0,back:-10},setback:1,facade:[],rear:[],recess:{look:'stair',from:3,to:6,deep:1},looks:{stair:{windows:null}},main:{},upper:{},levels:[3,3],topHeight:3,roof:{kind:'flat'}});
+```
+
+**Gives back:** Closed plan. **Shown by:** [bilkent/dorms/superior.js](../../examples/bilkent/dorms/superior.js).
+
 ## A ledge, an eave or a base that goes round a corner
 
 `neighbourOf` of `geometry/premises/front-corners.js` ([Parts](part.md)). What runs along the walls of a house and stands out of them (a base, a band, an eave, a parapet's cap) goes round its corners in one: each wall's piece is cut off on the line where the two meet. Else their ends lie over each other in one plane at every corner, and flicker. Worker-safe.
@@ -359,7 +381,7 @@ const { outline, bays } = bayedOutline([[0, 0], [0, 9], [40, 9], [40, 0]], [
 const fronts = bays.map(({ near, look }) => ({ near, ...LOOKS[look] }));
 ```
 
-**Gives back:** The outline with their corners in it, and the rows with `near`, the middle of each one's wall. **Shown by:** [bilkent/dorms/shell.js](../../examples/bilkent/dorms/shell.js), [bilkent/dorms/single.js](../../examples/bilkent/dorms/single.js).
+**Gives back:** The outline with their corners in it, and the rows with `near`, the middle of each one's wall.
 
 ## A low curved roof over a hall, a school, a dormitory or a station
 
@@ -408,6 +430,18 @@ layTube(faces, stair.rail({ across: 0.6 }), 0.022);
 ```
 
 **Gives back:** Its steps from the lowest, each an outline counter-clockwise from above with its foot and top; `head`, where the last riser stands; `at`, a place `[x, z]` so far on from the foot and across; `heightAt`, the line through the edges of its steps; `rail`, the points of a hand rail that runs on level `before` and `after` it. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
+
+## A panel house with grouped windows, stair lights, grilles and service towers
+
+`panelHouse` of `geometry/premises/panel-house.js` ([Wholes](whole.md)). A panel house with grouped windows, stair lights, grilles and service towers.
+
+```js
+import { panelHouse } from 'roamwright/geometry/premises/panel-house.js';
+const outline = [[0,0],[0,10],[25,10],[25,0]];
+const flats = panelHouse({name:'Flats',at:[0,0],outline,parts:[outline],doors:[[12,10]],wall:{surface:'render'},levels:[3,3],cellar:2.5,window:{width:1,gap:0.1},stair:{width:1,room:'stair'}});
+```
+
+**Gives back:** Closed plan. **Shown by:** [bilkent/dorms/large.js](../../examples/bilkent/dorms/large.js).
 
 ## A picture, a board or an extinguisher on the wall of a room with slanting walls or a corner in it, and not in the air before it
 
@@ -552,6 +586,17 @@ export const only = { aprons: roundPieces(middle, { inner: 4, outer: 7 }), fligh
 
 **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js), [bilkent/buildings/ff.js](../../examples/bilkent/buildings/ff.js).
 
+## A row of houses with staggered windows and stepped approaches
+
+`steppedHouses` of `geometry/premises/stepped-houses.js` ([Groups and places](place.md)). A row of houses with staggered windows and stepped approaches.
+
+```js
+import { steppedHouses } from 'roamwright/geometry/premises/stepped-houses.js';
+const row = steppedHouses({outline:[[0,0],[0,6],[10,6],[10,0]],levels:[3,3],window:{width:0.8},piers:{out:0.1},doors:[[5,6]],sign:{place:[5,6,0],y:2.6,high:0.25},way:{from:[5,6],width:2,surface:'flags'},around:{things:[{thing:'doormat',places:[[5,6.5,0]]}]}},[{name:'House',number:1,at:[0,0],turn:0,y:2,out:12}]);
+```
+
+**Gives back:** Closed houses in row order. **Shown by:** [bilkent/dorms/row.js](../../examples/bilkent/dorms/row.js).
+
 ## A shopping mall, an arcade, a station with a row of shops, out of a list of names
 
 `shopArcade` of `geometry/premises/shop-arcade.js` ([Groups and places](place.md)). A hall of shops by rule: a walk with a row of shops to one side or to both, as the rooms of a plan. Each shop is told by a short row, its name, what it sells and how broad it is; the walk's own dressing, the fronts of the shops, the light, the benches, follows from its length. Worker-safe.
@@ -603,6 +648,17 @@ const { edge, tip } = readLantern(roof.lantern, 'The hall');
 ```
 
 **Gives back:** With its `edge`, the height of its curb, its `tip` and `[x, z]` `middle`.
+
+## A slab house with offset windows, slit panels and glass stair towers
+
+`slabHouse` of `geometry/premises/slab-house.js` ([Wholes](whole.md)). A slab house with offset windows, slit panels and glass stair towers.
+
+```js
+import { slabHouse } from 'roamwright/geometry/premises/slab-house.js';
+const tower = slabHouse({name:'Tower',at:[0,0],outline:[[0,0],[0,15],[20,15],[20,0]],doors:[[8,15]],storeys:8,first:4,each:3,cellar:3,wall:{surface:'render'},window:{head:2.5},stair:{windows:{band:true}}});
+```
+
+**Gives back:** Closed plan. **Shown by:** [bilkent/dorms/new.js](../../examples/bilkent/dorms/new.js).
 
 ## A sloping eave on ribs along a wall, a cloister or a platform
 
@@ -736,6 +792,18 @@ console.log(roofLightsOver(building.storeys[0]).length); // 2
 ```
 
 **Gives back:** Each with the `cell` it lights.
+
+## Gabled wings with spiral fire stairs and a lower entrance wing
+
+`gabledWing` of `geometry/premises/gabled-wings.js` ([Wholes](whole.md)). Gabled wings with spiral fire stairs and a lower entrance wing.
+
+```js
+import { gabledWing } from 'roamwright/geometry/premises/gabled-wings.js';
+const style={first:3.4,each:3,floors:2,slot:{from:2,to:4,deep:1},stair:{wide:1.8},looks:{slot:{windows:null}},front:{windows:{width:1}},tiles:{kind:'gabled'},rise:1.4};
+const wing=gabledWing({name:'Wing',number:2,at:[0,0],turn:0,y:1,x:[0,15],z:[0,9],side:'east',style});
+```
+
+**Gives back:** Closed plan. **Shown by:** [bilkent/dorms/single.js](../../examples/bilkent/dorms/single.js).
 
 ## Light out of doors and windows on the ground before a house by night
 
