@@ -1268,6 +1268,8 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [beams of light that stream out of a hand, a lamp, a gem or a gate, or tongues of cold fire along something](rendering-light.md#beams-of-light-that-stream-out-of-a-hand-a-lamp-a-gem-or-a-gate-or-tongues-of-cold-fire-along-something): `shaftsAbout`
 - [beasts or soldiers lying where they fell at the foot of a cliff](geometry-land-a-f.md#beasts-or-soldiers-lying-where-they-fell-at-the-foot-of-a-cliff): `fallenDrift`
 - [bicycles in their stands, electric scooters left on a pavement](geometry-towns-m-r.md#bicycles-in-their-stands-electric-scooters-left-on-a-pavement): `layBicycle`
+- [bicycles, market carts or hydrants that are fine near by and cost little from afar](rendering-towns.md#bicycles-market-carts-or-hydrants-that-are-fine-near-by-and-cost-little-from-afar): `nearFarMesh`
+- [bicycles, stands, carts and cabinets that stand on a slope without a foot in the air](geometry-towns-a-f.md#bicycles-stands-carts-and-cabinets-that-stand-on-a-slope-without-a-foot-in-the-air): `feetOnGround`
 - [birds that sit in the crown of a tree](geometry-plants.md#birds-that-sit-in-the-crown-of-a-tree): `crownRoosts`
 - [blocks of ice fallen from a glacier, with snow blown up behind them](geometry-stones.md#blocks-of-ice-fallen-from-a-glacier-with-snow-blown-up-behind-them): `iceBody`
 - [blood on a figure where an arrow or a blade struck](rendering-materials.md#blood-on-a-figure-where-an-arrow-or-a-blade-struck): `figureStateUniforms`
@@ -2826,7 +2828,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
-- [geometry/towns, a-f](geometry-towns-a-f.md): 111 components, 26 other modules
+- [geometry/towns, a-f](geometry-towns-a-f.md): 112 components, 26 other modules
 - [geometry/towns, s-z](geometry-towns-s-z.md): 93 components, 11 other modules
 - [geometry/towns, g-l](geometry-towns-g-l.md): 49 components, 14 other modules
 - [geometry/towns, m-r](geometry-towns-m-r.md): 66 components, 2 other modules
@@ -2882,7 +2884,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/shadows](rendering-shadows.md): 12 components, 0 other modules
 - [rendering/ships](rendering-ships.md): 7 components, 0 other modules
 - [rendering/sky](rendering-sky.md): 29 components, 3 other modules
-- [rendering/towns](rendering-towns.md): 51 components, 11 other modules
+- [rendering/towns](rendering-towns.md): 52 components, 11 other modules
 - [rendering/vehicles](rendering-vehicles.md): 12 components, 4 other modules
 - [rendering/water](rendering-water.md): 35 components, 5 other modules
 - [rendering/world](rendering-world.md): 45 components, 6 other modules
