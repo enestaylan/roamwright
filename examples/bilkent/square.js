@@ -7,6 +7,7 @@ import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { bentOutline } from 'roamwright/math/plane/curve.js';
 import { WATERS } from './data/map.js';
+import { CHEEK, LAWNS, TREADS } from './data/statue-ground.js';
 import { LEVELS } from './levels.js';
 
 /** Where the statue stands: the middle of its plinth, metres. */
@@ -65,13 +66,25 @@ export function squareAreas() {
     ...apse(),
   ];
 }
+
+const COPING_STONE = { ...GREY, width: 0.23, seed: COPING, nose: 0.009, y: 0.47, colour: 0x747881 },
+  RIBS = { ...PAVING, y: 0.42, colour: 0xb2b3b5, edge: COPING_STONE },
+  TURF = { surface: 'grass', y: 0.404, colour: 0x404f27, wear: 0.32 },
+  LANDING = { ...PAVING, colour: 0x999b99 };
+
 function apse() {
   const { x, z, y } = STATUE,
-    slab = (half, back, up) => ({
-      ...{ surface: 'granite', colour: 0xa9a39a, wear: 0.35, y: up },
-      points: [[x - half, z - back], [x - half, z + 2], [x + half, z + 2], [x + half, z - back]], // prettier-ignore
+    side = (line, sign) => readMapLine(line).map(([d, at]) => [x + sign * d, at + (at - 26.6) * sign * d * 0.03]),
+    // The back is cut by the pool, including at its two returns.
+    flank = sign => [...side(CHEEK, sign), [x + sign * 3.3, z + 2]],
+    bank = { ...RIBS, points: [...flank(-1), ...flank(1).reverse(), [x + 1.48, 26.57], [x - 1.48, 26.57]] },
+    beds = LAWNS.flatMap(line => [-1, 1].map(sign => ({ ...TURF, points: side(line, sign) }))),
+    steps = TREADS.map(({ step, profile }) => {
+      const half = readMapLine(profile),
+        edge = sign => half.map(([d, along]) => [x + sign * d, z + along]);
+      return { ...LANDING, y: (y * step) / 3, points: [...edge(-1), ...edge(1).reverse()] };
     });
-  return [3, 2, 1].map(step => slab(1.6, 1.7 + step * 0.34 - 0.34, (y / 3) * (4 - step)));
+  return [bank, ...beds, ...steps];
 }
 
 /** @returns {object[]} Pools, as `basinArea` takes them. */
