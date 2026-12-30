@@ -2,10 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CityFaces } from '../geometry/builder/city-surface.js';
+import { footOfDoor } from '../geometry/ground/fitted-ways.js';
 import { heldHeights } from '../geometry/ground/ground-heights.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
-import { layAround } from '../geometry/premises/around-house.js';
+import { groundAround, layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { closedSquares } from '../geometry/premises/closed-squares.js';
@@ -475,14 +476,16 @@ function approachAt(a, b) {
 }
 
 test('the west path of the prayer house meets the stair level and stays paved around its turn', () => {
-  // Follow the west door across the 1.5 m apron and the two 30 cm treads.
-  const door = doorsOut(plans.find(plan => plan.name === 'Mescit')).find(({ nx }) => nx < -0.9);
+  // The door is measured at mid-wall. The two treads start at the outside edge of its paving.
+  const plan = plans.find(plan => plan.name === 'Mescit'),
+    door = doorsOut(plan).find(({ nx }) => nx < -0.9);
   assert.ok(door);
-  const reach = 1.5 + 2 * 0.3;
+  const apron = footOfDoor(door, groundAround(plan, plan.around).areas),
+    run = 2 * 0.3;
   const {
     flight: { y0 },
     point,
-  } = approachAt(door.x + reach * door.nx, door.z + reach * door.nz);
+  } = approachAt(apron.x + run * door.nx, apron.z + run * door.nz);
   for (const q of [-0.42, 0, 0.42]) {
     for (let d = 0.01; d <= 4; d += 0.05) {
       const [a, b] = point(q, d);
