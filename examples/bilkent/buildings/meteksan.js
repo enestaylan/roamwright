@@ -221,7 +221,7 @@ const seats = terrace(
 
 /** What stands before its doors. */
 export const around = {
-  gables: [{ from: [4.15, 8.75], to: [4.15, -2.65], deep: 4.1, under: 2.97, rise: 0.75, heel: 0.98, beam: 0.28, eave: 0, bars: 0, slats: 3, frames: 2, postColour: PALE, base: 0, colour: YELLOW, wear: 0.14, roof: { surface: 'metal', colour: SHEET } }], // prettier-ignore
+  gables: [{ from: [4.15, 8.75], to: [4.15, -2.65], deep: 4.08, under: 2.97, rise: 0.75, heel: 0.98, beam: 0.28, eave: 0, bars: 0, slats: 3, frames: 2, postColour: PALE, base: 0, colour: YELLOW, wear: 0.14, roof: { surface: 'metal', colour: SHEET } }], // prettier-ignore
   aprons: [
     { outline: [[0, -3], [0, 9], [4.6, 9], [4.6, -3]], y: 0, surface: 'flags', colour: 0x9a9892, wear: 0.5 }, // prettier-ignore
     // the café's terrace

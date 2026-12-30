@@ -63,7 +63,7 @@ export function layGablePorch(porch) {
     build(faces) {
       faces.place(frame, OPEN_SKY);
       paint(faces, { surface, colour: postColour, wear });
-      for (const u of stands) faces.bar([u, 0, -half], [u, under + half, -half], half);
+      for (const u of stands) faces.bar([u, 0, -half], [u, under, -half], half);
       if (base > 0) {
         paint(faces, SLEEVE);
         for (const u of stands) faces.bar([u, -0.3, -half], [u, base, -half], half + 0.06);
@@ -74,7 +74,11 @@ export function layGablePorch(porch) {
         const out = -half - ((deep - beam) * i) / Math.max(1, frames - 1);
         faces.bar([-eave, under + half, out], [length + eave, under + half, out], half);
         if (heel > 0) for (const u of [half, length - half]) faces.bar([u, under + beam, out], [u, over(u) - half, out], half);
-        for (const [u0, u1] of [[-eave, middle], [middle, length + eave]]) // prettier-ignore
+        for (const [u0, u1] of [
+          [-eave, middle],
+          [middle, length + eave],
+        ])
+          // prettier-ignore
           faces.bar([u0, over(u0) - half, out], [u1, over(u1) - half, out], half * 0.92);
       }
       // Stop the infill at the end uprights and leave daylight between the slats.

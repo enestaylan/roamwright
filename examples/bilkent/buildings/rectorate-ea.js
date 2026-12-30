@@ -414,8 +414,8 @@ export default {
     crown: { kind: 'parapet', high: 1.1, out: 0.9, surface: 'concrete', colour: CREAM },
   },
   fronts: [
-    { near: [-4.5, -40.6], bands: { low: -0.285, high: 0.935, out: 1.2, surface: 'concrete', colour: 0xb5673a } },
-    { near: [-18, -40.6], bands: { low: -0.285, high: 0.935, out: 1.2, surface: 'concrete', colour: 0xb5673a } },
+    { near: [-4.5, -40.6], piers: false, bands: { low: -0.285, high: 0.935, out: 1.2, surface: 'concrete', colour: 0xb5673a } },
+    { near: [-18, -40.6], piers: false, bands: { low: -0.285, high: 0.935, out: 1.2, surface: 'concrete', colour: 0xb5673a } },
   ],
 };
 
