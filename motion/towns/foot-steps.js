@@ -109,7 +109,8 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
   }
   function asideFor(walker, figure, ux, uz, ahead) {
     const { ax, az } = figure,
-      [i0, k0] = [Math.floor(ax / CELL), Math.floor(az / CELL)];
+      column = Math.floor(ax / CELL),
+      row = Math.floor(az / CELL);
     let most = 0,
       width = DODGES,
       side = 0;
@@ -119,8 +120,8 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
     if (figure.pushesOn > 0 || figure.isFreed) return 0;
     for (let g = 0; g < traffic.length; g++) {
       const grid = traffic[g];
-      for (let i = i0 - 1; i <= i0 + 1; i++)
-        for (let k = k0 - 1; k <= k0 + 1; k++)
+      for (let i = column - 1; i <= column + 1; i++)
+        for (let k = row - 1; k <= row + 1; k++)
           for (let n = grid.heads[cellOf(i, k)]; n >= 0; n = grid.nexts[n]) {
             const other = grid.figures[n];
             if (other === figure || other.out === 0 || Math.abs((other.ground ?? 0) - figure.ground) > 1.2) continue;
