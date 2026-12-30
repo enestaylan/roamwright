@@ -571,6 +571,7 @@ import { entranceCanopy } from 'roamwright/geometry/props/canopy-parts.js';
 const { face, lamps } = entranceCanopy(into, { wide: 7, deep: 3, high: 3.1, posts: 3, shape: 'folded', of: 'stone' });
 entranceCanopy(into, { wide: 2.2, deep: 1.1, shape: 'sloped', held: 'rods', glazed: true }); // a pane over a side door
 entranceCanopy(into, { wide: 2.4, deep: 1.6, high: 2.2, shape: 'sloped', rise: 0.6, of: 'wood', color: 0x5a4330, posts: 2, post: 'square', broad: 0.14, thick: 0.06 }); // a farmhouse porch
+entranceCanopy(into, { held: 'posts', deep: 4, shape: 'arched' }); // a free-standing shelter
 ```
 
 ## A rug, a cloth over a table, clothes let fall, straw or a sack

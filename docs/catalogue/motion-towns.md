@@ -329,7 +329,7 @@ const people = createPlacePeople({
 people.update(1 / 60, 12.5); // each frame, at half past twelve
 ```
 
-**Gives back:** `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. **Shown by:** [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js), [bilkent/life/one-house.js](../../examples/bilkent/life/one-house.js).
+**Gives back:** `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js), [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js).
 
 ## People of a town who keep to the pavement and wait at the kerb
 
@@ -444,6 +444,23 @@ const gone = keepOffCartway(folk, street, (x, z) => Math.abs(z) < 5.7); // set a
 ```
 
 **Gives back:** The way (`ways.js`), and what `nearest` tells of a place: its distance `d` from the road's middle, that distance signed (`side`, positive to the right of someone going along the points) and the unit vector (nx, nz) to that right; null beyond `reach`. The answer is a shared scratch, to be read before the next call.
+
+## People who sit at a terrace's tables and on its benches, and walk round them
+
+`terraceGuests` of `motion/towns/terrace-guests.js` ([Wholes](whole.md)). Seats and approaches for `createPlacePeople` from the very furniture that stands on a terrace. Each party approaches by the nearest corner of a footway.
+
+```js
+import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
+import { terraceGuests } from 'roamwright/motion/towns/terrace-guests.js';
+
+const tables = [tableWithChairs([1, 3], { chairs: 2 })];
+const court = terraceGuests({
+  tables, benches: [[6, 2, Math.PI]], table: { stay: { at: { eat: 2, chat: 3 } } },
+  ways: [{ line: [[0, 0], [6, 0]] }], doors: [{ at: [0, 0] }, { at: [6, 0] }],
+});
+```
+
+**Gives back:** Options for `createPlacePeople`. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js).
 
 ## People who sit on uneven ground, on steps and at edges, and never on air
 

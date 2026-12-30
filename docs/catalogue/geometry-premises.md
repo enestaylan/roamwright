@@ -290,6 +290,22 @@ layFlushLamps(faces, { places: [[1.5, 3], [4.5, 3]], y: 2.6 });
 
 **Gives back:** The height its letters have. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
 
+## A pitched glass roof over a mall's street, an arcade or a market hall
+
+`readRidge` of `geometry/premises/glass-ridge.js` ([Parts](part.md)). A glass roof of two slopes over an opening in a flat one, as over the street of a shopping centre or a market hall: rafters and bars with panes between them, glazed ends, and trusses that one sees from below. A roof light of a plan has it by its word `pitched`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { readRidge, layRidgeSteel } from 'roamwright/geometry/premises/glass-ridge.js';
+
+const hole = [[2, 2], [2, 10], [38, 10], [38, 2]];
+const ridge = readRidge({ rise: 2.6, truss: 6 }, hole, 'street');
+const steel = new CityFaces();
+layRidgeSteel(steel, ridge, 8.5, true);
+```
+
+**Gives back:** The words with their defaults, `isX`, the way the ridge runs, and the four sides `x0`, `x1`, `z0`, `z1`.
+
 ## A porch on piers over a door, or a terrace that stands free of the ground
 
 `layPorch` of `geometry/premises/level-decks.js` ([Parts](part.md)). Level slabs in the open beside a house: a porch, which is a roof on piers one walks under, and a deck, which is a way one walks over with a rail or a parapet round it. Worker-safe.
@@ -414,7 +430,7 @@ const { rooms } = shopArcade({
 const plan = { name: 'Arcade', outline: [[0, 0], [0, 24], [48, 24], [48, 0]], storeys: [{ height: 6, rooms }] };
 ```
 
-**Gives back:** `rooms` for a storey, or for a part of one; `rows`, the same three by themselves, where the lines they are cut by run on past the walk; of each shop the `middle` of its front, the way it looks and its size. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js).
+**Gives back:** `rooms` for a storey, or for a part of one; `rows`, the same three by themselves, where the lines they are cut by run on past the walk; of each shop the `middle` of its front, the way it looks and its size. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js), [bilkent/center/station.js](../../examples/bilkent/center/station.js).
 
 ## A skirting, a line along a painted wall, a frame round a doorway
 
@@ -468,12 +484,13 @@ const rooms = cutRooms({ cut: 'z', at: [5], parts: [{ name: 'hall' }, { cut: 'x'
 `openHall` of `geometry/premises/open-hall.js` ([Groups and places](place.md)). One large hall as several rooms of a plan with nothing between them: a supermarket, a works, a hall of a fair. A room is built and drawn as a whole, so a hall of eighty metres told as one room is all there whenever a corner of it is seen; cut into open parts, only those are that are near and in sight. One tells the hall once, and what stands in it by its place in the plan. Worker-safe.
 
 ```js
-import { openHall } from 'roamwright/geometry/premises/open-hall.js';
+import { hallBays, openHall } from 'roamwright/geometry/premises/open-hall.js';
 
+const { bays, cuts } = hallBays({ x: [0, 20, 40, 60], z: [0, 18, 36] });
 const { rooms, names } = openHall({
   name: 'market',
-  x: [20, 40], // where it is cut, in the plan's own metres: two lines, three parts across
-  z: [18],
+  ...cuts, // x: [20, 40], z: [18]
+  columns: bays.map(({ x, z }) => [x, z]),
   floor: { surface: 'tile', colour: 0xd9d8d2 }, // any word of a room, for all of it
   things: [{ thing: 'longShelves', wide: 8, places: [[8, 6, 0], [28, 6, 0], [48, 6, 0]] }],
   own: { market5: { lamps: null } }, // and of one part alone

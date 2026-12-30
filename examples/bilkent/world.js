@@ -8,6 +8,8 @@ import { plantOut } from 'roamwright/geometry/plants/house-green.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
 import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
+import { LABELS as CENTER_LABELS } from './center/goods.js';
+import { centerGrounds } from './center/grounds.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { soundsOfHouse } from './coffee-house/sounds.js';
 import { createWorld } from 'roamwright';
@@ -109,7 +111,7 @@ const NIGHT = {
 
 function build(world) {
   const { worldGroup: group, spaces, land } = world,
-    premises = standWorldPremises(world, { plans, awake, kit: { stock: createGoodsStock({ labels: LABELS }) } }),
+    premises = standWorldPremises(world, { plans, awake, kit: { stock: createGoodsStock({ labels: { ...LABELS, ...CENTER_LABELS } }) } }),
     { kit } = premises,
     faces = new CityFaces(),
     { lamps, junctions, solids } = buildThings(faces, land.groundAt, land.bareAt),
@@ -177,7 +179,11 @@ function build(world) {
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
   const buses = life.show(world, kit.glass),
-    parked = carsInBays([...FREE_BAYS, ...coffeeGrounds.bays], { heightAt: land.groundAt, seed: 5, taken: PARKED_SHARE }),
+    parked = carsInBays([...FREE_BAYS, ...coffeeGrounds.bays, ...centerGrounds.bays], {
+      heightAt: land.groundAt,
+      seed: 5,
+      taken: PARKED_SHARE,
+    }),
     { renderer, scene, camera, workers } = world,
     cars = createLineRoad({
       ...{ traffic: buses.line.traffic, standing: parked, habits: HABITS, heightAt: land.groundAt, group, pool: workers },

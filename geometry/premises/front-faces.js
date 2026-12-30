@@ -214,9 +214,9 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
     // what stands before the wall at these heights at least as far as this: what runs along it ends there
     before = (low, high, out) => piers.filter(pier => pier.out >= out && pier.v0 <= low + 2 * LIFTED && pier.v1 >= high - 2 * LIFTED),
     // a piece of what runs along the wall, round the corner in one with the wall that meets it there; `alike` finds what that one has
-    run = ([u0, u1], up, out, storey, alike, tip = 0) =>
+    run = ([u0, u1], up, out, storey, alike, { tip = 0, sides } = {}) =>
       layMitred(faces, {
-        ...{ across: [u0, u1], up, deep: [0, out] },
+        ...{ across: [u0, u1], up, deep: [0, out], sides },
         tips: tip ? [u0 < NEAR ? tip : 0, u1 > length - NEAR ? tip : 0] : undefined,
         ends: [u0 < NEAR, u1 > length - NEAR].map((isThere, i) => {
           const met = isThere && neighbourOf(front, fronts, storey, i === 1),
@@ -255,7 +255,7 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
         };
       let left = 0;
       for (const each of [...cut, { u0: length, u1: length }]) {
-        if (each.u0 - left > 0.05) run([left, each.u0], [v0, v1], out, storey, alike, band.tip);
+        if (each.u0 - left > 0.05) run([left, each.u0], [v0, v1], out, storey, alike, { tip: band.tip });
         left = Math.max(left, each.u1);
       }
     }
@@ -263,26 +263,44 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
   if (base) {
     const { high, out } = base,
       low = foot + LIFTED,
-      cut = [...holes.filter(hole => hole.v0 < rim), ...before(low, rim, out)].sort((a, b) => a.u0 - b.u0),
+      // The foot stops beside the lowest doors. Higher doors can have windows below their sills.
+      cut = [...holes, ...before(low, rim, out)]
+        .filter(hole => hole.v0 < rim && hole.v1 > low)
+        .map(({ u0, u1, v0, v1, kind }) => ({
+          u0: Math.max(0, u0),
+          u1: Math.min(length, u1),
+          // under a door higher up it ends a hair below the sill, where the paving before it lies
+          v0: kind === 'window' ? Math.max(v0, low) : v0 <= levels[0] ? low : Math.max(v0 - LIFTED, low),
+          v1: Math.min(v1, rim),
+        }))
+        .sort((a, b) => a.v0 - b.v0),
+      edges = [...new Set([0, length, ...cut.flatMap(({ u0, u1 }) => [u0, u1])])].sort((a, b) => a - b),
       alike = other => {
         const { high: itsHigh = 0.8, out: itsOut = 0.05 } = other.words.base ?? { high: NaN };
         return itsHigh === high && other.storeys[0] === front.storeys[0] && { out: itsOut };
       },
-      put = (u0, u1, v0, v1) => u1 - u0 > 0.05 && v1 - v0 > 0.03 && run([u0, u1], [v0, v1], out, front.storeys?.[lowest], alike);
+      put = (u0, u1, v0, v1) => {
+        if (u1 - u0 < 0.001 || v1 - v0 < 0.001) return;
+        const sides = SIDE.front | SIDE.top | SIDE.bottom | (u0 === 0 ? SIDE.left : 0) | (u1 === length ? SIDE.right : 0);
+        run([u0, u1], [v0, v1], out, front.storeys?.[lowest], alike, { sides });
+      };
     paintedWith(faces, base, own);
-    let left = 0;
-    for (const { u0 } of [...cut, { u0: length }]) {
-      if (u0 < left) continue;
-      put(left, u0, low, rim);
-      // round a cellar's windows, one over another on one axis
-      const same = cut.filter(hole => Math.abs(hole.u0 - u0) < 0.05).sort((a, b) => a.v0 - b.v0);
-      left = Math.max(u0, ...same.map(hole => hole.u1));
-      let begins = same[0]?.kind === 'window' ? low : Infinity;
-      for (const hole of same) {
-        put(u0, left, begins, hole.v0);
-        begins = hole.v1;
+    // A cellar door may span several windows above it. Split at every jamb and cut each strip at all its openings.
+    for (let i = 1; i < edges.length; i++) {
+      const [left, right] = [edges[i - 1], edges[i]];
+      let begins = low;
+      for (const hole of cut) {
+        if (hole.u1 <= left || hole.u0 >= right) continue;
+        put(left, right, begins, hole.v0);
+        begins = Math.max(begins, hole.v1);
       }
-      put(u0, left, begins, rim);
+      put(left, right, begins, rim);
+    }
+    // Close the jambs only where the cut exposes stone. Two adjacent strips share no hidden faces.
+    for (const { u0, u1, v0, v1 } of cut) {
+      const up = [v0, v1];
+      if (u0 > 0) faces.slab([0, u0], up, [0, out], SIDE.right);
+      if (u1 < length) faces.slab([u1, length], up, [0, out], SIDE.left);
     }
   }
   if (words.balconies) {

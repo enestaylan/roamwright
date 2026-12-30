@@ -4,11 +4,13 @@
  * @level part
  * @module
  */
+import { insidePolygon } from '../../math/plane/polygon.js';
 import { leftOf, outlineRound, overlapsOf } from '../../math/plane/shared-edges.js';
 import { clearPlace } from './door-place.js';
 import { FRONT_DEFAULTS, frontWith, planFront } from './front-plan.js';
 
 const NEAR = 0.02, // metres at which two corners are one
+  BESIDE = 0.05, // metres to either side of a line at which it is asked what lies there
   JAMB = 0.12, // metres of wall a door keeps beside it
   PARAPET = 1, // metres of wall left where an open side would be a fall into a court
   GLASS_ENDS = 0.4, // metres under the next floor where a wall of glass ends
@@ -39,12 +41,33 @@ function nearestOn({ from, to, length }, [x, z]) {
   return { u, off: Math.hypot(from[0] + ux * u - x, from[1] + uz * u - z) };
 }
 
+// The stretches of a line that run through the middle of what is within these outlines, as the wall of a cellar does under the floor of a wider storey.
+function withinOf({ from, to, length }, rounds) {
+  const [ux, uz] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length],
+    cuts = [0, length];
+  for (const [[ax, az], [bx, bz]] of rounds.flatMap(edgesOf)) {
+    const [a, b] = [(az - from[1]) * ux - (ax - from[0]) * uz, (bz - from[1]) * ux - (bx - from[0]) * uz];
+    if (a === b || a * b > 0) continue;
+    const [x, z] = along([ax, az], [bx, bz], (farFrom([ax, az], [bx, bz]) * a) / (a - b)),
+      u = (x - from[0]) * ux + (z - from[1]) * uz;
+    if (u > 0 && u < length) cuts.push(u);
+  }
+  cuts.sort((a, b) => a - b);
+  // a court is an outline in an outline
+  const isWithin = (x, z) => rounds.filter(round => insidePolygon(round, x, z)).length % 2 === 1;
+  return cuts.slice(1).flatMap((end, i) => {
+    const [x, z] = along(from, to, (cuts[i] + end) / 2),
+      isBoth = [-BESIDE, BESIDE].every(off => isWithin(x + uz * off, z - ux * off));
+    return isBoth ? [{ from: cuts[i], to: end }] : [];
+  });
+}
+
 /**
  * The fronts of a building: each stretch of outer wall that goes straight up through one or more storeys, without its windows yet.
  *
  * @param {{ storeys: object[], front: object, fronts: object[], cellars: number }} plan
  * @returns {object[]} Each with its line `from` `to` (outside to its right), `length`, the numbers of its storeys, the `levels` of their floors and its top, its
- *   `words`, `bare`, the stretches of its top that no wall stands on, and `free`, those of its foot that stand on none.
+ *   `words`, `bare`, the stretches of its top that no wall stands on and no room lies over, and `free`, those of its foot that stand on none.
  */
 export function frontsOf({ storeys, front, fronts, cellars }) {
   const all = [];
@@ -72,7 +95,7 @@ export function frontsOf({ storeys, front, fronts, cellars }) {
     for (const each of below) {
       if (here.includes(each)) continue;
       const covered = rounds.flatMap(round => overlapsOf([each.from, each.to], round, true));
-      each.bare = leftOf(0, each.length, covered);
+      each.bare = leftOf(0, each.length, [...covered, ...withinOf(each, rounds)]);
     }
     below = here;
   }
