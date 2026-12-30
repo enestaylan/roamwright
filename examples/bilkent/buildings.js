@@ -8,6 +8,7 @@ import { withApproach } from './approach.js';
 import { DORMITORIES } from './dorms/index.js';
 import * as faculties from './buildings/a-h-ma.js';
 import * as ab from './buildings/ab.js';
+import * as ankuva from './buildings/ankuva.js';
 import * as b from './buildings/b.js';
 import * as center from './buildings/center.js';
 import * as coffeeHouse from './buildings/coffee-house.js';
@@ -42,6 +43,7 @@ import { HALL_BINS } from './bins.js';
 export const BUILDINGS = {
   'a-h-ma': faculties,
   ab,
+  ankuva,
   b,
   center,
   'coffee-house': coffeeHouse,

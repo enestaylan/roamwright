@@ -441,6 +441,21 @@ layCladTower({ at: [24, 0], wide: 3, stages: [{ to: 12, wide: 3 }], wall: { surf
 
 **Gives back:** `top` is its height with its cap.
 
+## A moulding and framed lights along the face of a gallery or the edge of a ceiling
+
+`trimFascia` of `geometry/premises/gallery-trim.js` ([Parts](part.md)). The face of a gallery floor or of a dropped ceiling, with a moulding, blind lights in metal frames and slots for return air. The wall behind them is solid. Worker-safe.
+
+```js
+import { CityFaces, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { trimFascia } from 'roamwright/geometry/premises/gallery-trim.js';
+
+const faces = new CityFaces();
+faces.place(wallFrame([0, 0], [18, 0], 0).frame);
+trimFascia(faces, [0, 6], [3, 4]);
+trimFascia(faces, [6, 12], [3, 4], { every: 2, square: 0.4, vents: true });
+trimFascia(faces, [12, 18], [3, 4], { square: 0, vents: true, trim: 0x827665 });
+```
+
 ## A narrow stair between two walls, steps up to a stage, a flight of stone steps with a hand rail
 
 `blockFlight` of `geometry/premises/block-flight.js` ([Parts](part.md)). A straight flight of steps as solid blocks, and the line of a rail beside it: a narrow stair between two walls, steps up to a stage, a way up beside a tower. Any way it runs; what it stands on, what it is of and who may walk on it are the caller's. Worker-safe.
@@ -536,6 +551,25 @@ made.build(faces);
 ```
 
 **Gives back:** `columns` with their `x`, `z`, `kind` and `broad`.
+
+## A ribbed barrel vault with a strip of glass and half domes at the ends
+
+`buildBarrel` of `geometry/premises/barrel-lantern.js` ([Parts](part.md)). A long hall lantern with round ends. The ellipse across the hall turns through half a circle at each end. The lining, outer sheets, ribs and the solid roof all follow that section. The straight part alone has glass at its crown.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildBarrel } from 'roamwright/geometry/premises/barrel-lantern.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+
+const lantern = { foot: 4, eye: 1, rise: 2, barrel: { long: 16, every: 4 } };
+const hall = readBuilding({
+  name: 'Arcade', outline: [[0, 0], [0, 12], [28, 12], [28, 0]],
+  storeys: [{ height: 5, rooms: { name: 'hall', lantern, doors: [{ at: [14, 12] }] } }],
+});
+buildBarrel(new CityFaces(), hall.rooms[0].lantern, true);
+```
+
+**Gives back:** The light the glazing casts.
 
 ## A roof whose slopes fall inward to a court, a roof of sheet with standing seams, a roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step
 
@@ -641,7 +675,7 @@ const { rooms } = shopArcade({
 const plan = { name: 'Arcade', outline: [[0, 0], [0, 24], [48, 24], [48, 0]], storeys: [{ height: 6, rooms }] };
 ```
 
-**Gives back:** `rooms` for a storey, or for a part of one; `rows`, the same three by themselves, where the lines they are cut by run on past the walk; of each shop the `middle` of its front, the way it looks and its size. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js), [bilkent/center/station.js](../../examples/bilkent/center/station.js).
+**Gives back:** `rooms` for a storey, or for a part of one; `rows`, the same three by themselves, where the lines they are cut by run on past the walk; of each shop the `middle` of its front, the way it looks and its size. **Shown by:** [bilkent/ankuva/shops.js](../../examples/bilkent/ankuva/shops.js), [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js).
 
 ## A skirting, a line along a painted wall, battens or grooves along the walls of a hall, a frame round a doorway
 
@@ -738,7 +772,7 @@ names; // market1 ... market6
 const plan = { name: 'Market', outline: [[0, 0], [0, 36], [60, 36], [60, 0]], storeys: [{ height: 5, rooms }] };
 ```
 
-**Gives back:** `rooms` for a storey, or for one part of a larger cut. **Shown by:** [bilkent/center/market.js](../../examples/bilkent/center/market.js).
+**Gives back:** `rooms` for a storey, or for one part of a larger cut. **Shown by:** [bilkent/ankuva/hall.js](../../examples/bilkent/ankuva/hall.js), [bilkent/center/market.js](../../examples/bilkent/center/market.js).
 
 ## A wall corner without a sharp edge, a worn edge of plaster
 

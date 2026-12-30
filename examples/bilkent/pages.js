@@ -272,6 +272,19 @@ const PLACES = [
     ],
   },
   {
+    slug: 'ankuva-shopping-center',
+    name: 'Ankuva Shopping Center',
+    native: 'Ankuva AVM',
+    title: 'Ankuva Shopping Center and Rollhouse in Bilkent, Ankara, in 3D',
+    description:
+      'Step through the green arch at Ankuva, follow the gallery past the jeweller’s windows and take the lift down to the bowling lanes at Rollhouse.',
+    text: [
+      'Ankuva stands just west of Bilkent Center. From the restaurant terraces, look for the white letters on the green arch below the Rollhouse sign. The glass doors behind it open onto a passage to the shopping hall.',
+      'Two rows of steel columns run the length of the hall. Between them, dark squares set into the pale floor tiles lead past the cafés. Take an escalator up to the gallery and follow the glass rail to the jeweller’s windows at the far end. From here you can look back along the ribs of the vaulted roof.',
+      'In the 3D model, the stairs and lift on the north side lead down to Rollhouse. Walk past the lounge to the bowling lanes. A doorway just beyond the end of the seating area leads to the billiard tables.',
+    ],
+  },
+  {
     slug: 'bilkent-center',
     name: 'Bilkent Center',
     native: 'Bilkent Center AVM',

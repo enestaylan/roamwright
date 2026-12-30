@@ -310,6 +310,20 @@ const { strappedDoor } = createDoorProps({ shapes: createUnitShapes(), hash: cre
 
 **Gives back:** `strappedDoor(builder, R, x, z, width, height, colour)`: the leaf into one builder, its hinge at (x, z) of the builder's frame (the west jamb), metres; `colour` of its planks, sRGB hex, dark oak unless told.
 
+## A jeweller's window, a necklace stand or a counter of jewellery under glass
+
+`necklaceDisplay` of `geometry/props/necklace-display.js` ([Parts](part.md)). Necklaces laid on velvet forms, sized to a shelf or a glass case. The chains follow the changing curve of the shoulders down to the front of the display.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { necklaceDisplay } from 'roamwright/geometry/props/necklace-display.js';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+
+const into = new GeometryBuilder();
+necklaceDisplay(into, { wide: 0.6, every: 0.28, velvet: 0x242325 });
+buildThing(into, 'jewelCounter', { wide: 2.3, chains: [0xd3aa54, 0xc4c7cf] });
+```
+
 ## A large chandelier: rings of globes or candles, or hoops of light, under a high ceiling
 
 `ringChandelier` of `geometry/props/ring-lights.js` ([Parts](part.md)). A chandelier of rings, one over another, hung on rods that gather under the ceiling: with small globes, with candles, or with one line of light round each ring.

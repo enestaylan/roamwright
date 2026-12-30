@@ -8,6 +8,8 @@ import { roundStair, stepOfRoundStair } from '../geometry/props/round-stair.js';
 import { curtainRail, paddedTop } from '../geometry/props/sickroom-parts.js';
 import { floorsBoard } from '../geometry/props/telling-parts.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
+import { furnish } from '../geometry/rooms/furnish.js';
+import { startRoom } from '../geometry/rooms/room-frame.js';
 
 const placeOf = ({ at }) => [...at.elements.slice(12, 15)],
   boundsOf = builder => {
@@ -172,4 +174,45 @@ test("a board of a house's floors grows by its rows, and is a bare plate from af
   assert.ok(Math.abs(high.tall - low.tall - 3 * 0.08) < 1e-9);
   assert.ok(high.low[0] >= -0.6001 && high.high[0] <= 0.6001 && high.low[1] >= -1e-6 && high.high[1] <= high.tall + 1e-6);
   assert.ok(far.faces < high.faces / 10);
+});
+
+test('a pierced wall stops a walker at each pier and above the door, but leaves the way through', () => {
+  const doorway = { foot: 0, high: 2.3, wide: 2, head: 'flat' };
+  const solids = (more, detail = 0) => {
+    const room = startRoom('arcade', { x: 0, z: 0 }, { detail });
+    furnish(room, 'piercedWall', { x: 2, z: 10, yaw: Math.PI / 2, wide: 6, thick: 0.24, high: 3, across: 2, tiers: [doorway], ...more });
+    return room.solid;
+  };
+  const boxes = solids({});
+  assert.equal(boxes.length, 5);
+  for (const box of boxes) {
+    assert.ok(Math.abs(box.x - 2) < 1e-6 && Math.abs(box.rot - Math.PI / 2) < 1e-6);
+    assert.equal(box.hz, 0.12);
+    assert.equal(box.top, 3);
+  }
+  assert.deepEqual(
+    boxes.filter(box => !box.foot).map(box => [box.z, box.hx]),
+    [
+      [12.75, 0.25],
+      [10, 0.5],
+      [7.25, 0.25],
+    ],
+  );
+  assert.deepEqual(
+    boxes.filter(box => box.foot).map(box => [box.z, box.hx, box.foot]),
+    [
+      [11.5, 1, 2.3],
+      [8.5, 1, 2.3],
+    ],
+  );
+  const arch = { tiers: [{ ...doorway, head: 'round' }] },
+    rounded = solids(arch);
+  assert.deepEqual(rounded, solids(arch, 2));
+  assert.ok(rounded.some(box => box.foot > 2.1 && box.foot < doorway.high));
+  for (const sealed of [{ bars: [2, 3] }, { tiers: [] }, { tiers: [{ ...doorway, foot: 0.5 }] }]) {
+    const wall = solids(sealed);
+    assert.equal(wall.length, 1);
+    assert.equal(wall[0].hx, 3);
+    assert.ok(!wall[0].foot);
+  }
 });

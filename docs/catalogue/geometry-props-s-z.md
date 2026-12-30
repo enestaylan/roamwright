@@ -497,13 +497,13 @@ buildTool(into, 'corsairBlade');
 
 ## A screen, a keyboard, a laptop, a telephone, a projector and its sheet, for an office, a school, a shop or a control room
 
-`flatScreen` of `geometry/props/screen-parts.js` ([Parts](part.md)). Screens and what is typed on: a flat screen on a foot, on a wall or on an arm, a keyboard, a mouse, a computer that opens, its case, a telephone, a projector under a ceiling and the sheet it throws its picture on. A lit screen shows a page, lines of code, a chart or a picture of plain blocks, which no two have alike; it glows by itself, and lights nothing.
+`flatScreen` of `geometry/props/screen-parts.js` ([Parts](part.md)). Screens and what is typed on: a flat screen on a foot, on a wall or on an arm, a keyboard, a mouse, a computer that opens, its case, a telephone, a projector under a ceiling and the sheet it throws its picture on. A lit screen shows a page, code, a chart, a picture, a receipt or a menu of tiles. It glows by itself and lights nothing.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
 import { flatScreen } from 'roamwright/geometry/props/screen-parts.js';
 
-flatScreen(new GeometryBuilder(), { wide: 1.4, high: 0.8, foot: 'wall', shows: 'chart', seed: 4 }); // on a wall, its middle at the joint
+flatScreen(new GeometryBuilder(), { wide: 1.4, high: 0.8, foot: 'wall', shows: 'menu', seed: 4 }); // on a wall, its middle at the joint
 ```
 
 ## A shield, to lean, lie or hang by itself
@@ -714,6 +714,7 @@ buildThing(new GeometryBuilder(), 'slattedBench', { wide: 2, stone: 0xbfbcb2, bo
 - `geometry/props/entrance-kinds.js`: The recipes of what stands at a public door and hangs over and beside it: canopies, a shop's sign, notice boards.
 - `geometry/props/facade-kinds.js`: The recipes of what stands and hangs outside a house of today: drainpipes, what airs it from the roof, boards that show the way.
 - `geometry/props/farmyard-kinds.js`: The recipes of what stands about a farmyard, each a row of parts: a well with a bucket on its rope, a trough, a bale, straw on a floor, a plough, a punt on the bank of its pond.
+- `geometry/props/game-kinds.js`: Indoor games by name.
 - `geometry/props/gathering-kinds.js`: What rooms have where people come together to listen, to learn a craft, to play, to buy or to pray, and what is at their doors, all by their names.
 - `geometry/props/goods-kinds.js`: The recipes of what is set out with goods: shelves with jars, bottles and scrolls on them.
 - `geometry/props/hall-kinds.js`: The recipes of what stands in a guards' hall, an armoury and a tomb: a rack with its swords, a shield, a helmet, a post to strike at, a fireplace, a coffin of stone and the dead in a shroud.

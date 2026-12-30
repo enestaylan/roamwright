@@ -18,6 +18,12 @@ import { mulberry32 } from '../../math/numbers/random.js';
 const SHORT = 0.3, // in what share of the places at a table no chair stands
   ASKEW = 0.3; // radians a chair is turned at most from its table
 
+// The chair circle follows the diameter. A roundTable otherwise keeps its usual depth and becomes an oval.
+const tableDepth = (thing, wide, deep) => {
+  if (deep !== undefined) return { deep };
+  return thing === 'roundTable' ? { deep: wide } : {};
+};
+
 /**
  * @param {object} o
  * @param {number[][]} o.places Where the tables stand, `[x, z]`, metres.
@@ -56,7 +62,7 @@ export function cafeTables({
         });
     });
   return [
-    { thing: table, wide, y, places: places.map(([x, z]) => [x, z, 0]) },
+    { thing: table, wide, ...tableDepth(table, wide), high, y, places: places.map(([x, z]) => [x, z, 0]) },
     ...paints.map(paint => ({
       thing: chair,
       ...(paint !== null && { wood: paint }),
@@ -101,7 +107,7 @@ export function tableWithChairs(
       return [x + Math.sin(angle) * far, z + Math.cos(angle) * far, angle + Math.PI + 0.14 * Math.sin(i * 5 + z)];
     });
   return [
-    { ...table, wide, ...(isRound ? {} : { deep }), places: [[x, z, turn]] },
+    { ...table, wide, ...tableDepth(table.thing, wide, deep), places: [[x, z, turn]] },
     { ...chair, places },
     ...bears.map((thing, i) => ({
       ...thing,

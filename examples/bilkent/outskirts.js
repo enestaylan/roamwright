@@ -94,9 +94,9 @@ export const MADE = new Set([
   974771794,
   1537412233,
 ]);
-/** Those that stand by files of their own in place of their plain shape, their names and outlines on the map as before: the Odeon, the dormitories, Bilkent Center and the mosque. */
-// The short south-west annex on the map is part of the fashion house in the Center plan.
-export const RAISED = new Set([423422561, 267154230, 1233512109, 6288828, ...STANDS_FOR]);
+/** Keep the outlines on the map, but only the detailed buildings on the ground. */
+// The Odeon stands separately. The small south-west annex belongs to the Center's fashion house.
+export const RAISED = new Set([423422561, 1233512109, ...CITY_HOUSES.filter(row => row.file).map(row => row.way), ...STANDS_FOR]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
