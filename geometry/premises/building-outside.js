@@ -34,7 +34,7 @@ import { buildHallLanternOutside } from './hall-lantern.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
 import { lay } from './level-faces.js';
 import { layRoofHouses } from './roof-houses.js';
-import { EDGE, buildChimneys, pitchRoof } from './pitched-roof.js';
+import { EDGE, buildChimneys, pitchRoof, roofBehind, standsOverRoof } from './pitched-roof.js';
 import { buildLanternOutside } from './roof-lantern.js';
 import { endUnder, seamsOf } from './roof-seams.js';
 import { buildSlopes, raisedWalls, roofHeight } from './sloped-roof.js';
@@ -92,7 +92,8 @@ export function buildOutside(building, { closed = false } = {}) {
       own = walls.filter(wall => wall.front === front),
       isTop = front.storeys.includes(last),
       raised = raisedWalls(roof, front),
-      isUnder = (isTop && !roof.parapet && (hasPitches || isSloped)) || raised.length > 0;
+      isUnder =
+        (isTop && !roof.parapet && (hasPitches || isSloped) && !(roof.kind === 'pitched' && standsOverRoof(front))) || raised.length > 0;
     buildFront(faces, front, {
       fronts,
       closed,
@@ -194,9 +195,10 @@ export function buildOutside(building, { closed = false } = {}) {
     const top = storey.y + storey.height,
       below = storeys[i - 1],
       lights = roofLightsOver(storey);
-    const pitches = i === last && hasPitches ? roof.parts : [];
+    const pitches = i === last && hasPitches ? roof.parts : [],
+      isCovered = pitches.length && roof.kind === 'pitched' ? roofBehind(fronts.filter(front => front.storeys.includes(last))) : null;
     for (const piece of pitches) {
-      if (roof.kind === 'pitched') pitchRoof(faces, piece, { top, roof, within: storey.outline });
+      if (roof.kind === 'pitched') pitchRoof(faces, piece, { top, roof, within: storey.outline, isCovered });
       else if (roof.kind === 'gabled') {
         gabledRoof(faces, piece, { top, roof: { ...roof, gable: { ...fronts[0].words.wall, ...roof.gable } } });
       } else {

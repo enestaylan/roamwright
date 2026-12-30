@@ -24,6 +24,7 @@ import { FOOTING, SLAB } from './plan-rooms.js';
 import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
 import { crownOver } from './front-plan.js';
+import { standsOverRoof } from './pitched-roof.js';
 import { raisedWalls, roofHeight, slopeSolids } from './sloped-roof.js';
 import { railsOfStairs } from './stair-rails.js';
 import { facesRound, wallFrom } from './stair-well.js';
@@ -341,7 +342,8 @@ export function buildingSolids(building) {
       raised = raisedWalls(roof, front);
     for (const { from, to, high: under } of raised) add({ points: strip(front, from, to, -0.25, 0), y0: front.levels.at(-1), y1: under });
     if (raised.length) continue;
-    if (kind !== 'parapet' || (!roof.parapet && (roof.hasPitches || isSloped) && front.storeys.includes(storeys.length - 1))) continue;
+    const isUnderRoof = !roof.parapet && (roof.hasPitches || isSloped) && !(roof.kind === 'pitched' && standsOverRoof(front));
+    if (kind !== 'parapet' || (isUnderRoof && front.storeys.includes(storeys.length - 1))) continue;
     for (const { from, to } of front.bare)
       add({ points: strip(front, from, to, -0.25, 0), y0: front.levels.at(-1), y1: front.levels.at(-1) + high });
   }

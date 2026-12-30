@@ -173,13 +173,13 @@ function buildWindow(faces, hole, wall, seed, closed, floor) {
  *   `lean`: radians, how far it leans outward as it rises (`leaning-fronts.js`);
  *   `entrance`: a barred door with a glazed frame, its `panes`, `bar` and `frame` as for a window;
  *   `balconies`: `FrontBalconies` (`front-balconies.js`); `loggias`: `FrontLoggias` (`front-loggias.js`);
- *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour }`.
+ *   `crown`: `{ kind: 'parapet' | 'eave' | 'none', high, out, surface, colour, overRoof }`; `overRoof`: under a pitched roof too the parapet goes up, and the roof ends behind it, with no eave there.
  * @param {object} o
  * @param {number} o.foot How far down it goes, metres.
  * @param {number} [o.pierTop] Where its piers and fins end at the highest, metres: the underside of an eave over them. The wall's top unless given.
  * @param {object[]} [o.fronts] All of the building's, so that what runs along them goes round their corners in one.
  * @param {boolean} [o.closed=false] Leave out frame faces hidden by permanent painted panes and the sides of their recesses.
- * @param {boolean} [o.crowned=true] Whether it has its crown: a wall under a pitched roof has none.
+ * @param {boolean} [o.crowned=true] Whether it has its crown: a wall under a pitched roof has none, unless its parapet says `overRoof`.
  * @param {import('../builder/city-surface.js').CityFaces} [o.painted] Where the panes go of balconies that are glazed in, its frame set by this.
  */
 export function buildFront(faces, front, { foot, closed = false, crowned = true, pierTop = Infinity, fronts = [], painted = null }) {
@@ -257,7 +257,8 @@ export function buildFront(faces, front, { foot, closed = false, crowned = true,
           const isOn = !free.some(part => part.from < pier.u1 - NEAR && part.to > pier.u0 + NEAR),
             // in an inner corner the one of two is a hair lower than the other, whose top lies over its own
             less = pier.u0 < NEAR && isInner ? LIFTED : 0;
-          const v0 = (low ?? (isOn ? levels[0] : foot + LIFTED)) + less,
+          // The base returning round the corner already has its underside at foot + LIFTED.
+          const v0 = (low ?? (isOn ? levels[0] : foot + 2 * LIFTED)) + less,
             v1 = high - less * 2,
             doors = holes.filter(hole => hole.kind === 'door' && hole.u0 < pier.u1 && hole.u1 > pier.u0 && hole.v0 < v1 && hole.v1 > v0);
           if (doors.length && !over) return null;

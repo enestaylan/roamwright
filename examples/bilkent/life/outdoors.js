@@ -18,6 +18,7 @@ import { joinWays, ledToStreets, waysApart } from 'roamwright/motion/towns/foot-
 import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
 import { atChairs, placesOf } from 'roamwright/motion/towns/chair-parties.js';
 import { roadsideWays } from 'roamwright/motion/towns/roadside-ways.js';
+import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { onBench, onFlight, onRoundSteps, pictureOf, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { doorSteps } from '../bodies.js';
 import law, { around as garden } from '../buildings/b.js';
@@ -40,7 +41,7 @@ import { libraryPlan } from '../library.js';
 import { QUARTER, freeBenches, oldCouple, streetsOnFoot } from '../lojmans/people.js';
 import { spots, views } from '../place.js';
 import { kerbSides } from '../road-looks.js';
-import { BOWL } from '../square.js';
+import { BOWL, BOWL_WALL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
 import { STAFF_HOUSES, staffDoors, staffWays, yardBenches, yardStays } from '../staff-quarter.js';
@@ -254,7 +255,22 @@ function rimStays() {
 }
 const bowlStays = () => {
   const { y } = LEVELS.find(({ name }) => name === 'science');
-  return onRoundSteps({ ...BOWL, y, rows: [2, 3, 5, 6, 8], from: 0.2, to: 1.1, at: ON_STEPS, minutes: [8, 25], between: 4.5, busy: 4 });
+  const top = y + BOWL.rows * BOWL.high, // what the feet of whoever sits on the wall round it stand on
+    wall = arcLine([BOWL.x, BOWL.z], BOWL_WALL.inner, 0.45 * Math.PI, 1.01 * Math.PI, 0.6);
+  return [
+    ...onRoundSteps({ ...BOWL, y, rows: [2, 3, 5, 6, 8], from: 0.2, to: 1.1, at: ON_STEPS, minutes: [8, 25], between: 4.5, busy: 4 }),
+    ...rowAlong({
+      line: wall,
+      y: top + BOWL_WALL.high - 0.45,
+      rest: 'sit',
+      back: 0.14,
+      at: ON_A_BENCH,
+      minutes: [6, 20],
+      between: 5,
+      busy: 4,
+      seed: 7,
+    }),
+  ];
 };
 const BROAD = 4.5; // metres from which a flight has room for whoever sits on it
 const flightStays = (within, flights) =>

@@ -21,7 +21,7 @@ import { LEVELS } from './levels.js';
 import { libraryBenches } from './library.js';
 import { BOOMS } from './roads.js';
 import { STAIR_DOORS } from './staff-quarter.js';
-import { BOWL, PANELS, STATUE } from './square.js';
+import { BOWL, BOWL_WALL, PANELS, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
 import { centerGrounds } from './center/grounds.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
@@ -87,14 +87,13 @@ const REDS = [0x5a1f1c, 0x7a2f24, 0x8c4a2a, 0x4a1a1c, 0x9a6a34],
   BROWNS = [0x8a6a34, 0xa8863c, 0x6e5230, 0x7c7a3a];
 
 const EARTH = { surface: 'soil', colour: 0x4a3b2c, wear: 0.5 },
-  RIM = BOWL.first + (BOWL.rows - 1) * BOWL.deep, // metres from the middle of the bowl to its highest row
+  COPING = 0.22, // metres, the stone round the earth of the bowl's wall
   ringAt = (r, [from, to]) => arcLine([BOWL.x, BOWL.z], r, from * Math.PI, to * Math.PI, 0.6),
-  borderOf = ends => [...ringAt(RIM + 0.14, ends), ...ringAt(RIM + BOWL.deep - 0.12, ends).reverse()],
-  BORDERS = BOWL_FLOWERS.map(({ line, ends, y = level('science').y + BOWL.rows * BOWL.high, blossoms }) => ({
-    points: ends ? borderOf(ends) : readMapLine(line),
-    y,
-    blossoms,
-  }));
+  bedOf = (ends, inset = 0) => [
+    ...ringAt(BOWL_WALL.inner + inset, ends),
+    ...ringAt(BOWL_WALL.inner + BOWL_WALL.deep - inset, ends).reverse(),
+  ],
+  BOWL_BEDS = BOWL_WALL.ends.map(ends => bedOf(ends));
 
 const facing = (x, z, to) => {
   const [dx, dz] = [to[0] - x, to[1] - z],
@@ -211,11 +210,9 @@ export function thingsInPaving() {
       ...{ ...EARTH, points: roundOutline(x, z, 0.95), y: terrace + 0.01 },
       edge: { width: 0.18, rise: 0.05, surface: 'granite', colour: 0x8d8c88 },
     })),
-    ...BORDERS.map(({ points, y }) => ({
-      ...EARTH,
-      points,
-      y: y + 0.01,
-      edge: { width: 0.09, rise: 0.05, surface: 'granite', colour: 0xa39e95 },
+    ...BOWL_BEDS.map(points => ({
+      ...{ ...EARTH, points, y: level('science').y + BOWL.rows * BOWL.high + BOWL_WALL.high - 0.07 },
+      edge: { width: COPING, rise: 0.07, surface: 'stone', colour: 0xa9a59c, wear: 0.35 },
     })),
   ];
 }
@@ -229,8 +226,8 @@ export function thingsInPaving() {
 export const flowersAt = groundAt => [
   ...readMapLine(COPPERS).map(([x, z], i) => ({ points: roundOutline(x, z, 0.9), hollow: { x, z, r: 0.24 }, groundAt, seed: i + 1 })),
   ...flowersHere(groundAt),
-  ...BORDERS.map(({ points, blossoms }, i) => ({
-    ...{ points, blossoms, groundAt, seed: i + 9 },
+  ...BOWL_FLOWERS.map(({ ends, blossoms }, i) => ({
+    ...{ points: bedOf(ends, COPING + 0.05), blossoms, groundAt, seed: i + 9 },
     ...{ apart: 0.18, high: 0.27, head: 0.037, each: 4, layers: 3, leaves: 8, slim: 0.17 },
   })),
   ...['-183.55,183.38 -183.35,182.25 -180.4,182.6 -180.5,183.42', '-186.1,192.5 -182.5,191.5 -181.9,192.5 -185.3,193.9'].map((line, i) => ({

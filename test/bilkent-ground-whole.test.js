@@ -546,13 +546,13 @@ test('the G forecourt stays paved from its eight steps to the avenue without a s
   const {
     flight: { width, steps, y0 },
     point,
-  } = approachAt(120.6, 71.4);
+  } = approachAt(118.4, 71.4);
   assert.equal(steps, 8);
-  assert.equal(width, 9);
+  assert.equal(width, 9.6);
   for (const q of [-0.4, 0, 0.4]) {
     let y = y0,
       d = 0.02;
-    for (; d < 5; d += 0.05) {
+    for (; d < 5.9; d += 0.05) {
       const [a, b] = point(q, d);
       if (isOnRoad(a, b)) break;
       const area = land.areaAt(a, b),
@@ -561,7 +561,7 @@ test('the G forecourt stays paved from its eight steps to the avenue without a s
       assert.ok(Math.abs(high - y) < 0.007, told([a, b]));
       y = high;
     }
-    assert.ok(d > 2.7 && d < 5, `kerb at ${d}`);
+    assert.ok(d > 5 && d < 5.9, `kerb at ${d}`);
   }
 });
 
