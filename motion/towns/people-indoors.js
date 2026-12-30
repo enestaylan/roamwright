@@ -52,7 +52,7 @@ export const INDOORS = Object.freeze({
   doze: { at: { doze: 1 }, minutes: [20, 60], isAlone: true, isApart: true, busy: 8 },
   // on their feet: before what hangs or stands there, at an easel, at a bench, on a belt that runs, and on a mat
   look: { at: {}, rest: 'look', minutes: [0.5, 3] },
-  paint: { at: {}, rest: 'paint', minutes: [15, 50], isAlone: true },
+  paint: { at: { paint: 1 }, rest: 'look', minutes: [15, 50], isAlone: true },
   make: { at: {}, rest: 'make', minutes: [8, 40], isAlone: true },
   run: { at: {}, rest: 'run', minutes: [8, 25], isAlone: true, dressedFor: 'sport' },
   stretch: { at: {}, rest: 'stretch', minutes: [20, 50], isAlone: true, dressedFor: 'sport' },

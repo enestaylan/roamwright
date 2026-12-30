@@ -3782,6 +3782,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `looksOf` of `geometry/people/crowd-either.js`: [its smallest example](geometry-people-a-f.md#people-of-one-crowd-who-differ-in-hair-hood-or-pelt-without-a-body-for-each).
 
+## People on the pavements of a real map's roads, and over them where they are crossed
+
+`roadsideWays` of `motion/towns/roadside-ways.js`: [its smallest example](motion-towns.md#people-on-the-pavements-of-a-real-maps-roads-and-over-them-where-they-are-crossed).
+
 ## People round a fire who talk with one another, without a crowd or a film
 
 `settleToTalk` of `motion/people/fireside-talk.js`: [its smallest example](motion-people.md#people-round-a-fire-who-talk-with-one-another-without-a-crowd-or-a-film).

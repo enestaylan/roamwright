@@ -226,6 +226,22 @@ HANDS.point = {
 };
 // what whoever bends over a table leans on
 HANDS.edge = { bend: { left: { place: [0.27, 0.775, 0.34], held: 'flat' }, right: { place: [0.27, 0.775, 0.34], held: 'flat' } } };
+// With the telephone up before the eyes, its glass to them.
+HANDS.picture = {
+  lean: {
+    left: null,
+    ...{ right: { grasp: 'phone' }, thing: { kind: 'phone', trunk: [0.04, 1.47, 0.4], tilt: 1.45, hand: 'phone' } },
+    looks: [0, 1.5, 2],
+  },
+};
+// At an easel: a brush held far back, its tip on the canvas.
+HANDS.paint = {
+  lean: {
+    left: null,
+    ...{ right: { trunk: [0.13, 1.3, 0.4], held: 'pen', grasp: 'pen' }, also: 'brush' },
+    looks: [0.05, 1.36, 0.7],
+  },
+};
 // Before a class: the hands open before one, and up at the board.
 HANDS.teach = {
   lean: {
