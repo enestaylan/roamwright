@@ -2,6 +2,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { laidPlans } from '../examples/bilkent/buildings.js';
+import { WORKS_WIRE } from '../examples/bilkent/data/dry-ground.js';
+import { CityFaces } from '../geometry/builder/city-surface.js';
+import { buildMeshFence } from '../geometry/towns/mesh-fence.js';
+import { rectangleCorners, rectanglesOverlap } from '../math/plane/rectangles.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { heldHeights } from '../geometry/ground/ground-heights.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -131,6 +135,24 @@ test('the works car park has painted, occupied rows around the earth yard and a 
   for (const { x, z } of bays) assert.ok(Math.abs(z - 254) > 5, `blocked gate at ${x},${z}`);
   for (const { points } of solidsOfCars(cars))
     for (const [x, z] of points) assert.ok(roadSheet().isOnRoad(x, z), `car off asphalt at ${x},${z}`);
+});
+
+test('the works car park has separate passages and the open leaves miss even empty bays', () => {
+  const { heightAt, surfaceAt } = layCountry(campusGround(plans)),
+    { solids } = buildMeshFence(new CityFaces(), { ...WORKS_WIRE, heightAt }),
+    blocked = outline => solids.some(({ points }) => rectanglesOverlap(points, outline));
+  for (const [z, width, surface] of [
+    [253, 1.1, 'setts'],
+    [257.55, 2.7, 'asphalt'],
+  ]) {
+    assert.equal(surfaceAt(-199.5, z), surface);
+    assert.ok(!blocked(rectangleCorners(-199.5, z, 5, width, 0)), `blocked at ${z}`);
+  }
+  for (const z of [251, 255, 261]) assert.ok(blocked(rectangleCorners(-199.5, z, 5, 0.2, 0)), `missing panel at ${z}`);
+  for (const { x, z, way } of FREE_BAYS.filter(({ lot }) => PARKING[lot] === WORKS_PARK)) {
+    if (x < -208 || z < 217 || z > 293) continue;
+    assert.ok(!blocked(rectangleCorners(x, z, 5, 2.5, Math.atan2(-way[1], way[0]))), `fence in bay at ${x},${z}`);
+  }
 });
 
 test('no car park has room for a whole double row left unmarked in its middle', () => {

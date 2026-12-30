@@ -51,10 +51,18 @@ const faces = new CityFaces(),
     closed: true,
     gates: [{ at: 4, width: 1.1, open: 0.9 }], // metres along the line
   });
-scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { uniforms }));
+// A braced pair of leaves opening away from a drive, and a separate return beyond a path.
+const drive = buildMeshFence(faces, {
+  high: 2, braced: true,
+  runs: [
+    { line: [[40, 0], [52, 0]], gates: [{ at: 4, width: 4, pair: true, open: Math.PI / 2 }] },
+    { line: [[54, 0], [60, 0]] },
+  ],
+});
+scene.add(cityMesh(faces, kit.outside), createWireMesh([...panels, ...drive.panels], { uniforms }));
 ```
 
-**Gives back:** The mesh and its barriers for `addHouses`. Barriers follow the slope panel by panel and join on level ground. An open gate lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
+**Gives back:** The wire and its barriers for `addHouses`. Barriers follow the slope panel by panel and join on level ground. An open gate lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
 
 ## A climbing frame, a playground's tower with its net, ladder and slide, or a toy house
 
