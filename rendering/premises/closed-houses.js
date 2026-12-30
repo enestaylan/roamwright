@@ -86,21 +86,10 @@ const FINE_SEEN = 110; // metres past a square of houses to which the bars of it
  * @param {number} [o.cell=160] The side of the squares whose houses are one mesh, metres.
  * @param {ReturnType<import('../../geometry/premises/closed-squares.js').beginClosedHouses>} [o.begun] What the page's workers have begun to build of the same plans, in the same squares: the
  *   page then builds only what none of them could. All is made here, at once, unless given.
- * @param {ReturnType<import('../../motion/visitor/world-comers.js').createWorldComers>} [o.comers] Who has made what is near (`world.comers`): the bars of the windows and railings of what is `begun` are there only while somebody is; without it all of them, seen from near by.
  * @returns {{ group: THREE.Group, houses: { name: string, points: number[][], y0: number, y1: number }[], ready: Promise<void>, update: (camera: THREE.Camera, scale?: number) => void, settled: () => Promise<void>, dispose: () => void }} `houses` as `addHouses` takes them, their
  *   outlines in the world; `ready` once the shells stand. Call `update(camera, level.reach)` each frame. Infinity keeps every fitting. Await `settled()` for a still.
  */
-export function standClosedHouses({
-  plans,
-  kit,
-  parent,
-  spaces = null,
-  cell = CLOSED_CELL,
-  begun = null,
-  comers = null,
-  reach = 160,
-  list,
-}) {
+export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CLOSED_CELL, begun = null, reach = 160, list }) {
   const group = new THREE.Group(),
     houses = [],
     held = [],
@@ -115,43 +104,10 @@ export function standClosedHouses({
     held.push(cardOnly(mesh.geometry, { isOwn: true }));
     return mesh;
   }
-  // Bars that a worker makes again when somebody comes near, and that nobody holds meanwhile.
-  function barsNear(rows) {
-    const more = comers.add(
-      rows.map(({ sphere: [x, y, z, radius], of }) => ({
-        ...{ x, y, z, radius },
-        reach: () => FINE_SEEN,
-        make: () => begun.bars(of),
-        stand(parts, isShown) {
-          const mesh = Object.assign(cityMesh(parts, kit.outside), {
-            name: 'bars of closed houses',
-            castShadow: false,
-            matrixAutoUpdate: false,
-            visible: isShown,
-          });
-          cardOnly(mesh.geometry, { isOwn: true });
-          group.add(mesh);
-          return {
-            show: is => (mesh.visible = is),
-            letGo() {
-              mesh.removeFromParent();
-              mesh.geometry.dispose();
-            },
-          };
-        },
-      })),
-    );
-    takeAway.push(more.drop);
-  }
   function stand(squares) {
     if (isGone) return;
-    const left = []; // bars that no worker has sent yet
     for (const { walls, panes, fine, houses: own, steps } of squares) {
       for (const parts of fine) {
-        if (!parts.position) {
-          left.push(parts);
-          continue;
-        }
         const [x, y, z, r] = parts.sphere,
           mesh = meshOf(parts, kit.outside, 'bars of closed houses'),
           near = new THREE.LOD().addLevel(mesh).addLevel(new THREE.Object3D(), FINE_SEEN + r);
@@ -177,16 +133,12 @@ export function standClosedHouses({
       const field = createPrismField(steps);
       takeAway.push(spaces.addOverhead(field), spaces.solids.add(field));
     }
-    if (left.length) barsNear(left);
   }
   let ready = Promise.resolve();
   if (begun)
     ready = Promise.all(
       begun.shares.map(async (work, share, all) => {
-        const squares = await work;
-        if (squares && !comers)
-          for (const square of squares) square.fine = await Promise.all(square.fine.map(async ({ of }) => ({ ...(await begun.bars(of)) })));
-        stand(squares ?? closedSquares(plans, { cell: begun.cell, share, of: all.length }));
+        stand((await work) ?? closedSquares(plans, { cell: begun.cell, share, of: all.length }));
         all[share] = null; // its arrays are the meshes' now
       }),
     ).then(() => {});
