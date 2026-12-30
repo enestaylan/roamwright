@@ -161,7 +161,7 @@ plantBed(outline, { layers: PLANTINGS.border }); // flowers behind a clipped edg
 plantBed(outline, { layers: [{ names: ['reed', 'rush'], every: 0.4, to: 1.2 }] }); // reeds round a pond's rim
 ```
 
-**Gives back:** One for each layer: its plants, `[x, y, z, size, turn, shade]`, `shade` a linear colour where the layer has a `leaf`. **Shown by:** [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
+**Gives back:** One for each layer: its plants, `[x, y, z, size, turn, shade]`, `shade` a linear colour where the layer has a `leaf`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [istanbul-today/garden.js](../../examples/istanbul-today/garden.js).
 
 **In `PLANTINGS`:** `garden`, `border`, `rough`.
 

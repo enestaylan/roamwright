@@ -20,6 +20,8 @@ import { isTennis } from './lojmans/courts.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
 export const MADE = new Set([...WAYS_HERE]);
+/** Those that stand by files of their own in place of their plain shape, their names and outlines on the map as before: the Odeon (`odeon/`). */
+export const RAISED = new Set([423422561]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
@@ -97,7 +99,7 @@ const RED = { form: 'hipped', colour: 0xa65b41 },
  * @returns {object[]} The plans of the plain houses, as `closedSquares` takes them.
  */
 export const plainPlans = groundAt =>
-  PLAIN.map(({ way, name = '', storeys, kind, roof, points, isFar }) => {
+  PLAIN.filter(({ way }) => !RAISED.has(way)).map(({ way, name = '', storeys, kind, roof, points, isFar }) => {
     const { colours, ...look } = LOOKS[kind],
       [x, z] = points.reduce((sum, point) => [sum[0] + point[0] / points.length, sum[1] + point[1] / points.length], [0, 0]);
     return {

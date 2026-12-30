@@ -46,12 +46,13 @@ import { showQuarter } from './lojmans/show.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { graduateStands } from './graduate-stands.js';
 import { campusGround } from './ground.js';
+import { standOdeon } from './odeon/stand.js';
 import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
 import { HABITS } from './life/roads.js';
 import { BAYS, BY_ROADS, strewnByRoads, takenAt, weedsByRoads } from './roads.js';
-import { HARD, SEED, clearOfTrees, isOutside, outlines, standingOn } from './standing.js';
+import { HARD, SEED, clearOfTrees, isGrown, outlines, standingOn } from './standing.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
@@ -171,9 +172,11 @@ function build(world) {
   const mirror = createBasinMirror({ renderer, scene, camera, basins: land.pools, material: land.water.mesh.material });
   const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
     ball = createGameBall(group, kit.inside.cloth);
+  const campusStands = Promise.all([shut.ready, trees.ready, statue.ready, cars.ready, graduate.ready, buses.ready]),
+    odeon = standOdeon(world, { kit, after: campusStands });
   let stands = false,
     drawn = 0;
-  const near = Promise.all([shut.ready, trees.ready, statue.ready, cars.ready, graduate.ready, buses.ready]).then(() => (stands = true)),
+  const near = Promise.all([campusStands, odeon.first]).then(() => (stands = true)),
     country = createFarCountry({ parent: group, workers, after: near, trees: AROUND_TREES, uniforms: { uNight: kit.uniforms.uNight, uAwake: kit.glass.uAwake }, renderer, camera }); // prettier-ignore
   world.followLevel({ houses: true }, country.setLevel);
   frame = (seconds, people) => {
@@ -182,6 +185,7 @@ function build(world) {
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update((clock += seconds));
+    odeon.update(seconds);
     country.update(seconds);
     garden.update(clock);
     // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it
@@ -219,7 +223,7 @@ window.world = await createWorld({
   map: drawMap,
   search: { entries: groups },
   addresses: { plans, isFree: (x, z, room) => (isClear ??= clearOfTrees(standing.trees))(x, z, room) },
-  grass: { clearAt: isOutside },
+  grass: { clearAt: isGrown },
   // (an hour of its day is four minutes of ours: who sits down in a lesson has time to write something)
   sky: { hour: views[0].hour, dayMinutes: 96, sees: COUNTRY.sees, ...NIGHT, fill: 3 },
   picture: { grade: { open: 1.8, contrast: 0.06, vignette: 0.16 } },
