@@ -1438,6 +1438,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `turnedMass` of `geometry/towns/turned-parts.js`: [its smallest example](geometry-towns-s-z.md#a-lighthouse-a-round-tower-that-swells-and-narrows-or-splintered-rock-about-its-foot).
 
+## A lighting rig over a stage, spotlights on a truss, a grid of lamps and loudspeakers that hangs on cables
+
+`layLampRig` of `geometry/towns/lamp-rig.js`: [its smallest example](geometry-towns-g-l.md#a-lighting-rig-over-a-stage-spotlights-on-a-truss-a-grid-of-lamps-and-loudspeakers-that-hangs-on-cables).
+
 ## A limp body carried in somebody's arms, or hung by a rope
 
 `hangBody` of `motion/bodies/hung-body.js`: [its smallest example](motion-bodies.md#a-limp-body-carried-in-somebodys-arms-or-hung-by-a-rope).

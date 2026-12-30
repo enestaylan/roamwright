@@ -6,6 +6,7 @@
 import { clothBuilder } from 'roamwright/geometry/cloth/hung-cloth.js';
 import { ribbedRoof } from 'roamwright/geometry/cloth/ribbed-roof.js';
 import { bowedEdge, paneCurtain } from 'roamwright/geometry/towns/pane-curtain.js';
+import { layLampRig } from 'roamwright/geometry/towns/lamp-rig.js';
 import { layTruss } from 'roamwright/geometry/towns/lattice-truss.js';
 import { layTube } from 'roamwright/geometry/builder/city-tube.js';
 import { ARCH, RIBS, STONE, LEVELS, archAt } from './figures.js';
@@ -68,29 +69,13 @@ export function buildSteel(mason) {
   buildRig(mason);
 }
 
-// The square of girders over the first rows: lamps in pairs, black boxes that speak, all on cables from the arch and the ribs.
-function buildRig({ slender, use }) {
-  const { x0, x1, half, y } = RIG,
-    corners = [[x0, -half], [x0, half], [x1, half], [x1, -half]], // prettier-ignore
-    grey = { surface: 'metal', colour: 0x8d9395, wear: 0.4 },
-    black = { surface: 'metal', colour: 0x1d1f21, wear: 0.4 };
-  corners.forEach(([ax, az], i) => {
-    const [bx, bz] = corners[(i + 1) % 4],
-      long = Math.hypot(bx - ax, bz - az),
-      [wx, wz] = [(bx - ax) / long, (bz - az) / long];
-    layTruss(slender, { line: [[ax, y, az], [bx, y, bz]], wide: 0.75, deep: 0.8, bay: 0.95, chord: 0.045, lace: 0.02, steel: grey }); // prettier-ignore
-    use(black, slender);
-    for (let u = 2; u < long - 1; u += 2.6)
-      for (const off of [-0.2, 0.2]) {
-        const [px, pz] = [ax + wx * (u + off), az + wz * (u + off)],
-          [ix, iz] = [-(px + 7) * 0.05 + 0.25, -pz * 0.012];
-        layTube(slender, [[px, y - 0.9, pz], [px + ix, y - 1.3, pz + iz]], 0.12, { sides: 9 }); // prettier-ignore
-        layTube(slender, [[px, y - 0.75, pz], [px, y - 0.95, pz]], 0.025, { sides: 4 }); // prettier-ignore
-      }
-    if (i % 2 === 0) for (const u of [long * 0.3, long * 0.7]) slender.bar([ax + wx * u - 0.8, y - 1.3, az + wz * u], [ax + wx * u + 0.8, y - 1.3, az + wz * u], 0.42); // prettier-ignore
-    // and what it hangs from
-    use({ ...black, colour: 0x3a3d40 }, slender);
-    layTube(slender, [[ax, y, az], [ax + (ax < -10 ? -4 : 3), ax < -10 ? 25 : archAt(az)[1] - 3.6, az]], 0.03, { sides: 4 }); // prettier-ignore
+// The square of girders over the first rows, on cables from the arch and the ribs.
+function buildRig({ slender }) {
+  const { x0, x1, half, y } = RIG;
+  layLampRig(slender, {
+    ...{ y, looksTo: [-3.5, LEVELS.stage + 0.5, 0], boxes: [0, 2] },
+    corners: [[x0, -half], [x0, half], [x1, half], [x1, -half]], // prettier-ignore
+    hangsFrom: ([x, z]) => [x + (x < -10 ? -4 : 3), x < -10 ? 25 : archAt(z)[1] - 3.6, z],
   });
 }
 

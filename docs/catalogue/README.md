@@ -878,6 +878,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a lift that comes when it is called and carries whoever stands in it](motion-rooms.md#a-lift-that-comes-when-it-is-called-and-carries-whoever-stands-in-it): `createLiftRun`
 - [a light in the sky over the horizon, to one side of the world](rendering-sky.md#a-light-in-the-sky-over-the-horizon-to-one-side-of-the-world): `createLightCurtain`
 - [a lighthouse, a round tower that swells and narrows, or splintered rock about its foot](geometry-towns-s-z.md#a-lighthouse-a-round-tower-that-swells-and-narrows-or-splintered-rock-about-its-foot): `turnedMass`
+- [a lighting rig over a stage, spotlights on a truss, a grid of lamps and loudspeakers that hangs on cables](geometry-towns-g-l.md#a-lighting-rig-over-a-stage-spotlights-on-a-truss-a-grid-of-lamps-and-loudspeakers-that-hangs-on-cables): `layLampRig`
 - [a limp body carried in somebody's arms, or hung by a rope](motion-bodies.md#a-limp-body-carried-in-somebodys-arms-or-hung-by-a-rope): `hangBody`
 - [a line of banners over a street, or a banner on a lamp post](geometry-cloth.md#a-line-of-banners-over-a-street-or-a-banner-on-a-lamp-post): `clothBuilder`
 - [a loading bar that moves with the time a world really takes](rendering-world.md#a-loading-bar-that-moves-with-the-time-a-world-really-takes): `createWorldProgress`
@@ -2811,7 +2812,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
 - [geometry/towns, a-f](geometry-towns-a-f.md): 108 components, 26 other modules
 - [geometry/towns, s-z](geometry-towns-s-z.md): 95 components, 11 other modules
-- [geometry/towns, g-l](geometry-towns-g-l.md): 49 components, 14 other modules
+- [geometry/towns, g-l](geometry-towns-g-l.md): 50 components, 14 other modules
 - [geometry/towns, m-r](geometry-towns-m-r.md): 67 components, 2 other modules
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 7 components, 5 other modules

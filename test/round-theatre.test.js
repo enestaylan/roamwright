@@ -10,6 +10,7 @@ import { netChair } from '../geometry/props/net-chair.js';
 import { acousticCanopy } from '../geometry/towns/acoustic-canopy.js';
 import { bowlFountain } from '../geometry/towns/bowl-fountain.js';
 import { crescentPrint } from '../geometry/towns/flag-prints.js';
+import { layLampRig } from '../geometry/towns/lamp-rig.js';
 import { archLine, layTruss } from '../geometry/towns/lattice-truss.js';
 import { bowedEdge, paneCurtain } from '../geometry/towns/pane-curtain.js';
 import { STAGE_THINGS } from '../geometry/towns/stage-things.js';
@@ -237,5 +238,18 @@ test('what stands about a stage and a window for tickets keep to their place and
     assert.ok(faces.faces > 8 && position.every(Number.isFinite), kind);
     assert.ok(reach[0][0] > 2.6 && reach[0][1] < 5.4 && reach[2][0] > 1.4 && reach[2][1] < 2.6 && reach[1][1] < 3.6, `${kind}: ${reach}`);
     if (kind !== 'ticketWindow') assert.ok(Math.abs(reach[1][0] - 1) < 0.03, `${kind}: ${reach[1][0]}`);
+  }
+});
+
+test('the lamps of a rig hang in pairs under its girders and look where they are told', () => {
+  const faces = new CityFaces(),
+    corners = [[-5, -6], [-5, 6], [5, 6], [5, -6]], // prettier-ignore
+    { lamps } = layLampRig(faces, { corners, y: 9, looksTo: [0, 1, 0] });
+  assert.ok(isWhole(faces.parts()));
+  assert.equal(lamps.length, 2 * (3 + 3 + 3 + 3));
+  for (const { from, way } of lamps) {
+    const far = Math.hypot(from[0], from[1] - 1, from[2]);
+    assert.ok(Math.abs(Math.abs(from[0]) - 5) < 0.4 || Math.abs(Math.abs(from[2]) - 6) < 0.4);
+    assert.ok(Math.hypot(...from.map((value, axis) => value + way[axis] * far - [0, 1, 0][axis])) < 1e-6);
   }
 });
