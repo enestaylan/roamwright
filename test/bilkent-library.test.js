@@ -114,3 +114,48 @@ test('the map and Turkish and English searches lead to the same approach beneath
   for (const word of ['Library', 'Bilkent Library', 'Kütüphane', 'kutuphane girisi'])
     assert.equal(index.search(word).matches[0].id, entrance.name, word);
 });
+
+test('a reader can go from the main entrance through the reference aisle to both ends of the drum', () => {
+  const { actor, building } = visit(a, a.around);
+  actor.place(-7.6, 2.1, 0);
+  actor.player.y = EYE;
+  const walk = (x, z) => {
+    assert.ok(goTo(actor, [x, z], { seconds: 14 }), 'stopped at ' + [actor.player.x, actor.player.z] + ' going to ' + [x, z]);
+    assert.ok(Math.abs(actor.player.y - EYE) < 0.05);
+  };
+  const door = building.doors.find(d => Math.abs(d.y) < 0.01 && Math.abs(d.x + 20.5) < 0.01 && Math.abs(d.z - 1.9) < 0.01);
+  assert.ok(door);
+  walk(-27.9, door.z);
+  walk(-34.6, door.z);
+  walk(-27.9, door.z);
+  for (const z of [-17, 21]) {
+    walk(-27.9, z);
+    walk(-27.9, door.z);
+  }
+});
+
+test('the entrance gates, displays and counters leave a way to both library wings', () => {
+  const { actor, building } = visit(a, a.around);
+  actor.place(-3.4, 2.1, 0);
+  actor.player.y = EYE;
+  const study = building.rooms.find(room => room.name === 'accessible');
+  assert.equal(study.storey, a.cellars);
+  const door = building.doors.find(d => Math.abs(d.y) < 0.01 && Math.abs(d.z + 22.4) < 0.01);
+  assert.ok(door && door.wide >= 1.1);
+  // The two standing terminals occupy the edge of the north passage. Return through it to the low counter.
+  for (const goal of [
+    [-11.6, 2.1],
+    [-11.6, door.z],
+    [-16.6, door.z],
+    [-11.6, door.z],
+    [-11.6, 6.5],
+    [-14.55, 6.5],
+    [-14.55, 9.8],
+    [-11.6, 9.8],
+    [-11.6, 16.9],
+    [-16, 16.9],
+  ]) {
+    assert.ok(goTo(actor, goal, { seconds: 15 }), 'stopped at ' + [actor.player.x, actor.player.z] + ' going to ' + goal);
+    assert.ok(Math.abs(actor.player.y - EYE) < 0.05);
+  }
+});

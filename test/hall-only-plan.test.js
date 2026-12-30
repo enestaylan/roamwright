@@ -4,7 +4,7 @@ import test from 'node:test';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { doorsOut, leadsOn, placeBefore } from '../geometry/premises/doors-out.js';
 import { hallOnlyPlan } from '../geometry/premises/hall-only-plan.js';
-import { coffeeHouse, lounge, porterDesk, seatedRound, studyTables } from '../geometry/rooms/furniture-groups.js';
+import { coffeeHouse, facingSeats, lounge, porterDesk, seatedRound, studyTables } from '../geometry/rooms/furniture-groups.js';
 import { THINGS } from '../geometry/props/thing-kinds.js';
 
 const OUTLINE = [[0, 0], [0, 12], [18, 12], [18, 0]], // prettier-ignore
@@ -48,6 +48,24 @@ test('no place is made where a door leads on to a bridge, a deck or the house be
 test('every chair round a table faces it', () => {
   const { places } = seatedRound('shellChair', [3, 5], 4, 1);
   for (const [x, z, yaw] of places) assert.ok(Math.hypot(x + Math.sin(yaw) - 3, z + Math.cos(yaw) - 5) < 1e-9);
+});
+
+test('facing seats pair up at each station of each table', () => {
+  const desks = [
+    [3, 5],
+    [7, 9],
+  ];
+  const places = facingSeats(desks, [-0.5, 0, 0.5], 1);
+  assert.equal(places.length, 12);
+  for (const [i, [x, z]] of desks.entries()) {
+    for (const [j, dx] of [-0.5, 0, 0.5].entries()) {
+      const first = 6 * i + 2 * j;
+      assert.deepEqual(places.slice(first, first + 2), [
+        [x + dx, z - 1],
+        [x + dx, z + 1, Math.PI],
+      ]);
+    }
+  }
 });
 
 test('a porter’s desk turns with all that is on it, and each group is made of known things', () => {

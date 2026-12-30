@@ -330,13 +330,13 @@ function outerSide(wall, front) {
   const { side, u0, length, y, height, doors, falls, storey } = wall;
   if (side !== 'open' && side !== 'glass') return [];
   const taken = doors.map(({ u, opening }) => ({ from: u - opening.wide / 2 - JAMB, to: u + opening.wide / 2 + JAMB })),
-    { windows } = front.own[front.storeys.indexOf(storey)];
+    { windows, parapet = true } = front.own[front.storeys.indexOf(storey)];
   return leftOf(JAMB, length - JAMB, taken).map(({ from, to }) => ({
     ...(side === 'glass' ? { ...FRONT_DEFAULTS.windows, ...windows, kind: 'window', hood: null, under: null, over: null, panes: [Math.max(1, Math.round((to - from) / 1.3)), 2] } : { kind: 'way' }), // prettier-ignore
     ...{
       u0: u0 + from,
       u1: u0 + to,
-      v0: y + (side === 'glass' ? 0.06 : falls ? PARAPET : 0),
+      v0: y + (side === 'glass' ? 0.06 : falls && parapet ? PARAPET : 0),
       v1: y + height - GLASS_ENDS,
       storey: front.storeys.indexOf(storey),
     },
