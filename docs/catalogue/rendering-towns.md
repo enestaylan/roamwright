@@ -307,6 +307,24 @@ town.build(scene);
 
 **Gives back:** `Town(wallMaterial, roofMaterial, ...moreWalls)`: its `items` by part kind, as data a worker can build (`add`, `gableRoof`); `build(parent)` makes its instanced meshes; `buildFar(parent, roofs)` its mesh for the distance (the arrays `roofs`, or a box over every third wall); `hide(ids, on)` hides the parts `ids` (`[kind, index]`) or shows them again; `setFar(far)` shows the mesh for the distance in place of its parts. `Town.all` is `towns`. `release()` removes a town and its rows from that list and lets go what is the town's own; `Town.releaseParent(parent)` releases those raised under it, directly or within a group of its own. A wall (box or cylinder) carries its window dressing (window-dress.js's FAR_DRESS_ATTRIBUTES, instance attributes the wall material's facade reads), given to `add`; a round tower's drum (a `cyl16` dressed as one) carries its openings' plan too (window-dress.js's DRUM_DRESS_ATTRIBUTE), on the meshes of a town where one stands.
 
+## Bicycles, market carts or hydrants that are fine near by and cost little from afar
+
+`nearFarMesh` of `rendering/towns/near-far-mesh.js` ([Parts](part.md)). The things of one square of a town as one mesh that draws those with two forms in full while one stands by, and plainly from farther off: both lie in the same geometry, so it costs one draw either way and nothing is loaded or built when they change.
+
+```js
+import * as THREE from 'three';
+import { buildNearAndFar } from 'roamwright/geometry/towns/furnished-ways.js';
+import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
+import { nearFarMesh } from 'roamwright/rendering/towns/near-far-mesh.js';
+
+const scene = new THREE.Scene(),
+  material = createCityMaterial(cityUniforms()),
+  rows = [{ kind: 'bicycles', x: 0, z: 0, ax: 1, az: 0, pick: 0.4, count: 6, parked: 0.8 }];
+for (const square of buildNearAndFar(rows, { heightAt: () => 0 })) scene.add(nearFarMesh(square, material));
+```
+
+**Gives back:** The mesh; each eye that draws it goes by its own distance, and its shadow is always that of the plain ones. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+
 ## Brick, stone, paint and asphalt for a town of today, wet or dry
 
 `cityUniforms` of `rendering/towns/city-material.js` ([Matter and motion](matter.md)). The materials of a town of today: one for everything of its houses and streets that is not glass, and one for what is painted on the road, which lies over it. Bricks, joints, patches, stains and puddles are worked out by the pixel in metres, so nothing repeats and nothing is loaded. The faces come from `CityFaces` (`geometry/builder/city-surface.js`).

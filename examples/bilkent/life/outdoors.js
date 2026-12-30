@@ -238,28 +238,19 @@ function lawnStays(lawns, standing, groundAt) {
   });
 } // prettier-ignore
 
-// What stands before the houses that one goes round, metres broad and deep.
+// What stands before the houses that one goes round, metres broad and deep, and how far before its place its middle is.
 const STANDING_THINGS = {
-  ...{
-    roundTable: [0.9, 0.9],
-    footTable: [1.2, 0.8],
-    shellChair: [0.5, 0.5],
-    paddedChair: [0.55, 0.55],
-    bench: [1.8, 0.6],
-    stoneBench: [7, 0.6],
-    trough: [6.8, 0.95],
-  },
-  ...{
-    sortingBins: [1.6, 0.5],
-    standingBoard: [0.9, 0.5],
-    bookDisplay: [1, 0.6],
-    pottedPlant: [0.55, 0.55],
-    planter: [1.2, 0.6],
-    plantTub: [0.7, 0.7],
-    plantBowl: [0.9, 0.9],
-    flagpole: [0.3, 0.3],
-  },
-};
+  // tables and seats
+  ...{ roundTable: [0.9, 0.9], footTable: [1.2, 0.8], slatTable: [0.9, 0.75], chair: [0.5, 0.5], shellChair: [0.5, 0.5], paddedChair: [0.55, 0.55], wovenChair: [0.56, 0.54] },
+  ...{ bench: [1.8, 0.6], stoneBench: [7, 0.6] },
+  // plants
+  ...{ trough: [6.8, 0.95], pottedPlant: [0.55, 0.55], planter: [1.2, 0.6], plantTub: [0.7, 0.7], plantBowl: [0.9, 0.9], clippedBush: [0.5, 0.5] },
+  // bins, boards and posts
+  ...{ sortingBins: [1.6, 0.5], wheeledBin: [0.5, 0.62], roundBin: [0.55, 0.55], wasteBin: [0.3, 0.3] },
+  ...{ standingBoard: [0.9, 0.5], wetFloorSign: [0.3, 0.3], bendingPost: [0.2, 0.2], flagpole: [0.3, 0.3] },
+  // what a shop sets out
+  ...{ bookDisplay: [1, 0.6], displayShelves: [1.1, 0.34, 0.15], coolChest: [1.32, 1.22], palletPile: [1.2, 0.8], trolleyRow: [0.6, 2.9, 1.42] },
+}; // prettier-ignore
 const SHELTER_BENCH = readMapLine('-63,-44.8 -63.6,-44.7 -55.6,-47.3').map(([x, z]) => ({ x, z, r: 0.6 }));
 // The posts and rails about the houses, and the rails of the steps.
 const aroundHouses = plans.flatMap(plan => (plan.around ? solidsAround(plan, plan.around, STANDING_THINGS) : []));
@@ -326,7 +317,9 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
     };
   });
 
-  const guests = guestsOutside(landAt),
+  const atCoffee = guestsOutside(landAt),
+    isByCoffee = ({ x, z }) => atCoffee.doors.some(door => Math.hypot(door.x - x, door.z - z) < 45),
+    guests = { ...atCoffee, blocks: [...atCoffee.blocks, ...bars.filter(isByCoffee)] },
     onRoad = createOutlineField(roads.flatMap(({ line, half }) => wayGround(line, 2 * half + 0.7).parts)),
     inside = createOutlineField([...walls, ...waters]),
     ramps = flights.filter(f => f.isRamp && f.y0 !== undefined && f.y1 !== undefined).map(layRamp),

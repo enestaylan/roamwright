@@ -19,5 +19,6 @@ export { packStreetMaps } from './street-atlas.js';
 export { createStreetPeopleMaterial } from './street-people-material.js';
 export { settlementDetail } from './settlement-detail.js';
 export { TOWN_TREES, createSettlementOrders } from './settlement-orders.js';
+export { nearFarMesh } from './near-far-mesh.js';
 export { WIRE_MESH, createWireMesh } from './wire-mesh.js';
 export { SHEET_GLASS, createSheetGlass } from './sheet-glass.js';
