@@ -214,7 +214,7 @@ export default {
       // The recessed west front reads cooler than the cream ends on 8. Cadde (south-middle 28, 53 and 63).
       wall: { surface: 'render', colour: 0xc5cbd4, wear: 0.08 },
       windows: { every: 4.65, width: 0.67, gap: 0.43, sill: 0.48, head: 3.07, under: SPANDREL, over: SPANDREL },
-      base: { high: street + 0.21, out: 0.04, surface: 'stone', colour: 0xb9b6b1 },
+      base: { high: street + 0.21, out: 0.04, surface: 'stone', colour: 0x9c978d },
     },
   ],
   storeys: [
@@ -370,7 +370,7 @@ const WEST_WALK = -1.5,
     slab: { surface: 'flags', colour: 0xd3cfc6, wear: 0.17 },
     strip: { surface: 'flags', colour: 0xa38c83, wear: 0.23 },
   },
-  plum = { leaf: [0x673035, 0x55232a, 0x863f47, 0x4f2126], long: 0.135, full: 0.57, mottled: 0.2 };
+  plum = { leaf: [0x532328, 0x401d20, 0x652e37, 0x39181c], long: 0.135, full: 0.57, mottled: 0.2 };
 
 /** The west approach, south-middle 28 and 63. */
 export const around = {
@@ -385,7 +385,7 @@ export const around = {
       ],
       y: 0,
       surface: 'granite',
-      colour: 0xbfc2ce,
+      colour: 0xb4bccb,
     },
     {
       outline: [
@@ -450,7 +450,7 @@ export const around = {
       color: 0x585854,
       metal: 0x82848a,
       panels: 9,
-      under: 0xaba082,
+      under: 0x978e72,
       soffit: 'slats',
       slatPitch: 0.48,
       posts: 0,
@@ -485,8 +485,8 @@ export const around = {
     {
       thing: 'slattedBench',
       y: street,
-      wood: 0x70452b,
-      stone: 0xb5ab97,
+      wood: 0x693e22,
+      stone: 0x968c7c,
       places: [
         [51.65, 30.4, -Math.PI / 2],
         [51.65, 32.42, -Math.PI / 2],
