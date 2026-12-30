@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { tableWithChairs } from '../geometry/rooms/cafe-tables.js';
 import { terraceGuests } from '../motion/towns/terrace-guests.js';
 import { createFootRoutes, footNet, joinWays, ledToStreets } from '../motion/towns/foot-net.js';
-import { layPlaces, layTrips } from '../motion/towns/place-layout.js';
+import { layPlaces } from '../motion/towns/place-layout.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { PLACE_PEOPLE, createPlacePeople } from '../motion/towns/place-people.js';
@@ -52,14 +52,14 @@ test('a tour can use the paths between stops without entrances, but an arriving 
         },
       ],
       heightAt: () => 0,
-      doors: [],
+      doors: null,
       stays: stops,
     },
     tour = layPlaces(layout);
   assert.equal(tour.stayPlaces.length, 2);
   assert.deepEqual(tour.doorways, []);
-  assert.throws(() => layTrips(layout), /two or more/);
-  assert.throws(() => layTrips({ ...layout, roundTrips: true }), /one door/);
+  assert.throws(() => layPlaces({ ...layout, doors: [] }), /two or more/);
+  assert.throws(() => layPlaces({ ...layout, roundTrips: true }), /one door/);
 });
 
 test('after drops split a path, walkers use the longest stretch with enough permanent doors', () => {
@@ -75,9 +75,9 @@ test('after drops split a path, walkers use the longest stretch with enough perm
       heightAt: x => (x < 60 ? 0 : x < 100 ? 2 : 4),
     },
     door = x => ({ x, z: 0 }),
-    stops = doors => layPlaces({ ...path, doors }).doorways.map(({ told }) => told.x);
+    stops = (doors, visits = {}) => layPlaces({ ...path, doors, ...visits }).doorways.map(({ told }) => told.x);
   assert.deepEqual(stops([door(0), { ...door(20), isOpen: () => true }, door(65), door(95), door(105), door(119)]), [65, 95]);
-  assert.deepEqual(stops([door(105)]), [105]);
+  assert.deepEqual(stops([door(105)], { roundTrips: true, stays: [ringOf({ x: 112, z: 2, count: 2, rest: 'talk' })] }), [105]);
   assert.throws(() => square({ ...path, doors: [door(0), door(65), door(105)], stays: [], queues: [] }), /no way leads/);
 });
 

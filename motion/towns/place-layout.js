@@ -1,17 +1,13 @@
 /**
- * Where the people of a place can go on foot. Fits doors, seats and queues to the longest connected set of ways linking two permanent entrances, or reaching the one door for round trips.
+ * Where the people of a place can go on foot. Fits doors, seats and queues to the longest connected set of ways linking two permanent entrances, or reaching the one door for round trips. A guided group without doors uses the longest stretch.
  *
  * ```js
- * const path = {
+ * const layout = layPlaces({
  *   ways: [{ line: [[0, 0], [10, 0]] }],
  *   doors: [{ x: 0, z: 0 }, { x: 10, z: 0 }],
  *   heightAt: () => 0,
- * };
- * const layout = layPlaces({ ...path, doors: [] }); // a guide can take a group along a path without any buildings
- * const visits = layTrips(path); // people coming and going through the two doors
+ * });
  * ```
- *
- * For people arriving and leaving by these doors, use `layTrips` with the same options.
  *
  * @level place
  * @need the doors, seats and queues reachable on a network of footpaths
@@ -41,7 +37,8 @@ function islandForDoors({ of, lengths, most }, entries) {
 /**
  * @param {object} o As for `createPlacePeople`.
  * @param {Parameters<typeof footNet>[0]} o.ways Footpaths in metres, joined where they share a point.
- * @param {object[]} o.doors Entrances and open ends of paths, in metres. For a group moving between stops without entering a building give an empty list.
+ * @param {boolean} [o.roundTrips=false] Go out and back by one door to stays of one to three people each. Otherwise two doors must be connected.
+ * @param {?object[]} o.doors Entrances and open ends of paths, in metres; null where nobody comes or goes, as for a group led round (`createGuidedGroup`).
  * @param {import('./place-spots.js').Stay[]} [o.stays=[]] Places to fit to the ground.
  * @param {object[]} [o.queues=[]] Lines from the counter back, in metres.
  * @param {(x: number, z: number) => number} o.heightAt Ground or step height in metres.
@@ -52,7 +49,23 @@ function islandForDoors({ of, lengths, most }, entries) {
  * @param {{ queue: { apart: number, most: number } }} [o.manners] Required with queues, giving the spacing in metres and maximum number of people in line (`PLACE_PEOPLE`).
  * @returns {object} The routes and their destinations, the middle of the place and how far it reaches.
  */
-export function layPlaces({ ways, doors, stays = [], queues = [], heightAt, isFree, obstacles, blocks = [], free = null, manners }) {
+export function layPlaces({
+  ways,
+  doors,
+  stays = [],
+  queues = [],
+  heightAt,
+  isFree,
+  obstacles,
+  blocks = [],
+  free = null,
+  manners,
+  roundTrips = false,
+}) {
+  if (roundTrips && (doors?.length !== 1 || !stays.length || stays.some(stay => !stay.spots.length || stay.spots.length > 3)))
+    throw new RangeError('createPlacePeople: round trips need one door and stays for one to three people each');
+  if (!roundTrips && doors !== null && !(doors?.length >= 2))
+    throw new RangeError('createPlacePeople: people come out of one of its `doors` and go in at another; give two or more');
   const net = footNet(waysOnFoot(ways, heightAt)),
     { nearest, route } = createFootRoutes(net),
     layer = createFootLayer({ heightAt, isFree, blocks, free }),
@@ -63,7 +76,7 @@ export function layPlaces({ ways, doors, stays = [], queues = [], heightAt, isFr
   const middleOf = spots => [spots.reduce((s, { x }) => s + x, 0) / spots.length, spots.reduce((s, { z }) => s + z, 0) / spots.length],
     ahead = ({ x, z, yaw }, by) => [x + Math.sin(yaw) * by, z + Math.cos(yaw) * by],
     placeOf = (told, from, by) => ({ told, on: nearest(...(by[0] ?? from)), by, busy: told.busy ?? 1, taken: 0 }),
-    entries = doors.map(door =>
+    entries = (doors ?? []).map(door =>
       placeOf(door, [door.x, door.z], door.yaw === undefined ? [] : [ahead(door, BEFORE_DOOR), ahead(door, -(door.behind ?? DOORSTEP))]),
     ),
     islands = islandsOf(net),
@@ -88,7 +101,13 @@ export function layPlaces({ ways, doors, stays = [], queues = [], heightAt, isFr
     houses = doorways.filter(({ told }) => told.yaw !== undefined),
     passing = doorPlaces.filter(({ told }) => told.isOpen),
     alights = passing.filter(({ told }) => !told.leadsTo);
-  const spread = [...net.nodes, ...doors, ...stays.flatMap(({ spots }) => spots)],
+  if (roundTrips) {
+    if (!stayPlaces.length || !doorways.length) throw new RangeError('createPlacePeople: a round trip crosses a gap');
+  } else if (doors && doorways.length < 2)
+    throw new RangeError(
+      'createPlacePeople: no way leads from any of its `doors` to another; let their `ways` share a point (`joinWays`, foot-net.js)',
+    );
+  const spread = [...net.nodes, ...(doors ?? []), ...stays.flatMap(({ spots }) => spots)],
     [least, most] = [Math.min, Math.max].map(end => [end(...spread.map(({ x }) => x)), end(...spread.map(({ z }) => z))]),
     middle = { x: (least[0] + most[0]) / 2, z: (least[1] + most[1]) / 2 };
   return {
@@ -106,27 +125,4 @@ export function layPlaces({ ways, doors, stays = [], queues = [], heightAt, isFr
     middle,
     reach: Math.hypot(most[0] - middle.x, most[1] - middle.z),
   };
-}
-
-/**
- * Lay out trips between entrances and check that the walkers have a way back before assigning parties.
- *
- * @param {Parameters<typeof layPlaces>[0] & {roundTrips?: boolean}} o As for `layPlaces`. Set `roundTrips` for trips from one door to stays of one to three people each.
- * @returns {ReturnType<typeof layPlaces>} A layout with two connected permanent doors, or a door and a reachable stay for round trips.
- */
-export function layTrips(o) {
-  const { doors, stays = [], roundTrips = false } = o;
-  if (roundTrips && (doors?.length !== 1 || !stays.length || stays.some(stay => !stay.spots.length || stay.spots.length > 3)))
-    throw new RangeError('createPlacePeople: round trips need one door and stays for one to three people each');
-  if (!roundTrips && !(doors?.length >= 2))
-    throw new RangeError('createPlacePeople: people come out of one of its `doors` and go in at another; give two or more');
-  const layout = layPlaces(o),
-    { stayPlaces, doorways } = layout;
-  if (roundTrips) {
-    if (!stayPlaces.length || !doorways.length) throw new RangeError('createPlacePeople: a round trip crosses a gap');
-  } else if (doorways.length < 2)
-    throw new RangeError(
-      'createPlacePeople: no way leads from any of its `doors` to another; let their `ways` share a point (`joinWays`, foot-net.js)',
-    );
-  return layout;
 }
