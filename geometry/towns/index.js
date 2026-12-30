@@ -226,6 +226,7 @@ export { buildIvy } from './wall-ivy.js';
 export { FOUNTAINS, buildFountain } from './landmark-fountain.js';
 export { IRON_FENCES, buildIronFence } from './iron-fence.js';
 export { buildMeshFence } from './mesh-fence.js';
+export { guardRail } from './guard-rail.js';
 export { GLASSHOUSE, buildGlasshouse } from './glasshouse.js';
 export { buildPlayYard, playYardLand } from './play-yard.js';
 export { lookingAt } from './lane-fittings.js';
