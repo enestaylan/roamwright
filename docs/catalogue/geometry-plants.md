@@ -715,7 +715,7 @@ const { near, far } = linden[form.index]; // for `geometryOfParts`
 
 **Gives back:** `forms` in drawing order and `pick(name, share)` for the fifth number of a tree, given a share from 0 up to 1. **Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
-**In `PARK_TREES`:** `plane`, `linden`, `maple`, `crimson`, `ash`, `rowMaple`, `rowAsh`, `birch`, `poplar`, `plum`, `blueSpruce`, `blackPine`, `cedar`, `juniper`, `privet`, `willow`, `greenCedar`.
+**In `PARK_TREES`:** `plane`, `linden`, `maple`, `crimson`, `ash`, `rowMaple`, `rowAsh`, `birch`, `youngBirch`, `poplar`, `plum`, `blueSpruce`, `blackPine`, `cedar`, `juniper`, `privet`, `willow`, `greenCedar`.
 
 ## The kinds of tree in a town of today, grown without holding the page
 
@@ -769,7 +769,7 @@ import { SHRUBS } from 'roamwright/geometry/plants/shrub-kinds.js';
 const kinds = Object.keys(SHRUBS);
 ```
 
-**In `SHRUBS`:** `bramble`, `hedge`, `thicket`, `ivyBank`, `ivyMat`, `thorn`, `sage`, `saltbush`, `broom`, `heather`, `gorse`, `bush`, `clipped`, `thuja`.
+**In `SHRUBS`:** `bramble`, `hedge`, `thicket`, `ivyBank`, `ivyMat`, `thorn`, `sage`, `saltbush`, `broom`, `heather`, `gorse`, `spreadingJuniper`, `bush`, `clipped`, `thuja`.
 
 ## Which leaves the engine can hang on a tree: broad, round, narrow, needles
 
