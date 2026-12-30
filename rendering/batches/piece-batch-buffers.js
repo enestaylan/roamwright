@@ -23,6 +23,7 @@ const PACK_LEAST = 65536,
   SMALL_FLOOR_VERTICES = 16384, // floor for initial growth of tiny tended batches so small kinds skip repeated synchronous remakes
   GROW_FAST_VERTICES = 1048576, // below ~20 MB, grow by at least 1.5x to avoid repeated small-step copies while warming up
   GROW_LARGE_MIN = 1.35, // above GROW_FAST_VERTICES, grow by at least 1.35x so large streaming batches do not re-copy every few blocks
+  SPARE = 1.1, // times the room foreseen for all that is to come: one estimates it
   PACK_HYSTERESIS = 0.88; // margin below post-grow occupancy (AHEAD_AT / growth) so growth never immediately triggers compaction
 
 /**
@@ -87,7 +88,11 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
     return false;
   }
 
+  // The vertices of all pieces that are in or on their way, and of those its owner says are still to come (`toCome`).
+  const allToHold = batch => batch.vertexRuns.end - batch.vertexRuns.gaps.reduce((sum, [, count]) => sum + count, 0) + (batch.toCome ?? 0);
+
   function nearlyFull(batch) {
+    if (batch.toCome !== null) return allToHold(batch) > batch.held.vertices;
     return batch.vertexRuns.end > batch.held.vertices * AHEAD_AT || (batch.indexed && batch.indexRuns.end > batch.held.indices * AHEAD_AT);
   }
 
@@ -99,11 +104,12 @@ export function createPieceBufferTools({ renderer, offsetIndices, load, stagingI
   function beginAhead(batch, minVertices = 0, minIndices = 0) {
     batch.dropPack();
     const growth = growthFor(batch);
-    const vertices = Math.max(minVertices, Math.ceil(batch.held.vertices * growth));
+    const vertices = Math.max(minVertices, Math.ceil(batch.held.vertices * growth), batch.toCome ? Math.ceil(allToHold(batch) * SPARE) : 0),
+      share = vertices / Math.max(1, batch.held.vertices); // the indices grow with the vertices
     batch.ahead = {
       geometry: new THREE.BufferGeometry(),
       vertices,
-      indices: batch.indexed ? Math.max(minIndices, Math.ceil(batch.held.indices * growth)) : 0,
+      indices: batch.indexed ? Math.max(minIndices, Math.ceil(batch.held.indices * share)) : 0,
       length: batch.held.vertices, // what the present buffers hold, to be copied across
       indexLength: batch.held.indices,
       made: 0, // attributes whose larger buffer exists (one is made a frame: a new buffer is cleared to zero)

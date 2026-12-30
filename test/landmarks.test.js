@@ -116,6 +116,16 @@ class Batch extends THREE.Object3D {
     this.pieces.set(++this.count, { corners: attributes.position.count, shown: true, view: null });
     return this.count;
   }
+  upload(geometry) {
+    return { geometry, left: geometry.attributes.position.count * 80, id: -1 }; // bytes
+  }
+  stepUpload(ticket, bytes) {
+    const sent = Math.min(ticket.left, bytes);
+    this.most = Math.max(this.most ?? 0, sent);
+    ticket.left -= sent;
+    if (!ticket.left && ticket.id < 0) ticket.id = this.add(ticket.geometry);
+    return sent;
+  }
   show(id, shown) {
     this.pieces.get(id).shown = shown;
   }
@@ -209,6 +219,44 @@ test('a house is put in when its batch has room for it, and not before', async (
   for (const batch of walls) batch.isFull = false;
   view.update(eye, 1);
   assert.equal(held(), before + 1);
+  view.dispose();
+});
+
+test('a tower goes to the card a share a frame once the world stands, and its batch knows what is still to come', async () => {
+  const quarter = planQuarter({ seed: 7 }),
+    near = quarter.houses.find(({ x, z }) => Math.abs(x) < 60 && z < -60),
+    far = { ...near, x: near.x + 900, footprint: near.footprint.map(([x, z]) => [x + 900, z]) },
+    group = new THREE.Group(),
+    uniforms = cityUniforms(),
+    parts = buildHouse(far, { level: 0 }),
+    many = Math.ceil((5 << 20) / (parts.walls.faces * 320)), // so often the house's faces make five million bytes
+    tower = () => {
+      const walls = { ...parts.walls, faces: parts.walls.faces * many };
+      for (const name of ['position', 'normal', 'paint', 'along', 'kind']) {
+        walls[name] = new parts.walls[name].constructor(parts.walls[name].length * many);
+        for (let i = 0; i < many; i++) walls[name].set(parts.walls[name], i * parts.walls[name].length);
+      }
+      return { ...parts, walls };
+    },
+    view = createCityQuarterView({
+      ...{ Batch, group, uniforms, glassUniforms: cityGlassUniforms(uniforms, null) },
+      quarter: { ...quarter, houses: [near, far], pieces: [], landmarks: [] },
+      makeHouse: async (spec, level) => (spec === far ? tower() : buildHouse(spec, { level })),
+    }),
+    [, , , houses] = group.children,
+    at = ({ x, z }) => ({ x, y: 1.7, z: z + 30 }),
+    settle = async eye => {
+      let frames = 0;
+      while (!view.update(eye, 1) && frames++ < 400) await null;
+      return frames;
+    };
+  await settle(at(near));
+  assert.equal(houses.toCome, 0, 'all that is due stands');
+  view.update(at(far), 1);
+  assert.ok(houses.toCome > 0, 'what the next house takes is foreseen');
+  houses.most = 0;
+  await settle(at(far));
+  assert.ok(houses.most > 0 && houses.most <= 2 << 20, `${houses.most} bytes at once`);
   view.dispose();
 });
 

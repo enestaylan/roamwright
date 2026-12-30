@@ -39,6 +39,7 @@ export const CITY_REACH = Object.freeze({ near: 60, middle: 190, kept: 1.12, fit
 const CHANGES = 6; // how many houses may dissolve at once from one form into the next; any more change in one frame
 
 const STREAMED = 8 << 20, // bytes a frame may copy on the card to make its buffers larger
+  SENT = 2 << 20, // bytes of a house's faces a frame may send to the card: a tower has 25 million, which held one frame 8 to 24 milliseconds
   FIRST = Object.freeze({ houses: 1 << 18, glass: 1 << 16, shops: 1 << 14, things: 1 << 17 }); // vertices the streamed batches have room for at first
 
 const BEHIND = 1000; // metres farther off a house counts that is not before the camera, when it is asked which is made next
@@ -301,12 +302,13 @@ export function createCityQuarterView({
   const every = [...standing, ...beyond],
     plains = every.map((spec, i) => madePlain[i] ?? (spec.make ?? buildHouse)(spec, { level: LEVEL.far })),
     plainIds = addAll(plains.flatMap(parts => rowsOf(parts, LEVEL.far)));
-  let taken = 0;
+  let given = 0;
   const houses = every.map((spec, i) => {
     const parts = plains[i],
       [x, y, z, radius] = parts.walls.sphere,
-      plain = keep(parts, LEVEL.far, plainIds.slice(taken, (taken += parts.glass.faces ? 2 : 1))),
-      wide = Math.max(...spec.footprint.map(([px, pz]) => Math.hypot(px - x, pz - z)));
+      plain = keep(parts, LEVEL.far, plainIds.slice(given, (given += parts.glass.faces ? 2 : 1))),
+      wide = Math.max(...spec.footprint.map(([px, pz]) => Math.hypot(px - x, pz - z))),
+      round = spec.footprint.reduce((sum, [px, pz], j, all) => sum + Math.hypot(px - all.at(j - 1)[0], pz - all.at(j - 1)[1]), 0);
     return {
       spec,
       x,
@@ -314,6 +316,7 @@ export function createCityQuarterView({
       z,
       radius,
       wide,
+      front: Math.max(1, round * spec.height), // square metres
       fixed: i >= standing.length,
       held: [null, null, plain],
       making: false,
@@ -343,36 +346,81 @@ export function createCityQuarterView({
   }
 
   const arrived = []; // forms that are made and wait for their turn: `[house, level, faces]`
-  function put(house, level, parts) {
+  let coming = null; // the one on its way to the card, a share a frame and drawn only when it is whole: `{ house, level, parts, rows, tickets }`
+  function begin([house, level, parts]) {
     parts.apart ??= facesApart(parts.glass, [ROOM.shop]);
-    if (!allFit(rowsOf(parts, level))) return false;
-    house.making = false;
-    house.held[level]?.remove();
-    house.held[level] = keep(parts, level);
-    house.held[level].show(false);
+    const rows = rowsOf(parts, level);
+    if (!allFit(rows)) return false;
+    const tickets = rows.map(([batch, faces]) => batch.upload(cityGeometry(faces)));
+    coming = { house, level, parts, rows, tickets };
     return true;
   }
+  /** Sends up to so many bytes more of the form on its way, and puts it into its house once it is whole; returns the bytes. */
+  function send(bytes) {
+    const { house, level, parts, rows, tickets } = coming;
+    let sent = 0;
+    rows.forEach(([batch], i) => {
+      if (sent < bytes) sent += batch.stepUpload(tickets[i], bytes - sent);
+    });
+    if (tickets.some(({ id }) => id < 0)) return sent;
+    coming = null;
+    house.making = false;
+    house.held[level]?.remove();
+    house.held[level] = keep(
+      parts,
+      level,
+      tickets.map(({ id }) => id),
+    );
+    house.held[level].show(false);
+    return sent;
+  }
+  // Until the first view stands only the time counts; then no frame sends more than its share.
   function putArrived(until) {
-    while (arrived.length && put(...arrived[0])) {
-      arrived.shift();
+    let left = opened ? SENT : Infinity;
+    while (left > 0 && (coming || (arrived.length && begin(arrived[0]) && arrived.shift()))) {
+      left -= send(Math.min(left, SENT));
       if (performance.now() > until) return;
     }
+  }
+
+  // Tells each batch what is still to come, so that it grows once for all of it: the fronts of the houses that lack a form, by the corners that
+  // the forms made so far took to a square metre of front.
+  const known = new Map(); // by level: `{ front, corners: Map(batch, corners) }`
+  function learn(house, level, parts) {
+    parts.apart ??= facesApart(parts.glass, [ROOM.shop]);
+    if (!known.has(level)) known.set(level, { front: 0, corners: new Map() });
+    const so = known.get(level);
+    so.front += house.front;
+    for (const [batch, { faces }] of rowsOf(parts, level)) so.corners.set(batch, (so.corners.get(batch) ?? 0) + faces * 4);
+  }
+  function foresee() {
+    const lacking = [0, 0];
+    for (const house of houses)
+      for (let level = dueLevel(house); level < LEVEL.far; level++)
+        if (!house.held[level] && !(coming?.house === house && coming.level === level)) lacking[level] += house.front;
+    for (const batch of [batches.houses, batches.glass, batches.shops])
+      batch.toCome = lacking.reduce((sum, front, level) => {
+        const so = known.get(level);
+        return sum + (so ? Math.ceil((front * (so.corners.get(batch) ?? 0)) / so.front) : 0);
+      }, 0);
   }
 
   function make(house, level) {
     const made = formOf(house.spec, level);
     house.making = true;
+    const arrive = parts => {
+      learn(house, level, parts);
+      arrived.push([house, level, parts]);
+    };
     if (typeof made?.then !== 'function') {
-      if (!put(house, level, made)) arrived.push([house, level, made]);
+      arrive(made);
+      putArrived(0);
       return;
     }
-    made.then(
-      parts => arrived.push([house, level, parts]),
-      error => {
-        house.making = false;
-        throw error;
-      },
-    );
+    made.then(arrive, error => {
+      house.making = false;
+      throw error;
+    });
   }
 
   // The finest form that is made and reaches the eye. One that is shown is kept a little farther out than where it came in.
@@ -467,6 +515,7 @@ export function createCityQuarterView({
         if (lacked >= 0) wanted.push([house, due, lacked]);
         settle(house, due, moment);
       }
+      foresee();
       if (camera && (wanted.length || !opened)) look();
       opened ||= houses.every(house => isRaised(house) || !isInSight(house));
       const rank = ([house]) => house.away + (camera && !isInSight(house) ? BEHIND : 0);
