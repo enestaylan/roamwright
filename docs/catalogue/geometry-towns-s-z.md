@@ -1528,7 +1528,7 @@ const { trees, shrubs } = standWoodsAmong({
 });
 ```
 
-**Gives back:** As `standWoods` gives them. **Shown by:** [bilkent/lojmans/wood.js](../../examples/bilkent/lojmans/wood.js).
+**Gives back:** As `standWoods` gives them. **Shown by:** [bilkent/lojmans/wood.js](../../examples/bilkent/lojmans/wood.js), [bilkent/standing.js](../../examples/bilkent/standing.js).
 
 ## The wreck of a ship or a boat: a keel, bare ribs and what is left of her planks
 

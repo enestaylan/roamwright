@@ -27,12 +27,27 @@ import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
 import { DRY, LAND, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT } from './data/dry-ground.js';
-import { BEDS, COMMITTEE_PARK, LAWNS, MARKET_PARK, PARKING, PINE_BEND, POINTS, SPORTS_HALL_PARK, WALLS, WOODS } from './data/map.js';
+import {
+  BEDS,
+  COMMITTEE_PARK,
+  LAWNS,
+  LOWER_PARK,
+  MARKET_PARK,
+  PARKING,
+  PINE_BEND,
+  POINTS,
+  RIDGE_ROWS,
+  SPORTS_HALL_PARK,
+  WALLS,
+  WOODS,
+} from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { RESEARCH } from './data/research.js';
 import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
+import { HILL_COVER, HILL_GRASS, HILL_TRACKS } from './around/east-hill.js';
+import { GARDEN_TRACKS } from './around/market-bank.js';
 import { coveredGround, quarterCover } from './lojmans/cover.js';
 import { PLAYGROUND } from './lojmans/playground.js';
 import { schoolGround, schoolSteps } from './lojmans/school.js';
@@ -66,7 +81,7 @@ import { thingsInPaving } from './things.js';
 import { WALKS } from './walks.js';
 
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
-  STEPPE = { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: 4 }, // brown earth through dry grass, measured in photographs from the boulevard
+  STEPPE = { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: 4, covered: true }, // brown earth through dry grass, measured in photographs from the boulevard
   SLOPE = 2, // which of the map's greens is no lawn but the dry hills to the south-east, set with pines
   KERBSTONE = { width: KERB_WIDTH, surface: 'granite', colour: 0xb7a597, wear: 0.5, seed: KERB_STONES },
   LAWN = { surface: 'grass', colour: 0x586046, wear: 0.45, seed: GRASS_LITTER.leaves },
@@ -159,6 +174,9 @@ const isBy = (line, [x, z], reach) =>
 const CELL = 2, // metres between the points at which the land's height is held
   TILE = 72; // and to a side of the squares it is drawn in: a third fewer draws over the whole campus than with 48
 const fromSquare = line => Math.hypot(line[line.length >> 1][0] + 30, line[line.length >> 1][1] - 60); // metres from the middle of the campus to that of a line
+const LEAF_BED = { grass: 0x606646 };
+// Both grids sample the same soil where a slope crosses their common edge.
+const banks = [...quarterCover(), ...HILL_COVER];
 // Inside the bend between 1609 and 1610 the pines stand over pale needles, with only a little rough grass at the verge.
 const grassOfCampus = () =>
   createNaturalCover({
@@ -173,7 +191,9 @@ const grassOfCampus = () =>
       })),
       // The verge is worn to earth under the ash trees behind the uphill stop.
       { x: 5, z: -224, radius: 8, soft: 4, dry: 0.94, damp: 0.02, worn: 0.8 },
-      ...quarterCover(),
+      // A dry, trampled nose at the turn, with straw left on the uphill side (around/44, 94).
+      { x: 228, z: -153, radius: 6, soft: 3, dry: 0.98, damp: 0, worn: 0.73, stony: 0.18, tones: { earth: 0xb39570, straw: 0xc1a476 } },
+      ...banks,
       ...DRY_GROUND.map(({ line, cover }) => ({ points: readMapLine(line), ...cover })),
     ],
     unmown: [
@@ -185,6 +205,8 @@ const grassOfCampus = () =>
           return openParts(line, (x, z) => !isMown(x, z)).map(part => ({ line: part, width: deep, soft: 0.8, tall }));
         }),
       ),
+      { line: readMapLine('225,-161 228,-157 231,-156'), width: 3.7, soft: 1, tall: 0.28 },
+      ...HILL_GRASS,
       ...DRY_GROUND.flatMap(({ unmown }) => (unmown ? [{ ...unmown, line: readMapLine(unmown.line) }] : [])),
     ],
     ways: [
@@ -192,6 +214,8 @@ const grassOfCampus = () =>
         ({ line }) => !line.some(([x, z]) => insidePolygon(GREEN, x, z)),
       ),
       ...GREEN_WAYS,
+      ...GARDEN_TRACKS,
+      ...HILL_TRACKS,
     ],
   });
 
@@ -268,6 +292,7 @@ export function campusGround(plans) {
     open = lakes(bareLand),
     // The road carries its grade across the market bays. The hillside drops away beyond the kerb (north/23, 26).
     marketRoad = roads.filter(({ line }) => isBy(flat(line), [203, -390], 3)),
+    lowerRoad = roads.filter(({ line }) => isBy(flat(line), [239, -150.5], 3)),
     tennis = courtGround(bareLand),
     slope = slopeGround(bareLand),
     school = schoolGround(bareLand),
@@ -281,6 +306,7 @@ export function campusGround(plans) {
     })),
     fixed = [
       { points: readMapLine(MARKET_PARK), y: roadHeights(marketRoad, 50), first: true, flat: 1.6, blend: 8, bank: 2 },
+      { points: readMapLine(LOWER_PARK), y: roadHeights(lowerRoad, 55), first: true, flat: 1, blend: 9, bank: 2 },
       ...LEVELS.filter(level => !level.firm).map(({ name, ...level }) => ({ blend: 3, ...level })),
       ...staffGrades(),
       ...greenLevels(),
@@ -337,6 +363,8 @@ export function campusGround(plans) {
       [COMMITTEE_PARK, 0xa6aaa7],
       [MARKET_PARK, 0xbdb6aa],
       [SPORTS_HALL_PARK, PALE_ASPHALT],
+      [LOWER_PARK, 0xc5c0b6],
+      ...Array.from(RIDGE_ROWS.keys(), line => [line, PALE_ASPHALT]),
     ]),
     avenue = ROUND_ROADS.filter(road => road.isAvenue),
     boulevard = { ...ASPHALT, wear: 0.36, colour: 0xa2a4a3, seed: 0, edge: false },
@@ -374,7 +402,7 @@ export function campusGround(plans) {
       ...WOODS.map(line => ({
         points: readMapLine(line),
         surface: 'grass',
-        colour: 0x606646,
+        colour: LEAF_BED.grass,
         wear: 0.55,
         ...(line === PINE_BEND ? { seed: GRASS_LITTER.needles, covered: true } : { seed: GRASS_LITTER.leaves }),
       })),
@@ -432,7 +460,7 @@ export function campusGround(plans) {
       later: 900,
       cell: 16,
       fine: 4,
-      base: { ...STEPPE, covered: true },
+      base: STEPPE,
       areas: countryAreas(),
       ways: [
         { ...ODEON_LAND, points: insetPolygon(FOOTPRINT, -9) ?? FOOTPRINT },
@@ -459,7 +487,18 @@ export function campusGround(plans) {
         ...{ country: 'steppe', seed: 7, held: 6, tones: { straw: 0x979064, grass: 0x86855a } },
         areas: [
           ...countryCover(),
-          ...[...farWoods(), ...WOODS.map(readMapLine).filter(line => line.some(isBeyond))].map(woodCover),
+          ...farWoods().map(woodCover),
+          ...WOODS.map(readMapLine)
+            .filter(line => line.some(isBeyond))
+            .map(points => ({
+              points,
+              soft: 12,
+              dry: 0.23,
+              damp: 0.12,
+              worn: 0.3,
+              tones: LEAF_BED,
+            })),
+          ...banks.filter(({ points, soft }) => points.some(([x, z]) => x + soft >= LAND.x1 || z - soft <= LAND.z0)),
           ...estateCover(),
         ],
       }),

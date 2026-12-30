@@ -28,3 +28,45 @@ test('its open stretch is open, and it climbs with the ground', () => {
   const highest = [0, 11].map(from => Math.max(...y.filter((_, i) => x[i] >= from - 0.1 && x[i] <= from + 1.1)));
   assert.ok(Math.abs(highest[1] - highest[0] - 1.1) < 0.15, highest.join(' '));
 });
+
+test('ringed points sit above linked circles and the plinth closes at gates only between road sections', () => {
+  const form = { ...IRON_FENCES.park, heads: 'ringedPoints', post: 2, bar: 0.2, heightAt: x => x / 10 },
+    fence = built({
+      ...form,
+      line: [
+        [0, 0],
+        [2, 0],
+        [6, 0],
+      ],
+      open: [[2, 4]],
+    }),
+    top = form.high + form.wall.high,
+    at = (x, y) => fence.x.some((v, i) => Math.abs(v - x) < 1e-5 && Math.abs(fence.y[i] - y) < 1e-5);
+  assert.ok(at(0.2, top + 0.02 + 0.13));
+  assert.ok(at(0.3, top + 0.03 - 0.024));
+  assert.ok(at(0.3, top + 0.03 - 0.024 - 2 * 0.092));
+  const joined = built({
+    ...form,
+    line: [
+      [0, 0],
+      [2, 0],
+      [4, 0],
+    ],
+    joinedStart: true,
+    joinedEnd: true,
+  });
+  assert.equal(
+    joined.count,
+    built({
+      ...form,
+      line: [
+        [0, 0],
+        [4, 0],
+      ],
+      joinedStart: true,
+      joinedEnd: true,
+    }).count,
+  );
+  const caps = shape => shape.x.filter((x, i) => Math.abs(shape.z[i]) > 0.15 && Number.isInteger(x)).length;
+  assert.equal(caps(fence) - caps(joined), 4 * 4);
+});
