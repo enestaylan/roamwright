@@ -38,11 +38,11 @@ const BAND = 0.025, // metres of height looked at together
   LEVEL = 0.98, // how straight up a top must face for a thing to stand on it
   ARMS_LENGTH = 0.2; // metres of a top's shorter side: on what is smaller nobody lays an arm
 
-// What of a thing bars the way, where its kind names the joints that tell it (`barsBy`): each as wide, deep and high as its joint says.
+// What of a thing bars the way, where its kind names the joints that tell it (`barsBy`): each as wide, deep and high as its joint says. A lintel or roof keeps its clearance under it.
 const barriersOf = (joints, names) =>
   names.flatMap(name => {
     const [part, joint] = name.split('.');
-    return [joints[part]].flat().flatMap(each => each[joint] ?? []);
+    return [joints[part]].flat().flatMap(each => each?.[joint] ?? []);
   });
 
 const corner = new Vector3(),
@@ -225,7 +225,16 @@ export function furnish(room, name, { x = 0, y = 0, z = 0, yaw = 0, on, bars, ho
       for (const each of barriersOf(joints, [barsBy].flat())) {
         const { x: px, z: pz } = corner.setFromMatrixPosition(each.at),
           [, , , , , , , , ax, , az] = each.at.elements;
-        room.solid.push({ x: px, z: pz, hx: each.wide / 2, hz: each.deep / 2, rot: Math.atan2(ax, az), top: foot + each.high });
+        const bottom = foot + (each.under ?? 0);
+        room.solid.push({
+          x: px,
+          z: pz,
+          hx: each.wide / 2,
+          hz: each.deep / 2,
+          rot: Math.atan2(ax, az),
+          ...(each.under && { foot: bottom }),
+          top: bottom + each.high,
+        });
       }
     } else {
       const top = foot + high.y;

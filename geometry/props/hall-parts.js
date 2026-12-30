@@ -61,6 +61,7 @@ export const piercedWall = definePart(
     across: [3, 1, 80], // openings in a tier
     tiers: [[{ foot: 0, high: 3 }]],
     head: ['round'], // or 'pointed', 'bowed', 'flat'
+    top: ['flat'], // the wall's own top over all its breadth, one of the same: 'round' makes a gable or a vault of it, `high` at its crown
     ribs: [0, 0, 5, 'm'], // from one level rib on its face to the next, 0 for a plain one
     rib: [0.012, 0.001, 0.3, 'm'], // how far those stand out
     bars: [null], // glazes the openings: `[columns, rows]` of panes
@@ -71,9 +72,13 @@ export const piercedWall = definePart(
     glass: [GLASS],
   },
   (into, own) => {
-    const { wide, high, thick, across, tiers, head, ribs, rib, bars, bar, of, color, frame, glass, detail } = own,
+    const { wide, high, thick, across, tiers, head, top, ribs, rib, bars, bar, of, color, frame, glass, detail } = own,
       [x, z, bay] = [wide / 2, thick / 2, wide / across],
       pieces = ARC[detail],
+      crest = HEADS[top],
+      bend = top === 'flat' ? 0 : Math.min(x, high), // metres of its height the top's curve takes
+      crestAt = at => high - bend * (1 - crest(Math.max(-1, Math.min(1, at / x)))),
+      crestCuts = bend ? Array.from({ length: pieces * 2 + 1 }, (_, i) => -x * Math.cos((i / (pieces * 2)) * Math.PI)) : [],
       holes = tiers.flatMap(
         ({ foot, high: tall, wide: broad = bay * 0.66, head: shape = head, rise = shape === 'flat' ? 0 : broad / 2 }) => {
           const curve = HEADS[shape];
@@ -86,8 +91,9 @@ export const piercedWall = definePart(
         },
       ),
       // where the face is cut from its foot to its top: at each opening's sides, and between them along its head
-      cuts = [...new Set([-x, x, ...holes.flatMap(({ middle, half, flat }) => Array.from({ length: (flat ? 1 : pieces) + 1 }, (_, i, many = flat ? 1 : pieces) => middle - half * Math.cos((i / many) * Math.PI)))].map(at => +at.toFixed(5)))].sort((a, b) => a - b), // prettier-ignore
+      cuts = [...new Set([-x, x, ...crestCuts, ...holes.flatMap(({ middle, half, flat }) => Array.from({ length: (flat ? 1 : pieces) + 1 }, (_, i, many = flat ? 1 : pieces) => middle - half * Math.cos((i / many) * Math.PI)))].map(at => +at.toFixed(5)))].sort((a, b) => a - b), // prettier-ignore
       openAt = (from, to) => holes.filter(({ middle, half }) => Math.abs((from + to) / 2 - middle) < half).sort((a, b) => a.foot - b.foot);
+    if (!crest) throw new Error(`piercedWall has no top "${top}". It is one of ${Object.keys(HEADS).join(', ')}.`);
     within(into, of, own, builder => {
       const corners = [],
         triangles = [],
@@ -95,12 +101,14 @@ export const piercedWall = definePart(
       for (let i = 0; i + 1 < cuts.length; i++) {
         const [left, right] = [cuts[i], cuts[i + 1]];
         let [lowA, lowB] = [0, 0];
-        for (const { foot, topAt } of [...openAt(left, right), { foot: high, topAt: () => high }]) {
-          if (foot - Math.min(lowA, lowB) > 1e-4) {
-            put([[left, lowA, z], [right, lowB, z], [right, foot, z], [left, foot, z]], [0, 0, 1]); // prettier-ignore
-            put([[right, lowB, -z], [left, lowA, -z], [left, foot, -z], [right, foot, -z]], [0, 0, -1]); // prettier-ignore
+        for (const hole of [...openAt(left, right), null]) {
+          const [footA, footB] = hole ? [hole.foot, hole.foot] : [crestAt(left), crestAt(right)];
+          if (Math.max(footA - lowA, footB - lowB) > 1e-4) {
+            put([[left, lowA, z], [right, lowB, z], [right, footB, z], [left, footA, z]], [0, 0, 1]); // prettier-ignore
+            put([[right, lowB, -z], [left, lowA, -z], [left, footA, -z], [right, footB, -z]], [0, 0, -1]); // prettier-ignore
           }
-          if (foot === high) break;
+          if (!hole) break;
+          const { foot, topAt } = hole;
           if (foot > 0) put([[left, foot, z], [right, foot, z], [right, foot, -z], [left, foot, -z]], [0, 1, 0], 1.02); // prettier-ignore
           [lowA, lowB] = [topAt(left), topAt(right)];
           const [atA, atB] = [underAt(left, topAt), underAt(right, topAt)];
@@ -114,10 +122,15 @@ export const piercedWall = definePart(
             points = [[at, foot, -s * z], [at, foot, s * z], [at, crown, s * z], [at, crown, -s * z]]; // prettier-ignore
           put(points, [-s, 0, 0], 0.97);
         }
-      for (const s of [-1, 1]) put([[s * x, 0, s * z], [s * x, 0, -s * z], [s * x, high, -s * z], [s * x, high, s * z]], [s, 0, 0]); // prettier-ignore
-      put([[-x, high, z], [x, high, z], [x, high, -z], [-x, high, -z]], [0, 1, 0]); // prettier-ignore
+      if (high - bend > 1e-4) for (const s of [-1, 1]) put([[s * x, 0, s * z], [s * x, 0, -s * z], [s * x, high - bend, -s * z], [s * x, high - bend, s * z]], [s, 0, 0]); // prettier-ignore
+      const over = bend ? crestCuts : [-x, x];
+      for (let i = 0; i + 1 < over.length; i++) {
+        const [left, right] = [over[i], over[i + 1]],
+          [atA, atB] = [left, right].map(at => (bend ? underAt(at, crestAt).map(part => -part) : [0, 1, 0]));
+        put([[left, crestAt(left), z], [right, crestAt(right), z], [right, crestAt(right), -z], [left, crestAt(left), -z]], [atA, atB, atB, atA]); // prettier-ignore
+      }
       if (ribs && !detail)
-        for (let y = ribs; y < high - 0.02; y += ribs) {
+        for (let y = ribs; y < high - bend - 0.02; y += ribs) {
           const spare = holes.filter(({ foot, crown }) => y > foot && y < crown).map(({ middle, half, topAt }) => [middle, sideAt(y, middle, half, topAt)]).sort((a, b) => a[0] - b[0]); // prettier-ignore
           let from = -x;
           for (const [until, next] of [...spare.map(([middle, half]) => [middle - half, middle + half]), [x, x]]) {
@@ -255,7 +268,7 @@ export const barrelSkylight = definePart(
           casing([-x, kerb, s * z - rib * 0.3], [x, kerb + rib * 0.6, s * z + rib * 0.3]);
           for (let i = 1; i < bars && detail < 2; i++) {
             const [px, py] = place(i / bars);
-            casing([px - rib * 0.2, kerb, s * z - rib * 0.2], [px + rib * 0.2, py - rib * 0.4, s * z + rib * 0.2]);
+            casing([px - rib * 0.2, kerb + rib * 0.3, s * z - rib * 0.2], [px + rib * 0.2, py - rib * 0.4, s * z + rib * 0.2]);
           }
         }
     });

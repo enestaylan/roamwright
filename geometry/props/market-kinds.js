@@ -104,6 +104,8 @@ export const MARKET = {
     recipe: { case: { part: coolWall }, goods: { part: shelfGoods, on: 'case.boards', ...upright }, kerb: kerbOn('case.front') },
   },
   coolChest: {
+    // a kerb before each of its sides, since it is chosen from both
+    takesRoom: ({ wide = 2.4, deep = 1, high = 0.88 }) => ({ wide, deep: deep + 2 * GUARDED + 0.02, high }),
     title: 'Freezer chest',
     stands: [
       { side: 'front', does: CHOOSES },
@@ -252,7 +254,14 @@ export const MARKET = {
     bars: false,
     recipe: { band: { part: wallBand }, words: words('band.name', { high: 0.28, fit: 5, stroke: 0.17, out: 0.02, color: 0x24493a }) },
   },
-  crossSign: { title: "Chemist's lit cross", hangs: true, bars: false, recipe: { sign: { part: crossSign } } },
+  crossSign: {
+    // a cross standing out from the wall on an arm, as tall as it is long
+    takesRoom: ({ wide = 0.8, out = 0.12, thick = 0.14 }) => ({ wide: thick, deep: out + wide, high: wide, back: 0 }),
+    title: "Chemist's lit cross",
+    hangs: true,
+    bars: false,
+    recipe: { sign: { part: crossSign } },
+  },
   bankMachine: {
     title: "Bank's machine",
     stands: [{ side: 'front', does: { pick: 5, rest: 1 } }],
@@ -272,7 +281,13 @@ export const MARKET = {
       name: words('machine.head', { text: 'TICKETS', high: 0.1, fit: 0.56, of: 'glow', color: 0x1a1a1a }),
     },
   },
-  kerb: { title: 'Kerb with a bumper', bars: false, recipe: { kerb: { part: footKerb } } },
+  kerb: {
+    // along a face, standing out of it as far as its bumper does (2.5 m where no face says)
+    takesRoom: ({ wide = 2.5, out = GUARDED, up = 0.26, bumper = 0.07 }) => ({ wide, deep: out, high: up + bumper / 2, back: 0 }),
+    title: 'Kerb with a bumper',
+    bars: false,
+    recipe: { kerb: { part: footKerb } },
+  },
   shopFront: {
     title: 'Front of a shop',
     takesRoom: ({ wide = 6, deep = 0.14, high = 4 }) => ({ wide, deep, high }),

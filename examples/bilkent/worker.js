@@ -43,11 +43,11 @@ attachWorker({
       ...todayJobs(),
       ...vehicleJobs(),
       ...cityHouseJobs(),
-      ...estateJobs(),
       ...streetTreeJobs({ bake: bakeTreeImpostorRow }),
       ...closedJobs(() => closedPlans(Object.keys(BUILDINGS))),
       ...farCountryJobs(aroundCampus),
       ...landJobs(ground, land => ({
+        ...estateJobs(land),
         'campus standing': () => standingOn({ surfaceAt: land().surfaceAt, groundAt: land().heightAt }, ground().roads),
       })),
       ...statueJobs({ founder }),

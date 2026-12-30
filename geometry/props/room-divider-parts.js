@@ -6,6 +6,7 @@
  * import { GeometryBuilder } from 'roamwright';
  * import { lowWall } from 'roamwright/geometry/props/room-divider-parts.js';
  *
+ * lowWall(new GeometryBuilder(), { wide: 2.4, high: 0.45, stations: 3, wing: 0.46, power: true }); // study carrels
  * lowWall(new GeometryBuilder(), { wide: 4, high: 1.05, screen: 0.5 });
  * lowWall(new GeometryBuilder(), { wide: 3, deep: 0.55, trough: 0.3 }); // a planted divider
  * lowWall(new GeometryBuilder(), { wide: 8, high: 0.6, of: 'stone', kick: 0, coping: 0, ease: 0.025 }); // cast in one piece
@@ -17,11 +18,42 @@
  */
 import { definePart } from '../builder/assemble.js';
 import { FACES, OVER, UNDER, joinersBench, standAt, within } from './craft.js';
+import { wireDuct } from './service-parts.js';
 import { metalBench, STEEL } from './sheet-metal.js';
 
 const EARTH = 0x3a2c20;
 
-/** The wall. Joints: `top`, and with `trough` the `soil` in it. */
+// Each side of a shared work surface has its own outlets. The fins stop short of the writing edge.
+function dividePlaces(into, own, top) {
+  const { stations, wing, power, glass, wide, deep, kick, fits, detail, bone } = own,
+    pitch = wide / stations,
+    reach = Math.min(wing, fits?.deep ? (fits.deep - deep) / 2 : wing),
+    height = top - kick,
+    places = [];
+  if (!Number.isInteger(stations) || pitch < 0.3 || height < 0.1 || reach < 0)
+    throw new RangeError('Each station needs 30 cm along the wall, 10 cm above the kick and room on both sides');
+  for (const side of [-1, 1]) {
+    const turn = side === 1 ? 0 : Math.PI;
+    for (let i = 0; i < stations; i++) {
+      const x = (i + 0.5) * pitch - wide / 2,
+        joint = standAt(own, [x, kick, (side * deep) / 2], pitch, reach, { turn, high: height });
+      places.push(joint);
+      if (power) wireDuct(into, { at: joint.at, bone, detail, wide: 0.19, high: 0.075, thick: 0.024, from: height * 0.65 - 0.04 });
+    }
+  }
+  if (reach && stations > 1)
+    within(into, 'polished', own, builder => {
+      const { casing } = metalBench(builder, own, glass);
+      for (let i = 1; i < stations; i++) {
+        const x = i * pitch - wide / 2;
+        for (const z of [-deep / 2 - reach, deep / 2])
+          casing([x - 0.006, kick, z], [x + 0.006, kick + height * 0.82, z + reach], { ease: 0.002, against: UNDER });
+      }
+    });
+  return places;
+}
+
+/** The wall. Joints: `top`, with `trough` the `soil` in it, and with `stations` the `places` along its two faces. */
 export const lowWall = definePart(
   'lowWall',
   {
@@ -35,6 +67,9 @@ export const lowWall = definePart(
     trough: [0, 0, 1, 'm'], // how deep the earth in it goes; 0 for a wall that is solid
     screen: [0, 0, 2, 'm'], // how high a screen of glass stands on it
     every: [1.2, 0.2, 6, 'm'], // from one joint of coping and glass to the next, at most
+    stations: [0, 0, 100], // places per face, zero for a plain partition
+    wing: [0, 0, 2, 'm'], // projection of privacy fins between places, limited by the supporting top
+    power: [false], // sockets at each place
     of: ['cloth'], // plaster and paint; 'stone', 'wood', 'polished'
     color: [0xe4dfd2],
     foot: [0x55524d], // the colour of its strip
@@ -103,6 +138,7 @@ export const lowWall = definePart(
     }
     return {
       top: standAt(own, [0, high, 0], wide, deep),
+      ...(own.stations && { places: dividePlaces(into, own, top) }),
       ...(rim && { soil: standAt(own, [0, top - 0.03, 0], wide - rim * 2, deep - rim * 2) }),
     };
   },

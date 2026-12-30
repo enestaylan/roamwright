@@ -6,11 +6,26 @@ import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
+import { nearestOnLine, placesAlong } from '../math/plane/along-line.js';
+import { PARK_WIRE } from '../examples/bilkent/around/boulevard.js';
+import { MEDIAN_TREES } from '../examples/bilkent/center/median.js';
+import { avenueLamps } from '../examples/bilkent/center/roadside.js';
+import { ROUND_ROADS } from '../examples/bilkent/outskirts.js';
+import { officeRailings } from '../examples/bilkent/around/dogramaci.js';
+import { buildRockOutcrop } from '../geometry/towns/rock-outcrop.js';
+import { DISHES, LEDGES, VALLEY_TRACK, WEST_CUT } from '../examples/bilkent/around/west-bank.js';
+import { DRY_DITCH } from '../examples/bilkent/around/eastern-verge.js';
+import { HILL_TRACKS } from '../examples/bilkent/around/east-hill.js';
+import { CLEARING, LOWER_WALL } from '../examples/bilkent/around/lower-bank.js';
+import { GARDEN_TRACKS } from '../examples/bilkent/around/market-bank.js';
+
 import marmara, { around as canteen } from '../examples/bilkent/buildings/marmara.js';
 import { plans } from '../examples/bilkent/buildings.js';
+import { estateJobs } from '../examples/bilkent/estates/work.js';
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
 import {
   BANKS,
+  BOUGHS,
   BY_EE,
   EAST_BANK,
   DRUM,
@@ -242,4 +257,263 @@ test('bays face three edges of the arts court, with a clear crossing, cars and p
   assert.ok(shrubs.filter(byKerb).length >= 10);
   const posts = ROUNDED.filter(byKerb);
   assert.ok(posts.length >= 2 && posts.every(({ x, z }) => land.surfaceAt(x, z) === 'grass'));
+});
+
+test('the market bank has a shaded upper edge and dry planted rows with clear tracks from the yard', () => {
+  const above = ({ x, z }) => x > 214 && x < 238 && z > -356 && z < -270,
+    below = ({ x, z }) => x > 288 && x < 311 && z > -308 && z < -261;
+  assert.ok(stems.filter(above).length > 40 && shrubs.filter(above).length > 40);
+  assert.ok(stems.filter(below).length > 17 && shrubs.filter(below).length > 8);
+  assert.ok(ground.cover.at(226, -324, [])[0] < 0.4 && ground.cover.at(308, -302, [])[0] > 0.7);
+  assert.ok(land.heightAt(226, -324) > land.heightAt(308, -302) + 10);
+  const near = [...stems, ...shrubs].filter(({ x, z }) => x > 242 && x < 300 && z > -360 && z < -270);
+  for (const { line, width } of GARDEN_TRACKS) {
+    for (const [x, z] of line) assert.ok(ground.cover.at(x, z, [])[3] > 0.8, `unworn at ${x},${z}`);
+    for (const { x, z } of near) assert.ok(lineDistance(line, x, z) > width / 2 + 0.45, `blocked at ${x},${z}`);
+  }
+});
+
+test('the dry ditch stays open above the road and the falling verge shelters the parking bays', () => {
+  const bed = DRY_DITCH.line.map(([x, , z]) => [x, z]),
+    verge = ({ x, z }) => x > 222 && x < 241 && z > -193 && z < -162;
+  let previous = -Infinity;
+  for (const [x, z] of bed) {
+    const y = land.heightAt(x, z),
+      [dry, , stony] = ground.cover.at(x, z, []);
+    assert.ok(isOpen(x, z) && dry > 0.85 && stony > 0.45);
+    assert.ok(y > previous && y + 0.2 < Math.min(land.heightAt(x - 4, z), land.heightAt(x + 4, z)), `ditch at ${x},${z}`);
+    previous = y;
+  }
+  for (const { x, z } of [...stems, ...shrubs]) {
+    if (x > 305 && x < 357 && z > -351 && z < -212) assert.ok(lineDistance(bed, x, z) > DRY_DITCH.width / 2);
+  }
+  const treesHere = stems.filter(verge),
+    brush = shrubs.filter(verge);
+  assert.ok(treesHere.length >= 12 && brush.length >= 40);
+  assert.ok([...treesHere, ...brush].every(({ x, z }) => isOpen(x, z)));
+  assert.ok(ground.cover.at(225, -178, [])[0] > 0.85 && ground.cover.unmownAt(225, -178) > 0.4);
+});
+
+test('the eastern hill has planted shoulders and rough grass beside two clear paths to the car park', () => {
+  const north = stems.filter(({ x, z }) => Math.hypot(x - 376, z - 76) < 18),
+    south = stems.filter(({ x, z }) => Math.hypot(x - 340, z - 275) < 32),
+    hollow = shrubs.filter(({ x, z }) => Math.hypot(x - 313, z - 215) < 30);
+  assert.ok(north.length >= 20 && south.length >= 25);
+  assert.ok(['thistle', 'bunchGrass', 'bush'].every(kind => hollow.some(({ name }) => name === kind)));
+  const [dry, , stony] = ground.cover.at(358, 199, []);
+  assert.ok(dry > 0.85 && stony > 0.2 && ground.cover.unmownAt(266, 317) > 0.4);
+  assert.ok(ground.cover.at(231, 115, [])[0] < 0.3); // still lawn across the bend
+  const near = [...stems, ...shrubs].filter(({ x, z }) => x > 222 && x < 372 && z > 45 && z < 335);
+  assert.equal(land.surfaceAt(...HILL_TRACKS[0].line[0]), 'setts');
+  for (const { line, width } of HILL_TRACKS) {
+    assert.equal(land.surfaceAt(...line.at(-1)), 'asphalt');
+    for (const [x, z] of line.slice(1, -1)) {
+      assert.equal(land.surfaceAt(x, z), 'grass');
+      assert.ok(ground.cover.at(x, z, [])[3] > 0.8);
+    }
+    for (const { x, z } of near) assert.ok(lineDistance(line, x, z) > width / 2 + 0.45, `blocked at ${x},${z}`);
+  }
+});
+
+test('the market bank, wood and dry shoulder continue across the eastern edge of the fine ground', () => {
+  const edge = ground.rect.x1;
+  for (const z of [-704, -640, -416, -384, -256, -192, -128, 80, 144, 256, 352, 416]) {
+    const colours = [ground, ground.round].map(({ cover }, i) => {
+      const area = land.laidAt(edge + (i ? 0.01 : -0.01), z);
+      assert.equal(area.surface, 'grass');
+      if (area.covered) return cover.colorAt(edge, z, []);
+      return [area.colour >> 16, (area.colour >> 8) & 255, area.colour & 255];
+    });
+    const [inside, outside] = colours;
+    assert.ok(
+      inside.every((channel, i) => Math.abs(channel - outside[i]) <= 4),
+      `at ${z} m: ${inside} to ${outside}`,
+    );
+    assert.ok(Math.abs(ground.cover.at(edge, z, [])[3] - ground.round.cover.at(edge, z, [])[3]) < 0.04);
+  }
+  // Two metres from the middle of the fork the grass is holding, even where the ground changes slope.
+  for (const x of [324, 328]) assert.ok(ground.cover.at(x, 197, [])[3] < 0.45);
+});
+
+test('the gate woods screen both sides of the boulevard and the wire follows the hedge clear of both entrances', () => {
+  const woods = stems.map((tree, i) => ({ ...tree, kind: FORMS[Math.floor(trees[i * 5 + 4] * FORMS.length)].name }));
+  woods.push(...estateJobs(() => land)['estate trees']());
+  const hedge = shrubs.filter(({ name, x, z }) => name === 'hedge' && lineDistance(PARK_WIRE.line, x, z) < 1.5);
+  assert.ok(PARK_WIRE.line.at(-1)[0] - PARK_WIRE.line[0][0] >= 95);
+  for (const { x, z } of placesAlong(PARK_WIRE.line, 0.25)) {
+    assert.ok(isSoil(land.surfaceAt(x, z)), 'fence on paving at ' + [x, z]);
+    assert.ok(
+      hedge.some(p => Math.hypot(x - p.x, z - p.z) < 3),
+      'gap in hedge at ' + [x, z],
+    );
+  }
+  for (const leg of ['out', 'back']) {
+    const { line } = ROUND_ROADS.find(road => road.leg === leg);
+    const kinds = new Set(),
+      counts = [0, 0, 0, 0, 0];
+    for (const [i, { x, z, size, kind }] of woods.entries()) {
+      if (x < 490 || x > 740 || z > -1290) continue;
+      const { x: east, z: north, aside } = nearestOnLine(line, x, z);
+      const offset = (x - east) * aside[0] + (z - north) * aside[1];
+      assert.ok(lineDistance(PARK_WIRE.line, x, z) > 0.5);
+      if (offset < 4 || offset > 24 || east < 510 || east >= 732) continue;
+      assert.ok(isSoil(land.surfaceAt(x, z)), kind + ' on paving at ' + [x, z]);
+      if (i < stems.length && leg === 'out' && offset < 10) assert.ok(['blackPine', 'locust'].includes(kind));
+      // Only the low crowns need to clear the outer edge of the walk. The tall pines shade it.
+      if (['cedar', 'greenCedar', 'spruce', 'blueSpruce'].includes(kind)) {
+        const reach = kind === 'spruce' ? 3.5 : BOUGHS[kind];
+        assert.ok(offset - reach * size * 1.08 >= 5.5, kind + ' over the walk at ' + [x, z]);
+      }
+      if (i >= stems.length || east >= 710) continue; // The avenue must still screen the view before the estates load.
+      counts[Math.floor((east - 510) / 40)]++;
+      kinds.add(kind);
+    }
+    for (const kind of ['blackPine', 'locust', 'spruce']) assert.ok(kinds.has(kind), leg + ' lacks ' + kind);
+    assert.ok(
+      counts.every(count => count >= 12),
+      leg + ' trees per 40 m: ' + counts,
+    );
+  }
+});
+
+test('the office railings follow the sloping east boulevard behind the walk, with the pines on the inside', () => {
+  const { walls, solids } = officeRailings(land),
+    { line } = ROUND_ROADS.find(road => road.leg === 'south'),
+    wood = stems.filter(({ x, z }) => x > 1160 && x < 1250 && z > -1290 && z < -875);
+  assert.ok(walls.every(({ near, far }) => near.position.length > far.position.length && far.position.length > 0));
+  let length = 0;
+  for (const { points, y1 } of solids) {
+    const [[a, b], [c, d], [e, f], [g, h]] = points,
+      x0 = (a + g) / 2,
+      z0 = (b + h) / 2,
+      x1 = (c + e) / 2,
+      z1 = (d + f) / 2,
+      start = land.heightAt(x0, z0),
+      end = land.heightAt(x1, z1);
+    assert.ok(Math.abs(y1 - Math.max(start, end) - 2.07) < 0.001);
+    length += Math.hypot(x1 - x0, z1 - z0);
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const x = x0 + (x1 - x0) * t,
+        z = z0 + (z1 - z0) * t;
+      assert.ok(isSoil(land.surfaceAt(x, z)), 'a drive or walk is blocked at ' + [x, z]);
+      assert.ok(nearestOnLine(line, x, z).away > 5);
+      assert.ok(Math.abs(land.heightAt(x, z) - (start + (end - start) * t)) < 0.15);
+      assert.ok(
+        wood.every(tree => Math.hypot(x - tree.x, z - tree.z) > 0.55),
+        'trunk in railings at ' + [x, z],
+      );
+    }
+  }
+  assert.ok(length > 352 && length < 373, length);
+  assert.ok(wood.filter(({ z }) => z < -1200).length >= 90);
+  assert.ok(wood.filter(({ z }) => z > -1165 && z < -1115).length >= 30);
+  assert.ok(!wood.some(({ x, z }) => z > -1095 && z < -950 && nearestOnLine(line, x, z).away < 12));
+});
+
+test('the wire and ivy beside the western walk leave both drives open and keep clear of the old pines', () => {
+  const { line } = ROUND_ROADS.find(road => road.leg === 'south'),
+    alongWalk = (x, z) => x > 1210 && x < 1400 && z > -855 && z < -65,
+    { meshes, solids } = estateJobs(() => land)['estate walls'](),
+    wire = meshes.panels.filter(({ foot: [[x, , z]] }) => alongWalk(x, z)),
+    barriers = solids.filter(({ points: [[x, z]] }) => alongWalk(x, z)),
+    wood = stems.filter(({ x, z }) => alongWalk(x, z)),
+    hedge = shrubs.filter(({ name, x, z }) => name === 'hedge' && alongWalk(x, z));
+  assert.ok(meshes.posts.position.length > 0);
+  assert.ok(wood.filter(({ z }) => z < -695).length > 130);
+  assert.ok(wood.filter(({ z }) => z > -580 && z < -350).length > 140);
+  let length = 0;
+  for (const {
+    foot: [[a, start, b], [c, end, d]],
+  } of wire) {
+    length += Math.hypot(c - a, d - b);
+    const midX = (a + c) / 2,
+      midZ = (b + d) / 2;
+    assert.ok(barriers.some(({ points, y1 }) => insidePolygon(points, midX, midZ) && Math.abs(y1 - Math.max(start, end) - 1.75) < 0.001));
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const x = a + (c - a) * t,
+        z = b + (d - b) * t;
+      assert.ok(z < -685 || z > -590, 'wire across a drive');
+      assert.ok(isSoil(land.surfaceAt(x, z)) && nearestOnLine(line, x, z).away > 4.88);
+      assert.ok(Math.abs(start + (end - start) * t - land.heightAt(x, z) - 0.05) < 0.06);
+      assert.ok(
+        wood.every(p => Math.hypot(x - p.x, z - p.z) > 0.53),
+        'trunk through wire at ' + [x, z],
+      );
+      const covered = hedge.some(p => Math.hypot(x - p.x, z - p.z) < (z < -685 ? 2 : 4) && (z >= -685 || p.size >= 1.6));
+      assert.ok(covered, 'break in ivy at ' + [x, z]);
+    }
+  }
+  assert.ok(length > 680 && length < 690);
+});
+
+test('the poplars and young trees stand in the paved east reservation, clear of lamps and refuges', () => {
+  const lamps = avenueLamps(land.bareAt).filter(post => post.bow);
+  assert.ok(MEDIAN_TREES.filter(({ name, z }) => /poplar/i.test(name) && z > -790 && z < -715).length >= 4);
+  assert.ok(MEDIAN_TREES.filter(({ name, z }) => name === 'ash' && z > -580 && z < -200).length >= 10);
+  for (const { x, z, name, half } of MEDIAN_TREES) {
+    const stem = stems.findIndex(p => Math.hypot(x - p.x, z - p.z) < 0.001),
+      pit = pits.find(p => x === p.x && z === p.z);
+    assert.ok(stem >= 0 && pit, [x, z].join());
+    assert.equal(FORMS[Math.floor(trees[stem * 5 + 4] * FORMS.length)].name, name);
+    assert.ok(blocks.some(p => Math.hypot(x - p.x, z - p.z) < 0.001));
+    assert.ok(lamps.every(p => Math.hypot(x - p.x, z - p.z) > 3));
+    assert.equal(pit.half, half);
+    assert.equal(pit.y, land.heightAt(x, z));
+    const rim = half + 0.07;
+    for (const dx of [-rim, rim])
+      for (const dz of [-rim, rim]) {
+        assert.equal(land.surfaceAt(x + dx, z + dz), 'setts');
+        assert.ok(Math.abs(pit.y + pit.lean[0] * dz - pit.lean[1] * dx - land.heightAt(x + dx, z + dz)) < 0.01, [x, z].join());
+      }
+  }
+});
+
+test('the ribbed wall above the return lane stands clear of roots with its step inside the concrete', () => {
+  const {
+    solids: [{ points, y0, y1 }],
+  } = LOWER_WALL.build();
+  assert.ok(![...stems, ...shrubs].some(({ x, z }) => insidePolygon(points, x, z)));
+  const young = stems.filter(({ x, z }) => insidePolygon(CLEARING, x, z));
+  assert.ok(young.length > 30 && young.every(({ size }) => size < 0.8));
+  for (let i = 0; i <= 20; i++) {
+    const at = (a, b) => a.map((n, k) => n + ((b[k] - n) * i) / 20);
+    const back = at(points[0], points[1]),
+      front = at(points[3], points[2]);
+    assert.ok(Math.abs(land.heightAt(...back) - y1) < 0.1);
+    if (i >= 4 && i <= 16) assert.ok(Math.abs(land.heightAt(...front) - y0 - 0.4) < 0.05);
+    assert.ok(isSoil(land.surfaceAt(...front)));
+  }
+});
+
+test('the valley track climbs out of the bays clear of planting and the ledges above it', () => {
+  const { line, width } = VALLEY_TRACK;
+  assert.equal(land.surfaceAt(...line[0]), 'asphalt');
+  assert.ok(insidePolygon(readMapLine(MAYFEST_LAWN), ...line.at(-1)));
+  for (const [i, [x, z]] of line.entries()) {
+    if (i === 0) continue;
+    const [a, b] = line[i - 1],
+      n = Math.ceil(Math.hypot(x - a, z - b));
+    let last = land.heightAt(a, b);
+    for (let k = 1; k <= n; k++) {
+      const u = a + ((x - a) * k) / n,
+        v = b + ((z - b) * k) / n,
+        y = land.heightAt(u, v);
+      assert.ok((Math.abs(y - last) * n) / Math.hypot(x - a, z - b) < 0.32, `steep track at ${u}, ${v}`);
+      if (i > 1) assert.equal(land.surfaceAt(u, v), 'soil');
+      last = y;
+    }
+  }
+  const plants = [...stems, ...shrubs].filter(({ x, z }) => x > 160 && x < 235 && z > -210 && z < 90);
+  assert.ok(plants.every(({ x, z }) => lineDistance(line, x, z) > width / 2 + 0.49));
+  assert.ok(shrubs.filter(({ x, z }) => insidePolygon(WEST_CUT, x, z)).length > 60);
+  for (const post of DISHES) {
+    assert.ok(furnished.some(({ kind, x, z }) => kind === post.kind && Math.hypot(x - post.x, z - post.z) < 0.5));
+    assert.ok(isOpen(post.x, post.z));
+  }
+  const { solids } = buildRockOutcrop({ ...LEDGES, heightAt: land.heightAt });
+  assert.ok(solids.length > 0);
+  for (const { points } of solids) {
+    assert.ok(points.every(([x, z]) => isOpen(x, z) && lineDistance(line, x, z) > width / 2));
+    assert.ok(!plants.some(({ x, z }) => insidePolygon(points, x, z)));
+  }
 });

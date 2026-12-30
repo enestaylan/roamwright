@@ -84,6 +84,7 @@ function sagsIn(from, to, topAt) {
  * @param {number[][]} o.line `[x, z]` points. @param {boolean} o.closed Whether its last point goes on to the first.
  * @param {number} o.width How broad the beam is, into the area.
  * @param {(x: number, z: number) => *} o.beyond What lies at a place outside, or null where nothing is to be laid; asked just past the edge.
+ * @param {(x: number, z: number) => boolean} [o.blocked] Whether a solid obstacle occupies the outer edge, even around a corner.
  * @param {(there: *, x: number, z: number, inX: number, inZ: number) => number[]} o.levels `[low, top]` of the beam at a place of the edge, beside what lies there; `inX`, `inZ` is its other side.
  * @param {(from: number[], to: number[]) => number[]} [o.bends] Where the land under a straight line changes its slope, metres along it: a beam that ended elsewhere would leave the land
  *   standing over it between its two ends.
@@ -91,7 +92,7 @@ function sagsIn(from, to, topAt) {
  *   worked out a part at a time, and its parts together are the whole.
  * @returns {Beam[]}
  */
-export function beamsAlong({ line, closed, width, beyond, levels, bends, first = 0, end = Infinity }) {
+export function beamsAlong({ line, closed, width, beyond, blocked, levels, bends, first = 0, end = Infinity }) {
   const beams = [],
     many = closed ? line.length : line.length - 1,
     wayOf = i => {
@@ -120,8 +121,15 @@ export function beamsAlong({ line, closed, width, beyond, levels, bends, first =
     const at = (along, out) => [a[0] + frame.ax * along + frame.nx * out, a[1] + frame.az * along + frame.nz * out],
       ends = [insetAt(i), insetAt(i + 1)].map(inset => Math.min(inset, length * 0.49));
     const turns = bends?.(a, b) ?? [],
-      asked = (along, off) => beyond(...at(along, off), ...at(along, -off)),
-      beside = along => asked(along, OUTWARD) ?? (Math.min(along, length - along) < NEAR_CORNER ? asked(along, HAIR) : null);
+      beside = along => {
+        const outer = at(along, OUTWARD);
+        // A tighter probe can find the right neighbour round a corner, but must never step past a wall.
+        if (blocked?.(...outer)) return null;
+        return (
+          beyond(...outer, ...at(along, -OUTWARD)) ??
+          (Math.min(along, length - along) < NEAR_CORNER ? beyond(...at(along, HAIR), ...at(along, -HAIR)) : null)
+        );
+      };
     for (const { from, to, there } of stretchesOf(length, beside)) {
       if (there === null || to - from < 0.01) continue;
       const topAt = along => levels(there, ...at(along, 0), ...at(along, -width))[1],

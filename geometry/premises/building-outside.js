@@ -32,7 +32,7 @@ import { buildFront } from './front-faces.js';
 import { buildHallLanternOutside } from './hall-lantern.js';
 import { leanFaces, leanStrip, leansOf } from './leaning-fronts.js';
 import { lay } from './level-faces.js';
-import { EDGE, buildChimneys, pitchRoof } from './pitched-roof.js';
+import { EDGE, buildChimneys, pitchRoof, roofBehind, standsOverRoof } from './pitched-roof.js';
 import { buildLanternOutside } from './roof-lantern.js';
 import { endUnder, seamsOf } from './roof-seams.js';
 import { buildSlopes, raisedWalls, roofHeight } from './sloped-roof.js';
@@ -87,7 +87,7 @@ export function buildOutside(building) {
       own = walls.filter(wall => wall.front === front),
       isTop = front.storeys.includes(last),
       raised = raisedWalls(roof, front),
-      isUnder = ((isPitched || isSloped) && isTop) || raised.length > 0;
+      isUnder = ((isPitched || isSloped) && isTop && !(roof.kind === 'pitched' && standsOverRoof(front))) || raised.length > 0;
     buildFront(faces, front, {
       fronts,
       foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
@@ -110,6 +110,9 @@ export function buildOutside(building) {
     for (const hole of front.holes.flatMap(each => each.inner?.map(inner => ({ ...inner, sunk: inner.sunk + each.deep })) ?? each)) {
       const { u0, u1, v0, v1, storey, sunk = 0.18, room } = hole,
         isDoor = hole.kind !== 'window', // nor has a gallery that is open to a court any glass
+        // Until the room supplies the rest of the reveal, its painted face must meet the outside jambs.
+        // A gallery has half a wall of them, an open passage none. A leaf needs the space behind it.
+        back = hole.kind === 'way' ? front.words.thick / 2 : hole.door?.kind === 'open' ? 0 : front.words.thick,
         wide = Math.max(u1 - u0, FAR_ROOM),
         floor = front.levels[storey],
         high = Math.max(2.4, Math.min(25, Math.max(front.levels[storey + 1], v1) - floor)),
@@ -117,7 +120,7 @@ export function buildOutside(building) {
         behind = own.filter(
           wall => wall.u0 < u1 - 0.05 && wall.u0 + wall.length > u0 + 0.05 && wall.y < v1 - 0.05 && wall.y + wall.height > v0 + 0.05,
         );
-      addPane(painted, [u0, u1], [v0, v1], isDoor ? -front.words.thick : -sunk, {
+      addPane(painted, [u0, u1], [v0, v1], isDoor ? -back : -sunk, {
         ...{
           kind: ROOM[
             isDoor
@@ -188,11 +191,12 @@ export function buildOutside(building) {
     const top = storey.y + storey.height,
       below = storeys[i - 1],
       lights = roofLightsOver(storey);
-    const pitches = i === last && isPitched ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
+    const isCovered = i === last && roof.kind === 'pitched' ? roofBehind(fronts.filter(front => front.storeys.includes(last))) : null,
+      pitches = i === last && isPitched ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
     if (pitches.length && roof.kind === 'gabled') {
       gabledRoof(faces, cleanOutline(storey.outline), { top, roof: { ...roof, gable: { ...fronts[0].words.wall, ...roof.gable } } });
       faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
-    } else for (const piece of pitches) pitchRoof(faces, piece, { top, roof, within: storey.outline });
+    } else for (const piece of pitches) pitchRoof(faces, piece, { top, roof, within: storey.outline, isCovered });
     if (pitches.length && roof.chimneys && roof.kind === 'pitched') buildChimneys(faces, { top, roof, pieces: pitches });
     // flat felt over the rest, but where a room says its ceiling is open
     use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });

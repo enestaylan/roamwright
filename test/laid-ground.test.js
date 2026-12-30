@@ -408,6 +408,35 @@ test('a shared edge between the two halves of a road belongs to the road through
   }
 });
 
+test('a house cuts the ground under its floor across the boundary and on both passes over the country', () => {
+  const country = layCountry({
+      size: 32,
+      cell: 2,
+      holes: [
+        { points: square(16, 3, 4), y: -1, open: true },
+        { points: square(-38, 4, 5), y: -2, open: true },
+      ],
+      round: { size: 96, cell: 8, later: 0, ways: [{ points: square(22, 3, 6), surface: 'flags', colour: 0xaaaaaa }] },
+    }),
+    down = new Vector3(0, -1, 0);
+  assert.ok(country.first < country.tiles.length);
+  for (const [x, z, y] of [
+    [14, 3, -1],
+    [18, 3, -1],
+    [-38, 4, -2],
+    [21, 3, 0],
+  ]) {
+    near(country.heightAt(x, z), y);
+    const eye = new Vector3(x, 5, z);
+    for (const plain of [true, false]) {
+      const hit = country.tiles.some((_, i) =>
+        meets(plain && i >= country.first ? country.buildPlain(i) : country.buildTile(i), eye, down),
+      );
+      assert.equal(hit, y === 0, `ground at ${x}, ${z} on the ${plain ? 'first' : 'last'} pass`);
+    }
+  }
+});
+
 test('a road crosses from fine to broad squares on a slope without a step', () => {
   const area = {
       line: [

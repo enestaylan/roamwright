@@ -3,16 +3,17 @@
  * them that no view names, near the ground and from above, where what stands far off is seen too. A small sample, once: a full look at a world is work of its own.
  *
  * ```sh
- * node scripts/sample-world.mjs <world> [--since=<commit>] [--seed=<number>] [--new=3] [--old=3] [--spots=2] [--out=<folder>]
+ * node scripts/sample-world.mjs <world> [--since=<commit>] [--seed=<number>] [--new=3] [--old=3] [--spots=2] [--out=<folder>] [--seen=<file>]
  * ```
  *
  * It writes one sheet, `world-<name>.jpg`, for eyes to judge, and says by itself what no eye need look for: an error of the page, whoever walks on the spot, and a
- * door no visitor flies in by. It ends with 1 where it found one. The same seed picks the same places.
+ * door no visitor flies in by. It ends with 1 where it found one. The same seed picks the same places. Drawn blindly, a kind of place can be missed for long: with
+ * `--seen`, a file in which it keeps how often each view was looked at, those looked at least come first, and no two of one place while others wait.
  * @module
  */
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { chromium } from 'playwright';
@@ -29,10 +30,23 @@ const root = path.resolve(import.meta.dirname, '..'),
   told = Object.fromEntries(process.argv.slice(3).map(arg => arg.replace(/^--/, '').split('='))),
   name = process.argv[2],
   many = key => Number(told[key] ?? { new: 3, old: 3, spots: 2 }[key]),
-  random = mulberry32(Number(told.seed ?? Date.now()) >>> 0);
+  random = mulberry32(Number(told.seed ?? Date.now()) >>> 0),
+  looksAt = told.seen && existsSync(told.seen) ? JSON.parse(readFileSync(told.seen, 'utf8')) : {};
 
 const take = (list, count) =>
   Array.from({ length: Math.min(count, list.length) }, () => list.splice(Math.floor(random() * list.length), 1)[0]);
+
+/** So many of the views, at random among those looked at least, each of another place as long as there is one. */
+function takeFairly(views, count) {
+  const taken = [],
+    waits = take([...views], views.length).sort((one, other) => (looksAt[one.name] ?? 0) - (looksAt[other.name] ?? 0));
+  while (taken.length < count && waits.length) {
+    const places = new Set(taken.map(({ place }) => place)),
+      next = waits.findIndex(({ place }) => !place || !places.has(place));
+    taken.push(...waits.splice(Math.max(next, 0), 1));
+  }
+  return taken;
+}
 
 /** The words of the files a change touched in this world, and the names its own lines added: a view of one of them is new. */
 function changedWords(since) {
@@ -57,8 +71,8 @@ function pick(views) {
     fresh = views.filter(isNew),
     rest = views.filter(view => !fresh.includes(view)),
     seen = [
-      ...take(fresh, many('new')).map(view => ({ ...view, kind: 'new' })),
-      ...take(rest, many('old')).map(view => ({ ...view, kind: 'old' })),
+      ...takeFairly(fresh, many('new')).map(view => ({ ...view, kind: 'new' })),
+      ...takeFairly(rest, many('old')).map(view => ({ ...view, kind: 'old' })),
     ],
     about = [...views];
   for (let n = 0; n < many('spots') && about.length > 1; n++) {
@@ -85,7 +99,7 @@ const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
   [line] = await once(createInterface({ input: site.stdout }), 'line'),
   browser = await chromium.launch({
     channel: 'chrome',
-    args: ['--mute-audio', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
+    args: ['--mute-audio', '--disable-audio-output', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
   }),
   faults = [];
 try {
@@ -115,20 +129,29 @@ try {
     window.world.views?.leave();
   });
   await page.addStyleTag({ content: 'body * { visibility: hidden !important } canvas { visibility: visible !important }' }); // the world alone
+  const usual = await page.evaluate(() => window.world.camera.fov);
   for (const view of seen) {
-    await page.evaluate(({ eye, look, hour, fov }) => {
-      const { camera, ground, sky } = window.world,
-        at = ([x, up, z]) => [x, ground(x, z) + up, z];
-      if (hour !== undefined) sky.setHour(hour);
-      if (fov) Object.assign(camera, { fov });
-      camera.updateProjectionMatrix();
-      camera.position.set(...at(eye));
-      camera.lookAt(...at(look));
-    }, view);
+    await page.evaluate(
+      ({ eye, look, hour, fov, usual }) => {
+        const { camera, ground, sky } = window.world,
+          at = ([x, up, z]) => [x, ground(x, z) + up, z];
+        if (hour !== undefined) sky.setHour(hour);
+        Object.assign(camera, { fov: fov ?? usual }); // a view's own zoom is its own
+        camera.updateProjectionMatrix();
+        camera.position.set(...at(eye));
+        camera.lookAt(...at(look));
+      },
+      { ...view, usual },
+    );
     const held = await page.evaluate(heldWalkers, { seconds: SETTLES }); // meanwhile the light and the far forms come
     if (held.length) faults.push(`${view.name}: ${held.length} walk on the spot, as at ${held[0]}`);
     stills.push({ says: `${view.kind}: ${view.name}`, data: (await page.screenshot({ type: 'jpeg', quality: 82 })).toString('base64') });
   }
+  if (!stills.length)
+    stills.push({
+      says: 'as it opens: it names no views',
+      data: (await page.screenshot({ type: 'jpeg', quality: 82 })).toString('base64'),
+    });
   const shut = await page.evaluate(doorsFlownAt, { many: 3, seed: Math.floor(random() * 1e6) });
   for (const door of shut) faults.push(`no visitor flies in at ${door}`);
   const sheet = await page.evaluate(
@@ -151,6 +174,10 @@ try {
   const to = path.resolve(told.out ?? path.join(root, 'build', 'samples'));
   mkdirSync(to, { recursive: true });
   writeFileSync(path.join(to, `world-${name}.jpg`), Buffer.from(sheet));
+  if (told.seen) {
+    for (const { kind, name: view } of seen) if (kind === 'new' || kind === 'old') looksAt[view] = (looksAt[view] ?? 0) + 1;
+    writeFileSync(told.seen, JSON.stringify(looksAt, null, 1));
+  }
   console.log(
     `${name}: ${seen.map(({ kind, name: view }) => `${view} (${kind})`).join(', ')}; the sheet is ${path.join(to, `world-${name}.jpg`)}`,
   );

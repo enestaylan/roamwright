@@ -4,7 +4,12 @@
  */
 import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
-import { buildMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
+import { mappedQuarterJobs } from 'roamwright/geometry/towns/mapped-quarter-jobs.js';
+import { buildRockOutcrop } from 'roamwright/geometry/towns/rock-outcrop.js';
+import { LEDGES } from '../around/west-bank.js';
+import { LOWER_WALL } from '../around/lower-bank.js';
+import { officeRailings, WALK_WIRE } from '../around/dogramaci.js';
+import { fitBoulevardMasts } from '../around/masts.js';
 import { bareLand } from '../levels.js';
 import { coffeeGrounds } from '../coffee-house/grounds.js';
 import { builtAt, outlines } from '../country.js';
@@ -35,24 +40,28 @@ function freeGround() {
   return (x, z) => offRoads(x, z) && offDrive(x, z) && !builtAt(x, z) && !onPaving(x, z);
 }
 
-// The wire mesh belongs to the sports club. Its solids join the garden walls and the pond deck in the same collision index.
-function wallsAndGrounds() {
-  const club = clubHalls(),
-    parts = [estateWalls(), pondDeck(), club];
-  return { meshes: club.meshes, walls: parts.flatMap(({ walls }) => walls), solids: parts.flatMap(({ solids }) => solids) };
-}
+// The opposite banks of the two parking aisles on 1598.
+const banks = heightAt => [LOWER_WALL.build(), buildRockOutcrop({ ...LEDGES, heightAt })];
 
-/** @returns {Record<string, Function>} The jobs by their names, for `attachWorker`. */
-export const estateJobs = () => ({
-  [HOUSES]: () =>
-    buildMappedQuarter(
-      { houses: estateHouses(), streets: STREETS, heightAt: bareLand, things: estateThings(freeGround()) },
-      { allFronts: true, shops: shopsOfHouse },
-    ),
-  [HEDGES]: () => ({ hedges: estateHedges(freeGround()), ...estateGardens(), reeds: pondReeds() }),
-  [WALLS]: wallsAndGrounds,
-  [TREES]: () => woods().map(({ kind, x, z, size }) => ({ kind, x, z, size })),
+// Keep the club and the boulevard on the same weave, with a separate mesh for the metalwork.
+const grounds = land => ({
+  parts: [estateWalls(), pondDeck(), clubHalls(), officeRailings(land), ...banks(land.heightAt)],
+  wire: WALK_WIRE,
+  heightAt: land.heightAt,
+  fittings: posts => fitBoulevardMasts(posts, land.bareAt),
 });
+
+const recipes = {
+  names: { houses: HOUSES, green: HEDGES, walls: WALLS, trees: TREES },
+  plan: () => ({ houses: estateHouses(), streets: STREETS, heightAt: bareLand, things: estateThings(freeGround()) }),
+  fronts: { allFronts: true, shops: shopsOfHouse },
+  green: () => ({ hedges: estateHedges(freeGround()), ...estateGardens(), reeds: pondReeds() }),
+  trees: woods,
+};
+
+/** @param {Function} land The laid ground for the walls along the graded boulevard.
+ * @returns {Record<string, Function>} The jobs by their names, for `attachWorker`. */
+export const estateJobs = land => mappedQuarterJobs({ ...recipes, grounds: () => grounds(land()) });
 
 /**
  * @param {object} pool Workers that do {@link estateJobs}.

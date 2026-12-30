@@ -249,9 +249,12 @@ export { NET_WEAVE, PLAY_COURT, buildPlayCourt, playCourt } from './play-court.j
 export { KEPT_CLEAR, standWoodsAmong } from './wood-among-houses.js';
 export { crescentPrint, sealPrint, starShapes } from './flag-prints.js';
 export { LAMP_RIG, layLampRig } from './lamp-rig.js';
+export { buildQuarterGrounds, mappedQuarterJobs } from './mapped-quarter-jobs.js';
 export { buildMappedQuarter } from './mapped-quarter.js';
 export { bowedEdge, paneCurtain } from './pane-curtain.js';
 export { roadsideFences } from './roadside-fences.js';
+export { buildRockOutcrop } from './rock-outcrop.js';
+export { retainingWall } from './retaining-wall.js';
 export { STAGE_THINGS } from './stage-things.js';
 export { TICKET_WINDOW, TICKET_WINDOWS, ticketWindowPlan } from './ticket-windows.js';
 export { gateOnWay, hedgeRows, staggeredFittings } from './way-rows.js';

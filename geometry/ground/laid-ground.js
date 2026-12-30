@@ -260,7 +260,8 @@ export function layGround({
       y1: flight.y1 ?? heightOf(areaAt(...flight.to), ...flight.to),
     }),
   );
-  const built = [...stairs, ...layLandingRails(stairs)];
+  const built = [...stairs, ...layLandingRails(stairs)],
+    onCheek = stairs.some(flight => flight.walls.length) ? (x, z) => !!walls.at(x, z) : undefined;
   for (const flight of stairs) {
     pieces.file(flight.outline, { area: flight });
     for (const { outline, topAt } of flight.walls)
@@ -354,6 +355,8 @@ export function layGround({
       { width = 0.15, rise = 0, y } = edge ?? { width: 0 };
     part.beams = beamsAlong({
       ...{ line, closed, width, first, end },
+      // A stair cheek stands outside its treads, so the step check alone misses it.
+      blocked: area.isKerb ? onCheek : undefined,
       beyond(x, z, inX, inZ) {
         if (area.isKerb && !isHere(x, z)) return null;
         const there = areaAt(x, z),

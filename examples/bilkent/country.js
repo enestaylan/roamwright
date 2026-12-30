@@ -68,8 +68,8 @@ export const dryCover = () => DRY.map(line => ({ points: readMapLine(line), soft
 /** @returns {object[]} How the country round the campus lies, one patch passing softly into the next: rows of `areas` for `createNaturalCover`, the later over the earlier. */
 export const countryCover = () => [
   ...patches.filter(({ points }) => !points.some(isInEstates)).map(({ points, cover }) => ({ ...cover, points, soft: 26 })),
-  { points: countryBelt(LAND, 90, BELT), soft: 34, dry: 0.4, damp: 0.1, worn: 0.12 },
-  { points: countryBelt(LAND, 50, BELT), soft: 24, dry: 0.16, damp: 0.1, worn: 0.05, tones: { grass: 0x666a4b } },
+  { points: countryBelt(LAND, 105, BELT), soft: 36, dry: 0.58, worn: 0.16, tones: { grass: 0x666a4b, straw: 0x8c805b } },
+  { points: countryBelt(LAND, 66, BELT), soft: 32, dry: 0.16, worn: 0.08, tones: { grass: 0x666a4b } },
   ...dryCover(),
 ];
 

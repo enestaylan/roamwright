@@ -240,6 +240,18 @@ test('a court is open through all storeys, its sides glass, open or walls with w
   }
 });
 
+test('an open gallery can keep its rail without a wall hiding the bars', () => {
+  const { building, field } = visitorAt({
+    ...COURT_HOUSE,
+    fronts: [...COURT_HOUSE.fronts, { near: [10, 16], storeys: [1], parapet: false }],
+  });
+  const edge = building.walls.find(wall => wall.falls && building.rooms[wall.a].name === 'way');
+  assert.ok(edge.holes.some(hole => hole.kind === 'way' && hole.v0 === edge.y));
+  assert.ok(field.clear(10, 16.3, edge.y, 0.1));
+  assert.ok(!field.clear(10, 16.02, edge.y, 0.1));
+  assert.ok(field.clear(10, 16.02, edge.y + 1.1, 0.1));
+});
+
 test('a closed gallery parapet shows both faces even when the court below draws no room', () => {
   const building = readBuilding({ ...COURT_HOUSE, style: { rail: { filled: true } } }),
     walk = building.cells.find(cell => cell.rooms.some(room => room.name === 'way' && room.y > 0)),
@@ -276,13 +288,35 @@ test('a gallery that is open to a court has a painted room in its open side unti
     openTo = part => (part.name === 'court' ? Object.assign(part, { sides: { reading: 'open' } }) : part.parts?.forEach(openTo));
   openTo(rooms);
   const building = readBuilding({ ...COURT_HOUSE, storeys: [ground, { ...upper, rooms }] }),
-    { panes, painted } = buildOutside(building),
+    { faces, panes, painted } = buildOutside(building),
     { cell } = building.rooms.find(({ name }) => name === 'reading'),
     side = building.walls.find(({ a, side }) => side === 'open' && building.rooms[a].cell === cell);
   assert.ok(side.length > 2);
   const pane = panes.find(({ cells, isDoor }) => isDoor && cells.length === 1 && cells[0] === cell),
     heights = [0, 1, 2, 3].map(i => painted.position[(pane.first * 4 + i) * 3 + 1]);
   assert.ok(Math.max(...heights) - Math.min(...heights) > 1.5);
+  const walls = new Set();
+  for (let i = 0; i < faces.faces * 12; i += 3) walls.add(faces.position.slice(i, i + 3).join());
+  for (let i = 0; i < 4; i++) {
+    const start = pane.first * 12 + i * 3;
+    assert.ok(walls.has(painted.position.slice(start, start + 3).join()), 'the painted corner meets the reveal');
+  }
+});
+
+test('an open passage with no outer reveal is closed at the face until the room stands', () => {
+  const building = readBuilding({
+    name: 'Arcade',
+    outline: [
+      [0, 0],
+      [0, 6],
+      [8, 6],
+      [8, 0],
+    ],
+    storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [4, 6], kind: 'open' }] } }],
+  });
+  const { painted, panes } = buildOutside(building);
+  const { first } = panes.find(pane => pane.isDoor);
+  for (let i = 0; i < 4; i++) assert.equal(painted.position[first * 12 + i * 3 + 2], 6);
 });
 
 test('what a house says of its lamps is added to what lamps are, and they shine', () => {
@@ -418,6 +452,7 @@ test('the sill of a window stands out of the wall, and the rain has run down und
       { foot: 0, crowned: false },
     );
     return Array.from({ length: faces.faces * 4 }, (_, i) => ({
+      x: faces.position[i * 3],
       up: faces.position[i * 3 + 1],
       out: faces.position[i * 3 + 2],
       drip: faces.kind[i * 4 + 2],
@@ -431,6 +466,14 @@ test('the sill of a window stands out of the wall, and the rain has run down und
   assert.ok(stained.length > plain.length);
   assert.ok(dirtOf(stained) > dirtOf(plain) + 40, `${dirtOf(stained)} under a stained sill, ${dirtOf(plain)} under a clean one`);
   assert.ok(Math.min(...stained.map(({ up }) => up)) >= 0);
+  const runoff = stained.filter(c => c.drip > 0 && c.up < 0.91);
+  assert.ok(runoff.length && runoff.every(c => c.out === 0 && c.up > 0), 'no second face over the wall or dirt at the floor');
+  const peaks = runoff.filter(c => c.drip > 128);
+  assert.equal(new Set(peaks.map(c => c.x)).size, 4, 'two stronger streams per sill');
+  for (const { x } of peaks) {
+    assert.ok(stained.some(c => c.out === 0 && c.x === x && c.up === 0 && !c.drip));
+    assert.ok(stained.some(c => c.out === 0 && Math.abs(c.x - x) < 0.2 && c.up > 0.89 && !c.drip));
+  }
 });
 
 test('a band goes on along as many cellars as it is told, and no further down', () => {
