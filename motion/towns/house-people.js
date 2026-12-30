@@ -18,7 +18,7 @@ import { doorsOut } from '../../geometry/premises/doors-out.js';
 import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { createLatePeople } from './late-people.js';
 import { placesOf } from './chair-parties.js';
-import { indoorsOf, peopleIndoors, readIndoors } from './people-indoors.js';
+import { indoorsOf, readIndoors } from './people-indoors.js';
 import { createPosts } from './at-posts.js';
 import { createPlacePeople } from './place-people.js';
 import { restOfHouse } from './rest-of-house.js';
@@ -29,7 +29,22 @@ const JOB = 'people indoors',
 
 // Prepare their movements on approach as usual. Only the drawing waits for the doorway.
 // A world can dress the plan with a different front, keeping its name and placement.
-function atHouse(plan) {
+/**
+ * Give a house's other movers the same sight lines as its visitors.
+ *
+ * @param {object} plan The house plan, with `peopleAtDoors` in metres.
+ * @returns {{visibleFrom?: Function}} With `peopleAtDoors`, a test of the eye, its current home and the furniture's readiness. Without it distance alone decides.
+ * @example
+ * import { houseVisibility } from 'roamwright/motion/towns/house-people.js';
+ *
+ * const plan = {
+ *   name: 'Shop', at: [40, 10], y: 2, peopleAtDoors: 4, outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+ *   storeys: [{ height: 3.4, rooms: { name: 'store', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+ * };
+ * const { visibleFrom } = houseVisibility(plan);
+ * const atDoor = visibleFrom({ x: 46, y: 3.6, z: 19 }, null);
+ */
+export function houseVisibility(plan) {
   const reach = plan.peopleAtDoors;
   if (reach == null) return {};
   const doors = doorsOut(plan, { courts: true });
@@ -52,10 +67,16 @@ function atHouse(plan) {
 /** Metres past a house to which those in it are drawn. */
 export const HOUSE_SEEN = 45;
 
+// Storeys read by different jobs may share the same walk, even if they use different doors.
+function floorPeople(floors, storey) {
+  if (!floors.has(storey.floor)) floors.set(storey.floor, []);
+  return { ...indoorsOf(storey), traffic: floors.get(storey.floor) };
+}
+
 /**
  * @typedef {object} HouseWithPeople
  * @property {string} name What it is called.
- * @property {object} plan Its plan, `at` where it stands and with its `turn`. Set `plan.peopleAtDoors` in metres to draw its rows and fitted staff only within the house and up to that far before its entrances.
+ * @property {object} plan Its plan, `at` where it stands and with its `turn`. Set `plan.peopleAtDoors` in metres to draw its visitors, workers and games only within the house and up to that far before its entrances.
  * @property {number} most How many are in it at most.
  * @property {Record<string, number>} [dressed] How many of those are dressed for what they do there (`createLatePeople`): for `run` and `stretch`, `{ sport: 20 }`.
  * @property {Record<string, number>} [teachers] How many before its classes at most, by the names of their looks: whom the `teacher` of a row asks for.
@@ -92,15 +113,18 @@ export const houseJobs = (houses, { seed = 7 } = {}) => ({
  * @returns {(ReturnType<typeof createLatePeople> & { inRooms: true })[]} One for each house.
  */
 export function createHousePeople(houses, { workers = null, hour = 12, seed = 7, seen = HOUSE_SEEN } = {}) {
-  const here = houseJobs(houses, { seed });
+  const here = houseJobs(houses, { seed }),
+    traffic = new Map();
   return houses.map(({ name, plan, most, dressed, looks, teachers, middle: [x, z], reach }) => {
+    if (!traffic.has(plan)) traffic.set(plan, new Map());
+    const floors = traffic.get(plan);
     const [mx, mz] = placesOf(plan)(x, z),
       read = () => Promise.resolve(workers).then(pool => (pool?.pooled() ? pool.run(JOB, name) : here[JOB](name)));
     const people = createLatePeople({
       ...{ most, dressed, looks, keepers: teachers, reach, hour, seen, middle: { x: mx, z: mz } },
-      told: () => read().then(storeys => storeys.map(indoorsOf)),
+      told: () => read().then(storeys => storeys.map(storey => floorPeople(floors, storey))),
     });
-    return Object.assign(people, { inRooms: true }, atHouse(plan)); // the rooms' lamps light them
+    return Object.assign(people, { inRooms: true }, houseVisibility(plan)); // the rooms' lamps light them
   });
 }
 
@@ -127,15 +151,16 @@ export function housePosts(houses) {
  * Those in one house, there from the first: for a page that shows it by itself.
  *
  * @param {object} plan Its plan. @param {object[]} rows Who is in it (`peopleIndoors`).
- * @param {{ hour?: number, seed?: number }} [options]
+ * @param {{ hour?: number, seed?: number, floors?: Map<number, object[]> }} [options] Share one empty `floors` map between calls for one plan.
  * @returns {object[]} `movers` of a world's people, one for each storey.
  */
-export const standHousePeople = (plan, rows, { hour = 12, seed = 7 } = {}) => {
-  const gate = atHouse(plan);
-  return peopleIndoors(readBuilding(plan), rows, { seed }).flatMap(({ seen, posts, ...options }) =>
-    [
+export const standHousePeople = (plan, rows, { hour = 12, seed = 7, floors = new Map() } = {}) => {
+  const gate = houseVisibility(plan);
+  return readIndoors(readBuilding(plan), rows, { seed }).flatMap(storey => {
+    const { seen, posts, ...options } = floorPeople(floors, storey);
+    return [
       createPlacePeople({ ...options, hour }),
       ...(posts?.length ? [createPosts({ posts, heightAt: options.heightAt, hour, seed })] : []),
-    ].map(mover => ({ ...mover, seen, ...gate })),
-  );
+    ].map(mover => ({ ...mover, seen, ...gate }));
+  });
 };

@@ -6,6 +6,7 @@
 import { Matrix4 } from 'three';
 import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
 import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
+import { gardenWire } from './ankuva/park.js';
 import { PARK_WIRE } from './around/boulevard.js';
 import { WORKS_WIRE } from './data/dry-ground.js';
 import { plantOut } from 'roamwright/geometry/plants/house-green.js';
@@ -141,7 +142,7 @@ function build(world) {
     sports = new CityFaces(),
     playing = buildSportsGround(sports, land.groundAt),
     { furnished } = standing,
-    fences = [PARK_WIRE, WORKS_WIRE].map(form => buildMeshFence(yards, { ...form, heightAt: land.groundAt })),
+    fences = [PARK_WIRE, WORKS_WIRE, gardenWire].map(form => buildMeshFence(yards, { ...form, heightAt: land.groundAt })),
     quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
     trees = plantCampus(world, standing, kit.outside, () => orderTrees(world.workers));
   // hedges and low shrubs
@@ -220,11 +221,12 @@ function build(world) {
   kit.uniforms.uSpill.value = 1.3;
   const buses = life.show(world, kit.glass),
     parked = [
-      ...carsInBays([...FREE_BAYS, ...coffeeGrounds.bays, ...centerGrounds.bays], {
+      ...carsInBays([...FREE_BAYS, ...coffeeGrounds.bays], {
         heightAt: land.groundAt,
         seed: 5,
         taken: PARKED_SHARE,
       }),
+      ...carsInBays(centerGrounds.bays, { heightAt: land.groundAt, seed: 5, taken: centerGrounds.taken }),
       ...carsInBays([...estateBays(roadSheet().isOnRoad), ...clubBays()], {
         heightAt: land.groundAt,
         seed: 6,
