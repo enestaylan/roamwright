@@ -169,6 +169,7 @@ export function standPerson(
     for (const [i, one] of place.with.entries()) {
       const { made, hands } = await bring(making[i], one);
       await personTexturesPainted();
+      made.forgetPoints?.();
       company.push({ ...one, person: made, holds: hands });
       await send(made);
       made.group.visible = false;
@@ -188,6 +189,7 @@ export function standPerson(
     made.group.name = name; // by which a picture of the world can leave them out
     held = hands;
     if (first.with) await assemble(first, others);
+    made.forgetPoints?.();
     goTo(isMetAt(nearest()) ? nearest() : first); // (the visitor may have gone on meanwhile)
     await personTexturesPainted();
     await send(made);
