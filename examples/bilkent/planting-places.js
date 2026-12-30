@@ -23,7 +23,7 @@ import { coffeeGrounds } from './coffee-house/grounds.js';
 import { treesAround } from './country.js';
 import { DRY_GROUND, DRY_SHRUBS, DRY_TREES } from './data/dry-ground.js';
 import { HOUSES } from './data/houses.js';
-import { BEDS, LAWNS, WOODS } from './data/map.js';
+import { BEDS, LAWNS, PINE_BEND, WOODS } from './data/map.js';
 import {
   BANKS,
   BY_ODEON,
@@ -139,7 +139,8 @@ const LINES = views.flatMap(({ name, eye: [x, , z], look: [lx, , lz] }) => {
 const EYES = views.filter(({ fly }) => !fly).map(({ eye: [x, , z] }) => ({ x, z })),
   isPastEyes = ({ x, z }) => EYES.every(eye => Math.hypot(eye.x - x, eye.z - z) > BEFORE_EYES);
 
-const mayfest = readMapLine(MAYFEST_LAWN),
+const pineBend = readMapLine(PINE_BEND),
+  mayfest = readMapLine(MAYFEST_LAWN),
   treeless = TREELESS.map(readMapLine),
   isTreeless = (x, z) => treeless.some(points => insidePolygon(points, x, z));
 
@@ -280,6 +281,11 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
     hash = createHash(seed + 5),
     numbers = [],
     set = (name, x, z, size) => {
+      // The young pines continue right to the verge of 1609. The north end by the footway on 1610 is mixed.
+      if (z > -450 && insidePolygon(pineBend, x, z)) {
+        name = 'blackPine';
+        size *= 0.8;
+      }
       const form = formOf(name, random());
       if (isTreeless(x, z)) return;
       if (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z)) return;
