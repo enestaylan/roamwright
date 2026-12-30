@@ -5,14 +5,22 @@
  */
 const MONTHS = ['cold', 'cold', 'cool', 'cool', 'warm', 'warm', 'warm', 'warm', 'warm', 'cool', 'cool', 'cold'];
 
-/** The local month, independent of the visitor's time zone. */
+/**
+ * @param {Date} date The instant the visit begins.
+ * @returns {'warm'|'cool'|'cold'} The clothing season for the local month in Ankara.
+ */
 export const seasonInAnkara = date =>
   MONTHS[Number(new Intl.DateTimeFormat('en', { timeZone: 'Europe/Istanbul', month: 'numeric' }).format(date)) - 1];
 
+/** One season for the streets and all the rooms on this visit. */
 export const SEASON = seasonInAnkara(new Date());
 
-// The young of the staff quarter share the campus wardrobe. Keep an outfit for each
-// weight, including in winter when the short sleeves are put away.
+/**
+ * The young of the staff quarter share the campus wardrobe. Keep an outfit for each
+ * weight, including in winter when the short sleeves are put away.
+ * @param {'warm'|'cool'|'cold'} season The season of the visit.
+ * @returns {object} The families and their outfit weights for a place's `who`.
+ */
 export function residents(season) {
   const shirt = season === 'cold' ? 'hooded' : 'plain tee',
     jeans = season === 'warm' ? 'wide jeans' : 'roll neck',
@@ -26,7 +34,10 @@ export function residents(season) {
   };
 }
 
-// No bags or held objects in the prayer rows.
+/**
+ * @param {'warm'|'cool'|'cold'} season The season of the visit.
+ * @returns {string[]} Outfits without bags or objects in hand for the prayer rows.
+ */
 export const menAtPrayer = season => [
   ...(season === 'cold' ? ['jacketed'] : ['plain tee', 'beard and tee']),
   'open shirt',

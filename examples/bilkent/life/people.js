@@ -24,7 +24,10 @@ export const CLOTHES = [
 ];
 // most are fair and many of them blond; hardly anybody is dark
 const PEOPLES = { blond: 38, fair: 46, olive: 14, eastern: 0.6, brown: 0.7, black: 0.7 };
-/** Students at this time of year, including those prepared for rain. */
+/**
+ * @param {'warm'|'cool'|'cold'} season The season of the visit.
+ * @returns {ReturnType<typeof wardrobeOf>} Student outfits, including those prepared for rain.
+ */
 export const studentLooks = season => wardrobeOf({ season, city: 'turkish', most: 34, looks: STUDENT_LOOKS, umbrellas: 0.55 });
 
 /** The same clothes and hair on the way to a lecture as in the hall. */
