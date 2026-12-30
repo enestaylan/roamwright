@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import { createRoomMirror } from '../materials/room-mirror.js';
 import { createIndoorKit } from '../rooms/indoor-kit.js';
-import { createRoomLightRuntime, updateRoomLight } from '../rooms/room-light.js';
+import { createRoomLightRuntime, lampsOpen, updateRoomLight } from '../rooms/room-light.js';
 import { footShadeMaterial } from '../shadows/foot-shades.js';
 import { cityGlassUniforms, createCityGlass } from '../towns/city-glass.js';
 import { createSharedTurns } from '../../runtime/frames/shared-turns.js';
@@ -32,6 +32,8 @@ export const FURNITURE_STUFFS = Object.freeze({
 const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass shows: by day it mirrors the sky, by night one sees a lit hall through it
   TINTED = { vertexColors: true, roughness: 0.05, metalness: 0.35, transparent: true, opacity: COATED.day, depthWrite: false }, // glass coated against the sun: a fifth of the light comes through
   CLEAR = { color: 0xcfdcdc, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false },
+  BURNS = 3, // how bright a lamp's glass is, times white, and
+  OUT = 0.62, // by day, when the lamp is out
   NO_STREET = -1e4, // the height of the street whose mud splashes a wall's foot: far under every room
   LAMP_TINT = [1, 0.9, 0.76], // of the lamps of `ROOM_LAMPS`, linear
   NOWHERE = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 };
@@ -48,11 +50,11 @@ const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass sho
  * @param {number} [o.through=0.62] How much of the sun's own light their glass lets in, 0 to 1.
  * @param {number} [o.dayLamp=0.3] How bright the lamps are by day, 0 to 1.
  * @param {number} [o.dayWindow=2] How much light of the sky comes in by a window, and @param {number} [o.sunBounce=1] of the sun's: less than `ROOM_LIGHT` has for small windows.
- * @param {{ run: Function } | null} [o.workers] The world's workers, to work out the light of its rooms ('room light' of `worldJobs`); without them the page does it.
+ * @param {{ run: Function } | null} [o.workers] The world's workers, to furnish its rooms and work out their light ('room furniture' and 'room light' of `worldJobs`); without them the page does it.
  * @param {ReturnType<import('../props/goods-stock.js').createGoodsStock>} [o.stock] Who paints the goods of its rooms' shelves; without one each shelf draws its own.
  * @returns {{ whole: boolean, outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, stock: object | null, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
  *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes; `lampLight` the colour of the rooms' lamps, as bright as they burn now.
- *   `turns` and `bakeWorker` are for who builds rooms with it.
+ *   `turns`, `furnisher` and `bakeWorker` are for who builds rooms with it.
  */
 export function createWalkInKit({
   mirrored,
@@ -84,7 +86,8 @@ export function createWalkInKit({
     ),
     clear = new THREE.MeshStandardMaterial(CLEAR),
     tinted = new THREE.MeshStandardMaterial(TINTED),
-    flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(3, 3, 3) }),
+    flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(BURNS, BURNS, BURNS) }),
+    flameOpen = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(BURNS, BURNS, BURNS) }), // of a lamp out of doors, which is out by day
     footShade = footShadeMaterial(),
     outside = createCityMaterial(uniforms),
     painted = createCityGlass(glass),
@@ -100,15 +103,19 @@ export function createWalkInKit({
     ...{ outside, painted, clear, glass, uniforms, stock, whole },
     turns: createSharedTurns(), // all rooms that are being built take of a frame together what one may
     bakeWorker: workers ? (input, transfer) => workers.run('room light', input, transfer) : undefined,
-    inside: { ...indoors.materials, clear, tinted, flame, footShade },
+    furnisher: workers ? input => workers.run('room furniture', input) : undefined,
+    inside: { ...indoors.materials, clear, tinted, flame, flameOpen, footShade },
     lampLight,
     update(dt, sky) {
       updateRoomLight(light, dt, sky);
       lampLight.setRGB(...LAMP_TINT).multiplyScalar(indoors.uniforms.uLampGlow.value);
+      const lit = lampsOpen(sky.day);
+      flameOpen.color.setScalar(OUT * sky.day + (BURNS - OUT * sky.day) * lit);
       tinted.opacity = COATED.night + (COATED.day - COATED.night) * sky.day;
     },
     dispose() {
-      for (const material of [outside, painted, clear, tinted, flame, footShade, ...Object.values(indoors.materials)]) material.dispose();
+      for (const material of [outside, painted, clear, tinted, flame, flameOpen, footShade, ...Object.values(indoors.materials)])
+        material.dispose();
       stock?.dispose();
     },
   };

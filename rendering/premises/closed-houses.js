@@ -22,6 +22,7 @@
  */
 import * as THREE from 'three';
 import { CLOSED_CELL, closedSquares } from '../../geometry/premises/closed-squares.js';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { cityMesh } from '../towns/city-mesh.js';
 
@@ -54,6 +55,7 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CL
       ]) {
         if (!parts) continue;
         const mesh = cityMesh(parts, material);
+        cardOnly(mesh.geometry);
         mesh.castShadow = parts === walls;
         mesh.matrixAutoUpdate = false;
         group.add(mesh);
@@ -65,9 +67,10 @@ export function standClosedHouses({ plans, kit, parent, spaces = null, cell = CL
   let ready = Promise.resolve();
   if (begun)
     ready = Promise.all(
-      begun.shares.map(async (work, share) =>
-        stand((await work) ?? closedSquares(plans, { cell: begun.cell, share, of: begun.shares.length })),
-      ),
+      begun.shares.map(async (work, share, all) => {
+        stand((await work) ?? closedSquares(plans, { cell: begun.cell, share, of: all.length }));
+        all[share] = null; // its arrays are the meshes' now
+      }),
     ).then(() => {});
   else stand(closedSquares(plans, { cell }));
   return {

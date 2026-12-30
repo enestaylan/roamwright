@@ -23,6 +23,7 @@ import * as graduate from './graduate.js';
 import { company } from './graduate-company.js';
 import { campusGround } from './ground.js';
 import { HOUSES_READ } from './life/staff.js';
+import { odeonJobs } from './odeon/body.js';
 import { standingOn } from './standing.js';
 import { founder } from './statue.js';
 
@@ -48,5 +49,6 @@ attachWorker({
     },
     'herd poses': input => herdWork(input),
     ...houseJobs(HOUSES_READ),
+    ...odeonJobs(),
   },
 });

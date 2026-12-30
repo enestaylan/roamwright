@@ -21,8 +21,9 @@ const { body, label, lid } = COVER;
 /**
  * Forms by name. `line` goes from the foot (0) to the top (1): `[height, half width as a share of the half breadth, what covers it from here up]`; `round` is how the
  * good is cut across: 2 a circle, more a square with rounder or sharper corners, Infinity a box. `isHeaped` goods lie as they fall, each row over the gaps of the last.
+ * `folds` is cloth that hangs: how many waves its broad faces go in and out by, deepest at the hem, and how deep they are, a share of its breadth.
  *
- * @type {Record<string, { line: number[][], round: number, isHeaped?: boolean }>}
+ * @type {Record<string, { line: number[][], round: number, isHeaped?: boolean, folds?: [number, number] }>}
  */
 export const STOCK_FORMS = Object.freeze({
   carton: { round: Infinity, line: [[0, 1, label], [1, 1, label]] }, // prettier-ignore
@@ -39,7 +40,7 @@ export const STOCK_FORMS = Object.freeze({
   bag: { round: 3.2, line: [[0, 0.9, label], [0.05, 0.98, label], [0.4, 1, label], [0.9, 0.95, label], [0.93, 0.97, body], [1, 0.98, body]] }, // prettier-ignore
   pack: { round: 6, line: [[0, 0.93, label], [0.06, 1, label], [0.94, 1, label], [1, 0.93, label]] }, // prettier-ignore
   book: { round: Infinity, line: [[0, 0.97, label], [1, 0.97, label]] }, // prettier-ignore
-  garment: { round: 5, line: [[0, 1, label], [0.5, 0.94, label], [0.88, 0.97, label], [0.93, 0.86, label], [0.965, 0.6, label], [1, 0.2, label]] }, // prettier-ignore
+  garment: { round: 5, folds: [2, 0.5], line: [[0, 1, label], [0.5, 0.94, label], [0.88, 0.97, label], [0.93, 0.86, label], [0.965, 0.6, label], [1, 0.2, label]] }, // prettier-ignore
   shoe: { round: 3, line: [[0, 0.98, lid], [0.16, 1, label], [0.4, 0.94, label], [0.7, 0.66, label], [1, 0.52, label]] }, // prettier-ignore
   ball: { round: 2, isHeaped: true, line: [[0, 0.12, label], [0.08, 0.54, label], [0.22, 0.83, label], [0.5, 1, label], [0.78, 0.83, label], [0.92, 0.54, label], [1, 0.1, body]] }, // prettier-ignore
   loaf: { round: 2.6, isHeaped: true, line: [[0, 0.8, label], [0.12, 0.96, label], [0.5, 1, label], [0.82, 0.86, label], [1, 0.3, label]] }, // prettier-ignore
@@ -113,6 +114,45 @@ export function outlineTable(forms = STOCK_FORMS) {
   return { data, width: OUTLINE_STEPS, height: rows.length };
 }
 
+// The way round cloth that hangs: as far from one corner to the next along its broad faces, x, as its waves need.
+function foldedRound(round, [waves]) {
+  const along = Math.ceil(waves * 7),
+    side = Array.from({ length: along + 1 }, (_, i) => {
+      const z = 1 - (2 * i) / along;
+      return [(1 - Math.abs(z) ** round) ** (1 / round), z];
+    });
+  return [
+    ...side,
+    ...side
+      .slice(0, -1)
+      .toReversed()
+      .map(([x, z]) => [-x, z]),
+  ].map(([x, z]) => {
+    const [nx, nz] = [Math.sign(x) * Math.abs(x) ** (round - 1), Math.sign(z) * Math.abs(z) ** (round - 1)],
+      long = Math.hypot(nx, nz);
+    return [x, z, nx / long, nz / long];
+  });
+}
+
+// Lays a good's sides in waves, both alike as one cloth goes, and turns what they look at with them.
+function fold({ position, normal }, [waves, deep]) {
+  const turn = waves * Math.PI * 2;
+  for (let i = 0; i < position.length; i += 3) {
+    const fall = Math.max(0, 1 - position[i + 1] / 0.93), // from the shoulder to the hem
+      far = (deep * fall) / 2,
+      [x, z] = [position[i], position[i + 2]],
+      phase = turn * z + 0.7;
+    position[i] = x * (1 - deep * fall) + far * Math.sin(phase);
+    // the slope of the wave along z, and of its growth along y, taken from the way out
+    const thin = 1 - deep * fall,
+      out = normal[i] / thin,
+      grows = position[i + 1] < 0.93 ? (deep / 0.93) * (x - Math.sin(phase) / 2) : 0;
+    const looks = [out, normal[i + 1] - out * grows, normal[i + 2] - out * far * turn * Math.cos(phase)],
+      long = Math.hypot(...looks) || 1;
+    looks.forEach((value, axis) => (normal[i + axis] = value / long));
+  }
+}
+
 // The way round a good: corners of the cut across it, with the way out at each. A box has two at each corner, so that its edges stay sharp.
 function roundOf(round, sides) {
   if (round === Infinity)
@@ -131,12 +171,12 @@ function roundOf(round, sides) {
 /**
  * One good of a form, a metre each way, to be drawn at any size: its foot at the origin, y up, its label to +z.
  *
- * @param {{ line: number[][], round: number }} form Of {@link STOCK_FORMS}, or one like them.
- * @param {number} [sides=12] Faces round it, where it is no box.
+ * @param {{ line: number[][], round: number, folds?: [number, number] }} form Of {@link STOCK_FORMS}, or one like them.
+ * @param {number} [sides=12] Faces round it, where it is no box; cloth in folds has as many as those need.
  * @returns {{ position: Float32Array, normal: Float32Array, paint: Float32Array, index: Uint16Array }} `paint` is, for each corner, where on the label it lies (across, up) and what covers it.
  */
-export function formShape({ line, round }, sides = 12) {
-  const ring = roundOf(round, sides),
+export function formShape({ line, round, folds }, sides = 12) {
+  const ring = folds ? foldedRound(round, folds) : roundOf(round, sides),
     position = [],
     normal = [],
     paint = [],
@@ -177,7 +217,9 @@ export function formShape({ line, round }, sides = 12) {
     paint: new Float32Array(paint),
     index: new Uint16Array(index),
   };
-  return faceOut(shape);
+  faceOut(shape); // before it is folded: folds turn what a corner looks at past the plane of its face, never the face itself
+  if (folds) fold(shape, folds);
+  return shape;
 }
 
 // Every face is turned so that it is seen from where its corners look.
@@ -193,5 +235,4 @@ function faceOut(shape) {
         (u[0] * v[1] - u[1] * v[0]) * (n[a + 2] + n[b + 2] + n[c + 2]);
     if (out < 0) [index[i + 1], index[i + 2]] = [index[i + 2], index[i + 1]];
   }
-  return shape;
 }

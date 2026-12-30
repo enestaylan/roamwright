@@ -588,7 +588,7 @@ buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** The mesh. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** The mesh. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## The houses of a place from its map, stood where the viewer goes
 

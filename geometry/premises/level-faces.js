@@ -25,8 +25,9 @@ const LEVEL = Object.freeze({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 }); /
  * @param {number[][]} piece Counter-clockwise from above.
  * @param {(x: number, z: number) => number} heightAt
  * @param {number} [looks=1] 1 for one seen from above, -1 from below.
+ * @param {(x: number, z: number) => number[]} [alongAt] Metres along and up its stuff, where that has a way of its own, as tiles have; east and south unless given.
  */
-export function lay(faces, piece, heightAt, looks = 1) {
+export function lay(faces, piece, heightAt, looks = 1, alongAt = (x, z) => [x, z]) {
   const corners = (looks > 0 ? piece : [...piece].reverse()).map(([x, z]) => [x, heightAt(x, z), z]),
     // over all its sides, for two of its corners may be one
     normal = corners.reduce(([x, y, z], [ax, ay, az], i) => {
@@ -38,7 +39,7 @@ export function lay(faces, piece, heightAt, looks = 1) {
   for (let i = 1; i + 1 < corners.length; i += 2) {
     const start = faces.claim();
     [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach((point, k) =>
-      faces.corner(start + k, point, unit, [point[0], point[2]], [0, 1]),
+      faces.corner(start + k, point, unit, alongAt(point[0], point[2]), [0, 1]),
     );
   }
 }
@@ -78,9 +79,10 @@ function looksOf(outline) {
  * @param {number[][]} outline Counter-clockwise from above.
  * @param {(number | ((x: number, z: number) => number))[]} high `[low, top]`, metres; `top` a function of the place where it slopes.
  * @param {{ worn?: number, cuts?: Set<number>, about?: number[] | null }} [o] `worn`, over how many metres its upper edge is rounded (0: sharp; one that slopes stays so), but for the
- *   sides whose numbers are `cuts`, where it goes on in another block; `about`, the middle of the round it is a piece of.
+ *   sides whose numbers are `cuts`, where it goes on in another block; `about`, the middle of the round it is a piece of;
+ *   `under`, what sets the stuff of its underside where that is another, as the plaster under a porch of stone: it is laid last.
  */
-export function buildBlock(faces, outline, [low, top], { worn = 0, cuts = new Set(), about = null } = {}) {
+export function buildBlock(faces, outline, [low, top], { worn = 0, cuts = new Set(), about = null, under = null } = {}) {
   const slopes = typeof top === 'function',
     topAt = slopes ? top : () => top,
     round = slopes ? 0 : Math.min(worn, (top - low) / 2),
@@ -95,7 +97,10 @@ export function buildBlock(faces, outline, [low, top], { worn = 0, cuts = new Se
     looks = looksOf(outline);
   faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
   for (const piece of convexParts(rim)) lay(faces, piece, topAt);
-  for (const piece of convexParts(outline)) lay(faces, piece, () => low, -1);
+  const layUnder = () => {
+    for (const piece of convexParts(outline)) lay(faces, piece, () => low, -1);
+  };
+  if (!under) layUnder();
   outline.forEach((from, i) => {
     const next = (i + 1) % outline.length,
       to = outline[next],
@@ -124,6 +129,10 @@ export function buildBlock(faces, outline, [low, top], { worn = 0, cuts = new Se
     const inFrame = ([x, z]) => [(x - from[0]) * ax + (z - from[1]) * az, top, (x - from[0]) * nx + (z - from[1]) * nz];
     faces.face([[0, lift, 0], [length, wide, 0], inFrame(rim[i]), inFrame(rim[next])], null, [ways[0], ways[1], [0, 1, 0], [0, 1, 0]]); // prettier-ignore
   });
+  if (!under) return;
+  under();
+  faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
+  layUnder();
 }
 
 const FOOT = -SLAB - 0.014, // metres: how far a closed parapet goes down, a little under the ceiling below, for in one plane with it the two would flicker

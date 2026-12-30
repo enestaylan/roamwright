@@ -106,7 +106,7 @@ const picturesOn = workers => far => {
  * A kind of tree that a world's workers grow (`worldJobs`), with its picture: the page has nothing long to do.
  *
  * @param {{ pooled: () => boolean, run: (job: string, input: object) => Promise<object> } | null} workers The world's; without any, or where the page has none, the page grows it.
- * @param {string} name As `growKind` takes it. @param {{ form?: number, seed?: number, greens?: number[] }} [told]
+ * @param {string} name As `growKind` takes it. @param {{ form?: number, seed?: number, greens?: number[], whorls?: object }} [told] As in `growKind`, including the shape of the tiers of a conifer.
  * @returns {() => TreeKind | Promise<TreeKind>} One of the `kinds` of {@link standPlaceTrees}.
  */
 export const grownTreeKind = (workers, name, told) =>

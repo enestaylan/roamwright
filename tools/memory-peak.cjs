@@ -90,6 +90,7 @@ function watchArrays() {
 /** Runs in the page before its scripts: counts what is live by who made it. Large arrays, workers' answers and the card's stores. */
 function watchMemory({ cores, who }) {
   Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => cores, configurable: true });
+  globalThis.roamwrightCores = cores; // whatever the runner said
   const book = (window.__memory = { card: { buffers: 0, textures: 0, targets: 0 }, cardMost: 0 });
   // ── the card ──
   const Gl = WebGL2RenderingContext.prototype,

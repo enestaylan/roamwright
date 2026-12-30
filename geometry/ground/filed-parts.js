@@ -28,9 +28,11 @@ const boxOf = points => {
   return { x0, z0, x1, z1 };
 };
 
-const inConvex = (part, x, z) => {
+const ROUNDING = 1e-8; // square metres, so the two halves of a long road cannot both reject a point on their shared line
+/** @param {number[][]} part A convex part as `convexParts` gives it. @param {number} x @param {number} z @returns {boolean} Whether the place lies in it, or on its edge. */
+export const inConvex = (part, x, z) => {
   for (let i = 0, j = part.length - 1; i < part.length; j = i++)
-    if ((part[i][1] - part[j][1]) * (x - part[j][0]) - (part[i][0] - part[j][0]) * (z - part[j][1]) < 0) return false;
+    if ((part[i][1] - part[j][1]) * (x - part[j][0]) - (part[i][0] - part[j][0]) * (z - part[j][1]) < -ROUNDING) return false;
   return true;
 };
 
@@ -45,8 +47,8 @@ const keyOf = (i, j) => i * 8192 + j;
 
 /**
  * @param {() => number} [nextOrder] The number of the next part filed; several files that share one are ordered together. Counts from 0 unless given.
- * @returns {{ file: (part: number[][], row?: object) => void, at: (x: number, z: number, isMeant?: ((one: FiledPart) => boolean) | null) => FiledPart | null, over: (x: number, z: number, side: number) => FiledPart[] }}
- *   `file` takes a convex part, `[x, z]` corners in the turn in which `convexParts` gives them (x, then z), and what is to be known of it; `at` gives the uppermost at a place, of those that are meant; `over` all whose boxes reach into the
+ * @returns {{ file: (part: number[][], row?: object) => void, at: (x: number, z: number, isMeant?: ((one: FiledPart) => boolean) | null) => FiledPart | null, some: (x0: number, z0: number, x1: number, z1: number, isMeant: (one: FiledPart) => boolean) => boolean, over: (x: number, z: number, side: number) => FiledPart[] }}
+ *   `file` takes a convex part, `[x, z]` corners in the turn in which `convexParts` gives them (x, then z), and what is to be known of it; `at` gives the uppermost at a place, of those that are meant; `some` whether any whose box reaches into a rectangle is meant; `over` all whose boxes reach into the
  *   square that begins there, in their order.
  */
 export function createFiledParts(nextOrder) {
@@ -88,6 +90,20 @@ export function createFiledParts(nextOrder) {
         }
       }
       return top;
+    },
+    some(x0, z0, x1, z1, isMeant) {
+      for (const { side, squares } of used)
+        for (let i = Math.floor(x0 / side); i <= Math.floor(x1 / side); i++)
+          for (let j = Math.floor(z0 / side); j <= Math.floor(z1 / side); j++) {
+            const list = squares.get(keyOf(i, j));
+            if (!list) continue;
+            for (let k = 0; k < list.length; k++) {
+              const one = list[k],
+                { box } = one;
+              if (box.x1 >= x0 && box.x0 <= x1 && box.z1 >= z0 && box.z0 <= z1 && isMeant(one)) return true;
+            }
+          }
+      return false;
     },
     over(x, z, size) {
       const found = new Set();

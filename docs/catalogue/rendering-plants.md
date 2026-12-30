@@ -20,7 +20,7 @@ const beds = createPlantBeds({ material: createSmallPlants().shrubBatchMaterial 
 const [bush, reed] = beds.modelsOf(['bush', 'reed']); // each near and far
 ```
 
-**Gives back:** - `modelsOf(names)`: the models of kinds that grow together, the commonest named more than once: each time another plant of it; - `standRows(group, beds, options)`: stands beds of `{ names, rows }` in `group`, the kinds of one mixed at its rows of `[x, y, z, size, turn, shade = 1]`, `y` the ground's, `shade` a number or, for a plant whose place gives it its colour (`bush`, `clipped`, `blossom`), a linear colour; or `rows` one `Float32Array` as a worker sends it, eight numbers a plant, the last three its shade; with `standPlants`'s options and `foot`, how far their roots are set into the ground, metres; returns the one batch of them all, or null; - `plantsMesh(plants, options)`: the garden a list of `{ name, matrices, colours }` makes (`createPlantList`), as a group. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** - `modelsOf(names)`: the models of kinds that grow together, the commonest named more than once: each time another plant of it; - `standRows(group, beds, options)`: stands beds of `{ names, rows }` in `group`, the kinds of one mixed at its rows of `[x, y, z, size, turn, shade = 1]`, `y` the ground's, `shade` a number or, for a plant whose place gives it its colour (`bush`, `clipped`, `blossom`), a linear colour; or `rows` one `Float32Array` as a worker sends it, eight numbers a plant, the last three its shade; with `standPlants`'s options and `foot`, how far their roots are set into the ground, metres; returns the one batch of them all, or null; - `plantsMesh(plants, options)`: the garden a list of `{ name, matrices, colours }` makes (`createPlantList`), as a group. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## A meadow that is trodden bare where a camp stands and grows over again when it has gone
 
@@ -155,7 +155,7 @@ import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js
 const { material: grass, shrubMaterial } = createSmallPlants();
 ```
 
-**Gives back:** `plantGeometry`: a herb by its name, what grows in shade (`SHADE_PLANTS`), a shore's weed, a square of a bed (`BED_PLANTS`), or a tuft (`TUFT_DETAIL`); `plants`: the names of them all. These and `batchMaterial` are what `createTuftPatch` asks for, and `shrubBatchMaterial` what `standPlants` does, with `castMaterial` for a stand that casts shadows. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** `plantGeometry`: a herb by its name, what grows in shade (`SHADE_PLANTS`), a shore's weed, a square of a bed (`BED_PLANTS`), or a tuft (`TUFT_DETAIL`); `plants`: the names of them all. These and `batchMaterial` are what `createTuftPatch` asks for, and `shrubBatchMaterial` what `standPlants` does, with `castMaterial` for a stand that casts shadows. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## Hundreds of bushes in one draw, each detailed only near the eye
 

@@ -10,6 +10,7 @@
  *   areas: [
  *     { points: [[-20, -20], [20, -20], [20, 20], [-20, 20]], surface: 'setts', colour: 0x9a948a, edge: { width: 0.3, rise: 0.02 } },
  *     { line: [[20, 0], [60, 4]], width: 6, surface: 'asphalt', colour: 0x55555a, rise: -0.12, group: 'road', edge: { width: 0.15 } },
+ *     { line: [[20, 4], [60, 8]], width: 2, surface: 'flags', colour: 0xaba79d, edge: { side: 'right', width: 0.12, rise: 0.09 } },
  *   ],
  *   flights: [{ from: [-20, 0], to: [-23, 0], width: 5, steps: 6, y0: 0, y1: -0.9 }],
  * });
@@ -21,21 +22,22 @@
  * @need a square, a park or a campus: paving, lawns, roads, terraces, walls and steps cut exactly along their edges
  * @module
  */
-import { insidePolygon } from '../../math/plane/polygon.js';
 import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
-import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { CityFaces, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
-import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
-import { createFiledParts } from './filed-parts.js';
+import { STANDS, beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
+import { createFiledParts, inConvex } from './filed-parts.js';
+import { segmentDistance } from './path-field.js';
 import { CROOKED, groundPieces } from './ground-pieces.js';
+import { groundSides } from './ground-sides.js';
 import { layFlight } from './outdoor-flight.js';
 import { layRamp } from './outdoor-ramp.js';
 
 const LONG = 24, // metres that one part of an edge goes on at the most
   MOST = 40, // and pieces of its line in it
-  STANDS = 0.02, // metres under which a rim is walked over, and a step between two areas left open
-  BESIDE = 0.01, // metres off a pit at which the ground beside it is asked for
-  KERB_OVER = 0.005; // metres a kerb stands over what it holds: the edging of a pavement drawn a finger's breadth off its line would else lie in its top
+  BESIDE = 0.01, // metres off a line at which what stands beside it is asked for
+  KERB_OVER = 0.005, // metres a kerb stands over what it holds: the edging of a pavement drawn a finger's breadth off its line would else lie in its top
+  DROPPED = 0.03; // metres between its two sides under which a kerb is let down, for wheels to cross: there it stands over them ever less, and not at all where they meet
 
 /** What an area may say of itself. */
 export const GROUND_FIELDS = Object.freeze({
@@ -47,15 +49,29 @@ export const GROUND_FIELDS = Object.freeze({
   colour: 'colour',
   'covered?': 'flag', // grass whose colour is that of the `cover` from place to place, in the place of `colour`: green, straw, needles and earth go over into each other without an edge
   'wear?': 'number',
-  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of 1, 2 or 3 of three sizes, of 5 pale and grey ones mixed; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 7 in configurable patterns (`SETT_FANS`)
+  'seed?': 'number', // what the surface makes of it: lanes on a road; `flags` of seeds 1 to 4 in four sizes, 5 as mixed grey slabs, 6 as paired half-metre squares; `setts` of 2 in arcs, of 3 as cubes in rows, of 4 to 8 in configurable patterns (`SETT_FANS`)
+  'kerbColour?': 'colour', // colour of a separate kerb where it borders this area
+  'kerbNose?': 'number', // rounding in metres along that part of the kerb
   'turn?': 'number', // radians its pattern is turned by
   'follows?': 'flag', // or it follows the bends of its line: rows of setts across a street, lanes along a road
   'about?': 'number[]', // or it runs round a place: [x, z], and the metres from it at which its stones have their own breadth
   'y?': 'number', // its own height
+  'meet?': 'number[]', // [x0, z0, x1, z1, spread?] from its own y to the land, graded across the strip between the two perpendiculars
   'rise?': 'number', // or how much higher than the land it lies
+  'crown?': 'number[]', // a rounded ridge over the surface: [x, z, dx, dz, length, radius, height], unit direction along the crest
   'group?': 'text', // no edge between two of one group
-  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, seed, nose }: the stone along it, its `seed` `KERB_STONES` (city-surface.js) for single stones with open joints, `rise` metres over the higher side or its top at `y`; `nose` metres of its outer edge rounded off; without one, a bare step
+  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, seed, nose, side }: the stone along it, its `seed` `KERB_STONES` (city-surface.js) for single stones with open joints, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off; without one, a bare step
 });
+
+// Square distance to the nearest point of the crest, for a strip and its two round ends.
+function crownHeight(crown, x, z) {
+  const u = x - crown[0],
+    v = z - crown[1],
+    along = Math.max(0, Math.min(crown[4], u * crown[2] + v * crown[3])),
+    dx = u - crown[2] * along,
+    dz = v - crown[3] * along;
+  return crown[6] * Math.max(0, 1 - (dx * dx + dz * dz) / (crown[5] * crown[5]));
+}
 
 const keyOf = (i, j) => i * 8192 + j;
 
@@ -72,22 +88,28 @@ const keyOf = (i, j) => i * 8192 + j;
  * @param {object} options
  * @param {(x: number, z: number) => number} options.heightAt The land, metres (`workedHeights`).
  * @param {{ x0: number, z0: number, x1: number, z1: number }} options.rect What is laid.
- * @param {object[]} options.areas Rows of {@link GROUND_FIELDS}; a later one lies over the earlier.
+ * @param {object[]} options.areas Rows of {@link GROUND_FIELDS}; a later one lies over the earlier. On a line, `edge.side` ('left' or 'right' going
+ *   from the first point to the last) puts stones on that side alone. The other side has a bare step wherever the levels differ.
+ *   With `y: 3, meet: [0, 0, 0, 2]` the area grades from 3 metres at z = 0 to the local land at z = 2, even on a cross slope.
+ *   A fifth value gives the run divided by the distance back to where the land is at the slab height. For example, `meet: [2, 0, 5, 0, 1.5]`
+ *   rises at a constant grade to a hillside rising from the slab height at x = 0. Use the same ratio on all sides that share a mitre.
  * @param {ReturnType<import('../land/natural-cover.js').createNaturalCover>} [options.cover] How its grass is worn, and where feet have trodden ways through it: the earth shows there. Give
  *   `growGrass` the same, and the blades stand where the ground is green.
  * @param {object} [options.base] What lies where no area does: `surface`, `colour`, `wear`, and `covered` as an area has it. Grass unless given.
  * @param {import('./outdoor-flight.js').OutdoorFlight[]} [options.flights=[]] Steps between two levels; one that says no `y0` or `y1` ends on what is laid there; one that says `isRamp` is a ramp (`layRamp`).
  * @param {GroundHole[]} [options.holes=[]] Where the ground is cut away.
- * @param {{ line: number[][], closed?: boolean, group: string, holds?: object, width?: number, rise?: number, surface?: string, colour?: number, wear?: number }[]} [options.kerbs=[]] Stones along lines that go
+ * @param {{ line: number[][], closed?: boolean, group: string, holds?: object, width?: number, rise?: number, surface?: string, colour?: number, wear?: number, nose?: number }[]} [options.kerbs=[]] Stones along lines that go
  *   round all the areas of one `group` together, which lies to their left (`roadSurface` gives them): unbroken where one area ends and the next begins. Closed ones hold the group: nothing of
  *   it lies beyond them, and within them what no area covers is as `holds` says (a row as of `areas`), or as the first of the group. They lie over all `areas` told before the first of the group, and over all of them where none is of it.
+ *   An adjoining area can give its stretch of the kerb a different `kerbColour` (sRGB) and `kerbNose` (metres), leaving its width and height unchanged.
  * @param {number} [options.cell=2] The side of a square of the land, metres.
  * @param {{ x0: number, z0: number, x1: number, z1: number } | ((x: number, z: number) => boolean)} [options.within] What is laid elsewhere, and left out here: a rectangle, or whether a place is; its
  *   sides must fall on the lines of this ground's own squares.
  * @param {number} [options.skirt=0] How far a hem hangs down from its border, metres, and from the seam round what is laid elsewhere, to close it whichever of the two grounds stands higher there.
  * @param {number} [options.tile=48] The side of what is given at once, metres.
- * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, areaAt: Function, laidAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[], edgesOf: Function }} `heightAt(x, z)` is where one stands, on a step and
- *   a rim too; `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `laidAt` includes the base and omits the stones of an edge; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
+ * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, areaAt: Function, laidAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[], edgesOf: Function }} `heightAt(x, z)` is where one stands, on a step and
+ *   a rim too. `growsAt(x, z, spread = 0)` asks whether a tuft centred on grass clears paving and raised and flush edging by its spread in metres.
+ *   `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `laidAt` includes the base and omits the stones of an edge; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
  *   flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
  */
 export function layGround({
@@ -152,7 +174,21 @@ export function layGround({
       (sheet && held.get(sheet))
     );
   }
-  const heightOf = (area, x, z) => (area ? (area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0)) : drawnLand(x, z)),
+  const heightOf = (area, x, z) => {
+      if (!area) return drawnLand(x, z);
+      let floor = area.stepAt?.(x, z) ?? area.y ?? drawnLand(x, z) + (area.rise ?? 0);
+      const span = area.meet;
+      if (span) {
+        const dx = span[2] - span[0],
+          dz = span[3] - span[1],
+          share = ((x - span[0]) * dx + (z - span[1]) * dz) / (dx * dx + dz * dz || 1),
+          t = Math.max(0, Math.min(1, share)),
+          spread = span[4] ?? 0;
+        // On a hill the rise to the land itself grows as 1 + spread * t. Cancel that growth for a straight ramp.
+        floor += (drawnLand(x, z) - floor) * (spread ? (t * (1 + spread)) / (1 + spread * t) : t);
+      }
+      return area.crown ? floor + crownHeight(area.crown, x, z) : floor;
+    },
     rimAt = (x, z) => {
       layEdges(tileX(x), tileZ(z));
       return rims.at(x, z);
@@ -190,7 +226,9 @@ export function layGround({
     const { parts, sides, lies } = area.points ? { parts: convexParts(area.points) } : wayGround(area.line, area.width),
       cuts = (area.holes ?? []).map(hole => cleanOutline(hole));
     lines.set(area, [
-      ...(sides ? sides.map(line => ({ line, closed: false })) : [{ line: cleanOutline(area.points), closed: true }]),
+      ...(sides
+        ? sides.map((line, i) => ({ line, closed: false, side: i ? 'left' : 'right' }))
+        : [{ line: cleanOutline(area.points), closed: true }]),
       ...cuts.map(hole => ({ line: [...hole].reverse(), closed: true })),
     ]);
     const by = cuts.flatMap(convexParts);
@@ -259,9 +297,10 @@ export function layGround({
   for (const area of edged) {
     const own = [];
     partsOf.set(area, own);
-    for (const { line, closed } of lines.get(area)) {
-      const many = closed ? line.length : line.length - 1,
-        spare = (area.edge?.width ?? 0.15) + 0.1;
+    for (const { line, closed, side } of lines.get(area)) {
+      const edge = side && area.edge?.side && side !== area.edge.side ? null : area.edge,
+        many = closed ? line.length : line.length - 1,
+        spare = (edge?.width ?? 0.15) + 0.1;
       for (let first = 0, end; first < many; first = end) {
         const [x0, z0] = line[first],
           box = { x0, z0, x1: x0, z1: z0 };
@@ -270,7 +309,7 @@ export function layGround({
           if (end > first && Math.max(x - box.x0, box.x1 - x, z - box.z0, box.z1 - z) > LONG) break;
           Object.assign(box, { x0: Math.min(box.x0, x), z0: Math.min(box.z0, z), x1: Math.max(box.x1, x), z1: Math.max(box.z1, z) });
         }
-        const part = { area, line, closed, first, end, order: told++, beams: null, isLaid: false };
+        const part = { area, edge, line, closed, first, end, order: told++, beams: null, isLaid: false };
         own.push(part);
         for (let i = tileX(box.x0 - spare); i <= tileX(box.x1 + spare); i++)
           for (let j = tileZ(box.z0 - spare); j <= tileZ(box.z1 + spare); j++) {
@@ -282,10 +321,10 @@ export function layGround({
       }
     }
   }
+  const heldSide = area => (area.isKerb ? (held.get(area.group) ?? areas.find(({ group }) => group === area.group)) : area);
   function beamsOf(part) {
     if (part.beams) return part.beams;
-    const { area, line, closed, first, end } = part,
-      { edge = null } = area,
+    const { area, edge, line, closed, first, end } = part,
       { width = 0.15, rise = 0, y } = edge ?? { width: 0 };
     return (part.beams = beamsAlong({
       ...{ line, closed, width, first, end },
@@ -302,12 +341,13 @@ export function layGround({
         return isOne ? null : (there ?? base);
       },
       levels(there, x, z, inX, inZ) {
-        const own = area.isKerb ? (held.get(area.group) ?? areas.find(({ group }) => group === area.group)) : area,
+        const own = heldSide(area),
           inner = heightOf(own, x, z),
           outer = heightOf(there === base ? null : there, x, z),
           // a kerb on a bank stands no lower than what it holds
-          behind = area.isKerb ? heightOf(own, inX, inZ) : inner;
-        return [Math.min(inner, outer), y ?? Math.max(inner, outer, behind) + rise + (area.isKerb ? KERB_OVER : 0)];
+          behind = area.isKerb ? heightOf(own, inX, inZ) : inner,
+          over = area.isKerb ? KERB_OVER * Math.min(1, Math.abs(inner - outer) / DROPPED) : 0;
+        return [Math.min(inner, outer), y ?? Math.max(inner, outer, behind) + rise + over];
       },
       bends: crossings,
     }));
@@ -320,7 +360,7 @@ export function layGround({
   }
   function layStones(part) {
     part.isLaid = true;
-    const { edge } = part.area,
+    const { edge } = part,
       beams = beamsOf(part);
     if (!edge) return;
     const stands = edge.y !== undefined || edge.rise > STANDS;
@@ -332,6 +372,34 @@ export function layGround({
           y0 + (y1 - y0) * Math.max(0, Math.min(1, ((x - beam.from[0]) * frame.ax + (z - beam.from[1]) * frame.az) / length)),
       });
     }
+  }
+  const closest = [0, 0],
+    grassAt = (x, z) => (areaAt(x, z)?.surface ?? base.surface) === 'grass';
+  // A tuft rooted in grass may still straddle an edge. Stones have their own footprints. For the ground itself ask
+  // what shows just across the nearest edge, since a lawn can lie over older paving, or stop to let it show through.
+  const meetsHardGround = (index, x, z, spread) =>
+    index.some(x - spread, z - spread, x + spread, z + spread, ({ part, area }) => {
+      if (index !== pieces && inConvex(part, x, z)) return true;
+      for (let a = 0, b = part.length - 1; a < part.length; b = a++) {
+        if (segmentDistance(x, z, part[a], part[b], closest) > spread) continue;
+        if (index !== pieces) return true;
+        const [u, v] = closest;
+        if (!grassAt(u, v)) return true;
+        if (area.surface !== 'grass') continue;
+        // Outward from the lawn even if the centre lies exactly on its boundary.
+        const dx = part[a][0] - part[b][0],
+          dz = part[a][1] - part[b][1],
+          step = 0.001 / (Math.hypot(dx, dz) || 1);
+        if (!grassAt(u - dz * step, v + dx * step)) return true;
+      }
+      return false;
+    });
+  function growsAt(x, z, spread = 0) {
+    if (!grassAt(x, z) || (spread > 0 && meetsHardGround(pieces, x, z, spread))) return false;
+    const endX = tileX(x + spread),
+      endZ = tileZ(z + spread);
+    for (let i = tileX(x - spread); i <= endX; i++) for (let j = tileZ(z - spread); j <= endZ; j++) layEdges(i, j);
+    return !meetsHardGround(beds, x, z, spread) && !meetsHardGround(rims, x, z, spread);
   }
   // Whether the wall beside a flight of steps, or a rim, stands before a bare step along all of it, at least as high: its face is then the one that is seen, and the
   // step's would lie in the same plane.
@@ -352,16 +420,20 @@ export function layGround({
         for (const part of parts.get(keyOf(i, j)) ?? []) own.add(part);
       }
     for (const part of [...own].sort((a, b) => a.order - b.order)) {
-      const { area } = part,
-        { edge } = area;
+      const { area, edge } = part;
       for (const beam of beamsOf(part)) {
         const x = (beam.from[0] + beam.to[0]) / 2,
           z = (beam.from[1] + beam.to[1]) / 2;
         if (x < box.x0 || x >= box.x1 || z < box.z0 || z >= box.z1 || isElsewhere(x, z)) continue;
         if (edge) {
-          const { surface = 'granite', colour = 0x8f8c86, wear = 0.5, nose = 0 } = edge;
+          const { surface = 'granite', wear = 0.5 } = edge,
+            beside = area.isKerb ? beam.there : null,
+            nose = beside?.kerbNose ?? edge.nose ?? 0,
+            colour = beside?.kerbColour ?? edge.colour ?? 0x8f8c86;
           faces.use(SURFACE[surface], paint(faces, colour), wear, (edge.seed ?? area.seed ?? 0) & 255);
-          buildBeam(faces, beam, nose);
+          // The edge belongs to the area, which may be either the high walk or the sunken road beside it.
+          const inside = nose > 0 && heightOf(heldSide(area), x, z) < heightOf(beam.there === base ? null : beam.there, x, z);
+          buildBeam(faces, beam, nose, inside);
           continue;
         }
         const inner = heightOf(area, x, z),
@@ -411,7 +483,7 @@ export function layGround({
     }
     for (const each of left) laid.push({ part: each, area: held.get(group) ?? null });
   }
-  // The sides of the pits, seen from within them: up to the ground beside, wherever that steps or falls. A flight cut into a slope is one too,
+  // What is dug has sides, and the border a hem. A flight cut into a slope is a pit too,
   // but for the sides where a wall of its own stands.
   const pits = [
     ...holes.filter(({ open }) => !open).map(({ y, ...hole }) => ({ ...hole, floorAt: () => y })),
@@ -419,64 +491,7 @@ export function layGround({
       ...{ points: outline, floorAt: stepAt, walls, surface, colour, wear },
     })),
   ];
-  function digSides(faces, box) {
-    for (const { points, floorAt, walls = [], surface = 'gravel', colour = 0x75614a, wear = 0.6 } of pits) {
-      cleanOutline(points).forEach((to, i, outline) => {
-        const from = outline[(i + 1) % outline.length], // the other way round: it looks into the pit
-          { frame, length } = wallFrame(from, to, 0),
-          beside = (height, u, off) => height(from[0] + frame.ax * u + frame.nx * off, from[1] + frame.az * u + frame.nz * off),
-          topAt = u => beside(heightAt, u, -BESIDE),
-          footAt = u => beside(floorAt, u, BESIDE),
-          stops = [0, ...crossings(from, to).filter(u => u > 0.01 && u < length - 0.01), length];
-        const beyond = [(from[0] + to[0]) / 2 - frame.nx * BESIDE, (from[1] + to[1]) / 2 - frame.nz * BESIDE];
-        if (walls.some(({ outline: wall }) => insidePolygon(wall, ...beyond))) return;
-        faces.place(frame, OPEN_SKY);
-        faces.use(SURFACE[surface], paint(faces, colour), wear);
-        const dig = (u0, u1) => {
-          const [a, b] = [topAt(u0 + 1e-3), topAt(u1 - 1e-3)],
-            [c, d] = [footAt(u0 + 1e-3), footAt(u1 - 1e-3)];
-          if (Math.max(Math.abs(a - b), Math.abs(c - d)) > STANDS && u1 - u0 > 0.02) {
-            // it may step between them: found by halves
-            dig(u0, (u0 + u1) / 2);
-            dig((u0 + u1) / 2, u1);
-          } else if (a > c || b > d) faces.face([[u0, c, 0], [u1, d, 0], [u0, Math.max(c, a), 0], [u1, Math.max(d, b), 0]]); // prettier-ignore
-        };
-        for (let k = 0; k + 1 < stops.length; k++) {
-          const u = (stops[k] + stops[k + 1]) / 2,
-            [x, z] = [from[0] + frame.ax * u, from[1] + frame.az * u];
-          if (x >= box.x0 && x < box.x1 && z >= box.z0 && z < box.z1) dig(stops[k], stops[k + 1]);
-        }
-      });
-    }
-  }
-  // a hem down from the border, seen from outside
-  function hang(faces, box) {
-    const row = (from, to, isBorder) => {
-      if (!isBorder) return;
-      const [a, b] = [heightAt(...from), heightAt(...to)],
-        { frame, length } = wallFrame(from, to, 0);
-      faces.place(frame, OPEN_SKY);
-      faces.use(SURFACE[base.surface], paint(faces, base.colour), base.wear ?? 0.4);
-      faces.face([[0, a - skirt, 0], [length, b - skirt, 0], [0, a, 0], [length, b, 0]]); // prettier-ignore
-    };
-    if (within)
-      for (let z = box.z0; z < box.z1 - 1e-6; z += cell)
-        for (let x = box.x0; x < box.x1 - 1e-6; x += cell) {
-          if (isElsewhere(x, z)) continue;
-          row([x, z + cell], [x + cell, z + cell], isElsewhere(x, z + cell));
-          row([x + cell, z], [x, z], isElsewhere(x, z - cell));
-          row([x + cell, z + cell], [x + cell, z], isElsewhere(x + cell, z));
-          row([x, z], [x, z + cell], isElsewhere(x - cell, z));
-        }
-    for (let x = box.x0; x < box.x1 - 1e-6; x += cell) {
-      row([x, rect.z1], [x + cell, rect.z1], box.z1 === rect.z1);
-      row([x + cell, rect.z0], [x, rect.z0], box.z0 === rect.z0);
-    }
-    for (let z = box.z0; z < box.z1 - 1e-6; z += cell) {
-      row([rect.x1, z + cell], [rect.x1, z], box.x1 === rect.x1);
-      row([rect.x0, z], [rect.x0, z + cell], box.x0 === rect.x0);
-    }
-  }
+  const { digSides, hang } = groundSides({ rect, cell, base, skirt, isElsewhere: within ? isElsewhere : null, heightAt, crossings, pits });
 
   // ── A tile at a time ──
   function boxes() {
@@ -502,13 +517,14 @@ export function layGround({
     heightAt,
     bareAt: (x, z) => heightOf(areaAt(x, z), x, z),
     areaAt,
+    growsAt,
     laidAt: (x, z) => (rimAt(x, z) || beds.at(x, z) ? null : (areaAt(x, z) ?? base)),
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
     solids: stairs.flatMap(({ solids }) => solids),
     edgesOf(row) {
       const area = kerbed[kerbs.indexOf(row)] ?? row;
-      return area.edge ? partsOf.get(area).flatMap(beamsOf) : [];
+      return area.edge ? partsOf.get(area).flatMap(part => (part.edge ? beamsOf(part) : [])) : [];
     },
     boxes,
     buildBox,

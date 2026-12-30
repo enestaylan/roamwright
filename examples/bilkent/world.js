@@ -18,6 +18,7 @@ import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { buildInSquares } from 'roamwright/geometry/towns/furnished-ways.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { createSignalLamps } from 'roamwright/rendering/light/signal-lamps.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
 import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
@@ -38,9 +39,11 @@ import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
-import { buildQuarters } from './country.js';
+import { buildQuarters, outlines } from './country.js';
+import { LABELS } from './data/groceries.js';
 import { showQuarter } from './lojmans/show.js';
 import { CREDITS, WATERS } from './data/map.js';
 import { clubBays } from './estates/club.js';
@@ -49,12 +52,14 @@ import { estateBays } from './estates/streets.js';
 import { orderTrees } from './estates/work.js';
 import { graduateStands } from './graduate-stands.js';
 import { campusGround } from './ground.js';
+import { standOdeon } from './odeon/stand.js';
 import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
-import { HABITS } from './life/roads.js';
-import { BAYS, BY_ROADS, strewnByRoads, takenAt, weedsByRoads } from './roads.js';
-import { HARD, SEED, clearOfTrees, isOutside, outlines, standingOn } from './standing.js';
+import { HABITS, lights } from './life/roads.js';
+import { BAYS, BY_ROADS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
+import { buildYards } from './staff-quarter.js';
+import { HARD, SEED, clearOfTrees, isGrown, standingOn } from './standing.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
@@ -102,10 +107,13 @@ const NIGHT = {
 
 function build(world) {
   const { worldGroup: group, spaces, land } = world,
-    premises = standWorldPremises(world, { plans, awake }),
+    premises = standWorldPremises(world, { plans, awake, kit: { stock: createGoodsStock({ labels: LABELS }) } }),
     { kit } = premises,
     faces = new CityFaces(),
-    { lamps, solids } = buildThings(faces, land.groundAt),
+    { lamps, junctions, solids } = buildThings(faces, land.groundAt, land.bareAt),
+    lampsOfLights = createSignalLamps({ items: junctions, signals: lights }),
+    yards = new CityFaces(),
+    fenced = buildYards(yards, land.groundAt),
     outskirts = new CityFaces(),
     { furnished } = standing,
     quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
@@ -115,7 +123,9 @@ function build(world) {
   addHouses(spaces, plantOut(garden.plant, coffeeGrounds.greens, { ground: land.groundAt }), { room: 0.2 });
   garden.stand();
   const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
-  group.add(cityMesh(faces, kit.outside));
+  lampsOfLights.update(0);
+  group.add(lampsOfLights.mesh);
+  group.add(cityMesh(faces, kit.outside), cityMesh(yards, kit.outside));
   for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
     group.add(Object.assign(cityMesh(square, kit.outside), { name: 'furniture' }));
   buildQuarters(outskirts, land.groundAt);
@@ -152,7 +162,7 @@ function build(world) {
     shape: world.workers.run('statue shape', { name: 'founder' }),
   });
   group.add(statue.group);
-  addHouses(spaces, [...solids, ...quarter.solids, ...statue.solids, ...standing.solids], { room: 0.2 });
+  addHouses(spaces, [...solids, ...quarter.solids, ...fenced.solids, ...statue.solids, ...standing.solids], { room: 0.2 });
   // the library is not walked into yet, but it is lit till late
   const lit = [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(({ name }) => name.startsWith('Kütüphane'))],
     fronts = lit.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
@@ -170,7 +180,7 @@ function build(world) {
   kit.uniforms.uSpill.value = 1.3;
   const buses = life.show(world, kit.glass),
     parked = [
-      ...carsInBays([...BAYS, ...coffeeGrounds.bays], { heightAt: land.groundAt, seed: 5, taken: takenAt }),
+      ...carsInBays([...BAYS, ...coffeeGrounds.bays], { heightAt: land.groundAt, seed: 5, taken: PARKED_SHARE }),
       ...carsInBays([...estateBays(), ...clubBays()], { heightAt: land.groundAt, seed: 6, taken: ({ taken }) => taken }),
     ],
     estates = standEstates(world, kit),
@@ -183,15 +193,19 @@ function build(world) {
   const mirror = createBasinMirror({ renderer, scene, camera, basins: land.pools, material: land.water.mesh.material });
   const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
     ball = createGameBall(group, kit.inside.cloth);
+  const campusStands = Promise.all([shut.ready, trees.ready, statue.ready, cars.ready, graduate.ready, buses.ready]),
+    odeon = standOdeon(world, { kit, after: campusStands });
   let stands = false,
     drawn = 0;
-  Promise.all([shut.ready, trees.ready, statue.ready, cars.ready, graduate.ready, buses.ready]).then(() => (stands = true));
+  Promise.all([campusStands, odeon.first]).then(() => (stands = true));
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update((clock += seconds));
+    lampsOfLights.update(buses.line.seconds);
+    odeon.update(seconds);
     garden.update(clock);
     // the estates lie a kilometre off: they come when all else stands, or first for whoever arrives there
     const isByEstates = estates.isBy();
@@ -236,7 +250,7 @@ window.world = await createWorld({
   map: drawMap,
   search: { entries: groups },
   addresses: { plans, isFree: (x, z, room) => (isClear ??= clearOfTrees(standing.trees))(x, z, room) },
-  grass: { clearAt: isOutside },
+  grass: { clearAt: isGrown },
   // (an hour of its day is four minutes of ours: who sits down in a lesson has time to write something)
   sky: { hour: views[0].hour, dayMinutes: 96, ...NIGHT, fill: 3 },
   picture: { grade: { open: 1.8, contrast: 0.06, vignette: 0.16 } },

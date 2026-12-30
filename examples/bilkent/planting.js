@@ -71,8 +71,8 @@ export function plantCampus(world, places, stuff, more) {
         ...{ parent, camera, seed, workers, sun: () => sky.sun },
         material: putPlantsUnderLamps(material, land.uniforms),
         kinds: FORMS.map(({ name, index }) => {
-          const { park, tree } = KINDS[name];
-          return park ? ofPark(park, index) : grownTreeKind(workers, tree, { form: index, seed });
+          const { park, tree, whorls, greens } = KINDS[name];
+          return park ? ofPark(park, index) : grownTreeKind(workers, tree, { form: index, seed, whorls, greens });
         }),
         reach: { whole: 60, light: 150 },
       },

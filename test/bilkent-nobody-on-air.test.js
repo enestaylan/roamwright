@@ -13,6 +13,10 @@ import { INDOORS_HERE } from '../examples/bilkent/life/indoors.js';
 import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { HOUSES_READ, OUTDOOR_POSTS } from '../examples/bilkent/life/staff.js';
+import { odeonBody, odeonChair } from '../examples/bilkent/odeon/body.js';
+import { AT as ODEON } from '../examples/bilkent/odeon/figures.js';
+import { ODEON_POSTS, odeonPeople } from '../examples/bilkent/odeon/life.js';
+import { buildYards } from '../examples/bilkent/staff-quarter.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { buildThings } from '../examples/bilkent/things.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
@@ -35,7 +39,10 @@ import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
-  CAMPUS = { x0: -180, z0: -960, x1: 330, z1: 380 },
+  DRAWN = [
+    { x0: -180, z0: -960, x1: 330, z1: 380 },
+    { x0: 1000, z0: -1640, x1: 1100, z1: -1530 },
+  ], // the campus, and round the coffee house by the traffic lights
   SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
   RESTING = new Set([...Object.keys(SEATED), 'lean']);
 
@@ -107,13 +114,59 @@ test('every seat in use indoors bears the hips and feet of whoever sits there', 
   assert.ok(count > 600, `${count} seats`);
 });
 
+test('at the Odeon chairs, steps, stage and floors bear whoever comes, and all walk on them and through nothing', () => {
+  const { faces, seats } = odeonBody(),
+    { shell } = odeonChair().far,
+    drawn = drawnSurfaces(),
+    put = ([x, y, z]) => [ODEON.x + x, ODEON.y + y, ODEON.z + z],
+    chair = { attributes: { position: { array: shell.position, count: shell.position.length / 3 } }, index: { array: shell.index, count: shell.index.length } }; // prettier-ignore
+  drawn.add(faces, 'the Odeon', put);
+  for (let i = 0; i < seats.length; i += 4)
+    drawn.addGeometry(
+      chair,
+      'a chair',
+      placeOf({ at: [ODEON.x + seats[i], ODEON.z + seats[i + 2]], y: ODEON.y + seats[i + 1], turn: seats[i + 3] }),
+    );
+  const parts = odeonPeople(() => ODEON.y - 6);
+  for (const { spots, y } of ODEON_POSTS) for (const [x, z] of spots) assert.ok(Math.abs(drawn.off(x, z, y)) < OFF, `a post at ${x}, ${z}`);
+  let looks = 0;
+  for (const part of parts) {
+    const { count, wrong } = restOn(drawn, part);
+    assert.ok(count > 15, `${count} places`);
+    assert.deepEqual(wrong, []);
+    const people = createPlacePeople({ ...part, hour: 12.2 }),
+      found = { air: [], through: [] };
+    for (let second = 0; second < 90; second++) {
+      for (let k = 0; k < 10; k++) people.update(0.1, 12.2);
+      for (const { ax, az, role, settled } of people.figures.filter(({ out }) => out === 1)) {
+        if (RESTING.has(role) && settled > 0) continue;
+        looks++;
+        const y = part.heightAt(ax, az),
+          where = [ax - ODEON.x, y - ODEON.y, az - ODEON.z].map(value => value.toFixed(1)).join(', ');
+        // (behind their doors they are in the foyer, a building of its own)
+        if (ax - ODEON.x > 5 && ax - ODEON.x < 13.45 && Math.abs(az - ODEON.z) < 12.7) continue;
+        if (Math.abs(drawn.off(ax, az, y)) > OFF) found.air.push(where);
+        if (drawn.at(ax, az).some(surface => surface.y > y + 0.22 && surface.y < y + 1.7)) found.through.push(where);
+      }
+    }
+    assert.deepEqual(Object.entries(found).map(([what, all]) => [what, [...new Set(all)].slice(0, 12)]), [['air', []], ['through', []]]); // prettier-ignore
+  }
+  assert.ok(looks > 1000, `${looks} looks`);
+  for (const hour of [8.8, 12.2, 17]) {
+    const people = createPlacePeople({ ...parts[0], hour });
+    people.update(0.1, hour);
+    const before = people.figures.filter(({ out, ax, az }) => out === 1 && Math.hypot(ax - ODEON.x - 20, az - ODEON.z) < 14);
+    assert.ok(before.length >= 4, `${before.length} before its doors at ${hour}`);
+  }
+});
+
 // The campus out of doors as it is drawn: its ground, the houses, what stands round them, and its own things.
 function drawOutside() {
   const told = campusGround(plans),
     campus = layCountry(told),
     outside = drawnSurfaces();
   campus.tiles.forEach((tile, i) => {
-    if (tile.x1 > CAMPUS.x0 && tile.x0 < CAMPUS.x1 && tile.z1 > CAMPUS.z0 && tile.z0 < CAMPUS.z1)
+    if (DRAWN.some(({ x0, z0, x1, z1 }) => tile.x1 > x0 && tile.x0 < x1 && tile.z1 > z0 && tile.z0 < z1))
       outside.add(campus.buildTile(i), 'ground');
   });
   for (const plan of [
@@ -140,6 +193,7 @@ function drawOutside() {
   }
   const things = new CityFaces();
   buildThings(things, campus.heightAt);
+  buildYards(things, campus.heightAt);
   buildSchool(things, campus.heightAt);
   buildSlope(things, campus.heightAt);
   buildPlayYard(things, PLAYGROUND, { groundAt: campus.heightAt, bareAt: campus.heightAt });
@@ -172,7 +226,10 @@ describe('out of doors', () => {
   test('some students are beside every entrance at any hour of the day, whatever is taught, and one group at least by night', () => {
     const groups = parts.filter(part => part.roundTrips),
       library = entrances.filter(({ house }) => house.file?.startsWith('library-')),
-      academic = plans.filter(plan => plan.name !== 'Merkez Spor Salonu').flatMap(plan => doorsOut(plan, { houses: plans })),
+      // (the Odeon's have people of their own, looked at above)
+      academic = plans
+        .filter(plan => !['Merkez Spor Salonu', 'Odeon', 'Starbucks'].includes(plan.name))
+        .flatMap(plan => doorsOut(plan, { houses: plans })),
       at = (door, other) => Math.hypot(door.x - other.x, door.z - other.z) < 0.01,
       friends = (part, hour) => {
         const people = createPlacePeople({ ...part, hour });
@@ -183,7 +240,7 @@ describe('out of doors', () => {
       change = 0;
     const doing = new Set();
     for (const door of [...academic, ...library]) {
-      // At the sports hall the approaches are too narrow. The upper door at FF leads onto its balcony.
+      // At the sports hall the approaches are too narrow, and the coffee house's own guests fill its veranda. The upper door at FF leads onto its balcony.
       if (door.y !== undefined && door.y > groups[0].heightAt(door.x + door.nx * 0.4, door.z + door.nz * 0.4) + 1) continue;
       const part = groups.find(p => at(door, p.doors[0]));
       assert.ok(part, `at ${door.x}, ${door.z}`);

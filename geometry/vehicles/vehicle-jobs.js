@@ -84,10 +84,17 @@ export async function orderVehicles(pool, { list, names = Object.keys(vehicleKin
   const run = (job, input, of) => {
       const key = `${job} ${input}`,
         has = own.get(key);
-      if (has && has.of === of) return has.made;
-      const made = pool.run(job, input).catch(() => (own.delete(key), null));
-      own.set(key, { of, made });
-      return made;
+      if (has && has.of === of) {
+        const made = has.made ?? has.seen.deref();
+        if (made) return made;
+      }
+      const order = { of, made: pool.run(job, input).catch(() => (own.delete(key), null)), seen: null };
+      own.set(key, order);
+      // whoever asks while it is made, or while another still has it, is given the same; it is not held for those who may never ask
+      void order.made.then(made => {
+        if (made) Object.assign(order, { made: null, seen: new WeakRef(made) });
+      });
+      return order.made;
     },
     kinds = Object.fromEntries(names.map(name => [name, vehicleKind(name, list)])),
     all = Array.from({ length: RIDERS }, (_, number) => number),

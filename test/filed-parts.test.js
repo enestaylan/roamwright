@@ -24,6 +24,13 @@ test('the last part filed lies on top, whether it is a bed or a wood', () => {
       laid.over(x, z, 16).map(({ name }) => name),
       rows.map((row, i) => (reach(row, x, z, 16) ? i : -1)).filter(i => i >= 0),
     );
+    const asked = [];
+    assert.ok(!laid.some(x, z, x + 16, z + 16, ({ name }) => (asked.push(name), false)));
+    assert.deepEqual([...new Set(asked)].sort((a, b) => a - b), rows.map((row, i) => (reach(row, x, z, 16) ? i : -1)).filter(i => i >= 0)); // prettier-ignore
+    assert.equal(
+      laid.some(x, z, x + 16, z + 16, () => true),
+      asked.length > 0,
+    );
   }
 });
 
