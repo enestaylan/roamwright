@@ -63,6 +63,14 @@ test('who is set down far off finds the things of its streets there, and nobody 
   assert.equal(comers.readyBefore({ x: 2000, z: 0 }), null);
 });
 
+test('a place somebody may go to is made while they are still elsewhere, so that nobody waits', async () => {
+  const { comers } = street();
+  await turns(comers, 0);
+  comers.foresee({ x: 2000, z: 0 });
+  await turns(comers, 0, 40);
+  assert.equal(comers.readyBefore({ x: 2000, z: 0 }), null);
+});
+
 test('who is set down looking one way waits for what lies there, and the rest comes at once after', async () => {
   const { comers, near } = street(),
     eye = { x: 2000, z: 0 };

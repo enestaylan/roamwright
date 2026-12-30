@@ -245,6 +245,10 @@ export async function createWorld(options = {}) {
     const waits = [world.land?.laidBefore?.(at), world.comers.readyBefore(at)].filter(Boolean);
     return waits.length ? Promise.all(waits).then(() => {}) : null;
   };
+  const foresee = at => {
+    world.land?.foresee?.(at);
+    world.comers.foresee(at);
+  };
   function enter() {
     hasEntered = true;
     drawn = 0;
@@ -588,7 +592,7 @@ export async function createWorld(options = {}) {
       ...pageParts,
       ...(visitor?.arrive && world.addresses && { arrive: world.addresses.goTo }),
       ...{ name, spaces, visitor, land, places, roads, homes, sky, sound, films, camera, id, host, words: options.words },
-      stage,
+      ...{ stage, foresee },
       title: world.title?.joinSearch ? world.title : null,
       numbers: readout.page,
       people: rowsOf(given.people, 'list').map(row => ({ kind: given.people.kind, ...row })),

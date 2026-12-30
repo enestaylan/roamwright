@@ -62,10 +62,10 @@ export function comersOf(group) {
  * @param {<T>(ask: () => T) => T} [o.hurry] Has what is asked for within it done before all else, for whoever waits to be set down: the `hurry` of the pool that makes it.
  * @returns {{ add: (rows: WorldComer[]) => { near: () => { x: number, y: number, z: number, radius: number, stands: boolean }[], drop: () => void },
  *   follow: (seconds: number, eye: { x: number, y: number, z: number }) => void, near: () => object[], makeSome: (until?: number) => boolean,
- *   readyBefore: (at: { x: number, y?: number, z: number, look?: { x: number, z: number } }) => Promise<void> | null }} `add` takes more of them, and gives those of them that are within their reach and how to be rid of all; `near` gives those of everybody: whoever
+ *   readyBefore: (at: { x: number, y?: number, z: number, look?: { x: number, z: number } }) => Promise<void> | null, foresee: (at: { x: number, y?: number, z: number }) => void }} `add` takes more of them, and gives those of them that are within their reach and how to be rid of all; `near` gives those of everybody: whoever
  *   does not stand (`stands`) is late;
  *   `follow` looks what is due and makes some of it; `makeSome` works until the clock says so, true once nothing near is lacking; `readyBefore` has all made that is seen from a place, and what lies behind whoever
- *   will `look` that way right after it; null where it is.
+ *   will `look` that way right after it; null where it is; `foresee` begins with a place somebody may go to in a moment.
  */
 export function createWorldComers({ hurry = ask => ask() } = {}) {
   const foresight = createForesight(),
@@ -184,6 +184,9 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
           }
         },
       };
+    },
+    foresee({ x, y, z }) {
+      if (!goal || goal.isReady) goal = { x, y, z, look: null, held: 0, isReady: true };
     },
     readyBefore(at) {
       const look = at.look && { x: at.look.x - at.x, z: at.look.z - at.z },

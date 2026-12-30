@@ -107,6 +107,7 @@ export const PAGE_WORDS = Object.freeze({
  * @param {object | null} [options.title=null] The title that stands over it (`createWorldTitle`): the search opens over that too, and what is found there
  *   is gone to once the page is shown.
  * @param {boolean | object | Function} [options.search] For `createWorldSearch`; its `entries` are found besides the places.
+ * @param {(at: { x: number, z: number }) => void} [options.foresee] Told where the visitor may go to in a moment, as the search has it.
  * @param {object | Function} [options.wiki] For `createWorldWiki`: `kinds` and `articles`, and what else `createWiki` takes. None unless given.
  * @param {boolean | object | Function} [options.settings] For `createSettings`; its `rows` stand under the engine's own.
  * @param {boolean | object | Function} [options.controls] For `createControlsPanel`.
@@ -129,6 +130,7 @@ export function createWorldPage({
   name,
   spaces,
   visitor = null,
+  foresee = null,
   arrive = visitor?.arrive ? to => visitor.arrive(to) : null,
   land,
   places = [],
@@ -288,6 +290,7 @@ export function createWorldPage({
         visitor,
         button: at('b-search') ?? false,
         travel: to => travel(to),
+        foresee,
       })) ||
     null;
   title?.joinSearch(search);
