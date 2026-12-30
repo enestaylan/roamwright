@@ -130,12 +130,27 @@ test('a laptop lies on the thighs, whichever way one sits', () => {
     }
 });
 
+function middleOf(points, hand) {
+  const { aJoints, aWeight } = person.near;
+  const own = [...aWeight.keys()].filter(i => i % 2 === 0 && aJoints[i] === hand && aWeight[i] > 200).map(i => (i / 2) * 3);
+  return [0, 1, 2].map(k => own.reduce((sum, at) => sum + points[at + k], 0) / own.length);
+}
+
+test('one hand holds the lock steady and the other works the dials without leaving the barrel', () => {
+  const turns = [];
+  for (let t = 0; t < 6; t += 0.125) {
+    const pose = person.pose({ focus: 'bend', at: 'unlock', ph: 1, t });
+    for (const hand of [HAND_L, HAND_R]) {
+      const [x, y, z] = middleOf(pose, hand);
+      assert.ok(Math.abs(x) < 0.08 && Math.hypot(y - 0.834, z - 0.42) < 0.065);
+      if (hand === HAND_R) turns.push(x);
+    }
+    assert.equal(person.held(), null);
+  }
+  assert.ok(Math.max(...turns) - Math.min(...turns) > 0.03);
+});
+
 test('among books: a hand goes to the backs on a shelf, and whoever bends over a table has both hands on what lies there', () => {
-  const { aJoints, aWeight } = person.near,
-    middleOf = (points, hand) => {
-      const own = [...aWeight.keys()].filter(i => i % 2 === 0 && aJoints[i] === hand && aWeight[i] > 200).map(i => (i / 2) * 3);
-      return [0, 1, 2].map(k => own.reduce((sum, at) => sum + points[at + k], 0) / own.length);
-    };
   let far = [0, 0, 0];
   for (let t = 0; t < 20; t += 0.5) {
     const at = middleOf(person.pose({ focus: 'wait', at: 'browse', ph: 1, t }), HAND_R);

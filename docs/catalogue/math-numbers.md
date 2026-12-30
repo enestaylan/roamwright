@@ -110,6 +110,8 @@ import { isInReach } from 'roamwright/math/numbers/kept-in-reach.js';
 barrier.visible = isInReach(barrier.visible, camera.position.distanceTo(barrier.position), 60);
 ```
 
+**Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
+
 ## The short way round from one angle, hour or phase to another
 
 `wrapRadians` of `math/numbers/periodic.js` ([Matter and motion](matter.md)). Sums on a circle: phases that run from 0 to 1 and start again, and angles, always by the shorter way round.

@@ -325,6 +325,25 @@ buildFerryHall(faces, glass, { ...quay, x: 110, up: 1.5 }, FERRY_HALLS.stop); //
 
 **In `FERRY_HALLS`:** `hall`, `pavilion`, `stop`.
 
+## A flag with a crescent and a star, a university's banner with its seal, a star on a cloth
+
+`crescentPrint` of `geometry/towns/flag-prints.js` ([Parts](part.md)). What is printed on flags and long banners, as `layPrint` (printed-face.js) takes it: a star of five points, a crescent with its star, a seal on two halves. Colours are the caller's. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { crescentPrint, sealPrint } from 'roamwright/geometry/towns/flag-prints.js';
+import { layPrint } from 'roamwright/geometry/towns/printed-face.js';
+
+const faces = new CityFaces(),
+  sheet = { wide: 2.6, high: 5 };
+faces.place({ x: 0, y: 3, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+layPrint(faces, crescentPrint({ ...sheet, ground: 0x1f5a3c, ink: 0xffffff }), { ...sheet, cloth: true });
+faces.place({ x: 4, y: 3, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+layPrint(faces, sealPrint({ ...sheet, upper: 0x7a1f2b, lower: 0x23406e, seal: 0xf2f0ea, slant: 0.2 }), { ...sheet, cloth: true });
+```
+
+**Shown by:** [bilkent/odeon/dressing.js](../../examples/bilkent/odeon/dressing.js).
+
 ## A floor of patterned stone in a temple, a hall or a tomb, whole or damaged
 
 `figuredFloor` of `geometry/towns/floor-parts.js` ([Parts](part.md)). Floors with a pattern: eight-sided flags with small squares between them, plain or each cut with a figure, scored and torn up where something has been across them; and square flags in bands of two stones about the middle, with what was dug through them left open. A floor of plain square flags is `flagFloor` (masonry-parts.js). Worker-safe.
