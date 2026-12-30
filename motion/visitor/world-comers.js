@@ -59,7 +59,7 @@ export function comersOf(group) {
  */
 /**
  * @param {object} [o]
- * @param {<T>(ask: () => T) => T} [o.hurry] Has what is asked for within it done before all else, for whoever waits to be set down: the `hurry` of the pool that makes it.
+ * @param {<T>(ask: () => T) => T} [o.hurry] Has what is asked for within it done before all else: the `hurry` of the pool that makes it.
  * @returns {{ add: (rows: WorldComer[]) => { near: () => { x: number, y: number, z: number, radius: number, stands: boolean }[], drop: () => void },
  *   follow: (seconds: number, eye: { x: number, y: number, z: number }) => void, near: () => object[], makeSome: (until?: number) => boolean,
  *   readyBefore: (at: { x: number, y?: number, z: number, look?: { x: number, z: number } }) => Promise<void> | null, foresee: (at: { x: number, y?: number, z: number }) => void }} `add` takes more of them, and gives those of them that are within their reach and how to be rid of all; `near` gives those of everybody: whoever
@@ -91,8 +91,9 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
     thing.standing?.letGo();
     Object.assign(thing, { standing: null, made: null, hasCome: false });
   }
-  function order(thing, isAwaited) {
-    const made = isAwaited ? hurry(() => thing.make()) : thing.make();
+  // Asked for before all else the workers have to do: a few small jobs at a time, and each of them is soon in view, while a town's houses may lie seconds deep in their queue.
+  function order(thing) {
+    const made = hurry(() => thing.make());
     if (typeof made?.then !== 'function') {
       Object.assign(thing, { made, hasCome: true });
       return;
@@ -111,7 +112,7 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
   }
   // Orders it, or stands what has come; whether it stands now.
   function bringOn(thing, isAwaited = false) {
-    if (!thing.hasCome && !thing.isOrdered && (isAwaited || ordered < ORDERED)) order(thing, isAwaited);
+    if (!thing.hasCome && !thing.isOrdered && (isAwaited || ordered < ORDERED)) order(thing);
     if (!thing.hasCome) return false;
     thing.standing = thing.stand(thing.made, thing.away < thing.reach());
     if (thing.standing) thing.made = null;
