@@ -198,7 +198,7 @@ import { frontageBays } from 'roamwright/math/plane/frontage.js';
 frontageBays([-40, -15, -11, 9], 8.5); // three houses, a lane of four metres, two houses
 ```
 
-**Gives back:** The bays: the middle and breadth of each, where its front begins and ends, and whether it is the first or the last of that.
+**Gives back:** The bays: the middle and breadth of each, where its front begins and ends, and whether it is the first or the last of that. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js).
 
 ## The outline a belt, a rope or a cloth pulled tight makes round something
 

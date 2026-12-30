@@ -5,7 +5,8 @@
  * @module
  */
 import { marketAisles, tillLine } from 'roamwright/geometry/premises/market-aisles.js';
-import { openHall } from 'roamwright/geometry/premises/open-hall.js';
+import { hallBays, openHall } from 'roamwright/geometry/premises/open-hall.js';
+import { DECK } from '../data/center.js';
 import { AISLES, COLD, FRESH, FRUIT, PILED, TICKETS, WARES } from './goods.js';
 
 const EAST = Math.PI / 2, // the way a thing looks
@@ -156,33 +157,22 @@ const front = [
 ];
 
 // Each length of the exposed deck ends at a cut of the hall so it leaves with the shelves under it.
-const DECK_X = [26.4, 48.65, 79.65, 106],
-  DECK_Z = [7.8, 30.75, 49.2, 68],
-  deck = DECK_X.slice(1).flatMap((right, i) => {
-    const left = DECK_X[i],
-      x = (left + right) / 2,
-      wide = right - left - 0.28;
-    return DECK_Z.slice(1).flatMap((end, j) => {
-      const start = DECK_Z[j],
-        z = (start + end) / 2,
-        deep = end - start - 0.26;
-      return [
-        { thing: 'gridCeiling', y: 5.72, wide, deep, cell: 0.81, main: 3.24, high: 0.28, blade: 0.032, color: 0x82796e, places: [[x, z]] },
-        {
-          thing: 'airDuct',
-          y: 6,
-          long: wide,
-          wide: 0.47,
-          high: 0.33,
-          drop: 0.5,
-          every: 2.5,
-          mouths: 4,
-          color: 0x868484,
-          places: [[x, z - 1.65]],
-        },
-      ];
-    });
-  }),
+const { bays, cuts } = hallBays(DECK),
+  deck = bays.flatMap(({ x, z, wide, deep }) => [
+    { thing: 'gridCeiling', y: 5.72, wide, deep, cell: 0.81, main: 3.24, high: 0.28, blade: 0.032, color: 0x82796e, places: [[x, z]] },
+    {
+      thing: 'airDuct',
+      y: 6,
+      long: wide,
+      wide: 0.47,
+      high: 0.33,
+      drop: 0.5,
+      every: 2.5,
+      mouths: 4,
+      color: 0x868484,
+      places: [[x, z - 1.65]],
+    },
+  ]),
   tubes = [51.75, 57.95, 64.15, 70.35, 76.55, 82.75, 88.95, 95.15],
   overhead = [
     {
@@ -208,7 +198,7 @@ const DECK_X = [26.4, 48.65, 79.65, 106],
 
 /** The rooms of the market for the plan's storey, and their names. */
 export const market = openHall({
-  ...{ name: 'market', x: DECK_X.slice(1, -1), z: DECK_Z.slice(1, -1), things: THINGS },
+  ...{ name: 'market', ...cuts, things: THINGS },
   floor: { surface: 'flags', seed: 30, colour: 0xc0b59e, wear: 0.4 }, // speckled squares of thirty centimetres
   wall: { surface: 'paint', colour: 0xe4e4de, wear: 0.15, dado: { high: 1.1, surface: 'tile', colour: 0xb9c4bb, wear: 0.05 } },
   ceiling: { surface: 'paint', colour: 0x675e56, high: 6 },
@@ -230,8 +220,8 @@ export const marketStaff = [
   ].map(([i, z]) => ({ look: 'stocker', spots: [z, z + 1.6].map(down => [FIRST + PITCH * i + 0.98, down, WEST]), at: { fill: 6, '': 1 } })), // prettier-ignore
 ];
 
-const ACROSS = [14.35, 30.75, 47.15], // where one crosses from department to department, before and between the shelves
-  [WEST_END, SHELVES, SHELVES_END, EAST_END] = [29, 48.65, 95.15, 102.6],
+const ACROSS = [14.35, DECK.z[1], 47.15], // where one crosses from department to department, before and between the shelves
+  [WEST_END, SHELVES, SHELVES_END, EAST_END] = [29, DECK.x[1], 95.15, 102.6],
   [PAST, STREET] = [62, 73];
 /** The ways through it: across, down each aisle, in by the gates and out past the tills to the hall. */
 export const marketWays = [

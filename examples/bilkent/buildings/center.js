@@ -8,6 +8,8 @@
 import { longArcade } from 'roamwright/geometry/premises/long-arcade.js';
 import { shopArcade } from 'roamwright/geometry/premises/shop-arcade.js';
 import { MALL_USES } from 'roamwright/geometry/rooms/mall-uses.js';
+import { frontageBays } from 'roamwright/math/plane/frontage.js';
+import { DECK, HALL, HEIGHT, LID, STREET } from '../data/center.js';
 import { LABELS } from '../center/goods.js';
 import { market } from '../center/market.js';
 import { groundOf, place } from '../center/place.js';
@@ -15,15 +17,11 @@ import { around, DEEP, GABLE, TINTS } from '../center/outside.js';
 import { BRANDS, FASHION_CLOTHES, FOOD, GLASS_WALK, NEW_WALK, STREET_NORTH, STREET_SOUTH } from '../center/shops.js';
 import { stationRooms } from '../center/station.js';
 
-const HEIGHT = 9, // of the ground storey, as high as the glazed street
-  LID = 6, // where the ceilings of the lower walks hang
-  SIDEWAYS = Math.PI / 2,
-  // where the walks lie, equal z, and the lines all is cut by, equal x
-  STREET = [68, 80],
+const SIDEWAYS = Math.PI / 2,
   NEW = [36, 45],
   GLASS = [94, 102],
-  [STORES, MARKET_END, STATION, STREET_END] = [26.4, 106, 176, 184],
-  HALL = [47, 62, 99], // of the travelators: its west and east wall, and where the floor over it ends
+  [STORES, , MARKET_BAY, MARKET_END] = DECK.x,
+  [STATION, STREET_END] = [176, 184],
   STEEL = 0x24282b,
   // two belts side by side and an ordinary stair beside them, up to the edge of the floor
   STAIRS = [
@@ -63,8 +61,7 @@ const board = (x, z, yaw, text, more) => ({
 // what hangs in the glazed street from `from` to `to`: domes on long cords, and white steel to either side of the glass
 const overStreet = (from, to) => {
   const long = to - from,
-    many = Math.max(1, Math.round(long / 9)),
-    xs = Array.from({ length: many }, (_, i) => from + ((i + 0.5) / many) * long);
+    xs = frontageBays([from, to], 9).map(bay => bay.at);
   return [
     { thing: 'shadeLamp', y: HEIGHT - 0.42, wide: 0.9, high: 0.5, drop: 2.1, shape: 'bell', bulb: 0.18, color: 0x1a1c1e, places: xs.flatMap(x => [[x - 1.6, STREET[0] + 1.7], [x + 1.6, STREET[1] - 1.7]]) }, // prettier-ignore
     ...[STREET[0] + 1.2, STREET[1] - 1.2].map(z => ({ thing: 'gridCeiling', y: HEIGHT - 0.75, wide: long - 0.3, deep: 2.1, cell: 0.7, blade: 0.035, high: 0.28, main: 0, color: 0xe9e9e5, places: [[(from + to) / 2, z]] })), // prettier-ignore
@@ -76,7 +73,7 @@ const skylit = (from, to) => ({
 });
 
 // ── The glazed street, from the food court in the west to the way down to the restaurants ──
-const STREET_CUTS = [STORES, 53, 79.65, MARKET_END, 138, STATION],
+const STREET_CUTS = [STORES, 53, MARKET_BAY, MARKET_END, 138, STATION],
   street = longArcade({
     ...{ name: 'street', area: [0, STREET[0], STREET_END, STREET[1]], at: STREET_CUTS, height: HEIGHT, walk: STREET_ROOM },
     back: { deep: 11.5, shops: [null, null, null, null, ...STREET_NORTH, null] },
@@ -107,19 +104,19 @@ const STREET_CUTS = [STORES, 53, 79.65, MARKET_END, 138, STATION],
       },
       street3: {
         sides: { wayWest: 'open', market7: 'open', market8: 'open' },
-        rooflights: skylit(53, 79.65),
+        rooflights: skylit(53, MARKET_BAY),
         things: [
-          marketFront(53, 79.65, 16, 0.5),
+          marketFront(53, MARKET_BAY, 16, 0.5),
           sign('5M', 62.4, 0x2f9a3a),
           sign('MİGROS', 67.6, 0xe05a24),
-          ...overStreet(53, 79.65),
+          ...overStreet(53, MARKET_BAY),
           board(54.6, 79, 0, 'ÇIKIŞ', { y: HEIGHT - 0.4, drop: 4.2 }),
         ],
       },
       street4: {
         sides: { market9: 'open' },
-        rooflights: skylit(79.65, MARKET_END),
-        things: [marketFront(79.65, MARKET_END, 16, 0.5), ...overStreet(79.65, MARKET_END)],
+        rooflights: skylit(MARKET_BAY, MARKET_END),
+        things: [marketFront(MARKET_BAY, MARKET_END, 16, 0.5), ...overStreet(MARKET_BAY, MARKET_END)],
       },
       street5: { sides: { wayEast: 'open' }, rooflights: skylit(MARKET_END, 138), things: overStreet(MARKET_END, 138) },
       street6: { sides: { wayEast: 'open' }, rooflights: skylit(138, STATION), things: overStreet(138, STATION) },
@@ -384,7 +381,7 @@ const west = between(
       across([HALL[2]], [wayWest, hallAbove]),
     ],
   ),
-  middlePart = across(GLASS, [between([79.65, MARKET_END], [south3, south4, south5]), glass.walk, glass.front]),
+  middlePart = across(GLASS, [between([MARKET_BAY, MARKET_END], [south3, south4, south5]), glass.walk, glass.front]),
   down = { ...PLAIN, name: 'toStation1', sides: { street7: 'open' }, ceiling: paint(0x2a2c2e, { high: 4.6 }) },
   east = across(
     [GLASS[0]],
@@ -403,7 +400,7 @@ const OUTLINE = [
     [HALL[1], 116],
   ], // the hall of the travelators stands out a little // prettier-ignore
   ...[[71.2, 116], [71.2, 128.3], [122.4, 128.4], [122.4, 116.2], [152.8, 116.1], [152.7, 138.1], [218.5, 138.2], [218.5, 130.8], [226.9, 130.7]], // prettier-ignore
-  ...[[226.8, 122.9], [230.9, 122.9], [230.9, 41.8], [215.2, 41.7], [215.2, 7.8], [26.4, 7.8], [26.4, 0.4]], // prettier-ignore
+  ...[[226.8, 122.9], [230.9, 122.9], [230.9, 41.8], [215.2, 41.7], [215.2, DECK.z[0]], [STORES, DECK.z[0]], [STORES, 0.4]], // prettier-ignore
 ];
 const seen = (near, wide, more) => ({ near, glazed: { across: Math.round(wide / 2.1), up: [2.7, 1.1], frame: STEEL }, storeys: [1], ...more }); // prettier-ignore
 

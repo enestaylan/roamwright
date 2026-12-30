@@ -1944,6 +1944,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [one person, of any build, face and dress, as a body on bones](geometry-people-a-f.md#one-person-of-any-build-face-and-dress-as-a-body-on-bones): `createFigureBuilder`
 - [one scorpion close up, or two locked together](rendering-animals.md#one-scorpion-close-up-or-two-locked-together): `createScorpionFigure`
 - [people of very few triangles for a crowd far away](geometry-people-a-f.md#people-of-very-few-triangles-for-a-crowd-far-away): `farCrowdFigure`
+- [people who sit at a terrace's tables and on its benches, and walk round them](motion-towns.md#people-who-sit-at-a-terraces-tables-and-on-its-benches-and-walk-round-them): `terraceGuests`
 - [people whose bodies are built off the page before anybody sees them](runtime-workers.md#people-whose-bodies-are-built-off-the-page-before-anybody-sees-them): `createBodyOrders`
 - [poppies, daisies, thistles and other wild flowers, or one of my own](geometry-plants.md#poppies-daisies-thistles-and-other-wild-flowers-or-one-of-my-own): `HERBS`
 - [reeds at the edge of a pond](geometry-plants.md#reeds-at-the-edge-of-a-pond): `marshGeometry`
@@ -2821,7 +2822,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 39 components, 6 other modules
+- [motion/towns](motion-towns.md): 40 components, 6 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 10 components, 1 other module

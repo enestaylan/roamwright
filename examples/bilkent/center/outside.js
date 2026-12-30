@@ -5,6 +5,8 @@
  * @module
  */
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
+import { placesAlong } from 'roamwright/math/plane/along-line.js';
+import { CANOPY } from '../data/center.js';
 
 const DARK = 0x24282b,
   TIMBER = 0x7a563a,
@@ -39,10 +41,22 @@ const hedge = (x, z, yaw = 0, wide = 3.6) => ({
 });
 
 /** The tables before the restaurants and the cafés, `[x, z, turn]`. */
-export const TERRACE = [[150, 127.4, 0.1], [150.2, 130.4, -0.1], [149.8, 133.6, 0.2], [76, 130.8, 0], [79.4, 131.2, 0.1], [83, 130.6, 0], [90, 131, -0.1], [93.6, 130.6, 0.1], [97, 131.1, 0], [158, 140.2, 0], [162, 140.6, 0.1], [166.4, 140.1, 0], [171, 140.5, -0.1], [192, 140.1, 0], [197, 140.4, 0.1], [203, 140.1, 0]]; // prettier-ignore
+const TERRACE = [[150, 127.4, 0.1], [150.2, 130.4, -0.1], [149.8, 133.6, 0.2], [76, 130.8, 0], [79.4, 131.2, 0.1], [83, 130.6, 0], [90, 131, -0.1], [93.6, 130.6, 0.1], [97, 131.1, 0], [158, 140.2, 0], [162, 140.6, 0.1], [166.4, 140.1, 0], [171, 140.5, -0.1], [192, 140.1, 0], [197, 140.4, 0.1], [203, 140.1, 0]]; // prettier-ignore
 
 /** The timber benches of the court, `[x, z, yaw]`. */
 export const BENCHES = [[118.4, 136.8, 0.2], [125.6, 134.2, SIDEWAYS], [143.8, 134.6, -0.3], [112.6, 141.6, 0], [92, 140.4, 0.1], [148.9, 124.4, SIDEWAYS]]; // prettier-ignore
+
+/** The same chairs for the courtyard and the people who sit there. */
+export const TABLES = TERRACE.map(at =>
+  tableWithChairs(at, {
+    wide: 0.8,
+    deep: 0.8,
+    chairs: 2,
+    turn: at[2],
+    table: { thing: 'slatTable', color: 0x4a3a2e },
+    chair: { thing: 'chair', wood: 0x2c2622 },
+  }),
+);
 
 const court = [
   // V-shaped lamps, benches between planters, bins: strewn as they stand there, no two rows
@@ -58,16 +72,7 @@ const court = [
     ...hedge(x, BUMP + 4.9, 0, 2.3),
     box: { wide: 2.3, deep: 0.7, high: 0.7, wall: 0.05, of: 'stone', color: i % 3 ? 0x4b4e50 : 0xdedcd6 },
   })),
-  ...TERRACE.flatMap(at =>
-    tableWithChairs(at, {
-      wide: 0.8,
-      deep: 0.8,
-      chairs: 2,
-      turn: at[2],
-      table: { thing: 'slatTable', color: 0x4a3a2e },
-      chair: { thing: 'chair', wood: 0x2c2622 },
-    }),
-  ),
+  ...TABLES.flat(),
   { thing: 'plantTub', box: { wide: 0.95, high: 0.75 }, plant: { shape: 'ball', stem: 0.62, high: 1.7, wide: 1.1, leaf: 0x546a33, shaggy: 0.13, long: 0.07 }, places: [[125, 122.8], [143.3, 120.2, 1], [151, 134.8, 2], [116.6, 131, 0.6], [77, 131, 1.4]] }, // prettier-ignore
   {
     thing: 'roundBin',
@@ -206,17 +211,19 @@ const lower = [
 
 const box = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; // prettier-ignore
 const canopyOver = (x0, x1, z, deep) => {
-  const bays = Math.round((x1 - x0) / 5);
+  const front = z + deep - 0.3,
+    places = placesAlong(
+      [
+        [x0 + 0.3, front],
+        [x1 - 0.3, front],
+      ],
+      5,
+    ).map(({ x, z }) => [x, z]);
   return {
-    ...{
-      outline: box(x0, z, x1, z + deep),
-      under: 3.75,
-      thick: 0.3,
-      surface: 'metal',
-      colour: 0x1e2022,
-      ceiling: { surface: 'wood', colour: TIMBER },
-    },
-    piers: { places: Array.from({ length: bays + 1 }, (_, i) => [x0 + 0.3 + (i / bays) * (x1 - x0 - 0.6), z + deep - 0.3]), size: [0.16, 0.16], surface: 'metal', colour: 0x1e2022 }, // prettier-ignore
+    outline: box(x0, z, x1, z + deep),
+    ...CANOPY,
+    ceiling: { surface: 'wood', colour: TIMBER },
+    piers: { places, size: [0.16, 0.16], surface: CANOPY.surface, colour: CANOPY.colour },
   };
 };
 const PARASOL = { reach: 1.7, sides: 4, height: 2.5, rise: 0.55, hem: 0.2, pole: 'metal' };

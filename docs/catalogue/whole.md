@@ -638,6 +638,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `farCrowdFigure` of `geometry/people/crowd-far.js`: [its smallest example](geometry-people-a-f.md#people-of-very-few-triangles-for-a-crowd-far-away).
 
+## People who sit at a terrace's tables and on its benches, and walk round them
+
+`terraceGuests` of `motion/towns/terrace-guests.js`: [its smallest example](motion-towns.md#people-who-sit-at-a-terraces-tables-and-on-its-benches-and-walk-round-them).
+
 ## People whose bodies are built off the page before anybody sees them
 
 `createBodyOrders` of `runtime/workers/figure-orders.js`: [its smallest example](runtime-workers.md#people-whose-bodies-are-built-off-the-page-before-anybody-sees-them).

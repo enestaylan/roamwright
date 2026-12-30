@@ -3,12 +3,10 @@
  * @module
  */
 import { market, marketStaff, marketWays } from '../center/market.js';
+import { COFFEE, DAY, MEALS, OPEN } from '../data/center.js';
 import { stationWays } from '../center/station.js';
 
 const MAIN = 1, // the storey all of it lies on, over the hall of the travelators
-  OPEN = [[9.8, 0], [10.2, 0.35], [12.4, 0.75], [14.5, 0.7], [17.5, 1], [20, 0.9], [21.6, 0.35], [22, 0]], // prettier-ignore
-  MEALS = [[9.9, 0], [11.5, 0.3], [12.4, 1], [14, 0.6], [16, 0.35], [18.6, 0.95], [20.5, 0.6], [22, 0]], // prettier-ignore
-  COFFEE = [[9.9, 0], [10.6, 0.5], [13, 0.8], [16, 1], [20, 0.9], [22, 0]], // prettier-ignore
   AT_TABLE = { dine: 6, chat: 4, phone: 1 },
   OVER_COFFEE = { drink: 4, chat: 6, phone: 2, read: 1, type: 1 };
 
@@ -44,7 +42,6 @@ export const CENTER = [
   ],
 ].map(rows => rows.map(row => ({ storey: MAIN, ...row })));
 
-const DAY = [[9.4, 0], [9.6, 1], [22.2, 1], [22.4, 0]]; // prettier-ignore
 /** Who works there beside those at the counters and tills: behind the counters of the food hall, guards, a cleaner, who fills the shelves. */
 export const CENTER_STAFF = [
   ...marketStaff,

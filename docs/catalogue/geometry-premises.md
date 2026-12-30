@@ -453,12 +453,13 @@ const rooms = cutRooms({ cut: 'z', at: [5], parts: [{ name: 'hall' }, { cut: 'x'
 `openHall` of `geometry/premises/open-hall.js` ([Groups and places](place.md)). One large hall as several rooms of a plan with nothing between them: a supermarket, a works, a hall of a fair. A room is built and drawn as a whole, so a hall of eighty metres told as one room is all there whenever a corner of it is seen; cut into open parts, only those are that are near and in sight. One tells the hall once, and what stands in it by its place in the plan. Worker-safe.
 
 ```js
-import { openHall } from 'roamwright/geometry/premises/open-hall.js';
+import { hallBays, openHall } from 'roamwright/geometry/premises/open-hall.js';
 
+const { bays, cuts } = hallBays({ x: [0, 20, 40, 60], z: [0, 18, 36] });
 const { rooms, names } = openHall({
   name: 'market',
-  x: [20, 40], // where it is cut, in the plan's own metres: two lines, three parts across
-  z: [18],
+  ...cuts, // x: [20, 40], z: [18]
+  columns: bays.map(({ x, z }) => [x, z]),
   floor: { surface: 'tile', colour: 0xd9d8d2 }, // any word of a room, for all of it
   things: [{ thing: 'longShelves', wide: 8, places: [[8, 6, 0], [28, 6, 0], [48, 6, 0]] }],
   own: { market5: { lamps: null } }, // and of one part alone
