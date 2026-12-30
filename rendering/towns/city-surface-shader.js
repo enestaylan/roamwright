@@ -466,7 +466,8 @@ const grounds = /* glsl */ `
     tone *= (0.72 + 0.56 * mix(fine.g, 0.5, smoothstep(0.004, 0.02, pixel))) * (0.84 + 0.3 * mid.r) * (0.9 + 0.2 * cityHash(vec2(floor(c), 3.0))) * (1.0 - mix(0.6, 0.78, worn) * joint); relief = 1.0 - joint; cityRough = 0.7; cityStands = 0.004;
   } else if (${is('marking')}) {
     // paint worn off the crowns of the stones first, so that the road shows through; its ends ragged
-    float gone = smoothstep(0.5, 0.72, mid.r * 0.36 + fine.g * 0.22 + broad.r * 0.3 + wear * 0.3 - 0.02);
+    // while it is hardly worn it thins grain by grain: a broad field of it would else open in clouds, as a pool shows the sky
+    float gone = smoothstep(0.5, 0.72, mix(0.3 + fine.g * 0.42, mid.r * 0.36 + fine.g * 0.22 + broad.r * 0.3, 0.1 + 0.9 * smoothstep(0.1, 0.35, wear)) + wear * 0.3 - 0.02);
     // (the seed says how bright that road is; a dark one where it says nothing)
     body = mix(body, (seed > 0.5 ? vec3(1.0, 0.975, 0.93) * seed * 0.004 : vec3(0.095, 0.092, 0.088)) * (0.8 + 0.4 * mid.r), gone * 0.92); tone *= (0.8 + 0.26 * mid.r) * (0.9 + 0.12 * fine.g); cityRough = 0.62;
   } else if (${is('felt')}) {

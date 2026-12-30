@@ -63,7 +63,7 @@ export const WALK_IN = Object.freeze({
  * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame, while a room is built; else all rooms of a kit share one budget of each frame.
  * @returns {{ building: object, group: THREE.Group, field: object, doors: object[], lifts: object[], update: (dt: number, frame: { camera: THREE.Camera, bodies?: object[], visitor?: object, soon?: number[][] }) => void,
  *   settle: () => Promise<void>, told: { seen: number, built: number, shells: number, within: boolean }, dispose: () => void }} `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y
- *   their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, whose `y` a lift raises, as it does that of all who stand in it, and whose look the camera's is; `soon` tells where the eye will be in a moment (`createForesight`), and what one is making for is built before they are there; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built,
+ *   their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, whose `y` a lift raises, as it does that of all who stand in it, and whose look the camera's is, and as `lightDir` where the sun or moon stands, a unit; `soon` tells where the eye will be in a moment (`createForesight`), and what one is making for is built before they are there; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built,
  *   those whose walls had to be built in the frame that showed them, and whether the eye is in one of them.
  */
 export function createWalkInBuilding({ plan, around = plan.around, kit, parent, spaces = null, list, reach = {}, yieldFrame }) {
@@ -153,7 +153,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       drawn = drawCell({
         ...{ building, cell, materials: kit.inside, whole: kit.whole, stock: kit.stock, frame: stands.matrix, list },
         ...{ yieldFrame: yieldFrame ?? kit.turns.join(), bakeWorker: kit.bakeWorker },
-        furnisher: kit.furnisher && ((room, within) => kit.furnisher({ plan, id: room, within })),
+        furnisher: kit.furnisher && ((room, within, own) => kit.furnisher({ ...own, plan, id: room, within })),
         onSolids(solids) {
           if (solids.length) hold(prismsOf(solids), removals);
         },
@@ -215,6 +215,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
   const eye = new THREE.Vector3(),
     matrix = new THREE.Matrix4(),
     turned = { vx: 0, vz: 0 },
+    sun = new THREE.Vector3(),
     isShut = door => hung.get(door.id)?.isShut() ?? false,
     isClosed = door => hung.get(door.id)?.isClosed() ?? false,
     ask = { eye: [0, 0, 0], matrix: matrix.elements, reach: far.seesIn, isShut, isClosed };
@@ -234,7 +235,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     if (missing !== null) buildRoom(missing);
   }
   let isNear = false;
-  function update(dt, { camera, bodies = [], visitor = null, soon = [] }) {
+  function update(dt, { camera, bodies = [], visitor = null, soon = [], lightDir = null }) {
     eye.setFromMatrixPosition(camera.matrixWorld);
     const [ex, ez] = toPlan([eye.x, eye.z]),
       ey = eye.y - y,
@@ -283,7 +284,11 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
           told.shells++;
         }
     if (away < far.builds || coming) buildNext(seen, home, [ex, ey, ez], coming);
-    for (const [id, each] of built) each.group.visible = seen.has(id) || courts.includes(id);
+    if (lightDir) sun.set(lightDir.x * cos - lightDir.z * sin, lightDir.y, lightDir.x * sin + lightDir.z * cos);
+    for (const [id, each] of built) {
+      each.group.visible = seen.has(id) || courts.includes(id);
+      if (lightDir && each.group.visible) each.follow(sun);
+    }
     // a pane is clear once the rooms one sees by it stand, those behind an open side too: else the sky would show through the house
     const isThere = id => built.has(id) || !seen.has(id);
     glaze(
