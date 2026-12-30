@@ -19,7 +19,7 @@ const TRAVERTINE = 0xd1ccbf,
   PORTAL = -12, // z of its middle, on the axis of the court
   BLUE = 0x34506b,
   AMBER = 0xffa300,
-  WOOD = 0x8c6139,
+  WOOD = 0xb88c61,
   WHITE = { surface: 'render', colour: 0xefece3, wear: 0.16 }; // round the court
 
 // The menu fits on the pier between two windows. Keep the cups clear of the machine.
@@ -637,8 +637,8 @@ export default {
                     wide: 1.56,
                     deep: 1.36,
                     thick: 0.003,
-                    cloth: 0x71373b,
-                    rib: 0x803f42,
+                    cloth: 0x5c3031,
+                    rib: 0x6b393a,
                     places: [[4.56, -11.19, Math.PI / 2]],
                   },
                   {
@@ -649,7 +649,7 @@ export default {
                     leaf: [0x526121, 0x3f501e, 0x7c8a2f],
                     places: [[4.85, -8.64]],
                   },
-                  { thing: 'wheeledBin', color: 0x214d41, places: [[6.21, -9.54, 1.47]] },
+                  { thing: 'wheeledBin', color: 0x103126, places: [[6.21, -9.54, 1.47]] },
                   {
                     thing: 'rubberPlant',
                     pot: { wide: 0.5, color: 0x8c4727 },

@@ -123,7 +123,7 @@ export const COURT = [
       [29.22, z + 0.48],
     ]),
   },
-  { thing: 'footTable', wide: 0.8, y: DECK, of: 'iron', top: 0xb3ae9f, metal: SILVER, places: TABLES },
+  { thing: 'footTable', wide: 0.8, y: DECK, of: 'iron', top: 0xbba376, metal: SILVER, places: TABLES },
   ...TABLES.map((middle, i) =>
     seatedRound('wovenChair', middle, i % 3 ? 4 : 3, 0.79, {
       y: DECK,
