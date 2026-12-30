@@ -77,7 +77,7 @@ export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds }
  * @param {number} [options.seed=0] Decides what is left to chance; the world's own unless given.
  * @param {object | null} [options.workers=null] A pool (`createWorldWorkers`) that makes their bodies; else the page does.
  * @param {object} [options.crowds] More for `createCrowdSystem`: looks, skins, hair, materials ...
- * @param {() => object | null} [options.home] The plan around the visitor or fixed camera, from `standWorldPremises`. Movers with `visibleFrom(eye, home)` use it to decide when to draw.
+ * @param {() => object | null} [options.indoors] The buildings of `standWorldPremises`. Movers with `visibleFrom(eye, home, furnished)` use the occupied plan and the readiness of its rooms.
  * @param {() => ?{ x: number, y: number, z: number }} [options.flyer] Where the visitor flies as a bird, at whom those near look up; null while they do not.
  * @param {(options: object) => object} [options.createCrowds=createCrowdSystem] Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
@@ -116,7 +116,7 @@ export function standWorldPeople({
   workers = null,
   crowds: more = {},
   flyer = () => null,
-  home = () => null,
+  indoors = () => null,
   free = null,
   createCrowds = createCrowdSystem,
   bring,
@@ -218,7 +218,11 @@ export function standWorldPeople({
     getAwayShare: () => away,
     isClockTurned: () => isTurned,
     getVisitorSeen: flyer,
-    isGateOpen: crowd => !crowd.visibleFrom || crowd.visibleFrom(camera.position, home()),
+    isGateOpen(crowd) {
+      if (!crowd.visibleFrom) return true;
+      const houses = indoors();
+      return crowd.visibleFrom(camera.position, houses?.home(), houses?.furnished);
+    },
   });
   const everybody = () => [...own.people.flatMap(person => person.list), ...walkers, ...moved.flatMap(({ figures }) => figures)];
   /** How far off the nearest is who wears each look, metres squared. */

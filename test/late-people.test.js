@@ -138,6 +138,7 @@ test('indoor rows can be seen at either door of a turned house, clear of the wal
     [shop, usual] = createHousePeople([house, { ...house, plan: { ...plan, peopleAtDoors: undefined } }]),
     eye = { x: 25, y: 4.6, z: 34 };
   assert.equal(usual.visibleFrom, undefined);
+  assert.ok(!shop.visibleFrom(eye, plan, () => false));
   assert.ok(shop.visibleFrom(eye, { ...plan }));
   assert.ok(shop.visibleFrom({ ...eye, x: 33 }, null));
   assert.ok(shop.visibleFrom({ ...eye, x: 17 }, null));

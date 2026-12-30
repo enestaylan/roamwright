@@ -34,7 +34,8 @@ function atHouse(plan) {
   if (reach == null) return {};
   const doors = doorsOut(plan, { courts: true });
   return {
-    visibleFrom(eye, home) {
+    visibleFrom(eye, home, furnished) {
+      if (furnished && !furnished(plan)) return false;
       if (home === plan || (home && home.name === plan.name && home.at === plan.at)) return true;
       for (const door of doors) {
         if (eye.y < door.y || eye.y > door.y + door.high) continue;

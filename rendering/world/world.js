@@ -385,7 +385,7 @@ export async function createWorld(options = {}) {
         renderer,
         spaces,
         flyer: () => flyerIn(world),
-        home: () => world.premises?.home(),
+        indoors: () => world.premises,
         free: world.free,
       });
       if (world.people?.crowds?.near) world.nearby.add(world.people.crowds.near);
