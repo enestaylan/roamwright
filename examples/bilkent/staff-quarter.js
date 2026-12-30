@@ -70,10 +70,6 @@ const FENCES = [
   FENCE = { high: 1.15, post: 2.2, bar: 0.12, colour: 0x2a2320, wall: { high: 0.4, thick: 0.24, stuff: ['concrete', 0xb3aea2, 0.6] } },
   GAP = 1.1, // metres left open to each side of a path
   PLAY = [109, -533],
-  SAND = roundOutline(...PLAY, 1).map(([x, z]) => [
-    PLAY[0] + (x - PLAY[0]) * (8 + Math.sin(x * 3)),
-    PLAY[1] + (z - PLAY[1]) * (7 + Math.cos(z * 2)),
-  ]), // the sand the children play on
   // `kind x,z turn`, a list to each kind: `turn` in eighths of a circle
   YARD = {
     swings: '112.5,-535.5,1',
@@ -146,6 +142,12 @@ const BESIDE = 1.6, // metres
 
 /** @param {{ line: number[][], isLane?: boolean }} road Its line `[x, y, z]` a point. @returns {number} How much broader than itself the land is level across it, metres: for its pavements, where it has them. */
 export const besideRoad = ({ line, isLane }) => (!isLane && line.some(([x, , z]) => isInQuarter(x, z)) ? BESIDE * 2 + 0.8 : 1);
+
+// the sand the children play on
+const SAND = roundOutline(...PLAY, 1).map(([x, z]) => [
+  PLAY[0] + (x - PLAY[0]) * (8 + Math.sin(x * 3)),
+  PLAY[1] + (z - PLAY[1]) * (7 + Math.cos(z * 2)),
+]);
 
 /** @returns {object[]} The paths to the doors, the pavements, the ground of the playground and the slabs under what stands there, as areas of `layGround`. */
 export const staffAreas = () => [
