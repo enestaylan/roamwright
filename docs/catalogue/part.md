@@ -3178,6 +3178,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `settleStonesUnder` of `geometry/stones/stone-rest.js`: [its smallest example](geometry-stones.md#boulders-that-lie-in-the-slope-they-stand-on-none-tilted-off-the-ground).
 
+## Bowling balls in two cradles at the mouth of a ball return
+
+`returnRails` of `geometry/props/ball-return.js`: [its smallest example](geometry-props-a-f.md#bowling-balls-in-two-cradles-at-the-mouth-of-a-ball-return).
+
 ## Bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street
 
 `layGoods` of `geometry/towns/cart-goods.js`: [its smallest example](geometry-towns-a-f.md#bread-fruit-nuts-cans-bottles-or-cut-flowers-set-out-on-a-shelf-in-a-street).
@@ -3853,6 +3857,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Paint, tattoos or a pattern on the skin of a body
 
 `mixSkin` of `geometry/people/skin-paint.js`: [its smallest example](geometry-people-s-z.md#paint-tattoos-or-a-pattern-on-the-skin-of-a-body).
+
+## Paired bowling lanes with gutters, pin spots, tenpins and a numbered masking unit
+
+`lanePair` of `geometry/props/bowling-lanes.js`: [its smallest example](geometry-props-a-f.md#paired-bowling-lanes-with-gutters-pin-spots-tenpins-and-a-numbered-masking-unit).
 
 ## Palms a flood takes, a wood a blast lays flat
 

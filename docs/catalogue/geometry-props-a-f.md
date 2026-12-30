@@ -856,6 +856,22 @@ quills(into, { count: 3, long: 0.3, feather: 0x1c1c24 }); // a crow's
 bookRow(into, { wide: 0.8 });
 ```
 
+## Bowling balls in two cradles at the mouth of a ball return
+
+`returnRails` of `geometry/props/ball-return.js` ([Parts](part.md)). The scoring end of a bowling alley. A pair of cradles leads out of a hood to a rounded stop. It stands on the approach, its mouth looking towards +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { returnRails, bowlingBall } from 'roamwright/geometry/props/ball-return.js';
+
+buildThing(new GeometryBuilder(),'ballReturn',{ count: 7 });
+buildThing(new GeometryBuilder(),'ballReturn',{ deep: 1.8, count: 3, shell: 0x707681 });
+const into = new GeometryBuilder();
+const { cradles } = returnRails(into,{ count: 1 });
+bowlingBall(into,{ at: cradles[0].at, colours: [0x009966] });
+```
+
 ## Chain in a heap, over a grave, in a smithy or by an anchor
 
 `chainHeap` of `geometry/props/chain-heap.js` ([Parts](part.md)). A heap of chain: strand over strand of it thrown down on one place, highest in its middle, as over something that is not to rise again, in a smithy's corner or by an anchor's windlass. One that hangs is the thing `chain`.
@@ -940,6 +956,22 @@ import { cowledShade } from 'roamwright/geometry/props/cowled-shade.js';
 
 const ghost = new GeometryBuilder();
 cowledShade(ghost, { high: 1.8, wisps: 5, tones: { core: 0x9aa4b0, cloth: 0xb9c2ca, rim: 0xdfe5ea } }); // a pale one
+```
+
+## Paired bowling lanes with gutters, pin spots, tenpins and a numbered masking unit
+
+`lanePair` of `geometry/props/bowling-lanes.js` ([Parts](part.md)). A pair of lanes from the pin deck to the foul line, facing +z. The middle of their footprint is the origin. The default dimensions follow the USBC Equipment Specifications, figure 28. Both decks share a covered return.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { lanePair, tenpin } from 'roamwright/geometry/props/bowling-lanes.js';
+
+buildThing(new GeometryBuilder(), 'bowlingPair', { first: 5, text: 'Club' });
+buildThing(new GeometryBuilder(), 'bowlingPair', { run: 12, left: [7, 10], right: [], mural: null });
+const into = new GeometryBuilder();
+const { spots } = lanePair(into, { run: 8, maple: 0xdabb8e });
+for (const spot of spots) tenpin(into, { at: spot.at, stripe: 0x295470 });
 ```
 
 ## Planks and spars afloat after a wreck, jammed in a channel or heaped along a flood's edge

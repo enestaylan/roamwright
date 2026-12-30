@@ -701,6 +701,7 @@ buildThing(new GeometryBuilder(), 'slattedBench', { wide: 2, stone: 0xbfbcb2, bo
 - `geometry/props/entrance-kinds.js`: The recipes of what stands at a public door and hangs over and beside it: canopies, a shop's sign, notice boards.
 - `geometry/props/facade-kinds.js`: The recipes of what stands and hangs outside a house of today: drainpipes, what airs it from the roof, boards that show the way.
 - `geometry/props/farmyard-kinds.js`: The recipes of what stands about a farmyard, each a row of parts: a well with a bucket on its rope, a trough, a bale, straw on a floor, a plough, a punt on the bank of its pond.
+- `geometry/props/game-kinds.js`: Indoor games by name.
 - `geometry/props/gathering-kinds.js`: What rooms have where people come together to listen, to learn a craft, to play, to buy or to pray, and what is at their doors, all by their names.
 - `geometry/props/goods-kinds.js`: The recipes of what is set out with goods: shelves with jars, bottles and scrolls on them.
 - `geometry/props/hall-kinds.js`: The recipes of what stands in a guards' hall, an armoury and a tomb: a rack with its swords, a shield, a helmet, a post to strike at, a fireplace, a coffin of stone and the dead in a shroud.

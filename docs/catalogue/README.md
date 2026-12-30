@@ -1329,6 +1329,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [books on a shelf of my own, a scroll, papers, a bunch of feathers](geometry-props-a-f.md#books-on-a-shelf-of-my-own-a-scroll-papers-a-bunch-of-feathers): `bookRow`
 - [boulders in a mountain torrent and driftwood along a slow river](geometry-land-s-z.md#boulders-in-a-mountain-torrent-and-driftwood-along-a-slow-river): `planStreamBanks`
 - [boulders that lie in the slope they stand on, none tilted off the ground](geometry-stones.md#boulders-that-lie-in-the-slope-they-stand-on-none-tilted-off-the-ground): `settleStonesUnder`
+- [bowling balls in two cradles at the mouth of a ball return](geometry-props-a-f.md#bowling-balls-in-two-cradles-at-the-mouth-of-a-ball-return): `returnRails`
 - [bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street](geometry-towns-a-f.md#bread-fruit-nuts-cans-bottles-or-cut-flowers-set-out-on-a-shelf-in-a-street): `layGoods`
 - [breakers over a reef or a bar at a river's mouth](rendering-water.md#breakers-over-a-reef-or-a-bar-at-a-rivers-mouth): `createReefSurf`
 - [broad or far things that cast a shadow at the high levels only](rendering-shadows.md#broad-or-far-things-that-cast-a-shadow-at-the-high-levels-only): `createCastSwitch`
@@ -1498,6 +1499,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [only the rooms drawn that can be seen, through doors and windows](geometry-premises.md#only-the-rooms-drawn-that-can-be-seen-through-doors-and-windows): `createRoomSight`
 - [outcrops and fallen rock along the uphill side of a mountain road](geometry-land-s-z.md#outcrops-and-fallen-rock-along-the-uphill-side-of-a-mountain-road): `trailCuttings`
 - [paint, tattoos or a pattern on the skin of a body](geometry-people-s-z.md#paint-tattoos-or-a-pattern-on-the-skin-of-a-body): `mixSkin`
+- [paired bowling lanes with gutters, pin spots, tenpins and a numbered masking unit](geometry-props-a-f.md#paired-bowling-lanes-with-gutters-pin-spots-tenpins-and-a-numbered-masking-unit): `lanePair`
 - [palms a flood takes, a wood a blast lays flat](rendering-plants.md#palms-a-flood-takes-a-wood-a-blast-lays-flat): `createFallingTrees`
 - [pedestrian crossing and speed hump signs, a newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack](geometry-towns-a-f.md#pedestrian-crossing-and-speed-hump-signs-a-newsstand-newspaper-boxes-crowd-barriers-a-subway-entrance-a-sidewalk-shed-a-steam-stack): `stairHole`
 - [people at prayer, a congregation, a class that bows together](motion-people.md#people-at-prayer-a-congregation-a-class-that-bows-together): `restsInRite`
@@ -2901,8 +2903,8 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
 - [geometry/premises](geometry-premises.md): 79 components, 10 other modules
-- [geometry/props, a-f](geometry-props-a-f.md): 89 components, 3 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 91 components, 53 other modules
+- [geometry/props, a-f](geometry-props-a-f.md): 91 components, 3 other modules
+- [geometry/props, s-z](geometry-props-s-z.md): 91 components, 54 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 72 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 39 components, 10 other modules
