@@ -418,6 +418,7 @@ test('the sill of a window stands out of the wall, and the rain has run down und
       { foot: 0, crowned: false },
     );
     return Array.from({ length: faces.faces * 4 }, (_, i) => ({
+      x: faces.position[i * 3],
       up: faces.position[i * 3 + 1],
       out: faces.position[i * 3 + 2],
       drip: faces.kind[i * 4 + 2],
@@ -431,6 +432,14 @@ test('the sill of a window stands out of the wall, and the rain has run down und
   assert.ok(stained.length > plain.length);
   assert.ok(dirtOf(stained) > dirtOf(plain) + 40, `${dirtOf(stained)} under a stained sill, ${dirtOf(plain)} under a clean one`);
   assert.ok(Math.min(...stained.map(({ up }) => up)) >= 0);
+  const runoff = stained.filter(c => c.drip > 0 && c.up < 0.91);
+  assert.ok(runoff.length && runoff.every(c => c.out === 0 && c.up > 0), 'no second face over the wall or dirt at the floor');
+  const peaks = runoff.filter(c => c.drip > 128);
+  assert.equal(new Set(peaks.map(c => c.x)).size, 4, 'two stronger streams per sill');
+  for (const { x } of peaks) {
+    assert.ok(stained.some(c => c.out === 0 && c.x === x && c.up === 0 && !c.drip));
+    assert.ok(stained.some(c => c.out === 0 && Math.abs(c.x - x) < 0.2 && c.up > 0.89 && !c.drip));
+  }
 });
 
 test('a band goes on along as many cellars as it is told, and no further down', () => {
