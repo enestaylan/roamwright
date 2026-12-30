@@ -172,7 +172,7 @@ const rolesOf = ({ does, has = [] }) => [
  * @param {readonly import('./looks-today.js').TodayLook[]} [options.looks] Who they are, with how often each is met (`weight`):
  *   `wardrobeOf` (peoples-today.js) chooses them for a city.
  * @param {readonly import('./looks-today.js').TodayLook[]} [options.characters=[]] Looks besides, of those who are only met where somebody plays that part: a costume, a uniform.
- *   Each is worn by whoever has a role among its `does` that no other look has.
+ *   Each is worn by whoever's row names it, and by whoever has a role among its `does` that none of `looks` has.
  * @param {string} [options.city] Whose skins and hair they have (`peoplesOf`).
  * @param {number} [options.persons=4] How many people, each with a face, an age and a cut of hair of their own, wear one look (`personsOf`, persons-today.js), 1 to 4.
  * @param {?typeof import('./persons-today.js').TODAY_CUTS} [options.cuts] The cuts of hair those have; null where hair and beard are as the look says.
@@ -186,9 +186,12 @@ export function todaysCrowd({ looks: worn = wardrobeOf(), characters = [], city,
     peoples = peoplesOf(city),
     chances = Array.from({ length: 256 }, (_, i) => i / 256);
   let buildBody = null; // (made only where the page itself has to build)
-  for (const { name, does, has, weight = 1 } of looks)
-    for (const role of rolesOf({ does, has }))
-      for (let i = 0; i < Math.max(1, Math.round(weight * PARTS)); i++) (byRole[role] ??= []).push(name);
+  for (const own of [worn, characters]) {
+    const played = new Set(Object.keys(byRole)); // by those before: no character is drawn for these
+    for (const { name, does, has, weight = 1 } of own)
+      for (const role of rolesOf({ does, has }).filter(each => !played.has(each)))
+        for (let i = 0; i < Math.max(1, Math.round(weight * PARTS)); i++) (byRole[role] ??= []).push(name);
+  }
   // whoever plays a part nobody here has is dressed as those who walk
   byRole.other = byRole.walk ?? looks.map(({ name }) => name);
   // and of each part those who may be met in a house too, where that is not everybody

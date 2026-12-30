@@ -21,7 +21,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { shapeOf } from '../../geometry/vehicles/vehicle-build.js';
 import { TRAM, VEHICLE_PAINTS, drivenKinds, vehicleKind } from '../../geometry/vehicles/vehicle-kinds.js';
 import { STREET_LEVELS } from '../../geometry/towns/street-kinds.js';
-import { bicycleStands } from '../../geometry/towns/street-fittings.js';
+import { bicycleStands } from '../../geometry/towns/parked-cycles.js';
 import { parkingBays } from '../../geometry/towns/street-markings.js';
 import { beside, sectionAt } from '../../geometry/towns/street-plan.js';
 import { tyresOf } from './vehicle-ground.js';
@@ -73,18 +73,21 @@ function leftCar(parked, { which, shade, own, turned }, list) {
 }
 
 // Draw the number first, then sample without replacement. Even the last few bays in a small lot have the same chance as the first.
-function sharesOf(bays, [low, high], seed) {
+// `isOpen` tells which bays a car can stand in: of a lot with some that are too steep the count is still its own, as far as it has room.
+function sharesOf(bays, [low, high], seed, isOpen) {
   if (!(0 <= low && low <= high && high <= 1)) throw new RangeError('Parking shares must be ordered between zero and one');
   const lots = new Map(),
     random = mulberry32(seed + 2739);
-  for (const { lot } of bays) {
-    if (!lots.has(lot)) lots.set(lot, { left: 0, cars: 0 });
-    lots.get(lot).left++;
-  }
+  bays.forEach(({ lot }, i) => {
+    if (!lots.has(lot)) lots.set(lot, { all: 0, left: 0, cars: 0 });
+    const row = lots.get(lot);
+    row.all++;
+    if (isOpen[i]) row.left++;
+  });
   for (const row of lots.values()) {
-    const least = Math.ceil(row.left * low),
-      most = Math.max(least, Math.floor(row.left * high));
-    row.cars = least + Math.floor(random() * (most - least + 1));
+    const least = Math.ceil(row.all * low),
+      most = Math.max(least, Math.floor(row.all * high));
+    row.cars = Math.min(row.left, least + Math.floor(random() * (most - least + 1)));
   }
   return ({ lot }, draw) => {
     const row = lots.get(lot);
@@ -111,6 +114,22 @@ function parkedGrade(heightAt, x, z, yaw, [front, ahead, rear, behind]) {
   return { y: (fl + fr) / 2 - grade * ahead, pitch, bank: Math.atan(across * Math.cos(pitch)) };
 }
 
+// Whether each bay is level enough to park in; of a lot that is too steep all over its flattest is.
+const ROUGHLY = [0.76, 1.35, 0.76, -1.35]; // the tyres of whatever may come
+function openBays(bays, heightAt, steepest) {
+  const slopes = bays.map(({ x, z, yaw }) => {
+      const { pitch, bank } = parkedGrade(heightAt, x, z, yaw, ROUGHLY);
+      return Math.hypot(Math.tan(pitch), Math.tan(bank));
+    }),
+    isOpen = slopes.map(slope => slope <= steepest),
+    flattest = new Map();
+  bays.forEach(({ lot }, i) => {
+    if (lot !== undefined && !(slopes[flattest.get(lot)] <= slopes[i])) flattest.set(lot, i);
+  });
+  for (const i of flattest.values()) isOpen[i] = true;
+  return isOpen;
+}
+
 /**
  * Decides which cars stand in a car park, or in any row of bays. Their pitch and bank follow the ground under the tyres.
  *
@@ -121,16 +140,19 @@ function parkedGrade(heightAt, x, z, yaw, [front, ahead, rear, behind]) {
  * @param {number | number[] | ((bay: object) => number)} [options.taken=0.7] The chance for each bay, fixed or by location, or a pair of
  *   fractions bounding the number taken in each `lot` (all unlabelled bays form one lot). Where no whole count fits, round the lower bound up.
  * @param {number} [options.backed=0.18] The share that backed in. A directed bay always keeps its heading.
+ * @param {number} [options.steepest=0.25] The slope of the ground, metres in a metre, over which nobody parks; of a `lot` that is steeper all over the flattest bay stays open.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
- * @returns {Array<{ name: string, x: number, y: number, z: number, yaw: number, pitch: number, bank: number, look: object }>} The cars, tilted to the ground under their tyres (pitch uphill, bank up on the right, radians), `standing` for `createLineRoad` or `createStreetTrafficView`.
+ * @returns {Array<{ name: string, x: number, y: number, z: number, yaw: number, pitch: number, bank: number, look: object }>} The cars, tilted to the ground under their tyres (pitch uphill, bank up on the left, radians), `standing` for `createLineRoad` or `createStreetTrafficView`.
  */
-export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.18, list }) {
+export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.18, steepest = 0.25, list }) {
   const parked = drivenKinds(list).filter(({ parks }) => parks),
     footprints = new Map(),
     random = mulberry32(seed + 71993),
-    chosen = Array.isArray(taken) ? sharesOf(bays, taken, seed) : null;
-  return bays.flatMap(bay => {
+    isOpen = openBays(bays, heightAt, steepest),
+    chosen = Array.isArray(taken) ? sharesOf(bays, taken, seed, isOpen) : null;
+  return bays.flatMap((bay, i) => {
     const [here, which, shade, slip, skew, own, turned, way] = Array.from({ length: 8 }, random);
+    if (!isOpen[i]) return [];
     if (chosen ? !chosen(bay, here) : here > (typeof taken === 'function' ? taken(bay) : taken)) return [];
     // none stands quite in the middle, nor quite straight
     const nose = [Math.sin(bay.yaw), Math.cos(bay.yaw)],
@@ -169,7 +191,8 @@ export function solidsOfCars(standing, list) {
  * @param {number} [options.taken=0.72] The share of the bays that are taken.
  * @param {'right' | 'left'} [options.drive='right'] The side of the road vehicles keep to.
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds, where a page has more than one world.
- * @returns {Array<{ name: string, x: number, y: number, z: number, yaw: number, pitch?: number, look: object }>} The cars: of the kinds that park.
+ * @returns {Array<{ name: string, x: number, y: number, z: number, yaw: number, pitch: number, bank: number, look: object }>} The cars: of the kinds that park, each on its four wheels: radians its nose
+ *   and its left side are up on a slope.
  */
 export function standingCars(plan, { heightAt, seed = 0, taken = 0.72, drive = 'right', list }) {
   const cars = [],
@@ -186,14 +209,10 @@ export function standingCars(plan, { heightAt, seed = 0, taken = 0.72, drive = '
           // each stands the way its side is driven, on both sides the same where all drive one way
           along = !(leg.oneWay || leg.lanes === 1) && side > 0 === (drive === 'right') ? -1 : 1,
           [lx, lz] = section.left,
-          left = leftCar(parked, { which, shade, own, turned }, list);
-        cars.push({
-          ...left,
-          x,
-          y: heightAt(section.x, section.z) + (STREET_LEVELS.gutter * offset) / leg.half,
-          z,
-          yaw: Math.atan2(-lz * along, lx * along) + (skew + turned - 1) * 0.045,
-        });
+          left = leftCar(parked, { which, shade, own, turned }, list),
+          yaw = Math.atan2(-lz * along, lx * along) + (skew + turned - 1) * 0.045,
+          lie = parkedGrade(heightAt, section.x, section.z, yaw, tyresOf(shapeOf(left.name, { list })));
+        cars.push({ ...left, x, z, yaw, ...lie, y: lie.y + (STREET_LEVELS.gutter * offset) / leg.half });
       }
   });
   return cars;

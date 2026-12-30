@@ -2,6 +2,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BUILDINGS } from './buildings.js';
 import { HOUSES } from './data/houses.js';
+import { EXTRA_PLACES } from './extras/where.js';
 import { PLACE as ODEON } from './odeon/figures.js';
 import { englishName } from './english.js';
 import { PLAIN } from './outskirts.js';
@@ -170,6 +171,7 @@ export const places = [
       desc: 'The great car park under the slope, between the glasshouse and the Odeon.',
     },
   ].map(place => inEnglish(place)),
+  ...EXTRA_PLACES,
   ...buildings,
 ];
 

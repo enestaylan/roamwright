@@ -20,6 +20,7 @@
 #   RUNNER_NAME, RUNNER_HOST, RUNNER_HOST_FALLBACK, RUNNER_WORK_DIR, RUNNER_SLOT, RUNNER_PRIORITY
 #   RUNNER_NICE            the make's niceness there (default: 10, or 0 for a RUNNER_PRIORITY make)
 #   REMOTE_MAKE_ENGINE     the engine's folder name in a world's checkout (default: roamwright)
+#   REMOTE_MAKE_ANSWERS    slot whose .git-answers to send if the run was given another build slot (default: RUNNER_SLOT)
 #   REMOTE_MAKE_BACK       outputs copied back when the make wrote them, and never sent (default: index.html app vendor)
 #   REMOTE_MAKE_LEAVE      paths of the project no make needs (sources of its own, scans, books): never sent, and a copy that has one loses it
 #   REMOTE_MAKE_PASS       names of environment variables passed to the make with their values here
@@ -47,6 +48,11 @@ WORK_DIR=${RUNNER_WORK_DIR:-roamwright-work}
 SLOT=${RUNNER_SLOT:-lead}
 remote_slot_ok "$SLOT" || {
   echo "$NAME: invalid slot '$SLOT' (use letters, digits, ., _, -)" >&2
+  exit 2
+}
+answers=${REMOTE_MAKE_ANSWERS:-$SLOT}
+remote_slot_ok "$answers" || {
+  echo "$NAME: invalid answers slot '$answers'" >&2
   exit 2
 }
 HOST=${RUNNER_HOST:?RUNNER_HOST names the second Mac}
@@ -158,6 +164,8 @@ excludes="--exclude=.git --exclude=node_modules --exclude=.venv --exclude=/.agen
 excludes="$excludes --filter=H_*.key --filter=H_.env*"                                                                                              # keys never leave this Mac; hidden, not excluded, so a copy that has one loses it
 excludes="$excludes --exclude=build/docs"                                                                                                           # the reference's pages: written anew by any docs check, which a copy would find half done
 for left in ${REMOTE_MAKE_LEAVE:-}; do excludes="$excludes --filter=H_/$left"; done
+# Another run may replace its answers between rsync's file list and its reads. Show only ours and delete stale copies there.
+excludes="$excludes --filter=S_/.git-answers/$answers/ --filter=H_/.git-answers/*"
 for out in $BACK; do excludes="$excludes --exclude=/$out"; done
 rsync -a --delete $excludes "$TREE/" "$HOST:$DIR/" || exit 1
 if [ -n "$pinned" ]; then

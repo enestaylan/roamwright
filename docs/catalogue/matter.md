@@ -46,6 +46,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `stoneShape` of `geometry/stones/stones.js`: [its smallest example](geometry-stones.md#a-boulder-a-cobble-a-slab-or-gravel-to-lay-by-the-thousand).
 
+## A box with rounded corners among a town's faces: a cabinet, a machine, a crate
+
+`softBox` of `geometry/builder/city-soft.js`: [its smallest example](geometry-builder.md#a-box-with-rounded-corners-among-a-towns-faces-a-cabinet-a-machine-a-crate).
+
 ## A broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own
 
 `brokenRock` of `geometry/stones/broken-rock.js`: [its smallest example](geometry-stones.md#a-broken-blocks-bare-corners-for-stones-drawn-by-the-hundred-or-at-rest-on-ground-of-your-own).
@@ -578,6 +582,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `sampleBallisticFlight` of `motion/physics/ballistic-arc.js`: [its smallest example](motion-physics.md#an-arrow-or-a-stone-that-flies-in-an-arc-and-lands-where-i-say).
 
+## An end of the world without a wall
+
+`borderBeside` of `motion/visitor/soft-border.js`: [its smallest example](motion-visitor.md#an-end-of-the-world-without-a-wall).
+
 ## An old wall painting of a dark forest, its plaster flaking
 
 `createForestMural` of `math/textures/forest-mural.js`: [its smallest example](math-textures.md#an-old-wall-painting-of-a-dark-forest-its-plaster-flaking).
@@ -930,6 +938,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createWithdrawableTask` of `runtime/workers/withdrawable-task.js`: [its smallest example](runtime-workers.md#one-long-piece-of-work-that-several-ask-for-and-nobody-has-to-finish).
 
+## One picture for a land many kilometres wide, sharp where one stands
+
+`midwardSheet` of `math/land/drawn-in-picture.js`: [its smallest example](math-land.md#one-picture-for-a-land-many-kilometres-wide-sharp-where-one-stands).
+
 ## One skin for a whole herd whose beasts are all of other colours
 
 `isHair` of `geometry/animals/coat-shares.js`: [its smallest example](geometry-animals.md#one-skin-for-a-whole-herd-whose-beasts-are-all-of-other-colours).
@@ -1065,6 +1077,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Several built shapes drawn as one
 
 `joinParts` of `geometry/meshes/part-ranges.js`: [its smallest example](geometry-meshes.md#several-built-shapes-drawn-as-one).
+
+## Several things of a town's faces side by side, each turned its own way
+
+`standTurned` of `geometry/builder/city-frame.js`: [its smallest example](geometry-builder.md#several-things-of-a-towns-faces-side-by-side-each-turned-its-own-way).
 
 ## Shadows of leaves, cloth and crowds that have the shape they are drawn in
 

@@ -393,6 +393,23 @@ const riders = createStreetRiders({ vehicles, poseOf: id => ({ x: 0, y: 0, z: 4,
 
 **Gives back:** `figures`: the list for the crowd's `addCrowd`, which puts its own records in their places; `update` moves them, once a frame after the vehicles were placed.
 
+## People on the pavements of a real map's roads, and over them where they are crossed
+
+`roadsideWays` of `motion/towns/roadside-ways.js` ([Parts](part.md)). The pavements of a real map's roads as ways one walks: along every kerb that has a pavement behind it, over the mouths of side roads and car parks, over the road where it is crossed, and on to the paths that end close by. So a place has people everywhere its roads go, not only where its map draws a path. Worker-safe.
+
+```js
+import { roadsideWays } from 'roamwright/motion/towns/roadside-ways.js';
+
+const walk = { width: 2 },
+  ways = roadsideWays({
+    sides: [{ line: [[0, 0], [80, 0]], kind: { walk } }, { line: [[80, 6], [0, 6]], kind: { walk } }], // as `dressKerbs` gives them, the pavement to the right
+    crossings: [{ x: 40, z: 3, over: [0, 1], half: 3 }],
+    paths: [{ line: [[20, 30], [20, 10]] }],
+  }); // for `createPlacePeople`
+```
+
+**Gives back:** The ways, those that meet joined. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+
 ## People sitting together at tables or standing in groups by a display
 
 `atChairs` of `motion/towns/chair-parties.js` ([Groups and places](place.md)). Seat people on furniture in a room or on a terrace. Use `placesOf` for the same turn and translation on nearby obstacles. For fitted rooms, `seatParties` groups neighbours and `seatedAt` places each group in the world.

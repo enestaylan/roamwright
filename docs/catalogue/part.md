@@ -318,6 +318,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `serviceMachine` of `geometry/props/service-machine-parts.js`: [its smallest example](geometry-props-s-z.md#a-cash-machine-a-ticket-machine-or-a-machine-for-parking).
 
+## A cash machine, a vending machine, parcel lockers, a charging post for cars, a box for returned books
+
+`layScreen` of `geometry/towns/wall-machines.js`: [its smallest example](geometry-towns-s-z.md#a-cash-machine-a-vending-machine-parcel-lockers-a-charging-post-for-cars-a-box-for-returned-books).
+
 ## A cave one walks into through a split in the rock, standing out of a hillside
 
 `cleftCavern` of `geometry/rooms/cleft-cavern.js`: [its smallest example](geometry-rooms.md#a-cave-one-walks-into-through-a-split-in-the-rock-standing-out-of-a-hillside).
@@ -990,6 +994,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `gateway` of `geometry/machines/gate-parts.js`: [its smallest example](geometry-machines.md#a-gate-a-portcullis-a-drawbridge-or-a-barrier-of-my-own).
 
+## A gazebo, a roll-up banner, a feather flag, a banner between two poles, a table under a cloth with leaflets, a notice on a post
+
+`layTableCloth` of `geometry/towns/stand-parts.js`: [its smallest example](geometry-towns-s-z.md#a-gazebo-a-roll-up-banner-a-feather-flag-a-banner-between-two-poles-a-table-under-a-cloth-with-leaflets-a-notice-on-a-post).
+
 ## A gesture of my own that a person does once
 
 `defineAct` of `motion/people/define-act.js`: [its smallest example](motion-people.md#a-gesture-of-my-own-that-a-person-does-once).
@@ -1294,6 +1302,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `spiderBody` of `geometry/animals/spider-body.js`: [its smallest example](geometry-animals.md#a-hunting-spider-that-walks-on-its-eight-legs).
 
+## A hydrant, a street cabinet, a transformer house with a warning plate, a cage for the bins, a skip, a post for ash
+
+`layDanger` of `geometry/towns/service-things.js`: [its smallest example](geometry-towns-s-z.md#a-hydrant-a-street-cabinet-a-transformer-house-with-a-warning-plate-a-cage-for-the-bins-a-skip-a-post-for-ash).
+
 ## A jar, a wall or a cart that breaks into pieces that roll and come to rest
 
 `BrokenFall` of `motion/physics/broken-fall.js`: [its smallest example](motion-physics.md#a-jar-a-wall-or-a-cart-that-breaks-into-pieces-that-roll-and-come-to-rest).
@@ -1341,6 +1353,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A land or a place raised in a fixed order, part of it by workers
 
 `inTurn` of `runtime/loading/in-turn.js`: [its smallest example](runtime-loading.md#a-land-or-a-place-raised-in-a-fixed-order-part-of-it-by-workers).
+
+## A land out to the horizon in one draw
+
+`paintedLand` of `rendering/land/painted-land.js`: [its smallest example](rendering-land.md#a-land-out-to-the-horizon-in-one-draw).
 
 ## A land's ground baked on every core
 
@@ -1829,6 +1845,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A pose of a figure that sits, kneels, rides, hangs or lies
 
 `sitPose` of `motion/walking/body-poses.js`: [its smallest example](motion-walking.md#a-pose-of-a-figure-that-sits-kneels-rides-hangs-or-lies).
+
+## A poster, a banner's print, a notice or a name on a cloth, with words of my own
+
+`layPrint` of `geometry/towns/printed-face.js`: [its smallest example](geometry-towns-m-r.md#a-poster-a-banners-print-a-notice-or-a-name-on-a-cloth-with-words-of-my-own).
 
 ## A pot, a jar or a cask of my own shape among a building's parts
 
@@ -2698,6 +2718,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `waterskin` of `geometry/props/waterskin-part.js`: [its smallest example](geometry-props-s-z.md#a-waterskin-or-a-wineskin-lying-in-a-camp-in-a-boat-or-on-a-saddle-full-or-empty).
 
+## A way on foot across a square or a room round the tables, stands and trees that are in it
+
+`wayRound` of `math/plane/way-round.js`: [its smallest example](math-plane.md#a-way-on-foot-across-a-square-or-a-room-round-the-tables-stands-and-trees-that-are-in-it).
+
 ## A weather vane in the shape of a winged beast or a demon, on a pike at a parapet
 
 `wingedVane` of `geometry/props/winged-vane.js`: [its smallest example](geometry-props-s-z.md#a-weather-vane-in-the-shape-of-a-winged-beast-or-a-demon-on-a-pike-at-a-parapet).
@@ -2954,6 +2978,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `fallenDrift` of `geometry/land/fallen-drift.js`: [its smallest example](geometry-land-a-f.md#beasts-or-soldiers-lying-where-they-fell-at-the-foot-of-a-cliff).
 
+## Bicycles in their stands, electric scooters left on a pavement
+
+`layBicycle` of `geometry/towns/parked-cycles.js`: [its smallest example](geometry-towns-m-r.md#bicycles-in-their-stands-electric-scooters-left-on-a-pavement).
+
 ## Birds that sit in the crown of a tree
 
 `crownRoosts` of `geometry/plants/crown-roosts.js`: [its smallest example](geometry-plants.md#birds-that-sit-in-the-crown-of-a-tree).
@@ -3137,6 +3165,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Dice or coins cast, that must fall as told
 
 `createThrownThings` of `rendering/props/thrown-things.js`: [its smallest example](rendering-props.md#dice-or-coins-cast-that-must-fall-as-told).
+
+## Distant trees drawn together from one atlas
+
+`createTreeImpostorBatch` of `rendering/batches/tree-impostor.js`: [its smallest example](rendering-batches.md#distant-trees-drawn-together-from-one-atlas).
 
 ## Doors one can enter by, told from the others by light
 
@@ -3713,6 +3745,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## People of one crowd who differ in hair, hood or pelt without a body for each
 
 `looksOf` of `geometry/people/crowd-either.js`: [its smallest example](geometry-people-a-f.md#people-of-one-crowd-who-differ-in-hair-hood-or-pelt-without-a-body-for-each).
+
+## People on the pavements of a real map's roads, and over them where they are crossed
+
+`roadsideWays` of `motion/towns/roadside-ways.js`: [its smallest example](motion-towns.md#people-on-the-pavements-of-a-real-maps-roads-and-over-them-where-they-are-crossed).
 
 ## People round a fire who talk with one another, without a crowd or a film
 
@@ -4437,6 +4473,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The land made to come up to every door of a house, and paths that begin at its steps
 
 `doorsOut` of `geometry/premises/doors-out.js`: [its smallest example](geometry-premises.md#the-land-made-to-come-up-to-every-door-of-a-house-and-paths-that-begin-at-its-steps).
+
+## The land round a finer one, one mesh to the horizon without a seam between coarse and fine
+
+`ringLand` of `geometry/land/ring-land.js`: [its smallest example](geometry-land-m-r.md#the-land-round-a-finer-one-one-mesh-to-the-horizon-without-a-seam-between-coarse-and-fine).
 
 ## The largest box in a room of any outline, and its bays
 
