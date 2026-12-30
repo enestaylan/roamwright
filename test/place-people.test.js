@@ -345,3 +345,21 @@ test('who is out with a dog goes alone and never sits down, and two who are told
   }
   assert.ok(!roles.has('sit'), [...roles].join());
 });
+
+test('set down a few at a time they come to the same places as at once', () => {
+  const [once, later] = [square({ seed: 4 }), square({ seed: 4, isAtOnce: false })];
+  assert.equal(later.told().staying, 0);
+  let turns = 1;
+  while (later.putSome(0)) turns++;
+  assert.ok(turns > 20, `${turns} turns`);
+  assert.deepEqual(later.told(), once.told());
+  for (let i = 0; i < 60; i++) for (const people of [once, later]) people.update(1 / 30);
+  assert.deepEqual(
+    later.figures.map(({ ax, az, yaw, out }) => [ax, az, yaw, out]),
+    once.figures.map(({ ax, az, yaw, out }) => [ax, az, yaw, out]),
+  );
+  // as the hour turns, `update` goes on with it
+  later.update(1 / 30, 9);
+  for (let i = 0; i < 200; i++) later.update(1 / 30, 9);
+  assert.ok(later.told().out > 0);
+});
