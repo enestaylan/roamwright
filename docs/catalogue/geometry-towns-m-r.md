@@ -569,7 +569,7 @@ buildFitting(faces, { ...here, kind: 'roadLamp', x: 0 }); // one bent arm out ov
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 14, arms: 3, bend: 'straight' }); // on a roundabout
 buildFitting(faces, { ...here, kind: 'bollardLamp', up: 0.85, colour: 0x2e3236, x: 17 });
-buildFitting(faces, { ...here, kind: 'dishLamp', x: 20 });
+buildFitting(faces, { ...here, kind: 'dishLamp', x: 20, twin: true, arm: 0.65 });
 buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });
 const [light] = roadLampLights({ ...here, kind: 'roadLamp', x: 0 }); // where it shines from, over the lane
 ```

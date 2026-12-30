@@ -62,6 +62,7 @@ export const FILLING = readMapLine(BOWLS).map(([x, z]) => ({
 
 /** Everything that stands there, by its kind among the engine's street fittings: rows of `x,z`, what they look at (`to`; the pool where it is `pool`), and their own words. */
 const STANDING = [
+ ...centerGrounds.fittings,
   { kind: 'globe', colour: CAST, at: '-45.2,27 -37.6,27.3 -23,28.2 -14.3,28.5 -46.3,37 -46.8,46 -13.9,37 -14.2,46 -35.6,57.6 -26,57.6 -50,63.6 -14,64.8 -37.8,70 -26.6,70 -38,92 -27.4,92 -47,88 -29,121 -45,118 -54,124 -27,139 -57,136 -42,152 -20,112' },
   // Clusters over the barberry between FB and FC (south-middle/56).
   { kind: 'globe', globes: 4, colour: CAST, up: 3.45, round: 0.19, at: '56.2,341 71.4,341' },
@@ -115,7 +116,7 @@ const SQUARE_BENCHES = readMapLine(POINTS.benches)
     const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
     return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
   })
-  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 }, libraryBenches);
+  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 }, libraryBenches, centerGrounds.benches);
 
 /** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it, and those by the dormitories. */
 export const BENCHES = [...SQUARE_BENCHES, ...BENCHES_HERE];
