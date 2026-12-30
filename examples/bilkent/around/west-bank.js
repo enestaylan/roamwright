@@ -49,7 +49,7 @@ const face = read('184,-164 195,-169 206,-163 218,-142 211,-127 197,-126 190,-13
 
 /** Ochre earth by the back of the bays, with a grey patch of scree below the ledges. */
 export const WEST_COVER = [
-  { points: face, soft: 6, dry: 0.97, damp: 0, worn: 0.85, stony: 0.25, tones: { earth: 0xd4b78e, straw: 0xc1a572, stones: 0xd1b894 } },
+  { points: face, soft: 6, dry: 0.97, damp: 0, worn: 0.34, stony: 0.25, tones: { earth: 0xb29979, straw: 0xb69d79, stones: 0xb5a382 } },
   { x: 199, z: -144, radius: 5.6, soft: 3, dry: 0.96, worn: 0.65, stony: 0.91, tones: { earth: 0x897460, stones: 0x756d63 } },
 ];
 
