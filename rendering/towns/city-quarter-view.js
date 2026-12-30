@@ -43,6 +43,7 @@ const STREAMED = 8 << 20, // bytes a frame may copy on the card to make its buff
 const BEHIND = 1000; // metres farther off a house counts that is not before the camera, when it is asked which is made next
 const { front: _, shop: __, ...WINDOWS } = ROOM; // what lies behind a pane near by that is no shop's
 const ITEM = 4; // metres from where a thing of a street stands to its farthest end
+const UNTENDED = 30; // milliseconds after which no frame seems to make room
 const OPENING = 1 / 30; // seconds of a frame that it may take until the first view stands: only a loading bar moves then
 const SLOWEST = 1 / 60; // seconds: `update` begins no further house once it has taken its share of a frame
 
@@ -132,8 +133,10 @@ export function createCityQuarterView({
   // Whether all of these faces have room, `[batch, faces]` each. Where they have not, more is made a share at a time: grown at once, a batch of a
   // million corners copied within one frame held it half a second.
   const allFit = wanted => wanted.reduce((fits, [batch, { faces }]) => (!faces || batch.prepareRoom(faces * 4)) && fits, true);
+  let roomMade = 0; // when
   function makeRoom() {
     let left = STREAMED;
+    roomMade = performance.now();
     for (const batch of Object.values(batches)) if (left > 0) left -= batch.tend(left);
   }
   const kind = cityGeometry(new CityFaces().parts());
@@ -196,7 +199,10 @@ export function createCityQuarterView({
     );
   function standThings(parts, isShown) {
     if (!parts.faces) return { show() {}, letGo() {} };
-    if (!allFit([[batches.things, parts]])) return null;
+    if (!allFit([[batches.things, parts]])) {
+      if (performance.now() - roomMade > UNTENDED) makeRoom(); // before a world is shown nobody calls `update`
+      return null;
+    }
     const id = batches.things.add(cityGeometry(parts));
     batches.things.show(id, isShown);
     return { show: is => batches.things.show(id, is), letGo: () => batches.things.remove(id) };
