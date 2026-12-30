@@ -299,6 +299,7 @@ export async function createWorld(options = {}) {
         workers: world.workers,
         surfaces: world.stuffs?.uniforms,
         keepLevel: rows.map(({ x, z }) => [x, z]),
+        whole: isWhole,
         breathe: createBreather({ unseen: () => !drawn }), // no frame shows anything yet: one given back is only waited for
       })),
       waterLevel = land.seaLevel ?? undefined,
@@ -388,6 +389,7 @@ export async function createWorld(options = {}) {
       await painted();
     });
     world.addresses?.begin(); // by the houses and the trees that stand now
+    const underfoot = world.land.laidBefore?.(camera.position);
     const programs = makes.warm && createWorldWarmup({ renderer, scene, camera, picture: world.picture, make: makes.warm });
     if (programs) undo.push(programs.dispose);
     // the card makes its shaders while the page waits for its workers; not yet where lamps are still to shine, which changes them
@@ -395,7 +397,7 @@ export async function createWorld(options = {}) {
     begun?.catch(() => {}); // (it is told of below)
     await begin('waiting');
     await progress.everyOne({
-      ground: settled,
+      ground: Promise.all([settled, underfoot]),
       stuffs: world.stuffs?.ready,
       trees: world.trees?.ready,
       sky: world.sky?.ready,
@@ -457,6 +459,7 @@ export async function createWorld(options = {}) {
     if (world.people) levels.follow({ people: true, crowd: true }, level => world.people.follow?.(level));
     if (world.trees) levels.follow({}, level => world.trees.follow?.(level));
     if (world.grass) levels.follow({}, level => world.grass.follow?.(level));
+    levels.follow({}, level => world.land.follow?.(level));
     const quality = (world.quality = makes.quality({
       ...view,
       picture,
