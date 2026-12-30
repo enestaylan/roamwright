@@ -619,6 +619,19 @@ const [{ x, z, yaw }] = home.bodies;
 
 **Gives back:** `vehicles`, `bodies` and `behind` as those of `createStreetTraffic`; `drivers` one of the `movers` of `standWorldPeople`. A vehicle is `isLeft` while nobody is in it.
 
+## Standing groups clear of other parties and passing walkers
+
+`spaceStays` of `motion/towns/standing-room.js` ([Parts](part.md)). Room for standing groups beside a through walk. Keep seats and posts fixed, move friends together and keep the way open between districts.
+
+```js
+import { ringOf } from 'roamwright/motion/towns/place-spots.js';
+const ways = [{ line: [[0, 0], [10, 0]], width: 3 }];
+const stays = [ringOf({ x: 4, z: 0, rest: 'talk', count: 2, wide: 0.55 })];
+const [court] = spaceStays([{ ways, stays, heightAt: () => 0 }], { reserved: [{ x: 4, z: 1 }] });
+```
+
+**Gives back:** Districts in the same order. No input is changed. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+
 ## Students in the rooms of a building, people in an office, a waiting room, a canteen
 
 `peopleIndoors` of `motion/towns/people-indoors.js` ([Groups and places](place.md)). The people of a house told by a plan (geometry/premises/building-plan.js): who sits in which room, at what, and at which hours, and who goes along its corridors. From rows of data it finds the seats in the rooms' own furniture, the ways from door to door and the doors and stairs people come by, one storey after another, for `createPlacePeople`. Where nobody sits on a chair, a hall with a carpet, a studio with mats, a row tells the places on its floor itself (`stays`, as place-spots.js lays them).

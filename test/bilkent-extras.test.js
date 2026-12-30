@@ -12,6 +12,7 @@ import { furniture } from '../examples/bilkent/furnished.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
 import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
+import { campusGatherings } from '../examples/bilkent/life/people.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { roadSheet } from '../examples/bilkent/outskirts.js';
 import { spots, views } from '../examples/bilkent/place.js';
@@ -28,7 +29,10 @@ import { groundBearing } from '../geometry/towns/feet-on-ground.js';
 import { buildInSquares } from '../geometry/towns/furnished-ways.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
-import { createPlacePeople } from '../motion/towns/place-people.js';
+import { createFootLayer } from '../motion/towns/foot-net.js';
+import { queueSpots } from '../motion/towns/place-settling.js';
+import { STANDING } from '../motion/towns/seat-measures.js';
+import { createPlacePeople, PLACE_PEOPLE } from '../motion/towns/place-people.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 import { bodiesOfFaces } from '../tools/one-plane.mjs';
 
@@ -51,7 +55,7 @@ const nearLine = (line, x, z) =>
 const outlines = HOUSES.map(({ points, line, letter, name }) => ({ line: points ?? readMapLine(line), name: letter ?? name })),
   waters = Object.values(WATERS).filter(water => typeof water === 'string').map(readMapLine), // prettier-ignore
   stairs = STEPS.map(({ line, width }) => ({ line: readMapLine(line), width })),
-  { trees } = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }, campusGround(plans).roads),
+  { trees, blocks: standing } = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }, campusGround(plans).roads),
   doors = [
     ...entrances.map(({ x, z }) => [x, z]),
     ...plans.flatMap(plan => {
@@ -241,12 +245,115 @@ test('whoever keeps a stand, sells, buys or stops there has ground to stand on',
   assert.ok(EXTRA_BLOCKS.length >= EXTRA_ROWS.length);
 });
 
+let gatherings;
+function outside() {
+  if (!gatherings) {
+    const { heightAt } = campus,
+      life = campusGatherings(campusGround(plans).flights, () => standing);
+    gatherings = {
+      parts: life.outdoors(
+        heightAt,
+        startRoads(heightAt, () => []),
+      ),
+      posts: life.posts.flatMap(batch => batch.posts),
+    };
+  }
+  return gatherings;
+}
+
+// Test all districts together. An entrance can stand beside another district's table or across its path.
+test('standing parties leave room across the campus and face the people or counter they attend', () => {
+  const { parts, posts } = outside(),
+    ways = parts.filter(part => !part.roundTrips).flatMap(part => part.ways),
+    problems = [],
+    places = [],
+    visitors = new Map(),
+    counters = EXTRA_ROWS.filter(row => row.kind === 'clubStand' || row.kind === 'cart'),
+    describe = ({ x, z }, name) => `${name} (${x.toFixed(2)}, ${z.toFixed(2)})`,
+    distance = (p, q) => Math.hypot(p.x - q.x, p.z - q.z),
+    middle = group => ({ x: group.reduce((s, p) => s + p.x, 0) / group.length, z: group.reduce((s, p) => s + p.z, 0) / group.length }),
+    faces = (p, target, name) => {
+      if ((target.x - p.x) * Math.sin(p.yaw) + (target.z - p.z) * Math.cos(p.yaw) <= 0)
+        problems.push(`${describe(p, name)} faces away from ${describe(target, 'target')}`);
+    };
+  function visit(group, spot, name, upright) {
+    const here = describe(spot, name);
+    for (const other of places) {
+      if (group === other.group || !(upright || other.upright) || Math.abs(spot.x - other.spot.x) >= 1.2) continue;
+      const gap = distance(spot, other.spot);
+      if (gap < 1.2) problems.push(`${here} is ${gap.toFixed(2)} m from ${other.here}`);
+    }
+    places.push({ group, spot, here, upright });
+    if (upright && ways.some(({ line }) => nearLine(line, spot.x, spot.z) < 0.85)) problems.push(`${here} in a through walk`);
+  }
+  for (const part of parts) {
+    for (const stay of part.stays) {
+      const { rest, spots } = stay;
+      for (const spot of spots) {
+        visit(stay, spot, rest, STANDING.has(rest) || rest === 'bend');
+        if (rest === 'talk' || rest === 'look') {
+          const friends = rest === 'look' && spot !== spots[0] ? [spots[0]] : spots.filter(other => other !== spot);
+          if (friends.length) faces(spot, middle(friends), rest);
+        }
+        if (stay.door !== undefined) faces(spot, part.doors[stay.door], 'shuttle');
+        const counter = counters.find(row => distance(spot, row) < 3);
+        if (counter && (rest === 'wait' || rest === 'talk') && stay.hours) {
+          faces(spot, counter, counter.stand?.name ?? 'cart');
+          if (!visitors.has(counter)) visitors.set(counter, []);
+          visitors.get(counter).push(spot);
+        }
+      }
+    }
+    for (const queue of part.queues ?? []) {
+      const layer = createFootLayer(part);
+      const row = queueSpots({ ...PLACE_PEOPLE.queue, ...queue, layer });
+      for (const [i, spot] of row.entries()) {
+        visit(queue, spot, 'queue', true);
+        if (i) faces(spot, row[i - 1], 'queue');
+      }
+    }
+  }
+  for (const post of posts)
+    for (const [x, z, yaw] of post.spots) {
+      const spot = { x, z, yaw };
+      visit(post, spot, post.look, post.rest !== 'sit');
+      const counter = counters.find(row => distance(spot, row) < 2.3);
+      if (counter && (counter.kind === 'cart' || post.rest === 'sit')) faces(spot, counter, post.look);
+      else if (counter && visitors.has(counter)) faces(spot, middle(visitors.get(counter)), post.look);
+    }
+  for (const counter of counters) if (!visitors.has(counter)) problems.push(`no visitors at ${named(counter)}`);
+  assert.ok(places.length > 1500);
+  assert.deepEqual(problems, []);
+});
+
+test('a visitor waiting at Young TEMA leaves room for both speakers and the steward', () => {
+  const table = EXTRA_ROWS.find(row => row.stand?.name === 'YOUNG TEMA'),
+    near = ({ x, z }) => Math.hypot(x - table.x, z - table.z) < 3,
+    { parts } = outside(),
+    stays = parts.flatMap(part => part.stays).filter(stay => near(stay.spots[0])),
+    atTable = EXTRA_POSTS.flatMap(({ spots, rest, hours }) => spots.map(([x, z]) => ({ x, z, rest, hours }))).filter(near),
+    speakers = stays.find(stay => stay.rest === 'talk' && stay.spots[0].z > table.z).spots,
+    waiting = stays.find(stay => stay.rest === 'wait'),
+    [visitor] = waiting.spots,
+    steward = atTable.find(person => person.rest !== 'sit');
+  assert.equal(atTable.length, 2);
+  assert.equal(stays.find(stay => stay.rest === 'sit').spots.length, 1);
+  assert.equal(speakers.length, 2);
+  assert.equal(waiting.spots.length, 1);
+  assert.deepEqual(waiting.minutes, [1, 3]);
+  assert.deepEqual(waiting.hours, steward.hours);
+  assert.deepEqual(wrongAt(visitor, 0.2, { person: true }), []);
+  for (const { x, z } of [steward, ...speakers]) {
+    const gap = Math.hypot(x - visitor.x, z - visitor.z);
+    assert.ok(gap >= 1.2, `only ${gap.toFixed(2)} m to the waiting visitor`);
+  }
+});
+
 test('nobody walks through one of them on the way to a seat, a door or a cart', () => {
-  const { surfaceAt, heightAt } = campus,
-    { blocks } = standingOn({ surfaceAt, groundAt: heightAt }, campusGround(plans).roads),
+  const { heightAt } = campus,
     // (a bound first: a thousand people are asked at each step)
     grounds = EXTRA_ROWS.flatMap(row => boxesOf(row).map(({ points }) => ({ row, points, far: Math.max(...points.map(([x, z]) => Math.hypot(x - row.x, z - row.z))) }))), // prettier-ignore
-    parts = campusOutdoors(heightAt, startRoads(heightAt, () => []), campusGround(plans).flights, blocks), // prettier-ignore
+    parts = campusOutdoors(heightAt, startRoads(heightAt, () => []), campusGround(plans).flights, standing), // prettier-ignore
     through = new Set();
   for (const part of parts) {
     if (part.roundTrips) continue; // (those run on the lawns)
