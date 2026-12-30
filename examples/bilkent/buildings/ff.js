@@ -263,10 +263,16 @@ export default {
     surface: 'pantiles',
     colour: 0xa4553c,
     parts: 'wings',
-    soffit: { surface: 'paint', colour: 0x251e1b },
+    soffit: { surface: 'metal', colour: 0x281e1a },
     gutter: true,
   },
   fronts: [
+    // The pale return above the entrance faces the darker render on the other wing.
+    ...[
+      [0, -5],
+      [0, 3],
+      [1.3, 10],
+    ].map(near => ({ near, wall: { surface: 'render', colour: 0xf0eae4, wear: 0.08 } })),
     { near: [-3, 17.3], storeys: [1, 2], windows: null },
     { near: [-29.3, 40], storeys: [1], windows: null }, // blind panels to the hill
     // South-middle 117 looks north at the two ends, past the plain return between them.
@@ -448,7 +454,7 @@ const riser = -street / 16,
   upper = -7 * riser,
   SETTS = { surface: 'setts', colour: 0x6e6a66 },
   PAVED = { surface: 'flags', colour: 0x8f8a82 },
-  STEPS = { surface: 'granite', colour: 0xc7bcb5, rail: { at: [0, 0.5, 1], colour: GREEN } },
+  STEPS = { surface: 'granite', colour: 0xd5caca, treadColour: 0xb3a898, rail: { at: [0, 0.5, 1], colour: GREEN } },
   SLAB = { surface: 'render', colour: 0xc8c2b7 },
   COLUMN = { broad: 0.42, surface: 'paint', colour: 0xe6e2d8 };
 const CORNER = { at: [1.3, 17.3], from: Math.PI, sweep: Math.PI / 2, house: OUTLINE },
