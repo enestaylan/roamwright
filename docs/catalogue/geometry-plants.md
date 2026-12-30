@@ -621,15 +621,17 @@ laySpray(shape, { at: [0, 1, 0], across: [1, 0, 0], over: [0, 1, 0], radius: 3, 
 
 ## Poppies, daisies, thistles and other wild flowers, or one of my own
 
-`HERBS` of `geometry/plants/herb-kinds.js` ([Wholes](whole.md)). The flowers and weeds `geometry/plants/plant-herb.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
+`HERBS` of `geometry/plants/herb-kinds.js` ([Wholes](whole.md)). The flowers, weeds and young shoots `geometry/plants/plant-herb.js` grows, each a row of numbers. A world adds its own beside them. Worker-safe.
 
 ```js
 import { HERBS } from 'roamwright/geometry/plants/herb-kinds.js';
+import { herbGeometry } from 'roamwright/geometry/plants/plant-herb.js';
 
-const tall = { ...HERBS.poppy, high: 0.9 };
+const young = { ...HERBS.ailanthusShoot, stalks: 2 };
+const shoot = herbGeometry(young, { seed: 7 });
 ```
 
-**In `HERBS`:** `poppy`, `cornflower`, `daisy`, `buttercup`, `yarrow`, `tansy`, `clover`, `dandelion`, `plantain`, `thistle`, `nettle`, `asphodel`, `rockDaisy`, `everlasting`, `seaLavender`, `anemone`, `globeThistle`, `foxglove`, `willowherb`, `harebell`, `cowParsley`, `cottonGrass`, `lavender`, `petunia`, `pinkPetunia`, `whitePetunia`.
+**In `HERBS`:** `poppy`, `cornflower`, `daisy`, `buttercup`, `yarrow`, `tansy`, `clover`, `dandelion`, `plantain`, `thistle`, `nettle`, `asphodel`, `rockDaisy`, `everlasting`, `seaLavender`, `anemone`, `globeThistle`, `foxglove`, `willowherb`, `harebell`, `cowParsley`, `cottonGrass`, `lavender`, `ailanthusShoot`, `petunia`, `pinkPetunia`, `whitePetunia`.
 
 ## Reeds at the edge of a pond
 
