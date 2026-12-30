@@ -52,3 +52,29 @@ test('each curved coping stone has one joint down each mitre and the water and j
   assert.ok(along.length > 0);
   for (let i = 0; i < along.length; i += 2) assert.ok(Math.abs(along[i] - Math.round(along[i])) < 1e-5);
 });
+
+test('a cut for the ground below a coping stone does not split its joint pattern', () => {
+  const line = [
+    [0, 0],
+    [0, 3],
+    [3, 3],
+    [3, 0],
+  ];
+  const beams = beamsAlong({
+    line,
+    closed: true,
+    width: 0.2,
+    beyond: () => line,
+    levels: () => [0, 0.25],
+    bends: () => [1],
+  });
+  assert.equal(beams.length, 8);
+  for (const beam of beams) {
+    const faces = new CityFaces().use(SURFACE.granite, [0.2, 0.2, 0.2], 0.4, COPING);
+    buildBeam(faces, beam, 0.009, true);
+    const { along } = faces.parts();
+    const a = beam.starts / 3,
+      b = (beam.starts + beam.length) / 3;
+    for (let i = 0; i < along.length; i += 2) assert.ok(Math.min(Math.abs(along[i] - a), Math.abs(along[i] - b)) < 1e-5);
+  }
+});

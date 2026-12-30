@@ -185,15 +185,16 @@ export function buildBeam(faces, beam, nose = 0, inside = false) {
   const { from, to, length, width, low, top, inset, starts, open } = beam,
     { frame } = wallFrame(from, to, 0),
     coping = faces.surface === SURFACE.granite && faces.seed === COPING,
-    // On a curved rim the inner run is shorter. Hold the joint on the mitre all the way across the top and down both walls.
-    stoneAt = (u, out) => {
-      if (!coping) return u + starts;
-      const depth = width ? -out / width : 0;
-      return (starts + u - inset[0] * depth) / (beam.span - (inset[0] + inset[1]) * depth);
-    },
-    along = corners => corners.map(([u, v, out]) => [stoneAt(u, out), Math.abs(corners[0][1] - corners[2][1]) < 0.02 ? out : v]);
+    // The four corners alternate ends. Follow the mitre even on a rounded lip, keeping the same fraction at both sides of a cut.
+    stoneAt = (u, end) => (coping ? (starts + end * length) / beam.span : u + starts);
   faces.place(frame, faces.view);
-  const add = corners => faces.face(corners, along(corners));
+  const add = (corners, first = 0) => {
+    const flat = Math.abs(corners[0][1] - corners[2][1]) < 0.02;
+    faces.face(
+      corners,
+      corners.map(([u, v, out], i) => [stoneAt(u, (first + i) % 2), flat ? out : v]),
+    );
+  };
   const round = Math.min(nose, width / 2),
     bent = round * (1 - Math.SQRT1_2),
     outer = inside ? 0 : round,
@@ -222,12 +223,12 @@ export function buildBeam(faces, beam, nose = 0, inside = false) {
         n1 = [0, up1, sign * out1];
       faces.face(
         corners,
-        corners.map(([u, v, out]) => [stoneAt(u, out), v - sign * out]),
+        corners.map(([u, v, out], i) => [stoneAt(u, (first + i) % 2), v - sign * out]),
         [n0, n0, n1, n1],
       );
     }
   }
-  add([[length - inset[1], low[1], -width], [inset[0], low[0], -width], point(1,width,inner), point(0,width,inner)]); // prettier-ignore
+  add([[length - inset[1], low[1], -width], [inset[0], low[0], -width], point(1,width,inner), point(0,width,inner)], 1); // prettier-ignore
   add([point(0, outer, 0), point(1, outer, 0), point(0, width - inner, 0), point(1, width - inner, 0)]);
   // Close only exposed ends. Their upper outline follows the same two facets as the worn lip.
   for (let end = 0; end < 2; end++) {
