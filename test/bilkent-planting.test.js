@@ -183,15 +183,16 @@ test('the weeds along a road stand in the joints on both sides of its kerbstone,
 });
 
 test('beside-houses: no hedge or trunk stands in what a house has on the ground before it', () => {
-  const things = thingsByHouses(),
-    cage = things.find(({ x, z }) => Math.hypot(x - 132.1, z - 198.5) < 0.5), // the prayer house's, for bags of rubbish
+  const things = thingsByHouses(), // the benches before them, the prayer house's cage for bags of rubbish; `r` reaches 1.6 m past each
     plants = [
       ...stems,
       ...low.flatMap(({ rows }) => Array.from({ length: rows.length / 8 }, (_, i) => ({ x: rows[i * 8], z: rows[i * 8 + 2] }))),
     ];
-  assert.ok(cage);
-  const inIt = plants.filter(({ x, z }) => Math.hypot(x - cage.x, z - cage.z) < 1.6);
-  assert.deepEqual(inIt, []);
+  assert.ok(things.length > 0);
+  // (a plant in the middle of a pot is what the pot is for)
+  const isIn = (thing, { x, z }, off = Math.hypot(x - thing.x, z - thing.z)) => off > 0.05 && off < thing.r - 1.5,
+    inOne = things.flatMap(thing => plants.filter(plant => isIn(thing, plant)).map(({ x, z }) => [thing, x, z]));
+  assert.deepEqual(inOne, []);
 });
 
 test('no tree stands on the setts before the Odeon, nor in the first 25 metres before whoever comes to its address', () => {
