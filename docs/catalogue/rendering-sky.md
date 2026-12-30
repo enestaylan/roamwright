@@ -65,7 +65,7 @@ scene.add(night);
 ```js
 import { createDayCycle } from 'roamwright/rendering/sky/day-cycle.js';
 
-const day = createDayCycle({ scene, camera });
+const day = createDayCycle({ scene, camera, palette: { clearZen: [0.06, 0.12, 0.24] } });
 ```
 
 **Gives back:** `env`, `sun`, `hemi`, `glow`, `shadowCfg`, `fitShadowCamera`, `openLight`, `update`, `dispose`, `SUN_STRENGTH`, `NOON_LIGHT`. **Ends:** `dispose()`.
@@ -399,5 +399,5 @@ dust.update(seconds, 0.8, 0.9);
 ```js
 import { resolveSkyPalette } from 'roamwright/rendering/sky/day-cycle-defaults.js';
 
-const palette = resolveSkyPalette({ dayZen: 0x3a6ea8 });
+const palette = resolveSkyPalette({ dayZen: [0.12, 0.28, 0.6], clearZen: [0.06, 0.12, 0.24] });
 ```

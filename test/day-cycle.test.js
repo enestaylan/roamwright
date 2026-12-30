@@ -65,6 +65,39 @@ test('createDayCycle runs with defaults alone and shifts light smoothly between 
   assert.equal(scene.children.length, 0);
 });
 
+test('clear high sun deepens the sky and its shade without dimming the sun or replacing a chosen day colour', () => {
+  const { cycle, space } = makeFixture();
+  const { env } = cycle;
+  env.flow = false;
+  env.time = 0.5;
+  function skyAt(cloud) {
+    env.cloud = cloud;
+    cycle.update(0.05);
+    return luminanceOf(env.zenith);
+  }
+  const deck = skyAt(0.1);
+  const paleHorizon = luminanceOf(env.horizon);
+  const sun = cycle.sun.intensity;
+  const broken = skyAt(0.28);
+  const open = skyAt(0.5);
+  assert.ok(open < broken && broken < deck);
+  assert.ok(open < luminanceOf(env.horizon) && luminanceOf(env.horizon) < paleHorizon);
+  assert.equal(cycle.sun.intensity, sun);
+  for (const conditions of [{ time: 0 }, { time: 0.25 }, { wet: 1 }, { dust: 1 }]) {
+    Object.assign(env, { time: 0.5, wet: 0, dust: 0 }, conditions);
+    assert.equal(skyAt(0.5), skyAt(0.1));
+  }
+  env.dust = 0;
+  space.env = { indoor: 0.6 };
+  assert.equal(skyAt(0.5), skyAt(0.1));
+  cycle.dispose();
+
+  const chosen = new THREE.Color(0.2, 0.4, 0.6);
+  const palette = resolveSkyPalette({ dayZen: chosen });
+  assert.ok(palette.clearZen.equals(chosen));
+  assert.ok(!resolveSkyPalette({ dayZen: chosen, clearZen: [0.1, 0.2, 0.4] }).clearZen.equals(chosen));
+});
+
 test('overcast, dust, interiors, under-glow, focus shadow quantization, and cadence behave as configured', () => {
   const { space, state, cycle } = makeFixture();
   cycle.env.flow = false;

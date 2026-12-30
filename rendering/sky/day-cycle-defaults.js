@@ -3,7 +3,7 @@
  * Worlds override any subset with their own latitude, sky hues, clock rate, cloud cover, and fog density.
  *
  * ```js
- * const palette = resolveSkyPalette({ dayZen: 0x3a6ea8 });
+ * const palette = resolveSkyPalette({ dayZen: [0.12, 0.28, 0.6], clearZen: [0.06, 0.12, 0.24] });
  * ```
  *
  * @level world
@@ -16,11 +16,14 @@ import { DEFAULT_SHADOW_STILLNESS } from '../shadows/shadow-alignment.js';
 
 /**
  * Default linear RGB sky, sun, moon, hemisphere ambient, ground bounce, overcast, and blown-dust palette.
+ * `clearZen` and `clearHor` give the open sky under a high sun, including the light it casts in shade.
  * `blueZen` and `blueHor` are the zenith and the horizon away from the afterglow early in civil twilight (twilight.js).
  */
 export const DEFAULT_SKY_PALETTE = {
   dayZen: [0.1, 0.27, 0.68],
   dayHor: [0.56, 0.71, 0.9],
+  clearZen: [0.065, 0.105, 0.205],
+  clearHor: [0.26, 0.3, 0.35],
   nightZen: [0.004, 0.008, 0.022],
   nightHor: [0.016, 0.028, 0.048],
   duskZen: [0.17, 0.15, 0.34],
@@ -210,14 +213,16 @@ export function createDayCycleState(clockCfg) {
 
 /**
  * Resolves a palette override object against `DEFAULT_SKY_PALETTE`, returning owned `THREE.Color` instances.
+ * A chosen day colour holds in clear air too unless a separate clear colour is given.
  *
  * @param {Record<string, [number, number, number] | THREE.Color>} [overrides]
  * @returns {Record<string, THREE.Color>}
  */
 export function resolveSkyPalette(overrides = {}) {
   const resolved = {};
+  const clear = { clearZen: overrides.dayZen, clearHor: overrides.dayHor };
   for (const key of Object.keys(DEFAULT_SKY_PALETTE)) {
-    resolved[key] = toColor(overrides[key] ?? DEFAULT_SKY_PALETTE[key]);
+    resolved[key] = toColor(overrides[key] ?? clear[key] ?? DEFAULT_SKY_PALETTE[key]);
   }
   return resolved;
 }
