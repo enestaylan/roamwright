@@ -31,6 +31,17 @@ const FAR = 1, // the levels of detail a builder of bodies knows them by
   SKIN = ['position', 'skinIndex', 'skinWeight'];
 
 /**
+ * Has the page forget a skin's points once they are on the card, for a mesh that is bounded about its bones.
+ * @param {THREE.BufferGeometry} geometry As `geometryOf` makes it, not yet drawn.
+ * @returns {THREE.BufferGeometry} The same.
+ */
+export function skinOnCard(geometry) {
+  for (const name of SKIN) geometry.attributes[name]?.onUpload(releaseArray);
+  if (geometry.index) geometry.index.keeps = false;
+  return geometry;
+}
+
+/**
  * Makes the two.
  *
  * @param {object} options
@@ -41,13 +52,14 @@ const FAR = 1, // the levels of detail a builder of bodies knows them by
  * @returns {{
  *   buildFigure: (look: object, seed?: number, near?: boolean, bodies?: Array<object | undefined> | null) => object,
  *   nearBody: (look: object, seed: number, built?: object) => import('three').BufferGeometry,
+ *   farBody: (parts: object) => import('three').BufferGeometry,
  * }} `buildFigure` makes a figure: `near` false leaves the near body for later, and `bodies` are those a worker has made already, the far one first; what is not among
- *   them is built here. `nearBody` gives the near body's geometry for a figure that was made without it, from what a worker `built` or built here.
+ *   them is built here. `nearBody` gives the near body's geometry for a figure that was made without it, from what a worker `built` or built here; `farBody` the far one's, of a builder's `parts`.
  */
 export function createFigureMaker({ buildBody, assembleFigure, kind = 'human', keepsPoints = false }) {
   function skin(parts) {
     const geometry = geometryOf(parts);
-    if (!keepsPoints) for (const name of SKIN) geometry.attributes[name]?.onUpload(releaseArray);
+    if (!keepsPoints) skinOnCard(geometry);
     else if (geometry.index) geometry.index.keeps = true; // points say nothing of a surface without the triangles between them
     return geometry;
   }
@@ -59,5 +71,5 @@ export function createFigureMaker({ buildBody, assembleFigure, kind = 'human', k
     const told = (body, geo) => ({ ...body, parts: null, head: null, geo });
     return assembleFigure(look, kind, told(far, skin(far.parts)), close && told(close, nearBody(look, seed, close)), seed);
   }
-  return { buildFigure, nearBody };
+  return { buildFigure, nearBody, farBody: parts => skin(parts) };
 }

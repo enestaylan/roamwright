@@ -23,6 +23,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { sharedCorners } from '../../geometry/builder/shared-corners.js';
 import { TUFT_SHAPE } from '../../geometry/plants/plant-tuft.js';
 import { beginLandTiles, layCountry, takeLandTiles } from '../../geometry/ground/laid-country.js';
 import { createLaidCover } from '../../geometry/ground/laid-cover.js';
@@ -108,18 +109,26 @@ export async function createLaidLand({
   breathe = createBreather(),
 }) {
   const mesh = new THREE.Group(),
-    plain = new Map(); // what lies for now where a road is far away, by the number of its tile
+    plain = new Map(), // what lies where a road is far away, by the number of its tile: hidden while it lies finely
+    fine = new Map();
   function lay(faces) {
-    const tile = Object.assign(cityMesh(faces, material), { name: 'laid land' });
+    const tile = Object.assign(cityMesh(typeof faces.parts === 'function' ? sharedCorners(faces.parts()) : faces, material), {
+      name: 'laid land',
+    });
     cardOnly(tile.geometry, { isOwn: true }); // whoever asks for a height asks `laid`
     tile.matrixAutoUpdate = false;
     mesh.add(tile);
     return tile;
   }
-  function takeUp(tile) {
-    plain.get(tile)?.removeFromParent();
-    plain.get(tile)?.geometry.dispose();
-    plain.delete(tile);
+  function layFinely(faces, tile) {
+    if (faces) fine.set(tile, lay(faces));
+    if (plain.has(tile)) plain.get(tile).visible = false;
+  }
+  function layPlainly(tile) {
+    if (plain.has(tile)) plain.get(tile).visible = true;
+    fine.get(tile)?.removeFromParent();
+    fine.get(tile)?.geometry.dispose();
+    fine.delete(tile);
   }
   // workers begin before the page lays its own, for that takes a second of a large land
   const started = builders?.pooled() && beginLandTiles(builders),
@@ -143,8 +152,8 @@ export async function createLaidLand({
   const nearby = isPutOff
     ? createLandNearby({
         country: laid,
-        show: lay,
-        take: takeUp,
+        show: layFinely,
+        take: layPlainly,
         builders: started ? builders : null,
         reach: isWhole ? Infinity : round.later,
         breathe,

@@ -4,8 +4,10 @@ import { standTurned } from '../geometry/builder/city-frame.js';
 import { softBox } from '../geometry/builder/city-soft.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { buildClubStand } from '../geometry/towns/club-stand.js';
+import { boxesOf, roundPlacesOf } from '../geometry/towns/fitting-room.js';
 import { BICYCLES, PARKED_CYCLES, atCycleLock, layBicycle } from '../geometry/towns/parked-cycles.js';
 import { layPrint } from '../geometry/towns/printed-face.js';
+import { hangMastBanners, fitMastAntenna } from '../geometry/towns/mast-fittings.js';
 import { SERVICE_THINGS } from '../geometry/towns/service-things.js';
 import { STAND_PARTS } from '../geometry/towns/stand-parts.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
@@ -94,6 +96,34 @@ test('a club stand has a name, chairs for who keeps it and places before it for 
   assert.throws(() => thing({ kind: 'marketTent', walls: ['north'] }), /no wall "north"/);
 });
 
+test('mast fittings face traffic both ways with upright print clear of the pole and a cover below the lights', () => {
+  const post = { ...FRAME, y: 2, up: 11 },
+    words = [{ text: '50%', at: 0.5, high: 0.36, upward: true }],
+    pair = sizeOf(faces => {
+      const solid = hangMastBanners(faces, post, { left: { words }, right: {}, foot: 2, wide: 1, high: 2.6 });
+      assert.ok(solid.y0 < 4 && solid.y1 > 6.6);
+      assert.ok(solid.points.every(([x, z]) => Math.abs(x) < 0.06 && Math.abs(z) > 1.16));
+    });
+  // The printed side is the driver's left in each direction. The ink stands off the bowed ground.
+  for (const way of [-1, 1]) {
+    const ink = [];
+    for (let i = 0; i < pair.position.length; i += 3) {
+      const [x, y, z] = pair.position.subarray(i, i + 3);
+      if (way * z > 0.2 && y > 4.1 && y < 6.5 && way * x > way * 0.028 * Math.sin((Math.PI * (y - 4)) / 2.6) + 0.01) {
+        assert.ok(pair.normal[(i / 3) * 4] * way > 110);
+        ink.push(y);
+      }
+    }
+    assert.ok(Math.max(...ink) - Math.min(...ink) > 0.8);
+  }
+  const cover = sizeOf(faces => {
+    const { y0, y1 } = fitMastAntenna(faces, post, { high: 2, drop: 1 });
+    assert.deepEqual([y0, y1], [10, 12]);
+  });
+  assert.equal(cover.y[1], 12);
+  assert.ok(cover.long > 1.15 && cover.deep > 1.15);
+});
+
 test('the outer lock reserves a bicycle even in an otherwise empty rack, with its rider clear of the row', () => {
   const rack = { kind: 'bicycles', x: 7, z: 4, ax: 0, az: -1, count: 3, apart: 1.2, parked: 0 };
   assert.equal(atCycleLock(rack), null);
@@ -112,5 +142,15 @@ test('the outer lock reserves a bicycle even in an otherwise empty rack, with it
           (v, i, a) => i % 3 === 2 && Math.abs(v - z - 0.42) < 0.03 && a[i - 1] > 0.84 && Math.abs(a[i - 2] - x) < 0.05,
         ),
       );
+  }
+});
+
+test('the corners of a locked rack keep walkers out while the rider can stand at its lock', () => {
+  for (const count of [1, 4, 5]) {
+    const rack = { kind: 'bicycles', x: 7, z: 4, ax: 0.6, az: -0.8, count, lock: true },
+      circles = roundPlacesOf(rack),
+      rider = atCycleLock(rack);
+    assert.ok(circles.every(({ x, z, r }) => Math.hypot(x - rider.x, z - rider.z) > r));
+    for (const [a, b] of boxesOf(rack)[0].points) assert.ok(circles.some(({ x, z, r }) => Math.hypot(x - a, z - b) < r - 0.1));
   }
 });

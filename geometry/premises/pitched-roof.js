@@ -65,14 +65,68 @@ function outOf(within, from, to, out) {
   });
 }
 
+const middleOf = points => [0, 1].map(axis => points.reduce((sum, point) => sum + point[axis], 0) / points.length);
+
+// What of a convex piece of roof lies over the house, and of the rest what may stand out over its walls.
+function behind(piece, within, isCovered) {
+  const kept = [];
+  let rest = [piece];
+  for (const part of convexParts(within))
+    rest = rest.flatMap(each => {
+      const { inside, outside } = cutBy(each, part);
+      if (inside) kept.push(inside);
+      return outside;
+    });
+  return [...kept, ...rest.filter(each => isCovered(...middleOf(each)))];
+}
+
+// The same of a line on the roof.
+function shownOf([from, to], within, isCovered) {
+  const at = share => [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share],
+    long = Math.hypot(to[0] - from[0], to[1] - from[1]),
+    away = outOf(within, from, to, 0).filter(([u0, u1]) => !isCovered(...at((u0 + u1) / 2 / long)));
+  let begins = 0;
+  return [...away, [long, long]].flatMap(([u0, u1]) => {
+    const kept = u0 - begins > 0.2 ? [[at(begins / long), at(u0 / long)]] : [];
+    begins = u1;
+    return kept;
+  });
+}
+
+/**
+ * Whether a wall goes up before a pitched roof as a parapet: its `crown` is one and says `overRoof`.
+ *
+ * @param {object} front Of a building read by `readBuilding`.
+ * @param {object} front.words What the plan says of it, its `crown` among them.
+ * @returns {boolean} False for an eave, for no crown, and for a parapet that does not say so.
+ */
+export const standsOverRoof = ({ words }) => words.crown?.overRoof === true && (words.crown.kind ?? 'parapet') === 'parapet';
+
+/**
+ * Where a roof may stand out over the walls of a house, as `pitchRoof` asks it: not over those that go up before it as parapets.
+ *
+ * @param {object[]} fronts Those of the storey under it.
+ * @returns {((x: number, z: number) => boolean) | null} Null where no wall does.
+ */
+export function roofBehind(fronts) {
+  if (!fronts.some(standsOverRoof)) return null;
+  const off = ({ from, to }, x, z) => {
+    const [dx, dz] = [to[0] - from[0], to[1] - from[1]],
+      share = Math.min(1, Math.max(0, ((x - from[0]) * dx + (z - from[1]) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - from[0] - dx * share, z - from[1] - dz * share);
+  };
+  return (x, z) => !standsOverRoof(fronts.reduce((best, front) => (off(front, x, z) < off(best, x, z) ? front : best)));
+}
+
 /**
  * @param {import('../builder/city-surface.js').CityFaces} faces
  * @param {number[][]} outline Convex, counter-clockwise from above.
  * @param {{ top: number, roof: object, within: number[][] }} o `top`, the height of the walls; `roof` as a plan has it; `within`, the outline of the storey under it: no eave where the roof meets
  *   another of the same house. Set `roof.soffit` to a separate finish (`surface`, `colour`, `wear`) for the edge and underside; `roof.gutter` hangs a channel under
- *   the eaves, of zinc unless it says `surface`, `colour`, `wear`.
+ *   the eaves, of zinc unless it says `surface`, `colour`, `wear`. `isCovered(x, z)`: whether the roof may lie over a place out of `within`; where a wall goes up before the
+ *   roof as a parapet it may not, and there it has neither eave nor gutter (`roofBehind`).
  */
-export function pitchRoof(faces, outline, { top, roof, within }) {
+export function pitchRoof(faces, outline, { top, roof, within, isCovered = null }) {
   const { slope, eave } = roof,
     isTiled = roof.surface === 'pantiles',
     steep = Math.hypot(1, slope),
@@ -81,7 +135,10 @@ export function pitchRoof(faces, outline, { top, roof, within }) {
     isEave = outline.map((from, i) => {
       const { frame, length } = wallFrame(from, outline[(i + 1) % outline.length], 0);
       // where a part of it does, the eave goes in under the other
-      return ALONG.some(share => !insidePolygon(within, from[0] + frame.ax * length * share + frame.nx * 0.1, from[1] + frame.az * length * share + frame.nz * 0.1)); // prettier-ignore
+      return ALONG.some(share => {
+        const place = [from[0] + frame.ax * length * share + frame.nx * 0.1, from[1] + frame.az * length * share + frame.nz * 0.1];
+        return !insidePolygon(within, ...place) && (!isCovered || isCovered(...place));
+      });
     }),
     out = insetPolygon(outline, isEave.map(is => (is ? -eave : 0))), // prettier-ignore
     low = top - slope * eave,
@@ -90,6 +147,14 @@ export function pitchRoof(faces, outline, { top, roof, within }) {
         long = Math.hypot(nextX - x, nextZ - z);
       return (px, pz) => ((nextZ - z) * (px - x) - (nextX - x) * (pz - z)) / long;
     });
+  const covered = piece => (isCovered ? behind(piece, within, isCovered) : [piece]),
+    stretches = (from, to, off) => {
+      const { frame } = wallFrame(from, to, 0);
+      return outOf(within, from, to, off).filter(([u0, u1]) => {
+        const u = (u0 + u1) / 2;
+        return !isCovered || isCovered(from[0] + frame.ax * u, from[1] + frame.az * u);
+      });
+    };
   use(faces, roof);
   offs.forEach((off, i) => {
     let piece = out;
@@ -101,8 +166,8 @@ export function pitchRoof(faces, outline, { top, roof, within }) {
       [bx, bz] = outline[(i + 1) % outline.length],
       long = Math.hypot(bx - ax, bz - az),
       along = (x, z) => [((x - ax) * (bx - ax) + (z - az) * (bz - az)) / long, off(x, z) * steep];
-    lay(faces, piece, (x, z) => top + slope * off(x, z), 1, isTiled ? along : undefined);
-    if (isTiled) caps.push(...hips(piece, off));
+    for (const part of covered(piece)) lay(faces, part, (x, z) => top + slope * off(x, z), 1, isTiled ? along : undefined);
+    if (isTiled) caps.push(...hips(piece, off).flatMap(ends => (isCovered ? shownOf(ends, within, isCovered) : [ends])));
   });
   if (caps.length) capHips(faces, caps, { roof, heightAt: (x, z) => top + slope * Math.min(...offs.map(off => off(x, z))) });
   // The fascia and underside may be boarded or rendered even where the slopes are tiled.
@@ -111,24 +176,37 @@ export function pitchRoof(faces, outline, { top, roof, within }) {
     if (!isEave[i]) return;
     const to = out[(i + 1) % out.length];
     faces.place(wallFrame(from, to, 0).frame, OPEN_SKY);
-    for (const [u0, u1] of outOf(within, from, to, 0.01)) faces.panel(u0, low - EDGE, u1, low);
+    for (const [u0, u1] of stretches(from, to, 0.01)) faces.panel(u0, low - EDGE, u1, low);
   });
-  if (roof.gutter) hangGutter(faces, out, { within, isEave, low, told: roof.gutter });
+  // an eave ends in the line of a parapet round the corner from it, closed there
+  if (isCovered)
+    out.forEach((from, i) => {
+      if (isEave[i]) return;
+      const to = out[(i + 1) % out.length],
+        { frame } = wallFrame(from, to, 0),
+        placeAt = (u, inward = 0) => [from[0] + frame.ax * u - frame.nx * inward, from[1] + frame.az * u - frame.nz * inward],
+        heightAt = u => top + slope * Math.min(...offs.map(off => off(...placeAt(u))));
+      faces.place(frame, OPEN_SKY);
+      for (const [u0, u1] of outOf(within, from, to, -0.01))
+        if (isCovered(...placeAt((u0 + u1) / 2, 0.05)))
+          faces.face([[u0, low - EDGE, 0], [u1, low - EDGE, 0], [u0, heightAt(u0), 0], [u1, heightAt(u1), 0]]); // prettier-ignore
+    });
+  if (roof.gutter) hangGutter(faces, out, { stretches, isEave, low, told: roof.gutter });
   if (roof.gutter) use(faces, roof.soffit ?? { ...roof, surface: isTiled ? 'render' : roof.surface });
   // also where the house steps back under it
   const seen = convexParts(within).reduce((pieces, part) => pieces.flatMap(piece => cutBy(piece, part).outside), [out]);
-  for (const piece of seen) lay(faces, piece, () => low - EDGE, -1);
+  for (const piece of seen) if (!isCovered || isCovered(...middleOf(piece))) lay(faces, piece, () => low - EDGE, -1);
 }
 
 // A channel under each eave, closed at its ends.
-function hangGutter(faces, out, { within, isEave, low, told }) {
+function hangGutter(faces, out, { stretches, isEave, low, told }) {
   use(faces, { surface: 'metal', colour: ZINC, wear: 0.35, ...told });
   out.forEach((from, i) => {
     if (!isEave[i]) return;
     const to = out[(i + 1) % out.length],
       { frame, length } = wallFrame(from, to, 0);
     faces.place(frame, OPEN_SKY);
-    for (const [u0, u1] of outOf(within, from, to, GUTTER / 2)) {
+    for (const [u0, u1] of stretches(from, to, GUTTER / 2)) {
       // round the corner of the roof; and short of a wall it comes to, not in its plane
       const begins = u0 > 0 || !isEave.at(i - 1) ? u0 + SHORT : -GUTTER,
         ends = u1 < length || !isEave[(i + 1) % out.length] ? u1 - SHORT : length + GUTTER;

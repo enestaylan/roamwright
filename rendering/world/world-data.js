@@ -94,6 +94,9 @@ export function worldData(options) {
   };
   checkWholeRows('createWorld', 'roads', roads, ROAD_FIELDS);
   checkWholeRows('createWorld', 'places', places, PLACE_FIELDS);
+  for (const place of places)
+    if (place.sight && (place.sight.length !== 3 || (place.kind && place.kind !== 'landmark')))
+      throw new TypeError(`createWorld: "${place.name}" needs a landmark with sight [x, y, z]`);
   checkWholeRows('createWorld', 'machines', rowsOf(given.machines, 'list'), MACHINE_FIELDS);
   checkWholeRows('createWorld', 'lamps', rowsOf(given.lamps, 'list'), LAMP_FIELDS);
   if (kinds !== undefined && !(kinds instanceof Map))

@@ -101,6 +101,7 @@ In `places`.
 | `desc`          | words                                    | a line about it, on its card                                                                                           |
 | `reach`         | number                                   | how far about its middle a tap or a look finds it, metres (`createWorldTells`)                                         |
 | `h`             | number                                   | how high above the ground its name stands, metres: over its roof unless given (`createWorldNames`)                     |
+| `sight`         | numbers                                  | a distant landmark's summit [x, y, z] in world metres. The place itself is where one looks from.                       |
 | `far`           | number                                   | from how far off its name is read, metres: the taller, the farther, unless given                                       |
 
 ### A person
@@ -329,7 +330,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `flowers` | What flowers where it is `damp`, `fair`, `dry` and `left` unmown, by the names of `HERBS`; null for none; what the country has unless given. |
 | `reach`   | How many times as far as usual each ring of it stands, from the inmost.                                                                      |
-| `clearAt` | Where grass may stand: not on a road that was laid, nor in a house.                                                                          |
+| `clearAt` | Where grass may stand, and its leaves hang: not on a road that was laid, nor in a house.                                                     |
 | `seed`    | Other grass; the world's own unless given.                                                                                                   |
 
 ### people

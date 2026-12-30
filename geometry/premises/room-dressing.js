@@ -70,6 +70,7 @@ import { climbsAlong } from './stair-walls.js';
  */
 
 const STUDY = ['classroom', 'seminarRoom', 'computerRoom', 'lectureRoom'],
+  HEADS = 0.05, // how much wider than itself the head of what hangs at a window may be, metres
   WIRED = ['laboratory', 'computerRoom'];
 
 /**
@@ -437,8 +438,14 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
           if (hole.kind !== 'window') continue;
           const [u0, u1] = [Math.max(hole.u0, stretch.u0), Math.min(hole.u1, stretch.u1)],
             [low, top] = [hole.v0 - room.y, Math.min(hole.v1 - room.y, lid - 0.06)],
+            // what is wider than its window ends before that of the next one along the wall, with its head
+            besides = stretch.holes
+              .filter(({ kind }) => kind === 'window')
+              .map(next => (next.u0 >= hole.u1 ? next.u0 - hole.u1 : hole.u0 - next.u1)),
+            clear = Math.min(...besides.filter(gap => gap >= 0)),
             many = fits && rule.each ? Math.max(1, Math.ceil(((u1 - u0) * fits) / rule.each - 0.05)) : 1,
-            wide = ((u1 - u0) / many) * (many > 1 ? Math.min(0.985, fits ?? 1) : (fits ?? 1));
+            share = (u1 - u0) / many,
+            wide = Math.min(share * (many > 1 ? Math.min(0.985, fits ?? 1) : (fits ?? 1)), share - HEADS + (many > 1 ? 0 : clear));
           if (u1 - u0 < 0.3 || (fits && wide < least)) continue;
           if (rule.under && low < SILL_LEAST) continue;
           for (let i = 0; i < many; i++) {

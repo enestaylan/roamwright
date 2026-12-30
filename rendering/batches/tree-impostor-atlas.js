@@ -12,6 +12,7 @@
  */
 
 import * as THREE from 'three';
+import { onCardOnly } from '../gpu/textures.js';
 import { buildCoveragePreservingMipmaps } from '../gpu/alpha-mips.js';
 import { atlasOptions, bakeTreeImpostorRow } from './tree-impostor-row.js';
 
@@ -89,7 +90,8 @@ export function treeImpostorAtlasOfRows(rows, options = {}) {
   const atlasRgba = new Uint8Array(atlasWidth * atlasHeight * 4);
   if (columns === 1) {
     const rowBytes = rowWidth * tileSize * 4;
-    rows.forEach((row, s) => atlasRgba.set(row.rgba, s * rowBytes));
+    // (in a plain loop: a function that asked for them would hold the pixels for as long as the atlas stands)
+    for (let s = 0; s < rows.length; s++) atlasRgba.set(rows[s].rgba, s * rowBytes);
   } else {
     const scanBytes = rowWidth * 4;
     for (let slot = 0; slot < rows.length; slot++) {
@@ -120,6 +122,7 @@ export function treeImpostorAtlasOfRows(rows, options = {}) {
   texture.colorSpace = THREE.NoColorSpace;
   texture.flipY = false;
   texture.needsUpdate = true;
+  onCardOnly(texture);
 
   const species = rows.map(row => ({
       ...row.species,

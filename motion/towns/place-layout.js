@@ -1,5 +1,5 @@
 /**
- * Where the people of a place can go on foot. Keeps the largest connected set of ways and fits the doors, seats and queues to it.
+ * Where the people of a place can go on foot. Fits doors, seats and queues to the longest connected set of ways linking two permanent entrances, or reaching the one door for round trips. A guided group without doors uses the longest stretch.
  *
  * ```js
  * const layout = layPlaces({
@@ -21,6 +21,18 @@ import { spotsOnGround } from './spots-on-ground.js';
 /** Metres straight out from a doorway before a group can turn aside. */
 export const BEFORE_DOOR = 1.3;
 const DOORSTEP = 0.75; // metres behind a door at which one is gone
+
+// Cutting a way at a drop can leave the longest stretch with nowhere to go. A passing vehicle may leave before the walk ends.
+function islandForDoors({ of, lengths, most }, entries) {
+  if (lengths.length === 1) return most;
+  const counts = lengths.map(() => 0),
+    needed = entries.length === 1 ? 1 : 2;
+  for (const { told, on } of entries) if (!told.isOpen) counts[of[on.link]]++;
+  if (counts[most] >= needed) return most;
+  let chosen = -1;
+  for (let i = 0; i < lengths.length; i++) if (counts[i] >= needed && (chosen < 0 || lengths[i] > lengths[chosen])) chosen = i;
+  return chosen < 0 ? most : chosen;
+}
 
 /**
  * @param {object} o As for `createPlacePeople`.
@@ -60,18 +72,17 @@ export function layPlaces({
     canStand = roomToStand({ heightAt, obstacles }),
     fitted = spotsOnGround(stays, { heightAt, isFree });
   if (!net.links.length) throw new RangeError('createPlacePeople: give `ways` with two points or more');
-  // A map has ways that lead nowhere else: what lies on them is left out, for nobody goes where no way leads.
-  const islands = islandsOf(net),
-    reached = places => places.filter(({ on }) => islands.of[on.link] === islands.most);
   // Each place where one may go: where it is on the net, and the points from there to it.
   const middleOf = spots => [spots.reduce((s, { x }) => s + x, 0) / spots.length, spots.reduce((s, { z }) => s + z, 0) / spots.length],
     ahead = ({ x, z, yaw }, by) => [x + Math.sin(yaw) * by, z + Math.cos(yaw) * by],
     placeOf = (told, from, by) => ({ told, on: nearest(...(by[0] ?? from)), by, busy: told.busy ?? 1, taken: 0 }),
-    doorPlaces = reached(
-      (doors ?? []).map(door =>
-        placeOf(door, [door.x, door.z], door.yaw === undefined ? [] : [ahead(door, BEFORE_DOOR), ahead(door, -(door.behind ?? DOORSTEP))]),
-      ),
+    entries = (doors ?? []).map(door =>
+      placeOf(door, [door.x, door.z], door.yaw === undefined ? [] : [ahead(door, BEFORE_DOOR), ahead(door, -(door.behind ?? DOORSTEP))]),
     ),
+    islands = islandsOf(net),
+    island = islandForDoors(islands, entries),
+    reached = places => places.filter(({ on }) => islands.of[on.link] === island),
+    doorPlaces = reached(entries),
     stayPlaces = reached(fitted.map(stay => placeOf(stay, middleOf(stay.spots), stay.by ?? []))),
     queuePlaces = reached(
       queues.flatMap(queue => {

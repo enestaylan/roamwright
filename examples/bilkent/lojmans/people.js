@@ -8,6 +8,7 @@ import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 import { onBench } from 'roamwright/motion/towns/place-spots.js';
 import { createTagGame } from 'roamwright/motion/towns/tag-game.js';
 import { CATS, COUPLE, GARDENERS, HOME_CAR, SWEEPER } from '../data/lojman-life.js';
+import { SEASON, residents } from '../life/season.js';
 import { ROUND_ROADS } from '../outskirts.js';
 import { classOf } from '../road-looks.js';
 import { HOUSE_PATHS } from './house-paths.js';
@@ -15,14 +16,8 @@ import { PLAYGROUND } from './playground.js';
 import { SCHOOL_DOOR } from './school.js';
 import { STREET_THINGS } from './street-things.js';
 
-// The young among them are dressed as the campus is (looks-students.js); of their own are the elders, the children and whoever pushes a pram: each look more is one more body to hold.
-const WHO = {
-  walks: { parent: 2, uncle: 2, aunt: 2, 'plain tee': 1.4, 'summer dress': 1.4, 'beard and tee': 1.2, 'lob and tee': 1.4, cardigan: 1 },
-  stays: { uncle: 3, 'summer dress': 1.4, cardigan: 1.6, 'beard and tee': 1 },
-  children: { boy: 1, girl: 1 },
-  withChild: 0.55,
-};
-const WITH_DOG = 'dog walker',
+const WHO = residents(SEASON),
+  WITH_DOG = 'dog walker',
   NAMED = new Set([...[WHO.walks, WHO.stays, WHO.children].flatMap(Object.keys), WITH_DOG]);
 
 /** The looks they have, for the `characters` of `dressedPeople`. */

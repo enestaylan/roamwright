@@ -37,6 +37,9 @@ const TYPES = {
   BARE = 0.03, // of a land's area at most: the cellars under its houses, and corners behind the last of them
   WORKERS = 6; // that may stay once it stands
 
+/** How Chrome begins what it says where the computer's sound device fails, in every page that has sound at once. */
+const SOUND_DEVICE = 'The AudioContext encountered an error from the audio device';
+
 /** So many places: asked for one, it gives what leaves it again, once one is free. */
 function places(many) {
   const waiting = [];
@@ -98,7 +101,11 @@ async function openWorld(browser, address, hasAll, whileWalked) {
     }),
   );
   // (what the page itself tells as an error: a change of an array that it has let go of, which would never be drawn)
-  page.on('console', message => message.type() === 'error' && faults.add(message.text().slice(0, 300)));
+  // (the computer's own sound device failing is no fault of a page)
+  page.on('console', message => {
+    const text = message.text().slice(0, 300);
+    if (message.type() === 'error' && !text.startsWith(SOUND_DEVICE)) faults.add(text);
+  });
   page.on('response', response => response.status() >= 400 && faults.add(`${response.status()} ${new URL(response.url()).pathname}`));
   if (!hasAll) await fewCores.tellCores(page, fewCores.fewOf());
   await page.goto(address, { waitUntil: 'commit', timeout: STANDS_WITHIN });

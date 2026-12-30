@@ -13,6 +13,7 @@
  * @module
  */
 import { TAU, sstep } from '../../math/numbers/scalar.js';
+import { sightFraction } from '../../math/plane/map-window.js';
 import { clusterMapPoints } from '../../runtime/maps/map-view.js';
 import { DEFAULT_MAP_FONT, drawMapGlyph } from './map-glyphs.js';
 import { paintFloor } from './map-floor.js';
@@ -21,6 +22,9 @@ import { createMapLabelSet, spacedCaps } from './map-labels.js';
 import { keepOffPick, paintMapPick, paintMapVisitor } from './map-signs.js';
 
 const MINI_NAMED = 0.72; // of the mini-map's radius: a name further out would be cut by its rim
+const INK = '#f3ecd9';
+const ZOOM_BOX = { width: 50, height: 134 }; // three buttons at the top right, in CSS pixels
+const BEARING = { inset: 15, arrow: 5, name: 11, small: 9, gap: 10 }; // CSS pixels, inside the rim
 const SMALL_NAME = 11.5; // the height of a district's and a landmark's name, in the sheet's units
 
 const SHEET_CSS = 600, // the sheet's width in CSS pixels at which a zoom is the zoom that data such as a place's `zoom` speaks of
@@ -186,6 +190,47 @@ function paintLines(context, land, sheet, layers, v, colours) {
   }
 }
 
+// A sight is beyond the sheet. Point to it from the middle of the current view. A tap still picks its lookout.
+function paintBearings(context, places, sheet, names, hits, ink, placeOpen) {
+  const { width, height, u } = sheet,
+    round = !hits,
+    cx = width / 2,
+    cy = height / 2,
+    margin = BEARING.inset * u,
+    radius = BEARING.arrow * u;
+  if (Math.min(cx, cy) <= margin) return;
+  for (const loc of places) {
+    if (!loc.sight || (placeOpen && !placeOpen(loc))) continue;
+    const dx = sheet.X(loc.sight[0]) - cx,
+      dy = sheet.Z(loc.sight[2]) - cy,
+      left = width - (ZOOM_BOX.width + BEARING.gap) * u,
+      below = (ZOOM_BOX.height + BEARING.gap) * u;
+    let fraction = sightFraction(dx, dy, cx - margin, cy - margin, round);
+    // Stop on the same ray where it enters the corner reserved for the controls.
+    if (!round && dx > 0 && cx + dx * fraction > left && cy + dy * fraction < below)
+      fraction = Math.max(0, (left - cx) / dx, dy < 0 ? (below - cy) / dy : 0);
+    const x = cx + dx * fraction,
+      y = cy + dy * fraction;
+    const size = (round ? BEARING.small : BEARING.name) * u;
+    const label = names.beside(loc.name, x, y, size, { gap: BEARING.gap, italic: true, rim: true });
+    if (!label) continue;
+    context.save();
+    context.translate(x, y);
+    context.rotate(Math.atan2(dy, dx));
+    context.beginPath();
+    context.moveTo(radius, 0);
+    context.lineTo(-radius, -radius);
+    context.lineTo(-radius * 0.45, 0);
+    context.lineTo(-radius, radius);
+    context.closePath();
+    context.fillStyle = ink ?? INK;
+    context.fill();
+    context.restore();
+    names.keep(x, y, radius);
+    if (hits) hits.push({ x, y, r: 12 * u, loc }, { x: label.x, y: label.y, r: 12 * u, loc });
+  }
+}
+
 // The places of the land: cities, districts, landmarks and regions, each a mark, a name where there is room, and somewhere
 // to tap; then what the world adds of its own.
 function paintPlaces(context, land, sheet, layers, names, hits, zoom, options) {
@@ -194,7 +239,7 @@ function paintPlaces(context, land, sheet, layers, names, hits, zoom, options) {
     { colours } = options,
     named = land.locations.length <= FEW_PLACES;
   for (const loc of land.locations) {
-    if (!options.placeOpen(loc)) continue;
+    if (loc.sight || !options.placeOpen(loc)) continue;
     const [x, y] = at(loc);
     if (loc.kind === 'city' && layers.cities) {
       options.drawGlyph(context, 'cities', x, y, sheet.u * 1.15);
@@ -207,6 +252,7 @@ function paintPlaces(context, land, sheet, layers, names, hits, zoom, options) {
       if (picked === loc) names.beside(loc.name, x, y, SMALL_NAME * sheet.u, { must: true });
     }
   }
+  if (layers.landmarks) paintBearings(context, land.locations, sheet, names, hits, colours.name, options.placeOpen);
   if (layers.regions)
     for (const loc of land.locations)
       if (options.placeOpen(loc) && loc.kind === 'region' && !(loc.zoom > zoom)) {
@@ -224,7 +270,7 @@ function paintPlaces(context, land, sheet, layers, names, hits, zoom, options) {
       }
   if (layers.landmarks)
     for (const loc of land.locations)
-      if (options.placeOpen(loc) && loc.kind === 'landmark' && loc !== picked && (named || zoom >= LANDMARKS_FROM || loc.iso))
+      if (!loc.sight && options.placeOpen(loc) && loc.kind === 'landmark' && loc !== picked && (named || zoom >= LANDMARKS_FROM || loc.iso))
         names.beside(loc.name, ...at(loc), SMALL_NAME * sheet.u);
   for (const { glyph, loc, x, z, size = 1.5, look } of options.adrift(land, layers)) {
     const [px, py] = at({ x, z });
@@ -240,7 +286,7 @@ function paintMiniPlaces(context, places, sheet, { width, drawGlyph, font }) {
     middle = width / 2;
   names.keep(middle, middle, 9 * sheet.u); // the visitor's own sign
   const near = places
-    .filter(place => place.kind === 'landmark')
+    .filter(place => !place.sight && place.kind === 'landmark')
     .map(place => ({ name: place.name, x: sheet.X(place.x), y: sheet.Z(place.z) }))
     .map(place => ({ ...place, out: Math.hypot(place.x - middle, place.y - middle) / middle }))
     .filter(({ out }) => out < 1)
@@ -250,6 +296,7 @@ function paintMiniPlaces(context, places, sheet, { width, drawGlyph, font }) {
     names.keep(x, y, 5 * sheet.u);
   }
   for (const { name, x, y, out } of near) if (out < MINI_NAMED) names.beside(name, x, y, SMALL_NAME * sheet.u);
+  paintBearings(context, places, sheet, names, null, INK);
   names.flush();
 }
 
@@ -307,7 +354,7 @@ function paintVisitor(context, sheet, layers, names, options) {
  * optional `extras` (`{ base, flat?, x0, z0, size }[]`, surrounding or adjacent terrain sheets drawn beneath `base`),
  * `rivers` (`{ fine, w }`, points `[x, z]` and width in metres), `roads` (`{ fine }`), and `locations` (`{ x, z, name,
  * kind }`, kind one of `'city'`, `'landmark'` (with `enter` for a building that can be entered, `iso` for one named at any
- * zoom), `'region'` (with `zoom`, the zoom from which it is named) or `'district'`). Layers named in `layers` show:
+ * zoom, or `sight: [x, y, z]` to show the bearing of a distant summit from the sheet's middle), `'region'` (with `zoom`, the zoom from which it is named) or `'district'`). Layers named in `layers` show:
  * `terrain`, `rivers`, `roads`, `cities`, `landmarks`, `enter`, `regions`, `scenes`, `player`, `waypoint`, and a figure's
  * glyph id.
  *
@@ -402,6 +449,8 @@ export function paintLandSheet(context, view, options) {
     sheet = {
       k,
       u,
+      width,
+      height,
       ppu: u / k,
       X: x => (x - view.x0) * k,
       Z: z => (z - view.z0) * k,
@@ -438,7 +487,8 @@ export function paintLandSheet(context, view, options) {
     if (miniNames) paintMiniPlaces(context, land.locations.filter(placeOpen), sheet, { width, drawGlyph, font });
     return;
   }
-  const names = createMapLabelSet(context, width, height, u, { font, ink: colours.name, halo: colours.halo ?? undefined }),
+  const reserved = [[width - ZOOM_BOX.width * u, 0, width, ZOOM_BOX.height * u]],
+    names = createMapLabelSet(context, width, height, u, { font, ink: colours.name, halo: colours.halo ?? undefined, reserved }),
     zoom = ((k / u) * land.size) / SHEET_CSS, // the zoom this scale would be on a sheet of the usual size
     clusters = layers.scenes
       ? clusterMapPoints(
@@ -468,7 +518,7 @@ export function paintLandSheet(context, view, options) {
   // names keep off the marks, the scale bar and the north arrow
   for (const c of clusters) names.keep(c.x, c.y, (c.list.length > 1 ? 15 : 11) * u); // a counted mark is drawn larger, with its glow
   for (const loc of land.locations)
-    if (placeOpen(loc) && ((loc.kind === 'city' && layers.cities) || (loc.kind === 'landmark' && layers.landmarks)))
+    if (!loc.sight && placeOpen(loc) && ((loc.kind === 'city' && layers.cities) || (loc.kind === 'landmark' && layers.landmarks)))
       names.keep(sheet.X(loc.x), sheet.Z(loc.z), 6 * u);
   if (here && layers.player) names.keep(sheet.X(visitor.x), sheet.Z(visitor.z), 8 * u);
   const hasPick = selection !== null && selection.x !== undefined && !selection.world;

@@ -8,10 +8,11 @@ import { beamsAlong } from '../geometry/ground/area-edges.js';
 import { basinArea, roundOutline } from '../geometry/ground/basin.js';
 import { gradeWays } from '../geometry/ground/graded-ways.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
+import { joinPieces } from '../geometry/ground/ground-pieces.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { flightsAlong, flightsRound, layFlight } from '../geometry/ground/outdoor-flight.js';
-import { convexParts, cutBy, squaresUnder, wayGround } from '../math/plane/polygon-cut.js';
+import { convexParts, cutBy, joinedPiece, squaresUnder, wayGround } from '../math/plane/polygon-cut.js';
 import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 import { FORMS } from './laid-ground.js';
@@ -121,6 +122,54 @@ test('every square metre is laid once, whatever lies over what', () => {
     const { rect } = told;
     near(laid, (rect.x1 - rect.x0) * (rect.z1 - rect.z0), 0.5); // the floors of its pits too
     assert.ok(laid > 1000, name);
+  }
+});
+
+test('two pieces go together over a whole side they share, where the two are convex as one', () => {
+  const left = [[0, 0], [0, 4], [2, 4], [2, 0]], // prettier-ignore
+    right = [[2, 0], [2, 4], [5, 4], [5, 0]]; // prettier-ignore
+  const whole = joinedPiece(left, right);
+  assert.equal(whole.length, 4, 'a corner is left on a straight side');
+  near(polygonArea(whole), 20);
+  for (const [name, other] of [
+    ['only a part of the side', [[2, 0], [2, 3], [5, 3], [5, 0]]], // prettier-ignore
+    ['a hollow corner', [[2, 0], [2, 4], [5, 7], [5, 0]]], // prettier-ignore
+    ['no side at all', [[3, 0], [3, 4], [5, 4], [5, 0]]], // prettier-ignore
+  ])
+    assert.equal(joinedPiece(left, other), null, name);
+});
+
+test('pieces of one area are joined, never those of two areas or of two ways of lying', () => {
+  const strip = (x, area, lies) => ({ part: [[x, 0], [x, 4], [x + 1, 4], [x + 1, 0]], area, lies }), // prettier-ignore
+    [lawn, road, east, north] = [{}, {}, {}, {}];
+  const laid = [
+      strip(0, lawn),
+      strip(2, lawn),
+      strip(1, lawn),
+      strip(3, road),
+      strip(4, road, east),
+      strip(5, road, north),
+      strip(6, road, north),
+    ],
+    joined = joinPieces(laid);
+  assert.deepEqual(
+    joined.map(({ part, area, lies }) => [polygonArea(part), area === lawn, lies === north]),
+    [[12, true, false], [4, false, false], [4, false, false], [8, false, true]], // prettier-ignore
+  );
+  assert.equal(laid.length, 7, 'the pieces given were changed');
+});
+
+test('what lies hidden under a paving costs it no faces, on flat land and on crooked', () => {
+  const rect = { x0: 0, z0: 0, x1: 16, z1: 16 },
+    hidden = [3, 7, 11].map(x => ({ points: [[x, -1], [x - 2, 17], [x - 1, 17], [x + 1, -1]], surface: 'setts', colour: 0x888888 })), // prettier-ignore
+    paving = { points: square(8, 8, 9), surface: 'flags', colour: 0xaaaaaa };
+  for (const heightAt of [() => 0, (x, z) => x * z * 0.05]) {
+    const [plain, over] = [[paving], [...hidden, paving]].map(areas => {
+      const ground = layGround({ heightAt, rect, cell: 4, areas });
+      return { ground, count: [...ground.tiles()].reduce((all, { faces }) => all + faces.faces, 0) };
+    });
+    assert.equal(over.count, plain.count);
+    for (let x = 0.7; x < 16; x += 1.3) for (let z = 0.4; z < 16; z += 1.7) near(over.ground.heightAt(x, z), plain.ground.heightAt(x, z));
   }
 });
 
@@ -356,6 +405,35 @@ test('a shared edge between the two halves of a road belongs to the road through
     const [x, z] = line[0].map((v, axis) => v + ((line[1][axis] - v) * i) / 2000);
     assert.equal(ground.surfaceAt(x, z), 'asphalt');
     near(ground.heightAt(x, z), -0.13);
+  }
+});
+
+test('a house cuts the ground under its floor across the boundary and on both passes over the country', () => {
+  const country = layCountry({
+      size: 32,
+      cell: 2,
+      holes: [
+        { points: square(16, 3, 4), y: -1, open: true },
+        { points: square(-38, 4, 5), y: -2, open: true },
+      ],
+      round: { size: 96, cell: 8, later: 0, ways: [{ points: square(22, 3, 6), surface: 'flags', colour: 0xaaaaaa }] },
+    }),
+    down = new Vector3(0, -1, 0);
+  assert.ok(country.first < country.tiles.length);
+  for (const [x, z, y] of [
+    [14, 3, -1],
+    [18, 3, -1],
+    [-38, 4, -2],
+    [21, 3, 0],
+  ]) {
+    near(country.heightAt(x, z), y);
+    const eye = new Vector3(x, 5, z);
+    for (const plain of [true, false]) {
+      const hit = country.tiles.some((_, i) =>
+        meets(plain && i >= country.first ? country.buildPlain(i) : country.buildTile(i), eye, down),
+      );
+      assert.equal(hit, y === 0, `ground at ${x}, ${z} on the ${plain ? 'first' : 'last'} pass`);
+    }
   }
 });
 

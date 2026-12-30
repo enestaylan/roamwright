@@ -24,7 +24,7 @@ const FROM = { x: [-60, 330], z: [-960, -470] }, // the quarter
     ledge: { out: 0.07, high: 0.07, colour: SILL },
   },
   SMALL = { width: 0.62, sill: 1.45, head: 2.07, panes: [1, 1], bar: 0.06 },
-  KEPT = { washing: 0.28, plants: 0.4, cooler: 0.12 },
+  KEPT = { plants: 0.4, cooler: 0.12 },
   LOGGIA = {
     ...{ from: 0, deep: 1.55, head: 2.45, parapet: 1, coping: SILL, things: KEPT },
     ...{ door: { wide: 0.95, off: -0.8 }, window: { wide: 1.35, sill: 0.92, head: 2.2, off: 0.65 } },
@@ -32,7 +32,7 @@ const FROM = { x: [-60, 330], z: [-960, -470] }, // the quarter
   // of a stair no wall behind it has a window, only the way to the flats
   STAIR = { from: 0, deep: 1.7, head: 2.5, parapet: 1, post: 0.22, shade: 0.5, door: { wide: 0.95, high: 2.1, off: 0.55, room: 'stair' } },
   BOWED = {
-    ...{ every: 20, wide: 5.2, depth: 1.95, from: 0, things: { washing: 0.2, plants: 0.6 } },
+    ...{ every: 20, wide: 5.2, depth: 1.95, from: 0, things: { plants: 0.6 } },
     ...{ rail: { colour: 0xe9e8e3, over: 0.16 }, columns: { at: [], radius: 0.075 } },
     ...{ door: { wide: 1.7, off: -0.9 }, window: { wide: 1.3, sill: 0.92, head: 2.3, off: 1.3 } },
   };

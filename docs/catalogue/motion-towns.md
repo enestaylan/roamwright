@@ -53,7 +53,7 @@ game.update(1 / 60, 18); // each frame, at six in the evening
 ball.position.copy(game.ball); // where its middle is; `createGameBall` draws one
 ```
 
-**Gives back:** `figures` for a crowd, the first team's first; `ball` where its middle is, `on` while they play; `score` how many balls went in, by team.
+**Gives back:** `figures` for a crowd, the first team's first; `ball` where its middle is, `on` while they play, `bounces` counts the strikes on the floor; `score` how many balls went in, by team.
 
 ## A guard, a gardener, a cleaner, cooks and whoever serves, at their work
 
@@ -567,6 +567,24 @@ const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places
 
 **Shown by:** [bilkent/green/life.js](../../examples/bilkent/green/life.js), [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js).
 
+## Somebody walks round a thing that stands across their way
+
+`wayRound` of `motion/towns/go-round.js` ([Groups and places](place.md)). The way round what stands across somebody's line: a counter, a table, a flower box. They leave their line before it, keep to its side with their shoulder, and take the line up again behind it.
+
+```js
+import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
+import { wayRound } from 'roamwright/motion/towns/go-round.js';
+
+const counter = createPrismField([{ points: [[2, -1], [2, 1], [3, 1], [3, -1]], y0: 0, y1: 1.1 }]),
+  isClear = (x, z) => counter.clear(x, z, 0, 0.16),
+  way = { x: [0, 6], y: [0, 0], z: [0, 0], at: [0, 6] };
+const round = wayRound({ way, gone: 1.7, x: 1.7, z: 0, isClear });
+round.gone > 3; // true: where their line is free again, metres along it
+round.points.length > 1; // true: the corners they walk by
+```
+
+**Gives back:** The places `[x, z]` to walk by, the last one on their line again, `gone` metres along it; null where there is no way round nearby.
+
 ## Somebody who comes home by car, parks and goes in at their door
 
 `createCarsHome` of `motion/towns/cars-home.js` ([Groups and places](place.md)). Cars that belong to somebody: one stands in its bay, its driver comes out of the house, gets in, backs out and drives off to another bay of theirs, stands there a while and comes home again. Beside the cars that drive about at will (`createRoadLife`, whose `homes` they are): both mind each other and whoever is on foot.
@@ -615,7 +633,7 @@ const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => create
 
 ## The doors, seats and queues reachable on a network of footpaths
 
-`layPlaces` of `motion/towns/place-layout.js` ([Groups and places](place.md)). Where the people of a place can go on foot. Keeps the largest connected set of ways and fits the doors, seats and queues to it.
+`layPlaces` of `motion/towns/place-layout.js` ([Groups and places](place.md)). Where the people of a place can go on foot. Fits doors, seats and queues to the longest connected set of ways linking two permanent entrances, or reaching the one door for round trips. A guided group without doors uses the longest stretch.
 
 ```js
 import { layPlaces } from 'roamwright/motion/towns/place-layout.js';

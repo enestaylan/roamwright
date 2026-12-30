@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { tableWithChairs } from '../geometry/rooms/cafe-tables.js';
 import { terraceGuests } from '../motion/towns/terrace-guests.js';
 import { createFootRoutes, footNet, joinWays, ledToStreets } from '../motion/towns/foot-net.js';
+import { layPlaces } from '../motion/towns/place-layout.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { PLACE_PEOPLE, createPlacePeople } from '../motion/towns/place-people.js';
@@ -36,6 +37,48 @@ test('the shortest way is found through a net, there and back', () => {
   assert.ok(Math.abs(long(route(from, to)) - 66) < 1e-6);
   assert.ok(Math.abs(long(route(to, from)) - 66) < 1e-6);
   assert.deepEqual(route(from, { ...from, share: 0.5 }).length, 1);
+});
+
+test('a tour can use the paths between stops without entrances, but an arriving crowd needs doors', () => {
+  const stops = [4, 16].map(x => ringOf({ x, z: 2, count: 3, rest: 'talk' })),
+    layout = {
+      ways: [
+        {
+          line: [
+            [0, 0],
+            [20, 0],
+          ],
+          width: 4,
+        },
+      ],
+      heightAt: () => 0,
+      doors: null,
+      stays: stops,
+    },
+    tour = layPlaces(layout);
+  assert.equal(tour.stayPlaces.length, 2);
+  assert.deepEqual(tour.doorways, []);
+  assert.throws(() => layPlaces({ ...layout, doors: [] }), /two or more/);
+  assert.throws(() => layPlaces({ ...layout, roundTrips: true }), /one door/);
+});
+
+test('after drops split a path, walkers use the longest stretch with enough permanent doors', () => {
+  const path = {
+      ways: [
+        {
+          line: [
+            [0, 0],
+            [120, 0],
+          ],
+        },
+      ],
+      heightAt: x => (x < 60 ? 0 : x < 100 ? 2 : 4),
+    },
+    door = x => ({ x, z: 0 }),
+    stops = (doors, visits = {}) => layPlaces({ ...path, doors, ...visits }).doorways.map(({ told }) => told.x);
+  assert.deepEqual(stops([door(0), { ...door(20), isOpen: () => true }, door(65), door(95), door(105), door(119)]), [65, 95]);
+  assert.deepEqual(stops([door(105)], { roundTrips: true, stays: [ringOf({ x: 112, z: 2, count: 2, rest: 'talk' })] }), [105]);
+  assert.throws(() => square({ ...path, doors: [door(0), door(65), door(105)], stays: [], queues: [] }), /no way leads/);
 });
 
 test('a path that ends at the kerb leads on to the middle of its street, a door beside it stays where it is', () => {
@@ -158,21 +201,53 @@ test('who comes to the open end of a way while somebody looks turns round there,
       ...{ count: 40, hour: 12, seed: 3 },
     }), // prettier-ignore
     at = people.figures.map(({ ax, az }) => [ax, az]);
-  let [most, turned] = [0, 0];
+  const trail = []; // where each was in the last second
+  let [most, all, turned] = [0, 0, 0];
   for (let i = 0; i < 3000; i++) {
     const was = people.figures.map(({ out, home }) => out === 1 && home < 0);
     people.update(0.1, 12); // `out` stays 1 at an open end as long as it is in view
-    let stand = 0;
-    people.figures.forEach(({ ax, az, out, home, speed }, n) => {
+    people.figures.forEach(({ ax, az, home }, n) => {
       if (was[n]) assert.ok(Math.hypot(ax - at[n][0], az - at[n][1]) < 0.4, 'nobody leaps in view');
       if (was[n] && home > 0) turned++;
-      if (out === 1 && !(speed > 0.05)) stand++;
       at[n] = [ax, az];
     });
-    if (i > 200) most = Math.max(most, stand);
+    trail.push(at.map(place => [...place]));
+    if (trail.length > 11) trail.shift();
+    if (i < 200) continue;
+    const [before] = trail,
+      stand = people.figures.filter(({ out }, n) => out === 1 && Math.hypot(at[n][0] - before[n][0], at[n][1] - before[n][1]) < 0.1).length;
+    most = Math.max(most, stand);
+    all += stand / 2800;
   }
   assert.ok(turned > 40, `${turned} turned round`);
   assert.ok(most <= 16, `${most} stand at the two ends`);
+  assert.ok(all < 2.5, `${all} stand there as a rule`);
+});
+
+test('whoever is pushed back as far as they step does not move their legs', () => {
+  // (a wall that throws them back)
+  const obstacles = { push: (x, z, _ground, _hip, hit) => x > 0 && Object.assign(hit, { x: -0.02, z }) && true, clear: () => true },
+    people = createPlacePeople({
+      ways: [{ line: [[-20, 0], [20, 0]], width: 2 }],
+      doors: [{ x: -20, z: 0 }, { x: 20, z: 0 }],
+      heightAt: () => 0,
+      ...{ count: 6, hour: 12, seed: 3, obstacles },
+    }); // prettier-ignore
+  let seen = 0;
+  for (let second = 0; second < 120; second++) {
+    const from = people.figures.map(({ ax, az }) => [ax, az]),
+      legs = people.figures.map(() => true);
+    for (let i = 0; i < 30; i++) {
+      people.update(1 / 30, 12);
+      people.figures.forEach(({ out, speed }, n) => (legs[n] &&= out === 1 && speed > 0.2));
+    }
+    people.figures.forEach(({ ax, az }, n) => {
+      if (!legs[n]) return;
+      seen++;
+      assert.ok(Math.hypot(ax - from[n][0], az - from[n][1]) > 0.06, `one walks on the spot at ${ax.toFixed(1)}, ${az.toFixed(1)}`);
+    });
+  }
+  assert.ok(seen > 20, `${seen} seconds of walking looked at`);
 });
 
 test('a clock turned from the busiest hour to a quiet one leaves some of them where they sit', () => {
@@ -229,6 +304,55 @@ test('the rain sends in who sat outside', () => {
   rains = true;
   for (let i = 0; i < 900; i++) people.update(1 / 30, 12);
   assert.equal(people.told().staying, 0);
+});
+
+test('rain at the instant of placing people keeps them off the grass and out of open lines', () => {
+  let wet = false;
+  const isRaining = () => wet,
+    people = square({ isRaining }),
+    later = square({ isRaining, isAtOnce: false });
+  assert.ok(people.told().queueing > 0 && people.told().staying > 0);
+  wet = true;
+  later.putSome();
+  people.update(0.01, 13);
+  for (const crowd of [people, later]) {
+    assert.equal(crowd.told().queueing, 0);
+    assert.equal(crowd.told().staying, 0);
+  }
+  wet = false;
+  people.update(0.01, 12);
+  assert.ok(people.told().staying > 0 && people.told().queueing > 0);
+  wet = true;
+  for (let i = 0; i < 10; i++) people.update(0.1, 12);
+  assert.equal(people.told().queueing, 0);
+});
+
+test('umbrellas go down under cover and come back up on the way home', () => {
+  const group = (x, extra) => ringOf({ x, z: 4, count: 2, rest: 'talk', ...extra }),
+    people = square({
+      roundTrips: true,
+      doors: [{ x: 0, z: 0, yaw: 0 }],
+      stays: [group(-4, { roofed: true }), group(4, { inRain: true }), group(9, {})],
+      isRaining: () => true,
+      queues: [],
+      day: { out: 1 },
+      manners: { ...PLACE_PEOPLE, minutes: [0.05, 0.05] },
+    });
+  assert.equal(people.told().staying, 4);
+  assert.deepEqual(
+    people.figures.filter(f => f.out).map(f => f.sheltered),
+    [true, true, false, false],
+  );
+  let left = false;
+  for (let i = 0; i < 150; i++) {
+    people.update(0.1);
+    const first = people.figures[0];
+    if (first.out && first.speed > 0 && first.ax > -3 && first.ax < -1) {
+      assert.equal(first.sheltered, false);
+      left = true;
+    }
+  }
+  assert.ok(left);
 });
 
 test('the same seed gives the same people, and a place without two doors is refused', () => {

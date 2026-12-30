@@ -6,6 +6,7 @@
  */
 import { OPEN_SKY, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
+import { guardFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { houseBody } from 'roamwright/geometry/premises/house-body.js';
@@ -116,7 +117,10 @@ export const schoolSteps = () =>
     { name: SCHOOL, outline: ANNEX, at: [0, 0], y: FLOOR, turn: 0 },
     {
       flights: [
-        { from: [STEPS[0], -742.3], to: [STEPS[1], -742.3], y0: -RISE, y1: 0, width: 4.6, steps: 3, surface: 'granite', colour: 0xb9afa0 },
+        guardFlight({
+          ...{ from: [STEPS[0], -742.3], to: [STEPS[1], -742.3], y0: -RISE, y1: 0 },
+          ...{ width: 4.6, steps: 3, surface: 'granite', colour: 0xb9afa0 },
+        }),
       ],
     },
   );

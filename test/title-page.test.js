@@ -196,7 +196,15 @@ test('a page that stands upright shows the tall picture where its title has one'
     source = title.querySelector('.tt-picture source');
   assert.equal(source.getAttribute('srcset'), './haven-tall.webp');
   assert.match(source.getAttribute('media'), /max-aspect-ratio/);
+  assert.equal(title.querySelector('.tt-picture img').getAttribute('srcset'), null);
   assert.equal(title.querySelector('.tt-picture img').getAttribute('src'), './haven.webp');
+});
+
+test('a title with a sharp picture leaves the choice to the screen', () => {
+  const { document: doc } = fakePage(),
+    img = layTitle({ name: 'Haven', picture: { src: './haven.webp', sharp: './haven-sharp.webp' } }, doc).querySelector('.tt-picture img');
+  assert.equal(img.getAttribute('srcset'), './haven.webp 1920w, ./haven-sharp.webp 3840w');
+  assert.equal(img.getAttribute('src'), './haven.webp');
 });
 
 test('a title may stand on a picture of its world: there is no canvas then', () => {

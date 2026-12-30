@@ -4,8 +4,8 @@
  *
  * Map data © OpenStreetMap contributors, https://www.openstreetmap.org/copyright, under the Open Database License (ODbL 1.0), which holds
  * for this file. Taken in December 2026. Changed: fewer points; the widths of ways and how many steps a flight has, where the map does not
- * tell them, by the gaps between the beds and by the length of the flight; the roads at the plaza south of the library and
- * before Marmara as they have run since 2022;
+ * tell them, by the gaps between the beds and by the length of the flight; the walk before SA bent by up to 2 m to go through
+ * its curved screen; the roads at the plaza south of the library and before Marmara as they have run since 2022;
  * the road between 44. and 46. Lojman bent by up to 5 m and the bends by 2. and 16. Lojman eased by up to 1.4 m for the pavements.
  * @module
  */
@@ -26,6 +26,7 @@ export const ROADS = [
   ...AVENUE.map(road => ({ ...road, isAvenue: true })),
   {
     width: 6,
+    name: '1598. Cadde',
     line: '84.6,-517.8 91.5,-504.7 101.9,-488.4 104.2,-483.2 115.7,-463.1 121.7,-454 132.2,-441.2 145.7,-430.7 161.3,-422.7 171.3,-418.5 180.3,-416.3 186,-414.5 190.7,-413 198.2,-406.5 202.5,-393.4 206.6,-359.1 205.2,-339.9 204.4,-330.9 202.9,-317.5 200.7,-290.6 200.7,-273.7 202,-258.1 212.3,-198.8 213.1,-188.6 213.4,-173.7 214.2,-166.5 216.5,-160.4 226.3,-143.6',
   },
   {
@@ -436,7 +437,7 @@ export const ROADS = [
     width: 6,
     line: '446.1,-1155.5 443.2,-1149.6 437.6,-1129.1 432.8,-1125.2 421.8,-1118.8 411.8,-1111.9 407.2,-1102.6 395.7,-1084.1 386.3,-1079.3 368.7,-1075.8 354.2,-1074.2',
   },
-  { width: 6, line: '305.6,-775.6 306.8,-802.5 311.8,-827.6 322.7,-870.7 334.8,-908.6 350.4,-968.8 357.7,-1020.1 354.2,-1074.2' },
+  { width: 6, line: '304.7,-778.6 306.8,-802.5 311.8,-827.6 322.7,-870.7 334.8,-908.6 350.4,-968.8 357.7,-1020.1 354.2,-1074.2' },
   { width: 6, isOneWay: true, line: '469.1,-137.5 478.2,-145.6 488.2,-153.2' },
   { name: '3. Cadde', width: 6, isOneWay: true, line: '510.7,-226.1 504.6,-207.1 493.2,-182.2 479.5,-157' },
   { width: 6, isOneWay: true, line: '550.1,-142.7 531.4,-185.7' },
@@ -491,7 +492,7 @@ export const ROADS = [
     dorms: -5,
     line: '-171.3,577.1 -151.1,583 -114.7,591.3 -103.7,594.7 -93.6,600 -83,610.6 -74.1,620.8 -66.6,626 -56.9,629 -45.2,629.7 -35.4,626.7 -27.6,621.9 -22.8,616 -18.4,605.8',
   },
-  { width: 3.6, isLane: true, line: '-440.1,456.1 -441.8,429.9 -440,424.4 -431.8,415.1' },
+  { width: 3.6, isLane: true, line: '-440.1,456.1 -441.8,429.9 -440,424.4 -429.5,412.5' },
   { width: 5, isOneWay: true, line: '-2.7,612.9 13.2,620.3 17.8,621 20.8,619.6 68.7,570.2 70,565.9 68.7,561.6 64.1,557 57.2,548.4' },
   { width: 5, isOneWay: true, line: '34,504 31.3,520 32.4,528.9 36.3,541.9 43.7,552.7' },
   { width: 5, isOneWay: true, line: '43.7,552.7 37.9,562 -2.7,612.9' },
@@ -691,7 +692,7 @@ export const PATHS = [
   { width: 2.4, line: '45.1,-189.4 62,-180.3 67.1,-177.8' },
   { width: 2.4, line: '-100.7,-14 -74.5,12 -49.3,14.4' },
   { width: 6, line: '-11.8,62.4 -25.1,61.7 -31.7,61.4 -37.8,61.1 -51.6,60.5 -78.7,59.2 -114.6,57.5' },
-  { width: 2.4, line: '3.5,205.2 38.9,208 46.9,213.1 90.3,215.6 103.6,201.5 104,197.4 100.4,197.2' },
+  { width: 2.4, surface: 'red', line: '3.5,205.2 38.9,208 46.9,213.1 90.3,215.6 103.6,201.5 104,197.4 100.4,197.2' },
   { width: 2.4, line: '126.8,-330.2 116.8,-329.5' },
   { width: 2.4, line: '204.4,-330.9 192.3,-331' },
   { width: 2.4, line: '179.6,-331.1 174.8,-331.1' },
@@ -724,7 +725,7 @@ export const PATHS = [
   { width: 2.4, line: '11.2,14.1 15.6,14.2' },
   { width: 2.4, line: '-1.3,13.9 9.2,14.1' },
   { width: 2.4, line: '49.6,328.4 49.5,332.2 49.5,335.3' },
-  { width: 7, line: '-25.5,194.7 -25.4,191 -25.1,184.9' },
+  { width: 7, line: '-25.5,194.7 -25.4,191 -25.04,183.1' },
   { width: 9, line: '-0.6,-15 -0.5,-18.5 -0.4,-21.7' },
   { width: 2.4, line: '-60,155.3 -56.4,152.2' },
   { width: 9, line: '-0.9,-4.9 -0.7,-12.6' },
@@ -736,7 +737,7 @@ export const PATHS = [
   { width: 2.4, line: '-6.8,201.3 -25.8,200.4' },
   {
     width: 2.4,
-    line: '-24.1,160.8 -40,160.7 -46.7,159 -51.8,156.2 -55.3,153.4 -56.4,152.2 -58.3,149.8 -60.8,145.6 -62.7,140 -63.2,134.3 -62.7,130 -62.6,129 -61,124.2 -58,119 -54,114.8 -50.1,112.1 -45.7,110 -39.8,108.7 -28,108.9',
+    line: '-24.1,160.8 -40,160.7 -46.7,159 -51.8,156.2 -55.3,153.4 -56.4,152.2 -58.3,149.8 -60.8,145.6 -62.7,140 -63.2,134.3 -62.5,132.3 -62.4,130.5 -63.6,129.1 -65.2,127.7 -64.9,125.4 -62.8,122.6 -59,118.9 -54,114.8 -50.1,112.1 -45.7,110 -39.8,108.7 -28,108.9',
   },
   {
     width: 2.4,
@@ -748,7 +749,7 @@ export const PATHS = [
     line: '-49.4,16.9 -49.3,14.4 -50,9.3 -50,1.2 -48.7,-2.9 -46.9,-6.4 -43,-10.7 -38.6,-13.5 -35,-14.4 -31.5,-15 -27.5,-15.3 -23.8,-14.9 -20,-14.1 -16,-12.2 -13.3,-10.1 -10.8,-5.4 -9.9,3.5 -10.1,18.6 -6.2,16.5 -1.3,13.9 -1.3,9.3 -1,-2.7',
   },
   { width: 2.4, line: '-18.5,89.4 -19,97.1 -21.7,113.8' },
-  { width: 7, line: '-26.4,214 -25.8,200.4 -25.7,198.3' },
+  { width: 7, line: '-26.47,216.6 -25.8,200.4 -25.73,198.9' },
   { width: 2.4, line: '-30.1,347.1 -29.6,323.7' },
   { width: 2.4, line: '-21.7,360.8 -21.5,357.2 -17.6,357.3' },
   { width: 2.4, line: '17.2,14.2 35.2,14.4 46.3,16.4' },
@@ -787,7 +788,7 @@ export const PATHS = [
   { width: 2.4, line: '58.5,16.5 59.3,-19.1' },
   { width: 2.4, line: '-93.2,180 -98.2,183.7' },
   { width: 2.4, line: '-60.4,189.5 -25.4,191' },
-  { width: 2.4, line: '-62.7,130 -78.5,125.4 -90.1,124.9 -93.2,180 -86.3,188.2 -66.1,189.3' },
+  { width: 2.4, line: '-65.2,127.7 -78.5,125.4 -90.1,124.9 -93.2,180 -86.3,188.2 -66.1,189.3' },
   { width: 2.4, line: '-47,88.2 -53.5,91.1 -61,95.7 -67.6,101.3 -72.9,106.8 -76.1,112.4 -78,118.4 -78.5,125.4' },
   {
     width: 2.4,
@@ -875,8 +876,8 @@ export const PATHS = [
   { width: 2.4, line: '39.3,204 39,206.7' },
   { width: 2.4, surface: 'asphalt', line: '102.4,219.6 102.2,222.8' },
   { width: 2.4, line: '-42.5,315.9 -48.3,314.6' },
-  { width: 2.4, line: '-27.4,240.2 -27.2,234.8 -27.2,233.2' },
-  { width: 2.4, line: '-28,254.9 -27.6,244.5' },
+  { width: 2.4, line: '-27.54,243 -27.2,234.8 -26.96,228.1' },
+  { width: 2.4, line: '-28,254.9 -27.6,244.4' },
   { width: 2.4, line: '-27.1,350.7 -28.8,348.8' },
   { width: 2.4, line: '-24.1,354.3 -25.5,352.5' },
   { width: 2.4, line: '-10.2,405 -10.2,407.3' },
@@ -957,10 +958,9 @@ const CENTRE_RAIL = { at: [0.5], bars: 1 };
 /** Flights of steps: `count` risers where that is known; `climbs` 1 if they go up along the line and -1 if down, else the land says. */
 export const STEPS = [
   {
-    count: 58,
-    width: 2.4,
-    climbs: 1,
-    line: '-91.7,232.5 -99.5,233.5 -99.2,236.1 -103.5,236.3 -103.3,238.7 -106.7,238.8 -106.4,241.8 -109.9,241.9 -109.6,244.5 -112.7,244.8 -112.4,247.5 -116.3,247.9 -117.2,250.9 -124.2,252.8',
+    // At the sports hall the turns are level squares, the steps in straight runs between them.
+    width: 2.8,
+    line: '-91.7,232.5 -100.5,232.5 -100.5,237 -105.3,237 -105.3,241.5 -110.1,241.5 -110.1,246 -115,246 -115,251 -124.2,251',
   },
   GARDEN_STAIR,
   { count: 17, width: 2.4, line: '90.3,-224.9 85,-228' },
@@ -971,7 +971,7 @@ export const STEPS = [
   },
   { count: 17, width: 2.4, climbs: -1, line: '-176.4,310 -171,305.3 -156.1,290.5 -154,287.4' },
   { width: 2.4, line: '176.2,248.1 172.3,248 156.1,240.2 149.4,239.8' },
-  { width: 2.4, rail: true, line: '120.5,210.3 128,211.1' }, // ends at the foot of the prayer house's wall, which the map lets it run into
+  { width: 2.4, rail: CENTRE_RAIL, line: '120.5,210.3 128,211.1' }, // ends at the foot of the prayer house's wall, which the map lets it run into
   { width: 2.4, line: '54.3,78.6 38.3,79.5' },
   { width: 2.4, line: '-9.7,377.3 -9.8,379.8' },
   { width: 2.4, line: '23.5,-201.5 45.1,-189.4' },
@@ -987,7 +987,7 @@ export const STEPS = [
   { count: 9, width: 5, line: '-51.2,55.4 -51,52.2' },
   { count: 7, width: 6, line: '-31.9,64.9 -32,67.4' },
   { count: 9, width: 5, line: '-6.4,192 -6.3,188.8' },
-  { count: 3, width: 7, climbs: -1, line: '-26.5,217.7 -26.4,214' },
+  { promenade: true, count: 3, width: 7, climbs: -1, line: '-26.5,217.7 -26.47,216.6' },
   { count: 6, width: 4.6, line: '-18.3,87.4 -18.5,89.4' },
   { count: 6, width: 9, rail: CENTRE_RAIL, line: '-1,-2.7 -0.9,-4.9' },
   { count: 5, width: 9, rail: CENTRE_RAIL, line: '-0.4,-21.7 -0.3,-23.5' },
@@ -997,8 +997,8 @@ export const STEPS = [
   { count: 6, width: 4.6, line: '-17.7,78 -17.8,80' },
   { count: 4, width: 5, line: '15.6,14.2 17.2,14.2' },
   { count: 6, width: 5, line: '9.2,14.1 11.2,14.1' },
-  { count: 8, width: 7, line: '-25.1,184.9 -25,182' },
-  { count: 10, width: 7, line: '-25.7,198.3 -25.5,194.7' },
+  { promenade: true, count: 3, width: 7, climbs: -1, line: '-25.04,183.1 -25,182' },
+  { promenade: true, count: 12, width: 7, climbs: -1, line: '-25.73,198.9 -25.5,194.7' },
   { count: 6, width: 5, climbs: -1, line: '-22.5,356.1 -24.1,354.3' },
   { count: 16, width: 10, line: '18.3,116.9 13.5,116.6' },
   { count: 5, width: 9, line: '0.3,-43.6 0.3,-45.3' },
@@ -1053,7 +1053,7 @@ export const STEPS = [
   { count: 5, width: 2.4, line: '-9.2,256.6 -8.9,250.4' },
   { count: 5, width: 2.4, line: '-0.2,205 3.5,205.2' },
   { count: 5, width: 2.4, climbs: -1, line: '-28.2,259.8 -28,254.9' },
-  { count: 4, width: 2.4, climbs: -1, line: '-27.6,244.5 -27.4,240.2' },
+  { promenade: true, count: 4, width: 7, climbs: -1, line: '-27.6,244.4 -27.54,243' },
   { count: 5, width: 2.4, climbs: -1, line: '-28.8,348.8 -30.1,347.1' },
   { count: 5, width: 2.4, climbs: -1, line: '-25.5,352.5 -27.1,350.7' },
   { width: 2.4, line: '-10,396 -10.2,405' },
@@ -1063,7 +1063,7 @@ export const STEPS = [
   { count: 4, width: 2.4, climbs: 1, line: '-3.2,370.6 -0.9,370.7' },
   { count: 6, width: 2.4, climbs: 1, line: '21.1,374.2 24.9,379.6' },
   { count: 8, width: 2.4, climbs: 1, line: '18.1,378.4 17.2,384.9' },
-  { count: 10, width: 2.4, climbs: -1, line: '-27.2,233.2 -26.8,224.6' },
+  { promenade: true, count: 10, width: 7, climbs: -1, line: '-26.96,228.1 -26.8,224.6' },
   // from there to the campus's real edge
   { width: 2.4, climbs: 1, line: '-64.6,450.2 -66.4,462.3 -77.1,518.6' },
   { width: 2.4, line: '-120.5,486.3 -118.2,475.1 -66.4,462.3' },
@@ -1111,6 +1111,19 @@ export const DEAN_PARK = '119.4,-371.7 125.4,-371.3 124.9,-350.4 119.4,-350.2';
 /** The car park on the terrace opposite the market. */
 export const MARKET_PARK = '208.3,-361.7 215,-362.6 215.3,-366.7 219.1,-367.6 218,-404.9 213.2,-404.9 212.6,-409 201.8,-408.1';
 
+// 1598 below the ridge. The white dividers reach back into the bank, and a second row begins at
+// the bend (around/42, 93–97). The ends beyond the photographs are estimated.
+const BANK_ROW = '192.2,-297.2 197.8,-297.1 198.7,-258 210.5,-198.5 203.7,-197.4 193.6,-256.8 192.2,-265',
+  INNER_BEND = '203.7,-197.4 210.5,-198.5 211.3,-175 213.8,-162.5 224,-145 217.3,-141.9 204.85,-161.4 204.2,-172',
+  OUTER_BEND = '215,-198 221.7,-198.2 222.3,-175 223.7,-168.8 230.3,-157.7 223,-153.3 217.5,-165.5 216,-174';
+
+/** Aisles of the parking street, split at the hatched ends and the foot of the path up the bank. */
+export const RIDGE_ROWS = new Map([
+  [BANK_ROW, ['200.7,-292.6 200.7,-266.8', '201.9,-257 211.9,-200.7']],
+  [INNER_BEND, ['212.8,-196.5 213.6,-170.8', '213.8,-169.4 214.9,-163.9', '216.8,-159.9 225.2,-145.5']],
+  [OUTER_BEND, ['213.6,-175.3 214.2,-167.3', '216.7,-160.1 220.8,-153']],
+]);
+
 /** The large car park west of the sports hall on 1598. Cadde. */
 export const SPORTS_HALL_PARK = '-168.5,295.1 -113.9,275.7 -124.3,212.4 -182,205.8';
 
@@ -1119,6 +1132,10 @@ export const ARTS_PARK = '43.5,341.8 44.6,356.5 65.8,356.7 69.1,352.4 80.5,351.4
 
 /** The bays at the foot of EE's east stair. */
 export const STAIR_PARK = '186.2,-341.5 191.7,-341.8 191.5,-333 185.8,-332.7';
+
+/** The return lane below the turn on 1598 wraps round a long raised island (north/33). */
+export const LOWER_PARK =
+  '228.7,-150.1 234.3,-153.2 232.1,-157.3 274,-180.4 282.9,-171.8 278.23,-157.65 276.27,-153.05 258.7,-141.3 239.4,-130.6';
 
 /** Where cars stand. */
 export const PARKING = [
@@ -1131,7 +1148,7 @@ export const PARKING = [
   '-120.6,346 -116.7,361.3 -108.3,369.5 -99.6,375 -78,385.6 -55.1,386.6 -54.7,378 -53.5,367.3 -92.7,365 -91.8,347.4 -102,346.9 -99.5,314.8 -119,314.5',
   MARKET_PARK,
   '210.1,-330.3 211.1,-282.1 204.8,-282 204.4,-330.1',
-  '210.7,-198.7 202.5,-238.7 197.5,-265.7 197.5,-297.1 192.6,-297.2 192.8,-265.3 198.7,-238.5 206.6,-197.3 206.7,-162.7 219,-142.6 223.1,-144.4 211.3,-162.7',
+  BANK_ROW,
   '182,-319.2 197.8,-319.1 197.5,-297.1 181.8,-297.3',
   '92.2,-311.2 99.9,-325.5 86.7,-332.5 79,-318.2',
   '44.2,28.8 65.3,29.2 65.5,22.6 102.2,23.5 102.2,11.8 98.4,9 45,7.7',
@@ -1160,7 +1177,7 @@ export const PARKING = [
   DEAN_PARK,
   '92.1,-404.2 97.9,-403.8 96.7,-387.7 92.2,-387.7',
   '198.1,-462.9 206,-463.3 205.3,-457.5 198.5,-456',
-  '228.7,-150.1 234.3,-153.2 232.1,-157.3 274,-180.4 282.9,-171.8 269.1,-157.6 271.7,-152.8 256.9,-144.6 258.7,-141.3 239.4,-130.6',
+  LOWER_PARK,
   '170.1,-406.3 173,-406.6 180.9,-349.5 178,-349.4',
   STAIR_PARK,
   '-251.6,-129.3 -283.8,-128.5 -281.9,-45.9 -249.7,-46.6',
@@ -1216,6 +1233,8 @@ export const PARKING = [
   '-188,667.9 -174.1,662.4 -176.3,657 -190.2,662.5',
   WEST_ROW,
   ...GARDEN_ROWS,
+  INNER_BEND,
+  OUTER_BEND,
 ];
 
 /** Beds and lawns between the paving. */

@@ -16,6 +16,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { MIDDLES } from './data/avenue.js';
+import { PICKUP } from './extras/pickup.js';
 import { PARKING, ROADS } from './data/map.js';
 import { WAYS_HERE as CENTER_WAYS } from './center/grounds.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
@@ -91,9 +92,9 @@ export const MADE = new Set([
   974771794,
   1537412233,
 ]);
-/** Those that stand by files of their own in place of their plain shape, their names and outlines on the map as before: the Odeon (`odeon/`), and Bilkent Center, which is walked into. */
+/** Those that stand by files of their own in place of their plain shape, their names and outlines on the map as before: the Odeon, Bilkent Center and the mosque. */
 // The short south-west annex on the map is part of the fashion house in the Center plan.
-export const RAISED = new Set([423422561, 267154230, 1233512109]);
+export const RAISED = new Set([423422561, 267154230, 1233512109, 6288828]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
@@ -142,9 +143,11 @@ export const LIBRARY_BAYS = [
   { lot: 33, kerb: readMapLine(PARKING[33]).slice(1, 3) },
 ];
 
+/** Paving for the marked lots and the pull-in, in map order, before the circular junctions. */
+export const PAVED_LOTS = [...PARKING.map(line => readMapLine(line)), PICKUP.points];
 const SHEET = {
   roads: ROUND_ROADS,
-  lots: [...PARKING.map(line => readMapLine(line)), ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],
+  lots: [...PAVED_LOTS, ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],
 };
 let sheet = null;
 /**
@@ -188,7 +191,6 @@ const RED = { form: 'hipped', colour: 0xa65b41 },
     works: { colours: [0xb9bcbc, 0xc9c6bd, 0xaeb4b8], window: [0.6, 0.24], bay: 5, storey: 4.4, isOffice: true },
     hall: { colours: [0xe2dfd6], window: [0.8, 0.6], bay: 4, storey: 4.8, isOffice: true },
     mall: { colours: [0xd9d4c8], window: [0.7, 0.3], bay: 6, storey: 5, isOffice: true },
-    mosque: { colours: [0xe6e2d8], window: [0.3, 0.5], bay: 4, storey: 5 },
   },
   BRICK = /^(5\d|6[0-4])\. Yurt/, // the old dormitories behind the south gate are of red brick
   WHITE = /^(77|8[12])\. Yurt/;

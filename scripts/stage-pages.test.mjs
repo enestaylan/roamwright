@@ -128,6 +128,26 @@ test('a world may stand at a short address: links lead there, and so does the ad
   assert.match(htmlOf('examples/bilkent/index.html'), /noindex[\s\S]*url=\.\.\/\.\.\/bilkent\/"/);
 });
 
+test('each picture of a title comes along under a name of its own, the sharp and the tall one too', async t => {
+  const picture = "{ src: './wide.webp', sharp: './sharp.webp', tall: { src: './tall.webp' } }",
+    root = engine(t, {
+      'examples/a.html': `<html><head>${MAP}</head><body><script type="module" data-title="./title.js">openTitle();</script><script type="module" src="./a.js"></script></body></html>`,
+      'examples/a.js': 'console.log(1);',
+      'examples/title.js': `export const TITLE = { name: 'Haven', picture: ${picture}, backdrop: false };`,
+      ...Object.fromEntries(['wide', 'sharp', 'tall'].map(name => [`examples/${name}.webp`, name])),
+    }),
+    site = path.join(root, 'site');
+  await stagePages(root, site);
+  const html = readFileSync(path.join(site, 'examples/a.html'), 'utf8'),
+    [img] = html.match(/<img [^>]*>/),
+    [, set] = img.match(/srcset="([^"]+)"/),
+    [, wide, sharp] = set.match(/^(\S+) 1920w, (\S+) 3840w$/),
+    [, tall] = html.match(/<source [^>]*srcset="([^"]+)"/),
+    shown = [wide, sharp, tall].map(name => readFileSync(path.join(site, 'examples', name), 'utf8'));
+  assert.deepEqual(shown, ['wide', 'sharp', 'tall']);
+  assert.ok(img.includes(` src="${wide}"`));
+});
+
 test('a package installed further up than beside the engine is found', async t => {
   const root = engine(t, {
       'packages/engine/a.html': `${MAP.replaceAll('../node', './node')}<script type="module">import 'kit/more/part.js';</script>`,

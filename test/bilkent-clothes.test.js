@@ -4,14 +4,17 @@ import { plans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { HEADSCARVES, campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { peopleOf } from '../examples/bilkent/life/one-house.js';
-import { CAMPUS_DRESS, campusLife } from '../examples/bilkent/life/people.js';
+import { IN_MOSQUE } from '../examples/bilkent/life/mosque.js';
+import { CAMPUS_DRESS, campusLife, studentLooks } from '../examples/bilkent/life/people.js';
+import { SEASON, menAtPrayer, residents, seasonInAnkara } from '../examples/bilkent/life/season.js';
+import { HOME_LOOKS, QUARTER } from '../examples/bilkent/lojmans/people.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { looksOf } from '../geometry/people/crowd-either.js';
 import { todaysCrowd } from '../geometry/people/crowd-today.js';
 import { personOf } from '../geometry/people/person-of.js';
 import { wardrobeOf } from '../geometry/people/peoples-today.js';
-import { STAFF_LOOKS } from '../geometry/people/looks-staff.js';
+import { STAFF_LOOKS, TEACHERS } from '../geometry/people/looks-staff.js';
 import { STUDENT_LOOKS } from '../geometry/people/looks-students.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
@@ -19,6 +22,39 @@ import { createPlacePeople } from '../motion/towns/place-people.js';
 const told = campusGround(plans),
   campus = layCountry(told),
   standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }, told.roads);
+
+test('the campus changes clothes at the start of the month in Ankara', () => {
+  const at = instant => seasonInAnkara(new Date(instant));
+  assert.equal(at('2026-04-30T20:59:59Z'), 'cool');
+  assert.equal(at('2026-04-30T21:00:00Z'), 'warm');
+  assert.equal(at('2026-09-30T21:00:00Z'), 'cool');
+  assert.equal(at('2026-11-30T21:00:00Z'), 'cold');
+  assert.equal(at('2027-02-28T21:00:00Z'), 'cool');
+  assert.deepEqual(CAMPUS_DRESS.looks, studentLooks(SEASON));
+  assert.deepEqual(QUARTER.who, residents(SEASON));
+  assert.deepEqual(IN_MOSQUE.find(row => row.room === 'entry').looks, menAtPrayer(SEASON));
+});
+
+test('the named outfits are available for families, teachers and prayer rows in every season', () => {
+  const men = IN_MOSQUE.find(row => row.room === 'entry').looks,
+    others = IN_MOSQUE.flatMap(row => (row.looks === men ? [] : (row.looks ?? [])));
+  for (const season of ['warm', 'cool', 'cold']) {
+    const students = studentLooks(season),
+      names = new Set([...students, ...STAFF_LOOKS].map(({ name }) => name)),
+      { walks, stays, children } = residents(season);
+    assert.equal(names.has('plain tee'), season !== 'cold');
+    assert.equal(names.has('puffer'), season !== 'warm');
+    assert.ok(students.some(({ has }) => has?.some(([thing]) => thing === 'umbrella')));
+    for (const look of [...HEADSCARVES, ...menAtPrayer(season), ...others, ...TEACHERS]) assert.ok(names.has(look), season + ' ' + look);
+    for (const { name } of HOME_LOOKS) names.add(name);
+    assert.deepEqual(
+      [walks, stays, children].map(group => Object.keys(group).length),
+      [8, 4, 2],
+    );
+    for (const look of [...Object.keys(walks), ...Object.keys(stays), ...Object.keys(children), ...QUARTER.dogs])
+      assert.ok(names.has(look), season + ' ' + look);
+  }
+});
 
 test('every look with a headscarf is one of those that nobody has by chance', () => {
   const worn = [...STUDENT_LOOKS, ...STAFF_LOOKS]

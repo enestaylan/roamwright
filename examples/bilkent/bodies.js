@@ -111,7 +111,7 @@ LOOKS.staff = {
       ['solid', 0.86],
       ['closed', 0.14],
     ],
-    things: { washing: 0.3, plants: 0.45, cooler: 0.18, dish: 0.22 },
+    things: { plants: 0.45, cooler: 0.18, dish: 0.22 },
     door: { wide: 1.7, high: 2.3, off: -0.9 },
     window: { wide: 1.2, sill: 0.95, head: 2.3, off: 1.4 },
   },

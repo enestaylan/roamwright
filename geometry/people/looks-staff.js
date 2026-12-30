@@ -1,6 +1,6 @@
 /**
  * Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a
- * café, one at the till of a shop or a market, one who fills its shelves, a butcher, two at the stand of a club, two from a laboratory in white coats, four who teach and an imam in a gown. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
+ * café, one at the till of a shop or a market, one who fills its shelves, a butcher, two at the stand of a club, two from a laboratory in white coats, four who teach and an imam in a gown. These are worn by role or by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
  *
  * ```js
  * const cook = STAFF_LOOKS.find(({ name }) => name === 'cook');
@@ -95,11 +95,13 @@ export const STAFF_LOOKS = Object.freeze([
   }),
   // from a laboratory, the coat open over what they came in
   member('man in a white coat', {
+    does: ['man in a white coat', 'laboratory'],
     ...{ age: 0.24, beard: 'stubble' },
     wears: [shoes('sneaker', INK), wear('jeans', DENIM), wear('crew tee', DYE), wear('long coat', WHITE, LAB_COAT)],
     has: [['glasses', INK]],
   }),
   member('woman in a white coat', {
+    does: ['woman in a white coat', 'laboratory'],
     ...{ fem: true, waist: 0.013, h: 0.94, age: 0.12, hairStyle: 'ponytail' },
     wears: [shoes('sneaker', WHITE), wear('jeans', 0x59646e), wear('crew tee', DYE), wear('long coat', WHITE, LAB_COAT)],
   }),

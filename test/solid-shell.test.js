@@ -210,6 +210,19 @@ test('where the ground rises to meet a roof, a low flier is not lifted into it',
   assert.ok(flier.player.z > stopped + 5, 'and may turn back');
 });
 
+test('a low door is flown through although the ground behind it lies a hand higher', () => {
+  const spaces = createSpaces({ id: 'yard', flyable: true, ground: (x, z) => (z < 0 ? 0.06 : 0), bound: 900 }),
+    flier = createPlayer(spaces, { eye: 1.7, solidClearance: 2.5, solidClose: 0.35 });
+  spaces.solids.add(shellOf(boxFaces(-20, 2.12, -0.2, 20, 6, 0.2)));
+  spaces.space.quarters = () => ({ share: 1, dx: 0, dy: 0, dz: 0 });
+  flier.input.fly = true;
+  flier.place(0, 4, 0);
+  Object.assign(flier.player, { y: 1.8, pitch: -0.2 });
+  flier.input.forward = 1;
+  for (let i = 0; i < 240; i++) flier.update(1 / 60);
+  assert.ok(flier.player.z < -2, `${flier.player.z}`);
+});
+
 test('the houses of a town are solid from their parts, a square of them at a time', () => {
   const shapes = createUnitShapes(),
     items = { box: [], eaves: [], dome: [] };
