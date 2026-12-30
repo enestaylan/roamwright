@@ -7,7 +7,7 @@ import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 
 // Only the outcrop holds back the planting. Clods on the loose shoulders lie in among the stems.
 const ribs = [
-  { line: read('196,-147 198,-144 201,-143'), count: 16, size: [0.27, 1.38], spread: 1.35, colour: 0x88837c },
+  { line: read('196,-147 198,-144 201,-143'), count: 16, size: [0.27, 1.38], spread: 1.35, colour: 0x817960 },
   { line: read('201,-142 204,-138 204,-134'), count: 11, size: [0.19, 0.88], spread: 1.4, colour: 0x978570 },
   { line: read('199,-149 203,-143 207,-139'), count: 22, size: [0.08, 0.43], spread: 1.8, colour: 0x938572 },
 ];
@@ -17,9 +17,9 @@ export const LEDGES = {
   seed: 196,
   seams: [
     ...ribs,
-    { line: read('194,-145 198,-143 201,-144 203,-139'), count: 26, seed: 35, size: [0.065, 0.42], spread: 1.7, colour: 0x79746a },
-    { line: read('193,-155 197,-155 201,-153 204,-155'), count: 24, seed: 18, size: [0.055, 0.34], spread: 2.6, colour: 0xb2a088 },
-    { line: read('201,-137 206,-136 210,-134'), count: 18, size: [0.08, 0.36], spread: 2.1, colour: 0x948269 },
+    { line: read('194,-145 198,-143 201,-144 203,-139'), count: 26, seed: 35, size: [0.17, 0.42], spread: 1.7, colour: 0x79746a },
+    { line: read('193,-155 197,-155 201,-153 204,-155'), count: 24, seed: 18, size: [0.16, 0.39], spread: 2.6, colour: 0x99866f },
+    { line: read('201,-137 206,-136 210,-134'), count: 18, size: [0.16, 0.42], spread: 2.1, colour: 0x948269 },
   ],
 };
 
@@ -59,13 +59,13 @@ const face = read('184,-164 195,-169 206,-163 218,-142 211,-127 197,-126 190,-13
 
 /** Pale wash down the right shoulder and exposed strata running across the slope. */
 export const WEST_COVER = [
-  { points: face, soft: 5, dry: 0.96, damp: 0, worn: 0.45, stony: 0.24, tones: { earth: 0x958574, straw: 0x918368, stones: 0xab9e89 } },
+  { points: face, soft: 5, dry: 0.96, damp: 0, worn: 0.45, stony: 0.24, tones: { earth: 0x9f9181, straw: 0x978a71, stones: 0xab9e89 } },
   {
     points: read('190,-155 194,-158 199,-156 205,-158 203,-154 199,-151 197,-153 193,-152'),
     soft: 3,
     worn: 0.73,
     stony: 0.4,
-    tones: { earth: 0x9f8e79 },
+    tones: { earth: 0xb5a68e },
   },
   {
     points: read('191,-143 196,-149 198,-147 200,-149 200,-145 205,-143 203,-141 208,-138 208,-132 204,-136 200,-136 199,-142'),
@@ -98,16 +98,16 @@ export const WEST_BANK = {
   ],
   shrubs: [
     { points: verge, kinds: { lilac: 2, thicket: 4, underwood: 3 }, apart: 1.8, size: [0.78, 1.45], kept: 0.94 },
-    { points: face, kinds: { bunchGrass: 4, thistle: 2, underwood: 3, broom: 2 }, apart: 1.45, size: [0.36, 1.18], kept: 0.76 },
-    { points: scrub, kinds: { thicket: 4, broom: 2, underwood: 3 }, apart: 2.5, size: [0.75, 1.6], kept: 0.83 },
+    { points: face, kinds: { bunchGrass: 5, thistle: 2, underwood: 1, ailanthus: 3 }, apart: 1.45, size: [0.36, 1.18], kept: 0.76 },
+    { points: scrub, kinds: { thicket: 4, ailanthus: 2, underwood: 3 }, apart: 2.5, size: [0.75, 1.6], kept: 0.83 },
   ],
   ways: [
     {
       line: edge,
       width: 0,
       plants: [
-        { kinds: ['dryBrush', 'dryBramble', 'dryBrush'], every: 1.76, side: 1, back: 1.46, loose: 0.15, needs: 0.64, size: [0.91, 1.42] },
-        { kinds: ['broom', 'dryBrush', 'underwood'], every: 2.1, side: 1, back: 2.5, loose: 0.27, needs: 0.7, size: [0.68, 1.35] },
+        { kinds: ['ailanthus', 'bunchGrass', 'ailanthus'], every: 1.76, side: 1, back: 1.46, loose: 0.15, needs: 0.64, size: [0.75, 1.23] },
+        { kinds: ['ailanthus', 'bunchGrass', 'underwood'], every: 2.1, side: 1, back: 2.5, loose: 0.27, needs: 0.7, size: [0.68, 1.35] },
         { kinds: ['bunchGrass', 'thistle'], every: 1.5, side: 1, back: 1.47, loose: 0.35, needs: 0.26, size: [0.6, 1.1] },
       ],
     },

@@ -507,7 +507,13 @@ test('the valley track climbs out of the bays clear of planting and the ledges a
   }
   const plants = [...stems, ...shrubs].filter(({ x, z }) => x > 160 && x < 235 && z > -210 && z < 90);
   assert.ok(plants.every(({ x, z }) => lineDistance(line, x, z) > width / 2 + 0.49));
-  assert.ok(shrubs.filter(({ x, z }) => insidePolygon(WEST_CUT, x, z)).length > 60);
+  const cut = shrubs.filter(({ x, z }) => insidePolygon(WEST_CUT, x, z)),
+    shoots = cut.filter(({ name }) => name === 'ailanthusShoot');
+  assert.ok(cut.length > 60 && !cut.some(({ name }) => name === 'broom'));
+  assert.ok(shoots.some(({ size }) => size < 0.5) && shoots.some(({ size }) => size > 1));
+  assert.ok(shoots.every(({ x, z }) => isOpen(x, z) && DISHES.every(post => Math.hypot(x - post.x, z - post.z) > 0.7)));
+  // Equally far from the old round patch's centre, along the ledge and across the wash.
+  assert.ok(ground.cover.at(192, -144, [])[2] > ground.cover.at(199, -151, [])[2] + 0.2);
   for (const post of DISHES) {
     assert.ok(furnished.some(({ kind, x, z }) => kind === post.kind && Math.hypot(x - post.x, z - post.z) < 0.5));
     assert.ok(isOpen(post.x, post.z));
