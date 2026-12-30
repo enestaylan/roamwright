@@ -16,7 +16,7 @@ export const southStair = {
   wide: 1.12,
   surface: 'stone',
   colour: 0xa3a19b,
-  rail: { hand: 0xac7e68, colour: 0x95999a },
+  rail: { hand: 0x976f5b, colour: 0x95999a },
 };
 
 /**
