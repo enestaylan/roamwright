@@ -24,6 +24,7 @@ import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, WOODS } from './data/map.js';
 import {
   BANKS,
+  BY_EE,
   BY_ODEON,
   BY_WALLS,
   GREENS,
@@ -145,8 +146,8 @@ function firstPlaces(isOpen, seed) {
     pick = mulberry32(seed * 11 + 5), // which they are
     first = [],
     // no tree in another's place
-    stand = (name, x, z, size) => {
-      if (!first.some(one => Math.hypot(one.x - x, one.z - z) < BY_TREE)) first.push({ name, x, z, size, r: 4.5 });
+    stand = (name, x, z, size, isTold = false) => {
+      if (!first.some(one => Math.hypot(one.x - x, one.z - z) < BY_TREE)) first.push({ name, x, z, size, isTold, r: 4.5 });
     };
   // Keep the survey trees ahead of the scattered ones, so that none grows in the stays or the shelter.
   for (const { kind, x, z, size } of SAPLINGS) stand(kind, x, z, size);
@@ -161,6 +162,7 @@ function firstPlaces(isOpen, seed) {
   for (const { x, z } of LOT_TREES) stand(LOT_KINDS[Math.floor(pick() * LOT_KINDS.length)], x, z, 0.46 + 0.2 * pick());
   stand('goldenCypress', 123.56, -432.39, 0.41);
   stand('goldenCypress', 117.33, -426.91, 0.57);
+  for (const [name, [line, size]] of Object.entries(BY_EE)) for (const [x, z] of readMapLine(line)) stand(name, x, z, size, true);
   // Broad crowns behind the kerb and down the bank opposite the market (north/23, 26).
   for (const [x, z] of readMapLine(
     '206.9,-411.6 211.5,-411.1 215.1,-407.9 223.4,-404 222,-398 225.5,-393.6 224,-389 221,-385 224.4,-379.7 221,-373.4 222.5,-366.5',
@@ -252,9 +254,9 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
     { vnoise } = createNoise(seed + 71),
     hash = createHash(seed + 5),
     numbers = [],
-    set = (name, x, z, size) => {
+    set = (name, x, z, size, isTold = false) => {
       const form = formOf(name, random());
-      if (isTreeless(x, z)) return;
+      if (!isTold && isTreeless(x, z)) return;
       if (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z)) return;
       numbers.push(x, 0, z, size, form);
     },
@@ -280,7 +282,7 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
       const kinds = clumps[Math.floor(hash(i, j, 11) * clumps.length)];
       return kinds[Math.floor(random() * kinds.length)];
     };
-  for (const { name, x, z, size } of standing) set(name, x, z, size);
+  for (const { name, x, z, size, isTold } of standing) set(name, x, z, size, isTold);
   const along = plantWays({
     ways: [
       ...[...mainWalk, ...strips].filter(({ trees }) => trees).map(part => ({ ...part, plants: part.trees })),

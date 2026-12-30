@@ -7,7 +7,7 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
 import { plans } from '../examples/bilkent/buildings.js';
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
-import { BANKS, GROUPS, MAIN_WALK, SINGLES, SINGLES_IN_PITS } from '../examples/bilkent/data/planting.js';
+import { BANKS, BY_EE, GROUPS, MAIN_WALK, SINGLES, SINGLES_IN_PITS } from '../examples/bilkent/data/planting.js';
 import { BEDS } from '../examples/bilkent/data/map.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { SLOPE_BEDS } from '../examples/bilkent/lojmans/slope.js';
@@ -105,4 +105,11 @@ test('no tree stands on the setts before the Odeon, nor in the first 25 metres b
     assert.ok(Math.hypot(dx, dz) > 5 && !(ahead > 0 && ahead < 25 && aside < 6 + ahead * 0.6), `a tree at ${x}, ${z}`);
     if (isOdeon(x, z)) assert.ok(!HARD.has(land.surfaceAt(x, z)), `a tree in the paving at ${x}, ${z}`);
   }
+});
+
+test("on the bank before EE's east front only the few trees told one by one stand", () => {
+  const told = Object.values(BY_EE).flatMap(([line]) => readMapLine(line)),
+    there = stems.filter(({ x, z }) => x > 175 && x < 205 && z > -351 && z < -313);
+  assert.equal(there.length, told.length);
+  for (const [x, z] of told) assert.ok(there.some(tree => Math.hypot(tree.x - x, tree.z - z) < 0.01), `none at ${x},${z}`); // prettier-ignore
 });

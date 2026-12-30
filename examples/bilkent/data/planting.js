@@ -338,6 +338,12 @@ export const SINGLES = {
   cypress: ['563.6,-1339.4 641.5,-1377.6 684.3,-1398.1', 0.55],
 };
 
+/** Before EE's east door: a spruce on either hand of the broad stair, and three slight young trees by the wall to its right. */
+export const BY_EE = {
+  spruce: ['181.6,-324.6 182,-337.4', 0.6],
+  youngBirch: ['178.3,-342 178.1,-344.7 178.4,-347.2', 0.5],
+};
+
 /** By the Odeon: spruces like a dark wall over its forecourt's far edge, birches at its corner, and a purple plum at each end of its front. */
 export const BY_ODEON = {
   blueSpruce: ['332.5,-741 334,-735 332,-729.5 334.6,-724 333,-700 331.8,-694 334.2,-688.5 332.4,-683 333.6,-676 332,-670', 1.05],
@@ -499,5 +505,8 @@ export const MEDIAN_LOW = [
   { kinds: ['bunchGrass'], every: 1.1, back: 0.6, loose: 0.8, chance: 0.3, needs: 0.3, size: [0.6, 1] },
 ];
 
-/** Lawns that no tree of the rows and woods stands on, a line round each: the one before G's ribs, over which the lane looks at the creeper that climbs them. */
-export const TREELESS = ['33.5,66 47,66 47,80 33.5,80'];
+/**
+ * Lawns that no tree of the rows and woods stands on, a line round each: the one before G's ribs, over which the lane looks at the creeper that climbs them, and the bank
+ * between EE's east front and its car park, where only the few of `BY_EE` stand.
+ */
+export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', '174,-352 206,-352 206,-312 174,-312'];
