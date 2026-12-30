@@ -90,11 +90,10 @@ export function standOdeon(world, { kit, after }) {
 
   async function raise() {
     const [body, roof, chair] = await Promise.all(['odeon body', 'odeon roof', 'odeon chair'].map(job => workers.run(job)));
-    const [stone, panes] = [cityMesh(body.faces, kit.outside), cityMesh(body.panes, kit.painted)];
-    for (const mesh of [stone, panes]) released(mesh.geometry);
-    group.add(stone);
-    panes.castShadow = false;
-    group.add(panes);
+    const [stone, panes, slender] = [[body.faces, kit.outside], [body.panes, kit.painted], [body.slender, kit.outside]].map(([faces, material]) => cityMesh(faces, material)); // prettier-ignore
+    for (const mesh of [stone, panes, slender]) released(mesh.geometry);
+    panes.castShadow = slender.castShadow = false;
+    group.add(stone, panes, slender);
     const cloth = createSailclothMaterial({ seed: 9, wind: sky?.wind?.uniforms ?? null, time });
     sheets = sheetMesh(roof.sheets, cloth);
     const glass = sheetMesh(roof.net, createPaneNet({ glass: 0xa3aaa4, solid: 0.42 }), { shadows: false });

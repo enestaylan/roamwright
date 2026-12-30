@@ -26,12 +26,12 @@ const NOTHING = new Proxy({}, { get: () => () => {} }); // faces that take all a
 
 /** @param {{ isBare?: boolean }} [o] `isBare`: only what bears and bars one is told, in a few milliseconds, and nothing drawn. @returns {object} Faces and panes to build into, and `solids` that fill as one builds. */
 export function createMason({ isBare = false } = {}) {
-  const [faces, panes] = isBare ? [NOTHING, NOTHING] : [new CityFaces(), new CityFaces()],
+  const [faces, panes, slender] = Array.from({ length: 3 }, () => (isBare ? NOTHING : new CityFaces())),
     lay = isBare ? () => {} : buildBlock,
     solids = [];
-  function use({ surface, colour, wear = 0.4, seed = 5 } = STONE) {
-    faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
-    faces.use(SURFACE[surface], C(colour), wear, seed);
+  function use({ surface, colour, wear = 0.4, seed = 5 } = STONE, into = faces) {
+    into.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
+    into.use(SURFACE[surface], C(colour), wear, seed);
   }
   // a block over any outline, `[x, z]`
   function block(points, up, { stuff = STONE, worn = WORN, isFree = false, ...more } = {}) {
@@ -42,7 +42,7 @@ export function createMason({ isBare = false } = {}) {
     if (!isFree) solids.push({ points: outline, y0: up[0], y1: typeof up[1] === 'function' ? Math.max(...outline.map(([x, z]) => up[1](x, z))) : up[1], floor: true }); // prettier-ignore
   }
   return {
-    ...{ faces, panes, solids, use, block },
+    ...{ faces, panes, slender, solids, use, block },
     box: (x0, x1, z0, z1, y0, y1, more) => block(rect(x0, Math.min(z0, z1), x1, Math.max(z0, z1)), [y0, y1], more),
     wall(o, stuff = STONE) {
       use(stuff);
