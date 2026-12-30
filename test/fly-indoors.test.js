@@ -89,6 +89,9 @@ test('the pillar of a door under a porch stands out before the porch, and one of
   let porch = 0; // metres its roof comes out before the wall
   const lights = createDoorLights({ parent, camera, doors: [door], topAt: (x, z) => (porch && z < porch ? 5 : 0), groundAt: () => 0 }),
     pillar = parent.children[0].children[1];
+  const { closeGlow, fill, spans } = parent.children[0].children[0].material.uniforms;
+  assert.ok(closeGlow.value > 0 && closeGlow.value < 0.15 && spans.value.x >= 5);
+  assert.equal(fill.value, closeGlow.value);
   lights.update(1, {});
   assert.equal(pillar.position.z, 0.9, 'nothing stands there yet');
   porch = 4;

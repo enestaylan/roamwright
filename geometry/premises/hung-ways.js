@@ -54,6 +54,7 @@ const LEAF_WORDS = [
   'color',
   'metal',
   'glass',
+  'coat',
 ];
 
 const builders = () => Object.fromEntries(DOOR_STUFFS.map(stuff => [stuff, new GB()])),

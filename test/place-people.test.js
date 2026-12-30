@@ -233,6 +233,18 @@ test('those who sit on an edge that rises sit higher the farther along it they a
   }
 });
 
+test('selected periods fill the room in order and leave it empty through the break', () => {
+  const day = { first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 };
+  const hours = lessonHours({ ...day, periods: [5, 0, 1, 5] });
+  assert.ok(hours.every(([at], i) => !i || at > hours[i - 1][0]));
+  assert.deepEqual(
+    [8, 9, 9.35, 10, 11, 13, 14, 17, 23].map(h => shareAt(hours, h)),
+    [0, 1, 0, 1, 0, 0, 1, 0, 0],
+  );
+  assert.equal(shareAt(lessonHours({ ...day, periods: [], during: 0.4 }), 9), 0);
+  assert.equal(shareAt(lessonHours({ ...day, periods: [0], during: 0.4 }), 9), 0.4);
+});
+
 test('on the round steps of a bowl one looks to its middle, a step higher in every row', () => {
   const stays = onRoundSteps({ x: 5, z: 7, y: 1, first: 4, deep: 0.8, high: 0.2, rows: [1, 3], from: 0, to: 1, between: 1 }),
     spots = stays.flatMap(stay => stay.spots);
@@ -357,4 +369,22 @@ test('who is out with a dog goes alone and never sits down, and two who are told
     roles.add(walkers.figures[owner].role);
   }
   assert.ok(!roles.has('sit'), [...roles].join());
+});
+
+test('set down a few at a time they come to the same places as at once', () => {
+  const [once, later] = [square({ seed: 4 }), square({ seed: 4, isAtOnce: false })];
+  assert.equal(later.told().staying, 0);
+  let turns = 1;
+  while (later.putSome(0)) turns++;
+  assert.ok(turns > 20, `${turns} turns`);
+  assert.deepEqual(later.told(), once.told());
+  for (let i = 0; i < 60; i++) for (const people of [once, later]) people.update(1 / 30);
+  assert.deepEqual(
+    later.figures.map(({ ax, az, yaw, out }) => [ax, az, yaw, out]),
+    once.figures.map(({ ax, az, yaw, out }) => [ax, az, yaw, out]),
+  );
+  // as the hour turns, `update` goes on with it
+  later.update(1 / 30, 9);
+  for (let i = 0; i < 200; i++) later.update(1 / 30, 9);
+  assert.ok(later.told().out > 0);
 });

@@ -105,9 +105,10 @@ fillGap({ line: [[0, 3], [0, 5]], width: 2 }, { outlines: beds }); // { line: [[
 `roundOutline` of `geometry/ground/basin.js` ([Parts](part.md)). A basin of water in a ground: of any outline, sunk under the paving or standing over it, with a rim of stone and a floor. It is given as an area for `layGround` and the sheet of water that lies in it, which `createBasinWater` draws. Worker-safe. (`kerbedPool` is a square one of a house's own stones.)
 
 ```js
+import { COPING } from 'roamwright/geometry/builder/city-surface.js';
 import { basinArea, roundOutline } from 'roamwright/geometry/ground/basin.js';
 
-const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, jets: [{ x: 0, z: 0, high: 2.5 }] }), // a fountain one may sit on
+const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, rim: { width: 0.25, seed: COPING, nose: 0.009 }, jets: [{ x: 0, z: 0, high: 2.5 }] }), // a fountain one may sit on
   long = basinArea({ points: [[-9, 8], [9, 8], [9, 11], [-9, 11]], y: 0, rise: 0, depth: 0.25, rim: { width: 0.3 } }), // a still sheet, level with the paving
   deep = basinArea({ points: [[-6, 20], [6, 20], [6, 33], [-6, 33]], y: 0, rise: 0.05, depth: 1.8, full: 0.9, floor: { surface: 'tile', colour: 0x7fc4cf } }); // to swim in
 // layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
@@ -151,7 +152,7 @@ const court = bandedPaving({ at: [2, -10], bays: [4, 2], bay: [6, 5], band: 0.5,
 export const around = { aprons: court.aprons, things: [{ thing: 'column', y: -0.5, places: court.middles }] };
 ```
 
-**Gives back:** `middles` of the squares and `crossings` of the bands as `[x, z, 0]`, row by row; `size` is the whole's. **Shown by:** [bilkent/buildings/fc.js](../../examples/bilkent/buildings/fc.js).
+**Gives back:** `middles` of the squares and `crossings` of the bands as `[x, z, 0]`, row by row; `size` is the whole's. **Shown by:** [bilkent/buildings/fa.js](../../examples/bilkent/buildings/fa.js), [bilkent/buildings/fc.js](../../examples/bilkent/buildings/fc.js).
 
 ## A square, a court or a walk on a slope, paved from steps to steps in level terraces
 

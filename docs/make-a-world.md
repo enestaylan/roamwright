@@ -350,7 +350,7 @@ await createWorld({
 
 **Beasts among them** are rows too: `bringHerds({ herds, strays, seed })` (`rendering/world/world-herds.js`) is the `bring` of the world's `people`, with herds that graze about a place and dogs and cats that go about among the people. Whoever is added to the crowds after they are raised is not drawn. Give the crowds `herdSkins: createHerdSkins({ run })` with the loader of `rendering/animals/creature-herd-cast.js` in your world's worker, and its workers cast the beasts while the page draws on.
 
-**The people of a place with a day of its own**, a campus, a station, a market, are `createPlacePeople` (`motion/towns/place-people.js`): they come out of one door and go in at another, sit down on benches, steps, a low wall or the grass, read, write, eat and talk there in twos and threes, stand in a line at a kiosk, and get up and go on. How many are about, and how many of them stay, goes by the hour (`lessonHours` empties the lecture rooms at the change); rain sends whoever sits in the open indoors. `ringOf`, `onBench`, `rowAlong`, `inRows` and `strewn` (`motion/towns/place-spots.js`) lay out where they stay; a stay with a `rite` (`motion/people/rites.js`) has all of them bow, kneel or rise together at the hours it tells, on a floor or a lawn. For a café, pass the same groups from `tableWithChairs` that furnished the terrace to [`terraceGuests`](../motion/towns/terrace-guests.js). It fits the guests to those chairs and nearby benches, and gives `createPlacePeople` the paths, doors and obstacles in map coordinates. A world takes them as `movers`:
+**The people of a place with a day of its own**, a campus, a station, a market, are `createPlacePeople` (`motion/towns/place-people.js`): they come out of one door and go in at another, sit down on benches, steps, a low wall or the grass, read, write, eat and talk there in twos and threes, stand in a line at a kiosk, and get up and go on. How many are about, and how many of them stay, goes by the hour. Rain sends whoever sits in the open indoors. `ringOf`, `onBench`, `rowAlong`, `inRows` and `strewn` (`motion/towns/place-spots.js`) lay out where they stay; a stay with a `rite` (`motion/people/rites.js`) has all of them bow, kneel or rise together at the hours it tells, on a floor or a lawn. For a café, pass the same groups from `tableWithChairs` that furnished the terrace to [`terraceGuests`](../motion/towns/terrace-guests.js). It fits the guests to those chairs and nearby benches, and gives `createPlacePeople` the paths, doors and obstacles in map coordinates. A world takes them as `movers`:
 
 ```js
 import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
@@ -378,6 +378,8 @@ const people = {
   ],
 };
 ```
+
+By default `lessonHours` gives the share of people on the street. To fill a room during selected lessons, use `lessonHours({ first: 9, long: 0.75, gap: 0.25, count: 6, periods: [0, 2, 5] })`. The room fills for the first, third and sixth lessons and empties between them. Set `during` to give the share present in class (1 by default).
 
 **On ground that is not level** they keep to it by themselves. Give `heightAt` as the ground is drawn (`layGround(...).heightAt`, `layCountry(...).heightAt`): each foot of a walker comes down on a step or along a slope, whoever sits on a lawn leans with it, and a place over an edge or inside a wall is left out (`spotsOnGround`, `motion/towns/spots-on-ground.js`). A way that goes over a brink without steps ends before it. What stands in the way goes into `blocks`: `blocksOf` (`motion/towns/foot-blocks.js`) makes them of walls, rails and benches, `solidsAround` (`geometry/premises/around-house.js`) finds those round a house, and `heightOnFloors` has people stand on the landing before its door.
 
@@ -645,7 +647,7 @@ await createWorld({
 
 `bird: 'raven'` is enough to change the kind alone, and `bird: false` flies as an eye without a body. The camera is the visitor's own eyes, in flight as on foot; the bird's head only lies in the view, still, whichever way one looks, and `WORN_BIRD` (`rendering/animals/visitor-bird.js`) names where. A film, a named view, a room and a walk show no bird. `createWorld` joins it to the world by `birdIn` and `flyerIn` (`rendering/world/world-flyer.js`): its call goes to the world's sound, and its people look up at it. A flock of small birds scatters before it when it is told where it is: `createBirdFlock({ …, feared: () => flyerIn(world) })`. A page with a player of its own takes the same bird by `createVisitorBird`.
 
-**Buildings one walks and flies into.** `standWorldPremises` ([walk-in buildings](walk-in-buildings.md)) lights the doors one can go in by: a warm glow on each (of a glazed front on its doorways alone), and a pillar of light at the main door of each house, so that they are told from the houses that stay shut (`doorLights: false` for none, or a look of its own over `DOOR_LIGHTS`). For a carved door try `doorLights: { near: [4, 18], fill: 0 }`. Up to four metres only the frame and paving glow. The light spreads over the leaf by eighteen metres. On foot one goes in at the door; in flight too: who flies at a door is drawn to its middle, and within the bird is smaller, slower and close to the walls (`motion/visitor/close-quarters.js`). Esc leaves the house.
+**Buildings one walks and flies into.** `standWorldPremises` ([walk-in buildings](walk-in-buildings.md)) lights the doors one can go in by: a warm glow on each (of a glazed front on its doorways alone), and a pillar of light at the main door of each house, so that they are told from the houses that stay shut (`doorLights: false` for none, or a look of its own over `DOOR_LIGHTS`). With `doorLights: { close: 0.08, near: [6, 30] }` the glow on the case and ground rises from eight percent to full strength between 6 and 30 metres. The light over the leaf fades with the square of that share to leave the glass and handles visible. For a carved door try `doorLights: { near: [4, 18], fill: 0 }`. Up to four metres only the frame and paving glow. The light spreads over the leaf by eighteen metres. On foot one goes in at the door; in flight too: who flies at a door is drawn to its middle, and within the bird is smaller, slower and close to the walls (`motion/visitor/close-quarters.js`). Esc leaves the house.
 
 ## 4. Change the page
 
@@ -799,6 +801,21 @@ await createWorld({
 ```
 
 People, animals, tools, ships, carts and houses to add are in the [catalogue](catalogue/whole.md).
+
+A utility cabinet beside a path is a street fitting. Set its outside dimensions in metres (including the foot and lid) and the metal's `colour` in sRGB. The default is 1.24 × 0.48 × 1.33 m. Use the same rows for the mesh and for collisions.
+
+```js
+import { buildInSquares, solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
+
+const rows = [{ kind: 'cabinet', x: 5, z: 10, ax: 1, az: 0, wide: 0.9, deep: 0.45, high: 1, colour: 0xdbddde }];
+const ground = { heightAt: () => 0 };
+const squares = buildInSquares(rows, ground);
+const solids = solidsOfRows(rows, ground);
+```
+
+**Pavement markers and lights** use the same rows. A `bollard` is a thin capped `post` by default. Set `form` to `ball`, `dome` or `drum` for a broader one. `bollardSize(row)` from `geometry/towns/square-fittings.js` gives its `wide` (diameter) and `high` in metres, `surface` and sRGB `colour`. Override any of them or set `wear`. Above 20 cm across, `solidsOfRows` keeps walkers clear.
+
+A `floodlight` looks towards the road. Its `wide` is the width of one head in metres. Set `lamps` for several on a shared foot, `apart` for the distance between pivots in metres, `lean` to tip them back and `spread` for the turn between adjacent heads, both in radians. Use zero spread to light a distant wall, positive to fan the beams out or negative to converge on a sign. The lenses use the lamp surface. The world supplies any light cast on the surroundings.
 
 **A square people use** has more than paving. What stands in it is a row each of `buildFitting` (`globe`, `bowl`, `postBin`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `board`, `planter`, `boom`, beside the `bench`, the `bicycles` and the rest of a street); what lies flush in it are areas (`slotDrain`, `ironCover`); what falls and is trodden there is `createStrewnPaving`: leaves under their trees and against kerbs, gum, cigarette ends, scraps and stains. Along whole streets it takes `weeds` (tufts in the joints of a kerb), leaves of a `plain` shape, and `square` with `seenTo`, so that only what lies near is drawn; `lit` puts it under the street's lamps. `flowerBed` fills a tree's foot. `fillGap` makes steps as broad as the place between two beds, and `leadToWays` leads a path from every door to the nearest way.
 

@@ -94,6 +94,7 @@ export const SHOP = {
   },
   espressoMachine: {
     title: 'Espresso machine',
+    takesRoom: ({ wide = 0.78, deep = 0.52, high = 0.5 }) => ({ wide, deep: deep + 0.06, high, back: deep / 2 }), // its handles stand out before it
     usual: { wide: 0.78, deep: 0.52, high: 0.5 },
     recipe: { machine: { part: coffeeMachine } },
   },

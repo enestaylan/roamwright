@@ -228,7 +228,7 @@ import { raisedRows, rowsPlan } from 'roamwright/geometry/props/raised-rows.js';
 const told = { wide: 12, rows: 11, rise: 0.3, aisles: [[-0.96, 1.1], [0.96, 1.1]] };
 const { rows } = raisedRows(into, told); // a joint for each stretch of seats
 const { heightAt } = rowsPlan(told); // how high the floor is, for whoever walks there
-raisedRows(into, { wide: 14, rows: 9, rise: 0.25, radius: 11, aisles: [[0, 1.2]] }); // a theatre's, bent round its stage
+raisedRows(into, { wide: 14, rows: 9, rise: 0.25, radius: 11, aisles: [[0, 1.2]], stepLight: 0xffaa56 }); // a theatre with a lit aisle
 raisedRows(into, { wide: 24, rows: 5, deep: 0.7, rise: 0.42, base: 0.42, open: true, thick: 0.05, floor: 0x7a6248 }); // boards by a tilting yard
 ```
 
@@ -358,6 +358,8 @@ import { GeometryBuilder } from 'roamwright';
 import { lowWall } from 'roamwright/geometry/props/room-divider-parts.js';
 
 lowWall(new GeometryBuilder(), { wide: 4, high: 1.05, screen: 0.5 });
+lowWall(new GeometryBuilder(), { wide: 3, deep: 0.55, trough: 0.3 }); // a planted divider
+lowWall(new GeometryBuilder(), { wide: 8, high: 0.6, of: 'stone', kick: 0, coping: 0, ease: 0.025 }); // cast in one piece
 ```
 
 ## A mace, a flail, or a ball on a chain
@@ -408,6 +410,7 @@ mine.propTimbering(into, drift, mulberry32(4), { half: 1.4 });
 ```js
 import { noticeBoard } from 'roamwright/geometry/props/notice-parts.js';
 
+noticeBoard(into, { wide: 2.4, high: 1.56, full: 1, sizes: [[0.594, 0.841], [0.42, 0.594]] }); // fill down to the smaller format
 noticeBoard(into, { wide: 2.4, full: 0.9 }); // a corridor's, in term time
 noticeBoard(into, { wide: 1.9, stands: true, both: true }); // in the middle of a hall, read from both its sides
 noticeBoard(into, { wide: 1.2, stands: true, roofed: true, surface: 0x4a3626, shows: ['words'] }); // a village's

@@ -6,7 +6,7 @@ import { CLOTH_BAND, CLOTH_HOLD } from '../geometry/cloth/cloth-tags.js';
 import { GB } from '../geometry/builder/builder.js';
 import { boundCloth, cover } from '../geometry/props/bound-cloth.js';
 import { CLOTH } from '../geometry/props/cloth-kinds.js';
-import { clothSheet, threads } from '../geometry/props/cloth-sheet.js';
+import { clothSheet, sewnOn, threads } from '../geometry/props/cloth-sheet.js';
 import { standing } from '../geometry/props/craft.js';
 import { flag, hanging, pole, polePair } from '../geometry/props/hanging-parts.js';
 import { net, rope } from '../geometry/props/rope-parts.js';
@@ -143,4 +143,10 @@ test('every cloth thing is made in each detail, coarser from afar', () => {
     assert.ok(far < close && across <= close && far <= across, `${name}: ${close}, ${across}, ${far}`);
     assert.ok(close < 11000, `${name}: ${close}`);
   }
+});
+
+test('a sewn figure turns about its own centre in metres on a narrow banner', () => {
+  const [figure] = sewnOn([{ at: [0.4, 0.6], shape: 'star', wide: 0.6, turn: Math.PI / 2 }], 1, 4);
+  assert.equal(figure.outline[0][0], 0.7);
+  assert.equal(figure.outline[0][1], 0.6);
 });

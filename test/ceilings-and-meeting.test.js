@@ -110,3 +110,30 @@ test('a frame holds a machine in each place, a desk has as many strips as it is 
   assert.equal(longBench(new GB(), { wide: 6.5, length: 0.65 }).seats.length, 10);
   assert.equal(receptionFront(new GB(), { chairs: 3 }).chairs.length, 3);
 });
+
+test('rack units follow their bays and keep patch leads on sockets at every distance', () => {
+  const units = [{ kind: 'deck' }, { kind: 'patch', cords: [[2, 18, 0.18]] }, { kind: 'monitor' }];
+  for (const detail of [0, 1, 2]) {
+    const { bays } = equipmentFrame(new GB(), { wide: 0.6, high: 0.95, bays: [2, 1, 4], detail });
+    for (const [i, fits] of bays.entries()) {
+      const builder = new GB(),
+        { face, sockets } = rackUnit(builder, { at: fits.at, fits, units, detail });
+      assert.equal(fits.bay, i);
+      assert.equal(face.high, fits.high);
+      assert.equal(sockets.length, i === 1 ? 42 : 0);
+      const { position } = builder.parts(false),
+        front = placeOf(face).z;
+      assert.ok(position.every(Number.isFinite));
+      const reach = Math.max(...position.filter((_, n) => n % 3 === 2)) - front;
+      if (i === 1) {
+        assert.ok(reach > 0.08);
+        for (const index of [2, 18]) {
+          const { x, y, z } = placeOf(sockets[index]);
+          assert.ok(z > front && Math.abs(x) < fits.wide / 2 && Math.abs(y - placeOf(face).y) < fits.high / 2);
+        }
+      }
+      if (i === 2) assert.ok(reach > 0.018 && reach < 0.03);
+    }
+  }
+  assert.throws(() => rackUnit(new GB(), { units: [{ kind: 'patch', cords: [[0, 90, 0.2]] }] }), /sockets/);
+});

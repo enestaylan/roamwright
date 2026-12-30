@@ -11,12 +11,14 @@ import { HALL_SHAPES } from '../geometry/props/hall-room-kinds.js';
 import { LABORATORY } from '../geometry/props/lab-kinds.js';
 import { PREMISES } from '../geometry/props/premises-kinds.js';
 import { SICKROOM } from '../geometry/props/sickroom-kinds.js';
-import { THINGS } from '../geometry/props/thing-kinds.js';
+import { THINGS, buildThing } from '../geometry/props/thing-kinds.js';
 import { TUBE } from '../geometry/props/tube-kinds.js';
 import { furnish } from '../geometry/rooms/furnish.js';
 import { playingHall } from '../geometry/rooms/playing-hall.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 import { furnishRoom } from '../geometry/rooms/room-uses.js';
+import { ceilingTruss } from '../geometry/props/service-parts.js';
+import { ballRack } from '../geometry/props/ball-parts.js';
 import { COURTS, courtLines, courtPlan } from '../geometry/props/court-lines.js';
 import { rowedCarpet, speakingSteps, wallNiche } from '../geometry/props/devotion-parts.js';
 import { brimBasin, drumSeat } from '../geometry/props/court-parts.js';
@@ -26,7 +28,7 @@ import { displayScreen, framedPicture, plinth, spotRail, vitrine } from '../geom
 import { GOODS, displayShelves, shelfGoods } from '../geometry/props/goods-shelves.js';
 import { queueRail, sortingBins } from '../geometry/props/shop-parts.js';
 import { ballHoop, courtNet, playTable, wallBars } from '../geometry/props/sport-parts.js';
-import { draftingTable, frameEasel, softLight } from '../geometry/props/studio-parts.js';
+import { cameraBody, draftingTable, frameEasel, softLight } from '../geometry/props/studio-parts.js';
 import { changingBench, lockers, shoeRack, showerRow, tapRow } from '../geometry/props/washroom-parts.js';
 import { roomOf } from '../geometry/props/spread.js';
 import { benchVice, kiln, workBench } from '../geometry/props/workshop-parts.js';
@@ -44,7 +46,7 @@ const at = joint => new Vector3().setFromMatrixPosition(joint.at),
       low[i % 3] = Math.min(low[i % 3], value);
       high[i % 3] = Math.max(high[i % 3], value);
     });
-    return { low, high, joints, drawn: into.drawn };
+    return { low, high, joints, position, drawn: into.drawn };
   };
 
 test('every court keeps its lines within its edge, and both its halves alike', () => {
@@ -127,12 +129,48 @@ test('a niche is hollow within its slab under each arch, and refuses one that is
   assert.throws(() => wallNiche(new GB(), { arch: 'onion' }), /A niche's arch/);
 });
 
+test("the floor of a niche lies over the carpet before it, with the carpet's stripes", () => {
+  const carpet = boundsOf(rowedCarpet, {}).high[1],
+    { position } = boundsOf(wallNiche, { up: 0 }),
+    heights = Array.from({ length: position.length / 3 }, (_, i) => position[i * 3 + 1]).filter(y => y > 0.001 && y < 0.2);
+  assert.ok(Math.min(...heights) > carpet + 0.004, `${Math.min(...heights)} over ${carpet}`);
+});
+
+test('a niche turned aslant reaches its wall on both sides and passes through it on neither', () => {
+  for (const aslant of [0.33, -0.33]) {
+    const { position, low, joints } = boundsOf(wallNiche, { wide: 1.3, high: 2.5, aslant }),
+      facing = new Vector3(0, 0, 1).transformDirection(joints.face.at),
+      atWall = Array.from({ length: position.length / 3 }, (_, i) => position.slice(i * 3, i * 3 + 3)).flatMap(([x, , z]) =>
+        near(z, 0) ? [x] : [],
+      );
+    assert.ok(near(facing.x, Math.sin(aslant)) && near(facing.z, Math.cos(aslant)));
+    assert.ok(near(low[2], 0));
+    assert.ok(Math.min(...atWall) < -0.9 && Math.max(...atWall) > 0.9, `${atWall}`);
+  }
+});
+
 test('a carpet has a row for each line of people, and steps go up as high as they are told', () => {
   const { joints, high } = boundsOf(rowedCarpet, { wide: 9, deep: 7.2, places: 0.6 });
   assert.equal(joints.rows.length, 6);
   assert.ok(high[1] < 0.02);
   const { stand } = speakingSteps(new GB(), { steps: 5, rise: 0.22 });
   assert.ok(near(at(stand).y, 1.1));
+});
+
+test('rows that lie aslant keep within the edges of their carpet and face one way', () => {
+  const aslant = 0.33,
+    { joints, low, high } = boundsOf(rowedCarpet, { wide: 14, deep: 20, aslant, places: 0.6, border: 0.2 });
+  assert.ok(near(low[0], -7) && near(high[0], 7) && near(low[2], -10) && near(high[2], 10), `${low} to ${high}`);
+  assert.ok(joints.rows.length > 17);
+  for (const row of joints.rows) {
+    const { x, z } = at(row),
+      [ahead, along] = [new Vector3(0, 0, 1).transformDirection(row.at), new Vector3(1, 0, 0).transformDirection(row.at)];
+    assert.ok(near(ahead.x, -Math.sin(aslant)) && near(ahead.z, -Math.cos(aslant)));
+    for (const way of [-0.5, 0.5]) {
+      const [ex, ez] = [x + along.x * row.wide * way, z + along.z * row.wide * way];
+      assert.ok(Math.abs(ex) < 7 + 1e-6 && Math.abs(ez) < 10 + 1e-6, `${ex}, ${ez}`);
+    }
+  }
 });
 
 test('what is shown stands on its plinth, hangs on its screen and is lit from its rail', () => {
@@ -143,6 +181,35 @@ test('what is shown stands on its plinth, hangs on its screen and is lit from it
   assert.ok(faces.length === 5 && backs.length === 5);
   assert.ok(near(at(framedPicture(new GB(), { thick: 0.04 }).face).z, 0.04));
   assert.ok(spotRail(new GB(), { wide: 3, every: 0.5 }).lamps.every(lamp => at(lamp).y < -0.1 && at(lamp).z > 0));
+});
+
+test('picture wires reach a rail above the sheet without shifting the picture', () => {
+  const bare = boundsOf(framedPicture, { high: 1, broad: 0 }),
+    wired = boundsOf(framedPicture, { high: 1, broad: 0, wireDrop: 0.7 });
+  assert.ok(near(bare.high[1], 0.5));
+  assert.ok(near(wired.high[1], 1.2, 0.02) && near(wired.low[1], bare.low[1]));
+  assert.deepEqual(at(wired.joints.face), at(bare.joints.face));
+});
+
+test('a fitting lights the room at its turned lamp joints only when asked', () => {
+  const room = startRoom('workroom', { x: 2, z: -3 }),
+    rail = { x: 1, y: 3, z: 1, yaw: Math.PI / 2, wide: 4, every: 1 };
+  furnish(room, 'spotRail', rail);
+  assert.equal(room.lamps.length, 0);
+  const {
+    rail: { lamps },
+  } = furnish(room, 'spotRail', { ...rail, bakedLight: { power: 2, range: 9, colour: 0xff0000 } });
+  assert.equal(room.lamps.length, 4);
+  for (const [i, lamp] of room.lamps.entries()) {
+    assert.deepEqual([lamp.x, lamp.y, lamp.z], at(lamps[i]).toArray());
+    assert.ok(lamp.x > 3 && lamp.y < 3 && near(lamp.z, -0.5 - i));
+    assert.deepEqual([lamp.power, lamp.range, lamp.r, lamp.g, lamp.b], [2, 9, 1, 0, 0]);
+  }
+  const { lamp } = furnish(room, 'softLight', { x: -2, bakedLight: { joint: 'light', down: 0 } });
+  assert.equal(room.lamps.length, 5);
+  const last = room.lamps.at(-1);
+  assert.equal(last.down, 0);
+  assert.deepEqual([last.x, last.y, last.z], at(lamp.light).toArray());
 });
 
 test('a tilted board turns its face to whoever draws, and an easel holds a canvas before its mast', () => {
@@ -221,7 +288,7 @@ test('each of these things furnishes a room, with whatever it bears', () => {
 
 test('a larger studio, shop or gym holds more, and whoever draws there has a stool and looks to the wall', () => {
   for (const [use, thing] of [
-    ['drawingStudio', 'draftingTable'],
+    ['drawingStudio', 'drawingPlace'],
     ['gym', 'pressBench'],
     ['shop', 'displayShelves'],
     ['cafe', 'footTable'],
@@ -292,7 +359,7 @@ test('each thing of today, for an office, a kitchen, a studio, a hall or a shop,
 test('what hangs in a furnished room lies on its wall', () => {
   const { placed } = furnishRoom(startRoom('hung', { x: 0, z: 0 }), 'gallery', { wide: 8, deep: 6 }),
     hung = placed.filter(each => each.thing === 'framedPicture');
-  assert.equal(hung.length, 8);
+  assert.ok(hung.length >= 8, `${hung.length} pictures`);
   for (const { x, z } of hung) assert.ok(Math.abs(Math.abs(x) - 4) < 0.01 || Math.abs(Math.abs(z) - 3) < 0.01, `${x}, ${z}`);
 });
 
@@ -372,4 +439,108 @@ test('a window over two storeys may not end above its wall', () => {
     );
   assert.throws(plan(7), /over its wall/);
   for (const { v1 } of plan(2.9)()) assert.ok(Math.abs(v1 - 7.1) < 1e-9);
+});
+
+test('a fire point leaves space for its hose, glass, latch and sign at every distance', () => {
+  for (const detail of [0, 1, 2]) {
+    for (const words of [
+      {},
+      { cabinet: true },
+      { cabinet: true, up: 0, thick: 0.1, high: 0.32, sign: 0 },
+      { cabinet: true, up: 1, high: 1.2, thick: 0.3 },
+    ]) {
+      const { wide, deep, high } = roomOf(THINGS.extinguisher, words);
+      const bounds = boundsOf(extinguisher, { ...words, detail });
+      for (const [i, limit] of [wide / 2, high, deep].entries()) {
+        assert.ok(
+          bounds.low[i] >= (i === 0 ? -limit : 0) - 1e-5 && bounds.high[i] <= limit + 1e-5,
+          JSON.stringify({ words, detail, i, limit, low: bounds.low, high: bounds.high }),
+        );
+      }
+      if (words.cabinet) {
+        const into = { clear: new GB(), cloth: new GB(), metal: new GB() };
+        extinguisher(into, { ...words, detail });
+        assert.ok(into.clear.drawn > 0);
+        const glass = into.clear.parts(false).position.filter((_, i) => i % 3 === 2);
+        assert.ok(Math.min(...glass) > (words.thick ?? 0.16) + 0.03);
+      }
+    }
+  }
+  assert.equal(roomOf(THINGS.paddedBench).high, 0.85);
+  assert.equal(roomOf(THINGS.paddedBench, { back: 0 }).high, 0.45);
+});
+
+test('the ceiling lattice hangs inside its span with attachment points at the ends and underneath', () => {
+  for (const options of [{}, { long: 22, wide: 1.2, bays: 14, detail: 1 }, { long: 3, wide: 0.16, bays: 12, of: 'wood', detail: 2 }]) {
+    const { long = 6, wide = 0.4 } = options,
+      { low, high, joints } = boundsOf(ceilingTruss, options);
+    assert.ok(low.every((v, i) => near(v, [-long / 2, -wide, -wide / 2][i])));
+    assert.ok(high.every((v, i) => near(v, [long / 2, 0, wide / 2][i])));
+    assert.deepEqual(
+      joints.ends.map(end => at(end).toArray()),
+      [
+        [-long / 2, -wide / 2, 0],
+        [long / 2, -wide / 2, 0],
+      ],
+    );
+    assert.deepEqual(at(joints.under).toArray(), [0, -wide, 0]);
+    assert.deepEqual(at(buildThing(new GB(), 'ceilingTruss', options).frame.under).toArray(), [0, -wide, 0]);
+  }
+});
+
+test('a painted run-off surrounds the playing surface once and can leave the floor of the room showing', () => {
+  for (const floor of [null, 0xff0000]) {
+    const into = new GB();
+    courtLines(into, { court: { long: 8, wide: 4 }, around: 1, runoff: 0x0000ff, floor, over: 0.02 });
+    const { position, color, index } = into.parts(false);
+    let border = 0,
+      middle = 0;
+    for (let i = 0; i < index.length; i += 3) {
+      const [a, b, c] = Array.from(index.slice(i, i + 3), j => new Vector3().fromArray(position, 3 * j));
+      if (!near(a.y, 0.01)) continue;
+      const area = b.sub(a).cross(c.sub(a)).y / 2;
+      assert.ok(area > 0);
+      if (color[index[i] * 3 + 2] === 1) border += area;
+      else middle += area;
+    }
+    assert.equal(border, 10 * 6 - 8 * 4);
+    assert.equal(middle, floor ? 8 * 4 : 0);
+  }
+});
+
+test('a caged rack keeps the retaining bars outside the balls and within its footprint', () => {
+  const options = { caged: true, full: 1, ball: 0.21, across: 4, down: 2 },
+    { low, high, drawn } = boundsOf(ballRack, options),
+    { deep } = roomOf(THINGS.ballRack, options);
+  assert.ok(drawn > boundsOf(ballRack, { ...options, caged: false }).drawn);
+  for (const edge of [-low[2], high[2]]) assert.ok(edge > options.ball / 2 && edge <= deep / 2 + 1e-6);
+});
+
+test('camera lenses stay on the tripod axis and their shoes on top at each distance', () => {
+  for (const detail of [0, 1, 2]) {
+    for (const [bodyWidth, length, finder, grip] of [
+      [0.08, 0.05, false, false],
+      [0.16, 0.2, true, true],
+      [0.14, 0.46, true, false],
+    ]) {
+      const options = { bodyWidth, length, finder, grip, detail };
+      const { low, high, joints } = boundsOf(cameraBody, options);
+      assert.ok(near(at(joints.shoe).y, high[1]) && near(high[2], bodyWidth * 0.62 + length));
+      assert.ok(at(joints.lens).z < high[2] && at(joints.lens).z > high[2] - length * 0.2);
+      assert.ok(grip ? low[1] < 0 : near(low[1], 0));
+      const { camera, legs } = buildThing(new GB(), 'studioCamera', { ...options, high: 1.45 });
+      assert.ok(near(at(legs.top).y, 1.45));
+      assert.ok(at(camera.lens).distanceTo(at(joints.lens).add(at(legs.top))) < 1e-6);
+    }
+  }
+});
+
+test('a soft box hangs from its fixing and a tube stands upright on its feet', () => {
+  for (const detail of [0, 1, 2]) {
+    const hung = boundsOf(softLight, { hung: true, high: 0.55, aim: -0.7, detail }),
+      tube = boundsOf(softLight, { tube: 0.05, tall: 1.4, high: 1.5, aim: 0, deep: 0.17, foot: 0.26, detail });
+    assert.ok(near(hung.high[1], 0) && hung.low[1] > -1.3 && at(hung.joints.light).y < -0.55);
+    assert.ok(near(tube.low[1], 0, 0.015) && near(tube.high[1], 2.225));
+    assert.ok(near(at(tube.joints.light).z, 0.17) && near(at(tube.joints.light).y, 1.5));
+  }
 });

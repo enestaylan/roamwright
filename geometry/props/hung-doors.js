@@ -55,6 +55,7 @@ const LEAF = {
   color: [OAK],
   metal: [STEEL],
   glass: [GLASS],
+  coat: [null], // colour of solar control glass, or null for clear panes
 };
 
 // Boxes of one stuff between two corners given in any order, turned over for a leaf hung at its other side.
@@ -177,8 +178,8 @@ export const hungLeaf = definePart(
       if (eye) clear.push(eye);
     });
     if (clear.length)
-      within(into, 'clear', placed, builder => {
-        const put = handed(builder, { ...own, detail: 2 }, glass, hand);
+      within(into, own.coat === null ? 'clear' : 'tinted', placed, builder => {
+        const put = handed(builder, { ...own, detail: 2 }, own.coat ?? glass, hand);
         for (const [x0, x1, y0, y1] of clear) put(x0, x1, y0, y1, -PANE / 2, PANE / 2);
       });
     const gripX = wide - (panes ? stile / 2 : 0.065);

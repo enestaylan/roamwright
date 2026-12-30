@@ -23,7 +23,8 @@ import { createPosts } from './at-posts.js';
 import { createPlacePeople } from './place-people.js';
 import { createGaze } from './street-gaze.js';
 
-const TOGETHER = 3; // so many next to one another are never clothed alike
+const SET_DOWN = 4, // milliseconds of a frame for setting them down
+  TOGETHER = 3; // so many next to one another are never clothed alike
 
 /**
  * @param {object} o
@@ -50,7 +51,7 @@ export function createLatePeople({ most, looks = [], dressed = {}, keepers = {},
     bodies = [];
   let places = [],
     hour = begins;
-  // a storey to a frame: a whole house of people at once held one for some thirty milliseconds
+  // a few of them to a frame: those of a refectory at once would hold one for many
   const settle = async all => {
     const free = figures.slice(0, most),
       idle = postLooks.map((look, i) => ({ look, figure: figures[most + i] })),
@@ -64,7 +65,10 @@ export function createLatePeople({ most, looks = [], dressed = {}, keepers = {},
         count = Math.min(options.count, own.length);
       if (count <= 0) continue;
       if (settled.length) await nextFrameOrTurn();
-      settled.push(createPlacePeople({ ...options, count, hour, figures: own }));
+      const people = createPlacePeople({ ...options, count, hour, figures: own, isAtOnce: false });
+      do await nextFrameOrTurn();
+      while (people.putSome(SET_DOWN));
+      settled.push(people);
     }
     // whoever is dressed as a post wants it keeps it, or else anyone of them
     const posts = all.flatMap(({ posts: theirs = [] }) => theirs).slice(0, idle.length);

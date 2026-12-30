@@ -9,6 +9,7 @@
  * const into = new GeometryBuilder();
  * buildThing(into, 'table', { wide: 1.6, wood: 0x6b4a2c, legs: { shape: 'turned' } });
  * const table = into.build();
+ * buildThing(new GeometryBuilder(), 'slattedBench', { wide: 2, stone: 0xbfbcb2, board: { wood: 0x845233, planks: 6 } });
  * ```
  *
  * @level whole
