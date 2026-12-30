@@ -54,7 +54,7 @@ const faces = new CityFaces(),
 scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { uniforms }));
 ```
 
-**Gives back:** The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
+**Gives back:** The mesh and its barriers for `addHouses`. Barriers follow the slope panel by panel and join on level ground. An open gate lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
 
 ## A climbing frame, a playground's tower with its net, ladder and slide, or a toy house
 
