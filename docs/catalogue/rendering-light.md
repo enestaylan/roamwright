@@ -555,7 +555,7 @@ scene.add(lamps.mesh);
 lamps.update(seconds); // each frame
 ```
 
-**Gives back:** `update`, once a frame, changes the lenses that have to. **Ends:** `dispose()`.
+**Gives back:** `update`, once a frame, changes the lenses that have to. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Inner parts that several share
 

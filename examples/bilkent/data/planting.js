@@ -24,6 +24,10 @@ export const KINDS = {
   plane: { park: 'plane' },
   chestnut: { tree: 'chestnut', forms: 1 },
   poplar: { tree: 'poplar', forms: 3 },
+  youngPoplar: { tree: 'youngPoplar', forms: 1 },
+  whitePoplar: { tree: 'whitePoplar', forms: 2 },
+  creepingJuniper: { tree: 'creepingJuniper', forms: 1 },
+  cypress: { tree: 'cypress', forms: 1 },
   silverPoplar: { park: 'poplar' },
   birch: { park: 'birch' },
   willow: { tree: 'willow', forms: 1 },
@@ -32,7 +36,7 @@ export const KINDS = {
   redPlum: { park: 'plum' },
 };
 /** Those that are bushes, and how far from the stem of one nothing else grows, metres. */
-export const BUSHES = { juniper: 1.6, privet: 0.9 };
+export const BUSHES = { creepingJuniper: 1, juniper: 1.6, privet: 0.9 };
 
 /** What is no tree, by a name of its own: the engine's plant, how large, and its colours, linear, one of which each takes. */
 export const LOW = {
@@ -50,6 +54,7 @@ export const LOW = {
   ivy: { plant: 'ivyMat', size: 1.05, room: 0.5 },
   bramble: { plant: 'bramble', size: 0.9 },
   oleaster: { plant: 'saltbush', size: 1.5 },
+  santolina: { plant: 'saltbush', size: 0.8 },
   broom: { plant: 'broom', size: 1.05 },
   bunchGrass: { plant: 'bunchGrass', size: 0.62 },
   thistle: { plant: 'thistle', size: 0.6 },
@@ -294,6 +299,7 @@ export const SINGLES = {
   maple: ['24,-88 60,-84 82,-81', 0.95],
   lime: ['31,-91.5 70,-79 92,-84', 0.85],
   blueSpruce: ['-61,20 -60,29 52,-150 7,-107', 0.95],
+  cypress: ['563.6,-1339.4 641.5,-1377.6 684.3,-1398.1', 0.55],
 };
 
 /** By the Odeon: spruces like a dark wall over its forecourt's far edge, birches at its corner, and a purple plum at each end of its front. */
@@ -331,4 +337,62 @@ export const LOW_BY_WALKS = [
     needs: 1,
     size: [0.7, 1.1],
   },
+];
+
+const VERGE = { apart: 4.8, loose: 0.38, clear: 1.9, size: [0.85, 1.1] },
+  SCRUB = { apart: 2.15, loose: 0.38, clear: 0.95, size: [0.76, 1.25], kinds: ['creepingJuniper'] },
+  HILL_WOOD = { apart: 6.4, loose: 2.1, clear: 3.2, size: [0.87, 1.31], kinds: ['blackPine', 'blackPine', 'blackPine', 'cedar', 'ash'] },
+  FOOT = -194, // where the hill above the library begins
+  TOP = -1140;
+
+/**
+ * The rows on the two banks of the long hill: the walk they stand by, from which `z` to which, and the rest as `treeRows` takes them.
+ * Across from the tallest poplars, the dry bank shows through between the willows and the higher pine wood.
+ */
+export const HILL_ROWS = [
+  ['west', TOP, FOOT, { ...VERGE, aside: 6.85, loose: 0.65, kinds: ['whitePoplar'], kept: 0.84 }],
+  ['east', -730, FOOT, { ...VERGE, aside: 10.4, kinds: ['maple', 'ash', 'maple'], apart: 6 }],
+  ['east', TOP, -730, { ...VERGE, aside: 10.9, kinds: ['willow', 'ash', 'willow', 'maple'], apart: 5.45, kept: 0.82 }],
+  ['west', TOP, FOOT, { ...VERGE, aside: 10.5, kinds: ['maple', 'ash', 'whitePoplar'], apart: 5.6, loose: 0.82, size: [0.46, 0.79] }],
+  ['west', TOP, -444, { ...HILL_WOOD, aside: 16.3, kept: 0.8 }],
+  ['west', -800, -466, { ...HILL_WOOD, aside: 20.4 }],
+  ['west', -800, -466, { ...HILL_WOOD, aside: 27.2 }],
+  ['west', -800, -466, { ...HILL_WOOD, aside: 33.6 }],
+  ['east', -770, -444, { ...HILL_WOOD, aside: 14 }],
+  ['east', -770, -444, { ...HILL_WOOD, aside: 20.4, kept: 0.78 }],
+  ['east', TOP, -444, { ...HILL_WOOD, aside: 27.2 }],
+  ['east', TOP, -444, { ...HILL_WOOD, aside: 33.6 }],
+  ['west', TOP, FOOT, { ...SCRUB, aside: 7.8, kept: 0.8 }],
+  ['east', TOP, -730, { ...SCRUB, aside: 7.95 }],
+];
+
+/** Along the road from the main gate to the lights, `x` from where to where: pines on both sides, dense in front of the car parks to the south, an open grove with maples at its edge to the north. */
+export const GATE_ROWS = [
+  ['out', 512, 742, { ...HILL_WOOD, aside: 7.8, apart: 5, loose: 0.8, kinds: ['blackPine', 'blackPine', 'blackPine', 'maple', 'cedar'] }],
+  ['out', 512, 742, { ...HILL_WOOD, aside: 12.6, apart: 5, kinds: ['blackPine', 'blackPine', 'blackPine', 'blackPine', 'cedar'] }],
+  ['out', 512, 742, { ...HILL_WOOD, aside: 18, kinds: ['blackPine'] }],
+  ['out', 512, 742, { ...HILL_WOOD, aside: 24.5, kinds: ['blackPine', 'blackPine', 'ash'], kept: 0.8 }],
+  ['back', 500, 722, { ...HILL_WOOD, aside: 8.6, apart: 9, kinds: ['maple', 'ash', 'blackPine', 'ash'], size: [0.8, 1.15] }],
+  ['back', 500, 722, { ...HILL_WOOD, aside: 14.5, apart: 6.6, kinds: ['blackPine', 'blackPine', 'cedar'] }],
+  ['back', 500, 722, { ...HILL_WOOD, aside: 21, apart: 6.6, kinds: ['blackPine'] }],
+  ['back', 500, 722, { ...HILL_WOOD, aside: 28, apart: 7, kinds: ['blackPine', 'blackPine', 'ash'], kept: 0.85 }],
+];
+
+/** The planted strip between the two carriageways there: from where to where, metres east, and its thin grass. */
+export const MEDIAN_BED = { from: 508, to: 733, colour: 0x7f8550 };
+
+/** What grows on it: groups of one kind, with grass between them. */
+export const MEDIAN_LOW = [
+  {
+    kinds: ['lowJuniper', 'santolina', 'lowJuniper', 'santolina', 'ball', 'santolina', 'barberry'],
+    every: 1.25,
+    run: 9,
+    mixed: 0.12,
+    back: 0.35,
+    loose: 0.4,
+    chance: 0.62,
+    needs: 0.8,
+    size: [0.75, 1.15],
+  },
+  { kinds: ['bunchGrass'], every: 1.1, back: 0.6, loose: 0.8, chance: 0.3, needs: 0.3, size: [0.6, 1] },
 ];

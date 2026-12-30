@@ -28,7 +28,7 @@ uniform vec4 uLampRect;
 uniform vec3 uLampColour, uBeamRect, uSkylight;
 uniform mat3 uGlowColours;
 uniform float uWet, uNight, uGleam, uMirrorOn, uPolish, uPlain, uDamp, uIndoors;
-uniform vec4 uSettFans[16];
+uniform vec4 uSettFans[20];
 ${streetHeightFragment}
 ${lampSpillRead}varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
 float cityGloss, cityMetal, cityGlow, cityRough, cityStands;
@@ -67,15 +67,21 @@ void cityFans(vec2 q, vec4 laid, out vec2 f, out vec2 stone, out vec3 whole) {
 void cityCourses(vec2 q, vec4 laid, float panel, float pattern, out vec2 f, out vec2 stone, out vec3 whole) {
   if (pattern < 0.5) { cityFans(q, laid, f, stone, whole); return; }
   vec2 cell;
+  if (pattern == 4.0) {
+    // The centres form two rectangular lattices. The nearer centre owns the stone, including across tile boundaries.
+    vec2 pitch = vec2(1.0, 1.7320508), at = q / laid.y;
+    vec2 a = floor(at / pitch + 0.5), b = floor(at / pitch) + 0.5;
+    vec2 da = at - a * pitch, db = at - b * pitch;
+    bool first = dot(da, da) <= dot(db, db);
+    f = (first ? da : db) + 0.5;
+    stone = 2.0 * (first ? a : b);
+    whole = vec3(0.0);
+    return;
+  }
   if (pattern == 2.0) {
     cell = q / laid.y;
     cell.x += 0.5 * mod(floor(cell.y), 2.0);
     whole = vec3(0.0);
-  } else if (pattern == 4.0) {
-    // six-sided pavers: the nearer of two grids of middles, and how far its side is
-    vec2 p = q / laid.y, r = vec2(1.0, 1.7320508), a = mod(p, r) - 0.5 * r, b = mod(p - 0.5 * r, r) - 0.5 * r, at = dot(a, a) < dot(b, b) ? a : b;
-    f = vec2(0.5 - max(abs(at.x), dot(abs(at), vec2(0.5, 0.8660254))), 0.5); stone = floor((p - at) * 2.0 + 0.5); whole = vec3(0.0);
-    return;
   } else {
     float pitch = pattern == 1.0 ? (panel > 0.0 ? panel : laid.x) * 2.0 : panel;
     vec2 centre = pitch > 0.0 ? floor(q / pitch) + 0.5 : vec2(0.0);
@@ -297,9 +303,10 @@ const grounds = /* glsl */ `
     if (h > 0.74) { float inside = 1.0 - smoothstep(-pixel, pixel, edge), tar = 1.0 - smoothstep(0.014, 0.022 + pixel, abs(edge));
       tone *= mix(1.0, 0.8 + 0.14 * fract(h * 7.0), inside * (1.0 - 0.6 * smoothstep(0.05, 0.25, pixel))); tone *= 1.0 - 0.3 * tar * near; cityGloss += tar * 0.25 * near; }
     // hair cracks where the road is old, and here and there the thin line of tar that closed one
-    float spent = smoothstep(0.6, 0.9, wear), crack = smoothstep(0.88, 0.96, broad.a) * smoothstep(0.55, 0.7, vast.r) * (1.0 - spent), sealed = near * smoothstep(0.58, 0.64, vast.g) * (1.0 - spent);
-    if (sealed > 0.0) sealed *= smoothstep(0.955, 0.98, texture2D(uDetail, turned * 0.06).a);
-    tone *= 1.0 - 0.3 * crack * near; tone *= 1.0 - 0.26 * sealed; cityGloss += sealed * 0.18;
+    float spent = smoothstep(0.6, 0.9, wear), age = smoothstep(0.08, 0.8, wear), old = smoothstep(0.75, 0.9, vast.r + 0.2 * age);
+    float crack = smoothstep(0.88, 0.96, broad.a) * old * age * (1.0 - spent), sealed = near * age * (1.0 - spent) * smoothstep(0.78, 0.84, vast.g + 0.2 * age), seal = 0.0;
+    if (sealed > 0.0) seal = smoothstep(0.955, 0.98, texture2D(uDetail, turned * 0.06).a) * sealed;
+    tone *= 1.0 - 0.3 * crack * near; tone *= 1.0 - 0.26 * seal; cityGloss += seal * 0.18;
     if (spent > 0.0) {
       // An outworn one is torn along single lines a hair to a finger broad, that jerk from stone to stone, thin out and stop. (jag: how far such a line strays, in metres either way)
       float jag = 0.3 * (mid.r - 0.5) + 0.07 * (fine.g - 0.5), thin = 0.0015 + 0.0045 * smoothstep(0.35, 0.75, mid.b), torn = 0.0, tar = 0.0;
@@ -328,10 +335,25 @@ const grounds = /* glsl */ `
     }
     tone *= 1.0 - 0.12 * smoothstep(0.62, 0.8, mid.b) * near;
     relief = 0.7 + 0.3 * stones; cityRough = 0.88; cityStands = 0.004;
+  } else if (${is('tactile')}) {
+    // A guiding strip has a whole tile across its centre. The ribs stop short of the mortar at either end.
+    vec2 c = q / 0.30 + vec2(0.5, 0.0), f = fract(c);
+    float joint = cityJoints(f, vec2(0.30), 0.0025, pixel), pitch = 0.30 / clamp(seed, 1.0, 8.0);
+    vec2 stud = (fract(5.0 * f) - 0.5) * 0.06;
+    vec2 rib = vec2((fract(f.x * seed) - 0.5) * pitch, max(0.0, abs(f.y - 0.5) * 0.30 - 0.128));
+    float edge = seed < 0.5 ? length(stud) - 0.012 : length(rib) - min(0.014, 0.32 * pitch);
+    // Looking along a strip, a pixel can span the end of a rib while still resolving its sides.
+    float span = seed < 0.5 || rib.y > 0.0 ? pixel : dq.x;
+    float raised = (1.0 - smoothstep(-0.003 - span, 0.003 + span, edge)) * (1.0 - smoothstep(0.01, 0.035, span));
+    tone *= (0.94 + 0.12 * cityHash(floor(c))) * (0.89 + 0.2 * mid.r) * (1.0 - 0.36 * joint + 0.17 * raised);
+    relief = 0.38 * (1.0 - joint) + 0.62 * raised; cityRough = 0.83 - 0.22 * raised * wear; cityStands = 0.008;
   } else if (${is('flags')}) {
     float squares = step(9.5, seed); // a floor's: fired stoneware, none of it broken
-    bool mixed = seed == 5.0; vec2 size = squares > 0.5 ? vec2(seed * 0.01) : mixed ? vec2(0.6, 0.4) : seed > 3.5 ? vec2(1.52) : seed > 2.5 ? vec2(0.3) : seed > 1.5 ? vec2(0.9, 0.6) : vec2(0.6, 0.45), g = q.yx, c = g / size; c.x += seed > 2.5 ? 0.0 : 0.5 * mod(floor(c.y), 2.0);
+    bool paired = seed == 6.0, mixed = seed == 5.0;
+    vec2 size = squares > 0.5 ? vec2(seed * 0.01) : paired ? vec2(0.5) : mixed ? vec2(0.6, 0.4) : seed > 3.5 ? vec2(1.52) : seed > 2.5 ? vec2(0.3) : seed > 1.5 ? vec2(0.9, 0.6) : vec2(0.6, 0.45), g = q.yx, c = g / size; c.x += seed > 2.5 ? 0.0 : 0.5 * mod(floor(c.y), 2.0);
     vec2 id = floor(c); float joint = cityJoints(fract(c), size, 0.0045, pixel), h = cityHash(id), far = smoothstep(0.3, 1.0, pixel / size.y);
+    // A pair of half-metre slabs, then a pair of the other shade. The next course starts on the other foot.
+    if (paired) tone *= mix(0.83 + 0.34 * mod(floor(id.x * 0.5) + id.y, 2.0), 1.0, far);
     tone *= mix(0.84 + 0.26 * h, 0.97, far) * mix(1.0, 0.9 + 0.2 * cityHash(floor(vL.xz / vec2(9.0, 7.0)) + 21.0), far) * (0.8 + 0.36 * broad.r) * (0.88 + 0.22 * mid.r) * (0.93 + 0.14 * fine.g) * (1.0 - 0.55 * joint);
     // two quarries' stone laid as it came: pale, and one in three grey with veins
     if (mixed) tone *= mix(1.0, 0.66 + 0.16 * mid.b, step(0.66, cityHash(id + 41.0)) * (1.0 - 0.6 * far));
@@ -377,13 +399,25 @@ const grounds = /* glsl */ `
     tone = mix(tone, mix(vec3(2.6, 2.4, 2.0), vec3(1.5, 0.95, 0.5), step(0.985, bit)), near * step(0.962, bit) * step(off, 0.1 + 0.2 * mid.g) * step(length(fract(bits) - 0.5), 0.42));
     cityGloss = 0.35 * smoothstep(0.55, 0.7, broad.b + 0.3 * silt - 0.1) * silt; relief = 0.7 + 0.3 * stones; cityRough = 0.88; cityStands = 0.004;
   } else if (${is('setts')}) {
-    if (seed > 3.5 && seed < 7.5) {
+    if (seed > 3.5 && seed < 8.5) {
       int row = 4 * int(seed - 3.5); vec4 laid = uSettFans[row], look = uSettFans[row + 1], frame = uSettFans[row + 2], course = uSettFans[row + 3]; vec2 f, one; vec3 whole;
       cityCourses(q + 0.016 * (mid.rg - 0.5), laid, frame.x, course.x, f, one, whole);
       // split by hand: each stone its own size, a little out of line, its corners knocked round
       float h = cityHash(one), hue = cityHash(one.yx + 7.0) - 0.5, far = smoothstep(0.3, 1.1, pixel / laid.y), askew = 0.16 * (cityHash(one + 3.0) - 0.5); vec2 own = vec2(cityHash(one + 11.0), cityHash(one.yx + 23.0)), p = (f - 0.5) * laid.y;
       p += askew * vec2(-p.y, p.x) + 0.5 * laid.z * (own - 0.5) + 0.0035 * (mid.gb - 0.5) + 0.004 * (fine.rb - 0.5); float corner = laid.y * (0.065 + 0.095 * own.x);
       vec2 e = abs(p) - (0.5 * laid.y - laid.z) * (1.0 - 0.095 * own.yx) + corner;
+      // Fold the six edges onto the two nearest face normals before rounding the corner.
+      if (course.x == 4.0) {
+        vec2 v = abs(p);
+        vec2 axis = vec2(-0.8660254, 0.5);
+        v -= 2.0 * max(0.0, dot(axis, v)) * axis;
+        float side = dot(v, vec2(0.5, 0.8660254));
+        float reach = (0.5 * laid.y - laid.z) * (1.0 - 0.095 * own.y) - corner;
+        vec2 vertex = vec2(reach, reach * 0.5773503);
+        vec2 d = v - vertex;
+        // Outside the corner cone the closest point lies on one of the two straight sides.
+        e = d.y > 0.0 && d.y < 1.7320508 * d.x ? d : vec2(max(v.x, side) - reach, 0.0);
+      }
       float joint = mix(clamp((length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - corner) / max(pixel, 1e-4) + 0.5, 0.0, 1.0), min(4.0 * laid.z / laid.y + 0.10, 0.6), smoothstep(0.25, 0.7, pixel / laid.y));
       // flat stones, each its own; sand in the joints; and over many metres where feet have cleaned it and where rain lies
       vec3 stone = vec3(1.0 + look.z * (h - 0.5)) * (1.0 + look.w * hue * vec3(0.16, 0.02, -0.18)) * (h > 0.96 ? 0.8 : 1.0) * (0.81 + 0.38 * fine.g);
