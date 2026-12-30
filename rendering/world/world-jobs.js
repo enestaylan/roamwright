@@ -23,7 +23,7 @@ import { bakeInteriorLightBuffers } from '../../math/light/interior-bake.js';
 import { buildingTextureFills } from '../../math/textures/building-textures.js';
 import { cloudTextureFills } from '../../math/textures/cloud-textures.js';
 import { fillPixels } from '../../math/textures/surface-textures.js';
-import { bakeTreeImpostorRow } from '../batches/tree-impostor-row.js';
+import { bakeTreeImpostorRow, jobs as treePictures } from '../batches/tree-impostor-row.js';
 
 // A tree of `growKind` with its picture for the distance: the longest step of a wood, and no page need take it.
 function grownTree({ name, ...told }) {
@@ -45,6 +45,8 @@ export const worldJobs = () => ({
   ...Object.fromEntries(['city house', 'street things'].map(job => [job, async input => (await townJobs())[job](input)])),
   'room furniture': async input => (await import('../../geometry/premises/room-furniture.js')).furnishedRoom(input),
   'tree picture': tree => bakeTreeImpostorRow(tree),
+  ...treePictures,
   'grown tree': grownTree,
   'plant texture': plantPixels,
+  'skin texture': async what => (await import('../../math/people/skin-textures.js')).skinPixels(what),
 });

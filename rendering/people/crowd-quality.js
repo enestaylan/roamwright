@@ -1,0 +1,41 @@
+/**
+ * What a world's quality settings say of its crowds, for `createCrowdUpdater`, which asks anew in every frame.
+ *
+ * ```js
+ * createCrowdUpdater({ ...crowdQuality(quality), camera, getTime, getLightDir, getSpace, crowds, batches });
+ * ```
+ *
+ * @level place
+ * @module
+ */
+
+// The updater's question by the setting that answers it.
+const SETTINGS = Object.freeze({
+  crowd: 'getCrowdQuality',
+  crowdDetail: 'getDetailScale',
+  crowdMaxLod: 'getMaxLod',
+  crowdMaxRigged: 'getMaxRigged',
+  staggerLightPoses: 'getStaggerLightPoses',
+  crowdRemoteScale: 'getRemoteScale',
+  crowdCastWithin: 'getCastWithin',
+  crowdPressFrom: 'getPressFrom',
+  crowdMassFrom: 'getMassFrom',
+  crowdMassEvery: 'getMassEvery',
+  crowdDepthFirst: 'getDepthFirst',
+  crowdLeast: 'getLeastRange',
+  crowdPressed: 'getPressed',
+});
+
+/**
+ * @param {Record<string, any>} quality The settings, which may change as the visitor chooses another quality: `crowd` the share of the people shown,
+ *   `crowdDetail`, `crowdMaxLod`, `crowdMaxRigged`, `staggerLightPoses`, `crowdRemoteScale`, `crowdCastWithin`, `crowdPressFrom`, `crowdMassFrom`,
+ *   `crowdMassEvery`, `crowdDepthFirst`, `crowdLeast` and `crowdPressed`, each as the updater's `get…` of that name tells it. One that is left out keeps the
+ *   updater's usual value.
+ * @returns {Record<string, () => any>} Options of `createCrowdUpdater`.
+ */
+export const crowdQuality = quality =>
+  Object.fromEntries(
+    Object.entries(SETTINGS)
+      .filter(([setting]) => setting in quality)
+      .map(([setting, ask]) => [ask, () => quality[setting]]),
+  );
