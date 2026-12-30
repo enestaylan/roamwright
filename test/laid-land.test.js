@@ -106,6 +106,21 @@ test('no edge of the country round a land stands up within the land', () => {
   });
 });
 
+test('the country round a land may be an oblong of its own middle, with its roads where they run', () => {
+  const rect = { x0: -128, z0: -384, x1: 256, z1: 128 },
+    road = { surface: 'asphalt', colour: 0x333333, line: [[200, -400], [200, 200]], width: 8 }, // prettier-ignore
+    country = layCountry({ size: 128, heightAt: (x, z) => x * 0.02 + z * 0.01, round: { rect, cell: 16, fine: 4, ways: [road] } }),
+    drawn = country.tiles.flatMap((_, i) => Array.from(country.buildTile(i).parts().position)),
+    [xs, zs] = [0, 2].map(axis => drawn.filter((_, i) => i % 3 === axis));
+  assert.deepEqual(
+    [xs, zs].flatMap(all => [all.reduce((a, b) => Math.min(a, b)), all.reduce((a, b) => Math.max(a, b))]),
+    [-128, 256, -384, 128],
+  );
+  assert.equal(country.surfaceAt(200, -300), 'asphalt');
+  assert.ok(Math.abs(country.heightAt(240, -370) - 1.1) < 1e-3);
+  assert.throws(() => layCountry({ size: 128, round: { rect: { ...rect, x1: 250 }, cell: 16 } }), RangeError);
+});
+
 test('where broad squares meet the finer ones of a road, neither stands over the other', () => {
   const heightAt = (x, z) => 6 * Math.sin(x / 23) + 5 * Math.cos(z / 17),
     road = { line: [[-240, -250], [-90, 40], [30, 250]], width: 6, surface: 'asphalt', colour: 0x555555 }, // prettier-ignore

@@ -11,11 +11,11 @@ import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GUARD_RAIL } from './data/dry-ground.js';
 import { POINTS, WATERS } from './data/map.js';
-import { BOWL_FLOWERS } from './data/planting.js';
+import { BOWL_FLOWERS, DRUM } from './data/planting.js';
 import { LEVELS } from './levels.js';
 import { BOOMS } from './roads.js';
 import { STAIR_DOORS } from './staff-quarter.js';
-import { BOWL, STATUE } from './square.js';
+import { BOWL, PANELS, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
 import { buildStops } from './stops.js';
@@ -52,6 +52,8 @@ export const FILLING = readMapLine(BOWLS).map(([x, z]) => ({
 /** Everything that stands there, by its kind among the engine's street fittings: rows of `x,z`, what they look at (`to`; the pool where it is `pool`), and their own words. */
 const STANDING = [
   { kind: 'globe', colour: CAST, at: '-45.2,27 -37.6,27.3 -23,28.2 -14.3,28.5 -46.3,37 -46.8,46 -13.9,37 -14.2,46 -35.6,57.6 -26,57.6 -50,63.6 -14,64.8 -37.8,70 -26.6,70 -38,92 -27.4,92 -47,88 -29,121 -45,118 -54,124 -27,139 -57,136 -42,152 -20,112' },
+  // Clusters over the barberry between FB and FC (south-middle/56).
+  { kind: 'globe', globes: 4, colour: CAST, up: 3.45, round: 0.19, at: '56.2,341 71.4,341' },
   // the promenade's and the approaches'
   { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 34,-70 60,-70 86,-69 42,-84 64,-85 -45,428' },
   { kind: 'bowl', up: 3.9, round: 0.3, deep: 0.4, flutes: 12, colour: CAST, at: BOWLS },
@@ -98,16 +100,19 @@ const toPool = (x, z) => (Math.abs(x + 30) < 22 && z > 14 && z < 56 ? facing(x, 
 const AT_BENCH = { before: 1.1, half: 0.9 }; // metres: the feet at most, and its ends
 
 /** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it. */
-export const BENCHES = readMapLine(POINTS.benches).map(([x, z]) => {
-  const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
-  const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
-  return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
-});
+export const BENCHES = readMapLine(POINTS.benches)
+  .map(([x, z]) => {
+    const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
+    const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
+    return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
+  })
+  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 });
 
 // how far from the middle of a thing people keep, metres
 const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9, crossingSign: 0.45 }; // prettier-ignore
 /** What stands on the paving that people walk round: `r` metres about each. */
 export const ROUNDED = [
+  { x: DRUM.x, z: DRUM.z, r: DRUM.r },
   ...STANDING.flatMap(({ kind, at }) => readMapLine(at).map(([x, z]) => ({ x, z, r: KEPT_FROM[kind] }))),
   { x: STATUE.x, z: STATUE.z, r: 2.4 },
 ];
@@ -161,6 +166,14 @@ const patch = (x, z, wide, deep, colour, y, surface = 'setts') => ({
 export function thingsInPaving() {
   const [square, terrace, walk] = ['square', 'terrace', 'walk'].map(name => level(name).y);
   return [
+    // Paving runs behind the round bed, separating it from the long strip of junipers.
+    { ...PANELS, points: readMapLine('-26,280 -16,280 -16,286.8 -26,286.8') },
+    {
+      ...EARTH,
+      points: roundOutline(DRUM.x, DRUM.z, DRUM.r),
+      rise: 0.54,
+      edge: { width: 0.14, rise: 0.065, surface: 'concrete', colour: 0xc0b9a9, wear: 0.32 },
+    },
     patch(-41.6, 21.3, 2.2, 1.4, 0x86807a, square),
     patch(-22.3, 18.2, 1.3, 1.9, 0xaea396, square),
     patch(-35.4, 16.2, 0.9, 0.9, 0x7d7a76, square, 'asphalt'),

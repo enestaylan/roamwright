@@ -90,16 +90,24 @@ function alongSquares(heightAt, cell, isFiner) {
 }
 
 // The coarser country round a land; its own squares end where the land's begin, and where its roads run.
-function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [], flights = [], hem = 2 }, heightAt, inner) {
+function roundOf(
+  { size = 0, rect: told, cell = 16, fine, base, areas = [], ways = [], kerbs = [], flights = [], hem = 2 },
+  heightAt,
+  inner,
+) {
   const half = Math.ceil(size / 2 / cell) * cell,
-    rect = { x0: -half, z0: -half, x1: half, z1: half };
-  for (const side of Object.values(inner))
-    if (side % cell) throw new RangeError(`The land's side at ${side} m does not lie on the lines of the ${cell} m squares round it`);
+    rect = told ?? { x0: -half, z0: -half, x1: half, z1: half },
+    most = Math.max(...Object.values(rect).map(Math.abs));
+  for (const side of [...Object.values(inner), ...Object.values(rect)])
+    if (side % cell)
+      throw new RangeError(
+        `A side at ${side} m, of the land or of its country, does not lie on the lines of the ${cell} m squares round it`,
+      );
   const { squares, has } = squaresUnder([...ways, ...flights.map(({ from, to, width }) => ({ line: [from, to], width }))], kerbs, cell),
     isInner = (x, z) => x >= inner.x0 && x < inner.x1 && z >= inner.z0 && z < inner.z1,
     laid = { heightAt, rect, base, skirt: hem },
     ground = layGround({ ...laid, areas, cell, within: (x, z) => isInner(x, z) || has(x, z), tile: cell * 32 });
-  if (!ways.length && !kerbs.length && !flights.length) return { half, ground };
+  if (!ways.length && !kerbs.length && !flights.length) return { half: most, ground };
   const side = cell * 8,
     roads = layGround({
       ...laid,
@@ -115,12 +123,12 @@ function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [
       [...squares].map(key => {
         const j = ((key + 32768) & 65535) - 32768, // both may be under 0
           i = (key - j) / 65536;
-        return `${Math.floor((i * cell + half) / side)},${Math.floor((j * cell + half) / side)}`;
+        return `${Math.floor((i * cell - rect.x0) / side)},${Math.floor((j * cell - rect.z0) / side)}`;
       }),
     );
   let plain = null;
   return {
-    half,
+    half: most,
     ground,
     roads,
     // the same squares with their roads and yards in their own colours, and without kerbs, stones and steps: what lies there until it is laid finely
@@ -134,7 +142,7 @@ function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [
       })),
     letGoPlain: () => (plain = null),
     has,
-    isCrossed: ({ x0, z0 }) => crossed.has(`${Math.floor((x0 + half) / side)},${Math.floor((z0 + half) / side)}`),
+    isCrossed: ({ x0, z0 }) => crossed.has(`${Math.floor((x0 - rect.x0) / side)},${Math.floor((z0 - rect.z0) / side)}`),
   };
 }
 
@@ -148,7 +156,7 @@ function roundOf({ size, cell = 16, fine, base, areas = [], ways = [], kerbs = [
  *   As `workedHeights` and `layGround` take them; `flights` out in the country are laid there, as finely as its roads.
  * @param {object} [o.cover] How the grass is worn, as `layGround` takes it.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas. One that lies wholly in the country is cut into its squares.
- * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `ways` the
+ * @param {{ size?: number, rect?: object, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number }} [o.round] The country round it, `size` metres across or in a `rect` as the land itself, `ways` the
  *   areas of its roads (`line`, `width`) and of its yards and courts (`points`), which are laid in squares of `fine` metres, as finely as the land itself unless given; not drawn (`isDrawn: false`)
  *   where something else lies on it, as a city to the horizon does. Its roads that lie wholly farther than `later` metres from the origin are laid finely when somebody comes near (`tiles` past the `first`), and until then plainly (`buildPlain`).
  * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, edgesAhead: (x: number, z: number) => boolean, areaAt: Function, laidAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],

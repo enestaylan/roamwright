@@ -306,6 +306,36 @@ meshBoulders(boulders, { rock: cragRock(1), material, group: scene });
 
 **Gives back:** The boulders' meshes, one to a rock of the family.
 
+## Woods and planted slopes that one sees from a few hundred metres
+
+`createFarTrees` of `rendering/plants/far-trees.js` ([Groups and places](place.md)). Draws the nearer trees of `planFarWoods` as pictures of grown trees, seen from eight sides: from a few hundred metres one still makes out boughs and gaps, which the plain crowns of `createFarCrowns` have not. Two triangles to a tree, one material for all.
+
+```js
+import { planFarWoods } from 'roamwright/geometry/plants/far-woods.js';
+import { createFarTrees } from 'roamwright/rendering/plants/far-trees.js';
+import { worldJobs } from 'roamwright/rendering/world/world-jobs.js';
+
+const { row } = worldJobs()['grown tree']({ name: 'blackPine' }), // or by a worker: `workers.run('grown tree', { name })`
+  trees = createFarTrees({ parent: worldGroup, conifers: [row], leafy: [row] });
+planFarWoods({ kindAt: () => 'wood', heightAt: () => 0, from: 400, to: 900 }).forEach(trees.add);
+```
+
+**Gives back:** As `createFarCrowns`. **Ends:** `dispose()`.
+
+## Woods on the hills round a place
+
+`createFarCrowns` of `rendering/plants/far-crowns.js` ([Groups and places](place.md)). Draws the trees of `planFarWoods`: thousands of plain crowns, torn at the rim, darker underneath, no two the same, fading with the haze.
+
+```js
+import { planFarWoods } from 'roamwright/geometry/plants/far-woods.js';
+import { createFarCrowns } from 'roamwright/rendering/plants/far-crowns.js';
+
+const woods = createFarCrowns({ parent: worldGroup });
+planFarWoods({ kindAt: () => 'wood', heightAt: () => 0, from: 400, to: 3000 }).forEach(woods.add);
+```
+
+**Gives back:** `group`, `add`, `dispose`. **Ends:** `dispose()`.
+
 ## Inner parts that several share
 
 - `rendering/plants/plant-batch.js`: Many small plants of many kinds in one draw.
