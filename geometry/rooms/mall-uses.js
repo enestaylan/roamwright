@@ -21,8 +21,8 @@
 
 const STEP = 1.95, // metres from one wall shelf to the next
   along = (thing, against, told, more) => ({ thing, against, along: 0.5, every: STEP, told, ...more }),
-  // tall between the windows of an outer wall, low under them
-  shelved = (against, told) => along('displayShelves', against, told, { underSill: { high: 0.95, shelves: 3 } }),
+  // Follow the true wall behind a cut corner. Keep the shelves low under windows.
+  shelved = (against, told) => along('displayShelves', against, told, { up: 0, underSill: { high: 0.95, shelves: 3 } }),
   wallRun = told => [shelved('left', told), shelved('right', told)],
   tall = { high: 2.2, shelves: 6, wide: 1.8, deep: 0.32 },
   pay = (at = 0.5, off = 1) => ({ thing: 'shopCounter', against: 'back', along: at, off }),

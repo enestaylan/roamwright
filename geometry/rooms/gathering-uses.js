@@ -149,10 +149,10 @@ export const GATHERING_USES = {
   ],
   shop: [
     { thing: 'shopCounter', against: 'front', along: 0.12, off: 0.9 },
-    { thing: 'displayShelves', along: [0.5, 0.45], rows: [4, 4], beside: 1.2, aisle: 1.4 },
-    ...[0.1, 0.5, 0.9].map(along => ({ thing: 'displayShelves', against: 'back', along })),
+    { thing: 'displayShelves', told: { sides: 2, deep: 0.28 }, along: [0.5, 0.45], rows: [4, 4], beside: 1.2, aisle: 1.4 },
+    ...[0.1, 0.5, 0.9].map(along => ({ thing: 'displayShelves', up: 0, against: 'back', along })),
     { thing: 'drinksCabinet', against: 'left', along: 0.1 },
-    { thing: 'displayShelves', against: 'right', along: 0.4 },
+    { thing: 'displayShelves', up: 0, against: 'right', along: 0.4 },
     { thing: 'queueRail', against: 'front', along: 0.95, off: 0.8, least: 60 },
   ],
   readingRoom: [
@@ -187,7 +187,7 @@ export const GATHERING_USES = {
     ...[0.08, 0.36, 0.64, 0.92].map(along => ({ thing: 'bookcase', against: 'back', along })),
     { thing: 'bookcase', against: 'left', along: 0.2 },
     { thing: 'bookcase', against: 'right', along: 0.2 },
-    { thing: 'displayShelves', against: 'right', along: 0.7 },
+    { thing: 'displayShelves', up: 0, against: 'right', along: 0.7 },
   ],
   cafe: [
     { thing: 'cakeCounter', against: 'back', along: 0.3, off: 1.1 },
