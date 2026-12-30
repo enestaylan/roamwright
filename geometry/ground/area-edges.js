@@ -6,7 +6,7 @@
  * @level matter
  * @module
  */
-import { buildStoneCap } from './stone-cap.js';
+import { paint } from '../builder/stuff.js';
 import { COPING, SURFACE, wallFrame } from '../builder/city-surface.js';
 
 /** Metres under which a rim is walked over, and a step between two areas left open. */
@@ -32,6 +32,55 @@ const OUTWARD = 0.05, // metres past an edge at which is asked what lies there
  * @property {number} span Length of the whole side, before splits at changes of height or neighbour.
  * @property {number} starts How far along its edge it begins, metres. @property {*} there What lies beside it.
  */
+
+/**
+ * @typedef {object} StoneCap
+ * @property {number} high Thickness in metres, included in the wall height.
+ * @property {number} [out=0.03] Projection on each side, metres.
+ * @property {number} [long=1.2] Joint spacing along the wall, metres.
+ * @property {number} [colour=0xbdbdbb] sRGB.
+ * @property {number} [wear=0.35]
+ */
+
+/**
+ * Form a granite course on a beam. Continue the joints across mitres, landings and changes of slope.
+ * @param {import('../builder/city-surface.js').CityFaces} faces In the wall's frame.
+ * @param {object} run
+ * @param {number} run.width Breadth before the overhang, metres.
+ * @param {number} run.length Length along the wall, metres.
+ * @param {number} [run.starts=0] Distance from the start of this course, so a change of slope keeps its joints.
+ * @param {boolean[]} [run.open] Which ends are exposed.
+ * @param {(end:number, inset:number, down:number) => number[]} run.at Local point at end 0 or 1, metres in from the outer face and down from the top. Looking at the outer face, end 0 is on the left. Continue the mitre for negative insets.
+ * @param {StoneCap} cap
+ */
+export function buildStoneCap(faces, { width, length, starts = 0, open = [true, true], at }, cap) {
+  const { high, out = 0.03, long = 1.2, colour = 0xbdbdbb, wear = 0.35 } = cap,
+    lip = Math.min(0.009, high / 3, width / 4),
+    // From the outside up and across, then back under the lip.
+    section = [[-out, high], [-out, lip], [lip - out, 0], [width + out - lip, 0], [width + out, lip], [width + out, high]], // prettier-ignore
+    row = section.map(([depth, down]) => [at(0, depth, down), at(1, depth, down)]),
+    u = starts / long,
+    v = (starts + length) / long;
+  faces.use(SURFACE.granite, paint(faces, colour), wear, COPING);
+  for (const [i, pair] of row.entries()) {
+    const j = (i + 1) % row.length,
+      across = k => section[k][0] + (k < 3 ? -1 : 1) * section[k][1];
+    faces.face([...pair, ...row[j]], [[u, across(i)], [v, across(i)], [u, across(j)], [v, across(j)]]); // prettier-ignore
+  }
+  for (const end of [0, 1]) {
+    if (!open[end]) continue;
+    for (const order of [
+      [0, 5, 1, 4],
+      [1, 4, 2, 3],
+    ]) {
+      const indices = end ? order : [order[1], order[0], order[3], order[2]];
+      faces.face(
+        indices.map(i => row[i][end]),
+        indices.map(i => [0.5 + section[i][0] / long, section[i][1]]),
+      );
+    }
+  }
+}
 
 /**
  * Seat the last stone of a landing wall on a stair cheek of the same section. At the foot the cheek already stands
@@ -226,7 +275,7 @@ export function beamOutline(beam) {
  * @param {Beam} beam
  * @param {number} [nose=0] How far the exposed upper edge is rounded off, metres.
  * @param {boolean} [inside=false] Round the lip facing into the area, as on a road below its pavement.
- * @param {import('./stone-cap.js').StoneCap} [cap] A separate course within the top of the beam, with its own eased edges.
+ * @param {StoneCap} [cap] A separate course within the top of the beam, with its own eased edges.
  */
 export function buildBeam(faces, beam, nose = 0, inside = false, cap) {
   const { from, to, length, width, low, inset, starts, open } = beam,

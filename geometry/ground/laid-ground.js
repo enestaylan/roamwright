@@ -63,7 +63,7 @@ export const GROUND_FIELDS = Object.freeze({
   'rise?': 'number', // or how much higher than the land it lies
   'crown?': 'number[]', // a rounded ridge over the surface: [x, z, dx, dz, length, radius, height], unit direction along the crest
   'group?': 'text', // no edge between two of one group
-  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, seed, nose, side, cap }: the stone along it, its `seed` `KERB_STONES` (city-surface.js) for single stones with open joints, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off, or a granite `cap` as in stone-cap.js within its height; without one, a bare step
+  'edge?': 'edge', // `false` where separate kerbs run along it, or { width, rise, y, surface, colour, wear, seed, nose, side, cap }: the stone along it, its `seed` `KERB_STONES` (city-surface.js) for single stones with open joints, `rise` metres over the higher side or its top at `y`; `nose` metres of its exposed edge rounded off, or a granite `cap` as in area-edges.js within its height; without one, a bare step
 });
 
 // Square distance to the nearest point of the crest, for a strip and its two round ends.

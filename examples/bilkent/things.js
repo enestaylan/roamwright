@@ -12,7 +12,7 @@ import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GUARD_RAIL } from './data/dry-ground.js';
 import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
-import { WALK_POSTS, WALK_FITTINGS } from './data/promenade.js';
+import { WALK_POSTS, WALK_COVER, WALK_DRAINS, WALK_FEET } from './data/promenade.js';
 import { POINTS, WATERS } from './data/map.js';
 import { GREEN_ROUNDED, buildGreenThings } from './green/things.js';
 import { BOWL_FLOWERS, DRUM } from './data/planting.js';
@@ -190,7 +190,8 @@ export function thingsInPaving() {
     patch(-33.6, 60.2, 3.1, 0.8, 0x8f8a84, terrace),
     ...slotDrain(readMapLine('-52.9,26.6 -46,27 -45.9,27'), { y: square + 0.002 }),
     ...slotDrain(readMapLine('-53.4,56.7 -12.6,57.2'), { y: terrace, transverse: true, width: 0.4 }),
-    ...WALK_FITTINGS,
+    ...WALK_DRAINS.flatMap(line => slotDrain(readMapLine(line), WALK_COVER)),
+    ...WALK_FEET,
     // The channel has open water down the middle. A single cast cover sits beyond its head (108).
     ...slotDrain(readMapLine('-33.64,92.4 -32.96,92.43'), { y: walk, transverse: true, width: 0.72 }),
     ...slotDrain(readMapLine('-17.35,121.8 -16.4,142.3'), { width: 0.23 }),

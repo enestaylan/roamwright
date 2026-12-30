@@ -25,7 +25,7 @@
 import { OPEN_SKY, SIDE, SURFACE } from '../builder/city-surface.js';
 import { layTube, roundLine } from '../builder/city-tube.js';
 import { paint } from '../builder/stuff.js';
-import { buildStoneCap } from './stone-cap.js';
+import { buildStoneCap } from './area-edges.js';
 import { railSolid } from './landing-rails.js';
 
 const FOOT = 0.4, // metres below its foot or the lowest adjoining ground
@@ -46,7 +46,7 @@ const FOOT = 0.4, // metres below its foot or the lowest adjoining ground
  * @property {boolean} [returns=false] On a straight solid flight, wrap each tread round both ends up to the back. The width is at the foot.
  *   Each higher step is one tread narrower on each side. A landing after the last step lengthens its level top.
  * @property {{ after: number, long: number }[]} [landings=[]] Level places: after how many steps from its foot, and how long.
- * @property {{ width: number, rise: number, sides?: number[], surface?: string, colour?: number, cap?: import('./stone-cap.js').StoneCap }} [cheeks] Walls at its sides, `rise` metres over the steps; `sides`
+ * @property {{ width: number, rise: number, sides?: number[], surface?: string, colour?: number, cap?: import('./area-edges.js').StoneCap }} [cheeks] Walls at its sides, `rise` metres over the steps; `sides`
  *   -1 for the left of who climbs, 1 for the right, both unless given. A projecting granite `cap` is included in the rise.
  * @property {{ at?: number[], high?: number, every?: number, thick?: number, bars?: number, surface?: string, colour?: number }} [rail] Handrails, `at` shares of the width
  *   from the left (`[0, 1]`: one at each side), `high` over the steps, a post every so many metres, and so many bars under the hand's.

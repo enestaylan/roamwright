@@ -3,7 +3,6 @@
  * Take the grass right to the fitted ends of the treads. Along a tread the stair itself supplies the wall.
  * @module
  */
-import { slotDrain } from 'roamwright/geometry/ground/drains.js';
 import { KERB_STONES } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { WALK_BEDS } from './map.js';
@@ -46,26 +45,23 @@ export const WALK_LAWNS = [
 /** Scalloped margins stand over the rectangular paving of the rill walk, with recesses for its benches. */
 export const RILL_BANKS = [WALK_BEDS.channelWest, WALK_BEDS.channelEast].map(line => turf(line));
 
-// South-middle 04, 06, 13. From kerb to wall, angled with the grid. The first and last slots stay clear of the stone.
-const COVERS = { transverse: true, width: 0.32, colour: 0xbfc2d2, wear: 0.46 },
-  ACROSS = ['-29.167,193.65 -21.762,194.01', '-30.483,218.65 -22.616,219.03', '-31.538,245.3 -23.613,245.68'];
+/** From kerb to wall, angled with the grid (south-middle 04, 06, 13). */
+export const WALK_COVER = { transverse: true, width: 0.32, colour: 0xbfc2d2, wear: 0.46 },
+  WALK_DRAINS = ['-29.167,193.65 -21.762,194.01', '-30.483,218.65 -22.616,219.03', '-31.538,245.3 -23.613,245.68'];
 
 /** Twin globes on the grass side, including the pair at the twelve steps. */
 export const WALK_POSTS = '-19.05,-34 -18.6,-52 -20.03,172 -21.15,196 -22,222 -22.9,246';
 
-/** Slotted covers on the climb and the cast feet of the lamps in the grass (south-middle 114). */
-export const WALK_FITTINGS = [
-  ...ACROSS.flatMap(line => slotDrain(readMapLine(line), COVERS)),
-  ...readMapLine(WALK_POSTS).map(([x, z]) => ({
-    points: [
-      [x - 0.24, z - 0.24],
-      [x + 0.24, z - 0.24],
-      [x + 0.24, z + 0.24],
-      [x - 0.24, z + 0.24],
-    ],
-    surface: 'concrete',
-    colour: 0x938f8e,
-    wear: 0.58,
-    rise: 0.045,
-  })),
-];
+/** The cast feet of the lamps in the grass (south-middle 114). */
+export const WALK_FEET = readMapLine(WALK_POSTS).map(([x, z]) => ({
+  points: [
+    [x - 0.24, z - 0.24],
+    [x + 0.24, z - 0.24],
+    [x + 0.24, z + 0.24],
+    [x - 0.24, z + 0.24],
+  ],
+  surface: 'concrete',
+  colour: 0x938f8e,
+  wear: 0.58,
+  rise: 0.045,
+}));
