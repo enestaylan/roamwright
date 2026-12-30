@@ -6,6 +6,7 @@ export { boundsFooting, boundsGroundSpan, rectFooting, rectGroundSpan } from './
 export { addRampDeck } from './ramp-deck.js';
 export { packCellMask } from './cell-mask.js';
 export { bentLanes, toLane } from './bent-lanes.js';
+export { buildStoneCap } from './stone-cap.js';
 export { layGround, GROUND_FIELDS } from './laid-ground.js';
 export { layLandingRails } from './landing-rails.js';
 export { flightsAlong, guardFlight, layFlight } from './outdoor-flight.js';

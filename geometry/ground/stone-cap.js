@@ -8,8 +8,7 @@
  * const faces = new CityFaces();
  * buildStoneCap(faces, { width: 0.3, length: 4, at: (end, inset, down) => [4 * end, 1 + end - down, -inset] }, { high: 0.08, out: 0.03 });
  * ```
- * @level part
- * @need projecting stone caps with continuous joints along level and sloping walls
+ * @level matter
  * @module
  */
 import { COPING, SURFACE } from '../builder/city-surface.js';

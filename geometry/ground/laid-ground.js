@@ -1,7 +1,6 @@
 /**
  * Ground laid out in areas, as in a park, a square or a campus: paving, lawns, roads and beds, each cut exactly along its edge, some lower or
  * higher than what is beside them, with kerbs and walls where two meet, flights of steps between two levels, and holes where houses stand.
- * A capped edge sharing a corner, width and rise with a capped stair cheek meets its top across the last coping stone. An explicit edge height takes precedence.
  * One call tells how high it is anywhere, what it is made of, and gives it square by square as faces of the town's material. Worker-safe.
  *
  * ```js
@@ -9,7 +8,7 @@
  *   heightAt: (x, z) => x * 0.03,
  *   rect: { x0: -60, z0: -60, x1: 60, z1: 60 },
  *   areas: [
- *     { points: [[-20, -20], [20, -20], [20, 20], [-20, 20]], surface: 'setts', colour: 0x9a948a, edge: { width: 0.3, rise: 0.4, cap: { high: 0.08 } } },
+ *     { points: [[-20, -20], [20, -20], [20, 20], [-20, 20]], surface: 'setts', colour: 0x9a948a, edge: { width: 0.3, rise: 0.02 } },
  *     { line: [[20, 0], [60, 4]], width: 6, surface: 'asphalt', colour: 0x55555a, rise: -0.12, group: 'road', edge: { width: 0.15 } },
  *     { line: [[20, 4], [60, 8]], width: 2, surface: 'flags', colour: 0xaba79d, edge: { side: 'right', width: 0.12, rise: 0.09 } },
  *   ],
@@ -89,6 +88,8 @@ const keyOf = (i, j) => i * 8192 + j;
  */
 
 /**
+ * A capped edge sharing a corner, width and rise with a capped stair cheek meets its top across the last coping stone.
+ * An explicit edge height takes precedence.
  * @param {object} options
  * @param {(x: number, z: number) => number} options.heightAt The land, metres (`workedHeights`).
  * @param {{ x0: number, z0: number, x1: number, z1: number }} options.rect What is laid.
@@ -116,6 +117,13 @@ const keyOf = (i, j) => i * 8192 + j;
  *   `edgesAhead(x, z)` lays one stretch of the edges near a place, which else are laid all together when a height there is first asked for, and says whether there was one left.
  *   `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `laidAt` includes the base and omits the stones of an edge; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
  *   flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
+ * @example
+ * const edge = { width: 0.3, rise: 0.4, cap: { high: 0.08, out: 0.03 } };
+ * layGround({
+ *   heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 8, z1: 8 },
+ *   areas: [{ points: [[1.5, 0], [1.5, -4], [4, -4], [4, 0]], surface: 'grass', edge }],
+ *   flights: [{ from: [0, 0], to: [0, 4], y0: 0, y1: 1.2, width: 3, steps: 8, cheeks: edge }],
+ * });
  */
 export function layGround({
   heightAt: land,

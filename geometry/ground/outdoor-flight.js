@@ -12,7 +12,7 @@
  * // up a park, with two landings, low walls and a rail in the middle
  * layFlight({
  *   ...{ from: [10, 20], to: [10, 0], y0: 0, y1: 3.6, width: 7, steps: 24, landings: [{ after: 8, long: 2 }, { after: 16, long: 2 }] },
- *   ...{ cheeks: { width: 0.4, rise: 0.3, cap: { high: 0.08 } }, rail: { at: [0.5] } },
+ *   ...{ cheeks: { width: 0.4, rise: 0.3 }, rail: { at: [0.5] } },
  * }).build(faces);
  * // a lane that climbs between houses, in as many steps as it takes
  * for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
@@ -87,6 +87,9 @@ export function guardFlight(flight, { wide = 5, width = 0.2, rise = 0.12 } = {})
  *   its rails as `createSpaces().addSolids` takes them. `turns` holds side posts for `layLandingRails`. `build` adds its faces, down into `land` where given.
  *   `land.crossings(a, b)` gives distances along an edge at which the ground changes slope.
  *   `treads()` gives the plan and height of each step including any landing.
+ * @example
+ * const cheeks = { width: 0.3, rise: 0.4, cap: { high: 0.08, out: 0.03 } };
+ * layFlight({ from: [0, 0], to: [0, 4], y0: 0, y1: 1.2, width: 3, steps: 8, cheeks });
  */
 export function layFlight(flight) {
   const {
