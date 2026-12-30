@@ -64,6 +64,7 @@ import { GREEN_BIRDS } from './green/life.js';
 import { greenStrewn } from './green/things.js';
 import { campusGround } from './ground.js';
 import { standOdeon } from './odeon/stand.js';
+import { PICKUP } from './extras/pickup.js';
 import { roadSheet } from './outskirts.js';
 import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
@@ -200,6 +201,7 @@ function build(world) {
         seed: 6,
         taken: ({ taken }) => taken,
       }),
+      ...carsInBays([PICKUP.bay], { heightAt: land.groundAt, taken: 1 }),
     ],
     estates = standEstates(world, kit),
     { renderer, scene, camera, workers } = world,
