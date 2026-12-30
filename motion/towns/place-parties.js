@@ -47,13 +47,14 @@ export function ownNumber(nth, covers, random) {
  * @param {object[]} [o.visits] For short trips out and back, one party per stay, one to three people as its spots allow.
  * @param {object[]} [o.figures=[]] The figures to make them of, where a crowd has some already: `count` or more; else new ones. Who of them is `dressedFor`
  *   something is given to those who come for it.
+ * @param {string[]} [o.looks=[]] What they wear, by the names of the crowd's looks: one of these each, friends another where there are enough. A figure that has its `look` already keeps it.
  * @param {{ walks: Record<string, number>, stays?: Record<string, number>, children?: Record<string, number>, withChild?: number }} [o.who] Who they are, by the names of their looks, each with how
  *   often: those on their way, those who sit down (`walks` unless told), and the children who go along with somebody in `withChild` (0.4) of the parties of two or three. Any of the crowd's unless given.
  *   On short trips a visit's own `looks` say who goes there, by turns.
  * @param {string[]} [o.dogs=[]] Looks, by name, of those who are out with a dog on a lead: the first of all, each alone, and they sit down nowhere.
  * @returns {{ figures: object[], parties: object[] }} `figures` for a crowd, friends one after another; `parties` who goes together.
  */
-export function partiesOf({ count, from, manners, random, visits, figures = [], who, dogs = [] }) {
+export function partiesOf({ count, from, manners, random, visits, figures = [], looks = [], who, dogs = [] }) {
   const total = visits ? visits.reduce((sum, stay) => sum + stay.spots.length, 0) : count,
     parties = [],
     carriedBy = chance => {
@@ -90,8 +91,10 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
         ...(look && { look }),
         ...{ kin: parties.length + 1, home: -1, out: 0, steady: false, bag: false },
       },
-      n = made.length;
-    made.push(Object.assign(taken(party.dressedFor), row));
+      n = made.length,
+      figure = taken(party.dressedFor);
+    if (looks.length && !who && !look && !figure.look) row.look = looks[(party.dress + party.members.length) % looks.length];
+    made.push(Object.assign(figure, row));
     party.members.push({
       ...{ n, way: footWay(), gone: 0, slowed: 1, dodge: 0, habit: isPhoning ? 'phone' : 'walk' },
       ...{ setsDown: random() < manners.bags, takes: isPhoning || party.dog ? '' : takenBy(party), carries: '', spot: null, from: null, settled: 0, task: '', until: 0, party },
@@ -107,6 +110,7 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
       party = {
         ...{ size, members: [], settles: !dog && random() < manners.settlers, own: random(), pace: lerp(...manners.pace, (random() + random()) / 2) * (size > 1 ? 0.92 : 1) },
         ...{ state: 0, at: null, goal: null, until: 0, isIn: true, chats: false, dog },
+        ...(looks.length && { dress: Math.floor(random() * looks.length) }),
       }; // prettier-ignore
     const { dressed } = manners;
     if (dressed && party.settles && size === 1 && random() < dressed.share && (!free.length || fits(dressed.for) >= 0))

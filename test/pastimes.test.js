@@ -54,7 +54,7 @@ test('nobody goes through the ground or jumps as they sit down or get up', () =>
 });
 
 test('one begins to sit down where one stands, that far before the spot', () => {
-  for (const rest of ['sit', 'ground']) {
+  for (const rest of ['sit', 'ground', 'heels']) {
     const body = bindBody();
     settlePose(body, rest, 1e-6, STILL);
     assert.ok(Math.abs(body.root.position.z - standsBefore(rest)) < 1e-3);
