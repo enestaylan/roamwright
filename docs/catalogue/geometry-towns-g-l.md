@@ -562,7 +562,7 @@ houseYard(into, { aside: 30, wide: 7, deep: 7, bound: 'none', holds: ['well', 'w
 
 ## An iron fence round a garden, a park or a monument in a town of today
 
-`buildIronFence` of `geometry/towns/iron-fence.js` ([Parts](part.md)). A fence of iron bars round a garden, a yard or a monument in a town of today, as the town's own faces: posts with their knobs, two rails, upright bars between them with points, rings or nothing on their heads, on a low wall or on the ground. It follows its line round any corner and over any slope, and leaves open what it is told to. Worker-safe.
+`buildIronFence` of `geometry/towns/iron-fence.js` ([Parts](part.md)). A fence of iron bars round a garden, a yard or a monument in a town of today, as the town's own faces: posts with their knobs, two rails, upright bars between them with points, rings, both or nothing on their heads, on a low wall or on the ground. It follows its line round any corner and over any slope, and leaves open what it is told to. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -571,6 +571,7 @@ import { IRON_FENCES, buildIronFence } from 'roamwright/geometry/towns/iron-fenc
 const faces = new CityFaces();
 buildIronFence(faces, { line: [[0, 0], [9, 0], [12, 5]] }); // knee-high round a planted bed
 buildIronFence(faces, { ...IRON_FENCES.park, line: [[0, 20], [30, 20]], open: [[13, 16]] }); // tall and pointed on a low wall, with a way in
+buildIronFence(faces, { ...IRON_FENCES.park, heads: 'ringedPoints', line: [[0, 30], [9, 30]] }); // rings between the pointed bars
 buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
 ```
 
