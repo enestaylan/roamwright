@@ -22,8 +22,8 @@ import { DEFAULT_SHADOW_STILLNESS } from '../shadows/shadow-alignment.js';
 export const DEFAULT_SKY_PALETTE = {
   dayZen: [0.1, 0.27, 0.68],
   dayHor: [0.56, 0.71, 0.9],
-  clearZen: [0.065, 0.105, 0.205],
-  clearHor: [0.26, 0.3, 0.35],
+  clearZen: [0.05, 0.085, 0.165],
+  clearHor: [0.23, 0.26, 0.31],
   nightZen: [0.004, 0.008, 0.022],
   nightHor: [0.016, 0.028, 0.048],
   duskZen: [0.17, 0.15, 0.34],
@@ -86,6 +86,7 @@ export const DEFAULT_DAY_CYCLE = {
     roomBounce: 0.55,
     roomUnshadedSun: 0.12,
     sceneNightAmbient: 0.5,
+    clearBounce: 0.42,
     groundReturn: 0.34,
     groundGives: 0.5, // the share of its light a ground gives back, against the brightness of its bounce colour: some 0.18 for soil and grass, 0.43 for sand
   },

@@ -50,6 +50,7 @@ const wrapped = value => value - Math.floor(value);
  * @param {Record<string, [number, number, number] | THREE.Color>} [options.palette] Linear RGB sky, light, overcast, and dust colours.
  *   Under a high sun the sky opens from `dayZen` and `dayHor` to `clearZen` and `clearHor`. An explicit day colour covers both unless given a clear counterpart.
  * @param {object} [options.lighting] Light intensities and indoor scaling (`sunStrength`, `moonStrength`, `moonDark`, `moonBlue`, `twilightFill`, `noonLight`, `fullMoonNight`, `roomNight`, `roomBounce`, `roomUnshadedSun`, `sceneNightAmbient`, `groundReturn`: the share of the skylight that comes back under a high sun from the sunlit ground; `groundGives`: the share of its own light a sunlit ground gives back, against the brightness of its bounce colour).
+ * @param {number} [options.lighting.clearBounce=0.42] Fraction of the drop in sky radiance under a clear sun returned as diffuse light from lit surroundings. Set to zero in open country with no bounce.
  * @param {object} [options.twilight] Twilight shaping after sunset and before sunrise (twilight.js `DEFAULT_TWILIGHT`).
  * @param {object} [options.shadow] Directional shadow frustum settings (`range`, `near`, `far`, `distance`, `mapSize`, `bias`, `normalBias`, `focusStep`, `every`, `dirStep`, `stillness`).
  * @param {{ strength: number, seed: number, scale: number, mist: number, tint: [number, number, number] } | null} [options.defaultRidges] Fallback far-ridge silhouette descriptor for non-flyable open spaces.
@@ -100,6 +101,10 @@ export function createDayCycle({
   const hazeCfg = { ...DEFAULT_DAY_CYCLE.haze, ...haze };
   const shadowInit = { ...DEFAULT_DAY_CYCLE.shadow, ...shadow };
   const sky = resolveSkyPalette(palette);
+  // As the air clears, the surroundings in direct sun still scatter light into shade. The hemisphere
+  // light takes irradiance (pi times mean radiance), leaving the sky and its reflections clear.
+  const lostSky = (luminanceOf(sky.dayZen) + luminanceOf(sky.dayHor) - luminanceOf(sky.clearZen) - luminanceOf(sky.clearHor)) / 2;
+  const clearBounce = Math.PI * Math.max(0, lostSky) * lightCfg.clearBounce;
   const env = createDayCycleState(clockCfg);
   const { update: layTwilight } = createTwilight(sky, twilight);
 
@@ -319,6 +324,7 @@ export function createDayCycle({
     env.ambIntensity = ambIntensity;
     hemi.intensity = indoorRoom ? ambIntensity * 0.65 : ambIntensity * lerp(0.55, 0.14, day);
     scene.environmentIntensity = indoorRoom ? 0.25 : lerp(1.15, 0.42, day) * (1 - 0.15 * wet) * lerp(1, env.fill, day);
+    if (!own) hemi.intensity += clearBounce * clear * scene.environmentIntensity;
 
     if (surfaceUniforms) {
       if (surfaceUniforms.uNightSky) surfaceUniforms.uNightSky.value = Math.min(1, openLight() / lightCfg.fullMoonNight);

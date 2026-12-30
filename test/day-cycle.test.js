@@ -76,12 +76,21 @@ test('clear high sun deepens the sky and its shade without dimming the sun or re
     return luminanceOf(env.zenith);
   }
   const deck = skyAt(0.1);
+  const diffuse = cycle.hemi.intensity;
   const paleHorizon = luminanceOf(env.horizon);
   const sun = cycle.sun.intensity;
   const broken = skyAt(0.28);
   const open = skyAt(0.5);
   assert.ok(open < broken && broken < deck);
   assert.ok(open < luminanceOf(env.horizon) && luminanceOf(env.horizon) < paleHorizon);
+  assert.ok(cycle.hemi.intensity > diffuse, 'lit surroundings still scatter light into shade');
+  const bare = makeFixture({ lighting: { clearBounce: 0 } }).cycle;
+  bare.env.flow = false;
+  bare.env.time = env.time;
+  bare.update(0.05);
+  assert.equal(bare.hemi.intensity, diffuse);
+  assert.equal(luminanceOf(bare.env.zenith), open, 'diffuse light leaves the sky itself alone');
+  bare.dispose();
   assert.equal(cycle.sun.intensity, sun);
   for (const conditions of [{ time: 0 }, { time: 0.25 }, { wet: 1 }, { dust: 1 }]) {
     Object.assign(env, { time: 0.5, wet: 0, dust: 0 }, conditions);
