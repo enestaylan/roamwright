@@ -440,7 +440,7 @@ export const around = {
       column: { kind: 'slant', broad: 2.8, deep: foot ? 0.5 : 1.32, slant: Math.sign(x) * Math.atan(0.5) },
       beam: { high: foot ? 0.58 : 0.36, deep: 1.36 },
       ...CONCRETE,
-      colour: 0xafe5ff,
+      colour: 0xafd8ff,
     })),
   ),
   aprons: [
