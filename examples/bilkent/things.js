@@ -8,6 +8,7 @@ import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
+import { groundBearing, standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GUARD_RAIL } from './data/dry-ground.js';
@@ -66,14 +67,14 @@ const STANDING = [
   { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: BURNERS },
   // by the bridge of EE, across the road from it, and before the porch of EB
   { kind: 'globe', colour: CAST, at: '121,-339.4 121,-322.6 107.4,-316 104.6,-326 36.6,-293.4 29.4,-281.6' },
-  { kind: 'planter', poles: 2, balls: 3, colour: TRAVERTINE, solid: [1.7, 0.8, 1.1], at: '-45.3,52.6 -16.6,53.4' },
+  { kind: 'planter', poles: 2, balls: 3, colour: TRAVERTINE, solid: [1.7, 0.8, 1.1], at: '-45.3,53.6 -16.6,53.4' },
   { kind: 'postBin', scale: BIN_SCALE, to: 'pool', at: '-48.2,31.4 -41.2,43.6 -21,43.4 -48.6,45.4 -35.2,73.8 -29.8,88 -13.2,194.6 -36.2,2.6' },
   { kind: 'noticeBoard', to: [-40, 22], papers: 18, at: '-51.2,19.4' },
   { kind: 'noticeBoard', to: [-20, 70], papers: 13, wide: 1.2, at: '-13.6,62.6' },
   { kind: 'pillar', posters: 16, at: '-12.2,17.6', solid: [0.6, 0.6, 3] },
   { kind: 'bicycles', parked: 0.55, colour: 0x2f5f46, at: '-12.6,22.6 -51.4,38.6 119,-309.2 121.6,-309.2' },
   { kind: 'bollard', at: '-46,12.6 -43,12.5 -18,12.2 -15,12.2' },
-  { kind: 'hydrant', at: '-52.2,49.4' },
+  { kind: 'hydrant', at: '-52.6,49.4' },
   { kind: 'cabinet', to: [-30, 30], at: '-8.8,47.6' },
   // Beside the uphill bus shelter, facing the two lanes below the Engineering crossing.
   { kind: 'crossingSign', at: '2.4,-230.8', to: [-6,-224], wide: 0.66, foot: 1.74, plate: 0x253fff, solid: [0.05,0.05,2.4] },
@@ -145,21 +146,21 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
     });
   }
   let count = 0;
-  const pickOf = () => (++count * 0.618) % 1;
+  const pickOf = () => (++count * 0.618) % 1,
+    bearing = groundBearing({ heightAt: groundAt, reach: 0.8 }), // a step off the edge of a terrace
+    stand = row => standFitting(faces, bearing(row) ?? row, { heightAt: groundAt });
   for (const { kind, at, to, solid, ...words } of STANDING)
     for (const [x, z] of readMapLine(at)) {
-      const y = groundAt(x, z);
-      buildFitting(faces, { ...words, kind, x, y, z, pick: pickOf(), ...(Array.isArray(to) ? facing(x, z, to) : toPool(x, z)), ...(kind === 'planter' && { ax: 1, az: 0 }) }); // prettier-ignore
+      const { y } = stand({ ...words, kind, x, z, pick: pickOf(), ...(Array.isArray(to) ? facing(x, z, to) : toPool(x, z)), ...(kind === 'planter' && { ax: 1, az: 0 }) }); // prettier-ignore
       if (kind === 'globe' || kind === 'bowl') lamps.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
       if (!solid) continue;
       const [wide, deep, high] = solid;
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
   solids.push(...guardRail(faces, { ...GUARD_RAIL, heightAt: groundAt }).solids);
-  for (const boom of BOOMS) buildFitting(faces, { ...boom, kind: 'boom', y: groundAt(boom.x, boom.z), pick: pickOf() });
+  for (const boom of BOOMS) stand({ ...boom, kind: 'boom', pick: pickOf() });
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
-  for (const { x, z, looks } of BENCHES)
-    buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
+  for (const { x, z, looks } of BENCHES) stand({ kind: 'bench', x, z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
   lamps.push(...buildGreenThings(faces, groundAt));
   return { lamps, junctions, solids };
 }

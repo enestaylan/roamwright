@@ -5,6 +5,7 @@
  */
 import { floorOnSlope } from 'roamwright/geometry/premises/house-body.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
 import { guardFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
@@ -24,19 +25,20 @@ const CREAMS = [0xe6dfcd, 0xe2dac6, 0xe9e3d4, 0xddd4be],
   TILES = { kind: 'pitched', slope: 0.44, eave: 0.95, surface: 'pantiles', colour: 0xb08468, wear: 0.5, parts: 'wings', chimneys: 2 };
 
 const STOREY = 3, // metres
-  STEP = 0.17; // of the sill before a door
+  STEP = 0.17, // of the sill before a door
+  BY_DOOR = 2.6; // to either side of a door's middle the ground is level
 
 // A house has its ground floor by its door, and under it the storeys the slope leaves open.
-function standOf({ line, door }) {
-  const y = bareLand(...readMapLine(door)[0]) + STEP,
+function standOf({ line, door, floor }) {
+  const y = floor ?? bareLand(...readMapLine(door)[0]) + STEP,
     low = Math.min(...readMapLine(line).map(([x, z]) => bareLand(x, z)));
   return { y, cellars: Math.max(0, Math.floor((y - low - 0.4) / STOREY)) };
 }
 
 /** Every one of them as a row of `HOUSES`, with its `door`, `x,z`. */
-export const STAFF_HOUSES = STAFF_ROWS.map(({ storeys, ...row }, i) => ({
-  ...{ ...row, ...standOf(row) },
-  storeys: Array.from({ length: storeys + standOf(row).cellars }, () => STOREY),
+export const STAFF_HOUSES = STAFF_ROWS.map(({ storeys, floor, ...row }, i) => ({
+  ...{ ...row, ...standOf({ ...row, floor }) },
+  storeys: Array.from({ length: storeys + standOf({ ...row, floor }).cellars }, () => STOREY),
   colour: CREAMS[i % CREAMS.length],
   look: 'staff',
   roof: TILES,
@@ -76,12 +78,14 @@ const FENCES = [
     rider: '113.6,-530.4,2 106.6,-536.2,5',
     sandpit: '109.4,-538.6,1 153.4,-452.6,0',
     carpetBeam: '152.6,-457.2,0 134.6,-500,2 190,-527,0 160.8,-484.6,1',
-    container: '152.4,-440.6,3 154,-441.8,3 118.8,-496.6,0 196.4,-463.8,6 206.2,-503.4,2 164.6,-568.6,0 98.4,-552,2',
-    bicycles: '126.8,-463,2 189.2,-506.6,2 170.6,-558,0',
+    // behind the kerb of the road or the car park they serve, on their slabs (lojmans/34)
+    container: '156.9,-437.3,7 158.1,-438.5,7 119,-497.8,0 209.4,-465.2,2 206.4,-503.2,2 165.2,-568.4,0 99.4,-556.8,2',
+    bicycles: '126.8,-463,2 186.4,-497,0 165,-555.2,0',
     postBin: '123.4,-459.8,0 196.3,-447.6,0 102.4,-500.4,0 182.4,-410.6,0 163.6,-428.4,0',
     bench: '110.4,-525,0 115.6,-532,2 158,-488.6,0 115.5,-424.4,1',
   },
-  MORE = { swings: [{ seats: 3 }] };
+  MORE = { swings: [{ seats: 3 }] },
+  EACH = { container: { colour: 0x5a93dc, wear: 0.4, slab: true } };
 
 // The committee house faces across the parking aisle. Its three stone steps run up to the glazed door.
 const committee = corner.find(({ name }) => name === 'UNICEF'),
@@ -160,18 +164,21 @@ const dean = corner.find(({ letter }) => letter === 'U');
 /** @returns {object[]} The land as it was made for the houses: the slope dug away above each, and level before its door; as `grades` of `createLaidLand`. */
 export const staffGrades = () => [
   { points: readMapLine('125,-434.5 113.1,-424 115.6,-421.1 127.5,-431.6'), y: HOUSE_STEPS.y0, blend: 3, firm: true },
-  ...[...STAFF_HOUSES, dean].map(({ line, y, letter }) => {
+  ...[...STAFF_HOUSES, dean].map(({ line, y, letter }, i) => {
     // The glazing of U runs down to the floor, lower than the sills of the flats.
     const points = readMapLine(line),
       limit = letter === 'U' ? (y ?? floorOnSlope(points, bareLand)) - STEP : y + 0.4,
+      door = STAIR_DOORS[i],
       dugTo = (x, z) => {
+        // the wall's own strip does not climb over the step of its door, nor fall away from it
+        if (door && Math.hypot(x - door.x, z - door.z) < BY_DOOR) return door.y - STEP;
         const land = bareLand(x, z);
         return Math.max(Math.min(land, limit), land - STOREY);
       },
-      walls = [...points, points[0]].flatMap(([bx, bz], i, all) => {
-        if (!i) return [[bx, dugTo(bx, bz), bz]];
-        const [ax, az] = all[i - 1],
-          count = Math.ceil(Math.hypot(bx - ax, bz - az) / 2.5);
+      walls = [...points, points[0]].flatMap(([bx, bz], corner, all) => {
+        if (!corner) return [[bx, dugTo(bx, bz), bz]];
+        const [ax, az] = all[corner - 1],
+          count = Math.ceil(Math.hypot(bx - ax, bz - az) / 1.2);
         return Array.from({ length: count }, (_, k) => {
           const share = (k + 1) / count,
             [x, z] = [ax + (bx - ax) * share, az + (bz - az) * share];
@@ -187,7 +194,7 @@ export const staffGrades = () => [
       long = Math.hypot(bx - ax, bz - az),
       [ux, uz] = [(bx - ax) / long, (bz - az) / long],
       at = (out, side) => [ax + ux * out - uz * side, az + uz * out + ux * side];
-    return { points: [at(-0.4, -1.4), at(2.4, -1.4), at(2.4, 1.4), at(-0.4, 1.4)], y: y - STEP + 0.05, blend: 3.5 };
+    return { points: [at(-0.4, -1.4), at(2.4, -1.4), at(2.4, 1.4), at(-0.4, 1.4)], y: y - STEP + 0.05, blend: 3.5, first: true };
   }),
 ];
 
@@ -244,15 +251,15 @@ export function buildYards(faces, groundAt) {
   });
   let count = 0;
   const set = (kind, x, z, angle, more) => {
-    const [y, ax, az] = [groundAt(x, z), Math.cos(angle), Math.sin(angle)];
-    buildFitting(faces, { ...more, kind, x, y, z, ax, az, pick: (++count * 0.618) % 1 });
+    const [ax, az] = [Math.cos(angle), Math.sin(angle)],
+      { y } = standFitting(faces, { ...more, kind, x, z, ax, az, pick: (++count * 0.618) % 1 }, { heightAt: groundAt });
     if (!BARS[kind]) return;
     const [wide, deep, high] = BARS[kind],
       points = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [x + ax * wide * u - az * deep * v, z + az * wide * u + ax * deep * v]); // prettier-ignore
     solids.push({ points, y0: y - 1, y1: y + high });
   };
   for (const [kind, list] of Object.entries(YARD))
-    placesOf(list).forEach(([x, z, turn], i) => set(kind, x, z, (turn * Math.PI) / 4, MORE[kind]?.[i]));
+    placesOf(list).forEach(([x, z, turn], i) => set(kind, x, z, (turn * Math.PI) / 4, { ...EACH[kind], ...MORE[kind]?.[i] }));
   for (const { at, to, ...board } of BOARDS) {
     const [[x, z]] = readMapLine(at);
     set('nameBoard', x, z, Math.atan2(-(to[0] - x), to[1] - z), board);
@@ -280,8 +287,11 @@ export function buildYards(faces, groundAt) {
       [nx, nz] = [-Math.sin(angle), Math.cos(angle)];
     set('speedHump', x, z, angle, { wide: 5.7, slope: (groundAt(x + nx, z + nz) - groundAt(x - nx, z - nz)) / 2 });
   }
-  for (const { x, y, z, yaw, flats } of STAIR_DOORS)
-    buildFitting(faces, { kind: 'stairDoor', flats, x, y, z, ax: Math.cos(yaw), az: -Math.sin(yaw), pick: (++count * 0.618) % 1 });
+  for (const { x, y, z, yaw, flats } of STAIR_DOORS) {
+    const [ax, az] = [Math.cos(yaw), -Math.sin(yaw)],
+      lowest = Math.min(...[-1.2, 0, 1.2].flatMap(u => [0, 0.5, 1.05].map(out => groundAt(x + ax * u - az * out, z + az * u + ax * out))));
+    buildFitting(faces, { kind: 'stairDoor', flats, x, y, z, ax, az, down: Math.max(0.4, y - lowest + 0.1), pick: (++count * 0.618) % 1 });
+  }
   return { solids };
 }
 

@@ -1181,20 +1181,19 @@ rows[0]; // { thing, x, z, yaw, words, wide, deep }: its back to the wall
 
 ## Bicycles, stands, carts and cabinets that stand on a slope without a foot in the air
 
-`feetOnGround` of `geometry/towns/feet-on-ground.js` ([Groups and places](place.md)). Things of a street on ground that slopes: a row of bicycles, a stand, a cart keep each foot on the ground under it, and what has a floor or a door of its own (a cabinet, a machine) stands level with its plinth drawn down to the ground on the low side. Worker-safe.
+`standFitting` of `geometry/towns/feet-on-ground.js` ([Groups and places](place.md)). Things of a street on ground that slopes: a row of bicycles, a stand, a cart keep each foot on the ground under it, and what has a floor or a door of its own (a cabinet, a machine) stands level with its plinth drawn down to the ground on the low side; what rolls (a container) stands on a level slab of concrete (`slab: true` in its row: also where the ground is level). Whoever sets a thing out of doors sets it with `standFitting`. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { feetOnGround } from 'roamwright/geometry/towns/feet-on-ground.js';
-import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 
 const faces = new CityFaces(),
-  row = { kind: 'bicycles', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, count: 4, parked: 1 };
-buildFitting(faces, row);
-feetOnGround(faces, 0, row, { heightAt: x => x * 0.06 }); // each wheel is on the slope now
+  heightAt = x => x * 0.06;
+standFitting(faces, { kind: 'bicycles', x: 0, z: 0, ax: 1, az: 0, pick: 0.4, count: 4, parked: 1 }, { heightAt }); // each wheel is on the slope
+standFitting(faces, { kind: 'container', x: 6, z: 0, ax: 1, az: 0, pick: 0.4 }, { heightAt }); // it does not roll away
 ```
 
-**Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js).
+**Gives back:** The row with its `y`. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/green/things.js](../../examples/bilkent/green/things.js).
 
 ## Bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street
 

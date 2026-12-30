@@ -634,6 +634,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a chair of wire net or pierced steel, hundreds of light seats in the rows of a stand, a garden chair](geometry-props-m-r.md#a-chair-of-wire-net-or-pierced-steel-hundreds-of-light-seats-in-the-rows-of-a-stand-a-garden-chair): `netChair`
 - [a chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top](geometry-props-s-z.md#a-chair-a-stool-or-a-table-of-bent-steel-tube-with-a-moulded-shell-an-arm-to-write-on-or-a-coated-top): `tubeFrame`
 - [a change of the picture that nobody sees happen](rendering-picture.md#a-change-of-the-picture-that-nobody-sees-happen): `createUnseenMoment`
+- [a check that nothing on a slope hangs in the air and that every road sign stands by a road](geometry-towns-s-z.md#a-check-that-nothing-on-a-slope-hangs-in-the-air-and-that-every-road-sign-stands-by-a-road): `thingsInAir`
 - [a check that the highest quality level holds nothing back](runtime-device.md#a-check-that-the-highest-quality-level-holds-nothing-back): `levelFaults`
 - [a checkout with a conveyor belt, a shopping trolley, baskets, the gate of a supermarket](geometry-props-a-f.md#a-checkout-with-a-conveyor-belt-a-shopping-trolley-baskets-the-gate-of-a-supermarket): `beltCounter`
 - [a chilled cabinet, a refrigerator with glass doors or a freezer chest for a shop](geometry-props-a-f.md#a-chilled-cabinet-a-refrigerator-with-glass-doors-or-a-freezer-chest-for-a-shop): `coolWall`
@@ -2292,7 +2293,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [bees, hornets or bats that hover and dart about a place](rendering-animals.md#bees-hornets-or-bats-that-hover-and-dart-about-a-place): `createInsectSwarm`
 - [benches with bins, alternating lamps, clipped hedges and a guarded gate along a street](geometry-towns-s-z.md#benches-with-bins-alternating-lamps-clipped-hedges-and-a-guarded-gate-along-a-street): `staggeredFittings`
 - [benches, jars and barrels before the houses of an old street, the doors left free](geometry-towns-a-f.md#benches-jars-and-barrels-before-the-houses-of-an-old-street-the-doors-left-free): `planBeforeDoors`
-- [bicycles, stands, carts and cabinets that stand on a slope without a foot in the air](geometry-towns-a-f.md#bicycles-stands-carts-and-cabinets-that-stand-on-a-slope-without-a-foot-in-the-air): `feetOnGround`
+- [bicycles, stands, carts and cabinets that stand on a slope without a foot in the air](geometry-towns-a-f.md#bicycles-stands-carts-and-cabinets-that-stand-on-a-slope-without-a-foot-in-the-air): `standFitting`
 - [birds over a harbour or a field](rendering-animals.md#birds-over-a-harbour-or-a-field): `createBirdFlock`
 - [blocks of a town that appear without a hitch, their shaders built behind the loading screen](rendering-loading.md#blocks-of-a-town-that-appear-without-a-hitch-their-shaders-built-behind-the-loading-screen): `createPackedMaterialWarmer`
 - [boats that put out from their berths, sail a lake or a bay, and come home](motion-ships.md#boats-that-put-out-from-their-berths-sail-a-lake-or-a-bay-and-come-home): `openWaterCourse`
@@ -2920,7 +2921,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
 - [geometry/towns, a-f](geometry-towns-a-f.md): 116 components, 26 other modules
-- [geometry/towns, s-z](geometry-towns-s-z.md): 96 components, 12 other modules
+- [geometry/towns, s-z](geometry-towns-s-z.md): 97 components, 12 other modules
 - [geometry/towns, g-l](geometry-towns-g-l.md): 53 components, 14 other modules
 - [geometry/towns, m-r](geometry-towns-m-r.md): 74 components, 2 other modules
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules

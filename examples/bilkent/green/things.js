@@ -3,7 +3,7 @@
  * @module
  */
 import { C } from 'roamwright/geometry/builder/primitives.js';
-import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { APPROACH, CUBES, LAWNS_THERE, PLACE, PLAZA, RED_HEDGE, SEATS, SUNK, TABLES, TILT } from './layout.js';
 import { greenTrees } from './planting.js';
@@ -47,7 +47,7 @@ const LIDS = '20.4,-77.6 46.6,-76 86.2,-68.4 110.4,-70 88.6,-206 80.4,-179.4 95.
 const pickOf = i => (i * 0.618) % 1;
 const wrap = turn => ({ ax: Math.cos(turn), az: Math.sin(turn) });
 
-/** Everything that stands there as `buildFitting` takes it, but for its height. */
+/** Everything that stands there as `standFitting` takes it. */
 const STANDING = [
   ...SUNK.flatMap(({ benches }) =>
     benches.map(([x, z, long]) => ({ ...stone, x, z, long, wide: 0.55, low: 0.44, high: 0.44, ...wrap(TILT) })),
@@ -128,10 +128,8 @@ export function greenStrewn() {
  * @returns {object[]} The lamps, as `lightStreets` takes them.
  */
 export function buildGreenThings(faces, groundAt) {
-  // what is flat lies as the paving falls
-  const fallsAt = ({ x, z, ax, az }) => [[ax, az], [-az, ax]].map(([dx, dz]) => groundAt(x + dx / 2, z + dz / 2) - groundAt(x - dx / 2, z - dz / 2)); // prettier-ignore
-  STANDING.forEach(({ isCube, isFlat, ...thing }, i) =>
-    buildFitting(faces, { pick: pickOf(i), ...thing, y: groundAt(thing.x, thing.z), ...(isFlat && { falls: fallsAt(thing) }) }),
+  STANDING.forEach(({ isCube: _cube, isFlat: _flat, ...thing }, i) =>
+    standFitting(faces, { pick: pickOf(i), ...thing }, { heightAt: groundAt }),
   );
   return STANDING.filter(({ kind }) => kind === 'globe' || kind === 'bandLamp').map(({ kind, x, z }) => ({
     kind: kind === 'globe' ? 'lantern' : kind,
