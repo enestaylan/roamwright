@@ -108,8 +108,9 @@ const keyOf = (i, j) => i * 8192 + j;
  *   sides must fall on the lines of this ground's own squares.
  * @param {number} [options.skirt=0] How far a hem hangs down from its border, metres, and from the seam round what is laid elsewhere, to close it whichever of the two grounds stands higher there.
  * @param {number} [options.tile=48] The side of what is given at once, metres.
- * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, areaAt: Function, laidAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[], edgesOf: Function }} `heightAt(x, z)` is where one stands, on a step and
+ * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, edgesAhead: (x: number, z: number) => boolean, areaAt: Function, laidAt: Function, tiles: Function, boxes: Function, buildBox: Function, flights: object[], solids: object[], edgesOf: Function }} `heightAt(x, z)` is where one stands, on a step and
  *   a rim too. `growsAt(x, z, spread = 0)` asks whether a tuft centred on grass clears paving and raised and flush edging by its spread in metres.
+ *   `edgesAhead(x, z)` lays one stretch of the edges near a place, which else are laid all together when a height there is first asked for, and says whether there was one left.
  *   `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `laidAt` includes the base and omits the stones of an edge; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the
  *   flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
  */
@@ -367,6 +368,14 @@ export function layGround({
     seen.add(key);
     for (const part of parts.get(key) ?? []) if (!part.isLaid) layStones(part);
   }
+  /** Lays one stretch of the edges near a place that nobody has asked about yet; false when all of them lie. */
+  function edgesAhead(x, z) {
+    const key = keyOf(tileX(x), tileZ(z)),
+      part = seen.has(key) ? null : parts.get(key)?.find(({ isLaid }) => !isLaid);
+    if (part) layStones(part);
+    else seen.add(key);
+    return !!part;
+  }
   function layStones(part) {
     part.isLaid = true;
     const { edge } = part,
@@ -531,6 +540,7 @@ export function layGround({
     bareAt: (x, z) => heightOf(areaAt(x, z), x, z),
     areaAt,
     growsAt,
+    edgesAhead,
     laidAt: (x, z) => (rimAt(x, z) || beds.at(x, z) ? null : (areaAt(x, z) ?? base)),
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,

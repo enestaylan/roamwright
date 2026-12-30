@@ -166,7 +166,7 @@ function roundOf(
  * @param {{ size?: number, rect?: object, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number, cover?: object }} [o.round] The country round it, `size` metres across or in a `rect` as the land itself, `cover` how its own grass is worn or coloured, `ways` the
  *   areas of its roads (`line`, `width`) and of its yards and courts (`points`), which are laid in squares of `fine` metres, as finely as the land itself unless given; not drawn (`isDrawn: false`)
  *   where something else lies on it, as a city to the horizon does. Its roads that lie wholly farther than `later` metres from the origin are laid finely when somebody comes near (`tiles` past the `first`), and until then plainly (`buildPlain`).
- * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, areaAt: Function, laidAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
+ * @returns {{ heightAt: Function, bareAt: Function, surfaceAt: Function, growsAt: Function, edgesAhead: (x: number, z: number) => boolean, areaAt: Function, laidAt: Function, worked: Function, solids: object[], pools: object[], half: number, whole: number, tiles: object[],
  *   first: number, buildTile: (index: number) => import('../builder/city-surface.js').CityFaces,
  *   buildPlain: (index: number) => import('../builder/city-surface.js').CityFaces, letGoPlain: () => void }} `growsAt(x, z, spread)` checks grass clearance as in `layGround`;
  *   `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and
@@ -253,6 +253,7 @@ export function layCountry({
       bareAt: from('bareAt'),
       surfaceAt: from('surfaceAt'),
       growsAt: from('growsAt'),
+      edgesAhead: from('edgesAhead'),
       areaAt: from('areaAt'),
       laidAt: from('laidAt'),
       worked,

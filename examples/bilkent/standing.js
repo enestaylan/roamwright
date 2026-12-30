@@ -68,7 +68,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
     isOpen = (x, z) => isOutside(x, z) && isSoft(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
     crossed = crossings(),
     placed = [...known, ...EXTRA_BLOCKS],
-    byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen, surfaceAt }),
+    byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen, surfaceAt, heightAt: groundAt }),
     furnished = [...byWays, ...EXTRA_ROWS],
     clear = [
       ...[...furnished, ...placed].map(({ x, z }) => ({ x, z, r: 2 })),

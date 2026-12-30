@@ -3,6 +3,7 @@
  * each road's class, then the places that street view shows.
  * @module
  */
+import { groundBearing } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { furnishWays } from 'roamwright/geometry/towns/furnished-ways.js';
 import { besideWay } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -42,10 +43,14 @@ const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN |
  * @param {object[]} o.crossings Where people cross the roads.
  * @param {(x: number, z: number) => boolean} o.isFree Whether a thing may stand there: on grass or earth, outside every house.
  * @param {(x: number, z: number) => string} o.surfaceAt The laid surface, including ramps beside parking bays.
+ * @param {((x: number, z: number) => number) | null} [o.heightAt] The ground's height, metres: nothing then stands over the edge of a terrace.
  * @returns {object[]} Rows for `buildInSquares`.
  */
-export function furniture({ standing, crossings, isFree, surfaceAt }) {
+export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = null }) {
   const { isOnRoad } = roadSheet(),
+    bearing = heightAt ? groundBearing({ heightAt }) : row => row,
+    isGround = (x, z) => !isOnRoad(x, z) && isFree(x, z),
+    onGround = rows => rows.map(row => bearing(row, isGround)).filter(Boolean),
     lots = LOT_LAMPS.filter(({ x, z }) => !isSwept(surfaceAt(x, z))).map(({ x, z, way: [wx, wz] }) => ({
       ...LOT_LAMP,
       x,
@@ -60,14 +65,14 @@ export function furniture({ standing, crossings, isFree, surfaceAt }) {
     known = campusSigns({ isFree, isOnRoad, crossings }),
     // The short stop by the lawn has a paved base and a twin-arm mast to its right.
     mast = { ...LOT_LAMP, x: 201.6, z: 145.2, ax: MESCIT.ax, az: MESCIT.az, up: 9.6 },
-    placed = [...lots, ...stops, MESCIT, mast, ...known, ...STREET_THINGS, ...COURT_FITTINGS, ...TERRACE_FITTINGS],
+    placed = onGround([...lots, ...stops, MESCIT, mast, ...known, ...STREET_THINGS, ...COURT_FITTINGS, ...TERRACE_FITTINGS]),
     // The adjoining road can put a mast in the same island. Its staked trees stand before any more furniture.
     occupied = [...standing, ...placed, ...SAPLINGS],
     clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...[...stops, MESCIT].map(({ x, z }) => ({ x, z, r: 5 }))],
     roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
     byRoads = furnishWays({
       ways: roads.map(road => ({ ...road, things: BY_ROADS[classOf(road)] })),
-      ...{ isOnRoad, isFree, clear, standing: occupied, seed: 31 },
+      ...{ isOnRoad, isFree, clear, heightAt, standing: occupied, seed: 31 },
     }),
     // the broad roads have their masts in the island; where there is none they stand behind the pavement
     byKerb = furnishWays({
@@ -75,12 +80,14 @@ export function furniture({ standing, crossings, isFree, surfaceAt }) {
         .filter(road => BY_ROADS[classOf(road)].some(({ side }) => side === 'median'))
         .map(road => ({ ...road, things: MASTS_AT_KERB })),
       clear: [...clear, ...byRoads.filter(({ kind }) => kind === 'roadLamp').map(({ x, z }) => ({ x, z, r: 22 }))],
-      ...{ isOnRoad, isFree, standing: [...occupied, ...byRoads], seed: 32 },
+      ...{ isOnRoad, isFree, heightAt, standing: [...occupied, ...byRoads], seed: 32 },
     });
   const masts = [...byRoads, ...byKerb].filter(({ kind }) => kind === 'roadLamp'),
-    globes = STAFF_LAMPS.filter(([x, z]) => !masts.some(mast => Math.hypot(mast.x - x, mast.z - z) < LIT)).map(([x, z, ax, az]) => ({
-      ...{ kind: 'globe', colour: 0x5d6563, up: 4.4, x, z, ax, az, pick: 0.5 },
-    })),
+    globes = onGround(
+      STAFF_LAMPS.filter(([x, z]) => !masts.some(mast => Math.hypot(mast.x - x, mast.z - z) < LIT)).map(([x, z, ax, az]) => ({
+        ...{ kind: 'globe', colour: 0x5d6563, up: 4.4, x, z, ax, az, pick: 0.5 },
+      })),
+    ),
     ways = WALKS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) }))
       .filter(({ line, width }) => width >= 1.6 && isNear(line) && !line.every(point => insidePolygon(PRECINCT, ...point)))
       .map(way => ({ ...way, things: BY_WALKS[walkClass(way.line[way.line.length >> 1])] }));
@@ -90,8 +97,8 @@ export function furniture({ standing, crossings, isFree, surfaceAt }) {
     ...byKerb,
     ...globes,
     ...furnishWays({
-      ...{ ways, clear, seed: 57 },
-      isFree: (x, z) => !isOnRoad(x, z) && isFree(x, z),
+      ...{ ways, clear, heightAt, seed: 57 },
+      isFree: isGround,
       standing: [...occupied, ...byRoads, ...byKerb, ...globes],
     }),
   ];

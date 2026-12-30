@@ -32,6 +32,7 @@ import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { createBasinWater } from '../water/basin-water.js';
 import { createSimpleWater } from '../water/water-simple.js';
+import { createEdgesAhead } from './edges-ahead.js';
 import { createLandNearby } from './land-nearby.js';
 
 const BOUND = 0.445; // of the side: how far from the middle one gets
@@ -162,6 +163,7 @@ export async function createLaidLand({
   const clock = { value: 0 },
     water = createBasinWater({ ...look, parent: mesh, basins: pools, time: clock });
   parent.add(mesh);
+  const edges = createEdgesAhead(laid);
   const grass = turf && (cover ?? createLaidCover({ laidAt: laid.laidAt, turf, seed }));
   return {
     ...{ mesh, water, pools, uniforms, roads, seaLevel },
@@ -183,7 +185,10 @@ export async function createLaidLand({
     // the hour and the weather, where the world has a sky
     update(elapsed, air, eye, seconds = 0) {
       clock.value = elapsed;
-      if (eye) nearby?.follow(seconds, eye);
+      if (eye) {
+        nearby?.follow(seconds, eye);
+        edges.follow(seconds, eye);
+      }
       waves?.update(elapsed);
       if (!air) return;
       uniforms.uNight.value = 1 - Math.min(1, Math.max(0, air.day));
