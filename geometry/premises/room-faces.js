@@ -569,14 +569,18 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   for (const rail of railsOfStairs(building)) if (rail.cell === cell.id) buildStairRail(faces, rail, { panes });
   const isHere = id => rooms[id]?.cell === cell.id,
     rails = railsOf(building),
+    look = building.style.rail,
+    court = look.courtColour == null ? null : { ...look, colour: look.courtColour },
+    overCourt = ({ before }) => court && rooms[before]?.isSky,
     // The street and open courts have no room faces. The gallery carries both faces of its parapet there.
     isWhole = ({ before }) => before == null || rooms[before]?.isSky || isHere(before);
-  for (const [some, seen] of [
-    [rails.filter(rail => isHere(rail.room) && isWhole(rail)), { panes }],
+  for (const [some, seen, finish = look] of [
+    [rails.filter(rail => isHere(rail.room) && isWhole(rail) && !overCourt(rail)), { panes }],
+    [court ? rails.filter(rail => isHere(rail.room) && overCourt(rail)) : [], { panes }, court],
     [rails.filter(rail => isHere(rail.room) && !isWhole(rail)), { front: false, panes }],
     // the closed side of a balcony is lit by what it hangs in
-    [building.style.rail.filled ? rails.filter(rail => !isHere(rail.room) && isHere(rail.before)) : [], { back: false }],
+    [look.filled ? rails.filter(rail => !isHere(rail.room) && isHere(rail.before)) : [], { back: false }],
   ])
-    for (const each of joinRails(some)) buildRail(faces, each, building.style.rail, seen);
+    for (const each of joinRails(some)) buildRail(faces, each, finish, seen);
   return { faces, panes, windows, lamps, occluders, bounds: box, floors };
 }

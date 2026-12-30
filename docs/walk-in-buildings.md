@@ -485,7 +485,7 @@ const rack = {
 
 Each unit takes its own `color`. A patch cord joins two numbered sockets and hangs by a given drop in metres. A fourth value gives its colour. Count from zero along the top row then the lower one. Each row holds one socket per 23 mm of clear width, with a minimum of four. Leave space below and in front for the loops.
 
-A gallery can have a metal hand and twin posts. Use `style: { rail: { glass: true, paired: true, tube: true } }` on the building. Omit `glass` for horizontal bars. Omit `tube` for a wood hand.
+A gallery can have a metal hand and twin posts. Use `style: { rail: { glass: true, paired: true, tube: true } }` on the building. Omit `glass` for horizontal bars. Omit `tube` for a wood hand. To paint rails over an open court separately, use `style: { rail: { filled: true, colour: 0xb99c79, courtColour: 0xbacbd6 } }`. Both sides of the court parapet take that colour. Indoor rails keep `colour`.
 
 On the room facing a drop, `wall: { fascia: { every: 3, square: 0.46, vents: true } }` trims the exposed edge of the floor below the rail. It trims the face of a lower ceiling across an open side too. Use `ceiling: { high: 3.5 }` in the room behind it. The solid part of a lowered flat ceiling stops flight at that height. `ceilingOver(building, room)` in `geometry/premises/building-solids.js` gives its pieces before the walls take their thickness. Wells and lights remain open. For the edging alone see `trimFascia` in `geometry/premises/gallery-trim.js`.
 

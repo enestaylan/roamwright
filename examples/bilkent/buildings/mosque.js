@@ -87,7 +87,7 @@ export default {
     ceiling: { surface: 'paint', colour: 0xe8e2d4 },
     lamps: { every: 4.2, colour: 0xffe0b0, power: 0.55 },
     door: { color: 0x6b4526 },
-    rail: { high: 1, colour: 0xd1dce6, hand: 0xb4b7b6, filled: true },
+    rail: { high: 1, colour: 0xd1dce6, courtColour: 0xb8cfe4, hand: 0xb4b7b6, filled: true },
     dressing: null,
   },
   storeys: [
@@ -294,7 +294,7 @@ export default {
               braced: true,
               broad: 0.15,
               colour: 0x514f50,
-              glass: 0x3b5268,
+              glass: 0x3b4e61,
               glow: 0.08,
               panes: [
                 [0x4c81b1, 0x0f2377, 0x132a80, 0x4c81b1],
@@ -392,13 +392,13 @@ export const around = {
       at: [17.6, -14.95],
       wide: 3.3,
       cut: 0.16,
-      wall: { ...STONE, colour: 0xd2dbe5 },
+      wall: { ...STONE, colour: 0xd0d8dd },
       stages: [
         { to: 13.5, wide: 3.1, step: 0.25, slots: [{ from: 4.5, to: 11.5, wide: 0.24 }, { from: 11.5, to: 12.6, wide: 0.7 }] }, // prettier-ignore
         { to: 35, wide: 1.95, slots: [{ from: 23, to: 31.6, wide: 0.25, sunk: 0.18, glow: 0.92 }, { from: 31.6, to: 32.4, wide: 0.64, sunk: 0.18, glow: 0.92 }] }, // prettier-ignore
       ],
       balconies: [{ up: 15.4, wide: 1.3, out: 0.75 }],
-      cap: { high: 4.5, tip: 0.53, out: 0, colour: 0x525248, ends: 'crescent' },
+      cap: { high: 4.5, tip: 0.53, out: 0, colour: 0x484c45, ends: 'crescent' },
     },
   ],
   eaves: [
