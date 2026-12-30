@@ -5,7 +5,7 @@
  */
 import { stopsAtKerbs } from 'roamwright/geometry/ground/beside-roads.js';
 import { nearestOnWays } from 'roamwright/geometry/towns/way-places.js';
-import { dressKerbs } from 'roamwright/geometry/ground/kerb-side.js';
+import { dressKerbs, stretchesAlike } from 'roamwright/geometry/ground/kerb-side.js';
 import { markSeed, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { hatchedCorner, roadHump } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -130,6 +130,48 @@ const through = ROUND_ROADS.filter(road => !road.isLane),
   },
   houseAt = createOutlineField(HOUSES.map(({ line }) => readMapLine(line)));
 
+// Along the lodging roads the concrete is cast in broad panels, with a narrow stone at the lawn (north/35, 64, 121).
+const panel = {
+    surface: 'flags',
+    seed: 4,
+    colour: 0xdad8cc,
+    wear: 0.35,
+    group: 'paving',
+    width: 1.55,
+    edge: { width: 0.1, surface: 'granite', colour: 0xd4cbb9 },
+  },
+  marketPanel = { ...panel, colour: 0xcfcbbe },
+  terrace = { ...WALKS.dark, edge: { width: 0.09, colour: YELLOW } };
+
+// Keep the road intact for driving and paint. Only the finishes beside it change at the car park and the fork in the pines.
+function northernWalks(road) {
+  const { name, line, width } = road;
+  if (name === '1610. Sokak' && road.isOneWay) return [];
+  if (name === '1609. Sokak' && (line[0][0] < 80 || line[0][1] > -250)) return [];
+  if (!['1598. Cadde', '1609. Sokak', '1610. Sokak'].includes(name)) return [];
+
+  const kind = classOf(road),
+    base = gritty[kind],
+    walk = name === '1598. Cadde' ? marketPanel : panel,
+    both = { left: { ...base.left, walk }, right: { ...base.right, walk } },
+    left = { ...both, right: { ...base.right, walk: null } },
+    right = { ...both, left: { ...base.left, walk: null } },
+    park = { ...both, right: { ...base.right, walk: terrace } };
+  return stretchesAlike(line, (x, z) => {
+    if (name === '1598. Cadde') return x < 198 ? left : both; // past the shed to the market (north/48, 83, 23)
+    if (name === '1609. Sokak') return kind === 'grove' ? left : both; // north/53, 121
+    if (z > -493.5) return right; // pine wood south of the fork (north/65)
+    return z < -655 && x < 105 ? park : both; // north/74, 78
+  }).map(({ line, kind }) => ({ line, width, sides: kind }));
+}
+
+/** The same side of the same road for the paving and for people on foot. */
+export const NORTHERN_WALKS = new Map();
+for (const road of through) {
+  const parts = northernWalks(road);
+  if (parts.length) NORTHERN_WALKS.set(road, parts);
+}
+
 const STEEP = 0.24; // of the ground across a pavement, past which there is none
 let dressed = null;
 /**
@@ -142,8 +184,8 @@ export const kerbSides = heightAt =>
   (dressed ??= dressKerbs({
     ...{
       kerbs: roadSheet().kerbs.filter(line => !hasPaintedRing(line) && !isReservation(line)),
-      roads: through,
-      lookOf,
+      roads: through.flatMap(road => NORTHERN_WALKS.get(road) ?? [road]),
+      lookOf: (road, side) => (road.sides ? road.sides[side > 0 ? 'right' : 'left'] : lookOf(road, side)),
       rise: -KERB,
       island: PAVERS,
     },
