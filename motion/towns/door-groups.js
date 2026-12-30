@@ -54,7 +54,7 @@ function inWay({ x, z, nx, nz, width = 2.4 }, spot, far) {
 
 /**
  * @param {object} o
- * @param {{x:number,z:number,nx:number,nz:number,y?:number,width?:number,groups?:number,hours?:number | number[][],wears?:(string | string[])[]}[]} o.doors Outer doors (`doorsOut`), with the number of groups at the busiest hour (three) and their own hours if given.
+ * @param {{x:number,z:number,nx:number,nz:number,y?:number,width?:number,groups?:number,hours?:number | number[][],wears?:(string | string[])[]}[]} o.doors Outer doors (`doorsOut`), with the number of groups at the busiest hour (three) and their own hours and group outfits (`wears` of `createPlacePeople`) if given.
  * @param {(x:number,z:number)=>number} o.heightAt Ground and steps, metres.
  * @param {(x:number,z:number)=>boolean} [o.isFree] Where one may walk and stand.
  * @param {(x:number,z:number)=>boolean} [o.canStay] Where one may stop, for instance to keep off a road.

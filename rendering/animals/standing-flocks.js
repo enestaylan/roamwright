@@ -26,7 +26,7 @@ const perchesOf = ({ x, z, count, reach }, heightAt, random) =>
       at = { x: x + Math.cos(turn) * far, z: z + Math.sin(turn) * far };
     return { ...at, y: heightAt(at.x, at.z), yaw: random() * 2 * Math.PI, ground: true };
   });
-// And on what stands there, where nothing is pecked.
+// And on what stands there, where they seldom peck.
 const topsOf = (on, heightAt, random) => on.map(([x, z, up]) => ({ x, z, y: heightAt(x, z) + up, yaw: random() * 2 * Math.PI }));
 
 /**
