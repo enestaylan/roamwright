@@ -28,7 +28,7 @@ kit.update(dt, daylight); // the sky's light now, as `updateRoomLight` takes it
 building.update(dt, { camera, bodies: [visitor] });
 ```
 
-**Gives back:** `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, whose `y` a lift raises, as it does that of all who stand in it, and whose look the camera's is; `soon` tells where the eye will be in a moment (`createForesight`), and what one is making for is built before they are there; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, those whose walls had to be built in the frame that showed them, and whether the eye is in one of them. **Ends:** `dispose()`.
+**Gives back:** `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, whose `y` a lift raises, as it does that of all who stand in it, and whose look the camera's is, and as `lightDir` where the sun or moon stands, a unit; `soon` tells where the eye will be in a moment (`createForesight`), and what one is making for is built before they are there; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, those whose walls had to be built in the frame that showed them, and whether the eye is in one of them. **Ends:** `dispose()`.
 
 **Made of:**
 
@@ -84,3 +84,18 @@ kit.update(dt, daylight); // once a frame: the sky's light now, as `updateRoomLi
 ```
 
 **Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes; `lampLight` the colour of the rooms' lamps, as bright as they burn now. `turns`, `furnisher` and `bakeWorker` are for who builds rooms with it. **Ends:** `dispose()`.
+
+## The sun's shadows in a hall of many things without drawing every one of them
+
+`isLitBy` of `rendering/premises/sunlit-things.js` ([Groups and places](place.md)). Which things of a room throw a shadow now: those the sun, or the moon, can reach by a window, an open side, a door or a roof light. All others stand in the shade of the house itself, and drawing them once more into the sun's shadow changes nothing one sees: in a hall of a hundred tables they were half of what a frame cost.
+
+```js
+import * as THREE from 'three';
+import { isLitBy } from 'roamwright/rendering/premises/sunlit-things.js';
+
+const table = new THREE.Box3(new THREE.Vector3(-0.5, 0, 1), new THREE.Vector3(0.5, 0.8, 2)),
+  opening = { x: 0, y: 1.5, z: 0, w: 1.2, h: 1.4, nx: 0, nz: 1 };
+isLitBy(opening, table, { x: 0, y: 0.6, z: -0.8 }); // true: its shadow is worth drawing
+```
+
+**Gives back:** Whether light that comes in by the opening may fall on something of the box: never false where it does.
