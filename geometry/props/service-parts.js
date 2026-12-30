@@ -1,11 +1,14 @@
 /**
  * The small services of a house of today, under its ceilings and along its walls: what warns of smoke, watches or carries the network, grilles for the
- * air, the duct that wires run in, the unit that cools a room, and the bin by the door.
+ * air, the steel truss that carries the lights, the duct that wires run in, the unit that cools a room, and the bin by the door.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { airGrille, airUnit, ceilingHead, wasteBin, wireDuct } from 'roamwright/geometry/props/service-parts.js';
+ * import { airGrille, airUnit, ceilingHead, ceilingTruss, wasteBin, wireDuct } from 'roamwright/geometry/props/service-parts.js';
  *
+ * ceilingTruss(new GeometryBuilder()); // a lighting bar
+ * ceilingTruss(new GeometryBuilder(), { long: 22, wide: 1.2, bays: 14, color: 0x918a78 }); // a hall
+ * ceilingTruss(new GeometryBuilder(), { long: 3, wide: 0.16, bays: 12, of: 'wood', color: 0x976440 }); // a model bridge
  * ceilingHead(new GeometryBuilder(), {}); // it warns of smoke
  * ceilingHead(new GeometryBuilder(), { wide: 0.14, drop: 0.05, dome: 0.045, eye: 0x101214 }); // a camera
  * airGrille(new GeometryBuilder(), { wide: 0.6, deep: 0.6, make: 'rings' });
@@ -15,13 +18,14 @@
  * ```
  *
  * @level part
- * @need a smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin
+ * @need a ceiling truss, a smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin
  * @module
  */
 import { Matrix4 } from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
+import { lattice } from '../vehicles/part-stuffs.js';
 import { BEHIND, OVER, standAt, within } from './craft.js';
 import { writeSheet } from './shared-corners.js';
 import { metalBench } from './sheet-metal.js';
@@ -37,6 +41,38 @@ const WHITE = 0xeeeeea,
   AHEAD = new Matrix4().makeRotationX(Math.PI / 2);
 const hung = (x, y, z) => FLIPPED.clone().setPosition(x, y, z),
   ahead = (x, y, z) => AHEAD.clone().setPosition(x, y, z);
+
+/**
+ * A square steel truss spanning x, hung by the middle of its top. Its four chords run the full length. The number of braced bays follows
+ * the span unless specified. Joints: `ends` at the centres of its end faces and `under` for a strip of lights.
+ */
+export const ceilingTruss = definePart(
+  'ceilingTruss',
+  {
+    long: [6, 0.3, 120, 'm'],
+    wide: [0.4, 0.05, 4, 'm'], // overall depth and breadth
+    bays: [null, 1, 240],
+    of: ['iron'],
+    color: [0x989b9c],
+  },
+  (into, own) => {
+    const { long, wide, bays, of, color, detail } = own,
+      thick = wide * 0.08,
+      ends = [-1, 1].map(side => [(side * long) / 2, -wide / 2, 0]);
+    within(into, of, own, builder =>
+      lattice(
+        builder,
+        ends,
+        { wide: wide - thick, thick, inset: thick / 2, bays: bays === null ? null : Math.round(bays), detail },
+        C(color),
+      ),
+    );
+    return {
+      ends: ends.map(point => standAt(own, point, wide, wide)),
+      under: standAt(own, [0, -wide, 0], long, wide),
+    };
+  },
+);
 
 /** A round head under a ceiling: a base, a head that hangs out of it and what is set in it, a slotted cage or a dome. Its joint is on the ceiling. Joint: `foot`, its lowest place. */
 export const ceilingHead = definePart(

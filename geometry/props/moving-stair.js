@@ -1,6 +1,6 @@
 /**
  * Moving stairs: lanes of grooved steps side by side that rise out of a comb plate and flatten again before the next, each between two balustrades of glass or
- * of sheet metal with a black handrail that goes round their ends, on a clad girder. They stand still as they are built.
+ * of sheet metal with a black handrail that goes round their ends, on a clad girder; with `belt`, the moving walk on which trolleys go up. They stand still as they are built.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
@@ -8,11 +8,12 @@
  *
  * const told = { high: 4.5, long: 7.8, lanes: 2 };
  * movingStair(new GeometryBuilder(), told);
+ * movingStair(new GeometryBuilder(), { high: 3.4, long: 13, belt: 1, wide: 1 }); // a sloped moving walk
  * stepsOfMovingStair(told); // how many steps lie between the two floors
  * ```
  *
  * @level part
- * @need an escalator from one floor to the next in a shopping centre, a station or an airport
+ * @need an escalator or a sloped moving walk from one floor to the next in a shopping centre, a station or an airport
  * @module
  */
 import { definePart } from '../builder/assemble.js';
@@ -39,6 +40,7 @@ const TAKES = {
   waist: [0.85, 0.2, 2, 'm'], // of its girder, under the steps
   plate: [0.9, 0.3, 3, 'm'], // of the floor's plate before the comb
   filled: [0, 0, 1], // 1 where its balustrades are of sheet metal, not of glass
+  belt: [0, 0, 1], // 1 for a moving walk: a ribbed belt that climbs without a step, for trolleys
   lit: [0, 0, 1], // 1 with a line of light along the foot of its balustrades
   step: [0x54575a],
   stripe: [0xd9b13b],
@@ -67,7 +69,7 @@ const bentUp = (z, ease) => (z <= -ease ? 0 : z >= ease ? z : (z + ease) ** 2 / 
  * last, each with its front the way one goes up.
  */
 export const movingStair = definePart('movingStair', TAKES, (into, own) => {
-  const { high, long, wide, lanes, side, rail, waist, plate, filled, lit, detail } = own,
+  const { high, long, wide, lanes, side, rail, waist, plate, filled, belt, lit, detail } = own,
     steps = stepsOfMovingStair(own),
     tread = long / steps,
     ease = tread * 1.5,
@@ -120,9 +122,20 @@ export const movingStair = definePart('movingStair', TAKES, (into, own) => {
     );
 
   const ribs = [18, 6, 1][detail];
+  // the grooves of a belt run the way it climbs
+  const layBelt = (put, left, right) => {
+    for (let k = 0; k < ribs; k++) {
+      const [a, b] = [left + (wide * k) / ribs, left + (wide * (k + 1)) / ribs];
+      for (let i = 1; i < bends.length; i++) {
+        const [near, far] = [Math.max(begins, bends[i - 1]), Math.min(ends, bends[i])];
+        if (far > near) put([[a, climb(near), near], [b, climb(near), near], [b, climb(far), far], [a, climb(far), far]], [0, 1, 0], ribs > 1 && k % 2 ? 0.7 : 1); // prettier-ignore
+      }
+    }
+  };
   for (const x of middles) {
     const [left, right] = [x - wide / 2, x + wide / 2];
     draw('iron', own.step, put => {
+      if (belt) return layBelt(put, left, right);
       for (let i = -FLAT; i < steps + FLAT; i++) {
         const [near, far, top, low] = [i * tread, (i + 1) * tread, climb((i + 1) * tread), climb(i * tread)];
         for (let k = 0; k < ribs; k++) {
@@ -133,7 +146,7 @@ export const movingStair = definePart('movingStair', TAKES, (into, own) => {
         }
       }
     });
-    if (detail < 2)
+    if (detail < 2 && !belt)
       draw('iron', own.stripe, put => {
         for (let i = -FLAT; i < steps + FLAT; i++) {
           const [near, far, top] = [i * tread, (i + 1) * tread, climb((i + 1) * tread) + 0.003];

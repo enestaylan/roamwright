@@ -225,7 +225,7 @@ export const HOUSES = [
   {
     file: 'food-court',
     name: 'Yemek alanı',
-    y: 15,
+    y: 15.9,
     storeys: [5],
     colour: 0xe3dcc6,
     line: '-88.2,303.7 -89.3,321.5 -83.6,321.8 -85.1,347.8 -90.8,347.4 -91.8,363.9 -50.3,366.4 -49.4,351 -52.4,350.8 -52,345 -49,345.1 -48,328.6 -51.6,328.3 -51.3,322.9 -48.8,323 -47.8,306.1',
@@ -243,8 +243,8 @@ export const HOUSES = [
     file: 'sports-hall',
     name: 'Merkez Spor Salonu',
     y: 10.1,
-    storeys: [4.2, 5.3],
-    colour: 0x86805f,
+    storeys: [4.2, 4.3, 3.7],
+    colour: 0x9f9689,
     line: '-87.2,250.9 -89.5,292.1 -45,294.6 -42.7,253.4',
   },
   {

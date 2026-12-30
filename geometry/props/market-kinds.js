@@ -42,12 +42,25 @@ const words = (on, more) => ({ part: letterRow, on, text: 'A', high: 0.2, fit: 1
 const upright = { wide: null, deep: null, high: null },
   GUARDED = 0.11, // metres a kerb with its bumper stands out of a face
   kerbOn = on => ({ part: footKerb, on, wide: null, out: GUARDED }),
+  // beds that lean, one row over the other, and trolleys pushed into each other, whose joint is under the handle
+  bedsOf = ({ wide = 2.4, deep = 0.62, rows = 2, low = 0.42, step = 0.26, lean = 0.3, sides = 1 }) => {
+    const total = rows * deep * Math.cos(lean) * sides;
+    return { wide, deep: total + 0.05, high: low + (rows - 1) * step + deep * Math.sin(lean) + 0.13 };
+  },
+  trolleysOf = ({ count = 1, every = 0.24, long = 0.92, wide = 0.56, high = 1.02 }) => ({
+    wide: wide + 0.03,
+    deep: (count - 1) * every + long + 0.03,
+    high,
+    back: 0.02,
+  }),
+  HANDLES = 0.05, // and those of its glass doors
+  TOP_OUT = 0.02, // and the top of a counter
   // the room of what stands with its back to a wall and a kerb before it; `kerb: null` leaves that out
   runOf =
     usual =>
-    ({ wide = usual.wide, deep = usual.deep, high = usual.high, kerb }) => ({
+    ({ wide = usual.wide, deep = usual.deep, high = usual.high, doors = 0, kerb }) => ({
       wide,
-      deep: deep + 0.02 + (kerb === null ? 0 : (kerb?.out ?? GUARDED)),
+      deep: deep + 0.02 + (kerb === null ? (doors ? HANDLES : TOP_OUT) : (kerb?.out ?? GUARDED)),
       high,
       back: deep / 2 + 0.02,
     });
@@ -105,6 +118,7 @@ export const MARKET = {
   fruitStand: {
     title: 'Stand of fruit and vegetables',
     stands: [{ side: 'front', does: CHOOSES }],
+    takesRoom: bedsOf,
     usual: { wide: 2.4, rows: 2 },
     recipe: {
       stand: { part: leaningBeds },
@@ -114,6 +128,7 @@ export const MARKET = {
   breadStand: {
     title: 'Stand of bread',
     stands: [{ side: 'front', does: CHOOSES }],
+    takesRoom: bedsOf,
     usual: { wide: 1.8, rows: 3, deep: 0.5, crateColor: 0x8a6238, low: 0.5, step: 0.3, lean: 0.35 },
     recipe: { stand: { part: leaningBeds }, goods: { part: layGoods, on: 'stand.beds', ...FITTED, goods: LOAF, piled: 1 } },
   },
@@ -187,10 +202,15 @@ export const MARKET = {
       goods: { part: shelfGoods, on: 'counter.belt', wide: 0.8, deep: 0.26, high: 0.3, run: 1, goods: ['boxes', 'bottles', 'tins'] },
     },
   },
-  shoppingTrolley: { title: 'Shopping trolley', recipe: { trolley: { part: trolleys } } },
-  trolleyRow: { title: 'Row of trolleys', usual: { count: 8 }, recipe: { trolley: { part: trolleys } } },
+  shoppingTrolley: { title: 'Shopping trolley', takesRoom: trolleysOf, recipe: { trolley: { part: trolleys } } },
+  trolleyRow: { title: 'Row of trolleys', takesRoom: trolleysOf, usual: { count: 8 }, recipe: { trolley: { part: trolleys } } },
   handBaskets: { title: 'Pile of baskets', recipe: { baskets: { part: handBaskets } } },
-  watchedWay: { title: 'Posts that watch a way out', barsBy: ['way.posts'], recipe: { way: { part: watchedWay } } },
+  watchedWay: {
+    title: 'Posts that watch a way out',
+    takesRoom: ({ wide = 1.6, deep = 0.4, high = 1.55, thick = 0.035 }) => ({ wide: wide + thick + 0.18, deep: deep + 0.1, high }),
+    barsBy: ['way.posts'],
+    recipe: { way: { part: watchedWay } },
+  },
   palletPile: {
     title: 'Goods on a pallet',
     usual: { wide: 1.2, deep: 0.8 },
@@ -209,7 +229,11 @@ export const MARKET = {
   aisleBoard: {
     title: 'Board over an aisle',
     bars: false,
-    recipe: { board: { part: hungBoard }, words: words('board.lines', { high: 0.17, color: 0xf4f2ea }) },
+    recipe: {
+      board: { part: hungBoard },
+      words: words('board.lines', { high: 0.17, color: 0xf4f2ea }),
+      number: words('board.ends', { high: 0.28, color: 0xf4f2ea, stroke: 0.2 }),
+    },
   },
   pricePoster: {
     title: 'Poster with a price',
@@ -273,7 +297,11 @@ export const MARKET = {
       },
     },
   },
-  dressForm: { title: 'Figure in a window', recipe: { figure: { part: dressForm } } },
+  dressForm: {
+    title: 'Figure in a window',
+    takesRoom: ({ high = 1.78 }) => ({ wide: high * 0.31, deep: 0.34, high }),
+    recipe: { figure: { part: dressForm } },
+  },
   patchPanels: { title: 'Wall of framed panels', bars: false, usual: { wide: 4, high: 3 }, recipe: { panels: { part: patchPanels } } },
   gridCeiling: { title: 'Open grid ceiling', bars: false, recipe: { grid: { part: gridCeiling } } },
   glowBox: { title: 'Box of light', bars: false, recipe: { box: { part: glowBox } } },

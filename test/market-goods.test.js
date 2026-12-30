@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Group, PerspectiveCamera, Vector3 } from 'three';
+import { Box3, Group, PerspectiveCamera, Vector3 } from 'three';
 import { GeometryBuilder } from '../index.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
@@ -113,6 +113,23 @@ test('without a painter a shelf draws its goods itself, and a painter costs no f
   );
   assert.ok(told.stock.length > 2);
   assert.deepEqual(Object.keys(told), STUFFS, 'whoever goes through the builders does not meet the rows');
+});
+
+// The gap behind the last good counts too: a painted block ends behind it, and through a wall rack's board one saw its sides.
+test('no goods come out behind the shelf they stand on', () => {
+  for (const goods of Object.keys(GOODS))
+    for (const deep of [0.12, 0.2, 0.26, 0.3, 0.4, 0.6]) {
+      const [drawn, told] = [table(), gatherStock(table())];
+      for (const into of [drawn, told]) shelfGoods(into, { wide: 2, deep, high: 1.3, goods });
+      const backs = [
+        ...told.stock.map(row => boxOf(row)[2][0]),
+        new Box3().setFromArray(drawn[GOODS[goods].stuff].parts(false).position).min.z,
+      ];
+      assert.ok(
+        Math.min(...backs) >= -deep / 2 - 1e-6,
+        `${goods} on ${deep} m: ${(-deep / 2 - Math.min(...backs)).toFixed(3)} m behind it`,
+      );
+    }
 });
 
 test('a form or goods that are not there are refused by name', () => {
