@@ -22,6 +22,7 @@ import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { buildNearAndFar } from 'roamwright/geometry/towns/furnished-ways.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { createStandingFlocks } from 'roamwright/rendering/animals/standing-flocks.js';
 import { createSignalLamps } from 'roamwright/rendering/light/signal-lamps.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
 import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
@@ -67,6 +68,7 @@ import { standOdeon } from './odeon/stand.js';
 import { roadSheet } from './outskirts.js';
 import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
+import { FLOCKS } from './life/birds.js';
 import { campusLife } from './life/people.js';
 import { HABITS, lights } from './life/roads.js';
 import { schoolSounds } from './lojmans/school.js';
@@ -210,7 +212,9 @@ function build(world) {
   group.add(birds.group);
   const mirror = createBasinMirror({ renderer, scene, camera, basins: land.pools, material: land.water.mesh.material });
   const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
-    ball = createGameBall(group, kit.inside.cloth);
+    ball = createGameBall(group, kit.inside.cloth),
+    birds = createStandingFlocks(FLOCKS, { heightAt: land.groundAt, lens: camera, random: mulberry32(SEED) });
+  group.add(birds.group);
   const campusStands = Promise.all([shut.ready, trees.ready, statue.ready, cars.ready, graduate.ready, buses.ready]),
     odeon = standOdeon(world, { kit, after: campusStands });
   let stands = false,
@@ -223,6 +227,7 @@ function build(world) {
     premises.update(seconds, others);
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
+    birds.update(seconds, kit.glass.uDaylight.value[0]);
     trees.update((clock += seconds));
     birds.update(seconds, kit.glass.uDaylight.value[0]);
     lampsOfLights.update(buses.line.seconds);
