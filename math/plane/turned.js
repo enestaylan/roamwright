@@ -28,6 +28,24 @@ export function turnedAbout(x, z, turn) {
 }
 
 /**
+ * Reflect positions and headings across a line parallel to z, keeping each pair together for rows laid out from the centre.
+ *
+ * @param {number[][]} places Rows of `[x, z, yaw]` in metres and radians, facing +z when yaw is omitted.
+ * @param {object} [options]
+ * @param {number} [options.axis=0] The x coordinate of the line of symmetry.
+ * @param {boolean} [options.paired=true] Include the original before its reflection. Set false to furnish only the opposite side.
+ * @returns {number[][]} New rows in the same frame.
+ */
+export function mirrorPlaces(places, { axis = 0, paired = true } = {}) {
+  const rows = [];
+  for (const [x, z, yaw = 0] of places) {
+    if (paired) rows.push([x, z, yaw]);
+    rows.push([2 * axis - x, z, -yaw]);
+  }
+  return rows;
+}
+
+/**
  * A height told about a place's own middle, read at the world's coordinates.
  *
  * @param {{ x: number, z: number }} origin Where the place stands in the world, metres.

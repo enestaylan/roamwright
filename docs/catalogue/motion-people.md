@@ -543,6 +543,20 @@ const guide = createPerson({ seed: 4 }),
 
 **Gives back:** `update` is called after the movement has posed them: `visitor` is where the visitor's eyes are, `others` whoever moves about, their places at their feet and how fast they go. `minds`: whether a visitor has their attention.
 
+## People at prayer, a congregation, a class that bows together
+
+`restsInRite` of `motion/people/rites.js` ([Parts](part.md)). What a gathering does together, all at the same moment: the rounds of a prayer, a congregation that stands to sing and sits to hear, a class that bows. Each rite is a round of ways of holding oneself, so many seconds of each; who keeps it goes from one to the next by the ways between them, up over the feet and down onto the knees, with no jump. Everybody has the time from one clock, and is a breath early or late by a draw of their own.
+
+```js
+import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';
+import { ritePose, restsInRite } from 'roamwright/motion/people/rites.js';
+
+const body = bindBody(),
+  now = { t: 40, own: 0.4, rest: 0, shift: 0 };
+ritePose(body, 'prostrations', 40, now); // forty seconds into it
+restsInRite('prostrations', 40); // whether one may join or leave without a jump just then
+```
+
 ## People at work with their hands: hammering at a boat, mending a net, stirring a pot
 
 `tellTrades` of `motion/people/trade-movements.js` ([Parts](part.md)). What people do at their work with their hands, kneeling, sitting on the ground or standing: a caulker who drives oakum into a seam, a fisherman who mends his net, one who stirs a pot. A world tells of them once, and then any row of its people `does` them by name.
@@ -637,11 +651,11 @@ poseHands(body, 'prone', 'read', now);
 **Made of:**
 
 - `motion/people/pastime-places.js`: Where the hands are of people who read, write, type, eat, listen or do nothing as they rest, and what they have before them: the rows from which pastimes.js works out the arms of each body.
-- `motion/people/rest-ways.js`: The ways people rest: on a seat, on the ground or a step, cross-legged, on the back, on the front, leaning at a wall.
+- `motion/people/rest-ways.js`: The ways people rest: on a seat, on the ground or a step, cross-legged, back on the heels, on the back, on the front, leaning at a wall.
 
 ## People who sit down, lie down and get up again
 
-`standsBefore` of `motion/people/settling-down.js` ([Parts](part.md)). Sitting down and getting up again: on a seat, on the ground or a step, onto the back, onto the front over hands and knees, against a wall. A body goes from how it stands to how it rests (pastimes.js) and back, its feet staying where they are until its weight is off them.
+`standsBefore` of `motion/people/settling-down.js` ([Parts](part.md)). Sitting down and getting up again: on a seat, on the ground or a step, back on the heels, onto the back, onto the front over hands and knees, against a wall. A body goes from how it stands to how it rests (pastimes.js) and back, its feet staying where they are until its weight is off them.
 
 ```js
 import { bindBody } from 'roamwright/geometry/bodies/skeleton.js';

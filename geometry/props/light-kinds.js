@@ -7,9 +7,10 @@
  * @level whole
  * @module
  */
-import { cordShade, lightCase, litSign, spotCan } from './electric-parts.js';
+import { cordShade, lightCase, litSign, lowPost, spotCan } from './electric-parts.js';
 import { trunk } from './hearth-parts.js';
 import { armedPost, bracket, branches, fireBasket, glowGlobe, glowStone, jetRing, lanternBody, wick } from './light-parts.js';
+import { ringChandelier } from './ring-lights.js';
 import { candle } from './small-parts.js';
 import { bail, vessel } from './vessel-parts.js';
 import { loopHandle } from './ware-parts.js';
@@ -173,6 +174,14 @@ export const LIGHTS = {
     flame: { size: 0.02, light: 1.4, tint: [1, 0.74, 0.42] },
     recipe: { ring: { part: jetRing }, chain: { part: chain, on: 'ring.hub', color: BRASS, detail: 1 } },
   },
+  ringChandelier: {
+    hangs: true,
+    takesRoom: ({ wide = 2.4, drop = 3 }) => ({ wide, deep: wide, high: drop }),
+    title: 'Chandelier of rings',
+    bars: false,
+    flame: { size: 0.02, light: 2.6, tint: [1, 0.82, 0.58] },
+    recipe: { rings: { part: ringChandelier } },
+  },
   ceilingBox: {
     title: 'Ceiling light',
     bars: false,
@@ -192,6 +201,12 @@ export const LIGHTS = {
     flame: { size: 0.02, light: 0.45, tint: [1, 0.88, 0.72] },
     recipe: { can: { part: spotCan } },
   },
+  uplight: {
+    title: 'Spot in the floor',
+    bars: false,
+    flame: { size: 0, light: 0.32, tint: [1, 0.64, 0.32] },
+    recipe: { can: { part: spotCan, up: true, color: IRON } },
+  },
   shadeLamp: {
     title: 'Lamp with a shade on a cord',
     bars: false,
@@ -207,6 +222,11 @@ export const LIGHTS = {
       bracket: { part: bracket, high: 0.2, wide: 0.07, reach: 0.16, thick: 0.018, hangs: 0.03 },
       globe: { part: glowGlobe, on: 'bracket.hung', wide: 0.2 },
     },
+  },
+  pathLamp: {
+    title: 'Low lamp beside a path',
+    flame: { size: 0.02, light: 0.4, tint: [1, 0.82, 0.58] },
+    recipe: { post: { part: lowPost } },
   },
   exitSign: {
     takesRoom: onWall(0.36, 0.05, 0.18),

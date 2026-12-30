@@ -129,7 +129,7 @@ out.isIn(); // true
 out.spot().z > 8; // true: out of doors, before the door
 ```
 
-**Gives back:** `home` is the plan of the house they are in, null for one out of doors; `spot` is the place to stand at, `y` at its sill, and the way one looks there, away from the house; null for a visitor who is in none.
+**Gives back:** `home` is the plan of the house they are in, null for one out of doors; `spot` is the place to stand at, `y` at its sill or on the court steps below, and the way one looks there, away from the house; null for a visitor who is in none.
 
 ## A land of kilometres whose far roads are laid finely only where somebody comes near
 
@@ -772,7 +772,7 @@ const trees = standWorldTrees({ parent: worldGroup, camera, groundAt, size: 900,
 trees.update(seconds); // each frame
 ```
 
-**Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** `update`, once a frame; `follow` takes a level of `createWorldQuality`; `ready`, with how many stand; `places`, where. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
 ## Vines, vegetables and bushes that the parts of a town plant, drawn in a world
 

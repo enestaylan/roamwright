@@ -4,7 +4,7 @@ import { standTurned } from '../geometry/builder/city-frame.js';
 import { softBox } from '../geometry/builder/city-soft.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { buildClubStand } from '../geometry/towns/club-stand.js';
-import { BICYCLES, PARKED_CYCLES, layBicycle } from '../geometry/towns/parked-cycles.js';
+import { BICYCLES, PARKED_CYCLES, atCycleLock, layBicycle } from '../geometry/towns/parked-cycles.js';
 import { layPrint } from '../geometry/towns/printed-face.js';
 import { hangMastBanners, fitMastAntenna } from '../geometry/towns/mast-fittings.js';
 import { SERVICE_THINGS } from '../geometry/towns/service-things.js';
@@ -121,4 +121,25 @@ test('mast fittings face traffic both ways with upright print clear of the pole 
   });
   assert.equal(cover.y[1], 12);
   assert.ok(cover.long > 1.15 && cover.deep > 1.15);
+});
+
+test('the outer lock reserves a bicycle even in an otherwise empty rack, with its rider clear of the row', () => {
+  const rack = { kind: 'bicycles', x: 7, z: 4, ax: 0, az: -1, count: 3, apart: 1.2, parked: 0 };
+  assert.equal(atCycleLock(rack), null);
+  rack.lock = true;
+  assert.equal(atCycleLock({ ...rack, count: 0 }), null);
+  const { x, z, yaw } = atCycleLock(rack);
+  assert.equal(x, 7);
+  assert.ok(Math.abs(z - 2.16) < 1e-6 && Math.abs(yaw) < 1e-6);
+  for (const plain of [true, false]) {
+    const occupied = thing({ ...rack, plain }),
+      empty = thing({ ...rack, plain, lock: false });
+    assert.ok(occupied.count > empty.count + 100);
+    if (!plain)
+      assert.ok(
+        occupied.position.some(
+          (v, i, a) => i % 3 === 2 && Math.abs(v - z - 0.42) < 0.03 && a[i - 1] > 0.84 && Math.abs(a[i - 2] - x) < 0.05,
+        ),
+      );
+  }
 });

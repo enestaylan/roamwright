@@ -4,13 +4,16 @@
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
- * import { BICYCLES, layBicycle, layKickScooter } from 'roamwright/geometry/towns/parked-cycles.js';
+ * import { BICYCLES, PARKED_CYCLES, atCycleLock, layBicycle, layKickScooter } from 'roamwright/geometry/towns/parked-cycles.js';
  *
  * const faces = new CityFaces();
  * faces.place({ x: 4, y: 0, z: 2, ax: 1, az: 0, nx: 0, nz: 1 });
  * layBicycle(faces, BICYCLES.town); // upright bars, guards, a rack
  * layBicycle(faces, { ...BICYCLES.trail, paint: 0x2f7d4a, lean: 0.2, steer: 0.5 });
  * layKickScooter(faces, { paint: 0x6fae3a });
+ * const rack = { x: 4, z: 2, count: 3, parked: 0.4, lock: true };
+ * PARKED_CYCLES.bicycles(faces, rack);
+ * const spot = atCycleLock(rack); // for a stay with rest 'bend' and at { unlock: 1 }
  * ```
  *
  * @level part
@@ -373,28 +376,91 @@ function layHoop(faces, u, { high = 0.8, long = 0.74, plain = false }) {
   for (const out of [-half, half]) faces.turned([u, 0, out], [[0.06, 0], [0.06, 0.008], [0.026, 0.012]], { sides: 8 }); // prettier-ignore
 }
 
+const BARREL = 0.22,
+  REACH = 0.42;
+
+/**
+ * The place facing the dials at the open end of a stand. Use the `bend` rest and `unlock` pastime.
+ * @param {Parameters<typeof bicycleStands>[0] & { x?: number, z?: number, ax?: number, az?: number, lock?: boolean }} row The same row as for `bicycles`, with its centre and unit direction along the hoops.
+ * @returns {?{ x: number, z: number, yaw: number }} Where to stand and which way to face, or null without a locked bicycle.
+ */
+export function atCycleLock(row) {
+  const { x = 0, z = 0, ax = 1, az = 0, lock } = row;
+  if (!lock) return null;
+  const last = bicycleStands(row).at(-1);
+  if (last === undefined) return null;
+  const along = last + BARREL + REACH;
+  return { x: x + along * ax, z: z + along * az, yaw: Math.atan2(-ax, -az) };
+}
+
+/**
+ * A sleeved cable hanging over the rail, looped under the down tube, four silver dials facing the rider.
+ * @param {import('../builder/city-surface.js').CityFaces} faces In the frame of the rack.
+ * @param {number} [u=0] Metres along to the hoop.
+ * @param {number} [high=0.8] Metres to the rail.
+ */
+export function layCycleLock(faces, u = 0, high = 0.8) {
+  const x = u + BARREL, y = high + 0.034,
+    line = [[x, y, -0.074], [x - 0.04, y + 0.025, -0.108], [u + 0.04, y + 0.012, -0.105],
+      [u, y, -0.088], [u - 0.032, high, -0.072], [u - 0.038, high - 0.065, -0.052],
+      [u + 0.01, 0.44, 0.056], [u + 0.052, 0.374, 0.097], [u + 0.116, 0.354, 0.112],
+      [u + 0.174, 0.37, 0.11], [x, 0.45, 0.096], [x + 0.019, high - 0.04, 0.093], [x, y, 0.074]],
+    cable = piping(faces, p => p); // prettier-ignore
+  faces.use(SURFACE.paint, RUBBER, 0.55);
+  for (let i = 1; i < line.length; i++) cable(line[i - 1], line[i], 0.01);
+  layRound(
+    faces,
+    [x, y, 0],
+    [0, 0, 1],
+    [
+      [0.009, -0.08],
+      [0.023, -0.06],
+      [0.023, 0.06],
+      [0.009, 0.08],
+    ],
+    10,
+  );
+  faces.use(SURFACE.steel, STEEL, 0.35);
+  for (const z of [-0.036, -0.012, 0.012, 0.036])
+    layRound(
+      faces,
+      [x, y, z],
+      [0, 0, 1],
+      [
+        [0.022, -0.01],
+        [0.027, -0.008],
+        [0.027, 0.008],
+        [0.022, 0.01],
+      ],
+      10,
+    );
+}
+
 /** What stands where bicycles do, as kinds of `buildFitting`, each told `faces`, its frame set, and the row it was asked for by. */
 export const PARKED_CYCLES = Object.freeze({
   /**
    * A row of steel hoops: `count` of them `apart` metres, `high` and `long`, of `colour`; `parked`, 0 to 1, how many of their sides have a bicycle, of `forms` by name in `BICYCLES`;
-   * `plain` with fewer faces.
+   * `lock` reserves the last outer side for a bicycle with a dial lock. `plain` with fewer faces leaves the cable out.
    */
-  bicycles(faces, { parked = 0, colour = 0x9a9c9c, forms = ['town', 'trail', 'trail', 'race', 'stepThrough', 'small'], plain = false, ...item }) {
+  bicycles(faces, { parked = 0, lock = false, colour = 0x9a9c9c, forms = ['town', 'trail', 'trail', 'race', 'stepThrough', 'small'], plain = false, ...item }) {
     const random = mulberry32(Math.floor((item.pick ?? 0) * 9973) + 11);
-    for (const u of bicycleStands(item)) {
+    const hoops = bicycleStands(item);
+    for (const u of hoops) {
       faces.use(SURFACE.metal, C(colour), 0.45);
       layHoop(faces, u, { ...item, plain });
       for (const side of [-1, 1]) {
         const [isThere, which, hue, way, askew, along, leans, steers] = Array.from({ length: 8 }, random);
-        if (isThere >= parked) continue;
-        const nose = way < 0.75 ? 1 : -1, // most are pushed in head first
+        const locked = lock && side === 1 && u === hoops.at(-1);
+        if (!locked && isThere >= parked) continue;
+        const nose = locked || way < 0.75 ? 1 : -1, // most are pushed in head first
           form = BICYCLES[forms[Math.floor(which * forms.length)]];
         if (!form) throw new RangeError(`No bicycle "${forms[Math.floor(which * forms.length)]}". It is one of ${Object.keys(BICYCLES).join(', ')}.`);
         // it leans on the hoop beside it: to its left or to its right by where that is
         const toHoop = side * nose * (0.045 + leans * 0.05);
-        standTurned(faces, { u: u + side * 0.15, out: (along - 0.4) * 0.3, turn: nose * (-Math.PI / 2) + (askew - 0.5) * 0.16 }, () =>
+        standTurned(faces, { u: u + side * 0.15, out: locked ? 0 : (along - 0.4) * 0.3, turn: nose * (-Math.PI / 2) + (askew - 0.5) * 0.16 }, () =>
           layBicycle(faces, { ...form, paint: PAINTS[Math.floor(hue * PAINTS.length)], stand: false, lean: toHoop, steer: (steers - 0.5) * 0.9 }, { plain }),
         );
+        if (locked && !plain) layCycleLock(faces, u, item.high);
       }
     }
   }, // prettier-ignore

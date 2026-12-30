@@ -782,6 +782,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createCrowdDresser` of `geometry/people/crowd-dresser.js`: [its smallest example](geometry-people-a-f.md#the-looks-a-crowds-people-are-picked-from-by-their-kind).
 
+## The names of street and park trees and the forms of each
+
+`TREE_KINDS` of `geometry/plants/tree-kinds.js`: [its smallest example](geometry-plants.md#the-names-of-street-and-park-trees-and-the-forms-of-each).
+
 ## The people of a modern town: students, workers, shoppers, with phones and bags
 
 `todaysCrowd` of `geometry/people/crowd-today.js`: [its smallest example](geometry-people-a-f.md#the-people-of-a-modern-town-students-workers-shoppers-with-phones-and-bags).

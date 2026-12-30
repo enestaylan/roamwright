@@ -491,6 +491,20 @@ const { ledge } = easel(into, { wide: 1.1, high: 1.7 });
 paintedBoard(into, { at: ledge.at, wide: 1, high: 0.7, paints: [0x4c6a3a, 0x9fb7c8], meets: [[0, 0.3], [0.6, 0.55], [1, 0.4]] });
 ```
 
+## A pier or a column clad in folded panels, for a hall
+
+`foldedPier` of `geometry/props/folded-pier.js` ([Parts](part.md)). A pier clad in panels set in folds: its plan runs in and out along its front and its back, and its courses of panels stand a little off a dark core, so that every joint is a line of shadow.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { foldedPier } from 'roamwright/geometry/props/folded-pier.js';
+
+const into = new GeometryBuilder();
+foldedPier(into, { wide: 2, deep: 0.8, high: 9, folds: 4 }); // timber, in a hall of prayer or of music
+foldedPier(into, { wide: 1.2, deep: 0.5, high: 3.4, folds: 3, course: 0, of: 'iron', color: 0x8b8e91 }); // sheets as high as the storey
+foldedPier(into, { wide: 1.6, deep: 0.7, high: 7, folds: 3, spreads: 0.4, of: 'stone', color: 0xd8ccb4 }); // broader at its head
+```
+
 ## A plank to go aboard a ship by, a cleated ramp, a few wooden steps
 
 `gangplank` of `geometry/props/boarding-parts.js` ([Parts](part.md)). What one goes aboard by: a plank with cleats across it, from a quay up over a rail or from bank to bank, and a few steps knocked together of boards for the other side of the rail.
@@ -526,8 +540,10 @@ rowedCarpet(into, { wide: 2, deep: 8, each: 8, places: 0, border: 0.18 }); // a 
 rowedCarpet(into, { wide: 14.5, deep: 20.8, aslant: 0.33 }); // wall to wall in a house that was not built the way its people face
 wallNiche(into, { wide: 1.1, high: 2.5, arch: 'pointed' });
 wallNiche(into, { wide: 0.6, high: 1.2, up: 0.9, arch: 'round', of: 'stone' }); // for a statue or a lamp
+wallNiche(into, { wide: 1.3, high: 3, tiers: 5, taper: 0.12 }); // a head of small cells, tier over tier, in a surround that narrows upwards
 wallNiche(into, { wide: 1.3, aslant: 0.33 }); // on a wall that does not lie the way its people face
 speakingSteps(into, { steps: 7 });
+speakingSteps(into, { steps: 12, canopy: 2.1, cap: 'dome', gate: 2.2, figure: 0xc9a05c }); // the tall steps of a great hall, roofed and carved
 ```
 
 ## A printed study for a corridor of a faculty, a fair or a laboratory
@@ -945,6 +961,19 @@ const { top } = dressed(into, { wide: 1.6, deep: 0.45, high: 0.42, many: 2, thic
 dressed(into, { at: top.at, fits: top, wide: 1.9, high: 0.09, over: 0.03, stone: 0xd9d4c8 }); // and the slab on them
 ```
 
+## Stone stools or still water in a court, a garden or a hall
+
+`drumSeat` of `geometry/props/court-parts.js` ([Parts](part.md)). The stone things of a court: a seat turned like the drum of a column, and a basin filled to its brim.
+
+```js
+import { brimBasin, drumSeat } from 'roamwright/geometry/props/court-parts.js';
+
+drumSeat(into, { wide: 0.45, high: 0.45, color: 0x222426 }); // a stool of black marble
+drumSeat(into, { wide: 0.9, high: 0.4, waist: 0.8, of: 'polished' }); // for two in a museum's hall
+brimBasin(into, { wide: 1.5, deep: 8 }); // still water before a door
+brimBasin(into, { wide: 0.8, high: 0.9, color: 0xd8d0c0 }); // a font, a birds' bath, a stand to wash one's hands at
+```
+
 ## The campfires of an army or a crowd, seen from far off
 
 `distantFires` of `geometry/props/distant-fires.js` ([Parts](part.md)). The fires of a great camp seen from far off: a small flame each, hundreds of them in one mesh, laid on the ground where people sit. They are only what is seen of a fire from hundreds of metres away: one that is come near to is a `cookfire` with its effects and light (docs/make-a-thing.md). Worker-safe.
@@ -1028,7 +1057,7 @@ shopFront(into, { wide: 5, high: 3.4, shut: 1 }); // after hours
 
 ## The lamps of a school, an office, a shop, a workshop, a station: ceiling lights, spots, shades, exit signs
 
-`lightCase` of `geometry/props/electric-parts.js` ([Parts](part.md)). Lamps that burn by electricity: a case under a ceiling with a milky sheet, a grid of slats or bare tubes; a spot sunk into a ceiling, set under it or turned at a wall; a shade over a bulb on its cord; and a sign that shines from within. Lit they glow, unlit they are pale glass; the joint `flame` says where the light is, as with every lamp.
+`lightCase` of `geometry/props/electric-parts.js` ([Parts](part.md)). Lamps that burn by electricity: a case under a ceiling with a milky sheet, a grid of slats or bare tubes; a spot sunk into a ceiling, set under it or turned at a wall; a shade over a bulb on its cord; a low post beside a path; and a sign that shines from within. Lit they glow, unlit they are pale glass; the joint `flame` says where the light is, as with every lamp.
 
 ```js
 import { GeometryBuilder } from 'roamwright';

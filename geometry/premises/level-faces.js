@@ -242,7 +242,7 @@ export function buildRail(faces, { line, y }, look, { front = true, back = true,
   if (!glass || !panes)
     for (const up of upright ? [0.1, high - 0.1] : BARS.filter(at => high > LOW && at < high - 0.1)) layBentBoard(faces, soft, [up - 0.009, up + 0.009], [-INNER - 0.009, 0.009 - INNER], { round: 0.009, steps: 2 }); // prettier-ignore
   faces.use(SURFACE.wood, C(hand), 0.2, 0);
-  layBentBoard(faces, soft, [high - 0.02, high + 0.03], [-INNER - 0.035, 0.035 - INNER], { round: 0.022 });
+  layBentBoard(faces, inSpans(soft), [high - 0.02, high + 0.03], [-INNER - 0.035, 0.035 - INNER], { round: 0.022 });
 }
 
 /**

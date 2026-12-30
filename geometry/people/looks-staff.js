@@ -1,6 +1,6 @@
 /**
  * Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a
- * café, one at the till of a shop or a market, one who fills its shelves, a butcher, two at the stand of a club, two from a laboratory in white coats, and four who teach. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
+ * café, one at the till of a shop or a market, one who fills its shelves, a butcher, two at the stand of a club, two from a laboratory in white coats, four who teach and an imam in a gown. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
  *
  * ```js
  * const cook = STAFF_LOOKS.find(({ name }) => name === 'cook');
@@ -15,7 +15,8 @@ import { shoes, wear } from './looks-today.js';
 
 const [INK, WHITE, DENIM, SLATE, MOSS, ORANGE, NAVY] = [0x1d1f24, 0xd9d8d2, 0x2f3d55, 0x3c434c, 0x4b5a3a, 0xc4561a, 0x1f2a3d],
   LAB_COAT = { cloth: 'linen', hem: 0.54, stiff: 0.3, thick: 0.005, folds: 0.6, button: 0xc9c8c2 },
-  VEST = { hem: 0.86, sleeve: 0, wide: 1.12, hips: 1.1, deep: 0.004 };
+  VEST = { hem: 0.86, sleeve: 0, wide: 1.12, hips: 1.1, deep: 0.004 },
+  GOWN = { hem: 0.16, flare: 1.4, cuffs: false, arms: 1.2 };
 
 const member = (name, more) => ({ name, does: [name], waist: 0.018, hairStyle: 'short', age: 0.5, ...more });
 
@@ -119,6 +120,11 @@ export const STAFF_LOOKS = Object.freeze([
   member('teacher in a jacket', {
     ...{ fem: true, waist: 0.013, h: 0.94, age: 0.56, hairStyle: 'lob', grey: true },
     wears: [shoes('flat', 0x4a3222), wear('trousers', SLATE), wear('jersey', WHITE), wear('blazer', SLATE)],
+  }),
+  member('imam', {
+    ...{ age: 0.55, beard: 'short' },
+    wears: [shoes('oxford', INK), wear('trousers', INK), wear('buttoned shirt', WHITE), wear('robe', 0x23242a, GOWN)],
+    has: [['small turban', WHITE]],
   }),
 ]);
 
