@@ -5,6 +5,7 @@
  *
  * @module
  */
+import { flown, hung } from '../flags.js';
 import { lounge, porterDesk } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
@@ -379,10 +380,8 @@ export default {
                       hose([-10.6, -9.96, 0]),
                       { thing: 'doormat', wide: 5.6, deep: 1.5, cloth: 0x2b2a2a, places: [[-3.1, 0, EAST]] },
                       {
-                        thing: 'flagpole',
-                        high: 2.6,
-                        long: 1,
-                        cloth: 0xc8202c,
+                        thing: 'standingFlag',
+                        ...hung,
                         places: [[-1.3, 5.9, 0]],
                       },
                     ],
@@ -530,8 +529,8 @@ export const around = {
   ramps: [{ from: [1.3, -13.4], to: [1.3, -4.2], y0: -0.6, y1: 0, width: 1.6, wall: { high: 0.9, surface: 'concrete', colour: CREAM } }],
   things: [
     { thing: 'wallName', letters: { text: 'EA', high: 0.28, out: 0.04, color: 0x262429 }, y: 1.6, places: [[3.81, 3.9, EAST]] },
-    { thing: 'flagpole', high: 9, cloth: 0xc8202c, places: [[19, -7, 0]] },
-    { thing: 'flagpole', high: 9, cloth: 0x1f3f8f, places: [[19, -9.4, 0]] },
+    { thing: 'flagpole', high: 9, ...flown(1.6), places: [[19, -7, 0]] },
+    { thing: 'flagpole', high: 9, cloth: 0x1f3f8f, flag: { high: 1.6, long: 2.4 }, places: [[19, -9.4, 0]] },
   ],
 };
 

@@ -1398,9 +1398,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createDepthOfField` of `rendering/picture/dof.js`: [its smallest example](rendering-picture.md#a-lens-that-is-sharp-on-one-face-and-soft-behind-it).
 
-## A lettered board over a door, or round lamps in the underside of a porch
+## A lettered board over a door, round lamps in the underside of a porch or the ceiling of a hall
 
-`layFascia` of `geometry/premises/porch-fittings.js`: [its smallest example](geometry-premises.md#a-lettered-board-over-a-door-or-round-lamps-in-the-underside-of-a-porch).
+`layFascia` of `geometry/premises/porch-fittings.js`: [its smallest example](geometry-premises.md#a-lettered-board-over-a-door-round-lamps-in-the-underside-of-a-porch-or-the-ceiling-of-a-hall).
 
 ## A lid, a shelf, a board or a table's top of planks
 
@@ -1725,6 +1725,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A person's fine skin and hair fetched only as the camera comes near
 
 `dropNearSkins` of `rendering/people/figure-near-skins.js`: [its smallest example](rendering-people.md#a-persons-fine-skin-and-hair-fetched-only-as-the-camera-comes-near).
+
+## A piano, a grand piano, an organ's or a synthesiser's keyboard, a music stand, a case for a violin, a guitar or a cello
+
+`keyed` of `geometry/props/music-parts.js`: [its smallest example](geometry-props-m-r.md#a-piano-a-grand-piano-an-organs-or-a-synthesisers-keyboard-a-music-stand-a-case-for-a-violin-a-guitar-or-a-cello).
 
 ## A picture finished as a film is: glow, shade in the corners, a grade
 
@@ -2230,9 +2234,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `foldSkirt` of `motion/people/seated-skirt.js`: [its smallest example](motion-people.md#a-skirt-or-a-dress-on-somebody-who-sits).
 
-## A skirting, a line along a painted wall, a frame round a doorway
+## A skirting, a line along a painted wall, battens or grooves along the walls of a hall, a frame round a doorway
 
-`trimWall` of `geometry/premises/wall-trim.js`: [its smallest example](geometry-premises.md#a-skirting-a-line-along-a-painted-wall-a-frame-round-a-doorway).
+`trimWall` of `geometry/premises/wall-trim.js`: [its smallest example](geometry-premises.md#a-skirting-a-line-along-a-painted-wall-battens-or-grooves-along-the-walls-of-a-hall-a-frame-round-a-doorway).
 
 ## A skull of my own, of a person or a beast
 

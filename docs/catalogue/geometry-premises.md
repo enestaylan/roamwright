@@ -244,7 +244,7 @@ layMitred(faces, { across: [0, front.length], up: [3, 3.2], deep: [0, 0.3], ends
 
 **Gives back:** `at` as `cornerOf` gives it, null where it goes on in one line. Null: none meets it there.
 
-## A lettered board over a door, or round lamps in the underside of a porch
+## A lettered board over a door, round lamps in the underside of a porch or the ceiling of a hall
 
 `layFascia` of `geometry/premises/porch-fittings.js` ([Parts](part.md)). What a porch over a door carries: a board along one of its brims with raised letters, and round lamps flush under it. `layPorch` fits both where it is told a `fascia` or `lamps`; each serves alone on any wall or under any ceiling. Worker-safe.
 
@@ -404,9 +404,9 @@ const plan = { name: 'Arcade', outline: [[0, 0], [0, 24], [48, 24], [48, 0]], st
 
 **Gives back:** `rooms` for a storey, or for a part of one; `rows`, the same three by themselves, where the lines they are cut by run on past the walk; of each shop the `middle` of its front, the way it looks and its size. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js).
 
-## A skirting, a line along a painted wall, a frame round a doorway
+## A skirting, a line along a painted wall, battens or grooves along the walls of a hall, a frame round a doorway
 
-`trimWall` of `geometry/premises/wall-trim.js` ([Parts](part.md)). What is fixed along the walls of a room: the skirting at their foot, the line that ends a painted band, and the casings round their doorways. Worker-safe.
+`trimWall` of `geometry/premises/wall-trim.js` ([Parts](part.md)). What is fixed along the walls of a room: the skirting at their foot, the line that ends a painted band, the battens that run along it one over another, and the casings round their doorways. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';

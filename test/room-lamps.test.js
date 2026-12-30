@@ -44,3 +44,16 @@ test('a lamp in a ceiling shines down: the ceiling beside it stays far darker th
   assert.ok(ceiling({ down: 0.85 }) < ceiling({}) * 0.35, `${ceiling({ down: 0.85 })} of ${ceiling({})}`);
   assert.ok(floor({ down: 0.85 }) > floor({}) * 0.8);
 });
+
+test('a lamp told as round is a disc in a ring of metal, and gives the same light as a flat one', () => {
+  const build = lamps => {
+      const room = { name: 'room', doors: [{ at: [6, 0] }], lamps },
+        building = readBuilding({ name: 'one room', outline: [[0, 0], [0, 9], [12, 9], [12, 0]], storeys: [{ height: 4, rooms: room }] }); // prettier-ignore
+      return buildCell(building, building.cells[0]);
+    },
+    flat = build({ every: 3 }),
+    round = build({ every: 3, round: 0.4 });
+  assert.equal(round.lamps.length, flat.lamps.length);
+  round.lamps.forEach((lamp, i) => assert.ok(Math.abs(lamp.power - flat.lamps[i].power) < 1e-6));
+  assert.ok(round.faces.faces > flat.faces.faces, 'a disc and its ring have more sides than a box');
+});

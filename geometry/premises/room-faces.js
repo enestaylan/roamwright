@@ -31,6 +31,7 @@ import { buildBlock, buildRail, joinRails, lay } from './level-faces.js';
 import { layBeams, layBoards } from './hung-ceiling.js';
 import { buildLanternShaft } from './roof-lantern.js';
 import { buildRoofLightShaft, roundRoofLights } from './roof-lights.js';
+import { layFlushLamps } from './porch-fittings.js';
 import { archesIn } from './plan-walls.js';
 import { BEAD, layBead, layHoleBead, standsOut } from './soft-corners.js';
 import { endUnder } from './roof-seams.js';
@@ -55,6 +56,7 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   STRONGEST = 10, // and no lamp gives more than this for it: a deep shaft with one lamp is dim at its foot
   WORKTOP = 0.8, // metres over the floor
   LAMP_CASE = 0xdadad6,
+  ROUND_RIM = { out: 0.035, deep: 0.03, colour: 0x4a4642 },
   SILL = Object.freeze({ surface: 'paint', colour: 0xd9d5ca, wear: 0.2 });
 
 const use = (faces, { surface = 'paint', colour = 0xe6e2d8, wear = 0.2, seed = 0 }) => faces.use(SURFACE[surface], C(colour), wear, seed),
@@ -405,7 +407,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     if (!room.over)
       trimWall(faces, {
         ...{ across: ends, foot: room.y, holes, out: offset, step: FIELD, wall: stuff }, // up to the bars of a wall of glass
-        ...{ skirting: stuff.skirting, casing: stuff.casing, line: dado?.line && { at: band - room.y, ...dado.line } },
+        ...{ skirting: stuff.skirting, casing: stuff.casing, lines: stuff.lines, line: dado?.line && { at: band - room.y, ...dado.line } },
       });
     for (const hole of holes) {
       const isDoor = hole.kind !== 'window',
@@ -432,7 +434,12 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         };
       for (const { up, ...coat } of coats) bead(coat, up);
       if (room.over) return;
-      for (const told of trimsAlong({ wall: stuff, skirting: stuff.skirting, line: dado?.line && { at: band - room.y, ...dado.line } }))
+      for (const told of trimsAlong({
+        wall: stuff,
+        skirting: stuff.skirting,
+        lines: stuff.lines,
+        line: dado?.line && { at: band - room.y, ...dado.line },
+      }))
         bead({ ...told, seed: 0 }, [room.y + told.at, room.y + told.at + told.high], told.out);
     });
     const [[ax, az], [bx, bz]] = looks,
@@ -480,7 +487,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   }
 
   function hangLamps(room, covered, lid) {
-    const { colour, power } = room.lamps,
+    const { colour, power, round = null } = room.lamps,
       shine = C(colour),
       places = lampPlaces(room, covered),
       deep = lid - lowestUnder(room),
@@ -493,7 +500,12 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         down: DOWN,
       })),
       strength = power * Math.min(STRONGEST, LEVEL / levelUnder(lit, covered, lid - deep + WORKTOP));
-    for (const { x, z, long, wide } of places) {
+    if (round) {
+      faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
+      for (const { x, z } of places)
+        layFlushLamps(faces, { places: [[x, z]], y: room.lid?.at(x, z) ?? lid, size: round, deep: 0.07, colour, surface: 'signal', rim: ROUND_RIM }); // prettier-ignore
+    }
+    for (const { x, z, long, wide } of round ? [] : places) {
       const high = room.lid
         ? Math.min(...[-1, 1].flatMap(u => [-1, 1].map(w => room.lid.at(x + (u * long) / 2, z + (w * wide) / 2))))
         : lid; // at its lowest corner

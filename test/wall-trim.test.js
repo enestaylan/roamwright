@@ -53,3 +53,13 @@ test('a casing goes round a doorway and round no window, and the skirting ends a
   assert.ok(foot.length > 0 && foot.every(([x]) => x < 1.9001 || x > 3.0999));
   assert.equal(built({}).length, 0);
 });
+
+test('battens run one over another at their own heights, and stop at the doorway', () => {
+  const quads = built({ lines: { from: 0.8, every: 0.5, many: 4, high: 0.04 } }),
+    heights = new Set(quads.flat().map(([, y]) => Math.round(y * 100)));
+  assert.deepEqual(
+    [...heights].sort((a, b) => a - b),
+    [80, 84, 130, 134, 180, 184, 230, 234],
+  );
+  assert.ok(quads.flat().every(([x, y]) => y > 2.1 || !(x > 1.941 && x < 3.059)));
+});
