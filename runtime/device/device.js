@@ -86,6 +86,26 @@ export function readDevice(scope = globalThis, phoneShortSide = 600) {
 }
 
 /**
+ * How many of the device's cores a page may work with: all of them, or fewer where whoever opened it said so in its `roamwrightCores` before its scripts
+ * ran, as a tool does that opens pages on a computer where others work too (tools/few-cores.cjs). Only how many workers build the world goes by it: what the
+ * page is told of its device stays, and with it the quality it opens at.
+ *
+ * ```js
+ * coresToUse({ navigator: { hardwareConcurrency: 10 } }); // 10
+ * coresToUse({ navigator: { hardwareConcurrency: 10 }, roamwrightCores: 3 }); // 3
+ * ```
+ *
+ * @need a page opened by a tool that leaves the computer's cores to others
+ * @param {object} [scope=globalThis] The page's global object: its `navigator` and `roamwrightCores` are read.
+ * @returns {number | undefined} Undefined where the browser does not tell and nobody said.
+ */
+export function coresToUse(scope = globalThis) {
+  const { hardwareConcurrency: cores } = scope.navigator ?? {},
+    most = scope.roamwrightCores;
+  return most >= 1 ? Math.min(cores ?? most, most) : cores;
+}
+
+/**
  * Whether a page is worked by fingers alone, with no mouse, trackpad or keys beside them: what it tells its visitor is then what a
  * finger does. A laptop with a touch screen has more than that.
  *

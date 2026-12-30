@@ -277,6 +277,23 @@ standCopies([posts], places, { opacity: 0.5 });
 
 **Gives back:** The same meshes, shown, with their bounds worked out.
 
+## Thousands of chairs in the round, each whole near the eye and plain from far off
+
+`standRounds` of `rendering/batches/copies-in-rounds.js` ([Parts](part.md)). Copies that stand round a middle, as the chairs of a theatre or of a stadium: cut into pieces by ring and by angle, each drawn whole while the eye is near it and in few faces beyond. A piece holds its places once, whatever is drawn at them.
+
+```js
+import * as THREE from 'three';
+import { standRounds } from 'roamwright/rendering/batches/copies-in-rounds.js';
+
+const places = new Float32Array([0, -1, -0.5, 0, 0.5, 1].flatMap(angle => [-9 * Math.cos(angle), 0, 9 * Math.sin(angle), angle])),
+  material = new THREE.MeshStandardMaterial(),
+  whole = [{ geometry: new THREE.SphereGeometry(0.4, 24, 16), material }],
+  show = standRounds(places, { whole, plain: { geometry: new THREE.SphereGeometry(0.4, 6, 4), material } }, { parent: new THREE.Scene(), rings: [0, 20], wedges: 4 });
+show(new THREE.Vector3(-9, 1.7, 0), { within: 14 }); // once a frame
+```
+
+**Gives back:** Shows them for an eye told from the middle, once a frame: whole in the pieces that come `within` so many metres (14) of it, else plain; none unless `isShown`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
+
 ## To know which parts of a place the camera can see, a little before they come in
 
 `createPaddedFrustum` of `rendering/batches/cell-lod-frustum.js` ([Matter and motion](matter.md)). Zero-allocation frustum culling state and sphere tests for `createCellLod` (`rendering/batches/cell-lod.js`). Builds a margin-padded culling frustum from a perspective camera (respecting zoom) so turning or panning brings cells in ahead of the viewport edge, and tracks camera pose so held shots only refresh frustum visibility when the camera actually moves or turns past its margin.
