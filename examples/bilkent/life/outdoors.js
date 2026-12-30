@@ -18,6 +18,7 @@ import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
 import { roadsideWays } from 'roamwright/motion/towns/roadside-ways.js';
 import { onBench, onFlight, onRoundSteps, pictureOf, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { plans } from '../buildings.js';
+import { avenuePavements } from '../center/avenue.js';
 import { guestsOutside } from '../coffee-house/people.js';
 import { HOUSES } from '../data/houses.js';
 import { ROADS, STEPS, WATERS } from '../data/map.js';
@@ -275,7 +276,12 @@ const ROUND = [-420, -470, 330, 440], // where they are walked, beyond the parts
   EACH = 48, // metres of pavement for each who walks there
   SHORT = 130; // metres of ways under which nobody walks a piece no other is joined to
 const besideRoads = groundAt =>
-  waysApart(roadsideWays({ sides: waysWithin(ROUND, kerbSides().sides), crossings: crossings(), paths: ways }))
+  waysApart(
+    roadsideWays({
+      ...{ sides: waysWithin(ROUND, kerbSides().sides), pavements: waysWithin(ROUND, avenuePavements()) },
+      ...{ crossings: crossings(), paths: ways, heightAt: groundAt },
+    }),
+  )
     .filter(({ long }) => long > SHORT)
     .map(({ ways: own, long }, i) => ({
       ...{ ways: own, doors: openEnds(own, [], 0.3), stays: [], heightAt: groundAt, count: Math.round(long / EACH), seed: 80 + i },
