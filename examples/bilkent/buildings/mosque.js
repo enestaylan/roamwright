@@ -10,9 +10,9 @@ import { mirrorPlaces } from 'roamwright/math/plane/turned.js';
 import { garden, rise, SITE } from '../mosque/site.js';
 import * as inside from '../mosque-inside.js';
 
-const STONE = { surface: 'mottledTravertine', colour: 0xe7ecf6, wear: 0.15 },
+const STONE = { surface: 'mottledTravertine', colour: 0xcad3df, wear: 0.15 },
   CONCRETE = { surface: 'concrete', colour: 0xc3d6e9, wear: 0.2 },
-  BRONZE = 0xd6c79e,
+  BRONZE = 0xd3c495,
   TIMBER = 0xa87442,
   BLACK = 0x34363a,
   REVEAL = { of: 'stone', color: STONE.colour, trim: 0, jamb: 0.035 },
@@ -69,6 +69,8 @@ const SLOTS = {
   bar: 0.04,
   frame: 0x3a3632,
 };
+// The hall openings reach just into the second storey, set deep in the half-metre wall.
+const HALL_SLOTS = { ...SLOTS, width: 1.4, head: 0.95, sunk: 0.43 };
 
 /** Hall, court and north block on one floor, women's gallery and walks over them. */
 export default {
@@ -291,8 +293,8 @@ export default {
               rings: 7,
               braced: true,
               broad: 0.15,
-              colour: 0xc4af85,
-              glass: 0x243043,
+              colour: 0x514f50,
+              glass: 0x3b5268,
               glow: 0.08,
               panes: [
                 [0x4c81b1, 0x0f2377, 0x132a80, 0x4c81b1],
@@ -364,9 +366,9 @@ export default {
     crown: { kind: 'parapet', high: 0.45, out: 0.05, ...STONE },
   },
   fronts: [
-    { near: [0, 14.05], storeys: [0], windows: { ...SLOTS, at: [4.6, 8.4, 19.7, 23.5] } },
-    { near: [-14.05, 2], storeys: [0], windows: { ...SLOTS, at: [4, 8.4, 12.8, 17.2, 21.4] } },
-    { near: [14.05, 5], storeys: [0], windows: { ...SLOTS, at: [4, 8.4, 12.8, 16] } },
+    { near: [0, 14.05], storeys: [0], windows: { ...HALL_SLOTS, at: [4.6, 8.4, 19.7, 23.5] } },
+    { near: [-14.05, 2], storeys: [0], windows: { ...HALL_SLOTS, at: [4, 8.4, 12.8, 17.2, 21.4] } },
+    { near: [14.05, 5], storeys: [0], windows: { ...HALL_SLOTS, at: [4, 8.4, 12.8, 16] } },
     { near: [-18.85, -59], storeys: [0], windows: { ...SLOTS, at: [5], width: 2.1, sill: 0.78, head: 2.12, sunk: 0.43 } },
     { near: [18.85, -58], storeys: [0], windows: { ...SLOTS, at: [5], width: 2.1, sill: 1, head: 1.95, sunk: 0.43 } },
     { near: [-9, -69.85], windows: { ...SLOTS, at: [2.4, 5, 7.6, 20.5, 23.1, 25.7], sill: 0.8, head: 3, span: 1 } },
@@ -390,13 +392,13 @@ export const around = {
       at: [17.6, -14.95],
       wide: 3.3,
       cut: 0.16,
-      wall: STONE,
+      wall: { ...STONE, colour: 0xd2dbe5 },
       stages: [
         { to: 13.5, wide: 3.1, step: 0.25, slots: [{ from: 4.5, to: 11.5, wide: 0.24 }, { from: 11.5, to: 12.6, wide: 0.7 }] }, // prettier-ignore
         { to: 35, wide: 1.95, slots: [{ from: 23, to: 31.6, wide: 0.25, sunk: 0.18, glow: 0.92 }, { from: 31.6, to: 32.4, wide: 0.64, sunk: 0.18, glow: 0.92 }] }, // prettier-ignore
       ],
       balconies: [{ up: 15.4, wide: 1.3, out: 0.75 }],
-      cap: { high: 4.5, tip: 0.53, out: 0, colour: 0x393b42, ends: 'crescent' },
+      cap: { high: 4.5, tip: 0.53, out: 0, colour: 0x525248, ends: 'crescent' },
     },
   ],
   eaves: [
@@ -438,6 +440,7 @@ export const around = {
       column: { kind: 'slant', broad: 2.8, deep: foot ? 0.5 : 1.32, slant: Math.sign(x) * Math.atan(0.5) },
       beam: { high: foot ? 0.58 : 0.36, deep: 1.36 },
       ...CONCRETE,
+      colour: 0xa2cfff,
     })),
   ),
   aprons: [
