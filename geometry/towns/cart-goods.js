@@ -19,6 +19,7 @@ import { C } from '../builder/primitives.js';
 
 const TURN = Math.PI * 2,
   PAPER = 0xe9e2d0, // of the cones that nuts are sold in
+  STRIPES = [0xf2eee2, 0xb3241f], // of a paper bag
   TIN = 0xc9ccce,
   ZINC = 0x9aa0a2, // of buckets
   STALKS = 0x3f6134, // sRGB, of cut flowers
@@ -93,6 +94,35 @@ const LAY = {
       layRound(faces, foot, way, [[0.033, 0.132], [0.02, 0.152], [1e-3, 0.16]], sides); // prettier-ignore
     }
   },
+  popcorn(faces, { across: [left, right], deep: [rear, front], up, high, size, colours, random, plain }) {
+    // a drift of it against the glass, higher on the side it is popped at
+    const [wide, deep] = [right - left, front - rear],
+      top = (s, t) => up + (0.1 + 0.05 * high) * size * (0.75 + 0.5 * Math.sin(2.2 * s + 0.5) + 0.12 * Math.sin(t * 7 + s * 11)),
+      CELLS = plain ? [6, 3] : [18, 10],
+      at = (i, j) => [left + (i / CELLS[0]) * wide, top(i / CELLS[0], j / CELLS[1]), rear + (j / CELLS[1]) * deep];
+    faces.use(SURFACE.gravel, C(colours[0]), 0.1);
+    for (let i = 0; i < CELLS[0]; i++) for (let j = 0; j < CELLS[1]; j++) faces.face([at(i, j + 1), at(i + 1, j + 1), at(i, j), at(i + 1, j)]);
+    for (let i = 0; i < CELLS[0]; i++) {
+      const [a, b] = [at(i, CELLS[1]), at(i + 1, CELLS[1])];
+      faces.face([[a[0], up, front], [b[0], up, front], a, b]);
+    }
+    const flake = ball(0.011 * size, 2);
+    for (let i = 0; i < (plain ? 0 : 150); i++) {
+      const [s, t] = [random(), i % 3 ? 0.8 + 0.2 * random() : random()];
+      faces.use(SURFACE.paint, dim(C(pick(colours, random)), 0.85 + 0.2 * random()), 0.05);
+      layRound(faces, [left + s * wide, top(s, t) - 0.006, rear + t * deep - 0.004], [random() - 0.5, 1, random() - 0.5], flake, 5);
+    }
+    // paper bags beside it, waiting to be filled
+    for (let i = 0; i < 4; i++) {
+      const foot = [right - 0.07 - i * 0.012, top(1, 0.5) + 0.004 + i * 0.05, rear + deep * 0.3];
+      for (let k = 0; k < 8; k++) {
+        const [a, b] = [k, k + 1].map(n => (n / 8) * TURN),
+          point = (angle, v) => [foot[0] + Math.cos(angle) * (0.032 + v * 0.1), foot[1] + v, foot[2] - Math.sin(angle) * (0.032 + v * 0.1)];
+        faces.use(SURFACE.paint, C(STRIPES[k % 2]), 0.05);
+        faces.face([point(a, 0), point(b, 0), point(a, 0.12), point(b, 0.12)]);
+      }
+    }
+  }, // prettier-ignore
   fruit(faces, { size, high, up, colours, random, plain, across: [left, right], deep: [rear, front], full }) {
     const radius = 0.037 * size,
       wide = right - left,
@@ -166,6 +196,7 @@ const COLOURS = {
   rolls: [0xcf9a57, 0xc48a48],
   cobs: [0xd9a62e, 0xcf9422],
   nuts: [0x6b3a1e],
+  popcorn: [0xefe2b8, 0xf4ecd2, 0xe6cf8e],
   fruit: [0xd9761c, 0xb3261c, 0xd8b52c, 0x6f9a2e],
   cans: [0xc4201f, 0x1e4fa0, 0x2d8a4c, 0xd8d9da, 0xe0a31c],
   bottles: [0xa9c6d2, 0x8a3b12, 0xbfd3c4],

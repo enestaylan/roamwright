@@ -12,6 +12,7 @@
  * @module
  */
 import { createHash } from '../../math/numbers/random.js';
+import { standTurned } from '../builder/city-frame.js';
 import { loftFaces } from '../builder/city-loft.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
@@ -269,19 +270,14 @@ export function container(faces, { pick, colour = 0x5d6468, wide = 1.3, high = 1
 
 /** One or more scooters side by side on their stands, noses to the street. @param {import('../builder/city-surface.js').CityFaces} faces @param {{ pick: number, count?: number, forms?: string[] }} row Names of `SCOOTERS`. */
 export function scooters(faces, { pick, count = 1, forms = ['scooter', 'courier', 'scooter', 'motorbike'] }) {
-  const chance = chanceOf(pick),
-    { frame } = faces,
-    { x, z, ax, az, nx, nz } = frame;
+  const chance = chanceOf(pick);
   for (let i = 0; i < count; i++) {
-    const along = (i - (count - 1) / 2) * 0.78,
-      turn = Math.PI / 2 - 0.35 + (chance(i, 1) - 0.5) * 0.35, // askew, so that more find room
-      [cos, sin] = [Math.cos(turn), Math.sin(turn)],
-      way = [ax * cos + nx * sin, az * cos + nz * sin],
+    const turn = 0.35 - Math.PI / 2 - (chance(i, 1) - 0.5) * 0.35, // askew, so that more find room
       form = SCOOTERS[forms[Math.floor(chance(i, 2) * forms.length)]];
-    faces.place({ ...frame, x: x + ax * along, z: z + az * along, ax: way[0], az: way[1], nx: -way[1], nz: way[0] });
-    layScooter(faces, { ...form, paint: form.box ? form.paint : PAINTS[Math.floor(chance(i, 3) * PAINTS.length)] });
+    standTurned(faces, { u: (i - (count - 1) / 2) * 0.78, turn }, () =>
+      layScooter(faces, { ...form, paint: form.box ? form.paint : PAINTS[Math.floor(chance(i, 3) * PAINTS.length)] }),
+    );
   }
-  faces.place(frame);
 }
 
 /** Cones that keep a place free. @param {import('../builder/city-surface.js').CityFaces} faces @param {{ pick: number, count?: number }} row `count` of them, 2 unless told. */

@@ -8,6 +8,19 @@ title: geometry/builder
 
 Every module of `geometry/builder/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A box with rounded corners among a town's faces: a cabinet, a machine, a crate
+
+`softBox` of `geometry/builder/city-soft.js` ([Matter and motion](matter.md)). Boxes of a town's faces with soft edges: sheet metal bent round, cast plastic, a crate worn at its corners. Nothing people make and use for years keeps a sharp edge. Worker-safe.
+
+```js
+import { softBox } from 'roamwright/geometry/builder/city-soft.js';
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+
+const faces = new CityFaces();
+faces.use(SURFACE.metal, [0.2, 0.24, 0.2], 0.5);
+softBox(faces, { wide: 1.2, deep: 0.4, from: 0.1, to: 1.3, round: 0.03 });
+```
+
 ## A color for a part, or a stuff with its wear
 
 `paint` of `geometry/builder/stuff.js` ([Matter and motion](matter.md)). The colour of a part, and what it is made of where that is said.
@@ -166,13 +179,13 @@ import { CityFaces, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-
 
 const faces = new CityFaces(),
   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
-faces.place(frame).use(SURFACE.brick, [0.25, 0.07, 0.04], 0.4); // what it is made of, its colour, how worn it is
+faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
 faces.panel(0, 0, length, 3); // three metres high
 ```
 
 **Shown by:** [bilkent/center/library-bed.js](../../examples/bilkent/center/library-bed.js), [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js).
 
-**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `veneer`, `travertine`, `tactile`, `gutter`.
+**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `veneer`, `travertine`, `tactile`, `gutter`.
 
 ## A wheel, a pipe, a can, a hoop or a loaf among the faces of a town
 
@@ -251,6 +264,18 @@ bollard(quay, { ring: 12, ahead: 6 }); // twelve in a circle, 6 m from the middl
 ```
 
 **Gives back:** `(into, options) => joints`: a list where it was built more than once.
+
+## Several things of a town's faces side by side, each turned its own way
+
+`standTurned` of `geometry/builder/city-frame.js` ([Matter and motion](matter.md)). A smaller frame within that of a town's faces: whatever is made of several things that stand each its own way (bicycles at their stand, chairs about a table) is built one by one, each about its own middle. Worker-safe.
+
+```js
+import { standTurned } from 'roamwright/geometry/builder/city-frame.js';
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+
+const faces = new CityFaces();
+for (const u of [-1, 1]) standTurned(faces, { u, turn: u * 0.4 }, () => faces.slab([-0.2, 0.2], [0, 0.5], [-0.2, 0.2]));
+```
 
 ## Tents, huts or beasts of a few triangles where they are far away
 

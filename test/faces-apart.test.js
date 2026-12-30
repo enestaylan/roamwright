@@ -87,3 +87,22 @@ test('a program for some rooms alone holds no word of the others, and houses nea
   for (const level of [LEVEL.near, LEVEL.middle])
     for (const { kind, faces } of glassOf(level)) for (let i = 0; i < faces; i++) assert.ok(kind[i * 16] < ROOM.front);
 });
+
+test('a window keeps its reflection when a real room replaces the painted room', () => {
+  const uniforms = cityGlassUniforms(cityUniforms(), null);
+  const keys = new Set();
+  for (const clear of [true, false]) {
+    const glass = createCityGlass(uniforms, { clear }),
+      shader = { uniforms: {}, ...THREE.ShaderLib.standard };
+    glass.onBeforeCompile(shader);
+    keys.add(glass.customProgramCacheKey());
+    assert.equal(glass.transparent, clear);
+    assert.equal(glass.depthWrite, !clear);
+    assert.equal(shader.uniforms.uSkyMap, uniforms.uSkyMap);
+    assert.match(shader.fragmentShader, /paneMirror = mirrored/);
+    assert.equal(shader.fragmentShader.includes('roomBehind('), !clear);
+    assert.equal(shader.fragmentShader.includes('vec4(paneMirror, paneShare)'), clear);
+    glass.dispose();
+  }
+  assert.equal(keys.size, 2);
+});

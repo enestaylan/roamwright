@@ -149,6 +149,20 @@ const walls = /* glsl */ `
     tone = mix(tone, tone * vec3(1.06, 0.98, 0.9), cityHash(id * 1.7 + seed) * (1.0 - far));
     body = mix(body * tone, vec3(0.36, 0.33, 0.29) * (0.75 + 0.5 * mid.r), joint * 0.82); tone = vec3(1.0);
     relief = (1.0 - joint) * (0.8 + 0.2 * fine.g); cityRough = 0.9; cityStands = 0.007;
+  } else if (${is('travertinePanels')}) {
+    // Vein-cut slabs, the beds running across them. Another cut of the quarry in the odd replacement.
+    float upper = step(0.4, fract(q.y)), height = 0.4 + upper * 0.2;
+    vec2 id = vec2(floor(q.x), 2.0 * floor(q.y) + upper), at = vec2(fract(q.x), (fract(q.y) - upper * 0.4) / height);
+    // A joint five millimetres wide covers at most that much of the pixel, even seen edge on.
+    vec2 span = max(dq, vec2(0.0001)), edge = min(at, 1.0 - at) * vec2(1.0, height);
+    vec2 seam = clamp((0.0025 - edge) / span + 0.5, vec2(0.0), min(vec2(1.0), 0.005 / span));
+    float joint = mix(max(seam.x, seam.y), 0.015, grey), cut = cityHash(id + seed), near = 1.0 - grey;
+    float bed = 0.5;
+    if (afar < 1.0) bed = texture2D(uDetail, q * vec2(0.12, 1.7) + vec2(cut, mid.r * 0.05)).r;
+    float pores = smoothstep(0.63, 0.83, fine.g * 0.6 + bed * 0.4) * (1.0 - afar);
+    tone *= 1.0 + (0.2 * (cut - 0.5) - 0.32 * step(0.975, cut) * wear) * near + 0.15 * (mid.r - 0.5) + 0.12 * (bed - 0.5) * (1.0 - afar);
+    tone *= 1.0 - 0.32 * pores - 0.66 * joint;
+    relief = (1.0 - joint) * (0.93 - 0.4 * pores); cityRough = 0.68 + 0.12 * mid.g; cityStands = 0.003;
   } else if (${is('stone')}) {
     float row = floor(q.y / 0.42), wide = 0.72 + 0.34 * cityHash(vec2(row, seed));
     vec2 size = vec2(wide, 0.42), c = vec2(q.x / wide + 0.5 * mod(row, 2.0), q.y / 0.42);

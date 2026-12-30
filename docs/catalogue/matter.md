@@ -46,6 +46,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `stoneShape` of `geometry/stones/stones.js`: [its smallest example](geometry-stones.md#a-boulder-a-cobble-a-slab-or-gravel-to-lay-by-the-thousand).
 
+## A box with rounded corners among a town's faces: a cabinet, a machine, a crate
+
+`softBox` of `geometry/builder/city-soft.js`: [its smallest example](geometry-builder.md#a-box-with-rounded-corners-among-a-towns-faces-a-cabinet-a-machine-a-crate).
+
 ## A broken block's bare corners, for stones drawn by the hundred or at rest on ground of your own
 
 `brokenRock` of `geometry/stones/broken-rock.js`: [its smallest example](geometry-stones.md#a-broken-blocks-bare-corners-for-stones-drawn-by-the-hundred-or-at-rest-on-ground-of-your-own).
@@ -1073,6 +1077,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Several built shapes drawn as one
 
 `joinParts` of `geometry/meshes/part-ranges.js`: [its smallest example](geometry-meshes.md#several-built-shapes-drawn-as-one).
+
+## Several things of a town's faces side by side, each turned its own way
+
+`standTurned` of `geometry/builder/city-frame.js`: [its smallest example](geometry-builder.md#several-things-of-a-towns-faces-side-by-side-each-turned-its-own-way).
 
 ## Shader code to soften the edges marked in a mesh’s normals
 

@@ -4,7 +4,8 @@
  *
  * ```js
  * const glassUniforms = cityGlassUniforms(cityUniforms(), texture), // the sky the panes mirror
- *   windows = createCityGlass(glassUniforms);
+ *   windows = createCityGlass(glassUniforms),
+ *   clear = createCityGlass(glassUniforms, { clear: true }); // the same panes when the rooms themselves are drawn
  * glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half past nine
  * ```
  *
@@ -29,7 +30,7 @@ import { createProjectedMaterial, projectedVaryings } from '../materials/surface
 const MOST = 25.5; // metres: `ROOM_MOST` of geometry/towns/city-window.js
 const is = name => `kind == ${ROOM[name]}`;
 
-const declarations = /* glsl */ `
+const glassDeclarations = /* glsl */ `
 uniform sampler2D uDetail, uSkyMap;
 uniform vec3 uDaylight, uFacing, uSkylight;
 uniform float uSkyLevel, uWet, uNight, uRooms, uHour, uPlain;
@@ -39,7 +40,9 @@ float paneHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.097
 float boxAt(vec2 p, vec2 low, vec2 high) { vec2 a = step(low, p) * step(p, high); return a.x * a.y; }
 // the coat on the glass of a tower: clear, green, bronze or grey
 vec3 coated(float h) { return h < 0.4 ? vec3(0.84, 0.95, 1.0) : h < 0.68 ? vec3(0.66, 0.86, 0.82) : h < 0.77 ? vec3(0.8, 0.71, 0.6) : vec3(0.56, 0.62, 0.68); }
-${shopGoods}${shopDazzle}vec4 paneSolid; // a curtain wall's panel or bar between its panes: its colour, and how much of the pixel it covers
+`;
+
+const declarations = /* glsl */ `${glassDeclarations}${shopGoods}${shopDazzle}vec4 paneSolid; // a curtain wall's panel or bar between its panes: its colour, and how much of the pixel it covers
 `;
 
 // A room by daylight and lamplight. In reach: cell (which room), h (where the eye's ray meets its box, 0 to 1 each way), tt and tm (how
@@ -218,6 +221,27 @@ vec3 mirrored(vec3 ray, vec3 normal, vec3 plain) {
 
 const PLAIN_MIRROR = [700, 1000]; // metres between which a pane goes over from a true mirror to a plain one
 
+// The reflection belongs to the pane. It keeps its tilt and its view across the street as a room takes the place of its picture.
+const reflection = /* glsl */ `
+    // no two panes hang quite true, and old glass is not flat
+    vec2 id = ${is('curtain')} ? floor(vec2(vAlong.x / (vSeen.x * ${(MOST / 2).toFixed(2)}), vAlong.y / (vPaint.a * ${MOST.toFixed(1)}))) : vec2(floor(vAlong.y / 1.3), 0.0);
+    float loose = ${is('curtain')} ? 0.004 : ${is('office')} || ${is('school')} ? 0.004 : ${is('home')} ? 0.012 : 0.003; vec2 lean = vec2(paneHash(id + seed), paneHash(id + seed + 9.0)) - 0.5;
+    // rolled glass is a little wavy, float glass bends only near its edges
+    vec2 bow = sin(vAlong * vec2(2.1, 2.9) + seed); lean = lean * loose * 2.0 + bow * loose * (${is('home')} ? 0.5 : 0.3);
+    vec3 across = vec3(plain.z, 0.0, -plain.x), normal = normalize(plain + across * lean.x + vec3(0.0, lean.y, 0.0));
+    float grazing = 1.0 - clamp(-dot(ray, normal), 0.0, 1.0), least = ${is('curtain')} ? 0.5 : ${is('office')} ? 0.26 : ${is('school')} ? 0.16 : ${is('lobby')} ? 0.14 : 0.1;
+    paneShare = least + (1.0 - least) * pow(grazing, 5.0);
+    paneMirror = mirrored(ray, normal, plain) * (${is('curtain')} ? coated(paneHash(vec2(seed, 2.0))) : vec3(1.0));
+    { vec3 bent = reflect(ray, normal); paneMirror += (${is('office')} || ${is('curtain')} ? 0.2 : 0.45) * screenLightAt(vL + bent * 7.0, bent); } // the screens over the way, out of focus`;
+
+const clearPane = /* glsl */ `
+  {
+    int kind = int(vMade.x + 0.5); float seed = floor(vMade.y + 0.5);
+    vec3 plain = normalize(vLN), ray = normalize(vL - cameraPosition), paneMirror; float paneShare;
+    ${reflection}
+    diffuseColor = vec4(paneMirror, paneShare);
+  }`;
+
 const paint = /* glsl */ `
   diffuseColor.rgb = vec3(0.0);
   vec3 paneLight, paneMirror; float paneShare, paneRough = 0.07;
@@ -235,17 +259,8 @@ const paint = /* glsl */ `
   } else {
     float pixel = max(max(fwidth(vAlong.x), fwidth(vAlong.y)), 1e-4), steep = 1.0 - smoothstep(0.35, 0.8, abs(plain.y));
     paneLight = steep > 0.0 ? roomBehind(1.0 - smoothstep(${is('shop')} || ${is('lobby')} ? 0.025 : 0.01, ${is('shop')} || ${is('lobby')} ? 0.12 : 0.05, pixel), normalize(vNormal)) * steep : vec3(0.0);
-    // no two panes hang quite true, and old glass is not flat
-    vec2 id = ${is('curtain')} ? floor(vec2(vAlong.x / (vSeen.x * ${(MOST / 2).toFixed(2)}), vAlong.y / (vPaint.a * ${MOST.toFixed(1)}))) : vec2(floor(vAlong.y / 1.3), 0.0);
-    float loose = ${is('curtain')} ? 0.004 : ${is('office')} || ${is('school')} ? 0.004 : ${is('home')} ? 0.012 : 0.003; vec2 lean = vec2(paneHash(id + seed), paneHash(id + seed + 9.0)) - 0.5;
+    ${reflection}
     vec4 wave = texture2D(uDetail, vAlong * 0.31 + seed * 0.13);
-    // rolled glass is a little wavy, float glass bends only near its edges
-    vec2 bow = sin(vAlong * vec2(2.1, 2.9) + seed); lean = lean * loose * 2.0 + bow * loose * (${is('home')} ? 0.5 : 0.3);
-    vec3 across = vec3(plain.z, 0.0, -plain.x), normal = normalize(plain + across * lean.x + vec3(0.0, lean.y, 0.0));
-    float grazing = 1.0 - clamp(-dot(ray, normal), 0.0, 1.0), least = ${is('curtain')} ? 0.5 : ${is('office')} ? 0.26 : ${is('school')} ? 0.16 : ${is('lobby')} ? 0.14 : 0.1;
-    paneShare = least + (1.0 - least) * pow(grazing, 5.0);
-    paneMirror = mirrored(ray, normal, plain) * (${is('curtain')} ? coated(paneHash(vec2(seed, 2.0))) : vec3(1.0));
-    { vec3 bent = reflect(ray, normal); paneMirror += (${is('office')} || ${is('curtain')} ? 0.2 : 0.45) * screenLightAt(vL + bent * 7.0, bent); } // the screens over the way, out of focus
     // dust and the marks of rain
     float dirt = (0.05 + 0.09 * smoothstep(0.45, 0.8, wave.g * 0.4 + wave.r * 0.6)) * (${is('home')} || ${is('stair')} || ${is('store')} ? 1.0 : 0.4) * (1.0 - 0.6 * uWet);
     diffuseColor.rgb = vec3(0.4, 0.38, 0.34) * dirt; paneLight *= 1.0 - dirt;
@@ -318,15 +333,35 @@ const knowing = (text, rooms) => {
  *
  * @param {ReturnType<typeof cityGlassUniforms>} uniforms What it reads.
  * @param {object} [options]
+ * @param {boolean} [options.clear=false] For a window with a real room behind it. Draw only the reflection over the room.
  * @param {boolean} [options.over=false] For panes laid on a wall without a hole, far off: drawn a hair nearer to the eye.
  * @param {(keyof typeof ROOM)[] | null} [options.rooms] The kinds of room behind these panes, by their names in `ROOM`, where no other ever comes: a program
  *   that knows the shelves of a shop is slow for every other window too, so a street's shops and its other panes are the quicker drawn apart
  *   (`facesApart`). All of them unless given.
  * @returns {import('three').MeshStandardMaterial} The material, for geometry with `aPaint`, `aAlong` and `aKind`.
  */
-export function createCityGlass(uniforms, { over = false, rooms = null } = {}) {
+export function createCityGlass(uniforms, { clear = false, over = false, rooms = null } = {}) {
   const parameters = { roughness: 0.07, metalness: 0 };
   if (over) Object.assign(parameters, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  if (clear) {
+    return createProjectedMaterial(
+      { ...parameters, transparent: true, depthWrite: false },
+      {
+        cacheKey: 'city-glass-clear',
+        uniforms,
+        vertex: cityVertex,
+        declarations: projectedVaryings + glassDeclarations + screenLightRead + mirror,
+        color: clearPane,
+        finish(shader) {
+          // What stands opposite is already lit. A second sky from the scene would hide the room.
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            'outgoingLight = diffuseColor.rgb;\n#include <opaque_fragment>',
+          );
+        },
+      },
+    );
+  }
   const room = mappedRoom({
     dimensions: `vSeen.x * ${MOST.toFixed(1)}, vPaint.a * ${MOST.toFixed(1)}, 5.5`,
     place: `vec2(vSeen.x * ${MOST.toFixed(1)} - vAlong.x, vAlong.y)`,

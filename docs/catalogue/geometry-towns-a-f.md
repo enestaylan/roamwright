@@ -150,6 +150,25 @@ rockWalls(into, { wide: 40, deep: 30, high: 24, gate: [5, 6] }); // a way in thr
 galleryRows(into, { ahead: -9, wide: 20, high: 22, floors: 7 });
 ```
 
+## A club's stand on a campus, an information stand in a square, a table of a fair with people at it
+
+`buildClubStand` of `geometry/towns/club-stand.js` ([Wholes](whole.md)). A stand that a club, a charity or a party of friends sets up in a square for a day: tables in a row under cloths with its name, leaflets on them, chairs behind, banners that roll out of their cases at its sides, a tent over it or none, a loudspeaker, feather flags. Its parts are those of `stand-parts.js`; it tells where those who keep it stand and sit, and where those stop who ask. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildClubStand } from 'roamwright/geometry/towns/club-stand.js';
+
+const faces = new CityFaces();
+const { keepers, visitors } = buildClubStand(
+  faces,
+  { name: 'CHESS SOCIETY', cloth: 0x1f3f2f, tent: null, rollUps: [{ print: { words: [{ text: 'PLAY', at: 0.7, high: 0.1 }] } }] },
+  { x: 4, z: -2, turn: 0.3 },
+);
+keepers[0]; // { x, z, turn, seated }
+```
+
+**Gives back:** Where its people are, and the rest. **Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js).
+
 ## A cobbled place before a town's gate, or a raised road up to it
 
 `buildGateApron` of `geometry/towns/fort-gate-approach.js` ([Parts](part.md)). Exterior approaches for walled city gates: raised cobbled road causeways with kerbs, soil embankments, walkable decks, and roadside lean-to shelters; and fanned cobbled gate aprons with kerbstones, approach verge lamps, horse troughs, waiting-traffic props, and outskirt shacks. Worker-safe.
@@ -1338,6 +1357,20 @@ ways.filter(({ crosses }) => crosses !== undefined).length; // 1
 ```
 
 **Gives back:** For `createOpenWalkers`. **Shown by:** [times-square/streets.js](../../examples/times-square/streets.js).
+
+## People who walk round the carts, stands, bicycles and cabinets of a street
+
+`boxesOf` of `geometry/towns/fitting-room.js` ([Wholes](whole.md)). How much ground the things of a street take that stand in the way of whoever walks: carts, stands, bicycles, cabinets, machines at a wall. By it people walk round them (`roundPlacesOf`), nobody walks through them (`boxesOf`, which `solidsOfRows` of furnished-ways.js asks for), and a test can tell whether one stands in a door. Worker-safe.
+
+```js
+import { boxesOf, roundPlacesOf } from 'roamwright/geometry/towns/fitting-room.js';
+
+const row = { kind: 'cabinet', x: 4, z: 2, ax: 1, az: 0 };
+boxesOf(row); // [{ points: [[3.35, 1.75], ...], high: 1.35 }]
+roundPlacesOf(row); // [{ x: 3.68, z: 2, r: 0.5 }, ...] for the `blocks` of a crowd
+```
+
+**Gives back:** `[x, z]` corners, and metres over the ground. **Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js).
 
 ## Piers along a city's river
 
