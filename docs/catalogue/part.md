@@ -970,6 +970,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `toadPose` of `motion/animals/toad-pose.js`: [its smallest example](motion-animals.md#a-frog-or-toad-that-sits-breathes-and-hops-off).
 
+## A front of a house of today in a frame of bays, with narrow windows between fins on its top floor
+
+`framedBays` of `geometry/premises/framed-bays.js`: [its smallest example](geometry-premises.md#a-front-of-a-house-of-today-in-a-frame-of-bays-with-narrow-windows-between-fins-on-its-top-floor).
+
 ## A fruit, an onion, an egg or a roll of my own, or a ball of clay
 
 `roundFood` of `geometry/props/round-food.js`: [its smallest example](geometry-props-m-r.md#a-fruit-an-onion-an-egg-or-a-roll-of-my-own-or-a-ball-of-clay).
@@ -1337,6 +1341,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A house whose walls lie under creeper, up to the eaves and round its windows
 
 `coverFronts` of `geometry/premises/covered-fronts.js`: [its smallest example](geometry-premises.md#a-house-whose-walls-lie-under-creeper-up-to-the-eaves-and-round-its-windows).
+
+## A house's round end in bays, or a front stepped by its piers, as corners for its plan and its rooms
+
+`roundEnd` of `geometry/premises/plan-lines.js`: [its smallest example](geometry-premises.md#a-houses-round-end-in-bays-or-a-front-stepped-by-its-piers-as-corners-for-its-plan-and-its-rooms).
 
 ## A huge moon low over the land, or one that comes up out of the dark
 
@@ -2314,9 +2322,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `hangingSign` of `geometry/towns/sign-parts.js`: [its smallest example](geometry-towns-s-z.md#a-sign-over-a-door-a-round-of-rings-on-a-wall-or-cloth-hung-down-a-front).
 
-## A signpost or direction board, a wall clock, a scoreboard
+## A signpost or direction board, a directory of a building's floors, a wall clock, a scoreboard
 
-`wayBoard` of `geometry/props/telling-parts.js`: [its smallest example](geometry-props-s-z.md#a-signpost-or-direction-board-a-wall-clock-a-scoreboard).
+`wayBoard` of `geometry/props/telling-parts.js`: [its smallest example](geometry-props-s-z.md#a-signpost-or-direction-board-a-directory-of-a-buildings-floors-a-wall-clock-a-scoreboard).
 
 ## A skeletal spiral stair of bronze or iron, or a narrow winding stair of planks
 
@@ -3981,6 +3989,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Pricked, hanging or folded ears for a breed of dog of my own
 
 `CANINE_EARS` of `geometry/animals/canine-ears.js`: [its smallest example](geometry-animals.md#pricked-hanging-or-folded-ears-for-a-breed-of-dog-of-my-own).
+
+## Printed banners clamped to a lamp post or a cylindrical antenna under its arms
+
+`hangMastBanners` of `geometry/towns/mast-fittings.js`: [its smallest example](geometry-towns-m-r.md#printed-banners-clamped-to-a-lamp-post-or-a-cylindrical-antenna-under-its-arms).
 
 ## Quality for phone and desk that fits itself to the device
 

@@ -34,6 +34,8 @@ const ACROSS = [-0.4, 0, 0.4]; // where over its breadth the end of a flight is 
  * @param {number} [o.sparse=18] Metres between the places within it where it keeps the land's own height; none lies nearer to a flight than that.
  * @param {number[]} [o.first] `[x, z]`, the corner their rows begin at; half a step within the outline if not said.
  * @param {number} [o.soft=3] As `groundThrough` takes it. @param {number} [o.blend=3] Metres over which it passes into the land outside.
+ * @remarks Where a court has a known level from wall to stair, include its outline as a separate grade with
+ *   `firm: true`, extending to the next grid point under the steps. Otherwise the higher landings also pull on the court.
  * @returns {{ points: number[][], y: (x: number, z: number) => number, blend: number }} A grade for `layGround` and `workedHeights`.
  */
 export function steppedPaving({

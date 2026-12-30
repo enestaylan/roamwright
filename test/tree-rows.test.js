@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { insideFootprints } from '../geometry/ground/point-buckets.js';
-import { treeRows } from '../geometry/maps/map-woods.js';
+import { treeRows, treeStems } from '../geometry/maps/map-woods.js';
 
 test('a long or overlapping footprint holds even in a cell with none of its corners', () => {
   const built = insideFootprints(
@@ -71,4 +71,17 @@ test('later rows avoid previous and existing trees, including across cell bounda
     other.push(tree);
   }
   assert.throws(() => treeRows([{ ...row, apart: 0 }]), RangeError);
+});
+
+test('a new stand keeps the space of existing stems even just beyond its edge', () => {
+  const trees = Float32Array.of(4, 10, -2, 1, 0.5, 8, 9, 6, 1, 0.2, 5, 12, 13, 1, 0.9),
+    rect = { x0: 0, z0: 0, x1: 10, z1: 10 };
+  assert.deepEqual(treeStems(trees, { rect, r: 2 }), [
+    { x: 4, z: -2, r: 2 },
+    { x: 8, z: 6, r: 2 },
+  ]);
+  assert.deepEqual(
+    treeStems(trees).map(({ z }) => z),
+    [-2, 6, 13],
+  );
 });

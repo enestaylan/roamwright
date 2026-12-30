@@ -19,6 +19,15 @@ const WAYS = 97, // the numbers a way of sitting is drawn by (motion/people/rest
   DRAWS = 16;
 
 /**
+ * Whether somebody has their clothes already: a crowd that is drawn has given each of its people the number of their look in place of its name, the first of them 0, and
+ * that is not changed any more.
+ *
+ * @param {{ look?: string | number }} figure One of the people.
+ * @returns {boolean} True for whoever is dressed.
+ */
+export const isDressed = ({ look }) => typeof look === 'number';
+
+/**
  * A figure's own number that is no friend's: how one sits and what colour one's things are both go by it (rest-ways.js, rendering/people/things-at-hand.js).
  *
  * @param {number} nth Which of the ways of sitting one has: another for each friend.
@@ -93,7 +102,8 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
       },
       n = made.length,
       figure = taken(party.dressedFor);
-    if (looks.length && !who && !look && !figure.look) row.look = looks[(party.dress + party.members.length) % looks.length];
+    if (isDressed(figure)) delete row.look;
+    else if (looks.length && !who && !look && !figure.look) row.look = looks[(party.dress + party.members.length) % looks.length];
     made.push(Object.assign(figure, row));
     party.members.push({
       ...{ n, way: footWay(), gone: 0, slowed: 1, dodge: 0, habit: isPhoning ? 'phone' : 'walk' },

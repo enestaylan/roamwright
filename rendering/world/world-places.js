@@ -46,6 +46,26 @@ export function addressedPlaces({ places = [], roads = [], names, search }) {
   return [...known, ...streets, ...found];
 }
 
+/**
+ * The range a camera needs from each named lookout, measured once when the land is ready.
+ * @param {object[]} places The world's places with their optional `sight` in world metres.
+ * @param {object[]} views Its named views.
+ * @param {(x: number, z: number) => number} ground Height in metres.
+ * @returns {{ x: number, y: number, z: number, distance: number }[]}
+ */
+export function sightRanges(places, views, ground) {
+  const ranges = [];
+  for (const { name, sight } of places) {
+    if (!sight) continue;
+    const view = views.find(row => row.place === name);
+    if (!view) continue;
+    const [x, up, z] = view.eye,
+      y = (view.level ?? ground(x, z)) + up;
+    ranges.push({ x, y, z, distance: Math.hypot(sight[0] - x, sight[1] - y, sight[2] - z) });
+  }
+  return ranges;
+}
+
 // The middle of a road, along its length.
 function middleOf(line) {
   const steps = line.slice(1).map(([x, z], i) => Math.hypot(x - line[i][0], z - line[i][1]));

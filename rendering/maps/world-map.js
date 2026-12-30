@@ -505,4 +505,4 @@ export function createWorldMap({
 }
 
 const townsAndCountries = land => land.locations.filter(place => place.kind === 'region' || place.kind === 'city');
-const isNamedSpot = place => place.kind !== 'region';
+const isNamedSpot = place => !place.sight && place.kind !== 'region';

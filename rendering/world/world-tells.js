@@ -100,7 +100,7 @@ export function createWorldTells({
     met = new THREE.Vector3(),
     spot = { x: 0, y: 0, z: 0, on: 'ground', far: 0 },
     told = places
-      .filter(({ kind, reach }) => reach || (kind !== 'region' && kind !== 'district'))
+      .filter(({ kind, reach, sight }) => !sight && (reach || (kind !== 'region' && kind !== 'district')))
       .map(place => ({
         ...{ x: place.x, z: place.z, reach: place.reach ?? REACH },
         card: { name: place.name, sub: place.kind ? PLACE_KINDS[place.kind] : '', text: place.desc },
