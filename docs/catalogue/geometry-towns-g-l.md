@@ -75,7 +75,7 @@ import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 
 const faces = new CityFaces(),
-  { solids } = guardRail(faces, { line: [[0, 0], [30, 0], [50, 8]], bolts: true, reflector: 0xb53528 }); // the road to its right as the line runs
+  { solids } = guardRail(faces, { line: [[0, 0], [30, 0], [50, 8]], bolts: true, lip: 0xe7ebec }); // the road to its right as the line runs
 scene.add(cityMesh(faces, kit.outside));
 ```
 

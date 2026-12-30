@@ -4,7 +4,7 @@
  *
  * ```js
  * const faces = new CityFaces(),
- *   { solids } = guardRail(faces, { line: [[0, 0], [30, 0], [50, 8]], bolts: true, reflector: 0xb53528 }); // the road to its right as the line runs
+ *   { solids } = guardRail(faces, { line: [[0, 0], [30, 0], [50, 8]], bolts: true, lip: 0xe7ebec }); // the road to its right as the line runs
  * scene.add(cityMesh(faces, kit.outside));
  * ```
  *
@@ -49,13 +49,14 @@ const USUAL = Object.freeze({
  * @param {number} [form.high=0.75] Its upper edge over the ground.
  * @param {number} [form.post=4] Metres from post to post.
  * @param {number} [form.colour=0x9aa0a3] sRGB. @param {number} [form.wear=0.42] 0 to 1.
+ * @param {number} [form.lip] sRGB of the exposed upper fold where rain keeps the zinc clean. Defaults to the colour of the beam.
  * @param {number | null} [form.reflector=0xa8322a] The colour of the reflectors, tapered flags midway along alternate spans. Pass null for none.
  * @param {boolean} [form.bolts=false] Show the two bolt heads on each crest at a join.
  * @param {boolean} [form.dives=false] Whether its ends come down into the ground.
  * @returns {{ solids: { points: number[][], y0: number, y1: number }[] }} What nobody walks through, for `addHouses`.
  */
 export function guardRail(faces, { line, heightAt = () => 0, ...told }) {
-  const { side, bend, high, post, colour, wear, reflector, bolts, dives } = { ...USUAL, ...told },
+  const { side, bend, high, post, colour, lip = colour, wear, reflector, bolts, dives } = { ...USUAL, ...told },
     places = placesAlong(roundCorners(line, { radius: () => bend }).points, BEAM),
     last = places.length - 1,
     every = Math.max(1, Math.round(post / BEAM)),
@@ -73,12 +74,14 @@ export function guardRail(faces, { line, heightAt = () => 0, ...told }) {
       z + ax * (BLOCK + out - back),
     ];
   faces.place(WORLD);
-  faces.use(SURFACE.metal, C(colour), wear);
+  const sheet = C(colour),
+    bright = C(lip);
   stops.slice(1).forEach((next, i) => {
     const [left, right] = side > 0 ? [stops[i], next] : [next, stops[i]];
     WAVES.slice(1).forEach((upper, k) => {
       const lower = WAVES[k],
         along = [[0, lower[1]], [BEAM, lower[1]], [0, upper[1]], [BEAM, upper[1]]]; // prettier-ignore
+      faces.use(SURFACE.metal, k === WAVES.length - 2 ? bright : sheet, wear);
       faces.face([on(left, lower, 0), on(right, lower, 0), on(left, upper, 0), on(right, upper, 0)], along);
       faces.face([on(right, lower, THICK), on(left, lower, THICK), on(right, upper, THICK), on(left, upper, THICK)], along);
     });

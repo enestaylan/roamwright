@@ -70,8 +70,8 @@ export const DRY_GROUND = [
   },
   // Pale crushed stone at the feet of the posts (south-middle/30 and 112).
   {
-    line: '-142.8,288.45 -139.1,288.65 -136,289.4 -133.1,290.85 -130.65,293 -128.9,295.7 -127.85,299 -124.45,322.3 -123.65,325.45 -122.45,329.1 -121.1,328.6 -123,322 -126.35,298.7 -127.6,295 -129.4,292.1 -132.3,289.6 -135.4,288 -139,287.1 -142.5,286.9',
-    turf: { surface: 'soil', colour: 0xe0d6c9, wear: 0.74, seed: 4 },
+    line: '-142.8,288.45 -139.1,288.65 -136,289.4 -133.1,290.85 -130.65,293 -128.9,295.7 -127.85,299 -124.45,322.3 -123.65,325.45 -122.45,329.1 -121.1,328.6 -123,322 -123.82,318.2 -123.7,316.8 -124.75,314 -124.5,312 -125.8,306 -125.62,305 -126.35,302 -126.06,300.7 -126.9,299.5 -126.65,298.7 -127.9,296 -127.6,295 -129.1,293.6 -129.4,292.1 -131,291.3 -132.3,289.6 -135.4,288 -139,287.1 -142.5,286.9',
+    turf: { surface: 'soil', colour: 0xeadfd4, wear: 0.74, seed: 4 },
     cover: { soft: 0.3, dry: 1, damp: 0, stony: 0.96, worn: 0.82, tones: { ...GRAVEL, earth: 0xd1c1ac, stones: 0xece3d9 } },
   },
 ]; // prettier-ignore
@@ -86,7 +86,9 @@ export const DRY_SHRUBS = [
   { at: '-122.6,291.2', kind: 'lilac', reach: 1.25, count: 6, size: [0.95, 1.3] },
   { at: '-111,287.5 -106.4,296 -114.6,283 -104,275.4', kind: 'underwood', reach: 0.35, count: 2, size: [0.7, 1] },
   { at: '-119.2,299 -121.4,311 -110.2,303.4 -112.4,277.6 -103.6,287 -119.8,285.4 -106.8,281', kind: 'bunchGrass', reach: 1.6, count: 5, size: [0.8, 1.25] },
-  { at: '-138,287.6 -133.4,289.2 -127.9,295 -126.5,300 -125.9,303.3 -125.5,306.7 -124,316.4 -123.1,323.1', kind: 'bunchGrass', reach: 0.36, count: 3, size: [0.35, 0.7] },
+  { at: '-138,287.6 -133.4,289.2 -127.9,295 -126.5,300 -125.9,303.3 -125.5,306.7 -124,316.4 -123.1,323.1', kind: 'bunchGrass', reach: 0.55, count: 6, size: [0.35, 0.8] },
+  { at: '-131.8,290.2 -130.6,291.4 -128.8,293.5 -127.15,298.3 -126.3,301.3 -124.6,310.3 -123,325', kind: 'thistle', reach: 0.38, count: 4, size: [0.27, 0.52] },
+  { at: '-153,309 -150,301 -155,332.2 -142.6,333.3 -149.2,340 -138.6,318.8 -137.2,302.4 -144.7,313.8', kind: 'bunchGrass', reach: 2.7, count: 8, size: [0.55, 1] },
 ]; // prettier-ignore
 
 /** The sun-bleached asphalt of the car park on 1598. Cadde. */
@@ -95,7 +97,9 @@ export const PALE_ASPHALT = 0xb5b0a4;
 /** West of the sports hall, facing the traffic to the right. The posts follow the back of the kerb round the bend between the two drives (south-middle/30, 112, 118). */
 export const GUARD_RAIL = {
   bolts: true,
-  reflector: 0xa72a1c,
+  colour: 0x77889a,
+  lip: 0xf5f5f2,
+  reflector: 0x822116,
   line: readMapLine(
     '-142.5,288 -139,288.2 -135.8,288.95 -132.8,290.45 -130.25,292.72 -128.45,295.45 -127.4,298.9 -126.25,306.4 -124,322.2 -123.22,325.3 -122.02,328.9',
   ),
