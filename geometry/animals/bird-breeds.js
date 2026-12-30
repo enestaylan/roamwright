@@ -62,6 +62,16 @@ export const BIRD_BREEDS = Object.freeze({
       ...{ rump: 0x84786a, under: 0xb0a594, fringe: 0xa48a6c, edge: 0.75, shine: 0, horn: 0x3b342e, leg: 0xa37a62, iris: 0x24160e },
     },
   },
+  // the crow of the towns from the Balkans to the Near East: a crow's shape, ash-grey but for the head, the bib, the wings and the tail
+  'hooded crow': {
+    title: 'hooded crow',
+    breed: { like: 'crow', mass: 0.51 },
+    coat: {
+      ...{ color: 0x9a948b, back: 0x958f87, belly: 0xa19b92, rump: 0x9a948b, under: 0x3a3a3d },
+      ...{ head: 0x1d1e22, nape: 0x232428, neck: 0x4c4a49, throat: 0x1b1c20, wing: 0x202126, flight: 0x1a1b1f, tail: 0x1b1c20 },
+      ...{ fringe: 0xaaa49a, edge: 0.18 },
+    },
+  },
   duck: {
     title: 'duck',
     breed: {

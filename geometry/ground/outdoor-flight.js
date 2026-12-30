@@ -25,7 +25,7 @@
 import { OPEN_SKY, SIDE, SURFACE } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 
-const FOOT = 0.4, // metres it goes down under its lowest step
+const FOOT = 0.4, // metres below its foot or the lowest adjoining ground
   NOSE = 0.02, // metres a tread stands out over its riser
   SLAB = 0.05, // how thick that lip is
   WORN = 0.012, // metres its edge is rounded over by all who have stepped on it
@@ -53,8 +53,9 @@ const FOOT = 0.4, // metres it goes down under its lowest step
  *
  * @param {OutdoorFlight} flight
  * @returns {{ outline: number[][], middle: { x: number, z: number }, foot: number, top: number, begins: number[], stepAt: (x: number, z: number) => number,
- *   walls: { outline: number[][], topAt: Function }[], solids: object[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }} `begins` is where each step begins, metres from the foot, and the end of the last; `stepAt` is how high one stands on it; `walls` are its cheeks; `solids`
- *   its rails as `createSpaces().addSolids` takes them; `build` adds its faces.
+ *   walls: { outline: number[][], topAt: Function }[], solids: object[], build: (faces: import('../builder/city-surface.js').CityFaces, land?: { heightAt: Function, crossings: Function }) => void }} `begins` is where each step begins, metres from the foot, and the end of the last; `stepAt` is how high one stands on it; `walls` are its cheeks; `solids`
+ *   its rails as `createSpaces().addSolids` takes them. `build` adds its faces, down into `land` where given.
+ *   `land.crossings(a, b)` gives distances along an edge at which the ground changes slope.
  */
 export function layFlight(flight) {
   const {
@@ -126,7 +127,23 @@ export function layFlight(flight) {
       const [a, b] = [across(railAt(share, 0), 0), across(railAt(share, run), run)];
       return { x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, hx: Math.hypot(b[0] - a[0], b[1] - a[1]) / 2, hz: 0.04, rot: Math.atan2(a[1] - b[1], b[0] - a[0]) }; // prettier-ignore
     }),
-    build(faces) {
+    build(faces, land) {
+      // The ground can fall away at either corner or halfway along a wall, even when both ends meet their landings.
+      let bottom = foot;
+      if (land && thick === null) {
+        const margin = cheeks?.width ?? 0,
+          boundary = strip([-1, -margin], [1, margin]);
+        for (const [i, a] of boundary.entries()) {
+          const b = boundary[(i + 1) % boundary.length],
+            dx = b[0] - a[0],
+            dz = b[1] - a[1],
+            length = Math.hypot(dx, dz);
+          bottom = Math.min(bottom, land.heightAt(...a));
+          for (const at of land.crossings(a, b))
+            bottom = Math.min(bottom, land.heightAt(a[0] + (dx * at) / length, a[1] + (dz * at) / length));
+        }
+      }
+      const base = bottom - FOOT;
       // seen by who stands before it: along it to the right of who climbs, out of it towards them
       faces.place({ x: from[0], y: 0, z: from[1], ax: nx, az: nz, nx: -ux, nz: -uz }, OPEN_SKY);
       const stuff = () => faces.use(SURFACE[surface], paint(faces, colour), wear, Math.round(Math.abs(from[0] * 7 + from[1] * 13)) & 255);
@@ -135,7 +152,7 @@ export function layFlight(flight) {
         const y = foot + riser * (i + 1),
           [near, far] = [halfAt(begins[i]), halfAt(begins[i + 1])];
         faces.shade = 0.8;
-        faces.panel(-near, y - riser - (i || thick !== null ? 0 : FOOT), near, y - SLAB, -begins[i]);
+        faces.panel(-near, i || thick !== null ? y - riser : base, near, y - SLAB, -begins[i]);
         faces.shade = 1;
         if (ends[0] === ends[1])
           faces.slab([-near, near], [y - SLAB, y], [-begins[i + 1], -begins[i] + NOSE - WORN], SIDE.top + SIDE.left + SIDE.right);
@@ -151,7 +168,7 @@ export function layFlight(flight) {
         }
       }
       // its sides, where no wall hides them: up to every tread
-      const under = i => (thick === null ? foot - FOOT : Math.max(foot, foot + riser * i - thick)); // its underside where the tread `i` begins
+      const under = i => (thick === null ? base : Math.max(foot, foot + riser * i - thick)); // its underside where the tread `i` begins
       for (const side of [-1, 1].filter(each => !sides.includes(each)))
         for (let i = 0; i < steps; i++) {
           const y = foot + riser * (i + 1) - SLAB,
@@ -173,14 +190,13 @@ export function layFlight(flight) {
       const beam = ([s0, m0], [s1, m1], lift) => {
         const [left, right] = [along => sideAt(s0, m0, along), along => sideAt(s1, m1, along)];
         for (let i = 0; i + 1 < line.length; i++) {
-          const [[a0, h0], [a1, h1]] = [line[i], line[i + 1]],
-            low = foot - FOOT;
-          faces.face([[left(a1), low, -a1], [left(a0), low, -a0], [left(a1), h1 + lift, -a1], [left(a0), h0 + lift, -a0]]); // prettier-ignore
-          faces.face([[right(a0), low, -a0], [right(a1), low, -a1], [right(a0), h0 + lift, -a0], [right(a1), h1 + lift, -a1]]); // prettier-ignore
+          const [[a0, h0], [a1, h1]] = [line[i], line[i + 1]];
+          faces.face([[left(a1), base, -a1], [left(a0), base, -a0], [left(a1), h1 + lift, -a1], [left(a0), h0 + lift, -a0]]); // prettier-ignore
+          faces.face([[right(a0), base, -a0], [right(a1), base, -a1], [right(a0), h0 + lift, -a0], [right(a1), h1 + lift, -a1]]); // prettier-ignore
           faces.face([[left(a0), h0 + lift, -a0], [right(a0), h0 + lift, -a0], [left(a1), h1 + lift, -a1], [right(a1), h1 + lift, -a1]]); // prettier-ignore
         }
-        faces.panel(left(0), foot - FOOT, right(0), foot + riser + lift, 0);
-        faces.face([[right(run), foot - FOOT, -run], [left(run), foot - FOOT, -run], [right(run), top + lift, -run], [left(run), top + lift, -run]]); // prettier-ignore
+        faces.panel(left(0), base, right(0), foot + riser + lift, 0);
+        faces.face([[right(run), base, -run], [left(run), base, -run], [right(run), top + lift, -run], [left(run), top + lift, -run]]); // prettier-ignore
       };
       if (cheeks) {
         faces.use(SURFACE[cheeks.surface ?? surface], paint(faces, cheeks.colour ?? colour), wear);
@@ -279,6 +295,7 @@ const MOVED = 0.25, // metres from one try to the next
 
 /**
  * Flights moved, each whole and as little as it takes, off what no steps may lie on: a carriageway, a pool.
+ * The foot includes the lip of the first tread, even when the flight runs downhill.
  *
  * @param {OutdoorFlight[]} flights
  * @param {(x: number, z: number) => boolean} isTaken Whether a place is such a one (`coveredBy`, road-surface.js).
@@ -297,18 +314,31 @@ export function flightsBeside(flights, isTaken, { most = 5 } = {}) {
       long = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1,
       [dx, dz] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long],
       half = Math.max(width, widthTo) / 2 + (cheeks?.width ?? 0),
+      climbs = (flight.y1 ?? 0) >= (flight.y0 ?? 0),
       rows = Math.max(1, Math.ceil(long / LOOKS)),
       wide = Math.max(1, Math.ceil((2 * half) / LOOKS)),
-      isFree = ([along, aside]) => {
-        for (let i = 0; i <= rows; i++)
-          for (let k = 0; k <= wide; k++) {
-            const [u, v] = [along + (long * i) / rows, aside + half * ((2 * k) / wide - 1)];
-            if (isTaken(from[0] + dx * u - dz * v, from[1] + dz * u + dx * v)) return false;
-          }
+      clearAcross = (u, aside) => {
+        for (let k = 0; k <= wide; k++) {
+          const v = aside + half * ((2 * k) / wide - 1);
+          if (isTaken(from[0] + dx * u - dz * v, from[1] + dz * u + dx * v)) return false;
+        }
         return true;
+      },
+      clearRun = (along, aside) => {
+        for (let i = 0; i <= rows; i++) if (!clearAcross(along + (long * i) / rows, aside)) return false;
+        return true;
+      },
+      lip = climbs ? -NOSE : long + NOSE,
+      fit = (along, aside) => {
+        if (!clearRun(along, aside)) return null;
+        if (clearAcross(along + lip, aside)) return [along, aside];
+        // Only the lip crosses the kerb. Try its own depth before moving the whole flight another quarter metre.
+        const back = along + (climbs ? NOSE : -NOSE);
+        return Math.abs(back) <= most && clearRun(back, aside) && clearAcross(back + lip, aside) ? [back, aside] : null;
       };
-    if (isFree([0, 0])) return [flight];
-    const found = tries.find(isFree);
+    let found = fit(0, 0);
+    if (found && !found[0] && !found[1]) return [flight];
+    for (let i = 0; !found && i < tries.length; i++) found = fit(...tries[i]);
     if (!found) return [];
     const [along, aside] = found,
       moved = ([x, z]) => [x + dx * along - dz * aside, z + dz * along + dx * aside];

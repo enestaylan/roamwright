@@ -32,7 +32,6 @@ building.update(dt, { camera, bodies: [visitor] });
 
 **Made of:**
 
-- `rendering/premises/drawn-around.js`: What stands outside a building and belongs to it, as meshes: its porches, decks, colonnades and bridges, drawn at once with its walls, and its things (canopies, letters, lamps), built one by one over the next frames.
 - `rendering/premises/drawn-cell.js`: One room of a building as meshes, with what lies open over it: its walls at once, under an even light, then its furniture and the light its windows and lamps give, piece by piece over the next frames.
 - `rendering/premises/drawn-door.js`: A door of a building as meshes, moved by whoever comes to it: hinged, sliding or revolving.
 - `rendering/premises/drawn-lift.js`: A lift of a building as meshes: its cabin with its own doors, going up and down in its shaft; the name of the storey it is at, within and beside each landing's doors; and the doors of the landings, which open where it stands and nowhere else.
@@ -70,7 +69,7 @@ const kit = createWalkInKit({ mirrored: skyTexture }),
 standClosedHouses({ plans: [shed], kit, parent: scene });
 ```
 
-**Gives back:** `houses` as `addHouses` takes them, their outlines in the world; `ready` once all stand. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `houses` as `addHouses` takes them, their outlines in the world; `ready` once the shells stand. Call `update(camera, level.reach)` each frame. Infinity keeps every fitting. Await `settled()` for a still. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## The materials of buildings one walks into, lit by their windows and lamps
 
@@ -99,3 +98,7 @@ isLitBy(opening, table, { x: 0, y: 0.6, z: -0.8 }); // true: its shadow is worth
 ```
 
 **Gives back:** Whether light that comes in by the opening may fall on something of the box: never false where it does.
+
+## Inner parts that several share
+
+- `rendering/premises/drawn-around.js`: What stands outside a building and belongs to it, as meshes: its porches, decks, colonnades and bridges, drawn at once with its walls, and its things (canopies, letters, lamps), built one by one over the next frames.

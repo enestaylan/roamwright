@@ -67,6 +67,7 @@ const STAIRS = [11.4, 29.4], // metres along the east wall
 
 /** Two stairs up to the doors of the upper floor; one down along the wall, in a court between a black rail and the house, to the two lower doors under a ledge. */
 export const around = {
+  services: { pipes: 0, boxes: 0, units: 0, hoods: 0, lights: 0, stairs: 0, seed: 53 },
   // The lawn falls away from the upper steps. A small level strip of flags supports both feet of the bench.
   aprons: [
     {

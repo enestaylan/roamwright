@@ -90,6 +90,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createCityHorizon` of `rendering/towns/city-horizon.js`: [its smallest example](rendering-towns.md#a-city-to-the-horizon-seen-from-the-air-streets-cars-rivers-a-park-and-thousands-of-houses).
 
+## A clean room with a gowning room, a wet laboratory, a physics laboratory for a class or an office kitchenette
+
+`researchFittings` of `geometry/rooms/research-uses.js`: [its smallest example](geometry-rooms.md#a-clean-room-with-a-gowning-room-a-wet-laboratory-a-physics-laboratory-for-a-class-or-an-office-kitchenette).
+
 ## A copse in a meadow, or the palms and scrub that ring a desert's water
 
 `plantCopse` of `geometry/plants/plant-clumps.js`: [its smallest example](geometry-plants.md#a-copse-in-a-meadow-or-the-palms-and-scrub-that-ring-a-deserts-water).
@@ -213,6 +217,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A guard, a gardener, a cleaner, cooks and whoever serves, at their work
 
 `createPosts` of `motion/towns/at-posts.js`: [its smallest example](motion-towns.md#a-guard-a-gardener-a-cleaner-cooks-and-whoever-serves-at-their-work).
+
+## A guide with a group of visitors who go from sight to sight
+
+`createGuidedGroup` of `motion/towns/guided-group.js`: [its smallest example](motion-towns.md#a-guide-with-a-group-of-visitors-who-go-from-sight-to-sight).
 
 ## A harbour after a fire, with charred piles and wreckage on its quay
 
@@ -805,6 +813,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Benches, jars and barrels before the houses of an old street, the doors left free
 
 `planBeforeDoors` of `geometry/towns/before-doors.js`: [its smallest example](geometry-towns-a-f.md#benches-jars-and-barrels-before-the-houses-of-an-old-street-the-doors-left-free).
+
+## Bicycles, stands, carts and cabinets that stand on a slope without a foot in the air
+
+`feetOnGround` of `geometry/towns/feet-on-ground.js`: [its smallest example](geometry-towns-a-f.md#bicycles-stands-carts-and-cabinets-that-stand-on-a-slope-without-a-foot-in-the-air).
 
 ## Birds over a harbour or a field
 

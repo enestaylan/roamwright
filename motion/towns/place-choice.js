@@ -93,7 +93,7 @@ export function createPlaceChoice({
   // How many of them stay, as the hour has it, and otherwise a door.
   function nextFor(party) {
     if (roundTrips) return party.at === doorways[0] ? party.visit : doorways[0];
-    if (about.out > allowed() + 1) return nearDoorOf(party);
+    if (about.out >= allowed() + 1) return nearDoorOf(party);
     if (random() < shareAt(day.stay ?? STAYS, about.hour)) {
       const lines = queuePlaces.length ? 0.25 : 0,
         place = random() < lines ? (queueFor(party) ?? stayFor(party)) : stayFor(party);

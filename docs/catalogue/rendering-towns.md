@@ -752,7 +752,7 @@ life.update(dt, seconds, false); // each frame, after the traffic's; false by da
 
 ## The pools of street lamps, shop windows and signs on a town's ground by night
 
-`lightStreets` of `rendering/towns/street-light-map.js` ([Groups and places](place.md)). The light over a town's streets by night, laid as a map on its ground that all its materials read (`cityUniforms`, city-material.js): the pools of the street lamps, and what falls out of shop windows and from signs.
+`lightStreets` of `rendering/towns/street-light-map.js` ([Groups and places](place.md)). The light over a town's streets by night, laid as a map on its ground that all its materials read (`cityUniforms`, city-material.js): the pools of the street lamps, the short pools beneath the louvres of path lights, and what falls out of shop windows and from signs.
 
 ```js
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';

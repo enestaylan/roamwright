@@ -55,7 +55,7 @@ async function report(driver, seen, files) {
 }
 
 /**
- * Plans the look, runs it side by side, and writes `sheet.jpg`, `look.txt` and `looked.txt` into the review folder. A fault sets the process's exit
+ * Plans the look, runs it side by side, and writes `look.jpg`, `look.txt` and `looked.txt` into the review folder. A fault sets the process's exit
  * code to 1.
  *
  * @param {object} world
@@ -100,7 +100,7 @@ export async function runLaneLook({ argv, plan, start, driver, reviewOf, slot, p
   const seen = parts.flatMap(part => part.seen);
   if (seen.length) {
     const all = mergeSeen(before.seen, seen);
-    await report(driver, all, { from: out, sheet: path.join(review, 'sheet.jpg'), list: path.join(review, 'look.txt') });
+    await report(driver, all, { from: out, sheet: path.join(review, 'look.jpg'), list: path.join(review, 'look.txt') });
     fs.writeFileSync(kept, JSON.stringify({ runs: run, seen: all }, null, 1));
     console.log(seen.map(lookSummary).join('\n'));
   }
@@ -110,6 +110,6 @@ export async function runLaneLook({ argv, plan, start, driver, reviewOf, slot, p
   const failed = parts.map(part => part.error).filter(Boolean),
     faults = seen.reduce((sum, entry) => sum + entry.faults.length, 0);
   for (const error of failed) console.error('look: ' + error);
-  console.log(`look: ${seen.length} of ${looks.length} seen, ${faults} faults, ${((Date.now() - began) / 1000).toFixed(0)} s; look at ${path.join(review, 'sheet.jpg')}`); // prettier-ignore
+  console.log(`look: ${seen.length} of ${looks.length} seen, ${faults} faults, ${((Date.now() - began) / 1000).toFixed(0)} s; look at ${path.join(review, 'look.jpg')}`); // prettier-ignore
   if (failed.length || faults) process.exitCode = 1;
 }

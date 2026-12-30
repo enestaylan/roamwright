@@ -5,6 +5,7 @@
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { doorsOut } from 'roamwright/geometry/premises/doors-out.js';
 import { doorInWall } from 'roamwright/motion/towns/place-spots.js';
+import { LAB_COATS } from 'roamwright/geometry/people/looks-staff.js';
 import law from '../buildings/b.js';
 import { libraryA, libraryB } from '../data/library.js';
 import { plans } from '../buildings.js';
@@ -27,7 +28,7 @@ const ENTRANCES = [
   { busy: 4, hours: TEACHING, at: '-60,155.3 22.3,115.2' },
   { busy: 3, hours: TEACHING, at: '-78.2,53.1 -84.7,122.1 9.4,111.2 34.4,32.7 52.2,130.2 33.1,278.3 -48.5,336.6' },
   { busy: 2, hours: TEACHING, at: '-88.6,150.9 59.3,-19.1 103.4,98 89,222.3 18.7,266 54.3,307.9 12.6,307.4 -44.3,282.8 -43.3,264.8 -46.8,200.6 29.3,51.2' },
-  { busy: 1, hours: TEACHING, at: '91.6,111.1 81.4,70.1 -96,150.5 83.1,292.6 82.5,313.4 33.7,324.1 24.9,324.8 10.5,315.8 21.3,307.5 11.6,287.7 62.8,266.2 -74,251.6 52.6,103' },
+  { busy: 1, hours: TEACHING, at: '91.6,111.1 81.4,70.1 -174.3,186.5 -105.2,130.8 83.1,292.6 82.5,313.4 33.7,324.1 24.9,324.8 10.5,315.8 21.3,307.5 11.6,287.7 62.8,266.2 -74,251.6 52.6,103' },
 ]; // prettier-ignore
 
 const houses = HOUSES.map(house => ({ ...house, outline: readMapLine(house.line) }));
@@ -50,6 +51,13 @@ export const entrances = ENTRANCES.flatMap(({ busy, hours, at, area }) =>
 const MEALS = [[0, 0.25], [7, 0.25], [8, 0.5], [11, 0.6], [12, 1], [13.5, 1], [15, 0.5], [18, 0.9], [20, 0.5], [21, 0.25]],
   LATE = [[0, 0.5], [2, 0.25], [6, 0.25], [8, 0.6], [10, 0.8], [12, 1], [21, 1], [23, 0.75]]; // prettier-ignore
 
+// Whoever has come out of a laboratory for a moment, still in its coat: two together at the door to the fountain, one among others elsewhere. By the house, and the number of its door.
+const IN_COATS = {
+  'Fen Fakültesi (SA)': [[LAB_COATS]],
+  'Fen Fakültesi (SB)': [[LAB_COATS[0]]],
+  'UNAM (SU)': [[LAB_COATS[1], LAB_COATS[0]]],
+};
+
 // Both library blocks have plans. Count only their street doors, once, even where a bridge crosses one.
 const readingAndCafe = [],
   dayDoors = [];
@@ -65,6 +73,7 @@ for (const plan of plans) {
       ...door,
       groups: library ? 2 : meals || (i === 0 && door.width > 2.5) ? 4 : 3,
       hours: library ? LATE : meals || terrace ? MEALS : AT_DOORS,
+      wears: IN_COATS[plan.name]?.[i],
     });
   }
 }

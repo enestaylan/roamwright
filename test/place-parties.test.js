@@ -26,7 +26,7 @@ test('no two friends sit in the same way or have books of one colour', () => {
 
 test('friends are kin, and some have a cup or a telephone in the hand as they go', () => {
   for (const { members } of parties) assert.equal(new Set(members.map(({ n }) => figures[n].kin)).size, 1);
-  const carried = parties.flatMap(({ members }) => members.map(({ carries }) => carries)),
+  const carried = parties.flatMap(({ members }) => members.map(({ takes }) => takes)),
     share = what => carried.filter(one => one === what).length / carried.length;
   assert.ok(share('drink') > 0.06 && share('phone') > 0.05 && share('') > 0.6);
 });

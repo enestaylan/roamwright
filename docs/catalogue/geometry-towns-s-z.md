@@ -785,7 +785,7 @@ buildFitting(faces, { kind: 'nameWall', text: 'PARK EVLERİ', badge: 'fir', long
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/staff-quarter.js](../../examples/bilkent/staff-quarter.js).
+**Shown by:** [bilkent/green/things.js](../../examples/bilkent/green/things.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 **Made of:**
 

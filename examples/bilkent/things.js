@@ -13,6 +13,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GUARD_RAIL } from './data/dry-ground.js';
 import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
 import { POINTS, WATERS } from './data/map.js';
+import { GREEN_ROUNDED, buildGreenThings } from './green/things.js';
 import { BOWL_FLOWERS, DRUM } from './data/planting.js';
 import { LEVELS } from './levels.js';
 import { libraryBenches } from './library.js';
@@ -59,7 +60,7 @@ const STANDING = [
   // Clusters over the barberry between FB and FC (south-middle/56).
   { kind: 'globe', globes: 4, colour: CAST, up: 3.45, round: 0.19, at: '56.2,341 71.4,341' },
   // the promenade's and the approaches'
-  { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 34,-70 60,-70 86,-69 42,-84 64,-85 -45,428' },
+  { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 -45,428' },
   { kind: 'bowl', up: 3.9, round: 0.3, deep: 0.4, flutes: 12, colour: CAST, at: BOWLS },
   { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: BURNERS },
   // by the bridge of EE, across the road from it, and before the porch of EB
@@ -119,6 +120,7 @@ export const ROUNDED = [
   { x: DRUM.x, z: DRUM.z, r: DRUM.r },
   ...STANDING.flatMap(({ kind, at }) => readMapLine(at).map(([x, z]) => ({ x, z, r: KEPT_FROM[kind] }))),
   { x: STATUE.x, z: STATUE.z, r: 2.4 },
+  ...GREEN_ROUNDED,
 ];
 
 /**
@@ -158,6 +160,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
   for (const { x, z, looks } of BENCHES)
     buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
+  lamps.push(...buildGreenThings(faces, groundAt));
   return { lamps, junctions, solids };
 }
 
@@ -209,7 +212,8 @@ export function thingsInPaving() {
 }
 
 /**
- * The beds of flowers at the maples' feet, round the bowl of the fountain and along the sports hall stair.
+ * The beds of flowers at the maples' feet, round the bowl of the fountain and along the sports hall stair, the lavender borders of the west steps and the roses
+ * against the cream wall.
  * @param {(x: number, z: number) => number} groundAt How high the land lies, metres.
  * @returns {object[]} As `flowerBed` takes them.
  */
@@ -218,6 +222,26 @@ export const flowersAt = groundAt => [
   ...BORDERS.map(({ points, blossoms }, i) => ({
     ...{ points, blossoms, groundAt, seed: i + 9 },
     ...{ apart: 0.18, high: 0.27, head: 0.037, each: 4, layers: 3, leaves: 8, slim: 0.17 },
+  })),
+  ...['-183.55,183.38 -183.35,182.25 -180.4,182.6 -180.5,183.42', '-186.1,192.5 -182.5,191.5 -181.9,192.5 -185.3,193.9'].map((line, i) => ({
+    points: readMapLine(line),
+    groundAt,
+    seed: 17 + i,
+    high: 0.47,
+    apart: 0.21,
+    head: 0.029,
+    leaf: 0x738158,
+    blossoms: [0x9381a4, 0xb09db8, 0x796882],
+  })),
+  ...readMapLine('-175.55,176.1 -175.3,178.4 -175,180.6').map(([x, z], i) => ({
+    points: roundOutline(x, z, 0.45),
+    groundAt,
+    seed: 21 + i,
+    high: 0.86,
+    apart: 0.24,
+    each: 2,
+    head: 0.046,
+    blossoms: [0xb83a46, 0xe09589],
   })),
   ...COURT_FLOWERS.map(bed => ({ ...bed, groundAt })),
 ];

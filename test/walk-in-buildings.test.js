@@ -3,6 +3,7 @@ import test from 'node:test';
 import { Matrix4, PerspectiveCamera } from 'three';
 
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { buildOutside } from '../geometry/premises/building-outside.js';
 import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { buildFront } from '../geometry/premises/front-faces.js';
@@ -253,6 +254,21 @@ test('nothing stands on a stair nor before it, and a room has a style of its own
   assert.notEqual(coloursOf(fits[0]), coloursOf(plain.fits[0]));
 });
 
+test('a gallery that is open to a court has a painted room in its open side until its own is there', () => {
+  const [ground, upper] = COURT_HOUSE.storeys,
+    rooms = structuredClone(upper.rooms),
+    openTo = part => (part.name === 'court' ? Object.assign(part, { sides: { reading: 'open' } }) : part.parts?.forEach(openTo));
+  openTo(rooms);
+  const building = readBuilding({ ...COURT_HOUSE, storeys: [ground, { ...upper, rooms }] }),
+    { panes, painted } = buildOutside(building),
+    { cell } = building.rooms.find(({ name }) => name === 'reading'),
+    side = building.walls.find(({ a, side }) => side === 'open' && building.rooms[a].cell === cell);
+  assert.ok(side.length > 2);
+  const pane = panes.find(({ cells, isDoor }) => isDoor && cells.length === 1 && cells[0] === cell),
+    heights = [0, 1, 2, 3].map(i => painted.position[(pane.first * 4 + i) * 3 + 1]);
+  assert.ok(Math.max(...heights) - Math.min(...heights) > 1.5);
+});
+
 test('what a house says of its lamps is added to what lamps are, and they shine', () => {
   const plan = {
       ...{ name: 'house', outline: [[0, 0], [0, 6], [8, 6], [8, 0]] }, // prettier-ignore
@@ -278,6 +294,11 @@ test('a ribbon has a window in every bay, and a storey its own front, a cellar t
   const ribbon = planFront({ margin: 0.5, windows: { every: 2, band: true } }, { length: 13, levels: [0, 3.4] });
   assert.equal(ribbon.length, 6);
   for (let i = 1; i < ribbon.length; i++) assert.ok(ribbon[i].u0 - ribbon[i - 1].u1 < 0.1, `a bay is left out before ${ribbon[i].u0}`);
+  const strewn = planFront(
+    { windows: { at: [2, { at: 5, width: 1.5 }, { at: 9, width: 0.5, sill: 0.1, head: 3 }], group: 1, width: 0.8, sill: 1, head: 2 } },
+    { length: 13, levels: [0, 3.4] },
+  );
+  assert.deepEqual(strewn.map(({ u0, u1, v0, v1 }) => [u0, u1, v0, v1].map(value => +value.toFixed(3))), [[1.6, 2.4, 1, 2], [4.25, 5.75, 1, 2], [8.75, 9.25, 0.1, 3]]); // prettier-ignore
   const [cellar, ...above] = SMALL_HOUSE.storeys,
     cellarWindows = plan =>
       readBuilding(plan).fronts.flatMap(({ holes, storeys }) =>

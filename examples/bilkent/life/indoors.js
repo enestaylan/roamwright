@@ -115,6 +115,44 @@ export const INDOORS_HERE = {
   ], // prettier-ignore
   'coffee-house': coffeeHouseRows,
   ...SOUTH_INDOORS,
+  ab: [
+    { storey: 0, room: 'seminarNorth', ...lesson(0.46, 0) },
+    { storey: 0, room: 'seminarSouth', ...FEW },
+    { storey: 1, room: 'seminarSouth', ...lesson(0.38, 1) },
+    ...offices(['northOffice', 'eastOffice'], 0, 1),
+    ...offices(['southOffice'], 2, 1),
+    ...waits(['hall'], 0, 0.45),
+    ...[1, 2, 3, 4].map(storey => ({ storey, room: 'hall', ...FEW, seats: ['shellChair'] })),
+    ...[0, 3].map(storey => ({ storey, room: 'tea', does: { drink: 4, chat: 3, phone: 2 }, many: 1, hours: COFFEE })),
+    ...alongAll([4, 3, 2, 3, 2]),
+  ],
+  // SN, then SL
+  'sn-sl': [
+    [
+      { storey: 0, room: 'wetLab', ...STUDENT_LAB, share: 0.4 },
+      { storey: 0, room: 'openLab', ...STUDENT_LAB, share: 0.25 },
+      { storey: 1, room: 'seminar', ...lesson(0.4, 2) },
+      ...offices(['southOffice'], 1, 1),
+      ...waits(['hall'], 0, 0.3),
+      { storey: 1, room: 'hall', ...FEW, seats: ['shellChair'] },
+      { storey: 1, room: 'tea', does: { drink: 4, chat: 3, phone: 2 }, many: 1, hours: COFFEE },
+      ...alongAll([2, 2]),
+    ],
+    [
+      { storey: 0, room: 'physics', ...lesson(0.5, 0) },
+      { storey: 0, room: 'chemistry', ...STUDENT_LAB, share: 0.35 },
+      { storey: 0, room: 'lessons', ...lesson(0.4, 1) },
+      { storey: 1, room: 'research', ...STUDENT_LAB, share: 0.3 },
+      { storey: 1, room: 'seminar', ...FEW },
+      { storey: 1, room: 'computers', does: 'study', many: 4, hours: STUDY },
+      ...offices(['westOffice', 'eastOffice'], 0, 1),
+      ...offices(['westOffice', 'cornerOffice'], 1, 1),
+      ...waits(['hall'], 0, 0.4),
+      { storey: 1, room: 'hall', ...FEW, seats: ['shellChair'] },
+      { storey: 1, room: 'tea', does: { drink: 4, chat: 3, phone: 2 }, many: 2, hours: COFFEE },
+      ...alongAll([4, 3]),
+    ],
+  ],
   'library-a': [
     { storey: 1, room: 'collection', ...STUDYING },
     { storey: 2, room: 'reference', ...STUDYING },
@@ -241,7 +279,8 @@ export const STAFF_HERE = { 'coffee-house': coffeeHouseStaff };
 
 // Teachers cover all lesson hours. Sellers staff the tills and counters by trade.
 const all = (name, { teachers = 0, sellers = {}, ...house }) => {
-  const rows = INDOORS_HERE[name];
+  const told = INDOORS_HERE[house.file ?? name],
+    rows = house.file ? told[house.part] : told;
   return {
     ...{ name, ...house, usual: name in SOUTH_INDOORS ? USUALLY : USUALLY_TAUGHT },
     teachers: { ...Object.fromEntries(TEACHERS.map((look, i) => [look, Math.ceil((teachers - i) / TEACHERS.length)])), ...sellers },
@@ -294,7 +333,10 @@ export const HOUSES_WITH_PEOPLE = [
   {
     name: 'saygun',
     ...{ most: 40, middle: [14, 5], reach: 14 },
-    rows: [{ storey: 1, room: 'cafe', does: { drink: 5, chat: 4, type: 3, read: 2, phone: 2 }, share: 0.3, hours: COFFEE_TILL_LATE }],
+    rows: [
+      { storey: 1, room: 'cafe', does: { drink: 5, chat: 4, type: 3, read: 2, phone: 2 }, share: 0.3, hours: COFFEE_TILL_LATE },
+      { storey: 0, room: 'hall', does: { listen: 6, chat: 1, phone: 1 }, share: 0.1, hours: COFFEE_TILL_LATE },
+    ],
     staff: [{ look: 'barista', storey: 1, spots: [[13.4, 14.8], [11.8, 15.1]], yaw: Math.PI, hours: OPEN }],
   }, // prettier-ignore
   // the hall of the Odeon: whoever waits there for a friend, and one who looks after the door
@@ -316,6 +358,9 @@ export const HOUSES_WITH_PEOPLE = [
   all('l', { most: 200, teachers: 17 }),
   all('rectorate-ea', { most: 570, teachers: 28 }),
   all('sa', { most: 240, teachers: 4 }),
+  all('ab', { most: 80, teachers: 2 }),
+  all('sn', { file: 'sn-sl', part: 0, most: 30, teachers: 1 }),
+  all('sl', { file: 'sn-sl', part: 1, most: 90, teachers: 2 }),
   all('sb', { most: 420, teachers: 16 }),
   all('b', {
     most: 440,

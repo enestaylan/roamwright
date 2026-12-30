@@ -21,7 +21,8 @@ import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
-import { roofHeight, slopeSolids } from './sloped-roof.js';
+import { crownOver } from './front-plan.js';
+import { raisedWalls, roofHeight, slopeSolids } from './sloped-roof.js';
 import { railsOfStairs } from './stair-rails.js';
 import { facesRound, wallFrom } from './stair-well.js';
 import { drumWalls } from '../props/revolving-parts.js';
@@ -206,22 +207,32 @@ function pitchedSolids(outline, { slope, y, isGabled }, add) {
 }
 
 /**
+ * Places a plan's prisms in the world, including fittings added after the house stands.
+ *
+ * @param {{ at: number[], y: number, turn: number }} building As read by `readBuilding`.
+ * @returns {(prism: object) => object} Use `solids.map(placePrism(building))` for the prisms of `layAround`.
+ */
+export function placePrism({ at, y, turn }) {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  return ({ points, y0, y1, ...more }) => ({
+    points: points.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]),
+    y0: y0 + y,
+    y1: y1 + y,
+    ...more,
+  });
+}
+
+/**
  * All that stands, as prisms.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building With `grounded`, each wing has a footing at its own lowest floor. Of it are read `rooms`, `walls`, `stairs`, `doors`, `fronts`, `storeys` and `base` (the height of its lowest floor), and where it stands: `at`, `y`, `turn`.
  * @returns {{ points: number[][], y0: number, y1: number, floor?: boolean }[]} In the world.
  */
 export function buildingSolids(building) {
-  const { rooms, walls, stairs, doors, fronts, storeys, roof, base, grounded, at, y, turn } = building,
-    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+  const { rooms, walls, stairs, doors, fronts, storeys, roof, base, grounded } = building,
+    place = placePrism(building),
     solids = [],
-    add = ({ points, y0, y1, ...more }) =>
-      solids.push({
-        points: points.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]),
-        y0: y0 + y,
-        y1: y1 + y,
-        ...more,
-      });
+    add = prism => solids.push(place(prism));
   for (const room of rooms) if (!room.over) for (const points of floorOf(room)) add({ points, y0: room.y - SLAB, y1: room.y, floor: true });
   const isSloped = roof.kind === 'sloped',
     lastTop = storeys.at(-1).y + storeys.at(-1).height,
@@ -301,7 +312,10 @@ export function buildingSolids(building) {
   }
   leaningSolids(fronts, add);
   for (const front of fronts) {
-    const { kind = 'parapet', high = PARAPET } = front.words.crown ?? {};
+    const { kind = 'parapet', high = PARAPET } = crownOver(front) ?? {},
+      raised = raisedWalls(roof, front);
+    for (const { from, to, high: under } of raised) add({ points: strip(front, from, to, -0.25, 0), y0: front.levels.at(-1), y1: under });
+    if (raised.length) continue;
     if (kind !== 'parapet' || (roof.kind !== 'flat' && front.storeys.includes(storeys.length - 1))) continue;
     for (const { from, to } of front.bare)
       add({ points: strip(front, from, to, -0.25, 0), y0: front.levels.at(-1), y1: front.levels.at(-1) + high });

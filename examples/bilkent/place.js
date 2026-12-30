@@ -5,6 +5,7 @@ import { HOUSES } from './data/houses.js';
 import { EXTRA_PLACES } from './extras/where.js';
 import { PLACE as ODEON } from './odeon/figures.js';
 import { englishName } from './english.js';
+import { GREEN_PLACES, GREEN_VIEWS } from './green/places.js';
 import { estatePlaces } from './estates/places.js';
 import { PLAIN } from './outskirts.js';
 import { STAFF_HOUSES } from './staff-quarter.js';
@@ -27,15 +28,20 @@ export const views = [
   { name: 'library', eye: [14, 1.7, -64], look: [44, 5, -110], hour: 9 },
   { name: 'promenade', eye: [-25.5, 1.7, 190], look: [-27, 6, 260], hour: 10 },
   { name: 'court', eye: [24, 1.7, 283], look: [4, 3, 268], hour: 13 },
-  { name: 'market', eye: [207, 1.7, -375], look: [194, 2.5, -386], hour: 11 },
-  { name: 'lojman', eye: [205, 1.7, -441], look: [176, 3, -462], hour: 16 },
-  { name: 'unicef', eye: [112.1, 1.65, -436.55], look: [121.65, 3.3, -428.3], hour: 15 },
+  { name: 'market', eye: [207, 1.7, -375], look: [194, 2.5, -386], hour: 11, place: 'Meteksan Market' },
+  { name: 'lojman', eye: [205, 1.7, -441], look: [176, 3, -462], hour: 16, place: '2. Lojman' },
+  { name: 'unicef', eye: [112.1, 1.65, -436.55], look: [121.65, 3.3, -428.3], hour: 15, place: 'UNICEF' },
   { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15, place: 'Şenlik Çim Alanı' },
   // without a key of their own, for the pages that tell of these places (pages.js)
   { name: 'statue-near', eye: [-25.4, 1.5, 25.2], look: [-30.2, 2.3, 27.3], hour: 9.5 },
   { name: 'library-door', eye: [45.41, 2.12, -120.02], look: [45.74, 3.25, -127.58], hour: 9.5, place: 'Kütüphane' },
   { name: 'law', eye: [-43, 1.7, 14], look: [-74, 6, 34], hour: 9.5, place: 'Hukuk Fakültesi (B)' },
   { name: 'science', eye: [-22, 1.7, 112], look: [-60, 5, 152], hour: 9, place: 'Fen Fakültesi' },
+  { name: 'ab', place: 'AB', eye: [-149.6, 2.4, 119.3], look: [-162.2, 5.5, 112.7], hour: 10, fly: true },
+  { name: 'sn', place: 'SN', eye: [-91, 1.8, 188], look: [-83.5, 3, 198.7], hour: 10, fly: true },
+  { name: 'sl', place: 'SL', eye: [-68.5, 1.8, 188.6], look: [-60, 4, 200], hour: 10, fly: true },
+  { name: 'nanotam', place: 'NANOTAM', eye: [-189, 2.35, 197], look: [-174.3, 5, 184.5], hour: 15, fly: true },
+  { name: 'unam', place: 'UNAM (SU)', eye: [-116, 2.7, 119], look: [-105.2, 6.5, 130.8], hour: 10, fly: true },
   {
     name: 'economics',
     eye: [0, 1.7, 121.7],
@@ -52,6 +58,7 @@ export const views = [
   { name: 'center', eye: [814, 1.7, -1578], look: [824.5, 5, -1608], hour: 11, place: 'Bilkent Center' },
   { name: 'coffee-house', eye: [1048.8, 1.7, -1597.4], look: [1043.6, 1.6, -1582], hour: 10.5, place: 'Starbucks' },
   { name: 'sports', eye: [-20, 1.7, 258], look: [-48, 5, 276], hour: 10, place: 'Merkez Spor Salonu' },
+  ...GREEN_VIEWS,
   // the staff's quarter in its wood, its courts, its children's park, the slope with its glasshouse
   { name: 'quarter', eye: [115, 85, -435], look: [178, 0, -700], hour: 10, fly: true },
   { name: 'tennis', eye: [118, 1.7, -615], look: [150, 2, -650], hour: 16, place: 'Tenis Kortları' },
@@ -147,6 +154,7 @@ export const places = [
     { name: 'Şenlik Çim Alanı', x: 261, z: 86, reach: 40, kind: 'district', desc: 'The lawn of the Mayfest.' },
     { name: 'Akademik Otopark', x: 156, z: 92, reach: 25, kind: 'district' },
     { name: 'Mescit Otoparkı', x: 191, z: 233, reach: 50, kind: 'district' },
+    ...GREEN_PLACES,
     {
       name: 'Merkez Lojmanlar',
       x: 122,

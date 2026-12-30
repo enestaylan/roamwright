@@ -14,7 +14,7 @@ import { COMPANY } from '../examples/bilkent/graduate-company.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
-import { spots, views } from '../examples/bilkent/place.js';
+import { places, spots, views } from '../examples/bilkent/place.js';
 import { STATUE } from '../examples/bilkent/square.js';
 import { ROUNDED } from '../examples/bilkent/things.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -23,6 +23,8 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { FOOTING } from '../geometry/premises/plan-rooms.js';
 import { insidePolygon } from '../math/plane/polygon.js';
+import { PLACE_FIELDS } from '../rendering/maps/place-kinds.js';
+import { checkWholeRows } from '../runtime/kinds/check-rows.js';
 
 const campus = layCountry(campusGround(plans)),
   // It stands by files of its own (examples/bilkent/odeon/) in place of a body, and its doors open on the stone those lay.
@@ -64,6 +66,10 @@ test('every marked space in the Center car park is available to the cars, clear 
     for (const dx of [-1.275, 1.275])
       for (const dz of [-2.5, 2.5]) assert.ok(insidePolygon(lot, x + dx, z + dz), `off the asphalt at ${x}, ${z}`);
   }
+});
+
+test('the page takes every place that has a name', () => {
+  assert.equal(checkWholeRows('createWorld', 'places', places, PLACE_FIELDS), places);
 });
 
 test('the square lies at nought, the terraces over it, and one stands on the ground at every view', () => {
