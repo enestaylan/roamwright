@@ -193,6 +193,20 @@ const rails = joinRails([{ from: [0, 0], to: [4, 0], y: 3 }, { from: [4, 0], to:
 
 **Gives back:** `line`, `y`. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
 
+## A front of a house of today in a frame of bays, with narrow windows between fins on its top floor
+
+`framedBays` of `geometry/premises/framed-bays.js` ([Parts](part.md)). A front in a frame: piers from bay to bay, in each bay a window of several panes over a panel, and on top a floor of narrow windows between fins. It is told in rows for the `fronts` of a building's plan, so all else a plan says of its walls still holds. Worker-safe.
+
+```js
+import { framedBays } from 'roamwright/geometry/premises/framed-bays.js';
+
+const rows = framedBays([6, 8], { long: 12, bays: 4, top: 2 });
+rows[0].piers.every; // 3
+rows[1].storeys; // [2]
+```
+
+**Gives back:** Two rows: the whole wall with its bays, then its top storey. **Shown by:** [bilkent/court-front.js](../../examples/bilkent/court-front.js).
+
 ## A gabled porch before a shop, a station or a village hall
 
 `layGablePorch` of `geometry/premises/gable-porch.js` ([Parts](part.md)). A porch under a gable: two slopes of sheet or tiles on a frame of square box beams, its front open but for the two sloping beams, the one across under them, and upright bars or slats parallel to the roof. Worker-safe.
@@ -308,6 +322,20 @@ createPlantBeds({ material: createSmallPlants().shrubBatchMaterial }).standRows(
 ```
 
 **Gives back:** Beds for `createPlantBeds`: patches of `WALL_COVERS` (geometry/plants/wall-cover-kinds.js) by kind, each row `[x, y, z, size, turn, red, green, blue]`. **Shown by:** [bilkent/creepers.js](../../examples/bilkent/creepers.js).
+
+## A house's round end in bays, or a front stepped by its piers, as corners for its plan and its rooms
+
+`roundEnd` of `geometry/premises/plan-lines.js` ([Parts](part.md)). Lines of a plan that are no plain rectangle: the corners of a round end that is an arc of bays, and a front that steps out at its piers. The rooms behind take their share of the same line, so walls and rooms meet. Worker-safe.
+
+```js
+import { roundEnd, steppedLine } from 'roamwright/geometry/premises/plan-lines.js';
+
+const end = roundEnd({ x: 0, z: 0, radius: 10, first: 0, bay: 30, bays: 6 });
+end.corner(3); // [10, 0]: the fourth of its seven corners
+steppedLine({ face: 0, out: 1, piers: [[4, 2]], from: 6, to: 0 }).length; // 6: its two ends and the four corners of the pier
+```
+
+**Gives back:** `corner` by its number from 0 to `bays`; `corners` those of `list` from one number to another; `middle` halfway between two of them, the next if none is told; `all` their numbers, `every` the first and each `step`th that ends with the last. **Shown by:** [bilkent/buildings/b.js](../../examples/bilkent/buildings/b.js).
 
 ## A ledge, an eave or a base that goes round a corner
 
@@ -432,7 +460,7 @@ for (const made of [porch, deck]) made.build(faces);
 
 ## A portico, a colonnade or a curved screen of columns
 
-`layColonnade` of `geometry/premises/colonnade.js` ([Parts](part.md)). A row of columns under a beam along any line, bent as it likes: before the front of a house with a roof back to its wall, or free in a square as a screen. Columns stand one by one or in pairs, and others, slender, may stand at a gap before a door. The beam may project beyond the end columns. Worker-safe.
+`layColonnade` of `geometry/premises/colonnade.js` ([Parts](part.md)). A row of columns under a beam along any line, bent as it likes: before the front of a house with a roof back to its wall, or free in a square as a screen. Columns stand one by one or in pairs, on plinths and under broader heads if told, and others, slender, may stand at a gap before a door; the roof may lie on joists behind a deep eave. The beam may project beyond the end columns. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -444,6 +472,25 @@ made.build(faces);
 ```
 
 **Gives back:** `columns` with their `x`, `z`, `kind` and `broad`.
+
+## A ribbed barrel vault with a strip of glass and half domes at the ends
+
+`buildBarrel` of `geometry/premises/barrel-lantern.js` ([Parts](part.md)). A long hall lantern with round ends. The ellipse across the hall turns through half a circle at each end. The lining, outer sheets, ribs and the solid roof all follow that section. The straight part alone has glass at its crown.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildBarrel } from 'roamwright/geometry/premises/barrel-lantern.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+
+const lantern = { foot: 4, eye: 1, rise: 2, barrel: { long: 16, every: 4 } };
+const hall = readBuilding({
+  name: 'Arcade', outline: [[0, 0], [0, 12], [28, 12], [28, 0]],
+  storeys: [{ height: 5, rooms: { name: 'hall', lantern, doors: [{ at: [14, 12] }] } }],
+});
+buildBarrel(new CityFaces(), hall.rooms[0].lantern, true);
+```
+
+**Gives back:** The light the glazing casts.
 
 ## A roof whose slopes fall inward to a court, a roof of sheet with standing seams, a roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step
 

@@ -7,6 +7,7 @@ import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js'
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { BOUGHS } from '../data/planting.js';
 import { PLAYGROUND } from './playground.js';
 import { LOT_ISLANDS, SLOPE_BEDS } from './slope.js';
 
@@ -106,9 +107,6 @@ export const PARTS = [
 /** @param {number} x @param {number} z @returns {boolean} Whether what grows there is told here. */
 export const isOfQuarter = (x, z) => PARTS.some(({ points }) => insidePolygon(points, x, z));
 
-// How far the lowest boughs of each kind reach at size 1, metres.
-const BOUGHS = { cedar: 6.4, greenCedar: 6.2, blackPine: 4.1, blueSpruce: 4, ash: 3.6, maple: 4, lime: 4.1, plane: 5, redPlum: 3.5 };
-
 const SHRUBS = { kinds: { bush: 1 }, size: [0.5, 1.25] };
 const UNDER = [
   ...PARTS.filter(({ cover }) => cover === 'litter' || cover === 'green').map(({ points }) => ({ ...SHRUBS, points, apart: 2.7, kept: 0.5 })), // prettier-ignore
@@ -119,7 +117,7 @@ const UNDER = [
 /**
  * All that grows here.
  * @param {object} place `roads`, `houses` and `isSoft`, as `standWoodsAmong` takes them.
- * @returns {{ trees: object[], low: object[] }} `{ kind, x, z, size }` each; what is low, the plants under the glass of the slope too, also with its `turn`.
+ * @returns {{ trees: object[], low: object[] }} Each plant has `kind, x, z, size`, the low ones a `turn` too.
  */
 export function quarterPlants(place) {
   const { trees, shrubs } = standWoodsAmong({

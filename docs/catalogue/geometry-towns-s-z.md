@@ -1044,7 +1044,7 @@ panels.length; // 11
 face.index.length / 3; // its triangles
 ```
 
-**Gives back:** The points, as `ScreenRow` wants them. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js), [times-square/signs.js](../../examples/times-square/signs.js).
+**Gives back:** The points, as `ScreenRow` wants them. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A wall or a walled yard on uneven ground, that nobody walks through
 
@@ -1528,7 +1528,7 @@ const { trees, shrubs } = standWoodsAmong({
 });
 ```
 
-**Gives back:** As `standWoods` gives them. **Shown by:** [bilkent/lojmans/wood.js](../../examples/bilkent/lojmans/wood.js).
+**Gives back:** As `standWoods` gives them. **Shown by:** [bilkent/lojmans/wood.js](../../examples/bilkent/lojmans/wood.js), [bilkent/standing.js](../../examples/bilkent/standing.js).
 
 ## The wreck of a ship or a boat: a keel, bare ribs and what is left of her planks
 

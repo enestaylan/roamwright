@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { cityHouseJobs, orderStreetThings } from '../geometry/towns/city-house-jobs.js';
+import { planQuarter } from '../geometry/towns/city-quarter.js';
+import { createWorldComers } from '../motion/visitor/world-comers.js';
+
+// Sixty squares of a street forty metres apart, whose things a worker makes in a turn.
+function street() {
+  const held = new Map(),
+    { fittings } = planQuarter({ seed: 7 }),
+    leg = fittings.items[0].leg,
+    items = fittings.items.filter(item => item.leg === leg),
+    things = orderStreetThings({ run: async (name, given) => cityHouseJobs()[name](structuredClone(given)) }),
+    comers = createWorldComers(),
+    { near } = comers.add(
+      Array.from({ length: 60 }, (_, i) => ({
+        ...{ x: i * 40, y: 0, z: 0, radius: 28, reach: () => 260 },
+        make: () => things(items),
+        stand(parts, isShown) {
+          assert.ok(parts.faces > 0);
+          held.set(i, isShown);
+          return { show: is => held.set(i, is), letGo: () => held.delete(i) };
+        },
+      })),
+    );
+  return { comers, held, near };
+}
+const turns = async (comers, x, times = 60) => {
+  for (let i = 0; i < times; i++) {
+    comers.follow(1 / 60, { x, y: 1.7, z: 0 });
+    await new Promise(setImmediate);
+  }
+};
+
+test('the things of a street are made as one comes near, stand before they are within reach, and are let go behind', async () => {
+  const { comers, held, near } = street();
+  await turns(comers, 0);
+  assert.ok(held.size >= 8 && held.size <= 10, `${held.size} squares of sixty`);
+  for (let i = 0; i < 900; i++) {
+    await turns(comers, i * 2, 1); // 120 m a second, as fast as anybody flies
+    if (i > 30)
+      assert.ok(
+        near().every(({ stands }) => stands),
+        `${i * 2} m`,
+      );
+    assert.ok(held.size <= 32, `${held.size} at ${i * 2} m`);
+  }
+});
+
+test('who is set down far off finds the things of its streets there, and nobody waits where they stand already', async () => {
+  const { comers, held, near } = street();
+  await turns(comers, 0);
+  const ready = comers.readyBefore({ x: 2000, z: 0 });
+  let isReady = false;
+  void ready.then(() => (isReady = true));
+  await turns(comers, 0, 1);
+  assert.equal(isReady, false);
+  await turns(comers, 0);
+  assert.equal(isReady, true);
+  await turns(comers, 2000, 1);
+  assert.ok(near().length > 10 && near().every(({ stands }) => stands));
+  assert.equal([...held.values()].filter(Boolean).length, near().length);
+  assert.equal(comers.readyBefore({ x: 2000, z: 0 }), null);
+});

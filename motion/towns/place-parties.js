@@ -19,6 +19,15 @@ const WAYS = 97, // the numbers a way of sitting is drawn by (motion/people/rest
   DRAWS = 16;
 
 /**
+ * Whether somebody has their clothes already: a crowd that is drawn has given each of its people the number of their look in place of its name, the first of them 0, and
+ * that is not changed any more.
+ *
+ * @param {{ look?: string | number }} figure One of the people.
+ * @returns {boolean} True for whoever is dressed.
+ */
+export const isDressed = ({ look }) => typeof look === 'number';
+
+/**
  * A figure's own number that is no friend's: how one sits and what colour one's things are both go by it (rest-ways.js, rendering/people/things-at-hand.js).
  *
  * @param {number} nth Which of the ways of sitting one has: another for each friend.
@@ -93,18 +102,25 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
       },
       n = made.length,
       figure = taken(party.dressedFor);
-    if (looks.length && !who && !look && !figure.look) row.look = looks[(party.dress + party.members.length) % looks.length];
+    if (isDressed(figure)) delete row.look;
+    else if (looks.length && !who && !look && !figure.look) row.look = looks[(party.dress + party.members.length) % looks.length];
     made.push(Object.assign(figure, row));
     party.members.push({
       ...{ n, way: footWay(), gone: 0, slowed: 1, dodge: 0, habit: isPhoning ? 'phone' : 'walk' },
       ...{ setsDown: random() < manners.bags, takes: isPhoning || party.dog ? '' : takenBy(party), carries: '', spot: null, from: null, settled: 0, task: '', until: 0, party },
     }); // prettier-ignore
   }
+  // A house supplies its uniforms before the seats are known. Each goes to a single
+  // station, never to the last member of a party when ordinary clothes run out.
+  const { dressed } = manners;
+  let reserved =
+    dressed && !visits ? Math.min(Math.max(0, total - dogs.length), figures.filter(f => f.dressedFor === dressed.for).length) : 0;
   for (let left = total; left > 0; ) {
     const [alone, two] = manners.together,
       dog = dogs[parties.length],
       chance = dog ? 0 : random(),
-      size = visits ? visits[parties.length].spots.length : Math.min(left, chance < alone ? 1 : chance < alone + two ? 2 : 3),
+      station = !dog && reserved > 0 && random() < reserved / left,
+      size = visits ? visits[parties.length].spots.length : station ? 1 : Math.min(left - reserved, chance < alone ? 1 : chance < alone + two ? 2 : 3),
       first = Math.floor(random() * (WAYS - 2)),
       covers = [],
       party = {
@@ -112,9 +128,11 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
         ...{ state: 0, at: null, goal: null, until: 0, isIn: true, chats: false, dog },
         ...(looks.length && { dress: Math.floor(random() * looks.length) }),
       }; // prettier-ignore
-    const { dressed } = manners;
-    if (dressed && party.settles && size === 1 && random() < dressed.share && (!free.length || fits(dressed.for) >= 0))
+    if (station) {
+      reserved--;
+      party.settles = true;
       party.dressedFor = dressed.for;
+    } else if (!figures.length && dressed && party.settles && size === 1 && random() < dressed.share) party.dressedFor = dressed.for;
     if (who?.children && size > 1) party.isFamily = drawn() < (who.withChild ?? 0.4);
     for (let i = 0; i < size; i++) join(party, first, covers);
     parties.push(party);

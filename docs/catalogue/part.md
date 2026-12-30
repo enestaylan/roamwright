@@ -970,6 +970,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `toadPose` of `motion/animals/toad-pose.js`: [its smallest example](motion-animals.md#a-frog-or-toad-that-sits-breathes-and-hops-off).
 
+## A front of a house of today in a frame of bays, with narrow windows between fins on its top floor
+
+`framedBays` of `geometry/premises/framed-bays.js`: [its smallest example](geometry-premises.md#a-front-of-a-house-of-today-in-a-frame-of-bays-with-narrow-windows-between-fins-on-its-top-floor).
+
 ## A fruit, an onion, an egg or a roll of my own, or a ball of clay
 
 `roundFood` of `geometry/props/round-food.js`: [its smallest example](geometry-props-m-r.md#a-fruit-an-onion-an-egg-or-a-roll-of-my-own-or-a-ball-of-clay).
@@ -1337,6 +1341,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A house whose walls lie under creeper, up to the eaves and round its windows
 
 `coverFronts` of `geometry/premises/covered-fronts.js`: [its smallest example](geometry-premises.md#a-house-whose-walls-lie-under-creeper-up-to-the-eaves-and-round-its-windows).
+
+## A house's round end in bays, or a front stepped by its piers, as corners for its plan and its rooms
+
+`roundEnd` of `geometry/premises/plan-lines.js`: [its smallest example](geometry-premises.md#a-houses-round-end-in-bays-or-a-front-stepped-by-its-piers-as-corners-for-its-plan-and-its-rooms).
 
 ## A huge moon low over the land, or one that comes up out of the dark
 
@@ -2038,6 +2046,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createRenderContext` of `rendering/gpu/context.js`: [its smallest example](rendering-gpu.md#a-renderer-a-scene-and-a-camera-to-begin-a-world-with).
 
+## A ribbed barrel vault with a strip of glass and half domes at the ends
+
+`buildBarrel` of `geometry/premises/barrel-lantern.js`: [its smallest example](geometry-premises.md#a-ribbed-barrel-vault-with-a-strip-of-glass-and-half-domes-at-the-ends).
+
 ## A rider on foot who goes round the horse and not through it
 
 `horseByRider` of `motion/walking/figure-round-horse.js`: [its smallest example](motion-walking.md#a-rider-on-foot-who-goes-round-the-horse-and-not-through-it).
@@ -2314,9 +2326,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `hangingSign` of `geometry/towns/sign-parts.js`: [its smallest example](geometry-towns-s-z.md#a-sign-over-a-door-a-round-of-rings-on-a-wall-or-cloth-hung-down-a-front).
 
-## A signpost or direction board, a wall clock, a scoreboard
+## A signpost or direction board, a directory of a building's floors, a wall clock, a scoreboard
 
-`wayBoard` of `geometry/props/telling-parts.js`: [its smallest example](geometry-props-s-z.md#a-signpost-or-direction-board-a-wall-clock-a-scoreboard).
+`wayBoard` of `geometry/props/telling-parts.js`: [its smallest example](geometry-props-s-z.md#a-signpost-or-direction-board-a-directory-of-a-buildings-floors-a-wall-clock-a-scoreboard).
 
 ## A skeletal spiral stair of bronze or iron, or a narrow winding stair of planks
 
@@ -2913,6 +2925,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A workshop's machines and its bench: a vice, a drill, a band saw, a kiln, a potter's wheel
 
 `workBench` of `geometry/props/workshop-parts.js`: [its smallest example](geometry-props-s-z.md#a-workshops-machines-and-its-bench-a-vice-a-drill-a-band-saw-a-kiln-a-potters-wheel).
+
+## A world of any size held by what is near alone, which nobody sees come or go
+
+`createWorldComers` of `motion/visitor/world-comers.js`: [its smallest example](motion-visitor.md#a-world-of-any-size-held-by-what-is-near-alone-which-nobody-sees-come-or-go).
 
 ## A wound where a blade or an arrow went in, on a body or a carcass
 
@@ -3982,6 +3998,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `CANINE_EARS` of `geometry/animals/canine-ears.js`: [its smallest example](geometry-animals.md#pricked-hanging-or-folded-ears-for-a-breed-of-dog-of-my-own).
 
+## Printed banners clamped to a lamp post or a cylindrical antenna under its arms
+
+`hangMastBanners` of `geometry/towns/mast-fittings.js`: [its smallest example](geometry-towns-m-r.md#printed-banners-clamped-to-a-lamp-post-or-a-cylindrical-antenna-under-its-arms).
+
 ## Quality for phone and desk that fits itself to the device
 
 `createWorldQuality` of `rendering/world/world-quality.js`: [its smallest example](rendering-world.md#quality-for-phone-and-desk-that-fits-itself-to-the-device).
@@ -3989,6 +4009,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Quarters of tall flats on the horizon
 
 `buildFarFlats` of `geometry/towns/far-flats.js`: [its smallest example](geometry-towns-a-f.md#quarters-of-tall-flats-on-the-horizon).
+
+## Rails round the exposed sides of a stair landing
+
+`layLandingRails` of `geometry/ground/landing-rails.js`: [its smallest example](geometry-ground.md#rails-round-the-exposed-sides-of-a-stair-landing).
 
 ## Recycling bins in several colours, a wooden hut and bowls for street cats and dogs
 

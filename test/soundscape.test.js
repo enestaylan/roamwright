@@ -8,7 +8,8 @@ import { createSoundPlaces, isBetween } from '../runtime/sound/sound-places.js';
 import { streetSounds } from '../runtime/sound/street-sounds.js';
 import { SOUND_BEDS, createSoundscape } from '../runtime/sound/soundscape.js';
 import { placeListenerAt } from '../runtime/sound/spatial-audio.js';
-import { soundFromFirstTouch } from '../runtime/sound/world-sound.js';
+import { createLifeSounds } from '../runtime/sound/life-sounds.js';
+import { createWorldSound, soundFromFirstTouch } from '../runtime/sound/world-sound.js';
 
 // A stand-in for the Web Audio API that keeps every node made, what it is connected to, and every value set or scheduled.
 function param(value) {
@@ -560,4 +561,77 @@ test('a house is heard from within by its rows and its talk, its tables outside 
   assert.deepEqual(heard(), ['glass', ['talk', 0]], 'the talk is given back silent, once');
   assert.deepEqual(heard(), ['glass']);
   assert.ok(house.isWithin(5, 4) && !house.isWithin(20, 4));
+});
+
+test('live voices follow their floor and group, while water and a passing bus stay outside', () => {
+  const position = { x: 0, y: 1.5, z: 0 },
+    guest = { ax: 1, ground: 0, az: 1, at: 'dine', out: 1 },
+    group = { figures: [{ ...guest, at: 'chat' }] },
+    bus = { x: 4, y: 0, z: 1, v: 6, open: 0 },
+    hall = { name: 'hall', plan: { name: 'Hall' }, figures: [guest], games: [] },
+    study = { ...hall, name: 'study', plan: { name: 'Study' } },
+    host = fakeHost(),
+    heard = [],
+    ground = [];
+  let plan = null;
+  const life = createLifeSounds({
+      home: () => plan,
+      levels: { study: 0.04 },
+      houses: [hall, study],
+      outdoors: [group],
+      buses: [bus],
+      strikes: [{ x: 1, y: 0, z: 0, speed: 5 }],
+    }),
+    options = {
+      camera: { position, matrixWorld: { elements: null } },
+      groundAt: () => 0,
+      air: { day: 1, rain: 1 },
+      homes: [{ x: 1, z: 1 }],
+      soundscape: { host, random: () => 0.8 },
+    },
+    sound = createWorldSound({
+      ...options,
+      life,
+      player: { grounded: true, vx: 3, vz: 0 },
+      surfaceAt: (x, z, inside) => (ground.push(inside), 'stone'),
+    }),
+    gain = name => sound.beds[name].gain.gain.events.at(-1)[1],
+    tick = () => sound.update(0.3);
+  sound.mute(false);
+  sound.steam = () => heard.push('air');
+  tick();
+  assert.ok(gain('talk') > 0 && gain('motor') > 0 && gain('stream') > 0);
+  const driving = gain('motor'),
+    rain = gain('rain');
+  bus.v = 0;
+  bus.open = 0.1;
+  tick();
+  tick();
+  assert.ok(gain('motor') < driving);
+  assert.deepEqual(heard, ['air']);
+  position.y = 60;
+  tick();
+  assert.deepEqual(['motor', 'stream', 'talk', 'crowd'].map(gain), [0, 0, 0, 0]);
+  position.y = 1.5;
+  plan = { ...hall.plan };
+  tick();
+  tick();
+  const full = gain('talk');
+  assert.ok(full > 0 && gain('rain') < rain && ground.at(-1));
+  assert.deepEqual(['motor', 'stream'].map(gain), [0, 0]);
+  plan = study.plan;
+  tick();
+  assert.ok(Math.abs(gain('talk') / full - 0.04) < 1e-6);
+  plan = hall.plan;
+  guest.ground = 3.4;
+  tick();
+  assert.equal(gain('crowd'), 0);
+  guest.ground = 0;
+  guest.out = 0;
+  tick();
+  assert.equal(gain('talk'), 0);
+  const plain = createWorldSound(options);
+  plain.mute(false);
+  plain.update(0.3);
+  assert.ok(!plain.beds.motor && plain.beds.crowd.gain.gain.events.at(-1)[1] > 0);
 });

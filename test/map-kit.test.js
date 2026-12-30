@@ -334,3 +334,50 @@ test('on a round sheet a name takes the side that lies within the circle, and on
   assert.ok(Math.hypot(Math.abs(turned.x - 100) + 36, turned.y - 100) <= 100, JSON.stringify(turned));
   assert.equal(atRim, null);
 });
+
+test('a distant sight has a bearing on each map, picked on the large one at the rim', async () => {
+  const { paintLandSheet } = await import('../rendering/maps/map-land-sheet.js'),
+    ridge = { name: 'Ridge', x: 0, z: 0, sight: [3100, 240, 0], kind: 'landmark' },
+    land = { base: {}, x0: -200, z0: -200, size: 400, locations: [ridge], roads: [], rivers: [] },
+    hits = [],
+    labels = [],
+    pen = new Proxy(
+      { measureText: () => ({ width: 30 }), fillText: text => labels.push(text) },
+      {
+        get: (ctx, key) => ctx[key] ?? (() => {}),
+      },
+    );
+  for (const mini of [true, false]) {
+    labels.length = 0;
+    paintLandSheet(
+      pen,
+      { land, x0: -100, z0: -100, k: 1, w: 200, h: 200, u: 1, mini },
+      { layers: { terrain: true, landmarks: true }, hits, miniNames: true },
+    );
+    assert.ok(labels.includes('Ridge'));
+    if (mini) assert.equal(hits.length, 0);
+    else assert.ok(hits.some(({ x, y, loc }) => x > 125 && x <= 145 && y === 100 && loc === ridge));
+  }
+  // The same view on a dense phone display, with a bearing across the third zoom button.
+  for (const u of [1, 3]) {
+    ridge.sight = [3000, 240, -500];
+    hits.length = 0;
+    paintLandSheet(pen, { land, x0: -380, z0: -167, k: u, w: 760 * u, h: 334 * u, u }, { layers: { landmarks: true }, hits });
+    assert.equal(hits.length, 2);
+    for (const mark of hits) assert.ok(mark.x <= 710 * u || mark.y >= 134 * u);
+    const [arrow] = hits;
+    assert.ok(arrow.x >= 690 * u);
+    assert.ok(Math.abs((arrow.y - 167 * u) * 6 + (arrow.x - 380 * u)) < 1e-6);
+  }
+});
+
+test('a crowded rim has diagonal room for a bearing but never writes over an obstacle', () => {
+  const pen = { measureText: () => ({ width: 50 }) },
+    label = reserved => createMapLabelSet(pen, 200, 100, 1, { reserved }).beside('Summit', 100, 15, 11, { gap: 10, rim: true });
+  const at = label([
+    [0, 0, 100, 100],
+    [100, 0, 200, 23],
+  ]);
+  assert.ok(at && at.x > 100 && at.y > 23);
+  assert.equal(label([[0, 0, 200, 100]]), null);
+});

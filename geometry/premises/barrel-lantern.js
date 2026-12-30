@@ -3,6 +3,8 @@
  * ribs and the solid roof all follow that section. The straight part alone has glass at its crown.
  *
  * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildBarrel } from 'roamwright/geometry/premises/barrel-lantern.js';
  * import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
  *
  * const lantern = { foot: 4, eye: 1, rise: 2, barrel: { long: 16, every: 4 } };
@@ -10,6 +12,7 @@
  *   name: 'Arcade', outline: [[0, 0], [0, 12], [28, 12], [28, 0]],
  *   storeys: [{ height: 5, rooms: { name: 'hall', lantern, doors: [{ at: [14, 12] }] } }],
  * });
+ * buildBarrel(new CityFaces(), hall.rooms[0].lantern, true);
  * ```
  *
  * @level part

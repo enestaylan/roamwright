@@ -15,6 +15,7 @@
 
 import * as THREE from 'three';
 import { lampSpillRead } from '../light/lamp-light.js';
+import { allCardOnly } from '../../geometry/rooms/card-only.js';
 import { geometryOfParts } from '../../geometry/plants/foliage.js';
 import { growStreetTrees } from '../../geometry/plants/street-tree-kinds.js';
 import { createHash } from '../../math/numbers/random.js';
@@ -203,6 +204,7 @@ export function createStreetTrees({ trees, group, uniforms, seed = 0, models: gi
     cell.mirrored.matrixAutoUpdate = false;
     group.add(cell.mirrored);
   }
+  allCardOnly(stands.flatMap(({ models }) => models.flatMap(model => Object.values(model))));
   return {
     setReach(times) {
       const usual = over.from + half;

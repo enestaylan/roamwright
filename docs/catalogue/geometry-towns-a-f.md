@@ -897,7 +897,7 @@ buildPolylineWall({ wall, rawGates: [{ id: 'south', x: 0, z: -40 }], ground: gro
 
 ## A town's houses built without holding a frame
 
-`cityHouseJobs` of `geometry/towns/city-house-jobs.js` ([Wholes](whole.md)). The houses of a town of today built on workers, one form of one house at a time: a finely made house is some tens of milliseconds' work, which no frame has when one walks into a street.
+`cityHouseJobs` of `geometry/towns/city-house-jobs.js` ([Groups and places](place.md)). The houses of a town of today built on workers, one form of one house at a time: a finely made house is some tens of milliseconds' work, which no frame has when one walks into a street.
 
 ```js
 import { cityHouseJobs, orderCityHouses } from 'roamwright/geometry/towns/city-house-jobs.js';
@@ -908,7 +908,7 @@ const pool = createPool({ createWorker: () => new Worker(new URL('./worker.js', 
 const makeHouse = orderCityHouses(pool); // the `makeHouse` of `createCityQuarterView`; without workers the page builds them itself
 ```
 
-**Gives back:** The job by its name, for `attachWorker`. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Gives back:** The jobs by their names, for `attachWorker`. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
 
 ## A town's wall or a cloister of domed rooms, seen from far away
 
