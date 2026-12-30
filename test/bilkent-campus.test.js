@@ -12,11 +12,11 @@ import { PLAIN, RAISED } from '../examples/bilkent/outskirts.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { COMPANY } from '../examples/bilkent/graduate-company.js';
 import { campusGround } from '../examples/bilkent/ground.js';
-import { leadsOn } from '../geometry/premises/doors-out.js';
+import { doorsOut, leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
 import { PAGES } from '../examples/bilkent/pages.js';
-import { addressSlug } from '../runtime/pages/place-addresses.js';
-import { places, spots, views } from '../examples/bilkent/place.js';
+import { addressSlug, createPlaceAddresses } from '../runtime/pages/place-addresses.js';
+import { groups, places, spots, views } from '../examples/bilkent/place.js';
 import { STATUE } from '../examples/bilkent/square.js';
 import { ROUNDED } from '../examples/bilkent/things.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -54,6 +54,44 @@ test('the mosque has one name on the map, its door, the garden view and the Engl
   assert.equal(page.slug, addressSlug(page.name));
   assert.equal(views.find(row => row.name === 'mosque').place, name);
   assert.ok(campus.areaAt(...plan.at).isBare, 'only the hall floor covers its footprint');
+});
+
+test('Ankuva replaces its mapped shell and has one address from the arch to all four doors', () => {
+  const { name } = BUILDINGS.ankuva.default,
+    plan = plans.find(row => row.name === name),
+    mapped = PLAIN.find(row => row.way === 267154216),
+    addresses = createPlaceAddresses([...places, ...groups]),
+    pages = PAGES.places.filter(row => row.native === name),
+    mark = addresses.find('location/ankuva-shopping-center'),
+    view = views.find(row => row.place === name),
+    [ex, , ez] = view.eye;
+  assert.equal(mapped.file, 'ankuva');
+  assert.ok(RAISED.has(mapped.way));
+  assert.equal(mark.name, name);
+  assert.equal(pages.length, 1);
+  assert.equal(mark.called, pages[0].name);
+  assert.equal(addresses.slugOf(mark), pages[0].slug);
+  assert.equal(addresses.at(ex, ez), mark);
+  assert.ok(view.fly && !insidePolygon(mapped.points, ex, ez));
+  assert.equal(campus.surfaceAt(ex, ez), 'flags');
+  assert.ok(campus.areaAt(mark.x, mark.z).isBare);
+  const building = readBuilding(plan),
+    doors = doorsOut(plan, { houses: plans, building });
+  assert.deepEqual(
+    building.lifts[0].stops.map(({ door }) => door.y),
+    building.storeys.map(row => row.y),
+  );
+  assert.equal(doors.length, 4);
+  for (const { x, y, z, nx, nz } of doors) {
+    assert.equal(addresses.at(x, z), mark);
+    for (const step of [0.5, 1, 2, 4, 8]) {
+      const ground = campus.heightAt(x + step * nx, z + step * nz);
+      assert.ok(Math.abs(ground - y) < 0.05, `door at ${x}, ${z}, ${step} m out is ${ground - y} m off`);
+    }
+  }
+  const { x, z, nx, nz } = doors.find(door => Math.abs(door.x - view.look[0]) < 1);
+  assert.ok(Math.abs((ex - x) * nz - (ez - z) * nx) < 0.25);
+  assert.ok(Math.abs((view.look[0] - x) * nz - (view.look[2] - z) * nx) < 0.25);
 });
 
 test('the whole Center footprint, including the annex, stays clear of trees and plain buildings', () => {

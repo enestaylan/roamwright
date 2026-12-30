@@ -8,6 +8,8 @@ import { groundBearing } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { furnishWays } from 'roamwright/geometry/towns/furnished-ways.js';
 import { besideWay } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { placesAlong } from 'roamwright/math/plane/along-line.js';
+import { GUARD_RAIL } from './data/dry-ground.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { SAPLINGS } from './center/library-bed.js';
 import { isSwept } from './ground.js';
@@ -67,7 +69,10 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
     known = campusSigns({ isFree, isOnRoad, crossings }),
     // The short stop by the lawn has a paved base and a twin-arm mast to its right.
     mast = { ...LOT_LAMP, x: 201.6, z: 145.2, ax: MESCIT.ax, az: MESCIT.az, up: 9.6 },
+    // One silver three-arm mast at the centre of the small roundabout (south-middle/118).
+    island = { ...LOT_LAMP, x: -171.5, z: 346.4, ax: 0.8, az: -0.6, arms: 3, up: 8.25, colour: 0xdadfe2, headColour: 0x353435 },
     placed = [
+      island,
       // The island between the aisles of 1598 is raised above the asphalt (north/33).
       { ...LOT_LAMP, x: 239.57, z: -146.01, ax: 0.866, az: -0.5 },
       { ...LOT_LAMP, x: 260.62, z: -158.16, ax: 0.866, az: -0.5 },
@@ -86,7 +91,11 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
     ],
     // The adjoining road can put a mast in the same island. Its staked trees stand before any more furniture.
     occupied = [...standing, ...placed, ...SAPLINGS],
-    clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...[...stops, MESCIT].map(({ x, z }) => ({ x, z, r: 5 }))],
+    clear = [
+      ...placesAlong(GUARD_RAIL.line, 2).map(({ x, z }) => ({ x, z, r: 1.5 })),
+      ...crossings.map(({ x, z }) => ({ x, z, r: 6 })),
+      ...[...stops, MESCIT, island].map(({ x, z }) => ({ x, z, r: 5 })),
+    ],
     roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
     byRoads = furnishWays({
       ways: roads.map(road => ({ ...road, things: BY_ROADS[classOf(road)] })),
