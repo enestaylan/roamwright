@@ -25,8 +25,8 @@ export const BANK_COVER = [
 
 /** Worn earth from the yard to the two houses. The tracks are worn into the turf, never raised above it. */
 export const GARDEN_TRACKS = [
-  { line: read('291,-354 289,-346 279,-341 268,-340 260,-340 259.2,-335.8'), width: 2.3, worn: 0.91 },
-  { line: read('279,-341 275,-331 276,-320 273,-308 271,-297 267,-288 257,-286 256.5,-280 253.7,-276.9'), width: 1.8, worn: 0.85 },
+  { line: read('291,-354 289,-346 279,-341 268,-340 260,-340 259.2,-335.8'), width: 1.7, worn: 0.88 },
+  { line: read('279,-341 275,-331 276,-320 273,-308 271,-297 267,-288 257,-286 256.5,-280 253.7,-276.9'), width: 1.25, worn: 0.85 },
 ];
 
 /** Stands below the orchard, planted around the trees already along the roads. */

@@ -24,7 +24,7 @@ import { COUNTRY } from './around/hold.js';
 import { avenueAreas } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
-import { DRY, LAND, countryAreas, isBeyond } from './country.js';
+import { DRY, LAND, countryAreas, countryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT } from './data/dry-ground.js';
 import { BEDS, COMMITTEE_PARK, LAWNS, MARKET_PARK, PARKING, PINE_BEND, POINTS, SPORTS_HALL_PARK, WALLS, WOODS } from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
@@ -54,7 +54,7 @@ import { thingsInPaving } from './things.js';
 import { WALKS } from './walks.js';
 
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
-  STEPPE = { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: 4 }, // brown earth through dry grass, measured in photographs from the boulevard
+  STEPPE = { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: 4, covered: true }, // brown earth through dry grass, measured in photographs from the boulevard
   SLOPE = 2, // which of the map's greens is no lawn but the dry hills to the south-east, set with pines
   KERBSTONE = { width: 0.18, surface: 'granite', colour: 0xb7a597, wear: 0.5, seed: KERB_STONES },
   LAWN = { surface: 'grass', colour: 0x586046, wear: 0.45, seed: GRASS_LITTER.leaves },
@@ -141,12 +141,24 @@ const isBy = (line, [x, z], reach) =>
 const CELL = 2, // metres between the points at which the land's height is held
   TILE = 72; // and to a side of the squares it is drawn in: a third fewer draws over the whole campus than with 48
 const fromSquare = line => Math.hypot(line[line.length >> 1][0] + 30, line[line.length >> 1][1] - 60); // metres from the middle of the campus to that of a line
+const LEAF_BED = { grass: 0x606646 };
+// Both grids sample the same soil where a slope crosses their common edge.
+const banks = [...quarterCover(), ...HILL_COVER];
+const slopes = DRY.map(line => ({
+  points: readMapLine(line),
+  soft: 18,
+  dry: 0.95,
+  damp: 0,
+  worn: 0.31,
+  stony: 0.24,
+  tones: { straw: 0x87785d, grass: 0x666a4b },
+}));
 // Inside the bend between 1609 and 1610 the pines stand over pale needles, with only a little rough grass at the verge.
 const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
     areas: [
-      ...DRY.map(line => ({ points: readMapLine(line), soft: 18, dry: 0.95, damp: 0, worn: 0.42 })),
+      ...slopes,
       ...WOODS.map(line => ({
         points: readMapLine(line),
         soft: 2.5,
@@ -155,8 +167,7 @@ const grassOfCampus = () =>
       })),
       // The verge is worn to earth under the ash trees behind the uphill stop.
       { x: 5, z: -224, radius: 8, soft: 4, dry: 0.94, damp: 0.02, worn: 0.8 },
-      ...quarterCover(),
-      ...HILL_COVER,
+      ...banks,
       ...DRY_GROUND.map(({ line, cover }) => ({ points: readMapLine(line), ...cover })),
     ],
     unmown: [
@@ -332,11 +343,11 @@ export function campusGround(plans) {
     base: { surface: 'grass', colour: 0x666a4b, wear: 0.5, seed: 4 },
     grades,
     areas: [
-      ...each([DRY[0], LAWNS[SLOPE]], { ...STEPPE, colour: 0x8b8878 }), // a little cooler than out there, for its cover (`grassOfCampus`) warms it; up to the road, whose verge is mown: elsewhere the green goes over into it by the cover alone
+      ...each([DRY[0], LAWNS[SLOPE]], STEPPE),
       ...WOODS.map(line => ({
         points: readMapLine(line),
         surface: 'grass',
-        colour: 0x606646,
+        colour: LEAF_BED.grass,
         wear: 0.55,
         ...(line === PINE_BEND ? { seed: GRASS_LITTER.needles, covered: true } : { seed: GRASS_LITTER.leaves }),
       })),
@@ -392,7 +403,7 @@ export function campusGround(plans) {
       later: 900,
       cell: 16,
       fine: 4,
-      base: { ...STEPPE, covered: true },
+      base: STEPPE,
       areas: countryAreas(),
       ways: [
         { ...ODEON_LAND, points: insetPolygon(FOOTPRINT, -9) ?? FOOTPRINT },
@@ -415,7 +426,23 @@ export function campusGround(plans) {
       ],
       cover: createNaturalCover({
         ...{ country: 'steppe', seed: 7, held: 6, tones: { straw: 0x979064, grass: 0x86855a } },
-        areas: [...[...farWoods(), ...WOODS.map(readMapLine).filter(line => line.some(isBeyond))].map(woodCover), ...estateCover()],
+        areas: [
+          ...countryCover(),
+          ...slopes,
+          ...farWoods().map(woodCover),
+          ...WOODS.map(readMapLine)
+            .filter(line => line.some(isBeyond))
+            .map(points => ({
+              points,
+              soft: 12,
+              dry: 0.23,
+              damp: 0.12,
+              worn: 0.3,
+              tones: LEAF_BED,
+            })),
+          ...banks.filter(({ points, soft }) => points.some(([x, z]) => x + soft >= LAND.x1 || z - soft <= LAND.z0)),
+          ...estateCover(),
+        ],
       }),
       hem: 5,
     },

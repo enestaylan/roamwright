@@ -25,7 +25,7 @@ const straw = {
     damp: 0,
     stony: 0.31,
     worn: 0.26,
-    tones: { grass: 0x777544, straw: 0xa69267, earth: 0x89745a, stones: 0xb1a088 },
+    tones: { grass: 0x777544, straw: 0x91805f, earth: 0x89745a, stones: 0xb1a088 },
   },
   litter = {
     soft: 9,
@@ -33,7 +33,7 @@ const straw = {
     damp: 0.02,
     stony: 0.18,
     worn: 0.32,
-    tones: { grass: 0x605e3c, straw: 0x837450, earth: 0x776753 },
+    tones: { grass: 0x605e3c, straw: 0x756646, earth: 0x776753 },
   },
   grass = { soft: 4, dry: 0.6, damp: 0.08, worn: 0.15, tones: { grass: 0x60643c } };
 
@@ -52,8 +52,8 @@ export const HILL_GRASS = [
 
 /** From the paved footway to the drive, with a fork down to the last parking aisle. */
 export const HILL_TRACKS = [
-  { line: read('364,55 356,80 343,109 349,127 341,157 326,186 326,206 312,226 304,254 291,273 276,295'), width: 1.5, worn: 0.9 },
-  { line: read('312,226 319,247 322,269 307,299 292,315 264,327 230,317'), width: 1.3, worn: 0.85 },
+  { line: read('364,55 356,80 343,109 349,127 341,157 326,186 326,206 312,226 304,254 291,273 276,295'), width: 0.9, worn: 0.88 },
+  { line: read('312,226 319,247 322,269 307,299 292,315 264,327 230,317'), width: 0.8, worn: 0.87 },
 ];
 
 /** Between the pines of the wider country, leaving a clear view down the valley from the middle of the car park. */

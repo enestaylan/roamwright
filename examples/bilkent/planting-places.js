@@ -6,7 +6,7 @@
 import { greenTrees } from './green/planting.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
-import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
+import { lineDistance, nearestPathPoint, pathBox } from 'roamwright/geometry/ground/path-field.js';
 import { PointBuckets, insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
 import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
@@ -16,6 +16,8 @@ import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
+import { HILL_TRACKS } from './around/east-hill.js';
+import { GARDEN_TRACKS } from './around/market-bank.js';
 import { centerGrounds } from './center/grounds.js';
 import { hillTrees } from './center/hill-trees.js';
 import { SAPLINGS } from './center/library-bed.js';
@@ -145,6 +147,11 @@ const pineBend = readMapLine(PINE_BEND),
   mayfest = readMapLine(MAYFEST_LAWN),
   treeless = TREELESS.map(readMapLine),
   isTreeless = (x, z) => treeless.some(points => insidePolygon(points, x, z));
+
+// The paths are worn into grass, so a check for paving alone would let the older woods grow over them.
+const tracks = [...GARDEN_TRACKS, ...HILL_TRACKS].map(({ line, width }) => ({ line, box: pathBox(line), width })),
+  near = {},
+  onTrack = (x, z, margin) => tracks.some(track => nearestPathPoint(track, x, z, track.width / 2 + margin, near));
 
 const untoned = new Set(
   Object.values(LOW)
@@ -290,7 +297,7 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = [], fillSlopes)
         size *= 0.8;
       }
       const kind = formOf(name, form ?? random());
-      if (isTreeless(x, z)) return;
+      if (isTreeless(x, z) || onTrack(x, z, 1.1)) return;
       if (form === undefined && (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z))) return;
       numbers.push(x, 0, z, size, kind);
     },
@@ -436,9 +443,11 @@ export function plantedPlaces(land, { isOpen, seed, clear, more = { trees: [], l
       shade = tones ? tones[Math.floor(random() * tones.length)] : Array(3).fill(0.88 + 0.24 * random());
     // Mow after choosing the shades so the other beds keep their colours.
     if (insidePolygon(mayfest, x, z)) continue;
+    const angle = turn ?? random() * 2 * Math.PI;
+    if (onTrack(x, z, 0.5)) continue;
     // a plant whose place always gives it its colour is grown once, any other twice
     if (!beds.has(plant)) beds.set(plant, { names: untoned.has(plant) ? [plant, plant] : [plant], rows: [] });
-    beds.get(plant).rows.push(x, land.heightAt(x, z), z, own * size, turn ?? random() * 2 * Math.PI, ...shade);
+    beds.get(plant).rows.push(x, land.heightAt(x, z), z, own * size, angle, ...shade);
   }
   return {
     trees,

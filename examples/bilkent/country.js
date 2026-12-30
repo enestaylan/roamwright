@@ -24,12 +24,12 @@ const INNER = 416, // where the country begins
   isHere = ([x, z]) => x > hole.x0 && x < hole.x1 && z > hole.z0 && z < hole.z1,
   // straw, thin green after rain, bare clay, stubble, stony ground, young pines set in rows
   GROUNDS = [
-    { surface: 'grass', colour: 0xa3966a, wear: 0.7 },
-    { surface: 'grass', colour: 0x86855a, wear: 0.6 },
-    { surface: 'soil', colour: 0x8f7859, wear: 0.5 },
-    { surface: 'grass', colour: 0xb3a272, wear: 0.4 },
-    { surface: 'unpaved', colour: 0x9b8f7a, wear: 0.6 },
-    { surface: 'grass', colour: 0x5f6a42, wear: 0.6 },
+    { cover: { dry: 0.86, worn: 0.24, tones: { straw: 0xa3966a } } },
+    { cover: { dry: 0.4, worn: 0.13, tones: { grass: 0x74794d, straw: 0x93865d } } },
+    { bare: true, cover: { dry: 0.94, worn: 0.49, stony: 0.16, tones: { straw: 0x967e5c, earth: 0x8f7859 } } },
+    { cover: { dry: 0.92, worn: 0.18, tones: { straw: 0xb3a272 } } },
+    { bare: true, cover: { dry: 0.96, worn: 0.47, stony: 0.72, tones: { straw: 0x978767, stones: 0x9b8f7a } } },
+    { planted: true, cover: { dry: 0.29, worn: 0.24, tones: { grass: 0x5f6a42 } } },
   ];
 
 // What nobody waters of the campus's own land: the hills south of it and east of the road round the Mayfest lawn, and its northern and western edge. They are the steppe they run out into, as
@@ -56,22 +56,24 @@ const GREEN = 20, // metres from the middle of either way
       line => points.some(([x, z]) => nearestOnLine(line, x, z).away < GREEN) || line.some(([x, z]) => insidePolygon(points, x, z)),
     );
 const patches = countryPatches({ seed: 61, count: 150, near: INNER + 60, far: OUTER, grounds: GROUNDS }).filter(
-  ({ points, surface }) => points.every(isHere) && (surface === 'grass' || !isByAvenue(points)),
+  ({ points, bare }) => points.every(isHere) && (!bare || !isByAvenue(points)),
 );
 
 /** @param {number[]} point `[x, z]` @returns {boolean} Whether it lies past the campus's own land. */
 export const isBeyond = point => isOut(point);
 
 // The campus's own grass runs on past the land that is laid finely, to a border that wanders as the scrub does: farthest in the north, round the market.
-const BELT = { colour: 0x666a4b, straw: 0x7d7a54, sides: [2.1, 0.9, 1, 0.8] }; // of the grass within, and what it goes over into
-/** @returns {object[]} The areas of the country round the campus's own land, as `round` of `createLaidLand` takes them. */
-export const countryAreas = () => [
-  ...patches.filter(({ points }) => !points.some(isInEstates)),
-  { points: countryBelt(LAND, 105, BELT), surface: 'grass', colour: BELT.straw, wear: 0.6, seed: 4 },
-  { points: countryBelt(LAND, 66, BELT), surface: 'grass', colour: BELT.colour, wear: 0.5, seed: 4 },
-  estateGround(),
-  ...cityAreas(),
+const BELT = { sides: [2.1, 0.9, 1, 0.8] };
+
+/** @returns {object[]} Soft changes of soil and cover under the roads and courts. */
+export const countryCover = () => [
+  ...patches.filter(({ points }) => !points.some(isInEstates)).map(({ points, cover }) => ({ points, soft: 26, ...cover })),
+  { points: countryBelt(LAND, 105, BELT), soft: 36, dry: 0.58, worn: 0.16, tones: { grass: 0x666a4b, straw: 0x8c805b } },
+  { points: countryBelt(LAND, 66, BELT), soft: 32, dry: 0.16, worn: 0.08, tones: { grass: 0x666a4b } },
 ];
+
+/** @returns {object[]} The areas of the country round the campus's own land, as `round` of `createLaidLand` takes them. */
+export const countryAreas = () => [estateGround(), ...cityAreas()];
 
 /** The same footprints on the map and in the clearings left by the trees. */
 export const outlines = [
@@ -89,10 +91,7 @@ function standAround() {
   const bare = [...openPlaces(), ...clubAreas().flatMap(({ points }) => (points ? [points] : []))];
   return countryTrees({
     ...{ seed: 17, reach: OUTER, roads, alone: 420 },
-    planted: [
-      ...patches.filter(({ colour }) => colour === GROUNDS.at(-1).colour),
-      ...[...farWoods(), HILL, VALLEY].map(points => ({ points })),
-    ],
+    planted: [...patches.filter(({ planted }) => planted), ...[...farWoods(), HILL, VALLEY].map(points => ({ points }))],
     inside: (x, z) =>
       !isHere([x, z]) ||
       (!isOut([x, z], 10) && !insidePolygon(HILL, x, z)) ||

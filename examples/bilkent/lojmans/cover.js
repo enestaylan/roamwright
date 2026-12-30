@@ -16,7 +16,7 @@ const LIES = {
 };
 
 /** The land north of the campus as far as it is laid finely, metres. */
-const top = '-416,-960 416,-960 416,-330 340,-344',
+const top = '-446,-1000 164,-1018 476,-987 461,-530 488,-361 422,-315 340,-344',
   west = '200,-412 120,-446 84,-392 20,-408 -416,-416';
 // The dry ground peters out before the painted area ends, or its colour breaks off in a line across the green.
 const HILL = readMapLine(

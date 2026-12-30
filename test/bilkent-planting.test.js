@@ -233,3 +233,23 @@ test('the eastern hill has planted shoulders and rough grass beside two clear pa
     for (const { x, z } of near) assert.ok(lineDistance(line, x, z) > width / 2 + 0.45, `blocked at ${x},${z}`);
   }
 });
+
+test('the market bank, wood and dry shoulder continue across the eastern edge of the fine ground', () => {
+  const edge = ground.rect.x1;
+  for (const z of [-704, -640, -416, -384, -256, -192, -128, 80, 144, 256, 352, 416]) {
+    const colours = [ground, ground.round].map(({ cover }, i) => {
+      const area = land.laidAt(edge + (i ? 0.01 : -0.01), z);
+      assert.equal(area.surface, 'grass');
+      if (area.covered) return cover.colorAt(edge, z, []);
+      return [area.colour >> 16, (area.colour >> 8) & 255, area.colour & 255];
+    });
+    const [inside, outside] = colours;
+    assert.ok(
+      inside.every((channel, i) => Math.abs(channel - outside[i]) <= 4),
+      `at ${z} m: ${inside} to ${outside}`,
+    );
+    assert.ok(Math.abs(ground.cover.at(edge, z, [])[3] - ground.round.cover.at(edge, z, [])[3]) < 0.04);
+  }
+  // Two metres from the middle of the fork the grass is holding, even where the ground changes slope.
+  for (const x of [324, 328]) assert.ok(ground.cover.at(x, 197, [])[3] < 0.45);
+});
