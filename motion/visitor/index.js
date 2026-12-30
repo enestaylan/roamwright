@@ -8,3 +8,4 @@ export { createViewerRest } from './viewer-rest.js';
 export { createGroundLookahead } from './ground-lookahead.js';
 export { askBy, createPad } from './walk-keys.js';
 export { borderBeside, keepInBorder, slackenAtBorder } from './soft-border.js';
+export { createForesight } from './foresight.js';
