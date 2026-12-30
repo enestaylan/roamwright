@@ -16,7 +16,18 @@ import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { HOME_CAR } from './data/lojman-life.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
-import { ARTS_PARK, BEDS, COMMITTEE_PARK, LOWER_PARK, MARKET_PARK, PARKING, RESEARCH_ROWS, RIDGE_ROWS, STAIR_PARK } from './data/map.js';
+import {
+  ARTS_PARK,
+  BEDS,
+  COMMITTEE_PARK,
+  LOWER_PARK,
+  MARKET_PARK,
+  PARKING,
+  RESEARCH_ROWS,
+  RIDGE_ROWS,
+  STAIR_PARK,
+  WORKS_PARK,
+} from './data/map.js';
 import { STOPS } from './stops.js';
 import { BAYS_FIT } from './data/worked.js';
 import { LIBRARY_BAYS, ROUND_ROADS, roadSheet, campusRoute } from './outskirts.js';
@@ -67,7 +78,22 @@ const KEPT = readMapLine(
     '-169.0,216.3 -166.5,216.6 -164.0,216.9 130.7,-209.6 131.0,-212.1 -62.0,377.2 47.6,21.4 50.1,21.4 146.7,177.2 149.2,177.2 151.7,177.3 -109.7,59.8 -109.8,62.3 124.3,-72.6 147.2,74.2 149.7,74.1 152.2,74.0 -217.8,198.3 -217.5,200.8 -218.1,195.9 -217.2,203.3 -218.4,193.4',
   ),
   isKept = ({ x, z }) => KEPT.some(([kx, kz]) => Math.hypot(kx - x, kz - z) < 1);
-function markingsOf(lot, isFree) {
+function markingsOf(lot, isFree, aisles) {
+  // The mapped aisle follows 7. Cadde. The short north row, the return beside the fence and the ranks before the sheds
+  // have their own aisles. Leave room to turn in at either end of the return and drive through the south gate (around/43).
+  if (lot === WORKS_PARK)
+    return {
+      aisles: [
+        ...aisles,
+        { line: readMapLine('-280,118.2 -244,118.8'), width: 6 },
+        { line: readMapLine('-232.2,132 -221.6,218'), width: 6 },
+        { line: readMapLine('-269,259 -268.6,275'), width: 6 },
+        { line: readMapLine('-253,234 -252,275'), width: 6.5 },
+        { line: readMapLine('-236,234 -235,275'), width: 6.5 },
+      ],
+      isFree: (x, z) => (x < -244 || z < 117 || (z > 126 && z < 220) || z > 228) && (z < 250 || z > 258) && isFree(x, z),
+      wear: 0.35,
+    };
   // The cars face the bank and the paved strip respectively, both to the north-west.
   if (lot === LOWER_PARK)
     return {
@@ -153,7 +179,7 @@ const layLots = isAnew => {
       ...(row?.slant && { slant: row.slant }),
       isUsable,
       ...(kerb && { kerb, bay: [5.8, 2.3], paint: 0 }),
-      ...markingsOf(PARKING[lot], isFree),
+      ...markingsOf(PARKING[lot], isFree, aisles),
       rise: -KERB,
       under: PAINT.under,
       arrows: 23,
@@ -189,6 +215,8 @@ const between = [];
 for (const { x, z, way, directed, lot } of BAYS) {
   // The north and west edges at the arts faculties have their own barberry, birches and clusters of globes.
   if (PARKING[lot] === ARTS_PARK && way[1] <= 0) continue;
+  // The trees at the works stand behind the fence, clear of the narrow return.
+  if (PARKING[lot] === WORKS_PARK && x < -220 && z < 230) continue;
   // On 1598 only the head of the upper row has a tree. Farther down they grow on the bank behind the kerb.
   if (RIDGE_ROWS.has(PARKING[lot]) && z > -290) continue;
   if (directed || STRIPS.has(lot) || (!isNear([x, z], 420) && !isWhole([x, z]))) continue;

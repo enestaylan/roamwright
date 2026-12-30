@@ -4,6 +4,14 @@
  * @module
  */
 
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+
+// The earth yard in nanotam-unam/02. The mesh and posts follow around/43, with the returns estimated behind the parked cars.
+const yard =
+  '-283.8,128 -245.5,128.4 -243.3,130.8 -232.1,220.9 -233.9,223.7 -262.9,224.7 -264.4,238.1 -278.3,242.8 -316,241 -313,181 -289,177';
+/** The galvanised mesh between the yard and the three banks of parking. */
+export const WORKS_WIRE = { line: readMapLine(yard).slice(0, 9), high: 1.95, post: 3.1, colour: 0x999c9b };
+
 const STRAW = { grass: 0x8f8455, straw: 0xb39d70, earth: 0xb09c78, stones: 0xcfc3ad },
   GRAVEL = { grass: 0x7f7a50, straw: 0xc0aa7c, earth: 0xbda988, stones: 0xcbbca0 };
 
@@ -27,6 +35,19 @@ export const DRY_GROUND = [
           { kinds: ['ash', 'maple', 'ash'], run: 4, every: 12.5, back: 0.4, deep: 0.8, side: -1, loose: 0.4, chance: 0.8, apart: 2.2, needs: 2, size: [0.3, 0.46] },
         ],
         low: [{ kinds: ['underwood', 'bunchGrass', 'bunchGrass', 'thistle'], every: 2.6, back: -1.4, deep: 3.4, loose: 0.8, chance: 0.6, needs: 0.5, size: [0.3, 0.6] }],
+      },
+    ],
+  },
+  {
+    line: yard,
+    turf: { surface: 'soil', colour: 0x956e59, wear: 0.75, seed: 4 },
+    cover: { soft: 3, dry: 0.95, damp: 0, stony: 0.45, worn: 0.92, tones: { ...STRAW, earth: 0x956e59, stones: 0xaa9281 } },
+    unmown: { line: '-246,130 -239,186 -234,221 -259,223', width: 2.4, soft: 1.5, tall: 0.36 },
+    rows: [
+      {
+        line: '-246.7,133 -240,183 -235,220',
+        trees: [{ kinds: ['ash', 'locust'], every: 12, back: 0.4, deep: 1.2, side: 1, loose: 0.2, chance: 0.44, needs: 2, size: [0.34, 0.58] }],
+        low: [{ kinds: ['thistle', 'bunchGrass', 'underwood'], every: 2.1, back: 0.3, deep: 1.7, loose: 0.2, chance: 0.72, needs: 0.5, size: [0.45, 0.95] }],
       },
     ],
   },
