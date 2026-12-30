@@ -31,13 +31,18 @@ import { fillQuadIndices } from '../../geometry/meshes/quad-parts.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { createPrismField } from '../../motion/solids/prism-field.js';
 import { cityMesh } from '../towns/city-mesh.js';
-import { drawAround } from './drawn-around.js';
+import { comersOf } from '../../motion/visitor/world-comers.js';
+import { isFitted } from '../../geometry/premises/room-fittings.js';
+import { drawAround, waitAround } from './drawn-around.js';
 import { drawCell } from './drawn-cell.js';
 import { drawDoor } from './drawn-door.js';
 import { drawLift } from './drawn-lift.js';
 import { isInReach } from '../../math/numbers/kept-in-reach.js';
 
-const NONE = new Set();
+const NONE = new Set(),
+  THERE = Object.freeze({ value: 1 }),
+  ON_FLOOR = 0.5, // metres above their feet by which one tells what floor somebody is on
+  AWAITED = 45; // metres to the things round a house for which one waits who is set down there
 
 /** How far off things are done, metres. */
 export const WALK_IN = Object.freeze({
@@ -86,7 +91,10 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     toWorld = ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos],
     [xs, zs] = [outline.map(point => point[0]), outline.map(point => point[1])],
     [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
-  const works = new Set(); // the rooms being furnished and lit
+  const works = new Set(), // the rooms being furnished and lit
+    comers = comersOf(parent),
+    places = comers?.places ?? null,
+    laid = new Map(); // the rooms whose furniture stands or comes: how much of it is seen
   let isGone = false,
     isRoundBegun = false; // the things that stand round it
   group.name = building.name;
@@ -103,10 +111,28 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
   hold(field, takeAway);
   const place = placePrism(building),
     prismsOf = solids => createPrismField(solids.map(place)),
-    beside = around ? drawAround({ building, around, kit, matrix: stands.matrix, list, yieldFrame: yieldFrame ?? kit.turns.join() }) : null;
+    beside = around
+      ? drawAround({ building, around, kit, matrix: stands.matrix, list, yieldFrame: yieldFrame ?? kit.turns.join(), places })
+      : null;
   if (beside) {
     group.add(beside.group);
     if (beside.solids.length) hold(prismsOf(beside.solids), takeAway);
+  }
+  // The world's keeper has what stands round it made as somebody comes, the nearest first of all that is near, and whoever is set down here waits for it.
+  const comer = beside?.isFurnished && !yieldFrame && comers ? aboutThings() : null;
+  if (comer) takeAway.push(comers.add([comer]).drop);
+  function aboutThings() {
+    const { place, ...ball } = waitAround(places, plan, around) ?? { x: at[0], y, z: at[1], radius: Math.max(x1 - x0, z1 - z0) };
+    place?.drop(); // (the keeper has one of its own for it)
+    return {
+      ...ball,
+      ...{ reach: () => far.around, awaited: AWAITED, stays: true, make: beside.make },
+      stand(made, _isShown, own) {
+        if (made?.solids?.length) hold(prismsOf(made.solids), takeAway);
+        void beside.bring(made, own);
+        return { comes: true, show() {}, letGo() {} };
+      },
+    };
   }
 
   // ── Its outside, with a pane in every window: painted, or clear where the room behind it is there ──
@@ -149,15 +175,40 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
   glaze(() => false);
 
   // ── Its rooms ──
+  const cellOf = id => cells.find(each => each.id === id),
+    fitted = new Set(building.rooms.filter(room => isFitted(building, room)).map(({ id }) => id)),
+    isLaid = id => cellOf(id).rooms.every(room => !fitted.has(room.id) || laid.has(room.id));
+  // Whoever sits in a room is seen with its furniture, and not before.
+  const seats =
+    fitted.size && places
+      ? places.keep({
+          ...{ x: toWorld([(x0 + x1) / 2, (z0 + z1) / 2])[0], z: toWorld([(x0 + x1) / 2, (z0 + z1) / 2])[1] },
+          radius: Math.hypot(x1 - x0, z1 - z0) / 2 + 1,
+          holds(px, py, pz) {
+            const [u, v] = toPlan([px, pz]),
+              foot = py - y + ON_FLOOR,
+              room = building.rooms.find(
+                each => foot >= each.y && foot < each.y + each.height && each.parts.some(part => insidePolygon(part, u, v)),
+              );
+            return room && fitted.has(room.id) ? (laid.get(room.id)?.value ?? 0) : 1;
+          },
+        })
+      : null;
+  if (seats) takeAway.push(seats.drop);
   function buildRoom(id) {
     const removals = [],
-      cell = cells.find(each => each.id === id),
+      cell = cellOf(id),
       drawn = drawCell({
         ...{ building, cell, materials: kit.inside, whole: kit.whole, stock: kit.stock, frame: stands.matrix, list },
         ...{ yieldFrame: yieldFrame ?? kit.turns.join(), bakeWorker: kit.bakeWorker, toCard: kit.toCard },
         furnisher: kit.furnisher && ((room, within, own) => kit.furnisher({ ...own, plan, id: room, within })),
         onSolids(solids) {
           if (solids.length) hold(prismsOf(solids), removals);
+        },
+        places,
+        onFurnished(room, share) {
+          laid.set(room, share ?? THERE);
+          return seats?.come(share);
         },
       });
     if (kit.stock && !kit.stock.near.parent) parent.add(kit.stock.near);
@@ -176,6 +227,8 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     drawn.dispose();
     for (const remove of drawn.removals) remove();
     built.delete(id);
+    for (const room of cellOf(id).rooms) laid.delete(room.id);
+    seats?.changed();
   }
   const sidesOf = door => [door.a, door.b].map(room => (room === null || building.rooms[room].isSky ? null : building.rooms[room].cell)),
     lightDoor = each =>
@@ -244,7 +297,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       away = awayFrom(ex, ey, ez),
       coming = comingTo(soon);
     if (away > far.forgets && !coming) for (const id of [...built.keys()]) letGo(id);
-    if (beside && !isRoundBegun && away < far.around) {
+    if (beside && !comer && !isRoundBegun && away < far.around) {
       isRoundBegun = true;
       const work = beside.stands(solids => solids.length && hold(prismsOf(solids), takeAway)).finally(() => works.delete(work));
       works.add(work);
@@ -296,10 +349,11 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       if (lightDir && each.group.visible) each.follow(sun);
     }
     // a pane is clear once the rooms one sees by it stand, those behind an open side too: else the sky would show through the house
-    const isThere = id => built.has(id) || !seen.has(id);
+    // (from outside, once its furniture does too: nobody sees a hall fill up. From within one looks out by them at once)
+    const isReady = id => built.has(id) && (home !== null || isLaid(id)),
+      isThere = id => isReady(id) || !seen.has(id);
     glaze(
-      id =>
-        built.has(id) && seen.has(id) && [...sight.wide.get(id)].every(next => isThere(next) && [...sight.wide.get(next)].every(isThere)),
+      id => isReady(id) && seen.has(id) && [...sight.wide.get(id)].every(next => isThere(next) && [...sight.wide.get(next)].every(isThere)),
     );
     for (const door of doors) {
       const isSeen = sidesOf(door).some(id => id !== null && seen.has(id) && built.has(id));

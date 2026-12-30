@@ -28,6 +28,7 @@ import { LEVEL } from '../../geometry/towns/city-window.js';
 import { createCityGlass } from './city-glass.js';
 import { createCityMaterial } from './city-material.js';
 import { cityGeometry } from './city-mesh.js';
+import { byThings } from '../../motion/visitor/places-laid.js';
 import { comersOf, createWorldComers } from '../../motion/visitor/world-comers.js';
 import { RENDER_LAYERS } from '../gpu/context.js';
 import { CHANGE_SECONDS, givingWayOf } from '../materials/material-lod.js';
@@ -194,6 +195,7 @@ export function createCityQuarterView({
         ...{ x: piece.x, y: quarter.heightAt?.(piece.x, piece.z) ?? 0, z: piece.z, radius: radiusOf(piece) },
         reach: () => far[piece.kind === 'small' ? 'small' : 'fittings'] * scale,
         make: () => (makeThings ? makeThings(itemsOf.get(piece.of) ?? []) : buildQuarterPiece(quarter, piece)),
+        ...(itemsOf.has(piece.of) && { holds: byThings(itemsOf.get(piece.of)) }), // whoever sits on its benches
         stand: standThings,
       })),
     );

@@ -79,6 +79,7 @@ const { updateCrowds } = createCrowdUpdater({
 **Made of:**
 
 - `rendering/people/crowd-batch-bounds.js`: A crowd batch's step: emptied, then its bounds grown round each member put into it.
+- `rendering/people/crowd-coming.js`: Whoever of a crowd rests at something that is still to be laid is not drawn, and then comes into view along with it: scattered pixels, more and more, by the share by which their chairs do (motion/visitor/places-laid.js).
 - `rendering/people/crowd-looks-ahead.js`: Asks ahead for the near bodies of the people about a place the eye is coming to, so that nobody there is drawn plain at first.
 - `rendering/people/crowd-tiers.js`: Which of a crowd's draws a person is in this frame (crowd-update.js): one of the near ones, bent bone by bone, by how close they are; a light one far off; or, in a press or a great mass, that of the whole press.
 
