@@ -55,9 +55,10 @@ function buildSlits(faces, hole, { holes, length, floor, seed }) {
  * @param {object} hole As `planFront` gives it.
  * @param {object} wall The wall's stuff.
  * @param {number} seed
+ * @param {boolean} closed Whether the painted pane always stays.
  * @param {number} floor The height of the floor it stands over, metres: no stain runs further down.
  */
-function buildWindow(faces, hole, wall, seed, floor) {
+function buildWindow(faces, hole, wall, seed, closed, floor) {
   const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], bar = 0.05, frame = 0x4a4642, hood, ledge, stain = 0, under } = hole;
   faces.shade = IN_SHADE;
   paintedWith(faces, wall, seed);
@@ -67,13 +68,15 @@ function buildWindow(faces, hole, wall, seed, floor) {
     paintedWith(faces, { surface: 'paint', colour: frame, wear: 0.2 }, seed);
     const deep = [-sunk - 0.03, -sunk + 0.04],
       half = bar / 2,
-      sides = SIDE.front + SIDE.back,
-      post = (from, to) => faces.slab([from, to], [v0, v1], deep, sides + SIDE.left + SIDE.right),
-      rail = (from, to) => faces.slab([u0, u1], [from, to], deep, sides + SIDE.top + SIDE.bottom);
-    post(u0, u0 + bar);
-    post(u1 - bar, u1);
-    rail(v0, v0 + bar);
-    rail(v1 - bar, v1);
+      // With a permanent pane the back is buried. Keep the outer edges where a frame projects past the masonry.
+      sides = closed ? SIDE.front : SIDE.front + SIDE.back,
+      recessed = closed && deep[1] <= 0,
+      post = (from, to, omit = 0) => faces.slab([from, to], [v0, v1], deep, sides + SIDE.left + SIDE.right - omit),
+      rail = (from, to, omit = 0) => faces.slab([u0, u1], [from, to], deep, sides + SIDE.top + SIDE.bottom - omit);
+    post(u0, u0 + bar, recessed ? SIDE.left : 0);
+    post(u1 - bar, u1, recessed ? SIDE.right : 0);
+    rail(v0, v0 + bar, recessed ? SIDE.bottom : 0);
+    rail(v1 - bar, v1, recessed ? SIDE.top : 0);
     for (let i = 1; i < panes[0]; i++) post(u0 + ((u1 - u0) * i) / panes[0] - half, u0 + ((u1 - u0) * i) / panes[0] + half);
     for (let i = 1; i < panes[1]; i++) rail(v0 + ((v1 - v0) * i) / panes[1] - half, v0 + ((v1 - v0) * i) / panes[1] + half);
   }
@@ -114,9 +117,10 @@ function buildWindow(faces, hole, wall, seed, floor) {
  * @param {number} o.foot How far down it goes, metres.
  * @param {number} [o.pierTop] Where its piers and fins end at the highest, metres: the underside of an eave over them. The wall's top unless given.
  * @param {object[]} [o.fronts] All of the building's, so that what runs along them goes round their corners in one.
+ * @param {boolean} [o.closed=false] Leave out frame faces hidden by permanent painted panes and the sides of their recesses.
  * @param {boolean} [o.crowned=true] Whether it has its crown: a wall under a pitched roof has none.
  */
-export function buildFront(faces, front, { foot, crowned = true, pierTop = Infinity, fronts = [] }) {
+export function buildFront(faces, front, { foot, closed = false, crowned = true, pierTop = Infinity, fronts = [] }) {
   const { from, to, levels, lowest = 0, holes, words, number = 0 } = front,
     { frame, length } = wallFrame(from, to, 0),
     wall = { ...FRONT_DEFAULTS.wall, ...words.wall },
@@ -144,7 +148,7 @@ export function buildFront(faces, front, { foot, crowned = true, pierTop = Infin
       faces.shade = 1;
       continue;
     }
-    buildWindow(faces, hole, wall, own, levels[hole.storey]);
+    buildWindow(faces, hole, wall, own, closed, levels[hole.storey]);
     if (hole.slits) buildSlits(faces, hole, { holes, length, floor: levels[hole.storey], seed: own });
     for (const [panel, low, high] of [
       [hole.under, levels[hole.storey] + 0.02, hole.v0],

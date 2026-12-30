@@ -119,3 +119,24 @@ test('a fire stair has a landing at every floor, and sails and pavilions are as 
   assert.ok(partOf(into => shadeSail(into, { wide: 4, deep: 4, girders: true })).bounds[0][1] > 2.1);
   near(partOf(into => roundPavilion(into, { wide: 3.6, high: 2.3, rise: 0.8 })).bounds[1][1], 3.1, 0.3);
 });
+
+test('permanent panes hide the backs of window bars and only recessed frames lose their outer edges', () => {
+  for (const sunk of [0.18, 0.02]) {
+    const windows = { every: 5, width: 1.5, panes: [2, 2], sunk, bar: 0.05, sill: 1, head: 2.4 },
+      building = readBuilding(house({ front: { windows } })),
+      count = building.fronts.flatMap(front => front.holes).filter(hole => hole.kind === 'window').length,
+      whole = buildOutside(building),
+      shut = buildOutside(building, { closed: true });
+    assert.ok(count > 0);
+    assert.deepEqual(shut.painted.parts(), whole.painted.parts());
+    assert.deepEqual(shut.panes, whole.panes);
+    assert.equal(whole.faces.faces - shut.faces.faces, count * (sunk === 0.18 ? 10 : 6));
+    // Each remaining face has its original corners, in order.
+    const before = told(whole.faces),
+      after = told(shut.faces);
+    let next = 0;
+    for (let i = 0; i < before.length && next < after.length; i += 12)
+      if (before.subarray(i, i + 12).every((v, j) => v === after[next + j])) next += 12;
+    assert.equal(next, after.length);
+  }
+});

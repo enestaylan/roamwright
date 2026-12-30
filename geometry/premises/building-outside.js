@@ -141,11 +141,13 @@ function pitch(faces, outline, { top, roof, within }) {
  * Builds it.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building With `grounded`, each wing has a footing at its own lowest floor. Of it are read `fronts`, `storeys`, `walls`, `rooms`, `roof` and `base`, how deep it goes down.
+ * @param {object} [o]
+ * @param {boolean} [o.closed=false] All windows keep their painted panes. Omit the hidden faces of their frames.
  * @returns {{ faces: CityFaces, painted: CityFaces, panes: { cells: number[], isDoor: boolean, first: number }[], lids: { cell: number, faces: CityFaces }[] }} In the plan's frame. `painted` has one face for each of
  *   `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door
  *   and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
  */
-export function buildOutside(building) {
+export function buildOutside(building, { closed = false } = {}) {
   const { fronts, storeys, walls, rooms, roof, base, grounded } = building,
     faces = new CityFaces(),
     painted = new CityFaces(),
@@ -171,6 +173,7 @@ export function buildOutside(building) {
       isUnder = isTop && !roof.parapet && (hasPitches || isSloped);
     buildFront(faces, front, {
       fronts,
+      closed,
       foot: first ? storeys[first].y - (grounded ? FOOTING : SLAB) : base - FOOTING,
       crowned: !isUnder,
       pierTop: isUnder && hasPitches ? storeys[last].y + storeys[last].height - roof.eave * (roof.kind === 'pitched' ? roof.slope : 0.5) - EDGE : undefined, // prettier-ignore

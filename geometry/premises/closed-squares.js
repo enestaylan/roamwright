@@ -22,6 +22,7 @@
 import { insetPolygon, polygonArea } from '../../math/plane/polygon.js';
 import { CityFaces, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+import { boxOf, sphereOf } from '../meshes/geometry-view.js';
 import { buildPlainHouse } from '../towns/plain-house.js';
 import { buildOutside } from './building-outside.js';
 import { readBuilding } from './building-plan.js';
@@ -56,33 +57,26 @@ function lineStoreys(faces, { outline, base, top }) {
 }
 
 // Sets a house's faces where it stands in the world.
-function setDown({ position, normal, ...rest }, { at: [x, z], y, turn }) {
+function setDown(body, { at: [x, z], y, turn }) {
+  const { position, normal, faces } = body,
+    corners = faces * 4;
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  for (let i = 0; i < position.length; i += 3) {
+  for (let i = 0; i < corners * 3; i += 3) {
     const [u, w] = [position[i], position[i + 2]];
     position[i] = x + u * cos + w * sin;
     position[i + 1] += y;
     position[i + 2] = z - u * sin + w * cos;
   }
   if (turn)
-    for (let i = 0; i < normal.length; i += 4) {
+    for (let i = 0; i < corners * 4; i += 4) {
       const [u, w] = [normal[i], normal[i + 2]];
       normal[i] = Math.round(u * cos + w * sin);
       normal[i + 2] = Math.round(w * cos - u * sin);
     }
-  return { position, normal, ...rest };
+  return body;
 }
 
-function sphereOf(position) {
-  const low = [Infinity, Infinity, Infinity],
-    high = [-Infinity, -Infinity, -Infinity];
-  position.forEach((value, i) => {
-    low[i % 3] = Math.min(low[i % 3], value);
-    high[i % 3] = Math.max(high[i % 3], value);
-  });
-  return [...low.map((value, i) => (value + high[i]) / 2), Math.hypot(...low.map((value, i) => high[i] - value)) / 2];
-}
-
+// Copy the filled corners straight into the square. Only the final mesh needs bounds and arrays sized to fit.
 function joined(bodies) {
   const faces = bodies.reduce((sum, body) => sum + body.faces, 0);
   if (!faces) return null;
@@ -91,13 +85,15 @@ function joined(bodies) {
       const into = new bodies[0][name].constructor(faces * 4 * size);
       let at = 0;
       for (const body of bodies) {
-        into.set(body[name], at);
-        at += body[name].length;
+        const length = body.faces * 4 * size;
+        into.set(body[name].subarray(0, length), at);
+        at += length;
       }
       return [name, into];
     }),
   );
-  return { ...all, faces, sphere: sphereOf(all.position) };
+  const box = boxOf(all.position);
+  return { ...all, faces, box, sphere: sphereOf(all.position, box) };
 }
 
 // The case and the leaves of its doors, before the pane that `buildOutside` hangs in each.
@@ -115,13 +111,13 @@ function shutDoors(faces, { fronts }) {
 function closedHouse(plan) {
   const building = readBuilding(plan),
     { name, at, y, turn, outline, base, top } = building,
-    { faces, painted } = buildOutside(building),
+    { faces, painted } = buildOutside(building, { closed: true }),
     [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   line(faces, building);
   shutDoors(faces, building);
   return {
-    walls: setDown(faces.parts(), building),
-    panes: painted.faces ? setDown(painted.parts(), building) : null,
+    walls: setDown(faces, building),
+    panes: painted.faces ? setDown(painted, building) : null,
     house: { name, points: outline.map(([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos]), y0: y + base, y1: y + top },
   };
 }
@@ -129,7 +125,7 @@ function closedHouse(plan) {
 function plainHouse({ name, plain }) {
   const [walls, panes] = [new CityFaces(), new CityFaces()],
     solid = buildPlainHouse({ walls, panes }, plain);
-  return { walls: walls.parts(), panes: panes.faces ? panes.parts() : null, house: { name, ...solid } };
+  return { walls, panes: panes.faces ? panes : null, house: { name, ...solid } };
 }
 
 // The plans by the square each stands in, always in the same order.

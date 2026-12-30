@@ -142,3 +142,25 @@ test('the dark lining of a shut house stays under the roof of its lower wing', (
   for (let i = 0; i < walls.position.length; i += 3) if (walls.position[i] > 13) highest = Math.max(highest, walls.position[i + 1]);
   assert.ok(highest > 3 && highest < 4.5, `${highest} m`);
 });
+
+test('a closed square joins only the occupied corners and bounds them after placement', () => {
+  const plans = [shed('A', 15, 27), { ...shed('B', 60, 85), y: 9, turn: -0.4 }],
+    [both] = closedSquares(plans),
+    singles = plans.map(plan => closedSquares([plan])[0]);
+  for (const key of ['walls', 'panes']) {
+    const body = both[key],
+      [a, b] = singles.map(square => square[key]);
+    assert.equal(body.faces, a.faces + b.faces);
+    for (const [name, width] of Object.entries({ position: 3, normal: 4, paint: 4, along: 2, kind: 4 })) {
+      assert.equal(body[name].length, body.faces * 4 * width);
+      assert.deepEqual(body[name].subarray(0, a[name].length), a[name]);
+      assert.deepEqual(body[name].subarray(a[name].length), b[name]);
+    }
+    const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(body.position, 3));
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    const { boundingBox: box, boundingSphere: sphere } = geometry;
+    assert.deepEqual(body.box, [...box.min.toArray(), ...box.max.toArray()]);
+    assert.deepEqual(body.sphere, [...sphere.center.toArray(), sphere.radius]);
+  }
+});
