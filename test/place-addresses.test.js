@@ -281,3 +281,24 @@ test('whoever opens the page before a door has nobody right before their eyes fo
   const views = { views: [{ name: 'gate', place: GATE.name, eye: [180, 1.7, 0], look: [200, 3, 0] }] };
   assert.equal(opensAt('/town/location/the-market-gate/', { views }), null, 'its view keeps its own ground free');
 });
+
+test('where the ground is still to be laid finely, one is set down when it lies, and only at the last place asked for', async () => {
+  const spaces = createSpaces({ id: 'valley', flyable: true, ground: () => 0, bound: 400 }),
+    seen = [],
+    lies = [],
+    [near, far, last] = [['The near mill', 40], ['The far mill', 200], ['The last mill', 300]].map(([name, x]) => ({ name, x, z: 0, reach: 8 })), // prettier-ignore
+    world = {
+      spaces,
+      visitor: { hover: ({ eye }) => seen.push(Math.round(eye[0] / 50) * 50) },
+      land: { laidBefore: ({ x }) => (x < 100 ? null : new Promise(resolve => lies.push(resolve))) },
+    },
+    { goTo } = createWorldAddresses(world, { given: { places: [near, far, last] }, name: 'The valley', start: { x: 0, z: 0, look: [0, 1] }, isIn: () => true, host: { location: { pathname: '/valley.html' } } }); // prettier-ignore
+  goTo(near);
+  assert.equal(seen.length, 1, 'at once where it lies');
+  goTo(far);
+  goTo(last);
+  assert.equal(seen.length, 1, 'not before');
+  for (const lie of lies) lie();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.deepEqual(seen.slice(1), [300]);
+});
