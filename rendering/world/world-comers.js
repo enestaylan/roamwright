@@ -4,10 +4,12 @@
  *
  * ```js
  * const comers = createWorldComers(),
- *   lamps = comers.add([{ x: 40, y: 0, z: 0, radius: 28, reach: () => 260, make: () => askWorker('lamps', 40), stand: parts => standLamps(parts) }]);
- * comers.follow(1 / 60, camera.position); // each frame, `createWorld` does it for `world.comers`
+ *   letGo = () => {}, // disposes of what was made
+ *   shed = { x: 40, y: 0, z: 0, radius: 28, reach: () => 260 }, // seen from 260 m
+ *   sheds = comers.add([{ ...shed, make: async () => new THREE.Group(), stand: group => ({ show: isShown => (group.visible = isShown), letGo }) }]);
+ * comers.follow(1 / 60, new THREE.Vector3()); // each frame, `createWorld` does it for `world.comers`
  * await comers.readyBefore({ x: 900, z: -1200 }); // before somebody is set down there
- * lamps.drop();
+ * sheds.drop();
  * ```
  *
  * @level world

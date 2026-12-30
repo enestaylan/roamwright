@@ -48,6 +48,12 @@ function layPits({ worldGroup: group }, pits, stuff) {
   if (faces.faces) group.add(cityMesh(faces, stuff));
 }
 
+// (by itself, so that nothing holds the arrays of all of them once they have grown)
+const parkTree = (grown, park, index) => async () => {
+  const { near, far, row } = (await grown)[park][index];
+  return { near: geometryOfParts(near), far: geometryOfParts(far), row };
+};
+
 /**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
  *   who takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
@@ -67,10 +73,6 @@ export function plantCampus(world, places, stuff, more) {
   const leaves = plantTexturesPainted(),
     species = Object.values(KINDS).flatMap(({ park }) => park ?? []),
     grown = orderStreetTrees(workers, { species, kinds: PARK_TREES, seed, picture: true }),
-    ofPark = (park, index) => async () => {
-      const { near, far, row } = (await grown)[park][index];
-      return { near: geometryOfParts(near), far: geometryOfParts(far), row };
-    },
     trees = standPlaceTrees(
       {
         ...{ heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }] },
@@ -82,7 +84,7 @@ export function plantCampus(world, places, stuff, more) {
         material: putPlantsUnderLamps(material, land.uniforms),
         kinds: FORMS.map(({ name, index }) => {
           const { park, tree, whorls, greens } = KINDS[name];
-          return park ? ofPark(park, index) : grownTreeKind(workers, tree, { form: index, seed, whorls, greens });
+          return park ? parkTree(grown, park, index) : grownTreeKind(workers, tree, { form: index, seed, whorls, greens });
         }),
         reach: { whole: 60, light: 150 },
       },

@@ -17,6 +17,7 @@
  * @module
  */
 
+import { measuredLook } from '../../motion/crowds/habits-clear.js';
 import { creasePixels } from '../../math/textures/cloth-textures.js';
 import { skinPixels } from '../../math/people/skin-textures.js';
 import { takeKept } from '../../runtime/workers/kept-once.js';
@@ -42,7 +43,7 @@ export function todayJobs() {
   return {
     [TODAY_JOBS.bodies]: kit => (takeKept(kit), true),
     [TODAY_JOBS.kit]: peopleKit,
-    [TODAY_JOBS.look]: ({ look, seed }) => buildTodaysLook(buildBody, look, seed),
+    [TODAY_JOBS.look]: ({ look, seed }) => measuredLook(buildTodaysLook(buildBody, look, seed)),
     [TODAY_JOBS.head]: ({ look, seed }) => todaysHead(buildBody, look, seed),
     [TODAY_JOBS.skin]: skinPixels,
     [TODAY_JOBS.creases]: creasePixels,
