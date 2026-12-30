@@ -131,6 +131,20 @@ out.spot().z > 8; // true: out of doors, before the door
 
 **Gives back:** `home` is the plan of the house they are in, null for one out of doors; `spot` is the place to stand at, `y` at its sill, and the way one looks there, away from the house; null for a visitor who is in none.
 
+## A land of kilometres whose far roads are laid finely only where somebody comes near
+
+`createLandNearby` of `rendering/world/land-nearby.js` ([Parts](part.md)). The parts of a large land that are laid finely as somebody comes near: until then its roads lie there plainly, in their own colours, so that nobody ever sees bare air where the ground should be. What is nearest, and what one makes for, comes first.
+
+```js
+import { createLandNearby } from 'roamwright/rendering/world/land-nearby.js';
+
+const nearby = createLandNearby({ country, show, take, builders: world.workers, reach: 900 });
+nearby.follow(seconds, camera.position); // once a frame
+await nearby.laidBefore({ x: 1010, z: -1662 }); // before somebody is set down there
+```
+
+**Gives back:** `laidBefore` gives null where all lies already; `settled`: when what was near at first lies; `waiting`: the numbers of those that still lie plainly. **Ends:** `dispose()`.
+
 ## A lit square of a city of today with its people, cars, things and screens, by one call
 
 `standCitySquare` of `rendering/world/city-square.js` ([A world](world.md)). Sets a square of a city of today into a world of `createWorld`, as one call from its `build`: its quarter (`standCityQuarter`), what stands and lies about in it, posts with signals at its crossings, steps to sit on, screens that light it, steam, the city as far as one sees, and all who walk and drive. The place brings rows and numbers; every part may be left out.
@@ -348,7 +362,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`; `bareAt` and `map.ground` sample the surface without raised rims for the relief and plants; `farther` when what `round.later` puts off lies too. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`; `bareAt` and `map.ground` sample the surface without raised rims for the relief and plants; `farther`: when what of `round.later` was near the visitor at first lies finely; `laidBefore`: lays it finely round a place before somebody is set down there, null where it lies so already; `update` needs their `eye` and the `seconds` since the last frame for it. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## A world whose steps of quality can be measured
 

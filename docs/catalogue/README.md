@@ -844,6 +844,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a lamp beside somebody lights their face by night from its own side, and costs the rest of the scene nothing](rendering-light.md#a-lamp-beside-somebody-lights-their-face-by-night-from-its-own-side-and-costs-the-rest-of-the-scene-nothing): `lampsBeside`
 - [a lamp's shadow drawn again only when something near it has moved](rendering-shadows.md#a-lamps-shadow-drawn-again-only-when-something-near-it-has-moved): `createCasterMotion`
 - [a lamp's shadow of walls and furniture for the price of what moves](rendering-shadows.md#a-lamps-shadow-of-walls-and-furniture-for-the-price-of-what-moves): `createStaticPointShadow`
+- [a land of kilometres whose far roads are laid finely only where somebody comes near](rendering-world.md#a-land-of-kilometres-whose-far-roads-are-laid-finely-only-where-somebody-comes-near): `createLandNearby`
 - [a land or a place raised in a fixed order, part of it by workers](runtime-loading.md#a-land-or-a-place-raised-in-a-fixed-order-part-of-it-by-workers): `inTurn`
 - [a land's ground baked on every core](runtime-workers.md#a-lands-ground-baked-on-every-core): `createLandBake`
 - [a land's ground read from its sheet: desert or green country with towns, tels, fields, rock, a shore and what lies past its edge](rendering-land.md#a-lands-ground-read-from-its-sheet-desert-or-green-country-with-towns-tels-fields-rock-a-shore-and-what-lies-past-its-edge): `createSheetGround`
@@ -2829,7 +2830,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/towns](rendering-towns.md): 48 components, 11 other modules
 - [rendering/vehicles](rendering-vehicles.md): 12 components, 4 other modules
 - [rendering/water](rendering-water.md): 35 components, 5 other modules
-- [rendering/world](rendering-world.md): 43 components, 6 other modules
+- [rendering/world](rendering-world.md): 44 components, 6 other modules
 - [runtime/device](runtime-device.md): 11 components, 2 other modules
 - [runtime/films](runtime-films.md): 23 components, 1 other module
 - [runtime/frames](runtime-frames.md): 24 components, 0 other modules
