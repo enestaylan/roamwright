@@ -38,6 +38,7 @@ import {
   TREELESS,
 } from '../examples/bilkent/data/planting.js';
 import { ARTS_PARK, BEDS, PARKING } from '../examples/bilkent/data/map.js';
+import { GUARD_RAIL } from '../examples/bilkent/data/dry-ground.js';
 import { campusGround, isSoil, isSwept, thingsByHouses } from '../examples/bilkent/ground.js';
 import { SLOPE_BEDS } from '../examples/bilkent/lojmans/slope.js';
 import { isOdeon } from '../examples/bilkent/odeon/figures.js';
@@ -183,15 +184,16 @@ test('the weeds along a road stand in the joints on both sides of its kerbstone,
 });
 
 test('beside-houses: no hedge or trunk stands in what a house has on the ground before it', () => {
-  const things = thingsByHouses(),
-    cage = things.find(({ x, z }) => Math.hypot(x - 132.1, z - 198.5) < 0.5), // the prayer house's, for bags of rubbish
+  const things = thingsByHouses(), // the benches before them, the prayer house's cage for bags of rubbish; `r` reaches 1.6 m past each
     plants = [
       ...stems,
       ...low.flatMap(({ rows }) => Array.from({ length: rows.length / 8 }, (_, i) => ({ x: rows[i * 8], z: rows[i * 8 + 2] }))),
     ];
-  assert.ok(cage);
-  const inIt = plants.filter(({ x, z }) => Math.hypot(x - cage.x, z - cage.z) < 1.6);
-  assert.deepEqual(inIt, []);
+  assert.ok(things.length > 0);
+  // (a plant in the middle of a pot is what the pot is for)
+  const isIn = (thing, { x, z }, off = Math.hypot(x - thing.x, z - thing.z)) => off > 0.05 && off < thing.r - 1.5,
+    inOne = things.flatMap(thing => plants.filter(plant => isIn(thing, plant)).map(({ x, z }) => [thing, x, z]));
+  assert.deepEqual(inOne, []);
 });
 
 test('no tree stands on the setts before the Odeon, nor in the first 25 metres before whoever comes to its address', () => {
@@ -515,5 +517,31 @@ test('the valley track climbs out of the bays clear of planting and the ledges a
   for (const { points } of solids) {
     assert.ok(points.every(([x, z]) => isOpen(x, z) && lineDistance(line, x, z) > width / 2));
     assert.ok(!plants.some(({ x, z }) => insidePolygon(points, x, z)));
+  }
+});
+
+test('one three-arm mast lights the roundabout, with the parking sign visible across the open loop', () => {
+  const island = furnished.filter(({ x, z }) => Math.hypot(x + 171.5, z - 346.4) < 4),
+    atBend = furnished.filter(({ x, z }) => nearestOnLine(GUARD_RAIL.line, x, z).away < 1.5);
+  assert.deepEqual(
+    island.map(({ kind, arms }) => [kind, arms]),
+    [['roadLamp', 3]],
+  );
+  assert.equal(land.surfaceAt(island[0].x, island[0].z), 'setts');
+  assert.deepEqual(
+    atBend.map(({ kind, face }) => [kind, face]),
+    [['roadSign', 'parking']],
+  );
+  const [{ x, z, ax, az }] = atBend;
+  assert.ok(nearestOnLine(GUARD_RAIL.line, x, z).away > 0.5);
+  assert.ok((x + 173) * az + (353 - z) * ax > 58);
+  assert.equal(stems.filter(({ x, z }) => x > -156 && x < -134 && z > 303 && z < 333).length, 0);
+  for (const [x, z] of [
+    [-139, 288.2],
+    [-127.4, 298.9],
+    [-124, 322.2],
+  ]) {
+    assert.equal(land.surfaceAt(x, z), 'soil');
+    assert.ok(ground.cover.at(x, z, [])[2] > 0.7);
   }
 });

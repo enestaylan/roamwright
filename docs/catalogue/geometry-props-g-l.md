@@ -85,6 +85,7 @@ import { doorCase, hungLeaf } from 'roamwright/geometry/props/hung-doors.js';
 const into = new GeometryBuilder(),
   { leaves } = doorCase(into, { wide: 1.8, high: 2.3, leaves: 2, color: 0x222427 }); // each joint says how wide, how high, and which hand
 for (const fits of leaves) hungLeaf(into, { at: fits.at, fits, panes: [1, 1], handle: 'pull', color: 0x222427, open: 0.6 });
+hungLeaf(into, { wide: 1, handle: 'bow', grip: 1.1, metal: 0x514236 }); // a short arched pull on each face
 ```
 
 ## A field littered with bones, or a mound of bones and skulls under a throne or a gate
@@ -429,6 +430,7 @@ import { barrelSkylight, edgeRail, piercedWall } from 'roamwright/geometry/props
 
 piercedWall(new GeometryBuilder(), { wide: 18, high: 10.5, across: 5, tiers: [{ foot: 0, high: 3 }, { foot: 3.5, high: 3 }, { foot: 7, high: 3 }] });
 piercedWall(new GeometryBuilder(), { wide: 3, high: 6, across: 1, thick: 0.4, tiers: [{ foot: 0.8, high: 4.8 }], bars: [3, 6] }); // one tall window
+const { solids } = piercedWall(new GeometryBuilder(), { wide: 3, high: 3, across: 1, tiers: [{ foot: 0, high: 2.4, head: 'flat' }] }); // two piers and a lintel
 barrelSkylight(new GeometryBuilder(), { wide: 8, long: 20 });
 edgeRail(new GeometryBuilder(), { line: [[-4, 0, 0], [4, 0, 0], [4, 0, 6]], make: 'solid' });
 ```

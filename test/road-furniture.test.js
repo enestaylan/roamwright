@@ -55,6 +55,27 @@ test('a street cabinet and its solid turn together and take the same outside dim
   }
 });
 
+test('the lenses on a roundabout shine from the three arms of one mast', () => {
+  const mast = { ...HERE, kind: 'roadLamp', ax: 0.8, az: 0.6, arm: 1.5, bend: 'straight', arms: 3 },
+    faces = built(mast),
+    lights = roadLampLights(mast);
+  assert.equal(lights.length, 3);
+  let n = 0;
+  for (let i = 0; i < faces.faces; i++) {
+    if (faces.kind[i * 16] !== SURFACE.lamp) continue;
+    const { x, y, z } = lights[n],
+      after = lights[(n + 1) % lights.length],
+      at = i * 12;
+    assert.ok(Math.abs(Math.hypot(x - after.x, z - after.z) - mast.arm * Math.sqrt(3)) < 1e-6);
+    for (const [axis, expected] of [x, y, z].entries()) {
+      const centre = (faces.position[at + axis] + faces.position[at + 9 + axis]) / 2;
+      assert.ok(Math.abs(centre - expected) < 0.02);
+    }
+    n++;
+  }
+  assert.equal(n, 3);
+});
+
 test('a road lamp is as high as it says, and its light hangs over the road', () => {
   for (const bend of ['neck', 'straight']) {
     const [, , , top, , out] = boxOf(built({ kind: 'roadLamp', up: 7, arm: 2, bend }));
