@@ -4,7 +4,7 @@
  *
  * @module
  */
-import { COURT, eave, facing, reliefs } from '../mosque/court.js';
+import { COURT, courtFloor, eave, facing, reliefs } from '../mosque/court.js';
 import { gardens } from '../mosque/gardens.js';
 import { mirrorPlaces } from 'roamwright/math/plane/turned.js';
 import { garden, rise, SITE } from '../mosque/site.js';
@@ -16,13 +16,6 @@ const STONE = { surface: 'mottledTravertine', colour: 0xe7ecf6, wear: 0.15 },
   TIMBER = 0xa87442,
   BLACK = 0x34363a,
   REVEAL = { of: 'stone', color: STONE.colour, trim: 0, jamb: 0.035 },
-  GRANITE = { surface: 'granite', colour: BLACK, wear: 0.15 },
-  PAVING = {
-    surface: 'flags',
-    colour: 0xa3a29c,
-    wear: 0.08,
-    stripes: { surface: 'flags', colour: 0x3c3e40, wide: [4.6, 0.5], along: 'x' },
-  },
   { RISE } = inside,
   STEPS = {
     count: 3,
@@ -34,27 +27,7 @@ const STONE = { surface: 'mottledTravertine', colour: 0xe7ecf6, wear: 0.15 },
     wear: 0.24,
     rail: { colour: 0x716b5f, thick: 0.038 },
   },
-  PORTAL_STEPS = { ...STEPS, width: 13.4, tread: 0.35, landing: 2.3, returns: true },
-  // The pebble courses run towards the door. Narrow transverse drains interrupt them between the tree beds.
-  COURT_FLOOR = {
-    ...PAVING,
-    stripes: null,
-    colour: 0xc6c9cc,
-    wear: 0.16,
-    seed: 2,
-    inlays: [
-      ...[-7.5, -6.3, -4.5, -2.7, -0.9, 0.9, 2.7, 4.5, 6.3, 7.5].map(x => ({ line: [[x, -48.25], [x, -28.95]], wide: 0.155, surface: 'gravel', colour: 0xfffdf8, wear: 0.07 })), // prettier-ignore
-      ...[-1, 1].flatMap(side =>
-        [-1, 1].map(end => ({
-          line: [[side * 6.55, -38.6 + end * 5.45], [side * 10.5, -38.6 + end * 1.5]], // prettier-ignore
-          wide: 0.18,
-          ...GRANITE,
-        })),
-      ),
-      ...[-44.05, -38.6, -33.15].map(z => ({ line: [[-6.55, z], [6.55, z]], wide: 0.15, ...GRANITE })), // prettier-ignore
-      ...[-43.2, -34].map(z => ({ line: [[-8.25, z], [8.25, z]], wide: 0.105, surface: 'grate', colour: 0x41444a })), // prettier-ignore
-    ],
-  };
+  PORTAL_STEPS = { ...STEPS, colour: 0xf4e6d1, width: 13.4, tread: 0.35, landing: 2.3, returns: true };
 
 // the washing wing: metres along it from its foot, and across it towards the bier court
 const { wing } = inside,
@@ -62,7 +35,7 @@ const { wing } = inside,
   OUTER = wing(19.384, WING); // where the wing's wall towards the court comes to the building's edge
 
 // The ground walks are part of the open square. Only the doors behind them lead indoors.
-const WALK_FLOOR = { ...PAVING, stripes: null, colour: 0xbfc4c9, wear: 0.18 },
+const WALK_FLOOR = { surface: 'flags', colour: 0xbfc4c9, wear: 0.18 },
   GALLERY = { openFront: true, sides: { court: 'open' }, ceiling: CONCRETE, lamps: null };
 
 const HALL = { x: 14.05, south: 14.05, north: -10.25 },
@@ -197,7 +170,7 @@ export default {
           name: 'court',
           outline: OPEN_COURT,
           sky: true,
-          floor: COURT_FLOOR,
+          floor: courtFloor,
         },
         { name: 'west walk', outline: mirrored(WALK), sky: true, floor: WALK_FLOOR, things: inside.mirroredThings(inside.WALK) },
         { name: 'east walk', outline: WALK, sky: true, floor: WALK_FLOOR, things: inside.WALK },

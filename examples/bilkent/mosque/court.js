@@ -91,3 +91,25 @@ export const reliefs = [
     places: mirrorPlaces([[4.4, FACE, Math.PI]]),
   },
 ];
+
+const GRANITE = { surface: 'granite', colour: 0x514d49, wear: 0.15 };
+
+/** The pebble courses lead to the door. Lay the drains last so they cut across the bands. */
+export const courtFloor = {
+  surface: 'flags',
+  colour: 0xfffef6,
+  wear: 0.16,
+  seed: 2,
+  inlays: [
+    ...[-7.5, -6.3, -4.5, -2.7, -0.9, 0.9, 2.7, 4.5, 6.3, 7.5].map(x => ({ line: [[x, COURT.north], [x, COURT.south]], wide: 0.155, surface: 'gravel', colour: 0xfdf4e3, wear: 0.07 })), // prettier-ignore
+    ...[-1, 1].flatMap(side =>
+      [-1, 1].map(end => ({
+        line: [[side * 6.55, -38.6 + end * 5.45], [side * 10.5, -38.6 + end * 1.5]], // prettier-ignore
+        wide: 0.18,
+        ...GRANITE,
+      })),
+    ),
+    ...[-44.05, -38.6, -33.15].map(z => ({ line: [[-6.55, z], [6.55, z]], wide: 0.15, ...GRANITE })), // prettier-ignore
+    ...[-43.2, -34].map(z => ({ line: [[-8.25, z], [8.25, z]], wide: 0.105, surface: 'grate', colour: 0x585556 })), // prettier-ignore
+  ],
+};
