@@ -228,8 +228,11 @@ export default {
           eastStairs: { things: underStairs([96.2, 6.7]) },
           inner2: { use: 'supplyRoom' },
           middle1: { ...painting, doors: [...TO_SPINE, { ...EXIT, at: [82.7, 12.1], name: 'north escape' }] },
-          // The open leaf on the east jamb would lie against the return of the wall.
-          middle2: { ...painting, doors: [...TO_SPINE, { ...EXIT, hand: -1, at: [82.7, 28.3], name: 'south escape' }] },
+          // The room already puts a green casing over the metal jamb here.
+          middle2: {
+            ...painting,
+            doors: [...TO_SPINE, { ...EXIT, look: { ...EXIT.look, case: { trim: 0 } }, at: [82.7, 28.3], name: 'south escape' }],
+          },
           south1: seminar,
           south2: { use: 'computerRoom' },
           south3: { use: 'computerRoom' },
