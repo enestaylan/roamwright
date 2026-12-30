@@ -3,6 +3,7 @@
  * each road's class, then the places that street view shows.
  * @module
  */
+import { DISHES } from './around/west-bank.js';
 import { groundBearing } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { furnishWays } from 'roamwright/geometry/towns/furnished-ways.js';
 import { besideWay } from 'roamwright/geometry/towns/way-places.js';
@@ -71,6 +72,7 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
       { ...LOT_LAMP, x: 239.57, z: -146.01, ax: 0.866, az: -0.5 },
       { ...LOT_LAMP, x: 260.62, z: -158.16, ax: 0.866, az: -0.5 },
       ...onGround([
+        ...DISHES,
         ...lots,
         ...stops,
         MESCIT,

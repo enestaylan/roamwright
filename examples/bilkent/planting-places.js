@@ -16,6 +16,7 @@ import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insetPolygon, insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
+import { VALLEY_TRACK, WEST_CUT } from './around/west-bank.js';
 import { HILL_TRACKS } from './around/east-hill.js';
 import { GARDEN_TRACKS } from './around/market-bank.js';
 
@@ -26,6 +27,7 @@ import { hillTrees } from './center/hill-trees.js';
 import { SAPLINGS } from './center/library-bed.js';
 import { MEDIAN_TREES, medianWay } from './center/median.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
+import { CLEARING } from './around/lower-bank.js';
 import { isBeyond, treesAround } from './country.js';
 import { DRY_GROUND, DRY_SHRUBS, DRY_TREES } from './data/dry-ground.js';
 import { TERRACE_PLANTS } from './data/food-terrace.js';
@@ -170,8 +172,10 @@ const pineBend = readMapLine(PINE_BEND),
   treeless = [...TREELESS.map(readMapLine), ...terraces],
   isTreeless = (x, z) => treeless.some(points => insidePolygon(points, x, z));
 
+const onCut = (x, z) => insidePolygon(CLEARING, x, z) || insidePolygon(WEST_CUT, x, z);
+
 // The paths are worn into grass, so a check for paving alone would let the older woods grow over them.
-const tracks = [...GARDEN_TRACKS, ...HILL_TRACKS].map(({ line, width }) => ({ line, box: pathBox(line), width })),
+const tracks = [...GARDEN_TRACKS, ...HILL_TRACKS, VALLEY_TRACK].map(({ line, width }) => ({ line, box: pathBox(line), width })),
   near = {},
   onTrack = (x, z, margin) => tracks.some(track => nearestPathPoint(track, x, z, track.width / 2 + margin, near));
 
@@ -333,7 +337,8 @@ function treePlaces(isOpen, seed, clear = [], standing = [], more = [], fillSlop
         size *= 0.8;
       }
       const kind = formOf(name, form ?? of(x, z, 13));
-      if (isTreeless(x, z) || onTrack(x, z, 1.1) || (!isTold && (insidePolygon(eastBank, x, z) || gardenPlots(x, z)))) return;
+      if (isTreeless(x, z) || onTrack(x, z, 1.1) || (!isTold && (insidePolygon(eastBank, x, z) || onCut(x, z) || gardenPlots(x, z))))
+        return;
       if (form === undefined && (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z))) return;
       numbers.push(x, 0, z, size, kind);
     },
@@ -409,7 +414,7 @@ function treePlaces(isOpen, seed, clear = [], standing = [], more = [], fillSlop
   // Plant the slopes last so neither the roads nor the woods elsewhere change their forms.
   const shrubs = [];
   for (const slope of fillSlopes?.(numbers) ?? []) {
-    for (const { kind, x, z, size } of slope.trees) if (isPastEyes({ x, z })) set(kind, x, z, size);
+    for (const { kind, x, z, size } of slope.trees) if (isPastEyes({ x, z })) set(kind, x, z, size, undefined, onCut(x, z));
     shrubs.push(...slope.shrubs);
   }
   // The island trees stand in bare pits. Keep them apart from the ivy and shrubs in the campus pits.
