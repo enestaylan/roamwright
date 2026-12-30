@@ -4,6 +4,7 @@
  * @level whole
  * @module
  */
+import { archFrame, archSize, piercedBadge, radialLetters } from './arch-sign.js';
 import { archingLeaves } from './house-plant.js';
 import { lanternBody } from './light-parts.js';
 import { castPost, forkedLamp, litBox, waterRun } from './mall-street-parts.js';
@@ -17,21 +18,35 @@ const letters = (on, more) => ({ part: letterRow, on, text: 'A', stroke: 0.2, ou
  * @type {Object<string, { title: string, usual?: object, hangs?: boolean, bars?: boolean, barsBy?: string | string[], takesRoom?: Function, flame?: object, recipe: object }>}
  */
 export const MALL = {
+  archSign: {
+    title: 'Name on a steel arch',
+    takesRoom: options => {
+      const { wide, high, deep } = archSize(options);
+      return {
+        wide,
+        high,
+        deep: deep + Math.max(options.name?.out ?? options.out ?? 0.06, options.badge?.thick ?? options.thick ?? 0.045),
+        back: 0,
+      };
+    },
+    bars: false,
+    recipe: { frame: { part: archFrame }, name: { part: radialLetters, on: 'frame.name' }, badge: { part: piercedBadge, on: 'frame.hub' } },
+  },
   gableCanopy: {
     title: 'Glass gable over an entrance',
-    takesRoom: ({ wide = 14, deep = 6, eaves = 8, rise = 2.6 }) => ({ wide, deep, high: eaves + rise, back: 0 }),
+    takesRoom: ({ wide = 14, deep = 6, eaves = 8, rise = 2.6, post = 0.42 }) => ({ wide: wide + post, deep, high: eaves + rise, back: 0 }),
     barsBy: ['canopy.bars'],
     recipe: { canopy: { part: gableCanopy } },
   },
   meshScreen: {
     title: 'Screen of steel mesh',
-    takesRoom: ({ wide = 24, out = 0.9, high = 5 }) => ({ wide, deep: out + 0.2, high, back: 0 }),
+    takesRoom: ({ wide = 24, out = 0.9, high = 5 }) => ({ wide: wide + 0.08, deep: out + 0.2, high, back: 0 }),
     bars: false,
     recipe: { screen: { part: meshScreen } },
   },
   roofSign: {
     title: 'Sign on a roof',
-    takesRoom: ({ wide = 18, deep = 1.4, high = 2.6, legs = 1.2 }) => ({ wide, deep: deep + 0.2, high: high + legs }),
+    takesRoom: ({ wide = 18, deep = 1.4, high = 2.6, legs = 1.2 }) => ({ wide, deep: deep + 0.2, back: deep + 0.05, high: high + legs }),
     bars: false,
     recipe: {
       frame: { part: roofSignFrame },
@@ -48,7 +63,7 @@ export const MALL = {
   },
   castLamp: {
     title: 'Street lamp of cast iron',
-    takesRoom: ({ high = 3 }) => ({ wide: 0.4, deep: 0.4, high: high + 0.8 }),
+    takesRoom: ({ high = 3 }) => ({ wide: 0.5, deep: 0.5, high: high + 0.8 }),
     flame: { size: 0.02, light: 0.7, tint: [1, 0.74, 0.42] },
     recipe: {
       post: { part: castPost },

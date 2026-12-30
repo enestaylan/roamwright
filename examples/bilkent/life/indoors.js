@@ -183,10 +183,17 @@ export const INDOORS_HERE = {
   ],
   'library-a': [
     { storey: 1, room: 'collection', ...STUDYING },
-    { storey: 2, room: 'reference', ...STUDYING },
+    ...['reference', 'northStacks', 'southStacks'].map(room => ({
+      storey: 2,
+      room,
+      does: 'study',
+      hours: STUDY,
+      many: room === 'reference' ? 16 : 13,
+    })),
     { storey: 2, room: 'coffee', does: 'eat', share: 0.55, hours: COFFEE },
-    ...offices(['landing'], 2),
-    passes(10, 2),
+    { storey: 2, room: 'accessible', does: { type: 4, listen: 1 }, many: 1, hours: STUDY },
+    ...offices(['landing'], 2, 4),
+    passes(7, 2),
     { storey: 3, room: 'studyHall', ...STUDYING },
     ...offices(['librarian'], 3),
     passes(5, 3),
@@ -317,7 +324,7 @@ export const STAFF_HERE = {
     { look: 'cook', spots: [[1.25, -26], [1.25, -28.4]] },
     { look: 'server', spots: [[0.9, -23.2], [0.9, -22.2]] },
   ].map(post => ({ ...post, storey: i + 1, yaw: Math.PI / 2, hours }))),
-  saygun: [{ look: 'barista', storey: 1, spots: [[15.8, 16], [14.2, 16]], yaw: Math.PI, hours: BREAKFAST_TO_CLOSE }],
+  saygun: [{ look: 'barista', storey: 1, spots: [[15.3, 15.3], [14.2, 16]], yaw: Math.PI, hours: BREAKFAST_TO_CLOSE }],
 }; // prettier-ignore
 
 // Teachers cover all lesson hours. Sellers staff the tills and counters by trade.

@@ -569,6 +569,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a belt, and things to hang on it](geometry-people-a-f.md#a-belt-and-things-to-hang-on-it): `beltWith`
 - [a bench at the edge of a terrace, with its feet and yours on the ground](geometry-ground.md#a-bench-at-the-edge-of-a-terrace-with-its-feet-and-yours-on-the-ground): `offBrink`
 - [a bicycle, or a thin wheel with spokes for a light vehicle](geometry-vehicles.md#a-bicycle-or-a-thin-wheel-with-spokes-for-a-light-vehicle): `spokedWheel`
+- [a billiard table with pockets, cushions, a cue and balls set up for a break](geometry-props-a-f.md#a-billiard-table-with-pockets-cushions-a-cue-and-balls-set-up-for-a-break): `billiardBed`
 - [a bird that flaps, glides, lands or walks as its kind does](motion-animals.md#a-bird-that-flaps-glides-lands-or-walks-as-its-kind-does): `flapPose`
 - [a blade along a line of my own](geometry-props-a-f.md#a-blade-along-a-line-of-my-own): `forgeBlade`
 - [a blade pieced together from shards, mottled, frosted or spotted with blood](geometry-props-m-r.md#a-blade-pieced-together-from-shards-mottled-frosted-or-spotted-with-blood): `piecedBlade`
@@ -877,6 +878,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a hunting spider that walks on its eight legs](geometry-animals.md#a-hunting-spider-that-walks-on-its-eight-legs): `spiderBody`
 - [a hydrant, a street cabinet, a transformer house with a warning plate, a cage for the bins, a skip, a post for ash](geometry-towns-s-z.md#a-hydrant-a-street-cabinet-a-transformer-house-with-a-warning-plate-a-cage-for-the-bins-a-skip-a-post-for-ash): `layDanger`
 - [a jar, a wall or a cart that breaks into pieces that roll and come to rest](motion-physics.md#a-jar-a-wall-or-a-cart-that-breaks-into-pieces-that-roll-and-come-to-rest): `BrokenFall`
+- [a jeweller's window, a necklace stand or a counter of jewellery under glass](geometry-props-m-r.md#a-jewellers-window-a-necklace-stand-or-a-counter-of-jewellery-under-glass): `necklaceDisplay`
 - [a kind of bird of my own](geometry-animals.md#a-kind-of-bird-of-my-own): `birdKind`
 - [a kind of bird the engine does not have, from what a bird book says of its size](geometry-animals.md#a-kind-of-bird-the-engine-does-not-have-from-what-a-bird-book-says-of-its-size): `wingbeat`
 - [a ladder to lean, a globe, a lectern, a wooden panel for a wall, a slate of debts, a keg's tap, a poker and tongs, or a plate on its edge](geometry-props-a-f.md#a-ladder-to-lean-a-globe-a-lectern-a-wooden-panel-for-a-wall-a-slate-of-debts-a-kegs-tap-a-poker-and-tongs-or-a-plate-on-its-edge): `lectern`
@@ -946,6 +948,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a modern window that shows a room, with bars, a sill and an air cooler under it](geometry-towns-a-f.md#a-modern-window-that-shows-a-room-with-bars-a-sill-and-an-air-cooler-under-it): `LEVEL`
 - [a monster like one there is, but heavier, leaner or with more arms](geometry-animals.md#a-monster-like-one-there-is-but-heavier-leaner-or-with-more-arms): `reshapeTrunk`
 - [a moth or a butterfly with its wings spread](geometry-animals.md#a-moth-or-a-butterfly-with-its-wings-spread): `mothBody`
+- [a moulding and framed lights along the face of a gallery or the edge of a ceiling](geometry-premises.md#a-moulding-and-framed-lights-along-the-face-of-a-gallery-or-the-edge-of-a-ceiling): `trimFascia`
 - [a mound of old settlements, a barrow, a banked road or a quarry on a land's ground](geometry-land-g-l.md#a-mound-of-old-settlements-a-barrow-a-banked-road-or-a-quarry-on-a-lands-ground): `createEarthworks`
 - [a mountain range, an escarpment or hills where I want them on a land](math-land.md#a-mountain-range-an-escarpment-or-hills-where-i-want-them-on-a-land): `ellipseAxis`
 - [a mouth that moves with the words of a line, though there is no sound](motion-people.md#a-mouth-that-moves-with-the-words-of-a-line-though-there-is-no-sound): `compileSpeechCadence`
@@ -1046,6 +1049,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a ramp of heaped earth down from a height, a landslide one can walk](geometry-land-s-z.md#a-ramp-of-heaped-earth-down-from-a-height-a-landslide-one-can-walk): `slumpedRampRows`
 - [a ramp or a gangway that can be walked up](geometry-ground.md#a-ramp-or-a-gangway-that-can-be-walked-up): `addRampDeck`
 - [a renderer, a scene and a camera to begin a world with](rendering-gpu.md#a-renderer-a-scene-and-a-camera-to-begin-a-world-with): `createRenderContext`
+- [a ribbed barrel vault with a strip of glass and half domes at the ends](geometry-premises.md#a-ribbed-barrel-vault-with-a-strip-of-glass-and-half-domes-at-the-ends): `buildBarrel`
 - [a rider on foot who goes round the horse and not through it](motion-walking.md#a-rider-on-foot-who-goes-round-the-horse-and-not-through-it): `horseByRider`
 - [a rider who gets down from the horse](motion-people.md#a-rider-who-gets-down-from-the-horse): `createDismount`
 - [a rider who mounts and gets down from the horse](motion-people.md#a-rider-who-mounts-and-gets-down-from-the-horse): `byTheStirrup`
@@ -1148,6 +1152,8 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a stand of fruit and vegetables, a bed of ice with fish, a pile of goods on a pallet](geometry-props-g-l.md#a-stand-of-fruit-and-vegetables-a-bed-of-ice-with-fish-a-pile-of-goods-on-a-pallet): `layGoods`
 - [a stand of steps to sit on and look out from: glowing glass, boards or stone](geometry-towns-s-z.md#a-stand-of-steps-to-sit-on-and-look-out-from-glowing-glass-boards-or-stone): `stepStand`
 - [a statue, a scarecrow, a doll or a body broken in pieces on the ground](geometry-people-a-f.md#a-statue-a-scarecrow-a-doll-or-a-body-broken-in-pieces-on-the-ground): `breakBody`
+- [a steel arch with lettering between piers, a word round a circle, a polygonal badge with a round hole](geometry-props-a-f.md#a-steel-arch-with-lettering-between-piers-a-word-round-a-circle-a-polygonal-badge-with-a-round-hole): `archFrame`
+- [a steep cut in a hillside held by weathered concrete, with a guarded upper edge](geometry-towns-m-r.md#a-steep-cut-in-a-hillside-held-by-weathered-concrete-with-a-guarded-upper-edge): `retainingWall`
 - [a stone bridge of one arch over a stream or a gorge](geometry-towns-a-f.md#a-stone-bridge-of-one-arch-over-a-stream-or-a-gorge): `buildStoneBridge`
 - [a storey parted into rooms by a few lines](geometry-premises.md#a-storey-parted-into-rooms-by-a-few-lines): `cutRooms`
 - [a storm's cloud that closes over the whole sky and opens again](rendering-sky.md#a-storms-cloud-that-closes-over-the-whole-sky-and-opens-again): `createCloudLid`
@@ -1178,6 +1184,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a temple or a guildhall set beside its street, and the ground of a town's plan that no house may take](math-plane.md#a-temple-or-a-guildhall-set-beside-its-street-and-the-ground-of-a-towns-plan-that-no-house-may-take): `plotOnStreet`
 - [a temple, a palace or a great hall: walls with bands, pillars, steps before the door, a roof of solid stone](geometry-towns-s-z.md#a-temple-a-palace-or-a-great-hall-walls-with-bands-pillars-steps-before-the-door-a-roof-of-solid-stone): `wallMass`
 - [a tennis or basketball court from the outline a map has of it](geometry-towns-a-f.md#a-tennis-or-basketball-court-from-the-outline-a-map-has-of-it): `courtOnOutline`
+- [a terrace of slatted tiles or a duckboard, with a square left open for a tree](geometry-props-a-f.md#a-terrace-of-slatted-tiles-or-a-duckboard-with-a-square-left-open-for-a-tree): `deckTiles`
 - [a theropod or a winged reptile to make a beast of my own from](geometry-animals.md#a-theropod-or-a-winged-reptile-to-make-a-beast-of-my-own-from): `THEROPOD`
 - [a thing hung from a cord, a hook or a beam](geometry-props-g-l.md#a-thing-hung-from-a-cord-a-hook-or-a-beam): `hungThing`
 - [a thing of my own on a figure's bone: a standard, a strap, a trophy](geometry-people-g-l.md#a-thing-of-my-own-on-a-figures-bone-a-standard-a-strap-a-trophy): `part`
@@ -1215,6 +1222,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a turban, a tall felt cap, a beret, a brimmed hat or a fur cap on somebody's head](geometry-people-g-l.md#a-turban-a-tall-felt-cap-a-beret-a-brimmed-hat-or-a-fur-cap-on-somebodys-head): `crownOfOld`
 - [a turnstile with three arms, a card gate of a library, a station or a sports hall](geometry-props-g-l.md#a-turnstile-with-three-arms-a-card-gate-of-a-library-a-station-or-a-sports-hall): `armGate`
 - [a value that follows keys in time, easing from one to the next](math-numbers.md#a-value-that-follows-keys-in-time-easing-from-one-to-the-next): `easedKeys`
+- [a vestibule, a windbreak at an entrance, or the sides of a covered passage](geometry-props-s-z.md#a-vestibule-a-windbreak-at-an-entrance-or-the-sides-of-a-covered-passage): `vestibuleSides`
 - [a visitor or people standing on something that moves and turns under them](motion-solids.md#a-visitor-or-people-standing-on-something-that-moves-and-turns-under-them): `createMovingGround`
 - [a visitor who flies in at a door](motion-visitor.md#a-visitor-who-flies-in-at-a-door): `createCloseQuarters`
 - [a wagon, a rock or a crate that slides off a bridge, a cliff or a deck](motion-physics.md#a-wagon-a-rock-or-a-crate-that-slides-off-a-bridge-a-cliff-or-a-deck): `createEdgeFall`
@@ -1277,7 +1285,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [an arrow on a road, a speed hump's paint, a disabled parking bay, yellow hatching](geometry-ground.md#an-arrow-on-a-road-a-speed-humps-paint-a-disabled-parking-bay-yellow-hatching): `roadArrow`
 - [an awning over a shop or a window](geometry-towns-a-f.md#an-awning-over-a-shop-or-a-window): `buildAwning`
 - [an engine of war of my own](geometry-machines.md#an-engine-of-war-of-my-own): `mangonelFrame`
-- [an entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones](geometry-rooms.md#an-entrance-hall-a-foyer-or-a-coffee-house-furnished-with-groups-of-things-and-not-with-single-ones): `studyTables`
+- [an entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones](geometry-rooms.md#an-entrance-hall-a-foyer-or-a-coffee-house-furnished-with-groups-of-things-and-not-with-single-ones): `facingSeats`
 - [an escalator or a sloped moving walk from one floor to the next in a shopping centre, a station or an airport](geometry-props-m-r.md#an-escalator-or-a-sloped-moving-walk-from-one-floor-to-the-next-in-a-shopping-centre-a-station-or-an-airport): `stepsOfMovingStair`
 - [an exercise bicycle, a cable machine, a pile of mats, a mirror along a wall, a trophy](geometry-props-g-l.md#an-exercise-bicycle-a-cable-machine-a-pile-of-mats-a-mirror-along-a-wall-a-trophy): `pedalBike`
 - [an exhibition, a museum or a showroom: plinths, glass cases, screens, framed pictures and the lamps on them](geometry-props-a-f.md#an-exhibition-a-museum-or-a-showroom-plinths-glass-cases-screens-framed-pictures-and-the-lamps-on-them): `plinth`
@@ -1325,6 +1333,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [books on a shelf of my own, a scroll, papers, a bunch of feathers](geometry-props-a-f.md#books-on-a-shelf-of-my-own-a-scroll-papers-a-bunch-of-feathers): `bookRow`
 - [boulders in a mountain torrent and driftwood along a slow river](geometry-land-s-z.md#boulders-in-a-mountain-torrent-and-driftwood-along-a-slow-river): `planStreamBanks`
 - [boulders that lie in the slope they stand on, none tilted off the ground](geometry-stones.md#boulders-that-lie-in-the-slope-they-stand-on-none-tilted-off-the-ground): `settleStonesUnder`
+- [bowling balls in two cradles at the mouth of a ball return](geometry-props-a-f.md#bowling-balls-in-two-cradles-at-the-mouth-of-a-ball-return): `returnRails`
 - [bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street](geometry-towns-a-f.md#bread-fruit-nuts-cans-bottles-or-cut-flowers-set-out-on-a-shelf-in-a-street): `layGoods`
 - [breakers over a reef or a bar at a river's mouth](rendering-water.md#breakers-over-a-reef-or-a-bar-at-a-rivers-mouth): `createReefSurf`
 - [broad or far things that cast a shadow at the high levels only](rendering-shadows.md#broad-or-far-things-that-cast-a-shadow-at-the-high-levels-only): `createCastSwitch`
@@ -1448,6 +1457,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [ladles on a rail, knives on a rack, a chopping board, a pile of plates, a rack of glasses, bottles on a shelf, salt and napkins, a price card](geometry-props-a-f.md#ladles-on-a-rail-knives-on-a-rack-a-chopping-board-a-pile-of-plates-a-rack-of-glasses-bottles-on-a-shelf-salt-and-napkins-a-price-card): `hookRail`
 - [lanterns, flags and nets that swing as the ship rolls](motion-ships.md#lanterns-flags-and-nets-that-swing-as-the-ship-rolls): `pendulumLag`
 - [leaves on a tree or a shrub of my own, a dry palm frond on the ground](geometry-props-g-l.md#leaves-on-a-tree-or-a-shrub-of-my-own-a-dry-palm-frond-on-the-ground): `leafClump`
+- [ledges of exposed stone or a spill of scree beside a street](geometry-towns-m-r.md#ledges-of-exposed-stone-or-a-spill-of-scree-beside-a-street): `buildRockOutcrop`
 - [left and right not to be mixed up when a body is mirrored or turned](motion-bodies.md#left-and-right-not-to-be-mixed-up-when-a-body-is-mirrored-or-turned): `armOn`
 - [levels of quality between Medium and High, one small part of the picture at a time](runtime-device.md#levels-of-quality-between-medium-and-high-one-small-part-of-the-picture-at-a-time): `createQualityLadder`
 - [light out of doors and windows on the ground before a house by night](geometry-premises.md#light-out-of-doors-and-windows-on-the-ground-before-a-house-by-night): `frontGlows`
@@ -1494,6 +1504,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [only the rooms drawn that can be seen, through doors and windows](geometry-premises.md#only-the-rooms-drawn-that-can-be-seen-through-doors-and-windows): `createRoomSight`
 - [outcrops and fallen rock along the uphill side of a mountain road](geometry-land-s-z.md#outcrops-and-fallen-rock-along-the-uphill-side-of-a-mountain-road): `trailCuttings`
 - [paint, tattoos or a pattern on the skin of a body](geometry-people-s-z.md#paint-tattoos-or-a-pattern-on-the-skin-of-a-body): `mixSkin`
+- [paired bowling lanes with gutters, pin spots, tenpins and a numbered masking unit](geometry-props-a-f.md#paired-bowling-lanes-with-gutters-pin-spots-tenpins-and-a-numbered-masking-unit): `lanePair`
 - [palms a flood takes, a wood a blast lays flat](rendering-plants.md#palms-a-flood-takes-a-wood-a-blast-lays-flat): `createFallingTrees`
 - [pedestrian crossing and speed hump signs, a newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack](geometry-towns-a-f.md#pedestrian-crossing-and-speed-hump-signs-a-newsstand-newspaper-boxes-crowd-barriers-a-subway-entrance-a-sidewalk-shed-a-steam-stack): `stairHole`
 - [people at prayer, a congregation, a class that bows together](motion-people.md#people-at-prayer-a-congregation-a-class-that-bows-together): `restsInRite`
@@ -2896,11 +2907,11 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 77 components, 10 other modules
-- [geometry/props, a-f](geometry-props-a-f.md): 88 components, 3 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 91 components, 53 other modules
+- [geometry/premises](geometry-premises.md): 79 components, 10 other modules
+- [geometry/props, a-f](geometry-props-a-f.md): 93 components, 3 other modules
+- [geometry/props, s-z](geometry-props-s-z.md): 92 components, 54 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
-- [geometry/props, m-r](geometry-props-m-r.md): 71 components, 9 other modules
+- [geometry/props, m-r](geometry-props-m-r.md): 72 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 39 components, 10 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
@@ -2908,7 +2919,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/towns, a-f](geometry-towns-a-f.md): 116 components, 26 other modules
 - [geometry/towns, s-z](geometry-towns-s-z.md): 96 components, 12 other modules
 - [geometry/towns, g-l](geometry-towns-g-l.md): 53 components, 14 other modules
-- [geometry/towns, m-r](geometry-towns-m-r.md): 72 components, 2 other modules
+- [geometry/towns, m-r](geometry-towns-m-r.md): 74 components, 2 other modules
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 8 components, 5 other modules
 - [math/light](math-light.md): 6 components, 2 other modules

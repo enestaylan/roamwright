@@ -26,12 +26,13 @@ import { planFront } from '../geometry/premises/front-plan.js';
 import { cashMachine, coolingBox, doormat, extinguisher } from '../geometry/props/doorside-parts.js';
 import { displayScreen, framedPicture, plinth, spotRail, vitrine } from '../geometry/props/exhibit-parts.js';
 import { GOODS, displayShelves, shelfGoods } from '../geometry/props/goods-shelves.js';
-import { queueRail, sortingBins } from '../geometry/props/shop-parts.js';
+import { footTable, queueRail, sortingBins } from '../geometry/props/shop-parts.js';
 import { ballHoop, courtNet, playTable, wallBars } from '../geometry/props/sport-parts.js';
 import { cameraBody, draftingTable, frameEasel, softLight } from '../geometry/props/studio-parts.js';
 import { changingBench, lockers, shoeRack, showerRow, tapRow } from '../geometry/props/washroom-parts.js';
 import { roomOf } from '../geometry/props/spread.js';
 import { benchVice, kiln, workBench } from '../geometry/props/workshop-parts.js';
+import { wayBoard } from '../geometry/props/telling-parts.js';
 import { turned } from '../geometry/props/turned.js';
 
 const at = joint => new Vector3().setFromMatrixPosition(joint.at),
@@ -325,7 +326,17 @@ const { exitSign, wallPegs } = THINGS,
   };
 
 test('each thing of today, for an office, a kitchen, a studio, a hall or a shop, stands on the floor it says it takes, so that none reaches through its wall nor hangs before it', () => {
-  const halls = ['lectureRows', 'auditorium', 'openStand', 'courtLines', 'galleryEdge', 'bedCurtain', 'armGate']; // laid out by their own planners, or along a line they are told
+  const halls = [
+    'lectureRows',
+    'auditorium',
+    'openStand',
+    'courtLines',
+    'galleryEdge',
+    'bedCurtain',
+    'armGate',
+    'waterRun', // laid out by their own planners, or along a line they are told
+    'forkedLamp',
+  ]; // leans out over heads: it says the floor of its foot
   for (const [thing, told] of [
     ...Object.keys(TODAY).map(each => [each, {}]),
     ['lockers', { across: 3, each: 0.5 }],
@@ -398,6 +409,35 @@ test('a name on a wall reads what it is told, by a word of its own or of its let
   const [short, long] = [widthOf({ text: 'EA', high: 0.7 }), widthOf({ text: 'SPOR SALONU', high: 0.7 })];
   assert.ok(long > short * 3, `${short} and ${long} m`);
   assert.ok(Math.abs(widthOf({ letters: { text: 'EA', high: 0.7 } }) - short) < 1e-6);
+});
+
+test('a rectangular pedestal table takes the depth of its setting and defaults to a square', () => {
+  for (const [options, depth] of [
+    [{ deep: 0.68 }, 0.68],
+    [{}, 0.92],
+  ]) {
+    const { low, high } = boundsOf(footTable, { wide: 0.92, round: false, ...options });
+    assert.ok(near(high[0] - low[0], 0.92));
+    assert.ok(near(high[2] - low[2], depth));
+  }
+});
+
+test('a movable notice stands on its foot, and a wall plate has none', () => {
+  const sign = { posts: 1, wide: 0.36, deep: 0.32, high: 1.1, each: 0.37, rows: ['P'], barred: true },
+    { low, high } = boundsOf(wayBoard, sign);
+  assert.ok(near(low[1], 0) && near(high[1], sign.high));
+  assert.ok(near(low[2], -0.16) && near(high[2], 0.16));
+  assert.equal(THINGS.wayBoard.takesRoom(sign).deep, sign.deep);
+  const striped = boundsOf(wayBoard, { ...sign, sleeve: [0xff4400, 0xffffff, 0xff4400] });
+  assert.ok(near(striped.low[2], low[2]) && near(striped.high[2], high[2]));
+  assert.ok(striped.position.length > boundsOf(wayBoard, sign).position.length);
+  assert.ok(boundsOf(wayBoard, { ...sign, posts: 0 }).low[2] > -0.001);
+  const count = barred => {
+    const into = new GB();
+    wayBoard(into, { ...sign, barred });
+    return into.count;
+  };
+  assert.ok(count(true) > count(false));
 });
 
 test('what tells and airs a house: a clock at its hour, points as they stand, a pipe out to its gutter, as many fans as told', () => {

@@ -20,6 +20,7 @@
  * @need a domed hall, a chapel, a mosque or a reading room with light from above, walked into
  * @module
  */
+import { buildBarrel, readBarrel } from './barrel-lantern.js';
 import { OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { cutBy } from '../../math/plane/polygon-cut.js';
@@ -28,6 +29,7 @@ import { SLAB, ceilingOf } from './plan-rooms.js';
 
 /** What a lantern has that says nothing of it: metres, sRGB. `glow` is how bright its glass is of itself by night, 0 to 1. */
 export const HALL_LANTERN = Object.freeze({
+  barrel: null, // a ribbed vault with a strip of glass instead of the ring and dome
   sides: 8,
   foot: 8, // from its middle to the corners its lining begins at
   eye: 4, // to the ring it rises to
@@ -83,10 +85,10 @@ function roofPlanes({ base, at, eye, ring, drum, dome, roof: { gutter }, roofFoo
 /**
  * Reads what a room of a plan says of it.
  *
- * @param {object} [told] Words of {@link HALL_LANTERN} and `at`, its middle; `dome: null` for a flat round of glass.
+ * @param {object} [told] Words of {@link HALL_LANTERN} and `at`, its middle; `dome: null` for a flat round of glass. For a barrel vault give `barrel` with the words of `BARREL`. Then `foot` and `eye` are half the widths of the vault and glass, `turn` from +x towards -z.
  * @param {object} room Its `parts`, `y`, `height`, `ceiling`, `where` it is, whether it `isSky` or its ceiling `isOpenAbove`.
  * @param {number[][][]} [over=[]] What the storey above covers.
- * @returns {object | null} The words with `at`, `foot` and `eye` as rows of corners in `rings`, the height of its `ceiling`, `ring` and `top`, and `base`, the outline its roof falls to.
+ * @returns {object | null} The words with `at`, `foot` and `eye` as rows of corners in `rings`, the height of its `ceiling`, `ring` and `top`, and `base`, the outline its roof falls to. A barrel has its local `frame` instead of rings and its `hole` has round ends.
  */
 export function readHallLantern(told, room, over = []) {
   if (!told) return null;
@@ -96,7 +98,9 @@ export function readHallLantern(told, room, over = []) {
   if (room.isSky || room.isOpenAbove) throw new TypeError(`${where}: there is no roof for a lantern to stand in`);
   const words = { ...HALL_LANTERN, ...told };
   for (const part of ['lining', 'beams', 'steel', 'roof']) words[part] = { ...HALL_LANTERN[part], ...told[part] };
-  words.dome = told.dome === null ? null : { ...HALL_LANTERN.dome, ...told.dome };
+  if (words.barrel && typeof words.barrel !== 'object') throw new TypeError(`${where}: give the dimensions of the barrel`);
+  if (words.barrel && told.dome) throw new TypeError(`${where}: choose a barrel or a dome for the lantern`);
+  words.dome = words.barrel || told.dome === null ? null : { ...HALL_LANTERN.dome, ...told.dome };
   const panes = words.dome?.panes;
   if (
     panes != null &&
@@ -109,6 +113,8 @@ export function readHallLantern(told, room, over = []) {
     at = words.at ?? [(box[0] + box[1]) / 2, (box[2] + box[3]) / 2],
     { sides, foot, eye, rise, tiers, drum, dome } = words,
     ceiling = y + ceilingOf(room),
+    roofFoot = y + height,
+    barrel = words.barrel && readBarrel({ ...words, at, ceiling, roofFoot }, where),
     ring = ceiling + rise,
     ringAt = k => {
       const t = k / tiers,
@@ -119,16 +125,19 @@ export function readHallLantern(told, room, over = []) {
         return [at[0] + Math.sin(angle) * reach, up, at[1] + Math.cos(angle) * reach];
       });
     },
-    rings = Array.from({ length: tiers + 1 }, (_, k) => ringAt(k)),
-    hole = rings[0].map(([x, , z]) => [x, z]),
+    rings = barrel ? [] : Array.from({ length: tiers + 1 }, (_, k) => ringAt(k)),
+    hole = barrel ? barrel.hole : rings[0].map(([x, , z]) => [x, z]),
     shareOf = pieces => pieces.reduce((sum, piece) => sum + polygonArea(cutBy(piece, hole).inside ?? []), 0),
     base = [[box[0], box[2]], [box[0], box[3]], [box[1], box[3]], [box[1], box[2]]]; // prettier-ignore
   if (!(eye < foot)) throw new RangeError(`${where}: the ring of its lantern (${eye} m) is no narrower than its foot (${foot} m)`);
   if (shareOf(parts) < polygonArea(hole) * 0.999)
     throw new RangeError(`${where}: its lantern, ${foot} m from the middle, does not stand all over it`);
   if (shareOf(over) > 0.001) throw new RangeError(`${where}: its lantern has the storey above over it`);
-  const roofFoot = y + height,
-    { heightAt } = roofPlanes({ ...words, base, at, ring, roofFoot });
+  if (barrel) {
+    if (shareOf((room.rooflights ?? []).map(light => light.rim)) > 0.001) throw new RangeError(`${where}: a roof light crosses its barrel`);
+    return barrel;
+  }
+  const { heightAt } = roofPlanes({ ...words, base, at, ring, roofFoot });
   // a row of the lining that bows up higher than the roof is there comes down under it, as a whole
   for (const row of rings.slice(1, -1)) {
     const most = Math.min(...row.map(([x, , z]) => heightAt([x, z]))) - OVER_LINING;
@@ -190,6 +199,7 @@ const roundAt = (faces, [x, z]) => faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0
  * @returns {{ x: number, y: number, z: number, w: number, h: number, nx: number, ny: number, nz: number, weight: number }} The window it is for the room's baked light.
  */
 export function buildHallLanternInside(faces, lantern) {
+  if (lantern.barrel) return buildBarrel(faces, lantern, true);
   const { rings, lining, beams, steel, sides, at, eye, ring, drum, dome, star } = lantern;
   roundAt(faces, [0, 0]);
   use(faces, lining);
@@ -276,6 +286,10 @@ function ribsOver(faces, dome, { radius, spring, broad, braced = false }) {
  * @param {object} lantern Of {@link readHallLantern}. The roof starts at height `roofFoot`. The drum and ribs use the `steel` finish.
  */
 export function buildHallLanternOutside(faces, lantern) {
+  if (lantern.barrel) {
+    buildBarrel(faces, lantern, false);
+    return;
+  }
   const { base, roof, at, ring, drum, dome, roofFoot, steel } = lantern,
     { gutter, bands } = roof,
     spring = ring + drum,

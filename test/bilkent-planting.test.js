@@ -12,7 +12,11 @@ import { MEDIAN_TREES } from '../examples/bilkent/center/median.js';
 import { avenueLamps } from '../examples/bilkent/center/roadside.js';
 import { ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { officeRailings } from '../examples/bilkent/around/dogramaci.js';
+import { buildRockOutcrop } from '../geometry/towns/rock-outcrop.js';
+import { DISHES, LEDGES, VALLEY_TRACK, WEST_CUT } from '../examples/bilkent/around/west-bank.js';
+import { DRY_DITCH } from '../examples/bilkent/around/eastern-verge.js';
 import { HILL_TRACKS } from '../examples/bilkent/around/east-hill.js';
+import { CLEARING, LOWER_WALL } from '../examples/bilkent/around/lower-bank.js';
 import { GARDEN_TRACKS } from '../examples/bilkent/around/market-bank.js';
 
 import marmara, { around as canteen } from '../examples/bilkent/buildings/marmara.js';
@@ -179,15 +183,16 @@ test('the weeds along a road stand in the joints on both sides of its kerbstone,
 });
 
 test('beside-houses: no hedge or trunk stands in what a house has on the ground before it', () => {
-  const things = thingsByHouses(),
-    cage = things.find(({ x, z }) => Math.hypot(x - 132.1, z - 198.5) < 0.5), // the prayer house's, for bags of rubbish
+  const things = thingsByHouses(), // the benches before them, the prayer house's cage for bags of rubbish; `r` reaches 1.6 m past each
     plants = [
       ...stems,
       ...low.flatMap(({ rows }) => Array.from({ length: rows.length / 8 }, (_, i) => ({ x: rows[i * 8], z: rows[i * 8 + 2] }))),
     ];
-  assert.ok(cage);
-  const inIt = plants.filter(({ x, z }) => Math.hypot(x - cage.x, z - cage.z) < 1.6);
-  assert.deepEqual(inIt, []);
+  assert.ok(things.length > 0);
+  // (a plant in the middle of a pot is what the pot is for)
+  const isIn = (thing, { x, z }, off = Math.hypot(x - thing.x, z - thing.z)) => off > 0.05 && off < thing.r - 1.5,
+    inOne = things.flatMap(thing => plants.filter(plant => isIn(thing, plant)).map(({ x, z }) => [thing, x, z]));
+  assert.deepEqual(inOne, []);
 });
 
 test('no tree stands on the setts before the Odeon, nor in the first 25 metres before whoever comes to its address', () => {
@@ -267,6 +272,27 @@ test('the market bank has a shaded upper edge and dry planted rows with clear tr
     for (const [x, z] of line) assert.ok(ground.cover.at(x, z, [])[3] > 0.8, `unworn at ${x},${z}`);
     for (const { x, z } of near) assert.ok(lineDistance(line, x, z) > width / 2 + 0.45, `blocked at ${x},${z}`);
   }
+});
+
+test('the dry ditch stays open above the road and the falling verge shelters the parking bays', () => {
+  const bed = DRY_DITCH.line.map(([x, , z]) => [x, z]),
+    verge = ({ x, z }) => x > 222 && x < 241 && z > -193 && z < -162;
+  let previous = -Infinity;
+  for (const [x, z] of bed) {
+    const y = land.heightAt(x, z),
+      [dry, , stony] = ground.cover.at(x, z, []);
+    assert.ok(isOpen(x, z) && dry > 0.85 && stony > 0.45);
+    assert.ok(y > previous && y + 0.2 < Math.min(land.heightAt(x - 4, z), land.heightAt(x + 4, z)), `ditch at ${x},${z}`);
+    previous = y;
+  }
+  for (const { x, z } of [...stems, ...shrubs]) {
+    if (x > 305 && x < 357 && z > -351 && z < -212) assert.ok(lineDistance(bed, x, z) > DRY_DITCH.width / 2);
+  }
+  const treesHere = stems.filter(verge),
+    brush = shrubs.filter(verge);
+  assert.ok(treesHere.length >= 12 && brush.length >= 40);
+  assert.ok([...treesHere, ...brush].every(({ x, z }) => isOpen(x, z)));
+  assert.ok(ground.cover.at(225, -178, [])[0] > 0.85 && ground.cover.unmownAt(225, -178) > 0.4);
 });
 
 test('the eastern hill has planted shoulders and rough grass beside two clear paths to the car park', () => {
@@ -440,5 +466,55 @@ test('the poplars and young trees stand in the paved east reservation, clear of 
         assert.equal(land.surfaceAt(x + dx, z + dz), 'setts');
         assert.ok(Math.abs(pit.y + pit.lean[0] * dz - pit.lean[1] * dx - land.heightAt(x + dx, z + dz)) < 0.01, [x, z].join());
       }
+  }
+});
+
+test('the ribbed wall above the return lane stands clear of roots with its step inside the concrete', () => {
+  const {
+    solids: [{ points, y0, y1 }],
+  } = LOWER_WALL.build();
+  assert.ok(![...stems, ...shrubs].some(({ x, z }) => insidePolygon(points, x, z)));
+  const young = stems.filter(({ x, z }) => insidePolygon(CLEARING, x, z));
+  assert.ok(young.length > 30 && young.every(({ size }) => size < 0.8));
+  for (let i = 0; i <= 20; i++) {
+    const at = (a, b) => a.map((n, k) => n + ((b[k] - n) * i) / 20);
+    const back = at(points[0], points[1]),
+      front = at(points[3], points[2]);
+    assert.ok(Math.abs(land.heightAt(...back) - y1) < 0.1);
+    if (i >= 4 && i <= 16) assert.ok(Math.abs(land.heightAt(...front) - y0 - 0.4) < 0.05);
+    assert.ok(isSoil(land.surfaceAt(...front)));
+  }
+});
+
+test('the valley track climbs out of the bays clear of planting and the ledges above it', () => {
+  const { line, width } = VALLEY_TRACK;
+  assert.equal(land.surfaceAt(...line[0]), 'asphalt');
+  assert.ok(insidePolygon(readMapLine(MAYFEST_LAWN), ...line.at(-1)));
+  for (const [i, [x, z]] of line.entries()) {
+    if (i === 0) continue;
+    const [a, b] = line[i - 1],
+      n = Math.ceil(Math.hypot(x - a, z - b));
+    let last = land.heightAt(a, b);
+    for (let k = 1; k <= n; k++) {
+      const u = a + ((x - a) * k) / n,
+        v = b + ((z - b) * k) / n,
+        y = land.heightAt(u, v);
+      assert.ok((Math.abs(y - last) * n) / Math.hypot(x - a, z - b) < 0.32, `steep track at ${u}, ${v}`);
+      if (i > 1) assert.equal(land.surfaceAt(u, v), 'soil');
+      last = y;
+    }
+  }
+  const plants = [...stems, ...shrubs].filter(({ x, z }) => x > 160 && x < 235 && z > -210 && z < 90);
+  assert.ok(plants.every(({ x, z }) => lineDistance(line, x, z) > width / 2 + 0.49));
+  assert.ok(shrubs.filter(({ x, z }) => insidePolygon(WEST_CUT, x, z)).length > 60);
+  for (const post of DISHES) {
+    assert.ok(furnished.some(({ kind, x, z }) => kind === post.kind && Math.hypot(x - post.x, z - post.z) < 0.5));
+    assert.ok(isOpen(post.x, post.z));
+  }
+  const { solids } = buildRockOutcrop({ ...LEDGES, heightAt: land.heightAt });
+  assert.ok(solids.length > 0);
+  for (const { points } of solids) {
+    assert.ok(points.every(([x, z]) => isOpen(x, z) && lineDistance(line, x, z) > width / 2));
+    assert.ok(!plants.some(({ x, z }) => insidePolygon(points, x, z)));
   }
 });

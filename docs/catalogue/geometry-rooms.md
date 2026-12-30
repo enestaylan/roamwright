@@ -43,7 +43,7 @@ const things = cafeTables({ places: [[2, 1], [4.4, 1.3]], paints: [0xc8452f, 0x3
 const oneByOne = tableWithChairs([2, 1], { wide: 1.2, deep: 0.7, turn: 0.3, table: { thing: 'slatTable' }, chair: { thing: 'wovenChair' } }); // where the plan has each
 ```
 
-**Gives back:** Rows of things. **Shown by:** [bilkent/around/ff-terrace.js](../../examples/bilkent/around/ff-terrace.js), [bilkent/buildings/marmara.js](../../examples/bilkent/buildings/marmara.js).
+**Gives back:** Rows of things. **Shown by:** [bilkent/ankuva/dining.js](../../examples/bilkent/ankuva/dining.js), [bilkent/ankuva/outside.js](../../examples/bilkent/ankuva/outside.js).
 
 ## A cave one walks into through a split in the rock, standing out of a hillside
 
@@ -292,7 +292,7 @@ const chemist = [...stockedWith(MALL_USES.chemistShop, { boxes: MY_PILLS }, { ti
 const room = { name: 'corner', use: 'clothesShop', towards: '-z', sides: { walk: 'open' }, style: { clothesRail: { goods: { goods: MY_COATS } } } };
 ```
 
-**Gives back:** A new list; the one given is as it was. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js), [bilkent/center/shops.js](../../examples/bilkent/center/shops.js).
+**Gives back:** A new list; the one given is as it was. **Shown by:** [bilkent/ankuva/shops.js](../../examples/bilkent/ankuva/shops.js), [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js).
 
 ## A sports hall, a playing field or a ring to fight in, with its lines, hoops, net and a stand
 
@@ -400,16 +400,18 @@ altar(room, 0, -2, { width: 1.8, depth: 0.8, height: 1 });
 
 ## An entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones
 
-`studyTables` of `geometry/rooms/furniture-groups.js` ([Parts](part.md)). Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, what is before an outer door, a coffee house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
+`facingSeats` of `geometry/rooms/furniture-groups.js` ([Parts](part.md)). Things that belong together, set down as one: chairs round a table, tables to study at, a corner to wait in, a porter's desk with all that is on it, what is before an outer door, a coffee house. Each gives rows of data, as a room's `things` or as a use. Worker-safe.
 
 ```js
-import { lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { facingSeats, lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 
 const things = [...porterDesk([2, 1.4, 0], { color: 0x8a5c38 }), ...lounge(0xd8702a, [6, 3]), ...studyTables(0x3b5a78, [6, 8], [9, 8])];
+const desks = [[4, 12], [7, 12]];
+things.push({ thing: 'tubeTable', wide: 1.6, deep: 1, places: desks }, { thing: 'chair', places: facingSeats(desks, [-0.4, 0.4], 0.75) });
 const plan = { name: 'house', storeys: [{ height: 3.4, rooms: { name: 'hall', things, doors: [{ at: [4, 0], wide: 1.8 }] } }] };
 ```
 
-**Gives back:** Rows for a room's `things`. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
+**Gives back:** Places for a chair row, facing inwards. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
 
 ## An underground hall of stone with a vault, flagstones and doorways
 

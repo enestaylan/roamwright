@@ -90,7 +90,7 @@ export function buildLoggia(faces, hole, wall, seed, window) {
   faces.shade = shade;
   faces.recess([u0, u1], [v0, v1], [-deep, 0]);
   faces.place({ ...frame, x: frame.x - frame.nx * deep, z: frame.z - frame.nz * deep }, view);
-  wallRound(faces, { across: [u0, u1], up: [v0, v1], holes: inner });
+  wallRound(faces, { across: [u0, u1], up: [v0, v1], holes: inner, drip: inner.some(h => h.stain) ? 0.1 : 0 });
   for (const each of inner) window(each);
   faces.place(frame, view);
   faces.shade = 1;

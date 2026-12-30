@@ -1,0 +1,263 @@
+/**
+ * The high street through Ankuva, inside/42, 120 and 121. The gap between the two escalators
+ * is a way through on the ground floor. Both land at the same bridge on the upper walk.
+ * Span, bay count and position of the bridge along the street are estimates.
+ * @module
+ */
+
+import { GLOSS, tileSeed } from 'roamwright/geometry/builder/city-surface.js';
+import { hallBays } from 'roamwright/geometry/premises/open-hall.js';
+import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
+import { lowerShops, upperShops } from './shops.js';
+import { EAST, entrances, WEST } from './shape.js';
+
+const BRIDGE = 98,
+  PAINT = { surface: 'paint', colour: 0xe4e3df, wear: 0.06 },
+  TILE = { surface: 'tile', colour: 0xd1ccc2, wear: 0.14, seed: tileSeed(0.5) },
+  SLATE = 0x535855,
+  BLACK = 0x232327,
+  spots = { size: 0.18, every: 2.4, power: 0.82, rim: { out: 0.015, deep: 0.024, colour: 0xc6c3b9 }, colour: 0xfff3dc };
+
+/** Two flights with dark treads and glass sides. */
+export const escalators = [32.25, 37.75].map(z => ({
+  area: [BRIDGE - 8.5, z - 0.7, BRIDGE, z + 0.7],
+  up: '+x',
+  moving: { lanes: 1, step: 0x777267, stripe: 0x777775, color: 0xaba9a3, glass: 0xcdcccc, hand: 0x202023 },
+}));
+
+// Inside/42. The pale panel sits inside a dark hoop. The two narrow feet
+// flank a clear way through, centred between the moving flights.
+const iron = 0x242426,
+  centre = BRIDGE - 4.5,
+  face = distance => [[centre - distance, 35, -Math.PI / 2]],
+  rim = 0.08,
+  plate = 0.022,
+  arch = [
+    {
+      thing: 'piercedWall',
+      top: 'round',
+      across: 1,
+      wide: 2.06,
+      high: 3.41,
+      thick: rim * 2,
+      tiers: [{ foot: 0, high: 2.28, wide: 1.82, head: 'flat' }],
+      of: 'iron',
+      color: iron,
+      places: face(0),
+    },
+    {
+      thing: 'piercedWall',
+      top: 'round',
+      across: 1,
+      wide: 1.87,
+      high: 0.99,
+      thick: plate,
+      tiers: [],
+      bars: false,
+      color: 0x897447,
+      y: 2.32,
+      places: face(rim + plate / 2),
+    },
+    {
+      thing: 'wallRelief',
+      wide: 0.45,
+      blocks: 0,
+      rays: 0,
+      of: 'iron',
+      color: 0x8c775e,
+      ground: 0xb3a080,
+      y: 2.79,
+      places: face(rim + plate),
+    },
+    {
+      thing: 'wallName',
+      text: 'ANKUVA',
+      high: 0.232,
+      stroke: 0.21,
+      fit: 1.35,
+      out: 0.025,
+      color: iron,
+      y: 2.44,
+      places: face(rim + plate),
+    },
+  ];
+
+const lantern = {
+  at: [65, 35],
+  foot: 5.96,
+  eye: 1.22,
+  rise: 2.72,
+  barrel: { long: 54, every: 6, bars: 3, glass: 0x84a9d2 },
+  lining: { ...PAINT, colour: 0x90969d },
+  beams: { ...PAINT, colour: 0xf2f1ec, broad: 0.19 },
+  steel: { colour: 0xadb2b7 },
+  roof: { colour: 0xb6bec4 },
+};
+
+// Two squares between successive piers. The black crosses and the edge of every square
+// follow the half-metre tile joints on the ground floor.
+const piers = Array.from({ length: 11 }, (_, i) => 35.25 + 6 * i),
+  columns = every => ({
+    at: piers.flatMap(x => [
+      [x, 28.5],
+      [x, 41.5],
+    ]),
+    round: true,
+    wide: 0.68,
+    surface: 'metal',
+    seed: GLOSS,
+    colour: 0xffe6be,
+    wear: 0.12,
+    joints: { every, colour: 0x514a43, high: 0.018 },
+  }),
+  fascia = { every: 3, trim: 0xd1cabb, frame: 0xb1aca4, dark: 0x28282d },
+  squares = hallBays({
+    x: Array.from({ length: 23 }, (_, i) => 32.25 + 3 * i),
+    z: [29.25, 32.25, 35.25, 38.25, 41.25],
+    gap: [0.5, 0.5],
+  }).bays,
+  street = {
+    ...TILE,
+    patches: squares.flatMap(({ x, z, wide }) =>
+      [wide, wide - 1, wide - 2].map((side, i) => ({
+        ...TILE,
+        colour: i === 1 ? TILE.colour : SLATE,
+        outline: rectangleCorners(x, z, side, side, 0),
+      })),
+    ),
+    inlays: [
+      ...piers.map(x => ({
+        colour: BLACK,
+        wide: 0.5,
+        line: [
+          [x, 28.5],
+          [x, 41.5],
+        ],
+      })),
+      ...[28.5, 41.5].map(z => ({
+        colour: BLACK,
+        wide: 0.25,
+        line: [
+          [22, z],
+          [108, z],
+        ],
+      })),
+    ],
+  },
+  border = 0x817e76,
+  walk = {
+    ...TILE,
+    inlays: [
+      ...[25.75, 28.25, 41.75, 44.25].map(z => ({
+        colour: border,
+        wide: 0.5,
+        line: [
+          [22, z],
+          [108, z],
+        ],
+      })),
+      ...[32, 50, 68, 86, 98].map(x => ({
+        colour: border,
+        wide: 0.5,
+        line: [
+          [x, 24],
+          [x, 46],
+        ],
+      })),
+      ...[29, 41].map(z => ({
+        colour: BLACK,
+        wide: 0.24,
+        line: [
+          [32, z],
+          [BRIDGE, z],
+        ],
+      })),
+      ...[32, BRIDGE].map(x => ({
+        colour: BLACK,
+        wide: 0.24,
+        line: [
+          [x, 29],
+          [x, 41],
+        ],
+      })),
+    ],
+  };
+
+const wayIn = name => ({
+  name,
+  floor: TILE,
+  ceiling: { ...PAINT, high: 3.8 },
+  lamps: spots,
+  sides: { hall: 'open' },
+  doors: [entrances[name]],
+});
+
+/** @returns {object} The lower street and the two passages to the court. */
+export function groundRooms() {
+  const { north, coffee, south, restaurant, things } = lowerShops;
+  return {
+    cut: 'z',
+    at: [28, 42],
+    parts: [
+      north,
+      {
+        name: 'hall',
+        things: [...things, ...arch],
+        floor: street,
+        columns: columns(1.84),
+        ceiling: { ...PAINT, high: 3.65 },
+        lamps: spots,
+      },
+      {
+        cut: 'x',
+        at: [WEST - 5, WEST + 5, EAST - 5, EAST + 5],
+        parts: [coffee, wayIn('west'), south, wayIn('east'), restaurant],
+      },
+    ],
+  };
+}
+
+// The downlights run under a deep cornice above the shop windows. The rest of the walk
+// rises to the spring of the vault. Only the two escalators interrupt its glass rail.
+const cornice = (name, things) => ({
+  things,
+  name,
+  sides: { gallery: 'open' },
+  floor: TILE,
+  ceiling: { ...PAINT, high: 3.55 },
+  lamps: { ...spots, every: 1.35 },
+});
+const gallery = {
+  inset: rectangleCorners(65, 35, 66, 12, 0),
+  parts: [
+    { name: 'well', over: 'hall', lantern, wall: { ...PAINT, colour: 0xaca48d, fascia }, ceiling: PAINT, lamps: null },
+    {
+      name: 'gallery',
+      things: [...upperShops.west.fronts, ...upperShops.east.fronts, ...upperShops.things],
+      sides: { well: 'open' },
+      columns: columns(2.46),
+      floor: walk,
+      wall: { ...PAINT, colour: 0xbac5ca, fascia: { ...fascia, vents: true } },
+      ceiling: PAINT,
+      lamps: spots,
+    },
+  ],
+};
+
+/** @returns {object} The upper walk and its shops, the end ones facing the two bridges. */
+export function upperRooms() {
+  const { north, west, east, south } = upperShops;
+  return {
+    cut: 'x',
+    at: [22, 108],
+    parts: [
+      west.row,
+      {
+        cut: 'z',
+        at: [24, 25.5, 44.5, 46],
+        parts: [north.row, cornice('northLights', north.fronts), gallery, cornice('southLights', south.fronts), south.row],
+      },
+      east.row,
+    ],
+  };
+}

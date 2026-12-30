@@ -31,6 +31,7 @@ import { ballRack, playBall } from 'roamwright/geometry/props/ball-parts.js';
 
 playBall(new GeometryBuilder(), { wide: 0.24, color: 0xc4622d }); // for basketball
 playBall(new GeometryBuilder(), { wide: 0.65, color: 0x4f7fa8, seams: 0 }); // to sit and stretch on
+playBall(new GeometryBuilder(), { wide: 0.057, seams: 0, color: 0x265997, caps: 0xfff8db }); // a stripe
 ballRack(new GeometryBuilder(), { caged: true }); // wire sides to hold the balls in transit
 ballRack(new GeometryBuilder(), { across: 5, down: 3, balls: [0xc4622d, 0xe6e2d4, 0x2f5f9a] });
 ```
@@ -58,6 +59,24 @@ import { coals } from 'roamwright/geometry/props/fire-parts.js';
 const kit = createHouseKit({ shapes: createUnitShapes() }).kitNew();
 const { flame } = coals(kit, { at: new Matrix4(), wide: 0.9, heap: 0.09, count: 60 });
 coals(kit, { at: new Matrix4(), wide: 0.9, heap: 0.12, count: 30, lit: false }); // some have burnt out
+```
+
+## A billiard table with pockets, cushions, a cue and balls set up for a break
+
+`billiardBed` of `geometry/props/billiards.js` ([Parts](part.md)). Tables for pool, snooker and three-cushion billiards. The break is played along x. Width and depth include the wooden rails. Height is measured to the cloth.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { billiardBed, billiardBalls, cueStick } from 'roamwright/geometry/props/billiards.js';
+
+buildThing(new GeometryBuilder(), 'poolTable', { felt: 0x286653, shots: [[-0.5, 0, 0], [0.34, 0.22, 8]] });
+buildThing(new GeometryBuilder(), 'snookerTable', { cue: null });
+buildThing(new GeometryBuilder(), 'caromTable', { balls: null, wood: 0x583224 });
+const into = new GeometryBuilder();
+const { cloth, rest } = billiardBed(into, { pockets: false });
+billiardBalls(into, { at: cloth.at, game: 'carom' });
+cueStick(into, { at: rest.at, long: 1.32 });
 ```
 
 ## A blade along a line of my own
@@ -666,6 +685,23 @@ import { beastSkull } from 'roamwright/geometry/props/bone-parts.js';
 beastSkull(into, { long: 0.5, horns: 0.35 });
 ```
 
+## A steel arch with lettering between piers, a word round a circle, a polygonal badge with a round hole
+
+`archFrame` of `geometry/props/arch-sign.js` ([Parts](part.md)). A sign hung between two piers. The spring of its arch carries a badge. Two curved rails carry the name, each letter standing upright on its own radius. Its foot is the lowest point of the middle hoop, its back at z = 0.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { archFrame, radialLetters, piercedBadge } from 'roamwright/geometry/props/arch-sign.js';
+
+buildThing(new GeometryBuilder(), 'archSign', { text: 'GARDENS' });
+buildThing(new GeometryBuilder(), 'archSign', { wide: 12, text: 'HALL', badge: { sides: 4 }, bays: 10 });
+const into = new GeometryBuilder();
+const { name, hub } = archFrame(into, { wide: 6, deep: 0.24 });
+radialLetters(into, { at: name.at, fits: name, text: 'PIER' });
+piercedBadge(into, { at: hub.at, fits: hub, sides: 6 });
+```
+
 ## A sword or a knife of my own, with its hilt and the sheath that fits it
 
 `bladeKind` of `geometry/props/blade-kind.js` ([Parts](part.md)). A kind of blade of one's own, for a tool or a weapon: its measures and its hilt, and the sheath that fits it.
@@ -692,6 +728,24 @@ cushion(into, { at: top.at, wide: 0.4, deep: 0.4, thick: 0.1 }); // on what lies
 ```
 
 **Shown by:** [scenes-room.js](../../examples/scenes-room.js).
+
+## A terrace of slatted tiles or a duckboard, with a square left open for a tree
+
+`deckTiles` of `geometry/props/deck-tiles.js` ([Parts](part.md)). A deck of slatted tiles laid over a court, a terrace or a wet floor: square ones in basket weave, or all one way, in a frame of stone, with places left open for a tree or a drain.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { deckTiles } from 'roamwright/geometry/props/deck-tiles.js';
+
+deckTiles(new GeometryBuilder(), { wide: 9, deep: 7, open: [[1.2, 0, 1.4, 1.4]] }); // round a tree
+deckTiles(new GeometryBuilder(), { wide: 4, deep: 2, woven: false, slats: 3, wood: 0xa98a63, frame: 0 }); // boards before a door
+deckTiles(new GeometryBuilder(), { wide: 6, deep: 2, side: 1, slats: 4, open: [[-2, 0, 0.4, 0.4], [2, 0, 0.4, 0.4]] }); // two drains
+
+buildThing(new GeometryBuilder(), 'courtTree', { high: 7 }); // a courtyard
+buildThing(new GeometryBuilder(), 'courtTree', { high: 3, boughs: 9, limbs: { forks: 2, rise: 0.32 } }); // an orchard
+buildThing(new GeometryBuilder(), 'courtTree', { high: 11, boughs: 34, bark: 0xc2bba8, limbs: { rise: 1.2 } }); // a birch avenue
+```
 
 ## A thing built from a few recipes, in a page that is not to load all of them
 
@@ -839,6 +893,23 @@ quills(into, { count: 3, long: 0.3, feather: 0x1c1c24 }); // a crow's
 bookRow(into, { wide: 0.8 });
 ```
 
+## Bowling balls in two cradles at the mouth of a ball return
+
+`returnRails` of `geometry/props/ball-return.js` ([Parts](part.md)). The scoring end of a bowling alley. A pair of cradles leads out of a hood to a rounded stop. It stands on the approach, its mouth looking towards +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { returnRails, bowlingBall } from 'roamwright/geometry/props/ball-return.js';
+
+buildThing(new GeometryBuilder(),'ballReturn',{ count: 7 });
+buildThing(new GeometryBuilder(),'ballReturn',{ deep: 1.8, count: 3, shell: 0x707681 });
+buildThing(new GeometryBuilder(),'bowlingRack',{ across: 3, down: 3, full: 1 });
+const into = new GeometryBuilder();
+const { cradles } = returnRails(into,{ count: 1 });
+bowlingBall(into,{ at: cradles[0].at, colours: [0x009966] });
+```
+
 ## Chain in a heap, over a grave, in a smithy or by an anchor
 
 `chainHeap` of `geometry/props/chain-heap.js` ([Parts](part.md)). A heap of chain: strand over strand of it thrown down on one place, highest in its middle, as over something that is not to rise again, in a smithy's corner or by an anchor's windlass. One that hangs is the thing `chain`.
@@ -924,6 +995,24 @@ import { cowledShade } from 'roamwright/geometry/props/cowled-shade.js';
 const ghost = new GeometryBuilder();
 cowledShade(ghost, { high: 1.8, wisps: 5, tones: { core: 0x9aa4b0, cloth: 0xb9c2ca, rim: 0xdfe5ea } }); // a pale one
 ```
+
+## Paired bowling lanes with gutters, pin spots, tenpins and a numbered masking unit
+
+`lanePair` of `geometry/props/bowling-lanes.js` ([Parts](part.md)). A pair of lanes from the pin deck to the foul line, facing +z. The middle of their footprint is the origin. The default dimensions follow the USBC Equipment Specifications, figure 28. Both decks share a covered return.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { lanePair, tenpin } from 'roamwright/geometry/props/bowling-lanes.js';
+
+buildThing(new GeometryBuilder(), 'bowlingPair', { first: 5, text: 'Club' });
+buildThing(new GeometryBuilder(), 'bowlingPair', { run: 12, left: [7, 10], right: [], mural: null });
+const into = new GeometryBuilder();
+const { spots } = lanePair(into, { run: 8, maple: 0xdabb8e });
+for (const spot of spots) tenpin(into, { at: spot.at, stripe: 0x295470 });
+```
+
+**Shown by:** [bilkent/ankuva/cellar.js](../../examples/bilkent/ankuva/cellar.js).
 
 ## Planks and spars afloat after a wreck, jammed in a channel or heaped along a flood's edge
 

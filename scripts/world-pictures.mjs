@@ -143,7 +143,9 @@ const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
     stdio: ['ignore', 'pipe', 'ignore'],
   }),
   [line] = await once(createInterface({ input: site.stdout }), 'line'),
-  browser = await chromium.launch({ args: ['--mute-audio', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  browser = await chromium.launch({
+    args: ['--mute-audio', '--disable-audio-output', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
+  });
 try {
   fewCores.withFewCores(browser);
   const [world, ...names] = process.argv.slice(2),

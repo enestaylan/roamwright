@@ -50,7 +50,7 @@ const evenly = (i, count, round) => (round ? Math.sin(((i / count) * Math.PI) / 
 
 /**
  * The canopy. Its joint is the foot of the wall under its middle, +z the way out. Joints: `face`, the middle of its front edge, for letters; `lamps`, the
- * middle of each lamp in its underside; `posts`, the foot of each; `top`, over its middle.
+ * middle of each lamp in its underside; `posts`, the foot of each; `slab`, the solid of a flat roof with its clearance; `top`, over its middle.
  */
 export const entranceCanopy = definePart(
   'entranceCanopy',
@@ -301,6 +301,7 @@ export const entranceCanopy = definePart(
       top: standAt(own, [0, height(0, 0.5) + body, deep / 2], wide, deep),
       lamps: lampJoints,
       posts: feet,
+      slab: shape === 'flat' ? { ...standAt(own, [0, high, deep / 2], wide, deep, { high: body }), under: high } : [],
     };
   },
 );

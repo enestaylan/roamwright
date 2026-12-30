@@ -5,6 +5,8 @@
  * @level whole
  * @module
  */
+import { bole, bough } from './growth-parts.js';
+import { leafClump } from './leaf-parts.js';
 import { barrelSkylight, edgeRail, piercedWall } from './hall-parts.js';
 import { archingLeaves, hangingStems } from './house-plant.js';
 import { roundRelief } from './ornament-parts.js';
@@ -28,6 +30,7 @@ export const HALL_SHAPES = {
   piercedWall: {
     takesRoom: ({ wide = 6, high = 4, thick = 0.25 }) => ({ wide, deep: thick, high }),
     title: 'Wall with openings in tiers',
+    barsBy: 'wall.solids',
     recipe: { wall: { part: piercedWall } },
   },
   tallWindow: {
@@ -53,6 +56,31 @@ export const HALL_SHAPES = {
     title: 'Round stair with solid sides',
     takesRoom: ({ well = 0.6, wide = 1.2, high = 3.5 }) => ({ wide: (well + wide) * 2 + 0.2, deep: (well + wide) * 2 + 0.2, high }),
     recipe: { stair: { part: roundStair } },
+  },
+  weepingFig: {
+    title: 'Weeping fig in a clay pot',
+    takesRoom: ({ high = 2.1 }) => ({ wide: 1.6, deep: 1.6, high: high + 0.6 }),
+    barsBy: ['pot.inside', 'trunk.body'],
+    usual: { high: 2.1, boughs: 17, bark: 0x705238, leaf: [0x617435, 0x526729, 0x788640] },
+    recipe: {
+      saucer: { part: vessel, outline: [[0.84, 0], [1, 1]], wide: 0.54, high: 0.065, thick: 0.014, color: 0x934c2b, wear: 0.06 }, // prettier-ignore
+      pot: {
+        part: vessel,
+        on: 'saucer.inside',
+        outline: POT,
+        wide: 0.56,
+        high: 0.44,
+        thick: 0.02,
+        full: 0.86,
+        color: 0xac6337,
+        drink: 0x36271c,
+        wear: 0.08,
+      },
+      trunk: { part: bole, on: 'pot.surface', thick: 0.052, bends: 0.1, lean: 0.045, clear: 0.06, reach: 0.58, sunk: 0.02, top: 'whole' },
+      limbs: { part: bough, on: 'trunk.boughs', thick: null, long: null, forks: 2, bends: 0.45, rise: 0.68 },
+      leaves: { part: leafClump, on: 'limbs.tips', wide: 0.37, high: 0.39, long: 0.096, full: 0.64, droops: 0.69 },
+      crown: { part: leafClump, on: 'trunk.top', wide: 0.45, high: 0.44, long: 0.1, full: 0.67 },
+    },
   },
   pottedPlant: {
     takesRoom: ({ wide = 0.5 }) => ({ wide: Math.max(1.3, wide), deep: Math.max(1.3, wide), high: 1.9 }), // its leaves arch out over the pot

@@ -172,7 +172,7 @@ export const BLUE_SPRUCE = Object.freeze({
     apart: 0.42,
     profile: [1, 0.98, 0.84, 0.64, 0.44, 0.24, 0.05],
   },
-  leaf: { ...SPRUCE.leaf, shade: 0.55, greens: [0x6d847f, 0x647c77, 0x778d89, 0x5c746e, 0x738a82] },
+  leaf: { ...SPRUCE.leaf, shade: 0.55, greens: [0x74857a, 0x6a7c70, 0x808f83, 0x61746a, 0x7a8b7e] },
 });
 /** A blue spruce's forms: the common one; young and close; tall and thinning with age. */
 export const BLUE_SPRUCE_FORMS = Object.freeze([
