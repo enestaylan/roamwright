@@ -53,7 +53,7 @@ import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { closedPlans } from './bodies.js';
-import { BUILDINGS, plans } from './buildings.js';
+import { BUILDINGS, laidPlans, plans } from './buildings.js';
 import { AROUND_TREES, BORDER, COUNTRY } from './around/hold.js';
 import { outlines } from './country.js';
 import { LABELS } from './data/groceries.js';
@@ -72,6 +72,7 @@ import { defineCityVehicles } from 'roamwright/geometry/vehicles/vehicle-kinds.j
 import { CABS, PICKUP } from './extras/pickup.js';
 import { roadSheet } from './outskirts.js';
 import { groups, places, views } from './place.js';
+import { buildSportsGround } from './dorms/sports-ground.js';
 import { plantCampus } from './planting.js';
 import { FLOCKS } from './life/birds.js';
 import { VOICE_LEVELS, campusLife } from './life/people.js';
@@ -86,7 +87,7 @@ import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } f
 defineCityVehicles(CABS);
 
 const OPEN_SKY = [1.18, 1.06, 0.93]; // what the light of the sky is multiplied by on walls and paving: no narrow street warms it
-const ground = campusGround(plans),
+const ground = campusGround(laidPlans),
   light = cityUniforms({ skylight: OPEN_SKY, fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
   life = campusLife(views[0].hour, ground.flights, () => standing.blocks, light);
 let standing = null, // what stands on that ground, once it is laid
@@ -115,7 +116,7 @@ const isTrodden = land => {
 };
 // a globe's light is a lantern's to the map of lights
 const lampOf = item => (item.kind === 'globe' ? { ...item, kind: 'lantern' } : item);
-const SLOPES = { x: -470, z: -960, width: 940, depth: 1430, step: 6 }; // the ground of the houses, whose height their lamps hang over
+const SLOPES = { x: -572, z: -960, width: 1042, depth: 1700, step: 6 }; // the ground of the houses, whose height their lamps hang over
 let begun = null, // the houses nobody walks into, in the workers' hands
   frame = () => {},
   clock = 0;
@@ -137,6 +138,8 @@ function build(world) {
     lampsOfLights = createSignalLamps({ items: junctions, signals: lights }),
     yards = new CityFaces(),
     fenced = buildYards(yards, land.groundAt),
+    sports = new CityFaces(),
+    playing = buildSportsGround(sports, land.groundAt),
     { furnished } = standing,
     fences = [PARK_WIRE, WORKS_WIRE].map(form => buildMeshFence(yards, { ...form, heightAt: land.groundAt })),
     quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
@@ -149,7 +152,8 @@ function build(world) {
     shut = standClosedHouses({ plans: closed, begun, kit, parent: group, spaces, reach: 100 });
   lampsOfLights.update(0);
   group.add(lampsOfLights.mesh, createWireMesh([...quarter.panels, ...fences.flatMap(fence => fence.panels)], { uniforms: kit.uniforms }));
-  group.add(cityMesh(faces, kit.outside), cityMesh(yards, kit.outside));
+  // Each ground has its own bounds so the distant courts can be culled independently.
+  for (const batch of [faces, yards, sports]) group.add(cityMesh(batch, kit.outside));
   for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt }))
     group.add(Object.assign(nearFarMesh(square, kit.outside), { name: 'furniture' }));
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
@@ -190,7 +194,15 @@ function build(world) {
   group.add(statue.group);
   addHouses(
     spaces,
-    [...solids, ...quarter.solids, ...fences.flatMap(fence => fence.solids), ...fenced.solids, ...statue.solids, ...standing.solids],
+    [
+      ...solids,
+      ...playing.solids,
+      ...quarter.solids,
+      ...fences.flatMap(fence => fence.solids),
+      ...fenced.solids,
+      ...statue.solids,
+      ...standing.solids,
+    ],
     { room: 0.2 },
   );
   const fronts = plans.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
@@ -199,7 +211,7 @@ function build(world) {
   // the campus lies on a hill: its lamps and its doors light the ground where it is
   laySlopingStreets(kit.uniforms, { heightAt: land.groundAt, ...SLOPES });
   lightStreets(kit.uniforms, {
-    items: [...lamps, ...furnished.map(lampOf)],
+    items: [...lamps, ...playing.lamps, ...furnished.map(lampOf)],
     houses: [],
     more: [...fronts, ...hung, ...quarter.glows],
     strength: 2.6,

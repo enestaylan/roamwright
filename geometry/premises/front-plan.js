@@ -53,6 +53,8 @@ export const crownOver = ({ words, own }) => own?.at(-1)?.crown ?? words?.crown;
  * @property {{ wide?: number, out?: number, colour?: number, surface?: string, wear?: number }} [surround] A raised frame all round its hole on the wall, 16 cm broad and 10 cm proud, in the colour of `frame` unless told.
  * @property {{ out?: number, high?: number, colour?: number }} [ledge] The slab of its sill, that throws the rain off the wall.
  * @property {number} [stain=0] How dark the rain has run down the wall under it, 0 to 1; no two alike.
+ * @property {{ at: number[], width?: number, sill?: number, head?: number, colour?: number }} [slits] Narrow blind strips of dark stone or glass in the wall beside it: `at`, the middle of each,
+ *   metres from the window's own, less than 0 to its left; `sill` and `head` over the floor, the window's own unless told. One that would run into a window, a door or a corner is left out.
  */
 
 /** What a front has that does not say. */

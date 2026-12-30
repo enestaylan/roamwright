@@ -79,10 +79,34 @@ export const SURFACE = Object.freeze({
   travertine: 32, // sawn slabs in courses, hardly a shade between them, the stone's level beds and pits in each; on a floor the same slabs, larger
   mottledTravertine: 36, // long slabs with dark, porous beds interleaved with tight, pale ones
   tactile: 33, // 30 cm paving with warning studs, or with seed many ribs running along the walk
-  seamed: 35, // sheet metal in long trays with standing seams between them, or boards with a groove: metres along run across them; its seed is a tray's breadth in centimetres, fifty where it is under ten
+  seamed: 37, // sheet metal in long trays with standing seams between them, or boards with a groove: metres along run across them; its seed is a tray's breadth in centimetres, fifty where it is under ten
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
+  slabPanels: 38, // thin slabs of stone or cast panels hung before a wall; its seed is the size of one (`slabSeed`)
 });
 
+const SLAB_UNIT = 0.3; // metres
+
+/**
+ * The seed that tells `SURFACE.slabPanels` how large its slabs are. Low broad ones lie in courses, each begun elsewhere; upright ones stand side by side, their heads at no one height;
+ * panels over two metres both ways stand in line.
+ *
+ * @param {number[]} size `[wide, high]`, metres, taken to the next 30 cm, 4.5 at the most.
+ * @returns {number} 17 to 255.
+ */
+export function slabSeed(size) {
+  const [wide, high] = size.map(metres => Math.max(1, Math.min(15, Math.round(metres / SLAB_UNIT))));
+  return wide * 16 + high;
+}
+
+/**
+ * The seed of a stuff told in words: of `slabPanels` it is the size of its slabs, which it must have, of tile the width of one tile, of anything else what it was given.
+ *
+ * @param {{ surface?: string, slab?: number[] | null, tile?: number }} stuff Its name in {@link SURFACE}, and `[wide, high]` of its slabs, 1.2 by 0.6 metres unless told, or the side of a tile in metres.
+ * @param {number} [seed=0] 0 to 255.
+ * @returns {number} 0 to 255.
+ */
+export const stuffSeed = ({ surface, slab, tile }, seed = 0) =>
+  surface === 'tile' ? tileSeed(tile) : surface === 'slabPanels' ? slabSeed(slab ?? [1.2, 0.6]) : seed;
 /** A solid corner carries its surface in six bits and its two worn sides (`wornSides`) in the remaining bits. */
 export const SURFACES = 64;
 

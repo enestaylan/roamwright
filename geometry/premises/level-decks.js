@@ -15,7 +15,7 @@
  * @need a porch on piers over a door, or a terrace that stands free of the ground
  * @module
  */
-import { SURFACE, tileSeed } from '../builder/city-surface.js';
+import { SURFACE, stuffSeed } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { cleanOutline, convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon } from '../../math/plane/polygon.js';
@@ -27,8 +27,8 @@ const LOOK = Object.freeze({ surface: 'concrete', colour: 0xb0aa9d, wear: 0.35 }
   PARAPET = Object.freeze({ high: 0.95, thick: 0.18 }),
   ROUND = 20; // sides of a round pier
 
-const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear, tile, seed = 17 }) =>
-  faces.use(SURFACE[surface], C(colour), wear, surface === 'tile' ? tileSeed(tile) : seed);
+const use = (faces, { surface = LOOK.surface, colour = LOOK.colour, wear = LOOK.wear, slab, tile, seed = 17 }) =>
+  faces.use(SURFACE[surface], C(colour), wear, stuffSeed({ surface, slab, tile }, seed));
 
 function pierOutline([x, z], { size: [wide, deep] = [0.5, 0.5], round = false }) {
   const corners = round

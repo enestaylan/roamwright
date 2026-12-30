@@ -1,11 +1,11 @@
-// Every car park of the campus has bays and cars in them, a quarter to a half: none is empty, none is full.
+// Every car park of the campus has bays and cars in them, a quarter to two fifths: none is empty, none is full.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { laidPlans } from '../examples/bilkent/buildings.js';
 import { WORKS_WIRE } from '../examples/bilkent/data/dry-ground.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { buildMeshFence } from '../geometry/towns/mesh-fence.js';
 import { rectangleCorners, rectanglesOverlap } from '../math/plane/rectangles.js';
-import { plans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { heldHeights } from '../geometry/ground/ground-heights.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -17,6 +17,9 @@ import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, polygonArea, stretchCrossing } from '../math/plane/polygon.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
+
+const ground = campusGround(laidPlans),
+  { heightAt, surfaceAt, worked } = layCountry(ground);
 
 test('no car park is without cars, and none is full', () => {
   const cars = carsInBays(BAYS, { heightAt: () => 0, seed: 5, taken: PARKED_SHARE }),
@@ -37,8 +40,7 @@ test('no car park is without cars, and none is full', () => {
 });
 
 test('the south-east kerb at Mescit follows the aisle across the last row of bays', () => {
-  const ground = campusGround(plans),
-    drawn = heldHeights(layCountry(ground).worked, ground.cell);
+  const drawn = heldHeights(worked, ground.cell);
   // A shallow hollow over many bays can pass the six-metre check at every point along the kerb.
   for (let x = 232.5; x <= 269.5; x += 0.5) {
     const rise = drawn(x, 309.8) - drawn(x, 301.6);
@@ -74,11 +76,23 @@ test('the bays below the ridge face both banks and leave the lanes and hatching 
   }
 });
 
+test('each dormitory car park has a quarter to two fifths of its bays taken on the slope', () => {
+  const parked = carsInBays(FREE_BAYS, { heightAt, seed: 5, taken: PARKED_SHARE }),
+    lots = Map.groupBy(FREE_BAYS, bay => bay.lot);
+  let count = 0;
+  for (const [lot, bays] of lots) {
+    if (!bays.some(({ x, z }) => x >= -340 && x <= 60 && z >= 396 && z <= 680)) continue;
+    const taken = bays.filter(({ x, z }) => parked.some(car => Math.hypot(x - car.x, z - car.z) < 0.6)).length;
+    assert.ok(taken >= bays.length / 4 && taken <= bays.length * 0.4, `car park ${lot}: ${taken} of ${bays.length}`);
+    count++;
+  }
+  assert.ok(count > 1);
+});
+
 test('the return lane on 1598 faces a raised island with two masts and clear turns', () => {
   const bays = FREE_BAYS.filter(({ lot }) => PARKING[lot] === LOWER_PARK),
     lot = readMapLine(LOWER_PARK),
     island = onRoads([]).find(area => area.surface === 'flags' && area.points?.every(point => insidePolygon(lot, ...point))),
-    { surfaceAt } = layCountry(campusGround(plans)),
     masts = furniture({ standing: [], crossings: [], isFree: () => true, surfaceAt }).filter(
       ({ kind, arms, x, z }) => kind === 'roadLamp' && arms === 2 && insidePolygon(lot, x, z),
     );
@@ -102,8 +116,7 @@ test('the return lane on 1598 faces a raised island with two masts and clear tur
 });
 
 test('the works car park has painted, occupied rows around the earth yard and a clear gate', () => {
-  const { heightAt, surfaceAt } = layCountry(campusGround(plans)),
-    bays = FREE_BAYS.filter(({ lot }) => PARKING[lot] === WORKS_PARK),
+  const bays = FREE_BAYS.filter(({ lot }) => PARKING[lot] === WORKS_PARK),
     cars = carsInBays(FREE_BAYS, { heightAt, seed: 5, taken: PARKED_SHARE }).filter(car =>
       bays.some(({ x, z }) => Math.hypot(car.x - x, car.z - z) < 0.6),
     ),
@@ -125,8 +138,7 @@ test('the works car park has painted, occupied rows around the earth yard and a 
 });
 
 test('the works car park has separate passages and the open leaves miss even empty bays', () => {
-  const { heightAt, surfaceAt } = layCountry(campusGround(plans)),
-    { solids } = buildMeshFence(new CityFaces(), { ...WORKS_WIRE, heightAt }),
+  const { solids } = buildMeshFence(new CityFaces(), { ...WORKS_WIRE, heightAt }),
     blocked = outline => solids.some(({ points }) => rectanglesOverlap(points, outline));
   for (const [z, width, surface] of [
     [253, 1.1, 'setts'],

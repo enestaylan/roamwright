@@ -14,7 +14,7 @@ import { doorsOut } from '../geometry/premises/doors-out.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { closedBody, closedPlans } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { DEAN_PARK, PARKING } from '../examples/bilkent/data/map.js';
 import { UPPER_COURT } from '../examples/bilkent/data/food-terrace.js';
@@ -30,7 +30,7 @@ import { BAYS } from '../examples/bilkent/roads.js';
 import { solidBox } from '../motion/solids/solid-field.js';
 import { createSight } from './seen-ground.js';
 
-const ground = campusGround(plans),
+const ground = campusGround(laidPlans),
   land = layCountry(ground),
   { kerbs, isOnRoad } = roadSheet(),
   told = ([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`;
@@ -346,15 +346,16 @@ test('wherever one stands and looks down on the campus, something is there', () 
       sight.add(land.buildTile(i), 'the ground');
   });
   const doors = [];
-  for (const plan of plans) {
+  for (const plan of laidPlans) {
     const building = readBuilding(plan),
+      isOpen = plans.includes(plan), // the walls of one that is shut stand among the closed ones
       [cos, sin] = [Math.cos(building.turn), Math.sin(building.turn)],
       { at, y } = building,
       toWorld = ([u, up, v]) => [at[0] + u * cos + v * sin, y + up, at[1] - u * sin + v * cos],
-      { faces, painted } = buildOutside(building),
+      { faces, painted } = isOpen ? buildOutside(building) : {},
       [stone, paint] = [new CityFaces(), new CityFaces()];
     layAround(building, plan.around ?? {}).build(stone, paint);
-    for (const part of [faces, painted, stone, paint]) sight.add(part.parts?.() ?? part, building.name, toWorld);
+    for (const part of [faces, painted, stone, paint].filter(Boolean)) sight.add(part.parts?.() ?? part, building.name, toWorld);
     for (const door of building.doors.filter(({ isOuter }) => isOuter)) {
       const [x, , z] = toWorld([door.x, 0, door.z]);
       doors.push({
