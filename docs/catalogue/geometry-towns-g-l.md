@@ -258,6 +258,20 @@ buildHouse(houses.site(houses.kitNew(), { seed: 3 }), HOUSES.gable.recipe, { w: 
 
 **In `HOUSES`:** `gable`, `hip`, `tower`, `round`, `roundCone`, `flat`, `dome`, `roundDome`, `courtyard`.
 
+## A lattice girder, a truss, a steel arch over a stage or a stand, a lattice mast, a beam for stage lamps
+
+`archLine` of `geometry/towns/lattice-truss.js` ([Parts](part.md)). A lattice of steel tubes along any line: two chords or three, laced to one another from bay to bay. Straight it is a beam that lamps hang from, bent an arch over a hall, upright a mast. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { archLine, layTruss } from 'roamwright/geometry/towns/lattice-truss.js';
+
+const faces = new CityFaces();
+layTruss(faces, { line: archLine({ from: [-20, 0, 0], to: [20, 0, 0], rise: 9 }), wide: 1.6, deep: 1.8, bay: 2 });
+```
+
+**Gives back:** `parts + 1` points. **Shown by:** [bilkent/odeon/roof.js](../../examples/bilkent/odeon/roof.js).
+
 ## A longhouse, a keep, a hut of reeds or a round house under turf
 
 `tellLandHouses` of `geometry/towns/land-houses.js` ([Wholes](whole.md)). Houses that belong to one kind of land: a longhouse, a keep, a hut of reeds, a round house under turf. The house kit does not know them by itself, so that a page which stands none does not load them: a world tells the ones it wants, and names them in a house's `form` from then on. What a spec says of such a house in words of its own (`keep`, `hangings`, `doorWidth`) its row hands to the parts. Worker-safe.

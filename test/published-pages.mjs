@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { chromium } from 'playwright';
+import fewCores from '../tools/few-cores.cjs';
 import { loadingBarHtml } from '../runtime/loading/loading-page.js';
 import { describeSite } from '../scripts/public-pages.mjs';
 import { stagePages } from '../scripts/stage-pages.mjs';
@@ -60,6 +61,7 @@ try {
         : ['--enable-unsafe-swiftshader']),
     ],
   });
+  fewCores.withFewCores(browser);
   const openPage = async context => {
     const page = await context.newPage();
     page.setDefaultTimeout(180000);

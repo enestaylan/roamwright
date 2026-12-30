@@ -21,6 +21,8 @@ import { isTennis } from './lojmans/courts.js';
 
 /** Houses, car parks and roads of the map that something else builds: the number of each. */
 export const MADE = new Set([...WAYS_HERE]);
+/** Those that stand by files of their own in place of their plain shape, their names and outlines on the map as before: the Odeon (`odeon/`). */
+export const RAISED = new Set([423422561]);
 
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
@@ -106,7 +108,7 @@ export const staffHouses = groundAt => {
 export const plainPlans = groundAt => {
   const known = readPackedLines(LOJMAN_GROUND, 1, 0.01),
     staffs = new Map(staffHouses(groundAt).map(({ row, place }, i) => [row, lojmanPlan(row, place, known[i].flat())]));
-  return PLAIN.map(row => {
+  return PLAIN.filter(({ way }) => !RAISED.has(way)).map(row => {
     if (staffs.has(row)) return staffs.get(row);
     const { way, name = '', storeys, kind, roof, points, isFar } = row,
       { colours, ...look } = LOOKS[kind],

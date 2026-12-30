@@ -19,6 +19,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import fewCores from '../tools/few-cores.cjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url)),
   words = process.argv.slice(2),
@@ -159,6 +160,7 @@ try {
     args: ['--mute-audio', '--enable-webgl', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist',
       ...(flags.frames === 'free' ? ['--disable-gpu-vsync', '--disable-frame-rate-limit', '--enable-precise-memory-info'] : [])], // prettier-ignore
   });
+  if (!flags.frames && !flags.holds && !flags.profile) fewCores.withFewCores(browser); // a look that times nothing
   const context = await browser.newContext({
       viewport: { width, height },
       ...(isPhone && { deviceScaleFactor: 2, isMobile: true, hasTouch: true }),
