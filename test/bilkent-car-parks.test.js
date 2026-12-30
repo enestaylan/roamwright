@@ -92,7 +92,7 @@ test('the works car park has painted, occupied rows around the earth yard and a 
     cars = carsInBays(FREE_BAYS, { heightAt, seed: 5, taken: PARKED_SHARE }).filter(car =>
       bays.some(({ x, z }) => Math.hypot(car.x - x, car.z - z) < 0.6),
     ),
-    stripes = onRoads([]).filter(({ surface, width, line }) => surface === 'marking' && width === 0.1 && line);
+    stripes = onRoads([]).filter(({ surface, width, line }) => surface === 'marking' && width === 0.12 && line);
   // Counting the whole lot hid an empty western apron behind the long row on 7. Cadde.
   for (const [x0, z0, x1, z1] of [
     [-283, 119, -243, 127],

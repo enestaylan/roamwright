@@ -92,7 +92,8 @@ function markingsOf(lot, isFree, aisles) {
         { line: readMapLine('-236,234 -235,275'), width: 6.5 },
       ],
       isFree: (x, z) => (x < -244 || z < 117 || (z > 126 && z < 220) || z > 228) && (z < 250 || z > 258) && isFree(x, z),
-      wear: 0.35,
+      paint: 0.12,
+      wear: 0.22,
     };
   // The cars face the bank and the paved strip respectively, both to the north-west.
   if (lot === LOWER_PARK)
