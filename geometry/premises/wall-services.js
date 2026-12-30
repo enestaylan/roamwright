@@ -49,9 +49,10 @@ function doorLamp(faces, u, v) {
 }
 
 function network(faces, u, v) {
+  // The case and its aerials stand proud of the raised stone at the foot of a wall.
   faces.use(SURFACE.paint, WHITE, 0.2);
-  faces.slab([u - 0.11, u + 0.11], [v - 0.11, v + 0.11], [BACK, 0.045], CLOSED);
-  for (const at of [-0.08, 0.08]) faces.bar([u + at, v + 0.1, 0.022], [u + at, v + 0.27, 0.022], 0.007);
+  faces.slab([u - 0.11, u + 0.11], [v - 0.11, v + 0.11], [BACK, 0.09], CLOSED);
+  for (const at of [-0.08, 0.08]) faces.bar([u + at, v + 0.1, 0.07], [u + at, v + 0.27, 0.07], 0.007);
 }
 
 function alarm(faces, u, v) {
@@ -73,7 +74,7 @@ function meters(faces, u, v) {
     faces.slab([left + 0.025, right - 0.025], [v + 0.025, v + high - 0.03], [0.17, 0.182], CLOSED); // its door
     faces.bar([right - 0.1, v - 0.4, 0.05], [right - 0.1, v, 0.05], 0.014);
     faces.use(SURFACE.paint, DARK, 0.1);
-    faces.slab([left + 0.09, right - 0.13], [v + high * 0.55, v + high * 0.76], [0.182, 0.186], CLOSED);
+    faces.slab([left + 0.09, right - 0.13], [v + high * 0.55, v + high * 0.76], [0.182, 0.196], CLOSED);
   }
 }
 

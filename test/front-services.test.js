@@ -100,3 +100,20 @@ test('on a flat roof stand the head of the stairs, lights and panels, apart from
     assert.ok(x > 0 && x < 40 && z > 0 && z < 14 && y > 10, `${x}, ${y}, ${z}`);
   }
 });
+
+test('the whole fitting clears a roof terrace, including its corners and the step before its door', () => {
+  const edge = 21.5,
+    house = plan(),
+    walls = new CityFaces(),
+    panes = new CityFaces();
+  house.storeys.at(-1).rooms = {
+    cut: 'x',
+    at: [edge],
+    parts: [{ name: 'terrace', sky: true, doors: ['hall'] }, { name: 'hall' }],
+  };
+  houseServices(readBuilding(house), { atDoors: false, networks: false, units: 0, hoods: 0, lights: 4, aerials: 4 }).build(walls, panes);
+  for (const faces of [walls, panes]) {
+    assert.ok(faces.faces > 0);
+    for (let at = 0; at < faces.faces * 12; at += 3) assert.ok(faces.position[at] > edge, `over the terrace at ${faces.position[at]}`);
+  }
+});

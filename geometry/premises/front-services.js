@@ -31,9 +31,9 @@ const BOX = { wide: 1.1, high: 0.56, under: 0.16 }, // metres: the room a coolin
   ASIDE = 0.75, // metres from a door's edge to the camera, the meters or the alarm
   NETWORK = { every: 24, up: 3.1 }, // metres of wall to one box, and how high it hangs
   KEPT = 0.9, // metres round what is told to stand or hang at a wall that nothing else hangs in
-  // what `buildRoofThing` makes, by the word that tells how many, and half the breadth of roof each takes
-  ON_ROOF = { stairs: ['stairHead', 2.4], lights: ['roofLight', 2.2], panels: ['sunPanels', 2.4], aerials: ['aerial', 0.8] },
-  LIFT_HOUSE = 3.1,
+  // The radius includes the farthest corner, in any quarter turn, and the step or canopy before a door.
+  ON_ROOF = { stairs: ['stairHead', 2.6], lights: ['roofLight', 3.2], panels: ['sunPanels', 2.6], aerials: ['aerial', 0.8] },
+  LIFT_HOUSE = 3.2,
   RENDER = C(0xc9c1b0),
   EDGE = 2.6, // metres from the edge of a roof to what stands on it
   APART = 1.7, // metres: half of what lies between two things on a roof
@@ -144,15 +144,20 @@ export function houseServices(building, told = {}, beside = []) {
     const standing = beside.filter(({ y = 0 }) => y > top - 1).flatMap(({ places = [] }) => places.map(([x, z]) => [x, z, APART])),
       line = storeys.at(-1).outline ?? outline,
       [low, high] = [Math.min, Math.max].map(most => [0, 1].map(axis => most(...line.map(point => point[axis])))),
-      taken = building.rooms.flatMap(({ rooflights = [], isSky, parts }) => (isSky || rooflights.length ? parts : [])),
-      isFree = (x, z) =>
-        insidePolygon(line, x, z) &&
-        nearestSide(line, [x, z]).off > EDGE &&
-        !taken.some(part => insidePolygon(part, x, z)) &&
-        !standing.some(([u, w, half]) => Math.hypot(u - x, w - z) < half + APART);
+      taken = storeys.at(-1).rooms.flatMap(({ rooflights = [], isSky, parts }) => (isSky || rooflights.length ? parts : [])),
+      isFree = (x, z, radius = APART) => {
+        // A terrace cuts another edge into the roof, with a parapet of its own.
+        const clearance = Math.max(EDGE, radius + 0.6);
+        return (
+          insidePolygon(line, x, z) &&
+          nearestSide(line, [x, z]).off > clearance &&
+          !taken.some(part => insidePolygon(part, x, z) || nearestSide(part, [x, z]).off < clearance) &&
+          !standing.some(([u, w, half]) => Math.hypot(u - x, w - z) < half + radius)
+        );
+      };
     // a lift's engine stands over its shaft, if that is far enough from the edge of the roof and from a light
     for (const { middle, last } of building.lifts) {
-      if (last < storeys.length - 1 || nearestSide(line, middle).off < LIFT_HOUSE || !isFree(...middle)) continue;
+      if (last < storeys.length - 1 || !isFree(...middle, LIFT_HOUSE)) continue;
       onRoof.push({ name: 'liftHouse', at: middle, turn: 0, size: 0.1 });
       standing.push([...middle, LIFT_HOUSE]);
     }
@@ -174,7 +179,7 @@ export function houseServices(building, told = {}, beside = []) {
       for (let i = 0; i < many; i++)
         for (let tries = 0; tries < TRIES; tries++) {
           const [x, z] = [0, 1].map(axis => low[axis] + pick() * (high[axis] - low[axis]));
-          if (nearestSide(line, [x, z]).off < half + 0.6 || !isFree(x, z)) continue;
+          if (!isFree(x, z, half)) continue;
           onRoof.push({ name, at: [x, z], turn: word === 'panels' ? 0 : Math.floor(pick() * 4), size: pick() });
           standing.push([x, z, half]);
           break;
