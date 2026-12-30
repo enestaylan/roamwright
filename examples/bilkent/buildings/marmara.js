@@ -4,16 +4,13 @@
  *
  * @module
  */
-import { southGallery, southHall, southStair } from '../marmara-south.js';
+import { BOARDS, GLASS_WALL, LEAF, southGallery, southHall, southStair } from '../marmara-south.js';
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 
 const TRAVERTINE = 0x958f79,
   PURPLE = { cloth: 0x4b2a63, figures: [], border: 0.02 },
   WALNUT = 0x80533a,
-  BEECH = 0xb98d5e,
-  STEEL = 0x8f969a,
-  LEAF = { color: 0x7e868a, panes: true },
-  GLASS_WALL = { wide: 5, high: 6.6, across: 4, up: [2.4, 2.1, 2.1], frame: STEEL, coat: 0x36464e, doors: [0.125, 0.375, 0.625, 0.875] };
+  BEECH = 0xb98d5e;
 
 /** The glass door from the lower hall to the terrace, in the plan's frame. */
 export const TERRACE_DOOR = [21.7, -13.9];
@@ -58,8 +55,7 @@ const UPPER_ROOM = [
   { thing: 'sortingBins', against: 'front', along: 0.9, off: 0.05 },
 ];
 
-const BOARDS = { surface: 'wood', colour: 0xdcae78 }, // over the upper room and both gates
-  STRIPES = { colour: 0x8b8984, wide: [0.9, 0.45], along: 'x' }, // two greys of stone
+const STRIPES = { colour: 0x8b8984, wide: [0.9, 0.45], along: 'x' }, // two greys of stone
   WORN = { dado: { high: 1.15, surface: 'wood', colour: 0xa9794c, wear: 0.5 } }, // where chairs and trolleys rub the walls
   TILED = { surface: 'tile', colour: 0xefe9da, wear: 0.3, dado: null },
   KITCHEN_FLOOR = { surface: 'tile', colour: 0xa9a499, wear: 0.6, stripes: null };
@@ -423,7 +419,7 @@ export default {
                 wall: TILED,
                 things: LINE_WALLS,
               },
-              southHall({ hung, glazed: GLASS_WALL, look: LEAF }),
+              southHall,
             ],
           },
           {
@@ -500,7 +496,7 @@ export default {
                 wall: TILED,
                 things: LINE_WALLS,
               },
-              southGallery(BOARDS),
+              southGallery,
             ],
           },
           {
