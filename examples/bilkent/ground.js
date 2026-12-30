@@ -272,7 +272,8 @@ export function campusGround(plans) {
     play = playYardLand({ ...PLAYGROUND, y: bareLand(56, -706) }),
     fixed = [
       { points: readMapLine(MARKET_PARK), y: roadHeights(marketRoad, 50), first: true, flat: 1.6, blend: 8, bank: 2 },
-      ...LEVELS.map(({ name, ...level }) => ({ blend: 3, ...level })),
+      // The triangles at the edge of a level court take their heights from grid points just outside it.
+      ...LEVELS.map(({ name, ...level }) => ({ blend: 3, flat: level.firm ? CELL : 0, ...level })),
       ...staffGrades(),
       ...greenLevels(),
       ...doors.flat().map(door => placeBefore(door)),
