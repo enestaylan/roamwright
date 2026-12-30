@@ -462,6 +462,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `numbersAsText` of `geometry/meshes/number-text.js`: [its smallest example](geometry-meshes.md#a-table-of-whole-numbers-small-enough-to-keep-in-a-script).
 
+## A table that every worker needs, worked out by one of them
+
+`keptOnce` of `runtime/workers/kept-once.js`: [its smallest example](runtime-workers.md#a-table-that-every-worker-needs-worked-out-by-one-of-them).
+
 ## A texture from a few lines of arithmetic
 
 `pixelTexture` of `rendering/gpu/textures.js`: [its smallest example](rendering-gpu.md#a-texture-from-a-few-lines-of-arithmetic).

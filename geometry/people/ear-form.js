@@ -8,6 +8,7 @@
  * @module
  */
 import { bell, clamp, lerp, sstep } from '../../math/numbers/scalar.js';
+import { keptOnce } from '../../runtime/workers/kept-once.js';
 
 // The outline, from the root of the rim up, over, down the back to the lobe and up its front edge.
 const OUTLINE = [
@@ -118,15 +119,14 @@ function relief(behind, above) {
   return height;
 }
 
-const shapes = new Map();
 /**
  * The ear's points: its face in rings from the bowl out to the rim, then the rim's back and the shell to the head. `e`, `f` and
  * `h` of each (its plane, and how far out of it), and three points a triangle, wound to face out on the left side of a head.
  * @param {number} [coarse=1]
  * @returns {{ at: Float64Array, index: Uint32Array, back: number }} `back`: the first point that is behind the rim.
  */
-function earForm(coarse = 1) {
-  if (shapes.has(coarse)) return shapes.get(coarse);
+const earForm = (coarse = 1) => keptOnce(`ear ${coarse}`, () => earMade(coarse));
+function earMade(coarse) {
   const rays = Math.max(12, Math.round(RAYS / coarse)),
     rings = Math.max(4, Math.round(RINGS / coarse)),
     at = [],
@@ -173,9 +173,7 @@ function earForm(coarse = 1) {
     index.push(0, row(1) + i, row(1) + j);
     for (let r = 1; r < rows; r++) index.push(row(r) + i, row(r + 1) + j, row(r) + j, row(r) + i, row(r + 1) + i, row(r + 1) + j);
   }
-  const shape = { at: Float64Array.from(at), index: Uint32Array.from(index), back };
-  shapes.set(coarse, shape);
-  return shape;
+  return { at: Float64Array.from(at), index: Uint32Array.from(index), back };
 }
 
 // A pointed ear: from which height of its rim to which it is drawn up, how far behind its front that is strongest and how broad it is there,
