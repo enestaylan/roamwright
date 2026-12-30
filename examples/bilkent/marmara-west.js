@@ -42,16 +42,25 @@ export const southDoor = { ...entrance, name: 'main', at: [1.8, 0] };
 /** The four pairs above the steps from the square. */
 export const northDoor = { ...entrance, name: 'north', at: [3.5, -43.15] };
 
-const slate = { y: 0.035, thick: 0.15, surface: 'flags', colour: 0x716d68, wear: 0.45 };
+const slate = { y: 0.035, thick: 0.15, surface: 'flags', colour: 0x474c53, wear: 0.45 };
 /** Slate laid over the exposed cellar top, the full width of the steps at the north. */
 export const landings = [
   { ...slate, outline: [SOUTH, southBack, POINT] },
   { ...slate, outline: [[0.52, -39.64], [0.63, -39.64], nearSteps, northBack, farBack, pastSteps, NORTH, [0.07, -46.62]] }, // prettier-ignore
 ];
 
+/** Pipes beside the ATM and between the window groups, from the flags up to the straight eave. */
+export const westPipes = {
+  thing: 'drainpipe',
+  spills: false,
+  high: 8.03,
+  color: 0x3c4041,
+  places: [-3.17, -13.24, -24.95, -39.73].map(z => [(z + 2.85) * -0.0662 - 1.8, z, -Math.PI / 2 - 0.066]),
+};
+
 const SLOT = { group: 1, width: 0.45, sill: 1.5, head: 3.25, panes: [1, 1] };
 
-/** Windows in groups from the north reveal. The deep returns are solid and the doors carry their own glazing. */
+/** Windows in groups from the north reveal. The doors carry their own glazing. */
 export const westFronts = [
   ...[[1.8, 0], [0, -2.85], [1.9, -40.15], [3.5, -43], [2, -46.15]].map(near => ({ near, windows: null })), // prettier-ignore
   { near: [1.3, -51], storeys: [1], windows: { ...SLOT, at: [3.1, 8.5], sill: 0.75, head: 3.25 } },

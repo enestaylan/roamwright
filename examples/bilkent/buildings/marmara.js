@@ -4,11 +4,11 @@
  *
  * @module
  */
-import { hallOutline, landings, northDoor, perimeter, westFronts } from '../marmara-west.js';
+import { hallOutline, landings, northDoor, perimeter, westFronts, westPipes } from '../marmara-west.js';
 import { BOARDS, LEAF, southGallery, southHall, southStair } from '../marmara-south.js';
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 
-const TRAVERTINE = 0x958f79,
+const TRAVERTINE = 0x97958a,
   PURPLE = { cloth: 0x4b2a63, figures: [], border: 0.02 },
   WALNUT = 0x80533a,
   BEECH = 0xb98d5e;
@@ -574,6 +574,7 @@ export default {
     ...{ kind: 'folded', ridge: [[10.4, -61], [10.4, 15]], slope: 0.055, thick: 0.34 }, // prettier-ignore
     eaveOutline: perimeter,
     eave: [0.9, 1.5, 1.5, 2.1, 1.4, 0.9, 1.2], // from the north end round by the west; its corner stands far out over the main door
+    under: { colour: 0x464844 },
     wall: { surface: 'stone', colour: TRAVERTINE },
     openings: LIGHTS.at.map(z => [LIGHTS.x, z, LIGHTS.wide + 0.6, LIGHTS.long + 0.6]),
     dormers: [[7.8, -44.9], [7.2, -35.1], [7.3, -2.8], [15.8, 11]].map(at => ({ at, wide: 4.2, deep: 1.9, high: 1.05, turn: 0.12 })), // prettier-ignore
@@ -646,7 +647,7 @@ const tea = { thing: 'teaGlass', y: 0.76, places: TABLES_THERE.filter((_, i) => 
 /** What stands before its doors, for the land and the place; the plan has nothing of it. */
 export const around = {
   things: [
-    ...[troughs, cashpoint, ...TERRACE_TABLES.flat(), napkins, tea],
+    ...[troughs, cashpoint, westPipes, ...TERRACE_TABLES.flat(), napkins, tea],
     { thing: 'planter', box: { wide: 2.1, deep: 0.8, high: 0.5, rim: 0.05, color: 0x8f8d88 }, plant: { high: 1.1, wide: 0.9 }, places: [-23.4, -20.9, -18.4].map(z => [22.7, z, Math.PI / 2]) }, // prettier-ignore
     // purple banners on the upper wall, and two flags on bowed rods by the doors
     { thing: 'wallBanner', y: 5.1, wide: 0.9, long: 2.8, cloth: PURPLE, places: [[-1.45, -8.4, -Math.PI / 2 - 0.066]] },
@@ -698,7 +699,20 @@ export const around = {
     },
   ],
   parasols: [{ places: PARASOLS, y: 0, reach: 2.1, sides: 4, height: 2.35, rise: 0.5, hem: 0.2, colours: [0xe6dfca], hemColour: 0xe2dac4, pole: 'metal' }], // prettier-ignore
-  services: { pipes: 11, boxes: 0, units: 0, hoods: 0, lights: 0, stairs: 0, seed: 59, colour: 0x4a5054 },
+  services: {
+    bare: [
+      [-0.4, -24],
+      [0, 0],
+    ],
+    pipes: 11,
+    boxes: 0,
+    units: 0,
+    hoods: 0,
+    lights: 0,
+    stairs: 0,
+    seed: 59,
+    colour: 0x4a5054,
+  },
   // the last one climbs the bank from the slate to the campus's footpath
   flights: [
     {
