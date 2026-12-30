@@ -14,7 +14,7 @@ import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
 import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
-import { insetPolygon, insidePolygon, polygonCentre } from 'roamwright/math/plane/polygon.js';
+import { insetPolygon, insidePolygon, polygonArea, polygonCentre } from 'roamwright/math/plane/polygon.js';
 import { playYardLand } from 'roamwright/geometry/towns/play-yard.js';
 import { turnedAbout } from 'roamwright/math/plane/turned.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -270,10 +270,16 @@ export function campusGround(plans) {
     slope = slopeGround(bareLand),
     school = schoolGround(bareLand),
     play = playYardLand({ ...PLAYGROUND, y: bareLand(56, -706) }),
+    // The triangles along a court take heights from the next grid points outside. Hold those too, ahead of estimated landings.
+    terraces = LEVELS.filter(level => level.firm).map(({ points, y }) => ({
+      points: insetPolygon(polygonArea(points) < 0 ? points.toReversed() : points, -CELL),
+      y,
+      firm: true,
+      blend: 3,
+    })),
     fixed = [
       { points: readMapLine(MARKET_PARK), y: roadHeights(marketRoad, 50), first: true, flat: 1.6, blend: 8, bank: 2 },
-      // The triangles at the edge of a level court take their heights from grid points just outside it.
-      ...LEVELS.map(({ name, ...level }) => ({ blend: 3, flat: level.firm ? CELL : 0, ...level })),
+      ...LEVELS.filter(level => !level.firm).map(({ name, ...level }) => ({ blend: 3, ...level })),
       ...staffGrades(),
       ...greenLevels(),
       ...doors.flat().map(door => placeBefore(door)),
@@ -289,10 +295,11 @@ export function campusGround(plans) {
     ],
     grades = [
       ...around,
+      ...terraces,
       steppedPaving({
         points: PRECINCT,
         first: [-160, -110],
-        heightAt: workedHeights({ heightAt: bareLand, grades: [...around, ...fixed], cell: CELL }),
+        heightAt: workedHeights({ heightAt: bareLand, grades: [...around, ...terraces, ...fixed], cell: CELL }),
         flights,
         doors: doors.flat(),
         edges: rounds.flatMap(({ brinks, grades }) => [...brinks, ...grades.flatMap(({ points, y }) => points.map(([x, z]) => [x, z, y]))]),
@@ -352,7 +359,8 @@ export function campusGround(plans) {
     // Both grids take the same strips across the north edge, including any stripe that straddles it.
     onCampus = ({ line, points = line, width = 0 }) => points.some(([x, z]) => z >= LAND.z0 - width / 2 && x < LAND.x1 + width / 2),
     pastCampus = ({ line, points = line, width = 0 }) => points.some(([x, z]) => z <= LAND.z0 + width / 2 || x >= LAND.x1 - width / 2),
-    isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
+    // Where a landing straddles the edge of the square, lay it over the paving on both sides.
+    isInSquare = ({ points }) => points.some(point => insidePolygon(PRECINCT, ...point));
   return {
     ...{ rect: LAND, cell: CELL, tile: TILE, heightAt: bareLand },
     base: { surface: 'grass', colour: 0x666a4b, wear: 0.5, seed: 4, covered: true },
