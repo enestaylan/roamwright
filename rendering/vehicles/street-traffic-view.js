@@ -8,6 +8,7 @@
  *   fleet = createVehicleFleet({ group: scene, uniforms: cityGlassUniforms(cityUniforms(), null) }),
  *   view = createStreetTrafficView({ fleet, traffic, standing: standingCars(plan, { heightAt, seed: 7 }), heightAt });
  * const parked = carsInBays([{ x: 2, z: 3, yaw: 0, lot: 1 }], { heightAt, taken: [0.25, 0.5] });
+ * const cab = carsInBays([{ x: 4, z: 8, yaw: 0, directed: true, vehicle: 'taxi', crew: 1 }], { heightAt, taken: 1 });
  * view.update(camera, seconds, false); // each frame, after the traffic's own
  * ```
  *
@@ -63,9 +64,10 @@ const crewOf = ({ crowd, seats }, chance) =>
   crowd ? Math.round(seats.length * (0.14 + 0.36 * chance)) : Math.min(seats.length || 1, chance < 0.62 ? 1 : chance < 0.86 ? 2 : 3);
 
 // A car somebody left: its kind and its look by four draws of 0 to 1.
-function leftCar(parked, { which, shade, own, turned }, list) {
-  const { name } = pickOf(parked, ({ often }) => often, which),
+function leftCar(parked, { which, shade, own, turned, vehicle, crew = 0 }, list) {
+  const name = vehicle ?? pickOf(parked, ({ often }) => often, which).name,
     look = lookOf(vehicleKind(name, list), shade, own);
+  look.crew = crew;
   // some were left with their wheels turned
   look.steer = turned < 0.3 ? (turned / 0.3 - 0.5) * 0.9 : 0;
   look.roll = own * 6;
@@ -139,7 +141,8 @@ function openBays(bays, heightAt, steepest) {
 /**
  * Decides which cars stand in a car park, or in any row of bays. Their pitch and bank follow the ground under the tyres.
  *
- * @param {{ x: number, z: number, yaw: number, directed?: boolean, lot?: number | string }[]} bays The middle of each and the turn of a car that drove into it (`carPark`, geometry/ground/car-park.js).
+ * @param {{ x: number, z: number, yaw: number, directed?: boolean, lot?: number | string, vehicle?: string, crew?: number }[]} bays The middle of each and the turn of a car that drove into it (`carPark`, geometry/ground/car-park.js).
+ *   A bay may name its vehicle kind and how many sit in it, starting with the driver. Otherwise a car is drawn from those that park and stands empty.
  * @param {object} options
  * @param {(x: number, z: number) => number} options.heightAt The ground's height, metres.
  * @param {number} [options.seed=0] The same seed fills the same bays.
@@ -164,7 +167,7 @@ export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.1
     const nose = [Math.sin(bay.yaw), Math.cos(bay.yaw)],
       [on, aside] = [(slip - 0.5) * 0.7, (skew - 0.5) * 0.24],
       [x, z] = [bay.x + nose[0] * on - nose[1] * aside, bay.z + nose[1] * on + nose[0] * aside];
-    const car = leftCar(parked, { which, shade, own, turned }, list),
+    const car = leftCar(parked, { which, shade, own, turned, vehicle: bay.vehicle, crew: bay.crew }, list),
       yaw = bay.yaw + (!bay.directed && way < backed ? Math.PI : 0) + (skew + turned - 1) * 0.05;
     if (!footprints.has(car.name)) footprints.set(car.name, tyresOf(shapeOf(car.name, { list })));
     return [{ ...car, x, z, yaw, ...parkedGrade(heightAt, x, z, yaw, footprints.get(car.name)) }];
