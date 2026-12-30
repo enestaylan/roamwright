@@ -4,7 +4,7 @@
  *
  * @module
  */
-import { GATHERING_USES } from 'roamwright/geometry/rooms/gathering-uses.js';
+import { ROOM_USES } from 'roamwright/geometry/rooms/room-uses.js';
 import { MALL_USES, stockedWith } from 'roamwright/geometry/rooms/mall-uses.js';
 import { WARES } from './goods.js';
 
@@ -103,7 +103,7 @@ const windowTables = (use, ranks) =>
         ]
       : [row],
   );
-const coffee = windowTables(GATHERING_USES.cafe, 2),
+const coffee = windowTables(ROOM_USES.cafe, 2),
   kitchen = windowTables(MALL_USES.eatingPlace, 3);
 
 /** By the second walk, whose southern rooms look out on the court: the first beside the travelators, the last at the coloured gable. */

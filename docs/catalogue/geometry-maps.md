@@ -132,7 +132,7 @@ const { data, unread } = readMapFeatures({ features: [{ geometry: street, proper
 const river = readMapLine('0,0 30,12 80,20'); // a line written short, for a smaller file
 ```
 
-**Gives back:** The points. **Shown by:** [bilkent/around/boulevard.js](../../examples/bilkent/around/boulevard.js), [bilkent/around/dogramaci.js](../../examples/bilkent/around/dogramaci.js).
+**Gives back:** The points. **Shown by:** [bilkent/ankuva/park.js](../../examples/bilkent/ankuva/park.js), [bilkent/around/boulevard.js](../../examples/bilkent/around/boulevard.js).
 
 ## Terraces, banks and cuttings that a coarse height file has smoothed away
 
