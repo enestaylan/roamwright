@@ -141,12 +141,12 @@ function build(world) {
   addHouses(spaces, plantOut(garden.plant, coffeeGrounds.greens, { ground: land.groundAt }), { room: 0.2 });
   garden.stand();
   const closed = closedPlans(Object.keys(BUILDINGS)),
-    shut = standClosedHouses({ plans: closed, begun, kit, parent: group, spaces, reach: 100, comers: world.comers });
+    shut = standClosedHouses({ plans: closed, begun, kit, parent: group, spaces, reach: 100 });
   lampsOfLights.update(0);
   group.add(lampsOfLights.mesh);
   group.add(cityMesh(faces, kit.outside), cityMesh(yards, kit.outside));
-  for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt, isLater: true }))
-    group.add(Object.assign(nearFarMesh(square, kit.outside, { comers: world.comers }), { name: 'furniture' }));
+  for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt }))
+    group.add(Object.assign(nearFarMesh(square, kit.outside), { name: 'furniture' }));
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   const byLamps = material => putUnderLamps(material, kit.uniforms);
   for (const strewn of [strewnThere(), greenStrewn()])

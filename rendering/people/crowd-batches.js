@@ -91,7 +91,7 @@ const ownWays = (look, { figures: [near], stands }, breadth) => ({
  * Creates a page-scoped instanced crowd batch manager holding cached crowd materials, pose texture, baked distant walks, lazily raised near
  * look batches, and worker look orders.
  * @param {object} config
- * @param {boolean} [config.releaseWalkPixels=false] - Drop baked gait pixels on upload when the renderer recreates on context loss.
+ * @param {boolean} [config.releaseWalkPixels=true] - Whether the page lets go of the baked walks once the card has them; not for a world that goes on after a lost context without being raised anew.
  * @param {THREE.Object3D} config.scene Scene receiving instanced crowd meshes.
  * @param {() => THREE.Material} [config.createColourMaterial] Factory returning a fresh base colour material.
  * @param {(() => THREE.Material)|null} [config.createFarMaterial=null] Optional lighter material factory for far walk batches.
@@ -128,7 +128,7 @@ const ownWays = (look, { figures: [near], stands }, breadth) => ({
  */
 export function createCrowdBatches({
   scene,
-  releaseWalkPixels = false,
+  releaseWalkPixels = true,
   createColourMaterial = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
   createFarMaterial = null,
   buildFigure,

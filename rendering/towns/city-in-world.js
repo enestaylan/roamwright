@@ -21,7 +21,7 @@
  * @module
  */
 import { CityFaces } from '../../geometry/builder/city-surface.js';
-import { orderCityHouses, orderStreetThings } from '../../geometry/towns/city-house-jobs.js';
+import { orderCityHouses } from '../../geometry/towns/city-house-jobs.js';
 import { quarterBounds } from '../../geometry/towns/city-skyline.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { createPieceBatch } from '../batches/piece-batch.js';
@@ -103,7 +103,7 @@ export function standCityQuarter({
   }).catch(() => {}); // (the picture makes them itself, then)
   const view = createCityQuarterView({
       ...{ camera, group, quarter, uniforms, glassUniforms, beyond, walls, windows, shops },
-      ...(workers && { makeHouse: orderCityHouses(workers), makeThings: orderStreetThings(workers), comers: world.comers }),
+      ...(workers && { makeHouse: orderCityHouses(workers) }),
       Batch: createPieceBatch({ renderer, camera }),
     }),
     trees = fittings.trees?.length ? createStreetTrees({ trees: fittings.trees, group, uniforms, seed }) : null,
