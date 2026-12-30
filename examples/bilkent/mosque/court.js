@@ -49,19 +49,20 @@ export const reliefs = [
     gap: 0.38,
     of: 'glow',
     stroke: 0.19,
-    color: 0xffefc6,
+    color: 0xfff6e6,
     y: RISE + 5.35,
     places: [[0, FACE, Math.PI]],
   },
   {
-    thing: 'noticeBoard',
+    thing: 'shopSign',
     wide: 4.62,
     high: 1,
-    rim: 0.058,
-    full: 0,
-    of: 'stone',
-    frame: 0xf6f7f9,
-    surface: 0xfaf8f6,
+    deep: 0.03,
+    lines: [],
+    of: 'glow',
+    frame: 0.058,
+    frameColor: 0xc0bfbc,
+    color: 0xe5e2d8,
     y: RISE + 3.92,
     places: [[0, FACE, Math.PI]],
   },
@@ -75,7 +76,7 @@ export const reliefs = [
     broad: 0.014,
     wood: GOLD,
     y: RISE + 4,
-    places: [[0, FACE - 0.047, Math.PI]],
+    places: [[0, FACE - 0.042, Math.PI]],
   },
   {
     thing: 'starRoundel',
@@ -97,11 +98,11 @@ const GRANITE = { surface: 'granite', colour: 0x514d49, wear: 0.15 };
 /** The pebble courses lead to the door. Lay the drains last so they cut across the bands. */
 export const courtFloor = {
   surface: 'flags',
-  colour: 0xfffef6,
+  colour: 0xfffaed,
   wear: 0.16,
   seed: 2,
   inlays: [
-    ...[-7.5, -6.3, -4.5, -2.7, -0.9, 0.9, 2.7, 4.5, 6.3, 7.5].map(x => ({ line: [[x, COURT.north], [x, COURT.south]], wide: 0.155, surface: 'gravel', colour: 0xfdf4e3, wear: 0.07 })), // prettier-ignore
+    ...[-7.5, -6.3, -4.5, -2.7, -0.9, 0.9, 2.7, 4.5, 6.3, 7.5].map(x => ({ line: [[x, COURT.north], [x, COURT.south]], wide: 0.155, surface: 'gravel', colour: 0xffffff, wear: 0.07 })), // prettier-ignore
     ...[-1, 1].flatMap(side =>
       [-1, 1].map(end => ({
         line: [[side * 6.55, -38.6 + end * 5.45], [side * 10.5, -38.6 + end * 1.5]], // prettier-ignore
