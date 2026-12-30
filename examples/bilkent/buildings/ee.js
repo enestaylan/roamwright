@@ -637,8 +637,8 @@ export default {
                     wide: 1.56,
                     deep: 1.36,
                     thick: 0.003,
-                    cloth: 0x5c3031,
-                    rib: 0x6b393a,
+                    cloth: 0x43221a,
+                    rib: 0x522922,
                     places: [[4.56, -11.19, Math.PI / 2]],
                   },
                   {
@@ -649,7 +649,7 @@ export default {
                     leaf: [0x526121, 0x3f501e, 0x7c8a2f],
                     places: [[4.85, -8.64]],
                   },
-                  { thing: 'wheeledBin', color: 0x103126, places: [[6.21, -9.54, 1.47]] },
+                  { thing: 'wheeledBin', color: 0x061f17, places: [[6.21, -9.54, 1.47]] },
                   {
                     thing: 'rubberPlant',
                     pot: { wide: 0.5, color: 0x8c4727 },

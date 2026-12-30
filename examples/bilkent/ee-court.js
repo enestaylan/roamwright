@@ -109,7 +109,7 @@ export const COURT = [
     wide: 0.26,
     bars: false,
     pot: { high: 0.28, color: 0x483d35 },
-    plant: { high: 0.8, wide: 0.68, stalk: 0.15, broad: 0.09, trunk: 0.4, leaf: [0x234032, 0x365545, 0x254537] },
+    plant: { high: 0.8, wide: 0.68, stalk: 0.15, broad: 0.09, trunk: 0.4, leaf: [0x26341a, 0x394826, 0x293920] },
     places: BOXES.map(z => [29.2, z]),
   },
   {
@@ -117,7 +117,7 @@ export const COURT = [
     wide: 0.24,
     bars: false,
     pot: { high: 0.28, color: 0x483d35 },
-    plant: { high: 0.39, wide: 0.49, bows: 0.84, broad: 0.08, leaf: [0x36564a, 0x486956, 0x456859] },
+    plant: { high: 0.39, wide: 0.49, bows: 0.84, broad: 0.08, leaf: [0x384825, 0x495c32, 0x455b34] },
     places: BOXES.flatMap(z => [
       [29.19, z - 0.48],
       [29.22, z + 0.48],
