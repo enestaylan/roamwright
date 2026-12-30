@@ -133,7 +133,7 @@ export function createQuarterStream({
     constructor(town, parent, options = {}) {
       if (pooled()) pool.ready(job); // the workers fetch the house kit while the land is built, before the first block is asked of them
       this.town = town;
-      this.quadFaces = !!options.quadFaces;
+      this.quadFaces = options.quadFaces !== false;
       this.group = new THREE.Group();
       parent.add(this.group);
       this._materialOf = options.materialOf || null;

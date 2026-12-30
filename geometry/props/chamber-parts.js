@@ -22,7 +22,8 @@ import { definePart } from '../builder/assemble.js';
 import { box, C, TRS } from '../builder/primitives.js';
 import { joinersBench, standAt, within } from './craft.js';
 import { WOODEN } from './plank-top.js';
-import { sidesFor, turned } from './turned.js';
+import { turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const BRASS = 0x9b7a3c;
 

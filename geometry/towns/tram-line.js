@@ -118,8 +118,8 @@ function spanWire(faces, from, to) {
   faces.use(SURFACE.metal, IRON, 0.35);
   for (const u of [0, long]) {
     const foot = u ? to[1] - from[1] : 0;
-    faces.drum([u, foot, 0], 0.7, [0.13, 0.12], 8, false);
-    faces.drum([u, foot + 0.7, 0], wire + 0.35, [0.09, 0.07], 8);
+    faces.drum([u, foot, 0], 0.7, [0.13, 0.12], { sides: 8, capped: false });
+    faces.drum([u, foot + 0.7, 0], wire + 0.35, [0.09, 0.07], { sides: 8 });
     faces.slab([u - 0.16, u + 0.16], [foot, foot + 0.04], [-0.16, 0.16], SIDE.all - SIDE.bottom);
   }
   faces.use(SURFACE.metal, GROOVE, 0.3);

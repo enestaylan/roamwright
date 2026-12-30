@@ -49,7 +49,7 @@ test('its sides and its back stand along its edge; without sides only the back i
 
 test('panes, walls and nothing at its sides are three things to look at', () => {
   const counts = ['glass', 'wall', 'none'].map(sides => {
-    const [walls, glass] = [new CityFaces(), new CityFaces()];
+    const [walls, glass] = [new CityFaces(), new CityFaces({ panes: true })];
     stepStand({ ...glow, sides }).build(walls, glass);
     return [walls.faces, glass.faces];
   });
@@ -61,7 +61,7 @@ test('panes, walls and nothing at its sides are three things to look at', () => 
 test('a strip along every step tells steps of one colour apart', () => {
   const count = strip => {
     const walls = new CityFaces();
-    stepStand({ ...glow, sides: 'none', strip }).build(walls, new CityFaces());
+    stepStand({ ...glow, sides: 'none', strip }).build(walls, new CityFaces({ panes: true }));
     return walls.faces;
   };
   assert.equal(count({}) - count(null), glow.steps * 3);

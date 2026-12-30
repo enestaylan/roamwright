@@ -11,18 +11,19 @@
  * @module
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
-import { atDoor, lounge, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { lounge, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
+import { entrances } from '../faculty-entrances.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { TRADE } from '../notices.js';
 
-const ROUGHCAST = 0xa39b90,
-  PALE = 0xc9c9c4,
+const ROUGHCAST = 0xaea9aa,
+  PALE = 0xd0d4d6,
   TRAVERTINE = 0xcdbfa4,
   TILES = 0xb0573a,
   BLUE = 0x8fb6c9,
-  DARK = 0x232527,
+  DARK = 0x181d1a,
   OAK = 0x9a6b3c,
   BRICK_RED = 0xa8443a,
   LEATHER = 0x3a3634,
@@ -360,7 +361,7 @@ const FIRST = {
     doors: [{ to: 'corridorMA', at: [58.7, 45.2], wide: 1.6, high: 2.3, leaves: 2, look: { panes: true, color: DARK } }],
   },
   hallMA: {
-    doors: [{ at: [82.7, 43.1], wide: 1.8, high: 2.4, leaves: 2, name: 'east main', glazed: { wide: 5, high: 3.3, across: 5, up: [2.4, 0.9], frame: DARK } }], // prettier-ignore
+    doors: [{ at: [82.7, 43.1], wide: 1.8, high: 2.4, leaves: 2, name: 'east main', glazed: { wide: 3.6, high: 2.4, across: [0.9, 1.8, 0.9], up: 1, frame: 0x212226 } }], // prettier-ignore
     things: [
       { thing: 'doormat', wide: 2.4, deep: 1.4, places: [[81.5, 43.1, QUARTER]] },
       standing(TRADE, [83.6, 39.2, Math.PI]),
@@ -415,6 +416,11 @@ export default {
     { near: [0.5, -43], windows: null }, // against T
     { near: [3, -48.6], windows: null },
     { near: [12, 35.2], storeys: [0], windows: null }, // under the ground
+    { near: [0.6, -34.9], storeys: [0], windows: null },
+    { near: [34, -22.7], storeys: [0], windows: null },
+    { near: [31, -21.2], windows: null },
+    { near: [22.1, 53], storeys: [1], windows: null },
+    { near: [25.2, 55], windows: null },
     // the land rises along the lowest storey: its windows are strips under the ceiling
     ...[
       [-1, 0],
@@ -433,7 +439,6 @@ export default {
       [18.6, 24.4],
       [20.7, 27.7],
       [23.1, 32],
-      [34, -22.7],
       [38, -25],
       [42.4, -27.1],
       [44.7, -24.5],
@@ -447,7 +452,7 @@ export default {
       ...{ near, storeys: [0] },
       windows: { band: true, every: 1.5, sill: 2.6, head: 3.4, panes: [1, 1], bar: 0.07, frame: DARK, under: null },
     })),
-    // MA: travertine and glass, with blades against the sun
+    // MA: recessed strips of glass in the roughcast
     ...[
       [82.7, 43],
       [80, 46],
@@ -468,7 +473,7 @@ export default {
     ].map(near => ({
       // prettier-ignore
       near,
-      wall: { surface: 'stone', colour: TRAVERTINE, wear: 0.2 },
+      wall: { surface: 'render', colour: 0x9e968d, wear: 0.2 },
       windows: {
         band: true,
         every: 1.4,
@@ -476,8 +481,7 @@ export default {
         head: 2.8,
         panes: [1, 2],
         bar: 0.06,
-        frame: 0x6f7477,
-        hood: { out: 0.6, high: 0.06, colour: 0x9a9d9f },
+        frame: 0x212226,
         under: null,
       },
     })),
@@ -622,7 +626,14 @@ export default {
           foyer: {
             doors: [
               open('corridorH'),
-              { at: [0.6, -34.9], wide: 1.8, high: 2.4, leaves: 2, name: 'court', look: { panes: true, color: DARK, of: 'iron' } },
+              {
+                at: [0.6, -34.9],
+                wide: 1.8,
+                high: 2.4,
+                leaves: 2,
+                name: 'court',
+                glazed: { wide: 5.4, high: 2.9, across: [0.9, 0.9, 1.8, 0.9, 0.9], up: [2.4, 0.5], frame: DARK },
+              },
             ],
           },
           link: { name: 'link', ...MARBLED, sides: { foyer: 'open' }, doors: [{ at: [0.5, -43], wide: 3.2, high: 2.8, kind: 'open', name: 'from T' }], things: [picture([6.97, -41, -QUARTER], [6.97, -43.4, -QUARTER])] }, // prettier-ignore
@@ -635,7 +646,14 @@ export default {
             ...{ name: 'lobbyH', ...OAKEN },
             doors: [
               open('corridorH', { at: [34.2, -33.8] }),
-              { at: [34.2, -22.7], wide: 1.6, high: 2.3, leaves: 2, name: 'lane main', look: { panes: true, color: DARK, of: 'iron' } },
+              {
+                at: [34.2, -22.7],
+                wide: 1.6,
+                high: 2.3,
+                leaves: 2,
+                name: 'lane main',
+                glazed: { wide: 3.2, high: 2.42, across: [0.8, 1.6, 0.8], up: [2.3, 0.12], frame: DARK },
+              },
             ],
             things: [
               { thing: 'doormat', wide: 2, deep: 1.2, places: [[34.2, -23.7]] },
@@ -685,68 +703,21 @@ export default {
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
-  services: { pipes: 15, boxes: 0.1, colour: 0x5b554c, bare: [[0.5, -43]], seed: 11 }, // T stands against its west end
-  things: [
-    ...atDoor([0.6, -34.9, -Math.PI / 2], { lamps: false, bins: 2.6 }),
-    ...atDoor([34.2, -22.7, 0], { lamps: false }),
-    ...atDoor([22.1, 53.05, 0], { wide: 5, y: 3.9, lamps: false }),
-    ...atDoor([82.7, 43.1, Math.PI / 2], { wide: 4.4, y: 3.9, lamps: false }),
-    // A's south-west door: five leaves of black steel, set back under a low lip on three round columns
-    {
-      thing: 'doorCanopy',
-      wide: 8.4,
-      deep: 2.6,
-      high: 2.92, // its underside and its top in no plane of the house behind it
-      thick: 0.66,
-      posts: 3,
-      broad: 0.42,
-      inset: 0.5,
-      lamps: 4,
-      color: 0xc4c3bd,
-      y: 3.9,
-      places: [[22.1, 53.05, 0]],
-    },
-    // MA's great porch to the avenue: one tall round column, glass under a band with the faculty's name
-    {
-      thing: 'doorCanopy',
-      wide: 7.2,
-      deep: 5,
-      high: 6.38, // a little under the ledge of the house
-      thick: 0.9,
-      posts: 1,
-      broad: 0.75,
-      inset: 0.9,
-      soffit: 'coffers',
-      lamps: 6,
-      color: TRAVERTINE,
-      y: 3.9,
-      places: [[82.7, 43, Math.PI / 2]],
-    },
-    {
-      thing: 'wallName',
-      letters: { text: 'İŞLETME FAKÜLTESİ', high: 0.38, out: 0.03, color: 0x4a4642 },
-      y: 10.55,
-      places: [[87.72, 43, Math.PI / 2]],
-    },
-    { thing: 'wallName', letters: { text: 'MA', high: 0.6, out: 0.05, color: 0x4a4642 }, y: 7.2, places: [[82.05, 46.08, 0]] },
-    { thing: 'wallName', letters: { text: 'A', high: 0.6, out: 0.05, color: 0xd9d8d2 }, y: 3, places: [[-1.5, -30.95, Math.PI]] },
-    { thing: 'wallName', letters: { text: 'H', high: 0.6, out: 0.05, color: 0xd9d8d2 }, y: 3, places: [[37.4, -24.02, 0.82]] },
-    {
-      thing: 'doorCanopy',
-      wide: 3.2,
-      deep: 1.6,
-      high: 2.7,
-      thick: 0.3,
-      posts: 0,
-      lamps: 2,
-      color: 0x4b4640,
-      places: [[0.6, -34.9, -Math.PI / 2]],
-    },
-    { thing: 'doorCanopy', wide: 2.6, deep: 1.5, high: 2.6, thick: 0.3, posts: 0, lamps: 1, color: 0x4b4640, places: [[34.2, -22.7, 0]] },
-  ],
-  // the narrow court between T and A is level at its door
-  // along the wall to the door of T; the steps go down in the crook
-  aprons: [{ outline: [[0.5, -38.2], [-8.4, -38.2], [-8.4, -34.9], [-1.1, -34.9], [-1.1, -31.2], [0.5, -31.2]], y: 0 }], // prettier-ignore
+  services: {
+    pipes: 15,
+    boxes: 0.1,
+    colour: 0x5b554c,
+    bare: [
+      [0.5, -43],
+      [0.6, -34.9],
+      [31, -21.2],
+      [34, -22.7],
+      [82.7, 43.1],
+      [22.1, 53],
+    ],
+    seed: 11,
+  }, // T stands against its west end
+  ...entrances,
   ways: [
     {
       line: [
@@ -763,19 +734,6 @@ export const around = {
       ],
       width: 3,
     },
-  ],
-  flights: [
-    // down from the lane, which lies higher than the lowest floor
-    {
-      from: [34.2, -17.6],
-      to: [34.2, -21.2],
-      y0: 1.8,
-      y1: 0,
-      width: 2.6,
-      steps: 12,
-      cheeks: { width: 0.25, rise: 0.9, surface: 'render', colour: PALE },
-    },
-    { from: [89.6, 43], to: [88.8, 43], y0: 3.6, y1: 3.9, width: 7.2, steps: 2, surface: 'stone', colour: TRAVERTINE },
   ],
   bridges: [
     {
