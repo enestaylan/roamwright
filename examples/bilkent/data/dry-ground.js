@@ -12,8 +12,8 @@ const yard =
 /** The galvanised mesh between the yard and the three banks of parking. */
 export const WORKS_WIRE = { line: readMapLine(yard).slice(0, 9), high: 1.95, post: 3.1, colour: 0x999c9b };
 
-/** Darker spoil along the cut and wheels in the earth. The scar across the yard runs up to the fence in nanotam-unam/02. */
-export const WORKS_GROUND = [
+// Darker spoil along the cut and wheels in the earth. The scar across the yard runs up to the fence in nanotam-unam/02.
+const tracks = [
   { points: readMapLine('-313,181 -289,177 -284,130 -279,130 -280,162 -284,184 -303,186 -309,190 -311,211 -315,219'), colour: 0x59423a },
   { points: readMapLine('-312,216 -308,225 -291,228 -260,227 -264,238 -278,243 -316,241'), colour: 0x5d4440 },
   { points: readMapLine('-264,132 -246,131 -240,176 -249,172 -253,162 -256,143'), colour: 0x75574c },
@@ -22,11 +22,38 @@ export const WORKS_GROUND = [
   { line: readMapLine('-279,136 -280,158 -279,168 -277,180 -266,200 -258,211 -252,214 -241,215'), width: 0.54, colour: 0x85695c },
 ].map(area => ({ ...area, surface: 'soil', wear: 0.85 }));
 
+/** Two separate mouths between 7. Cadde and the tactile walk (around/43 and south-middle/32).
+ * The drive turns north towards the gap between the last bays. The dry tongue in between carries the stays. */
+export const WORKS_ENTRIES = [
+  {
+    points: readMapLine('-201.6,252.35 -198.1,251.92 -197.83,253.95 -201.4,254.48'),
+    surface: 'setts',
+    seed: 4,
+    wear: 0.45,
+    colour: 0xd0cfca,
+    edge: { width: 0.12, colour: 0xb1afa6 },
+  },
+  {
+    points: readMapLine('-201.25,256.15 -197.45,256.42 -196.72,262.28 -200.25,261.24'),
+    surface: 'asphalt',
+    wear: 0.8,
+    colour: 0xc9bfac,
+  },
+];
+
+/** The approaches over the verge and the tracks across the works yard. */
+export const WORKS_GROUND = [...tracks, ...WORKS_ENTRIES];
+
 const STRAW = { grass: 0x8f8455, straw: 0xb39d70, earth: 0xb09c78, stones: 0xcfc3ad },
   GRAVEL = { grass: 0x7f7a50, straw: 0xc0aa7c, earth: 0xbda988, stones: 0xcbbca0 };
 
 /** `line` round each, its `turf` as an area of the ground, and how that is covered, as an area of `createNaturalCover`, with what is left `unmown`; `trees` and `low` along the lines of its `rows`, as `plantWays` takes them. */
 export const DRY_GROUND = [
+  {
+    line: '-202,245 -199.47,244.8 -196.65,264.6 -199.5,265.1',
+    turf: { surface: 'soil', colour: 0xba9a66, wear: 0.62 },
+    cover: { soft: 0.6, dry: 0.98, damp: 0, stony: 0.32, worn: 0.52, tones: STRAW },
+  },
   {
     line: '-117.8,252 -110,247 -99,240 -96.8,250 -97.8,275 -99.6,297 -103,311 -117.5,314 -118.4,333 -123.4,333 -125,320 -126.7,305 -127.8,298.5 -129.4,295.2 -131.6,292.6 -135,290.2 -139.5,288.8 -143.8,288.6 -143.8,287 -117.8,277.6',
     turf: { surface: 'grass', colour: 0xbb9f72, wear: 0.6, seed: 4, covered: true },
