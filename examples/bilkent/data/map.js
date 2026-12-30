@@ -1079,7 +1079,7 @@ export const STEPS = [
   { width: 2.4, rail: DORM_RAIL, climbs: 1, line: '-64.6,450.2 -66.4,462.3 -77.1,518.6' },
   { width: 2.4, rail: DORM_RAIL, line: '-120.5,486.3 -118.2,475.1 -66.4,462.3' },
   { width: 2.4, rail: DORM_RAIL, climbs: 1, line: '-31.4,516.3 -76,512.7' },
-  { width: 2.4, rail: DORM_RAIL, line: '-229.4,443.1 -239.3,443.6' },
+  { width: 2.4, rail: DORM_RAIL, colour: 0x8d8c87, line: '-229.4,443.1 -239.3,443.6' },
   { width: 2.4, rail: DORM_RAIL, line: '-81.7,492.7 -72.8,494.2' },
   { width: 2.4, line: '174.8,-1008.7 183.9,-1004.1 195.8,-1008.3 205.2,-1017.4' },
   { count: 21, width: 2.4, rail: DORM_RAIL, climbs: 1, line: '-65.1,436.3 -63.4,442.4 -64.6,450.2' },

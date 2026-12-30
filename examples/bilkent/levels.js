@@ -354,9 +354,9 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
 
 // Dark andesite steps between sloping, rendered cheeks on the planted walk.
 const PROMENADE = { colour: 0x7a767a, cheeks: { width: 0.3, rise: 0.6, surface: 'concrete', colour: 0x9a969a } };
-function flightsOf({ line, count, width, rail, cheeks, promenade }) {
+function flightsOf({ line, count, width, rail, cheeks, promenade, colour = 0x9a958c }) {
   const look = guardFlight({
-    ...{ width, surface: 'granite', colour: 0x9a958c, wear: 0.5 },
+    ...{ width, surface: 'granite', colour, wear: 0.5 },
     ...(width > 4 && { cheeks: { width: 0.3, rise: 0.08, colour: 0xb4aea3 } }),
     ...(promenade && PROMENADE),
     ...(cheeks && { cheeks }),

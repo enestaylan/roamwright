@@ -48,7 +48,7 @@ export const yurt78 = panelHouse({
   blind: [[0, 4.5], [22, -8.6]], // prettier-ignore
   around: {
     // a broad flat roof with the number on its edge, on a wall to either side; broad steps, a red carpet down their middle between rails of ochre tube
-    porches: [{ outline: [[0.02, 11.4], [3.4, 11.4], [3.4, 1.4], [0.02, 1.4]], under: 2.95, thick: 1.15, ...{ surface: 'render', colour: 0xd8d4ce }, piers: { places: [[1.9, 1.75], [1.9, 11.05]], size: [2.9, 0.5], surface: 'render', colour: 0xd9d1bd } }], // prettier-ignore
+    porches: [{ outline: [[0.02, 11.4], [3.4, 11.4], [3.4, 1.4], [0.02, 1.4]], under: 2.95, thick: 1.15, ...{ surface: 'render', colour: 0xc6c2bf }, piers: { places: [[1.9, 1.75], [1.9, 11.05]], size: [2.9, 0.5], surface: 'render', colour: 0xd9d1bd } }], // prettier-ignore
     aprons: [{ outline: [[0.05, 11.5], [3.6, 11.5], [3.6, 1.3], [0.05, 1.3]], y: 0, ...STONE }], // prettier-ignore
     flights: [
       { ...CARPET, from: [5.7, COURT[1]], to: [3.6, COURT[1]], y0: -0.98, y1: 0, width: 4.6, steps: 7, colour: 0x6a1e2d, rail: { ...RAIL, colour: 0xb9822f } },
