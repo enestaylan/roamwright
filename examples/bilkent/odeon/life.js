@@ -75,10 +75,15 @@ function seated({ seats, rows: steps }, count) {
     const isApart = taken.every(one => Math.hypot(one.x - x, one.z - z) > 3.2);
     if (!isApart || Math.abs(off) * radius > 6.5 || group.some(seat => seat.row !== row) || Math.hypot(group.at(-1).x - x, group.at(-1).z - z) > many * 0.62) continue; // prettier-ignore
     taken.push(...group);
-    const along = steps[row].inner + 0.2; // before the chairs of their row
+    // Companions spread along the row. Across it there is only 26 cm between the edge of the tread and the chair lips.
+    const along = steps[row].inner + 0.13,
+      parts = Math.ceil((Math.abs(off) * radius) / 1.6);
     stays.push({
       ...{ rest: 'sit', at: IN_THE_ROWS, minutes: [6, 28], busy: 3, roofed: true },
-      by: [at(stair, along), ...(Math.abs(off) * radius > 1.5 ? [at(stair + off * 0.5, along)] : [])].map(put),
+      yaw: group[0].yaw - off / 2,
+      by: arc(along, stair, stair + off, parts)
+        .slice(0, -1)
+        .map(put),
       spots: group.map(seat => {
         const [px, pz] = put([seat.x - Math.sin(seat.yaw) * BEHIND, seat.z - Math.cos(seat.yaw) * BEHIND]);
         return { x: px, z: pz, y: AT.y + seat.y, perch: 0, yaw: seat.yaw };
