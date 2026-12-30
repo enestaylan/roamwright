@@ -16,6 +16,12 @@ import { lampsOf, lightStreets } from '../rendering/towns/street-light-map.js';
 import { RENDER_LAYERS } from '../rendering/gpu/context.js';
 import { createStreetTrees } from '../rendering/towns/street-trees.js';
 
+test('each city surface fits in the bits left by the worn sides', () => {
+  const kinds = Object.values(SURFACE);
+  assert.ok(kinds.every(n => Number.isInteger(n) && n >= 0 && n < SURFACES));
+  assert.equal(new Set(kinds).size, kinds.length);
+});
+
 const quarter = planQuarter({ seed: 7 }),
   bounds = quarterBounds(quarter.plan),
   uniforms = cityUniforms();

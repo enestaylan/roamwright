@@ -16,6 +16,8 @@ import { GUARD_RAIL } from './data/dry-ground.js';
 import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
 import { WALK_POSTS, WALK_COVER, WALK_DRAINS, WALK_FOOT } from './data/promenade.js';
 import { POINTS, WATERS } from './data/map.js';
+import { flowersHere } from './dorms/planting.js';
+import { BENCHES_HERE, ROUNDED_HERE, buildDormThings } from './dorms/things.js';
 import { GREEN_ROUNDED, buildGreenThings } from './green/things.js';
 import { BOWL_FLOWERS, DRUM } from './data/planting.js';
 import { LEVELS } from './levels.js';
@@ -107,14 +109,16 @@ const toPool = (x, z) => (Math.abs(x + 30) < 22 && z > 14 && z < 56 ? facing(x, 
 // Whoever sits on a bench at the edge of the terrace has it under their feet, and the bench under all its legs.
 const AT_BENCH = { before: 1.1, half: 0.9 }; // metres: the feet at most, and its ends
 
-/** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it. */
-export const BENCHES = readMapLine(POINTS.benches)
+const SQUARE_BENCHES = readMapLine(POINTS.benches)
   .map(([x, z]) => {
     const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
     const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
     return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
   })
   .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 }, libraryBenches);
+
+/** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it, and those by the dormitories. */
+export const BENCHES = [...SQUARE_BENCHES, ...BENCHES_HERE];
 
 // how far from the middle of a thing people keep, metres
 const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9, crossingSign: 0.45 }; // prettier-ignore
@@ -123,6 +127,7 @@ export const ROUNDED = [
   { x: DRUM.x, z: DRUM.z, r: DRUM.r },
   ...STANDING.flatMap(({ kind, at }) => readMapLine(at).map(([x, z]) => ({ x, z, r: KEPT_FROM[kind] }))),
   { x: STATUE.x, z: STATUE.z, r: 2.4 },
+  ...ROUNDED_HERE,
   ...GREEN_ROUNDED,
 ];
 
@@ -162,7 +167,10 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
   solids.push(...guardRail(faces, { ...GUARD_RAIL, heightAt: groundAt }).solids);
   for (const boom of BOOMS) stand({ ...boom, kind: 'boom', pick: pickOf() });
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
-  for (const { x, z, looks } of BENCHES) stand({ kind: 'bench', x, z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
+  const dorms = buildDormThings(faces, groundAt, stand);
+  lamps.push(...dorms.lamps);
+  solids.push(...dorms.solids);
+  for (const { x, z, looks } of SQUARE_BENCHES) stand({ kind: 'bench', x, z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
   lamps.push(...buildGreenThings(faces, groundAt));
   return { lamps, junctions, solids };
 }
@@ -216,13 +224,14 @@ export function thingsInPaving() {
 }
 
 /**
- * The beds of flowers at the maples' feet, round the bowl of the fountain and along the sports hall stair, the lavender borders of the west steps and the roses
+ * The beds of flowers at the maples' feet before the dormitories, round the bowl of the fountain and along the sports hall stair, the lavender borders of the west steps and the roses
  * against the cream wall.
  * @param {(x: number, z: number) => number} groundAt How high the land lies, metres.
  * @returns {object[]} As `flowerBed` takes them.
  */
 export const flowersAt = groundAt => [
   ...readMapLine(COPPERS).map(([x, z], i) => ({ points: roundOutline(x, z, 0.9), hollow: { x, z, r: 0.24 }, groundAt, seed: i + 1 })),
+  ...flowersHere(groundAt),
   ...BOWL_FLOWERS.map(({ ends, blossoms }, i) => ({
     ...{ points: bedOf(ends, COPING + 0.05), blossoms, groundAt, seed: i + 9 },
     ...{ apart: 0.18, high: 0.27, head: 0.037, each: 4, layers: 3, leaves: 8, slim: 0.17 },

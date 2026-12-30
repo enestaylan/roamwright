@@ -1,5 +1,5 @@
 /**
- * A roof with two slopes and a gable at each end, over a long plain part of a building: a school, a hall, a barn, a shed. Its ridge runs the longer way; it may be of sheet with raised
+ * A roof with two slopes and a gable at each end, over a long plain part of a building: a school, a hall, a barn, a shed. Its ridge runs the longer way unless told otherwise; it may be of sheet with raised
  * seams, each of its slopes in a colour of its own. Worker-safe.
  *
  * ```js
@@ -14,6 +14,7 @@
  */
 import { OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+import { roofSpan } from './roof-span.js';
 
 const EDGE = 0.16, // metres its edge is high
   SEAM = 0.022, // half of a seam
@@ -24,17 +25,15 @@ const EDGE = 0.16, // metres its edge is high
  * @param {number[][]} outline Four corners of a right angle each, `[x, z]` metres, counter-clockwise from above.
  * @param {object} o
  * @param {number} o.top The height of the walls, metres.
- * @param {{ slope?: number, eave?: number, verge?: number, surface?: string, colour?: number | number[], wear?: number, seams?: number, soffit?: object, gable?: object }} o.roof `slope`, metres up
- *   in a metre; `eave`, how far it hangs over the long walls and `verge` over the gables, 0.6 of it unless told; `colour`, sRGB, or one for each slope; `seams`, metres from one raised seam of sheet
+ * @param {{ slope?: number, rise?: number, along?: number[], eave?: number, verge?: number, surface?: string, colour?: number | number[], wear?: number, seams?: number, soffit?: object, gable?: object }} o.roof `slope`, metres up
+ *   in a metre, or give `rise` in metres to the ridge. `along` turns the ridge towards `[x, z]`. `eave`, how far it hangs over the long walls and `verge` over the gables, 0.6 of it unless told; `colour`, sRGB, or one for each slope; `seams`, metres from one raised seam of sheet
  *   to the next; `soffit` and `gable`, the `surface`, `colour` and `wear` of its underside and of the walls in its gables.
  * @returns {{ ridge: number }} The height of its ridge.
  */
 export function gabledRoof(faces, outline, { top, roof }) {
-  const { slope, eave, verge = eave * 0.6, surface, colour, wear, seams, soffit = {}, gable = {} } = { ...USUAL, ...roof },
-    side = i => Math.hypot(outline[(i + 1) % 4][0] - outline[i][0], outline[(i + 1) % 4][1] - outline[i][1]),
-    first = side(0) >= side(1) ? 0 : 1,
-    corners = [0, 1, 2, 3].map(i => outline[(first + i) % 4]),
-    [long, wide] = [side(first), side((first + 1) % 4)],
+  const { eave, verge = eave * 0.6, surface, colour, wear, seams, soffit = {}, gable = {} } = { ...USUAL, ...roof },
+    { corners, long, wide } = roofSpan(outline, roof.along),
+    slope = roof.rise == null ? (roof.slope ?? USUAL.slope) : (2 * roof.rise) / wide,
     ridge = top + (slope * wide) / 2,
     low = top - slope * eave,
     colours = [colour].flat(),

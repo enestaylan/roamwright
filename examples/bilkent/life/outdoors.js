@@ -8,6 +8,7 @@ import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { layRamp } from 'roamwright/geometry/ground/outdoor-ramp.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { solidsAround } from 'roamwright/geometry/premises/around-house.js';
+import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { wayGround } from 'roamwright/math/plane/polygon-cut.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -22,12 +23,15 @@ import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { onBench, onFlight, onRoundSteps, pictureOf, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { doorSteps } from '../bodies.js';
 import law, { around as garden } from '../buildings/b.js';
-import { plans } from '../buildings.js';
+import { laidPlans } from '../buildings.js';
 import { avenuePavements } from '../center/avenue.js';
 import { guestsInCourt } from '../center/people.js';
 import { ON_A_BENCH, BY_LIBRARY } from '../data/furniture.js';
 import { guestsOutside } from '../coffee-house/people.js';
 import { HOUSES } from '../data/houses.js';
+import { DORMITORIES } from '../dorms/index.js';
+import { DORM_PART, WAYS_HERE, tableStays } from '../dorms/life.js';
+import { SPORTS_PART, standStays } from '../dorms/sports-ground.js';
 import { GARDEN_STAIR, RESEARCH_PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
 import { RESEARCH } from '../data/research.js';
 import { GREEN_LAWN, GREEN_LINES, PLACE_LAWNS, greenStays, terracePeople } from '../green/life.js';
@@ -139,6 +143,9 @@ const PARTS = [
     ...{ rings: `${yardStays.rings} ${yardStays.play}`, doors: staffDoors.filter(({ z }) => z > NORTH) },
   },
   { ...QUARTER, doors: [...QUARTER.doors, ...staffDoors.filter(({ z }) => z <= NORTH)] },
+  // Append new districts here. Each part's index seeds its walks.
+  DORM_PART,
+  SPORTS_PART,
 ]; // prettier-ignore
 
 /** Where friends take pictures of one another: who holds the telephone, `x,z`, and what is behind the others, `x,z`. */
@@ -152,7 +159,11 @@ const PICTURES = [
 const areaOf = line => readMapLine(line),
   boxOf = points => [0, 1].map(axis => points.map(point => point[axis])).flatMap(values => [Math.min(...values), Math.max(...values)]),
   isInside = ({ points, box: [x0, x1, z0, z1] }, x, z) => x > x0 && x < x1 && z > z0 && z < z1 && insidePolygon(points, x, z),
-  walls = [...HOUSES, ...STAFF_HOUSES].map(({ line }) => areaOf(line)),
+  // The recessed entrances and the arcade follow the cut in the ground, beyond the map's outline.
+  walls = [
+    ...[...HOUSES, ...STAFF_HOUSES].filter(house => !DORMITORIES.some(plan => plan.name === house.name)).map(({ line }) => areaOf(line)),
+    ...DORMITORIES.map(plan => groundUnder(plan).points),
+  ],
   waters = [WATERS.square, WATERS.bubble, WATERS.channel].map(areaOf),
   barred = [...walls, ...waters].map(points => ({ points, box: boxOf(points) })),
   isIn = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1,
@@ -160,7 +171,7 @@ const areaOf = line => readMapLine(line),
   roads = ROADS.map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   ways = joinWays([
     ...ledToStreets(
-      [...WALKS, ...STEPS, ...OVER_PAVING]
+      [...WALKS, ...STEPS, ...OVER_PAVING, ...WAYS_HERE]
         .filter(path => path !== GARDEN_STAIR && !RESEARCH_PATHS.includes(path))
         .map(({ line, width }) => ({ line: readMapLine(line), width })),
       streetsOnFoot,
@@ -326,7 +337,8 @@ const STANDING_THINGS = {
   ...{ roundTable: [0.9, 0.9], footTable: [1.2, 0.8], slatTable: [0.9, 0.75], chair: [0.5, 0.5], shellChair: [0.5, 0.5], paddedChair: [0.55, 0.55], wovenChair: [0.56, 0.54] },
   ...{ bench: [1.8, 0.6], stoneBench: [7, 0.6] },
   // plants
-  ...{ trough: [6.8, 0.95], pottedPlant: [0.55, 0.55], planter: [1.2, 0.6], plantTub: [0.7, 0.7], plantBowl: [0.9, 0.9], clippedBush: [0.5, 0.5] },
+  ...{ trough: [6.8, 0.95], pottedPlant: [0.55, 0.55], planter: [1.2, 0.6], plantBowl: [0.9, 0.9], clippedBush: [0.5, 0.5] },
+  plantTub: ({ box: { wide = 0.7, deep = wide } = {} }) => [wide, deep],
   // bins, boards and posts
   ...{ sortingBins: [1.6, 0.5], wheeledBin: [0.5, 0.62], roundBin: [0.55, 0.55], wasteBin: [0.3, 0.3] },
   ...{ standingBoard: [0.9, 0.5], wetFloorSign: [0.3, 0.3], bendingPost: [0.2, 0.2], flagpole: [0.3, 0.3] },
@@ -335,7 +347,7 @@ const STANDING_THINGS = {
 }; // prettier-ignore
 const SHELTER_BENCH = readMapLine('-63,-44.8 -63.6,-44.7 -55.6,-47.3').map(([x, z]) => ({ x, z, r: 0.6 }));
 // The posts and rails about the houses, and the rails of the steps.
-const aroundHouses = plans.flatMap(plan => (plan.around ? solidsAround(plan, plan.around, STANDING_THINGS) : []));
+const aroundHouses = laidPlans.flatMap(plan => (plan.around ? solidsAround(plan, plan.around, STANDING_THINGS) : []));
 const barriers = (flights, groundAt) =>
   blocksOf(
     [
@@ -433,6 +445,8 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
                 ...waitForBus(0, doors.length, groundAt),
               ]
             : []),
+          ...(name === DORM_PART.name ? tableStays() : []),
+          ...(name === SPORTS_PART.name ? standStays() : []),
         ]),
         ...outOfViews(extraStays(within)), // (each beside its own thing, not in it)
       ],
