@@ -20,6 +20,8 @@ const TAUGHT = [70, 160], // minutes one stays at a lesson
   lesson = (share, who) => ({ does: 'lecture', share, teacher: TEACHERS[who % TEACHERS.length], minutes: TAUGHT, hours: WORKDAY }),
   // What goes on in a room to teach in: a lesson in every other one, all day; of the others one has a few who read there, and one stands empty.
   TAUGHT_IN = [lesson(0.42, 0), FEW, lesson(0.32, 2), null, lesson(0.5, 1), { ...FEW, many: 1 }, lesson(0.36, 3), null],
+  // before the computers of a room: nobody writes by hand where a keyboard lies
+  AT_COMPUTERS = { type: 8, listen: 3, chat: 1, phone: 1 },
   MEETING = { does: 'meet', share: 0.55, hours: WORKDAY };
 
 // Rooms to teach in whose furniture is their own, dealt out as those of one use are.
@@ -56,7 +58,11 @@ const before = ([x0, z0], [x1, z1], many, yaw) =>
  */
 export const USUALLY_TAUGHT = {
   classroom: TAUGHT_IN,
-  computerRoom: [{ does: 'study', share: 0.4, hours: STUDY }, lesson(0.5, 1), { does: 'study', many: 3, hours: STUDY }],
+  computerRoom: [
+    { does: AT_COMPUTERS, share: 0.4, minutes: [12, 60], hours: STUDY },
+    { ...lesson(0.5, 1), does: { type: 5, listen: 6 } },
+    { does: AT_COMPUTERS, many: 3, minutes: [12, 60], hours: STUDY },
+  ],
   seminarRoom: [MEETING, FEW, { ...MEETING, share: 0.35 }, null],
   meetingRoom: [{ ...MEETING, share: 0.4 }, null, null],
   laboratory: [STUDENT_LAB, { ...STUDENT_LAB, share: 0.25 }, null],
@@ -145,8 +151,11 @@ export const INDOORS_HERE = {
     { storey: 2, room: 'practiceCourt', does: { listen: 6, write: 3 }, share: 0.5, teacher: TEACHERS[0], hours: WORKDAY },
     ...waits(['corridorWest', 'corridorSouth'], 2),
     passes(12, 2),
-    { storey: 4, room: 'freeLab', ...STUDYING },
-    { storey: 4, room: '310', ...STUDYING, share: 0.35 },
+    ...taughtIn(['201', '202', '203', '204', '205', '206', '207'], 3),
+    ...offices(['officeA', 'dean'], 3, 1),
+    ...waits(['corridorWest', 'corridorSouth'], 3, 0.4),
+    passes(10, 3),
+    ...taughtIn(['303', '304', '302', '306', '307'], 4),
     ...offices(['officeB', 'officeC'], 4),
     passes(8, 4),
   ],
@@ -282,7 +291,7 @@ export const HOUSES_WITH_PEOPLE = [
   all('rectorate-ea', { most: 570, teachers: 28 }),
   all('sa', { most: 240, teachers: 4 }),
   all('sb', { most: 420, teachers: 16 }),
-  all('b', { most: 290, teachers: 6 }),
+  all('b', { most: 440, teachers: 10 }),
   all('t', { most: 250, teachers: 8 }),
   all('g', { most: 770, teachers: 32 }),
   all('eb', { most: 315, teachers: 8 }),

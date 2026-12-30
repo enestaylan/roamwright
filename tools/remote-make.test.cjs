@@ -135,6 +135,22 @@ test('a folder that never changes is carried to the second Mac whole, by two run
   assert.deepEqual(fs.readdirSync(path.join(there, 'work/never')), []);
 });
 
+test('only the answers of the run being sent travel, even when it borrows a second build slot', async t => {
+  const { tree, run, copy } = rig(t);
+  for (const slot of ['s1', 's1cams', 's1engine']) {
+    const dir = path.join(tree, '.git-answers', slot);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'answer'), slot);
+  }
+  const sent = path.join(copy, '.git-answers');
+  for (const slot of ['s1', 's1cams']) {
+    const result = await run({ REMOTE_MAKE_ANSWERS: slot === 's1' ? '' : slot });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(fs.readdirSync(sent), [slot]);
+    assert.equal(fs.readFileSync(path.join(sent, slot, 'answer'), 'utf8'), slot);
+  }
+});
+
 test('remote-make.sh copies the checkout, installs once, makes with what git said here, and brings the outputs back', async t => {
   const { there, tree, common, run, calls, copy } = rig(t);
   fs.mkdirSync(copy, { recursive: true });

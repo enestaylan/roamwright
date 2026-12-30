@@ -166,3 +166,5 @@ export { boulderCave } from './boulder-cave.js';
 export { SHORE_STEPS, openShore } from './open-shore.js';
 export { createSprayStain } from './spray-stain.js';
 export { createTrailWear, TRAIL_WEAR } from './trail-wear.js';
+export { LAND_COVERS, OPEN_LAND, WET, landCoverPicture } from './land-cover-picture.js';
+export { ringLand } from './ring-land.js';

@@ -27,6 +27,7 @@ import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { createFarCountry } from 'roamwright/rendering/towns/far-country.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
 import { createLineRoad } from 'roamwright/rendering/vehicles/line-road.js';
@@ -44,7 +45,8 @@ import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js
 import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
-import { buildQuarters, outlines } from './country.js';
+import { AROUND_TREES, BORDER, COUNTRY } from './around/hold.js';
+import { outlines } from './country.js';
 import { LABELS } from './data/groceries.js';
 import { showQuarter } from './lojmans/show.js';
 import { CREDITS, WATERS } from './data/map.js';
@@ -112,7 +114,6 @@ function build(world) {
     lampsOfLights = createSignalLamps({ items: junctions, signals: lights }),
     yards = new CityFaces(),
     fenced = buildYards(yards, land.groundAt),
-    outskirts = new CityFaces(),
     { furnished } = standing,
     quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
     trees = plantCampus(world, standing, kit.outside);
@@ -126,10 +127,6 @@ function build(world) {
   group.add(cityMesh(faces, kit.outside), cityMesh(yards, kit.outside));
   for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
     group.add(Object.assign(cityMesh(square, kit.outside), { name: 'furniture' }));
-  buildQuarters(outskirts, land.groundAt);
-  const quarters = cityMesh(outskirts, kit.outside);
-  quarters.castShadow = false; // a kilometre off
-  group.add(quarters);
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   const byLamps = material => putUnderLamps(material, kit.uniforms);
   group.add(createStrewnPaving({ ...strewnThere(), lit: byLamps, groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
@@ -191,7 +188,9 @@ function build(world) {
     odeon = standOdeon(world, { kit, after: campusStands });
   let stands = false,
     drawn = 0;
-  Promise.all([campusStands, odeon.first]).then(() => (stands = true));
+  const near = Promise.all([campusStands, odeon.first]).then(() => (stands = true)),
+    country = createFarCountry({ parent: group, workers, after: near, trees: AROUND_TREES, uniforms: { uNight: kit.uniforms.uNight, uAwake: kit.glass.uAwake }, renderer, camera }); // prettier-ignore
+  world.followLevel({ houses: true }, country.setLevel);
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
@@ -200,6 +199,7 @@ function build(world) {
     trees.update((clock += seconds));
     lampsOfLights.update(buses.line.seconds);
     odeon.update(seconds);
+    country.update(seconds);
     garden.update(clock);
     // before all stands nobody sees the pool, but its picture is begun, or the first look would wait for it
     if (stands || !(drawn % 12)) mirror.draw(drawn);
@@ -218,7 +218,7 @@ window.world = await createWorld({
   people: life.people,
   async land(given) {
     begun = beginClosedHouses(given.workers);
-    const laying = createLaidLand({ ...given, ...ground, uniforms: light, builders: given.workers }),
+    const laying = createLaidLand({ ...given, ...ground, ...BORDER, uniforms: light, rim: COUNTRY.rim, builders: given.workers }),
       // behind the first of the ground's tiles, so that a worker does it while the others lay the rest
       told = given.workers.runOrHere(
         'campus standing',
@@ -238,11 +238,11 @@ window.world = await createWorld({
   addresses: { plans, isFree: (x, z, room) => (isClear ??= clearOfTrees(standing.trees))(x, z, room) },
   grass: { clearAt: isGrown },
   // (an hour of its day is four minutes of ours: who sits down in a lesson has time to write something)
-  sky: { hour: views[0].hour, dayMinutes: 96, ...NIGHT, fill: 3 },
+  sky: { hour: views[0].hour, dayMinutes: 96, sees: COUNTRY.sees, ...NIGHT, fill: 3 },
   picture: { grade: { open: 1.8, contrast: 0.06, vignette: 0.16 } },
   quality: { opens: 'high' },
   workers: { script: new URL('./worker.js', import.meta.url) },
-  context: { near: 0.18, far: 4200 }, // near enough that no wall is cut away before whoever leans on it and looks askew
+  context: { near: 0.18, far: 21000 }, // near enough that no wall is cut away before whoever leans on it and looks askew
   tells: true,
   ...{ houses: false, trees: false, lamps: false },
 });
