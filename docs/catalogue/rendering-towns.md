@@ -329,7 +329,7 @@ town.build(scene);
 
 ## Bicycles, market carts or hydrants that are fine near by and cost little from afar
 
-`nearFarMesh` of `rendering/towns/near-far-mesh.js` ([Parts](part.md)). The things of one square of a town as one mesh that draws those with two forms in full while one stands by, and plainly from farther off: both lie in the same geometry, so it costs one draw either way and nothing is loaded or built when they change.
+`nearFarMesh` of `rendering/towns/near-far-mesh.js` ([Parts](part.md)). The things of one square of a town as a mesh that draws those with two forms in full while one stands by, and plainly from farther off. Those in full are built as somebody comes near and let go behind them, by whoever keeps what is near in the world the mesh is added to (`comersOf`); outside a world they are built once an eye is near.
 
 ```js
 import * as THREE from 'three';

@@ -10,6 +10,7 @@ const shed = (name, x, z, door = [6, 8]) => ({
   ...{ name, at: [x, z], outline: [[0, 0], [0, 8], [12, 8], [12, 0]] }, // prettier-ignore
   storeys: [{ height: 3.4, rooms: { name: 'store', doors: [{ at: door, wide: 1.8, barred: true }] } }],
 });
+import { createWorldComers } from '../motion/visitor/world-comers.js';
 
 test('houses near one another are one mesh a material, far ones others, and each one bars the way', () => {
   const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
@@ -115,6 +116,46 @@ test('the dark walls of a house with an inward corner meet there', () => {
     return !new THREE.Raycaster(new THREE.Vector3(4, 0.5, 4), way).intersectObject(group, true).length;
   });
   assert.deepEqual(misses, []);
+});
+
+test('the bars of windows are made where somebody is, and are nowhere else', async () => {
+  const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
+    plans = [shed('A', 10, 10), shed('B', 900, 10)],
+    jobs = closedJobs(() => plans),
+    comers = createWorldComers(),
+    begun = beginClosedHouses({ run: async (name, how) => jobs[name](how) }, 2),
+    { group, ready } = standClosedHouses({ plans, kit, parent: new THREE.Group(), begun, comers }),
+    barsAt = async x => {
+      for (let i = 0; i < 5; i++) {
+        comers.follow(1, { x, y: 1.7, z: 0 });
+        await new Promise(setImmediate);
+      }
+      return group.children
+        .filter(({ name, visible }) => visible && name === 'bars of closed houses')
+        .map(mesh => Math.round(mesh.geometry.boundingSphere.center.x / 100));
+    };
+  await ready;
+  assert.deepEqual(await barsAt(0), [0]);
+  assert.deepEqual(await barsAt(450), []);
+  assert.deepEqual(await barsAt(880), [9]);
+});
+
+test('workers send the same panes and rebuild the same bars across adjoining groups of houses', async () => {
+  const plans = [shed('A', 10, 10), shed('B', 100, 10), { ...shed('C', 40, 10), y: 9, turn: -0.4 }],
+    jobs = closedJobs(() => plans),
+    begun = beginClosedHouses({ run: async (name, how) => jobs[name](how) }, 1),
+    [sent] = await begun.shares[0],
+    [here] = closedSquares(plans);
+  assert.deepEqual(sent.panes, here.panes);
+  assert.deepEqual(
+    sent.fine.map(row => row.of),
+    [[0, 2], [1]],
+  );
+  for (const [i, row] of sent.fine.entries()) {
+    const { of, ...body } = here.fine[i];
+    assert.deepEqual(row, { faces: body.faces, sphere: body.sphere, of });
+    assert.deepEqual(await begun.bars(row.of), body);
+  }
 });
 
 test('the same houses stand whether the page builds them, its workers do, or some of those fail', async () => {

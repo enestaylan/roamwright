@@ -32,6 +32,7 @@ import { buildShutDoor } from './shut-doors.js';
 
 const LINED = { off: 0.35, colour: 0x17181a }, // metres behind the face of the walls
   JOB = 'closed houses',
+  BARS = 'bars of closed houses',
   THIN = 0.08, // metres: what is narrower, the bars of a window and a railing, is under a point of the picture from afar
   FINE_CELL = 80, // metres to a side of the squares these are filed in, for they are seen only near by
   SIZES = { position: 3, normal: 4, paint: 4, along: 2, kind: 4 }; // numbers a corner
@@ -204,18 +205,21 @@ function bySquare(plans, cell) {
  * @param {number} [o.cell=160] The side of a square, metres.
  * @param {number} [o.share=0] Which of the squares: this one and every `of`th after it. @param {number} [o.of=1]
  * @returns {{ walls: object, panes: object | null, houses: { name: string, points: number[][], y0: number, y1: number }[], steps: object[], fine: object[] }[]} For each square its two bodies, as `cityMesh` takes
- *   them, `fine` more of them for the bars of its windows and railings, which nobody sees from afar, its houses as `addHouses` does, and the steps before their doors as `createPrismField` does, all in the world.
+ *   them, `fine` more of them for the bars of its windows and railings, which nobody sees from afar, each `of` some of the houses by their numbers in the list, its houses as `addHouses` does, and the steps before their doors as `createPrismField` does, all in the world.
  */
 export function closedSquares(plans, { cell = CLOSED_CELL, share = 0, of = 1 } = {}) {
   return bySquare(plans, cell)
     .filter((_, i) => i % of === share)
     .map(square => {
       const built = square.map(plan => (plan.plain ? plainHouse(plan) : closedHouse(plan))),
-        parts = built.map(({ walls, more }) => (more ? [walls, more] : [walls]).map(sifted)),
-        fine = Map.groupBy(parts, (_, i) => square[i].at.map(value => Math.floor(value / FINE_CELL)).join());
+        parts = built.map(siftedParts),
+        fine = Map.groupBy(parts.keys(), i => square[i].at.map(value => Math.floor(value / FINE_CELL)).join());
       return {
         walls: joined(parts.flat().map(([broad]) => broad)),
-        fine: [...fine.values()].map(own => joined(own.flat().map(([, thin]) => thin))).filter(Boolean),
+        fine: [...fine.values()]
+          .map(own => ({ body: joined(own.flatMap(i => parts[i]).map(([, thin]) => thin)), of: own.map(i => plans.indexOf(square[i])) }))
+          .filter(({ body }) => body)
+          .map(({ body, of: numbers }) => ({ ...body, of: numbers })),
         panes: joined(built.flatMap(({ panes }) => (panes ? [{ body: panes, faces: panes.faces }] : []))),
         houses: built.flatMap(({ houses }) => houses),
         steps: square.flatMap(({ fittings = [] }) => fittings.flatMap(stepFloors)),
@@ -223,15 +227,30 @@ export function closedSquares(plans, { cell = CLOSED_CELL, share = 0, of = 1 } =
     });
 }
 
+const siftedParts = ({ walls, more }) => (more ? [walls, more] : [walls]).map(sifted),
+  // The bars alone of the houses with these numbers in the list, as `fine` has them.
+  barsOf = plans =>
+    joined(
+      plans
+        .map(plan => (plan.plain ? plainHouse(plan) : closedHouse(plan)))
+        .flatMap(siftedParts)
+        .map(([, thin]) => thin),
+    ),
+  // All of a square but the bars themselves: of them only how many there are, where, and of which houses.
+  withoutBars = square => ({ ...square, fine: square.fine.map(({ faces, sphere, of }) => ({ faces, sphere, of })) });
+
 /**
  * The same as work for a page's workers.
  *
  * @param {() => object[]} plans Gives the plans, the same as the page's, in the worker; asked once, when the first are wanted.
- * @returns {Record<string, Function>} The job by its name, for `attachWorker`.
+ * @returns {Record<string, Function>} The jobs by their names, for `attachWorker`: a square of them, whose `fine` tells only of the bars, and the bars themselves for whoever comes near.
  */
 export function closedJobs(plans) {
   let list = null;
-  return { [JOB]: how => closedSquares((list ??= plans()), how) };
+  return {
+    [JOB]: how => closedSquares((list ??= plans()), how).map(withoutBars),
+    [BARS]: ({ of }) => barsOf(of.map(number => (list ??= plans())[number])),
+  };
 }
 
 /**
@@ -240,9 +259,11 @@ export function closedJobs(plans) {
  * @param {object} pool A `createPool` whose workers do {@link closedJobs}.
  * @param {number} [of=6] In how many shares.
  * @param {number} [cell=160] As {@link closedSquares} has it.
- * @returns {{ cell: number, shares: Promise<object[] | null>[] }} Null for a share that no worker could build.
+ * @returns {{ cell: number, shares: Promise<object[] | null>[], bars: (of: number[]) => Promise<object> }} Null for a share that no worker could build; `bars` has those of some houses made, by their
+ *   numbers in the list.
  */
 export const beginClosedHouses = (pool, of = 6, cell = CLOSED_CELL) => ({
   cell,
   shares: Array.from({ length: of }, (_, share) => pool.run(JOB, { share, of, cell }).catch(() => null)),
+  bars: numbers => pool.run(BARS, { of: numbers }, [], null, 0.1),
 });

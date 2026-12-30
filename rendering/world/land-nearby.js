@@ -35,8 +35,8 @@ const awayFrom = ({ x0, z0, x1, z1 }, x, z) => Math.hypot(Math.max(x0 - x, x - x
  * @param {object | null} [o.builders] The page's workers (`landJobs`); the page builds the tiles itself without them.
  * @param {number} o.reach How far from the visitor they are laid finely, metres.
  * @param {() => Promise<void>} [o.breathe] Waited for between two tiles that the page builds.
- * @returns {{ follow: (seconds: number, eye: { x: number, y: number, z: number }) => void, laidBefore: (at: { x: number, z: number }) => Promise<void> | null, setReach: (metres: number) => void,
- *   settled: Promise<void>, waiting: () => number[], dispose: () => void }} `laidBefore` gives null where all lies already; `settled`: when what was near at first lies; `waiting`: the numbers
+ * @returns {{ follow: (seconds: number, eye: { x: number, y: number, z: number }) => void, laidBefore: (at: { x: number, z: number }) => Promise<void> | null, foresee: (at: { x: number, z: number }) => void, setReach: (metres: number) => void,
+ *   settled: Promise<void>, waiting: () => number[], dispose: () => void }} `laidBefore` gives null where all lies already; `foresee` has the workers begin with a place one may be set down at soon; `settled`: when what was near at first lies; `waiting`: the numbers
  *   of those that still lie plainly.
  */
 export function createLandNearby({ country, show, take, builders = null, reach, breathe = async () => {} }) {
@@ -105,12 +105,17 @@ export function createLandNearby({ country, show, take, builders = null, reach, 
       if (!next.length) settle();
       for (const tile of next) if (asked.size < ASKED) ask(tile);
     },
+    foresee({ x, z }) {
+      goal = { x, z };
+      if (builders?.pooled()) near([[x, z]], BEFORE).forEach(ask);
+    },
     laidBefore({ x, z }) {
       goal = { x, z };
       const all = near([[x, z]], BEFORE);
       if (!all.length) return null;
       // the workers begin with the farthest and the page with the nearest: it is soon done though the workers are at something long
-      if (builders?.pooled()) all.toReversed().forEach(ask);
+      const { hurry = work => work() } = builders ?? {}; // (a pool of the page's own may know of no hurry)
+      if (builders?.pooled()) hurry(() => all.toReversed().forEach(ask));
       return (async () => {
         for (const tile of all) {
           if (!waiting.has(tile)) continue;
