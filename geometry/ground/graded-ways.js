@@ -28,7 +28,7 @@ const STEEPEST = 0.12, // a path's slope that is not made steeper than the land
  * @param {{ line: number[][], rise?: number }[]} options.ways Lines of `[x, z]`; those that end or bend at the same point are joined there. `rise` is
  *   how much a flight climbs from its first point to its last, metres.
  * @param {{ x: number, z: number, y: number, r?: number }[]} [options.pins=[]] Points whose height is known, and all within `r` metres of them.
- * @returns {{ line: number[][] }[]} For each way its points as `[x, y, z]`.
+ * @returns {{ line: number[][] }[]} For each way its points as `[x, y, z]`. Points of one way so close that they are the same place are given once.
  */
 export function gradeWays({ heightAt, ways, pins = [] }) {
   const nodes = [],
@@ -80,5 +80,9 @@ export function gradeWays({ heightAt, ways, pins = [] }) {
     }
     if (moved < SETTLED) break;
   }
-  return lines.map(points => ({ line: points.map(({ x, y, z }) => [x, y, z]) }));
+  // a point given twice would leave the road no direction there; a way that is all in one place keeps its two ends
+  return lines.map(points => {
+    const apart = points.filter((node, i) => node !== points[i - 1]);
+    return { line: (apart.length > 1 ? apart : points).map(({ x, y, z }) => [x, y, z]) };
+  });
 }

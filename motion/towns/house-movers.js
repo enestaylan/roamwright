@@ -20,8 +20,9 @@
  * @module
  */
 import { readBuilding } from '../../geometry/premises/building-plan.js';
+import { createPosts } from './at-posts.js';
 import { createCourtGame } from './court-game.js';
-import { standHousePeople } from './house-people.js';
+import { housePosts, standHousePeople } from './house-people.js';
 import { restOfHouse } from './rest-of-house.js';
 
 const GAME_SEEN = 60; // metres from which a game is drawn: the length of the hall it is in
@@ -51,16 +52,19 @@ export function houseGames({ at: [x0, z0] = [0, 0], y: ground = 0, turn = 0 }, g
  * @param {object} o.plan The house's plan, with its `at`, `y` and `turn`.
  * @param {object[]} o.rows As `peopleIndoors` takes them; one with `game` holds the words of `createCourtGame`, its `court` in the plan's metres.
  * @param {Parameters<typeof restOfHouse>[2]} [o.usual] Who is in the rooms no row tells of, by their use (`restOfHouse`); without it those are empty.
+ * @param {object[]} [o.staff] Who works in it at a place of their own, as `housePosts` takes them.
+ * @param {string[]} [o.without] Looks, by name, that nobody in it has.
  * @param {number} o.hour The hour it begins at.
  * @param {number} [o.seed=1]
- * @returns {object[]} Movers, each with `seen`, how far off it is drawn, and `inRooms`, that its rooms' lamps light them.
+ * @returns {object[]} Movers, including staff at fitted counters and tills, each with `seen`, how far off it is drawn, and `inRooms`, that its rooms' lamps light them.
  */
-export function houseMovers({ plan, rows, usual, hour, seed = 1 }) {
+export function houseMovers({ plan, rows, usual, staff, without, hour, seed = 1 }) {
   const seated = rows.filter(({ game }) => !game),
     games = rows.flatMap(({ game }) => game ?? []);
   const everybody = [
     ...standHousePeople(plan, usual ? [...seated, ...restOfHouse(readBuilding(plan), seated, usual, seed)] : seated, { hour, seed }),
     ...houseGames(plan, games, hour),
+    ...(staff ? [createPosts({ posts: housePosts([{ plan, staff }]), heightAt: () => plan.y ?? 0, hour, seed })] : []),
   ];
-  return everybody.map(mover => ({ ...mover, inRooms: true })); // the rooms' lamps light them
+  return everybody.map(mover => ({ ...mover, ...(without && { without }), inRooms: true })); // the rooms' lamps light them
 }

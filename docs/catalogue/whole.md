@@ -502,9 +502,9 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createBroadleaf` of `geometry/plants/plant-broadleaf.js`: [its smallest example](geometry-plants.md#an-oak-for-woods-and-meadows-near-and-far).
 
-## An oak, a spruce, an olive, a cedar, an acacia or a burnt tree of the engine's
+## An oak, a spruce, an olive, a cedar, an acacia or a burnt tree of the engine's; trees and shrubs of streets, parks and woods grown by species
 
-`createTrees` of `geometry/plants/plant-trees.js`: [its smallest example](geometry-plants.md#an-oak-a-spruce-an-olive-a-cedar-an-acacia-or-a-burnt-tree-of-the-engines).
+`growKind` of `geometry/plants/plant-trees.js`: [its smallest example](geometry-plants.md#an-oak-a-spruce-an-olive-a-cedar-an-acacia-or-a-burnt-tree-of-the-engines-trees-and-shrubs-of-streets-parks-and-woods-grown-by-species).
 
 ## An old round tower among the houses of a town of today, with lit windows, a gallery and a stair to its door
 
@@ -821,6 +821,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## What tool or weapon somebody has with them, by their look
 
 `toolCarried` of `geometry/people/figure-gear.js`: [its smallest example](geometry-people-a-f.md#what-tool-or-weapon-somebody-has-with-them-by-their-look).
+
+## Where shoppers stand before shelves, where a seller stands behind a counter, where a line forms at a till
+
+`standsOf` of `geometry/rooms/stands.js`: [its smallest example](geometry-rooms.md#where-shoppers-stand-before-shelves-where-a-seller-stands-behind-a-counter-where-a-line-forms-at-a-till).
 
 ## Which bushes there are, or a bush of my own
 
