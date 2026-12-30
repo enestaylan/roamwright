@@ -1,7 +1,7 @@
 /**
  * The rectorate, EA (the eastern bar of OpenStreetMap way 195602068; map data © OpenStreetMap contributors, ODbL). The plan's frame is the bar's own: z along it, its
  * [0, 0] in the middle of the porch. Known: outline, eight storeys over the drive, sixteen bays, the plant room and the low red roof on top, the two revolving doors, the hall through two storeys with its gallery, relief, brown boards and black floor,
- * the three lifts in their black wall, the numbers of some classrooms, the radio 20 steps over the fifth floor, the slate terrace at the top. Guessed: every other inner wall.
+ * the three lifts in their black wall, the numbers of some classrooms, the radio 20 steps over the fifth floor, the red tiles on top. Guessed: every other inner wall.
  *
  * @module
  */
@@ -169,14 +169,23 @@ const ofClasses = floor =>
     south: inner(SOUTH, ['waiting', 'waitingRoom'], ['assistants', 'office'], ['seminar', 'seminarRoom']),
   });
 
-// On top (north/37, 99, 102): a white plant room over the four middle bays, a low loft under red tiles to the north of it, slate under the open sky to the south.
+// On top (north/37, 99, 102, and 136 from above): a white plant room over the four middle bays, a low loft under red tiles to both sides of it, and a way round them under the open sky.
 const TERRACE = 24.5,
   [PLANT_NORTH, PLANT_SOUTH] = bayLines(6, 10),
   [PLANT_WEST, PLANT_EAST] = [-18.5, -4.5],
-  LOFT = { west: -21.6, east: -1.4, north: -39.2, low: TERRACE + 0.9, high: TERRACE + 2.75, ridge: [-11.5, -33] },
+  LOFT = {
+    west: -21.6,
+    east: -1.4,
+    north: -39.2,
+    south: 39.4,
+    low: TERRACE + 0.9,
+    high: TERRACE + 3.3,
+    ridge: { x: -11.5, north: -33, south: 33.2 },
+  },
   FELT = { surface: 'felt', colour: 0x77736a, wear: 0.4 },
   level = ([x0, z0, x1, z1], y) => [[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]], // prettier-ignore
   SKY = { sky: true, floor: { surface: 'flags', colour: 0x3c4146 } },
+  UNDER_TILES = { ceiling: { follows: 'roof', high: 2.6 } },
   inRow = (cut, at, ...parts) => ({ cut, at, parts });
 const ON_TOP = withTowers(
   inRow(
@@ -186,29 +195,46 @@ const ON_TOP = withTowers(
       'x',
       [LOFT.west, LOFT.east],
       { name: 'gutterWest', ...SKY, sides: { crossNorth: 'open', plantWest: 'open' } },
-      inRow('z', [LOFT.north], { name: 'crossNorth', ...SKY, sides: { gutterEast: 'open' } }, { name: 'loft', ceiling: { follows: 'roof', high: 2.6 }, doors: ['tanks'] }), // prettier-ignore
+      inRow(
+        'z',
+        [LOFT.north],
+        { name: 'crossNorth', ...SKY, sides: { gutterEast: 'open' } },
+        { name: 'loftNorth', ...UNDER_TILES, doors: ['tanks'] },
+      ),
       { name: 'gutterEast', ...SKY, sides: { plantEast: 'open' } },
     ),
     inRow(
       'x',
       [PLANT_WEST, -14.8, -8.4, PLANT_EAST],
-      { name: 'plantWest', ...SKY, sides: { crossSouth: 'open' }, things: [{ thing: 'roofUnit', wide: 1.1, deep: 0.6, high: 0.9, places: [-6.5, -5.2, -3.9, 5].map(z => [PLANT_WEST - 0.6, z, WEST]) }] }, // prettier-ignore
+      { name: 'plantWest', ...SKY, sides: { gutterSouthWest: 'open' }, things: [{ thing: 'roofUnit', wide: 1.1, deep: 0.6, high: 0.9, places: [-6.5, -5.2, -3.9, 5].map(z => [PLANT_WEST - 0.6, z, WEST]) }] }, // prettier-ignore
       { name: 'fans', doors: ['liftHall'] },
-      inRow('z', [-8], { name: 'tanks', doors: ['liftHall'] }, { name: 'liftHall', doors: [{ to: 'crossSouth', wide: 1.8, leaves: 2 }] }),
+      inRow('z', [-8], { name: 'tanks', doors: ['liftHall'] }, { name: 'liftHall', doors: [{ to: 'loftSouth', wide: 1.8, leaves: 2 }] }),
       { name: 'coolers', doors: ['liftHall', 'plantEast'] },
-      { name: 'plantEast', ...SKY, sides: { crossSouth: 'open' } },
+      { name: 'plantEast', ...SKY, sides: { gutterSouthEast: 'open' } },
     ),
-    { name: 'crossSouth', ...SKY },
+    inRow(
+      'x',
+      [LOFT.west, LOFT.east],
+      { name: 'gutterSouthWest', ...SKY, sides: { crossSouth: 'open' } },
+      inRow('z', [LOFT.south], { name: 'loftSouth', ...UNDER_TILES }, { name: 'crossSouth', ...SKY, sides: { gutterSouthEast: 'open' } }),
+      { name: 'gutterSouthEast', ...SKY },
+    ),
   ),
 );
 const ROOF = {
   ...{ kind: 'sloped', surface: 'pantiles', colour: 0x9c4a3c, wear: 0.4, thick: 0.25, gutter: null },
   edge: { high: 0.16, surface: 'metal', colour: 0x6f6a62, wear: 0.3 },
   slopes: [
-    // the loft's three: to the west, to the east and hipped to the north
-    [[LOFT.west, LOFT.low, LOFT.north], [LOFT.west, LOFT.low, PLANT_NORTH], [LOFT.ridge[0], LOFT.high, PLANT_NORTH], [LOFT.ridge[0], LOFT.high, LOFT.ridge[1]]], // prettier-ignore
-    [[LOFT.east, LOFT.low, PLANT_NORTH], [LOFT.east, LOFT.low, LOFT.north], [LOFT.ridge[0], LOFT.high, LOFT.ridge[1]], [LOFT.ridge[0], LOFT.high, PLANT_NORTH]], // prettier-ignore
-    [[LOFT.east, LOFT.low, LOFT.north], [LOFT.west, LOFT.low, LOFT.north], [LOFT.ridge[0], LOFT.high, LOFT.ridge[1]]], // prettier-ignore
+    // each loft's three: to the west, to the east and hipped to its end
+    ...[
+      { from: LOFT.north, to: PLANT_NORTH, ridge: [LOFT.ridge.north, PLANT_NORTH] },
+      { from: PLANT_SOUTH, to: LOFT.south, ridge: [PLANT_SOUTH, LOFT.ridge.south] },
+    ].flatMap(({ from, to, ridge: [first, last] }) => [
+      [[LOFT.west, LOFT.low, from], [LOFT.west, LOFT.low, to], [LOFT.ridge.x, LOFT.high, last], [LOFT.ridge.x, LOFT.high, first]], // prettier-ignore
+      [[LOFT.east, LOFT.low, to], [LOFT.east, LOFT.low, from], [LOFT.ridge.x, LOFT.high, first], [LOFT.ridge.x, LOFT.high, last]], // prettier-ignore
+    ]),
+    [[LOFT.east, LOFT.low, LOFT.north], [LOFT.west, LOFT.low, LOFT.north], [LOFT.ridge.x, LOFT.high, LOFT.ridge.north]], // prettier-ignore
+    [[LOFT.west, LOFT.low, LOFT.south], [LOFT.east, LOFT.low, LOFT.south], [LOFT.ridge.x, LOFT.high, LOFT.ridge.south]], // prettier-ignore
     { points: level([PLANT_WEST - 0.1, PLANT_NORTH, PLANT_EAST + 0.1, PLANT_SOUTH + 0.1], TERRACE + 4.85), ...FELT },
     // over the stairs at both ends
     { points: level([-13.5, -46.7, -9.1, -40.6], TERRACE + 2.9), ...FELT },
@@ -216,7 +242,7 @@ const ROOF = {
   ],
 };
 
-/** Eight storeys of offices and classes along two corridors, over a cellar and under a terrace. */
+/** Eight storeys of offices and classes along two corridors, over a cellar and under red tiles. */
 export default {
   name: 'Rektörlük (EA)',
   at: [85, -228.2],
@@ -541,7 +567,7 @@ export const views = [
   { name: 'doors', eye: [13, 1.7, 0], look: [0, 1.8, 0] },
   { name: 'lobby', eye: [-2.5, 1.7, 7], look: [-21, 1.6, -5] },
   { name: 'corridor', eye: [-7.2, 8.7, -30], look: [-7.2, 8.4, 20] },
-  { name: 'terrace', eye: [-2, 26.2, 36], look: [-12, 26, 0] },
+  { name: 'roof', eye: [-22, 26.2, 5], look: [-19, 25.8, 36] },
 ];
 
 /** Drawn after the map and pictures of the place, each with its year where one is told. */
@@ -550,7 +576,7 @@ export const known = [
   'sixteen bays of 5.1 m between piers: large windows on the ground floor, a closed storey with two small ones to a bay, five rows of open balconies with a broad and a narrow window, a parapet, the white plant room over the four middle bays (photographs of 2014, 2019, 2022 and 2026)',
   'two revolving doors in brown frames side by side under the deep brown porch over the road, dark steps, dark ribbed rubber, a ramp behind a wall, two flagpoles of 9 m',
   'rooms Z01, Z03, 302, 502; the radio 20 steps over the fifth floor',
-  'the roof terrace: grey wall slabs, dark slate, white and blue tube rail',
+  'red tiles to both sides of the plant room (pictures of 2022 and from the air, 2026)',
 ];
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
@@ -560,6 +586,6 @@ export const guessed = [
   'the lobby through the whole depth, reception and guard',
   "the rector's rooms, council and senate on the sixth floor beside the radio",
   'the cellar and its way into EB',
-  'what stands in the plant room, the way from the stairs to the terrace',
+  'what stands in the plant room and under the tiles, the way from the stairs to the roof',
   'four steps (one picture shows five)',
 ];
