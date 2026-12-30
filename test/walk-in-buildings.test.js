@@ -240,6 +240,18 @@ test('a court is open through all storeys, its sides glass, open or walls with w
   }
 });
 
+test('an open gallery can keep its rail without a wall hiding the bars', () => {
+  const { building, field } = visitorAt({
+    ...COURT_HOUSE,
+    fronts: [...COURT_HOUSE.fronts, { near: [10, 16], storeys: [1], parapet: false }],
+  });
+  const edge = building.walls.find(wall => wall.falls && building.rooms[wall.a].name === 'way');
+  assert.ok(edge.holes.some(hole => hole.kind === 'way' && hole.v0 === edge.y));
+  assert.ok(field.clear(10, 16.3, edge.y, 0.1));
+  assert.ok(!field.clear(10, 16.02, edge.y, 0.1));
+  assert.ok(field.clear(10, 16.02, edge.y + 1.1, 0.1));
+});
+
 test('a closed gallery parapet shows both faces even when the court below draws no room', () => {
   const building = readBuilding({ ...COURT_HOUSE, style: { rail: { filled: true } } }),
     walk = building.cells.find(cell => cell.rooms.some(room => room.name === 'way' && room.y > 0)),

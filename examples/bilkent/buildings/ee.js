@@ -8,7 +8,7 @@
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, coffeeHouse, lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, posters, pots, seats, standing } from '../dress.js';
-import { COURT } from '../ee-court.js';
+import { COURT, COURT_LIFTS, TOWER } from '../ee-court.js';
 import { USES, forUse } from '../house-uses.js';
 import { ENGINEERING, STUDIES } from '../notices.js';
 
@@ -20,8 +20,7 @@ const TRAVERTINE = 0xd1ccbf,
   BLUE = 0x34506b,
   AMBER = 0xe9a94a,
   WOOD = 0xb07a45,
-  WHITE = { surface: 'render', colour: 0xefece3, wear: 0.16 }, // round the court
-  LIFT = [32.27, -14.6, -Math.PI / 2];
+  WHITE = { surface: 'render', colour: 0xefece3, wear: 0.16 }; // round the court
 
 const EAST_STAIRS = { area: [41.4, -19.7, 47.4, -16.6], up: '+x', turns: 1, wide: 1.4 },
   STAIRS = [{ area: [14.3, -3.2, 17.9, 2.8], up: '+z', turns: 1, wide: 1.6 }, EAST_STAIRS];
@@ -57,11 +56,7 @@ const NORTH = [
     picture([13.79, -9.5, Math.PI / 2]),
     posters(STUDIES, [13.81, -16.7, Math.PI / 2]),
   ],
-  EAST = [
-    { thing: 'liftDoor', floor: { text: '{floor}' }, places: [LIFT] },
-    picture([32.37, -16.9, -Math.PI / 2]),
-    posters(STUDIES, [32.29, -8.9, -Math.PI / 2], [32.29, -9.9, -Math.PI / 2]),
-  ],
+  EAST = [picture([32.37, -16.9, -Math.PI / 2]), posters(STUDIES, [32.29, -8.9, -Math.PI / 2], [32.29, -9.9, -Math.PI / 2])],
   // and the one that goes off it to the south
   SPINE = [
     board(ENGINEERING, [39.21, 5.6, Math.PI / 2]),
@@ -296,6 +291,7 @@ export default {
     [48, 8.3],
   ],
   cellars: 2,
+  lifts: COURT_LIFTS,
   style: {
     ...DRESSED,
     called: { ...DRESSED.called, electronicsLab: 'Elektronik Laboratuvarı', machineShop: 'Atölye' },
@@ -420,7 +416,7 @@ export default {
             name: 'workshop',
             ...shopFloor,
             use: 'machineShop',
-            doors: [{ to: 'corridorWest', wide: 1.6, leaves: 2, sign: 'ATÖLYE' }],
+            doors: [{ to: 'corridorSouth', at: [24.2, -8.2], wide: 1.6, leaves: 2, sign: 'ATÖLYE' }],
           },
         },
         { words: { floor: 1 } },
@@ -498,11 +494,11 @@ export default {
           court: {
             name: 'court',
             sky: true,
-            floor: { surface: 'stone', colour: 0x958c80, wear: 0.26 },
+            floor: { surface: 'stone', colour: 0xccc8be, wear: 0.22 },
             sides: { corridorNorth: 'glass', corridorSouth: 'glass', corridorWest: 'glass' },
             doors: [
-              { to: 'corridorSouth', wide: 1.8, leaves: 2, look: { panes: true } },
-              { to: 'corridorNorth', wide: 1.8, leaves: 2, look: { panes: true } },
+              { to: 'corridorSouth', at: [23.55, -8.2], wide: 1.8, leaves: 2, look: { panes: true } },
+              { to: 'corridorNorth', at: [23.55, -17.4], wide: 1.8, leaves: 2, look: { panes: true } },
             ],
             things: COURT,
           },
@@ -740,6 +736,7 @@ export default {
         ],
       },
     },
+    ...TOWER,
     // the court's east side: a wall of blue glass that leans over it; its others are white, with open galleries to the north and south
     {
       near: [29.6, -12.8],
@@ -748,13 +745,13 @@ export default {
       wall: { surface: 'paint', colour: FRAME },
       glazed: { across: 6, up: [1, 2, 1], frame: FRAME, bar: 0.06 },
     },
-    {
-      near: [16.5, -12.8],
+    ...[-16.6, -9].map(z => ({
+      near: [16.5, z],
       storeys: [1, 2, 3, 4],
       wall: WHITE,
-      windows: { band: true, every: 1.45, sill: 1, head: 2.7, frame: 0x3e4a52, sunk: 0.15 },
-    },
-    ...[-17.4, -8.2].map(z => ({ near: [23, z], storeys: [1, 2, 3, 4], wall: WHITE })),
+      windows: { band: true, every: 1.45, sill: 0.4, head: 3.6, frame: FRAME, sunk: 0.15, panes: [1, 4] },
+    })),
+    ...[-17.4, -8.2].map(z => ({ near: [23, z], storeys: [1, 2, 3, 4], wall: WHITE, parapet: false })),
   ],
 };
 
@@ -854,7 +851,7 @@ export const views = [
   { name: 'entrance', eye: [5.4, 1.7, -7.6], look: [12, 2, -17] },
   { name: 'hall', eye: [1.6, 5.9, -19.2], look: [12, 4.6, -9], fov: 70 },
   { name: 'bridge', eye: [9.9, 5.9, -6.4], look: [6, 3.6, -20], fov: 70 },
-  { name: 'court', eye: [17.2, -2.5, -9.4], look: [27, -2.4, -15.5], fov: 68 },
+  { name: 'court', eye: [28.78, -2.5, -9.24], look: [18.3, 0.7, -13.8], fov: 68 },
   { name: 'cafe', eye: [30.8, -2.5, -4.4], look: [21, -3.2, 6], fov: 68 },
   { name: 'corridor', eye: [30.2, 1.7, -7.4], look: [14, 1.3, -6.7] },
   { name: 'workshop', eye: [17.3, -6.7, -9], look: [27, -7.9, -16], fov: 68 },
@@ -873,13 +870,14 @@ export const known = [
   'a roof of grey sheet in four slopes that fall inward to the court, nothing standing on it (picture from the air, 2022)',
   'the plaster vestibule inside the curtain wall, aluminium glazed doors, red mat, potted fig and green bin',
   'the glass corridor round the court: slatted tiles in basket weave, a tree in a stone surround, chairs of cane, steel tables, white walls four floors high with open galleries',
+  'three lifts opening west from their glazed tower in the court',
   'the Mozart Café on one side of the court',
   'numbers EE-01, 03 to 05, 101 to 103, 211, 214, 317, 412, 517',
 ];
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
   'floor at -17 m, storeys of 4.2 m, two of them under the entrance on the west',
-  'which number lies on which floor',
+  'which number lies on which floor, the workshop door and the lowest lift stop',
   'all walls but those round the court, the bridges across the high hall, what every room holds',
   'the north front',
   'how high the eaves and the edge at the court lie; that the topmost row is one of rooms on the east alone',
