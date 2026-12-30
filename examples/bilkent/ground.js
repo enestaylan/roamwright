@@ -123,7 +123,8 @@ const isBy = (line, [x, z], reach) =>
 
 // Mown grass: strawy under the woods, and thin and trodden bare along the paths, most where they are narrow for all who come by; nobody waters
 // the slopes at the campus's edge.
-const CELL = 2; // metres between the points at which the land's height is held
+const CELL = 2, // metres between the points at which the land's height is held
+  TILE = 72; // and to a side of the squares it is drawn in: a third fewer draws over the whole campus than with 48
 const fromSquare = line => Math.hypot(line[line.length >> 1][0] + 30, line[line.length >> 1][1] - 60); // metres from the middle of the campus to that of a line
 const grassOfCampus = () =>
   createNaturalCover({
@@ -272,7 +273,7 @@ export function campusGround(plans) {
     pastCampus = ({ line, points = line, width = 0 }) => points.some(([x, z]) => z <= LAND.z0 + width / 2 || x >= LAND.x1 - width / 2),
     isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
   return {
-    ...{ rect: LAND, cell: CELL, heightAt: bareLand },
+    ...{ rect: LAND, cell: CELL, tile: TILE, heightAt: bareLand },
     base: { surface: 'grass', colour: 0x666a4b, wear: 0.5, seed: 4 },
     grades,
     areas: [

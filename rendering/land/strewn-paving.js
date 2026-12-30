@@ -49,6 +49,7 @@ export function createStrewnPaving({ strewn, square = 0, seenTo = Infinity, lit 
   if (films.index.length) {
     const material = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), // prettier-ignore
       mesh = new THREE.Mesh(shapeOf(films, 4), material);
+    mesh.name = 'strewn films';
     mesh.renderOrder = -1;
     mesh.receiveShadow = true;
     held.push(mesh);
@@ -56,7 +57,7 @@ export function createStrewnPaving({ strewn, square = 0, seenTo = Infinity, lit 
   if (things.index.length) {
     const material = lit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }));
     for (const { x = 0, z = 0, ...part } of square ? inSquares(things, square) : [things]) {
-      const mesh = new THREE.Mesh(shapeOf(part, 3), material);
+      const mesh = Object.assign(new THREE.Mesh(shapeOf(part, 3), material), { name: 'strewn things' });
       mesh.receiveShadow = true;
       held.push(mesh);
       if (seenTo === Infinity) mesh.position.set(x, 0, z);
