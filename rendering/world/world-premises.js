@@ -100,9 +100,9 @@ function lightDoors({ worldGroup: parent, camera, spaces }, plans, fronts, look)
  * @param {(hour: number) => number[]} [o.awake] The share of homes and of offices alight at an hour, as `awakeAt` (city-glass.js) gives it, which it is unless given: a place where one works late.
  * @param {object | false} [o.doorLights] The light that tells the doors one can go in by, on unless `false`: a `look` of its own for `createDoorLights`.
  * @param {number} [o.eye=1.7] How high the visitor's eye is over their feet, metres.
- * @returns {{ kit: ReturnType<typeof createWalkInKit>, buildings: ReturnType<typeof createWalkInBuilding>[], update: (seconds: number, bodies?: object[]) => void, floor: () => object | null, leave: () => boolean, isIn: () => boolean, home: () => object | null, doorOf: (place: { x: number, z: number, reach?: number }) => object | null, isOf: (place: object) => boolean, dispose: () => void }} `update` once a frame, with
+ * @returns {{ kit: ReturnType<typeof createWalkInKit>, buildings: ReturnType<typeof createWalkInBuilding>[], update: (seconds: number, bodies?: object[]) => void, floor: () => object | null, leave: () => boolean, isIn: () => boolean, home: () => object | null, furnished: (plan: object) => boolean, doorOf: (place: { x: number, z: number, reach?: number }) => object | null, isOf: (place: object) => boolean, dispose: () => void }} `update` once a frame, with
  *   whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's
- *   map. `home` gives the plan around the visitor or a fixed camera, null outside. For the map use `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and
+ *   map. `home` gives the plan around the visitor or a fixed camera, null outside. `furnished` tells a plan with `peopleAtDoors` when its first rooms are ready for their occupants. For the map use `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and
  *   says whether there was any to leave; `doorOf` is the main door (one of `doorsOut`) of the house a place of the world is, null for one that is none of them, and `isOf`
  *   whether the visitor is in that house just now: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`. Whoever
  *   comes out, by a door or by `leave`, goes on in flight close over the ground, in a world whose visitor can fly.
@@ -159,10 +159,13 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     kit.glass.uAwake.value = awake(kit.glass.uHour.value);
   }
   // A fixed view can be in a room even when nobody is walking.
+  const feet = [0, 0, 0];
   function home() {
     if (visitor?.going?.()) return out.home();
     const { x, y, z } = camera.position;
-    const feet = [x, y - eye, z];
+    feet[0] = x;
+    feet[1] = y - eye;
+    feet[2] = z;
     for (let i = 0; i < buildings.length; i++) if (storeyAt(buildings[i].building, feet) !== null) return plans[i];
     return null;
   }
@@ -219,7 +222,10 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
   // the house a place of the world is, by where its name stands
   const { doorOf, houseOf } = fronts,
     isOf = place => out.isIn() && houseOf(place) === out.home();
+  const waiting = new Map();
+  for (const [i, plan] of plans.entries()) if (plan.peopleAtDoors != null) waiting.set(plan.at ?? plan, buildings[i].told);
   const premises = {
+    furnished: plan => waiting.get(plan.at ?? plan)?.furnished ?? true,
     ...{ kit, buildings, update, floor, leave, home, isIn: out.isIn, doorOf, isOf },
     dispose() {
       if (world.premises === premises) world.premises = null;
