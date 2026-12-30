@@ -14,6 +14,7 @@
  * @need the people in the houses of a place, by the plans of those houses
  * @module
  */
+import { doorsOut } from '../../geometry/premises/doors-out.js';
 import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { createLatePeople } from './late-people.js';
 import { placesOf } from './chair-parties.js';
@@ -26,13 +27,35 @@ const JOB = 'people indoors',
   BEHIND_COUNTER = { serve: 5, '': 2 }, // what their hands are at, by how often
   STAYS = [0.4, 1.4]; // minutes at one spot
 
+// Prepare their movements on approach as usual. Only the drawing waits for the doorway.
+// A world can dress the plan with a different front, keeping its name and placement.
+function atHouse(plan) {
+  const reach = plan.peopleAtDoors;
+  if (reach == null) return {};
+  const doors = doorsOut(plan, { courts: true });
+  return {
+    visibleFrom(eye, home, furnished) {
+      if (furnished && !furnished(plan)) return false;
+      if (home === plan || (home && home.name === plan.name && home.at === plan.at)) return true;
+      for (const door of doors) {
+        if (eye.y < door.y || eye.y > door.y + door.high) continue;
+        const dx = eye.x - door.x,
+          dz = eye.z - door.z,
+          before = dx * door.nx + dz * door.nz;
+        if (before >= 0 && before <= reach && Math.abs(dx * door.nz - dz * door.nx) <= door.width / 2) return true;
+      }
+      return false;
+    },
+  };
+}
+
 /** Metres past a house to which those in it are drawn. */
 export const HOUSE_SEEN = 45;
 
 /**
  * @typedef {object} HouseWithPeople
  * @property {string} name What it is called.
- * @property {object} plan Its plan, `at` where it stands and with its `turn`.
+ * @property {object} plan Its plan, `at` where it stands and with its `turn`. Set `plan.peopleAtDoors` in metres to draw its rows and fitted staff only within the house and up to that far before its entrances.
  * @property {number} most How many are in it at most.
  * @property {Record<string, number>} [dressed] How many of those are dressed for what they do there (`createLatePeople`): for `run` and `stretch`, `{ sport: 20 }`.
  * @property {Record<string, number>} [teachers] How many before its classes at most, by the names of their looks: whom the `teacher` of a row asks for.
@@ -77,7 +100,7 @@ export function createHousePeople(houses, { workers = null, hour = 12, seed = 7,
       ...{ most, dressed, looks, keepers: teachers, reach, hour, seen, middle: { x: mx, z: mz } },
       told: () => read().then(storeys => storeys.map(indoorsOf)),
     });
-    return Object.assign(people, { inRooms: true }); // the rooms' lamps light them
+    return Object.assign(people, { inRooms: true }, atHouse(plan)); // the rooms' lamps light them
   });
 }
 
@@ -107,10 +130,12 @@ export function housePosts(houses) {
  * @param {{ hour?: number, seed?: number }} [options]
  * @returns {object[]} `movers` of a world's people, one for each storey.
  */
-export const standHousePeople = (plan, rows, { hour = 12, seed = 7 } = {}) =>
-  peopleIndoors(readBuilding(plan), rows, { seed }).flatMap(({ seen, posts, ...options }) =>
+export const standHousePeople = (plan, rows, { hour = 12, seed = 7 } = {}) => {
+  const gate = atHouse(plan);
+  return peopleIndoors(readBuilding(plan), rows, { seed }).flatMap(({ seen, posts, ...options }) =>
     [
       createPlacePeople({ ...options, hour }),
       ...(posts?.length ? [createPosts({ posts, heightAt: options.heightAt, hour, seed })] : []),
-    ].map(mover => ({ ...mover, seen })),
+    ].map(mover => ({ ...mover, seen, ...gate })),
   );
+};

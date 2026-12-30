@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createHousePeople } from '../motion/towns/house-people.js';
 import { createLatePeople } from '../motion/towns/late-people.js';
 import { PLACE_PEOPLE } from '../motion/towns/place-people.js';
 
@@ -105,4 +106,44 @@ test('upper floors get their share of the house and each station gets its own un
     ],
   );
   assert.equal(people.figures.filter(f => f.role === 'sit' && !f.dressedFor).length, 0);
+});
+
+test('indoor rows can be seen at either door of a turned house, clear of the wall and roof', () => {
+  const plan = {
+      name: 'Shop',
+      at: [20, 40],
+      y: 3,
+      turn: Math.PI / 2,
+      peopleAtDoors: 4,
+      outline: [
+        [0, 0],
+        [0, 10],
+        [12, 10],
+        [12, 0],
+      ],
+      storeys: [
+        {
+          height: 4,
+          rooms: {
+            name: 'shop',
+            doors: [
+              { at: [6, 10], wide: 2 },
+              { at: [6, 0], wide: 2 },
+            ],
+          },
+        },
+      ],
+    },
+    house = { name: 'Shop', plan, rows: [], most: 1, middle: [6, 5], reach: 8 },
+    [shop, usual] = createHousePeople([house, { ...house, plan: { ...plan, peopleAtDoors: undefined } }]),
+    eye = { x: 25, y: 4.6, z: 34 };
+  assert.equal(usual.visibleFrom, undefined);
+  assert.ok(!shop.visibleFrom(eye, plan, () => false));
+  assert.ok(shop.visibleFrom(eye, { ...plan }));
+  assert.ok(shop.visibleFrom({ ...eye, x: 33 }, null));
+  assert.ok(shop.visibleFrom({ ...eye, x: 17 }, null));
+  assert.ok(!shop.visibleFrom({ ...eye, x: 31, z: 31 }, null));
+  assert.ok(!shop.visibleFrom({ ...eye, x: 31, y: 8 }, null));
+  assert.ok(!shop.visibleFrom({ ...eye, x: 31, y: 2 }, null));
+  assert.ok(!shop.visibleFrom({ ...eye, x: 35 }, null));
 });
