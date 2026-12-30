@@ -1,18 +1,19 @@
 /**
- * What tells people something from afar: a board with the ways to places, a clock on a wall, the points of a game.
+ * What tells people something from afar: a board with the ways to places, the floors of a house and what is on each, a clock on a wall, the points of a game.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { clockFace, pointsBoard, wayBoard } from 'roamwright/geometry/props/telling-parts.js';
+ * import { clockFace, floorsBoard, pointsBoard, wayBoard } from 'roamwright/geometry/props/telling-parts.js';
  *
  * wayBoard(new GeometryBuilder(), { rows: ['< LIBRARY', 'SPORTS HALL >'] }); // on two posts
  * wayBoard(new GeometryBuilder(), { rows: ['EXIT >'], posts: 0, wide: 0.9, each: 0.25, high: 0.3, color: 0x1f7a4a }); // on a wall
+ * floorsBoard(new GeometryBuilder(), { title: 'TOWN HALL', floors: [{ name: 'First floor', rooms: ['REGISTRY'] }, { name: 'Ground floor', tag: 'East', rooms: ['CASH DESK', 'LIFTS'] }] });
  * clockFace(new GeometryBuilder(), { wide: 0.4, hour: 10.15 });
  * pointsBoard(new GeometryBuilder(), { home: 48, away: 52, left: '07:35' });
  * ```
  *
  * @level part
- * @need a signpost or direction board, a wall clock, a scoreboard
+ * @need a signpost or direction board, a directory of a building's floors, a wall clock, a scoreboard
  * @module
  */
 import { definePart } from '../builder/assemble.js';
@@ -72,6 +73,75 @@ export const wayBoard = definePart(
         });
       });
     return { top: standAt(own, [0, high, 0], wide, post) };
+  },
+);
+
+/**
+ * What is on which floor of a house, on one plate: its name, then a band for each floor with the rows of that floor under it, a hair line between any two rows. A
+ * floor's `tag` stands on a light field at the right end of its band. Its joint is the middle of its back, at its lower edge. Joint: `top`.
+ */
+export const floorsBoard = definePart(
+  'floorsBoard',
+  {
+    title: ['HOUSE'],
+    floors: [
+      [
+        { name: 'First floor', rooms: ['OFFICES'] },
+        { name: 'Ground floor', rooms: ['ENTRANCE'] },
+      ],
+    ], // the uppermost first
+    wide: [1.2, 0.2, 8, 'm'],
+    each: [0.075, 0.02, 0.6, 'm'], // how high one row is; the title takes two
+    deep: [0.012, 0.004, 0.2, 'm'],
+    color: [0xf0efea],
+    band: [0x7d1a22], // of the floors, and of the plate's upper and lower edge
+    ink: [0x26262a],
+    bandInk: [0xf4f1ea],
+  },
+  (into, own) => {
+    const { title, floors, wide, each, deep, color, band, ink, bandInk, detail } = own,
+      edge = each * 0.32,
+      rows = floors.flatMap(({ name, tag, rooms = [] }) => [{ text: name, tag, isFloor: true }, ...rooms.map(text => ({ text }))]),
+      high = edge * 2 + each * (2 + rows.length),
+      half = wide / 2,
+      raised = deep + 0.001, // a band lies on the plate as a foil does
+      footOf = i => high - edge - each * (3 + i),
+      left = each * 0.3 - half,
+      write = (text, at, told) => letterRow(into, { at: standAt(own, at).at, bone: own.bone, detail, text, align: 'left', ...told });
+    within(into, 'iron', own, builder => {
+      const { casing } = metalBench(builder, own, color);
+      casing([-half, 0, 0], [half, high, deep], { against: [[0, 0, -1]] });
+    });
+    if (detail > 1) return { top: standAt(own, [0, high, 0], wide, deep) };
+    within(into, 'iron', own, builder => {
+      const field = (from, to, out, colour) =>
+        metalBench(builder, own, colour).casing([...from, deep], [...to, out], { against: [[0, 0, -1]] });
+      for (const y of [0, high - edge]) field([-half, y], [half, y + edge], raised, band);
+      rows.forEach(({ tag, isFloor }, i) => {
+        const y = footOf(i);
+        if (isFloor) field([-half, y], [half, y + each], raised, band);
+        else if (!detail && rows[i + 1] && !rows[i + 1].isFloor)
+          field([left, y - each * 0.01], [-left, y + each * 0.01], deep + 0.0005, ink);
+        if (tag) field([half - wide * 0.24, y + each * 0.14], [half - each * 0.14, y + each * 0.86], raised + 0.001, color);
+      });
+    });
+    write(title, [left, footOf(-1) + each * 0.55, deep], { high: each * 0.9, fit: wide - each * 0.6, color: ink });
+    rows.forEach(({ text, tag, isFloor = false }, i) => {
+      const y = footOf(i) + each * 0.29;
+      write(text, [left, y, isFloor ? raised : deep], {
+        high: each * 0.42,
+        fit: tag ? wide * 0.7 : wide - each * 0.6,
+        color: isFloor ? bandInk : ink,
+      });
+      if (tag)
+        write(tag, [half - (wide * 0.24 + each * 0.14) / 2, y, raised + 0.001], {
+          align: 'middle',
+          high: each * 0.4,
+          fit: wide * 0.2,
+          color: ink,
+        });
+    });
+    return { top: standAt(own, [0, high, 0], wide, deep) };
   },
 );
 
