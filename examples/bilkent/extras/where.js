@@ -33,7 +33,7 @@ export const CLUB_STANDS = [
     },
   },
   {
-    ...{ x: -20.6, z: 11.9, turn: 0.05, pick: 0.62 },
+    ...{ x: -19.9, z: 12.8, turn: 0.05, pick: 0.62 },
     stand: {
       ...{ name: 'YOUNG TEMA', says: 'PLANT A TREE WITH US', cloth: 0x2c5a3a, heaps: 4, chair: 0x3a3d40 },
       rollUps: [rollUp(['YOUNG TEMA', 'BILKENT'], { disc: 0x9dbb7c })],
