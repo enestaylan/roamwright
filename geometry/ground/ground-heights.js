@@ -3,9 +3,11 @@
  * beside it. Worker-safe.
  *
  * ```js
+ * const bank = gradeBeside({ wall: [[0, 0], [1, 8]], foot: [[0, 1], [8, 2]], climb: 0.05 });
  * const heightAt = workedHeights({
  *   heightAt: (x, z) => x * 0.04,
  *   grades: [
+ *     { points: [[-2, 0], [0, 0], [1, 8], [-2, 8]], y: bank },
  *     { points: [[-20, -10], [20, -10], [20, 10], [-20, 10]], y: 0, blend: 8 }, // a square, level
  *     { line: [[20, 0, 0], [60, 2, 5]], width: 4, blend: 5 }, // a path that climbs from it
  *   ],
@@ -24,6 +26,40 @@ const CELL = 12, // metres, of the squares what is near is filed in
   STEEPEST_AT = 1.5, // times as steep as on the whole a bank is in its middle
   GIVING_WAY = 3, // metres past the level beside a road over which a path comes to its own height, and past that beside a car park
   WIDEST_BANK = 26; // metres a bank runs out at the most
+
+/**
+ * A walk that follows the measured heights along a straight wall and slopes across it. Beyond the first and last
+ * readings the height along the wall holds steady. Behind the wall there is no cross slope.
+ * @param {object} o
+ * @param {number[][]} o.wall Two points of the wall in [x, z].
+ * @param {number[][]} o.foot At least two [distance along the axis, height] pairs, strictly increasing or decreasing along that axis.
+ * @param {number} [o.axis=1] Which coordinate to measure along, 0 for x, 1 for z.
+ * @param {number} [o.side=-1] The walk is on the side of lesser other coordinate, or 1 for greater.
+ * @param {number} [o.climb=0] Rise per metre out from the wall along the other axis.
+ * @returns {(x:number, z:number) => number} A grade's `y` for `workedHeights`.
+ */
+export function gradeBeside({ wall: [a, b], foot, axis = 1, side = -1, climb = 0 }) {
+  const start = a[axis],
+    length = b[axis] - start,
+    edge = a[1 - axis],
+    across = b[1 - axis] - edge,
+    last = foot.length - 1;
+  if (!length || last < 1) throw new RangeError('A grade needs a wall along its axis and at least two heights');
+  const increasing = foot[last][0] > foot[0][0];
+  for (let i = 1; i <= last; i++)
+    if ((foot[i][0] - foot[i - 1][0]) * (increasing ? 1 : -1) <= 0) throw new RangeError('Heights must follow the wall in order');
+  return (x, z) => {
+    const along = axis ? z : x,
+      away = axis ? x : z;
+    let k = 1;
+    while (k < last && (increasing ? foot[k][0] < along : foot[k][0] > along)) k++;
+    const [u, h] = foot[k - 1],
+      [v, j] = foot[k],
+      share = Math.max(0, Math.min(1, (along - u) / (v - u))),
+      wall = edge + (across * (along - start)) / length;
+    return h + (j - h) * share + Math.max(0, side * (away - wall)) * climb;
+  };
+}
 
 const rankOf = ({ first, firm }) => (first ? 2 : firm ? 1 : 0),
   easeIn = share => share * share * (3 - 2 * share);

@@ -10,11 +10,12 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { SAPLINGS } from './center/library-bed.js';
 import { isSwept } from './ground.js';
+import { RESEARCH_PATHS } from './data/map.js';
 import { PRECINCT } from './levels.js';
 import { TERRACE_FITTINGS } from './data/food-terrace.js';
 import { COURT_FITTINGS } from './data/sports-garden.js';
 import { STREET_THINGS } from './lojmans/street-things.js';
-import { BY_ROADS, BY_WALKS, LOT_LAMP, MASTS_AT_KERB, SHELTER } from './data/furniture.js';
+import { BY_ROADS, BY_WALKS, LOT_LAMP, MASTS_AT_KERB, RESEARCH_FURNITURE, SHELTER } from './data/furniture.js';
 import { ROUND_ROADS, roadSheet } from './outskirts.js';
 import { classOf, isOfStaff } from './road-looks.js';
 import { LOT_LAMPS } from './roads.js';
@@ -65,7 +66,17 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
     known = campusSigns({ isFree, isOnRoad, crossings }),
     // The short stop by the lawn has a paved base and a twin-arm mast to its right.
     mast = { ...LOT_LAMP, x: 201.6, z: 145.2, ax: MESCIT.ax, az: MESCIT.az, up: 9.6 },
-    placed = onGround([...lots, ...stops, MESCIT, mast, ...known, ...STREET_THINGS, ...COURT_FITTINGS, ...TERRACE_FITTINGS]),
+    placed = onGround([
+      ...lots,
+      ...stops,
+      MESCIT,
+      mast,
+      ...known,
+      ...STREET_THINGS,
+      ...COURT_FITTINGS,
+      ...TERRACE_FITTINGS,
+      ...RESEARCH_FURNITURE,
+    ]),
     // The adjoining road can put a mast in the same island. Its staked trees stand before any more furniture.
     occupied = [...standing, ...placed, ...SAPLINGS],
     clear = [...crossings.map(({ x, z }) => ({ x, z, r: 6 })), ...[...stops, MESCIT].map(({ x, z }) => ({ x, z, r: 5 }))],
@@ -88,7 +99,8 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
         ...{ kind: 'globe', colour: 0x5d6563, up: 4.4, x, z, ax, az, pick: 0.5 },
       })),
     ),
-    ways = WALKS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) }))
+    ways = WALKS.filter(way => !RESEARCH_PATHS.includes(way))
+      .map(({ line, ...row }) => ({ ...row, line: readMapLine(line) }))
       .filter(({ line, width }) => width >= 1.6 && isNear(line) && !line.every(point => insidePolygon(PRECINCT, ...point)))
       .map(way => ({ ...way, things: BY_WALKS[walkClass(way.line[way.line.length >> 1])] }));
   return [

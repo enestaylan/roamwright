@@ -14,7 +14,6 @@ import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { roadSheet } from '../examples/bilkent/outskirts.js';
 import { spots, views } from '../examples/bilkent/place.js';
-import { plantedPlaces } from '../examples/bilkent/planting-places.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { BENCHES, ROUNDED } from '../examples/bilkent/things.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
@@ -49,7 +48,7 @@ const nearLine = (line, x, z) =>
 const outlines = HOUSES.map(({ points, line, letter, name }) => ({ line: points ?? readMapLine(line), name: letter ?? name })),
   waters = Object.values(WATERS).filter(water => typeof water === 'string').map(readMapLine), // prettier-ignore
   stairs = STEPS.map(({ line, width }) => ({ line: readMapLine(line), width })),
-  { trees } = plantedPlaces(campus, { isOpen: () => true, seed: 11, clear: [] }),
+  { trees } = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }, campusGround(plans).roads),
   doors = [
     ...entrances.map(({ x, z }) => [x, z]),
     ...plans.flatMap(plan => {
@@ -200,7 +199,12 @@ test('no two stand in one another', () => {
 });
 
 test('none stands at a lamp, a sign, a bin or anything else set out along the roads', () => {
-  const rows = furniture({ standing: [...ROUNDED, ...EXTRA_BLOCKS], crossings: crossings(), isFree: () => true });
+  const rows = furniture({
+    standing: [...ROUNDED, ...EXTRA_BLOCKS],
+    crossings: crossings(),
+    surfaceAt: campus.surfaceAt,
+    isFree: () => true,
+  });
   const off = placed.flatMap(({ row, blocks }) =>
     rows
       .filter(({ x, z }) => blocks.some(block => Math.hypot(block.x - x, block.z - z) < block.r + 0.4))

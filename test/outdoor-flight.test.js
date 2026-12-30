@@ -61,6 +61,13 @@ test('a stair between two roads fits both ends without losing risers', () => {
   const [fit] = flightsBeside([run], (_x, z) => z < 0.3 || z > 3.7, { most: 1, trim: true });
   assert.equal(fit.steps, run.steps);
   assert.ok(fit.from[1] >= 0.3 && fit.to[1] <= 3.7);
+  // The 2 cm nosing would overhang either kerb if the flight stopped at the first clear sample.
+  for (const y1 of [-1.2, 1.2]) {
+    const [short] = flightsBeside([{ ...run, y1 }], (_x, z) => z < 0.39 || z > 3.61, { most: 1, trim: true });
+    assert.equal(short.steps, run.steps);
+    assert.ok(short.from[1] >= 0.39 + (y1 > 0 ? 0.02 : 0));
+    assert.ok(short.to[1] <= 3.61 - (y1 < 0 ? 0.02 : 0));
+  }
 });
 
 test('stairs on and beyond the seam have one set of rails and continuous walking heights', () => {

@@ -8,7 +8,9 @@
 import { airDuct, drinksTap, floorDrain, hoodWasher, steamOven, tiltKettle } from './canteen-machine-parts.js';
 import { bottleRows } from './cookware-parts.js';
 import { FITTED } from './craft.js';
+import { steelCase } from './desk-parts.js';
 import { burners, extractHood, legTable, sinkTop, stoveBody, uprightCabinet, wireShelving } from './kitchen-parts.js';
+import { STEEL } from './sheet-metal.js';
 import { spread } from './spread.js';
 import { vessel } from './vessel-parts.js';
 
@@ -24,6 +26,7 @@ const pot = (wide, high, color, closed = true) => ({
     recipe: { pot: { part: vessel, outline: POT, wide, high, thick: 0.004, wear: 0, of: 'polished', color, closed } },
   }),
   POTS = [pot(0.36, 0.28, 0xb0b4b4), pot(0.4, 0.14, 0xa7abab, false), pot(0.3, 0.24, 0xb9bcbb), pot(0.32, 0.12, 0xc3c0b6, false), pot(0.24, 0.2, 0xa9acac)], // prettier-ignore
+  CHERRY = 0x7a2f1c, // the fronts of a fitted kitchen
   CANS = [0xc8ccca, 0xb3372c, 0xd9d2bd, 0x3d6b45, 0xc99a3a, 0xb9bfc0];
 
 /**
@@ -54,6 +57,21 @@ export const KITCHEN = {
     title: 'Sink with two basins',
     usual: { wide: 1.8, deep: 0.7, high: 0.9 },
     recipe: { legs: { part: legTable, topped: false }, sink: { part: sinkTop, on: 'legs.top', ...FITTED } },
+  },
+  kitchenCounter: {
+    title: 'Kitchen cupboards under a top with a basin',
+    takesRoom: ({ wide, deep, high }) => ({ wide, deep: deep + 0.03, high: high + 0.35, back: deep / 2 }), // with its handles and its tap
+    usual: { wide: 2.4, deep: 0.62, high: 0.9, color: CHERRY },
+    recipe: {
+      cases: { part: steelCase, rows: 1, across: 4, doors: 4, drawn: 0.24, plinth: 0.12, under: 0.04, of: 'polished' },
+      top: { part: sinkTop, on: 'cases.top', ...FITTED, basins: 1, drain: 0.75, color: 0xe4dfd0, metal: STEEL },
+    },
+  },
+  hungCupboards: {
+    title: 'Cupboards hung on a wall',
+    takesRoom: ({ wide, deep, high }) => ({ wide, deep: deep + 0.03, high, back: deep / 2 }),
+    usual: { wide: 2.4, deep: 0.34, high: 0.68, color: CHERRY },
+    recipe: { cases: { part: steelCase, rows: 0, doors: 4, plinth: 0, of: 'polished' } },
   },
   extractHood: { title: 'Hood over a stove', hangs: true, bars: false, recipe: { hood: { part: extractHood } } },
   wireShelves: { title: 'Wire shelves', recipe: { shelves: { part: wireShelving } } },

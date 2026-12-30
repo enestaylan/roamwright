@@ -11,7 +11,7 @@ export { layLandingRails } from './landing-rails.js';
 export { flightsAlong, guardFlight, layFlight } from './outdoor-flight.js';
 export { createLaidCover, LAID_TURF } from './laid-cover.js';
 export { basinArea, roundOutline } from './basin.js';
-export { heldHeights, workedHeights } from './ground-heights.js';
+export { gradeBeside, heldHeights, workedHeights } from './ground-heights.js';
 export { gradeWays } from './graded-ways.js';
 export { pavedSquare, pavedWays, WAY_MAKES, WAY_PARTS } from './paved-ways.js';
 export { ROAD_MARK, roadMarks } from './road-marks.js';

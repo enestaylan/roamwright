@@ -218,7 +218,7 @@ const plan = hallOnlyPlan({
 }); // as `readBuilding` takes it
 ```
 
-**Gives back:** A plan, as `readBuilding` takes it. **Shown by:** [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js), [bilkent/buildings/nanotam.js](../../examples/bilkent/buildings/nanotam.js).
+**Gives back:** A plan, as `readBuilding` takes it.
 
 ## A house on uneven ground whose door is neither buried nor in the air
 
@@ -842,7 +842,7 @@ storeyRooms(FLOOR, { north: ['101', '102', ['deans', 'office']], hall: { things:
 // the `rooms` of a storey: three rooms with their doors to the corridor, the corridor, and the hall with its seats
 ```
 
-**Gives back:** The `rooms` of a storey, as `readBuilding` takes them. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/b.js](../../examples/bilkent/buildings/b.js).
+**Gives back:** The `rooms` of a storey, as `readBuilding` takes them. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
 
 ## The floors, walls and stairs of a building with rooms, to walk on and be stopped by
 
@@ -1041,6 +1041,27 @@ stairRails(building).map(({ byWall, line }) => [byWall, line.length]); // each a
 ```
 
 **Gives back:** In the plan's frame; none of a round stair, whose strings are its rail (that of the hole over it is among `railsOf`), nor of one told without a rail.
+
+## The roof of a canteen, a hall or a terminal: sheet metal in one low fold with deep eaves
+
+`buildFoldedRoof` of `geometry/premises/folded-roof.js` ([Parts](part.md)). A broad roof of sheet metal over a large house of today, folded once along a ridge: standing seams that run down from it, an eave far out over the walls with boards under it, the walls drawn up to it at its ends, holes where the rooms below have their roof lights, dormers of dark glass that lean out of it and boxes for the air. A plan has it by `roof: { kind: 'folded', ... }`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFoldedRoof } from 'roamwright/geometry/premises/folded-roof.js';
+
+const faces = new CityFaces();
+buildFoldedRoof(faces, {
+  outline: [[0, 0], [0, 30], [18, 30], [18, 0]],
+  y: 7,
+  ridge: [[9, 0], [9, 30]],
+  eave: [1.5, 0.8, 1.2, 0.8], // one for each side of the outline
+  dormers: [{ at: [4, 8], wide: 3.4, deep: 1.8, high: 1.1 }],
+  boxes: [{ at: [13, 24], wide: 2.4, deep: 1.4, high: 1.9 }],
+});
+```
+
+**Gives back:** How high the sheet lies at a place, for whatever else stands on it.
 
 ## The shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles
 
