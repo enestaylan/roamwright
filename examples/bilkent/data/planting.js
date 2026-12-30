@@ -552,7 +552,12 @@ export const MAYFEST_ROW =
 export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 305,88 281,112 250,131 221,145 188,146';
 
 /** Lawns with no trees: before G and behind the Mayfest shelter. */
-export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', MAYFEST_LAWN];
+export const TREELESS = [
+  '33.5,66 47,66 47,80 33.5,80',
+  MAYFEST_LAWN,
+  // Between the plums at 78 the low junipers leave its numbered canopy in view from the steps.
+  '-249,442 -227,439.8 -227,448.4 -249,451.4',
+];
 
 /** Only the surveyed trees of BY_EE stand between the east front and the car park. */
 export const EAST_BANK = '174,-352 206,-352 206,-312 174,-312';
