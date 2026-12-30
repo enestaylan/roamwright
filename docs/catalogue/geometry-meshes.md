@@ -228,6 +228,8 @@ const crate = new THREE.BoxGeometry(1, 1, 1),
   shared = geometryView(crate); // its own identity, the same buffers on the card
 ```
 
+**Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
+
 ## Right light on a cloth or a wave whose points move each frame
 
 `writeSmoothNormals` of `geometry/meshes/smooth-normals.js` ([Matter and motion](matter.md)). Smooth vertex normals for a mesh re-laid every frame (a wave's front, a cloth): the same sums as Three.js's `computeVertexNormals` (each triangle's unnormalised face normal added to its three corners, then each normalised), written straight into the geometry's typed arrays, with no vector objects and no per-vertex calls, several times faster.

@@ -5,6 +5,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('fs'),
   os = require('os'),
   path = require('path');
+const { coresOf, fewOf, withFewCores } = require('./few-cores.cjs');
 const { createPageDriver, installCuts } = require('./page-driver.cjs');
 
 // A stand-in for Playwright and for the headless shell, named outright through the driver's environment variables.
@@ -260,4 +261,19 @@ test('a visit has a context of its own, remembers what it is told, and says the 
   ]);
   page.pageerror(new Error('no such stone'));
   assert.deepEqual(said, ['PAGE ERROR no such stone']);
+});
+
+test('a look builds its pages with three of ten cores or four of fifteen, and a run told of none with them all', async () => {
+  assert.deepEqual([4, 10, 15].map(fewOf), [2, 3, 4]);
+  const told = async word => {
+    const said = [],
+      open = async () => ({ addInitScript: async (_, cores) => said.push(cores) }),
+      browser = withFewCores({ newContext: open, newPage: open }, coresOf(word, 10));
+    await browser.newContext();
+    await browser.newPage();
+    return said;
+  };
+  assert.deepEqual(await told('few'), [3, 3]);
+  assert.deepEqual(await told('5'), [5, 5]);
+  for (const word of ['all', '', undefined]) assert.deepEqual(await told(word), []);
 });

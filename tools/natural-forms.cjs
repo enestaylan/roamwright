@@ -92,7 +92,7 @@ function formsInPage({ handle, eye: given, limits, most }) {
     if (!position || !normal) return;
     const places = numbersOf(position),
       lights = numbersOf(normal),
-      { surfaces } = material.userData, // what the numbers of a mesh of many stuffs are called
+      { surfaces, surfaceCount } = material.userData, // what the numbers of a mesh of many stuffs are called
       kindNames = surfaces && Object.fromEntries(Object.entries(surfaces).map(([title, number]) => [number, title])),
       kinds = aKind && surfaces && numbersOf(aKind, 1),
       order = cornersOf(object),
@@ -115,7 +115,7 @@ function formsInPage({ handle, eye: given, limits, most }) {
     const told = material.userData.wornMarks,
       marked = corner =>
         told === 'aKind'
-          ? kinds[corner] >> 5
+          ? Math.floor(kinds[corner] / surfaceCount)
           : Math.round((1 - Math.hypot(lights[corner * 3], lights[corner * 3 + 1], lights[corner * 3 + 2])) / 0.08),
       along = (a, b) => (((a ^ b) & 3) === 1 ? 1 : ((a ^ b) & 3) === 2 ? 2 : 0), // a level side joins 0 and 1 or 2 and 3, an upright one 0 and 2 or 1 and 3
       isWorn = (a, b) => (marked(a) & marked(b) & along(a, b)) > 0,
@@ -131,7 +131,7 @@ function formsInPage({ handle, eye: given, limits, most }) {
         const at = [order[t] * 3, order[t + 1] * 3, order[t + 2] * 3],
           spots = at.map(o => times(m, places[o], places[o + 1], places[o + 2], 1));
         if (Math.min(...spots.map(([x, y, z]) => Math.hypot(x - eye[0], y - eye[1], z - eye[2]))) > limits.reach) continue;
-        const kind = kinds ? kindNames[kinds[order[t]] & 31] : '';
+        const kind = kinds ? kindNames[kinds[order[t]] % surfaceCount] : '';
         let soup = byKind.get(kind);
         if (!soup) byKind.set(kind, (soup = { position: [], normal: [], worn: [] }));
         soup.worn.push(wornIn(order[t], order[t + 1], order[t + 2]));

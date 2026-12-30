@@ -57,11 +57,12 @@ export const SURFACE = Object.freeze({
   chequer: 28, // sheet steel with raised lozenges, rubbed bright: cellar doors, covers, ramps
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
   veneer: 31, // sheets of thin wood on board, varnished: wainscots, cupboards, doors; metres up run along its grain
+  travertine: 32, // sawn slabs in courses, hardly a shade between them, the stone's level beds and pits in each; on a floor the same slabs, larger
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
 });
 
-/** How many surfaces a corner can tell apart: above them its number says which sides of its face are worn edges (`wornSides`). */
-export const SURFACES = 32;
+/** A solid corner carries its surface in six bits and its two worn sides (`wornSides`) in the remaining bits. */
+export const SURFACES = 64;
 
 /**
  * Metres that the edge of each surface, by its number, is worn round by when it is neither new nor ruined; none where nothing has an edge to wear, as
@@ -70,7 +71,17 @@ export const SURFACES = 32;
 export const WORN_BY = Object.freeze(
   Object.entries({
     ...{ paint: 0.004, metal: 0.003, steel: 0.003, chequer: 0.003, panel: 0.004, tile: 0.003, wood: 0.005, slate: 0.005, cloth: 0.006 },
-    ...{ brick: 0.007, pantiles: 0.008, precast: 0.01, concrete: 0.012, flags: 0.012, render: 0.013, stone: 0.014, setts: 0.014 },
+    ...{
+      brick: 0.007,
+      pantiles: 0.008,
+      precast: 0.01,
+      concrete: 0.012,
+      flags: 0.012,
+      render: 0.013,
+      stone: 0.014,
+      travertine: 0.014,
+      setts: 0.014,
+    },
     ...{ granite: 0.016, quay: 0.022, rubble: 0.026 },
   }).reduce((all, [name, metres]) => all.with(SURFACE[name], metres), new Array(SURFACES).fill(0)),
 );
@@ -561,7 +572,7 @@ const PER_FACE = { position: 12, normal: 16, paint: 16, along: 8, kind: 16 };
  *
  * @param {ReturnType<CityFaces['parts']>} parts The faces.
  * @param {number[]} kinds Numbers of `SURFACE`, or of `ROOM` for panes.
- * @returns {ReturnType<CityFaces['parts']>[]} `[those, the others]`, each with the sphere of all; `parts` itself where all are of one side.
+ * @returns {ReturnType<CityFaces['parts']>[]} `[those, the others]`, each with the sphere and box of all; `parts` itself where all are of one side.
  */
 export function facesApart(parts, kinds) {
   const isAsked = Array.from({ length: parts.faces }, (_, i) => {
@@ -572,7 +583,7 @@ export function facesApart(parts, kinds) {
   return [true, false].map(side => {
     const faces = side ? asked : parts.faces - asked;
     if (faces === parts.faces) return parts;
-    const taken = { sphere: parts.sphere, faces, panes: parts.panes };
+    const taken = { sphere: parts.sphere, box: parts.box, faces, panes: parts.panes };
     for (const [name, size] of Object.entries(PER_FACE)) {
       const to = (taken[name] = new parts[name].constructor(faces * size));
       let at = 0;

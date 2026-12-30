@@ -18,7 +18,7 @@
 
 import * as THREE from 'three';
 import { createNoise } from '../../math/numbers/noise.js';
-import { SURFACE } from '../../geometry/builder/city-surface.js';
+import { SURFACE, SURFACES } from '../../geometry/builder/city-surface.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { fillPixels } from '../../math/textures/surface-textures.js';
 import { streetHeightUniforms } from './street-heights.js';
@@ -301,6 +301,6 @@ export function createCityMaterial(uniforms, { over = false, floods } = {}) {
     },
   });
   // where its corners say which edges are worn, and what their other numbers mean: read by tools/natural-forms.cjs
-  Object.assign(material.userData, { wornMarks: 'aKind', surfaces: SURFACE });
+  Object.assign(material.userData, { wornMarks: 'aKind', surfaces: SURFACE, surfaceCount: SURFACES });
   return material;
 }

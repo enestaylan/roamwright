@@ -12,6 +12,20 @@ import * as THREE from 'three';
 const { houses } = planQuarter({ seed: 7 }),
   glassOf = level => houses.map(spec => buildHouse(spec, { level }).glass);
 
+test('every surface fits beside both worn sides in the same byte', () => {
+  const faces = new CityFaces(),
+    colour = [120, 100, 80];
+  for (const kind of Object.values(SURFACE)) assert.ok(kind < SURFACES && kind + 3 * SURFACES <= 255);
+  faces.use(SURFACE.travertine, colour).slab([0, 1], [0, 1], [0, 1], SIDE.all);
+  faces.use(SURFACE.paint, colour).panel(3, 0, 4, 1);
+  const parts = faces.parts(),
+    [stone, paint] = facesApart(parts, [SURFACE.travertine]);
+  assert.equal(stone.faces, 6);
+  assert.equal(paint.faces, 1);
+  assert.equal(stone.box, parts.box);
+  assert.equal(stone.kind[0], SURFACE.travertine + 3 * SURFACES);
+});
+
 test('wear leaves a brick a brick, and a distant front keeps its whole number after a split', () => {
   const walls = new CityFaces(),
     glass = new CityFaces({ panes: true }),
