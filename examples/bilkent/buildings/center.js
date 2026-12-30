@@ -1,7 +1,7 @@
 /**
  * Bilkent Center (OpenStreetMap way 267154230; map data © OpenStreetMap contributors, ODbL), in metres from the north-west corner of its outline.
- * Known: the outline, the two ways in from the south, a supermarket with its tills along one long hall, food counters in the west, a department store in the south-west corner, a new walk with some twenty
- * shops, a café under a glass roof, the station's end in the east. Guessed: which shop lies where, all inner sizes and heights.
+ * Known, off the map and the photographs: the outline; the coloured gable over the way in from the court, the glazed street behind it with the market along its north side; the hall with the travelators, which comes up from
+ * the lower court in the west; the striped walk; the food court beside the fashion house; the street of restaurants in the east. Guessed: how long each is, and which shop lies where.
  *
  * @module
  */
@@ -10,90 +10,137 @@ import { shopArcade } from 'roamwright/geometry/premises/shop-arcade.js';
 import { MALL_USES } from 'roamwright/geometry/rooms/mall-uses.js';
 import { LABELS } from '../center/goods.js';
 import { market } from '../center/market.js';
-import { DEPARTMENT_CLOTHES, FOOD, GLASS_WALK, NEW_WALK, STREET_NORTH, STREET_SOUTH } from '../center/shops.js';
+import { groundOf, place } from '../center/place.js';
+import { around, DEEP, GABLE, TINTS } from '../center/outside.js';
+import { BRANDS, FASHION_CLOTHES, FOOD, GLASS_WALK, NEW_WALK, STREET_NORTH, STREET_SOUTH } from '../center/shops.js';
+import { stationRooms } from '../center/station.js';
 
-const HEIGHT = 6,
+const HEIGHT = 9, // of the ground storey, as high as the glazed street
+  LID = 6, // where the ceilings of the lower walks hang
   SIDEWAYS = Math.PI / 2,
   // where the walks lie, equal z, and the lines all is cut by, equal x
-  STREET = [68, 78],
+  STREET = [68, 80],
   NEW = [36, 45],
   GLASS = [94, 102],
-  [STORES, MARKET_END, STATION] = [26.4, 106, 176];
+  [STORES, MARKET_END, STATION, STREET_END] = [26.4, 106, 176, 184],
+  HALL = [47, 62, 99], // of the travelators: its west and east wall, and where the floor over it ends
+  STEEL = 0x24282b,
+  // two belts side by side and an ordinary stair beside them, up to the edge of the floor
+  STAIRS = [
+    { area: [51.6, HALL[2], 54.6, 112.4], up: '-z', moving: { belt: 1, filled: 0, color: 0x9aa0a3 } },
+    { area: [48, HALL[2], 50.6, 106.6], up: '-z' },
+  ],
+  WALNUT = 0x6d4a30;
 
-const CREAM = { surface: 'granite', colour: 0xd8cfc0, wear: 0.2 },
-  BANDS = { ...CREAM, stripes: { surface: 'granite', colour: 0x8f8b84, wide: [2.1, 0.7], along: 'z' } },
-  // cream and grey bands across the way one walks, light panels, and a dark slab behind the open ceiling
+const TILES = { surface: 'flags', seed: 60, colour: 0x968d80, wear: 0.3 }, // grey-beige stoneware, 60 cm
+  STRIPED = { surface: 'granite', colour: 0xd9cfbd, wear: 0.2, stripes: { surface: 'granite', colour: 0x43332b, wide: [1.5, 1.5], along: 'x' } }, // prettier-ignore
+  paint = (colour, more) => ({ surface: 'paint', colour, ...more }),
+  // the glazed street: white steel under the roof, boards over the shops
+  STREET_ROOM = {
+    ...{ floor: TILES, wall: paint(0x54575a, { wear: 0.15 }), ceiling: paint(0xd4d5d2), lamps: { every: 4.8, power: 0.9 }, dressing: null },
+    dress: { grid: 0, lights: 0, seats: 14, panels: { thing: 'slatPanel', lying: true, broad: 0.1, gap: 0.13, board: 0x2b2826, wood: WALNUT } }, // prettier-ignore
+  },
   WALK = {
-    ...{ floor: BANDS, wall: { surface: 'paint', colour: 0xd9d9d5, wear: 0.15 } },
-    ...{ ceiling: { surface: 'paint', colour: 0x3a3c3e }, lamps: { every: 4.2, power: 0.95 }, dressing: null },
+    ...{ floor: STRIPED, wall: paint(0xc9c7c1, { wear: 0.15 }), dressing: null },
+    ...{ ceiling: paint(0x3a3c3e, { high: LID }), lamps: { every: 4.2, power: 0.95 } },
+    dress: { lights: 0, grid: 0.6, tiles: { colours: [0xff4f86, 0xff8a3c, 0xff6a5a], share: 0.13, power: 0.42 } },
   },
   store = (name, more) => ({ name, dressing: null, lamps: null, ...more }),
   between = (at, parts) => ({ cut: 'x', at, parts });
 
-const marketFront = (from, to, door, along, sign) => ({
-  ...{ thing: 'shopFront', wide: to - from, high: 5, brow: 1.1, door, along, places: [[(from + to) / 2, STREET[0], 0]] },
-  ...{ browColor: 0xb3262b, name: sign ? { text: sign } : null },
+const marketFront = (from, to, door, along) => ({
+  ...{ thing: 'shopFront', wide: to - from, high: 5, brow: 1.4, door, along, places: [[(from + to) / 2, STREET[0], 0]] },
+  ...{ color: 0xe6e6e2, browColor: 0xf0efea, name: null },
 });
-const board = (x, z, yaw, text) => ({
-  ...{ thing: 'aisleBoard', y: HEIGHT - 0.4, drop: 1.1, wide: 2.6, high: 0.62, places: [[x, z, yaw]] },
-  ...{ board: { color: 0x26292c }, words: { text } },
+const sign = (text, x, color, more) => ({
+  ...{ thing: 'wallName', text, high: 0.95, stroke: 0.24, out: 0.09, of: 'glow', color, y: 3.82, places: [[x, STREET[0] + 0.08, 0]] },
+  ...more,
+});
+const board = (x, z, yaw, text, more) => ({
+  ...{ thing: 'aisleBoard', y: LID - 0.4, drop: 1.1, wide: 2.6, high: 0.62, places: [[x, z, yaw]] },
+  ...{ board: { color: 0x26292c }, words: { text }, ...more },
+});
+// what hangs in the glazed street from `from` to `to`: domes on long cords, and white steel to either side of the glass
+const overStreet = (from, to) => {
+  const long = to - from,
+    many = Math.max(1, Math.round(long / 9)),
+    xs = Array.from({ length: many }, (_, i) => from + ((i + 0.5) / many) * long);
+  return [
+    { thing: 'shadeLamp', y: HEIGHT - 0.42, wide: 0.9, high: 0.5, drop: 2.1, shape: 'bell', bulb: 0.18, color: 0x1a1c1e, places: xs.flatMap(x => [[x - 1.6, STREET[0] + 1.7], [x + 1.6, STREET[1] - 1.7]]) }, // prettier-ignore
+    ...[STREET[0] + 1.2, STREET[1] - 1.2].map(z => ({ thing: 'gridCeiling', y: HEIGHT - 0.75, wide: long - 0.3, deep: 2.1, cell: 0.7, blade: 0.035, high: 0.28, main: 0, color: 0xe9e9e5, places: [[(from + to) / 2, z]] })), // prettier-ignore
+  ];
+};
+const skylit = (from, to) => ({
+  ...{ at: [[(from + to) / 2, (STREET[0] + STREET[1]) / 2, to - from - 1.2, 7]], high: 0.4, colour: STEEL, lining: 0xd8d9d6 },
+  pitched: { rise: 2.3, truss: 5, every: 1.5 },
 });
 
-// ── The long street, from the food hall in the west to the station: known, "a very long corridor" of shops with the market's tills along it ──
-const STREET_CUTS = [STORES, 53, 79.65, MARKET_END, 138],
+// ── The glazed street, from the food court in the west to the way down to the restaurants ──
+const STREET_CUTS = [STORES, 53, 79.65, MARKET_END, 138, STATION],
   street = longArcade({
-    ...{ name: 'street', area: [0, STREET[0], STATION, STREET[1]], at: STREET_CUTS, height: HEIGHT, walk: WALK },
-    back: { deep: 11.5, shops: [null, null, null, null, ...STREET_NORTH] },
+    ...{ name: 'street', area: [0, STREET[0], STREET_END, STREET[1]], at: STREET_CUTS, height: HEIGHT, walk: STREET_ROOM },
+    back: { deep: 11.5, shops: [null, null, null, null, ...STREET_NORTH, null] },
     front: {
-      deep: 16,
+      deep: GLASS[0] - STREET[1],
       shops: [
         null,
-        { from: 34, shops: STREET_SOUTH[0] },
-        { from: 62, shops: STREET_SOUTH[1] },
+        { from: 34, to: HALL[0], shops: STREET_SOUTH[0] },
+        { from: HALL[1], shops: STREET_SOUTH[1] },
         STREET_SOUTH[2],
-        { to: 129, shops: STREET_SOUTH[3] },
-        STREET_SOUTH[4],
+        { to: GABLE.from, shops: STREET_SOUTH[3] },
+        { from: GABLE.to, shops: STREET_SOUTH[4] },
+        null,
       ],
     },
     own: {
       street1: {
         sides: { foodHall: 'open' },
         things: [
-          ...[['ÇINAR'], ['DERE', 0x2f7a5a], ['KUZEY', 0xc4561a]].map(([text, lit], i) => ({
-            thing: 'bankMachine',
-            name: { text },
-            lit,
-            places: [[2.4 + i, 68.08, 0]],
-          })),
-          board(22, 73, SIDEWAYS, 'YEMEK  MARKET'),
+          ...[['AKBANK', 0xc8202a], ['HALKBANK', 0x1c5aa8], ['ZİRAAT BANKASI', 0xc8302c]].map(([text, lit], i) => ({ thing: 'bankMachine', name: { text }, lit, places: [[2.4 + i, 68.08, 0]] })), // prettier-ignore
+          board(22, 74, SIDEWAYS, 'YEMEK  MİGROS', { y: HEIGHT - 0.4, drop: 4.2 }),
         ],
       },
-      street2: { sides: { foodHall: 'open', market7: 'open' }, things: [marketFront(STORES, 53, 14, 0.3, null)] },
+      street2: {
+        sides: { foodHall: 'open', market7: 'open', wayWest: 'open' },
+        rooflights: skylit(STORES, 53),
+        things: [marketFront(STORES, 53, 14, 0.3), ...overStreet(STORES, 53)],
+      },
       street3: {
         sides: { wayWest: 'open', market7: 'open', market8: 'open' },
-        things: [marketFront(53, 79.65, 16, 0.5, 'TURNAGÖL MARKET'), board(57.5, 77, 0, 'ÇIKIŞ')],
+        rooflights: skylit(53, 79.65),
+        things: [
+          marketFront(53, 79.65, 16, 0.5),
+          sign('5M', 62.4, 0x2f9a3a),
+          sign('MİGROS', 67.6, 0xe05a24),
+          ...overStreet(53, 79.65),
+          board(54.6, 79, 0, 'ÇIKIŞ', { y: HEIGHT - 0.4, drop: 4.2 }),
+        ],
       },
       street4: {
         sides: { market9: 'open' },
-        things: [marketFront(79.65, MARKET_END, 16, 0.5, null), board(94, 73, SIDEWAYS, 'KASALAR  MARKET')],
+        rooflights: skylit(79.65, MARKET_END),
+        things: [marketFront(79.65, MARKET_END, 16, 0.5), ...overStreet(79.65, MARKET_END)],
       },
-      street5: { sides: { wayEast: 'open' }, things: [board(133.5, 77, 0, 'ÇIKIŞ')] },
+      street5: { sides: { wayEast: 'open' }, rooflights: skylit(MARKET_END, 138), things: overStreet(MARKET_END, 138) },
+      street6: { sides: { wayEast: 'open' }, rooflights: skylit(138, STATION), things: overStreet(138, STATION) },
+      street7: { dress: { seats: 0, bins: 0 }, things: [board(180, 79, 0, 'BİLKENT STATION', { y: HEIGHT - 0.4, drop: 4.2 })] },
     },
   }),
   [, south2, south3, south4, south5, south6] = street.stretches.map(({ front }) => front),
   [north5, north6] = street.stretches.slice(4).map(({ back }) => back);
 
-// ── The new walk; north of it the house ends where the last shop does ──
+// ── The striped walk; north of it the house ends where the last shop does ──
 const newWalk = longArcade({
-    ...{
-      name: 'newWalk',
-      area: [MARKET_END, NEW[0], 215.2, NEW[1]],
-      at: [138, STATION],
-      height: HEIGHT,
-      walk: { ...WALK, dress: { seats: 12 } },
-    },
+    ...{ name: 'newWalk', area: [MARKET_END, NEW[0], 215.2, NEW[1]], at: [138, STATION], height: LID },
+    walk: { ...WALK, dress: { ...WALK.dress, seats: 12 } },
     back: { deep: 14, shops: NEW_WALK.back },
     front: { deep: 11.5, shops: NEW_WALK.front },
+    own: {
+      newWalk1: {
+        // the row of names over the way
+        things: BRANDS.map(([text, color], i) => ({ thing: 'litBox', y: 4.3, wide: 1.2, high: 0.8, name: { text, color, fit: 1.02, high: 0.3 }, places: [[108.6, NEW[0] + 0.8 + i * 1.23, -SIDEWAYS]] })), // prettier-ignore
+      },
+    },
   }),
   northEast = {
     cut: 'z',
@@ -110,103 +157,207 @@ const newWalk = longArcade({
     ],
   };
 
-// ── South of the street ──
-const FOOD_ROOM = { ...WALK, floor: { surface: 'tile', colour: 0xcfc6b4, wear: 0.3 } },
-  foodHall = shopArcade({
-    ...{ area: [0, STREET[1], 34, 110], along: 'z', height: HEIGHT },
+// ── The food court, dark walls with boards and strips of light, and the fashion house at its end ──
+const FOOD_END = 110,
+  STRIPS = Array.from({ length: 9 }, (_, i) => STREET[1] + 2.6 + i * 3.1);
+const foodHall = shopArcade({
+    ...{ area: [0, STREET[1], 34, FOOD_END], along: 'z', height: LID },
     walk: {
-      ...{ ...FOOD_ROOM, name: 'foodHall', towards: '+x', use: MALL_USES.foodCourt, dress: { seats: 0, bins: 14, lights: 4.6 } },
+      ...{ ...WALK, name: 'foodHall', towards: '+x', use: MALL_USES.foodCourt },
+      ...{ floor: { surface: 'wood', colour: 0x5f4a3a, wear: 0.4 }, wall: paint(0x4b4f55, { wear: 0.2 }) },
+      ...{ ceiling: paint(0xc9cbca, { high: LID }), style: { shellChair: { color: 0x5b9a2e }, footTable: { top: 0xe9e8e2 } } },
+      dress: {
+        seats: 0,
+        bins: 14,
+        lights: 0,
+        grid: 0.9,
+        panels: { thing: 'slatPanel', lying: true, broad: 0.09, gap: 0.12, wood: WALNUT },
+      },
       things: [
         { thing: 'planter', places: [100, 103, 106].map(z => [33.2, z, SIDEWAYS]) },
         { thing: 'trayTrolley', places: [92, 93.4].map(z => [32.8, z, -SIDEWAYS]) },
+        { thing: 'slatPanel', lying: true, broad: 0.09, gap: 0.12, wide: 28, high: 2.2, y: 3.3, wood: WALNUT, places: [[33.92, 95, -SIDEWAYS]] }, // prettier-ignore
+        { thing: 'litBox', wide: 0.07, high: 2.1, rim: 0, deep: 0.1, y: 3.35, power: 0.5, name: null, places: STRIPS.map(z => [33.92, z, -SIDEWAYS]) }, // prettier-ignore
+        { thing: 'shopFront', wide: 27.2, high: 4.6, brow: 1.2, door: 5, along: 0.25, color: 0x1f3a2a, browColor: 0x33373b, name: { text: 'MARKS & SPENCER', high: 0.52, fit: 9, color: 0x6fbf3a }, places: [[20.2, FOOD_END, Math.PI]] }, // prettier-ignore
+        { thing: 'shadeLamp', y: LID, wide: 0.7, high: 0.4, drop: 1.4, shape: 'bell', bulb: 0.16, color: 0x2a2c2e, places: [11, 17, 23, 29].flatMap(x => [84, 91, 98, 105].map(z => [x, z])) }, // prettier-ignore
+        board(20, 81.6, Math.PI, 'FASTFOOD LEZZETLERİ', { wide: 5, high: 0.9, board: { color: 0xe4e3de }, words: { text: 'FASTFOOD LEZZETLERİ', high: 0.34, color: 0x1c4f8a } }), // prettier-ignore
       ],
     },
     back: { deep: 6.5, shops: FOOD },
   }).rooms,
-  high = { surface: 'paint', colour: 0xdedfdc, high: 4.6 },
-  departmentStore = {
-    ...{ name: 'departmentStore', use: MALL_USES.departmentStore, sides: { wayWest: 'open' }, towards: '-x', dressing: null },
-    ...{ floor: { surface: 'wood', colour: 0xb39a7c }, ceiling: high, lamps: { every: 3.4, power: 1 }, style: DEPARTMENT_CLOTHES },
-  },
-  furnitureStore = {
-    ...{ name: 'furnitureStore', use: MALL_USES.furnitureShop, sides: { wayEast: 'open' }, towards: '-x', dressing: null },
-    ...{ floor: { surface: 'wood', colour: 0x9a7a58 }, ceiling: high, lamps: { every: 3.6, power: 0.9 } },
+  fashionHouse = {
+    ...{ name: 'fashionHouse', use: MALL_USES.departmentStore, sides: { foodHall: 'open' }, towards: '-x', dressing: null },
+    ...{ floor: { surface: 'wood', colour: 0xb39a7c }, ceiling: paint(0xdedfdc, { high: 4.6 }), lamps: { every: 3.4, power: 1 }, style: FASHION_CLOTHES }, // prettier-ignore
   };
 
-// the two ways in, each as broad as its glass front
-const glazed = { wide: 7, high: 4.6, across: 4, up: [2.5, 2.1], frame: 0x2c3032 },
-  WAY_IN = { ...WALK, dress: { seats: 0, bins: 0 } },
-  DOORS = { wide: 2.8, kind: 'sliding', leaves: 2, glazed };
-const wayWest = shopArcade({
-    ...{ area: [53, STREET[1], 62, 116], height: HEIGHT },
-    walk: { ...WAY_IN, name: 'wayWest', doors: [{ at: [57.7, 116.1], ...DOORS }] },
-  }).rooms,
-  wayEast = shopArcade({
-    ...{ area: [129, STREET[1], 138, 116], height: HEIGHT },
-    walk: { ...WAY_IN, name: 'wayEast', doors: [{ at: [133.7, 116.2], ...DOORS }] },
-  }).rooms;
-
-// By the second walk: a café and a restaurant under three glass roofs.
-const glass = shopArcade({
-  ...{ area: [62, GLASS[0], 129, 116], along: 'x', height: HEIGHT },
-  walk: {
-    ...{ ...WALK, name: 'glassWalk', sides: { wayWest: 'open', wayEast: 'open' }, dress: { grid: 0, lights: 0, seats: 11 } },
-    rooflights: { at: [74, 95.5, 117].map(x => [x, 98, 14, 4.4]), glass: 0x9fc4c0 },
+// ── The two ways in from the south ──
+const SLIDING = { wide: 2.8, kind: 'sliding', leaves: 2 },
+  PLAIN = { ...STREET_ROOM, dress: null },
+  // from the head of the travelators to the street
+  wayWest = {
+    ...{ ...PLAIN, name: 'wayWest', sides: { overHall: 'open' }, ceiling: paint(0xd4d5d2, { high: LID }) },
+    things: [
+      { thing: 'slatPanel', lying: true, broad: 0.1, gap: 0.13, wide: 18.6, high: 5.6, y: 0.2, wood: WALNUT, places: [[HALL[0] + 0.08, 89.4, SIDEWAYS]] }, // prettier-ignore
+      { thing: 'framedPicture', y: 1.5, wide: 1.5, high: 2.1, places: [85, 89, 93].map(z => [HALL[0] + 0.14, z, SIDEWAYS]) },
+      { thing: 'framedPicture', y: 1.5, wide: 1.5, high: 2.1, places: [84, 88].map(z => [HALL[1] - 0.09, z, -SIDEWAYS]) },
+      { thing: 'paddedBench', wide: 1.8, places: [[HALL[0] + 0.7, 95.6, SIDEWAYS], [HALL[0] + 0.7, 82.6, SIDEWAYS]] }, // prettier-ignore
+      { thing: 'pottedPlant', places: [[HALL[0] + 0.8, 97.6], [HALL[1] - 0.8, 82]] }, // prettier-ignore
+      board(54.5, 97, Math.PI, 'SİNEMA  OTOPARK', { wide: 3.4 }),
+    ],
   },
-  front: { deep: 14, shops: GLASS_WALK },
+  // under the ridge behind the coloured gable
+  NAVE = (GABLE.from + GABLE.to) / 2,
+  wayEast = {
+    ...{ ...PLAIN, name: 'wayEast', sides: { glassWalk: 'open' } },
+    rooflights: { at: [[NAVE, 98, GABLE.to - GABLE.from - 3, 33]], high: 0.4, colour: STEEL, lining: 0xd8d9d6, pitched: { rise: 3, along: 'z', truss: 5.5, every: 1.6, panes: 5 } }, // prettier-ignore
+    doors: [
+      {
+        ...{ at: [NAVE, GABLE.z], ...SLIDING },
+        glazed: { wide: 15, high: 8.6, across: 10, up: [2.7, 1.18, 1.18, 1.18, 1.18, 1.18], doors: [0.4, 0.6], frame: STEEL, tints: TINTS },
+      },
+    ],
+    things: [
+      ...[[GABLE.from, SIDEWAYS], [GABLE.to, -SIDEWAYS]].map(([x, yaw]) => ({ thing: 'slatPanel', lying: true, broad: 0.1, gap: 0.13, wide: 35.6, high: 4, y: 4.4, wood: WALNUT, places: [[x + Math.sign(yaw) * 0.08, 98, yaw]] })), // prettier-ignore
+      { thing: 'shopFront', wide: 13.8, high: 4.2, door: 2.6, along: 0.7, color: 0x141414, name: { text: 'THE BODY SHOP', high: 0.4 }, browColor: 0x14351f, places: [[GABLE.from, 87, SIDEWAYS]] }, // prettier-ignore
+      { thing: 'shopFront', wide: 13.6, high: 4.4, brow: 1, door: 2.8, along: 0.35, browColor: 0x141414, name: { text: 'ARABICA', high: 0.6, color: 0xf0c870 }, places: [[GABLE.from, 109, SIDEWAYS]] }, // prettier-ignore
+      { thing: 'shopFront', wide: 21.6, high: 4.2, door: 2.4, along: 0.5, browColor: 0xa3281c, name: { text: 'QUICK CHINA', high: 0.5, color: 0xffe6a8 }, places: [[GABLE.to, 105, -SIDEWAYS]] }, // prettier-ignore
+      { thing: 'shadeLamp', y: HEIGHT - 0.1, wide: 0.9, high: 0.5, drop: 2.4, shape: 'bell', bulb: 0.18, color: 0x1a1c1e, places: [84, 91, 98, 105, 112].flatMap(z => [[GABLE.from + 0.9, z], [GABLE.to - 0.9, z]]) }, // prettier-ignore
+      { thing: 'doormat', wide: 9, deep: 1.7, places: [[NAVE - 1, 114.2, 0]] },
+      { thing: 'pottedPlant', places: [[GABLE.from + 1, 114.6], [GABLE.to - 1, 114.6]] }, // prettier-ignore
+      // posters where no shop is
+      { thing: 'framedPicture', y: 0.7, wide: 1.5, high: 2.2, places: [[GABLE.from + 0.09, 95.6, SIDEWAYS], [GABLE.from + 0.09, 99.4, SIDEWAYS], [GABLE.to - 0.09, 83.4, -SIDEWAYS], [GABLE.to - 0.09, 86.6, -SIDEWAYS], [GABLE.to - 0.09, 89, -SIDEWAYS]] }, // prettier-ignore
+      ...[86, 98, 108].flatMap(z => [
+        { thing: 'paddedBench', wide: 1.8, places: [[NAVE, z, SIDEWAYS]] },
+        { thing: 'plantTub', places: [-1.5, 1.5].map(off => [NAVE, z + off]) },
+      ]),
+      { thing: 'bankMachine', name: { text: 'GARANTİ BBVA' }, lit: 0x1f8a5a, places: [[GABLE.to - 0.08, 91.6, -SIDEWAYS]] },
+    ],
+  };
+const quickChina = {
+  ...{ name: 'quickChina', use: MALL_USES.eatingPlace, sides: { wayEast: 'open' }, towards: '+x', dressing: null, sign: null },
+  ...{ floor: { surface: 'wood', colour: 0x7a4f34 }, wall: paint(0x6a2620), ceiling: paint(0x2f2a28, { high: 4.2 }), lamps: { every: 2.6, power: 1 } }, // prettier-ignore
+};
+
+// ── By the second walk: the cafés that look out on the court, three glass roofs over it ──
+const glass = shopArcade({
+  ...{ area: [HALL[1], GLASS[0], GABLE.from, 116], along: 'x', height: LID },
+  walk: {
+    ...{ ...WALK, name: 'glassWalk', sides: { wayWest: 'open' }, floor: TILES, dress: { grid: 0, lights: 0, seats: 11 } },
+    rooflights: { at: [74, 94, 114].map(x => [x, 98, 14, 4.4]), glass: 0x9fc4c0 },
+  },
+  front: {
+    deep: 14,
+    shops: GLASS_WALK.map(shop => (shop.name === 'arabica' ? { ...shop, room: { sides: { glassWalk: 'open', wayEast: 'open' } } } : shop)),
+  },
 }).rows;
 
-const southSide = between(
-  [53, 62, 129, 138],
-  [
-    {
-      ...{ cut: 'z', at: [110] },
-      parts: [between([34], [foodHall, { cut: 'z', at: [STREET[1] + 16], parts: [south2, store('storesSouth')] }]), departmentStore],
-    },
-    wayWest,
-    { cut: 'z', at: GLASS, parts: [between([79.65, MARKET_END], [south3, south4, south5]), glass.walk, glass.front] },
-    wayEast,
-    { cut: 'z', at: [STREET[1] + 16], parts: [south6, furnitureStore] },
-  ],
-);
+// The hall of the travelators: up from the lower court, under a ridge of glass
+const FRONT = 116.4, // its wall to the court
+  FOOT = HALL[2] - 3, // of the storey below: where it ends under the floor
+  hallBelow = {
+    ...{ name: 'travelators', dressing: null, floor: TILES, wall: paint(0x9fb6c4, { wear: 0.2 }), ceiling: paint(0xb9bbb9), lamps: { every: 4, power: 0.7 } }, // prettier-ignore
+    doors: [{ at: [54.5, FRONT], ...SLIDING, glazed: { wide: 14, high: 3.1, across: 8, up: [2.5, 0.6], frame: STEEL } }],
+    things: [
+      { thing: 'framedPicture', y: 0.7, wide: 1.3, high: 1.9, places: [101.5, 105, 108.5, 112].map(z => [HALL[0] + 0.09, z, SIDEWAYS]) },
+      { thing: 'wetFloorSign', places: [[56.4, 113.8, 0.5]] },
+      { thing: 'noticeStand', places: [[60.6, 114.2, -0.9]] },
+      { thing: 'handBaskets', places: [[60.9, 111.6, 0]] },
+    ],
+  },
+  hallAbove = {
+    ...{ ...PLAIN, name: 'overHall', over: 'travelators', sides: { wayWest: 'open' }, wall: paint(0x5f87a8, { wear: 0.2 }) },
+    rooflights: { at: [[(HALL[0] + HALL[1]) / 2, 107.4, 12.6, 14]], high: 0.4, colour: 0x7d8488, lining: 0xc9cbca, glass: 0xdfe6e4, pitched: { rise: 2, along: 'z', truss: 3.4, every: 1.7 } }, // prettier-ignore
+    things: [
+      {
+        thing: 'wallName',
+        text: 'SANAT',
+        high: 0.8,
+        stroke: 0.2,
+        of: 'glow',
+        color: 0xe8e4d8,
+        y: 3,
+        places: [[HALL[0] + 0.09, 111, SIDEWAYS]],
+      },
+      {
+        thing: 'wallName',
+        text: 'LEZZET',
+        high: 0.8,
+        stroke: 0.2,
+        of: 'glow',
+        color: 0xe8c23a,
+        y: 3,
+        places: [[HALL[0] + 0.09, 104.6, SIDEWAYS]],
+      },
+    ],
+  };
+
+const across = (at, parts) => ({ cut: 'z', at, parts });
+const west = between(
+    [HALL[0]],
+    [
+      across([FOOD_END], [between([34], [foodHall, across([GLASS[0]], [south2, store('storesSouth')])]), fashionHouse]),
+      across([HALL[2]], [wayWest, hallAbove]),
+    ],
+  ),
+  middlePart = across(GLASS, [between([79.65, MARKET_END], [south3, south4, south5]), glass.walk, glass.front]),
+  down = { ...PLAIN, name: 'toStation1', sides: { street7: 'open' }, ceiling: paint(0x2a2c2e, { high: 4.6 }) },
+  east = across(
+    [GLASS[0]],
+    [
+      between([STATION, STREET_END], [south6, down, store('storesEast2')]),
+      between([152.6, 214], [quickChina, stationRooms(HEIGHT), store('cinema')]),
+    ],
+  );
 
 const OUTLINE = [
   ...[[0, 0.4], [0, 138.1], [8, 138.1], [8.2, 153.6], [36.6, 153.9], [43.9, 150.2], [46.4, 150.3], [46.3, 138.2], [40.8, 138.2], [40.8, 116.1]], // prettier-ignore
+  ...[
+    [HALL[0], 116.1],
+    [HALL[0], FRONT],
+    [HALL[1], FRONT],
+    [HALL[1], 116],
+  ], // the hall of the travelators stands out a little // prettier-ignore
   ...[[71.2, 116], [71.2, 128.3], [122.4, 128.4], [122.4, 116.2], [152.8, 116.1], [152.7, 138.1], [218.5, 138.2], [218.5, 130.8], [226.9, 130.7]], // prettier-ignore
   ...[[226.8, 122.9], [230.9, 122.9], [230.9, 41.8], [215.2, 41.7], [215.2, 7.8], [26.4, 7.8], [26.4, 0.4]], // prettier-ignore
 ];
+const seen = (near, wide, more) => ({ near, glazed: { across: Math.round(wide / 2.1), up: [2.7, 1.1], frame: STEEL }, storeys: [1], ...more }); // prettier-ignore
 
-/** The storey one comes in on; the two below it, with the cinema, come with the next piece. */
+/** The storey one comes in on, and of the one below only the hall of the travelators. */
 export default {
   name: 'Bilkent Center',
-  at: [689.5, -1723.1],
-  turn: 0.0159,
+  at: groundOf.at,
+  y: groundOf.FLOOR,
+  turn: groundOf.turn,
   outline: OUTLINE,
+  cellars: 1,
+  grounded: true,
   style: { rail: { glass: true, colour: 0x6c7174, hand: 0x2c3032 }, dressing: null },
   front: {
-    ...{ wall: { surface: 'render', colour: 0xd9d2c2, wear: 0.3 }, windows: null },
-    crown: { high: 1.1, out: 0.12, surface: 'metal', colour: 0x5a6064 },
+    ...{ wall: { surface: 'render', colour: 0xc9c4b8, wear: 0.35 }, windows: null },
+    crown: { high: 1.1, out: 0.12, surface: 'metal', colour: 0x3d4246 },
     base: { high: 0.7, out: 0.04, surface: 'stone', colour: 0x8f8a80 },
   },
   fronts: [
-    { near: [97, 128.4], glazed: { across: 24, up: [2.6, 1.9, 1.1], frame: 0x2c3032 } },
-    { near: [0, 94], windows: { every: 4, width: 3, sill: 0.5, head: 3.6, panes: [3, 1], frame: 0x2c3032 } },
+    seen([97, 128.4], 51),
+    seen([147.6, 116.15], 10.8),
+    seen([185, 138.15], 66),
+    { near: [54.5, FRONT], storeys: [1], glazed: { across: 14, up: [2.4, 2.2, 2.2, 1.6], frame: 0x7d8488 } },
+    { near: [0, 94], storeys: [1], windows: { every: 4, width: 3, sill: 0.5, head: 3.6, panes: [3, 1], frame: 0x2c3032 } },
   ],
   storeys: [
+    { height: DEEP, outline: [[HALL[0], FOOT], [HALL[0], FRONT], [HALL[1], FRONT], [HALL[1], FOOT]], rooms: hallBelow, stairs: STAIRS }, // prettier-ignore
     {
       height: HEIGHT,
-      rooms: {
-        cut: 'z',
-        at: [STREET[0], STREET[1]],
-        parts: [
-          between([STORES, MARKET_END], [store('storesWest'), market.rooms, northEast]),
-          between([STATION], [street.walk, store('stationNorth')]),
-          between([STATION], [southSide, store('station')]),
-        ],
-      },
+      rooms: across(STREET, [
+        between([STORES, MARKET_END], [store('storesWest'), market.rooms, northEast]),
+        between([STREET_END], [street.walk, store('stationNorth')]),
+        between([HALL[1], GABLE.from, GABLE.to], [west, middlePart, wayEast, east]),
+      ]),
     },
   ],
 };
+
+export { around, place };
 
 /** What its goods wear. */
 export const labels = LABELS;
@@ -217,24 +368,21 @@ export const middle = [115, 77];
 
 /** Where to stand for a look at each part of the house, for its page (`building.html?name=center`). */
 export const views = [
+  { name: 'gable', eye: [122, 1.7, 146], look: [135, 5, 116] },
+  { name: 'nave', eye: [131, eye, 114], look: [135, 4, 82] },
+  { name: 'street', eye: [122, eye, 74.4], look: [80, 3, 73] },
+  { name: 'west street', eye: [54, eye, 75], look: [20, 1.8, 72] },
   { name: 'tills', eye: [70.5, eye, 62.6], look: [58, 1.1, 53] },
   { name: 'market', eye: [34, eye, 62], look: [38, 1.4, 30] },
   { name: 'fruit', eye: [29.4, eye, 31.6], look: [36, 0.8, 21] },
   { name: 'aisle', eye: [57.95, eye, 46.6], look: [57.95, 1.3, 30] },
   { name: 'counters', eye: [47, eye, 14.6], look: [34, 1.2, 10] },
-  { name: 'cold', eye: [66, eye, 13], look: [84, 1.1, 8.6] },
-  { name: 'freezers', eye: [102.4, eye, 45], look: [103, 1, 24] },
-  { name: 'street', eye: [110, eye, 74.4], look: [80, 2, 72.4] },
-  { name: 'west street', eye: [54, eye, 75], look: [20, 1.8, 72] },
   { name: 'food', eye: [30, eye, 81], look: [8, 1.4, 98] },
   { name: 'new walk', eye: [112, eye, 41.6], look: [150, 2, 40] },
   { name: 'glass walk', eye: [66, eye, 99.6], look: [96, 2.2, 99] },
-  { name: 'coat shop', eye: [110, eye, 35.2], look: [124, 1.5, 24] },
-  { name: 'toy shop', eye: [101, eye, 80], look: [96, 1.3, 91] },
   { name: 'bookshop', eye: [88, eye, 80], look: [82, 1.3, 91] },
-  { name: 'cafe', eye: [76, eye, 104], look: [90, 1.2, 118] },
-  { name: 'department store', eye: [51, eye, 113.4], look: [24, 1.2, 128] },
-  { name: 'way in', eye: [57.6, eye, 113], look: [57.6, 2, 84] },
-  { name: 'south door', eye: [48, 1.7, 131], look: [60, 2.6, 116] },
-  { name: 'south front', eye: [60, 6, 160], look: [96, 3, 122] },
+  { name: 'station', eye: [208, eye, 124.6], look: [170, 3, 121] },
+  { name: 'travelators', eye: [58, -1.75, 115.4], look: [53, 1, 100] },
+  { name: 'station front', eye: [124, 1.7, 132], look: [153, 4, 126] },
+  { name: 'south front', eye: [92, 6, 172], look: [112, 5, 122] },
 ];

@@ -20,6 +20,7 @@ import { avenueAreas } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
 import { BEDS, LAWNS, PARKING, POINTS, WALLS, WOODS } from './data/map.js';
+import { centerGrounds } from './center/grounds.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
@@ -215,6 +216,7 @@ export function campusGround(plans) {
       ...slope.grades,
       ...play.grades,
       ...coffeeGrounds.grades,
+      ...centerGrounds.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
@@ -306,6 +308,8 @@ export function campusGround(plans) {
         ...[...courts(), ...beside.walks, ...ways, ...beside.islands].filter(isOver),
         ...walks.filter(pastCampus),
         ...junctions.islands,
+        ...centerGrounds.areas,
+        ...ofHouses.filter(isOver),
         ...coffeeGrounds.areas, // its drive ends under the avenue
         ...asphalt.filter(isOver),
         ...junctions.corners,

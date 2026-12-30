@@ -7,6 +7,7 @@ import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
 import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
 import { LAID } from './data/furniture.js';
+import { centerGrounds } from './center/grounds.js';
 import { avenueLamps, junctionPosts } from './center/roadside.js';
 import { builtAt, outlines } from './country.js';
 import { furniture } from './furnished.js';
@@ -48,7 +49,7 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z);
  *   them bars the way; `trees`, `pits` and `low` as `plantedPlaces` tells them; `blocks`: all of it as `createPlacePeople` takes it.
  */
 export function standingOn({ surfaceAt, groundAt }, roads) {
-  const known = [...ROUNDED, ...avenueLamps(() => 0), ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
+  const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
     isSoft = (x, z) => !isOdeon(x, z) && !HARD.has(surfaceAt(x, z)),
     isOpen = (x, z) => isOutside(x, z) && isSoft(x, z),
     crossed = crossings(),

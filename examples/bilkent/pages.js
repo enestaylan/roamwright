@@ -202,6 +202,19 @@ const PLACES = [
     ],
   },
   {
+    slug: 'bilkent-center',
+    name: 'Bilkent Center',
+    native: 'Bilkent Center AVM',
+    title: 'Bilkent Center, Ankara, in 3D: the shops, the market and the food street',
+    description:
+      'The coloured glass gable, the glazed street of shops, the market, the food court and the street of restaurants at Bilkent Center, to walk into in 3D.',
+    text: [
+      'Bilkent Center is the shopping centre at the northern end of the university’s land, where the avenue comes down to the lights. One knows it from afar by the gable of coloured glass over its doors, red, orange, yellow, green and blue in a frame of dark steel, and by the yellow and green letters on its roof.',
+      'Behind the gable lies a street under a pitched glass roof. The big market opens on its north side, with fruit, bread, cheese and fish at the back and a row of tills before the doors; shops stand along the other. A striped walk under pink and orange lights leads on to twenty more, and the food court lies at the western end.',
+      'The street of restaurants to the east has water down its middle, small islands of green in it and lamps of cast iron. In the 3D campus the centre is two kilometres north of the main square: fly there, land among the benches of the court, and go in by the gable, by the restaurants, or by the moving walks that climb from the lower court.',
+    ],
+  },
+  {
     slug: 'mayfest-lawn',
     name: 'Mayfest Lawn',
     native: 'Şenlik Çim Alanı',

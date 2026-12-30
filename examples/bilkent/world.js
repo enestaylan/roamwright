@@ -7,6 +7,8 @@ import { Matrix4 } from 'three';
 import { plantOut } from 'roamwright/geometry/plants/house-green.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
+import { LABELS } from './center/goods.js';
+import { centerGrounds } from './center/grounds.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { soundsOfHouse } from './coffee-house/sounds.js';
 import { createWorld } from 'roamwright';
@@ -38,6 +40,7 @@ import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
 import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
+import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
 import { closedPlans } from './bodies.js';
 import { BUILDINGS, plans } from './buildings.js';
@@ -100,7 +103,7 @@ const NIGHT = {
 
 function build(world) {
   const { worldGroup: group, spaces, land } = world,
-    premises = standWorldPremises(world, { plans, awake }),
+    premises = standWorldPremises(world, { plans, awake, kit: { stock: createGoodsStock({ labels: LABELS }) } }),
     { kit } = premises,
     faces = new CityFaces(),
     { lamps, junctions, solids } = buildThings(faces, land.groundAt, land.bareAt),
@@ -169,7 +172,7 @@ function build(world) {
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
   const buses = life.show(world, kit.glass),
-    parked = carsInBays([...BAYS, ...coffeeGrounds.bays], { heightAt: land.groundAt, seed: 5, taken: PARKED_SHARE }),
+    parked = carsInBays([...BAYS, ...coffeeGrounds.bays, ...centerGrounds.bays], { heightAt: land.groundAt, seed: 5, taken: PARKED_SHARE }),
     { renderer, scene, camera, workers } = world,
     cars = createLineRoad({
       ...{ traffic: buses.line.traffic, standing: parked, habits: HABITS, heightAt: land.groundAt, group, pool: workers },

@@ -157,9 +157,9 @@ const THINGS = [...shelves.things, ...counters, ...cold, ...west, ...tills.thing
 /** The rooms of the market for the plan's storey, and their names. */
 export const market = openHall({
   ...{ name: 'market', x: [48.65, 79.65], z: [30.75, 49.2], things: THINGS },
-  floor: { surface: 'tile', colour: 0xd6d5cf, wear: 0.25 },
+  floor: { surface: 'flags', seed: 30, colour: 0xb9b5aa, wear: 0.4 }, // speckled squares of thirty centimetres
   wall: { surface: 'paint', colour: 0xe4e4de, wear: 0.15, dado: { high: 1.1, surface: 'tile', colour: 0xb9c4bb, wear: 0.05 } },
-  ceiling: { surface: 'paint', colour: 0xd2d3d0 },
+  ceiling: { surface: 'paint', colour: 0xd2d3d0, high: 6 },
   lamps: { every: 4.6, power: 1 },
   columns: [
     // in the lines of the shelves, at their ends, and behind the tills between two of them

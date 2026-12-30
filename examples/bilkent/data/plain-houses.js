@@ -982,6 +982,7 @@ export const CITY_HOUSES = [
   },
   {
     way: 267154230,
+    file: 'center',
     name: 'Bilkent Center',
     storeys: 2,
     kind: 'mall',
