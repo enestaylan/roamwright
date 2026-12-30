@@ -1,10 +1,11 @@
 /**
- * The Marmara canteen (OpenStreetMap way 266737081; map data © OpenStreetMap contributors, ODbL), in metres from its main door.
+ * The Marmara canteen (OpenStreetMap way 266737081; map data © OpenStreetMap contributors, ODbL), in metres from the diagonal across its south entrance.
  * Known: outline, the two glass walls on the west, the upper room along the east front with its stair at the window. Guessed: the lower hall, the kitchen under it.
  *
  * @module
  */
-import { BOARDS, GLASS_WALL, LEAF, southGallery, southHall, southStair } from '../marmara-south.js';
+import { hallOutline, landings, northDoor, perimeter, westFronts } from '../marmara-west.js';
+import { BOARDS, LEAF, southGallery, southHall, southStair } from '../marmara-south.js';
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 
 const TRAVERTINE = 0x958f79,
@@ -14,8 +15,6 @@ const TRAVERTINE = 0x958f79,
 
 /** The glass door from the lower hall to the terrace, in the plan's frame. */
 export const TERRACE_DOOR = [21.7, -13.9];
-
-const SLOT = { group: 1, width: 0.45, sill: 1.5, head: 3.25, panes: [1, 1] };
 
 const TABLES = { table: { wide: 2.6, deep: 0.9, wood: WALNUT, legs: { shape: 'turned' } }, chair: { wood: BEECH } };
 
@@ -125,15 +124,7 @@ export default {
   grounded: true, // its lowest storey lies under one side alone
   at: [116, -142.25],
   y: -7.4,
-  outline: [
-    [21.4, 12.75],
-    [11.7, 15.15],
-    [1.8, 2.85],
-    [-1.8, -2.85],
-    [1.1, -46.65],
-    [1.7, -57.15],
-    [22.1, -60.55],
-  ],
+  outline: perimeter,
   cellars: 1,
   style: {
     floor: { surface: 'stone', colour: 0xa3a19b, wear: 0.45, stripes: STRIPES },
@@ -360,6 +351,7 @@ export default {
     },
     {
       name: 'lower hall',
+      outline: hallOutline,
       height: 4,
       rooms: {
         cut: 'x',
@@ -371,14 +363,11 @@ export default {
             parts: [
               {
                 name: 'northHall',
-                doors: [
-                  { at: [0.9, -43.15], glazed: GLASS_WALL, wide: 1.15, high: 2.3, leaves: 2, look: LEAF, name: 'north' },
-                  { to: 'lowerHall', wide: 2.4, high: 2.6, kind: 'open' },
-                ],
+                doors: [northDoor, { to: 'lowerHall', wide: 2.4, high: 2.6, kind: 'open' }],
                 things: [
                   hung('noticeBoard', 1.1, [[7.86, -50.75, WEST]], { wide: 2.4 }),
                   hung('menuBoard', 1.5, [[7.86, -42.4, WEST]]),
-                  hung('doormat', 0, [[2.4, -43, -1.6]], { wide: 4.6, deep: 1.6 }),
+                  hung('doormat', 0, [[4.65, -43.15, WEST]], { wide: 4.6, deep: 1.6 }),
                   hung('pottedPlant', 0, [
                     [1.9, -47.6, 0.4],
                     [1.7, -38.6, 1],
@@ -394,7 +383,7 @@ export default {
                     ],
                     { wide: 1.1, high: 0.8 },
                   ),
-                  hung('wetFloorSign', 0, [[3.8, -44.6, -1.2]], SLIPPERY.wetFloorSign),
+                  hung('wetFloorSign', 0, [[5.45, -46.2, -1.2]], SLIPPERY.wetFloorSign),
                 ],
               },
               {
@@ -469,6 +458,7 @@ export default {
     },
     {
       name: 'upper room',
+      outline: hallOutline,
       height: 4,
       rooms: {
         cut: 'x',
@@ -570,19 +560,7 @@ export default {
     crown: { kind: 'none' },
   },
   fronts: [
-    // slots as they are strewn over the west wall: upright ones under the eave, by ones, twos and threes, and panes as tall as doors between narrower ones below
-    { near: [-0.4, -24], storeys: [2], windows: { at: [9.4, 10.5, 11.6, 14, 16.9, 18, 21, 23.2, 24.4, 25.6, 28.2, 31.3, 32.4, 36.2, 37.3, 39.1, 40.9, 42], ...SLOT } }, // prettier-ignore
-    {
-      near: [-0.4, -24],
-      storeys: [1],
-      windows: {
-        ...{ at: [{ at: 10, width: 0.5 }, 12, { at: 14.4, width: 0.5 }, 16.4, { at: 18.6, width: 0.5 }, 20.5, { at: 23, width: 0.5 }, 25, { at: 27.4, width: 0.5 }, { at: 29, width: 1.9 }, { at: 31, width: 0.5 }, { at: 32.2, width: 1.15 }], group: 1 }, // prettier-ignore
-        ...{ width: 1.5, sill: 0.03, head: 3.2, panes: [2, 2] },
-      },
-    },
-    { near: [6.7, 9], storeys: [2], windows: { at: [1.3, { at: 3.6, width: 0.45, sill: 0.2, head: 3.25 }, 9.4, 10.6], ...SLOT } },
-    { near: [6.7, 9], storeys: [1], windows: { at: [{ at: 2.3, width: 0.6, sill: 0.4, head: 2.7 }], group: 1 } },
-    { near: [16.5, 14], windows: null }, // the south end is bare
+    ...westFronts,
     { near: [21.8, -23.75], piers: { every: 6.4, width: 0.16, out: 0.7, surface: 'metal', colour: 0xa8301f, wear: 0.1 } },
     {
       near: [21.8, -23.75],
@@ -594,6 +572,7 @@ export default {
   // pale sheet in one low fold, its eave far out over the walk in the west; its openings are over the lights of the upper room
   roof: {
     ...{ kind: 'folded', ridge: [[10.4, -61], [10.4, 15]], slope: 0.055, thick: 0.34 }, // prettier-ignore
+    eaveOutline: perimeter,
     eave: [0.9, 1.5, 1.5, 2.1, 1.4, 0.9, 1.2], // from the north end round by the west; its corner stands far out over the main door
     wall: { surface: 'stone', colour: TRAVERTINE },
     openings: LIGHTS.at.map(z => [LIGHTS.x, z, LIGHTS.wide + 0.6, LIGHTS.long + 0.6]),
@@ -627,7 +606,7 @@ const cashpoint = { thing: 'cashMachine', sign: 'ATM', band: 0x1f4e8c, y: -0.12,
 // The terrace over the valley, a storey above the land: slate, a rail of glass, cream parasols in a row at its edge, tables of cane chairs, two flat white roofs along the wall.
 const TERRACE = [[21.47, 5.3], [28.7, 5.3], [28.7, -25.6], [26.2, -25.6], [26.2, -39.8], [21.9, -39.8]]; // prettier-ignore
 const PARASOLS = [-22.7, -19.1, -15.8, -12.3, -9, -5.2, -1.6, 2].map((z, i) => [28.05, z, -(Math.PI / 4 + 0.05 * Math.sin(i * 7))]);
-const DARK = { surface: 'metal', colour: 0x474c50 };
+const DARK = { surface: 'metal', colour: 0x313338 };
 
 // The first two roofs cover the tables, the third the delivery door on the lower level.
 const ROOF_SPANS = [
@@ -704,11 +683,11 @@ export const around = {
     { thing: 'palletPile', y: -3.6, places: [[23.2, -48.2, 0.08], [24.7, -48.4, -0.12]] }, // prettier-ignore
     { thing: 'crate', y: -3.6, places: [[22.8, -46.6, 0.3], [23.5, -46.4, 1.2]] }, // prettier-ignore
   ],
-  decks: [{ outline: TERRACE, y: 0, thick: 0.35, surface: 'flags', colour: 0x5a5e60, wear: 0.45, rail: { glass: true, colour: 0x9aa0a2, hand: 0x8f8b84 }, open: [[21.7, -17]] }], // prettier-ignore
+  decks: [...landings, { outline: TERRACE, y: 0, thick: 0.35, surface: 'flags', colour: 0x5a5e60, wear: 0.45, rail: { glass: true, colour: 0x9aa0a2, hand: 0x8f8b84 }, open: [[21.7, -17]] }], // prettier-ignore
   porches: [
     SHELTERS[0],
     // the column under the corner of the eave
-    { outline: [[0.38, 3.36], [0.38, 3.84], [0.86, 3.84], [0.86, 3.36]], under: 7.74, thick: 0.1, ...DARK, piers: { places: [[0.62, 3.6]], size: [0.34, 0.34], round: true, ...DARK } }, // prettier-ignore
+    { outline: [[0.38, 3.36], [0.38, 3.84], [0.86, 3.84], [0.86, 3.36]], under: 8.06, thick: 0.1, ...DARK, piers: { places: [[0.62, 3.6]], size: [0.34, 0.34], round: true, ...DARK } }, // prettier-ignore
     SHELTERS[1],
     { ...SHELTERS[2], y: -3.6, under: 3.1 },
     // what carries the terrace
@@ -729,7 +708,7 @@ export const around = {
       y1: 0,
       width: 7,
       steps: 5,
-      colour: 0x4a4b4d,
+      colour: 0x323233,
       rail: { at: [0, 1], high: 0.9, bars: 1, surface: 'metal', colour: 0x55595c },
     },
     {
@@ -771,7 +750,7 @@ export const around = {
       [1.15, -49.2],
     ],
   ]
-    .map(outline => ({ outline, y: 0, surface: 'flags', colour: 0x4b5056, edge: { width: 0.18, surface: 'granite', colour: 0x8d877d } }))
+    .map(outline => ({ outline, y: 0, surface: 'flags', colour: 0x716d68, edge: { width: 0.18, surface: 'granite', colour: 0x8d877d } }))
     .concat({ outline: [[22.2, -57], [22.1, -40.6], [30, -40.6], [30, -57]], y: -3.6, surface: 'concrete', colour: 0x9d988c }), // prettier-ignore
 };
 
@@ -875,6 +854,7 @@ export const known = [
   'outline (map)',
   'two storeys, 8 m, honey travertine in courses, slots in groups, drainpipes (street view 2014)',
   'pale sheet roof in one low fold with seven roof lights and four dormers, eave 1.5 m out over grey boards (satellite 2026, photograph 2022)',
+  'both west entrances recessed through both floors (Bütüner ground and upper plans)',
   'two glass walls 5 x 7 m on the west with four double steel leaves each: the south one level on dark slate, the north one up five dark steps that narrow',
   'the dark blue round column',
   'return stair beside the south door (Bütüner ground and upper floor plans)',
@@ -885,6 +865,7 @@ export const known = [
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
   'floor at -7.4 m, between the two doors of the land model',
+  'depths of the west entrance courts, steel finishes and thickness of the slate landings',
   'the lower hall under the upper room, with a serving line of its own',
   'the kitchen, stores, staff room and delivery door in a storey under it, open to the east where the land falls',
   'the service stair',
