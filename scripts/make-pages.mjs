@@ -17,6 +17,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, wr
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { titleText } from '../runtime/loading/lay-title.js';
+import { mapPictureSet } from '../runtime/pages/html-text.js';
 import { HAS_TAB_ICON, tabIconLink } from '../runtime/pages/tab-icon.js';
 import { compactShaders } from './browser-scripts.mjs';
 import { precompressAssets } from './precompress.mjs';
@@ -29,7 +30,7 @@ const IMPORT_MAP = /\s*<script type="importmap">([\s\S]*?)<\/script>/,
   STYLESHEET = /(<link rel="stylesheet" href=")(\.[^"]+)"/g,
   NAMED_FILE = /\s(?:src|href)="(?![a-z]+:|\/|#)([^"?#]+)["?#]/g, // what a page names beside it: a picture, an icon
   PAGE_LINK = /(<a\s[^>]*?\bhref=")(?![a-z]+:|\/|#)([^"?#]+\.html)/g,
-  TITLE_PICTURE = /(\ssrc(?:set)?=")(\.[^"]+)"/g, // the pictures in a title's own markup
+  TITLE_PICTURE = /(\ssrc(?:set)?=")(\.[^"]+)"/g, // the pictures in a title's own markup, one or a list of them
   WORKER = /\bnew URL\(\s*(['"])(\.[^'"]+\.js)\1,\s*import\.meta\.url/g,
   SHADER_MARK = '/* glsl */',
   ELSEWHERE = /^(?:data|https?):/,
@@ -247,11 +248,13 @@ const linked = ({ file, html, place }, places) =>
 // scripts it is kept for a year.
 function picturesOf(root, { file, title }) {
   const pictures = new Map();
-  for (const [, , name] of title?.body.matchAll(TITLE_PICTURE) ?? []) {
-    const bytes = readFileSync(path.join(root, path.dirname(file), name)),
-      mark = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
-    pictures.set(name, { name: `${nameOf(name)}-${mark}${path.extname(name)}`, bytes });
-  }
+  for (const [, , set] of title?.body.matchAll(TITLE_PICTURE) ?? [])
+    mapPictureSet(set, name => {
+      const bytes = readFileSync(path.join(root, path.dirname(file), name)),
+        mark = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
+      pictures.set(name, { name: `${nameOf(name)}-${mark}${path.extname(name)}`, bytes });
+      return name;
+    });
   return pictures;
 }
 
@@ -271,7 +274,9 @@ function pageOnSite({ file, place, html, title, pictures }, { folder, outputs, o
     html
       .replace(IMPORT_MAP, '')
       .replace('</head>', () => (title ? `${title.head}\n</head>` : '</head>'))
-      .replace(TITLE_SCRIPT, () => title.body.replace(TITLE_PICTURE, (all, before, name) => `${before}${to}${pictures.get(name).name}"`))
+      .replace(TITLE_SCRIPT, () =>
+        title.body.replace(TITLE_PICTURE, (_, before, set) => `${before}${mapPictureSet(set, name => to + pictures.get(name).name)}"`),
+      )
       .replace(title ? PLAIN_HEADING : '', '')
       .replace(STYLESHEET, (all, before, href) => `${before}${to}${styleOf(href)}.css"`)
       .replace(MODULE_SCRIPT, opened),
