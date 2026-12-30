@@ -11,7 +11,6 @@
  *
  * const into = new GeometryBuilder(),
  *   { leaves } = doorCase(into, { wide: 1.8, high: 2.3, leaves: 2, color: 0x222427 }); // each joint says how wide, how high, and which hand
- * // For a solid lower panel use panes: [1, 2], blind: [0], board: 0xbcc2c3.
  * for (const fits of leaves) hungLeaf(into, { at: fits.at, fits, panes: [1, 1], handle: 'pull', color: 0x222427, open: 0.6 });
  * hungLeaf(into, { wide: 1, handle: 'bow', grip: 1.1, metal: 0x514236 }); // a short arched pull on each face
  * ```
@@ -109,7 +108,9 @@ function ornament(builder, [x0, x1, y0, y1], { fret, color, detail }, hand, z) {
   }
 }
 
-/** One leaf of a door. Joints: `body`, the footprint as the leaf turns, `latch`, its free edge at the height of the hand, and `handles`, one on each face. */
+/** One leaf of a door. Joints: `body`, the footprint as the leaf turns, `latch`, its free edge at the height of the hand, and `handles`, one on each face.
+ * Use `hungLeaf(into, { panes: [1, 2], blind: [0], board: 0xbcc2c3 })` for a solid lower row under a clear light.
+ */
 export const hungLeaf = definePart(
   'hungLeaf',
   {
@@ -144,7 +145,8 @@ export const hungLeaf = definePart(
           const y = fields[k * panes[0]][2];
           for (const [x0, x1] of fields.slice(0, panes[0])) put(x0, x1, y - bar, y, -z * 0.8, z * 0.8);
         }
-        if (fill === 'glass') {
+        if (fill === 'glass' && !own.blind.length) clear.push(...fields);
+        else if (fill === 'glass') {
           // A screened shop door carries its lower panels with it as it slides or swings.
           const panel = own.board === null ? put : handed(builder, own, own.board, hand);
           for (const [i, field] of fields.entries()) {

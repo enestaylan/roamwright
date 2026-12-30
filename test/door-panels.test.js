@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readBuilding } from '../geometry/premises/building-plan.js';
-import { hangDoor } from '../geometry/premises/hung-ways.js';
+import { hangDoor, isSeenThrough } from '../geometry/premises/hung-ways.js';
 
 test('a solid lower row in a glazed entrance replaces the side lights below the sill and leaves the passage clear', () => {
   const entrance = blind => {
@@ -38,4 +38,10 @@ test('the lower panel travels with each sliding leaf and leaves the upper glass 
     assert.deepEqual(leaf.motion, other.motion);
   }
   assert.equal(screened.still.clear.count, clear.still.clear.count);
+});
+
+test('a door without sidelights stops the view only when every row is boarded', () => {
+  const look = { panes: [1, 2], blind: [0] };
+  assert.ok(isSeenThrough({ look }));
+  assert.equal(isSeenThrough({ look: { ...look, blind: [0, 1] } }), false);
 });
