@@ -5,6 +5,7 @@ import { HOUSES } from './data/houses.js';
 import { EXTRA_PLACES } from './extras/where.js';
 import { PLACE as ODEON } from './odeon/figures.js';
 import { englishName } from './english.js';
+import { estatePlaces } from './estates/places.js';
 import { PLAIN } from './outskirts.js';
 import { STAFF_HOUSES } from './staff-quarter.js';
 
@@ -171,6 +172,7 @@ export const places = [
       kind: 'district',
       desc: 'The great car park under the slope, between the glasshouse and the Odeon.',
     },
+    ...estatePlaces,
   ].map(place => inEnglish(place)),
   ...EXTRA_PLACES,
   ...buildings,

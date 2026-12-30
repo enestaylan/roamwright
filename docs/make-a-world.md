@@ -224,7 +224,9 @@ await createWorld({
 });
 ```
 
-Pools reflect the open sky. For a pool enclosed by buildings or trees, give `createLaidLand` a smaller share of sky, such as `water: { skyShare: 0.3 }`. This keeps the highlights from direct sun.
+Pools reflect the open sky. For a pool enclosed by buildings or trees, give `createLaidLand` a smaller share of sky, such as `water: { skyShare: 0.3 }`. This keeps the highlights from direct sun. A row of `basins` may have `water: { color, clear }` of its own: a pond green with weed beside a clear blue pool; all of them stay one draw.
+
+Playing courts outdoors are areas too: `playCourt` (`geometry/towns/play-court.js`) gives the level, the floors and the lines of a game by its rules' measures, `buildPlayCourt` the fence, the nets and the masts on it, and `courtOnOutline` (`geometry/towns/court-on-outline.js`) lays one where a map has only the outline of its floor.
 
 Grass grows by itself on every area whose surface is lawn, and keeps off kerbs, paving and pools. `turf` says how worn it is, with bald earth and straw where many walk; `turf: false` leaves the ground bare of blades. Give `cover` for a particular distribution of dry grass and trodden paths in place of the default turf.
 

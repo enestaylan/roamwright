@@ -198,7 +198,10 @@ export function roofTier(work, tier, { house, isLast }) {
  * @param {CityFaces} [options.walls] What takes its faces. @param {CityFaces} [options.glass] What takes its panes.
  * @returns {{ name: string, work: object, tiers: object[], workOf: (tier: object) => object }} The name of its row, its `HouseWork`, its parts, and the work of one of them.
  */
-export function houseWork(spec, { level = LEVEL.near, styles = CITY_STYLES, walls = new CityFaces(), glass = new CityFaces() } = {}) {
+export function houseWork(
+  spec,
+  { level = LEVEL.near, styles = CITY_STYLES, walls = new CityFaces(), glass = new CityFaces({ panes: true }) } = {},
+) {
   const { age = 60, seed = 0 } = spec,
     whole = { ...spec, sides: spec.sides ?? spec.footprint.map(() => 'street') },
     { name, style, dress } = houseLook(spec, styles),

@@ -5,11 +5,32 @@ import test from 'node:test';
 
 import { closedBody } from '../examples/bilkent/bodies.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { CityFaces, ROOM, SIDE, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { createPlaneFinder } from '../geometry/meshes/one-plane.js';
 import { bodiesOfFaces, flickersOf, flickersOfAll, rememberTogether } from '../tools/one-plane.mjs';
 
 const LEAST = 0.005; // square metres: a smaller piece nobody sees
+
+test('worn and plain faces of the same material stay together, and panes keep their whole room number', () => {
+  const faces = new CityFaces(),
+    panes = new CityFaces({ panes: true }),
+    colour = [0.5, 0.4, 0.3];
+  faces.use(SURFACE.travertine, colour).slab([0, 1], [0, 1], [0, 1], SIDE.all);
+  faces.panel(3, 0, 4, 1);
+  faces.use(SURFACE.gutter, colour).panel(5, 0, 6, 1);
+  const counts = body => [body.stuff, body.index.length / 3];
+  assert.deepEqual(bodiesOfFaces(faces, 'outside').map(counts), [
+    ['travertine', 14],
+    ['gutter', 2],
+  ]);
+  panes.use(ROOM.shop, colour).panel(0, 0, 1, 1);
+  panes.use(SURFACES + ROOM.shop, colour).panel(1, 0, 2, 1);
+  assert.deepEqual(bodiesOfFaces(panes, 'windows').map(counts), [
+    ['pane', 2],
+    ['pane', 2],
+  ]);
+});
 
 // A flat piece at a height, from corner to corner, that looks up, or down as a ceiling does.
 const flat = (y, [x0, z0, x1, z1], isDown = false) => {

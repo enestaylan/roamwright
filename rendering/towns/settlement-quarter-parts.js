@@ -5,7 +5,9 @@
  * @module
  */
 
+import { EDGED_KEYS } from '../../geometry/builder/house-kit-palette.js';
 import { quadParts } from '../../geometry/meshes/quad-parts.js';
+import { wornQuads } from '../../geometry/meshes/worn-parts.js';
 import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { insertPartGroups } from '../../geometry/meshes/part-ranges.js';
 
@@ -124,7 +126,7 @@ export function prepareBlockEntries(block, kitKeys, quadFaces) {
     const part = parts[kit];
     if (!part?.position.length) return;
     const sourceVertices = fromWorker ? block.pool.ends.at(-1)[kit] / 3 : part.position.length / 3,
-      packed = quadFaces && !fromWorker ? quadParts(part) : part,
+      packed = quadFaces && !fromWorker ? (EDGED_KEYS.includes(k) ? wornQuads : quadParts)(part) : part,
       vCount = packed.position.length / 3,
       iCount = packed.index ? packed.index.length : vCount;
     entries.push({ kit, k, part, packed, sourceVertices, sphere: spheres?.[kit], vCount, iCount });

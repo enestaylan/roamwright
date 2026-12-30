@@ -23,7 +23,8 @@ import { fletching } from './arrow-parts.js';
 import { builderOf, standAt, within } from './craft.js';
 import { limb } from './limb.js';
 import { strapThrough } from './strap-part.js';
-import { hollow, sidesFor, turned } from './turned.js';
+import { hollow, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 /** The quiver. Joint: `mouth`. */
 export const quiver = definePart(

@@ -1,7 +1,7 @@
 // The panes of shops and of all other rooms taken apart, each to be drawn by a program that knows no more than it must.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CityFaces, facesApart, ROOM } from '../geometry/builder/city-surface.js';
+import { CityFaces, facesApart, ROOM, SIDE, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { buildHouse } from '../geometry/towns/city-building.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
 import { LEVEL } from '../geometry/towns/city-window.js';
@@ -11,6 +11,39 @@ import * as THREE from 'three';
 
 const { houses } = planQuarter({ seed: 7 }),
   glassOf = level => houses.map(spec => buildHouse(spec, { level }).glass);
+
+test('every surface fits beside both worn sides in the same byte', () => {
+  const faces = new CityFaces(),
+    colour = [120, 100, 80];
+  for (const kind of Object.values(SURFACE)) assert.ok(kind < SURFACES && kind + 3 * SURFACES <= 255);
+  faces.use(SURFACE.travertine, colour).slab([0, 1], [0, 1], [0, 1], SIDE.all);
+  faces.use(SURFACE.paint, colour).panel(3, 0, 4, 1);
+  const parts = faces.parts(),
+    [stone, paint] = facesApart(parts, [SURFACE.travertine]);
+  assert.equal(stone.faces, 6);
+  assert.equal(paint.faces, 1);
+  assert.equal(stone.box, parts.box);
+  assert.equal(stone.kind[0], SURFACE.travertine + 3 * SURFACES);
+});
+
+test('wear leaves a brick a brick, and a distant front keeps its whole number after a split', () => {
+  const walls = new CityFaces(),
+    glass = new CityFaces({ panes: true }),
+    colour = [120, 100, 80];
+  walls.use(SURFACE.brick, colour).slab([0, 1], [0, 1], [0, 1], SIDE.all);
+  walls.use(SURFACE.render, colour).panel(3, 0, 4, 1);
+  const parts = walls.parts(),
+    [brick, render] = facesApart(parts, [SURFACE.brick]);
+  assert.ok(parts.kind[0] >= SURFACES);
+  assert.equal(brick.faces, 6);
+  assert.equal(render.faces, 1);
+  assert.deepEqual(brick.kind, parts.kind.slice(0, 6 * 16));
+  glass.use(ROOM.shop, colour).panel(0, 0, 1, 1);
+  glass.use(SURFACES + ROOM.shop, colour).panel(1, 0, 2, 1);
+  const [shops, fronts] = facesApart(glass.parts(), [ROOM.shop]);
+  assert.equal(shops.faces, 1);
+  assert.equal(facesApart(fronts, [ROOM.shop])[0].faces, 0);
+});
 
 test('no face is lost or changed when a house’s panes are taken apart, by any kinds', () => {
   const glass = glassOf(LEVEL.near).find(({ kind, faces }) => new Set(Array.from({ length: faces }, (_, i) => kind[i * 16])).size > 2);
