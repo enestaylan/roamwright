@@ -94,7 +94,8 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
       const [begin] = way,
         isBefore = (x, z) => Math.hypot(x - begin.i * GRID, z - begin.k * GRID) < 4, // the land, only before that door: there are cellars under the rest
         ground = (x, z) => (isBefore(x, z) ? begin.y : -90),
-        spaces = createSpaces({ id: 'land', bound: 200, ground, ceiling: () => 60, waterLevel: -90 }),
+        farthest = Math.max(...way.flatMap(({ i, k }) => [Math.abs(i), Math.abs(k)])) * GRID, // the land reaches past it: a house may be longer than 200 m
+        spaces = createSpaces({ id: 'land', bound: farthest + 10, ground, ceiling: () => 60, waterLevel: -90 }),
         { player, input, place, update } = createPlayer(spaces, { eye: EYE, radius: BROAD });
       spaces.addOverhead(field);
       place(begin.i * GRID, begin.k * GRID, 0);
