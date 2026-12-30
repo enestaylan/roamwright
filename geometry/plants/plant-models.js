@@ -1,5 +1,5 @@
 /**
- * Every plant that is stood one by one, by its name: shrubs and succulents, grass in tussocks, what grows by water and in the shade, creepers, vegetables, the
+ * Every plant that is stood one by one, by its name: shrubs and succulents, grass in tussocks, what grows by water and in the shade, creepers and what covers a wall, vegetables, the
  * flowers of a garden and the wild ones, each near, far and distant as `standPlants` (`rendering/plants/plant-stand.js`) asks for it. Worker-safe.
  *
  * ```js
@@ -23,9 +23,11 @@ import { shrubGeometry } from './plant-shrub.js';
 import { succulentGeometry } from './plant-succulent.js';
 import { GRASSES, tussockGeometry } from './plant-tussock.js';
 import { VEGETABLES, vegetableGeometry } from './plant-vegetable.js';
+import { wallCoverGeometry } from './plant-wall-cover.js';
 import { SHADE_PLANTS } from './shade-kinds.js';
 import { SHRUBS } from './shrub-kinds.js';
 import { SUCCULENTS } from './succulent-kinds.js';
+import { WALL_COVERS } from './wall-cover-kinds.js';
 
 const woody =
     grow =>
@@ -38,6 +40,7 @@ const woody =
     [MARSH_PLANTS, marshGeometry],
     [SHADE_PLANTS, shadeGeometry],
     [CREEPERS, creeperGeometry],
+    [WALL_COVERS, wallCoverGeometry],
     [VEGETABLES, vegetableGeometry],
     [GRASSES, (form, { detail, seed }) => (detail < 2 ? tussockGeometry(mulberry32(seed), detail > 0, form) : null)],
     [HERBS, (spec, options) => herbGeometry({ ...spec, clump: ALONE }, options)],
