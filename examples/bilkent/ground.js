@@ -294,6 +294,9 @@ export function campusGround(plans) {
     // The road carries its grade across the market bays. The hillside drops away beyond the kerb (north/23, 26).
     marketRoad = roads.filter(({ line }) => isBy(flat(line), [203, -390], 3)),
     lowerRoad = roads.filter(({ line }) => isBy(flat(line), [239, -150.5], 3)),
+    // The height grid takes in the hollow beyond Mescit's south-east kerb.
+    // Carry the last aisle across its bays and let the grass bank take the fall.
+    mescitAisle = roads.filter(({ line }) => isBy(flat(line), [246, 302], 3)),
     tennis = courtGround(bareLand),
     slope = slopeGround(bareLand),
     school = schoolGround(bareLand),
@@ -308,6 +311,14 @@ export function campusGround(plans) {
     fixed = [
       { points: readMapLine(MARKET_PARK), y: roadHeights(marketRoad, 50), first: true, flat: 1.6, blend: 8, bank: 2 },
       { points: readMapLine(LOWER_PARK), y: roadHeights(lowerRoad, 55), first: true, flat: 1, blend: 9, bank: 2 },
+      {
+        points: readMapLine('232,302 270,301 270,310 232,310'),
+        y: roadHeights(mescitAisle, 40),
+        first: true,
+        flat: CELL,
+        blend: 6,
+        bank: 2,
+      },
       ...LEVELS.filter(level => !level.firm).map(({ name, ...level }) => ({ blend: 3, ...level })),
       ...staffGrades(),
       ...greenLevels(),
