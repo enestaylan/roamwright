@@ -252,18 +252,21 @@ test('an open gallery can keep its rail without a wall hiding the bars', () => {
   assert.ok(field.clear(10, 16.02, edge.y + 1.1, 0.1));
 });
 
-test('a closed gallery parapet shows both faces even when the court below draws no room', () => {
-  const building = readBuilding({ ...COURT_HOUSE, style: { rail: { filled: true } } }),
+test('a closed gallery parapet shows its court colour on both faces even when the court below draws no room', () => {
+  const building = readBuilding({ ...COURT_HOUSE, style: { rail: { filled: true, colour: 0xff0000, courtColour: 0x0000ff } } }),
     walk = building.cells.find(cell => cell.rooms.some(room => room.name === 'way' && room.y > 0)),
-    { position, normal } = buildCell(building, walk).faces.parts();
+    { position, normal, paint } = buildCell(building, walk).faces.parts();
   // Across the open bay at z = 16, between the upper floor and its handrail.
   const sides = new Set();
   for (let i = 0; i < position.length; i += 12) {
-    const x = position[i],
-      z = position[i + 2];
-    if (x < 5 || x > 15 || Math.abs(z - 16) > 0.11) continue;
+    const xs = [0, 3, 6, 9].map(offset => position[i + offset]);
+    if (Math.min(...xs) > 10 || Math.max(...xs) < 10 || Math.abs(position[i + 2] - 16) > 0.11) continue;
     const heights = [1, 4, 7, 10].map(offset => position[i + offset]);
-    if (Math.min(...heights) < 3.9 && Math.max(...heights) > 3.9) sides.add(Math.sign(normal[(i / 12) * 16 + 2]));
+    if (Math.min(...heights) < 3.9 && Math.max(...heights) > 3.9) {
+      const vertex = (i / 12) * 16;
+      assert.deepEqual(Array.from(paint.slice(vertex, vertex + 3)), [0, 0, 255]);
+      sides.add(Math.sign(normal[vertex + 2]));
+    }
   }
   assert.ok(sides.has(1) && sides.has(-1));
 });
