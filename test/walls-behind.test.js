@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { boxesOfRoom } from 'roamwright/geometry/premises/room-boxes.js';
 import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
-import { stretchesOf } from 'roamwright/geometry/premises/room-dressing.js';
+import { stretchesOf } from 'roamwright/geometry/premises/inner-walls.js';
 import { fitRoom } from 'roamwright/geometry/premises/room-fittings.js';
 import { wallsBehind } from 'roamwright/geometry/premises/walls-behind.js';
 

@@ -19,7 +19,7 @@
  * @need a picture, a board or an extinguisher on the wall of a room with slanting walls or a corner in it, and not in the air before it
  * @module
  */
-import { stretchesOf } from './room-dressing.js';
+import { stretchesOf } from './inner-walls.js';
 
 const REACH = 2, // metres it is moved at most: what lies farther back is a bay with a box of its own
   INTO = 0.5, // metres the place may lie inside the wall

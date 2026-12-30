@@ -6,7 +6,7 @@ import test from 'node:test';
 
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
-import { stretchesOf } from '../geometry/premises/room-dressing.js';
+import { stretchesOf } from '../geometry/premises/inner-walls.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 

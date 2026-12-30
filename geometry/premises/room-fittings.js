@@ -35,7 +35,8 @@ import { columnsOf } from './building-solids.js';
 import { DOOR_STUFFS } from './hung-ways.js';
 import { offWalls } from './off-walls.js';
 import { raisedFloor, readRaised } from './raised-floor.js';
-import { boxRound, dressRoom, DRESSINGS, leftAtSeats, stretchesOf } from './room-dressing.js';
+import { boxRound, dressRoom, DRESSINGS, leftAtSeats } from './room-dressing.js';
+import { stretchesOf } from './inner-walls.js';
 import { boxesOfRoom } from './room-boxes.js';
 import { wallsBehind } from './walls-behind.js';
 

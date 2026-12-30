@@ -27,6 +27,8 @@ import { metalBench, RUBBER, STEEL } from './sheet-metal.js';
 import { flatPiece } from './timber.js';
 
 const LACQUER = 0x14130f,
+  WIRE = 0xb9b4a4,
+  DISPLAY = 0x5fa6b8,
   BRASS = 0xb08d3c,
   PLATE = 0x9c7a34, // the cast plate under its strings
   FELT = 0x7c1f22,
@@ -224,7 +226,7 @@ function buildWinged(into, own) {
     const inner = outline.map(([x, z]) => [mix(-half * 0.25, x, 0.93), mix(0, z, 0.97)]);
     flatPiece(builder, inner, { low: plateAt - 0.02, high: plateAt, ease: 0, easedUnder: false }, C(PLATE));
     const strings = [22, 8, 0][detail],
-      wire = metalBench(builder, own, 0xb9b4a4).plate,
+      wire = metalBench(builder, own, WIRE).plate,
       reach = x => {
         // how far back the case goes at that breadth
         for (let i = 1; i < outline.length; i++) if (outline[i][0] <= x) return Math.max(back + long * 0.08, outline[i][1] + 0.09);
@@ -322,7 +324,7 @@ function buildCrossed(into, own) {
       for (const [x, y, half] of [[-s * reach, 0.03, 0.24], [s * reach * 0.8, under - 0.016, long / 2 - 0.01]]) frame.tube([[x, y, -half], [x, y, half]], { thick: 0.032 }); // prettier-ignore
     }
     if (detail > 1) return;
-    const lit = metalBench(builder, own, 0x5fa6b8),
+    const lit = metalBench(builder, own, DISPLAY),
       knobs = metalBench(builder, own, STEEL),
       strip = (back + front - KEY_LONG) / 2;
     lit.casing([-0.07, KEY_HIGH + 0.025, strip - 0.022], [0.07, KEY_HIGH + 0.0262, strip + 0.022], { ease: 0, against: UNDER });
