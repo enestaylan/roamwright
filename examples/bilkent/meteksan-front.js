@@ -55,7 +55,7 @@ export const street = {
     panes: [1, 1],
     bar: 0.07,
     frame: DARK,
-    room: 'hall',
+    room: 'curtain', // The coated display glass reflects the street even when the rooms stand behind it.
     at: [
       { at: 14.77, width: 5.92, panes: [3, 1] },
       { at: 37.06, width: 12.42 },
