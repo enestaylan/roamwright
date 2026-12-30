@@ -26,6 +26,7 @@ import { insidePolygon, polygonArea, polygonCentre } from '../../math/plane/poly
 import { SLAB, ceilingOf } from './plan-rooms.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
 import { laidFloor } from './floor-stripes.js';
+import { trimFascia } from './gallery-trim.js';
 import { innerWalls, stepBetween } from './inner-walls.js';
 import { buildHallLanternInside } from './hall-lantern.js';
 import { buildBlock, buildRail, joinRails, lay } from './level-faces.js';
@@ -171,10 +172,12 @@ function levelUnder(lamps, covered, y) {
 }
 
 // The edge of a floor or a ceiling, in short lengths: light is baked at the corners, and those at its ends stand in the walls.
-function edgeAlong(faces, [u0, u1], v0, v1) {
+function edgeAlong(faces, [u0, u1], v0, v1, wall) {
+  use(faces, wall);
   const many = Math.max(1, Math.round((u1 - u0) / 1.4)),
     at = k => u0 + ((u1 - u0) * k) / many;
   for (let k = 0; k < many; k++) faces.panel(at(k), v0, at(k + 1), v1, 0);
+  if (wall?.fascia) trimFascia(faces, [u0, u1], [v0, v1], wall.fascia);
 }
 
 const lowestUnder = room => (room.under ? lowestUnder(room.under) : room.y);
@@ -325,11 +328,15 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     }
     for (const { x, z, wide, round, told } of columnsOf(room)) {
       faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
-      use(faces, { ...room.wall, ...told });
-      for (const [low, high] of [
-        [room.y, (room.y + top) / 2],
-        [(room.y + top) / 2, top],
-      ]) {
+      const finish = { ...room.wall, ...told },
+        middle = (room.y + top) / 2,
+        courses = told.joints
+          ? coatsOf(room, { ...finish, dado: null }, room.y, top).coats
+          : [{ up: [room.y, middle] }, { up: [middle, top] }];
+      if (!told.joints) use(faces, finish);
+      for (const course of courses) {
+        const [low, high] = course.up;
+        if (told.joints) use(faces, course);
         if (round)
           faces.drum([0, low, 0], high - low, [wide / 2, wide / 2], { sides: Math.max(ROUND_SIDES, sidesFor(wide / 2)), capped: false });
         else faces.slab([-wide / 2, wide / 2], [low, high], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom);
@@ -354,8 +361,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     if (wall.kind === 'open' || wall.kind === 'arches') {
       // where it looks at the edge of a floor
       if (room.over && wall.falls && wall.kind === 'open') {
-        use(faces, room.wall);
-        edgeAlong(faces, across, foot, room.y);
+        edgeAlong(faces, across, foot, room.y, room.wall);
       }
       if (wall.kind === 'arches' && !room.over) {
         // the floor goes on between its piers
@@ -367,8 +373,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         under = other.y + ceilingOf(other);
       if (wall.kind === 'open' && !other.isSky && !other.isOpenAbove && top - under > 0.02) {
         // or at the edge of its ceiling, which hangs lower
-        use(faces, room.wall);
-        edgeAlong(faces, across, under, top);
+        edgeAlong(faces, across, under, top, room.wall);
       }
       if (other.cell !== cell.id)
         windows.push(lightFrom(frame, { u0: across[0], u1: across[1], v0: room.y + (wall.falls ? 0.2 : 0), v1: top }, 0, 0.45));
@@ -379,8 +384,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     if (wall.kind === 'glass') {
       if (room.over) {
         // the edge of the floor it stands on
-        use(faces, room.wall);
-        edgeAlong(faces, across, foot, room.y);
+        edgeAlong(faces, across, foot, room.y, room.wall);
       }
       panes.place(frame, OPEN_SKY);
       buildGlassWall(faces, { across, up: [room.y, top], holes, colour: bars, panes: isB ? null : panes });

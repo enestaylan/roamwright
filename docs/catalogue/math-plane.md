@@ -403,7 +403,7 @@ import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 const corners = rectangleCorners(4, -2, 8, 6, 0.4); // its middle, its breadth and depth, its turn
 ```
 
-**Gives back:** The corners as [x, z], in order round it. **Shown by:** [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
+**Gives back:** The corners as [x, z], in order round it. **Shown by:** [bilkent/ankuva/hall.js](../../examples/bilkent/ankuva/hall.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Triangles between scattered points: a net, a ground, a map
 

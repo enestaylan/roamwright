@@ -34,6 +34,7 @@ const TREAD = 0.3, // metres of a step
 /** What a raised floor is told, and what stands for what is not. */
 export const RAISED = Object.freeze({
   high: 0.5,
+  along: 'x',
   wood: 0x8a6440,
   side: 0x6d4e33,
   steps: Object.freeze([]),
@@ -43,6 +44,7 @@ export const RAISED = Object.freeze({
 /**
  * @param {object} told
  * @param {number[]} told.area `[x0, z0, x1, z1]` of its top, metres, in the plan's frame.
+ * @param {'x'|'z'} [told.along] Direction of the boards, x by default. Long runs are laid in sections.
  * @param {number} [told.high] How high it lies over the room's floor.
  * @param {{ at: number[], wide?: number, many?: number }[]} [told.steps] Where one goes up: a place on its edge, before which the steps lie; `many` of them, the top one the floor itself.
  * @param {{ high?: number, thick?: number, color?: number, top?: number } | null} [told.wall] What runs along its free edges; null for nothing.
@@ -102,7 +104,13 @@ export function raisedFloor(room, told, within) {
     floors = [{ x0, z0, x1, z1, high }],
     walls = [],
     isIn = (x, z) => within.some(part => insidePolygon(part, x, z)),
-    strips = Math.ceil((z1 - z0) / STRIP),
+    alongZ = told.along === 'z',
+    length = alongZ ? z1 - z0 : x1 - x0,
+    breadth = alongZ ? x1 - x0 : z1 - z0,
+    strips = Math.ceil(breadth / STRIP),
+    spans = Math.ceil(length / plankTop.takes.wide[2]),
+    span = length / spans,
+    deep = breadth / strips,
     // a length of it, its edges worn, along the longer way it lies
     box = (stuff, [a, b, c, d], low, tall, colour) => {
       const [x, y, z] = [room.O.x + (a + c) / 2, low + tall / 2, room.O.z + (b + d) / 2],
@@ -116,13 +124,13 @@ export function raisedFloor(room, told, within) {
         colour,
       );
     };
-  for (let i = 0; i < strips; i++) {
-    const deep = (z1 - z0) / strips;
-    plankTop(room.B, {
-      ...{ at: standing(room.O.x + (x0 + x1) / 2, high, room.O.z + z0 + (i + 0.5) * deep), wide: x1 - x0, deep, thick: BOARD },
-      ...{ wood, seed: i + 1, detail: room.detail },
-    });
-  }
+  for (let i = 0; i < strips; i++)
+    for (let j = 0; j < spans; j++) {
+      const along = (j + 0.5) * span,
+        across = (i + 0.5) * deep,
+        at = standing(room.O.x + x0 + (alongZ ? across : along), high, room.O.z + z0 + (alongZ ? along : across), alongZ ? Math.PI / 2 : 0);
+      plankTop(room.B, { at, wide: span, deep, thick: BOARD, wood, seed: i * spans + j + 1, detail: room.detail });
+    }
   for (const { at, wide, many, out } of steps)
     for (let i = 1; i < many; i++) {
       const top = (high * (many - i)) / many,
@@ -140,10 +148,27 @@ export function raisedFloor(room, told, within) {
   for (const { from, to, out, k, gaps } of edgesOf(told)) {
     const middle = [0, 1].map(axis => (from[axis] + to[axis]) / 2);
     if (!isIn(middle[0] + out[0] * NEXT_TO, middle[1] + out[1] * NEXT_TO)) continue;
-    panelling(room.B, {
-      at: standing(room.O.x + middle[0] + out[0] * 0.01, 0, room.O.z + middle[1] + out[1] * 0.01, Math.atan2(out[0], out[1])),
-      ...{ wide: to[k] - from[k], high: high - BOARD, panelled: false, kick: 0, wood: side, detail: room.detail },
-    });
+    const rise = high - BOARD;
+    if (rise < panelling.takes.high[1]) {
+      // A single shallow step has a flush riser under the lip, clear of any adjoining floor.
+      if (rise > 0) {
+        const edge = from[1 - k],
+          inside = edge - out[1 - k] * BOARD,
+          near = Math.min(edge, inside),
+          far = Math.max(edge, inside);
+        box('wood', k ? [near, from[k], far, to[k]] : [from[k] + BOARD, near, to[k] - BOARD, far], 0, rise, shade);
+      }
+    } else {
+      const runs = Math.ceil((to[k] - from[k]) / panelling.takes.wide[2]),
+        wide = (to[k] - from[k]) / runs;
+      for (let i = 0; i < runs; i++) {
+        middle[k] = from[k] + (i + 0.5) * wide;
+        panelling(room.B, {
+          at: standing(room.O.x + middle[0] + out[0] * 0.01, 0, room.O.z + middle[1] + out[1] * 0.01, Math.atan2(out[0], out[1])),
+          ...{ wide, high: rise, panelled: false, kick: 0, wood: side, detail: room.detail },
+        });
+      }
+    }
     if (!wall) continue;
     let begins = from[k];
     for (const [a, b] of [...gaps, [to[k], to[k]]]) {

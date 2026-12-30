@@ -56,6 +56,7 @@ export const views = [
   { name: 'architecture', eye: [-46, 1.7, 338], look: [-14, 6, 366], hour: 16.5, place: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi' },
   { name: 'food-court', eye: [-33, 1.7, 326], look: [-58, 3.5, 330], hour: 10, place: 'Yemek Alanı · Kitabevi' },
   { name: 'canteen', eye: [100, 1.7, -120], look: [120, 4, -145], hour: 16, place: 'Marmara Yemekhanesi' },
+  { name: 'ankuva', eye: [628.8, 1.7, -1577.9], look: [628.6, 5, -1589.8], hour: 12, fly: true, place: BUILDINGS.ankuva.default.name },
   { name: 'center', eye: [814, 1.7, -1578], look: [824.5, 5, -1608], hour: 11, place: 'Bilkent Center' },
   { name: 'coffee-house', eye: [1048.8, 1.7, -1597.4], look: [1043.6, 1.6, -1582], hour: 10.5, place: 'Starbucks' },
   { name: 'sports', eye: [-20, 1.7, 258], look: [-48, 5, 276], hour: 10, place: 'Merkez Spor Salonu' },
@@ -68,7 +69,7 @@ export const views = [
   { name: 'school', eye: [169.6, 1.7, -737], look: [178, 2.4, -743], hour: 16, place: 'Müzik ve Bale Okulu' },
   { name: 'mosque', eye: [971.85, 1.7, -1772.84], look: [1018.59, 6.5, -1816.96], hour: 15, place: BUILDINGS.mosque.default.name },
   { name: 'odeon', eye: [328, 1.7, -699], look: [286, 9, -713], hour: 9.5, place: 'Odeon' },
-  { name: 'odeon-rows', eye: [226.5, 1.7, -712.6], look: [275, 9, -712.6], hour: 11 },
+  { name: 'odeon-rows', eye: [228, 5.7, -716], look: [275, 3, -712.6], hour: 11 },
   ...LOOKOUTS,
 ];
 

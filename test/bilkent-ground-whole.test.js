@@ -111,7 +111,7 @@ test('the kerb of a car park runs even, whatever walk passes it at another heigh
         assert.ok(off < 0.6, `${told([x0 + ((x1 - x0) * d) / long, z0 + ((z1 - z0) * d) / long])}: ${off.toFixed(2)}`);
       }
     });
-  assert.ok(uneven / count < 0.03, `${((uneven / count) * 100).toFixed(1)} % of ${count}`);
+  assert.ok(uneven / count < 0.02, `${((uneven / count) * 100).toFixed(1)} % of ${count}`);
 });
 
 test('the bank clears the ground floor glazing of the two houses by the market', () => {
