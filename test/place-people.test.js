@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { tableWithChairs } from '../geometry/rooms/cafe-tables.js';
 import { terraceGuests } from '../motion/towns/terrace-guests.js';
 import { createFootRoutes, footNet, joinWays, ledToStreets } from '../motion/towns/foot-net.js';
-import { layPlaces } from '../motion/towns/place-layout.js';
+import { layPlaces, layTrips } from '../motion/towns/place-layout.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { PLACE_PEOPLE, createPlacePeople } from '../motion/towns/place-people.js';
@@ -37,6 +37,29 @@ test('the shortest way is found through a net, there and back', () => {
   assert.ok(Math.abs(long(route(from, to)) - 66) < 1e-6);
   assert.ok(Math.abs(long(route(to, from)) - 66) < 1e-6);
   assert.deepEqual(route(from, { ...from, share: 0.5 }).length, 1);
+});
+
+test('a tour can use the paths between stops without entrances, but an arriving crowd needs doors', () => {
+  const stops = [4, 16].map(x => ringOf({ x, z: 2, count: 3, rest: 'talk' })),
+    layout = {
+      ways: [
+        {
+          line: [
+            [0, 0],
+            [20, 0],
+          ],
+          width: 4,
+        },
+      ],
+      heightAt: () => 0,
+      doors: [],
+      stays: stops,
+    },
+    tour = layPlaces(layout);
+  assert.equal(tour.stayPlaces.length, 2);
+  assert.deepEqual(tour.doorways, []);
+  assert.throws(() => layTrips(layout), /two or more/);
+  assert.throws(() => layTrips({ ...layout, roundTrips: true }), /one door/);
 });
 
 test('after drops split a path, walkers use the longest stretch with enough permanent doors', () => {

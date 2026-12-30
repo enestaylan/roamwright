@@ -618,13 +618,15 @@ const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => create
 `layPlaces` of `motion/towns/place-layout.js` ([Groups and places](place.md)). Where the people of a place can go on foot. Fits doors, seats and queues to the longest connected set of ways linking two permanent entrances, or reaching the one door for round trips.
 
 ```js
-import { layPlaces } from 'roamwright/motion/towns/place-layout.js';
+import { layPlaces, layTrips } from 'roamwright/motion/towns/place-layout.js';
 
-const layout = layPlaces({
+const path = {
   ways: [{ line: [[0, 0], [10, 0]] }],
   doors: [{ x: 0, z: 0 }, { x: 10, z: 0 }],
   heightAt: () => 0,
-});
+};
+const layout = layPlaces({ ...path, doors: [] }); // a guide can take a group along a path without any buildings
+const visits = layTrips(path); // people coming and going through the two doors
 ```
 
 **Gives back:** The routes and their destinations, the middle of the place and how far it reaches.

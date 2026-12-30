@@ -23,7 +23,7 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { shareTalk } from '../people/crowd-talk.js';
-import { layPlaces } from './place-layout.js';
+import { layTrips } from './place-layout.js';
 import { createFootSteps } from './foot-steps.js';
 
 import { createPlaceChoice } from './place-choice.js';
@@ -140,7 +140,7 @@ export function createPlacePeople({
   isAtOnce = true,
 }) {
   const random = mulberry32(seed + 60013),
-    { net, nearest, route, layer, doorPlaces, doorways, stayPlaces, queuePlaces, houses, passing, alights, middle, reach } = layPlaces({
+    { net, nearest, route, layer, doorPlaces, doorways, stayPlaces, queuePlaces, houses, passing, alights, middle, reach } = layTrips({
       ways,
       roundTrips,
       doors,
