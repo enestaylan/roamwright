@@ -330,7 +330,6 @@ describe('out of doors', () => {
   // By day and by night: nobody's foot is off the ground, and nobody walks through a wall, a rail, a bench or a tree. The feet of a walker are set on the ground's own height (feet-on-ground.test.js).
   test('whoever is about walks on what is drawn, and through nothing', () => {
     const homes = HOUSES.map(({ line }) => readMapLine(line)),
-      openDoors = plans.flatMap(plan => doorsOut(plan, { houses: plans })),
       // A trip ends just behind the door, inside the cut in the outdoor mesh.
       sills = doorsHere.map(({ x, z, house }) => ({ x, z, points: groundUnder(house).points })),
       found = { air: [], through: [], within: [], falls: [] },
@@ -356,20 +355,10 @@ describe('out of doors', () => {
             looks++;
             const y = part.heightAt(ax, az),
               where = `${ax.toFixed(1)}, ${az.toFixed(1)}`;
-            // At an open door the pit lies below the floor. Only look for its sill at a real entrance.
-            const air = Math.abs(outside.off(ax, az, y)) > OFF,
-              falls = Math.abs(ground - y) > 0.45;
-            if (air || falls) {
-              const isOnSill =
-                openDoors.some(({ x, z }) => Math.hypot(ax - x, az - z) < 1.5) &&
-                [0.5, 1, 1.5].some(r =>
-                  [0, 1, 2, 3, 4, 5, 6, 7].some(
-                    k => Math.abs(outside.off(ax + r * Math.cos((k * Math.PI) / 4), az + r * Math.sin((k * Math.PI) / 4), ground)) < OFF,
-                  ),
-                );
-              if (!isOnSill && air) found.air.push(where);
-              if (!isOnSill && falls) found.falls.push(`${where}: ${(ground - y).toFixed(2)}`);
-            }
+            // on the sill of an open house the ground told is that of the pit under its floors: there the feet are on the level before the door
+            const isOnSill = isIn(ax, az) && [0.5, 1, 1.5].some(r => [0, 1, 2, 3, 4, 5, 6, 7].some(k => Math.abs(outside.off(ax + r * Math.cos((k * Math.PI) / 4), az + r * Math.sin((k * Math.PI) / 4), ground)) < OFF)); // prettier-ignore
+            if (!isOnSill && Math.abs(outside.off(ax, az, y)) > OFF) found.air.push(where);
+            if (!isOnSill && Math.abs(ground - y) > 0.45) found.falls.push(`${where}: ${(ground - y).toFixed(2)}`);
             const [over] = outside
               .at(ax, az)
               .filter(surface => surface.y > y + 0.22 && surface.y < y + 1.7)
