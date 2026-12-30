@@ -316,7 +316,7 @@ test('the gate woods screen both sides of the boulevard and the wire follows the
   const hedge = shrubs.filter(({ name, x, z }) => name === 'hedge' && lineDistance(PARK_WIRE.line, x, z) < 1.5);
   assert.ok(PARK_WIRE.line.at(-1)[0] - PARK_WIRE.line[0][0] >= 95);
   for (const { x, z } of placesAlong(PARK_WIRE.line, 0.25)) {
-    assert.ok(!HARD.has(land.surfaceAt(x, z)), 'fence on paving at ' + [x, z]);
+    assert.ok(isSoil(land.surfaceAt(x, z)), 'fence on paving at ' + [x, z]);
     assert.ok(
       hedge.some(p => Math.hypot(x - p.x, z - p.z) < 3),
       'gap in hedge at ' + [x, z],
@@ -332,7 +332,7 @@ test('the gate woods screen both sides of the boulevard and the wire follows the
       const offset = (x - east) * aside[0] + (z - north) * aside[1];
       assert.ok(lineDistance(PARK_WIRE.line, x, z) > 0.5);
       if (offset < 4 || offset > 24 || east < 510 || east >= 732) continue;
-      assert.ok(!HARD.has(land.surfaceAt(x, z)), kind + ' on paving at ' + [x, z]);
+      assert.ok(isSoil(land.surfaceAt(x, z)), kind + ' on paving at ' + [x, z]);
       if (i < stems.length && leg === 'out' && offset < 10) assert.ok(['blackPine', 'locust'].includes(kind));
       // Only the low crowns need to clear the outer edge of the walk. The tall pines shade it.
       if (['cedar', 'greenCedar', 'spruce', 'blueSpruce'].includes(kind)) {
@@ -370,7 +370,7 @@ test('the office railings follow the sloping east boulevard behind the walk, wit
     for (const t of [0, 0.25, 0.5, 0.75, 1]) {
       const x = x0 + (x1 - x0) * t,
         z = z0 + (z1 - z0) * t;
-      assert.ok(!HARD.has(land.surfaceAt(x, z)), 'a drive or walk is blocked at ' + [x, z]);
+      assert.ok(isSoil(land.surfaceAt(x, z)), 'a drive or walk is blocked at ' + [x, z]);
       assert.ok(nearestOnLine(line, x, z).away > 5);
       assert.ok(Math.abs(land.heightAt(x, z) - (start + (end - start) * t)) < 0.15);
       assert.ok(
@@ -408,7 +408,7 @@ test('the wire and ivy beside the western walk leave both drives open and keep c
       const x = a + (c - a) * t,
         z = b + (d - b) * t;
       assert.ok(z < -685 || z > -590, 'wire across a drive');
-      assert.ok(!HARD.has(land.surfaceAt(x, z)) && nearestOnLine(line, x, z).away > 4.88);
+      assert.ok(isSoil(land.surfaceAt(x, z)) && nearestOnLine(line, x, z).away > 4.88);
       assert.ok(Math.abs(start + (end - start) * t - land.heightAt(x, z) - 0.05) < 0.06);
       assert.ok(
         wood.every(p => Math.hypot(x - p.x, z - p.z) > 0.53),
