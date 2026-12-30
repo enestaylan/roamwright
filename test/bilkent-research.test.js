@@ -15,6 +15,7 @@ import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { BAYS, BOOMS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
+import { layCountry } from '../geometry/ground/laid-country.js';
 import { heldHeights, workedHeights } from '../geometry/ground/ground-heights.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
@@ -249,6 +250,16 @@ test('garden paths meet the aprons and both ends of the railed stair, across mar
         for (const { line, width } of walks) assert.ok(lineDistance(line, px, pz) > width / 2, String([x, z]));
       }
   }
+});
+
+test('the entrance steps of AB rise from the paving before them', () => {
+  const ground = campusGround(plans),
+    land = layCountry(ground),
+    { at } = plans.find(plan => plan.name === 'AB'),
+    { from, to, y0 } = ground.flights.find(flight => Math.hypot(flight.from[0] - at[0], flight.from[1] - at[1]) < 4),
+    long = Math.hypot(to[0] - from[0], to[1] - from[1]),
+    before = from.map((value, i) => value - ((to[i] - value) / long) * 0.5);
+  assert.ok(Math.abs(land.heightAt(...before) - y0) < 0.18, `${land.heightAt(...before)} before a foot at ${y0}`);
 });
 
 test('the research verges carry the ash trees, low lights and flower beds clear of paths, parking and driveways', () => {

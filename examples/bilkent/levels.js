@@ -119,6 +119,16 @@ export const bareLand = workedHeights({
       width: 8,
       blend: 6,
     },
+    // the junction south of AB, held at its height below (`JUNCTIONS`)
+    {
+      line: [
+        [-155, 6.2, 104],
+        [-155, 7.15, 121],
+        [-155, 7.3, 130],
+      ],
+      width: 9,
+      blend: 13,
+    },
     {
       line: [
         [-161.7, 7, 149],
@@ -139,6 +149,9 @@ export const bareLand = workedHeights({
     },
   ],
 });
+
+// Where roads meet at a height the land about them does not tell. A road falls evenly from bend to bend: this one brings the drive up to AB's steps, north of it.
+const JUNCTIONS = [{ x: -155.1, z: 124.3, y: 7 }];
 
 const nearestTo = (points, x, z) =>
   points.reduce((near, [bx, bz], i) => {
@@ -227,7 +240,7 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
     // the roads go first, and what comes up to them meets them where they lie
     streets = led.ways.filter(({ isRoad }) => isRoad),
     levelled = isAnew
-      ? gradeRoads({ heightAt: bareLand, roads: streets, pins: pinsOf(streets) }).map(({ line }) => line)
+      ? gradeRoads({ heightAt: bareLand, roads: streets, pins: [...JUNCTIONS, ...pinsOf(streets)] }).map(({ line }) => line)
       : readPackedLines(STREETS, 3),
     roads = smoothRoads(levelled.map((line, i) => ({ ...streets[i], line }))),
     onRoad = roadHeights(roads),
