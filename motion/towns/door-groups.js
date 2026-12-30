@@ -22,6 +22,7 @@ import { mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { BEFORE_DOOR } from './place-layout.js';
 import { ringOf } from './place-spots.js';
+import { STANDING } from './seat-measures.js';
 import { planeUnder, spotOnGround } from './spots-on-ground.js';
 
 const SHOULDER = 0.34, // metres from the centre of the body to keep free
@@ -62,7 +63,7 @@ function inWay({ x, z, nx, nz, width = 2.4 }, spot, far) {
  * @param {{x:number,z:number,r:number}[]} [o.reserved=[]] Spots that other people use. A group may walk by them but never stop there.
  * @param {import('./place-spots.js').Stay[]} [o.seats=[]] Unclaimed places on steps or walls (`onFlight`, `rowAlong`).
  * @param {number | number[][]} [o.hours=1] Share of groups outside by the hour (`shareAt`).
- * @param {number} [o.keeps=0] How many groups are always out at each door while the hour has that many, for a door that is never deserted: the others take turns to go in and come back.
+ * @param {number} [o.keeps=0] How many groups are always out at each door while the hour has that many, for a door that is never deserted: the others take turns to go in and come back. In rain the standing groups remain but exposed seats empty.
  * @param {number[]} [o.range] Least and greatest distance from a door, metres (3 to 9); two groups at the most stand nearer where only a small landing has room.
  * @param {number} [o.seed=0] Seed for placement and behaviour.
  * @returns {object[]} Options for `createPlacePeople`, one per door with room for a group. Doors with no ground at the sill are left out.
@@ -178,7 +179,8 @@ export function doorGroups({
           }
       }
       if (!group) break;
-      stays.push(group);
+      const outside = keeps && STANDING.has(group.rest);
+      stays.push(outside ? { ...group, inRain: true } : group);
       taken.push(...group.spots);
     }
     if (!stays.length) return null;

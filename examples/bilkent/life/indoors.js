@@ -5,15 +5,24 @@
 import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
 import { CENTER, CENTER_STAFF } from './center.js';
 import { rows as coffeeHouseRows, staff as coffeeHouseStaff } from '../coffee-house/people.js';
+import { WAITING } from './hours.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
 import { IN_MOSQUE } from './mosque.js';
 
 const WORKDAY = [[8, 0], [8.5, 1], [17.4, 1], [18, 0]], // prettier-ignore
   OFFICES = [[8.2, 0], [8.8, 1], [12.2, 1], [12.5, 0.3], [13.3, 1], [17.2, 1], [18, 0]], // prettier-ignore
-  WAITING = [[8, 0], [8.5, 1], [19, 0.7], [22, 0]], // prettier-ignore
   COFFEE = [[8, 0], [8.4, 0.6], [9.4, 0.9], [10, 0.6], [12.2, 1], [13.4, 1], [15, 0.7], [17.5, 0.6], [19, 0.2], [20, 0]], // prettier-ignore
-  STUDY = [[7.8, 0], [9, 0.5], [12, 0.6], [15, 1], [18, 0.9], [22, 0.6], [23.8, 0.25]], // prettier-ignore
+  STUDY = [[7.8, 0], [9, 0.5], [12, 0.6], [15, 1], [18, 0.9], [22, 0.6], [23.8, 0.25], [24, 0]], // prettier-ignore
   DOCTORS = [[8.4, 0], [8.7, 1], [12.1, 1], [12.4, 0], [13.2, 0], [13.5, 1], [17, 1], [17.4, 0]]; // prettier-ignore
+
+const MEALS = [[7.6, 0], [8, 0.05], [9, 0.2], [11.4, 0.35], [12.2, 1], [13.4, 1], [14.2, 0.35], [16.5, 0.3], [17.8, 0.85], [19.3, 0.75], [20.6, 0.1], [21, 0]], // prettier-ignore
+  COFFEE_TILL_LATE = [[8, 0], [9.5, 0.7], [12, 0.8], [15, 1], [18, 0.6], [21, 0.4], [22, 0]], // prettier-ignore
+  OPEN = [[7.6, 0], [7.7, 1], [20.8, 1], [20.9, 0]]; // prettier-ignore
+
+// The same rail leads past the hot counters on both floors. Upstairs opens for lunch and supper.
+const UPSTAIRS = [[11.5, 0], [12.25, 1], [13.5, 1], [14, 0.15], [16.5, 0.12], [17.75, 0.55], [19, 0.4], [19.5, 0]], // prettier-ignore
+  LUNCH = [[12, 0], [12.25, 1], [13.5, 1], [14, 0]]; // prettier-ignore
+const atRail = (storey, hours) => ({ storey, room: 'servery', line: [[3.86, -21.6], [3.86, -27.4]], many: 9, serves: 9, staff: false, hours }); // prettier-ignore
 
 const TAUGHT = [70, 160], // minutes one stays at a lesson
   FEW = { does: 'study', many: 2, hours: STUDY },
@@ -48,6 +57,7 @@ const SHOPPING = [[8, 0], [8.4, 0.4], [12, 0.8], [13.2, 1], [15, 0.7], [17.6, 1]
 // Who measures and builds: more is done with the hands at the bench than is written down.
 const AT_BENCH = { write: 4, type: 4, read: 2, chat: 3, listen: 1 };
 const STUDENT_LAB = { does: AT_BENCH, share: 0.45, minutes: [30, 90], hours: LATE },
+  IN_COATS = { ...STUDENT_LAB, dressedFor: 'laboratory' },
   OFFICE = { does: 'work', many: 1, seats: ['swivelChair'], hours: OFFICES };
 
 // Places `[x, z, yaw]` before a shelf from one end to the other, not quite in step.
@@ -77,7 +87,7 @@ export const USUALLY_TAUGHT = {
 };
 
 // A storey of rooms to teach in: who waits in its corridor and goes along it.
-const storeyOf = (storey, many) => [{ storey, room: 'corridorNorth', does: 'wait', share: 0.4 }, passes(many, storey)];
+const storeyOf = (storey, many) => [{ storey, room: 'corridorNorth', does: 'wait', share: 0.4, hours: WAITING }, passes(many, storey)];
 // All the storeys of a house, so many going along each.
 const alongAll = many => many.map((each, storey) => passes(each, storey));
 
@@ -87,6 +97,18 @@ const alongAll = many => many.map((each, storey) => passes(each, storey));
  * @type {Object<string, object[]>}
  */
 export const INDOORS_HERE = {
+  marmara: [
+    { storey: 1, room: 'lowerHall', does: 'eat', many: 76, hours: MEALS },
+    atRail(1, MEALS),
+    { storey: 2, room: 'upperRoom', does: 'eat', many: 30, hours: UPSTAIRS },
+    { storey: 2, room: 'quietRoom', does: 'eat', many: 6, hours: LUNCH },
+    atRail(2, UPSTAIRS),
+  ],
+  saygun: [
+    { storey: 1, room: 'cafe', does: { drink: 5, chat: 4, type: 3, read: 2, phone: 2 }, many: 24, hours: COFFEE_TILL_LATE },
+    { storey: 1, room: 'galley', line: [[15.8, 13.2], [15.8, 12.48], [13.55, 12.48]], serves: 22, many: 5, hours: COFFEE_TILL_LATE, staff: false }, // prettier-ignore
+    { storey: 0, room: 'hall', does: { listen: 6, chat: 1, phone: 1 }, many: 11, hours: COFFEE_TILL_LATE },
+  ],
   mosque: IN_MOSQUE,
   meteksan: [
     {
@@ -113,7 +135,7 @@ export const INDOORS_HERE = {
     { room: 'hall', does: 'wait', rest: 'talk', share: 0.75, minutes: [1, 3], hours: SHOPPING, spots: [[-3.6, 6.95, Math.PI], [-4.3, 7, 1.9], [-3.4, 9.05, Math.PI], [-4.4, 9.1, 1.7]] },
     { room: 'cafe', does: { drink: 5, chat: 5, type: 2, read: 2, phone: 2 }, share: 0.55, minutes: [8, 40], hours: SHOPPING },
     { room: 'office', does: 'work', many: 1, hours: OFFICES },
-    { does: 'pass', many: 7 },
+    { does: 'pass', many: 7, hours: SHOPPING },
   ], // prettier-ignore
   'coffee-house': coffeeHouseRows,
   ...SOUTH_INDOORS,
@@ -142,9 +164,9 @@ export const INDOORS_HERE = {
     ],
     [
       { storey: 0, room: 'physics', ...lesson(0.5, 0) },
-      { storey: 0, room: 'chemistry', ...STUDENT_LAB, share: 0.35 },
+      { storey: 0, room: 'chemistry', ...IN_COATS, share: 0.35 },
       { storey: 0, room: 'lessons', ...lesson(0.4, 1) },
-      { storey: 1, room: 'research', ...STUDENT_LAB, share: 0.3 },
+      { storey: 1, room: 'research', ...IN_COATS, share: 0.3 },
       { storey: 1, room: 'seminar', ...FEW },
       { storey: 1, room: 'computers', does: 'study', many: 4, hours: STUDY },
       ...offices(['westOffice', 'eastOffice'], 0, 1),
@@ -189,12 +211,20 @@ export const INDOORS_HERE = {
     ...alongAll([4, 14, 8, 6, 12, 8, 10, 4]),
   ], // prettier-ignore
   sa: [
+    // The optics and mechanics lessons downstairs use ordinary clothes.
+    ...[
+      ['A', 'B', 'D', 'F'],
+      ['A', 'C'],
+      ['B', 'C', 'E'],
+    ].flatMap((rooms, i) => rooms.map(letter => ({ storey: i + 1, room: 'lab' + letter, ...IN_COATS }))),
     ...offices(['porter'], 0, 1),
     ...offices(['studentAffairs']),
     ...waits(['hall', 'corridorSouth', 'corridorNorth'], 0, 0.6),
     ...alongAll([20, 10, 6, 6]),
   ],
   sb: [
+    // Between visits to the laboratories over the bridge to SA.
+    { storey: 1, room: 'hall', does: 'wait', many: 2, isApart: true, dressedFor: 'laboratory', hours: WORKDAY },
     { room: 'computers', ...STUDYING },
     ...offices(['porter'], 0, 1),
     ...waits(['hall', 'waiting', 'corridorEast', 'corridorWest']),
@@ -245,39 +275,46 @@ export const INDOORS_HERE = {
   // its storeys from the lowest: one comes in on the third
   eb: [
     { storey: 0, room: 'mithatCoruh', ...lesson(0.5, 1) },
-    { storey: 0, room: 'foyer', does: 'wait', share: 0.4 },
-    { storey: 0, room: 'entrance', does: { read: 3, phone: 3, chat: 4, type: 2 }, share: 0.5 },
-    ...[0, 1].map(storey => ({ storey, room: 'aisle', does: 'wait', share: 0.5 })),
+    { storey: 0, room: 'foyer', does: 'wait', share: 0.4, hours: WAITING },
+    { storey: 0, room: 'entrance', does: { read: 3, phone: 3, chat: 4, type: 2 }, share: 0.5, hours: WAITING },
+    ...[0, 1].map(storey => ({ storey, room: 'aisle', does: 'wait', share: 0.5, hours: WAITING })),
     ...alongAll([14, 10]),
     { storey: 1, room: 'reading', does: 'study', share: 0.6, hours: LATE },
-    { storey: 1, room: 'landing', does: 'wait', share: 0.5 },
-    { storey: 1, room: 'balcony', does: 'wait', share: 0.5 }, // from which one goes into the offices
+    { storey: 1, room: 'landing', does: 'wait', share: 0.5, hours: WAITING },
+    { storey: 1, room: 'balcony', does: 'wait', share: 0.5, hours: WAITING }, // from which one goes into the offices
   ], // prettier-ignore
   ee: [
     { storey: 0, room: 'conference', ...lesson(0.5, 2) },
     { storey: 0, room: 'robots', ...STUDENT_LAB },
-    { storey: 0, room: 'eastHall', does: 'wait', share: 0.5 },
-    { storey: 0, room: 'eastStair', does: 'wait', share: 0.5 }, // from which one goes into its laboratory
-    { storey: 0, does: 'pass', many: 10 },
+    { storey: 0, room: 'eastHall', does: 'wait', share: 0.5, hours: WAITING },
+    { storey: 0, room: 'eastStair', does: 'wait', share: 0.5, hours: WAITING }, // from which one goes into its laboratory
+    passes(10),
     { storey: 1, room: 'cafe', does: { drink: 5, chat: 5, type: 2, read: 2, phone: 2 }, share: 0.6, minutes: [8, 40], hours: COFFEE },
     { storey: 1, room: 'court', does: { drink: 4, chat: 5, read: 2, phone: 2 }, share: 0.5, minutes: [8, 40], hours: COFFEE },
     { storey: 1, room: 'studyHall', does: 'study', share: 0.65, hours: LATE },
     ...storeyOf(1, 14),
     ...storeyOf(2, 16),
     { storey: 2, room: 'entrance', does: 'work', many: 1, seats: ['swivelChair'], hours: OFFICES },
-    { storey: 2, room: 'entrance', does: 'wait', share: 0.6, seats: ['tubChair', 'beamSeats'] },
+    { storey: 2, room: 'entrance', does: 'wait', share: 0.6, seats: ['tubChair', 'beamSeats'], hours: WAITING },
     ...storeyOf(3, 10),
-    { storey: 3, room: 'loft', does: 'wait', share: 0.6 },
+    { storey: 3, room: 'loft', does: 'wait', share: 0.6, hours: WAITING },
     ...storeyOf(4, 6),
   ], // prettier-ignore
 };
 
-const MEALS = [[8, 0.05], [9, 0.2], [11.4, 0.35], [12.2, 1], [13.4, 1], [14.2, 0.35], [16.5, 0.3], [17.8, 0.85], [19.3, 0.75], [20.6, 0.1], [21, 0]], // prettier-ignore
-  COFFEE_TILL_LATE = [[8.4, 0], [9.5, 0.7], [12, 0.8], [15, 1], [18, 0.6], [21, 0.4], [22, 0]], // prettier-ignore
-  OPEN = [[7.6, 0], [7.7, 1], [20.8, 1], [20.9, 0]]; // prettier-ignore
+// A quiet counter still needs a server from the first order to the last.
+const counterShift = (from, to) => [[from - 0.2, 0], [from, 1], [to, 1], [to + 0.2, 0]], // prettier-ignore
+  BREAKFAST_TO_CLOSE = counterShift(7.6, 22);
 
 /** Who works in a house that has a page of its own (`building.html`), as {@link HOUSES_WITH_PEOPLE} tells it: by house. */
-export const STAFF_HERE = { 'coffee-house': coffeeHouseStaff };
+export const STAFF_HERE = {
+  'coffee-house': coffeeHouseStaff,
+  marmara: [counterShift(7.6, 21), counterShift(11.5, 19.5)].flatMap((hours, i) => [
+    { look: 'cook', spots: [[1.25, -26], [1.25, -28.4]] },
+    { look: 'server', spots: [[0.9, -23.2], [0.9, -22.2]] },
+  ].map(post => ({ ...post, storey: i + 1, yaw: Math.PI / 2, hours }))),
+  saygun: [{ look: 'barista', storey: 1, spots: [[15.8, 16], [14.2, 16]], yaw: Math.PI, hours: BREAKFAST_TO_CLOSE }],
+}; // prettier-ignore
 
 // Teachers cover all lesson hours. Sellers staff the tills and counters by trade.
 const all = (name, { teachers = 0, sellers = {}, ...house }) => {
@@ -312,7 +349,7 @@ export const HOUSES_WITH_PEOPLE = [
       { look: 'server', spots: [[15.75, 25.4], [15.75, 27.8]] },
       { look: 'server', spots: [[15.75, 30.2]] },
       { look: 'cook', spots: [[15.75, 34.4], [15.75, 36.2]] },
-    ].map(post => ({ ...post, yaw: Math.PI / 2, hours: OPEN })),
+    ].map(post => ({ ...post, yaw: Math.PI / 2, hours: BREAKFAST_TO_CLOSE })),
   }, // prettier-ignore
   // the bookshop at its north end, a house of its own with its own floor
   {
@@ -325,22 +362,15 @@ export const HOUSES_WITH_PEOPLE = [
   {
     name: 'marmara',
     ...{ most: 130, middle: [12, -24], reach: 40 },
-    rows: [{ storey: 1, room: 'lowerHall', does: 'eat', share: 0.32, hours: MEALS }],
-    staff: [
-      { look: 'cook', spots: [[1.55, -26], [1.55, -28.4]] },
-      { look: 'server', spots: [[1.55, -23.2]] },
-      { look: 'server', spots: [[1.55, -22.2]] },
-    ].map(post => ({ ...post, storey: 1, yaw: Math.PI / 2, hours: OPEN })),
-  }, // prettier-ignore
+    rows: INDOORS_HERE.marmara,
+    staff: STAFF_HERE.marmara,
+  },
   {
     name: 'saygun',
     ...{ most: 40, middle: [14, 5], reach: 14 },
-    rows: [
-      { storey: 1, room: 'cafe', does: { drink: 5, chat: 4, type: 3, read: 2, phone: 2 }, share: 0.3, hours: COFFEE_TILL_LATE },
-      { storey: 0, room: 'hall', does: { listen: 6, chat: 1, phone: 1 }, share: 0.1, hours: COFFEE_TILL_LATE },
-    ],
-    staff: [{ look: 'barista', storey: 1, spots: [[13.4, 14.8], [11.8, 15.1]], yaw: Math.PI, hours: OPEN }],
-  }, // prettier-ignore
+    rows: INDOORS_HERE.saygun,
+    staff: STAFF_HERE.saygun,
+  },
   // the hall of the Odeon: whoever waits there for a friend, and one who looks after the door
   {
     name: 'odeon',
@@ -359,11 +389,11 @@ export const HOUSES_WITH_PEOPLE = [
   all('a-h-ma', { most: 700, teachers: 28 }),
   all('l', { most: 200, teachers: 17 }),
   all('rectorate-ea', { most: 570, teachers: 28 }),
-  all('sa', { most: 240, teachers: 4 }),
+  all('sa', { dressed: { laboratory: 87 }, most: 240, teachers: 4 }),
   all('ab', { most: 80, teachers: 2 }),
   all('sn', { file: 'sn-sl', part: 0, most: 30, teachers: 1 }),
-  all('sl', { file: 'sn-sl', part: 1, most: 90, teachers: 2 }),
-  all('sb', { most: 420, teachers: 16 }),
+  all('sl', { dressed: { laboratory: 24 }, file: 'sn-sl', part: 1, most: 90, teachers: 2 }),
+  all('sb', { dressed: { laboratory: 2 }, most: 420, teachers: 16 }),
   all('b', {
     most: 440,
     teachers: 10,

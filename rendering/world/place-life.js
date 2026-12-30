@@ -22,6 +22,7 @@ import { createPosts } from '../../motion/towns/at-posts.js';
 import { houseGames } from '../../motion/towns/house-movers.js';
 import { HOUSE_SEEN, createHousePeople, housePosts } from '../../motion/towns/house-people.js';
 import { createPlacePeople } from '../../motion/towns/place-people.js';
+import { createLifeSounds } from '../../runtime/sound/life-sounds.js';
 import { dressedPeople } from './dressed-people.js';
 
 const POSTS_SEEN = 160, // metres past those who work at which they are drawn
@@ -40,8 +41,9 @@ const POSTS_SEEN = 160, // metres past those who work at which they are drawn
  * @param {(groundAt: Function, onFoot: () => Iterable<object>) => object} [o.startLine] Sets what drives there going: the buses of a line (`createBusLine`), or cars with them (`createRoadLife`), for which people wait at the kerb, with `drivers`, a mover, for those who get out of their cars; `onFoot` is whoever is out of doors, for whom they brake.
  * @param {(world: object, uniforms: object, line: object) => object} [o.showLine] Draws them (`createLineBuses`).
  * @param {string[]} [o.without=[]] Looks, by name, that nobody has by chance; who `wears` one (`createPlacePeople`) has it.
- * @returns {{ people: object, show: (world: object, uniforms: object) => { line: object | null, ready: Promise<void> }, update: (camera: object, seconds: number, night?: boolean) => void }} `people` for that of
- *   `createWorld`; `show` once its world is there, with what its windows share: `line` is what `startLine` gave, whose `traffic` `createLineRoad` draws; `update` once a frame, with whether lamps are lit.
+ * @returns {{ people: object, sounds: (options?: {strikes?:object[], levels?:Record<string, number>}) => ReturnType<typeof createLifeSounds>, show: (world: object, uniforms: object) => { line: object | null, ready: Promise<void> }, update: (camera: object, seconds: number, night?: boolean) => void }} `people` for that of
+ *   `createWorld`; `sounds({ strikes, levels })` for `life` of `createWorldSound` after the movers have been made. Give it the land's fountain strikes and a multiplier for voices by house name.
+ *   `show` once its world is there, with what its windows share: `line` is what `startLine` gave, whose `traffic` `createLineRoad` draws; `update` once a frame, with whether lamps are lit.
  */
 export function createPlaceLife({
   hour = 12,
@@ -57,7 +59,11 @@ export function createPlaceLife({
 }) {
   const { clothes, ...dressed } = crowds;
   let [line, buses, everybody] = [null, null, []],
-    giveWorkers;
+    giveWorkers,
+    premises,
+    outsideGames = [],
+    inside = [],
+    matches = [];
   const workers = new Promise(resolve => (giveWorkers = resolve)); // the houses are read once the world has its workers
   function* onFoot() {
     for (const { figures } of everybody) yield* figures;
@@ -67,6 +73,9 @@ export function createPlaceLife({
     everybody = (outdoors?.(groundAt, line) ?? []).map(options =>
       createPlacePeople({ free, waitsFor: line?.isDriven, isRaining, ...options, hour }),
     );
+    outsideGames = games?.(groundAt, hour, free) ?? [];
+    inside = createHousePeople(houses, { workers, hour });
+    matches = houses.map(({ plan, games = [] }) => houseGames(plan, games, hour));
     const behind = housePosts(houses),
       working = [...posts, ...(behind.length ? [{ posts: behind, seed: 5, seen: HOUSE_SEEN, inRooms: true }] : [])].map(
         ({ seen = POSTS_SEEN, inRooms = false, ...told }) => ({
@@ -75,18 +84,25 @@ export function createPlaceLife({
           inRooms,
         }), // (the rooms' lamps light who is behind a counter)
       );
-    return [
-      ...everybody,
-      ...(games?.(groundAt, hour, free) ?? []),
-      ...(line?.drivers ? [line.drivers] : []),
-      ...createHousePeople(houses, { workers, hour }),
-      ...houses.flatMap(({ plan, games = [] }) => houseGames(plan, games, hour)),
-      ...working,
-    ].map(mover => Object.assign(mover, { without }));
+    return [...everybody, ...outsideGames, ...(line?.drivers ? [line.drivers] : []), ...inside, ...matches.flat(), ...working].map(mover =>
+      Object.assign(mover, { without }),
+    );
   }
   return {
     people: { ...(clothes && { clothes }), createCrowds: dressedPeople(dressed), movers, beasts: () => beasts },
+    sounds({ strikes, levels } = {}) {
+      return createLifeSounds({
+        outdoors: everybody,
+        games: outsideGames,
+        buses: line?.buses,
+        strikes,
+        levels,
+        home: () => premises?.home() ?? null,
+        houses: houses.map(({ name, plan }, i) => ({ name, plan, figures: inside[i].figures, games: matches[i] })),
+      });
+    },
     show(world, uniforms) {
+      premises = world.premises;
       giveWorkers(world.workers ?? null);
       buses = line && showLine ? showLine(world, uniforms, line) : null;
       return { line, ready: Promise.resolve(buses?.ready).then(() => {}) };

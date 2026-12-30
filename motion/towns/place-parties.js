@@ -100,11 +100,17 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
       ...{ setsDown: random() < manners.bags, takes: isPhoning || party.dog ? '' : takenBy(party), carries: '', spot: null, from: null, settled: 0, task: '', until: 0, party },
     }); // prettier-ignore
   }
+  // A house supplies its uniforms before the seats are known. Each goes to a single
+  // station, never to the last member of a party when ordinary clothes run out.
+  const { dressed } = manners;
+  let reserved =
+    dressed && !visits ? Math.min(Math.max(0, total - dogs.length), figures.filter(f => f.dressedFor === dressed.for).length) : 0;
   for (let left = total; left > 0; ) {
     const [alone, two] = manners.together,
       dog = dogs[parties.length],
       chance = dog ? 0 : random(),
-      size = visits ? visits[parties.length].spots.length : Math.min(left, chance < alone ? 1 : chance < alone + two ? 2 : 3),
+      station = !dog && reserved > 0 && random() < reserved / left,
+      size = visits ? visits[parties.length].spots.length : station ? 1 : Math.min(left - reserved, chance < alone ? 1 : chance < alone + two ? 2 : 3),
       first = Math.floor(random() * (WAYS - 2)),
       covers = [],
       party = {
@@ -112,9 +118,11 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
         ...{ state: 0, at: null, goal: null, until: 0, isIn: true, chats: false, dog },
         ...(looks.length && { dress: Math.floor(random() * looks.length) }),
       }; // prettier-ignore
-    const { dressed } = manners;
-    if (dressed && party.settles && size === 1 && random() < dressed.share && (!free.length || fits(dressed.for) >= 0))
+    if (station) {
+      reserved--;
+      party.settles = true;
       party.dressedFor = dressed.for;
+    } else if (!figures.length && dressed && party.settles && size === 1 && random() < dressed.share) party.dressedFor = dressed.for;
     if (who?.children && size > 1) party.isFamily = drawn() < (who.withChild ?? 0.4);
     for (let i = 0; i < size; i++) join(party, first, covers);
     parties.push(party);

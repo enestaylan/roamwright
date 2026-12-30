@@ -34,7 +34,8 @@ export const COURT_GAME = Object.freeze({
 });
 
 // Where the five of a team stand who have the ball: metres before the hoop, and to its side. Whoever is more stands between them.
-const PLACES = [[7.6, 0], [5.6, -5.2], [5.6, 5.2], [1.8, -3.2], [2.6, 3.4], [9.4, 3.6], [9.4, -3.6]], // prettier-ignore
+const DRIBBLE = 5.6, // radians a second, the ball strikes at each half turn
+  PLACES = [[7.6, 0], [5.6, -5.2], [5.6, 5.2], [1.8, -3.2], [2.6, 3.4], [9.4, 3.6], [9.4, -3.6]], // prettier-ignore
   APART = 0.85, // metres between two
   OFF = 1.25; // metres a guard stands from whoever they guard
 
@@ -46,8 +47,8 @@ const PLACES = [[7.6, 0], [5.6, -5.2], [5.6, 5.2], [1.8, -3.2], [2.6, 3.4], [9.4
  * @param {number} [o.hour=12] The hour it begins at.
  * @param {number} [o.seed=0] The same seed gives the same game.
  * @param {typeof COURT_GAME} [o.rules]
- * @returns {{ figures: object[], bodies: object[], middle: { x: number, z: number }, reach: number, ball: { x: number, y: number, z: number, on: boolean }, score: number[], update: (dt: number, hour?: number) => void }}
- *   `figures` for a crowd, the first team's first; `ball` where its middle is, `on` while they play; `score` how many balls went in, by team.
+ * @returns {{ figures: object[], bodies: object[], middle: { x: number, z: number }, reach: number, ball: { x: number, y: number, z: number, on: boolean, bounces: number }, score: number[], update: (dt: number, hour?: number) => void }}
+ *   `figures` for a crowd, the first team's first; `ball` where its middle is, `on` while they play, `bounces` counts the strikes on the floor; `score` how many balls went in, by team.
  */
 export function createCourtGame({ court, many = 5, hours = 1, hour: begins = 12, seed = 0, rules = COURT_GAME }) {
   const { x, z, yaw = 0, y = 0, long = 28, wide = 15 } = court,
@@ -62,7 +63,7 @@ export function createCourtGame({ court, many = 5, hours = 1, hour: begins = 12,
       ...{ ax: x, az: z, ground: y, onGround: false, yaw: 0, dir: 0, speed: 0, travel: random() * 1.4, gaze: createGaze() },
       ...{ role: 'talk', dressedFor: 'sport', ph: own, s: 0.99 + random() * 0.07, home: 1, out: 1, steady: false, bag: false, play: { as: 'ready', share: 1, beat: 0 } },
     })), // prettier-ignore
-    ball = { x, y: y + 1, z, on: true },
+    ball = { x, y: y + 1, z, on: true, bounces: 0 },
     score = [0, 0],
     at = { u: 0, v: 0, y: 1 }, // the ball, in the court's own frame
     fly = { from: [0, 0, 0], to: [0, 0, 0], since: 0, takes: 1, high: 0, isShot: false };
@@ -158,12 +159,13 @@ export function createCourtGame({ court, many = 5, hours = 1, hour: begins = 12,
       const turn = figure.yaw - yaw,
         ahead = [Math.sin(turn), Math.cos(turn)],
         goes = player.speed > 0.5,
-        beat = goes ? Math.abs(Math.sin(now * 5.6)) : 1,
+        beat = goes ? Math.abs(Math.sin(now * DRIBBLE)) : 1,
         [out, before] = goes ? [0.3, 0.42] : [0, 0.36];
       // (to their right as they look: -x of one who looks to +z)
       at.u = player.u + ahead[0] * before - ahead[1] * out;
       at.v = player.v + ahead[1] * before + ahead[0] * out;
       at.y = goes ? lerp(rules.ball, 0.92, beat) : 1.18;
+      if (goes && Math.floor((now * DRIBBLE) / Math.PI) > Math.floor(((now - dt) * DRIBBLE) / Math.PI)) ball.bounces++;
       figure.play.beat = 1 - beat;
       if (now < until) return;
       const [hoop] = hoopOf(player.team),
@@ -194,6 +196,7 @@ export function createCourtGame({ court, many = 5, hours = 1, hour: begins = 12,
       Object.assign(fly, { since: 0, takes: 1.5 });
       return;
     }
+    if (fly.since >= 0.75 && fly.since - dt < 0.75) ball.bounces++;
     const fell = Math.min(1, fly.since / 0.75);
     at.u = lerp(fly.from[0], fly.to[0], t);
     at.v = lerp(fly.from[1], fly.to[1], t);
