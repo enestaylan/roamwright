@@ -588,8 +588,12 @@ export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 305,88 281,112 250,131 
 // The trees above the return lane stop short of the dusty point between the two rows (around/44, 94).
 const RIDGE_TIP = '222.9,-158.1 230.6,-158.6 233.8,-153 227.1,-148.2';
 
+// Mown verges keep the junipers behind the coping and the ends of the rails in view (south-middle 02, 09, 113).
+const CLIMB = '-29.9,164 -33.5,262 -21.4,262 -19,164',
+  LIBRARY_STEPS = '-33.3,-46 -34.1,-20 -18.3,-20 -17.8,-46';
+
 /** Open grass without beds or trees. */
-export const OPEN_GRASS = [MAYFEST_LAWN, RIDGE_TIP];
+export const OPEN_GRASS = [MAYFEST_LAWN, RIDGE_TIP, CLIMB, LIBRARY_STEPS];
 
 /** The lawn before G also has no trees. */
 export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', ...OPEN_GRASS];
