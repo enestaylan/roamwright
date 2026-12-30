@@ -41,6 +41,7 @@ export const CREATURE_NAMES = Object.freeze({
   bird: [
     'raven',
     'crow',
+    'hooded crow',
     'gull',
     'vulture',
     'condor',
