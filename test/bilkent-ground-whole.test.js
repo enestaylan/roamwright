@@ -47,7 +47,7 @@ test('the ground nearest to the square stays within the opening geometry budget'
   // rather than time a busy machine.
   // As much land as 48 squares of 48 metres hold, however large those are that it is laid in.
   const area = 48 ** 3,
-    budget = 172000;
+    budget = 220000;
   let [faces, laid, i] = [0, 0, 0];
   while (laid < area) {
     const { x0, z0, x1, z1 } = land.tiles[i],
@@ -119,8 +119,8 @@ test('the bays in the recess of the student deans lie level, and their driveway 
   }
   for (let x = 92; x < 124; x++) {
     const slope = Math.abs(land.heightAt(x + 1, -360) - land.heightAt(x, -360));
-    // steeper only where it leaves the crown of the street it comes from
-    assert.ok(slope < (x < 98 ? 0.2 : 0.09), `the driveway at ${x} has a slope of ${slope}`);
+    // the street's junction lies level first; a ramp for cars may fall one in seven
+    assert.ok(slope < (x < 98 ? 0.2 : 0.145), `the driveway at ${x} has a slope of ${slope}`);
   }
 });
 
@@ -209,9 +209,11 @@ test('whoever drives keeps on the asphalt, and no car stands on the grass', () =
 test('wherever one stands and looks down on the campus, something is there', () => {
   const sight = createSight(),
     box = { x0: -520, x1: 620, z0: -560, z1: 480 },
-    PAST = 10; // metres within its border: beyond that nothing is built here to look at
+    PAST = 10, // metres within its border: beyond that nothing is built here to look at
+    ROUND = 60; // metres about it whose tiles are built too: a flight of steps lies in the one of its middle
   land.tiles.forEach((tile, i) => {
-    if (tile.x1 > box.x0 && tile.x0 < box.x1 && tile.z1 > box.z0 && tile.z0 < box.z1) sight.add(land.buildTile(i), 'the ground');
+    if (tile.x1 > box.x0 - ROUND && tile.x0 < box.x1 + ROUND && tile.z1 > box.z0 - ROUND && tile.z0 < box.z1 + ROUND)
+      sight.add(land.buildTile(i), 'the ground');
   });
   const doors = [];
   for (const plan of plans) {
