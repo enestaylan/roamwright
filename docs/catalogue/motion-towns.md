@@ -514,7 +514,7 @@ const court = terraceGuests({
 });
 ```
 
-**Gives back:** Options for `createPlacePeople`. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js).
+**Gives back:** Options for `createPlacePeople`. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js), [bilkent/green/life.js](../../examples/bilkent/green/life.js).
 
 ## People who sit on uneven ground, on steps and at edges, and never on air
 

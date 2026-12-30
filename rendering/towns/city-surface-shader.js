@@ -164,6 +164,16 @@ const walls = /* glsl */ `
     tone *= 1.0 + (0.2 * (cut - 0.5) - 0.32 * step(0.975, cut) * wear) * near + 0.15 * (mid.r - 0.5) + 0.12 * (bed - 0.5) * (1.0 - afar);
     tone *= 1.0 - 0.32 * pores - 0.66 * joint;
     relief = (1.0 - joint) * (0.93 - 0.4 * pores); cityRough = 0.68 + 0.12 * mid.g; cityStands = 0.003;
+  } else if (${is('cladding')}) {
+    // Smooth sheets hung in line, their open joints dark: three unlike breadths to every three modules, a low course and a high one, nothing of the quarry in them.
+    float m = max(seed, 10.0) * 0.01, third = q.x / (3.0 * m), a = fract(third) * 3.0, b = fract(q.y / (2.6 * m)) * 2.6;
+    vec2 low = vec2(a < 0.8 ? 0.0 : a < 2.0 ? 0.8 : 2.0, b < 1.0 ? 0.0 : 1.0), high = vec2(a < 0.8 ? 0.8 : a < 2.0 ? 2.0 : 3.0, b < 1.0 ? 1.0 : 2.6);
+    vec2 size = (high - low) * m, f = (vec2(a, b) - low) / (high - low), id = vec2(floor(third) * 3.0 + low.x, floor(q.y / (2.6 * m)) * 2.6 + low.y);
+    float joint = cityJoints(f, size, 0.007, pixel), lot = cityHash(id * 3.7 + 5.0);
+    tone *= (0.965 + 0.07 * lot) * (0.95 + 0.1 * broad.r) * (0.97 + 0.06 * mid.r) * (1.0 - 0.62 * joint);
+    // dust runs out of the joint over a sheet and dries in its upper third
+    tone *= 1.0 - 0.22 * wear * (1.0 - afar) * smoothstep(0.55, 0.85, streak.r) * smoothstep(0.65, 1.0, f.y);
+    relief = (1.0 - joint) * (0.92 + 0.08 * mid.r); cityRough = 0.55 + 0.12 * mid.g; cityStands = 0.006;
   } else if (${is('stone')}) {
     float row = floor(q.y / 0.42), wide = 0.72 + 0.34 * cityHash(vec2(row, seed));
     vec2 size = vec2(wide, 0.42), c = vec2(q.x / wide + 0.5 * mod(row, 2.0), q.y / 0.42);

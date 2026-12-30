@@ -335,7 +335,10 @@ export const HOUSES_WITH_PEOPLE = [
   {
     name: 'saygun',
     ...{ most: 40, middle: [14, 5], reach: 14 },
-    rows: [{ storey: 1, room: 'cafe', does: { drink: 5, chat: 4, type: 3, read: 2, phone: 2 }, share: 0.3, hours: COFFEE_TILL_LATE }],
+    rows: [
+      { storey: 1, room: 'cafe', does: { drink: 5, chat: 4, type: 3, read: 2, phone: 2 }, share: 0.3, hours: COFFEE_TILL_LATE },
+      { storey: 0, room: 'hall', does: { listen: 6, chat: 1, phone: 1 }, share: 0.1, hours: COFFEE_TILL_LATE },
+    ],
     staff: [{ look: 'barista', storey: 1, spots: [[13.4, 14.8], [11.8, 15.1]], yaw: Math.PI, hours: OPEN }],
   }, // prettier-ignore
   // the hall of the Odeon: whoever waits there for a friend, and one who looks after the door

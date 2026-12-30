@@ -7,7 +7,7 @@
 import { kindOf } from '../../runtime/kinds/kinds.js';
 import { roomOf } from '../props/spread.js';
 import { THINGS } from '../props/thing-kinds.js';
-import { stretchesOf } from './room-dressing.js';
+import { stretchesOf } from './inner-walls.js';
 
 const GAP = 0.02, // metres between the back of a thing and the wall
   DEEPEST = 0.45, // a thing that would have to come farther than this was not meant to stand at that wall

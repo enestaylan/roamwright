@@ -8,7 +8,7 @@ import { Box3 } from 'three';
 import { GB } from '../geometry/builder/builder.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
-import { stretchesOf } from '../geometry/premises/room-dressing.js';
+import { stretchesOf } from '../geometry/premises/inner-walls.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { letterRow } from '../geometry/props/stroke-letters.js';
 import { insidePolygon } from '../math/plane/polygon.js';
