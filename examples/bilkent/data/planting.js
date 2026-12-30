@@ -49,7 +49,7 @@ export const LOW = {
   ivy: { plant: 'ivyMat', size: 1.05, room: 0.5 },
   bramble: { plant: 'bramble', size: 0.9 },
   // the brush before the southern faculties, silver among the green
-  silverBrush: { plant: 'thicket', size: 1.9, tones: [[1.85, 1.75, 1.9], [1.6, 1.55, 1.5], [1.35, 1.35, 1.15]] }, // prettier-ignore
+  silverBrush: { plant: 'thicket', size: 1.9, tones: [[2.9, 2.6, 2.8], [2.5, 2.3, 2.2], [2.1, 2, 1.7]] }, // prettier-ignore
   oleaster: { plant: 'saltbush', size: 1.5 },
   broom: { plant: 'broom', size: 1.05 },
   bunchGrass: { plant: 'bunchGrass', size: 0.62 },
