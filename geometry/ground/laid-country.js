@@ -93,7 +93,6 @@ function alongSquares(heightAt, cell, isFiner) {
 function roundOf(
   { size = 0, rect: told, cell = 16, fine, base, areas = [], ways = [], kerbs = [], flights = [], holes = [], hem = 2, cover = null },
   pools,
-  holes,
   heightAt,
   inner,
 ) {
@@ -162,7 +161,6 @@ function roundOf(
  * @param {(x: number, z: number) => number} [o.heightAt] The bare land, metres; a plain unless given.
  * @param {object[]} [o.grades=[]] @param {object[]} [o.areas=[]] @param {object} [o.base] @param {object[]} [o.flights=[]] @param {object[]} [o.holes=[]] @param {object[]} [o.kerbs=[]] @param {number} [o.cell=2]
  *   As `workedHeights` and `layGround` take them; `flights` out in the country are laid there, as finely as its roads.
- *   A house's cut in the ground (`holes`) follows its footprint across the boundary, even on the plain tiles shown before the roads are ready.
  * @param {object} [o.cover] How the grass is worn, as `layGround` takes it. @param {number} [o.tile=48] The side of the land's own tiles, metres, as `layGround` takes it.
  * @param {object[]} [o.basins=[]] Pools, as `basinArea` takes them; they lie over all areas. One that lies wholly in the country is cut into its squares, those along its shore as fine as a road's.
  * @param {{ size?: number, rect?: object, cell?: number, base?: object, areas?: object[], ways?: object[], fine?: number, hem?: number, isDrawn?: boolean, later?: number, cover?: object }} [o.round] The country round it, `size` metres across or in a `rect` as the land itself, `cover` how its own grass is worn or coloured, `ways` the
@@ -218,22 +216,11 @@ export function layCountry({
       roundOf(
         { base, kerbs, fine: cell, flights: far, holes: holes.filter(({ points }) => !points.every(([x, z]) => isInside(x, z))), ...round },
         pools.filter(isFar).map(({ area }) => area),
-        holes.filter(({ points }) => points.some(([x, z]) => !isInside(x, z))),
         worked,
         rect,
       ),
     ground = layGround({
-      ...{ base, flights: near, kerbs, cell, rect, cover, tile },
-      // A long house may span the whole grid without a corner inside it.
-      holes: round
-        ? holes.filter(
-            ({ points }) =>
-              !points.every(([x]) => x < rect.x0) &&
-              !points.every(([x]) => x > rect.x1) &&
-              !points.every(([, z]) => z < rect.z0) &&
-              !points.every(([, z]) => z > rect.z1),
-          )
-        : holes,
+      ...{ base, flights: near, holes, kerbs, cell, rect, cover, tile },
       heightAt: round ? joinedHeight(worked, rect, { fine: cell, ...round }, coarse.has) : worked,
       areas: [...areas, ...pools.filter(pool => !isFar(pool)).map(({ area }) => area)],
       skirt: round ? (round.hem ?? 2) : 0,

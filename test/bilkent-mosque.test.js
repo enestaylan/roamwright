@@ -4,10 +4,10 @@ import test from 'node:test';
 
 import { plans } from '../examples/bilkent/buildings.js';
 import { around, trees } from '../examples/bilkent/buildings/mosque.js';
-import { campusGround } from '../examples/bilkent/ground.js';
+import { campusGround, isSoil } from '../examples/bilkent/ground.js';
 import { gardens } from '../examples/bilkent/mosque/gardens.js';
 import { garden, onMap, rise, SITE } from '../examples/bilkent/mosque/site.js';
-import { HARD, standingOn } from '../examples/bilkent/standing.js';
+import { standingOn } from '../examples/bilkent/standing.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 
 const ground = campusGround(plans),
@@ -60,7 +60,7 @@ test('one ash in each court planter and all the garden trees clear of paving', (
   const faults = [];
   for (const { kind, places } of trees)
     for (const [x, z] of places) {
-      if (at(...onMap(x, z)) !== 1 || (kind !== 'ash' && HARD.has(paving(x, z)))) faults.push([kind, x, z, paving(x, z)]);
+      if (at(...onMap(x, z)) !== 1 || (kind !== 'ash' && !isSoil(paving(x, z)))) faults.push([kind, x, z, paving(x, z)]);
     }
   assert.deepEqual(faults, []);
 });
