@@ -429,7 +429,7 @@ const pool = basinArea({ points: roundOutline(0, 0, 5), y: 0, jets: [{ x: 0, z: 
 water.update(1 / 60); // each frame, the seconds since the last
 ```
 
-**Gives back:** `strikes`: where the jets fall in, for a sound there; `setJets` turns the fountain off and on. **Ends:** `dispose()`.
+**Gives back:** `strikes`: where the jets fall in, for a sound there; `setJets` turns the fountain off and on. **Ends:** `dispose()`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## The wave and the foam behind a boat under way
 

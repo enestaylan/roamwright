@@ -5,6 +5,7 @@ import { availableParallelism } from 'node:os';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import fewCores from '../tools/few-cores.cjs';
 import { changedFiles, pagesToRun } from './browser-reach.mjs';
 import { checkPageEdges } from './page-edges.mjs';
 import { checkKeptQuality } from './kept-quality.mjs';
@@ -96,6 +97,7 @@ try {
         : ['--enable-unsafe-swiftshader']),
     ],
   });
+  fewCores.withFewCores(browser);
   // Fixtures and example pages run on several pages at once, each with its own context and its own error lists, so one
   // page's message is never charged to another. BROWSER_TEST_WORKERS sets how many (1 runs them one after another).
   const workers = Math.max(1, Number(process.env.BROWSER_TEST_WORKERS) || Math.min(4, Math.max(1, availableParallelism() >> 1)));
