@@ -366,6 +366,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `buildMeshFence` of `geometry/towns/mesh-fence.js`: [its smallest example](geometry-towns-m-r.md#a-chain-link-fence-or-a-mesh-cage-round-a-court-a-playground-a-yard-or-bins).
 
+## A chair of wire net or pierced steel, hundreds of light seats in the rows of a stand, a garden chair
+
+`netChair` of `geometry/props/net-chair.js`: [its smallest example](geometry-props-m-r.md#a-chair-of-wire-net-or-pierced-steel-hundreds-of-light-seats-in-the-rows-of-a-stand-a-garden-chair).
+
 ## A chair, a stool or a table of bent steel tube, with a moulded shell, an arm to write on or a coated top
 
 `tubeFrame` of `geometry/props/tube-parts.js`: [its smallest example](geometry-props-s-z.md#a-chair-a-stool-or-a-table-of-bent-steel-tube-with-a-moulded-shell-an-arm-to-write-on-or-a-coated-top).
@@ -886,6 +890,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `joinRails` of `geometry/premises/level-faces.js`: [its smallest example](geometry-premises.md#a-floor-a-flat-roof-or-a-balcony-of-any-outline-with-a-railing-along-its-edge).
 
+## A floor, rows of seats, a stage, a market or a platform under a broad roof that are lit as if under it
+
+`roofed` of `geometry/builder/roofed-faces.js`: [its smallest example](geometry-builder.md#a-floor-rows-of-seats-a-stage-a-market-or-a-platform-under-a-broad-roof-that-are-lit-as-if-under-it).
+
 ## A fly, a wasp or a dragonfly with clear veined wings
 
 `dragonflyBody` of `geometry/animals/winged-insects.js`: [its smallest example](geometry-animals.md#a-fly-a-wasp-or-a-dragonfly-with-clear-veined-wings).
@@ -941,6 +949,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A garden table, a heater for a terrace
 
 `slatTable` of `geometry/props/terrace-parts.js`: [its smallest example](geometry-props-s-z.md#a-garden-table-a-heater-for-a-terrace).
+
+## A garden wall with a gate, a screen of stone with square openings, a loggia's back wall
+
+`thickWall` of `geometry/premises/thick-wall.js`: [its smallest example](geometry-premises.md#a-garden-wall-with-a-gate-a-screen-of-stone-with-square-openings-a-loggias-back-wall).
 
 ## A gardener, a guard, a cook, a sweeper or a teacher dressed for their work
 
@@ -1325,6 +1337,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A lathe, a milling machine or a grinder for a machine shop
 
 `turningLathe` of `geometry/props/machine-tool-parts.js`: [its smallest example](geometry-props-m-r.md#a-lathe-a-milling-machine-or-a-grinder-for-a-machine-shop).
+
+## A lattice girder, a truss, a steel arch over a stage or a stand, a lattice mast, a beam for stage lamps
+
+`archLine` of `geometry/towns/lattice-truss.js`: [its smallest example](geometry-towns-g-l.md#a-lattice-girder-a-truss-a-steel-arch-over-a-stage-or-a-stand-a-lattice-mast-a-beam-for-stage-lamps).
 
 ## A lean-to or a porch roofed with thatch, reeds or palm leaves
 
@@ -2214,6 +2230,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `sofa` of `geometry/props/sofa-parts.js`: [its smallest example](geometry-props-s-z.md#a-sofa-an-upholstered-armchair-a-seat-with-a-high-soft-back).
 
+## A sound shell, a canopy of wood over a stage or a bandstand, a ceiling in stepped rings with lamps
+
+`acousticCanopy` of `geometry/towns/acoustic-canopy.js`: [its smallest example](geometry-towns-a-f.md#a-sound-shell-a-canopy-of-wood-over-a-stage-or-a-bandstand-a-ceiling-in-stepped-rings-with-lamps).
+
 ## A spearman who levels the spear in both hands and raises the shield
 
 `shieldArm` of `motion/fights/figure-spear-shield.js`: [its smallest example](motion-fights.md#a-spearman-who-levels-the-spear-in-both-hands-and-raises-the-shield).
@@ -2309,6 +2329,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A street or a lane of an old town that climbs in long low steps with worn stones at their edges
 
 `steppedStreet` of `geometry/towns/stepped-street.js`: [its smallest example](geometry-towns-s-z.md#a-street-or-a-lane-of-an-old-town-that-climbs-in-long-low-steps-with-worn-stones-at-their-edges).
+
+## A stretched roof, a tent over a stand or a stage, sheets of cloth hung under a roof against sun and echo
+
+`ribbedRoof` of `geometry/cloth/ribbed-roof.js`: [its smallest example](geometry-cloth.md#a-stretched-roof-a-tent-over-a-stand-or-a-stage-sheets-of-cloth-hung-under-a-roof-against-sun-and-echo).
 
 ## A stretcher, or somebody asleep or sick under a blanket
 
@@ -4629,6 +4653,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Thousands of bones and skulls on the ground, drawn cheaply
 
 `createRemains` of `geometry/props/remains.js`: [its smallest example](geometry-props-m-r.md#thousands-of-bones-and-skulls-on-the-ground-drawn-cheaply).
+
+## Thousands of chairs in the round, each whole near the eye and plain from far off
+
+`standRounds` of `rendering/batches/copies-in-rounds.js`: [its smallest example](rendering-batches.md#thousands-of-chairs-in-the-round-each-whole-near-the-eye-and-plain-from-far-off).
 
 ## Thousands of small animals far off, a few triangles each
 

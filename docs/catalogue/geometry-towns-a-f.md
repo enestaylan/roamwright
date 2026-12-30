@@ -483,6 +483,20 @@ buildHouse({ footprint, height: 12, style: 'ribbon', tiers: [{ top: 12 }, { outl
 - `geometry/towns/city-roof-hipped.js`: The hipped roof of a house of a town of today: tiled slopes that rise from the eaves of every open side of any outline and meet in hips and a ridge, gables against the neighbours, tiles over the hips and a gutter along the eaves.
 - `geometry/towns/city-roof.js`: The roofs of the houses of a town of today: flat ones behind a parapet with all that stands on them, steep slated ones with dormers, and gables between party walls with their chimneys.
 
+## A large round fountain before a public building, with a bowl that runs over
+
+`bowlFountain` of `geometry/towns/bowl-fountain.js` ([Groups and places](place.md)). A round fountain in steps: a low ring of polished stone one may sit on, water in it, and out of that a sloping drum with a full bowl on top, which runs over; spouts sit round the drum and a jet stands in the bowl. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { bowlFountain } from 'roamwright/geometry/towns/bowl-fountain.js';
+
+const faces = new CityFaces(),
+  { basins, solids } = bowlFountain(faces, { at: [0, 0, 0], radius: 5 }); // `basins` for `createBasinWater`
+```
+
+**Gives back:** The sheets of water and the jet, as `createBasinWater` takes them, and what bars the way. **Shown by:** [bilkent/odeon/forecourt.js](../../examples/bilkent/odeon/forecourt.js).
+
 ## A long bridge or causeway of stone that climbs over an abyss or runs raised over a plain, and a gate of two leaning piers under a lintel
 
 `easedProfile` of `geometry/towns/causeway-parts.js` ([Parts](part.md)). A way of great stones over nothing: a bridge or a causeway of slabs that climbs and falls as its profile says, on masses of masonry that go down out of sight or on a bank that stands on the ground under it, with no parapet unless one is told; and a gate of two piers that lean together under one lintel. Both are parts of a recipe. Worker-safe.
@@ -525,6 +539,8 @@ import { LEVEL } from 'roamwright/geometry/towns/city-window.js';
 
 const near = LEVEL.near; // one of three, each with fewer parts
 ```
+
+**Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js).
 
 **In `LEVEL`:** `near`, `middle`, `far`.
 
@@ -754,6 +770,20 @@ domedHall(into, { aside: 60, wide: 13, high: 4, drumHigh: 0, lights: 40, tower: 
 ```
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
+
+## A sound shell, a canopy of wood over a stage or a bandstand, a ceiling in stepped rings with lamps
+
+`acousticCanopy` of `geometry/towns/acoustic-canopy.js` ([Parts](part.md)). The bowl that hangs over an open stage and throws the sound back to the rows: rings of boards one under the other, stepping down and back to the stage's opening, with lamps let into them, battens, and a broad band round its rim. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { acousticCanopy } from 'roamwright/geometry/towns/acoustic-canopy.js';
+
+const faces = new CityFaces();
+acousticCanopy(faces, { at: [0, 9, 0], radius: 6 }); // its back is towards +x
+```
+
+**Gives back:** The edge of each ring from the rim's foot in, and `[x, y, z]` of each lamp. **Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js).
 
 ## A stone bridge of one arch over a stream or a gorge
 
