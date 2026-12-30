@@ -324,6 +324,8 @@ export const GROUPS = [
   { at: '64,150.5 55.5,170.5 70,169 60,178', kind: 'spreadingJuniper', reach: 1.2, count: 4, size: [0.85, 1.2] },
   { at: '127.6,147.2', kind: 'spreadingJuniper', reach: 3.2, count: 13, size: [0.9, 1.3] },
   { at: '36.5,63 39.5,67.5 60,88.5 47,86.5 70,93', kind: 'silverBrush', reach: 1.4, count: 4, size: [0.8, 1.15] },
+  // one by one along the drive west of NANOTAM and in the planted pocket below its pylon
+  { at: '-181.9,176.8 -180.6,178.6 -181.2,181.9 -180.35,192.3 -179.7,194.2', kind: 'ball', reach: 0.15, count: 1, size: [1.1, 1.3] },
 ]; // prettier-ignore
 
 /** Single trees, `x,z` each: the birches on the lawn before B, four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and limes on the library's lawn. */
@@ -335,6 +337,28 @@ export const SINGLES = {
   blueSpruce: ['-61,20 -60,29 52,-150', 0.95],
   cypress: ['563.6,-1339.4 641.5,-1377.6 684.3,-1398.1', 0.55],
 };
+
+/** Measured separately from the rows along the roads. Each group shares a size relative to its mature tree. */
+export const RESEARCH_TREES = [
+  // The west verge and the planted pocket below the pylon; south of them stands the row of `DRY_GROUND`.
+  ['blackPine', 0.67, '-193.8,139.1'],
+  ['ash', 0.56, '-193,145.7 -192.1,152.6 -191.2,159.1 -190.35,165.8 -189.6,171.6'],
+  // two golden ones: on the lawn before the steps, and beside the wall with the name, whose letters it leaves free
+  ['goldenCypress', 0.52, '-182.7,180.8 -178.2,196'],
+  ['crimson', 0.23, '-177.6,183.3 -176.9,190.6'],
+  ['maple', 0.65, '-181.1,197.6 -172,201.9'],
+  // Young conifers on the slope, with the taller cedars below the bend.
+  ['cedar', 0.63, '-153.2,171.8 -143.8,176.3 -138.4,192.7 -161.2,138.9'],
+  ['blackPine', 0.56, '-156.3,149.2 -149.6,166.3 -135.5,176.3 -146.4,198.1 -121.7,171.5'],
+  ['blueSpruce', 0.46, '-147.5,180.1 -128.1,183.7 -160.6,145.1 -135.7,160.2'],
+  ['ash', 0.49, '-155.2,155 -154.7,178 -151.7,191.5 -141.2,182.5 -132.8,188.2 -118,191.8 -147.1,133.5 -142,124.9'],
+  [
+    'standingJuniper',
+    0.25,
+    '-157.6,162.7 -157.1,168.5 -156.8,175 -154.8,185.1 -150.6,182.6 -143.6,188 -137.1,186.2 -131,190.2 -123.8,192.9',
+  ],
+  ['juniper', 0.78, '-139.1,171.3 -134.9,181.7 -127.5,188.2 -155.7,145.9 -145.5,125.7 -137.1,158.9'],
+];
 
 /** By the Odeon: spruces like a dark wall over its forecourt's far edge, birches at its corner, and a purple plum at each end of its front. */
 export const BY_ODEON = {
@@ -496,6 +520,9 @@ export const MEDIAN_LOW = [
   },
   { kinds: ['bunchGrass'], every: 1.1, back: 0.6, loose: 0.8, chance: 0.3, needs: 0.3, size: [0.6, 1] },
 ];
+
+/** Verges kept mown, a line round each, on which nothing grows but what is named for them (`RESEARCH_TREES`, `GROUPS`): the lawn between the road and NANOTAM. */
+export const MOWN = ['-200,128 -178.5,128 -176,215 -172,240 -186.5,240'];
 
 /** At the head of the long bed on the promenade (south-middle/10). The three stems share a single patch of soil. */
 export const DRUM = {

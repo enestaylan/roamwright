@@ -5,13 +5,16 @@
  * @level whole
  * @module
  */
+import { FITTED } from './craft.js';
 import { steelCase } from './desk-parts.js';
+import { shelfGoods } from './goods-shelves.js';
 import { edgeRail } from './hall-parts.js';
 import { hanging } from './hanging-parts.js';
 import { curtainRail, dripStand, paddedTop, standingScales } from './sickroom-parts.js';
 import { sheetTop, tubeFrame } from './tube-parts.js';
 
-const frame = { part: tubeFrame, tube: 0.032, splay: 0, inset: 0.04, thick: 0.02 };
+const frame = { part: tubeFrame, tube: 0.032, splay: 0, inset: 0.04, thick: 0.02 },
+  MEDICINES = [0xe9ebe8, 0x6b4a2c, 0xc9d8de, 0x3f6f8f, 0xd9d2bd];
 
 /**
  * The recipes of a doctor's room and a ward, by name, as `buildThing` takes them; a bed's head is to -z.
@@ -59,7 +62,10 @@ export const SICKROOM = {
   medicineCabinet: {
     title: 'Cabinet for medicines',
     usual: { wide: 0.8, deep: 0.38, high: 1.7, color: 0xe6e8e5 },
-    recipe: { case: { part: steelCase, rows: 2, doors: 2, glazed: true, plinth: 0.1 } },
+    recipe: {
+      case: { part: steelCase, rows: 2, doors: 2, glazed: true, plinth: 0.1 },
+      goods: { part: shelfGoods, on: 'case.boards', ...FITTED, high: null, goods: ['bottles', 'boxes'], colors: MEDICINES, full: 0.6 },
+    },
   },
   trolley: {
     title: 'Trolley',

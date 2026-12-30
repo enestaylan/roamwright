@@ -67,6 +67,7 @@ import { standOdeon } from './odeon/stand.js';
 import { roadSheet } from './outskirts.js';
 import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
+import { FLOCKS } from './life/birds.js';
 import { campusLife } from './life/people.js';
 import { HABITS, lights } from './life/roads.js';
 import { schoolSounds } from './lojmans/school.js';
@@ -135,7 +136,8 @@ function build(world) {
   const garden = createWorldGarden({ parent: group, frame: new Matrix4(), wind: world.sky?.wind, seed: world.seed });
   addHouses(spaces, plantOut(garden.plant, coffeeGrounds.greens, { ground: land.groundAt }), { room: 0.2 });
   garden.stand();
-  const shut = standClosedHouses({ plans: closedPlans(Object.keys(BUILDINGS)), begun, kit, parent: group, spaces });
+  const closed = closedPlans(Object.keys(BUILDINGS)),
+    shut = standClosedHouses({ plans: closed, begun, kit, parent: group, spaces, reach: 100 });
   lampsOfLights.update(0);
   group.add(lampsOfLights.mesh);
   group.add(cityMesh(faces, kit.outside), cityMesh(yards, kit.outside));
@@ -206,12 +208,13 @@ function build(world) {
       ...{ uniforms: kit.uniforms, glassUniforms: kit.glass, renderer, scene, camera },
     });
   addHouses(spaces, solidsOfCars(parked), { room: 0.2 });
-  const birds = createStandingFlocks(GREEN_BIRDS, { heightAt: land.groundAt, lens: camera, random: mulberry32(23) });
-  group.add(birds.group);
   const mirror = createBasinMirror({ renderer, scene, camera, basins: land.pools, material: land.water.mesh.material });
   const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
-    ball = createGameBall(group, kit.inside.cloth);
-  const campusStands = Promise.all([shut.ready, trees.ready, statue.ready, cars.ready, graduate.ready, buses.ready]),
+    ball = createGameBall(group, kit.inside.cloth),
+    birds = createStandingFlocks([...FLOCKS, ...GREEN_BIRDS], { heightAt: land.groundAt, lens: camera, random: mulberry32(SEED) });
+  group.add(birds.group);
+  shut.update(world.camera, world.quality?.getLevel().reach);
+  const campusStands = Promise.all([shut.settled(), trees.ready, statue.ready, cars.ready, graduate.ready, buses.ready]),
     odeon = standOdeon(world, { kit, after: campusStands });
   let stands = false,
     drawn = 0;
@@ -221,6 +224,7 @@ function build(world) {
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
     premises.update(seconds, others);
+    shut.update(world.camera, world.quality?.getLevel().reach);
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update((clock += seconds));

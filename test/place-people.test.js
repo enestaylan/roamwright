@@ -75,6 +75,20 @@ test('as the hour empties a place those too many get up and go in, one after ano
   assert.ok(most < 0.15 * full, `${most} were gone within a second`);
 });
 
+test('a room of a few sits still though the hour asks for a part of a party', () => {
+  const desks = [-16, -12, -8, -4, 0, 4, 8, 12, 16].map(x => ({ ...ringOf({ x, z: 6, count: 1, rest: 'sit' }), minutes: [30, 90] })),
+    alone = { ...PLACE_PEOPLE, settlers: 1, together: [1, 0, 0] };
+  for (const out of [0.65, 0.7]) {
+    const room = square({ stays: desks, queues: [], count: 8, day: { out, stay: 1 }, manners: alone }),
+      { out: there, staying } = room.told();
+    assert.ok(there > out * 8 && staying === there, `${staying} of ${there} sit`);
+    for (let i = 0; i < 60 * 20; i++) {
+      room.update(1 / 20, 12);
+      assert.equal(room.told().staying, staying, `${out} out, after ${i / 20} s`);
+    }
+  }
+});
+
 test('as the hour calls them out a place is full in seconds, and as it ends who walks turns in by the nearest door', () => {
   const people = square({ day: { out: [[12, 0.1], [12.01, 1], [12.1, 1], [12.11, 0.05]], stay: 0.5 } }), // prettier-ignore
     out = () => people.told().out,
@@ -257,6 +271,21 @@ test('a crowd whose people are named has families with a child, and never a chil
     kinOf = Map.groupBy(figures, ({ kin }) => kin);
   assert.deepEqual([...named].sort(), ['aunt', 'boy', 'girl', 'parent', 'uncle']);
   for (const [first] of kinOf.values()) assert.ok(!['boy', 'girl'].includes(first.look));
+});
+
+test('friends can wear outfits together after the parties with dogs have their own looks', () => {
+  const place = {
+      ways: [{ line: [[0, 0], [0, 1.3]], width: 3 }],
+      doors: [{ x: 0, z: 0, yaw: 0 }],
+      stays: [1, 2, 3, 1].map((count, i) => ringOf({ x: i * 3 - 6, z: 6, count, rest: count > 1 ? 'talk' : 'wait' })),
+      ...{ roundTrips: true, heightAt: () => 0, wears: [['coat', 'other coat'], 'cap'] },
+    }, // prettier-ignore
+    looks = people => people.figures.map(({ look }) => look),
+    friends = createPlacePeople({ ...place, stays: place.stays.slice(1) }),
+    together = createPlacePeople({ ...place, dogs: ['dog walker'], isAtOnce: false });
+  assert.deepEqual(looks(friends), ['coat', 'other coat', 'cap', undefined, undefined, undefined]);
+  together.putSome();
+  assert.deepEqual(looks(together), ['dog walker', ...looks(friends)]);
 });
 
 test('terrace seats use the actual chairs and follow their doors, paths and benches onto the map', () => {

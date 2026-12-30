@@ -50,3 +50,9 @@ const STAYS = [
 
 /** The stays at these within a part of the campus, `[x0, z0, x1, z1]`, for `createPlacePeople`. */
 export const extraStays = within => STAYS.filter(({ spots }) => isIn(within, spots[0]));
+
+/** Where any of these people stands or sits, `x, z` each: no tree is planted there. */
+export const EXTRA_SPOTS = [
+  ...EXTRA_POSTS.flatMap(({ spots }) => spots.map(([x, z]) => ({ x, z }))),
+  ...STAYS.flatMap(({ spots }) => spots.map(({ x, z }) => ({ x, z }))),
+];

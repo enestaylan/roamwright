@@ -17,14 +17,14 @@ export const LOUNGE = {
   wovenChair: { title: 'Armchair of woven cane', recipe: { chair: { part: wovenChair } } },
   slatPanel: {
     takesRoom: ({ wide = 3, high = 2.6, deep = 0.035 }) => ({ wide, deep: deep + 0.03, high, back: 0 }),
-    title: 'Slats of wood on a wall',
+    title: 'Slats on a wall',
     bars: false,
     recipe: { slats: { part: slatPanel } },
   },
   slatScreen: {
     takesRoom: ({ wide = 1.8, high = 2, deep = 0.06 }) => ({ wide, deep: deep + 0.03, high, back: 0 }),
     title: 'Screen of slats',
-    usual: { wide: 1.8, high: 2, broad: 0.06, deep: 0.06, gap: 0.09, board: null },
+    usual: { wide: 1.8, high: 2, broad: 0.06, deep: 0.06, gap: 0.09, board: false },
     recipe: { slats: { part: slatPanel } },
   },
   paddedPanel: {

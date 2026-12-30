@@ -15,6 +15,9 @@ const LIGHT = 0x3b6fc4, // the newer boards by the lodgings
 
 /** Each stands `at` a place, metres, or as near by as there is room, and looks to where it was photographed from. */
 const KNOWN = [
+  { at: [-192.5,149.4], from: [-198,138], kind: 'roadSign', face: 'children', up: 2.1 },
+  { at: [-189.8,169.2], from: [-193,190], kind: 'roadSign', face: 'parking', up: 2.05 },
+  { at: [-181.5,218], from: [-186,210], isPaved: true, kind: 'roadSign', face: 'parking', up: 2.05 },
   // on the island of the drive that runs under the rectorate's bridge
   { at: [106.5, -237], from: [111, -251], kind: 'wayBoard', rows: ['Rektörlük', 'Mühendislik Fakültesi', 'Radyo Bilkent'].map(text => ({ text })) },
   { at: [109.6, -247.5], from: [111, -251], kind: 'roadSign', face: 'aheadOrRight', colour: 0x2b3036, up: 1.9 },
