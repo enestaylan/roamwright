@@ -245,9 +245,11 @@ export const clothRolls = definePart(
       random = mulberry32(seed * 29 + 8);
     within(into, 'cloth', own, builder => {
       for (let x = -wide / 2 + 0.07, i = 0; x < wide / 2 - 0.05; i++) {
-        const radius = 0.035 + 0.035 * random(),
+        const radius = Math.min(0.035 + 0.035 * random(), (wide / 2 - x) / 2),
           tall = high * (0.72 + 0.3 * random()),
-          frame = new Matrix4().makeRotationZ((random() - 0.5) * 0.1).multiply(new Matrix4().makeRotationX((random() - 0.6) * 0.12)),
+          // those at the ends lean no further than the crate goes
+          aside = Math.max((x + radius * 2 - wide / 2) / tall, Math.min((x + wide / 2) / tall, (random() - 0.5) * 0.1)),
+          frame = new Matrix4().makeRotationZ(aside).multiply(new Matrix4().makeRotationX((random() - 0.6) * 0.12)),
           tone = C(cloths[Math.floor(random() * cloths.length)]);
         frame.setPosition(x + radius, 0.02, (random() - 0.5) * (deep - 0.2));
         turnedAt(builder, frame, [[radius * 0.96, 0, 0.8], [radius, 0.02], [radius, tall - 0.012], [radius * 0.94, tall, 0.9], [0.021, tall - 0.004, 0.75]], { sides: detail ? 10 : 20, drawn: angle => 1 + 0.05 * Math.exp(-(((angle + i) % 6.28) ** 2) * 20) }, tone); // prettier-ignore
