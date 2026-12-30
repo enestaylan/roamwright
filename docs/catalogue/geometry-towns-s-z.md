@@ -884,12 +884,12 @@ import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { ticketWindowPlan } from 'roamwright/geometry/towns/ticket-windows.js';
 
 const faces = new CityFaces(),
-  open = [1, 0.4, 0];
-buildFitting(faces, { kind: 'ticketWindow', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, name: 'TICKETS', open });
-const [first] = ticketWindowPlan({ open }).at; // so far along the wall whoever buys at the open one stands
+  windows = { open: [1, 0.4, 0], wide: 0.9, between: 0.3 };
+buildFitting(faces, { kind: 'ticketWindow', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, name: 'TICKETS', ...windows });
+const [first] = ticketWindowPlan(windows).at; // centre of the open window relative to the row
 ```
 
-**Gives back:** How broad a row is with its frames, and where along the wall the middle of each window lies: there whoever buys stands, and whoever queues behind.
+**Gives back:** The overall width including frames and the offset of each window centre from the middle of the row, in metres.
 
 ## A town by night: lanterns along its streets, braziers in its squares, smoke from its hearths
 

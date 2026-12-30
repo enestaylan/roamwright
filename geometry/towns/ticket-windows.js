@@ -9,9 +9,9 @@
  * import { ticketWindowPlan } from 'roamwright/geometry/towns/ticket-windows.js';
  *
  * const faces = new CityFaces(),
- *   open = [1, 0.4, 0];
- * buildFitting(faces, { kind: 'ticketWindow', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, name: 'TICKETS', open });
- * const [first] = ticketWindowPlan({ open }).at; // so far along the wall whoever buys at the open one stands
+ *   windows = { open: [1, 0.4, 0], wide: 0.9, between: 0.3 };
+ * buildFitting(faces, { kind: 'ticketWindow', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, name: 'TICKETS', ...windows });
+ * const [first] = ticketWindowPlan(windows).at; // centre of the open window relative to the row
  * ```
  *
  * @level part
@@ -48,8 +48,9 @@ const RAIL = 0.055, // the frame's breadth
   BOARD = 0.34;
 
 /**
- * @param {Partial<typeof TICKET_WINDOW>} [o]
- * @returns {{ wide: number, at: number[] }} How broad a row is with its frames, and where along the wall the middle of each window lies: there whoever buys stands, and whoever queues behind.
+ * @param {Partial<typeof TICKET_WINDOW>} [o] Each entry of `open` gives one shutter's opening from 0 (closed) to 1 (fully raised).
+ *   `wide` is the width of each pane and `between` is the gap from one pane to the next, both in metres.
+ * @returns {{ wide: number, at: number[] }} The overall width including frames and the offset of each window centre from the middle of the row, in metres.
  */
 export function ticketWindowPlan({ open = TICKET_WINDOW.open, wide = TICKET_WINDOW.wide, between = TICKET_WINDOW.between } = {}) {
   const step = wide + between;
