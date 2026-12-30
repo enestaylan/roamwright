@@ -229,6 +229,18 @@ slatTable(into, { wide: 1.2, deep: 0.7 });
 patioHeater(into, { lit: true });
 ```
 
+## A glazed gable over an entrance, a mesh or truss facade, a sign on a roof, a flower badge
+
+`gableCanopy` of `geometry/props/steel-front-parts.js` ([Parts](part.md)). What a shopping centre, a station or a stadium wears before its walls: a glass gable on dark steel over its entrance, a screen of steel mesh on crossed struts, the frame of a sign on its roof, a badge of petals. Each stands at its joint, x along it and its front to +z.
+
+```js
+import { gableCanopy } from 'roamwright/geometry/props/steel-front-parts.js';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+
+gableCanopy(into, { wide: 16, deep: 6, eaves: 8.5, rise: 2.8 });
+buildThing(into, 'roofSign', { wide: 20, first: { text: 'NORTH' }, second: { text: 'GATE' } }); // letters on a black board on its legs
+```
+
 ## A handle, a blade, or a tool's head
 
 `haft` of `geometry/props/tool-parts.js` ([Parts](part.md)). What tools and weapons are put together from: a haft or a hilt for the hand, and what stands on its end. The middle of the grip is the origin and +z the way to the working end, as in a hand; x is the way a blade's flats face, and y runs across the knuckles, edge to edge.
@@ -666,6 +678,7 @@ buildThing(new GeometryBuilder(), 'slattedBench', { wide: 2, stone: 0xbfbcb2, bo
 - `geometry/props/light-kinds.js`: The recipes of what gives light: lamps, lanterns, torches, braziers and a censer, each a row of parts.
 - `geometry/props/lounge-kinds.js`: The recipes of what makes a court, a café or a lobby its own: chairs woven of cane, slats of wood on a wall or by themselves, padded cloth that swallows sound, a bed of pebbles.
 - `geometry/props/maker-kinds.js`: The recipes of what is built, soldered and cut where people learn to make things: boards of circuits, a place to solder at, small drawers, a lens on its arm, robots and a craft on rotors, a lathe, a mill and a grinder.
+- `geometry/props/mall-kinds.js`: The recipes of what a shopping centre has before it and along its streets: the glass gable over its doors, a screen of mesh, its sign on the roof, its lamps, its water and the boxes with its makers' names.
 - `geometry/props/market-kinds.js`: The recipes of a supermarket and of a hall of shops: long shelves, cold cabinets, freezers, stands of fruit, bread and fish, counters under glass, the till with its belt, trolleys and baskets, boards over the aisles, posters with a price, the names of departments along a wall; a shop's front with its name, panels, an open ceiling.
 - `geometry/props/monument-kinds.js`: The recipes of what stands in squares to be looked at, without its figure: what a statue stands on, a pillar beside it.
 - `geometry/props/planter-kinds.js`: The recipes of what stands planted before a door or on a sill, and what is kept clipped in a garden's own earth.

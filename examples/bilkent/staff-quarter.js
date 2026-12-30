@@ -15,11 +15,12 @@ import market from './buildings/meteksan.js';
 import { HOUSES } from './data/houses.js';
 import { ROUND_ROADS } from './outskirts.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
+import { TRAVERTINE } from './lojmans/houses.js';
 import { isOfStaff } from './road-looks.js';
 import { bareLand } from './levels.js';
 
 const CREAMS = [0xe6dfcd, 0xe2dac6, 0xe9e3d4, 0xddd4be],
-  TILES = { kind: 'pitched', slope: 0.44, eave: 0.95, surface: 'pantiles', colour: 0xa85a40, wear: 0.5, parts: 'wings', chimneys: 2 };
+  TILES = { kind: 'pitched', slope: 0.44, eave: 0.95, surface: 'pantiles', colour: 0xb08468, wear: 0.5, parts: 'wings', chimneys: 2 };
 
 const STOREY = 3, // metres
   STEP = 0.17; // of the sill before a door
@@ -37,7 +38,9 @@ export const STAFF_HOUSES = STAFF_ROWS.map(({ storeys, ...row }, i) => ({
   storeys: Array.from({ length: storeys + standOf(row).cellars }, () => STOREY),
   colour: CREAMS[i % CREAMS.length],
   look: 'staff',
-  roof: { ...TILES, chimneys: storeys > 3 ? 4 : 2 },
+  roof: TILES,
+  // 43 to 46, the high ones, are of travertine under dark roofs
+  ...(storeys > 3 && { colour: TRAVERTINE.colour, look: 'travertine', roof: { ...TRAVERTINE.roof, chimneys: 4 } }),
 }));
 
 /** The doors of their stairs, each in its wall as `doorInWall` tells it, with two flats to a storey behind it. */

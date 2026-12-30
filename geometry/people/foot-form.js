@@ -8,6 +8,7 @@
 import { clamp, sstep } from '../../math/numbers/scalar.js';
 import { unit } from '../../math/numbers/vectors.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
+import { keptOnce } from '../../runtime/workers/kept-once.js';
 import { creatureNet, latticeLines, settle } from '../bodies/creature-net.js';
 import { relax, turnEdges } from '../meshes/mesh-even.js';
 import { thinMesh } from '../meshes/mesh-thin.js';
@@ -92,7 +93,7 @@ function nailOn(field, line) {
   return { at, normal, index };
 }
 
-const KEPT = new Map(); // by the number of toes: its field, its skin before it is thinned, and that at each level
+const FIELDS = new Map(); // by the number of toes
 /**
  * A foot's skin, open where the shin is cut off.
  *
@@ -102,18 +103,17 @@ const KEPT = new Map(); // by the number of toes: its field, its skin before it 
  *   point is, 0 to 1; `nails`, near by, each `{ at, normal, index }`; `lines`: its toes' (foot-solid.js).
  */
 function footForm(toes, detail) {
-  if (!KEPT.has(toes)) KEPT.set(toes, { field: footSolid(toes, ASIDE), made: [] });
-  const kept = KEPT.get(toes),
-    { field, made } = kept;
-  if (made[detail]) return made[detail];
-  if (!kept.net) {
-    kept.net = atOnce(drawn(field));
-    kept.care = Float32Array.from(
-      { length: kept.net.position.length / 3 },
-      (_, i) => 1 + (TOES_CARE - 1) * sstep(0.12, 0.15, kept.net.position[i * 3 + 2]),
-    );
-  }
-  const { position, index } = atOnce(thinMesh(kept.net.position, kept.net.index, FINENESS[detail], { care: kept.care })),
+  return keptOnce(`foot ${toes} ${detail}`, () => footMade(toes, detail));
+}
+function footMade(toes, detail) {
+  if (!FIELDS.has(toes)) FIELDS.set(toes, footSolid(toes, ASIDE));
+  const field = FIELDS.get(toes),
+    net = keptOnce(`foot ${toes} before it is thinned`, () => atOnce(drawn(field))),
+    care = Float32Array.from(
+      { length: net.position.length / 3 },
+      (_, i) => 1 + (TOES_CARE - 1) * sstep(0.12, 0.15, net.position[i * 3 + 2]),
+    ),
+    { position, index } = atOnce(thinMesh(net.position, net.index, FINENESS[detail], { care })),
     cut = cutMesh(
       { at: Float64Array.from(position, (v, i) => (i % 3 ? v : v - ASIDE)), normal: waysOut(field, position, FACED[detail]), index },
       (x, y) => ANKLE - y,
@@ -127,7 +127,7 @@ function footForm(toes, detail) {
         1,
       );
     });
-  return (made[detail] = { ...cut, flush, nails: detail ? [] : field.lines.map(line => nailOn(field, line)), lines: field.lines });
+  return { ...cut, flush, nails: detail ? [] : field.lines.map(line => nailOn(field, line)), lines: field.lines };
 }
 
 export { ANKLE, footForm };

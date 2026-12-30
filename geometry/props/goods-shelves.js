@@ -66,17 +66,20 @@ function kindOf(goods) {
 }
 
 const TICKET = [0.062, 0.036, 0.002]; // metres: the price on a shelf's edge
+const SET_BACK = 0.018; // metres goods stand behind the front of their board, at most
 const FACING = 0.42; // metres of a shelf one kind of goods has, about, where it does not say how many stand side by side
 
-// Tells the runs of a shelf from its left end to its right: each of one kind, as many behind each other as the shelf is deep.
 // Where a good's foot is over its board: what hangs reaches up to the rail over it.
 const footOf = ({ hangs }, room, tall) => (hangs ? room - tall : 0);
 
+// Tells the runs of a shelf from its left end to its right: each of one kind, as many behind each other as the shelf is deep. A row is told with the gap behind its last good, and that
+// too stays before the back of the shelf: it would come out through what the shelf stands against.
 function tellRuns(into, own, { kinds, wide, room, shelf }) {
   const { colors, full, seed, tickets } = own,
     chance = mulberry32(seed),
     between = range => rangeOf(range)[0] + (rangeOf(range)[1] - rangeOf(range)[0]) * chance(),
-    pick = list => list[Math.floor(chance() * list.length)];
+    pick = list => list[Math.floor(chance() * list.length)],
+    inner = shelf - SET_BACK;
   let x = -wide / 2,
     before = null;
   for (let run = 0; x < wide / 2 - 0.03 && run < 400; run++) {
@@ -84,21 +87,25 @@ function tellRuns(into, own, { kinds, wide, room, shelf }) {
     let label = kind.labels ? pick(kind.labels) : undefined;
     if (label !== undefined && label === before) label = pick(kind.labels); // not twice the same side by side
     before = label ?? null;
-    const size = [between(kind.wide), Math.min(room - 0.015, between(kind.high)), Math.min(shelf - 0.01, between(kind.deep))],
-      gap = kind.gap ?? 0.008,
+    const gap = kind.gap ?? 0.008,
+      size = [
+        between(kind.wide),
+        Math.min(room - 0.015, between(kind.high)),
+        Math.min(Math.max(inner - gap, inner / 2), between(kind.deep)),
+      ],
       across = Math.max(1, Math.round(own.run ?? kind.run ?? (FACING * (0.6 + 0.8 * chance())) / (size[0] + gap))),
       fits = Math.floor((wide / 2 - x) / (size[0] + gap)),
       count = [
         Math.min(across, fits),
         Math.max(1, Math.min(kind.layers ?? 1, Math.floor((room - 0.01) / size[1]))),
-        Math.max(1, Math.floor(shelf / (size[2] + gap))),
+        Math.max(1, Math.floor(inner / (size[2] + gap))),
       ];
     if (count[0] < 1) break;
     const long = count[0] * (size[0] + gap);
     tellRow(into, own, {
       ...{ form: kind.form, label, size, count, gap, full, seed: seed + run * 13, lit: own.fits?.lit },
       ...{ color: kind.color ?? pick(colors), lid: kind.lid ?? 0xd4d6d6, gloss: kind.gloss ?? (kind.stuff === 'polished' ? 0.8 : 0.35) },
-      place: new Matrix4().makeTranslation(x + long / 2, footOf(kind, room, size[1]), shelf / 2 - 0.012 - 0.006 * chance()),
+      place: new Matrix4().makeTranslation(x + long / 2, footOf(kind, room, size[1]), shelf / 2 - SET_BACK + 0.006 * chance()),
     });
     if (tickets)
       tellRow(into, own, {

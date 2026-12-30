@@ -14,6 +14,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `carriedBag` of `geometry/props/carried-bags.js`: [its smallest example](geometry-props-a-f.md#a-backpack-a-sports-bag-or-a-cloth-bag-put-down-on-a-floor-or-a-bench).
 
+## A balcony with a rounded corner, or a half-round one, on thin columns
+
+`buildBowedBalcony` of `geometry/premises/bowed-balcony.js`: [its smallest example](geometry-premises.md#a-balcony-with-a-rounded-corner-or-a-half-round-one-on-thin-columns).
+
 ## A ball, balls on a rack in a sports hall or a shop
 
 `playBall` of `geometry/props/ball-parts.js`: [its smallest example](geometry-props-a-f.md#a-ball-balls-on-a-rack-in-a-sports-hall-or-a-shop).
@@ -1022,6 +1026,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `buildGlasshouse` of `geometry/towns/glasshouse.js`: [its smallest example](geometry-towns-g-l.md#a-glasshouse-a-greenhouse-a-hothouse-or-a-nursery-one-sees-into).
 
+## A glazed gable over an entrance, a mesh or truss facade, a sign on a roof, a flower badge
+
+`gableCanopy` of `geometry/props/steel-front-parts.js`: [its smallest example](geometry-props-s-z.md#a-glazed-gable-over-an-entrance-a-mesh-or-truss-facade-a-sign-on-a-roof-a-flower-badge).
+
 ## A glow in the air, holy or uncanny, that gathers and lights what is round it
 
 `createGlowCloud` of `rendering/light/glow-cloud.js`: [its smallest example](rendering-light.md#a-glow-in-the-air-holy-or-uncanny-that-gathers-and-lights-what-is-round-it).
@@ -1273,6 +1281,14 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A house among others of which only the entrance hall is worth walking into
 
 `hallOnlyPlan` of `geometry/premises/hall-only-plan.js`: [its smallest example](geometry-premises.md#a-house-among-others-of-which-only-the-entrance-hall-is-worth-walking-into).
+
+## A house number, steps to a raised door, struts under an eave, a rain pipe, loose cables or an aerial on a house of flats
+
+`stepFloors` of `geometry/towns/house-fittings.js`: [its smallest example](geometry-towns-g-l.md#a-house-number-steps-to-a-raised-door-struts-under-an-eave-a-rain-pipe-loose-cables-or-an-aerial-on-a-house-of-flats).
+
+## A house on uneven ground whose door is neither buried nor in the air
+
+`outerWalls` of `geometry/premises/house-ground.js`: [its smallest example](geometry-premises.md#a-house-on-uneven-ground-whose-door-is-neither-buried-nor-in-the-air).
 
 ## A house or a tower sunk and leaning, after it was built upright
 
@@ -1590,6 +1606,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createActTable` of `motion/people/act-table.js`: [its smallest example](motion-people.md#a-movement-of-my-own-added-to-those-people-can-do).
 
+## A music school one hears from the street, somebody practising the piano or the violin behind a window
+
+`practiceSounds` of `runtime/sound/practice-sounds.js`: [its smallest example](runtime-sound.md#a-music-school-one-hears-from-the-street-somebody-practising-the-piano-or-the-violin-behind-a-window).
+
 ## A musician who plays a fiddle, a viol or a rebec under the chin
 
 `createFiddlePlaying` of `motion/people/fiddle-playing.js`: [its smallest example](motion-people.md#a-musician-who-plays-a-fiddle-a-viol-or-a-rebec-under-the-chin).
@@ -1757,6 +1777,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A pillar of light over a place the visitor may go to
 
 `createWaypointBeacons` of `rendering/marks/waypoint-beacons.js`: [its smallest example](rendering-marks.md#a-pillar-of-light-over-a-place-the-visitor-may-go-to).
+
+## A pitched glass roof over a mall's street, an arcade or a market hall
+
+`readRidge` of `geometry/premises/glass-ridge.js`: [its smallest example](geometry-premises.md#a-pitched-glass-roof-over-a-malls-street-an-arcade-or-a-market-hall).
 
 ## A place along a canal, and which way it runs there
 
@@ -2710,6 +2734,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `lidBin` of `geometry/props/cleaning-parts.js`: [its smallest example](geometry-props-a-f.md#a-waste-bin-with-a-lid-or-a-bag-a-wet-floor-sign-a-mop-and-bucket-a-cage-for-bags-of-rubbish).
 
+## A water channel in a mall or a garden, modern leaning lamps, a cast-iron lamp post, a lit sign with a brand
+
+`waterRun` of `geometry/props/mall-street-parts.js`: [its smallest example](geometry-props-m-r.md#a-water-channel-in-a-mall-or-a-garden-modern-leaning-lamps-a-cast-iron-lamp-post-a-lit-sign-with-a-brand).
+
 ## A waterfall in a river, with its white water, wet rock and mist
 
 `createWaterfalls` of `rendering/water/falling-water.js`: [its smallest example](rendering-water.md#a-waterfall-in-a-river-with-its-white-water-wet-rock-and-mist).
@@ -2850,9 +2878,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `studyTables` of `geometry/rooms/furniture-groups.js`: [its smallest example](geometry-rooms.md#an-entrance-hall-a-foyer-or-a-coffee-house-furnished-with-groups-of-things-and-not-with-single-ones).
 
-## An escalator from one floor to the next in a shopping centre, a station or an airport
+## An escalator or a sloped moving walk from one floor to the next in a shopping centre, a station or an airport
 
-`stepsOfMovingStair` of `geometry/props/moving-stair.js`: [its smallest example](geometry-props-m-r.md#an-escalator-from-one-floor-to-the-next-in-a-shopping-centre-a-station-or-an-airport).
+`stepsOfMovingStair` of `geometry/props/moving-stair.js`: [its smallest example](geometry-props-m-r.md#an-escalator-or-a-sloped-moving-walk-from-one-floor-to-the-next-in-a-shopping-centre-a-station-or-an-airport).
 
 ## An exercise bicycle, a cable machine, a pile of mats, a mirror along a wall, a trophy
 
@@ -3561,6 +3589,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Lockers, a changing bench, showers, a row of taps or a shoe rack
 
 `lockers` of `geometry/props/washroom-parts.js`: [its smallest example](geometry-props-s-z.md#lockers-a-changing-bench-showers-a-row-of-taps-or-a-shoe-rack).
+
+## Loggias cut into the wall of a house of flats, or its open staircase, one over another
+
+`loggiaHoles` of `geometry/premises/front-loggias.js`: [its smallest example](geometry-premises.md#loggias-cut-into-the-wall-of-a-house-of-flats-or-its-open-staircase-one-over-another).
 
 ## Many dead or sleeping beasts over hilly ground
 
@@ -4369,6 +4401,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The fires, smokes and mists of a town, only those near by at work
 
 `fireOnCoals` of `runtime/towns/effect-sites.js`: [its smallest example](runtime-towns.md#the-fires-smokes-and-mists-of-a-town-only-those-near-by-at-work).
+
+## The first of my people made as quickly as those who come after
+
+`peopleKit` of `geometry/people/people-kit.js`: [its smallest example](geometry-people-m-r.md#the-first-of-my-people-made-as-quickly-as-those-who-come-after).
 
 ## The first picture comes sooner, for the card makes its largest shaders while the page is still building
 

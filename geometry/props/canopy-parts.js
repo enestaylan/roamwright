@@ -8,6 +8,7 @@
  * const { face, lamps } = entranceCanopy(into, { wide: 7, deep: 3, high: 3.1, posts: 3, shape: 'folded', of: 'stone' });
  * entranceCanopy(into, { wide: 2.2, deep: 1.1, shape: 'sloped', held: 'rods', glazed: true }); // a pane over a side door
  * entranceCanopy(into, { wide: 2.4, deep: 1.6, high: 2.2, shape: 'sloped', rise: 0.6, of: 'wood', color: 0x5a4330, posts: 2, post: 'square', broad: 0.14, thick: 0.06 }); // a farmhouse porch
+ * entranceCanopy(into, { held: 'posts', deep: 4, shape: 'arched' }); // a free-standing shelter
  * ```
  *
  * @level part
@@ -74,7 +75,7 @@ export const entranceCanopy = definePart(
     post: ['round'], // or 'square'
     broad: [0.28, 0.02, 4, 'm'], // of a post
     inset: [0.35, 0, 10, 'm'], // of the posts, from its front and its sides
-    held: ['wall'], // or 'rods', from the wall over it; 'brackets', under it
+    held: ['wall'], // or 'rods' above, 'brackets' below, 'posts' without a wall
     metal: [0x4a4d50], // of ribs, rods and brackets
     lamps: [0, 0, 60],
     light: [0xfff2dc],
@@ -93,8 +94,6 @@ export const entranceCanopy = definePart(
         soffit,
         of,
         color,
-        posts,
-        rows,
         post,
         broad,
         inset,
@@ -103,6 +102,9 @@ export const entranceCanopy = definePart(
         light,
         detail,
       } = own,
+      free = held === 'posts',
+      posts = free ? Math.max(2, own.posts) : own.posts,
+      rows = free ? Math.max(2, own.rows) : own.rows,
       form = SHAPES[shape];
     if (!form) throw new Error(`A canopy is ${Object.keys(SHAPES).join(', ')}, not "${shape}"`);
     const across = form.smooth && detail ? Math.ceil(form.across(folds) / 2) : form.across(folds),
@@ -248,7 +250,8 @@ export const entranceCanopy = definePart(
     for (let row = 0; row < (posts ? rows : 0); row++)
       for (let i = 0; i < posts; i++) {
         const x = posts > 1 ? ((i / (posts - 1)) * 2 - 1) * (wide / 2 - inset) : 0,
-          z = deep - inset - (row * (deep - inset * 1.5)) / Math.max(1, rows),
+          // Only a porch can leave its back span to the wall.
+          z = deep - inset - (free ? (row * (deep - 2 * inset)) / (rows - 1) : (row * (deep - inset * 1.5)) / rows),
           top = height((x * 2) / wide, z / deep) + 0.02,
           foot = standAt(own, [x, 0, z], broad, broad, { high: top });
         within(into, of === 'cloth' ? 'iron' : of, { ...own, at: foot.at }, builder => {
@@ -266,7 +269,7 @@ export const entranceCanopy = definePart(
         });
         feet.push(foot);
       }
-    if (held !== 'wall')
+    if (!free && held !== 'wall')
       within(into, 'iron', own, builder => {
         const holds = Math.max(2, Math.round(wide / 2.5) + 1);
         for (let i = 0; i < holds; i++) {

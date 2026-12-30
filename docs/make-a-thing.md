@@ -687,6 +687,7 @@ const theatre = startRoom('theatre', { x: 40, z: 0 });
 tieredHall(theatre, { kind: 'auditorium', wide: 14, rows: 9, radius: 14, stage: { high: 0.9, deep: 6 }, boards: null, seats: { cloth: 0x2f4a6a } });
 const corridor = startRoom('corridor', { x: 0, z: 40 });
 furnish(corridor, 'noticeBoard', { y: 0.95, wide: 2.4, full: 0.9 }); // hung with the wall at its back
+furnish(corridor, 'freeCanopy', { z: 14, wide: 5, deep: 4, rows: 3 }); // open on every side
 furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, shape: 'folded', soffit: 'plain', panels: 6, lamps: 4 });
 ```
 
@@ -694,6 +695,7 @@ furnish(corridor, 'doorCanopy', { z: 6, wide: 7, deep: 3, high: 3.1, posts: 3, s
 - `radius` bends the rows round their front, 0 leaves them straight. `aisles` are `[share of half the breadth, metres broad]`: `[[-1, 2.2], [1, 2.2]]` is a way of 1.1 m up each side.
 - The rows by themselves are `raisedRows`; whatever takes `wide` and `radius` stands on its joint `rows`: `tipSeats`, `rowDesk`, pews of your own. `open: true` makes them boards on frames, for a stand out of doors.
 - A canopy is `flat`, `sloped`, `folded`, `arched` or an `awning`; `glazed` makes it of panes on ribs; `posts`, `held: 'rods'` or `'brackets'` say what carries it, and `soffit` is `plain`, of `slats` or of `coffers`. For slats set `slatPitch` in metres (default 0.12). The spacing adjusts to fit a whole number of slats. Its joint `face` is for the letters of a name.
+- Use `freeCanopy` for a shelter away from a wall. It uses `entranceCanopy` with `held: 'posts'`. At least two `rows` of at least two `posts` span the roof, set back by `inset` on all four sides. Only the posts block the walk.
 - What hangs on a board or a wall is a `drawnSheet`: it `shows` a `plan`, `words`, a `sketch`, `fields` of color, `land` or a `poster`, another by each seed. Its `text`, rows parted by `\n`, makes it a notice to be read; a `noticeBoard` takes a list of them as `texts`, and one that `stands` in a hall hangs full on `both` its sides.
 
 ## Rooms for sport, craft, trade and prayer
