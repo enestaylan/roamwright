@@ -19,7 +19,8 @@ import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { within } from './craft.js';
 import { metalBench } from './sheet-metal.js';
-import { sidesFor, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { turned } from './turned.js';
 
 const STEEL = 0xa9abaa,
   DARK = 0x232426;

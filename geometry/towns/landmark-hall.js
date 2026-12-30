@@ -49,7 +49,7 @@ function layFinial(faces, foot, high) {
 // A line of lamps round a gallery or a dome's foot, alight by night.
 function layLampRing(faces, foot, radius, sides) {
   faces.use(SURFACE.lamp, GLOW, 0.3);
-  faces.drum(foot, 0.09, [radius, radius], sides, false);
+  faces.drum(foot, 0.09, [radius, radius], { sides, capped: false });
 }
 
 // Every level has the same domes: where one form passes into the next, two that differ would shade one another.
@@ -155,10 +155,10 @@ function buildSpire(walls, [u, out], high) {
     ],
     { sides },
   );
-  walls.drum([u, gallery + 0.2, out], 0.01, [2.05, 2.05], sides);
+  walls.drum([u, gallery + 0.2, out], 0.01, [2.05, 2.05], { sides });
   layLampRing(walls, [u, gallery + 0.05, out], 2.08, sides);
   walls.use(SURFACE.stone, TRIM, 0.3);
-  walls.drum([u, gallery + 0.2, out], 1, [2, 2], sides, false);
+  walls.drum([u, gallery + 0.2, out], 1, [2, 2], { sides, capped: false });
   walls.turned(
     [u, 0, out],
     [
@@ -194,7 +194,7 @@ function buildSpire(walls, [u, out], high) {
  */
 export function buildDomedHall({ x, y = 0, z, yaw = 0, size, height }, { level = LEVEL.near, spires = true } = {}) {
   const walls = new CityFaces(),
-    glass = new CityFaces(),
+    glass = new CityFaces({ panes: true }),
     breadth = Math.min(...size),
     half = breadth * (spires ? 0.37 : 0.48),
     // the crown is the drum and the dome over the roofs of the half domes
@@ -248,12 +248,12 @@ export function buildDomedHall({ x, y = 0, z, yaw = 0, size, height }, { level =
     [-1, 1],
   ].map(corner => corner.map(sign => sign * great * 1.12))) {
     walls.use(SURFACE.stone, STONE, 0.35);
-    walls.drum([u, high, out], base - high + 0.4, [great * 0.2, great * 0.2], 12, false);
+    walls.drum([u, high, out], base - high + 0.4, [great * 0.2, great * 0.2], { sides: 12, capped: false });
     layDome(walls, [u, base + 0.4, out], great * 0.21, { finial: great * 0.14 });
   }
   walls.use(SURFACE.stone, STONE, 0.35);
   const panes = 20;
-  walls.drum([0, base, 0], ring, [great, great], panes, false);
+  walls.drum([0, base, 0], ring, [great, great], { sides: panes, capped: false });
   for (let i = 0; i < panes; i++) {
     const angle = yaw - ((i + 0.5) / panes) * Math.PI * 2,
       [nx, nz] = [Math.cos(angle), Math.sin(angle)],

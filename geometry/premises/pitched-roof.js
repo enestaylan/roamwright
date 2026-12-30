@@ -191,7 +191,7 @@ export function buildChimneys(faces, { top, roof, pieces }) {
     box(wide / 2 + 0.06, deep / 2 + 0.06, head, head + 0.08);
     if (pots !== null) {
       use(faces, { surface: 'render', colour: pots, wear: 0.6 });
-      for (const s of [-1, 1]) faces.drum([x + (s * wide) / 4, head + 0.08, z], 0.26, [0.09, 0.075], 9, true);
+      for (const s of [-1, 1]) faces.drum([x + (s * wide) / 4, head + 0.08, z], 0.26, [0.09, 0.075]);
     }
     if (!aerial) continue;
     // on its shady side, held by it

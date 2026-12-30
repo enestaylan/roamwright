@@ -123,3 +123,30 @@ test('a stone that is rooted in the rock stays as it is told where a loose one i
   assert.ok(Math.abs(topOf(true) - 4) < 1e-4);
   assert.ok(Math.abs(topOf(false) - 4) > 0.1);
 });
+
+test('one large material yields within a builder and a pooled kit without changing the mesh or its loose stones', async () => {
+  const material = drawStonesWith(new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial({ name: 'rock' }));
+  material.userData.wornMarks = 'normal';
+  const kits = createHouseKitMeshes({ materials: { stone: material } }),
+    row = () => {
+      const builder = heap();
+      for (let i = 0; i < 220; i++) builder.add(block, [1, 1, 1], TRS(i * 2, 5, 0, 1, 1, 1));
+      return builder;
+    },
+    parts = { [KIT_KEYS.indexOf('stone')]: row().parts(true) },
+    arrays = ({ geometry, material }) => [material.name, geometry.index?.array, ...Object.values(geometry.attributes).map(a => a.array)];
+  let calls = 0;
+  const breathe = async () => {
+    calls++;
+  };
+  const parent = new THREE.Group(),
+    paced = await row().mesh(material, parent, true, { breathe }),
+    direct = row().mesh(material);
+  assert.ok(calls > 1);
+  assert.deepEqual(parent.children, [paced]);
+  assert.deepEqual([paced, ...paced.children].map(arrays), [direct, ...direct.children].map(arrays));
+  calls = 0;
+  const meshes = await kits.kitMeshesPaced(parts, new THREE.Group(), breathe);
+  assert.ok(calls > 1);
+  assert.deepEqual(meshes.map(arrays), kits.kitMeshes(parts, new THREE.Group()).map(arrays));
+});

@@ -252,7 +252,7 @@ function lampPost(faces, { pick, coat, up = LAMP.post, arm = LAMP.arm, twin = fa
     // Opposing arms meet at the cap. A single straight bracket bolts to the side.
     cap = bow || twin ? head - (bow || armRise) : up;
   faces.use(surface, paint, 0.5);
-  faces.turned([0, 0, 0], [[0.11, 0], [0.1, 0.9], [0.085, 0.91], [0.05, cap], [0, cap]], { sides: 10 }); // prettier-ignore
+  faces.turned([0, 0, 0], [[0.11, 0], [0.1, 0.9], [0.085, 0.91], [0.05, cap], [0, cap]]); // prettier-ignore
   for (const side of twin ? [1, -1] : [1]) {
     faces.use(surface, paint, 0.5);
     const sections = bow ? 6 : 1,
@@ -269,12 +269,12 @@ function lampPost(faces, { pick, coat, up = LAMP.post, arm = LAMP.arm, twin = fa
 function lantern(faces) {
   const { low } = LAMP;
   faces.use(SURFACE.metal, IRON, 0.35);
-  faces.drum([0, 0, 0], 0.5, [0.13, 0.1], 8, false);
-  faces.drum([0, 0.5, 0], low - 0.5, [0.06, 0.045], 8, false);
-  faces.drum([0, low - 0.05, 0], 0.06, [0.05, 0.17], 8, false);
-  faces.drum([0, low + 0.4, 0], 0.13, [0.23, 0.05], 8);
+  faces.drum([0, 0, 0], 0.5, [0.13, 0.1], { sides: 8, capped: false });
+  faces.drum([0, 0.5, 0], low - 0.5, [0.06, 0.045], { sides: 8, capped: false });
+  faces.drum([0, low - 0.05, 0], 0.06, [0.05, 0.17], { sides: 8, capped: false });
+  faces.drum([0, low + 0.4, 0], 0.13, [0.23, 0.05], { sides: 8 });
   faces.use(SURFACE.lamp, WARM, 0);
-  faces.drum([0, low, 0], 0.4, [0.13, 0.19], 8);
+  faces.drum([0, low, 0], 0.4, [0.13, 0.19], { sides: 8 });
 }
 
 // An iron arm out of a wall with a lantern under its end; its place is at the foot of the wall.
@@ -285,12 +285,12 @@ function bracket(faces, { up = LAMP.bracket }) {
   faces.bar([0, up + 0.22, 0.02], [0, up + 0.22, reach + 0.04], 0.018);
   faces.bar([0, up - 0.22, 0.02], [0, up + 0.2, reach * 0.62], 0.012);
   faces.bar([0, up + 0.22, reach], [0, up + 0.08, reach], 0.012);
-  faces.drum([0, up, reach], 0.1, [0.17, 0.04], 6);
-  faces.drum([0, up - 0.38, reach], 0.03, [0.09, 0.1], 6);
+  faces.drum([0, up, reach], 0.1, [0.17, 0.04], { sides: 6 });
+  faces.drum([0, up - 0.38, reach], 0.03, [0.09, 0.1], { sides: 6 });
   // from below one sees its foot
-  faces.turned([0, up - 0.38, reach], [[0, 0], [0.09, 0]], { sides: 6 }); // prettier-ignore
+  faces.turned([0, up - 0.38, reach], [[0, 0], [0.09, 0]]); // prettier-ignore
   faces.use(SURFACE.lamp, WARM, 0);
-  faces.drum([0, up - 0.35, reach], 0.35, [0.1, 0.15], 6, false);
+  faces.drum([0, up - 0.35, reach], 0.35, [0.1, 0.15], { sides: 6, capped: false });
 }
 
 // The heads of a signal post: what looks along the street at who drives up to it, over the road on an arm where that is broad, and what
@@ -322,7 +322,7 @@ function signalPost(faces, item) {
   const { arm = 0, up: height = 3.35, coat, housing, button } = item,
     paint = housing == null ? IRON : C(housing);
   faces.use(SURFACE.metal, coat == null ? IRON : C(coat), 0.3);
-  faces.drum([0, -0.08, 0], (arm ? 5.8 : height) + 0.08, arm ? [0.1, 0.075] : [0.06, 0.055], 8);
+  faces.drum([0, -0.08, 0], (arm ? 5.8 : height) + 0.08, arm ? [0.1, 0.075] : [0.06, 0.055]);
   if (arm) faces.bar([0, 5.72, 0], [0, 6.05, arm + 0.12], 0.045);
   if (button != null && item.only !== 'drive') {
     faces.use(SURFACE.paint, C(button), 0.24);
@@ -421,7 +421,7 @@ export const LENS_RADIUS = 0.088;
 // A plate without words: a shape and its colours say what kind of sign it is.
 function signPost(faces, { pick }) {
   faces.use(SURFACE.metal, GALVANISED, 0.5);
-  faces.drum([0, 0, 0], 2.7, [0.03, 0.03], 6);
+  faces.drum([0, 0, 0], 2.7, [0.03, 0.03], { sides: 6 });
   const [ground, bar] = [
       [C(0x2c5a94), C(0xe6e6e0)],
       [C(0xe8e6de), C(0xa83428)],
@@ -490,11 +490,11 @@ const BUILDERS = {
   ...{ bags, board, bowls, cones, container, demijohns, pots, rack, scooters, stool },
   bin(faces, { pick }) {
     faces.use(SURFACE.metal, pick < 0.5 ? C(0x2f3f38) : IRON, 0.6);
-    faces.drum([0, 0.06, 0], 0.8, [0.23, 0.26], 10, false);
-    faces.drum([0, 0.98, 0], 0.09, [0.28, 0.12], 10);
+    faces.drum([0, 0.06, 0], 0.8, [0.23, 0.26], { sides: 10, capped: false });
+    faces.drum([0, 0.98, 0], 0.09, [0.28, 0.12], { sides: 10 });
     for (const u of [-0.2, 0.2]) faces.bar([u, 0.8, 0], [u, 1, 0], 0.015);
     faces.use(SURFACE.paint, C(0x1c1d1d), 0.8);
-    faces.drum([0, 0.7, 0], 0.02, [0.24, 0.24], 10);
+    faces.drum([0, 0.7, 0], 0.02, [0.24, 0.24], { sides: 10 });
   },
   letters(faces, { pick }) {
     faces.use(SURFACE.paint, pick < 0.5 ? C(0x9e2b24) : C(0x27466e), 0.4);

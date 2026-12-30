@@ -43,7 +43,7 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
         building = readBuilding(alone),
         outside = buildOutside(building),
         stands = layAround(building, around),
-        [faces, panes] = [new CityFaces(), new CityFaces()],
+        [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })],
         room = startRoom('around', { x: 0, z: 0 }, { surfaces: DOOR_STUFFS });
       stands.build(faces, panes);
       furnishRows(room, stands.things);

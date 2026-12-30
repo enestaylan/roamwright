@@ -22,7 +22,8 @@ import { C } from '../builder/primitives.js';
 import { FACES, OVER, standAt, within } from './craft.js';
 import { STEEL, metalBench } from './sheet-metal.js';
 import { flatPiece } from './timber.js';
-import { sidesFor, turnedAt } from './turned.js';
+import { turnedAt } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const CHINA = 0xe9e8e3,
   SILVER = 0xc9d3d8, // a mirror, where nothing is mirrored
