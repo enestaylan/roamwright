@@ -407,7 +407,10 @@ export function wallsOf({ storeys, style, fronts, who }) {
         blind.some(
           wall => (u0 + u1) / 2 > wall.u0 && (u0 + u1) / 2 < wall.u0 + wall.length && v0 >= wall.y - 0.01 && v0 < wall.y + wall.height,
         ),
-      planned = planFront({ ...front.words, storeys: front.own }, { length: front.length, levels: front.levels, doors: told });
+      planned = planFront(
+        { ...front.words, storeys: front.own },
+        { length: front.length, levels: front.levels, ground: front.lowest, doors: told },
+      );
     front.holes = [
       ...partedBy([...planned.filter(hole => hole.kind === 'door' || isFree(hole)), ...sides], own, front, {
         thick: style.thick,

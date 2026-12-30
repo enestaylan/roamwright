@@ -69,7 +69,7 @@ const TRIES = 30, // for each tree
  * @param {[number, number]} [options.middle=[0, 0]] Its middle, `[x, z]`: elsewhere for a far shore's own trees.
  * @param {number} [options.count=500] How many trees.
  * @param {string[]} [options.kinds=['broadleaf', 'conifer']] Names of {@link WORLD_TREES}; those beside each other in the list mix most.
- * @param {Record<string, { form?: number, greens?: number[], wood?: number }>} [options.growth] Form and colours by registered name, as for `growKind`.
+ * @param {Record<string, { form?: number, greens?: number[], wood?: number, whorls?: object }>} [options.growth] Form, colours and tiers of branches by registered name, as for `growKind`.
  * @param {Omit<NonNullable<Parameters<typeof createTreeMaterial>[0]>, 'wind'>} [options.canopy] Light through the leaves and the bark surface for the whole stand.
  * @param {{ x: number, z: number, size?: number, kind?: string }[]} [options.at=[]] Trees that have their place, besides those: in a yard, at a well; `size` 1 unless given,
  *   `kind` one of `kinds`, left to chance unless given.

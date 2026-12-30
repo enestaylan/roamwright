@@ -7,6 +7,7 @@
  */
 import { CREDITS, LAWNS, ROADS, WATERS, WOODS } from './data/map.js';
 import { HOUSES } from './data/houses.js';
+import { STAFF_ROWS } from './data/staff-houses.js';
 
 const UNIVERSITY = {
   '@type': 'CollegeOrUniversity',
@@ -214,6 +215,43 @@ const PLACES = [
       'In the 3D campus, take off from the grass and fly westwards: the main square lies straight ahead behind the first row of roofs.',
     ],
   },
+  {
+    ...{ slug: 'meteksan-market', view: 'market', at: [195, -385] },
+    name: 'Meteksan Market',
+    title: 'Meteksan Market, Bilkent University, in 3D',
+    description:
+      'Walk through a 3D reconstruction of the campus grocery below the engineering buildings, from the yellow entrance frame to the bakery shelves.',
+    text: [
+      'Follow the bend in the road below Electrical and Electronics Engineering and look for a low building with a yellow steel frame above the doors. The white letters spell out Meteksan Market.',
+      'This reconstruction shows the shop as a working campus grocery. Walk in past the fruit stands and turn towards the aisles. The chilled cabinets line the back wall, with bread at the far end.',
+      'By the tills, the windows look out onto the road that leads downhill to the staff houses.',
+    ],
+  },
+  {
+    ...{ slug: 'staff-house-2', view: 'lojman', at: [180, -455] },
+    name: 'Staff Houses',
+    native: 'Lojmanlar',
+    title: 'Bilkent staff houses (Lojmanlar) in 3D',
+    description:
+      'Explore the streets of Bilkent’s staff quarter in 3D, past numbered gates, garden walls and red roofs on the hillside north of the market.',
+    text: [
+      'On the downhill side of the market, the road curves past a garden fence and the sign for 2. Lojman. The number identifies the building. Look for another number by the next gate.',
+      'From the street you can see how the houses fit the hillside. A level that disappears into the ground on one side opens onto the garden on the other. Some families have enclosed their balconies in glass.',
+      'The homes stay private in the model. Follow the paths outside to find the playground and the washing lines between the buildings.',
+    ],
+  },
+  {
+    ...{ slug: 'unicef-house', view: 'unicef', at: [125, -424] },
+    name: 'UNICEF House',
+    title: 'The UNICEF house at Bilkent University in 3D',
+    description:
+      'Find the small UNICEF house below Bilkent’s engineering buildings and see its neighbour, Building U, from the street in the 3D campus.',
+    text: [
+      'At the corner of the staff quarter, look across the parking area for a blue and white sign. The four pairs of windows beneath the red tiled roof belong to UNICEF House.',
+      'The taller building beyond it is Building U, home to the Office of the Dean of Students. Its wings follow the slope back towards the engineering buildings.',
+      'You can see both buildings from outside in the model. Head east along the road to reach Meteksan Market.',
+    ],
+  },
 ];
 
 /** All that `scripts/place-pages.mjs` needs for the pages of this world. */
@@ -236,6 +274,6 @@ export const PAGES = {
     text: ['Merkez Kampüs, on its hillside west of Ankara. Pick a place to read about it and step into the 3D campus at that very spot.'],
     picture: 'aerial',
   },
-  map: { houses: HOUSES.map(({ line }) => line), roads: ROADS, greens: [LAWNS, WOODS], waters: WATERS },
+  map: { houses: [...HOUSES, ...STAFF_ROWS].map(({ line }) => line), roads: ROADS, greens: [LAWNS, WOODS], waters: WATERS },
   places: PLACES,
 };

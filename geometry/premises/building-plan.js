@@ -92,6 +92,7 @@ export function readBuilding(plan) {
           where,
           isCellar: index < cellars,
         };
+      if (told.lifts) throw new TypeError(`${where}: a shaft goes through storeys: tell \`lifts\` on the plan, with \`from\` and \`to\``);
       if (!(told.height > 1.5)) throw new RangeError(`${where}: its \`height\` is ${told.height}`);
       level += told.height;
       const isTop = index === plan.storeys.length - 1;

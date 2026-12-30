@@ -227,7 +227,7 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
  *   a stay keeps what it tells itself of its `rest`, `at`, `minutes`, `hours` and `rite`; `share` is of all of them then. `rite` is what all of a row keep together (`RITES`, motion/people/rites.js), on their seats too. `looks` names what those of the row wear, one of these each, among the looks of the world's people (`dressedPeople`).
  *   Who does `shop` stands before the shelves and counters of the room and waits at its tills (the `stands` of its things); `along`, lines `[[x, z], ...]` in the plan's own metres, are where one walks in a room, in place of the
  *   way along its front: of a room of a shape, or with things in it that the plain ones would go through, or the aisles of a market. Two that no way joins, before a row of tills and behind it, get the shortest way between them. `[]` where the lines told with another room go on through this one. A row that `does: 'pass'` tells how many go along the corridors at its `hours`, and with a `room` and its `along` only where one goes there.
- *   In place of the seats a row tells `spots`, `[x, z, yaw, height]` in the plan's metres, and how they `rest` there (`look`, `talk`, `ground`, `cross`); or the `line` people wait in, from the counter back, and how many seconds each is served, `serves`.
+ *   In place of the seats a row tells `spots`, `[x, z, yaw, height]` in the plan's metres, and how they `rest` there (`wait` unless told, `look`, `phone`, `bend`, `talk`, `ground`, `cross`); or the `line` people wait in, from the counter back, and how many seconds each is served, `serves`.
  *   Behind the counters and at the tills of each room so named somebody works, as long as anyone comes; not with `staff: false`.
  *   With a `teacher`, the name of a look, somebody stands before those who sit there and at the board, at the same hours.
  * @param {object} [o]
@@ -283,7 +283,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       told = new Set(here.map(({ room }) => room)),
       // The other side of a stairwell may belong to a separate group. Only count exits this group can reach.
       resting = new Set(others.filter(row => row.stays).map(row => row.room)),
-      plain = room => !resting.has(room.name) && (PASSAGES.has(room.told.use) || (!room.told.use && !room.told.hall)),
+      plain = room => !room.told.over && !resting.has(room.name) && (PASSAGES.has(room.told.use) || (!room.told.use && !room.told.hall)),
       routedRooms = new Set([null, ...rooms.filter(room => plain(room) || told.has(room.name)).map(room => room.id)]),
       doors = [],
       stays = [],
@@ -378,7 +378,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           shoppers({ row, own, fitted, y, within, frame: lines[0] });
           continue;
         }
-        const rest = row.rest ?? own.rest ?? 'sit',
+        const rest = row.rest ?? own.rest ?? (row.spots ? 'wait' : 'sit'),
           noted = row.spots?.map(([x, z, yaw = 0, up = 0]) => ({ x, z, yaw, y: y + up, isStation: true })) ?? fitted.seats.filter(isInRoom),
           // (nobody sits down on a belt, nor runs on a chair)
           free = noted.filter(

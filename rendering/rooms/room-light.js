@@ -348,6 +348,9 @@ export function stirRoomDust(runtime, { x, y, z, yaw, fwd, side, height }) {
   motes.disturbAt(x, y + (height || WALKER_HEIGHT) * 0.55, z, sinY * fwd + cosY * side, 0, cosY * fwd - sinY * side);
 }
 
+/** How far the lamps out of doors are turned up. @param {number} day 0 night to 1 day. @returns {number} 0 by day to 1 from dusk on. */
+export const lampsOpen = day => 1 - sstep(0.3, 0.62, day);
+
 /**
  * Each frame (and on arriving in the interior): blends the baked window light against the baked lamp light for the hour, lets
  * the lamps breathe a little as flames do, and moves the dust with the sun and with whoever is in the room.
@@ -383,6 +386,7 @@ export function updateRoomLight(runtime, dt, sky, stir) {
   const breath = 1 + 0.032 * Math.sin(sky.time * 3.1) * Math.cos(sky.time * 1.85);
   uniforms.uLampGlow.value = (dayLamp + (nightLamp - dayLamp) * nightShare) * breath;
   if (uniforms.uLampAlone) uniforms.uLampAlone.value = nightLamp * breath;
+  if (uniforms.uLampOpen) uniforms.uLampOpen.value = nightLamp * breath * lampsOpen(day);
   uniforms.uShadowLift.value.copy(LIFT_DAY).lerp(LIFT_NIGHT, nightShare).multiplyScalar(shadowLiftScale);
   uniforms.uSunDir.value.copy(sky.sunDir);
 

@@ -314,7 +314,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | `size`    | Side of the land they stand on.                                                                                                              |
 | `count`   | How many trees.                                                                                                                              |
 | `kinds`   | Names of `WORLD_TREES`; those beside each other in the list mix most.                                                                        |
-| `growth`  | Form and colours by registered name, as for `growKind`.                                                                                      |
+| `growth`  | Form, colours and tiers of branches by registered name, as for `growKind`.                                                                   |
 | `canopy`  | Light through the leaves and the bark surface for the whole stand.                                                                           |
 | `at`      | Trees that have their place, besides those: in a yard, at a well; `size` 1 unless given, `kind` one of `kinds`, left to chance unless given. |
 | `clearAt` | Whether a tree may stand there.                                                                                                              |

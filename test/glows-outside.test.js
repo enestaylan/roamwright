@@ -53,7 +53,12 @@ test('what stands in a court is lit by its own lamps, and by nothing baked where
         storeys: [{ height: 3.4, rooms: { cut: 'x', at: [6], parts: [{ name: 'court', sky: true, things }, { name: 'room', doors: ['court', { at: [9, 8] }] }] } }],
       }), // prettier-ignore
       cell = building.cells.find(({ isSky }) => isSky),
-      { group, ready } = drawCell({ building, cell, materials: { wood: 'wood', flame: 'flame' }, yieldFrame: async () => {} });
+      { group, ready } = drawCell({
+        building,
+        cell,
+        materials: { wood: 'wood', flame: 'flame', flameOpen: 'out by day' },
+        yieldFrame: async () => {},
+      });
     await ready;
     const { geometry } = group.children.find(({ material }) => material === 'wood');
     return Math.max(...geometry.getAttribute('aInteriorLamp').array);

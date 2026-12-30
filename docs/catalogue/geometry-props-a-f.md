@@ -525,6 +525,20 @@ speakingSteps(into, { steps: 7 });
 speakingSteps(into, { steps: 12, canopy: 2.1, cap: 'dome', gate: 2.2, figure: 0xc9a05c }); // the tall steps of a great hall, roofed and carved
 ```
 
+## A printed study for a corridor of a faculty, a fair or a laboratory
+
+`drawStudy` of `geometry/props/drawn-study.js` ([Parts](part.md)). The poster of a study, as it hangs in the halls of a faculty: a band with its title and who made it, columns of small print under headings, a graph with its curves, a chart of bars, a drawing of what was built. `drawnSheet` (drawn-sheet.js) shows it as `study`; its title is one of the sheet's `titles`.
+
+```js
+import { drawStudy } from 'roamwright/geometry/props/drawn-study.js';
+
+const drawn = [], // here a pen that only keeps what it is told; `drawnSheet` hands out one that draws
+  keep = (...told) => drawn.push(told),
+  pen = { line: keep, patch: keep, write: keep };
+const inks = [[0.05, 0.06, 0.08], [0.1, 0.3, 0.6]];
+drawStudy(pen, inks, Math.random, { ratio: 0.75, high: 1.2, title: 'Light in thin glass' });
+```
+
 ## A punt or a flat boat drawn up on a bank, or afloat on still water
 
 `flatBoat` of `geometry/props/flat-boat.js` ([Parts](part.md)). A flat-bottomed boat of planks, as anybody can nail one together for a lake or a marsh: a punt, a scow, a duck boat. Its bottom rises to a square end at either side of a flat middle, its sides lean out, and a few boards across it are what one sits on.
