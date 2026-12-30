@@ -51,9 +51,9 @@ function coolingTower({ walls, dress, level }, u, out, floor, size) {
   const ring = half * 0.78,
     sides = level === LEVEL.far ? 8 : 14;
   walls.use(SURFACE.metal, STEEL, 0.5, dress.seed);
-  walls.drum([u, floor + high, out], 0.5, [ring, ring], sides, false);
+  walls.drum([u, floor + high, out], 0.5, [ring, ring], { sides, capped: false });
   walls.use(SURFACE.paint, DARK, 0.4, dress.seed);
-  walls.drum([u, floor + high, out], 0.2, [ring * 0.97, ring * 0.97], sides);
+  walls.drum([u, floor + high, out], 0.2, [ring * 0.97, ring * 0.97], { sides });
   if (level !== LEVEL.near) return;
   walls.use(SURFACE.metal, STEEL, 0.4, dress.seed);
   for (const turn of [0, Math.PI / 3, -Math.PI / 3])
@@ -124,8 +124,8 @@ export function plantedBox({ walls, dress, level }, u, out, floor, pick) {
   box(walls, [u - half, u + half], [floor, floor + 0.6], [out - half, out + half]);
   if (tall) walls.bar([u, floor + 0.6, out], [u, floor + 0.7 + tall, out], 0.05);
   walls.use(SURFACE.grass, green, 0.2, dress.seed);
-  walls.drum([u, floor + 0.5 + tall, out], 0.6 + pick * 0.5, [half * 0.7, half * 1.35], sides, false);
-  walls.drum([u, floor + 1.1 + tall + pick * 0.5, out], 0.6 + pick * 0.6, [half * 1.35, half * 0.35], sides);
+  walls.drum([u, floor + 0.5 + tall, out], 0.6 + pick * 0.5, [half * 0.7, half * 1.35], { sides, capped: false });
+  walls.drum([u, floor + 1.1 + tall + pick * 0.5, out], 0.6 + pick * 0.6, [half * 1.35, half * 0.35], { sides });
 }
 
 // A deck of boards or slabs with boxes of plants round it and long seats.
@@ -154,8 +154,8 @@ function fanRow({ walls, dress, level }, u, out, floor, pick) {
     const at = u + (i - (count - 1) / 2) * (radius * 2 + 0.7);
     walls.use(SURFACE.metal, STEEL, 0.5, dress.seed);
     if (level !== LEVEL.far) box(walls, [at - radius, at + radius], [floor, floor + 0.35], [out - radius, out + radius]);
-    walls.drum([at, floor + 0.35, out], 0.5, [radius * 0.8, radius * 1.15], level === LEVEL.far ? 5 : 10, false);
-    walls.drum([at, floor + 0.85, out], 0.22, [radius * 1.15, radius * 0.3], level === LEVEL.far ? 5 : 10);
+    walls.drum([at, floor + 0.35, out], 0.5, [radius * 0.8, radius * 1.15], { sides: level === LEVEL.far ? 5 : 10, capped: false });
+    walls.drum([at, floor + 0.85, out], 0.22, [radius * 1.15, radius * 0.3], { sides: level === LEVEL.far ? 5 : 10 });
   }
 }
 

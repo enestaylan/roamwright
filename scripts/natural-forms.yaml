@@ -1,0 +1,16 @@
+# What looks geometric at places of the example worlds: thousands of pixels of a 4K picture, by kind. Written by natural-forms.mjs,
+# never raised by hand: a number may only fall (--measure --lower).
+examples/bilkent/:
+  "court:24,1.7,283>4,3,268@13": edge 23, round 91, facet 8, kink 53
+  "courteve:24,1.7,283>4,3,268@18": edge 23, round 88, facet 8, kink 53
+  "law:-43,1.7,14>-74,6,34@9.5": edge 91, round 47, facet 16, kink 223
+  "terrace:-32.5,1.7,53.5>-29,2.6,0@10.5": edge 25, round 68, facet 56, kink 387
+examples/istanbul-1580/:
+  "lane:3.6,1.7,92.8>4,11,0@13.6": edge 42, round 173, facet 19, kink 4
+  "laneeve:3.6,1.7,92.8>4,11,0@18.4": edge 42, round 176, facet 19, kink 5
+  "yard:-14,1.7,15>14,8,-2@16.4": edge 44, round 74, facet 36, kink 245
+examples/istanbul-today/:
+  "quay:-60,1.7,412>20,6,440@11": edge 3, round 52, facet 64, kink 13
+  "street:-42.6,1.7,-52.6>3.6,27,-0.5@16.9": edge 10, round 74, facet 10, kink 28
+examples/times-square/:
+  "#view=crossing": edge 196, round 177, facet 7, kink 37

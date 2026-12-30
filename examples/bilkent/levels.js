@@ -39,7 +39,7 @@ const RISER = 0.155, // metres of a step
  * bed to bed.
  */
 export const PRECINCT = readMapLine(
-  '-19,-81.5 -2,-83.8 14,-92 27,-101.5 34.5,-104.5 74,-86 98,-75.5 101,-62 94,-60.5 37,-60 40.5,-38 38.8,5 36.5,28 33,33 13,32 12,48 19,55 29.6,57 28,66.5 0,65.4 -4.3,75.5 -5.6,104 -3,112.5 16,113.4 16,118.6 2.2,119 0.4,203.5 -4,206 -5.5,258 11.5,265.5 34,271 33.4,300 26.5,304 2,304.5 -3.5,322 -8,332 -16,342 -23,359 -41,361 -46,346 -44,300 -41.5,268 -35,228 -36.5,201 -34.8,188 -34,170 -46,166 -58.5,157 -66.5,146 -68.6,130.5 -73,125.3 -83,123.4 -81.6,115 -75,102 -59.6,91.5 -55.5,84.5 -54,65.8 -114,63 -114,55.4 -61,53.6 -60.5,45 -63.8,34 -71,25 -74,18 -100,-10.5 -98,-15 -72,8.6 -56,10.3 -55,0 -51.4,-9 -45.5,-15.8 -33.2,-21.6 -31.8,-57 -31,-66.5',
+  '-19,-81.5 -9.6,-77 -4.9,-91.3 -3.9,-98.9 -0.8,-116 5.4,-116 5.2,-100.2 22.6,-100.2 27,-101.5 34.5,-104.5 45.4,-103.4 48.6,-97.4 49.4,-79.9 64,-78.8 104.6,-75.7 104,-61.6 94,-60.5 37,-60 40.5,-38 38.8,5 36.5,28 33,33 13,32 12,48 19,55 29.6,57 28,66.5 0,65.4 -4.3,75.5 -5.6,104 -3,112.5 16,113.4 16,118.6 2.2,119 0.4,203.5 -4,206 -5.5,258 11.5,265.5 34,271 33.4,300 26.5,304 2,304.5 -3.5,322 -8,332 -16,342 -23,359 -41,361 -46,346 -44,300 -41.5,268 -35,228 -36.5,201 -34.8,188 -34,170 -46,166 -58.5,157 -66.5,146 -68.6,130.5 -73,125.3 -83,123.4 -81.6,115 -75,102 -59.6,91.5 -55.5,84.5 -54,65.8 -114,63 -114,55.4 -61,53.6 -60.5,45 -63.8,34 -71,25 -74,18 -100,-10.5 -98,-15 -72,8.6 -56,10.3 -55,0 -51.4,-9 -45.5,-15.8 -33.2,-21.6 -31.8,-57 -31,-66.5',
 );
 
 /** Places known to be level: the main square, the round terrace behind its pool, the planted walk, the science fountain's floor, the bays before the student deans and the Odeon's forecourt. Metres, the square is 0; what else a row has is as `grades` of `workedHeights`. */
@@ -101,11 +101,13 @@ const nearestTo = (points, x, z) =>
   }, Infinity);
 
 // What is known of the height of a point of a way: a level place, or the door of a house whose floor is known.
-function pinsOf(ways) {
+function pinsOf(ways, aprons = []) {
   const floors = HOUSES.filter(({ y }) => y !== undefined).map(({ y, line }) => ({ y, points: readMapLine(line) }));
   return ways.flatMap(({ line, isRoad }) =>
     line.flatMap(([x, z]) => {
-      const level = LEVELS.find(({ points }) => insidePolygon(points, x, z)),
+      const level =
+          LEVELS.find(({ points }) => insidePolygon(points, x, z)) ??
+          (!isRoad ? aprons.find(({ points }) => insidePolygon(points, x, z)) : undefined),
         floor =
           level || isRoad ? null : floors.find(({ y, points }) => Math.abs(bareLand(x, z) - y) < NEAR && nearestTo(points, x, z) < DOOR),
         y = level?.y ?? floor?.y;
@@ -156,7 +158,7 @@ function broadSteps(stairs) {
  * @param {object} [o]
  * @param {{ from: number[], to: number[], y0: number, y1: number }[]} [o.own=[]] The steps the houses bring with them.
  * @param {object[]} [o.feet=[]] Where one stands who has come out of each door that is open (`footOfDoor`): a path leads on from there, if none does.
- * @param {number[][][]} [o.level=[]] Outlines of what the houses have level before them: steps that would lie wholly on one lead nowhere, and are left out.
+ * @param {{points:number[][], y:number}[]} [o.level=[]] Heights and outlines of what the houses have level before them: steps that would lie wholly on one lead nowhere, and are left out.
  * @param {boolean} [o.isAnew=false] Whether the roads' heights are worked out, and not read as they are written down (`worked.js`).
  * @returns {{ roads: object[], levelled: number[][][], paths: object[], flights: object[], steps: object[] }} `levelled` the roads before they are bent, `flights` for `layGround`, `steps` their lines.
  */
@@ -168,7 +170,7 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
       return from ? [line[0], line.at(-1)].map(end => ({ x: end[0], z: end[1], y: offOf(end, from) < offOf(end, to) ? y0 : y1 })) : [];
     }),
     drawn = [...read(NEAR_ROADS, { isRoad: true }), ...read(WALKS), ...read(PADS, { isStop: true })],
-    leadsOn = ({ line }) => !level.some(points => insidePolygon(points, ...line[0]) && insidePolygon(points, ...line.at(-1))),
+    leadsOn = ({ line }) => !level.some(({ points }) => insidePolygon(points, ...line[0]) && insidePolygon(points, ...line.at(-1))),
     climbs = broadSteps(stairs.filter(row => leadsOn(row) && !ownOf(row.line, own))).map(row => ({ ...row, rise: riseOf(row) })),
     // where the paving is, one is on a way already
     led = leadToWays({
@@ -209,7 +211,7 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
         return y === null ? [] : [{ x, z, y }];
       }),
     ),
-    pins = [...ends.filter(({ x, z }) => onRoad(x, z) === null), ...kerbs, ...feet, ...pinsOf(ways)],
+    pins = [...ends.filter(({ x, z }) => onRoad(x, z) === null), ...kerbs, ...feet, ...pinsOf(ways, level)],
     graded = gradeWays({ heightAt: bareLand, ways, pins }).map(({ line }, i) => ({ ...ways[i], line })),
     steps = graded.filter(({ isFlight }) => isFlight).map(row => ({ ...row, line: movedOffRoads(row.line, isOnRoad) })),
     // a path to a door has steps where it is steep, and is a path between them

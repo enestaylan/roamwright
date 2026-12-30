@@ -278,6 +278,11 @@ test('a ribbon has a window in every bay, and a storey its own front, a cellar t
   const ribbon = planFront({ margin: 0.5, windows: { every: 2, band: true } }, { length: 13, levels: [0, 3.4] });
   assert.equal(ribbon.length, 6);
   for (let i = 1; i < ribbon.length; i++) assert.ok(ribbon[i].u0 - ribbon[i - 1].u1 < 0.1, `a bay is left out before ${ribbon[i].u0}`);
+  const strewn = planFront(
+    { windows: { at: [2, { at: 5, width: 1.5 }, { at: 9, width: 0.5, sill: 0.1, head: 3 }], group: 1, width: 0.8, sill: 1, head: 2 } },
+    { length: 13, levels: [0, 3.4] },
+  );
+  assert.deepEqual(strewn.map(({ u0, u1, v0, v1 }) => [u0, u1, v0, v1].map(value => +value.toFixed(3))), [[1.6, 2.4, 1, 2], [4.25, 5.75, 1, 2], [8.75, 9.25, 0.1, 3]]); // prettier-ignore
   const [cellar, ...above] = SMALL_HOUSE.storeys,
     cellarWindows = plan =>
       readBuilding(plan).fronts.flatMap(({ holes, storeys }) =>

@@ -328,7 +328,7 @@ const { walls, sherds } = buildMoundRuins({ x: 10, z: -8, r: 18, h: 4 }, 5101, f
 
 **Gives back:** `walls`, `sherds`.
 
-## A parasol over a table or a stall
+## A parasol over a table or a stall, or a tent on four legs at a fair
 
 `buildParasol` of `geometry/towns/parasol.js` ([Parts](part.md)). The large parasols that stand over tables and stalls: a pole in a weighted foot, ribs, and cloth in as many breadths that sinks between them, round or square, wide or small, with a hem or none, a vent at its top or none, open or folded up. Worker-safe.
 
@@ -339,6 +339,7 @@ import { buildParasol } from 'roamwright/geometry/towns/parasol.js';
 const faces = new CityFaces();
 buildParasol(faces, { x: 2, y: 0, z: 1, sides: 4, reach: 1.9, pole: 'metal', poleColour: [0.9, 0.9, 0.85] }); // square, over a table of a tea garden
 buildParasol(faces, { x: 6, y: 0, z: 1, sides: 8, reach: 1.2, colours: [[0.5, 0.06, 0.05], [0.8, 0.78, 0.7]], lean: 0.2 }); // a street seller's
+buildParasol(faces, { x: 12, y: 0, z: 1, sides: 4, reach: 2.1, legs: true, hem: 0.28, words: { text: 'TOMBOLA' } }); // a tent on four legs, put up for a day
 buildParasol(faces, { x: 9, y: 0, z: 1, sides: 6, reach: 1.5, open: 0 }); // folded up and tied
 ```
 
@@ -390,7 +391,7 @@ layPrint(faces, {
 `planMappedQuarter` of `geometry/towns/mapped-quarter.js` ([Groups and places](place.md)). A quarter of a town of today on its real map: every house on its own outline and its own piece of falling street. What each side of a house looks at, how the ground lies along it, what stands opposite and what its shops sell is worked out from the outlines, the streets and the ground; whatever the map tells of a house (its height, storeys, age, use, way of building) holds, the rest is drawn from a seed. The sister of `planQuarter` for a place that exists; the same view draws both. Worker-safe.
 
 ```js
-import { planMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
+import { planMappedQuarter, buildMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
 
 const quarter = planMappedQuarter({
   houses: [
@@ -410,9 +411,10 @@ planMappedQuarter({
   ],
   streets: [{ line: [[-10, -5], [110, -5]], width: 10 }, { line: [[65, -10], [65, 50]], width: 9 }],
 });
+const reply = buildMappedQuarter({ houses: [{ outline: [[0,0],[18,0],[18,10],[0,10]] }] }, { allFronts: true });
 ```
 
-**Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none. **Shown by:** [istanbul-today/town.js](../../examples/istanbul-today/town.js).
+**Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js), [istanbul-today/town.js](../../examples/istanbul-today/town.js).
 
 ## A round hall: tiers of seats about a floor, and a cone of a roof with a smoke hole
 
@@ -580,7 +582,7 @@ const { panels, nets, solids } = buildPlayCourt(faces, court, { y: land.groundAt
 scene.add(createWireMesh(panels), createWireMesh(nets, NET_WEAVE));
 ```
 
-**Gives back:** `points` its outline at the fence, `grade` the level it needs and `areas` its floors and lines, as `createLaidLand` takes them; `own`, what `buildPlayCourt` reads. **Shown by:** [bilkent/lojmans/courts.js](../../examples/bilkent/lojmans/courts.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+**Gives back:** `points` its outline at the fence, `grade` the level it needs and `areas` its floors and lines, as `createLaidLand` takes them; `own`, what `buildPlayCourt` reads. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/lojmans/courts.js](../../examples/bilkent/lojmans/courts.js).
 
 **In `NET_WEAVE`:** `weave`, `cell`, `wire`, `colour`, `metalness`, `roughness`.
 
@@ -814,6 +816,22 @@ console.log(set.solid); // for the colliders
 
 **Gives back:** The joints of each one's parts, by their names.
 
+## Fabric halls on mapped footprints and solar carports with one or two rows of bays
+
+`hallOnOutline` of `geometry/towns/roof-plans.js` ([Groups and places](place.md)). A fabric hall from its outline, a solar roof from a parking row. The roof and the bays use the same axis even where the row runs at an angle to the street.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { hallOnOutline, carportRoof, carportBays, buildRoofs } from 'roamwright/geometry/towns/roof-plans.js';
+
+const hall = hallOnOutline([[0, 0], [36, 0], [36, 18], [0, 18]]);
+const row = { line: [[0, 30], [35, 30]], deep: 10 };
+const roof = carportRoof(row), bays = carportBays(row);
+const solids = buildRoofs(new CityFaces(), [hall, roof]);
+```
+
+**Gives back:** A hall for `buildRoofs`, its ridge along the longer side. **Shown by:** [bilkent/estates/club.js](../../examples/bilkent/estates/club.js).
+
 ## Gulls, pigeons or crows that stand on the roofs of a town
 
 `perchesOnRoofs` of `geometry/towns/roof-perches.js` ([Wholes](whole.md)). Where birds stand on the roofs of a town: along the edge of a flat one, on the ridge and the chimneys of a pitched one, as places for the `perches` of `createBirdFlock` (rendering/animals/bird-flock.js). Worker-safe.
@@ -860,6 +878,19 @@ openGraves(into, { aside: -60, count: 9, stones: { none: 1 }, cairn: 1, apart: 3
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
+## Poolside loungers in pairs under parasols
+
+`terracePlaces` of `geometry/towns/pool-terrace.js` ([Groups and places](place.md)). Loose rows of loungers in the shade of parasols, leaving the edges of a terrace and the pools in it clear.
+
+```js
+import { terracePlaces, buildPoolTerrace } from 'roamwright/geometry/towns/pool-terrace.js';
+
+const places = terracePlaces({ yard: [[0,0], [36,0], [36,24], [0,24]], seed: 5 });
+const { near, far } = buildPoolTerrace(places, { turn: 0.15 });
+```
+
+**Gives back:** Places to furnish. **Shown by:** [bilkent/estates/club.js](../../examples/bilkent/estates/club.js).
+
 ## Pots, crates, brooms and lanterns at the doors of a street's houses
 
 `placeThings` of `geometry/towns/quarter-things.js` ([Groups and places](place.md)). What stands in the streets of a quarter whose ground is the world's own: what a world puts there row by row, and lanterns on the walls of its houses, as the fittings and pieces `createCityQuarterView` draws. The sister of `planFittings`, which furnishes a plan of streets with kerbs. Worker-safe.
@@ -905,6 +936,18 @@ dealShops(houses, mulberry32(5), { trades: SQUARE_TRADES, places: ['TIMES', 'GRA
 
 **Shown by:** [times-square/towers.js](../../examples/times-square/towers.js).
 
+## Stretches of roadside garden walls, fences and gates following the slope
+
+`roadsideFences` of `geometry/towns/roadside-fences.js` ([Groups and places](place.md)). Iron fences along one side of a street, broken at junctions, with regular openings and optional stone gateposts.
+
+```js
+import { roadsideFences } from 'roamwright/geometry/towns/roadside-fences.js';
+const streets = [{way: 1, line: [[0,0],[80,0]], width: 6}];
+const fences = roadsideFences({streets,rows:[{way:1,side:'r',form:'yard'}],forms:{yard:{gate:12}}});
+```
+
+**Gives back:** Near and far face groups, their centres and collision shapes. **Shown by:** [bilkent/estates/walls.js](../../examples/bilkent/estates/walls.js).
+
 ## Tables and chairs of a cafe on a pavement, a terrace or a square
 
 `tableSeats` of `geometry/towns/pavement-tables.js` ([Parts](part.md)). Tables and chairs set out on a pavement, in a square or on a terrace: round or square tables on one leg or four, with chairs of bent wood or slats, or with low stools, as many as are told, a few pushed back as people left them, glasses and plates on some. A set knows where one sits at it. Worker-safe.
@@ -920,7 +963,7 @@ buildTableSet(faces, { x: 6, y: 0, z: 0, size: 0.55, height: 0.46, seats: 3, cha
 const seats = tableSeats({ x: 0, y: 0, z: 0 }); // [{ x, y, z, yaw }, ...]
 ```
 
-**Gives back:** One a chair. At a low stool one sits as on a step (`role: 'ground'`), the feet `perch` metres lower than the stool. **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [istanbul-today/square.js](../../examples/istanbul-today/square.js).
+**Gives back:** One a chair. At a low stool one sits as on a step (`role: 'ground'`), the feet `perch` metres lower than the stool. **Shown by:** [bilkent/green/life.js](../../examples/bilkent/green/life.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## The ground opened where a trench runs down into it
 

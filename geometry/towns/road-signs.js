@@ -109,7 +109,7 @@ const sized = (outline, size, [x, y], share = 1) => outline.map(([u, v]) => [x +
 
 function post(faces, u, up, colour, out = -0.035) {
   faces.use(SURFACE.paint, C(colour), 0.45);
-  faces.drum([u, 0, out], up, [0.03, 0.03], 8);
+  faces.drum([u, 0, out], up, [0.03, 0.03]);
 }
 
 // Words in the middle of a field, as large as it lets them be; `layer` metres before its face.
@@ -298,7 +298,7 @@ export const ROAD_SIGNS = Object.freeze({
     faces.use(SURFACE.paint, C(DARK), 0.4);
     faces.turned([0, 0, 0], [[0.1, 0], [0.095, 0.03], [0.045, 0.045]], { sides: 12 }); // prettier-ignore
     if (head) {
-      faces.drum([0, 0.03, 0], 0.22, [0.045, 0.04], 10);
+      faces.drum([0, 0.03, 0], 0.22, [0.045, 0.04]);
       faces.use(SURFACE.paint, C(colour), 0.3);
       faces.slab([-0.075, 0.075], [0.25, up], [-0.018, 0.018], SIDE.all);
       return;
@@ -306,7 +306,7 @@ export const ROAD_SIGNS = Object.freeze({
     const bands = [[0.04, up * 0.55, colour], [up * 0.55, up * 0.68, bandColour], [up * 0.68, up * 0.78, colour], [up * 0.78, up * 0.91, bandColour], [up * 0.91, up, colour]]; // prettier-ignore
     for (const [from, to, tone] of bands) {
       faces.use(SURFACE.paint, C(tone), 0.3);
-      faces.drum([0, from, 0], to - from, [0.04, 0.04], 10);
+      faces.drum([0, from, 0], to - from, [0.04, 0.04]);
     }
   },
 });

@@ -4,7 +4,7 @@
  */
 
 /** What is laid here for feet and wheels, on which nothing grows and nothing is set by chance. */
-export const LAID = ['gravel', 'asphalt', 'marking', 'tactile', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain'];
+export const LAID = ['gravel', 'asphalt', 'marking', 'tactile', 'precast', 'flags', 'setts', 'granite', 'concrete', 'tile', 'drain'];
 
 /** Along the roads; a mast in the island (`median`) where a road has two carriageways. Metres behind the kerb include the pavement of that class. */
 export const BY_ROADS = {
@@ -99,3 +99,9 @@ export const SHELTER = {
 
 /** The twin lamps of the car parks. */
 export const LOT_LAMP = { kind: 'roadLamp', arms: 2, bend: 'straight', up: 8.6, arm: 1.5, colour: 0xa9abaa, pick: 0.6 };
+
+/** Usual activities on the square's benches and under the law café parasols. */
+export const ON_A_BENCH = { chat: 5, phone: 3, drink: 3, read: 2, eat: 1.5, type: 1 };
+
+/** The pair of benches by the library doors, one reader on each. */
+export const BY_LIBRARY = { at: { read: 4, phone: 2, write: 1 }, count: 1, busy: 60 };

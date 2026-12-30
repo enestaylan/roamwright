@@ -870,7 +870,7 @@ scene.add(flocks.group);
 flocks.update(1 / 60, 1); // each frame: its seconds, and how much of a day it is
 ```
 
-**Gives back:** `update` once a frame: its seconds, and `day`, 0 by night to 1.
+**Gives back:** `update` once a frame: its seconds, and `day`, 0 by night to 1. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Rats that pour over the ground like a carpet
 

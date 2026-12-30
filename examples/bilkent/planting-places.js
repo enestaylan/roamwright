@@ -3,6 +3,7 @@
  * in `data/planting.js`; the engine's rule (`plantWays`) sets it out. It asks the ground at every step, which takes a second: `standing.js` has it done by a worker.
  * @module
  */
+import { greenTrees } from './green/planting.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
@@ -81,6 +82,16 @@ const onDry = createOutlineField(DRY_GROUND.map(({ line }) => readMapLine(line))
   dryRows = DRY_GROUND.flatMap(({ rows = [] }) => rows.map(row => ({ ...row, line: readMapLine(row.line), width: 0 })));
 
 export { FORMS };
+
+/**
+ * Trees set elsewhere as the numbers a tree is drawn by.
+ * @param {{ kind: string, x: number, z: number, size: number }[]} trees @param {number} seed
+ * @returns {Float32Array} `x, 0, z`, the size and the kind's share, five numbers a tree.
+ */
+export function treeRows(trees, seed) {
+  const random = mulberry32(seed * 13 + 3);
+  return Float32Array.from(trees.flatMap(({ kind, x, z, size }) => [x, 0, z, size, formOf(kind, random())]));
+}
 
 const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN),
   roads = ROUND_ROADS.filter(road => classOf(road) && isNear(road.line)),
@@ -308,6 +319,10 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
   // The terrace planting has fixed forms, so it spends none of the draws for the woods.
   for (const { name, x, z, size, form } of TERRACE_PLANTS) set(name, x, z, size, form);
   standing.push(...TERRACE_PLANTS);
+  for (const { kind, x, z, size } of greenTrees()) {
+    set(kind, x, z, size, hash(Math.round(x * 10), Math.round(z * 10), 17));
+    standing.push({ x, z, r: 4.5 });
+  }
   const along = plantWays({
     ways: [
       ...[...mainWalk, ...strips].filter(({ trees }) => trees).map(part => ({ ...part, plants: part.trees })),

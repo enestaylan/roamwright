@@ -145,11 +145,12 @@ export function buildStairHead(work, pick) {
   // the rain off its top, and the cable that feeds its lamp
   walls.bar([-half + 0.12, 0.25, deep + 0.05], [-half + 0.12, high - 0.1, deep + 0.05], 0.035);
   walls.use(SURFACE.paint, DARK, 0.2);
-  walls.bar([side, 2.56, deep + 0.012], [half - 0.1, 2.56, deep + 0.012], 0.01);
-  walls.bar([half - 0.1, 0, deep + 0.012], [half - 0.1, 2.56, deep + 0.012], 0.01);
+  const cable = high - 0.14; // enters the lamp below the metal lip of the roof
+  walls.bar([side, cable, deep + 0.012], [half - 0.1, cable, deep + 0.012], 0.01);
+  walls.bar([half - 0.1, 0, deep + 0.012], [half - 0.1, cable, deep + 0.012], 0.01);
   walls.use(SURFACE.metal, STEEL, 0.6);
-  walls.drum([half * 0.4, high, -deep * 0.4], 0.45, [0.11, 0.11], 8, false);
-  walls.drum([half * 0.4, high + 0.45, -deep * 0.4], 0.14, [0.2, 0.05], 8);
+  walls.drum([half * 0.4, high, -deep * 0.4], 0.45, [0.11, 0.11], { sides: 8, capped: false });
+  walls.drum([half * 0.4, high + 0.45, -deep * 0.4], 0.14, [0.2, 0.05], { sides: 8 });
 }
 
 /**
@@ -177,8 +178,8 @@ export function buildLiftHouse(work, pick) {
   edgeRail(walls, half - 0.15, deep - 0.15, high);
   walls.use(SURFACE.metal, STEEL, 0.6);
   for (const u of [-half * 0.5, half * 0.35]) {
-    walls.drum([u, high, 0], 0.5, [0.2, 0.2], 10, false);
-    walls.drum([u, high + 0.5, 0], 0.2, [0.34, 0.08], 10);
+    walls.drum([u, high, 0], 0.5, [0.2, 0.2], { sides: 10, capped: false });
+    walls.drum([u, high + 0.5, 0], 0.2, [0.34, 0.08], { sides: 10 });
   }
   walls.use(SURFACE.metal, STEEL, 0.4);
   walls.slab([-half + 1.62, -half + 1.8], [1.1, 1.5], [deep, deep + 0.12]);

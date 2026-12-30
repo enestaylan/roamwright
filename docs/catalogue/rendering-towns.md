@@ -160,7 +160,7 @@ const uniforms = cityUniforms(),
 view.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. `raised()`: how much of it `all` stands, from 0 to 1, and how much of what is `inSight`, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. `raised()`: how much of it `all` stands, from 0 to 1, and how much of what is `inSight`, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A quarter of a town of today in a world of its own, by one call
 
@@ -412,7 +412,7 @@ scene.add(createWireMesh(panels)); // chain link, galvanised
 scene.add(createWireMesh(cage, { weave: 'square', cell: [0.05, 0.05], colour: 0x3f6b4a, uniforms }));
 ```
 
-**Gives back:** One mesh of them all. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+**Gives back:** One mesh of them all. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
 
 ## Draw what a town's builders order from a worker: trees, pools, lamplight on walls, plants, masonry
 
@@ -627,7 +627,7 @@ buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** The mesh. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** The mesh. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## The houses of a place from its map, stood where the viewer goes
 

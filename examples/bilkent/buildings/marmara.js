@@ -4,24 +4,26 @@
  *
  * @module
  */
+import { cafeTables } from 'roamwright/geometry/rooms/cafe-tables.js';
+
 const TRAVERTINE = 0x958f79,
+  PURPLE = { cloth: 0x4b2a63, figures: [], border: 0.02 },
   WALNUT = 0x80533a,
   BEECH = 0xb98d5e,
   STEEL = 0x8f969a,
   LEAF = { color: 0x7e868a, panes: true },
   GLASS_WALL = { wide: 5, high: 6.6, across: 4, up: [2.4, 2.1, 2.1], frame: STEEL, coat: 0x36464e, doors: [0.125, 0.375, 0.625, 0.875] };
 
+/** The glass door from the lower hall to the terrace, in the plan's frame. */
+export const TERRACE_DOOR = [21.7, -13.9];
+
+const SLOT = { group: 1, width: 0.45, sill: 1.5, head: 3.25, panes: [1, 1] };
+
 const TABLES = { table: { wide: 2.6, deep: 0.9, wood: WALNUT, legs: { shape: 'turned' } }, chair: { wood: BEECH } };
 
-// black and red chairs by turns at long tables, the dark bench along the side of the counters
-const seats = (across, colour) => ({
-  thing: 'table',
-  along: [across, 0.5],
-  rows: [6, 4],
-  askew: 0.6,
-  beside: 5.4,
-  aisle: 1.7,
-  seats: ['paddedChair', { cloth: colour }],
+// The long tables share a setting. The two banks differ in position and upholstery.
+const DINING_ROWS = { rows: [6, 4], askew: 0.6, beside: 5.4, aisle: 1.7 };
+const TABLE_SETTING = {
   sides: 2,
   told: { wide: 2.6 },
   bears: [
@@ -33,7 +35,7 @@ const seats = (across, colour) => ({
     ['usedTray', 0.4, -0.56, { yaw: Math.PI }],
   ],
   laid: 0.32,
-});
+};
 
 // The upper room's ceiling: boards that rise from the counters to the wall of glass, with a row of lights in them that go up through the roof.
 const CEILING = { x: 14.85, z: -18.2, y: 3.35, wide: 56.4, deep: 13.2, slope: 0.045 },
@@ -48,8 +50,8 @@ const UPPER_ROOM = [
   { thing: 'paddedBench', against: 'front', along: 0.35 },
   { thing: 'paddedBench', next: 0.1 },
   { thing: 'paddedBench', next: 0.1 },
-  seats(0.4, 0x8e2222),
-  seats(0.6, 0x24211f),
+  { thing: 'table', along: [0.4, 0.5], ...DINING_ROWS, seats: ['paddedChair', { cloth: 0x8e2222 }], ...TABLE_SETTING },
+  { thing: 'table', along: [0.6, 0.5], ...DINING_ROWS, seats: ['paddedChair', { cloth: 0x24211f }], ...TABLE_SETTING },
   { thing: 'trayTrolley', against: 'front', along: 0.98, off: 0.08 },
   { thing: 'trayTrolley', next: 0.05 },
   { thing: 'sortingBins', against: 'front', along: 0.9, off: 0.05 },
@@ -364,6 +366,7 @@ export default {
             name: 'lowerHall',
             use: 'refectory',
             style: TABLES,
+            doors: [{ at: TERRACE_DOOR, wide: 1.8, high: 2.3, leaves: 2, look: LEAF, name: 'terrace' }],
             columns: { every: [7, 8], wide: 0.45 },
             // where one washes one's hands before the counters, under the mirrors
             things: [
@@ -502,12 +505,24 @@ export default {
   front: {
     wall: { surface: 'travertinePanels', colour: TRAVERTINE, wear: 0.19 },
     thick: 0.5,
-    lean: 0.05,
     windows: { every: 4.5, width: 0.45, group: 3, gap: 0.45, sill: 0.5, head: 3, panes: [1, 2], bar: 0.035, frame: 0x3c3a36 },
-    crown: { kind: 'eave', high: 0.18, out: 0.35, surface: 'metal', colour: 0x8b9094 },
+    crown: { kind: 'none' },
   },
   fronts: [
-    { near: [21.8, -23.75], lean: 0, piers: { every: 6.4, width: 0.16, out: 0.7, surface: 'metal', colour: 0xa8301f, wear: 0.1 } },
+    // slots as they are strewn over the west wall: upright ones under the eave, by ones, twos and threes, and panes as tall as doors between narrower ones below
+    { near: [-0.4, -24], storeys: [2], windows: { at: [9.4, 10.5, 11.6, 14, 16.9, 18, 21, 23.2, 24.4, 25.6, 28.2, 31.3, 32.4, 36.2, 37.3, 39.1, 40.9, 42], ...SLOT } }, // prettier-ignore
+    {
+      near: [-0.4, -24],
+      storeys: [1],
+      windows: {
+        ...{ at: [{ at: 10, width: 0.5 }, 12, { at: 14.4, width: 0.5 }, 16.4, { at: 18.6, width: 0.5 }, 20.5, { at: 23, width: 0.5 }, 25, { at: 27.4, width: 0.5 }, { at: 29, width: 1.9 }, { at: 31, width: 0.5 }, { at: 32.2, width: 1.15 }], group: 1 }, // prettier-ignore
+        ...{ width: 1.5, sill: 0.03, head: 3.2, panes: [2, 2] },
+      },
+    },
+    { near: [6.7, 9], storeys: [2], windows: { at: [1.3, { at: 3.6, width: 0.45, sill: 0.2, head: 3.25 }, 9.4, 10.6], ...SLOT } },
+    { near: [6.7, 9], storeys: [1], windows: { at: [{ at: 2.3, width: 0.6, sill: 0.4, head: 2.7 }], group: 1 } },
+    { near: [16.5, 14], windows: null }, // the south end is bare
+    { near: [21.8, -23.75], piers: { every: 6.4, width: 0.16, out: 0.7, surface: 'metal', colour: 0xa8301f, wear: 0.1 } },
     {
       near: [21.8, -23.75],
       storeys: [1, 2],
@@ -515,7 +530,21 @@ export default {
     },
     { near: [21.8, -23.75], storeys: [0], windows: { every: 3.2, width: 1.6, sill: 1.6, head: 2.6 } },
   ],
-  roof: { kind: 'flat', surface: 'stone', colour: 0x7a6552 },
+  // pale sheet in one low fold, its eave far out over the walk in the west; its openings are over the lights of the upper room
+  roof: {
+    ...{ kind: 'folded', ridge: [[10.4, -61], [10.4, 15]], slope: 0.055, thick: 0.34 }, // prettier-ignore
+    eave: [0.9, 1.5, 1.5, 2.1, 1.4, 0.9, 1.2], // from the north end round by the west; its corner stands far out over the main door
+    wall: { surface: 'stone', colour: TRAVERTINE },
+    openings: LIGHTS.at.map(z => [LIGHTS.x, z, LIGHTS.wide + 0.6, LIGHTS.long + 0.6]),
+    dormers: [[7.8, -44.9], [7.2, -35.1], [7.3, -2.8], [15.8, 11]].map(at => ({ at, wide: 4.2, deep: 1.9, high: 1.05, turn: 0.12 })), // prettier-ignore
+    // two by two over the kitchen's shafts, and the stack of the stoves
+    boxes: [
+      ...[-36.5, -33.6, -26.6, -10.8, -8, -3.7, -0.8].flatMap(z =>
+        [13.8, 15.4].map(x => ({ at: [x, z], wide: 1.25, deep: 0.75, high: 0.36 })),
+      ),
+      { at: [9.6, -16.4], wide: 2.2, deep: 1.5, high: 1.7 },
+    ],
+  },
 };
 
 // troughs of the same stone as the walls on either side of its two gates, each with a clipped spiral
@@ -531,12 +560,120 @@ const troughs = {
   ],
 };
 
+// the bank's machine in the west wall, between two groups of windows
+const cashpoint = { thing: 'cashMachine', sign: 'ATM', band: 0x1f4e8c, y: -0.12, places: [[-1.2, -11.82, -Math.PI / 2 - 0.066]] };
+
+// The terrace over the valley, a storey above the land: slate, a rail of glass, cream parasols in a row at its edge, tables of cane chairs, two flat white roofs along the wall.
+const TERRACE = [[21.47, 5.3], [28.7, 5.3], [28.7, -25.6], [26.2, -25.6], [26.2, -39.8], [21.9, -39.8]]; // prettier-ignore
+const PARASOLS = [-22.7, -19.1, -15.8, -12.3, -9, -5.2, -1.6, 2].map((z, i) => [28.05, z, -(Math.PI / 4 + 0.05 * Math.sin(i * 7))]);
+const DARK = { surface: 'metal', colour: 0x474c50 };
+
+// The first two roofs cover the tables, the third the delivery door on the lower level.
+const ROOF_SPANS = [
+  [-14, 0.6],
+  [-39.6, -24.8],
+  [-56.6, -44.6],
+];
+const WHITE_ROOF = { under: 3.35, thick: 0.2, surface: 'paint', colour: 0xdedcd4, wear: 0.4 };
+const POSTS = { size: [0.12, 0.12], surface: 'metal', colour: 0x3a3d3f };
+const SHELTERS = ROOF_SPANS.map(([from, to]) => ({
+  outline: [[22.1, from], [22.1, to], [25.5, to], [25.5, from]], // prettier-ignore
+  ...WHITE_ROOF,
+  piers: { places: [0.03, 0.35, 0.67, 0.97].map(share => [25.4, from + (to - from) * share]), ...POSTS },
+}));
+
+const TABLES_THERE = [
+  // The poles stand outboard of the chairs, clear of their backs.
+  ...PARASOLS.map(([x, z]) => [x - 1.38, z]),
+  ...[-11.6, -8.6, -5.6, -2.6, -28.4, -31.6, -34.8].map(z => [23.55, z]),
+];
+const TERRACE_FINISHES = {
+  table: { deep: 0.85, wood: 0x6b665f },
+  wovenChair: { cane: 0x2a2725, metal: 0x232323 },
+};
+const TERRACE_TABLES = {
+  places: TABLES_THERE,
+  table: 'table',
+  chair: 'wovenChair',
+  off: 0.42,
+  wide: 0.85,
+  seed: 11,
+  bears: [['tableStand', 0.8], ['teaGlass', 0.9], ['paperCup', 0.4], ['mealTray', 0.3], ['waterBottle', 0.3]], // prettier-ignore
+};
+const onTerrace = cafeTables(TERRACE_TABLES).map(row => ({ ...row, ...TERRACE_FINISHES[row.thing] }));
+const chairs = onTerrace.find(({ thing }) => thing === TERRACE_TABLES.chair).places;
+
+/** The chairs of each table there, `[x, z, yaw]`. */
+export const TERRACE_CHAIRS = TABLES_THERE.map(([x, z]) => chairs.filter(([u, w]) => Math.hypot(u - x, w - z) < 1.2));
+
 /** What stands before its doors, for the land and the place; the plan has nothing of it. */
 export const around = {
-  things: [troughs],
+  things: [
+    ...[troughs, cashpoint, ...onTerrace],
+    { thing: 'planter', box: { wide: 2.1, deep: 0.8, high: 0.5, rim: 0.05, color: 0x8f8d88 }, plant: { high: 1.1, wide: 0.9 }, places: [-23.4, -20.9, -18.4].map(z => [22.7, z, Math.PI / 2]) }, // prettier-ignore
+    // purple banners on the upper wall, and two flags on bowed rods by the doors
+    { thing: 'wallBanner', y: 5.1, wide: 0.9, long: 2.8, cloth: PURPLE, places: [[-1.45, -8.4, -Math.PI / 2 - 0.066]] },
+    { thing: 'wallBanner', y: 3.1, wide: 0.55, long: 1.8, cloth: PURPLE, places: [-16.1, -20.5, -24.8, -29.3].map(z => [(z + 2.85) * -0.0662 - 1.86, z, -Math.PI / 2 - 0.066]) }, // prettier-ignore
+    { thing: 'featherFlag', flag: { cloth: 0x4b2a63 }, y: -0.7, places: [[-3.6, -50.6, 1.9]] },
+    { thing: 'featherFlag', flag: { cloth: 0x4b2a63 }, places: [[-3.4, 1.6, 2.4]] },
+    // bags put down beside the tables, out of the aisle
+    {
+      thing: 'dayPack',
+      color: 0x30425a,
+      places: [
+        [27.5, -18.1, 0.65],
+        [22.55, -7.6, -1.25],
+      ],
+    },
+    { thing: 'clothBag', places: [[27.7, -6.2, -0.32]] },
+    // what the cats are fed from, behind the trough
+    {
+      thing: 'bowl',
+      wide: 0.19,
+      high: 0.06,
+      color: 0x9da3a6,
+      places: [
+        [0.95, 7.1, 0],
+        [1.2, 7.35, 1],
+      ],
+    },
+    // lamps on the wall under the white roofs, at the glass doors and over the yard
+    { thing: 'wallGlobe', y: 2.55, places: [-15.6, -12.2, -6, -0.6, -27.6, -36].map(z => [21.53 - z * 0.0095, z, Math.PI / 2]) },
+    { thing: 'wallGlobe', y: 2.9, places: [[-1.77, -3.5, -Math.PI / 2 - 0.066], [2.22, 3.41, -0.89], [0.59, -39.1, -Math.PI / 2 - 0.066], [1.12, -47.3, -Math.PI / 2 - 0.066]] }, // prettier-ignore
+    { thing: 'wallGlobe', y: -1, places: [[22.01, -50, Math.PI / 2]] },
+    // the yard before the delivery door
+    { thing: 'wheeledBin', y: -3.6, places: [-55.6, -54.8, -54].map((z, i) => [22.75, z, Math.PI / 2 + 0.1 * (i - 1)]) },
+    { thing: 'palletPile', y: -3.6, places: [[23.2, -48.2, 0.08], [24.7, -48.4, -0.12]] }, // prettier-ignore
+    { thing: 'crate', y: -3.6, places: [[22.8, -46.6, 0.3], [23.5, -46.4, 1.2]] }, // prettier-ignore
+  ],
+  decks: [{ outline: TERRACE, y: 0, thick: 0.35, surface: 'flags', colour: 0x5a5e60, wear: 0.45, rail: { glass: true, colour: 0x9aa0a2, hand: 0x8f8b84 }, open: [[21.7, -17]] }], // prettier-ignore
+  porches: [
+    SHELTERS[0],
+    // the column under the corner of the eave
+    { outline: [[0.38, 3.36], [0.38, 3.84], [0.86, 3.84], [0.86, 3.36]], under: 7.74, thick: 0.1, ...DARK, piers: { places: [[0.62, 3.6]], size: [0.34, 0.34], round: true, ...DARK } }, // prettier-ignore
+    SHELTERS[1],
+    { ...SHELTERS[2], y: -3.6, under: 3.1 },
+    // what carries the terrace
+    {
+      outline: TERRACE.map(([x, z]) => [x > 24 ? x - 0.4 : x + 0.35, z + (z > 0 ? -0.4 : 0.4)]),
+      ...{ y: -6.2, under: 5.55, thick: 0.3, colour: 0xa29d92 },
+      piers: { places: [4.4, -1.6, -7.6, -13.6, -19.6, -24.8].map(z => [28, z]).concat([[25.4, -32], [25.4, -38.8]]), size: [0.4, 0.4] }, // prettier-ignore
+    },
+  ],
+  parasols: [{ places: PARASOLS, y: 0, reach: 2.1, sides: 4, height: 2.35, rise: 0.5, hem: 0.2, colours: [0xe6dfca], hemColour: 0xe2dac4, pole: 'metal' }], // prettier-ignore
+  services: { pipes: 11, boxes: 0, units: 0, hoods: 0, lights: 0, stairs: 0, seed: 59, colour: 0x4a5054 },
   // the last one climbs the bank from the slate to the campus's footpath
   flights: [
-    { from: [-5.8, -42.75], to: [0.4, -43.15], y0: -0.96, y1: 0, width: 7, steps: 6, colour: 0x4a4b4d },
+    {
+      from: [-1.7, -43],
+      to: [0.3, -43.13],
+      y0: -0.8,
+      y1: 0,
+      width: 7,
+      steps: 5,
+      colour: 0x4a4b4d,
+      rail: { at: [0, 1], high: 0.9, bars: 1, surface: 'metal', colour: 0x55595c },
+    },
     {
       from: [-6.45, 1],
       to: [-11.4, 1],
@@ -575,7 +712,9 @@ export const around = {
       [1, -46.7],
       [1.15, -49.2],
     ],
-  ].map(outline => ({ outline, y: 0, surface: 'flags', colour: 0x4b5056, edge: { width: 0.18, surface: 'granite', colour: 0x8d877d } })),
+  ]
+    .map(outline => ({ outline, y: 0, surface: 'flags', colour: 0x4b5056, edge: { width: 0.18, surface: 'granite', colour: 0x8d877d } }))
+    .concat({ outline: [[22.2, -57], [22.1, -40.6], [30, -40.6], [30, -57]], y: -3.6, surface: 'concrete', colour: 0x9d988c }), // prettier-ignore
 };
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
@@ -676,9 +815,12 @@ export const life = [
 /** Drawn after the map and pictures of the place, each with its year where one is told. */
 export const known = [
   'outline (map)',
-  'two storeys, 8 m, honey travertine in courses, thin zinc eave, slots in groups, brown flat roof (street view 2014)',
-  'two glass walls 5 x 7 m on the west with four double steel leaves each: the south one level on dark slate, the north one up six dark steps that narrow',
+  'two storeys, 8 m, honey travertine in courses, slots in groups, drainpipes (street view 2014)',
+  'pale sheet roof in one low fold with seven roof lights and four dormers, eave 1.5 m out over grey boards (satellite 2026, photograph 2022)',
+  'two glass walls 5 x 7 m on the west with four double steel leaves each: the south one level on dark slate, the north one up five dark steps that narrow',
   'the dark blue round column',
+  'a terrace over the valley, 7 x 31 m, slate, rail of glass, cream parasols of 3 m, dark cane chairs, two flat white roofs along the wall (satellite 2026, photograph 2021)',
+  'a cash machine in the west wall (street view 2014)',
   'upper room 50 x 14 m along the east: boards with roof lights, ring lamps of shavings 1.6 m, striped grey stone, long tables with turned legs, black and red chairs, dark bench, glass wall with red braces, servery on the west behind a low wall, stair well at the window',
 ];
 /** Nobody could look these up: mend them here when somebody has been there. */
@@ -689,9 +831,9 @@ export const guessed = [
   'the service stair',
   'the scullery beside the kitchen',
   'the steps from the slate up to the footpath',
+  'what carries the terrace, the yard before the delivery door',
   'the room apart at the north end',
   'red braces drawn as upright piers',
-  'how far the walls lean outward: 0.05 radians, 0.4 m at the top',
   'the basins and boards in the lower hall',
   'the hours of its meals',
 ];

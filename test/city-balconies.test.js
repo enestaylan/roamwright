@@ -10,7 +10,7 @@ const workOf = (balconies, { level = 0, seed = 3 } = {}) => {
   const style = { ...CITY_STYLES.apartment, balconies },
     hash = createHash(seed);
   return {
-    ...{ walls: new CityFaces(), glass: new CityFaces(), style, level },
+    ...{ walls: new CityFaces(), glass: new CityFaces({ panes: true }), style, level },
     dress: dressHouse(style, 110, mulberry32(seed)),
     chance: (storey, bay, salt) => hash(storey * 31 + salt, bay),
   };

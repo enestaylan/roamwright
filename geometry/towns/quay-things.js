@@ -181,20 +181,22 @@ export function nets(faces, { pick, long = 2.4, deep = long * 0.62, high = 0.55 
   faces.use(SURFACE.paint, FLOAT[Math.floor(chance(4) * FLOAT.length)], 0.5);
   for (let i = 0; i < Math.round(long * 7); i++) {
     const [u, v, out] = at((i * 1.7 + chance(i, 5)) % rounds, 0.6 + ((i * 0.83) % (rings - 1)));
-    faces.drum([u, v - 0.02, out], 0.045, [0.036, 0.026], 9);
+    faces.drum([u, v - 0.02, out], 0.045, [0.036, 0.026], { sides: 9 });
   }
 }
 
 /**
- * Rope or cable in a coil.
+ * Rope or cable in a coil, or a gardener's hose.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces Its frame set. @param {object} row
  * @param {number} row.pick 0 to 1. @param {number} [row.radius=0.34] Metres. @param {number} [row.turns=4] One over another. @param {number} [row.thick=0.036] Metres.
  * @param {number} [row.colour] sRGB; hemp's unless given.
+ * @param {number} [row.colour] sRGB, of a hose; rope unless told.
  */
 export function coil(faces, { pick, radius = 0.34, turns = 4, thick = 0.036, colour }) {
   const chance = chanceOf(pick);
-  faces.use(SURFACE.cloth, colour === undefined ? ROPE : C(colour), 0.7);
+  if (colour === undefined) faces.use(SURFACE.cloth, colour === undefined ? ROPE : C(colour), 0.7);
+  else faces.use(SURFACE.paint, C(colour), 0.4);
   for (let k = 0; k < turns; k++) {
     const [r, u, out] = [radius * (1 - 0.05 * k + 0.06 * (chance(k, 1) - 0.5)), (chance(k, 2) - 0.5) * 0.04, (chance(k, 3) - 0.5) * 0.04],
       sides = 14,
@@ -224,7 +226,7 @@ export function drums(faces, { pick, count = 3, high = 0.88, wide = 0.29 }) {
     faces.turned([foot[0], high - 0.022, foot[2]], [[wide - 0.012, 0.022], [wide - 0.012, 0]], { sides: 20 }); // prettier-ignore
     faces.turned([foot[0], high - 0.022, foot[2]], [[wide - 0.012, 0], [0.001, 0]], { sides: 20 }); // prettier-ignore
     faces.use(SURFACE.metal, BUNG, 0.4);
-    faces.drum([foot[0] + wide * 0.6, high - 0.022, foot[2]], 0.02, [0.032, 0.032], 8);
+    faces.drum([foot[0] + wide * 0.6, high - 0.022, foot[2]], 0.02, [0.032, 0.032], { sides: 8 });
   }
 }
 

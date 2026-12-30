@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { beamsAlong, buildBeam } from '../geometry/ground/area-edges.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { softCorners } from '../math/plane/soft-corners.js';
@@ -76,7 +76,7 @@ test('a sunken road rounds the kerb towards the tyres and meets the high walk wi
   for (const { faces } of ground.tiles()) {
     const { position, normal, kind } = faces.parts();
     for (let at = 0; at < position.length / 3; at++) {
-      if (kind[4 * at] !== SURFACE.granite) continue;
+      if (kind[4 * at] % SURFACES !== SURFACE.granite) continue;
       const z = position[at * 3 + 2],
         y = position[at * 3 + 1];
       if (Math.abs(z) === 3 && y === 0) backs.add(Math.sign(z));
@@ -147,7 +147,7 @@ test('only the stretch of a road kerb by a paved strip takes its colour and roun
     for (let i = 0; i < position.length / 3; i++) {
       const x = position[3 * i],
         z = position[3 * i + 2];
-      if (kind[4 * i] !== SURFACE.granite || z < 2.79 || Math.abs(x) < 0.1 || Math.abs(x) > 5.9) continue;
+      if (kind[4 * i] % SURFACES !== SURFACE.granite || z < 2.79 || Math.abs(x) < 0.1 || Math.abs(x) > 5.9) continue;
       const isRed = paint[4 * i] > paint[4 * i + 1];
       assert.equal(isRed, x < 0);
       const bevel = normal[4 * i + 1] > 0 && normal[4 * i + 1] < 127;
