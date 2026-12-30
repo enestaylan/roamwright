@@ -13,6 +13,8 @@ import { BOWL_FLOWERS } from './data/planting.js';
 import { LEVELS } from './levels.js';
 import { BOOMS } from './roads.js';
 import { BOWL, STATUE } from './square.js';
+import { tendLibraryBed } from './center/library-bed.js';
+import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
 import { buildStops } from './stops.js';
 
 const TRAVERTINE = 0xcdbfa4,
@@ -62,6 +64,8 @@ const STANDING = [
   { kind: 'bollard', at: '-46,12.6 -43,12.5 -18,12.2 -15,12.2' },
   { kind: 'hydrant', at: '-52.2,49.4' },
   { kind: 'cabinet', to: [-30, 30], at: '-8.8,47.6' },
+  // Beside the uphill bus shelter, facing the two lanes below the Engineering crossing.
+  { kind: 'crossingSign', at: '2.4,-230.8', to: [-6,-224], wide: 0.66, foot: 1.74, plate: 0x253fff, solid: [0.05,0.05,2.4] },
 ]; // prettier-ignore
 
 /** Single maples round the pool, `x,z`, whose leaves are dark red; flowers stand at their feet. */
@@ -98,7 +102,7 @@ export const BENCHES = readMapLine(POINTS.benches).map(([x, z]) => {
 });
 
 // how far from the middle of a thing people keep, metres
-const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9 }; // prettier-ignore
+const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9, crossingSign: 0.45 }; // prettier-ignore
 /** What stands on the paving that people walk round: `r` metres about each. */
 export const ROUNDED = [
   ...STANDING.flatMap(({ kind, at }) => readMapLine(at).map(([x, z]) => ({ x, z, r: KEPT_FROM[kind] }))),
@@ -109,11 +113,23 @@ export const ROUNDED = [
  * Builds all that stands.
  * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces
  * @param {(x: number, z: number) => number} groundAt
- * @returns {{ lamps: object[], solids: object[] }} `lamps` as `lightStreets` takes them, `solids` as `addHouses` does.
+ * @param {(x: number, z: number) => number} [bareAt=groundAt] The same without the rims of the paving, for what stands clear of them: far sooner told.
+ * @returns {{ lamps: object[], junctions: object[], solids: object[] }} `lamps` as `lightStreets` takes them, `solids` as `addHouses` does.
  */
-export function buildThings(faces, groundAt) {
-  const lamps = [],
+export function buildThings(faces, groundAt, bareAt = groundAt) {
+  const lamps = avenueLamps(bareAt),
+    junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
+  solids.push(...tendLibraryBed(faces, groundAt));
+  for (const post of [...lamps, ...junctions, gateWarning(groundAt)]) {
+    buildFitting(faces, post);
+    const { x, y, z, up } = post;
+    solids.push({
+      points: roundOutline(x, z, post.twin ? 0.11 : post.kind === 'lightMast' ? 0.25 : 0.06),
+      y0: y - 0.2,
+      y1: y + (up ?? 2.4),
+    });
+  }
   let count = 0;
   const pickOf = () => (++count * 0.618) % 1;
   for (const { kind, at, to, solid, ...words } of STANDING)
@@ -128,7 +144,7 @@ export function buildThings(faces, groundAt) {
   for (const boom of BOOMS) buildFitting(faces, { ...boom, kind: 'boom', y: groundAt(boom.x, boom.z), pick: pickOf() });
   for (const { x, z, looks } of BENCHES)
     buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
-  return { lamps, solids };
+  return { lamps, junctions, solids };
 }
 
 const patch = (x, z, wide, deep, colour, y, surface = 'setts') => ({

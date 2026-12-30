@@ -165,6 +165,37 @@ export function createCentripetalProfile(stations, axes = 2) {
 export { spacedCurve };
 
 /**
+ * A line drawn from point to point, as a map has it, bent into a curve through the same points: a road on which no wheel meets a corner. Every point stays, so what
+ * joined the line still does, and a straight stretch gets none in between.
+ *
+ * ```js
+ * curvedLine([[0, 0], [30, 0], [52, 21]]).length; // 19: both stretches bend, in small steps
+ * curvedLine([[0, 0], [30, 0], [60, 0]]).length; // 3
+ * ```
+ *
+ * @param {number[][]} line Its points, `[x, z]`.
+ * @param {object} [options]
+ * @param {number} [options.bend=0.09] Radians between two pieces of the curve, about.
+ * @param {number} [options.least=1] Metres: no piece is shorter, however sharp the bend.
+ * @returns {number[][]} The points, with those of the curve between them.
+ */
+export function curvedLine(line, { bend = 0.09, least = 1 } = {}) {
+  const last = line.length - 1,
+    turns = line.map(([x, z], i) => {
+      if (!i || i === last) return 0;
+      const [ax, az, bx, bz] = [x - line[i - 1][0], z - line[i - 1][1], line[i + 1][0] - x, line[i + 1][1] - z];
+      return Math.abs(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
+    });
+  return line.flatMap((point, i) => {
+    if (i === last) return [point];
+    // each end of a span takes about half of the turn at its point
+    const long = Math.hypot(line[i + 1][0] - point[0], line[i + 1][1] - point[1]),
+      pieces = Math.max(1, Math.min(Math.ceil((turns[i] + turns[i + 1] - 0.02) / bend), Math.floor(long / least)));
+    return [point, ...Array.from({ length: pieces - 1 }, (_, k) => curvePoint(line, (i + (k + 1) / pieces) / last))];
+  });
+}
+
+/**
  * An outline drawn with few points, as a map has it, with its bends made round: a smooth curve runs through the points between two corners, and a corner
  * stays as sharp as it is. The edge of a pool, a terrace or a flower bed that was told by a point every few metres.
  *

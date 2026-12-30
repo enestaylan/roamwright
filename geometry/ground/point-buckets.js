@@ -5,6 +5,8 @@
  * const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
  *   near = new PointBuckets(trees, 4, tree => tree.r); // cells of four metres
  * near.some(2, 1, 1, () => true); // whether one stands within a metre
+ * const built = insideFootprints([[[0, 0], [3, 0], [1, 3]]]);
+ * built(1, 1); // inside a house
  * ```
  *
  * @level matter
@@ -13,6 +15,7 @@
  */
 
 import { cellKey } from '../../math/plane/cell-key.js';
+import { insidePolygon, polygonCentre } from '../../math/plane/polygon.js';
 
 /** Index points of an append-only list. Filed x, z and radius are immutable. */
 export class PointBuckets {
@@ -77,4 +80,24 @@ export class PointBuckets {
   some(x, z, reach, test, widen = false) {
     return this.find(x, z, reach, test, widen) !== undefined;
   }
+}
+
+/**
+ * Test the union of many footprints, including those that overlap. A footprint can cover a whole cell with no corner in it.
+ *
+ * @param {number[][][]} outlines Each a list of `[x, z]` points in metres.
+ * @param {number} [cell=32] Metres to a side of a cell.
+ * @returns {(x:number, z:number) => boolean} Whether the place lies inside any outline.
+ */
+export function insideFootprints(outlines, cell = 32) {
+  const houses = outlines
+      .filter(points => points.length)
+      .map(points => {
+        const [x, z] = polygonCentre(points),
+          radius = points.reduce((r, [u, v]) => Math.max(r, (u - x) ** 2 + (v - z) ** 2), 0);
+        return { x, z, points, radius: Math.sqrt(radius) };
+      }),
+    near = new PointBuckets(houses, cell, house => house.radius);
+  return (x, z) =>
+    near.some(x, z, 0, house => (x - house.x) ** 2 + (z - house.z) ** 2 <= house.radius ** 2 && insidePolygon(house.points, x, z), true);
 }
