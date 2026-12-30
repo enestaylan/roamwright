@@ -50,6 +50,7 @@ const FOOT = 0.4, // metres below its foot or the lowest adjoining ground
  * @property {{ at?: number[], high?: number, every?: number, thick?: number, bars?: number, surface?: string, colour?: number }} [rail] Handrails, `at` shares of the width
  *   from the left (`[0, 1]`: one at each side), `high` over the steps, a post every so many metres, and so many bars under the hand's.
  * @property {number} [thick] How thick the stuff under its steps is, metres, for a flight one may stand under; down to the ground unless given.
+ * @property {number} [treadColour] sRGB of the capping slabs and their rounded noses, otherwise the same as the risers.
  * @property {string} [surface='granite'] A name of `SURFACE`. @property {number} [colour] sRGB. @property {number} [wear=0.5]
  */
 
@@ -94,6 +95,7 @@ export function layFlight(flight) {
       returns = false,
       surface = 'granite',
       colour = 0x9b978f,
+      treadColour = colour,
       wear = 0.5,
       cheeks = null,
       rail = null,
@@ -217,26 +219,31 @@ export function layFlight(flight) {
       const base = bottom - FOOT;
       // seen by who stands before it: along it to the right of who climbs, out of it towards them
       faces.place({ x: from[0], y: 0, z: from[1], ax: nx, az: nz, nx: -ux, nz: -uz }, OPEN_SKY);
-      const stuff = () => faces.use(SURFACE[surface], paint(faces, colour), wear, Math.round(Math.abs(from[0] * 7 + from[1] * 13)) & 255);
-      stuff();
+      const stone = paint(faces, colour),
+        cap = treadColour === colour ? stone : paint(faces, treadColour);
+      faces.use(SURFACE[surface], stone, wear, Math.round(Math.abs(from[0] * 7 + from[1] * 13)) & 255);
       if (returns) {
         // Each stone extends back to the wall. The nose turns the corner with no diagonal seam.
         for (let i = 0; i < steps; i++) {
           const y = foot + riser * (i + 1),
             half = halfStep(i),
             face = -begins[i];
+          faces.colour = stone;
           faces.shade = 0.8;
           faces.slab([-half, half], [i ? y - riser : base, y - SLAB], [-run, face], SIDE.front + SIDE.left + SIDE.right);
           faces.shade = 1;
+          faces.colour = cap;
           faces.slab([-half - NOSE, half + NOSE], [y - SLAB, y], [-run, face + NOSE], SIDE.top + SIDE.front + SIDE.left + SIDE.right);
         }
       } else {
         for (let i = 0; i < steps; i++) {
           const y = foot + riser * (i + 1),
             [near, far] = [halfAt(begins[i]), halfAt(begins[i + 1])];
+          faces.colour = stone;
           faces.shade = 0.8;
           faces.panel(-near, i || thick !== null ? y - riser : base, near, y - SLAB, -begins[i]);
           faces.shade = 1;
+          faces.colour = cap;
           if (ends[0] === ends[1])
             faces.slab(
               [-near, near],
@@ -255,6 +262,7 @@ export function layFlight(flight) {
             }
           }
         }
+        faces.colour = stone;
         // its sides, where no wall hides them: up to every tread
         const under = i => (thick === null ? base : Math.max(foot, foot + riser * i - thick)); // its underside where the tread `i` begins
         for (const side of [-1, 1].filter(each => !sides.includes(each)))
