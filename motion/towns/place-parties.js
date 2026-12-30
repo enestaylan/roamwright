@@ -12,6 +12,7 @@
 import { drawnOf, mulberry32 } from '../../math/numbers/random.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { footWay } from './pavement-ways.js';
+import { KEPT } from './place-settling.js';
 import { createGaze } from './street-gaze.js';
 
 const WAYS = 97, // the numbers a way of sitting is drawn by (motion/people/rest-ways.js)
@@ -58,6 +59,11 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
       let left = chance;
       return Object.entries(manners.carries).find(([, share]) => (left -= share) < 0)?.[0] ?? '';
     };
+  // Of friends only the first has the trolley or the basket.
+  const takenBy = ({ members }) => {
+    const takes = carriedBy(random());
+    return KEPT.has(takes) && members.some(member => KEPT.has(member.takes)) ? '' : takes;
+  };
   // (one of those that are there who is dressed for what they come for; what they wear is not changed any more)
   const free = [...figures],
     made = [],
@@ -87,7 +93,7 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
     made.push(Object.assign(figure, row));
     party.members.push({
       ...{ n, way: footWay(), gone: 0, slowed: 1, dodge: 0, habit: isPhoning ? 'phone' : 'walk' },
-      ...{ setsDown: random() < manners.bags, carries: isPhoning ? '' : carriedBy(random()), spot: null, from: null, settled: 0, task: '', until: 0, party },
+      ...{ setsDown: random() < manners.bags, takes: isPhoning ? '' : takenBy(party), carries: '', spot: null, from: null, settled: 0, task: '', until: 0, party },
     }); // prettier-ignore
   }
   for (let left = total; left > 0; ) {

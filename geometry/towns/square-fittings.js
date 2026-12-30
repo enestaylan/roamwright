@@ -135,6 +135,36 @@ export const SQUARE_FITTINGS = Object.freeze({
     faces.use(SURFACE.paint, C(bagColour), 0.1);
     faces.turned([0, 0.42, 0.2], [[0.198, 0.5], [0.2, 0.565], [0.186, 0.585], [0.165, 0.55], [0.13, 0.34], [0, 0.3]], { sides: 14 }); // prettier-ignore
   },
+  /** A crown of `heads` floodlights on a tapering mast, `up` metres high. `reach` to the centre of each fitting, `wide` across it. */
+  lightMast(faces, { up = 18, heads = 6, reach = 0.86, wide = 0.48, coat = IRON, lean = -0.62 }) {
+    const { frame, view } = faces,
+      steel = C(coat);
+    faces.use(SURFACE.metal, steel, 0.36);
+    faces.turned(
+      [0, -0.1, 0],
+      [
+        [0.34, 0],
+        [0.34, 0.19],
+        [0.23, 0.22],
+        [0.105, up],
+        [0.14, up],
+        [0.14, up + 0.24],
+        [0, up + 0.26],
+      ],
+    );
+    for (let i = 0; i < heads; i++) {
+      const angle = Math.atan2(frame.az, frame.ax) + (Math.PI * 2 * i) / heads,
+        ax = Math.cos(angle),
+        az = Math.sin(angle),
+        nx = -az,
+        nz = ax;
+      faces.place({ ...frame, ax, az, nx, nz }, view).use(SURFACE.metal, steel, 0.3);
+      faces.bar([0, up, 0], [0, up, reach + 0.08], 0.045);
+      faces.place({ x: frame.x + reach * nx, y: frame.y + up + 0.045, z: frame.z + reach * nz, ax, az, nx, nz }, view);
+      SQUARE_FITTINGS.floodlight(faces, { wide, lean });
+    }
+    faces.place(frame, view);
+  },
   /** A lamp on the ground whose face leans back, to light what stands before it: it looks out of its frame. */
   floodlight(faces, { wide = 0.34, lean = 0.55 }) {
     faces.use(SURFACE.metal, C(IRON), 0.5);

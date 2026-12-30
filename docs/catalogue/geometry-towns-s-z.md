@@ -559,13 +559,23 @@ for (let z = 0; z < 12; z += 4) buildTimberBay(kit, { z0: z, z1: z + 4, width: 6
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { buildStop } from 'roamwright/geometry/towns/street-stop.js';
+import { buildStop, stopPaving, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
 
 const faces = new CityFaces();
 faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
 buildStop(faces); // of glass and steel, with a poster at its end
 buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint: [0.02, 0.09, 0.05] }); // of timber, in a village
-buildStop(faces, { long: 0 }); // a post with a plate
+const form = { roof: 'arched', ribs: 3, frosted: [0.42, 0.41, 0.36], fascia: 0.36, poster: false };
+const frame = { x: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 };
+const areas = stopPaving(frame, form, (x, z) => x * 0.05, { sides: 1, rear: 1.2 }); // for layGround
+const [pad] = areas;
+faces.place({ ...frame, y: pad.y });
+buildStop(faces, form);
+const solids = stopSolids({ ...frame, y: pad.y }, form);
+// On a steep street, grade the ends under a longer roof. Lay these areas before using the resulting ground height for the posts.
+const long = { ...form, long: 8 };
+const hillside = stopPaving(frame, long, (x, z) => x * 0.07, { ends: [-2, -2], sides: 2, approach: 2, rear: 2 });
+buildStop(faces, { long: 0, postHeight: 2.6, plateSize: [0.3, 0.4] }); // a post with a plate
 ```
 
 **Shown by:** [bilkent/stops.js](../../examples/bilkent/stops.js).
@@ -698,10 +708,13 @@ glow.build(walls, glass);
 `buildFitting` of `geometry/towns/street-fittings.js` ([Groups and places](place.md)). What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards, hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. `says what stands where, {@link buildFitting` makes it of faces. Worker-safe.
 
 ```js
-import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { CityFaces, OPEN_SKY } from 'roamwright/geometry/builder/city-surface.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 
 const faces = new CityFaces();
+buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, coat: 0xc3c4c6, view: OPEN_SKY, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
+buildFitting(faces, { kind: 'lightMast', heads: 6, up: 18, x: 15, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
+buildFitting(faces, { kind: 'islandSign', fork: true, x: 18, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
 buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
@@ -1414,6 +1427,22 @@ buildHouse({ footprint, height: 230, age: 95, seed: 3, style: spire });
 **Gives back:** One of the rows; the nearest where none fits. **Shown by:** [times-square/horizon.js](../../examples/times-square/horizon.js), [times-square/towers.js](../../examples/times-square/towers.js).
 
 **In `TOWER_STYLES`:** `loft`, `tenement`, `cake`, `spire`, `slab`, `fins`, `bands`, `flats`, `granite`, `crystal`, `needle`.
+
+## Tree stakes and drip irrigation in a garden or along a street
+
+`stakeTree` of `geometry/towns/tree-care.js` ([Parts](part.md)). Stakes tied round a young tree and drip lines across a planting bed. Each stands on the finished ground, even on a slope. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { stakeTree, dripLines } from 'roamwright/geometry/towns/tree-care.js';
+
+const faces = new CityFaces(), ground = (x, z) => x * 0.04;
+const solid = stakeTree(faces, ground, { x: 1, z: 2 }); // three stays
+stakeTree(faces, ground, { x: 3, z: 2, count: 2, spread: 0.26, high: 0.8 });
+dripLines(faces, ground, { from: [[0, 1], [0, 3]], to: [[4, 1.5], [4, 2.5]] });
+```
+
+**Gives back:** Solid for the stays, for `addHouses`. **Shown by:** [bilkent/center/library-bed.js](../../examples/bilkent/center/library-bed.js).
 
 ## Trodden ground about a town that ends in tongues and not in a square
 

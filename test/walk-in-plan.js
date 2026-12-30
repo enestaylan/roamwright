@@ -218,6 +218,42 @@ export const ROUND_GATE_HOUSE = {
   bridges: [{ from: [12.8, 0], to: [12.8, -10], y: 3.6, wide: 2.4, high: 2.8, glazed: true }],
 };
 
+/** The fifth: a shop's hall with moving stairs, a pair and a single one with sides of metal through the floor over it, and a pair up to a gallery's edge. */
+export const STORE_HOUSE = {
+  name: 'The store',
+  outline: [[0, 0], [0, 16], [30, 16], [30, 0]], // prettier-ignore
+  front: { wall: { surface: 'render', colour: 0xc9c4b8 }, windows: { every: 3, width: 2, sill: 0.6, head: 3 } },
+  storeys: [
+    {
+      height: 4.5,
+      rooms: {
+        name: 'hall',
+        floor: { surface: 'granite', colour: 0xb9b4a8 },
+        doors: [{ at: [15, 16], wide: 2.4, leaves: 2, name: 'main' }],
+        things: [
+          { thing: 'bankMachine', places: [[0.45, 6.6, Math.PI / 2]] },
+          { thing: 'ticketMachine', places: [[0.45, 7.8, Math.PI / 2]] },
+        ],
+      },
+      stairs: [
+        { area: [5, 3, 12.8, 5.7], up: '+x', moving: {} },
+        { area: [5, 9, 12.8, 10.34], up: '-x', moving: { filled: 1, lit: 1, color: 0xf0efe9 } },
+        { area: [18, 6, 25.8, 9], up: '-x', moving: { lit: 1, color: 0x3a3d40 } },
+      ],
+    },
+    {
+      height: 3.6,
+      rooms: {
+        ...{ cut: 'x', at: [18] },
+        parts: [
+          { name: 'gallery', sides: { light: 'open' } },
+          { name: 'light', over: 'hall', ceiling: 'open' },
+        ],
+      },
+    },
+  ],
+};
+
 /** Another house wall to wall with it, a door in the same place of both: one goes and sees from one into the other. */
 export const TWIN_HOUSE = {
   name: 'The house beside it',
@@ -252,5 +288,6 @@ export const FORMS = {
   wing: HALL_WING,
   court: COURT_HOUSE,
   gate: { ...GATE_HOUSE, around: ROUND_GATE_HOUSE },
+  store: STORE_HOUSE,
   lift: LIFT_HOUSE,
 };

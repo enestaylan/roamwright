@@ -14,6 +14,7 @@
  * @module
  */
 import { createFootLayer, createFootRoutes, footNet, islandsOf, waysOnFoot } from './foot-net.js';
+import { roomToStand } from './foot-steps.js';
 import { queueSpots } from './place-settling.js';
 import { spotsOnGround } from './spots-on-ground.js';
 
@@ -30,6 +31,7 @@ const DOORSTEP = 0.75; // metres behind a door at which one is gone
  * @param {object[]} [o.queues=[]] Lines from the counter back, in metres.
  * @param {(x: number, z: number) => number} o.heightAt Ground or step height in metres.
  * @param {(x: number, z: number) => boolean} [o.isFree] Where a walker can stand.
+ * @param {Parameters<typeof roomToStand>[0]['obstacles']} [o.obstacles] The large things a line of people must stay clear of.
  * @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Obstacles by centre and radius in metres.
  * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] Ground temporarily kept clear.
  * @param {{ queue: { apart: number, most: number } }} [o.manners] Required with queues, giving the spacing in metres and maximum number of people in line (`PLACE_PEOPLE`).
@@ -42,6 +44,7 @@ export function layPlaces({
   queues = [],
   heightAt,
   isFree,
+  obstacles,
   blocks = [],
   free = null,
   manners,
@@ -54,6 +57,7 @@ export function layPlaces({
   const net = footNet(waysOnFoot(ways, heightAt)),
     { nearest, route } = createFootRoutes(net),
     layer = createFootLayer({ heightAt, isFree, blocks, free }),
+    canStand = roomToStand({ heightAt, obstacles }),
     fitted = spotsOnGround(stays, { heightAt, isFree });
   if (!net.links.length) throw new RangeError('createPlacePeople: give `ways` with two points or more');
   // A map has ways that lead nowhere else: what lies on them is left out, for nobody goes where no way leads.
@@ -70,11 +74,17 @@ export function layPlaces({
     ),
     stayPlaces = reached(fitted.map(stay => placeOf(stay, middleOf(stay.spots), stay.by ?? []))),
     queuePlaces = reached(
-      queues.map(queue => ({
-        ...placeOf(queue, queue.line.at(-1), []),
-        line: queueSpots({ line: queue.line, ...manners.queue, layer }),
-        waits: [],
-      })),
+      queues.flatMap(queue => {
+        const line = queueSpots({ line: queue.line, ...manners.queue, ...(queue.apart && { apart: queue.apart }), layer }),
+          // The nominal tail can lie in the next display. Join from the last usable spot.
+          blocked = line.findIndex(({ x, z }) => !canStand(x, z));
+        if (blocked >= 0) line.length = blocked;
+        const tail = line.at(-1);
+        if (!tail) return [];
+        // from where one goes on once served
+        const past = queue.through && { told: queue, on: nearest(...queue.through.at(-1)), by: queue.through.toReversed() };
+        return [{ ...placeOf(queue, [tail.x, tail.z], []), line, waits: [], past }];
+      }),
     );
   const doorways = doorPlaces.filter(({ told }) => !told.isOpen),
     houses = doorways.filter(({ told }) => told.yaw !== undefined),

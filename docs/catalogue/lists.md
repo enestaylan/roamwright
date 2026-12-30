@@ -137,7 +137,7 @@ In `people`, or `people.list`.
 
 ### Trees
 
-In `trees.kinds`: `broadleaf`, `conifer`, `olive`, `fruitTree`, `acacia`, `thornTree`, `burntTree`, `maple`, `ash`, `blackPine`, `blueSpruce`, `oak`, `spruce`, `cedar`, `pine`, `willow`, `cypress`, `birch`, `poplar`, `silverPoplar`, `lime`, `chestnut`, `plum`, `juniper`, `plane`, `locust`, `heaven`.
+In `trees.kinds`: `broadleaf`, `conifer`, `olive`, `fruitTree`, `acacia`, `thornTree`, `burntTree`, `youngPoplar`, `whitePoplar`, `creepingJuniper`, `maple`, `ash`, `blackPine`, `blueSpruce`, `oak`, `spruce`, `cedar`, `pine`, `willow`, `cypress`, `birch`, `poplar`, `silverPoplar`, `lime`, `chestnut`, `plum`, `juniper`, `plane`, `locust`, `heaven`.
 
 ### Looks of people
 

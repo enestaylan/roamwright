@@ -1,6 +1,6 @@
 /**
  * Those who keep a place of today going, as looks beside those of its visitors: a gardener, a sweeper in a bright vest, a guard, a cook and a server of a canteen, one behind the bar of a
- * café, one at the till of a shop, four who teach, and an imam in a gown. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
+ * café, one at the till of a shop or a market, one who fills its shelves, a butcher, four who teach and an imam in a gown. Nobody else wears these: who does is told by the `look` of a post (`createPosts`, motion/towns/at-posts.js).
  *
  * ```js
  * const cook = STAFF_LOOKS.find(({ name }) => name === 'cook');
@@ -49,6 +49,23 @@ export const STAFF_LOOKS = Object.freeze([
     ...{ fem: true, waist: 0.014, h: 0.93, age: 0.4, hairStyle: 'ponytail' },
     wears: [shoes('sneaker', INK), wear('trousers', INK), wear('buttoned shirt', WHITE)],
     has: [['skullcap', 0x7d2320]],
+  }),
+  member('cashier', {
+    ...{ fem: true, waist: 0.015, h: 0.94, age: 0.45, hairStyle: 'ponytail' },
+    wears: [shoes('sneaker', INK), wear('trousers', INK), wear('crew tee', 0x8c1f24)],
+  }),
+  member('seller', {
+    ...{ fem: true, h: 0.96, age: 0.25, hairStyle: 'bob' },
+    wears: [shoes('sneaker', INK), wear('jeans', INK), wear('crew tee', SLATE)],
+  }),
+  member('stocker', {
+    ...{ age: 0.3, hairStyle: 'crew' },
+    wears: [shoes('sneaker', INK), wear('trousers', SLATE), wear('crew tee', 0x8c1f24)],
+  }),
+  member('butcher', {
+    ...{ age: 0.55, beard: 'stubble', w: 1.1 },
+    wears: [shoes('boot', WHITE), wear('trousers', WHITE), wear('buttoned shirt', WHITE)],
+    has: [['cap', 0x8c1f24]],
   }),
   member('barista', {
     ...{ age: 0.14, beard: 'stubble' },

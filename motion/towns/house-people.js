@@ -118,7 +118,8 @@ export function housePosts(houses) {
  */
 export const standHousePeople = (plan, rows, { hour = 12, seed = 7 } = {}) =>
   peopleIndoors(readBuilding(plan), rows, { seed }).flatMap(({ seen, posts, ...options }) =>
-    [createPlacePeople({ ...options, hour }), ...(posts ? [createPosts({ posts, heightAt: options.heightAt, hour, seed })] : [])].map(
-      mover => ({ ...mover, seen }),
-    ),
+    [
+      createPlacePeople({ ...options, hour }),
+      ...(posts?.length ? [createPosts({ posts, heightAt: options.heightAt, hour, seed })] : []),
+    ].map(mover => ({ ...mover, seen })),
   );

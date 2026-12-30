@@ -19,9 +19,9 @@ import * as foodCourt from './buildings/food-court.js';
 import * as g from './buildings/g.js';
 import * as l from './buildings/l.js';
 import * as marmara from './buildings/marmara.js';
-import * as mosque from './buildings/mosque.js';
 import * as mescit from './buildings/mescit.js';
 import * as nanotam from './buildings/nanotam.js';
+import * as odeon from './buildings/odeon.js';
 import * as rectorate from './buildings/rectorate-ea.js';
 import * as sa from './buildings/sa.js';
 import * as saygun from './buildings/saygun.js';
@@ -49,9 +49,9 @@ export const BUILDINGS = {
   g,
   l,
   marmara,
-  mosque: { ...mosque, standalone: true },
   mescit,
   nanotam,
+  odeon,
   'rectorate-ea': rectorate,
   sa,
   saygun,
@@ -63,7 +63,10 @@ export const BUILDINGS = {
   v,
 };
 
-/** The plans placed on campus, each with what stands round it. Standalone buildings open on building.html while their ground is being laid. */
-export const plans = Object.values(BUILDINGS)
-  .filter(file => !file.standalone)
-  .flatMap(file => [file.default].flat().map((plan, i) => ({ ...plan, around: plan.around ?? [file.around].flat()[i] })));
+/** Files of houses that have only their own page yet (`building.html?name=`): on the campus their closed body stands until the land is laid for them. */
+export const ON_THEIR_PAGE = ['center', 'mosque'];
+
+/** The plan of every one of them, each with what stands round it: for the ground (`campusGround`) and for `standWorldPremises`. */
+export const plans = Object.values(BUILDINGS).flatMap(file =>
+  [file.default].flat().map((plan, i) => ({ ...plan, around: plan.around ?? [file.around].flat()[i] })),
+);

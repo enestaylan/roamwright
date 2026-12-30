@@ -515,7 +515,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
 
   for (const room of cell.rooms) for (const approach of room.approaches ?? []) layFlight(approach.flight).build(faces);
   for (const stair of stairs) {
-    if (rooms[stair.room].cell !== cell.id) continue;
+    if (rooms[stair.room].cell !== cell.id || stair.moving) continue; // a moving one is built with what stands in the room
     for (const flight of stair.flights) layFlight({ ...flight, thick: 0.18, rail: null }).build(faces);
     if (!stair.landing) continue;
     const { points, y } = stair.landing;
