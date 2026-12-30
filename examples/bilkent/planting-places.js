@@ -79,6 +79,7 @@ const { forms: FORMS, pick: formOf } = treeForms(
   BY_TREE = 2.4, // metres between two trunks at the least, and
   PIT = 0.95, // metres from a trunk in the paving to where nothing but its setts may lie, and
   LEVEL = 0.2, // how much higher or lower they may be there
+  YOUNG_CONE = 0.99, // the last of a black pine's forms, clad to the ground
   BEFORE_EYES = 6.5, // metres round a view's eyes, a cedar's bough and a little
   CROWN = 2.7, // metres from a wall within which no tree stands
   ROUND = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
@@ -297,18 +298,19 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
     { vnoise } = createNoise(seed + 71),
     hash = createHash(seed + 5),
     numbers = [],
+    // what a tree is follows from its place, so that one more or fewer changes none of the rest
+    of = (x, z, what) => hash(Math.round(x * 100), Math.round(z * 100), what),
     set = (name, x, z, size, form, isTold = false) => {
       // The young pines continue right to the verge of 1609. The north end by the footway on 1610 is mixed.
       if (z > -450 && insidePolygon(pineBend, x, z)) {
         name = 'blackPine';
         size *= 0.8;
       }
-      const kind = formOf(name, form ?? random());
+      const kind = formOf(name, form ?? of(x, z, 13));
       if (isTreeless(x, z) || (!isTold && (insidePolygon(eastBank, x, z) || gardenPlots(x, z)))) return;
       if (form === undefined && (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z))) return;
       numbers.push(x, 0, z, size, kind);
     },
-    sized = size => sizedBy(random, size),
     standing = [
       ...first,
       ...firstPlaces(isOpen, seed),
@@ -329,7 +331,7 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
     ofClump = (x, z, clumps) => {
       const [i, j] = [Math.floor((x + 22 * vnoise(x / 19, z / 19, 3)) / CLUMP), Math.floor((z + 22 * vnoise(x / 19, z / 19, 7)) / CLUMP)];
       const kinds = clumps[Math.floor(hash(i, j, 11) * clumps.length)];
-      return kinds[Math.floor(random() * kinds.length)];
+      return kinds[Math.floor(of(x, z, 17) * kinds.length)];
     };
   for (const { name, x, z, size, isTold } of standing) set(name, x, z, size, undefined, isTold);
   // The terrace planting has fixed forms, so it spends none of the draws for the woods.
@@ -359,7 +361,8 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
       if (stems.some(x, z, room, one => isBy(one, x, z, room)) || kept.some(x, z, 0, one => isBy(one, x, z, one.r), true)) return;
       if (!isFree(x, z)) return;
       stood.push({ x, z });
-      set(ofClump(x, z, clumps), x, z, sized(size));
+      const own = sizedBy(() => of(x, z, 19), size);
+      set(ofClump(x, z, clumps), x, z, own);
     };
   for (const wood of WOODS)
     for (const [x, z] of spread(readMapLine(wood), WOOD.apart, random)) if (random() < WOOD.chance) fill(x, z, WOOD, 3);
@@ -370,7 +373,10 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
     const isDry = x > 150 || x < -200;
     fill(x, z, isDry ? { ...GREENS, clumps: GREENS.dry } : GREENS, 6);
   }
-  for (const { x, z, isPlanted, size } of treesAround()) set(isPlanted ? 'blackPine' : random() < 0.7 ? 'ash' : 'maple', x, z, size);
+  for (const { x, z, isPlanted, size } of treesAround()) {
+    const [kind, form] = isPlanted ? ['blackPine', random() < 0.85 ? YOUNG_CONE : 0] : [random() < 0.7 ? 'ash' : 'maple'];
+    if (isOpen(x, z)) set(kind, x, z, size, form);
+  }
   for (const { kind, x, z, size } of hillTrees(numbers, isOpen)) if (isPastEyes({ x, z })) set(kind, x, z, size);
   for (const { kind, x, z, size } of [...coffeeGrounds.trees, ...centerGrounds.trees]) set(kind, x, z, size);
   for (const { name, x, z, size } of DRUM.stems) set(name, x, z, size);

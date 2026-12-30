@@ -42,7 +42,7 @@ const ADDRESS = 'https://example.com/town/',
   PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Millbrook</title><meta name="description" content="A town."><link rel="canonical" href="${ADDRESS}">
 <link rel="modulepreload" href="made-1/world.js"><script type="importmap">{"imports":{"x":"./x.js","href=\"y":"z"}}</script></head>
-<body><h1 class="tt-name">Millbrook</h1><img src="../logo.svg"><div class="tt-picture"><picture><source srcset="tall.webp" /><img src="wide.webp" /></picture></div><div id="t-enter"><button>Enter</button></div><a href="https://example.com/">out</a><script type="module" src="made-1/world.js"></script></body></html>
+<body><h1 class="tt-name">Millbrook</h1><img src="../logo.svg"><div class="tt-picture"><picture><source srcset="tall.webp" /><img srcset="wide.webp 1920w, /sharp.webp 3840w" src="wide.webp" /></picture></div><div id="t-enter"><button>Enter</button></div><a href="https://example.com/">out</a><script type="module" src="made-1/world.js"></script></body></html>
 `;
 
 function emptySite(t) {
@@ -92,6 +92,7 @@ test('each place of a world has the world itself at its address, found and told 
 
   const ferry = read('location/the-ferry');
   assert.ok(ferry.includes('srcset="../../tall.webp"') && ferry.includes('src="../../wide.webp"'));
+  assert.ok(ferry.includes('srcset="../../wide.webp 1920w, /sharp.webp 3840w"'));
   assert.ok(ferry.includes('<title>The ferry (İskele) · Millbrook in 3D</title>'), 'one without a word in `pages.js` tells of itself');
   assert.ok(ferry.includes('crosses &lt;twice&gt; a day'));
 });
