@@ -76,8 +76,8 @@ const media = {
               thing: 'wallScreen',
               y: 1.85,
               places: [
-                [16.35, 3.4, Math.PI / 2],
-                [16.35, 5.15, Math.PI / 2],
+                [16.11, 3.3, Math.PI / 2],
+                [16.11, 4.85, Math.PI / 2],
               ],
             },
             { thing: 'receptionDesk', wide: 3.4, places: [[17.8, 4.2, Math.PI / 2]] },
