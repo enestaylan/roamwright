@@ -17,10 +17,10 @@
 import { clamp } from '../numbers/scalar.js';
 
 /** The signs in the order of their cells. */
-export const LETTERS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+export const LETTERS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZİ';
 
 /** Cells in a row and rows in the picture, and texels in a cell each way. */
-export const LETTER_CELLS = Object.freeze({ columns: 12, rows: 3, width: 24, height: 32 });
+export const LETTER_CELLS = Object.freeze({ columns: 13, rows: 3, width: 24, height: 32 });
 
 // Strokes on a grid 4 broad and 6 high: two figures a point, x and y.
 const STROKES = {
@@ -43,6 +43,7 @@ const STROKES = {
   G: ['45 36 16 05 01 10 30 41 43 23'],
   H: ['00 06', '40 46', '03 43'],
   I: ['20 26'],
+  İ: ['20 24', '26 26'],
   J: ['46 41 30 10 01'],
   K: ['00 06', '46 03 40'],
   L: ['06 00 40'],
@@ -72,7 +73,7 @@ function strokeDistance(x, y, lines) {
     for (let i = 0; i + 1 < line.length; i++) {
       const [ax, ay] = line[i],
         [bx, by] = [line[i + 1][0] - ax, line[i + 1][1] - ay],
-        t = clamp(((x - ax) * bx + (y - ay) * by) / (bx * bx + by * by), 0, 1);
+        t = clamp(((x - ax) * bx + (y - ay) * by) / (bx * bx + by * by || 1), 0, 1); // a dot has no length
       least = Math.min(least, Math.hypot(x - ax - bx * t, y - ay - by * t));
     }
   return least - THICK;

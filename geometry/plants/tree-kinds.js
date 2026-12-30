@@ -2,7 +2,14 @@
  * Street and park trees and the register of species and forms grown by name with `growKind`.
  * Each stream keeps the same seed independent of which other kinds a world grows.
  *
+ * ```js
+ * import { TREE_KINDS } from 'roamwright/geometry/plants/tree-kinds.js';
+ *
+ * const forms = TREE_KINDS.blueSpruce.forms.length; // how many forms to choose among in growKind('blueSpruce', { form })
+ * ```
+ *
  * @level whole
+ * @need the names of street and park trees and the forms of each
  * @module
  */
 import { CHESTNUT, JUNIPER, LIME, LIME_FORMS, PLUM, POPLAR, POPLAR_FORMS, SILVER_POPLAR, SILVER_POPLAR_FORMS } from './avenue-trees.js';
@@ -112,10 +119,10 @@ export const BLACK_PINE = Object.freeze({
   shoots: { step: 0.25, sight: 3.2, reached: 0.3, inertia: 0.72, rise: 0.1, wander: 0.34, sag: 0.008, most: 2900 },
   wood: { ...PINE.wood, roots: 0, girth: 0.21, colour: 0x7c6f63, moss: 0.05 },
   leaf: {
-    ...{ tile: 'cedar', card: 0.48, each: 4, along: 2, spread: 0.75, level: 0.05, hang: -0.25, thick: 0.1, shade: 0.55 },
-    greens: [0x56714a, 0x526d47, 0x5c774f, 0x4e6943, 0x5a754d],
+    ...{ tile: 'needle', card: 0.52, each: 4, along: 2, spread: 0.95, level: 0.05, hang: -0.3, thick: 0.1, shade: 0.5 },
+    greens: [0x4a6446, 0x466043, 0x506a4a, 0x425c3f, 0x4d6848],
   },
-  far: { tile: 'cedarBough', card: 1.25, each: 2, cell: 0.8 },
+  far: { tile: 'needle', card: 0.95, each: 4, cell: 0.62, hang: -0.25 },
 });
 /** A black pine's forms: the common one; an old one with a flat head on a bare bole; a young cone. */
 export const BLACK_PINE_FORMS = Object.freeze([
@@ -165,7 +172,7 @@ export const BLUE_SPRUCE = Object.freeze({
     apart: 0.42,
     profile: [1, 0.98, 0.84, 0.64, 0.44, 0.24, 0.05],
   },
-  leaf: { ...SPRUCE.leaf, shade: 0.55, greens: [0x6d847f, 0x647c77, 0x778d89, 0x5c746e, 0x738a82] },
+  leaf: { ...SPRUCE.leaf, shade: 0.55, greens: [0x74857a, 0x6a7c70, 0x808f83, 0x61746a, 0x7a8b7e] },
 });
 /** A blue spruce's forms: the common one; young and close; tall and thinning with age. */
 export const BLUE_SPRUCE_FORMS = Object.freeze([

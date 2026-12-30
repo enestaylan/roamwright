@@ -60,7 +60,7 @@ export function createRoomFlames({ shapes: unitShapes = createUnitShapes(), addS
    * light site.
    * @param {object} room - The room.
    * @param {number} x - Where it burns, in the room's frame (y its height, metres).
-   * @param {number} size - Its glow's height, metres.
+   * @param {number} size - Its glow’s height in metres, zero for a light with its own lens.
    * @param {number} power - Its light, in units of a small fire.
    * @param {{ round?: boolean, tint?: number[], siteLight?: number, lift?: number, out?: number[], clear?: number, bed?: object }} [options] - A round globe
    * rather than a tall flame, its linear colour, an optional override for its live point-light strength, its light-site lift in metres (0.04 m),
@@ -75,7 +75,7 @@ export function createRoomFlames({ shapes: unitShapes = createUnitShapes(), addS
       throw new Error(`A flame in ${room.id} has the power of ${power} small fires. If that is its colour, it is \`tint\`.`);
     const wide = options.round ? size : size * 0.42; // a flame is tall and narrow, a glowing globe round
     const tint = options.tint ?? ROOM_FLAME;
-    if (!options.bed) shape(room.B.flame, room, unitShapes.sph, tint, x, y - size * 0.3, z, wide, size, wide);
+    if (!options.bed && size > 0) shape(room.B.flame, room, unitShapes.sph, tint, x, y - size * 0.3, z, wide, size, wide);
     room.lamps.push({
       x: room.O.x + x,
       y,

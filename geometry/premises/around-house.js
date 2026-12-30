@@ -26,12 +26,15 @@ import { ironCover } from '../ground/drains.js';
 import { flightsRound } from '../ground/outdoor-flight.js';
 import { buildParasol } from '../towns/parasol.js';
 import { layAreaway } from './areaway.js';
+import { layCladTower } from './clad-tower.js';
 import { layColonnade } from './colonnade.js';
 import { layBridge } from './covered-bridge.js';
+import { layFreeWall } from './free-wall.js';
 import { layGablePorch } from './gable-porch.js';
 import { layDeck, layPorch } from './level-decks.js';
 import { houseServices } from './front-services.js';
 import { nearestSide } from './level-faces.js';
+import { layRibbedEave } from './ribbed-eave.js';
 
 // A name on every side of the hems of open parasols, as rows of `wallName`.
 function namesOnHems({ says, places, y, reach = 1.5, sides = 8, height = 2.35, hem = 0.16, open = 1 }) {
@@ -70,6 +73,9 @@ const STANDING = {
     bridges: layBridge,
     parasols: layParasols,
     areaways: layAreaway,
+    eaves: layRibbedEave,
+    towers: layCladTower,
+    walls: layFreeWall,
   },
   LAID = ['flights', 'ramps', 'aprons', 'ways'],
   WORDS = ['things', 'services', ...LAID, ...Object.keys(STANDING)],
@@ -110,21 +116,27 @@ export function layAround(building, around) {
   };
 }
 
-const THING_HIGH = 0.8; // as far up as it is in anybody's way
+const THING_HIGH = 0.8, // as far up as it is in anybody's way
+  STEPPED_OVER = 0.25, // up to here nobody goes round it, metres
+  WALKED_UNDER = 2.4; // what tells a greater height hangs that far up, as a canopy does
 
 /**
- * What bars the way round a house, in the world, before anything of it is built: its posts, its walls and its rails, and of its things those whose size is told.
+ * What bars the way round a house, in the world, before anything of it is built: its posts, its walls and its rails, and of its things those whose size is told,
+ * by `sizes` or by themselves: a hedge, a block or a planted trough with its own `wide`, `deep` and `high` bars the way as it stands.
  *
  * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
  * @param {object} around As `layAround` takes it. Things use `furnishRows` positions, by coordinates or by name.
- * @param {Record<string, [number, number, number?]>} [sizes={}] By a thing's name, how broad and how deep it stands on the ground, metres, and how far before its place its middle is where that is not in it:
+ * @param {Record<string, [number, number, number?]>} [sizes={}] By a thing's name, how broad and how deep it stands on the ground unless it says so itself, metres, and how far before its place its middle is where that is not in it:
  *   `{ bench: [1.8, 0.6], shelves: [1.1, 0.3, 0.15] }`.
  * @returns {{ points: number[][], y0: number, y1: number, floor?: boolean }[]}
  */
 export function solidsAround({ outline, at = [0, 0], y = 0, turn = 0, name }, around, sizes = {}) {
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  const things = (around.things ?? []).flatMap(({ thing, places = [{}], x, z, yaw: facing = 0, y: level = 0 }) => {
-    const [wide, deep, ahead = 0] = sizes[thing] ?? [];
+  const things = (around.things ?? []).flatMap(({ thing, places = [{}], x, z, yaw: facing = 0, y: level = 0, ...own }) => {
+    const [usualWide, usualDeep, ahead = 0] = sizes[thing] ?? [],
+      tall = (own.high ?? 0) + (own.plant?.high ?? 0),
+      isTold = own.wide > 0 && own.deep > 0 && tall > STEPPED_OVER && tall < WALKED_UNDER,
+      [wide, deep] = sizes[thing] || isTold ? [own.wide ?? usualWide, own.deep ?? usualDeep] : [];
     if (!wide) return [];
     return places.flatMap(place => {
       const [px = x, pz = z, yaw = facing] = Array.isArray(place) ? place : [place.x, place.z, place.yaw],
@@ -132,7 +144,7 @@ export function solidsAround({ outline, at = [0, 0], y = 0, turn = 0, name }, ar
       if (!Number.isFinite(px) || !Number.isFinite(pz)) return [];
       const [c, s] = [Math.cos(yaw), Math.sin(yaw)],
         points = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [(u * wide) / 2, (v * deep) / 2 + ahead]).map(([u, v]) => [px + u * c + v * s, pz - u * s + v * c]); // prettier-ignore
-      return [{ points, y0: foot, y1: foot + THING_HIGH }];
+      return [{ points, y0: foot, y1: foot + (isTold ? tall : THING_HIGH) }];
     });
   });
   return [...layAround({ outline, name }, { ...around, services: undefined }).solids, ...things].map(({ points, y0, y1, ...solid }) => ({

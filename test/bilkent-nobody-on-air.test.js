@@ -40,11 +40,12 @@ import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
-  // as far as anybody walks: the campus with the staff's quarter, round the coffee house by the traffic lights, and before Bilkent Center
+  // as far as anybody walks: the campus with the staff's quarter, round the coffee house by the traffic lights, before Bilkent Center, and the mosque's gardens
   WALKED = [
     { x0: -430, z0: -960, x1: 340, z1: 450 },
     { x0: 1000, z0: -1640, x1: 1100, z1: -1530 },
     { x0: 730, z0: -1630, x1: 920, z1: -1540 },
+    { x0: 960, z0: -1880, x1: 1110, z1: -1700 },
   ],
   SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
   RESTING = new Set([...Object.keys(SEATED), 'lean']);
@@ -86,12 +87,13 @@ function restOn(drawn, { stays, ...ground }) {
   return { count, wrong };
 }
 
-test('every seat in use indoors bears the hips and feet of whoever sits there', () => {
+test('every seat in use indoors bears the hips and feet of whoever sits there', async () => {
+  const houses = { ...BUILDINGS };
   let count = 0;
   for (const { name, rows, plan } of [
     ...Object.entries(INDOORS_HERE)
       .filter(([file]) => !HOUSES_READ.some(house => house.name === file))
-      .map(([file, told]) => ({ name: file, rows: told, plan: [BUILDINGS[file].default].flat()[0] })),
+      .map(([file, told]) => ({ name: file, rows: told, plan: [houses[file].default].flat()[0] })),
     ...HOUSES_READ,
   ]) {
     const building = readBuilding(plan),
@@ -112,7 +114,8 @@ test('every seat in use indoors bears the hips and feet of whoever sits there', 
       assert.deepEqual(found.wrong, [], name);
     }
     for (const { spots, y } of housePosts(HOUSES_READ.filter(house => house.name === name)))
-      for (const [x, z] of spots) assert.ok(Math.abs(drawn.off(x, z, y)) < OFF, `a post of ${name} at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+      for (const [x, z] of spots)
+        assert.ok(Math.abs(drawn.off(x, z, y)) < OFF, `a post of ${name} at ${x.toFixed(1)}, ${z.toFixed(1)}: ${drawn.off(x, z, y)}`);
   }
   assert.ok(count > 600, `${count} seats`);
 });
@@ -268,18 +271,26 @@ describe('out of doors', () => {
       // The upper door at FF leads onto its balcony.
       if (door.y !== undefined && door.y > groups[0].heightAt(door.x + door.nx * 0.4, door.z + door.nz * 0.4) + 1) continue;
       const matches = groups.filter(p => at(door, p.doors[0]));
+      // a porch of several openings side by side is one entrance: the groups stand by its outer ones
+      const isOfOnePorch = other =>
+        door.nx * Math.sin(other.yaw) + door.nz * Math.cos(other.yaw) > 0.99 && Math.hypot(door.x - other.x, door.z - other.z) < 5;
+      if (!matches.length && groups.filter(p => isOfOnePorch(p.doors[0])).length > 1) continue;
       assert.equal(matches.length, 1, `at ${door.x}, ${door.z}`);
       const [part] = matches;
       const mid = friends(part, 11 + 50 / 60),
         count = new Set(mid.map(f => f.kin)).size;
-      assert.ok(count >= 2 && count <= 4, `${count} groups at ${door.x}, ${door.z}`);
+      // (two doors on one narrow porch, as the market's way in and out, share those before them)
+      const isShared = academic.some(
+        o => o !== door && Math.hypot(o.x - door.x, o.z - door.z) < 9 && o.nx * door.nx + o.nz * door.nz > 0.99,
+      );
+      assert.ok(count >= (isShared ? 1 : 2) && count <= 4, `${count} groups at ${door.x}, ${door.z}`);
       for (const f of mid) {
         doing.add(f.role);
         doing.add(f.at);
       }
       lesson += mid.length;
       change += friends(part, 11.4).length;
-      for (const hour of [3, 7, 22]) assert.ok(friends(part, hour).length, `nobody at ${hour} at ${door.x}, ${door.z}`);
+      for (const hour of [3, 7, 22]) assert.ok(isShared || friends(part, hour).length, `nobody at ${hour} at ${door.x}, ${door.z}`);
     }
     assert.ok(change > 100 && Math.abs(change - lesson) < 0.1 * lesson, `${change} between two lectures, ${lesson} in one`);
     for (const what of ['talk', 'phone', 'wait', 'drink', 'ground']) assert.ok(doing.has(what), what);
@@ -329,8 +340,10 @@ describe('out of doors', () => {
             looks++;
             const y = part.heightAt(ax, az),
               where = `${ax.toFixed(1)}, ${az.toFixed(1)}`;
-            if (Math.abs(outside.off(ax, az, y)) > OFF) found.air.push(where);
-            if (Math.abs(ground - y) > 0.45) found.falls.push(`${where}: ${(ground - y).toFixed(2)}`);
+            // on the sill of an open house the ground told is that of the pit under its floors: there the feet are on the level before the door
+            const isOnSill = isIn(ax, az) && [0.5, 1, 1.5].some(r => [0, 1, 2, 3, 4, 5, 6, 7].some(k => Math.abs(outside.off(ax + r * Math.cos((k * Math.PI) / 4), az + r * Math.sin((k * Math.PI) / 4), ground)) < OFF)); // prettier-ignore
+            if (!isOnSill && Math.abs(outside.off(ax, az, y)) > OFF) found.air.push(where);
+            if (!isOnSill && Math.abs(ground - y) > 0.45) found.falls.push(`${where}: ${(ground - y).toFixed(2)}`);
             const [over] = outside
               .at(ax, az)
               .filter(surface => surface.y > y + 0.22 && surface.y < y + 1.7)

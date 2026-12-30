@@ -203,11 +203,17 @@ function wallsIn(storey, { style, fronts }) {
         for (const round of b.round)
           for (const { from, to } of overlapsOf(edge, round)) {
             taken.push({ from, to });
-            if (b.isSky) add(from, to, { b: b.id, kind: 'outer', side: sideOf(a, b), falls: Boolean(b.over) });
-            else if (a.id < b.id) add(from, to, { b: b.id, ...between(a, b, style) });
+            if (b.isSky) {
+              const side = sideOf(a, b);
+              add(from, to, { b: b.id, kind: 'outer', side, falls: Boolean(b.over) && side === 'open' }); // a wall with its windows needs no rail
+            } else if (a.id < b.id) add(from, to, { b: b.id, ...between(a, b, style) });
           }
       }
-      for (const { from, to } of leftOf(0, long, taken)) add(from, to, { kind: 'outer' });
+      for (const { from, to } of leftOf(0, long, taken)) {
+        // Only the stretches facing the street. A courtyard still has its own side.
+        const open = a.told.openFront;
+        add(from, to, open ? { kind: 'outer', side: 'open', falls: storey.y > 0 && !a.over } : { kind: 'outer' });
+      }
     }
   }
   for (const wall of walls) {
@@ -275,7 +281,8 @@ function readDoor(told, room, { storey, walls, style }) {
     room2 = wall.length - wide - JAMB * 2;
   if (room2 < -JAMB)
     throw new RangeError(`${room.where}: a door ${wide.toFixed(2)} m wide does not go into a wall of ${wall.length.toFixed(2)} m`);
-  const free = (door.glazed && wall.front ? wall.front.levels.at(-1) - wall.y : wall.height) - 0.05; // a glass front may go up through several storeys
+  const sill = Math.max(room.y, other?.y ?? room.y);
+  const free = (door.glazed && wall.front ? wall.front.levels.at(-1) : wall.y + wall.height) - sill - 0.05; // a glass front may go up through several storeys
   if (high > free)
     throw new RangeError(
       `${room.where}: a door ${high.toFixed(2)} m high does not go into ${door.glazed ? 'a front' : 'a storey'} of ${(free + 0.05).toFixed(1)} m`,
@@ -300,7 +307,7 @@ function readDoor(told, room, { storey, walls, style }) {
     u,
     x,
     z,
-    y: wall.y,
+    y: sill,
     ax,
     az,
     nx: -az,
@@ -314,22 +321,22 @@ function readDoor(told, room, { storey, walls, style }) {
   }
   door.ways = waysOf(door);
   wall.doors.push(door);
-  if (wall.kind !== 'outer') wall.holes.push({ kind: 'door', door, u0: u - wide / 2, u1: u + wide / 2, v0: wall.y, v1: wall.y + high });
+  if (wall.kind !== 'outer') wall.holes.push({ kind: 'door', door, u0: u - wide / 2, u1: u + wide / 2, v0: sill, v1: sill + high });
   return door;
 }
 
-// Where a room is open to a court, or parted from it by glass alone, its wall is one hole beside its doors.
-function courtSide(wall, front) {
+// Where a room is open to the street or a court, or parted from it by glass alone, its wall is one hole beside its doors.
+function outerSide(wall, front) {
   const { side, u0, length, y, height, doors, falls, storey } = wall;
   if (side !== 'open' && side !== 'glass') return [];
   const taken = doors.map(({ u, opening }) => ({ from: u - opening.wide / 2 - JAMB, to: u + opening.wide / 2 + JAMB })),
-    { windows } = front.own[front.storeys.indexOf(storey)];
+    { windows, parapet = true } = front.own[front.storeys.indexOf(storey)];
   return leftOf(JAMB, length - JAMB, taken).map(({ from, to }) => ({
     ...(side === 'glass' ? { ...FRONT_DEFAULTS.windows, ...windows, kind: 'window', hood: null, under: null, over: null, panes: [Math.max(1, Math.round((to - from) / 1.3)), 2] } : { kind: 'way' }), // prettier-ignore
     ...{
       u0: u0 + from,
       u1: u0 + to,
-      v0: y + (side === 'glass' ? 0.06 : falls ? PARAPET : 0),
+      v0: y + (side === 'glass' ? 0.06 : falls && parapet ? PARAPET : 0),
       v1: y + height - GLASS_ENDS,
       storey: front.storeys.indexOf(storey),
     },
@@ -411,11 +418,12 @@ export function wallsOf({ storeys, style, fronts, landAt, who }) {
           door,
           u: wall.u0 + door.u,
           storey: front.storeys.indexOf(wall.storey),
+          sill: door.y,
           width: door.opening.wide,
           high: door.opening.high,
         })),
       );
-    const sides = own.flatMap(wall => courtSide(wall, front)),
+    const sides = own.flatMap(wall => outerSide(wall, front)),
       isFree = hole => !sides.some(side => side.u0 < hole.u1 && side.u1 > hole.u0 && side.v0 < hole.v1 && side.v1 > hole.v0),
       // a room told `blind` has no window, whatever the front has in a row
       blind = own.filter(wall => storeys[wall.storey].rooms.some(room => room.id === wall.a && room.told.blind)),

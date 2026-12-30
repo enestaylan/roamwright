@@ -22,6 +22,7 @@
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { polygonArea } from '../../math/plane/polygon.js';
 import { columnsOf, floorOf } from './building-solids.js';
+import { roundHallLantern } from './hall-lantern.js';
 import { innerWalls } from './inner-walls.js';
 import { roundRoofLights } from './roof-lights.js';
 
@@ -57,7 +58,7 @@ export function insideWalls(lines, room) {
 }
 
 /**
- * The solid parts of a room's ceiling, excluding wells, roof lights and openings to the next storey.
+ * The solid parts of a room's ceiling, excluding wells, lanterns, roof lights and openings to the next storey.
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
  * @param {object} room One of its rooms.
  * @param {number[][][]} [within] Its floor within the walls when already known.
@@ -67,14 +68,15 @@ export function ceilingParts(building, room, within) {
   if (room.isOpenAbove) return [];
   const above = building.rooms.filter(each => each.under === room),
     holes = [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)];
-  return roundRoofLights(floorOf(room, within ?? insideWalls(innerWalls(building, room), room).within, holes), room.rooflights);
+  const floor = floorOf(room, within ?? insideWalls(innerWalls(building, room), room).within, holes);
+  return roundHallLantern(roundRoofLights(floor, room.rooflights), room.lantern);
 }
 
 /**
  * Where the flat lamps of a room hang: a grid under each piece of its ceiling.
  *
- * @param {{ lamps: { every: number, size?: number | number[] }, told?: object, lid?: { at: Function } }} room Of `readBuilding`, one that has lamps. `size` is a diameter or fixed extents along x and z, metres.
- *   Otherwise the longer side follows the longer side of each piece of ceiling.
+ * @param {{ lamps: { every: number, size?: number | number[], rim?: { out: number, deep: number, colour: number } }, told?: object, lid?: { at: Function } }} room Of `readBuilding`, one that has lamps. `size` is a diameter or fixed extents along x and z, metres.
+ *   A round lamp may have a metal `rim` within its diameter. Without a size the longer side follows the longer side of each piece of ceiling.
  * @param {number[][][]} covered What of it has a ceiling, as convex pieces.
  * @returns {{ x: number, z: number, long: number, wide: number, high?: number }[]} The middle and size along x and z, metres. Under a slope, `high` is the height of the casing's top above the building's ground floor.
  */
@@ -85,6 +87,9 @@ export function lampPlaces(room, covered) {
     hung = [];
   if (size !== undefined && (!Array.isArray(size) || size.length !== 2 || size.some(side => !Number.isFinite(side) || side <= 0)))
     throw new RangeError('A ceiling lamp needs a positive diameter or two positive dimensions in metres');
+  const { rim } = room.lamps;
+  if (rim && !(typeof asked === 'number' && rim.out > 0 && rim.out * 2 < asked && rim.deep > 0))
+    throw new RangeError('A rim needs a round lamp with room for its glass and positive rim dimensions');
   for (const part of [...covered].sort((a, b) => polygonArea(b) - polygonArea(a))) {
     const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
       [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],

@@ -5,8 +5,10 @@
  * What is told of a building is what can be seen of it; nothing is told of courses, hours or people, which change.
  * @module
  */
+import { SKYLINE_PAGES } from './around/skyline.js';
 import { CREDITS, LAWNS, ROADS, WATERS, WOODS } from './data/map.js';
 import { HOUSES } from './data/houses.js';
+import { CITY_HOUSES } from './data/plain-houses.js';
 import { GREEN_PAGES } from './green/pages.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 
@@ -317,7 +319,7 @@ const PLACES = [
     text: [
       'On the downhill side of the market, the road curves past a garden fence and the sign for 2. Lojman. The number identifies the building. Look for another number by the next gate.',
       'From the street you can see how the houses fit the hillside. A level that disappears into the ground on one side opens onto the garden on the other. Some families have enclosed their balconies in glass.',
-      'The homes stay private in the model. Follow the paths outside to find the playground and the washing lines between the buildings.',
+      'The homes stay private in the model. Follow the paths outside to find the playground and the gardens between the buildings.',
     ],
   },
   {
@@ -330,6 +332,20 @@ const PLACES = [
       'At the corner of the staff quarter, look across the parking area for a blue and white sign. The four pairs of windows beneath the red tiled roof belong to UNICEF House.',
       'The taller building beyond it is Building U, home to the Office of the Dean of Students. Its wings follow the slope back towards the engineering buildings.',
       'You can see both buildings from outside in the model. Head east along the road to reach Meteksan Market.',
+    ],
+  },
+  ...SKYLINE_PAGES,
+  {
+    slug: 'dogramacizade-ali-pasa-mosque',
+    name: 'Doğramacızade Ali Paşa Mosque',
+    native: 'Doğramacızade Ali Paşa Camii',
+    title: 'Doğramacızade Ali Paşa Mosque in Bilkent, Ankara, in 3D',
+    description:
+      'Walk through the garden of Doğramacızade Ali Paşa Mosque in Bilkent, cross the courtyard and step into the prayer hall beneath its glass dome.',
+    text: [
+      'A slender square minaret marks the mosque beyond Bilkent Center. Erkut Şahinbaş designed the building, which opened in 2008. From the garden you can see the glass dome rising out of a low, bronze-coloured roof.',
+      'Follow the terrace to the opening in the middle of the long stone wall. Two covered walks flank the courtyard. Dark stone beds hold four young trees, and pale bands of pebbles cross the paving to the steps of the prayer hall.',
+      'The mosque’s name runs along the travertine above the carved doors. Inside, the stripes in the carpet mark the prayer rows. Look up past the rings of lights to see the timber ceiling fold in towards the dome.',
     ],
   },
   {
@@ -367,6 +383,11 @@ export const PAGES = {
     text: ['Merkez Kampüs, on its hillside west of Ankara. Pick a place to read about it and step into the 3D campus at that very spot.'],
     picture: 'aerial',
   },
-  map: { houses: [...HOUSES, ...STAFF_ROWS].map(({ line }) => line), roads: ROADS, greens: [LAWNS, WOODS], waters: WATERS },
+  map: {
+    houses: [...HOUSES, ...STAFF_ROWS, ...CITY_HOUSES.filter(({ file }) => file)].map(({ line }) => line),
+    roads: ROADS,
+    greens: [LAWNS, WOODS],
+    waters: WATERS,
+  },
   places: PLACES,
 };

@@ -19,15 +19,26 @@ import { balconyDoors, balconyPlaces } from './front-balconies.js';
 import { loggiaHoles } from './front-loggias.js';
 
 /**
+ * How a wall ends at its top: as its last storey says, else as the whole front does.
+ *
+ * @param {{ words?: { crown?: object }, own?: { crown?: object }[] }} front Of `readBuilding`; `own` has the words of each of its storeys.
+ * @returns {object | undefined} `{ kind, high, out, ... }`, as far as it is told.
+ */
+export const crownOver = ({ words, own }) => own?.at(-1)?.crown ?? words?.crown;
+
+/**
  * @typedef {object} FrontWindows
  * @property {number} [every=3] Metres from one group to the next.
  * @property {(number | object)[]} [at] In place of that, the middle of each group, metres from the wall's left end as seen from outside, below nought from its right one; one that differs from the others is told as `{ at, width, sill, ... }`,
  *   with whatever of these words it has of its own.
+ * @property {object[]} [of] In place of `at`, what windows stand in one bay, each `{ at, width, ... }` with `at` metres from the bay's left end: the wall has as many bays of about `every` metres as
+ *   it is long, the same as its piers of that `every`.
+ * @property {boolean} [mirror=false] Whether every other bay has them the other way round.
  * @property {number} [width=1.2] Of one window.
  * @property {number} [group=1] How many stand together.
  * @property {number} [gap=0.3] Metres between two of a group.
  * @property {number} [sill=0.9] Over the floor. @property {number} [head=2.4] Its top over the floor.
- * @property {number} [span=1] Over how many storeys one window goes.
+ * @property {number} [span=1] Over how many storeys one window goes; `head` then counts from the floor of the last of them.
  * @property {boolean} [band=false] One long window from margin to margin, parted by thin posts every `every` metres.
  * @property {number} [sunk=0.18] How deep the pane lies in the wall.
  * @property {number[]} [panes=[2, 1]] Panes across and up.
@@ -74,6 +85,21 @@ export function frontWith(front, more = {}) {
 }
 
 /**
+ * Where the windows of a front stand that is told bay by bay (`of`): every bay alike, or every other one the other way round.
+ *
+ * @param {{ every: number, of: object[], mirror?: boolean }} windows
+ * @param {number} length Of the wall, metres.
+ * @returns {object[]} As `at` takes them, from left to right.
+ */
+export function windowsOfBays({ every, of, mirror = false }, length) {
+  const count = Math.max(1, Math.round(length / every)),
+    wide = length / count;
+  return Array.from({ length: count }, (_, i) =>
+    of.map(each => ({ ...each, at: wide * i + (mirror && i % 2 ? wide - each.at : each.at) })).sort((a, b) => a.at - b.at),
+  ).flat();
+}
+
+/**
  * Plans the holes of one wall.
  *
  * @param {object} front What it says, over {@link FRONT_DEFAULTS}: `wall`, `margin`, `windows` ({@link FrontWindows}, or null for none), `balconies` (`FrontBalconies`), whose doors are among the holes, `loggias` (`FrontLoggias`), and `storeys`, a list of
@@ -83,7 +109,7 @@ export function frontWith(front, more = {}) {
  * @param {number[]} wall.levels The height of each floor and, last, of the wall's top.
  * @param {number} [wall.lowest=0] How many of the storeys are cellars: `front.storeys` counts from the first over them.
  * @param {number} [wall.ground] The same for its balconies, where `front.storeys` tells of the cellars too.
- * @param {{ u: number, storey: number, width: number, high: number }[]} [wall.doors=[]] Doors in it, `u` metres along it their middle; no window stands in their way.
+ * @param {{ u: number, storey: number, width: number, high: number, sill?: number }[]} [wall.doors=[]] Doors in it, `u` metres along it their middle, optional absolute sill height in the plan. No window stands in their way.
  * @param {(u: number, storey: number) => boolean} [wall.isOpen] Whether a window may be here: false where the ground stands against the wall.
  * @returns {object[]} From left to right by storeys: `{ u0, u1, v0, v1, storey, kind: 'window' | 'door' | 'loggia', ... }` with what the window or the door says of itself.
  */
@@ -94,8 +120,8 @@ export function planFront(front, { length, levels, lowest = 0, ground = lowest, 
       kind: 'door',
       u0: door.u - door.width / 2,
       u1: door.u + door.width / 2,
-      v0: levels[door.storey],
-      v1: levels[door.storey] + door.high,
+      v0: door.sill ?? levels[door.storey],
+      v1: (door.sill ?? levels[door.storey]) + door.high,
     })),
     taken = (u0, u1, v0, v1) =>
       holes.some(hole => hole.kind === 'door' && hole.u0 < u1 + 0.2 && hole.u1 > u0 - 0.2 && hole.v0 < v1 && hole.v1 > v0);
@@ -116,6 +142,10 @@ export function planFront(front, { length, levels, lowest = 0, ground = lowest, 
       if (u1 - u0 < 0.25 || taken(u0, u1, foot, top) || !isOpen((u0 + u1) / 2, storey)) return;
       if ([...balconies, ...loggias].some(at => at.storey === storey && at.u0 < u1 + 0.1 && at.u1 > u0 - 0.1)) return;
       if (extra && holes.some(hole => hole.u0 < u1 && hole.u1 > u0 && hole.v0 < top && hole.v1 > foot)) return;
+      if (top > levels.at(-1))
+        throw new RangeError(
+          `front: a window of storey ${storey} ends ${(top - levels.at(-1)).toFixed(2)} m over its wall; \`head\` counts from the floor of the last storey it spans`,
+        );
       holes.push({ ...words, kind: 'window', u0, u1, v0: foot, v1: top, storey });
     };
     if (band) {
@@ -126,11 +156,13 @@ export function planFront(front, { length, levels, lowest = 0, ground = lowest, 
     const wide = group * width + (group - 1) * gap,
       count = Math.max(1, Math.floor((room - wide) / every) + 1),
       begins = length / 2 - ((count - 1) * every) / 2;
-    if (!windows.at && wide > room + 0.01) {
+    if (!windows.at && !windows.of && wide > room + 0.01) {
       add((length - Math.min(room, width)) / 2, (length + Math.min(room, width)) / 2);
       return;
     }
-    for (const place of windows.at ?? Array.from({ length: count }, (_, i) => begins + i * every)) {
+    for (const place of windows.at ??
+      (windows.of && windowsOfBays(windows, length)) ??
+      Array.from({ length: count }, (_, i) => begins + i * every)) {
       const { at, ...own } = typeof place === 'number' ? { at: place } : place,
         words = { ...windows, ...own },
         from = (at < 0 ? length + at : at) - (words.group * words.width + (words.group - 1) * words.gap) / 2;

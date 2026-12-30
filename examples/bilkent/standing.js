@@ -4,12 +4,21 @@
  * @module
  */
 import { solidsAround } from 'roamwright/geometry/premises/around-house.js';
+import { treeStems } from 'roamwright/geometry/maps/map-woods.js';
 import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
+import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
+import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
 import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
 import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
 import { plans } from './buildings.js';
-import { DRUM } from './data/planting.js';
-import { LAID } from './data/furniture.js';
+import { EASTERN_VERGE } from './around/eastern-verge.js';
+import { WEST_BANK } from './around/west-bank.js';
+import { GATE_WOOD } from './around/boulevard.js';
+import { OFFICE_WOOD, WALK_WOOD } from './around/dogramaci.js';
+import { LOWER_BANK } from './around/lower-bank.js';
+import { EAST_HILL } from './around/east-hill.js';
+import { MARKET_BANK } from './around/market-bank.js';
+import { BOUGHS, DRUM } from './data/planting.js';
 import { centerGrounds } from './center/grounds.js';
 import { avenueLamps, junctionPosts } from './center/roadside.js';
 import { builtAt, outlines } from './country.js';
@@ -17,7 +26,7 @@ import { creepersOnWalls } from './creepers.js';
 import { EXTRA_BLOCKS, EXTRA_ROWS, EXTRA_SPOTS } from './extras/index.js';
 import { furniture } from './furnished.js';
 import { isPlantedHere } from './green/planting.js';
-import { crossings, doorsOfCampus, thingsByHouses } from './ground.js';
+import { crossings, doorsOfCampus, isSoil, thingsByHouses } from './ground.js';
 import { isOdeon } from './odeon/figures.js';
 import { gardenShrubs, yardPlaces } from './staff-quarter.js';
 import { SLOPE_SHEDS } from './lojmans/slope.js';
@@ -30,13 +39,10 @@ import { BENCHES, ROUNDED } from './things.js';
 /** The seed of all that grows and stands there. */
 export const SEED = 11;
 
-/** Paving and roads that keep grass out and ring underfoot, with the floors of sport, the lines and the covers on them. */
-export const HARD = new Set([...LAID, 'paint', 'marking', 'metal']);
 const GROUND_COVER = new Set(['bunchGrass', 'thistle', 'yarrow', 'ivyMat']), // which one walks through
   TRUNK = 0.5, // metres about a tree's middle which nobody walks through
   BUSH = 0.55,
   POST = 0.45,
-  TREE_NUMBERS = 5, // of each in the list of trees
   LOW_NUMBERS = 8; // of each in a bed's rows
 
 // outlines beside the map's houses in which nothing grows
@@ -69,11 +75,11 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z);
  */
 export function standingOn({ surfaceAt, groundAt }, roads) {
   const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
-    isSoft = (x, z) => !isOdeon(x, z) && !HARD.has(surfaceAt(x, z)),
+    isSoft = (x, z) => !isOdeon(x, z) && isSoil(surfaceAt(x, z)),
     isOpen = (x, z) => isOutside(x, z) && isSoft(x, z) && !isPlantedHere(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
     crossed = crossings(),
     placed = [...known, ...EXTRA_BLOCKS],
-    byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen, heightAt: groundAt }),
+    byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen, surfaceAt, heightAt: groundAt }),
     furnished = [...byWays, ...EXTRA_ROWS],
     clear = [
       ...[...furnished, ...placed, ...EXTRA_SPOTS].map(({ x, z }) => ({ x, z, r: 2 })),
@@ -84,8 +90,25 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
       ...thingsByHouses(),
     ],
-    more = quarterPlants({ isSoft, roads, houses: [...outlines, ...BARE], things: clear }),
-    { trees, pits, low: planted } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more }),
+    place = { isSoft, roads, houses: [...outlines, ...BARE], things: clear },
+    more = quarterPlants(place),
+    fillSlopes = (stems, beds) =>
+      [MARKET_BANK, EAST_HILL, GATE_WOOD, OFFICE_WOOD, WALK_WOOD, LOWER_BANK, WEST_BANK, EASTERN_VERGE].map(
+        ({ rect, tracks = [], ways, ...stand }) => {
+          const hedges = beds.filter(({ x, z }) => x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1);
+          const wood = standWoodsAmong({
+            ...place,
+            ...stand,
+            boughs: BOUGHS,
+            roads: [...roads, ...tracks],
+            things: [...clear, ...treeStems(stems, { rect, r: 2.6 }), ...hedges.map(({ x, z }) => ({ x, z, r: 1.3 }))],
+          });
+          // Keep each hedge with its wood so planting another hillside cannot change its colours.
+          if (ways) wood.shrubs.push(...plantWays({ ways, isFree: isOpen, clear, seed: SEED }));
+          return wood;
+        },
+      ),
+    { trees, pits, low: planted } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more, fillSlopes }),
     low = [...planted, ...gardenShrubs(groundAt, isOpen)],
     solids = solidsOfRows(furnished, { heightAt: groundAt }),
     rounds = (rows, numbers, r) =>
@@ -94,7 +117,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
     ...{ furnished, trees, pits, low, solids },
     climbing: creepersOnWalls(groundAt, SEED),
     blocks: [
-      ...rounds(trees, TREE_NUMBERS, TRUNK),
+      ...treeStems(trees, { r: TRUNK }),
       ...known.slice(ROUNDED.length).map(({ x, z }) => ({ x, z, r: POST })),
       ...low.filter(({ names: [plant] }) => !GROUND_COVER.has(plant)).flatMap(({ rows }) => rounds(rows, LOW_NUMBERS, BUSH)),
       ...blocksOf(solidsOfRows(byWays, { heightAt: groundAt }), { heightAt: groundAt }),
@@ -109,10 +132,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
  * @returns {(x: number, z: number, room: number) => boolean} Whether a point is in no house and has no tree within `room` metres.
  */
 export function clearOfTrees(trees) {
-  const stems = new PointBuckets(
-    Array.from({ length: trees.length / TREE_NUMBERS }, (_, i) => ({ x: trees[i * TREE_NUMBERS], z: trees[i * TREE_NUMBERS + 2] })),
-    8,
-  );
+  const stems = new PointBuckets(treeStems(trees), 8);
   // (the map's outline of the Odeon reaches over its front steps: what stands there is told by its own solids)
   return (x, z, room) => (isOutside(x, z) || isOdeon(x, z)) && !stems.some(x, z, room, stem => Math.hypot(stem.x - x, stem.z - z) < room);
 }

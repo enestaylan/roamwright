@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test, { afterEach, beforeEach } from 'node:test';
 import * as THREE from 'three';
+import { treesInPlan } from '../rendering/world/world-trees.js';
 import { createWorldLand } from '../rendering/world/world-land.js';
 import { createWorld as makeWorld } from '../rendering/world/world.js';
 import { openTitle } from '../rendering/pages/open-title.js';
@@ -476,6 +477,21 @@ test('a land made in parts does not wait for frames that show nothing', async ()
     },
   });
   assert.deepEqual(asked, [0, 1], 'it goes on, but the page is answered in time');
+  world.dispose();
+});
+
+test('a world passes the colours and crown light of a courtyard tree to the stand', async () => {
+  const world = await createWorld({
+    ...small,
+    trees: {
+      ...treesInPlan([{ kind: 'ash', places: [[2, 1]].values() }], ([x, y, z]) => [30 + z, y, 20 - x]),
+      growth: { ash: { form: 1, greens: [0x879745], wood: 0xa39a85 } },
+      canopy: { light: { about: 0.27 } },
+    },
+  });
+  assert.deepEqual(world.trees.places, [{ x: 31, z: 18 }]);
+  const tree = world.worldGroup.children.find(mesh => mesh.geometry?.attributes.aBark);
+  assert.match(tree.material.customProgramCacheKey(), /"about":0.27/);
   world.dispose();
 });
 

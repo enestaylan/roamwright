@@ -670,12 +670,12 @@ growRootBranch(into, mulberry32(4), [0.4, 0.1, 0], { direction: [1, 0, 0.2], len
 
 **Gives back:** Main stem path points.
 
-## Rows of trees, a belt of wood, a hedge or a rough verge along a road, a drive or a path
+## Rows of trees, a belt of wood, a hedge tree pits in paving or a rough verge along a road, a drive or a path
 
 `plantWays` of `geometry/plants/planted-ways.js` ([Groups and places](place.md)). What a road or a walk is planted with, set out by rule: rows of trees at a gardener's distance, deep belts of many kinds behind them, hedges, shrubs and unmown grass along the kerb. A row keeps to one kind for as long as it was planted at one time (`run`), a gap stands where a tree died, and no two trunks come nearer than either needs. It says only what stands where: `standPlaceTrees` (`rendering/plants/place-trees.js`) stands the trees, `createPlantBeds` (`rendering/plants/plant-beds.js`) the rest. Worker-safe.
 
 ```js
-import { plantGroves, plantWays } from 'roamwright/geometry/plants/planted-ways.js';
+import { plantGroves, plantTreePits, plantWays } from 'roamwright/geometry/plants/planted-ways.js';
 
 const plants = plantWays({
   ways: [{ line: [[0, 0], [160, 0]], width: 7, plants: [
@@ -686,10 +686,11 @@ const plants = plantWays({
   seed: 5,
 });
 const wood = plantGroves({ plots: [{ points: [[0, 0], [20, 0], [20, 30], [0, 30]], kinds: ['lime', 'ash'], apart: 4 }] });
+const pits = plantTreePits({ ash: [[3, 4, 0.6], [9, 4, 1]] }, size => size > 0.8 ? 0.6 : 0.4);
 plants[0]; // { x, z, kind: 'lime', size, turn }
 ```
 
-**Gives back:** `turn` about the vertical, for a hedge that of the way. **Shown by:** [bilkent/green/planting.js](../../examples/bilkent/green/planting.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
+**Gives back:** `turn` about the vertical, for a hedge that of the way. **Shown by:** [bilkent/center/median.js](../../examples/bilkent/center/median.js), [bilkent/green/planting.js](../../examples/bilkent/green/planting.js).
 
 ## Sheaves standing in rows on reaped fields, or the trees of a planted grove
 
@@ -783,6 +784,22 @@ const models = await orderStreetTrees(pool, { species: ['plane', 'locust'], seed
 
 **Gives back:** The job by its name, for `attachWorker`. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/worker.js](../../examples/bilkent/worker.js).
 
+## The names of street and park trees and the forms of each
+
+`TREE_KINDS` of `geometry/plants/tree-kinds.js` ([Wholes](whole.md)). Street and park trees and the register of species and forms grown by name with `growKind`. Each stream keeps the same seed independent of which other kinds a world grows.
+
+```js
+import { TREE_KINDS } from 'roamwright/geometry/plants/tree-kinds.js';
+
+const forms = TREE_KINDS.blueSpruce.forms.length; // how many forms to choose among in growKind('blueSpruce', { form })
+```
+
+**In `TREE_KINDS`:** `youngPoplar`, `whitePoplar`, `creepingJuniper`, `maple`, `ash`, `blackPine`, `blueSpruce`, `oak`, `spruce`, `cedar`, `pine`, `willow`, `cypress`, `birch`, `poplar`, `silverPoplar`, `lime`, `chestnut`, `plum`, `juniper`, `plane`, `locust`, `heaven`.
+
+**Made of:**
+
+- `geometry/plants/avenue-trees.js`: The trees set out along roads, avenues and the belts beside them, as numbers `growTree` takes: the Lombardy poplar, the silver poplar, the lime, the horse chestnut, the wild plum and the upright juniper.
+
 ## The watered fields round a walled city or along a river
 
 `createIrrigatedFields` of `geometry/plants/irrigated-fields.js` ([Parts](part.md)). The long parcels of a watered plain: where each lies and what grows on it.
@@ -864,6 +881,4 @@ const thick = driftOf('poppy', 12, 40); // 0 to 1
 
 ## Inner parts that several share
 
-- `geometry/plants/avenue-trees.js`: The trees set out along roads, avenues and the belts beside them, as numbers `growTree` takes: the Lombardy poplar, the silver poplar, the lime, the horse chestnut, the wild plum and the upright juniper.
-- `geometry/plants/tree-kinds.js`: Street and park trees and the register of species and forms grown by name with `growKind`.
 - `geometry/plants/tree-wood.js`: The wood of a grown tree: each limb one skin from its foot to its tip, so no joint shows, swollen where it leaves its parent, the bole flared into roots that run out and down under the ground.

@@ -22,7 +22,7 @@ export { createHoursAway, DEFAULT_ROLE_HOURS } from './crowd-hours.js';
 export { DEFAULT_CROWD_BEARER, DEFAULT_CROWD_ROLES, PEOPLES, peopleOf } from './crowd-kinds.js';
 export { movedWalker, pacer, stander, STANDER_SIZE } from './crowd-stander.js';
 export { THING_GRIPS, THING, THING_SIZES, holdsOf } from './held-things.js';
-export { figureBody, habitsClear, armsOut, crowdBody } from './habits-clear.js';
+export { figureBody, habitsClear, armsOut, crowdBody, measuredLook, standsOut } from './habits-clear.js';
 export { tapsAt } from './crowd-today-poses.js';
 export { blinkNow, blinkOf, crowdFace, crowdFaceAt } from './crowd-face.js';
 export { createCrowdAlarms } from './crowd-alarms.js';

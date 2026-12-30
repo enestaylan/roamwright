@@ -4,9 +4,10 @@ import test from 'node:test';
 import { CityFaces, facesApart, ROOM, SIDE, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { buildHouse } from '../geometry/towns/city-building.js';
 import { planQuarter } from '../geometry/towns/city-quarter.js';
+import { frontKind } from '../geometry/towns/city-far-front.js';
 import { LEVEL } from '../geometry/towns/city-window.js';
 import { cityGlassUniforms, createCityGlass } from '../rendering/towns/city-glass.js';
-import { cityUniforms } from '../rendering/towns/city-material.js';
+import { cityUniforms, createCityMaterial } from '../rendering/towns/city-material.js';
 import * as THREE from 'three';
 
 const { houses } = planQuarter({ seed: 7 }),
@@ -17,10 +18,14 @@ test('every surface fits beside both worn sides in the same byte', () => {
     colour = [120, 100, 80];
   for (const kind of Object.values(SURFACE)) assert.ok(kind < SURFACES && kind + 3 * SURFACES <= 255);
   faces.use(SURFACE.travertine, colour).slab([0, 1], [0, 1], [0, 1], SIDE.all);
-  faces.use(SURFACE.paint, colour).panel(3, 0, 4, 1);
+  faces.use(SURFACE.mottledTravertine, colour).slab([2, 3], [0, 1], [0, 1], SIDE.all);
+  faces.use(SURFACE.paint, colour).panel(4, 0, 5, 1);
   const parts = faces.parts(),
-    [stone, paint] = facesApart(parts, [SURFACE.travertine]);
+    [stone, rest] = facesApart(parts, [SURFACE.travertine]),
+    [mottled, paint] = facesApart(rest, [SURFACE.mottledTravertine]);
   assert.equal(stone.faces, 6);
+  assert.equal(mottled.faces, 6);
+  assert.equal(mottled.kind[0], SURFACE.mottledTravertine + 3 * SURFACES);
   assert.equal(paint.faces, 1);
   assert.equal(stone.box, parts.box);
   assert.equal(stone.kind[0], SURFACE.travertine + 3 * SURFACES);
@@ -105,4 +110,16 @@ test('a window keeps its reflection when a real room replaces the painted room',
     glass.dispose();
   }
   assert.equal(keys.size, 2);
+});
+
+test('the card reads the whole number of a pane, so that a distant front stays a wall with windows', () => {
+  const read = material => {
+    const { vertexShader, fragmentShader } = THREE.ShaderLib.standard,
+      shader = { uniforms: {}, vertexShader, fragmentShader };
+    material.onBeforeCompile(shader);
+    return /vMade = vec2\((.*), aKind\.y\)/.exec(shader.vertexShader)[1];
+  };
+  assert.ok(frontKind(0.42, 0.48) >= SURFACES); // cut to a surface's number, it would be a room as large as its bay
+  assert.equal(read(createCityGlass(cityGlassUniforms(cityUniforms(), null))), 'aKind.x');
+  assert.equal(read(createCityMaterial(cityUniforms())), `mod(aKind.x, ${SURFACES}.0)`);
 });

@@ -156,6 +156,7 @@ function createCopies() {
  *   of about `size` metres on them, which stand in rows along streets that lie as `turn`.
  * @param {{ x: number, z: number, turn?: number, foot?: number, clear?: number, parts: import('./far-bodies.js').FarPart[] }[]} [o.marks=[]] What is known by its own shape, as `raiseFarBody` takes it; no house stands within
  *   `clear` metres of it. All of them are kept in the file `0/marks`, which no level leaves out.
+ * @param {{ x: number, z: number, radius: number }[]} [o.skyline=[]] Clusters of houses that form a landmark together. Keep their buildings within this many metres of the centre at every level.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether a house may stand there: something else builds the others.
  * @param {(x: number, z: number) => string} [o.fileOf] In which file a house is kept; those of one are drawn together.
  * @param {typeof FAR_LOOKS} [o.looks=FAR_LOOKS]
@@ -168,6 +169,7 @@ export function buildFarHouses({
   outlines = [],
   squares = [],
   marks = [],
+  skyline = [],
   isFree = () => true,
   fileOf = () => 'all',
   looks = FAR_LOOKS,
@@ -179,9 +181,13 @@ export function buildFarHouses({
     walls = createFarWalls(),
     stands = [],
     grey = rgb(TAR);
+  function houseFile(x, z) {
+    for (const centre of skyline) if ((x - centre.x) ** 2 + (z - centre.z) ** 2 <= centre.radius ** 2) return MARKS;
+    return fileOf(x, z);
+  }
   function stand({ x, z, long, deep, turn, storeys, look }, isPlain = false) {
     const { kind, storey, roof, walls: hues, roofs } = looks[look],
-      file = fileOf(x, z),
+      file = houseFile(x, z),
       high = storeys * storey + (roof ? 0 : 1),
       y = heightAt(x, z),
       wall = rgb(pick(hues)).map(value => value * (0.94 + random() * 0.1)),
@@ -226,7 +232,7 @@ export function buildFarHouses({
       [x, z] = points.reduce(([sx, sz], [px, pz]) => [sx + px / points.length, sz + pz / points.length], [0, 0]);
     if (!isClear(x, z)) continue;
     const { kind, bay, storey, roof, walls: hues, roofs } = looks[look],
-      file = fileOf(x, z),
+      file = houseFile(x, z),
       y = heightAt(x, z),
       high = storeys * storey + 0.8,
       own = Math.floor(random() * 256),

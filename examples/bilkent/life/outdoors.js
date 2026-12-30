@@ -17,6 +17,7 @@ import { joinWays, ledToStreets, waysApart } from 'roamwright/motion/towns/foot-
 import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
 import { atChairs, placesOf } from 'roamwright/motion/towns/chair-parties.js';
 import { roadsideWays } from 'roamwright/motion/towns/roadside-ways.js';
+import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { onBench, onFlight, onRoundSteps, pictureOf, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
 import { doorSteps } from '../bodies.js';
 import law, { around as garden } from '../buildings/b.js';
@@ -36,7 +37,7 @@ import { libraryPlan } from '../library.js';
 import { QUARTER, freeBenches, oldCouple, streetsOnFoot } from '../lojmans/people.js';
 import { spots, views } from '../place.js';
 import { kerbSides } from '../road-looks.js';
-import { BOWL } from '../square.js';
+import { BOWL, BOWL_WALL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
 import { STAFF_HOUSES, staffDoors, staffWays, yardBenches, yardStays } from '../staff-quarter.js';
@@ -95,7 +96,7 @@ const NORTH = QUARTER.within[3]; // z where the north of the staff's quarter beg
 /** The parts of the campus, each with people of its own: the ground they keep to, `[x0, z0, x1, z1]`, how many there are at the busiest hour, and what is theirs alone. */
 const PARTS = [
   {
-    ...{ name: 'square', within: [-118, -134, 116, 200], count: 380 },
+    ...{ name: 'square', within: [-118, -134, 116, 200], count: 190 },
     crowded: '-41.6,24 -37.2,24.2 -36.2,18.6 -30,6.4 -14.4,18.6 -11.4,16.4 -15.6,13 -33,9.4 -17.2,16.2 -12,12.6 -48.4,17.6 -20.4,10.2',
     lawns: [
       { count: 6, area: '-61,23 -56.5,19 -57,44 -61.5,44 -62,30' },
@@ -108,7 +109,7 @@ const PARTS = [
     wears: TEACHERS, // one of them among students, on the grass, on the steps or on the way
   },
   {
-    ...{ name: 'library green', within: [-2, -234, 118, -100], count: 48 }, // few ways and two doors: between the library, the rectorate and the refectory
+    ...{ name: 'library green', within: [-2, -234, 118, -100], count: 30 }, // few ways and two doors: between the library, the rectorate and the refectory
     lawns: [
       ...PLACE_LAWNS,
       { count: 6, area: '30,-172 60,-185 78,-190 66,-170 45,-172' },
@@ -116,23 +117,23 @@ const PARTS = [
     rings: '92.6,-116.6 79,-139 69,-164 84,-188 103,-140 101,-187 90,-159 60,-178',
   },
   {
-    ...{ name: 'arts', within: [-118, 186, 116, 348], count: 120 },
+    ...{ name: 'arts', within: [-118, 186, 116, 348], count: 64 },
     lawns: [{ count: 4, area: '4,190 19,190 19,232 4,232' }],
     rings: '-40,300 -36,306 -33.6,280 -8,281 14,280.6 26,298 -24,200.4 -29,240 47.6,322 14,331',
   },
   {
-    ...{ name: 'mayfest', within: [178, 74, 312, 148], count: 95 },
-    lawns: [{ count: 120, area: '194,100 212,92 250,88 290,86 300,100 276,118 250,130 224,138 204,130' }],
+    ...{ name: 'mayfest', within: [178, 74, 312, 148], count: 56 },
+    lawns: [{ count: 56, area: '194,100 212,92 250,88 290,86 300,100 276,118 250,130 224,138 204,130' }],
     rings: '208,130 244,121 270,99 222,104 200,106 214,98 216,120 231,95 236,110 228,130 247,96 256,106 262,116 280,92 288,99 278,110 240,132',
     wears: [...HEADSCARVES, ...HEADSCARVES],
   },
   {
-    ...{ name: 'studios', within: [62, 205, 118, 340], count: 20, lawns: [], rings: '96,300 88,270' }, // the ways behind the houses of art
+    ...{ name: 'studios', within: [62, 205, 118, 340], count: 12, lawns: [], rings: '96,300 88,270' }, // the ways behind the houses of art
     wears: HEADSCARVES,
   },
   // the south of the staff's quarter and the market: some on their way, somebody on a bench, children in the yard with whoever minds them; its north is `QUARTER`'s
   {
-    ...{ name: 'by the market', within: [22, NORTH, 262, -330], count: 50, who: QUARTER.who },
+    ...{ name: 'by the market', within: [22, NORTH, 262, -330], count: 32, who: QUARTER.who },
     ...{ rings: `${yardStays.rings} ${yardStays.play}`, doors: staffDoors.filter(({ z }) => z > NORTH) },
   },
   { ...QUARTER, doors: [...QUARTER.doors, ...staffDoors.filter(({ z }) => z <= NORTH)] },
@@ -243,7 +244,22 @@ function rimStays() {
 }
 const bowlStays = () => {
   const { y } = LEVELS.find(({ name }) => name === 'science');
-  return onRoundSteps({ ...BOWL, y, rows: [2, 3, 5, 6, 8], from: 0.2, to: 1.1, at: ON_STEPS, minutes: [8, 25], between: 4.5, busy: 4 });
+  const top = y + BOWL.rows * BOWL.high, // what the feet of whoever sits on the wall round it stand on
+    wall = arcLine([BOWL.x, BOWL.z], BOWL_WALL.inner, 0.45 * Math.PI, 1.01 * Math.PI, 0.6);
+  return [
+    ...onRoundSteps({ ...BOWL, y, rows: [2, 3, 5, 6, 8], from: 0.2, to: 1.1, at: ON_STEPS, minutes: [8, 25], between: 4.5, busy: 4 }),
+    ...rowAlong({
+      line: wall,
+      y: top + BOWL_WALL.high - 0.45,
+      rest: 'sit',
+      back: 0.14,
+      at: ON_A_BENCH,
+      minutes: [6, 20],
+      between: 5,
+      busy: 4,
+      seed: 7,
+    }),
+  ];
 };
 const BROAD = 4.5; // metres from which a flight has room for whoever sits on it
 const flightStays = (within, flights) =>
@@ -401,7 +417,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
           ...staysOn([...BENCHES, ...yardBenches], within, groundAt, name),
           ...flightStays(within, flights),
           ...ringStays(rings),
-          ...greenStays((x, z) => isIn(within, x, z) && isSquare === z >= -100),
+          ...greenStays((x, z) => isIn(within, x, z) && isSquare === z >= -100, groundAt),
           ...pictureStays(within),
           ...lawnStays(lawns, standing, groundAt),
           ...(isSquare

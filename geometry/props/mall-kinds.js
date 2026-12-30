@@ -19,19 +19,19 @@ const letters = (on, more) => ({ part: letterRow, on, text: 'A', stroke: 0.2, ou
 export const MALL = {
   gableCanopy: {
     title: 'Glass gable over an entrance',
-    takesRoom: ({ wide = 14, deep = 6, eaves = 8, rise = 2.6 }) => ({ wide, deep, high: eaves + rise, back: 0 }),
+    takesRoom: ({ wide = 14, deep = 6, eaves = 8, rise = 2.6, post = 0.42 }) => ({ wide: wide + post, deep, high: eaves + rise, back: 0 }),
     barsBy: ['canopy.bars'],
     recipe: { canopy: { part: gableCanopy } },
   },
   meshScreen: {
     title: 'Screen of steel mesh',
-    takesRoom: ({ wide = 24, out = 0.9, high = 5 }) => ({ wide, deep: out + 0.2, high, back: 0 }),
+    takesRoom: ({ wide = 24, out = 0.9, high = 5 }) => ({ wide: wide + 0.08, deep: out + 0.2, high, back: 0 }),
     bars: false,
     recipe: { screen: { part: meshScreen } },
   },
   roofSign: {
     title: 'Sign on a roof',
-    takesRoom: ({ wide = 18, deep = 1.4, high = 2.6, legs = 1.2 }) => ({ wide, deep: deep + 0.2, high: high + legs }),
+    takesRoom: ({ wide = 18, deep = 1.4, high = 2.6, legs = 1.2 }) => ({ wide, deep: deep + 0.2, back: deep + 0.05, high: high + legs }),
     bars: false,
     recipe: {
       frame: { part: roofSignFrame },
@@ -48,7 +48,7 @@ export const MALL = {
   },
   castLamp: {
     title: 'Street lamp of cast iron',
-    takesRoom: ({ high = 3 }) => ({ wide: 0.4, deep: 0.4, high: high + 0.8 }),
+    takesRoom: ({ high = 3 }) => ({ wide: 0.5, deep: 0.5, high: high + 0.8 }),
     flame: { size: 0.02, light: 0.7, tint: [1, 0.74, 0.42] },
     recipe: {
       post: { part: castPost },

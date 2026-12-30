@@ -13,6 +13,21 @@
 import { releaseArray, releaseIndexArray, releasePositionArray } from '../meshes/geometry-view.js';
 
 /**
+ * The same for several geometries that are drawn together: each array that one of them alone has gives its memory back at once, also where somebody still
+ * holds what it was made from.
+ * @param {THREE.BufferGeometry[]} geometries
+ */
+export function allCardOnly(geometries) {
+  const holders = new Map(),
+    attributesOf = ({ index, attributes }) => [index, ...Object.values(attributes)].filter(attribute => attribute?.array);
+  for (const attribute of new Set(geometries.flatMap(attributesOf)))
+    holders.set(attribute.array.buffer, (holders.get(attribute.array.buffer) ?? 0) + 1);
+  for (const geometry of geometries) {
+    for (const attribute of attributesOf(geometry)) attribute.isOwn = holders.get(attribute.array.buffer) === 1;
+    cardOnly(geometry);
+  }
+}
+/**
  * Marks a static geometry's index and every attribute to let go of its CPU copy once uploaded, after its bounding sphere
  * is known (three.js reads the positions for it). For geometry that nothing reads back on the CPU.
  * @param {THREE.BufferGeometry} geometry

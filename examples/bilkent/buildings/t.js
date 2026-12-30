@@ -10,12 +10,14 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, seatedRound, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { courtFront } from '../court-front.js';
+import { FACULTY_WALL } from '../data/houses.js';
 import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { HEALTH, SCIENCE } from '../notices.js';
 
-const CONCRETE = 0xc9c6bd,
+const CONCRETE = FACULTY_WALL.T,
   GREEN = 0x1f6a5e,
   DARK = 0x2a2c2e,
   MARBLE = 0xa29b8d,
@@ -407,6 +409,7 @@ export default {
   fronts: [
     { near: [0.5, -43], windows: null }, // against A
     { near: [3, -48.6], windows: null },
+    ...courtFront([5.65, -60], { long: 24.4, bays: 7, top: 2, cellars: 1 }), // on the court with A and H
     // the storey below lies in the ground at the south and the east
     ...[[-12, -38.2], [5.65, -60]].map(near => ({ near, storeys: [0], windows: null })), // prettier-ignore
     { near: [-25.4, -41], windows: null },
@@ -423,7 +426,8 @@ export default {
 };
 
 // The café's tables on the square, which lies higher than its floor.
-const TABLES = terrace([[-35, -50.6], [-38.6, -52.6], [-38.4, -48.9], [-38.6, -45.4], [-39, -42]], { y: -2.43, color: 0x3d4a44, cloth: [ORANGE] }); // prettier-ignore
+const TERRACE_Y = -2.43;
+const TABLES = terrace([[-35, -50.6], [-38.6, -52.6], [-38.4, -48.9], [-38.6, -45.4], [-39, -42]], { y: TERRACE_Y, color: 0x3d4a44, cloth: [ORANGE] }); // prettier-ignore
 
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
@@ -523,7 +527,7 @@ export const around = {
     },
   ],
   flights: [
-    { from: [-33.2, -48.4], to: [-31.8, -48.4], y0: -2.2, y1: -3, width: 8, steps: 5, colour: 0x9b978f }, // the square lies higher than the café
+    { from: [-33.2, -48.4], to: [-31.8, -48.4], y0: TERRACE_Y, y1: -3, width: 8, steps: 4, colour: 0x9b978f }, // the square lies higher than the café
     {
       from: [-13.6, -31.4],
       to: [-13.6, -36.2],

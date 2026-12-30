@@ -51,9 +51,18 @@ const nameHtml = ({ name, sub, parts }) =>
 /** The page that shows a title's `tall` picture, as a media query. */
 export const UPRIGHT = '(max-aspect-ratio: 3/4)'; // a phone held upright, on which a wide picture shows but a strip of itself
 
+/** The size of a title's picture, and of the `sharp` one that a screen of more dots takes in its place, in pixels. */
+export const PICTURE_WIDTHS = { usual: 1920, sharp: 3840 };
+
+// The picture covers the page: where that is narrower than 16 to 9 it is drawn wider than the page is.
+const SHARP_SIZES = 'max(100vw, 177.8vh)';
+
+const sharpHtml = ({ src, sharp }) =>
+  sharp ? ` srcset="${escapeHtml(`${src} ${PICTURE_WIDTHS.usual}w, ${sharp} ${PICTURE_WIDTHS.sharp}w`)}" sizes="${SHARP_SIZES}"` : '';
+
 /** The picture behind the words, the first thing a page asks for. */
-const pictureHtml = ({ src, tall = null }) =>
-  `<div class="tt-picture" aria-hidden="true"><picture>${tall ? `<source media="${UPRIGHT}" srcset="${escapeHtml(tall.src)}" />` : ''}<img src="${escapeHtml(src)}" alt="" fetchpriority="high" /></picture></div>`;
+const pictureHtml = ({ src, sharp = '', tall = null }) =>
+  `<div class="tt-picture" aria-hidden="true"><picture>${tall ? `<source media="${UPRIGHT}" srcset="${escapeHtml(tall.src)}" />` : ''}<img${sharpHtml({ src, sharp })} src="${escapeHtml(src)}" alt="" fetchpriority="high" /></picture></div>`;
 
 /** One way in: the button that leads there. */
 const wayHtml = ({ name, id, value }) =>
@@ -90,7 +99,7 @@ export const linesHtml = lines => lines.map(([keys, does]) => `<b>${escapeHtml(k
  *   there.
  * @param {ReadonlyArray<{ name: string, href: string }>} [options.links=[]] Smaller links under the ways.
  * @param {boolean} [options.canvas=true] Whether there is a canvas behind the words, for a backdrop.
- * @param {{ src: string } | null} [options.picture=null] A picture behind the words, by its address beside the page.
+ * @param {{ src: string, sharp?: string } | null} [options.picture=null] A picture behind the words, by its address beside the page, and a `sharp` one, twice as wide, for a screen that can show it.
  * @param {boolean | string} [options.bar=true] Whether the loading bar stands in the column; as a text, what it says before the first step.
  * @returns {string}
  */
@@ -113,7 +122,7 @@ export function titleHtml({
 }) {
   checkRows('titleHtml', 'ways', ways, { name: 'text', 'id?': 'text', 'value?': 'text' });
   checkRows('titleHtml', 'links', links, { name: 'text', href: 'text' });
-  if (picture) checkRows('titleHtml', 'picture', [picture], { src: 'text', 'from?': 'any' });
+  if (picture) checkRows('titleHtml', 'picture', [picture], { src: 'text', 'sharp?': 'text', 'from?': 'any' });
   const lines = [
     canvas && '<canvas id="t-sky" aria-hidden="true"></canvas>',
     picture && pictureHtml(picture),

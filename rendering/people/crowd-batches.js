@@ -18,6 +18,8 @@
  */
 
 import * as THREE from 'three';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
+import { disposeView } from '../gpu/dispose-meshes.js';
 import { crowdGeometry } from '../../geometry/people/crowd-geometry.js';
 
 import { createHash } from '../../math/numbers/random.js';
@@ -79,17 +81,17 @@ export const walkerAsked = (looks = DEFAULT_CROWD_LOOKS, kinds) => askedOf({ i: 
 export const looksAsked = (looks = DEFAULT_CROWD_LOOKS, kinds) => looks.map(([, look], i) => askedOf({ i, look }, looks, kinds));
 
 // How those of a look hold themselves (motion/crowds/crowd-pose.js): what is on their back, how far out an arm hangs beside a bag, the habits of their hands.
-const ownWays = (look, near, breadth) => ({
+const ownWays = (look, { figures: [near], stands }, breadth) => ({
   laden: !!look.laden,
   out: look.beside ? armsOut(near, breadth) : null,
-  habits: habitsClear(HABITS, crowdBody(near), breadth, handSizeOf(look)),
+  habits: habitsClear(HABITS, stands ?? crowdBody(near), breadth, handSizeOf(look)),
 });
 
 /**
  * Creates a page-scoped instanced crowd batch manager holding cached crowd materials, pose texture, baked distant walks, lazily raised near
  * look batches, and worker look orders.
  * @param {object} config
- * @param {boolean} [config.releaseWalkPixels=false] - Drop baked gait pixels on upload when the renderer recreates on context loss.
+ * @param {boolean} [config.releaseWalkPixels=true] - Whether the page lets go of the baked walks once the card has them; not for a world that goes on after a lost context without being raised anew.
  * @param {THREE.Object3D} config.scene Scene receiving instanced crowd meshes.
  * @param {() => THREE.Material} [config.createColourMaterial] Factory returning a fresh base colour material.
  * @param {(() => THREE.Material)|null} [config.createFarMaterial=null] Optional lighter material factory for far walk batches.
@@ -126,7 +128,7 @@ const ownWays = (look, near, breadth) => ({
  */
 export function createCrowdBatches({
   scene,
-  releaseWalkPixels = false,
+  releaseWalkPixels = true,
   createColourMaterial = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }),
   createFarMaterial = null,
   buildFigure,
@@ -244,10 +246,11 @@ export function createCrowdBatches({
       cloak: figure.cloak,
       tall: look.h || 1,
       rig,
-      geos: made.figures.map(crowdGeometry),
+      // (their arrays are only on the card once they were drawn: a crowd raised anew draws views of the same)
+      geos: made.figures.map(arrays => cardOnly(crowdGeometry(arrays))),
       grip,
       clear: figure.armClear,
-      own: ownWays(look, made.figures[0], figure.sx),
+      own: ownWays(look, made, figure.sx),
       holds: holdsOf(look, figure.sx, rig.sockets[EYE_R]),
     });
   }
@@ -289,7 +292,7 @@ export function createCrowdBatches({
     for (const { mesh, first, shadow } of activeBatches.batches) {
       if (shadow) {
         shadow.removeFromParent();
-        shadow.geometry.dispose();
+        disposeView(shadow.geometry);
         shadow.dispose();
       }
       if (first) {
@@ -297,7 +300,7 @@ export function createCrowdBatches({
         first.dispose();
       }
       mesh.removeFromParent();
-      mesh.geometry.dispose();
+      disposeView(mesh.geometry);
       mesh.dispose();
     }
     poseTexture?.dispose();
@@ -305,6 +308,11 @@ export function createCrowdBatches({
     poseU.value = null;
     activeBatches = null;
     wanted.clear();
+  }
+
+  // What the looks are drawn from, once no crowd will be raised again.
+  function letGoLooks() {
+    for (const { geos } of Object.values(figures)) for (const geometry of geos) geometry.dispose();
   }
 
   const holdLooks = on => (held = on);
@@ -488,6 +496,7 @@ export function createCrowdBatches({
     sendPoseAppend,
     sendPoses,
     dropCrowdBatches,
+    letGoLooks,
     flushCrowdBatch,
     holdLooks,
     looksWanted,

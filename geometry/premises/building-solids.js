@@ -21,7 +21,9 @@ import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { FOOTING, SLAB } from './plan-rooms.js';
 import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
-import { roofHeight, slopeSolids } from './sloped-roof.js';
+import { crownOver } from './front-plan.js';
+import { standsOverRoof } from './pitched-roof.js';
+import { raisedWalls, roofHeight, slopeSolids } from './sloped-roof.js';
 import { railsOfStairs } from './stair-rails.js';
 import { facesRound, wallFrom } from './stair-well.js';
 import { drumWalls } from '../props/revolving-parts.js';
@@ -232,7 +234,18 @@ export function buildingSolids(building) {
     place = placePrism(building),
     solids = [],
     add = prism => solids.push(place(prism));
-  for (const room of rooms) if (!room.over) for (const points of floorOf(room)) add({ points, y0: room.y - SLAB, y1: room.y, floor: true });
+  for (const room of rooms) {
+    if (room.over) continue;
+    for (const points of room.court?.rim ?? floorOf(room)) add({ points, y0: room.y - SLAB, y1: room.y, floor: true });
+    for (const approach of room.approaches ?? []) {
+      approach.floors.forEach(add);
+      approach.rails.forEach(add);
+    }
+    if (room.court) {
+      room.court.floors.forEach(add);
+      room.court.rails.forEach(add);
+    }
+  }
   const isSloped = roof.kind === 'sloped',
     lastTop = storeys.at(-1).y + storeys.at(-1).height,
     // a wall under a slope ends with it
@@ -252,10 +265,10 @@ export function buildingSolids(building) {
       end = wall.kind === 'outer' ? 0 : wall.thick / 2, // it reaches into the walls it meets
       doorways = wall.doors
         .filter(door => !door.barred)
-        .flatMap(({ u, opening, glazed, high, ways: places }) =>
+        .flatMap(({ u, y: sill, opening, glazed, high, ways: places }) =>
           places.map(({ off, wide }) => {
             const half = (glazed ? wide : opening.wide) / 2;
-            return { u0: u + off - half, u1: u + off + half, v1: wall.y + (glazed ? high : opening.high) };
+            return { u0: u + off - half, u1: u + off + half, v0: sill, v1: sill + (glazed ? high : opening.high) };
           }),
         ),
       ways = [...doorways, ...wall.holes.filter(hole => hole.kind === 'way')].sort((a, b) => a.u0 - b.u0),
@@ -311,8 +324,15 @@ export function buildingSolids(building) {
   }
   leaningSolids(fronts, add);
   for (const front of fronts) {
-    const { kind = 'parapet', high = PARAPET } = front.words.crown ?? {};
-    if (kind !== 'parapet' || (roof.kind !== 'flat' && front.storeys.includes(storeys.length - 1))) continue;
+    const { kind = 'parapet', high = PARAPET } = crownOver(front) ?? {},
+      raised = raisedWalls(roof, front);
+    for (const { from, to, high: under } of raised) add({ points: strip(front, from, to, -0.25, 0), y0: front.levels.at(-1), y1: under });
+    if (raised.length) continue;
+    if (
+      kind !== 'parapet' ||
+      (roof.kind !== 'flat' && front.storeys.includes(storeys.length - 1) && !(roof.kind === 'pitched' && standsOverRoof(front)))
+    )
+      continue;
     for (const { from, to } of front.bare)
       add({ points: strip(front, from, to, -0.25, 0), y0: front.levels.at(-1), y1: front.levels.at(-1) + high });
   }

@@ -27,12 +27,11 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { kindOf } from '../../runtime/kinds/kinds.js';
-import { wallFrame } from '../builder/city-surface.js';
 import { roomOf } from '../props/spread.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
 import { ceilingOf } from './plan-rooms.js';
 import { columnsOf } from './building-solids.js';
-import { innerWalls } from './inner-walls.js';
+import { stretchesOf } from './inner-walls.js';
 import { ceilingParts, lampPlaces } from './room-ceiling.js';
 import { climbsAlong } from './stair-walls.js';
 
@@ -71,6 +70,7 @@ import { climbsAlong } from './stair-walls.js';
  */
 
 const STUDY = ['classroom', 'seminarRoom', 'computerRoom', 'lectureRoom'],
+  HEADS = 0.05, // how much wider than itself the head of what hangs at a window may be, metres
   WIRED = ['laboratory', 'computerRoom'];
 
 /**
@@ -150,28 +150,6 @@ export function boxRound(points, y0, y1) {
 }
 
 const meets = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.z0 < b.z1 && a.z1 > b.z0 && a.y0 < b.y1 && a.y1 > b.y0;
-
-/**
- * The faces of a room's walls that things hang on.
- *
- * @param {ReturnType<import('./building-plan.js').readBuilding>} building
- * @param {object} room One of its `rooms`.
- * @returns {{ wall: object, frame: object, offset: number, u0: number, u1: number, holes: object[], isSolid: boolean }[]} Each with its frame, how far along it the room goes (`u0` to
- *   `u1`), the holes in that stretch, and whether it is a wall at all: not glass, nor open.
- */
-export function stretchesOf(building, room) {
-  return innerWalls(building, room).flatMap(line =>
-    line.map(({ wall, line: { from, to }, inner, offset, isB }) => {
-      const { frame, length } = wallFrame(to, from, 0),
-        uOf = ([x, z]) => (x - to[0]) * frame.ax + (z - to[1]) * frame.az,
-        [u0, u1] = [uOf(inner[1]), uOf(inner[0])],
-        holes = wall.holes
-          .map(hole => ({ ...hole, ...(isB ? {} : { u0: length - hole.u1, u1: length - hole.u0 }) }))
-          .filter(hole => hole.u1 > u0 + 0.05 && hole.u0 < u1 - 0.05);
-      return { wall, frame, offset, u0, u1, holes, isSolid: wall.kind === 'wall' || wall.kind === 'outer' };
-    }),
-  );
-}
 
 // What of a stretch is wall from floor to ceiling, but for the holes in it.
 function solidOf({ u0, u1, holes }) {
@@ -460,8 +438,14 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
           if (hole.kind !== 'window') continue;
           const [u0, u1] = [Math.max(hole.u0, stretch.u0), Math.min(hole.u1, stretch.u1)],
             [low, top] = [hole.v0 - room.y, Math.min(hole.v1 - room.y, lid - 0.06)],
+            // what is wider than its window ends before that of the next one along the wall, with its head
+            besides = stretch.holes
+              .filter(({ kind }) => kind === 'window')
+              .map(next => (next.u0 >= hole.u1 ? next.u0 - hole.u1 : hole.u0 - next.u1)),
+            clear = Math.min(...besides.filter(gap => gap >= 0)),
             many = fits && rule.each ? Math.max(1, Math.ceil(((u1 - u0) * fits) / rule.each - 0.05)) : 1,
-            wide = ((u1 - u0) / many) * (many > 1 ? Math.min(0.985, fits ?? 1) : (fits ?? 1));
+            share = (u1 - u0) / many,
+            wide = Math.min(share * (many > 1 ? Math.min(0.985, fits ?? 1) : (fits ?? 1)), share - HEADS + (many > 1 ? 0 : clear));
           if (u1 - u0 < 0.3 || (fits && wide < least)) continue;
           if (rule.under && low < SILL_LEAST) continue;
           for (let i = 0; i < many; i++) {

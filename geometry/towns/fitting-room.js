@@ -16,10 +16,12 @@
  */
 import { cabinetSize } from './service-things.js';
 import { planClubStand } from './club-stand.js';
+import { bicycleStands } from './parked-cycles.js';
 import { RECYCLED } from './kind-things.js';
 
 const POST = 0.2, // half the ground of a post with its foot
-  STAND = 0.85; // metres from hoop to hoop
+  STAND = 0.85, // metres across a bicycle with its hoop
+  WHEEL = 0.9; // from the hoop to either end of the bicycle
 
 const known =
   (wide, before, behind, high) =>
@@ -35,7 +37,10 @@ const ROOM = {
   cart: known(1.9, 0.5, 0.5, 2),
   featherFlag: () => ({ wide: 0.8, before: 0.4, behind: 0.4, high: 3 }),
   postNotice: () => ({ wide: 0.4, before: POST, behind: POST, high: 1.6 }),
-  bicycles: ({ count = 4 }) => ({ wide: count * STAND, before: 0.9, behind: 0.9, high: 1 }),
+  bicycles: row => {
+    const hoops = bicycleStands(row);
+    return hoops.length ? { wide: hoops.at(-1) - hoops[0] + STAND, before: WHEEL, behind: WHEEL, high: 1 } : null;
+  },
   bicycle: () => ({ wide: 1.6, before: 0.3, behind: 0.3, high: 1 }),
   kickScooters: ({ count = 3 }) => ({ wide: count * 0.56, before: 0.6, behind: 0.6, high: 1.1 }),
   scooters: ({ count = 2 }) => ({ wide: count * 0.75, before: 0.9, behind: 0.9, high: 1.1 }),
@@ -88,12 +93,23 @@ export const boxesOf = row =>
 /**
  * The same as round places, for whoever finds their way among them: the `blocks` of `createPlacePeople` and the like. A club's stand keeps its banners and the legs of its tent free as well.
  *
+ * A locked rack keeps the corners by its wheels clear while leaving room to reach the lock.
  * @param {object} row As `buildFitting` takes it.
  * @param {number} [free=0.12] Metres kept free about it.
  * @returns {{ x: number, z: number, r: number }[]}
  */
 export function roundPlacesOf(row, free = 0.12) {
   if (row.kind === 'clubStand') return planClubStand(row.stand, { ...row, turn: Math.atan2(-(row.az ?? 0), row.ax ?? 1) }).blocks;
+  // A circle spanning the full bike either blocks the rider at the lock or lets a walker cut the corner. Cover each wheel separately.
+  if (row.kind === 'bicycles' && row.lock) {
+    const half = WHEEL / 2;
+    return bicycleStands(row).flatMap(along =>
+      [-half, half].map(out => {
+        const [x, z] = pointOf(row, along, out);
+        return { x, z, r: Math.hypot(STAND / 2, half) + free };
+      }),
+    );
+  }
   return partsOf(row).flatMap(({ at: [along, out], wide, deep }) => {
     const count = Math.max(1, Math.ceil(wide / Math.max(1, deep)));
     return Array.from({ length: count }, (_, i) => {

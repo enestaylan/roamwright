@@ -101,6 +101,7 @@ In `places`.
 | `desc`          | words                                    | a line about it, on its card                                                                                           |
 | `reach`         | number                                   | how far about its middle a tap or a look finds it, metres (`createWorldTells`)                                         |
 | `h`             | number                                   | how high above the ground its name stands, metres: over its roof unless given (`createWorldNames`)                     |
+| `sight`         | numbers                                  | a distant landmark's summit [x, y, z] in world metres. The place itself is where one looks from.                       |
 | `far`           | number                                   | from how far off its name is read, metres: the taller, the farther, unless given                                       |
 
 ### A person
@@ -138,7 +139,7 @@ In `people`, or `people.list`.
 
 ### Trees
 
-In `trees.kinds`: `broadleaf`, `conifer`, `pine`, `cedar`, `cypress`, `willow`, `olive`, `fruitTree`, `acacia`, `thornTree`, `burntTree`.
+In `trees.kinds`: `broadleaf`, `conifer`, `olive`, `fruitTree`, `acacia`, `thornTree`, `burntTree`, `youngPoplar`, `whitePoplar`, `creepingJuniper`, `maple`, `ash`, `blackPine`, `blueSpruce`, `oak`, `spruce`, `cedar`, `pine`, `willow`, `cypress`, `birch`, `poplar`, `silverPoplar`, `lime`, `chestnut`, `plum`, `juniper`, `plane`, `locust`, `heaven`.
 
 ### Looks of people
 
@@ -310,13 +311,16 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 
 `standWorldTrees` of `rendering/world/world-trees.js`.
 
-| Option    | What it is                                                            |
-| --------- | --------------------------------------------------------------------- |
-| `size`    | Side of the land they stand on.                                       |
-| `count`   | How many trees.                                                       |
-| `kinds`   | Names of `WORLD_TREES`; those beside each other in the list mix most. |
-| `clearAt` | Whether a tree may stand there.                                       |
-| `seed`    | Decides what is left to chance; the world's own unless given.         |
+| Option    | What it is                                                                                                                                   |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `size`    | Side of the land they stand on.                                                                                                              |
+| `count`   | How many trees.                                                                                                                              |
+| `kinds`   | Names of `WORLD_TREES`; those beside each other in the list mix most.                                                                        |
+| `growth`  | Form, colours and tiers of branches by registered name, as for `growKind`.                                                                   |
+| `canopy`  | Light through the leaves and the bark surface for the whole stand.                                                                           |
+| `at`      | Trees that have their place, besides those: in a yard, at a well; `size` 1 unless given, `kind` one of `kinds`, left to chance unless given. |
+| `clearAt` | Whether a tree may stand there.                                                                                                              |
+| `seed`    | Decides what is left to chance; the world's own unless given.                                                                                |
 
 ### grass
 
@@ -326,7 +330,7 @@ In `createWorld`, each by its name: `false` for none, an object of these options
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `flowers` | What flowers where it is `damp`, `fair`, `dry` and `left` unmown, by the names of `HERBS`; null for none; what the country has unless given. |
 | `reach`   | How many times as far as usual each ring of it stands, from the inmost.                                                                      |
-| `clearAt` | Where grass may stand: not on a road that was laid, nor in a house.                                                                          |
+| `clearAt` | Where grass may stand, and its leaves hang: not on a road that was laid, nor in a house.                                                     |
 | `seed`    | Other grass; the world's own unless given.                                                                                                   |
 
 ### people

@@ -2,14 +2,23 @@
  * What a worker does of the estates while the world opens: it plans their houses, makes the form each has from afar, and grows their woods.
  * @module
  */
-import { buildMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
+import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
+import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
+import { mappedQuarterJobs } from 'roamwright/geometry/towns/mapped-quarter-jobs.js';
+import { buildRockOutcrop } from 'roamwright/geometry/towns/rock-outcrop.js';
+import { LEDGES } from '../around/west-bank.js';
+import { LOWER_WALL } from '../around/lower-bank.js';
+import { officeRailings, WALK_WIRE } from '../around/dogramaci.js';
+import { fitBoulevardMasts } from '../around/masts.js';
 import { bareLand } from '../levels.js';
+import { coffeeGrounds } from '../coffee-house/grounds.js';
+import { builtAt, outlines } from '../country.js';
 import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
 import { estateGardens } from './gardens.js';
 import { estateHouses, shopsOfHouse } from './houses.js';
 import { clubHalls } from './club-halls.js';
 import { pondDeck, pondReeds } from './pond-deck.js';
-import { STREETS } from './streets.js';
+import { BROAD, STREETS } from './streets.js';
 import { estateHedges, estateThings } from './things.js';
 import { estateWalls } from './walls.js';
 import { estateTrees } from './wood.js';
@@ -19,25 +28,40 @@ const HOUSES = 'estate houses',
   HEDGES = 'estate hedges',
   WALLS = 'estate walls';
 
-// The wire mesh belongs to the sports club. Its solids join the garden walls and the pond deck in the same collision index.
-function wallsAndGrounds() {
-  const club = clubHalls(),
-    parts = [estateWalls(), pondDeck(), club];
-  return { meshes: club.meshes, walls: parts.flatMap(({ walls }) => walls), solids: parts.flatMap(({ solids }) => solids) };
+// What the estates' own planting has to keep clear of besides themselves: the roads they open on, the houses round about, and the coffee house in its garden at their gate.
+const COFFEE_WAYS = coffeeGrounds.areas.filter(({ line }) => line),
+  woods = () =>
+    estateTrees({ heightAt: bareLand, roads: [...ROUND_ROADS, ...FAR_ROADS, ...COFFEE_WAYS], outlines: [...outlines, coffeeGrounds.plot] });
+function freeGround() {
+  const paved = coffeeGrounds.areas.filter(({ points, surface }) => points && surface !== 'grass').map(({ points }) => points),
+    onPaving = insideFootprints(paved),
+    offRoads = clearGround({ roads: ROUND_ROADS, verge: BROAD }),
+    offDrive = clearGround({ roads: COFFEE_WAYS, verge: 0.5 });
+  return (x, z) => offRoads(x, z) && offDrive(x, z) && !builtAt(x, z) && !onPaving(x, z);
 }
 
-/** @returns {Record<string, Function>} The jobs by their names, for `attachWorker`. */
-export const estateJobs = () => ({
-  [HOUSES]: () =>
-    buildMappedQuarter(
-      { houses: estateHouses(), streets: STREETS, heightAt: bareLand, things: estateThings() },
-      { allFronts: true, shops: shopsOfHouse },
-    ),
-  [HEDGES]: () => ({ hedges: estateHedges(), ...estateGardens(), reeds: pondReeds() }),
-  [WALLS]: wallsAndGrounds,
-  [TREES]: () =>
-    estateTrees({ heightAt: bareLand, roads: [...ROUND_ROADS, ...FAR_ROADS] }).map(({ kind, x, z, size }) => ({ kind, x, z, size })),
+// The opposite banks of the two parking aisles on 1598.
+const banks = heightAt => [LOWER_WALL.build(), buildRockOutcrop({ ...LEDGES, heightAt })];
+
+// Keep the club and the boulevard on the same weave, with a separate mesh for the metalwork.
+const grounds = land => ({
+  parts: [estateWalls(), pondDeck(), clubHalls(), officeRailings(land), ...banks(land.heightAt)],
+  wire: WALK_WIRE,
+  heightAt: land.heightAt,
+  fittings: posts => fitBoulevardMasts(posts, land.bareAt),
 });
+
+const recipes = {
+  names: { houses: HOUSES, green: HEDGES, walls: WALLS, trees: TREES },
+  plan: () => ({ houses: estateHouses(), streets: STREETS, heightAt: bareLand, things: estateThings(freeGround()) }),
+  fronts: { allFronts: true, shops: shopsOfHouse },
+  green: () => ({ hedges: estateHedges(freeGround()), ...estateGardens(), reeds: pondReeds() }),
+  trees: woods,
+};
+
+/** @param {Function} land The laid ground for the walls along the graded boulevard.
+ * @returns {Record<string, Function>} The jobs by their names, for `attachWorker`. */
+export const estateJobs = land => mappedQuarterJobs({ ...recipes, grounds: () => grounds(land()) });
 
 /**
  * @param {object} pool Workers that do {@link estateJobs}.

@@ -350,11 +350,25 @@ await createWorld({
 
 **A house that is heard** from within is `createHouseSounds` (`runtime/sound/house-sounds.js`): its outline and floor, talk by its hours, and rows as `createSoundPlaces` takes them, those `isOutside` heard only at its tables outside. A coffee machine's milk is the voice `steam`. `examples/bilkent/coffee-house/sounds.js` has one. `practiceSounds` (`runtime/sound/practice-sounds.js`) gives such rows for a school of music or a flat: a piano, a violin or a clarinet behind a window, at scales and phrases that are begun again.
 
+**Hearing the people who are there.** With `createPlaceLife`, give `createWorld` the following sound option. The conversation follows the groups outside and the occupied floor inside. A house's multiplier uses its name in `houses`. The jets use the land's `strikes`. The rumble follows the nearest loud bus, with a hiss when its doors open, and a ball is heard when it bounces. Call `life.show` after `standWorldPremises` so it knows which plan surrounds the listener (`premises.home()`, including a fixed view). A place without a page can use `createLifeSounds` directly.
+
+```js
+import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
+
+const heard = { strikes: [], levels: { archive: 0.04, dining: 1.5 } },
+  soundOf = life => given =>
+    createWorldSound({
+      ...given,
+      life: life.sounds(heard),
+      surfaceAt: (x, z, inside) => (inside ? 'stone' : 'earth'),
+    });
+```
+
 **Seen from a roof or from the air**, such a town is all towers, roofs and streets to the horizon. `towerStyle` (`geometry/towns/tower-styles.js`) picks a house its way of building by its height and age out of eleven kinds, from brick lofts and stepped cakes of 1930 to glass needles, and `planSkyline` asks it for every house of its own; `masses` in a style say how such a tower steps back, notches its corners, wears a crown and stops for a storey of machines. `fingerPiers` (`geometry/towns/finger-piers.js`) runs piers into a river, and `createCityHorizon` (`rendering/towns/city-horizon.js`) draws the rest of the city, with its cars, parks and water. The shadows of the whole town come with `standCityQuarter`: `shade: { houses }` names more houses that throw one, `shade: null` leaves only the sharp shadow round the visitor. And `air: { light: { clears: 0.9, opposite: 0.6, window: 0.7 } }` lets walls and panes that look away from a low sun stand in the blue of the sky, as towers do; in a narrow street leave them out.
 
 **Beasts among them** are rows too: `bringHerds({ herds, strays, seed })` (`rendering/world/world-herds.js`) is the `bring` of the world's `people`, with herds that graze about a place and dogs and cats that go about among the people. Whoever is added to the crowds after they are raised is not drawn. Give the crowds `herdSkins: createHerdSkins({ run })` with the loader of `rendering/animals/creature-herd-cast.js` in your world's worker, and its workers cast the beasts while the page draws on.
 
-**The people of a place with a day of its own**, a campus, a station, a market, are `createPlacePeople` (`motion/towns/place-people.js`): they come out of one door and go in at another, sit down on benches, steps, a low wall or the grass, read, write, eat and talk there in twos and threes, stand in a line at a kiosk, and get up and go on. How many are about, and how many of them stay, goes by the hour. Rain sends whoever sits in the open indoors. `ringOf`, `onBench`, `rowAlong` and `strewn` (`motion/towns/place-spots.js`) lay out where they stay. For a café, pass the same groups from `tableWithChairs` that furnished the terrace to [`terraceGuests`](../motion/towns/terrace-guests.js). It fits the guests to those chairs and nearby benches, and gives `createPlacePeople` the paths, doors and obstacles in map coordinates. A world takes them as `movers`:
+**The people of a place with a day of its own**, a campus, a station, a market, are `createPlacePeople` (`motion/towns/place-people.js`): they come out of one door and go in at another, sit down on benches, steps, a low wall or the grass, read, write, eat and talk there in twos and threes, stand in a line at a kiosk, and get up and go on. How many are about, and how many of them stay, goes by the hour. Rain sends whoever sits in the open indoors. `ringOf`, `onBench`, `rowAlong`, `inRows` and `strewn` (`motion/towns/place-spots.js`) lay out where they stay; a stay with a `rite` (`motion/people/rites.js`) has all of them bow, kneel or rise together at the hours it tells, on a floor or a lawn. For a café, pass the same groups from `tableWithChairs` that furnished the terrace to [`terraceGuests`](../motion/towns/terrace-guests.js). It fits the guests to those chairs and nearby benches, and gives `createPlacePeople` the paths, doors and obstacles in map coordinates. A world takes them as `movers`:
 
 ```js
 import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
@@ -366,9 +380,10 @@ import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 
 const people = {
   clothes: [0xd8d4c8, 0x23262e, 0x7d2f34, 0x2f4a6d],
-  createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'warm', looks: STUDENT_LOOKS }) }),
-  movers: ({ groundAt }) => [
+  createCrowds: dressedPeople({ looks: wardrobeOf({ season: 'warm', looks: STUDENT_LOOKS, umbrellas: 0.5 }) }),
+  movers: ({ groundAt, isRaining }) => [
     createPlacePeople({
+      isRaining,
       ways: [{ line: [[-40, 0], [0, 0], [40, 0]], width: 5 }], // prettier-ignore
       doors: [{ x: -40, z: 0 }, { x: 40, z: 6, yaw: Math.PI, busy: 2 }], // prettier-ignore
       stays: [
@@ -382,6 +397,8 @@ const people = {
   ],
 };
 ```
+
+In rain, people leave open seats and queues. Set `roofed: true` on a stay or queue under cover to keep people there with umbrellas down. With `inRain: true` on a stay, people remain in the open with umbrellas up. The standing groups at a door with `keeps` do this. Their neighbours on exposed steps go inside.
 
 By default `lessonHours` gives the share of people on the street. To fill a room during selected lessons, use `lessonHours({ first: 9, long: 0.75, gap: 0.25, count: 6, periods: [0, 2, 5] })`. The room fills for the first, third and sixth lessons and empties between them. Set `during` to give the share present in class (1 by default).
 
@@ -531,7 +548,21 @@ await createWorld({
 
 A house can also be put together from walls and roofs that are there, with a `recipe` in place of `form`: [Make a house of your own](make-a-house.md).
 
-A house looks at the nearest road unless `rot` turns it. Trees keep off the roads, the houses and what a visitor sees first; a `clearAt: (x, z) => ...` of your own in `trees` adds to that.
+A house looks at the nearest road unless `rot` turns it. Trees keep off the roads, the houses and what a visitor sees first; a `clearAt: (x, z) => ...` of your own in `trees` adds to that. Trees that have their place, in a court or before a door, are `at: [{ x, z, size, kind }]`, beside the `count` that grows by itself, or alone with `count: 0`. For a high crown over a walk, use the street kit’s pruned plane, for example `trees: { kinds: ['plane'], count: 0, at: [{ kind: 'plane', x: 6, z: 8, size: 0.7 }] }`. The same tree grows from `growKind('plane')` in `geometry/plants/plant-trees.js`. Every name in `TREE_KINDS` works here, including `ash` for an open crown and `maple` for a close one. With a worker, it grows the tree and makes its distant picture together.
+
+For groups of trees on a plan, `treesInPlan(rows, put)` takes each kind and its `places` in plan metres. Pass the same `put([x, y, z])` as for the house to move and turn them together. Omit it for world coordinates.
+
+For a lighter variety in a court, set the form and colours in `growth` by registered kind. Both the wood and leaves use sRGB. The whole stand shares one `canopy`. It takes the `roughness` and `light` of `createTreeMaterial` from `rendering/plants/tree-material.js`, with the world's wind. For example, lower `through` to let less light through the leaves.
+
+```js
+import { treesInPlan } from 'roamwright/rendering/world/world-trees.js';
+
+const trees = {
+  ...treesInPlan([{ kind: 'ash', places: [[6, 8]] }]),
+  growth: { ash: { form: 1, greens: [0x879745, 0x778d39], wood: 0xa39a85 } },
+  canopy: { light: { through: 0.2 } },
+};
+```
 
 **Machines** work by themselves: `machines: [{ kind: 'jibCrane', x: 6, z: -12 }, { kind: 'gate', x: 0, z: 40 }]` stands a crane that lifts its load and swings it round, and a gate that opens at six and shuts at eight. One walks through it only while it is open. [Make a machine](make-a-machine.md#what-turns-lifts-and-opens) has the kinds there are, how to change one, and how to make your own.
 
@@ -637,7 +668,7 @@ await createWorld({
 
 `bird: 'raven'` is enough to change the kind alone, and `bird: false` flies as an eye without a body. The camera is the visitor's own eyes, in flight as on foot; the bird's head only lies in the view, still, whichever way one looks, and `WORN_BIRD` (`rendering/animals/visitor-bird.js`) names where. A film, a named view, a room and a walk show no bird. `createWorld` joins it to the world by `birdIn` and `flyerIn` (`rendering/world/world-flyer.js`): its call goes to the world's sound, and its people look up at it. A flock of small birds scatters before it when it is told where it is: `createBirdFlock({ …, feared: () => flyerIn(world) })`. A page with a player of its own takes the same bird by `createVisitorBird`.
 
-**Buildings one walks and flies into.** `standWorldPremises` ([walk-in buildings](walk-in-buildings.md)) lights the doors one can go in by: a warm glow on each (of a glazed front on its doorways alone), and a pillar of light at the main door of each house, so that they are told from the houses that stay shut (`doorLights: false` for none, or a look of its own over `DOOR_LIGHTS`). With `doorLights: { close: 0.08, near: [6, 30] }` the glow on the case and ground rises from eight percent to full strength between 6 and 30 metres. The light over the leaf fades with the square of that share to leave the glass and handles visible. On foot one goes in at the door; in flight too: who flies at a door is drawn to its middle, and within the bird is smaller, slower and close to the walls (`motion/visitor/close-quarters.js`). Esc leaves the house.
+**Buildings one walks and flies into.** `standWorldPremises` ([walk-in buildings](walk-in-buildings.md)) lights the doors one can go in by: a warm glow on each (of a glazed front on its doorways alone), and a pillar of light at the main door of each house, so that they are told from the houses that stay shut (`doorLights: false` for none, or a look of its own over `DOOR_LIGHTS`). With `doorLights: { close: 0.08, near: [6, 30] }` the glow on the case and ground rises from eight percent to full strength between 6 and 30 metres. The light over the leaf fades with the square of that share to leave the glass and handles visible. For a carved door try `doorLights: { near: [4, 18], fill: 0 }`. Up to four metres only the frame and paving glow. The light spreads over the leaf by eighteen metres. On foot one goes in at the door; in flight too: who flies at a door is drawn to its middle, and within the bird is smaller, slower and close to the walls (`motion/visitor/close-quarters.js`). Esc leaves the house.
 
 ## 4. Change the page
 
@@ -928,6 +959,8 @@ Another town has other habits and other walls: `air: { awake: (hour, out) => out
 
 Its evening has figures of its own. `air: { light: { lampColour: [9.5, 7, 4.5], spill: 1, gleam: 3, rooms: 2.4 } }` says how strong the street lamps are, how much of their light the street throws back at walls, trees and people, how clearly wet asphalt mirrors it, and how bright rooms are; `sky: { palette: GLOW_OVER_TOWN }` (`rendering/towns/city-air.js`) is the night sky over a lit town. In the rain drops fall through the light of each lamp (`createLampDrizzle`). `planQuarter({ stands: roundStops })` puts a stop wherever its trams and buses halt, with people waiting at it; `buildStop` makes one of glass, of boards or a post alone. `createStreetLife({ umbrellas: 0.4, getRain: () => world.sky.env.rain, away: 0.1 })` gives four in ten an umbrella, which goes up as it begins to rain (no more than have a hand free and a look with one), and lets nine in ten stay out by night.
 
+**Nothing is held twice in memory; you need do nothing for it.** Whatever the engine builds for a world (its land, trees, grass, houses, people and their clothes) gives its arrays back to the page once the graphics card has them. If code of your own reads the array of a mesh later, copy what you need before the first picture.
+
 ## 6. Leave a part out, or make it yourself
 
 `false` leaves a part out. A function makes another in its stead, from what the engine's own would have been given. `WORLD_PARTS` (`rendering/world/world-parts.js`) lists every part, the options it takes and the call that makes it, so that each can be had without the whole.
@@ -1025,6 +1058,14 @@ export const PAGES = {
 ```
 
 Every place of the world gets a page at its address, with its name and what is told of it; `PAGES` adds the longer words and the picture of those people look for most. `readWorldPlaces` reads the places from the world itself, `joinPages` adds `PAGES`, and `writePlacePages` (all in `scripts/place-pages.mjs`) writes the pages into the published folder and gives back their addresses for the sitemap. `node scripts/world-pictures.mjs <world>` takes the pictures, each from the view whose `place` it is.
+
+A landmark beyond the border can be seen from a lookout inside it. Give the landmark the lookout's `x` and `z` for travel and the distant summit's `sight` in world metres. Its small name stands above that point when the view is clear. Both maps show its direction where the name fits. Passing the lookout leaves the visitor's address alone. Give the place a view looking at the summit so its address and picture open on the same scene. With `level: 0` both heights are absolute. Near the eye of this view, the camera keeps enough range for the sight even on a phone, up to the world's far plane. Haze and weather still apply. Where a cluster of buildings forms the skyline, give `farCountryJobs` a `houses.skyline` list such as `[{ x: 130, z: -4200, radius: 300 }]` to keep houses within those circles at every level.
+
+```js
+const ridge = { name: 'North ridge', kind: 'landmark', x: 15, z: -80, sight: [130, 210, -4200] };
+const lookout = { name: 'ridge', place: ridge.name, fly: true, level: 0, eye: [ridge.x, 35, ridge.z], look: ridge.sight };
+// Add ridge to places and lookout to views.
+```
 
 ## How much you write
 

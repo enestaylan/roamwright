@@ -42,7 +42,7 @@ const ADDRESS = 'https://example.com/town/',
   PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Millbrook</title><meta name="description" content="A town."><link rel="canonical" href="${ADDRESS}">
 <link rel="modulepreload" href="made-1/world.js"><script type="importmap">{"imports":{"x":"./x.js","href=\"y":"z"}}</script></head>
-<body><h1 class="tt-name">Millbrook</h1><img src="../logo.svg"><div class="tt-picture"><picture><source srcset="tall.webp" /><img src="wide.webp" /></picture></div><div id="t-enter"><button>Enter</button></div><a href="https://example.com/">out</a><script type="module" src="made-1/world.js"></script></body></html>
+<body><h1 class="tt-name">Millbrook</h1><img src="../logo.svg"><div class="tt-picture"><picture><source srcset="tall.webp" /><img srcset="wide.webp 1920w, /sharp.webp 3840w" src="wide.webp" /></picture></div><div id="t-enter"><button>Enter</button></div><a href="https://example.com/">out</a><script type="module" src="made-1/world.js"></script></body></html>
 `;
 
 function emptySite(t) {
@@ -92,6 +92,7 @@ test('each place of a world has the world itself at its address, found and told 
 
   const ferry = read('location/the-ferry');
   assert.ok(ferry.includes('srcset="../../tall.webp"') && ferry.includes('src="../../wide.webp"'));
+  assert.ok(ferry.includes('srcset="../../wide.webp 1920w, /sharp.webp 3840w"'));
   assert.ok(ferry.includes('<title>The ferry (İskele) · Millbrook in 3D</title>'), 'one without a word in `pages.js` tells of itself');
   assert.ok(ferry.includes('crosses &lt;twice&gt; a day'));
 });
@@ -151,4 +152,15 @@ test('every example world gives each of its places an address of its own, read f
     for (const { slug, page } of joinPages({ places }, (await import(pages)).PAGES).places)
       if (page) assert.ok(existsSync(new URL(`${world}/places/${slug}.webp`, examples)), `${world}: no picture of ${slug}`);
   }
+});
+
+test('the index points at a distant sight and links to the lookout, leaving crowded links accessible', async () => {
+  const { placesPageHtml } = await import('../runtime/pages/place-page.js');
+  const places = WORLD.places.map(row => (row.slug === 'mill' ? { ...row, sight: [1000, 60, 0] } : row));
+  const html = placesPageHtml({ ...WORLD, places }, { address: ADDRESS, box: [-100, -100, 100, 100] });
+  assert.match(html, /href="..\/location\/mill\/" class="sight west" style="left:97.07%;top:50.00%;--turn:0.0000rad"/);
+  const crowd = Array.from({ length: 12 }, (_, i) => ({ ...places[0], slug: 'view-' + i }));
+  const page = placesPageHtml({ ...WORLD, places: crowd }, { address: ADDRESS, box: [-100, -100, 100, 100] });
+  assert.equal(page.match(/aria-label="The mill"/g).length, crowd.length);
+  assert.equal(page.match(/class="names"/g).length, 3);
 });

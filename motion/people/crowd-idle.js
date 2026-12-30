@@ -62,9 +62,10 @@ export const HABITS = [
     [0.61, -0.57, -0.05, -0.58, 0.3, 0.03, 0.04],
   ], // clasped behind the back: the back of one hand in the palm of the other
   [
-    [1.22, -1.32, 1.67, -1.5, -0.62, 0.13, 0.31],
-    [0.51, -1.21, 0.98, -1.92, -0.27, 0.16, 0.35],
-  ], // arms folded, both forearms along the body: the right hand on the left arm above its elbow, the left one under the right forearm
+    [1.22, -1.47, 1.67, -1.5, -0.62, 0.13, 0.31],
+    [0.51, -1.41, 0.98, -2.02, -0.27, 0.16, 0.35],
+  ], // arms folded, both forearms along the body. Each elbow is swung in towards the middle, since a forearm alone cannot reach from one side to
+  // the other, so that each hand lies at the other arm's elbow: the right one on the left arm above it, the left one under it
   [HANG, [0.6, -0.34, 0.5, -1.68, 0.5, 0.2, 0.17]], // a hand at the belt, elbow out
   [
     [0.52, -0.82, 0.65, -1.63, 0.55, 0.73, -0.62],

@@ -14,6 +14,8 @@ import { COMPANY } from '../examples/bilkent/graduate-company.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
+import { PAGES } from '../examples/bilkent/pages.js';
+import { addressSlug } from '../runtime/pages/place-addresses.js';
 import { places, spots, views } from '../examples/bilkent/place.js';
 import { STATUE } from '../examples/bilkent/square.js';
 import { ROUNDED } from '../examples/bilkent/things.js';
@@ -30,11 +32,28 @@ const campus = layCountry(campusGround(plans)),
   // It stands by files of its own (examples/bilkent/odeon/) in place of a body, and its doors open on the stone those lay.
   OF_ITSELF = 'odeon';
 
-test('every file of a building is on the campus, in place of a closed body', () => {
+test('every building has its file and replaces a mapped body on campus', () => {
   const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, '')),
     bodies = [...HOUSES, ...PLAIN.filter(({ way }) => RAISED.has(way))];
-  assert.deepEqual(files.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
+  assert.deepEqual(files.sort(), Object.keys(BUILDINGS).sort());
   assert.deepEqual(files.filter(name => name !== OF_ITSELF && !bodies.some(({ file }) => file === name)), [], 'without a mapped body'); // prettier-ignore
+});
+
+test('the mosque has one name on the map, its door, the garden view and the English page', () => {
+  const name = 'Doğramacızade Ali Paşa Camii',
+    marked = places.filter(place => place.name === name),
+    plan = BUILDINGS.mosque.default,
+    page = PAGES.places.find(({ native }) => native === name);
+  assert.equal(plan.name, name);
+  assert.equal(BUILDINGS.mosque.around.things.find(({ thing }) => thing === 'wallName').text, name.toLocaleUpperCase('tr'));
+  assert.ok(RAISED.has(6288828));
+  assert.equal(PLAIN.find(({ way }) => way === 6288828).file, 'mosque');
+  assert.equal(marked.length, 1);
+  assert.equal(marked[0].called, 'Doğramacızade Ali Paşa Mosque');
+  assert.equal(page.name, marked[0].called);
+  assert.equal(page.slug, addressSlug(page.name));
+  assert.equal(views.find(row => row.name === 'mosque').place, name);
+  assert.ok(campus.areaAt(...plan.at).isBare, 'only the hall floor covers its footprint');
 });
 
 test('the whole Center footprint, including the annex, stays clear of trees and plain buildings', () => {

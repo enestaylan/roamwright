@@ -2,7 +2,8 @@
  * L: three low blocks of two storeys, LA, LB and LC, side by side and joined by a bar with one corridor through all three.
  *
  * The plan lies along the house's own walls. Its outline is from OpenStreetMap (© OpenStreetMap contributors, ODbL), the
- * sides of its blocks drawn straight by less than 0.4 m. Known: the outline, the one door with its ramp in the inner corner, the panels in two colours. All rooms and both stairs are a guess.
+ * sides of its blocks drawn straight by less than 0.4 m. Known: the outline, the one door with its ramp in the inner corner, and by its photographs (north/121, 128) its cladding: tan sheets
+ * in line, a white band under the parapet and white corners, few small windows deep in the wall, the ends of the blocks higher and all but blind. All rooms and both stairs are a guess.
  *
  * @module
  */
@@ -12,9 +13,32 @@ import { board, dressedAs, picture, pots } from '../dress.js';
 import { CHANGES, DAY, LECTURES, OFFICE } from '../hours.js';
 import { TONGUES } from '../notices.js';
 
-const BEIGE = 0xa8916f,
-  CREAM = 0xdad3be,
-  WHITE = 0xecebe6;
+const WHITE = 0xecebe6,
+  MODULE = 1.05, // metres: the sheets are 0.8, 1.2 and 1 of it broad, by turns
+  sheets = colour => ({ surface: 'cladding', colour, wear: 0.22, seed: MODULE * 100 }),
+  TAN = sheets(0xc8b592),
+  PALE = sheets(0xe6e2d3);
+const OUTLINE = [
+  ...[[-11.3, 22.5], [-4.25, 22.4], [-4.25, 0], [5.35, -0.2], [5.35, 17.8], [13, 17.8], [13.1, 21.2], [19.65, 21], [19.65, -1.6], [28.3, -1.8]], // prettier-ignore
+  ...[[28.3, 17.2], [35.9, 17.1], [36, 20.5], [44, 20.3], [43.1, -25.1], [35.5, -25], [35.5, -21.6], [28.4, -21.4], [28.4, -10.4], [19.65, -10.2]], // prettier-ignore
+  ...[[19.65, -25.1], [12.2, -24.9], [12.2, -20.8], [4.8, -20.8], [4.8, -9.5], [-5.6, -9.2], [-5.6, -23.8], [-11.5, -23.8], [-11.5, -19.6], [-19.2, -19.6]], // prettier-ignore
+  ...[[-18.5, 18.6], [-11.4, 18.5]], // prettier-ignore
+];
+// Its walls, one from each corner to the next: a block's end runs across, more than 16 m off the long corridor.
+const WALLS = OUTLINE.map((from, i) => {
+  const to = OUTLINE[(i + 1) % OUTLINE.length];
+  return {
+    near: [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2],
+    long: Math.hypot(to[0] - from[0], to[1] - from[1]),
+    isEnd: Math.abs(from[1] - to[1]) < 1 && Math.abs(from[1]) > 16,
+  };
+});
+// A long side is white where it meets an end, as high as the house.
+const corners = WALLS.flatMap(({ near, long, isEnd }, i) => {
+  if (isEnd || long < 8) return [];
+  const at = [WALLS.at(i - 1).isEnd && 0.6, WALLS[(i + 1) % WALLS.length].isEnd && long - 0.6].filter(Boolean);
+  return at.length ? [{ near, piers: { at, width: 1.2, out: 0.02, ...PALE } }] : [];
+});
 
 // One end of a block: rooms on both sides of its own corridor, which begins at the long one.
 const wing = (end, at) => [
@@ -84,12 +108,7 @@ const FLOOR = {
 export default {
   name: 'L Binası',
   ...{ at: [59, -19], y: -0.9, turn: -0.05 },
-  outline: [
-    ...[[-11.3, 22.5], [-4.25, 22.4], [-4.25, 0], [5.35, -0.2], [5.35, 17.8], [13, 17.8], [13.1, 21.2], [19.65, 21], [19.65, -1.6], [28.3, -1.8]], // prettier-ignore
-    ...[[28.3, 17.2], [35.9, 17.1], [36, 20.5], [44, 20.3], [43.1, -25.1], [35.5, -25], [35.5, -21.6], [28.4, -21.4], [28.4, -10.4], [19.65, -10.2]], // prettier-ignore
-    ...[[19.65, -25.1], [12.2, -24.9], [12.2, -20.8], [4.8, -20.8], [4.8, -9.5], [-5.6, -9.2], [-5.6, -23.8], [-11.5, -23.8], [-11.5, -19.6], [-19.2, -19.6]], // prettier-ignore
-    ...[[-18.5, 18.6], [-11.4, 18.5]], // prettier-ignore
-  ],
+  outline: OUTLINE,
   style: {
     ...dressedAs(TONGUES, ['globe', 'book', 'openBook', 'books', 'teaGlass']),
     wall: {
@@ -102,17 +121,32 @@ export default {
     floor: { surface: 'tile', colour: 0xb8b2a4, wear: 0.3 },
     door: { color: 0xb08a5c },
   },
+  // of every two modules of three sheets one has a window and one a slot under the ceiling, the slot a jamb narrower than its sheet
   front: {
-    wall: { surface: 'panel', colour: CREAM, wear: 0.35 },
-    windows: { every: 3.1, width: 0.85, group: 2, gap: 0.12, sill: 1, head: 2.3, panes: [1, 1], frame: WHITE },
-    piers: { every: 3.1, width: 1.05, out: 0.03, surface: 'panel', colour: BEIGE },
-    crown: { kind: 'parapet', high: 0.45, surface: 'panel', colour: BEIGE },
+    wall: TAN,
+    windows: {
+      ...{ every: 6 * MODULE, sill: 1.5, head: 2.45, panes: [1, 1], frame: WHITE, sunk: 0.26 },
+      of: [
+        { at: 2.5 * MODULE, width: MODULE },
+        { at: 3.4 * MODULE + 0.05, width: 0.8 * MODULE - 0.1, sill: 2.1 },
+      ],
+    },
+    bands: { low: -0.95, high: 0, out: 0.02, storeys: [2], ...PALE },
+    crown: { kind: 'parapet', high: 0.9, out: 0.05, ...TAN },
   },
-  // the ends of the blocks: blind and brown
-  fronts: [[-15, 18.5], [-8, 22.4], [9, 17.8], [16.5, 21.1], [32, 17.1], [40, 20.4]].map(near => ({ near, wall: { colour: BEIGE }, windows: null, piers: null })), // prettier-ignore
+  fronts: [
+    ...corners,
+    ...WALLS.filter(({ isEnd }) => isEnd).map(({ near }) => ({
+      near,
+      windows: { at: [2.5 * MODULE, 4.4 * MODULE], width: 0.9, sill: 1.35, head: 1.9, panes: [1, 1], frame: WHITE, sunk: 0.2, of: null },
+      bands: { low: 0, high: 0.94, out: 0.08, storeys: [2], past: true, ...TAN },
+      crown: { kind: 'parapet', high: 1.5, out: 0.05, ...PALE },
+    })),
+    ...WALLS.filter(({ isEnd }) => isEnd).map(({ near }) => ({ near, storeys: [0], windows: null })),
+  ],
   storeys: [
     {
-      height: 3.75,
+      height: 3.4,
       stairs: [{ area: [-3.9, -8.9, 2.6, -6.4], up: '+x', turns: 1 }, { area: [20.6, -9.6, 27.1, -6.9], up: '+x', turns: 1 }], // prettier-ignore
       rooms: storeyRooms(
         FLOOR,
@@ -143,7 +177,7 @@ export default {
       ),
     },
     {
-      height: 3.75,
+      height: 3.4,
       rooms: storeyRooms(
         FLOOR,
         {
@@ -159,7 +193,7 @@ export default {
 
 const COOLED = [
   [0.35, [-19.05, 2.5, -Math.PI / 2], [-18.75, 11.6, -Math.PI / 2], [43.4, -14.2, Math.PI / 2], [44, 12.4, Math.PI / 2]],
-  [4.1, [-19.15, -8.4, -Math.PI / 2], [-18.85, 8.5, -Math.PI / 2], [43.55, -6.4, Math.PI / 2], [43.85, 5.6, Math.PI / 2]],
+  [3.75, [-19.15, -8.4, -Math.PI / 2], [-18.85, 8.5, -Math.PI / 2], [43.55, -6.4, Math.PI / 2], [43.85, 5.6, Math.PI / 2]],
 ];
 
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the

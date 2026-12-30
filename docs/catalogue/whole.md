@@ -438,10 +438,6 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createPlantList` of `geometry/plants/plant-garden.js`: [its smallest example](geometry-plants.md#a-towns-garden-plants-gathered-in-one-list-and-drawn-together).
 
-## A town's houses built without holding a frame
-
-`cityHouseJobs` of `geometry/towns/city-house-jobs.js`: [its smallest example](geometry-towns-a-f.md#a-towns-houses-built-without-holding-a-frame).
-
 ## A town's vehicles, my own among them, made without holding up the page
 
 `vehicleJobs` of `geometry/vehicles/vehicle-jobs.js`: [its smallest example](geometry-vehicles.md#a-towns-vehicles-my-own-among-them-made-without-holding-up-the-page).
@@ -781,6 +777,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## The looks a crowd's people are picked from, by their kind
 
 `createCrowdDresser` of `geometry/people/crowd-dresser.js`: [its smallest example](geometry-people-a-f.md#the-looks-a-crowds-people-are-picked-from-by-their-kind).
+
+## The names of street and park trees and the forms of each
+
+`TREE_KINDS` of `geometry/plants/tree-kinds.js`: [its smallest example](geometry-plants.md#the-names-of-street-and-park-trees-and-the-forms-of-each).
 
 ## The people of a modern town: students, workers, shoppers, with phones and bags
 

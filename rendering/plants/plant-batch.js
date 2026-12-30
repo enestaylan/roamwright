@@ -7,6 +7,7 @@
  * @level part
  * @module
  */
+import { cardOnly } from '../../geometry/rooms/card-only.js';
 import * as THREE from 'three';
 import { sphereShowsFor } from '../mirrors/planar-water-fit.js';
 import { createPlantList, integerTexture, PLANT_LIST, prepareBeforeDraws } from './plant-list.js';
@@ -62,7 +63,7 @@ export function mergePlantModels(models) {
   });
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
   geometry.instanceCount = 0; // Three binds all it needs and draws nothing: the runs follow
-  return { geometry, starts, counts, spreads, tops };
+  return { geometry: cardOnly(geometry, { isOwn: true }), unit: index.BYTES_PER_ELEMENT, starts, counts, spreads, tops };
 }
 
 /**

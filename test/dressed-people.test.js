@@ -1,6 +1,7 @@
-/** The looks a world tells for its people are the ones its rows may name. */
+/** The looks a world tells for its people are the ones its rows may name, and its crowds are made with workers or without. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import * as THREE from 'three';
 import { todaysCrowd } from '../geometry/people/crowd-today.js';
 import { STAFF_LOOKS } from '../geometry/people/looks-staff.js';
 import { STUDENT_LOOKS } from '../geometry/people/looks-students.js';
@@ -14,6 +15,15 @@ test('a row names a look of the crowds its world gives, and no other', () => {
   assert.equal(dressedPeople({ looks }).looks[0][0], 'miller');
   assert.doesNotThrow(() => worldData(given('miller')));
   assert.throws(() => worldData(given('sapper')), /people\[0\] has the look "sapper", which is not one of: miller/);
+});
+
+test('without workers a crowd of the dressed is made whole, and has no heads of its own', () => {
+  const createCrowds = dressedPeople({ looks, nearHeads: { count: 4, within: 12 } }),
+    crowd = createCrowds({ scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera() });
+  assert.equal(crowd.heads, null);
+  assert.equal(createCrowds({ scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), workers: null }).heads, null);
+  assert.doesNotThrow(() => crowd.build());
+  assert.doesNotThrow(() => crowd.dispose());
 });
 
 test('a character is named by a row and met nowhere else', () => {

@@ -181,12 +181,13 @@ const faces = new CityFaces(),
   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
 faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
 faces.panel(0, 0, length, 3); // three metres high
+faces.use(SURFACE.mottledTravertine, [0.8, 0.74, 0.68], 0.1).panel(0, 3, length, 6); // long staggered slabs with open pores
 faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pine wood's floor
 ```
 
-**Shown by:** [bilkent/center/library-bed.js](../../examples/bilkent/center/library-bed.js), [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js).
+**Shown by:** [bilkent/around/masts.js](../../examples/bilkent/around/masts.js), [bilkent/center/library-bed.js](../../examples/bilkent/center/library-bed.js).
 
-**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `veneer`, `travertine`, `tactile`, `seamed`, `gutter`.
+**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `cladding`, `veneer`, `travertine`, `mottledTravertine`, `tactile`, `seamed`, `gutter`.
 
 **In `GRASS_LITTER`:** `leaves`, `needles`.
 
@@ -219,6 +220,21 @@ const cells = cutBuilderCells(builder, 60); // a set of arrays for each square o
 ```
 
 **Gives back:** One set of arrays to each cell that holds anything.
+
+## A wide surface of many small faces that weighs less on the card
+
+`sharedCorners` of `geometry/builder/shared-corners.js` ([Matter and motion](matter.md)). The corners of a surface's faces, each once: where faces of one stuff lie side by side they meet in the same corners, and the card then holds, and moves, less than half of them. What is drawn is the same to the last bit, for only corners that are alike in everything are taken as one.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { sharedCorners } from 'roamwright/geometry/builder/shared-corners.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+
+const faces = new CityFaces(); // … with what is built into it
+scene.add(cityMesh(sharedCorners(faces.parts()), material));
+```
+
+**Gives back:** The same with every corner once and an `index`, as `cityMesh` takes it; `faces` counts what it did.
 
 ## Copies with no tint drawn by the program of tinted ones
 

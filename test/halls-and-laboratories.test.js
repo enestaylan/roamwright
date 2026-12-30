@@ -6,6 +6,7 @@ import { drawnCabinet, serviceShelf } from '../geometry/props/lab-parts.js';
 import { holedSlab, rodMount } from '../geometry/props/optics-parts.js';
 import { roundStair, stepOfRoundStair } from '../geometry/props/round-stair.js';
 import { curtainRail, paddedTop } from '../geometry/props/sickroom-parts.js';
+import { floorsBoard } from '../geometry/props/telling-parts.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 
 const placeOf = ({ at }) => [...at.elements.slice(12, 15)],
@@ -40,6 +41,29 @@ test('a wall has its openings tier over tier, and all that is not opening is the
   assert.deepEqual(openings.map(placeOf), [[-1.5, 1.2, 0], [1.5, 1.2, 0], [-1.5, 4.8, 0], [1.5, 4.8, 0]]); // prettier-ignore
   assert.throws(() => piercedWall(new GB(), { tiers: [{ foot: 2, high: 3 }] }), /no room/);
   assert.throws(() => piercedWall(new GB(), { head: 'ogee' }), /no head "ogee"/);
+});
+
+test('a wall may end in a round top, and over a long depth it is a vault', () => {
+  const vault = new GB();
+  piercedWall(vault, { wide: 4, high: 5, thick: 3, detail: 0, tiers: [], top: 'round' });
+  const { position, normal, index } = vault.parts(false),
+    corners = index ?? Array.from({ length: position.length / 3 }, (_, i) => i),
+    { low, high } = boundsOf(vault);
+  assert.ok(
+    [low[0] + 2, low[1], low[2] + 1.5, high[0] - 2, high[1] - 5, high[2] - 1.5].every(off => Math.abs(off) < 1e-5),
+    `${low} to ${high}`,
+  );
+  let [face, volume] = [0, 0];
+  for (let i = 0; i < corners.length; i += 3) {
+    const [a, b, c] = [0, 1, 2].map(k => [...position.slice(corners[i + k] * 3, corners[i + k] * 3 + 3)]),
+      across = [b[1] * c[2] - b[2] * c[1], b[2] * c[0] - b[0] * c[2], b[0] * c[1] - b[1] * c[0]];
+    volume += (a[0] * across[0] + a[1] * across[1] + a[2] * across[2]) / 6;
+    if (normal[corners[i] * 3 + 2] > 0.99) face += ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2;
+  }
+  const whole = 4 * 3 + (Math.PI * 2 ** 2) / 2; // a square foot and half a round over it
+  assert.ok(Math.abs(face - whole) < 0.1, `${face} square metres`);
+  assert.ok(Math.abs(volume - face * 3) < 0.02, `${volume} cubic metres, its foot at 0 left open`);
+  assert.throws(() => piercedWall(new GB(), { top: 'ogee' }), /no top "ogee"/);
 });
 
 test('a skylight is as wide, long and high as it is told', () => {
@@ -134,4 +158,18 @@ test('what is built both ways of a bench stands within its depth, and castors ca
   buildThing(into, 'labIsland', { wide: 2, deep: 1.4 });
   const { low, high } = boundsOf(into);
   assert.ok(high[2] - low[2] < 1.47 && Math.abs(high[2] + low[2]) < 0.01);
+});
+
+test("a board of a house's floors grows by its rows, and is a bare plate from afar", () => {
+  const board = (floors, detail = 0) => {
+      const into = new GB(),
+        { top } = floorsBoard(into, { title: 'HALL', wide: 1.2, each: 0.08, detail, floors });
+      return { tall: placeOf(top)[1], ...boundsOf(into), faces: into.parts(false).position.length };
+    },
+    one = [{ name: 'Ground floor', rooms: ['DESK'] }],
+    two = [{ name: 'First floor', tag: 'East', rooms: ['REGISTRY', 'ARCHIVE'] }, ...one],
+    [low, high, far] = [board(one), board(two), board(two, 2)];
+  assert.ok(Math.abs(high.tall - low.tall - 3 * 0.08) < 1e-9);
+  assert.ok(high.low[0] >= -0.6001 && high.high[0] <= 0.6001 && high.low[1] >= -1e-6 && high.high[1] <= high.tall + 1e-6);
+  assert.ok(far.faces < high.faces / 10);
 });

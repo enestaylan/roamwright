@@ -54,7 +54,7 @@ const faces = new CityFaces(),
 scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { uniforms }));
 ```
 
-**Gives back:** The mesh, and what one cannot walk through, for `addHouses`; a gate that stands open lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
+**Gives back:** The mesh and its barriers for `addHouses`. Barriers follow the slope panel by panel and join on level ground. An open gate lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
 
 ## A climbing frame, a playground's tower with its net, ladder and slide, or a toy house
 
@@ -414,7 +414,7 @@ planMappedQuarter({
 const reply = buildMappedQuarter({ houses: [{ outline: [[0,0],[18,0],[18,10],[0,10]] }] }, { allFronts: true });
 ```
 
-**Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js), [istanbul-today/town.js](../../examples/istanbul-today/town.js).
+**Gives back:** As `planQuarter` gives it, without streets of its own: the ground is the world's. `houses`: descriptions for `buildHouse` with their middle `x`, `z`, in the order given; `houseAt` is the number of the one that stands at a place, -1 for none. **Shown by:** [istanbul-today/town.js](../../examples/istanbul-today/town.js).
 
 ## A round hall: tiers of seats about a floor, and a cone of a roof with a smoke hole
 
@@ -493,6 +493,18 @@ const slit = { face: 'front', up: 8, wide: 1.4, high: 1.3 }, way = { face: 'back
 const { spots, faces, top } = rakedWalls(into, { ...walls, spots: [slit, way, hook] });
 fossils(into, { at: faces.at, fits: faces, count: 80 });
 ```
+
+## A steep cut in a hillside held by weathered concrete, with a guarded upper edge
+
+`retainingWall` of `geometry/towns/retaining-wall.js` ([Parts](part.md)). A ribbed concrete retaining wall with a rail along the drop. The bank meets the coping at both ends. Give the grade to workedHeights and build the two views in the worker that makes the street.
+
+```js
+import { retainingWall } from 'roamwright/geometry/towns/retaining-wall.js';
+const bank = retainingWall({ from: [0, 0], to: [40, 0], high: 5, cell: 2, ivy: [{ start: 21, long: 5 }] });
+const grades = [bank.grade], { walls, solids } = bank.build();
+```
+
+**Gives back:** A firm grade and a maker of walls and solids for buildQuarterGrounds. **Shown by:** [bilkent/around/lower-bank.js](../../examples/bilkent/around/lower-bank.js).
 
 ## A stone channel of water beside a road, with crossings
 
@@ -583,7 +595,7 @@ const { panels, nets, solids } = buildPlayCourt(faces, court, { y: land.groundAt
 scene.add(createWireMesh(panels), createWireMesh(nets, NET_WEAVE));
 ```
 
-**Gives back:** `points` its outline at the fence, `grade` the level it needs and `areas` its floors and lines, as `createLaidLand` takes them; `own`, what `buildPlayCourt` reads. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/lojmans/courts.js](../../examples/bilkent/lojmans/courts.js).
+**Gives back:** `points` its outline at the fence, `grade` the level it needs and `areas` its floors and lines, as `createLaidLand` takes them; `own`, what `buildPlayCourt` reads. **Shown by:** [bilkent/lojmans/courts.js](../../examples/bilkent/lojmans/courts.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
 
 **In `NET_WEAVE`:** `weave`, `cell`, `wire`, `colour`, `metalness`, `roughness`.
 
@@ -785,16 +797,23 @@ ridgedRoof(into, { at: upper.eaves.at, fits: upper.eaves, over: 0.8 });
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { BICYCLES, layBicycle, layKickScooter } from 'roamwright/geometry/towns/parked-cycles.js';
+import { BICYCLES, PARKED_CYCLES, atCycleLock, layBicycle, layKickScooter } from 'roamwright/geometry/towns/parked-cycles.js';
 
 const faces = new CityFaces();
 faces.place({ x: 4, y: 0, z: 2, ax: 1, az: 0, nx: 0, nz: 1 });
 layBicycle(faces, BICYCLES.town); // upright bars, guards, a rack
 layBicycle(faces, { ...BICYCLES.trail, paint: 0x2f7d4a, lean: 0.2, steer: 0.5 });
 layKickScooter(faces, { paint: 0x6fae3a });
+const rack = { x: 4, z: 2, count: 3, parked: 0.4, lock: true };
+PARKED_CYCLES.bicycles(faces, rack);
+const spot = atCycleLock(rack); // for a stay with rest 'bend' and at { unlock: 1 }
 ```
 
+**Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js).
+
 **In `BICYCLES`:** `town`, `stepThrough`, `trail`, `race`, `small`.
+
+**In `PARKED_CYCLES`:** `bicycles`, `bicycle`, `kickScooters`.
 
 ## Buildings of my own kinds on a stage, from a list, with what stops a visitor
 
@@ -861,6 +880,20 @@ const lanterns = planPoleLanterns({ line: [[0, 0], [80, 0]], every: 20, back: 2,
 
 **Gives back:** Where each flame is, `up` over the ground, and the way its arm reaches. **Costs:** some 200 triangles a lantern **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
+## Ledges of exposed stone or a spill of scree beside a street
+
+`buildRockOutcrop` of `geometry/towns/rock-outcrop.js` ([Parts](part.md)). Broken rock showing through a bank. Lay each seam in the same worker and distance cells as the walls of a quarter.
+
+```js
+import { buildRockOutcrop } from 'roamwright/geometry/towns/rock-outcrop.js';
+const { walls, solids } = buildRockOutcrop({
+  heightAt: x => x / 3,
+  seams: [{ line: [[0, 0], [2, 5]], size: [0.3, 1.6], count: 24 }],
+});
+```
+
+**Gives back:** Near and distant parts for buildQuarterGrounds and the stones that bar the way. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js).
+
 ## Old graves in the open: leaning headstones, sunken mounds, cairns
 
 `openGraves` of `geometry/towns/open-graves.js` ([Groups and places](place.md)). A burial ground without a wall: graves scattered over a field or a slope as they were dug, near one another and none in another, all lying the same way, the old ones sunk and leaning, some without a stone any more. Its stones are told by weight, so that it is a churchyard, a field of the dead before a town of long ago, or a few cairns on a hill. `onGround` as all parts: each grave stands on the ground under it. A walled one, in rows, is `createTownCemetery`.
@@ -906,6 +939,22 @@ const { items, pieces } = placeThings([{ kind: 'crate', x: 2, z: 1 }], { heightA
 
 **Gives back:** The things as fittings, and the squares they are drawn by. **Shown by:** [bilkent/center/roadside.js](../../examples/bilkent/center/roadside.js).
 
+## Printed banners clamped to a lamp post or a cylindrical antenna under its arms
+
+`hangMastBanners` of `geometry/towns/mast-fittings.js` ([Parts](part.md)). Street furniture mounted on an existing pole. Two advertising sheets stretch between steel arms, each printed on both faces. A mobile antenna sits inside a round cover below the lights. Both return the space they take up above the pavement. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { hangMastBanners, fitMastAntenna } from 'roamwright/geometry/towns/mast-fittings.js';
+
+const faces = new CityFaces(), post = { x: 0, y: 0, z: 0, ax: 1, az: 0, up: 10 };
+const fair = { words: [{ text: 'FAIR', upward: true, at: 0.5, high: 0.3 }] };
+hangMastBanners(faces, post, { left: fair, right: { ground: 0x255843 } });
+fitMastAntenna(faces, { ...post, x: 30 });
+```
+
+**Gives back:** The pair's solid. **Shown by:** [bilkent/around/masts.js](../../examples/bilkent/around/masts.js).
+
 ## Reed walls and thatch for a hut
 
 `reedWall` of `geometry/towns/reed-parts.js` ([Parts](part.md)). The parts of a hut of reeds: walls of bundled reeds bound with withies on a low bank of earth, and a roof of thatch in layers. Parts of a house as those of house-parts.js. Worker-safe.
@@ -947,7 +996,7 @@ const streets = [{way: 1, line: [[0,0],[80,0]], width: 6}];
 const fences = roadsideFences({streets,rows:[{way:1,side:'r',form:'yard'}],forms:{yard:{gate:12}}});
 ```
 
-**Gives back:** Near and far face groups, their centres and collision shapes. **Shown by:** [bilkent/estates/walls.js](../../examples/bilkent/estates/walls.js).
+**Gives back:** Near and far face groups, their centres and collision shapes. **Shown by:** [bilkent/around/dogramaci.js](../../examples/bilkent/around/dogramaci.js), [bilkent/estates/walls.js](../../examples/bilkent/estates/walls.js).
 
 ## Tables and chairs of a cafe on a pavement, a terrace or a square
 
@@ -1121,6 +1170,21 @@ console.log(full.walls.position.length > empty.walls.position.length); // true
 const walls = new CityFaces().place({ x: 0, y: 0, z: 5, ax: 1, az: 0, nx: 0, nz: 1 });
 washingLine({ walls, dress: { seed: 1 }, level: LEVEL.near }, 0.6);
 ```
+
+## Worker jobs for houses, walls, garden beds and trees of a mapped quarter
+
+`mappedQuarterJobs` of `geometry/towns/mapped-quarter-jobs.js` ([Groups and places](place.md)). Build a mapped neighbourhood in independent worker jobs. A distant view can order just the houses and trees, leaving the walls and beds until the visitor comes closer.
+
+```js
+import { mappedQuarterJobs } from 'roamwright/geometry/towns/mapped-quarter-jobs.js';
+const jobs = mappedQuarterJobs({
+  plan: () => ({ houses: [{ outline: [[0,0],[18,0],[18,10],[0,10]] }] }),
+  grounds: () => ({ wire: [{ line: [[0,12],[18,12]] }] }),
+});
+const { meshes } = jobs.walls();
+```
+
+**Gives back:** Jobs for `attachWorker`, one for each supplied recipe. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js).
 
 ## Inner parts that several share
 

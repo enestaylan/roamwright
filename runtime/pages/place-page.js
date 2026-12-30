@@ -15,6 +15,7 @@
  * @level page
  * @need a page for each place of a world, for readers and for search engines
  */
+import { sightFraction } from '../../math/plane/map-window.js';
 import { escapeHtml } from './html-text.js';
 import { breadcrumbs, describePage, pageHead } from './page-head.js';
 import { PLACE_FOLDER, wholeName } from './place-addresses.js';
@@ -23,9 +24,12 @@ import { PLACE_FOLDER, wholeName } from './place-addresses.js';
 export const PLACE_PICTURE = Object.freeze({ width: 1200, height: 675 });
 const NEAR = 6, // how many neighbours a page leads to
   TITLE_LETTERS = 65, // a search result shows about so many
-  NAMED_HEIGHT = 700, // pixels: the map with names on a screen of a desk
-  NAME_LETTER = 6.8, // pixels a letter of a name takes there
-  NAME_HEIGHT = 14;
+  MAP_WIDTH = 512, // lay out the index in these units, scaling its type with the map on smaller screens
+  MARK_RADIUS = 6,
+  RIM = 15,
+  NAME_SIZE = 11,
+  NAME_HEIGHT = 16,
+  NAME_GAP = 10;
 
 /** The one style of these pages. A world's `theme` changes its colours: `ground`, `text`, `quiet`, `accent`. */
 export const PLACE_PAGE_STYLE = `
@@ -41,13 +45,15 @@ nav a{color:inherit}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.12;font-weight:500;margin:30px 0 4px}
 h2{font-size:17px;font-weight:500;margin:26px 0 8px}
 .rest{columns:240px;gap:24px;padding:0;margin:0;list-style:none;font-size:14px;line-height:1.7}
-.map{position:relative;border-radius:14px;overflow:hidden;background:#1d222a}
+.map{position:relative;container-type:inline-size;border-radius:14px;overflow:hidden;background:#1d222a}
 .map img{display:block;width:100%;height:auto}
-.map a{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#cfc8b8;border:2px solid var(--ground)}
-.map a::after{content:"";position:absolute;inset:-7px}
-.names{font-size:14px;line-height:1.3}
-.map .names{position:absolute;left:18px;top:-3px;white-space:nowrap;color:var(--text);text-shadow:0 0 4px var(--ground),0 0 4px var(--ground);pointer-events:none}
-.map a.west .names{left:auto;right:18px}
+.map a{font-size:min(${NAME_SIZE}px,${(100 * NAME_SIZE) / MAP_WIDTH}cqw);position:absolute;width:1em;height:1em;margin:-.5em;border-radius:50%;background:#cfc8b8;border:1px solid var(--ground)}
+.map a::after{content:"";position:absolute;inset:-6px}
+.map a.sight{background:none;border:none;color:var(--accent)}
+.sight::before{content:"";position:absolute;inset:0;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%,22% 50%);transform:rotate(var(--turn))}
+.map .names{position:absolute;left:1.35em;top:50%;transform:translateY(-50%);white-space:nowrap;color:var(--text);line-height:1.3;text-shadow:0 0 4px var(--ground),0 0 4px var(--ground);pointer-events:none}
+.map .sight .names{color:inherit;font-style:italic}
+.map .west .names{left:auto;right:1.35em}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;padding:0;margin:0;list-style:none}
 .list a{color:inherit;text-decoration:none;display:block}
 .list img{display:block;width:100%;height:auto;border-radius:10px}
@@ -63,15 +69,12 @@ footer p{margin:0 0 4px}
 .top p{margin:2px 0 0;font-size:15px;line-height:1.4;color:var(--quiet)}
 .top .go{position:static;flex:none;padding:8px 16px;font-size:14px}
 .both{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start}
-.both .map{width:min(38vw,calc((100vh - 170px)*var(--shape)));min-width:300px}
-.both .names{font-size:11.5px;left:14px;top:-2px}
-.both .map a.west .names{right:14px}
-.both .map a{width:11px;height:11px;margin:-6px 0 0 -6px}
+.both .map{width:min(38vw,calc((100vh - 170px)*var(--shape)));min-width:min(450px,50vw)}
 .both .list{grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:12px 14px}
 .both .list img{border-radius:7px}
 .both .list b{margin-top:4px;font-size:14.5px;line-height:1.25}
 .both .list span{font-size:12px;line-height:1.3}
-@media(max-width:760px){.map .names{display:none}.wrap{padding:0 14px}
+@media(max-width:760px){.map .names{display:none}.map a{font-size:12px}.wrap{padding:0 14px}
 .top{display:block}.top .go{display:inline-block;margin-top:8px}.both{grid-template-columns:1fr;gap:14px}
 .both .map{width:min(100%,calc(46vh*var(--shape)));min-width:0;margin:0 auto}.both .list{grid-template-columns:1fr 1fr;gap:12px 10px}}
 `;
@@ -89,44 +92,60 @@ function geoOf({ globe }, { x, z }) {
   };
 }
 
-/**
- * On which side of its mark each name stands, and how far up or down, so that none runs over another or past the map's edge: judged on a map
- * `NAMED_HEIGHT` high, a name taking the first of its stands that is free.
- */
-function standNames(places, [left, top, right, bottom]) {
-  const scale = NAMED_HEIGHT / (bottom - top),
-    wide = (right - left) * scale,
-    taken = [];
-  return places.map(({ x, z, name }) => {
-    const long = name.length * NAME_LETTER,
-      [markX, markY] = [(x - left) * scale, (z - top) * scale],
-      stands = [1, -1].flatMap(side => [0, -1, 1].map(row => ({ side, up: row * (NAME_HEIGHT - 4) }))),
-      boxed = stands.map(({ side, up }) => ({ side, up, from: side > 0 ? markX + 9 : markX - 9 - long, y: markY + up })),
-      isFree = ({ from, y }) =>
-        from > 2 && from + long < wide - 2 && taken.every(t => Math.abs(t.y - y) >= NAME_HEIGHT || from > t.to || from + long < t.from),
-      stand = boxed.find(isFree) ?? boxed[0];
-    taken.push({ from: stand.from, to: stand.from + long, y: stand.y });
-    return stand;
-  });
+// The map shows the bearing of a sight, while its link still opens the view from inside the world.
+function mapMark(place, left, top, scale, height) {
+  const { sight } = place;
+  if (!sight) return { place, x: (place.x - left) * scale, y: (place.z - top) * scale };
+  const cx = MAP_WIDTH / 2,
+    cy = height / 2,
+    dx = (sight[0] - left) * scale - cx,
+    dy = (sight[2] - top) * scale - cy,
+    inset = Math.min(RIM, cy / 2),
+    fraction = sightFraction(dx, dy, cx - inset, cy - inset);
+  return { place, x: cx + dx * fraction, y: cy + dy * fraction, turn: Math.atan2(dy, dx) };
+}
+
+// Keep both the marks and the other labels clear. A crowded mark still has its title, accessible name and card.
+function standNames(marks, height) {
+  const taken = marks.map(({ x, y }) => ({ left: x - MARK_RADIUS, right: x + MARK_RADIUS, y }));
+  for (const mark of marks) {
+    const { place, x, y } = mark,
+      width = place.name.length * NAME_SIZE * 0.59;
+    for (const up of [0, -NAME_HEIGHT, NAME_HEIGHT]) {
+      for (const west of [false, true]) {
+        const left = west ? x - NAME_GAP - width : x + NAME_GAP,
+          right = left + width,
+          centre = y + up;
+        if (left < 2 || right > MAP_WIDTH - 2 || centre < NAME_HEIGHT / 2 || centre > height - NAME_HEIGHT / 2) continue;
+        if (taken.some(t => Math.abs(t.y - centre) < NAME_HEIGHT && left < t.right && right > t.left)) continue;
+        taken.push({ left, right, y: centre });
+        mark.label = { west, up };
+        break;
+      }
+      if (mark.label) break;
+    }
+  }
 }
 
 const leadsTo = ({ slug }) => `../${PLACE_FOLDER}/${slug}/`;
 
-/** The map with a mark and a name for each place. */
+/** The map with a link for each pictured place. */
 function mapHtml(places, [left, top, right, bottom]) {
-  const share = (value, from, to) => `${(((value - from) / (to - from)) * 100).toFixed(2)}%`,
-    stands = standNames(places, [left, top, right, bottom]),
-    marks = places.map((place, i) => {
-      const { x, z } = place,
-        name = escapeHtml(place.name),
-        { side, up } = stands[i];
-      return (
-        `<a href="${leadsTo(place)}"${side < 0 ? ' class="west"' : ''} style="left:${share(x, left, right)};top:${share(z, top, bottom)}"` +
-        ` title="${name}" aria-label="${name}"><span class="names"${up ? ` style="margin-top:${up}px"` : ''}>${name}</span></a>`
-      );
-    }),
-    [width, height] = [Math.round(right - left), Math.round(bottom - top)];
-  return `<div class="map" style="--shape:${(width / height).toFixed(3)}"><img src="map.svg" width="${width}" height="${height}" alt="Map">${marks.join('')}</div>`;
+  const width = right - left,
+    height = bottom - top,
+    scale = MAP_WIDTH / width,
+    marks = places.map(place => mapMark(place, left, top, scale, height * scale));
+  standNames(marks, height * scale);
+  const links = marks.map(({ place, x, y, turn, label }) => {
+    const name = escapeHtml(place.name),
+      classes = [place.sight && 'sight', label?.west && 'west'].filter(Boolean).join(' '),
+      style =
+        `left:${((x / MAP_WIDTH) * 100).toFixed(2)}%;top:${((y / (height * scale)) * 100).toFixed(2)}%` +
+        (place.sight ? `;--turn:${turn.toFixed(4)}rad` : ''),
+      caption = label ? `<span class="names" style="margin-top:${label.up / NAME_SIZE}em">${name}</span>` : '';
+    return `<a href="${leadsTo(place)}" class="${classes}" style="${style}" title="${name}" aria-label="${name}">${caption}</a>`;
+  });
+  return `<div class="map" style="--shape:${(width / height).toFixed(3)}"><img src="map.svg" width="${Math.round(width)}" height="${Math.round(height)}" alt="Map">${links.join('')}</div>`;
 }
 
 /** Places with a picture as cards that lead to them. */
@@ -233,6 +252,7 @@ export function placePage(world, place, { address, image = null }) {
 
 /**
  * The page of all the places, on one screen: the map with their names, and beside it each with its small picture.
+ * A place with a `sight` in world metres has an arrow towards it on the map, linked to the lookout's address.
  *
  * @param {object} world As for `placePage`; its `index` has `name`, `title`, `description`, `heading`, `text` and `picture`, the named view it shows.
  * @param {{ address: string, box: number[] }} site

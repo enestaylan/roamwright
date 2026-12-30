@@ -63,10 +63,10 @@ export function createPlaceChoice({
     isInKept = ({ told: { x, z, spots, line } }) =>
       !!free?.isKept() && (spots ?? line?.map(([px, pz]) => ({ x: px, z: pz })) ?? [{ x, z }]).some(spot => free.holds(spot.x, spot.z));
   const doorFor = party => drawn(doorways, place => place !== party.at) ?? doorways[0],
-    isDry = ({ told }) => !about.isWet || told.roofed;
+    isDry = ({ told }) => !about.isWet || told.roofed || told.inRain;
   function stayFor(party) {
     const isFor = place => {
-      const { spots, rest = 'sit', dressedFor = party.dressedFor } = place.told;
+      const { spots, rest = 'sit', dressedFor } = place.told;
       return place !== party.at && !place.taken && dressedFor === party.dressedFor && spots.length >= party.size && spots.length <= party.size + 2 && isDry(place) && (party.settles || STANDING.has(rest)) && (rest !== 'talk' || party.size > 1);
     }; // prettier-ignore
     return drawn(stayPlaces, isFor, fills);
@@ -93,7 +93,7 @@ export function createPlaceChoice({
   // How many of them stay, as the hour has it, and otherwise a door.
   function nextFor(party) {
     if (roundTrips) return party.at === doorways[0] ? party.visit : doorways[0];
-    if (about.out >= allowed() + 1) return nearDoorOf(party);
+    if (party.isSent || about.out >= allowed() + 1) return nearDoorOf(party);
     if (random() < shareAt(day.stay ?? STAYS, about.hour)) {
       const lines = queuePlaces.length ? 0.25 : 0,
         place = random() < lines ? (queueFor(party) ?? stayFor(party)) : stayFor(party);

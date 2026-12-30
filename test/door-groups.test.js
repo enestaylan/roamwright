@@ -70,7 +70,12 @@ test('each party returns through its own door and comes back together, and the p
 
 test('some of them are always out, from the first moment on, while the others take turns to go in', () => {
   const [group] = doorGroups({ doors: [front], heightAt, keeps: 2 }),
-    people = createPlacePeople({ ...group, hour: 10, manners: { ...PLACE_PEOPLE, minutes: [0.05, 0.3], within: [5, 20] } }),
+    people = createPlacePeople({
+      ...group,
+      hour: 10,
+      isRaining: () => true,
+      manners: { ...PLACE_PEOPLE, minutes: [0.05, 0.3], within: [5, 20] },
+    }),
     kin = new Set(people.figures.map(({ kin: each }) => each)),
     wentIn = new Set();
   let least = Infinity;

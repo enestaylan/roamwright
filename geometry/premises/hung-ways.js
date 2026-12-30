@@ -39,6 +39,8 @@ const LEAF_WORDS = [
   'thick',
   'panes',
   'fill',
+  'fret',
+  'straps',
   'stile',
   'foot',
   'bar',

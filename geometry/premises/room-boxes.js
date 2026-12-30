@@ -24,6 +24,8 @@ const FIELD = 0.2, // metres: how finely a room that is no box is measured
   LEAST_BAY = 2, // metres: a bay narrower than this is left empty
   MOST = 4, // boxes to a room
   PAST = 0.3, // metres: a side with floor so far beyond it stands before no wall
+  REACH = 4, // metres: the farthest a wall is looked for beyond a side
+  LEVEL = 0.05, // metres: a wall no more uneven than this is one stretch
   HAND = 0.1, // metres before and behind a side that are its opening's
   WAYS = { '+x': [1, 0], '-x': [-1, 0], '+z': [0, 1], '-z': [0, -1] };
 
@@ -92,11 +94,12 @@ export function boxesOfRoom({ doors }, room, within) {
 }
 
 /**
- * Where a box of a room has no wall behind its side, for the room goes on there: nothing hangs on it.
+ * Where a box of a room has no wall behind its side, for the room goes on there: nothing hangs on it, but it may on the wall `on` metres further.
  *
  * @param {{ x: number, z: number, yaw: number, wide: number, deep: number }} box One of `boxesOfRoom`.
  * @param {number[][][]} within The floor of its room within the walls, as convex pieces.
- * @returns {{ x: number, z: number, hx: number, hz: number }[]} Boxes a hand deep in the frame of the box, as `furnishRoom` takes its `openings`, without their heights.
+ * @returns {{ x: number, z: number, hx: number, hz: number, on: number }[]} Boxes a hand deep in the frame of the box, as `furnishRoom` takes its `openings`, without their heights; `on`: how many
+ *   metres on the room ends at a wall, level all along the stretch, Infinity where that is more than four.
  */
 export function wallLessOf({ x, z, yaw, wide, deep }, within) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
@@ -111,17 +114,28 @@ export function wallLessOf({ x, z, yaw, wide, deep }, within) {
     // prettier-ignore
     const count = Math.max(1, Math.round(long / FIELD)),
       step = long / count,
-      beyond = out + Math.sign(out) * PAST,
-      isOpen = i => {
-        const along = (i + 0.5) * step - long / 2;
-        return i < count && (isAcross ? isIn(along, beyond) : isIn(beyond, along));
-      };
+      isFloor = (i, on) => {
+        const along = (i + 0.5) * step - long / 2,
+          beyond = out + Math.sign(out) * on;
+        return isAcross ? isIn(along, beyond) : isIn(beyond, along);
+      },
+      // how far the floor goes on beyond the side; 0 where it stands before a wall
+      onFrom = i => {
+        if (!isFloor(i, PAST)) return 0;
+        let [from, to] = [PAST, PAST + FIELD];
+        while (to < REACH && isFloor(i, to)) [from, to] = [to, to + FIELD];
+        if (to >= REACH) return Infinity;
+        while (to - from > 0.002) [from, to] = isFloor(i, (from + to) / 2) ? [(from + to) / 2, to] : [from, (from + to) / 2];
+        return from;
+      },
+      ways = Array.from({ length: count }, (_, i) => onFrom(i)),
+      isLevel = (a, b) => a === b || Math.abs(a - b) < LEVEL;
     for (let i = 0; i < count; i++) {
-      if (!isOpen(i)) continue;
-      const from = i;
-      while (isOpen(i + 1)) i++;
+      const [from, on] = [i, ways[i]];
+      if (!on) continue;
+      while (ways[i + 1] && isLevel(ways[i + 1], on)) i++;
       const [along, half] = [((from + i + 1) / 2) * step - long / 2, ((i + 1 - from) / 2) * step];
-      found.push(isAcross ? { x: along, z: out, hx: half, hz: HAND } : { x: out, z: along, hx: HAND, hz: half });
+      found.push(isAcross ? { x: along, z: out, hx: half, hz: HAND, on } : { x: out, z: along, hx: HAND, hz: half, on });
     }
   }
   return found;

@@ -7,6 +7,7 @@
  */
 
 import { citySoil } from './city-soil.js';
+import { cityTravertine } from './city-travertine.js';
 import { lampSpillRead } from '../light/lamp-light.js';
 import { COPING, GLOSS, KERB_STONES, PLANKS, SURFACE, SURFACES, WORN_BY } from '../../geometry/builder/city-surface.js';
 import { wornEdgeAssign, wornEdgeDeclarations, wornEdgeVertex } from '../materials/worn-edges.js';
@@ -130,14 +131,20 @@ void cityBands(vec2 q, vec4 frame, vec4 course, float pixel, float grain, inout 
 
 `;
 
-/** What the vertex shader declares and hands on; the options `vertex` of `createProjectedMaterial` takes. */
-export const cityVertex = Object.freeze({
-  declarations: /* glsl */ `
+const handedOn = /* glsl */ `
 attribute vec4 aPaint; attribute vec2 aAlong; attribute vec4 aKind;
-varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade; ${wornEdgeVertex}
-${streetHeightVertex}`,
-  assign: `vPaint = aPaint; vAlong = aAlong; vSeen = aKind.zw / 255.0; vMade = vec2(mod(aKind.x, ${SURFACES}.0), aKind.y); ${readStreetHeight('vL.xz')}${wornEdgeAssign(`int(aKind.x) / ${SURFACES}`)}`,
+varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;`;
+const handOn = kind =>
+  `vPaint = aPaint; vAlong = aAlong; vSeen = aKind.zw / 255.0; vMade = vec2(${kind}, aKind.y); ${readStreetHeight('vL.xz')}`;
+
+/** What the vertex shader of solids declares and hands on; the options `vertex` of `createProjectedMaterial` takes. */
+export const cityVertex = Object.freeze({
+  declarations: `${handedOn} ${wornEdgeVertex}\n${streetHeightVertex}`,
+  assign: `${handOn(`mod(aKind.x, ${SURFACES}.0)`)}${wornEdgeAssign(`int(aKind.x) / ${SURFACES}`)}`,
 });
+
+/** The same for panes, which wear no edges: their whole number is the room behind, or how large the windows of a distant front are. */
+export const paneVertex = Object.freeze({ declarations: `${handedOn}\n${streetHeightVertex}`, assign: handOn('aKind.x') });
 
 // The walls. Each sets \`tone\` (what the colour is multiplied by), \`relief\` (0 to 1) and the gloss.
 const walls = /* glsl */ `
@@ -164,20 +171,24 @@ const walls = /* glsl */ `
     tone *= 1.0 + (0.2 * (cut - 0.5) - 0.32 * step(0.975, cut) * wear) * near + 0.15 * (mid.r - 0.5) + 0.12 * (bed - 0.5) * (1.0 - afar);
     tone *= 1.0 - 0.32 * pores - 0.66 * joint;
     relief = (1.0 - joint) * (0.93 - 0.4 * pores); cityRough = 0.68 + 0.12 * mid.g; cityStands = 0.003;
+  } else if (${is('cladding')}) {
+    // Smooth sheets hung in line, their open joints dark: three unlike breadths to every three modules, a low course and a high one, nothing of the quarry in them.
+    float m = max(seed, 10.0) * 0.01, third = q.x / (3.0 * m), a = fract(third) * 3.0, b = fract(q.y / (2.6 * m)) * 2.6;
+    vec2 low = vec2(a < 0.8 ? 0.0 : a < 2.0 ? 0.8 : 2.0, b < 1.0 ? 0.0 : 1.0), high = vec2(a < 0.8 ? 0.8 : a < 2.0 ? 2.0 : 3.0, b < 1.0 ? 1.0 : 2.6);
+    vec2 size = (high - low) * m, f = (vec2(a, b) - low) / (high - low), id = vec2(floor(third) * 3.0 + low.x, floor(q.y / (2.6 * m)) * 2.6 + low.y);
+    float joint = cityJoints(f, size, 0.007, pixel), lot = cityHash(id * 3.7 + 5.0);
+    tone *= (0.965 + 0.07 * lot) * (0.95 + 0.1 * broad.r) * (0.97 + 0.06 * mid.r) * (1.0 - 0.62 * joint);
+    // dust runs out of the joint over a sheet and dries in its upper third
+    tone *= 1.0 - 0.22 * wear * (1.0 - afar) * smoothstep(0.55, 0.85, streak.r) * smoothstep(0.65, 1.0, f.y);
+    relief = (1.0 - joint) * (0.92 + 0.08 * mid.r); cityRough = 0.55 + 0.12 * mid.g; cityStands = 0.006;
   } else if (${is('stone')}) {
     float row = floor(q.y / 0.42), wide = 0.72 + 0.34 * cityHash(vec2(row, seed));
     vec2 size = vec2(wide, 0.42), c = vec2(q.x / wide + 0.5 * mod(row, 2.0), q.y / 0.42);
     float joint = cityJoints(fract(c), size, 0.004, pixel);
     tone *= (0.88 + 0.2 * cityHash(floor(c) + seed)) * (0.86 + 0.3 * mid.r) * (0.94 + 0.12 * fine.g) * (1.0 - 0.45 * joint);
     relief = (1.0 - joint) * (0.85 + 0.15 * fine.r); cityRough = 0.82; cityStands = 0.005;
-  } else if (${is('travertine')}) {
-    // sawn slabs, all but of one shade: its beds run level through each, broken into short dark pits, and no slab goes on with its neighbour's
-    float high = level ? 0.6 : 0.4, row = floor(q.y / high), wide = level ? 1.2 : 0.66 + 0.16 * cityHash(vec2(row, seed)); vec2 size = vec2(wide, high), c = vec2(q.x / wide + 0.5 * mod(row, 2.0), q.y / high);
-    float joint = cityJoints(fract(c), size, 0.0025, pixel), h = cityHash(floor(c) + seed), beds = afar < 1.0 ? mix(texture2D(uDetail, vec2(q.x * 0.31 + h * 7.0, q.y * 3.7 + h * 3.0)).r, 0.5, afar) : 0.5;
-    float pits = grey < 1.0 ? smoothstep(0.74, 0.86, texture2D(uDetail, vec2(q.x * 2.3 + h * 5.0, q.y * 11.0)).g * 0.75 + 0.35 * (beds - 0.2)) * (1.0 - grey) : 0.0;
-    tone *= mix(0.94 + 0.1 * h, 0.985, afar * 0.5) * (0.93 + 0.14 * beds) * (0.95 + 0.1 * mid.r) * (1.0 - 0.3 * joint) * (1.0 - 0.32 * pits);
-    tone *= mix(vec3(1.0), h > 0.5 ? vec3(1.03, 1.0, 0.95) : vec3(0.98, 1.0, 1.02), 0.8);
-    relief = (1.0 - joint) * (0.92 + 0.08 * fine.r) * (1.0 - 0.5 * pits); cityRough = 0.72; cityStands = 0.003;
+  } else if (${is('travertine')} || ${is('mottledTravertine')}) {
+${cityTravertine}
   } else if (${is('rubble')}) {
     // broken stones laid as they fit: rows that wander, each stone its own length and shade, their corners worn round, lime between them
     // and in patches of a few metres what was mended in another age: with small stuff, or with great squared blocks, greyer or redder than the rest
@@ -384,10 +395,10 @@ const grounds = /* glsl */ `
     tone *= mix(0.84 + 0.26 * h, 0.97, far) * mix(1.0, 0.9 + 0.2 * cityHash(floor(vL.xz / vec2(9.0, 7.0)) + 21.0), far) * (0.8 + 0.36 * broad.r) * (0.88 + 0.22 * mid.r) * (0.93 + 0.14 * fine.g) * (1.0 - 0.55 * joint);
     // two quarries' stone laid as it came: pale, and one in three grey with veins
     if (mixed) tone *= mix(1.0, 0.66 + 0.16 * mid.b, step(0.66, cityHash(id + 41.0)) * (1.0 - 0.6 * far));
-    // a slab laid new, another cracked through, and what people have trodden into them
-    tone *= 1.0 + 0.16 * step(0.965, h) * (1.0 - far); tone *= 1.0 - 0.5 * step(1.0 - 0.2 * wear, h) * smoothstep(0.84, 0.94, mid.a) * (1.0 - far) * (1.0 - squares);
+    // a slab laid new, another cracked through, and what people have trodden into them: none of it where the paving is young
+    float old = smoothstep(0.08, 0.28, wear); tone *= 1.0 + 0.16 * old * step(0.965, h) * (1.0 - far); tone *= 1.0 - 0.5 * old * step(1.0 - 0.2 * wear, h) * smoothstep(0.84, 0.94, mid.a) * (1.0 - far) * (1.0 - squares);
     vec2 spot = vL.xz * 2.3; float gum = cityHash(floor(spot) + 3.0); vec2 at = fract(spot) - 0.3 - 0.4 * vec2(gum, fract(gum * 9.0));
-    tone *= 1.0 - 0.38 * step(0.7, gum) * (1.0 - smoothstep(0.03, 0.05 + pixel * 2.0, length(at)));
+    tone *= 1.0 - 0.38 * old * step(0.7, gum) * (1.0 - smoothstep(0.03, 0.05 + pixel * 2.0, length(at)));
     tone *= 1.0 - 0.1 * smoothstep(0.55, 0.8, broad.b) * smoothstep(0.4, 0.7, mid.r);
     // where it is worn and the damp stands, moss has filled the joints and creeps over the slabs' rims, in patches of a few metres
     float green = smoothstep(0.45, 0.8, wear) * smoothstep(0.5, 0.68, broad.b * 0.72 + mid.g * 0.28) * cityJoints(fract(c), size, 0.007 + 0.016 * fine.g, pixel);

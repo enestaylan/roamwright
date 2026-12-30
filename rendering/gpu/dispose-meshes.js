@@ -47,6 +47,25 @@ export function markSharedGeometry(geometry) {
 }
 
 /**
+ * Lets go of a view of another geometry's arrays (`geometryView`): only of what is its own. The geometry it views may be drawn nowhere itself (a kit's shape, a look of a crowd): its arrays stay on
+ * the card for it and for every other view, which could not send them again. One that is no view goes whole.
+ *
+ * @param {THREE.BufferGeometry} geometry
+ * @param {Set<THREE.BufferAttribute>} [kept] Attributes of others that stay too.
+ */
+export function disposeView(geometry, kept = new Set()) {
+  const source = viewSource(geometry);
+  if (source) {
+    for (const name in geometry.attributes) {
+      const attribute = geometry.attributes[name];
+      if (kept.has(attribute) || Object.values(source.attributes).includes(attribute)) geometry.deleteAttribute(name);
+    }
+    geometry.setIndex(null);
+  }
+  geometry.dispose();
+}
+
+/**
  * Detach owned roots and release their geometry and instance buffers. Materials are borrowed here.
  * A shared shape can outlive its instances by listing it in `sharedGeometries`; so does a shape a root's mesh draws through a
  * view of its arrays (`geometryView`), which lets go only of what it added to them.
@@ -94,15 +113,7 @@ export function disposeMeshRoots(roots, sharedGeometries, sharedMaterials) {
       if (!viewsKeptArrays(geometry)) geometry.dispose();
       return;
     }
-    // A view holds another geometry's arrays under an identity of its own (geometryView), and that geometry may be drawn
-    // nowhere itself (a kit's shape): the arrays stay on the card for it and for every view still drawn, and the view lets go
-    // of the rest, which is its own.
-    for (const name in geometry.attributes) {
-      const attribute = geometry.attributes[name];
-      if (keptArrays.has(attribute) || Object.values(source.attributes).includes(attribute)) geometry.deleteAttribute(name);
-    }
-    geometry.setIndex(null);
-    geometry.dispose();
+    disposeView(geometry, keptArrays);
   }
   for (let childIndex = roots.length - 1; childIndex >= 0; childIndex--) {
     const root = roots[childIndex];

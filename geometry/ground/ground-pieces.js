@@ -8,12 +8,17 @@
 import { SURFACE } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { SRGB2LIN } from '../../math/numbers/color.js';
+import { joinedPiece } from '../../math/plane/polygon-cut.js';
 
 /** Metres the four corners of a square of the land may lie off one plane before it is laid in two halves and its pieces are fitted to each other. */
 export const CROOKED = 0.02;
 
 const SLOPE = 0.5, // metres either side at which the lie of the ground is read
   MET = 1e-3; // metres within which a corner lies on another piece's side
+
+// Whether the triangle of a first corner with the ends of two others lies the other way round than they do.
+const spanOf = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]),
+  isFolded = (o, a, b, c) => spanOf(o, a, c) * (spanOf(o, a, b) + spanOf(o, b, c)) < 0;
 
 // Where a point lies in its stuff's pattern, metres; `near` is a corner of the same piece, for a pattern that runs round a place to count its turns from.
 function patternOf({ turn = 0, about }, lies, near) {
@@ -29,6 +34,26 @@ function patternOf({ turn = 0, about }, lies, near) {
     [x0, z0] = lies?.at ?? [0, 0],
     along = lies?.along ?? 0;
   return (x, z) => [(x - x0) * cos + (z - z0) * sin, along + (z - z0) * cos - (x - x0) * sin];
+}
+
+/**
+ * What was cut by lines under it that one never sees, as few pieces: those of one area that share a side go together. All lie in one plane.
+ *
+ * @param {{ part: number[][], area: object | null, lies?: object | null }[]} laid Convex pieces, of a square of the land or of one of its halves.
+ * @returns {{ part: number[][], area: object | null, lies?: object | null }[]} The same ground.
+ */
+export function joinPieces(laid) {
+  const pieces = [...laid];
+  for (let i = 0; i < pieces.length; i++)
+    for (let k = i + 1; k < pieces.length; k++) {
+      if (pieces[i].area !== pieces[k].area || pieces[i].lies !== pieces[k].lies) continue;
+      const part = joinedPiece(pieces[i].part, pieces[k].part);
+      if (!part) continue;
+      pieces[i] = { ...pieces[i], part };
+      pieces.splice(k, 1);
+      k = i; // whatever it touches now
+    }
+  return pieces;
 }
 
 /**
@@ -72,10 +97,11 @@ export function groundPieces({ base, cell, cover, drawnLand, heightOf }) {
       placed = patternOf(area ?? base, lies, part[0]),
       corners = points.map(([x, z]) => [[x, heightOf(area, x, z), z], lieOf(x, z, area), placed(x, z), [wornAt(x, z), 1]]);
     faces.use(SURFACE[surface], paint(faces, colour), wear, seed);
-    // two triangles at a time, round its first corner
-    for (let i = 1; i + 1 < corners.length; i += 2) {
+    // two triangles at a time, round its first corner, but one where the two go more than half round it: they would fold over
+    for (let i = 1, next = 0; i + 1 < corners.length; i = next) {
       const start = faces.claim();
-      [corners[0], corners[i], corners[Math.min(i + 2, corners.length - 1)], corners[i + 1]].forEach(([point, lie, along, seen], k) => {
+      next = i + 2 < corners.length && !isFolded(points[0], points[i], points[i + 1], points[i + 2]) ? i + 2 : i + 1;
+      [corners[0], corners[i], corners[next], corners[i + 1]].forEach(([point, lie, along, seen], k) => {
         if (isToned) faces.colour = toneAt(point[0], point[2]);
         faces.corner(start + k, point, lie, along, seen);
       });

@@ -78,6 +78,7 @@ export const LISTENING = Object.freeze({ '': 7, picture: 1, phone: 0.6 });
  * @param {Record<string, number>} [o.who] Who listens, by the names of their looks, each with how often; as the crowd is dressed unless given.
  * @param {number} [o.count=7] How many listen, one to nine.
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres: on stairs, the step's.
+ * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] A place kept free for a while (kept-free.js): they set out for no other stop until its time is over.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether one can walk at a place. @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Round things nobody walks through.
  * @param {number | [number, number][]} [o.hours=1] When they are there, 0 or 1 by the hour (`shareAt`).
  * @param {number[]} [o.minutes=[1.2, 2.6]] How long at a stop, from and to. @param {number} [o.pace=1.1] The guide's, metres a second.
@@ -94,6 +95,7 @@ export function createGuidedGroup({
   count = 7,
   heightAt,
   isFree,
+  free = null,
   blocks = [],
   hours = 1,
   minutes = [1.2, 2.6],
@@ -104,7 +106,7 @@ export function createGuidedGroup({
 }) {
   if (!(stops?.length >= 2)) throw new RangeError('createGuidedGroup: a guide goes from one of the `stops` to the next; give two or more');
   const stays = stops.map(stop => beforeGuide({ ...stop, count })),
-    { net, route, layer, stayPlaces, middle, reach } = layPlaces({ ways, doors: [], stays, heightAt, isFree, blocks }),
+    { net, route, layer, stayPlaces, middle, reach } = layPlaces({ ways, doors: null, stays, heightAt, isFree, blocks }),
     off = stays.findIndex(({ spots }, i) => stayPlaces[i]?.told.spots.length !== spots.length);
   if (off >= 0 || stayPlaces.length < stops.length)
     throw new RangeError(`createGuidedGroup: stop ${Math.max(0, off)} has no level room for ${count + 1} people, or no way leads there`);
@@ -319,7 +321,7 @@ export function createGuidedGroup({
         if (figures[i].out > 0) visible = true;
       }
       if (home < 0 && !visible) return;
-      if (now >= leaves) {
+      if (now >= leaves && !free?.isKept()) {
         leaves = Infinity;
         setOut();
       }

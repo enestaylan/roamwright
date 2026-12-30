@@ -1,0 +1,160 @@
+/**
+ * What a world holds only while somebody is near it: each thing is made as the visitor comes near or is about to, stands before it is within its reach, and is let go again behind their
+ * back, from the page and from the card. How much a world holds then depends on where one is in it, and not on how large it is.
+ *
+ * ```js
+ * const comers = createWorldComers(),
+ *   letGo = () => {}, // disposes of what was made
+ *   shed = { x: 40, y: 0, z: 0, radius: 28, reach: () => 260 }, // seen from 260 m
+ *   sheds = comers.add([{ ...shed, make: async () => new THREE.Group(), stand: group => ({ show: isShown => (group.visible = isShown), letGo }) }]);
+ * comers.follow(1 / 60, new THREE.Vector3()); // each frame, `createWorld` does it for `world.comers`
+ * await comers.readyBefore({ x: 900, z: -1200 }); // before somebody is set down there
+ * sheds.drop();
+ * ```
+ *
+ * @level part
+ * @need a world of any size held by what is near alone, which nobody sees come or go
+ * @module
+ */
+import { pageShare } from '../../runtime/frames/frame-share.js';
+import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
+import { createForesight } from './foresight.js';
+
+const READY = 1.15, // times its reach within which a thing is made, round the eye and round where it will be in a moment,
+  EARLY = 70, //   and at least so many metres before it: a worker takes a moment
+  LET_GO = 1.6, // times its reach at which it is let go,
+  KEPT = 120, //   and at least so many metres past it: whoever turns about at an edge finds it still
+  ORDERED = 4, // in the making at once, the most urgent first: whoever turns back does not wait for those they left,
+  AWAITED = 16, //   and where somebody waits to be set down
+  SPARE = 3, // milliseconds of a frame for what has come,
+  SPARE_AWAITED = 7, //   and while somebody waits for it
+  HELD = 5; // seconds a place somebody is set down at is kept ready for them
+
+/**
+ * @typedef {object} WorldComer
+ * @property {number} x The middle of the ball it stands in. @property {number} y @property {number} z @property {number} radius
+ * @property {() => number} reach How far the eye is from that ball where it is seen no more, metres.
+ * @property {() => unknown | Promise<unknown>} make What it is made of. A worker makes it wherever that is more than a millisecond or two.
+ * @property {(made: unknown, isShown: boolean) => { show: (isShown: boolean) => void, letGo: () => void } | null} stand Stands it in the world; null while there is no room for it, and it is asked again.
+ */
+/**
+ * @returns {{ add: (rows: WorldComer[]) => { near: () => { x: number, y: number, z: number, radius: number, stands: boolean }[], drop: () => void },
+ *   follow: (seconds: number, eye: { x: number, y: number, z: number }) => void, near: () => object[], makeSome: (until?: number) => boolean,
+ *   readyBefore: (at: { x: number, y?: number, z: number }) => Promise<void> | null }} `add` takes more of them, and gives those of them that are within their reach and how to be rid of all; `near` gives those of everybody: whoever
+ *   does not stand (`stands`) is late;
+ *   `follow` looks what is due and makes some of it; `makeSome` works until the clock says so, true once nothing near is lacking; `readyBefore` has all made round a place, null where it is.
+ */
+export function createWorldComers() {
+  const foresight = createForesight(),
+    all = new Set();
+  let lacking = [],
+    ordered = 0,
+    goal = null; // where somebody is about to be set down, and how long that has stood ready
+  const awayFrom = ({ x, y, z, radius }, at) => Math.hypot(x - at.x, y - (at.y ?? y), z - at.z) - radius,
+    isWanted = (away, reach) => away < Math.max(reach * READY, reach + EARLY),
+    isSeenFromGoal = thing => awayFrom(thing, goal) < thing.reach();
+  const nearOf = things =>
+    [...things]
+      .filter(({ away, reach }) => away < reach())
+      .map(({ x, y, z, radius, standing }) => ({ x, y, z, radius, stands: !!standing }));
+  function letGo(thing) {
+    thing.standing?.letGo();
+    Object.assign(thing, { standing: null, made: null, hasCome: false });
+  }
+  function order(thing) {
+    const made = thing.make();
+    if (typeof made?.then !== 'function') {
+      Object.assign(thing, { made, hasCome: true });
+      return;
+    }
+    thing.isOrdered = true;
+    ordered++;
+    made
+      .then(
+        parts => all.has(thing) && Object.assign(thing, { made: parts, hasCome: true }),
+        () => {}, // (it is asked for again)
+      )
+      .then(() => {
+        thing.isOrdered = false;
+        ordered--;
+      });
+  }
+  // Orders it, or stands what has come; whether it stands now.
+  function bringOn(thing, most = ORDERED) {
+    if (!thing.hasCome && !thing.isOrdered && ordered < most) order(thing);
+    if (!thing.hasCome) return false;
+    thing.standing = thing.stand(thing.made, thing.away < thing.reach());
+    if (thing.standing) thing.made = null;
+    return !!thing.standing;
+  }
+  async function bringTo(place) {
+    while (goal === place) {
+      const due = [...all]
+        .filter(thing => !thing.standing && isSeenFromGoal(thing))
+        .sort((a, b) => awayFrom(a, place) - awayFrom(b, place));
+      if (!due.length) return;
+      const until = performance.now() + SPARE_AWAITED;
+      for (const thing of due) {
+        bringOn(thing, AWAITED);
+        if (performance.now() > until) break;
+      }
+      await nextFrameOrTurn();
+    }
+  }
+  function lookAt(thing, eye, soon) {
+    const reach = thing.reach();
+    thing.away = awayFrom(thing, eye);
+    let soonest = goal ? Math.min(thing.away, awayFrom(thing, goal)) : thing.away;
+    for (const [x, y, z] of soon) soonest = Math.min(soonest, awayFrom(thing, { x, y, z }));
+    if (thing.standing) {
+      if (soonest > Math.max(reach * LET_GO, reach + KEPT)) letGo(thing);
+      else thing.standing.show(thing.away < reach);
+    } else if (isWanted(soonest, reach)) {
+      thing.urgent = soonest - reach;
+      lacking.push(thing);
+    } else if (thing.hasCome) letGo(thing); // (nobody came)
+  }
+  function makeSome(until = Infinity) {
+    for (const thing of lacking) {
+      if (!thing.standing) bringOn(thing);
+      if (performance.now() > until) break;
+    }
+    return lacking.every(({ standing }) => standing);
+  }
+  return {
+    makeSome,
+    near: () => nearOf(all),
+    follow(seconds, eye) {
+      const soon = foresight.follow(seconds, eye);
+      lacking = [];
+      for (const thing of all) lookAt(thing, eye, soon);
+      lacking.sort((a, b) => a.urgent - b.urgent);
+      if (goal?.isReady && (goal.held += seconds) > HELD) goal = null;
+      const began = performance.now(),
+        most = pageShare.left(SPARE);
+      if (most > 0 && lacking.length) makeSome(began + most);
+      pageShare.took(performance.now() - began);
+    },
+    add(rows) {
+      const own = rows.map(row => ({ ...row, standing: null, made: null, hasCome: false, isOrdered: false, away: Infinity, urgent: 0 }));
+      for (const thing of own) all.add(thing);
+      return {
+        near: () => nearOf(own),
+        drop() {
+          for (const thing of own) {
+            all.delete(thing);
+            letGo(thing);
+          }
+        },
+      };
+    },
+    readyBefore(at) {
+      const place = (goal = { x: at.x, y: at.y, z: at.z, held: 0, isReady: false });
+      if (![...all].some(thing => !thing.standing && isSeenFromGoal(thing))) {
+        place.isReady = true;
+        return null;
+      }
+      return bringTo(place).then(() => void (place.isReady = true));
+    },
+  };
+}

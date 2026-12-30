@@ -14,6 +14,7 @@ import { featherFlag } from './feather-flag.js';
 import { hangingRope, net, netHeap, rope, ropeCoil } from './rope-parts.js';
 import { awning } from './stall-parts.js';
 import { tassel } from './tassel-parts.js';
+import { vessel } from './vessel-parts.js';
 
 const LINE = { part: rope, on: 'poles.tops.0', joins: 'poles.tops.1' },
   TRIM = 0xb08d4a,
@@ -58,6 +59,28 @@ export const CLOTH = {
     recipe: {
       pole: { part: pole, high: 7, thick: 0.11, narrows: 0.55, sunk: 0.8 },
       flag: { part: flag, on: 'pole.hoist', long: 2, high: 1.2 },
+    },
+  },
+  // indoors on a round foot: it hangs still from its top corner, narrow there and wide at its hem
+  standingFlag: {
+    title: 'Flag on a stand',
+    takesRoom: () => ({ wide: 0.56, deep: 0.36, high: 2.3 }),
+    usual: { cloth: 0xb3222b },
+    recipe: {
+      foot: { part: vessel, of: 'iron', wide: 0.34, high: 0.05, full: 0, closed: true, outline: [[1, 0], [1, 0.4], [0.9, 0.6], [0.16, 1]], color: 0xb9bcbf }, // prettier-ignore
+      pole: { part: pole, high: 2.15, thick: 0.028, narrows: 0.9, sunk: 0, yard: 0.14, under: 0.09, finial: 'spike', wood: 0xc3c6c8 },
+      cloth: {
+        part: hanging,
+        on: 'pole.yard',
+        wide: 0.18,
+        long: 1.45,
+        taper: -1.9,
+        folds: 2,
+        deep: 0.03,
+        hem: 'pointed',
+        cut: 0.16,
+        weight: 0.2,
+      },
     },
   },
   curtain: {
