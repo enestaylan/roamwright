@@ -179,10 +179,11 @@ const TERRACE = -3.4,
       {
         at: THRESHOLD,
         name: 'terrace',
-        wide: 1.3,
+        wide: 1.2,
         high: 2.3,
         leaves: 1,
-        glazed: { wide: 9, high: 2.97, across: 7, up: [0.78, 1.52, 0.67], blind: [0], board: 0x855836, frame: DARK },
+        // Seven equal bays leave 65 cm of stone at each acute corner, clear of the side window heads.
+        glazed: { wide: 8.4, high: 2.97, across: 7, up: [0.78, 1.52, 0.67], blind: [0], board: 0x855836, frame: DARK },
         look: { of: 'iron', color: DARK, panes: true, closer: true },
       },
       {
@@ -303,7 +304,7 @@ export default {
       windows: near === THRESHOLD ? null : RIBBON,
       piers: null,
       crown: null,
-      margin: 0.24,
+      margin: 0.65,
     })),
   ],
   // of steel, in a surround of oak, beside the round well
