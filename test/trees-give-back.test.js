@@ -1,4 +1,4 @@
-// A world that says nothing of memory: the arrays of its trees are given back once the card has them, though it holds what they were grown from.
+// The arrays of several shapes are given back to the page once the card has them, and one that two shapes share only when both are drawn.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BufferAttribute, BufferGeometry } from 'three';
