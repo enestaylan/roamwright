@@ -2246,9 +2246,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `hangingSign` of `geometry/towns/sign-parts.js`: [its smallest example](geometry-towns-s-z.md#a-sign-over-a-door-a-round-of-rings-on-a-wall-or-cloth-hung-down-a-front).
 
-## A signpost or direction board, a wall clock, a scoreboard
+## A signpost or direction board, a directory of a building's floors, a wall clock, a scoreboard
 
-`wayBoard` of `geometry/props/telling-parts.js`: [its smallest example](geometry-props-s-z.md#a-signpost-or-direction-board-a-wall-clock-a-scoreboard).
+`wayBoard` of `geometry/props/telling-parts.js`: [its smallest example](geometry-props-s-z.md#a-signpost-or-direction-board-a-directory-of-a-buildings-floors-a-wall-clock-a-scoreboard).
 
 ## A skeletal spiral stair of bronze or iron, or a narrow winding stair of planks
 

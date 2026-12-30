@@ -6,6 +6,7 @@ import { drawnCabinet, serviceShelf } from '../geometry/props/lab-parts.js';
 import { holedSlab, rodMount } from '../geometry/props/optics-parts.js';
 import { roundStair, stepOfRoundStair } from '../geometry/props/round-stair.js';
 import { curtainRail, paddedTop } from '../geometry/props/sickroom-parts.js';
+import { floorsBoard } from '../geometry/props/telling-parts.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 
 const placeOf = ({ at }) => [...at.elements.slice(12, 15)],
@@ -157,4 +158,18 @@ test('what is built both ways of a bench stands within its depth, and castors ca
   buildThing(into, 'labIsland', { wide: 2, deep: 1.4 });
   const { low, high } = boundsOf(into);
   assert.ok(high[2] - low[2] < 1.47 && Math.abs(high[2] + low[2]) < 0.01);
+});
+
+test("a board of a house's floors grows by its rows, and is a bare plate from afar", () => {
+  const board = (floors, detail = 0) => {
+      const into = new GB(),
+        { top } = floorsBoard(into, { title: 'HALL', wide: 1.2, each: 0.08, detail, floors });
+      return { tall: placeOf(top)[1], ...boundsOf(into), faces: into.parts(false).position.length };
+    },
+    one = [{ name: 'Ground floor', rooms: ['DESK'] }],
+    two = [{ name: 'First floor', tag: 'East', rooms: ['REGISTRY', 'ARCHIVE'] }, ...one],
+    [low, high, far] = [board(one), board(two), board(two, 2)];
+  assert.ok(Math.abs(high.tall - low.tall - 3 * 0.08) < 1e-9);
+  assert.ok(high.low[0] >= -0.6001 && high.high[0] <= 0.6001 && high.low[1] >= -1e-6 && high.high[1] <= high.tall + 1e-6);
+  assert.ok(far.faces < high.faces / 10);
 });

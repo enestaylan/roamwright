@@ -44,11 +44,32 @@ const DRESS = {
   north: [board(SCIENCE, [-20.21, -12.3, Math.PI / 2]), hose([-20.21, 1.7, Math.PI / 2]), seats([-18.38, -14, -Math.PI / 2])],
 };
 
+// By the way into the south wing on the ground floor: what is on which floor, as its board says.
+const DIRECTORY = {
+  thing: 'floorsSign',
+  y: 1.25,
+  board: {
+    title: 'FEN FAKÜLTESİ / FACULTY OF SCIENCE',
+    floors: [
+      { name: 'İkinci Kat / Second Floor', rooms: ["DEKANLIK OFİSİ / DEAN'S OFFICE", 'FİZİK BÖLÜMÜ / DEPARTMENT OF PHYSICS'] },
+      {
+        name: 'Birinci Kat / First Floor',
+        rooms: [
+          'MATEMATİK BÖLÜMÜ / DEPARTMENT OF MATHEMATICS',
+          'FAKÜLTE AKADEMİK İNGİLİZCE GELİŞTİRME PROGRAMI / FACULTY ACADEMIC ENGLISH',
+        ],
+      },
+      { name: 'Zemin Kat / Ground Floor', tag: 'A Blok / A Block', rooms: ['LABORATUVARLAR / LABORATORIES', 'DERSLİKLER / CLASSROOMS'] },
+    ],
+  },
+  places: [[...inHall(17.35, HALL.gallery - 0.075), (-3 * Math.PI) / 4]],
+};
+
 // The gallery on both sides of the hall and at both its ends, and the hall itself, on one floor.
-const middle = ({ hall, front, back = {}, sides = {} }) => ({
+const middle = ({ hall, front, back = {}, sides = {}, south = {} }) => ({
   line: along(HALL.half),
   parts: [
-    { name: 'gallerySouth', ...quiet, sides: { [hall.name]: 'open', back: 'open', ...sides } },
+    { name: 'gallerySouth', ...quiet, sides: { [hall.name]: 'open', back: 'open', ...sides }, ...south },
     {
       line: along(-HALL.half),
       parts: [
@@ -307,6 +328,7 @@ export default {
       ...storey(STOREYS[0], {
         hall: {
           sides: { cornerSouth: 'open', cornerNorth: 'open' },
+          south: { things: [DIRECTORY] },
           hall: {
             name: 'hall',
             floor: { surface: 'tile', colour: 0xb3aea3, wear: 0.12 },
