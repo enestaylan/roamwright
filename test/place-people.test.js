@@ -158,21 +158,53 @@ test('who comes to the open end of a way while somebody looks turns round there,
       ...{ count: 40, hour: 12, seed: 3 },
     }), // prettier-ignore
     at = people.figures.map(({ ax, az }) => [ax, az]);
-  let [most, turned] = [0, 0];
+  const trail = []; // where each was in the last second
+  let [most, all, turned] = [0, 0, 0];
   for (let i = 0; i < 3000; i++) {
     const was = people.figures.map(({ out, home }) => out === 1 && home < 0);
     people.update(0.1, 12); // `out` stays 1 at an open end as long as it is in view
-    let stand = 0;
-    people.figures.forEach(({ ax, az, out, home, speed }, n) => {
+    people.figures.forEach(({ ax, az, home }, n) => {
       if (was[n]) assert.ok(Math.hypot(ax - at[n][0], az - at[n][1]) < 0.4, 'nobody leaps in view');
       if (was[n] && home > 0) turned++;
-      if (out === 1 && !(speed > 0.05)) stand++;
       at[n] = [ax, az];
     });
-    if (i > 200) most = Math.max(most, stand);
+    trail.push(at.map(place => [...place]));
+    if (trail.length > 11) trail.shift();
+    if (i < 200) continue;
+    const [before] = trail,
+      stand = people.figures.filter(({ out }, n) => out === 1 && Math.hypot(at[n][0] - before[n][0], at[n][1] - before[n][1]) < 0.1).length;
+    most = Math.max(most, stand);
+    all += stand / 2800;
   }
   assert.ok(turned > 40, `${turned} turned round`);
   assert.ok(most <= 16, `${most} stand at the two ends`);
+  assert.ok(all < 2.5, `${all} stand there as a rule`);
+});
+
+test('whoever is pushed back as far as they step does not move their legs', () => {
+  // (a wall that throws them back)
+  const obstacles = { push: (x, z, _ground, _hip, hit) => x > 0 && Object.assign(hit, { x: -0.02, z }) && true, clear: () => true },
+    people = createPlacePeople({
+      ways: [{ line: [[-20, 0], [20, 0]], width: 2 }],
+      doors: [{ x: -20, z: 0 }, { x: 20, z: 0 }],
+      heightAt: () => 0,
+      ...{ count: 6, hour: 12, seed: 3, obstacles },
+    }); // prettier-ignore
+  let seen = 0;
+  for (let second = 0; second < 120; second++) {
+    const from = people.figures.map(({ ax, az }) => [ax, az]),
+      legs = people.figures.map(() => true);
+    for (let i = 0; i < 30; i++) {
+      people.update(1 / 30, 12);
+      people.figures.forEach(({ out, speed }, n) => (legs[n] &&= out === 1 && speed > 0.2));
+    }
+    people.figures.forEach(({ ax, az }, n) => {
+      if (!legs[n]) return;
+      seen++;
+      assert.ok(Math.hypot(ax - from[n][0], az - from[n][1]) > 0.06, `one walks on the spot at ${ax.toFixed(1)}, ${az.toFixed(1)}`);
+    });
+  }
+  assert.ok(seen > 20, `${seen} seconds of walking looked at`);
 });
 
 test('a clock turned from the busiest hour to a quiet one leaves some of them where they sit', () => {
