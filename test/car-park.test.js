@@ -34,6 +34,17 @@ test('the aisles a map has are kept free, and what lies in the way takes its bay
   assert.equal(some.length, 24);
 });
 
+test('a bent strip beside a road has its cars one behind another along it, and a lot its lane leaves no room in lays its bays along the border', () => {
+  const arc = r => Array.from({ length: 13 }, (_, i) => [r * Math.cos((i / 12) * 1.4), r * Math.sin((i / 12) * 1.4)]),
+    bent = carPark({ points: [...arc(40), ...arc(43).reverse()] }).bays;
+  assert.ok(bent.length > 6, `${bent.length} along the bend`);
+  for (const { x, z, yaw } of bent) assert.ok(Math.abs(Math.sin(yaw) * x + Math.cos(yaw) * z) < 3, 'they stand along it');
+  const askew = { points: lot(40, 9), aisles: [{ line: [[0, 0], [40, 9]], width: 4 }] }, // prettier-ignore
+    { bays, fits } = carPark(askew);
+  assert.ok(bays.length > 4, `${bays.length} beside the lane`);
+  assert.deepEqual(carPark({ ...askew, fits }).bays, bays, 'laid again as it was noted');
+});
+
 test('two aisles that cross share no bay', () => {
   const points = lot(40, 40),
     aisles = [{ line: [[0, 20], [40, 20]], width: 6 }, { line: [[20, 0], [20, 40]], width: 6 }], // prettier-ignore
@@ -61,6 +72,22 @@ test('cars stand in their bays along them, and bar the way', () => {
     true,
   );
 });
+
+test('a car stands on its four wheels where the ground slopes, and nobody parks where it is steep', () => {
+  const bays = carPark({ points: lot(100, 17) }).bays.map(bay => ({ ...bay, lot: 0 })),
+    slopes = (x, z) => 0.1 * x - 0.06 * z,
+    cars = carsInBays(bays, { heightAt: slopes, taken: 0.4 });
+  assert.ok(cars.length > 10);
+  for (const { x, y, z, yaw, pitch, bank } of cars)
+    for (const [ahead, left] of [[1.3, 0.7], [1.3, -0.7], [-1.3, 0.7], [-1.3, -0.7]]) {
+      const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)],
+        under = slopes(x + sin * ahead + cos * left, z + cos * ahead - sin * left);
+      assert.ok(Math.abs(y + Math.tan(pitch) * ahead + (Math.tan(bank) / Math.cos(pitch)) * left - under) < 1e-9);
+    }
+  const half = carsInBays(bays, { heightAt: x => (x > 50 ? 0.5 * x : 0), taken: [0.25, 0.5] });
+  assert.ok(half.length > 10 && half.every(({ x }) => x < 52));
+  assert.equal(carsInBays(bays, { heightAt: x => x, taken: [0.25, 0.5] }).length, 1, 'but no car park is left empty');
+}); // prettier-ignore
 
 test('gullies lie at both kerbs of a road, never outside it', () => {
   const road = { line: [[0, 0], [200, 0]], width: 6 }, // prettier-ignore

@@ -111,7 +111,7 @@ function drawPlainer(mesh, own, plainer) {
  * @param {number} [o.dirt=0] How dirty they are, 0 to 1.
  * @returns {{ kinds: object, shapeOf: (name: string) => import('../../geometry/vehicles/vehicle-build.js').VehicleShape, begin: (camera: THREE.Camera) => void, put: Function, end: () => void, setReach: (scale: number) => void,
  *   meshes: THREE.InstancedMesh[], dispose: () => void }} `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look, bank = 0)` for each, then `end`.
- *   Angles in radians: pitch raises the nose, bank raises the right side of the whole vehicle on a cross slope. `look`: `{ r, g, b, metal,
+ *   Angles in radians: pitch raises the nose, bank raises the left side of the whole vehicle on a cross slope. `look`: `{ r, g, b, metal,
  *   roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves
  *   the driver's seat empty.
  */

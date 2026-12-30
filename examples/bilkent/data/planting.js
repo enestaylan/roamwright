@@ -241,7 +241,7 @@ export const STANDS = [
     ...{ apart: 5.2, inside: 2.4, size: [0.6, 1.15] },
   },
   { beds: ['11,154', '-62,115', '14,42', '79,-38'], kinds: ['maple', 'lime', 'plane', 'ash'], apart: 7.8, inside: 1, size: [0.75, 1.05] },
-  // the slender young ones in the round planter
+  // the long strip behind the round planter
   { beds: ['-21,303'], kinds: ['ash', 'birch', 'maple'], apart: 4.6, inside: 1.2, size: [0.5, 0.7] },
 ];
 
@@ -523,8 +523,27 @@ export const MEDIAN_LOW = [
   { kinds: ['bunchGrass'], every: 1.1, back: 0.6, loose: 0.8, chance: 0.3, needs: 0.3, size: [0.6, 1] },
 ];
 
-/** Lawns that no tree of the rows and woods stands on, a line round each: the one before G's ribs, over which the lane looks at the creeper that climbs them. */
-export const TREELESS = ['33.5,66 47,66 47,80 33.5,80'];
-
 /** Verges kept mown, a line round each, on which nothing grows but what is named for them (`RESEARCH_TREES`, `GROUPS`): the lawn between the road and NANOTAM. */
 export const MOWN = ['-200,128 -178.5,128 -176,215 -172,240 -186.5,240'];
+
+/** At the head of the long bed on the promenade (south-middle/10). The three stems share a single patch of soil. */
+export const DRUM = {
+  x: -21.2,
+  z: 283,
+  r: 2.05,
+  stems: [
+    { name: 'youngBirch', x: -21.9, z: 282.3, size: 0.68 },
+    { name: 'youngPoplar', x: -21.5, z: 283.9, size: 0.58 },
+    { name: 'youngBirch', x: -20.25, z: 283.1, size: 0.73 },
+  ],
+};
+
+/** Blue spruces behind the shelter and up the western edge of the Mayfest lawn (south-middle/106, north/51). */
+export const MAYFEST_ROW =
+  '185.4,139.6 186.1,132.9 185.6,125.5 186.3,119.4 186.2,113.1 185.3,105.8 185.6,99.2 186,92.7 186.4,86.8 185.9,80.7';
+
+/** Mown all the way out to the kerb beside the Mescit stop. */
+export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 305,88 281,112 250,131 221,145 188,146';
+
+/** Lawns that no tree of the rows and woods stands on, a line round each: before G and between the spruce row and the bend of the road round the Mayfest lawn. */
+export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', MAYFEST_LAWN];

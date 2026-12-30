@@ -20,7 +20,7 @@ export const CREDITS = [
   },
 ];
 
-/** Roads; `isLane` for a service lane, `isOneWay` for one of two carriageways, `ring` for the order of the shuttle circuit, `drive` for that of the avenue (negative on the way back). */
+/** Roads; `isLane` for a service lane, `isOneWay` for one of two carriageways, `ring` for the order of the shuttle circuit, `drive` for that of the avenue (negative on the way back), `dorms` for that of the shuttle's way round between the dormitories (negative where it goes against the line). */
 export const ROADS = [
   ...AVENUE.map(road => ({ ...road, isAvenue: true })),
   {
@@ -79,12 +79,14 @@ export const ROADS = [
   {
     name: '1607. Cadde',
     width: 6,
+    dorms: -6,
     line: '-195.4,384 -190.5,392.9 -186.4,403.5 -188.5,423.5 -188,446.9 -185.1,483.8 -179.4,523.5 -177.4,539.5 -175.4,552.9 -173.1,576.6',
   },
   {
     name: 'Prof. Dr. İlber Ortaylı Caddesi',
     width: 7,
     isOneWay: true,
+    dorms: 2,
     line: '-158.4,368.3 -75.8,426.8 -70.8,429.5 -65.8,431.5 -54.4,434.6',
   },
   {
@@ -368,13 +370,20 @@ export const ROADS = [
     line: '-28.9,-71 -32.1,-70.7 -35.1,-71.8 -38.3,-74.3 -39.9,-77.5 -40.7,-82.5',
   },
   { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-166.9,337.9 -170.5,338 -174,338.8 -177.7,341 -179.5,344.4' },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-170.5,358 -166.9,354.6 -164.3,347.1 -163.8,343.5' },
+  {
+    name: 'Prof. Dr. İlber Ortaylı Caddesi',
+    width: 7,
+    isOneWay: true,
+    dorms: 8,
+    line: '-170.5,358 -166.9,354.6 -164.3,347.1 -163.8,343.5',
+  },
   { width: 6, isOneWay: true, line: '-162.6,333.3 -166.9,337.9' },
   { width: 6, isOneWay: true, line: '-163.8,343.5 -162.6,333.3' },
   {
     name: '1607. Cadde',
     width: 6,
     isOneWay: true,
+    dorms: 7,
     line: '-259.8,394.4 -243.1,396.7 -230.3,397 -207.5,396.8 -198.8,395.6 -190.5,392.9 -183.8,388.8 -177.6,383.3 -172.4,372.8 -170.5,364.8 -170.5,358',
   },
   {
@@ -383,9 +392,15 @@ export const ROADS = [
     isOneWay: true,
     line: '-179.5,344.4 -179.4,352.8 -178.6,359.9 -178.6,365.9 -179.1,370.2 -181.2,376 -185.4,379.7 -192.2,383.3 -195.4,384 -203.5,385.9 -223.4,389.9 -259.8,394.4',
   },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-179.5,344.4 -177.8,349.6 -170.5,358 -158.4,368.3' },
+  {
+    name: 'Prof. Dr. İlber Ortaylı Caddesi',
+    width: 7,
+    isOneWay: true,
+    dorms: 1,
+    line: '-179.5,344.4 -177.8,349.6 -170.5,358 -158.4,368.3',
+  },
   { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, drive: 3, line: '-151.8,359.1 -160.3,350.1 -163.8,343.5' },
-  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, drive: 4, line: '-163.8,343.5 -166.9,337.9' },
+  { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, drive: 4, dorms: 9, line: '-163.8,343.5 -166.9,337.9' },
   // from there to the campus's real edge
   { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-36.3,-692.7 -40.8,-696.9 -43.6,-698.3 -47.9,-697.8' },
   { name: '1601. Cadde', width: 5, isOneWay: true, line: '389.6,-1239.6 394.9,-1235.1 404.4,-1224.7 420.7,-1202.7' },
@@ -408,7 +423,7 @@ export const ROADS = [
   { width: 3.6, isLane: true, isOneWay: true, line: '580,50 574.3,36.2 556.3,1.7' },
   { width: 5, isLane: true, line: '559.3,-28.5 568.5,-25.9 598,38.6' },
   { name: 'Prof. Dr. İlber Ortaylı Caddesi', width: 7, isOneWay: true, line: '-52.6,-680.3 -49.9,-679.8 -42.6,-679.9 -38.9,-681.2' },
-  { name: '1608. Cadde', width: 5, isOneWay: true, line: '-52.5,437.4 -52.3,442.1 -47.8,474.9' },
+  { name: '1608. Cadde', width: 5, isOneWay: true, dorms: 3, line: '-52.5,437.4 -52.3,442.1 -47.8,474.9' },
   { width: 6, line: '161.2,-693.4 122,-697 75.7,-702.2' },
   { width: 6, line: '220.7,-833.2 171.5,-831.3 143.3,-828.9 125.2,-825.6' },
   { width: 6, line: '164.7,-617.8 122.1,-618.9' },
@@ -467,11 +482,13 @@ export const ROADS = [
   {
     name: '1608. Cadde',
     width: 6,
+    dorms: -4,
     line: '-18.4,605.8 -22.3,590.8 -23.5,582.4 -23,571.6 -19.6,544.2 -19.8,534.1 -23.5,526.3 -27.1,520.6 -37.8,510 -42.3,503 -45.5,492.3 -47.8,474.9',
   },
   {
     name: '1608. Cadde',
     width: 6,
+    dorms: -5,
     line: '-171.3,577.1 -151.1,583 -114.7,591.3 -103.7,594.7 -93.6,600 -83,610.6 -74.1,620.8 -66.6,626 -56.9,629 -45.2,629.7 -35.4,626.7 -27.6,621.9 -22.8,616 -18.4,605.8',
   },
   { width: 3.6, isLane: true, line: '-440.1,456.1 -441.8,429.9 -440,424.4 -431.8,415.1' },
@@ -1096,6 +1113,9 @@ export const MARKET_PARK = '208.3,-361.7 215,-362.6 215.3,-366.7 219.1,-367.6 21
 /** The large car park west of the sports hall on 1598. Cadde. */
 export const SPORTS_HALL_PARK = '-168.5,295.1 -113.9,275.7 -124.3,212.4 -182,205.8';
 
+/** The small car park between FB and FC. */
+export const ARTS_PARK = '43.5,341.8 44.6,356.5 65.8,356.7 69.1,352.4 80.5,351.4 78.8,341.8';
+
 /** Where cars stand. */
 export const PARKING = [
   SPORTS_HALL_PARK,
@@ -1123,7 +1143,7 @@ export const PARKING = [
   '178.5,142.8 159,141.4 146.9,138.6 141.1,129.1 151.1,119.9 147.7,114.7 142.2,117.8 141.7,94.2 143.8,63.7 138,33.3 134,18.9 148.6,16.6 155,20.7 174.3,65.8 177.5,72.4 179.3,88.9 180.9,112.6',
   '163.9,-443.5 181.4,-431.3 177.8,-425.4 173.8,-419.6 164.6,-425.2 155.2,-433.6',
   '-433,405.6 -401.4,402 -400.9,407.4 -432,410.2',
-  '43.5,341.8 44.6,356.5 65.8,356.7 69.1,352.4 80.5,351.4 78.8,341.8',
+  ARTS_PARK,
   '-87.4,293.8 -52.4,296.1 -52.2,300.1 -87.8,297.7',
   FRONT_ROW,
   '109.6,127 114.4,127 114.2,110.4 110.3,110',
@@ -1283,10 +1303,11 @@ export const WATERS = {
 
 /** Benches, zebra crossings, bus stops, `x,z`. */
 export const POINTS = {
+  mescit: [193.3, 140.4],
   benches:
     '97.5,-376.5 -36.7,26 -47.2,43.8 -17.7,26.7 -29.2,86.7 -36.9,73.8 -28.2,74.5 -39.7,45.1 -36.2,40.9 -46.8,34 -30.5,39.1 -37.7,86 -24.9,41.2 -21.9,45.4 6.7,135.5 6.8,130.8 -36.8,296.2 -40.2,296.1 -34.5,292.7 -34.5,290 -33.4,272.4 -18.8,267.7 -14,265.8 -22.9,265 6,-35.9 -17.2,196.8 -13.2,197.1 -38.3,4.1 -37.1,1.2 -34.4,-1.8 0.5,278.8 -1.2,270.9 -23.1,324.7',
   crossings:
     '144.8,155.6 -151.8,359.1 129.7,169.3 17.7,393.4 119.4,160.9 109.2,340.1 -191.3,-42.1 -171.2,326.8 -158.4,368.3 120.5,210.3 21.3,400.4 120.9,131.7 107.6,-48.6 147,140.5 136.6,132.3 114,209.6 118,-50.7 -190.1,-33.9 -182.1,328.5 -218.8,8 -227.4,8.7 101.8,334.9 -187,180.2 -146,157.6 -109.5,186.2',
   stops:
-    '-204.4,401 193.3,140.4 -69.5,412.7 166.3,161.1 138.8,111.5 2.4,-223.6 -128.2,-34.1 -17.7,-223.6 -206,383.9 -16.6,-153.4 -186.6,-48.8 -228,389.4 -229,401.1 -64.4,-44.1 -2.3,-153.9',
+    '-204.4,401 -69.5,412.7 166.3,161.1 138.8,111.5 2.4,-223.6 -128.2,-34.1 -17.7,-223.6 -206,383.9 -16.6,-153.4 -186.6,-48.8 -228,389.4 -229,401.1 -64.4,-44.1 -2.3,-153.9',
 };
