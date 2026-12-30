@@ -148,7 +148,7 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
           y,
           0.052,
           foldWidth,
-          lightsHeight,
+          glassHeight,
           1,
         );
       put(
@@ -248,7 +248,9 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
       glassWidth = inner ? width / 2 : width - 2 * curtainWidth, // the light left open
       glassU = u - (inner * width) / 4,
       glassHeight = curtained ? lightsHeight * (1 - VALANCE) : lightsHeight;
-    put(kit.glass, shapes.quad, lit || BLACK, glassU, y, GLAZING_PLANE, glassWidth, glassHeight, 1);
+    // a lit room is darker below its sill, so its pane is in two, one over the other
+    const dark = lit && close ? lightsHeight * 0.3 : 0;
+    put(kit.glass, shapes.quad, lit || BLACK, glassU, y + dark, GLAZING_PLANE, glassWidth, glassHeight - dark, 1);
     if (archRise) put(kit.glass, head.glass, lit || BLACK, u, y + lightsHeight, GLAZING_PLANE, width, width, 1);
     if (curtained) {
       drawnCurtains({ chance, curtainWidth, put, kit, u, width, y, lightsHeight, glassHeight, glassWidth });
@@ -256,16 +258,16 @@ export function createHouseKitOpenings({ U: shapes, kitFrame, palette }) {
       put(kit.trim, shapes.quad, dim(options.frame, 0.7), u + (inner * width) / 4, y, 0.052, width / 2, lightsHeight, 1);
       put(kit.wood, shapes.quad, dim(options.frame, 0.7), u + (inner * width) / 4, y, GLAZING_PLANE, width / 2, lightsHeight, 1);
     }
-    if (lit && close)
+    if (dark)
       put(
         kit.glass,
         shapes.quad,
         lit.map(c => c * 0.3),
         glassU,
         y,
-        0.039,
+        GLAZING_PLANE,
         glassWidth,
-        lightsHeight * 0.3,
+        dark,
         1,
       );
     // The sill rises 10 mm above the feet of the jambs. Close the remaining strip of plaster up to the glass,

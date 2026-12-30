@@ -82,7 +82,7 @@ function dish({ walls, dress }, u, v) {
 
 function vent({ walls, dress }, u, v) {
   walls.use(SURFACE.paint, TIE, 0.2, dress.seed);
-  walls.panel(u - 0.11, v, u + 0.11, v + 0.15, 0.006);
+  walls.panel(u - 0.11, v, u + 0.11, v + 0.15, 0.012);
   walls.use(SURFACE.metal, ZINC, 0.7, dress.seed);
   for (let i = 0; i < 4; i++) walls.slab([u - 0.12, u + 0.12], [v + i * 0.045, v + 0.016 + i * 0.045], [0, 0.018]);
 }

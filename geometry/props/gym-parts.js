@@ -128,7 +128,7 @@ export const pullTower = definePart(
         plate([x, 0, back + 0.08], [x, high - 0.01, back + 0.08], 0.08, 0.06);
         plate([x, 0.03, back], [x, 0.03, deep / 2], 0.07, 0.06, { across: [1, 0, 0] });
       }
-      plate([-wide / 2, high - 0.04, back + 0.08], [wide / 2, high - 0.04, back + 0.08], 0.08, 0.08);
+      plate([-wide / 2 - 0.004, high - 0.04, back + 0.08], [wide / 2 + 0.004, high - 0.04, back + 0.08], 0.08, 0.08);
       plate([0, high - 0.05, back + 0.08], [0, high - 0.03, out + 0.05], 0.06, 0.08);
     });
     within(into, 'iron', own, builder => {

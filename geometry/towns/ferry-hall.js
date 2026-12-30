@@ -106,7 +106,7 @@ export function buildFerryHall(faces, glass, at, form = FERRY_HALLS.hall, { gap 
   // ── what it stands on ──
   if (stands === 'float') {
     use(SURFACE.metal, colours.float, 0.75);
-    faces.slab([-half, half], [-0.8, deck - 0.12], [0, width], SIDE.all - SIDE.bottom - SIDE.top);
+    faces.slab([-half, half], [-0.8, deck - 0.14], [0, width], SIDE.all - SIDE.bottom - SIDE.top);
     use(SURFACE.metal, STEEL, 0.6);
     for (const u of [-half + 1, half - 1]) faces.drum([u, -UNDER, -0.45], UNDER + up + 3.4, [0.27, 0.27], { sides: 12 });
   } else {

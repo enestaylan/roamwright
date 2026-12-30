@@ -34,7 +34,7 @@ function bodyOf({ dress }, pick) {
 // Slats in a frame over the dark, on the front of the frame at `out`.
 function louvres(walls, [u0, u1], [v0, v1], out, near) {
   walls.use(SURFACE.paint, DARK, 0);
-  walls.panel(u0, v0, u1, v1, out + 0.004);
+  walls.panel(u0, v0, u1, v1, out + 0.012);
   walls.use(SURFACE.metal, STEEL, 0.55);
   for (const [a, b, c, d] of [
     [u0 - 0.05, u1 + 0.05, v0 - 0.05, v0],
@@ -70,9 +70,9 @@ function steelDoor({ walls, dress, level }, u, out) {
   walls.panel(u0, v0, u1, v1, out + 0.02);
   if (!near) return;
   walls.use(SURFACE.metal, STEEL, 0.2);
-  walls.slab([u1 - 0.14, u1 - 0.1], [1.05, 1.3], [out + 0.02, out + 0.03]);
+  walls.slab([u1 - 0.14, u1 - 0.1], [1.05, 1.3], [out + 0.02, out + 0.034]);
   walls.slab([u1 - 0.24, u1 - 0.1], [1.2, 1.225], [out + 0.06, out + 0.08], SIDE.all);
-  walls.slab([u0 + 0.06, u1 - 0.06], [v0 + 0.04, v0 + 0.28], [out + 0.02, out + 0.026]);
+  walls.slab([u0 + 0.06, u1 - 0.06], [v0 + 0.04, v0 + 0.28], [out + 0.02, out + 0.032]);
   for (const v of [0.5, 1.9]) walls.slab([u0 - 0.02, u0 + 0.03], [v, v + 0.12], [out + 0.02, out + 0.05]);
   walls.use(SURFACE.lamp, [0.95, 0.8, 0.55], 0.3);
   walls.slab([u - 0.12, u + 0.12], [v1 + 0.2, v1 + 0.34], [out, out + 0.1]);

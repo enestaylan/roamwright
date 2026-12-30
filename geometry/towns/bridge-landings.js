@@ -99,7 +99,7 @@ export function buildBridgeLandings(
         at = place(out),
         top = y + (foot - y) * share;
       lay(at, Math.min(ground(...at), top) - 1, top, long, half * 2 + 1, C(stone, 0.05, random));
-      pave(at, top, long);
+      pave(at, top, long + 0.04); // a nose over the step below
       for (const edge of [-1, 1])
         lay(place(out, edge * (half + PARAPET.thick / 2)), top, top + PARAPET.high, long, PARAPET.thick, C(stone, 0.04, random));
     }

@@ -138,14 +138,14 @@ export function layBody(faces, form, plain = false) {
       const u = -half + each * i;
       faces.slab([Math.max(-half, u - 0.012), Math.min(half, u + 0.012)], [clear, top], deeps, SIDE.all);
     }
-  for (const v of [clear, top - 0.03]) faces.slab([-half - 0.006, half + 0.006], [v, v + 0.03], [-back - 0.012, back + 0.012], SIDE.all);
+  for (const v of [clear, top - 0.036]) faces.slab([-half - 0.006, half + 0.006], [v, v + 0.03], [-back - 0.012, back + 0.012], SIDE.all);
   pictures.slice(0, plain ? 0 : fields).forEach((name, i) => {
     const board = boards[i % boards.length],
       [low, high] = [clear + 0.06, top - 0.06],
       u = -half + each * (i + 0.5);
     faces.use(SURFACE.paint, C(board), 0.05);
-    faces.slab([u - each * 0.44, u + each * 0.44], [low, high], [back, back + 0.006], SIDE.noBack);
-    layFoodPicture(faces, name, { at: [u, (low + high) / 2, back + 0.006], size: Math.min(each, high - low) * 0.4, board });
+    faces.slab([u - each * 0.44, u + each * 0.44], [low, high], [back, back + 0.01], SIDE.noBack);
+    layFoodPicture(faces, name, { at: [u, (low + high) / 2, back + 0.01], size: Math.min(each, high - low) * 0.4, board });
   });
   if (of === 'wood') skin(faces, form);
   else steel(faces);

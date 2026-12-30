@@ -176,6 +176,19 @@ import { standInGeometry, standInMaterial } from 'roamwright/rendering/loading/s
 const early = new THREE.Mesh(standInGeometry('kit'), standInMaterial({ vc: true })); // the layout of a house's walls, and what draws them
 ```
 
+## No jolt when one turns round or flies on, and no second copy of what the card has
+
+`createSentAhead` of `rendering/loading/sent-ahead.js` ([Parts](part.md)). Sends the card what a world holds and nobody has looked at yet, a little in each frame and the nearest first. The renderer sends a mesh in the frame that first shows it: whoever turns round, or flies over a hill, then waits for all that comes into view at once, and until then the page holds every array of it. Sent ahead, it is there when it is seen, and its arrays are let go.
+
+```js
+import { createSentAhead } from 'roamwright/rendering/loading/sent-ahead.js';
+
+const ahead = createSentAhead({ renderer, scene, camera, root: scene });
+ahead.start(); // once the first picture stands; what joins the scene later is found by itself
+```
+
+**Gives back:** `left`: how many meshes it still found to send when it last looked. **Ends:** `dispose()`.
+
 ## Shader programs for a new quality level
 
 `createLevelPrograms` of `rendering/loading/level-programs.js` ([Parts](part.md)). The programs of a scene for a level of quality it is not drawn at yet, linked while the picture goes on at the level it has.

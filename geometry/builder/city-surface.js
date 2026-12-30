@@ -17,7 +17,7 @@
  */
 
 import { roomier } from '../../math/numbers/array-room.js';
-import { sphereOf } from '../meshes/geometry-view.js';
+import { boxOf, sphereOf } from '../meshes/geometry-view.js';
 import { sidesFor } from '../meshes/round-sides.js';
 import { wornSides } from '../meshes/worn-sides.js';
 
@@ -362,8 +362,9 @@ export class CityFaces {
    * @param {number[]} across The hole's left and right.
    * @param {number[]} up Its foot and top.
    * @param {number[]} deep Its back and its front, metres out of the wall.
+   * @param {boolean} [hasSill=true] Whether its lower face is wanted: not where a slab of its own lies on it, in the same plane.
    */
-  recess([u0, u1], [v0, v1], [rear, front]) {
+  recess([u0, u1], [v0, v1], [rear, front], hasSill = true) {
     this.face([
       [u0, v0, front],
       [u0, v0, rear],
@@ -376,12 +377,13 @@ export class CityFaces {
       [u1, v1, rear],
       [u1, v1, front],
     ]);
-    this.face([
-      [u0, v0, front],
-      [u1, v0, front],
-      [u0, v0, rear],
-      [u1, v0, rear],
-    ]);
+    if (hasSill)
+      this.face([
+        [u0, v0, front],
+        [u1, v0, front],
+        [u0, v0, rear],
+        [u1, v0, rear],
+      ]);
     this.face([
       [u0, v1, rear],
       [u1, v1, rear],
@@ -521,15 +523,16 @@ export class CityFaces {
   }
 
   /**
-   * What was collected, as arrays that fit, with the sphere round them.
+   * What was collected, as arrays that fit, with the sphere and the box round them.
    *
    * @returns {{ position: Float32Array, normal: Int8Array, paint: Uint8Array, along: Float32Array, kind: Uint8Array,
-   *   sphere: number[], faces: number, panes: boolean }} Four corners to a face; the sphere is `[x, y, z, radius]`.
+   *   sphere: number[], box: number[], faces: number, panes: boolean }} Four corners to a face; the sphere is `[x, y, z, radius]`, the box as `boxOf` gives it.
    *   Panes use the whole kind byte for the room or distant front. Solids share it with the worn sides.
    */
   parts() {
     const corners = this.faces * CORNERS,
       position = this.position.slice(0, corners * 3),
+      box = boxOf(position),
       normal = this.normal.slice(0, corners * 4),
       kind = this.kind.slice(0, corners * 4);
     if (!this.panes) {
@@ -542,7 +545,8 @@ export class CityFaces {
       paint: this.paint.slice(0, corners * 4),
       along: this.along.slice(0, corners * 2),
       kind,
-      sphere: sphereOf(position),
+      sphere: sphereOf(position, box),
+      box,
       faces: this.faces,
       panes: this.panes,
     };

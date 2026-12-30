@@ -12,6 +12,7 @@
  * @module
  */
 import { Matrix4 } from 'three';
+import { numbersOf } from '../../geometry/meshes/dropped-arrays.js';
 import { bindOf, unbindOf } from './skin-about-mesh.js';
 
 const boneTransform = new Matrix4();
@@ -42,10 +43,10 @@ export function visitSkinnedVertices(mesh, geometry, visit, placement = null) {
   mesh.updateMatrixWorld(true);
   const { bones, boneInverses } = mesh.skeleton;
   const { position, normal, skinIndex, skinWeight } = geometry.attributes;
-  const positions = position.array;
-  const normals = normal.array;
-  const joints = skinIndex.array;
-  const weights = skinWeight.array;
+  const positions = numbersOf(position);
+  const normals = numbersOf(normal);
+  const joints = numbersOf(skinIndex);
+  const weights = numbersOf(skinWeight);
   const unit = weightScale(skinWeight);
   if (boneRows.length < bones.length * 12) boneRows = new Float64Array(bones.length * 12);
   const bind = bindOf(mesh); // as the mesh was bound (motion/bodies/skin-about-mesh.js keeps a far-skinned mesh's at identity)

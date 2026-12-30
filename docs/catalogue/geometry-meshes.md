@@ -335,6 +335,17 @@ const points = new Float64Array([0, 0, 0, 4, 0, 0, 4, 0, 1, 0, 0, 1]),
 turnEdges(points, triangles);
 ```
 
+## To be told which shape's numbers are gone from the page, and how they are kept, instead of an error about null
+
+`numbersOf` of `geometry/meshes/dropped-arrays.js` ([Matter and motion](matter.md)). Says in clear words that somebody reads numbers of a shape that the page has let go of: only the graphics card has them then, and what three.js itself says of it ("Cannot read properties of null") names neither the shape's part nor what to do.
+
+```js
+import { numbersOf } from 'roamwright/geometry/meshes/dropped-arrays.js';
+
+const { array } = geometry.attributes.position;
+numbersOf(geometry.attributes.position) === array; // while the page has them; afterwards it throws, and says how they are kept
+```
+
 ## Walls and boxes that take a third less of the graphics card's memory
 
 `quadIndices` of `geometry/meshes/quad-parts.js` ([Matter and motion](matter.md)). The triangles of shapes built of four-cornered faces only.

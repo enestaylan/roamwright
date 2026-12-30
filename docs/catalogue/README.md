@@ -396,6 +396,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [somebody who marches, limps, shuffles or walks stately](motion-walking.md#somebody-who-marches-limps-shuffles-or-walks-stately): `createGait`
 - [somebody who stands at rest and yet is never quite still](motion-bodies.md#somebody-who-stands-at-rest-and-yet-is-never-quite-still): `wander`
 - [somebody who stays seated or kneeling while the hands do something](motion-bodies.md#somebody-who-stays-seated-or-kneeling-while-the-hands-do-something): `supportFor`
+- [something that is drawn only near the eye and does not come and go at the edge](math-numbers.md#something-that-is-drawn-only-near-the-eye-and-does-not-come-and-go-at-the-edge): `isInReach`
 - [something that moves on the screens of a town of today](rendering-light.md#something-that-moves-on-the-screens-of-a-town-of-today): `SCREEN_SHOTS`
 - [soot, rain runs and trodden earth over a wall or a yard](rendering-materials.md#soot-rain-runs-and-trodden-earth-over-a-wall-or-a-yard): `createStainMaterial`
 - [spots spread over a whole land from which to look whether it is right](math-land.md#spots-spread-over-a-whole-land-from-which-to-look-whether-it-is-right): `approachPoint`
@@ -459,6 +460,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [thousands of still things whose places are worked out once](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once): `trackWorldMatrices`
 - [to add, turn and cross points held as three numbers in a row, without Three.js](math-numbers.md#to-add-turn-and-cross-points-held-as-three-numbers-in-a-row-without-threejs): `cross`
 - [to be told what is wrong in a film I wrote as data](runtime-films.md#to-be-told-what-is-wrong-in-a-film-i-wrote-as-data): `filmLength`
+- [to be told which shape's numbers are gone from the page, and how they are kept, instead of an error about null](geometry-meshes.md#to-be-told-which-shapes-numbers-are-gone-from-the-page-and-how-they-are-kept-instead-of-an-error-about-null): `numbersOf`
 - [to find what stands near a place without looking at everything](math-plane.md#to-find-what-stands-near-a-place-without-looking-at-everything): `cellKey`
 - [to find where a coast or a field's edge runs dead straight and looks drawn by hand](geometry-ground.md#to-find-where-a-coast-or-a-fields-edge-runs-dead-straight-and-looks-drawn-by-hand): `traceZero`
 - [to free the memory of a place that the visitor has left](rendering-gpu.md#to-free-the-memory-of-a-place-that-the-visitor-has-left): `markSharedGeometry`
@@ -1398,6 +1400,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [my own skeleton to nod, bow, wave, throw or do an act of my own](motion-people.md#my-own-skeleton-to-nod-bow-wave-throw-or-do-an-act-of-my-own): `gestureAt`
 - [nests and perches for ravens, eagles or gulls on a crag](geometry-land-m-r.md#nests-and-perches-for-ravens-eagles-or-gulls-on-a-crag): `rockRoosts`
 - [no grass where a camp's floor or a road has been laid](rendering-land.md#no-grass-where-a-camps-floor-or-a-road-has-been-laid): `createLaidFloors`
+- [no jolt when one turns round or flies on, and no second copy of what the card has](rendering-loading.md#no-jolt-when-one-turns-round-or-flies-on-and-no-second-copy-of-what-the-card-has): `createSentAhead`
 - [no shader is made in the middle of a world's first picture](rendering-world.md#no-shader-is-made-in-the-middle-of-a-worlds-first-picture): `createWorldWarmup`
 - [no two people of a crowd with the same face, build, hair and clothes](geometry-people-a-f.md#no-two-people-of-a-crowd-with-the-same-face-build-hair-and-clothes): `choicesOf`
 - [nobody who walks or stands before the eye as a world opens](motion-towns.md#nobody-who-walks-or-stands-before-the-eye-as-a-world-opens): `keptBefore`
@@ -1615,6 +1618,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the light of screens and large signs on a street, in their own colours](rendering-light.md#the-light-of-screens-and-large-signs-on-a-street-in-their-own-colours): `createScreenLight`
 - [the lines of a playing court on a floor or a yard, by the measures of its game, or of a ring to fight in](geometry-props-a-f.md#the-lines-of-a-playing-court-on-a-floor-or-a-yard-by-the-measures-of-its-game-or-of-a-ring-to-fight-in): `courtPlan`
 - [the look of one of my people, with what their row says of all of them](geometry-people-m-r.md#the-look-of-one-of-my-people-with-what-their-row-says-of-all-of-them): `ofPeople`
+- [the main door of the house that a place is, known before the house is built](geometry-premises.md#the-main-door-of-the-house-that-a-place-is-known-before-the-house-is-built): `createHouseFronts`
 - [the nest of a large bird, a dragon or a swamp beast, on the ground, a tower or a crag](geometry-props-s-z.md#the-nest-of-a-large-bird-a-dragon-or-a-swamp-beast-on-the-ground-a-tower-or-a-crag): `stickNest`
 - [the net a face is sculpted on, near or far](geometry-people-a-f.md#the-net-a-face-is-sculpted-on-near-or-far): `withSkullDetail`
 - [the outline of a lake or a sea that goes on to the horizon from a wandering shore](geometry-land-m-r.md#the-outline-of-a-lake-or-a-sea-that-goes-on-to-the-horizon-from-a-wandering-shore): `openShore`
@@ -1726,6 +1730,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [what grows on each square of a wide farmland, in a byte or two](geometry-towns-a-f.md#what-grows-on-each-square-of-a-wide-farmland-in-a-byte-or-two): `softenFieldCoverage`
 - [what I add to a running world does not make it stutter](rendering-loading.md#what-i-add-to-a-running-world-does-not-make-it-stutter): `createNewcomers`
 - [what is left beside a wine press, or thrown out of a kitchen](geometry-props-m-r.md#what-is-left-beside-a-wine-press-or-thrown-out-of-a-kitchen): `pressedFruit`
+- [what lies ahead of a visitor, made ready before they are there](motion-visitor.md#what-lies-ahead-of-a-visitor-made-ready-before-they-are-there): `createForesight`
 - [what people wear in the streets of a city of today, by season and quarter](geometry-people-m-r.md#what-people-wear-in-the-streets-of-a-city-of-today-by-season-and-quarter): `wardrobeOf`
 - [whatever floats on my water to rise with its waves and heel in its gusts](motion-ships.md#whatever-floats-on-my-water-to-rise-with-its-waves-and-heel-in-its-gusts): `createWaterRide`
 - [where a cart's axles are and where its horses stand](motion-vehicles.md#where-a-carts-axles-are-and-where-its-horses-stand): `vehicleReach`
@@ -2070,6 +2075,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a river or a bay full of drifting ice](geometry-land-g-l.md#a-river-or-a-bay-full-of-drifting-ice): `planIceFloes`
 - [a river's gorge with walls of rock, drifting ice and a bridge from rim to rim](rendering-land.md#a-rivers-gorge-with-walls-of-rock-drifting-ice-and-a-bridge-from-rim-to-rim): `raiseGorge`
 - [a room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory, a shop of a mall](geometry-rooms.md#a-room-furnished-by-its-use-in-a-style-of-my-own-a-study-a-tavern-an-office-a-class-a-waiting-room-a-canteen-a-large-kitchen-a-laboratory-a-shop-of-a-mall): `furnishRoom`
+- [a room furnished without holding a frame](geometry-premises.md#a-room-furnished-without-holding-a-frame): `furnishedRoom`
 - [a room indoors with walls, a floor, a ceiling, lamps and furniture](geometry-rooms.md#a-room-indoors-with-walls-a-floor-a-ceiling-lamps-and-furniture): `createRoomKit`
 - [a room or a hallway that was fought over: a barricaded door, splinters, blood soaked into the boards](geometry-rooms.md#a-room-or-a-hallway-that-was-fought-over-a-barricaded-door-splinters-blood-soaked-into-the-boards): `barricade`
 - [a room that can be walked into: its walls, lamps and light finished and ready](rendering-rooms.md#a-room-that-can-be-walked-into-its-walls-lamps-and-light-finished-and-ready): `finishRoom`
@@ -2502,6 +2508,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [sound: wind, water, a crowd, footsteps, with no recordings](runtime-sound.md#sound-wind-water-a-crowd-footsteps-with-no-recordings): `createSoundscape`
 - [the address bar, the tab's title and Back and Forward that follow a visitor from place to place](runtime-pages.md#the-address-bar-the-tabs-title-and-back-and-forward-that-follow-a-visitor-from-place-to-place): `createAddressBar`
 - [the address of every place of a world, and the way to a place from wherever it was asked for](rendering-world.md#the-address-of-every-place-of-a-world-and-the-way-to-a-place-from-wherever-it-was-asked-for): `createWorldAddresses`
+- [the browser's Back closing a panel instead of leaving the world](runtime-pages.md#the-browsers-back-closing-a-panel-instead-of-leaving-the-world): `createPanelHistory`
 - [the edges of shadows not to crawl while I walk or the sun turns](rendering-shadows.md#the-edges-of-shadows-not-to-crawl-while-i-walk-or-the-sun-turns): `createShadowSnap`
 - [the films of a world to be found by walking up to them](rendering-marks.md#the-films-of-a-world-to-be-found-by-walking-up-to-them): `createStoryGuide`
 - [the light of a town of today under a world's own sky, at any hour and in any weather](rendering-towns.md#the-light-of-a-town-of-today-under-a-worlds-own-sky-at-any-hour-and-in-any-weather): `createCityAir`
@@ -2636,6 +2643,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a word in the log where a broken light would draw the world black](rendering-light.md#a-word-in-the-log-where-a-broken-light-would-draw-the-world-black): `createLightWatch`
 - [a world's page on a phone, held either way](rendering-world.md#a-worlds-page-on-a-phone-held-either-way): `standOnStage`
 - [a world's title and its drawn background, there before the world's script](rendering-pages.md#a-worlds-title-and-its-drawn-background-there-before-the-worlds-script): `openTitle`
+- [addresses of a world's own beside its places: scenes, panels, articles, and the old ones that lead on](runtime-pages.md#addresses-of-a-worlds-own-beside-its-places-scenes-panels-articles-and-the-old-ones-that-lead-on): `createAddressKinds`
 - [an arrival whose first view is whole when the dark lifts](runtime-loading.md#an-arrival-whose-first-view-is-whole-when-the-dark-lifts): `stageArrival`
 - [an even rate of frames at any level of quality](rendering-picture.md#an-even-rate-of-frames-at-any-level-of-quality): `createLevelPace`
 - [an even rate of frames on a device that cannot always keep up](runtime-frames.md#an-even-rate-of-frames-on-a-device-that-cannot-always-keep-up): `createSteadyFrames`
@@ -2676,7 +2684,6 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [slow sums kept in the browser between visits](runtime-workers.md#slow-sums-kept-in-the-browser-between-visits): `createGridCache`
 - [small birds and people that see the visitor as a bird of prey](rendering-world.md#small-birds-and-people-that-see-the-visitor-as-a-bird-of-prey): `birdIn`
 - [something that the next page of the tab, or this one loaded again, still knows](runtime-pages.md#something-that-the-next-page-of-the-tab-or-this-one-loaded-again-still-knows): `createTabNote`
-- [the browser's Back closing a panel instead of leaving the world](runtime-pages.md#the-browsers-back-closing-a-panel-instead-of-leaving-the-world): `createPanelHistory`
 - [the compass, the name of the place, the quality, the numbers and a message round the view of a world](rendering-world.md#the-compass-the-name-of-the-place-the-quality-the-numbers-and-a-message-round-the-view-of-a-world): `layWorldEdges`
 - [the dates of a world that counts its own years](runtime-graph.md#the-dates-of-a-world-that-counts-its-own-years): `createCalendar`
 - [the files of a part fetched side by side, before it asks for them](runtime-loading.md#the-files-of-a-part-fetched-side-by-side-before-it-asks-for-them): `createModulePreloader`
@@ -2741,13 +2748,13 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/land, m-r](geometry-land-m-r.md): 22 components, 0 other modules
 - [geometry/machines](geometry-machines.md): 7 components, 4 other modules
 - [geometry/maps](geometry-maps.md): 11 components, 5 other modules
-- [geometry/meshes](geometry-meshes.md): 26 components, 0 other modules
+- [geometry/meshes](geometry-meshes.md): 27 components, 0 other modules
 - [geometry/people, a-f](geometry-people-a-f.md): 40 components, 67 other modules
 - [geometry/people, s-z](geometry-people-s-z.md): 18 components, 18 other modules
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 12 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 53 components, 11 other modules
-- [geometry/premises](geometry-premises.md): 49 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 51 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 83 components, 4 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 86 components, 49 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
@@ -2763,7 +2770,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 7 components, 5 other modules
 - [math/light](math-light.md): 5 components, 2 other modules
-- [math/numbers](math-numbers.md): 10 components, 0 other modules
+- [math/numbers](math-numbers.md): 11 components, 0 other modules
 - [math/people](math-people.md): 3 components, 2 other modules
 - [math/plane](math-plane.md): 30 components, 1 other module
 - [math/textures](math-textures.md): 12 components, 1 other module
@@ -2783,7 +2790,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/towns](motion-towns.md): 38 components, 6 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
-- [motion/visitor](motion-visitor.md): 9 components, 1 other module
+- [motion/visitor](motion-visitor.md): 10 components, 1 other module
 - [motion/walking](motion-walking.md): 14 components, 8 other modules
 - [motion/weather](motion-weather.md): 5 components, 0 other modules
 - [rendering/animals](rendering-animals.md): 64 components, 14 other modules
@@ -2795,7 +2802,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/gpu](rendering-gpu.md): 16 components, 0 other modules
 - [rendering/land](rendering-land.md): 59 components, 2 other modules
 - [rendering/light](rendering-light.md): 36 components, 4 other modules
-- [rendering/loading](rendering-loading.md): 16 components, 1 other module
+- [rendering/loading](rendering-loading.md): 17 components, 1 other module
 - [rendering/machines](rendering-machines.md): 2 components, 0 other modules
 - [rendering/maps](rendering-maps.md): 17 components, 6 other modules
 - [rendering/marks](rendering-marks.md): 9 components, 1 other module
@@ -2823,7 +2830,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [runtime/kinds](runtime-kinds.md): 4 components, 0 other modules
 - [runtime/loading](runtime-loading.md): 25 components, 0 other modules
 - [runtime/maps](runtime-maps.md): 8 components, 0 other modules
-- [runtime/pages](runtime-pages.md): 34 components, 0 other modules
+- [runtime/pages](runtime-pages.md): 35 components, 0 other modules
 - [runtime/search](runtime-search.md): 10 components, 0 other modules
 - [runtime/sound](runtime-sound.md): 11 components, 5 other modules
 - [runtime/towns](runtime-towns.md): 6 components, 0 other modules

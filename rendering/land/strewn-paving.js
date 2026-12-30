@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { inSquares, strewPaving } from '../../geometry/ground/strewn-paving.js';
+import { KEPT_BEYOND } from '../../math/numbers/kept-in-reach.js';
 
 // Flat on the ground, or nearly: lit as the paving is. Colours and normals are bytes, and the page keeps none of it once the card has it.
 const shapeOf = ({ position, color, index }, size) => {
@@ -60,7 +61,7 @@ export function createStrewnPaving({ strewn, square = 0, seenTo = Infinity, lit 
       held.push(mesh);
       if (seenTo === Infinity) mesh.position.set(x, 0, z);
       else {
-        const near = new THREE.LOD().addLevel(mesh).addLevel(new THREE.Object3D(), seenTo);
+        const near = new THREE.LOD().addLevel(mesh).addLevel(new THREE.Object3D(), seenTo, KEPT_BEYOND);
         near.position.set(x, part.position[1], z);
         mesh.position.y = -part.position[1];
         group.add(near);

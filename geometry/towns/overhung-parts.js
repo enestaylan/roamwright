@@ -234,7 +234,7 @@ export const overhungStorey = placedPart(
         const reach = reachOf(storey),
           foot = uprightJoint(own, [0, storey * high, reach / 2]);
         inFrame(into, { at: foot.at, bone }, () => {
-          builder.box(0, 0, 0, wide, high, depth + reach, wall);
+          builder.box(0, 0.02, 0, wide, high - 0.02, depth + reach, wall); // over the underside of the beams, which is seen from the lane
           into.wood.box(0, 0, 0, wide + 0.08, 0.16, depth + reach + 0.08, timber);
         });
         for (const [name, face] of Object.entries(facesOf({ ...own, at: foot.at }, wide, depth + reach))) {

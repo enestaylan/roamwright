@@ -5,6 +5,8 @@ import { createHandOver } from '../runtime/workers/hand-over.js';
 import { mockRenderer } from './mock-renderer.js';
 import { collectSubtreeTextures, geometryByteSize, textureByteSize } from '../rendering/loading/pre-show-collect.js';
 import { createPreShow } from '../rendering/loading/pre-show.js';
+import { createSentAhead } from '../rendering/loading/sent-ahead.js';
+import { cardOnly } from '../geometry/rooms/card-only.js';
 
 function makeBoxGeometry(floats = 72) {
   const g = new THREE.BufferGeometry();
@@ -496,4 +498,41 @@ test('prepare warms each material and layout into every pass target format, cull
   preShow.dispose();
   direct.dispose();
   for (const t of [liveTarget, mirrorTarget, sameAsLive]) t.dispose();
+});
+
+test('what nobody has seen goes to the card nearest first, and each shape once', async () => {
+  const scene = new THREE.Scene(),
+    sent = [],
+    renderer = mockRenderer({}),
+    camera = new THREE.PerspectiveCamera();
+  renderer.render = shown =>
+    shown.traverse(({ geometry }) => {
+      const { position } = geometry?.attributes ?? {};
+      if (!position?.array || !geometry.name) return;
+      sent.push(geometry.name);
+      position.onUploadCallback();
+    });
+  for (const [name, x] of [
+    ['far', 900],
+    ['near', 5],
+    ['kept', 1],
+  ]) {
+    const geometry = makeBoxGeometry();
+    geometry.name = name;
+    if (name !== 'kept') cardOnly(geometry);
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial());
+    mesh.position.x = x;
+    scene.add(mesh, new THREE.Mesh(geometry, mesh.material));
+  }
+  scene.updateMatrixWorld();
+  const paint = globalThis.requestAnimationFrame;
+  globalThis.requestAnimationFrame = go => setTimeout(go, 0);
+  const waits = [],
+    ahead = createSentAhead({ renderer, scene, camera, later: (go, ms) => (ms ? waits.push(ms) : go()) });
+  ahead.start();
+  while (!waits.length) await new Promise(done => setTimeout(done, 1));
+  ahead.dispose();
+  globalThis.requestAnimationFrame = paint;
+  assert.deepEqual(sent, ['near', 'far'], 'what the page reads later is left to it');
+  assert.equal(ahead.left(), 0);
 });
