@@ -18,6 +18,8 @@ const SLIT = 0x5d6061;
  * @param {object} face Wall with near and long. @param {number} storeys Floor count.
  * @param {Function} hash Stable sampler. @param {number} wall Wall index.
  * @param {object} o Window, spacing, firstHead and slit colour.
+ * @param {object} o.window Pane pattern. @param {number} [o.spacing=3.95] Mean pitch in metres.
+ * @param {number} [o.firstHead=3.4] Ground floor window head in metres. @param {number} [o.slit] Slit colour.
  * @returns {object[]} Front rows.
  */
 export function offsetWindows({ near, long }, storeys, hash, wall, { window, spacing = 3.95, firstHead = 3.4, slit = SLIT }) {
@@ -39,6 +41,7 @@ export function offsetWindows({ near, long }, storeys, hash, wall, { window, spa
 /**
  * An upright block with a recessed stair strip and a partly exposed basement.
  * @param {object} o A shell plan with storeys given as a count.
+ * @param {number[][]} o.outline Wall corners. @param {number} o.storeys Above-ground floor count.
  * @param {number} o.first Ground storey height. @param {number} o.each Upper storey height. @param {number} o.cellar Basement height.
  * @param {object} o.wall Wall finish. @param {object} o.window Ordinary window. @param {object} o.stair Stair front.
  * @param {number[][]} [o.strips] Centres of stair faces. @param {object[]} [o.own] Special fronts, including fins.

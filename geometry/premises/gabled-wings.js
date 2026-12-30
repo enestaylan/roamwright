@@ -18,6 +18,8 @@ import { baysOf, leavesAt, letters, shellPlan, wallOf } from './shell-plan.js';
  * @param {number[]} from Start of the wall.
  * @param {number[]} to End of the wall.
  * @param {object} o Floor count and heights, slot extents and depth, stair finish and front windows.
+ * @param {number} o.floors Upper storeys. @param {number} o.first Ground height in metres. @param {number} o.each Upper storey height in metres.
+ * @param {object} o.slot Recess from, to and deep in metres. @param {object} o.stair Spiral stair options. @param {object} o.front Wall and window finish.
  * @returns {object} Wall overrides, recess and stair placement.
  */
 export function stairGable(from, to, { floors, first, each, slot, stair, front }) {
@@ -34,6 +36,11 @@ export function stairGable(from, to, { floors, first, each, slot, stair, front }
 
 /** A bar beside the middle, on a floor of its own `fall` metres lower: from `x0` to `x1`, its gable to the west or to the east.
  * @param {object} o Plan with x and z intervals, side, at, turn, y, fall and optional buried ground floor.
+ * @param {string} o.name Name of this wing. @param {number} o.number Building number.
+ * @param {number[]} o.at Ground origin in metres. @param {number} o.turn Rotation in radians. @param {number} o.y Ground floor elevation in metres.
+ * @param {number[]} o.x End coordinates in metres. @param {number[]} o.z Side coordinates in metres.
+ * @param {string} o.side Exposed end, west or east. @param {number} [o.fall=0] Drop from adjoining floor in metres.
+ * @param {boolean} [o.buried] Blank the ground floor behind.
  * @param {object} o.style Gable options, tiles, looks, services and roof rise.
  * @returns {object} Closed plan.
  */
@@ -63,6 +70,15 @@ export function gabledWing({ name, number, side, at, turn, y, fall = 0, z, x, bu
 /**
  * Join a gabled block to a lower wing, with a recessed porch on the last edge of the nose.
  * @param {object} o Wing options as for gabledWing, with length and depth in metres.
+ * @param {string} o.name Name of this wing. @param {number} o.number Building number.
+ * @param {number[]} o.at Ground origin in metres. @param {number} o.turn Rotation in radians. @param {number} o.y Ground floor elevation in metres.
+ * @param {object} o.style Gable options, tiles and finishes.
+ * @param {number} o.length Length of the main block in metres. @param {number} o.depth Its depth in metres.
+ * @param {number} [o.deep] Depth of the extension in metres. @param {boolean} [o.buried] Blank the ground floor behind.
+ * @param {number} o.ink Sign colour. @param {number} o.frame Frame colour. @param {number} o.matColour Doormat colour.
+ * @param {object} o.recess Porch width, depth, clearance under the canopy and rise in metres.
+ * @param {object} o.door Entrance dimensions. @param {object} o.parapet Coping dimensions.
+ * @param {object[]} o.houses Rooftop structures. @param {object} o.services Pipe and vent options.
  * @param {number[][]} o.nose Points from the eastern side to the front of the porch.
  * @param {number[][]} o.returning Remaining points back to the main block.
  * @param {number} o.porch Distance to the doorway from the right end of that edge.
@@ -94,7 +110,7 @@ export function entranceWing({
   barred,
   houses,
   services,
-  mat,
+  matColour,
   recess,
   door,
   parapet,
@@ -160,7 +176,7 @@ export function entranceWing({
         leavesAt([doorX, z + recess.depth + 0.1, Math.PI], { ...door, color: frame, side: 1 }),
         letters(String(number), [right - 1.7, z - 0.05, Math.PI], 2.3, { high: 0.92, color: ink }),
         { thing: 'wallGlobe', y: 2.3, places: [[left - 0.02, z + 1, -Math.PI / 2]] }, // prettier-ignore
-        { thing: 'doormat', wide: 2, deep: 1.1, cloth: mat, places: [[doorX, z + 1.3, 0]] },
+        { thing: 'doormat', wide: 2, deep: 1.1, cloth: matColour, places: [[doorX, z + 1.3, 0]] },
         ...(end ? [end.stair] : []),
         ...(own.things ?? []),
       ],

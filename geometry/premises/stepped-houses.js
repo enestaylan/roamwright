@@ -15,6 +15,9 @@ import { letters, shellPlan, wallsOf } from './shell-plan.js';
  * Alternate window positions along a wall and up its storeys between full-height piers.
  * @param {object} wall Wall with near and long.
  * @param {object} o Levels, piers and window, with spacing, narrow and wide pier widths in metres.
+ * @param {number[]} o.levels Floor heights in metres. @param {object} o.window Pane pattern. @param {object} o.piers Pier finish.
+ * @param {number} [o.spacing=3.15] Bay pitch in metres. @param {number} [o.narrow=1.05] Width of a short wall pier in metres.
+ * @param {number} [o.wide=1.75] Width of a long wall pier in metres.
  * @returns {object[]} Front rows.
  */
 export function pierWindows({ near, long }, { levels, piers, window, spacing = 3.15, narrow = 1.05, wide = 1.75 }) {
@@ -35,6 +38,10 @@ export function pierWindows({ near, long }, { levels, piers, window, spacing = 3
 /**
  * Repeat a plan on a slope. Each house has an elevation, a sign and a path ending at its own street edge.
  * @param {object} plan Shell with levels, piers, window, sign placement and a way ending towards positive z.
+ * @param {number[]} plan.levels Floor heights in metres. @param {object} plan.window Pane pattern. @param {object} plan.piers Pier finish.
+ * @param {number} [plan.spacing=3.15] Bay pitch in metres. @param {number} [plan.narrow=1.05] Width of a short wall pier in metres.
+ * @param {number} [plan.wide=1.75] Width of a long wall pier in metres.
+ * @param {object} [plan.around] Fittings and approaches. @param {object} plan.sign Placement and size. @param {object} plan.way Path start, width and finish.
  * @param {object[]} rows Each gives name, at, turn, y, number, ink and path endpoint out.
  * @returns {object[]} Closed houses in row order.
  */

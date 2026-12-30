@@ -51,6 +51,7 @@ export function groupedWindows(long, isLeft, stair, spacing = 4.5) {
 /**
  * Lay out a multi-wing block. Each rectangular roof part carries two service houses astride its ridge.
  * @param {object} o A shell plan with rectangular roof parts, levels in metres and a cellar height.
+ * @param {number[][]} o.outline Wall corners. @param {object[]} o.doors Entrances. @param {object} [o.around] Fittings and approaches.
  * @param {object} o.wall Panel finish. @param {object} o.window Ordinary window. @param {object} o.stair Stair window.
  * @param {number[]} o.levels Floor heights. @param {number} o.cellar Cellar height.
  * @param {number[][][]} o.parts Roof outlines. @param {number[][]} [o.blind] Wall centres with buried cellar windows.

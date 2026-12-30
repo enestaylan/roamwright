@@ -65,7 +65,7 @@ const MIDDLE = {
     [9.2, -15.7],
   ],
   barred: BARRED,
-  mat: 0x33353a,
+  matColour: 0x33353a,
   door: { wide: 3.2, high: 2.7 },
   recess: { width: 4.2, depth: 2.1, under: 2.95, rise: 0.9 },
   parapet: { high: 0.85, out: 0.09 },

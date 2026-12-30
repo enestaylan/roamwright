@@ -1,4 +1,7 @@
-/** Materials shared by the residences. @module */
+/**
+ * Stone, render and metal finishes shared by the campus residences.
+ * @module
+ */
 /** The colours the dormitories share. */
 export const TRAVERTINE = 0xd9c8a6,
   WHITE = 0xe9e7df,
