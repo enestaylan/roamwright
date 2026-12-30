@@ -2064,6 +2064,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a gate, a row of columns or another piece of building inside a room](geometry-towns-m-r.md#a-gate-a-row-of-columns-or-another-piece-of-building-inside-a-room): `raiseInRoom`
 - [a graveyard: a tomb with a dome, a skeleton in an open grave](geometry-props-m-r.md#a-graveyard-a-tomb-with-a-dome-a-skeleton-in-an-open-grave): `createTombProps`
 - [a guard, a gardener, a cleaner, cooks and whoever serves, at their work](motion-towns.md#a-guard-a-gardener-a-cleaner-cooks-and-whoever-serves-at-their-work): `createPosts`
+- [a guide with a group of visitors who go from sight to sight](motion-towns.md#a-guide-with-a-group-of-visitors-who-go-from-sight-to-sight): `createGuidedGroup`
 - [a harbour after a fire, with charred piles and wreckage on its quay](geometry-towns-a-f.md#a-harbour-after-a-fire-with-charred-piles-and-wreckage-on-its-quay): `burnedPier`
 - [a harbour full of ships that ride at their moorings](rendering-ships.md#a-harbour-full-of-ships-that-ride-at-their-moorings): `mooredMatrix`
 - [a harbour full of ships, boats along a shore, ferries that cross and coasters that pass](rendering-world.md#a-harbour-full-of-ships-boats-along-a-shore-ferries-that-cross-and-coasters-that-pass): `raiseShips`
@@ -2848,7 +2849,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 40 components, 6 other modules
+- [motion/towns](motion-towns.md): 41 components, 6 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 11 components, 1 other module

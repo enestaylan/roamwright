@@ -210,6 +210,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createPosts` of `motion/towns/at-posts.js`: [its smallest example](motion-towns.md#a-guard-a-gardener-a-cleaner-cooks-and-whoever-serves-at-their-work).
 
+## A guide with a group of visitors who go from sight to sight
+
+`createGuidedGroup` of `motion/towns/guided-group.js`: [its smallest example](motion-towns.md#a-guide-with-a-group-of-visitors-who-go-from-sight-to-sight).
+
 ## A harbour after a fire, with charred piles and wreckage on its quay
 
 `burnedPier` of `geometry/towns/burned-quay.js`: [its smallest example](geometry-towns-a-f.md#a-harbour-after-a-fire-with-charred-piles-and-wreckage-on-its-quay).

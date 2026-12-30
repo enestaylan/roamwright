@@ -55,6 +55,7 @@ const STAYS = 0,
     [3.6, 1.15],
   ], // and where the guide goes past the end of it: metres and radians
   HELD_UP = 0.3, // metres one gets on at the least
+  DETOUR = 1.5, // metres ahead to rejoin the way after going round a block
   EVERY = 1.5, // in so many seconds, or is held up and finds a way round
   FASTEST = 1.8, // metres a second to catch up
   STANDS = 0.12, // and the pace under which one waits for those before
@@ -74,7 +75,7 @@ export const LISTENING = Object.freeze({ '': 7, picture: 1, phone: 0.6 });
  *   +z, with the back to what is shown and the group before them; `by`, the points one goes by from the ways to it.
  * @param {string} o.guide The guide's look, by name (`STAFF_LOOKS`, geometry/people/looks-staff.js).
  * @param {Record<string, number>} [o.who] Who listens, by the names of their looks, each with how often; as the crowd is dressed unless given.
- * @param {number} [o.count=7] How many listen.
+ * @param {number} [o.count=7] How many listen, one to nine.
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres: on stairs, the step's.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether one can walk at a place. @param {{ x: number, z: number, r: number }[]} [o.blocks=[]] Round things nobody walks through.
  * @param {number | [number, number][]} [o.hours=1] When they are there, 0 or 1 by the hour (`shareAt`).
@@ -199,7 +200,7 @@ export function createGuidedGroup({
   const freeHands = (figure, dt) => (figure.doing = Math.max(0, figure.doing - dt / TAKES_UP));
   // From where they are to their line again, round what holds them up.
   function layAnew({ way, gone, n }) {
-    const rest = way.at.flatMap((at, i) => (at > gone + EVERY || i === way.at.length - 1 ? [[way.x[i], way.z[i]]] : []));
+    const rest = way.at.flatMap((at, i) => (at > gone + DETOUR || i === way.at.length - 1 ? [[way.x[i], way.z[i]]] : []));
     way.x.length = way.y.length = way.z.length = way.at.length = 0;
     layer.put(way, figures[n].ax, figures[n].az);
     rest.forEach(([x, z], i) => (i ? layer.put : layer.cross)(way, x, z));
@@ -230,7 +231,9 @@ export function createGuidedGroup({
     steps.go(member, figure, wanted * (0.96 + 0.08 * member.own), dt);
     if (now >= member.checks) {
       if (member.checks && wanted > WALKS && Math.hypot(figure.ax - member.x, figure.az - member.z) < HELD_UP) layAnew(member);
-      Object.assign(member, { checks: now + EVERY, x: figure.ax, z: figure.az });
+      member.checks = now + EVERY;
+      member.x = figure.ax;
+      member.z = figure.az;
     }
     if (member !== lead) lookBeside(figure.gaze, member.nth % 2 ? -1 : 1, now, member.n * 5, dt);
   }
@@ -238,16 +241,20 @@ export function createGuidedGroup({
   function giveWay(dt) {
     for (let a = 1; a < figures.length; a++)
       for (let b = 0; b < a; b++) {
-        const [one, other] = [figures[a], figures[b]],
-          [dx, dz] = [one.ax - other.ax, one.az - other.az],
-          off = Math.hypot(dx, dz) || 1e-3,
-          go = [one, other].map(({ speed }) => (speed > 0 ? 1 : 0));
-        if (off >= SHOULDERS || !(go[0] + go[1])) continue;
-        const by = ((SHOULDERS - off) / off / (go[0] + go[1])) * Math.min(1, dt * GIVES);
-        one.ax += dx * by * go[0];
-        one.az += dz * by * go[0];
-        other.ax -= dx * by * go[1];
-        other.az -= dz * by * go[1];
+        const one = figures[a],
+          other = figures[b],
+          moves = one.speed > 0 ? 1 : 0,
+          yields = other.speed > 0 ? 1 : 0;
+        if (!moves && !yields) continue;
+        const dx = one.ax - other.ax,
+          dz = one.az - other.az,
+          off = Math.hypot(dx, dz) || 1e-3;
+        if (off >= SHOULDERS) continue;
+        const by = ((SHOULDERS - off) / off / (moves + yields)) * Math.min(1, dt * GIVES);
+        one.ax += dx * by * moves;
+        one.az += dz * by * moves;
+        other.ax -= dx * by * yields;
+        other.az -= dz * by * yields;
       }
   }
   function come(member, dt) {
@@ -285,8 +292,10 @@ export function createGuidedGroup({
   for (const member of members) {
     const { x, z, yaw } = member.spot;
     begin(member);
-    Object.assign(figures[member.n], { ax: x, az: z, yaw, dir: yaw, ground: heightAt(x, z), footing: heightAt, at: member.task, doing: member.task ? 1 : 0, settled: 1, home: isOn() ? 1 : -1
-  }); // prettier-ignore
+    Object.assign(figures[member.n], {
+      ax: x, az: z, yaw, dir: yaw, ground: heightAt(x, z), footing: heightAt,
+      at: member.task, doing: member.task ? 1 : 0, settled: 1, home: isOn() ? 1 : -1,
+    }); // prettier-ignore
   }
 
   return {
@@ -296,15 +305,30 @@ export function createGuidedGroup({
       hour = given;
       now += dt;
       const home = isOn() ? 1 : -1;
-      for (const figure of figures) figure.home = home; // (whoever looks on does not see them come or go: crowd-update.js)
-      if (home < 0 && figures.every(({ out }) => !(out > 0))) return;
+      let visible = false;
+      for (let i = 0; i < figures.length; i++) {
+        figures[i].home = home; // crowd-update.js keeps them from appearing or disappearing in sight
+        if (figures[i].out > 0) visible = true;
+      }
+      if (home < 0 && !visible) return;
       if (now >= leaves) {
         leaves = Infinity;
         setOut();
       }
+      if (leaves !== Infinity) {
+        for (let i = 0; i < members.length; i++) listen(members[i], dt);
+        return;
+      }
       steps.begin();
-      party.members = members.filter(({ n }) => figures[n].speed > WALKS); // (who still stands is walked round)
-      for (const member of members) (member.state === GOES ? go : member.state === COMES ? come : listen)(member, dt);
+      // Those who are already walking go together. Anyone still standing is walked round.
+      party.members.length = 0;
+      for (let i = 0; i < members.length; i++) if (figures[i].speed > WALKS) party.members.push(members[i]);
+      for (let i = 0; i < members.length; i++) {
+        const member = members[i];
+        if (member.state === GOES) go(member, dt);
+        else if (member.state === COMES) come(member, dt);
+        else listen(member, dt);
+      }
       giveWay(dt);
     },
   };

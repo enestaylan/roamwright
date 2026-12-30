@@ -68,6 +68,7 @@ test('they are there by their hours, and are told what a stop lacks', () => {
   assert.ok(tour.figures.every(({ home }) => home === 1));
   tour.update(DT, 20);
   assert.ok(tour.figures.every(({ home }) => home === -1));
+  for (const count of [0, 2.5, 10]) assert.throws(() => createGuidedGroup({ ...TOUR, count }), /one to nine/);
   assert.throws(() => createGuidedGroup({ ...TOUR, stops: TOUR.stops.slice(1) }), /two or more/);
   assert.throws(() => createGuidedGroup({ ...TOUR, heightAt: x => (x > 32 ? (x % 1) * 4 : 0) }), /stop 1 has no level room/);
 });

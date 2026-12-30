@@ -160,9 +160,11 @@ export function createPlacePeople({
       ...{ places: { doorways, stayPlaces, queuePlaces, houses }, parties, figures, about, day, roundTrips, free, manners, random },
     });
   // (the first parties are the first to come out and the last to go in: whoever is told of is about whenever some are)
-  wears
-    .slice(0, parties.length)
-    .forEach((looks, i) => parties[i].members.slice(0, [looks].flat().length).forEach(({ n }, k) => (figures[n].look = [looks].flat()[k])));
+  for (let i = 0; i < wears.length && i < parties.length; i++) {
+    const looks = Array.isArray(wears[i]) ? wears[i] : [wears[i]],
+      { members } = parties[i];
+    for (let k = 0; k < members.length && k < looks.length; k++) figures[members[k].n].look = looks[k];
+  }
   let now = 0,
     thinks = 0;
 

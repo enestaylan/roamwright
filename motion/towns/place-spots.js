@@ -124,6 +124,8 @@ export function pictureOf({ x, z, yaw, count = 4, away = 2.4, ...stay }) {
  * @returns {Stay}
  */
 export function beforeGuide({ x, z, yaw, count = 7, ...stay }) {
+  if (!Number.isInteger(count) || count < 1 || count > 2 * BOW.front + 1)
+    throw new RangeError('beforeGuide: the two rows have room for one to nine listeners');
   const { away, row, step, front } = BOW,
     first = Math.min(count, front),
     at = (i, many, far, by) => {
