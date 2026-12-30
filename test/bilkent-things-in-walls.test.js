@@ -105,7 +105,8 @@ test('a name on the outside of a house of the campus ends before the wall it com
   for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
     const { default: plan, around } = await import(new URL(file, FOLDER));
     if (!plan?.outline) continue;
-    const storeys = readBuilding(plan).storeys;
+    const { storeys, cells } = readBuilding(plan),
+      courts = cells.filter(({ isSky }) => isSky).flatMap(({ rooms }) => rooms.flatMap(({ parts }) => parts));
     for (const { thing, places = [], letters, y, ...told } of around?.things ?? []) {
       if (thing !== 'wallName') continue;
       const row = { high: 0.3, ...told, ...letters },
@@ -118,7 +119,7 @@ test('a name on the outside of a house of the campus ends before the wall it com
         for (const along of [min.x, max.x]) {
           const [px, pz] = [x + along * Math.cos(yaw) + 0.05 * Math.sin(yaw), z - along * Math.sin(yaw) + 0.05 * Math.cos(yaw)];
           assert.ok(
-            !insidePolygon(storey.outline, px, pz),
+            !insidePolygon(storey.outline, px, pz) || courts.some(court => insidePolygon(court, px, pz)),
             `${file}: "${row.text}" goes into the house at ${px.toFixed(2)}, ${pz.toFixed(2)}`,
           );
           names++;
