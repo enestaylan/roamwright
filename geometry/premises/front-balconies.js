@@ -156,12 +156,13 @@ export function buildFrontBalconies(faces, painted, front, wall) {
     if (thick) {
       const top = storey + 2 < levels.length ? levels[storey + 1] - 0.16 : levels[storey] + 2.62;
       faces.use(screen.surface, screen.colour, screen.wear, seed);
-      for (const u of [u0, u1 - thick]) faces.slab([u, u + thick], [levels[storey] - 0.16, top], [0, depth - 0.02], SIDE.all);
+      for (const u of [u0, u1 - thick]) faces.slab([u, u + thick], [levels[storey], top], [0, depth - 0.02], SIDE.all);
     }
     // between its cheeks, a centimetre in them: beside them the sides of one glazed in would flicker in their plane
     const inside = thick ? thick - 0.01 : 0;
     buildBalcony(work, [u0 + inside, u1 - inside], levels[storey], {
       kind: kind === 'closed' && !painted ? 'solid' : kind,
+      floorSpan: [u0, u1],
       depth,
       foot: 'none',
       things,

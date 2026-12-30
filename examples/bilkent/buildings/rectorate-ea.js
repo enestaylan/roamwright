@@ -241,7 +241,7 @@ const ROOF = {
     ]),
     [[LOFT.east, LOFT.low, LOFT.north], [LOFT.west, LOFT.low, LOFT.north], [LOFT.ridge.x, LOFT.high, LOFT.ridge.north]], // prettier-ignore
     [[LOFT.west, LOFT.low, LOFT.south], [LOFT.east, LOFT.low, LOFT.south], [LOFT.ridge.x, LOFT.high, LOFT.ridge.south]], // prettier-ignore
-    { points: level([PLANT_WEST - 0.1, PLANT_NORTH, PLANT_EAST + 0.1, PLANT_SOUTH + 0.1], TERRACE + 4.85), ...FELT },
+    { points: level([PLANT_WEST, PLANT_NORTH, PLANT_EAST, PLANT_SOUTH], TERRACE + 4.85), ...FELT },
     // over the stairs at both ends
     { points: level([-13.5, -46.7, -9.1, -40.6], TERRACE + 2.9), ...FELT },
     { points: level([-13.8, 40.8, -9, 46.6], TERRACE + 2.9), ...FELT },

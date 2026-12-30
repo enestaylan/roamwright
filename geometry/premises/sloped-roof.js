@@ -318,7 +318,7 @@ export function buildSlopes(faces, roof, within) {
         // it stands a little before its line, for within the house the ceiling's own step may stand in that, and ends in a lip under the tiles above it
         use(faces, step ?? under);
         faces.face([[0, low - STEP * 2, STEP], [long, high - STEP * 2, STEP], [0, from[1], STEP], [long, to[1], STEP]]); // prettier-ignore
-        faces.face([[0, from[1], STEP], [long, to[1], STEP], [0, from[1], -STEP], [long, to[1], -STEP]]); // prettier-ignore
+        faces.face([[0, from[1], STEP], [long, to[1], STEP], [0, from[1], 0], [long, to[1], 0]]); // prettier-ignore
         continue;
       }
       use(faces, edge);

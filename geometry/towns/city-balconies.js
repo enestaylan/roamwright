@@ -333,11 +333,17 @@ const FEET = { stone: 'brackets', iron: 'brackets', bellied: 'brackets' };
  * @param {'iron' | 'bellied' | 'stone' | 'solid' | 'glass' | 'closed' | 'french' | 'tubes'} [options.kind='iron'] Its rail; `closed` is glazed in, `french` only a
  *   rail before a door, without a floor, and `tubes` are level ones on slim posts.
  * @param {number} [options.depth=1] How far it stands out, metres.
+ * @param {number[]} [options.floorSpan=across] Ends of the slab along the front, where it runs under walls beyond the rail.
  * @param {'brackets' | 'moulding' | 'struts' | 'none'} [options.foot] What carries it; brackets under iron and stone, nothing under the others, if not given.
  * @param {BalconyThings} [options.things={}] What stands on it.
  * @param {(n: number) => number} [options.own] Its own numbers, 0 to 1, by which its things are drawn; the house's if not given.
  */
-export function buildBalcony(work, across, floor, { kind = 'iron', depth = 1, foot = FEET[kind] ?? 'none', things = {}, own } = {}) {
+export function buildBalcony(
+  work,
+  across,
+  floor,
+  { kind = 'iron', depth = 1, floorSpan = across, foot = FEET[kind] ?? 'none', things = {}, own } = {},
+) {
   if (!BALCONY_KINDS.includes(kind)) throw new RangeError(`A balcony of the kind "${kind}": there are ${BALCONY_KINDS.join(', ')}`);
   const { walls, glass, dress, level } = work,
     [u0, u1] = across,
@@ -345,7 +351,7 @@ export function buildBalcony(work, across, floor, { kind = 'iron', depth = 1, fo
     luck = own ?? (n => work.chance(n, Math.round(u0 * 10), 79)),
     walled = kind === 'solid' || kind === 'closed',
     front = kind === 'french' ? 0.14 : depth;
-  if (kind !== 'french') buildFoot(work, across, floor, depth, foot);
+  if (kind !== 'french') buildFoot(work, floorSpan, floor, depth, foot);
   if (level === LEVEL.far) {
     walls.use(trim.surface, trim.colour, wear, seed);
     if (walled || kind === 'glass' || kind === 'stone')

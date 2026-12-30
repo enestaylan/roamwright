@@ -24,7 +24,7 @@ import { gatherStock } from '../geometry/props/stock-rows.js';
 import { furnish } from '../geometry/rooms/furnish.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
 
-const NAMES = Object.keys(SURFACE),
+const NAMES = Object.fromEntries(Object.entries(SURFACE).map(([name, id]) => [id, name])),
   WITHIN = 35, // metres from which a thing in a room is seen at the most
   WITHOUT = 110, // and the outside of a house
   THINGS_WITHIN = 25, // and what a thing is made of

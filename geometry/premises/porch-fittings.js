@@ -73,13 +73,14 @@ export function layFascia(faces, board) {
  * @param {number} [lamps.deep=0.05] How far they stand out of it. @param {number} [lamps.colour=0xfff0d2] sRGB, of their light.
  */
 export function layFlushLamps(faces, { places, y, size = 0.32, deep = 0.05, colour = 0xfff0d2, surface = 'lamp', rim = null }) {
-  const discs = (across, low) => {
+  const discs = (across, low, high = 0) => {
     for (const [x, z] of places) {
       const round = Array.from({ length: SIDES }, (_, i) => (i / SIDES) * Math.PI * 2);
       buildBlock(
         faces,
         round.map(angle => [x + (Math.sin(angle) * across) / 2, z + (Math.cos(angle) * across) / 2]),
-        [y - low, y],
+        [y - low, y - high],
+        { hasTop: false },
       );
     }
   };
@@ -88,5 +89,5 @@ export function layFlushLamps(faces, { places, y, size = 0.32, deep = 0.05, colo
     discs(size + 2 * rim.out, rim.deep);
   }
   faces.use(SURFACE[surface], C(colour), 0.1);
-  discs(size, deep);
+  discs(size, deep, rim?.deep);
 }

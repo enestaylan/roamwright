@@ -78,11 +78,12 @@ function looksOf(outline) {
  * @param {import('../builder/city-surface.js').CityFaces} faces Its stuff set.
  * @param {number[][]} outline Counter-clockwise from above.
  * @param {(number | ((x: number, z: number) => number))[]} high `[low, top]`, metres; `top` a function of the place where it slopes.
- * @param {{ worn?: number, cuts?: Set<number>, about?: number[] | null }} [o] `worn`, over how many metres its upper edge is rounded (0: sharp; one that slopes stays so), but for the
+ * @param {{ worn?: number, cuts?: Set<number>, about?: number[] | null, hasTop?: boolean, under?: Function | null }} [o] `hasTop` is false where fixed to a ceiling.
+ *   `worn`, over how many metres its upper edge is rounded (0: sharp; one that slopes stays so), but for the
  *   sides whose numbers are `cuts`, where it goes on in another block; `about`, the middle of the round it is a piece of;
  *   `under`, what sets the stuff of its underside where that is another, as the plaster under a porch of stone: it is laid last.
  */
-export function buildBlock(faces, outline, [low, top], { worn = 0, cuts = new Set(), about = null, under = null } = {}) {
+export function buildBlock(faces, outline, [low, top], { worn = 0, cuts = new Set(), about = null, under = null, hasTop = true } = {}) {
   const slopes = typeof top === 'function',
     topAt = slopes ? top : () => top,
     round = slopes ? 0 : Math.min(worn, (top - low) / 2),
@@ -96,7 +97,7 @@ export function buildBlock(faces, outline, [low, top], { worn = 0, cuts = new Se
     down = rim === outline ? 0 : round,
     looks = looksOf(outline);
   faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
-  for (const piece of convexParts(rim)) lay(faces, piece, topAt);
+  if (hasTop) for (const piece of convexParts(rim)) lay(faces, piece, topAt);
   const layUnder = () => {
     for (const piece of convexParts(outline)) lay(faces, piece, () => low, -1);
   };

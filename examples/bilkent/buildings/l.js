@@ -121,14 +121,14 @@ export default {
     floor: { surface: 'tile', colour: 0xb8b2a4, wear: 0.3 },
     door: { color: 0xb08a5c },
   },
-  // of every two modules of three sheets one has a window and one a slot under the ceiling, each as broad as its sheet
+  // of every two modules of three sheets one has a window and one a slot under the ceiling, the slot a jamb narrower than its sheet
   front: {
     wall: TAN,
     windows: {
       ...{ every: 6 * MODULE, sill: 1.5, head: 2.45, panes: [1, 1], frame: WHITE, sunk: 0.26 },
       of: [
         { at: 2.5 * MODULE, width: MODULE },
-        { at: 3.4 * MODULE, width: 0.8 * MODULE, sill: 2.1 },
+        { at: 3.4 * MODULE + 0.05, width: 0.8 * MODULE - 0.1, sill: 2.1 },
       ],
     },
     bands: { low: -0.95, high: 0, out: 0.02, storeys: [2], ...PALE },
