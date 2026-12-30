@@ -84,7 +84,14 @@ const KEPT = readMapLine(
     '-169.0,216.3 -166.5,216.6 -164.0,216.9 130.7,-209.6 131.0,-212.1 -62.0,377.2 47.6,21.4 50.1,21.4 146.7,177.2 149.2,177.2 151.7,177.3 -109.7,59.8 -109.8,62.3 124.3,-72.6 147.2,74.2 149.7,74.1 152.2,74.0 -217.8,198.3 -217.5,200.8 -218.1,195.9 -217.2,203.3 -218.4,193.4',
   ),
   isKept = ({ x, z }) => KEPT.some(([kx, kz]) => Math.hypot(kx - x, kz - z) < 1);
+// Cars turn straight in from the lane. With no aisle inside these short strips, a lengthwise row loses half the places (dorms/01, 06, 10).
+const DORM_ROWS = new Map([
+  [PARKING[62], { line: readMapLine('-81.7,585 -82.55,595'), width: 6.6 }],
+  [PARKING[74], { line: readMapLine('46.2,433.3 48.7,447.3'), width: 10 }],
+  [PARKING[76], { line: readMapLine('-20.7,553.1 -21.94,563.1'), width: 6.7 }],
+]);
 function markingsOf(lot, isFree, aisles) {
+  if (DORM_ROWS.has(lot)) return { aisles: [DORM_ROWS.get(lot)], bay: [2.5, 4.85], arrows: 0 };
   // The mapped aisle follows 7. Cadde. The short north row, the return beside the fence and the ranks before the sheds
   // have their own aisles. Leave room to turn in at either end of the return and drive through the south gate (around/43).
   if (lot === WORKS_PARK)
@@ -288,7 +295,7 @@ export const carriageways = () =>
   });
 
 /** Share of the bays taken in each car park, from the quietest to the busiest. */
-export const PARKED_SHARE = [0.25, 0.5];
+export const PARKED_SHARE = [0.25, 0.4];
 
 /**
  * @param {object[]} crossings Where people cross, as `paintedOnRoads` takes them.

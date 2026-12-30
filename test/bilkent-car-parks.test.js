@@ -1,4 +1,4 @@
-// Every car park of the campus has bays and cars in them, a quarter to a half: none is empty, none is full.
+// Every car park of the campus has bays and cars in them, a quarter to two fifths: none is empty, none is full.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { laidPlans } from '../examples/bilkent/buildings.js';
@@ -59,11 +59,25 @@ test('the bays below the ridge face both banks and leave the lanes and hatching 
   }
 });
 
+const { heightAt, surfaceAt } = layCountry(campusGround(laidPlans));
+
+test('each dormitory car park has a quarter to two fifths of its bays taken on the slope', () => {
+  const parked = carsInBays(FREE_BAYS, { heightAt, seed: 5, taken: PARKED_SHARE }),
+    lots = Map.groupBy(FREE_BAYS, bay => bay.lot);
+  let count = 0;
+  for (const [lot, bays] of lots) {
+    if (!bays.some(({ x, z }) => x >= -340 && x <= 60 && z >= 396 && z <= 680)) continue;
+    const taken = bays.filter(({ x, z }) => parked.some(car => Math.hypot(x - car.x, z - car.z) < 0.6)).length;
+    assert.ok(taken >= bays.length / 4 && taken <= bays.length * 0.4, `car park ${lot}: ${taken} of ${bays.length}`);
+    count++;
+  }
+  assert.ok(count > 1);
+});
+
 test('the return lane on 1598 faces a raised island with two masts and clear turns', () => {
   const bays = FREE_BAYS.filter(({ lot }) => PARKING[lot] === LOWER_PARK),
     lot = readMapLine(LOWER_PARK),
     island = onRoads([]).find(area => area.surface === 'flags' && area.points?.every(point => insidePolygon(lot, ...point))),
-    { surfaceAt } = layCountry(campusGround(laidPlans)),
     masts = furniture({ standing: [], crossings: [], isFree: () => true, surfaceAt }).filter(
       ({ kind, arms, x, z }) => kind === 'roadLamp' && arms === 2 && insidePolygon(lot, x, z),
     );
@@ -87,8 +101,7 @@ test('the return lane on 1598 faces a raised island with two masts and clear tur
 });
 
 test('the works car park has painted, occupied rows around the earth yard and a clear gate', () => {
-  const { heightAt, surfaceAt } = layCountry(campusGround(laidPlans)),
-    bays = FREE_BAYS.filter(({ lot }) => PARKING[lot] === WORKS_PARK),
+  const bays = FREE_BAYS.filter(({ lot }) => PARKING[lot] === WORKS_PARK),
     cars = carsInBays(FREE_BAYS, { heightAt, seed: 5, taken: PARKED_SHARE }).filter(car =>
       bays.some(({ x, z }) => Math.hypot(car.x - x, car.z - z) < 0.6),
     ),
