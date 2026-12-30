@@ -228,7 +228,7 @@ const PLACES = [
     ],
   },
   {
-    ...{ slug: 'staff-houses', view: 'lojman', at: [180, -455] },
+    ...{ slug: 'staff-house-2', view: 'lojman', at: [180, -455] },
     name: 'Staff Houses',
     native: 'Lojmanlar',
     title: 'Bilkent staff houses (Lojmanlar) in 3D',
