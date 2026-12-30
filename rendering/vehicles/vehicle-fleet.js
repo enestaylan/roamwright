@@ -110,7 +110,8 @@ function drawPlainer(mesh, own, plainer) {
  *   behind them (`createFirstDraws`): until it is ready a vehicle near by is drawn in the form of one farther off, whose windows are shut.
  * @param {number} [o.dirt=0] How dirty they are, 0 to 1.
  * @returns {{ kinds: object, shapeOf: (name: string) => import('../../geometry/vehicles/vehicle-build.js').VehicleShape, begin: (camera: THREE.Camera) => void, put: Function, end: () => void, setReach: (scale: number) => void,
- *   meshes: THREE.InstancedMesh[], dispose: () => void }} `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look, bank)` for each (`bank` 0 unless given: how far it lies over on its side, the left one up), then `end`. `look`: `{ r, g, b, metal,
+ *   meshes: THREE.InstancedMesh[], dispose: () => void }} `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look, bank = 0)` for each, then `end`.
+ *   Angles in radians: pitch raises the nose, bank raises the right side of the whole vehicle on a cross slope. `look`: `{ r, g, b, metal,
  *   roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves
  *   the driver's seat empty.
  */
@@ -207,16 +208,26 @@ export function createVehicleFleet({
     const sine = Math.sin(at.yaw),
       cosine = Math.cos(at.yaw),
       dip = Math.sin(at.pitch),
-      level = Math.cos(at.pitch),
-      up = Math.sin(at.bank),
-      even = Math.cos(at.bank);
-    into[to] = cosine * even - sine * dip * up;
-    into[to + 1] = level * up;
-    into[to + 2] = -sine * even - cosine * dip * up;
+      level = Math.cos(at.pitch);
+    if (at.bank) {
+      // Turn the lateral and up axes together so the tyre shadows stay directly under the wheels.
+      const s = Math.sin(at.bank),
+        c = Math.cos(at.bank);
+      into[to] = cosine * c - sine * dip * s;
+      into[to + 1] = level * s;
+      into[to + 2] = -sine * c - cosine * dip * s;
+      into[to + 4] = -cosine * s - sine * dip * c;
+      into[to + 5] = level * c;
+      into[to + 6] = sine * s - cosine * dip * c;
+    } else {
+      into[to] = cosine;
+      into[to + 1] = 0;
+      into[to + 2] = -sine;
+      into[to + 4] = -sine * dip;
+      into[to + 5] = level;
+      into[to + 6] = -cosine * dip;
+    }
     into[to + 3] = 0;
-    into[to + 4] = -sine * dip * even - cosine * up;
-    into[to + 5] = level * even;
-    into[to + 6] = -cosine * dip * even + sine * up;
     into[to + 7] = 0;
     into[to + 8] = sine * level;
     into[to + 9] = dip;

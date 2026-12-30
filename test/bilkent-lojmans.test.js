@@ -9,7 +9,8 @@ import { buildSchool, schoolPlans } from '../examples/bilkent/lojmans/school.js'
 import { PARTS, quarterPlants } from '../examples/bilkent/lojmans/wood.js';
 import { homeCar, streetsOnFoot } from '../examples/bilkent/lojmans/people.js';
 import { PLAIN, plainPlans } from '../examples/bilkent/outskirts.js';
-import { BAYS, takenAt } from '../examples/bilkent/roads.js';
+import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
+import { BAYS, FREE_BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
@@ -96,8 +97,13 @@ test('the car parks of the quarter have their bays, each of them a quarter to a 
   assert.ok(at(272, -620, 324, -450) > 150);
   assert.ok(at(284, -444, 318, -360) > 40);
   assert.ok(at(76, -577, 101, -544) > 14);
-  const homes = BAYS.filter(bay => takenAt(bay) === 0);
+  const homes = BAYS.filter(bay => !FREE_BAYS.includes(bay));
   assert.equal(homes.length, 2, 'two stand empty for the car that comes home');
   for (const { x, z } of homes) assert.ok(homeCar.bays.some(bay => Math.hypot(bay.x - x, bay.z - z) < 0.2));
-  for (const bay of BAYS.filter(bay => !bay.isKept && !homes.includes(bay))) assert.ok(takenAt(bay) >= 0.25 && takenAt(bay) <= 0.5);
+  const cars = carsInBays(FREE_BAYS, { seed: 5, taken: PARKED_SHARE, heightAt: () => 0 });
+  for (const lot of new Set(FREE_BAYS.map(bay => bay.lot))) {
+    const bays = FREE_BAYS.filter(bay => bay.lot === lot),
+      full = cars.filter(car => bays.some(bay => Math.hypot(car.x - bay.x, car.z - bay.z) < 0.5)).length;
+    assert.ok(full >= bays.length / 4 && full <= Math.max(1, bays.length / 2), `car park ${lot}: ${full} of ${bays.length}`);
+  }
 });

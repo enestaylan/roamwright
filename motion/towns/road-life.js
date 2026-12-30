@@ -30,6 +30,7 @@ const WARMED = 300, // steps they have gone before anyone sees them, of
  * @param {object} o
  * @param {ReturnType<typeof import('../../geometry/maps/road-plan.js').planRoads>} o.roads The roads; or a town's plan (`planStreets`), with its lights.
  * @param {(point: number[]) => boolean} [o.isRoad] Whether `[x, z]` is road, where the plan does not tell all: nobody turns over an island.
+ * @param {ReturnType<typeof createSignals>} [o.signals] The lights, where they are surveyed and `roads` tells their `lines`; those of a town's plan if not said.
  * @param {number} [o.count=20] How many vehicles drive about at will.
  * @param {readonly import('./street-traffic.js').Driven[]} [o.kinds] What they are, each as `often` as it says; every kind that drives in a street if not said.
  * @param {object | null} [o.line=null] The words of `createBusLine`, without its `watch` and `heightAt`; null for no buses.
@@ -38,12 +39,14 @@ const WARMED = 300, // steps they have gone before anyone sees them, of
  * @param {() => Iterable<{ ax: number, az: number, ground: number, out: number }>} [o.onFoot] Whoever is about.
  * @param {'right' | 'left'} [o.drive='right'] The side of the road they keep to.
  * @param {number} [o.seed=0] The same seed gives the same traffic.
- * @returns {{ traffic: ReturnType<typeof createStreetTraffic>, isDriven: (x: number, z: number) => boolean, update: (dt: number, seconds?: number) => void }} With `line` also all that
- *   `createBusLine` gives: its `buses`, `doors`, `doorAt` and `floorAt`; with `homes` the `drivers` of those cars, a mover for `standWorldPeople`. `update` drives all of them on; `seconds` is the time the lights go by.
+ * @returns {{ traffic: ReturnType<typeof createStreetTraffic>, isDriven: (x: number, z: number) => boolean, update: (dt: number, seconds?: number) => void, readonly seconds: number }} With `line` also all that
+ *   `createBusLine` gives: its `buses`, `doors`, `doorAt` and `floorAt`; with `homes` the `drivers` of those cars, a mover for `standWorldPeople`. `update` drives all of them on; `seconds` is the time the lights go by, also to
+ *   be read, for the lamps that show them (`createSignalLamps`).
  */
 export function createRoadLife({
   roads,
   isRoad,
+  signals = createSignals(roads),
   count = 20,
   kinds,
   line = null,
@@ -57,11 +60,12 @@ export function createRoadLife({
     forTraffic = [],
     forHomes = [];
   let cars = null,
+    traffic = null,
     clock = 0;
   const shuttle = line && createBusLine({ seed, ...line, heightAt, watch: createRoadWatch({ onFoot, vehicles: () => forBuses }) }),
     buses = shuttle?.buses ?? [];
-  let traffic = createStreetTraffic({
-    ...{ net: streetLanes(roads, { drive, through: true, isRoad }), signals: createSignals(roads), count, seed, heightAt },
+  traffic = createStreetTraffic({
+    ...{ net: streetLanes(roads, { drive, through: true, isRoad }), signals, count, seed, heightAt },
     ...(kinds && { kinds }),
     watch: createRoadWatch({ onFoot, vehicles: () => forTraffic, foresees: YIELDS }),
   });
@@ -94,5 +98,10 @@ export function createRoadLife({
   }
   for (let i = 0; i < WARMED; i++) update(STEP, (i - WARMED) * STEP);
   clock = 0;
-  return { ...shuttle, ...(cars && { drivers: cars.drivers }), traffic, isDriven, update };
+  return {
+    ...{ ...shuttle, ...(cars && { drivers: cars.drivers }), traffic, isDriven, update },
+    get seconds() {
+      return clock;
+    },
+  };
 }

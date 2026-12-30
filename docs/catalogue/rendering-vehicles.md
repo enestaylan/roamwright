@@ -48,7 +48,7 @@ onFrame(seconds => cast.update(renderer, seconds));
 
 ## A town's traffic and its parked cars, drawn
 
-`standingCars` of `rendering/vehicles/street-traffic-view.js` ([Groups and places](place.md)). Shows a town's traffic (`motion/towns/street-traffic.js`) and the cars that stand in its bays with a fleet of vehicles: each on its axles along its way, in its own paint, its lamps by day and night, a tram as cars one behind another.
+`carsInBays` of `rendering/vehicles/street-traffic-view.js` ([Groups and places](place.md)). Shows a town's traffic (`motion/towns/street-traffic.js`) and the cars that stand in its bays with a fleet of vehicles: each on its axles along its way, in its own paint, its lamps by day and night, a tram as cars one behind another.
 
 ```js
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
@@ -57,17 +57,18 @@ import { streetLanes } from 'roamwright/motion/towns/street-lanes.js';
 import { createStreetTraffic } from 'roamwright/motion/towns/street-traffic.js';
 import { cityGlassUniforms } from 'roamwright/rendering/towns/city-glass.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
-import { createStreetTrafficView, standingCars } from 'roamwright/rendering/vehicles/street-traffic-view.js';
+import { carsInBays, createStreetTrafficView, standingCars } from 'roamwright/rendering/vehicles/street-traffic-view.js';
 import { createVehicleFleet } from 'roamwright/rendering/vehicles/vehicle-fleet.js';
 
 const { plan, heightAt } = planQuarter({ seed: 7 }),
   traffic = createStreetTraffic({ net: streetLanes(plan), signals: createSignals(plan), count: 4, seed: 7 }),
   fleet = createVehicleFleet({ group: scene, uniforms: cityGlassUniforms(cityUniforms(), null) }),
   view = createStreetTrafficView({ fleet, traffic, standing: standingCars(plan, { heightAt, seed: 7 }), heightAt });
+const parked = carsInBays([{ x: 2, z: 3, yaw: 0, lot: 1 }], { heightAt, taken: [0.25, 0.5] });
 view.update(camera, seconds, false); // each frame, after the traffic's own
 ```
 
-**Gives back:** The cars: of the kinds that park. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** The cars, tilted to the ground under their tyres (pitch uphill, bank up on the right, radians), `standing` for `createLineRoad` or `createStreetTrafficView`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Boats moored along a quay, rocked by the water
 
@@ -188,11 +189,10 @@ fleet.put('saloon', 4, 0, -10, 0, 0, { r: 0.5, g: 0.1, b: 0.1, metal: 0.4, roll:
 fleet.end();
 ```
 
-**Gives back:** `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look, bank)` for each (`bank` 0 unless given: how far it lies over on its side, the left one up), then `end`. `look`: `{ r, g, b, metal, roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves the driver's seat empty. **Ends:** `dispose()`.
+**Gives back:** `shapeOf` tells where a kind's axles and seats are. Each frame `begin`, then `put(name, x, y, z, yaw, pitch, look, bank = 0)` for each, then `end`. Angles in radians: pitch raises the nose, bank raises the right side of the whole vehicle on a cross slope. `look`: `{ r, g, b, metal, roll, steer, lights, signals, seed, crew, dive, lean }` as `createVehicleMaterial` reads them, the last four 0 if not said; `led: false` leaves the driver's seat empty. **Ends:** `dispose()`.
 
 **Made of:**
 
-- `rendering/vehicles/vehicle-ground.js`: The dark a vehicle leaves on the road under it, where the sky does not reach, deepest where its tyres touch.
 - `rendering/vehicles/vehicle-material.js`: The skin of a town's vehicles, one material for every kind: lacquered paint with flakes of metal in it and dust low down, the gaps between panels, plastic, chrome, tyres, lamps and what is seen inside; and the glass of windows and lamps, a second one, drawn over it near by.
 - `rendering/vehicles/vehicle-riders.js`: Who sits in a town's vehicles, seen through their windows near by: people of the crowd bent into their seats (`geometry/people/seated-person.js`), a driver's hands on the wheel, the others' in their laps.
 - `rendering/vehicles/vehicle-shader.js`: What the skin and the glass of a town's vehicles share in their shaders: how a copy is placed, its wheels turned and its body leant, and what a polished thing in a street sees.
@@ -283,3 +283,7 @@ const seconds = traffic.update(dt, false);
 ```
 
 **Gives back:** `walkers.on`, which `createStreetLife` gives, tells the drivers who is on a crossing. `setReach`: `reach` times this, for a slower device. `update`, once a frame, moves and draws everything and gives back the town's own clock, seconds.
+
+## Inner parts that several share
+
+- `rendering/vehicles/vehicle-ground.js`: The dark a vehicle leaves on the road under it, where the sky does not reach, deepest where its tyres touch.

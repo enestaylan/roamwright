@@ -106,3 +106,42 @@ test('a visitor comes to the railings of a stair to the trains and its mouth, an
   assert.ok(isShut([0, 2], [0, 1]), 'over its railing');
   assert.ok(!isShut([-4, 0], [-4, 1]), 'past it');
 });
+
+test('the speed hump warning is legible only on the approach side of the pole', () => {
+  const base = { kind: 'humpSign', x: 0, z: 0, yaw: 0, foot: 1.7, wide: 0.8 },
+    bare = built(base),
+    signed = built({ ...base, name: 'BUMP' });
+  assert.ok(signed.faces > bare.faces + 12);
+  const ys = heights(signed);
+  assert.ok(Math.abs(Math.min(...ys)) < 0.001);
+  assert.ok(Math.max(...ys) > 2.3 && Math.max(...ys) < 2.4);
+  for (let i = (bare.faces + 6) * 4; i < signed.faces * 4; i++) {
+    assert.ok(signed.position[3 * i + 2] > 0.05);
+    assert.ok(signed.normal[4 * i + 2] > 120);
+    assert.ok(ys[i] < base.foot && ys[i] > base.foot - 0.24);
+  }
+});
+
+test('the crossing sign has a folded back, a white rim and a pedestrian above five bars on the approaching face', () => {
+  for (const wide of [0.54, 0.66, 0.84]) {
+    const foot = 1.7,
+      board = built({ kind: 'crossingSign', x: 0, z: 0, yaw: 0, wide, foot }),
+      { position, normal, paint } = board.parts();
+    let bars = 0,
+      head = 0,
+      back = 0;
+    assert.ok(Math.abs(Math.max(...heights(board)) - foot - wide) < 1e-5);
+    assert.ok(Math.abs(Math.min(...heights(board))) < 1e-5);
+    for (let i = 0; i < board.faces * 4; i += 4) {
+      const [, y, z] = position.subarray(3 * i, 3 * i + 3);
+      if (normal[4 * i + 2] < -120 && y >= foot - 1e-5) back++;
+      if (z <= 0.052) continue;
+      assert.ok(normal[4 * i + 2] > 120);
+      if (paint[4 * i] > 16) continue;
+      if (y < foot + wide * 0.22) bars++;
+      if (y > foot + wide * 0.6) head++;
+    }
+    assert.equal(bars, 5);
+    assert.ok(back > 4 && head >= 8);
+  }
+});

@@ -6,7 +6,6 @@ import { KERB_STONES } from 'roamwright/geometry/builder/city-surface.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
-import { bayGrades } from 'roamwright/geometry/ground/bay-grades.js';
 import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
 import { footOfDoor, landingSlabs, landingsOf, pastSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
@@ -17,8 +16,10 @@ import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insetPolygon, insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { playYardLand } from 'roamwright/geometry/towns/play-yard.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { avenueAreas } from './center/avenue.js';
+import { junctionAreas } from './center/junctions.js';
 import { LAND, countryAreas, isBeyond } from './country.js';
-import { BEDS, LAWNS, POINTS, WALLS, WOODS } from './data/map.js';
+import { BEDS, LAWNS, PARKING, POINTS, WALLS, WOODS } from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { VERGES } from './data/planting.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
@@ -29,9 +30,10 @@ import { schoolGround, schoolSteps } from './lojmans/school.js';
 import { slopeGround } from './lojmans/slope.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { AT, FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
-import { BAYS, onRoads } from './roads.js';
+import { onRoads } from './roads.js';
 import { ASPHALT, HEXAGONS, KERB, PAINT, classOf, kerbSides, roadAt } from './road-looks.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
+import { shelterPads } from './stops.js';
 import { thingsInPaving } from './things.js';
 import { WALKS } from './walks.js';
 
@@ -116,15 +118,21 @@ const isBy = (line, [x, z], reach) =>
 // Mown grass: strawy under the woods, and thin and trodden bare along the paths, most where they are narrow for all who come by.
 const CELL = 2, // metres between the points at which the land's height is held
   TILE = 72; // and to a side of the squares it is drawn in: a third fewer draws over the whole campus than with 48
+const fromSquare = line => Math.hypot(line[line.length >> 1][0] + 30, line[line.length >> 1][1] - 60); // metres from the middle of the campus to that of a line
 const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
-    areas: [...WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })), ...quarterCover()],
+    areas: [
+      ...WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
+      // The verge is worn to earth under the ash trees behind the uphill stop.
+      { x: 5, z: -224, radius: 8, soft: 4, dry: 0.94, damp: 0.02, worn: 0.8 },
+      ...quarterCover(),
+    ],
     unmown: ROUND_ROADS.flatMap(road =>
-      (VERGES[classOf(road)] ?? []).map(({ side, back, deep, tall }) => ({
-        line: besideLine(road.line, side * (road.width / 2 + back + deep / 2)),
-        ...{ width: deep, soft: 0.8, tall },
-      })),
+      (VERGES[classOf(road)] ?? []).flatMap(({ side, back, deep, tall, isOutside }) => {
+        const line = besideLine(road.line, side * (road.width / 2 + back + deep / 2));
+        return isOutside && fromSquare(line) < fromSquare(road.line) ? [] : [{ line, width: deep, soft: 0.8, tall }];
+      }),
     ),
     ways: WALKS.map(({ line, width }) => ({ line: readMapLine(line), width: width + 0.24, worn: width < 3 ? 0.74 : 0.52 })),
   });
@@ -209,33 +217,39 @@ export function campusGround(plans) {
       ...play.grades,
       ...coffeeGrounds.grades,
     ],
-    // beside a road the land falls away, and would do so under the cars
-    bays = bayGrades(BAYS, {
-      heightAt: heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
-      lanes: roads.map(({ line }) => line.map(([x, , z]) => [x, z])),
-    }),
-    laid = heldHeights(workedHeights({ heightAt: bareLand, grades: [...grades, ...bays], cell: CELL }), CELL),
+    laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     slabs = landingSlabs(flights, { heightAt: laid }).map(slab => ({
       ...slab,
       ...LANDING,
     })),
-    asphalt = sheet.flatMap(({ lot, points }) => (lot === undefined ? [] : [{ ...ASPHALT, points, edge: false }])),
-    ways = paths.map(({ line, width, surface }) => ({
-      ...(line.every(([, , z]) => z < NORTH) ? SLABS : PANELS),
-      ...STONES[surface],
-      line: flat(line),
-      width,
-      edge: { width: 0.1, colour: 0x8d8981 },
-    })),
+    avenue = ROUND_ROADS.filter(road => road.isAvenue),
+    boulevard = { ...ASPHALT, wear: 0.36, colour: 0xa2a4a3, seed: 0, edge: false },
+    junctions = junctionAreas(avenue, boulevard),
+    { walks, pavement } = avenueAreas(avenue, boulevard, junctions.sweeps, isOnRoad),
+    asphalt = sheet.flatMap(({ lot, points }) =>
+      lot === undefined || lot >= PARKING.length ? [] : [{ ...ASPHALT, colour: 0xa6a49b, seed: 0, points, edge: false }],
+    ),
+    ways = paths
+      .filter(path => !path.gradeOnly)
+      .map(({ line, width, surface }) => ({
+        ...(line.every(([, , z]) => z < NORTH) ? SLABS : PANELS),
+        ...STONES[surface],
+        line: flat(line),
+        width,
+        edge: { width: 0.1, colour: 0x8d8981 },
+      })),
     beside = kerbSides(laid),
     marked = [...onRoads(crossings()), ...roadMarks(zebras())],
     ofHouses = rounds.flatMap(({ areas }) => areas),
     isOver = ({ line, points = line }) => points.some(isBeyond),
+    // Both grids take the same strips across the north edge, including any stripe that straddles it.
+    onCampus = ({ line, points = line, width = 0 }) => points.some(([x, z]) => z >= LAND.z0 - width / 2 && x < LAND.x1 + width / 2),
+    pastCampus = ({ line, points = line, width = 0 }) => points.some(([x, z]) => z <= LAND.z0 + width / 2 || x >= LAND.x1 - width / 2),
     isInSquare = ({ points }) => insidePolygon(PRECINCT, ...points[0]);
   return {
     ...{ rect: LAND, cell: CELL, tile: TILE, bound: 2050, heightAt: bareLand },
     base: { surface: 'grass', colour: 0x666a4b, wear: 0.5, seed: 4 },
-    grades: [...grades, ...bays],
+    grades,
     areas: [
       ...each(WOODS, { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
       ...each(LAWNS, LAWN),
@@ -253,7 +267,10 @@ export function campusGround(plans) {
       ...each(BEDS, BED),
       ...ofHouses.filter(({ line }) => line), // what leads to their doors ends at a road's kerb
       ...beside.islands,
+      ...walks.filter(onCampus),
+      ...shelterPads(laid, LAWN),
       ...asphalt, // and with it the roads, over all that is told before them
+      ...pavement.filter(onCampus),
       ...marked,
       ...squareAreas(),
       ...thingsInPaving(),
@@ -267,6 +284,7 @@ export function campusGround(plans) {
       { ...BASALT, wide: 1.75, low: 0.3 },
       { ...BASALT, pattern: 'quarters', panel: 2, band: 0.35, trim: 0.24, pale: 1.09, rosy: 0.46 },
       { ...BASALT, pattern: 'rows' },
+      { ...BASALT, pattern: 'hexagons', sett: 0.14, joint: 0.009, dark: 0.75, spread: 0.39, relief: 0.007 },
       HEXAGONS,
     ],
     water: { color: 0x777043, clear: 0.18, skyShare: 0.16, around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
@@ -286,8 +304,14 @@ export function campusGround(plans) {
       ],
       ways: [
         { ...ODEON_LAND, points: insetPolygon(FOOTPRINT, -9) ?? FOOTPRINT },
-        ...[...courts(), ...beside.walks, ...ways, ...beside.islands, ...asphalt, ...marked].filter(isOver),
-        ...coffeeGrounds.areas,
+        ...[...courts(), ...beside.walks, ...ways, ...beside.islands].filter(isOver),
+        ...walks.filter(pastCampus),
+        ...junctions.islands,
+        ...coffeeGrounds.areas, // its drive ends under the avenue
+        ...asphalt.filter(isOver),
+        ...junctions.corners,
+        ...pavement.filter(pastCampus),
+        ...marked.filter(isOver),
       ],
       hem: 5,
     },
