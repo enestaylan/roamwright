@@ -121,12 +121,17 @@ test('at the Odeon chairs, steps, stage and floors bear whoever comes, and all w
     put = ([x, y, z]) => [ODEON.x + x, ODEON.y + y, ODEON.z + z],
     chair = { attributes: { position: { array: shell.position, count: shell.position.length / 3 } }, index: { array: shell.index, count: shell.index.length } }; // prettier-ignore
   drawn.add(faces, 'the Odeon', put);
-  // All three ways out of the foyer open on stone above the terrain. Check the landings before adding any chairs.
-  const doors = doorsOut(BUILDINGS.odeon.default);
+  // The first footfall outside each double door is on raised stone. Measure from the outer face of the wall.
+  const foyer = BUILDINGS.odeon.default,
+    doors = doorsOut(foyer),
+    out = foyer.front.thick / 2 + 0.3;
   assert.equal(doors.length, 3);
-  for (const { x, z, y, nx, nz } of doors)
-    for (const step of [0.5, 1])
-      assert.ok(Math.abs(drawn.off(x + step * nx, z + step * nz, y)) < OFF, `a landing at ${x}, ${z}, ${step} m out`);
+  for (const { x, z, y, nx, nz, wide } of doors)
+    for (const across of [-wide / 4, 0, wide / 4])
+      assert.ok(
+        Math.abs(drawn.off(x + out * nx - across * nz, z + out * nz + across * nx, y)) < OFF,
+        `stone outside ${x}, ${z} at ${across}`,
+      );
   for (let i = 0; i < seats.length; i += 4)
     drawn.addGeometry(
       chair,
