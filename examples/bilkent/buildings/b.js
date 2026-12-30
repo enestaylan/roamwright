@@ -8,6 +8,7 @@
  *
  * @module
  */
+import { roundEnd, steppedLine } from 'roamwright/geometry/premises/plan-lines.js';
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, lounge, seatedRound, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { FACULTY_WALL } from '../data/houses.js';
@@ -35,15 +36,9 @@ const box = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]; // pre
 
 // The round end is an arc of seventeen bays about one middle, seen from the lawn east of it: its corners by number, from the south round to the north. The two low
 // floors have a bay for two of those over them.
-const ARC = { x: -9.7, z: -13.3, radius: 19.43, first: 87.97, bay: 5, bays: 17 },
-  onArc = i => {
-    const turn = ((ARC.first - ARC.bay * i) * Math.PI) / 180;
-    return [ARC.x + Math.sin(turn) * ARC.radius, ARC.z - Math.cos(turn) * ARC.radius].map(v => Number(v.toFixed(3)));
-  },
-  FINE = Array.from({ length: ARC.bays + 1 }, (_, i) => i),
-  BROAD = FINE.filter(i => i === 0 || i % 2),
-  corners = (list, from = 0, to = ARC.bays) => list.filter(i => i >= from && i <= to).map(onArc),
-  halfway = ([ax, az], [bx, bz]) => [(ax + bx) / 2, (az + bz) / 2],
+const END = roundEnd({ x: -9.7, z: -13.3, radius: 19.43, first: 87.97, bay: 5, bays: 17 }),
+  { all: FINE, corner: onArc, corners } = END,
+  BROAD = END.every(2),
   // the corners where the rooms to the south of it end, and where the low glass room before it does
   PARTED = 7,
   GLASS_ENDS = 11;
@@ -53,14 +48,7 @@ const FACE = -34.45,
   PIER_FACE = -35.05,
   ROAD_PIERS = [[-12.3, -16], [-22.17, -25.87], [-32, -35.7], [-41.9, -45.6]], // prettier-ignore
   // the line of that front between two places, round the piers
-  roadFront = (east, west) => {
-    const stepped = ROAD_PIERS.flatMap(([a, b]) => [[a, FACE], [a, PIER_FACE], [b, PIER_FACE], [b, FACE]]), // prettier-ignore
-      line = [[east, FACE], ...stepped.filter(([x]) => x < east && x > west), [west, FACE]], // prettier-ignore
-      isPier = x => ROAD_PIERS.some(([a, b]) => x <= a && x >= b);
-    if (isPier(east)) line[0] = [east, PIER_FACE];
-    if (isPier(west)) line[line.length - 1] = [west, PIER_FACE];
-    return line;
-  };
+  roadFront = (east, west) => steppedLine({ face: FACE, out: PIER_FACE, piers: ROAD_PIERS, from: east, to: west });
 
 // Where one sits between two lectures, in the middle of the hall of each upper floor.
 const BETWEEN_LECTURES = [
@@ -202,7 +190,7 @@ const TERRACE = -3.4,
   GARDEN_FACE = [[9.776, -27.629], [2.247, -33.746]], // prettier-ignore
   THRESHOLD = [6.012, -30.687],
   GLASS_CORNERS = [onArc(PARTED), onArc(GLASS_ENDS)],
-  BACK = halfway(...GLASS_CORNERS),
+  BACK = END.middle(PARTED, GLASS_ENDS),
   TABLE_TOPS = [[6.69, -27.59], [2.79, -30.62]], // prettier-ignore
   OCHRE = 0xaa632e,
   GARDEN = {
@@ -307,7 +295,7 @@ const OLIVE = { surface: 'render', colour: 0x787362, wear: 0.24 },
 // The round end, bay by bay: plain stone with a small square window between flat piers, and three floors of deep windows in olive render over it.
 const ROUND_END = [
   ...BROAD.slice(1).map((i, k) => {
-    const near = halfway(onArc(BROAD[k]), onArc(i));
+    const near = END.middle(BROAD[k], i);
     return {
       near,
       storeys: [1],
@@ -316,12 +304,12 @@ const ROUND_END = [
     };
   }),
   ...BROAD.slice(1).map((i, k) => ({
-    near: halfway(onArc(BROAD[k]), onArc(i)),
+    near: END.middle(BROAD[k], i),
     piers: { every: 9, width: 0.46, out: 0.16, ...SMOOTH },
     crown: PARAPET,
   })),
   ...FINE.slice(1).flatMap(i => {
-    const near = halfway(onArc(i - 1), onArc(i));
+    const near = END.middle(i - 1);
     return [
       { near, ...belt(i === 1 ? 1 : 0) },
       bayRow(near, [2, 3], { windows: { every: 9, ...DEEP } }),
