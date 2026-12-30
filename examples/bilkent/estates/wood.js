@@ -8,7 +8,6 @@ import { standWoods, terraceTrees } from 'roamwright/geometry/plants/wood-stands
 import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { ESTATES } from './extent.js';
-import { ESTATE_HOUSES } from './houses.js';
 import { PATHS, WELLS } from './paths.js';
 import { isByPond, pondTracks } from './pond.js';
 import { FORECOURT, STREETS, onLots } from './streets.js';
