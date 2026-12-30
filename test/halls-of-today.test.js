@@ -218,8 +218,9 @@ test('each of these things furnishes a room, with whatever it bears', () => {
 });
 
 test('a larger studio, shop or gym holds more, and whoever draws there has a stool and looks to the wall', () => {
+  // (who draws in a studio is at a `drawingPlace`: the drafting table with its lamp, placed with its stool)
   for (const [use, thing] of [
-    ['drawingStudio', 'draftingTable'],
+    ['drawingStudio', 'drawingPlace'],
     ['gym', 'pressBench'],
     ['shop', 'displayShelves'],
     ['cafe', 'footTable'],
@@ -290,7 +291,8 @@ test('each thing of today, for an office, a kitchen, a studio, a hall or a shop,
 test('what hangs in a furnished room lies on its wall', () => {
   const { placed } = furnishRoom(startRoom('hung', { x: 0, z: 0 }), 'gallery', { wide: 8, deep: 6 }),
     hung = placed.filter(each => each.thing === 'framedPicture');
-  assert.equal(hung.length, 8);
+  // (its four walls are hung besides the eight it had at first: how many is the gallery's own, where each lies is here)
+  assert.ok(hung.length >= 8, `${hung.length} pictures`);
   for (const { x, z } of hung) assert.ok(Math.abs(Math.abs(x) - 4) < 0.01 || Math.abs(Math.abs(z) - 3) < 0.01, `${x}, ${z}`);
 });
 

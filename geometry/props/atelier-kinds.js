@@ -35,7 +35,13 @@ export const ATELIER = {
     recipe: { board: { part: noticeBoard } },
   },
   planChest: { title: 'Chest of plan drawers', recipe: { chest: { part: planChest } } },
-  cuttingMat: { title: 'Cutting mat', bars: false, recipe: { mat: { part: cuttingSheet } } },
+  cuttingMat: {
+    // scraps lie a little past its edge, as they are left; as flat as the papers about it
+    takesRoom: ({ wide = 0.6, deep = 0.45 }) => ({ wide: wide * 1.15 + 0.08, deep: deep * 1.15 + 0.08, high: 0 }),
+    title: 'Cutting mat',
+    bars: false,
+    recipe: { mat: { part: cuttingSheet } },
+  },
   pencilPot: { title: 'Pot of pencils', bars: false, recipe: { pot: { part: pencilPot } } },
   brushPot: { title: 'Pot of brushes', bars: false, usual: { holds: 'brushes', count: 9, radius: 0.05, high: 0.12, pot: 0xc9ccd0 }, recipe: { pot: { part: pencilPot } } }, // prettier-ignore
   clayTools: {
@@ -44,12 +50,25 @@ export const ATELIER = {
     usual: { holds: 'tools', pot: 0xa9643f },
     recipe: { pot: { part: pencilPot } },
   },
-  paintKit: { title: 'Palette and tubes', bars: false, recipe: { kit: { part: paintKit } } },
+  paintKit: {
+    // its tubes and its rag lie about the palette; flat, as papers are
+    takesRoom: ({ wide = 0.4, deep = 0.3 }) => ({ wide: wide + 0.28, deep: deep + 0.36, high: 0 }),
+    title: 'Palette and tubes',
+    bars: false,
+    recipe: { kit: { part: paintKit } },
+  },
   lightTable: { title: 'Light table', recipe: { table: { part: lightTable } } },
-  armLamp: { title: 'Lamp on sprung arms', bars: false, recipe: { lamp: { part: armLamp } } },
+  armLamp: {
+    // its arms reach over a desk from a foot far narrower: its head hangs at 0.72 of its reach, and its shade is 0.15 across
+    takesRoom: ({ reach = 0.42, high = 0.46 }) => ({ wide: 2 * (reach * 0.72 + 0.075), deep: 0.16, high }),
+    title: 'Lamp on sprung arms',
+    bars: false,
+    recipe: { lamp: { part: armLamp } },
+  },
   drawingPlace: {
     title: 'Drafting table with its lamp',
-    takesRoom: ({ wide = 1.2, deep = 0.8, high = 0.86 }) => ({ wide, deep, high: high + 0.55 }),
+    // (with what its lamp reaches past the board: a hand's breadth at one side, less behind it)
+    takesRoom: ({ wide = 1.2, deep = 0.8, high = 0.86 }) => ({ wide: wide + 0.16, deep: deep + 0.08, high: high + 0.55 }),
     recipe: { table: { part: draftingTable }, lamp: { part: armLamp, on: 'table.corner', reach: 0.5, high: 0.42 } },
   },
   floorLoom: { title: 'Floor loom', recipe: { loom: { part: floorLoom } } },
@@ -60,23 +79,37 @@ export const ATELIER = {
     usual: { draped: 0xe9e3d3, long: 0.55 },
     recipe: { form: { part: tailorsForm } },
   },
-  sewingMachine: { title: 'Sewing machine', recipe: { machine: { part: sewingMachine } } },
+  sewingMachine: {
+    // its wheel stands out behind the arm
+    takesRoom: ({ wide = 0.42 }) => ({ wide: wide + 0.16, deep: wide, high: wide * 0.72 }),
+    title: 'Sewing machine',
+    recipe: { machine: { part: sewingMachine } },
+  },
   clothRolls: { title: 'Rolls of cloth', recipe: { rolls: { part: clothRolls } } },
   yarnCones: { title: 'Cones of yarn', bars: false, recipe: { cones: { part: yarnCones } } },
   etchingPress: {
     title: 'Etching press',
-    takesRoom: ({ wide = 0.75, bed = 1.45, high = 1.3 }) => ({ wide: wide + 0.65, deep: bed * 1.28, high: high + 0.05 }),
+    // (its bed stands out further as it is run through)
+    takesRoom: ({ wide = 0.75, bed = 1.45, high = 1.3 }) => ({ wide: wide + 0.65, deep: bed * 1.28 + 0.12, high: high + 0.05 }),
     recipe: { press: { part: etchingPress } },
   },
   screenTable: { title: 'Screen printing table', recipe: { table: { part: screenTable } } },
-  dryingRack: { title: 'Drying rack', recipe: { rack: { part: dryingRack } } },
+  dryingRack: {
+    takesRoom: ({ wide = 0.95, deep = 0.68, high = 1.5 }) => ({ wide, deep: deep + 0.1, high }), // its trays stand a little out of its frame
+    title: 'Drying rack',
+    recipe: { rack: { part: dryingRack } },
+  },
   widePrinter: {
     title: 'Wide printer',
-    takesRoom: ({ wide = 1.35, high = 1.05 }) => ({ wide, deep: 0.95, high }),
+    takesRoom: ({ wide = 1.35, high = 1.05 }) => ({ wide, deep: 1.05, high }), // its basket takes the sheet that has come out
     recipe: { printer: { part: widePrinter } },
   },
   laserCutter: { title: 'Laser cutter', recipe: { cutter: { part: laserCutter } } },
-  enlarger: { title: 'Enlarger', recipe: { enlarger: { part: enlarger } } },
+  enlarger: {
+    takesRoom: ({ wide = 0.46, high = 0.95 }) => ({ wide, deep: wide + 0.08, high }), // its base is longer than it is broad
+    title: 'Enlarger',
+    recipe: { enlarger: { part: enlarger } },
+  },
   plasterHead: { title: 'Plaster head', recipe: { cast: { part: plasterCast } } },
   plasterHand: { title: 'Plaster hand', recipe: { cast: { part: plasterCast, shows: 'hand' } } },
   plasterSolids: { title: 'Plaster solids to draw', bars: false, recipe: { cast: { part: plasterCast, shows: 'solids' } } },
@@ -90,6 +123,8 @@ export const ATELIER = {
   modelInMaking: {
     title: 'Model being made',
     bars: false,
+    // the mat under it, with its scraps past its edge; low, as what is made at a table is laid beside it, not upon it
+    takesRoom: ({ wide = 0.6, deep = 0.45 }) => ({ wide: wide * 1.15 + 0.08, deep: deep * 1.15 + 0.08, high: 0 }),
     recipe: { mat: { part: cuttingSheet }, model: { part: cardModel, on: 'mat.top', wide: 0.42, deep: 0.3 } },
   },
 };

@@ -95,6 +95,8 @@ export const SHOP = {
     recipe: { case: { part: counterCase }, machine: { part: coffeeMachine, on: 'case.top', wide: null, high: 0.5, deep: 0.52 } },
   },
   espressoMachine: {
+    // its handles stand out before it
+    takesRoom: ({ wide = 0.78, deep = 0.52, high = 0.5 }) => ({ wide, deep: deep + 0.14, high }),
     title: 'Espresso machine',
     usual: { wide: 0.78, deep: 0.52, high: 0.5 },
     recipe: { machine: { part: coffeeMachine } },

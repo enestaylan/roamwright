@@ -84,7 +84,8 @@ function tellRuns(into, own, { kinds, wide, room, shelf }) {
     let label = kind.labels ? pick(kind.labels) : undefined;
     if (label !== undefined && label === before) label = pick(kind.labels); // not twice the same side by side
     before = label ?? null;
-    const size = [between(kind.wide), Math.min(room - 0.015, between(kind.high)), Math.min(shelf - 0.01, between(kind.deep))],
+    // (no deeper than the shelf leaves behind its front, 12 to 18 mm below, so that one as deep as the shelf does not reach through its back)
+    const size = [between(kind.wide), Math.min(room - 0.015, between(kind.high)), Math.min(shelf - 0.018, between(kind.deep))],
       gap = kind.gap ?? 0.008,
       across = Math.max(1, Math.round(own.run ?? kind.run ?? (FACING * (0.6 + 0.8 * chance())) / (size[0] + gap))),
       fits = Math.floor((wide / 2 - x) / (size[0] + gap)),
@@ -139,7 +140,8 @@ export const shelfGoods = definePart(
     const chance = mulberry32(seed),
       kind = kinds.length > 1 ? kinds[Math.floor(chance() * kinds.length)] : kinds[0],
       between = range => rangeOf(range)[0] + (rangeOf(range)[1] - rangeOf(range)[0]) * chance(),
-      deep = Math.min(kind.deep, shelf);
+      // (as deep as the shelf leaves, after what it sets before a good: one as deep as the shelf would reach through its back)
+      deep = Math.min(kind.deep, shelf - 0.02);
     within(into, kind.stuff ?? 'cloth', own, builder => {
       const isRound = kind.round ?? STOCK_FORMS[kind.form].round === 2,
         gap = kind.gap ?? 0.008,
