@@ -1164,7 +1164,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a stove, a steel worktop, a hood, a sink, wire shelves or a refrigerator, for a kitchen, a laundry or a laboratory](geometry-props-g-l.md#a-stove-a-steel-worktop-a-hood-a-sink-wire-shelves-or-a-refrigerator-for-a-kitchen-a-laundry-or-a-laboratory): `stoveBody`
 - [a strange sky of stars, suns and clouds of light](rendering-sky.md#a-strange-sky-of-stars-suns-and-clouds-of-light): `createStarSphere`
 - [a streak of light behind a sword as it is swung](rendering-effects.md#a-streak-of-light-behind-a-sword-as-it-is-swung): `createBladeTrailPool`
-- [a street lamp with one arm or two, a mast on a median, a lamp for a car park or a path](geometry-towns-m-r.md#a-street-lamp-with-one-arm-or-two-a-mast-on-a-median-a-lamp-for-a-car-park-or-a-path): `roadLampLights`
+- [a street lamp with one or more arms, a mast on a median, a lamp for a car park or a path](geometry-towns-m-r.md#a-street-lamp-with-one-or-more-arms-a-mast-on-a-median-a-lamp-for-a-car-park-or-a-path): `roadLampLights`
 - [a street or a lane of an old town that climbs in long low steps with worn stones at their edges](geometry-towns-s-z.md#a-street-or-a-lane-of-an-old-town-that-climbs-in-long-low-steps-with-worn-stones-at-their-edges): `steppedStreet`
 - [a stretched roof, a tent over a stand or a stage, sheets of cloth hung under a roof against sun and echo](geometry-cloth.md#a-stretched-roof-a-tent-over-a-stand-or-a-stage-sheets-of-cloth-hung-under-a-roof-against-sun-and-echo): `ribbedRoof`
 - [a stretcher, or somebody asleep or sick under a blanket](geometry-props-s-z.md#a-stretcher-or-somebody-asleep-or-sick-under-a-blanket): `carryingPoles`

@@ -38,6 +38,7 @@ import {
   TREELESS,
 } from '../examples/bilkent/data/planting.js';
 import { ARTS_PARK, BEDS, PARKING } from '../examples/bilkent/data/map.js';
+import { GUARD_RAIL } from '../examples/bilkent/data/dry-ground.js';
 import { isPlayedOn } from '../examples/bilkent/dorms/sports-ground.js';
 import { campusGround, isSoil, isSwept, thingsByHouses } from '../examples/bilkent/ground.js';
 import { SLOPE_BEDS } from '../examples/bilkent/lojmans/slope.js';
@@ -528,5 +529,31 @@ test('the valley track climbs out of the bays clear of planting and the ledges a
   for (const { points } of solids) {
     assert.ok(points.every(([x, z]) => isOpen(x, z) && lineDistance(line, x, z) > width / 2));
     assert.ok(!plants.some(({ x, z }) => insidePolygon(points, x, z)));
+  }
+});
+
+test('one three-arm mast lights the roundabout, with the parking sign visible across the open loop', () => {
+  const island = furnished.filter(({ x, z }) => Math.hypot(x + 171.5, z - 346.4) < 4),
+    atBend = furnished.filter(({ x, z }) => nearestOnLine(GUARD_RAIL.line, x, z).away < 1.5);
+  assert.deepEqual(
+    island.map(({ kind, arms }) => [kind, arms]),
+    [['roadLamp', 3]],
+  );
+  assert.equal(land.surfaceAt(island[0].x, island[0].z), 'setts');
+  assert.deepEqual(
+    atBend.map(({ kind, face }) => [kind, face]),
+    [['roadSign', 'parking']],
+  );
+  const [{ x, z, ax, az }] = atBend;
+  assert.ok(nearestOnLine(GUARD_RAIL.line, x, z).away > 0.5);
+  assert.ok((x + 173) * az + (353 - z) * ax > 58);
+  assert.equal(stems.filter(({ x, z }) => x > -156 && x < -134 && z > 303 && z < 333).length, 0);
+  for (const [x, z] of [
+    [-139, 288.2],
+    [-127.4, 298.9],
+    [-124, 322.2],
+  ]) {
+    assert.equal(land.surfaceAt(x, z), 'soil');
+    assert.ok(ground.cover.at(x, z, [])[2] > 0.7);
   }
 });

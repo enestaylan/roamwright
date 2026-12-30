@@ -160,7 +160,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
       const [wide, deep, high] = solid;
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
-  solids.push(...guardRail(faces, { line: readMapLine(GUARD_RAIL), side: -1, heightAt: groundAt }).solids);
+  solids.push(...guardRail(faces, { ...GUARD_RAIL, heightAt: groundAt }).solids);
   for (const boom of BOOMS) buildFitting(faces, { ...boom, kind: 'boom', y: groundAt(boom.x, boom.z), pick: pickOf() });
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
   const dorms = buildDormThings(faces, groundAt);
