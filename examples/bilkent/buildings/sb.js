@@ -11,12 +11,14 @@
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { spacedCurve } from 'roamwright/math/plane/curve.js';
+import { FACULTY_WALL } from '../data/houses.js';
 import { board, dressedAs, hose, picture, pots, seats } from '../dress.js';
 import { USES } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { SCIENCE } from '../notices.js';
+import { PANELS } from '../square.js';
 
-const RENDER = 0xe3e3df,
+const RENDER = FACULTY_WALL.SB,
   TRAVERTINE = 0xcdbfa4,
   DARK = 0x232527,
   GRANITE = 0x4a4c4f,
@@ -207,14 +209,15 @@ export const around = {
     { from: [4.95, 2.7], to: [1.6, 2.7], y0: -1.8, y1: 0, width: 6.4, steps: 11, surface: 'stone', colour: TRAVERTINE, cheeks: { width: 0.5, rise: 0.3, surface: 'stone', colour: TRAVERTINE } }, // prettier-ignore
   ],
   // one level under the canopy and before the steps
-  aprons: [{ outline: [[0.1, -5.2], [0.1, -1], [5, -1], [5, 6.2], [7.6, 6.2], [11, 2.4], [13.6, -2], [13.8, -8.4], [8, -6.6]], y: -1.8 }], // prettier-ignore
+  aprons: [{ outline: [[0.1, -5.2], [0.1, -1], [5, -1], [5, 6.2], [7.6, 6.2], [11, 2.4], [13.6, -2], [13.8, -8.4], [8, -6.6]], y: -1.8, ...PANELS }], // prettier-ignore
   // the canopy that flies in a curve towards the square, as a bridge would, on double square columns
   colonnades: [
     {
       line: spacedCurve([[0, -2.5], [4.6, -2.7], [9.2, -4.2], [13, -7.4]], 0.7), // prettier-ignore
       ...{ foot: -1.8, high: 7.76, every: 4.6, pair: 0.9, beam: { high: 0.8, deep: 3.4 } },
       column: { kind: 'square', broad: 0.6 },
-      ...{ surface: 'stone', colour: TRAVERTINE },
+      ...{ surface: 'concrete', colour: RENDER },
+      dado: { high: 7.6, surface: 'stone', colour: TRAVERTINE },
     },
   ],
   services: { pipes: 13, boxes: 0.08, units: 4, hoods: 7, colour: RENDER, seed: 5 },

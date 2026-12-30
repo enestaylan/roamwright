@@ -12,14 +12,16 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { lounge, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { FACULTY_WALL } from '../data/houses.js';
 import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { entrances } from '../faculty-entrances.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { TRADE } from '../notices.js';
 
-const ROUGHCAST = 0xaea9aa,
-  PALE = 0xd0d4d6,
+const ROUGHCAST = FACULTY_WALL.A,
+  PALE = 0xe2e4e6,
+  COURT = 0x77715c,
   TRAVERTINE = 0xcdbfa4,
   TILES = 0xb0573a,
   BLUE = 0x8fb6c9,
@@ -415,6 +417,8 @@ export default {
   fronts: [
     { near: [0.5, -43], windows: null }, // against T
     { near: [3, -48.6], windows: null },
+    // The olive frame on the north court ends at the turn towards the avenue.
+    ...[[44, -46.1], [61, -48.6], [67, -46.9]].map(near => ({ near, wall: { colour: COURT } })), // prettier-ignore
     { near: [12, 35.2], storeys: [0], windows: null }, // under the ground
     { near: [0.6, -34.9], storeys: [0], windows: null },
     { near: [34, -22.7], storeys: [0], windows: null },

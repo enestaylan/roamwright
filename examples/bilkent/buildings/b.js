@@ -10,13 +10,14 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, lounge, seatedRound, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { FACULTY_WALL } from '../data/houses.js';
 import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { USES } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { COMPUTING, LAW } from '../notices.js';
 
-const TRAVERTINE = 0xcfc4ac,
-  RENDER = 0xb9b1a0,
+const TRAVERTINE = 0xe2d9cf,
+  RENDER = FACULTY_WALL.B,
   OAK = 0x9a6b3c,
   CREAM = 0xe6dfcd,
   GREY = 0xa9a79f,
@@ -172,7 +173,7 @@ const TERRACE = -3.4,
     outline: [UPPER[9], ...GARDEN_FACE, UPPER[10]],
     serves: 'café',
     floor: { surface: 'tile', colour: 0xcab89f, wear: 0.42 },
-    wall: { surface: 'stone', colour: TRAVERTINE, dado: { high: 0.78, surface: 'wood', colour: 0x956441 } },
+    wall: { surface: 'stone', colour: 0xcfc4ac, dado: { high: 0.78, surface: 'wood', colour: 0x956441 } },
     lamps: { every: 2.5, power: 0.78, colour: 0xffe3ba },
     dressing: null,
     doors: [
@@ -252,7 +253,7 @@ const BOOK_CORNER = [-1.5, -30.425],
   };
 
 const BAYS = [[9.5, -16.5], [7.4, -22.2], BACK, [-2.3, -30.8], [-7.2, -32.6]], // prettier-ignore
-  OLIVE = { surface: 'render', colour: 0x999481, wear: 0.24 },
+  OLIVE = { surface: 'render', colour: 0x787362, wear: 0.24 },
   RIBBON = { band: true, every: 1.18, group: 1, sill: 0.8, head: 2.97, panes: [1, 1], frame: DARK };
 
 /** The house as `readBuilding` takes it: a cellar and four storeys, whole inside. */

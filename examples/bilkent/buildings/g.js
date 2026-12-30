@@ -9,15 +9,18 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, coffeeHouse, lounge, porterDesk, seatedRound } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { FACULTY_WALL } from '../data/houses.js';
 import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { USES } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { TEACHING } from '../notices.js';
 
-const ROUGHCAST = 0x8d8780,
-  CREAM = 0xd6cfbf,
+const ROUGHCAST = FACULTY_WALL.G,
+  CREAM = 0xada796,
+  AVENUE = 0xb9b9b6,
+  STEPS_EAST = { surface: 'stone', colour: 0xe5ded2 },
   TOWER = 0x5f5a54,
-  DARK = 0x232527,
+  DARK = 0x19202c,
   BOARDS = 0xe9e6dd, // the white boards of the café
   PURPLE = 0x6d3f86,
   ORANGE = 0xd8702a,
@@ -259,11 +262,16 @@ export default {
     // the two dark towers at both sides of the north porch
     { near: [12.3, -32.1], wall: { colour: TOWER }, windows: null },
     { near: [22.8, -32.2], wall: { colour: TOWER }, windows: null },
-    // the front to the avenue: windows in fours between cream panels
+    // On the avenue the band under the windows is the same pale grey as the piers.
     ...[
       [95.3, -15],
       [101.5, 16],
-    ].map(near => ({ near, windows: { band: false, every: 5.4, width: 0.95, group: 4, gap: 0.12, sill: 0.95, head: 2.4, panes: [1, 1] } })),
+    ].map(near => ({
+      near,
+      wall: { colour: AVENUE },
+      windows: { band: false, every: 5.4, width: 0.95, group: 4, gap: 0.12, sill: 0.95, head: 2.4, panes: [1, 1], under: null },
+    })),
+    { near: [98, -5], wall: { colour: AVENUE }, windows: { under: null } },
     // under the ground on the side of the court
     ...[
       [34, -1.7],
@@ -389,7 +397,7 @@ export const around = {
       broad: 0.5,
       soffit: 'coffers',
       lamps: 6,
-      color: CREAM,
+      color: AVENUE,
       places: [[101.2, 3, Math.PI / 2]],
     },
     {
@@ -421,8 +429,7 @@ export const around = {
         [112.4, 2.6],
       ],
       width: 9,
-      surface: 'stone',
-      colour: 0xcdbfa4,
+      ...STEPS_EAST,
     },
     {
       line: [
@@ -452,9 +459,8 @@ export const around = {
       y1: 0,
       width: 9,
       steps: 8,
-      surface: 'stone',
-      colour: 0xcdbfa4,
-      rail: { at: [0.5], colour: 0xb08d4a },
+      ...STEPS_EAST,
+      rail: { at: [0.5], colour: 0x9c9b97 },
     },
     { from: [98.4, -7], to: [97, -7], y0: -0.8, y1: 0, width: 2.6, steps: 5, rail: { at: [1] } },
   ],

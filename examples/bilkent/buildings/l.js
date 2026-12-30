@@ -8,12 +8,13 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, lounge, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { FACULTY_WALL } from '../data/houses.js';
 import { board, dressedAs, picture, pots } from '../dress.js';
 import { CHANGES, DAY, LECTURES, OFFICE } from '../hours.js';
 import { TONGUES } from '../notices.js';
 
-const BEIGE = 0xa8916f,
-  CREAM = 0xdad3be,
+const BEIGE = FACULTY_WALL.L,
+  CREAM = 0xc6c1b5,
   WHITE = 0xecebe6;
 
 // One end of a block: rooms on both sides of its own corridor, which begins at the long one.
@@ -103,13 +104,13 @@ export default {
     door: { color: 0xb08a5c },
   },
   front: {
-    wall: { surface: 'panel', colour: CREAM, wear: 0.35 },
+    wall: { surface: 'panel', colour: BEIGE, wear: 0.35 },
     windows: { every: 3.1, width: 0.85, group: 2, gap: 0.12, sill: 1, head: 2.3, panes: [1, 1], frame: WHITE },
     piers: { every: 3.1, width: 1.05, out: 0.03, surface: 'panel', colour: BEIGE },
-    crown: { kind: 'parapet', high: 0.45, surface: 'panel', colour: BEIGE },
+    crown: { kind: 'parapet', high: 0.45, surface: 'panel', colour: CREAM },
   },
   // the ends of the blocks: blind and brown
-  fronts: [[-15, 18.5], [-8, 22.4], [9, 17.8], [16.5, 21.1], [32, 17.1], [40, 20.4]].map(near => ({ near, wall: { colour: BEIGE }, windows: null, piers: null })), // prettier-ignore
+  fronts: [[-15, 18.5], [-8, 22.4], [9, 17.8], [16.5, 21.1], [32, 17.1], [40, 20.4]].map(near => ({ near, windows: null, piers: null })), // prettier-ignore
   storeys: [
     {
       height: 3.75,

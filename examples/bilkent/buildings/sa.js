@@ -8,16 +8,18 @@
  *
  * @module
  */
+import { FACULTY_WALL } from '../data/houses.js';
 import { board, dressedAs, hose, seats } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { SCIENCE } from '../notices.js';
+import { PANELS } from '../square.js';
 
 const WHITE = 0xcbc8bf,
-  RENDER = 0xe6e7e6,
+  RENDER = FACULTY_WALL.SA,
   FLOORS = 0x8f8880, // the brown-grey storeys of its rear
   GRANITE = 0x4a4c4f,
-  TRAVERTINE = 0xcdbfa4,
+  TRAVERTINE = 0xbdb7aa,
   OAK = 0xa9753f,
   TURN = Math.PI / 4; // the hall lies across the corner of the house
 
@@ -442,7 +444,7 @@ export const around = {
   ],
   aprons: [
     // the paving of its forecourt, from wing to wing, and the landing under the upper crossing, north of the facing stairs
-    { outline: [...FRONT, [-4, -31], [31, 4]], y: 0, surface: 'flags', colour: 0xb4ab98, wear: 0.2 },
+    { outline: [...FRONT, [-4, -31], [31, 4]], y: 0, ...PANELS },
     {
       outline: [
         [-28.9, -9.2],

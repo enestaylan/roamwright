@@ -10,12 +10,13 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, seatedRound, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { FACULTY_WALL } from '../data/houses.js';
 import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { HEALTH, SCIENCE } from '../notices.js';
 
-const CONCRETE = 0xc9c6bd,
+const CONCRETE = FACULTY_WALL.T,
   GREEN = 0x1f6a5e,
   DARK = 0x2a2c2e,
   MARBLE = 0xa29b8d,
