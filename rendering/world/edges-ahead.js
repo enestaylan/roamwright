@@ -3,7 +3,7 @@
  * its stones laid: tens of milliseconds, which no frame has. Here they are laid one stretch after another in what a frame has to spare, the nearest first, round the visitor and where they go.
  *
  * ```js
- * const edges = createEdgesAhead(country); // of `layCountry`, or of `layGround`
+ * const edges = createEdgesAhead({ edgesAhead: (x, z) => false }); // as `layCountry` and `layGround` have it: whether there was anything to lay
  * edges.follow(1 / 60, camera.position); // once a frame
  * ```
  *

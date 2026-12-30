@@ -10,7 +10,6 @@
  * faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
  * faces.panel(0, 0, length, 3); // three metres high
  * faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pine wood's floor
- * const tile = faces.indexed(); // for cityMesh, sharing equal corners before sending to the page
  * ```
  *
  * @level matter
@@ -19,7 +18,6 @@
  */
 
 import { roomier } from '../../math/numbers/array-room.js';
-import { indexQuadParts } from '../meshes/quad-parts.js';
 import { boxOf, sphereOf } from '../meshes/geometry-view.js';
 import { sidesFor } from '../meshes/round-sides.js';
 import { wornSides } from '../meshes/worn-sides.js';
@@ -613,18 +611,6 @@ export class CityFaces {
   ground(corners, along, sky = 1) {
     const start = this.claim();
     corners.forEach((point, i) => this.corner(start + i, point, [0, 1, 0], along[i], [this.drip, sky]));
-  }
-
-  /**
-   * For a mesh of its own, such as a tile of paving. Share corners here so the worker sends only what the card draws.
-   * @returns {object} Shared attributes and triangle index for `cityMesh`, with the same bounds as `parts()`.
-   */
-  indexed() {
-    const attributes = {};
-    for (const [name, size] of Object.entries(PER_FACE)) attributes[name] = this[name].subarray(0, this.faces * size);
-    const packed = indexQuadParts(attributes),
-      box = boxOf(packed.position);
-    return { ...packed, box, sphere: sphereOf(packed.position, box) };
   }
 
   /**

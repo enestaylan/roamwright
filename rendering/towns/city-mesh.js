@@ -42,15 +42,14 @@ export function cityGeometry({ position, normal, paint, along, kind, sphere, box
  * Makes a mesh of its own of some faces, for what moves or stands outside a quarter's batches. It throws a shadow and takes one. The page lets go of
  * its arrays once the card has them.
  *
- * @param {import('../../geometry/builder/city-surface.js').CityFaces | object} faces The faces, or what `parts()` or `indexed()` made of them, as the makers of landmarks give it.
+ * @param {import('../../geometry/builder/city-surface.js').CityFaces | object} faces The faces, or what `parts()` made of them, as the makers of landmarks give it, or `sharedCorners` of that.
  * @param {THREE.Material} material One of the town's own (`createCityMaterial`).
  * @returns {THREE.Mesh} The mesh.
  */
 export function cityMesh(faces, material) {
   const parts = typeof faces.parts === 'function' ? faces.parts() : faces,
-    index = parts.index ?? new (parts.faces > SHORT ? Uint32Array : Uint16Array)(parts.faces * 6),
+    index = parts.index ?? fillQuadIndices(new (parts.faces > SHORT ? Uint32Array : Uint16Array)(parts.faces * 6), 0, parts.faces),
     geometry = cityGeometry(parts);
-  if (!parts.index) fillQuadIndices(index, 0, parts.faces);
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
   const mesh = new THREE.Mesh(cardOnly(geometry), material);
   mesh.castShadow = mesh.receiveShadow = true;

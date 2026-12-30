@@ -28,12 +28,14 @@ import { paint } from '../builder/stuff.js';
 import { STANDS, beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
 import { CROOKED, groundPieces, joinPieces } from './ground-pieces.js';
 import { createFiledParts, inConvex } from './filed-parts.js';
+import { createFiledStones } from './filed-stones.js';
 import { segmentDistance } from './path-field.js';
 import { groundSides } from './ground-sides.js';
 import { layLandingRails } from './landing-rails.js';
 import { layFlight } from './outdoor-flight.js';
 import { layRamp } from './outdoor-ramp.js';
 
+const STONES_KEPT = 4096; // of the edges asked about last: a long pavement lies in many tiles, and each that is built asks for its stones again
 const LONG = 24, // metres that one part of an edge goes on at the most
   MOST = 40, // and pieces of its line in it
   BESIDE = 0.01, // metres off a line at which what stands beside it is asked for
@@ -132,8 +134,9 @@ export function layGround({
   const side = Math.round(tile / cell) * cell;
   const ordered = () => filed++,
     pieces = createFiledParts(ordered, side), // what lies where
-    rims = createFiledParts(ordered, side), // what stands on it
-    beds = createFiledParts(ordered, side), // and where a rim lies in it, and no ground under that
+    walls = createFiledParts(ordered, side), // what stands on it: the walls of flights,
+    rims = createFiledStones(ordered, side), //   and rims of stone
+    beds = createFiledStones(ordered, side), // and where a rim lies in it, and no ground under that
     lines = new Map(); // of each area: the lines of its edge
   const tileX = x => Math.floor((x - rect.x0) / side),
     tileZ = z => Math.floor((z - rect.z0) / side);
@@ -191,11 +194,21 @@ export function layGround({
       }
       return area.crown ? floor + crownHeight(area.crown, x, z) : floor;
     },
+    // how high the rim is that stands at a place; NaN where none does
     rimAt = (x, z) => {
-      layEdges(tileX(x), tileZ(z));
-      return rims.at(x, z);
+      const wall = walls.at(x, z);
+      return wall && wall.order > rims.orderAt(x, z) ? wall.topAt(x, z) : rims.topAt(x, z);
     },
-    heightAt = (x, z) => (rimAt(x, z) ?? beds.at(x, z))?.topAt(x, z) ?? heightOf(areaAt(x, z), x, z);
+    heightAt = (x, z) => {
+      layEdges(tileX(x), tileZ(z));
+      let top = rimAt(x, z);
+      if (Number.isNaN(top)) top = beds.topAt(x, z);
+      return Number.isNaN(top) ? heightOf(areaAt(x, z), x, z) : top;
+    },
+    isOnStone = (x, z) => {
+      layEdges(tileX(x), tileZ(z));
+      return !Number.isNaN(rimAt(x, z)) || beds.orderAt(x, z) >= 0;
+    };
 
   // ── What is laid ──
   const sheets = new Map(), // what kerbs go round, by their group
@@ -251,7 +264,7 @@ export function layGround({
   for (const flight of stairs) {
     pieces.file(flight.outline, { area: flight });
     for (const { outline, topAt } of flight.walls)
-      rims.file(outline, { topAt: (x, z) => Math.max(topAt(x, z), heightOf(areaAt(x, z), x, z)) });
+      walls.file(outline, { topAt: (x, z) => Math.max(topAt(x, z), heightOf(areaAt(x, z), x, z)) });
   }
   for (const { points, y, open = false, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of holes)
     for (const part of convexParts(points)) pieces.file(part, { area: { y, surface, colour, wear, isHole: true, isBare: open } });
@@ -297,7 +310,9 @@ export function layGround({
   const parts = new Map(), // by the tiles they lie in, so that who builds one tile lays little of another
     seen = new Set(), // those squares whose edges are laid
     partsOf = new Map();
-  let told = 0;
+  const kept = new Set(); // those whose stones are kept, the longest unasked first
+  let told = 0,
+    keptStones = 0;
   for (const area of edged) {
     const own = [];
     partsOf.set(area, own);
@@ -330,10 +345,14 @@ export function layGround({
   }
   const heldSide = area => (area.isKerb ? (held.get(area.group) ?? areas.find(({ group }) => group === area.group)) : area);
   function beamsOf(part) {
-    if (part.beams) return part.beams;
+    if (part.beams) {
+      kept.delete(part);
+      kept.add(part);
+      return part.beams;
+    }
     const { area, edge, line, closed, first, end } = part,
       { width = 0.15, rise = 0, y } = edge ?? { width: 0 };
-    return (part.beams = beamsAlong({
+    part.beams = beamsAlong({
       ...{ line, closed, width, first, end },
       beyond(x, z, inX, inZ) {
         if (area.isKerb && !isHere(x, z)) return null;
@@ -357,7 +376,16 @@ export function layGround({
         return [Math.min(inner, outer), y ?? Math.max(inner, outer, behind) + rise + over];
       },
       bends: crossings,
-    }));
+    });
+    kept.add(part);
+    keptStones += part.beams.length;
+    for (const old of kept) {
+      if (keptStones <= STONES_KEPT || old === part) break;
+      kept.delete(old);
+      keptStones -= old.beams.length;
+      old.beams = null;
+    }
+    return part.beams;
   }
   function layEdges(i, j) {
     const key = keyOf(i, j);
@@ -380,12 +408,8 @@ export function layGround({
     if (!edge) return;
     const stands = edge.y !== undefined || edge.rise > STANDS;
     for (const beam of beams) {
-      const { frame, length } = wallFrame(beam.from, beam.to, 0),
-        [y0, y1] = beam.top;
-      (stands ? rims : beds).file(beamOutline(beam), {
-        topAt: (x, z) =>
-          y0 + (y1 - y0) * Math.max(0, Math.min(1, ((x - beam.from[0]) * frame.ax + (z - beam.from[1]) * frame.az) / length)),
-      });
+      const { frame, length } = wallFrame(beam.from, beam.to, 0);
+      (stands ? rims : beds).file({ corners: beamOutline(beam), along: [frame.ax, frame.az], length, top: beam.top });
     }
   }
   const closest = [0, 0],
@@ -414,7 +438,7 @@ export function layGround({
     const endX = tileX(x + spread),
       endZ = tileZ(z + spread);
     for (let i = tileX(x - spread); i <= endX; i++) for (let j = tileZ(z - spread); j <= endZ; j++) layEdges(i, j);
-    return !meetsHardGround(beds, x, z, spread) && !meetsHardGround(rims, x, z, spread);
+    return !meetsHardGround(beds, x, z, spread) && !meetsHardGround(rims, x, z, spread) && !meetsHardGround(walls, x, z, spread);
   }
   // Whether the wall beside a flight of steps, or a rim, stands before a bare step along all of it, at least as high: its face is then the one that is seen, and the
   // step's would lie in the same plane.
@@ -423,7 +447,7 @@ export function layGround({
     return [0.05, 0.5, 0.95].every(share =>
       [-BESIDE, BESIDE].some(out => {
         const [x, z] = [from[0] + ax * length * share + az * out, from[1] + az * length * share - ax * out];
-        return rims.at(x, z)?.topAt(x, z) > high - STANDS;
+        return rimAt(x, z) > high - STANDS;
       }),
     );
   }
@@ -538,7 +562,7 @@ export function layGround({
     areaAt,
     growsAt,
     edgesAhead,
-    laidAt: (x, z) => (rimAt(x, z) || beds.at(x, z) ? null : (areaAt(x, z) ?? base)),
+    laidAt: (x, z) => (isOnStone(x, z) ? null : (areaAt(x, z) ?? base)),
     surfaceAt: (x, z) => areaAt(x, z)?.surface ?? base.surface,
     flights: stairs,
     solids: built.filter(flight => isBuiltIn(rect, flight)).flatMap(({ solids }) => solids),

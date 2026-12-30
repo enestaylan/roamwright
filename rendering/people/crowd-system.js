@@ -265,6 +265,7 @@ export function createCrowdSystem({
     heads?.dispose();
     things.dispose();
     batches.dropCrowdBatches();
+    batches.letGoLooks?.();
   }
 
   return {
