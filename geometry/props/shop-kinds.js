@@ -7,6 +7,7 @@
 import { uprightShelving } from './desk-parts.js';
 import { vitrine } from './exhibit-parts.js';
 import { displayShelves, shelfGoods } from './goods-shelves.js';
+import { necklaceDisplay } from './necklace-display.js';
 import { till } from './meeting-parts.js';
 import { counterCase } from './serving-parts.js';
 import { coffeeMachine, footTable, menuBoard, queueRail, sortingBins, tubChair } from './shop-parts.js';
@@ -76,6 +77,16 @@ export const SHOP = {
     ],
     usual: { wide: 1.6, deep: 0.65, high: 0.95 },
     recipe: { case: { part: counterCase }, till: { part: till, on: 'case.top', wide: 0.4, deep: 0.42, high: 0.44 } },
+  },
+  jewelCounter: {
+    title: 'Necklaces under glass',
+    usual: { wide: 1.6, deep: 0.62, high: 0.88, of: 'wood', color: 0xeee7da, panel: 0x392328, top: 0x332026 },
+    takesRoom: ({ wide = 1.6, deep = 0.62, high = 0.88 }) => ({ wide: wide + 0.04, deep: deep + 0.04, high: high + 0.48 }),
+    recipe: {
+      case: { part: counterCase, over: 0.02 },
+      glass: { part: vitrine, on: 'case.top', high: 0.48, wide: null, deep: null },
+      display: { part: necklaceDisplay, on: 'glass.inside', high: null, wide: null, deep: null },
+    },
   },
   cakeCounter: {
     title: 'Counter with cakes under glass',

@@ -32,7 +32,7 @@ export const CASED = { color: [STEEL], top: [null], of: ['polished'], topOf: [nu
 
 /**
  * The case of a counter: a kick set back at its foot, a closed front in panels, a top that stands out over it, shelves open to whoever works
- * behind. With `opened` its top has a long opening for pans or ice. Joints: `top`, `front` (the foot of its front), `back`, `opening` (the
+ * behind. With `panel` a contrasting centre on each door. With `opened` its top has a long opening for pans or ice. Joints: `top`, `front` (the foot of its front), `back`, `opening` (the
  * opening's middle, level with the top), `shelves`.
  */
 export const counterCase = definePart(
@@ -44,6 +44,7 @@ export const counterCase = definePart(
     kick: [0.12, 0, 0.6, 'm'],
     slab: [0.04, 0.004, 0.3, 'm'], // how thick its top is
     over: [0.02, 0, 0.5, 'm'], // how far that stands out
+    panel: [null], // colour of the raised centres, null for plain fronts
     every: [0.8, 0.1, 6, 'm'], // from one joint of its front to the next, at most
     opened: [0, 0, 0.95], // the share of its depth that is open for pans; 0 for none
     shelves: [1, 0, 6],
@@ -61,9 +62,14 @@ export const counterCase = definePart(
       hole = opened && { x: x - 0.06, z: (deep * opened) / 2 };
     within(into, own.of, own, builder => {
       const { casing, plate } = metalBench(builder, own, color);
+      const centres = own.panel === null ? null : metalBench(builder, own, own.panel);
       if (kick) casing([-x + 0.03, 0, -z + 0.06], [x - 0.03, kick, z - 0.07], { tone: 0.4, against: OVER });
       for (let i = 0; i < panels; i++) {
         const from = -x + i * each;
+        if (centres) {
+          const edge = Math.min(0.12, each * 0.14, (body - kick) * 0.2);
+          centres.casing([from + edge, kick + edge, z], [from + each - edge, body - edge, z + 0.012]);
+        }
         casing([from + gap / 2, kick, z - sheet], [from + each - gap / 2, body, z], { against: OVER });
       }
       for (const s of [-1, 1])

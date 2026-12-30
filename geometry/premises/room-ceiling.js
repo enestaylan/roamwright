@@ -21,10 +21,8 @@
  */
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { polygonArea } from '../../math/plane/polygon.js';
-import { columnsOf, floorOf } from './building-solids.js';
-import { roundHallLantern } from './hall-lantern.js';
+import { ceilingOver, columnsOf } from './building-solids.js';
 import { innerWalls } from './inner-walls.js';
-import { roundRoofLights } from './roof-lights.js';
 
 const LAMP = [1.26, 0.36], // metres across the casing of a flat lamp
   farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
@@ -66,10 +64,7 @@ export function insideWalls(lines, room) {
  */
 export function ceilingParts(building, room, within) {
   if (room.isOpenAbove) return [];
-  const above = building.rooms.filter(each => each.under === room),
-    holes = [...room.wells.flatMap(({ pieces }) => pieces), ...above.flatMap(({ parts }) => parts)];
-  const floor = floorOf(room, within ?? insideWalls(innerWalls(building, room), room).within, holes);
-  return roundHallLantern(roundRoofLights(floor, room.rooflights), room.lantern);
+  return ceilingOver(building, room, within ?? insideWalls(innerWalls(building, room), room).within);
 }
 
 /**

@@ -38,3 +38,14 @@ test('a table a plan has stands with its chairs drawn up to it, each looking at 
     assert.ok(Math.hypot(cup.places[0][0] - 2, cup.places[0][1] - 1) < 0.35);
   }
 });
+
+test('round tables follow the chair circle and meet what stands on them', () => {
+  const [table, , cup] = cafeTables({ places: [[1, 2]], wide: 0.8, high: 0.7, y: 0.2, bears: [['teaGlass', 1]] });
+  assert.equal(table.deep, table.wide);
+  assert.equal(table.high, 0.7);
+  assert.equal(cup.y, table.y + table.high);
+  const one = options => tableWithChairs([1, 2], { wide: 0.95, ...options })[0];
+  assert.equal(one().deep, 0.95);
+  assert.equal(one({ deep: 0.75, table: { thing: 'table' } }).deep, 0.75);
+  assert.ok(!('deep' in one({ table: { thing: 'footTable' } })));
+});
