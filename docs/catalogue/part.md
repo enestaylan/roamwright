@@ -1742,6 +1742,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createQualityFit` of `runtime/device/quality-fit.js`: [its smallest example](runtime-device.md#a-picture-that-keeps-its-frame-rate-on-every-device).
 
+## A picture, a board or an extinguisher on the wall of a room with slanting walls or a corner in it, and not in the air before it
+
+`wallsBehind` of `geometry/premises/walls-behind.js`: [its smallest example](geometry-premises.md#a-picture-a-board-or-an-extinguisher-on-the-wall-of-a-room-with-slanting-walls-or-a-corner-in-it-and-not-in-the-air-before-it).
+
 ## A pilaster, a cornice or a beam seated in a cliff's face
 
 `wallSeat` of `geometry/land/wall-seat.js`: [its smallest example](geometry-land-s-z.md#a-pilaster-a-cornice-or-a-beam-seated-in-a-cliffs-face).
