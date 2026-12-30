@@ -79,7 +79,8 @@ test('how high a lot is, is told in it and as far beside it as is asked', () => 
 test('a walk past a lot at another height leaves its kerb even, where the lot keeps a level margin', () => {
   const [lot] = levelLots({ lots: [LOT], heightAt: () => 3 }),
     walk = { line: [[30, 5.5, -30], [30, 5.5, -1]], width: 3, blend: 5 }, // prettier-ignore
-    laid = grades => heldHeights(workedHeights({ heightAt: () => 3, grades, cell: 2 }), 2),
+    // (the kerb lies between two rows of the points: on one of them it would be the lot's own height in any case)
+    laid = grades => heldHeights(workedHeights({ heightAt: () => 3, grades, cell: 2 }), 2, [0, 1]),
     offKerb = heightAt => Math.max(...Array.from({ length: 50 }, (_, i) => Math.abs(heightAt(5 + i, 0) - 3)));
   assert.ok(offKerb(laid([lot, walk])) > 0.3, 'without one the walk lifts it');
   const kept = laid([walk, { ...lot, flat: 2 * Math.SQRT2 }]);
