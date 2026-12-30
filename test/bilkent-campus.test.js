@@ -178,8 +178,12 @@ test('the steps rise between two grass fans with pale ribs, curved kerbs and a l
   }
   for (const {
     at: [a, , b],
-  } of FLOODS)
-    assert.ok(Math.abs(campus.heightAt(a, b) - y) < 0.08);
+  } of FLOODS) {
+    const foot = campus.heightAt(a, b);
+    assert.ok(Math.abs(foot - y) < 0.08);
+    // The turned base plate reaches 16 cm either side. Its inner end must clear the landing.
+    for (const d of [-0.16, 0.16]) assert.ok(Math.abs(campus.heightAt(a + d, b) - foot) < 0.005);
+  }
   assert.equal(campus.surfaceAt(x, 31), 'tile');
 });
 
