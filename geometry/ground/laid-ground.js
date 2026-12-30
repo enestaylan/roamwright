@@ -22,7 +22,7 @@
  * @module
  */
 import { insidePolygon } from '../../math/plane/polygon.js';
-import { cleanOutline, convexParts, cutBy, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
+import { cleanOutline, convexParts, cutBy, squaresUnder, squaresWithin, wayGround } from '../../math/plane/polygon-cut.js';
 import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { paint } from '../builder/stuff.js';
 import { beamOutline, beamsAlong, buildBeam, buildStep } from './area-edges.js';
@@ -34,7 +34,8 @@ const LONG = 24, // metres that one part of an edge goes on at the most
   MOST = 40, // and pieces of its line in it
   FILED = 8, // metres, of the squares the areas are filed in
   STANDS = 0.02, // metres under which a rim is walked over, and a step between two areas left open
-  BESIDE = 0.01; // metres off a pit at which the ground beside it is asked for
+  BESIDE = 0.01, // metres off a pit at which the ground beside it is asked for
+  KERB_OVER = 0.005; // metres a kerb stands over what it holds: the edging of a pavement drawn a finger's breadth off its line would else lie in its top
 
 /** What an area may say of itself. */
 export const GROUND_FIELDS = Object.freeze({
@@ -129,15 +130,13 @@ export function layGround({
     tileX = x => Math.floor((x - rect.x0) / side),
     tileZ = z => Math.floor((z - rect.z0) / side);
   function file(into, part, row) {
-    const box = boxOf(part),
-      piece = { ...row, part, box, order: filed++ };
-    for (let i = Math.floor(box.x0 / FILED); i <= Math.floor(box.x1 / FILED); i++)
-      for (let j = Math.floor(box.z0 / FILED); j <= Math.floor(box.z1 / FILED); j++) {
-        const key = keyOf(i, j),
-          list = into.get(key);
-        if (list) list.push(piece);
-        else into.set(key, [piece]);
-      }
+    const piece = { ...row, part, box: boxOf(part), order: filed++ };
+    squaresUnder(part, FILED, (i, j) => {
+      const key = keyOf(i, j),
+        list = into.get(key);
+      if (list) list.push(piece);
+      else into.set(key, [piece]);
+    });
   }
   function at(from, x, z, isMeant = null) {
     const list = from.get(keyOf(Math.floor(x / FILED), Math.floor(z / FILED)));
@@ -342,7 +341,7 @@ export function layGround({
           outer = heightOf(there === base ? null : there, x, z),
           // a kerb on a bank stands no lower than what it holds
           behind = area.isKerb ? heightOf(own, inX, inZ) : inner;
-        return [Math.min(inner, outer), y ?? Math.max(inner, outer, behind) + rise];
+        return [Math.min(inner, outer), y ?? Math.max(inner, outer, behind) + rise + (area.isKerb ? KERB_OVER : 0)];
       },
       bends: crossings,
     }));
@@ -368,6 +367,17 @@ export function layGround({
       });
     }
   }
+  // Whether the wall beside a flight of steps, or a rim, stands before a bare step along all of it, at least as high: its face is then the one that is seen, and the
+  // step's would lie in the same plane.
+  function isBehindWall({ from, to, length }, high) {
+    const [ax, az] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+    return [0.05, 0.5, 0.95].every(share =>
+      [-BESIDE, BESIDE].some(out => {
+        const [x, z] = [from[0] + ax * length * share + az * out, from[1] + az * length * share - ax * out];
+        return at(rims, x, z)?.topAt(x, z) > high - STANDS;
+      }),
+    );
+  }
   function buildEdges(faces, box) {
     const own = new Set();
     for (let i = tileX(box.x0); i <= tileX(box.x1 - 1e-6); i++)
@@ -390,7 +400,7 @@ export function layGround({
         }
         const inner = heightOf(area, x, z),
           outer = heightOf(beam.there === base ? null : beam.there, x, z);
-        if (Math.abs(inner - outer) < STANDS) continue;
+        if (Math.abs(inner - outer) < STANDS || isBehindWall(beam, Math.max(inner, outer))) continue;
         const higher = inner > outer ? area : beam.there;
         faces.use(SURFACE[higher.surface], paint(faces, higher.colour), higher.wear ?? 0.4, higher.seed ?? 0);
         buildStep(faces, beam, inner < outer);

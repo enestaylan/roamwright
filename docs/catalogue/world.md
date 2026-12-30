@@ -374,6 +374,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createWorldAddresses` of `rendering/world/world-addresses.js`: [its smallest example](rendering-world.md#the-address-of-every-place-of-a-world-and-the-way-to-a-place-from-wherever-it-was-asked-for).
 
+## The browser's Back closing a panel instead of leaving the world
+
+`createPanelHistory` of `runtime/pages/panel-history.js`: [its smallest example](runtime-pages.md#the-browsers-back-closing-a-panel-instead-of-leaving-the-world).
+
 ## The edges of shadows not to crawl while I walk or the sun turns
 
 `createShadowSnap` of `rendering/shadows/shadow-alignment.js`: [its smallest example](rendering-shadows.md#the-edges-of-shadows-not-to-crawl-while-i-walk-or-the-sun-turns).

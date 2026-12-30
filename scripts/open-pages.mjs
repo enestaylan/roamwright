@@ -1,10 +1,12 @@
 // Opens every small world as it is published: staged as the public site is (`stage-pages.mjs`), served from a folder and opened in Chrome.
 // The browser tests open the pages as they stand in the source, where nothing is bundled and nothing stands in for a module: what only
 // the published pages do wrong shows here alone. A world passes that stands, with no error and nothing asked for that is not there.
-//   node scripts/open-pages.mjs [world...] [--times=3]
+//   node scripts/open-pages.mjs [world...] [--times=3] [--keep]
+// It fails too when a world holds more than its mark in `opening-held.json` once it stands: the megabytes of its script and arrays, and its workers.
+// `--keep` writes the marks anew: for a world that is new or was meant to grow, and to say so.
 // `--times` opens them one after another, so many times each, and says what each world's time went to until its first picture stood: how fast a page
 // is, is asked of a Mac with nothing else to do.
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -21,7 +23,11 @@ const TYPES = {
   },
   STANDS_WITHIN = 300000, // milliseconds: a world that is at fault says so at once, a slow one only shares a busy Mac
   AT_ONCE = 3, // each has workers for every core: more together only wait for each other
-  AFTER = 2000; // and as long again for what a world only asks for once it stands
+  AFTER = 2000, // and as long again for what a world only asks for once it stands
+  GOES_WITHIN = 10000, // milliseconds in which a title goes once all of the world stands
+  RESTS_WITHIN = 90000, // milliseconds in which it has let go of what it was raised from, on a busy Mac too
+  RESTS = 3, // looks in a row that must find nothing more let go
+  OVER = { share: 1.12, more: 4 }; // how far over its mark a world may be: chance crowds, and what the collector leaves
 
 /** Serves a folder as the public host does: a folder's address gives its page, and what is not there is a 404. */
 function serve(folder) {
@@ -32,6 +38,24 @@ function serve(folder) {
     answer.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
   });
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(server)));
+}
+
+/** What a page holds once it has let go of what it was raised from: megabytes of its script and arrays, and how many workers it keeps. */
+async function heldBy(page) {
+  const session = await page.context().newCDPSession(page),
+    began = Date.now();
+  await page.evaluate(() => Promise.resolve(window.world.land?.farther).then(() => {})); // the far country comes after the title, by all the workers
+  let megabytes = Infinity,
+    rests = 0; // looks in a row at which it let go of nothing
+  for (;;) {
+    await session.send('HeapProfiler.collectGarbage');
+    const { usedSize, backingStorageSize = 0 } = await session.send('Runtime.getHeapUsage'),
+      now = (usedSize + backingStorageSize) / 1e6;
+    rests = megabytes - now < 1 ? rests + 1 : 0;
+    megabytes = Math.min(now, megabytes);
+    if (rests >= RESTS || Date.now() - began > RESTS_WITHIN) return { megabytes: Math.round(megabytes), workers: page.workers().length };
+    await page.waitForTimeout(AFTER);
+  }
 }
 
 /** Opens one world and says what was wrong with it, nothing when the list is empty, and what its time went to until it stood, in milliseconds. */
@@ -53,14 +77,33 @@ async function openWorld(browser, address) {
   await Promise.race([stands, stopped]);
   const took = await page.evaluate(() => ({ stands: Math.round(performance.now()), ...window.world?.took })).catch(() => null);
   await page.waitForTimeout(AFTER);
+  // the title goes once those near stand: one that stays on while everybody does waits for what was never told
+  const goes = await page
+    .waitForFunction(
+      within => {
+        if (window.world.took.settling !== undefined) return 'gone';
+        const stands = document.querySelector('canvas[data-settled="true"]'); // (for a moment too before the next part has told of itself)
+        window.standsSince = stands ? (window.standsSince ?? performance.now()) : undefined;
+        return performance.now() - window.standsSince > within && 'stays';
+      },
+      GOES_WITHIN,
+      { timeout: STANDS_WITHIN, polling: 200 },
+    )
+    .then(told => told.jsonValue())
+    .catch(() => 'stays');
+  if (goes === 'stays') faults.add(`its title stays though all of it stands (${GOES_WITHIN / 1000} s)`);
+  const held = faults.size ? null : await heldBy(page);
   await page.close();
-  return { faults: [...faults], took };
+  return { faults: [...faults], took, held };
 }
 
 const root = path.resolve(import.meta.dirname, '..'),
   site = mkdtempSync(path.join(tmpdir(), 'open-pages-')),
   words = process.argv.slice(2),
   asked = words.filter(word => !word.startsWith('--')),
+  isKeeping = words.includes('--keep'),
+  marksFile = path.join(root, 'scripts/opening-held.json'),
+  marks = JSON.parse(readFileSync(marksFile, 'utf8')),
   times = Number(words.find(word => word.startsWith('--times='))?.split('=')[1] ?? 0),
   worlds = asked.length
     ? asked
@@ -71,9 +114,17 @@ try {
   server = await serve(site);
   browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
   const open = async world => {
-    const { faults, took } = await openWorld(browser, `http://127.0.0.1:${server.address().port}/examples/${world}/`);
+    const { faults, took, held } = await openWorld(browser, `http://127.0.0.1:${server.address().port}/examples/${world}/`);
+    const mark = marks[world];
+    if (held && isKeeping) marks[world] = held;
+    else if (held && mark && held.megabytes > mark.megabytes * OVER.share + OVER.more)
+      faults.push(`holds ${held.megabytes} MB once it stands, over its mark of ${mark.megabytes}`);
+    else if (held && mark && held.workers > mark.workers)
+      faults.push(`keeps ${held.workers} workers once it stands, over its mark of ${mark.workers}`);
     if (faults.length) process.exitCode = 1;
-    console.log(`open-pages: ${world}: ${faults.join(' | ') || `stands (${(took.stands / 1000).toFixed(1)} s)`}`);
+    console.log(
+      `open-pages: ${world}: ${faults.join(' | ') || `stands (${(took.stands / 1000).toFixed(1)} s), holds ${held.megabytes} MB, ${held.workers} workers`}`,
+    );
     if (times) console.log(JSON.stringify(took));
   };
   if (times) for (let i = 0; i < times * worlds.length; i++) await open(worlds[i % worlds.length]);
@@ -84,6 +135,10 @@ try {
         for (const world of waiting) await open(world);
       }),
     );
+  }
+  if (isKeeping) {
+    const inOrder = Object.entries(marks).sort(([a], [b]) => (a < b ? -1 : 1));
+    writeFileSync(marksFile, `${JSON.stringify(Object.fromEntries(inOrder), null, 2)}\n`);
   }
 } finally {
   await browser?.close();

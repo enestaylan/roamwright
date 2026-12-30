@@ -13,7 +13,10 @@
  */
 
 import * as THREE from 'three';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { fillQuadIndices } from '../../geometry/meshes/quad-parts.js';
+
+const SHORT = 65536; // corners that an index of two bytes can tell apart
 
 /**
  * Makes a geometry of whole faces, four corners to each and without an index, as `createPieceBatch` takes it.
@@ -22,7 +25,7 @@ import { fillQuadIndices } from '../../geometry/meshes/quad-parts.js';
  * @returns {THREE.BufferGeometry} With `position`, `normal`, `aPaint`, `aAlong` and `aKind`, which `createCityMaterial` and
  *   `createCityGlass` read.
  */
-export function cityGeometry({ position, normal, paint, along, kind, sphere }) {
+export function cityGeometry({ position, normal, paint, along, kind, sphere, box }) {
   const geometry = new THREE.BufferGeometry(),
     [x, y, z, radius] = sphere;
   geometry.setAttribute('position', new THREE.BufferAttribute(position, 3));
@@ -31,11 +34,13 @@ export function cityGeometry({ position, normal, paint, along, kind, sphere }) {
   geometry.setAttribute('aAlong', new THREE.BufferAttribute(along, 2));
   geometry.setAttribute('aKind', new THREE.BufferAttribute(kind, 4));
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, y, z), radius);
+  if (box) geometry.boundingBox = new THREE.Box3(new THREE.Vector3(box[0], box[1], box[2]), new THREE.Vector3(box[3], box[4], box[5]));
   return geometry;
 }
 
 /**
- * Makes a mesh of its own of some faces, for what moves or stands outside a quarter's batches. It throws a shadow and takes one.
+ * Makes a mesh of its own of some faces, for what moves or stands outside a quarter's batches. It throws a shadow and takes one. The page lets go of
+ * its arrays once the card has them.
  *
  * @param {import('../../geometry/builder/city-surface.js').CityFaces | object} faces The faces, or what `parts()` made of them, as the makers of landmarks give it.
  * @param {THREE.Material} material One of the town's own (`createCityMaterial`).
@@ -43,11 +48,11 @@ export function cityGeometry({ position, normal, paint, along, kind, sphere }) {
  */
 export function cityMesh(faces, material) {
   const parts = typeof faces.parts === 'function' ? faces.parts() : faces,
-    index = new Uint32Array(parts.faces * 6),
+    index = new (parts.faces * 4 > SHORT ? Uint32Array : Uint16Array)(parts.faces * 6),
     geometry = cityGeometry(parts);
   fillQuadIndices(index, 0, parts.faces);
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
-  const mesh = new THREE.Mesh(geometry, material);
+  const mesh = new THREE.Mesh(cardOnly(geometry), material);
   mesh.castShadow = mesh.receiveShadow = true;
   return mesh;
 }

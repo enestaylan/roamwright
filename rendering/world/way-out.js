@@ -59,7 +59,7 @@ export function createWayOut(houses, { before = BEFORE } = {}) {
     if (!known.has(house))
       known.set(
         house,
-        doorsOut(house.plan, { courts: true })
+        doorsOut(house.plan, { courts: true, building: house.building })
           .map(each => ({ ...each, spot: standsBefore(each, house) }))
           .filter(each => !houseAt(each.spot)),
       ); // one may lead into the house beside it

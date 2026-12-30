@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { doorsOut } from '../geometry/premises/doors-out.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createPlayer } from '../motion/visitor/player.js';
+import { worldJobs } from '../rendering/world/world-jobs.js';
+import { atOnce } from '../runtime/frames/in-steps.js';
 import { standWorldPremises } from '../rendering/world/world-premises.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 
@@ -93,6 +95,70 @@ test('its door opens before the visitor, who walks in', () => {
   premises.dispose();
 });
 
+test('the rooms one flies at are begun from afar, and not those one flies past', () => {
+  const begunBy = way => {
+    const world = worldBy(12, 1),
+      premises = standWorldPremises(world, { plans: [HUT] }),
+      [{ told }] = premises.buildings;
+    world.visitor.going = () => 'fly';
+    let from = Infinity;
+    for (let far = 110; far > 62; far -= 0.5) {
+      world.camera.position.set(...way(far));
+      premises.update(1 / 60);
+      if (told.built && from === Infinity) from = far;
+    }
+    premises.dispose();
+    return from;
+  };
+  const straight = begunBy(far => [4, 3, 6 + far]);
+  assert.ok(straight > 65 && straight < 100, `begun at ${straight} m, thirty a second`);
+  assert.equal(
+    begunBy(far => [70, 3, 6 + far]),
+    Infinity,
+  );
+});
+
+test('a room furnished by a worker stands as the page would have furnished it', async () => {
+  const plan = {
+      ...HUT,
+      outline: [[0, 0], [0, 9], [12, 9], [12, 0]],
+      storeys: [{ height: 3, rooms: { name: 'room', use: 'classroom', doors: [{ at: [6, 9], wide: 1 }] } }],
+    }, // prettier-ignore
+    jobs = worldJobs(),
+    asked = [];
+  async function stood(workers) {
+    const world = { ...worldBy(12, 1), workers },
+      premises = standWorldPremises(world, { plans: [plan] });
+    world.camera.position.set(6, 1.7, 14);
+    premises.update(1 / 60);
+    await premises.buildings[0].settle();
+    const meshes = [];
+    premises.buildings[0].group.traverse(({ geometry, material }) => {
+      if (!geometry?.attributes.aInteriorSky) return;
+      const { attributes, index } = geometry,
+        sums = Object.entries({ ...attributes, index }).map(([name, attribute]) => {
+          const array = attribute.array ?? attribute.data.array;
+          return [name, array.length, array.reduce((sum, value, at) => (sum * 31 + value * ((at % 97) + 1)) % 1e9, 0)];
+        });
+      meshes.push([material.type, ...sums.sort(([a], [b]) => (a < b ? -1 : 1))]);
+    });
+    premises.dispose();
+    return meshes;
+  }
+  const workers = {
+      async run(job, input) {
+        asked.push(job);
+        const answer = await jobs[job](structuredClone(input));
+        return structuredClone(typeof answer.next === 'function' ? atOnce(answer) : answer);
+      },
+    },
+    here = await stood(null);
+  assert.ok(here.length > 2, `${here.length} meshes`);
+  assert.deepEqual(await stood(workers), here);
+  assert.ok(asked.includes('room furniture'));
+  assert.deepEqual(await stood({ run: () => Promise.reject(new Error('gone')) }), here, 'the page does it when no worker can');
+});
+
 test('it is left at a key: the visitor stands before the door they came in by, the house behind them', () => {
   const world = worldBy(12, 1),
     premises = standWorldPremises(world, { plans: [{ ...HUT, at: [10, 20], turn: 0.6 }] }),
@@ -166,6 +232,7 @@ test('a court has its own way in and out, lit from its landing, with the pillar 
   assert.equal(lights.getObjectByName('door lights').geometry.instanceCount, 2);
   assert.equal(lights.children.length, 2);
   assert.ok(lights.children[1].position.z < 0, 'the wider court door has no pillar');
+  assert.equal(premises.doorOf({ x: 5, z: 3 }).court, null, 'a visit by address begins on the street');
   walker.place(5, 6.7, 0);
   premises.update(1 / 60);
   assert.ok(lights.visible);
@@ -201,5 +268,37 @@ test('whoever comes out of a house, by its door or by the key, flies on close ov
   at(4, 3);
   assert.ok(premises.leave());
   assert.equal(going, 'fly');
+  premises.dispose();
+});
+
+test('its panes are clear for whoever is near and painted again when they have gone, though the page lets go of what is drawn', () => {
+  const world = worldBy(12, 1),
+    glazed = { wide: 6, high: 2.8, across: 6, doors: [0.25, 0.75] },
+    doors = [{ at: [4, 6], wide: 1, glazed }],
+    premises = standWorldPremises(world, { plans: [{ ...HUT, storeys: [{ height: 3, rooms: { name: 'room', doors } }] }] }),
+    { walker } = world.visitor;
+  // as the card takes them: each once, at the first picture they are in
+  const taken = new Set(),
+    isDrawn = () =>
+      world.worldGroup.traverse(({ geometry }) => {
+        for (const attribute of geometry ? [geometry.index, ...Object.values(geometry.attributes)] : [])
+          if (attribute && !taken.has(attribute)) taken.add(attribute) && (attribute.data ?? attribute).onUploadCallback();
+      }),
+    clear = () => {
+      let count = 0;
+      world.worldGroup.traverseVisible(each => (count += each.material === premises.kit.clear ? each.geometry.drawRange.count : 0));
+      return count;
+    };
+  const seen = [];
+  for (const z of [50, 9, 90, 9]) {
+    walker.place(4, z, 0);
+    for (let i = 0; i < 60; i++) {
+      walker.applyCamera(world.camera);
+      premises.update(1 / 60);
+      isDrawn();
+    }
+    seen.push(clear() > 0);
+  }
+  assert.deepEqual(seen, [true, true, false, true]);
   premises.dispose();
 });

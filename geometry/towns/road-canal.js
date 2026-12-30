@@ -112,7 +112,7 @@ export function createRoadCanal({ color = defaultColor, Builder = GB } = {}) {
         bed = Math.max(...grounds) + CANAL.lift,
         len = run.len + LAP,
         { u, v, ang } = run;
-      lining.box(u, low, -v, len, bed - low, width, floorCol, ang);
+      lining.box(u, low, -v, len, bed - low, width - 0.04, floorCol, ang); // its sides end inside the banks
       sheet.box(u, bed, -v, len, CANAL.depth, water, wet, ang);
       if (run.crossing) {
         // a flat slab over the water, the banks left out so the track runs straight over

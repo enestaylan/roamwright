@@ -29,7 +29,9 @@ import { lampsAt } from '../light/lamp-light.js';
 import { createWalkInBuilding } from '../premises/walk-in-building.js';
 import { createWalkInKit } from '../premises/walk-in-kit.js';
 import { awakeAt } from '../towns/city-glass.js';
-import { doorsOut, mainDoor, planAt } from '../../geometry/premises/doors-out.js';
+import { mainDoor } from '../../geometry/premises/doors-out.js';
+import { createHouseFronts } from '../../geometry/premises/house-fronts.js';
+import { createForesight } from '../../motion/visitor/foresight.js';
 import { createCloseQuarters } from '../../motion/visitor/close-quarters.js';
 import { createDoorLights } from './door-lights.js';
 import { createWayOut } from './way-out.js';
@@ -73,15 +75,12 @@ function createMirroredSky() {
   };
 }
 
-// The doors of a house that lead in from the open, and not from the house beside it.
-const doorsOfHouse = (plans, plan, courts = false) => doorsOut(plan, { courts, houses: plans.filter(other => other !== plan) });
-
 // The doors that lead in from the open, one of each house the main one.
-function lightDoors({ worldGroup: parent, camera, spaces }, plans, look) {
+function lightDoors({ worldGroup: parent, camera, spaces }, plans, fronts, look) {
   const topAt = (x, z) => Math.max(spaces.space.ground(x, z), spaces.overhead.ground(x, z, Infinity)),
     doors = plans.flatMap(plan => {
-      const own = doorsOfHouse(plans, plan, true),
-        main = mainDoor(own.filter(door => door.court === null));
+      const own = fronts.doorsOf(plan),
+        main = mainDoor(own);
       // the leaves shine, not the glazed front they stand in
       return own.flatMap(door =>
         door.leaves.map((leaf, i) => ({ ...door, ...leaf, isMain: door === main && i === door.leaves.length >> 1 })),
@@ -119,11 +118,13 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
       ...(land?.uniforms && { uniforms: land.uniforms }),
       ...more,
     }),
+    fronts = createHouseFronts(plans, { buildingOf: plan => buildings[plans.indexOf(plan)].building }),
     buildings = plans.map(plan => createWalkInBuilding({ plan, kit, parent, spaces, list, reach })),
-    lights = doorLights && lightDoors(world, plans, doorLights),
+    lights = doorLights && lightDoors(world, plans, fronts, doorLights),
     out = createWayOut(buildings.map(({ building }, i) => ({ plan: plans[i], building }))),
     body = { x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: 0.3, visitor: true },
     light = { day: 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, time: 0 };
+  const foresight = createForesight();
   let corners = 1,
     isInside = false, // until they are clear of the door again
     sill = null;
@@ -176,11 +177,12 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     kit.update(seconds, light);
     world.people?.lightRooms?.(kit.lampLight);
     camera.updateMatrixWorld();
+    const soon = foresight.follow(seconds, camera.position);
     lights?.update?.(seconds, { night: kit.glass.uNight.value, isShown: !(visitor?.going?.() ? out.isIn() : isSetIndoors()) });
-    if (!comesIn) for (const each of buildings) each.update(seconds, { camera, bodies });
+    if (!comesIn) for (const each of buildings) each.update(seconds, { camera, bodies, soon });
     else {
       Object.assign(body, { x: player.x, y: player.y - eye, z: player.z, vx: player.vx, vz: player.vz });
-      for (const each of buildings) each.update(seconds, { camera, bodies: [body, ...bodies], visitor: body });
+      for (const each of buildings) each.update(seconds, { camera, bodies: [body, ...bodies], visitor: body, soon });
       // a door that turns takes them along
       if (body.y !== player.y - eye) player.y = body.y + eye; // a lift bore them up
       if (body.vx !== player.vx || body.vz !== player.vz) Object.assign(player, { vx: body.vx, vz: body.vz });
@@ -210,15 +212,7 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     return true;
   }
   // the house a place of the world is, by where its name stands
-  const houses = new Map(),
-    houseOf = place => {
-      if (!houses.has(place)) houses.set(place, planAt(plans, place, (place.reach ?? 0) / 2));
-      return houses.get(place);
-    },
-    doorOf = place => {
-      const plan = houseOf(place);
-      return plan && mainDoor(doorsOfHouse(plans, plan));
-    },
+  const { doorOf, houseOf } = fronts,
     isOf = place => out.isIn() && houseOf(place) === out.home();
   const premises = {
     ...{ kit, buildings, update, floor, leave, isIn: out.isIn, doorOf, isOf },

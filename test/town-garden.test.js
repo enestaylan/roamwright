@@ -197,8 +197,8 @@ test('a garden that asks for neither a raised nor a dry look is built byte for b
     assert.equal(orders.length, 1);
   }
   // Recorded on the garden as it stood before `raised` and `dry` were added, without its plants, which have been grown
-  // anew since, and once more when the beds' small trees were given limbs in place of one stick.
-  assert.equal(hash.digest('hex'), 'f0928ec15f8b1ac6f550f6d176cd4853cfb54683915e40ee5480d38ca15e333a');
+  // anew since, once more when the beds' small trees were given limbs in place of one stick, and when the side walks were laid a little lower than those they cross.
+  assert.equal(hash.digest('hex'), '9f9eec3bbf6105c2849813e5c84eba917dfd361aaa3a5c96d98336a45d8ff0ae');
 });
 
 test('a raised garden lifts its beds onto terraces, its trees with them, and adds the terraces and the stair as colliders', () => {

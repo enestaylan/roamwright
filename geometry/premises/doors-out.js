@@ -22,12 +22,12 @@ import { readBuilding } from './building-plan.js';
 
 const BESIDE = 0.6; // metres past the edge of a bridge that still count as on it
 
-const putBy = ({ at, turn = 0 }) => {
+const putBy = ({ at = [0, 0], turn = 0 }) => {
     const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
     return ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos];
   },
   // the other way: a place of the land in a plan's own frame
-  within = ({ at, turn = 0 }, [x, z]) => {
+  within = ({ at = [0, 0], turn = 0 }, [x, z]) => {
     const [cos, sin, dx, dz] = [Math.cos(turn), Math.sin(turn), x - at[0], z - at[1]];
     return [dx * cos - dz * sin, dx * sin + dz * cos];
   };
@@ -65,10 +65,14 @@ export function leadsOn(plan, before, houses) {
  * @param {boolean} [o.courts=false] Include doors onto open courts and roof terraces too, for lights and the way out. Their floors need no grade.
  * @param {boolean} [o.onDecks=true] Whether those are told too that lead onto a deck of the house's own.
  * @param {object[]} [o.houses=[]] The plans of the houses near: a door that leads onto a bridge of one of them, or straight into one, is left out.
+ * @param {ReturnType<typeof readBuilding>} [o.building] The plan as it was read, if it was: reading it takes tens of milliseconds.
  * @returns {{ x: number, z: number, y: number, nx: number, nz: number, width: number, wide: number, high: number, court: number | null, leaves: { x: number, z: number, wide: number, high: number }[] }[]} Those that open: the room number of the court or null for the street, their middles, halfway through the wall, and sills in the world, the way out of them, how broad a way to them is, how large the opening in the wall, and in it the leaves that open, each with its own middle: the rest is a glazed front.
  */
-export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDecks = true, houses = [], courts = false } = {}) {
-  const { doors, at, y, turn } = readBuilding(plan),
+export function doorsOut(
+  plan,
+  { least = 2.4, spare = 0.8, leaveOut = [], onDecks = true, houses = [], courts = false, building = readBuilding(plan) } = {},
+) {
+  const { doors, at, y, turn } = building,
     [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     toWorld = putBy({ at, turn }),
     decks = onDecks ? [] : (plan.around?.decks ?? []).map(({ outline }) => outline.map(toWorld)),
@@ -98,16 +102,19 @@ export function doorsOut(plan, { least = 2.4, spare = 0.8, leaveOut = [], onDeck
 }
 
 /**
- * The door a house is gone into by: the widest, and of those the lowest.
+ * The main entrance from the street. Among the widest street doors the lowest one wins. A court door may be wider.
  *
  * @param {ReturnType<typeof doorsOut>} doors Of one house.
  * @returns {ReturnType<typeof doorsOut>[number] | null} Null for a house without any.
  */
-export const mainDoor = doors =>
-  doors.reduce(
-    (best, door) => (!best || door.wide > best.wide + 0.1 || (door.wide > best.wide - 0.1 && door.y < best.y) ? door : best),
-    null,
-  );
+export function mainDoor(doors) {
+  let best = null;
+  for (const door of doors) {
+    if (door.court !== null) continue;
+    if (!best || door.wide > best.wide + 0.1 || (door.wide > best.wide - 0.1 && door.y < best.y)) best = door;
+  }
+  return best;
+}
 
 /**
  * The house that a point of the land lies in, or whose middle lies nearest to it.
