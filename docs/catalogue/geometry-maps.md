@@ -94,16 +94,17 @@ const [house] = planMapBuildings({ footprints: data.footprints, place }); // its
 
 ## Plant rows of trees and shrubs along a road through existing woods
 
-`treeRows` of `geometry/maps/map-woods.js` ([Groups and places](place.md)). Trees where a map has open ground: woods that thicken and thin out, and a tree here and there between them, never in a street, in the water or in a house. Open map data knows a wood, if at all, as an outline; where each tree stands is made up here, a square of the place at a time, so that workers can share the work and a square asked for alone is the same as in its row. Worker-safe.
+`treeStems` of `geometry/maps/map-woods.js` ([Groups and places](place.md)). Trees where a map has open ground: woods that thicken and thin out, and a tree here and there between them, never in a street, in the water or in a house. Open map data knows a wood, if at all, as an outline; where each tree stands is made up here, a square of the place at a time, so that workers can share the work and a square asked for alone is the same as in its row. Worker-safe.
 
 ```js
-import { treeRows } from 'roamwright/geometry/maps/map-woods.js';
+import { treeRows, treeStems } from 'roamwright/geometry/maps/map-woods.js';
 
+treeStems([0, 2, 8, 1, 0.4], { r: 3 }); // [{ x: 0, z: 8, r: 3 }] for standWoodsAmong's things
 const line = [[0, 0], [0, -50], [20, -80]];
 treeRows([{ line, aside: 6, apart: 5, kinds: ['ash', 'poplar'] }]); // on the right, round the bend
 ```
 
-**Gives back:** The new trees alone. **Shown by:** [bilkent/center/hill-trees.js](../../examples/bilkent/center/hill-trees.js).
+**Gives back:** Circles for the `things` list of `standWoodsAmong`. **Shown by:** [bilkent/center/hill-trees.js](../../examples/bilkent/center/hill-trees.js), [bilkent/standing.js](../../examples/bilkent/standing.js).
 
 ## Smooth ground out of a coarse grid of measured heights
 
@@ -131,7 +132,7 @@ const { data, unread } = readMapFeatures({ features: [{ geometry: street, proper
 const river = readMapLine('0,0 30,12 80,20'); // a line written short, for a smaller file
 ```
 
-**Gives back:** The points. **Shown by:** [bilkent/around/hold.js](../../examples/bilkent/around/hold.js), [bilkent/bodies.js](../../examples/bilkent/bodies.js).
+**Gives back:** The points. **Shown by:** [bilkent/around/boulevard.js](../../examples/bilkent/around/boulevard.js), [bilkent/around/dogramaci.js](../../examples/bilkent/around/dogramaci.js).
 
 ## Terraces, banks and cuttings that a coarse height file has smoothed away
 

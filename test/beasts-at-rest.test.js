@@ -13,6 +13,10 @@ test('a beast with one place stays there as high as it is told, and one with mor
   assert.deepEqual([asleep.ax, asleep.az, asleep.ground, asleep.yaw, asleep.coat, asleep.sp], [3, 4, 1.1, 2, 0xe0a060, 0]);
   const round = restingBeast(dog, { places: [{ x: 0, z: 0, seconds: 30 }, { x: 6, z: 0, seconds: 50 }] }, () => 0.5); // prettier-ignore
   assert.ok(round.T > 80);
+  assert.equal(round.ground, undefined);
+  const terrace = [{ x: 0, z: 0, y: 2 }, { x: 6, z: 0, y: 2 }]; // prettier-ignore
+  assert.equal(restingBeast(cat, { places: terrace }, () => 0.5).ground, 2);
+  assert.throws(() => restingBeast(cat, { places: [terrace[0], { x: 6, z: 0 }] }, () => 0.5), /at one height/);
   assert.throws(() => restingBeast(cat, { places: [{ x: 0, z: 0, rest: 'fly' }] }, () => 0.5), /can sit, lie/);
 });
 

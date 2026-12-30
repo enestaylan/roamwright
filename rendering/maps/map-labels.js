@@ -40,6 +40,8 @@ const FAR_SIDES = [
   [-0.8, -1.7, -1],
 ];
 const MUST_SIDES = [...SIDES, ...FAR_SIDES];
+// The rim has little space above and below. Try a larger horizontal gap to clear the marks directly beside the arrow.
+const RIM_SIDES = [...SIDES, [1.8, -1.7, 1], [-1.8, -1.7, -1], [1.8, 1.7, 1], [-1.8, 1.7, -1]];
 const OVER_NAME = 50; // how much worse a name lies over another name, which leaves both unreadable, than over a mark
 const NUDGES = [0, -1, 1, -2, 2];
 const SLIDES = [0, -0.5, 0.5];
@@ -71,7 +73,8 @@ export function turnAlongLine(ax, ay, bx, by) {
 /**
  * Creates a deferred collision-aware label set for a map sheet of `width` by `height` physical pixels.
  * Call `keep`, `beside`, and `on` while painting the sheet, then `flush()` last so every label renders
- * cleanly above all map features.
+ * cleanly above all map features. Pass `{ rim: true }` to `beside` to try diagonal positions as well
+ * without requiring a label when all its positions are occupied.
  *
  * @param {CanvasRenderingContext2D} ctx
  * @param {number} width Sheet canvas width in pixels.
@@ -170,9 +173,9 @@ export function createMapLabelSet(
       const gap = (options.gap ?? 15) * u;
       let best = null;
       let least = Infinity;
-      const sides = options.must ? MUST_SIDES : SIDES;
+      const sides = options.must ? MUST_SIDES : options.rim ? RIM_SIDES : SIDES;
       for (let i = 0; i < sides.length; i++) {
-        if (i === SIDES.length && best && !coversName(best.box)) break;
+        if (options.must && i === SIDES.length && best && !coversName(best.box)) break;
         const [sx, sy, anchor] = sides[i];
         const ax = x + sx * gap * 0.67;
         const cx = ax + (anchor * textWidth) / 2;

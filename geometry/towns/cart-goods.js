@@ -87,7 +87,7 @@ const LAY = {
       wide = Math.min(right - left, front - rear) * 0.46,
       sides = plain ? 5 : 10;
     faces.use(SURFACE.gravel, C(colours[0]), 0.2);
-    faces.turned(middle, [[wide, 0], [wide * 0.78, wide * 0.2], [wide * 0.4, wide * 0.42], [1e-3, wide * 0.5]], { sides: 18 }); // prettier-ignore
+    faces.turned(middle, [[wide, 0], [wide * 0.78, wide * 0.2], [wide * 0.4, wide * 0.42], [1e-3, wide * 0.5]]); // prettier-ignore
     // paper cones stand round it, filled
     for (let i = 0; i < 9; i++) {
       const angle = (i / 9) * TURN,

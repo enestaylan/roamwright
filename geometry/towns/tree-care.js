@@ -65,7 +65,7 @@ export function stakeTree(
     );
   }
   faces.use(SURFACE.cloth, C(tie), 0.45);
-  faces.drum([x, y - radius * 2, z], radius * 2.5, [collar + radius * 1.7, collar + radius], 12);
+  faces.drum([x, y - radius * 2, z], radius * 2.5, [collar + radius * 1.7, collar + radius]);
   return { points: roundOutline(x, z, spread + radius, spread + radius, 10), y0: low, y1: y + radius };
 }
 

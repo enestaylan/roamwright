@@ -197,9 +197,10 @@ export const YARD_FITTINGS = Object.freeze({
   },
   /**
    * What is about the door of a stair of flats, its wall behind it: a step, a slab over it with a lamp under that, the bells to the right and the letter boxes to the left, a box and a bell to
-   * each of the `flats`. `wide` metres is the door's own breadth, its floor the height it stands at.
+   * each of the `flats`. `wide` metres is the door's own breadth, its floor the height it stands at; `lit`, the colour the bells
+   * shine in, where they do.
    */
-  stairDoor(faces, { flats = 8, wide = 1.8, up = 2.4, pick = 0.5 }) {
+  stairDoor(faces, { flats = 8, wide = 1.8, up = 2.4, lit = null, pick = 0.5 }) {
     const random = mulberry32(Math.floor(pick * 1e6) + 83),
       half = wide / 2 + 0.3;
     faces.use(SURFACE.concrete, C(STUFF.concrete), 0.6);
@@ -209,13 +210,14 @@ export const YARD_FITTINGS = Object.freeze({
     faces.use(SURFACE.metal, C(STUFF.iron), 0.5);
     faces.slab([-half - 0.12, half + 0.12], [up + 0.07, up + 0.14], [1.08, 1.12], SIDE.all); // the sheet round its edge
     faces.use(SURFACE.lamp, [0.95, 0.86, 0.68], 0.25);
-    faces.drum([0, up - 0.07, 0.45], 0.08, [0.09, 0.12], 12, true);
+    faces.drum([0, up - 0.07, 0.45], 0.08, [0.09, 0.12]);
     // the bells, a steel plate with a button to each
     const rows = Math.ceil(flats / 2),
       right = wide / 2 + 0.24;
     faces.use(SURFACE.metal, C(STUFF.zinc), 0.35, GLOSS);
     faces.slab([right - 0.08, right + 0.08], [1.25, 1.42 + rows * 0.045], [0, 0.02], SIDE.all);
-    faces.use(SURFACE.paint, C(STUFF.slot), 0.2);
+    if (lit === null) faces.use(SURFACE.paint, C(STUFF.slot), 0.2);
+    else faces.use(SURFACE.lamp, C(lit), 0.2);
     for (let i = 0; i < flats; i++) faces.slab([right - 0.055 + (i % 2) * 0.075, right - 0.02 + (i % 2) * 0.075], [1.28 + Math.floor(i / 2) * 0.045, 1.305 + Math.floor(i / 2) * 0.045], [0.02, 0.026], SIDE.noBack); // prettier-ignore
     // the letter boxes, some with a paper in their slot
     const columns = Math.ceil(flats / 3),

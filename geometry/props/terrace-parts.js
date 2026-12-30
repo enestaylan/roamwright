@@ -18,7 +18,8 @@ import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { metalBench } from './sheet-metal.js';
 import { timber } from './timber.js';
-import { sidesFor, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
+import { turned } from './turned.js';
 
 /** A table whose top is of slats with gaps between, on two feet or four legs of metal. Joint: `top`. */
 export const slatTable = definePart(

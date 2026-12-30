@@ -2,6 +2,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Vector3 } from 'three';
+import { todaysBodies } from '../geometry/people/crowd-today.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { readIndoors } from '../motion/towns/people-indoors.js';
+import { personToday } from './posed-people.js';
 import { GB } from '../geometry/builder/builder.js';
 import { alongRow, rowDesk, tipSeats } from '../geometry/props/hall-seat-parts.js';
 import { SHEET_SHOWS, drawnSheet } from '../geometry/props/drawn-sheet.js';
@@ -73,6 +77,34 @@ test('an aisle goes up by half steps, and a row does not', () => {
   assert.equal(plan.heightAt(3, -1.75), 0.4);
 });
 
+test('lit aisle edges replace the stone nosings on the actual steps, straight and curved', () => {
+  for (const radius of [0, 9]) {
+    const shape = { wide: 8, rows: 4, deep: 1, rise: 0.3, aisles: [[0, 1.2]], steps: 2, radius },
+      { heightAt } = rowsPlan(shape),
+      dark = new GB(),
+      stone = new GB(),
+      flame = new GB();
+    raisedRows(dark, shape);
+    raisedRows({ stone, flame }, { ...shape, stepLight: 0xffb45f });
+    assert.equal(stone.drawn + flame.drawn, dark.drawn);
+    const { position } = flame.parts(false),
+      heights = new Set();
+    for (let i = 0; i < position.length; i += 3) {
+      const x = position[i],
+        y = position[i + 1],
+        z = position[i + 2];
+      heights.add(Math.round(y * 100));
+      assert.ok(Math.abs(x) <= 0.62);
+      assert.ok(Math.abs(heightAt(0, -Math.round(y / 0.15) / 2 - 0.01) - y) < 1e-6);
+      assert.ok(Math.abs((radius ? Math.hypot(x, radius - z) - radius : -z) - y / 0.3) < 0.033);
+    }
+    assert.deepEqual(
+      [...heights].sort((a, b) => a - b),
+      [15, 30, 45, 60, 75, 90],
+    );
+  }
+});
+
 test('seats and desks run along the row they stand on, straight or bent', () => {
   const { x, z, turn } = alongRow(10, 5);
   assert.ok(x > 4.7 && x < 5 && z > 1.2 && z < 1.3 && turn === -0.5, 'the ends come forward and turn to the middle');
@@ -88,6 +120,81 @@ test('seats and desks run along the row they stand on, straight or bent', () => 
     places.every(place => Math.hypot(at(place).x, at(place).z - 9) < Math.min(...off)),
     'the desk is before them',
   );
+});
+
+test('lecture desks serve every tier and both sides of a curved aisle', () => {
+  for (const radius of [0, 8]) {
+    const room = startRoom('hall', { x: 12, z: 9 }),
+      { seats, heightAt } = tieredHall(room, {
+        rows: 4,
+        wide: 9,
+        radius,
+        aisles: [[0, 1.2]],
+        desks: { high: 0.77 },
+        stage: null,
+        boards: null,
+      });
+    assert.ok(seats.length > 50 && seats.every(seat => !seat.tipped));
+    assert.equal(room.seats.length, seats.length);
+    for (const seat of room.seats) assert.ok(Math.abs(seat.board - heightAt(seat.x - room.O.x, seat.z - room.O.z) - 0.77) < 1e-6);
+  }
+  const theatre = startRoom('theatre', { x: 0, z: 0 }),
+    { seats } = tieredHall(theatre, { kind: 'auditorium', seats: { tipped: 1 }, boards: null, stage: null });
+  assert.ok(seats.length && seats.every(seat => seat.tipped));
+  assert.ok(theatre.seats.every(seat => !seat.board));
+});
+
+test('lecture desks leave the knees behind the panel and the feet of the desk on the tread', () => {
+  const room = startRoom('hall', { x: 0, z: 0 }),
+    row = { rows: 1, deep: 0.88, wide: 8, boards: null, stage: null, gap: 2 },
+    { seats } = tieredHall(room, row),
+    { position } = room.B.metal.parts(false),
+    foot = [5, 7],
+    hall = { ...row, foot, yaw: 0 },
+    rooms = { name: 'hall', hall, doors: [{ at: [0, 6] }] },
+    building = readBuilding({
+      name: 'School',
+      outline: [
+        [0, 0],
+        [0, 9],
+        [10, 9],
+        [10, 0],
+      ],
+      storeys: [{ height: 4, rooms }],
+    }),
+    spots = readIndoors(building, [{ room: 'hall', does: 'lecture', share: 1 }]).flatMap(part => part.stays.flatMap(stay => stay.spots));
+  assert.equal(spots.length, seats.length);
+  assert.ok(spots.length > 8 && spots.every(spot => spot.table > 0.7));
+  let panel = Infinity;
+  for (let i = 0; i < position.length; i += 3) {
+    const x = position[i],
+      y = position[i + 1],
+      z = position[i + 2];
+    if (y < 0.025) assert.ok(z < 0 && z > -row.deep, 'a base beyond the step');
+    if (y > 0.29 && y < 0.32 && z > -0.15) panel = Math.min(panel, z);
+    if (y < 0.025 && z > -row.deep / 2)
+      assert.ok(
+        seats.every(seat => Math.abs(seat.x - x) > 0.16),
+        'a post in front of a leg',
+      );
+  }
+  assert.ok(Number.isFinite(panel));
+  const person = personToday(todaysBodies(), 'tee'),
+    spot = spots[0],
+    origin = spot.z - (foot[1] - row.gap - 0.15); // half the stage allowance for a hall without one
+  for (const at of ['listen', 'write', 'type']) {
+    const points = person.pose({ focus: 'sit', at, table: spot.table, t: 3, ph: 1 });
+    let knee = -Infinity,
+      heel = Infinity;
+    for (let i = 0; i < points.length; i += 3) {
+      const y = points[i + 1],
+        z = origin + points[i + 2];
+      if (y > 0.31 && y < 0.69) knee = Math.max(knee, z);
+      if (y < 0.025) heel = Math.min(heel, z);
+    }
+    assert.ok(knee > origin && knee + 0.02 < panel, at + ' knee ' + knee + ' panel ' + panel);
+    assert.ok(heel > -row.deep && heel < -0.1, at + ' heel ' + heel);
+  }
 });
 
 test('a hall tells where people sit and speak, and bars its rows', () => {
@@ -147,6 +254,28 @@ test('the papers of a notice board stay within its frame, and more of them hang 
     sides.every(z => Math.abs(z) > 0.009 && Math.abs(z) < 0.03),
     `${sides}`,
   );
+});
+
+test('charcoal, still life and architectural studies stay on the paper in either orientation', () => {
+  for (const shows of ['figure', 'stillLife', 'elevation', 'axonometric', 'plan']) {
+    const drawings = new Set();
+    for (let seed = 0; seed < 12; seed++) {
+      const into = new GB(),
+        lies = seed % 2 === 1,
+        wide = lies ? 0.84 : 0.42,
+        high = lies ? 0.59 : 0.6;
+      drawnSheet(into, { shows, wide, high, lies, seed, inks: [0x303032], curls: 0 });
+      const { low, high: top } = boundsOf(into);
+      assert.ok(low[0] >= -wide / 2 - 1e-5 && top[0] <= wide / 2 + 1e-5, shows);
+      const along = lies ? 2 : 1,
+        out = lies ? 1 : 2,
+        foot = lies ? -high / 2 : 0;
+      assert.ok(low[along] >= foot - 1e-5 && top[along] <= foot + high + 1e-5, shows);
+      assert.ok(top[out] > 0.002 && top[out] < 0.0075, shows);
+      drawings.add(into.build().getAttribute('position').array.join());
+    }
+    assert.equal(drawings.size, 12, shows);
+  }
 });
 
 test('each kind of sheet draws something, none past its paper', () => {

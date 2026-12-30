@@ -222,6 +222,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `vegetableGeometry` of `geometry/plants/plant-vegetable.js`: [its smallest example](geometry-plants.md#a-kitchen-garden-cabbages-onions-gourds-and-beans-in-rows).
 
+## A landing on piles reached by a railed footbridge
+
+`landingDeck` of `geometry/towns/landing-deck.js`: [its smallest example](geometry-towns-g-l.md#a-landing-on-piles-reached-by-a-railed-footbridge).
+
 ## A lantern on a wall with its light on the ground, a still pool, a small flame
 
 `addLightPool` of `rendering/towns/ruins-fittings.js`: [its smallest example](rendering-towns.md#a-lantern-on-a-wall-with-its-light-on-the-ground-a-still-pool-a-small-flame).
@@ -434,10 +438,6 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `createPlantList` of `geometry/plants/plant-garden.js`: [its smallest example](geometry-plants.md#a-towns-garden-plants-gathered-in-one-list-and-drawn-together).
 
-## A town's houses built without holding a frame
-
-`cityHouseJobs` of `geometry/towns/city-house-jobs.js`: [its smallest example](geometry-towns-a-f.md#a-towns-houses-built-without-holding-a-frame).
-
 ## A town's vehicles, my own among them, made without holding up the page
 
 `vehicleJobs` of `geometry/vehicles/vehicle-jobs.js`: [its smallest example](geometry-vehicles.md#a-towns-vehicles-my-own-among-them-made-without-holding-up-the-page).
@@ -642,6 +642,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 `farCrowdFigure` of `geometry/people/crowd-far.js`: [its smallest example](geometry-people-a-f.md#people-of-very-few-triangles-for-a-crowd-far-away).
 
+## People who sit at a terrace's tables and on its benches, and walk round them
+
+`terraceGuests` of `motion/towns/terrace-guests.js`: [its smallest example](motion-towns.md#people-who-sit-at-a-terraces-tables-and-on-its-benches-and-walk-round-them).
+
 ## People who walk round the carts, stands, bicycles and cabinets of a street
 
 `boxesOf` of `geometry/towns/fitting-room.js`: [its smallest example](geometry-towns-a-f.md#people-who-walk-round-the-carts-stands-bicycles-and-cabinets-of-a-street).
@@ -773,6 +777,10 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 ## The looks a crowd's people are picked from, by their kind
 
 `createCrowdDresser` of `geometry/people/crowd-dresser.js`: [its smallest example](geometry-people-a-f.md#the-looks-a-crowds-people-are-picked-from-by-their-kind).
+
+## The names of street and park trees and the forms of each
+
+`TREE_KINDS` of `geometry/plants/tree-kinds.js`: [its smallest example](geometry-plants.md#the-names-of-street-and-park-trees-and-the-forms-of-each).
 
 ## The people of a modern town: students, workers, shoppers, with phones and bags
 

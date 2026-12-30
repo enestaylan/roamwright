@@ -7,21 +7,40 @@ import { stopsAtKerbs } from 'roamwright/geometry/ground/beside-roads.js';
 import { nearestOnWays } from 'roamwright/geometry/towns/way-places.js';
 import { dressKerbs } from 'roamwright/geometry/ground/kerb-side.js';
 import { markSeed, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
-import { roadHump } from 'roamwright/geometry/ground/road-symbols.js';
+import { hatchedCorner, roadHump } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { hasPaintedRing, isReservation } from './center/avenue.js';
 import { HOUSES } from './data/houses.js';
+import { MOWN } from './data/planting.js';
 import { byLibrary, ROUND_ROADS, roadSheet } from './outskirts.js';
 
 /** Metres a kerb stands over the road; all roads and car parks lie so much lower than the land. */
 export const KERB = 0.13;
+/** Metres across the stone along it, which lies behind the asphalt's edge. */
+export const KERB_WIDTH = 0.18;
 /** The asphalt: old, paled by sun and dust, and how bright it shows through worn paint. */
 export const ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.85, seed: 0, colour: 0xb0ada6, group: 'road' };
 /** How every line and symbol on that asphalt lies and looks: on the road, not on the land, half worn off, the pale asphalt showing through. */
 export const PAINT = { rise: -KERB, under: 0.4, wear: 0.5 };
 /** The yellow of kerb lines and humps, sRGB, as the sun has bleached it on the photographs. */
 export const YELLOW = 0xf0ca5e;
+
+// The island at the west car park has an asphalt footway edged with a grey strip and a planted half.
+// The dry earth beside the southern lot runs up to its first bays.
+export const RESEARCH_VERGES = [
+  { surface: 'grass', colour: 0x827e54, wear: 0.75, seed: 4, points: readMapLine('-195,135 -193.2,135 -188.3,175.4 -189.8,175.3') },
+  {
+    surface: 'asphalt',
+    colour: 0xb2aba0,
+    wear: 0.55,
+    width: 1.65,
+    line: readMapLine('-195.8,135 -190.1,175.8'),
+    edge: { width: 0.09, colour: 0xada496 },
+  },
+  { surface: 'flags', colour: 0x8d8c89, width: 0.27, line: readMapLine('-196.25,135 -190.55,175.8') },
+  { surface: 'soil', colour: 0xb3a28b, wear: 0.84, points: readMapLine('-183.2,215.5 -180.8,215.5 -177.3,237 -180.9,237') },
+];
 
 /** The six-sided pavers of the medians and of the walks along 8. Cadde: the row of `fans` the setts of seed 8 are laid by. */
 export const HEXAGONS = { pattern: 'hexagons', sett: 0.23, joint: 0.007, dark: 0.42, relief: 0.003, spread: 0.2, hues: 0.35, moss: 0.5 };
@@ -94,6 +113,7 @@ export function classOf(road) {
 
 const through = ROUND_ROADS.filter(road => !road.isLane),
   streets = through.filter(road => classOf(road)),
+  approaches = ROUND_ROADS.filter(road => road.hasCrossing || !road.isLane),
   gritty = Object.fromEntries(
     Object.entries(LOOKS).map(([name, { right, left }]) => [
       name,
@@ -141,7 +161,7 @@ export const kerbSides = heightAt =>
  * @param {number} x @param {number} z Metres. @param {number} [reach=6] Metres it may be away.
  * @returns {{ x: number, z: number, way: number[], over: number[], half: number, road: object } | null} The place on its middle, `over` the way across it to its right, `half` from there to the kerb, nearly.
  */
-export const roadAt = (x, z, reach = 6) => nearestOnWays(through, [x, z], reach);
+export const roadAt = (x, z, reach = 6) => nearestOnWays(approaches, [x, z], reach);
 
 /** Humps, `x,z`: rows of dashes in white and yellow, and tables with yellow stripes. */
 export const HUMPS = {
@@ -161,6 +181,27 @@ const humps = () =>
     }),
   );
 
+// White ladders at the foot of the path, diagonal hatching in the turning spaces. Across
+// 1598 a yellow band protects the long concrete refuge (around/42, 93, 97).
+const RIDGE_WHITE = { ...PAINT, colour: 0xedeae3, wear: 0.18, width: 0.1 };
+const RIDGE_MARKS = [
+  ...hatchedCorner({ ...RIDGE_WHITE, points: readMapLine('192.85,-265.6 197.55,-265.6 198.35,-256.3 194.1,-255.7') }),
+  ...hatchedCorner({ ...RIDGE_WHITE, points: readMapLine('204.4,-199.6 209.25,-200.5 209.55,-194.6 204.45,-194.5') }),
+  ...hatchedCorner({ ...RIDGE_WHITE, points: readMapLine('205.1,-170.4 210.3,-170.57 210.32,-169.75 205.13,-169.58'), slant: Math.PI / 2 }),
+  ...hatchedCorner({ ...RIDGE_WHITE, points: readMapLine('205.6,-162.2 210.8,-163.2 212.1,-159 208.55,-156.4') }),
+  ...hatchedCorner({ ...RIDGE_WHITE, points: readMapLine('217.8,-167.45 222.95,-167.85 225.15,-164 219.9,-163.1') }),
+  ...hatchedCorner({ ...RIDGE_WHITE, points: readMapLine('216.45,-196.2 217.45,-196.22 218.1,-176.25 217.1,-176.22'), colour: YELLOW }),
+  {
+    surface: 'flags',
+    seed: 1,
+    wear: 0.48,
+    colour: 0xc3bfb6,
+    rise: 0,
+    points: readMapLine('217.75,-196.4 221.9,-196.5 222.45,-176 218.4,-175.9'),
+    edge: { width: 0.19, surface: 'granite', colour: 0xb6afa3 },
+  },
+];
+
 /**
  * What is painted on the roads.
  *
@@ -175,14 +216,20 @@ export function paintedOnRoads(isAlone, crossings) {
       road.width < 5.5 ? [] : openParts(road.line, isAlone(road, 0.3)).map(line => ({ ...ASPHALT, line, width: 6.2, seed: 2, follows: true, edge: false })),
     ),
     ...streets.flatMap(road => {
+      // The broken yellow line stops where 1598 becomes a parking aisle below the ridge.
       const { middle } = LOOKS[classOf(road)];
       if (!middle || road.width < 5.5) return [];
       const isOpen = isAlone(road, 0.6),
         parts = middle.dash ? [road.line] : openParts(road.line, isOpen);
       return parts
-        .flatMap(line => roadMarks([{ ...PAINT, ...middle, line }]))
+        .flatMap(line => roadMarks([{ ...PAINT, ...middle, line, ends: road.name === '1598. Cadde' ? [0, 58] : undefined }]))
         .filter(({ line }) => !middle.dash || line.every(([x, z]) => isOpen(x, z)));
     }),
+    ...roadMarks([
+      { ...PAINT, line: [[-187.8,174.1],[-184,173.6]], width: 0.19, colour: YELLOW },
+      { ...PAINT, line: [[-188.95,192.3],[-187.25,187.4],[-186.45,185]], width: 0.14 },
+      { ...PAINT, line: [[-183.2,213.1],[-180.3,213.4]], width: 0.18, colour: YELLOW },
+    ]),
     ...kerbSides().marks.map(mark => ({ ...mark, seed: markSeed(PAINT.under) })),
     // a line to stop at before each crossing, on the side one comes from
     ...crossings.flatMap(({ x, z, way: [ux, uz], over: [ox, oz], half, road }) =>
@@ -191,12 +238,21 @@ export function paintedOnRoads(isAlone, crossings) {
         return roadMarks([{ ...PAINT, line: [at(from), at(to)], width: 0.32 }])[0];
       }),
     ),
+    ...RIDGE_MARKS,
     ...humps(),
   ]; // prettier-ignore
 }
 
-// What of a line lies clear, in one piece from one end to the other of each part.
-function openParts(line, isOpen) {
+const mown = createOutlineField(MOWN.map(readMapLine));
+/** @type {(x: number, z: number) => boolean} Whether a place lies on a verge that is kept mown (`MOWN`). */
+export const isMown = (x, z) => mown(x, z) >= 0;
+
+/**
+ * What of a line lies clear, in one piece from one end to the other of each part.
+ * @param {number[][]} line `[x, z]` points. @param {(x: number, z: number) => boolean} isOpen
+ * @returns {number[][][]}
+ */
+export function openParts(line, isOpen) {
   const parts = [[]];
   for (const { at, isOff } of stopsAtKerbs(line, (x, z) => !isOpen(x, z)))
     if (isOff) parts.at(-1).push(at);

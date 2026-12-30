@@ -26,6 +26,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { runWithKit } from '../../geometry/people/crowd-today-jobs.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { createAttention } from '../../motion/people/person-attention.js';
 import { addHouses } from '../../motion/solids/house-solids.js';
@@ -161,13 +162,14 @@ export function standPerson(
     await ahead.prepare(made.group, { warmPipelines: false });
     ahead.dispose();
   }
-  const bodiesOf = one => workers.run('person bodies', { name: one.name });
+  const bodiesOf = one => runWithKit(workers, 'person bodies', { name: one.name });
   // The company of a place, their shapes on the card but not shown.
   async function assemble(place, making = place.with.map(bodiesOf)) {
     const company = [];
     for (const [i, one] of place.with.entries()) {
       const { made, hands } = await bring(making[i], one);
       await personTexturesPainted();
+      made.forgetPoints?.();
       company.push({ ...one, person: made, holds: hands });
       await send(made);
       made.group.visible = false;
@@ -187,6 +189,7 @@ export function standPerson(
     made.group.name = name; // by which a picture of the world can leave them out
     held = hands;
     if (first.with) await assemble(first, others);
+    made.forgetPoints?.();
     goTo(isMetAt(nearest()) ? nearest() : first); // (the visitor may have gone on meanwhile)
     await personTexturesPainted();
     await send(made);

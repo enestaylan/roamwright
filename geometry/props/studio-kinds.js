@@ -6,11 +6,21 @@
  * @module
  */
 import { cardModel } from './card-models.js';
-import { displayScreen, framedPicture, plinth, spotRail, vitrine } from './exhibit-parts.js';
-import { backdropSweep, draftingTable, frameEasel, softLight } from './studio-parts.js';
+import { displayScreen, framedPicture, pictureSpace, plinth, spotRail, vitrine } from './exhibit-parts.js';
+import { splayedLegs } from './fire-parts.js';
+import { onWall } from './spread.js';
+import { backdropSweep, cameraBody, draftingTable, frameEasel, softLight } from './studio-parts.js';
 import { drawnSheet } from './drawn-sheet.js';
 import { bandSaw, benchVice, columnDrill, kiln, throwingWheel, workBench } from './workshop-parts.js';
-import { onWall } from './spread.js';
+
+// Warm earths, cool glazes and charcoal. The ground of an unfinished painting is still the paper.
+const PAINTS = [
+  [0x53433c, 0xa25b38, 0x7b8070, 0xd4ac73],
+  [0x393a40, 0x925044, 0x566476, 0xcaa475],
+  [0x586171, 0xb38459, 0x394e48, 0xdbc6a2],
+  [0x453e41, 0x967565, 0x6f7160, 0xccb08a],
+  [0x635249, 0xbe943d, 0x4e6671, 0x84a194],
+];
 
 /**
  * The recipes of what a studio, a workshop and an exhibition have, by name, as `buildThing` takes them.
@@ -28,7 +38,15 @@ export const STUDIO = {
     title: 'Studio easel with a canvas',
     recipe: {
       frame: { part: frameEasel },
-      canvas: { part: drawnSheet, on: 'frame.ledge', wide: 0.7, high: 0.88, shows: ['land', 'fields', 'sketch'], curls: 0 },
+      canvas: {
+        part: drawnSheet,
+        on: 'frame.ledge',
+        wide: 0.7,
+        high: 0.88,
+        shows: ['figure', 'stillLife', 'sketch', 'fields', 'figure', 'stillLife', 'land'],
+        inks: PAINTS,
+        curls: 0,
+      },
     },
   },
   backdrop: {
@@ -37,8 +55,38 @@ export const STUDIO = {
     bars: false,
     recipe: { sweep: { part: backdropSweep } },
   },
+  studioCamera: {
+    title: 'Camera on a tripod',
+    usual: { wide: 1, high: 1.38 },
+    takesRoom: ({ wide = 1, high = 1.38, bodyWidth = 0.16, length = 0.2 }) => {
+      const back = Math.max(wide / 2, bodyWidth * 3.1);
+      return {
+        wide: Math.max(wide, bodyWidth * 2.7),
+        deep: back + Math.max(wide / 2, bodyWidth * 0.62 + length),
+        back,
+        high: high + bodyWidth * 2.18,
+      };
+    },
+    recipe: {
+      legs: { part: splayedLegs, head: 0.1, thick: 0.034, color: 0x25262a },
+      camera: { part: cameraBody, on: 'legs.top' },
+    },
+  },
   softLight: {
-    takesRoom: ({ wide = 0.8, high = 2 }) => ({ wide: wide + 0.14, deep: 1.08, high: high + 0.4 }),
+    takesRoom: ({ wide = 0.8, high = 2, tall, tube = 0, deep = 0.36, foot = 0.48, aim = -0.4, hung = false }) => {
+      const reach = hung ? 0 : foot + 0.01,
+        half = ((tall ?? wide) + tube) / 2,
+        along = Math.cos(aim),
+        across = Math.abs(Math.sin(aim)),
+        back = Math.max(reach, 0.23, half * across - deep * along + tube / 2),
+        front = Math.max(reach, half * across + deep * along + tube / 2);
+      return {
+        wide: Math.max(tube ? tube * 1.1 : wide + 0.04, reach * 2),
+        deep: back + front,
+        back,
+        high: high + half * along + deep * across,
+      };
+    },
     title: 'Lamp in a soft box',
     recipe: { lamp: { part: softLight } },
   },
@@ -108,7 +156,7 @@ export const STUDIO = {
     },
   },
   framedPicture: {
-    takesRoom: onWall(0.6, 0.04, 0.8),
+    takesRoom: pictureSpace,
     title: 'Framed picture',
     hangs: true,
     bars: false,

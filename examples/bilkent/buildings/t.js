@@ -10,12 +10,14 @@
  */
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, seatedRound, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { courtFront } from '../court-front.js';
+import { FACULTY_WALL } from '../data/houses.js';
 import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { HEALTH, SCIENCE } from '../notices.js';
 
-const CONCRETE = 0xc9c6bd,
+const CONCRETE = FACULTY_WALL.T,
   GREEN = 0x1f6a5e,
   DARK = 0x2a2c2e,
   MARBLE = 0xa29b8d,
@@ -340,11 +342,11 @@ const beds = [-59, -56.7, -54.4],
                 wall: GREY,
                 columns: { at: [[-13.6, -47.3], [-8.4, -47.3], [-3.4, -47.3]], wide: 0.45, round: true, surface: 'concrete', colour: 0xb5b2aa }, // prettier-ignore
                 doors: [
-                  { at: [-12.5, -38.2], wide: 1.5, high: 2.4, leaves: 2, name: 'west main', glazed: { wide: 9, high: 3.4, across: [1, 1.5, 1, 1.5, 1, 1.5, 1], up: [2.4, 1], doors: [0.206, 0.5, 0.794] } }, // prettier-ignore
+                  { at: [-13.6, -38.2], wide: 1.5, high: 2.4, leaves: 2, name: 'west main', glazed: { wide: 8, high: 3.4, across: [0.875, 1.5, 0.875, 1.5, 0.875, 1.5, 0.875], up: [2.4, 1], doors: [0.203125, 0.5, 0.796875] } }, // prettier-ignore
                   { at: [0.5, -43], wide: 3.2, high: 2.8, kind: 'open', name: 'into A' },
                 ],
                 things: [
-                  { thing: 'doormat', wide: 7.4, deep: 1.3, places: [[-12.5, -39.4]] },
+                  { thing: 'doormat', wide: 7.4, deep: 1.3, places: [[-13.6, -39.4]] },
                   ...studyTables(SEAT_BLUE, [-5.6, -40.6], [-2.6, -40.6]),
                   { thing: 'roundTable', wide: 0.9, high: 0.45, places: [[-16.4, -45.4], [-6, -44.8]] }, // prettier-ignore
                   ...[[-16.4, -45.4], [-6, -44.8]].map(middle => seatedRound('tubChair', middle, 3, 1.05, { cloth: 0x8b8f92 })), // prettier-ignore
@@ -407,6 +409,7 @@ export default {
   fronts: [
     { near: [0.5, -43], windows: null }, // against A
     { near: [3, -48.6], windows: null },
+    ...courtFront([5.65, -60], { long: 24.4, bays: 7, top: 2, cellars: 1 }), // on the court with A and H
     // the storey below lies in the ground at the south and the east
     ...[[-12, -38.2], [5.65, -60]].map(near => ({ near, storeys: [0], windows: null })), // prettier-ignore
     { near: [-25.4, -41], windows: null },
@@ -423,7 +426,8 @@ export default {
 };
 
 // The café's tables on the square, which lies higher than its floor.
-const TABLES = terrace([[-35, -50.6], [-38.6, -52.6], [-38.4, -48.9], [-38.6, -45.4], [-39, -42]], { y: -2.43, color: 0x3d4a44, cloth: [ORANGE] }); // prettier-ignore
+const TERRACE_Y = -2.43;
+const TABLES = terrace([[-35, -50.6], [-38.6, -52.6], [-38.4, -48.9], [-38.6, -45.4], [-39, -42]], { y: TERRACE_Y, color: 0x3d4a44, cloth: [ORANGE] }); // prettier-ignore
 
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
@@ -433,7 +437,7 @@ export const around = {
   things: [
     ...TABLES.things,
     ...atDoor([-27.9, -64.2, -QUARTER], { y: -3, lamps: false }),
-    ...atDoor([-12.5, -38.2, 0], { wide: 7, lamps: false }),
+    ...atDoor([-13.6, -38.2, 0], { wide: 7, lamps: false }),
     // the porch of the health centre, white, with its name in red
     {
       thing: 'doorCanopy',
@@ -476,8 +480,8 @@ export const around = {
     // the deep dark roof over the door in the corner of T and A
     {
       thing: 'doorCanopy',
-      wide: 11,
-      deep: 4.2,
+      wide: 8.4,
+      deep: 2,
       high: 3.6,
       thick: 0.55,
       posts: 2,
@@ -485,11 +489,22 @@ export const around = {
       broad: 0.45,
       lamps: 6,
       color: 0x4b4640,
-      places: [[-12.5, -38.2, 0]],
+      places: [[-13.6, -38.2, 0]],
     },
   ],
   // paved before the café, under its lean-to, and before the health centre
   aprons: [
+    {
+      outline: [
+        [-17.8, -38.2],
+        [-9.4, -38.2],
+        [-9.4, -36.2],
+        [-17.8, -36.2],
+      ],
+      y: 0,
+      surface: 'granite',
+      colour: 0xc0c2c4,
+    },
     {
       outline: [
         [-27.9, -52.8],
@@ -512,8 +527,19 @@ export const around = {
     },
   ],
   flights: [
-    { from: [-33.2, -48.4], to: [-31.8, -48.4], y0: -2.2, y1: -3, width: 8, steps: 5, colour: 0x9b978f }, // the square lies higher than the café
-    { from: [-14.2, -32.6], to: [-14.2, -34], y0: -0.64, y1: 0, width: 6.4, steps: 4 },
+    { from: [-33.2, -48.4], to: [-31.8, -48.4], y0: TERRACE_Y, y1: -3, width: 8, steps: 4, colour: 0x9b978f }, // the square lies higher than the café
+    {
+      from: [-13.6, -31.4],
+      to: [-13.6, -36.2],
+      y0: -2.24,
+      y1: 0,
+      width: 6,
+      steps: 16,
+      surface: 'granite',
+      colour: 0xc0c2c4,
+      rail: { colour: 0x262624 },
+      cheeks: { width: 0.14, rise: 0.08, surface: 'concrete', colour: 0xb1b1b0 },
+    },
   ],
 };
 

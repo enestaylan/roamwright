@@ -242,6 +242,7 @@ export function castCrowdShadow(scene, batch, geometry, [depth, distance], max =
   }
   batch.shadowIndependent = independent;
   mesh.name = batch.mesh.name + ' shadow';
+  mesh.userData.shadowOnly = true; // for whoever reads what is drawn, not what is cast
   mesh.frustumCulled = false;
   mesh.castShadow = true;
   mesh.count = 0;

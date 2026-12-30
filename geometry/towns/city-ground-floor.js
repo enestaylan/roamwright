@@ -138,7 +138,8 @@ function lobbyFront(work, wall, top) {
     for (let i = 0; i < count; i++) addPane(glass, [pitch * i + half, pitch * (i + 1) - half], [0, high], 0.02, room);
     return;
   }
-  walls.slab([0, length], [high, top], [-0.4, 0.06], SIDE.noBack);
+  // on a street the band over it (`buildFront`) hides its upper edge: where they end at a corner only one of them is seen
+  walls.slab([0, length], [high, wall.role === 'street' ? top - 0.21 : top], [-0.4, 0.06], SIDE.noBack);
   for (let i = 0; i <= count; i++) {
     const [u0, u1] = [Math.max(0, pitch * i - half), Math.min(length, pitch * i + half)];
     walls.slab([u0, u1], [0, high], [-0.4, 0.06], SIDE.noBack);
@@ -234,7 +235,8 @@ function dockFront(work, wall, top) {
     wearPart(work, 'trim');
     walls.slab([u0 - 0.2, u1 + 0.2], [v1, v1 + 0.34], [0, 0.06], frontSides(level));
     wearPart(work, 'iron');
-    if (level === LEVEL.near && !hole.door) for (const u of [u0 - 0.12, u1 + 0.12]) walls.drum([u, 0, 0.16], 0.9, [0.08, 0.08], 6);
+    if (level === LEVEL.near && !hole.door)
+      for (const u of [u0 - 0.12, u1 + 0.12]) walls.drum([u, 0, 0.16], 0.9, [0.08, 0.08], { sides: 6 });
   });
 }
 

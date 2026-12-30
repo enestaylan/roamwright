@@ -1,12 +1,12 @@
 /**
  * The parts of a large land that are laid finely as somebody comes near: until then its roads lie there plainly, in their own colours, so that nobody ever sees bare air where
- * the ground should be. What is nearest, and what one makes for, comes first.
+ * the ground should be. What is nearest, and what one makes for, comes first; what one has left far behind lies plainly again, and its fine form is let go of.
  *
  * ```js
  * const country = layCountry({ rect: { x0: -40, z0: -40, x1: 40, z1: 40 }, base: { surface: 'grass', colour: 0x586046 } }),
- *   show = faces => scene.add(cityMesh(faces)),
- *   take = tile => plain[tile]?.removeFromParent(), // what lay there plainly
- *   plain = [];
+ *   fine = new Map(),
+ *   show = (faces, tile) => void (scene.add(fine.set(tile, cityMesh(faces)).get(tile)), (plain[tile].visible = false)),
+ *   take = tile => void (fine.get(tile).removeFromParent(), (plain[tile].visible = true)); // what lies there plainly
  * const nearby = createLandNearby({ country, show, take, reach: 900 }); // with `builders: world.workers` the page itself does nothing
  * nearby.follow(1 / 60, camera.position); // once a frame
  * await nearby.laidBefore({ x: 1010, z: -1662 }); // before somebody is set down there
@@ -22,6 +22,7 @@ import { createForesight } from '../../motion/visitor/foresight.js';
 const ASKED = 3, // so many of them are with the workers at once: whoever turns round is not kept waiting by what lay the other way
   STEP = 12, // metres one goes until it is looked at anew what is near
   AHEAD = 6, // seconds it looks ahead: a tile may wait behind another job of its worker
+  BEHIND = 1.25, // times as far as they are laid finely, they are let go of: whoever turns to and fro at the edge has none come and go
   BEFORE = 260; // metres round a place that lie finely before somebody is set down there: as far as a kerb is seen as one
 
 const awayFrom = ({ x0, z0, x1, z1 }, x, z) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0));
@@ -29,8 +30,8 @@ const awayFrom = ({ x0, z0, x1, z1 }, x, z) => Math.hypot(Math.max(x0 - x, x - x
 /**
  * @param {object} o
  * @param {ReturnType<typeof import('../../geometry/ground/laid-country.js').layCountry>} o.country The land; its `tiles` past the `first` are those that wait.
- * @param {(faces: object) => void} o.show Draws a tile, given as `cityMesh` takes it.
- * @param {(tile: number) => void} o.take Takes away what lay plainly in the place of one, by its number; called right after `show`, so that no frame has both or neither.
+ * @param {(faces: object | null, tile: number) => void} o.show Draws a tile, given as `cityMesh` takes it or null where nothing is to be drawn, in the place of what lies there plainly.
+ * @param {(tile: number) => void} o.take Lets go of what `show` drew for one, by its number, and has it lie plainly again.
  * @param {object | null} [o.builders] The page's workers (`landJobs`); the page builds the tiles itself without them.
  * @param {number} o.reach How far from the visitor they are laid finely, metres.
  * @param {() => Promise<void>} [o.breathe] Waited for between two tiles that the page builds.
@@ -41,10 +42,12 @@ const awayFrom = ({ x0, z0, x1, z1 }, x, z) => Math.hypot(Math.max(x0 - x, x - x
 export function createLandNearby({ country, show, take, builders = null, reach, breathe = async () => {} }) {
   const { tiles, first } = country,
     waiting = new Set(tiles.map((_, tile) => tile).slice(first)),
+    laid = new Set(), // of them, those that lie finely now
     asked = new Set(),
     foresight = createForesight({ seconds: AHEAD }),
     last = { x: Infinity, z: Infinity };
   let isDue = true,
+    goal = null, // where somebody is about to be set down
     settle = null;
   const settled = new Promise(resolve => (settle = resolve));
 
@@ -52,8 +55,8 @@ export function createLandNearby({ country, show, take, builders = null, reach, 
     asked.delete(tile);
     isDue = true;
     if (!waiting.delete(tile)) return; // the page was sooner, or the land is gone
-    if (faces) show(faces);
-    take(tile);
+    laid.add(tile);
+    show(faces, tile);
   }
   function layHere(tile) {
     if (!waiting.has(tile)) return;
@@ -77,6 +80,17 @@ export function createLandNearby({ country, show, take, builders = null, reach, 
       .filter(({ away }) => away <= within)
       .sort((a, b) => a.away - b.away)
       .map(({ tile }) => tile);
+  // Those one has left lie plainly again. Nobody is there to see it: it was laid finely long before one could tell, and is let go of farther off still.
+  function leave({ x, z }) {
+    if (goal && Math.hypot(goal.x - x, goal.z - z) < BEFORE) goal = null;
+    for (const tile of laid) {
+      const away = Math.min(awayFrom(tiles[tile], x, z), goal ? awayFrom(tiles[tile], goal.x, goal.z) : Infinity);
+      if (away <= Math.max(reach, BEFORE) * BEHIND) continue;
+      laid.delete(tile);
+      waiting.add(tile);
+      take(tile);
+    }
+  }
   return {
     settled,
     waiting: () => [...waiting],
@@ -86,11 +100,13 @@ export function createLandNearby({ country, show, take, builders = null, reach, 
       if (!isDue || asked.size >= ASKED) return;
       isDue = false;
       Object.assign(last, { x: eye.x, z: eye.z });
+      leave(eye);
       const next = near([[eye.x, eye.z], ...soon.map(([x, , z]) => [x, z])], reach);
       if (!next.length) settle();
       for (const tile of next) if (asked.size < ASKED) ask(tile);
     },
     laidBefore({ x, z }) {
+      goal = { x, z };
       const all = near([[x, z]], BEFORE);
       if (!all.length) return null;
       // the workers begin with the farthest and the page with the nearest: it is soon done though the workers are at something long
@@ -109,6 +125,7 @@ export function createLandNearby({ country, show, take, builders = null, reach, 
     },
     dispose() {
       waiting.clear();
+      laid.clear();
       settle();
     },
   };

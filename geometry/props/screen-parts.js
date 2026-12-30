@@ -319,22 +319,29 @@ export const mouseOnPad = definePart(
   },
 );
 
-/** A telephone of a desk: its receiver across it, on the hook or, with `off`, beside it, a coiled cord and its keys. */
+/**
+ * A desk telephone or, with `wall`, a call box whose back is centred at the joint and whose armoured cord hangs below.
+ * With `off` the receiver lies beside the set or hangs by the cord. `wide` sizes the case, `color` the finish, `key` the buttons.
+ */
 export const deskTelephone = definePart(
   'deskTelephone',
-  { wide: [0.19, 0.05, 0.6, 'm'], off: [false], of: ['polished'], color: [0x2b2d30], key: [0xd2d4d3] },
+  { wide: [0.19, 0.05, 0.6, 'm'], wall: [false], off: [false], of: ['polished'], color: [0x2b2d30], key: [0xd2d4d3] },
   (into, own) => {
-    const { wide, off, of, color, key, detail } = own,
-      deep = wide * 1.05,
-      tipped = standAt(own, [0, 0, deep / 2]);
-    tipped.at.multiply(new Matrix4().makeRotationX(0.22));
-    within(into, of, own, builder => {
+    const { wide, wall, off, of, color, key, detail } = own,
+      deep = wide * (wall ? 1.45 : 1.05),
+      back = wall ? standAt(own, [0, 0, 0]) : own,
+      foot = wall ? wide * 0.48 : 0.018;
+    // The keys and receiver lie in the same plane on either mounting.
+    if (wall) back.at.multiply(new Matrix4().makeRotationX(Math.PI / 2));
+    const face = standAt(back, [0, wall ? foot : 0, deep / 2]);
+    if (!wall) face.at.multiply(new Matrix4().makeRotationX(0.22));
+    within(into, of, back, builder => {
       const { casing } = metalBench(builder, own, color);
-      casing([-wide / 2, 0, -deep / 2], [wide / 2, 0.018, deep / 2]);
+      casing([-wide / 2, 0, -deep / 2], [wide / 2, foot, deep / 2]);
     });
-    within(into, of, { ...own, at: tipped.at }, builder => {
-      const { casing } = metalBench(builder, own, color);
-      casing([-wide / 2, 0.004, -deep], [wide / 2, 0.036, 0]);
+    within(into, of, face, builder => {
+      const { casing, tube } = metalBench(builder, own, color);
+      casing([-wide / 2, wall ? 0 : 0.004, -deep], [wide / 2, 0.036, 0]);
       if (!detail) {
         const keys = metalBench(builder, { ...own, detail: 2 }, key).casing;
         for (let i = 0; i < 12; i++) {
@@ -342,11 +349,28 @@ export const deskTelephone = definePart(
           keys([x, 0.036, z - 0.006], [x + wide * 0.09, 0.0405, z + 0.006], { against: [[0, -1, 0]] });
         }
       }
-      if (off) return;
-      receiver(builder, new Matrix4().makeTranslation(-wide * 0.27, 0.036, -deep / 2), deep * 0.96, C(color), detail);
+      const grip = -wide * 0.27,
+        long = wall ? Math.min(deep * 0.9, 0.23) : deep * 0.96,
+        centre = wall ? (off ? wide + long / 2 : -deep * 0.54) : -deep / 2;
+      if (wall) {
+        casing([-wide * 0.5, 0, -deep - 0.014], [wide * 0.5, 0.105, -deep]);
+        const hook = -deep * 0.54 - long / 2 + 0.02,
+          end = centre + (off ? -1 : 1) * (long / 2 - 0.02);
+        casing([grip - 0.023, 0.036, hook - 0.013], [grip + 0.023, 0.052, hook + 0.013]);
+        tube(
+          [
+            [wide * 0.23, 0.012, 0],
+            [wide * 0.23, 0.012, wide * 0.7],
+            [grip, 0.048, off ? wide * 0.84 : wide * 0.7],
+            [grip, 0.048, end],
+          ],
+          { thick: 0.01, bend: wide * 0.19, tone: 0.32, sunk: true },
+        );
+      }
+      if (!off || wall) receiver(builder, new Matrix4().makeTranslation(grip, 0.036, centre), long, C(color), detail);
     });
-    if (off) within(into, of, own, builder => receiver(builder, new Matrix4().makeRotationY(0.5).setPosition(-wide, 0, 0), deep * 0.96, C(color), detail)); // prettier-ignore
-    return { top: standAt(own, [0, 0.05, 0], wide, deep) };
+    if (off && !wall) within(into, of, own, builder => receiver(builder, new Matrix4().makeRotationY(0.5).setPosition(-wide, 0, 0), deep * 0.96, C(color), detail)); // prettier-ignore
+    return { top: wall ? standAt(own, [0, deep / 2 + 0.014, foot / 2], wide, foot) : standAt(own, [0, 0.05, 0], wide, deep) };
   },
 );
 

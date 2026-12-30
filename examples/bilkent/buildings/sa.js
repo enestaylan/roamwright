@@ -8,16 +8,18 @@
  *
  * @module
  */
+import { FACULTY_WALL } from '../data/houses.js';
 import { board, dressedAs, hose, seats } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { SCIENCE } from '../notices.js';
+import { BOWL, BOWL_WALL, PANELS } from '../square.js';
 
 const WHITE = 0xcbc8bf,
-  RENDER = 0xe6e7e6,
+  RENDER = FACULTY_WALL.SA,
   FLOORS = 0x8f8880, // the brown-grey storeys of its rear
   GRANITE = 0x4a4c4f,
-  TRAVERTINE = 0xcdbfa4,
+  TRAVERTINE = 0xbdb7aa,
   OAK = 0xa9753f,
   TURN = Math.PI / 4; // the hall lies across the corner of the house
 
@@ -42,11 +44,32 @@ const DRESS = {
   north: [board(SCIENCE, [-20.21, -12.3, Math.PI / 2]), hose([-20.21, 1.7, Math.PI / 2]), seats([-18.38, -14, -Math.PI / 2])],
 };
 
+// By the way into the south wing on the ground floor: what is on which floor, as its board says.
+const DIRECTORY = {
+  thing: 'floorsSign',
+  y: 1.25,
+  board: {
+    title: 'FEN FAKÜLTESİ / FACULTY OF SCIENCE',
+    floors: [
+      { name: 'İkinci Kat / Second Floor', rooms: ["DEKANLIK OFİSİ / DEAN'S OFFICE", 'FİZİK BÖLÜMÜ / DEPARTMENT OF PHYSICS'] },
+      {
+        name: 'Birinci Kat / First Floor',
+        rooms: [
+          'MATEMATİK BÖLÜMÜ / DEPARTMENT OF MATHEMATICS',
+          'FAKÜLTE AKADEMİK İNGİLİZCE GELİŞTİRME PROGRAMI / FACULTY ACADEMIC ENGLISH',
+        ],
+      },
+      { name: 'Zemin Kat / Ground Floor', tag: 'A Blok / A Block', rooms: ['LABORATUVARLAR / LABORATORIES', 'DERSLİKLER / CLASSROOMS'] },
+    ],
+  },
+  places: [[...inHall(17.35, HALL.gallery - 0.075), (-3 * Math.PI) / 4]],
+};
+
 // The gallery on both sides of the hall and at both its ends, and the hall itself, on one floor.
-const middle = ({ hall, front, back = {}, sides = {} }) => ({
+const middle = ({ hall, front, back = {}, sides = {}, south = {} }) => ({
   line: along(HALL.half),
   parts: [
-    { name: 'gallerySouth', ...quiet, sides: { [hall.name]: 'open', back: 'open', ...sides } },
+    { name: 'gallerySouth', ...quiet, sides: { [hall.name]: 'open', back: 'open', ...sides }, ...south },
     {
       line: along(-HALL.half),
       parts: [
@@ -164,15 +187,79 @@ const upper = (index, wings) => ({
   stairs: index < 3 ? STAIRS : undefined,
 });
 
-// its hollow front, from the south-east wing to the north one
-const FRONT = [[24.3, 14.2], [24.3, 10.3], [19.5, 9.8], [13.7, 8.5], [8.3, 6.3], [4.6, 3.9], [1.1, 1.1], [-1.1, -1.1], [-3.6, -4], [-5.5, -6.8], [-7.9, -12], [-9.1, -17.4], [-9.8, -24.2], [-14.1, -24.4]]; // prettier-ignore
+// Its hollow front is a part of a circle whose middle lies before the door; `turn` in degrees from there, to the south-east wing first.
+const ARC = { x: 24.83, z: -24.83, radius: 35.2 };
+const onArc = (turn, radius = ARC.radius) => {
+  const [cos, sin] = [Math.cos((turn * Math.PI) / 180) * Math.SQRT1_2, Math.sin((turn * Math.PI) / 180) * Math.SQRT1_2];
+  return [ARC.x + radius * (sin - cos), ARC.z + radius * (sin + cos)].map(part => +part.toFixed(3));
+};
+const arcOf = (from, to, radius, pieces) => Array.from({ length: pieces + 1 }, (_, i) => onArc(from + ((to - from) * i) / pieces, radius));
+
+// Seven bays to each side of the door, a window and a pier each, all in degrees of that circle.
+const DOOR_BAY = 4.07, // half of the straight piece the door is in
+  FRONT_BAYS = Array.from({ length: 7 }, (_, i) => ({ window: 4.803 + i * 5.45, pier: 8.873 + i * 5.45, next: i < 6 ? 10.253 + i * 5.45 : 44 })), // where each begins, and the next bay
+  WING = FRONT_BAYS.flatMap(({ window, pier }) => [window, pier]),
+  FRONT = [[24.3, 14.2], ...[44, ...WING.toReversed(), DOOR_BAY, -DOOR_BAY, ...WING.map(turn => -turn), -44].map(turn => onArc(turn)), [-14.1, -24.4]]; // prettier-ignore
+const RIBBON = { sill: 1.6, head: 3.1, panes: [2, 1], frame: 0x26282a }, // the long row of windows over the portico, dark from end to end
+  PORTICO_WHITE = { surface: 'render', colour: 0xcfccc3, wear: 0.15 },
+  LIGHT_PANEL = { surface: 'panel', colour: 0xb5b2aa },
+  PILASTER = { width: 0.55, out: 0.25, to: 2, ends: false, surface: 'paint', colour: 0xd6d3ca }; // up to the portico's roof
+const frontRows = FRONT_BAYS.flatMap(({ window, pier, next }, i) =>
+  [1, -1].flatMap(side => {
+    const near = onArc((side * (window + pier)) / 2),
+      nearPier = onArc((side * (pier + next)) / 2),
+      one = { every: 9, width: 2.3, sill: 0.9 }; // in the middle of its bay
+    return [
+      { near, base: null, margin: 0.05, windows: null },
+      { near, storeys: [0], windows: { ...one, head: 2.3, under: LIGHT_PANEL } },
+      { near, storeys: [1], windows: { ...one, head: 2.2, under: i < 2 ? LIGHT_PANEL : undefined } },
+      ...(i < 6 ? [{ near, storeys: [2], windows: { ...one, ...RIBBON, width: 2.4 } }] : []),
+      { near, storeys: [3], windows: { ...one, width: 0.5, sill: 1.6, head: 1.78, panes: [1, 1] } },
+      {
+        near: nearPier,
+        base: null,
+        margin: 0.03,
+        windows: null,
+        piers: { ...PILASTER, every: ((next - pier) * Math.PI * ARC.radius) / 360 },
+      },
+      ...(i < 5 ? [{ near: nearPier, storeys: [2], windows: { ...one, ...RIBBON, width: 0.76, panes: [1, 1] } }] : []),
+    ];
+  }),
+);
+
+// The bowl of the fountain as it lies in this plan: the forecourt ends at the wall round it, and goes in to its steps where that wall is open.
+const AT = { x: -60, z: 155.3, turn: -0.056 };
+const roundBowl = (half, radius) => {
+  const [x, z] = [BOWL.x + Math.cos(half * Math.PI) * radius - AT.x, BOWL.z + Math.sin(half * Math.PI) * radius - AT.z],
+    [cos, sin] = [Math.cos(AT.turn), Math.sin(AT.turn)];
+  return [x * cos - z * sin, x * sin + z * cos].map(part => +part.toFixed(3));
+};
+const BY_BOWL = [
+  ...[1.13, 1.105, BOWL_WALL.way[1]].map(half => roundBowl(half, BOWL_WALL.inner + BOWL_WALL.deep - 0.02)),
+  ...[1, 0.5, 0].map(share => roundBowl(BOWL_WALL.way[0] + (BOWL_WALL.way[1] - BOWL_WALL.way[0]) * share, BOWL_WALL.inner)),
+  ...Array.from({ length: 41 }, (_, i) =>
+    roundBowl(BOWL_WALL.way[0] - ((BOWL_WALL.way[0] - 0.3) * i) / 40, BOWL_WALL.inner + BOWL_WALL.deep - 0.02),
+  ),
+];
+
+// The curved screen of travertine that goes on from the portico's north end round the bowl, its openings wider than its piers.
+const SCREEN = (() => {
+  const [from, to, bend] = [[-6.2, -24.3], [16.6, -44.7], 2.17], // metres it bows away from the bowl
+    [dx, dz] = [to[0] - from[0], to[1] - from[1]],
+    long = Math.hypot(dx, dz);
+  return Array.from({ length: 25 }, (_, i) => {
+    const share = i / 24,
+      off = bend * 4 * share * (1 - share);
+    return [from[0] + dx * share + (dz / long) * off, from[1] + dz * share - (dx / long) * off].map(part => +part.toFixed(3));
+  });
+})();
 
 /** The house as `readBuilding` takes it (docs/walk-in-buildings.md). */
 export default {
   name: 'Fen Fakültesi (SA)',
-  at: [-60, 155.3],
+  at: [AT.x, AT.z],
   y: 4.9,
-  turn: -0.056,
+  turn: AT.turn,
   outline: [
     ...[[-18.7, 29.9], [25.9, 29.9], [26.1, 14.1], ...FRONT, [-14.2, -26.4], [-28.9, -26.5]], // prettier-ignore
     ...[
@@ -210,13 +297,17 @@ export default {
     crown: { kind: 'parapet', high: 0.9, surface: 'render', colour: RENDER, wear: 0.25 },
   },
   fronts: [
-    // the tall bay over the main door
+    // its hollow front behind the portico, and the two short blind ends of it
+    ...frontRows,
+    ...[[24.25, 12.3], [-12.2, -24.3]].map(near => ({ near, base: null, windows: null })), // prettier-ignore
+    // over the main door: the window of the first floor, then what the tower's tall one shows
     {
       near: [0, 0],
-      storeys: [1, 2, 3],
+      base: null,
       margin: 0.15,
-      windows: { at: [1.555], width: 2.75, sill: 0.05, head: 3.4, panes: [5, 5], bar: 0.05, frame: 0x1f2123 },
+      windows: { every: 9, width: 2.4, sill: 0.05, head: 3.4, panes: [4, 4], bar: 0.05, frame: 0x1f2123 },
     },
+    { near: [0, 0], storeys: [2, 3], windows: { every: 9, width: 2.4, sill: 0.05, head: 3.5, panes: [1, 1], bar: 0.05, frame: 0x1f2123 } },
     // its rear: brown-grey storeys with long rows of windows, each with a small hood, under a blind white wall
     ...[
       [4, 29.9],
@@ -237,6 +328,7 @@ export default {
       ...storey(STOREYS[0], {
         hall: {
           sides: { cornerSouth: 'open', cornerNorth: 'open' },
+          south: { things: [DIRECTORY] },
           hall: {
             name: 'hall',
             floor: { surface: 'tile', colour: 0xb3aea3, wear: 0.12 },
@@ -257,7 +349,7 @@ export default {
                 parts: [
                   {
                     ...{ name: 'porch', floor: { surface: 'felt', colour: 0x2d2c2b }, wall: { surface: 'panel', colour: 0x2f2d2b } },
-                    ...{ ceiling: { surface: 'panel', colour: 0x2f2d2b, high: 2.7 }, lamps: { every: 2.5, power: 0.7 } },
+                    ...{ ceiling: { surface: 'panel', colour: 0x2f2d2b, high: 3.95 }, lamps: { every: 2.5, power: 0.7 } },
                     doors: [
                       {
                         at: [0, 0],
@@ -265,7 +357,7 @@ export default {
                         high: 2.4,
                         leaves: 2,
                         name: 'main',
-                        glazed: { wide: 2.7, high: 3.4, across: 3, up: [2.4, 1], color: 0x1f2123 },
+                        glazed: { wide: 2.7, high: 3.9, across: 3, up: [2.4, 1.5], color: 0x1f2123 },
                       },
                       { to: 'hall', wide: 1.8, high: 2.3, leaves: 2, look: { panes: true, color: 0x1f2123, of: 'iron' } },
                     ],
@@ -389,21 +481,32 @@ export const around = {
       bars: 8,
       places: [[...inHall(middleOf, 0), TURN + Math.PI / 2]],
     },
-    // the glass tower over the door: a tall window with a round head, its two sides and its rounded roof
+    // the tower over the door: a wall with a round top, one tall window in it, and the vault it closes
     {
       thing: 'piercedWall',
-      bars: [4, 6],
+      top: 'round',
+      bars: [4, 12],
       across: 1,
-      y: 11.4,
-      wide: 3.4,
-      high: 5.2,
-      thick: 0.2,
-      tiers: [{ foot: 0.2, high: 4.8, wide: 3, rise: 1.5 }],
-      color: RENDER,
-      places: [[0.75, -0.75, (Math.PI * 3) / 4]],
+      y: 6.9,
+      wide: 5,
+      high: 10.6,
+      thick: 0.3,
+      tiers: [{ foot: 0.1, high: 9, wide: 2.1, rise: 1.05 }],
+      ...{ color: RENDER, frame: 0x26282a },
+      places: [[-0.02, 0.02, TURN * 3]],
     },
-    { thing: 'barrelSkylight', y: 14.75, wide: 3.36, long: 3.3, rise: 1.7, every: 1, kerb: 0.15, color: 0x3a3c3e, places: [[-0.45, 0.45, (Math.PI * 3) / 4]] }, // prettier-ignore
-    { thing: 'wallName', letters: { text: 'SA', high: 0.55, out: 0.05, color: 0x4a4642 }, y: 7.05, places: [[5.6, 4.35, 2.5]] }, // left of the door for who comes
+    {
+      thing: 'piercedWall',
+      top: 'round',
+      y: 14.95,
+      wide: 4.9,
+      high: 2.5,
+      thick: 4,
+      tiers: [],
+      color: RENDER,
+      places: [[...inHall(2.15, 0), TURN * 3]],
+    },
+    { thing: 'wallName', letters: { text: 'SA', high: 0.3, out: 0.03, color: 0x6b6862 }, y: 1.9, places: [[1.35, 1.34, TURN * 3]] }, // left of the door for who comes
     // the arched gable at the rear, half a round window in it, and the rounded roof it closes
     {
       thing: 'piercedWall',
@@ -418,37 +521,34 @@ export const around = {
       places: [[-28.74, 9, -Math.PI / 2]], // a little before the wall under it
     },
     { thing: 'barrelSkylight', y: 15, wide: 6.4, long: 6.12, rise: 3.2, every: 1.5, bars: 8, places: [[-25.6, 9, Math.PI / 2]] },
-    // before the front: the long wall one sits on
-    ...[
-      [9.5, 1.8],
-      [-1.8, -9.5],
-    ].map(([x, z], i) => ({ thing: 'stoneBench', wide: 7, slab: { stone: 0x8c8a86 }, places: [[x + 1.8, z - 1.8, i ? 2.55 : 2.15]] })),
-    // and behind each half of it a bed of petunias
-    ...[
-      [9.5, 1.8],
-      [-1.8, -9.5],
-    ].map(([x, z], i) => ({
-      thing: 'trough',
-      long: 6.8,
-      deep: 0.95,
-      high: 0.36,
-      thick: 0.1,
-      full: 0.92,
-      color: 0x8c8a86,
-      water: 0x3a2c20,
-      places: [[x + 1.05, z - 1.05, i ? 2.55 : 2.15]],
-    })),
-    ...[[9.5, 1.8], [-1.8, -9.5]].map(([x, z], i) => ({ thing: 'grassTufts', wide: 6.6, deep: 0.8, count: 120, high: 0.26, grass: [0x4f6a34, 0x5c7a3c], flowers: 1, flower: [0xc23a5a, 0xd9698f, 0xe9e0e6, 0x7a3a8a], petal: 0.05, y: 0.31, seed: i + 5, places: [[x + 1.05, z - 1.05, i ? 2.55 : 2.15]] })), // prettier-ignore
+    // the shrubs along the wall, on both sides of the door
+    ...[1, -1].flatMap(side =>
+      Array.from({ length: 26 }, (_, i) => ({
+        ...{
+          thing: 'clippedBush',
+          wide: 0.8 + ((i * 7) % 5) * 0.06,
+          high: 0.62 + ((i * 5) % 4) * 0.09,
+          shaggy: 0.14,
+          seed: i * 2 + (side + 1) / 2,
+        },
+        places: [[...onArc(side * (8 + i * 1.3), ARC.radius - 0.95 + ((i * 3) % 4) * 0.07), i]],
+      })),
+    ),
   ],
   aprons: [
-    // the paving of its forecourt, from wing to wing, and a step's breadth before the side door
-    { outline: [...FRONT, [-4, -31], [31, 4]], y: 0, surface: 'flags', colour: 0xb4ab98, wear: 0.2 },
+    // the paving of its forecourt, from wing to wing, and the landing under the upper crossing, north of the facing stairs
+    { outline: [...FRONT, [-7.4, -24.4], ...SCREEN.slice(0, 7), ...BY_BOWL, [31, 4]], y: 0, ...PANELS },
+    // and in it the two beds along the wall
+    ...[1, -1].map(side => ({
+      outline: [...arcOf(side * 7, side * 41.5, ARC.radius - 0.35, 24), ...arcOf(side * 41.5, side * 7, ARC.radius - 1.5, 24)],
+      ...{ y: 0.03, surface: 'soil', colour: 0x4a3b2c, wear: 0.5 },
+    })),
     {
       outline: [
-        [-28.9, -4.5],
-        [-32, -4.5],
-        [-32, -1.3],
-        [-28.9, -1.3],
+        [-28.9, -9.2],
+        [-32.4, -9.2],
+        [-32.4, -2.25],
+        [-28.9, -2.25],
       ],
       y: 0,
       surface: 'flags',
@@ -456,45 +556,30 @@ export const around = {
       wear: 0.3,
     },
   ],
-  // the portico of travertine before the whole hollow front; before the door its columns are round, fluted and slender
+  // the portico before the whole hollow front: pairs of travertine columns with a fluted shaft between, short white piers on them, and over those a deep white eave;
+  // before the door its columns are fluted and slender
   colonnades: [
     {
-      line: [
-        [25.6, 7.5],
-        [20.2, 7],
-        [14.7, 5.7],
-        [9.7, 3.7],
-        [6.3, 1.5],
-        [2.9, -1.1],
-        [1.1, -2.9],
-        [-1.4, -5.9],
-        [-2.9, -8.2],
-        [-5.1, -13],
-        [-6.2, -17.9],
-        [-6.9, -24.4],
-      ],
-      ...{ foot: 0, high: 4.6, every: 4.2, pair: 0.85, beam: { high: 0.9, deep: 0.9 }, roof: 'wall' }, // its roof goes back to the house
-      column: { kind: 'square', broad: 0.55 },
+      line: arcOf(42.6, -42.6, 32.4, 48),
+      ...{ foot: 0, high: 6.3, every: 5.75, pair: 1.2, column: { kind: 'square', broad: 0.7 } },
+      ...{ plinth: { high: 0.18, out: 0.15 }, head: { high: 2, out: 0.1 }, between: { kind: 'fluted', broad: 0.55, out: 0.2 } },
+      post: { high: 1.1, broad: 0.8, ...PORTICO_WHITE },
+      beam: { high: 1.45, deep: 0.6, ...PORTICO_WHITE },
+      ...{ eave: { out: 1.1, clear: 1 }, joists: { every: 0.7, high: 0.3 }, roof: 'wall' }, // its roof goes back to the house
       ...{ surface: 'stone', colour: TRAVERTINE },
-      gap: { near: [2, -2], wide: 4.4, columns: { kind: 'fluted', broad: 0.42, many: 2 } },
+      gap: { near: [1.92, -1.92], wide: 3, columns: { kind: 'fluted', broad: 0.42, many: 2 } },
     },
-    // and on, free of the house, as a curved screen with three openings between the bowl of the fountain and the square; where it runs is a guess
+    // and on from its north end, free of the house, as a curved screen round the bowl of the fountain
     {
-      line: [
-        [25, -37.3],
-        [24.7, -45.8],
-        [22.5, -53.6],
-        [18.6, -60.4],
-      ],
-      ...{ foot: -0.4, high: 4.6, every: 7.9, pair: 1, beam: { high: 0.9, deep: 0.9 } },
-      column: { kind: 'square', broad: 0.6 },
-      ...{ surface: 'stone', colour: TRAVERTINE },
+      line: SCREEN,
+      ...{ foot: -1, high: 4.5, every: 3.9, pair: 0.8, beam: { high: 1.4, deep: 0.95 } },
+      ...{ column: { kind: 'square', broad: 0.62 }, head: { high: 0.9, out: 0.06 } },
+      ...{ surface: 'stone', colour: 0xcdbfa4 },
     },
   ],
   bridges: [
     { from: [-26.5, -26.5], to: [-34.3, -31.4], y: 4.2, wide: 2.4, high: 3, glazed: true, name: 'to SB' }, // from storey to storey, upstairs
     { from: [-28.9, -4.6], to: [-36.2, -4.5], y: 4.2, wide: 2.2, high: 2.8, glazed: true, name: 'to SU' },
-    { from: [15.5, 29.9], to: [15.7, 44.6], y: 4.2, wide: 2.4, high: 1.1, open: true, name: 'to SL' }, // a way in the open, with rails
   ],
 };
 
@@ -522,7 +607,6 @@ export const people = [
   { use: 'swivelChair', does: 'write', share: 0.55, hours: OFFICE },
   { use: 'computerPlace', does: 'type', share: 0.5, hours: DAY },
   { use: 'computerPlace', does: 'type', share: 0.25, hours: EVENING },
-  { rooms: ['around'], use: 'sittingWall', does: 'sit', with: ['coffee', 'phone', 'book'], many: 8, hours: DAY },
 ];
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */

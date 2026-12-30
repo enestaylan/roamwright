@@ -11,9 +11,10 @@ import { sstep } from 'roamwright/math/numbers/scalar.js';
 import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { BOXES, COVER, CRESTS, OUTLINES, RELIEF, ROADS, SQUARES } from '../data/around.js';
 import { bareLand } from '../levels.js';
-import { FAR_ROADS, PLAIN, ROUND_ROADS, courts, farWoods } from '../outskirts.js';
+import { FAR_ROADS, PLAIN, ROUND_ROADS, farWoods, openPlaces } from '../outskirts.js';
 import { BORDER, COUNTRY } from './hold.js';
 import { LANDMARKS } from './landmarks.js';
+import { QUARTERS } from './skyline.js';
 
 const LOOKS = ['villa', 'flats', 'tower', 'office', 'public', 'works', 'mosque'], // as the data numbers them
   LAMPS = { road: 42, street: 60 }, // metres from one street lamp to the next
@@ -33,8 +34,8 @@ const lines = (text, axes = 2, unit = 2) => readPackedLines(text, axes, 1).map(l
 // Within the campus's own land, past where one can go: the open slopes among its roads and houses are planted too.
 function openSlopes() {
   const { away, reach } = BORDER.border,
-    outlines = [...PLAIN, ...courts(), ...farWoods().map(points => ({ points }))],
-    isClear = clearGround({ roads: [...ROUND_ROADS, ...FAR_ROADS], houses: outlines.map(({ points }) => ({ footprint: points })) });
+    outlines = [...PLAIN.map(({ points }) => points), ...openPlaces(), ...farWoods()],
+    isClear = clearGround({ roads: [...ROUND_ROADS, ...FAR_ROADS], houses: outlines.map(footprint => ({ footprint })) });
   return (x, z, kind) => kind !== 'wood' && away(x, z) > reach + NEAREST && isClear(x, z);
 }
 
@@ -65,6 +66,7 @@ export function aroundCampus() {
     })),
     houses: {
       marks: LANDMARKS,
+      skyline: QUARTERS,
       boxes: rows(BOXES, 7).map(([x, z, w, d, turn, storeys, look]) => {
         const [wide_, deep, lies] = w >= d ? [w, d, 0] : [d, w, Math.PI / 2];
         return { x: x * 2, z: z * 2, long: wide_ * 2, deep: deep * 2, turn: (turn / 32) * Math.PI + lies, storeys, look: LOOKS[look] };

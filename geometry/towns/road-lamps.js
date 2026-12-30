@@ -1,6 +1,6 @@
 /**
  * The lamps of roads and car parks: a mast with one arm or two, straight or bent over like a neck, each with a flat head; a low post under a dish; a post with a coloured band and a lit
- * head, as new squares have them. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
+ * head, as new squares have them; a louvred bollard for a garden path. Kinds of `buildFitting` (street-fittings.js). Worker-safe.
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -11,6 +11,7 @@
  *   here = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
  * buildFitting(faces, { ...here, kind: 'roadLamp', x: 0 }); // one bent arm out over the road
  * buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
+ * buildFitting(faces, { ...here, kind: 'bollardLamp', up: 0.85, colour: 0x2e3236, x: 17 });
  * buildFitting(faces, { ...here, kind: 'dishLamp', x: 20 });
  * buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });
  * const [light] = roadLampLights({ ...here, kind: 'roadLamp', x: 0 }); // where it shines from, over the lane
@@ -25,6 +26,7 @@ import { C } from '../builder/primitives.js';
 
 const LIT = [1, 0.93, 0.8],
   IRON = 0x24272a,
+  BOLLARD = 0.8, // metres to the cap, with the glass centred a tenth of a metre below it
   BENT = 7, // pieces a bent arm is of
   ROUND = 8; // faces round a head
 
@@ -38,6 +40,7 @@ export const ROAD_LAMP = Object.freeze({ up: 8, arm: 1.7, arms: 1, bend: 'neck',
  * @returns {{ x: number, y: number, z: number }[]} One place for each head, metres.
  */
 export function roadLampLights({ x, y, z, ax, az, kind, up, arm = ROAD_LAMP.arm, arms = ROAD_LAMP.arms }) {
+  if (kind === 'bollardLamp') return [{ x, y: y + (up ?? BOLLARD) - 0.1, z }];
   if (kind !== 'roadLamp') return [{ x, y: y + (up ?? 4), z }];
   return (arms > 1 ? [1, -1] : [1]).map(side => ({ x: x - az * arm * side, y: y + (up ?? ROAD_LAMP.up), z: z + ax * arm * side }));
 }
@@ -92,6 +95,25 @@ export const ROAD_LAMPS = Object.freeze({
       head(faces, { up, from: way * (reach - 0.06), way, colour: headColour });
     }
   },
+  /** A path light, `up` metres to its cap. Three sloping rings shade the glass from above. */
+  bollardLamp(faces, { up = BOLLARD, colour = IRON }) {
+    const high = up - 0.1;
+    faces.use(SURFACE.paint, C(colour), 0.34, GLOSS);
+    faces.turned([0, 0, 0], [[0.084, 0], [0.084, 0.017], [0.062, 0.028], [0.056, high - 0.09], [0.079, high - 0.08], [0.079, high - 0.073], [0.05, high - 0.073]], { sides: 16 }); // prettier-ignore
+    for (const offset of [-0.035, 0, 0.035]) {
+      faces.turned([0, high + offset, 0], [[0.05, 0], [0.086, -0.012], [0.086, -0.005], [0.05, 0.008]], { sides: 16 }); // prettier-ignore
+    }
+    faces.turned([0, high, 0], [[0.05, 0.068], [0.083, 0.068], [0.083, 0.078], [0.064, 0.092], [0, 0.1]], { sides: 16 }); // prettier-ignore
+    faces.use(SURFACE.lamp, LIT, 0);
+    faces.turned(
+      [0, high, 0],
+      [
+        [0.05, -0.073],
+        [0.05, 0.068],
+      ],
+      { sides: 16 },
+    );
+  },
   /** A post with a flat dish over a glass, `up` metres to its rim and `round` the dish's radius. */
   dishLamp(faces, { up = 4, round = 0.36, colour = 0x7f8280, dishColour = colour }) {
     faces.use(SURFACE.paint, C(colour), 0.45, GLOSS);
@@ -106,20 +128,16 @@ export const ROAD_LAMPS = Object.freeze({
     faces.use(SURFACE.lamp, LIT, 0);
     faces.turned([0, up - 0.26, 0], [[0.05, 0], [0.085, 0.03], [0.095, 0.2], [0.06, 0.26]], { sides: 12 }); // prettier-ignore
   },
-  /** A square post in one colour with a band in another, and a lit head of the post's own breadth: `up` metres high. */
-  bandLamp(faces, { up = 4.6, colour = 0xa8322c, bandColour = 0xe9e7e0, wide = 0.14 }) {
-    const half = wide / 2;
+  /** A square post, `up` metres high and `wide` broad, with a band of white glass round it that is its light: `band` metres of it, `cap` metres under its top. */
+  bandLamp(faces, { up = 5.2, colour = 0xa8322c, wide = 0.16, band = 0.46, cap = 0.42 }) {
+    const half = wide / 2,
+      glass = half - 0.006;
     faces.use(SURFACE.metal, C(IRON), 0.4);
     faces.slab([-half - 0.05, half + 0.05], [0, 0.03], [-half - 0.05, half + 0.05], SIDE.all - SIDE.bottom);
-    const stretch = (from, to, tone) => {
-      faces.use(SURFACE.paint, C(tone), 0.25, GLOSS);
-      faces.slab([-half, half], [from, to], [-half, half], SIDE.all - SIDE.bottom);
-    };
-    stretch(0.03, up * 0.6, colour);
-    stretch(up * 0.6, up * 0.68, bandColour);
-    stretch(up * 0.68, up - 0.62, colour);
+    faces.use(SURFACE.paint, C(colour), 0.25, GLOSS);
+    faces.slab([-half, half], [0.03, up - cap - band], [-half, half], SIDE.all - SIDE.bottom);
+    faces.slab([-half, half], [up - cap, up], [-half, half], SIDE.all);
     faces.use(SURFACE.lamp, LIT, 0);
-    faces.slab([-half + 0.01, half - 0.01], [up - 0.62, up - 0.06], [-half + 0.01, half - 0.01], SIDE.all - SIDE.bottom - SIDE.top);
-    stretch(up - 0.06, up, colour);
+    faces.slab([-glass, glass], [up - cap - band, up - cap], [-glass, glass], SIDE.all - SIDE.bottom - SIDE.top);
   },
 });

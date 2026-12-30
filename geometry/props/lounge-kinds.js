@@ -1,9 +1,12 @@
 /**
- * The recipes of what makes a court, a café or a lobby its own: chairs woven of cane, slats of wood on a wall or by themselves, padded cloth that swallows sound, a bed of pebbles.
+ * The recipes of what makes a court, a café or a lobby its own: chairs woven of cane, slats of wood on a wall or by themselves, sound-absorbing panels, beds of pebbles, decks of slatted tiles,
+ * round seats of stone, still water in a basin.
  *
  * @level whole
  * @module
  */
+import { deckTiles } from './deck-tiles.js';
+import { brimBasin, drumSeat } from './court-parts.js';
 import { paddedPanel } from './padded-panel.js';
 import { pebbleBed } from './pebble-bed.js';
 import { slatPanel } from './slat-parts.js';
@@ -17,14 +20,14 @@ export const LOUNGE = {
   wovenChair: { title: 'Armchair of woven cane', recipe: { chair: { part: wovenChair } } },
   slatPanel: {
     takesRoom: ({ wide = 3, high = 2.6, deep = 0.035 }) => ({ wide, deep: deep + 0.03, high, back: 0 }),
-    title: 'Slats of wood on a wall',
+    title: 'Slats on a wall',
     bars: false,
     recipe: { slats: { part: slatPanel } },
   },
   slatScreen: {
     takesRoom: ({ wide = 1.8, high = 2, deep = 0.06 }) => ({ wide, deep: deep + 0.03, high, back: 0 }),
     title: 'Screen of slats',
-    usual: { wide: 1.8, high: 2, broad: 0.06, deep: 0.06, gap: 0.09, board: null },
+    usual: { wide: 1.8, high: 2, broad: 0.06, deep: 0.06, gap: 0.09, board: false },
     recipe: { slats: { part: slatPanel } },
   },
   paddedPanel: {
@@ -33,5 +36,8 @@ export const LOUNGE = {
     bars: false,
     recipe: { panel: { part: paddedPanel } },
   },
+  deckTiles: { title: 'Deck of slatted tiles', bars: false, shades: false, recipe: { deck: { part: deckTiles } } },
   pebbleBed: { title: 'Bed of pebbles', bars: false, recipe: { bed: { part: pebbleBed } } },
+  drumSeat: { title: 'Seat of stone, round', recipe: { seat: { part: drumSeat } } },
+  brimBasin: { title: 'Basin full to its brim', recipe: { basin: { part: brimBasin } } },
 };

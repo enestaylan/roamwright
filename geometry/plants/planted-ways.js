@@ -12,14 +12,17 @@
  *   ] }],
  *   seed: 5,
  * });
+ * const wood = plantGroves({ plots: [{ points: [[0, 0], [20, 0], [20, 30], [0, 30]], kinds: ['lime', 'ash'], apart: 4 }] });
+ * const pits = plantTreePits({ ash: [[3, 4, 0.6], [9, 4, 1]] }, size => size > 0.8 ? 0.6 : 0.4);
  * plants[0]; // { x, z, kind: 'lime', size, turn }
  * ```
  *
  * @level place
- * @need rows of trees, a belt of wood, a hedge or a rough verge along a road, a drive or a path
+ * @need rows of trees, a belt of wood, a hedge tree pits in paving or a rough verge along a road, a drive or a path
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
 import { lerp } from '../../math/numbers/scalar.js';
 import { lineDistance } from '../ground/path-field.js';
 import { PointBuckets } from '../ground/point-buckets.js';
@@ -144,4 +147,56 @@ export function plantWays({ ways, isFree = () => true, clear = [], seed = 0 }) {
         }
     }
   return planted.filter(({ hedge }) => !hedge || pieces.get(hedge) >= LEAST).map(({ needs: _, row: __, hedge: ___, ...plant }) => plant);
+}
+
+/**
+ * Trees planted one by one, then plots filled with loose rows. A plot's random draws stay the same as its rim or gaps change.
+ * @param {object} [o]
+ * @param {{kind:string, points:number[][], size?:number, min?:number, spread?:number}[]} [o.lines] Known trunks, each one's size scaled by
+ * `min` (0.88) plus a random part of `spread` (0.24).
+ * @param {{points:number[][], kinds:string[], apart:number, size?:number[], chance?:number, rim?:number, loose?:number}[]} [o.plots]
+ * Each outline, kinds, metres between trees, size range, chance of a tree (0.92), clear rim in metres (0.8) and scatter as a share of spacing (0.45).
+ * @param {number} [o.seed=0]
+ * @returns {{kind:string,x:number,z:number,size:number}[]} The trees in planting order.
+ */
+export function plantGroves({ lines = [], plots = [], seed = 0 } = {}) {
+  const random = mulberry32(seed),
+    trees = [];
+  for (const { kind, points, size = 1, min = 0.88, spread = 0.24 } of lines)
+    for (const [x, z] of points) trees.push({ kind, x, z, size: size * (min + spread * random()) });
+  for (const { points, apart, kinds, size = [0.8, 1.2], chance = 0.92, rim = 0.8, loose = 0.45 } of plots) {
+    if (!(apart > 0) || !kinds.length) throw new RangeError('A grove needs positive tree spacing and at least one kind');
+    const xs = points.map(point => point[0]),
+      zs = points.map(point => point[1]),
+      x1 = Math.max(...xs),
+      z1 = Math.max(...zs),
+      z0 = Math.min(...zs) + apart / 3;
+    for (let x = Math.min(...xs) + apart / 3; x < x1; x += apart)
+      for (let z = z0; z < z1; z += apart) {
+        const px = x + (random() - 0.5) * apart * loose,
+          pz = z + (random() - 0.5) * apart * loose,
+          kind = kinds[Math.floor(random() * kinds.length)],
+          tall = size[0] + (size[1] - size[0]) * random();
+        if (
+          random() < chance &&
+          insidePolygon(points, px, pz) &&
+          insidePolygon(points, px + rim, pz) &&
+          insidePolygon(points, px - rim, pz) &&
+          insidePolygon(points, px, pz + rim) &&
+          insidePolygon(points, px, pz - rim)
+        )
+          trees.push({ kind, x: px, z: pz, size: tall });
+      }
+  }
+  return trees;
+}
+
+/**
+ * Pair each mapped tree with its opening in the paving, keeping the order of species and stems.
+ * @param {Record<string,number[][]>} rows Rows of [x, z, size] by species. Size is a scale factor, one by default.
+ * @param {(size:number,name:string)=>number} [halfWidth] Half the side of the opening in metres, by default half a metre.
+ * @returns {{name:string,x:number,z:number,size:number,half:number}[]} A tree and its pit at the same centre.
+ */
+export function plantTreePits(rows, halfWidth = () => 0.5) {
+  return Object.entries(rows).flatMap(([name, row]) => row.map(([x, z, size = 1]) => ({ name, x, z, size, half: halfWidth(size, name) })));
 }

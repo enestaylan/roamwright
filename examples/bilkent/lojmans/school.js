@@ -6,12 +6,14 @@
  */
 import { OPEN_SKY, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
+import { guardFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { houseBody } from 'roamwright/geometry/premises/house-body.js';
 import { layPorch } from 'roamwright/geometry/premises/level-decks.js';
 import { layFascia } from 'roamwright/geometry/premises/porch-fittings.js';
 import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
+import { practiceSounds } from 'roamwright/runtime/sound/practice-sounds.js';
 
 const FLOOR = -44.9, // of the school, metres; the ground stands up to it everywhere but at the entrance
   HALL_FLOOR = -46,
@@ -115,7 +117,10 @@ export const schoolSteps = () =>
     { name: SCHOOL, outline: ANNEX, at: [0, 0], y: FLOOR, turn: 0 },
     {
       flights: [
-        { from: [STEPS[0], -742.3], to: [STEPS[1], -742.3], y0: -RISE, y1: 0, width: 4.6, steps: 3, surface: 'granite', colour: 0xb9afa0 },
+        guardFlight({
+          ...{ from: [STEPS[0], -742.3], to: [STEPS[1], -742.3], y0: -RISE, y1: 0 },
+          ...{ width: 4.6, steps: 3, surface: 'granite', colour: 0xb9afa0 },
+        }),
       ],
     },
   );
@@ -170,6 +175,16 @@ export function buildSchool(faces, groundAt) {
   }
   return { panels, solids: [...porch.solids, ...solids] };
 }
+
+/** What is heard from its rooms by day, as rows for `createSoundPlaces`: the piano upstairs to the west, a violin over the south door, a clarinet towards the hall. */
+export const schoolSounds = practiceSounds({
+  rooms: [
+    { at: [184.4, FLOOR + 4.6, -728], plays: 'piano' },
+    { at: [196, FLOOR + 4.6, -717], plays: 'violin' },
+    { at: [184.4, FLOOR + 1.6, -738], plays: 'clarinet' },
+  ],
+  ...{ hours: [9, 18.5], heard: 62 },
+});
 
 /** Where the pupils of the school come out: its entrance, seen from the foot of the steps. */
 export const SCHOOL_DOOR = { x: 174.6, z: -742.3, yaw: -Math.PI / 2 };

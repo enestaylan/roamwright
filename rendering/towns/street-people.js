@@ -16,7 +16,7 @@
  * @module
  */
 
-import { TODAY_JOBS, looksBesideHeads, readyForPeople } from '../../geometry/people/crowd-today-jobs.js';
+import { TODAY_JOBS, kitOfPeople, looksBesideHeads, readyForPeople, runWithKit } from '../../geometry/people/crowd-today-jobs.js';
 import { todaysCrowd } from '../../geometry/people/crowd-today.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { looksAsked } from '../people/crowd-batches.js';
@@ -51,7 +51,8 @@ export async function paintStreetPeople(pool) {
  */
 export function sendForStreetPeople(pool, { looks, characters, city, persons, kinds } = {}) {
   if (!pool.pooled()) return;
-  const { orderAllAhead } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look, needs: readyForPeople(pool) });
+  const needs = readyForPeople(pool),
+    { orderAllAhead } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look, needs, after: kitOfPeople(pool) });
   // the first body on a worker costs it seconds, and what the town itself is made of must not wait behind bodies: half of them at most
   orderAllAhead(
     looksAsked(todaysCrowd({ looks, characters, city, persons, kinds }).looks, kinds),
@@ -81,7 +82,8 @@ export function sendForStreetPeople(pool, { looks, characters, city, persons, ki
 export function createStreetPeople({ uniforms, pool, looks, characters, city, persons, kinds, nearHeads = {}, ...rest }) {
   const { fars, ...options } = todaysCrowd({ looks, characters, city, persons, kinds }),
     needs = pool.pooled() ? readyForPeople(pool) : null,
-    { orderCrowdLook } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look, needs }),
+    after = pool.pooled() ? kitOfPeople(pool) : null,
+    { orderCrowdLook } = createBodyOrders(pool, { lookJob: TODAY_JOBS.look, needs, after }),
     crowd = createCrowdSystem({
       ...options,
       kinds,
@@ -93,7 +95,7 @@ export function createStreetPeople({ uniforms, pool, looks, characters, city, pe
       createFarMaterial: () => createStreetPeopleMaterial(uniforms, { far: true }),
       nearHeads: nearHeads && {
         createMaterials: streetHeadMaterials(uniforms),
-        order: (look, seed) => pool.run(TODAY_JOBS.head, { look, seed }, [], needs),
+        order: (look, seed) => runWithKit(pool, TODAY_JOBS.head, { look, seed }),
         ...nearHeads,
         prepare: async root => {
           await personTexturesPainted();

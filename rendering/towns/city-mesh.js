@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { fillQuadIndices } from '../../geometry/meshes/quad-parts.js';
 
-const SHORT = 65536; // corners that an index of two bytes can tell apart
+const SHORT = 16383; // faces whose corners two bytes can number: 65535 itself ends a strip on the card
 
 /**
  * Makes a geometry of whole faces, four corners to each and without an index, as `createPieceBatch` takes it.
@@ -42,15 +42,14 @@ export function cityGeometry({ position, normal, paint, along, kind, sphere, box
  * Makes a mesh of its own of some faces, for what moves or stands outside a quarter's batches. It throws a shadow and takes one. The page lets go of
  * its arrays once the card has them.
  *
- * @param {import('../../geometry/builder/city-surface.js').CityFaces | object} faces The faces, or what `parts()` made of them, as the makers of landmarks give it.
+ * @param {import('../../geometry/builder/city-surface.js').CityFaces | object} faces The faces, or what `parts()` made of them, as the makers of landmarks give it, or `sharedCorners` of that.
  * @param {THREE.Material} material One of the town's own (`createCityMaterial`).
  * @returns {THREE.Mesh} The mesh.
  */
 export function cityMesh(faces, material) {
   const parts = typeof faces.parts === 'function' ? faces.parts() : faces,
-    index = new (parts.faces * 4 > SHORT ? Uint32Array : Uint16Array)(parts.faces * 6),
+    index = parts.index ?? fillQuadIndices(new (parts.faces > SHORT ? Uint32Array : Uint16Array)(parts.faces * 6), 0, parts.faces),
     geometry = cityGeometry(parts);
-  fillQuadIndices(index, 0, parts.faces);
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
   const mesh = new THREE.Mesh(cardOnly(geometry), material);
   mesh.castShadow = mesh.receiveShadow = true;

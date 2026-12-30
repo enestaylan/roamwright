@@ -4,11 +4,13 @@
  * @level part
  * @module
  */
+import { insidePolygon } from '../../math/plane/polygon.js';
 import { leftOf, outlineRound, overlapsOf } from '../../math/plane/shared-edges.js';
 import { clearPlace } from './door-place.js';
 import { FRONT_DEFAULTS, frontWith, planFront } from './front-plan.js';
 
 const NEAR = 0.02, // metres at which two corners are one
+  BESIDE = 0.05, // metres to either side of a line at which it is asked what lies there
   JAMB = 0.12, // metres of wall a door keeps beside it
   PARAPET = 1, // metres of wall left where an open side would be a fall into a court
   GLASS_ENDS = 0.4, // metres under the next floor where a wall of glass ends
@@ -20,6 +22,8 @@ export const DOORS = Object.freeze({
   inner: Object.freeze({ wide: 0.9, high: 2.1, leaves: 1, kind: 'hinged', swings: 'in' }),
   outer: Object.freeze({ wide: 1.8, high: 2.3, leaves: 2, kind: 'hinged', swings: 'both' }),
 });
+const CLEAR = 0.5, // metres before a wall at which the land against it is read
+  OVER_LAND = 0.08; // and by which a sill lies over it at the least
 const KINDS = ['hinged', 'sliding', 'revolving', 'open'];
 
 const farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az),
@@ -37,12 +41,33 @@ function nearestOn({ from, to, length }, [x, z]) {
   return { u, off: Math.hypot(from[0] + ux * u - x, from[1] + uz * u - z) };
 }
 
+// The stretches of a line that run through the middle of what is within these outlines, as the wall of a cellar does under the floor of a wider storey.
+function withinOf({ from, to, length }, rounds) {
+  const [ux, uz] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length],
+    cuts = [0, length];
+  for (const [[ax, az], [bx, bz]] of rounds.flatMap(edgesOf)) {
+    const [a, b] = [(az - from[1]) * ux - (ax - from[0]) * uz, (bz - from[1]) * ux - (bx - from[0]) * uz];
+    if (a === b || a * b > 0) continue;
+    const [x, z] = along([ax, az], [bx, bz], (farFrom([ax, az], [bx, bz]) * a) / (a - b)),
+      u = (x - from[0]) * ux + (z - from[1]) * uz;
+    if (u > 0 && u < length) cuts.push(u);
+  }
+  cuts.sort((a, b) => a - b);
+  // a court is an outline in an outline
+  const isWithin = (x, z) => rounds.filter(round => insidePolygon(round, x, z)).length % 2 === 1;
+  return cuts.slice(1).flatMap((end, i) => {
+    const [x, z] = along(from, to, (cuts[i] + end) / 2),
+      isBoth = [-BESIDE, BESIDE].every(off => isWithin(x + uz * off, z - ux * off));
+    return isBoth ? [{ from: cuts[i], to: end }] : [];
+  });
+}
+
 /**
  * The fronts of a building: each stretch of outer wall that goes straight up through one or more storeys, without its windows yet.
  *
  * @param {{ storeys: object[], front: object, fronts: object[], cellars: number }} plan
  * @returns {object[]} Each with its line `from` `to` (outside to its right), `length`, the numbers of its storeys, the `levels` of their floors and its top, its
- *   `words`, `bare`, the stretches of its top that no wall stands on, and `free`, those of its foot that stand on none.
+ *   `words`, `bare`, the stretches of its top that no wall stands on and no room lies over, and `free`, those of its foot that stand on none.
  */
 export function frontsOf({ storeys, front, fronts, cellars }) {
   const all = [];
@@ -70,7 +95,7 @@ export function frontsOf({ storeys, front, fronts, cellars }) {
     for (const each of below) {
       if (here.includes(each)) continue;
       const covered = rounds.flatMap(round => overlapsOf([each.from, each.to], round, true));
-      each.bare = leftOf(0, each.length, covered);
+      each.bare = leftOf(0, each.length, [...covered, ...withinOf(each, rounds)]);
     }
     below = here;
   }
@@ -178,11 +203,17 @@ function wallsIn(storey, { style, fronts }) {
         for (const round of b.round)
           for (const { from, to } of overlapsOf(edge, round)) {
             taken.push({ from, to });
-            if (b.isSky) add(from, to, { b: b.id, kind: 'outer', side: sideOf(a, b), falls: Boolean(b.over) });
-            else if (a.id < b.id) add(from, to, { b: b.id, ...between(a, b, style) });
+            if (b.isSky) {
+              const side = sideOf(a, b);
+              add(from, to, { b: b.id, kind: 'outer', side, falls: Boolean(b.over) && side === 'open' }); // a wall with its windows needs no rail
+            } else if (a.id < b.id) add(from, to, { b: b.id, ...between(a, b, style) });
           }
       }
-      for (const { from, to } of leftOf(0, long, taken)) add(from, to, { kind: 'outer' });
+      for (const { from, to } of leftOf(0, long, taken)) {
+        // Only the stretches facing the street. A courtyard still has its own side.
+        const open = a.told.openFront;
+        add(from, to, open ? { kind: 'outer', side: 'open', falls: storey.y > 0 && !a.over } : { kind: 'outer' });
+      }
     }
   }
   for (const wall of walls) {
@@ -250,7 +281,8 @@ function readDoor(told, room, { storey, walls, style }) {
     room2 = wall.length - wide - JAMB * 2;
   if (room2 < -JAMB)
     throw new RangeError(`${room.where}: a door ${wide.toFixed(2)} m wide does not go into a wall of ${wall.length.toFixed(2)} m`);
-  const free = (door.glazed && wall.front ? wall.front.levels.at(-1) - wall.y : wall.height) - 0.05; // a glass front may go up through several storeys
+  const sill = Math.max(room.y, other?.y ?? room.y);
+  const free = (door.glazed && wall.front ? wall.front.levels.at(-1) : wall.y + wall.height) - sill - 0.05; // a glass front may go up through several storeys
   if (high > free)
     throw new RangeError(
       `${room.where}: a door ${high.toFixed(2)} m high does not go into ${door.glazed ? 'a front' : 'a storey'} of ${(free + 0.05).toFixed(1)} m`,
@@ -275,7 +307,7 @@ function readDoor(told, room, { storey, walls, style }) {
     u,
     x,
     z,
-    y: wall.y,
+    y: sill,
     ax,
     az,
     nx: -az,
@@ -289,22 +321,22 @@ function readDoor(told, room, { storey, walls, style }) {
   }
   door.ways = waysOf(door);
   wall.doors.push(door);
-  if (wall.kind !== 'outer') wall.holes.push({ kind: 'door', door, u0: u - wide / 2, u1: u + wide / 2, v0: wall.y, v1: wall.y + high });
+  if (wall.kind !== 'outer') wall.holes.push({ kind: 'door', door, u0: u - wide / 2, u1: u + wide / 2, v0: sill, v1: sill + high });
   return door;
 }
 
-// Where a room is open to a court, or parted from it by glass alone, its wall is one hole beside its doors.
-function courtSide(wall, front) {
+// Where a room is open to the street or a court, or parted from it by glass alone, its wall is one hole beside its doors.
+function outerSide(wall, front) {
   const { side, u0, length, y, height, doors, falls, storey } = wall;
   if (side !== 'open' && side !== 'glass') return [];
   const taken = doors.map(({ u, opening }) => ({ from: u - opening.wide / 2 - JAMB, to: u + opening.wide / 2 + JAMB })),
-    { windows } = front.own[front.storeys.indexOf(storey)];
+    { windows, parapet = true } = front.own[front.storeys.indexOf(storey)];
   return leftOf(JAMB, length - JAMB, taken).map(({ from, to }) => ({
     ...(side === 'glass' ? { ...FRONT_DEFAULTS.windows, ...windows, kind: 'window', hood: null, under: null, over: null, panes: [Math.max(1, Math.round((to - from) / 1.3)), 2] } : { kind: 'way' }), // prettier-ignore
     ...{
       u0: u0 + from,
       u1: u0 + to,
-      v0: y + (side === 'glass' ? 0.06 : falls ? PARAPET : 0),
+      v0: y + (side === 'glass' ? 0.06 : falls && parapet ? PARAPET : 0),
       v1: y + height - GLASS_ENDS,
       storey: front.storeys.indexOf(storey),
     },
@@ -366,10 +398,10 @@ function partedBy(holes, walls, front, { thick, inner }) {
 /**
  * The walls and the doors of all storeys; the fronts get their holes.
  *
- * @param {{ storeys: object[], style: object, fronts: object[], who: string }} plan
+ * @param {{ storeys: object[], style: object, fronts: object[], landAt?: (x: number, z: number) => number, who: string }} plan `landAt`, the land outside, metres over its ground floor.
  * @returns {{ walls: object[], doors: object[] }}
  */
-export function wallsOf({ storeys, style, fronts, who }) {
+export function wallsOf({ storeys, style, fronts, landAt, who }) {
   const walls = [],
     doors = [];
   for (const storey of storeys) {
@@ -386,11 +418,12 @@ export function wallsOf({ storeys, style, fronts, who }) {
           door,
           u: wall.u0 + door.u,
           storey: front.storeys.indexOf(wall.storey),
+          sill: door.y,
           width: door.opening.wide,
           high: door.opening.high,
         })),
       );
-    const sides = own.flatMap(wall => courtSide(wall, front)),
+    const sides = own.flatMap(wall => outerSide(wall, front)),
       isFree = hole => !sides.some(side => side.u0 < hole.u1 && side.u1 > hole.u0 && side.v0 < hole.v1 && side.v1 > hole.v0),
       // a room told `blind` has no window, whatever the front has in a row
       blind = own.filter(wall => storeys[wall.storey].rooms.some(room => room.id === wall.a && room.told.blind)),
@@ -399,12 +432,20 @@ export function wallsOf({ storeys, style, fronts, who }) {
         blind.some(
           wall => (u0 + u1) / 2 > wall.u0 && (u0 + u1) / 2 < wall.u0 + wall.length && v0 >= wall.y - 0.01 && v0 < wall.y + wall.height,
         ),
+      // the land stands against a wall in a slope: no window looks into it
+      isOver = ({ u0, u1, v0 }) =>
+        !landAt ||
+        [u0, u1].every(u => {
+          const [x, z] = along(front.from, front.to, u),
+            [ax, az] = along([0, 0], [front.to[1] - front.from[1], front.from[0] - front.to[0]], -CLEAR);
+          return landAt(x + ax, z + az) < v0 - OVER_LAND;
+        }),
       planned = planFront(
         { ...front.words, storeys: front.own },
         { length: front.length, levels: front.levels, ground: front.lowest, doors: told },
       );
     front.holes = [
-      ...partedBy([...planned.filter(hole => hole.kind === 'door' || isFree(hole)), ...sides], own, front, {
+      ...partedBy([...planned.filter(hole => hole.kind === 'door' || (isFree(hole) && isOver(hole))), ...sides], own, front, {
         thick: style.thick,
         inner: walls.filter(({ kind }) => kind === 'wall'),
       }),

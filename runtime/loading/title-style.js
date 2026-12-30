@@ -96,7 +96,12 @@ export const TITLE_CSS = `
   object-fit: cover;
   object-position: var(--tt-picture-at, 50% 50%);
 }
-/* an upright page with a picture of its own: the words stand in its sky, and what it is of stands whole under them */
+/* over a picture the words stand in its sky, and what it is of stands whole under them */
+.tt-page:has(.tt-picture) {
+  --tt-pad: 6vh;
+  justify-content: flex-start;
+}
+/* so too on an upright page with a picture of its own */
 @media (max-aspect-ratio: 3/4) {
   body:not(.turned) .tt-page:has(.tt-picture source) {
     --tt-pad: 9vh;
@@ -500,6 +505,23 @@ body.crossing .tt-page > :not(.ld-bar, canvas) {
   min-height: calc(8 * 1.45em);
   font-size: 12px;
   line-height: 1.4;
+}
+/* over a picture they stand at its foot in a few short rows, on a veil of their own, and leave what it shows in view */
+.tt-page:has(.tt-picture) .tt-hints {
+  grid-template-columns: repeat(3, auto auto);
+  gap: 2px 12px;
+  min-height: 0;
+  margin-top: auto;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: color-mix(in srgb, ${themed('ink')} 62%, transparent);
+  font-size: 11.5px;
+  text-shadow: none;
+}
+@container page (max-width: 720px) {
+  .tt-page:has(.tt-picture) .tt-hints {
+    grid-template-columns: repeat(2, auto auto);
+  }
 }
 /* the keys are named for those who have a keyboard; a touched screen is told how to move once inside */
 body.touch .tt-hints {

@@ -8,6 +8,19 @@ title: geometry/premises
 
 Every module of `geometry/premises/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A balcony with a rounded corner, or a half-round one, on thin columns
+
+`buildBowedBalcony` of `geometry/premises/bowed-balcony.js` ([Parts](part.md)). A balcony whose corners go round in one bend: its slab, a solid parapet along its edge with a thin rail on it, and slender columns that carry one over another down to the ground. Built in the frame of its wall; a front has such by `round` of its `balconies` (`FrontBalconies`). Worker-safe.
+
+```js
+import { CityFaces, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { buildBowedBalcony } from 'roamwright/geometry/premises/bowed-balcony.js';
+
+const faces = new CityFaces();
+faces.place(wallFrame([0, 0], [12, 0], 0).frame);
+buildBowedBalcony(faces, [2, 7], 3, { depth: 1.8, round: [0, 1.4], trim: { surface: SURFACE.render, colour: [0.8, 0.79, 0.75], wear: 0.3 } });
+```
+
 ## A basement's front court, a light well or the way down to a door under the street
 
 `layAreaway` of `geometry/premises/areaway.js` ([Parts](part.md)). A narrow court dug down along a house, before the doors or the windows of a storey that lies under the street: walls that hold the land back, with a rail on them, open where steps lead down. Its floor is laid with the ground (`groundAround`). Worker-safe.
@@ -87,7 +100,7 @@ const looks = { flats: { windows: { every: 3.6, width: 1.5, sill: 0.9, head: 2.3
 readBuilding(plan); // as `standClosedHouses` builds it
 ```
 
-**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js), [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
+**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js), [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js).
 
 ## A covered bridge between two houses, storey to storey
 
@@ -97,11 +110,46 @@ readBuilding(plan); // as `standClosedHouses` builds it
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { layBridge } from 'roamwright/geometry/premises/covered-bridge.js';
 
-const [faces, panes] = [new CityFaces(), new CityFaces()];
+const [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
 layBridge({ from: [0, 0], to: [0, 14], y: 4.2, wide: 2.4, high: 2.8, glazed: true }).build(faces, panes);
 ```
 
-**Gives back:** `solids`, `build`.
+**Gives back:** `things`, `solids`, `build`.
+
+## A domed hall, a chapel, a mosque or a reading room with light from above, walked into
+
+`buildHallLanternOutside` of `geometry/premises/hall-lantern.js` ([Parts](part.md)). A lantern over a hall: its ceiling rises in rows of three-cornered facets from many sides to a ring, and on the ring stands a dome of glass within a lattice of ribs; from outside, a roof that falls to every side of the hall with the same dome on it. One word of a room, `lantern`, tells both. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { buildHallLanternOutside } from 'roamwright/geometry/premises/hall-lantern.js';
+
+const lantern = { foot: 7, eye: 3.4, rise: 4, dome: { high: 3.4 } }, // a hall of prayer, a reading room
+  chapel = { sides: 4, foot: 5, eye: 1.8, rise: 5, tiers: 1, dome: { high: 4.5, point: 0.6, ribs: 8 } },
+  market = { sides: 12, foot: 9, eye: 5, rise: 3, tiers: 3, dome: null }; // a round light of glass in the roof
+const building = readBuilding({
+  name: 'Reading room',
+  outline: [[0, 0], [0, 18], [18, 18], [18, 0]],
+  storeys: [{ height: 6, rooms: { name: 'room', lantern, doors: [{ at: [9, 18] }] } }],
+});
+const [room] = building.rooms, // room.lantern.top: metres its dome rises to
+  faces = new CityFaces();
+buildHallLanternOutside(faces, room.lantern); // as `buildOutside` does for the whole house
+```
+
+## A flight at a doorway with floors to walk on and solid rails
+
+`stepPrisms` of `geometry/premises/entrance-steps.js` ([Parts](part.md)). Steps at a raised doorway. The floor of the lower room stays level except immediately before the sill. Worker-safe.
+
+```js
+import { stepPrisms } from 'roamwright/geometry/premises/entrance-steps.js';
+
+const flight = { from: [0, 3], to: [0, 0], y0: 0, y1: 0.36, width: 5, steps: 3, returns: true, rail: {} };
+const { floors, rails } = stepPrisms(flight);
+```
+
+**Gives back:** Prisms for createPrismField in the flight's frame. Where steps overlap the highest stands first.
 
 ## A floor a few steps up within a room, with a low wall along its edge
 
@@ -118,15 +166,17 @@ const room = startRoom('cafe', { x: 0, z: 0 }, { surfaces: ['wood', 'polished'] 
 
 **Gives back:** The same with each step's `from`, `out` and `many` worked out.
 
-## A floor in stripes of two colours
+## A floor in stripes of two colours, a band of black stone or pebbles let into a floor
 
-`stripedFloor` of `geometry/premises/floor-stripes.js` ([Parts](part.md)). A floor laid in bands of two stuffs by turns, stone or boards: which of its parts are of the one, and which of the other. The bands are counted from the plan's own middle, so that they run on from room to room. Worker-safe.
+`stripedFloor` of `geometry/premises/floor-stripes.js` ([Parts](part.md)). A floor laid in more stuffs than one: in bands of two by turns, stone or boards, counted from the plan's own middle, so that they run on from room to room; and with strips and shapes of others let into it at any slant: black granite across a court, pebbles along a wall, brass in a hall. Worker-safe.
 
 ```js
-import { stripedFloor } from 'roamwright/geometry/premises/floor-stripes.js';
+import { laidFloor, stripedFloor } from 'roamwright/geometry/premises/floor-stripes.js';
 
 const { own, other } = stripedFloor([[[0, 0], [0, 3], [4, 3], [4, 0]]], { wide: [0.9, 0.3], along: 'x' });
 other.length; // 2: bands 0.3 m broad that run along x, each after 0.9 m of the floor's own
+const court = laidFloor([[[0, 0], [0, 9], [9, 9], [9, 0]]], { surface: 'flags', inlays: [{ line: [[0, 0], [9, 9]], wide: 0.5, surface: 'granite', colour: 0x2b2d2f }] });
+court.map(({ stuff }) => stuff.surface); // ['flags', 'granite']
 ```
 
 **Gives back:** Convex parts again.
@@ -142,6 +192,20 @@ const rails = joinRails([{ from: [0, 0], to: [4, 0], y: 3 }, { from: [4, 0], to:
 ```
 
 **Gives back:** `line`, `y`. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
+
+## A front of a house of today in a frame of bays, with narrow windows between fins on its top floor
+
+`framedBays` of `geometry/premises/framed-bays.js` ([Parts](part.md)). A front in a frame: piers from bay to bay, in each bay a window of several panes over a panel, and on top a floor of narrow windows between fins. It is told in rows for the `fronts` of a building's plan, so all else a plan says of its walls still holds. Worker-safe.
+
+```js
+import { framedBays } from 'roamwright/geometry/premises/framed-bays.js';
+
+const rows = framedBays([6, 8], { long: 12, bays: 4, top: 2 });
+rows[0].piers.every; // 3
+rows[1].storeys; // [2]
+```
+
+**Gives back:** Two rows: the whole wall with its bays, then its top storey. **Shown by:** [bilkent/court-front.js](../../examples/bilkent/court-front.js).
 
 ## A gabled porch before a shop, a station or a village hall
 
@@ -172,6 +236,23 @@ const faces = new CityFaces().use(SURFACE.stone, [0.6, 0.55, 0.45], 0.4),
 ```
 
 **Gives back:** For `createPrismField`. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
+
+## A garden wall, a screen wall before a front or a gate in a wall beside a house of today
+
+`layFreeWall` of `geometry/premises/free-wall.js` ([Parts](part.md)). A wall of today that stands free beside a house: the screen before a front, the wall round a garden, a yard or a school, with its openings, a deep frame round a gate and a coping. Told in `around` as `walls`. The old lime-rendered one is `gardenBoundary`, a city's is `geometry/towns/town-wall.js`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layFreeWall } from 'roamwright/geometry/premises/free-wall.js';
+
+const faces = new CityFaces(),
+  gate = { at: [0, 0], wide: 4, to: 3.6, frame: { broad: 0.6, deep: 2 } };
+layFreeWall({ line: [[-12, 0], [12, 0]], high: 4.6, surface: 'travertine', openings: [gate, { every: 2.6, wide: 0.5, from: 1, to: 3.4 }] }).build(faces); // a screen
+layFreeWall({ line: [[0, 6], [0, 18], [16, 18], [16, 6]], high: 1.9, surface: 'brick', colour: 0x9a5a40 }).build(faces); // round a garden
+layFreeWall({ line: [[20, 0], [28, 0], [28, 8], [20, 8]], closed: true, high: 0.5, thick: 0.45, cap: { high: 0.06, colour: 0x8a5f3a, surface: 'wood' } }).build(faces); // to sit on
+```
+
+**Gives back:** `solids`, `build`.
 
 ## A hipped roof of tiles over any convex outline, with caps on its hips and chimneys
 
@@ -205,7 +286,25 @@ const plan = hallOnlyPlan({
 }); // as `readBuilding` takes it
 ```
 
-**Gives back:** A plan, as `readBuilding` takes it. **Shown by:** [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js), [bilkent/buildings/nanotam.js](../../examples/bilkent/buildings/nanotam.js).
+**Gives back:** A plan, as `readBuilding` takes it.
+
+## A house on uneven ground whose door is neither buried nor in the air
+
+`outerWalls` of `geometry/premises/house-ground.js` ([Parts](part.md)). How a closed house stands on ground that is laid later: its walls as one sees them from outside, a handful of places before them and before its door at which the finished ground is worked out once, and from those heights the ground anywhere beside it and how far its steps go down. A world keeps the heights in a table, so that its workers build the house without laying the land. Worker-safe.
+
+```js
+import { groundBySpots, groundSpots, onWall, outerWalls, stepsDrop } from 'roamwright/geometry/premises/house-ground.js';
+
+const heightAt = (x, z) => -0.12 * z, // the finished ground, as `layCountry(...).heightAt` gives it
+  walls = outerWalls([[0, 0], [12, 0], [12, 8], [0, 8]]), // prettier-ignore
+  door = { wall: walls.find(({ az, ax }) => ax > 0.9 && az === 0), u: 6 },
+  heights = groundSpots(walls, door).map(([x, z]) => heightAt(x, z)), // kept in a table
+  { groundAt, before } = groundBySpots(heights, walls),
+  floor = groundAt(...onWall(door.wall, door.u, 0.6)) + 0.6;
+console.log(stepsDrop(before, floor, 1.5)); // metres from the door down to where its steps end
+```
+
+**Gives back:** The walls as one sees them from outside: each `from` its left end `to` its right one, `ax` and `az` the way along it, `far` its length. **Shown by:** [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js), [bilkent/worked.js](../../examples/bilkent/worked.js).
 
 ## A house whose walls lie under creeper, up to the eaves and round its windows
 
@@ -223,6 +322,20 @@ createPlantBeds({ material: createSmallPlants().shrubBatchMaterial }).standRows(
 ```
 
 **Gives back:** Beds for `createPlantBeds`: patches of `WALL_COVERS` (geometry/plants/wall-cover-kinds.js) by kind, each row `[x, y, z, size, turn, red, green, blue]`. **Shown by:** [bilkent/creepers.js](../../examples/bilkent/creepers.js).
+
+## A house's round end in bays, or a front stepped by its piers, as corners for its plan and its rooms
+
+`roundEnd` of `geometry/premises/plan-lines.js` ([Parts](part.md)). Lines of a plan that are no plain rectangle: the corners of a round end that is an arc of bays, and a front that steps out at its piers. The rooms behind take their share of the same line, so walls and rooms meet. Worker-safe.
+
+```js
+import { roundEnd, steppedLine } from 'roamwright/geometry/premises/plan-lines.js';
+
+const end = roundEnd({ x: 0, z: 0, radius: 10, first: 0, bay: 30, bays: 6 });
+end.corner(3); // [10, 0]: the fourth of its seven corners
+steppedLine({ face: 0, out: 1, piers: [[4, 2]], from: 6, to: 0 }).length; // 6: its two ends and the four corners of the pier
+```
+
+**Gives back:** `corner` by its number from 0 to `bays`; `corners` those of `list` from one number to another; `middle` halfway between two of them, the next if none is told; `all` their numbers, `every` the first and each `step`th that ends with the last. **Shown by:** [bilkent/buildings/b.js](../../examples/bilkent/buildings/b.js).
 
 ## A ledge, an eave or a base that goes round a corner
 
@@ -244,7 +357,7 @@ layMitred(faces, { across: [0, front.length], up: [3, 3.2], deep: [0, 0.3], ends
 
 **Gives back:** `at` as `cornerOf` gives it, null where it goes on in one line. Null: none meets it there.
 
-## A lettered board over a door, or round lamps in the underside of a porch
+## A lettered board over a door, round lamps in the underside of a porch or the ceiling of a hall
 
 `layFascia` of `geometry/premises/porch-fittings.js` ([Parts](part.md)). What a porch over a door carries: a board along one of its brims with raised letters, and round lamps flush under it. `layPorch` fits both where it is told a `fascia` or `lamps`; each serves alone on any wall or under any ceiling. Worker-safe.
 
@@ -258,6 +371,76 @@ layFlushLamps(faces, { places: [[1.5, 3], [4.5, 3]], y: 2.6 });
 ```
 
 **Gives back:** The height its letters have. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
+
+## A minaret, a bell tower or a clock tower of today beside a house
+
+`layCladTower` of `geometry/premises/clad-tower.js` ([Parts](part.md)). A slim tower of today beside a house, clad in slabs: square with its corners cut, narrowing in stages, with narrow slots that are lit at night, small box balconies on its four sides and a tall pointed cap. A minaret, the bell tower of a church, the clock or stair tower of a school. An old one of many sides, in a builder's stone, is `slenderTower` (geometry/towns/slender-tower.js). Told in `around` as `towers`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layCladTower } from 'roamwright/geometry/premises/clad-tower.js';
+
+const faces = new CityFaces(),
+  slots = [{ from: 4, to: 12, wide: 0.3 }];
+layCladTower({ at: [0, 0], wide: 3.3, stages: [{ to: 16, wide: 2.8, slots }, { to: 30, wide: 1.8 }], balconies: [{ up: 16 }], cap: { high: 8 } }).build(faces); // a minaret
+layCladTower({ at: [12, 0], wide: 4, cut: 0, stages: [{ to: 14, wide: 4, slots: [{ from: 10, to: 13, wide: 2 }] }], cap: { high: 3, ends: 'cross' } }).build(faces); // bells
+layCladTower({ at: [24, 0], wide: 3, stages: [{ to: 12, wide: 3 }], wall: { surface: 'brick', colour: 0x9a5a40 }, cap: null }).build(faces); // a stair
+```
+
+**Gives back:** `top` is its height with its cap.
+
+## A narrow stair between two walls, steps up to a stage, a flight of stone steps with a hand rail
+
+`blockFlight` of `geometry/premises/block-flight.js` ([Parts](part.md)). A straight flight of steps as solid blocks, and the line of a rail beside it: a narrow stair between two walls, steps up to a stage, a way up beside a tower. Any way it runs; what it stands on, what it is of and who may walk on it are the caller's. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layTube } from 'roamwright/geometry/builder/city-tube.js';
+import { blockFlight } from 'roamwright/geometry/premises/block-flight.js';
+import { buildBlock } from 'roamwright/geometry/premises/level-faces.js';
+
+const faces = new CityFaces(),
+  stair = blockFlight({ foot: [0, 0], way: [1, 0], steps: 12, tread: 0.3, wide: 1.4, from: 0, to: 2 });
+for (const { points, up } of stair.blocks) buildBlock(faces, points, up);
+layTube(faces, stair.rail({ across: 0.6 }), 0.022);
+```
+
+**Gives back:** Its steps from the lowest, each an outline counter-clockwise from above with its foot and top; `head`, where the last riser stands; `at`, a place `[x, z]` so far on from the foot and across; `heightAt`, the line through the edges of its steps; `rail`, the points of a hand rail that runs on level `before` and `after` it. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
+
+## A picture, a board or an extinguisher on the wall of a room with slanting walls or a corner in it, and not in the air before it
+
+`wallsBehind` of `geometry/premises/walls-behind.js` ([Parts](part.md)). The true wall behind what hangs in a room that is no plain box: a room is furnished in the largest box within it (`boxesOfRoom`), and where a wall runs askew or has a corner, the side of that box is not the wall. This lays a place on the wall behind it, turned as the wall is, or tells that there is none. Worker-safe.
+
+```js
+import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { boxesOfRoom } from 'roamwright/geometry/premises/room-boxes.js';
+import { wallsBehind } from 'roamwright/geometry/premises/walls-behind.js';
+
+const building = readBuilding({ name: 'Askew', outline: [[0, 0], [0, 8], [12, 8], [10, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] }),
+  [room] = building.rooms,
+  [box] = boxesOfRoom(building, room, buildCell(building, building.cells[0]).floors.get(room.id));
+const onWall = wallsBehind(building, room, { ...box, y: room.y });
+onWall({ x: 0, z: -box.deep / 2, yaw: 0 }, { gap: 0, wide: 1 }); // `{ x, z, yaw }` on the wall in the frame of the box, or null
+```
+
+**Gives back:** The place with its back `gap` metres before the wall behind it; null where no wall, whole over its breadth, stands within two metres behind. `orGlass` takes a glazed wall too, as for the whiteboard of a room that has nothing else.
+
+## A pitched glass roof over a mall's street, an arcade or a market hall
+
+`readRidge` of `geometry/premises/glass-ridge.js` ([Parts](part.md)). A glass roof of two slopes over an opening in a flat one, as over the street of a shopping centre or a market hall: rafters and bars with panes between them, glazed ends, and trusses that one sees from below. A roof light of a plan has it by its word `pitched`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { readRidge, layRidgeSteel } from 'roamwright/geometry/premises/glass-ridge.js';
+
+const hole = [[2, 2], [2, 10], [38, 10], [38, 2]];
+const ridge = readRidge({ rise: 2.6, truss: 6 }, hole, 'street');
+const steel = new CityFaces();
+layRidgeSteel(steel, ridge, 8.5, true);
+```
+
+**Gives back:** The words with their defaults, `isX`, the way the ridge runs, and the four sides `x0`, `x1`, `z0`, `z1`.
 
 ## A porch on piers over a door, or a terrace that stands free of the ground
 
@@ -277,22 +460,22 @@ for (const made of [porch, deck]) made.build(faces);
 
 ## A portico, a colonnade or a curved screen of columns
 
-`layColonnade` of `geometry/premises/colonnade.js` ([Parts](part.md)). A row of columns under a beam along any line, bent as it likes: before the front of a house with a roof back to its wall, or free in a square as a screen. Columns stand one by one or in pairs, and others, slender, may stand at a gap before a door. Worker-safe.
+`layColonnade` of `geometry/premises/colonnade.js` ([Parts](part.md)). A row of columns under a beam along any line, bent as it likes: before the front of a house with a roof back to its wall, or free in a square as a screen. Columns stand one by one or in pairs, on plinths and under broader heads if told, and others, slender, may stand at a gap before a door; the roof may lie on joists behind a deep eave. The beam may project beyond the end columns. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { layColonnade } from 'roamwright/geometry/premises/colonnade.js';
 
 const faces = new CityFaces();
-const made = layColonnade({ line: [[0, 0], [8, 1], [14, 5]], high: 4.6, every: 4, pair: 0.85, column: { kind: 'square', broad: 0.55 } });
+const made = layColonnade({ line: [[0, 0], [8, 1], [14, 5]], high: 4.6, every: 4, overhang: 1, pair: 0.85, column: { kind: 'square', broad: 0.55 } });
 made.build(faces);
 ```
 
 **Gives back:** `columns` with their `x`, `z`, `kind` and `broad`.
 
-## A roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step
+## A roof whose slopes fall inward to a court, a roof of sheet with standing seams, a roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step
 
-`roundSlopes` of `geometry/premises/sloped-roof.js` ([Parts](part.md)). A roof told slope by slope: each a level-edged or tilted piece of a plane, told by its corners with their heights. For what no rule of hips gives: a roof of unequal slopes round one point, one that ends in a step, two sheds back to back. The house's walls go up to its underside, a room may let its ceiling follow it (`ceiling: { follows: 'roof' }`), its slopes stop whoever flies and bear whoever lands. Worker-safe.
+`roundSlopes` of `geometry/premises/sloped-roof.js` ([Parts](part.md)). A roof told slope by slope: each a level-edged or tilted piece of a plane, told by its corners with their heights. For what no rule of hips gives: a roof of unequal slopes round one point, one that ends in a step, two sheds back to back, slopes that fall inward to a court. The house's walls go up to its underside, also past the ceilings of the last storey, a room may let its ceiling follow it (`ceiling: { follows: 'roof' }`), its slopes stop whoever flies and bear whoever lands. Worker-safe.
 
 ```js
 import { buildOutside } from 'roamwright/geometry/premises/building-outside.js';
@@ -383,11 +566,11 @@ const { rooms } = shopArcade({
 const plan = { name: 'Arcade', outline: [[0, 0], [0, 24], [48, 24], [48, 0]], storeys: [{ height: 6, rooms }] };
 ```
 
-**Gives back:** `rooms` for a storey, or for a part of one; `rows`, the same three by themselves, where the lines they are cut by run on past the walk; of each shop the `middle` of its front, the way it looks and its size. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js).
+**Gives back:** `rooms` for a storey, or for a part of one; `rows`, the same three by themselves, where the lines they are cut by run on past the walk; of each shop the `middle` of its front, the way it looks and its size. **Shown by:** [bilkent/buildings/center.js](../../examples/bilkent/buildings/center.js), [bilkent/center/station.js](../../examples/bilkent/center/station.js).
 
-## A skirting, a line along a painted wall, a frame round a doorway
+## A skirting, a line along a painted wall, battens or grooves along the walls of a hall, a frame round a doorway
 
-`trimWall` of `geometry/premises/wall-trim.js` ([Parts](part.md)). What is fixed along the walls of a room: the skirting at their foot, the line that ends a painted band, and the casings round their doorways. Worker-safe.
+`trimWall` of `geometry/premises/wall-trim.js` ([Parts](part.md)). What is fixed along the walls of a room: the skirting at their foot, the line that ends a painted band, the battens that run along it one over another, and the casings round their doorways. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -419,30 +602,48 @@ const { edge, tip } = readLantern(roof.lantern, 'The hall');
 
 **Gives back:** With its `edge`, the height of its curb, its `tip` and `[x, z]` `middle`.
 
+## A sloping eave on ribs along a wall, a cloister or a platform
+
+`layRibbedEave` of `geometry/premises/ribbed-eave.js` ([Parts](part.md)). A long eave that slopes, on ribs: along the wall of a court, over a platform, before a row of shops, round a cloister. It follows any line, mitred where that bends; light may be hidden where it meets the wall. A level roof on piers is a `porch`, one on columns a `colonnade`. Told in `around` as `eaves`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layRibbedEave } from 'roamwright/geometry/premises/ribbed-eave.js';
+
+const faces = new CityFaces();
+layRibbedEave({ line: [[0, 0], [16, 0], [16, 12]], y: 7, out: 2.6, fall: 0.25, seams: 0.6, glow: {} }).build(faces); // a court
+layRibbedEave({ line: [[0, 20], [60, 20]], y: 4.4, out: 4, fall: -0.08, ribs: { every: 3, broad: 0.16 } }).build(faces); // a platform, its roof rising outward
+layRibbedEave({ line: [[0, 40], [20, 40]], y: 3, out: 2, surface: 'pantiles', colour: 0xa85a3c, ribs: { every: 0.8 } }).build(faces); // a veranda
+```
+
+**Gives back:** `lights`, `solids`, `build`.
+
 ## A storey parted into rooms by a few lines
 
-`cutRooms` of `geometry/premises/plan-rooms.js` ([Parts](part.md)). The rooms of a storey out of the cuts a plan tells: an outline cut by lines into parts, and those again. Worker-safe.
+`cutRooms` of `geometry/premises/plan-rooms.js` ([Parts](part.md)). The rooms of a storey out of the cuts a plan tells: an outline cut by lines or smaller outlines into parts, and those again. Worker-safe.
 
 ```js
 import { cutRooms } from 'roamwright/geometry/premises/plan-rooms.js';
 
 const rooms = cutRooms({ cut: 'z', at: [5], parts: [{ name: 'hall' }, { cut: 'x', into: 3, part: { name: 'class' } }] }, [[0, 0], [0, 12], [18, 12], [18, 0]]);
 // hall, class1, class2, class3, each with the convex `parts` of its floor and the lines `round` it
+const landing = cutRooms({ inset: [[2, 0], [2, 4], [5, 4], [6, 3], [6, 0]], parts: [{ name: 'well', over: 'hall' }, { name: 'gallery', sides: { well: 'open' } }] }, [[0, 0], [0, 7], [9, 7], [9, 0]]);
 ```
 
-**Gives back:** `parts` are convex pieces of its floor, `round` the lines round it, to the middle of the walls between two rooms.
+**Gives back:** `parts` are convex pieces of its floor, `round` the lines round it, to the middle of the walls between two rooms. **Shown by:** [bilkent/data/sports-rooms.js](../../examples/bilkent/data/sports-rooms.js).
 
 ## A very large hall in a building one walks into: a supermarket, a factory floor, an exhibition hall
 
 `openHall` of `geometry/premises/open-hall.js` ([Groups and places](place.md)). One large hall as several rooms of a plan with nothing between them: a supermarket, a works, a hall of a fair. A room is built and drawn as a whole, so a hall of eighty metres told as one room is all there whenever a corner of it is seen; cut into open parts, only those are that are near and in sight. One tells the hall once, and what stands in it by its place in the plan. Worker-safe.
 
 ```js
-import { openHall } from 'roamwright/geometry/premises/open-hall.js';
+import { hallBays, openHall } from 'roamwright/geometry/premises/open-hall.js';
 
+const { bays, cuts } = hallBays({ x: [0, 20, 40, 60], z: [0, 18, 36] });
 const { rooms, names } = openHall({
   name: 'market',
-  x: [20, 40], // where it is cut, in the plan's own metres: two lines, three parts across
-  z: [18],
+  ...cuts, // x: [20, 40], z: [18]
+  columns: bays.map(({ x, z }) => [x, z]),
   floor: { surface: 'tile', colour: 0xd9d8d2 }, // any word of a room, for all of it
   things: [{ thing: 'longShelves', wide: 8, places: [[8, 6, 0], [28, 6, 0], [48, 6, 0]] }],
   own: { market5: { lamps: null } }, // and of one part alone
@@ -553,6 +754,20 @@ frontGlows(building); // [{ x, z, to, out, channel, strength, reach }, ...]
 
 **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
+## Loggias cut into the wall of a house of flats, or its open staircase, one over another
+
+`loggiaHoles` of `geometry/premises/front-loggias.js` ([Parts](part.md)). The loggias of a building told by its plan: rooms without a front wall, cut into the house, each with a parapet at its edge, a door and a window in the wall behind it, a post where it is broad and what those who live there keep on it. An open stair of a house of flats is one too, over another on every storey. A front has them as `loggias` (`planFront`, `buildFront`). Worker-safe.
+
+```js
+import { loggiaHoles } from 'roamwright/geometry/premises/front-loggias.js';
+
+// two side by side on each of three floors; the stair in the middle has a post and no window
+const loggias = { at: [3, 9], wide: 4, deep: 1.6, from: 0, window: { wide: 1.2, sill: 0.9, head: 2.2, off: 1.1 } };
+loggiaHoles(loggias, { length: 12, levels: [0, 3, 6, 9] }).length; // 6
+```
+
+**Gives back:** Each `{ kind: 'loggia', u0, u1, v0, v1, storey, deep, told, inner }`; `inner`, the holes in the wall behind it, as windows.
+
 ## Many houses that stay shut, built away from the page
 
 `closedSquares` of `geometry/premises/closed-squares.js` ([A world](world.md)). The outsides of houses nobody goes into, as arrays: all that lie in one square of the land joined to one body of walls and one of panes. A page makes them itself, or has its workers do it while it lays its land. Worker-safe.
@@ -570,7 +785,7 @@ const [{ walls, panes, houses }] = closedSquares([shed]);
 console.log(walls.faces, panes.faces, houses[0].y1);
 ```
 
-**Gives back:** For each square its two bodies, as `cityMesh` takes them, and its houses as `addHouses` does, all in the world. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** For each square its two bodies, as `cityMesh` takes them, `fine` more of them for the bars of its windows and railings, which nobody sees from afar, its houses as `addHouses` does, and the steps before their doors as `createPrismField` does, all in the world. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## One wall of a large building, its windows with their bars, its piers and its crown
 
@@ -611,7 +826,7 @@ sight.look({ eye: [4, 1.7, 3], matrix, reach: 40 }); // `matrix`: the camera's p
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
-import { stretchesOf } from 'roamwright/geometry/premises/room-dressing.js';
+import { stretchesOf } from 'roamwright/geometry/premises/inner-walls.js';
 import { climbsAlong } from 'roamwright/geometry/premises/stair-walls.js';
 
 const storey = { height: 3.2, rooms: { name: 'hall', doors: [{ at: [1.6, 0] }] } },
@@ -623,6 +838,19 @@ console.log(climbs[0].part, climbs[0].footAt(climbs[0].u0)); // flight, and how 
 ```
 
 **Gives back:** Round stairs have none.
+
+## Security cameras, bulkhead lamps, wifi boxes, alarm boxes and meter boxes on the walls of a house
+
+`layWallService` of `geometry/premises/wall-services.js` ([Parts](part.md)). The small things on the outer walls of a house of today: a camera under its dark dome, the lamp over a side door, the box of a wireless network, the alarm's, the meters' beside a door. They go into the faces of the wall, so that they cost no draw of their own, and the lamp and the alarm's light burn by night. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layWallService } from 'roamwright/geometry/premises/wall-services.js';
+
+const faces = new CityFaces(); // its frame stands at the foot of the wall and looks out of it
+layWallService(faces, 'doorLamp', [0, 2.6]);
+layWallService(faces, 'camera', [0.9, 2.9]);
+```
 
 ## Several storeys with the same walls and other rooms in them, their doors numbered
 
@@ -643,19 +871,34 @@ export const storeys = [
 
 **Gives back:** The same cuts with the rooms' own words. **Shown by:** [bilkent/buildings/fa.js](../../examples/bilkent/buildings/fa.js), [bilkent/buildings/fb.js](../../examples/bilkent/buildings/fb.js).
 
-## The back and the roof of a large house that do not look new from the box
+## Stepped paving in an open court with level walks beside it
 
-`serviceRows` of `geometry/premises/front-services.js` ([Parts](part.md)). What a house of today carries outside because it is in use, set where its windows and doors leave room: drainpipes down the walls, boxes of air conditioners under some windows, ventilation units and hoods on a flat roof. A house has it by the word `services` of what stands `around` it. Worker-safe.
+`sunkenCourt` of `geometry/premises/sunken-court.js` ([Parts](part.md)). A court with a lower square and steps returning round its corners. The walks round it stay at the sills of the doors. The flights are those of the open ground, but here they stand over a hole in the land, so their treads are floors too.
 
 ```js
-import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
-import { serviceRows } from 'roamwright/geometry/premises/front-services.js';
+import { sunkenCourt } from 'roamwright/geometry/premises/sunken-court.js';
 
-const plan = { name: 'house', outline: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [9, 0] }] } }] };
-const rows = serviceRows(readBuilding(plan), { pipes: 12, boxes: 0.2, units: 2, hoods: 3 }); // as a room's `things`
+const yard = sunkenCourt({ area: [1, 1, 11, 9], depth: 0.36, steps: 3 });
+yard.flights.length; // 4
 ```
 
-**Gives back:** Rows as a room's `things`, heights over the ground floor.
+**Gives back:** Data in the plan's frame, fit for a worker.
+
+## The back and the roof of a large house that do not look new from the box
+
+`houseServices` of `geometry/premises/front-services.js` ([Parts](part.md)). What a house of today carries outside because it is in use, set where its windows and doors leave room: drainpipes down the walls, boxes of air conditioners under some windows, a lamp and a camera at a door, the boxes of the network, the alarm and the meters; on a flat roof the house of a lift over its shaft, the head of the stairs, ventilation units and hoods, roof lights, aerials, panels to the sun. A house has it by the word `services` of what stands `around` it. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { houseServices } from 'roamwright/geometry/premises/front-services.js';
+
+const plan = { name: 'house', outline: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [9, 0] }] } }] };
+const { things, build } = houseServices(readBuilding(plan), { pipes: 12, boxes: 0.2, units: 2, hoods: 3 }); // `things` as a room's
+build(new CityFaces(), new CityFaces()); // the small ones and the roof's, into the faces of the house
+```
+
+**Gives back:** `things`: rows as a room's, heights over the ground floor; `build` adds what is of faces.
 
 ## The corridors, halls and stairs of a school of art hung with work, with no long bare wall in the house
 
@@ -665,6 +908,7 @@ const rows = serviceRows(readBuilding(plan), { pipes: 12, boxes: 0.2, units: 2, 
 import { artSchoolDressing, underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
 
 const style = { dressing: artSchoolDressing({ texts: ['Life drawing\nTuesday 18.00\nstudio 214'] }) }; // of a building's plan
+const passage = { dressing: artSchoolDressing({ waiting: { wide: 1.8 } }) }; // short benches before the display stands
 const stairs = { things: underStairs([4.2, 6.5]) }; // of the ground floor's words for the room of its stairs
 ```
 
@@ -686,7 +930,7 @@ const dressing = schoolDressing({
 console.log(style.dressing.length);
 ```
 
-**Gives back:** For a house's `style.dressing`. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js).
+**Gives back:** For a house's `style.dressing`. **Shown by:** [bilkent/dress.js](../../examples/bilkent/dress.js), [bilkent/library.js](../../examples/bilkent/library.js).
 
 ## The doors of a building with rooms, hung in its walls and ready to move
 
@@ -737,7 +981,7 @@ import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 const building = readBuilding({
     name: 'Reading room',
     outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
-    storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] } }],
+    storeys: [{ height: 3.4, rooms: { name: 'hall', lamps: { size: [1.5, 0.18] }, floor: { surface: 'tile', turn: Math.PI / 4 }, doors: [{ at: [6, 8], wide: 1.8 }] } }],
   }),
   { faces, windows, lamps } = buildCell(building, building.cells[0]);
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
@@ -763,7 +1007,7 @@ storeyRooms(FLOOR, { north: ['101', '102', ['deans', 'office']], hall: { things:
 // the `rooms` of a storey: three rooms with their doors to the corridor, the corridor, and the hall with its seats
 ```
 
-**Gives back:** The `rooms` of a storey, as `readBuilding` takes them. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/b.js](../../examples/bilkent/buildings/b.js).
+**Gives back:** The `rooms` of a storey, as `readBuilding` takes them. **Shown by:** [bilkent/buildings/a-h-ma.js](../../examples/bilkent/buildings/a-h-ma.js), [bilkent/buildings/ab.js](../../examples/bilkent/buildings/ab.js).
 
 ## The floors, walls and stairs of a building with rooms, to walk on and be stopped by
 
@@ -826,7 +1070,7 @@ const plan = {
 const grades = doorsOut(plan).map(door => placeBefore(door));
 ```
 
-**Gives back:** Those that open: their middles, halfway through the wall, and sills in the world, the way out of them, how broad a way to them is, how large the opening in the wall, and in it the leaves that open, each with its own middle: the rest is a glazed front. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js).
+**Gives back:** Those that open: the room number of the court or null for the street, their middles, halfway through the wall, and sills in the world, the way out of them, how broad a way to them is, how large the opening in the wall, and in it the leaves that open, each with its own middle: the rest is a glazed front. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js).
 
 ## The largest box in a room of any outline, and its bays
 
@@ -834,7 +1078,7 @@ const grades = doorsOut(plan).map(door => placeBefore(door));
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
-import { boxesOfRoom } from 'roamwright/geometry/premises/room-boxes.js';
+import { boxesOfRoom, wallLessOf } from 'roamwright/geometry/premises/room-boxes.js';
 import { buildCell } from 'roamwright/geometry/premises/room-faces.js';
 
 const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] },
@@ -842,13 +1086,14 @@ const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], s
   [room] = building.rooms,
   { floors } = buildCell(building, building.cells[0]);
 const [main, ...bays] = boxesOfRoom(building, room, floors.get(room.id));
+wallLessOf(main, floors.get(room.id)); // [] here: each of its sides stands before a wall
 ```
 
 **Gives back:** The largest first; the others are at least two metres each way. `yaw` turns a box's +z to the wall of the room's first door; the `doors` in its own frame.
 
 ## The light of a house's door lamps and glazed entrance on the ground by night
 
-`glowsOutside` of `geometry/premises/glows-outside.js` ([Groups and places](place.md)). What of a house lights the ground before it by night: the lamps that stand and hang around it and in its courts, and the glazed fronts its doors stand in, with the lit hall behind. Read from the same data the house is built from, for the map of light on a town's ground. Worker-safe.
+`glowsOutside` of `geometry/premises/glows-outside.js` ([Groups and places](place.md)). What of a house lights the ground before it by night: the lamps that stand and hang around it and in its courts, its lit eaves and the glazed fronts its doors stand in, with the lit hall behind. Read from the same data the house is built from, for the map of light on a town's ground. Worker-safe.
 
 ```js
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
@@ -899,7 +1144,7 @@ const fronts = createHouseFronts([
 fronts.doorOf({ x: 46, z: 14 }).z; // 18: the middle of its sill
 ```
 
-**Gives back:** `houseOf`: the plan of the house a place is, by where its name stands, null for one that is none of them; `doorsOf`: the doors of a plan that lead in from the open, and not from the house beside it; `doorOf`: the main one of a place's house.
+**Gives back:** `houseOf`: the plan of the house a place is, by where its name stands, null for one that is none of them; `doorsOf`: the doors from the street and open courts, excluding adjoining houses. `doorOf` gives the main street entrance.
 
 ## The outside of a building whose rooms are walked into
 
@@ -920,7 +1165,7 @@ const { faces, panes } = buildOutside(readBuilding(plan));
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** In the plan's frame. `painted` has one face for each of `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
+**Gives back:** In the plan's frame. `painted` has one face for each of `panes`, in their order, with a painted room behind it (`createCityGlass`); `cells` are the rooms that are really there, `isDoor` marks one that stands behind a door or in the open side of a gallery and is not of glass. `lids` are the roof lights as they look from above while the room under them, `cell`, is not there.
 
 ## The porch, the steps, the colonnade and the canopy of a house told beside its plan
 
@@ -933,7 +1178,7 @@ import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 
 const plan = { name: 'The house', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8] }] } }] },
   around = { flights: [{ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 }], things: [{ thing: 'doorCanopy', wide: 3, places: [[6, 8, 0]] }] },
-  [faces, panes] = [new CityFaces(), new CityFaces()];
+  [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
 const { areas, flights, grades } = groundAround(plan, around); // for `layGround` and `workedHeights`
 const { solids, build, things } = layAround(readBuilding(plan), around);
 build(faces, panes);
@@ -961,6 +1206,27 @@ stairRails(building).map(({ byWall, line }) => [byWall, line.length]); // each a
 ```
 
 **Gives back:** In the plan's frame; none of a round stair, whose strings are its rail (that of the hole over it is among `railsOf`), nor of one told without a rail.
+
+## The roof of a canteen, a hall or a terminal: sheet metal in one low fold with deep eaves
+
+`buildFoldedRoof` of `geometry/premises/folded-roof.js` ([Parts](part.md)). A broad roof of sheet metal over a large house of today, folded once along a ridge: standing seams that run down from it, an eave far out over the walls with boards under it, the walls drawn up to it at its ends, holes where the rooms below have their roof lights, dormers of dark glass that lean out of it and boxes for the air. A plan has it by `roof: { kind: 'folded', ... }`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFoldedRoof } from 'roamwright/geometry/premises/folded-roof.js';
+
+const faces = new CityFaces();
+buildFoldedRoof(faces, {
+  outline: [[0, 0], [0, 30], [18, 30], [18, 0]],
+  y: 7,
+  ridge: [[9, 0], [9, 30]],
+  eave: [1.5, 0.8, 1.2, 0.8], // one for each side of the outline
+  dormers: [{ at: [4, 8], wide: 3.4, deep: 1.8, high: 1.1 }],
+  boxes: [{ at: [13, 24], wide: 2.4, deep: 1.4, high: 1.9 }],
+});
+```
+
+**Gives back:** How high the sheet lies at a place, for whatever else stands on it.
 
 ## The shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles
 
@@ -1015,7 +1281,7 @@ dressRoom(building, room, within, { rules: DRESSINGS.today }); // [{ thing: 'lig
 dressRoom(building, room, within, { rules: [{ thing: 'wallTorch', at: 'wall', every: 4, up: 1.6 }] });
 ```
 
-**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them.
+**Gives back:** In the plan's frame, `y` over the room's floor, as `furnish` takes them. **Shown by:** [bilkent/library.js](../../examples/bilkent/library.js).
 
 **In `DRESSINGS`:** `today`, `old`.
 
@@ -1032,7 +1298,7 @@ const holes = planFront({ windows: { every: 3.3, width: 0.9, group: 2, gap: 0.3,
 });
 ```
 
-**Gives back:** From left to right by storeys: `{ u0, u1, v0, v1, storey, kind: 'window' | 'door', ... }` with what the window or the door says of itself.
+**Gives back:** From left to right by storeys: `{ u0, u1, v0, v1, storey, kind: 'window' | 'door' | 'loggia', ... }` with what the window or the door says of itself.
 
 ## The worn paths on a floor from its doors to its stairs
 
@@ -1053,6 +1319,28 @@ walkedLines(building, hall, buildCell(building, building.cells[0]).floors.get(ha
 ```
 
 **Gives back:** In the plan's frame: `points` half a metre apart, how many go there against the busiest (`share`), and how broad the way is.
+
+## Where the lamps of a room hang, or where its ceiling is free for a thing of my own
+
+`ceilingParts` of `geometry/premises/room-ceiling.js` ([Parts](part.md)). The ceiling of a building's room before it is built: how much of the room lies within its walls, which of its ceiling is solid, and where its lamps hang. Whoever hangs a thing of their own there (a projector, a fan, a banner) asks the same. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { ceilingParts, lampPlaces } from 'roamwright/geometry/premises/room-ceiling.js';
+
+const building = readBuilding({
+  name: 'Reading room',
+  outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
+  storeys: [{ height: 3.4, rooms: { name: 'hall', lamps: { every: 2, size: [1.5, 0.18] }, doors: [{ at: [6, 8], wide: 1.8 }] } }],
+});
+const [hall] = building.rooms,
+  panels = ceilingParts(building, hall); // solid ceiling, clear of the stair and roof lights
+lampPlaces(hall, panels);
+// A square panel, a row of battens, or a little recessed light.
+for (const size of [[0.6, 0.6], [0.16, 1.8], 0.15]) lampPlaces({ lamps: { size, every: 2 } }, panels);
+```
+
+**Gives back:** Convex pieces in the plan's frame.
 
 ## Inner parts that several share
 

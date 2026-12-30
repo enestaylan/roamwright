@@ -618,7 +618,7 @@ scene.add(gulls.mesh);
 gulls.update(0, 26, 0, 40, 8, seconds, 9); // round (0, 26, 0), 40 m wide and 8 m deep, at 9 m a second
 ```
 
-**Shown by:** [istanbul-1580/life.js](../../examples/istanbul-1580/life.js), [istanbul-today/birds.js](../../examples/istanbul-today/birds.js).
+**Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [istanbul-1580/life.js](../../examples/istanbul-1580/life.js).
 
 ## Butterflies or moths that hop from perch to perch
 
@@ -865,12 +865,12 @@ scene.add(createScorpionFigure({ length: 0.1, shell: 0x715336, plate: 0x866941, 
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { createStandingFlocks } from 'roamwright/rendering/animals/standing-flocks.js';
 
-const flocks = createStandingFlocks([{ x: 4, z: 12, count: 24, reach: 5 }], { heightAt: () => 0, lens: camera, random: mulberry32(7) });
+const flocks = createStandingFlocks([{ x: 4, z: 12, count: 24, reach: 5, on: [[8, 12, 3.4]] }], { heightAt: () => 0, lens: camera, random: mulberry32(7) });
 scene.add(flocks.group);
 flocks.update(1 / 60, 1); // each frame: its seconds, and how much of a day it is
 ```
 
-**Gives back:** `update` once a frame: its seconds, and `day`, 0 by night to 1.
+**Gives back:** `update` once a frame: its seconds, and `day`, 0 by night to 1. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Rats that pour over the ground like a carpet
 

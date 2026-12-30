@@ -19,6 +19,7 @@
  * @need a key that takes the visitor out of a building
  * @module
  */
+import { insidePolygon } from '../../math/plane/polygon.js';
 import { doorsOut } from '../../geometry/premises/doors-out.js';
 import { storeyAt } from '../../geometry/premises/floor-sketch.js';
 
@@ -28,19 +29,40 @@ const BEFORE = 2.4; // metres from the middle of the door to where the visitor s
  * @param {{ plan: object, building: ReturnType<import('../../geometry/premises/building-plan.js').readBuilding> }[]} houses Each as its plan tells it, and as it was read.
  * @param {{ before?: number }} [o] Metres before the door.
  * @returns {{ follow: (feet: number[]) => void, isIn: () => boolean, home: () => object | null, spot: () => { x: number, y: number, z: number, yaw: number } | null }} `home` is the plan of the house they are in, null for one out of doors; `spot` is the place to stand
- *   at, `y` at its sill, and the way one looks there, away from the house; null for a visitor who is in none.
+ *   at, `y` at its sill or on the court steps below, and the way one looks there, away from the house; null for a visitor who is in none.
  */
 export function createWayOut(houses, { before = BEFORE } = {}) {
+  const plans = houses.map(house => house.plan);
   const known = new Map(); // the doors of each house that lead into the open, read once somebody is in it
   let home = null,
     door = null;
-  const standsBefore = ({ x, y, z, nx, nz }) => [x + nx * before, y, z + nz * before],
+  const standsBefore = ({ x, y, z, nx, nz, court }, { building }) => {
+      const px = x + nx * before,
+        pz = z + nz * before;
+      // The step back can reach the stairs or the lower paving of a court.
+      const yard = building.rooms[court];
+      if (yard) {
+        const dx = px - building.at[0],
+          dz = pz - building.at[1],
+          cos = Math.cos(building.turn),
+          sin = Math.sin(building.turn),
+          on = ({ points }) => insidePolygon(points, dx * cos - dz * sin, dx * sin + dz * cos);
+        y = building.y + yard.y;
+        for (const steps of [yard.court, ...(yard.approaches ?? [])]) {
+          const floor = steps?.floors.find(on);
+          if (floor) y = building.y + floor.y1;
+        }
+      }
+      return [px, y, pz];
+    },
     houseAt = feet => houses.find(({ building }) => storeyAt(building, feet) !== null) ?? null;
   const doorsOf = house => {
     if (!known.has(house))
       known.set(
         house,
-        doorsOut(house.plan, { building: house.building }).filter(each => !houseAt(standsBefore(each))),
+        doorsOut(house.plan, { courts: true, building: house.building, houses: plans })
+          .map(each => ({ ...each, spot: standsBefore(each, house) }))
+          .filter(each => !houseAt(each.spot)),
       ); // one may lead into the house beside it
     return known.get(house);
   };
@@ -58,7 +80,7 @@ export function createWayOut(houses, { before = BEFORE } = {}) {
     home: () => home?.plan ?? null,
     spot() {
       if (!home || !door) return null;
-      const [x, y, z] = standsBefore(door);
+      const [x, y, z] = door.spot;
       return { x, y, z, yaw: Math.atan2(-door.nx, -door.nz) };
     },
   };

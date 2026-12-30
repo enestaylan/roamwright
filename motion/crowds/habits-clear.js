@@ -107,14 +107,15 @@ function forearmsOf({ position, joints, each }) {
 }
 
 /**
- * How far a body stands out before and behind, as it is dressed.
+ * How far a body stands out before and behind, as it is dressed: all that {@link habitsClear} asks of it, in a few hundred numbers instead of its
+ * tens of thousands. It takes tens of milliseconds: a worker that makes a body takes its measure too.
  *
  * @param {{ position: ArrayLike<number>, joints: ArrayLike<number>, each: number, mirrored?: boolean, index?: ArrayLike<number> }} figure Its points, the
  *   bones they follow, how many of those each point has (the first two are asked), whether it is kept mirrored, and the corners of its triangles, if points are shared.
  * @returns {{ front: Float32Array, back: Float32Array, forearms: number[] }} For each place, across and then up, the farthest point before and
  *   behind; and how thick its forearms are, from the elbow on.
  */
-function standsOut(figure) {
+export function standsOut(figure) {
   const { position, joints, each, mirrored, index } = figure,
     way = mirrored ? -1 : 1,
     front = new Float32Array(ACROSS * UP).fill(-Infinity),
@@ -140,6 +141,13 @@ function standsOut(figure) {
   }
   return { front, back, forearms: forearmsOf(figure) };
 }
+
+/**
+ * A crowd's look with the measure of its body ({@link standsOut}) beside it, for whoever makes looks on a worker.
+ * @param {{ far: object, figures?: object[] }} look As `buildCrowdLook` (geometry/people/crowd-look.js) gives it; one that has no figures is left as it is.
+ * @returns {{ far: object, figures: object[], stands: ReturnType<typeof standsOut> }}
+ */
+export const measuredLook = look => (look.figures ? { ...look, stands: standsOut(crowdBody(look.figures[0])) } : look);
 
 /**
  * How far out from the shoulder either arm hangs for its hand to come down beside what is worn at the hip: a bag.
@@ -359,21 +367,35 @@ function laidTogether(rows, body, breadth) {
 }
 
 /**
- * All habits moved clear of a body.
+ * All habits moved clear of a body, each worked out when it is first asked for: a list that is copied is worked out whole.
  *
  * @param {(number[] | null)[][]} habits For each, the row of either arm, or null for one that hangs.
- * @param {object} figure The body's points and bones, as `standsOut` takes them.
+ * @param {object} figure The body's points and bones, as `standsOut` takes them, or what `standsOut` gives of them: those of a body are held
+ *   until the first of its habits is asked for.
  * @param {number} breadth Half the breadth of its shoulders, metres.
  * @param {number} [large] How much larger than a man's of common build its hands are (geometry/people/figure-limbs.js, handSizeOf).
  * @returns {(number[] | null)[][]}
  */
 export function habitsClear(habits, figure, breadth, large = 1) {
-  const body = { ...standsOut(figure), large };
-  return habits.map(arms =>
-    laidTogether(
+  let body = null;
+  const measured = figure.front ? figure : null;
+  if (measured) figure = null;
+  function clear(arms) {
+    if (!body) {
+      body = { ...(measured ?? standsOut(figure)), large };
+      figure = null;
+    }
+    return laidTogether(
       arms.map((habit, i) => habit && habitClear(habit, i ? 1 : -1, body, breadth)),
       body,
       breadth,
-    ),
-  );
+    );
+  }
+  // each when it is first asked for: all of them together hold a frame for some sixty milliseconds, and nobody who stands and talks has more than two or three
+  const rows = new Array(habits.length);
+  habits.forEach((arms, n) => {
+    const put = value => Object.defineProperty(rows, n, { value, enumerable: true, writable: true, configurable: true });
+    Object.defineProperty(rows, n, { get: () => (put(clear(arms)), rows[n]), set: put, enumerable: true, configurable: true });
+  });
+  return rows;
 }

@@ -25,7 +25,8 @@ import { sampleSurface } from '../shapes/sampled-surface.js';
 import { joinersBench, standAt, within } from './craft.js';
 import { buildPlough } from './prop-plough.js';
 import { flatPiece } from './timber.js';
-import { bentRod, sidesFor, turned } from './turned.js';
+import { bentRod, turned } from './turned.js';
+import { sidesFor } from '../meshes/round-sides.js';
 
 const STONE = 0x8d8676,
   WOOD = 0x5b4a38,

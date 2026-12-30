@@ -14,6 +14,8 @@ import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createGoodsStock } from 'roamwright/rendering/props/goods-stock.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
+import { treesInPlan } from 'roamwright/rendering/world/world-trees.js';
+import { approach } from './approach.js';
 import { LABELS } from './data/groceries.js';
 import { peopleOf } from './life/one-house.js';
 
@@ -23,7 +25,7 @@ const asked = new URLSearchParams(location.search),
   file = await import(`./buildings/${name}.js`),
   one = value => (Array.isArray(file.default) ? value?.[Number(asked.get('which') ?? 0)] : value),
   // its main door in the middle of the page's land, or what its file calls its `middle`; its ground floor on it, turned as it stands
-  around = one(file.around) ?? {},
+  around = approach(one(file.default).around ?? one(file.around) ?? {}),
   { turn = 0 } = one(file.default),
   [cos, sin] = [Math.cos(turn), Math.sin(turn)],
   [mx, mz] = one(file.middle) ?? [0, 0],
@@ -58,7 +60,7 @@ window.world = await createWorld({
   sky: { hour, dayMinutes: 0 },
   people: peopleOf(name, plan, hour, Number(asked.get('which') ?? 0)),
   workers: { script: new URL('./worker.js', import.meta.url) },
-  trees: false,
+  trees: file.trees ? { ...treesInPlan(file.trees, put), growth: file.growth } : false,
   context: { near: 0.18 },
   map: { sheet: { floor: () => premises?.floor() ?? null } }, // in the house, the rooms of the storey one stands on
   land: given =>

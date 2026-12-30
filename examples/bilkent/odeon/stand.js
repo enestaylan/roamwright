@@ -15,6 +15,11 @@ import { sheetGeometry, sheetMesh } from 'roamwright/rendering/materials/sheet-m
 import { createSailclothMaterial } from 'roamwright/rendering/ships/sailcloth-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
+import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { isInReach } from 'roamwright/math/numbers/kept-in-reach.js';
+import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
+import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
+import { SWALLOWS, flags } from './dressing.js';
 import { banks } from './ends.js';
 import { AT, FOYER, HOUSE, LEVELS } from './figures.js';
 import { planted } from './forecourt.js';
@@ -22,7 +27,8 @@ import { planted } from './forecourt.js';
 const UNDER_ROOF = [0.98, 0.8, 0.6], // what is left of the sky's light on the chairs under the skin, red, green, blue
   BESIDE = 420, // metres from it within which whoever begins there waits for it
   // metres from which its hung cloths are drawn, its chairs, those with their holes and tubes, and its water; on Ultra from however far
-  NEAR = { cloth: 380, chairs: 420, whole: 14, water: 260 },
+  NEAR = { cloth: 380, chairs: 420, whole: 14, water: 260, swallows: 170 },
+  HUNTS = 9, // metres a second
   WEDGES = 16, // the chairs are drawn in pieces: so many round it
   RINGS = [0, 17, 22, 28, 31, 34, 37, 60]; // and so many out from its middle, metres
 
@@ -64,6 +70,27 @@ function standChairs(seats, { near, far }, group, frameMaterial) {
   return standRounds(seats, models, { parent: group, rings: RINGS, wedges: WEDGES });
 }
 
+// Its flags wave from however far they are seen. The swallows hunt by day over the forecourt.
+function stir({ group, camera, kit }) {
+  const flying = createFrontFlags(flags(), { uniforms: kit.uniforms, wind: [4.4, 2] }),
+    random = mulberry32(83),
+    flocks = SWALLOWS.map(({ count }) => createBirdFlock({ kind: 'swallow', count, lens: camera, random }));
+  flying.mesh.castShadow = false;
+  group.add(flying.mesh, ...flocks.map(({ mesh }) => mesh));
+  return (now, eye, reach) => {
+    flying.update(now);
+    const isDay = kit.uniforms.uNight.value < 0.5;
+    for (let i = 0; i < flocks.length; i++) {
+      const flock = flocks[i],
+        centre = SWALLOWS[i];
+      flock.mesh.visible = isDay && isInReach(flock.mesh.visible, eye.distanceTo(centre), reach);
+      if (!flock.mesh.visible) continue;
+      const { x, y, z, wide, deep } = centre;
+      flock.update(x, y, z, wide, deep, now, HUNTS);
+    }
+  };
+}
+
 // Whether an eye is in the hall under the stage: from there neither a chair nor a cloth is to be seen.
 const isInFoyer = ({ x, y, z }) =>
   x > FOYER.back && x < HOUSE.glass.x && Math.abs(z) < FOYER.wall && y > LEVELS.foyer && y < LEVELS.foyer + FOYER.high;
@@ -79,8 +106,10 @@ export function standOdeon(world, { kit, after }) {
     group = new THREE.Group(),
     time = { value: 0 },
     eye = new THREE.Vector3(),
+    chairs = { isShown: false, within: NEAR.whole },
     isBeside = Math.hypot(camera.position.x - AT.x, camera.position.z - AT.z) < BESIDE;
   let show = () => {},
+    stirs = () => {},
     water = null,
     sheets = null,
     farther = 1; // times as far as `NEAR` says
@@ -90,11 +119,12 @@ export function standOdeon(world, { kit, after }) {
 
   async function raise() {
     const [body, roof, chair] = await Promise.all(['odeon body', 'odeon roof', 'odeon chair'].map(job => workers.run(job)));
-    const [stone, panes] = [cityMesh(body.faces, kit.outside), cityMesh(body.panes, kit.painted)];
-    for (const mesh of [stone, panes]) released(mesh.geometry);
-    group.add(stone);
-    panes.castShadow = false;
-    group.add(panes);
+    const [stone, panes, slender] = [[body.faces, kit.outside], [body.panes, kit.painted], [body.slender, kit.outside]].map(([faces, material]) => cityMesh(faces, material)); // prettier-ignore
+    for (const mesh of [stone, panes, slender]) {
+      released(mesh.geometry);
+      group.add(mesh);
+    }
+    panes.castShadow = slender.castShadow = false;
     const cloth = createSailclothMaterial({ seed: 9, wind: sky?.wind?.uniforms ?? null, time });
     sheets = sheetMesh(roof.sheets, cloth);
     const glass = sheetMesh(roof.net, createPaneNet({ glass: 0xa3aaa4, solid: 0.42 }), { shadows: false });
@@ -107,6 +137,7 @@ export function standOdeon(world, { kit, after }) {
     spaces.addOverhead(field);
     spaces.solids.add(field);
     if (sky?.wind) plantJunipers(worldGroup, { wind: sky.wind.uniforms, time });
+    stirs = stir({ group: worldGroup, camera, kit });
     water = createBasinWater({ parent: worldGroup, basins: body.basins, time, around: 0.25, foam: 0.6 });
   }
   const ready = isBeside ? raise() : after.then(raise);
@@ -114,14 +145,19 @@ export function standOdeon(world, { kit, after }) {
     ...{ ready, first: isBeside ? ready : null },
     update(seconds) {
       time.value += seconds;
-      eye.copy(camera.position).sub(group.position);
+      worldGroup.worldToLocal(eye.copy(camera.position));
+      stirs(time.value, eye, NEAR.swallows * farther);
+      eye.sub(group.position);
       const away = eye.length(),
         isOut = !isInFoyer(eye);
-      show(eye, { isShown: isOut && away < NEAR.chairs * farther, within: NEAR.whole * farther });
+      chairs.isShown = isOut && away < NEAR.chairs * farther;
+      chairs.within = NEAR.whole * farther;
+      show(eye, chairs);
       if (sheets) sheets.visible = isOut && away < NEAR.cloth * farther;
       if (!water) return;
       const isSeen = away < NEAR.water * farther;
-      for (const mesh of [water.mesh, ...water.jets]) mesh.visible = isSeen;
+      water.mesh.visible = isSeen;
+      for (let i = 0; i < water.jets.length; i++) water.jets[i].visible = isSeen;
       if (isSeen) water.update(seconds);
     },
   };

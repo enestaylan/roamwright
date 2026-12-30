@@ -6,7 +6,7 @@ import { CLOTH_BAND, CLOTH_HOLD } from '../geometry/cloth/cloth-tags.js';
 import { GB } from '../geometry/builder/builder.js';
 import { boundCloth, cover } from '../geometry/props/bound-cloth.js';
 import { CLOTH } from '../geometry/props/cloth-kinds.js';
-import { clothSheet, threads } from '../geometry/props/cloth-sheet.js';
+import { clothSheet, sewnOn, threads } from '../geometry/props/cloth-sheet.js';
 import { standing } from '../geometry/props/craft.js';
 import { flag, hanging, pole, polePair } from '../geometry/props/hanging-parts.js';
 import { net, rope } from '../geometry/props/rope-parts.js';
@@ -28,6 +28,24 @@ function made(write, tagged = true) {
 }
 const near = (value, wanted, off, what) => assert.ok(Math.abs(value - wanted) <= off, `${what}: ${value}, not ${wanted}`),
   placeOf = ({ at }) => new Vector3().setFromMatrixPosition(at);
+
+test('a lune meets at both tips and a star can point along the cloth', () => {
+  const [{ outline: moon }, { outline: star }] = sewnOn(
+    [
+      { shape: 'lune', wide: 1, inner: 0.75, offset: 0.25, at: [0, 0] },
+      { shape: 'star', wide: 1, points: 6, first: Math.PI, inner: 0.5, at: [0, 0] },
+    ],
+    1,
+    1,
+  );
+  const tips = moon.filter(([x, y]) => Math.abs(Math.hypot(x, y) - 0.5) < 1e-9 && Math.abs(Math.hypot(x - 0.25, y) - 0.375) < 1e-9);
+  assert.equal(tips.length, 2);
+  near(tips[0][1], -tips[1][1], 1e-9, 'tip heights');
+  assert.equal(star.length, 12);
+  near(star[0][0], -0.5, 1e-9, 'first tip');
+  near(Math.hypot(...star[1]), 0.25, 1e-9, 'first valley');
+  assert.throws(() => sewnOn([{ shape: 'lune', wide: 1, offset: 1 }], 1, 1), /must cross/);
+});
 
 test('a cloth hangs as wide and as long as it is told, from what it hangs on where it is told nothing', () => {
   const { low, high, joints } = made(into => hanging(into, { wide: 2, long: 3 }));
@@ -143,4 +161,10 @@ test('every cloth thing is made in each detail, coarser from afar', () => {
     assert.ok(far < close && across <= close && far <= across, `${name}: ${close}, ${across}, ${far}`);
     assert.ok(close < 11000, `${name}: ${close}`);
   }
+});
+
+test('a sewn figure turns about its own centre in metres on a narrow banner', () => {
+  const [figure] = sewnOn([{ at: [0.4, 0.6], shape: 'star', wide: 0.6, turn: Math.PI / 2 }], 1, 4);
+  assert.equal(figure.outline[0][0], 0.7);
+  assert.equal(figure.outline[0][1], 0.6);
 });

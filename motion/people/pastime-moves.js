@@ -117,6 +117,15 @@ export const DOING = {
     right.hand.rotation.x += writes * 0.09 * Math.sin(t * 14 + own * 30);
     right.fore.rotation.y += writes * 0.06 * Math.sin(t * 1.4 + own * 9);
   },
+  unlock({ right, head }, _way, { t, own }) {
+    const now = t + own * 71,
+      rolling = sstep(-0.55, 0.15, Math.sin(now * 2.1) + 0.4 * Math.sin(now * 3.4)),
+      turn = rolling * Math.sin(now * 9 + 0.5 * Math.sin(now * 4.2));
+    right.hand.rotation.x += 0.25 * turn;
+    right.fore.rotation.x += 0.031 * turn;
+    right.upper.rotation.z += right.side * 0.024 * Math.sin(now * 1.6);
+    head.rotation.z += 0.065 * (1 - rolling);
+  },
   type({ left, right }, _way, { t, own }, up) {
     const goes = (1 - up) * sstep(-0.5, 0.1, Math.sin(t * 0.8 + own * 40));
     left.hand.rotation.x += goes * 0.07 * Math.sin(t * 17 + own * 13);

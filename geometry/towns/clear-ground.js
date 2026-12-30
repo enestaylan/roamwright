@@ -9,6 +9,7 @@
  *   houses: [{ footprint: [[0, 40], [20, 40], [20, 20], [0, 20]] }],
  * });
  * isFree(0, 8); // false: on the road
+ * isFree(-2, 30, 1); // a narrow object needs only a metre beside the house
  * isFree(-40, 60); // true
  * ```
  *
@@ -34,7 +35,7 @@ function awayFrom(x, z, [ax, az], [bx, bz]) {
  * @param {{ footprint: number[][] }[]} [o.houses=[]] The houses by their outlines.
  * @param {number} [o.verge=4] How far from a roadway's edge the ground is clear again: its pavement.
  * @param {number} [o.apart=6] How far from a house's wall.
- * @returns {(x: number, z: number) => boolean} Whether a place is clear.
+ * @returns {(x: number, z: number, clearance?:number) => boolean} Whether a place is clear. Pass a smaller house clearance for a narrow object, up to the indexed distance apart.
  */
 export function clearGround({ roads = [], houses = [], verge = 4, apart = 6 }) {
   // both are filed by squares of the land, so that a place asks only what lies about its own, however large the town
@@ -55,14 +56,15 @@ export function clearGround({ roads = [], houses = [], verge = 4, apart = 6 }) {
   for (const { width, line } of roads)
     line.slice(1).forEach((to, i) => file('stretches', [line[i], to], width / 2 + verge, { from: line[i], to, wide: width / 2 + verge }));
   for (const { footprint } of houses) file('outlines', footprint, apart, footprint);
-  return (x, z) => {
+  return (x, z, clearance = apart) => {
+    if (clearance > apart) throw new RangeError('Clearance exceeds the indexed distance');
     const { stretches, outlines } = squares.get(cellKey(Math.floor(x / FILED), Math.floor(z / FILED))) ?? none;
     return (
       !stretches.some(({ from, to, wide }) => awayFrom(x, z, from, to) < wide) &&
       !outlines.some(
         footprint =>
           insidePolygon(footprint, x, z) ||
-          footprint.some((from, i) => awayFrom(x, z, from, footprint[(i + 1) % footprint.length]) < apart),
+          footprint.some((from, i) => awayFrom(x, z, from, footprint[(i + 1) % footprint.length]) < clearance),
       )
     );
   };

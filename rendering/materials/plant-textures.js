@@ -83,8 +83,8 @@ export function leafCardTexture() {
   leaves.colorSpace = THREE.NoColorSpace;
   paint(painter && fineLeaves ? 'fine leaves' : 'leaves', levels => {
     leaves.image = { data: levels[0].data, width: levels[0].width, height: levels[0].height };
-    leaves.mipmaps = levels;
-    leaves.needsUpdate = true;
+    leaves.mipmaps = levels.map(level => ({ ...level })); // (the levels are kept for whoever bakes by them)
+    onCardOnly(leaves).needsUpdate = true;
   });
   return leaves;
 }

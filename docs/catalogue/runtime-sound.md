@@ -83,7 +83,23 @@ const places = createSoundPlaces([
 places.play(sound, sky.getHour()); // each frame, or as `also` of `createWorldSound`
 ```
 
-**Gives back:** `play`, a few times a second while the soundscape sounds. **Shown by:** [istanbul-today/sounds.js](../../examples/istanbul-today/sounds.js).
+**Gives back:** `play`, a few times a second while the soundscape sounds. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-today/sounds.js](../../examples/istanbul-today/sounds.js).
+
+## A music school one hears from the street, somebody practising the piano or the violin behind a window
+
+`practiceSounds` of `runtime/sound/practice-sounds.js` ([Parts](part.md)). Somebody who practises behind an open window: a piano, a violin or a clarinet that goes up and down a scale, breaks a chord, tries a phrase, slips in it and begins it again. What is played is made up anew each time out of the steps of a scale; no recording and no known piece is played.
+
+```js
+import { practiceSounds } from 'roamwright/runtime/sound/practice-sounds.js';
+import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
+import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
+
+const sound = createSoundscape({ host: {}, listenerAt: () => ({ x: 0, y: 2, z: 0 }) }),
+  places = createSoundPlaces(practiceSounds({ rooms: [{ at: [12, 5, -8], plays: 'piano' }, { at: [18, 5, -8], plays: 'violin' }], hours: [9, 18] }));
+places.play(sound, 15); // as `also` of `createWorldSound`
+```
+
+**Gives back:** Rows for `createSoundPlaces`. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js).
 
 ## Footsteps that are heard and leave prints, on sand, stone or wood
 
@@ -149,6 +165,18 @@ sound.ready(); // false until the visitor first asks for sound
 - `runtime/sound/sound-powers.js`: Synthesised voices of what no smith made: the hum of a beam of fire, ice or darkness, the clap of one that bursts, and the two chords a film opens and closes with.
 - `runtime/sound/sound-voices.js`: The building blocks of a soundscape's synthesised voices: a held tone, a sliding call, a snap of noise, a low thud and boom, and a drone with a band of noise under it.
 - `runtime/sound/spatial-audio.js`: The pieces of sound in a world that do not depend on what is heard: a loop of noise to cut beds and voices from, a panner that places a sound in the world, and the listener carried with the camera.
+
+## Talk where people meet, quiet rooms, the sound of a court, a bus line and fountains
+
+`createLifeSounds` of `runtime/sound/life-sounds.js` ([Groups and places](place.md)). The voices of a place come from its people. A full hall sounds different from the same hall after supper. Out of doors one hears the jets of a basin and the buses passing.
+
+```js
+import { createLifeSounds } from 'roamwright/runtime/sound/life-sounds.js';
+const life = createLifeSounds({ outdoors: [{ figures: [{ ax: 2, az: 1, ground: 0, out: 1, role: 'talk' }] }] });
+life.mix({ listenerAt: () => ({ x: 0, y: 1.7, z: 1 }) }).talk; // gain for the bed of voices
+```
+
+**Gives back:** The mix for `createWorldSound`. Each tick plays passing sounds and returns the same record with new gains.
 
 ## The air rushing past somebody who falls
 

@@ -18,20 +18,44 @@
 import { OPEN_SKY, wallFrame } from '../builder/city-surface.js';
 import { cutBy } from '../../math/plane/polygon-cut.js';
 import { polygonArea } from '../../math/plane/polygon.js';
+import { layRidgePanes, layRidgeSteel, readRidge } from './glass-ridge.js';
 import { lay } from './level-faces.js';
 
-/** How they are where the plan does not say: metres they stand out of the roof, how broad their frame is, its colour and that of the shaft and of the glass from above. */
-export const ROOF_LIGHT = Object.freeze({ high: 0.25, frame: 0.1, colour: 0x6b7074, lining: 0xe6e2d8, glass: 0x38464f });
+/**
+ * How they are where the plan does not say: metres they stand out of the roof, how broad their frame is, whether they are round, and the colours of
+ * the frame, of the shaft and of the glass from above; `pitched`, the ridge of glass over it as `readRidge` takes it.
+ */
+export const ROOF_LIGHT = Object.freeze({
+  high: 0.25,
+  frame: 0.1,
+  round: false,
+  colour: 0x6b7074,
+  lining: 0xe6e2d8,
+  glass: 0x38464f,
+  pitched: null,
+});
+
+const ROUND = 20; // sides of a round one
 
 const square = ([x, z, wide, deep], more = 0) => {
   const [half, long] = [wide / 2 + more, deep / 2 + more];
   return [[x - half, z - long], [x - half, z + long], [x + half, z + long], [x + half, z - long]]; // prettier-ignore
 };
 
+// The outline of one, `more` metres broader on every side: with corners, or as round as it is wide and deep.
+function outlineOf(at, more, round) {
+  if (!round) return square(at, more);
+  const [x, z, wide, deep = wide] = at;
+  return Array.from({ length: ROUND }, (_, i) => {
+    const angle = ((i + 0.5) * 2 * Math.PI) / ROUND;
+    return [x - (wide / 2 + more) * Math.cos(angle), z + (deep / 2 + more) * Math.sin(angle)];
+  });
+}
+
 /**
  * Reads what a room of a plan says of them.
  *
- * @param {number[][] | { at: number[][], high?: number, frame?: number, colour?: number, lining?: number, glass?: number }} [told] Each `[x, z, wide, deep]`, metres
+ * @param {number[][] | { at: number[][], high?: number, frame?: number, round?: boolean, colour?: number, lining?: number, glass?: number, pitched?: object | true }} [told] Each `[x, z, wide, deep]` (`deep` may be left out of a `round` one), metres
  *   in the plan's own frame, `x` and `z` its middle; or these under `at`, with how they are.
  * @param {object} room Its `parts`, `where` it is, and whether its ceiling `isOpenAbove`.
  * @param {number[][][]} [over=[]] What the storey above covers.
@@ -47,13 +71,13 @@ export function readRoofLights(told, room, over = []) {
   const looks = { ...ROOF_LIGHT, ...words },
     shareOf = (hole, pieces) => pieces.reduce((sum, piece) => sum + polygonArea(cutBy(hole, piece).inside ?? []), 0);
   return at.map((each, i) => {
-    const hole = square(each),
+    const hole = outlineOf(each, 0, looks.round),
       whole = polygonArea(hole);
     if (shareOf(hole, parts) < whole * 0.999)
       throw new RangeError(`${where}: roof light ${i} at ${each.slice(0, 2)} is not all over its room`);
-    if (shareOf(square(each, looks.frame), over) > 0.001)
-      throw new RangeError(`${where}: roof light ${i} at ${each.slice(0, 2)} has the storey above over it`);
-    return { ...looks, hole, rim: square(each, looks.frame) };
+    const rim = outlineOf(each, looks.frame, looks.round);
+    if (shareOf(rim, over) > 0.001) throw new RangeError(`${where}: roof light ${i} at ${each.slice(0, 2)} has the storey above over it`);
+    return { ...looks, hole, rim, pitched: looks.pitched && readRidge(looks.pitched, hole, where) };
   });
 }
 
@@ -98,8 +122,14 @@ export function buildRoofLightShaft(faces, panes, light, [ceiling, roof], use) {
     top = roof + high;
   use(faces, { surface: 'paint', colour: lining, wear: 0.05 });
   sides(faces, hole, [ceiling, top], true);
-  for (const looks of [1, -1]) lay(panes, hole, () => top - 0.02, looks);
-  const [[x0, z0], , [x1, z1]] = hole;
+  if (light.pitched) {
+    for (const looks of [1, -1]) layRidgePanes(panes, light.pitched, top - 0.02, looks);
+    layRidgeSteel(faces, light.pitched, top, true);
+  } else for (const looks of [1, -1]) lay(panes, hole, () => top - 0.02, looks);
+  const [x0, x1, z0, z1] = [0, 1].flatMap(axis => [
+    Math.min(...hole.map(point => point[axis])),
+    Math.max(...hole.map(point => point[axis])),
+  ]);
   return { x: (x0 + x1) / 2, y: roof, z: (z0 + z1) / 2, w: x1 - x0, h: z1 - z0, nx: 0, ny: -1, nz: 0, weight: 0.7 };
 }
 
@@ -116,5 +146,8 @@ export function buildRoofLightFrame(faces, lids, light, roof, use) {
   sides(faces, rim, [roof, roof + high], false);
   for (const piece of cutBy(rim, hole).outside) lay(faces, piece, () => roof + high);
   use(lids, { surface: 'metal', colour: glass, wear: 0 });
-  lay(lids, hole, () => roof + high - 0.02);
+  if (light.pitched) {
+    layRidgeSteel(faces, light.pitched, roof + high);
+    layRidgePanes(lids, light.pitched, roof + high - 0.02, 1);
+  } else lay(lids, hole, () => roof + high - 0.02);
 }

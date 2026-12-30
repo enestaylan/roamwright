@@ -49,18 +49,24 @@ test('its sign says what it is told, and no more than there is room for', () => 
 });
 
 test('its plates say what they are told, each in the middle of it, and no more than there is room for', () => {
-  const told = plates => {
+  const told = (plates, cabPlate) => {
     const shader = { uniforms: {}, vertexShader: '', fragmentShader: '#include <common>' };
-    createVehicleMaterial(uniforms, { plates }).onBeforeCompile(shader);
+    createVehicleMaterial(uniforms, { plates, cabPlate }).onBeforeCompile(shader);
     return [
       ...(shader.fragmentShader.match(/signs\[\d+\] = vec2\[\d+\]\((.*)\);/)?.[1] ?? '').matchAll(/vec2\(([-\d.]+), ([\d.]+)\)/g),
     ].map(([, sign, at]) => [+sign, +at]);
   };
-  assert.deepEqual(told(null), []);
+  assert.deepEqual(told(), told(['?? ## ???']));
   const signs = told(['06 ZWK 41', '7 AB']);
   assert.equal(signs.length, 18);
   assert.deepEqual(signs.slice(0, 3), [[LETTERS.indexOf('0'), 0], [LETTERS.indexOf('6'), 1], [LETTERS.indexOf('Z'), 2.5]]); // prettier-ignore
-  assert.deepEqual(signs.slice(9, 13).map(([, at]) => at), [2.3, 3.8, 4.8, 0]); // prettier-ignore
+  assert.deepEqual(signs.slice(9, 13).map(([, at]) => at), [2.25, 3.75, 4.75, 0]); // prettier-ignore
+  const taxi = told(['7 AB'], '06 T ####');
+  assert.deepEqual(taxi.slice(0, 9), told(['7 AB']));
+  assert.deepEqual(
+    taxi.slice(9, 16).map(([sign]) => sign),
+    [0, 6, LETTERS.indexOf('T'), -3, -3, -3, -3],
+  );
   assert.throws(() => told(['06 ZWKX 412']), /at most 9/);
 });
 
@@ -85,3 +91,19 @@ function hits({ position, index }, z) {
   }
   return met;
 }
+
+test('the word on the roof of a cab fits its sign and gives way to a fleet number', () => {
+  const roof = habits => {
+    const shader = { uniforms: {}, vertexShader: '', fragmentShader: '#include <common>' },
+      material = createVehicleMaterial(uniforms, habits);
+    material.onBeforeCompile(shader);
+    return { key: material.customProgramCacheKey(), word: shader.fragmentShader.match(/taxi\[\d+\] = int\[\d+\]\(([^)]*)\)/)?.[1] };
+  };
+  const cabWord = 'TAKSİ',
+    local = roof({ cabWord });
+  assert.notEqual(local.key, roof({}).key);
+  assert.notEqual(LETTERS.indexOf('İ'), -1);
+  assert.equal(local.word, [...cabWord].map(letter => LETTERS.indexOf(letter)).join(', '));
+  assert.equal(roof({ cabWord, cabNumbers: true }).word, undefined);
+  assert.throws(() => roof({ cabWord: 'AIRPORT' }), /six/);
+});

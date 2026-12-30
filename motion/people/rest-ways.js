@@ -1,5 +1,5 @@
 /**
- * The ways people rest: on a seat, on the ground or a step, cross-legged, on the back, on the front, leaning at a wall. Of each there are several, for no two
+ * The ways people rest: on a seat, on the ground or a step, cross-legged, back on the heels, on the back, on the front, leaning at a wall. Of each there are several, for no two
  * who sit side by side sit alike: both feet down, a leg over the other, a foot tucked under, leaning back, the elbows on the knees. The rows from which
  * pastimes.js works out the trunk and the legs of a body. A world changes a way here, or adds one.
  *
@@ -38,6 +38,8 @@ const leg = (ankle, knee, foot = null) => ({ ankle, knee, foot }),
   wall = { hips: [0.895, 0], lean: -0.1, chest: 0.02, head: 0.12, arms: 'folded' },
   table = { hips: [0.935, -0.1], lean: 0.36, chest: 0.2, head: 0.1, arms: 'edge' },
   LOW = [0, -1, 0],
+  AHEAD_LOW = [0.14, -0.3, 1],
+  heels = { hips: [0.225, 0], lean: 0.04, chest: 0.06, head: 0.08, arms: 'thighs', lap: true, skirt: true, level: true },
   FORWARD = [0.1, 0, 1];
 
 /** By name, the ways of each. The first of a seat is how one sits at a table. @type {Record<string, RestWay[]>} */
@@ -75,6 +77,11 @@ export const REST_WAYS = {
     // both to one side, as one sits in a skirt
     { ...ground, lean: 0.02, chest: 0.14, arms: 'lap', lap: true, skirt: 'only', legs: [leg([-0.36, 0.105, 0.24], [-0.7, 0.35, 1], 0.7), leg([0.3, 0.095, -0.02], [0.75, 0.2, 1], 0.8)] },
   ],
+  // on the knees, back on the heels: on a carpet or a mat, at prayer, at a low table
+  heels: [
+    { ...heels, legs: [leg([0.02, 0.07, 0.05], AHEAD_LOW, 1.35), leg([0.02, 0.07, 0.05], AHEAD_LOW, 1.35)] },
+    { ...heels, chest: 0.12, head: 0.12, arms: 'lap', legs: [leg([-0.02, 0.07, 0.04], [0.08, -0.3, 1], 1.35), leg([-0.02, 0.07, 0.04], [0.08, -0.3, 1], 1.35)] },
+  ],
   lie: [
     { ...lie, legs: [leg([0.04, 0.09, 0.4], [0.1, 1, 0]), leg([0.03, 0.075, 0.82], [0.3, 1, 0], 0.5)] },
     { ...lie, legs: [leg([0.05, 0.09, 0.42], [0.05, 1, 0]), leg([0.03, 0.09, 0.36], [0.05, 1, 0])] },
@@ -93,6 +100,10 @@ export const REST_WAYS = {
   ],
   // on hands and knees, on the way down to the front: nobody stays so
   fours: [{ hips: [0.5, -0.12], lean: 1.2, chest: 0.05, head: -0.5, arms: null, skirt: true, legs: [leg([0.02, 0.09, -0.4], FORWARD, 1.1), leg([0.02, 0.09, -0.4], FORWARD, 1.1)] }],
+  // what a gathering does on its way from one to the next (rites.js): on their feet, the hands on the knees, the forehead to the ground
+  upright: [{ hips: [0.93, 0], lean: 0, chest: 0.02, head: 0.22, arms: 'before', skirt: true, legs: [leg([0.01, DOWN, 0.02], FORWARD), leg([0.01, DOWN, 0.02], FORWARD)] }],
+  bow: [{ hips: [0.9, -0.12], lean: 1.25, chest: 0.12, head: -0.1, arms: 'onKnees', skirt: true, legs: [leg([0.01, DOWN, 0.14], FORWARD), leg([0.01, DOWN, 0.14], FORWARD)] }],
+  low: [{ hips: [0.49, 0.25], lean: 1.98, chest: 0.12, head: 0.2, arms: 'beside', skirt: true, legs: [leg([0.02, 0.07, -0.2], AHEAD_LOW, 1.35), leg([0.02, 0.07, -0.2], AHEAD_LOW, 1.35)] }],
   lean: [
     { ...wall, skirt: true, legs: [leg([0.02, DOWN, 0.2], FORWARD), leg([-0.12, DOWN, 0.27], FORWARD)] },
     { ...wall, legs: [leg([0, DOWN, 0.2], FORWARD), leg([0.02, 0.42, -0.1], FORWARD, 0.5)] },
@@ -103,6 +114,9 @@ export const REST_WAYS = {
     { ...table, legs: [leg([0, DOWN, -0.12], FORWARD), leg([0, DOWN, 0.06], FORWARD)] },
   ],
 }; // prettier-ignore
+
+/** Those of them that lead from one to another, or that only a rite has: nobody stays so for long. */
+export const ON_THE_WAY = new Set(['fours', 'upright', 'bow', 'low']);
 
 const IN_LAP = new Set(['read', 'write', 'type', 'play']);
 

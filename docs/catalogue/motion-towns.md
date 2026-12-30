@@ -53,7 +53,7 @@ game.update(1 / 60, 18); // each frame, at six in the evening
 ball.position.copy(game.ball); // where its middle is; `createGameBall` draws one
 ```
 
-**Gives back:** `figures` for a crowd, the first team's first; `ball` where its middle is, `on` while they play; `score` how many balls went in, by team.
+**Gives back:** `figures` for a crowd, the first team's first; `ball` where its middle is, `on` while they play, `bounces` counts the strikes on the floor; `score` how many balls went in, by team.
 
 ## A guard, a gardener, a cleaner, cooks and whoever serves, at their work
 
@@ -74,18 +74,44 @@ staff.update(1 / 60, 12); // each frame, at noon
 
 **Gives back:** One of the `movers` of `standWorldPeople`, as `createPlacePeople` is.
 
-## A place that is busy at the change of a lesson, at noon and when offices close
+## A guide with a group of visitors who go from sight to sight
 
-`shareAt` of `motion/towns/place-hours.js` ([Parts](part.md)). The hours a place keeps: how much of something there is by the clock, as a table of hours and shares, and such a table for a place that is run by a timetable of lessons or shifts, whose ways fill when one ends and the next begins.
+`createGuidedGroup` of `motion/towns/guided-group.js` ([Groups and places](place.md)). A guide who shows a place to a small group: they stand in a bow before the guide and listen, look up at what is shown, take a picture of it, and go on behind the guide, in ones and twos, to the next stop. Each has a pace and a place of their own; whoever goes first goes through to the far side of the bow. One of the movers of a world's people, as `createPlacePeople` is.
 
 ```js
-import { lessonHours, shareAt } from 'roamwright/motion/towns/place-hours.js';
+import { createGuidedGroup } from 'roamwright/motion/towns/guided-group.js';
 
-const out = lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, during: 0.4, between: 1 });
-shareAt(out, 9.4); // 1: a lesson has just ended
+const tour = createGuidedGroup({
+  ways: [{ line: [[0, 0], [30, 0], [30, 24]], width: 4 }],
+  stops: [{ x: 0, z: 4, yaw: Math.PI }, { x: 34, z: 24, yaw: -Math.PI / 2 }], // where the guide stands, and the way the guide looks
+  guide: 'steward',
+  count: 7,
+  heightAt: () => 0,
+  hours: [[9.9, 0], [10, 1], [16, 1], [16.1, 0]],
+});
+tour.update(1 / 60, 11); // each frame, at eleven
 ```
 
-**Shown by:** [bilkent/coffee-house/sounds.js](../../examples/bilkent/coffee-house/sounds.js).
+**Gives back:** `figures`, the guide's first; `told` the number of the stop they are at or going to. **Shown by:** [bilkent/life/tour.js](../../examples/bilkent/life/tour.js).
+
+## A place that is busy at the change of a lesson, at noon and when offices close
+
+`shareAt` of `motion/towns/place-hours.js` ([Parts](part.md)). The hours a place keeps: how much of something there is by the clock, as a table of hours and shares; such a table for a place that is run by a timetable of lessons or shifts, whose ways fill when one ends and the next begins; and one for a hall where people gather at set hours, a prayer, a service or a concert, and that is quiet between.
+
+```js
+import { gatheringHours, lessonHours, shareAt } from 'roamwright/motion/towns/place-hours.js';
+
+const out = lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9, during: 0.4, between: 1 });
+const bell = { first: 9, long: 0.75, gap: 0.25, count: 7 };
+lessonHours({ ...bell, periods: [0, 2, 5] }); // one classroom
+lessonHours({ ...bell, periods: [1, 3], during: 0.6 }); // a smaller class
+lessonHours({ first: 6, long: 3, gap: 0.5, count: 4, periods: [0, 3] }); // split shift
+shareAt(out, 9.4); // 1: a lesson has just ended
+const sung = gatheringHours([{ at: 9, long: 0.5, share: 0.3 }, 11], { long: 1.2 }); // two services on a Sunday
+shareAt(sung, 10.8); // a third of them are there already
+```
+
+**Shown by:** [bilkent/coffee-house/sounds.js](../../examples/bilkent/coffee-house/sounds.js), [bilkent/life/indoors-south.js](../../examples/bilkent/life/indoors-south.js).
 
 ## A plough or a line of reapers that work a field row by row
 
@@ -127,7 +153,7 @@ life.traffic; // for `createLineRoad({ traffic, ... })`, which draws it
 life.isDriven(4, 1.7); // for `waitsFor` of `createPlacePeople`
 ```
 
-**Gives back:** With `line` also all that `createBusLine` gives: its `buses`, `doors`, `doorAt` and `floorAt`. `update` drives all of them on; `seconds` is the time the lights go by, also to be read, for the lamps that show them (`createSignalLamps`). **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
+**Gives back:** With `line` also all that `createBusLine` gives: its `buses`, `doors`, `doorAt` and `floorAt`; with `homes` the `drivers` of those cars, a mover for `standWorldPeople`. `update` drives all of them on; `seconds` is the time the lights go by, also to be read, for the lamps that show them (`createSignalLamps`). **Shown by:** [bilkent/life/roads.js](../../examples/bilkent/life/roads.js).
 
 ## Cars and buses that stop for whoever is on the road, and people who wait until a car has gone
 
@@ -213,6 +239,22 @@ const convoy = traffic.setOut(road, 1.2, { order: 0, count: 2, random: mulberry3
 ```
 
 **Gives back:** `road`, `setOut`, `traveller`, `placeOn`, `keepingBack`, `goOn`.
+
+## Indoor walking lines for a corridor, a furnished room or a hall with its own aisles
+
+`createRoomWays` of `motion/towns/room-ways.js` ([Parts](part.md)). Paths from door to door through rooms. Adjacent rooms use the same clear gap in a shared open wall. A room can give its own aisles.
+
+```js
+import { createRoomWays } from 'roamwright/motion/towns/room-ways.js';
+
+const { linesFor, finish } = createRoomWays({ building: { walls: [], doors: [] } });
+const box = { x: 4, z: 3, yaw: 0, wide: 8, deep: 6, doors: [[0, 3]] };
+const [path] = linesFor({ room: { id: 0 }, boxes: [box] });
+path.into(2, 2); // from the path to a seat
+const ways = finish();
+```
+
+**Gives back:** Call `linesFor` once per room, with its `boxesOfRoom`. It returns lines and approaches in plan metres. A passage uses the middle, a hall with `praying` the back of the rows (yaw in radians). `along` gives the lines outright, wider for a shop. Call `finish` once to connect the aisles and return the ways in world metres.
 
 ## Nobody who walks or stands before the eye as a world opens
 
@@ -329,7 +371,7 @@ const people = createPlacePeople({
 people.update(1 / 60, 12.5); // each frame, at half past twelve
 ```
 
-**Gives back:** `figures` for a crowd; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. **Shown by:** [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js), [bilkent/life/one-house.js](../../examples/bilkent/life/one-house.js).
+**Gives back:** `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js), [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js).
 
 ## People of a town who keep to the pavement and wait at the kerb
 
@@ -410,6 +452,18 @@ const walk = { width: 2 },
 
 **Gives back:** The ways, those that meet joined. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
+## People sitting together at tables or standing in groups by a display
+
+`atChairs` of `motion/towns/chair-parties.js` ([Groups and places](place.md)). Seat people on furniture in a room or on a terrace. Use `placesOf` for the same turn and translation on nearby obstacles. For fitted rooms, `seatParties` groups neighbours and `seatedAt` places each group in the world.
+
+```js
+import { atChairs } from 'roamwright/motion/towns/chair-parties.js';
+
+const stays = atChairs([{ places: [[0, 0, 0], [0, 1.5, Math.PI]] }], { table: 0.75 });
+```
+
+**Gives back:** The outdoor crowd's `stays`, in the world. **Shown by:** [bilkent/library.js](../../examples/bilkent/library.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+
 ## People who go round posts, walls, rails and benches
 
 `blocksOf` of `motion/towns/foot-blocks.js` ([Parts](part.md)). What bars people's way, as the round `blocks` that ways on foot are laid round (foot-net.js): posts, walls and rails told as the prisms of a house or of what stands round it, and as the boxes of a flight's rails.
@@ -445,6 +499,23 @@ const gone = keepOffCartway(folk, street, (x, z) => Math.abs(z) < 5.7); // set a
 
 **Gives back:** The way (`ways.js`), and what `nearest` tells of a place: its distance `d` from the road's middle, that distance signed (`side`, positive to the right of someone going along the points) and the unit vector (nx, nz) to that right; null beyond `reach`. The answer is a shared scratch, to be read before the next call.
 
+## People who sit at a terrace's tables and on its benches, and walk round them
+
+`terraceGuests` of `motion/towns/terrace-guests.js` ([Wholes](whole.md)). Seats and approaches for `createPlacePeople` from the very furniture that stands on a terrace. Each party approaches by the nearest corner of a footway.
+
+```js
+import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
+import { terraceGuests } from 'roamwright/motion/towns/terrace-guests.js';
+
+const tables = [tableWithChairs([1, 3], { chairs: 2 })];
+const court = terraceGuests({
+  tables, benches: [[6, 2, Math.PI]], table: { stay: { at: { eat: 2, chat: 3 } } },
+  ways: [{ line: [[0, 0], [6, 0]] }], doors: [{ at: [0, 0] }, { at: [6, 0] }],
+});
+```
+
+**Gives back:** Options for `createPlacePeople`. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js), [bilkent/green/life.js](../../examples/bilkent/green/life.js).
+
 ## People who sit on uneven ground, on steps and at edges, and never on air
 
 `spotsOnGround` of `motion/towns/spots-on-ground.js` ([Parts](part.md)). Fits the places where people come to rest to the ground as it lies there: whoever sits on a lawn leans with its slope, whoever sits on a step, a wall or a bench has their feet on what is before it, and a place that would hold somebody up in the air, half over an edge or inside a wall is left out.
@@ -477,26 +548,67 @@ dogs.update(dt, seconds);
 
 ## Places for people to sit in a ring, on a step, on a wall, about a lawn
 
-`ringOf` of `motion/towns/place-spots.js` ([Parts](part.md)). Where people come to rest about a place, as groups of spots for `createPlacePeople`: a ring on a lawn or on a square, a row along a step, a wall or a kerb, the places round a bench that is told, people strewn over a lawn.
+`ringOf` of `motion/towns/place-spots.js` ([Parts](part.md)). Where people come to rest about a place, as groups of spots for `createPlacePeople`: a ring on a lawn or on a square, a row along a step, a wall or a kerb, the places round a bench that is told, people strewn over a lawn, rows that face one way on the floor of a hall.
 
 ```js
-import { onFlight, ringOf, rowAlong, seatsOf, strewn } from 'roamwright/motion/towns/place-spots.js';
+import { beforeGuide, inRows, onFlight, ringOf, rowAlong, seatsOf, strewn } from 'roamwright/motion/towns/place-spots.js';
 
 const stays = [
   ringOf({ x: 4, z: 8, count: 4, wide: 0.9, rest: 'cross' }), // four on the grass
   ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk' }), // three who stand and talk
   ...rowAlong({ line: [[0, 0], [9, 0]], y: 0.48, perch: 0.48, rest: 'ground' }), // on a low wall, their feet on the ground
   ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
+  beforeGuide({ x: 0, z: 20, yaw: 0, count: 7 }), // who listens to a guide
   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
+  ...inRows({ x: 0, z: 40, yaw: 0, wide: 12, rows: 4, rest: 'heels' }), // side by side on a carpet, the front row the first to fill
 ];
 const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
 ```
 
-**Shown by:** [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js), [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
+**Shown by:** [bilkent/green/life.js](../../examples/bilkent/green/life.js), [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js).
+
+## Somebody walks round a thing that stands across their way
+
+`wayRound` of `motion/towns/go-round.js` ([Groups and places](place.md)). The way round what stands across somebody's line: a counter, a table, a flower box. They leave their line before it, keep to its side with their shoulder, and take the line up again behind it.
+
+```js
+import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
+import { wayRound } from 'roamwright/motion/towns/go-round.js';
+
+const counter = createPrismField([{ points: [[2, -1], [2, 1], [3, 1], [3, -1]], y0: 0, y1: 1.1 }]),
+  isClear = (x, z) => counter.clear(x, z, 0, 0.16),
+  way = { x: [0, 6], y: [0, 0], z: [0, 0], at: [0, 6] };
+const round = wayRound({ way, gone: 1.7, x: 1.7, z: 0, isClear });
+round.gone > 3; // true: where their line is free again, metres along it
+round.points.length > 1; // true: the corners they walk by
+```
+
+**Gives back:** The places `[x, z]` to walk by, the last one on their line again, `gone` metres along it; null where there is no way round nearby.
+
+## Somebody who comes home by car, parks and goes in at their door
+
+`createCarsHome` of `motion/towns/cars-home.js` ([Groups and places](place.md)). Cars that belong to somebody: one stands in its bay, its driver comes out of the house, gets in, backs out and drives off to another bay of theirs, stands there a while and comes home again. Beside the cars that drive about at will (`createRoadLife`, whose `homes` they are): both mind each other and whoever is on foot.
+
+```js
+import { createCarsHome } from 'roamwright/motion/towns/cars-home.js';
+
+const home = createCarsHome({
+  cars: [{
+    ...{ kind: { name: 'hatch', length: 4.1, width: 1.75 }, look: 'uncle' },
+    way: [[-14, 0], [90, 0]], // the middle of the street, ten metres past both bays
+    bays: [{ x: 0, z: -8, yaw: 0, walk: [[1, -12], [4, -16]] }, { x: 75, z: 8, yaw: 0, walk: [[78, 14]] }], // each with the way to a door
+  }],
+  heightAt: () => 0,
+});
+home.update(1 / 60); // each frame
+const [{ x, z, yaw }] = home.bodies;
+```
+
+**Gives back:** `vehicles`, `bodies` and `behind` as those of `createStreetTraffic`; `drivers` one of the `movers` of `standWorldPeople`. A vehicle is `isLeft` while nobody is in it.
 
 ## Students in the rooms of a building, people in an office, a waiting room, a canteen
 
-`peopleIndoors` of `motion/towns/people-indoors.js` ([Groups and places](place.md)). The people of a house told by a plan (geometry/premises/building-plan.js): who sits in which room, at what, and at which hours, and who goes along its corridors. From rows of data it finds the seats in the rooms' own furniture, the ways from door to door and the doors and stairs people come by, one storey after another, for `createPlacePeople`.
+`peopleIndoors` of `motion/towns/people-indoors.js` ([Groups and places](place.md)). The people of a house told by a plan (geometry/premises/building-plan.js): who sits in which room, at what, and at which hours, and who goes along its corridors. From rows of data it finds the seats in the rooms' own furniture, the ways from door to door and the doors and stairs people come by, one storey after another, for `createPlacePeople`. Where nobody sits on a chair, a hall with a carpet, a studio with mats, a row tells the places on its floor itself (`stays`, as place-spots.js lays them).
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
@@ -511,6 +623,7 @@ const rooms = { cut: 'z', at: [9], parts: [
 const rows = [
   { room: 'class', does: 'lecture', share: 0.7, hours: [[8.4, 0], [8.5, 1], [12.3, 1], [12.4, 0]] },
   { does: 'pass', many: 12 }, // along the corridor
+  // a yoga lesson would be: { room: 'studio', stays: inRows({ x: 4, z: 7, yaw: Math.PI, wide: 6, rows: 3, deep: 2, rest: 'heels' }), hours: [[18, 0], [18.2, 1], [19, 1], [19.1, 0]] }
   // { room: 'cafe', does: 'wait', line: [[2, 4], [6, 4]], serves: 25 }, a queue from its counter back
 ];
 const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => createPlacePeople(options));
@@ -520,7 +633,7 @@ const storeys = peopleIndoors(building, rows, { seed: 3 }).map(options => create
 
 ## The doors, seats and queues reachable on a network of footpaths
 
-`layPlaces` of `motion/towns/place-layout.js` ([Groups and places](place.md)). Where the people of a place can go on foot. Keeps the largest connected set of ways and fits the doors, seats and queues to it.
+`layPlaces` of `motion/towns/place-layout.js` ([Groups and places](place.md)). Where the people of a place can go on foot. Fits doors, seats and queues to the longest connected set of ways linking two permanent entrances, or reaching the one door for round trips. A guided group without doors uses the longest stretch.
 
 ```js
 import { layPlaces } from 'roamwright/motion/towns/place-layout.js';
@@ -576,13 +689,16 @@ const movers = createHousePeople(houses, { hour: 12 }); // among the `movers` of
 
 ```js
 import { createLatePeople } from 'roamwright/motion/towns/late-people.js';
-import { indoorsOf } from 'roamwright/motion/towns/people-indoors.js';
 
 const people = createLatePeople({
-  most: 90,
-  ...{ middle: { x: 40, z: 12 }, reach: 25, seen: 50 },
-  told: pool.run('people indoors', 'refectory').then(storeys => storeys.map(indoorsOf)),
-}); // one of the `movers` of `standWorldPeople`
+  most: 12, middle: { x: 40, z: 12 }, reach: 12, seen: 50,
+  told: async () => [{ // a passage, read on approach
+    ways: [{ line: [[30, 12], [50, 12]] }],
+    doors: [{ x: 30, z: 12, yaw: Math.PI / 2 }, { x: 50, z: 12, yaw: -Math.PI / 2 }],
+    heightAt: () => 0, count: 12,
+  }],
+});
+await people.ready; // ask for the passage now
 ```
 
 **Gives back:** `ready` once they are there; whoever asks for it has them told.

@@ -11,7 +11,11 @@ import { clippedPlant, planter } from './planter-parts.js';
  * @type {Object<string, { title: string, usual?: object, recipe: object }>}
  */
 export const PLANTED = {
-  clippedBush: { title: 'Clipped bush in the ground', recipe: { plant: { part: clippedPlant } } },
+  clippedBush: {
+    title: 'Clipped bush in the ground',
+    takesRoom: ({ wide = 0.6, high = 0.8, shaggy = 0.04 }) => ({ wide: wide + shaggy, deep: wide + shaggy, high }),
+    recipe: { plant: { part: clippedPlant } },
+  },
   planter: {
     title: 'Stone planter with a clipped spiral',
     usual: { wide: 0.9, high: 0.7 },

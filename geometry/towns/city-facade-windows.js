@@ -6,18 +6,19 @@
  * @module
  */
 
-import { ROOM, SIDE } from '../builder/city-surface.js';
+import { ROOM, SIDE, SURFACE } from '../builder/city-surface.js';
+import { C } from '../builder/primitives.js';
 import { buildFireStair } from './city-attachments.js';
 import { buildAirUnit, buildBalcony, placeBalconies } from './city-balconies.js';
 import { buildBay, placeBays } from './city-bays.js';
 import { pierceWall, roomAt, standOut, useTrim, useWall } from './city-walling.js';
-import { LEVEL, SILL_LIES, buildCooler, buildWindow } from './city-window.js';
+import { LEVEL, SILL_LIES, addPane, buildCooler, buildLeaves, buildWindow } from './city-window.js';
 
 const NARROW = 1.3; // metres: a column of windows less broad has no balcony and no bay,
 const BLIND = 0.75; // and one less broad than this no window either
 
-// What each column of a front of windows is: `window`, `oriel` where a bay stands over some storeys, `loggia`, or `stair` with small panes
-// between the floors.
+// What each column of a front of windows is: `window`, `oriel` where a bay stands over some storeys, `loggia`, `stair` with small panes
+// between the floors, or `glazed`, a stair behind glass from the first floor to the top.
 function columnsOf(work, wall, count, bays) {
   const { dress, chance } = work,
     { has } = dress,
@@ -31,6 +32,12 @@ function columnsOf(work, wall, count, bays) {
   if (has.loggias) {
     const step = 1 + (dress.seed % 3);
     for (let i = dress.seed % step; i < count; i += step) if (columns[i] === 'window') columns[i] = 'loggia';
+  }
+  if (has.glazedStair && count > 2) {
+    // between two windows, as near the middle as no bay stands
+    const free = columns.map((column, i) => (column === 'window' ? i : -1)).filter(i => i > 0 && i < count - 1);
+    if (free.length)
+      columns[free.reduce((best, i) => (Math.abs(i - (count - 1) / 2) < Math.abs(best - (count - 1) / 2) ? i : best))] = 'glazed';
   }
   if (has.loggias && count > 4) columns[Math.floor(count / 2)] = 'stair';
   return columns;
@@ -102,6 +109,55 @@ function windowHole(work, wall, plan, storey, bay) {
   return { u0: middle - wide / 2, u1: middle + wide / 2, v0: Math.max(floors[storey] + 0.12, head - high), v1: head };
 }
 
+const LATTICE = { cell: 0.36, bar: 0.055, out: 0.2, colour: C(0xdcdad2), dark: C(0x2b2a28) }; // of cast blocks, metres
+
+// The stair in the open air behind a lattice of pale cast blocks, from the first floor to the top.
+function buildLatticeStair({ walls, dress, level }, { floors, bays }, bay) {
+  const { cell, bar, out, colour, dark } = LATTICE,
+    [u0, u1] = [bays[bay] + 0.3, bays[bay + 1] - 0.3],
+    [foot, top] = [floors[0] + 0.1, floors.at(-1) - 0.25],
+    many = size => Math.max(1, Math.round(size / (level === LEVEL.far ? cell * 3 : cell))),
+    [across, up] = [many(u1 - u0), many(top - foot)],
+    broad = level === LEVEL.far ? bar * 2.4 : bar,
+    line = (from, to, i, count) => from + broad + ((to - from - broad * 2) * i) / count;
+  walls.use(SURFACE.paint, dark, 0.3, dress.seed);
+  walls.panel(u0, foot, u1, top, 0.02);
+  walls.use(SURFACE.concrete, colour, dress.wear, dress.seed);
+  for (const [left, right] of [[u0 - 0.12, u0], [u1, u1 + 0.12]]) walls.slab([left, right], [foot, top], [0, out + 0.04], SIDE.noBack); // prettier-ignore
+  walls.slab([u0 - 0.12, u1 + 0.12], [top, top + 0.12], [0, out + 0.04], SIDE.noBack);
+  const near = level === LEVEL.near;
+  for (let i = 0; i <= across; i++) {
+    const u = line(u0, u1, i, across);
+    walls.slab([u - broad, u + broad], [foot, top], [near ? 0.03 : out, out], SIDE.front + (near ? SIDE.left + SIDE.right : 0));
+  }
+  for (let i = 0; i <= up; i++) {
+    const v = line(foot, top, i, up);
+    walls.slab([u0, u1], [v - broad, v + broad], [near ? 0.03 : out, out], SIDE.front + (near ? SIDE.top + SIDE.bottom : 0));
+  }
+}
+
+// The stair behind one sheet of blue glass from the first floor to the top, in a frame of dark metal with a light band at each floor.
+function buildGlazedStair({ walls, glass, dress, level }, wall, { floors, bays, bay: pitch, storey }, bay) {
+  const [u0, u1] = [bays[bay] + 0.12, bays[bay + 1] - 0.12],
+    [foot, top] = [floors[0] + 0.1, floors.at(-1) - 0.25],
+    out = 0.1,
+    room = { kind: ROOM.stair, u: u0, v: foot, width: pitch, height: storey, seed: dress.seed, colour: [0.16, 0.24, 0.36] };
+  addPane(glass, [u0, u1], [foot, top], out, room);
+  walls.use(dress.frame.surface, dress.frame.colour, dress.wear * 0.5, dress.seed);
+  const rows = Math.max(1, Math.round((top - foot) / (storey / 2))),
+    lights = level === LEVEL.far ? 1 : 3,
+    bar = level === LEVEL.far ? 0.06 : 0.035,
+    sides = level === LEVEL.near ? SIDE.noBack : SIDE.front;
+  for (let i = 0; i <= lights; i++) {
+    const u = u0 + ((u1 - u0) * i) / lights;
+    walls.slab([u - bar, u + bar], [foot, top], [i % lights ? out : 0, out + 0.05], sides);
+  }
+  for (let i = 0; i <= rows; i += level === LEVEL.far ? 2 : 1) {
+    const v = foot + ((top - foot) * i) / rows;
+    walls.slab([u0, u1], [v - bar, v + bar], [out, out + 0.05], sides);
+  }
+}
+
 function buildLoggia(work, wall, plan, storey, bay) {
   const { walls, glass, dress } = work,
     { floors, bays } = plan,
@@ -154,7 +210,7 @@ export function windowsInWall(work, wall, plan) {
       windows = [];
     for (let bay = 0; bay < count && plan.bay >= BLIND; bay++) {
       const column = columns[bay];
-      if (column === 'oriel' && inBay(bay, k)) continue;
+      if ((column === 'oriel' && inBay(bay, k)) || column === 'glazed') continue;
       if (column === 'loggia') {
         holes.push(buildLoggia(work, wall, plan, k, bay));
         continue;
@@ -183,6 +239,7 @@ export function windowsInWall(work, wall, plan) {
         room = roomAt(work, wall, plan, k, bay);
       if (column === 'stair') room.kind = ROOM.stair;
       buildWindow(work, hole, room, { over, arch: column === 'stair' ? 0 : arch, sill: !french, pick });
+      if (dress.shutter && street && column === 'window' && !french) buildLeaves(work, hole, (plan.bay - hole.u1 + hole.u0) / 2);
       if (!dress.has.coolers || column !== 'window' || french) continue;
       const luck = chance(k, bay, salt + 4);
       if (!isSplit && luck < 0.22) buildCooler(work, hole);
@@ -197,6 +254,17 @@ export function windowsInWall(work, wall, plan) {
       buildBalcony(work, across, floors[k] + 0.1, { kind, depth, foot, things });
     }
   }
+  if (level === LEVEL.far && style.balconies?.afar)
+    for (const { storey: k, first, windows: many, kind, depth } of balconies) {
+      const { u0 } = windowHole(work, wall, plan, k, first),
+        { u1 } = windowHole(work, wall, plan, k, first + many - 1);
+      buildBalcony(work, [u0 - 0.45, u1 + 0.45], floors[k] + 0.1, { kind, depth });
+    }
+  columns.forEach((column, bay) => {
+    if (column !== 'glazed') return;
+    if (style.stair === 'lattice') buildLatticeStair(work, plan, bay);
+    else buildGlazedStair(work, wall, plan, bay);
+  });
   for (const bay of standing) buildBay(work, wall, plan, bay);
   if (street) dressWall(work, wall, plan, standing);
   if (street && dress.has.fireStair && floors.length > 3 && wall.length > 6) {

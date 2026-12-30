@@ -71,6 +71,7 @@ function lightEvenly(geometry) {
  * @param {(solids: object[]) => void} [o.onSolids] Told once what of its furniture stands in the way, as prisms of the building's frame.
  * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame, or its next turn of one.
  * @param {(input: object, transfer: ArrayBuffer[]) => Promise<{ sky: Float32Array, lamp: Float32Array }>} [o.bakeWorker] Works out its light off the page (`bakeInteriorLightAsync`); without one the page does it, a slice at a time.
+ * @param {((meshes: THREE.Mesh[]) => Promise<void> | undefined) | null} [o.toCard] Sends furniture to the card, which stays hidden until it is there: that of a hall is a hundred megabytes, too much for the frame that shows it.
  * @param {(id: number, within: number[][][], own: { isStocked: boolean }) => Promise<object>} [o.furnisher] Furnishes a room off the page (`furnishedRoom`); without one, or where it fails, the page does it, a thing at a time. Not asked where a world
  *   has its own kinds of things.
  * @returns {{ group: THREE.Group, light: { context: object, bounds: object }, ready: Promise<void>, follow: (to: THREE.Vector3) => void, dispose: () => void }} `light` is what its baked light is worked out from; `follow` is told
@@ -88,6 +89,7 @@ export function drawCell({
   yieldFrame = nextFrameOrTurn,
   bakeWorker,
   furnisher,
+  toCard = null,
 }) {
   const group = new THREE.Group(),
     { faces, panes, windows, lamps, occluders, bounds, floors } = cell.isSky ? courtOf(cell) : buildCell(building, cell),
@@ -160,6 +162,7 @@ export function drawCell({
         goods.push(set);
         add(set.mesh, false);
       }
+      const brought = [];
       for (const { stuff, thins, parts, geometry = geometryOf(parts) } of fitted.meshes) {
         const isBaked = !UNLIT.includes(stuff);
         if (isBaked) {
@@ -176,7 +179,13 @@ export function drawCell({
         const mesh = add(new THREE.Mesh(geometry, materials[stuff === 'flame' && cell.isSky ? 'flameOpen' : stuff]), isBaked);
         if (isBaked) sunlit?.add(mesh);
         if (thins && stuff === 'leaf') thinWithDistance(mesh, { whole });
+        mesh.visible = !toCard;
+        brought.push(mesh);
       }
+      if (!toCard) continue;
+      await toCard(brought);
+      if (isGone) return;
+      for (const mesh of brought) mesh.visible = true;
     }
     await yieldFrame();
     if (isGone || (cell.isSky && !light.lamps.length)) return;
@@ -192,8 +201,10 @@ export function drawCell({
       turnLight(sky, building.turn);
       for (const [name, values] of [...(cell.isSky ? [] : [['aInteriorSky', sky]]), ['aInteriorLamp', lamp]]) {
         // prettier-ignore
-        geometry.attributes[name].array.set(values);
-        geometry.attributes[name].onUpload(releaseArray).needsUpdate = true;
+        const attribute = geometry.attributes[name];
+        attribute.array = values; // as many, and nobody else's
+        attribute.isOwn = true;
+        attribute.onUpload(releaseArray).needsUpdate = true;
       }
     }
     lit.length = 0; // whose corners were held for this alone

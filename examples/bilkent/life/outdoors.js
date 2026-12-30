@@ -13,37 +13,58 @@ import { wayGround } from 'roamwright/math/plane/polygon-cut.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
 import { blocksOf, heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js';
-import { joinWays, waysApart } from 'roamwright/motion/towns/foot-net.js';
+import { joinWays, ledToStreets, waysApart } from 'roamwright/motion/towns/foot-net.js';
 import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
+import { atChairs, placesOf } from 'roamwright/motion/towns/chair-parties.js';
 import { roadsideWays } from 'roamwright/motion/towns/roadside-ways.js';
+import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { onBench, onFlight, onRoundSteps, pictureOf, ringOf, rowAlong, strewn } from 'roamwright/motion/towns/place-spots.js';
+import { doorSteps } from '../bodies.js';
+import law, { around as garden } from '../buildings/b.js';
 import { plans } from '../buildings.js';
 import { avenuePavements } from '../center/avenue.js';
+import { guestsInCourt } from '../center/people.js';
+import { ON_A_BENCH, BY_LIBRARY } from '../data/furniture.js';
 import { guestsOutside } from '../coffee-house/people.js';
 import { HOUSES } from '../data/houses.js';
-import { ROADS, STEPS, WATERS } from '../data/map.js';
+import { GARDEN_STAIR, RESEARCH_PATHS, ROADS, STEPS, WATERS } from '../data/map.js';
+import { RESEARCH } from '../data/research.js';
+import { GREEN_LAWN, GREEN_LINES, PLACE_LAWNS, greenStays, terracePeople } from '../green/life.js';
 import { EXTRA_POSTS, extraStays } from '../extras/index.js';
 import { crossings } from '../ground.js';
 import { LEVELS } from '../levels.js';
-import { QUARTER, quarterBenches, streetsOnFoot } from '../lojmans/people.js';
+import { libraryPlan } from '../library.js';
+import { QUARTER, freeBenches, oldCouple, streetsOnFoot } from '../lojmans/people.js';
 import { spots, views } from '../place.js';
 import { kerbSides } from '../road-looks.js';
-import { BOWL } from '../square.js';
+import { BOWL, BOWL_WALL } from '../square.js';
 import { STOPS } from '../stops.js';
 import { BENCHES, ROUNDED } from '../things.js';
 import { STAFF_HOUSES, staffDoors, staffWays, yardBenches, yardStays } from '../staff-quarter.js';
+import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
+import { areBirdsBy } from './birds.js';
 import { entrances, gatheringDoors } from './entrances.js';
 import { OUT, STAY } from './hours.js';
 import { OUTDOOR_POSTS } from './staff.js';
+import { researchVisitors } from './research.js';
 import { waitForBus } from './shuttle.js';
 import { WALKS } from '../walks.js';
 
 /** What hands are at on a bench or a rim, and on the steps. */
-const ON_A_BENCH = { chat: 5, phone: 3, drink: 3, read: 2, eat: 1.5, type: 1 },
-  ON_STEPS = { chat: 5, phone: 2, drink: 2.5, eat: 1.5, read: 1.5, write: 0.5 };
+const ON_STEPS = { chat: 5, phone: 2, drink: 2.5, eat: 1.5, read: 1.5, write: 0.5 };
 
+const library = placesOf(libraryPlan);
+// Cross the apron along the ramp and turn on its landing. A diagonal to the door meets the retaining wall.
+const LIBRARY_WALK = [
+  [0, 8],
+  [2.3, 10.8],
+  [2.3, 24.8],
+  [11.65, 24.8],
+  [11.65, 22.93],
+].map(([u, v]) => library(u, v));
 // Over the paving, where the map has no line: across the square and the terrace, and along the main road to the bus stop.
 const OVER_PAVING = [
+  { width: 1.8, line: '-69.74,21.98 -65.5,17.34 -63.7,15.82 -61.6,14.86 -59.5,14.6 -49.6,14.6' },
   { width: 5, line: '-49.6,20.6 -38,20.4 -22,21.2 -10,20.6' },
   { width: 3, line: '-49.6,14.6 -38,20.4 -28.6,22.4' },
   { width: 3, line: '-10,20.6 -22,21.2 -28.6,22.4' },
@@ -61,6 +82,7 @@ const OVER_PAVING = [
   { width: 3, line: '46.3,16.4 58.5,16.5 82.3,16.7 104,18' }, // the car park by L
   { width: 3, line: '-4.5,68.7 0.1,69 28,71.7 38.3,79.5 52.8,98.5 90.7,102.1' }, // the lane by G
   { width: 4, line: '0.3,-62 -12,-70 -24.4,-70' },
+  ...GREEN_LINES,
   // over the lawn of the Mayfest, from the road to its far side
   { width: 4, line: '201,145.4 212,134 230,122 252,112 276,102 298,96' },
   { width: 3, line: '252,112 256,126 258,139.6' },
@@ -74,44 +96,44 @@ const NORTH = QUARTER.within[3]; // z where the north of the staff's quarter beg
 /** The parts of the campus, each with people of its own: the ground they keep to, `[x0, z0, x1, z1]`, how many there are at the busiest hour, and what is theirs alone. */
 const PARTS = [
   {
-    ...{ name: 'square', within: [-118, -134, 116, 200], count: 380 },
+    ...{ name: 'square', within: [-118, -134, 116, 200], count: 190 },
     crowded: '-41.6,24 -37.2,24.2 -36.2,18.6 -30,6.4 -14.4,18.6 -11.4,16.4 -15.6,13 -33,9.4 -17.2,16.2 -12,12.6 -48.4,17.6 -20.4,10.2',
     lawns: [
-      { count: 6, area: '-66,13 -57,13 -57,44 -61.5,44 -62,30' },
+      { count: 6, area: '-61,23 -56.5,19 -57,44 -61.5,44 -62,30' },
       { count: 10, area: '-1,29 24,29 24,34 14,38 12,62 -1,62' },
-      { count: 11, area: '44,-92 70,-84 97,-85 97,-77 62,-77 43,-81' },
+      GREEN_LAWN,
       { count: 7, area: '40,-58 97,-57 97,-46 41,-44' },
       { count: 9, area: '4,128 19,130 19,196 4,196' },
     ],
     rings: '-12.4,23.8 -17,24 -8.4,19 -36.4,16.2 -47.6,24.2 -47,59.4 -21.6,60.4 -31,-49 2.6,-57 6.6,-64.6 -30.8,99.6 -46,104 12.6,116.4 -6.4,120 -52,28.6 -11.6,41',
+    wears: TEACHERS, // one of them among students, on the grass, on the steps or on the way
   },
   {
-    ...{ name: 'library green', within: [-2, -234, 118, -100], count: 48 }, // few ways and two doors: between the library, the rectorate and the refectory
+    ...{ name: 'library green', within: [-2, -234, 118, -100], count: 30 }, // few ways and two doors: between the library, the rectorate and the refectory
     lawns: [
-      { count: 22, area: '101,-133 102,-150 71,-166 67,-160 92,-118' },
-      { count: 9, area: '103,-155 105,-184 90,-198 85,-194 73,-169' },
+      ...PLACE_LAWNS,
       { count: 6, area: '30,-172 60,-185 78,-190 66,-170 45,-172' },
     ],
     rings: '92.6,-116.6 79,-139 69,-164 84,-188 103,-140 101,-187 90,-159 60,-178',
   },
   {
-    ...{ name: 'arts', within: [-118, 186, 116, 348], count: 120 },
+    ...{ name: 'arts', within: [-118, 186, 116, 348], count: 64 },
     lawns: [{ count: 4, area: '4,190 19,190 19,232 4,232' }],
     rings: '-40,300 -36,306 -33.6,280 -8,281 14,280.6 26,298 -24,200.4 -29,240 47.6,322 14,331',
   },
   {
-    ...{ name: 'mayfest', within: [178, 74, 312, 148], count: 95 },
-    lawns: [{ count: 120, area: '194,100 212,92 250,88 290,86 300,100 276,118 250,130 224,138 204,130' }],
+    ...{ name: 'mayfest', within: [178, 74, 312, 148], count: 56 },
+    lawns: [{ count: 56, area: '194,100 212,92 250,88 290,86 300,100 276,118 250,130 224,138 204,130' }],
     rings: '208,130 244,121 270,99 222,104 200,106 214,98 216,120 231,95 236,110 228,130 247,96 256,106 262,116 280,92 288,99 278,110 240,132',
     wears: [...HEADSCARVES, ...HEADSCARVES],
   },
   {
-    ...{ name: 'studios', within: [62, 205, 118, 340], count: 20, lawns: [], rings: '96,300 88,270' }, // the ways behind the houses of art
+    ...{ name: 'studios', within: [62, 205, 118, 340], count: 12, lawns: [], rings: '96,300 88,270' }, // the ways behind the houses of art
     wears: HEADSCARVES,
   },
   // the south of the staff's quarter and the market: some on their way, somebody on a bench, children in the yard with whoever minds them; its north is `QUARTER`'s
   {
-    ...{ name: 'by the market', within: [22, NORTH, 262, -330], count: 50, who: QUARTER.who },
+    ...{ name: 'by the market', within: [22, NORTH, 262, -330], count: 32, who: QUARTER.who },
     ...{ rings: `${yardStays.rings} ${yardStays.play}`, doors: staffDoors.filter(({ z }) => z > NORTH) },
   },
   { ...QUARTER, doors: [...QUARTER.doors, ...staffDoors.filter(({ z }) => z <= NORTH)] },
@@ -135,9 +157,16 @@ const areaOf = line => readMapLine(line),
   lanes = [...WALKS, ...STEPS, ...ROADS].map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   roads = ROADS.map(({ line, width }) => ({ line: readMapLine(line), half: width / 2 })),
   ways = joinWays([
-    ...[...WALKS, ...STEPS, ...OVER_PAVING].map(({ line, width }) => ({ line: readMapLine(line), width })),
+    ...ledToStreets(
+      [...WALKS, ...STEPS, ...OVER_PAVING]
+        .filter(path => path !== GARDEN_STAIR && !RESEARCH_PATHS.includes(path))
+        .map(({ line, width }) => ({ line: readMapLine(line), width })),
+      streetsOnFoot,
+      5.2, // a verge lies between some of them and the paths from the doors
+    ),
     ...staffWays,
     ...streetsOnFoot,
+    { line: LIBRARY_WALK, width: 1.6 },
   ]);
 
 // The pieces of the ways that lie within a part.
@@ -173,13 +202,37 @@ const nearOutline = (points, [x, z]) =>
   });
 
 const SITS_OUT = [[8.5, 0], [10, 0.6], [12, 1], [17.5, 1], [19.6, 0.4], [20.6, 0]]; // prettier-ignore
+// Leave the centre of each table to the pole, and the aisle between them to people coming up from the square.
+const put = placesOf(law),
+  TABLES = garden.parasols.flatMap(row =>
+    row.places.map(([u, v]) => {
+      const [x, z] = put(u, v);
+      return { x, z, r: 0.54 };
+    }),
+  ),
+  UNDER_PARASOLS = atChairs(
+    garden.things.filter(row => row.thing === 'shellChair'),
+    {
+      plan: law,
+      table: 0.74,
+      stay: { at: ON_A_BENCH, hours: SITS_OUT, busy: 8, minutes: [6, 26] },
+    },
+  );
 const HEART = [-56, 8, -4, 68], // the square about the pool, where nobody finds a bench free by day
-  staysOn = (benches, within, groundAt) =>
+  staysOn = (benches, within, groundAt, name) =>
     benches
-      .filter(({ x, z }) => isIn(within, x, z))
-      .map(({ x, z, looks }) => ({
-        ...onBench({ x, z, y: groundAt(x, z), yaw: looks, at: ON_A_BENCH, minutes: [5, 24] }),
-        busy: isIn(HEART, x, z) ? 6 : 2,
+      .filter(({ x, z, area }) => (area ? area === name : isIn(within, x, z)))
+      .map(({ x, z, looks, area }) => ({
+        ...onBench({
+          x,
+          z,
+          y: groundAt(x, z),
+          yaw: looks,
+          at: area === 'library green' ? BY_LIBRARY.at : ON_A_BENCH,
+          count: area === 'library green' ? BY_LIBRARY.count : 2,
+          minutes: [5, 24],
+        }),
+        busy: area === 'library green' ? BY_LIBRARY.busy : isIn(HEART, x, z) ? 6 : 2,
       }));
 
 // On the rim of the main pool, all round but for the arc at the terrace, and on the bowl of the science fountain.
@@ -191,7 +244,22 @@ function rimStays() {
 }
 const bowlStays = () => {
   const { y } = LEVELS.find(({ name }) => name === 'science');
-  return onRoundSteps({ ...BOWL, y, rows: [2, 3, 5, 6, 8], from: 0.2, to: 1.1, at: ON_STEPS, minutes: [8, 25], between: 4.5, busy: 4 });
+  const top = y + BOWL.rows * BOWL.high, // what the feet of whoever sits on the wall round it stand on
+    wall = arcLine([BOWL.x, BOWL.z], BOWL_WALL.inner, 0.45 * Math.PI, 1.01 * Math.PI, 0.6);
+  return [
+    ...onRoundSteps({ ...BOWL, y, rows: [2, 3, 5, 6, 8], from: 0.2, to: 1.1, at: ON_STEPS, minutes: [8, 25], between: 4.5, busy: 4 }),
+    ...rowAlong({
+      line: wall,
+      y: top + BOWL_WALL.high - 0.45,
+      rest: 'sit',
+      back: 0.14,
+      at: ON_A_BENCH,
+      minutes: [6, 20],
+      between: 5,
+      busy: 4,
+      seed: 7,
+    }),
+  ];
 };
 const BROAD = 4.5; // metres from which a flight has room for whoever sits on it
 const flightStays = (within, flights) =>
@@ -236,6 +304,7 @@ function lawnStays(lawns, standing, groundAt) {
       near = standing.filter(({ x, z }) => isAbout([x0, x1, z0, z1], x, z)),
       by = lanes.filter(({ line }) => line.some(([x, z], n) => n && x > x0 - 60 && x < x1 + 60 && z > z0 - 60 && z < z1 + 60));
     const isFree = (x, z) => {
+      if (areBirdsBy(x, z, 1.2)) return false;
       if (near.some(one => Math.hypot(one.x - x, one.z - z) < one.r + 1.4)) return false;
       if (barred.some(area_ => isInside(area_, x, z) || (x > area_.box[0] - 2 && x < area_.box[1] + 2 && z > area_.box[2] - 2 && z < area_.box[3] + 2 && toLine([...area_.points, area_.points[0]], x, z) < 1.8))) return false;
       if (by.some(({ line, half }) => toLine(line, x, z) < half + 1.7)) return false;
@@ -291,6 +360,20 @@ const besideRoads = groundAt =>
     .filter(({ doors }) => doors.length > 1);
 
 /**
+ * A piece of the campus as whoever goes about on it by a mover of their own takes it (`createGuidedGroup`): `ways`, `heightAt`, `blocks`, those who sit on the steps or stand about there among them, and `isFree`.
+ *
+ * @param {number[]} within `[x0, z0, x1, z1]`.
+ * @param {(x: number, z: number) => number} landAt @param {object[]} flights @param {{ x: number, z: number, r: number }[]} standing As for `campusOutdoors`.
+ * @returns {{ ways: object[], heightAt: Function, blocks: { x: number, z: number, r: number }[], isFree: (x: number, z: number) => boolean }} Metres.
+ */
+export function openGround(within, landAt, flights, standing) {
+  const heightAt = heightOnFloors(landAt, aroundHouses),
+    sat = [...flightStays(within, flights), ...PARTS.flatMap(({ rings, crowded = '' }) => ringStays(`${rings} ${crowded}`.trim()))],
+    blocks = [...ROUNDED, ...barriers(flights, heightAt), ...standing, ...sat.flatMap(({ spots: taken }) => taken.map(({ x, z }) => ({ x, z, r: 0.45 })))];
+  return { ways: waysWithin(within), heightAt, blocks: blocks.filter(({ x, z }) => isIn(within, x, z)), isFree: (x, z) => !barred.some(area => isInside(area, x, z)) };
+} // prettier-ignore
+
+/**
  * The people out of doors of each part of the campus.
  *
  * @param {(x: number, z: number) => number} landAt The ground's height, metres: on stairs, the step's.
@@ -300,29 +383,41 @@ const besideRoads = groundAt =>
  * @returns {object[]} Options of `createPlacePeople`.
  */
 export function campusOutdoors(landAt, shuttle, flights, standing) {
-  const groundAt = heightOnFloors(landAt, aroundHouses);
+  const groundAt = heightOnFloors(landAt, [...aroundHouses, ...doorSteps()]);
   const [eyeX, , eyeZ] = views[0].eye,
+    [doorX, , doorZ] = views.find(view => view.name === 'library-door').eye,
     kept = [
+      { x: doorX, z: doorZ, r: 1 },
+      ...[-0.27, 4.47].map(at => {
+        const [x, z] = library(-1.18, at);
+        return { x, z, r: 0.55 };
+      }),
       ...Object.values(spots).map(({ x, z, free }) => ({ x, z, r: free + 0.3 })),
       { x: eyeX - 0.6, z: eyeZ + 2, r: 4.4 }, // before the eye of whoever comes in
     ],
-    bars = [...barriers(flights, groundAt), ...SHELTER_BENCH],
+    bars = [...TABLES, ...barriers(flights, groundAt), ...SHELTER_BENCH],
     stands = new PointBuckets(standing, 4, ({ r }) => r),
     [boarding, alighting] = shuttle.doors;
-  const parts = PARTS.map(({ name, within, count, rings, crowded, lawns = [], wears, who, day, doors: ofHouses = [] }, i) => {
+  const parts = PARTS.map(({ name, within, count, rings, crowded, lawns = [], wears, who, dogs, day, doors: ofHouses = [] }, i) => {
     const own = waysWithin(within),
       isSquare = name === 'square',
-      doors = [...ofHouses, ...entrances.filter(({ x, z }) => isIn(within, x, z)), ...openEnds(own, ofHouses)];
+      doors = [
+        ...ofHouses,
+        ...entrances.filter(({ x, z, area, house }) => !RESEARCH[house.file] && (area ? area === name : isIn(within, x, z))),
+        ...openEnds(own, ofHouses),
+      ];
     return {
       ways: own,
       doors: isSquare ? [...doors, boarding, alighting] : doors,
       stays: [
         // (the benches of the staff's streets are among what stands there)
-        ...outOfViews(staysOn(quarterBenches, within, groundAt)),
+        ...outOfViews(staysOn(freeBenches, within, groundAt)),
         ...clearOf(stands, [
-          ...staysOn([...BENCHES, ...yardBenches], within, groundAt),
+          ...(isSquare ? UNDER_PARASOLS : []),
+          ...staysOn([...BENCHES, ...yardBenches], within, groundAt, name),
           ...flightStays(within, flights),
           ...ringStays(rings),
+          ...greenStays((x, z) => isIn(within, x, z) && isSquare === z >= -100, groundAt),
           ...pictureStays(within),
           ...lawnStays(lawns, standing, groundAt),
           ...(isSquare
@@ -340,13 +435,15 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       heightAt: isSquare ? (x, z) => shuttle.floorAt(x, z) ?? groundAt(x, z) : groundAt,
       isFree: (x, z) => !barred.some(area => isInside(area, x, z)),
       day: day ?? { out: OUT, stay: STAY },
-      ...{ count, wears, who, seed: 40 + i },
+      ...{ count, wears, who, dogs, seed: 40 + i },
     };
   });
 
+  parts.push(...researchVisitors(groundAt));
   const atCoffee = guestsOutside(landAt),
     isByCoffee = ({ x, z }) => atCoffee.doors.some(door => Math.hypot(door.x - x, door.z - z) < 45),
     guests = { ...atCoffee, blocks: [...atCoffee.blocks, ...bars.filter(isByCoffee)] },
+    shoppers = guestsInCourt(landAt),
     onRoad = createOutlineField(roads.flatMap(({ line, half }) => wayGround(line, 2 * half + 0.7).parts)),
     inside = createOutlineField([...walls, ...waters]),
     ramps = flights.filter(f => f.isRamp && f.y0 !== undefined && f.y1 !== undefined).map(layRamp),
@@ -363,7 +460,9 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
         ? onFlight({ ...flight, count: 4, seed: i, at: ON_STEPS, minutes: [2, 7] })
         : [],
     ),
-    reserved = [...parts, guests].flatMap(({ stays }) => stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 0.85 })))),
+    reserved = [...parts, guests, shoppers].flatMap(({ stays }) =>
+      stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 0.85 }))),
+    ),
     posts = [...OUTDOOR_POSTS, ...EXTRA_POSTS].flatMap(post => post.spots.map(([x, z]) => ({ x, z, r: 1 }))),
     atDoors = doorGroups({
       doors: gatheringDoors,
@@ -372,11 +471,12 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       reserved,
       keeps: 2,
       seed: 713,
-      blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...guests.blocks, ...standing, ...posts],
+      blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...guests.blocks, ...shoppers.blocks, ...standing, ...posts],
       isFree: (x, z) => inside(x, z) < 0,
       canStay: (x, z) => onRoad(x, z) < 0 && edges(x, z) < 0 && !isInView(x, z),
     });
-  const blocks = [...bars, ...guests.blocks, ...standing],
-    walking = besideRoads(groundAt).map(part => ({ ...part, blocks, isFree: (x, z) => inside(x, z) < 0 }));
-  return [...parts, ...walking, ...atDoors, guests];
+  const roadBlocks = [...bars, ...guests.blocks, ...shoppers.blocks, ...standing],
+    walking = besideRoads(groundAt).map(part => ({ ...part, blocks: roadBlocks, isFree: (x, z) => inside(x, z) < 0 }));
+  const { ways, blocks, heightAt } = parts[PARTS.findIndex(({ name }) => name === QUARTER.name)];
+  return [...parts, ...walking, ...atDoors, guests, shoppers, terracePeople(), oldCouple({ ways, blocks, heightAt })];
 }

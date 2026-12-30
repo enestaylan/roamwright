@@ -47,9 +47,9 @@ export const SPORT = {
     recipe: { ball: { part: playBall } },
   },
   ballRack: {
-    takesRoom: ({ across = 5, down = 3, ball = 0.24 }) => ({
+    takesRoom: ({ across = 5, down = 3, ball = 0.24, caged = false, wheels = true }) => ({
       wide: across * ball * 1.08 + 0.1,
-      deep: ball * 1.1,
+      deep: Math.max(ball, (caged ? ball + 0.028 : ball * 0.84) + (wheels ? 0.08 : 0.028)),
       high: ball * 1.45 * down + 0.15,
     }),
     title: 'Rack of balls',

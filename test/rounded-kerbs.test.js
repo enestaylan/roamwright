@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { beamsAlong, buildBeam } from '../geometry/ground/area-edges.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { softCorners } from '../math/plane/soft-corners.js';
@@ -76,7 +76,7 @@ test('a sunken road rounds the kerb towards the tyres and meets the high walk wi
   for (const { faces } of ground.tiles()) {
     const { position, normal, kind } = faces.parts();
     for (let at = 0; at < position.length / 3; at++) {
-      if (kind[4 * at] !== SURFACE.granite) continue;
+      if (kind[4 * at] % SURFACES !== SURFACE.granite) continue;
       const z = position[at * 3 + 2],
         y = position[at * 3 + 1];
       if (Math.abs(z) === 3 && y === 0) backs.add(Math.sign(z));
@@ -147,7 +147,7 @@ test('only the stretch of a road kerb by a paved strip takes its colour and roun
     for (let i = 0; i < position.length / 3; i++) {
       const x = position[3 * i],
         z = position[3 * i + 2];
-      if (kind[4 * i] !== SURFACE.granite || z < 2.79 || Math.abs(x) < 0.1 || Math.abs(x) > 5.9) continue;
+      if (kind[4 * i] % SURFACES !== SURFACE.granite || z < 2.79 || Math.abs(x) < 0.1 || Math.abs(x) > 5.9) continue;
       const isRed = paint[4 * i] > paint[4 * i + 1];
       assert.equal(isRed, x < 0);
       const bevel = normal[4 * i + 1] > 0 && normal[4 * i + 1] < 127;
@@ -156,4 +156,31 @@ test('only the stretch of a road kerb by a paved strip takes its colour and roun
     }
   }
   assert.deepEqual(seen, new Set(['lip', 'red', 'grey']));
+});
+
+test('a kerb ends at a stair cheek even where the next corner is only a hand away', () => {
+  const kerb = {
+    line: [
+      [-5, 3],
+      [-1.3, 3],
+      [-1, 3],
+      [5, 3],
+      [5, -3],
+      [-5, -3],
+    ],
+    group: 'road',
+    width: 0.18,
+    holds: { surface: 'asphalt', rise: -0.12 },
+  };
+  const ground = layGround({
+    heightAt: () => 0,
+    rect: { x0: -8, z0: -8, x1: 8, z1: 8 },
+    areas: [],
+    kerbs: [kerb],
+    flights: [{ from: [0, 2.9], to: [0, 6], width: 2, y0: 0, y1: 1.2, steps: 8, cheeks: { width: 0.25, rise: 0.4 } }],
+  });
+  const front = ground.edgesOf(kerb).filter(({ from, to }) => from[1] === 3 && to[1] === 3);
+  assert.ok(front.some(({ from }) => from[0] < -2));
+  assert.ok(front.some(({ to }) => to[0] > 2));
+  for (const { from, to } of front) assert.ok(to[0] <= -1.24 || from[0] >= 1.24);
 });

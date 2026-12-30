@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { createApart } from '../geometry/people/crowd-own.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { REST_WAYS, wayOf } from '../motion/people/rest-ways.js';
-import { PLACE_PEOPLE } from '../motion/towns/place-people.js';
+import { PLACE_PEOPLE, createPlacePeople } from '../motion/towns/place-people.js';
 import { partiesOf } from '../motion/towns/place-parties.js';
 
 const { figures, parties } = partiesOf({ count: 240, from: { x: 0, z: 0 }, manners: PLACE_PEOPLE, random: mulberry32(5) }),
@@ -24,11 +24,24 @@ test('no two friends sit in the same way or have books of one colour', () => {
   assert.ok(alike < parties.length * 0.12, `${alike} of ${parties.length}`);
 });
 
-test('friends are kin, and some have a cup or a telephone in the hand as they go', () => {
+test('friends are kin, and some choose a cup or a telephone to take with them', () => {
   for (const { members } of parties) assert.equal(new Set(members.map(({ n }) => figures[n].kin)).size, 1);
-  const carried = parties.flatMap(({ members }) => members.map(({ carries }) => carries)),
-    share = what => carried.filter(one => one === what).length / carried.length;
+  const chosen = parties.flatMap(({ members }) => members.map(({ takes }) => takes)),
+    share = what => chosen.filter(one => one === what).length / chosen.length;
   assert.ok(share('drink') > 0.06 && share('phone') > 0.05 && share('') > 0.6);
+});
+
+test('a walker leaves the door with a drink or phone in hand and waits to pick up a basket', () => {
+  for (const item of ['drink', 'phone', 'basket']) {
+    const { figures: [walker] } = createPlacePeople({
+      ways: [{ line: [[0, 0], [20, 0]], width: 4 }],
+      doors: [{ x: 0, z: 0 }, { x: 20, z: 0 }],
+      heightAt: () => 0,
+      count: 1,
+      manners: { ...PLACE_PEOPLE, phones: 0, carries: { [item]: 1 } },
+    }); // prettier-ignore
+    assert.equal(walker.at, item === 'basket' ? '' : item, item);
+  }
 });
 
 test('kin draw apart as long as there is something else to draw', () => {

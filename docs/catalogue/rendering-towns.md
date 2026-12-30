@@ -160,7 +160,7 @@ const uniforms = cityUniforms(),
 view.update(camera.position); // each frame
 ```
 
-**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. `raised()`: how much of it `all` stands, from 0 to 1, and how much of what is `inSight`, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [istanbul-today/world.js](../../examples/istanbul-today/world.js).
+**Gives back:** `update`, once a frame: shows the level each house is due and makes what is missing for up to `share` seconds, the nearest first; true once nothing is missing and no house is changing. `setReach`: all distances times this, for a slower device. `faces`: how many faces the levels now shown have. `raised()`: how much of it `all` stands, from 0 to 1, and how much of what is `inSight`, for `world.tellRaised`. **Ends:** `dispose()`. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [istanbul-today/world.js](../../examples/istanbul-today/world.js).
 
 ## A quarter of a town of today in a world of its own, by one call
 
@@ -412,7 +412,21 @@ scene.add(createWireMesh(panels)); // chain link, galvanised
 scene.add(createWireMesh(cage, { weave: 'square', cell: [0.05, 0.05], colour: 0x3f6b4a, uniforms }));
 ```
 
-**Gives back:** One mesh of them all. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+**Gives back:** One mesh of them all. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js), [bilkent/world.js](../../examples/bilkent/world.js).
+
+## Draw the posts, chain link and court nets of a quarter together
+
+`quarterFenceMeshes` of `rendering/towns/quarter-fences.js` ([Groups and places](place.md)). The fixed metalwork of a neighbourhood. Posts cast shadows and the open weaves let light through.
+
+```js
+import { MeshStandardMaterial } from 'three';
+import { buildQuarterGrounds } from 'roamwright/geometry/towns/mapped-quarter-jobs.js';
+import { quarterFenceMeshes } from 'roamwright/rendering/towns/quarter-fences.js';
+const { meshes } = buildQuarterGrounds({ wire: [{ line: [[0,0],[10,0]] }] });
+const fences = quarterFenceMeshes(meshes, new MeshStandardMaterial());
+```
+
+**Gives back:** The nonempty groups in drawing order. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js).
 
 ## Draw what a town's builders order from a worker: trees, pools, lamplight on walls, plants, masonry
 
@@ -473,6 +487,7 @@ import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 
 const flags = createFrontFlags([
   { x: 0, y: 7, z: 0, ax: 0, az: 1, kind: 'striped', colours: [0x9c1c28, 0xe9e5da, 0x20305c] },
+  { x: 5, y: 0, z: 0, ax: 0, az: 1, kind: 'crescent', colours: [0x1f5a3c, 0xffffff], lean: Math.PI / 2, long: 9 },
   { x: 8, y: 12, z: 0, ax: 0, az: 1, kind: 'disc', lean: Math.PI / 2, long: 5 }, // roof mast
   { x: 2, y: 1, z: 4, ax: 1, az: 0, kind: 'halves', size: [0.4, 0.6], long: 1 }, // course marker
 ], { uniforms: cityUniforms(), wind: [2, 0.6] });
@@ -480,7 +495,7 @@ scene.add(flags.mesh);
 flags.update(seconds); // each frame
 ```
 
-**Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`.
+**Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## Glass one sees through out of doors: a glasshouse, a shelter, a screen
 
@@ -626,7 +641,7 @@ buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
 scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 ```
 
-**Gives back:** The mesh. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** The mesh. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
 ## The houses of a place from its map, stood where the viewer goes
 
@@ -752,7 +767,7 @@ life.update(dt, seconds, false); // each frame, after the traffic's; false by da
 
 ## The pools of street lamps, shop windows and signs on a town's ground by night
 
-`lightStreets` of `rendering/towns/street-light-map.js` ([Groups and places](place.md)). The light over a town's streets by night, laid as a map on its ground that all its materials read (`cityUniforms`, city-material.js): the pools of the street lamps, and what falls out of shop windows and from signs.
+`lightStreets` of `rendering/towns/street-light-map.js` ([Groups and places](place.md)). The light over a town's streets by night, laid as a map on its ground that all its materials read (`cityUniforms`, city-material.js): the pools of the street lamps, the short pools beneath the louvres of path lights, and what falls out of shop windows and from signs.
 
 ```js
 import { planQuarter } from 'roamwright/geometry/towns/city-quarter.js';
@@ -950,3 +965,4 @@ glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half
 - `rendering/towns/city-soil.js`: Grass, earth and gravel in the surface shader of a town.
 - `rendering/towns/city-sun-shade-read.js`: How the materials of a town read the wide shadow of its houses (`city-sun-shade.js`): beyond the sharp shadow round the visitor a tower's shadow goes on over streets, roofs and the towers behind it.
 - `rendering/towns/city-surface-shader.js`: The shader text that tells the surfaces of a town of today apart: brick, stone, concrete, render, metal, asphalt, slabs, setts, paint and the rest, each worked out in metres from the numbers its corners carry (`geometry/builder/city-surface.js`).
+- `rendering/towns/city-travertine.js`: Sawn travertine in the surface shader of a town: slabs of one shade with beds that run through each and break at its joint, and long mottled ones honeycombed in patches.

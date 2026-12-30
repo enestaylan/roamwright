@@ -5,13 +5,18 @@ import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { closedBody } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, ON_THEIR_PAGE, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { groundOf } from '../examples/bilkent/center/place.js';
+import { centerGrounds } from '../examples/bilkent/center/grounds.js';
+import { PLAIN, RAISED } from '../examples/bilkent/outskirts.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { COMPANY } from '../examples/bilkent/graduate-company.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
-import { spots, views } from '../examples/bilkent/place.js';
+import { PAGES } from '../examples/bilkent/pages.js';
+import { addressSlug } from '../runtime/pages/place-addresses.js';
+import { places, spots, views } from '../examples/bilkent/place.js';
 import { STATUE } from '../examples/bilkent/square.js';
 import { ROUNDED } from '../examples/bilkent/things.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -20,21 +25,70 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { FOOTING } from '../geometry/premises/plan-rooms.js';
 import { insidePolygon } from '../math/plane/polygon.js';
+import { PLACE_FIELDS } from '../rendering/maps/place-kinds.js';
+import { checkWholeRows } from '../runtime/kinds/check-rows.js';
 
 const campus = layCountry(campusGround(plans)),
   // It stands by files of its own (examples/bilkent/odeon/) in place of a body, and its doors open on the stone those lay.
   OF_ITSELF = 'odeon';
 
-test('every file of a building is on the campus, in place of a closed body', () => {
+test('every building has its file and replaces a mapped body on campus', () => {
   const files = readdirSync(new URL('../examples/bilkent/buildings/', import.meta.url)).map(name => name.replace(/\.js$/, '')),
-    placed = files.filter(name => !ON_THEIR_PAGE.includes(name));
-  assert.equal(placed.length, files.length - ON_THEIR_PAGE.length, 'a house told to have its page alone has a file');
-  assert.ok(
-    ON_THEIR_PAGE.every(name => !BUILDINGS[name]),
-    'and is not on the campus as well',
-  );
-  assert.deepEqual(placed.filter(name => !BUILDINGS[name]), [], 'to be named in examples/bilkent/buildings.js'); // prettier-ignore
-  assert.deepEqual(placed.filter(name => name !== OF_ITSELF && !HOUSES.some(({ file }) => file === name)), [], 'with no body in data/houses.js'); // prettier-ignore
+    bodies = [...HOUSES, ...PLAIN.filter(({ way }) => RAISED.has(way))];
+  assert.deepEqual(files.sort(), Object.keys(BUILDINGS).sort());
+  assert.deepEqual(files.filter(name => name !== OF_ITSELF && !bodies.some(({ file }) => file === name)), [], 'without a mapped body'); // prettier-ignore
+});
+
+test('the mosque has one name on the map, its door, the garden view and the English page', () => {
+  const name = 'Doğramacızade Ali Paşa Camii',
+    marked = places.filter(place => place.name === name),
+    plan = BUILDINGS.mosque.default,
+    page = PAGES.places.find(({ native }) => native === name);
+  assert.equal(plan.name, name);
+  assert.equal(BUILDINGS.mosque.around.things.find(({ thing }) => thing === 'wallName').text, name.toLocaleUpperCase('tr'));
+  assert.ok(RAISED.has(6288828));
+  assert.equal(PLAIN.find(({ way }) => way === 6288828).file, 'mosque');
+  assert.equal(marked.length, 1);
+  assert.equal(marked[0].called, 'Doğramacızade Ali Paşa Mosque');
+  assert.equal(page.name, marked[0].called);
+  assert.equal(page.slug, addressSlug(page.name));
+  assert.equal(views.find(row => row.name === 'mosque').place, name);
+  assert.ok(campus.areaAt(...plan.at).isBare, 'only the hall floor covers its footprint');
+});
+
+test('the whole Center footprint, including the annex, stays clear of trees and plain buildings', () => {
+  const outline = BUILDINGS.center.default.outline.map(([x, z]) => groundOf.onMap(x, z));
+  for (const { x, z } of centerGrounds.trees) assert.ok(!insidePolygon(outline, x, z), `tree at ${x}, ${z}`);
+  for (const { way, points } of PLAIN) {
+    if (RAISED.has(way)) continue;
+    assert.ok(!points.some(([x, z]) => insidePolygon(outline, x, z)), `overlapping way ${way}`);
+  }
+});
+
+test('every marked space in the Center car park is available to the cars, clear of the crossing and trolley return', () => {
+  const { areas, bays } = centerGrounds,
+    lot = areas.find(({ surface, points }) => surface === 'asphalt' && points).points,
+    stripes = areas
+      .filter(({ surface, points }) => surface === 'paint' && points[2][0] - points[0][0] < 0.11)
+      .map(({ points: [[left, start], , [right, end]] }) => ({ x: (left + right) / 2, z: (start + end) / 2 })),
+    spaces = stripes.filter(({ x, z }) => stripes.some(other => other.z === z && Math.abs(other.x - x - 2.55) < 0.001));
+  assert.ok(spaces.length);
+  assert.equal(spaces.length, bays.length);
+  for (const { x, z } of spaces)
+    assert.ok(
+      bays.some(bay => Math.abs(bay.x - x - 1.275) < 0.001 && Math.abs(bay.z - z) < 0.06),
+      `no cars beside ${x}, ${z}`,
+    );
+  for (const { x, z } of bays) {
+    assert.ok(x < 796 || x > 806 || z > -1562, 'crossing');
+    assert.ok(Math.abs(x - 815.75) > 2.55 || Math.abs(z + 1555.3) > 2.5, 'trolley return');
+    for (const dx of [-1.275, 1.275])
+      for (const dz of [-2.5, 2.5]) assert.ok(insidePolygon(lot, x + dx, z + dz), `off the asphalt at ${x}, ${z}`);
+  }
+});
+
+test('the page takes every place that has a name', () => {
+  assert.equal(checkWholeRows('createWorld', 'places', places, PLACE_FIELDS), places);
 });
 
 test('the square lies at nought, the terraces over it, and one stands on the ground at every view', () => {
@@ -143,7 +197,7 @@ test('the ground comes up to the doors of the buildings one walks into', () => {
     for (const door of doors.filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)) {
       const [u, w] = [door.x + door.nx, door.z + door.nz],
         ground = campus.heightAt(at[0] + u * cos + w * sin, at[1] - u * sin + w * cos);
-      if (!leadsOn(plan, [u, w], plans) && Math.abs(ground - y - door.y) > 0.5)
+      if (!leadsOn(plan, [u, w], plans, door.y) && Math.abs(ground - y - door.y) > 0.5)
         off.push(`${name}: ${u.toFixed(1)}, ${w.toFixed(1)}: ${(ground - y - door.y).toFixed(2)}`);
     }
   }

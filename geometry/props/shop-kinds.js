@@ -1,12 +1,10 @@
 /**
- * The recipes of a shop's and a café's things, and of a hall of prayer: shelves with goods, a menu board, a queue, tables on one foot, tub chairs, bins; a
- * rowed carpet, a niche, steps to speak from.
+ * The recipes of a shop's and a café's things: shelves with goods, a menu board, a queue, tables on one foot, tub chairs, bins.
  *
  * @level whole
  * @module
  */
 import { uprightShelving } from './desk-parts.js';
-import { rowedCarpet, speakingSteps, wallNiche } from './devotion-parts.js';
 import { vitrine } from './exhibit-parts.js';
 import { displayShelves, shelfGoods } from './goods-shelves.js';
 import { till } from './meeting-parts.js';
@@ -96,6 +94,7 @@ export const SHOP = {
   },
   espressoMachine: {
     title: 'Espresso machine',
+    takesRoom: ({ wide = 0.78, deep = 0.52, high = 0.5 }) => ({ wide, deep: deep + 0.06, high, back: deep / 2 }), // its handles stand out before it
     usual: { wide: 0.78, deep: 0.52, high: 0.5 },
     recipe: { machine: { part: coffeeMachine } },
   },
@@ -123,23 +122,5 @@ export const SHOP = {
     takesRoom: ({ colors = [1, 2, 3, 4], each = 0.38, deep = 0.36, high = 0.9 }) => ({ wide: colors.length * each, deep, high }),
     title: 'Bins for sorted waste',
     recipe: { bins: { part: sortingBins } },
-  },
-};
-
-/**
- * The recipes of a hall of prayer, by name, as `buildThing` takes them.
- * @type {Object<string, { title: string, usual?: object, recipe: object }>}
- */
-export const DEVOTION = {
-  rowedCarpet: { title: 'Carpet woven in rows', bars: false, recipe: { carpet: { part: rowedCarpet } } },
-  wallNiche: {
-    takesRoom: ({ wide = 1.1, high = 2.6 }) => ({ wide: wide + 0.7, deep: 0.45, high, back: 0 }),
-    title: 'Niche in a wall',
-    recipe: { niche: { part: wallNiche } },
-  },
-  speakingSteps: {
-    takesRoom: ({ wide = 0.8, high = 2.2 }) => ({ wide: wide + 0.2, deep: 2.5, high }),
-    title: 'Steps to speak from',
-    recipe: { steps: { part: speakingSteps } },
   },
 };

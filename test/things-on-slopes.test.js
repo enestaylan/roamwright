@@ -4,8 +4,10 @@ import { test } from 'node:test';
 import { MeshBasicMaterial, PerspectiveCamera } from 'three';
 
 import { solidsAround } from '../geometry/premises/around-house.js';
-import { buildInSquares, buildNearAndFar } from '../geometry/towns/furnished-ways.js';
+import { groundBearing } from '../geometry/towns/feet-on-ground.js';
+import { buildInSquares, buildNearAndFar, furnishWays } from '../geometry/towns/furnished-ways.js';
 import { PLAIN_KINDS } from '../geometry/towns/street-fittings.js';
+import { createWorldComers } from '../motion/visitor/world-comers.js';
 import { nearFarMesh } from '../rendering/towns/near-far-mesh.js';
 
 const slope = (x, z) => 3 + x * 0.06 - z * 0.04,
@@ -82,6 +84,28 @@ test('what has two forms is drawn in full near by and plainly from afar and in i
   assert.equal(buildNearAndFar(rows.slice(2), { heightAt: slope })[0].plain, 0);
 });
 
+test('those in full are built as somebody comes near, and are the same as if they had been built at once', async () => {
+  const rows = [
+      { ...row, kind: 'bicycles', count: 5, parked: 1 },
+      { ...row, x: 34, kind: 'bench' },
+    ],
+    [whole] = buildNearAndFar(rows, { heightAt: slope }),
+    [square] = buildNearAndFar(rows, { heightAt: slope, isLater: true }),
+    comers = createWorldComers(),
+    mesh = nearFarMesh(square, new MeshBasicMaterial(), { comers }),
+    goes = async metres => {
+      for (let i = 0; i < 6; i++) {
+        comers.follow(1, { x: row.x - metres, y: slope(row.x, row.z), z: row.z });
+        await new Promise(done => setTimeout(done, 1));
+      }
+      return mesh.children.map(({ geometry }) => geometry.index.count / 6);
+    };
+  assert.equal(square.faces.faces, square.plain + square.shared);
+  assert.deepEqual(await goes(200), []);
+  assert.deepEqual(await goes(10), [whole.faces.faces - whole.plain - whole.shared]);
+  assert.deepEqual(await goes(300), []);
+});
+
 test('every kind that has a plain form is lighter in it', () => {
   for (const kind of PLAIN_KINDS) {
     const [square] = buildNearAndFar([{ ...row, kind, parked: 1 }], { heightAt: () => 0 });
@@ -94,4 +118,31 @@ test('what stands before its place bars the way there', () => {
     [box] = solidsAround(house, { things: [{ thing: 'trolleys', places: [[3, 8, 0]] }] }, { trolleys: [0.6, 2, 1] }),
     outs = box.points.map(([, z]) => z);
   assert.deepEqual([Math.min(...outs), Math.max(...outs)], [8, 10]);
+});
+
+test('what would stand over the edge of a terrace goes a step aside along its own front, or nowhere where there is no room', () => {
+  const heightAt = x => (x > 20.2 ? 0.8 : 0),
+    bearing = groundBearing({ heightAt }),
+    bin = { ...row, kind: 'bench', ax: 1, az: 0 },
+    moved = bearing(bin);
+  assert.ok(moved.x < 20 && moved.x > 19 && moved.z === bin.z);
+  assert.equal(bearing(moved), moved);
+  assert.equal(
+    bearing(bin, () => false),
+    null,
+  );
+  assert.equal(bearing({ ...bin, x: 10 }).x, 10);
+  const told = { ...bin, y: 0 };
+  assert.equal(bearing(told), told);
+});
+
+test('what is set out along a road over a step in the ground all stands on it', () => {
+  const heightAt = (x, z) => Math.floor(x / 17) * 0.7 - Math.floor(z / 9) * 0.4,
+    ways = [{ line: [[0, 0], [400, 0]], width: 7, things: [{ kind: 'bench', every: 9, side: 1, back: 2 }, { kind: 'roadLamp', every: 21, side: -1 }] }], // prettier-ignore
+    bearing = groundBearing({ heightAt }),
+    off = rows => rows.filter(each => bearing(each) !== each).length,
+    [before, after] = [furnishWays({ ways, seed: 3 }), furnishWays({ ways, heightAt, seed: 3 })];
+  assert.ok(off(before) > 2);
+  assert.equal(off(after), 0);
+  assert.ok(after.length > before.length * 0.8);
 });

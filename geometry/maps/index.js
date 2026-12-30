@@ -4,7 +4,7 @@
  * @module
  */
 
-export { TREE_NUMBERS } from './map-woods.js';
+export { TREE_NUMBERS, treeStems } from './map-woods.js';
 export { raiseMapBuildings } from './map-buildings.js';
 export { createOldHouses, standOldHouses } from './map-old-houses.js';
 export { mendMapData } from './map-check.js';

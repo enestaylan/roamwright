@@ -35,7 +35,7 @@ const wayOf = (a, b) => {
   turnOf = (u, v) => Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]);
 
 /**
- * A line with an arc at each of its corners.
+ * A line with an arc at each of its corners. On the straights, points carrying heights or other values keep them even where the plan has no bend.
  *
  * @param {number[][]} line `[x, z, ...]` points; what else a point holds (its height, its width) runs evenly from one to the next.
  * @param {object} o
@@ -77,9 +77,23 @@ export function roundCorners(line, { radius, closed = false, aside = ASIDE, shar
     points.push([x, z, ...line[i].slice(2).map((value, n) => value + (next(i + 1)[n + 2] - value) * share)]);
     at.push(u);
   }
+  // A straight line on the map can still climb over a crest or meet a side road at a known height.
+  function straight(k, until) {
+    if (!at.length || line[0].length === 2) return;
+    const previous = corners.at(k - 1),
+      end = corners[k],
+      start = at.at(-1);
+    for (let j = (previous + 1) % count; j !== end; j = (j + 1) % count) {
+      const u = far[j];
+      if (start < until ? u > start && u < until : u > start || u < until) put(line[j][0], line[j][1], u);
+    }
+  }
   corners.forEach((i, k) => {
     const [x, z] = line[i];
-    if (!closed && (!i || i === count - 1)) return put(x, z, far[i]);
+    if (!closed && (!i || i === count - 1)) {
+      straight(k, far[i]);
+      return put(x, z, far[i]);
+    }
     const from = wayOf(next(i - 1), line[i]),
       to = wayOf(line[i], next(i + 1)),
       turn = turnOf(from, to),
@@ -88,7 +102,11 @@ export function roundCorners(line, { radius, closed = false, aside = ASIDE, shar
       room = Math.min(longBefore(k), longBefore((k + 1) % corners.length)) * most,
       reach = Math.min(radius(i) * Math.tan(half), room, aside / Math.tan(half / 2)),
       round = reach / Math.tan(half);
-    if (reach < 0.005) return put(x, z, far[i]);
+    if (reach < 0.005) {
+      straight(k, far[i]);
+      return put(x, z, far[i]);
+    }
+    straight(k, far[i] - reach);
     const steps = Math.max(2, Math.ceil(Math.min(Math.abs(turn) / TURN, (round * Math.abs(turn)) / LEAST))),
       side = Math.sign(turn),
       start = [x - from[0] * reach, z - from[1] * reach],
@@ -104,6 +122,7 @@ export function roundCorners(line, { radius, closed = false, aside = ASIDE, shar
     }
     return null;
   });
+  if (closed) straight(0, at[0]);
   return { points, at, far };
 }
 

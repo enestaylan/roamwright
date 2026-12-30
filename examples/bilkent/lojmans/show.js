@@ -16,7 +16,7 @@ import { LOWER_RAIL } from './street-things.js';
 /**
  * @param {object} world What `createWorld` hands to `build`.
  * @param {{ faces: object, uniforms: object }} into Where its faces go, and the lamps' light.
- * @returns {{ solids: object[], glows: object[] }} What bars the way, and the light of its masts.
+ * @returns {{ solids: object[], glows: object[], panels: object[] }} What bars the way, the light of its masts and the mesh shared with the avenue.
  */
 export function showQuarter(world, { faces, uniforms }) {
   const { worldGroup: group, land } = world,
@@ -25,10 +25,11 @@ export function showQuarter(world, { faces, uniforms }) {
     school = buildSchool(faces, land.groundAt),
     play = buildPlayYard(faces, PLAYGROUND, land),
     rail = buildIronFence(faces, { ...IRON_FENCES.tube, ...LOWER_RAIL, heightAt: land.groundAt });
-  group.add(
-    createWireMesh([...panels, ...slope.panels, ...school.panels, ...play.panels], { uniforms }),
-    createSheetGlass(slope.panes, { uniforms }),
-  );
+  group.add(createSheetGlass(slope.panes, { uniforms }));
   group.add(createWireMesh(nets, { ...NET_WEAVE, uniforms }));
-  return { solids: [...solids, ...slope.solids, ...school.solids, ...play.solids, ...rail.solids], glows };
+  return {
+    panels: [...panels, ...slope.panels, ...school.panels, ...play.panels],
+    solids: [...solids, ...slope.solids, ...school.solids, ...play.solids, ...rail.solids],
+    glows,
+  };
 }

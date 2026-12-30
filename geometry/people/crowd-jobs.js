@@ -20,6 +20,7 @@
  * @module
  */
 
+import { measuredLook } from '../../motion/crowds/habits-clear.js';
 import { isWork } from '../../runtime/frames/in-steps.js';
 import { looksOf } from './crowd-either.js';
 import { showsHead, wornHead } from './crowd-head.js';
@@ -82,7 +83,7 @@ export function crowdJobs({
       once(
         looksOf(asked.look).map(one => one.look),
         asked,
-        () => buildLook(asked.look, asked.seed),
+        () => measuredLook(buildLook(asked.look, asked.seed)),
       ),
     'crowd head': asked => once(showsHead(asked.look) ? [asked.look] : [], asked, () => wornHead(buildBody, asked.look, asked.seed)),
   };

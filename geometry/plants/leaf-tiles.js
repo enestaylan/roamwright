@@ -16,8 +16,8 @@ import { mulberry32 } from '../../math/numbers/random.js';
 
 /**
  * The atlas's tiles, by the leaf they show. Sprays, the leaves of one twig: `broad` oval leaves (beeches, limes), `round` small
- * round ones (box, myrtle, garden shrubs), `narrow` long narrow ones (willows, olives), `needle` a spruce's or fir's shoot, flat
- * and clad in needles, `oak` tufts of lobed leaves, `cedar` a level spray of needle rosettes, `feather` an acacia's or thorn's
+ * round ones (box, myrtle, garden shrubs), `narrow` long narrow ones (willows, olives), `needle` a pine's twig, its
+ * shoots ending in brushes of long needles, `oak` tufts of lobed leaves, `cedar` a level spray of needle rosettes, `feather` an acacia's or thorn's
  * leaves of tiny leaflets, `frond` the leaflets down one side of a length of palm frond (its rib along the tile's foot) and
  * `twigs` a bare winter spray. A `…Bough` is a whole bough of many such sprays, for a card that stands for several near ones or
  * a tree of tiny leaves: a leaf then keeps its own size however large the card. A card's tile is `LEAF_CARD_TILES[name]`.
@@ -232,40 +232,41 @@ function fitting(leaves) {
   };
 }
 
+const NEEDLES = 21; // to a pine's brush: few and long, so that light comes between them far off too
 const SPRAYS = {
-  // a shoot and its side shoots in one plane, longest a third of the way up, each clad in needles that stand both ways off it
-  // and forward along it
+  // a pine's twig: bare at its foot, parting into shoots that each end in a brush of long stiff needles standing out all round, with sky between
+  // one brush and the next
   [LEAF_CARD_TILES.needle](leaves, twig, random) {
-    const clad = (x0, y0, way, length) => {
-      const count = Math.ceil(length * 130),
-        x1 = x0 + Math.cos(way) * length,
-        y1 = y0 + Math.sin(way) * length;
-      twig(x0, y0, x1, y1, 0.006);
-      for (let k = 0; k <= count; k++) {
-        const t = k / count;
+    const brush = (x0, y0, way, length) => {
+      const [dx, dy] = [Math.cos(way), Math.sin(way)],
+        tone = lerp(0.72, 1.12, random());
+      twig(x0, y0, x0 + dx * length, y0 + dy * length, 0.007);
+      for (let k = 0; k < NEEDLES; k++) {
+        const t = k / (NEEDLES - 1),
+          at = length * lerp(0.35, 1, t);
         leaves.push({
-          x: lerp(x0, x1, t),
-          y: lerp(y0, y1, t),
-          angle: way + (k % 2 ? 1 : -1) * lerp(0.45, 0.95, random()) * (1 - 0.6 * t * t),
-          length: lerp(0.045, 0.062, random()),
-          width: 0.1,
-          tone: lerp(0.72, 1.08, random()) * (0.86 + 0.24 * t),
+          x: x0 + dx * at,
+          y: y0 + dy * at,
+          angle: way + (k % 2 ? 1 : -1) * lerp(0.35, 1.05, random()) * (1 - 0.65 * t),
+          length: lerp(0.13, 0.2, random()),
+          width: 0.046,
+          tone: tone * lerp(0.66, 1.2, random()) * (0.8 + 0.3 * t),
           shape: 'needle',
         });
       }
     };
-    for (let k = 0; k < 15; k++) {
-      const t = k / 14,
-        side = k % 2 ? 1 : -1,
-        length = 0.5 * Math.pow(Math.sin(Math.PI * (0.2 + 0.72 * t)), 0.8) * lerp(0.75, 1.1, random()) * (1 - 0.45 * t),
-        way = Math.PI / 2 + side * lerp(1.05, 0.6, t) * lerp(0.88, 1.12, random()),
-        y = 0.04 + 0.7 * t;
-      clad(0.5, y, way, length);
-      // the longer ones fork again
-      if (length > 0.22)
-        for (const s of [-1, 1]) clad(0.5 + Math.cos(way) * length * 0.45, y + Math.sin(way) * length * 0.45, way + s * 0.7, length * 0.42);
-    }
-    clad(0.5, 0.02, Math.PI / 2, 0.94);
+    twig(0.5, 0, 0.5, 0.62, 0.012);
+    for (const [y, turn, length] of [
+      [0.08, 1.25, 0.32],
+      [0.14, -1.3, 0.34],
+      [0.24, 0.98, 0.4],
+      [0.32, -1.02, 0.4],
+      [0.42, 0.72, 0.38],
+      [0.5, -0.7, 0.36],
+      [0.55, 0.32, 0.36],
+      [0.6, -0.22, 0.34],
+    ])
+      brush(0.5, y, Math.PI / 2 + turn * lerp(0.92, 1.08, random()), length);
   },
   // a spruce's bough at the size of its own needles: side shoots shorter and shorter to its point, each with shoots of its own, every
   // one a brush of needles, pale along its back and dark at its sides, with sky between it and the next
