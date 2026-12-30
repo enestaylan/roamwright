@@ -42,7 +42,7 @@ export const roundOutline = (x, z, rx, rz = rx, parts = Math.max(64, Math.min(12
  * @param {object} o
  * @param {number[][]} o.points Its outline over the rim, `[x, z]`.
  * @param {number} o.y The height of the ground round it.
- * @param {number} [o.rise=0.35] How high the rim stands over that, metres; 0 for a sheet level with the paving.
+ * @param {number} [o.rise=0.35] Metres above `y`. The lip stays level even where a raised bed meets the pool.
  * @param {number} [o.depth=0.4] From the rim's top to the floor.
  * @param {number} [o.full=0.8] How high the water stands in it, of its depth; 0 for a dry one.
  * @param {{ width?: number, surface?: string, colour?: number, wear?: number, seed?: number, nose?: number }} [o.rim] Its stone, surface pattern and radius of the rounded lip in metres.
@@ -60,7 +60,7 @@ export function basinArea({ points, y, rise = 0.35, depth = 0.4, full = 0.8, rim
   return {
     area: {
       ...{ points: outline, y: bed, ...BASIN_FLOOR, ...floor },
-      edge: { width, rise: y + rise - Math.max(y, bed), surface, colour, wear, ...(seed !== undefined && { seed }), ...(nose && { nose }) },
+      edge: { width, y: y + rise, surface, colour, wear, ...(seed !== undefined && { seed }), ...(nose && { nose }) },
     },
     // it goes in under the rim, so that no line of the floor shows beside it
     water: full > 0 ? { points: outline, y: level, depth: level - bed, centre: polygonCentre(outline), ...water } : null,
