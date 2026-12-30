@@ -127,11 +127,14 @@ test('a room furnished by a worker stands as the page would have furnished it', 
     jobs = worldJobs(),
     asked = [];
   async function stood(workers) {
-    const world = { ...worldBy(12, 1), workers },
+    const waited = [],
+      toCard = async sent => void waited.push(...sent.map(mesh => [mesh, mesh.visible])),
+      world = { ...worldBy(12, 1), workers, toCard },
       premises = standWorldPremises(world, { plans: [plan] });
     world.camera.position.set(6, 1.7, 14);
     premises.update(1 / 60);
     await premises.buildings[0].settle();
+    assert.ok(waited.length && waited.every(([mesh, wasShown]) => !wasShown && mesh.visible), 'furniture is shown once the card has it');
     const meshes = [];
     premises.buildings[0].group.traverse(({ geometry, material }) => {
       if (!geometry?.attributes.aInteriorSky) return;

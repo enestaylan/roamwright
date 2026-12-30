@@ -418,6 +418,7 @@ export async function createWorld(options = {}) {
     const ahead = createSentAhead({ renderer, scene, camera, mayGo: () => !page.measuring && !host.document?.hidden });
     undo.push(ahead.dispose);
     void firstPicture.then(ahead.start);
+    void firstPicture.then(() => (world.toCard = ahead.send));
     void firstPicture.then(pageShare.shareOut); // from now on somebody sees a frame that comes late
     // raised by all the cores there are, and walked in with some of them left to the frame
     if (world.workers?.keepFewer)

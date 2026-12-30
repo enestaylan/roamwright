@@ -152,7 +152,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       cell = cells.find(each => each.id === id),
       drawn = drawCell({
         ...{ building, cell, materials: kit.inside, whole: kit.whole, stock: kit.stock, frame: stands.matrix, list },
-        ...{ yieldFrame: yieldFrame ?? kit.turns.join(), bakeWorker: kit.bakeWorker },
+        ...{ yieldFrame: yieldFrame ?? kit.turns.join(), bakeWorker: kit.bakeWorker, toCard: kit.toCard },
         furnisher: kit.furnisher && ((room, within, own) => kit.furnisher({ ...own, plan, id: room, within })),
         onSolids(solids) {
           if (solids.length) hold(prismsOf(solids), removals);

@@ -50,6 +50,7 @@ const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass sho
  * @param {number} [o.through=0.62] How much of the sun's own light their glass lets in, 0 to 1.
  * @param {number} [o.dayLamp=0.3] How bright the lamps are by day, 0 to 1.
  * @param {number} [o.dayWindow=2] How much light of the sky comes in by a window, and @param {number} [o.sunBounce=1] of the sun's: less than `ROOM_LIGHT` has for small windows.
+ * @param {((meshes: THREE.Mesh[]) => Promise<void>) | null} [o.toCard=null] Sends the furniture of a room to the card before it is shown (`send` of `createSentAhead`); without it the frame that shows it does.
  * @param {{ run: Function } | null} [o.workers] The world's workers, to furnish its rooms and work out their light ('room furniture' and 'room light' of `worldJobs`); without them the page does it.
  * @param {ReturnType<import('../props/goods-stock.js').createGoodsStock>} [o.stock] Who paints the goods of its rooms' shelves; without one each shelf draws its own.
  * @returns {{ whole: boolean, outside: THREE.Material, painted: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, stock: object | null, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
@@ -67,6 +68,7 @@ export function createWalkInKit({
   dayWindow = 2,
   sunBounce = 1,
   workers = null,
+  toCard = null,
   stock = null,
 }) {
   const dry = cityUniforms({ detail: uniforms.uDetail.value }), // no rain and no street lamp under a roof
@@ -100,7 +102,7 @@ export function createWalkInKit({
   dry.uStreet.value = NO_STREET;
   dry.uIndoors.value = 1;
   return {
-    ...{ outside, painted, clear, glass, uniforms, stock, whole },
+    ...{ outside, painted, clear, glass, uniforms, stock, whole, toCard },
     turns: createSharedTurns(), // all rooms that are being built take of a frame together what one may
     bakeWorker: workers ? (input, transfer) => workers.run('room light', input, transfer) : undefined,
     furnisher: workers ? input => workers.run('room furniture', input) : undefined,
