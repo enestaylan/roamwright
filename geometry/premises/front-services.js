@@ -1,10 +1,12 @@
 /**
  * What a house of today carries outside because it is in use, set where its windows and doors leave room: drainpipes down the walls, boxes of air conditioners
- * under some windows, ventilation units and hoods on a flat roof. A house has it by the word `services` of what stands `around` it. Worker-safe.
+ * under some windows, a lamp and a camera at a door, the boxes of the network, the alarm and the meters; on a flat roof the house of a lift over its shaft, the head of the stairs, ventilation units
+ * and hoods, roof lights, aerials, panels to the sun. A house has it by the word `services` of what stands `around` it. Worker-safe.
  *
  * ```js
  * const plan = { name: 'house', outline: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [9, 0] }] } }] };
- * const rows = serviceRows(readBuilding(plan), { pipes: 12, boxes: 0.2, units: 2, hoods: 3 }); // as a room's `things`
+ * const { things, build } = houseServices(readBuilding(plan), { pipes: 12, boxes: 0.2, units: 2, hoods: 3 }); // `things` as a room's
+ * build(new CityFaces(), new CityFaces()); // the small ones and the roof's, into the faces of the house
  * ```
  *
  * @level part
@@ -16,12 +18,25 @@ import { insidePolygon } from '../../math/plane/polygon.js';
 import { nearestSide } from './level-faces.js';
 import { roofHeight } from './sloped-roof.js';
 import { FOOTING } from './plan-rooms.js';
+import { layWallService, wallServiceRoom } from './wall-services.js';
+import { SURFACE } from '../builder/city-surface.js';
+import { C } from '../builder/primitives.js';
+import { buildRoofThing } from '../towns/city-roof-things.js';
+import { LEVEL } from '../towns/city-window.js';
 
 const BOX = { wide: 1.1, high: 0.56, under: 0.16 }, // metres: the room a cooling box takes under its window
   PIPE = 0.24, // metres free to either side of a drainpipe's middle
   SHIFTS = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2, -2], // metres a pipe goes aside to pass the windows
+  OVER_DOOR = 0.24, // metres from a door's head to the lamp over it
+  ASIDE = 0.75, // metres from a door's edge to the camera, the meters or the alarm
+  NETWORK = { every: 24, up: 3.1 }, // metres of wall to one box, and how high it hangs
+  KEPT = 0.9, // metres round what is told to stand or hang at a wall that nothing else hangs in
+  // The radius includes the farthest corner, in any quarter turn, and the step or canopy before a door.
+  ON_ROOF = { stairs: ['stairHead', 2.6], lights: ['roofLight', 3.2], panels: ['sunPanels', 2.6], aerials: ['aerial', 0.8] },
+  LIFT_HOUSE = 3.2,
+  RENDER = C(0xc9c1b0),
   EDGE = 2.6, // metres from the edge of a roof to what stands on it
-  APART = 3.4, // metres between two things on a roof
+  APART = 1.7, // metres: half of what lies between two things on a roof
   TRIES = 24;
 
 const overlaps = (hole, u0, u1, v0, v1) => hole.u1 > u0 && hole.u0 < u1 && hole.v1 > v0 && hole.v0 < v1;
@@ -38,15 +53,40 @@ const overlaps = (hole, u0, u1, v0, v1) => hole.u1 > u0 && hole.u0 < u1 && hole.
  * @param {number} [told.colour] The pipes' colour, sRGB; zinc unless given.
  * @param {number[][]} [told.bare=[]] `[x, z]` in the plan's frame: the wall nearest to each keeps nothing, as one that another house stands against.
  * @param {number} [told.seed=1]
- * @returns {object[]} Rows as a room's `things`, heights over the ground floor.
+ * @param {boolean} [told.atDoors=true] Whether each outer door has its lamp and a camera beside it, the first the alarm's box and the second the meters.
+ * @param {boolean} [told.networks=true] Whether boxes of the network hang along the walls.
+ * @param {number} [told.stairs=1] How many heads of stairs a flat roof has, if there are storeys under it; the house of a lift stands over each shaft that comes to the top,
+ * @param {number} [told.lights=2] how many roof lights,
+ * @param {number} [told.panels=0] how many frames with panels to the sun,
+ * @param {number} [told.aerials=1] and how many aerials.
+ * @param {number} [told.wall] What the houses on the roof are rendered in, sRGB; a pale stone's colour unless given.
+ * @param {object[]} [beside=[]] Rows of things told to stand or hang there: nothing hangs among them.
+ * @returns {{ things: object[], build: (faces: import('../builder/city-surface.js').CityFaces, panes: import('../builder/city-surface.js').CityFaces) => void }} `things`: rows as a room's, heights over the
+ *   ground floor; `build` adds what is of faces.
  */
-export function serviceRows(building, { pipes = 16, boxes = 0.1, units = 2, hoods = 4, colour, bare = [], seed = 1 } = {}) {
-  const { fronts, roof, base, top, outline, storeys } = building,
+export function houseServices(building, told = {}, beside = []) {
+  const { pipes = 16, boxes = 0.1, units = 2, hoods = 4, colour, bare = [], seed = 1 } = told,
+    { atDoors = true, networks = true, stairs = 1, lights = 2, panels = 0, aerials = 1, wall } = told,
+    { fronts, roof, base, top, outline, storeys } = building,
     chance = mulberry32(seed * 6101 + 5),
+    pick = mulberry32(seed * 7331 + 3), // for what came later, so that the pipes and boxes stay where they are
+    keep = [],
+    standing = [],
+    onWalls = [],
+    onRoof = [],
+    seen = { doors: 0 },
     bareSides = bare.map(point => nearestSide(outline, point).side),
     isBare = ({ from, to }) => bareSides.includes(nearestSide(outline, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]).side),
     eave = ['pitched', 'gabled'].includes(roof.kind) ? roof.eave * 0.85 : 0,
     found = { pipes: [], boxes: [], units: [], hoods: [] };
+  // A place can override the row's coordinates and level, as in furnishRows.
+  for (const { thing, places = [{}], x, z, y = 0 } of beside)
+    for (const place of places) {
+      const [px = x, pz = z] = Array.isArray(place) ? place : [place.x, place.z];
+      if (!Number.isFinite(px) || !Number.isFinite(pz)) continue;
+      if (!/Canopy|doormat/.test(thing)) keep.push([px, pz]);
+      if ((place.y ?? y) > top - 1) standing.push([px, pz, APART]);
+    }
   for (const front of fronts) {
     const { from, to, holes, levels, storeys: own } = front,
       length = Math.hypot(to[0] - from[0], to[1] - from[1]),
@@ -77,17 +117,58 @@ export function serviceRows(building, { pipes = 16, boxes = 0.1, units = 2, hood
       if (y < 0.4 || [...holes, ...used].some(each => each !== hole && overlaps(each, u - BOX.wide / 2, u + BOX.wide / 2, y, y + BOX.high)))
         continue;
       found.boxes.push({ y, place: place(u) });
+      used.push({ u0: u - BOX.wide / 2, u1: u + BOX.wide / 2, v0: y, v1: y + BOX.high });
     }
+    // Hangs one at the first of some places where the wall is free.
+    const hang = (name, spots) => {
+      const spot = spots.find(([u, v]) => {
+        const { u0, u1, v0, v1 } = wallServiceRoom(name, [u, v]),
+          [x, z] = place(u);
+        return (
+          u0 > 0.05 &&
+          u1 < length - 0.05 &&
+          v1 < topOver(u) - 0.1 &&
+          ![...holes, ...used].some(each => overlaps(each, u0, u1, v0, v1)) &&
+          !keep.some(([px, pz]) => Math.hypot(px - x, pz - z) < KEPT)
+        );
+      });
+      if (!spot) return;
+      used.push(wallServiceRoom(name, spot));
+      onWalls.push({ name, spot, foot: from, way: isLeft ? [ax, az] : [-ax, -az], isLeft });
+    };
+    if (atDoors)
+      for (const { kind, u0, u1, v0, v1 } of holes) {
+        if (kind !== 'door') continue;
+        const number = seen.doors++,
+          sides = [u1 + ASIDE, u0 - ASIDE, u1 + ASIDE * 2, u0 - ASIDE * 2];
+        hang('doorLamp', [[(u0 + u1) / 2, v1 + OVER_DOOR]]);
+        hang('camera', sides.map(u => [u, v1 + 0.45])); // prettier-ignore
+        if (number === 0) hang('alarm', sides.flatMap(u => [[u, v1 + 1.1], [u, v1 + 0.5]])); // prettier-ignore
+        if (number === 1) hang('meters', sides.map(u => [u, v0 + 0.62])); // prettier-ignore
+      }
+    if (networks && !own[0])
+      for (let u = NETWORK.every * 0.5; u < length; u += NETWORK.every) hang('network', SHIFTS.map(by => [u + by, NETWORK.up])); // prettier-ignore
   }
   if (roof.kind === 'flat') {
     const line = storeys.at(-1).outline ?? outline,
       [low, high] = [Math.min, Math.max].map(most => [0, 1].map(axis => most(...line.map(point => point[axis])))),
-      taken = building.rooms.flatMap(({ rooflights = [], isSky, parts }) => (isSky || rooflights.length ? parts : [])),
-      isFree = (x, z) =>
-        insidePolygon(line, x, z) &&
-        nearestSide(line, [x, z]).off > EDGE &&
-        !taken.some(part => insidePolygon(part, x, z)) &&
-        ![...found.units, ...found.hoods].some(([u, w]) => Math.hypot(u - x, w - z) < APART);
+      taken = storeys.at(-1).rooms.flatMap(({ rooflights = [], isSky, parts }) => (isSky || rooflights.length ? parts : [])),
+      isFree = (x, z, radius = APART) => {
+        // A terrace cuts another edge into the roof, with a parapet of its own.
+        const clearance = Math.max(EDGE, radius + 0.6);
+        return (
+          insidePolygon(line, x, z) &&
+          nearestSide(line, [x, z]).off > clearance &&
+          !taken.some(part => insidePolygon(part, x, z) || nearestSide(part, [x, z]).off < clearance) &&
+          !standing.some(([u, w, half]) => Math.hypot(u - x, w - z) < half + radius)
+        );
+      };
+    // a lift's engine stands over its shaft, if that is far enough from the edge of the roof and from a light
+    for (const { middle, last } of building.lifts) {
+      if (last < storeys.length - 1 || !isFree(...middle, LIFT_HOUSE)) continue;
+      onRoof.push({ name: 'liftHouse', at: middle, turn: 0, size: 0.1 });
+      standing.push([...middle, LIFT_HOUSE]);
+    }
     for (const [list, many] of [
       [found.units, units],
       [found.hoods, hoods],
@@ -98,10 +179,22 @@ export function serviceRows(building, { pipes = 16, boxes = 0.1, units = 2, hood
           const [x, z] = [0, 1].map(axis => low[axis] + chance() * (high[axis] - low[axis]));
           if (!isFree(x, z)) continue;
           list.push([x, z, Math.floor(chance() * 4) * (Math.PI / 2)]);
+          standing.push([x, z, APART]);
           break;
         }
+    for (const [word, many] of Object.entries({ stairs: storeys.length > 1 ? stairs : 0, panels, lights, aerials })) {
+      const [name, half] = ON_ROOF[word];
+      for (let i = 0; i < many; i++)
+        for (let tries = 0; tries < TRIES; tries++) {
+          const [x, z] = [0, 1].map(axis => low[axis] + pick() * (high[axis] - low[axis]));
+          if (!isFree(x, z, half)) continue;
+          onRoof.push({ name, at: [x, z], turn: word === 'panels' ? 0 : Math.floor(pick() * 4), size: pick() });
+          standing.push([x, z, half]);
+          break;
+        }
+    }
   }
-  return [
+  const things = [
     ...found.pipes.map(({ high, place }) => ({
       ...{ thing: 'drainpipe', high, hopper: !eave, reach: eave, spills: false, y: base - FOOTING + 0.5, places: [place] },
       ...(colour !== undefined && { color: colour }),
@@ -110,4 +203,37 @@ export function serviceRows(building, { pipes = 16, boxes = 0.1, units = 2, hood
     { thing: 'roofUnit', y: top, duct: 1.2, places: found.units },
     { thing: 'ventHood', y: top, places: found.hoods },
   ].filter(({ places }) => places.length);
+  return {
+    things,
+    build(walls, glass) {
+      for (const {
+        name,
+        spot,
+        foot,
+        way: [ax, az],
+        isLeft,
+      } of onWalls) {
+        // (a wall told against the way it is seen has its places counted from its other end)
+        walls.place({ x: foot[0], y: 0, z: foot[1], ax, az, nx: -az, nz: ax });
+        layWallService(walls, name, [isLeft ? spot[0] : -spot[0], spot[1]]);
+      }
+      for (const {
+        name,
+        at: [x, z],
+        turn,
+        size,
+      } of onRoof) {
+        const [ax, az] = [[1, 0], [0, 1], [-1, 0], [0, -1]][turn], // prettier-ignore
+          frame = { x, y: top, z, ax, az, nx: -az, nz: ax },
+          dress = {
+            seed: (seed * 37 + Math.floor(size * 50)) & 255,
+            wear: 0.5,
+            wall: { surface: SURFACE.render, colour: wall === undefined ? RENDER : C(wall) },
+          };
+        walls.place(frame);
+        glass.place(frame);
+        buildRoofThing({ walls, glass, dress, level: LEVEL.near }, name, size);
+      }
+    },
+  };
 }
