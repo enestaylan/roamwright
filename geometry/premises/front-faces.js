@@ -44,7 +44,7 @@ const paintedWith = (faces, { surface = 'render', colour = 0xcfc8ba, wear = 0.35
  * @param {number} floor The height of the floor it stands over, metres: no stain runs further down.
  */
 function buildWindow(faces, hole, wall, seed, floor) {
-  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], bar = 0.05, frame = 0x4a4642, hood, ledge, stain = 0, under } = hole,
+  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], bar = 0.05, frame = 0x4a4642, hood, ledge, surround, stain = 0, under } = hole,
     { shade } = faces;
   faces.shade = shade * IN_SHADE;
   paintedWith(faces, wall, seed);
@@ -82,6 +82,22 @@ function buildWindow(faces, hole, wall, seed, floor) {
   if (hood) {
     paintedWith(faces, { surface: 'concrete', colour: hood.colour ?? wall.colour, wear: 0.4 }, seed);
     faces.slab([u0 - 0.1, u1 + 0.1], [v1, v1 + (hood.high ?? 0.12)], [0, hood.out ?? 0.3], SIDE.noBack);
+  }
+  if (surround) {
+    const { wide = 0.16, out = 0.1, colour = frame, surface = 'render', wear = 0.2 } = surround,
+      deep = [-LIFTED, out];
+    paintedWith(faces, { surface, colour, wear }, seed);
+    for (const high of [
+      [v0 - wide, v0],
+      [v1, v1 + wide],
+    ])
+      faces.slab([u0 - wide, u1 + wide], high, deep, SIDE.noBack);
+    // the jambs stand between the two, which close them above and below
+    for (const across of [
+      [u0 - wide, u0],
+      [u1, u1 + wide],
+    ])
+      faces.slab(across, [v0, v1], deep, SIDE.front + SIDE.left + SIDE.right);
   }
 }
 

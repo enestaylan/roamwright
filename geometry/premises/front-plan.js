@@ -36,6 +36,7 @@ import { loggiaHoles } from './front-loggias.js';
  * @property {{ surface?: string, colour: number }} [under] A panel under it, down to the floor or to the window below.
  * @property {{ surface?: string, colour: number }} [over] And one over it.
  * @property {{ out: number, high?: number, colour?: number }} [hood] A ledge over it.
+ * @property {{ wide?: number, out?: number, colour?: number, surface?: string, wear?: number }} [surround] A raised frame all round its hole on the wall, 16 cm broad and 10 cm proud, in the colour of `frame` unless told.
  * @property {{ out?: number, high?: number, colour?: number }} [ledge] The slab of its sill, that throws the rain off the wall.
  * @property {number} [stain=0] How dark the rain has run down the wall under it, 0 to 1; no two alike.
  */

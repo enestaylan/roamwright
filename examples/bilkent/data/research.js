@@ -24,7 +24,7 @@ const CREAM = { surface: 'render', colour: 0xd4cdb6, wear: 0.23 },
     bar: 0.08,
     frame: WHITE,
     room: 'office',
-    ledge: { colour: WHITE },
+    surround: { wide: 0.2, out: 0.13 },
   },
   GLASS = { every: 20, width: 2.7, sill: 0.08, head: 2.4, bar: 0.05, frame: 0x939b9d, room: 'hall' },
   DOOR = {
@@ -50,6 +50,7 @@ const GRILLE = { thing: 'slatPanel', lying: true, broad: 0.033, gap: 0.025, deep
   STACK = [0.08, -42.78, 0],
   RAIL = { high: 0.96, colour: 0x919396, hand: 0x828689 },
   TOWER = { wall: BROWN, crown: { high: 1.55, ...BROWN } },
+  STAIR_TOWER = { wall: BROWN, crown: { high: 2.2, ...BROWN } }, // the southern one, over the pylon and the lift head
   FORECOURT = { surface: 'flags', colour: 0xd9d3c6 },
   LETTERS = { color: RED, stroke: 0.2, out: 0.075 },
   NANOTAM = {
@@ -77,7 +78,7 @@ const GRILLE = { thing: 'slatPanel', lying: true, broad: 0.033, gap: 0.025, deep
         bands: [...BOX.map(band => ({ ...band, storeys: [0] })), ...MIDDLE, ...SHADES.map(band => ({ ...band, storeys: [2] }))],
       },
       { near: [0.72, -17], storeys: [3, 4], windows: RIBBON },
-      { near: [0, -6.6], ...TOWER },
+      { near: [0, -6.6], ...STAIR_TOWER },
       { near: [0, -6.6], storeys: [3], windows: { ...GLASS, span: 2, panes: [1, 10] } },
       {
         near: [7, 0],
@@ -87,7 +88,7 @@ const GRILLE = { thing: 'slatPanel', lying: true, broad: 0.033, gap: 0.025, deep
       },
       // The slit on the garden tower goes all the way down. The long windows below the road are exposed here.
       { near: [15.2, -2.6], storeys: [1, 2, 3, 4], windows: STRIP },
-      { near: [15.95, -7], ...TOWER },
+      { near: [15.95, -7], ...STAIR_TOWER },
       { near: [15.95, -7], storeys: [0], windows: { ...GLASS, at: [3.8], width: 1.1, span: 5, panes: [1, 26] } },
       { near: [15, -26], bands: SHADES.map(band => ({ ...band, under: 1 })) },
       { near: [15, -26], storeys: [0], windows: { ...GLASS, every: 7.4, width: 3.7, head: 3.1, panes: [4, 2] } },

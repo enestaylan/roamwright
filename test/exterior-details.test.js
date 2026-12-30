@@ -80,6 +80,22 @@ test('a shade splays at its free ends but never over the opening through it', ()
   );
 });
 
+test('a surround stands proud all round its window and leaves the hole itself open', () => {
+  const faces = new CityFaces(),
+    holes = [{ kind: 'window', u0: 2, u1: 4, v0: 1, v1: 2, surround: { wide: 0.2, out: 0.12 } }];
+  buildFront(faces, { from: [0, 0], to: [6, 0], levels: [0, 3], holes, words: { thick: 0.3 } }, { foot: 0, crowned: false });
+  const proud = { x: [], y: [] };
+  for (let i = 0; i < faces.faces; i++) {
+    const corners = [0, 3, 6, 9].map(k => [...faces.position.slice(i * 12 + k, i * 12 + k + 3)]);
+    if (!corners.every(([, , z]) => near(z, 0.12))) continue;
+    for (const [x, y] of corners) (proud.x.push(x), proud.y.push(y));
+    const [x, y] = [0, 1].map(axis => corners.reduce((sum, corner) => sum + corner[axis] / 4, 0));
+    assert.ok(x < 2 || x > 4 || y < 1 || y > 2, `${x}, ${y} lies over the glass`);
+  }
+  const span = values => [Math.min(...values), Math.max(...values)].map(value => Math.round(value * 100) / 100);
+  assert.deepEqual([span(proud.x), span(proud.y)], [[1.8, 4.2], [0.8, 2.2]]); // prettier-ignore
+});
+
 test('tile joints keep their spacing round a corner and skipped uprights leave the next finish in place', () => {
   assert.deepEqual([undefined, 0.006, 0.123, 4].map(tileSeed), [10, 2, 12, 255]);
   const wall = { surface: 'tile', tile: 0.14 },
