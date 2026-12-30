@@ -48,6 +48,26 @@ test('a leaf turns about its hinge towards +z, whichever hand it is', () => {
   }
 });
 
+test('a bowed pull turns with either leaf and reaches the grip on each face', () => {
+  for (const hand of [-1, 1])
+    for (const open of [0, Math.PI / 2]) {
+      const leaf = { wide: 1, thick: 0.06, hand, open, grip: 1.2, panes: [1, 1], fill: 'panel', stile: 0.16 },
+        { joints, low, high } = boundsOf(into => hungLeaf(into, { ...leaf, handle: 'bow' })),
+        straight = hungLeaf(new GB(), { ...leaf, handle: 'pull' }),
+        depth = open ? 0 : 2;
+      near(low[depth], -0.093);
+      near(high[depth], 0.093);
+      near(placeOf(joints.latch).distanceTo(placeOf(straight.latch)), 0);
+      for (const [i, joint] of joints.handles.entries()) {
+        const point = placeOf(joint);
+        near(point.distanceTo(placeOf(straight.handles[i])), 0);
+        near(point.y, leaf.grip);
+        near(Math.abs(point.getComponent(depth)), 0.08);
+        near(Math.abs(point.getComponent(open ? 2 : 0)), 0.92);
+      }
+    }
+});
+
 test('fretted panels and hinge straps follow each hand without changing the latch or crossing the free edge', () => {
   const look = { panes: [1, 1], fill: 'panel', fret: { pattern: 'diamond' }, straps: 0.8, handle: 'none' };
   for (const hand of [-1, 1]) {
