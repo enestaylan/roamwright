@@ -60,6 +60,7 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {number} [every] Of what is `against` a wall, the metres after which it comes again, all along it; where a door is in the way it is left out. `against: 'long'` is the two longer walls, as a corridor's.
  * @property {Array<Placed>} [of] Of such a row, what comes in turn, each a row of its own: a picture, a board, a bench.
  * @property {number} [least=0] It is only there where the room is at least so many square metres.
+ * @property {boolean} [needed] Without it the room is not what its use says, as a washroom without a closet: where it finds no place `furnishRoom` names it in `missing`.
  */
 
 const SETTING = [
@@ -282,8 +283,8 @@ function* leftOn(top, { many, of }, chance) {
  * @param {(place: { x: number, z: number, yaw: number }, size: { gap: number, wide: number, orGlass?: boolean }) => object | null} [options.onWall] Where the wall behind such a place truly is, in the room's
  *   frame, for a room that is no plain box (`wallsBehind`, geometry/premises/walls-behind.js); null where there is none, and nothing hangs.
  * @param {boolean} [options.isBay=false] It is only a bay of a room, beside its largest box: what a room has `once` is left out.
- * @returns {{ placed: Array<{ thing: string, x: number, z: number, yaw: number, joints: object }>, flames: number[][], beyond: object[] }} What stands where,
- *   where in the world a flame burns, `[x, y, z]`, for the page's lamps; and `beyond`, what a bay is to leave free (its `taken`): the places before what hangs on the wall behind it.
+ * @returns {{ placed: Array<{ thing: string, x: number, z: number, yaw: number, joints: object }>, flames: number[][], beyond: object[], missing: string[] }} What stands where,
+ *   where in the world a flame burns, `[x, y, z]`, for the page's lamps; and `beyond`, what a bay is to leave free (its `taken`): the places before what hangs on the wall behind it; and `missing`, what the use needs (`needed`) and found no place here.
  */
 export function furnishRoom(room, use, options) {
   const steps = furnishingSteps(room, use, options);
@@ -299,7 +300,7 @@ export function furnishRoom(room, use, options) {
  * @param {string | Placed[]} use
  * @param {object} options As `furnishRoom` takes them.
  * @yields {void} After each thing with its seats.
- * @returns {Generator<void, { placed: object[], flames: number[][], beyond: object[] }>} At its end what `furnishRoom` returns.
+ * @returns {Generator<void, { placed: object[], flames: number[][], beyond: object[], missing: string[] }>} At its end what `furnishRoom` returns.
  */
 export function* furnishingSteps(room, use, options) {
   const {
@@ -328,6 +329,7 @@ export function* furnishingSteps(room, use, options) {
     holes = openings.map(each => ({ ...each, x: each.x - x, z: each.z - z })),
     noWall = holes.filter(({ y1 }) => y1 === Infinity), // where the room goes on
     placed = [],
+    missing = [],
     beyond = [], // what is taken outside of it, before the wall behind its bay
     hung = [], // what lies flat on its walls, from how high to how high
     sizeOf = (thing, told) => roomOf(kindOf('thing', thing, { builtIn: THINGS, list }), { ...styled(thing, style, list), ...told }),
@@ -501,11 +503,11 @@ export function* furnishingSteps(room, use, options) {
       }
       continue;
     }
-    put(row);
+    if (!put(row) && row.needed) missing.push(row.thing);
     yield;
   }
   for (const lay of later) lay();
-  return { placed, flames: placed.flatMap(({ joints }) => flamesOf(joints)), beyond };
+  return { placed, flames: placed.flatMap(({ joints }) => flamesOf(joints)), beyond, missing };
 }
 
 // Where the many of one row stand, as `along` says it: in ranks over the middle of the room, no more than go into it with their seats (`areas`), and none so close

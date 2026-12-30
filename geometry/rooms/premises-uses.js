@@ -416,9 +416,10 @@ export const PREMISES_USES = {
     { thing: 'exitSign', against: 'front', along: 0.05, off: 0.01, up: 2.2 },
   ],
   washroom: [
-    { thing: 'cubicles', against: 'back', along: 0.5, off: 0, told: { across: 2 } },
+    { thing: 'cubicles', against: ['back', 'left', 'right', 'front'], along: 0.5, off: 0, told: { across: 2 }, needed: true },
     { thing: 'cubicles', next: 0.05, least: 18, told: { across: 1, ajar: 0 } },
-    { thing: 'washbasins', against: ['left', 'right'], along: 0.05, off: 0, told: { basins: 2 } },
+    { thing: 'cubicles', next: 0.05, least: 34, told: { across: 2, ajar: 0.4 } },
+    { thing: 'washbasins', against: ['left', 'right', 'back', 'front'], along: 0.05, off: 0, told: { basins: 2 }, needed: true },
     { thing: 'handDryer', against: 'front', along: 0.98, off: 0, flat: true },
     { thing: 'towelBox', against: 'right', along: 0.5, off: 0, flat: true },
     { thing: 'washbasins', against: ['right', 'left'], along: 0.95, off: 0, least: 20, told: { basins: 2 } },

@@ -3,7 +3,7 @@
  * another are told apart from it, for what only touches a wall is no fault. A world asks it of all its houses in its tests, and of whatever it plants or sets up. Worker-safe.
  *
  * ```js
- * const hut = (name, x, roof) => readBuilding({ name, at: [x, 0], outline: [[0, 0], [0, 8], [8, 8], [8, 0]], roof, storeys: [{ height: 3, rooms: { name: 'room' } }] }),
+ * const hut = (name, x, roof) => readBuilding({ name, at: [x, 0], outline: [[0, 0], [0, 8], [8, 8], [8, 0]], roof, storeys: [{ height: 3, rooms: { name: 'room', doors: [{ at: [2, 0] }] } }] }),
  *   rooms = roomsOfHouses([hut('west', 0), hut('east', 8)]);
  * console.log(rooms.at(4, 4, 1).house, rooms.at(12, 4, 1).house, rooms.at(4, 20, 1)); // west east null
  * console.log(strangersInRooms([hut('west', 0), hut('east', 8)]).length); // 0
@@ -93,12 +93,15 @@ export function strangersInRooms(buildings, { touches = TOUCHES } = {}) {
   buildings.forEach((building, i) => {
     const near = buildings.filter((_, k) => k !== i && meets(boxes[i].box, boxes[k].box));
     if (!near.length) return;
+    const theirs = boxes.filter((_, k) => near.includes(buildings[k])).map(({ box }) => box);
     const rooms = roomsOfHouses(near),
       { faces, position } = buildOutside(building).faces,
       corner = (face, k) => position.subarray((face * 4 + k) * 3, (face * 4 + k) * 3 + 3);
     for (let face = 0; face < faces; face++) {
       const [a, b, c, d] = [0, 1, 2, 3].map(k => corner(face, k)),
-        counted = (from, to) => Math.min(MOST, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) / APART) + 1),
+        [x0, x1, z0, z1] = boxOf([a, b, c, d].map(([x, , z]) => boxes[i].put([x, z])));
+      if (!theirs.some(([a0, a1, b0, b1]) => x1 > a0 && x0 < a1 && z1 > b0 && z0 < b1)) continue;
+      const counted = (from, to) => Math.min(MOST, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) / APART) + 1),
         [across, up] = [Math.max(counted(a, b), counted(d, c)), Math.max(counted(a, d), counted(b, c))];
       for (let u = 0; u < across; u++)
         for (let v = 0; v < up; v++) {

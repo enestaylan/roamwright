@@ -1792,6 +1792,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [to fold a bird's wing, open its bill or hang something from its feet](geometry-animals.md#to-fold-a-birds-wing-open-its-bill-or-hang-something-from-its-feet): `birdFrame`
 - [to have my own skeleton walk, run, sit, fall, reach or make a gesture](motion-people.md#to-have-my-own-skeleton-walk-run-sit-fall-reach-or-make-a-gesture): `createMovement`
 - [to know at once whether a place lies on a road, for grass, walls and houses that keep off](geometry-towns-m-r.md#to-know-at-once-whether-a-place-lies-on-a-road-for-grass-walls-and-houses-that-keep-off): `indexRoads`
+- [to know that no roof, tree or creeper of one house comes into a room of the next](geometry-premises.md#to-know-that-no-roof-tree-or-creeper-of-one-house-comes-into-a-room-of-the-next): `roomsOfHouses`
 - [to know where a walker bumps into a shape](geometry-ground.md#to-know-where-a-walker-bumps-into-a-shape): `footOutlines`
 - [to know where the hook, the leaf or the wheel of a machine is now](motion-machines.md#to-know-where-the-hook-the-leaf-or-the-wheel-of-a-machine-is-now): `poseParts`
 - [to know whether a name is a horse, a cow or a dog, and how tall it is](geometry-animals.md#to-know-whether-a-name-is-a-horse-a-cow-or-a-dog-and-how-tall-it-is): `breedIn`
@@ -1816,6 +1817,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [trees that change to their far versions as the visitor moves, turns or looks through a long lens](rendering-batches.md#trees-that-change-to-their-far-versions-as-the-visitor-moves-turns-or-looks-through-a-long-lens): `createCoverFit`
 - [trees whose leaves the light comes through, stirring in the wind](rendering-plants.md#trees-whose-leaves-the-light-comes-through-stirring-in-the-wind): `createTreeMaterial`
 - [trodden ground about a town that ends in tongues and not in a square](geometry-towns-s-z.md#trodden-ground-about-a-town-that-ends-in-tongues-and-not-in-a-square): `createTownFray`
+- [two houses wall to wall, with no eave of the one in the rooms of the other](geometry-premises.md#two-houses-wall-to-wall-with-no-eave-of-the-one-in-the-rooms-of-the-other): `withNeighbours`
 - [two people who fight: blows, parries, dust and blood on them as it goes on](motion-fights.md#two-people-who-fight-blows-parries-dust-and-blood-on-them-as-it-goes-on): `createSceneCombat`
 - [two suns, a ringed planet or a huge moon in the sky by day](rendering-sky.md#two-suns-a-ringed-planet-or-a-huge-moon-in-the-sky-by-day): `createSkyBodies`
 - [two swordsmen who circle, close in and trade blows for as long as I like](motion-fights.md#two-swordsmen-who-circle-close-in-and-trade-blows-for-as-long-as-i-like): `createMeleeDuels`
@@ -2908,7 +2910,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 79 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 81 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 93 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 92 components, 54 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules

@@ -23,14 +23,19 @@ const listed = value => (Array.isArray(value) ? value : [value]);
 
 // The building by itself at the origin: what stands in the way in it, its furniture too.
 function raise(plan) {
+  const missing = [];
   const building = readBuilding({ ...plan, at: [0, 0], y: 0, turn: 0 }),
     fitted = building.cells.flatMap(cell => {
       const floors = cell.isSky ? new Map(cell.rooms.map(room => [room.id, room.parts])) : buildCell(building, cell).floors;
       return cell.rooms
         .filter(room => isFitted(building, room))
-        .flatMap(room => fitRoom(building, room, floors.get(room.id), { detail: 2 }).solids);
+        .flatMap(room => {
+          const fitted = fitRoom(building, room, floors.get(room.id), { detail: 2 });
+          missing.push(...fitted.missing.map(thing => `${room.name}: no ${thing}`));
+          return fitted.solids;
+        });
     });
-  return { building, field: createPrismField([...buildingSolids(building), ...fitted]) };
+  return { missing, building, field: createPrismField([...buildingSolids(building), ...fitted]) };
 }
 
 // All places one comes to on foot from the doors, each with the one before it. Out of doors one stands before each at the height of its sill.
@@ -68,8 +73,8 @@ function walkFrom(field, doors) {
 for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
   const { default: plans } = await import(new URL(file, FOLDER));
   listed(plans).forEach(plan => {
-    test(`${plan.name}: from its doors one comes into every room of every storey`, () => {
-      const { building, field } = raise(plan),
+    test(`${plan.name}: from its doors one comes into every room of every storey, and each has what its use needs`, () => {
+      const { missing, building, field } = raise(plan),
         places = walkFrom(
           field,
           building.doors.filter(({ isOuter }) => isOuter),

@@ -308,7 +308,7 @@ console.log(stepsDrop(before, floor, 1.5)); // metres from the door down to wher
 
 ## A house whose walls lie under creeper, up to the eaves and round its windows
 
-`coverFronts` of `geometry/premises/covered-fronts.js` ([Parts](part.md)). Where ivy and creeper cover the walls of a house: along the walls it is told of it climbs from the ground in tongues that broaden as they rise and run together, up to the eaves or over them, round the corners, thick in its middle and thin at its rim, with bare stems where it has died back, and leaves its windows and doors free. Worker-safe.
+`coverFronts` of `geometry/premises/covered-fronts.js` ([Parts](part.md)). Where ivy and creeper cover the walls of a house: along the walls it is told of it climbs from the ground in tongues that broaden as they rise and run together, up to the eaves or over them, round the corners but into no room of a wing or a house that stands against it, thick in its middle and thin at its rim, with bare stems where it has died back, and leaves its windows and doors free. Worker-safe.
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
@@ -1083,7 +1083,7 @@ const building = readBuilding({
   fitted = fitRoom(building, room, floors.get(room.id));
 ```
 
-**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`: `{ thing, x, y, z, yaw, desk, tipped, support? }`, `support` the drop and reach to the middle of the shoes on a stool rail or a tier (`{ drop, ahead }` in metres from the seat), `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat. Where one stands at a counter or shelf is in `stands` (`standsOf`, geometry/rooms/stands.js).
+**Gives back:** Each of `fits` built in a frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`: `{ thing, x, y, z, yaw, desk, tipped, support? }`, `support` the drop and reach to the middle of the shoes on a stool rail or a tier (`{ drop, ahead }` in metres from the seat), `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat. Where one stands at a counter or shelf is in `stands` (`standsOf`, geometry/rooms/stands.js). `missing` names what its use needs and this room has no place for.
 
 **Made of:**
 
@@ -1353,6 +1353,37 @@ walkedLines(building, hall, buildCell(building, building.cells[0]).floors.get(ha
 ```
 
 **Gives back:** In the plan's frame: `points` half a metre apart, how many go there against the busiest (`share`), and how broad the way is.
+
+## To know that no roof, tree or creeper of one house comes into a room of the next
+
+`roomsOfHouses` of `geometry/premises/houses-apart.js` ([Parts](part.md)). Which room of which house a place of the world lies in, and what of one house stands in a room of another: the roof of a wing that was told too long, a porch, a wall. Houses that lean on one another are told apart from it, for what only touches a wall is no fault. A world asks it of all its houses in its tests, and of whatever it plants or sets up. Worker-safe.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { roomsOfHouses, strangersInRooms } from 'roamwright/geometry/premises/houses-apart.js';
+
+const hut = (name, x, roof) => readBuilding({ name, at: [x, 0], outline: [[0, 0], [0, 8], [8, 8], [8, 0]], roof, storeys: [{ height: 3, rooms: { name: 'room', doors: [{ at: [2, 0] }] } }] }),
+  rooms = roomsOfHouses([hut('west', 0), hut('east', 8)]);
+console.log(rooms.at(4, 4, 1).house, rooms.at(12, 4, 1).house, rooms.at(4, 20, 1)); // west east null
+console.log(strangersInRooms([hut('west', 0), hut('east', 8)]).length); // 0
+```
+
+**Gives back:** `at`: the room which a place `[x, z]` of the world lies in with any height from `low` to `high`, by default that one height, at least `spare` metres (0) within its walls, over its floor and under its ceiling.
+
+## Two houses wall to wall, with no eave of the one in the rooms of the other
+
+`withNeighbours` of `geometry/premises/houses-beside.js` ([Parts](part.md)). Houses that stand wall to wall, each told of the others: where a neighbour goes up higher, a roof, its eaves, its gutter and the crown of a wall end at the neighbour's wall and do not come out in its rooms. A world hands all its plans over once; whoever reads one of them then knows what stands beside it. A gabled roof stands free: it is not cut. Worker-safe.
+
+```js
+import { withNeighbours } from 'roamwright/geometry/premises/houses-beside.js';
+
+const low = { name: 'low', at: [0, 0], outline: [[0, 0], [0, 8], [8, 8], [8, 0]], roof: { kind: 'pitched' }, storeys: [{ height: 3, rooms: { name: 'room' } }] },
+  high = { ...low, name: 'high', at: [8, 0], storeys: [{ height: 6, rooms: { name: 'hall' } }] };
+const [first, second] = withNeighbours([low, high]);
+console.log(first.beside[0].top, second.beside[0].top); // 6 3: metres over the ground floor of each
+```
+
+**Gives back:** The same, each that has others by it with `beside`, a list of `Neighbour`. **Shown by:** [bilkent/creepers.js](../../examples/bilkent/creepers.js).
 
 ## Where the lamps of a room hang, or where its ceiling is free for a thing of my own
 

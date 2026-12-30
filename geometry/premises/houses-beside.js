@@ -1,6 +1,6 @@
 /**
  * Houses that stand wall to wall, each told of the others: where a neighbour goes up higher, a roof, its eaves, its gutter and the crown of a wall end at the neighbour's wall and do not come out
- * in its rooms. A world hands all its plans over once; whoever reads one of them then knows what stands beside it. Worker-safe.
+ * in its rooms. A world hands all its plans over once; whoever reads one of them then knows what stands beside it. A gabled roof stands free: it is not cut. Worker-safe.
  *
  * ```js
  * const low = { name: 'low', at: [0, 0], outline: [[0, 0], [0, 8], [8, 8], [8, 0]], roof: { kind: 'pitched' }, storeys: [{ height: 3, rooms: { name: 'room' } }] },
@@ -85,7 +85,7 @@ export const higherThan = (beside = [], level) =>
  * @param {{ from: number[], to: number[], length: number }} front Outside to its right.
  * @param {{ from: number, to: number }[]} stretches Of it, metres along it.
  * @param {number[][][]} outlines Of the neighbours.
- * @returns {{ from: number, to: number }[]}
+ * @returns {{ from: number, to: number, stops?: boolean[] }[]} With `stops`, whether each of its ends is at a neighbour's wall.
  */
 export function clearOfOthers({ from, to, length }, stretches, outlines) {
   if (!outlines.length) return stretches;
@@ -104,6 +104,6 @@ export function clearOfOthers({ from, to, length }, stretches, outlines) {
       if (kept.at(-1)?.end === k) kept.at(-1).end = k + 1;
       else kept.push({ begin: k, end: k + 1 });
     }
-    return kept.map(({ begin, end }) => ({ from: at(begin), to: at(end) }));
+    return kept.map(({ begin, end }) => ({ from: at(begin), to: at(end), stops: [begin > 0, end < steps] }));
   });
 }
