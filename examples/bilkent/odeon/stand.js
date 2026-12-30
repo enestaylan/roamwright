@@ -21,11 +21,10 @@ import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
 import { SWALLOWS, flags } from './dressing.js';
 import { banks } from './ends.js';
-import { AT, FOYER, HOUSE, LEVELS } from './figures.js';
+import { AT, CHAIR, FOYER, HOUSE, LEVELS } from './figures.js';
 import { planted } from './forecourt.js';
 
-const UNDER_ROOF = [0.98, 0.8, 0.6], // what is left of the sky's light on the chairs under the skin, red, green, blue
-  BESIDE = 420, // metres from it within which whoever begins there waits for it
+const BESIDE = 420, // metres from it within which whoever begins there waits for it
   // metres from which its hung cloths are drawn, its chairs, those with their holes and tubes, and its water; on Ultra from however far
   NEAR = { cloth: 380, chairs: 420, whole: 14, water: 260, swallows: 170 },
   HUNTS = 9, // metres a second
@@ -59,7 +58,7 @@ function released(geometry) {
 
 // The chairs, each whole or in few faces by how near one is.
 function standChairs(seats, { near, far }, group, frameMaterial) {
-  const shell = createPiercedSheet({ color: 0xdad4c4, sky: UNDER_ROOF }),
+  const shell = createPiercedSheet({ color: CHAIR.colour, sky: CHAIR.sky }),
     models = {
       whole: [
         { geometry: sheetGeometry(near.shell), material: shell },
