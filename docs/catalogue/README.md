@@ -1580,6 +1580,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [springs under a body, a step or a brake, for a coach or a wagon of my own](geometry-vehicles.md#springs-under-a-body-a-step-or-a-brake-for-a-coach-or-a-wagon-of-my-own): `springs`
 - [squared stone: a block, a slab, or the feet of a stone bench](geometry-props-a-f.md#squared-stone-a-block-a-slab-or-the-feet-of-a-stone-bench): `dressed`
 - [stacked blocks, a ruined tower's broken head, corner stones, a heap of rubble, riprap before a breakwater](geometry-towns-a-f.md#stacked-blocks-a-ruined-towers-broken-head-corner-stones-a-heap-of-rubble-riprap-before-a-breakwater): `brokenCrown`
+- [stacks of books or files, an end panel, sloped shelves for journals, a cart for returns](geometry-props-s-z.md#stacks-of-books-or-files-an-end-panel-sloped-shelves-for-journals-a-cart-for-returns): `bookRun`
 - [steam from a manhole, a pipe, a food cart](rendering-effects.md#steam-from-a-manhole-a-pipe-a-food-cart): `createSteam`
 - [steps in the open: before a door, up a park or a lane, with landings, side walls and rails](geometry-ground.md#steps-in-the-open-before-a-door-up-a-park-or-a-lane-with-landings-side-walls-and-rails): `layFlight`
 - [steps, paths and trees' beds that end at the kerb of a road and never lie on it](geometry-ground.md#steps-paths-and-trees-beds-that-end-at-the-kerb-of-a-road-and-never-lie-on-it): `stopsAtKerbs`
@@ -2343,6 +2344,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [people of a town who keep to the pavement and wait at the kerb](motion-towns.md#people-of-a-town-who-keep-to-the-pavement-and-wait-at-the-kerb): `createStreetWalkers`
 - [people on foot in lanes without cars, over a square, before a sight, over the crossings of a real map](motion-towns.md#people-on-foot-in-lanes-without-cars-over-a-square-before-a-sight-over-the-crossings-of-a-real-map): `createOpenWalkers`
 - [people on the bicycles of a street](motion-towns.md#people-on-the-bicycles-of-a-street): `createStreetRiders`
+- [people sitting together at tables or standing in groups by a display](motion-towns.md#people-sitting-together-at-tables-or-standing-in-groups-by-a-display): `atChairs`
 - [people to walk along the pavements of a real map and to cross where it says so](geometry-towns-a-f.md#people-to-walk-along-the-pavements-of-a-real-map-and-to-cross-where-it-says-so): `footWays`
 - [people walking up and down a street, thick along its market, and buyers standing at the stalls](motion-crowds.md#people-walking-up-and-down-a-street-thick-along-its-market-and-buyers-standing-at-the-stalls): `streetCrowd`
 - [people who keep to the footway when carts go down the street](motion-towns.md#people-who-keep-to-the-footway-when-carts-go-down-the-street): `cartway`
@@ -2843,7 +2845,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/plants](geometry-plants.md): 58 components, 11 other modules
 - [geometry/premises](geometry-premises.md): 65 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 84 components, 4 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 88 components, 50 other modules
+- [geometry/props, s-z](geometry-props-s-z.md): 89 components, 51 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 67 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 38 components, 10 other modules
@@ -2874,7 +2876,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 42 components, 6 other modules
+- [motion/towns](motion-towns.md): 43 components, 6 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 11 components, 1 other module

@@ -205,7 +205,7 @@ export function askedOfWays(plans) {
     ...{ rounds, doors },
     asked: {
       own: rounds.flatMap(round => round.flights),
-      level: rounds.flatMap(({ grades }) => grades.map(({ points }) => points)),
+      level: rounds.flatMap(({ grades }) => grades),
       // (the Odeon's doors open on its own forecourt, and none needs a path)
       feet: doors.flatMap((each, i) =>
         each

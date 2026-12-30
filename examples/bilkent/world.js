@@ -167,9 +167,7 @@ function build(world) {
   });
   group.add(statue.group);
   addHouses(spaces, [...solids, ...quarter.solids, ...fenced.solids, ...statue.solids, ...standing.solids], { room: 0.2 });
-  // the library is not walked into yet, but it is lit till late
-  const lit = [...plans, ...closedPlans(Object.keys(BUILDINGS)).filter(({ name }) => name.startsWith('Kütüphane'))],
-    fronts = lit.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
+  const fronts = plans.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
     // and the lamps on its walls and in its courts
     hung = plans.flatMap(plan => glowsOutside(plan)).filter(({ height }) => height !== undefined);
   // the campus lies on a hill: its lamps and its doors light the ground where it is

@@ -1254,6 +1254,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createStreetRiders` of `motion/towns/street-riders.js`: [its smallest example](motion-towns.md#people-on-the-bicycles-of-a-street).
 
+## People sitting together at tables or standing in groups by a display
+
+`atChairs` of `motion/towns/chair-parties.js`: [its smallest example](motion-towns.md#people-sitting-together-at-tables-or-standing-in-groups-by-a-display).
+
 ## People to walk along the pavements of a real map and to cross where it says so
 
 `footWays` of `geometry/towns/foot-ways.js`: [its smallest example](geometry-towns-a-f.md#people-to-walk-along-the-pavements-of-a-real-map-and-to-cross-where-it-says-so).

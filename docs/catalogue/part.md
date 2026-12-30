@@ -4226,6 +4226,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `brokenCrown` of `geometry/towns/block-parts.js`: [its smallest example](geometry-towns-a-f.md#stacked-blocks-a-ruined-towers-broken-head-corner-stones-a-heap-of-rubble-riprap-before-a-breakwater).
 
+## Stacks of books or files, an end panel, sloped shelves for journals, a cart for returns
+
+`bookRun` of `geometry/props/stack-parts.js`: [its smallest example](geometry-props-s-z.md#stacks-of-books-or-files-an-end-panel-sloped-shelves-for-journals-a-cart-for-returns).
+
 ## Steam from a manhole, a pipe, a food cart
 
 `createSteam` of `rendering/effects/steam.js`: [its smallest example](rendering-effects.md#steam-from-a-manhole-a-pipe-a-food-cart).
