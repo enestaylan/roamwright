@@ -407,13 +407,12 @@ export const LOT_KINDS = ['maple', 'ash', 'lime', 'maple', 'plane'];
 
 const MARIGOLDS = [0xf0bd17, 0xf4cc2c, 0xeeb410, 0xd9701a],
   BEDDING = [0xb3202a, 0xe8e4dc, 0x7a3f96, 0xc2303a];
-/** The flowers round the bowl of the science fountain, the same every summer: marigolds on its highest row, by the `ends` of each bed as `BOWL` tells its own; red, white and violet ones along the forecourt `y` metres up, with a way through. */
+/** The flowers in the wall round the bowl of the science fountain, the same every summer, by the `ends` of each bed as `BOWL` tells its own: marigolds, red, white and violet ones between, and dark red leaves north of the way in. */
 export const BOWL_FLOWERS = [
-  { ends: [0.14, 0.31], blossoms: MARIGOLDS },
-  { ends: [0.33, 0.47], blossoms: MARIGOLDS },
-  { ends: [1.05, 1.165], blossoms: MARIGOLDS },
-  { line: '-43.9,146.1 -47.6,142 -48.1,142.5 -44.4,146.6', y: 4.9, blossoms: BEDDING },
-  { line: '-49.5,139.9 -52.6,136.5 -53.1,137 -50,140.4', y: 4.9, blossoms: BEDDING },
+  { ends: [0.15, 0.46], blossoms: MARIGOLDS },
+  { ends: [0.465, 0.84], blossoms: BEDDING },
+  { ends: [0.845, 1.01], blossoms: MARIGOLDS },
+  { ends: [1.09, 1.165], blossoms: [0x7a2436, 0x8c2f42, 0x6a1f30] },
 ];
 
 /** Along the walks: a tree on one side or the other, and now and then a shrub. */

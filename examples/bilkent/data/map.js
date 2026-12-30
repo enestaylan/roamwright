@@ -5,6 +5,7 @@
  * Map data © OpenStreetMap contributors, https://www.openstreetmap.org/copyright, under the Open Database License (ODbL 1.0), which holds
  * for this file. Taken in December 2026. Changed: fewer points; the widths of ways and how many steps a flight has, where the map does not
  * tell them, by the gaps between the beds and by the length of the flight;
+ * the walk before SA bent by up to 2 m to go through its curved screen;
  * the road between 44. and 46. Lojman bent by up to 5 m and the bends by 2. and 16. Lojman eased by up to 1.4 m for the pavements.
  * @module
  */
@@ -676,7 +677,7 @@ export const PATHS = [
   { width: 2.4, line: '-6.8,201.3 -25.8,200.4' },
   {
     width: 2.4,
-    line: '-24.1,160.8 -40,160.7 -46.7,159 -51.8,156.2 -55.3,153.4 -56.4,152.2 -58.3,149.8 -60.8,145.6 -62.7,140 -63.2,134.3 -62.7,130 -62.6,129 -61,124.2 -58,119 -54,114.8 -50.1,112.1 -45.7,110 -39.8,108.7 -28,108.9',
+    line: '-24.1,160.8 -40,160.7 -46.7,159 -51.8,156.2 -55.3,153.4 -56.4,152.2 -58.3,149.8 -60.8,145.6 -62.7,140 -63.2,134.3 -62.5,132.3 -62.4,130.5 -63.6,129.1 -65.2,127.7 -64.9,125.4 -62.8,122.6 -59,118.9 -54,114.8 -50.1,112.1 -45.7,110 -39.8,108.7 -28,108.9',
   },
   {
     width: 2.4,
@@ -727,7 +728,7 @@ export const PATHS = [
   { width: 2.4, line: '58.5,16.5 59.3,-19.1' },
   { width: 2.4, line: '-93.2,180 -98.2,183.7' },
   { width: 2.4, line: '-60.4,189.5 -25.4,191' },
-  { width: 2.4, line: '-62.7,130 -78.5,125.4 -90.1,124.9 -93.2,180 -86.3,188.2 -66.1,189.3' },
+  { width: 2.4, line: '-65.2,127.7 -78.5,125.4 -90.1,124.9 -93.2,180 -86.3,188.2 -66.1,189.3' },
   { width: 2.4, line: '-47,88.2 -53.5,91.1 -61,95.7 -67.6,101.3 -72.9,106.8 -76.1,112.4 -78,118.4 -78.5,125.4' },
   {
     width: 2.4,

@@ -24,7 +24,9 @@ export const PANELS = { ...FANS, seed: 5, turn: 0.048 };
 
 // The bowl of the science fountain: rows of stone to sit on round its west and south, each a step up from the last.
 /** The bowl of the science fountain: its middle, where its first row begins, how deep and high each is, how many, and its ends in half turns from the east on over the south. */
-export const BOWL = { x: -38, z: 135, first: 8.6, deep: 0.82, high: 0.17, rows: 9, from: 0.12, to: 1.18 }; // the ends in half turns from the south-east on to the north-west
+export const BOWL = { x: -38, z: 135, first: 6.7, deep: 1.03, high: 0.17, rows: 9, from: 0.12, to: 1.18 }; // the ends in half turns from the south-east on to the north-west
+/** The low wall with flowers in it round the bowl's highest row: `inner` metres from the middle, `deep` and `high`; its `ends` in half turns, and the `way` left between them. */
+export const BOWL_WALL = { inner: 15.94, deep: 1, high: 0.45, way: [1.02, 1.08], ends: [[0.14, 1.02], [1.08, 1.175]] }; // prettier-ignore
 const BENDS = 72; // pieces its curve is cut into: some 0.6 m, which no eye finds corners in
 function bowl() {
   const { x, z, first, deep, high, rows, from, to } = BOWL,
@@ -102,7 +104,7 @@ export function squareBasins() {
     },
     { points: readMapLine(WATERS.channel), y: level('walk').y, rise: 0.1, depth: 0.25, rim: { ...GREY, width: 0.25 } },
     {
-      ...{ points: roundOutline(x, z, 6.1), y: level('science').y, rise: 0.4, depth: 0.55, rim: GREY },
+      ...{ points: roundOutline(x, z, 6.1), y: level('science').y, rise: 0.03, depth: 0.55, rim: GREY },
       floor: BASIN_FLOOR,
       jets: [...ring(6, 2.3, 1.9), { x, z, high: 3.2, thick: 0.08, drops: 700 }],
     },
