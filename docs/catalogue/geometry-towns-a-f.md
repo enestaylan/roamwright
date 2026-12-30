@@ -1149,6 +1149,21 @@ rows[0]; // { thing, x, z, yaw, words, wide, deep }: its back to the wall
 
 **Gives back:** `thing`, `x`, `z`, `yaw`, `words`, `wide`, `deep`. **Shown by:** [istanbul-1580/plots.js](../../examples/istanbul-1580/plots.js), [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
+## Bicycles, stands, carts and cabinets that stand on a slope without a foot in the air
+
+`feetOnGround` of `geometry/towns/feet-on-ground.js` ([Parts](part.md)). Things of a street on ground that slopes: a row of bicycles, a stand, a cart keep each foot on the ground under it, and what has a floor or a door of its own (a cabinet, a machine) stands level with its plinth drawn down to the ground on the low side. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { feetOnGround } from 'roamwright/geometry/towns/feet-on-ground.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces(),
+  row = { kind: 'bicycles', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, count: 4, parked: 1 };
+buildFitting(faces, row);
+feetOnGround(faces, 0, row, { heightAt: x => x * 0.06 }); // each wheel is on the slope now
+```
+
 ## Bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street
 
 `layGoods` of `geometry/towns/cart-goods.js` ([Parts](part.md)). What a cart or a stand of today has to sell, as faces for a town's material: rings of bread, rolls, cobs, a heap of nuts with paper cones in it, fruit in a pyramid, cans, bottles, flowers in buckets. `layGoods` fills a shelf of any size with one of them. Worker-safe.
