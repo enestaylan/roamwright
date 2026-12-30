@@ -6,11 +6,10 @@
  * @module
  */
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
+import { aprons, street, shopDoors, porch, signs } from '../meteksan-front.js';
 import { GOODS as G, TICKETS as tickets } from '../data/groceries.js';
 
-const PALE = 0xd8dadb,
-  SHEET = 0x464952,
-  YELLOW = 0xf6c721,
+const SHEET = 0x464952,
   DARK = 0x2b2d30,
   EAST = Math.PI / 2, // looks east, to the street
   WEST = -EAST,
@@ -106,7 +105,7 @@ const STORE = [
 export default {
   name: 'Meteksan Market',
   at: [194.9, -383.5],
-  y: -31.2,
+  y: -32.14,
   turn: 0.1248,
   outline: [
     [-15.6, -16.7],
@@ -162,10 +161,7 @@ export default {
           },
           {
             ...{ name: 'hall', serves: 'shop', things: HALL, lamps: { every: 2.6, power: 1.1, colour: 0xfff6e6 } },
-            doors: [
-              { at: [0, -0.9], wide: 1.7, high: 2.3, leaves: 2, kind: 'sliding', glazed: { wide: 3.1, high: 2.85, across: 3, up: [2.3, 0.55], frame: DARK }, name: 'main' }, // prettier-ignore
-              { at: [0, 7], wide: 1.7, high: 2.3, leaves: 2, kind: 'sliding', glazed: { wide: 3.1, high: 2.85, across: 3, up: [2.3, 0.55], frame: DARK }, name: 'out' }, // prettier-ignore
-            ],
+            doors: shopDoors,
           },
           {
             cut: 'x',
@@ -183,7 +179,7 @@ export default {
                 ...{ name: 'cafe', use: 'cafe', towards: '-x', floor: { surface: 'wood', colour: 0x8a6a4a, wear: 0.4 } },
                 wall: { surface: 'paint', colour: 0xe4d6bd, wear: 0.15, dado: { high: 1.1, surface: 'wood', colour: 0x6d4c33 } },
                 lamps: { every: 3, power: 0.6, colour: 0xffe2b8 },
-                doors: [{ at: [0, 21.6], wide: 1.6, high: 2.3, leaves: 2, glazed: { wide: 6.6, high: 2.85, across: 5, up: [2.3, 0.55], frame: DARK } }], // prettier-ignore
+                doors: [{ at: [0, 21.6], wide: 1.6, high: 2.3, leaves: 2, look: { color: DARK }, glazed: { wide: 6.4, high: 2.85, across: 8, up: [2.3, 0.55], frame: DARK } }], // prettier-ignore
               },
             ],
           },
@@ -197,17 +193,7 @@ export default {
     windows: null,
     bands: { low: 3.15, high: 4.35, out: 0.08, storeys: [0], surface: 'metal', colour: SHEET, wear: 0.4 },
   },
-  fronts: [
-    {
-      near: [0.2, 4],
-      wall: { surface: 'panel', colour: PALE, wear: 0.35 },
-      windows: { band: true, every: 1.62, sill: 0.15, head: 2.85, sunk: 0.14, panes: [1, 2], bar: 0.06, frame: DARK, room: 'hall' },
-      bands: [
-        { low: 3.05, high: 4.42, out: 0.2, storeys: [0], surface: 'metal', colour: SHEET, wear: 0.35 },
-        { low: 4.42, high: 4.54, out: 0.26, storeys: [0], surface: 'metal', colour: 0x3f484f, wear: 0.3 },
-      ],
-    },
-  ],
+  fronts: [street],
   roof: { kind: 'pitched', slope: 0.17, eave: 0.32, surface: 'metal', colour: 0xd9cfa0, wear: 0.4, parts: [[[-15.6, -16.7], [-15.6, 27.35], [0, 27.35], [0, -16.7]]] }, // prettier-ignore
 };
 
@@ -226,18 +212,10 @@ const cafeTable = (at, turn, chairs, drinks) =>
 
 /** What stands before its doors. */
 export const around = {
-  gables: [{ from: [4.15, 8.75], to: [4.15, -2.65], deep: 4.08, under: 2.97, rise: 0.75, heel: 0.98, beam: 0.28, eave: 0, bars: 0, slats: 3, frames: 2, postColour: PALE, base: 0, colour: YELLOW, wear: 0.14, roof: { surface: 'metal', colour: SHEET } }], // prettier-ignore
-  aprons: [
-    { outline: [[0, -3], [0, 9], [4.6, 9], [4.6, -3]], y: 0, surface: 'flags', colour: 0x9a9892, wear: 0.5 }, // prettier-ignore
-    // the café's terrace
-    { outline: [[0, 16.4], [0, 27.3], [4.4, 27.3], [4.4, 16.4]], y: 0, surface: 'flags', colour: 0xd1c3af, wear: 0.5 }, // prettier-ignore
-  ],
-  ways: [
-    { line: [[2.5, -16], [2.5, -3]], width: 4.9, surface: 'flags', colour: 0x94928c, wear: 0.55 }, // prettier-ignore
-    { line: [[2.5, 9], [2.5, 16.4]], width: 4.9, surface: 'flags', colour: 0x94928c, wear: 0.55 }, // prettier-ignore
-  ],
+  gables: [porch],
+  aprons,
   things: [
-    ...cafeTable([2.77, 18.05], NORTH - 0.06, 2, []),
+    ...cafeTable([2.77, 18.68], NORTH - 0.06, 2, []),
     ...cafeTable([1.72, 24.85], NORTH + 0.04, 3, [{ thing: 'teaGlass', y: 0.74 }]),
     {
       thing: 'wayBoard',
@@ -253,28 +231,24 @@ export const around = {
       color: 0xd3b483,
       metal: 0x433932,
       ink: 0x312f2b,
-      places: [[3.88, 23.5, EAST + 0.35]],
+      places: [[2.91, 23.35, EAST + 0.35]],
     },
-    { thing: 'wallName', text: 'METEKSAN', high: 0.55, out: 0.05, of: 'glow', color: 0xf1f2ee, y: 3.23, places: [[4.17, 4.15, EAST]] },
-    { thing: 'wallName', text: 'market', high: 0.27, out: 0.05, of: 'glow', color: 0xf1f2ee, y: 3.23, places: [[4.17, 1.25, EAST]] },
+    ...signs,
     { thing: 'glassCanopy', wide: 2.6, deep: 1.1, high: 2.95, places: [[0.02, -0.9, EAST], [0.02, 7, EAST]] }, // prettier-ignore
-    { thing: 'wallName', text: 'GİRİŞ', high: 0.16, color: 0xf2f0e6, y: 2.62, places: [[0.03, -0.9, EAST]] },
-    { thing: 'wallName', text: 'ÇIKIŞ', high: 0.16, color: 0xf2f0e6, y: 2.62, places: [[0.03, 7, EAST]] },
-    { thing: 'wallName', text: 'KAFE', high: 0.4, of: 'glow', color: 0xf1f2ee, y: 3.5, places: [[0.22, 21.6, EAST]] },
     { thing: 'doormat', wide: 1.8, deep: 1.5, cloth: 0x9a1f22, places: [[1, -0.9, EAST], [1, 7, EAST], [0.7, 21.6, EAST]] }, // prettier-ignore
-    { thing: 'trolleyRow', count: 9, grip: 0x3c6a4a, places: [[0.62, 2.7, 0]] },
+    { thing: 'trolleyRow', count: 9, grip: 0x3c6a4a, places: [[0.54, -5.45, 0]] },
     { thing: 'displayShelves', wide: 1.1, high: 1.2, deep: 0.3, places: [[0.3, 4.9, EAST]], shelves: { shelves: 3, goods: [G.news] } },
     { thing: 'coolChest', wide: 1.3, parts: 2, places: [[0.72, 9.6, EAST]], goods: { goods: [G.ices] } },
-    { thing: 'bench', wide: 1.8, places: [[0.55, 12.2, EAST], [3.4, -1.9, NORTH]] }, // prettier-ignore
-    { thing: 'wasteBin', places: [[0.4, 13.6, EAST], [3.7, 8.2, EAST], [0.35, -2.5, EAST]] }, // prettier-ignore
-    { thing: 'noticeBoard', wide: 1.4, high: 1, y: 1, places: [[0.02, -13.8, EAST]] },
-    { thing: 'pottedPlant', high: 1.3, places: [[0.56, 17.24, 0], [3.63, 26.55, 0.8], [0.58, 26.67, 1.7]] }, // prettier-ignore
+    { thing: 'bench', wide: 1.8, places: [[0.55, 12.2, EAST], [0.5, 3.1, EAST]] }, // prettier-ignore
+    { thing: 'wasteBin', places: [[0.4, 13.6, EAST], [2.42, 8.45, EAST], [0.35, -2.5, EAST]] }, // prettier-ignore
+    { thing: 'noticeBoard', wide: 1.4, high: 1, y: 1, places: [[0.02, 17.22, EAST]] },
+    { thing: 'pottedPlant', high: 1.3, places: [[0.56, 16.55, 0], [2.62, 26.15, 0.8], [0.58, 26.17, 1.7]] }, // prettier-ignore
     { thing: 'palletPile', places: [[-4.2, -17.6, 0.05], [-3.6, -18.6, -0.1]], y: 0, goods: { goods: { form: 'carton', wide: 0.3, high: 0.22, deep: 0.26, labels: ['su', 'cay'], layers: 3, run: 9 } } }, // prettier-ignore
   ],
   parasols: [
     {
       places: [
-        [3.78, 17.96],
+        [2.85, 17.0],
         [2.76, 24.85],
       ],
       sides: 4,
@@ -320,7 +294,7 @@ export const known = [
 ];
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
-  'floor at -31.2 m',
+  'floor at -32.14 m',
   'where everything stands within',
   'the size of the café and what is behind it',
   'terrace furniture after Marmara, position of the parking sign',
