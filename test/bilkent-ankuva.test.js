@@ -84,7 +84,7 @@ test('each automatic doorway has a clear route from beyond the restaurant terrac
 });
 
 test('the two escalators reach the bridge under the skylight, with a way between them below', () => {
-  const { building, actor } = visit(plan, around),
+  const { building, actor, field } = visit(plan, around),
     well = building.rooms.find(room => room.name === 'well'),
     { lantern } = well;
   assert.equal(well.under.name, 'hall');
@@ -103,6 +103,16 @@ test('the two escalators reach the bridge under the skylight, with a way between
     assert.ok(Math.abs(actor.player.y - EYE - LOWER) < 0.1, `off the bridge at ${actor.player.y}`);
     assert.ok(goTo(actor, foot, { seconds: 12 }), `down from ${bridge} to ${foot}`);
     assert.ok(Math.abs(actor.player.y - EYE) < 0.1);
+  }
+  const sign = well.under.told.things.find(row => row.thing === 'wallName' && row.text === 'ANKUVA');
+  const [[x, z]] = well.under.told.things.find(row => row.thing === 'piercedWall' && row.top === 'round').places;
+  assert.ok(x > escalators[0].flights[0].from[0] && x < escalators[0].flights[0].to[0]);
+  assert.equal(z, (escalators[0].flights[0].from[1] + escalators[1].flights[0].from[1]) / 2);
+  assert.ok(field.clear(x, z, 0, 0.4));
+  assert.ok(!field.clear(x, z, sign.y, 0.2));
+  for (const side of [-1, 1]) {
+    assert.ok(!field.clear(x, z + side * 0.97, 0, 0.1));
+    assert.ok(field.clear(x, z + side * 1.54, 0, 0.28));
   }
   actor.place(87, 35, 0);
   actor.player.y = EYE;

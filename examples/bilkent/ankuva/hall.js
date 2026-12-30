@@ -25,6 +25,63 @@ export const escalators = [32.25, 37.75].map(z => ({
   moving: { lanes: 1, step: 0x424344, stripe: 0x777775, color: 0xaba9a3, glass: 0xcdcccc, hand: 0x202023 },
 }));
 
+// Inside/42. The pale panel sits inside a dark hoop. The two narrow feet
+// flank a clear way through, centred between the moving flights.
+const iron = 0x242426,
+  centre = BRIDGE - 4.5,
+  face = distance => [[centre - distance, 35, -Math.PI / 2]],
+  rim = 0.08,
+  plate = 0.022,
+  arch = [
+    {
+      thing: 'piercedWall',
+      top: 'round',
+      across: 1,
+      wide: 2.06,
+      high: 3.41,
+      thick: rim * 2,
+      tiers: [{ foot: 0, high: 2.28, wide: 1.82, head: 'flat' }],
+      of: 'iron',
+      color: iron,
+      places: face(0),
+    },
+    {
+      thing: 'piercedWall',
+      top: 'round',
+      across: 1,
+      wide: 1.87,
+      high: 0.99,
+      thick: plate,
+      tiers: [],
+      bars: false,
+      color: 0xdbd4c5,
+      y: 2.32,
+      places: face(rim + plate / 2),
+    },
+    {
+      thing: 'wallRelief',
+      wide: 0.45,
+      blocks: 0,
+      rays: 0,
+      of: 'iron',
+      color: 0x8c775e,
+      ground: 0xb3a080,
+      y: 2.79,
+      places: face(rim + plate),
+    },
+    {
+      thing: 'wallName',
+      text: 'ANKUVA',
+      high: 0.232,
+      stroke: 0.21,
+      fit: 1.35,
+      out: 0.025,
+      color: iron,
+      y: 2.44,
+      places: face(rim + plate),
+    },
+  ];
+
 const lantern = {
   at: [65, 35],
   foot: 5.96,
@@ -141,7 +198,14 @@ export function groundRooms() {
     at: [28, 42],
     parts: [
       north,
-      { name: 'hall', things, floor: street, columns: columns(1.84), ceiling: { ...PAINT, high: 3.65 }, lamps: spots },
+      {
+        name: 'hall',
+        things: [...things, ...arch],
+        floor: street,
+        columns: columns(1.84),
+        ceiling: { ...PAINT, high: 3.65 },
+        lamps: spots,
+      },
       {
         cut: 'x',
         at: [WEST - 5, WEST + 5, EAST - 5, EAST + 5],
