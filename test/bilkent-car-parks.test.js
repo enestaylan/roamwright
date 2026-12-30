@@ -1,10 +1,10 @@
 // Every car park of the campus has bays and cars in them, a quarter to a half: none is empty, none is full.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { plans } from '../examples/bilkent/buildings.js';
+import { laidPlans } from '../examples/bilkent/buildings.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
-import { LOWER_PARK, PARKING, RIDGE_ROWS } from '../examples/bilkent/data/map.js';
+import { LOWER_PARK, PARKING, RIDGE_ROWS, WORKS_PARK } from '../examples/bilkent/data/map.js';
 import { furniture } from '../examples/bilkent/furnished.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { BAYS, FREE_BAYS, onRoads, PARKED_SHARE } from '../examples/bilkent/roads.js';
@@ -63,7 +63,7 @@ test('the return lane on 1598 faces a raised island with two masts and clear tur
   const bays = FREE_BAYS.filter(({ lot }) => PARKING[lot] === LOWER_PARK),
     lot = readMapLine(LOWER_PARK),
     island = onRoads([]).find(area => area.surface === 'flags' && area.points?.every(point => insidePolygon(lot, ...point))),
-    { surfaceAt } = layCountry(campusGround(plans)),
+    { surfaceAt } = layCountry(campusGround(laidPlans)),
     masts = furniture({ standing: [], crossings: [], isFree: () => true, surfaceAt }).filter(
       ({ kind, arms, x, z }) => kind === 'roadLamp' && arms === 2 && insidePolygon(lot, x, z),
     );
@@ -83,5 +83,46 @@ test('the return lane on 1598 faces a raised island with two masts and clear tur
   assert.ok(cars.length >= bays.length / 4 && cars.length <= bays.length / 2);
   for (const { points } of solidsOfCars(cars)) {
     for (const point of points) assert.ok(roadSheet().isOnRoad(...point) && !insidePolygon(island.points, ...point));
+  }
+});
+
+test('the works car park has painted, occupied rows around the earth yard and a clear gate', () => {
+  const { heightAt, surfaceAt } = layCountry(campusGround(laidPlans)),
+    bays = FREE_BAYS.filter(({ lot }) => PARKING[lot] === WORKS_PARK),
+    cars = carsInBays(FREE_BAYS, { heightAt, seed: 5, taken: PARKED_SHARE }).filter(car =>
+      bays.some(({ x, z }) => Math.hypot(car.x - x, car.z - z) < 0.6),
+    ),
+    stripes = onRoads([]).filter(({ surface, width, line }) => surface === 'marking' && width === 0.12 && line);
+  // Counting the whole lot hid an empty western apron behind the long row on 7. Cadde.
+  for (const [x0, z0, x1, z1] of [
+    [-283, 119, -243, 127],
+    [-239, 145, -228, 185],
+    [-275, 258, -226, 277],
+  ]) {
+    const within = ({ x, z }) => x > x0 && x < x1 && z > z0 && z < z1;
+    assert.ok(cars.some(within), `no cars by ${x0},${z0}`);
+    assert.ok(stripes.filter(({ line }) => line.some(([x, z]) => within({ x, z }))).length >= 5, `no row by ${x0},${z0}`);
+  }
+  assert.equal(surfaceAt(-260, 165), 'soil');
+  for (const { x, z } of bays) assert.ok(Math.abs(z - 254) > 5, `blocked gate at ${x},${z}`);
+  for (const { points } of solidsOfCars(cars))
+    for (const [x, z] of points) assert.ok(roadSheet().isOnRoad(x, z), `car off asphalt at ${x},${z}`);
+});
+
+test('no car park has room for a whole double row left unmarked in its middle', () => {
+  // A 16 m radius fits two ranks of five-metre bays on either side of a six-metre aisle, with room to turn.
+  const room = 16;
+  for (const [lot, points] of PARKING.map(readMapLine).entries()) {
+    const xs = points.map(([x]) => x),
+      zs = points.map(([, z]) => z),
+      rim = [...points, points[0]];
+    for (let x = Math.min(...xs) + room; x < Math.max(...xs) - room; x += 4)
+      for (let z = Math.min(...zs) + room; z < Math.max(...zs) - room; z += 4) {
+        if (!insidePolygon(points, x, z) || lineDistance(rim, x, z) < room) continue;
+        assert.ok(
+          BAYS.some(bay => Math.hypot(bay.x - x, bay.z - z) < room),
+          `empty car park ${lot} at ${x},${z}`,
+        );
+      }
   }
 });
