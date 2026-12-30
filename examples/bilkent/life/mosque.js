@@ -39,9 +39,10 @@ export const IN_MOSQUE = [
   { room: 'hall', looks: MEN, does: QUIET, many: 2, seats: ['chair'], minutes: [10, 30], hours: BETWEEN },
   { room: 'ablutions', looks: MEN, does: { listen: 1 }, many: 3, minutes: [2, 4], hours: WASHED },
   { room: 'entry', looks: MEN, does: { chat: 2, listen: 1 }, many: 3, minutes: [1, 4], hours: WASHED },
+  // the stair's opening takes the gallery's west corner
   {
     ...{ storey: 1, room: 'gallery', looks: SCARVED, many: 16, minutes: [15, 35], hours: FEW_BETWEEN },
-    stays: inRows({ x: 0, z: -10 * ROWS, wide: 20, rows: 3, deep: ROWS, fills: 0.6, rest: 'heels', at: { read: 1, listen: 3 }, rite: PRAYING, seed: 5 }),
+    stays: inRows({ x: 1.4, z: -10 * ROWS, wide: 17.2, rows: 3, deep: ROWS, fills: 0.6, rest: 'heels', at: { read: 1, listen: 3 }, rite: PRAYING, seed: 5 }),
   },
   { storey: 1, room: "women's room", looks: SCARVED, does: { read: 2, chat: 2 }, many: 3, minutes: [5, 20], hours: BETWEEN },
   // the church in the east room, the synagogue in the west one
