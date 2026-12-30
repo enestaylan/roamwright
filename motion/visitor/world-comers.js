@@ -25,7 +25,6 @@ const READY = 1.15, // times its reach within which a thing is made, round the e
   LET_GO = 1.6, // times its reach at which it is let go,
   KEPT = 120, //   and at least so many metres past it: whoever turns about at an edge finds it still
   ORDERED = 4, // in the making at once, the most urgent first: whoever turns back does not wait for those they left,
-  AWAITED = 16, //   and where somebody waits to be set down
   SPARE = 3, // milliseconds of a frame for what has come,
   SPARE_AWAITED = 7, //   and while somebody waits for it
   HELD = 5; // seconds a place somebody is set down at is kept ready for them
@@ -57,13 +56,15 @@ export function comersOf(group) {
  * @property {(made: unknown, isShown: boolean) => { show: (isShown: boolean) => void, letGo: () => void } | null} stand Stands it in the world; null while there is no room for it, and it is asked again.
  */
 /**
+ * @param {object} [o]
+ * @param {<T>(ask: () => T) => T} [o.hurry] Has what is asked for within it done before all else, for whoever waits to be set down: the `hurry` of the pool that makes it.
  * @returns {{ add: (rows: WorldComer[]) => { near: () => { x: number, y: number, z: number, radius: number, stands: boolean }[], drop: () => void },
  *   follow: (seconds: number, eye: { x: number, y: number, z: number }) => void, near: () => object[], makeSome: (until?: number) => boolean,
  *   readyBefore: (at: { x: number, y?: number, z: number }) => Promise<void> | null }} `add` takes more of them, and gives those of them that are within their reach and how to be rid of all; `near` gives those of everybody: whoever
  *   does not stand (`stands`) is late;
  *   `follow` looks what is due and makes some of it; `makeSome` works until the clock says so, true once nothing near is lacking; `readyBefore` has all made round a place, null where it is.
  */
-export function createWorldComers() {
+export function createWorldComers({ hurry = ask => ask() } = {}) {
   const foresight = createForesight(),
     all = new Set();
   let lacking = [],
@@ -80,8 +81,8 @@ export function createWorldComers() {
     thing.standing?.letGo();
     Object.assign(thing, { standing: null, made: null, hasCome: false });
   }
-  function order(thing) {
-    const made = thing.make();
+  function order(thing, isAwaited) {
+    const made = isAwaited ? hurry(() => thing.make()) : thing.make();
     if (typeof made?.then !== 'function') {
       Object.assign(thing, { made, hasCome: true });
       return;
@@ -99,25 +100,30 @@ export function createWorldComers() {
       });
   }
   // Orders it, or stands what has come; whether it stands now.
-  function bringOn(thing, most = ORDERED) {
-    if (!thing.hasCome && !thing.isOrdered && ordered < most) order(thing);
+  function bringOn(thing, isAwaited = false) {
+    if (!thing.hasCome && !thing.isOrdered && (isAwaited || ordered < ORDERED)) order(thing, isAwaited);
     if (!thing.hasCome) return false;
     thing.standing = thing.stand(thing.made, thing.away < thing.reach());
     if (thing.standing) thing.made = null;
     return !!thing.standing;
   }
   async function bringTo(place) {
+    let last = performance.now(),
+      spare = SPARE_AWAITED;
     while (goal === place) {
       const due = [...all]
         .filter(thing => !thing.standing && isSeenFromGoal(thing))
         .sort((a, b) => awayFrom(a, place) - awayFrom(b, place));
       if (!due.length) return;
-      const until = performance.now() + SPARE_AWAITED;
+      const until = performance.now() + spare;
       for (const thing of due) {
-        bringOn(thing, AWAITED);
+        bringOn(thing, true);
         if (performance.now() > until) break;
       }
       await nextFrameOrTurn();
+      const now = performance.now();
+      spare = Math.max(SPARE_AWAITED, (now - last) / 4); // (a slow device has fewer frames to do it in)
+      last = now;
     }
   }
   function lookAt(thing, eye, soon) {

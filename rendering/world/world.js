@@ -232,8 +232,14 @@ export async function createWorld(options = {}) {
   world.took = progress.took;
   const levels = createWorldLevels(),
     isWhole = !!openedByHand(id, { storage: host }); // the page was opened on a level that holds nothing back
+  const inHurry = ask => (world.workers?.hurry ? world.workers.hurry(ask) : ask());
   // `nearby`: who walks near the lens, a `createNearWalkers` of each crowd system
-  Object.assign(world, { followLevel: levels.follow, crowdsAbout: levels.crowds, nearby: new Set(), comers: createWorldComers() });
+  Object.assign(world, {
+    followLevel: levels.follow,
+    crowdsAbout: levels.crowds,
+    nearby: new Set(),
+    comers: createWorldComers({ hurry: inHurry }),
+  });
   keepWith(worldGroup, world.comers);
   world.readyBefore = at => {
     const waits = [world.land?.laidBefore?.(at), world.comers.readyBefore(at)].filter(Boolean);

@@ -46,7 +46,8 @@ export function workersWhileMoving(cores = coresToUse()) {
 
 /**
  * Route weighted jobs to FIFO workers. Each worker receives { job, input } and
- * replies in order with { result } or { error }. Supply prestarted workers to
+ * replies with { result } or { error }, in order but for what is asked for in a `hurry`: that goes before all that waits, and
+ * each answer tells the `number` of its request. Supply prestarted workers to
  * adopt them immediately. Supply startWorkers for a fixed pool, or createWorker
  * for a pool that grows with concurrent work up to maxWorkers. A broadcast
  * initializes every worker, so later jobs see the state it set.
@@ -84,7 +85,9 @@ export function createPool({
     idleDelay = idleMs,
     wornAfter = wornMs,
     idle = 0,
-    held = 0;
+    held = 0,
+    asked = 0, // jobs so far
+    isHurrying = false;
 
   const pooled = () => !broken;
   const poolSize = () => slots.length;
@@ -222,7 +225,8 @@ export function createPool({
       slot.isDown = false;
       const waiting = slot.tasks;
       slot.tasks = waiting.filter(({ input }) => input);
-      for (const { job, input } of slot.tasks) slot.worker.postMessage({ job, input: input.sent }, input.transfer);
+      for (const { job, input, number, isUrgent } of slot.tasks)
+        slot.worker.postMessage({ job, input: input.sent, number, isUrgent }, input.transfer);
       for (const task of waiting) if (!task.input) task.refuse(new Error('pool: a worker could not start'));
     }, STARTS_AGAIN[slot.tries++]);
     return true;
@@ -296,7 +300,8 @@ export function createPool({
     slot.holds.delete(name);
   }
   function finish(slot, answer) {
-    const task = slot.tasks.shift(),
+    const at = slot.tasks.findIndex(({ number }) => number === answer.number),
+      [task] = slot.tasks.splice(Math.max(0, at), 1), // (a worker that tells no number answers in order)
       now = performance.now();
     slot.answered = true;
     slot.worked += now - slot.since;
@@ -312,9 +317,12 @@ export function createPool({
     if (replyObservers) for (const observe of replyObservers) observe(answer);
   }
   function send(slot, job, input, transfer, cost = 1, needs = null, prepares = null) {
+    // (what it needs must have come first)
+    const isUrgent = isHurrying && !prepares && !slot.tasks.some(task => needs && task.prepares === needs),
+      number = ++asked;
     return new Promise((keep, refuse) => {
       try {
-        if (!slot.isDown) slot.worker.postMessage({ job, input }, transfer);
+        if (!slot.isDown) slot.worker.postMessage({ job, input, number, isUrgent }, transfer);
       } catch (error) {
         if (prepares) slot.holds.delete(prepares);
         refuse(refusal(job, error.message));
@@ -330,6 +338,8 @@ export function createPool({
         needs,
         prepares,
         spoiled: null,
+        number,
+        isUrgent,
       });
       clearTimeout(idle);
     });
@@ -348,7 +358,22 @@ export function createPool({
   const UNNAMED = { input: undefined, cost: 1 };
   const noWorkers = () => Promise.reject(new Error('pool: no workers'));
   const unheard = () => {};
-  const load = slot => slot.tasks.reduce((sum, task) => sum + task.cost, 0);
+  // How much lies before a job that is given to it now.
+  const load = slot => slot.tasks.reduce((sum, task, i) => (isHurrying && i && !task.isUrgent ? sum : sum + task.cost), 0);
+  /**
+   * What is asked for within this goes before all that waits: for what somebody waits for, as the place they are about to be set down in.
+   * @template T
+   * @param {() => T} ask Asks for jobs, at once.
+   * @returns {T} What that gives.
+   */
+  function hurry(ask) {
+    isHurrying = true;
+    try {
+      return ask();
+    } finally {
+      isHurrying = false;
+    }
+  }
   // Costs include both running and queued jobs. Dispatch immediately, even when the main thread is busy.
   // A worn worker is given nothing more while another can take it, so that it comes to its end; nor is one that is to take over later.
   const fresh = () => {
@@ -455,6 +480,7 @@ export function createPool({
   }
   return {
     doOnPage,
+    hurry,
     keepAwake,
     keepFewer,
     keepWarm,
