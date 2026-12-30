@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { escalators, groundRooms, upperRooms } from '../examples/bilkent/ankuva/hall.js';
+import ankuva from '../examples/bilkent/buildings/ankuva.js';
 import { around } from '../examples/bilkent/ankuva/outside.js';
-import { EAST, LOWER, shape, SOUTH, UPPER } from '../examples/bilkent/ankuva/shape.js';
+import { EAST, LOWER, SOUTH, UPPER } from '../examples/bilkent/ankuva/shape.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { workedHeights } from '../geometry/ground/ground-heights.js';
 import { groundAround, layAround } from '../geometry/premises/around-house.js';
@@ -22,17 +22,7 @@ import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 import { EYE, goTo, visit } from './visit-building.js';
 
 // Heights are relative to the entry storey.
-const plan = {
-  ...shape,
-  at: [0, 0],
-  y: 0,
-  turn: 0,
-  storeys: [
-    { height: 4, rooms: { name: 'cellar' } },
-    { height: LOWER, rooms: groundRooms(), stairs: escalators },
-    { height: UPPER, rooms: upperRooms() },
-  ],
-};
+const plan = { ...ankuva, at: [0, 0], y: 0, turn: 0 };
 test('Ankuva’s sign reaches both piers and hangs clear of the walk and the beam', () => {
   const building = readBuilding(plan),
     stands = layAround(building, around),
@@ -69,8 +59,9 @@ test('each automatic doorway has a clear route from beyond the restaurant terrac
     { grades } = groundAround(plan, around),
     heightAt = workedHeights({ heightAt: () => -1, grades });
   furnishRows(room, around.things);
-  assert.equal(building.doors.length, 4);
-  for (const door of building.doors) {
+  const entrances = building.doors.filter(door => door.b === null);
+  assert.equal(entrances.length, 4);
+  for (const door of entrances) {
     const { x, z, ways } = door;
     assert.equal(door.kind, 'sliding');
     assert.ok(Math.abs(ways[0].off) < 1e-6);
@@ -97,9 +88,10 @@ test('the two escalators reach the bridge under the skylight, with a way between
     well = building.rooms.find(room => room.name === 'well'),
     { lantern } = well;
   assert.equal(well.under.name, 'hall');
-  assert.equal(building.stairs.length, 2);
+  const escalators = building.stairs.filter(stair => stair.moving);
+  assert.equal(escalators.length, 2);
   assert.ok(lantern.barrel.long > 50 && lantern.top > LOWER + UPPER + 2);
-  for (const stair of building.stairs) {
+  for (const stair of escalators) {
     assert.equal(stair.above, well.id);
     assert.equal(stair.moving.lanes, 1);
     const [{ from, to }] = stair.flights;
@@ -189,6 +181,11 @@ test('both walks lead through each shopfront and on to the stairs and bank machi
       }
     }
   }
+  for (const name of ['lowerLobby', 'upperLobby']) {
+    const lobby = building.rooms.find(room => room.name === name);
+    assert.equal(lobby.told.sides[name === 'lowerLobby' ? 'hall' : 'northLights'], 'open');
+    for (let z = 20; z >= 10; z -= 0.25) clear(90, z, lobby.y);
+  }
   // On the gallery the glass rail is at z=29. Approach from the walk beside it.
   for (const y of [0, LOWER]) for (let z = y === 0 ? 29 : 27; z >= 19; z -= 0.25) clear(86, z, y);
   for (const z of [22.3, 23.95, 25.6]) {
@@ -220,5 +217,127 @@ test('the chemist stocks medicines, the two cases flank the jeweller’s door an
       seats.some(seat => seat.desk > 0),
       name,
     );
+  }
+});
+
+test('the stairs and lift share three clear landings, with washrooms beyond the flights', () => {
+  const { building, actor, field } = visit(plan, around),
+    stairs = building.stairs.filter(stair => !stair.moving);
+  assert.equal(stairs.length, 2);
+  const [lift] = building.lifts;
+  assert.deepEqual(
+    lift.stops.map(stop => stop.name),
+    ['-1', '0', '1'],
+  );
+  function walk(x, z) {
+    assert.ok(
+      goTo(actor, [x, z], { seconds: 12 }),
+      `blocked heading to ${x},${z} at ${actor.player.x},${actor.player.y},${actor.player.z}`,
+    );
+  }
+  for (const { door, y } of lift.stops) {
+    actor.place(90, 20, 0);
+    actor.player.y = EYE + y;
+    walk(door.x, 20);
+    walk(door.x, door.z + 0.55);
+    assert.ok(Math.abs(actor.player.y - EYE - y) < 0.05);
+    assert.ok(field.clear(door.x, door.z + 0.25, y, 0.3));
+  }
+  actor.place(86, 23, 0);
+  actor.player.y = EYE + building.base;
+  function ascend(stair, up) {
+    const [a, b] = stair.flights,
+      [x, z] = a.from,
+      other = b.to[0],
+      turn = a.to[1] - 0.82;
+    walk(up ? x : other, z + 1.55);
+    walk(up ? x : other, turn);
+    assert.ok(Math.abs(actor.player.y - EYE - a.y1) < 0.05);
+    walk(up ? other : x, turn);
+    walk(up ? other : x, z + 1.55);
+    assert.ok(Math.abs(actor.player.y - EYE - (up ? b.y1 : a.y0)) < 0.05);
+  }
+  for (const stair of stairs) ascend(stair, true);
+  for (const stair of stairs.reverse()) ascend(stair, false);
+  const washrooms = building.rooms.filter(room => room.told.use === 'washroom');
+  assert.equal(washrooms.length, 4);
+  for (const room of washrooms) {
+    const door = building.doors.find(door => door.a === room.id || door.b === room.id);
+    actor.place(90, 21, 0);
+    actor.player.y = EYE + room.y;
+    walk(90, 10);
+    walk(door.x, 10);
+    walk(door.x, door.z - 1);
+    assert.ok(Math.abs(actor.player.y - EYE - room.y) < 0.05);
+  }
+});
+
+test('all twenty-four lanes open on level approaches, with a cross aisle to the billiard room', () => {
+  const { building, actor, field } = visit(plan, around),
+    room = building.rooms.find(r => r.name === 'bowling'),
+    tables = building.rooms.find(r => r.name === 'billiards'),
+    pairs = room.told.things.filter(row => row.thing === 'bowlingPair'),
+    y = room.y;
+  assert.deepEqual(
+    pairs.map(row => row.first),
+    Array.from({ length: 12 }, (_, i) => 2 * i + 1),
+  );
+  assert.equal(room.told.things.filter(row => row.thing === 'pointsBoard').length, 12);
+  assert.equal(room.told.things.filter(row => row.thing === 'wallScreen').length, 12);
+  for (const {
+    places: [[x]],
+  } of pairs) {
+    assert.ok(!field.clear(x, 33.5, y + 0.105, 0.1));
+    for (const side of [-1, 1]) {
+      actor.place(x + side * 0.88, 35.1, 0);
+      actor.player.y = EYE + y;
+      assert.ok(goTo(actor, [x + side * 0.88, 29.85]));
+      assert.ok(Math.abs(actor.player.y - EYE - y - 0.105) < 0.015);
+    }
+  }
+  actor.place(86, 21, 0);
+  actor.player.y = EYE + y;
+  for (const [x, z] of [
+    [86, 40],
+    [28, 40],
+    [71.8, 40],
+    [71.8, 44],
+    [28, 44],
+  ]) {
+    assert.ok(goTo(actor, [x, z], { seconds: 35 }), `blocked to ${x},${z} at ${actor.player.x},${actor.player.z}`);
+    assert.ok(Math.abs(actor.player.y - EYE - y) < 0.05);
+  }
+  for (const { thing, places } of tables.told.things) {
+    if (!['caromTable', 'poolTable', 'snookerTable'].includes(thing)) continue;
+    const [[x, z]] = places;
+    assert.ok(!field.clear(x, z, y, 0.1));
+    for (const side of [-1, 1]) assert.ok(field.clear(x + side * 1.6, z, y, 0.32));
+  }
+});
+
+test('the billiard lamps light the cloth and the players sit clear of the ball racks', () => {
+  const building = readBuilding(plan);
+  for (const name of ['bowling', 'billiards', 'rollhouse']) {
+    const room = building.rooms.find(room => room.name === name),
+      cell = building.cells.find(cell => cell.rooms.includes(room)),
+      { fits, lamps, seats, solids } = fitRoom(building, room, buildCell(building, cell).floors.get(room.id), { detail: 1 });
+    for (const { builders } of fits)
+      for (const builder of Object.values(builders)) {
+        assert.ok(builder.positions.subarray(0, builder.count).every(Number.isFinite), name);
+      }
+    if (name === 'billiards') {
+      assert.equal(lamps.length, 33);
+      for (const { x, y, z } of lamps) {
+        assert.ok(y - room.y > 1.7 && y - room.y < 1.8);
+        assert.ok(solids.some(({ points, y1 }) => insidePolygon(points, x, z) && y1 < y));
+      }
+    }
+    if (name === 'bowling') {
+      assert.equal(seats.length, 48);
+      for (const { x, y, z } of seats) {
+        const bars = solids.filter(({ points, y0, y1 }) => y0 <= y && y1 > y - 0.1 && insidePolygon(points, x, z));
+        assert.ok(bars.length <= 1, `blocked seat at ${x},${z}`);
+      }
+    }
   }
 });

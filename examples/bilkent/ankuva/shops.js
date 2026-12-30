@@ -69,12 +69,28 @@ const DARK = 0x301e20,
   };
 
 // Both lobbies occupy the deeper part of the north wall. Keep the centre free for the flights.
-const lobby = (name, things) => ({
+const lobby = (name, things, walk) => ({
   name,
   wide: 18,
   passage: [],
-  floor: tile(0xd1ccc2),
-  room: { things, lamps: { every: 3.6, size: 0.32, power: 0.74 } },
+  room: {
+    cut: 'z',
+    at: [8.4],
+    parts: [
+      {
+        cut: 'x',
+        at: [89.2],
+        parts: ['Kadın', 'Erkek'].map((sign, i) => ({
+          name: name + (i ? 'Men' : 'Women'),
+          use: 'washroom',
+          floor: tile(0xb9b6ae),
+          wall: { surface: 'tile', colour: 0xebe5dc, dado: { surface: 'tile', colour: 0xc3b4a4, high: 1.45 } },
+          doors: [{ to: name, wide: 1.06, sign, at: [i ? 95 : 82, 8.4] }],
+        })),
+      },
+      { name, things, floor: tile(0xd1ccc2), sides: { [walk]: 'open' }, lamps: { every: 3.6, size: 0.32, power: 0.74 } },
+    ],
+  },
 });
 const machines = [
   { thing: 'bankMachine', color: 0x85312e, lit: 0xc5282a, name: null, places: [[80.5, 25.6, Math.PI / 2]] },
@@ -98,7 +114,7 @@ const groundNorth = shopRow({
     { name: 'pastry', wide: 12, use: 'cafe', front: null, floor: tile(0xc2a787) },
     { name: 'grill', wide: 12, use: 'eatingPlace', front: null, floor: wood(0x755641) },
     { name: 'shoes', wide: 12.4, use: 'shoeShop', floor: wood(0xb07d52), browColor: 0x412d24 },
-    lobby('lowerLobby', machines),
+    lobby('lowerLobby', machines, 'hall'),
     { name: 'sweets', wide: 11.5, use: 'cafe', front: null, floor: tile(0xd7c5ac) },
     { name: 'gifts', use: 'shop', floor: wood(0xb89262), lit: 0xffead3 },
   ],
@@ -151,7 +167,7 @@ const across = { from: 22, to: 108, deep: 14.5, height: UPPER, dress: { front: 3
       { name: 'engraver', wide: 8.4, sign: 'LAZER KESİM', use: 'shop', letters: { color: 0x8fe5fe }, floor: tile(0xd8d3c4) },
       { name: 'accessories', wide: 9, use: 'phoneShop', floor: tile(0xd9d5ce), browColor: 0x215184 },
       { name: 'textiles', wide: 9.4, use: 'homeShop', floor: wood(0xcdab84) },
-      lobby('upperLobby', [{ thing: 'paddedBench', places: [[81, 20, Math.PI / 2]] }]),
+      lobby('upperLobby', [{ thing: 'paddedBench', places: [[81, 20, Math.PI / 2]] }], 'northLights'),
       { name: 'tailor', use: 'clothesShop', floor: wood(0xbca17c), browColor: 0x644330 },
     ],
   }),
