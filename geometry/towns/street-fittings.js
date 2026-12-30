@@ -16,7 +16,7 @@
  * ```
  *
  * @level place
- * @need a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, for a street, a yard, a square, a park or a campus
+ * @need a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, swings and a slide, a line of washing, a niche for a house's bins, a house number, steps to a raised door or a roof over parked cars, for a street, a yard, a square, a park or a campus
  * @module
  */
 
@@ -33,6 +33,7 @@ import { bags, board, bowls, cones, container, demijohns, pots, rack, scooters, 
 import { gully, lid, litter } from './underfoot-things.js';
 import { coil, crates, drums, nets, ring } from './quay-things.js';
 import { buildParasol } from './parasol.js';
+import { HOUSE_FITTINGS } from './house-fittings.js';
 import { LANE_FITTINGS } from './lane-fittings.js';
 import { SQUARE_FITTINGS } from './square-fittings.js';
 import { YARD_FITTINGS } from './yard-fittings.js';
@@ -436,6 +437,8 @@ const BUILDERS = {
   ...SQUARE_FITTINGS,
   ...YARD_FITTINGS,
   ...LANE_FITTINGS,
+  ...HOUSE_FITTINGS,
+  ...YARD_FITTINGS,
   ...STREET_IRON,
   ...AVENUE_THINGS,
   ...PARKED_CYCLES,
@@ -458,8 +461,8 @@ const BUILDERS = {
   wedgeBench: stoneBench,
   tables: (faces, { ax, az, ...set }) => buildTableSet(faces, { ...set, turn: Math.atan2(az, ax) }),
   parasol: (faces, { ax, az, ...cloth }) => buildParasol(faces, { ...cloth, turn: Math.atan2(az, ax) }),
-  cart: (faces, { x, y, z, ax, az, pick, form = 'grill' }) =>
-    buildStreetCart(faces, form, { x, y, z, turn: Math.atan2(-az, ax), seed: Math.floor(pick * 997) }),
+  cart: (faces, { x, y, z, ax, az, pick, form = 'grill', plain = false }) =>
+    buildStreetCart(faces, form, { x, y, z, turn: Math.atan2(-az, ax), seed: Math.floor(pick * 997), plain }),
   clubStand: (faces, { x, y, z, ax, az, pick, stand }) => buildClubStand(faces, stand, { x, y, z, turn: Math.atan2(-az, ax), pick }),
   ...{ crates, nets, coil, drums, ring },
   ...{ bags, board, bowls, cones, container, demijohns, pots, rack, scooters, stool },
@@ -486,6 +489,9 @@ const BUILDERS = {
       for (const out of [-0.17, 0.17]) faces.slab([u - 0.03, u + 0.03], [0, 0.2], [out - 0.03, out + 0.03], SIDE.all);
   },
 };
+
+/** Those with a plain form of fewer faces, a row's `plain`, that looks the same from a street's breadth away. */
+export const PLAIN_KINDS = Object.freeze(new Set(['cart', 'bicycles', 'bicycle', 'hydrant', 'cabinet']));
 
 /** The kinds of thing {@link buildFitting} can make. */
 export const FITTING_KINDS = Object.freeze(Object.keys(BUILDERS));

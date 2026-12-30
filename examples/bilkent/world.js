@@ -6,6 +6,7 @@
 import { Matrix4 } from 'three';
 import { plantOut } from 'roamwright/geometry/plants/house-green.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
+import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
 import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { soundsOfHouse } from './coffee-house/sounds.js';
@@ -16,7 +17,7 @@ import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { beginClosedHouses } from 'roamwright/geometry/premises/closed-squares.js';
 import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
 import { sstep } from 'roamwright/math/numbers/scalar.js';
-import { buildInSquares } from 'roamwright/geometry/towns/furnished-ways.js';
+import { buildNearAndFar } from 'roamwright/geometry/towns/furnished-ways.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { createSignalLamps } from 'roamwright/rendering/light/signal-lamps.js';
 import { addHouses } from 'roamwright/motion/solids/house-solids.js';
@@ -25,6 +26,7 @@ import { createStrewnPaving } from 'roamwright/rendering/land/strewn-paving.js';
 import { createWorldMap } from 'roamwright/rendering/maps/world-map.js';
 import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { nearFarMesh } from 'roamwright/rendering/towns/near-far-mesh.js';
 import { createFarCountry } from 'roamwright/rendering/towns/far-country.js';
 import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
@@ -56,7 +58,8 @@ import { groups, places, views } from './place.js';
 import { plantCampus } from './planting.js';
 import { campusLife } from './life/people.js';
 import { HABITS, lights } from './life/roads.js';
-import { BAYS, BY_ROADS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
+import { schoolSounds } from './lojmans/school.js';
+import { BY_ROADS, FREE_BAYS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
 import { buildYards } from './staff-quarter.js';
 import { HARD, SEED, clearOfTrees, isGrown, standingOn } from './standing.js';
 import { founder } from './statue.js';
@@ -124,8 +127,8 @@ function build(world) {
   lampsOfLights.update(0);
   group.add(lampsOfLights.mesh);
   group.add(cityMesh(faces, kit.outside), cityMesh(yards, kit.outside));
-  for (const square of buildInSquares(furnished, { heightAt: land.groundAt }))
-    group.add(Object.assign(cityMesh(square, kit.outside), { name: 'furniture' }));
+  for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt }))
+    group.add(Object.assign(nearFarMesh(square, kit.outside), { name: 'furniture' }));
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   const byLamps = material => putUnderLamps(material, kit.uniforms);
   group.add(createStrewnPaving({ ...strewnThere(), lit: byLamps, groundAt: land.groundAt, isOpen: isTrodden(land) }).group);
@@ -173,7 +176,7 @@ function build(world) {
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
   const buses = life.show(world, kit.glass),
-    parked = carsInBays([...BAYS, ...coffeeGrounds.bays], { heightAt: land.groundAt, seed: 5, taken: PARKED_SHARE }),
+    parked = carsInBays([...FREE_BAYS, ...coffeeGrounds.bays], { heightAt: land.groundAt, seed: 5, taken: PARKED_SHARE }),
     { renderer, scene, camera, workers } = world,
     cars = createLineRoad({
       ...{ traffic: buses.line.traffic, standing: parked, habits: HABITS, heightAt: land.groundAt, group, pool: workers },
@@ -231,8 +234,15 @@ window.world = await createWorld({
   },
   sound(given) {
     const house = soundsOfHouse(given.camera.position),
+      school = createSoundPlaces(schoolSounds),
       surfaceAt = (x, z) => (house.isWithin(x, z) || HARD.has(laid.surfaceAt(x, z)) ? 'stone' : 'earth');
-    return createWorldSound({ ...given, surfaceAt, also: sound => house.play(sound, given.air.time * 24) });
+    return createWorldSound({
+      ...given,
+      surfaceAt,
+      also(sound) {
+        for (const places of [house, school]) places.play(sound, given.air.time * 24);
+      },
+    });
   },
   map: drawMap,
   search: { entries: groups },
