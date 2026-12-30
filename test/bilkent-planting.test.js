@@ -1,6 +1,7 @@
 // What grows on the campus stands on open ground, or in its own square of earth, and the main walk is a green tunnel.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { GRASS_LITTER } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
@@ -23,6 +24,7 @@ import { ARTS_PARK, BEDS, PARKING } from '../examples/bilkent/data/map.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { SLOPE_BEDS } from '../examples/bilkent/lojmans/slope.js';
 import { isOdeon } from '../examples/bilkent/odeon/figures.js';
+import { FORMS } from '../examples/bilkent/planting-places.js';
 import { views } from '../examples/bilkent/place.js';
 import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { MESCIT } from '../examples/bilkent/stops.js';
@@ -40,6 +42,24 @@ const ground = campusGround(plans),
   ),
   lines = MAIN_WALK.map(({ line }) => readMapLine(line)),
   byWalk = stems.filter(({ x, z }) => Math.abs(x + 27) < 25 && z > 145 && z < 330);
+
+test('the pine bend has a dry needle bed, while the lawns carry scattered leaves', () => {
+  const wood = ground.areas.find(area => area.seed === GRASS_LITTER.needles && area.surface === 'grass');
+  assert.ok(wood.covered && insidePolygon(wood.points, 55, -420));
+  assert.ok(ground.areas.some(area => area.surface === 'grass' && area.seed === GRASS_LITTER.leaves));
+  const [dry, damp, , worn] = ground.cover.at(55, -420, []);
+  assert.ok(dry > 0.8 && damp < 0.15 && worn < 0.5);
+  const [r, g, b] = ground.cover.colorAt(55, -420, []);
+  assert.ok(r > g && g > b);
+  const forms = new Set();
+  for (let i = 0; i < trees.length; i += 5) {
+    if (trees[i + 2] <= -450 || !insidePolygon(wood.points, trees[i], trees[i + 2])) continue;
+    const form = FORMS[Math.floor(trees[i + 4] * FORMS.length)];
+    assert.equal(form.name, 'blackPine');
+    forms.add(form.index);
+  }
+  assert.ok(forms.size > 1);
+});
 
 test('along the main walk a tree stands on either side of whoever goes there, and none in the way', () => {
   for (const { x, z } of byWalk)

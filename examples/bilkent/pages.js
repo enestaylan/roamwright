@@ -206,7 +206,7 @@ const PLACES = [
     slug: 'bilkent-center',
     name: 'Bilkent Center',
     native: 'Bilkent Center AVM',
-    title: 'Bilkent Center, Ankara, in 3D: the shops, the market and the food street',
+    title: 'Bilkent Center, Ankara, in 3D: shops, market and food street',
     description:
       'The coloured glass gable, the glazed street of shops, the market, the food court and the street of restaurants at Bilkent Center, to walk into in 3D.',
     text: [
