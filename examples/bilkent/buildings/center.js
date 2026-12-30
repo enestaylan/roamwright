@@ -27,8 +27,8 @@ const HEIGHT = 9, // of the ground storey, as high as the glazed street
   STEEL = 0x24282b,
   // two belts side by side and an ordinary stair beside them, up to the edge of the floor
   STAIRS = [
-    { area: [51.6, HALL[2], 54.6, 112.4], up: '-z', moving: { belt: 1, filled: 0, color: 0x9aa0a3 } },
-    { area: [48, HALL[2], 50.6, 106.6], up: '-z' },
+    { area: [56, HALL[2], 59, 112.4], up: '-z', moving: { belt: 1, filled: 0, color: 0x9aa0a3 } },
+    { area: [52.8, HALL[2], 55.4, 106.6], up: '-z' },
   ],
   WALNUT = 0x6d4a30;
 
@@ -254,40 +254,125 @@ const glass = shopArcade({
 // The hall of the travelators: up from the lower court, under a ridge of glass
 const FRONT = 116.4, // its wall to the court
   FOOT = HALL[2] - 3, // of the storey below: where it ends under the floor
+  // The two warnings stop short of the comb plates. At the door the same stone continues out to the court.
+  warning = (x, z, wide) => ({
+    surface: 'tactile',
+    colour: 0xd8a537,
+    wear: 0.36,
+    outline: [
+      [x, z],
+      [x, z + 0.6],
+      [x + wide, z + 0.6],
+      [x + wide, z],
+    ],
+  }),
   hallBelow = {
-    ...{ name: 'travelators', dressing: null, floor: TILES, wall: paint(0x9fb6c4, { wear: 0.2 }), ceiling: paint(0xb9bbb9), lamps: { every: 4, power: 0.7 } }, // prettier-ignore
+    ...{ name: 'travelators', dressing: null, ceiling: paint(0xb9bbb9), lamps: { every: 4, power: 0.7 } },
+    floor: { ...TILES, colour: 0x91806d, patches: [warning(56, 113.5, 3), warning(52.8, 106.9, 2.6)] },
+    wall: paint(0xb5ac9d, { wear: 0.28, dado: { surface: 'paint', colour: 0x709bb2, high: 2.6 } }),
     doors: [{ at: [54.5, FRONT], ...SLIDING, glazed: { wide: 14, high: 3.1, across: 8, up: [2.5, 0.6], frame: STEEL } }],
     things: [
       { thing: 'framedPicture', y: 0.7, wide: 1.3, high: 1.9, places: [101.5, 105, 108.5, 112].map(z => [HALL[0] + 0.09, z, SIDEWAYS]) },
-      { thing: 'wetFloorSign', places: [[56.4, 113.8, 0.5]] },
-      { thing: 'noticeStand', places: [[60.6, 114.2, -0.9]] },
-      { thing: 'handBaskets', places: [[60.9, 111.6, 0]] },
+      { thing: 'wetFloorSign', places: [[59.55, 113.8, 0.5]] },
+      { thing: 'noticeStand', wide: 1.3, places: [[50.8, 111.4, 0.28]] },
+      {
+        thing: 'paddedBench',
+        wide: 2.1,
+        places: [
+          [61.3, 110, -SIDEWAYS],
+          [61.3, 106, -SIDEWAYS],
+        ],
+      },
+      { thing: 'roundBin', color: 0x969395, places: [[60.8, 112.8]] },
+      {
+        thing: 'framedPicture',
+        y: 0.45,
+        high: 2.3,
+        wide: 1.6,
+        places: [
+          [50, FOOT + 0.1, 0],
+          [52, FOOT + 0.1, 0],
+        ],
+      },
     ],
   },
+  // The gallery looks into the shed. Steel runs at right angles to the glass bars and all the way across the landing.
+  girder = { surface: 'metal', colour: 0x777778, lift: -0.025, deep: 0.75, lattice: { chords: 2, chord: 0.052, lace: 0.029, bay: 0.86 } },
+  spans = [100.4, 103.8, 107.2, 110.6, 114],
   hallAbove = {
-    ...{ ...PLAIN, name: 'overHall', over: 'travelators', sides: { wayWest: 'open' }, wall: paint(0x5f87a8, { wear: 0.2 }) },
-    rooflights: { at: [[(HALL[0] + HALL[1]) / 2, 107.4, 12.6, 14]], high: 0.4, colour: 0x7d8488, lining: 0xc9cbca, glass: 0xdfe6e4, pitched: { rise: 2, along: 'z', truss: 3.4, every: 1.7 } }, // prettier-ignore
+    ...{ ...PLAIN, name: 'overHall', over: 'travelators', sides: { wayWest: 'open' }, wall: paint(0xa2998d, { wear: 0.25 }) },
+    ceiling: paint(0xaaa7a0, {
+      beams: [
+        ...spans.map(z => ({
+          ...girder,
+          line: [
+            [HALL[0], z],
+            [HALL[1], z],
+          ],
+        })),
+        ...[47.5, 51, 54.5, 58, 61.5].map(x => ({
+          ...girder,
+          deep: 0.47,
+          lift: -0.13,
+          line: [
+            [x, HALL[2]],
+            [x, FRONT],
+          ],
+        })),
+      ],
+    }),
+    rooflights: { at: [[54.5, 107.7, 13.4, 16]], high: 0.4, colour: 0x7d8488, lining: 0xc9cbca, glass: 0xdfe6e4, pitched: { colour: 0x76797b, rise: 0.9, along: 'z', every: 1.35, panes: 5 } }, // prettier-ignore
     things: [
       {
-        thing: 'wallName',
-        text: 'SANAT',
-        high: 0.8,
-        stroke: 0.2,
-        of: 'glow',
-        color: 0xe8e4d8,
-        y: 3,
-        places: [[HALL[0] + 0.09, 111, SIDEWAYS]],
+        thing: 'shadeLamp',
+        y: 7.92,
+        wide: 0.62,
+        high: 0.38,
+        drop: 0.52,
+        shape: 'bell',
+        color: 0x676966,
+        places: [103.8, 110.6].flatMap(z => [
+          [50, z],
+          [59, z],
+        ]),
       },
       {
-        thing: 'wallName',
-        text: 'LEZZET',
-        high: 0.8,
-        stroke: 0.2,
-        of: 'glow',
-        color: 0xe8c23a,
-        y: 3,
-        places: [[HALL[0] + 0.09, 104.6, SIDEWAYS]],
+        thing: 'patchPanels',
+        y: 0.12,
+        wide: 16.9,
+        high: 6.85,
+        least: 1.2,
+        most: 3,
+        colors: [0x48464a, 0x27272b, 0x373237, 0x6c7929, 0xbd8339],
+        frame: 0.13,
+        places: [[47.08, 107.7, SIDEWAYS]],
       },
+      ...[
+        [111, 1.7, 'SANAT', 0xbe911b],
+        [104.6, 3.6, 'LEZZET', 0xbc5d1d],
+      ].map(([z, y, text, lit]) => ({
+        thing: 'litBox',
+        y,
+        wide: 3.8,
+        high: 1.75,
+        rim: 0.085,
+        lit,
+        power: 0.9,
+        places: [[47.12, z, SIDEWAYS]],
+        name: { text, color: 0xfff6de, high: 0.63, fit: 3.1, of: 'glow' },
+      })),
+      {
+        thing: 'framedPicture',
+        y: 0.82,
+        high: 3.4,
+        wide: 2.4,
+        places: [
+          [47.2, 101, SIDEWAYS],
+          [47.2, 107.8, SIDEWAYS],
+          [47.2, 114.4, SIDEWAYS],
+        ],
+      },
+      { thing: 'framedPicture', y: 0.48, high: 3.5, wide: 2.3, places: [[61.9, 112, -SIDEWAYS]] },
     ],
   };
 
@@ -382,7 +467,7 @@ export const views = [
   { name: 'glass walk', eye: [66, eye, 99.6], look: [96, 2.2, 99] },
   { name: 'bookshop', eye: [88, eye, 80], look: [82, 1.3, 91] },
   { name: 'station', eye: [208, eye, 124.6], look: [170, 3, 121] },
-  { name: 'travelators', eye: [58, -1.75, 115.4], look: [53, 1, 100] },
+  { name: 'travelators', eye: [54.5, -1.75, 115.65], look: [55.4, 1.4, 100] },
   { name: 'station front', eye: [124, 1.7, 132], look: [153, 4, 126] },
   { name: 'south front', eye: [92, 6, 172], look: [112, 5, 122] },
 ];

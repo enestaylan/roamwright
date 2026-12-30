@@ -5,6 +5,8 @@ import { longArcade } from '../geometry/premises/long-arcade.js';
 import { marketAisles, tillLine } from '../geometry/premises/market-aisles.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { GeometryBuilder } from '../geometry/builder/builder.js';
+import { hungBoard } from '../geometry/props/arcade-parts.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
 
 const outlineOf = (wide, long) => [[0, 0], [0, long], [wide, long], [wide, 0]], // prettier-ignore
@@ -51,6 +53,34 @@ test('shelves and tills by rule leave every way through a market open, and someb
     assert.equal(people.queues.length, line.count - (line.shut?.length ?? 0), 'a line before each open till');
     const boards = aisles.things.filter(({ thing }) => thing === 'aisleBoard');
     assert.equal(boards.length > 0, told.boards !== null);
+  }
+});
+
+test('a numbered aisle keeps its number across a crossing and leaves room for words on both faces', () => {
+  for (const along of ['x', 'z']) {
+    const rows = marketAisles({
+        ...MARKETS[0].aisles,
+        count: 3,
+        along,
+        firstNumber: 11,
+        numberStep: -1,
+        stock: STOCK.slice(0, 2),
+        boards: { wide: 2 },
+      }),
+      signs = rows.things.filter(row => row.thing === 'aisleBoard');
+    assert.deepEqual(
+      signs.map(row => row.number.text),
+      ['11', '11', '10', '10'],
+    );
+    const { wide, board, number, words } = signs[0],
+      { ends, lines } = hungBoard(new GeometryBuilder(), { wide, ...board });
+    assert.equal(ends.length, 2);
+    for (const [i, end] of ends.entries()) {
+      assert.equal(end.wide, number.fit);
+      assert.equal(lines[i].wide, words.fit);
+      assert.ok(end.at.elements[12] + number.fit / 2 < lines[i].at.elements[12] - words.fit / 2);
+      assert.equal(Math.sign(end.at.elements[14]), i ? -1 : 1);
+    }
   }
 });
 

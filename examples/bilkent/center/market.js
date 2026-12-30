@@ -19,7 +19,10 @@ const EAST = Math.PI / 2, // the way a thing looks
 
 const shelves = marketAisles({
     ...{ first: FIRST, every: PITCH, count: RUNS, blocks: BLOCKS, long: LONG, stock: AISLES, tickets: TICKETS, reach: 2.4 },
-    boards: { y: 6, drop: 2.7, board: { color: GREEN } },
+    firstNumber: 14,
+    numberStep: -1,
+    shelves: { edge: 0xbf522c, metal: 0xb3b4ad },
+    boards: { y: 6, drop: 2.94, wide: 2, high: 0.62, board: { color: 0xd7d6d2, band: 0x741f34 }, words: { color: 0x26262b, high: 0.145 } },
   }),
   tills = tillLine({ first: 49.5, every: 2.6, count: 21, at: 55, shut: SHUT, past: 7 });
 
@@ -152,15 +155,64 @@ const front = [
   { thing: 'aisleBoard', y: 6, drop: 2.4, wide: 3, places: [[33.4, 58, 0]], words: { text: 'GİRİŞ' }, board: { color: GREEN } },
 ];
 
-const THINGS = [...shelves.things, ...counters, ...cold, ...west, ...tills.things, ...front];
+// Each length of the exposed deck ends at a cut of the hall so it leaves with the shelves under it.
+const DECK_X = [26.4, 48.65, 79.65, 106],
+  DECK_Z = [7.8, 30.75, 49.2, 68],
+  deck = DECK_X.slice(1).flatMap((right, i) => {
+    const left = DECK_X[i],
+      x = (left + right) / 2,
+      wide = right - left - 0.28;
+    return DECK_Z.slice(1).flatMap((end, j) => {
+      const start = DECK_Z[j],
+        z = (start + end) / 2,
+        deep = end - start - 0.26;
+      return [
+        { thing: 'gridCeiling', y: 5.72, wide, deep, cell: 0.81, main: 3.24, high: 0.28, blade: 0.032, color: 0x82796e, places: [[x, z]] },
+        {
+          thing: 'airDuct',
+          y: 6,
+          long: wide,
+          wide: 0.47,
+          high: 0.33,
+          drop: 0.5,
+          every: 2.5,
+          mouths: 4,
+          color: 0x868484,
+          places: [[x, z - 1.65]],
+        },
+      ];
+    });
+  }),
+  tubes = [51.75, 57.95, 64.15, 70.35, 76.55, 82.75, 88.95, 95.15],
+  overhead = [
+    {
+      thing: 'tubeLight',
+      y: 6,
+      drop: 1.12,
+      wide: 3.6,
+      deep: 0.16,
+      places: [18, 23.5, 28, 33.5, 39, 44].flatMap(z => tubes.map(x => [x, z])),
+    },
+    {
+      thing: 'shadeLamp',
+      y: 6,
+      wide: 0.56,
+      high: 0.38,
+      drop: 1.44,
+      shape: 'bell',
+      color: 0xeae6de,
+      places: [21.6, 28.5, 34.2, 42.6].flatMap(z => [32.6, 38.2, 44.6].map(x => [x, z])),
+    },
+  ],
+  THINGS = [...shelves.things, ...counters, ...cold, ...west, ...tills.things, ...front, ...deck, ...overhead];
 
 /** The rooms of the market for the plan's storey, and their names. */
 export const market = openHall({
-  ...{ name: 'market', x: [48.65, 79.65], z: [30.75, 49.2], things: THINGS },
-  floor: { surface: 'flags', seed: 30, colour: 0xb9b5aa, wear: 0.4 }, // speckled squares of thirty centimetres
+  ...{ name: 'market', x: DECK_X.slice(1, -1), z: DECK_Z.slice(1, -1), things: THINGS },
+  floor: { surface: 'flags', seed: 30, colour: 0xc0b59e, wear: 0.4 }, // speckled squares of thirty centimetres
   wall: { surface: 'paint', colour: 0xe4e4de, wear: 0.15, dado: { high: 1.1, surface: 'tile', colour: 0xb9c4bb, wear: 0.05 } },
-  ceiling: { surface: 'paint', colour: 0xd2d3d0, high: 6 },
-  lamps: { every: 4.6, power: 1 },
+  ceiling: { surface: 'paint', colour: 0x675e56, high: 6 },
+  lamps: { every: 5.6, power: 0.8 },
   columns: [
     // in the lines of the shelves, at their ends, and behind the tills between two of them
     ...[15.9, 45.6].flatMap(z => [0, 5, 10, 14].map(i => [FIRST + PITCH * i, z])),

@@ -176,6 +176,8 @@ A walk that is long is cut into stretches with nothing between them: `longArcade
 
 A hall that is very large is cut into open parts, so that only what is near and in sight is drawn: `openHall({ name: 'market', x: [48, 80], z: [30], things, columns, ...words })` (`geometry/premises/open-hall.js`) tells it once, with everything by its place in the plan, and gives `rooms` for the storey and the `names` of its parts. Into a market go `marketAisles` and `tillLine` (`geometry/premises/market-aisles.js`): rows of long shelves with a board over each aisle and a line of tills, each with its `things` and the `ways` people take.
 
+Give `marketAisles` a `firstNumber: 14` and `numberStep: -1` to count down from 14 along the row. Each block repeats its aisle number. Choose the panel colour with `boards: { board: { band: 0x681932 } }`. A single `aisleBoard` takes `board: { end: 0.25 }` to reserve a quarter of its width, `number: { text: '10', fit: 0.34 }` on the two `ends` of its `hungBoard`, and `words: { text: 'OIL', fit: 1 }` beside them. See the aisle and the beams in `examples/bilkent/building.html?name=center#view=aisle` and `#view=travelators`.
+
 ## Closed houses
 
 What nobody goes into can be told as the same kind of plan and stood as its outside alone: `standClosedHouses({ plans, kit, parent, spaces })`, with the same `kit` as the buildings one enters. Houses near one another are one mesh, so a whole district is a few draws, and their walls bar the way. Its door is `barred`. To frame a closed lobby, give a look in `houseBody` an `entrance: { wide: 3, high: 2.5, panes: [4, 1], bar: 0.1, frame: 0x513932 }`. It uses the same glazing bars as a window and stays shut. A house gets its rooms later by moving its plan from one list to the other.
@@ -275,7 +277,7 @@ export const plan = {
 - **`lantern`** `{ outline, foot, curb, rise, colour, glass }` glazes the opening its slopes leave: the day falls through it, one sees in from above.
 - **`ceiling.follows: 'roof'`** makes the underside of the roof the room's ceiling, level at `high` where the roof is higher.
 - **`ceiling.boards`** `{ wide, gap, drop, surface, colour, behind, leave: [outline, ...], along, level }`: boards with open joints along the eaves, under any ceiling; `leave` keeps panels free for what is let into them, `level: false` all of its level part.
-- **`ceiling.beams`** `[{ line, closed, wide, deep, colour }]`: their undersides rise with the ceiling, their corners are mitred.
+- **`ceiling.beams`** `[{ line, closed, wide, deep, colour }]`: their undersides rise with the ceiling, their corners are mitred. For an open steel beam use `{ line: [[0, 3], [12, 3]], deep: 0.7, lift: 0, lattice: { chords: 2, bay: 0.9, chord: 0.04, lace: 0.02 } }`. The upper chord follows the ceiling at `lift` metres above it. The lattice takes the tube sizes and spacing of `layTruss`.
 
 ## A storey
 

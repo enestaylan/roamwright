@@ -20,6 +20,7 @@
 import { convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
 import { OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+import { layTruss } from '../towns/lattice-truss.js';
 import { lay } from './level-faces.js';
 
 /** What boards have that says nothing of it, metres; `behind` is the colour seen through their joints, `leave` what they leave free, `along` the way they run under a level ceiling. */
@@ -28,8 +29,17 @@ export const BOARDS = Object.freeze({
   ...{ behind: 0x17110d, leave: Object.freeze([]), along: Object.freeze([1, 0]) },
 });
 
-/** What a beam has that says nothing of it, metres; `closed` leads its end back to its beginning, `lift` raises its top over the ceiling. */
-export const BEAM = Object.freeze({ wide: 0.3, deep: 0.3, surface: 'paint', colour: 0xefece4, wear: 0.06, closed: false, lift: 0.02 });
+/** What a beam has that says nothing of it, metres; `closed` leads its end back to its beginning, `lift` raises its top over the ceiling. A `lattice` takes the tube and bay sizes of `layTruss`. */
+export const BEAM = Object.freeze({
+  wide: 0.3,
+  deep: 0.3,
+  surface: 'paint',
+  colour: 0xefece4,
+  wear: 0.06,
+  closed: false,
+  lift: 0.02,
+  lattice: null,
+});
 
 const PLANK = 0.13, // metres of one board of the stuff `wood`: each board here is one of them, whatever its breadth
   FIELD = 1.6, // metres: no beam's face is longer, for each corner carries light
@@ -133,10 +143,16 @@ function layBoard(faces, piece, { at, k, wide, drop, long, way: [rx, rz], across
  * @param {(x: number, z: number) => number} at How high the ceiling is over a place.
  */
 export function layBeams(faces, beams, at) {
-  faces.place(LEVEL_FRAME, OPEN_SKY);
   for (const words of beams) {
-    const { line, wide, deep, closed, lift, ...stuff } = told(words, BEAM, 'A beam'),
-      points = halved(line, closed),
+    const { line, wide, deep, closed, lift, lattice, ...stuff } = told(words, BEAM, 'A beam');
+    if (lattice) {
+      const path = line.map(([x, z]) => [x, at(x, z) + lift, z]);
+      if (closed) path.push(path[0]);
+      layTruss(faces, { wide, deep, steel: stuff, ...lattice, line: path });
+      continue;
+    }
+    faces.place(LEVEL_FRAME, OPEN_SKY);
+    const points = halved(line, closed),
       count = points.length,
       ways = points.map((point, i) => {
         const next = points[(i + 1) % count],
