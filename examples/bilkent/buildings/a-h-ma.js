@@ -385,7 +385,8 @@ const THIRD = {
 };
 // The gallery wall takes the board and screen. The window bay belongs behind the last row.
 const classroom = { use: 'classroom', sign: '{name}' },
-  LIKE_ALL = { classroom, bayClass: { ...classroom, towards: '-x' } };
+  // A narrow board on castors fits beside the desk without blocking the wall board.
+  LIKE_ALL = { classroom, bayClass: { ...classroom, towards: '-x', style: { standingBoard: { wide: 1.4 } } } };
 const rooms = (pattern, told, words) => storeyRooms(pattern, told, { uses: LIKE_ALL, use: 'classroom', words });
 
 const BLIND = {
