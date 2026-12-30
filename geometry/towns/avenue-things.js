@@ -11,21 +11,28 @@
  * const faces = new CityFaces(),
  *   stair = { kind: 'subwayStair', x: 8, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, long: 6.5, name: 'SUBWAY' };
  * buildFitting(faces, { kind: 'newsstand', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3, name: 'NEWS  SNACKS' });
+ * buildFitting(faces, { kind: 'humpSign', x: 2, y: 0, z: 0, ax: 1, az: 0, pick: 0.2, name: 'HUMP' });
+ * buildFitting(faces, { kind: 'crossingSign', x: 5, y: 0, z: 0, ax: 0, az: 1, pick: 0, wide: 0.64, foot: 1.75 });
  * buildFitting(faces, stair);
  * const holes = [stairHole(stair)]; // what `layGround` is to leave open for it
  * const solids = [stairSolid(stair)]; // and what `addHouses` is to keep visitors out of
  * ```
  *
  * @level part
- * @need a newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack
+ * @need pedestrian crossing and speed hump signs, a newsstand, newspaper boxes, crowd barriers, a subway entrance, a sidewalk shed, a steam stack
  * @module
  */
 import { createHash } from '../../math/numbers/random.js';
+import { layRound } from '../builder/city-round.js';
+import { roundLine } from '../builder/city-tube.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layWriting, textWidth } from './sign-letters.js';
 
-const IRON = C(0x2b2f31),
+const RED_BORDER = 0xa5372e,
+  STRIPE = 0xf3c74c,
+  BLUE_PLATE = 0x254988,
+  IRON = C(0x2b2f31),
   STEEL = C(0x9a9c9c),
   CONCRETE = C(0x7f7c75),
   TILES = C(0xd8d5ca),
@@ -148,8 +155,161 @@ export function stairSolid({ y = 0, ...item }) {
   return { points, y0: y + foot, y1: y + STAIR.rail };
 }
 
+// The folded edge and bare galvanised back are the same whatever the outline or the marking.
+function foldedPlate(faces, rim, mid, inset, border, field) {
+  const at = ([u, v], scale, out) => [u * scale, mid + (v - mid) * scale, out];
+  for (let i = 1; i < rim.length; i++) {
+    const a = rim[i - 1],
+      b = rim[i];
+    faces.use(SURFACE.metal, STEEL, 0.4);
+    faces.face([at(b, 1, 0.032), at(a, 1, 0.032), [0, mid, 0.032], [0, mid, 0.032]]);
+    faces.face([at(a, 1, 0.032), at(b, 1, 0.032), at(a, 1, 0.05), at(b, 1, 0.05)]);
+    faces.use(SURFACE.paint, border, 0.28);
+    faces.face([at(a, 1, 0.05), at(b, 1, 0.05), at(a, inset, 0.05), at(b, inset, 0.05)]);
+    faces.use(SURFACE.paint, field, 0.24);
+    faces.face([at(a, inset, 0.05), at(b, inset, 0.05), [0, mid, 0.05], [0, mid, 0.05]]);
+  }
+}
+
+// The printed strokes are fractions of the plate, so the figure fits the triangle on smaller streets too.
+function pedestrian(faces, wide, foot) {
+  const at = (x, y, out = 0.057) => [wide * x, foot + wide * y, out],
+    stroke = (x, y, u, v, thick, out) => {
+      const k = thick / Math.hypot(u - x, v - y),
+        dx = (y - v) * k,
+        dy = (u - x) * k;
+      faces.face([at(x - dx, y - dy, out), at(u - dx, v - dy, out), at(x + dx, y + dy, out), at(u + dx, v + dy, out)]);
+    };
+  faces.use(SURFACE.paint, WHITE, 0.16);
+  const top = at(0, 0.87, 0.053);
+  faces.face([at(-0.4, 0.15, 0.053), at(0.4, 0.15, 0.053), top, top]);
+  faces.use(SURFACE.paint, DARK, 0.15);
+  for (let i = -2; i <= 2; i++) {
+    const x = i * 0.137,
+      u = i * 0.102;
+    faces.face([at(x - 0.039, 0.18), at(x + 0.039, 0.18), at(u - 0.024, 0.26), at(u + 0.024, 0.26)]);
+  }
+  const head = at(-0.028, 0.625);
+  for (let i = 0; i < 12; i++) {
+    const edge = a => at(-0.028 + 0.046 * Math.cos(a), 0.625 + 0.046 * Math.sin(a));
+    faces.face([head, edge((i * Math.PI) / 6), edge(((i + 1) * Math.PI) / 6), head]);
+  }
+  stroke(-0.02, 0.56, 0.025, 0.41, 0.04);
+  stroke(-0.028, 0.54, -0.135, 0.422, 0.02, 0.059);
+  stroke(0, 0.54, 0.113, 0.435, 0.02, 0.059);
+  stroke(0.018, 0.43, -0.102, 0.277, 0.026, 0.061);
+  stroke(0.033, 0.43, 0.138, 0.278, 0.026, 0.063);
+}
+
 /** What each kind is built by: the faces, their frame set, and the row of what is told of it. */
 export const AVENUE_THINGS = Object.freeze({
+  /** A blue disc over a striped hazard board at the nose of an island. `fork` for a choice of straight on or right. `wide` is the diameter in metres, `up` to its centre. */
+  islandSign(faces, { wide = 0.62, up = 1.72, plate = BLUE_PLATE, stripe = STRIPE, fork = false }) {
+    const centre = [0, up, 0.034],
+      normal = [0, 0, 1],
+      radius = wide / 2,
+      half = wide * 0.43,
+      top = up - radius - 0.025;
+    faces.use(SURFACE.metal, STEEL, 0.38);
+    faces.drum([0, -0.08, 0], up + 0.14, [0.034, 0.034]);
+    layRound(
+      faces,
+      centre,
+      normal,
+      [
+        [0, 0],
+        [radius, 0],
+        [radius, 0.028],
+      ],
+      28,
+    );
+    faces.use(SURFACE.paint, C(plate), 0.19);
+    layRound(
+      faces,
+      centre,
+      normal,
+      [
+        [radius, 0.028],
+        [0, 0.028],
+      ],
+      28,
+    );
+    faces.use(SURFACE.paint, DARK, 0.23);
+    faces.slab([-half, half], [top - 3 * half, top], [0.034, 0.06], SIDE.all);
+    faces.use(SURFACE.paint, C(stripe), 0.22);
+    for (const row of [0, 1, 2]) {
+      const mark = (u, v) => [u * half, top - (row + v) * half, 0.063];
+      for (const side of fork ? [-1, 1] : [1]) {
+        const start = fork ? 0 : -1;
+        faces.face([
+          mark(side * start, side > 0 ? 0.56 : 0.08),
+          mark(side, side > 0 ? 1 : 0.52),
+          mark(side * start, side > 0 ? 0.08 : 0.56),
+          mark(side, side > 0 ? 0.52 : 1),
+        ]);
+      }
+    }
+    faces.use(SURFACE.paint, WHITE, 0.12);
+    const arrow = (x, y, dx, dy, length) => {
+      const at = (u, v) => [(x + dx * u - dy * v) * radius, up + (y + dy * u + dx * v) * radius, 0.065];
+      faces.face([at(-length, -0.09), at(-0.28, -0.09), at(-length, 0.09), at(-0.28, 0.09)]);
+      faces.face([at(-0.34, -0.31), at(0, 0), at(-0.34, 0.31), at(0, 0)]);
+    };
+    if (fork) {
+      arrow(-0.24, 0.82, 0, 1, 1.57);
+      arrow(0.76, 0, 1, 0, 1);
+    } else arrow(0.57, -0.57, Math.SQRT1_2, -Math.SQRT1_2, 1.53);
+  },
+  /** A pedestrian crossing. Square side `wide` and lower edge height `foot` in metres, `plate` in sRGB. */
+  crossingSign(faces, { wide = 0.66, foot = 1.72, plate = BLUE_PLATE }) {
+    const high = foot + wide,
+      half = wide / 2,
+      edge = [
+        [0, foot, 0],
+        [half, foot, 0],
+        [half, high, 0],
+        [-half, high, 0],
+        [-half, foot, 0],
+        [0, foot, 0],
+      ];
+    faces.use(SURFACE.metal, TUBES, 0.48);
+    faces.drum([0, 0, 0], foot + wide * 0.85, [0.032, 0.032]);
+    foldedPlate(faces, roundLine(edge, wide * 0.07, 0.4), foot + half, 0.93, WHITE, C(plate));
+    pedestrian(faces, wide, foot);
+  },
+  /** A speed hump warning with a rounded triangular rim. `wide` is the side in metres, `foot` the height of its base. Optional `name` on the plate below. `border` and `plate` are sRGB. */
+  humpSign(faces, { wide = 0.9, foot = 1.62, name, border = RED_BORDER, plate = BLUE_PLATE }) {
+    const red = C(border),
+      high = (wide * Math.sqrt(3)) / 2,
+      mid = foot + high / 3,
+      edge = [
+        [0, foot, 0],
+        [wide / 2, foot, 0],
+        [0, foot + high, 0],
+        [-wide / 2, foot, 0],
+        [0, foot, 0],
+      ],
+      rim = roundLine(edge, wide * 0.064, 0.38);
+    faces.use(SURFACE.metal, TUBES, 0.48);
+    faces.drum([0, 0, 0], mid + high * 0.25, [0.032, 0.032]);
+    foldedPlate(faces, rim, mid, 0.74, red, WHITE);
+    const silhouette = u => [wide * u, foot + high * (0.22 + 0.16 * Math.max(0, 1 - (u / 0.155) ** 2) ** 2), 0.054];
+    faces.use(SURFACE.paint, DARK, 0.22);
+    for (let i = -10; i < 10; i++) {
+      const a = silhouette(i * 0.022),
+        b = silhouette((i + 1) * 0.022);
+      faces.face([[a[0], foot + high * 0.16, a[2]], [b[0], foot + high * 0.16, b[2]], a, b]);
+    }
+    if (!name) return;
+    const across = [-0.46 * wide, 0.46 * wide],
+      board = [foot - 0.28 * wide, foot - 0.04 * wide];
+    faces.use(SURFACE.metal, STEEL, 0.45);
+    faces.slab(across, board, [0.032, 0.05], SIDE.all);
+    faces.use(SURFACE.paint, C(plate), 0.28);
+    faces.panel(across[0] + 0.01, board[0] + 0.01, across[1] - 0.01, board[1] - 0.01, 0.053);
+    faces.use(SURFACE.paint, WHITE, 0.18);
+    write(faces, name, across, board, 0.057);
+  },
   /** Boxes on a foot that sell newspapers, `count` in a row, each of a colour of its own; a few lean. */
   paperBoxes(faces, { count = 4, pick }) {
     const chance = chanceOf(pick);

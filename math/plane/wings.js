@@ -1,6 +1,6 @@
 /**
  * The wings of a house: the rectangles its outline is made of, each as long and as broad as goes into it, lying into each other as wings do. A roof hipped over each of
- * them meets the others in valleys. Worker-safe.
+ * them meets the others in valleys. The house may be turned any way. Worker-safe.
  *
  * ```js
  * import { wingsOf } from 'roamwright/math/plane/wings.js';
@@ -14,19 +14,36 @@
  */
 import { polygonArea, insidePolygon } from './polygon.js';
 
-const SAME = 0.05; // metres between two lines that are one
+const SAME = 0.35; // metres between two lines that are one
+
+// The way most of an outline's walls run, radians, a quarter turn being the same.
+function mainWay(outline) {
+  let [sin, cos] = [0, 0];
+  outline.forEach(([bx, bz], i) => {
+    const [ax, az] = outline.at(i - 1),
+      long = Math.hypot(bx - ax, bz - az),
+      turn = Math.atan2(bz - az, bx - ax) * 4;
+    sin += Math.sin(turn) * long;
+    cos += Math.cos(turn) * long;
+  });
+  const way = Math.atan2(sin, cos) / 4;
+  return Math.abs(way) < 1e-6 ? 0 : way;
+}
 
 const linesOf = values => values.sort((a, b) => a - b).filter((value, i, all) => !i || value - all[i - 1] > SAME);
 
 /**
- * @param {number[][]} outline `[[x, z], ...]`, its walls along x and z; where one goes aslant the wing reaches as far as the middle of its fields lies within.
+ * @param {number[][]} outline `[[x, z], ...]`, its walls mostly at right angles; where one goes aslant the wing reaches as far as the middle of its fields lies within.
  * @param {object} [options]
  * @param {number} [options.least=2] Metres: a wing is no narrower, unless there is no other.
  * @returns {number[][][]} An outline of four corners for each, those that cover most first, turned the way `outline` is after `cleanOutline`.
  */
 export function wingsOf(outline, { least = 2 } = {}) {
-  const [across, down] = [0, 1].map(axis => linesOf(outline.map(point => point[axis]))),
-    isIn = across.slice(1).map((x, i) => down.slice(1).map((z, k) => insidePolygon(outline, (x + across[i]) / 2, (z + down[k]) / 2))),
+  const way = mainWay(outline),
+    [cos, sin] = [Math.cos(way), Math.sin(way)],
+    own = outline.map(([x, z]) => [x * cos + z * sin, z * cos - x * sin]), // turned so that its walls run along x and z
+    [across, down] = [0, 1].map(axis => linesOf(own.map(point => point[axis]))),
+    isIn = across.slice(1).map((x, i) => down.slice(1).map((z, k) => insidePolygon(own, (x + across[i]) / 2, (z + down[k]) / 2))),
     size = (i, k) => (across[i + 1] - across[i]) * (down[k + 1] - down[k]),
     open = isIn.map(row => [...row]),
     all = [];
@@ -62,5 +79,7 @@ export function wingsOf(outline, { least = 2 } = {}) {
     wings.push([[across[i0], down[k0]], [across[i0], down[k1]], [across[i1], down[k1]], [across[i1], down[k0]]]); // prettier-ignore
   }
   if (!wings.length) return [outline];
-  return wings.map(wing => (polygonArea(wing) < 0 ? wing.reverse() : wing));
+  return wings
+    .map(wing => wing.map(([x, z]) => [x * cos - z * sin, x * sin + z * cos]))
+    .map(wing => (polygonArea(wing) < 0 ? wing.reverse() : wing));
 }

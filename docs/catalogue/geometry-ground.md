@@ -32,10 +32,11 @@ import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
 const lot = [[0, 0], [40, 0], [40, 17], [0, 17]],
   { bays, marks } = carPark({ points: lot });
 console.log(bays.length); // a car may stand at the `x`, `z` of each, turned by its `yaw`
+const beside = carPark({ points: [[0, 0], [24, 0], [24, 3], [0, 3]], kerb: [[0, 0], [24, 0]], paint: 0 }); // four cars facing east without painted dividers
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1: 32 }, areas: [{ points: lot, surface: 'asphalt', colour: 0x55565a }, ...marks] });
 ```
 
-**Gives back:** `bays`: the middle of each, `way` how one drives into it and `yaw` the turn of a car that did, its nose along +z at 0; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: whether there is room for each bay that was tried, a 0 or a 1. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
+**Gives back:** `bays`: the middle of each, `way` how one drives into it and `yaw` the turn of a car that did, its nose along +z at 0; a directed bay fixes which end is the front; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: whether there is room for each bay that was tried, a 0 or a 1. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
 
 ## A drain across a square, a gully by a kerb, a gully's cover or a manhole in paving or a road
 
@@ -50,7 +51,7 @@ const road = { line: [[-24, -2], [24, -2]], width: 6, surface: 'asphalt', colour
 layGround({ areas: [paving, road, ...kerbIron(road), ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect: { x0: -24, z0: -8, x1: 24, z1: 16 } });
 ```
 
-**Gives back:** Areas, the slot after its slabs or one strip of slotted covers. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js), [bilkent/things.js](../../examples/bilkent/things.js).
+**Gives back:** Areas, the slot after its slabs or one strip of slotted covers. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
 
 ## A kerb, a bed's edge or a path's border that runs round its corners as stones are laid
 
@@ -77,7 +78,7 @@ country.heightAt(300, 0);
 country.tiles.forEach((tile, i) => country.buildTile(i)); // `CityFaces`, each when it is wanted
 ```
 
-**Gives back:** `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of them are all but those `round.later` puts off. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-today/worker.js](../../examples/istanbul-today/worker.js).
+**Gives back:** `growsAt(x, z, spread)` checks grass clearance as in `layGround`; `bareAt` omits raised rims, `worked` has only grades, `half` and `whole` how far the land and the country go from the origin at most; `tiles` the squares they are built in, the land's own first and the nearest to the origin first of each; the `first` of them are all but those `round.later` puts off. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js), [istanbul-today/worker.js](../../examples/istanbul-today/worker.js).
 
 ## A path from every door to the next way, and steps as broad as the place between two lawns
 
@@ -112,7 +113,7 @@ const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, jets:
 // layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
 ```
 
-**Shown by:** [bilkent/square.js](../../examples/bilkent/square.js), [bilkent/things.js](../../examples/bilkent/things.js).
+**Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/center/junctions.js](../../examples/bilkent/center/junctions.js).
 
 ## A ramp beside the steps to a door
 
@@ -183,6 +184,7 @@ const ground = layGround({
   areas: [
     { points: [[-20, -20], [20, -20], [20, 20], [-20, 20]], surface: 'setts', colour: 0x9a948a, edge: { width: 0.3, rise: 0.02 } },
     { line: [[20, 0], [60, 4]], width: 6, surface: 'asphalt', colour: 0x55555a, rise: -0.12, group: 'road', edge: { width: 0.15 } },
+    { line: [[20, 4], [60, 8]], width: 2, surface: 'flags', colour: 0xaba79d, edge: { side: 'right', width: 0.12, rise: 0.09 } },
   ],
   flights: [{ from: [-20, 0], to: [-23, 0], width: 5, steps: 6, y0: 0, y1: -0.9 }],
 });
@@ -190,11 +192,10 @@ ground.heightAt(0, 0);
 for (const tile of ground.tiles()) scene.add(cityMesh(tile.faces, material));
 ```
 
-**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too; `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `laidAt` includes the base and omits the stones of an edge; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
+**Gives back:** `heightAt(x, z)` is where one stands, on a step and a rim too. `growsAt(x, z, spread = 0)` asks whether a tuft centred on grass clears paving and raised and flush edging by its spread in metres. `bareAt` skips the rim; `surfaceAt(x, z)` the name of what one stands on; `areaAt(x, z)` its row, or null; `laidAt` includes the base and omits the stones of an edge; `tiles()` goes through `{ x, z, faces }`, and `boxes()` with `buildBox(box)` builds them one by one in any order; `solids` are the flights' rails, as `createSpaces().addSolids` takes them; `edgesOf(area)` the stones along the edge of one of `areas`, or of one of `kerbs`, as `Beam`s (area-edges.js).
 
 **Made of:**
 
-- `geometry/ground/area-edges.js`: The stones along the edges of a ground's areas: a kerb, the rim of a bed or a pool, the wall that holds a terrace, or the bare step where two levels meet.
 - `geometry/ground/ground-pieces.js`: The visible surface of one cell of laid ground, after cutting it into areas.
 
 ## A wall or a fence that steps with the ground, or how uneven the ground is under something
@@ -242,7 +243,7 @@ const areas = [
 ];
 ```
 
-**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/road-looks.js](../../examples/bilkent/road-looks.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
 
 ## An old street whose asphalt was dug up and patched
 
@@ -339,7 +340,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js), [istanbul-1580/ground.js](../../examples/istanbul-1580/ground.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## How far any place lies from a town's wall or a lake's shore
 
@@ -406,21 +407,23 @@ const roads = [{ line: [[-60, 0], [60, 0]], width: 7 }, { line: [[0, 0], [0, 50]
 
 ## Marks on a road: crossings, lines between lanes, a strip for bicycles
 
-`roadMarks` of `geometry/ground/road-marks.js` ([Parts](part.md)). What is painted on a road, as areas for a laid ground: broad bars where people cross, with studded plates at both kerbs, lines whole or dashed between the lanes, a strip of colour for bicycles, a line to stop at. Each row follows a line of its own, bent as it may be. Worker-safe.
+`roadMarks` of `geometry/ground/road-marks.js` ([Parts](part.md)). What lies on a road, as areas for a laid ground: broad bars where people cross, with flared ramps or studded plates at the kerbs, lines whole or dashed between the lanes, a strip of colour for bicycles, a line to stop at, a speed hump. A hump is straight, other marks can bend. Worker-safe.
 
 ```js
 import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
-import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { roadMarks, crossingApron } from 'roamwright/geometry/ground/road-marks.js';
 
 const marks = roadMarks([
   { line: [[0, 0], [14, 0]], bars: { long: 3.4, wide: 0.6, gap: 0.6 }, plates: { colour: 0xd8a51f, rise: 0.15, group: 'pavement' } }, // a crossing
+  { line: [[0, 12], [6, 12]], hump: { high: 0.06, deep: 0.5, panel: 0.45, alternate: 0xb59a4e }, colour: 0x38393b }, // over the lane
   { line: [[7, 4], [7, 90]], at: [-3.3, 0, 3.3], width: 0.12, dash: [3, 9] }, // four lanes
   { line: [[7, 4], [9, 50], [7, 90]], at: [6.2], width: 1.8, colour: 0x3f7f58 }, // a green strip for bicycles
 ]);
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
+const ramp = crossingApron({ from: [13.5, 0], to: [15.7, 0], run: 1.5 }); // before a road ending at x = 14
 ```
 
-**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+**Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/center/junctions.js](../../examples/bilkent/center/junctions.js).
 
 ## People and a visitor who walk out on a jetty or a deck
 
@@ -450,7 +453,7 @@ roads[0].line; // [[0, y, 0], [0, y, 6], ...]
 roadHeights(roads)(1, 30); // the first one's there
 ```
 
-**Gives back:** For each road its points as `[x, y, z]`, more of them than were given. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** For each road its points as `[x, y, z]`, more of them than were given. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
 
 ## Roads that bend in curves, though the map tells them by a few points
 
@@ -566,7 +569,46 @@ const graded = gradeWays({
 graded[1].line; // [[0, y, 40], [0, y - 1.5, 44]]
 ```
 
-**Gives back:** For each way its points as `[x, y, z]`. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+**Gives back:** For each way its points as `[x, y, z]`. Points of one way so close that they are the same place are given once. **Shown by:** [bilkent/levels.js](../../examples/bilkent/levels.js).
+
+## The rounded kerbs of a road junction, its slip lanes and traffic islands
+
+`junctionKerbs` of `geometry/ground/junction-kerbs.js` ([Parts](part.md)). What rounds a junction: roads laid across one another meet in sharp corners, and here each corner gets the sweep a kerb has. Where the land between two roads runs out in a point, its nose is cut back to a round one. The islands that the lanes leave between them are found too, to be paved. Worker-safe.
+
+```js
+import { junctionKerbs, trafficIslands } from 'roamwright/geometry/ground/junction-kerbs.js';
+
+const roads = [{ width: 7, line: [[-60, 0], [60, 0]] }, { width: 6, line: [[0, 60], [0, 0]] }, { width: 4.8, line: [[0, 40], [2, 22], [14, 7], [34, 0]] }];
+const box = { x0: -70, z0: -70, size: 140 },
+  asphalt = { surface: 'asphalt', rise: -0.13, group: 'road', edge: { width: 0.18, surface: 'granite' } };
+const areas = [
+  ...trafficIslands(roads, box).map(({ points }) => ({ points, surface: 'flags' })), // first the paving: the roads cut it off at their kerbs
+  ...junctionKerbs(roads, box).map(({ points }) => ({ ...asphalt, points })),
+  ...roads.map(road => ({ ...asphalt, ...road })),
+];
+```
+
+**Shown by:** [bilkent/center/junctions.js](../../examples/bilkent/center/junctions.js).
+
+## The walls of a pit dug in the ground, or a hem round the border of a piece of land
+
+`groundSides` of `geometry/ground/ground-sides.js` ([Parts](part.md)). The upright sides of laid ground, where it ends or is dug: the walls of pits and of flights cut into a slope, up to whatever lies beside them, and the hem that hangs down from its border, so that nobody sees under the land. `layGround` builds them for each of its tiles. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { groundSides } from 'roamwright/geometry/ground/ground-sides.js';
+
+const { digSides, hang } = groundSides({
+  ...{ rect: { x0: 0, z0: 0, x1: 48, z1: 48 }, cell: 2, base: { surface: 'grass', colour: 0x7a8052 }, skirt: 1 },
+  heightAt: () => 0,
+  pits: [{ points: [[10, 10], [14, 10], [14, 14], [10, 14]], floorAt: () => -2 }],
+});
+const faces = new CityFaces();
+digSides(faces, { x0: 0, z0: 0, x1: 48, z1: 48 });
+hang(faces, { x0: 0, z0: 0, x1: 48, z1: 48 });
+```
+
+**Gives back:** Each adds to `faces` what lies in a box `{ x0, z0, x1, z1 }`.
 
 ## To find where a coast or a field's edge runs dead straight and looks drawn by hand
 
@@ -630,14 +672,16 @@ for (const { x, y, z, halfWide, halfDeep } of standingGround(steps).treads) cons
 `PointBuckets` of `geometry/ground/point-buckets.js` ([Matter and motion](matter.md)). Finds what stands near a place among thousands of things, without looking at them all.
 
 ```js
-import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
+import { PointBuckets, insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 
 const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
   near = new PointBuckets(trees, 4, tree => tree.r); // cells of four metres
 near.some(2, 1, 1, () => true); // whether one stands within a metre
+const built = insideFootprints([[[0, 0], [3, 0], [1, 3]]]);
+built(1, 1); // inside a house
 ```
 
-**Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
+**Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/country.js](../../examples/bilkent/country.js).
 
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 
@@ -655,3 +699,7 @@ const plots = griddedPlaces({ columns: 9, rows: 5, apart: [16, 14], loose: [2, 3
 // round a middle, and as the `places` of one part in a recipe (docs/make-a-house.md)
 const heads = asPlaces(roundPlaces({ count: 12, inner: 1.5, outer: 4 }), ({ share }) => ({ up: 0.1 * share }));
 ```
+
+## Inner parts that several share
+
+- `geometry/ground/area-edges.js`: The stones along the edges of a ground's areas: a kerb, the rim of a bed or a pool, the wall that holds a terrace, or the bare step where two levels meet.

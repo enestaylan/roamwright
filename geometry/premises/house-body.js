@@ -76,7 +76,7 @@ function stretchOf({ from, to, look }, outline, looks, cellars) {
  * @param {number[][]} [house.doors] Where its shut doors are, in the world; one in the middle of its longest wall unless told.
  * @param {{ wide?: number, high?: number, leaves?: number, look?: object }} [house.door] What they are like, 1.8 m wide with two leaves unless told; `look` as `buildShutDoor` has it.
  * @param {object} o
- * @param {Record<string, object>} o.looks The kinds of fronts there are, each as `front` of a plan has it, with `ground`, the front of the ground floor alone, if that is another. For a stretch
+ * @param {Record<string, object>} o.looks The kinds of fronts there are, each as `front` of a plan has it, with `ground`, the front of the ground floor alone, if that is another. An `entrance` gives a shut glazed door its `wide` and `high` in metres, `panes`, `bar` and `frame` as for a window. For a stretch
  *   also: `only`, the storeys that have its windows, 0 the ground floor, and `isBelow`, whether they go on down into the cellars.
  * @param {(x: number, z: number) => number} o.groundAt The land. @param {number} [o.foot=5] Metres its walls go down under its lowest floor.
  * @returns {object} A plan for `readBuilding`.
@@ -108,7 +108,18 @@ export function houseBody(
     ),
     storeys: levels.map((level, i) => ({
       ...level,
-      rooms: { name: 'rooms', ...(i === cellars + 1 && { doors: places.map(at => ({ ...DOOR, ...door, at })) }) },
+      rooms: {
+        name: 'rooms',
+        ...(i === cellars + 1 && {
+          doors: places.map(at => ({
+            ...DOOR,
+            wide: front.entrance?.wide ?? DOOR.wide,
+            ...(front.entrance?.high && { high: front.entrance.high }),
+            ...door,
+            at,
+          })),
+        }),
+      },
     })),
   };
 }

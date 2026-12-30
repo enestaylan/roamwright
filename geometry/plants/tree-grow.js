@@ -82,7 +82,7 @@ function skeleton(species, random) {
 }
 
 /**
- * Grows one tree of a species: the same species and seed give the same tree.
+ * Grows one tree of a species: the same species and seed give the same tree. Even a sapling keeps its stem at every distance.
  * @param {object} species - The kind's numbers (tree-species.js): a tree of lobes (`crown`), of one leader (`whorls`), or
  *   a bare bole (neither).
  * @param {number} seed - The tree's own seed.
@@ -108,15 +108,17 @@ export function growTree(species, seed, { crownOnly = false, distant = false } =
     lightWood = leaf && shapeParts();
   axes.forEach((axis, k) => {
     if (axis.rank > 1 && axis.path.length < 3 && leaf) return; // a last shoot is drawn on its own spray
-    const stout = Math.max(...axis.radii),
+    // A nursery tree can be thinner than a mature tree’s twigs. Its stem still has to carry the crown.
+    const stemSides = k ? 0 : 3,
+      stout = Math.max(...axis.radii),
       sides = sidesFor(NEAR_SIDES, stout),
-      few = sidesFor(FAR_SIDES, stout),
+      few = sidesFor(FAR_SIDES, stout) || stemSides,
       flare = k || crownOnly ? undefined : swell,
       broken = { snapped: !k && !!bole.snapped },
       limb = !k && crownOnly ? aboveClear(axis, bole.clear) : axis,
       sapling = young && stout < wood.girth * 0.3 && { tint: young, bark: BARKS.bare },
       ringed = Math.min(clamp(stout * 4, 0.25, 0.5), bole.height / 6),
-      light = sidesFor(LIGHT_SIDES, stout);
+      light = sidesFor(LIGHT_SIDES, stout) || stemSides;
     if (stout >= (wood.least ?? 0))
       skinLimb(near, thinned(limb, stout < 0.02 ? 0.55 : ringed), {
         ...look,

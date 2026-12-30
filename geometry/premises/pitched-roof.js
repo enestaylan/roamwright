@@ -1,0 +1,210 @@
+/**
+ * The roof of a building that slopes in from every side of its outline, with its edge, what is seen from under it, the capping tiles along its hips and its ridge, and its chimneys. Worker-safe.
+ *
+ * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildChimneys, pitchRoof } from 'roamwright/geometry/premises/pitched-roof.js';
+ *
+ * const faces = new CityFaces(),
+ *   roof = { kind: 'pitched', slope: 0.5, eave: 0.6, surface: 'pantiles', colour: 0xa9573c, chimneys: 2 },
+ *   outline = [[0, 0], [0, 9], [16, 9], [16, 0]];
+ * pitchRoof(faces, outline, { top: 6, roof, within: outline });
+ * buildChimneys(faces, { top: 6, roof, pieces: [outline] });
+ * ```
+ *
+ * @level part
+ * @need a hipped roof of tiles over any convex outline, with caps on its hips and chimneys
+ * @module
+ */
+import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { C } from '../builder/primitives.js';
+import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
+import { insetPolygon, insidePolygon, polygonArea } from '../../math/plane/polygon.js';
+import { lay } from './level-faces.js';
+
+/** Metres its edge is high. */
+export const EDGE = 0.16;
+
+const FELT = 0x77736b,
+  SHORT = 0.01, // metres a gutter ends before a wall
+  GUTTER = 0.14, // metres it is wide and deep
+  ZINC = 0x8f959a,
+  CAP = 0.075, // metres, half the breadth of a capping tile
+  STACK = Object.freeze({ wide: 0.62, deep: 0.5, high: 0.85, surface: 'render', colour: 0xd9d2c0, cap: 0xa9a49a, pots: 0xa35a40 }), // of a chimney, over the roof beside it
+  use = (faces, { surface = 'felt', colour = FELT, wear = 0.4, seed = 9 }) => faces.use(SURFACE[surface], C(colour), wear, seed);
+
+// What of a convex piece lies where a linear measure of the place is under nought.
+function under(points, measure) {
+  const kept = [];
+  points.forEach((point, i) => {
+    const next = points[(i + 1) % points.length],
+      [a, b] = [measure(...point), measure(...next)];
+    if (a <= 0) kept.push(point);
+    if (a * b < 0) kept.push([point[0] + ((next[0] - point[0]) * a) / (a - b), point[1] + ((next[1] - point[1]) * a) / (a - b)]);
+  });
+  return kept.length > 2 ? kept : null;
+}
+
+// The stretches of a line that lie out of an outline, each `[from, to]` metres along it. `out`: how far to its right it is looked at.
+function outOf(within, from, to, out) {
+  const { frame, length } = wallFrame(from, to, 0),
+    placed = ([x, z]) => [(x - from[0]) * frame.ax + (z - from[1]) * frame.az, (x - from[0]) * frame.nx + (z - from[1]) * frame.nz - out],
+    cuts = [0, length];
+  within.forEach((point, i) => {
+    const [[u0, v0], [u1, v1]] = [placed(point), placed(within[(i + 1) % within.length])];
+    if (v0 * v1 < 0) cuts.push(Math.min(length, Math.max(0, u0 + ((u1 - u0) * v0) / (v0 - v1))));
+  });
+  cuts.sort((a, b) => a - b);
+  return cuts.slice(1).flatMap((end, i) => {
+    const start = cuts[i],
+      u = (start + end) / 2,
+      isIn = insidePolygon(within, from[0] + frame.ax * u + frame.nx * out, from[1] + frame.az * u + frame.nz * out);
+    return end - start > 0.05 && !isIn ? [[start, end]] : [];
+  });
+}
+
+/**
+ * @param {import('../builder/city-surface.js').CityFaces} faces
+ * @param {number[][]} outline Convex, counter-clockwise from above.
+ * @param {{ top: number, roof: object, within: number[][] }} o `top`, the height of the walls; `roof` as a plan has it; `within`, the outline of the storey under it: no eave where the roof meets
+ *   another of the same house. Set `roof.soffit` to a separate finish (`surface`, `colour`, `wear`) for the edge and underside; `roof.gutter` hangs a channel under
+ *   the eaves, of zinc unless it says `surface`, `colour`, `wear`.
+ */
+export function pitchRoof(faces, outline, { top, roof, within }) {
+  const { slope, eave } = roof,
+    isTiled = roof.surface === 'pantiles',
+    steep = Math.hypot(1, slope),
+    caps = [],
+    // no eave where it meets another roof of the same house
+    isEave = outline.map((from, i) => {
+      const { frame, length } = wallFrame(from, outline[(i + 1) % outline.length], 0);
+      return !insidePolygon(within, from[0] + (frame.ax * length) / 2 + frame.nx * 0.1, from[1] + (frame.az * length) / 2 + frame.nz * 0.1);
+    }),
+    out = insetPolygon(outline, isEave.map(is => (is ? -eave : 0))), // prettier-ignore
+    low = top - slope * eave,
+    offs = outline.map(([x, z], i) => {
+      const [nextX, nextZ] = outline[(i + 1) % outline.length],
+        long = Math.hypot(nextX - x, nextZ - z);
+      return (px, pz) => ((nextZ - z) * (px - x) - (nextX - x) * (pz - z)) / long;
+    });
+  use(faces, roof);
+  offs.forEach((off, i) => {
+    let piece = out;
+    offs.forEach((other, k) => {
+      if (k !== i && piece) piece = under(piece, (x, z) => off(x, z) - other(x, z));
+    });
+    if (!piece) return;
+    const [ax, az] = outline[i],
+      [bx, bz] = outline[(i + 1) % outline.length],
+      long = Math.hypot(bx - ax, bz - az),
+      along = (x, z) => [((x - ax) * (bx - ax) + (z - az) * (bz - az)) / long, off(x, z) * steep];
+    lay(faces, piece, (x, z) => top + slope * off(x, z), 1, isTiled ? along : undefined);
+    if (isTiled) caps.push(...hips(piece, off));
+  });
+  if (caps.length) capHips(faces, caps, { roof, heightAt: (x, z) => top + slope * Math.min(...offs.map(off => off(x, z))) });
+  // The fascia and underside may be boarded or rendered even where the slopes are tiled.
+  if (roof.soffit) use(faces, roof.soffit);
+  out.forEach((from, i) => {
+    if (!isEave[i]) return;
+    const to = out[(i + 1) % out.length];
+    faces.place(wallFrame(from, to, 0).frame, OPEN_SKY);
+    for (const [u0, u1] of outOf(within, from, to, 0.01)) faces.panel(u0, low - EDGE, u1, low);
+  });
+  if (roof.gutter) hangGutter(faces, out, { within, isEave, low, told: roof.gutter });
+  if (roof.gutter) use(faces, roof.soffit ?? { ...roof, surface: isTiled ? 'render' : roof.surface });
+  // also where the house steps back under it
+  const seen = convexParts(within).reduce((pieces, part) => pieces.flatMap(piece => cutBy(piece, part).outside), [out]);
+  for (const piece of seen) lay(faces, piece, () => low - EDGE, -1);
+}
+
+// A channel under each eave, closed at its ends.
+function hangGutter(faces, out, { within, isEave, low, told }) {
+  use(faces, { surface: 'metal', colour: ZINC, wear: 0.35, ...told });
+  out.forEach((from, i) => {
+    if (!isEave[i]) return;
+    const to = out[(i + 1) % out.length],
+      { frame, length } = wallFrame(from, to, 0);
+    faces.place(frame, OPEN_SKY);
+    for (const [u0, u1] of outOf(within, from, to, GUTTER / 2)) {
+      // round the corner of the roof; and short of a wall it comes to, not in its plane
+      const begins = u0 > 0 || !isEave.at(i - 1) ? u0 + SHORT : -GUTTER,
+        ends = u1 < length || !isEave[(i + 1) % out.length] ? u1 - SHORT : length + GUTTER;
+      faces.slab([begins, ends], [low - GUTTER, low - GUTTER + 0.015], [0, GUTTER], SIDE.bottom + SIDE.top);
+      faces.slab([begins, ends], [low - GUTTER, low - 0.015], [GUTTER - 0.012, GUTTER], SIDE.all);
+      for (const u of [begins, ends - 0.012]) faces.slab([u, u + 0.012], [low - GUTTER, low - 0.015], [0, GUTTER], SIDE.all);
+    }
+  });
+}
+
+// The edges of a slope at which it meets another: all but its eave.
+const hips = (piece, off) =>
+  piece
+    .map((from, i) => [from, piece[(i + 1) % piece.length]])
+    .filter(([[ax, az], [bx, bz]]) => Math.abs(off(ax, az) - off(bx, bz)) > 0.05 || off((ax + bx) / 2, (az + bz) / 2) > 0.3);
+
+// Round tiles over them, each once.
+function capHips(faces, caps, { roof, heightAt }) {
+  const done = new Set();
+  faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
+  use(faces, { ...roof, surface: 'render', wear: 0.55 });
+  for (const ends of caps) {
+    const key = ends.map(([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`).sort().join(); // prettier-ignore
+    if (done.has(key) || Math.hypot(ends[0][0] - ends[1][0], ends[0][1] - ends[1][1]) < 0.2) continue;
+    done.add(key);
+    const [from, to] = ends.map(([x, z]) => [x, heightAt(x, z) + 0.012, z]);
+    faces.bar(from, to, CAP);
+  }
+}
+
+/**
+ * Chimneys on such a roof, each with its cap and two pots.
+ *
+ * @param {import('../builder/city-surface.js').CityFaces} faces
+ * @param {{ top: number, roof: object, pieces: number[][][] }} o `roof.chimneys`: how many, along the ridge of its broadest wing, or where they stand, `[[x, z], ...]`; `roof.stack`: how one is, `wide`, `deep`, `high` over the roof, `surface`, `colour`, and the colours of its `cap` and `pots`; `pieces`, the convex outlines the roof is laid over.
+ */
+export function buildChimneys(faces, { top, roof, pieces }) {
+  const { chimneys, slope } = roof,
+    { wide, deep, high, surface, colour, cap, pots } = { ...STACK, ...roof.stack },
+    // the height of the roof over a point, metres: of the highest where two wings lie over one another
+    over = (x, z) =>
+      pieces
+        .filter(points => insidePolygon(points, x, z))
+        .reduce((highest, piece) => {
+          const near = piece.map(([ax, az], i) => {
+            const [bx, bz] = piece[(i + 1) % piece.length];
+            return Math.abs((bz - az) * (x - ax) - (bx - ax) * (z - az)) / Math.hypot(bx - ax, bz - az);
+          });
+          return Math.max(highest, top + slope * Math.min(...near));
+        }, top),
+    broadest = pieces.reduce((best, piece) => (polygonArea(piece) > polygonArea(best) ? piece : best)),
+    places = Array.isArray(chimneys) ? chimneys : alongRidge(broadest, chimneys);
+  faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
+  for (const [x, z] of places) {
+    const head = over(x, z) + high,
+      box = (half, side, v0, v1) => faces.slab([x - half, x + half], [v0, v1], [z - side, z + side], SIDE.all);
+    use(faces, { surface, colour, wear: 0.6 });
+    box(wide / 2, deep / 2, top, head);
+    use(faces, { surface: 'concrete', colour: cap, wear: 0.6 });
+    box(wide / 2 + 0.06, deep / 2 + 0.06, head, head + 0.08);
+    use(faces, { surface: 'render', colour: pots, wear: 0.6 });
+    for (const s of [-1, 1]) faces.drum([x + (s * wide) / 4, head + 0.08, z], 0.26, [0.09, 0.075]);
+  }
+}
+
+// So many places side by side along the longest side of a house, a little off its middle line.
+function alongRidge(outline, many) {
+  let long = 0,
+    [ax, az] = [1, 0];
+  outline.forEach(([bx, bz], i) => {
+    const [px, pz] = outline.at(i - 1),
+      length = Math.hypot(bx - px, bz - pz);
+    if (length > long) [long, ax, az] = [length, (bx - px) / length, (bz - pz) / length];
+  });
+  const size = outline.length,
+    [mx, mz] = outline.reduce(([x, z], [px, pz]) => [x + px / size, z + pz / size], [0, 0]);
+  return Array.from({ length: many }, (_, i) => {
+    const u = ((i + 0.5) / many - 0.5) * long * 0.72,
+      off = (i % 2 ? -1 : 1) * 0.9;
+    return [mx + ax * u - az * off, mz + az * u + ax * off];
+  }).filter(([x, z]) => insidePolygon(outline, x, z));
+}

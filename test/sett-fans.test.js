@@ -1,16 +1,16 @@
 // The fans in which setts are laid: what a land says of them reaches its ground, and what it leaves out is as it was.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SURFACE } from '../geometry/builder/city-surface.js';
+import { SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { slotDrain } from '../geometry/ground/drains.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { SETT_FANS, cityUniforms, settFans } from '../rendering/towns/city-material.js';
 
-test('four rows of fans go to the ground as four vectors each, and one that is told changes only what it names', () => {
+test('five rows of fans go to the ground as four vectors each, and one that is told changes only what it names', () => {
   const usual = settFans(),
     told = settFans([{}, { panel: 2.2, wide: 1 }]);
-  assert.equal(usual.length, 16);
-  for (let row = 0; row < 4; row++) {
+  assert.equal(usual.length, 20);
+  for (let row = 0; row < 5; row++) {
     const [shape, stone, panels] = usual.slice(row * 4);
     assert.deepEqual(shape.toArray(), [SETT_FANS.wide / 2, SETT_FANS.sett, SETT_FANS.joint / 2, SETT_FANS.low]);
     assert.deepEqual(stone.toArray(), [SETT_FANS.dark, SETT_FANS.relief, SETT_FANS.spread, SETT_FANS.hues]);
@@ -23,6 +23,13 @@ test('four rows of fans go to the ground as four vectors each, and one that is t
 });
 
 test('each seed selects its own courses, centre width, slab length and joint growth', () => {
+  const hex = settFans([{}, {}, {}, { pattern: 'hexagons', sett: 0.14, joint: 0.008 }, { pattern: 'hexagons', sett: 0.23, joint: 0.007 }]);
+  assert.equal(hex[19].x, 4);
+  assert.equal(hex[16].y, 0.23);
+  assert.equal(hex[16].z, 0.0035);
+  assert.equal(hex[15].x, 4);
+  assert.equal(hex[12].y, 0.14);
+  assert.equal(hex[12].z, 0.004);
   const patterns = ['fans', 'quarters', 'rows', 'rings'];
   const rows = settFans(patterns.map(pattern => ({ pattern, band: 0.32, trim: 0.25, length: 0.54, moss: 0.7 })));
   for (let i = 0; i < patterns.length; i++) assert.deepEqual(rows[i * 4 + 3].toArray(), [i, 0.08, 0.54, 0.7]);
@@ -46,13 +53,13 @@ test('a turned grid keeps its phase across tiles and a cast drain follows the pa
         y = position[3 * i + 1],
         z = position[3 * i + 2];
       assert.ok(Math.abs(y - heightAt(x, z)) < 1e-5);
-      if (kind[i * 4] === SURFACE.drain) {
+      if (kind[i * 4] % SURFACES === SURFACE.drain) {
         slabs++;
         assert.equal(kind[i * 4 + 1], 32);
         assert.ok(Math.abs(along[i * 2] + z) < 1e-5 && Math.abs(along[i * 2 + 1] - x - 3) < 1e-5);
       } else {
         panels++;
-        assert.equal(kind[i * 4], SURFACE.setts);
+        assert.equal(kind[i * 4] % SURFACES, SURFACE.setts);
         assert.ok(Math.abs(along[i * 2] - x * Math.cos(turn) - z * Math.sin(turn)) < 1e-5);
         assert.ok(Math.abs(along[i * 2 + 1] - z * Math.cos(turn) + x * Math.sin(turn)) < 1e-5);
       }

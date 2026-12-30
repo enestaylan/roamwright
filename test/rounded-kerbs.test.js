@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { beamsAlong, buildBeam } from '../geometry/ground/area-edges.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
 import { softCorners } from '../math/plane/soft-corners.js';
 
 const LAWN = [[0, 0], [30, 0], [30, 20], [0, 20]]; // prettier-ignore
@@ -52,18 +53,107 @@ test('the outer edge of a kerb is rounded off by its nose, and stands no higher 
   assert.equal(isOnCorner, false);
 });
 
-test('the caps of an isolated kerb meet every facet of its rounded lip', () => {
-  const faces = new CityFaces().use(SURFACE.granite, [0.5, 0.5, 0.5]);
-  const beams = beamsAlong({ line: [[0, 0], [1, 0]], closed: false, width: 0.2, beyond: () => 'road', levels: () => [0, 0.15] }); // prettier-ignore
-  for (const beam of beams) buildBeam(faces, beam, 0.03);
-  const { position } = faces.parts();
-  for (const end of [0, 1]) {
-    const rim = new Map();
-    for (let i = 0; i < position.length; i += 3) {
-      const [x, y, z] = position.slice(i, i + 3);
-      if (x === end && y > 0.1) rim.set(z, (rim.get(z) ?? 0) + 1);
+test('a sunken road rounds the kerb towards the tyres and meets the high walk without a slit', () => {
+  const ground = layGround({
+    heightAt: () => 0,
+    rect: { x0: -8, x1: 8, z0: -8, z1: 8 },
+    areas: [
+      {
+        line: [
+          [-8, 0],
+          [8, 0],
+        ],
+        width: 6,
+        surface: 'asphalt',
+        colour: 0x515151,
+        rise: -0.13,
+        edge: { width: 0.2, nose: 0.03 },
+      },
+    ],
+  });
+  const backs = new Set(),
+    fronts = new Set();
+  for (const { faces } of ground.tiles()) {
+    const { position, normal, kind } = faces.parts();
+    for (let at = 0; at < position.length / 3; at++) {
+      if (kind[4 * at] % SURFACES !== SURFACE.granite) continue;
+      const z = position[at * 3 + 2],
+        y = position[at * 3 + 1];
+      if (Math.abs(z) === 3 && y === 0) backs.add(Math.sign(z));
+      if (Math.abs(Math.abs(z) - 2.8) < 1e-5) assert.ok(y <= -0.0299);
+      if (normal[at * 4 + 1] > 0 && normal[at * 4 + 1] < 127) {
+        assert.ok(Math.abs(z) < 2.83 && z * normal[at * 4 + 2] < 0);
+        fronts.add(Math.sign(z));
+      }
     }
-    // At either end the four upper corners are shared by the lengthwise faces and their cap.
-    assert.deepEqual([...rim.values()].sort(), [3, 3, 4, 4]);
   }
+  assert.equal(backs.size, 2);
+  assert.equal(fronts.size, 2);
+});
+
+test('the caps of an isolated kerb meet every facet of its rounded lip', () => {
+  for (const inside of [true, false]) {
+    const faces = new CityFaces().use(SURFACE.granite, [0.5, 0.5, 0.5]);
+    const beams = beamsAlong({ line: [[0, 0], [1, 0]], closed: false, width: 0.2, beyond: () => 'road', levels: () => [0, 0.15] }); // prettier-ignore
+    for (const beam of beams) buildBeam(faces, beam, 0.03, inside);
+    const { position } = faces.parts();
+    for (const end of [0, 1]) {
+      const rim = new Map();
+      for (let i = 0; i < position.length; i += 3) {
+        const [x, y, z] = position.slice(i, i + 3);
+        if (x === end && y > 0.1) rim.set(z, (rim.get(z) ?? 0) + 1);
+      }
+      // At either end the four upper corners are shared by the lengthwise faces and their cap.
+      assert.deepEqual([...rim.values()].sort(), [3, 3, 4, 4]);
+    }
+  }
+});
+
+test('only the stretch of a road kerb by a paved strip takes its colour and rounded nose', () => {
+  const ground = layGround({
+    heightAt: () => 0,
+    rect: { x0: -8, x1: 8, z0: -8, z1: 8 },
+    areas: [
+      {
+        line: [
+          [-6, 4],
+          [0, 4],
+        ],
+        width: 2,
+        surface: 'flags',
+        colour: 0xdddddd,
+        kerbColour: 0xbb6040,
+        kerbNose: 0.03,
+      },
+    ],
+    kerbs: [
+      {
+        line: [
+          [-7, 3],
+          [7, 3],
+          [7, -3],
+          [-7, -3],
+        ],
+        group: 'road',
+        width: 0.2,
+        colour: 0x707070,
+        holds: { surface: 'asphalt', colour: 0x444444, rise: -0.13 },
+      },
+    ],
+  });
+  const seen = new Set();
+  for (const { faces } of ground.tiles()) {
+    const { position, kind, normal, paint } = faces.parts();
+    for (let i = 0; i < position.length / 3; i++) {
+      const x = position[3 * i],
+        z = position[3 * i + 2];
+      if (kind[4 * i] % SURFACES !== SURFACE.granite || z < 2.79 || Math.abs(x) < 0.1 || Math.abs(x) > 5.9) continue;
+      const isRed = paint[4 * i] > paint[4 * i + 1];
+      assert.equal(isRed, x < 0);
+      const bevel = normal[4 * i + 1] > 0 && normal[4 * i + 1] < 127;
+      if (bevel) assert.ok(isRed);
+      seen.add(bevel ? 'lip' : isRed ? 'red' : 'grey');
+    }
+  }
+  assert.deepEqual(seen, new Set(['lip', 'red', 'grey']));
 });

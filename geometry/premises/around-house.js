@@ -27,6 +27,7 @@ import { buildParasol } from '../towns/parasol.js';
 import { layAreaway } from './areaway.js';
 import { layColonnade } from './colonnade.js';
 import { layBridge } from './covered-bridge.js';
+import { layGablePorch } from './gable-porch.js';
 import { layDeck, layPorch } from './level-decks.js';
 import { serviceRows } from './front-services.js';
 import { nearestSide } from './level-faces.js';
@@ -58,6 +59,7 @@ const layParasols = ({ places, y = 0, colours, says, ...told }) => ({
 
 const STANDING = {
     porches: layPorch,
+    gables: layGablePorch,
     decks: layDeck,
     colonnades: layColonnade,
     bridges: layBridge,
@@ -83,7 +85,7 @@ function checked(around, name) {
  * Lays what a house brings with it.
  *
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building To its walls roofs go back.
- * @param {object} around Its `porches`, `decks`, `colonnades`, `bridges`, `things` and `services` (`serviceRows`); the other words are the ground's.
+ * @param {object} around Its `porches`, `gables`, `decks`, `colonnades`, `bridges`, `things` and `services` (`serviceRows`); the other words are the ground's.
  * @returns {{ solids: { points: number[][], y0: number, y1: number, floor?: boolean }[], things: object[], build: (faces: import('../builder/city-surface.js').CityFaces, panes: import('../builder/city-surface.js').CityFaces) => void }}
  *   All in the plan's frame; `things` are rows as `furnishRows` takes them; the glass goes into `panes`.
  */

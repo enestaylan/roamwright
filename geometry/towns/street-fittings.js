@@ -4,19 +4,23 @@
  * of faces. Worker-safe.
  *
  * ```js
- * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { CityFaces, OPEN_SKY } from 'roamwright/geometry/builder/city-surface.js';
  * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
  *
  * const faces = new CityFaces();
+ * buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, coat: 0xc3c4c6, view: OPEN_SKY, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
+ * buildFitting(faces, { kind: 'lightMast', heads: 6, up: 18, x: 15, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
+ * buildFitting(faces, { kind: 'islandSign', fork: true, x: 18, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
  * buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
  * buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
  * ```
  *
  * @level place
- * @need a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins or a roof over parked cars, for a street, a square, a park or a campus
+ * @need a street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, for a street, a yard, a square, a park or a campus
  * @module
  */
 
+import { layRound } from '../builder/city-round.js';
 import { C } from '../builder/primitives.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
@@ -30,6 +34,7 @@ import { coil, crates, drums, nets, ring } from './quay-things.js';
 import { buildParasol } from './parasol.js';
 import { LANE_FITTINGS } from './lane-fittings.js';
 import { SQUARE_FITTINGS } from './square-fittings.js';
+import { YARD_FITTINGS } from './yard-fittings.js';
 import { ROAD_LAMPS } from './road-lamps.js';
 import { ROAD_SIGNS } from './road-signs.js';
 import { STREET_IRON } from './street-iron.js';
@@ -42,26 +47,35 @@ const IRON = C(0x2b2f31),
   STEEL = C(0x8d9091),
   GALVANISED = C(0x6f7474),
   WOOD = C(0x8a6a48),
-  WARM = [1, 0.78, 0.5],
-  SOIL = C(0x4a3b2c);
+  WARM = [1, 0.78, 0.5];
 
 /** How far from the face of the kerb things stand, metres: lamps and signs, and the middle of a tree's pit. */
 export const FITTING_SETBACK = Object.freeze({ post: 0.55, tree: 0.95, front: 0.55 });
-/** Half the side of the open ground round a street tree, metres. */
-export const PIT_HALF = 0.62;
-
-const LAMP = { post: 8.2, arm: 1.7, low: 4.4, bracket: 3.9, reach: 0.75 };
+const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket: 3.9, reach: 0.75 };
 
 /**
  * One thing on a pavement.
  * @typedef {object} Fitting
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
- *   `bicycles` or `pit` (a tree's: `half` from its middle to its rim, {@link PIT_HALF} unless told; `down` how far the rim goes below its foot, for level earth in paving that slopes); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
+ *   `bicycles` or `pit` (a tree's: `half` from its middle to its rim, {@link geometry/towns/lane-fittings!PIT_HALF} unless told; `lean` how much it rises for a metre along its street and for one out of it, where the paving slopes); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
- *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
+ *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `lightMast`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
  *   beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
+ * @property {{gap: number, rise: number}} [view] Distance and height of the houses opposite in metres. Use OPEN_SKY in the open.
+ * @property {number} [coat] Paint on the lamp or signal pole and arms, sRGB. Omit for bare metal.
+ * @property {number} [up] Height in metres of a lamp post (8.2), or where a bracket hangs.
+ * @property {number} [arm] How far a street lamp reaches from its pole, in metres (1.7).
+ * @property {number} [housing] Paint on the signal heads and their curved shades, sRGB.
+ * @property {number} [button] Colour of a crossing push button, sRGB. Omit for no button.
+ * @property {boolean} [figures] Standing and striding figures in the pedestrian lenses.
+ * @property {'walk'|'drive'} [only] Fit just the crossing or the traffic head. Omit for both.
+ * @property {number} [side] On a signal, which side of the street, 1 or −1. Its walk head faces across the street.
+ * @property {number} [end] On a signal, 0 for the first end of the street, 1 for the last.
+ * @property {number} [armRise=0.27] Rise of a straight bracket from the mast to the head, metres.
+ * @property {number} [bow] Metres the arm sweeps up from its foot to the head. Omit for a straight arm.
+ * @property {boolean} [twin] A second lamp on the other side of the pole, over the opposite carriageway.
  * @property {number} leg The number of its street in the plan.
  * @property {number} pick 0 to 1: which of its forms and colours it has.
  * @property {number} [colour] sRGB, of what can be told: the boards of a `bench`.
@@ -200,17 +214,25 @@ export function planFittings(plan, { heightAt, seed = 0, stands = [] }) {
   return { items, trees };
 }
 
-function lampPost(faces, { pick }) {
-  const { post, arm } = LAMP,
-    paint = pick < 0.5 ? GALVANISED : STEEL;
-  faces.use(SURFACE.metal, paint, 0.5);
-  faces.drum([0, 0, 0], 0.9, [0.11, 0.1], { sides: 8, capped: false });
-  faces.drum([0, 0.9, 0], post - 0.9, [0.085, 0.05], { sides: 8, capped: false });
-  faces.bar([0, post - 0.15, 0], [0, post + 0.12, arm - 0.5], 0.032);
-  faces.use(SURFACE.metal, IRON, 0.3);
-  faces.slab([-0.16, 0.16], [post + 0.1, post + 0.19], [arm - 0.62, arm + 0.1], SIDE.all - SIDE.bottom);
-  faces.use(SURFACE.lamp, WARM, 0);
-  faces.slab([-0.13, 0.13], [post + 0.095, post + 0.12], [arm - 0.58, arm + 0.06], SIDE.bottom);
+function lampPost(faces, { pick, coat, up = LAMP.post, arm = LAMP.arm, twin = false, bow = 0, armRise = 0.27 }) {
+  const surface = coat === undefined ? SURFACE.metal : SURFACE.paint,
+    paint = coat === undefined ? (pick < 0.5 ? GALVANISED : STEEL) : C(coat),
+    head = up + 0.12,
+    // Opposing arms meet at the cap. A single straight bracket bolts to the side.
+    cap = bow || twin ? head - (bow || armRise) : up;
+  faces.use(surface, paint, 0.5);
+  faces.turned([0, 0, 0], [[0.11, 0], [0.1, 0.9], [0.085, 0.91], [0.05, cap], [0, cap]]); // prettier-ignore
+  for (const side of twin ? [1, -1] : [1]) {
+    faces.use(surface, paint, 0.5);
+    const sections = bow ? 6 : 1,
+      point = t => [0, head - (bow ? bow * (1 - t) ** 2 : armRise * (1 - t)), side * (arm - 0.5) * t];
+    for (let i = 0; i < sections; i++) faces.bar(point(i / sections), point((i + 1) / sections), 0.032);
+    const centre = side * (arm - LAMP.inset);
+    faces.use(SURFACE.metal, IRON, 0.3);
+    faces.slab([-0.16, 0.16], [up + 0.1, up + 0.19], [centre - 0.36, centre + 0.36], SIDE.all - SIDE.bottom);
+    faces.use(SURFACE.lamp, WARM, 0);
+    faces.slab([-0.13, 0.13], [up + LAMP.lens, up + 0.12], [centre - 0.32, centre + 0.32], SIDE.bottom);
+  }
 }
 
 function lantern(faces) {
@@ -242,9 +264,9 @@ function bracket(faces, { up = LAMP.bracket }) {
 
 // The heads of a signal post: what looks along the street at who drives up to it, over the road on an arm where that is broad, and what
 // looks over the crossing at who waits on the other side. Each lens is `[along, up, out]` from the post and what it stands for.
-function signalHeads({ side, end, arm = 0 }) {
+function signalHeads({ side = 1, end, arm = 0, only, up = 3.35 }) {
   const toward = (end ? -1 : 1) * side,
-    heads = [{ who: 'drive', out: 0, up: 3.01, toward }];
+    heads = [{ who: 'drive', out: 0, up: up - 0.34, toward }];
   if (arm) heads.push({ who: 'drive', out: arm, up: 5.95, toward });
   return [
     ...heads.map(head => ({
@@ -254,33 +276,50 @@ function signalHeads({ side, end, arm = 0 }) {
     {
       who: 'walk',
       out: 0,
-      up: 2.36,
+      up: up - 0.52,
       toward,
       lenses: [
-        { shows: 0, at: [-toward * 0.02, 2.5, 0.215] },
-        { shows: 2, at: [-toward * 0.02, 2.24, 0.215] },
+        { shows: 0, at: [-toward * 0.09, up - 0.38, 0.255] },
+        { shows: 2, at: [-toward * 0.09, up - 0.64, 0.255] },
       ],
     },
-  ];
+  ].filter(head => !only || head.who === only);
 }
 const LENS_COLOURS = { 0: C(0xd3301f), 1: C(0xd8901c), 2: C(0x24a060) };
 
 function signalPost(faces, item) {
-  const { arm = 0 } = item;
-  faces.use(SURFACE.metal, IRON, 0.3);
-  faces.drum([0, 0, 0], arm ? 5.8 : 3.35, arm ? [0.1, 0.075] : [0.06, 0.055], { sides: 8 });
+  const { arm = 0, up: height = 3.35, coat, housing, button } = item,
+    paint = housing == null ? IRON : C(housing);
+  faces.use(SURFACE.metal, coat == null ? IRON : C(coat), 0.3);
+  faces.drum([0, -0.08, 0], (arm ? 5.8 : height) + 0.08, arm ? [0.1, 0.075] : [0.06, 0.055]);
   if (arm) faces.bar([0, 5.72, 0], [0, 6.05, arm + 0.12], 0.045);
+  if (button != null && item.only !== 'drive') {
+    faces.use(SURFACE.paint, C(button), 0.24);
+    faces.slab([-0.06, 0.06], [1.08, 1.26], [0.035, 0.13], SIDE.all);
+    faces.use(SURFACE.metal, STEEL, 0.31);
+    layRound(
+      faces,
+      [0, 1.17, 0.13],
+      [0, 0, 1],
+      [
+        [0.042, 0],
+        [0.038, 0.014],
+        [0, 0.016],
+      ],
+      12,
+    );
+  }
   for (const { who, out, up, toward, lenses } of signalHeads(item)) {
     const drives = who === 'drive',
       span = (from, to) => (from < to ? [from, to] : [to, from]),
       [across, deep, high] = drives
-        ? [span(toward * 0.07, toward * 0.26), [out - 0.15, out + 0.15], [up - 0.75, up + 0.17]]
+        ? [span(toward * 0.05, toward * 0.26), [out - 0.15, out + 0.15], [up - 0.75, up + 0.17]]
         : [
-            [-toward * 0.02 - 0.13, -toward * 0.02 + 0.13],
-            [0.06, 0.2],
+            [-toward * 0.09 - 0.13, -toward * 0.09 + 0.13],
+            [0.046, 0.24],
             [up - 0.27, up + 0.29],
           ];
-    faces.use(SURFACE.metal, IRON, 0.2);
+    faces.use(SURFACE.metal, paint, 0.2);
     faces.slab(across, high, deep, SIDE.all);
     for (const {
       shows,
@@ -291,17 +330,34 @@ function signalPost(faces, item) {
         LENS_COLOURS[shows].map(n => n * 0.1),
         0,
       );
-      if (drives)
-        faces.slab(
-          span(u - toward * 0.02, u - toward * 0.004),
-          [v - 0.09, v + 0.09],
-          [lens - 0.09, lens + 0.09],
-          toward > 0 ? SIDE.right : SIDE.left,
-        );
-      else faces.slab([u - 0.09, u + 0.09], [v - 0.09, v + 0.09], [lens - 0.02, lens - 0.004], SIDE.front);
-      faces.use(SURFACE.metal, IRON, 0.2);
-      if (drives) faces.slab(span(u - toward * 0.02, u + toward * 0.13), [v + 0.1, v + 0.115], [lens - 0.11, lens + 0.11], SIDE.all);
-      else faces.slab([u - 0.11, u + 0.11], [v + 0.1, v + 0.115], [lens - 0.02, lens + 0.1], SIDE.all);
+      const normal = drives ? [toward, 0, 0] : [0, 0, 1];
+      layRound(
+        faces,
+        [u, v, lens],
+        normal,
+        [
+          [0.105, -0.016],
+          [0, -0.004],
+        ],
+        16,
+      );
+      faces.use(SURFACE.metal, paint, 0.2);
+      // The shade projects farthest at the crown, leaving the lamp visible from below.
+      const rim = (i, front) => {
+        const angle = (Math.PI * i) / 8,
+          x = Math.cos(angle) * 0.11,
+          y = Math.sin(angle) * 0.11,
+          reach = front ? 0.045 + y * (drives ? 0.91 : 0.44) : -0.016;
+        return [u + normal[0] * reach + normal[2] * x, v + y, lens + normal[2] * reach - normal[0] * x];
+      };
+      for (let i = 0; i < 8; i++) {
+        const a = rim(i, false),
+          b = rim(i + 1, false),
+          c = rim(i, true),
+          d = rim(i + 1, true);
+        faces.face([a, b, c, d]);
+        faces.face([b, a, d, c]);
+      }
     }
   }
 }
@@ -385,25 +441,9 @@ function bicycles(faces, item) {
   }
 }
 
-function pit(faces, { pick, half = PIT_HALF, down = 0 }) {
-  faces.use(SURFACE.soil, SOIL, 0.6);
-  faces.face([
-    [-half, 0.012, half],
-    [half, 0.012, half],
-    [-half, 0.012, -half],
-    [half, 0.012, -half],
-  ]);
-  faces.use(SURFACE.granite, C(0x8c8a85), 0.6);
-  const edge = 0.07,
-    high = pick < 0.35 ? 0.09 : 0.025;
-  faces.slab([-half - edge, half + edge], [-down, high], [half, half + edge], SIDE.all);
-  faces.slab([-half - edge, half + edge], [-down, high], [-half - edge, -half], SIDE.all);
-  faces.slab([-half - edge, -half], [-down, high], [-half, half], SIDE.all);
-  faces.slab([half, half + edge], [-down, high], [-half, half], SIDE.all);
-}
-
 const BUILDERS = {
   ...SQUARE_FITTINGS,
+  ...YARD_FITTINGS,
   ...LANE_FITTINGS,
   ...STREET_IRON,
   ...AVENUE_THINGS,
@@ -418,7 +458,6 @@ const BUILDERS = {
   sign: signPost,
   bench,
   bicycles,
-  pit,
   bracket,
   stop: buildStop,
   tallSign: buildTallSign,
@@ -482,7 +521,7 @@ export const FITTING_KINDS = Object.freeze(Object.keys(BUILDERS));
 export function buildFitting(faces, item) {
   const build = BUILDERS[item.kind];
   if (!build) throw new RangeError(`Unknown thing on a pavement "${item.kind}". Expected one of: ${FITTING_KINDS.join(', ')}`);
-  faces.place({ x: item.x, y: item.y, z: item.z, ax: item.ax, az: item.az, nx: -item.az, nz: item.ax }, { gap: 16, rise: 12 });
+  faces.place({ x: item.x, y: item.y, z: item.z, ax: item.ax, az: item.az, nx: -item.az, nz: item.ax }, item.view ?? { gap: 16, rise: 12 });
   faces.seed = Math.floor(item.pick * 255);
   build(faces, item);
 }
@@ -491,14 +530,16 @@ export function buildFitting(faces, item) {
  * Where the light of a lamp comes from.
  *
  * @param {Fitting} item A `lamp`, a `lantern`, a `bracket` or a `stop`.
+ * @param {number} [side=1] For a twin lamp, −1 gives the second head.
  * @returns {{ x: number, y: number, z: number }} The place, metres.
  */
-export function lampLight(item) {
+export function lampLight(item, side = 1) {
   if (item.kind === 'bracket') {
     const { up = LAMP.bracket } = item;
     return { x: item.x - item.az * LAMP.reach, y: item.y + up - 0.2, z: item.z + item.ax * LAMP.reach };
   }
   if (item.kind === 'stop') return { x: item.x, y: item.y + (item.high ?? STOP_FORM.high), z: item.z };
   if (item.kind === 'lantern') return { x: item.x, y: item.y + LAMP.low + 0.2, z: item.z };
-  return { x: item.x - item.az * (LAMP.arm - 0.25), y: item.y + LAMP.post, z: item.z + item.ax * (LAMP.arm - 0.25) };
+  const reach = side * ((item.arm ?? LAMP.arm) - LAMP.inset);
+  return { x: item.x - item.az * reach, y: item.y + (item.up ?? LAMP.post) + LAMP.lens, z: item.z + item.ax * reach };
 }

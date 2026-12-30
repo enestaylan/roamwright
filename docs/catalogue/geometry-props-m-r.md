@@ -653,6 +653,19 @@ const knife = buildKnifeGeometry();
 
 **Gives back:** Built arrow geometry.
 
+## An escalator from one floor to the next in a shopping centre, a station or an airport
+
+`stepsOfMovingStair` of `geometry/props/moving-stair.js` ([Parts](part.md)). Moving stairs: lanes of grooved steps side by side that rise out of a comb plate and flatten again before the next, each between two balustrades of glass or of sheet metal with a black handrail that goes round their ends, on a clad girder. They stand still as they are built.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { movingStair, stepsOfMovingStair } from 'roamwright/geometry/props/moving-stair.js';
+
+const told = { high: 4.5, long: 7.8, lanes: 2 };
+movingStair(new GeometryBuilder(), told);
+stepsOfMovingStair(told); // how many steps lie between the two floors
+```
+
 ## An optical table with lenses, mirrors and a beam on it, a microscope of today or of brass
 
 `holedSlab` of `geometry/props/optics-parts.js` ([Parts](part.md)). What one looks and measures with: a slab full of threaded holes on heavy legs, what is screwed down on it to hold a lens, a mirror or a lamp, and a microscope.
@@ -667,15 +680,16 @@ rodMount(into, { at: top.at, holds: 'mirror' });
 microscopeBody(new GeometryBuilder(), { eyes: 1, color: 0x8a6a2c }); // of brass, with one eyepiece
 ```
 
-## An ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; wings on a helm or a standard
+## An ornament to crown a back, a gate or a chest with, or bands of metal round its posts; a badge, a token or a brooch like a wheel; a great round relief on a wall; wings on a helm or a standard
 
-`sunburst` of `geometry/props/ornament-parts.js` ([Parts](part.md)). What only pleases the eye: a sunburst, rays round a disc over a rail, to crown a chair's back, a gate or a chest; metal bands round its posts; a small wheel of metal, a token, a badge or a brooch; and a pair of spread wings for a helm, a staff's head or a skull.
+`sunburst` of `geometry/props/ornament-parts.js` ([Parts](part.md)). What only pleases the eye: a sunburst, rays round a disc over a rail, to crown a chair's back, a gate or a chest; metal bands round its posts; a small wheel of metal, a token, a badge or a brooch; a round relief for the wall of a hall; and a pair of spread wings for a helm, a staff's head or a skull.
 
 ```js
-import { sunburst, wheelToken } from 'roamwright/geometry/props/ornament-parts.js';
+import { roundRelief, sunburst, wheelToken } from 'roamwright/geometry/props/ornament-parts.js';
 
 sunburst(into, { wide: 1.4, reach: 0.5, heart: 0x4f8a79 }); // or a row of a recipe: { part: sunburst, on: 'back.crest' }
 wheelToken(into, { wide: 0.11, spokes: 6 }); // it lies flat
+roundRelief(into, { wide: 2.5, blocks: 44 }); // against a wall, and looks to +z
 ```
 
 ## Broken pottery lying about, on a rubbish heap, a ruin or the floor of a kitchen

@@ -559,13 +559,23 @@ for (let z = 0; z < 12; z += 4) buildTimberBay(kit, { z0: z, z1: z + 4, width: 6
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { buildStop } from 'roamwright/geometry/towns/street-stop.js';
+import { buildStop, stopPaving, stopSolids } from 'roamwright/geometry/towns/street-stop.js';
 
 const faces = new CityFaces();
 faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
 buildStop(faces); // of glass and steel, with a poster at its end
 buildStop(faces, { long: 3, back: 'boards', roof: 'arched', poster: false, paint: [0.02, 0.09, 0.05] }); // of timber, in a village
-buildStop(faces, { long: 0 }); // a post with a plate
+const form = { roof: 'arched', ribs: 3, frosted: [0.42, 0.41, 0.36], fascia: 0.36, poster: false };
+const frame = { x: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 };
+const areas = stopPaving(frame, form, (x, z) => x * 0.05, { sides: 1, rear: 1.2 }); // for layGround
+const [pad] = areas;
+faces.place({ ...frame, y: pad.y });
+buildStop(faces, form);
+const solids = stopSolids({ ...frame, y: pad.y }, form);
+// On a steep street, grade the ends under a longer roof. Lay these areas before using the resulting ground height for the posts.
+const long = { ...form, long: 8 };
+const hillside = stopPaving(frame, long, (x, z) => x * 0.07, { ends: [-2, -2], sides: 2, approach: 2, rear: 2 });
+buildStop(faces, { long: 0, postHeight: 2.6, plateSize: [0.3, 0.4] }); // a post with a plate
 ```
 
 **Shown by:** [bilkent/stops.js](../../examples/bilkent/stops.js).
@@ -693,20 +703,23 @@ glow.build(walls, glass);
 
 **Gives back:** `areas` for `layGround`, after those it stands on; `outline` its ground plan; `solids` what holds a walker at its sides and its back, for `addHouses`; `build` adds the sides and the back; `seats({ taken, seed, from, ways, doing })` tells who sits on its steps, for `createOpenWalkers`: the share of its places taken, by parties, from which step up; how often each way to sit is met (`ground`, `cross`) and what they do there (`phone`, `chat`, `eat`, `drink` ..., '' for nothing). **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).
 
-## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins or a roof over parked cars, for a street, a square, a park or a campus
+## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, for a street, a yard, a square, a park or a campus
 
 `buildFitting` of `geometry/towns/street-fittings.js` ([Groups and places](place.md)). What stands on the pavements of a town of today: lamps, traffic lights, trees in their pits, signs, bins, benches, bollards, hydrants, letter boxes, cabinets, stands for bicycles, and the stops of trams and buses. `says what stands where, {@link buildFitting` makes it of faces. Worker-safe.
 
 ```js
-import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { CityFaces, OPEN_SKY } from 'roamwright/geometry/builder/city-surface.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 
 const faces = new CityFaces();
+buildFitting(faces, { kind: 'lamp', twin: true, up: 10, arm: 3, bow: 0.6, coat: 0xc3c4c6, view: OPEN_SKY, x: 10, y: 0, z: 0, ax: 1, az: 0, pick: 0.6 });
+buildFitting(faces, { kind: 'lightMast', heads: 6, up: 18, x: 15, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
+buildFitting(faces, { kind: 'islandSign', fork: true, x: 18, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 });
 buildFitting(faces, { kind: 'globe', globes: 2, up: 4, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
-**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/things.js](../../examples/bilkent/things.js).
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [bilkent/staff-quarter.js](../../examples/bilkent/staff-quarter.js).
 
 **Made of:**
 
@@ -929,7 +942,7 @@ panels.length; // 11
 face.index.length / 3; // its triangles
 ```
 
-**Gives back:** The points, as `ScreenRow` wants them. **Shown by:** [times-square/signs.js](../../examples/times-square/signs.js).
+**Gives back:** The points, as `ScreenRow` wants them. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js), [times-square/signs.js](../../examples/times-square/signs.js).
 
 ## A wall or a walled yard on uneven ground, that nobody walks through
 
@@ -1318,6 +1331,23 @@ buildGarland(faces, { from: [0, 0.95, 4], to: [2, 0.95, 4], hangs: 'none', sag: 
 
 **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [istanbul-today/square.js](../../examples/istanbul-today/square.js).
 
+## Swings, a slide, washing lines or a sandpit for a yard, a park or a school
+
+`YARD_FITTINGS` of `geometry/towns/yard-fittings.js` ([Parts](part.md)). What stands in the yard between houses of flats: a frame of swings, a slide with its ladder, a seesaw, a duck on a spring, a sandpit within boards, posts with lines of washing, a beam to beat carpets on. `buildFitting` (street-fittings.js) makes each by its name. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { YARD_FITTINGS } from 'roamwright/geometry/towns/yard-fittings.js';
+
+const faces = new CityFaces();
+Object.keys(YARD_FITTINGS); // every kind there is
+buildFitting(faces, { kind: 'swings', seats: 2, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.3 });
+buildFitting(faces, { kind: 'slide', colour: 0xc8402c, x: 6, y: 0, z: 1, ax: 0, az: 1, pick: 0.6 });
+```
+
+**In `YARD_FITTINGS`:** `swings`, `slide`, `seesaw`, `rider`, `sandpit`, `clothesLines`, `stairDoor`, `speedHump`, `nameBoard`, `carpetBeam`.
+
 ## The city beyond a quarter: a skyline of towers on a grid, with the known ones in their places
 
 `planSkyline` of `geometry/towns/skyline.js` ([Groups and places](place.md)). The city round a quarter, seen over its roofs and at the end of its streets: blocks of towers on a grid, turned as the city's is, thinner the farther out they lie, with the known towers of its skyline each in its place. The houses are descriptions for `buildHouse`, which `createCityQuarterView` draws in their plainest form as its `beyond`. (`skylineHouses` in `city-skyline.js` is for a quarter with a quay: rows on the far bank.) Worker-safe.
@@ -1414,6 +1444,22 @@ buildHouse({ footprint, height: 230, age: 95, seed: 3, style: spire });
 **Gives back:** One of the rows; the nearest where none fits. **Shown by:** [times-square/horizon.js](../../examples/times-square/horizon.js), [times-square/towers.js](../../examples/times-square/towers.js).
 
 **In `TOWER_STYLES`:** `loft`, `tenement`, `cake`, `spire`, `slab`, `fins`, `bands`, `flats`, `granite`, `crystal`, `needle`.
+
+## Tree stakes and drip irrigation in a garden or along a street
+
+`stakeTree` of `geometry/towns/tree-care.js` ([Parts](part.md)). Stakes tied round a young tree and drip lines across a planting bed. Each stands on the finished ground, even on a slope. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { stakeTree, dripLines } from 'roamwright/geometry/towns/tree-care.js';
+
+const faces = new CityFaces(), ground = (x, z) => x * 0.04;
+const solid = stakeTree(faces, ground, { x: 1, z: 2 }); // three stays
+stakeTree(faces, ground, { x: 3, z: 2, count: 2, spread: 0.26, high: 0.8 });
+dripLines(faces, ground, { from: [[0, 1], [0, 3]], to: [[4, 1.5], [4, 2.5]] });
+```
+
+**Gives back:** Solid for the stays, for `addHouses`. **Shown by:** [bilkent/center/library-bed.js](../../examples/bilkent/center/library-bed.js).
 
 ## Trodden ground about a town that ends in tongues and not in a square
 
