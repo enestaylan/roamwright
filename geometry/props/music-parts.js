@@ -161,7 +161,7 @@ function layPedals(into, own, z, many = 3) {
 
 // On three legs, its case drawn in along the short strings, its lid held open or shut.
 function buildWinged(into, own) {
-  const { wide, long, lid, desk, sheet, color, stuff, detail, keys, first } = own,
+  const { wide, long, lid, desk, sheet, color, stuff, detail } = own,
     [half, front, back] = [wide / 2, long / 2, -long / 2],
     [foot, top] = [0.62, own.high],
     bed = front - 0.3, // where the case begins behind the keys

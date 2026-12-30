@@ -206,10 +206,13 @@ const loftIn = colour => ({
   loft: { things: [...lounge(colour, [6, -5]), picture([8.2, -3.71, Math.PI], [11.8, -3.71, Math.PI]), pots([1.2, -4.2], [13.2, -4.1])] },
 });
 
+// The large room to the south, of another use on every storey.
+const southIn = use => ({ south: room('southRoom', use, 'corridorSouth', '{floor}17') });
+
 // What every storey over the ground has, but for its west.
 const UPPER = {
   north: pair('classroom', [12, 14]),
-  south: room('southRoom', 'seminarRoom', 'corridorSouth', '{floor}17'),
+  ...southIn('seminarRoom'),
   east: UPPER_EAST,
   court: { name: 'court', sky: true, over: 'court', sides: { corridorNorth: 'open', corridorSouth: 'open' } },
 };
@@ -603,7 +606,7 @@ export default {
       outline: WITH_PORTAL,
       rooms: storeyRooms(
         ROUND,
-        { ...UPPER, ...SEATS_MORE, west: storeyRooms(UPPER_WEST, loftIn(BLUE)) },
+        { ...UPPER, ...SEATS_MORE, ...southIn('electronicsLab'), west: storeyRooms(UPPER_WEST, loftIn(BLUE)) },
         { words: { floor: 4, westBelow: 'entrance', eastBelow: 'entrance' } },
       ),
       stairs: STAIRS,
@@ -613,7 +616,12 @@ export default {
       outline: WITH_PORTAL,
       rooms: storeyRooms(
         ROUND,
-        { ...UPPER, ...CASE_MORE, west: storeyRooms(UPPER_WEST, loftIn(0x8a4a38)) },
+        {
+          ...UPPER,
+          ...CASE_MORE,
+          ...southIn('computerRoom'),
+          west: storeyRooms(UPPER_WEST, { ...loftIn(0x8a4a38), westMiddle: { use: 'seminarRoom' } }),
+        },
         { words: { floor: 5, westBelow: 'voidWest', eastBelow: 'voidEast' } },
       ),
       stairs: [EAST_STAIRS],
