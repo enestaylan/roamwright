@@ -24,7 +24,7 @@ const SPARE = 0.35, // metres past the edge of an opening within which a thing i
   FLAT = 0.02, // the least the light must come in by an opening, along its normal
   TURNED = Math.cos(0.02), // how far the light may turn before it is asked again: ten metres in, that is less than what is spared
   PIECE = 240, // triangles
-  BRIDGED = 4; // pieces between two runs that are drawn with them, for a draw of its own costs more
+  BRIDGED = 20; // pieces between two runs that are drawn with them: a draw of its own costs the script more than five thousand triangles cost the card
 
 /**
  * @param {{ x: number, y: number, z: number, w: number, h: number, nx: number, ny?: number, nz: number }} opening Its middle, breadth and height, metres, and the way into the room, a unit.
