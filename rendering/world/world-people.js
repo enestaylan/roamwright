@@ -36,7 +36,8 @@ const TURNED = 0.5; // hours in a second, past which the day does not pass but i
 const LONGEST = 0.25; // seconds a step of theirs is at most: after a stall nobody is thrown forward
 const AHEAD = 20; // metres before people are drawn at which they are moved
 const BEASTS_SEEN = 90; // metres past the outermost cat or dog
-const SEEN_WITHIN = 300; // metres past the outermost of them
+const SEEN_WITHIN = 300, // metres past the outermost of them
+  RAINS = 0.12; // how hard it rains, 0 to 1, for nobody to stay sitting in the open
 
 // The middle of so many places, and how far the outermost is from it.
 function aboutAll(places) {
@@ -80,7 +81,7 @@ export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds }
  * @param {(options: object) => object} [options.createCrowds=createCrowdSystem] Another maker of crowds: `dressedPeople` (dressed-people.js), for people in clothes
  *   of the world's own. It is told all that `createCrowdSystem` is, and `workers`.
  * @param {?ReturnType<typeof import('../../motion/towns/kept-free.js').keepFree>} [options.free=null] A place kept free for a while, as a world's opening view gives it: who is planned along a road over it comes when that is over, and `movers` is given it.
- * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function, free?: object }) => { figures: object[], owners?: number[], dog?: string, middle: { x: number, z: number }, reach: number, without?: string[], seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
+ * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function, free?: object, isRaining: () => boolean }) => { figures: object[], owners?: number[], dog?: string, middle: { x: number, z: number }, reach: number, without?: string[], seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
  *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). The `owners` among them, by number, have each a dog on a lead, of the kind `dog` (`'dog'`). Looks named in `without` nobody among them has by chance.
  * @param {(own: { people: object[], crowds: object }) => void} [options.bring] Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds
  *   are raised: who comes later is not drawn.
@@ -118,6 +119,7 @@ export function standWorldPeople({
   createCrowds = createCrowdSystem,
   bring,
 }) {
+  let falls = 0; // how hard it rains, 0 to 1
   const doors = homes.map(({ x, z, d, rot }) => ({
       x: x + (Math.sin(rot) * d) / 2,
       z: z + (Math.cos(rot) * d) / 2,
@@ -125,7 +127,8 @@ export function standWorldPeople({
     })),
     walkers = planRoadWalkers({ count, roads, random: mulberry32(seed * 13 + 5), doors, clearAt }),
     own = planPeople({ rows: list, random: mulberry32(seed * 17 + 3), clothes, looks: more.looks ?? createCrowds.looks, kind, kinds }),
-    moved = movers?.({ groundAt, spaces, seed, clearAt, free }) ?? [],
+    isRaining = () => falls > RAINS,
+    moved = movers?.({ groundAt, spaces, seed, clearAt, free, isRaining }) ?? [],
     roomLight = moved.some(({ inRooms }) => inRooms) ? crowdRoomLight() : null, // nobody else's shaders know of it
     crowds = createCrowds({
       scene: parent,
@@ -203,6 +206,7 @@ export function standWorldPeople({
   const updater = crowds.createUpdater({
     getTime: () => passed,
     getWind: () => blown,
+    getRain: () => falls,
     getFrame: () => frame,
     getLightDir: () => light,
     getCrowdQuality: () => share,
@@ -259,7 +263,7 @@ export function standWorldPeople({
     follow(level) {
       ({ crowd: share, detail } = level);
     },
-    update(seconds, lightDir, hour = 12, wind = null) {
+    update(seconds, lightDir, hour = 12, wind = null, rain = 0) {
       if (!stand) return;
       if (heldBack.length && !free.isKept()) {
         for (const [walker, home] of heldBack) walker.home = home;
@@ -269,6 +273,7 @@ export function standWorldPeople({
       frame++;
       light = lightDir;
       blown = wind;
+      falls = rain;
       away = awayAt(hour);
       const gone = Math.abs(hour - (hourWas ?? hour));
       isTurned = Math.min(gone, 24 - gone) > TURNED * seconds;

@@ -5,7 +5,7 @@ import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { PLACE_PEOPLE, createPlacePeople } from '../motion/towns/place-people.js';
 import { partiesOf } from '../motion/towns/place-parties.js';
-import { onBench, ringOf, rowAlong, strewn } from '../motion/towns/place-spots.js';
+import { onBench, onRoundSteps, pictureOf, ringOf, rowAlong, strewn } from '../motion/towns/place-spots.js';
 
 const DAY = { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 }), stay: 0.6 },
   square = own =>
@@ -204,6 +204,34 @@ test('those who sit on an edge that rises sit higher the farther along it they a
     assert.ok(Math.abs(y - (0.2 + x / 10)) < 0.02, `${x} ${y}`);
     assert.ok(Math.abs(perch - (0.4 + x / 50)) < 0.02);
   }
+});
+
+test('on the round steps of a bowl one looks to its middle, a step higher in every row', () => {
+  const stays = onRoundSteps({ x: 5, z: 7, y: 1, first: 4, deep: 0.8, high: 0.2, rows: [1, 3], from: 0, to: 1, between: 1 }),
+    spots = stays.flatMap(stay => stay.spots);
+  assert.ok(spots.length > 8);
+  assert.deepEqual([...new Set(spots.map(({ y }) => y.toFixed(1)))], ['1.2', '1.6']);
+  for (const { x, y, z, yaw } of spots) {
+    const [dx, dz] = [5 - x, 7 - z],
+      far = Math.hypot(dx, dz);
+    assert.ok(z > 6.9 && Math.abs(far - (y > 1.4 ? 5.9 : 4.3)) < 0.02);
+    assert.ok((Math.sin(yaw) * dx + Math.cos(yaw) * dz) / far > 0.99);
+  }
+});
+
+test('one of some friends takes a picture of the others, who look at the telephone with the sight behind them', () => {
+  const { spots, rest } = pictureOf({ x: 2, z: 3, yaw: 0.6, count: 4 }),
+    [taker, ...others] = spots;
+  assert.equal(rest, 'look');
+  assert.deepEqual(taker, { x: 2, z: 3, yaw: 0.6, at: { picture: 1 } });
+  assert.equal(others.length, 3);
+  for (const { x, z, yaw } of others) {
+    const [dx, dz] = [x - taker.x, z - taker.z],
+      far = Math.hypot(dx, dz);
+    assert.ok(far > 2 && far < 3 && (Math.sin(0.6) * dx + Math.cos(0.6) * dz) / far > 0.9, 'before who takes it');
+    assert.ok((Math.sin(yaw) * -dx + Math.cos(yaw) * -dz) / far > 0.95, 'their faces to it');
+  }
+  assert.ok(others.every((one, i) => others.every((other, k) => k <= i || Math.hypot(one.x - other.x, one.z - other.z) > 0.5)));
 });
 
 test('a crowd whose people are named has families with a child, and never a child alone', () => {

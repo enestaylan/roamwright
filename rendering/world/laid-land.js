@@ -50,12 +50,15 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {ReturnType<import('../../geometry/land/natural-cover.js').createNaturalCover>} [o.cover] What its grass is like, from place to place: blades then stand about the visitor on what is
  *   laid as grass clear of paving and edging by a tuft’s spread (`growsAt(x, z)`), and its earth lies bare on `ways` and along paving that feet cut the corners of. Without it the areas supply their own turf.
  * @param {number} [o.bound] How far from the middle the visitor gets, metres; not quite to the edge of the finer land if not given.
+ * @param {ReturnType<import('../../motion/visitor/soft-border.js').borderBeside>} [o.border] In the place of `bound`, a border that follows the ways and places one may visit.
+ * @param {number} [o.softBorder=0] Metres before either over which whoever goes on out grows slower, so that they stand without a wall (`slackenAtBorder`).
  * @param {object[]} [o.roads=[]] The world's roads, for its map; they are drawn only where an area is laid for them.
- * @param {{ size: number, cell?: number, base?: object, areas?: object[], ways?: object[], hem?: number, later?: number }} [o.round] The country round it, laid in the same way but coarser: `size` metres
- *   across, in squares of `cell` (16); `areas` its own, `ways` its roads, laid as finely as the land itself, `hem` how far its finer middle hangs down at the seam (2), `later` how
+ * @param {{ size?: number, rect?: object, cell?: number, base?: object, areas?: object[], ways?: object[], hem?: number, later?: number }} [o.round] The country round it, laid in the same way but coarser: `size` metres
+ *   across, or in a `rect` as the land itself, in squares of `cell` (16); `areas` its own, `ways` its roads, laid as finely as the land itself, `hem` how far its finer middle hangs down at the seam (2), `later` how
  *   far from the origin a road lies wholly, metres, that is laid finely only when the visitor comes as near as that: until then it lies there plainly, in its own colours, without kerbs.
  * @param {number | null} [o.seaLevel=null] The height of a sea, metres. @param {object | null} [o.sea] Draws it (`createSimpleWater`), over all the land there is; if
  *   not given, the water at `seaLevel` is another's to draw.
+ * @param {number} [o.rim=size/2] How far from the middle the haze closes over the land's end, metres; farther where a country is drawn beyond it (`createFarCountry`).
  * @param {ReturnType<typeof cityUniforms>} [o.uniforms] The light its stuffs share with the houses': night, wet. @param {THREE.Material} [o.material] What the ground is drawn with.
  * @param {object[]} [o.fans] How to lay the `setts` whose seed is 4 to 8: a row for each of them (`SETT_FANS`, city-material.js).
  * @param {object} [o.water] Changes to the pools' water (`createBasinWater`).
@@ -86,8 +89,11 @@ export async function createLaidLand({
   basins = [],
   cover = null,
   bound,
+  border,
+  softBorder = 0,
   roads = [],
   round = null,
+  rim,
   seaLevel = null,
   sea = null,
   fans,
@@ -173,7 +179,7 @@ export async function createLaidLand({
       solids: laid.solids,
       strikes: water.strikes,
     },
-    ...{ size: whole * 2, bound: bound ?? Math.round(half * 2 * BOUND) },
+    ...{ size: whole * 2, bound: bound ?? Math.round(half * 2 * BOUND), border, softBorder, rim },
     // the hour and the weather, where the world has a sky
     update(elapsed, air, eye, seconds = 0) {
       clock.value = elapsed;

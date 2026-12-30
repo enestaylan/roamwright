@@ -2,7 +2,7 @@
  * Looks at a page of `examples/` from given places and saves a still of each, with what the page logged and how it ran.
  *
  *   node scripts/page-looks.mjs <page> [look ...] [--out=looks] [--phone] [--size=1600x900] [--wait=4] [--frames[=free]] [--why]
- *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile] [--layers] [--draws] [--load=90]
+ *     [--press=KeyM,Equal] [--tap=0.5,0.6] [--holds] [--profile] [--layers] [--draws] [--load=90] [--rain[=0.8]]
  *
  * A look is what stands behind `#` or `?` of the page's address (`#view=park`, `?wet`), or behind a folder's (`location/the-old-mill/`), or, for a world of `createWorld`, a place
  * to stand and one to look at: `name:x,y,z>x,y,z@hour`, where `y` counts from the ground. `--frames` counts the frames of three seconds at
@@ -11,7 +11,7 @@
  * `--load` is how many seconds it may take to stand, which on a busy Mac is long; `--layers` leaves out one after another of what the scene holds and tells what a frame costs less without it, the dearest first,
  * `--draws` counts what is drawn in one frame, the calls and the triangles of things of one name together, the shadows apart, which is the same on a busy Mac as on a quiet one,
  * and `--profile` which functions the page's time went to until it stood and then at each look, those they call among them. `--phone` is a phone held upright. `--press` presses keys once the page stands, by their codes, and `--tap` taps (or clicks) at a
- * share of its width and height; the still is taken a second after.
+ * share of its width and height; the still is taken a second after. `--rain` lets it rain in such a world, 0 to 1 hard.
  */
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -234,15 +234,21 @@ try {
     }
     if (place)
       await page.evaluate(
-        ({ eye, aim, hour }) => {
+        ({ eye, aim, hour, rain }) => {
           const { visitor, camera, ground, sky } = window.world;
           visitor?.end?.();
           window.world.views?.leave();
           if (hour) sky.setHour(Number(hour));
+          if (rain) sky.holdRain(rain);
           camera.position.set(eye[0], ground(eye[0], eye[2]) + eye[1], eye[2]);
           camera.lookAt(aim[0], ground(aim[0], aim[2]) + aim[1], aim[2]);
         },
-        { eye: place[2].split(',').map(Number), aim: place[3].split(',').map(Number), hour: place[4] },
+        {
+          eye: place[2].split(',').map(Number),
+          aim: place[3].split(',').map(Number),
+          hour: place[4],
+          rain: 'rain' in flags && Number(flags.rain ?? 0.8),
+        },
       );
     await page.waitForTimeout(settle);
     for (const code of flags.press?.split(',') ?? []) {
