@@ -193,7 +193,7 @@ export function createCityQuarterView({
       quarter.pieces.filter(comes).map(piece => ({
         ...{ x: piece.x, y: quarter.heightAt?.(piece.x, piece.z) ?? 0, z: piece.z, radius: radiusOf(piece) },
         reach: () => far[piece.kind === 'small' ? 'small' : 'fittings'] * scale,
-        make: () => (piece.kind === 'small' ? buildQuarterPiece(quarter, piece) : makeThings(itemsOf.get(piece.of) ?? [])),
+        make: () => (makeThings ? makeThings(itemsOf.get(piece.of) ?? []) : buildQuarterPiece(quarter, piece)),
         stand: standThings,
       })),
     );
