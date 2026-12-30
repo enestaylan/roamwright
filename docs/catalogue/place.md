@@ -274,6 +274,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createLand` of `geometry/land/land.js`: [its smallest example](geometry-land-g-l.md#a-lands-ground-from-two-or-three-functions-of-your-own).
 
+## A large round fountain before a public building, with a bowl that runs over
+
+`bowlFountain` of `geometry/towns/bowl-fountain.js`: [its smallest example](geometry-towns-a-f.md#a-large-round-fountain-before-a-public-building-with-a-bowl-that-runs-over).
+
 ## A leaking dam, a failing dyke or spouts, moving and with their spray
 
 `createWaterJets` of `rendering/water/water-jets.js`: [its smallest example](rendering-water.md#a-leaking-dam-a-failing-dyke-or-spouts-moving-and-with-their-spray).
@@ -709,6 +713,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## An altar with candles, a painting on a wall or a bar with its shelves
 
 `createRoomChamber` of `geometry/rooms/room-chamber.js`: [its smallest example](geometry-rooms.md#an-altar-with-candles-a-painting-on-a-wall-or-a-bar-with-its-shelves).
+
+## An amphitheatre, an odeon, a Greek or Roman theatre, a stand of rows in the round before a stage
+
+`roundTheatre` of `geometry/premises/round-theatre.js`: [its smallest example](geometry-premises.md#an-amphitheatre-an-odeon-a-greek-or-roman-theatre-a-stand-of-rows-in-the-round-before-a-stage).
 
 ## An arena with its rows of stone seats and gates
 

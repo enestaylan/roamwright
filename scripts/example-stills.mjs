@@ -8,6 +8,7 @@ import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import fewCores from '../tools/few-cores.cjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const docsDir = fileURLToPath(new URL('../docs/', import.meta.url));
@@ -60,6 +61,7 @@ try {
         : ['--enable-unsafe-swiftshader']),
     ],
   });
+  fewCores.withFewCores(browser);
   const page = await browser.newPage({ viewport: { width: 1200, height: 750 } });
   await page.route('**/favicon.ico', route => route.fulfill({ status: 204 }));
 
