@@ -558,7 +558,7 @@ export async function createWorld(options = {}) {
       makes.views?.({
         camera,
         canvas,
-        groundAt: land.groundAt,
+        ...{ groundAt: land.groundAt, waterLevel: land.seaLevel },
         solids: spaces.solids,
         visitor: world.visitor,
         host,
