@@ -92,7 +92,7 @@ test('a chain goes up to the ceiling from wherever it hangs', () => {
 });
 
 test('what is fixed to a wall keeps before it', () => {
-  for (const name of ['wallTorch', 'wallCresset', 'wallSconce', 'wallGlobe', 'exitSign']) {
+  for (const name of ['wallTorch', 'wallCresset', 'wallSconce', 'wallGlobe', 'exitSign', 'wordSign']) {
     const into = { wood: new GB(), cloth: new GB() };
     buildThing(into, name);
     for (const { positions } of Object.values(into))

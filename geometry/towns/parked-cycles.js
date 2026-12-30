@@ -94,11 +94,11 @@ function tipping({ lean, steer }, headAt) {
   return { tip, steered };
 }
 
-function piping(faces, place) {
-  return (from, to, thick, thin = thick, sides = 6) => {
+function piping(faces, place, plain = false) {
+  return (from, to, thick, thin = thick, round = thick < 0.01 ? 5 : 6) => {
     const [a, b] = [place(from), place(to)],
       way = b.map((n, i) => n - a[i]);
-    layRound(faces, a, way, [[thick, 0], [thin, Math.hypot(...way)]], sides); // prettier-ignore
+    layRound(faces, a, way, [[thick, 0], [thin, Math.hypot(...way)]], plain ? 3 : round); // prettier-ignore
   };
 }
 
@@ -106,25 +106,26 @@ function wheelAt(faces, place, u, { wheel, tyre, spokes, plain }) {
   const middle = place([u, wheel, 0]),
     side = place([u, wheel, 1]),
     axle = side.map((n, i) => n - middle[i]),
-    round = plain ? 12 : 26,
+    round = plain ? 14 : 22,
     inner = wheel - tyre * 2;
+  // (the rim hides what of the tyre looks at the hub)
   faces.use(SURFACE.paint, RUBBER, 0.6);
-  layRing(faces, middle, axle, { radius: wheel - tyre, thick: tyre, round, sides: plain ? 3 : 5 });
+  layRing(faces, middle, axle, plain ? { radius: wheel - tyre, thick: tyre, round, sides: 3, only: [0, 2] } : { radius: wheel - tyre, thick: tyre, round, sides: 5, only: [0, 1, 3, 4] }); // prettier-ignore
   faces.use(SURFACE.metal, RIM, 0.3);
-  layRing(faces, middle, axle, { radius: inner - 0.004, thick: 0.009, round, sides: 3 });
+  layRing(faces, middle, axle, { radius: inner - 0.004, thick: 0.009, round, sides: 3, only: plain ? [0, 2] : null });
   if (plain) return;
   const pipe = piping(faces, place);
   pipe([u, wheel, -0.05], [u, wheel, 0.05], 0.018, 0.018, 7);
   for (let i = 0; i < spokes; i++) {
     const angle = ((i + 0.3) / spokes) * Math.PI,
       [c, s] = [Math.cos(angle) * inner, Math.sin(angle) * inner];
-    faces.bar(place([u - c, wheel - s, 0]), place([u + c, wheel + s, 0]), 0.0012);
+    pipe([u - c, wheel - s, 0], [u + c, wheel + s, 0], 0.0014, 0.0014, 3);
   }
 }
 
 // A strip bent over a wheel, from one share of a turn to another; 0 is ahead, 0.25 over it.
-function guardOver(faces, place, u, { wheel, tyre }, [from, to]) {
-  const PIECES = 9,
+function guardOver(faces, place, u, { wheel, tyre, plain }, [from, to]) {
+  const PIECES = plain ? 5 : 9,
     radius = wheel + 0.018,
     half = tyre + 0.012,
     at = (i, out, far = radius) => {
@@ -142,8 +143,8 @@ function guardOver(faces, place, u, { wheel, tyre }, [from, to]) {
   }
 }
 
-function barsOn(faces, place, [u, v], { bars, cover }) {
-  const pipe = piping(faces, place),
+function barsOn(faces, place, [u, v], { bars, cover, plain }) {
+  const pipe = piping(faces, place, plain),
     line = (points, thick) => points.slice(1).forEach((point, i) => pipe(points[i], point, thick));
   faces.use(SURFACE.steel, STEEL, 0.3);
   for (const s of [-1, 1]) {
@@ -186,8 +187,9 @@ export function layBicycle(faces, form = {}, { plain = false } = {}) {
     high = [fore - 0.215, head + 0.15 * (size / 0.5)],
     grip = [high[0] - 0.02, Math.max(high[1] + 0.08, saddle + (bars === 'drop' ? -0.01 : 0.05))],
     { tip, steered } = tipping({ lean, steer }, fore - 0.12),
-    pipe = piping(faces, tip),
-    turned = piping(faces, steered);
+    pipe = piping(faces, tip, plain),
+    turned = piping(faces, steered, plain),
+    wire = (from, to) => layRound(faces, from, to.map((n, i) => n - from[i]), [[0.0022, 0], [0.0022, Math.hypot(...to.map((n, i) => n - from[i]))]], 3); // prettier-ignore
 
   wheelAt(faces, tip, hind, wheels);
   wheelAt(faces, steered, fore, wheels);
@@ -230,7 +232,7 @@ export function layBicycle(faces, form = {}, { plain = false } = {}) {
     pipe([hind, wheel, 0.05], [crank[0], crank[1], 0.05], 0.042, 0.075, 6); // a case over the chain
   else for (const s of [-1, 1]) pipe([hind, wheel + s * 0.032, 0.048], [crank[0], crank[1] + s * RING, 0.048], 0.0055, 0.0055, 4);
 
-  barsOn(faces, steered, grip, { bars, cover });
+  barsOn(faces, steered, grip, { bars, cover, plain });
   const [su, sv] = [crank[0] + up[0] * perch, saddle - 0.02],
     ring = (u, wide, thick, lift = 0) => {
       const [at, high2, out] = tip([su + u, sv + lift, 0]);
@@ -270,12 +272,12 @@ export function layBicycle(faces, form = {}, { plain = false } = {}) {
     sides.forEach((from, i) => {
       const to = sides[(i + 1) % 4],
         along = (share, up) => between3(corner(from, up), corner(to, up), share);
-      for (const up of plain ? [0, 0.5] : [0, 0.25, 0.5, 0.75]) faces.bar(along(0, up), along(1, up), 0.0018);
-      for (let k = 0; k < wires; k++) faces.bar(along(k / wires, 0), along(k / wires, 1), 0.0018);
+      for (const up of plain ? [0, 0.5] : [0, 0.25, 0.5, 0.75]) wire(along(0, up), along(1, up));
+      for (let k = 0; k < wires; k++) wire(along(k / wires, 0), along(k / wires, 1));
       const way = corner(to, 1).map((n, axis) => n - corner(from, 1)[axis]);
-      layRound(faces, corner(from, 1), way, [[0.005, 0], [0.005, Math.hypot(...way)]], 6); // prettier-ignore
+      layRound(faces, corner(from, 1), way, [[0.005, 0], [0.005, Math.hypot(...way)]], plain ? 3 : 5); // prettier-ignore
     });
-    for (let k = 1; k < wires; k++) faces.bar(between3(corner(sides[0], 0), corner(sides[1], 0), k / wires), between3(corner(sides[3], 0), corner(sides[2], 0), k / wires), 0.0018); // prettier-ignore
+    for (let k = 1; k < wires; k++) wire(between3(corner(sides[0], 0), corner(sides[1], 0), k / wires), between3(corner(sides[3], 0), corner(sides[2], 0), k / wires)); // prettier-ignore
   }
   if (stand) {
     faces.use(SURFACE.metal, BLACK, 0.4);
@@ -365,10 +367,10 @@ function layHoop(faces, u, { high = 0.8, long = 0.74, plain = false }) {
   whole.slice(1).forEach(([out, v], i) => {
     const from = [u, whole[i][1], whole[i][0]],
       way = [0, v - whole[i][1], out - whole[i][0]];
-    layRound(faces, from, way, [[0.024, 0], [0.024, Math.hypot(...way)]], plain ? 4 : 8); // prettier-ignore
+    layRound(faces, from, way, [[0.024, 0], [0.024, Math.hypot(...way)]], plain ? 4 : 7); // prettier-ignore
   });
   if (plain) return;
-  for (const out of [-half, half]) faces.turned([u, 0, out], [[0.06, 0], [0.06, 0.008], [0.026, 0.012]], { sides: 10 }); // prettier-ignore
+  for (const out of [-half, half]) faces.turned([u, 0, out], [[0.06, 0], [0.06, 0.008], [0.026, 0.012]], { sides: 8 }); // prettier-ignore
 }
 
 /** What stands where bicycles do, as kinds of `buildFitting`, each told `faces`, its frame set, and the row it was asked for by. */

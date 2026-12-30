@@ -471,8 +471,8 @@ const BUILDERS = {
   wedgeBench: stoneBench,
   tables: (faces, { ax, az, ...set }) => buildTableSet(faces, { ...set, turn: Math.atan2(az, ax) }),
   parasol: (faces, { ax, az, ...cloth }) => buildParasol(faces, { ...cloth, turn: Math.atan2(az, ax) }),
-  cart: (faces, { x, y, z, ax, az, pick, form = 'grill' }) =>
-    buildStreetCart(faces, form, { x, y, z, turn: Math.atan2(-az, ax), seed: Math.floor(pick * 997) }),
+  cart: (faces, { x, y, z, ax, az, pick, form = 'grill', plain = false }) =>
+    buildStreetCart(faces, form, { x, y, z, turn: Math.atan2(-az, ax), seed: Math.floor(pick * 997), plain }),
   clubStand: (faces, { x, y, z, ax, az, pick, stand }) => buildClubStand(faces, stand, { x, y, z, turn: Math.atan2(-az, ax), pick }),
   ...{ crates, nets, coil, drums, ring },
   ...{ bags, board, bowls, cones, container, demijohns, pots, rack, scooters, stool },
@@ -494,6 +494,9 @@ const BUILDERS = {
       for (const out of [-0.17, 0.17]) faces.slab([u - 0.03, u + 0.03], [0, 0.2], [out - 0.03, out + 0.03], SIDE.all);
   },
 };
+
+/** Those with a plain form of fewer faces, a row's `plain`, that looks the same from a street's breadth away. */
+export const PLAIN_KINDS = Object.freeze(new Set(['cart', 'bicycles', 'bicycle', 'hydrant', 'cabinet']));
 
 /** The kinds of thing {@link buildFitting} can make. */
 export const FITTING_KINDS = Object.freeze(Object.keys(BUILDERS));

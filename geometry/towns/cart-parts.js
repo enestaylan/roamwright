@@ -102,7 +102,7 @@ export function layWheels(faces, form, plain = false) {
   for (const u of four ? [-half * at, half * at] : [half * at]) {
     for (const side of [-1, 1]) {
       tyre(faces, [u, radius, side * (back + (four ? -0.08 : 0.07))], { radius, spokes, sides });
-      if (four || spokes || plain) continue;
+      if (four || spokes) continue;
       skin(faces, form);
       mudguard(faces, [u, radius], [side * back, side * (back + 0.14)], radius + 0.035);
     }
