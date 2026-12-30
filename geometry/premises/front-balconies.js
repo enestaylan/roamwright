@@ -16,10 +16,11 @@
  */
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
-import { buildBalcony } from '../towns/city-balconies.js';
+import { buildBalcony, buildPots, buildWashing } from '../towns/city-balconies.js';
 import { hangDish } from '../towns/city-wall-things.js';
 import { LEVEL } from '../towns/city-window.js';
 import { createHash } from '../../math/numbers/random.js';
+import { buildBowedBalcony } from './bowed-balcony.js';
 
 /**
  * @typedef {object} FrontBalconies
@@ -32,6 +33,8 @@ import { createHash } from '../../math/numbers/random.js';
  * @property {{ wide?: number, high?: number, panes?: number[], frame?: number, off?: number }} [door] The glass door onto it; `off`, metres from its middle.
  * @property {{ wide: number, sill: number, head: number, off: number }} [window] A window beside that door.
  * @property {number} [cheeks=0] How thick the walls to both its sides are, from floor to floor, metres: none unless told.
+ * @property {number[]} [round] The radius of its left and its right corner, metres, 0 for a square one: it then has a solid parapet that goes round them in one bend (`bowed-balcony.js`), whatever `kinds` says.
+ * @property {{ colour: number, over: number }} [rail] A thin rail over such a parapet, `over` metres. @property {{ at: number[], radius: number }} [columns] Slender columns behind its edge, `at` metres from its middle, from the ground up to the highest balcony.
  * @property {string} [surface='render'] @property {number} [colour] Of its slab and parapet; the wall's unless told. @property {number} [wear=0.35]
  * @property {number} [iron=0x3a3d40] Of rails. @property {number} [frame=0xe4e2dc] Of what is glazed in.
  */
@@ -111,12 +114,38 @@ export function buildFrontBalconies(faces, painted, front, wall) {
       ...{ walls: faces, glass: painted, level: LEVEL.near, chance },
       dress: { trim, iron: { surface: SURFACE.metal, colour: C(iron) }, frame: { surface: SURFACE.paint, colour: C(frame) }, wear, seed },
     };
+  const last = Math.min(levels.length - 2, lowest + told.to),
+    bowed = ([u0, u1], storey, { trim, own }) => {
+      const { round, rail, columns } = told,
+        floor = levels[storey],
+        isFirst = storey === lowest + told.from,
+        { plants = 0, washing = 0 } = things,
+        parapet = 0.82;
+      faces.seed = seed;
+      buildBowedBalcony(faces, [u0, u1], floor, {
+        ...{ depth, round, trim, parapet, rail: rail ? { colour: C(rail.colour), over: rail.over } : null },
+        // one from the ground up to the highest, built with the lowest
+        columns:
+          columns && isFirst
+            ? { at: columns.at.map(at => (u0 + u1) / 2 + at), radius: columns.radius, foot: levels[0], top: levels[last] - 0.1 }
+            : null,
+      });
+      const flat = [u0 + round[0], u1 - round[1]],
+        hung = own(1) < washing && flat[1] - flat[0] > 1.2;
+      if (hung) buildWashing(work, [flat[0], Math.min(flat[1], flat[0] + 2.4)], floor, depth, n => own(100 + n));
+      if (own(3) < plants + 0.25)
+        buildPots(work, flat, [floor + parapet, depth - 0.05], { plants, own, least: hung ? 2.2 : 0, broad: [0.2, 0.25] });
+    };
   for (const { u0, u1, storey } of balconyPlaces(told, { length, levels, lowest })) {
     if (!front.holes.some(hole => hole.isOnto && hole.storey === storey && hole.u0 > u0 && hole.u1 < u1)) continue; // the ground or a door stood in its way
     const place = Math.round(u0 * 10),
       own = n => chance(storey, place, n);
     let left = own(1) * whole;
     const kind = rows.find(([, often]) => (left -= often) < 0)?.[0] ?? rows[0][0];
+    if (told.round) {
+      bowed([u0, u1], storey, { trim: { ...trim, wear }, own });
+      continue;
+    }
     // the last storey's cheeks end under the eave, the others' under the slab over them
     if (cheeks) {
       const top = storey + 2 < levels.length ? levels[storey + 1] - 0.16 : levels[storey] + 2.62;
