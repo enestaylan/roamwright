@@ -1,0 +1,97 @@
+// Things of a street on a slope (geometry/towns/feet-on-ground.js), and those drawn in full near by and plainly from afar (buildNearAndFar, nearFarMesh).
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { MeshBasicMaterial, PerspectiveCamera } from 'three';
+
+import { solidsAround } from '../geometry/premises/around-house.js';
+import { buildInSquares, buildNearAndFar } from '../geometry/towns/furnished-ways.js';
+import { PLAIN_KINDS } from '../geometry/towns/street-fittings.js';
+import { nearFarMesh } from '../rendering/towns/near-far-mesh.js';
+
+const slope = (x, z) => 3 + x * 0.06 - z * 0.04,
+  row = { x: 20, z: 30, ax: 0.8, az: 0.6, pick: 0.4 },
+  built = (more, heightAt) => buildInSquares([{ ...row, ...more }], { heightAt })[0],
+  corners = ({ position, faces }) => Array.from({ length: faces * 4 }, (_, i) => position.slice(i * 3, i * 3 + 3));
+
+test('on a slope each foot of a row of bicycles, a stand and a cart is on the ground, and all of it leans with them', () => {
+  for (const thing of [
+    { kind: 'bicycles', count: 6, parked: 1 },
+    { kind: 'cart', form: 'rings' },
+    { kind: 'clubStand', stand: { name: 'CHESS', tables: 2, rollUps: [{}] } },
+  ]) {
+    const flat = corners(built(thing, () => 0)),
+      leaning = corners(built(thing, slope));
+    assert.equal(leaning.length, flat.length);
+    flat.forEach(([x, high, z], i) => {
+      const over = leaning[i][1] - slope(x, z);
+      if (high < 0.03) assert.ok(Math.abs(over - high) < 0.005, `${thing.kind}: a foot ${(over - high).toFixed(3)} m off the ground`);
+    });
+  }
+});
+
+test('a cabinet stands level on a slope and its plinth goes down to the ground', () => {
+  const flat = corners(built({ kind: 'cabinet' }, () => 0)),
+    level = corners(built({ kind: 'cabinet' }, slope)),
+    top = Math.max(...flat.map(([, y]) => y)),
+    tops = level.filter((_, i) => flat[i][1] > top - 1e-4).map(([, y]) => y);
+  assert.ok(Math.max(...tops) - Math.min(...tops) < 1e-4);
+  flat.forEach(([x, high, z], i) => {
+    if (high < 1e-3) assert.ok(Math.abs(level[i][1] - slope(x, z)) < 0.005);
+  });
+});
+
+test('at the edge of a terrace a thing is left as it stands, and so is one whose height is told', () => {
+  const step = x => (x > 20 ? 0.6 : 0);
+  for (const [more, heightAt] of [
+    [{}, step],
+    [{ y: 0 }, slope],
+  ]) {
+    const [flat, stood] = [built({ kind: 'bicycles', count: 4 }, () => 0), built({ kind: 'bicycles', count: 4, ...more }, heightAt)]; // prettier-ignore
+    assert.deepEqual(stood.position, flat.position);
+  }
+});
+
+test('what has two forms is drawn in full near by and plainly from afar and in its shadow, the rest always', () => {
+  const rows = [
+      { ...row, kind: 'bicycles', count: 5, parked: 1 },
+      { ...row, x: 26, kind: 'cart', form: 'rings' },
+      { ...row, x: 34, kind: 'bench' },
+    ],
+    [square, ...others] = buildNearAndFar(rows, { heightAt: slope }),
+    whole = buildInSquares(rows, { heightAt: slope })[0].faces,
+    bench = buildInSquares(rows.slice(2), { heightAt: slope })[0].faces;
+  assert.equal(others.length, 0);
+  assert.equal(square.shared, bench);
+  assert.equal(square.faces.faces - square.plain, whole);
+  assert.ok(square.plain < (whole - bench) * 0.4, `${square.plain} of ${whole - bench} faces from afar`);
+  const mesh = nearFarMesh(square, new MeshBasicMaterial()),
+    { drawRange } = mesh.geometry,
+    seenFrom = metres => {
+      const eye = new PerspectiveCamera();
+      eye.position.set(row.x - metres, slope(row.x, row.z), row.z);
+      eye.updateMatrixWorld();
+      mesh.onBeforeRender(null, null, eye);
+      return [mesh.geometry.drawRange.start / 6, mesh.geometry.drawRange.count / 6];
+    },
+    far = [0, square.plain + bench];
+  assert.deepEqual([drawRange.start / 6, drawRange.count / 6], far);
+  assert.deepEqual(seenFrom(60), far);
+  assert.deepEqual(seenFrom(8), [square.plain, whole]);
+  mesh.onBeforeShadow();
+  assert.deepEqual([mesh.geometry.drawRange.start / 6, mesh.geometry.drawRange.count / 6], far);
+  assert.equal(buildNearAndFar(rows.slice(2), { heightAt: slope })[0].plain, 0);
+});
+
+test('every kind that has a plain form is lighter in it', () => {
+  for (const kind of PLAIN_KINDS) {
+    const [square] = buildNearAndFar([{ ...row, kind, parked: 1 }], { heightAt: () => 0 });
+    assert.ok(square.plain > 0 && square.plain < (square.faces.faces - square.plain) * 0.8, kind);
+  }
+});
+
+test('what stands before its place bars the way there', () => {
+  const house = { outline: [[0, 0], [8, 0], [8, 6], [0, 6]], name: 'shop' }, // prettier-ignore
+    [box] = solidsAround(house, { things: [{ thing: 'trolleys', places: [[3, 8, 0]] }] }, { trolleys: [0.6, 2, 1] }),
+    outs = box.points.map(([, z]) => z);
+  assert.deepEqual([Math.min(...outs), Math.max(...outs)], [8, 10]);
+});
