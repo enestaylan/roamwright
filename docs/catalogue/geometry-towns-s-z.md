@@ -57,6 +57,24 @@ const { spiralColumn } = createTownCivic({ setDown() {}, props: {} }); // a town
 spiralColumn(town, mulberry32(4)); // where the plan has its `column`
 ```
 
+## A cash machine, a vending machine, parcel lockers, a charging post for cars, a box for returned books
+
+`layScreen` of `geometry/towns/wall-machines.js` ([Parts](part.md)). Machines that stand at a wall or in a row out of doors and serve whoever comes by: one that gives cash, one that sells cans and snacks behind glass, lockers that parcels are left in, a post that charges cars, a box books are given back through. Kinds of `buildFitting`; their backs are at the frame's origin, so that a row with its place on a wall and its way out of it stands them there. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { layScreen } from 'roamwright/geometry/towns/wall-machines.js';
+
+const faces = new CityFaces(),
+  at = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...at, kind: 'cashMachine', x: 0, name: 'ATM', colour: 0x1f5fa8 });
+buildFitting(faces, { ...at, kind: 'vendingMachine', x: 2, sells: 'cans' });
+buildFitting(faces, { ...at, kind: 'parcelLockers', x: 5, columns: 6 });
+buildFitting(faces, { ...at, kind: 'returnBox', x: 8, name: 'BOOK RETURN' });
+layScreen(faces, { v: 1.4, out: 0.6, wide: 0.4, high: 0.3 }); // a screen on a machine of your own
+```
+
 ## A domed temple on broad steps, or a cluster of domes and spires
 
 `createTownTemple` of `geometry/towns/town-temple.js` ([Groups and places](place.md)). A town's temple precinct, set in a town frame: a domed hall on a dais of broad, shallow steps facing a square, and a cluster of domed halls with slender spires on a stepped rise. The halls and spires go through the caller's town-house placer, so a world keeps its own houses and colours; the dais and the rise are stone blocks among the town's far parts (`K.town`, drawn near and far as the houses' parts are), with a walkable deck on every step.
@@ -193,6 +211,23 @@ seamedCone(into, { at: floor.at, wide: 8, rise: 7, dormers: [{ up: 1.2, count: 4
 stairAround(into, { round: 9, high: 3, from: 1.2, to: 0 }); // up to a door in its front
 ```
 
+## A gazebo, a roll-up banner, a feather flag, a banner between two poles, a table under a cloth with leaflets, a notice on a post
+
+`layTableCloth` of `geometry/towns/stand-parts.js` ([Parts](part.md)). The parts of a stand that a club, a firm or a town sets up for a day in a square: a folding table under a cloth that falls to the ground, what lies on it, a tent on four legs, a banner that rolls out of its case, a flag shaped like a feather, a cloth tied between two poles, a notice on its post, a folding chair, a loudspeaker on a tripod. Kinds of `buildFitting`; `buildClubStand` (club-stand.js) makes a whole stand of them. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { layTableCloth } from 'roamwright/geometry/towns/stand-parts.js';
+
+const faces = new CityFaces(),
+  at = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...at, kind: 'marketTent', x: 0, size: [3, 3] });
+buildFitting(faces, { ...at, kind: 'rollUp', x: 3, print: { ground: 0x17406e, words: [{ text: 'CONCERT', at: 0.8, high: 0.1, colour: 0xffffff }] } });
+buildFitting(faces, { ...at, kind: 'polesBanner', x: 8, long: 5, print: { ground: 0xf2f1ec, words: [{ text: 'SPRING FAIR', at: 0.3, high: 0.4 }] } });
+layTableCloth(faces, { long: 2, deep: 0.8, high: 0.76, colour: 0x7c2f28 }); // a cloth alone, over a table of your own
+```
+
 ## A grove of old trees by a town, or a nursery of young ones in rows; palms leaning over a beach
 
 `growTownGroves` of `geometry/towns/town-groves.js` ([Parts](part.md)). The trees a town grows outside its walls: groves of old ones standing about a middle, and nursery rows of young ones set out in lines to be lifted and sold; and the palms that lean out over a beach either side of its walls. It says where each stands, on dry ground only; which tree it is, is whoever draws them's.
@@ -220,6 +255,24 @@ const houses = createHouseKit({ shapes: createUnitShapes() });
 const into = houses.site(houses.kitNew(), { seed: 3 });
 standingSlab(into, { wide: 0.7, high: 1.1, thick: 0.14, lean: 0.06 }); // an old headstone, leaning back
 standingSlab(into, { aside: 4, wide: 1.2, high: 1.7, head: 'shouldered', thick: 0.16 }); // the back of a throne
+```
+
+## A hydrant, a street cabinet, a transformer house with a warning plate, a cage for the bins, a skip, a post for ash
+
+`layDanger` of `geometry/towns/service-things.js` ([Parts](part.md)). What serves the houses of a town and stands about them unseen: hydrants, cabinets of the light, the telephone and the traffic, small houses for a transformer with its warning, cages for the bins, skips, posts for ash and cigarette ends. Kinds of `buildFitting`. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { layDanger } from 'roamwright/geometry/towns/service-things.js';
+
+const faces = new CityFaces(),
+  at = { y: 0, z: 0, ax: 1, az: 0, pick: 0.4 };
+buildFitting(faces, { ...at, kind: 'hydrant', x: 0, form: 'pillar' });
+buildFitting(faces, { ...at, kind: 'cabinet', x: 2, size: [1.2, 0.4, 1.3], doors: 2, danger: true });
+buildFitting(faces, { ...at, kind: 'transformer', x: 6 });
+buildFitting(faces, { ...at, kind: 'binCage', x: 11, colour: 0x2f4a38 });
+layDanger(faces, { v: 1.5, out: 1.27 }); // the plate alone, where one of your own needs it
 ```
 
 ## A lean-to or a porch roofed with thatch, reeds or palm leaves
@@ -431,7 +484,7 @@ const staying = [
 ];
 ```
 
-**Gives back:** The first first. Of a queue that thins the last are only there when the day is full (`home`). **Shown by:** [istanbul-today/quay.js](../../examples/istanbul-today/quay.js), [times-square/crowd.js](../../examples/times-square/crowd.js).
+**Gives back:** The first first. Of a queue that thins the last are only there when the day is full (`home`). **Shown by:** [bilkent/extras/index.js](../../examples/bilkent/extras/index.js), [istanbul-today/quay.js](../../examples/istanbul-today/quay.js).
 
 ## A ring of standing stones, or a stone door into a mound
 

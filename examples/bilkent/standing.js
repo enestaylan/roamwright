@@ -13,6 +13,7 @@ import { LAID } from './data/furniture.js';
 import { avenueLamps, junctionPosts } from './center/roadside.js';
 import { builtAt, outlines } from './country.js';
 import { creepersOnWalls } from './creepers.js';
+import { EXTRA_BLOCKS, EXTRA_ROWS } from './extras/index.js';
 import { furniture } from './furnished.js';
 import { crossings, doorsOfCampus } from './ground.js';
 import { isOdeon } from './odeon/figures.js';
@@ -68,9 +69,11 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
     isSoft = (x, z) => !isOdeon(x, z) && !HARD.has(surfaceAt(x, z)),
     isOpen = (x, z) => isOutside(x, z) && isSoft(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
     crossed = crossings(),
-    furnished = furniture({ standing: [...known, ...yardPlaces], crossings: crossed, isFree: isOpen }),
+    placed = [...known, ...EXTRA_BLOCKS],
+    byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen }),
+    furnished = [...byWays, ...EXTRA_ROWS],
     clear = [
-      ...[...furnished, ...known].map(({ x, z }) => ({ x, z, r: 2 })),
+      ...[...furnished, ...placed].map(({ x, z }) => ({ x, z, r: 2 })),
       ...blocksOf(terraces(), { heightAt: groundAt, room: 1.8 }),
       ...BENCHES.map(({ x, z }) => ({ x, z, r: 2.3 })), // no bough in the lap of who sits there
       ...crossed.map(({ x, z }) => ({ x, z, r: 7 })),
@@ -89,7 +92,8 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
       ...rounds(trees, TREE_NUMBERS, TRUNK),
       ...known.slice(ROUNDED.length).map(({ x, z }) => ({ x, z, r: POST })),
       ...low.filter(({ names: [plant] }) => !GROUND_COVER.has(plant)).flatMap(({ rows }) => rounds(rows, LOW_NUMBERS, BUSH)),
-      ...blocksOf(solids, { heightAt: groundAt }),
+      ...blocksOf(solidsOfRows(byWays, { heightAt: groundAt }), { heightAt: groundAt }),
+      ...EXTRA_BLOCKS, // (which keep the banners and tents of a stand free too)
     ],
   };
 }
