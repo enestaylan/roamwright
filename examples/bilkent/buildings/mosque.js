@@ -140,7 +140,7 @@ export default {
               steps: PORTAL_STEPS,
               look: {
                 of: 'wood',
-                color: 0xffcb8f,
+                color: 0xffbd75,
                 metal: 0x96735b,
                 panes: [1, 1],
                 fill: 'panel',
@@ -152,7 +152,7 @@ export default {
                 handle: 'bow',
                 grip: 1.19,
                 straps: 0.85,
-                fret: { each: 0.22, broad: 0.022, wood: 0xffda9b },
+                fret: { each: 0.22, broad: 0.022, wood: 0xea954c },
               },
             },
             { to: 'west stairs', at: [-6, -21.4], wide: 1.4, steps: STEPS, leaves: 2 },

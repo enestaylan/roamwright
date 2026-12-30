@@ -49,7 +49,7 @@ export const reliefs = [
     gap: 0.38,
     of: 'glow',
     stroke: 0.19,
-    color: 0xfff6e6,
+    color: 0xfffdf5,
     y: RISE + 5.35,
     places: [[0, FACE, Math.PI]],
   },
@@ -102,7 +102,7 @@ export const courtFloor = {
   wear: 0.16,
   seed: 2,
   inlays: [
-    ...[-7.5, -6.3, -4.5, -2.7, -0.9, 0.9, 2.7, 4.5, 6.3, 7.5].map(x => ({ line: [[x, COURT.north], [x, COURT.south]], wide: 0.155, surface: 'gravel', colour: 0xffffff, wear: 0.07 })), // prettier-ignore
+    ...[-7.5, -6.3, -4.5, -2.7, -0.9, 0.9, 2.7, 4.5, 6.3, 7.5].map(x => ({ line: [[x, COURT.north], [x, COURT.south]], wide: 0.155, surface: 'gravel', colour: 0xfff7e4, wear: 0.07 })), // prettier-ignore
     ...[-1, 1].flatMap(side =>
       [-1, 1].map(end => ({
         line: [[side * 6.55, -38.6 + end * 5.45], [side * 10.5, -38.6 + end * 1.5]], // prettier-ignore
