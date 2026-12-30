@@ -1,5 +1,6 @@
 // Check the actual paved surface under the visitor, including the old cut in the road above Engineering.
 import { COUNTRY } from '../examples/bilkent/around/hold.js';
+import { fitBoulevardMasts } from '../examples/bilkent/around/masts.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
@@ -935,4 +936,31 @@ test('the two uphill flags and the crossing sign stand clear of the walk with a 
     assert.ok(Math.abs(post.y1 - y - (form?.postHeight ?? 2.4)) < 1e-5);
     assert.ok(!isOnRoad(x, z));
   }
+});
+
+test('the advertisements and antenna on the east boulevard fit the median between the two traffic streams', () => {
+  const lamps = avenueLamps(land.bareAt).filter(post => post.bow),
+    faces = new CityFaces(),
+    solids = fitBoulevardMasts(faces, land.bareAt);
+  assert.equal(solids.length, 10);
+  for (const { points, y0, y1 } of solids) {
+    const post = lamps.find(({ x, z }) => insidePolygon(points, x, z));
+    assert.ok(post);
+    assert.equal(post.y, land.heightAt(post.x, post.z));
+    assert.ok(y0 > post.y + 1.5 && y1 < post.y + post.up - 0.8);
+    for (const [x, z] of points) assert.ok(!isOnRoad(x, z), [x, z].join());
+  }
+  for (const [x, z] of [
+    [1258, -758],
+    [1315, -501],
+    [1332, -421],
+    [1342, -382],
+    [1380, -224],
+  ]) {
+    const post = lamps.find(p => Math.hypot(x - p.x, z - p.z) < 2);
+    assert.ok(post);
+    const sign = solids.find(({ points }) => insidePolygon(points, post.x, post.z));
+    assert.ok(sign && sign.y0 - post.y > 5 === (z === -382));
+  }
+  assert.ok(faces.parts().position.every(Number.isFinite));
 });

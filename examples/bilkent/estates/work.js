@@ -6,6 +6,7 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
 import { buildMappedQuarter } from 'roamwright/geometry/towns/mapped-quarter.js';
 import { officeRailings, WALK_WIRE } from '../around/dogramaci.js';
+import { fitBoulevardMasts } from '../around/masts.js';
 import { bareLand } from '../levels.js';
 import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
 import { estateGardens } from './gardens.js';
@@ -27,11 +28,12 @@ function wallsAndGrounds(land) {
   const club = clubHalls(),
     posts = new CityFaces(),
     wire = WALK_WIRE.map(form => buildMeshFence(posts, { ...form, heightAt: land.heightAt })),
+    masts = fitBoulevardMasts(posts, land.bareAt),
     parts = [estateWalls(), pondDeck(), club, officeRailings(land)];
   return {
     meshes: { posts: posts.parts(), panels: [...club.meshes.panels, ...wire.flatMap(row => row.panels)], nets: club.meshes.nets },
     walls: parts.flatMap(({ walls }) => walls),
-    solids: [...parts, ...wire].flatMap(({ solids }) => solids),
+    solids: [...parts, ...wire].flatMap(({ solids }) => solids).concat(masts),
   };
 }
 
