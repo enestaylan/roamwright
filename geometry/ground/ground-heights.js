@@ -195,3 +195,32 @@ export function heldHeights(heightAt, cell = 2, [x0, z0] = [0, 0]) {
     return (node(i, j) * (1 - a) + node(i + 1, j) * a) * (1 - b) + (node(i, j + 1) * (1 - a) + node(i + 1, j + 1) * a) * b;
   };
 }
+
+/**
+ * A lawn or bank that lies level along its foot and rises evenly away from it: before a terrace, up from a gallery, beside a court.
+ *
+ * ```js
+ * import { risingLawn } from 'roamwright/geometry/ground/ground-heights.js';
+ *
+ * const lawn = risingLawn({ outline: [[0, 0], [20, 0], [20, 40], [0, 40]], foot: [[0, 10], [20, 10]], y: 2, climb: 0.05 });
+ * lawn.grades[0].y(10, 30); // 3: twenty metres past its foot
+ * ```
+ *
+ * @param {object} o
+ * @param {number[][]} o.outline Its corners, `[x, z]`.
+ * @param {number[][]} o.foot Two points of the line it begins to rise from. It rises to the left as one goes from the first to the second with x to the right and z up the page.
+ * @param {number} [o.y=0] The height of all that lies before that line, metres.
+ * @param {number} [o.climb=0.04] The rise per metre past it.
+ * @param {number} [o.blend=10] Metres over which the land beside it comes to its height.
+ * @param {{ surface?: string, colour?: number, wear?: number }} [o.look] What it is covered with: grass unless told.
+ * @returns {{ areas: object[], grades: object[] }} Rows for the areas of a ground and for the grades of `workedHeights`.
+ */
+export function risingLawn({ outline, foot: [[ax, az], [bx, bz]], y = 0, climb = 0.04, blend = 10, look = {} }) {
+  const long = Math.hypot(bx - ax, bz - az);
+  if (!long) throw new RangeError('A lawn rises from a line between two points that stand apart');
+  const past = (x, z) => ((bx - ax) * (z - az) - (bz - az) * (x - ax)) / long;
+  return {
+    areas: [{ points: outline, surface: 'grass', ...look }],
+    grades: [{ points: outline, y: (x, z) => y + Math.max(0, past(x, z)) * climb, blend }],
+  };
+}

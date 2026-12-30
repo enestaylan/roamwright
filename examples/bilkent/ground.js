@@ -21,6 +21,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GREEN_UNMOWN, GREEN_WAYS, greenAreas, greenLevels, greenTable, tableSlopes } from './green/ground.js';
 import { GREEN } from './green/layout.js';
 import { COUNTRY } from './around/hold.js';
+import { TERRACE, west } from './mosque/site.js';
 import { avenueAreas } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
@@ -237,10 +238,10 @@ export function askedOfWays(plans) {
     asked: {
       own: rounds.flatMap(round => round.flights),
       level: rounds.flatMap(({ grades }) => grades),
-      // (the Odeon's doors open on its own forecourt, and none needs a path)
+      // The theatre and mosque have their own paved approaches to the doors.
       feet: doors.flatMap((each, i) =>
         each
-          .filter(({ x, z }) => !insidePolygon(FOOTPRINT, x, z))
+          .filter(({ x, z }) => !insidePolygon(FOOTPRINT, x, z) && !insidePolygon(TERRACE.points, x, z))
           .map(door => pastSteps(footOfDoor(door, laidBefore(rounds[i], door)), rounds[i].flights)),
       ),
     },
@@ -308,6 +309,8 @@ export function campusGround(plans) {
       ...play.grades,
       ...coffeeGrounds.grades,
       ...centerGrounds.grades,
+      // Hold the planted bank beside the road until the walk reaches the verge.
+      ...west.grades,
     ],
     laid = heldHeights(workedHeights({ heightAt: bareLand, grades, cell: CELL }), CELL),
     aprons = [...stairAprons(flights, { isOnRoad }), ...stairAprons(asked.own, { feet: asked.feet })].map(area => ({
@@ -427,6 +430,8 @@ export function campusGround(plans) {
         ...walks.filter(pastCampus),
         ...junctions.islands,
         ...centerGrounds.areas,
+        { points: TERRACE.points, surface: 'grass', colour: 0x7b854a, wear: 0.18 },
+        ...west.areas,
         ...ofHouses.filter(isOver),
         ...coffeeGrounds.areas, // its drive ends under the avenue
         ...streetAreas(),

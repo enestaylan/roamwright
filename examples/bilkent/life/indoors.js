@@ -413,4 +413,5 @@ export const HOUSES_WITH_PEOPLE = [
   all('g', { most: 770, teachers: 32 }),
   all('eb', { most: 315, teachers: 8 }),
   all('ee', { most: 590, teachers: 8 }),
+  { name: 'mosque', most: 140, rows: IN_MOSQUE },
 ];
