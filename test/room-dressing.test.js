@@ -78,6 +78,28 @@ test('the same room is dressed the same, another otherwise', () => {
   assert.notDeepEqual(dressed('greek', DRESSINGS.today, { seed: 3 }), dressed('greek', DRESSINGS.today, { seed: 4 }));
 });
 
+test('a projector hangs from the actual ceiling above it, including above a gallery opening', () => {
+  const mount = (upper, before = 'back', base = {}) => {
+    const { dressed } = read({
+        storeys: [
+          { height: 3.6, rooms: { name: 'hall', doors: [{ at: [8, 12] }], lamps: null, ...base } },
+          ...(upper ? [{ height: 4, rooms: upper }] : []),
+        ],
+      }),
+      frame = { x: 8, z: 6, yaw: 0, wide: 15, deep: 11 };
+    return dressed('hall', [{ thing: 'hungProjector', at: 'ceiling', before, beside: 2.5 }], { frame });
+  };
+  const opening = { name: 'high', over: 'hall', ceiling: { high: 3 }, lamps: null },
+    gallery = { cut: 'z', at: [6], parts: [opening, { name: 'gallery', sides: { high: 'open' } }] };
+  assert.equal(mount(gallery)[0].y, 6.6);
+  assert.ok(Math.abs(mount(gallery, 'front')[0].y - 3.3) < 1e-6);
+  assert.deepEqual(mount({ ...opening, ceiling: 'open' }), []);
+  assert.deepEqual(mount(null, 'front', { ceiling: 'open' }), []);
+  const [besideLight] = mount({ ...opening, lamps: { every: 6, size: 0.4 } });
+  assert.equal(besideLight.y, 6.6);
+  assert.ok(Math.abs(besideLight.x - 8) > 0.9);
+});
+
 test('nothing it sets goes through the ceiling, the floor, or what is there', () => {
   const { dressed } = read(),
     shelf = { x0: 0, x1: 8, z0: 0, z1: 0.6, y0: 0, y1: 2.2 }; // before the whole wall of windows

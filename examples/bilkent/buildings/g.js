@@ -405,7 +405,7 @@ export const around = {
     },
     { thing: 'wallName', letters: { text: 'G', high: 0.6, out: 0.05, color: 0xe6e2d8 }, y: 4.4, places: [[12.33, -32.19, 2.43]] },
     // the café's round sign over its window beside the recess
-    { thing: 'wallName', letters: { text: 'KAFE', high: 0.4, out: 0.05, color: ORANGE }, y: 3.3, places: [[101.42, 13, Math.PI / 2]] },
+    { thing: 'wallName', letters: { text: 'KAFE', high: 0.4, out: 0.05, color: ORANGE }, y: 3.3, places: [[101.5, 13, 1.598]] },
     {
       thing: 'wallName',
       letters: { text: 'EĞİTİM FAKÜLTESİ', high: 0.32, out: 0.03, color: 0x4a4642 },

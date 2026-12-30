@@ -16,6 +16,7 @@ import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-he
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insetPolygon, insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { playYardLand } from 'roamwright/geometry/towns/play-yard.js';
+import { turnedAbout } from 'roamwright/math/plane/turned.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { COUNTRY } from './around/hold.js';
 import { avenueAreas } from './center/avenue.js';
@@ -165,7 +166,27 @@ let led = [];
 /** @returns {{ x: number, z: number, nx: number, nz: number }[]} The doors that lead out of the houses one walks into, once the ground was laid (`campusGround`). */
 export const doorsOfCampus = () => led;
 
+let beside = [];
+/** @returns {{ x: number, z: number, r: number }[]} What stands on the ground outside the houses one walks into (a bench, a cage for bags), once the ground was laid: nothing is planted within `r`. */
+export const thingsByHouses = () => beside;
+
 const UP = 3; // metres over the land from which on a door is one to a roof or a balcony
+
+const OVERHEAD = 1.5, // metres over the ground floor from which on a thing hangs on a wall, and what grows may stand under it
+  ELBOW = 1.6; // metres kept free round one that stands
+
+// What of a house's outside things stands on the ground, each by its middle.
+function standingBy({ at, turn = 0, around }) {
+  const point = turnedAbout(...at, turn);
+  return (around?.things ?? [])
+    .filter(({ y = 0, places }) => places && y < OVERHEAD)
+    .flatMap(({ wide = 0.6, places }) =>
+      places.filter(Array.isArray).map(([along, across]) => {
+        const [x, z] = point(along, across); // what stands on another thing's joint is no row of numbers, and stands where that does
+        return { x, z, r: wide / 2 + ELBOW };
+      }),
+    );
+}
 
 /**
  * @param {object[]} plans As {@link campusGround} takes them.
@@ -177,6 +198,7 @@ export function askedOfWays(plans) {
       doorsOut(plan, { leaveOut: rounds[i].sunk, onDecks: false, houses: plans }).filter(({ x, z, y }) => y - bareLand(x, z) < UP),
     );
   led = doors.flat();
+  beside = plans.flatMap(standingBy);
   rounds.push(schoolSteps()); // a closed house, whose doors lead nowhere
   return {
     ...{ rounds, doors },

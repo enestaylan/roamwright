@@ -7,6 +7,9 @@
  *
  * drawnSheet(into, { wide: 0.84, high: 0.59, shows: 'plan' }); // pinned to a wall, its lower edge at the joint
  * drawnSheet(into, { wide: 0.6, high: 0.8, shows: 'fields', paper: 0xd8c7a0, inks: [0x8a3b2a, 0x274a5e, 0xd09a3a], lies: true });
+ * drawnSheet(into, { shows: 'figure', artSeed: 7, inks: [0x4b4040] }); // a charcoal study
+ * drawnSheet(into, { wide: 0.9, high: 0.6, shows: ['elevation', 'axonometric'], lies: true }); // at a drawing office
+ * drawnSheet(into, { shows: 'stillLife', paper: 0xe2d7c3, inks: [0x503a29, 0xc88a4c, 0x887459] }); // a kitchen print
  * drawnSheet(into, { text: 'Chess club\nThursday 17.30\nroom 104', paper: 0xf2e39a }); // a notice, its first row the largest
  * ```
  *
@@ -36,9 +39,19 @@ function penOver(builder, { wide, high, lies, over }) {
     if (isNext) layer++;
     return over + LAYER * Math.min(layer, LAYERS);
   };
+  const line = (points, color, broad = 0.003, closed = false) =>
+    paintedLine(builder, points.map(at), { wide: broad, closed, lies, over: liftOf() }, color);
   return {
-    line: (points, color, broad = 0.003, closed = false) =>
-      paintedLine(builder, points.map(at), { wide: broad, closed, lies, over: liftOf() }, color),
+    line,
+    stroke: (x0, y0, x1, y1, color, broad) =>
+      line(
+        [
+          [x0, y0],
+          [x1, y1],
+        ],
+        color,
+        broad,
+      ),
     // letters: they never cross, so all lie at one height
     write(strokes, color, broad) {
       const lift = liftOf();
@@ -88,88 +101,39 @@ const MOTIFS = [
 
 /** @type {Object<string, (pen: object, inks: number[][], chance: () => number, shape: { ratio: number }) => void>} What a sheet can show. */
 const SHOWS = {
-  // rooms cut out of an outline by walls, each with a door's swing
+  // An outline divided by partitions, with a door swing where the leaves open into a room.
   plan(pen, [ink], chance) {
-    const [left, right, low, high] = [0.12, 0.72 + chance() * 0.12, 0.16, 0.86];
-    pen.line(
-      [
-        [left, low],
-        [right, low],
-        [right, high],
-        [left, high],
-      ],
-      ink,
-      0.006,
-      true,
-    );
+    const left = 0.09 + chance() * 0.12,
+      right = 0.69 + chance() * 0.12,
+      low = 0.16,
+      high = 0.69 + chance() * 0.21;
+    pen.line(box(left, low, right, high), ink, 0.006, true);
     const cut = (x0, y0, x1, y1, deep) => {
       if (!deep || (x1 - x0) * (y1 - y0) < 0.03) return;
       const share = 0.35 + 0.3 * chance();
       if (x1 - x0 > y1 - y0) {
         const x = x0 + (x1 - x0) * share;
-        pen.line(
-          [
-            [x, y0],
-            [x, y1 - 0.09],
-          ],
-          ink,
-          0.004,
-        );
+        pen.stroke(x, y0, x, y1 - 0.09, ink, 0.004);
         pen.line(arcOf(0.08, { middle: [x, y1], from: -Math.PI / 2, to: 0, each: 0.4 }), ink, 0.0015);
         cut(x0, y0, x, y1, deep - 1);
         cut(x, y0, x1, y1, deep - 1);
       } else {
         const y = y0 + (y1 - y0) * share;
-        pen.line(
-          [
-            [x0, y],
-            [x1 - 0.07, y],
-          ],
-          ink,
-          0.004,
-        );
+        pen.stroke(x0, y, x1 - 0.07, y, ink, 0.004);
         cut(x0, y0, x1, y, deep - 1);
         cut(x0, y, x1, y1, deep - 1);
       }
     };
-    cut(left, low, right, high, 4);
-    for (let i = 0; i < 5; i++)
-      pen.line(
-        [
-          [right + 0.04, 0.2 + i * 0.03],
-          [0.96 - 0.05 * chance(), 0.2 + i * 0.03],
-        ],
-        ink,
-        0.0015,
-      );
-    pen.line(
-      [
-        [left, low - 0.05],
-        [right, low - 0.05],
-      ],
-      ink,
-      0.0015,
-    );
+    cut(left, low, right, high, 2 + Math.floor(3 * chance()));
+    for (let i = 0; i < 5; i++) {
+      const y = 0.2 + i * 0.03;
+      pen.stroke(right + 0.04, y, 0.96 - 0.05 * chance(), y, ink, 0.0015);
+    }
+    pen.stroke(left, low - 0.05, right, low - 0.05, ink, 0.0015);
   },
   words(pen, [ink], chance) {
-    pen.line(
-      [
-        [0.12, 0.9],
-        [0.5 + 0.35 * chance(), 0.9],
-      ],
-      ink,
-      0.009,
-    );
-    for (let v = 0.8; v > 0.1; v -= 0.045)
-      if (chance() > 0.12)
-        pen.line(
-          [
-            [0.12, v],
-            [0.6 + 0.28 * chance(), v],
-          ],
-          ink,
-          0.0022,
-        );
+    pen.stroke(0.12, 0.9, 0.5 + 0.35 * chance(), 0.9, ink, 0.009);
+    for (let v = 0.8; v > 0.1; v -= 0.045) if (chance() > 0.12) pen.stroke(0.12, v, 0.6 + 0.28 * chance(), v, ink, 0.0022);
   },
   sketch(pen, [ink], chance, { ratio }) {
     const u = 0.5 + 0.06 * (chance() - 0.5),
@@ -230,16 +194,138 @@ const SHOWS = {
       const wide = [0.09, 0.19, 0.22, 0.15, 0.07, 0.1],
         side = way => wide.map((half, i) => [u + way * half, 0.2 + i * 0.12]);
       pen.line([...side(-1), ...side(1).reverse()], ink, 0.003, true);
-      for (let i = 0; i < 9; i++)
-        pen.line(
-          [
-            [u + 0.05 + i * 0.012, 0.3 + i * 0.03],
-            [u + 0.13 + i * 0.006, 0.26 + i * 0.045],
-          ],
-          ink,
-          0.0016,
-        );
+      for (let i = 0; i < 9; i++) pen.stroke(u + 0.05 + i * 0.012, 0.3 + i * 0.03, u + 0.13 + i * 0.006, 0.26 + i * 0.045, ink, 0.0016);
     }
+  },
+  // Charcoal studies. Settle the shoulders over the supporting leg or shift the whole upper body down to sit.
+  figure(pen, [ink], chance, { ratio }) {
+    const side = chance() < 0.5 ? -1 : 1,
+      lean = 0.28 * chance() - 0.14,
+      seated = chance() < 0.4,
+      bend = 0.1 + 0.1 * chance(),
+      weight = 0.004 + 0.004 * chance(),
+      at = ([x, y]) => [0.5 + (side * (x + Math.max(0, y - 0.46) * lean)) / Math.max(0.72, ratio), y - (seated ? 0.085 : 0)],
+      line = (points, width = weight) => pen.line(points.map(at), ink, width),
+      wash = points => pen.patch((side < 0 ? points.reverse() : points).map(at), ink);
+    // prettier-ignore
+    line([[-0.04, 0.9], [-0.015, 0.79], [0.035, 0.65], [-0.02, 0.48]], 0.0016);
+    const head = oval(-0.03, 0.85, 0.054, 0.072);
+    pen.line(head.map(at), ink, weight, true);
+    if (chance() < 0.68) wash(head.slice(1, 10));
+    // prettier-ignore
+    line([[-0.037, 0.79], [-0.06, 0.75], [-0.13, 0.73], [-0.17, 0.63], [-0.14, 0.52], [-0.09, 0.49]]);
+    // prettier-ignore
+    line([[0.01, 0.8], [0.03, 0.76], [0.12, 0.74], [0.1, 0.67], [0.063, 0.59], [0.096, 0.465], [0.04, 0.415], [-0.116, 0.435], [-0.09, 0.53], [-0.05, 0.59], [-0.104, 0.68]]);
+    // prettier-ignore
+    wash([[-0.107, 0.446], [-0.061, 0.46], [0.009, 0.52], [-0.023, 0.66], [-0.055, 0.59]]);
+    if (seated) {
+      // prettier-ignore
+      line([[-0.18, 0.421], [0.08, 0.421], [0.08, 0.18]], weight * 0.6);
+      // prettier-ignore
+      line([[0.08, 0.5], [bend + 0.086, 0.46], [bend + 0.08, 0.39], [0.16, 0.206], [0.2, 0.18], [0.13, 0.18], [0.16, 0.39], [-0.085, 0.42]]);
+      // prettier-ignore
+      line([[0.01, 0.423], [-0.027, 0.263], [-0.062, 0.193], [0.013, 0.19], [0.04, 0.399]], weight * 0.72);
+    } else {
+      // prettier-ignore
+      line([[-0.115, 0.435], [-0.095, 0.32], [-0.103, 0.245], [-0.091, 0.106], [-0.13, 0.078], [-0.062, 0.08], [-0.047, 0.265], [-0.014, 0.38]], weight * 0.8);
+      // prettier-ignore
+      line([[0.086, 0.45], [bend, 0.296], [bend - 0.112, 0.124], [bend - 0.063, 0.104], [bend - 0.087, 0.14], [bend + 0.028, 0.29], [0.077, 0.473]], weight * 0.72);
+    }
+    const elbow = 0.51 + 0.23 * chance();
+    // prettier-ignore
+    if (chance() < 0.8) line([[0.12, 0.739], [0.2, elbow], [0.105, 0.518], [0.081, 0.516]], weight * 0.64);
+    // prettier-ignore
+    for (let i = 0; i < 2; i++) line([[0.014, 0.64 + i * 0.018], [0.075, 0.674 + i * 0.018]], 0.002);
+  },
+  // A tabletop, a stoneware bottle and fruit. Retain the construction ellipses under the wash.
+  stillLife(pen, inks, chance) {
+    const ink = inks[0],
+      side = chance() < 0.5 ? 1 : -1,
+      u = 0.5 - side * (0.07 + 0.09 * chance()),
+      rim = 0.67 + 0.2 * chance(),
+      width = 0.095 + chance() * 0.054,
+      fruit = 0.5 + side * 0.18,
+      neck = 0.025 + 0.06 * chance(),
+      brush = 0.002 + 0.003 * chance(),
+      colour = i => inks[i % inks.length];
+    pen.line(
+      [
+        [0.055, 0.37],
+        [0.58, 0.41],
+        [0.94, 0.39],
+      ],
+      ink,
+      brush,
+    );
+    pen.patch(oval(0.5, 0.23, 0.381, 0.047), colour(2));
+    pen.line(oval(u, rim, neck, 0.015, 10), ink, brush, true);
+    // prettier-ignore
+    const edge = s => [[u + s * neck, rim], [u + s * neck * 0.93, rim - 0.105], [u + s * width, rim - 0.185], [u + s * width * 0.97, 0.31], [u + s * width * 0.78, 0.25], [u, 0.231]];
+    for (const s of [-1, 1]) pen.line(edge(s), ink, brush);
+    if (chance() > 0.3) pen.patch([[u, rim - 0.18], [u, 0.233], ...edge(1).slice(2, 5).reverse()], colour(3));
+    for (let i = 0; i < 2; i++) {
+      const x = fruit + (i ? 0.087 : -0.079) * side,
+        y = 0.275 - 0.077 * i,
+        r = 0.077 + chance() * 0.035;
+      const apple = oval(x, y, r, r * 0.92);
+      if (i === 0 || chance() > 0.45) pen.patch(apple, colour(1 + i));
+      pen.line(apple, ink, brush * 0.75, true);
+      pen.stroke(x, y + r * 0.66, x - 0.024, y + r + 0.036, ink, brush);
+    }
+  },
+  elevation(pen, inks, chance) {
+    const ink = inks[0],
+      floors = 2 + Math.floor(chance() * 3),
+      bays = 3 + Math.floor(chance() * 4),
+      span = 0.68 / bays,
+      height = 0.12 + 0.03 * chance(),
+      top = 0.2 + floors * height;
+    pen.stroke(0.06, 0.2, 0.94, 0.2, ink, 0.006);
+    pen.line(
+      [
+        [0.16, 0.2],
+        [0.16, top],
+        [0.84, top],
+        [0.84, 0.2],
+      ],
+      ink,
+    );
+    for (let i = 0; i < floors; i++) {
+      const y = 0.2 + i * height;
+      if (i) pen.stroke(0.13, y, 0.87, y, ink, 0.0025);
+      for (let j = 0; j < bays; j++) {
+        const x = 0.16 + j * span;
+        pen.patch(
+          box(x + span * 0.15, y + (i || j ? 0.04 : 0), x + span * 0.85, y + height - 0.026),
+          inks[(i ? 2 : 1) % inks.length],
+          j !== 0,
+        );
+      }
+    }
+    pen.stroke(0.16, 0.11, 0.7, 0.11, ink, 0.002);
+  },
+  // An oblique view with stepped roofs, projected from the same axes for both wings.
+  axonometric(pen, inks, chance) {
+    const [ink] = inks,
+      rise = 0.16 + 0.19 * chance(),
+      wing = 0.24 + 0.21 * chance(),
+      point = (x, z, h) => [0.09 + x * 0.52 + z * 0.28, 0.29 - x * 0.17 + z * 0.21 + h],
+      roof = (x0, x1, h) => [point(x0, 0, h), point(x1, 0, h), point(x1, 1, h), point(x0, 1, h)];
+    pen.line(roof(0, 1, 0).slice(0, 3), ink, 0.006);
+    for (const [a, b, h] of [
+      [0, wing, rise + 0.11],
+      [wing, 1, rise],
+    ]) {
+      const path = roof(a, b, h);
+      pen.line([point(a, 0, 0), ...path, path[0]], ink);
+      for (let i = 1; i < 4; i++) pen.line([point(a, 0, (h * i) / 4), point(b, 0, (h * i) / 4)], ink, 0.004);
+    }
+    pen.patch([point(1, 0, 0), point(1, 1, 0), point(1, 1, rise), point(1, 0, rise)], inks[2 % inks.length]);
+    pen.line([point(1, 0, 0), point(1, 0, rise)], ink);
+    pen.patch(
+      [point(wing, 0, rise), point(wing, 1, rise), point(wing, 1, rise + 0.11), point(wing, 0, rise + 0.11)],
+      inks[1 % inks.length],
+    );
   },
   fields(pen, inks, chance) {
     const count = 3 + Math.floor(chance() * 4);
@@ -274,10 +360,11 @@ const SHOWS = {
       [0.5, far],
       [0.3, near],
     ]) {
-      const rises = 0.1 * chance(),
-        bend = i => height + rises * Math.sin(i * 0.9 + height * 20) + 0.02 * chance(),
+      const rises = 0.03 + 0.09 * chance(),
+        phase = chance() * Math.PI * 2,
+        bend = i => height + rises * Math.sin(i * 0.9 + phase) + 0.035 * chance(),
         line = Array.from({ length: 9 }, (_, i) => [0.03 + (0.94 * i) / 8, bend(i)]);
-      for (let i = 0; i < 8; i++) pen.patch([[line[i][0], 0.03], [line[i + 1][0], 0.03], line[i + 1], line[i]], ink);
+      for (let i = 0; i < 8; i++) pen.patch([[line[i][0], 0.03], [line[i + 1][0], 0.03], line[i + 1], line[i]], ink, i > 0);
     }
   },
   poster(pen, inks, chance) {
@@ -361,7 +448,8 @@ export const drawnSheet = definePart(
   {
     wide: [0.42, 0.03, 20, 'm'],
     high: [0.594, 0.03, 20, 'm'],
-    shows: ['plan'], // or 'words', 'sketch', 'fields', 'land', 'poster', 'timetable', 'study', 'blank'; a list, and its seed picks
+    shows: ['plan'], // one of SHEET_SHOWS, or a list to choose from
+    artSeed: [0], // change the work on display without disturbing the room or the objects that hold it
     titles: [null], // of studies, of which its seed picks one
     text: [null], // what is written on it, rows parted by \n, in place of what it shows
     paper: [0xf3f0e6],
@@ -372,8 +460,10 @@ export const drawnSheet = definePart(
   },
   (into, own) => {
     const { wide, high, shows, text, titles, paper, inks, lies, over, curls, seed, detail } = own,
-      chance = mulberry32(seed),
-      picked = [shows].flat()[Math.floor(chance() * [shows].flat().length)],
+      edition = (seed ^ Math.imul(own.artSeed, 0x9e3779b1)) >>> 0,
+      chance = mulberry32(edition),
+      choices = [shows].flat(),
+      picked = choices[Math.floor(chance() * choices.length)],
       sheet = C(paper);
     if (!SHOWS[picked]) throw new Error(`A sheet shows ${SHEET_SHOWS.join(', ')}, not "${picked}"`);
     within(into, 'cloth', own, builder => {
@@ -396,7 +486,7 @@ export const drawnSheet = definePart(
       );
       if (detail < 2) {
         const pen = penOver(builder, { wide, high, lies, over }),
-          colours = (Array.isArray(inks[0]) ? inks[seed % inks.length] : inks).map(ink => C(ink)),
+          colours = (Array.isArray(inks[0]) ? inks[edition % inks.length] : inks).map(ink => C(ink)),
           ratio = wide / high;
         if (text && !detail) writeNotice(pen, colours, chance, { text, ratio, high });
         else

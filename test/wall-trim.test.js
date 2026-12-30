@@ -53,3 +53,9 @@ test('a casing goes round a doorway and round no window, and the skirting ends a
   assert.ok(foot.length > 0 && foot.every(([x]) => x < 1.9001 || x > 3.0999));
   assert.equal(built({}).length, 0);
 });
+
+test('a casing continuing through a floor leaves its surface to the floor alone', () => {
+  const sides = built({ casing: {}, holes: [{ ...door, goesUp: true, v1: 3.7 }] });
+  for (const x of [door.u0, door.u1]) assert.ok(sides.some(quad => quad.some(([u, y]) => u === x && Math.abs(y - 3.7) < 1e-6)));
+  assert.ok(sides.every(quad => !quad.every(([, y]) => Math.abs(y - 3.7) < 1e-6)));
+});

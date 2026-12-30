@@ -5,10 +5,13 @@
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { instrumentCase, sliderDesk } from 'roamwright/geometry/props/instrument-parts.js';
+ * import { instrumentCase, sliderDesk, rackUnit } from 'roamwright/geometry/props/instrument-parts.js';
  *
  * const into = new GeometryBuilder();
  * instrumentCase(into, { shows: 'trace', knobs: [2, 4], sockets: 4 }); // an oscilloscope
+ * rackUnit(into, { high: 0.43, units: [{ kind: 'monitor', glass: 0x303638 }] }); // tube monitor
+ * rackUnit(into, { wide: 0.48, high: 0.12, units: [{ kind: 'deck', color: 0x8d8271 }] }); // tape transport
+ * rackUnit(into, { units: [{ kind: 'patch', cords: [[1, 12, 0.2, 0xc7aa89]] }] }); // telephone exchange
  * sliderDesk(into, { wide: 1.4, strips: 24 });
  * ```
  *
@@ -18,6 +21,8 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { definePart } from '../builder/assemble.js';
+import { C } from '../builder/primitives.js';
+import { writeShared } from './shared-corners.js';
 import { OVER, standAt, UNDER, within } from './craft.js';
 import { metalBench, RUBBER, STEEL } from './sheet-metal.js';
 
@@ -150,7 +155,7 @@ export const instrumentCase = definePart(
   },
 );
 
-/** An upright frame for cases one above the other, open or with sides. Joints: `bays` (the foot of each place, as high as it is), `top`. */
+/** An upright frame for cases one above the other, open or with sides. Joints: `bays` (the foot of each place, as high as it is, with zero-based index `bay`), `top`. */
 export const equipmentFrame = definePart(
   'equipmentFrame',
   {
@@ -184,20 +189,123 @@ export const equipmentFrame = definePart(
     let at = low;
     for (const bay of bays) {
       const tall = (bay / whole) * (top - low);
-      joints.push(standAt(own, [0, at, 0], wide - post * 2, deep - 0.04, { high: tall - 0.006 }));
+      joints.push({ ...standAt(own, [0, at, 0], wide - post * 2, deep - 0.04, { high: tall - 0.006 }), bay: joints.length });
       at += tall;
     }
     return { bays: joints, top: standAt(own, [0, high, 0], wide, deep) };
   },
 );
 
-/** A case for each place of a frame: machines with lamps in rows, some with a screen, some blank. It stands on the frame's `bays`. */
+// The glass bows out of the bezel even when the set is off.
+function tubeGlass(builder, { detail }, x, y, z, half, color) {
+  const across = [10, 6, 2][detail],
+    rows = [8, 4, 2][detail],
+    rise = Math.min(x, half) * 0.12;
+  const vertices = [],
+    triangles = [];
+  for (let j = 0; j <= rows; j++)
+    for (let i = 0; i <= across; i++) {
+      const u = (2 * i) / across - 1,
+        v = (2 * j) / rows - 1,
+        first = vertices.length;
+      const nx = (2 * rise * u * (1 - v * v)) / x,
+        ny = (2 * rise * v * (1 - u * u)) / half,
+        length = Math.hypot(nx, ny, 1);
+      vertices.push([x * u, y + half * v, z + rise * (1 - u * u) * (1 - v * v), nx / length, ny / length, 1 / length, 1]);
+      if (i && j) triangles.push(first - across - 2, first - across - 1, first, first - across - 2, first, first - 1);
+    }
+  writeShared(builder, vertices, triangles, C(color));
+}
+
+// Cords hang clear of the controls of the deck below.
+function mediaUnit(into, own, unit, wide, high, deep) {
+  const { kind, color = own.color, glass = DARK, cords = [] } = unit,
+    x = wide / 2,
+    z = deep / 2,
+    monitor = kind === 'monitor',
+    patch = kind === 'patch',
+    sockets = [],
+    socketCount = Math.max(4, Math.floor(wide / 0.023)),
+    face = standAt(own, [0, high / 2, z], wide, undefined, { high });
+  if (!monitor && !patch && kind !== 'deck') throw new TypeError(`Unknown rack unit "${kind}"`);
+  within(into, 'iron', own, builder => {
+    metalBench(builder, own, color).casing([-x, 0, -z], [x, high, z]);
+    const { casing, tube } = metalBench(builder, own, RUBBER);
+    if (patch) {
+      for (let row = 0; row < 2; row++)
+        for (let i = 0; i < socketCount; i++) {
+          const cx = ((i + 0.5 - socketCount / 2) * wide * 0.94) / socketCount,
+            cy = high * (0.7 - row * 0.4);
+          sockets.push([cx, cy, z + 0.004]);
+          if (!own.detail)
+            tube(
+              [
+                [cx, cy, z],
+                [cx, cy, z + 0.004],
+              ],
+              { thick: Math.min(0.012, high * 0.25) },
+            );
+        }
+      if (own.detail)
+        for (const row of [0.3, 0.7]) casing([-x * 0.94, high * (row - 0.08), z], [x * 0.94, high * (row + 0.08), z + 0.004], thin);
+      return;
+    }
+    if (monitor) casing([-x * 0.93, high * 0.17, z], [x * 0.93, high * 0.95, z + 0.007], thin);
+    else casing([-x * 0.86, high * 0.54, z], [x * 0.47, high * 0.85, z + 0.004], thin);
+    if (own.detail > 1) return;
+    const count = monitor ? 9 : 6,
+      cy = high * (monitor ? 0.08 : 0.25);
+    for (let i = 0; i < count; i++) {
+      const cx = x * (-0.7 + (i * (monitor ? 1.4 : 1.05)) / (count - 1));
+      casing([cx - x * 0.055, cy - high * 0.04, z], [cx + x * 0.055, cy + high * 0.04, z + 0.006], thin);
+    }
+    if (!monitor)
+      tube(
+        [
+          [x * 0.73, cy * 1.6, z],
+          [x * 0.73, cy * 1.6, z + 0.014],
+        ],
+        { thick: Math.min(high * 0.55, x * 0.36) },
+      );
+  });
+  if (monitor) within(into, 'polished', own, builder => tubeGlass(builder, own, x * 0.85, high * 0.56, z + 0.007, high * 0.345, glass));
+  if (patch)
+    within(into, 'cloth', own, builder => {
+      for (const [i, j, drop, tint = RUBBER] of cords) {
+        if (!sockets[i] || !sockets[j] || i === j || !(drop > 0))
+          throw new RangeError('A patch cord needs two different sockets and a positive drop');
+        const [a, b] = sockets[i],
+          [c, d] = sockets[j],
+          front = z + 0.055 + drop * 0.18;
+        metalBench(builder, own, tint).tube(
+          [
+            sockets[i],
+            [a, b, front],
+            [a, b - drop, front],
+            [(a + c) / 2, (b + d) / 2 - drop * 1.15, front],
+            [c, d - drop, front],
+            [c, d, front],
+            sockets[j],
+          ],
+          { thick: 0.007, bend: 0.04 },
+        );
+      }
+    });
+  return { face, sockets: sockets.map(p => standAt(own, p)) };
+}
+
+/**
+ * A rack's machine, with joint `face`. Optional `units` lists its machines bottom up by the frame's bay, or the first for a loose unit.
+ * Each entry takes `kind` ('monitor' with `glass`, 'deck', 'patch' with `cords`) and `color`. Patch `sockets` run from zero across the top
+ * row then the bottom, one per 23 mm (at least four per row). A cord is [from, to, drop in metres, optional colour]. Omit a bay for a random face.
+ */
 export const rackUnit = definePart(
   'rackUnit',
   {
     wide: [null, 0.1, 2, 'm'],
     deep: [null, 0.1, 1.5, 'm'],
     high: [null, 0.02, 2, 'm'],
+    units: [null],
     blank: [0.2, 0, 1], // how likely it is but a plate
     screens: [0.3, 0, 1],
     color: [0x3c4043],
@@ -205,7 +313,9 @@ export const rackUnit = definePart(
   (into, own) => {
     const { fits, blank, screens, color, detail } = own,
       [wide, deep, high] = [own.wide ?? fits?.wide ?? 0.5, own.deep ?? fits?.deep ?? 0.5, own.high ?? fits?.high ?? 0.15],
-      chance = mulberry32(own.seed),
+      unit = own.units?.[fits?.bay ?? 0];
+    if (unit) return mediaUnit(into, own, unit, wide, high, deep);
+    const chance = mulberry32(own.seed),
       [x, z] = [wide / 2, deep / 2],
       kind = chance(),
       bright = 0.7 + chance() * 1.1,

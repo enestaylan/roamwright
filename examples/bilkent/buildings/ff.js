@@ -1,34 +1,64 @@
 /**
  * Art, design and architecture, FF (OpenStreetMap way 194749203; map data © OpenStreetMap contributors, ODbL). [0, 0] is the head of its inner corner's north side.
  * Known: outline, the two doors in the inner corner under the round loggia, the door on the east, the entrance hall (terrazzo, a porter's desk of wood, pale green
- * pillars, a red-orange stair, a wall of blue panels), corridors to the east and the south, a café beside it, numbers from B06 to 318. Guessed: the other walls.
+ * pillars, a red-orange stair, a wall of blue panels), corridors to the east and the south, a café beside it, the teaching directory. Room positions and seating are inferred.
  *
  * @module
  */
+import { HALL, HUNG, PLANS, ENTRANCE, LANDING, OPENING, EAST_WING, BLUE, STEEL, ROUGH, TERRAZZO } from '../data/ff-hall.js';
+import { CLEARED, DISPLAY, DRAWING } from '../data/drawing-studios.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { roundLoggia } from 'roamwright/geometry/premises/round-loggia.js';
+import { MEDIA_LAB, SCREENING, VIDEO } from '../data/ff-media.js';
 import { terrace } from '../around/ff-terrace.js';
-import { STUDIOS } from '../dress.js';
+import { GLAZED_STUDIOS, PAIRED_DESKS, STUDIO_PASSAGE } from '../dress.js';
+import {
+  NORTH_AUDITORIUM,
+  WEST_AUDITORIUM,
+  SOUTH_AUDITORIUM,
+  GALLERY,
+  JURY_ROOM,
+  LARGE_CLASS,
+  GALLERY_CLASS,
+  LARGE_LAB,
+} from '../data/ff-teaching.js';
 
-const LEFT = Math.PI / 2,
-  RIGHT = -LEFT,
-  RED = 0xd4512a,
-  BLUE = 0x2f5f9a,
-  PILLAR = 0xb9cdb4,
-  STEEL = 0x1d1e20,
-  BEIGE = 0xd3c5a6,
+const RED = 0xd4512a,
+  BEIGE = 0xdcd3bf,
   GREEN = 0x2f6b4a;
 
-const TERRAZZO = { surface: 'granite', colour: 0x66676a, wear: 0.15 },
-  BARE = { surface: 'concrete', colour: 0x9a978f },
-  ROUGH = { surface: 'render', colour: 0xebe9e3 };
+const BARE = { surface: 'concrete', colour: 0x9a978f };
 
-const MAIN = { area: [3.2, 18.6, 8.4, 22], up: '+x', turns: 1, wide: 1.6, surface: 'granite', colour: 0x6a6a6c, rail: { colour: RED } },
-  SOUTH = { area: [-3.9, 53.4, -0.3, 59.4], up: '+z', turns: 1, wide: 1.6, surface: 'granite', colour: 0x8b8880, rail: { colour: STEEL } },
-  EAST = { area: [40.4, 17.4, 44, 23], up: '+z', turns: 1, wide: 1.6, surface: 'granite', colour: 0x8b8880, rail: { colour: STEEL } };
+const MAIN = {
+    area: [3.2, 18.6, 8.4, 22],
+    up: '+x',
+    turns: 1,
+    wide: 1.6,
+    surface: 'granite',
+    colour: 0x6a6a6c,
+    rail: { colour: RED, hand: STEEL },
+  },
+  SOUTH = {
+    area: [-3.9, 53.4, -0.3, 59.4],
+    up: '+z',
+    turns: 1,
+    wide: 1.6,
+    surface: 'granite',
+    colour: 0x8b8880,
+    rail: { colour: STEEL, hand: STEEL },
+  },
+  EAST = {
+    area: [40.4, 17.4, 44, 23],
+    up: '+z',
+    turns: 1,
+    wide: 1.6,
+    surface: 'granite',
+    colour: 0x8b8880,
+    rail: { colour: STEEL, hand: STEEL },
+  };
 
-// The walls of a storey, alike in all four: the hall in the corner, a corridor from it to the east and one to the south, and rooms along both. `sign` is a door's number.
-const WALLS = {
+// The hall joins both wings. On the entrance floor and gallery it reaches south to the first teaching room.
+const walls = ({ gallery = false, foyer = gallery } = {}) => ({
   cut: 'x',
   at: [-7.8],
   parts: [
@@ -36,27 +66,27 @@ const WALLS = {
       cut: 'z',
       at: [29.8, 36, 38.8],
       parts: [
-        { name: 'film', doors: [{ to: 'hall', along: 0.5, wide: 1.8, leaves: 2, sign: 20 }] },
+        { name: 'film', doors: [{ to: 'hall', at: [-7.8, 20.45], wide: 1.8, leaves: 2 }] },
         {
           cut: 'x',
           at: [-17.7],
           parts: [
             { name: 'store', doors: ['crossing'], use: 'supplyRoom' },
-            { name: 'south1', doors: [{ to: 'corridorSouth', along: 0.3, wide: 1.1, sign: 31 }] },
+            { name: 'south1', doors: [{ to: 'corridorSouth', along: 0.3, wide: 1.1 }] },
           ],
         },
-        { name: 'crossing', sides: { corridorSouth: 'open' }, floor: TERRAZZO },
+        { name: 'crossing', ...STUDIO_PASSAGE, sides: { corridorSouth: 'open' }, floor: TERRAZZO },
         {
           cut: 'x',
           at: [-21.5],
           parts: [
-            { name: 'west', doors: [{ to: 'crossing', along: 0.7, wide: 1.1, sign: 35 }] },
+            { name: 'west', doors: [{ to: 'crossing', along: 0.7, wide: 1.1 }] },
             {
               cut: 'z',
               at: [51],
               parts: [
-                { name: 'south2', doors: [{ to: 'corridorSouth', along: 0.3, wide: 1.6, leaves: 2, sign: 32 }] },
-                { name: 'south3', doors: [{ to: 'corridorSouth', along: 0.3, wide: 1.1, sign: 33 }] },
+                { name: 'south2', doors: [{ to: 'corridorSouth', along: 0.3, wide: 1.6, leaves: 2 }] },
+                { name: 'south3', doors: [{ to: 'corridorSouth', along: 0.3, wide: 1.1 }] },
               ],
             },
           ],
@@ -65,58 +95,63 @@ const WALLS = {
     },
     {
       cut: 'z',
-      at: [5.4, 23.6],
+      at: [5.4],
       parts: [
         {
           cut: 'x',
           at: [14, 17.4, 30.7],
           parts: [
-            { name: 'north1', doors: [{ to: 'hall', along: 0.5, wide: 1.6, leaves: 2, sign: 1 }] },
-            { name: 'north2', doors: [{ to: 'corridorEast', along: 0.5, wide: 0.9, sign: 2 }] },
-            { name: 'north3', doors: [{ to: 'corridorEast', along: 0.3, wide: 1.1, sign: 3 }] },
-            { name: 'north4', doors: [{ to: 'corridorEast', along: 0.3, wide: 1.1, sign: 4 }] },
+            { name: 'north1', doors: [{ to: 'hall', along: 0.5, wide: 1.6, leaves: 2 }] },
+            { name: 'north2', doors: [{ to: 'corridorEast', along: 0.5, wide: 0.9 }] },
+            { name: 'north3', doors: [{ to: 'corridorEast', along: 0.3, wide: 1.1 }] },
+            { name: 'north4', doors: [{ to: 'corridorEast', along: 0.3, wide: 1.1 }] },
           ],
         },
         {
-          cut: 'x',
-          at: [9],
+          ...(foyer ? { inset: EAST_WING } : { cut: 'z', at: [23.6] }),
           parts: [
-            { name: 'hall', floor: TERRAZZO },
             {
-              cut: 'z',
-              at: [8.4],
+              cut: 'x',
+              at: [9],
               parts: [
-                { name: 'corridorEast', use: 'studyCorridor', sides: { hall: 'open' }, floor: TERRAZZO },
+                gallery ? OPENING : { name: 'hall', floor: TERRAZZO },
                 {
-                  cut: 'x',
-                  at: [16, 24, 32, 39.4],
+                  cut: 'z',
+                  at: [8.4],
                   parts: [
-                    { name: 'cafe', use: 'cafe', floor: { surface: 'wood', colour: 0x8a6440 }, doors: ['corridorEast'] },
-                    ...[11, 12, 13].map((sign, i) => ({
-                      name: `studio${i + 1}`,
-                      doors: [{ to: 'corridorEast', along: 0.5, wide: 1.6, leaves: 2, sign }],
-                    })),
-                    { name: 'eastStairs', sides: { corridorEast: 'open' }, floor: TERRAZZO },
+                    { name: 'corridorEast', ...STUDIO_PASSAGE, sides: { hall: 'open' }, floor: TERRAZZO },
+                    {
+                      cut: 'x',
+                      at: [16, 24, 32, 39.4],
+                      parts: [
+                        { name: 'cafe', use: 'cafe', floor: { surface: 'wood', colour: 0x8a6440 }, doors: ['corridorEast'] },
+                        ...['studio1', 'studio2', 'studio3'].map(name => ({
+                          name,
+                          doors: [{ to: 'corridorEast', along: 0.5, wide: 1.6, leaves: 2 }],
+                        })),
+                        { name: 'eastStairs', sides: { corridorEast: 'open' }, floor: TERRAZZO },
+                      ],
+                    },
                   ],
                 },
               ],
             },
-          ],
-        },
-        {
-          cut: 'x',
-          at: [-4.8],
-          parts: [
-            { name: 'corridorSouth', use: 'studyCorridor', sides: { hall: 'open' }, floor: TERRAZZO },
             {
-              cut: 'z',
-              at: [32, 40.2, 48.3],
+              cut: 'x',
+              at: [-4.8],
               parts: [
-                ...[21, 22, 23].map((sign, i) => ({ name: `east${i + 1}`, doors: [{ to: 'corridorSouth', along: 0.3, wide: 1.1, sign }] })),
+                { name: 'corridorSouth', ...STUDIO_PASSAGE, sides: { hall: 'open' }, floor: TERRAZZO },
                 {
-                  name: 'southStairs',
-                  doors: [{ to: 'corridorSouth', at: [-4.8, 51], wide: 1.8, high: 2.4, kind: 'open' }],
-                  floor: TERRAZZO,
+                  cut: 'z',
+                  at: [32, 40.2, 48.3],
+                  parts: [
+                    ...['east1', 'east2', 'east3'].map(name => ({ name, doors: [{ to: 'corridorSouth', along: 0.3, wide: 1.1 }] })),
+                    {
+                      name: 'southStairs',
+                      doors: [{ to: 'corridorSouth', at: [-4.8, 51], wide: 1.8, high: 2.4, kind: 'open' }],
+                      floor: TERRAZZO,
+                    },
+                  ],
                 },
               ],
             },
@@ -125,7 +160,8 @@ const WALLS = {
       ],
     },
   ],
-};
+});
+const WALLS = walls();
 const STOREY = { height: 4.1, stairs: [MAIN, SOUTH, EAST] };
 
 const WASHROOM = {
@@ -133,64 +169,18 @@ const WASHROOM = {
   floor: { surface: 'tile', colour: 0xa9aaa6 },
   wall: { surface: 'tile', colour: 0xe4e4e0, dado: null, skirting: null },
 };
-const drawing = { use: 'drawingStudio' },
+// Keep the way in before the desks and clear of the bench under the gallery.
+const FOYER_DOOR = { to: 'hall', at: [0.2, 24.7], wide: 1.1 };
+const CLASS = { ...PAIRED_DESKS, towards: '-z' },
+  LAB = { use: 'computerRoom', towards: '-x' },
   office = { use: 'office', floor: { surface: 'wood', colour: 0x9a7650 } },
   seminar = { use: 'seminarRoom' };
-const COLUMNS = {
-  columns: {
-    at: [
-      [-5, 20.6],
-      [0.4, 20.6],
-      [2.6, 14.6],
-      [2.6, 8.6],
-    ],
-    wide: 0.45,
-    surface: 'paint',
-    colour: PILLAR,
-  },
-};
-// The hall of a storey: what hangs in all four of them, and what is its own.
-const HALL = { ceiling: ROUGH, ...COLUMNS },
-  HUNG = [
-    { thing: 'framedPicture', shows: 'fields', wide: 2.6, high: 1.7, broad: 0, mount: 0, y: 1.1, places: [[-2.8, 23.46, Math.PI]] },
-    {
-      thing: 'framedPicture',
-      shows: 'poster',
-      wide: 1.2,
-      high: 1.7,
-      broad: 0,
-      mount: 0,
-      y: 1.1,
-      places: [
-        [0.2, 23.46, Math.PI],
-        [1.7, 23.46, Math.PI],
-      ],
-    },
-    {
-      thing: 'noticeBoard',
-      wide: 1.8,
-      y: 0.95,
-      places: [[-7.66, 18.6, LEFT]],
-    },
-    { thing: 'noticeBoard', wide: 1.4, y: 0.95, places: [[-6.98, 17.65, 0]] },
-    { thing: 'radiator', places: [[1.614, 9, LEFT]] },
-    {
-      thing: 'pottedPlant',
-      wide: 0.5,
-      places: [
-        [8.4, 9.2, 0],
-        [2, 22.9, 1],
-      ],
-    },
-    { thing: 'extinguisher', y: 0.45, places: [[-7.66, 23, LEFT]] },
-    { thing: 'wallClock', wide: 0.4, y: 3.2, places: [[1.654, 9.2, LEFT]] },
-    { thing: 'sortingBins', places: [[4.4, 23.2, Math.PI]] },
-  ],
-  // on the wall that is glass before the coffee house
-  PLANS = {
-    ...{ thing: 'framedPicture', shows: 'plan', wide: 0.84, high: 1.18, broad: 0, mount: 0, y: 1 },
-    places: [10.6, 11.6, 12.6].map(z => [8.86, z, RIGHT]),
-  };
+// The road rises almost a storey above the entrance. Only the two upper floors look onto it.
+// The gutter bottom sits 35 cm below the roof spring. The middle downpipe stands on the projecting pier.
+const DOWNPIPE = { thing: 'drainpipe', color: 0xf2f2ee, y: 2.1, high: 9.86, spills: false },
+  SOUTH_END = [-14.6, 64.3],
+  STAIR_END = [-3, 60.5],
+  PAIR = { at: [5.1, 8.6], group: 1, width: 1.58, panes: [2, 2], frame: STEEL };
 
 const OUTLINE = [
   [0, 0],
@@ -237,7 +227,8 @@ export default {
   outline: OUTLINE,
   cellars: 1,
   style: {
-    ...STUDIOS,
+    ...GLAZED_STUDIOS,
+    things: { artSeed: 5 },
     floor: BARE,
     // white as everywhere in the house, and grey at the height of elbows, bags and rolled drawings
     wall: {
@@ -247,20 +238,33 @@ export default {
     },
     ceiling: ROUGH,
     door: { color: 0x33475c },
-    rail: { high: 1, colour: RED, hand: STEEL },
+    rail: { high: 1, filled: true, colour: 0xe7e2dc, hand: 0xb48560 },
     lamps: { every: 3.4, power: 0.95 },
   },
   front: {
-    wall: { surface: 'render', colour: BEIGE, wear: 0.3 },
+    wall: { surface: 'render', colour: BEIGE, wear: 0.08 },
     windows: { every: 3.1, width: 0.8, group: 2, gap: 0.25, sill: 0.8, head: 3, panes: [1, 2], frame: STEEL },
+    // The lip of the render runs below the deck where it meets the wall.
+    bands: { low: -0.045, high: -0.015, out: 0.012, surface: 'render', colour: 0xa49b8b, storeys: [1, 2] },
     base: { high: 0.6, out: 0.05, surface: 'stone', colour: 0x8a8175 },
     crown: { high: 0.5, out: 0.7, surface: 'metal', colour: 0x4b3b30, kind: 'eave' },
   },
   // red tiles, a hipped roof over each wing
   roof: { kind: 'pitched', slope: 0.3, eave: 0.7, surface: 'pantiles', colour: 0xa4553c, parts: 'wings', gutter: true },
   fronts: [
+    { near: [-3, 17.3], storeys: [1, 2], windows: null },
     { near: [-29.3, 40], storeys: [1], windows: null }, // blind panels to the hill
-    { near: [-14.6, 64.3], windows: null },
+    // South-middle 117 looks north at the two ends, past the plain return between them.
+    { near: SOUTH_END, windows: null, piers: { every: 6.85, width: 0.46, out: 0.12, ends: false, wear: 0.08 } },
+    { near: SOUTH_END, storeys: [2], windows: { ...PAIR, sill: 0.98, head: 2.73 } },
+    { near: SOUTH_END, storeys: [3], windows: { ...PAIR, sill: 1.23, head: 1.96, panes: [2, 1] } },
+    { near: [-7.8, 62], windows: null },
+    { near: STAIR_END, windows: null },
+    {
+      near: STAIR_END,
+      storeys: [2, 3],
+      windows: { at: [4.7], group: 1, width: 1.52, sill: 0.06, head: 3.92, panes: [2, 5], frame: STEEL },
+    },
     { near: [0.6, 55], glazed: { across: 6, up: 2, frame: STEEL } }, // the tall strip of the south stair
   ],
   storeys: [
@@ -269,37 +273,37 @@ export default {
       rooms: roomsTold(
         WALLS,
         {
-          north1: { use: 'pottery' },
-          north2: { use: 'supplyRoom' },
-          north3: { use: 'workshop' },
+          north1: VIDEO,
+          north2: MEDIA_LAB,
+          north3: NORTH_AUDITORIUM,
           north4: { use: 'modelShop' },
-          film: { use: 'photoStudio', wall: { surface: 'paint', colour: 0x3a3a3c } },
+          film: WEST_AUDITORIUM,
           cafe: { use: 'supplyRoom', floor: BARE },
-          studio1: { use: 'sculptureStudio' },
+          studio1: SCREENING,
           studio2: { use: 'printShop' },
           studio3: { use: 'pottery' },
           south1: { use: 'photoStudio' },
-          south2: { use: 'workshop' },
+          south2: SOUTH_AUDITORIUM,
           south3: { use: 'supplyRoom' },
           west: { use: 'modelShop' },
-          east1: { use: 'computerRoom' },
-          east2: { use: 'computerRoom' },
+          east1: { use: 'workshop' },
+          east2: { use: 'modelShop' },
           east3: { use: 'supplyRoom' },
           hall: { ...HALL, things: [...HUNG, PLANS, { thing: 'lockers', places: [[1.7, 11.5, Math.PI / 2]], across: 12, tiers: 2 }] },
         },
-        { signs: 'FF-B' },
+        { signs: { north1: 'FFB-008', north2: 'FFB-007', north3: 'FF-B05', film: 'FF-B06', studio1: 'FF-B11', south2: 'FF-B22' } },
       ),
     },
     {
       ...STOREY,
       rooms: roomsTold(
-        WALLS,
+        walls({ foyer: true }),
         {
-          north1: { use: 'gallery', floor: { surface: 'wood', colour: 0xa98a62 } },
+          north1: GALLERY,
           north2: WASHROOM,
-          north3: drawing,
+          north3: DRAWING,
           north4: seminar,
-          film: { use: 'classroom' },
+          film: JURY_ROOM,
           // a few steps up behind a low wall, as seen; its own door leads out to the terrace
           cafe: {
             sides: { hall: 'open' },
@@ -313,122 +317,57 @@ export default {
             },
             doors: [{ at: [15, 23.6], wide: 1.6, leaves: 2, look: { color: STEEL, panes: true }, name: 'terrace' }],
           },
-          studio1: drawing,
-          studio2: drawing,
-          studio3: { use: 'computerRoom' },
+          studio1: DISPLAY,
+          studio2: DRAWING,
+          studio3: { use: 'printShop' },
           south1: seminar,
-          south2: drawing,
+          south2: DRAWING,
           south3: office,
-          west: drawing,
-          east1: office,
+          west: CLEARED,
+          east1: { ...office, towards: '-z', doors: [FOYER_DOOR] },
           east2: office,
           east3: seminar,
           eastStairs: { doors: [{ at: [46.6, 21], wide: 1.6, leaves: 2, look: { color: STEEL, panes: true }, name: 'east' }] },
-          hall: {
-            ...HALL,
-            things: [
-              ...HUNG,
-              // the porter’s desk of wood at the side of the doors, with what is on it
-              { thing: 'receptionDesk', color: 0x8a5c38, places: [[7.4, 14.9, RIGHT]] },
-              { thing: 'monitor', y: 0.74, places: [[7.55, 14.2, LEFT]] },
-              { thing: 'papers', y: 0.74, places: [[7.5, 15.2, 0.3]] },
-              { thing: 'deskPhone', y: 0.74, places: [[7.6, 15.7, LEFT]] },
-              { thing: 'teaGlass', y: 0.74, places: [[7.5, 14.7, 0]] },
-              { thing: 'swivelChair', places: [[8.3, 14.9, RIGHT]] },
-              {
-                thing: 'doormat',
-                wide: 1.8,
-                places: [
-                  [2.6, 13, LEFT],
-                  [-3, 18.6, 0],
-                ],
-              },
-              {
-                thing: 'standingNotices',
-                board: { roofed: false, of: 'iron', frame: 0x8e9499 },
-                places: [
-                  [3.4, 8.2, 0.6],
-                  [-5.9, 22.2, 2.4],
-                ],
-              },
-              { thing: 'paddedBench', places: [[-1.6, 22.9, Math.PI]] },
-              { thing: 'dayPack', places: [[-0.6, 22.7, 0.4]] },
-              { thing: 'wallScreen', y: 1.6, screen: { shows: 'chart' }, places: [[7.5, 5.55, 0]] },
-              // work of the last jury on plinths before the wall of blue panels
-              {
-                thing: 'plinth',
-                places: [
-                  [2.4, 6.3, 0],
-                  [3.7, 6.2, 0.3],
-                ],
-              },
-              { thing: 'scrollRack', places: [[1.824, 7.4, LEFT]] },
-            ],
-            walls: [{ near: [5, 5.4], surface: 'panel', colour: BLUE }],
-            doors: [
-              {
-                at: [-3, 17.3],
-                glazed: { wide: 6, high: 3, across: 6, frame: STEEL, doors: [0.3, 0.7] },
-                wide: 1.8,
-                high: 2.3,
-                leaves: 2,
-                look: { color: STEEL, panes: true },
-                name: 'main',
-              },
-              {
-                at: [1.3, 13],
-                glazed: { wide: 6, high: 3, across: 6, frame: STEEL },
-                wide: 1.8,
-                high: 2.3,
-                leaves: 2,
-                look: { color: STEEL, panes: true },
-                name: 'north',
-              },
-            ],
-          },
+          hall: ENTRANCE,
         },
-        { signs: 'FF-1' },
+        { signs: { film: 'FF-Z01', north3: 'FF-Z05', studio1: 'FF-Z07' } },
       ),
     },
     {
       ...STOREY,
       rooms: roomsTold(
-        WALLS,
+        walls({ gallery: true }),
         {
-          north1: drawing,
+          north1: DRAWING,
           north2: WASHROOM,
-          north3: drawing,
-          north4: drawing,
-          film: { use: 'classroom' },
+          north3: DRAWING,
+          north4: DRAWING,
+          film: LARGE_CLASS,
           cafe: { use: 'seminarRoom', floor: BARE },
-          studio1: drawing,
-          studio2: drawing,
-          studio3: drawing,
+          studio1: DRAWING,
+          studio2: DRAWING,
+          studio3: { ...PAIRED_DESKS, towards: '-x' },
           south1: { use: 'photoStudio' },
-          south2: drawing,
+          south2: DRAWING,
           south3: office,
-          west: drawing,
-          east1: office,
-          east2: office,
+          west: DRAWING,
+          east1: { ...GALLERY_CLASS, doors: [FOYER_DOOR] },
+          east2: CLASS,
           east3: office,
-          hall: {
-            ...HALL,
-            things: [
-              ...HUNG,
-              PLANS,
-              {
-                thing: 'displayScreen',
-                places: [
-                  [-5, 20.4, Math.PI / 2],
-                  [6.4, 12, 0],
-                ],
-              },
-              { thing: 'paddedBench', places: [[1.929, 11.4, Math.PI / 2]] },
-            ],
-            doors: [{ at: [1.3, 7.2], wide: 1.6, high: 2.3, leaves: 2, look: { color: STEEL, panes: true }, name: 'balcony' }],
+          hall: LANDING,
+        },
+        {
+          signs: {
+            north1: 'FF-101',
+            north3: 'FF-105',
+            studio1: 'FF-106',
+            studio2: 'FF-107',
+            studio3: 'FF-110',
+            east1: 'FF-111',
+            film: 'FF-114',
+            east2: 'FF-115',
           },
         },
-        { signs: 'FF-2' },
       ),
     },
     {
@@ -439,19 +378,19 @@ export default {
           north1: { use: 'paintingStudio' },
           north2: WASHROOM,
           north3: { use: 'paintingStudio' },
-          north4: drawing,
-          film: { use: 'computerRoom' },
+          north4: DRAWING,
+          film: LARGE_LAB,
           cafe: { use: 'seminarRoom', floor: BARE },
-          studio1: drawing,
-          studio2: { use: 'computerRoom' },
-          studio3: drawing,
+          studio1: LAB,
+          studio2: LAB,
+          studio3: LAB,
           south1: seminar,
           south2: { use: 'gallery' },
           south3: office,
-          west: drawing,
-          east1: office,
-          east2: office,
-          east3: office,
+          west: DRAWING,
+          east1: { use: 'computerRoom', towards: '-z' },
+          east2: CLASS,
+          east3: CLASS,
           hall: {
             ...HALL,
             things: [
@@ -468,7 +407,20 @@ export default {
             ],
           },
         },
-        { signs: 'FF-3' },
+        {
+          signs: {
+            cafe: 'FF-201',
+            south1: 'FF-202',
+            north1: 'FF-205',
+            studio1: 'FF-207',
+            studio2: 'FF-208',
+            studio3: 'FF-211',
+            east1: 'FF-212',
+            east2: 'FF-213',
+            film: 'FF-216',
+            east3: 'FF-217',
+          },
+        },
       ),
     },
   ],
@@ -493,7 +445,7 @@ const loggia = roundLoggia(
       { outer: 13, inner: 11.6, y0: -1.71, y1: -1.09, steps: 4, share: [0.11, 1], ...STEPS },
       { outer: 10.4, inner: 8, y0: -1.09, y1: 0, steps: 7, ...STEPS },
     ],
-    balcony: { inner: 8.6, outer: 11.9, y: 4.1, thick: 0.34, ...SLAB, rail: { colour: GREEN, high: 1 } },
+    balcony: { inner: 8.6, outer: 11.9, y: 4.1, thick: 0.34, ...SLAB, rail: { colour: BEIGE, hand: BEIGE, high: 1, filled: true } },
     roof: { inner: 8.4, outer: 17.5, under: 11.7, thick: 0.5, ...SLAB, wear: 0.2 },
     columns: [
       { radius: 16.7, shares: [0.12, 0.27, 0.42, 0.58, 0.73, 0.88], foot: -1.71, ...COLUMN },
@@ -506,8 +458,8 @@ const loggia = roundLoggia(
 export const around = {
   ...loggia,
   porches: [...loggia.porches, ...terrace.porches],
-  // zinc down the beige walls from the gutters, none of it under the round roof
-  services: { pipes: 13, boxes: 0.05, bare: [[1.3, 11], [-4, 17.3]], seed: 3 }, // prettier-ignore
+  // Keep the automatic pipes off the loggia and the two ends with surveyed downpipes.
+  services: { pipes: 13, boxes: 0.05, bare: [[1.3, 11], [-4, 17.3], SOUTH_END, [-7.8, 62], STAIR_END], seed: 3 }, // prettier-ignore
   // the landing of the east door, which stands free of the lawn
   decks: [
     ...loggia.decks,
@@ -536,12 +488,21 @@ export const around = {
     },
   ],
   things: [
+    { ...DOWNPIPE, reach: 0.55, places: [[-14.65, 64.42, 0]] },
+    {
+      ...DOWNPIPE,
+      reach: 0.67,
+      places: [
+        [-8.22, 64.3, 0],
+        [-1.91, 60.5, 0],
+      ],
+    },
     {
       thing: 'wallName',
       text: 'GÜZEL SANATLAR, TASARIM VE MİMARLIK FAKÜLTESİ',
       high: 0.3,
       y: 3.25,
-      places: [[-3.4, 17.24, Math.PI]],
+      places: [[1.24, 11.35, -Math.PI / 2]], // in the middle of its wall, which it nearly fills
       color: BLUE,
     },
     { thing: 'bench', places: [[-11.4, 13.4, 0]], y: -1.71 },
@@ -555,15 +516,18 @@ export const street = -2.5;
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [
   { name: 'loggia', eye: [-24, -0.9, -8], look: [-2, 4.6, 14] },
-  { name: 'steps', eye: [-13.4, -0.1, 7], look: [0, 1.8, 16.4] },
+  { name: 'steps', eye: [-12.7, -0.5, 3.3], look: [-0.5, 2, 15.5] },
   { name: 'east', eye: [66, -0.7, 44], look: [40, 5, 14] },
   { name: 'south', eye: [18, 3.6, 82], look: [-6, 7, 56] },
-  { name: 'hall', eye: [-5.6, 1.7, 19], look: [6, 1.6, 17.5] },
+  { name: 'hall', eye: [-5.1, 1.7, 19.3], look: [6, 1.6, 17.5] },
+  { name: 'foyer', eye: [-3.1, 5.75, 28], look: [-3, 2.9, 18] },
   { name: 'balcony', eye: [0.2, 5.7, 7.6], look: [-9, 4.6, 14] },
   { name: 'coffee house', eye: [6.6, 1.6, 20.4], look: [13, 1.2, 14.6] },
   { name: 'terrace', eye: [25.4, 1.8, 30], look: [15, 1.2, 40] },
   { name: 'round roof', eye: [34, 1.4, 48], look: [20, 1.6, 34] },
-  { name: 'pottery', eye: [8, -2.4, 4.4], look: [2, -3.2, -8] },
+  { name: 'video studio', eye: [4.03, -2.54, -0.65], look: [6.9, -2.5, -6.63] },
+  { name: 'screening', eye: [20, -2.43, 14.23], look: [20, -2.17, 23] },
+  { name: 'pottery', eye: [35.7, -2.4, 9.06], look: [35.4, -3.2, 18] },
   { name: 'painting studio', eye: [2, 9.9, 4.4], look: [12, 9.1, -8] },
 ];
 
@@ -580,112 +544,15 @@ export const place = {
 export const known = [
   'outline, the two roofs, the doors in the inner corner and the door on the east (map)',
   'the round loggia of tall thin columns with a ring of a balcony; five bent steps of dark andesite, a landing of setts, four more, then six or seven to the door; green rails; black doors of glass in a row 6 m wide',
-  'the hall: terrazzo, a porter’s desk of wood, pale green pillars, a red-orange stair, a wall of blue panels; corridors to the east and the south, a coffee house beside it; room numbers from B06 to 318',
+  'the exhibition foyer: pale stone with dark borders, wall globes and a curved gallery above the entrance; the adjoining hall: terrazzo, a porter’s desk of wood, pale green pillars, a red-orange stair, a wall of blue panels; corridors to the east and the south, a coffee house beside it; 26 teaching room numbers and their floors, the Media Archaeology Lab in FFB-007, and the two production studios in FFB-008 and FF-B11',
   'beige walls, upright pairs of windows, a dark eave under red tiles, blind panels and a tall strip of glass on the south',
 ];
 /** What no source shows and is made up here. */
 export const guessed = [
-  'the walls between the rooms and what most of them are',
+  'the partitions, seats and room positions, the uses of 201 and 202, and the rooms outside the directory',
+  'the arrangement of the editing desks, and the workroom furniture beside the screening in FF-B11',
+  'the length and width of the foyer and gallery, and which of the two entrances takes the tall glazing',
   'the door from the upper hall to the balcony',
   'how many columns, their height, how the roof of the loggia ends',
   'that the coffee house opens on the round roof on the south-east, and what stands under it',
-];
-/** Who is where at which hours of a working day in term: `{ storey, room, does, hours, people }`, `people` at the fullest; `outside` is what stands around the house. */
-export const life = [
-  {
-    storey: 1,
-    room: 'hall',
-    does: 'the porter at the desk; they come in by both doors, wait on the bench, look at the pictures',
-    hours: [[8, 23]],
-    people: 9,
-  },
-  {
-    storey: 1,
-    room: 'cafe',
-    does: 'one behind the counter, a queue between lectures, long talks in the afternoon',
-    hours: [[8.5, 19]],
-    people: 18,
-  },
-  {
-    storey: 0,
-    room: 'north1',
-    does: 'a pottery class: two at the wheels, one glazes, the others at the tables',
-    hours: [
-      [9.67, 12.5],
-      [14, 17.5],
-    ],
-    people: 11,
-  },
-  { storey: 0, room: 'studio3', does: 'one alone at the wheel', hours: [[18, 21]], people: 1 },
-  {
-    storey: 0,
-    room: 'studio1',
-    does: 'painting at the easels',
-    hours: [
-      [9.67, 12.5],
-      [14, 19],
-    ],
-    people: 10,
-  },
-  { storey: 0, room: 'film', does: 'pictures are taken in the dark room before a paper wall', hours: [[13.67, 17.5]], people: 5 },
-  {
-    storey: 0,
-    room: 'north3',
-    does: 'wood and metal are worked at the benches',
-    hours: [
-      [9.67, 12.5],
-      [13.67, 18],
-    ],
-    people: 8,
-  },
-  {
-    storey: 0,
-    room: 'east1',
-    does: 'a class at the computers',
-    hours: [
-      [8.67, 12.5],
-      [13.67, 20],
-    ],
-    people: 14,
-  },
-  {
-    storey: 1,
-    room: 'film',
-    does: 'a lecture on the history of art, with pictures',
-    hours: [
-      [8.67, 11.5],
-      [13.67, 16.5],
-    ],
-    people: 28,
-  },
-  { storey: 1, room: 'north1', does: 'an exhibition; they walk along it', hours: [[10, 18]], people: 6 },
-  {
-    storey: 1,
-    room: 'studio1',
-    does: 'a drawing class, one goes from table to table',
-    hours: [
-      [9.67, 12.5],
-      [13.67, 17.5],
-    ],
-    people: 16,
-  },
-  { storey: 2, room: 'studio2', does: 'drawing far into the night before a jury', hours: [[13.67, 24]], people: 9 },
-  {
-    storey: 3,
-    room: 'north1',
-    does: 'large pictures are painted',
-    hours: [
-      [10, 13],
-      [14, 20],
-    ],
-    people: 7,
-  },
-  { storey: 2, room: 'hall', does: 'two on the balcony over the steps, talking', hours: [[10, 18]], people: 3 },
-  {
-    storey: 1,
-    room: 'outside',
-    does: 'they sit in rows on the bent steps, eat, talk, one plays a guitar',
-    hours: [[11.5, 18.5]],
-    people: 20,
-  },
 ];
