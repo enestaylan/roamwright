@@ -22,6 +22,7 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { createPlaneFinder } from '../geometry/meshes/one-plane.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { boxesOf, roundPlacesOf } from '../geometry/towns/fitting-room.js';
+import { buildInSquares } from '../geometry/towns/furnished-ways.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
@@ -121,6 +122,21 @@ test('the ground under each is level, so that none hangs in the air or sinks', (
     const heights = blocks.map(({ x, z }) => campus.heightAt(x, z)),
       most = Math.max(...heights) - Math.min(...heights);
     return most > 0.16 ? [`${named(row)}: ${most.toFixed(2)} m from end to end`] : [];
+  });
+  assert.deepEqual(off, []);
+});
+
+test('each foot of each of them is on the ground', () => {
+  const off = EXTRA_ROWS.flatMap(row => {
+    const [stood] = buildInSquares([row], { heightAt: campus.heightAt }),
+      [flat] = buildInSquares([row], { heightAt: () => 0 });
+    let most = 0;
+    for (let at = 0; at < flat.faces * 12; at += 3) {
+      if (flat.position[at + 1] > 0.02) continue;
+      const [x, y, z] = stood.position.slice(at, at + 3);
+      most = Math.max(most, y - flat.position[at + 1] - campus.heightAt(x, z));
+    }
+    return most > 0.03 ? [`${named(row)}: ${most.toFixed(2)} m`] : [];
   });
   assert.deepEqual(off, []);
 });

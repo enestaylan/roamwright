@@ -136,10 +136,16 @@ out.spot().z > 8; // true: out of doors, before the door
 `createLandNearby` of `rendering/world/land-nearby.js` ([Groups and places](place.md)). The parts of a large land that are laid finely as somebody comes near: until then its roads lie there plainly, in their own colours, so that nobody ever sees bare air where the ground should be. What is nearest, and what one makes for, comes first.
 
 ```js
+import { layCountry } from 'roamwright/geometry/ground/laid-country.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createLandNearby } from 'roamwright/rendering/world/land-nearby.js';
 
-const nearby = createLandNearby({ country, show, take, builders: world.workers, reach: 900 });
-nearby.follow(seconds, camera.position); // once a frame
+const country = layCountry({ rect: { x0: -40, z0: -40, x1: 40, z1: 40 }, base: { surface: 'grass', colour: 0x586046 } }),
+  show = faces => scene.add(cityMesh(faces)),
+  take = tile => plain[tile]?.removeFromParent(), // what lay there plainly
+  plain = [];
+const nearby = createLandNearby({ country, show, take, reach: 900 }); // with `builders: world.workers` the page itself does nothing
+nearby.follow(1 / 60, camera.position); // once a frame
 await nearby.laidBefore({ x: 1010, z: -1662 }); // before somebody is set down there
 ```
 
