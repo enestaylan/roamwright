@@ -19,7 +19,7 @@
 import { cleanOutline, convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { wingsOf } from '../../math/plane/wings.js';
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
-import { readLift, stopsOf, withShafts } from './plan-lifts.js';
+import { fitLift, readLift, stopsOf, withShafts } from './plan-lifts.js';
 import { ceilingOf, cutRooms, SLAB } from './plan-rooms.js';
 import { frameOf, readStair } from './plan-stairs.js';
 import { frontsOf, wallsOf } from './plan-walls.js';
@@ -78,9 +78,7 @@ export function readBuilding(plan) {
   for (let i = 0; i < cellars; i++) level -= plan.storeys[i].height;
   const base = level,
     names = plan.storeys.map((told, index) => String(told.name ?? index - cellars)),
-    shafts = (plan.lifts ?? []).map((told, index) =>
-      readLift(told, { index, names, who, outline, thick: style.thick, outer: plan.front?.thick }),
-    ),
+    shafts = (plan.lifts ?? []).map((told, index) => readLift(told, { index, names, who })),
     rooms = [],
     storeys = plan.storeys.map((told, index) => {
       const own = told.outline ? cleanOutline(told.outline) : outline,
@@ -177,6 +175,7 @@ export function readBuilding(plan) {
     if (over.parts.some(part => part.length !== 4)) throw new TypeError(`${who}: each part of a ${roof.kind} roof needs four corners`);
   }
   const outside = frontsOf({ storeys, front, fronts, cellars }),
+    lifts = shafts.map(shaft => fitLift(shaft, { storeys, fronts: outside, thick: style.thick })),
     { walls, doors } = wallsOf({ storeys, style, fronts: outside, landAt: plan.landAt, who });
   for (const door of doors) {
     const a = rooms[door.a],
@@ -222,7 +221,7 @@ export function readBuilding(plan) {
   });
   return {
     ...{ name, at, y, turn, outline, storeys, rooms, cells, walls, doors, fronts: outside, stairs, style, base, top: level, grounded },
-    lifts: stopsOf(shafts, { storeys, doors }),
+    lifts: stopsOf(lifts, { storeys, doors }),
     roof: over,
   };
 }

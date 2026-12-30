@@ -231,3 +231,65 @@ test('what a cabin is built of is whole: its light, its plate and its doors', ()
   }
   for (const { plate } of doors) assert.equal(plate.buttons.length, 1);
 });
+
+test('a glass lift keeps clear of the court and opens on the same line below it', () => {
+  const court = {
+    cut: 'x',
+    at: [5, 10],
+    parts: [
+      { name: 'hall', doors: [{ at: [0, 5] }] },
+      { cut: 'z', at: [2, 8], parts: [{ name: 'north' }, { name: 'court', sky: true }, { name: 'south' }] },
+      { name: 'east' },
+    ],
+  };
+  const plan = {
+    name: 'Gallery',
+    outline: LIFT_HOUSE.outline,
+    storeys: [
+      { height: 3.5, rooms: { name: 'store' } },
+      { height: 3.5, rooms: court },
+    ],
+    lifts: [{ area: [5, 4, 7, 6], door: '-x', blind: false, cabin: { walls: 'glass' } }],
+    fronts: [
+      { near: [7, 5], thick: 0.28, glazed: { across: 1, up: 4 } },
+      { near: [6, 4], thick: 0.2, windows: null },
+      { near: [6, 6], thick: 0.3, windows: null },
+    ],
+  };
+  const {
+    lifts: [lift],
+    walls,
+    rooms,
+  } = readBuilding(plan);
+  const { cabin, middle, stops } = lift;
+  assert.ok(Math.abs(middle[0] - cabin.back + cabin.deep / 2 - (7 - 0.28 - 0.05)) < 1e-6);
+  assert.ok(Math.abs(middle[1] - cabin.wide / 2 - (4 + 0.2 + 0.05)) < 1e-6);
+  assert.ok(Math.abs(middle[1] + cabin.wide / 2 - (6 - 0.3 - 0.05)) < 1e-6);
+  for (const { door } of stops) {
+    assert.ok(Math.abs(door.z - middle[1]) < 1e-6);
+    assert.equal(door.x, 5);
+  }
+  const windows = walls.filter(w => rooms[w.a].name === lift.name).flatMap(w => w.holes.filter(h => h.kind === 'window'));
+  assert.equal(windows.length, 1);
+  assert.deepEqual(windows[0].panes, [1, 4]);
+});
+
+test('a lift can open onto a roof terrace, but not into the next shaft', () => {
+  const plan = {
+    name: 'Terrace',
+    outline: LIFT_HOUSE.outline,
+    storeys: [
+      { height: 3.5, rooms: { name: 'hall', doors: [{ at: [0, 5] }] } },
+      { height: 3.5, rooms: { cut: 'x', at: [7], parts: [{ name: 'upper' }, { name: 'roof', sky: true }] } },
+    ],
+    lifts: [{ area: [5, 4, 7, 6], door: '+x' }],
+    fronts: [{ near: [7, 5], thick: 0.4 }],
+  };
+  const {
+    lifts: [lift],
+  } = readBuilding(plan);
+  const { middle, cabin, stops } = lift;
+  assert.ok(Math.abs(middle[0] + cabin.back + cabin.deep / 2 - (7 - 0.4 - 0.065)) < 1e-6);
+  assert.equal(stops[1].door.to, 'roof');
+  assert.throws(() => readBuilding({ ...plan, lifts: [...plan.lifts, { area: [7, 4, 9, 6] }] }), /opens to no room/);
+});

@@ -69,6 +69,20 @@ test('a tour listens outside the opening view until the whole group may cross it
   assert.ok(tour.told().isGoing);
 });
 
+test('they stay where they are while the ground before the opening view is kept free, and go on after it', () => {
+  const free = keptBefore({ eye: [0, 1.7, 0], look: [0, 1, 9] }),
+    tour = createGuidedGroup({ ...TOUR, minutes: [0, 0], free }),
+    goes = seconds => {
+      for (let i = 0; i < seconds / DT; i++) tour.update(DT);
+      return tour.told().isGoing;
+    };
+  for (const figure of tour.figures) figure.out = 1;
+  assert.equal(goes(20), false);
+  free.begin();
+  free.pass(31);
+  assert.equal(goes(1), true);
+});
+
 test('they are there by their hours, and are told what a stop lacks', () => {
   const tour = createGuidedGroup({
     ...TOUR,

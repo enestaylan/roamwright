@@ -723,7 +723,7 @@ buildThing(new GeometryBuilder(), 'slattedBench', { wide: 2, stone: 0xbfbcb2, bo
 - `geometry/props/library-kinds.js`: Where people read and where the books stand.
 - `geometry/props/lift-kinds.js`: The recipes of lifts as one sees them from a floor, with the plate one calls them by and the number over the door.
 - `geometry/props/light-kinds.js`: The recipes of what gives light: lamps, lanterns, torches, braziers and a censer, each a row of parts.
-- `geometry/props/lounge-kinds.js`: The recipes of what makes a court, a café or a lobby its own: chairs woven of cane, slats of wood on a wall or by themselves, sound-absorbing panels, a bed of pebbles, round seats of stone, still water in a basin.
+- `geometry/props/lounge-kinds.js`: The recipes of what makes a court, a café or a lobby its own: chairs woven of cane, slats of wood on a wall or by themselves, sound-absorbing panels, beds of pebbles, decks of slatted tiles, round seats of stone, still water in a basin.
 - `geometry/props/maker-kinds.js`: The recipes of what is built, soldered and cut where people learn to make things: boards of circuits, a place to solder at, small drawers, a lens on its arm, robots and a craft on rotors, a lathe, a mill and a grinder.
 - `geometry/props/mall-kinds.js`: The recipes of what a shopping centre has before it and along its streets: the glass gable over its doors, a screen of mesh, its sign on the roof, its lamps, its water and the boxes with its makers' names.
 - `geometry/props/market-kinds.js`: The recipes of a supermarket and of a hall of shops: long shelves, cold cabinets, freezers, stands of fruit, bread and fish, counters under glass, the till with its belt, trolleys and baskets, boards over the aisles, posters with a price, the names of departments along a wall; a shop's front with its name, panels, an open ceiling.
@@ -782,6 +782,29 @@ import { cutlery, tray } from 'roamwright/geometry/props/tray-parts.js';
 const into = new GeometryBuilder(),
   { places } = tray(into, { wide: 0.46, deep: 0.36, color: 0x6b4a34 });
 cutlery(into, { at: places[3].at }); // a fork, a knife and a spoon beside the plates
+```
+
+## A vestibule, a windbreak at an entrance, or the sides of a covered passage
+
+`vestibuleSides` of `geometry/props/vestibule-sides.js` ([Parts](part.md)). The two short walls of a draught lobby, with a stone skirting on both faces. Its roof and what hangs across its mouth are separate parts.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { vestibuleSides } from 'roamwright/geometry/props/vestibule-sides.js';
+
+const into = new GeometryBuilder();
+vestibuleSides(into, {}); // a double door with a fixed light on each side
+vestibuleSides(into, { wide: 2, way: 1, leaves: 1, deep: 1.6 }); // a side entrance
+vestibuleSides(into, { wide: 5, deep: 6, leaves: 0, skirting: 0 }); // a covered passage
+
+buildThing(new GeometryBuilder(), 'windLobby', { wide: 4, deep: 2.4 }); // double doors
+buildThing(new GeometryBuilder(), 'windLobby', { wide: 2, deep: 1.6, way: 1, leaves: 1, color: 0xa4baba }); // a shop
+buildThing(new GeometryBuilder(), 'windLobby', { wide: 5, deep: 6, high: 4, leaves: 0, color: 0xc3a579 }); // a passage without doors
+
+buildThing(new GeometryBuilder(), 'weepingFig', { high: 2.1 }); // a lobby
+buildThing(new GeometryBuilder(), 'weepingFig', { high: 1.35, boughs: 8, pot: { color: 0x476888 } }); // a window
+buildThing(new GeometryBuilder(), 'weepingFig', { high: 3.6, boughs: 32, leaf: [0x869533, 0x50692b], pot: { color: 0xd2c588 } }); // a winter garden
 ```
 
 ## A wall under ivy or creeper

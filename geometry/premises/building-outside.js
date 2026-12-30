@@ -117,6 +117,9 @@ export function buildOutside(building, { closed = false } = {}) {
     for (const hole of front.holes.flatMap(each => each.inner?.map(inner => ({ ...inner, sunk: inner.sunk + each.deep })) ?? each)) {
       const { u0, u1, v0, v1, storey, sunk = 0.18, room } = hole,
         isDoor = hole.kind !== 'window', // nor has a gallery that is open to a court any glass
+        // Until the room supplies the rest of the reveal, its painted face must meet the outside jambs.
+        // A gallery has half a wall of them, an open passage none. A leaf needs the space behind it.
+        back = hole.kind === 'way' ? front.words.thick / 2 : hole.door?.kind === 'open' ? 0 : front.words.thick,
         wide = Math.max(u1 - u0, FAR_ROOM),
         floor = front.levels[storey],
         high = Math.max(2.4, Math.min(25, Math.max(front.levels[storey + 1], v1) - floor)),
@@ -124,7 +127,7 @@ export function buildOutside(building, { closed = false } = {}) {
         behind = own.filter(
           wall => wall.u0 < u1 - 0.05 && wall.u0 + wall.length > u0 + 0.05 && wall.y < v1 - 0.05 && wall.y + wall.height > v0 + 0.05,
         );
-      addPane(painted, [u0, u1], [v0, v1], isDoor ? -front.words.thick : -sunk, {
+      addPane(painted, [u0, u1], [v0, v1], isDoor ? -back : -sunk, {
         ...{
           kind: ROOM[
             isDoor

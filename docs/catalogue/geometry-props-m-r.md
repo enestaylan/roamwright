@@ -357,6 +357,7 @@ plankTop(new GeometryBuilder(), { wide: 1.2, deep: 0.8, thick: 0.03, planks: 5, 
 import { GeometryBuilder } from 'roamwright';
 import { lowWall } from 'roamwright/geometry/props/room-divider-parts.js';
 
+lowWall(new GeometryBuilder(), { wide: 2.4, high: 0.45, stations: 3, wing: 0.46, power: true }); // study carrels
 lowWall(new GeometryBuilder(), { wide: 4, high: 1.05, screen: 0.5 });
 lowWall(new GeometryBuilder(), { wide: 3, deep: 0.55, trough: 0.3 }); // a planted divider
 lowWall(new GeometryBuilder(), { wide: 8, high: 0.6, of: 'stone', kick: 0, coping: 0, ease: 0.025 }); // cast in one piece
