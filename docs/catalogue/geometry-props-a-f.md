@@ -31,6 +31,7 @@ import { ballRack, playBall } from 'roamwright/geometry/props/ball-parts.js';
 
 playBall(new GeometryBuilder(), { wide: 0.24, color: 0xc4622d }); // for basketball
 playBall(new GeometryBuilder(), { wide: 0.65, color: 0x4f7fa8, seams: 0 }); // to sit and stretch on
+ballRack(new GeometryBuilder(), { caged: true }); // wire sides to hold the balls in transit
 ballRack(new GeometryBuilder(), { across: 5, down: 3, balls: [0xc4622d, 0xe6e2d4, 0x2f5f9a] });
 ```
 
@@ -219,6 +220,7 @@ import { coatOver, hungCoat } from 'roamwright/geometry/props/coat-parts.js';
 
 hungCoat(new GeometryBuilder(), { cloth: 0x39424e, long: 1.05 }); // from a peg at the joint
 hungCoat(new GeometryBuilder(), { cloth: 0xefece4, long: 0.95, hood: false, broad: 0.4 }); // a white one for the laboratory
+hungCoat(new GeometryBuilder(), { folded: true, broad: 0.38 }); // put down on a table
 coatOver(new GeometryBuilder(), { cloth: 0x6b2f2a, up: 0.42, behind: 0.22 }); // over a chair whose seat is at the joint
 ```
 
@@ -291,6 +293,8 @@ import { bendingPost, coolingBox, doormat, extinguisher } from 'roamwright/geome
 doormat(into, { wide: 1.8, deep: 0.9 });
 coolingBox(into, { pipe: 3 }); // on a wall, its joint under the box
 extinguisher(into, {}); // on a wall, its joint on the floor
+extinguisher(into, { cabinet: true }); // behind glass in a passage
+extinguisher(into, { cabinet: true, enamel: 0xe5e2dc, high: 0.32, thick: 0.1, sign: 0 }); // in a small boat
 bendingPost(into, {}); // on a road
 ```
 
@@ -317,6 +321,9 @@ import { drawnSheet } from 'roamwright/geometry/props/drawn-sheet.js';
 
 drawnSheet(into, { wide: 0.84, high: 0.59, shows: 'plan' }); // pinned to a wall, its lower edge at the joint
 drawnSheet(into, { wide: 0.6, high: 0.8, shows: 'fields', paper: 0xd8c7a0, inks: [0x8a3b2a, 0x274a5e, 0xd09a3a], lies: true });
+drawnSheet(into, { shows: 'figure', artSeed: 7, inks: [0x4b4040] }); // a charcoal study
+drawnSheet(into, { wide: 0.9, high: 0.6, shows: ['elevation', 'axonometric'], lies: true }); // at a drawing office
+drawnSheet(into, { shows: 'stillLife', paper: 0xe2d7c3, inks: [0x503a29, 0xc88a4c, 0x887459] }); // a kitchen print
 drawnSheet(into, { text: 'Chess club\nThursday 17.30\nroom 104', paper: 0xf2e39a }); // a notice, its first row the largest
 ```
 
@@ -504,8 +511,10 @@ import { rowedCarpet, speakingSteps, wallNiche } from 'roamwright/geometry/props
 
 rowedCarpet(into, { wide: 12, deep: 9.6, each: 1.2, places: 0.6 }); // rows with a place woven for each who stands there
 rowedCarpet(into, { wide: 2, deep: 8, each: 8, places: 0, border: 0.18 }); // a runner down a corridor
+rowedCarpet(into, { wide: 14.5, deep: 20.8, aslant: 0.33 }); // wall to wall in a house that was not built the way its people face
 wallNiche(into, { wide: 1.1, high: 2.5, arch: 'pointed' });
 wallNiche(into, { wide: 0.6, high: 1.2, up: 0.9, arch: 'round', of: 'stone' }); // for a statue or a lamp
+wallNiche(into, { wide: 1.3, aslant: 0.33 }); // on a wall that does not lie the way its people face
 speakingSteps(into, { steps: 7 });
 ```
 
@@ -718,17 +727,18 @@ beatenWay(new GeometryBuilder(), told);
 wayRags(new GeometryBuilder(), { ...told, side: -1 });
 ```
 
-## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket
+## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket, a cage for bags of rubbish
 
-`lidBin` of `geometry/props/cleaning-parts.js` ([Parts](part.md)). What a house is kept clean with: a bin with its lid, square on wheels or round with a bag in it, the folded sign that warns of a wet floor, a mop in its bucket. Each stands upright at its joint, x across and its front to +z.
+`lidBin` of `geometry/props/cleaning-parts.js` ([Parts](part.md)). What a house is kept clean with: a bin with its lid, square on wheels or round with a bag in it, the folded sign that warns of a wet floor, a mop in its bucket, and the cage of bars where the bags wait to be fetched. Each stands upright at its joint, x across and its front to +z.
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { lidBin, mopBucket } from 'roamwright/geometry/props/cleaning-parts.js';
+import { barredCage, lidBin, mopBucket } from 'roamwright/geometry/props/cleaning-parts.js';
 
 const into = new GeometryBuilder();
 lidBin(into, { round: true, wide: 0.5, high: 0.7, opened: 0 });
 mopBucket(into, { color: 0x2f6fb0 });
+barredCage(into, { wide: 3, deep: 1.1, high: 1.5, every: 0.4 });
 ```
 
 ## A well, a drinking trough, a bale of straw, straw on a stable's floor, a plough left standing
@@ -767,10 +777,14 @@ const { long, at } = archLine(shape), crown = at(long / 2, 0.6, 0); // [x, y, z]
 `plinth` of `geometry/props/exhibit-parts.js` ([Parts](part.md)). What an exhibition is hung on and stands on: a plinth, a glass case over it, a screen on feet with pictures on both sides, a frame round a picture, a rail under the ceiling with lamps that point where they are told.
 
 ```js
-import { displayScreen, framedPicture, plinth, vitrine } from 'roamwright/geometry/props/exhibit-parts.js';
+import { displayScreen, framedPicture, pictureSpace, plinth, vitrine } from 'roamwright/geometry/props/exhibit-parts.js';
 
 const { top } = plinth(into, { wide: 0.4, high: 1.05 });
 vitrine(into, { at: top.at, fits: top, high: 0.35 }); // glass over what lies there
+pictureSpace({ ceiling: true, high: 0.8, wireDrop: 0.2 }); // includes the top half of the rail
+framedPicture(into, { ceiling: true, wireDrop: 0.2, broad: 0, mount: 0, shows: 'poster' }); // a banner at an exhibition
+framedPicture(into, { wireDrop: 0.6, shows: 'plan', broad: 0 }); // on wires from a picture rail
+framedPicture(into, { wireDrop: 1.2, wide: 2, high: 1, shows: 'land' });
 framedPicture(into, { wide: 0.7, high: 0.9, shows: 'fields', frame: 0x1c1b1a }); // on a wall, its middle at the joint
 ```
 
@@ -1006,8 +1020,11 @@ shopFront(into, { wide: 5, high: 3.4, shut: 1 }); // after hours
 
 ```js
 import { GeometryBuilder } from 'roamwright';
-import { lightCase } from 'roamwright/geometry/props/electric-parts.js';
+import { cordShade, lightCase } from 'roamwright/geometry/props/electric-parts.js';
 
+cordShade(new GeometryBuilder(), { shape: 'drum', wide: 0.92, high: 0.18, twin: true, diffuser: true }); // a gallery
+cordShade(new GeometryBuilder(), { shape: 'cone', drop: 0.4 }); // over a kitchen table
+cordShade(new GeometryBuilder(), { shape: 'bell', wide: 0.26, color: 0x586b5b, drop: 1.6 }); // a reading booth
 lightCase(new GeometryBuilder(), { wide: 0.6, deep: 0.6, front: 'slats' }); // an office's
 lightCase(new GeometryBuilder(), { wide: 0.18, deep: 1.5, front: 'tubes', tubes: 1, drop: 0.6 }); // a workshop's, on two wires
 ```
@@ -1020,6 +1037,7 @@ lightCase(new GeometryBuilder(), { wide: 0.18, deep: 1.5, front: 'tubes', tubes:
 import { courtLines, courtPlan } from 'roamwright/geometry/props/court-lines.js';
 
 courtLines(into, { court: 'basketball', color: 0xf4f1e8, floor: 0xb98a58, around: 1.5 }); // on a floor of its own
+courtLines(into, { court: 'badminton', around: 1.2, runoff: 0x395a83 }); // a blue border, existing floor within
 courtLines(into, { court: 'volleyball', color: 0x2f5f9a }); // over another's, in its own color
 courtLines(into, { court: { long: 18, wide: 6, lines: [{ ring: [0, 0], radius: 2 }, { from: [0, -3], to: [0, 3] }] } }); // for a duel
 const { long, wide } = courtPlan('tennis'); // metres
@@ -1062,6 +1080,7 @@ import { armLamp, cuttingSheet, lightTable, paintKit, planChest, pencilPot, tool
 
 toolBoard(into, { wide: 1.6, high: 1 }); // on a wall, its lower edge at the joint
 const { top } = planChest(into, { drawers: 7 });
+planChest(into, { suspended: true, drawers: 1, foot: 0, open: 0 }); // fixed by its top
 cuttingSheet(into, { at: top.at, seed: 3 });
 pencilPot(into, { holds: 'brushes', count: 9 });
 ```

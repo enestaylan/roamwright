@@ -89,22 +89,25 @@ const ring = (count, at) => Array.from({ length: count }, (_, i) => at((i / coun
 /**
  * What is sewn or painted on a cloth, as {@link clothSheet} takes it.
  *
- * @param {object[] | null} figures `{ shape, wide, high, points, first, inner, offset, at, color, both }`: a `shape` by its name in {@link FIGURES}, or an `outline` of its own in
- *   metres about its middle, which lies `at` a share across and down.
+ * @param {object[] | null} figures `{ shape, wide, high, points, first, inner, offset, at, turn, color, both }`: a `shape` by its name in {@link FIGURES}, or an `outline` of its own in
+ *   metres about its middle, which lies `at` a share across and down. `turn` is clockwise in radians about that middle.
  * @param {number} wide Metres across the cloth.
  * @param {number} long Metres down it.
  * @returns {{ outline: number[][], color: number[], both?: boolean }[]} The outlines in shares of it.
  */
 export const sewnOn = (figures, wide, long) =>
   (figures ?? []).map(
-    ({ shape, outline, at: [u, v] = [0.5, 0.42], color = TRIM, both, wide: across = 0.4, high = across, ...details }) => ({
-      outline: (outline ?? FIGURES[shape]?.({ wide: across, high, ...details }) ?? unknown(shape)).map(([x, y]) => [
-        u + x / wide,
-        v + y / long,
-      ]),
-      color: C(color),
-      both,
-    }),
+    ({ shape, outline, at: [u, v] = [0.5, 0.42], turn = 0, color = TRIM, both, wide: across = 0.4, high = across, ...details }) => {
+      const pattern = outline ?? FIGURES[shape]?.({ wide: across, high, ...details }) ?? unknown(shape),
+        c = Math.cos(turn),
+        s = Math.sin(turn);
+      // Turn the pattern in metres, before fitting it to a cloth that can be much longer than it is wide.
+      return {
+        outline: pattern.map(([x, y]) => [u + (c * x - s * y) / wide, v + (s * x + c * y) / long]),
+        color: C(color),
+        both,
+      };
+    },
   );
 function unknown(shape) {
   throw new Error(`No figure is called "${shape}". Take one of ${Object.keys(FIGURES).join(', ')}, or give an \`outline\`.`);

@@ -37,7 +37,7 @@ import { offWalls } from './off-walls.js';
 import { raisedFloor, readRaised } from './raised-floor.js';
 import { boxRound, dressRoom, DRESSINGS, leftAtSeats } from './room-dressing.js';
 import { stretchesOf } from './inner-walls.js';
-import { boxesOfRoom } from './room-boxes.js';
+import { boxesOfRoom, wallLessOf } from './room-boxes.js';
 import { wallsBehind } from './walls-behind.js';
 
 const BEFORE_PANE = 0.55, // metres before a window that stay clear of what is high,
@@ -419,7 +419,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
           doors,
           taken: takenIn(building, room, box, list),
           low: beforeWindows(building, room, box),
-          openings: openingsOf(building, room, box),
+          openings: [...openingsOf(building, room, box), ...wallLessOf(box, within).map(each => ({ ...each, y0: 0, y1: Infinity }))],
           onWall: raised ? undefined : wallsBehind(building, room, box),
           style,
           list,

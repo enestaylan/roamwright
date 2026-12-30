@@ -41,6 +41,7 @@ export const KINDS = {
     greens: [0x6e763a, 0x898c4d, 0x555e30, 0x757e41, 0x626b34],
   },
   redPlum: { park: 'plum' },
+  privet: { park: 'privet' }, // grown out by itself, at the ends of the market's terrace
 };
 /** What is no tree, by a name of its own: the engine's plant, how large, and its colours, linear, one of which each takes. */
 export const LOW = {

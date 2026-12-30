@@ -162,3 +162,9 @@ test('every cloth thing is made in each detail, coarser from afar', () => {
     assert.ok(close < 11000, `${name}: ${close}`);
   }
 });
+
+test('a sewn figure turns about its own centre in metres on a narrow banner', () => {
+  const [figure] = sewnOn([{ at: [0.4, 0.6], shape: 'star', wide: 0.6, turn: Math.PI / 2 }], 1, 4);
+  assert.equal(figure.outline[0][0], 0.7);
+  assert.equal(figure.outline[0][1], 0.6);
+});

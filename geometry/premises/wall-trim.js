@@ -91,9 +91,11 @@ export function trimWall(faces, { across, foot, holes = [], out = 0, step = Infi
   const deep = [out, out + frame.out];
   for (const { u0, u1, v0, v1, kind, goesUp } of holes) {
     if (kind === 'window' || v0 > foot + LEAST || u1 <= across[0] || u0 >= across[1]) continue;
-    const top = v1 + frame.wide;
-    faces.slab([u0 - frame.wide, u0], [foot, v1], deep, ENDS);
-    faces.slab([u1, u1 + frame.wide], [foot, v1], deep, ENDS);
+    // A jamb continuing through a floor needs no cap in the plane of that floor.
+    const top = v1 + frame.wide,
+      sides = goesUp ? ENDS - SIDE.top : ENDS;
+    faces.slab([u0 - frame.wide, u0], [foot, v1], deep, sides);
+    faces.slab([u1, u1 + frame.wide], [foot, v1], deep, sides);
     if (goesUp) continue; // through the storey over it
     faces.slab([u0 - frame.wide, u1 + frame.wide], [v1, top], deep, SIDE.all);
   }

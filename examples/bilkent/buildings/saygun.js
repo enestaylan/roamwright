@@ -18,7 +18,7 @@ const HALL = {
   floor: { surface: 'wood', colour: 0xb9824c, wear: 0.25 },
   wall: { surface: 'paint', colour: 0xece3cf, wear: 0.15, skirting: { high: 0.12, colour: 0x2f2a27 }, lines: { from: 0.95, every: 0.52, many: 5, high: 0.03, out: 0.022, colour: 0xded3bb } }, // prettier-ignore
   ceiling: { surface: 'paint', colour: 0xd9ccb4, high: 3.6, boards: { wide: 1.15, gap: 0.16, drop: 0.09, long: 40, surface: 'paint', colour: 0xefe6d4, behind: 0xc9baa0, along: [0, 1] } }, // prettier-ignore
-  lamps: { every: 2.1, round: 0.15, colour: 0xffe7c2 },
+  lamps: { every: 2.1, size: 0.22, rim: { out: 0.035, deep: 0.03, colour: 0x4a4642 }, colour: 0xffe7c2 },
 };
 
 const onStage = (thing, places, told) => ({ thing, y: STAGE, places, ...told });

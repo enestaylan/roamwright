@@ -1,18 +1,19 @@
 /**
- * What a house is kept clean with: a bin with its lid, square on wheels or round with a bag in it, the folded sign that warns of a wet floor, a mop in its bucket. Each stands upright at its joint, x
- * across and its front to +z.
+ * What a house is kept clean with: a bin with its lid, square on wheels or round with a bag in it, the folded sign that warns of a wet floor, a mop in its bucket, and
+ * the cage of bars where the bags wait to be fetched. Each stands upright at its joint, x across and its front to +z.
  *
  * ```js
  * import { GeometryBuilder } from 'roamwright';
- * import { lidBin, mopBucket } from 'roamwright/geometry/props/cleaning-parts.js';
+ * import { barredCage, lidBin, mopBucket } from 'roamwright/geometry/props/cleaning-parts.js';
  *
  * const into = new GeometryBuilder();
  * lidBin(into, { round: true, wide: 0.5, high: 0.7, opened: 0 });
  * mopBucket(into, { color: 0x2f6fb0 });
+ * barredCage(into, { wide: 3, deep: 1.1, high: 1.5, every: 0.4 });
  * ```
  *
  * @level part
- * @need a waste bin with a lid or a bag, a wet floor sign, a mop and bucket
+ * @need a waste bin with a lid or a bag, a wet floor sign, a mop and bucket, a cage for bags of rubbish
  * @module
  */
 import { Matrix4 } from 'three';
@@ -256,5 +257,55 @@ export const mopBucket = definePart(
     });
     if (mop) within(into, 'polished', own, builder => metalBench(builder, own, STEEL).tube([head, end], { thick: 0.024 }));
     return { inside: standAt(own, [0, high * full, 0]), handle: standAt(own, end) };
+  },
+);
+
+/** A cage of iron bars, open above, for what waits outside: bags of rubbish, bottles of gas. A gate in its front stands `ajar`. Joint: `floor`. */
+export const barredCage = definePart(
+  'barredCage',
+  {
+    wide: [2, 0.4, 20, 'm'],
+    deep: [1, 0.3, 10, 'm'],
+    high: [1.5, 0.3, 4, 'm'],
+    every: [0.15, 0.06, 2, 'm'], // from bar to bar at the most
+    gate: [0.8, 0, 3, 'm'], // the breadth of its gate, at the right of its front; 0 for none
+    ajar: [0, 0, 3, 'radians'],
+    thick: [0.035, 0.01, 0.2, 'm'], // of its frame; its bars are half of that
+    metal: [0x24272a],
+  },
+  (into, own) => {
+    const { deep, high, every, ajar, thick, metal } = own,
+      [x, z] = [own.wide / 2 - thick / 2, deep / 2 - thick / 2],
+      gate = Math.min(own.gate, 2 * x - thick),
+      hinge = x - gate,
+      foot = 0.06,
+      top = high - thick / 2,
+      swung = [hinge + gate * Math.cos(ajar), z + gate * Math.sin(ajar)];
+    within(into, 'iron', own, builder => {
+      const { plate } = metalBench(builder, own, metal),
+        post = (at, wide, low = 0) => plate([at[0], low, at[1]], [at[0], top, at[1]], wide, wide, { ease: 0 }),
+        side = (a, b) => {
+          for (const y of [foot, top]) plate([a[0], y, a[1]], [b[0], y, b[1]], thick, thick, { ease: 0 });
+          // The distant outline keeps every rail and hinge. Space the thin infill evenly between them.
+          const spacing = own.detail === 2 ? every * 3 : every,
+            count = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / spacing);
+          for (let i = 1; i < count; i++)
+            post(
+              [0, 1].map(k => a[k] + ((b[k] - a[k]) * i) / count),
+              thick / 2,
+              foot,
+            );
+        };
+      for (const at of [[-x, -z], [x, -z], [-x, z], [x, z]]) post(at, thick); // prettier-ignore
+      side([-x, -z], [x, -z]);
+      side([-x, -z], [-x, z]);
+      side([x, -z], [x, z]);
+      side([-x, z], [hinge, z]);
+      if (!gate) return;
+      post([hinge, z], thick);
+      side([hinge, z], swung);
+      if (ajar) post(swung, thick / 2, foot);
+    });
+    return { floor: standAt(own, [0, 0, 0], own.wide - 2 * thick, deep - 2 * thick, { high }) };
   },
 );

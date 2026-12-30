@@ -56,3 +56,38 @@ test('one sits in the middle of a chair and a stool, as high as they are, and lo
   const [{ x, z, y, yaw }] = room.seats;
   assert.ok(Math.hypot(x - 2, z - 1) < 0.05 && Math.abs(y - 0.46) < 0.03 && Math.abs(yaw - 1) < 1e-6);
 });
+
+test('a tree on a terrace bars the trunk and leaves the walk under its crown open', () => {
+  const room = startRoom('terrace', { x: 0, z: 0 });
+  furnish(room, 'leafTree', { x: 3, z: 5, y: -0.1, high: 5, thick: 0.2, flare: 0.4, lean: 0, bends: 0, clear: 0.6 });
+  assert.equal(room.solid.length, 1);
+  const { x, z, hx, hz, top } = room.solid[0];
+  assert.equal(x, 3);
+  assert.equal(z, 5);
+  assert.ok(Math.abs(hx - 0.14) < 0.001 && hx === hz);
+  assert.ok(Math.abs(top - 4.9) < 0.001);
+  furnish(room, 'leafTree', { x: 10, lies: true, high: 4, thick: 0.45, lean: 0, bends: 0 });
+  const log = room.solid[1];
+  assert.ok(Math.abs(log.x - 12) < 0.001 && Math.abs(log.hx - 2) < 0.001 && log.top === 0.45);
+});
+
+test('a wall telephone backs onto the wall and its receiver can hang down from the cord', () => {
+  const mounted = off => {
+    const room = startRoom('phone', { x: 0, z: 0 });
+    furnish(room, 'deskPhone', { wall: true, off, wide: 0.32, y: 1.3, yaw: -Math.PI / 2 });
+    const vertices = Object.values(room.B).flatMap(({ positions, count }) =>
+      Array.from({ length: count / 3 }, (_, i) => positions.slice(i * 3, i * 3 + 3)),
+    );
+    assert.ok(vertices.length > 0);
+    for (const [x, y, z] of vertices) {
+      assert.ok(x <= 1e-6 && x >= -0.27 && Math.abs(z) < 0.161 && y > 0.45 && y < 1.55, [x, y, z].join(', '));
+    }
+    assert.ok(vertices.some(([x]) => Math.abs(x) < 1e-6));
+    assert.ok(vertices.some(([x]) => x < -0.24));
+    assert.equal(room.solid.length, 0);
+    return Math.min(...vertices.map(([, y]) => y));
+  };
+  const rest = mounted(false);
+  assert.ok(rest > 0.82 && rest < 0.86);
+  assert.ok(mounted(true) < rest - 0.25);
+});

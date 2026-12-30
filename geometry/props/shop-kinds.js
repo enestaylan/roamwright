@@ -96,6 +96,7 @@ export const SHOP = {
   },
   espressoMachine: {
     title: 'Espresso machine',
+    takesRoom: ({ wide = 0.78, deep = 0.52, high = 0.5 }) => ({ wide, deep: deep + 0.06, high, back: deep / 2 }), // its handles stand out before it
     usual: { wide: 0.78, deep: 0.52, high: 0.5 },
     recipe: { machine: { part: coffeeMachine } },
   },
@@ -133,7 +134,10 @@ export const SHOP = {
 export const DEVOTION = {
   rowedCarpet: { title: 'Carpet woven in rows', bars: false, recipe: { carpet: { part: rowedCarpet } } },
   wallNiche: {
-    takesRoom: ({ wide = 1.1, high = 2.6 }) => ({ wide: wide + 0.7, deep: 0.45, high, back: 0 }),
+    takesRoom: ({ wide = 1.1, high = 2.6, aslant = 0 }) => ({
+      ...{ wide: wide + 0.7, high, back: 0 },
+      deep: 0.45 + (wide + 0.7) * Math.sin(Math.abs(aslant)),
+    }),
     title: 'Niche in a wall',
     recipe: { niche: { part: wallNiche } },
   },

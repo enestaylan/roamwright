@@ -22,6 +22,7 @@ import { medianWay } from './center/median.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { treesAround } from './country.js';
 import { DRY_GROUND, DRY_SHRUBS, DRY_TREES } from './data/dry-ground.js';
+import { TERRACE_PLANTS } from './data/food-terrace.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, PINE_BEND, WOODS } from './data/map.js';
 import {
@@ -274,16 +275,16 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
     { vnoise } = createNoise(seed + 71),
     hash = createHash(seed + 5),
     numbers = [],
-    set = (name, x, z, size, isTold = false) => {
+    set = (name, x, z, size, form, isTold = false) => {
       // The young pines continue right to the verge of 1609. The north end by the footway on 1610 is mixed.
       if (z > -450 && insidePolygon(pineBend, x, z)) {
         name = 'blackPine';
         size *= 0.8;
       }
-      const form = formOf(name, random());
+      const kind = formOf(name, form ?? random());
       if (isTreeless(x, z) || (!isTold && insidePolygon(eastBank, x, z))) return;
-      if (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z)) return;
-      numbers.push(x, 0, z, size, form);
+      if (form === undefined && (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z))) return;
+      numbers.push(x, 0, z, size, kind);
     },
     sized = size => sizedBy(random, size),
     standing = [
@@ -307,7 +308,10 @@ function treePlaces(isOpen, seed, clear = [], first = [], more = []) {
       const kinds = clumps[Math.floor(hash(i, j, 11) * clumps.length)];
       return kinds[Math.floor(random() * kinds.length)];
     };
-  for (const { name, x, z, size, isTold } of standing) set(name, x, z, size, isTold);
+  for (const { name, x, z, size, isTold } of standing) set(name, x, z, size, undefined, isTold);
+  // The terrace planting has fixed forms, so it spends none of the draws for the woods.
+  for (const { name, x, z, size, form } of TERRACE_PLANTS) set(name, x, z, size, form);
+  standing.push(...TERRACE_PLANTS);
   const along = plantWays({
     ways: [
       ...[...mainWalk, ...strips].filter(({ trees }) => trees).map(part => ({ ...part, plants: part.trees })),
@@ -380,7 +384,7 @@ function lowPlaces(isOpen, seed, clear = [], inPits = []) {
       ...roads.map(road => ({ ...road, plants: LOW_BY_ROADS[classOf(road)] })),
       ...walks.map(walk => ({ ...walk, plants: LOW_BY_WALKS })),
     ],
-    ...{ isFree, seed: seed + 1, clear: [...off, ...LINES, ...banks] },
+    ...{ isFree, seed: seed + 1, clear: [...off, ...LINES, ...banks, ...TERRACE_PLANTS] },
   });
   return [...banks, ...along, ...dryPlaces('low', isOpen, seed + 4, off)];
 }

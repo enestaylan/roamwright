@@ -28,10 +28,10 @@ const hung = (shows, wide, high, told = {}) => ({
 const PINNED = [{ thing: 'pinUpWall', off: 0, up: 0.85 }, hung('plan', 0.84, 1.18, SHEET), { thing: 'pinUpWall', off: 0, up: 0.85, told: { wide: 1.6 } }, hung('sketch', 0.6, 0.84, SHEET), hung('poster', 0.7, 1, SHEET)], // prettier-ignore
   PAINTED = [
     hung('fields', 0.9, 1.1, CANVAS),
-    hung('land', 0.8, 0.6, CANVAS),
+    hung(['land', 'stillLife'], 0.8, 0.6, CANVAS),
     hung('fields', 0.5, 0.5, CANVAS),
-    hung('sketch', 0.42, 0.6, SHEET),
-    hung('land', 1.1, 0.8, CANVAS),
+    hung(['sketch', 'figure'], 0.42, 0.6, SHEET),
+    hung(['land', 'stillLife', 'fields'], 1.1, 0.8, CANVAS),
   ],
   // what somebody at work has beside them, and leaves when they go
   MADE = [['modelInMaking'], ['cuttingMat'], ['pencilPot'], ['paperCup'], ['cardModel'], ['papers'], ['clayTools']],
@@ -56,7 +56,7 @@ export const ATELIER_USES = {
   // each at a board of their own, looking to the wall where work is hung and spoken of; models are built at the back
   drawingStudio: [
     {
-      ...{ thing: 'drawingPlace', along: [0.5, 0.62], rows: [6, 5], beside: 0.5, aisle: 0.95, way: 0.9 },
+      ...{ thing: 'drawingPlace', along: [0.5, 0.62], rows: [6, 5], beside: 0.36, aisle: 0.95, way: 0.9 },
       ...{ seats: 'highStool', sides: 1, many: 1, askew: 0.9, strewn: 0.35, fewer: 0.12 },
       down: { many: 0.35, of: BAGS },
     },
@@ -72,6 +72,44 @@ export const ATELIER_USES = {
     { thing: 'easelWithCanvas', against: 'right', along: 0.05, least: 45 },
     { thing: 'sortingBins', against: 'front', along: 0.98 },
     ...['back', 'left', 'right'].map(against => ({ against, every: 2, of: PINNED })),
+    CLOCK,
+  ],
+  // The jury sits facing the line of screens. Leave the presenter room to walk past the models between them.
+  critiqueStudio: [
+    {
+      thing: 'hungScreen',
+      along: [0.5, 0.18],
+      rows: [3, 1],
+      beside: 0.85,
+      told: { leaves: 2, before: { shows: 'plan' }, behind: { shows: 'sketch' } },
+    },
+    {
+      thing: 'tubeTable',
+      told: { wide: 1.6, deep: 0.75 },
+      along: [0.5, 0.58],
+      rows: [3, 1],
+      beside: 0.18,
+      seats: 'shellChair',
+      sides: 1,
+      many: 2,
+      askew: 0.6,
+      left: { many: 1.8, of: [['papers'], ['pencilPot'], ['paperCup'], ['book']] },
+      down: { many: 0.4, of: BAGS },
+    },
+    { thing: 'modelOnPlinth', along: [0.5, 0.36], rows: [3, 1], beside: 1.8, least: 50 },
+    { thing: 'shellChair', along: [0.5, 0.84], rows: [9, 2], yaw: Math.PI, beside: 0.22, aisle: 0.55, way: 1, askew: 0.75, least: 75 },
+    ...[0.14, 0.86].map(u => ({ thing: 'modelOnPlinth', along: [u, 0.48] })),
+    {
+      thing: 'planChest',
+      against: 'left',
+      along: 0.25,
+      bears: [
+        ['cardModel', -0.3, 0],
+        ['papers', 0.55, 0],
+      ],
+    },
+    { thing: 'scrollRack', against: 'right', along: 0.12 },
+    ...['back', 'left', 'right', 'front'].map(against => ({ against, every: 2.1, of: PINNED })),
     CLOCK,
   ],
   paintingStudio: [
