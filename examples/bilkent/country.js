@@ -40,7 +40,9 @@ export const DRY = [
 // Give the colour room to change on both sides of that line.
 export const SOUTH_FIELD = {
   verge: readMapLine('-650,345 -544,362 -524,620 -501,675 -389,686 -252,625 -142,656 130,657 130,790 -650,790'),
-  straw: readMapLine('-650,388 -572,408 -563,639 -539,707 -409,719 -340,699 -248,658 -136,687 130,690 130,790 -650,790'),
+  straw: readMapLine(
+    '-650,388 -572,408 -563,639 -539,707 -409,719 -340,699 -248,658 -136,687 130,690 104,760 28,786 -152,778 -289,803 -411,786 -543,798 -621,766 -664,688 -659,546 -684,459',
+  ),
 };
 
 // Slopes set with young pines, some of them on the campus's own land: the hill behind the Mayfest lawn, and the valley east of the boulevard, as far as one comes, from the traffic lights to the

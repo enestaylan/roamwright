@@ -135,7 +135,7 @@ const grassOfCampus = () =>
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
     areas: [
       ...DRY.map(line => ({ points: readMapLine(line), soft: 18, dry: 0.95, damp: 0, worn: 0.42 })),
-      { points: SOUTH_FIELD.straw, soft: 18, dry: 0.95, damp: 0, worn: 0.18, tones: { straw: STEPPE.colour } },
+      { points: SOUTH_FIELD.straw, soft: 18, dry: 0.95, damp: 0, worn: 0, tones: { straw: STEPPE.colour } },
       ...WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
       // The verge is worn to earth under the ash trees behind the uphill stop.
       { x: 5, z: -224, radius: 8, soft: 4, dry: 0.94, damp: 0.02, worn: 0.8 },
@@ -337,6 +337,8 @@ export function campusGround(plans) {
       base: STEPPE,
       areas: [
         ...countryAreas(),
+        // The meadow continues beyond the courts, over the generated patches of farmland.
+        { ...STEPPE, points: SOUTH_FIELD.straw },
         ...each(
           WOODS.filter(line => readMapLine(line).some(isBeyond)),
           { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 },

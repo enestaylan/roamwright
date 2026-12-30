@@ -91,13 +91,16 @@ test('the walk past the planters of Çatı stays on paving round the corner of 8
 });
 
 test('the grass below the courts dries to the colour of the adjoining field', () => {
-  const { z1 } = ground.rect;
-  for (const x of [-530, -480, -425, -355, -300]) {
-    const outside = campus.areaAt(x, z1 + 1) ?? ground.round.base;
-    assert.ok(campus.areaAt(x, z1 - 1)?.covered, `no cover at ${x}`);
-    const [r, g, b] = ground.cover.colorAt(x, z1 - 1, []);
-    assert.equal((r << 16) | (g << 8) | b, outside.colour, `a colour seam at ${x}`);
+  const { x0, z1 } = ground.rect;
+  function atEdge(x, z, dx, dz) {
+    const outside = campus.areaAt(x + dx, z + dz) ?? ground.round.base;
+    assert.ok(campus.areaAt(x - dx, z - dz)?.covered, `no cover at ${x},${z}`);
+    const [r, g, b] = ground.cover.colorAt(x - dx, z - dz, []);
+    assert.equal(outside.surface, 'grass');
+    assert.equal((r << 16) | (g << 8) | b, outside.colour, `a colour seam at ${x},${z}`);
   }
+  for (const x of [-530, -480, -425, -355, -300]) atEdge(x, z1, 0, 1);
+  for (const z of [520, 640, 712]) atEdge(x0, z, -1, 0);
 });
 
 test('the graduate and his students stand on paving, both feet, wherever he is met', () => {
