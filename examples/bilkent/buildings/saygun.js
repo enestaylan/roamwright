@@ -21,30 +21,31 @@ const HALL = {
   lamps: { every: 2.1, round: 0.15, colour: 0xffe7c2 },
 };
 
-const onStage = (thing, places, told) => ({ thing, y: STAGE, places, ...told }),
-  // the audience in two blocks, a way between them
-  SEATS = Array.from({ length: 11 }, (_, row) => [1.9, 2.5, 3.1, 3.7, 4.3, 4.9, 5.5, 7.5, 8.1, 8.7, 9.3, 9.9, 10.5, 11.1].map(z => [8.2 + row * 0.98, z, WEST])).flat(), // prettier-ignore
-  CONCERT = [
-    onStage('grandPiano', [[2.3, 4.6, 0]], { lid: 0.85 }),
-    onStage('pianoStool', [[2.3, 6.1, 0]]),
-    onStage('paddedChair', [[1.3, 6.5, 0.3 + NORTH]], { cloth: 0x2f4d8a }),
-    onStage('noteStand', [[3.7, 8, EAST - 0.4 + NORTH], [3.3, 9.7, WEST + 0.35]], { sheet: true }), // prettier-ignore
-    onStage('noteStand', [[2.2, 8.4, WEST]], { bars: 8, color: 0x1c1c1d }),
-    onStage('noteStand', [[1.7, 10.4, WEST + 0.5]], { board: 0x6d452a }),
-    onStage('paddedChair', [[2.9, 7.9, EAST - 0.4], [2.5, 9.5, EAST + 0.35], [1.4, 8.4, EAST], [1, 10.2, EAST + 0.5]], { cloth: 0x2f4d8a }), // prettier-ignore
-    onStage('standingFlag', [[0.7, 1.4, EAST]], FLAG),
-    onStage('celloCase', [[0.05, 3, EAST]]),
-    onStage('violinCase', [[0.9, 7.4, 0.4]]),
-    { thing: 'table', wide: 2.4, deep: 0.8, places: [[6.6, 0.3, 0]] },
-    { thing: 'tableCloth', wide: 2.4, deep: 0.8, drop: 0.7, cloth: 0x1d2747, y: 0.76, places: [[6.6, 0.3, 0]] },
-    { thing: 'papers', y: 0.78, places: [[6.2, 0.3, 0.2]] },
-    { thing: 'paddedChair', cloth: 0x38435c, places: SEATS },
-    { thing: 'radiator', wide: 1.8, y: 0.12, places: [[8.6, -0.38, 0], [11.4, -0.38, 0]] }, // prettier-ignore
-    { thing: 'exitSign', y: 2.45, places: [[20.3, 13.58, NORTH]] },
-    { thing: 'extinguisher', places: [[18.9, 13.58, NORTH]] },
-    { thing: 'coatRail', y: 1, places: [[17.4, 13.58, NORTH]] },
-    { thing: 'wallClock', y: 2.75, places: [[13, 13.58, NORTH]] },
-  ];
+const onStage = (thing, places, told) => ({ thing, y: STAGE, places, ...told });
+// The audience in two blocks, a way between them.
+const ACROSS_AISLE = [1.9, 2.5, 3.1, 3.7, 4.3, 4.9, 5.5, 7.5, 8.1, 8.7, 9.3, 9.9, 10.5, 11.1];
+const SEATS = Array.from({ length: 11 }, (_, row) => ACROSS_AISLE.map(z => [8.2 + row * 0.98, z, WEST])).flat();
+const CONCERT = [
+  onStage('grandPiano', [[2.3, 4.6, 0]], { lid: 0.85 }),
+  onStage('pianoStool', [[2.3, 6.1, 0]]),
+  onStage('paddedChair', [[1.3, 6.5, 0.3 + NORTH]], { cloth: 0x2f4d8a }),
+  onStage('noteStand', [[3.7, 8, EAST - 0.4 + NORTH], [3.3, 9.7, WEST + 0.35]], { sheet: true }), // prettier-ignore
+  onStage('noteStand', [[2.2, 8.4, WEST]], { bars: 8, color: 0x1c1c1d }),
+  onStage('noteStand', [[1.7, 10.4, WEST + 0.5]], { board: 0x6d452a }),
+  onStage('paddedChair', [[2.9, 7.9, EAST - 0.4], [2.5, 9.5, EAST + 0.35], [1.4, 8.4, EAST], [1, 10.2, EAST + 0.5]], { cloth: 0x2f4d8a }), // prettier-ignore
+  onStage('standingFlag', [[0.7, 1.4, EAST]], FLAG),
+  onStage('celloCase', [[0.05, 3, EAST]]),
+  onStage('violinCase', [[0.9, 7.4, 0.4]]),
+  { thing: 'table', wide: 2.4, deep: 0.8, places: [[6.6, 0.3, 0]] },
+  { thing: 'tableCloth', wide: 2.4, deep: 0.8, drop: 0.7, cloth: 0x1d2747, y: 0.76, places: [[6.6, 0.3, 0]] },
+  { thing: 'papers', y: 0.78, places: [[6.2, 0.3, 0.2]] },
+  { thing: 'paddedChair', cloth: 0x38435c, places: SEATS },
+  { thing: 'radiator', wide: 1.8, y: 0.12, places: [[8.6, -0.38, 0], [11.4, -0.38, 0]] }, // prettier-ignore
+  { thing: 'exitSign', y: 2.45, places: [[20.3, 13.58, NORTH]] },
+  { thing: 'extinguisher', places: [[18.9, 13.58, NORTH]] },
+  { thing: 'coatRail', y: 1, places: [[17.4, 13.58, NORTH]] },
+  { thing: 'wallClock', y: 2.75, places: [[13, 13.58, NORTH]] },
+];
 
 // Where one waits before a concert and leaves one's coat.
 const WAITING = [

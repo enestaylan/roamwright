@@ -19,17 +19,16 @@ const CREAM = 0xe6dfcd,
   BOARDS = { surface: 'wood', colour: 0x5a3a26 },
   TERRAZZO = { surface: 'granite', colour: 0x4a4540, wear: 0.08 },
   LIFTS_AT = [-7.6, -5.2, -2.8], // each 2.4 m, side by side across the hall from the revolving doors
-  LIFT_WALLS = LIFTS_AT.map(z => ({ near: [-12.4, z + 1.2], surface: 'granite', colour: 0x1b1a1a, wear: 0.03 })),
   EAST = Math.PI / 2,
   WEST = -EAST,
   STONE = { surface: 'stone', colour: 0xb9ad98 };
+const LIFT_WALLS = LIFTS_AT.map(z => ({ near: [-12.4, z + 1.2], surface: 'granite', colour: 0x1b1a1a, wear: 0.03 }));
 
 /**
  * Its two long sides, by their photographs (north/37, 99, 102, 115): sixteen bays between piers. Over a ground floor of large windows lies a storey closed but for two small ones in each bay, over that
  * five rows of open balconies, whose windows, a broad and a narrow one, change places from bay to bay. The parapet of each bay is a piece of its own, before the piers, its ends cut back.
  */
 const BAY = 81.4 / 16,
-  bayLines = (...lines) => lines.map(i => -40.6 + i * BAY),
   LIT = 0xe4dfd2, // the parapets, weathered
   SHADED = 0xe2cda6, // the wall behind them, warmer
   RENDER = { surface: 'render', colour: LIT, wear: 0.34 },
@@ -38,19 +37,26 @@ const BAY = 81.4 / 16,
   PAIR = { at: null, every: BAY, mirror: true, sill: 0.95, head: 2.5, frame: BROWN, sunk: 0.2, of: [{ at: 1.05, width: 0.85, panes: [1, 1] }, { at: 3.2, width: 2.6, panes: [3, 1] }] }, // prettier-ignore
   PIERS = { every: BAY, width: 0.34, out: 1.1, ...RENDER, past: 0.95 },
   PIECES = { pieces: { slant: 0.22, gap: 0.015 } };
-// `closed` is the storey of the small windows, counted from the lowest of the wall
-const longSide = closed => ({
+const bayLines = (...lines) => lines.map(i => -40.6 + i * BAY);
+// Storey zero here is the closed row of small windows, a floor higher on the downhill side.
+const CLOSED = { out: 1.25, storeys: [0], ...RENDER, ...PIECES };
+const BANDS = [
+  { low: -0.25, high: SMALL.sill, ...CLOSED },
+  { low: SMALL.sill, high: SMALL.head, ...CLOSED },
+  { low: SMALL.head, high: 2.93, ...CLOSED },
+  { low: -0.45, high: 0, out: 1.1, storeys: [1, 2, 3, 4, 5, 6], ...RENDER },
+  { low: -0.45, high: 1, back: 1.1, out: 1.25, storeys: [1, 2, 3, 4, 5], ...RENDER, ...PIECES },
+  { low: -0.45, high: 1.05, back: 1.1, out: 1.25, storeys: [6], past: true, ...RENDER, ...PIECES },
+];
+const LONG_SIDE = {
   wall: { surface: 'render', colour: SHADED, wear: 0.3 },
   windows: PAIR,
   piers: PIERS,
-  bands: [
-    // round the small windows, and a dark joint over it
-    ...[[-0.25, SMALL.sill], [SMALL.sill, SMALL.head], [SMALL.head, 2.93]].map(([low, high]) => ({ low, high, out: 1.25, storeys: [closed], ...RENDER, ...PIECES })), // prettier-ignore
-    { low: -0.45, high: 0, out: 1.1, storeys: [1, 2, 3, 4, 5, 6].map(i => closed + i), ...RENDER },
-    { low: -0.45, high: 1, back: 1.1, out: 1.25, storeys: [1, 2, 3, 4, 5].map(i => closed + i), ...RENDER, ...PIECES },
-    { low: -0.45, high: 1.05, back: 1.1, out: 1.25, storeys: [closed + 6], past: true, ...RENDER, ...PIECES },
-  ],
   crown: { kind: 'parapet', high: 0.9, out: 0.06, ...RENDER },
+};
+const longSide = closed => ({
+  ...LONG_SIDE,
+  bands: BANDS.map(band => ({ ...band, storeys: band.storeys.map(i => closed + i) })),
 });
 
 const WARM = { every: 2.6, colour: 0xffdcae, power: 0.9 };
@@ -183,10 +189,10 @@ const TERRACE = 24.5,
     ridge: { x: -11.5, north: -33, south: 33.2 },
   },
   FELT = { surface: 'felt', colour: 0x77736a, wear: 0.4 },
-  level = ([x0, z0, x1, z1], y) => [[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]], // prettier-ignore
   SKY = { sky: true, floor: { surface: 'flags', colour: 0x3c4146 } },
-  UNDER_TILES = { ceiling: { follows: 'roof', high: 2.6 } },
-  inRow = (cut, at, ...parts) => ({ cut, at, parts });
+  UNDER_TILES = { ceiling: { follows: 'roof', high: 2.6 } };
+const inRow = (cut, at, ...parts) => ({ cut, at, parts });
+const level = ([x0, z0, x1, z1], y) => [[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]]; // prettier-ignore
 const ON_TOP = withTowers(
   inRow(
     'z',
@@ -556,7 +562,7 @@ export const around = {
   ramps: [{ from: [1.3, -13.4], to: [1.3, -4.2], y0: -0.6, y1: 0, width: 1.6, wall: { high: 0.9, surface: 'concrete', colour: CREAM } }],
   things: [
     { thing: 'wallName', letters: { text: 'EA', high: 0.28, out: 0.04, color: 0x262429 }, y: 1.6, places: [[3.81, 3.9, EAST]] },
-    { thing: 'flagpole', high: 9, ...flown(1.6), places: [[19, -7, 0]] },
+    { thing: 'flagpole', high: 9, ...flown, places: [[19, -7, 0]] },
     { thing: 'flagpole', high: 9, cloth: 0x1f3f8f, flag: { high: 1.6, long: 2.4 }, places: [[19, -9.4, 0]] },
   ],
 };

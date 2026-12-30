@@ -23,8 +23,9 @@ const PROUD = 0.005, // metres a device stands off its cloth
 
 /**
  * Outlines for a device on a cloth, by name: points in metres about its own middle, x across and y down the cloth. Each is told how `wide` and
- * how `high` it is, and how many `points` a star has.
- * @type {Object<string, (figure: { wide: number, high: number, points?: number }) => number[][]>}
+ * how `high` it is. A star has `points` tips starting at `first` radians clockwise from the right. On a star or lune, `inner` is the fraction of the
+ * outer radius left at the valleys or used to cut the disc. The cutting disc lies `offset` metres to the right. The two circles must cross.
+ * @type {Object<string, (figure: { wide: number, high: number, points?: number, first?: number, inner?: number, offset?: number }) => number[][]>}
  */
 export const FIGURES = Object.freeze({
   disc: ({ wide, high }) => ring(24, a => [(Math.sin(a) * wide) / 2, (Math.cos(a) * high) / 2]),
@@ -36,11 +37,26 @@ export const FIGURES = Object.freeze({
     return [[-arm, -y], [-arm, -arm], [-x, -arm], [-x, arm], [-arm, arm], [-arm, y], [arm, y], [arm, arm], [x, arm], [x, -arm], [arm, -arm], [arm, -y]]; // prettier-ignore
   },
   chevron: ({ wide, high }) => [[0, -high / 2], [-wide / 2, high / 6], [-wide / 2, high / 2], [0, -high / 6], [wide / 2, high / 2], [wide / 2, high / 6]], // prettier-ignore
-  star: ({ wide, high, points = 5 }) =>
-    ring(points * 2, (a, i) => {
-      const out = i % 2 ? 0.42 : 1;
-      return [(-Math.sin(a) * out * wide) / 2, (-Math.cos(a) * out * high) / 2];
+  star: ({ wide, high, points = 5, first = -Math.PI / 2, inner = 0.42 }) =>
+    Array.from({ length: points * 2 }, (_, i) => {
+      const angle = first + (i * Math.PI) / points,
+        out = i % 2 ? inner : 1;
+      return [(Math.cos(angle) * out * wide) / 2, (Math.sin(angle) * out * high) / 2];
     }),
+  lune({ wide, high, inner = 0.9, offset = wide / 6 }) {
+    const radius = wide / 2,
+      cut = radius * inner;
+    if (!(Math.abs(radius - cut) < offset && offset < radius + cut)) throw new RangeError('The two circles of a lune must cross.');
+    const meet = (radius ** 2 - cut ** 2 + offset ** 2) / (2 * offset),
+      outerAngle = Math.acos(meet / radius),
+      innerAngle = Math.acos((meet - offset) / cut),
+      point = (x, r, a) => [x + Math.cos(a) * r, Math.sin(a) * r * (high / wide)];
+    // Both tips belong to the outside arc. Return along the cut without repeating either tip.
+    return [
+      ...ring(25, (_, i) => point(0, radius, outerAngle + (i / 24) * 2 * (Math.PI - outerAngle))),
+      ...ring(19, (_, i) => point(offset, cut, TAU - innerAngle - ((i + 1) / 20) * 2 * (Math.PI - innerAngle))),
+    ];
+  },
   crescent: ({ wide, high }) => [
     ...ring(17, (_, i) => {
       const a = -0.5 + (i / 16) * (Math.PI + 1);
@@ -58,18 +74,23 @@ const ring = (count, at) => Array.from({ length: count }, (_, i) => at((i / coun
 /**
  * What is sewn or painted on a cloth, as {@link clothSheet} takes it.
  *
- * @param {object[] | null} figures `{ shape, wide, high, points, at, color, both }`: a `shape` by its name in {@link FIGURES}, or an `outline` of its own in
+ * @param {object[] | null} figures `{ shape, wide, high, points, first, inner, offset, at, color, both }`: a `shape` by its name in {@link FIGURES}, or an `outline` of its own in
  *   metres about its middle, which lies `at` a share across and down.
  * @param {number} wide Metres across the cloth.
  * @param {number} long Metres down it.
  * @returns {{ outline: number[][], color: number[], both?: boolean }[]} The outlines in shares of it.
  */
 export const sewnOn = (figures, wide, long) =>
-  (figures ?? []).map(({ shape, outline, at: [u, v] = [0.5, 0.42], color = TRIM, both, wide: across = 0.4, high = across, points }) => ({
-    outline: (outline ?? FIGURES[shape]?.({ wide: across, high, points }) ?? unknown(shape)).map(([x, y]) => [u + x / wide, v + y / long]),
-    color: C(color),
-    both,
-  }));
+  (figures ?? []).map(
+    ({ shape, outline, at: [u, v] = [0.5, 0.42], color = TRIM, both, wide: across = 0.4, high = across, ...details }) => ({
+      outline: (outline ?? FIGURES[shape]?.({ wide: across, high, ...details }) ?? unknown(shape)).map(([x, y]) => [
+        u + x / wide,
+        v + y / long,
+      ]),
+      color: C(color),
+      both,
+    }),
+  );
 function unknown(shape) {
   throw new Error(`No figure is called "${shape}". Take one of ${Object.keys(FIGURES).join(', ')}, or give an \`outline\`.`);
 }

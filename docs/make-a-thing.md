@@ -349,7 +349,9 @@ cloth.mesh(createSailclothMaterial({ wind: wind.uniforms, time }), scene, true);
 ```
 
 - `hem` is `straight`, `swallow`, `pointed`, `scalloped`, `tongued` or `ragged`, and `cut` how deep. `worn` is how unevenly its dye has gone, `slips` how far one corner has come off its rod, `folds` and `deep` how it is gathered.
-- `border`, `trim` and `bands` are woven in; `figures` are laid on: `disc`, `diamond`, `bar`, `cross`, `chevron`, `star`, `crescent`, or an `outline` of your own in metres.
+- `border`, `trim` and `bands` are woven in; `figures` are laid on: `disc`, `diamond`, `bar`, `cross`, `chevron`, `star`, `crescent`, `lune`, or an `outline` of your own in metres.
+- A `star` has five `points` unless told. Its `first` tip points up by default (−π/2 radians clockwise from the right). The valleys reach an `inner` fraction of its radius (0.42 by default).
+- A `lune` is a disc cut by a second disc to its right. The cut has `inner` times the radius (0.9 by default) and its centre lies `offset` metres to the right (one sixth of the width by default). The circles must cross. Try `figures: [{ shape: 'lune', wide: 1, inner: 0.75, offset: 0.25 }]`.
 - `plait` runs like a rope, flat and of three strands, and `cloth` may name a color for each; told `through`, it lies along places instead. `wrap` winds a band or a plait round a post, with `turns`, `slips` and loose `tails`; its joints are the `ends`.
 - `roundPaint` paints dabs and strokes on what is round, a trunk or a column, and `holds` the places where something is stuck in it.
 - `laidCloth` lies on the ground, creased, torn at its edges as it is `worn`, staked down with `pegs`.
