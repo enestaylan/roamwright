@@ -100,11 +100,13 @@ const toPool = (x, z) => (Math.abs(x + 30) < 22 && z > 14 && z < 56 ? facing(x, 
 const AT_BENCH = { before: 1.1, half: 0.9 }; // metres: the feet at most, and its ends
 
 /** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it. */
-export const BENCHES = [...readMapLine(POINTS.benches), [DRUM.x + DRUM.r + 0.85, DRUM.z]].map(([x, z]) => {
-  const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
-  const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
-  return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
-});
+export const BENCHES = readMapLine(POINTS.benches)
+  .map(([x, z]) => {
+    const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
+    const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
+    return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
+  })
+  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 });
 
 // how far from the middle of a thing people keep, metres
 const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9, crossingSign: 0.45 }; // prettier-ignore

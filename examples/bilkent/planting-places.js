@@ -36,6 +36,7 @@ import {
   LOW_BY_ROADS,
   LOW_BY_WALKS,
   MAIN_WALK,
+  MAYFEST_LAWN,
   MAYFEST_ROW,
   SINGLES,
   SINGLES_IN_PITS,
@@ -127,7 +128,8 @@ const LINES = views.flatMap(({ name, eye: [x, , z], look: [lx, , lz] }) => {
 const EYES = views.filter(({ fly }) => !fly).map(({ eye: [x, , z] }) => ({ x, z })),
   isPastEyes = ({ x, z }) => EYES.every(eye => Math.hypot(eye.x - x, eye.z - z) > BEFORE_EYES);
 
-const treeless = TREELESS.map(readMapLine),
+const mayfest = readMapLine(MAYFEST_LAWN),
+  treeless = TREELESS.map(readMapLine),
   isTreeless = (x, z) => treeless.some(points => insidePolygon(points, x, z));
 
 const untoned = new Set(
@@ -390,6 +392,8 @@ export function plantedPlaces(land, { isOpen, seed, clear, more = { trees: [], l
   for (const { x, z, kind, size, turn } of [...atFeet, ...lowPlaces(isOpen, seed, clear, inPits), ...more.low]) {
     const { plant, size: own, tones } = LOW[kind],
       shade = tones ? tones[Math.floor(random() * tones.length)] : Array(3).fill(0.88 + 0.24 * random());
+    // Mow after choosing the shades so the other beds keep their colours.
+    if (insidePolygon(mayfest, x, z)) continue;
     // a plant whose place always gives it its colour is grown once, any other twice
     if (!beds.has(plant)) beds.set(plant, { names: untoned.has(plant) ? [plant, plant] : [plant], rows: [] });
     beds.get(plant).rows.push(x, land.heightAt(x, z), z, own * size, turn, ...shade);

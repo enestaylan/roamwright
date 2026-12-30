@@ -7,7 +7,17 @@ import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
 import { plans } from '../examples/bilkent/buildings.js';
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
-import { BANKS, DRUM, GROUPS, MAIN_WALK, MAYFEST_ROW, SINGLES, SINGLES_IN_PITS, TREELESS } from '../examples/bilkent/data/planting.js';
+import {
+  BANKS,
+  DRUM,
+  GROUPS,
+  MAIN_WALK,
+  MAYFEST_LAWN,
+  MAYFEST_ROW,
+  SINGLES,
+  SINGLES_IN_PITS,
+  TREELESS,
+} from '../examples/bilkent/data/planting.js';
 import { ARTS_PARK, BEDS, PARKING } from '../examples/bilkent/data/map.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { SLOPE_BEDS } from '../examples/bilkent/lojmans/slope.js';
@@ -117,7 +127,10 @@ test('the three saplings share a raised bed with the junipers and the bench stan
     fringe = shrubs.filter(one => near(one) < r);
   assert.equal(stems.filter(one => near(one) < r).length, 3);
   assert.ok(fringe.length >= 12 && fringe.every(one => one.name === 'spreadingJuniper'));
-  const bench = BENCHES.find(one => near(one) < r + 1);
+  const bench = BENCHES.find(one => near(one) < r + 1.4);
+  assert.ok(Math.cos(bench.looks) < -0.9);
+  for (const end of [-0.95, 0.95])
+    assert.ok(near({ x: bench.x - end * Math.cos(bench.looks), z: bench.z + end * Math.sin(bench.looks) }) > r + 0.2);
   assert.ok(near(bench) > r + 0.5 && ROUNDED.some(one => near(one) === 0 && one.r >= r));
   const floor = land.heightAt(bench.x, bench.z);
   assert.equal(land.surfaceAt(bench.x, bench.z), 'setts');
@@ -128,6 +141,8 @@ test('the three saplings share a raised bed with the junipers and the bench stan
 });
 
 test('the Mayfest field stays open behind the shelter, with trees along its western edge', () => {
+  const lawn = readMapLine(MAYFEST_LAWN);
+  assert.ok(!shrubs.some(({ x, z }) => insidePolygon(lawn, x, z)));
   for (const field of TREELESS.map(readMapLine)) assert.ok(!stems.some(({ x, z }) => insidePolygon(field, x, z)));
   for (const [x, z] of readMapLine(MAYFEST_ROW)) assert.ok(stems.some(tree => Math.hypot(tree.x - x, tree.z - z) < 0.01));
   const near = standing.furnished.filter(({ x, z }) => Math.hypot(x - MESCIT.x, z - MESCIT.z) < 10);
