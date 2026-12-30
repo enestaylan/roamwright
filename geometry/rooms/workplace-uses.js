@@ -47,7 +47,7 @@ export const WORKPLACES = {
         ['monitor', -0.2, -0.3],
         ['keyboard', -0.2, 0.35],
         ['deskPhone', 0.72, -0.1],
-        ['papers', 0.42, 0.3],
+        ['papers', 0.34, 0.3],
       ],
     },
     { thing: 'swivelChair', along: [0.5, 0.06], askew: 1 },
