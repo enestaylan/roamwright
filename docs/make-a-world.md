@@ -353,11 +353,15 @@ await createWorld({
 **Hearing the people who are there.** With `createPlaceLife`, give `createWorld` the following sound option. The conversation follows the groups outside and the occupied floor inside. A house's multiplier uses its name in `houses`. The jets use the land's `strikes`. The rumble follows the nearest loud bus, with a hiss when its doors open, and a ball is heard when it bounces. Call `life.show` after `standWorldPremises` so it knows which plan surrounds the listener (`premises.home()`, including a fixed view). A place without a page can use `createLifeSounds` directly.
 
 ```js
-sound: given => createWorldSound({
-  ...given,
-  life: life.sounds({ strikes: land.strikes, levels: { archive: 0.04, dining: 1.5 } }),
-  surfaceAt: (x, z, inside) => inside ? 'stone' : 'earth',
-}),
+import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
+
+const heard = { strikes: [], levels: { archive: 0.04, dining: 1.5 } },
+  soundOf = life => given =>
+    createWorldSound({
+      ...given,
+      life: life.sounds(heard),
+      surfaceAt: (x, z, inside) => (inside ? 'stone' : 'earth'),
+    });
 ```
 
 **Seen from a roof or from the air**, such a town is all towers, roofs and streets to the horizon. `towerStyle` (`geometry/towns/tower-styles.js`) picks a house its way of building by its height and age out of eleven kinds, from brick lofts and stepped cakes of 1930 to glass needles, and `planSkyline` asks it for every house of its own; `masses` in a style say how such a tower steps back, notches its corners, wears a crown and stops for a storey of machines. `fingerPiers` (`geometry/towns/finger-piers.js`) runs piers into a river, and `createCityHorizon` (`rendering/towns/city-horizon.js`) draws the rest of the city, with its cars, parks and water. The shadows of the whole town come with `standCityQuarter`: `shade: { houses }` names more houses that throw one, `shade: null` leaves only the sharp shadow round the visitor. And `air: { light: { clears: 0.9, opposite: 0.6, window: 0.7 } }` lets walls and panes that look away from a low sun stand in the blue of the sky, as towers do; in a narrow street leave them out.
