@@ -53,7 +53,7 @@ export const LOWER_COVER = {
   damp: 0,
   stony: 0.28,
   worn: 0.34,
-  tones: { grass: 0x7d794d, straw: 0x8f835f, earth: 0x8a795f, stones: 0xb2a58e },
+  tones: { grass: 0x73754c, straw: 0x837f5d, earth: 0x80775d, stones: 0xb2a58e },
 };
 
 /** Rough grass along the outside of the turn. */
