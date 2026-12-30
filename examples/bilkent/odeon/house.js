@@ -19,6 +19,7 @@ const SIDES = [1, -1],
   SHEET = { surface: 'metal', colour: 0xb2b5b6, wear: 0.5 },
   DARK = { surface: 'metal', colour: 0x24272a, wear: 0.4 },
   WHITE = { surface: 'metal', colour: 0xd8dad6, wear: 0.3 },
+  VARNISHED = { surface: 'veneer', colour: 0xe8bb84, wear: 0.5, seed: 15 }, // the stage's floor, honey-coloured and trodden
   DECKING = 0.03, // the boards over the stage's stone, metres
   BASE = LEVELS.under; // how deep walls go
 
@@ -76,8 +77,8 @@ export function buildStage(mason) {
   const side = arc(radius, fore, end, 22),
     round = [...side, ...side.map(([x, z]) => [x, -z]).reverse()];
   block(round, [-0.3, LEVELS.stage - DECKING], { about: middle, stuff: { surface: 'render', colour: 0xcfc6b5, wear: 0.2 } });
-  block(round, [LEVELS.stage - DECKING, LEVELS.stage], { stuff: BLOND, worn: 0.01 });
-  block(arc(radius + 0.02, -fore, fore, 26), [-0.3, LEVELS.stage + 0.004], { about: middle, stuff: BLOND, worn: 0.02 });
+  block(round, [LEVELS.stage - DECKING, LEVELS.stage], { stuff: VARNISHED, worn: 0.004 });
+  block(arc(radius + 0.02, -fore, fore, 26), [-0.3, LEVELS.stage], { about: middle, stuff: VARNISHED, worn: 0.004 });
   // its front of upright boards, with a dark foot
   mason.use(RED_WOOD);
   const line = arc(radius + 0.05, -fore, fore, 40);

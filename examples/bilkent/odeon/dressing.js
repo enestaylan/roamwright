@@ -119,9 +119,6 @@ export const flags = () =>
     };
   });
 
-/** The lamps of the drive that comes in from the north, at the ends of its bays, on the campus's map. */
-export const DRIVE_LAMPS = [[303.4, -798.4], [308.6, -829.4]].map(([x, z]) => ({ ...{ kind: 'roadLamp', arms: 1, bend: 'straight', up: 9, arm: 1.6, colour: 0xa3a6a6, pick: 0.6 }, x, z, ax: 0, az: -1 })); // prettier-ignore
-
 /** Where its swallows fly, as `createBirdFlock` is told each frame: round `x, y, z` of the campus, `wide` and `deep`. */
 export const SWALLOWS = [
   { count: 9, x: AT.x + 39, y: AT.y + 9, z: AT.z + 24, wide: 22, deep: 5 },

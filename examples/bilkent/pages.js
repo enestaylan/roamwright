@@ -262,7 +262,7 @@ const PLACES = [
     text: [
       'The Odeon lies in the hillside north-east of the staff quarter. Its architects, Erkut Şahinbaş and Alpay Güleyen, first planned it as an open theatre. Then it was given its great steel arch, a stretched roof over some four thousand seats and a curtain of glass before the stage.',
       'Come up from the fountain, cross the forecourt and take the curved steps to the glass doors between the two towers. From the foyer a stair at either side leads to the floor before the stage, and from there the aisles climb to a gallery with pairs of columns.',
-      'The university holds its graduation here in June, and its orchestra plays here in summer. In the 3D campus you find the stage on a day of rehearsal, with chairs and music stands set out and a few students in the rows with a book or a sandwich.',
+      'Graduations are held here, and the university’s symphony orchestra plays here. In the 3D campus you find the stage on a day of rehearsal, with chairs and music stands set out and a few students in the rows with a book or a sandwich.',
     ],
   },
 ];

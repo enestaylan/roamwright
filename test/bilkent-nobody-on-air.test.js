@@ -40,10 +40,8 @@ import { spotsOnGround } from '../motion/towns/spots-on-ground.js';
 import { drawnSurfaces } from './drawn-surfaces.js';
 
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
-  DRAWN = [
-    { x0: -180, z0: -960, x1: 330, z1: 380 },
-    { x0: 1000, z0: -1640, x1: 1100, z1: -1530 },
-  ], // the campus, and round the coffee house by the traffic lights
+  // as far as anybody walks: the campus with the staff's quarter, and round the coffee house by the traffic lights
+  WALKED = [{ x0: -430, z0: -960, x1: 340, z1: 450 }, { x0: 1000, z0: -1640, x1: 1100, z1: -1530 }], // prettier-ignore
   SEATED = { sit: 0.17, ground: 0.27, cross: 0.27, lie: 0.27, prone: 0.27 }, // how far before their spot the hips are
   RESTING = new Set([...Object.keys(SEATED), 'lean']);
 
@@ -170,7 +168,7 @@ function drawOutside() {
     campus = layCountry(told),
     outside = drawnSurfaces();
   campus.tiles.forEach((tile, i) => {
-    if (DRAWN.some(({ x0, z0, x1, z1 }) => tile.x1 > x0 && tile.x0 < x1 && tile.z1 > z0 && tile.z0 < z1))
+    if (WALKED.some(({ x0, z0, x1, z1 }) => tile.x1 > x0 && tile.x0 < x1 && tile.z1 > z0 && tile.z0 < z1))
       outside.add(campus.buildTile(i), 'ground');
   });
   for (const plan of [
@@ -230,9 +228,9 @@ describe('out of doors', () => {
   test('some students are beside every entrance at any hour of the day, whatever is taught, and one group at least by night', () => {
     const groups = parts.filter(part => part.roundTrips),
       library = entrances.filter(({ house }) => house.file?.startsWith('library-')),
-      // (the Odeon's have people of their own, looked at above)
+      // (the Odeon's have people of their own, looked at above; at the sports hall the approaches are too narrow, and before the coffee house its guests sit)
       academic = plans
-        .filter(plan => !['Merkez Spor Salonu', 'Odeon', 'Starbucks'].includes(plan.name))
+        .filter(({ name }) => !['Merkez Spor Salonu', 'Odeon', 'Starbucks'].includes(name))
         .flatMap(plan => doorsOut(plan, { houses: plans })),
       at = (door, other) => Math.hypot(door.x - other.x, door.z - other.z) < 0.01,
       friends = (part, hour) => {

@@ -1,7 +1,7 @@
 // Takes the pictures a world's pages show out of the world itself: the one behind its title, where the title's data says `picture: { src, from }`
 // (and with `tall: { src, from }` the one an upright phone shows in its place), and,
 // where it has a `pages.js`, one for each place that tells of (`places/<slug>.webp`) and one for all of them (`places/index.webp`), from the named
-// views of those places. It stands the camera at a view (`eye` and `look`, metres over the ground there, `hour`, `fov`), waits until everybody and everything
+// views of those places: the one a row names as its `view`, else the one whose `place` it is. It stands the camera at a view (`eye` and `look`, metres over the ground there, `hour`, `fov`), waits until everybody and everything
 // there has come, and writes the picture small enough to be there with the page's first words. `without: ['keeper']` leaves out whoever stands
 // there by that name (`standPerson`), and their company with them.
 //   node scripts/world-pictures.mjs examples/<world> [title | title-tall | <slug>] [...]     # all of them, or those named
@@ -97,9 +97,12 @@ async function picturesOf(world) {
         load('place.js'),
         readWorldPlaces(path.join(root, world, 'world.js')),
       ]),
-      viewOf = slug => views.find(({ place }) => place && places.some(each => each.slug === slug && each.name === place));
-    for (const name of ['index', ...PAGES.places.map(({ slug }) => slug)]) {
-      const from = name === 'index' ? views.find(view => view.name === PAGES.index.picture) : viewOf(name);
+      viewOf = ({ slug, view }) =>
+        views.find(({ name }) => name === view) ??
+        views.find(({ place }) => place && places.some(each => each.slug === slug && each.name === place));
+    for (const page of [{ slug: 'index', view: PAGES.index.picture }, ...PAGES.places]) {
+      const name = page.slug,
+        from = viewOf(page);
       if (!from) throw new Error(`${world}/place.js has no view of ${name}, which ${world}/pages.js tells of`);
       wanted.push({ name, file: `places/${name}.webp`, from, size: PLACE_PICTURE, most: MOST.place });
     }

@@ -92,3 +92,4 @@ export { LAID_MESH, SHEET_FIELD_READS, createSheetGround } from './sheet-ground.
 export { createGroundMarks } from './ground-marks.js';
 export { createPosedEarth } from './posed-earth.js';
 export { createBeddedMesh } from './bedded-mesh.js';
+export { horizonHills, paintedLand } from './painted-land.js';
