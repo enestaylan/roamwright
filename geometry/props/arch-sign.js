@@ -200,29 +200,29 @@ export const piercedBadge = definePart(
           return { outer: [r * x, r * y], inner: [hole * x, hole * y], inward: [-x, -y, 0] };
         };
       for (let i = 0; i < pieces; i++) {
-        const a = edge(i),
-          b = edge(i + 1);
+        const start = edge(i),
+          finish = edge(i + 1);
         for (const z of [0, thick]) {
-          const face = [a.outer, b.outer, b.inner, a.inner].map(p => [...p, z]);
+          const face = [start.outer, finish.outer, finish.inner, start.inner].map(p => [...p, z]);
           sheet(z ? face : face.reverse(), [0, 0, z ? 1 : -1]);
         }
         sheet(
           [
-            [...a.outer, 0],
-            [...b.outer, 0],
-            [...b.outer, thick],
-            [...a.outer, thick],
+            [...start.outer, 0],
+            [...finish.outer, 0],
+            [...finish.outer, thick],
+            [...start.outer, thick],
           ],
           normal,
         );
         sheet(
           [
-            [...b.inner, 0],
-            [...a.inner, 0],
-            [...a.inner, thick],
-            [...b.inner, thick],
+            [...finish.inner, 0],
+            [...start.inner, 0],
+            [...start.inner, thick],
+            [...finish.inner, thick],
           ],
-          [b.inward, a.inward, a.inward, b.inward],
+          [finish.inward, start.inward, start.inward, finish.inward],
         );
       }
     }
