@@ -111,6 +111,7 @@ function arrowsAlong({ line, isOneWay }, { points, every, ...look }) {
  * @param {string | number} [o.lot] A key carried on each bay, for per-lot parking shares in `carsInBays`.
  * @param {number[][]} o.points The lot's outline, metres.
  * @param {{ line: number[][], width: number, isOneWay?: boolean }[]} [o.aisles] What is driven in, over the lot and past it; its own unless given. An arrow in one that is driven both ways points either way by turns.
+ * @param {boolean} [o.parallel=false] Park along both sides of the aisles, as in a narrow roadside lot; `bay` then as with a `kerb`.
  * @param {number[][]} [o.kerb] Instead of aisles, the outside edge of a strip of parallel parking, in driving order. Each straight takes whole
  *   bays along it. Here `bay` measures along the kerb and then across it (default 5.6 by 2.4 metres). Cars face along the kerb even when backed in.
  * @param {(x: number, z: number) => boolean} [o.isFree] Whether a bay may lie there: not on a road, under a house or in a bed.
@@ -119,9 +120,21 @@ function arrowsAlong({ line, isOneWay }, { points, every, ...look }) {
  * @returns {{ bays: { x: number, z: number, yaw: number, way: number[], directed?: boolean, lot?: string | number, isKept?: true }[], fits: string, marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
  *   of a car that did, its nose along +z at 0; a directed bay fixes which end is the front; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: whether there is room for each bay that was tried, a 0 or a 1.
  */
-export function carPark({ points, aisles, kerb, lot, isFree = () => true, rise, under, isKept = () => false, fits: told = null, ...more }) {
+export function carPark({
+  points,
+  aisles,
+  kerb,
+  parallel = Boolean(kerb),
+  lot,
+  isFree = () => true,
+  rise,
+  under,
+  isKept = () => false,
+  fits: told = null,
+  ...more
+}) {
   const { bay: asked, aisle, paint, colour, wear, arrows, arrowColour } = { ...CAR_PARK, ...more },
-    strip = kerb ? (more.bay ?? [ALONG, 2.4]) : aisles?.length ? null : stripOf(points, asked[1]),
+    strip = parallel ? (more.bay ?? [ALONG, 2.4]) : aisles?.length ? null : stripOf(points, asked[1]),
     bay = strip ?? asked, // in a strip beside a road the cars stand one behind another
     [wide, deep] = bay,
     ways = kerb ? [{ line: kerb, width: 0 }] : aisles?.length ? aisles : ownAisles(points, bay, aisle),
