@@ -34,6 +34,7 @@ const COURT = {
   tables: TABLES,
   table: { stay: { at: WARM, minutes: [5, 35], hours: GUESTS } },
   benches: BENCHES,
+  boxes: PLANTERS,
   bench: { back: 0, offsets: [-0.55, 0.45], stay: { at: { chat: 5, phone: 4, drink: 2, read: 1 }, minutes: [2, 9], hours: OUT } },
 };
 
@@ -45,11 +46,8 @@ const COURT = {
  * @returns {object} Its options.
  */
 export function guestsInCourt(groundAt, { onMap, FLOOR, turn } = groundOf) {
-  const { blocks, ...guests } = terraceGuests({ ...COURT, onMap, turn, y: FLOOR - 0.03 }),
-    planters = PLANTERS.map(([x, z]) => onMap(x, z)).map(([x, z]) => ({ x, z, r: 0.85 }));
   return {
-    ...guests,
-    blocks: [...blocks, ...planters],
+    ...terraceGuests({ ...COURT, onMap, turn, y: FLOOR - 0.03 }),
     heightAt: groundAt,
     manners: { ...PLACE_PEOPLE, together: [0.4, 0.4, 0.2] },
     day: { out: OUT, stay: 0.55 },
