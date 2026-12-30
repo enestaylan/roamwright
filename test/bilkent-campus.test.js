@@ -8,7 +8,7 @@ import { closedBody } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, laidPlans, ON_THEIR_PAGE, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { COMPANY } from '../examples/bilkent/graduate-company.js';
-import { campusGround } from '../examples/bilkent/ground.js';
+import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { leadsOn } from '../geometry/premises/doors-out.js';
 import { LEVELS } from '../examples/bilkent/levels.js';
 import { addressedPlaces } from '../rendering/world/world-places.js';
@@ -23,7 +23,8 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { FOOTING } from '../geometry/premises/plan-rooms.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
-const campus = layCountry(campusGround(laidPlans)),
+const ground = campusGround(laidPlans),
+  campus = layCountry(ground),
   // It stands by files of its own (examples/bilkent/odeon/) in place of a body, and its doors open on the stone those lay.
   OF_ITSELF = 'odeon';
 
@@ -68,6 +69,10 @@ test('the walk past the planters of Çatı stays on paving round the corner of 8
     [-182, 617],
     [-180, 611],
     [-180, 604],
+    [-179, 599],
+    [-181, 628.3],
+    [-180, 628.25],
+    [-179, 629.7],
   ]) {
     // The narrow footway along the east wall and the road below its kerb both have asphalt.
     const { surface, group } = campus.areaAt(x, z) ?? {};
@@ -75,6 +80,23 @@ test('the walk past the planters of Çatı stays on paving round the corner of 8
       ['flags', 'setts', 'granite', 'concrete'].includes(surface) || (surface === 'asphalt' && group === 'paving'),
       `${surface} (${group}) at ${x},${z}`,
     );
+  }
+  for (const [x, z, across] of [
+    [-205, 620, 1],
+    [-175.6, 629.9, 0],
+  ]) {
+    const zebra = crossings().find(row => Math.hypot(row.x - x, row.z - z) < 0.45);
+    assert.ok(zebra && Math.abs(zebra.over[across]) > 0.95, `a crossing at ${x},${z}`);
+  }
+});
+
+test('the grass below the courts dries to the colour of the adjoining field', () => {
+  const { z1 } = ground.rect;
+  for (const x of [-530, -480, -425, -355, -300]) {
+    const outside = campus.areaAt(x, z1 + 1) ?? ground.round.base;
+    assert.ok(campus.areaAt(x, z1 - 1)?.covered, `no cover at ${x}`);
+    const [r, g, b] = ground.cover.colorAt(x, z1 - 1, []);
+    assert.equal((r << 16) | (g << 8) | b, outside.colour, `a colour seam at ${x}`);
   }
 });
 

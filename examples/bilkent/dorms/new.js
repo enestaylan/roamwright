@@ -76,6 +76,11 @@ export const CAFE_CORNER = [
   [-205, 608], [-183, 608], [-182, 598], [-177, 598], [-178, 616], [-181, 620], [-206, 618],
 ]; // prettier-ignore
 
+/** The paved turn opposite Çatı joins the crossing of the car park entrance. */
+export const SOUTH_CORNER = [
+  [-185, 624], [-176, 624], [-176, 631], [-180, 630], [-182, 629.5], [-185, 628.5],
+]; // prettier-ignore
+
 const sails = [2.4, 7.3, 12.2, 17.1],
   tubs = Array.from({ length: 11 }, (_, i) => 3.6 + i * 1.52),
   seats = terrace(TABLES['81. Yurt'], { color: 0xc9964e, cloth: [0xf0ede4] });

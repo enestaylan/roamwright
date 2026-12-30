@@ -15,17 +15,18 @@ import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { insetPolygon, insidePolygon } from 'roamwright/math/plane/polygon.js';
+import { nearestOnWays } from 'roamwright/geometry/towns/way-places.js';
 import { playYardLand } from 'roamwright/geometry/towns/play-yard.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { COUNTRY } from './around/hold.js';
 import { avenueAreas } from './center/avenue.js';
 import { junctionAreas } from './center/junctions.js';
-import { DRY, LAND, countryAreas, isBeyond } from './country.js';
+import { DRY, LAND, SOUTH_FIELD, countryAreas, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT } from './data/dry-ground.js';
 import { BEDS, COMMITTEE_PARK, LAWNS, MARKET_PARK, PARKING, POINTS, SPORTS_HALL_PARK, WALLS, WOODS } from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { VERGES } from './data/planting.js';
-import { CAFE_CORNER } from './dorms/new.js';
+import { CAFE_CORNER, SOUTH_CORNER } from './dorms/new.js';
 import { LEVEL_HERE, groundsHere } from './dorms/sports-ground.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
@@ -36,7 +37,7 @@ import { slopeGround } from './lojmans/slope.js';
 import { FAR_ROADS, ROUND_ROADS, courts, lakes, roadSheet } from './outskirts.js';
 import { AT, FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
 import { onRoads } from './roads.js';
-import { ASPHALT, HEXAGONS, KERB, PAINT, classOf, kerbSides, roadAt } from './road-looks.js';
+import { ASPHALT, HEXAGONS, KERB, PAINT, classOf, kerbSides } from './road-looks.js';
 import { HOUSE_STEPS, besideRoad, staffAreas, staffGrades } from './staff-quarter.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { shelterPads } from './stops.js';
@@ -61,6 +62,7 @@ const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0
   ODEON_LAND = { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 }, // laid as finely as a road is
   LANDING = { surface: 'granite', colour: 0x9a958c, wear: 0.5, group: 'paving' },
   STONES = {
+    flags: SLABS,
     sett: { surface: 'setts', colour: 0xb0afaa, seed: 4 },
     concrete: { surface: 'concrete', colour: 0xa29e96 },
     asphalt: { surface: 'asphalt', colour: 0xa5a29a },
@@ -73,7 +75,8 @@ let crossed = null;
 /** @returns {object[]} Every crossing the map has: as `roadAt` gives a place on a road, `half` from its middle to where the last bar ends. */
 export const crossings = () =>
   (crossed ??= readMapLine(POINTS.crossings)
-    .map(([x, z]) => roadAt(x, z, 2))
+    // A marked crossing can lead over a car park entrance too.
+    .map(point => nearestOnWays(ROUND_ROADS, point, 2))
     .filter(Boolean)
     .map(here => ({ ...here, half: here.half - 0.3 })));
 // White bars over it.
@@ -132,6 +135,7 @@ const grassOfCampus = () =>
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
     areas: [
       ...DRY.map(line => ({ points: readMapLine(line), soft: 18, dry: 0.95, damp: 0, worn: 0.42 })),
+      { points: SOUTH_FIELD.straw, soft: 18, dry: 0.95, damp: 0, worn: 0.18, tones: { straw: STEPPE.colour } },
       ...WOODS.map(line => ({ points: readMapLine(line), soft: 2.5, dry: 0.62, damp: 0.05, worn: 0.3 })),
       // The verge is worn to earth under the ash trees behind the uphill stop.
       { x: 5, z: -224, radius: 8, soft: 4, dry: 0.94, damp: 0.02, worn: 0.8 },
@@ -281,6 +285,7 @@ export function campusGround(plans) {
     grades,
     areas: [
       ...each([DRY[0], LAWNS[SLOPE]], { ...STEPPE, colour: 0x8b8878 }), // a little cooler than out there, for its cover (`grassOfCampus`) warms it; up to the road, whose verge is mown: elsewhere the green goes over into it by the cover alone
+      { ...STEPPE, points: SOUTH_FIELD.verge, covered: true },
       ...each(WOODS, { surface: 'grass', colour: 0x606646, wear: 0.55, seed: 4 }), // near to the lawns' own colour: where a wood ends the grass changes by its cover, softly
       ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
       ...DRY_GROUND.map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
@@ -292,6 +297,7 @@ export function campusGround(plans) {
       ...sports,
       ...tennis.areas,
       { ...SLABS, colour: 0xb9b4aa, points: CAFE_CORNER },
+      { ...SLABS, points: SOUTH_CORNER },
       ...beside.walks,
       ...ways,
       ...staffAreas(),

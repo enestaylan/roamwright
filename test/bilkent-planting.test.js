@@ -124,6 +124,8 @@ test('no tree stands on the setts before the Odeon, nor in the first 25 metres b
 
 test('trees stand all over the campus, and none on a pitch', () => {
   const many = (x0, z0, x1, z1) => stems.filter(({ x, z }) => x > x0 && x < x1 && z > z0 && z < z1).length;
+  const { eye } = views.find(({ name }) => name === 'dormitories');
+  for (const { x, z } of stems) assert.ok(Math.hypot(x - eye[0], z - eye[2]) > 5, `a tree over the crossing by Çatı at ${x}, ${z}`);
   assert.ok(isPlayedOn(-490, 530), 'the field is played on');
   assert.ok(many(-330, -450, 330, 390) > 800, `the campus has ${many(-330, -450, 330, 390)} trees`);
   assert.ok(many(-330, 396, 80, 700) > 300, `the dormitories have ${many(-330, 396, 80, 700)}`);

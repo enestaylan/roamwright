@@ -33,9 +33,15 @@ const INNER = 416, // from where on the country's patches lie
 // the photographs from the car park and from the air show.
 export const DRY = [
   '385,40 412,-20 330,-150 300,-260 380,-460 460,-460 460,790 90,790 105,690 200,560 265,380 256,200 250,166 300,142 338,112 360,82',
-  '-460,690 130,690 130,790 -460,790',
-  '-460,-460 -375,-460 -380,790 -460,790',
+  '-460,-460 -375,-460 -380,418 -460,450',
 ];
+
+// Below the courts the last of the watered grass runs diagonally up to the car park. The same field wraps round the west bank of the track.
+// Give the colour room to change on both sides of that line.
+export const SOUTH_FIELD = {
+  verge: readMapLine('-650,345 -544,362 -524,620 -501,675 -389,686 -252,625 -142,656 130,657 130,790 -650,790'),
+  straw: readMapLine('-650,388 -572,408 -563,639 -539,707 -409,719 -340,699 -248,658 -136,687 130,690 130,790 -650,790'),
+};
 
 // Slopes set with young pines, some of them on the campus's own land: the hill behind the Mayfest lawn, and the valley east of the boulevard, as far as one comes, from the traffic lights to the
 // gate of the east campus.
