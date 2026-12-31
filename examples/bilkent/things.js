@@ -27,7 +27,7 @@ import { BOWL, BOWL_WALL, PANELS, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
 import { centerGrounds } from './center/grounds.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
-import { buildGates, gateRoses } from './gates.js';
+import { buildGates } from './gates.js';
 import { buildStops } from './stops.js';
 import { BIN_SCALE } from './bins.js';
 
@@ -269,7 +269,6 @@ export const flowersAt = groundAt => [
     head: 0.046,
     blossoms: [0xb83a46, 0xe09589],
   })),
-  ...gateRoses(groundAt),
   ...COURT_FLOWERS.map(bed => ({ ...bed, groundAt })),
 ];
 

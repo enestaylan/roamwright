@@ -38,7 +38,7 @@ const SHIELD = [
  * @typedef {object} GuardPlatform What it stands on, higher than its drive.
  * @property {number} high Metres. @property {number[]} [out=[0.3, 0.3, 0.3, 0.3]] How far it stands out before the front, the right, the back and the left. @property {number} [colour=0xa9a59b] sRGB.
  * @property {{ side: 'front' | 'right' | 'back' | 'left', at: number, wide: number, count?: number, tread?: number } | null} [steps] A flight down from its edge: `at` its middle along that side, metres from the side's middle to the right of who looks at it.
- * @property {{ high?: number, colour?: number, gap?: number } | null} [rail] A railing of upright bars along its edge, wherever one could step off it: not at the steps, nor where the wall stands close behind.
+ * @property {{ high?: number, colour?: number, gap?: number, thick?: number } | null} [rail] A railing of upright bars, `gap` from one to the next and `thick` half of one, along its edge, wherever one could step off it: not at the steps, nor where the wall stands close behind.
  */
 
 // A side of the house as whoever stands before it sees it: `lay` sets a block from `u` left to right, `v` up and `out` of the wall.
@@ -121,9 +121,9 @@ const CLOSE = 0.5; // metres before a wall that nobody can stand on
 function layRailing(
   faces,
   { half, front, high: floor, out: [before, right, behind, left], steps },
-  { high = 1, colour = 0xe9e8e4, gap = 0.13 },
+  { high = 1, colour = 0xe9e8e4, gap = 0.13, thick = 0.009 },
 ) {
-  faces.use(SURFACE.metal, C(colour), 0.2);
+  faces.use(SURFACE.paint, C(colour), 0.2, GLOSS);
   const walls = wallsOf(faces, half, front, floor),
     // a side, how far the floor goes before it, and to its left and right past the house's corners
     edges = [['front', before, left, right], ['right', right, before, behind], ['back', behind, right, left], ['left', left, behind, before]]; // prettier-ignore
@@ -140,7 +140,7 @@ function layRailing(
       if (a - from > CLOSE) {
         const bar = (u, thick, top) => lay([u - thick, u + thick], [0, top], [line - thick, line + thick]),
           count = Math.round((a - from) / gap);
-        for (let i = 1; i < count; i++) bar(from + ((a - from) * i) / count, 0.009, high - 0.02);
+        for (let i = 1; i < count; i++) bar(from + ((a - from) * i) / count, thick, high - 0.02);
         for (const u of [from + 0.025, a - 0.025]) bar(u, 0.025, high + 0.03);
         for (const up of [0.1, high - 0.04]) lay([from, a], [up, up + 0.04], [line - 0.018, line + 0.018]);
       }

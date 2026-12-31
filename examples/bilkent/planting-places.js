@@ -10,6 +10,7 @@ import { lineDistance, nearestPathPoint, pathBox } from 'roamwright/geometry/gro
 import { PointBuckets, insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 import { PARK_TREES, treeForms } from 'roamwright/geometry/plants/park-tree-kinds.js';
 import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
+import { standWoods } from 'roamwright/geometry/plants/wood-stands.js';
 import { createNoise } from 'roamwright/math/numbers/noise.js';
 import { createHash, mulberry32 } from 'roamwright/math/numbers/random.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
@@ -29,7 +30,7 @@ import { MEDIAN_TREES, medianWay } from './center/median.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { CLEARING } from './around/lower-bank.js';
 import { isBeyond, treesAround } from './country.js';
-import { GATE_SHRUBS } from './data/gates.js';
+import { GATE_SHRUBS, GATE_WOODS } from './data/gates.js';
 import { DRY_GROUND, DRY_SHRUBS, DRY_TREES, WORKS_ENTRIES, WORKS_FRONT } from './data/dry-ground.js';
 import { TERRACE_PLANTS } from './data/food-terrace.js';
 import { HOUSES } from './data/houses.js';
@@ -244,6 +245,7 @@ function firstPlaces(isOpen, seed, clear) {
   for (const [name, [line, size]] of [...Object.entries(DRY_TREES), ...Object.entries(BY_LAW)])
     for (const [x, z] of readMapLine(line)) stand(name, x, z, size);
   for (const [x, z] of readMapLine(MAYFEST_ROW)) stand('blueSpruce', x, z, 0.54 + 0.19 * pick());
+  for (const { kind, x, z, size } of standWoods(GATE_WOODS, { isOpen, seed: 41 })) stand(kind, x, z, size);
   return first;
 }
 
@@ -271,7 +273,7 @@ function bankPlaces(isFree, seed, inPits, isOpen) {
         if (random() > chance || !insidePolygon(bed.points, x, z) || lineDistance(bed.rim, x, z) > deep || !isFree(x, z, kind)) continue;
         if (!buckets.some(x, z, one.r, other => Math.hypot(other.x - x, other.z - z) < one.r)) set.push(one);
       }
-  const onLawns = [...GROUPS, ...DRY_SHRUBS, GATE_SHRUBS]
+  const onLawns = [...GROUPS, ...DRY_SHRUBS, ...GATE_SHRUBS]
     .filter(({ half }) => !half)
     .flatMap(bush => readMapLine(bush.at).map(([x, z]) => ({ x, z, bush })));
   // (those set one by one on a lawn are told of: they stand on a verge kept mown too)

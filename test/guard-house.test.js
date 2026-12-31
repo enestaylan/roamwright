@@ -66,9 +66,9 @@ test('the railing of a platform goes along every edge one could step off, but fo
     platform = { high: 0.8, out: [1.3, 0, 0.2, 2], steps: { side: 'front', at: 1, wide: 2 } },
     house = built({ ...form, platform: { ...platform, rail } }),
     plain = built({ ...form, platform }),
-    over = house.corners.slice(0, house.corners.length).filter(([, y]) => y > 1.75 && y < 1.86),
+    over = house.corners.filter(([, y]) => y > 1.75 && y < 1.86),
     has = (x, z) => over.some(p => Math.hypot(p[0] - x, p[2] - z) < 0.2);
   assert.ok(house.count > plain.count + 100);
-  assert.ok(has(-3, 3.22) && has(-4.42, 0) && has(2.42, 3.22), 'before the front, on the left and beyond the steps');
-  assert.ok(!has(1, 3.22) && !has(-3, -2.1) && !has(2.5, -1), 'none at the steps, behind, or on the right');
+  assert.ok(has(-3, 3.22) && has(-4.42, 0) && has(-3.5, -2.12) && has(2.42, 3.22), 'before the front, on the left and beyond the steps');
+  assert.ok(!has(1, 3.22) && !has(0, -2.12) && !has(2.5, -1), 'none at the steps, close behind the house, or on its right');
 });
