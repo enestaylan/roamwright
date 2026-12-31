@@ -112,6 +112,7 @@ export function createWalkInKit({
     update(dt, sky) {
       updateRoomLight(light, dt, sky);
       lampLight.setRGB(...LAMP_TINT).multiplyScalar(indoors.uniforms.uLampGlow.value);
+      dry.uSkyDark.value = 1 - sky.day;
       const lit = lampsOpen(sky.day);
       flameOpen.color.setScalar(OUT * sky.day + (BURNS - OUT * sky.day) * lit);
       tinted.opacity = COATED.night + (COATED.day - COATED.night) * sky.day;

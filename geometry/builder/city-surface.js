@@ -64,7 +64,7 @@ export const SURFACE = Object.freeze({
   grass: 16,
   gravel: 17,
   lamp: 18, // dark by day, alight in its own colour by night; its wear is how much it is dimmed
-  signal: 19, // alight by day and by night; within a house its wear is how much the night takes from it: glass with the sky behind it (`SKY_GLASS`)
+  signal: 19, // alight by day and by night; in a room its wear is how much the night takes from it: glass with the sky behind it (`SKY_GLASS`)
   quay: 20, // a wall in water: its metres up are counted from the water's level
   cloth: 21,
   tile: 22, // glazed and square: a pool's, a kitchen's, a washroom's; its seed is the side of one in centimetres, ten where it is under two

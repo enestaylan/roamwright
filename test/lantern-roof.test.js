@@ -1,6 +1,9 @@
 /** Halls of worship and of reading of today: a lantern with its dome over a room, a slim tower beside it, an eave on ribs, slanting piers. */
+import * as THREE from 'three';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createWalkInKit } from '../rendering/premises/walk-in-kit.js';
+import { cityUniforms } from '../rendering/towns/city-material.js';
 import { CityFaces, SURFACE, SKY_GLASS } from '../geometry/builder/city-surface.js';
 import { C } from '../geometry/builder/primitives.js';
 import { layAround } from '../geometry/premises/around-house.js';
@@ -443,4 +446,21 @@ test('a backed window keeps its outer pane across both storeys and leaves the ro
   const light = building => buildCell(building, building.cells[0]).windows.filter(window => window.z > 5);
   assert.equal(light(lined).length, 0);
   assert.equal(light(open).length, 2);
+});
+
+test('the glass in a roof darkens with the sky over it, though no street lamp burns in a room', () => {
+  const kit = createWalkInKit({ mirrored: new THREE.Texture() }),
+    { vertexShader, fragmentShader } = THREE.ShaderLib.physical,
+    shader = { uniforms: {}, vertexShader, fragmentShader },
+    tint = new THREE.Color(1, 1, 1),
+    sky = { dusk: 0, wet: 0, dust: 0, nightSky: 1, window: tint, sunDir: new THREE.Vector3(0, 1, 0), sunColor: tint, time: 0 };
+  kit.inside.city.onBeforeCompile(shader);
+  const darkAt = day => {
+    kit.update(0.1, { ...sky, day });
+    return [shader.uniforms.uSkyDark.value, shader.uniforms.uNight.value];
+  };
+  assert.deepEqual([1, 0.25, 0].map(darkAt), [[0, 0], [0.75, 0], [1, 0]]); // prettier-ignore
+  assert.match(shader.fragmentShader, /1\.0 - wear \* uSkyDark/);
+  assert.equal(cityUniforms().uSkyDark.value, 0, 'out of doors the sky does not dim what shines of itself');
+  kit.dispose();
 });
