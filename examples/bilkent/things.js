@@ -117,7 +117,7 @@ const AT_BENCH = { before: 1.1, half: 0.9 }; // metres: the feet at most, and it
 const HEALTH_PORCH = [{ x: -5.63, z: 82.45, looks: -0.05 }, { x: -5.85, z: 86.45, looks: Math.PI - 0.05 }]; // prettier-ignore
 
 // Before MA two benches stand against the wall in green, in line with the front (south-middle/49, inside/101).
-const BUSINESS_FORECOURT = [{ x: 95.76, z: 200.7, looks: Math.PI / 2 - 0.05 }, { x: 95.68, z: 202.4, looks: Math.PI / 2 - 0.05 }]; // prettier-ignore
+const BUSINESS_FORECOURT = [{ x: 96.15, z: 200.55, looks: Math.PI / 2 - 0.05 }, { x: 96.07, z: 202.5, looks: Math.PI / 2 - 0.05 }]; // prettier-ignore
 
 const SQUARE_BENCHES = readMapLine(POINTS.benches)
   .map(([x, z]) => {

@@ -273,7 +273,6 @@ export default {
               {
                 thing: 'highTable',
                 places: [
-                  [13.4, 1.35, 0],
                   [16.6, 1.5, 0.4],
                   [19.8, 1.3, 0],
                 ],
@@ -281,8 +280,6 @@ export default {
               {
                 thing: 'highStool',
                 places: [
-                  [12.6, 1.5, 1],
-                  [14.2, 1.2, -1.2],
                   [15.8, 1.7, 0.6],
                   [17.3, 1.8, -2],
                   [20.6, 1.4, -1],
@@ -290,14 +287,11 @@ export default {
               },
               {
                 thing: 'paperCup',
-                places: [
-                  [13.5, 1.25, 0],
-                  [16.5, 1.65, 0],
-                ],
+                places: [[16.5, 1.65, 0]],
                 y: 1.05,
               },
               { thing: 'laptop', places: [[19.8, 1.3, 0]], y: 1.08 },
-              { thing: 'standingNotices', places: [[31.65, 1.3, -0.56]] },
+              { thing: 'standingNotices', board: { roofed: false, of: 'iron', frame: 0x8e9499 }, places: [[29.2, 4.9, Math.PI]] },
               { thing: 'drinksCabinet', places: [[31.25, 5.1, Math.PI]] },
               {
                 thing: 'pottedPlant',
