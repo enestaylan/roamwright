@@ -43,6 +43,7 @@ import { buildStairRail } from './stair-rail-faces.js';
 import { railsOfStairs } from './stair-rails.js';
 import { wallRound } from './wall-round.js';
 import { trimWall, trimsAlong } from './wall-trim.js';
+import { atOnce } from '../../runtime/frames/in-steps.js';
 
 const FIELD = 1.3, // metres: the longest side of a face that carries light
   REACH = 5, // metres over its floor up to which a wall says how high it is: `INDOOR_REACH` of the material
@@ -218,7 +219,14 @@ function edgeBetween(piece, next) {
  *   frame: the faces of all that does not move, those of glass between rooms, and what its light is worked out from (`bakeInteriorLight`). `floors` has the floor of each of
  *   its rooms within the walls, by the room's number.
  */
-export function buildCell(building, cell, { bars = 0x33363a } = {}) {
+export const buildCell = (building, cell, look) => atOnce(cellInSteps(building, cell, look));
+
+/**
+ * The same a stretch of wall at a time, for a room that is made while somebody looks about (`overFrames`, runtime/frames/in-steps.js).
+ * @param {Parameters<typeof buildCell>[0]} building @param {object} cell @param {Parameters<typeof buildCell>[2]} [look]
+ * @returns {Generator<void, ReturnType<typeof buildCell>>}
+ */
+export function* cellInSteps(building, cell, { bars = 0x33363a } = {}) {
   const faces = new CityFaces(),
     panes = new CityFaces({ panes: true }),
     [windows, lamps, occluders] = [[], [], []],
@@ -240,6 +248,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       for (const { stuff, parts } of laidFloor(floorOf(room, within), room.floor)) {
         use(faces, stuff);
         for (const piece of gridded(parts)) level(faces, piece, room.y, 1, stuff.turn);
+        yield;
       }
     }
     const covered = ceilingParts(building, room, within);
@@ -255,6 +264,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     if (room.lid || boards) buildCeiling(room, covered, { boards, lid });
     else for (const piece of gridded(covered)) level(faces, piece, lid, -1);
     if (beams) layBeams(faces, beams, heightAt);
+    yield;
     const walled = [faces, panes].map(built => built.faces);
     if (room.isOpenAbove) {
       const [xs, zs] = [0, 1].map(axis => outer.map(point => point[axis])),
@@ -285,7 +295,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       });
     for (const line of lines) {
       const edges = line.map((piece, i) => edgeBetween(piece, line[(i + 1) % line.length]));
-      line.forEach((piece, i) => {
+      for (const [i, piece] of line.entries()) {
         const next = line[(i + 1) % line.length],
           beside = [line.at(i - 1), next].map(each => ['wall', 'outer'].includes(piece.wall.kind) && each.wall.kind === 'glass');
         buildInnerWall(piece, { room, foot, top, beside, soft: [edges[i], edges.at(i - 1)] });
@@ -298,7 +308,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
           use(faces, room.wall);
           faces.panel(0, foot, length, top);
         }
-      });
+        yield;
+      }
     }
     for (const { x, z, wide, round, told } of columnsOf(room)) {
       faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);

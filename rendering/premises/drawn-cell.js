@@ -10,10 +10,11 @@ import { letGo } from '../../math/numbers/array-room.js';
 import { geometryOf, holdAlone, releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { fittingSteps, isFitted } from '../../geometry/premises/room-fittings.js';
 import { furnitureMeshes, goodsOf } from '../../geometry/premises/room-furniture.js';
-import { buildCell } from '../../geometry/premises/room-faces.js';
+import { cellInSteps } from '../../geometry/premises/room-faces.js';
 import { walkedLines } from '../../geometry/premises/walked-lines.js';
 import { prepareInteriorBake } from '../../math/light/interior-bake.js';
 import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { bakeInteriorLightAsync } from '../light/interior-bake.js';
 import { footShades, wornWays } from '../shadows/foot-shades.js';
 import { cityMesh } from '../towns/city-mesh.js';
@@ -35,6 +36,24 @@ function openTo(geometry) {
   return new THREE.BufferAttribute(open, 4);
 }
 
+/**
+ * What stands of a room at once, made a piece at a time: its walls, floor and ceiling, and where most feet have gone, by how worn the floor is.
+ * @param {object} building @param {object} cell As {@link drawCell} takes them.
+ * @returns {Generator<void, object>} What `drawCell` takes as `shell`.
+ */
+export function* shellInSteps(building, cell) {
+  if (cell.isSky) return { ...courtOf(cell), worn: [] };
+  const made = yield* cellInSteps(building, cell),
+    worn = [];
+  for (const room of cell.rooms) {
+    const dark = Math.min(WORN.most, (room.floor?.wear ?? 0) * WORN.each);
+    if (dark <= WORN.least) continue;
+    yield;
+    worn.push(wornWays(walkedLines(building, room, made.floors.get(room.id) ?? []), { floor: room.y, dark }));
+  }
+  return { ...made, worn: worn.filter(Boolean) };
+}
+
 const doorsOf = ({ doors, rooms }, { id }) => doors.filter(({ a, b }) => [a, b].some(room => room !== null && rooms[room].cell === id));
 
 // A court has no walls of its own: they are the building's outside.
@@ -54,6 +73,7 @@ const courtOf = ({ rooms }) => ({
  * @param {object} o
  * @param {ReturnType<import('../../geometry/premises/building-plan.js').readBuilding>} o.building
  * @param {object} o.cell One of its `cells`.
+ * @param {object} [o.shell] Its walls, where they were made over the frames before (`shellInSteps`).
  * @param {Record<string, THREE.Material>} o.materials `inside` of `createWalkInKit`.
  * @param {ReturnType<import('../props/goods-stock.js').createGoodsStock>} [o.stock] Who paints the goods on its shelves, and @param {THREE.Matrix4} [o.frame] what leads from the building's frame to the world.
  * @param {boolean} [o.whole=false] Keep the full detail of the leaves in this room at every distance.
@@ -72,6 +92,7 @@ const courtOf = ({ rooms }) => ({
 export function drawCell({
   building,
   cell,
+  shell = atOnce(shellInSteps(building, cell)),
   materials,
   whole = false,
   stock = null,
@@ -87,7 +108,7 @@ export function drawCell({
   toCard = null,
 }) {
   const group = new THREE.Group(),
-    { faces, panes, windows, lamps, occluders, bounds, floors } = cell.isSky ? courtOf(cell) : buildCell(building, cell),
+    { faces, panes, windows, lamps, occluders, bounds, floors, worn } = shell,
     light = { bounds, windows, lamps: [...lamps], occluders: [...occluders], ...CORNERS },
     lit = [],
     goods = [], // the rows of its shelves, a set to each frame they were told in
@@ -102,18 +123,13 @@ export function drawCell({
     return mesh;
   };
   if (!cell.isSky) {
-    const shell = add(cityMesh(faces, materials.city));
-    lightEvenly(shell.geometry);
-    lit.push({ ...cornersOf(shell.geometry), isOwn: true });
-    holdAlone([shell.geometry.attributes.position, shell.geometry.attributes.normal], false); // its light is read from them after the card has them
+    const { geometry } = add(cityMesh(faces, materials.city));
+    lightEvenly(geometry);
+    lit.push({ ...cornersOf(geometry), isOwn: true });
+    holdAlone([geometry.attributes.position, geometry.attributes.normal], false); // its light is read from them after the card has them
   }
   if (panes.faces) add(cityMesh(panes, materials.clear), false);
-  // where most feet have gone, by how worn the floor is
-  for (const room of cell.isSky ? [] : cell.rooms) {
-    const dark = Math.min(WORN.most, (room.floor?.wear ?? 0) * WORN.each),
-      worn = dark > WORN.least && wornWays(walkedLines(building, room, floors.get(room.id) ?? []), { floor: room.y, dark });
-    if (worn) add(new THREE.Mesh(worn, materials.footShade), false).receiveShadow = false;
-  }
+  for (const each of worn) add(new THREE.Mesh(each, materials.footShade), false).receiveShadow = false;
 
   // Long work a few milliseconds of each frame; null once the room is gone.
   async function inTurns(steps) {
