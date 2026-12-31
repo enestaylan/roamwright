@@ -43,7 +43,7 @@ export const MADE = new Set([
   ...HALL_WAYS,
   ...POND_WAYS,
   ...CENTER_WAYS,
-  ...STAFF_ROWS.map(({ way }) => way), // `staff-quarter.js` has the staff's houses
+  ...STAFF_ROWS.flatMap(({ way, ways = [way] }) => ways), // `staff-quarter.js` has the staff's houses
   // The divided road from the gate to the eastern drive, and the links across it.
   204495341,
   1537412234,

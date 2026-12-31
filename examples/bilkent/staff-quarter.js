@@ -17,6 +17,7 @@ import market from './buildings/meteksan.js';
 import { HOUSES } from './data/houses.js';
 import { ROUND_ROADS } from './outskirts.js';
 import { PARKING } from './data/map.js';
+import { LONG_BLOCK } from './data/long-block.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import { TRAVERTINE } from './lojmans/houses.js';
 import { isOfStaff, NORTHERN_WALKS } from './road-looks.js';
@@ -25,12 +26,13 @@ import { bareLand } from './levels.js';
 const CREAMS = [0xe6dfcd, 0xe2dac6, 0xe9e3d4, 0xddd4be],
   TILES = { kind: 'pitched', slope: 0.44, eave: 0.95, surface: 'pantiles', colour: 0xb08468, wear: 0.5, parts: 'wings', chimneys: 2 };
 
-const STOREY = 3, // metres
+const { y: BLOCK_FLOOR } = LONG_BLOCK,
+  STOREY = 3, // metres
   STEP = 0.17, // of the sill before a door
   BY_DOOR = 2.6; // to either side of a door's middle the ground is level
 
 // A house has its ground floor by its door, and under it the storeys the slope leaves open.
-function standOf({ line, door, floor }) {
+function standOf({ line, door, isBlock, floor = isBlock ? BLOCK_FLOOR : undefined }) {
   const y = floor ?? bareLand(...readMapLine(door)[0]) + STEP,
     low = Math.min(...readMapLine(line).map(([x, z]) => bareLand(x, z)));
   return { y, cellars: Math.max(0, Math.floor((y - low - 0.4) / STOREY)) };
@@ -44,7 +46,7 @@ export const STAFF_HOUSES = STAFF_ROWS.map(({ storeys, floor, ...row }, i) => ({
   look: 'staff',
   roof: TILES,
   // 43 to 46, the high ones, are of travertine under dark roofs
-  ...(storeys > 3 && { colour: TRAVERTINE.colour, look: 'travertine', roof: { ...TRAVERTINE.roof, chimneys: 4 } }),
+  ...(storeys > 3 && !row.isBlock && { colour: TRAVERTINE.colour, look: 'travertine', roof: { ...TRAVERTINE.roof, chimneys: 4 } }),
 }));
 
 /** The doors of their stairs, each in its wall as `doorInWall` tells it, with two flats to a storey behind it. */
@@ -52,6 +54,14 @@ export const STAIR_DOORS = STAFF_HOUSES.map(({ line, door, y, storeys, cellars }
   ...doorInWall(readMapLine(line), readMapLine(door)[0]),
   ...{ y, flats: (storeys.length - cellars) * 2 },
 }));
+
+// The land stands against the ends and the garden front of the long house over half its ground floor. Before its doors it was dug down to the car park.
+const BANKED = 2.1, // metres over its floor
+  FORECOURT = readMapLine('29.5,-648.9 97.5,-648.9 97.5,-652.4 80.6,-652.4 79.8,-666.9 41,-664.2 41,-652.4 29.5,-652.4');
+/** The doors of its two stairs, `[x, z]`. */
+export const BLOCK_DOORS = STAFF_HOUSES.filter(({ isBlock }) => isBlock).map(({ door }) => readMapLine(door)[0]);
+/** @param {number} x @param {number} z Beside its walls, metres. @returns {number} The land as it was made there. */
+export const landAtBlock = (x, z) => (z < -647.5 ? BLOCK_FLOOR - STEP : Math.min(bareLand(x, z), BLOCK_FLOOR + BANKED));
 
 const QUARTER = [22, -662, 262, -352], // x and z it lies between
   corner = HOUSES.filter(({ isInCorner }) => isInCorner), // the houses by the market
@@ -69,6 +79,8 @@ const FENCES = [
     '92.2,-411 92.6,-390',
   ],
   FENCE = { high: 1.15, post: 2.2, bar: 0.12, colour: 0x2a2320, wall: { high: 0.4, thick: 0.24, stuff: ['concrete', 0xb3aea2, 0.6] } },
+  // at the east end of the long house, over the way down to its lowest windows (lojmans/48, 50)
+  BLOCK_RAIL = { line: readMapLine('97.3,-651.4 97.4,-638.6'), high: 1, post: 1.9, bar: 0.13, colour: 0x5c6165, wall: null },
   GAP = 1.1, // metres left open to each side of a path
   PLAY = [109, -533],
   // `kind x,z turn`, a list to each kind: `turn` in eighths of a circle
@@ -150,6 +162,9 @@ const SAND = roundOutline(...PLAY, 1).map(([x, z]) => [
   PLAY[1] + (z - PLAY[1]) * (7 + Math.cos(z * 2)),
 ]);
 
+// behind the bays along the second street, from the bus shelter on (lojmans/15, 16)
+const BLOCK_WALK = readMapLine('26.4,-653.3 29.6,-647.2 9.9,-619.2 7.6,-616.6');
+
 /** @returns {object[]} The paths to the doors, the pavements, the ground of the playground and the slabs under what stands there, as areas of `layGround`. */
 export const staffAreas = () => [
   ...PAVEMENTS.filter(road => !road.parts).map(({ line, width }) => ({
@@ -163,6 +178,7 @@ export const staffAreas = () => [
     width,
   })),
   ...WAYS.map(line => ({ ...PAVED, line, width: 1.5 })),
+  { ...PAVED, surface: 'concrete', colour: 0xbdb7aa, line: BLOCK_WALK, width: 1.7 },
   { ...PAVED, colour: 0xd1d0c4, line: [HOUSE_STEPS.to, [119.14, -431.15]], width: 6.2 },
   {
     points: SAND,
@@ -198,7 +214,7 @@ const dean = corner.find(({ letter }) => letter === 'U');
 export const staffGrades = () => [
   { points: readMapLine('125,-434.5 113.1,-424 115.6,-421.1 127.5,-431.6'), y: HOUSE_STEPS.y0, blend: 3, firm: true },
   { points: SAND, y: bareLand(...PLAY) - 0.7, blend: 3.5 },
-  ...[...STAFF_HOUSES, dean].map(({ line, y, letter }, i) => {
+  ...[...STAFF_HOUSES, dean].map(({ line, y, letter, isBlock }, i) => {
     // The glazing of U runs down to the floor, lower than the sills of the flats.
     const points = readMapLine(line),
       limit = letter === 'U' ? (y ?? floorOnSlope(points, bareLand)) - STEP : y + 0.4,
@@ -207,6 +223,7 @@ export const staffGrades = () => [
         // the wall's own strip does not climb over the step of its door, nor fall away from it
         if (door && Math.hypot(x - door.x, z - door.z) < BY_DOOR) return door.y - STEP;
         const land = bareLand(x, z);
+        if (isBlock) return landAtBlock(x, z);
         return Math.max(Math.min(land, limit), land - STOREY);
       },
       walls = [...points, points[0]].flatMap(([bx, bz], corner, all) => {
@@ -232,6 +249,7 @@ export const staffGrades = () => [
     const out = Math.max(1.4, Math.min(2.4, ...[-1.4, 0, 1.4].map(side => roomToKerb(at(0, side), [ux, uz]) - 2.2)));
     return { points: [at(-0.4, -1.4), at(out, -1.4), at(out, 1.4), at(-0.4, 1.4)], y: y - STEP + 0.05, blend: 3.5, firm: true };
   }),
+  { points: FORECOURT, y: BLOCK_FLOOR - STEP, blend: 5 },
 ];
 
 // where along a fence paths go through it
@@ -286,6 +304,7 @@ export function buildYards(faces, groundAt) {
     const line = readMapLine(row);
     return buildIronFence(faces, { ...FENCE, line, open: gapsOf(line), heightAt: groundAt }).solids;
   });
+  solids.push(...buildIronFence(faces, { ...BLOCK_RAIL, heightAt: groundAt }).solids);
   let count = 0;
   const set = (kind, x, z, angle, more) => {
     const [ax, az] = [Math.cos(angle), Math.sin(angle)],
@@ -429,6 +448,7 @@ const ALONG = [
 export const staffWays = [
   ...ALONG,
   ...WAYS.map(line => ({ line: joined(line), width: 1.5 })),
+  { line: joined(BLOCK_WALK), width: 1.7 },
   ...MARKET_DOORS.map(({ line }) => ({ line, width: 2 })),
 ];
 /** Its street lamps, `[x, z, ax, az]` with the way of the road there: one in every so many metres, at the back of the left pavement. */
