@@ -32,8 +32,9 @@ const HUNDRED = 100; // the numbers a floor has to itself
  * @param {object} plan Of `shellPlan`, its `fronts` told with `at`. @param {number[]} near The middle of the wall. @param {'x' | 'z'} axis The one it runs along.
  * @returns {number[]} On that axis, in the plan's own metres.
  */
-export function windowsAlong({ outline, fronts }, near, axis) {
-  const isThere = place => Math.hypot(place[0] - near[0], place[1] - near[1]) < 1,
+export function windowsAlong(plan, near, axis) {
+  const { outline, fronts } = plan,
+    isThere = place => Math.hypot(place[0] - near[0], place[1] - near[1]) < 1,
     i = wallsOf(outline).findIndex(wall => isThere(wall.near)),
     told = fronts.find(front => isThere(front.near) && Array.isArray(front.windows?.at));
   if (i < 0 || !told) throw new Error(`No wall with windows told by their places has its middle at ${near.join(', ')}.`);
