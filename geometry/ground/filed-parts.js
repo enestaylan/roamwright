@@ -15,6 +15,8 @@
  * @module
  */
 const SIDES = [8, 64, 512], // metres a side of the squares, the finest first
+  SPOT = 4, // metres a side of the squares that remember what touches them
+  SPOTS = 40000, // of which so many are held: 640 by 640 m of thickly laid ground, a few megabytes
   SPAN = 4; // squares that a part goes over at most, each way, before wider ones take it
 
 const boxOf = points => {
@@ -30,12 +32,29 @@ const boxOf = points => {
 
 /** How far outside its line a place still counts as in a part: square metres, so the two halves of a long road cannot both reject a point on their shared line. */
 export const ROUNDING = 1e-8;
+const HAIR = 1e-6; // metres by which a square is taken broader than it is, for the same reason
 /** @param {number[][]} part A convex part as `convexParts` gives it. @param {number} x @param {number} z @returns {boolean} Whether the place lies in it, or on its edge. */
 export const inConvex = (part, x, z) => {
   for (let i = 0, j = part.length - 1; i < part.length; j = i++)
     if ((part[i][1] - part[j][1]) * (x - part[j][0]) - (part[i][0] - part[j][0]) * (z - part[j][1]) < -ROUNDING) return false;
   return true;
 };
+
+// How a convex part lies to a square: 0 beside it, 1 over a share of it, 2 over all of it. Each edge's side is asked at the square's corners alone, for between them
+// it changes evenly.
+function coverOf(part, x0, z0, x1, z1) {
+  let isWhole = true;
+  for (let i = 0, j = part.length - 1; i < part.length; j = i++) {
+    const [ax, az] = part[j],
+      dx = part[i][0] - ax,
+      dz = part[i][1] - az,
+      // the corner that lies farthest in and the one that lies farthest out
+      most = dz * ((dz > 0 ? x1 : x0) - ax) - dx * ((dx > 0 ? z0 : z1) - az);
+    if (most < -ROUNDING) return 0;
+    if (dz * ((dz > 0 ? x0 : x1) - ax) - dx * ((dx > 0 ? z1 : z0) - az) < 0) isWhole = false;
+  }
+  return isWhole ? 2 : 1;
+}
 
 /** The number of a square, for a file of its own. @param {number} i @param {number} j @returns {number} */
 export const squareKey = (i, j) => i * 8192 + j;
@@ -70,9 +89,38 @@ export function createFiledParts(nextOrder, tile = 48) {
   let count = 0,
     filed = 0,
     boxes = new Float64Array(256); // round each part: from x and z to x and z
+  // What touches a small square, the uppermost first, and whether it covers all of it: worked out when somebody first asks about a place there, for the same places
+  // are asked again and again, and most of what is filed near one lies beside it.
+  const spots = new Map();
+  let spot = null,
+    [spotI, spotJ] = [NaN, NaN];
+  function touching(i, j) {
+    const key = squareKey(i, j),
+      known = spots.get(key);
+    if (known) return known;
+    const [x0, z0, x1, z1] = [i * SPOT - HAIR, j * SPOT - HAIR, (i + 1) * SPOT + HAIR, (j + 1) * SPOT + HAIR],
+      found = [],
+      seen = new Set(); // a wide square may end within a small one
+    for (const { side, squares } of used)
+      for (let k = Math.floor(x0 / side); k <= Math.floor(x1 / side); k++)
+        for (let l = Math.floor(z0 / side); l <= Math.floor(z1 / side); l++)
+          for (const one of squares.get(squareKey(k, l)) ?? []) {
+            const n = one.number * 4;
+            if (x0 > boxes[n + 2] || x1 < boxes[n] || z0 > boxes[n + 3] || z1 < boxes[n + 1] || seen.has(one)) continue;
+            seen.add(one);
+            const cover = coverOf(one.part, x0, z0, x1, z1);
+            if (cover) found.push({ one, isWhole: cover === 2 });
+          }
+    found.sort((a, b) => b.one.order - a.one.order);
+    if (spots.size >= SPOTS) spots.clear();
+    spots.set(key, found);
+    return found;
+  }
   const next = nextOrder ?? (() => count++);
   return {
     file(part, row) {
+      if (spots.size) spots.clear();
+      spotI = NaN;
       const box = boxOf(part),
         piece = { ...row, part, order: next(), number: filed },
         level = levelFor(levels, box),
@@ -93,25 +141,17 @@ export function createFiledParts(nextOrder, tile = 48) {
         }
     },
     at(x, z, isMeant = null) {
-      let top = null;
-      for (let l = 0; l < used.length; l++) {
-        const { side, squares } = used[l],
-          list = squares.get(squareKey(Math.floor(x / side), Math.floor(z / side)));
-        if (!list) continue;
-        for (let i = list.length - 1; i >= 0; i--) {
-          const one = list[i],
-            { part } = one,
-            n = one.number * 4;
-          if (top && one.order < top.order) break;
-          if (x < boxes[n] - ROUNDING || x > boxes[n + 2] + ROUNDING || z < boxes[n + 1] - ROUNDING || z > boxes[n + 3] + ROUNDING)
-            continue;
-          if ((!isMeant || isMeant(one)) && inConvex(part, x, z)) {
-            top = one;
-            break;
-          }
-        }
+      const i = Math.floor(x / SPOT),
+        j = Math.floor(z / SPOT);
+      if (i !== spotI || j !== spotJ) {
+        spot = touching(i, j);
+        [spotI, spotJ] = [i, j];
       }
-      return top;
+      for (let k = 0; k < spot.length; k++) {
+        const { one, isWhole } = spot[k];
+        if ((!isMeant || isMeant(one)) && (isWhole || inConvex(one.part, x, z))) return one;
+      }
+      return null;
     },
     some(x0, z0, x1, z1, isMeant) {
       for (const { side, squares } of used)

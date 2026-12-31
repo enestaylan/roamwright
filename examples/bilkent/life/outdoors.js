@@ -491,7 +491,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
     spaced = spaceStays(districts, { reserved: stations, canStay, clear, reach: 5 }),
     reserved = spaced.flatMap(({ stays }) => stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 1.2 })))),
     atDoors = doorGroups({
-      doors: gatheringDoors,
+      doors: gatheringDoors(),
       heightAt: groundAt,
       seats,
       reserved,
