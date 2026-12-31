@@ -1130,6 +1130,12 @@ export const RESEARCH_ROWS = new Map([
 /** The asphalt between the two halves of the ring road before the grass field, which only a seam parts, from the refuge by the roundabout on (north/51). */
 export const RING_MIDDLE = '151,143.4 175,145.2 201,147.3 215,149 228,150.4 215,153 201,154.2 175,154.8 151,155';
 
+/** The concrete parapet between the walk on 8. Cadde and the car park (south-middle/123), as `buildIronFence` has it: all wall, its rail hidden in it. */
+export const LOT_PARAPET = {
+  line: '141.5,60 141.2,82 139.95,97 139.8,111',
+  ...{ heads: 'none', rails: 0, wall: { high: 0.9, thick: 0.2, stuff: ['concrete', 0xb5b2a6, 0.5] } },
+};
+
 /**
  * The low walls that nothing stands on, as `buildIronFence` has them: that parapet, and before the east front of EE the white one that holds the foot of the slope, and the white kerbs that part the
  * bays from the island and from the way in (north/90). On the lane behind H the raw concrete that holds the shrubs before the next house back (south-middle/60); between the lawn before B and the
