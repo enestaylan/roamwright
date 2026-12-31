@@ -330,7 +330,7 @@ const grounds = /* glsl */ `
   } else if (${is('terrazzo')}) {
     // The chips are ground flush. Their edges break up the colour, never the reflection or the silhouette.
     float chips = smoothstep(0.34, 0.66, fine.g * 0.7 + mid.g * 0.3) - 0.5;
-    tone *= (1.0 + chips * 1.36 * (1.0 - smoothstep(0.003, 0.016, pixel))) * (0.89 + 0.22 * mid.r);
+    tone *= (1.0 + chips * 0.62 * (1.0 - smoothstep(0.003, 0.016, pixel))) * (0.89 + 0.22 * mid.r);
     cityRough = 0.2 + 0.5 * wear + 0.16 * mid.r;
   } else if (${is('granite')}) {
     bool coping = seed == ${COPING}.0;

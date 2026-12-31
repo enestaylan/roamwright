@@ -46,7 +46,7 @@ const STAIRS = [
     wide: 1.7,
     surface: 'terrazzo',
     colour: 0x9b9996,
-    rail: { parapet: { colour: 0xc7514d, gap: 0.26 } },
+    rail: { parapet: { colour: 0xe3635e, gap: 0.26 } },
   },
   { area: [92.6, 5, 96.8, 8.4], up: '+x', turns: 1, wide: 1.5, surface: 'terrazzo', colour: 0x9b9996 },
 ];
@@ -196,7 +196,7 @@ export default {
     },
     ceiling: { surface: 'paint', colour: 0xf0f0ee },
     lamps: { colour: 0xfafafa, size: [1.26, 0.22] },
-    door: { color: 0x5e4240 },
+    door: { color: 0x412c29 },
     rail: { high: 1, colour: 0xf0eee9, hand: 0xc18d55 },
   },
   front: {
