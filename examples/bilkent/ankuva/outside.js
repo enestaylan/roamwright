@@ -11,7 +11,7 @@ import { EAST, LOWER, SOUTH, UPPER, WEST } from './shape.js';
 
 const PAVING = -0.025,
   CREAM = 0xe0d7ca,
-  PORT = 0x3b161b,
+  PORT = 0x311011,
   GREEN = 0x285346,
   IRON = 0x282b30,
   WOOD = 0x885b3b,

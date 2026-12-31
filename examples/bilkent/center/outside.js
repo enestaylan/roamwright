@@ -14,7 +14,7 @@ const DARK = 0x24282b,
   SIDEWAYS = Math.PI / 2;
 
 /** The colours of the panes, as the photographs have them in the shade. */
-const PANES = [0xb74743, 0xe78940, 0xcbd749, 0x30985a, 0x315ac8, 0x849a39];
+const PANES = [0xef8470, 0xff9f61, 0xeafa6d, 0x619f65, 0x6481ce, 0x849a39];
 
 /** Where the gable stands in the south wall, between which two x, and the wall's z there. */
 export const GABLE = { from: 126, to: 142, z: 116.17 };
