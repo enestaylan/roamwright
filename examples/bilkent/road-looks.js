@@ -14,6 +14,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { hasPaintedRing, isReservation } from './center/avenue.js';
 import { HOUSES } from './data/houses.js';
 import { CHARGING_BAYS } from './data/map.js';
+import { forecourtMarks } from './ee-forecourt.js';
 import { GREENS } from './data/mosque-way.js';
 import { MOWN } from './data/planting.js';
 import { TERRACE } from './mosque/site.js';
@@ -350,6 +351,7 @@ export function paintedOnRoads(isAlone, crossings) {
     ...RIDGE_MARKS,
     ...CHARGING_BAYS.map(line => ({ ...PAINT, surface: 'marking', colour: 0xa9b39c, wear: 0.3, points: readMapLine(line), edge: false })),
     ...HOUSE_DRIVE,
+    ...forecourtMarks(PAINT, YELLOW),
     ...humps(),
   ]; // prettier-ignore
 }

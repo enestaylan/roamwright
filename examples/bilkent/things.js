@@ -36,6 +36,7 @@ import { buildSideDrives } from './around/side-drives.js';
 import { buildGates } from './gates.js';
 import { buildStops } from './stops.js';
 import { BIN_SCALE } from './bins.js';
+import { FORECOURT_RACK } from './ee-forecourt.js';
 import { buildWayRails } from './way-rails.js';
 
 const TRAVERTINE = 0xcdbfa4,
@@ -198,6 +199,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
       const [wide, deep, high] = solid;
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
+  stand(FORECOURT_RACK);
   solids.push(...buildWayRails(faces, groundAt), ...guardRail(faces, { ...GUARD_RAIL, heightAt: groundAt }).solids);
   solids.push(...buildIronFence(faces, { ...BRINK_RAIL, heightAt: groundAt }).solids);
   solids.push(

@@ -34,6 +34,7 @@ import {
   RESEARCH_ROWS,
   RIDGE_ROWS,
   PRAYER_PARK,
+  ROAD_ROW,
   STAIR_PARK,
   WORKS_PARK,
 } from './data/map.js';
@@ -179,12 +180,15 @@ function markingsOf(lot, isFree, aisles) {
   // Three bays with their noses to the bank, the first beside the wall of the stair (north/89).
   if (lot === STAIR_PARK)
     return {
-      aisles: [{ line: readMapLine('193.6,-342.6 193.6,-334.9'), width: 5 }],
+      aisles: [{ line: readMapLine('193.6,-342.4 193.6,-334.6'), width: 5 }],
       isFree: x => x < 191.5,
       bay: [2.5, 4.8],
       arrows: 0,
       wear: 0.2,
     };
+  // on the terrace's side of 1598: north of these the five for electric cars (`data/ee-forecourt.js`)
+  if (lot === ROAD_ROW)
+    return { aisles: [{ line: readMapLine('202,-319.9 202.6,-282.4'), width: 5 }], isFree: x => x > 204, bay: [2.5, 4.7], arrows: 0 };
   // two rows with their noses to the hedge and to the island, open where one drives in (north/90)
   if (lot === ELECTRICAL_PARK)
     return {

@@ -54,6 +54,19 @@ export const SUCCULENTS = Object.freeze({
     spineColour: linear(0x4a3528),
     dead: 6,
   }),
+  // Adam's needle, as gardens far from the desert have it: many thin green swords, stiff, without teeth
+  yucca: kind({
+    form: 'rosette',
+    crown: [0.7, 0.85],
+    greens: [linear(0xa3b26a), linear(0x7f9550), linear(0x6b8246)],
+    old: linear(0xa89a68),
+    leaves: 58,
+    leaf: [0.74, 0.026, 0.008],
+    spread: 1.4,
+    curl: 0.05,
+    teeth: 0,
+    dead: 7,
+  }),
   // the same in its one flowering, its mast many times its height
   agaveMast: kind({
     form: 'rosette',

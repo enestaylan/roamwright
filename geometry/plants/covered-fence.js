@@ -55,8 +55,9 @@ export function coverFence(o) {
             isCrest = j === rows,
             along = ((i + 0.5 + (own(1) - 0.5) * 0.5 + (j % 2 ? 0.25 : -0.25)) * long) / columns,
             at = Math.min(long, Math.max(0, along)),
-            thick = full * share + (vnoise((passed + at) / 1.7, j * 0.6 + k * 9) - 0.5) * 0.7;
-          if (share <= 0 || thick < 0.5 - 0.5 * full * share) continue;
+            grown = vnoise((passed + at) / 1.7, j * 0.6 + k * 9),
+            thick = full * share + (grown - 0.5) * 0.7;
+          if (grown < 1 - full * share) continue; // it grows in patches, and they run together as there is more of it
           const side = k ? 1 : -1, // left of the way is towards [az, -ax]
             [nx, nz] = [-az * side, ax * side],
             [x, z] = [from[0] + ax * at, from[1] + az * at],

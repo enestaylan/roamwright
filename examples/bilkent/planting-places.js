@@ -33,6 +33,7 @@ import { isBeyond, treesAround } from './country.js';
 import { GATE_SHRUBS, GATE_WOODS } from './data/gates.js';
 import { BARE_SINCE, LAID_BARE } from './data/since-the-map.js';
 import { DRY_GROUND, DRY_SHRUBS, DRY_TREES, WORKS_ENTRIES, WORKS_FRONT } from './data/dry-ground.js';
+import { FORECOURT_SHRUBS, FORECOURT_TREES } from './data/ee-forecourt.js';
 import { NORTHERN_SHRUBS } from './data/northern-verges.js';
 import { TERRACE_PLANTS } from './data/food-terrace.js';
 import { HOUSES } from './data/houses.js';
@@ -245,7 +246,8 @@ function firstPlaces(isOpen, seed, clear) {
     for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   stand('goldenCypress', 123.56, -432.39, 0.41);
   stand('goldenCypress', 117.33, -426.91, 0.57);
-  for (const [name, [line, size]] of Object.entries(BY_EE)) for (const [x, z] of readMapLine(line)) stand(name, x, z, size, true);
+  for (const [name, [line, size]] of [...Object.entries(BY_EE), ...Object.entries(FORECOURT_TREES)])
+    for (const [x, z] of readMapLine(line)) stand(name, x, z, size, true);
   // Broad crowns behind the kerb and down the bank opposite the market (north/23, 26).
   for (const [x, z] of readMapLine(
     '206.9,-411.6 211.5,-411.1 215.1,-407.9 223.4,-404 222,-398 225.5,-393.6 224,-389 221,-385 224.4,-379.7 221,-373.4 222.5,-366.5',
@@ -286,16 +288,16 @@ function bankPlaces(isFree, seed, inPits, isOpen) {
       }
   // These banks are planted independently of the gate and the fountain.
   const north = mulberry32(seed * 17 + 1),
-    onLawns = [...GROUPS, ...DRY_SHRUBS, ...GATE_SHRUBS, ...PICTURED_SHRUBS]
+    onLawns = [...GROUPS, ...DRY_SHRUBS, ...GATE_SHRUBS, ...PICTURED_SHRUBS, ...FORECOURT_SHRUBS]
       .filter(({ half }) => !half)
       .flatMap(bush => readMapLine(bush.at).map(([x, z]) => ({ x, z, bush })));
   // (those set one by one on a lawn are told of: they stand on a verge kept mown too)
   for (const { x, z, bush } of [...inPits, ...onLawns])
     for (let k = 0; bush && k < bush.count; k++) {
-      const draw = NORTHERN_SHRUBS.includes(bush) || PICTURED_SHRUBS.includes(bush) ? north : random;
+      const draw = [NORTHERN_SHRUBS, PICTURED_SHRUBS, FORECOURT_SHRUBS].some(rows => rows.includes(bush)) ? north : random;
       const [turn, out] = [((k + 0.6 * draw()) * 6.283) / bush.count, bush.reach * Math.sqrt(0.1 + 0.9 * draw())],
         [px, pz] = [x + Math.cos(turn) * out, z + Math.sin(turn) * out];
-      const dry = DRY_SHRUBS.includes(bush);
+      const dry = DRY_SHRUBS.includes(bush) || FORECOURT_SHRUBS.includes(bush);
       if (!bush.half && !dry && !isFree(px, pz, bush.kind, true)) continue;
       // A dry bank admits its own tufts, but their spread can reach the road.
       // Draw their sizes and turns first so a clipped tuft changes no neighbour.
@@ -367,6 +369,7 @@ function treePlaces(isOpen, seed, clear = [], standing = [], more = [], fillSlop
         name = 'blackPine';
         size *= 0.68;
       } else if (
+        !isTold &&
         z < -140 &&
         (name === 'plum' || name === 'redPlum') &&
         northernRoads.some(({ line, width }) => lineDistance(line, x, z) < width / 2 + 11)

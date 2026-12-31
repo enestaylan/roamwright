@@ -1182,8 +1182,11 @@ export const PRAYER_PARK =
 /** The small car park between FB and FC. */
 export const ARTS_PARK = '43.5,341.8 44.6,356.5 65.8,356.7 69.1,352.4 80.5,351.4 78.8,341.8';
 
+/** The bays along the east side of 1598 across from EE. */
+export const ROAD_ROW = '209.1,-333.6 210.1,-330.3 211.1,-282.1 204.8,-282 204.3,-333.4';
+
 /** The forecourt north of EE's east stair: three bays at the foot of the bank, the mouth to 1598 and the way in behind the market (north/88, 89, satellite of 2026). */
-export const STAIR_PARK = '186.1,-334.7 186.1,-346.6 184.2,-349.6 184.2,-353.4 194.3,-353.4 194.3,-341.4 203.6,-341.4 203.4,-334.7';
+export const STAIR_PARK = '186,-334.2 186,-346.6 184.2,-349.6 184.2,-353.4 194.3,-353.4 194.3,-341.4 203.6,-341.4 203.4,-334.4';
 
 /** The return lane below the turn on 1598 wraps round a long raised island (north/33). */
 export const LOWER_PARK =
@@ -1215,7 +1218,7 @@ export const PARKING = [
   '-326.1,410.4 -324.8,422.8 -316.6,430.8 -290,429.4 -279.9,420.5 -280.6,408.6',
   '-120.6,346 -116.7,361.3 -108.3,369.5 -99.6,375 -78,385.6 -55.1,386.6 -54.7,378 -53.5,367.3 -92.7,365 -91.8,347.4 -102,346.9 -99.5,314.8 -119,314.5',
   MARKET_PARK,
-  '209.1,-333.6 210.1,-330.3 211.1,-282.1 204.8,-282 204.3,-333.4',
+  ROAD_ROW,
   BANK_ROW,
   ELECTRICAL_PARK,
   '92.2,-311.2 99.9,-325.5 86.7,-332.5 79,-318.2',

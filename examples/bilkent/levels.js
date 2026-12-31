@@ -71,6 +71,8 @@ export const LEVELS = [
   { name: 'stairHead', y: -28.64, points: readMapLine('183,-331.9 192.3,-332.1 192.3,-325.4 183,-325.4'), first: true, blend: 1.4 },
   // The few bays by the foot of EE's east stair lie as low as the road, under the planted bank (north/89).
   { name: 'stairPark', y: -29.95, points: readMapLine('186.2,-341.6 192,-341.8 192,-333.6 186.2,-333.6'), blend: 1.6 },
+  // The bank behind the ivied fence rises at once, so that its shrubs are seen over it (north/89).
+  { name: 'stairBank', y: -28.75, points: readMapLine('181.4,-335.6 183.7,-335.6 183.7,-344.8 181.4,-344.8'), blend: 1.3 },
   // The wall of the raised lawn ends at the same setts as the lowest curved tread (south-middle 01, 58 and 137).
   // Carry that level to the grid points under the stair. Otherwise all three rings pull the open paving uphill.
   {

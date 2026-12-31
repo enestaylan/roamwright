@@ -8,7 +8,7 @@
  *
  * const faces = new CityFaces();
  * buildFitting(faces, { kind: 'loopRack', x: 0, y: 0, z: 0, ax: 1, az: 0 });
- * buildFitting(faces, { kind: 'loopRack', x: 4, y: 0, z: 0, ax: 1, az: 0, loops: 5, apart: 0.5, colour: 0x3b5f8a });
+ * buildFitting(faces, { kind: 'loopRack', x: 4, y: 0, z: 0, ax: 1, az: 0, loops: 5, apart: 0.5, colour: 0x3b5f8a, painted: true });
  * ```
  *
  * @level part
@@ -33,14 +33,17 @@ function bentTube(faces, points, sides) {
 /** The kind, for `buildFitting`. */
 export const LOOP_RACKS = Object.freeze({
   /**
-   * `loops` of them `apart` metres on a rail `rail` metres over the ground, each `high` over the ground and `wide`; `spare` metres of rail beyond the last; `colour` sRGB; `plain` with fewer faces.
+   * `loops` of them `apart` metres on a rail `rail` metres over the ground, each `high` over the ground and `wide`; `spare` metres of rail beyond the last; `colour` sRGB, `painted` or bare steel; `plain` with fewer faces.
    */
-  loopRack(faces, { loops = 3, apart = 0.45, high = 0.7, wide = 0.13, rail = 0.32, spare = 0.45, colour = 0x9a9c9c, plain = false }) {
+  loopRack(
+    faces,
+    { loops = 3, apart = 0.45, high = 0.7, wide = 0.13, rail = 0.32, spare = 0.45, colour = 0x9a9c9c, painted = false, plain = false },
+  ) {
     const sides = plain ? 4 : 7,
       half = ((loops - 1) * apart) / 2,
       [from, to] = [-half - 0.2, half + spare],
       bend = wide / 2;
-    faces.use(SURFACE.metal, C(colour), 0.45);
+    faces.use(SURFACE[painted ? 'paint' : 'metal'], C(colour), 0.45);
     bentTube(faces, [[from, rail, 0], [to, rail, 0]], sides); // prettier-ignore
     for (const u of [from, to]) bentTube(faces, [[u, 0, -FEET], [u, rail, 0], [u, 0, FEET]], sides); // prettier-ignore
     for (let i = 0; i < loops; i++) {
