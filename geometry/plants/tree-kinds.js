@@ -112,39 +112,54 @@ const WHITE_POPLAR_FORMS = [
   },
 ];
 
-/** A black pine: dark and dense, clad from low down when it is young, its long needles in tufts at the ends of upturned boughs. */
+/** A black pine of a park or a planted wood: a dense cone on a short bare stem, dull green, its long needles in plumes that turn up to the light at every bough's end. */
 export const BLACK_PINE = Object.freeze({
-  bole: { height: 8.6, clear: 1.7, lean: 0.35, wander: 0.12 },
-  crown: { foot: 2.0, top: 9.8, reach: 2.6, lobes: 21, size: [0.8, 1.3], flat: 0.6, profile: [1.02, 1.0, 0.82, 0.58, 0.2], light: 2300 },
-  shoots: { step: 0.25, sight: 3.2, reached: 0.3, inertia: 0.72, rise: 0.1, wander: 0.34, sag: 0.008, most: 2900 },
+  bole: { height: 9.5, clear: 1.5, lean: 0.35, wander: 0.1 },
+  crown: { foot: 1.6, top: 10.4, reach: 2.4, lobes: 34, size: [0.8, 1.2], flat: 1.1, profile: [0.95, 1.0, 0.84, 0.6, 0.24], light: 1500 },
+  shoots: { step: 0.3, sight: 3.2, reached: 0.36, inertia: 0.72, rise: 0.24, wander: 0.3, sag: 0.006, most: 2300 },
   wood: { ...PINE.wood, roots: 0, girth: 0.21, colour: 0x7c6f63, moss: 0.05 },
   leaf: {
-    ...{ tile: 'needle', card: 0.52, each: 4, along: 2, spread: 0.95, level: 0.05, hang: -0.3, thick: 0.1, shade: 0.5 },
-    greens: [0x4a6446, 0x466043, 0x506a4a, 0x425c3f, 0x4d6848],
+    ...{ tile: 'needle', card: 0.96, each: 3, along: 2, spread: 0.6, level: 0, hang: -0.5, thick: 0.1, shade: 0.42 },
+    greens: [0x5f7240, 0x586b3b, 0x677a45, 0x526537, 0x627540],
   },
-  far: { tile: 'needle', card: 0.95, each: 4, cell: 0.62, hang: -0.25 },
+  far: { tile: 'needleBough', card: 1.55, each: 3, cell: 0.7, hang: -0.45 },
 });
-/** A black pine's forms: the common one; an old one with a flat head on a bare bole; a young cone. */
+/** A black pine's forms: the common one; an older one, taller and broad to its blunt top; a young cone, clad nearly to the ground. */
 export const BLACK_PINE_FORMS = Object.freeze([
   {},
   {
-    bole: { ...BLACK_PINE.bole, height: 9.4, clear: 4.6, lean: 0.8 },
-    crown: { ...BLACK_PINE.crown, foot: 5.2, top: 11.6, reach: 3.3, lobes: 17, flat: 0.45, profile: [0.7, 0.95, 1.05, 0.95, 0.45] },
-    wood: { ...BLACK_PINE.wood, girth: 0.28 },
-  },
-  {
-    bole: { ...BLACK_PINE.bole, height: 5.4, clear: 0.9 },
+    bole: { ...BLACK_PINE.bole, height: 11, clear: 2.3, lean: 0.6 },
     crown: {
       ...BLACK_PINE.crown,
-      foot: 1.0,
-      top: 6.3,
-      reach: 1.9,
-      lobes: 15,
-      size: [0.65, 1.0],
-      profile: [1.05, 0.95, 0.72, 0.45, 0.1],
-      light: 1500,
+      foot: 2.6,
+      top: 12.2,
+      reach: 3.1,
+      lobes: 38,
+      size: [0.95, 1.4],
+      flat: 0.9,
+      profile: [0.8, 1.0, 0.95, 0.76, 0.42],
+      light: 1550,
+    },
+    shoots: { ...BLACK_PINE.shoots, step: 0.38, reached: 0.46 },
+    wood: { ...BLACK_PINE.wood, girth: 0.28 },
+    leaf: { ...BLACK_PINE.leaf, card: 1.08 },
+    far: { ...BLACK_PINE.far, cell: 0.85, card: 1.75 },
+  },
+  {
+    bole: { ...BLACK_PINE.bole, height: 5.6, clear: 0.7 },
+    crown: {
+      ...BLACK_PINE.crown,
+      foot: 0.8,
+      top: 6.4,
+      reach: 1.7,
+      lobes: 22,
+      size: [0.6, 0.95],
+      profile: [1.0, 0.95, 0.74, 0.48, 0.14],
+      light: 1000,
     },
     wood: { ...BLACK_PINE.wood, girth: 0.11 },
+    leaf: { ...BLACK_PINE.leaf, card: 0.76 },
+    far: { ...BLACK_PINE.far, card: 1.3 },
   },
 ]);
 
@@ -154,8 +169,11 @@ const CREEPING_JUNIPER = {
   crown: { foot: 0.35, top: 0.85, reach: 0.9, lobes: 11, size: [0.38, 0.57], flat: 0.61, profile: [1, 0.94, 0.68, 0.2], light: 360 },
   shoots: { step: 0.145, sight: 1.6, reached: 0.18, inertia: 0.68, rise: 0.055, wander: 0.35, sag: 0.005, most: 370 },
   wood: { ...BLACK_PINE.wood, girth: 0.065, stubs: 0 },
-  leaf: { ...BLACK_PINE.leaf, card: 0.35, each: 3, shade: 0.75, greens: [0x576c39, 0x586f3a, 0x486032, 0x5f753d, 0x516636] },
-  far: { ...BLACK_PINE.far, card: 0.62, cell: 0.37 },
+  leaf: {
+    ...{ tile: 'needle', card: 0.35, each: 3, along: 2, spread: 0.95, level: 0.05, hang: -0.3, thick: 0.1, shade: 0.75 },
+    greens: [0x576c39, 0x586f3a, 0x486032, 0x5f753d, 0x516636],
+  },
+  far: { tile: 'needle', card: 0.62, each: 4, cell: 0.37, hang: -0.25 },
 };
 
 /** The blue spruce of lawns and squares: a close cone down to the grass, its needles bloomed over with silver blue. */
