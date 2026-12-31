@@ -18,7 +18,7 @@ import { SUN_ROOFS, WHITE_HALL } from './data/since-the-map.js';
 import { BRINK_RAIL, GUARD_RAIL } from './data/dry-ground.js';
 import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
 import { WALK_POSTS, WALK_COVER, WALK_DRAINS, WALK_FOOT } from './data/promenade.js';
-import { LOT_PARAPET, POINTS, WATERS } from './data/map.js';
+import { LOW_WALLS, POINTS, WATERS } from './data/map.js';
 import { flowersHere } from './dorms/planting.js';
 import { BENCHES_HERE, ROUNDED_HERE, buildDormThings } from './dorms/things.js';
 import { GREEN_ROUNDED, buildGreenThings } from './green/things.js';
@@ -179,7 +179,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
     junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
   solids.push(...tendLibraryBed(faces, groundAt), ...buildGates(faces, groundAt, plant), ...buildSideDrives(plant));
-  solids.push(...buildIronFence(faces, { ...LOT_PARAPET, line: readMapLine(LOT_PARAPET.line), heightAt: groundAt }).solids);
+  for (const wall of LOW_WALLS) solids.push(...buildIronFence(faces, { ...wall, line: readMapLine(wall.line), heightAt: groundAt }).solids);
   for (const wall of parapets) solids.push(...buildIronFence(faces, { ...wall, heightAt: groundAt }).solids);
   for (const { x, y, z, up, ...post } of [...lamps, ...[...junctions, gateWarning(groundAt)].map(plant)]) {
     solids.push({

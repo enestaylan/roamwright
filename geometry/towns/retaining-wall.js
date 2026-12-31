@@ -19,8 +19,10 @@ import { C } from '../builder/primitives.js';
 import { buildIronFence, IRON_FENCES } from './iron-fence.js';
 import { buildIvy } from './wall-ivy.js';
 
+const COPING = 0.55; // metres of its head that lie bare
+
 // Ribs cast proud of the shuttering. The joints between pours and the stains below the anchors lie in the recesses.
-function concrete(faces, { length, depth, high, pitch, lift, colour, rust, wear, seed }) {
+function concrete(faces, { length, depth, high, pitch, lift, colour, earth, rust, wear, seed }) {
   const random = mulberry32(seed),
     grey = C(colour),
     count = Math.max(1, Math.round(length / pitch)),
@@ -30,6 +32,9 @@ function concrete(faces, { length, depth, high, pitch, lift, colour, rust, wear,
   faces.drip = wear;
   faces.slab([0, length], [-0.4, high], [-depth, 0], SIDE.all - SIDE.bottom);
   faces.slab([0, length], [high - 0.17, high], [0, 0.19], SIDE.noBack);
+  // the bank lies over its thickness up to the coping: from above only that is seen of it
+  faces.use(SURFACE.soil, C(earth), 0.6, seed);
+  faces.slab([0, length], [high, high + 0.03], [-depth, -COPING], SIDE.top | SIDE.front);
   for (let i = 0; i < count; i++) {
     const u = (i + 0.5) * step;
     faces.use(SURFACE.concrete, dim(grey, 0.91 + random() * 0.15), wear);
@@ -56,6 +61,7 @@ function concrete(faces, { length, depth, high, pitch, lift, colour, rust, wear,
  * @param {number} [options.pitch=0.85] Approximate rib spacing.
  * @param {number} [options.lift=2.4] Height of a pour.
  * @param {number} [options.colour=0xa29d91] Concrete, sRGB.
+ * @param {number} [options.earth=0x80775d] The bank where it lies over the wall's thickness, sRGB.
  * @param {number} [options.rust=0x845c45] Water stains, sRGB.
  * @param {number} [options.wear=0.65] Dirt and stains from 0 to 1.
  * @param {number} [options.seed=1] Pattern of weathering.
@@ -73,6 +79,7 @@ export function retainingWall({
   pitch = 0.85,
   lift = 2.4,
   colour = 0xa29d91,
+  earth = 0x80775d,
   rust = 0x845c45,
   wear = 0.65,
   seed = 1,
@@ -99,7 +106,7 @@ export function retainingWall({
         return foot + (high - 0.06) * (1 - t * t * (3 - 2 * t));
       },
     },
-    form = { length, depth, high, pitch, lift, colour, rust, wear, seed };
+    form = { length, depth, high, pitch, lift, colour, earth, rust, wear, seed };
   function side(far) {
     const faces = new CityFaces().place(frame);
     concrete(faces, form);

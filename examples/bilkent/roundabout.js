@@ -15,7 +15,7 @@ const MIDDLE = [-171.5, 346.4],
   WIDE = 5.6, // as far out as the asphalt is told here: under the roads that run round it
   // (it ends within the stone of the kerb, or a slit stays open between them)
   DOME = { crown: [...MIDDLE, 1, 0, 0, BED - 0.19, 0.28] },
-  PALE = { surface: 'setts', seed: 8, colour: 0xd9d1c4, wear: 0.55, group: 'paving', ...DOME },
+  PALE = { surface: 'setts', seed: 8, colour: 0xd4c7b4, wear: 0.55, group: 'paving', ...DOME },
   RIM = { width: 0.08, rise: 0.02, surface: 'granite', colour: 0xb9b2a8, wear: 0.5 };
 
 /** The asphalt under it, for the ways of the map leave a hole twice as broad as the bed. */
