@@ -28,6 +28,7 @@ import { sketchFloor, storeyAt } from '../../geometry/premises/floor-sketch.js';
 import { lampsAt } from '../light/lamp-light.js';
 import { createWalkInBuilding } from '../premises/walk-in-building.js';
 import { createWalkInKit } from '../premises/walk-in-kit.js';
+import { SKY_MEAN } from '../materials/returned-light.js';
 import { awakeAt } from '../towns/city-glass.js';
 import { mainDoor } from '../../geometry/premises/doors-out.js';
 import { createHouseFronts } from '../../geometry/premises/house-fronts.js';
@@ -125,7 +126,8 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     lights = doorLights && lightDoors(world, plans, fronts, doorLights),
     out = createWayOut(buildings.map(({ building }, i) => ({ plan: plans[i], building }))),
     body = { x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: 0.3, visitor: true },
-    light = { day: 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, time: 0 };
+    light = { day: 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, time: 0 },
+    paneLight = new THREE.Color();
   const foresight = createForesight();
   let corners = 1,
     isInside = false, // until they are clear of the door again
@@ -149,7 +151,8 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     if (Math.hypot(x - sill[0], z - sill[1]) > CLEAR) takeWing();
   }
   function lightBy({ env, getHour }) {
-    const { day, dusk = 0, wet = 0, dust = 0, moonLit = 1, window, sunDir = OVERHEAD, sunCol = PLAIN } = env, // a world's own sky may tell less
+    const { day, dusk = 0, wet = 0, dust = 0, moonLit = 1, horizon, zenith, sunDir = OVERHEAD, sunCol = PLAIN } = env, // a world's own sky may tell less
+      window = env.window ?? paneLight.copy(horizon).lerp(zenith, SKY_MEAN),
       hour = getHour();
     Object.assign(light, { day, dusk, wet, dust, nightSky: moonLit, window, sunDir, sunColor: sunCol });
     mirrored.paint(env);

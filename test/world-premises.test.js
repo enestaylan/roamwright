@@ -46,16 +46,7 @@ function worldBy(hour, day) {
     sky: {
       getHour: () => hour,
       env: {
-        ...{
-          day,
-          dusk: 0,
-          wet: 0,
-          dust: 0,
-          moonLit: 1,
-          horizon: new THREE.Color(0.5, 0.6, 0.7),
-          zenith: new THREE.Color(0.1, 0.2, 0.5),
-          window: new THREE.Color(0.35, 0.45, 0.6),
-        },
+        ...{ day, dusk: 0, wet: 0, dust: 0, moonLit: 1, horizon: new THREE.Color(0.5, 0.6, 0.7), zenith: new THREE.Color(0.1, 0.2, 0.5) },
         ...{ sunCol: new THREE.Color(1, 1, 1), sunDir: new THREE.Vector3(0, 1, 0) },
       },
     },
@@ -330,4 +321,19 @@ test('its panes are clear for whoever is near and painted again when they have g
   assert.deepEqual(seen, [true, true, false, true]);
   assert.deepEqual(windows, [false, true, false, true]);
   premises.dispose();
+});
+
+test("a room's windows let in the day the sky tells of, and the mean of its colours where a world's own sky tells of none", () => {
+  const world = worldBy(12, 1),
+    told = [],
+    premises = standWorldPremises(world, { plans: [HUT] }),
+    { kit } = premises,
+    { update } = kit;
+  kit.update = (dt, light) => (told.push(light.window.toArray()), update(dt, light));
+  premises.update(1 / 60);
+  world.sky.env.window = new THREE.Color(0.9, 0.8, 0.7);
+  premises.update(1 / 60);
+  const [own, given] = told;
+  [0.348, 0.448, 0.624].forEach((share, i) => assert.ok(Math.abs(own[i] - share) < 1e-6, `${own}`));
+  assert.deepEqual(given, [0.9, 0.8, 0.7]);
 });
