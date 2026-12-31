@@ -18,10 +18,10 @@ import { frettedScreen, starRoundel } from './star-work.js';
 export const DEVOTION = {
   rowedCarpet: { title: 'Carpet woven in rows', bars: false, recipe: { carpet: { part: rowedCarpet } } },
   wallNiche: {
-    takesRoom: ({ wide = 1.1, high = 2.6, aslant = 0, margin = 0.35, hollow = 0.4, slab = hollow + 0.05 }) => ({
+    takesRoom: ({ wide = 1.1, high = 2.4, up = 0, aslant = 0, margin = 0.35, hollow = 0.4, splay = 0, slab = hollow + splay + 0.05 }) => ({
       wide: wide + 2 * margin,
       deep: slab + (wide + 2 * margin) * Math.sin(Math.abs(aslant)),
-      high,
+      high: high + up + margin,
       back: 0,
     }),
     title: 'Niche in a wall',

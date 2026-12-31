@@ -10,6 +10,7 @@ import { shopArcade } from 'roamwright/geometry/premises/shop-arcade.js';
 import { MALL_USES } from 'roamwright/geometry/rooms/mall-uses.js';
 import { frontageBays } from 'roamwright/math/plane/frontage.js';
 import { DECK, HALL, HEIGHT, LID, STREET } from '../data/center.js';
+import { GLASS_ROOMS } from '../center/dining.js';
 import { cinema, showroom, stockRoom } from '../center/ends.js';
 import { LABELS } from '../center/goods.js';
 import { market } from '../center/market.js';
@@ -240,8 +241,8 @@ const PLAIN = { ...STREET_ROOM, dress: null },
     ],
   };
 const quickChina = {
-  ...{ name: 'quickChina', use: MALL_USES.eatingPlace, sides: { wayEast: 'open' }, towards: '+x', dressing: null, sign: null },
-  ...{ floor: { surface: 'wood', colour: 0x7a4f34 }, wall: paint(0x6a2620), ceiling: paint(0x2f2a28, { high: 4.2 }), lamps: { every: 2.6, power: 1 } }, // prettier-ignore
+  ...{ sides: { wayEast: 'open' }, towards: '+x', dressing: null, sign: null },
+  ...(({ room, ...told }) => ({ ...told, ...room }))(GLASS_ROOMS.quickChina.shop),
 };
 
 // ── By the second walk: the cafés that look out on the court, three glass roofs over it ──
@@ -253,7 +254,7 @@ const glass = shopArcade({
   },
   front: {
     deep: 14,
-    shops: GLASS_WALK.map(shop => (shop.name === 'arabica' ? { ...shop, room: { sides: { glassWalk: 'open', wayEast: 'open' } } } : shop)),
+    shops: GLASS_WALK,
   },
 }).rows;
 

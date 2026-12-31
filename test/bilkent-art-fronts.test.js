@@ -50,7 +50,8 @@ test('each flight at the four art blocks has a handrail with a solid beside the 
       assert.ok(solids.every(rail => rail.hx > 0 && rail.hz > 0));
     }
     for (const deck of around.decks ?? []) assert.ok(deck.rail, plan.name);
-    for (const storey of plan.storeys) for (const stair of storey.stairs ?? []) assert.ok(stair.rail, plan.name);
+    // a stair whose plan tells of no rail gets the house's own
+    for (const stair of readBuilding(plan).stairs) assert.ok(stair.rail, plan.name);
   }
 });
 

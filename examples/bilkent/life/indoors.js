@@ -5,6 +5,7 @@
 import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
 import { rows as ankuvaRows, staff as ankuvaStaff } from '../ankuva/people.js';
 import { CENTER, CENTER_STAFF, families } from './center.js';
+import { DORMS_INDOORS, DORMS_MOST, DORMS_STAFF } from '../dorms/life-inside.js';
 import { rows as coffeeHouseRows, staff as coffeeHouseStaff } from '../coffee-house/people.js';
 import { WAITING } from './hours.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
@@ -102,6 +103,7 @@ const alongAll = many => many.map((each, storey) => passes(each, storey));
  * @type {Object<string, object[]>}
  */
 export const INDOORS_HERE = {
+  ...DORMS_INDOORS,
   ankuva: ankuvaRows,
   marmara: [
     { storey: 1, room: 'lowerHall', does: 'eat', many: 76, hours: MEALS },
@@ -184,7 +186,9 @@ export const INDOORS_HERE = {
     ],
   ],
   'library-a': [
-    { storey: 1, room: 'collection', ...STUDYING },
+    { storey: 1, room: 'special', does: 'study', many: 5, hours: STUDY },
+    { storey: 1, room: 'inalcik', does: 'study', many: 3, hours: STUDY },
+    { storey: 1, room: 'yucel', does: 'study', many: 1, hours: STUDY },
     ...['reference', 'northStacks', 'southStacks'].map(room => ({
       storey: 2,
       room,
@@ -196,20 +200,23 @@ export const INDOORS_HERE = {
     { storey: 2, room: 'accessible', does: { type: 4, listen: 1 }, many: 1, hours: STUDY },
     ...offices(['landing'], 2, 4),
     passes(7, 2),
-    { storey: 3, room: 'studyHall', ...STUDYING },
+    { storey: 3, room: 'studyHall', does: 'study', many: 40, hours: STUDY },
     ...offices(['librarian'], 3),
     passes(5, 3),
-    { storey: 4, room: 'stacks', ...STUDYING },
-    { storey: 4, room: 'northStacks', ...STUDYING },
+    { storey: 4, room: 'stacks', does: 'study', many: 34, hours: STUDY },
+    { storey: 4, room: 'silent', does: { study: 3, read: 4 }, many: 6, hours: STUDY },
+    passes(4, 4),
   ],
   'library-b': [
     ...offices(['reserve'], 0, 1),
-    ...['early', 'general', 'art', 'humanities'].map((room, storey) => ({ room, storey, ...STUDYING })),
+    { storey: 2, room: 'art', does: 'study', many: 12, hours: STUDY },
+    { storey: 3, room: 'multimedia', does: 'study', many: 38, hours: STUDY },
+    ...[0, 1, 3].map(storey => passes(4, storey)),
     passes(7, 1),
     passes(6, 2),
     { storey: 2, room: 'artStudy', ...STUDYING },
     { storey: 3, room: 'mediaCafe', does: 'eat', share: 0.4, hours: COFFEE },
-    ...['group1', 'group5', 'group11'].map(room => ({ storey: 3, room, does: 'meet', share: 0.68, hours: STUDY })),
+    ...['group2', 'group8', 'group13'].map(room => ({ storey: 3, room, does: 'meet', share: 0.68, hours: STUDY })),
   ],
   'a-h-ma': alongAll([22, 18, 14, 8]),
   l: alongAll([16, 10]),
@@ -321,6 +328,7 @@ const counterShift = (from, to) => [[from - 0.2, 0], [from, 1], [to, 1], [to + 0
 
 /** Who works in a house that has a page of its own (`building.html`), as {@link HOUSES_WITH_PEOPLE} tells it: by house. */
 export const STAFF_HERE = {
+  ...DORMS_STAFF,
  ankuva: ankuvaStaff,
   'coffee-house': coffeeHouseStaff,
   marmara: [counterShift(7.6, 21), counterShift(11.5, 19.5)].flatMap((hours, i) => [
@@ -359,7 +367,7 @@ export const HOUSES_WITH_PEOPLE = [
   { name: 'library-a', most: 80, middle: [-20, 1], reach: 41, rows: INDOORS_HERE['library-a'] },
   { name: 'library-b', most: 68, middle: [21, -5], reach: 36, rows: INDOORS_HERE['library-b'] },
   // the shopping centre in two: the walks with their shops and restaurants, and the market, which has gates and ways of its own
-  { name: 'center', most: 50, teachers: { seller: 37 }, middle: [114, 72], reach: 135, rows: CENTER[1], staff: CENTER_STAFF },
+  { name: 'center', most: 50, teachers: { seller: 29, butcher: 2 }, middle: [114, 72], reach: 135, rows: CENTER[1], staff: CENTER_STAFF },
   { name: 'market', file: 'center', most: 4, teachers: { cashier: 2 }, middle: [66, 36], reach: 52, rows: CENTER[0] },
   { name: 'coffee-house', most: 34, middle: [1.5, 0], reach: 12, rows: coffeeHouseRows, staff: coffeeHouseStaff },
   {
@@ -437,4 +445,5 @@ export const HOUSES_WITH_PEOPLE = [
   all('eb', { most: 430, teachers: 8 }),
   all('ee', { most: 660, teachers: 16 }),
   { name: 'mosque', most: 140, rows: IN_MOSQUE },
+  ...Object.entries(DORMS_MOST).map(([name, most]) => all(name, { most, staff: STAFF_HERE[name] })),
 ];

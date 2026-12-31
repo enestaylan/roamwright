@@ -9,6 +9,10 @@ import { buildSchool, schoolPlans } from '../examples/bilkent/lojmans/school.js'
 import { PARTS, quarterPlants } from '../examples/bilkent/lojmans/wood.js';
 import { homeCar, streetsOnFoot } from '../examples/bilkent/lojmans/people.js';
 import { PLAIN, plainPlans } from '../examples/bilkent/outskirts.js';
+import { closedPlans } from '../examples/bilkent/bodies.js';
+import { STAFF_HOUSES } from '../examples/bilkent/staff-quarter.js';
+import { places } from '../examples/bilkent/place.js';
+import { createPlaceAddresses } from '../runtime/pages/place-addresses.js';
 import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
 import { BAYS, FREE_BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
@@ -20,7 +24,7 @@ import { WALKS } from '../examples/bilkent/walks.js';
 import { flightLength, stepFloors } from '../geometry/towns/house-fittings.js';
 import { heightOnFloors } from '../motion/towns/foot-blocks.js';
 import { footNet, joinWays, ledToStreets, waysOnFoot } from '../motion/towns/foot-net.js';
-import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
+import { insidePolygon, polygonArea, polygonCentre } from '../math/plane/polygon.js';
 
 const ground = campusGround(laidPlans),
   land = layCountry(ground),
@@ -106,4 +110,57 @@ test('the car parks of the quarter have their bays, each of them a quarter to a 
       full = cars.filter(car => bays.some(bay => Math.hypot(car.x - bay.x, car.z - bay.z) < 0.5)).length;
     assert.ok(full >= bays.length / 4 && full <= Math.max(1, bays.length / 2), `car park ${lot}: ${full} of ${bays.length}`);
   }
+});
+
+test('every house of the staff has a roof of the same red tiles, and the four of stone have gables beside their stairs', () => {
+  const plans = closedPlans([]);
+  for (const { name, line } of STAFF_HOUSES) {
+    const [x, z] = polygonCentre(readMapLine(line)),
+      plan = plans.find(({ at, outline }) => insidePolygon(outline.map(([ox, oz]) => [at[0] + ox, at[1] + oz]), x, z)); // prettier-ignore
+    assert.ok(plan, name);
+    assert.deepEqual([plan.roof.surface, plan.roof.colour], ['pantiles', 0xb08468], name);
+    if (/^4[3-6]\./.test(name)) assert.equal(plan.roof.gables.length, 5, name);
+  }
+});
+
+test('14. and 15. Lojman are one long house too: each half has its door at the street, a storey apart, its name and its address', () => {
+  const block = closedPlans([]).filter(({ at: [x, z] }) => x > 130 && x < 192 && z > -606 && z < -570);
+  assert.equal(block.length, 1, 'one house where four stood');
+  const { doors } = readBuilding(block[0]),
+    outer = doors.filter(({ isOuter }) => isOuter).sort((a, b) => a.x - b.x),
+    addresses = createPlaceAddresses(places);
+  assert.equal(outer.length, 2);
+  assert.ok(Math.abs(outer[0].y - outer[1].y - 3) < 1e-6, 'the western one a storey higher');
+  for (const [i, number] of [14, 15].entries()) {
+    const { x, y, z, nx, nz } = outer[i],
+      [atX, atZ] = [block[0].at[0] + x + nx * 2, block[0].at[1] + z + nz * 2],
+      rise = block[0].y + y - land.heightAt(atX, atZ),
+      place = addresses.find(`location/staff-house-${number}`);
+    assert.ok(rise > -0.05 && rise < 0.4, `the land before ${number}. lies ${rise.toFixed(2)} m under its sill`);
+    assert.equal(place?.name, `${number}. Lojman`);
+    assert.ok(Math.abs(place.x - atX) < 12 && Math.abs(place.z + 590) < 8, `${place.name} at ${place.x}, ${place.z}`);
+  }
+  const at = (x0, z0, x1, z1) => BAYS.filter(({ x, z }) => x > x0 && x < x1 && z > z0 && z < z1).length;
+  assert.ok(at(138, -616, 174, -609) > 11 && at(169, -573, 190, -566) > 6 && at(192, -605, 208, -567) > 20, 'three car parks round it');
+});
+
+test('12. and 13. Lojman are the two halves of one long house: each has its door, its name on the map and its address', () => {
+  const block = closedPlans([]).filter(({ at: [x, z] }) => x > 25 && x < 100 && z > -662 && z < -626);
+  assert.equal(block.length, 1, 'one house where four stood');
+  const { doors, fronts, storeys } = readBuilding(block[0]),
+    long = Math.max(...fronts.map(({ from, to }) => Math.max(from[0], to[0])));
+  assert.ok(long > 62 && long < 65 && storeys.length === 5, `${long} m, four storeys and the foot in the ground`);
+  assert.equal(doors.filter(({ isOuter }) => isOuter).length, 2);
+  const addresses = createPlaceAddresses(places);
+  for (const [number, x] of [
+    [12, 80],
+    [13, 47],
+  ]) {
+    // prettier-ignore
+    const place = addresses.find(`location/staff-house-${number}`);
+    assert.equal(place?.name, `${number}. Lojman`);
+    assert.ok(Math.abs(place.x - x) < 8 && Math.abs(place.z + 640) < 8, `${place.name} at ${place.x}, ${place.z}`);
+  }
+  assert.ok(BAYS.filter(({ x, z }) => x > 41 && x < 80 && z > -673 && z < -655).length > 12, 'bays before its doors');
+  assert.ok(BAYS.filter(({ x, z }) => x > 4 && x < 29 && z > -652 && z < -619).length > 9, 'along the second street');
 });

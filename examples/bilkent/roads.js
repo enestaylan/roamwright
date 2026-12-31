@@ -22,6 +22,12 @@ import {
   COMMITTEE_PARK,
   LOWER_PARK,
   MARKET_PARK,
+  BLOCK_PARK,
+  BLOCK_ROW,
+  CHARGING_PARK,
+  EAST_NORTH_ROW,
+  EAST_PARK,
+  EAST_SOUTH_ROW,
   PARKING,
   RESEARCH_ROWS,
   RIDGE_ROWS,
@@ -82,12 +88,23 @@ const KEPT = readMapLine(
   ),
   isKept = ({ x, z }) => KEPT.some(([kx, kz]) => Math.hypot(kx - x, kz - z) < 1);
 // Cars turn straight in from the lane. With no aisle inside these short strips, a lengthwise row loses half the places (dorms/01, 06, 10).
+const BLOCK_ROWS = new Map([
+  // in from the street west of the island with the plane tree; two bays beside the way in, the others with their noses to the house
+  [BLOCK_PARK, { aisles: ['50.1,-675 50.1,-663.4', '42,-663.3 79,-663.3'], width: 6 }],
+  [BLOCK_ROW, { aisles: ['1.3,-622.9 31,-664.8'], width: 6 }],
+  [EAST_NORTH_ROW, { aisles: ['139,-618.2 173.2,-617.9'], width: 6 }],
+  [EAST_SOUTH_ROW, { aisles: ['189.6,-564.1 170,-564.3'], width: 6 }],
+  [EAST_PARK, { aisles: ['200.1,-604.8 200.1,-567.3'], width: 5.4 }],
+  [CHARGING_PARK, { aisles: ['106.7,-647 106.7,-629', '118,-629.2 106.7,-629.2'], width: 5.6 }],
+]);
 const DORM_ROWS = new Map([
   [PARKING[62], { line: readMapLine('-81.7,585 -82.55,595'), width: 6.6 }],
   [PARKING[74], { line: readMapLine('46.2,433.3 48.7,447.3'), width: 10 }],
   [PARKING[76], { line: readMapLine('-20.7,553.1 -21.94,563.1'), width: 6.7 }],
 ]);
 function markingsOf(lot, isFree, aisles) {
+  const byBlock = BLOCK_ROWS.get(lot);
+  if (byBlock) return { aisles: byBlock.aisles.map(line => ({ line: readMapLine(line), width: byBlock.width })), arrows: 0 };
   if (DORM_ROWS.has(lot)) return { aisles: [DORM_ROWS.get(lot)], bay: [2.5, 4.85], arrows: 0 };
   // The mapped aisle follows 7. Cadde. The short north row, the return beside the fence and the ranks before the sheds
   // have their own aisles. Leave room to turn in at either end of the return and drive through the south gate (around/43).
@@ -177,7 +194,7 @@ const layLots = isAnew => {
         ? [...ROUND_ROADS, ...(kerb || isSingle ? [] : paths)].filter(road => !aisles.includes(road) && isBy(points, road))
         : [],
       near = isAnew ? blocksBy(points) : [],
-      beside = kerb || row ? 0 : 0.2,
+      beside = kerb || row || BLOCK_ROWS.has(PARKING[lot]) ? 0 : 0.2,
       isFree = (x, z) =>
         (!kerb || STOPS.every(stop => Math.hypot(stop.x - x, stop.z - z) > 3.5)) &&
         !near.some(block => insidePolygon(block, x, z)) &&
@@ -191,10 +208,10 @@ const layLots = isAnew => {
       isUsable,
       ...{ paint: 0.12, wear: 0.24 }, // the lines are plain to see, from above too (north/51)
       ...(kerb && { kerb, bay: [5.8, 2.3], paint: 0 }),
+      arrows: 23,
       ...markingsOf(PARKING[lot], isFree, aisles),
       rise: -KERB,
       under: PAINT.under,
-      arrows: 23,
       isKept,
       fits: isAnew ? null : fitting[lot],
     });
@@ -222,7 +239,7 @@ const isInBay = (x, z) =>
       [wx, wz] = bay.way;
     return Math.abs(dx * wx + dz * wz) < CAR[0] + 0.2 && Math.abs(dz * wx - dx * wz) < CAR[1] + 0.25;
   });
-const STRIPS = new Set(PARKING.flatMap((line, lot) => (RESEARCH_ROWS.has(line) ? [rowOf(lot)] : []))); // whose cars stand along the road, with no tree between
+const STRIPS = new Set(PARKING.flatMap((line, lot) => (RESEARCH_ROWS.has(line) || BLOCK_ROWS.has(line) ? [rowOf(lot)] : []))); // whose cars stand along the road, with no tree between
 const between = [];
 for (const { x, z, way, directed, lot } of BAYS) {
   // The north and west edges at the arts faculties have their own barberry, birches and clusters of globes.

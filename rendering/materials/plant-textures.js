@@ -111,7 +111,7 @@ export function barkTexture() {
     data.set(pixels, size * size * 2 * kind);
     if (--left) return;
     bark.needsUpdate = true;
-    onCardOnly(bark);
+    onCardOnly(bark, { isOwn: true });
   };
   for (let kind = 0; kind < BARK_COUNT; kind++) {
     if (painter) paint(kind, lay(kind));

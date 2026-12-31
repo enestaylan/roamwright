@@ -32,6 +32,7 @@ import { CLEARING } from './around/lower-bank.js';
 import { isBeyond, treesAround } from './country.js';
 import { GATE_SHRUBS, GATE_WOODS } from './data/gates.js';
 import { DRY_GROUND, DRY_SHRUBS, DRY_TREES, WORKS_ENTRIES, WORKS_FRONT } from './data/dry-ground.js';
+import { NORTHERN_SHRUBS } from './data/northern-verges.js';
 import { TERRACE_PLANTS } from './data/food-terrace.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, PINE_BEND, WOODS } from './data/map.js';
@@ -64,6 +65,8 @@ import {
   TREES_BY_WALKS,
   WOOD,
 } from './data/planting.js';
+import { GATE_ROOM } from './around/side-drives.js';
+import { LAWN_PLANTS } from './data/side-drives.js';
 import { OPEN_HERE, plantsHere } from './dorms/planting.js';
 import { trees as mosqueTrees } from './mosque/gardens.js';
 import { onMap, TERRACE, west } from './mosque/site.js';
@@ -166,13 +169,17 @@ const EYES = views.filter(({ fly }) => !fly).map(({ eye: [x, , z] }) => ({ x, z 
   isPastEyes = ({ x, z }) => EYES.every(eye => Math.hypot(eye.x - x, eye.z - z) > BEFORE_EYES);
 
 const pineBend = readMapLine(PINE_BEND),
-  openGrass = createOutlineField(OPEN_GRASS.map(readMapLine)),
+  // The garden and woodland mixes can both reach the same street. North/64, 83 and 121 show green crowns here.
+  northernRoads = roads.filter(({ name, isLane }) => !isLane && ['1598. Cadde', '1609. Sokak', '1610. Sokak'].includes(name)),
+  fork = readMapLine('10,-455 54,-501 58,-497 14,-451'),
+  // North/60 looks back across the mown grass between the Engineering trees.
+  openGrass = createOutlineField([...OPEN_GRASS, '99,-335 94,-345 81,-361 75,-357 88,-333'].map(readMapLine)),
   eastBank = readMapLine(EAST_BANK),
   // The map stops at the dining room wall. On the slope below the projecting deck, crowns reach the tables.
   onBank = turnedAbout(...marmara.at, marmara.turn ?? 0),
   terraces = canteen.decks.map(({ outline }) => insetPolygon(outline, -CROWN).map(([x, z]) => onBank(x, z))),
   // Trees set out from the noses of parked cars can reach across the verge into the gates.
-  treeless = [...TREELESS.map(readMapLine), ...terraces, ...WORKS_ENTRIES.map(entry => entry.points)],
+  treeless = [...TREELESS.map(readMapLine), ...GATE_ROOM, ...terraces, ...WORKS_ENTRIES.map(entry => entry.points)],
   front = { line: WORKS_FRONT, box: pathBox(WORKS_FRONT) },
   isTreeless = (x, z) => nearestPathPoint(front, x, z, 0.4, near) || treeless.some(points => insidePolygon(points, x, z));
 
@@ -231,7 +238,8 @@ function firstPlaces(isOpen, seed, clear) {
       for (const [x, z] of spread(points, apart, random))
         if (isOpen(x, z) && lineDistance(rim, x, z) > inside) stand(kinds[Math.floor(pick() * kinds.length)], x, z, sizedBy(pick, size));
   for (const { x, z } of LOT_TREES) stand(LOT_KINDS[Math.floor(pick() * LOT_KINDS.length)], x, z, 0.46 + 0.2 * pick());
-  for (const [name, size, line] of RESEARCH_TREES) for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
+  for (const [name, size, line] of [...RESEARCH_TREES, ...LAWN_PLANTS])
+    for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   stand('goldenCypress', 123.56, -432.39, 0.41);
   stand('goldenCypress', 117.33, -426.91, 0.57);
   for (const [name, [line, size]] of Object.entries(BY_EE)) for (const [x, z] of readMapLine(line)) stand(name, x, z, size, true);
@@ -273,19 +281,22 @@ function bankPlaces(isFree, seed, inPits, isOpen) {
         if (random() > chance || !insidePolygon(bed.points, x, z) || lineDistance(bed.rim, x, z) > deep || !isFree(x, z, kind)) continue;
         if (!buckets.some(x, z, one.r, other => Math.hypot(other.x - x, other.z - z) < one.r)) set.push(one);
       }
-  const onLawns = [...GROUPS, ...DRY_SHRUBS, ...GATE_SHRUBS]
-    .filter(({ half }) => !half)
-    .flatMap(bush => readMapLine(bush.at).map(([x, z]) => ({ x, z, bush })));
+  // These banks are planted independently of the gate and the fountain.
+  const north = mulberry32(seed * 17 + 1),
+    onLawns = [...GROUPS, ...DRY_SHRUBS, ...GATE_SHRUBS]
+      .filter(({ half }) => !half)
+      .flatMap(bush => readMapLine(bush.at).map(([x, z]) => ({ x, z, bush })));
   // (those set one by one on a lawn are told of: they stand on a verge kept mown too)
   for (const { x, z, bush } of [...inPits, ...onLawns])
     for (let k = 0; bush && k < bush.count; k++) {
-      const [turn, out] = [((k + 0.6 * random()) * 6.283) / bush.count, bush.reach * Math.sqrt(0.1 + 0.9 * random())],
+      const draw = NORTHERN_SHRUBS.includes(bush) ? north : random;
+      const [turn, out] = [((k + 0.6 * draw()) * 6.283) / bush.count, bush.reach * Math.sqrt(0.1 + 0.9 * draw())],
         [px, pz] = [x + Math.cos(turn) * out, z + Math.sin(turn) * out];
       const dry = DRY_SHRUBS.includes(bush);
       if (!bush.half && !dry && !isFree(px, pz, bush.kind, true)) continue;
       // A dry bank admits its own tufts, but their spread can reach the road.
       // Draw their sizes and turns first so a clipped tuft changes no neighbour.
-      const plant = { x: px, z: pz, kind: bush.kind, size: sizedBy(random, bush.size), turn: 6.3 * random(), r: 1 };
+      const plant = { x: px, z: pz, kind: bush.kind, size: sizedBy(draw, bush.size), turn: 6.3 * draw(), r: 1 };
       if (!dry || isOpen(px, pz)) set.push(plant);
     }
   // A low fringe at the rim and taller shoots between the stems. Keep the spreading tips off the bench.
@@ -349,6 +360,15 @@ function treePlaces(isOpen, seed, clear = [], standing = [], more = [], fillSlop
         name = 'blackPine';
         size *= 0.8;
       }
+      if (insidePolygon(fork, x, z)) {
+        name = 'blackPine';
+        size *= 0.68;
+      } else if (
+        z < -140 &&
+        (name === 'plum' || name === 'redPlum') &&
+        northernRoads.some(({ line, width }) => lineDistance(line, x, z) < width / 2 + 11)
+      )
+        name = 'ash';
       const kind = formOf(name, form ?? of(x, z, 13));
       if (isBare(x, z, isTold)) return;
       if (form === undefined && (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z))) return;
