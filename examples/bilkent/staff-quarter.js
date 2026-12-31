@@ -171,13 +171,23 @@ export const staffAreas = () => [
   },
 ];
 
-// How far from a place towards `[ux, uz]` the edge of a road or a car park lies, metres, 6 at the most.
+const FARTHEST = 6; // metres
+// How far from a place towards `[ux, uz]` the edge of a road or a car park lies, metres, no more than that.
 const LOTS = PARKING.map(readMapLine).filter(points => points.some(point => isInQuarter(...point)));
 function roomToKerb([x, z], [ux, uz]) {
-  const isDriven = (px, pz) =>
-    LOTS.some(points => insidePolygon(points, px, pz)) || ROUND_ROADS.some(({ line, width }) => awayFrom(line, px, pz) < width / 2);
+  // of all roads only the few pieces that one can reach at all
+  const pieces = ROUND_ROADS.flatMap(({ line, width }) =>
+      line.slice(1).flatMap((to, i) => {
+        const from = line[i],
+          reach = FARTHEST + width / 2,
+          isBy = (axis, at) => Math.min(from[axis], to[axis]) < at + reach && Math.max(from[axis], to[axis]) > at - reach;
+        return isBy(0, x) && isBy(1, z) ? [{ from, to, half: width / 2 }] : [];
+      }),
+    ),
+    isDriven = (px, pz) =>
+      LOTS.some(points => insidePolygon(points, px, pz)) || pieces.some(({ from, to, half }) => nearestOn(from, to, px, pz).off < half);
   let far = 0;
-  while (far < 6 && !isDriven(x + ux * far, z + uz * far)) far += 0.2;
+  while (far < FARTHEST && !isDriven(x + ux * far, z + uz * far)) far += 0.2;
   return far;
 }
 
