@@ -30,7 +30,7 @@ export const GATE_THINGS = [
   {
     ...at([-1.3, -0.1]),
     kind: 'guardHouse',
-    ...{ wide: 4.8, deep: 4.1, high: 3.35, fall: 0.5, eave: 0.1, colour: 0xf0ede4, wear: 0.12, roof: 0x5f3f38, frame: 0x1f2022, glass: 0x20282c },
+    ...{ wide: 4.8, deep: 4.1, high: 3.35, fall: 0.5, eave: 0.1, colour: 0xf4f2ec, wear: 0.05, roof: 0x5f3f38, frame: 0x1f2022, glass: 0x20282c },
     ...{ sill: 1.08, head: 2.3, windows: { front: [[0.05, 0.95]], back: [[0.5, 0.82]] }, doors: { left: [[0.08, 0.3]] } },
     board: { text: 'Bilkent Üniversitesi', high: 1.02, out: 0.3, round: 0.5, colour: 0xeeeeec, ink: 0x2d4f95, badge: 'shield', badgeColours: [0x4a62a0, 0xc4483c] },
     solid: [2.4, 2.05, 3.3],
@@ -58,7 +58,7 @@ export const GATE_THINGS = [
     solid: [1.6, 2.2, 3.4],
   },
   // its barriers stand open for whoever comes and goes
-  ...[[1377.2, -13.4, 1], [1377.2, -22.8, -1], [1383.4, -5.6, -1], [1383.4, 5.6, 1]].map(([x, z, way]) => ({ x, z, ax: 0, az: -way, pick: 0.5, kind: 'boom', box: ORANGE, long: 3.6, open: 1.32, solid: [0.2, 0.2, 1.1] })),
+  ...[[1377.2, -13.4, 1], [1377.2, -22.8, -1], [1387.8, -5.9, -1], [1387.8, 3.1, 1]].map(([x, z, way]) => ({ x, z, ax: 0, az: -way, pick: 0.5, kind: 'boom', box: ORANGE, long: 3.6, open: 1.32, solid: [0.2, 0.2, 1.1] })),
   { x: 1388.6, z: -12.9, ax: -1, az: 0, pick: 0.5, kind: 'roadSign', face: 'stop', text: 'DUR', up: 0.9, solid: [0.1, 0.1, 1.4] },
 ]; // prettier-ignore
 
@@ -69,7 +69,7 @@ export const GATE_RAIL = {
 }; // prettier-ignore
 
 const PAVERS = { surface: 'flags', colour: 0xb9aaa2, wear: 0.5, seed: 6 }, // greyish pink (road/02)
-  TURF = { surface: 'grass', colour: 0x4d6b35, wear: 0.15, seed: 4, covered: true };
+  TURF = { surface: 'grass', colour: 0x4d6b35, wear: 0.15, seed: 4 };
 
 /** What the islands are laid with. They reach under the road, whose kerbs cut them. */
 export const GATE_GROUND = [
@@ -78,6 +78,8 @@ export const GATE_GROUND = [
   { ...TURF, points: outline([[5, -2.4], [17.6, -2.4], [18.8, -0.8], [18.8, 0.6], [17.6, 2.2], [5, 2.2]]) },
   { ...PAVERS, colour: 0xb1aca3, points: [[1373, -14.6], [1395, -14.6], [1395, -4], [1373, -4]] },
   { surface: 'soil', colour: 0x6a5440, wear: 0.5, points: [[1390.6, -12.2], [1392.6, -11.6], [1392.6, -6.6], [1390.6, -6.6]] },
+  { ...PAVERS, colour: 0xb1aca3, points: [[1380, 1], [1396, 1], [1396, 9], [1380, 9]] },
+  { surface: 'soil', colour: 0x6a5440, wear: 0.5, points: [[1384, 2.4], [1391, 2.4], [1391, 6.6], [1389, 6], [1384, 3.4]] },
 ]; // prettier-ignore
 
 const told = places =>
@@ -88,6 +90,7 @@ const told = places =>
 export const GATE_SHRUBS = [
   { at: told([[5.9, -1.7], [6.3, 1.6], [7.4, 0.4], [8.6, -1.6], [9.4, 1.5], [10.6, -0.3], [11.4, 1.6], [11.8, -1.7]]), kind: 'rose', reach: 0.35, count: 2, size: [0.8, 1.15] },
   { at: told([[13.8, -1.1], [14.6, 1], [15.9, -0.2], [17.1, -0.6], [17.3, 0.9]]), kind: 'spreadingJuniper', reach: 0.15, count: 1, size: [0.5, 0.66] },
+  { at: '1387.6,3.3 1389.9,3.6 1390,5.2', kind: 'spreadingJuniper', reach: 0.2, count: 1, size: [0.4, 0.55] },
   { at: '1391.6,-11.4 1391.5,-7.4', kind: 'lilac', reach: 0.2, count: 1, size: [0.9, 1.2] },
   { at: '1391.7,-10.2 1391.6,-8.8', kind: 'rose', reach: 0.4, count: 2, size: [0.8, 1.1] },
 ]; // prettier-ignore
