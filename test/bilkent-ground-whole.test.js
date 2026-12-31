@@ -420,7 +420,7 @@ test('the grid runs down the promenade and turns below the statue, with cast cov
   assert.equal(ground.fans[walk.seed - 4].pattern, 'quarters');
   assert.equal(square.seed, walk.seed);
   assert.ok(Math.abs(square.turn - walk.turn - Math.PI / 4) < 1e-6);
-  const drains = ground.areas.filter(area => area.surface === 'drain' && area.line[0][1] > 150);
+  const drains = ground.areas.filter(area => area.surface === 'drain' && area.line && area.line[0][1] > 150);
   assert.equal(drains.length, 3);
   for (const {
     line: [[ax, az], [bx, bz]],
