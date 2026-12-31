@@ -14,6 +14,7 @@
  * @level matter
  * @module
  */
+import { letGo } from '../../math/numbers/array-room.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
 /** What a corner says of the two sides of its face that end there, added together: its foot or head is an edge, or its left or right one is. */
@@ -185,5 +186,6 @@ export function* wornSidesWork(position, faces = position.length / 12, { sharp =
       marks[face + TO[side]] |= mark;
     }
   }
+  letGo(way, middle, begins, longs, met, runs, next, names, lines);
   return marks;
 }

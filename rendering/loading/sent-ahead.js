@@ -15,7 +15,7 @@
  * @need no jolt when one turns round or flies on, and no second copy of what the card has
  * @module
  */
-import { attributeStore } from '../../geometry/meshes/geometry-view.js';
+import { attributeStore, isKeptOnPage } from '../../geometry/meshes/geometry-view.js';
 import { createPreShow } from './pre-show.js';
 import { watchWaiting } from './pre-show-collect.js';
 
@@ -29,7 +29,7 @@ function isHeld({ attributes, index }) {
   for (const attribute of index ? [...Object.values(attributes), index] : Object.values(attributes)) {
     if (attribute.isGLBufferAttribute) continue;
     const { store, array } = attributeStore(attribute);
-    if (array?.length && Object.hasOwn(store, 'onUploadCallback') && !store.keeps) return true;
+    if (array?.length && Object.hasOwn(store, 'onUploadCallback') && !isKeptOnPage(store)) return true;
   }
   return false;
 }
