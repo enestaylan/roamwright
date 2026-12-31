@@ -326,6 +326,10 @@ Level 6 of 6; made of: [A world](world.md). [All needs](README.md).
 
 `sceneMarkersIn` of `motion/visitor/marker-arrival.js`: [its smallest example](motion-visitor.md#a-visitor-set-down-facing-what-they-came-to-see).
 
+## A visitor who jumps to a place that is not ready sees that it is loading
+
+`createArrivalWait` of `runtime/loading/arrival-wait.js`: [its smallest example](runtime-loading.md#a-visitor-who-jumps-to-a-place-that-is-not-ready-sees-that-it-is-loading).
+
 ## A visitor who walks and flies, on a desk and on a phone
 
 `createWalkAndFly` of `motion/visitor/walk-and-fly.js`: [its smallest example](motion-visitor.md#a-visitor-who-walks-and-flies-on-a-desk-and-on-a-phone).
