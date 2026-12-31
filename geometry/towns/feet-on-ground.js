@@ -36,8 +36,8 @@ const LEVEL = new Set([
   ...['stop', 'kiosk', 'pillar', 'tallSign', 'noticeBoard', 'wayBoard', 'wordPanel', 'binNiche'],
   ...['planter', 'swings', 'slide', 'sandpit', 'carpetBeam', 'porterHut', 'guardHouse', 'barrierCabinet'],
 ]);
-/** Those one sits on: level as well, as high as the ground lies under their middle, where whoever sits there is. */
-const SEATS = new Set(['bench', 'wedgeBench', 'tables', 'stool']);
+/** Seats stay at the height of the sitter and a boom at the height of its cabinet, even with the far foot on a higher kerb. */
+const AT_ORIGIN = new Set(['bench', 'wedgeBench', 'tables', 'stool', 'boom']);
 /** Those that would roll: where the ground falls they stand on a level slab. */
 const ROLLS = new Set(['container']);
 
@@ -119,7 +119,7 @@ export function groundBearing({ heightAt, reach = 3 }) {
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
  * @param {boolean} [o.level] Whether it stays level; as its kind does unless told.
  */
-export function feetOnGround(faces, from, row, { heightAt, level = LEVEL.has(row.kind) || SEATS.has(row.kind) }) {
+export function feetOnGround(faces, from, row, { heightAt, level = LEVEL.has(row.kind) || AT_ORIGIN.has(row.kind) }) {
   const { position } = faces,
     { x, y, z, ax, az } = row,
     [first, last] = [from * 12, faces.faces * 12],
@@ -137,7 +137,8 @@ export function feetOnGround(faces, from, row, { heightAt, level = LEVEL.has(row
     faces.slab([left - SLAB.rim, right + SLAB.rim], [low - SLAB.under, up], [back - SLAB.rim, front + SLAB.rim], SIDE.all - SIDE.bottom);
     return;
   }
-  const seat = SEATS.has(row.kind) ? 0 : top,
+  const seat = AT_ORIGIN.has(row.kind) ? 0 : top,
+    foot = row.kind === 'boom' ? 0 : FOOT,
     share = (value, most) => Math.min(most, Math.max(0, value)),
     under = at => {
       const [dx, dz] = [position[at] - x, position[at + 2] - z],
@@ -148,7 +149,7 @@ export function feetOnGround(faces, from, row, { heightAt, level = LEVEL.has(row
         far = rise[n + columns + 1] + (rise[n + columns + 2] - rise[n + columns + 1]) * (i - column);
       return near + (far - near) * (j - line);
     };
-  for (let at = first; at < last; at += 3) position[at + 1] += level && position[at + 1] > y + FOOT ? seat : under(at);
+  for (let at = first; at < last; at += 3) position[at + 1] += level && position[at + 1] > y + foot ? seat : under(at);
 }
 
 /**
