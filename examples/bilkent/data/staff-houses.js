@@ -4,7 +4,7 @@
  * @module
  */
 /** Each house as a row of the map: `way` its number there, `storeys`, `door` and `path` from it to the road, the height of its `floor`, metres, where the road before it was cut or filled (else the land's own at the door), and `line`, its outline.
- * With `isBlock` it is one half of the long house of `lojmans/long-block.js`, which street views of 2020 and the satellite of 2026 show where the map of 2016 still has the four houses of `ways`. */
+ * With `isBlock` it is one half of the long house of `long-block.js`, which street views of 2020 and the satellite of 2026 show where the map of 2016 still has the four houses of `ways`. */
 export const STAFF_ROWS = [
   {
     name: '1. Lojman',

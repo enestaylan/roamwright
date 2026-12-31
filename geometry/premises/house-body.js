@@ -16,6 +16,7 @@
  * @module
  */
 import { bentOutline } from '../../math/plane/curve.js';
+import { onWall, outerWalls } from './house-ground.js';
 
 const FOOT = 5, // metres its walls go down under its lowest floor, unless told
   LOW = 0.6, // where on a slope a floor lies that nobody has told, between the lowest corner of the house and the highest
@@ -68,13 +69,45 @@ function stretchOf({ from, to, look }, outline, { looks, cellars, count }) {
   return rows;
 }
 
+// A roof whose parts and chimneys are told in the world, in the frame of the plan.
+const roofFrom = (roof, here) =>
+  roof && {
+    ...roof,
+    ...(Array.isArray(roof.parts) && { parts: roof.parts.map(points => points.map(here)) }),
+    ...(Array.isArray(roof.chimneys) && { chimneys: roof.chimneys.map(here) }),
+  };
+
+// What hangs on the walls that `fronts` tell: rain pipes from the eave to the ground, and rows of panels on the roof over them. Rows of `buildFitting` in the world.
+function hangingsOf(fronts, points, { top, level, roof, pipe, groundAt }) {
+  const walls = outerWalls(points),
+    under = top - (roof?.slope ?? 0) * (roof?.eave ?? 0);
+  return fronts.flatMap(({ from, pipes = [], panels }) => {
+    if (!pipes.length && !panels) return [];
+    const wall = walls[points.findIndex(([x, z]) => Math.hypot(x - from[0], z - from[1]) < AT_CORNER)],
+      row = u => {
+        const [x, z] = onWall(wall, u);
+        return { x, z, ax: wall.ax, az: wall.az, pick: 0.5 };
+      };
+    return [
+      ...pipes.map(u => {
+        const foot = Math.max(level, groundAt(...onWall(wall, u, 0.3))) + 0.04;
+        return { ...row(u), ...pipe, kind: 'rainPipe', y: foot, high: under - foot - 0.06, reach: (roof?.eave ?? 0) - 0.05 };
+      }),
+      ...(panels ? [{ ...row(0), kind: 'slopePanels', y: top, slope: roof.slope, rows: panels }] : []),
+    ];
+  });
+}
+
 /**
  * @param {object} house
  * @param {number[][]} house.points Its outline in the world, `[x, z]`, metres. @param {string} [house.name='House'] What it is called.
  * @param {number[]} house.storeys How high each is, from the lowest. @param {number} [house.cellars=0] How many of them lie under the ground floor: with windows, for a slope leaves them open.
- * @param {number} house.colour Its walls. @param {object} [house.roof] As a plan's.
+ * @param {number} house.colour Its walls. @param {object} [house.roof] As a plan's; the `parts` it is made of and the places of its `chimneys`, where they are told one by one, in the world as the outline is.
  * @param {string} house.look Which of `looks` its fronts are of.
- * @param {{ from: number[], to: number[], look: string }[]} [house.fronts=[]] Stretches of its wall, from one corner on to another in the order of its outline, that have a front of their own.
+ * @param {{ from: number[], to: number[], look: string, pipes?: number[], panels?: { along: number, up: number, count: number }[] }[]} [house.fronts=[]] Stretches of its wall, from one corner on to
+ *   another in the order of its outline, that have a front of their own. On the first wall of one hang its `pipes`, where rain comes down, metres from that wall's left end as seen from outside; over it
+ *   lie its `panels` to the sun, on the slope of a pitched roof, as the `rows` of `slopePanels` (house-fittings.js). `closedSquares` builds both, as the plan's `fittings`.
+ * @param {{ colour?: number, thick?: number }} [house.pipe] What the rain pipes are like.
  * @param {number} [house.bent] Metres between the points of its round walls, where its outline has too few.
  * @param {number} [house.y] Its ground floor, metres; by the land under it (`floorOnSlope`) unless told.
  * @param {boolean} [house.isInSlope=false] Whether it has no window where the land stands against its wall: a cellar then looks out only where the slope leaves it open.
@@ -88,7 +121,7 @@ function stretchOf({ from, to, look }, outline, { looks, cellars, count }) {
  * @returns {object} A plan for `readBuilding`.
  */
 export function houseBody(
-  { points: told, name = 'House', storeys, cellars = 0, colour, roof, look, fronts = [], bent, y, doors, door, isInSlope = false },
+  { points: told, name = 'House', storeys, cellars = 0, colour, roof, look, fronts = [], pipe, bent, y, doors, door, isInSlope = false },
   { looks, groundAt, foot = FOOT },
 ) {
   const level = y ?? floorOnSlope(told, groundAt),
@@ -106,9 +139,12 @@ export function houseBody(
         ...(i === cellars && ground && { front: ground }),
       })),
     ],
+    top = level + storeys.slice(cellars).reduce((sum, height) => sum + height, 0),
+    fittings = hangingsOf(fronts, told, { top, level, roof, pipe, groundAt }),
     places = doors?.length ? doors.map(here) : [middleOfLongest(outline)];
   return {
-    ...{ name, at: [x0, z0], y: level, outline, cellars: cellars + 1, roof },
+    ...{ name, at: [x0, z0], y: level, outline, cellars: cellars + 1, roof: roofFrom(roof, here) },
+    ...(fittings.length && { fittings }),
     ...(isInSlope && { landAt: (x, z) => groundAt(x + x0, z + z0) - level }),
     front: { ...front, windows, wall: { surface: 'render', wear: 0.12, ...wall, colour: paler(colour) } },
     fronts: fronts.flatMap(({ from, to, ...stretch }) =>

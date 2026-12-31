@@ -73,3 +73,18 @@ test('the glazed frame of a shut entrance fits its opening and leaves the door b
   assert.equal(framed.painted.faces, plain.painted.faces);
   assert.ok(framed.faces.faces > plain.faces.faces);
 });
+
+test('rain pipes and panels to the sun hang where the walls of a house tell them, and its roof is told in the world as they are', () => {
+  const roof = { kind: 'pitched', slope: 0.4, eave: 0.6, parts: [points], chimneys: [[115, 26]] }, // prettier-ignore
+    fronts = [{ from: [100, 32], to: [130, 32], look: 'grid', pipes: [4], panels: [{ along: 2, up: 0.3, count: 5 }] }],
+    plan = houseBody({ ...row, y: 3, roof, fronts, pipe: { colour: 0x123456 } }, { looks, groundAt }),
+    [pipe, panels] = plan.fittings;
+  assert.deepEqual([pipe.kind, pipe.x, pipe.z, pipe.colour], ['rainPipe', 104, 32, 0x123456]);
+  assert.ok(Math.abs(pipe.y + pipe.high - (3 + 9 - 0.24)) < 0.1, 'from the ground up to the eave');
+  assert.ok(pipe.y >= groundAt(104, 32) && Math.abs(pipe.reach - 0.55) < 1e-9);
+  assert.deepEqual([panels.kind, panels.x, panels.y, panels.z, panels.slope], ['slopePanels', 100, 12, 32, 0.4]);
+  const { roof: read } = readBuilding(plan);
+  assert.deepEqual(read.chimneys, [[15, 6]]);
+  assert.ok(read.parts.flat().every(([x, z]) => x >= 0 && x <= 30 && z >= 0 && z <= 12));
+  assert.equal(houseBody(row, { looks, groundAt }).fittings, undefined);
+});

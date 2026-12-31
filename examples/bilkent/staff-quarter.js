@@ -17,16 +17,17 @@ import market from './buildings/meteksan.js';
 import { HOUSES } from './data/houses.js';
 import { ROUND_ROADS } from './outskirts.js';
 import { PARKING } from './data/map.js';
+import { LONG_BLOCK } from './data/long-block.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import { TRAVERTINE } from './lojmans/houses.js';
-import { BLOCK_FLOOR } from './lojmans/long-block.js';
 import { isOfStaff, NORTHERN_WALKS } from './road-looks.js';
 import { bareLand } from './levels.js';
 
 const CREAMS = [0xe6dfcd, 0xe2dac6, 0xe9e3d4, 0xddd4be],
   TILES = { kind: 'pitched', slope: 0.44, eave: 0.95, surface: 'pantiles', colour: 0xb08468, wear: 0.5, parts: 'wings', chimneys: 2 };
 
-const STOREY = 3, // metres
+const { y: BLOCK_FLOOR } = LONG_BLOCK,
+  STOREY = 3, // metres
   STEP = 0.17, // of the sill before a door
   BY_DOOR = 2.6; // to either side of a door's middle the ground is level
 
