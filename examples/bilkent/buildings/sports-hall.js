@@ -46,7 +46,49 @@ const CORRIDOR = {
 };
 
 // Where those who teach here sit, beside the way to the courts.
-const COACHES = { name: 'coaches', use: 'office', sign: 'ANTRENÖRLER', doors: [{ to: 'corridor', along: 0.7 }], floor: { surface: 'tile', colour: 0xa9a59b } }; // prettier-ignore
+const COACHES = {
+  name: 'coaches',
+  sign: 'ANTRENÖRLER',
+  doors: [{ to: 'corridor', along: 0.7 }],
+  floor: { surface: 'tile', colour: 0xa9a59b },
+  things: [
+    // four desks in two pairs, lockers and a cupboard, a place to sit down over a plan of play
+    {
+      thing: 'desk',
+      wide: 1.4,
+      deep: 0.7,
+      wood: 0xb08a5c,
+      places: [
+        [34.2, 3.2, 0],
+        [34.2, 3.92, Math.PI],
+        [38.6, 3.2, 0],
+        [38.6, 3.92, Math.PI],
+      ],
+    },
+    {
+      thing: 'swivelChair',
+      places: [
+        [34.2, 2.5, 0],
+        [34.3, 4.65, Math.PI],
+        [38.5, 2.45, 0],
+        [38.6, 4.7, Math.PI],
+      ],
+    },
+    {
+      thing: 'monitor',
+      y: 0.75,
+      places: [
+        [34.2, 3.42, Math.PI],
+        [38.6, 3.7, 0],
+      ],
+    },
+    { thing: 'lockers', across: 5, tiers: 2, high: 1.9, ajar: 0, places: [[42.2, 0.7, 0]] },
+    { thing: 'noticeBoard', y: 0.95, wide: 2.4, places: [[36.4, 8.24, Math.PI]] },
+    { thing: 'paddedBench', places: [[31.4, 7.9, Math.PI]] },
+    { thing: 'sportsBag', color: 0x2b3f66, places: [[41.2, 7.7, 0.3]] },
+    { thing: 'wallClock', y: 2.4, places: [[36.4, 0.354, 0]] },
+  ],
+};
 
 // What the games need, on the court's own level in the low corner of the house.
 const STORE = {
@@ -54,7 +96,7 @@ const STORE = {
   floor: { surface: 'concrete', colour: 0x8e8b84 },
   doors: [{ to: 'court', at: [2.6, SOUTH], wide: 1.8, high: 2.2, leaves: 2, look: { color: 0xa8303a } }],
   things: [
-    { thing: 'ballRack', caged: true, places: [[4.6, 40.4, Math.PI], [6.3, 40.4, Math.PI]] }, // prettier-ignore
+    { thing: 'ballRack', caged: true, places: [[4.6, 40.4, Math.PI]] },
     { thing: 'ballRack', down: 2, balls: [0xe6e2d4, 0x2f5f9a, 0xd9b52a], ball: 0.21, places: [[8, 40.4, Math.PI]] },
     { thing: 'steelShelves', places: [[9.9, 38, RIGHT], [9.9, 36.4, RIGHT]] }, // prettier-ignore
     { thing: 'matPile', many: 9, places: [[1.4, 38.6, LEFT], [1.4, 36.2, LEFT]] }, // prettier-ignore
