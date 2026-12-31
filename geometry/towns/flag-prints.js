@@ -62,21 +62,45 @@ export function crescentPrint({ wide, high, ground, ink, size = 0.56, at: [x, y]
 }
 
 /**
- * Two halves of a cloth, one over the other, with a round seal on them: a ring, and a word in its middle.
+ * Two halves of a cloth, one over the other, with a round seal on them: a ring, and a word in its middle, or a name written round it and a badge.
  *
  * @param {object} o
  * @param {number} o.wide @param {number} o.high The sheet's metres. @param {number} o.upper @param {number} o.lower @param {number} o.seal sRGB.
  * @param {number} [o.slant=0] How much higher, as a share of its height, the halves meet at the right. @param {number} [o.size=0.6] The seal's breadth as a share of the sheet's.
  * @param {string} [o.word=''] Across the seal, in capitals. @param {number} [o.at=0.55] The height of the seal's middle.
+ * @param {string[] | null} [o.around=null] What is written round it, over its top and under it, in capitals: the seal is then pale to its middle, its letters and its rings of the colour of `ink`.
+ * @param {number} [o.ink=0x3a4a78] sRGB. @param {{ points: number[][], colour: number }[]} [o.badge=[]] What it bears in its middle: outlines about 0, 0, the seal's radius 1.
  * @returns {import('./printed-face.js').Print}
  */
-export function sealPrint({ wide, high, upper, lower, seal, slant = 0, size = 0.6, word = '', at = 0.55 }) {
+export function sealPrint({
+  wide,
+  high,
+  upper,
+  lower,
+  seal,
+  slant = 0,
+  size = 0.6,
+  word = '',
+  at = 0.55,
+  around = null,
+  ink = 0x3a4a78,
+  badge = [],
+}) {
   const round = (share, colour, over) => ({ disc: [0.5, at, (size * share) / 2], colour, over }),
-    letter = (size * wide) / Math.max(6, word.length);
+    letter = (size * wide) / Math.max(6, word.length),
+    halves = { ground: lower, bands: [{ from: 0.5, to: 1 + Math.abs(slant) / 2, colour: upper, slant }] },
+    words = word ? [{ text: word, at: at - letter / high / 2, high: letter, colour: around ? ink : seal }] : [];
+  if (!around) return { ...halves, shapes: [round(1, seal, 0), round(0.84, lower, 1)], words };
+  const [over, under] = around,
+    [tall, half] = [(size * wide) / 15, size / 2],
+    outlines = badge.map(({ points, colour }, i) => ({ points: points.map(([x, y]) => [0.5 + x * half, at + (y * half * wide) / high]), colour, over: 4 + i * 0.4 })); // prettier-ignore
   return {
-    ground: lower,
-    bands: [{ from: 0.5, to: 1 + Math.abs(slant) / 2, colour: upper, slant }],
-    shapes: [round(1, seal, 0), round(0.84, lower, 1)],
-    words: word ? [{ text: word, at: at - letter / high / 2, high: letter, colour: seal }] : [],
+    ...halves,
+    shapes: [round(1, seal, 0), round(0.95, ink, 1), round(0.93, seal, 2), round(0.66, ink, 3), round(0.64, seal, 4), ...outlines],
+    words: [
+      { text: over, at, high: tall, colour: ink, round: { radius: half * 0.72 } },
+      { text: under, at, high: tall, colour: ink, round: { radius: half * 0.72 + tall / wide, under: true } },
+      ...words,
+    ],
   };
 }

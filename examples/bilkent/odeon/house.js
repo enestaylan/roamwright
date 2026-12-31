@@ -19,8 +19,7 @@ const SIDES = [1, -1],
   DARK = { surface: 'metal', colour: 0x24272a, wear: 0.4 },
   WHITE = { surface: 'paint', colour: METAL.bars, wear: 0.25 },
   VARNISHED = { surface: 'veneer', colour: 0xe8bb84, wear: 0.5, seed: 15 }, // the stage's floor, honey-coloured and trodden
-  DECKING = 0.03, // the boards over the stage's stone, metres
-  BASE = LEVELS.under; // how deep walls go
+  DECKING = 0.03; // the boards over the stage's stone, metres
 
 const arc = (radius, from, to, parts) =>
   Array.from({ length: parts + 1 }, (_, i) => {

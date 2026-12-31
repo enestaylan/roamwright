@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { releaseArray } from 'roamwright/geometry/meshes/geometry-view.js';
 import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
-import { plantBed } from 'roamwright/geometry/plants/planted-bed.js';
+import { hangingRows, plantBed } from 'roamwright/geometry/plants/planted-bed.js';
 import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
 import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
 import { standRounds } from 'roamwright/rendering/batches/copies-in-rounds.js';
@@ -22,6 +22,7 @@ import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
 import { SWALLOWS, flags } from './dressing.js';
 import { banks } from './ends.js';
+import { overhang } from './behind.js';
 import { AT, CHAIR, FOYER, HOUSE, LEVELS, UNDER_CLOTH, VEINED } from './figures.js';
 import { COURT_PAVING, planted } from './forecourt.js';
 
@@ -47,6 +48,10 @@ function plantJunipers(group, { wind, time }) {
   createPlantBeds({ material, casts, seed: 21 }).standRows(group, [
     ...planted().flatMap(({ points, y }, i) => plantBed(points, { layers: JUNIPER, heightAt: () => y, seed: 21 + i })),
     ...banks().flatMap(({ points, heightAt }, i) => plantBed(points, { layers: ON_BANKS, heightAt, seed: 61 + i })),
+    {
+      names: ['hangingIvy', 'hangingIvy'],
+      rows: [1, -1].flatMap(mirror => hangingRows(overhang(mirror), { every: 0.62, share: 0.7, size: [0.25, 0.75], seed: 3 + mirror })),
+    },
   ]);
 }
 

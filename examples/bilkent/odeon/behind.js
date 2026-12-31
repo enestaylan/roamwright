@@ -4,7 +4,7 @@
  * @module
  */
 import { roundFlights } from 'roamwright/geometry/premises/round-flights.js';
-import { BEHIND, HEAP, LEVELS, TRODDEN, rows } from './figures.js';
+import { AT, BEHIND, HEAP, LEVELS, TRODDEN, rows } from './figures.js';
 import { turned } from './mason.js';
 
 const BASE = LEVELS.under,
@@ -36,6 +36,24 @@ function planBehind(mirror) {
   return { ...roundFlights({ ...told, start }), door, start };
 }
 
+// how high the wall of the bank stands over the steps, by the share of the way: well over one's head, and down to a parapet where the stair leaves the slope behind
+const high = share => BEHIND.over + (BEHIND.parapet - BEHIND.over) * Math.min(1, Math.max(0, (share - 0.45) / 0.4));
+
+/**
+ * The top of that wall over the stair, where the ivy of the bank has come over it (22).
+ *
+ * @param {number} mirror 1 for the south, -1 for the north.
+ * @returns {number[][]} Points `[x, y, z]` of the campus, metres, the stair to the right of whoever goes along them.
+ */
+export function overhang(mirror) {
+  const line = behindRows(mirror).line(BEHIND.wide / 2),
+    angles = line.map(([x, , z]) => Math.atan2(z, -x)),
+    edge = line
+      .map(([x, y, z], i) => [x + AT.x, y + high((angles[i] - angles[0]) / (angles.at(-1) - angles[0])) + AT.y, z + AT.z])
+      .slice(0, Math.ceil(line.length * 0.6));
+  return mirror > 0 ? edge : edge.reverse();
+}
+
 /**
  * @param {ReturnType<import('./mason.js').createMason>} mason What it is built into.
  * @param {number} mirror
@@ -53,8 +71,6 @@ export function buildBehind({ block, rail }, mirror, { x, z }) {
   block([[x, z * mirror], [ix, z * mirror], [ix, iz], [ox, oz], [x, oz]], [BASE, LEVELS.loggia], { stuff: TRODDEN.deck }); // prettier-ignore
   for (const { points, up } of stair.steps) block(points, up, STEP);
   for (const { points, up } of stair.landings) block(points, up, { stuff: TRODDEN.deck });
-  // the wall of the bank stands high over one's head and comes down to a parapet where the stair leaves the slope behind
-  const high = share => over + (parapet - over) * Math.min(1, Math.max(0, (share - 0.45) / 0.4));
   for (const { points, up, cuts } of stair.wall({ high, thick: wall })) block(points, up, { cuts, worn: 0.015 });
   block([[x, oz], [ox, oz], corner(start, outer + wall), [x, oz + wall * mirror]], [BASE, LEVELS.loggia + over]); // prettier-ignore
   const { angle, y } = ends.at(-1),
