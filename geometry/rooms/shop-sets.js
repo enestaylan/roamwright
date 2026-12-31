@@ -25,6 +25,8 @@ import { evenly, laid } from './dining-sets.js';
 
 const HEAD = { high: 0.36, lit: 0xf6f3ea, power: 0.42, color: 0xe6e6e2, ink: 0x26282a }, // of the band over shelves
   BLOCK = { high: 0.12, color: 0xe9e7e2, foot: 0 }, // what figures stand on
+  PANEL = { high: 2.7, deep: 0.08, foot: 0, color: 0xe4e2dc }, // behind a desk
+  NAME = { high: 0.3, y: 2, stroke: 0.2, out: 0.03, color: 0x26282a }, // on that
   BACK = 0.03; // metres between a wall and what stands along it
 
 // Bays over a stretch: their middles, and the breadth of one.
@@ -216,12 +218,12 @@ export function figures({ at, turn = 0, wears, every = 0.72, block = {} }) {
  */
 export function payDesk({ at, turn = 0, wide = 3.2, tills = 1, off = 1.45, counter, wall = {}, name = null, letters }) {
   const { xs, wide: each } = baysOf(wide, wide / tills),
-    panel = { wide: wide + 0.8, high: 2.7, deep: 0.08, foot: 0, color: 0xe4e2dc, ...wall };
+    panel = { wide: wide + 0.8, ...PANEL, ...wall };
   return laid(
     [
       { thing: 'shopCounter', wide: each - 0.004, ...counter, places: xs.map(x => [x, off]) },
       ...(wall ? [{ thing: 'plinth', ...panel, places: [[0, BACK + panel.deep / 2]] }] : []),
-      ...(name ? [{ thing: 'wallName', text: name, high: 0.3, y: 2, stroke: 0.2, out: 0.03, color: 0x26282a, ...letters, places: [[0, wall ? BACK + panel.deep : 0]] }] : []), // prettier-ignore
+      ...(name ? [{ thing: 'wallName', text: name, ...NAME, ...letters, places: [[0, wall ? BACK + panel.deep : 0]] }] : []), // prettier-ignore
     ],
     at,
     turn,

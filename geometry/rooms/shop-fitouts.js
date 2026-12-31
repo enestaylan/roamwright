@@ -29,6 +29,11 @@ const RIGHT = Math.PI / 2, // from the left wall to the right
   ENTRY = 2.5, // free inside the front, metres
   FAR = 2.9; // free before the wall at the back, for the desk and who sells
 
+// Colours of what is not told: a sofa, the rug under it, the board behind a bed.
+const SOFA = 0xb09a80,
+  RUG = { border: 0x6a6258, cloth: 0xb8ada0, yarn: 0xd0c8bc },
+  HEADBOARD = 0x9a8c7c;
+
 // Middles of units in a field of the floor, row by row from the front.
 const fieldOf = (across, inwards) => inwards.flatMap(v => across.map(u => [u, v]));
 
@@ -210,11 +215,11 @@ export function counterHouse({ wide, deep, stock, shelf, high = 2.1, each = 1.2,
  * @param {object} [o.rug] What that is told. @param {object} [o.chair] What stands across from the sofa. @param {object} [o.table] The low one.
  * @returns {{ thing: string, places: number[][] }[]} Rows for `fromFront`.
  */
-export function sittingGroup({ at: [u, v], turn = 0, cloth = 0xb09a80, pad, rug, chair, table }) {
+export function sittingGroup({ at: [u, v], turn = 0, cloth = SOFA, pad, rug, chair, table }) {
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)],
     put = (x, z, yaw = 0) => [u + x * cos + z * sin, v + x * sin - z * cos, yaw + turn];
   return [
-    { thing: 'rug', wide: 3, deep: 2.1, border: 0x6a6258, cloth: 0xb8ada0, yarn: 0xd0c8bc, ...rug, places: [put(0, 0)] },
+    { thing: 'rug', wide: 3, deep: 2.1, ...RUG, ...rug, places: [put(0, 0)] },
     { thing: 'sofa', seats: 3, each: 0.72, deep: 0.92, cloth, ...(pad !== undefined && { pad }), places: [put(0, -1.15)] },
     { thing: 'rimmedTable', wide: 0.95, high: 0.38, ...table, places: [put(0, 0.05)] },
     { thing: 'tubChair', cloth, ...chair, places: [put(-0.75, 1.25, IN + 0.25), put(0.75, 1.25, IN - 0.25)] },
@@ -234,7 +239,7 @@ export function madeBed({ at: [u, v], turn = 0, bed, head, chest, lamp, y = 4.2 
     put = (x, z, yaw = 0) => [u + x * cos + z * sin, v + x * sin - z * cos, yaw + turn],
     sides = [put(-1.25, 0.32), put(1.25, 0.32)];
   return [
-    { thing: 'plinth', wide: 1.9, deep: 0.1, high: 1.15, foot: 0, color: 0x9a8c7c, ...head, places: [put(0, 0.08)] },
+    { thing: 'plinth', wide: 1.9, deep: 0.1, high: 1.15, foot: 0, color: HEADBOARD, ...head, places: [put(0, 0.08)] },
     { thing: 'bed', wide: 1.6, long: 2, ...bed, places: [put(0, 1.2)] },
     { thing: 'chestOfDrawers', wide: 0.55, deep: 0.42, high: 0.5, ...chest, places: sides },
     { thing: 'shadeLamp', y, drop: y - 1.45, wide: 0.26, high: 0.24, ...lamp, places: sides },

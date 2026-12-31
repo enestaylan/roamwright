@@ -5,12 +5,13 @@
  */
 import { restaurant, spots } from './dining-kit.js';
 
-// the four rows of shops, plan metres
+// the rows of shops, plan metres
 const ROWS = {
   south: { z: [80, 94], towards: '+z' },
   north: { z: [56.5, 68], towards: '-z' },
   far: { z: [22, 36], towards: '-z' },
   near: { z: [45, 56.5], towards: '+z' },
+  corner: { z: [102, 116], towards: '+z' },
 };
 
 /**
@@ -36,25 +37,22 @@ export const slabs = colour => ({ surface: 'granite', colour, wear: 0.08 });
 export const inset = (every = 2.2, power = 1.05, colour = 0xfff4e6) => spots(every, power, colour);
 
 /**
- * One shop.
+ * Where a shop stands by the row it is in: `south` and `north` of the glazed street, `far` and `near` the striped walk, north and south of it, `corner` by the glass walk.
  *
- * @param {object} shop As `shopArcade` is told one: its sign, how broad, its floor, walls and lamps.
- * @param {number[]} area `[x0, z0, x1, z1]` in the plan. @param {string} towards The way one goes in.
- * @param {(size: { wide: number, deep: number }) => object[]} fit Its things for the size of the room, metres from the left and metres in.
- * @returns {object} The shop with its `room`.
- */
-export function shop(shop, area, towards, fit) {
-  const [x0, z0, x1, z1] = area;
-  return restaurant({ lamps: inset(), ...shop }, area, towards, fit({ wide: x1 - x0, deep: z1 - z0 })).shop;
-}
-
-/**
- * Where a shop lies by the row it is in, and the way one goes in: `south` and `north` of the glazed street, `far` and `near` the striped walk, north and south of it.
- *
- * @param {'south' | 'north' | 'far' | 'near'} row @param {number} from @param {number} to Its two side walls, plan metres along x.
- * @returns {[number[], string]} Its area and its `towards`, as {@link shop} takes them.
+ * @param {'south' | 'north' | 'far' | 'near' | 'corner'} row @param {number} from @param {number} to Its two side walls, plan metres along x.
+ * @returns {{ area: number[], towards: string, size: { wide: number, deep: number } }} Its floor, the way one goes in, and how large it is within.
  */
 export function along(row, from, to) {
   const { z, towards } = ROWS[row];
-  return [[from, z[0], to, z[1]], towards];
+  return { area: [from, z[0], to, z[1]], towards, size: { wide: to - from, deep: z[1] - z[0] } };
 }
+
+/**
+ * One shop.
+ *
+ * @param {object} shop As `shopArcade` is told one: its sign, how broad, its floor, walls and lamps.
+ * @param {ReturnType<typeof along>} at Where it stands.
+ * @param {object[]} things What stands in it, metres from the left and metres in.
+ * @returns {object} The shop with its `room`.
+ */
+export const shop = (shop, { area, towards }, things) => restaurant({ lamps: inset(), ...shop }, area, towards, things).shop;

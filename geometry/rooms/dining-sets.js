@@ -30,8 +30,9 @@ const RIGHT = Math.PI / 2,
  * @param {{ thing: string, places: number[][] }[]} rows @param {number[]} at The middle, `[across, in]`. @param {number} [turn=0] Radians, as a thing there is turned.
  * @returns {{ thing: string, places: number[][] }[]} The same rows with their places in the room.
  */
-export const laid = (rows, [u, v], turn = 0) => {
-  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+export const laid = (rows, at, turn = 0) => {
+  const [u, v] = at,
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   return rows.map(row => ({
     ...row,
     places: row.places.map(([x, z, yaw = 0]) => [u + x * cos + z * sin, v + x * sin - z * cos, yaw + turn]),

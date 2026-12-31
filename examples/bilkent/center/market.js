@@ -18,8 +18,8 @@ const EAST = Math.PI / 2, // the way a thing looks
   BLOCKS = [22.75, 38.75], // the middles of the two blocks they stand in
   LONG = 12,
   TILLS = 21,
-  SHUT = Array.from({ length: TILLS }, (_, i) => i).filter(i => i !== 5 && i !== 14), // one lit on each bank
   GREEN = 0x2b5d46;
+const SHUT = Array.from({ length: TILLS }, (_, i) => i).filter(i => i !== 5 && i !== 14); // one lit on each bank
 
 const shelves = marketAisles({
     ...{ first: FIRST, every: PITCH, count: RUNS, blocks: BLOCKS, long: LONG, stock: AISLES, tickets: TICKETS, reach: 2.4 },
@@ -114,9 +114,9 @@ const west = [
 ];
 
 // ── The café of the market: orange chairs at wooden tables under orange glass, a floor of black and white before its counter ──
+const oblong = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]; // prettier-ignore
 const CAFE = { x: [26.5, 32.5], z: [32.6, 46.2] },
   WOOD = { surface: 'wood', colour: 0x6f5a48, wear: 0.2 },
-  oblong = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], // prettier-ignore
   cafeFloor = [
     { ...WOOD, outline: oblong(29.6, CAFE.z[0], CAFE.x[1], CAFE.z[1]) },
     { surface: 'tile', tile: 0.2, colour: 0xe2dfd8, outline: oblong(CAFE.x[0], CAFE.z[0], 29.6, CAFE.z[1]) },
