@@ -27,7 +27,8 @@ import { wallRound } from './wall-round.js';
 
 /**
  * @typedef {object} FrontBalconies
- * @property {number} [every=7] Metres from the middle of one to the next. @property {(number | { at: number, wide: number })[]} [at] In place of that their middles, metres from the wall's left end as seen from outside, below nought from its right end; `{ at, wide, door }` is one of its own breadth and with a door of its own, for what that says otherwise.
+ * @property {number} [every=7] Metres from the middle of one to the next. @property {(number | { at: number, wide: number, door?: object } | { from: number, wides: number[], doors?: object[] })[]} [at] In place of that their middles, metres from the wall's left end as seen from outside, below nought from its right end; `{ at, wide, door }` is one of its own breadth and with a door of its own, for what that says otherwise.
+ *   `{ from, wides, doors }` is several side by side without a gap, the first beginning at `from`: the breadth of each, and its door where it has one of its own.
  * @property {number} [wide=4] @property {number} [depth=1.25] How far they stand out.
  * @property {number} [from=1] The first storey that has them, 0 the ground floor. @property {number} [to] And the last.
  * @property {number} [least=0] Fronts shorter than this have none, metres.
@@ -54,6 +55,13 @@ const USUAL = Object.freeze({ every: 7, wide: 4, depth: 1.25, from: 1, to: Infin
   DOOR = Object.freeze({ wide: 1.5, high: 2.25, panes: [2, 1], bar: 0.07, off: 0 }),
   CLEAR = 0.25; // metres of wall between a balcony's end and the corner of the house
 
+// what `at` tells as several side by side, one by one
+const sideBySide = place => {
+  if (!place.wides) return [place];
+  let from = place.from;
+  return place.wides.map((wide, i) => ({ at: (from += wide) - wide / 2, wide, door: place.doors?.[i] }));
+};
+
 /**
  * Where a front has them.
  *
@@ -67,7 +75,7 @@ export function balconyPlaces(told, { length, levels, lowest = 0 }) {
     room = length - CLEAR * 2;
   if (length < least || room < Math.min(wide, 1.6)) return [];
   const count = Math.max(1, Math.floor((room - wide) / every) + 1),
-    middles = at ?? Array.from({ length: count }, (_, i) => length / 2 + (i - (count - 1) / 2) * every),
+    middles = at?.flatMap(sideBySide) ?? Array.from({ length: count }, (_, i) => length / 2 + (i - (count - 1) / 2) * every),
     places = [];
   for (let storey = lowest + from; storey + 1 < levels.length && storey <= lowest + to; storey++)
     for (const place of middles) {

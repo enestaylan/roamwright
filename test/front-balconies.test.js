@@ -114,3 +114,12 @@ test('a solid cheek or round parapet takes precedence over shared screens', () =
     assert.deepEqual(build({}), build());
   }
 });
+
+test('a bay tells its balconies side by side, each with its breadth and its door', () => {
+  const door = { wide: 2 },
+    wall = { length: 12, levels: [0, 3, 6] };
+  assert.deepEqual(balconyPlaces({ at: [{ from: 1, wides: [3, 4], doors: [undefined, door] }], from: 0, to: 0 }, wall), [
+    { u0: 1, u1: 4, storey: 0 },
+    { u0: 4, u1: 8, storey: 0, door },
+  ]);
+});

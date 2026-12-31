@@ -3,6 +3,7 @@ import test from 'node:test';
 import { SIDE } from '../geometry/builder/city-surface.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
+import { planFront } from '../geometry/premises/front-plan.js';
 import { infillsOf, lightsOf, revealSides } from '../geometry/premises/front-lights.js';
 
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} is not ${b}`);
@@ -100,4 +101,17 @@ test('a window stays one before the end of an inner wall, if a post is told', ()
   // a piece too narrow to stay is closed up to the jamb
   const [last] = infillsOf([{ ...parted[0], whole: parted[0].whole }], levels);
   assert.ok(last && last.sides & SIDE.right);
+});
+
+test('one window told with a list of places stands in each of them, one of them told from the right end', () => {
+  const holes = planFront({ windows: { at: [{ at: [2, 5, -2], width: 1, sill: 0.5 }, 8] } }, { length: 12, levels: [0, 3] });
+  assert.deepEqual(
+    holes.map(({ u0, v0 }) => [u0, v0]),
+    [
+      [1.5, 0.5],
+      [4.5, 0.5],
+      [7.4, 0.9],
+      [9.5, 0.5],
+    ],
+  );
 });

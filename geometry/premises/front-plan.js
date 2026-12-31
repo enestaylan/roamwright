@@ -30,7 +30,7 @@ export const crownOver = ({ words, own }) => own?.at(-1)?.crown ?? words?.crown;
  * @typedef {object} FrontWindows
  * @property {number} [every=3] Metres from one group to the next.
  * @property {(number | object)[]} [at] In place of that, the middle of each group, metres from the wall's left end as seen from outside, below nought from its right one; one that differs from the others is told as `{ at, width, sill, ... }`,
- *   with whatever of these words it has of its own.
+ *   with whatever of these words it has of its own. Its `at` may be a list: the same window in several places.
  * @property {object[]} [of] In place of `at`, what windows stand in one bay, each `{ at, width, ... }` with `at` metres from the bay's left end: the wall has as many bays of about `every` metres as
  *   it is long, the same as its piers of that `every`.
  * @property {boolean} [mirror=false] Whether every other bay has them the other way round.
@@ -173,11 +173,13 @@ export function planFront(front, { length, levels, lowest = 0, ground = lowest, 
       (windows.of && windowsOfBays(windows, length)) ??
       Array.from({ length: count }, (_, i) => begins + i * every)) {
       const { at, ...own } = typeof place === 'number' ? { at: place } : place,
-        words = { ...windows, ...own },
-        from = (at < 0 ? length + at : at) - (words.group * words.width + (words.group - 1) * words.gap) / 2;
-      for (let k = 0; k < words.group; k++) {
-        const u0 = from + k * (words.width + words.gap);
-        add(u0, u0 + words.width, words);
+        words = { ...windows, ...own };
+      for (const middle of [at].flat()) {
+        const from = (middle < 0 ? length + middle : middle) - (words.group * words.width + (words.group - 1) * words.gap) / 2;
+        for (let k = 0; k < words.group; k++) {
+          const u0 = from + k * (words.width + words.gap);
+          add(u0, u0 + words.width, words);
+        }
       }
     }
   };

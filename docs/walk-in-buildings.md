@@ -750,12 +750,14 @@ To clad one pier differently, use `piers: { every: 6, finishes: { 0: { surface: 
 For a row of tube rails, give the front `balconies: { at: [3, 6, 9], wide: 3, kinds: 'tubes', dividers: { every: 0.18 }, surround: {}, downlight: { colour: 0xdad8cd } }`.
 Each shared side gets one metal screen with horizontal blades 18 cm apart. The frame closes the outside ends. At a missing balcony the rail turns back to the wall. Each covered balcony gets a square fitting under the slab or frame above it.
 `back: { surface: 'paint', colour: 0xe9eae5 }` faces the wall behind them. A balcony may be `{ at, wide, door }`, with a door of its own.
+`{ from: 0.5, wides: [3.2, 4.1, 3.2], doors: [...] }` in `at` is a whole bay, side by side from there on.
 
 A window whose panes are not alike has `lights` in place of `panes`, its columns from left to right: `lights: [{ wide: 2 }, { wide: 1, rows: [1, 1, 1], sash: 1 }]` is a broad fixed pane beside
 three over one another, the middle one in a sash. The same words put a leaf and a fixed pane in one frame as a balcony's `door`.
 
 Windows one over another become a single strip of glazing with `under: { surface: 'paint', colour: 0xb6c8ce, sunk: true }`: the panel lies in the plane of the glass and goes down to the window
 below. With `span: 2` such a window stands across a floor, as at the landings of a stair. `post: true` keeps a window whole where an inner wall meets it, with a post before the wall's end.
+The same window in several places is told once, with a list for its place: `at: [{ at: [2.1, 6.5, 10.9], width: 0.95 }, 14]`.
 
 Use `windows: { every: 3, backed: true }` for a glazed front over a solid lining. The outer pane stays visible when the room opens. Inside, the wall continues behind the glass and admits no light there.
 
