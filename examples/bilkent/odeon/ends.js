@@ -31,7 +31,7 @@ export function buildEnds(mason) {
     buildBank(mason, mirror);
   }
   // to the doors of the singles they go up, to those of the pairs past the end
-  layPlate(mason.faces, wallFrame([BANKS.x1, BANKS.z1], [BANKS.x1, BANKS.step], 0).frame, [BANKS.z1 - BANKS.step - 3.6, LEVELS.plaza + 1.75, 0], ['B KAPILARI', 'ÇİFTLER'], { wide: 1.3, high: 0.8, arrow: true }); // prettier-ignore
+  layPlate(mason.faces, wallFrame([BANKS.x1, BANKS.z1], [BANKS.x1, BANKS.step], 0).frame, [BANKS.z1 - BANKS.step - 1.35, LEVELS.plaza + 1.75, 0], ['B KAPILARI', 'ÇİFTLER'], { wide: 1.3, high: 0.8, arrow: true }); // prettier-ignore
 }
 
 // Under the deck's end one walks in between columns; the wall over them leans in as it rises.
