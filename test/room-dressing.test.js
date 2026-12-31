@@ -72,6 +72,14 @@ test('every room of today has its switch by the door, a blind in each window and
     assert.ok(told.wide > 1 && told.wide <= 2.05 && told.high > 1.7 && told.drawn >= 0 && told.drawn <= 0.8);
 });
 
+test('a window over the dropped ceiling of a room has no blind and no radiator in it', () => {
+  const { dressed } = read({
+    front: { windows: { every: 4, width: 2.6, sill: 2.7, head: 3.3 } },
+    storeys: [{ height: 3.6, name: '1', rooms: { name: 'greek', use: 'classroom', ceiling: { high: 2.6 }, doors: [{ at: [0, 7.2] }] } }],
+  });
+  assert.ok(!dressed('greek', DRESSINGS.today).some(({ thing }) => thing === 'windowBlind' || thing === 'radiator'));
+});
+
 test('the same room is dressed the same, another otherwise', () => {
   const { dressed } = read();
   assert.deepEqual(dressed('greek', DRESSINGS.today, { seed: 3 }), dressed('greek', DRESSINGS.today, { seed: 3 }));
