@@ -13,7 +13,8 @@ import { AT_DOORS } from './hours.js';
 import { HOUSES } from '../data/houses.js';
 import { doorsHere } from '../dorms/life.js';
 
-const NEAR = 1; // metres a door may be from the wall it is told for
+const NEAR = 1, // metres a door may be from the wall it is told for
+  PORCH = 6; // metres between doors of one porch
 
 // by the hour: the library fills as the lecture blocks empty, and the canteens at noon and at six
 const READING = [[7.5, 0.2], [9, 0.4], [16.5, 0.5], [18.5, 1], [22.5, 1], [23.5, 0.4]],
@@ -87,9 +88,16 @@ export function gatheringDoors() {
     }
   }
   // Set out faculty groups before the café and library crowds so that they keep their places when a wing opens.
-  return [
-    ...dayDoors,
-    ...readingAndCafe,
-    ...doorsHere.map(({ x, z, yaw }) => ({ x, z, nx: Math.sin(yaw), nz: Math.cos(yaw), groups: 2, hours: AT_DOORS })),
-  ];
+  const gathering = [],
+    isBeside = (one, other, near) => Math.hypot(one.x - other.x, one.z - other.z) < near && one.nx * other.nx + one.nz * other.nz > 0.97;
+  for (const door of [...dayDoors, ...readingAndCafe]) {
+    // Several doors on one porch are one way in: beside the first of them each has one party, or a knot stands there.
+    const isNext = gathering.some(other => isBeside(door, other, PORCH));
+    gathering.push(isNext && door.groups === 2 ? { ...door, groups: 1 } : door);
+  }
+  // (a dormitory with rooms is among the houses as well, its door half a wall further in)
+  const ofRooms = doorsHere
+    .map(({ x, z, yaw }) => ({ x, z, nx: Math.sin(yaw), nz: Math.cos(yaw), groups: 2, hours: AT_DOORS }))
+    .filter(door => !gathering.some(other => isBeside(door, other, 1)));
+  return [...gathering, ...ofRooms];
 }
