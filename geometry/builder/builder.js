@@ -20,7 +20,7 @@ import { stillMesh } from '../meshes/still-mesh.js';
 import { box, TRS } from './primitives.js';
 import { clipSculpt } from './clip-sculpt.js';
 import { cornersWithin, partsOf } from './filled-parts.js';
-import { letGo, roomier } from '../../math/numbers/array-room.js';
+import { letGo, letGoAllBut, roomier } from '../../math/numbers/array-room.js';
 import { flattenInPlace } from '../meshes/part-ops.js';
 import { geometryOf, nonIndexedOf } from '../meshes/geometry-view.js';
 import { meshWithStonesWork } from '../stones/loose-stones.js';
@@ -498,7 +498,8 @@ class GeometryBuilder {
     function* build() {
       const mesh = yield* meshWithStonesWork(parts, material, function* (arrays, drawnWith) {
         const held = drawnWith?.userData?.wornMarks === 'normal' ? yield* wornPartsWork(arrays) : arrays;
-        return stillMesh(geometryOf(held), drawnWith, shadow, options);
+        letGoAllBut(arrays, held);
+        return stillMesh(geometryOf(held, null, { isOwn: true }), drawnWith, shadow, options);
       });
       if (parent) parent.add(mesh);
       return mesh;
