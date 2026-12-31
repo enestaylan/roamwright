@@ -282,6 +282,24 @@ test('who comes to the open end of a way while somebody looks turns round there,
   assert.ok(knots < 150, `${knots} times two strangers stood in one spot there`);
 });
 
+test('who stands at the open end of a way in full view does not go off by bus', () => {
+  const people = createPlacePeople({
+    ways: [{ line: [[-30, 0], [0, 0], [30, 0]], width: 3 }, { line: [[0, 0], [0, 60]], width: 3 }], // prettier-ignore
+    doors: [{ x: -30, z: 0 }, { x: 30, z: 0 }, { x: 0, z: 60, yaw: Math.PI, isOpen: () => true, comers: 0 }], // prettier-ignore
+    ...{ heightAt: () => 0, count: 16, hour: 12, seed: 4, manners: { ...PLACE_PEOPLE, rides: 1 } },
+  });
+  const were = people.figures.map(({ ax, az, out }) => [ax, az, out]);
+  for (let i = 0; i < 30 * 200; i++) {
+    people.update(1 / 30, 12);
+    for (const [n, { ax, az, out }] of people.figures.entries()) {
+      const [x, z, was] = were[n];
+      if (out === 1 && was === 1)
+        assert.ok(Math.hypot(ax - x, az - z) < 0.5, `number ${n} went ${Math.hypot(ax - x, az - z).toFixed(0)} m at once`);
+      were[n] = [ax, az, out];
+    }
+  }
+});
+
 test('two groups on one walk go round each other, and round whoever keeps a post there', () => {
   const through = isShared => {
     const traffic = isShared ? [] : undefined,

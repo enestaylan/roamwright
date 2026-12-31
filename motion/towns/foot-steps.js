@@ -11,7 +11,9 @@ import { wayRound } from './go-round.js';
 import { footPlace } from './pavement-ways.js';
 
 const SLOPE = 0.5, // up to which rise by the metre their own height is the ground's; a step is taken more evenly,
-  EVENS = 0.25, // over so many metres
+  EVENS = 0.25, // over so many metres,
+  LEARNS = 0.3, //   and over so many they take up how steep it is: a height evened out alone would trail behind a steep way, and they float down it
+  LEDGE = 0.5, // metres from which on a difference of height is no part of a slope
   STAIRS = [0.25, 0.42], // from which slope on they take shorter steps, and that at which each is one stair,
   STAIR = 0.48, // as a share of their stride
   DOWN = 0.5, // how much less a way down slows them than one up
@@ -48,10 +50,17 @@ const SLOPE = 0.5, // up to which rise by the metre their own height is the grou
  * @returns {number} How steep it is to them, 0 to 0.5: uphill, or less of it down stairs.
  */
 export function stepOver(figure, moved, heightAt) {
-  const { ground, ax, az } = figure;
-  const gap = heightAt(ax, az) - ground,
-    most = moved * SLOPE;
-  figure.ground += Math.abs(gap) <= most ? gap : Math.sign(gap) * Math.max(most, Math.abs(gap) * (1 - Math.exp(-moved / EVENS)));
+  const { ground, ax, az } = figure,
+    here = heightAt(ax, az),
+    gap = here - ground,
+    climbed = here - (figure.trod ?? here);
+  figure.trod = here;
+  if (moved > 1e-4) {
+    const steepHere = Math.abs(climbed) < LEDGE ? climbed / moved : 0;
+    figure.climbs = lerp(figure.climbs ?? 0, steepHere, Math.min(1, moved / LEARNS));
+  }
+  const goesOn = (figure.climbs ?? 0) * moved;
+  figure.ground += Math.abs(gap) <= moved * SLOPE ? gap : goesOn + (gap - goesOn) * (1 - Math.exp(-moved / EVENS));
   const rise = moved > 1e-4 ? (figure.ground - ground) / moved : 0,
     steep = clamp(Math.abs(rise), 0, 0.6);
   figure.steepness = (figure.steepness ?? 0) + (steep - (figure.steepness ?? 0)) * Math.min(1, moved * 2);

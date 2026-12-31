@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createFootLayer } from '../motion/towns/foot-net.js';
-import { createFootSteps } from '../motion/towns/foot-steps.js';
+import { createFootSteps, stepOver } from '../motion/towns/foot-steps.js';
 import { createOpenWalkers } from '../motion/towns/open-walkers.js';
 import { footWay } from '../motion/towns/pavement-ways.js';
 
@@ -67,4 +67,26 @@ test('nor does anybody in open lanes go sideways or backwards', () => {
     60,
   );
   assert.ok(on > 300 && away < 0.03 * on, `${away.toFixed(0)} s of ${on.toFixed(0)}`);
+});
+
+test('their feet hold the ground down a steep way and on a flight of stairs, at every rate of frames', () => {
+  const ramp = x => -Math.min(4, Math.max(0, x - 2)),
+    stairs = x => -0.16 * Math.min(12, Math.max(0, Math.floor((x - 2) / 0.3) + 1));
+  for (const [name, heightAt, most, mean] of [
+    ['a steep way', ramp, 0.12, 0.03],
+    ['stairs', stairs, 0.15, 0.05],
+  ])
+    for (const [turned, fps] of [1, -1].flatMap(way => [30, 60, 120].map(rate => [way, rate]))) {
+      const ground = x => turned * heightAt(x),
+        figure = { ax: 0, az: 0, ground: 0, travel: 0 },
+        gaps = [];
+      while (figure.ax < 5.4) {
+        figure.ax += 1.1 / fps;
+        stepOver(figure, 1.1 / fps, ground);
+        if (figure.ax > 2) gaps.push(figure.ground - ground(figure.ax));
+      }
+      const off = gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length;
+      assert.ok(Math.max(...gaps.map(Math.abs)) < most, `${name}: ${Math.max(...gaps.map(Math.abs)).toFixed(2)} m off the ground`);
+      assert.ok(Math.abs(off) < mean, `${name}: ${off.toFixed(3)} m off it in the mean`);
+    }
 });

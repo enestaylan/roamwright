@@ -306,7 +306,8 @@ export function createPlacePeople({
     party.until = now + lerp(...manners.within, random() ** 1.6);
     show(party, false);
     const { leadsTo } = party.at.told,
-      goesByBus = alights.length > 0 && (leadsTo || random() < manners.rides);
+      rides = alights.length > 0 && (leadsTo || random() < manners.rides),
+      goesByBus = rides && !(isAtOpenEnd(party) && isSeen(party)); // (nobody who stands in full view is all at once at a stop)
     if (goesByBus)
       party.at = leadsTo?.length
         ? (alights.find(({ told }) => told === leadsTo[Math.floor(random() * leadsTo.length)]) ?? doorFor(party))
