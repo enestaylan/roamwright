@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
+import { roomAround, standWithSolids } from '../geometry/towns/drive-things.js';
 import { buildMeshFence } from '../geometry/towns/mesh-fence.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
 
@@ -67,4 +68,21 @@ test('a guide pylon has its head on one side only, and the broad faces of the he
     assert.ok(normal[i * 4 + 2] * quad[0][2] > 0, `a face at ${quad[0]} looks inwards`);
   }
   assert.ok(broad >= 14);
+});
+
+test('the things of a gate stop one where their rows say so, and keep planting off', () => {
+  const rows = [
+      { kind: 'gatePost', x: 5, z: 2, ax: 0, az: 1, room: 1, solid: [0.5, 0.2, 1.3] },
+      { kind: 'cones', x: 7, z: 2, ax: 1, az: 0 },
+      { kind: 'boom', x: 0, z: 0, ax: 1, az: 0, long: 6 },
+    ],
+    solids = standWithSolids(rows, row => ({ ...row, y: 2 }));
+  assert.deepEqual([solids[0].y0, solids[0].y1], [1.5, 3.3]);
+  // it is turned with its row: its breadth lies along z
+  assert.ok(Math.abs(span(solids[0].points, 0)[1] - 5.2) < 1e-6 && Math.abs(span(solids[0].points, 1)[1] - 2.5) < 1e-6);
+  assert.ok(solids.length > 2 && solids.slice(1).some(({ points }) => span(points, 0)[1] > 5.9), 'the bar stops one to its end');
+  assert.equal(standWithSolids([{ ...rows[2], solid: [0.2, 0.2, 1] }], row => ({ ...row, y: 0 })).length, 1, 'its own word goes first');
+  const [post, bar] = roomAround(rows);
+  assert.equal(roomAround(rows).length, 2);
+  assert.ok(Math.abs(span(post, 0)[1] - 6) < 0.05 && span(bar, 0)[1] > 9.9 && span(bar, 0)[0] < -3.9);
 });

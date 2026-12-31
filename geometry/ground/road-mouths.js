@@ -15,6 +15,7 @@
  * @need side roads and drives that come out on a road with kerbs, by round corners or over a lowered kerb
  * @module
  */
+import { roundOutline } from './basin.js';
 import { nearestOnLine } from '../../math/plane/along-line.js';
 import { pathAprons } from './path-aprons.js';
 
@@ -63,3 +64,37 @@ export const mouthKerbs = (roads, isOnRoad, { head = 16, ...options } = {}) =>
       .filter(([[x, z]]) => isOnRoad(x, z))
       .flatMap(from => pathAprons({ line: headOf(from, head), width }, isOnRoad, options)),
   );
+
+/**
+ * What lies on the drives that come out on a street, for a sheet of roads that is trimmed at its kerbs: first the street's older asphalt between the noses of its verges, then each drive
+ * in its own stuff out to where the corners of its mouth have gone round. The street's own finish goes over them, so its edge runs straight past.
+ *
+ * @param {{ line: number[][], width: number }[]} drives Lines `[x, z]` and breadths, metres. @param {{ line: number[][], width: number }[]} trunks The streets they end on.
+ * @param {object} o
+ * @param {(drive: object) => object} o.stuffOf What a drive is laid with, an area's surface, colour and wear. @param {object} o.between What lies between the noses.
+ * @param {number} [o.wide=45] Metres of the street to either side of a mouth that it is laid along. @param {number} [o.deep=12] How far it reaches past the street's kerb.
+ * @param {number} [o.round=9] How far a mouth's own stuff goes past the drive's edge. @param {number} [o.reach=1] How near a drive's end lies to the street's middle line.
+ * @returns {object[]} Areas, the lower first.
+ */
+export function mouthFinishes(drives, trunks, { stuffOf, between, wide = 45, deep = 12, round = 9, reach = 1 }) {
+  const ends = ({ line }) =>
+    [line[0], line.at(-1)].map(([x, z]) => ({ x, z, on: trunks.filter(trunk => nearestOnLine(trunk.line, x, z).away < reach) }));
+  const beside = drives.flatMap(ends).flatMap(({ x, z, on }) =>
+    on.map(({ line, width }) => ({
+      ...between,
+      line: line.filter(point => Math.hypot(point[0] - x, point[1] - z) < wide),
+      width: width + 2 * deep,
+    })),
+  );
+  return [
+    ...beside.filter(({ line }) => line.length > 1),
+    ...drives.flatMap(drive => {
+      const stuff = stuffOf(drive),
+        mouths = ends(drive).filter(({ on }) => on.length);
+      return [
+        { ...stuff, line: drive.line, width: drive.width + 1 },
+        ...mouths.map(({ x, z }) => ({ ...stuff, points: roundOutline(x, z, drive.width / 2 + round) })),
+      ];
+    }),
+  ];
+}

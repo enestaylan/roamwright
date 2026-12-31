@@ -264,7 +264,7 @@ layFreeWall({ line: [[0, 6], [0, 18], [16, 18], [16, 6]], high: 1.9, surface: 'b
 layFreeWall({ line: [[20, 0], [28, 0], [28, 8], [20, 8]], closed: true, high: 0.5, thick: 0.45, cap: { high: 0.06, colour: 0x8a5f3a, surface: 'wood' } }).build(faces); // to sit on
 ```
 
-**Gives back:** `solids`, `build`. **Shown by:** [bilkent/around/side-drives.js](../../examples/bilkent/around/side-drives.js).
+**Gives back:** `solids`, `build`.
 
 ## A hipped roof of tiles over any convex outline, with caps on its hips and chimneys
 

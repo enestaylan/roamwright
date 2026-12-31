@@ -151,7 +151,7 @@ placesAlong([[0, 0], [0, 8]], 1.6).length; // 6: both ends and what lies between
 placesAlong([[0, 0], [3, 0], [3, 3]], i => 1 + i * 0.1)[1]; // { x: 1, z: 0, yaw: ... }: the way back along the line
 ```
 
-**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [bilkent/around/side-drives.js](../../examples/bilkent/around/side-drives.js), [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js).
+**Gives back:** Each place, and the way to look, radians from +z towards +x, for whoever faces the line's beginning. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/center/hill-trees.js](../../examples/bilkent/center/hill-trees.js).
 
 ## Put a printed map's coast, roads and mountains into a land's metres
 
@@ -403,7 +403,7 @@ import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 const corners = rectangleCorners(4, -2, 8, 6, 0.4); // its middle, its breadth and depth, its turn
 ```
 
-**Gives back:** The corners as [x, z], in order round it. **Shown by:** [bilkent/ankuva/hall.js](../../examples/bilkent/ankuva/hall.js), [bilkent/around/side-drives.js](../../examples/bilkent/around/side-drives.js).
+**Gives back:** The corners as [x, z], in order round it. **Shown by:** [bilkent/ankuva/hall.js](../../examples/bilkent/ankuva/hall.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## Triangles between scattered points: a net, a ground, a map
 

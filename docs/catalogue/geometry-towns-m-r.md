@@ -49,7 +49,7 @@ const faces = new CityFaces(),
   solids = boomSolids(row);
 ```
 
-**Gives back:** Height bounds in world metres. **Shown by:** [bilkent/around/side-drives.js](../../examples/bilkent/around/side-drives.js), [bilkent/things.js](../../examples/bilkent/things.js).
+**Gives back:** Height bounds in world metres. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A chain-link fence or a mesh cage round a court, a playground, a yard or bins
 

@@ -712,7 +712,9 @@ DRIVE_THINGS.guardCabin(faces, { text: 'SECURITY', door: 1.9 }); // its door sta
 // or by its name, where it stands: buildFitting(faces, { kind: 'flexPosts', x: 6, y: 0, z: 0, ax: 1, az: 0, pick: 0.5, count: 5, apart: 1.5 });
 ```
 
-**In `DRIVE_THINGS`:** `guardCabin`, `guidePylon`, `flexPosts`.
+**Shown by:** [bilkent/around/side-drives.js](../../examples/bilkent/around/side-drives.js), [bilkent/gates.js](../../examples/bilkent/gates.js).
+
+**In `DRIVE_THINGS`:** `guardCabin`, `guidePylon`, `gatePost`, `flexPosts`.
 
 ## A quarter of a town on fire, seen from above it
 

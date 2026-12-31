@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mouthKerbs, roadsEndingOn } from '../geometry/ground/road-mouths.js';
+import { mouthKerbs, roadsEndingOn, mouthFinishes } from '../geometry/ground/road-mouths.js';
 
 const avenue = { line: [[-60, 0], [60, 0]], width: 7 }, // prettier-ignore
   isOnRoad = (x, z) => Math.abs(z) < 3.5,
@@ -34,4 +34,20 @@ test('the kerb is lowered at the mouth of a strip alone, over its whole breadth 
     assert.ok(places.some(([u]) => u < x - 1.9) && places.some(([u]) => u > x + 1.9));
     assert.ok(areas.some(({ colour }) => colour === 0x123456));
   }
+});
+
+test('a drive is finished out to the corners of its mouth, over what lies between the verges', () => {
+  const street = { line: Array.from({ length: 41 }, (_, i) => [i * 5, 0]), width: 6 },
+    drive = { line: [[100, 0], [100, 40]], width: 5, way: 7 }, // prettier-ignore
+    areas = mouthFinishes([drive], [street], {
+      stuffOf: ({ way }) => ({ colour: way }),
+      between: { colour: 1 },
+      wide: 20,
+      deep: 10,
+      round: 8,
+    });
+  assert.deepEqual(areas.map(({ colour }) => colour), [1, 7, 7]); // prettier-ignore
+  assert.equal(areas[0].width, 26);
+  assert.deepEqual([areas[0].line[0][0], areas[0].line.at(-1)[0]], [85, 115]);
+  assert.ok(areas[2].points.every(([x, z]) => Math.abs(Math.hypot(x - 100, z) - 10.5) < 0.2));
 });

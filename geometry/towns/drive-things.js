@@ -18,10 +18,16 @@
 import { softBox } from '../builder/city-soft.js';
 import { GLOSS, SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+import { rectangleCorners } from '../../math/plane/rectangles.js';
+import { roundOutline } from '../ground/basin.js';
+import { boomSolids } from './parking-boom.js';
 import { layWriting, textWidth } from './sign-letters.js';
 
 const SKID = 0.12, // metres of the feet it was set down on
-  STEEL = 0x3b3e40;
+  STEEL = 0x3b3e40,
+  INSIDE = 0x30312f, // the dark behind an open door
+  FOOTING = 0x8d8a84,
+  RUBBER = 0x26282a;
 
 /** Fittings, each `(faces, row)` in the frame that is set, metres and sRGB colours. */
 export const DRIVE_THINGS = Object.freeze({
@@ -91,7 +97,7 @@ export const DRIVE_THINGS = Object.freeze({
     const [from, to] = [-front + round, Math.min(front - round, -front + round + 0.74)],
       [low, over] = [SKID + 0.08, top - 0.3];
     if (door > 0) {
-      faces.use(SURFACE.paint, C(0x30312f), 0.6);
+      faces.use(SURFACE.paint, C(INSIDE), 0.6);
       onSide(-1)([from, to], [low, over], [0, 0.012]); // the dark inside
     }
     // It hangs at the back: shut it lies along the side, open it stands out from it.
@@ -125,7 +131,7 @@ export const DRIVE_THINGS = Object.freeze({
       [half, front] = [wide / 2, deep / 2],
       [low, over] = [high - 0.35 - tall, high - 0.35],
       [bend, thick, end] = [Math.min(0.3, tall / 3), front * 0.86, -half - out];
-    faces.use(SURFACE.concrete, C(0x8d8a84), 0.6);
+    faces.use(SURFACE.concrete, C(FOOTING), 0.6);
     faces.slab([-half - 0.12, half + 0.12], [-0.3, 0.06], [-front - 0.12, front + 0.12], SIDE.all);
     faces.use(SURFACE.paint, C(colour), wear);
     softBox(faces, { wide, deep, from: 0.06, to: high, round: 0.03 });
@@ -157,6 +163,19 @@ export const DRIVE_THINGS = Object.freeze({
         faces.slab([-half + 0.16, half - 0.16], [1.4 + i * room, 1.4 + (i + 1) * room - 0.12], lies, SIDE.all);
   },
   /**
+   * One of the stone posts beside a gate, a flat cap on it.
+   * @param {import('../builder/city-surface.js').CityFaces} faces
+   * @param {object} [row]
+   * @param {number} [row.high=1.25] To its cap, metres. @param {number} [row.thick=0.48] @param {string} [row.surface='stone'] A name of `SURFACE`. @param {number} [row.colour=0xc9c0ae]
+   * @param {number} [row.wear=0.5] 0 to 1. @param {number} [row.cap=0.09] How high its cap is. @param {number} [row.capColour=0xb9b2a4]
+   */
+  gatePost(faces, { high = 1.25, thick = 0.48, surface = 'stone', colour = 0xc9c0ae, wear = 0.5, cap = 0.09, capColour = 0xb9b2a4 } = {}) {
+    faces.use(SURFACE[surface], C(colour), wear);
+    softBox(faces, { wide: thick, deep: thick, from: -0.4, to: high, round: 0.02 });
+    faces.use(SURFACE[surface], C(capColour), wear);
+    softBox(faces, { wide: thick + 0.1, deep: thick + 0.1, from: high, to: high + cap, round: 0.025, under: true });
+  },
+  /**
    * A row of posts that give way to a wheel: a broad foot screwed to the asphalt, a round red stem with white bands.
    * @param {import('../builder/city-surface.js').CityFaces} faces
    * @param {object} [row]
@@ -172,7 +191,7 @@ export const DRIVE_THINGS = Object.freeze({
       const u = (i - (count - 1) / 2) * apart,
         lean = Math.sin((i + 1) * 12.9 + pick * 78.2) * 0.05, // metres at its head: each has been run over
         point = share => [u + lean * share * share, high * share, lean * 0.6 * share * share];
-      faces.use(SURFACE.paint, C(0x26282a), 0.6);
+      faces.use(SURFACE.paint, C(RUBBER), 0.6);
       faces.turned([u, 0, 0], [[0.11, 0], [0.1, 0.03], [thick * 1.2, 0.055], [thick, 0.06]]); // prettier-ignore
       const stops = [0.06, ...Array.from({ length: bands * 2 }, (_, k) => 0.5 + (0.44 * k) / (bands * 2 - 1)), 1];
       for (let k = 0; k + 1 < stops.length; k++) {
@@ -183,3 +202,30 @@ export const DRIVE_THINGS = Object.freeze({
     }
   },
 });
+
+/**
+ * Stands the things of a gate and tells what one cannot walk through: what its row's `solid` says, and of a barrier without one its cabinet and its arm.
+ *
+ * @param {object[]} rows Rows of `buildFitting`; `solid` is half its breadth, half its depth and its height, metres, where it stops one.
+ * @param {(row: object) => object} stand Stands one and gives it back with its height, as `standFitting` does.
+ * @returns {{ points: number[][], y0: number, y1: number }[]}
+ */
+export const standWithSolids = (rows, stand) =>
+  rows.flatMap(({ solid, ...row }) => {
+    const stood = stand(row);
+    if (!solid) return row.kind === 'boom' ? boomSolids(stood) : [];
+    const [wide, deep, high] = solid,
+      points = rectangleCorners(stood.x, stood.z, wide * 2, deep * 2, Math.atan2(-row.az, row.ax));
+    return [{ points, y0: stood.y - 0.5, y1: stood.y + high }];
+  });
+
+/**
+ * Where nothing may be planted, so that the things of a gate have room and who drives in sees them.
+ *
+ * @param {object[]} rows As {@link standWithSolids} takes them; what stops nobody needs no room. @param {number} [room=4] Metres round each, unless its row has a `room` of its own.
+ * @returns {number[][][]} Outlines `[x, z]`, that of a barrier round its whole arm.
+ */
+export const roomAround = (rows, room = 4) =>
+  rows
+    .filter(({ kind, solid }) => solid || kind === 'boom')
+    .map(({ x, z, ax, az, long = 0, room: own = room }) => roundOutline(x + (ax * long) / 2, z + (az * long) / 2, long / 2 + own));

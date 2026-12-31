@@ -24,6 +24,8 @@ export const DRIVE_THINGS = [
   // the drive south of the offices is shut: a bar, and cones before it (road/17)
   { ...BAR, x: 1228.3, z: -844.3, ax: -0.88, az: -0.475, long: 6.3, size: [0.32, 0.32, 1.05], box: RED, colour: WHITE, stripe: 0.12 },
   { kind: 'cones', count: 5, x: 1228.4, z: -851.4, ax: 0.88, az: 0.475, pick: 0.3 },
+  { kind: 'gatePost', x: 1229.8, z: -845.5, ax: 1, az: 0, pick: 0.5, room: 1, solid: [0.24, 0.24, 1.34] },
+  { kind: 'gatePost', x: 1231.4, z: -846.4, ax: 1, az: 0, pick: 0.5, room: 1, solid: [0.24, 0.24, 1.34] },
   // behind the hotel: the cabin with its door open, the bar down across the drive (road/35)
   { kind: 'guardCabin', text: 'GÜVENLİK', door: 1.75, x: 1254.6, z: -687.9, ax: 0.78, az: -0.626, pick: 0.5, solid: [1.3, 0.9, 2.5] },
   { ...BAR, x: 1251.9, z: -685.7, ax: -0.05, az: 0.9987, long: 8.6, size: [0.34, 0.34, 1], box: 0xb06a52, colour: WHITE, stripe: 0 },
@@ -37,7 +39,7 @@ export const DRIVE_THINGS = [
   { kind: 'flexPosts', colour: 0xb8624a, count: 4, apart: 2.2, x: 1279.6, z: -592.6, ax: 0.99, az: -0.09, pick: 0.2 }, // at the hotel's lawn (road/23)
   // the hotel's sign, read by who comes from the north, and the stop sign for who leaves (road/23)
   { kind: 'guidePylon', text: 'B', colour: 0xf8f8f6, wear: 0.08, high: 5.8, wide: 1.4, head: [2.2, 1.15], x: 1288, z: -573, ax: -0.98, az: 0.2, pick: 0.5, solid: [0.7, 0.21, 5.8] },
-  { kind: 'roadSign', face: 'stop', text: 'DUR', up: 2.1, x: 1279.7, z: -588, ax: 0.1, az: 0.995, pick: 0.5, solid: [0.06, 0.06, 2.4] },
+  { kind: 'roadSign', face: 'stop', text: 'DUR', up: 2.1, x: 1279.7, z: -588, ax: 0.1, az: 0.995, pick: 0.5, room: 1.5, solid: [0.06, 0.06, 2.4] },
 ]; // prettier-ignore
 
 /** The garden between both drives of the offices: green mesh on a low wall of stone (road/17). */
@@ -49,8 +51,18 @@ export const GARDEN_WIRE = {
 /** The trodden asphalt between that wall and the kerb. */
 export const GARDEN_WALK = '1232.6,-869.2 1229.7,-863.6 1227.3,-859.2 1222,-849.2 1216.6,-839.2';
 
-/** The two stone posts beside that bar, `[x, z]` each. */
-export const GATEPOSTS = [[1229.8, -845.5], [1231.4, -846.4]]; // prettier-ignore
-
 /** What is planted on the hotel's lawn, `[kind, size, 'x,z ...']`: a broad clipped conifer with low ones before it (road/23). */
 export const LAWN_PLANTS = [['goldenCypress', 0.62, '1281,-575.5'], ['creepingJuniper', 0.5, '1284.4,-579 1282.6,-579.6 1280.8,-579.9 1279,-579.6 1277.4,-578.8']]; // prettier-ignore
+
+/** What the drives are laid with. The hotel's have grey pavers up to the boulevard's asphalt (road/23). */
+export const DRIVE_STUFF = {
+  pavers: { surface: 'setts', seed: 6, colour: 0xc7b8ac, wear: 0.62 },
+  worn: { colour: 0x8a867f, wear: 0.66 }, // older than the boulevard's and patched, of the same grey (road/21, 35)
+  bleached: { colour: 0xc3bbae, wear: 0.7 }, // the forecourt by the cabin, far paler than the carriageway beside it (road/35)
+  fresh: { colour: 0x6d6c6b, wear: 0.4 }, // 1600. Cadde was laid anew
+};
+/** Which of them is not `worn`, by its way; those with a name of their own are `fresh`. */
+export const LAID_WITH = new Map([...[227268457, 227268495, 227268534, 'hotel'].map(way => [way, 'pavers']), ['cabin', 'bleached']]);
+/** The strips that stay on the land, and the walk by the garden's wall. */
+export const STRIP_STUFF = { surface: 'asphalt', colour: 0xb0ada6, wear: 0.85, group: 'paving' };
+export const WALK_STUFF = { surface: 'asphalt', colour: 0x77746e, wear: 0.8, group: 'paving', width: 3.1 };

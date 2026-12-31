@@ -63,7 +63,7 @@ test('the asphalt of a mouth lies as deep as the boulevard, and the land beside 
 test('fences, bars, cabins and posts at the mouths stand on the ground and clear of the roads and houses', () => {
   const faces = new CityFaces(),
     stood = [],
-    solids = buildSideDrives(faces, land.heightAt, row => {
+    solids = buildSideDrives(row => {
       const at = standFitting(faces, row, { heightAt: land.heightAt });
       stood.push(at);
       return at;

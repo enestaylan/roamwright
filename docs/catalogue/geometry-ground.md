@@ -121,7 +121,7 @@ const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, rim: 
 // layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
 ```
 
-**Shown by:** [bilkent/ankuva/park.js](../../examples/bilkent/ankuva/park.js), [bilkent/around/side-drives.js](../../examples/bilkent/around/side-drives.js).
+**Shown by:** [bilkent/ankuva/park.js](../../examples/bilkent/ankuva/park.js), [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js).
 
 ## A ramp beside the steps to a door
 
