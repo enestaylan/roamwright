@@ -493,12 +493,13 @@ test('twelve crossing halves have bare gaps and a stop bar before the stripes, w
   }
 });
 
-test('the yellow bay dashes on the west side stop at the crossings and give way to plain lanes along the railing and the ivy', () => {
+test('the yellow bay dashes on the west side run from the railing past the drives to the hotel, stop at the crossings and give way to plain lanes along the ivy', () => {
   const on = placesAlong(legs.south, 0.25).filter(p => p.z > -1260 && p.z < -470);
   for (const [from, to, bay] of [
     [-1240, -1200, true],
-    [-1120, -970, false],
-    [-950, -620, true],
+    [-1120, -965, false],
+    [-950, -730, true],
+    [-660, -620, true],
     [-560, -480, false],
   ]) {
     const marks = on
@@ -536,7 +537,7 @@ test('the east reservation follows both kerbs, leaving the turns at the hotel op
     [1288.5, -606.5],
     [1291, -595.7],
   ]) {
-    const turn = roads.find(({ leg, line }) => !leg && line.some(([u, v]) => Math.hypot(x - u, z - v) < 3));
+    const turn = roads.find(({ leg, line }) => !leg && line.some(([u, v]) => Math.hypot(x - u, z - v) < 0.7));
     assert.ok(turn);
     for (const { x: u, z: v } of placesAlong(turn.line, 0.2)) {
       assert.ok(isOnRoad(u, v) && ['asphalt', 'marking'].includes(land.surfaceAt(u, v)), [u, v].join());

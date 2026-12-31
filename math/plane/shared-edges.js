@@ -78,12 +78,32 @@ export function leftOf(from, to, taken) {
 
 const between = ([ax, az], [bx, bz], share) => [ax + (bx - ax) * share, az + (bz - az) * share];
 
-function boxOf(points) {
+/**
+ * The box round an outline or an edge, for `isBeside`.
+ *
+ * @param {number[][]} points
+ * @returns {{ x0: number, z0: number, x1: number, z1: number }}
+ */
+export function boxOf(points) {
   let [x0, z0, x1, z1] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const [x, z] of points) [x0, z0, x1, z1] = [Math.min(x0, x), Math.min(z0, z), Math.max(x1, x), Math.max(z1, z)];
+  for (let i = 0; i < points.length; i++) {
+    const x = points[i][0],
+      z = points[i][1];
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (z < z0) z0 = z;
+    if (z > z1) z1 = z;
+  }
   return { x0, z0, x1, z1 };
 }
-const isBy = (a, b) => a.x0 <= b.x1 + ON * 2 && b.x0 <= a.x1 + ON * 2 && a.z0 <= b.z1 + ON * 2 && b.z0 <= a.z1 + ON * 2;
+
+/**
+ * Whether two boxes are so close that what they are of may touch: asked before `overlapsOf` where there are many, for most lie apart.
+ *
+ * @param {ReturnType<typeof boxOf>} a @param {ReturnType<typeof boxOf>} b
+ * @returns {boolean}
+ */
+export const isBeside = (a, b) => a.x0 <= b.x1 + ON * 2 && b.x0 <= a.x1 + ON * 2 && a.z0 <= b.z1 + ON * 2 && b.z0 <= a.z1 + ON * 2;
 
 /**
  * The lines round pieces that lie side by side without covering one another: one for each part that stands alone, and one, the other way round, for each hole.
@@ -94,15 +114,19 @@ const isBy = (a, b) => a.x0 <= b.x1 + ON * 2 && b.x0 <= a.x1 + ON * 2 && a.z0 <=
 export function outlineRound(pieces) {
   const loose = [],
     boxes = pieces.map(boxOf);
-  pieces.forEach((piece, i) =>
+  pieces.forEach((piece, i) => {
+    const near = pieces.filter((_, j) => j !== i && isBeside(boxes[i], boxes[j])),
+      boxesNear = near.map(boxOf);
     piece.forEach((from, k) => {
       const to = piece[(k + 1) % piece.length],
+        edge = [from, to],
         long = farFrom(from, to),
-        own = boxOf([from, to]),
-        taken = pieces.flatMap((other, j) => (j === i || !isBy(own, boxes[j]) ? [] : overlapsOf([from, to], other)));
+        own = boxOf(edge),
+        taken = [];
+      for (let j = 0; j < near.length; j++) if (isBeside(own, boxesNear[j])) taken.push(...overlapsOf(edge, near[j]));
       for (const { from: a, to: b } of leftOf(0, long, taken)) loose.push([between(from, to, a / long), between(from, to, b / long)]);
-    }),
-  );
+    });
+  });
   const rounds = [];
   while (loose.length) {
     const round = [...loose.pop()];
