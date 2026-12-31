@@ -6,8 +6,6 @@ import { clubBays } from '../examples/bilkent/estates/club.js';
 import { clubHalls } from '../examples/bilkent/estates/club-halls.js';
 import { pondDeck, pondReeds } from '../examples/bilkent/estates/pond-deck.js';
 
-// Keep the bytes of each typed array separate from the small placement records.
-
 /** How many numbers what is built holds; none of them may be without a value. */
 function built(data) {
   if (ArrayBuffer.isView(data)) {
