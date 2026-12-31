@@ -214,10 +214,10 @@ const CAFE = {
 const AUDITORIUM = {
   ...{ towards: '+z', serves: 'lectureRoom', dressing: AUDIENCE },
   hall: {
-    ...{ foot: [48.6, 56.2], yaw: 0, kind: 'auditorium', rows: 7, wide: 7.6, deep: 0.92, rise: 0.12, gap: 1.6, radius: 16 },
+    ...{ foot: [48.6, 56.17], yaw: 0, kind: 'auditorium', rows: 7, wide: 7.6, deep: 0.92, rise: 0.12, gap: 1.6, radius: 16 },
     floor: { floor: 0x676b98 },
     seats: { cloth: 0x8a4a28 },
-    stage: { deep: 5, high: 0.5, wood: 0xcdbfa4 }, // back to the wall
+    stage: { deep: 4.94, high: 0.5, wood: 0xcdbfa4 }, // back to the wall
     boards: { thing: 'rollScreen', wide: 3.8, high: 2.1, y: 0, from: 1.1, color: DARK },
   },
   floor: { surface: 'cloth', colour: 0x676b98 },

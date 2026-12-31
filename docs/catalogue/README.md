@@ -2476,6 +2476,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [people sitting together at tables or standing in groups by a display](motion-towns.md#people-sitting-together-at-tables-or-standing-in-groups-by-a-display): `atChairs`
 - [people to walk along the pavements of a real map and to cross where it says so](geometry-towns-a-f.md#people-to-walk-along-the-pavements-of-a-real-map-and-to-cross-where-it-says-so): `footWays`
 - [people walking up and down a street, thick along its market, and buyers standing at the stalls](motion-crowds.md#people-walking-up-and-down-a-street-thick-along-its-market-and-buyers-standing-at-the-stalls): `streetCrowd`
+- [people who come to their seats in a raked hall by its aisles, not over a rail or a brink](motion-towns.md#people-who-come-to-their-seats-in-a-raked-hall-by-its-aisles-not-over-a-rail-or-a-brink): `createBrinkWays`
 - [people who keep to the footway when carts go down the street](motion-towns.md#people-who-keep-to-the-footway-when-carts-go-down-the-street): `cartway`
 - [people who never move: oarsmen, the fallen on a battlefield, statues](rendering-people.md#people-who-never-move-oarsmen-the-fallen-on-a-battlefield-statues): `posedFigureGeometry`
 - [people who run from an explosion, or crowd round a fight](motion-crowds.md#people-who-run-from-an-explosion-or-crowd-round-a-fight): `createCrowdAlarms`
@@ -3019,7 +3020,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 50 components, 7 other modules
+- [motion/towns](motion-towns.md): 51 components, 7 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 13 components, 1 other module
