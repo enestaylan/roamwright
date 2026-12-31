@@ -9,8 +9,8 @@
  * the road between 44. and 46. Lojman bent by up to 5 m and the bends by 2. and 16. Lojman eased by up to 1.4 m for the pavements.
  * @module
  */
-
 import { AVENUE } from './avenue.js';
+import { RAIL_GREEN } from './way-rails.js';
 
 /** Whose numbers these are, for the map's foot. */
 export const CREDITS = [
@@ -976,6 +976,7 @@ export const PATHS = [
 
 const DORM_RAIL = { at: [0.03, 0.97], bars: 1, thick: 0.05, colour: 0x1f5a4a };
 const CENTRE_RAIL = { at: [0.5], bars: 1 };
+const GREEN_RAIL = { bars: 1, thick: 0.05, surface: 'paint', colour: RAIL_GREEN };
 
 /** Flights of steps: `count` risers where that is known; `climbs` 1 if they go up along the line and -1 if down, else the land says. */
 export const STEPS = [
@@ -994,7 +995,7 @@ export const STEPS = [
   { count: 17, width: 2.4, climbs: -1, line: '-176.4,310 -171,305.3 -156.1,290.5 -154,287.4' },
   { width: 2.4, line: '176.2,248.1 172.3,248 156.1,240.2 149.4,239.8' },
   { width: 2.4, rail: CENTRE_RAIL, line: '120.5,210.3 128,211.1' }, // ends at the foot of the prayer house's wall, which the map lets it run into
-  { width: 2.4, line: '54.3,78.6 38.3,79.5' },
+  { width: 2.4, rail: GREEN_RAIL, line: '54.3,78.6 38.3,79.5' }, // south-middle/61
   { width: 2.4, line: '-9.7,377.3 -9.8,379.8' },
   { width: 2.4, line: '23.5,-201.5 45.1,-189.4' },
   // The bottom step meets the back of the pavement, clear of the parallel bays.
@@ -1026,7 +1027,7 @@ export const STEPS = [
   { count: 5, width: 9, line: '0.3,-43.6 0.3,-45.3' },
   { count: 6, width: 5, line: '-48.5,336.6 -45.9,336.7' },
   { promenade: 'rim', count: 6, width: 9, line: '-26.3,-41.5 -26.2,-43.7' },
-  { count: 14, width: 5, climbs: -1, line: '-43,323.6 -42.5,315.9' },
+  { count: 14, width: 5, climbs: -1, rail: GREEN_RAIL, line: '-43,323.6 -42.5,315.9' }, // south-middle/62
   { count: 4, width: 5, climbs: -1, line: '-59,134.4 -60.3,134.4' },
   { count: 14, width: 5, climbs: -1, line: '-43.3,284.4 -43.6,289.2' },
   { promenade: 'rim', count: 8, width: 10, line: '-27.2,-21.9 -27.1,-24.7' },
