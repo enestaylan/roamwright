@@ -23,6 +23,11 @@ const placeAt = (angle, radius) => [-Math.cos(angle) * radius, Math.sin(angle) *
  * @returns {ReturnType<typeof roundFlights> & { door: { from: number, to: number, y: number }, start: number }} The stair, and the gallery's door it comes up to.
  */
 export function behindRows(mirror) {
+  if (!planned.has(mirror)) planned.set(mirror, planBehind(mirror));
+  return planned.get(mirror);
+}
+const planned = new Map(); // (the rows are laid out for it, and it is asked for by the stair, by the bank and by its test)
+function planBehind(mirror) {
   const door = rows().entries.find(({ from }) => from * mirror > 0),
     told = { ...BEHIND, way: -mirror, to: door.y, under: BASE, tread: 0.29 },
     middle = BEHIND.radius + BEHIND.wide / 2,

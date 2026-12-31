@@ -70,6 +70,22 @@ export const FOYER = Object.freeze({ back: 5, wall: 4.9, reach: HOUSE.tower.asid
 /** Those ways come out on a floor dug down beside the towers, from which steps climb west to the floor of the round: how far it goes from the axis, where the steps begin and how deep each is. */
 export const SUNK = Object.freeze({ z1: 14.45, foot: 7.4, steps: 14, tread: 0.3 });
 
+/**
+ * The rooms behind the stage, one in each tower, on the stage's level, with a stair down to the foyer's way out: a guess (`buildings/odeon-backstage.js`). `room` and `well`, the outlines `[x0, z0, x1, z1]` of both
+ * floors, for the south; `door`, from the stage, and `foyer`, from below: how far along the wall and how wide. `hollows`, what the towers leave open for them, `[x0, x1, z0, z1, y0, y1]`.
+ */
+const [ROOM, WELL, STAGE_DOOR] = [[4.72, 6.95, 17.3, 12.35], [9, 6.95, 16.1, 9.15], [7.25, 8.35]]; // prettier-ignore
+export const BACKSTAGE = Object.freeze({
+  ...{ room: ROOM, well: WELL, high: 3.1 },
+  door: { at: (STAGE_DOOR[0] + STAGE_DOOR[1]) / 2, wide: 0.95, high: 2.1 },
+  foyer: { at: 8.05, wide: 0.9, high: 2.05 },
+  hollows: [
+    [ROOM[0], ROOM[2], ROOM[1], ROOM[3], LEVELS.stage - 0.4, LEVELS.stage + 3.7],
+    [WELL[0], WELL[2], WELL[1], WELL[3], LEVELS.foyer - 0.5, LEVELS.stage],
+    [HOUSE.tower.x0, ROOM[0], ...STAGE_DOOR, LEVELS.stage, LEVELS.stage + 2.2],
+  ],
+});
+
 /** Its stairs, radians from the axis: three to each side, and one up its middle that the booth of the sound parts in two. */
 export const STAIRS = [-1.36, -0.93, -0.36, { at: 0, rows: [0, 2] }, { at: 0, rows: [11, 28] }, 0.36, 0.93, 1.36];
 
@@ -108,7 +124,7 @@ export const THEATRE = Object.freeze({
   },
   open: [
     ...[-1, 1].flatMap(side => [
-      span(side, 1.38, 1.95, [0, 3]), // the ways in to the floor
+      span(side, 1.41, 1.95, [0, 3]), // the ways in to the floor
       span(side, 0.64, 0.715, [19, 25]), // stairs that come up out of the bank
     ]),
     { from: -0.195, to: 0.195, rows: BOOTH }, // where the sound is mixed
