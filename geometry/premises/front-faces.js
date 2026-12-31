@@ -20,6 +20,7 @@ import { buildFrontBalconies } from './front-balconies.js';
 import { buildLoggia } from './front-loggias.js';
 import { isInnerCorner, layMitred, neighbourOf } from './front-corners.js';
 import { FRONT_DEFAULTS, crownOver } from './front-plan.js';
+import { buildRelief } from './front-relief.js';
 import { wallRound } from './wall-round.js';
 
 const PARAPET = { high: 0.9, thick: 0.25, cap: 0.08 }, // metres
@@ -137,13 +138,14 @@ function buildWindow(faces, hole, wall, seed, closed) {
  * @param {object} front Of `readBuilding`: its line `from` `to` (outside to its right), its `levels`, how many of its storeys are cellars (`lowest`), its `holes`,
  *   what each of its storeys has for a wall (`own`), the stretches of its top that are `bare` (`{ from, to }` metres, the whole of it if not said), its `number`, and `words`: what `planFront` takes, and
  *   `base`: `{ high, surface, colour, out }`, its foot, counted from the first floor over the cellars;
- *   `bands`: `{ low, high, surface, colour, out, storeys, under, tip }`, one along each floor, from `low` to `high` metres over it, and along `under` of the cellars where the land falls away from them;
- *   with `back` it stands off the wall, a parapet that many metres before it; `pieces: { slant, gap }` breaks it at each pier, its ends cut back by `slant` metres; `past` lets the one along
+ *   `bands`: `{ low, high, surface, colour, out, storeys, under, tip, fall }`, one along each floor, from `low` to `high` metres over it, and along `under` of the cellars where the land falls away from them;
+ *   with `fall` its top slopes down that many metres to the outer edge. With `back` it stands off the wall, a parapet that many metres before it; `pieces: { slant, gap }` breaks it at each pier, its ends cut back by `slant` metres; `past` lets the one along
  *   the wall's top rise over it. `tip` splays the front edge past free ends by that many metres.
  *   On a tiled finish, `tile` is the side of a square in metres (default 0.1).
  *   `piers`: `{ every, at, width, out, surface, colour, from, to, ends, past, finishes, over }`, upright, from storey `from` to `to` and `past` metres more, at every so many metres or at these. Set `over` to begin above doors instead of skipping them.
  *   Overrides in `finishes` count from zero on the left, including skipped piers. `fins` are the same, thin.
  *   `louvres`: `{ every, low, high, deep, thick, out, surface, colour }`, level blades across the whole front, before its windows too, from `low` metres over the first floor to `high`;
+ *   `reliefs`: bands in low relief on solid wall, each as for `buildRelief`. `slant` on a pier cuts both edges back that many metres at its nose.
  *   `lean`: radians, how far it leans outward as it rises (`leaning-fronts.js`);
  *   `entrance`: a barred door with a glazed frame, its `panes`, `bar` and `frame` as for a window;
  *   `balconies`: `FrontBalconies` (`front-balconies.js`); `loggias`: `FrontLoggias` (`front-loggias.js`);
@@ -247,7 +249,9 @@ export function buildFront(faces, front, { foot, closed = false, crowned = true,
       for (const { index, u0, u1, v0, v1, out } of list) {
         const change = told.finishes?.[index];
         paintedWith(faces, change ? { ...finish, ...change } : finish, own, wall);
-        faces.slab([u0, u1], [v0, v1], [0, out], sides);
+        const slant = change?.slant ?? told.slant;
+        if (slant) layMitred(faces, { across: [u0, u1], up: [v0, v1], deep: [0, out], ends: [{ slant }, { slant }], sides });
+        else faces.slab([u0, u1], [v0, v1], [0, out], sides);
       }
     },
     piers = uprights(words.piers),
@@ -257,9 +261,9 @@ export function buildFront(faces, front, { foot, closed = false, crowned = true,
     between = (low, high, gap = 0.01) =>
       piers.filter(pier => pier.v0 < high && pier.v1 > low).map(({ u0, u1 }) => ({ u0: u0 - gap, u1: u1 + gap, isPier: true })),
     // a piece of what runs along the wall, round the corner in one with the wall that meets it there; `alike` finds what that one has
-    run = ([u0, u1], up, out, storey, alike, { back = 0, tip = 0, slants = [], sides = back ? SIDE.all : SIDE.noBack } = {}) =>
+    run = ([u0, u1], up, out, storey, alike, { back = 0, tip = 0, fall = 0, slants = [], sides = back ? SIDE.all : SIDE.noBack } = {}) =>
       layMitred(faces, {
-        ...{ across: [u0, u1], up, deep: [back, out], sides },
+        ...{ across: [u0, u1], up, deep: [back, out], sides, fall },
         tips: tip ? [u0 < NEAR ? tip : 0, u1 > length - NEAR ? tip : 0] : undefined,
         ends: [u0 < NEAR, u1 > length - NEAR].map((isThere, i) => {
           if (slants[i]) return { slant: slants[i] };
@@ -268,6 +272,7 @@ export function buildFront(faces, front, { foot, closed = false, crowned = true,
           return its ? { at: met.at, deep: [its.back ?? 0, its.out] } : null;
         }),
       });
+  for (const relief of words.reliefs ?? []) buildRelief(faces, relief);
   layUprights(piers, words.piers, SIDE.noBack);
   layUprights(
     uprights(words.fins && { width: 0.12, every: 1.5, ...words.fins }, LIFTED),
@@ -301,7 +306,8 @@ export function buildFront(faces, front, { foot, closed = false, crowned = true,
         begins = 0; // how much its left end is cut back, as where it follows on a pier
       const slantAt = ({ isPier }) => (isPier && pieces.slant) || 0;
       for (const each of [...cut, { u0: length, u1: length }]) {
-        if (each.u0 - left > 0.05) run([left, each.u0], [v0, v1], out, storey, alike, { back, tip, slants: [begins, slantAt(each)] });
+        if (each.u0 - left > 0.05)
+          run([left, each.u0], [v0, v1], out, storey, alike, { back, tip, fall: band.fall, slants: [begins, slantAt(each)] });
         if (each.u1 > left) [left, begins] = [each.u1, slantAt(each)];
       }
     }

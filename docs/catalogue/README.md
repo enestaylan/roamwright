@@ -819,6 +819,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a green wall of living plants, in a hall or on a house](geometry-props-m-r.md#a-green-wall-of-living-plants-in-a-hall-or-on-a-house): `plantWall`
 - [a grenade of clay, a bone whistle, an eel or a small child in somebody's arms](geometry-props-a-f.md#a-grenade-of-clay-a-bone-whistle-an-eel-or-a-small-child-in-somebodys-arms): `clayBomb`
 - [a grove of old trees by a town, or a nursery of young ones in rows; palms leaning over a beach](geometry-towns-s-z.md#a-grove-of-old-trees-by-a-town-or-a-nursery-of-young-ones-in-rows-palms-leaning-over-a-beach): `growTownGroves`
+- [a guard house with a name board at the gate of a campus or a works, and the cabinets of its barriers](geometry-towns-g-l.md#a-guard-house-with-a-name-board-at-the-gate-of-a-campus-or-a-works-and-the-cabinets-of-its-barriers): `GUARD_HOUSE`
 - [a haircut with clipped sides, a parting and a front line of one's own](geometry-people-g-l.md#a-haircut-with-clipped-sides-a-parting-and-a-front-line-of-ones-own): `cutOf`
 - [a hall or a cave hewn out of columns of rock](geometry-rooms.md#a-hall-or-a-cave-hewn-out-of-columns-of-rock): `hewnHall`
 - [a hand cut off, lying about or thrown](geometry-people-s-z.md#a-hand-cut-off-lying-about-or-thrown): `severedHand`
@@ -1556,6 +1557,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [quality for phone and desk that fits itself to the device](rendering-world.md#quality-for-phone-and-desk-that-fits-itself-to-the-device): `createWorldQuality`
 - [quarters of tall flats on the horizon](geometry-towns-a-f.md#quarters-of-tall-flats-on-the-horizon): `buildFarFlats`
 - [rails round the exposed sides of a stair landing](geometry-ground.md#rails-round-the-exposed-sides-of-a-stair-landing): `layLandingRails`
+- [raised bands of stone, clay or metal over a door or along a wall](geometry-premises.md#raised-bands-of-stone-clay-or-metal-over-a-door-or-along-a-wall): `buildRelief`
 - [recycling bins in several colours, a wooden hut and bowls for street cats and dogs](geometry-towns-g-l.md#recycling-bins-in-several-colours-a-wooden-hut-and-bowls-for-street-cats-and-dogs): `RECYCLED`
 - [reed walls and thatch for a hut](geometry-towns-m-r.md#reed-walls-and-thatch-for-a-hut): `reedWall`
 - [rings on a pool or a pond where a hand, a stone or a foot touches it, at a moment of a film's own](rendering-water.md#rings-on-a-pool-or-a-pond-where-a-hand-a-stone-or-a-foot-touches-it-at-a-moment-of-a-films-own): `createWaterRings`
@@ -2933,7 +2935,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 91 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 92 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 94 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 95 components, 54 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
@@ -2944,7 +2946,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
 - [geometry/towns, a-f](geometry-towns-a-f.md): 117 components, 26 other modules
 - [geometry/towns, s-z](geometry-towns-s-z.md): 97 components, 12 other modules
-- [geometry/towns, g-l](geometry-towns-g-l.md): 53 components, 14 other modules
+- [geometry/towns, g-l](geometry-towns-g-l.md): 54 components, 14 other modules
 - [geometry/towns, m-r](geometry-towns-m-r.md): 75 components, 2 other modules
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 8 components, 5 other modules

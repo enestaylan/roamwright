@@ -288,7 +288,7 @@ export const around = {
     },
   ],
   aprons: [
-    {surface:'setts',seed:4,y:-4.97,outline:[[-14.93,142.09],[-14.93,145.69],[-13.59,145.69],[-13.59,142.09]]}, // prettier-ignore
+    {surface:'setts',seed:4,y:-4.995,outline:[[-14.93,142.09],[-14.93,145.69],[-13.59,145.69],[-13.59,142.09]]}, // prettier-ignore
     {surface:'setts',seed:4,y:-0.12,outline:[[-2.59,142.27],[-2.59,145.87],[-0.9,145.87],[-0.9,142.27]]}, // prettier-ignore
     {
       outline: [[71.4, BUMP + 0.02], [122.45, BUMP + 0.02], [122.45, 116.25], [STATION.x - 0.03, 116.2], [STATION.x - 0.03, EDGE], [71.4, EDGE]], // prettier-ignore
@@ -318,7 +318,7 @@ export const around = {
     {
       from: [-13.59, 143.89],
       to: [-2.59, 144.07],
-      y0: -4.97,
+      y0: -4.995,
       y1: -0.12,
       width: 3.6,
       steps: 28,

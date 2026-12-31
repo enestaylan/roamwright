@@ -778,7 +778,8 @@ test('the walks to the dormitories and sports ground meet the road across their 
       }
     }
   assert.ok(count >= 31, `${count} approaches`);
-  const marked = crossings().filter(({ x, z }) => here([x, z]));
+  // where a walk of the map goes over: those between two pavements are looked at in bilkent-crossings
+  const marked = crossings().filter(({ x, z }) => here([x, z]) && paths.some(({ line }) => lineDistance(line, x, z) < 1));
   assert.ok(marked.length >= 3);
   for (const {
     x,

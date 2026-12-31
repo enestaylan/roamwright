@@ -34,8 +34,10 @@ const FOOT = 0.04, // metres over its foot up to which a corner stands on the gr
 const LEVEL = new Set([
   ...['cabinet', 'transformer', 'binCage', 'recyclingPoint', 'chargingPost', 'cashMachine', 'returnBox', 'vendingMachine', 'parcelLockers'],
   ...['stop', 'kiosk', 'pillar', 'tallSign', 'noticeBoard', 'wayBoard', 'wordPanel', 'binNiche'],
-  ...['planter', 'swings', 'slide', 'sandpit', 'carpetBeam'],
+  ...['planter', 'swings', 'slide', 'sandpit', 'carpetBeam', 'porterHut', 'guardHouse', 'barrierCabinet'],
 ]);
+/** Those one sits on: level as well, as high as the ground lies under their middle, where whoever sits there is. */
+const SEATS = new Set(['bench', 'wedgeBench', 'tables', 'stool']);
 /** Those that would roll: where the ground falls they stand on a level slab. */
 const ROLLS = new Set(['container']);
 
@@ -117,7 +119,7 @@ export function groundBearing({ heightAt, reach = 3 }) {
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
  * @param {boolean} [o.level] Whether it stays level; as its kind does unless told.
  */
-export function feetOnGround(faces, from, row, { heightAt, level = LEVEL.has(row.kind) }) {
+export function feetOnGround(faces, from, row, { heightAt, level = LEVEL.has(row.kind) || SEATS.has(row.kind) }) {
   const { position } = faces,
     { x, y, z, ax, az } = row,
     [first, last] = [from * 12, faces.faces * 12],
@@ -135,7 +137,8 @@ export function feetOnGround(faces, from, row, { heightAt, level = LEVEL.has(row
     faces.slab([left - SLAB.rim, right + SLAB.rim], [low - SLAB.under, up], [back - SLAB.rim, front + SLAB.rim], SIDE.all - SIDE.bottom);
     return;
   }
-  const share = (value, most) => Math.min(most, Math.max(0, value)),
+  const seat = SEATS.has(row.kind) ? 0 : top,
+    share = (value, most) => Math.min(most, Math.max(0, value)),
     under = at => {
       const [dx, dz] = [position[at] - x, position[at + 2] - z],
         [i, j] = [share((dx * ax + dz * az - left) / wide, columns), share((dz * ax - dx * az - back) / deep, rows)],
@@ -145,20 +148,21 @@ export function feetOnGround(faces, from, row, { heightAt, level = LEVEL.has(row
         far = rise[n + columns + 1] + (rise[n + columns + 2] - rise[n + columns + 1]) * (i - column);
       return near + (far - near) * (j - line);
     };
-  for (let at = first; at < last; at += 3) position[at + 1] += level && position[at + 1] > y + FOOT ? top : under(at);
+  for (let at = first; at < last; at += 3) position[at + 1] += level && position[at + 1] > y + FOOT ? seat : under(at);
 }
 
 /**
  * Builds a thing where it stands: `buildFitting` with its feet on the ground (`feetOnGround`).
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to; its frame is changed.
- * @param {object} row As `buildFitting` takes it, its `y` left out: one with a `y` of its own hangs or stands there as it is.
+ * @param {object} row As `buildFitting` takes it, or with `yaw`, radians, for the way it looks (0: +z), and its `y` left out: one with a `y` of its own hangs or stands there as it is.
  * @param {{ heightAt: (x: number, z: number) => number }} o The ground's height, metres.
  * @returns {object} The row with its `y`.
  */
 export function standFitting(faces, row, { heightAt }) {
   const from = faces.faces,
-    stood = { ...row, y: row.y ?? heightAt(row.x, row.z) };
+    turned = row.yaw === undefined ? null : { ax: Math.cos(row.yaw), az: -Math.sin(row.yaw), pick: 0.5 },
+    stood = { ...turned, ...row, y: row.y ?? heightAt(row.x, row.z) };
   buildFitting(faces, stood);
   if (row.y === undefined) feetOnGround(faces, from, stood, { heightAt });
   return stood;

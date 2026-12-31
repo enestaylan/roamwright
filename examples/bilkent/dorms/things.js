@@ -28,7 +28,7 @@ const AT_HOUSES = [
   { house: '75. Yurt', kind: 'bench', at: [[12.6, -33.6, Math.PI], [8.8, -33.2, Math.PI], [42.6, -27, Math.PI / 2]] },
   { house: '75. Yurt', kind: 'postBin', at: [[15.6, -33.6, Math.PI]] },
   { house: '75. Yurt', kind: 'globe', colour: BLACK, up: 3.1, at: [[17, -35.4, 0], [40, -33.4, 0]] },
-  { house: '75. Yurt', kind: 'bicycles', at: [[31, -13.4, 0], [32.6, -13.4, 0]] },
+  { house: '75. Yurt', kind: 'bicycles', at: [[31, -14, 0], [32.6, -14, 0]] },
   { house: '76. Yurt', kind: 'bench', at: [[42.2, -32.4, -Math.PI / 2]] },
   { house: '76. Yurt', kind: 'globe', colour: BLACK, up: 3.1, at: [[19, -43.8, 0], [30, -43.9, 0], [42.8, -43.8, 0], [42.9, -31, 0]] },
   { house: '76. Yurt', kind: 'postBin', at: [[21.6, -43.6, 0], [42.4, -36, 0]] },
@@ -68,7 +68,7 @@ const AT_HOUSES = [
 
 /** Benches and bins along the stairs and on the lawns, `[x, z, the way they look]`. */
 const LOOSE = [
-  { kind: 'bench', at: [[-88, 495.4, 0], [-61, 446, 1.4], [-131, 489.4, 3], [-100, 548.6, 3], [-126, 544.6, 3], [-205, 495, -1.5], [-202.6, 510, 1.5], [-248, 494, -0.7], [-261.4, 512, 1.6], [-150, 631.6, 0], [-110, 627, 0]] },
+  { kind: 'bench', at: [[-88, 495.4, 0], [-61.2, 443.8, 1.4], [-131, 489.4, 3], [-100, 548.6, 3], [-126, 544.6, 3], [-205, 495, -1.5], [-202.6, 510, 1.5], [-248, 494, -0.7], [-261.4, 512, 1.6], [-150, 631.6, 0], [-110, 627, 0]] },
   { kind: 'postBin', at: [[-84.6, 494.6, 0], [-75.6, 511, 1.5], [-128, 545.4, 3], [-203.2, 505, 1.5], [-245, 489.8, 0], [-146, 631.6, 0]] },
   { kind: 'noticeBoard', papers: 10, wide: 1.4, at: [[-79.6, 509.6, 1.2]] },
   { kind: 'hydrant', at: [[-72, 622.6, 0], [-178.9, 551.6, 0]] },
@@ -101,7 +101,7 @@ export const STANDS_HERE = [
 /** The benches, as `BENCHES` of `things.js` has them. */
 export const BENCHES_HERE = STANDS_HERE.filter(({ kind }) => kind === 'bench').map(({ x, z, turn }) => ({ x, z, looks: turn }));
 
-const KEPT = { container: 1, scooters: 1.4, planter: 1.4, noticeBoard: 0.9, bicycles: 1.4, globe: 0.4, wedgeBench: 2, bench: 1.1 };
+const KEPT = { container: 1, scooters: 1.4, planter: 2.1, noticeBoard: 0.9, bicycles: 1.4, globe: 0.4, wedgeBench: 2, bench: 1.1 };
 /** What people walk round: `r` metres about each. */
 export const ROUNDED_HERE = STANDS_HERE.map(({ kind, x, z }) => ({ x, z, r: KEPT[kind] ?? 0.5 }));
 

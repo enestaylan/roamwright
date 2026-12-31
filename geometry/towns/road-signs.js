@@ -17,6 +17,7 @@
  * buildFitting(faces, { ...here, kind: 'wordPanel', x: 9, lines: [{ text: 'STOP', high: 0.2, colour: 0xb02a2a, boxed: true }, { text: 'People on foot go first.' }] });
  * buildFitting(faces, { ...here, kind: 'lotBoard', x: 12, name: 'B2', over: 'CAR PARK', words: ['IN AN EMERGENCY', '555 0100'] });
  * buildFitting(faces, { ...here, kind: 'streetPlate', x: 15, text: '14. STREET', under: 'HILLSIDE' });
+ * buildFitting(faces, { ...here, kind: 'nameStone', x: 18, text: 'ARCHIVES', rim: 0xd6cab4 });
  * ```
  *
  * @level part
@@ -284,14 +285,21 @@ export const ROAD_SIGNS = Object.freeze({
       if (under) wordsIn(side, under, [-half + 0.03, half - 0.03], [up - high + 0.01, up - 0.03], 0.008, 0.5);
     }
   },
-  /** A low stone with a name cut in it and filled with colour: `wide`, `high` and `deep` metres. */
-  nameStone(faces, { text, under = '', wide = 2.2, high = 0.7, deep = 0.35, colour = 0x7d5548, ink = 0xe8e2d4 }) {
-    const half = wide / 2;
-    faces.use(SURFACE.granite, C(colour), 0.45);
-    faces.slab([-half, half], [0, high], [-deep, 0], SIDE.all - SIDE.bottom);
+  /** A low stone, `wide`, `high` and `deep` metres. With `rim`, set the name on a raised tablet in a surround of that colour. */
+  nameStone(faces, { text, under = '', wide = 2.2, high = 0.7, deep = 0.35, colour = 0x7d5548, ink = 0xe8e2d4, rim = null }) {
+    const half = wide / 2,
+      edge = rim === null ? 0 : Math.min(wide * 0.05, high * 0.08),
+      rise = Math.min(deep / 3, edge / 3);
+    faces.use(SURFACE.granite, C(rim ?? colour), 0.45);
+    faces.slab([-half, half], [0, high], [-deep, -rise], SIDE.all - SIDE.bottom);
+    if (edge) {
+      faces.use(SURFACE.granite, C(colour), 0.45);
+      faces.slab([-half + edge, half - edge], [edge, high - edge], [-rise, 0], SIDE.noBack);
+    }
+    const across = [-half + edge + 0.1, half - edge - 0.1];
     faces.use(SURFACE.paint, C(ink), 0.35);
-    wordsIn(faces, text, [-half + 0.1, half - 0.1], [under ? high * 0.42 : high * 0.12, high * 0.94], 0.004, 0.6);
-    if (under) wordsIn(faces, under, [-half + 0.1, half - 0.1], [high * 0.1, high * 0.42], 0.004, 0.55);
+    wordsIn(faces, text, across, [under ? high * 0.42 : high * 0.12 + edge, high * 0.94 - edge], 0.004, 0.6);
+    if (under) wordsIn(faces, under, across, [high * 0.1 + edge, high * 0.42], 0.004, 0.55);
   },
   /** A soft post that bends when a car touches it: `up` metres, `colour` with light bands round its neck, or, with `head`, a flat head of that colour on a dark foot. */
   softPost(faces, { up = 0.75, colour = 0xc23a28, bandColour = WHITE, head = false }) {

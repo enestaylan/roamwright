@@ -1138,6 +1138,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `growTownGroves` of `geometry/towns/town-groves.js`: [its smallest example](geometry-towns-s-z.md#a-grove-of-old-trees-by-a-town-or-a-nursery-of-young-ones-in-rows-palms-leaning-over-a-beach).
 
+## A guard house with a name board at the gate of a campus or a works, and the cabinets of its barriers
+
+`GUARD_HOUSE` of `geometry/towns/guard-house.js`: [its smallest example](geometry-towns-g-l.md#a-guard-house-with-a-name-board-at-the-gate-of-a-campus-or-a-works-and-the-cabinets-of-its-barriers).
+
 ## A haircut with clipped sides, a parting and a front line of one's own
 
 `cutOf` of `geometry/people/hair-choice.js`: [its smallest example](geometry-people-g-l.md#a-haircut-with-clipped-sides-a-parting-and-a-front-line-of-ones-own).
@@ -4085,6 +4089,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Rails round the exposed sides of a stair landing
 
 `layLandingRails` of `geometry/ground/landing-rails.js`: [its smallest example](geometry-ground.md#rails-round-the-exposed-sides-of-a-stair-landing).
+
+## Raised bands of stone, clay or metal over a door or along a wall
+
+`buildRelief` of `geometry/premises/front-relief.js`: [its smallest example](geometry-premises.md#raised-bands-of-stone-clay-or-metal-over-a-door-or-along-a-wall).
 
 ## Recycling bins in several colours, a wooden hut and bowls for street cats and dogs
 

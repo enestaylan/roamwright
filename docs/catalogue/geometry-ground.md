@@ -52,7 +52,7 @@ const road = { line: [[-24, -2], [24, -2]], width: 6, surface: 'asphalt', colour
 layGround({ areas: [paving, road, ...kerbIron(road), ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect: { x0: -24, z0: -8, x1: 24, z1: 16 } });
 ```
 
-**Gives back:** Areas, the slot after its slabs or one strip of slotted covers. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
+**Gives back:** Areas, the slot after its slabs or one strip of slotted covers. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/odeon/forecourt.js](../../examples/bilkent/odeon/forecourt.js).
 
 ## A kerb, a bed's edge or a path's border that runs round its corners as stones are laid
 
@@ -463,7 +463,7 @@ const walk = { line: [[-8, 1], [8, 3]], width: 2.4 };
 const areas = pathAprons(walk, (x, z) => Math.abs(x) < 3);
 ```
 
-**Gives back:** Areas for `layGround`. A narrow island needs its own through apron with zero run. **Shown by:** [bilkent/dorms/crossings.js](../../examples/bilkent/dorms/crossings.js).
+**Gives back:** Areas for `layGround`. A narrow island needs its own through apron with zero run. **Shown by:** [bilkent/dorms/crossings.js](../../examples/bilkent/dorms/crossings.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## Marks on a road: crossings, lines between lanes, a strip for bicycles
 

@@ -13,6 +13,7 @@ import { createPaneNet } from 'roamwright/rendering/materials/pane-net.js';
 import { createPiercedSheet } from 'roamwright/rendering/materials/pierced-sheet.js';
 import { sheetGeometry, sheetMesh } from 'roamwright/rendering/materials/sheet-mesh.js';
 import { createSailclothMaterial } from 'roamwright/rendering/ships/sailcloth-material.js';
+import { createCityMaterial, settUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { createBasinWater } from 'roamwright/rendering/water/basin-water.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
@@ -22,7 +23,7 @@ import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
 import { SWALLOWS, flags } from './dressing.js';
 import { banks } from './ends.js';
 import { AT, CHAIR, FOYER, HOUSE, LEVELS } from './figures.js';
-import { planted } from './forecourt.js';
+import { COURT_PAVING, planted } from './forecourt.js';
 
 const BESIDE = 420, // metres from it within which whoever begins there waits for it
   // metres from which its hung cloths are drawn, its chairs, those with their holes and tubes, and its water; on Ultra from however far
@@ -118,7 +119,8 @@ export function standOdeon(world, { kit, after }) {
 
   async function raise() {
     const [body, roof, chair] = await Promise.all(['odeon body', 'odeon roof', 'odeon chair'].map(job => workers.run(job)));
-    const [stone, panes, slender] = [[body.faces, kit.outside], [body.panes, kit.painted], [body.slender, kit.outside]].map(([faces, material]) => cityMesh(faces, material)); // prettier-ignore
+    const outside = createCityMaterial({ ...kit.uniforms, ...settUniforms([COURT_PAVING]) });
+    const [stone, panes, slender] = [[body.faces, outside], [body.panes, kit.painted], [body.slender, kit.outside]].map(([faces, material]) => cityMesh(faces, material)); // prettier-ignore
     for (const mesh of [stone, panes, slender]) {
       released(mesh.geometry);
       group.add(mesh);

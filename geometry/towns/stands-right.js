@@ -1,19 +1,26 @@
 /**
- * Two questions to whatever a world sets out along its ways, for its tests: which thing has a corner in the air, and which sign stands where nobody passes. A thing that is level where the
+ * Three questions to whatever a world sets out along its ways, for its tests: which thing has a corner in the air, which sign stands where nobody passes, and what stands before the lens of
+ * a view one is led to. A thing that is level where the
  * ground falls hangs over it at one corner, and a sign that was put "about there" ends up in the middle of a lawn; neither shows from the height a world is mostly looked at. Worker-safe.
  *
  * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
  * import { standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
- * import { signsAstray, thingsInAir } from 'roamwright/geometry/towns/stands-right.js';
+ * import { signsAstray, thingBefore, thingsInAir } from 'roamwright/geometry/towns/stands-right.js';
  *
  * const heightAt = x => x * 0.1,
  *   bench = { kind: 'bench', x: 4, z: 0, ax: 1, az: 0, pick: 0.4 };
  * thingsInAir(faces => standFitting(faces, bench, { heightAt }), { heightAt }); // []
  * signsAstray([{ kind: 'roadSign', x: 0, z: 9 }], { isWay: (x, z) => Math.abs(z) < 3 }); // [{ x: 0, z: 9, far: Infinity, row }]
+ *
+ * const faces = new CityFaces();
+ * standFitting(faces, bench, { heightAt });
+ * thingBefore(faces, { eye: [4, 2, 2], look: [4, 1, -5] }, { heightAt }); // { x, z, far: 1.8, high: 0.8 }, nearly
  * ```
  *
  * @level part
  * @need a check that nothing on a slope hangs in the air and that every road sign stands by a road
+ * @need a check that nothing stands close before the lens of a view
  * @module
  */
 import { CityFaces } from '../builder/city-surface.js';
@@ -98,4 +105,41 @@ export function signsAstray(rows, { isWay, within = 1.5, kinds = ['roadSign', 'c
     .filter(({ kind }) => kinds.includes(kind))
     .map(row => ({ x: row.x, z: row.z, far: farFromWay([row.x, row.z], isWay), row }))
     .filter(({ far }) => far > within);
+}
+
+/**
+ * What stands close before the lens of a view: a barrier, a sign or a bush that was set there later fills the picture.
+ *
+ * @param {CityFaces} faces The things as they are drawn, without the ground.
+ * @param {{ eye: number[], look: number[] }} view `[x, y, z]` in metres; the heights do not matter.
+ * @param {object} o
+ * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {number} [o.within=3] Metres before the lens that must be free.
+ * @param {number} [o.over=0.2] Metres a thing may be high: a kerb, a step.
+ * @param {number} [o.half=0.7] Half of what the lens takes in from side to side, radians.
+ * @returns {{ x: number, z: number, far: number, high: number } | null} The nearest place of such a thing, how far it is and how high over the ground, metres.
+ */
+export function thingBefore({ position, faces }, { eye, look }, { heightAt, within = 3, over = 0.2, half = 0.7 }) {
+  const [x, , z] = eye,
+    long = Math.hypot(look[0] - x, look[2] - z),
+    [ux, uz] = [(look[0] - x) / long, (look[2] - z) / long],
+    FINE = 0.1; // metres between two looks at a face
+  let found = null;
+  for (let at = 0; at < faces * 12; at += 12) {
+    const [a, b, c, d] = [0, 3, 6, 9].map(i => position.slice(at + i, at + i + 3)),
+      isBeyond = [a, b, c, d].every(([px, , pz]) => (px - x) * ux + (pz - z) * uz < 0),
+      reach = Math.max(...[b, c, d].map(p => Math.hypot(p[0] - a[0], p[2] - a[2])));
+    if (isBeyond || Math.hypot(a[0] - x, a[2] - z) > within + reach) continue;
+    const [m, n] = [b, c].map(p => Math.min(80, Math.ceil(Math.hypot(p[0] - a[0], p[1] - a[1], p[2] - a[2]) / FINE)) || 1);
+    for (let i = 0; i <= m; i++)
+      for (let k = 0; k <= n; k++) {
+        const [s, t] = [i / m, k / n],
+          [px, py, pz] = a.map((from, j) => (from * (1 - s) + b[j] * s) * (1 - t) + (c[j] * (1 - s) + d[j] * s) * t),
+          far = Math.hypot(px - x, pz - z);
+        if (far > within || far >= (found?.far ?? Infinity) || (px - x) * ux + (pz - z) * uz < far * Math.cos(half)) continue;
+        const high = py - heightAt(px, pz);
+        if (high > over) found = { x: px, z: pz, far, high };
+      }
+  }
+  return found;
 }

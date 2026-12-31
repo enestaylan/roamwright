@@ -137,6 +137,14 @@ test('a board bears the words it is given', () => {
   }
 });
 
+test('a raised tablet stays within the footprint and height of its name stone', () => {
+  const stone = { kind: 'nameStone', text: 'ARCHIVES', under: 'EAST', wide: 2, high: 1, deep: 0.4 };
+  const plain = built(stone),
+    framed = built({ ...stone, rim: 0xd6cab4 });
+  assert.deepEqual(boxOf(framed), boxOf(plain));
+  assert.equal(framed.faces, plain.faces + 5);
+});
+
 test('small letters are written as well as capitals, and narrower', () => {
   const faces = new CityFaces();
   faces.setFrame?.({ x: 0, y: 0, z: 0, ax: 1, az: 0 });

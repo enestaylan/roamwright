@@ -44,7 +44,7 @@ import { spots, views } from '../place.js';
 import { kerbSides } from '../road-looks.js';
 import { BOWL, BOWL_WALL } from '../square.js';
 import { STOPS } from '../stops.js';
-import { BENCHES, ROUNDED } from '../things.js';
+import { BENCHES, ROUNDED, benchesOn } from '../things.js';
 import { STAFF_HOUSES, staffDoors, staffWays, yardBenches, yardStays } from '../staff-quarter.js';
 import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
 import { areBirdsBy } from './birds.js';
@@ -335,15 +335,16 @@ function lawnStays(lawns, standing, groundAt) {
 const STANDING_THINGS = {
   // tables and seats
   ...{ roundTable: [0.9, 0.9], footTable: [1.2, 0.8], slatTable: [0.9, 0.75], chair: [0.5, 0.5], shellChair: [0.5, 0.5], paddedChair: [0.55, 0.55], wovenChair: [0.56, 0.54] },
-  ...{ bench: [1.8, 0.6], stoneBench: [7, 0.6] },
+  ...{ bench: [1.8, 0.6], stoneBench: [7, 0.6], slattedBench: [1.8, 0.7], table: [1.06, 1.06], drumSeat: [0.4, 0.4] },
   // plants
-  ...{ trough: [6.8, 0.95], pottedPlant: [0.55, 0.55], planter: [1.2, 0.6], plantBowl: [0.9, 0.9], clippedBush: [0.5, 0.5] },
+  ...{ trough: [6.8, 0.95], pottedPlant: [0.55, 0.55], planter: [1.2, 0.6], plantBowl: [0.9, 0.9], clippedBush: [0.5, 0.5], leafTree: [0.8, 0.8] },
   plantTub: ({ box: { wide = 0.7, deep = wide } = {} }) => [wide, deep],
   // bins, boards and posts
   ...{ sortingBins: [1.6, 0.5], wheeledBin: [0.5, 0.62], roundBin: [0.55, 0.55], wasteBin: [0.3, 0.3] },
   ...{ standingBoard: [0.9, 0.5], wetFloorSign: [0.3, 0.3], bendingPost: [0.2, 0.2], flagpole: [0.3, 0.3] },
+  ...{ noticeBoard: [1.2, 0.2], wayBoard: [1.7, 0.2], pathLamp: [0.3, 0.3], forkedLamp: [0.4, 0.4], patioHeater: [0.6, 0.6], column: [0.7, 0.7], spiralFireStair: [1.9, 1.9], parcelLockers: [5.2, 0.6] },
   // what a shop sets out
-  ...{ bookDisplay: [1, 0.6], displayShelves: [1.1, 0.34, 0.15], coolChest: [1.32, 1.22], palletPile: [1.2, 0.8], trolleyRow: [0.6, 2.9, 1.42] },
+  ...{ bookDisplay: [1, 0.6], displayShelves: [1.1, 0.34, 0.15], coolChest: [1.32, 1.22], palletPile: [1.2, 0.8], trolleyRow: [0.6, 2.9, 1.42], crate: [0.6, 0.4] },
 }; // prettier-ignore
 const SHELTER_BENCH = readMapLine('-63,-44.8 -63.6,-44.7 -55.6,-47.3').map(([x, z]) => ({ x, z, r: 0.6 }));
 // The posts and rails about the houses, and the rails of the steps.
@@ -414,6 +415,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
     ],
     bars = [...TABLES, ...barriers(flights, groundAt), ...SHELTER_BENCH, ...counterBlocks(EXTRA_POSTS)],
     stands = new PointBuckets(standing, 4, ({ r }) => r),
+    benches = [...benchesOn(landAt), ...yardBenches],
     [boarding, alighting] = shuttle.doors;
   const parts = PARTS.map(({ name, within, count, rings, crowded, lawns = [], wears, who, dogs, day, doors: ofHouses = [] }, i) => {
     const own = waysWithin(within),
@@ -431,7 +433,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
         ...outOfViews(staysOn(freeBenches, within, groundAt)),
         ...clearOf(stands, [
           ...(isSquare ? UNDER_PARASOLS : []),
-          ...staysOn([...BENCHES, ...yardBenches], within, groundAt, name),
+          ...staysOn(benches, within, groundAt, name),
           ...flightStays(within, flights),
           ...ringStays(rings),
           ...greenStays((x, z) => isIn(within, x, z) && isSquare === z >= -100, groundAt),

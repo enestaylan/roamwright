@@ -608,3 +608,22 @@ test('while a far tile lies plainly, and beside those that lie finely already, n
     }
   }
 });
+
+test('a raised or a sunken way that ends on the open ground ends in a step, and no sky shows through under it', () => {
+  for (const [rise, edge] of [[0.12], [-0.13], [0.12, { width: 0.15, rise: 0.05 }]]) {
+    const way = { line: [[0, -10], [0, 10.3]], width: 4, surface: 'concrete', colour: 0xb0aca4, rise, ...(edge && { edge }) }, // prettier-ignore
+      land = { rect: { x0: -32, z0: -32, x1: 32, z1: 32 }, heightAt: () => 0, base: { surface: 'grass', colour: 0x586046 }, cell: 4, tile: 64 }, // prettier-ignore
+      [{ faces }] = layGround({ ...land, areas: [way] }).tiles();
+    for (const [end, past] of [
+      [10.3, 1],
+      [-10, -1],
+    ])
+      for (const x of [-1.6, -0.3, 0.8, 1.7]) {
+        const [low, eye] = [Math.min(0, rise) + 0.06, new Vector3(x, 0.4, end + (rise > 0 ? 1.5 : -1.5) * past)]; // from the lower side
+        assert.ok(
+          meets(faces, eye, new Vector3(x, low, end).sub(eye).normalize()),
+          `the sky is seen under ${x}, ${end} of a way at ${rise}`,
+        );
+      }
+  }
+});
