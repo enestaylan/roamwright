@@ -18,6 +18,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `bankReeds` of `geometry/plants/shore-reeds.js`: [its smallest example](geometry-plants.md#a-bed-of-reeds-along-a-pond-a-river-or-a-quiet-shore).
 
+## A bedroom that somebody lives in, each its own: a residence, a hotel for long stays, a flat, a barracks
+
+`belongings` of `geometry/rooms/belongings.js`: [its smallest example](geometry-rooms.md#a-bedroom-that-somebody-lives-in-each-its-own-a-residence-a-hotel-for-long-stays-a-flat-a-barracks).
+
 ## A boatman who rows his boat himself
 
 `createRower` of `rendering/people/rower.js`: [its smallest example](rendering-people.md#a-boatman-who-rows-his-boat-himself).

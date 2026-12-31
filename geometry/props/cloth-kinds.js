@@ -86,11 +86,12 @@ export const CLOTH = {
   curtain: {
     title: 'Pair of curtains on a rod',
     takesRoom: ({ wide = 1.6, long = 2.1 }) => ({ wide: wide * 1.16, deep: 0.16, high: long + 0.06, back: 0 }),
-    usual: { long: 2.1 },
+    // both pushed to the ends of their rod, in close folds straight down; `tied: 0.6` catches them in with a band
+    usual: { long: 2.1, drawn: 0.8, tied: 0 },
     recipe: {
       rod: { part: curtainRod },
-      left: { part: hanging, on: 'rod.halves.0', drawn: -0.8, deep: 0.045, folds: 5 },
-      right: { part: hanging, on: 'rod.halves.1', drawn: 0.8, deep: 0.045, folds: 5 },
+      left: { part: hanging, on: 'rod.halves.0', wide: null, mirrored: true, deep: 0.026 },
+      right: { part: hanging, on: 'rod.halves.1', wide: null, deep: 0.026 },
     },
   },
   doorCurtain: {
