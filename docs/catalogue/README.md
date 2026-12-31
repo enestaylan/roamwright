@@ -857,7 +857,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a herd whose hoofs do not slide over the ground](motion-animals.md#a-herd-whose-hoofs-do-not-slide-over-the-ground): `herdFeet`
 - [a hill of bare rock that stands alone out of a plain or a dry sea](geometry-land-g-l.md#a-hill-of-bare-rock-that-stands-alone-out-of-a-plain-or-a-dry-sea): `knollRings`
 - [a hill, a keep or a great block of obsidian, jet or ice, broken in curving planes](geometry-land-g-l.md#a-hill-a-keep-or-a-great-block-of-obsidian-jet-or-ice-broken-in-curving-planes): `glassMount`
-- [a hipped roof of tiles over any convex outline, with caps on its hips and chimneys](geometry-premises.md#a-hipped-roof-of-tiles-over-any-convex-outline-with-caps-on-its-hips-and-chimneys): `pitchRoof`
+- [a hipped roof of tiles over any convex outline, or one with gables where they are told, with caps on its hips and chimneys](geometry-premises.md#a-hipped-roof-of-tiles-over-any-convex-outline-or-one-with-gables-where-they-are-told-with-caps-on-its-hips-and-chimneys): `pitchRoof`
 - [a hole broken through a wall, with its bricks lying before it](geometry-props-s-z.md#a-hole-broken-through-a-wall-with-its-bricks-lying-before-it): `holeThrough`
 - [a hole burnt through a floor, its edge still alight](rendering-effects.md#a-hole-burnt-through-a-floor-its-edge-still-alight): `createBurntHole`
 - [a hole stove in a ship's or a boat's side, by a ram, a rock or a shot](geometry-ships.md#a-hole-stove-in-a-ships-or-a-boats-side-by-a-ram-a-rock-or-a-shot): `stoveHole`

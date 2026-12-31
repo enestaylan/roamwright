@@ -1286,9 +1286,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `glassMount` of `geometry/land/glass-mount.js`: [its smallest example](geometry-land-g-l.md#a-hill-a-keep-or-a-great-block-of-obsidian-jet-or-ice-broken-in-curving-planes).
 
-## A hipped roof of tiles over any convex outline, with caps on its hips and chimneys
+## A hipped roof of tiles over any convex outline, or one with gables where they are told, with caps on its hips and chimneys
 
-`pitchRoof` of `geometry/premises/pitched-roof.js`: [its smallest example](geometry-premises.md#a-hipped-roof-of-tiles-over-any-convex-outline-with-caps-on-its-hips-and-chimneys).
+`pitchRoof` of `geometry/premises/pitched-roof.js`: [its smallest example](geometry-premises.md#a-hipped-roof-of-tiles-over-any-convex-outline-or-one-with-gables-where-they-are-told-with-caps-on-its-hips-and-chimneys).
 
 ## A hole broken through a wall, with its bricks lying before it
 
