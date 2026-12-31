@@ -174,3 +174,41 @@ export function climbingRows(
     });
   });
 }
+
+/**
+ * What hangs over the top of a wall, side by side along its edge, now long, now short, with gaps where none has come over.
+ * @param {number[][]} edge The wall's top edge, `[x, y, z]` from point to point: what hangs falls on the right of whoever walks along it.
+ * @param {object} [o]
+ * @param {number} [o.every=0.9] Metres between two plants. @param {number} [o.share=0.75] How many of these places are taken, 0 to 1.
+ * @param {[number, number]} [o.size=[0.45, 1.1]] The least and the most of them, 1 as grown. @param {number} [o.seed=0]
+ * @returns {number[][]} Positions for a hanging plant (`hangingIvy`, `trailer`) in `standRows`.
+ *
+ * @example
+ * import { hangingRows } from 'roamwright/geometry/plants/planted-bed.js';
+ *
+ * hangingRows([[0, 2.4, 0], [6, 2.4, 0]], { every: 0.8 }); // down the southern face of a wall 2.4 m high
+ */
+export function hangingRows(edge, { every = 0.9, share = 0.75, size: [least, most] = [0.45, 1.1], seed = 0 } = {}) {
+  if (!(every > 0)) throw new RangeError('The distance between two plants must be positive');
+  const chance = createHash(seed),
+    rows = [];
+  let left = every / 2,
+    place = 0;
+  for (let i = 0; i + 1 < edge.length; i++) {
+    const [[ax, ay, az], [bx, by, bz]] = [edge[i], edge[i + 1]],
+      long = Math.hypot(bx - ax, bz - az);
+    for (; left < long; left += every) {
+      const t = left / long;
+      if (chance(++place, 0, 17) < share)
+        rows.push([
+          lerp(ax, bx, t),
+          lerp(ay, by, t),
+          lerp(az, bz, t),
+          lerp(least, most, chance(place, 1, 17)),
+          Math.atan2(az - bz, bx - ax),
+        ]);
+    }
+    left -= long;
+  }
+  return rows;
+}

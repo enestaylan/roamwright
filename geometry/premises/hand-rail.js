@@ -47,7 +47,7 @@ function placesOn(line, every) {
  * @param {import('../builder/city-surface.js').CityFaces} faces What it is laid into, in the frame of the plan.
  * @param {object} o
  * @param {number[][]} o.line `[x, y, z]` of the middle of the hand, two points or more. Beside a wall it stands `off` from it.
- * @param {number[] | null} [o.wall=null] `[x, 0, z]`, of length one: which way the wall lies that bears it. With none it stands on posts.
+ * @param {number[] | ((point: number[]) => number[]) | null} [o.wall=null] `[x, 0, z]`, of length one: which way the wall lies that bears it, for a wall that bends by the place on the line. With none it stands on posts.
  * @param {number} [o.off=0.075] Metres from the hand's middle to that wall.
  * @param {number} [o.high=0.9] Metres from the hand down to the steps, for its posts. @param {number} [o.every=1.25] Metres between two brackets or posts, about.
  * @param {number} [o.thick=0.045] The hand's thickness, metres. @param {number} [o.post=0.036] A post's.
@@ -72,7 +72,9 @@ export function layHandRail(
   },
 ) {
   const bears = placesOn(line, every),
-    home = point => (wall ? [point[0] + wall[0] * off, point[1], point[2] + wall[2] * off] : [point[0], point[1] - 0.14, point[2]]),
+    wallAt = typeof wall === 'function' ? wall : () => wall,
+    towards = ([x, y, z], [wx, , wz]) => [x + wx * off, y, z + wz * off],
+    home = point => (wall ? towards(point, wallAt(point)) : [point[0], point[1] - 0.14, point[2]]),
     hand = roundLine([home(line[0]), ...line, home(line.at(-1))], ELBOW, 0.4),
     solids = [];
   faces.place(PLACE, OPEN_SKY);
@@ -80,7 +82,8 @@ export function layHandRail(
   layTube(faces, hand, thick / 2, { sides: 8 });
   if (wall) {
     for (const [x, y, z] of bears) {
-      const at = (out, up) => [x + wall[0] * off * out, y + up, z + wall[2] * off * out];
+      const [wx, , wz] = wallAt([x, y, z]),
+        at = (out, up) => [x + wx * off * out, y + up, z + wz * off * out];
       layTube(faces, [at(0, -thick * 0.4), at(0.15, -0.055), at(1, -0.07)], 0.008, { sides: 5, closed: false });
     }
     return { hand, bears, solids };

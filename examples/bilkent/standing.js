@@ -32,6 +32,7 @@ import { lamps as wayLamps } from './mosque/way.js';
 import { avenueLamps, junctionPosts } from './center/roadside.js';
 import { builtAt, outlines } from './country.js';
 import { creepersOnWalls } from './creepers.js';
+import { forecourtCreeper } from './ee-forecourt.js';
 import { EXTRA_BLOCKS, EXTRA_ROWS, EXTRA_SPOTS } from './extras/index.js';
 import { furniture } from './furnished.js';
 import { isPlantedHere } from './green/planting.js';
@@ -115,7 +116,10 @@ export function standingOn(land, roads) {
  * @returns {{ pits: object[], low: object[], solids: object[], climbing: object[] }}
  */
 export function standingHeights({ groundAt: heightAt }, places) {
-  const [solids, climbing] = [solidsOfRows(places.furnished, { heightAt }), creepersOnWalls(heightAt, SEED)];
+  const [solids, climbing] = [
+    solidsOfRows(places.furnished, { heightAt }),
+    [...creepersOnWalls(heightAt, SEED), ...forecourtCreeper(heightAt)],
+  ];
   return { ...raisedPlants({ heightAt }, places), solids, climbing };
 }
 

@@ -99,6 +99,21 @@ const stump = growStump(OAK, 6);
 
 **Gives back:** Parts for `partsGeometry`.
 
+## A fence or a low railing grown over by ivy or Virginia creeper
+
+`coverFence` of `geometry/plants/covered-fence.js` ([Parts](part.md)). A creeper that has grown over a fence: a green curtain from the ground to over the top rail on either side of it, thick here and thin there, following the land. It says where each patch hangs, as `createPlantBeds` takes it; the fence itself is whatever stands on the line (`buildMeshFence`, `buildIronFence`). Worker-safe.
+
+```js
+import { coverFence } from 'roamwright/geometry/plants/covered-fence.js';
+
+const line = [[0, 0], [9, 0], [9, 4]],
+  beds = coverFence({ line, high: 1.2, heightAt: () => 0 });
+createPlantBeds({ material: createSmallPlants().shrubBatchMaterial }).standRows(scene, beds);
+coverFence({ line, high: 1.8, heightAt: () => 0, plant: 'ivy', full: 0.5, sides: [1, 0] }); // half of it, on the left hand of the line only
+```
+
+**Gives back:** Beds for `createPlantBeds`, patches of `WALL_COVERS` by kind: each row `[x, y, z, size, turn, red, green, blue]`. **Shown by:** [bilkent/ee-forecourt.js](../../examples/bilkent/ee-forecourt.js).
+
 ## A garden wall whose plaster has fallen off in places
 
 `gardenBoundary` of `geometry/plants/garden-boundary.js` ([Groups and places](place.md)). A lime-rendered garden wall in the house kit. The broken render and the exposed stone tile the same face: only the thickness of the missing plaster separates the two surfaces.
@@ -566,7 +581,7 @@ import { CREEPERS } from 'roamwright/geometry/plants/creeper-kinds.js';
 const kinds = Object.keys(CREEPERS);
 ```
 
-**In `CREEPERS`:** `ivy`, `trailer`, `bindweed`, `bean`, `grapevine`.
+**In `CREEPERS`:** `ivy`, `trailer`, `hangingIvy`, `bindweed`, `bean`, `grapevine`.
 
 ## Leaves and bark painted on a worker
 
