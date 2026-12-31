@@ -290,7 +290,7 @@ console.log(mends.length > 3, mends[0].surface); // true 'asphalt'
 `bareLot` of `geometry/ground/bare-lot.js` ([Parts](part.md)). Ground laid bare: the lot where a house was torn down, a yard that lorries turn in, a field kept for parking. Nothing about it is drawn with a ruler: the earth ends in tongues over each other, each a shade darker and farther out, it is lighter here and darker there, rain has washed it down a slope in fans and stones have rolled to the foot of it, wheels have left their marks, grass has come back in places, and weeds stand along the rim. It gives the rows for what lays the ground, for its cover and for its plants. Worker-safe.
 
 ```js
-import { bareLot } from 'roamwright/geometry/ground/bare-lot.js';
+import { bareLot, brokenRelief } from 'roamwright/geometry/ground/bare-lot.js';
 
 const lot = bareLot({
   outline: [[0, 0], [2, 24], [31, 26], [34, 3]],

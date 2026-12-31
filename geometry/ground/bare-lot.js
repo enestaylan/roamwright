@@ -4,7 +4,7 @@
  * lays the ground, for its cover and for its plants. Worker-safe.
  *
  * ```js
- * import { bareLot } from 'roamwright/geometry/ground/bare-lot.js';
+ * import { bareLot, brokenRelief } from 'roamwright/geometry/ground/bare-lot.js';
  *
  * const lot = bareLot({
  *   outline: [[0, 0], [2, 24], [31, 26], [34, 3]],
