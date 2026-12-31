@@ -61,7 +61,7 @@ export default {
   outline,
   style: {
     floor: { surface: 'stone', colour: 0xc9bda6, wear: 0.2 },
-    wall: { surface: 'travertine', colour: 0xd8ccb6, wear: 0.12 },
+    wall: { surface: 'travertine', colour: 0xd6d1c8, wear: 0.12 },
     ceiling: { surface: 'panel', colour: 0xe9e6de, high: 3.02 },
     door: { color: WHITE },
     lamps: { every: 2.4, colour: 0xf2dfbe },
