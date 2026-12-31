@@ -89,7 +89,7 @@ export const LOW = {
   // the one that lies over the rim of its bed, wide and in tiers
   spreadingJuniper: { plant: 'spreadingJuniper', size: 1, room: 0.3 },
   blueJuniper: { plant: 'bush', size: 0.9, tones: [[0.13, 0.19, 0.18], [0.15, 0.21, 0.2]] }, // prettier-ignore
-  goldShrub: { plant: 'bush', size: 1.1, tones: [[0.19, 0.22, 0.06], [0.16, 0.2, 0.055]] }, // prettier-ignore
+  goldShrub: { plant: 'bush', size: 1.1, tones: [[0.22, 0.27, 0.085], [0.19, 0.245, 0.075]] }, // prettier-ignore
   paleShrub: { plant: 'thicket', size: 1.2, tones: [[1.5, 1.6, 1.3], [1.35, 1.5, 1.15]] }, // prettier-ignore
   goldThuja: { plant: 'thuja', size: 1, tones: [[0.17, 0.21, 0.05], [0.2, 0.22, 0.06]] }, // prettier-ignore
   yucca: { plant: 'yucca', size: 1, room: 0.4 },

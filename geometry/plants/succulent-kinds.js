@@ -58,7 +58,7 @@ export const SUCCULENTS = Object.freeze({
   yucca: kind({
     form: 'rosette',
     crown: [0.7, 0.85],
-    greens: [linear(0xa3b26a), linear(0x7f9550), linear(0x6b8246)],
+    greens: [linear(0xb2bf78), linear(0x8c9f5c), linear(0x778c50)],
     old: linear(0xa89a68),
     leaves: 58,
     leaf: [0.74, 0.026, 0.008],

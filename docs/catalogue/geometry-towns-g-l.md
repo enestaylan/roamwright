@@ -8,6 +8,23 @@ title: geometry/towns, g-l
 
 Every module of `geometry/towns/` whose name begins with g to l, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A bicycle rack of loops on one rail
+
+`LOOP_RACKS` of `geometry/towns/loop-rack.js` ([Parts](part.md)). A stand for bicycles of one low rail with narrow loops bent up over it, a wheel to each, as they stand beside schools and offices. A kind of `buildFitting`; the row of single hoops is `bicycles` (parked-cycles.js). Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { LOOP_RACKS } from 'roamwright/geometry/towns/loop-rack.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+
+const faces = new CityFaces();
+buildFitting(faces, { kind: 'loopRack', x: 0, y: 0, z: 0, ax: 1, az: 0 });
+buildFitting(faces, { kind: 'loopRack', x: 4, y: 0, z: 0, ax: 1, az: 0, loops: 5, apart: 0.5, colour: 0x3b5f8a, painted: true });
+LOOP_RACKS.loopRack(faces, { loops: 4 }); // the same in the frame the faces stand in
+```
+
+**In `LOOP_RACKS`:** `loopRack`.
+
 ## A cabin, a store or a shrine of logs or driftwood, and a walk of branches laid over mud
 
 `logWalls` of `geometry/towns/log-parts.js` ([Parts](part.md)). What is laid up of round logs and branches: the walls of a cabin, crossed at their corners, with an opening cut through them, and the beams over it; and a walk of branches side by side over mud. Both are parts of a recipe. Worker-safe.

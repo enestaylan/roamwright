@@ -7,15 +7,15 @@
 const STRAW = { grass: 0x8a8656, straw: 0xc6b189, earth: 0xbb9f82, stones: 0xcdbda5 },
   KERBSTONE = 0xd4cbc3; // paler here than along the streets
 
-/** The island and the bank as rows of `DRY_GROUND`: straw and brown earth between what is planted, and nothing that comes up by itself along a road. */
+/** The island and the bank as rows of `DRY_GROUND`, their outlines a little under the asphalt so that the kerb between takes its colour from them: straw and brown earth between what is planted, and nothing that comes up by itself along a road. */
 export const FORECOURT_EARTH = [
   {
-    line: '194.6,-341.5 201.6,-341.5 201.9,-349.6 194.6,-349.6',
+    line: '194,-341 202.2,-341 202.6,-349.6 194,-349.6',
     turf: { surface: 'soil', colour: 0xbba27f, wear: 0.62, seed: 4, kerbColour: KERBSTONE },
     cover: { soft: 0.6, dry: 0.98, damp: 0, stony: 0.22, worn: 0.42, tones: STRAW },
   },
   {
-    line: '176.8,-334.6 185.9,-334.6 185.9,-346.2 183.4,-348.6 176.8,-348.6',
+    line: '176.8,-334.6 186.4,-334.6 186.4,-346.4 183.8,-348.9 176.8,-348.9',
     turf: { surface: 'soil', colour: 0x9c7f54, wear: 0.62, seed: 4, kerbColour: KERBSTONE },
     cover: { soft: 0.8, dry: 0.9, damp: 0, stony: 0.2, worn: 0.5, tones: STRAW },
   },
@@ -60,7 +60,7 @@ export const FORECOURT_TREES = {
 export const IVIED_FENCE = {
   line: '184.95,-334.8 184.95,-344.9 184.5,-346 183.2,-347',
   wire: { high: 1.28, post: 3.2, half: 0.03, roundPosts: true, colour: 0x8f9693 },
-  creeper: { high: 1.16, plant: 'ivy', colour: [1.25, 1.35, 1.05], seed: 12 },
+  creeper: { high: 1.16, plant: 'ivy', colour: [1.32, 1.4, 1.45], seed: 12 },
 };
 
 /** Where bicycles are locked, on the strip before the fence; the rail runs along it. */
@@ -68,8 +68,9 @@ export const LOOP_RACK = { at: '185.6,-343.2', loops: 3, high: 0.78, colour: 0xa
 
 /** White on the asphalt north of the bays: the corner nobody may stand in, with one line across it. */
 export const CORNER_LINES = ['191,-342.4 186.7,-347.3', '186.5,-344.9 188.7,-344.9'];
-/** Two dashes of yellow, left from some measuring, and the tar over a crack that crosses the mouth. */
+/** Two dashes of yellow on the asphalt of the mouth, left from some measuring. */
 export const YELLOW_DASHES = ['194.4,-337.2 195.1,-337.5', '195.3,-337.6 195.8,-337.8'];
+/** The line of tar over a crack that crosses the mouth. */
 export const TAR_SEAM = '192.6,-334.9 193.4,-336.9 193.1,-338.8 194,-340.4 193.7,-342.6';
 /** The grating at the island's corner and the round cover in the road. */
 export const IRON = { grate: '195.3,-340.2', cover: '202.6,-341.3' };

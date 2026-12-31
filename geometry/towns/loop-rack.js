@@ -4,11 +4,13 @@
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { LOOP_RACKS } from 'roamwright/geometry/towns/loop-rack.js';
  * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
  *
  * const faces = new CityFaces();
  * buildFitting(faces, { kind: 'loopRack', x: 0, y: 0, z: 0, ax: 1, az: 0 });
  * buildFitting(faces, { kind: 'loopRack', x: 4, y: 0, z: 0, ax: 1, az: 0, loops: 5, apart: 0.5, colour: 0x3b5f8a, painted: true });
+ * LOOP_RACKS.loopRack(faces, { loops: 4 }); // the same in the frame the faces stand in
  * ```
  *
  * @level part

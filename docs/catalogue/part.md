@@ -134,6 +134,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `offBrink` of `geometry/ground/off-brink.js`: [its smallest example](geometry-ground.md#a-bench-at-the-edge-of-a-terrace-with-its-feet-and-yours-on-the-ground).
 
+## A bicycle rack of loops on one rail
+
+`LOOP_RACKS` of `geometry/towns/loop-rack.js`: [its smallest example](geometry-towns-g-l.md#a-bicycle-rack-of-loops-on-one-rail).
+
 ## A bicycle, or a thin wheel with spokes for a light vehicle
 
 `spokedWheel` of `geometry/vehicles/bicycle.js`: [its smallest example](geometry-vehicles.md#a-bicycle-or-a-thin-wheel-with-spokes-for-a-light-vehicle).
@@ -805,6 +809,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A feather flag or a beach flag before a shop, at a fair, by a club's table
 
 `featherFlag` of `geometry/props/feather-flag.js`: [its smallest example](geometry-props-a-f.md#a-feather-flag-or-a-beach-flag-before-a-shop-at-a-fair-by-a-clubs-table).
+
+## A fence or a low railing grown over by ivy or Virginia creeper
+
+`coverFence` of `geometry/plants/covered-fence.js`: [its smallest example](geometry-plants.md#a-fence-or-a-low-railing-grown-over-by-ivy-or-virginia-creeper).
 
 ## A few boulders and outcrops to copy all over a land
 
