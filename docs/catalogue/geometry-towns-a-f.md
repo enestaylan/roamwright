@@ -870,6 +870,20 @@ acousticCanopy(faces, { at: [0, 9, 0], radius: 6 }); // its back is towards +x
 
 **Gives back:** The edge of each ring from the rim's foot in, and `[x, y, z]` of each lamp. **Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js).
 
+## A steep bank faced with concrete or stone, below a street or behind a yard
+
+`buildBankFacing` of `geometry/towns/bank-facing.js` ([Parts](part.md)). The facing of a steep bank between two levels: a sheet of concrete or stone cast on the slope from its upper edge down to a low toe, in bays with open joints. Held land is a net of squares, and where it falls by metres within one of them its triangles stand up as teeth along any bend; let the land fall short behind the sheet and it is the sheet one sees. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildBankFacing } from 'roamwright/geometry/towns/bank-facing.js';
+
+const faces = new CityFaces();
+buildBankFacing(faces, { top: [[0, 0], [20, 0], [38, 6]], foot: [[0, 3], [19.4, 3], [36.8, 8.8]], heightAt: (x, z) => (z > 9 ? 0 : 5) });
+```
+
+**Gives back:** Its outline as seen from above. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+
 ## A stone bridge of one arch over a stream or a gorge
 
 `buildStoneBridge` of `geometry/towns/bridge-masonry.js` ([Parts](part.md)). Arched stone bridge masonry builders paired with `planRoadBridges`: a full semicircular-arch bridge with dressed voussoirs, string course, coped parapets, parapet piers and splayed wing walls (`a lower segmental-arch stream bridge with splayed wings, end posts and optional parapet colliders ({@link buildSegmentalBridge`); the long many-arched river bridge is `arcade-bridge.js`'s. Ground-height tags (`builder.tg` / `builder.tv`) are populated at footings so moss-aware stone shaders darken damp bases.

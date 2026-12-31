@@ -177,6 +177,22 @@ test('a hand laid down lies flat, and a jacket has the buttons, flaps and handke
   assert.ok(laid < hung, `${laid.toFixed(3)} m laid, ${hung.toFixed(3)} m not`);
 });
 
+test('the hands of a statue rest as they are told', () => {
+  const people = { kinds: todaysGarments() },
+    person = { seed: 5, wears: [{ cut: 'shoes' }, { cut: 'trousers' }, { cut: 'buttoned shirt' }] },
+    before = rests => {
+      const { position } = statueShape({ person, people, rests });
+      let count = 0;
+      for (let i = 0; i < position.length; i += 3) {
+        const [x, y, z] = position.subarray(i, i + 3);
+        if (Math.abs(x) < 0.12 && y > 0.75 && y < 1.15 && z > 0.13) count++;
+      }
+      return count;
+    };
+  const [hanging, clasped] = [before(undefined), before('before')];
+  assert.ok(clasped > hanging + 100, `${clasped} points of hands before it, ${hanging} without`);
+});
+
 test('a jacket that is pressed keeps its cut, its collar stands as told, and the knot of a tie sits as deep as told', () => {
   const people = { kinds: todaysGarments() },
     shapeOf = (blazer, tie) => statueShape({ person: { seed: 5, wears: [{ cut: 'buttoned shirt' }, { cut: 'tie', ...tie }, { cut: 'blazer', ...blazer }] }, people }).position, // prettier-ignore

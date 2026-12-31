@@ -1,6 +1,8 @@
 // Trees asked for by name, here or on a worker: every kind and form grows, its own greens reach its leaves, and an unknown name is refused in one line.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { growTree } from '../geometry/plants/tree-grow.js';
+import { TREE_KINDS } from '../geometry/plants/tree-kinds.js';
 import { growKind } from '../geometry/plants/plant-trees.js';
 import { partsGeometry } from '../geometry/plants/foliage.js';
 
@@ -106,4 +108,29 @@ test('a staked poplar keeps a thin clear stem under its crown at every distance'
     assert.ok(widest > 0 && widest < 0.05, 'stem fits the tie');
     if (parts !== near.light.wood) assert.ok(lowLeaf > 1.7 && lowLeaf < 2.6, 'leaves clear the stakes');
   }
+});
+
+test('a black pine is a dense cone on a short stem, and no plates of needles with sky between them', () => {
+  const { species, forms, stream } = TREE_KINDS.blackPine;
+  forms.forEach((form, index) => {
+    const { twigs } = growTree({ ...species, ...form }, stream + index),
+      heights = twigs.map(({ p }) => p[1]),
+      [foot, top] = [Math.min(...heights), Math.max(...heights)],
+      half = (form.leaf ?? species.leaf).card * 0.45,
+      wideAt = (from, to) =>
+        Math.max(...twigs.filter(({ p }) => p[1] >= from * top && p[1] < to * top).map(({ p }) => Math.hypot(p[0], p[2])));
+    assert.ok(foot < top * 0.28, `${index}: green from ${foot.toFixed(1)} m of ${top.toFixed(1)}`);
+    assert.ok(wideAt(0.88, 1.01) < wideAt(0.3, 0.6) * 0.75, `${index}: it narrows to its top`);
+    // seen from the side: how much of the crown is green from its one edge to the other
+    let green = 0,
+      all = 0;
+    for (let y = top * 0.3; y < top * 0.85; y += 0.25) {
+      const near = twigs.filter(({ p }) => Math.abs(p[1] - y) < half).map(({ p }) => p[0]);
+      for (let x = Math.min(...near); x <= Math.max(...near); x += 0.25) {
+        all++;
+        if (near.some(at => Math.abs(at - x) < half)) green++;
+      }
+    }
+    assert.ok(green / all > 0.9, `${index}: green over ${Math.round((green / all) * 100)} of 100`);
+  });
 });

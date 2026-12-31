@@ -29,6 +29,15 @@ export const PANELS = { ...FANS, seed: 5, turn: 0.048 };
 export const BOWL = { x: -38, z: 135, first: 6.7, deep: 1.03, high: 0.17, rows: 9, from: 0.12, to: 1.18 }; // the ends in half turns from the south-east on to the north-west
 /** The low wall with flowers in it round the bowl's highest row: `inner` metres from the middle, `deep` and `high`; its `ends` in half turns, and the `way` left between them. */
 export const BOWL_WALL = { inner: 15.94, deep: 1, high: 0.45, way: [1.02, 1.08], ends: [[0.14, 1.02], [1.08, 1.175]] }; // prettier-ignore
+/**
+ * The wall round the forecourt between the bowl and the science faculty, as the satellite picture of 2026 shows it: `inner` metres from the bowl's middle, `ends` in half turns.
+ * Before the travertine screen it holds a strip of red leaves (south-middle 38), before the portico it is a wall to sit on (54), and between the two is the way through.
+ */
+export const COURT_WALL = {
+  ...{ inner: 22, high: 0.55 },
+  bed: { deep: 1, ends: [1.09, 1.51] },
+  seat: { thick: 0.46, ends: [0.58, 1.035] },
+};
 const BENDS = 72; // pieces its curve is cut into: some 0.6 m, which no eye finds corners in
 function bowl() {
   const { x, z, first, deep, high, rows, from, to } = BOWL,

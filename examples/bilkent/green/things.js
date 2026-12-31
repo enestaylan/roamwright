@@ -63,7 +63,7 @@ const STANDING = [
   { kind: 'tables', x: 108.5, z: -184.4, form: 'square', size: 0.8, seats: 2, chair: 'slats', colour: 0xd8d8d4, top: 0xe4e2dc, isStone: false, ...wrap(1.5) }, // prettier-ignore
   ...readMapLine(LAMPS).map(([x, z]) => ({ kind: 'globe', globes: 2, colour: CAST, up: 3.7, x, z, ...wrap(TILT) })),
   ...readMapLine(RED_LAMPS).map(([x, z]) => ({ kind: 'bandLamp', x, z, ...wrap(TILT) })),
-  { kind: 'hydrant', x: 91.4, z: -167.9, pick: 0.2, ...wrap(0) },
+  { kind: 'hydrant', x: 92.3, z: -169.1, pick: 0.2, ...wrap(0) },
   { kind: 'noticeBoard', x: 105.4, z: -147.4, wide: 1.5, papers: 13, ...wrap(2.6) },
   { kind: 'bicycles', x: 112.2, z: -178.4, ...wrap(Math.PI / 2 - 0.07) },
   // The back of one round sign shows above the kerb on 1609. Sokak.
@@ -73,7 +73,7 @@ const STANDING = [
     [91.8, -109.4],
     [73.6, -86.2],
     [98.15, -179.8],
-  ].map(([x, z], i) => ({ kind: 'coil', isFlat: true, x, z, radius: 0.42, turns: 5, thick: 0.03, colour: 0x1d1f1e, ...wrap(i * 2) })),
+  ].map(([x, z], i) => ({ kind: 'coil', isFlat: true, x, z, radius: 0.36, turns: 6, thick: 0.016, colour: 0x5a6a4c, ...wrap(i * 2) })),
   ...readMapLine(LIDS).map(([x, z], i) => ({ kind: 'lid', isFlat: true, x, z, ...wrap(TILT + i) })),
   ...readMapLine(GULLIES).map(([x, z]) => ({ kind: 'gully', isFlat: true, x, z, ...wrap(TILT) })),
   ...readMapLine(BINS).map(([x, z]) => ({ kind: 'postBin', scale: BIN_SCALE, x, z, ...wrap(0) })),

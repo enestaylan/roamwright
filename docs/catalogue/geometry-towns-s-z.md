@@ -172,6 +172,20 @@ field.buildRidges(into, { Y: groundAt }, mulberry32(61));
 
 **Gives back:** The rows, draped patches and static field works. Each method takes an optional final frame breather.
 
+## A flat roof covered with solar panels, seen from the air or from a higher house
+
+`sunFields` of `geometry/towns/sun-fields.js` ([Parts](part.md)). The panels to the sun with which the flat roofs of works, offices and flats are covered: dark fields in rows along the longest wall, each tilted up a little from its outer edge, with ways between them and a free rim, however the outline runs. One face a field, so that a hall of two hectares takes a few hundred. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { sunFields } from 'roamwright/geometry/towns/sun-fields.js';
+
+const faces = new CityFaces();
+sunFields(faces, { points: [[0, 0], [0, 30], [60, 30], [60, 0]], y: 9 });
+```
+
+**Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+
 ## A flight case, a stage monitor, a music stand, things for a concert, a stage that is being set up
 
 `STAGE_THINGS` of `geometry/towns/stage-things.js` ([Parts](part.md)). What stands about a stage while it is made ready and when it is played on: cases on castors with metal edges, monitors that lie before a singer, a stand for the notes. Kinds of `buildFitting`, beside its `speaker` and `coil`. Worker-safe.
@@ -811,6 +825,23 @@ glow.build(walls, glass);
 ```
 
 **Gives back:** `areas` for `layGround`, after those it stands on; `outline` its ground plan; `solids` what holds a walker at its sides and its back, for `addHouses`; `build` adds the sides and the back; `seats({ taken, seed, from, ways, doing })` tells who sits on its steps, for `createOpenWalkers`: the share of its places taken, by parties, from which step up; how often each way to sit is met (`ground`, `cross`) and what they do there (`phone`, `chat`, `eat`, `drink` ..., '' for nothing). **Shown by:** [bilkent/dorms/sports-ground.js](../../examples/bilkent/dorms/sports-ground.js), [times-square/ground.js](../../examples/times-square/ground.js).
+
+## A storage tank: a round oil or water tank with a ladder, or a lying gas tank on saddles
+
+`buildStorageTanks` of `geometry/towns/storage-tanks.js` ([Parts](part.md)). Tanks of works and boiler houses: the round one of welded plates that stands on its ring of concrete, with a rail round its low roof and a ladder up its side, and the long one that lies on two saddles, for gas or fuel. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildStorageTanks } from 'roamwright/geometry/towns/storage-tanks.js';
+
+const faces = new CityFaces();
+const solids = buildStorageTanks(faces, [
+  { x: 0, z: 0, radius: 6.5, high: 8 },
+  { x: 14, z: 0, radius: 1.2, long: 9, turn: 0.3 },
+]);
+```
+
+**Gives back:** What bars the way. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, a porter's hut or a wall with an estate's name at its gate, a hall of stretched fabric over a tennis court, a roof of solar panels over a row of parked cars, for a street, a yard, a square, a park or a campus, swings and a slide, a line of washing, a house number, steps to a raised door or a roof over parked cars
 
