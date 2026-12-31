@@ -37,9 +37,18 @@ const [DRAWING, DISPLAY, CLEARED] = [studios.DRAWING, studios.DISPLAY, studios.C
 
 // One line on a blue ground beside the jamb (inside 173, 174 and 178).
 const PLATE = { from: 0, wide: 0.25, high: 0.085, band: 0, color: 0x283580 };
+// Only the main well has evidence for the red band at the floor edge (inside 175 and 178).
 const STAIRS = [
-  { area: [59.4, 28.8, 65.2, 32.4], up: '-x', turns: 1, wide: 1.7, surface: 'stone', colour: 0xaaa498, rail: { colour: GREEN } },
-  { area: [92.6, 5, 96.8, 8.4], up: '+x', turns: 1, wide: 1.5, surface: 'stone', colour: 0xaaa498, rail: { colour: GREEN } },
+  {
+    area: [59.4, 28.8, 65.2, 32.4],
+    up: '-x',
+    turns: 1,
+    wide: 1.7,
+    surface: 'terrazzo',
+    colour: 0x9b9996,
+    rail: { parapet: { colour: 0xc7514d, gap: 0.26 } },
+  },
+  { area: [92.6, 5, 96.8, 8.4], up: '+x', turns: 1, wide: 1.5, surface: 'terrazzo', colour: 0x9b9996 },
 ];
 
 // All four storeys share the walls. The directory is different on every floor.
@@ -188,7 +197,7 @@ export default {
     ceiling: { surface: 'paint', colour: 0xf0f0ee },
     lamps: { colour: 0xfafafa, size: [1.26, 0.22] },
     door: { color: 0x5e4240 },
-    rail: { high: 1, colour: 0xdeddd4, hand: 0x976b42 },
+    rail: { high: 1, colour: 0xf0eee9, hand: 0xc18d55 },
   },
   front: {
     wall: { surface: 'render', colour: CREAM, wear: 0.08 },
