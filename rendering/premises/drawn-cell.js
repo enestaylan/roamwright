@@ -10,6 +10,7 @@ import { letGo } from '../../math/numbers/array-room.js';
 import { geometryOf, holdAlone, releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { fittingSteps, isFitted } from '../../geometry/premises/room-fittings.js';
 import { furnitureMeshes, goodsOf } from '../../geometry/premises/room-furniture.js';
+import { floorGleams } from '../../geometry/premises/floor-gleams.js';
 import { cellInSteps } from '../../geometry/premises/room-faces.js';
 import { walkedLines } from '../../geometry/premises/walked-lines.js';
 import { prepareInteriorBake } from '../../math/light/interior-bake.js';
@@ -19,6 +20,7 @@ import { bakeInteriorLightAsync } from '../light/interior-bake.js';
 import { footShades, wornWays } from '../shadows/foot-shades.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { comeIn } from './coming-in.js';
+import { gleamMesh } from './gleam-material.js';
 import { cornersOf, turnLight, lightEvenly } from './late-light.js';
 import { createSunlitThings } from './sunlit-things.js';
 import { thinWithDistance } from './thin-with-distance.js';
@@ -108,7 +110,7 @@ export function drawCell({
   toCard = null,
 }) {
   const group = new THREE.Group(),
-    { faces, panes, windows, lamps, occluders, bounds, floors, worn } = shell,
+    { faces, panes, windows, lamps, occluders, bounds, floors, worn, gleams = [] } = shell,
     light = { bounds, windows, lamps: [...lamps], occluders: [...occluders], ...CORNERS },
     lit = [],
     goods = [], // the rows of its shelves, a set to each frame they were told in
@@ -129,6 +131,8 @@ export function drawCell({
     holdAlone([geometry.attributes.position, geometry.attributes.normal], false); // its light is read from them after the card has them
   }
   if (panes.faces) add(cityMesh(panes, materials.clear), false);
+  const mirrored = gleamMesh(floorGleams(gleams), materials.gleam);
+  if (mirrored) add(mirrored, false).receiveShadow = false;
   for (const each of worn) add(new THREE.Mesh(each, materials.footShade), false).receiveShadow = false;
 
   // Long work a few milliseconds of each frame; null once the room is gone.

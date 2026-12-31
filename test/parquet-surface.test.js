@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { GRASS_LITTER, OWN_EARTH, SURFACE, stuffSeed } from '../geometry/builder/city-surface.js';
+import { GRASS_LITTER, OWN_EARTH, SURFACE } from '../geometry/builder/city-surface.js';
+import { stuffSeed } from '../geometry/builder/stuff-seeds.js';
 import { cityColour, cityDeclarations } from '../rendering/towns/city-surface-shader.js';
 import { cityWalls } from '../rendering/towns/city-wall-shader.js';
 

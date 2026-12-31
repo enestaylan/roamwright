@@ -5,6 +5,7 @@
  * @level whole
  * @module
  */
+import { clubChair } from './club-chair.js';
 import { deckTiles } from './deck-tiles.js';
 import { brimBasin, drumSeat } from './court-parts.js';
 import { paddedPanel } from './padded-panel.js';
@@ -17,6 +18,15 @@ import { wovenChair } from './woven-seat.js';
  * @type {Object<string, { title: string, usual?: object, recipe: object }>}
  */
 export const LOUNGE = {
+  clubChair: {
+    takesRoom: ({ each = 0.52, arms = 0.15, deep = 0.84, high = 0.42, back = 0.36 }) => ({
+      wide: each + arms * 2,
+      deep: deep + 0.1,
+      high: high + back,
+    }),
+    title: 'Square armchair in hide',
+    recipe: { chair: { part: clubChair } },
+  },
   wovenChair: { title: 'Armchair of woven cane', recipe: { chair: { part: wovenChair } } },
   slatPanel: {
     takesRoom: ({ wide = 3, high = 2.6, deep = 0.035 }) => ({ wide, deep: deep + 0.03, high, back: 0 }),
