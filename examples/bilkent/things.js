@@ -78,6 +78,11 @@ const STANDING = [
   { kind: 'globe', globes: 4, colour: CAST, up: 3.45, round: 0.19, at: '56.2,341 71.4,341' },
   // the promenade's and the approaches'
   { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: `${WALK_POSTS} -5.2,-34 -5.4,-52 7,-34 8,-52 -8.2,172 -8.6,196 -9.6,222 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 -45,428` },
+  // on the edge of the big field, along the walk before 76. Yurt (dorms/44)
+  { kind: 'globe', globes: 2, colour: CAST, up: 3.3, round: 0.17, at: '-110.9,471.2 -86.6,465.2' },
+  // posts with one long bent arm in the banks of juniper by the terrace (south-middle/24, 25)
+  { kind: 'roadLamp', up: 5.8, arm: 1.5, colour: CAST, headColour: CAST, way: [1, 0], at: '-20,-6' },
+  { kind: 'roadLamp', up: 5.8, arm: 1.5, colour: CAST, headColour: CAST, way: [-1, 0], at: '-15.5,4.5' },
   { kind: 'bowl', up: 3.9, round: 0.3, deep: 0.4, flutes: 12, colour: CAST, at: BOWLS },
   { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: BURNERS },
   // by the bridge of EE, across the road from it, and before the porch of EB
@@ -154,7 +159,7 @@ export const benchesOn = heightAt => {
 };
 
 // how far from the middle of a thing people keep, metres
-const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9, crossingSign: 0.45 }; // prettier-ignore
+const KEPT_FROM = { globe: 0.45, roadLamp: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9, crossingSign: 0.45 }; // prettier-ignore
 /** What stands on the paving that people walk round: `r` metres about each. */
 export const ROUNDED = [
   { x: DRUM.x, z: DRUM.z, r: DRUM.r },
@@ -194,9 +199,11 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
   }
   let count = 0;
   const pickOf = () => (++count * 0.618) % 1;
-  for (const { kind, at, to, solid, ...words } of STANDING)
+  for (const { kind, at, to, way, solid, ...words } of STANDING)
     for (const [x, z] of readMapLine(at)) {
-      const { y } = stand({ ...words, kind, x, z, pick: pickOf(), ...(Array.isArray(to) ? facing(x, z, to) : toPool(x, z)), ...(kind === 'planter' && { ax: 1, az: 0 }) }); // prettier-ignore
+      const row = { ...words, kind, x, z, pick: pickOf(), ...(Array.isArray(to) ? facing(x, z, to) : toPool(x, z)), ...(kind === 'planter' && { ax: 1, az: 0 }), ...(way && { ax: way[0], az: way[1] }) }, // prettier-ignore
+        { y } = stand(row);
+      if (kind === 'roadLamp') lamps.push({ ...row, y });
       if (kind === 'globe' || kind === 'bowl') lamps.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
       if (!solid) continue;
       const [wide, deep, high] = solid;
