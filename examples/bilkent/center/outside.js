@@ -14,7 +14,7 @@ const DARK = 0x24282b,
   SIDEWAYS = Math.PI / 2;
 
 /** The colours of the panes, as the photographs have them in the shade. */
-const PANES = [0xef8470, 0xff9f61, 0xeafa6d, 0x619f65, 0x6481ce, 0x849a39];
+const PANES = [0xfa826f, 0xff9962, 0xe9fd68, 0x609961, 0x6b89dc, 0x849a39];
 
 /** Where the gable stands in the south wall, between which two x, and the wall's z there. */
 export const GABLE = { from: 126, to: 142, z: 116.17 };
@@ -25,7 +25,7 @@ export const TINTS = {
   from: 2,
   unbacked: [2],
   shine: 0.16,
-  outward: 0.13,
+  outward: 0.17,
   // Around/17, bottom to top. The door frame faces into the hall, so each row starts at the street's right.
   // Around/14 gives the left edge. A steel course divides the low panels from the upper four rows.
   layout: [
