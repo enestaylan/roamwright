@@ -84,7 +84,7 @@ const kit = createWalkInKit({ mirrored: skyTexture });
 kit.update(dt, daylight); // once a frame: the sky's light now, as `updateRoomLight` takes it
 ```
 
-**Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes and the clear exterior windows; `lampLight` the colour of the rooms' lamps, as bright as they burn now. `awaited` has the houses somebody waits to look into, whose rooms go before all else; `turns`, `furnisher` and `bakeWorker` are for who builds rooms with it. **Ends:** `dispose()`.
+**Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes and the clear exterior windows; `lampLight` the colour of the rooms' lamps, as bright as they burn now. `samples` gives what the card links their outsides by before they are made; `awaited` has the houses somebody waits to look into, whose rooms go before all else; `turns`, `furnisher` and `bakeWorker` are for who builds rooms with it. **Ends:** `dispose()`.
 
 ## The sun's shadows in a hall of many things without drawing every one of them
 

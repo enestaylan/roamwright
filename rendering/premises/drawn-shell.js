@@ -13,22 +13,6 @@ import { cityMesh } from '../towns/city-mesh.js';
 const GIVES_WAY = 0.5; // seconds
 
 /**
- * One mesh without a face of each kind a house's outside is drawn with, never seen: the card links their programs while workers still make the houses.
- * @param {ReturnType<import('./walk-in-kit.js').createWalkInKit>} kit
- * @returns {THREE.Group}
- */
-export function shellSamples(kit) {
-  const samples = new THREE.Group(),
-    geometry = new THREE.BufferGeometry();
-  for (const name of ['position', 'normal']) geometry.setAttribute(name, new THREE.BufferAttribute(new Float32Array(3), 3));
-  geometry.setDrawRange(0, 0);
-  samples.add(...[kit.outside, kit.painted, kit.window, kit.fading()].map(material => new THREE.Mesh(geometry, material)));
-  samples.name = 'what houses are drawn with';
-  samples.visible = false;
-  return samples;
-}
-
-/**
  * @param {ReturnType<import('../../geometry/premises/house-shell.js').houseShell>} shell Of it are read `walls`, `painted`, `panes` and `lids`.
  * @param {ReturnType<import('./walk-in-kit.js').createWalkInKit>} kit
  * @returns {{ meshes: THREE.Mesh[], glaze: (isDrawn: (cell: number) => boolean, how?: { seconds?: number, isSoft?: boolean }) => void, dispose: () => void }} `glaze`, asked each frame, clears the panes before the rooms that are drawn: at once, or with

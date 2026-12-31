@@ -39,6 +39,20 @@ const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass sho
   LAMP_TINT = [1, 0.9, 0.76], // of the lamps of `ROOM_LAMPS`, linear
   NOWHERE = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 };
 
+const createFading = glass => Object.assign(createCityGlass(glass), { transparent: true, depthWrite: false });
+
+// A mesh without a face of each kind a house's outside is drawn with, never seen: the card links their programs while workers still make the houses.
+function samplesOf(...materials) {
+  const samples = new THREE.Group(),
+    geometry = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal']) geometry.setAttribute(name, new THREE.BufferAttribute(new Float32Array(3), 3));
+  geometry.setDrawRange(0, 0);
+  samples.add(...materials.map(material => new THREE.Mesh(geometry, material)));
+  samples.name = 'what houses are drawn with';
+  samples.visible = false;
+  return samples;
+}
+
 /**
  * Makes the kit.
  *
@@ -54,9 +68,9 @@ const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass sho
  * @param {((meshes: THREE.Mesh[]) => Promise<void>) | null} [o.toCard=null] Sends the furniture of a room to the card before it is shown (`send` of `createSentAhead`); without it the frame that shows it does.
  * @param {{ run: Function, prepareOnce: Function } | null} [o.workers] The world's workers, to furnish its rooms and work out their light ('room furniture' and 'room light' of `worldJobs`); without them the page does it.
  * @param {ReturnType<import('../props/goods-stock.js').createGoodsStock>} [o.stock] Who paints the goods of its rooms' shelves; without one each shelf draws its own.
- * @returns {{ whole: boolean, awaited: Set<object>, outside: THREE.Material, painted: THREE.Material, window: THREE.Material, clear: THREE.Material, fading: () => THREE.Material, inside: Record<string, THREE.Material>, stock: object | null, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
+ * @returns {{ whole: boolean, awaited: Set<object>, samples: () => THREE.Group, outside: THREE.Material, painted: THREE.Material, window: THREE.Material, clear: THREE.Material, fading: () => THREE.Material, inside: Record<string, THREE.Material>, stock: object | null, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
  *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes and the clear exterior windows; `lampLight` the colour of the rooms' lamps, as bright as they burn now.
- *   `awaited` has the houses somebody waits to look into, whose rooms go before all else; `turns`, `furnisher` and `bakeWorker` are for who builds rooms with it.
+ *   `samples` gives what the card links their outsides by before they are made; `awaited` has the houses somebody waits to look into, whose rooms go before all else; `turns`, `furnisher` and `bakeWorker` are for who builds rooms with it.
  */
 export function createWalkInKit({
   mirrored,
@@ -107,8 +121,9 @@ export function createWalkInKit({
   dry.uIndoors.value = 1;
   return {
     ...{ outside, painted, window, clear, glass, uniforms, stock, whole, toCard },
-    fading: () => Object.assign(createCityGlass(glass), { transparent: true, depthWrite: false }), // painted panes that give way, each house's as far as they are
+    fading: () => createFading(glass), // painted panes that give way, each house's as far as they are
     awaited,
+    samples: () => samplesOf(outside, painted, window, createFading(glass)),
     turns: createSharedTurns({ isAwaited: () => awaited.size > 0 }), // all rooms that are being built take of a frame together what one may
     bakeWorker: workers ? (input, transfer) => workers.run('room light', input, transfer) : undefined,
     sheller: workers ? input => workers.run('house shell', input) : undefined,
