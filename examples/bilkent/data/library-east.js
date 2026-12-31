@@ -27,14 +27,14 @@ const bins = places => ({ thing: 'wasteBin', color: BLACK, places });
 
 /**
  * A hall of stacks on either side of one long aisle.
- * @param {string} text The marks on the ends of the rows. @param {number[]} [from] Where the rows begin and end, metres of x.
+ * @param {string} text The marks on the ends of the rows. @param {{ from?: number, to?: number, power?: number }} [look] Where the rows begin and end, metres of x, and how strong the lamps are.
  * @returns {object}
  */
-export const longStacks = (text, [from, to] = [12.2, 37.6]) => {
+export const longStacks = (text, { from = 12.2, to = 37.6, power = 1.55 } = {}) => {
   const rows = Array.from({ length: Math.floor((to - from) / 1.6) + 1 }, (_, i) => from + i * 1.6);
   return {
     ...upper,
-    lamps: { ...upper.lamps, size: [0.18, 1.22], every: [1.6, 3.4], power: 1.55 },
+    lamps: { ...upper.lamps, size: [0.18, 1.22], every: [1.6, 3.4], power },
     columns,
     things: [
       { ...STACK, text, wide: 5.4, places: rows.flatMap(x => [-28.4, -21.4].map(z => [x, z, EAST])).filter(([x, z]) => columns.at.every(([u, v]) => Math.abs(x - u) > 0.62 || Math.abs(z - v) > 3.1)) }, // prettier-ignore

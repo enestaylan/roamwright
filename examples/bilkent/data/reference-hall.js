@@ -76,7 +76,7 @@ export const hall = {
 export const upper = {
   ...hall,
   floor: { ...hall.floor, colour: 0xeee8d4 },
-  lamps: { bounce: 1.7, ...hall.lamps, colour: 0xfff3d2, power: 1.55 },
+  lamps: { ...hall.lamps, colour: 0xfff3d2, power: 1.8 },
   wall: { ...hall.wall, dado: { surface: 'paint', high: 1.25, colour: 0xcac4b4 } },
 };
 
