@@ -103,3 +103,23 @@ test('one who stops flying low down keeps no more of the climb than a jump', () 
   assert.ok(top - from < 1.1);
   assert.equal(walker.player.y, EYE);
 });
+
+test('a walker comes to the face of a ledge, and not up a slope that is too steep', () => {
+  const comesTo = rises => {
+    const spaces = createSpaces({ id: 'floor', ground: () => 0 }),
+      walker = createPlayer(spaces, { eye: EYE });
+    // it rises from 4 m on
+    spaces.addOverhead({ ground: x => (x < 4 ? -Infinity : rises(x - 4)), wall: () => false });
+    walker.place(0, 0, -Math.PI / 2);
+    walker.input.forward = 1;
+    for (let i = 0; i < 6 / FRAME; i++) walker.update(FRAME);
+    return walker.player;
+  };
+  for (const high of [0.9, 1.15, 1.5]) {
+    const { x, y } = comesTo(() => high);
+    assert.ok(x > 3.9 && x < 4 && y === EYE, `${high} m high: ends ${(4 - x).toFixed(2)} m before it`);
+  }
+  const steep = comesTo(x => x * 1.4);
+  assert.ok(steep.y < EYE + 0.2, `on the slope ${(steep.y - EYE).toFixed(2)} m up`);
+  assert.ok(comesTo(x => Math.min(x * 0.5, 2)).y > EYE + 1.9, 'and goes up an easy one');
+});

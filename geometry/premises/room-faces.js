@@ -349,6 +349,17 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     if (room.lamps) hangLamps(room, covered, lid); // under a gallery too, where a part of the room has a ceiling of its own
   }
 
+  // A wall of the room below stands out half its breadth before the edge of the floor over it. Its top is closed, or one who looks down past the edge sees into it.
+  function capUnder(under, [u0, u1], top, uOf, frame) {
+    for (const { wall, inner, offset } of innerWalls(building, under).flat()) {
+      if (wall.kind === 'open' || wall.kind === 'arches' || !(offset > 0.005)) continue;
+      const [a, b] = inner.map(uOf).sort((one, other) => one - other),
+        [from, to] = [Math.max(a - offset, u0), Math.min(b + offset, u1)], // round the corner too, where it ends in the open
+        isUnder = inner.every(([x, z]) => Math.abs((x - frame.x) * frame.nx + (z - frame.z) * frame.nz - offset) < 0.01);
+      if (isUnder && to - from > 0.005) faces.face([[from, top, offset], [to, top, offset], [from, top, 0], [to, top, 0]]); // prettier-ignore
+    }
+  }
+
   function buildInnerWall({ wall, line, inner, offset, isB }, { room, foot, top, beside, soft }) {
     // seen from within: along it from the line's end to its beginning, out of it into the room
     const { frame, length } = wallFrame(line.to, line.from, 0),
@@ -362,6 +373,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       // where it looks at the edge of a floor
       if (room.over && wall.falls && wall.kind === 'open') {
         edgeAlong(faces, across, foot, room.y, room.wall);
+        capUnder(room.under, across, foot, uOf, frame);
       }
       if (wall.kind === 'arches' && !room.over) {
         // the floor goes on between its piers
@@ -385,6 +397,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       if (room.over) {
         // the edge of the floor it stands on
         edgeAlong(faces, across, foot, room.y, room.wall);
+        capUnder(room.under, across, foot, uOf, frame);
       }
       panes.place(frame, OPEN_SKY);
       buildGlassWall(faces, { across, up: [room.y, top], holes, colour: bars, panes: isB ? null : panes });

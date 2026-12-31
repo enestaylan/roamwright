@@ -285,16 +285,14 @@ export default {
                 use: 'waitingRoom',
                 doors: ['scullery'],
                 things: [
-                  // where they change, and eat before the noon rush
+                  // where they change, and eat before the noon rush: two banks on either side of the door
                   {
                     thing: 'lockers',
                     places: [
                       [9.4, -9.4, 0],
-                      [10.35, -9.4, 0],
-                      [11.3, -9.4, 0],
-                      [15.4, -9.4, 0],
-                      [16.35, -9.4, 0],
-                      [17.3, -9.4, 0],
+                      [11.2, -9.4, 0],
+                      [16.4, -9.4, 0],
+                      [18.2, -9.4, 0],
                     ],
                   },
                   {
