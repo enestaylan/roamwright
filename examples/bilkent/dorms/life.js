@@ -2,7 +2,7 @@
  * Who is about by the dormitories: the doors they come out of, the ways over what is paved, those who sit on the lawns, at the canteen's tables and on the steps, whoever sweeps and rakes, and the cats.
  * @module
  */
-import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { readOuterDoors } from 'roamwright/geometry/premises/building-plan.js';
 import { worldOf } from './clear.js';
 import { DORMITORIES } from './index.js';
 import { WAYS_THERE } from './sports-ground.js';
@@ -13,21 +13,19 @@ const HOME = [[0, 0.25], [1.5, 0.06], [6.5, 0.05], [7.6, 0.8], [8.6, 1], [10, 0.
 
 /** Every door that is used, looking out of its house: rows as `entrances.js` has them. */
 export const doorsHere = DORMITORIES.flatMap(plan =>
-  readBuilding(plan)
-    .doors.filter(({ isOuter }) => isOuter)
-    .map(({ x, z, nx, nz, wall }) => {
-      // The leaf hangs halfway through the wall. The outdoor walk ends at its outer face, clear of the cut for the cellar.
-      const out = wall.thick / 2,
-        [wx, wz, yaw] = worldOf(plan, [x + nx * out, z + nz * out, Math.atan2(nx, nz)]);
-      return {
-        x: wx,
-        z: wz,
-        yaw,
-        busy: plan.name === 'Yurt Kantini' ? 3 : 2,
-        hours: plan.name === 'Yurt Kantini' ? EATING : HOME,
-        house: plan,
-      };
-    }),
+  readOuterDoors(plan).doors.map(({ x, z, nx, nz, wall }) => {
+    // The leaf hangs halfway through the wall. The outdoor walk ends at its outer face, clear of the cut for the cellar.
+    const out = wall.thick / 2,
+      [wx, wz, yaw] = worldOf(plan, [x + nx * out, z + nz * out, Math.atan2(nx, nz)]);
+    return {
+      x: wx,
+      z: wz,
+      yaw,
+      busy: plan.name === 'Yurt Kantini' ? 3 : 2,
+      hours: plan.name === 'Yurt Kantini' ? EATING : HOME,
+      house: plan,
+    };
+  }),
 ).filter(({ house, z }) => !/^(69|70)|, /.test(house.name) && !(house.name === '82. Yurt' && z < 595)); // theirs at the back are for the cook and the caretaker, and the side bars of 75 and 76 have none of their own
 
 const at = (name, ...places) => {

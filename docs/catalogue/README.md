@@ -1896,6 +1896,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [wood that takes the light and shows its grain](rendering-materials.md#wood-that-takes-the-light-and-shows-its-grain): `createTimberMaterial`
 - [wooden slats on a wall, a screen or a fence of slats, a lining of battens](geometry-props-s-z.md#wooden-slats-on-a-wall-a-screen-or-a-fence-of-slats-a-lining-of-battens): `slatPanel`
 - [woods and meadows with ragged edges, that leave farms and hamlets free](geometry-land-g-l.md#woods-and-meadows-with-ragged-edges-that-leave-farms-and-hamlets-free): `createLandGrowth`
+- [workers that do many jobs for one large house](geometry-premises.md#workers-that-do-many-jobs-for-one-large-house): `askOfHouse`
 - [wreckage, leaves or bones that a whirlwind carries up](rendering-effects.md#wreckage-leaves-or-bones-that-a-whirlwind-carries-up): `createRisingCoils`
 - [yards braced round to the wind, as a crew would trim them](geometry-ships.md#yards-braced-round-to-the-wind-as-a-crew-would-trim-them): `braceFor`
 
@@ -2404,6 +2405,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [horses at a picket line that are detailed only near the visitor](rendering-animals.md#horses-at-a-picket-line-that-are-detailed-only-near-the-visitor): `createStaticBeastLod`
 - [horses under a troop of riders, and the ox carts behind them](rendering-people.md#horses-under-a-troop-of-riders-and-the-ox-carts-behind-them): `createTroopMounts`
 - [houses along my roads without saying where each stands](geometry-towns-g-l.md#houses-along-my-roads-without-saying-where-each-stands): `planHomes`
+- [houses one can walk into that cost a page nothing until somebody comes near](geometry-premises.md#houses-one-can-walk-into-that-cost-a-page-nothing-until-somebody-comes-near): `houseShell`
 - [houses with gabled roofs that keep their look far away](geometry-towns-s-z.md#houses-with-gabled-roofs-that-keep-their-look-far-away): `PITCHED_DEFAULTS`
 - [how a crowd's looks, paces and colours are laid out for the card](rendering-people.md#how-a-crowds-looks-paces-and-colours-are-laid-out-for-the-card): `poseRowFor`
 - [how far any place lies from a town's wall or a lake's shore](geometry-ground.md#how-far-any-place-lies-from-a-towns-wall-or-a-lakes-shore): `polyField`
@@ -2956,7 +2958,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 98 components, 12 other modules
+- [geometry/premises](geometry-premises.md): 100 components, 13 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 98 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 95 components, 56 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 47 components, 0 other modules
@@ -3015,7 +3017,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/people](rendering-people.md): 46 components, 18 other modules
 - [rendering/picture](rendering-picture.md): 14 components, 10 other modules
 - [rendering/plants](rendering-plants.md): 20 components, 5 other modules
-- [rendering/premises](rendering-premises.md): 5 components, 6 other modules
+- [rendering/premises](rendering-premises.md): 5 components, 9 other modules
 - [rendering/props](rendering-props.md): 31 components, 0 other modules
 - [rendering/rooms](rendering-rooms.md): 8 components, 2 other modules
 - [rendering/shadows](rendering-shadows.md): 12 components, 0 other modules

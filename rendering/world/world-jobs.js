@@ -32,6 +32,20 @@ function grownTree({ name, ...told }) {
   return { near: partsArrays(near), row: bakeTreeImpostorRow({ geometry: light }), far: light };
 }
 
+// The houses one walks into, for the worlds that have any.
+function houseJobs() {
+  let held = null;
+  const plans = async () => (held ??= (await import('../../geometry/premises/held-plans.js')).heldPlans());
+  return {
+    'house shell': async input => (await import('../../geometry/premises/house-shell.js')).houseShell(input),
+    'house plan': async input => (await plans()).jobs['house plan'](input),
+    'room furniture': async ({ house, ...input }) => {
+      const { furnishedRoom } = await import('../../geometry/premises/room-furniture.js');
+      return furnishedRoom({ ...input, building: house && (await plans()).buildingOf(house) });
+    },
+  };
+}
+
 const townJobs = async () => (await import('../../geometry/towns/city-house-jobs.js')).cityHouseJobs();
 
 /** @returns {Record<string, Function>} The jobs by name, for `attachWorker`. */
@@ -43,7 +57,7 @@ export const worldJobs = () => ({
   'room light': bakeInteriorLightBuffers,
   // loaded by the first who asks: most worlds have no town of today and no house to walk into
   ...Object.fromEntries(['city house', 'street things'].map(job => [job, async input => (await townJobs())[job](input)])),
-  'room furniture': async input => (await import('../../geometry/premises/room-furniture.js')).furnishedRoom(input),
+  ...houseJobs(),
   'tree picture': tree => bakeTreeImpostorRow(tree),
   'grown tree': grownTree,
   'plant texture': plantPixels,
