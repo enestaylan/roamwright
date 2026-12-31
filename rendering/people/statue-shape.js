@@ -107,7 +107,7 @@ export function statueShape({ person, people, figure, move = ['stand'], rests, g
   const group = new THREE.Group(),
     plain = new THREE.MeshStandardMaterial();
   let somebody = null;
-  if (figure) group.add(figure);
+  if (figure) group.add(figure.isBufferGeometry ? new THREE.Mesh(figure, plain) : figure);
   else {
     const { seed = 1, ...said } = person ?? {},
       { kinds, kit } = people ?? {},

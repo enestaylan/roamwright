@@ -895,10 +895,10 @@ const wave = facetedCast({
     { line: [[-2, 0.2, 0, 0.8, 0.6], [2, 0.2, 0, 0.8, 0.6]], sides: 4, rough: 0 }, // the block under it
   ],
 });
-const statue = createStatue({ figure: new THREE.Mesh(wave), tall: 3, base: null });
+const statue = createStatue({ figure: wave, tall: 3, base: null });
 ```
 
-**Gives back:** Every plane with corners of its own, so that it is lit as a plane.
+**Gives back:** Every plane with corners of its own, so that it is lit as a plane. **Shown by:** [bilkent/gate-circle.js](../../examples/bilkent/gate-circle.js).
 
 ## An arch or a gate of bones, bundles of them twisted round one another
 

@@ -6,7 +6,7 @@ import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { doorsHere } from '../examples/bilkent/dorms/life.js';
 import { buildSportsGround } from '../examples/bilkent/dorms/sports-ground.js';
 import { EXTRA_POSTS } from '../examples/bilkent/extras/index.js';
-import { campusGround } from '../examples/bilkent/ground.js';
+import { campusGround, isSoil } from '../examples/bilkent/ground.js';
 import { PLAYGROUND } from '../examples/bilkent/lojmans/playground.js';
 import { buildSchool } from '../examples/bilkent/lojmans/school.js';
 import { buildSlope } from '../examples/bilkent/lojmans/slope.js';
@@ -183,6 +183,17 @@ test('at the Odeon chairs, steps, stage and floors bear whoever comes, and all w
   }
 });
 
+// Square metres of paving, not of road, steps or kerbs, before a door, 9 m out and 4 to either side.
+const pavedBefore = ({ x, z, nx, nz }, { surfaceAt }) => {
+  let paved = 0;
+  for (let ahead = 0.75; ahead < 9; ahead += 0.5)
+    for (let aside = -4; aside <= 4; aside += 0.5) {
+      const surface = surfaceAt(x + nx * ahead + nz * aside, z + nz * ahead - nx * aside);
+      if (!['asphalt', 'marking', 'granite'].includes(surface) && !isSoil(surface)) paved += 0.25;
+    }
+  return paved;
+};
+
 // The campus out of doors as it is drawn: its ground, the houses, what stands round them, and its own things.
 function drawOutside() {
   const told = campusGround(laidPlans),
@@ -297,7 +308,9 @@ describe('out of doors', () => {
       );
       // (nor has the landing of an outer stair room for two groups)
       const isOnLanding = door.y - campus.heightAt(door.x + door.nx * 4, door.z + door.nz * 4) > 1;
-      assert.ok(count >= (isShared || isOnLanding ? 1 : 2) && count <= 4, `${count} groups at ${door.x}, ${door.z}`);
+      // (nor a paved place of a few square metres between a green and the road, as before AB: nobody waits in the bed beside it)
+      const isSmall = pavedBefore(door, campus) < 12;
+      assert.ok(count >= (isShared || isOnLanding || isSmall ? 1 : 2) && count <= 4, `${count} groups at ${door.x}, ${door.z}`);
       for (const f of mid) {
         doing.add(f.role);
         doing.add(f.at);
@@ -316,7 +329,10 @@ describe('out of doors', () => {
       count = found.reduce((sum, each) => sum + each.count, 0);
     assert.ok(count > 550, `${count} places`);
     const grown = parts
-      .flatMap(({ stays }) => stays.flatMap(({ spots }) => spots))
+      // (a terrace a storey over the bank stands over whatever grows there)
+      .flatMap(({ stays, heightAt }) =>
+        stays.flatMap(({ spots }) => spots.filter(({ x, z }) => heightAt(x, z) < campus.heightAt(x, z) + 3.5)),
+      )
       .filter(({ x, z }) => stands.some(x, z, 0, isIn(x, z), true));
     assert.deepEqual(grown.map(({ x, z }) => `${x.toFixed(1)}, ${z.toFixed(1)}`), [], 'a tree, a hedge or a lamp where somebody stays'); // prettier-ignore
     assert.deepEqual(
