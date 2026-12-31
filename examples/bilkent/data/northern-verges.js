@@ -50,8 +50,7 @@ export const ASH_VERGES = [
 export const NORTHERN_VERGES = [
   ...ASH_VERGES,
   {
-    line: BEND_BED,
-    turf: straw,
+    line: BEND_BED, // already surfaced as a raised bed in ground.js
     cover: rough,
     unmown: { line: '103,-355 106,-351 110,-347', width: 4, soft: 1.2, tall: 0.55 },
     rows: [{ line: '102.2,-355.9 104,-353 107.3,-348.2', low: [tufts] }],
@@ -102,7 +101,8 @@ export const NORTHERN_SHRUBS = [
     size: [1.15, 1.92],
   },
   { at: '28,-470 34,-476 41,-482 47.2,-488.8 53,-495', kind: 'bankBrush', reach: 0.95, count: 2, size: [0.58, 1.04] },
-  { at: '104.6,-353.9 107.7,-352.3 109.8,-354.3', kind: 'bankBrush', reach: 0.35, count: 1, size: [1.6, 1.95] },
+  { at: '104.6,-353.9 107.7,-352.3 109.8,-354.3', kind: 'silverBrush', reach: 0.35, count: 1, size: [0.96, 1.18] },
   { at: '103.2,-355.2 105.7,-353.4 108.2,-350.3', kind: 'thorn', reach: 0.42, count: 2, size: [1.3, 1.8] },
   { at: '149.3,-423.1 153,-421.2 156.3,-418.7', kind: 'bramble', reach: 0.65, count: 2, size: [0.48, 0.91] },
+  { at: '102.3,-355.4 103.3,-353.7 104.8,-351.5 106.5,-349.8', kind: 'bunchGrass', reach: 0.38, count: 4, size: [0.53, 0.94] },
 ];

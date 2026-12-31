@@ -444,7 +444,7 @@ export function campusGround(plans) {
         ...(line === PINE_BEND ? { seed: GRASS_LITTER.needles, covered: true } : { seed: GRASS_LITTER.leaves }),
       })),
       ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
-      ...DRY_GROUND.map(({ line, turf }) => ({ ...(line === BEND_BED ? BED : {}), ...turf, points: readMapLine(line) })),
+      ...DRY_GROUND.filter(({ turf }) => turf).map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
       { ...STEPPE, points: CLEARING },
       { ...STEPPE, points: WEST_CUT },
       VALLEY_TRACK,
@@ -467,6 +467,8 @@ export function campusGround(plans) {
       ...greenAreas(),
       ...slabs.filter(isInSquare).map(slab => ({ ...slab, ...PANELS })),
       ...each(BEDS_LEFT, BED),
+      // The footway meets this bed at its raised rim. Lay it over the walk like the other beds.
+      { ...BED, covered: true, points: readMapLine(BEND_BED) },
       ...WALK_LAWNS,
       ...ofHouses.filter(({ line }) => line), // what leads to their doors ends at a road's kerb
       ...beside.islands,
