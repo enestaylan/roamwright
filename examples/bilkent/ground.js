@@ -46,6 +46,7 @@ import {
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { RESEARCH } from './data/research.js';
 import { VERGES } from './data/planting.js';
+import { aboveCrossing, onSlope, slopeAprons } from './dorms/crossings.js';
 import { CAFE_CORNER, SOUTH_CORNER } from './dorms/new.js';
 import { LEVEL_HERE, groundsHere } from './dorms/sports-ground.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
@@ -106,6 +107,7 @@ const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0
   LANDING = { surface: 'granite', colour: 0x9a958c, wear: 0.5, group: 'paving' },
   STONES = {
     flags: { ...SLABS, colour: 0xd0c9b9 },
+    paleFlags: { ...SLABS, colour: 0xd8d0c2 }, // the walks at Çatı (dorms/50, 28)
     sett: { surface: 'setts', colour: 0xb0afaa, seed: 4 },
     concrete: { surface: 'concrete', colour: 0xa29e96 },
     red: { surface: 'setts', colour: 0xb99a92, seed: 4 }, // small square ones with a pattern, faded
@@ -139,35 +141,38 @@ const zebras = () =>
 // At both its ends the kerb is lowered: the pavement runs down to the road.
 const LOWERED = { long: 1.5, width: 2.6, lip: 0.02 }; // metres
 function loweredKerbs(kerbs, heightAt, isOnRoad) {
-  return crossings().flatMap(({ x, z, over, half }) =>
-    [-1, 1].flatMap(side => {
-      const [ox, oz] = [over[0] * side, over[1] * side];
-      let far = Infinity; // to the kerb
-      for (const line of kerbs)
-        line.forEach(([bx, bz], i) => {
-          if (Math.abs(bx - x) > 14 || Math.abs(bz - z) > 14) return;
-          const [ax, az] = line.at(i - 1),
-            [p, q] = [(ax - x) * oz - (az - z) * ox, (bx - x) * oz - (bz - z) * ox];
-          if (p > 0 === q > 0) return;
-          const share = p / (p - q),
-            along = (ax + (bx - ax) * share - x) * ox + (az + (bz - az) * share - z) * oz;
-          if (along > half - 1) far = Math.min(far, along);
-        });
-      const at = [far + 0.01, far + LOWERED.long].map(along => [x + ox * along, z + oz * along]);
-      if (far > half + 6 || ROUND_ROADS.some(({ line, width }) => isBy(line, at[1], width / 2 + 0.3))) return [];
-      // nor where the pavement is an island narrower than it is long, or bends away beside it
-      const across = [-0.5, 0, 0.5].map(share => share * LOWERED.width);
-      if (
-        across.some(
-          off =>
-            isOnRoad(at[1][0] - oz * off, at[1][1] + ox * off) || isOnRoad(at[0][0] + ox * 0.4 - oz * off, at[0][1] + oz * 0.4 + ox * off),
+  return crossings()
+    .filter(crossing => !onSlope(crossing))
+    .flatMap(({ x, z, over, half }) =>
+      [-1, 1].flatMap(side => {
+        const [ox, oz] = [over[0] * side, over[1] * side];
+        let far = Infinity; // to the kerb
+        for (const line of kerbs)
+          line.forEach(([bx, bz], i) => {
+            if (Math.abs(bx - x) > 14 || Math.abs(bz - z) > 14) return;
+            const [ax, az] = line.at(i - 1),
+              [p, q] = [(ax - x) * oz - (az - z) * ox, (bx - x) * oz - (bz - z) * ox];
+            if (p > 0 === q > 0) return;
+            const share = p / (p - q),
+              along = (ax + (bx - ax) * share - x) * ox + (az + (bz - az) * share - z) * oz;
+            if (along > half - 1) far = Math.min(far, along);
+          });
+        const at = [far + 0.01, far + LOWERED.long].map(along => [x + ox * along, z + oz * along]);
+        if (far > half + 6 || ROUND_ROADS.some(({ line, width }) => isBy(line, at[1], width / 2 + 0.3))) return [];
+        // nor where the pavement is an island narrower than it is long, or bends away beside it
+        const across = [-0.5, 0, 0.5].map(share => share * LOWERED.width);
+        if (
+          across.some(
+            off =>
+              isOnRoad(at[1][0] - oz * off, at[1][1] + ox * off) ||
+              isOnRoad(at[0][0] + ox * 0.4 - oz * off, at[0][1] + oz * 0.4 + ox * off),
+          )
         )
-      )
-        return [];
-      const [y0, y1] = at.map(([px, pz]) => heightAt(px, pz));
-      return [{ ...LANDING, from: at[0], to: at[1], y0: y0 - KERB + LOWERED.lip, y1, width: LOWERED.width, isRamp: true }];
-    }),
-  );
+          return [];
+        const [y0, y1] = at.map(([px, pz]) => heightAt(px, pz));
+        return [{ ...LANDING, from: at[0], to: at[1], y0: y0 - KERB + LOWERED.lip, y1, width: LOWERED.width, isRamp: true }];
+      }),
+    );
 }
 const isBy = (line, [x, z], reach) =>
   line.some(([bx, bz], i) => {
@@ -302,7 +307,7 @@ export function campusGround(plans) {
     { roads, lots, paths, flights: drawn } = gradeCampus(asked),
     // roads and car parks are one sheet of asphalt with one kerb round it, and steps end beside it
     { areas: sheet, kerbs, isOnRoad } = roadSheet(),
-    flights = flightsBeside(drawn, isOnRoad, { most: 2, trim: true }),
+    flights = flightsBeside(drawn, isOnRoad, { most: 2, trim: true }).map(aboveCrossing),
     graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend, bank: 2 })),
     // the paths of the map end at the paving, over which the ground runs from step to step, and at a court dug down, whose floor is no land
     apart = [PRECINCT, ...rounds.flatMap(({ sunk }) => sunk)],
@@ -458,8 +463,8 @@ export function campusGround(plans) {
       ...aprons,
       ...tennis.areas,
       { ...SLABS, colour: 0xb9b4aa, points: CAFE_CORNER },
-      { ...SLABS, points: SOUTH_CORNER },
       ...beside.walks,
+      { ...STONES.paleFlags, points: SOUTH_CORNER },
       ...ways,
       ...staffAreas(),
       ...slabs.filter(slab => !isInSquare(slab)),
@@ -473,6 +478,7 @@ export function campusGround(plans) {
       ...RESEARCH_VERGES,
       ...walks.filter(onCampus),
       ...shelterPads(laid, LAWN),
+      ...slopeAprons(isOnRoad, ASPHALT.rise, PANELS, STONES),
       ...asphalt, // and with it the roads, over all that is told before them
       ...pavement.filter(onCampus),
       ...marked,
