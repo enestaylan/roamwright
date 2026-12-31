@@ -982,6 +982,7 @@ glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half
 
 ## Inner parts that several share
 
+- `rendering/towns/city-marble.js`: Polished stone in the surface shader of a town: marble in slabs with clouds and veins, no slab cut as the next, and travertine sawn along its beds and rubbed smooth.
 - `rendering/towns/city-soil.js`: Grass, earth and gravel in the surface shader of a town.
 - `rendering/towns/city-sun-shade-read.js`: How the materials of a town read the wide shadow of its houses (`city-sun-shade.js`): beyond the sharp shadow round the visitor a tower's shadow goes on over streets, roofs and the towers behind it.
 - `rendering/towns/city-surface-shader.js`: The shader text that tells the surfaces of a town of today apart: brick, stone, concrete, render, metal, asphalt, slabs, setts, paint and the rest, each worked out in metres from the numbers its corners carry (`geometry/builder/city-surface.js`).

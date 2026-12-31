@@ -71,13 +71,14 @@ export function ceilingParts(building, room, within) {
 /**
  * Where the flat lamps of a room hang: a grid under each piece of its ceiling.
  *
- * @param {{ lamps: { every: number, size?: number | number[], rim?: { out: number, deep: number, colour: number } }, told?: object, lid?: { at: Function } }} room Of `readBuilding`, one that has lamps. `size` is a diameter or fixed extents along x and z, metres.
+ * @param {{ lamps: { every: number | number[], size?: number | number[], rim?: { out: number, deep: number, colour: number } }, told?: object, lid?: { at: Function } }} room Of `readBuilding`, one that has lamps. `every` is how far apart they hang, metres, or how far along x and along z; `size` is a diameter or fixed extents along x and z, metres.
  *   A round lamp may have a metal `rim` within its diameter. Without a size the longer side follows the longer side of each piece of ceiling.
  * @param {number[][][]} covered What of it has a ceiling, as convex pieces.
  * @returns {{ x: number, z: number, long: number, wide: number, high?: number }[]} The middle and size along x and z, metres. Under a slope, `high` is the height of the casing's top above the building's ground floor.
  */
 export function lampPlaces(room, covered) {
   const { every, size: asked } = room.lamps,
+    [alongX, alongZ] = [every].flat().length > 1 ? every : [every, every],
     size = typeof asked === 'number' ? [asked, asked] : asked,
     columns = room.told?.columns ? columnsOf(room) : [],
     hung = [];
@@ -89,7 +90,7 @@ export function lampPlaces(room, covered) {
   for (const part of [...covered].sort((a, b) => polygonArea(b) - polygonArea(a))) {
     const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
       [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
-      [across, down] = [Math.max(1, Math.round((x1 - x0) / every)), Math.max(1, Math.round((z1 - z0) / every))],
+      [across, down] = [Math.max(1, Math.round((x1 - x0) / alongX)), Math.max(1, Math.round((z1 - z0) / alongZ))],
       usual = size ?? (x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]]);
     if (x1 - x0 < 0.6 || z1 - z0 < 0.6) continue;
     for (let i = 0; i < across; i++)
@@ -103,7 +104,7 @@ export function lampPlaces(room, covered) {
         if (
           hung.some(
             lamp =>
-              Math.hypot(lamp.x - x, lamp.z - z) < every * 0.6 ||
+              Math.hypot(lamp.x - x, lamp.z - z) < Math.min(alongX, alongZ) * 0.6 ||
               (size && Math.abs(lamp.x - x) * 2 < long + lamp.long && Math.abs(lamp.z - z) * 2 < wide + lamp.wide),
           )
         )

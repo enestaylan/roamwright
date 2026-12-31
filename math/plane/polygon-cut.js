@@ -490,3 +490,35 @@ export function wayGround(line, width) {
   }
   return { parts, lies, sides: [rows.right.flat(), rows.left.flat().reverse()] };
 }
+
+/**
+ * Convex pieces cut along the lines of a grid into ones small enough to carry something at their corners, as the light on a floor.
+ *
+ * @param {number[][][]} parts Convex.
+ * @param {number} field Metres: the longest a piece may be along x or z.
+ * @returns {number[][][]}
+ */
+export function griddedParts(parts, field) {
+  const pieces = [];
+  for (const part of parts) {
+    let rest = [part];
+    for (const axis of [0, 1]) {
+      const values = part.map(point => point[axis]),
+        [low, high] = [Math.min(...values), Math.max(...values)],
+        count = Math.ceil((high - low) / field);
+      const done = [];
+      for (let i = 1; i < count; i++) {
+        const value = low + ((high - low) * i) / count,
+          line = axis ? [[-1e4, value], [1e4, value]] : [[value, 1e4], [value, -1e4]]; // prettier-ignore
+        rest = rest.flatMap(piece => {
+          const { left, right } = splitByLine(piece, ...line);
+          if (left) done.push(left);
+          return right ? [right] : [];
+        });
+      }
+      rest = [...done, ...rest];
+    }
+    pieces.push(...rest);
+  }
+  return pieces;
+}
