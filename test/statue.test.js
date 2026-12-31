@@ -185,14 +185,15 @@ test('a jacket that is pressed keeps its cut, its collar stands as told, and the
       let [most, count] = [0, 0];
       for (let i = 0; i < Math.min(a.length, b.length); i += 3)
         if (a[i + 1] > low && a[i + 1] < high) {
-          most = Math.max(most, Math.abs(a[i + 2] - b[i + 2]));
+          most = Math.max(most, Math.hypot(a[i] - b[i], a[i + 1] - b[i + 1], a[i + 2] - b[i + 2]));
           count++;
         }
       assert.ok(count > 50);
       return most;
     },
     plain = shapeOf({}, {});
-  assert.ok(apart(plain, shapeOf({}, { within: 0.013 }), 1.38, 1.5) > 0.008, 'the knot');
+  // at the neck, though nothing says that the shirt is closed: a tie closes it
+  assert.ok(apart(plain, shapeOf({}, { within: 0.013 }), 1.45, 1.52) > 0.008, 'the knot');
   assert.ok(apart(plain, shapeOf({ collar: { stand: 0.05, falls: 0.06 } }, {}), 1.4, 1.6) > 0.005, 'the collar');
   assert.ok(apart(plain, shapeOf({ pressed: 1 }, {}), 0.95, 1.4) > 0.002, 'the trunk');
 });

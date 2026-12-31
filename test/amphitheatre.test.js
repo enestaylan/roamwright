@@ -27,7 +27,7 @@ test('an amphitheatre fills its ellipse, its wall the height of its storeys and 
   const D = AMPHITHEATRE_DEFAULTS,
     { lo, hi } = extent(builder.parts(false).position);
   assert.equal(top, 10 + D.storeys * D.storey + D.attic);
-  assert.ok(Math.abs(hi[1] - top) < 1e-6, 'nothing stands above the attic');
+  assert.ok(hi[1] >= top && hi[1] < top + 0.02, 'nothing stands above the attic but what keeps two faces out of one plane');
   assert.ok(lo[1] <= 9 - D.sink + 1e-6, 'the footings reach below the ground');
   assert.ok(Math.abs(hi[0] - (100 + D.rx)) < 1.5 && Math.abs(lo[0] - (100 - D.rx)) < 1.5, 'the long axis along x');
   assert.ok(Math.abs(hi[2] - (-40 + D.rz)) < 1.5 && Math.abs(lo[2] - (-40 - D.rz)) < 1.5, 'the short axis along z');
