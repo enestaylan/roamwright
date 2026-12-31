@@ -83,10 +83,10 @@ const FENCES = [
     container: '156.9,-437.3,7 158.1,-438.5,7 119,-497.8,0 209.4,-465.2,2 206.4,-503.2,2 165.2,-568.4,0 99.4,-556.8,2',
     bicycles: '126.8,-463,2 186.4,-497,0 165,-555.2,0',
     postBin: '123.4,-459.8,0 196.3,-447.6,0 102.4,-500.4,0 182.4,-410.6,0 163.6,-428.4,0',
-    bench: '110.4,-525,0 115.6,-532,2 158,-488.6,0 115.5,-424.4,1',
+    bench: '110.4,-525,4 115.6,-532,2 158,-488.6,0 115.5,-424.4,1',
   },
   MORE = { swings: [{ seats: 3 }] },
-  EACH = { container: { colour: 0x5a93dc, wear: 0.4, slab: true } };
+  EACH = { container: { colour: 0x5a93dc, wear: 0.2, isPainted: true, slab: true } };
 
 // The committee house faces across the parking aisle. Its three stone steps run up to the glazed door.
 const committee = corner.find(({ name }) => name === 'UNICEF'),
@@ -122,7 +122,7 @@ const BOARDS = [
 ];
 
 // Humps in the road, `x,z` on it and a point further along.
-const HUMPS = ['204.7,-375.5 205.3,-370', '140,-434.7 145.7,-430.7', '109.2,-474.4 115.7,-463.1', '87,-404 87.7,-393.4'];
+const HUMPS = ['204.7,-375.5 205.3,-370', '87,-404 87.7,-393.4'];
 
 // The point of a piece of a line next to another, and how far off it is, metres.
 const nearestOn = ([ax, az], [bx, bz], x, z) => {

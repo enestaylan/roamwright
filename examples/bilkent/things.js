@@ -119,6 +119,16 @@ const SQUARE_BENCHES = readMapLine(POINTS.benches)
 
 /** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it, and those by the dormitories. */
 export const BENCHES = [...SQUARE_BENCHES, ...BENCHES_HERE];
+const byBench = ({ x, z, looks }) => ({ kind: 'bench', x, z, ax: -Math.cos(looks), az: Math.sin(looks) }),
+  bearingOn = heightAt => groundBearing({ heightAt }); // a step off the edge of a terrace
+/** @param {(x: number, z: number) => number} heightAt The ground's height. @returns {object[]} The benches where they stand on it, for who sits there: off a brink that is under their end. */
+export const benchesOn = heightAt => {
+  const bearing = bearingOn(heightAt);
+  return BENCHES.map(bench => {
+    const { x, z } = bearing(byBench(bench)) ?? bench;
+    return { ...bench, x, z };
+  });
+};
 
 // how far from the middle of a thing people keep, metres
 const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9, crossingSign: 0.45 }; // prettier-ignore
@@ -140,7 +150,7 @@ export const ROUNDED = [
  */
 export function buildThings(faces, groundAt, bareAt = groundAt) {
   // Everything goes through these two: a foot of whatever is told here stands on the ground under it, or the thing goes to the nearest place that bears it.
-  const bearing = groundBearing({ heightAt: groundAt }),
+  const bearing = bearingOn(groundAt),
     plant = ({ y: _told, ...row }) => standFitting(faces, row, { heightAt: groundAt }),
     stand = row => plant(bearing(row) ?? row);
   const lamps = [...avenueLamps(bareAt), ...centerGrounds.lamps.map(lamp => ({ ...lamp, view: OPEN_SKY }))].map(({ y: _told, ...lamp }) =>
@@ -172,7 +182,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
   const dorms = buildDormThings(faces, groundAt, stand);
   lamps.push(...dorms.lamps);
   solids.push(...dorms.solids);
-  for (const { x, z, looks } of SQUARE_BENCHES) stand({ kind: 'bench', x, z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
+  for (const bench of SQUARE_BENCHES) stand({ ...byBench(bench), pick: 0.4 });
   lamps.push(...buildGreenThings(faces, groundAt));
   return { lamps, junctions, solids };
 }

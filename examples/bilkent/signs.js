@@ -9,7 +9,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LIBRARY_STONE } from './green/layout.js';
 import { POINTS } from './data/map.js';
 import { QUARTER_SIGNS } from './lojmans/street-things.js';
-import { HUMPS, roadAt } from './road-looks.js';
+import { HUMPS, roadAt, wayAt } from './road-looks.js';
 
 const OF_ROADS = new Set(['roadSign', 'streetPlate']),
   BEHIND = 1.25, // metres behind the edge of a way at most that a road sign stands, but for one beyond a rail
@@ -95,7 +95,7 @@ export function campusSigns({ isFree, isOnRoad, isWay, crossings }) {
     }),
     ...Object.values(HUMPS).flatMap(places =>
       readMapLine(places).flatMap(([x, z]) => {
-        const here = roadAt(x, z, 12);
+        const here = wayAt(x, z, 5);
         return here ? beside(here.x - here.way[0] * 9, here.z - here.way[1] * 9, here.way, { face: 'hump', plate: 'HIZ KASİSİ' }) : [];
       }),
     ),

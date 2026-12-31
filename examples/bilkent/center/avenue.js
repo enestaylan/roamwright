@@ -22,7 +22,7 @@ import {
   STONE_CHANGES,
 } from '../data/avenue.js';
 import { LIBRARY_BAYS, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../outskirts.js';
-import { LIBRARY_BED } from './library-bed.js';
+import { LIBRARY_BED, LIBRARY_PASSAGE } from './library-bed.js';
 import { signalCrossings } from './junctions.js';
 import { EAST_MEDIAN, medianBed } from './median.js';
 
@@ -33,10 +33,10 @@ const HILL = { surface: 'flags', colour: 0xf7f6ef, wear: 0.54, seed: 6 },
   WALL = { ...LIP, width: 0.24, rise: 0.22, colour: 0xf4f3ed, nose: 0.035 },
   STONE = { kerbColour: 0xc6c3bb, kerbNose: 0.025, edge: LIP },
   ASPHALT = { colour: 0xc3c1bc, wear: 0.47 },
-  EAST_ROAD = { colour: 0x626e7a, wear: 0.49 },
+  EAST_ROAD = { colour: 0x8c8983, wear: 0.49 }, // two fifths of the white line beside it, in the sun (road/35) as in the shade (20, 24, 31)
   LIBRARY_PATH = { ...WALK, colour: 0x69635c },
   SLABS = { surface: 'flags', colour: 0xb5b3b2, wear: 0.45, seed: 1 },
-  EAST_FLAGS = { ...SLABS, colour: 0x787e85 },
+  EAST_FLAGS = { ...SLABS, colour: 0x787673 },
   GUIDE = { surface: 'tactile', colour: 0xd2c8bb, wear: 0.56, seed: 6 },
   PAINT = { colour: 0xe0b857, width: 0.15, wear: 0.13 },
   WHITE = { colour: 0xf5f4f1, width: 0.12, wear: 0.16 },
@@ -133,7 +133,7 @@ function gateApproach({ line, width }, rise) {
  */
 export function avenueCrossings({ leg, arm, line, hill }) {
   if (arm === 'lights in' || arm === 'lights out') return [{ ...nearestOnLine(line, 670.5, -1579), stop: -2.5, hump: 0 }];
-  if (hill) return (leg === 'out' ? BARS_UPHILL : BARS_DOWNHILL).map(([x, z]) => ({ ...nearestOnLine(line, x, z), stop: 0, hump: 0 }));
+  if (hill) return (leg === 'out' ? BARS_UPHILL : BARS_DOWNHILL).map(([x, z]) => ({ ...nearestOnLine(line, x, z), stop: -2.5, hump: 0 }));
   const gate = AT_GATE[leg],
     stations = gate ?? (onEast(leg) ? ON_EAST : []);
   return stations.map(([x, z]) => ({
@@ -315,12 +315,10 @@ function avenueWalks(roads, rise) {
   const splitter = { ...median, points: roundOutline(...SPLITTER, 3.2) };
   // The return across the library bays turns away from the kerb. The dark walk across the wider island joins two zebras at an angle.
   const landings = [
-    { from: [-15.6, -236], to: [-18, -236.02], paving: HILL },
-    { from: [-0.8, -236], to: [1.62, -235.95], paving: WALK },
-    { from: [-10, -236], to: [-6.5, -236], run: 0, paving: median },
-    { from: [-18, -133.4], to: [-20.48, -133.93], paving: HILL },
-    { from: [-2.3, -133.24], to: [0.49, -132.5], paving: WALK },
-    { from: [-13.2, -132.8], to: [-7.45, -132.23], width: 3.6, run: 0, paving: LIBRARY_PATH },
+    { from: [-15.6, -231], to: [-18, -231.02], paving: HILL },
+    { from: [-0.8, -231], to: [1.62, -230.95], paving: WALK },
+    { from: [-10, -231], to: [-6.5, -231], run: 0, paving: median },
+    { ...LIBRARY_PASSAGE, run: 0, paving: LIBRARY_PATH },
   ].flatMap(row => crossingApron({ ...row, rise }));
   return [
     median,

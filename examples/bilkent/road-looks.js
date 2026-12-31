@@ -204,16 +204,18 @@ export const kerbSides = heightAt =>
  * @returns {{ x: number, z: number, way: number[], over: number[], half: number, road: object } | null} The place on its middle, `over` the way across it to its right, `half` from there to the kerb, nearly.
  */
 export const roadAt = (x, z, reach = 6) => nearestOnWays(approaches, [x, z], reach);
+/** The same on any way cars go, the lanes of the car parks and of the yards too. @type {(x: number, z: number, reach?: number) => ReturnType<typeof roadAt>} */
+export const wayAt = (x, z, reach = 6) => nearestOnWays(ROUND_ROADS, [x, z], reach);
 
 /** Humps, `x,z`: rows of dashes in white and yellow, and tables with yellow stripes. */
 export const HUMPS = {
-  dashes: '61,-385 -7,-300 -18,-300 118,250 107,250',
-  stripes: '113,-292 111,-560 150,-458 -140,20 -128,20 90,-667 97,-727',
+  dashes: '61,-385 -7,-300 -18,-300 118,250 107,250 143,-434 38,-468',
+  stripes: '113,-292 111,-560 90,-667 97,-727 116.5,-241 109.5,-475 157,-425 33,-399 97,-536 24.5,-454.5 120,-611',
 };
 const humps = () =>
   Object.entries(HUMPS).flatMap(([form, places]) =>
     readMapLine(places).flatMap(([x, z]) => {
-      const here = roadAt(x, z, 12);
+      const here = wayAt(x, z, 5);
       if (!here) return [];
       const [from, to] = [-1, 1].map(side => {
         const far = here.half - 0.35;
@@ -242,6 +244,20 @@ const RIDGE_MARKS = [
     points: readMapLine('217.75,-196.4 221.9,-196.5 222.45,-176 218.4,-175.9'),
     edge: { width: 0.19, surface: 'granite', colour: 0xb6afa3 },
   },
+];
+
+// The drive to the low houses by Engineering is laid with ribbed pavers; yellow slants keep its corner free, and a white line begins the first bay (north/54, 121).
+const DRIVE_PAINT = { ...PAINT, wear: 0.2 };
+const HOUSE_DRIVE = [
+  {
+    ...{ ...PAVERS, seed: 6, colour: 0xb9b2a3, rise: -KERB, group: 'road', edge: false },
+    points: readMapLine('96.6,-362.4 99.4,-362.05 118.9,-362.05 118.9,-357.2 101.6,-357.2 100,-359.4'),
+  },
+  ...hatchedCorner({
+    ...{ ...DRIVE_PAINT, every: 1.25, slant: Math.PI / 2, colour: YELLOW },
+    points: readMapLine('102,-361.95 98.6,-361.95 95,-362.55 96.8,-360.4 102,-360.4'),
+  }),
+  ...roadMarks([{ ...DRIVE_PAINT, line: readMapLine('102.1,-361.95 102.1,-360.4 104.6,-360.4'), width: 0.13 }]),
 ];
 
 /**
@@ -281,6 +297,7 @@ export function paintedOnRoads(isAlone, crossings) {
       }),
     ),
     ...RIDGE_MARKS,
+    ...HOUSE_DRIVE,
     ...humps(),
   ]; // prettier-ignore
 }
