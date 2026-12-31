@@ -17,7 +17,8 @@
  */
 
 import * as THREE from 'three';
-import { freeArray, releaseArray } from '../../geometry/meshes/geometry-view.js';
+import { letGo } from '../../math/numbers/array-room.js';
+import { releaseArray } from '../../geometry/meshes/geometry-view.js';
 import {
   INTERIOR_BAKE_CHUNK_VERTICES,
   INTERIOR_BAKE_SLICE_MS,
@@ -216,7 +217,7 @@ export async function bakeInteriorLightAsync(target, options = {}) {
           sky.set(chunk.sky, offset * 4);
           lamp.set(chunk.lamp, offset * 3);
           offset += chunk.sky.length / 4;
-          for (const each of [chunk.sky, chunk.lamp]) freeArray(each);
+          letGo(chunk.sky, chunk.lamp);
         }
         result = { sky, lamp };
       }

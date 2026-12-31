@@ -182,7 +182,7 @@ export function buildOutside(building, { closed = false } = {}) {
     }
   }
   if (isSloped) buildSlopes(faces, roof, convexParts(storeys[last].outline));
-  use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
+  use(faces, roof.kind === 'flat' ? roof : { surface: 'felt', ...roof.flat });
   for (const { piece, top } of strips) lay(faces, piece, () => top + 0.01);
   if (roof.kind === 'folded') {
     const { outline, y, height } = storeys[last];
@@ -204,7 +204,14 @@ export function buildOutside(building, { closed = false } = {}) {
       isCovered = pitched ? roofBehind(fronts.filter(front => front.storeys.includes(last))) : null,
       neighbours = pitched ? higherThan(beside, top) : null;
     for (const piece of pitches) {
-      if (pitched) pitchRoof(faces, piece, { top, roof, within: storey.outline, isCovered, beside: neighbours });
+      if (pitched)
+        pitchRoof(faces, piece, {
+          top,
+          roof: { ...roof, gable: { ...fronts[0].words.wall, ...roof.gable } },
+          within: storey.outline,
+          isCovered,
+          beside: neighbours,
+        });
       else if (roof.kind === 'gabled') {
         gabledRoof(faces, piece, { top, roof: { ...roof, gable: { ...fronts[0].words.wall, ...roof.gable } } });
       } else {
@@ -220,7 +227,7 @@ export function buildOutside(building, { closed = false } = {}) {
     if (pitches.length) faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
     if (pitches.length && roof.chimneys && roof.kind === 'pitched') buildChimneys(faces, { top, roof, pieces: pitches });
     // flat felt over the rest, but where a room says its ceiling is open
-    use(faces, roof.kind === 'flat' ? roof : { surface: 'felt' });
+    use(faces, roof.kind === 'flat' ? roof : { surface: 'felt', ...roof.flat });
     for (const piece of pitches.reduce(
       (list, by) => list.flatMap(part => cutBy(part, by).outside),
       isSloped && i === last ? [] : roundRoofLights(openTop(storey, storeys[i + 1]), lights, 'rim'),

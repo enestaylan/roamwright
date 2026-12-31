@@ -40,8 +40,7 @@ for (const plan of [a, b])
       assert.ok(Math.abs(sign.places[0][1] - crossing.from[1] - crossing.wide / 2) < 0.005);
     }
     if (plan === b) {
-      assert.equal(building.rooms.filter(room => /^group\d+$/.test(room.name)).length, 13);
-      assert.equal(building.rooms.filter(room => /^video\d+$/.test(room.name)).length, 4);
+      assert.equal(building.rooms.filter(room => /^group\d+$/.test(room.name)).length, 17);
     }
     for (const name of ['main', 'bridge']) {
       const door = building.doors.find(d => d.name === name);
@@ -217,4 +216,61 @@ test('the library name is read in both languages from the walk and the whole sto
   assert.ok(isPlantedHere(x, z));
   for (const u of [-wide / 2, wide / 2])
     for (const v of [-deep, 0]) assert.equal(surfaceAt(x + ax * u - az * v, z + az * u + ax * v), 'soil');
+});
+
+// A walk through one door after another on a floor of a block, then to the far ends of its last room.
+const strolls = [
+  [a, 1, 'landing', ['gallery'], [[-12.9, 4.1], [-6.1, 4.1]]],
+  [a, 1, 'landing', ['inalcik', 'inalcikStudy'], []],
+  [a, 1, 'landing', ['yucel'], []],
+  [a, 3, 'landing', ['studyHall'], [[-27.4, 1.9], [-34.8, 1.9], [-27.4, 1.9]]],
+  [a, 3, 'administration', ['librarian'], []],
+  [a, 4, 'landing', ['stacks'], [[-27.6, 1.9], [-35, 1.9]]],
+  [a, 4, 'landing', ['silent'], [[-5, 11], [-5, 3.4]]],
+  [b, 0, 'link', ['early'], [[10.9, -24.9], [36, -24.9]]],
+  [b, 1, 'link', ['general'], [[10.9, -24.9], [36, -24.9]]],
+  [b, 2, 'link', ['art'], [[14.6, -24.9], [14.6, -28]]],
+  [b, 3, 'link', ['humanities'], [[10.9, -24.9], [36, -24.9]]],
+  [b, 3, 'group2', ['multimedia', 'group8'], []],
+  [b, 3, 'wc', ['multimedia', 'mediaCafe'], []],
+]; // prettier-ignore
+
+for (const plan of [a, b])
+  test('the upper floors and the cellar of ' + plan.name + ' are walked from their doors to the far ends', () => {
+    const { actor, building } = visit(plan, plan.around);
+    for (const [, storey, first, rooms, goals] of strolls.filter(([of]) => of === plan)) {
+      const roomOf = name => building.rooms.find(room => room.storey === storey && room.name === name);
+      let from = roomOf(first),
+        isPlaced = false;
+      const go = (goal, where) => {
+        assert.ok(goTo(actor, goal, { seconds: 25 }), where + ' stopped at ' + [actor.player.x, actor.player.z] + ' going to ' + goal);
+        assert.ok(Math.abs(actor.player.y - EYE - from.y) < 0.05, where);
+      };
+      for (const name of rooms) {
+        const to = roomOf(name),
+          door = building.doors.find(({ a: one, b: other }) => [one, other].sort().join() === [from.id, to.id].sort().join());
+        assert.ok(door, `${from.name} has no door to ${name}`);
+        const side = door.a === from.id ? 1 : -1,
+          by = metres => [door.x + door.nx * side * metres, door.z + door.nz * side * metres];
+        if (!isPlaced) {
+          actor.place(...by(-0.9), 0);
+          actor.player.y = EYE + from.y;
+          isPlaced = true;
+        } else go(by(-0.9), name);
+        go(by(0.9), name);
+        from = to;
+      }
+      for (const goal of goals) go(goal, from.name);
+    }
+  });
+
+test('each group room looks into the hall through the windows beside its door', () => {
+  const { building } = visit(b, b.around),
+    groups = building.rooms.filter(room => /^group\d+$/.test(room.name));
+  for (const room of groups) {
+    const walls = building.walls.filter(
+      wall => (wall.a === room.id || wall.b === room.id) && wall.holes.some(hole => hole.kind === 'pane'),
+    );
+    assert.equal(walls.length, 1, room.name);
+  }
 });

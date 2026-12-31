@@ -8,6 +8,7 @@ import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
 import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
 import { gardenWire } from './ankuva/park.js';
 import { PARK_WIRE } from './around/boulevard.js';
+import { DRIVE_WIRE } from './around/side-drives.js';
 import { WORKS_WIRE } from './data/dry-ground.js';
 import { plantOut } from 'roamwright/geometry/plants/house-green.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
@@ -145,7 +146,9 @@ function build(world) {
     sports = new CityFaces(),
     playing = buildSportsGround(sports, land.groundAt),
     { furnished } = standing,
-    fences = [PARK_WIRE, WORKS_WIRE, GATE_WIRE, gardenWire].map(form => buildMeshFence(yards, { ...form, heightAt: land.groundAt })),
+    fences = [PARK_WIRE, WORKS_WIRE, GATE_WIRE, DRIVE_WIRE, gardenWire].map(form =>
+      buildMeshFence(yards, { ...form, heightAt: land.groundAt }),
+    ),
     quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
     trees = plantCampus(world, standing, kit.outside, () => orderTrees(world.workers));
   // hedges and low shrubs
@@ -258,6 +261,7 @@ function build(world) {
     drawn = 0;
   const near = Promise.all([campusStands, odeon.first]).then(() => (stands = true)),
     country = createFarCountry({ parent: group, workers, after: near, trees: AROUND_TREES, uniforms: { uNight: kit.uniforms.uNight, uAwake: kit.glass.uAwake }, renderer, camera }); // prettier-ignore
+  world.farLand = country;
   world.followLevel({ houses: true }, country.setLevel);
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);
@@ -297,15 +301,16 @@ window.world = await createWorld({
   people: life.people,
   async land(given) {
     begun = beginClosedHouses(given.workers);
-    const laying = createLaidLand({ ...given, ...ground, ...BORDER, uniforms: light, rim: COUNTRY.rim, builders: given.workers }),
-      // behind the first of the ground's tiles, so that a worker does it while the others lay the rest
-      told = given.workers.runOrHere(
-        'campus standing',
-        () => null,
-        async () => standingOn(await laying, ground.roads),
-        1,
-        readyForLand(given.workers),
-      );
+    let laying = null;
+    // before the ground's own tiles, for all that comes next waits for it: a worker does it while the others and the page lay the ground
+    const told = given.workers.runOrHere(
+      'campus standing',
+      () => null,
+      async () => standingOn(await laying, ground.roads),
+      1,
+      readyForLand(given.workers),
+    );
+    laying = createLaidLand({ ...given, ...ground, ...BORDER, uniforms: light, rim: COUNTRY.rim, builders: given.workers });
     [laid] = await Promise.all([laying, told.then(all => (standing = all))]);
     return laid;
   },

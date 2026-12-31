@@ -6,6 +6,7 @@
  * ```js
  * const ahead = createSentAhead({ renderer, scene, camera, root: scene });
  * ahead.start(); // once the first picture stands; what joins the scene later is found by itself
+ * ahead.dispose(); // when the scene is let go: until then it looks for new meshes every little while
  * ```
  *
  * `createWorld` does so for every world.
@@ -14,8 +15,9 @@
  * @need no jolt when one turns round or flies on, and no second copy of what the card has
  * @module
  */
-import { attributeStore } from '../../geometry/meshes/geometry-view.js';
+import { attributeStore, isKeptOnPage } from '../../geometry/meshes/geometry-view.js';
 import { createPreShow } from './pre-show.js';
+import { watchWaiting } from './pre-show-collect.js';
 
 const AT_ONCE = 48, // meshes chosen together, before it is asked again what is nearest
   EACH = 6, // of them to a frame, as far as its bytes go
@@ -27,7 +29,7 @@ function isHeld({ attributes, index }) {
   for (const attribute of index ? [...Object.values(attributes), index] : Object.values(attributes)) {
     if (attribute.isGLBufferAttribute) continue;
     const { store, array } = attributeStore(attribute);
-    if (array?.length && Object.hasOwn(store, 'onUploadCallback') && !store.keeps) return true;
+    if (array?.length && Object.hasOwn(store, 'onUploadCallback') && !isKeptOnPage(store)) return true;
   }
   return false;
 }
@@ -101,12 +103,17 @@ export function createSentAhead({ renderer, scene, camera, root = scene, bytesPe
     left: () => left,
     send(meshes) {
       for (const { geometry } of meshes) tried.add(geometry);
-      const sent = before
-        .then(() => !isOver && asked.prepare(meshes, { warmPipelines: false, signal: stop.signal }))
-        .then(
-          () => {},
-          () => {}, // the frame that shows them sends them
-        );
+      const waiting = watchWaiting(meshes), // for their turn may be some frames away
+        sent = before
+          .then(() => {
+            const here = meshes.filter(({ geometry }) => !waiting.isGone(geometry));
+            waiting.end();
+            return !isOver && asked.prepare(here, { warmPipelines: false, signal: stop.signal });
+          })
+          .then(
+            () => {},
+            () => {}, // the frame that shows them sends them
+          );
       before = sent;
       return sent;
     },

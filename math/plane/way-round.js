@@ -28,7 +28,7 @@ export function wayRound(from, to, rounds, isOpen = () => true) {
   if (met.isClear(from, to)) return [to];
   const places = [from, to, ...placesBeside(met)],
     { length } = places,
-    seen = new Int8Array(length * length); // of two places: 1 one sees the other, -1 not, 0 nobody asked
+    seen = nobodyAsked(length * length); // of two places: 1 one sees the other, -1 not, 0 nobody asked
   const sees = (a, b) => {
     const at = a < b ? a * length + b : b * length + a;
     seen[at] ||= met.isClear(places[a], places[b]) && isOpen(places[a], places[b]) ? 1 : -1;
@@ -65,6 +65,14 @@ export function wayRound(from, to, rounds, isOpen = () => true) {
   const way = [];
   for (let n = 1; n > 0; n = before[n]) way.unshift(places[n]);
   return way;
+}
+
+// One list for all ways, for a town lays thousands: as long as the longest needed.
+let askedOf = new Int8Array(0);
+function nobodyAsked(length) {
+  if (askedOf.length < length) askedOf = new Int8Array(length);
+  else askedOf.fill(0, 0, length);
+  return askedOf;
 }
 
 // The round things, as numbers side by side, for they are gone through for every line.

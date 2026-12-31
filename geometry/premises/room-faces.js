@@ -37,6 +37,7 @@ import { ceilingParts, insideWalls, lampPlaces } from './room-ceiling.js';
 import { layFlushLamps } from './porch-fittings.js';
 import { archesIn } from './plan-walls.js';
 import { BEAD, layBead, layHoleBead, standsOut } from './soft-corners.js';
+import { buildGlassWall, buildInnerWindow } from './partition-faces.js';
 import { endUnder } from './roof-seams.js';
 import { buildStairRail } from './stair-rail-faces.js';
 import { railsOfStairs } from './stair-rails.js';
@@ -46,9 +47,7 @@ import { trimWall, trimsAlong } from './wall-trim.js';
 const FIELD = 1.3, // metres: the longest side of a face that carries light
   REACH = 5, // metres over its floor up to which a wall says how high it is: `INDOOR_REACH` of the material
   CORNER = { wide: 0.05, light: 0.62, top: 0.8 }, // the light that comes to where two walls meet, and to where a wall meets its ceiling, as a share
-  POST = 0.05, // the bars of a glass wall
   ROUND_SIDES = 32, // of a round column: one stands beside it
-  PANE_WIDE = 1.5,
   PANES_IN = 0.0405, // metres from the face of a glass wall's bars to its panes, and a hair: more, and the walls of the two rooms would lie over each other behind them
   BEHIND = 0.06, // metres behind the pane of a window that goes up past the ceiling the board stands that closes it
   LAMP_LOW = 0.3, // metres under the ceiling at which its light is reckoned
@@ -128,32 +127,6 @@ export function buildReveal(faces, { u0, u1, v0, v1, goesUp, goesDown }, [back, 
   if (!goesUp) faces.face([[u0, v1, back], [u1, v1, back], [u0, v1, front], [u1, v1, front]]); // prettier-ignore
   use(faces, sill);
   if (!goesDown) faces.face([[u0, v0, front], [u1, v0, front], [u0, v0, back], [u1, v0, back]]); // prettier-ignore
-}
-
-// The bars of a glass wall between two rooms, the half that looks into one of them; its panes go to `panes`.
-function buildGlassWall(faces, { across: [u0, u1], up: [v0, v1], holes, colour, panes }) {
-  const doors = holes.filter(({ kind }) => kind === 'door'),
-    count = Math.max(1, Math.round((u1 - u0) / PANE_WIDE)),
-    step = (u1 - u0) / count,
-    deep = [0, 0.04],
-    barred = u => doors.find(door => u > door.u0 - 0.02 && u < door.u1 + 0.02);
-  use(faces, { surface: 'metal', colour, wear: 0.15 });
-  const post = (u, low) => faces.slab([u - POST / 2, u + POST / 2], [low, v1], deep, SIDE.front + SIDE.left + SIDE.right);
-  for (let i = 0; i <= count; i++) {
-    const u = Math.max(u0 + POST / 2, Math.min(u1 - POST / 2, u0 + step * i));
-    post(u, barred(u)?.v1 ?? v0);
-  }
-  for (const door of doors) for (const u of [door.u0, door.u1]) post(u, v0);
-  const rail = (from, to, low, high) => to - from > 0.01 && faces.slab([from, to], [low, high], deep, SIDE.front + SIDE.top + SIDE.bottom);
-  rail(u0, u1, v1 - POST, v1);
-  let left = u0;
-  for (const door of [...doors].sort((a, b) => a.u0 - b.u0)) {
-    rail(left, door.u0, v0, v0 + 0.1);
-    rail(door.u0, door.u1, door.v1, door.v1 + POST);
-    left = door.u1;
-  }
-  rail(left, u1, v0, v0 + 0.1);
-  if (panes) wallRound(panes, { across: [u0, u1], up: [v0, v1], holes: doors });
 }
 
 // How high the floor lies that a room's lamps shine on: its own, or that of the room it is over.
@@ -330,13 +303,15 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
       const finish = { ...room.wall, ...told },
         middle = (room.y + top) / 2,
-        courses = told.joints
-          ? coatsOf(room, { ...finish, dado: null }, room.y, top).coats
+        // in courses, or painted darker up to where hands and chairs reach
+        isCoated = Boolean(told.joints || told.dado),
+        courses = isCoated
+          ? coatsOf(room, { ...finish, dado: told.dado ?? null }, room.y, top).coats
           : [{ up: [room.y, middle] }, { up: [middle, top] }];
-      if (!told.joints) use(faces, finish);
+      if (!isCoated) use(faces, finish);
       for (const course of courses) {
         const [low, high] = course.up;
-        if (told.joints) use(faces, course);
+        if (isCoated) use(faces, course);
         if (round)
           faces.drum([0, low, 0], high - low, [wide / 2, wide / 2], { sides: Math.max(ROUND_SIDES, sidesFor(wide / 2)), capped: false });
         else faces.slab([-wide / 2, wide / 2], [low, high], [-wide / 2, wide / 2], SIDE.all - SIDE.top - SIDE.bottom);
@@ -400,7 +375,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         capUnder(room.under, across, foot, uOf, frame);
       }
       panes.place(frame, OPEN_SKY);
-      buildGlassWall(faces, { across, up: [room.y, top], holes, colour: bars, panes: isB ? null : panes });
+      buildGlassWall(faces, { across, up: [room.y, top], holes, look: wall.glass, colour: bars, panes: isB ? null : panes });
       use(faces, room.floor); // which goes on through its doorways
       for (const { kind, u0, u1, v0 } of holes) if (kind !== 'window') faces.face([[u0, v0, offset], [u1, v0, offset], [u0, v0, 0], [u1, v0, 0]]); // prettier-ignore
       windows.push(lightFrom(frame, { u0: across[0], u1: across[1], v0: room.y, v1: top }, 0, 0.4));
@@ -435,6 +410,11 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         ...{ skirting: stuff.skirting, casing: stuff.casing, lines: stuff.lines, line: dado?.line && { at: band - room.y, ...dado.line } },
       });
     for (const hole of holes) {
+      if (hole.kind === 'pane') {
+        panes.place(frame, OPEN_SKY);
+        buildInnerWindow(faces, hole, offset, isB ? null : panes);
+        continue;
+      }
       const isDoor = hole.kind !== 'window',
         // a doorway without a door goes through the whole of it, and into the house beside
         back = wall.kind !== 'outer' || hole.door?.kind === 'open' ? 0 : isDoor ? wall.thick / 2 : (hole.sunk ?? 0.18);

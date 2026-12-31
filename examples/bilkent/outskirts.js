@@ -6,17 +6,20 @@
  * kerbs and graded roads, add its outline to {@link FINE}.
  * @module
  */
+import { roadsEndingOn } from 'roamwright/geometry/ground/road-mouths.js';
 import { coveredBy, roadAreas, roadSurface } from 'roamwright/geometry/ground/road-surface.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { courtOnOutline } from 'roamwright/geometry/towns/court-on-outline.js';
 import { playCourt } from 'roamwright/geometry/towns/play-court.js';
+import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { readPackedLines } from 'roamwright/math/plane/packed-lines.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { isOfGround } from './dorms/sports-ground.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
-import { MIDDLES } from './data/avenue.js';
+import { AVENUE, MIDDLES } from './data/avenue.js';
+import { CUT_SHORT, UNMAPPED } from './data/side-drives.js';
 import { PICKUP } from './extras/pickup.js';
 import { PARKING, ROADS, RING_MIDDLE } from './data/map.js';
 import { WAYS_HERE as CENTER_WAYS } from './center/grounds.js';
@@ -43,7 +46,7 @@ export const MADE = new Set([
   ...HALL_WAYS,
   ...POND_WAYS,
   ...CENTER_WAYS,
-  ...STAFF_ROWS.map(({ way }) => way), // `staff-quarter.js` has the staff's houses
+  ...STAFF_ROWS.flatMap(({ way, ways = [way] }) => ways), // `staff-quarter.js` has the staff's houses
   // The divided road from the gate to the eastern drive, and the links across it.
   204495341,
   1537412234,
@@ -119,10 +122,28 @@ const fine = FINE.map(readMapLine),
   ]),
   isFine = ({ way, line }) => met.has(way) || line.some(([x, z]) => fine.some(outline => insidePolygon(outline, x, z))),
   read = rows => rows.filter(({ way }) => !MADE.has(way)).map(row => ({ ...row, line: readMapLine(row.line) })),
-  cityRoads = read(CITY_ROADS);
+  told = [...CITY_ROADS.map(row => (CUT_SHORT.has(row.way) ? { ...row, line: CUT_SHORT.get(row.way) } : row)), ...UNMAPPED].filter(
+    ({ way }) => !MADE.has(way),
+  ),
+  cityRoads = read(told);
 
-/** The roads that are graded and have kerbs: the campus's own, and those of a place in {@link FINE}. Rows as `ROADS` has them. */
-export const NEAR_ROADS = [...ROADS, ...CITY_ROADS.filter(({ way, line }) => !MADE.has(way) && isFine({ way, line: readMapLine(line) }))];
+// What comes out on the boulevard is laid with it: round corners, one kerb, and the walk ends there. Then what comes out on such a drive before it has left the boulevard.
+const boulevard = AVENUE.filter(({ leg }) => leg === 'south' || leg === 'north').map(({ line }) => ({ line: readMapLine(line) })),
+  BY_BOULEVARD = 40, // metres
+  mouths = roadsEndingOn(cityRoads, boulevard),
+  forks = roadsEndingOn(cityRoads, mouths, {
+    include: (x, z) => boulevard.some(({ line }) => nearestOnLine(line, x, z).away < BY_BOULEVARD),
+  }),
+  drives = new Set([...mouths, ...forks].map(({ way }) => way)),
+  isLaid = road => drives.has(road.way) || isFine(road);
+
+/** The roads that are graded and have kerbs: the campus's own, those of a place in {@link FINE}, and what comes out on the boulevard, an `isDrive` on which nothing drives. Rows as `ROADS` has them. */
+export const NEAR_ROADS = [
+  ...ROADS,
+  ...told
+    .filter((_, i) => isLaid(cityRoads[i]))
+    .map(row => (drives.has(row.way) && !met.has(row.way) ? { ...row, isDrive: true, look: row.name ? 'outer' : 'drive' } : row)),
+];
 
 /** The same as they are driven, bent and not cornered: rows as {@link NEAR_ROADS}, `line` as `[x, z]` points. */
 export const ROUND_ROADS = smoothRoads(NEAR_ROADS.map(({ line, ...row }) => ({ ...row, line: readMapLine(line) })));
@@ -175,7 +196,7 @@ export const workKerbs = () =>
   roadSurface({ ...SHEET, isFine: (x, z) => x > -SEEN && x < SEEN + EAST && z > -SEEN - NORTH && z < SEEN + SOUTH }).kerbs;
 
 /** The others, `line` read: strips of asphalt on the land. */
-export const FAR_ROADS = cityRoads.filter(road => !isFine(road));
+export const FAR_ROADS = cityRoads.filter(road => !isLaid(road));
 
 // The tower beside the gate of the east campus, as photographs show it: it is not on the map yet.
 const TOWER = { way: 28, storeys: 28, kind: 'flats', line: '1492.8,-35.3 1519.6,-32.6 1517.2,-8.7 1490.4,-11.4' };

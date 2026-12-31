@@ -112,9 +112,12 @@ export async function createLaidLand({
     plain = new Map(), // what lies where a road is far away, by the number of its tile: hidden while it lies finely
     fine = new Map();
   function lay(faces) {
-    const tile = Object.assign(cityMesh(typeof faces.parts === 'function' ? sharedCorners(faces.parts()) : faces, material), {
-      name: 'laid land',
-    });
+    const tile = Object.assign(
+      cityMesh(typeof faces.parts === 'function' ? sharedCorners(faces.parts(), { isOwn: true }) : faces, material),
+      {
+        name: 'laid land',
+      },
+    );
     cardOnly(tile.geometry, { isOwn: true }); // whoever asks for a height asks `laid`
     tile.matrixAutoUpdate = false;
     mesh.add(tile);
@@ -131,7 +134,10 @@ export async function createLaidLand({
     fine.delete(tile);
   }
   // workers begin before the page lays its own, for that takes a second of a large land
-  const started = builders?.pooled() && beginLandTiles(builders),
+  // The plain tiles go first: one worker alone builds them all, and it would be the last to end.
+  const isPooled = !!builders?.pooled(),
+    plainly = isPooled && round?.later < Infinity && beginLandTiles(builders, undefined, true),
+    started = isPooled && beginLandTiles(builders),
     laid = layCountry({ size, rect, heightAt, grades, areas, base, flights, holes, kerbs, cell, tile, basins, round, cover });
   async function layHere(from, to, build, take) {
     for (let i = from; i < to; i++) {
@@ -141,8 +147,7 @@ export async function createLaidLand({
     }
   }
   const isPutOff = laid.first < laid.tiles.length,
-    layPlain = (faces, tile) => plain.set(tile, lay(faces)),
-    plainly = isPutOff && started && beginLandTiles(builders, undefined, true);
+    layPlain = (faces, tile) => plain.set(tile, lay(faces));
   if (started) await Promise.all([takeLandTiles(started, lay, laid, breathe), plainly && takeLandTiles(plainly, layPlain, laid, breathe)]);
   else {
     await layHere(0, laid.first, laid.buildTile, lay);

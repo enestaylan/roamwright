@@ -92,6 +92,7 @@ export function streetNameRows(streets, { apart = 80 } = {}) {
  * @param {number} [options.most=6] How many are read at once.
  * @param {string} [options.font] As `createPlaceNames` takes it.
  * @param {() => boolean} [options.mayShow] Whether any may be read just now (not in a film, nor under a map).
+ * @param {() => boolean} [options.farStands] Whether the far land that the `sight`s lie in is drawn yet: until then none of them is named, for the name would hang over nothing.
  * @param {() => number} [options.getNight] 0 by day, 1 at night.
  * @param {() => Array<HTMLElement | null | undefined>} [options.keepClear] What of the page they keep off.
  * @param {(sprite: THREE.Sprite) => void} [options.add] Where a name is put: the overlay of the picture, or a scene.
@@ -111,6 +112,7 @@ export function createWorldNames({
   most = 6,
   font,
   mayShow = () => true,
+  farStands = () => true,
   getNight = () => 0,
   keepClear = () => [],
   add = () => {},
@@ -169,6 +171,7 @@ export function createWorldNames({
   }
   function isUnseen(place, x, y, z) {
     if (place.street && named.get(place.name)?.row !== place) return true;
+    if (place.sight && !farStands()) return true;
     if (isOn(place, x, y, z)) return true;
     let last = looked.get(place);
     if (!last) looked.set(place, (last = { is: true, next: 0 })); // (unread until it is looked for)

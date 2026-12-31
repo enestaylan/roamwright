@@ -101,7 +101,6 @@ const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
   }),
   [line] = await once(createInterface({ input: site.stdout }), 'line'),
   browser = await chromium.launch({
-    channel: 'chrome',
     args: ['--mute-audio', '--disable-audio-output', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
   }),
   faults = [];
@@ -144,7 +143,7 @@ try {
   for (const view of seen) {
     await page.evaluate(
       ({ eye, look, level, hour, fov, usual, banks }) => {
-        const { camera, ground, sky, views } = window.world,
+        const { camera, ground, sky, views, spaces } = window.world,
           stand = views.standAt({ eye, look, level }), // as the world itself lays its views, over the sea where there is one
           overWater = ([x, y, z]) => {
             // a flat bed well below the nearest view on dry land is a river's or a sea's: the eye stands over the water, as high as that bank
@@ -152,11 +151,23 @@ try {
               isFlat = [-6, 6].every(d => Math.abs(ground(x + d, z) - bed) < 0.01 && Math.abs(ground(x, z + d) - bed) < 0.01),
               bank = isFlat ? banks.map(([bx, bz]) => ground(bx, bz)).find(height => height > bed + 1) : undefined;
             return [x, bank === undefined ? y : y - bed + bank, z];
+          },
+          outOfHouses = ([x, y, z]) => {
+            // a shut house is hollow: the eye goes out of it towards the nearest view, and stands on the ground there
+            const [bx, bz] = banks[0],
+              away = Math.hypot(bx - x, bz - z),
+              over = y - ground(x, z);
+            for (let went = 0; went < away; went += 2) {
+              const [px, pz] = [x + ((bx - x) * went) / away, z + ((bz - z) * went) / away],
+                py = ground(px, pz) + over;
+              if (!(spaces?.solids?.distance(px, py, pz) < 1.5)) return [px, py, pz];
+            }
+            return [bx, ground(bx, bz) + over, bz];
           };
         if (hour !== undefined) sky.setHour(hour);
         Object.assign(camera, { fov: fov ?? usual }); // a view's own zoom is its own
         camera.updateProjectionMatrix();
-        camera.position.set(...(banks ? overWater(stand.eye) : stand.eye));
+        camera.position.set(...(banks ? overWater(outOfHouses(stand.eye)) : stand.eye));
         camera.lookAt(...stand.look);
       },
       { ...view, usual },
