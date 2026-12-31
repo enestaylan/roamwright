@@ -114,6 +114,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `standingParty` of `motion/towns/standing-parties.js`: [its smallest example](motion-towns.md#a-crowd-that-stands-before-a-sight-in-small-parties-not-in-rows-that-all-face-it).
 
+## A crowd that thins out and grows simpler as the visitor chooses a lower quality
+
+`crowdQuality` of `rendering/people/crowd-quality.js`: [its smallest example](rendering-people.md#a-crowd-that-thins-out-and-grows-simpler-as-the-visitor-chooses-a-lower-quality).
+
 ## A crowd that walks about, startles and is drawn by how near it is, each frame
 
 `createCrowdUpdater` of `rendering/people/crowd-update.js`: [its smallest example](rendering-people.md#a-crowd-that-walks-about-startles-and-is-drawn-by-how-near-it-is-each-frame).
