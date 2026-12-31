@@ -33,12 +33,16 @@ test('the market has a continuous pavement along both displays, past the café a
   }
   for (const x of [-10, -8.45, -7, -6.4]) {
     let last = market.y;
-    for (let z = -19.25; z >= -23.25; z -= 0.25) {
+    for (let z = -19.25; z >= -23; z -= 0.25) {
       const y = height(x, z);
       if (z >= -21.25) assert.ok(Math.abs(y - market.y) < 0.01, `yard at ${x}, ${z}`);
       check(y, last, x, z);
       last = y;
     }
+    check(height(x, -23.19), last, x, -23.19);
+    // The railed path starts with a step immediately beyond the landing.
+    const rise = height(x, -23.25) - height(x, -23.19);
+    assert.ok(rise >= 0 && rise <= 0.18, `first step at ${x}: ${rise}`);
   }
   for (let x = -14; x <= 1.5; x += 0.25) check(height(x, -20), market.y, x, -20);
   for (let z = -20; z <= -16; z += 0.25) check(height(1, z), market.y, 1, z);

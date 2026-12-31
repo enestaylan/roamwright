@@ -100,7 +100,7 @@ const STORE = [
   { thing: 'refrigerator', places: [[-5.9, -10.1, WEST], [-5.9, -11, WEST]] }, // prettier-ignore
   { thing: 'palletPile', places: [[-11.2, -11.4, 0.05], [-9.6, -11.4, -0.1]], goods: { goods: { form: 'carton', wide: 0.3, high: 0.22, deep: 0.26, labels: ['su', 'cay'], layers: 3, run: 9 } } }, // prettier-ignore
   { thing: 'trolley', places: [[-7.6, -14.3, 0.3]] },
-  { thing: 'trolleyRow', count: 4, grip: 0x3c6a4a, places: [[-12.95, -15.7, EAST]] },
+  { thing: 'trolleyRow', count: 4, grip: 0x3c6a4a, places: [[-13.4, -15.98, EAST]] },
 ];
 
 /** The hall between its store and its café. */

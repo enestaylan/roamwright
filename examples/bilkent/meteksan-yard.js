@@ -8,7 +8,7 @@ import { street } from './meteksan-front.js';
 const north = Math.PI,
   sheet = street.bands[0].colour,
   base = { high: 0.14, out: 0.036, surface: 'metal', colour: 0x414551 },
-  end = { base, wall: street.wall, bands: street.bands },
+  end = { base, margin: 0.32, wall: street.wall, bands: street.bands },
   ribbed = { thing: 'slatPanel', y: 0.14, high: 2.91, broad: 0.18, gap: 0.008, deep: 0.012, metal: street.wall.colour, board: 0x949494 };
 
 /** One crossing, two braced steel leaves. The stock trolleys stand clear of the opening arc. */
