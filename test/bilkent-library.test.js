@@ -190,7 +190,12 @@ test('the drum keeps all four ribbons while the stair curves stay blind', () => 
   assert.equal(arc.length, 48);
   for (const front of arc) {
     assert.deepEqual([...new Set(front.holes.map(h => h.storey))].sort(), [1, 2, 3, 4]);
-    assert.ok(front.holes.every(h => h.u0 > front.words.fins.width && h.v0 >= front.levels[h.storey] + front.words.bands.high - 1e-5));
+    const {
+      at: [centre],
+      width,
+    } = front.words.fins;
+    assert.ok(centre - width / 2 >= 0.02);
+    assert.ok(front.holes.every(h => h.u0 > centre + width / 2 && h.v0 >= front.levels[h.storey] + front.words.bands.high - 1e-5));
   }
   const stairs = building.fronts.filter(f => f.length < 0.7 && Math.abs(f.from[1]) >= 28);
   assert.equal(stairs.length, 32);

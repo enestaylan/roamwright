@@ -23,8 +23,8 @@ const curve = Array.from({ length: 49 }, (_, i) => roundPoint(DRUM, 32.6, i / 48
 const drumWall = {
   margin: 0.025,
   windows: { band: true, every: 1.5, sill: 0.96, head: 2.65, sunk: 0.31, panes: [2, 1], frame: 0xecebe6, bar: 0.046 },
-  // One radial fin at the start of each chord, leaving the other end to its neighbour.
-  fins: { at: [0], width: 0.055, out: 0.23, surface: 'metal', colour: 0xd7d6d1 },
+  // Leave 20 mm between the fin and the chord end, clear of the exposed end of each ledge.
+  fins: { at: [0.04], width: 0.04, out: 0.23, surface: 'metal', colour: 0xd7d6d1 },
   bands: { low: -0.78, high: 0.89, out: 0.55, fall: 0.16, under: 1, surface: 'render', colour },
 };
 // The glass bows out from the tower wall to meet the straight frame of the double door.
