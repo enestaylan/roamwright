@@ -3758,6 +3758,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `loggiaHoles` of `geometry/premises/front-loggias.js`: [its smallest example](geometry-premises.md#loggias-cut-into-the-wall-of-a-house-of-flats-or-its-open-staircase-one-over-another).
 
+## Lowered kerbs where walks cross a street or end at a car park
+
+`pathAprons` of `geometry/ground/path-aprons.js`: [its smallest example](geometry-ground.md#lowered-kerbs-where-walks-cross-a-street-or-end-at-a-car-park).
+
 ## Many dead or sleeping beasts over hilly ground
 
 `layBodies` of `rendering/props/fallen-bodies.js`: [its smallest example](rendering-props.md#many-dead-or-sleeping-beasts-over-hilly-ground).
