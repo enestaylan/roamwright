@@ -159,9 +159,9 @@ export function readHallLantern(told, room, over = []) {
 export const roundHallLantern = (pieces, lantern) => (lantern ? pieces.flatMap(piece => cutBy(piece, lantern.hole).outside) : pieces);
 
 // A three-cornered face cut into small ones, so that light can run over it; its boards along its first side.
-function facet(faces, [a, b, c], lining) {
-  const long = Math.max(...[[a, b], [b, c], [c, a]].map(([p, q]) => Math.hypot(...p.map((value, i) => value - q[i])))), // prettier-ignore
-    [first, second] = [b.map((v, i) => v - a[i]), c.map((v, i) => v - a[i])],
+function facet(faces, [startPoint, endPoint, apex], lining) {
+  const long = Math.max(...[[startPoint, endPoint], [endPoint, apex], [apex, startPoint]].map(([p, q]) => Math.hypot(...p.map((value, i) => value - q[i])))), // prettier-ignore
+    [first, second] = [endPoint.map((v, i) => v - startPoint[i]), apex.map((v, i) => v - startPoint[i])],
     normal = [first[1] * second[2] - first[2] * second[1], first[2] * second[0] - first[0] * second[2], first[0] * second[1] - first[1] * second[0]],
     size = Math.hypot(...normal) || 1,
     unit = normal.map(value => value / size),
@@ -169,10 +169,10 @@ function facet(faces, [a, b, c], lining) {
     lean = second.reduce((sum, value, i) => sum + (value * first[i]) / broad, 0),
     tall = Math.sqrt(Math.max(0, Math.hypot(...second) ** 2 - lean * lean)),
     cuts = Math.max(1, Math.ceil(long / FACET), lining.course ? Math.round(tall / lining.course) : 0),
-    put = (corner, i, j) => faces.corner(corner, a.map((v, k) => v + (first[k] * i + second[k] * j) / cuts), unit, [(broad * i + lean * j) / cuts, (tall * j) / cuts], [0, 1]); // prettier-ignore
+    put = (corner, i, j) => faces.corner(corner, startPoint.map((v, k) => v + (first[k] * i + second[k] * j) / cuts), unit, [(broad * i + lean * j) / cuts, (tall * j) / cuts], [0, 1]); // prettier-ignore
   for (let j = 0; j < cuts; j++) {
     // One shared edge at each change of finish. The broad band runs along the foot of upright triangles only.
-    if (!j && a[1] < c[1] && lining.border != null) faces.use(SURFACE[lining.surface], C(lining.border), lining.wear, 7);
+    if (!j && startPoint[1] < apex[1] && lining.border != null) faces.use(SURFACE[lining.surface], C(lining.border), lining.wear, 7);
     else if (!j || lining.course || (j === 1 && lining.border != null)) use(faces, lining, lining.course ? 7 + j : 7);
     for (let i = 0; i + j < cuts; i++) {
       const start = faces.claim(),
@@ -183,7 +183,7 @@ function facet(faces, [a, b, c], lining) {
   if (lining.rosette != null && tall > 0) {
     // The incircle keeps the relief clear of all three beams, even on the narrow inverted panels.
     const radius = (broad * tall) / (broad + Math.hypot(lean, tall) + Math.hypot(broad - lean, tall)),
-      centre = a.map((v, i) => v + first[i] / 2 + ((second[i] - (first[i] * lean) / broad) * radius) / tall),
+      centre = startPoint.map((v, i) => v + first[i] / 2 + ((second[i] - (first[i] * lean) / broad) * radius) / tall),
       along = first.map(v => v / broad),
       up = second.map((v, i) => (v - along[i] * lean) / tall);
     rosette(faces, centre, along, up, unit, radius * 0.32, lining.rosette);

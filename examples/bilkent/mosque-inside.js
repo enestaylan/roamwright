@@ -9,14 +9,18 @@ import { mirrorPlaces } from 'roamwright/math/plane/turned.js';
 /** The entry and prayer rooms stand three risers above the court. The dome and its fittings stay at their roof height. */
 export const RISE = 0.36;
 
+/** Wood, gilt and enamel finishes shared by the hall and the adjoining rooms. */
 const OAK = 0x9c6b3c,
   CARVED = 0x8a5a30,
   LIGHT_OAK = 0xb58a58,
   CREAM = 0xe6dfcf,
   GILT = 0xb8923e,
-  STEEL = 0xa9adb0,
-  [SOUTH, NORTH, EAST, WEST] = [0, Math.PI, Math.PI / 2, -Math.PI / 2]; // the way a thing looks
+  STEEL = 0xa9adb0;
 
+/** Headings in the prayer hall frame, south along the prayer axis. */
+const [SOUTH, NORTH, EAST, WEST] = [0, Math.PI, Math.PI / 2, -Math.PI / 2]; // the way a thing looks
+
+/** Returns a recipe for the named thing at the positions and headings in places, with the options in told. */
 const at = (thing, places, told = {}) => ({ thing, ...told, places });
 
 export { at, CARVED, CREAM, EAST, GILT, LIGHT_OAK, NORTH, OAK, WEST };
