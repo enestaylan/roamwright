@@ -43,8 +43,9 @@ export const crownOver = ({ words, own }) => own?.at(-1)?.crown ?? words?.crown;
  * @property {number} [sunk=0.18] How deep the pane lies in the wall.
  * @property {number[]} [panes=[2, 1]] Panes across and up.
  * @property {number} [bar=0.05] The breadth of the bars. @property {number} [frame=0x4a4642] Their colour.
- * @property {{ bars: number, thick?: number, out?: number, upright?: boolean, colour?: number }} [guard] Thin bars before the pane, evenly apart from sill to head, or from side to side where
- *   `upright`: a shop's grille, a ground floor's bars. `thick` 0.022 and `out` of the pane 0.07 metres; of the frame's colour unless they say.
+ * @property {{ bars: number, thick?: number, out?: number, upright?: boolean, colour?: number, high?: number }} [guard] Thin bars before the pane, evenly apart from sill to head, or from side to
+ *   side where `upright`: a shop's grille, a ground floor's bars. `thick` 0.022 and `out` of the pane 0.07 metres; of the frame's colour unless they say. With `high` they end so many metres over
+ *   the sill under a hand rail: the railing before a window that goes down to the floor.
  * @property {object[]} [rows] More windows in the same storey, over or under these: each what it says otherwise, as `{ sill, head, width, every }`.
  * @property {boolean} [backed] Glazing over a solid inner wall. Its outer pane stays when the room opens.
  * @property {string} [room] What a window shows from afar (`ROOM`); if not said, by the use and the size of the room behind it a `'hall'` or an `'office'`; `'school'` for a faculty's, with its blinds.

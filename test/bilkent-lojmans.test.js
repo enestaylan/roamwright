@@ -9,6 +9,9 @@ import { buildSchool, schoolPlans } from '../examples/bilkent/lojmans/school.js'
 import { PARTS, quarterPlants } from '../examples/bilkent/lojmans/wood.js';
 import { homeCar, streetsOnFoot } from '../examples/bilkent/lojmans/people.js';
 import { PLAIN, plainPlans } from '../examples/bilkent/outskirts.js';
+import { closedPlans } from '../examples/bilkent/bodies.js';
+import { places } from '../examples/bilkent/place.js';
+import { createPlaceAddresses } from '../runtime/pages/place-addresses.js';
 import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
 import { BAYS, FREE_BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
@@ -106,4 +109,25 @@ test('the car parks of the quarter have their bays, each of them a quarter to a 
       full = cars.filter(car => bays.some(bay => Math.hypot(car.x - bay.x, car.z - bay.z) < 0.5)).length;
     assert.ok(full >= bays.length / 4 && full <= Math.max(1, bays.length / 2), `car park ${lot}: ${full} of ${bays.length}`);
   }
+});
+
+test('12. and 13. Lojman are the two halves of one long house: each has its door, its name on the map and its address', () => {
+  const block = closedPlans([]).filter(({ at: [x, z] }) => x > 25 && x < 100 && z > -662 && z < -626);
+  assert.equal(block.length, 1, 'one house where four stood');
+  const { doors, fronts, storeys } = readBuilding(block[0]),
+    long = Math.max(...fronts.map(({ from, to }) => Math.max(from[0], to[0])));
+  assert.ok(long > 62 && long < 65 && storeys.length === 5, `${long} m, four storeys and the foot in the ground`);
+  assert.equal(doors.filter(({ isOuter }) => isOuter).length, 2);
+  const addresses = createPlaceAddresses(places);
+  for (const [number, x] of [
+    [12, 80],
+    [13, 47],
+  ]) {
+    // prettier-ignore
+    const place = addresses.find(`location/staff-house-${number}`);
+    assert.equal(place?.name, `${number}. Lojman`);
+    assert.ok(Math.abs(place.x - x) < 8 && Math.abs(place.z + 640) < 8, `${place.name} at ${place.x}, ${place.z}`);
+  }
+  assert.ok(BAYS.filter(({ x, z }) => x > 41 && x < 80 && z > -673 && z < -655).length > 12, 'bays before its doors');
+  assert.ok(BAYS.filter(({ x, z }) => x > 4 && x < 29 && z > -652 && z < -619).length > 9, 'along the second street');
 });
