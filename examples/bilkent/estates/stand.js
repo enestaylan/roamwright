@@ -78,7 +78,7 @@ export function standEstates(
     const wind = { uTime: { value: 0 }, uWind: { value: new Vector3(1.2, 0, 0.4) }, uWindAxis: { value: new Vector2(0.95, 0.32) } },
       { shrubBatchMaterial: leafy } = createSmallPlants({ seed, ...wind });
     const planted = ([x, z, size, turn, ...colour]) => [x, land.bareAt(x, z), z, size, turn, colour];
-    createPlantBeds({ material: batch => putUnderLamps(leafy(batch), uniforms, ANY_WORLD), seed }).standRows(
+    await createPlantBeds({ material: batch => putUnderLamps(leafy(batch), uniforms, ANY_WORLD), seed }).standSoon(
       group,
       [
         { names: ['clipped', 'clipped', 'clipped'], rows: hedges.map(({ x, z, size, turn, shade }) => [x, land.bareAt(x, z), z, size, turn, GREENS[Math.floor(shade * GREENS.length)]]) }, // prettier-ignore

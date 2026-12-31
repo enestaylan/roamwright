@@ -526,19 +526,24 @@ export function createCrowdHeads({
  * Near heads that are made with the first crowd that is drawn, for a world whose materials are there only after its scripts are read.
  * @param {Parameters<typeof createCrowdHeads>[0] & { first: [look: object, seed: number] }} options What they are made with, and whose head the
  *   card is made ready with (`warm`).
- * @returns {Pick<CrowdHeads, 'consider' | 'needsBody' | 'settle' | 'shown'> & { standIn: () => Promise<void> }} For a crowd's updater, which asks for no
- *   more; and `standIn`, for the page to call as its loading begins and to wait for before it links and draws its scene behind the bar: else
+ * @returns {Pick<CrowdHeads, 'consider' | 'needsBody' | 'settle' | 'shown'> & { orderFirst: () => void, standIn: () => Promise<void> }} For a crowd's updater,
+ *   which asks for no more; `orderFirst`, which has that first head made before there are materials to draw it with; and `standIn`, for the page to call as its loading begins and to wait for before it links and draws its scene behind the bar: else
  *   the first crowd's first frames in play link and fit two large programs, most of a second on a first visit.
  */
 export function crowdHeadsAtFirst({ first, ...options }) {
+  const { order } = options,
+    [whose] = first;
   let heads = null,
-    hung = null;
+    hung = null,
+    made = null;
+  const makeFirst = () => (made ??= order(...first));
   function raise(withScene = false) {
-    heads = createCrowdHeads(options);
+    heads = createCrowdHeads({ ...options, order: (look, seed) => (look === whose ? makeFirst() : order(look, seed)) });
     hung = heads.warm(...first, { withScene });
     return heads;
   }
   return {
+    orderFirst: () => void makeFirst(),
     standIn() {
       if (!heads) raise(true);
       return hung;
