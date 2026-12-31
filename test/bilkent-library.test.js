@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { plans } from '../examples/bilkent/buildings.js';
+import { campusSigns } from '../examples/bilkent/signs.js';
+import { isPlantedHere } from '../examples/bilkent/green/planting.js';
+import { groundBearing } from '../geometry/towns/feet-on-ground.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { crossing, libraryA, libraryB } from '../examples/bilkent/data/library.js';
 import { places, views } from '../examples/bilkent/place.js';
@@ -158,4 +161,60 @@ test('the entrance gates, displays and counters leave a way to both library wing
     assert.ok(goTo(actor, goal, { seconds: 15 }), 'stopped at ' + [actor.player.x, actor.player.z] + ' going to ' + goal);
     assert.ok(Math.abs(actor.player.y - EYE) < 0.05);
   }
+});
+
+test('the clay bands have a blind wall over the south bay and the folded screens leave the panes clear', () => {
+  const { building } = visit(b, b.around);
+  const screens = building.fronts.filter(f => f.words.piers);
+  assert.equal(screens.length, 2);
+  for (const { words, holes } of screens) {
+    const { at, width } = words.piers;
+    for (const hole of holes) {
+      assert.ok(at.every(u => hole.u1 <= u - width / 2 || hole.u0 >= u + width / 2));
+      if (hole.kind === 'window' && hole.u1 - hole.u0 < 1) assert.equal(hole.panes[0], 2);
+    }
+  }
+  const south = screens.find(f => f.words.reliefs);
+  const [relief] = south.words.reliefs;
+  assert.ok(south.holes.some(h => h.kind === 'door' && h.u0 < 8 && h.u1 > 8));
+  for (const { line, width = 0.12 } of relief.runs) {
+    const left = relief.left + Math.min(...line.map(p => p[0])) - width / 2,
+      right = relief.left + Math.max(...line.map(p => p[0])) + width / 2;
+    assert.ok(south.holes.every(h => h.v1 < relief.bottom || h.u0 > right || h.u1 < left));
+  }
+});
+
+test('the drum keeps all four ribbons while the stair curves stay blind', () => {
+  const { building } = visit(a, a.around);
+  const arc = building.fronts.filter(f => f.words.fins);
+  assert.equal(arc.length, 48);
+  for (const front of arc) {
+    assert.deepEqual([...new Set(front.holes.map(h => h.storey))].sort(), [1, 2, 3, 4]);
+    const {
+      at: [centre],
+      width,
+    } = front.words.fins;
+    assert.ok(centre - width / 2 >= 0.02);
+    assert.ok(front.holes.every(h => h.u0 > centre + width / 2 && h.v0 >= front.levels[h.storey] + front.words.bands.high - 1e-5));
+  }
+  const stairs = building.fronts.filter(f => f.length < 0.7 && Math.abs(f.from[1]) >= 28);
+  assert.equal(stairs.length, 32);
+  assert.ok(stairs.every(f => !f.holes.length));
+});
+
+test('the library name is read in both languages from the walk and the whole stone stands in soil', () => {
+  const { surfaceAt, heightAt } = layCountry(campusGround(plans));
+  const signs = campusSigns({
+    isFree: (x, z) => !isPlantedHere(x, z) && surfaceAt(x, z) === 'soil',
+    isOnRoad: () => false,
+    isWay: () => true,
+    crossings: [],
+  });
+  const stones = signs.filter(s => s.kind === 'nameStone');
+  assert.equal(stones.length, 1);
+  const { text, under, x, z, ax, az, wide, deep } = groundBearing({ heightAt })(stones[0]);
+  assert.deepEqual([text, under], ['KÜTÜPHANE', 'LIBRARY']);
+  assert.ok(isPlantedHere(x, z));
+  for (const u of [-wide / 2, wide / 2])
+    for (const v of [-deep, 0]) assert.equal(surfaceAt(x + ax * u - az * v, z + az * u + ax * v), 'soil');
 });

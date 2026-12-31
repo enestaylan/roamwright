@@ -59,3 +59,37 @@ test('without those words a colonnade is as it was, and its beam has no seam at 
   );
   assert.equal(layColonnade(ROW).columns.length, 10);
 });
+
+test('one engaged shaft stands entirely in front of a return wall, without a beam or a second post', () => {
+  const row = {
+    line: [
+      [2, 4],
+      [2, 2],
+    ],
+    high: 7,
+    column: { kind: 'fluted', engaged: true, flutes: 40, broad: 2 },
+    beam: null,
+  };
+  const { solids, columns } = layColonnade(row);
+  assert.equal(columns.length, 1);
+  assert.equal(solids.length, 1);
+  const points = pointsOf(row);
+  assert.deepEqual(reachOf(points, 0), [2, 3]);
+  assert.deepEqual(reachOf(points, 1), [0, 7]);
+  assert.deepEqual(reachOf(points, 2), [2, 4]);
+  assert.ok(solids[0].points.every(([x]) => x >= 2 - 1e-6));
+});
+
+test('the two edges of an engaged shaft must both end on a ridge', () => {
+  assert.throws(
+    () =>
+      layColonnade({
+        line: [
+          [0, 0],
+          [1, 0],
+        ],
+        column: { kind: 'fluted', engaged: true, flutes: 9 },
+      }).build(new CityFaces()),
+    /even count/,
+  );
+});

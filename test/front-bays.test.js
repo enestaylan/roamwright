@@ -87,3 +87,36 @@ test('sheets go on in line from a wall over its piers, bands and crown', () => {
   // what is of another stuff keeps its own stains
   assert.ok(!seedsOf({ wall: sheets }).get(SURFACE.concrete).has(105));
 });
+
+test('the edges of a pier recede and a raised band turns on the wall above it', () => {
+  const points = cornersOf({
+    piers: { at: [4], width: 2, out: 0.4, slant: 0.25, to: 1 },
+    reliefs: [
+      {
+        left: 2,
+        bottom: 4,
+        runs: [
+          {
+            line: [
+              [0, 0],
+              [2, 0],
+              [2, 1],
+            ],
+            width: 0.2,
+            out: 0.1,
+          },
+        ],
+      },
+    ],
+  });
+  const at = (x, y, z) => points.some(([u, v, w]) => Math.hypot(x - u, y - v, z - w) < 1e-5);
+  assert.ok(at(3.25, 3.5, 0.4) && at(4.75, 3.5, 0.4));
+  assert.ok(at(3.9, 4.1, 0.1) && at(4.1, 3.9, 0.1));
+  assert.ok(at(3.9, 5, 0) && at(4.1, 5, 0.1));
+});
+
+test('a sill sheds water at its lip while the rear keeps its full height', () => {
+  const points = cornersOf({ bands: { low: 0.1, high: 0.5, out: 0.6, fall: 0.12, storeys: [1] } });
+  assert.ok(points.some(([, y, z]) => Math.abs(y - 3.88) < 1e-5 && z > 0.59));
+  assert.ok(points.some(([, y, z]) => y === 4 && z === 0));
+});
