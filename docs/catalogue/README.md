@@ -3017,7 +3017,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/people](rendering-people.md): 46 components, 18 other modules
 - [rendering/picture](rendering-picture.md): 14 components, 10 other modules
 - [rendering/plants](rendering-plants.md): 20 components, 5 other modules
-- [rendering/premises](rendering-premises.md): 5 components, 8 other modules
+- [rendering/premises](rendering-premises.md): 5 components, 9 other modules
 - [rendering/props](rendering-props.md): 31 components, 0 other modules
 - [rendering/rooms](rendering-rooms.md): 8 components, 2 other modules
 - [rendering/shadows](rendering-shadows.md): 12 components, 0 other modules

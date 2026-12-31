@@ -22,7 +22,7 @@
  * @module
  */
 import * as THREE from 'three';
-import { buildingSteps, readBuilding } from '../../geometry/premises/building-plan.js';
+import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { placePrism } from '../../geometry/premises/building-solids.js';
 import { houseShell } from '../../geometry/premises/house-shell.js';
 import { isInReach } from '../../math/numbers/kept-in-reach.js';
@@ -31,13 +31,13 @@ import { createPrismField } from '../../motion/solids/prism-field.js';
 import { comersOf } from '../../motion/visitor/world-comers.js';
 import { AROUND_AWAITED, drawAround, waitAround } from './drawn-around.js';
 import { drawShell } from './drawn-shell.js';
+import { readInTurns } from './read-in-turns.js';
 import { createWalkInRooms } from './walk-in-rooms.js';
 
 const ON_FLOOR = 0.5, // metres above their feet by which one tells what floor somebody is on
   AT_THE_DOOR = 12, // metres from a house at which its plan is read there and then, if it has not come
   LANDS = 15, // metres from a house within which whoever is set down finds the rooms there that they look into
-  LEAPT = 8, // metres in one frame: they were set down, and do not see a pane change
-  SLICE = 2; // milliseconds of reading in one turn of a frame
+  LEAPT = 8; // metres in one frame: they were set down, and do not see a pane change
 
 /** How far off things are done, metres. */
 export const WALK_IN = Object.freeze({
@@ -166,26 +166,8 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     });
     seats?.changed();
   }
-  // A little of each frame, for a great house is read in a tenth of a second.
-  async function readSlowly(isAwaited = false) {
-    if (isAwaited) kit.awaited.add(readSlowly);
-    try {
-      return await readOn();
-    } finally {
-      kit.awaited.delete(readSlowly);
-    }
-  }
-  async function readOn() {
-    const steps = buildingSteps(plan),
-      turnOf = kit.turns.join();
-    for (let step = steps.next(), began = performance.now(); ; step = steps.next()) {
-      if (whole || isGone) return whole;
-      if (step.done) return step.value;
-      if (performance.now() - began < SLICE) continue;
-      await turnOf();
-      began = performance.now();
-    }
-  }
+  const readSlowly = isAwaited =>
+    readInTurns(plan, kit, { isAwaited, isOver: () => isGone || !!whole }).then(building => building ?? whole);
   const isRead = !yieldFrame && !!comers; // by the keeper, who has it there before one can be at the door, and before one is set down here
   if (isRead)
     takeAway.push(

@@ -105,3 +105,4 @@ isLitBy(opening, table, { x: 0, y: 0.6, z: -0.8 }); // true: its shadow is worth
 
 - `rendering/premises/coming-in.js`: Has things come into view whole and at once with whoever rests at them: sent to the card and linked unseen, then dissolved in over half a second.
 - `rendering/premises/drawn-around.js`: What stands outside a building and belongs to it, as meshes: its porches, decks, colonnades and bridges, drawn at once with its walls, and its things (canopies, letters, lamps, tables and their chairs), which the workers make and which come whole, with whoever sits at them.
+- `rendering/premises/read-in-turns.js`: Reads the plan of a house on the page a little in each frame, among all else that the houses' kit is making: a great house takes a tenth of a second.
