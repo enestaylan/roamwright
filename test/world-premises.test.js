@@ -46,7 +46,16 @@ function worldBy(hour, day) {
     sky: {
       getHour: () => hour,
       env: {
-        ...{ day, dusk: 0, wet: 0, dust: 0, moonLit: 1, horizon: new THREE.Color(0.5, 0.6, 0.7), zenith: new THREE.Color(0.1, 0.2, 0.5) },
+        ...{
+          day,
+          dusk: 0,
+          wet: 0,
+          dust: 0,
+          moonLit: 1,
+          horizon: new THREE.Color(0.5, 0.6, 0.7),
+          zenith: new THREE.Color(0.1, 0.2, 0.5),
+          window: new THREE.Color(0.35, 0.45, 0.6),
+        },
         ...{ sunCol: new THREE.Color(1, 1, 1), sunDir: new THREE.Vector3(0, 1, 0) },
       },
     },

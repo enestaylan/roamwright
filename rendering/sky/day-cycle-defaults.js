@@ -23,8 +23,8 @@ import { DEFAULT_SHADOW_STILLNESS } from '../shadows/shadow-alignment.js';
 export const DEFAULT_SKY_PALETTE = {
   dayZen: [0.1, 0.27, 0.68],
   dayHor: [0.56, 0.71, 0.9],
-  clearZen: [0.05, 0.085, 0.165],
-  clearHor: [0.23, 0.26, 0.31],
+  clearZen: [0.04, 0.118, 0.265],
+  clearHor: [0.215, 0.32, 0.47],
   viewZen: [0.005, 0.13, 1.19],
   viewHor: [0.33, 0.66, 1.04],
   nightZen: [0.004, 0.008, 0.022],
@@ -91,6 +91,7 @@ export const DEFAULT_DAY_CYCLE = {
     sceneNightAmbient: 0.5,
     clearBounce: 0.42,
     groundReturn: 0.34,
+    groundShade: 0.6, // how much less of a high sun the ground gives back to what is turned from it and looks on its own shadow
     groundGives: 0.5, // the share of its light a ground gives back, against the brightness of its bounce colour: some 0.18 for soil and grass, 0.43 for sand
   },
   clouds: {
@@ -184,6 +185,7 @@ export function createDayCycleState(clockCfg) {
     lightDir: new THREE.Vector3(),
     zenith: new THREE.Color(),
     horizon: new THREE.Color(),
+    window: new THREE.Color(), // the light a window lets in: the sky's with what sunlit ground and walls before it throw up
     sunCol: new THREE.Color(),
     fog: new THREE.Color(),
     day: 1,

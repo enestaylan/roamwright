@@ -149,9 +149,9 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     if (Math.hypot(x - sill[0], z - sill[1]) > CLEAR) takeWing();
   }
   function lightBy({ env, getHour }) {
-    const { day, dusk = 0, wet = 0, dust = 0, moonLit = 1, horizon, zenith, sunDir = OVERHEAD, sunCol = PLAIN } = env, // a world's own sky may tell less
+    const { day, dusk = 0, wet = 0, dust = 0, moonLit = 1, window, sunDir = OVERHEAD, sunCol = PLAIN } = env, // a world's own sky may tell less
       hour = getHour();
-    Object.assign(light, { day, dusk, wet, dust, nightSky: moonLit, horizon, zenith, sunDir, sunColor: sunCol });
+    Object.assign(light, { day, dusk, wet, dust, nightSky: moonLit, window, sunDir, sunColor: sunCol });
     mirrored.paint(env);
     kit.glass.uNight.value = lampsAt(1 - day);
     kit.glass.uDaylight.value = between(DAYLIGHT, day);
