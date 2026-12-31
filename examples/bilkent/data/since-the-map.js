@@ -41,12 +41,33 @@ export const NEW_HOUSES = [
     line: '-122.5,667.4 -117,667 -117.2,663.4 -109,663.3 -108.7,666.7 -103,666.8 -102.4,679.8 -121.7,680',
   },
   { way: 72, storeys: 1, kind: 'works', line: '-118.8,645 -105,645 -105,649.5 -118.8,649.5' },
+  // the power station by 1606. Cadde: the engine house under its dark red sheets, a block behind the tanks and two stores
+  { way: 73, storeys: 2, kind: 'works', roof: 'maroon', line: '-323.5,-365.5 -302.5,-365.5 -302.5,-351 -323.5,-351' },
+  { way: 74, storeys: 1, kind: 'works', roof: 'tan', line: '-345.5,-347 -333,-347 -333,-340 -345.5,-340' },
+  { way: 75, storeys: 1, kind: 'works', roof: 'white', line: '-349,-315 -335.5,-315 -335.5,-303 -349,-303' },
+  { way: 76, storeys: 1, kind: 'works', roof: 'white', line: '-329.5,-307 -317.6,-307 -317.6,-296 -329.5,-296' },
+  // sheds in the wood behind it and by UMRAM, the cottage and the hut by the crossing of 1598. and 1605. Cadde
+  { way: 77, storeys: 1, kind: 'works', roof: 'white', line: '-301,-430 -291,-424.7 -293.8,-416.2 -302.5,-421.5' },
+  { way: 78, storeys: 1, kind: 'works', roof: 'white', line: '-230.7,-499.5 -221.2,-496 -223.3,-490.4 -232,-493.6' },
+  { way: 79, storeys: 1, kind: 'flats', roof: 'red', line: '-107,-695 -99,-698.5 -96.4,-692 -104.5,-688.5' },
+  { way: 80, storeys: 1, kind: 'works', roof: 'tan', line: '-88,-712.5 -79,-712.5 -79,-707 -88,-707' },
   // the gardeners' hut on the hill over the great car park
   { way: 83, storeys: 1, kind: 'works', line: '215,-93 224.5,-93 224.5,-86.5 215,-86.5' },
 ];
 
-/** The hall under white cloth beside them. */
-export const WHITE_HALL = read('-191.8,673.7 -170.6,671.4 -169.3,682.9 -190.5,685');
+/** The halls under white cloth: beside the four flat roofs, and in the clearing behind UMRAM. */
+export const WHITE_HALLS = [
+  read('-191.8,673.7 -170.6,671.4 -169.3,682.9 -190.5,685'),
+  read('-207,-426.5 -195.2,-422 -205.4,-394.4 -217.2,-398.8'),
+];
+
+/** Tanks, as `buildStorageTanks` takes them: the two of the power station, and the one that lies on its slab in the gravel behind UMRAM. Their heights are judged by how far the picture leans. */
+export const TANKS = [
+  { x: -345, z: -373.2, radius: 4.3, high: 5, turn: 2.6 },
+  { x: -341.4, z: -355.3, radius: 5.5, high: 5.6, turn: 2.6 },
+  { x: -203.4, z: -457.3, radius: 1.3, long: 11, turn: -0.347, colour: 0xe9e7e1 },
+];
+const TANK_SLAB = '-213,-457 -209,-464.5 -194,-459 -197,-450.5';
 
 // Over the car park by 7. Cadde: a single row, two rows nose to nose with the lane beside them, and a single one, each by the ends of its middle line. The lot falls two metres from end to end:
 // each roof goes down in four steps.
@@ -140,7 +161,43 @@ const LOTS = [
     wheels: ['112,-503 117,-513 126,-521 131,-532', '106,-508 112,-520 121,-528 127,-538'],
   },
 ];
-const BARE_LOTS = LOTS.map(({ line, wheels, cover, ...lot }, seed) =>
+// Trodden ground that was always so: the gravel behind UMRAM with the tank on its slab, and the drive to it from the wood.
+const YARDS = [
+  {
+    line: '-240.5,-491 -236,-491.5 -230.5,-480 -233.4,-470 -232.4,-450.5 -228,-446.5 -208,-439.5 -198.5,-438 -198,-429.5 -206,-430 -208.5,-435.5 -229,-440.6 -236,-448 -238.4,-470 -239.5,-480',
+    cover: { soft: 2, dry: 0.95, damp: 0, stony: 0.4, worn: 0.8, tones: {} },
+    earth: 0xb0a189,
+    patches: [],
+    grown: [],
+    wheels: [],
+  },
+  {
+    line: '-220,-471 -212,-470 -199,-465.5 -188.5,-461 -190,-455 -196.5,-442 -212,-446 -228.5,-450.5',
+    cover: { soft: 2.4, dry: 0.95, damp: 0, stony: 0.55, worn: 0.85, tones: {} },
+    earth: 0xaea492,
+    patches: [
+      [-216, -456, 6, 0.92],
+      [-204, -447, 4, 0.94],
+    ],
+    grown: [
+      [-223, -453, 2],
+      [-206, -444, 2],
+    ],
+    wheels: ['-214,-443 -218,-450 -217,-459 -211,-466'],
+  },
+];
+/** The footpath that runs on from there down the hill, as `ways` of `createNaturalCover`. */
+export const SINCE_TRACKS = [
+  { line: read('-231,-442 -232,-428 -232,-415 -229.5,-408 -227,-398 -218,-392 -214,-386'), width: 1.8, worn: 0.86 },
+];
+
+// The yard of the power station, where lorries turn, and the way in between its tanks and the engine house: laid with asphalt.
+const PAVED = [
+  '-379,-399 -360,-395.5 -357.5,-381 -355.5,-351.5 -398,-351.5 -399,-358 -396,-376 -385,-377.5 -379.5,-385',
+  '-337.5,-386 -318,-379.5 -299,-372 -300.5,-349.5 -324,-349 -329.5,-347.5 -335.5,-347.5',
+].map(line => ({ surface: 'asphalt', colour: 0xa39f98, wear: 0.85, seed: 3, points: read(line) }));
+
+const BARE_LOTS = [...LOTS, ...YARDS].map(({ line, wheels, cover, ...lot }, seed) =>
   bareLot({ ...lot, seed, outline: read(line), wheels: wheels.map(read), cover: { ...cover, tones: { ...TONES, ...cover.tones } } }),
 );
 
@@ -161,14 +218,19 @@ const CLEARING = read(
 
 /** The lots and the gardens together: `areas` of the ground, over any lawn of the map, `cover` for `createNaturalCover`, and `rows` of plants for `plantWays`. */
 export const LAID_BARE = {
-  areas: [...BARE_LOTS, GARDENS].flatMap(({ areas }) => areas),
+  areas: [
+    ...[...BARE_LOTS, GARDENS].flatMap(({ areas }) => areas),
+    { surface: 'concrete', colour: 0xbdb6a6, wear: 0.6, points: read(TANK_SLAB) },
+    ...PAVED,
+  ],
   cover: [...BARE_LOTS, GARDENS].flatMap(({ cover }) => cover),
   rows: [...BARE_LOTS, GARDENS].flatMap(({ rows }) => rows),
 };
-/** The outlines of the lots alone. */
-export const CLEARED = BARE_LOTS.map(({ cover: [{ points }] }) => points);
+const outlines = BARE_LOTS.map(({ cover: [{ points }] }) => points);
+/** The outlines of the lots where a house was torn down. */
+export const CLEARED = outlines.slice(0, LOTS.length);
 /** Where of itself no tree grows: the lots and the gardens, their rims left to the weeds. */
-export const BARE_SINCE = [...CLEARED, CLEARING];
+export const BARE_SINCE = [...outlines, CLEARING, ...PAVED.map(({ points }) => points)];
 /** The middles of the lots, where nothing at all is planted. */
 export const BARE_WITHIN = BARE_LOTS.map(({ within }) => within);
 

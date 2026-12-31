@@ -111,7 +111,9 @@ export function bareLot({ outline, earth = 0xb3a58e, patches = [], grown = [], w
   return {
     areas: [
       { ...LOT_TURF, points: insetPolygon(points, -AROUND) ?? points },
-      ...TONGUES.map(([inset, share, reach], i) => soil(share, raggedOutline(points, { inset, reach, seed: seed * 7 + i + 1 }))),
+      ...TONGUES.filter(([inset], i) => !i || insetPolygon(points, inset)).map(([inset, share, reach], i) =>
+        soil(share, raggedOutline(points, { inset, reach, seed: seed * 7 + i + 1 })),
+      ),
       ...patches.flatMap(([x, z, radius, light], i) =>
         RINGS.map((share, k) => soil(1 + ((light - 1) * (k + 1)) / RINGS.length, spot([x, z, radius], share, seed * 11 + i * 3 + k))),
       ),

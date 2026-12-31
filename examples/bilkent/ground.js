@@ -34,7 +34,7 @@ import { centerGrounds } from './center/grounds.js';
 import { LIBRARY_PASSAGE } from './center/library-bed.js';
 import { DRY, LAND, SOUTH_FIELD, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT, WORKS_GROUND } from './data/dry-ground.js';
-import { LAID_BARE, SITE_COVER } from './data/since-the-map.js';
+import { LAID_BARE, SINCE_TRACKS, SITE_COVER } from './data/since-the-map.js';
 import {
   BEDS,
   BEND_BED,
@@ -238,6 +238,7 @@ const grassOfCampus = () =>
       ...GREEN_WAYS,
       ...GARDEN_TRACKS,
       ...HILL_TRACKS,
+      ...SINCE_TRACKS,
     ],
   });
 
