@@ -13,8 +13,9 @@ export const slotHeight = x =>
     return x < from ? y : head + (foot - head) * Math.min(1, (x - from) / (to - from));
   }, FALLS[0][1]);
 
-/** The way itself, as a line of the map, and its heights for `gradeWays`. */
+/** The way itself, as a line of the map. */
 export const SLOT_WAY = '3.5,205.2 38.9,208 46.9,212.2 65,213 75,213.6 88,214.1 97.5,208.5 103.6,201.5 104,197.4 100.4,197.2';
+/** Its height at each of its corners between the doors at its ends, as `gradeWays` takes them, `{ x, z, y }`. */
 export const SLOT_PINS = read(SLOT_WAY)
   .slice(1, -2)
   .map(([x, z]) => ({ x, z, y: slotHeight(x) }));

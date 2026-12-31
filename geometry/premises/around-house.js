@@ -191,6 +191,8 @@ function wayToHouse(outline, [x, z], [ux, uz]) {
  * The decks of a house under which nothing can stand: no bush, no tree and nobody.
  *
  * @param {object} plan As `readBuilding` takes it, with its `decks` in `around`.
+ * @param {number[]} [plan.at=[0, 0]] Where its frame lies, `[x, z]`. @param {number} [plan.y=0] The height of its ground floor, metres.
+ * @param {number} [plan.turn=0] Radians. @param {{ decks?: object[] }} [plan.around] What stands round it.
  * @param {(x: number, z: number) => number} heightAt The land, metres.
  * @param {number} [room=3] Metres between the land and a deck's underside from which on it counts as open.
  * @returns {number[][][]} Their outlines in the world.

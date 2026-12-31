@@ -116,14 +116,16 @@ const UNDER = [
   { ...SHRUBS, points: read('318,-668 386,-668 384,-590 340,-480 320,-470'), apart: 4.4, kept: 0.3, size: [0.3, 0.8] },
 ];
 
-// Between the black rails and the houses of stone, half a storey below the street, a closed green screen has grown by itself: young trees whose crowns meet, no two as high, and shrubs
-// and ivy under them up to the rail (lojmans/56, 58, 63). Each line runs a little behind the rail.
-const SCREENS = [
-    read('144,-558.2 198,-558'),
-    read('212.6,-554.8 213.3,-549.9 213.2,-545.9 211.8,-535.2'),
-    read('207.9,-525.4 206.9,-522.9 203.1,-514'),
-  ],
-  SELF_SOWN = ['ash', 'maple', 'ash', 'locust', 'ash'],
+/**
+ * Between the black rails and the houses of stone, half a storey below the street, a closed green screen has grown by itself: young trees whose crowns meet, no two as high, and shrubs
+ * and ivy under them up to the rail (lojmans/56, 58, 63). Each line runs a little behind the rail, the houses on its right.
+ */
+export const SCREENS = [
+  read('144,-558.2 198,-558'),
+  read('211.8,-535.2 213.2,-545.9 213.3,-549.9 212.6,-554.8'),
+  read('206.5,-511.5 206.6,-521.4 207.9,-525.4'),
+];
+const SELF_SOWN = ['ash', 'maple', 'ash', 'locust', 'ash'],
   BELOW = ['ivyBank', 'thicket', 'lilac', 'underwood', 'thicket'];
 
 // `every` metres one along the screens, `back` from the rail in turn, where nothing is built or paved within `clear` metres.
@@ -164,7 +166,7 @@ export function quarterPlants(place) {
   return {
     trees: [
       ...trees,
-      ...alongScreens({ every: 1.9, back: [0.7, 2], kinds: SELF_SOWN, clear: 0.5, size: [0.3, 0.72] }, place, random),
+      ...alongScreens({ every: 1.5, back: [0.6, 1.6], kinds: SELF_SOWN, clear: 0.5, size: [0.3, 0.72] }, place, random),
       ...LOT_ISLANDS.flatMap(island => island.trees),
     ],
     low: low.map(({ kind, x, z, size }) => ({ x, z, size, kind, turn: random() * 6.28 })),

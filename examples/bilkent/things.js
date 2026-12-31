@@ -13,7 +13,7 @@ import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { groundBearing, standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
-import { GUARD_RAIL } from './data/dry-ground.js';
+import { BRINK_RAIL, GUARD_RAIL } from './data/dry-ground.js';
 import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
 import { WALK_POSTS, WALK_COVER, WALK_DRAINS, WALK_FOOT } from './data/promenade.js';
 import { LOT_PARAPET, POINTS, WATERS } from './data/map.js';
@@ -194,6 +194,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
   solids.push(...guardRail(faces, { ...GUARD_RAIL, heightAt: groundAt }).solids);
+  solids.push(...buildIronFence(faces, { ...BRINK_RAIL, heightAt: groundAt }).solids);
   for (const boom of BOOMS) solids.push(...boomSolids(stand({ ...boom, kind: 'boom', pick: pickOf() })));
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
   const dorms = buildDormThings(faces, groundAt, stand);

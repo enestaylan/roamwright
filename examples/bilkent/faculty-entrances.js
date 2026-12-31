@@ -39,9 +39,6 @@ const EAST = Math.PI / 2,
     [87.1, 41.4],
     [89.3, 41.4],
     [89.3, 49.2],
-    [85.9, 49.2],
-    [85.1, 50.2], // round the foot of the stair from V
-    [83.9, 49.2],
     [77.7, 49.2],
     [77.7, 46.1],
     [82.7, 46],
@@ -212,17 +209,6 @@ export const entrances = {
     },
     // Before MA's door the forecourt lies level with its floor, open to the avenue as broad as its steps, with room for benches along the wall in green (south-middle 49).
     { outline: FORECOURT, y: 0, ...PAVED },
-    {
-      outline: [
-        [81.38, 54.47],
-        [80.54, 55.46],
-        [78.86, 54.04],
-        [79.71, 53.05],
-      ],
-      y: 2.95,
-      ...PAVED,
-    }, // between the two flights from V // prettier-ignore
-    { outline: [[76.92, 59.74], [76.24, 60.54], [74.56, 59.12], [75.24, 58.31]], y: 5.9, ...PAVED }, // prettier-ignore
     // the land before the windows of the lowest floor, under their sills
     { outline: [[87.1, 19], [89.6, 19], [89.6, 29.9], [87.1, 29.9]], y: 0, surface: 'grass', colour: 0x7f8a55 }, // prettier-ignore
     // one comes to it without a step from where the pavement has fallen to its level: along the wall, behind the hedge
@@ -260,11 +246,6 @@ export const entrances = {
       ...{ ...EDGE, ...PAVED, asBuilt: 'south-middle/49' }, // one pale rail, on the side of the windows
       rail: { at: [0], colour: 0xc3c3c4 },
     },
-    // From V's higher ground two flights come down to it. The map draws the path without steps; the photograph has a dark rail there (south-middle 49), their number is ours.
-    ...[
-      { from: [84.2, 49.45], to: [80.51, 53.8], y0: 0, y1: 2.95 },
-      { from: [79.74, 54.71], to: [76.05, 59.06], y0: 2.95, y1: 5.9 },
-    ].map(row => ({ ...row, width: 2.2, steps: 20, ...EDGE, ...PAVED, rail: { at: [0, 1], colour: 0x2b2e30 } })),
     {
       from: [-8.15, -33],
       to: [-3.35, -33],
