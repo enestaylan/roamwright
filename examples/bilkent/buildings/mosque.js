@@ -257,7 +257,14 @@ export default {
       stairs: [
         { area: [-13.3, -27.5, -10.7, -19.7], up: '+z', turns: 1, wide: 1.25, rail: { filled: true } },
         { area: [10.7, -27.5, 13.3, -19.7], up: '+z', turns: 1, wide: 1.25, hand: -1, rail: { filled: true } },
-        { area: [6.4, -53, 13.6, -50.4], up: '+x', turns: 1, wide: 1.25, rail: { filled: true } },
+        // Start on the court side of each bay and come back along the north wall.
+        ...[-1, 1].map(hand => ({
+          area: [hand * 6.4, -53.875, hand * 13.6, -50.4],
+          up: hand < 0 ? '-x' : '+x',
+          turns: 1,
+          hand,
+          rail: { filled: true },
+        })),
       ],
     },
     {
@@ -511,6 +518,6 @@ export const guessed = [
   'the tree species, planter depths and spacing of the pebble courses and drains',
   'the rise of the three entrance steps, rails, and the steps to the side garden and inside the stair towers',
   'the curve of the passage, the screen thickness and the lights away from the court',
-  'where the slots are, the rooms of the north block, the rooms beside the portal',
+  'where the slots are, the rooms of the north block, the width and turn of its paired stairs, the rooms beside the portal',
   'how the north rooms are furnished, and where each thing stands in every room but the hall',
 ];
