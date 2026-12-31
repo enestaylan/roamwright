@@ -54,10 +54,10 @@ const COACHES = {
   things: [
     // four desks in two pairs, lockers and a cupboard, a place to sit down over a plan of play
     {
-      thing: 'desk',
+      thing: 'officeDesk',
       wide: 1.4,
       deep: 0.7,
-      wood: 0xb08a5c,
+      color: 0xb08a5c,
       places: [
         [34.2, 3.2, 0],
         [34.2, 3.92, Math.PI],
