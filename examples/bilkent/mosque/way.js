@@ -95,7 +95,7 @@ export const overWays = asphalt => [
   { ...asphalt, colour: 0x9c9990, wear: 0.5, points: yard },
   ...rows.flatMap(({ marks }) => marks),
   ...spines.map(line => ({ ...BED, line, width: SPINE })),
-  ...heads.map(head => ({ ...BED, ...head })),
+  ...heads.map(head => ({ ...BED, ...LAWN, colour: 0x74804a, ...head })),
 ];
 
 // Where the drives run out upon the forecourt, and on into it.
@@ -181,6 +181,12 @@ export function wayTrees(isOpen) {
     row = placesAlong(besideLine(roads[0].line, DRIVE_ROW.off), () => DRIVE_ROW.apart, DRIVE_ROW.from)
       .slice(0, Math.ceil((DRIVE_ROW.to - DRIVE_ROW.from) / DRIVE_ROW.apart))
       .map(({ x, z }, i) => ({ x, z, kind: DRIVE_ROW.kind, size: DRIVE_ROW.size * (0.92 + ((i * 0.29) % 0.18)) })),
+    // low bushes along the spines of the car park, with a gap here and there (road/91)
+    hedges = spines.flatMap((line, k) =>
+      placesAlong(line, () => 1.9, 2)
+        .filter((_, i) => (i * 7 + k * 3) % 10 < 7)
+        .map(({ x, z }, i) => ({ kind: 'juniper', x, z, size: 0.2 + (((i + k) * 0.37) % 0.12) })),
+    ),
     woods = standWoods(
       WOODS.map(({ line, ...stand }) => ({ ...stand, points: read(line) })),
       {
@@ -188,5 +194,5 @@ export function wayTrees(isOpen) {
         seed: 9,
       },
     );
-  return [...singles, ...row, ...woods];
+  return [...singles, ...row, ...hedges, ...woods];
 }

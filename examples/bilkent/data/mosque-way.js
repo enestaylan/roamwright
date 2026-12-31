@@ -122,11 +122,10 @@ export const WOODS = [
   { name: 'behind the bus stop', kinds: { blackPine: 3, maple: 2, plum: 1 }, apart: 4.6, size: [0.4, 0.7], clear: 2, line: '941,-1766 950,-1764 956,-1757 951,-1747 945,-1752' },
 ]; // prettier-ignore
 
-/** Single trees and shrubs, `[kind, size, 'x,z ...']`: in the heads and along the spines of the car park, on the islands of the road, round the founder's garden. */
+/** Single trees and shrubs, `[kind, size, 'x,z ...']`: in the heads of the car park, on the islands of the road, round the founder's garden. */
 export const SINGLES = [
   ['blackPine', 0.4, '1184,-1897 1190,-1899.6 1158,-1883.6 1206.4,-1945.6 1160,-1927'],
   ['ash', 0.42, '1180.6,-1894.6 1143,-1913 1164,-1885.6 1196.6,-1912.6 1175.6,-1939 1203.2,-1928.4 1127,-1874.6 1137.6,-1874.6 1191.4,-1951.6 1130,-1896.6'],
-  ['juniper', 0.36, '1137,-1894.8 1142.6,-1892.4 1149,-1889.4 1152,-1909.6 1158,-1906.8 1164,-1904 1170,-1901.4 1169,-1922.8 1175,-1920 1181.4,-1917.2 1187.6,-1914.4 1185,-1935.6 1191,-1932.8 1197,-1930'],
   ['maple', 0.5, '662,-1747 665.6,-1744.6 663,-1743.2'],
   ['juniper', 0.42, '641.6,-1743.2 644.4,-1743.3 647.2,-1743.4'],
   ['ash', 0.46, '621.6,-1732.4 668.6,-1715.6'],

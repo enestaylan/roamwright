@@ -358,9 +358,18 @@ export default {
   roof: { kind: 'flat', surface: 'gravel', colour: 0x8d7f6c, wear: 0.4 },
 };
 
+// The pale sheeting of the middle roof on both sides of the court, between the brown gravel of its edges, and the long glazed ridge north of it (road/90).
+const sheet = (z0, z1, x = COURT.x) => [[-x, z0], [-x, z1], [x, z1], [x, z0]], // prettier-ignore
+  SHEETING = { under: 7.96, thick: 0.12, surface: 'felt', colour: 0xb6b9ab, wear: 0.35 },
+  ROOFING = [
+    { ...SHEETING, outline: sheet(-66.4, COURT.north - 0.6) },
+    { ...SHEETING, outline: sheet(COURT.south + 0.6, -14.2) },
+    { ...SHEETING, outline: sheet(-64, -53, 1.1), under: 8.08, thick: 0.42, surface: 'metal', colour: 0x56626c },
+  ];
+
 /** What stands round it and in its open courts. */
 export const around = {
-  porches: gardens.porches,
+  porches: [...gardens.porches, ...ROOFING],
   // groundAround puts each way before the preceding one. Lay the path before its cross bands.
   ways: gardens.ways.toReversed(),
   towers: [
