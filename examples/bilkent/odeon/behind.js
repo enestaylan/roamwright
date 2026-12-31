@@ -54,6 +54,17 @@ export function overhang(mirror) {
   return mirror > 0 ? edge : edge.reverse();
 }
 
+/** Where the bushes stand that lean over that wall: along it from behind, on the earth. @param {number} mirror @returns {number[][]} Points of the campus, as `overhang`'s. */
+export function brink(mirror) {
+  const [{ heightAt }] = heaps(mirror),
+    out = BEHIND.wall + 0.45;
+  return overhang(mirror).map(([x, , z]) => {
+    const [px, pz] = [x - AT.x, z - AT.z],
+      far = 1 + out / Math.hypot(px, pz);
+    return [px * far + AT.x, heightAt(px * far, pz * far) + AT.y, pz * far + AT.z];
+  });
+}
+
 /**
  * @param {ReturnType<import('./mason.js').createMason>} mason What it is built into.
  * @param {number} mirror

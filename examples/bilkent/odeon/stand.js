@@ -22,7 +22,7 @@ import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
 import { SWALLOWS, flags } from './dressing.js';
 import { banks } from './ends.js';
-import { overhang } from './behind.js';
+import { brink, overhang } from './behind.js';
 import { AT, CHAIR, FOYER, HOUSE, LEVELS, UNDER_CLOTH, VEINED } from './figures.js';
 import { COURT_PAVING, planted } from './forecourt.js';
 
@@ -43,15 +43,15 @@ const ON_BANKS = [
   { names: ['thicket', 'bush'], every: 1.6, size: [0.8, 1.35], from: 0.25, leaf: [0x47543f, 0x52613f, 0x5d6a45] },
   { names: ['bush'], every: 3.4, size: [1.3, 2], from: 1, share: 0.5, clump: 5, leaf: [0x4b5a40, 0x55633c] },
 ];
+// Over the stairs behind the rows, on both sides, bushes lean over the wall of the bank and ivy hangs down it (22).
+const alongBrink = (edgeOf, { seed, ...how }) => [1, -1].flatMap(mirror => hangingRows(edgeOf(mirror), { ...how, seed: seed + mirror }));
 function plantJunipers(group, { wind, time }) {
   const { shrubBatchMaterial: material, castMaterial: casts } = createSmallPlants({ seed: 21, uTime: time, ...wind });
   createPlantBeds({ material, casts, seed: 21 }).standRows(group, [
     ...planted().flatMap(({ points, y }, i) => plantBed(points, { layers: JUNIPER, heightAt: () => y, seed: 21 + i })),
     ...banks().flatMap(({ points, heightAt }, i) => plantBed(points, { layers: ON_BANKS, heightAt, seed: 61 + i })),
-    {
-      names: ['hangingIvy', 'hangingIvy'],
-      rows: [1, -1].flatMap(mirror => hangingRows(overhang(mirror), { every: 0.62, share: 0.7, size: [0.25, 0.75], seed: 3 + mirror })),
-    },
+    { names: ['hangingIvy', 'hangingIvy'], rows: alongBrink(overhang, { every: 0.5, share: 0.85, size: [0.3, 0.8], seed: 3 }) },
+    { names: ['bramble', 'thicket'], rows: alongBrink(brink, { every: 0.9, share: 0.9, size: [0.95, 1.5], seed: 9 }) },
   ]);
 }
 

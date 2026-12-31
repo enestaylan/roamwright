@@ -116,7 +116,7 @@ function buildSunkSteps({ box, faces, use, flight }, mirror) {
     to: 0,
     under: BASE,
   });
-  box(head, HOUSE.screen.x, z1 * mirror, (z1 + 0.2) * mirror, BASE, 0.12);
+  box(head, HOUSE.screen.x, z1 * mirror, (z1 + 0.19) * mirror, BASE, 0.12);
   box(head, HOUSE.tower.x0, (aside - 0.2) * mirror, aside * mirror, BASE, 0.12);
   use();
   faces.use(SURFACE.metal, C(METAL.rails), 0.3, 7);

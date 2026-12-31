@@ -58,9 +58,11 @@ function buildUndercroft({ box, column, faces }, mirror) {
 function buildNarrowStair({ box, block, faces, use, flight }, mirror) {
   const tread = (FOOT - HEAD) / STEPS,
     wide = FAR - NEAR,
-    { side, screen } = HOUSE,
+    { side, screen, loggia } = HOUSE,
     { rail } = flight({ foot: [FOOT, ((NEAR + FAR) / 2) * mirror], way: [-1, 0], steps: STEPS, tread, wide, from: LEVELS.plaza, to: LEVELS.loggia, under: BASE }); // prettier-ignore
-  box(1.3, HEAD + tread, 41.9 * mirror, NEAR * mirror, BASE, LEVELS.loggia, WORN);
+  // (from the wall beside the rows on, the floor behind that wall is there already)
+  box(1.3, side.x + 0.3, 41.9 * mirror, NEAR * mirror, BASE, LEVELS.loggia, WORN);
+  box(side.x + 0.3, HEAD + tread, (loggia.z1 + 0.75) * mirror, NEAR * mirror, BASE, LEVELS.loggia, WORN);
   box(1, 1.3, 41.9 * mirror, 45.6 * mirror, BASE, LEVELS.loggia + 1.1);
   // the pier at the rows' end stands over the way in; from there the wall goes on beside the stair, falling as the rows do
   for (const [z0, z1, y0] of [

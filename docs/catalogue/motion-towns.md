@@ -614,7 +614,7 @@ round.gone > 3; // true: where their line is free again, metres along it
 round.points.length > 1; // true: the corners they walk by
 ```
 
-**Gives back:** The places `[x, z]` to walk by, the last one on their line again, `gone` metres along it; null where there is no way round nearby.
+**Gives back:** The places `[x, z]` to walk by, the last one on their line again, `gone` metres along it; null where there is no way round nearby, or where nothing stands between them and a line that is free.
 
 ## Somebody who comes home by car, parks and goes in at their door
 
