@@ -106,7 +106,7 @@ const sencam = south(
     ...tables({ places: [[8.7, 4.2], [11.4, 2.2], [11.4, 5.4], [11.4, 8.8], [8, 9.2]], ...{ wide: 0.95, deep: 1.5, chairs: 4 }, table: board(THICK), chair: buttonedChair(MOSS), short: [3], bears: LAID }), // prettier-ignore
     ...tables({ places: [[4, 9.6]], ...{ wide: 1.3, deep: 0.8, chairs: 2 }, table: board(THICK), chair: plain(0x5a3b24), bears: LAID }),
     // small shades of glass side by side on a black beam
-    ...[[8.6, 3.2], [8.6, 5.4], [11.4, 4.4], [11.4, 7.4], [8.2, 8.4]].flatMap(([u, v]) => lampRow({ from: [u - 0.6, v], to: [u + 0.6, v], every: 0.24, y: UP - 0.02, lamp: { thing: 'shadeLamp', shape: 'drum', wide: 0.16, high: 0.15, drop: 0.85, bulb: 0.05, color: 0xe9d9b0, lining: 0xffe9bd } })), // prettier-ignore
+    ...[[8.6, 3.2], [8.6, 5.4], [11.4, 4.4], [11.4, 7.4], [8.2, 8.4]].flatMap(([u, v]) => lampRow({ from: [u - 0.6, v], to: [u + 0.6, v], every: 0.24, y: UP - 0.02, lamp: { thing: 'shadeLamp', shape: 'drum', wide: 0.16, high: 0.15, drop: 0.85, bulb: 0.05, light: 0.15, color: 0xe9d9b0, lining: 0xffe9bd } })), // prettier-ignore
     { thing: 'framedPicture', wide: 2.4, high: 1.4, shows: ['figure'], y: 1.4, places: [[12.9, 5.4, LEFT]] },
   ],
   { staff: [2.5, 6.5, GRILL_TURN], seats: ['sofa', 'chair'] },

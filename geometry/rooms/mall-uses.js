@@ -194,7 +194,7 @@ export const MALL_USES = {
     ...['left', 'right', 'back', 'front'].map(side => pictures(side, 1.7, 3.4)),
     ...['left', 'right'].map(side => ({ thing: 'plantedWall', against: side, along: 0.5, every: 5.2 })),
   ],
-  // sold over a counter that closes the front but for a gap at its end, eaten elsewhere; the menu hangs over it, the kitchen lies behind
+  // sold over a counter that closes the front but for a gap at its end, eaten elsewhere; the menu hangs over it, the kitchen lies behind. Its shop has to be open all along its front: in an arcade a `door` nearly as wide as itself
   foodCounter: [
     { thing: 'plainCounter', against: 'front', closes: true, along: 0.02, off: 0.12, told: { wide: 0.95 }, bears: [['till', 0, -0.1]] },
     { thing: 'warmCounter', against: 'front', closes: true, next: 0, told: { wide: 1.7 } },

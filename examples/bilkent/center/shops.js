@@ -34,7 +34,7 @@ export const FASHION_CLOTHES = garments(0x26344d, 0x8b8f96, 0xd8d4c8, 0x7d2f34, 
 export const STREET_SOUTH = [
   [
     { sign: 'WATSONS', use: CHEMIST, browColor: 0x1f8f94, floor: tile(0xe4e6e2), wall: paint(0xe8efe8), wide: 7 },
-    { sign: 'SİMİT CENTER', use: 'foodCounter', browColor: 0x7a4a1c, floor: tile(0xd8c8a8) },
+    { sign: 'SİMİT CENTER', use: 'foodCounter', door: 5.2, browColor: 0x7a4a1c, floor: tile(0xd8c8a8) },
   ],
   [
     clothes('İPEKYOL', [0xb05a6a, 0xe8d8d0, 0x5a3a4a, 0xd8a8a0], { floor: wood(0xb8a48a) }),
