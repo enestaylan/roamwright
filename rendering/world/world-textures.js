@@ -3,7 +3,8 @@
  * barks. Each is empty until its pixels come, and the first frame waits for those asked for by then.
  *
  * ```js
- * const textures = createWorldTextures({ workers: pool, definitions: { stone: { size: 256 } }, fillPixels }),
+ * const paints = { stone: () => new Uint8Array(256 * 256 * 4).fill(180) }, // the world's own fills by name
+ *   textures = createWorldTextures({ workers: pool, definitions: { stone: { size: 256 } }, fillPixels: name => paints[name]() }),
  *   stone = textures.filledTexture('stone'); // as the materials are made
  * textures.fillTextures(); // the workers begin
  * await textures.texturesFilled(); // before the first frame

@@ -204,10 +204,10 @@ page.update(1 / 60, sky.env.day); // each frame, and how light the day is
 `createWorldTextures` of `rendering/world/world-textures.js` ([A world](world.md)). All the textures a page paints as it starts, made by its workers in one go: the world's own fills, the skins' grain and lines, and the plants' leaves and barks. Each is empty until its pixels come, and the first frame waits for those asked for by then.
 
 ```js
-import { fillPixels } from 'roamwright/math/textures/surface-textures.js';
 import { createWorldTextures } from 'roamwright/rendering/world/world-textures.js';
 
-const textures = createWorldTextures({ workers: pool, definitions: { stone: { size: 256 } }, fillPixels }),
+const paints = { stone: () => new Uint8Array(256 * 256 * 4).fill(180) }, // the world's own fills by name
+  textures = createWorldTextures({ workers: pool, definitions: { stone: { size: 256 } }, fillPixels: name => paints[name]() }),
   stone = textures.filledTexture('stone'); // as the materials are made
 textures.fillTextures(); // the workers begin
 await textures.texturesFilled(); // before the first frame

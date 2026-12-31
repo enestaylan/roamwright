@@ -61,9 +61,10 @@ createFarMaterial().isMeshLambertMaterial; // true
 
 ```js
 import { crowdQuality } from 'roamwright/rendering/people/crowd-quality.js';
-import { createCrowdUpdater } from 'roamwright/rendering/people/crowd-update.js';
 
-createCrowdUpdater({ ...crowdQuality({ crowd: 0.8, crowdMaxLod: 3 }), camera, getTime, getLightDir, getSpace, crowds, batches });
+const settings = { crowd: 0.8, crowdMaxLod: 3 },
+  asks = crowdQuality(settings); // spread into the options of `createCrowdUpdater`
+settings.crowd = 0.4; // the next frame shows fewer people
 ```
 
 **Gives back:** Options of `createCrowdUpdater`.
