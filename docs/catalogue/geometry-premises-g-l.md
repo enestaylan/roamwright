@@ -250,6 +250,21 @@ told.doors.length; // 1
 
 **Gives back:** Plain data, as a worker sends it. `told` is of the building what is asked of it from outside: like it, but `doors` only those out of doors, `rooms` only its courts (null for the others, by their numbers), and `fronts` only with their windows. `walls`, `painted` and those of the `lids` are for `cityMesh`, `panes` as `buildOutside` has them, `solids` for `createPrismField`, all in the world.
 
+## Raised rows set into a room, with floor up to its walls and a free way from each door
+
+`placeHall` of `geometry/premises/hall-in-room.js` ([Parts](part.md)). Where a hall of rising rows stands in a room of a plan: how many rows, how its floor goes on to the room's walls and round its doors, and what of it one stands on. Worker-safe.
+
+```js
+import { placeHall, wordsOfHall } from 'roamwright/geometry/premises/hall-in-room.js';
+
+const frame = { x: 6, y: 0, z: 8, yaw: 0, wide: 12, deep: 16 },
+  within = [[[0, 0], [0, 16], [12, 16], [12, 0]]],
+  { at, begins, box } = placeHall({ rows: 9 }, frame, within),
+  words = wordsOfHall({ rows: 9 }, box, begins);
+```
+
+**Gives back:** Its place, the first row's front in its own frame, and `[x0, x1, z0, z1]` of the room there.
+
 ## The doors of a building with rooms, hung in its walls and ready to move
 
 `hangDoor` of `geometry/premises/hung-ways.js` ([Parts](part.md)). The doors of a building hung in its walls: for each its case (or its drum, or the glazed front it stands in), its leaves as parts of their own that are to move, and how each moves, as `motion/rooms/` takes it.
