@@ -26,9 +26,9 @@ export const ROUNDABOUT_BED = [
   {
     ...PALE,
     points: roundOutline(...MIDDLE, BED),
-    edge: { width: 0.18, surface: 'granite', colour: 0xcdbfb2, wear: 0.5, seed: KERB_STONES },
+    edge: { width: 0.18, surface: 'granite', colour: 0xe2d5cc, wear: 0.5, seed: KERB_STONES },
   },
-  { surface: 'soil', colour: 0xb08d63, wear: 0.75, points: roundOutline(...MIDDLE, EARTH[0]), edge: RIM, ...DOME },
+  { surface: 'soil', colour: 0xb99a7e, wear: 0.75, points: roundOutline(...MIDDLE, EARTH[0]), edge: RIM, ...DOME },
   { ...PALE, points: roundOutline(...MIDDLE, EARTH[1]), edge: RIM },
 ];
 
