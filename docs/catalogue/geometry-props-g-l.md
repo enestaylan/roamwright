@@ -143,7 +143,8 @@ import { glazedFront } from 'roamwright/geometry/props/glazed-front.js';
 import { hungLeaf } from 'roamwright/geometry/props/hung-doors.js';
 
 const into = new GeometryBuilder(),
-  { leaves } = glazedFront(into, { wide: 5, high: 3.4, across: 5, up: [2.3, 1.1], doors: [{ column: 2, leaves: 2, columns: 2 }] });
+  tints = { colours: [0x36945a, 0x415ac5], from: 1, layout: [[0, 0, 1, 0, 0]] },
+  { leaves } = glazedFront(into, { tints, wide: 5, high: 3.4, across: 5, up: [2.3, 1.1], doors: [{ column: 2, leaves: 2, columns: 2 }] });
 for (const fits of leaves) hungLeaf(into, { at: fits.at, fits, panes: [1, 1], handle: 'pull', color: 0x232528 });
 ```
 
