@@ -44,7 +44,7 @@ const KNOWN = [
   { at: [88.6, -539], from: [92, -532], kind: 'wordPanel', posts: 1, wide: 0.62, foot: 0.95, rim: RED, ink: RED, lines: [{ text: 'LOJMAN' }, { text: 'SAKİNLERİNE AİT' }, { text: 'PARK YERİDİR' }] },
   { at: [119, 102], from: [130, 111], kind: 'wayBoard', wide: 1.8, each: 0.19, foot: 0.5, rows: [{ text: 'Öğrenci Sağlık Merkezi', more: 'Acil Girişi' }, { text: ' ' }] },
   { at: [-10.7, 83.7], from: [-10, 95], kind: 'wayBoard', wide: 1.7, each: 0.19, foot: 0.55, rows: [{ text: 'Öğrenci Sağlık Merkezi', arrow: 'right' }] }, // north of the plane (south-middle/18)
-  { at: [-13.2, 81.6], from: [-24, 82], inBed: true, kind: 'nameBoard', wide: 2.3, up: 2.1, post: 0.055, thick: 0.16, size: 0.24, colour: 0xf0ead6, ink: 0xb3262a, lines: ['SAĞLIK MERKEZİ', 'HEALTH CENTER'] }, // lit from within, on two black posts (south-middle/18, 132)
+  { at: [-11.6, 84], from: [-14.5, 70], inBed: true, kind: 'nameBoard', wide: 2.3, up: 2.1, post: 0.055, thick: 0.16, size: 0.24, colour: 0xf0ead6, ink: 0xb3262a, lines: ['SAĞLIK MERKEZİ', 'HEALTH CENTER'] }, // lit from within, on two black posts (south-middle/18, 132)
   { ...LIBRARY_STONE, inBed: true, kind: 'nameStone', text: 'KÜTÜPHANE', under: 'LIBRARY', colour: 0x896b70, ink: 0xffefcd, rim: 0xe2d2bc },
   { at: [-176.5, 213], from: [-187, 208], kind: 'lotBoard', name: 'SL2', over: 'OTOPARK / LOT', words: EMERGENCY },
   { at: [96, -367], from: [85, -372], kind: 'lotBoard', name: 'U2', over: 'OTOPARK / LOT', words: EMERGENCY },
