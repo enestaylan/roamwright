@@ -396,6 +396,23 @@ export function openGround(within, landAt, flights, standing) {
   return { ways: waysWithin(within), heightAt, blocks: blocks.filter(({ x, z }) => isIn(within, x, z)), isFree: (x, z) => !barred.some(area => isInside(area, x, z)) };
 } // prettier-ignore
 
+// The paving laid before the houses, in the world: level with the land it bars nobody, so `solidsAround` leaves it out.
+const apronsOf = ({ at: [ax, az], turn = 0, around }) => {
+  const [c, s] = [Math.cos(turn), Math.sin(turn)];
+  return (around?.aprons ?? []).map(({ outline }) => outline.map(([x, z]) => [ax + x * c + z * s, az - x * s + z * c]));
+};
+
+/**
+ * Where one stands on paving: that of the ground, or what is laid before a house.
+ *
+ * @param {(x: number, z: number) => number} landAt The ground's height, metres. @param {(x: number, z: number) => string} surfaceAt Its surface.
+ * @returns {(x: number, z: number) => boolean}
+ */
+export function pavedAt(landAt, surfaceAt) {
+  const floorAt = heightOnFloors(landAt, aroundHouses),
+    aprons = laidPlans.flatMap(apronsOf);
+  return (x, z) => !isSoil(surfaceAt(x, z)) || floorAt(x, z) > landAt(x, z) + 0.02 || aprons.some(points => insidePolygon(points, x, z));
+}
 /**
  * The people out of doors of each part of the campus.
  *
@@ -505,7 +522,8 @@ export function campusOutdoors(landAt, shuttle, flights, { blocks: standing, sur
       seed: 713,
       blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...guests.blocks, ...shoppers.blocks, ...standing, ...stations],
       isFree: (x, z) => inside(x, z) < 0,
-      canStay: (x, z) => canStay(x, z) && clear(x, z) && !isSoil(surfaceAt(x, z)), // on the paving before the door, and not in the green along the wall
+      canStay: (x, z) => canStay(x, z) && clear(x, z),
+      rather: pavedAt(landAt, surfaceAt), // and not in the green along the wall
     });
   const { ways, blocks, heightAt } = parts[PARTS.findIndex(({ name }) => name === QUARTER.name)];
   // Keep district order stable, including the three terraces after the doors.

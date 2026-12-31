@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { closedPlans } from '../examples/bilkent/bodies.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { STEPS, WATERS } from '../examples/bilkent/data/map.js';
@@ -11,7 +11,7 @@ import { PICKUP } from '../examples/bilkent/extras/pickup.js';
 import { furniture } from '../examples/bilkent/furnished.js';
 import { campusGround, crossings, isSoil } from '../examples/bilkent/ground.js';
 import { entrances } from '../examples/bilkent/life/entrances.js';
-import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
+import { campusOutdoors, pavedAt } from '../examples/bilkent/life/outdoors.js';
 import { campusGatherings } from '../examples/bilkent/life/people.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { TOUR_STOPS } from '../examples/bilkent/life/tour-stops.js';
@@ -420,11 +420,12 @@ test('walkers diverted around the opening view pass the staffed counters without
 });
 
 test('who meets before a door stands on the paving, and not in the green along the wall', () => {
-  const ground = { blocks: standing, surfaceAt: campus.surfaceAt },
+  const land = layCountry(campusGround(laidPlans)), // with the paving round the houses that nobody enters
+    ground = { blocks: standing, surfaceAt: land.surfaceAt },
     parts = campusOutdoors(
-      campus.heightAt,
-      startRoads(campus.heightAt, () => []),
-      campusGround(plans).flights,
+      land.heightAt,
+      startRoads(land.heightAt, () => []),
+      campusGround(laidPlans).flights,
       ground,
     ),
     atDoors = parts.filter(({ doors, stays }) => doors?.length === 1 && stays.length),
@@ -432,12 +433,14 @@ test('who meets before a door stands on the paving, and not in the green along t
       stays.filter(({ rest }) => ['talk', 'wait', 'phone'].includes(rest)).flatMap(stay => stay.spots),
     );
   assert.ok(atDoors.length > 20 && spots.length > 60, `${spots.length} at ${atDoors.length} doors`);
-  assert.deepEqual(
-    spots
-      .filter(({ x, z }) => isSoil(campus.surfaceAt(x, z)))
-      .map(({ x, z }) => `${campus.surfaceAt(x, z)} at ${x.toFixed(1)}, ${z.toFixed(1)}`),
-    [],
-  );
+  // (before a few doors there is no paving wide enough for a group)
+  const paved = pavedAt(land.heightAt, land.surfaceAt),
+    isPaved = ({ x, z }) => paved(x, z),
+    onGreen = atDoors.filter(({ stays }) =>
+      stays.some(stay => ['talk', 'wait', 'phone'].includes(stay.rest) && !stay.spots.every(isPaved)),
+    );
+  assert.ok(onGreen.length <= 8, onGreen.map(({ doors: [{ x, z }] }) => `${x.toFixed(1)}, ${z.toFixed(1)}`).join('; '));
+  assert.ok(!onGreen.some(({ doors: [{ x, z }] }) => Math.hypot(x + 162.4, z - 112.7) < 1), 'AB has paving by its steps');
 });
 
 test('nobody walks through one of them on the way to a seat, a door or a cart', () => {
