@@ -11,6 +11,7 @@
  *   beforeGuide({ x: 0, z: 20, yaw: 0, count: 7 }), // who listens to a guide
  *   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
  *   ...inRows({ x: 0, z: 40, yaw: 0, wide: 12, rows: 4, rest: 'heels' }), // side by side on a carpet, the front row the first to fill
+ *   ...inRows({ x: 3, z: 12, wide: [4, 5, 7] }), // a widening hall, one breadth per row
  * ];
  * const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
  * ```
@@ -221,7 +222,8 @@ export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back
  * @param {object} o What a `Stay` has, and besides
  * @param {number} o.x The middle of the front row. @param {number} o.z
  * @param {number} [o.yaw=0] The way they face, radians, 0 to +z.
- * @param {number} o.wide How long a row is, metres. @param {number} o.rows How many there are, each behind the one before.
+ * @param {number | number[]} o.wide Metres along each row, one width for all or one per row from front to back.
+ * @param {number} [o.rows] The number of rows. A list of widths gives the count, a single width gives one row unless told otherwise.
  * @param {number} [o.beside=0.72] Metres from one to the next. @param {number} [o.deep=1.2] And from row to row.
  * @param {number} [o.fills=0.55] How much less often a row is chosen than the one before it, 0 to 1; 1: all as often, as where nobody minds.
  * @param {number} [o.y] The height they rest on, metres; the ground's if left out.
@@ -229,13 +231,28 @@ export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back
  * @param {number} [o.seed=0]
  * @returns {Stay[]} One for each group, `busy` by its row.
  */
-export function inRows({ x, z, yaw = 0, wide, rows, beside = 0.72, deep = 1.2, fills = 0.55, y, loose = 0, seed = 0, ...stay }) {
+export function inRows({
+  x,
+  z,
+  yaw = 0,
+  wide,
+  rows = Array.isArray(wide) ? wide.length : 1,
+  beside = 0.72,
+  deep = 1.2,
+  fills = 0.55,
+  y,
+  loose = 0,
+  seed = 0,
+  ...stay
+}) {
   const random = mulberry32(seed + 7219),
     [ux, uz, bx, bz] = [Math.cos(yaw), -Math.sin(yaw), -Math.sin(yaw), -Math.cos(yaw)], // along a row, and back from it
-    many = Math.max(1, Math.floor(wide / beside)),
+    widths = Array.isArray(wide) ? wide : null,
     off = () => (loose ? (random() * 2 - 1) * loose : 0),
     stays = [];
-  for (let row = 0; row < rows; row++)
+  if (widths && widths.length !== rows) throw new RangeError('Give one width for each row.');
+  for (let row = 0; row < rows; row++) {
+    const many = Math.max(1, Math.floor((widths ? widths[row] : wide) / beside));
     for (let n = 0; n < many; ) {
       const size = Math.min(many - n, 1 + Math.floor(random() ** 1.4 * 3)),
         middle = Math.abs(n + (size - many) / 2) / many, // 0 in the middle of the row to a half at its ends
@@ -246,6 +263,7 @@ export function inRows({ x, z, yaw = 0, wide, rows, beside = 0.72, deep = 1.2, f
       stays.push({ spots, busy: size * fills ** row * (1.5 - middle * (fills < 1 ? 1 : 0)), ...stay });
       n += size;
     }
+  }
   return stays;
 }
 
