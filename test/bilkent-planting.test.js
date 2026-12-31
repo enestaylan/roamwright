@@ -153,6 +153,25 @@ test('each group of shrubs and each single tree told one by one stands', () => {
     for (const [x, z] of readMapLine(line)) assert.ok(stems.some(tree => Math.hypot(tree.x - x, tree.z - z) < 0.01), `none at ${x},${z}`); // prettier-ignore
 });
 
+test('nobody on a bench sits in a shrub, and nobody waits or walks in one', () => {
+  const stands = low.flatMap(({ names: [name], rows }) => {
+      const crown = SHRUBS[name]?.crown;
+      return !crown || crown[1] < 0.35 ? [] : Array.from({ length: rows.length / 8 }, (_, i) => ({ name, x: rows[i * 8], z: rows[i * 8 + 2], reach: ((crown[0] + crown[2]) / 2) * rows[i * 8 + 3] }));
+    }), // prettier-ignore
+    told = BENCHES.flatMap(({ x, z }) =>
+      stands
+        .filter(one => Math.hypot(one.x - x, one.z - z) < one.reach + 0.85)
+        .map(({ name }) => `${name} at the bench ${x.toFixed(1)}, ${z.toFixed(1)}`),
+    );
+  assert.deepEqual(told, []);
+  // what bars the way is as broad as what grows there
+  const near = new Map();
+  for (const { x, z, r } of blocks) if (r > 0.6) near.set(`${x.toFixed(2)},${z.toFixed(2)}`, r);
+  const broad = stands.filter(({ name, reach }) => name === 'thicket' && reach > 1);
+  assert.ok(broad.length > 100);
+  assert.ok(broad.every(({ x, z, reach }) => near.get(`${x.toFixed(2)},${z.toFixed(2)}`) > reach * 0.85));
+});
+
 test('all that stands there can come from a worker, and whoever walks goes round every trunk', () => {
   assert.deepEqual(structuredClone(standing), standing);
   const barred = new Set(blocks.map(({ x, z }) => `${x},${z}`));

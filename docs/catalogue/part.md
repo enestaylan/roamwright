@@ -34,6 +34,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `foot` of `geometry/people/foot-part.js`: [its smallest example](geometry-people-a-f.md#a-bare-foot-in-any-skin).
 
+## A bare pergola or a slatted roof over a walk that bends or climbs, from a car park to a door
+
+`buildLathWalk` of `geometry/towns/lath-walk.js`: [its smallest example](geometry-towns-g-l.md#a-bare-pergola-or-a-slatted-roof-over-a-walk-that-bends-or-climbs-from-a-car-park-to-a-door).
+
 ## A bark canoe, a skin boat or a light boat of hide over ribs, whole or stove in
 
 `barkCanoe` of `geometry/props/bark-canoe.js`: [its smallest example](geometry-props-a-f.md#a-bark-canoe-a-skin-boat-or-a-light-boat-of-hide-over-ribs-whole-or-stove-in).
@@ -897,6 +901,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A flare, a bloom or a glint in the air or under water, with no lamp in it
 
 `createGlowSprites` of `rendering/light/glow-sprites.js`: [its smallest example](rendering-light.md#a-flare-a-bloom-or-a-glint-in-the-air-or-under-water-with-no-lamp-in-it).
+
+## A flat roof covered with solar panels, seen from the air or from a higher house
+
+`sunFields` of `geometry/towns/sun-fields.js`: [its smallest example](geometry-towns-s-z.md#a-flat-roof-covered-with-solar-panels-seen-from-the-air-or-from-a-higher-house).
 
 ## A flat roof with a parapet, a dome on a drum or a dome of patched tiles, for a house of my own kind
 
@@ -1850,6 +1858,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `leadToWays` of `geometry/ground/fitted-ways.js`: [its smallest example](geometry-ground.md#a-path-from-every-door-to-the-next-way-and-steps-as-broad-as-the-place-between-two-lawns).
 
+## A paved ring round a monument, a fountain or a round lawn, with bands across it
+
+`ringWalk` of `geometry/ground/ring-walk.js`: [its smallest example](geometry-ground.md#a-paved-ring-round-a-monument-a-fountain-or-a-round-lawn-with-bands-across-it).
+
 ## A pedal cab, a rickshaw or a carrier's tricycle
 
 `cabBench` of `geometry/vehicles/pedal-cab.js`: [its smallest example](geometry-vehicles.md#a-pedal-cab-a-rickshaw-or-a-carriers-tricycle).
@@ -2562,6 +2574,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `archFrame` of `geometry/props/arch-sign.js`: [its smallest example](geometry-props-a-f.md#a-steel-arch-with-lettering-between-piers-a-word-round-a-circle-a-polygonal-badge-with-a-round-hole).
 
+## A steep bank faced with concrete or stone, below a street or behind a yard
+
+`buildBankFacing` of `geometry/towns/bank-facing.js`: [its smallest example](geometry-towns-a-f.md#a-steep-bank-faced-with-concrete-or-stone-below-a-street-or-behind-a-yard).
+
 ## A steep cut in a hillside held by weathered concrete, with a guarded upper edge
 
 `retainingWall` of `geometry/towns/retaining-wall.js`: [its smallest example](geometry-towns-m-r.md#a-steep-cut-in-a-hillside-held-by-weathered-concrete-with-a-guarded-upper-edge).
@@ -2569,6 +2585,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A stone bridge of one arch over a stream or a gorge
 
 `buildStoneBridge` of `geometry/towns/bridge-masonry.js`: [its smallest example](geometry-towns-a-f.md#a-stone-bridge-of-one-arch-over-a-stream-or-a-gorge).
+
+## A storage tank: a round oil or water tank with a ladder, or a lying gas tank on saddles
+
+`buildStorageTanks` of `geometry/towns/storage-tanks.js`: [its smallest example](geometry-towns-s-z.md#a-storage-tank-a-round-oil-or-water-tank-with-a-ladder-or-a-lying-gas-tank-on-saddles).
 
 ## A storey parted into rooms by a few lines
 
@@ -4097,6 +4117,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## People who sit on uneven ground, on steps and at edges, and never on air
 
 `spotsOnGround` of `motion/towns/spots-on-ground.js`: [its smallest example](motion-towns.md#people-who-sit-on-uneven-ground-on-steps-and-at-edges-and-never-on-air).
+
+## People who stand and walk beside hedges and beds, and never in them
+
+`blocksOfPlants` of `motion/towns/plant-blocks.js`: [its smallest example](motion-towns.md#people-who-stand-and-walk-beside-hedges-and-beds-and-never-in-them).
 
 ## People who stand in knots and talk, turned to one another
 

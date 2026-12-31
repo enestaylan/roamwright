@@ -451,7 +451,7 @@ export default {
         roundEast: {
           outline: LOW_EAST,
           ...{ name: 'cafe', floor: { surface: 'wood', colour: 0x9a7448 }, wall: { surface: 'paint', colour: 0xe9dcc0 } },
-          ...{ use: CAFE, serves: 'café', towards: '+z', lamps: { every: 3.2, power: 0.8 } },
+          ...{ use: CAFE, serves: 'café', sign: 'MOZART CAFE', towards: '+z', lamps: { every: 3.2, power: 0.8 } },
           doors: [{ to: 'galleryEast', along: 0.35, wide: 1.7, leaves: 2, high: 2.3, look: { panes: true, color: 0xa8602c } }],
         },
         hall: {

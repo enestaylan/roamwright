@@ -60,6 +60,8 @@ export const LEVELS = [
       straight: 9.5,
     }),
   },
+  // The lawn before B lies almost as high as the wall that holds it along the square (south-middle/23 and 66): it falls to the paving's own height behind the wall.
+  { name: 'lawn before B', y: 0.55, points: readMapLine('-60,20 -56,20 -56,51 -60,51'), blend: 2 },
   // Keep the four recesses for benches at the level of the water walk, out to the scalloped kerb.
   { name: 'walk', y: 2.36, points: readMapLine('-38.9,67.8 -40.2,95 -27,95 -26.3,67.8') },
   // Carry the upper landing under the tables to the next ground points. A separate slab leaves a lip across the square.

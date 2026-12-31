@@ -978,6 +978,8 @@ export const PATHS = [
   { width: 2.4, line: '-212.7,645.5 -211,654.1' },
   { width: 2.4, line: '-177.4,539.5 -207.7,556 -204.8,586.9' },
   { width: 2.4, line: '-272.1,554.6 -197,550.2' },
+  // under the laths by the car park of the northern houses, and on to the steps (lojmans/31)
+  { width: 2.4, line: '190.6,-785.5 176.8,-785.5 176.8,-782.8' },
 ];
 
 const DORM_RAIL = { at: [0.03, 0.97], bars: 1, thick: 0.05, colour: 0x1f5a4a };
@@ -1094,7 +1096,8 @@ export const STEPS = [
   { count: 8, width: 2.4, climbs: 1, line: '18.1,378.4 17.2,384.9' },
   { promenade: 'bank', count: 10, width: 7, climbs: -1, line: '-26.96,228.1 -26.8,224.6' },
   // from there to the campus's real edge
-  { width: 2.4, rail: DORM_RAIL, climbs: 1, line: '-64.6,450.2 -66.4,462.3 -77.1,518.6' },
+  // (it bends with the slope, which is flat first and steep at its end; the walks from the east and from the west meet it at the last bend)
+  { width: 2.4, rail: DORM_RAIL, climbs: 1, line: '-64.6,450.2 -66.4,462.3 -71.8,490.2 -76,512.7 -77.1,518.6' },
   { width: 2.4, rail: DORM_RAIL, line: '-120.5,486.3 -118.2,475.1 -66.4,462.3' },
   { width: 2.4, rail: DORM_RAIL, climbs: 1, line: '-31.4,516.3 -76,512.7' },
   { width: 2.4, rail: DORM_RAIL, colour: 0x8d8c87, line: '-229.4,443.1 -239.3,443.6' },
@@ -1141,16 +1144,33 @@ export const LOT_PARAPET = {
 
 /**
  * The low walls that nothing stands on, as `buildIronFence` has them: that parapet, and before the east front of EE the white one that holds the foot of the slope, and the white kerbs that part the
- * bays from the island and from the way in (north/90).
+ * bays from the island and from the way in (north/90). On the lane behind H the raw concrete that holds the shrubs before the next house back (south-middle/60); between the lawn before B and the
+ * sett paving a smooth one with a pale coping, from the brown steps to its free end by the junipers (south-middle/23 and 66).
  */
 export const LOW_WALLS = [
   LOT_PARAPET,
+  {
+    ...{ line: '78.8,104.5 82,104.95 86,105.1 90.4,105.3', heads: 'none', rails: 0 },
+    wall: { high: 0.9, thick: 0.24, stuff: ['concrete', 0xa9a6a0, 0.85] },
+  },
+  {
+    ...{ line: '-53.35,22.4 -52.55,51.5', heads: 'none', rails: 0 },
+    wall: { high: 0.7, thick: 0.24, stuff: ['render', 0xb0abb0, 0.2], cope: { high: 0.05, over: 0.04, stuff: ['stone', 0xdedcd6, 0.2] } },
+  },
   ...[
     { line: '186,-296.7 182.4,-296.5', high: 0.42 },
     { line: '182.4,-296.5 175.5,-296.3', high: 0.8 },
     { line: '196.5,-297.3 196.5,-304.75 189.8,-304.75', high: 0.17, thick: 0.28 },
     { line: '195.2,-310.2 189.8,-310.2', high: 0.17, thick: 0.28 },
   ].map(({ line, high, thick = 0.22 }) => ({ line, heads: 'none', rails: 0, wall: { high, thick, stuff: ['concrete', 0xe9e6de, 0.4] } })),
+  // sixteen blocks of pale concrete along the eastern side of the coaches' park (the satellite of 2026)
+  ...Array.from({ length: 16 }, (_, i) => {
+    const [x, z] = [581.2 - 0.54 * i, -1295.8 + 2.24 * i];
+    return {
+      ...{ line: `${x - 0.97},${z - 0.24} ${x + 0.97},${z + 0.24}`, heads: 'none', rails: 0 },
+      wall: { high: 0.55, thick: 1.5, stuff: ['concrete', 0xdedad0, 0.35] },
+    };
+  }),
 ];
 
 /** The car park before the east front of EE: a row of bays along the hedge at the slope's foot, another behind the island by the road, the way in between (north/90). */
