@@ -1342,9 +1342,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `hallOnlyPlan` of `geometry/premises/hall-only-plan.js`: [its smallest example](geometry-premises.md#a-house-among-others-of-which-only-the-entrance-hall-is-worth-walking-into).
 
-## A house number, steps to a raised door, struts under an eave, a rain pipe, loose cables or an aerial on a house of flats
+## A house number, steps to a raised door, struts under an eave, a rain pipe, loose cables, an aerial or solar panels on a house of flats
 
-`stepFloors` of `geometry/towns/house-fittings.js`: [its smallest example](geometry-towns-g-l.md#a-house-number-steps-to-a-raised-door-struts-under-an-eave-a-rain-pipe-loose-cables-or-an-aerial-on-a-house-of-flats).
+`stepFloors` of `geometry/towns/house-fittings.js`: [its smallest example](geometry-towns-g-l.md#a-house-number-steps-to-a-raised-door-struts-under-an-eave-a-rain-pipe-loose-cables-an-aerial-or-solar-panels-on-a-house-of-flats).
 
 ## A house on uneven ground whose door is neither buried nor in the air
 
