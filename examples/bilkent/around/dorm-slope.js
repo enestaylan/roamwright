@@ -19,10 +19,10 @@ const slope = read(
 export const DORM_SLOPE_COVER = [
   { points: slope, soft: 12, dry: 0.84, damp: 0.02, worn: 0.27, stony: 0.12, tones: TONES },
   ...[thicket, low].map(points => ({ points, soft: 11, dry: 0.6, damp: 0.08, worn: 0.24 })),
-  { points: read('100,544 112,539 124,541 132,533 129,547 118,553 106,556'), soft: 3.5, dry: 0.95, worn: 0.82, stony: 0.36 },
-  { points: read('106,524 113,527 110,533 104,531'), soft: 3, worn: 0.74 },
+  { points: read('113,545 124,539 135,541 144,533 141,547 130,553 119,556'), soft: 3.5, dry: 0.95, worn: 0.82, stony: 0.36 },
+  { points: read('116,524 123,527 120,533 114,531'), soft: 3, worn: 0.74 },
   { points: read('112,408 121,406 124,413 115,416'), soft: 5, worn: 0.55 },
-  { points: read('96,640 106,632 110,648 101,658'), soft: 6, worn: 0.6 },
+  { points: read('122,640 131,632 135,648 126,658'), soft: 6, worn: 0.6 },
   { x: 156, z: 560, radius: 13, soft: 12, dry: 0.55 },
   { x: 140, z: 452, radius: 10, soft: 14, dry: 0.95, worn: 0.42 },
 ];

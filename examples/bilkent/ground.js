@@ -462,7 +462,7 @@ export function campusGround(plans) {
       ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
       ...DRY_GROUND.filter(({ turf }) => turf).map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
       { ...STEPPE, points: CLEARING },
-      { ...STEPPE, points: WEST_CUT },
+      { ...STEPPE, seed: 4, points: WEST_CUT },
       ...BARE_FACES.areas,
       ...WORKS_GROUND,
       coveredGround(),
