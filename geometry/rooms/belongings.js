@@ -18,6 +18,13 @@ import { mulberry32, pickR } from '../../math/numbers/random.js';
 const CARTON = 0xb08d62,
   LIDDED = [0xe6e4de, 0x8f8a80, 0x55606b, 0xc9b28c],
   RUGGED = [0x6d7f8f, 0xa35c4a, 0xd8cdb8, 0x51604f],
+  RUGS = [
+    { border: 0x4a2a24, cloth: 0x7a3f30 },
+    { border: 0x2f3d4d, cloth: 0x51677d, yarn: 0xd6d2c6 },
+    { border: 0xb9b2a4, cloth: 0xd8d2c4, yarn: 0x8f8778, lozenges: 3 },
+    { border: 0x3a3d40, cloth: 0x85898c, yarn: 0xd0d0cc, fringe: 0 },
+    { border: 0x55603f, cloth: 0xb9a878, yarn: 0xe0d8c2, lozenges: 4 },
+  ],
   UP = 1.22, // metres over the floor, clear of whoever sits on the bed
   // what one pins or hangs over a bed, each `[how long, at what height, what it is]`
   OVER_BEDS = [
@@ -38,12 +45,12 @@ const CARTON = 0xb08d62,
  * @param {number} [o.desk=1.2] Metres of the desk they have.
  * @param {number} [o.press=0.8] And of the wardrobe.
  * @param {(long: number) => { against: string, along: number }} o.over Where on the wall over the bed what is so many metres long has its place, as a use's rows say it.
- * @returns {{ full: number, bed: object, desk: Array, wardrobe: Array, walls: import('./room-uses.js').Placed[], floor: object[] }} How `full` a `boxShelf` is; words
+ * @returns {{ full: number, bed: object, desk: Array, wardrobe: Array, walls: import('./room-uses.js').Placed[], floor: object[], rug: object | null }} How `full` a `boxShelf` is; words
  *   for the row of the bed (`bears`, `down`); what the desk and the wardrobe bear; rows for the wall over the bed; and what stands on the floor, `along` a wall from
- *   the window (1) to the door (0), for the caller to say by which wall; the rack `isByWindow`.
+ *   the window (1) to the door (0), for the caller to say by which wall; the rack `isByWindow`; and what a `rug` is told, for the middle of the room.
  */
 export function belongings({ seed = 1, left = 1.6, desk = 1.2, press = 0.8, over }) {
-  if (!left) return { full: 0, bed: {}, desk: [], wardrobe: [], walls: [], floor: [] };
+  if (!left) return { full: 0, bed: {}, desk: [], wardrobe: [], walls: [], floor: [], rug: null };
   const chance = mulberry32(seed * 2713 + 17),
     much = Math.min(1, 0.45 + left * 0.25), // one who has little about has less of everything
     has = share => chance() < share * much,
@@ -81,6 +88,7 @@ export function belongings({ seed = 1, left = 1.6, desk = 1.2, press = 0.8, over
       ...over(long),
       ...{ up, off: 0.004, flat: true },
     })),
+    rug: has(0.8) ? { wide: 0.7, deep: 1.1 + 0.3 * chance(), ...pickR(chance, RUGS) } : null,
     floor: [
       ...(moved ? [{ thing: 'storageBox', along: 0.3, told: { wide: 0.44, deep: 0.34, high: 0.3, lid: 0, color: CARTON } }] : []),
       ...(dries

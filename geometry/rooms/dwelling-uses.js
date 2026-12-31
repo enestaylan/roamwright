@@ -140,7 +140,7 @@ export function bedroom({
         against: isByWindow ? 'back' : ['front', desks, side],
         along: from(desks, along),
       })),
-    ...(left ? [{ thing: 'rug', along: [0.5, 0.45], flat: true, told: { wide: 0.7, deep: 1.2 }, least: 11 }] : []),
+    ...(theirs[0].rug ? [{ thing: 'rug', along: [0.5, 0.45], flat: true, told: theirs[0].rug, least: 11 }] : []),
   ];
 }
 

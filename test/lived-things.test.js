@@ -99,7 +99,7 @@ test('no two of twenty rooms are lived in alike, and none for that lacks what it
 });
 
 test('a place nobody has moved into has nothing of anybody', () => {
-  assert.deepEqual(belongings({ left: 0 }), { full: 0, bed: {}, desk: [], wardrobe: [], walls: [], floor: [] });
+  assert.deepEqual(belongings({ left: 0 }), { full: 0, bed: {}, desk: [], wardrobe: [], walls: [], floor: [], rug: null });
   const names = furnished(1, 2.8, 3.5, 4, 0).placed.map(({ thing }) => thing);
   for (const thing of Object.keys(LIVED)) assert.ok(!names.includes(thing), thing);
 });
