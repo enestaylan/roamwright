@@ -18,6 +18,7 @@ import { roomOf } from '../props/spread.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
 import { furnish } from './furnish.js';
 import { ATELIER_USES } from './atelier-uses.js';
+import { DWELLING_USES } from './dwelling-uses.js';
 import { GATHERING_USES } from './gathering-uses.js';
 import { MALL_USES } from './mall-uses.js';
 import { PREMISES_USES } from './premises-uses.js';
@@ -76,13 +77,14 @@ const SETTING = [
 ];
 
 /**
- * The engine's uses, those of today from workplace-uses.js, premises-uses.js, gathering-uses.js, atelier-uses.js, mall-uses.js and research-uses.js. What does
+ * The engine's uses, those of today from workplace-uses.js, premises-uses.js, gathering-uses.js, atelier-uses.js, mall-uses.js, research-uses.js and dwelling-uses.js. What does
  * not fit is left out, so what matters most comes first.
  * @type {Object<string, Placed[]>}
  */
 export const ROOM_USES = {
   ...WORKPLACES,
   ...RESEARCH,
+  ...DWELLING_USES,
   ...GATHERING_USES,
   ...ATELIER_USES,
   ...PREMISES_USES,
@@ -483,7 +485,8 @@ export function* furnishingSteps(room, use, options) {
         ].map(footprint);
       const moved = mulberry32(seed * 6151 + placed.length),
         { strewn = 0, joined = 0 } = row;
-      let left = null; // the one at its left, while that stands alone
+      let left = null, // the one at its left, while that stands alone
+        many = 0;
       for (const { along, column } of rowsIn(row, size, areas, wide, deep)) {
         const near = placeIn({ ...row, along }, size, wide, deep).slice(0, strewn ? NEAR : 1), // the next may have been moved into its place
           [spot] = near,
@@ -496,8 +499,10 @@ export function* furnishingSteps(room, use, options) {
           isPushed = column > 0 && left && pairs < joined,
           at = put(row, [...(isPushed ? [beside(left, [size.wide + GAP * 1.01, 0, 0])] : []), ...(strewn ? [strayed] : []), ...near]);
         left = isPushed ? null : at;
+        if (at) many++;
         yield;
       }
+      if (!many && row.needed) missing.push(row.thing);
       continue;
     }
     if (row.every) {

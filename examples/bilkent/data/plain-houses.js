@@ -19,6 +19,7 @@ export const CAMPUS_HOUSES = [
   },
   {
     way: 194699971,
+    file: 'yurt-76',
     name: '76. Yurt',
     storeys: 5,
     kind: 'dormitory',
