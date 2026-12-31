@@ -21,7 +21,7 @@ export const TUBES = [
 /** The low wall of cast concrete along the drive between G and H, under its shrubs (south-middle/122). */
 export const DRIVE_WALL = {
   ...{ heads: 'none', rails: 0, wall: { high: 0.95, thick: 0.24, stuff: ['concrete', 0xcbc2ba, 0.7] } },
-  line: '65.2,103 69,103.4 74,103.84 80.6,104.42',
+  line: '65.2,103 69,103.4 74,103.84 80.6,104.42 81.75,104.53',
 };
 
 /** The low walls to both sides of EE's portal, with one tube of steel over them: they keep the bay before it from the fall of the land (north/25, 36). */
