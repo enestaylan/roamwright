@@ -73,6 +73,9 @@ const PIECE = 0.042, // radians of a ring to one face near the middle; a hand's 
   UNDER = 0.05, // so much over the wall under it
   EDGE = 0.025, // and its worn edge
   SOLID = 2.4, // metres of a prism one stands on
+  RISER = 0.17, // of the steps before a bank's first row,
+  TREAD = 0.3,
+  STEEP = 0.23, // and the highest they are where there is little room for them
   THRESHOLD = 0.32, // the gallery's floor over the last row
   SEAT_IN = 0.52; // of a row's depth, to the middle of its seats
 
@@ -168,14 +171,18 @@ export function roundTheatre(options = {}) {
       starts = row.number === 0,
       climb = [];
     if (starts) {
-      // up to the first row, on the ground before it
+      // up to the first row, on the ground before it; where that is the last row of the bank below, the steps keep to it and are higher
       const high = row.y - row.under,
-        many = Math.max(1, Math.round(high / 0.17)) - 1;
-      for (let k = 0; k < many; k++)
+        below = rows[index - 1],
+        room = !below ? Infinity : row.inner - below.outer > 0.1 ? row.inner - below.outer : below.outer - below.inner,
+        easy = Math.max(1, Math.round(high / RISER)),
+        risers = (easy - 1) * TREAD <= room ? easy : Math.ceil(high / STEEP),
+        tread = Math.min(TREAD, room / risers);
+      for (let k = 0; k < risers - 1; k++)
         climb.push({
-          r0: row.inner - (many - k) * 0.3,
-          r1: row.inner - (many - k - 1) * 0.3,
-          y: row.under + (high * (k + 1)) / (many + 1),
+          r0: row.inner - (risers - 1 - k) * tread,
+          r1: row.inner - (risers - 2 - k) * tread,
+          y: row.under + (high * (k + 1)) / risers,
           under: row.under,
         });
     }

@@ -19,6 +19,7 @@ import { TICKET_WINDOWS, ticketWindowPlan } from '../geometry/towns/ticket-windo
 import { roofed } from '../geometry/builder/roofed-faces.js';
 import { roundTheatre } from '../geometry/premises/round-theatre.js';
 import { polygonArea } from '../math/plane/polygon.js';
+import { roundFlights } from '../geometry/premises/round-flights.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
 
 const isWhole = parts => parts.position.every(Number.isFinite) && parts.faces > 0,
@@ -115,7 +116,10 @@ test('a net chair stands on the ground and is a handful of faces far off', () =>
 test('a ribbed roof hangs from its ribs, dips between them and carries the cloths told', () => {
   const rib = z => Array.from({ length: 9 }, (_, i) => [i * 2, 4 + Math.sin((i / 8) * Math.PI) * 3, z]),
     cloth = clothBuilder(),
-    { skinAt, sheets } = ribbedRoof(cloth, { ribs: [rib(-8), rib(0), rib(8)], sheets: [{ rows: 4 }, { kind: 'swags', rows: 2, wide: 2 }] });
+    { skinAt, sheets } = ribbedRoof(cloth, {
+      ribs: [rib(-8), rib(0), rib(8)],
+      sheets: [{ rows: 4 }, { kind: 'swags', rows: 2, wide: 2 }, { kind: 'festoons', rows: 2, wide: 2, tails: 0.8, askew: 0.1 }],
+    });
   assert.ok(Math.abs(skinAt(0, 0, 0.5)[1] - 7.12) < 1e-6);
   assert.ok(skinAt(0, 0.5, 0.5)[1] < skinAt(0, 0, 0.5)[1] - 0.5);
   assert.ok(sheets > 30);
@@ -280,4 +284,55 @@ test("the gallery's last wall is of its own stone behind, and what looks out fro
   }
   assert.ok(behind > 30);
   assert.ok(dim <= 103, 'and all else stands under it');
+});
+
+test('a gallery has its doors between two piers, and a bank right over another is climbed in steps a leg takes', () => {
+  const theatre = roundTheatre({ radius: 10, past: 2, banks: [{ rows: 3, deep: 0.9, high: 0.4 }, { rows: 5, deep: 0.9, high: 0.42, step: 0.48 }], stairs: [0], gallery: { doors: [-0.9, 0.9] } }), // prettier-ignore
+    field = createPrismField(theatre.solids);
+  assert.equal(theatre.entries.length, 2);
+  for (const { from, to, radius, y } of theatre.entries) {
+    const angle = (from + to) / 2;
+    for (let r = radius - 1.5; r <= radius + 0.5; r += 0.1)
+      assert.ok(field.clear(-Math.cos(angle) * r, Math.sin(angle) * r, y, 0.3), `${r}`);
+    assert.ok(
+      !field.clear(-Math.cos(angle + 0.2) * (radius - 0.2), Math.sin(angle + 0.2) * (radius - 0.2), y, 0.1),
+      'the wall beside it stands',
+    );
+  }
+  let feet = 0;
+  for (let r = 9; r < 17; r += 0.02) {
+    const level = Math.max(0, field.ground(-r, 0, feet + 0.6));
+    assert.ok(Math.abs(level - feet) < 0.25, `a step of ${level - feet} at ${r}`);
+    feet = level;
+  }
+});
+
+test('a stair climbs round a wall in flights with a landing at each bend, a wall and a rail along it', () => {
+  for (const way of [1, -1]) {
+    const stair = roundFlights({ radius: 20, wide: 1.6, start: 0.2, way, from: 1, to: 8, flights: 3, landing: 1.2 }),
+      field = createPrismField(
+        [...stair.steps, ...stair.landings].map(({ points, up }) => ({ points, y0: up[0], y1: up[1], floor: true })),
+      );
+    let feet = 1;
+    for (const side of [0, 0.6]) {
+      feet = 1;
+      stair.line(side).reduce((from, to) => {
+        for (let k = 0; k <= 200; k++) {
+          const [x, , z] = from.map((value, i) => value + ((to[i] - value) * k) / 200),
+            level = field.ground(x + Math.sign(z) * 1e-4, z, feet + 0.4);
+          if (level === -Infinity) continue; // (the first edge, right before the first step)
+          assert.ok(level - feet > -1e-6 && level - feet < 0.18, `a step of ${level - feet}`);
+          feet = level;
+        }
+        return to;
+      });
+      assert.ok(Math.abs(feet - 8) < 1e-9, `up on ${feet}`);
+    }
+    for (const { points, up } of stair.wall({ high: 1 }))
+      for (const [x, z] of points) {
+        assert.ok(up[1](x, z) >= 2 - 1e-9 && up[1](x, z) <= 9 + 1e-9);
+        assert.ok(Math.hypot(x, z) > 21.5);
+      }
+    assert.equal(Math.sign(stair.ends.at(-1).angle - 0.2), way);
+  }
 });

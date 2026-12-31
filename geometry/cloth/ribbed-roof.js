@@ -154,9 +154,9 @@ export function ribbedRoof(builder, { ribs, bows = [], seed = 5, ...options }) {
     );
   }
   // a panel taken up in loops one over the other, as a blind that is half drawn; at both ends what is left of it hangs down in a tail
-  function festoon(a, b, { drop, sag, color, pleats, tails }) {
-    const flat = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1,
-      [ox, oz] = [-(b[2] - a[2]) / flat, (b[0] - a[0]) / flat],
+  function festoon(from, to, { drop, sag, color, pleats, tails }) {
+    const flat = Math.hypot(to[0] - from[0], to[2] - from[2]) || 1,
+      [ox, oz] = [-(to[2] - from[2]) / flat, (to[0] - from[0]) / flat],
       rows = pleats * LOOP.length,
       high = drop / pleats,
       deep = high * (0.42 + 0.2 * random()),
@@ -169,7 +169,7 @@ export function ribbedRoof(builder, { ribs, bows = [], seed = 5, ...options }) {
       6,
       rows,
       (u, v) => {
-        const [x, y, z] = mix(a, b, u),
+        const [x, y, z] = mix(from, to, u),
           pleat = Math.floor((Math.round(v * rows) + 1e-6) / LOOP.length),
           [out, down] = loopAt(v),
           loose = 4 * u * (1 - u),
@@ -182,7 +182,7 @@ export function ribbedRoof(builder, { ribs, bows = [], seed = 5, ...options }) {
       { back: true, blend: true, tag: (u, v) => clothTag(CLOTH_HOLD.hung, drop * v * 0.4 * (4 * u * (1 - u)), 0.2) },
     );
     if (!(tails > 0)) return;
-    for (const [end, to] of [[a, b], [b, a]]) tail(mix(end, to, 0.03), { from: drop * 0.8, long: tails * (0.6 + 0.7 * random()), color }); // prettier-ignore
+    for (const share of [0.03, 0.97]) tail(mix(from, to, share), { from: drop * 0.8, long: tails * (0.6 + 0.7 * random()), color });
   }
   // the gathered end of a cloth: tied off above, open below
   function tail([x, y, z], { from, long, color }) {
