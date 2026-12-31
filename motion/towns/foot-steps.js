@@ -17,7 +17,10 @@ const SLOPE = 0.5, // up to which rise by the metre their own height is the grou
   DOWN = 0.5, // how much less a way down slows them than one up
   AHEAD = 0.8, // metres before them for which they make
   UPHILL = 2.2, // how much of their pace a slope takes, times its rise by the metre
-  TURN = 7, // how fast they turn towards it
+  TURN = 7, // how fast they turn towards it,
+  SPIN = 4.2, //   radians a second at most,
+  TURNING = 0.12, //   and the share of their pace left to who faces the other way
+  CATCHES = 1.5, // how much faster than they walk that point gets away again from who has come near it
   CELL = 2, // metres of the squares by which who is near is found,
   CELLS = 4096,
   SEES = 1.9, // how far ahead somebody is seen who stands in the way,
@@ -54,6 +57,34 @@ export function stepOver(figure, moved, heightAt) {
   figure.travel += moved / figure.ahead;
   return Math.min(0.5, rise > 0 ? steep : steep > STAIRS[0] ? steep * DOWN : 0);
 }
+
+/**
+ * Turns somebody towards where they make for, as fast as a person turns.
+ *
+ * @param {{ yaw: number }} figure Its `yaw` is set, radians.
+ * @param {number} dx How far off that is, metres.
+ * @param {number} dz
+ * @param {number} dt Seconds.
+ * @returns {number} The share of their pace they keep meanwhile: 1 where they face it, little with their back to it, for nobody walks backwards.
+ */
+export function turnInto(figure, dx, dz, dt) {
+  const turn = wrapRadians(Math.atan2(dx, dz) - figure.yaw),
+    most = SPIN * dt,
+    by = clamp(turn * Math.min(1, dt * TURN), -most, most);
+  figure.yaw += by;
+  return lerp(TURNING, 1, sstep(-0.2, 0.8, Math.cos(turn - by)));
+}
+
+/**
+ * How far on along their line somebody is after a step who makes for a point `ahead` metres before them on it. Past a sharp turn they cut the corner and come near that point: it then gets
+ * away from them, for whoever stands on it no longer knows which way to face.
+ *
+ * @param {number} off Metres from them to that point.
+ * @param {number} ahead Metres it is to be before them.
+ * @param {number} moved Metres they went.
+ * @returns {number} Metres.
+ */
+export const getsOn = (off, ahead, moved) => moved + clamp(ahead - off, 0, CATCHES * moved);
 
 /**
  * Whether somebody has room at a place, clear of the large things about it.
@@ -211,11 +242,11 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
       [x, z] = points[0],
       { ax, az } = figure,
       off = Math.hypot(x - ax, z - az),
-      moved = Math.min(pace * walker.slowed * dt, off);
-    if (off > 0.05) figure.yaw += wrapRadians(Math.atan2(x - ax, z - az) - figure.yaw) * Math.min(1, dt * TURN);
+      goes = pace * walker.slowed * (off > 1e-3 ? turnInto(figure, x - ax, z - az, dt) : 1),
+      moved = Math.min(goes * dt, off);
     figure.ax += ((x - ax) / (off || 1)) * moved;
     figure.az += ((z - az) / (off || 1)) * moved;
-    stepOver(figure, tell(figure, ax, az, pace * walker.slowed, dt), heightAt);
+    stepOver(figure, tell(figure, ax, az, goes, dt), heightAt);
     if (off - moved > 0.05) return;
     points.shift();
     if (points.length) return;
@@ -226,7 +257,8 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
   function go(walker, figure, pace, dt) {
     if (figure.stoodFor > PATIENCE && !figure.goesRound && obstacles) goRound(walker, figure);
     if (figure.goesRound) return followRound(walker, figure, pace, dt);
-    footPlace(walker.way, walker.gone + (figure.pushesOn > 0 || figure.isFreed ? NEARER : AHEAD), spot); // (round a corner by the line itself)
+    const ahead = figure.pushesOn > 0 || figure.isFreed ? NEARER : AHEAD;
+    footPlace(walker.way, walker.gone + ahead, spot); // (round a corner by the line itself)
     let [dx, dz] = [spot.x - figure.ax, spot.z - figure.az],
       off = Math.hypot(dx, dz) || 1e-3;
     const aside = asideFor(walker, figure, dx / off, dz / off, off);
@@ -234,8 +266,8 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
     [dx, dz] = [dx - (dz / off) * walker.dodge, dz + (dx / off) * walker.dodge];
     const far = off;
     off = Math.hypot(dx, dz) || 1e-3;
-    if (off > 0.05) figure.yaw += wrapRadians(Math.atan2(dx, dz) - figure.yaw) * Math.min(1, dt * TURN);
-    const paced = pace * walker.slowed * room * dt,
+    const faces = turnInto(figure, dx, dz, dt),
+      paced = pace * walker.slowed * room * faces * dt,
       moved = Math.min(paced, off),
       { ax, az } = figure;
     let x = ax + (dx / off) * moved,
@@ -251,7 +283,7 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
         z += (gap ? nz : dx) * by;
         // Two routes can start together. Step apart at walking pace.
         const stride = Math.hypot(x - ax, z - az),
-          limit = pace * dt;
+          limit = pace * faces * dt;
         if (stride > limit) {
           x = ax + (x - ax) * (limit / stride);
           z = az + (z - az) * (limit / stride);
@@ -259,8 +291,8 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
       }
     }
     advance(figure, x, z);
-    const went = tell(figure, ax, az, pace * walker.slowed, dt);
-    walker.gone += far < AHEAD * 1.35 ? paced : Math.min(paced, went) * 0.35; // (their line waits for who is held)
+    const went = tell(figure, ax, az, pace * walker.slowed * faces, dt);
+    walker.gone += far < AHEAD * 1.35 ? getsOn(far, ahead, paced) : Math.min(paced, went) * 0.35; // (their line waits for who is held)
     const steep = stepOver(figure, went, heightAt);
     walker.slowed += (1 / (1 + UPHILL * steep) - walker.slowed) * Math.min(1, dt * 2);
   }
