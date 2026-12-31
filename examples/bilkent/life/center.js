@@ -4,6 +4,8 @@
  * @module
  */
 import { market, marketStaff, marketWays } from '../center/market.js';
+import { GLASS_ROOMS } from '../center/dining.js';
+import { STATION_ROOMS } from '../center/dining-station.js';
 import { DAY, MEALS, OPEN } from '../data/center.js';
 import { stationWays } from '../center/station.js';
 import { barista, table, trade, turns } from './trading.js';
@@ -22,6 +24,7 @@ const shops = [
   ['newWalk1Front3', 'newWalk3Front2'],
   ['newWalk3Front3', 'storesWest'],
 ];
+const rooms = { ...GLASS_ROOMS, ...STATION_ROOMS };
 const meals = [
   'mickeys',
   'midpoint',
@@ -36,14 +39,21 @@ const meals = [
   'cakeMe',
   'keffce',
 ];
-const coffee = {
-  mickeys: [80.82, 127.2],
-  arabica: [115.8, 127.25],
-  cakeMe: [205.55, 137.04],
-  keffce: [210.24, 94.68, 0],
-  street6Back2: [151.55, 57.17, 0],
-  kafesFirin: [171.75, 94.68, 0],
+/** Who works in which restaurant, where its counter leaves room: at the bar, at the stove behind it, at the grill. Butcha and Deli Yengeç have somebody at the case by the door. */
+const looks = {
+  mickeys: 'barista',
+  arabica: 'barista',
+  cakeMe: 'barista',
+  keffce: 'server',
+  kafesFirin: 'barista',
+  midpoint: 'barista',
+  bigChefs: 'cook',
+  quickChina: 'cook',
+  sencam: 'cook',
+  pizza: 'cook',
+  cozinha: 'server',
 };
+const post = room => (looks[room] ? { look: looks[room], spots: [rooms[room].staff] } : { look: 'barista', spots: [[151.55, 57.17, 0]] });
 const cafes = [
   ['street6Back2', 9],
   ['kafesFirin', 11],
@@ -51,7 +61,6 @@ const cafes = [
 const diners = [...meals.map((room, i) => [room, turns(i)]), ...cafes.map(([room, i]) => [room, turns(i)])];
 // The aisle between two banks of tables at the north walk coffee counter.
 const lineHours = turns(2, 5, 6);
-const chairs = ['tubChair'];
 const main = row => ({ storey: 1, ...row });
 
 /** Two visitors crossing together have their own clothes and the same hours. */
@@ -60,16 +69,16 @@ export const families = [
   ['ankuva', 2, 'uncle', 'boy'],
   ['center', 1, 'aunt', 'girl'],
 ].map(([file, storey, adult, child]) => {
-  const looks = [adult, child];
+  const pair = [adult, child];
   return {
     name: file + '-family-' + storey,
     file,
     most: 2,
-    looks,
+    looks: pair,
     rows: [
       {
         storey,
-        looks,
+        looks: pair,
         does: 'pass',
         many: 2,
         together: [0, 1, 0],
@@ -100,7 +109,7 @@ export const CENTER = [
   [
     ...market.names.map(room => ({ room, does: 'pass', many: 0, along: [] })),
     ...shops.flatMap((rooms, i) => rooms.map(room => trade(room, turns(i)))),
-    ...diners.map(([room, hours]) => table(room, hours, coffee[room] ? chairs : undefined, 1)),
+    ...diners.map(([room, hours]) => table(room, hours, rooms[room]?.seats ?? ['tubChair'], 1)),
     {
       room: 'newWalk2Front1',
       does: 'wait',
@@ -123,18 +132,13 @@ export const CENTER = [
 export const CENTER_STAFF = [
   ...marketStaff.map(post => ({ ...post, hours: DAY })),
   barista(144.55, 55.83, lineHours),
-  ...diners
-    .filter(([room]) => coffee[room])
-    .map(([room, hours]) => {
-      const [x, z, yaw] = coffee[room];
-      return barista(x, z, hours, yaw);
-    }),
+  ...diners.filter(([room]) => looks[room] || !rooms[room]).map(([room, hours]) => ({ storey: 1, ...post(room), hours })),
   { look: 'server', spots: [[43.3, 81.7, Math.PI]], hours: turns(0) },
   ...[0, 1, 2, 3, 4, 5].map(i => ({
     look: i % 2 ? 'server' : 'cook',
     spots: [
-      [4.6, 80 + (i + 0.35) * 5, Math.PI / 2],
-      [4.6, 80 + (i + 0.6) * 5, Math.PI / 2],
+      [4.72, 80 + (i + 0.35) * 5, Math.PI / 2],
+      [4.72, 80 + (i + 0.6) * 5, Math.PI / 2],
     ],
     hours: i ? turns(i, i + 6) : turns(6),
   })),

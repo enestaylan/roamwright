@@ -4,8 +4,11 @@
  *
  * @module
  */
-import { ROOM_USES } from 'roamwright/geometry/rooms/room-uses.js';
-import { MALL_USES, stockedWith, splitTableRows } from 'roamwright/geometry/rooms/mall-uses.js';
+import { cooksWall } from 'roamwright/geometry/rooms/dining-rooms.js';
+import { fromFront } from 'roamwright/geometry/rooms/dining-sets.js';
+import { MALL_USES, stockedWith } from 'roamwright/geometry/rooms/mall-uses.js';
+import { GLASS_ROOMS } from './dining.js';
+import { STATION_ROOMS } from './dining-station.js';
 import { WARES } from './goods.js';
 
 const wood = colour => ({ surface: 'wood', colour }),
@@ -31,7 +34,7 @@ export const FASHION_CLOTHES = garments(0x26344d, 0x8b8f96, 0xd8d4c8, 0x7d2f34, 
 export const STREET_SOUTH = [
   [
     { sign: 'WATSONS', use: CHEMIST, browColor: 0x1f8f94, floor: tile(0xe4e6e2), wall: paint(0xe8efe8), wide: 7 },
-    { sign: 'SİMİT CENTER', use: 'foodCounter', browColor: 0x7a4a1c, floor: tile(0xd8c8a8) },
+    { sign: 'SİMİT CENTER', use: 'foodCounter', door: 5.2, browColor: 0x7a4a1c, floor: tile(0xd8c8a8) },
   ],
   [
     clothes('İPEKYOL', [0xb05a6a, 0xe8d8d0, 0x5a3a4a, 0xd8a8a0], { floor: wood(0xb8a48a) }),
@@ -61,7 +64,14 @@ export const STREET_NORTH = [
   ],
   [
     { sign: 'SAAT & SAAT', use: 'jewelShop', wide: 6, floor: wood(0x7a5a3c) },
-    { sign: 'COFFEEMANIA', use: 'cafe', browColor: 0x4a3626 },
+    {
+      sign: 'COFFEEMANIA',
+      use: 'cafe',
+      browColor: 0x4a3626,
+      style: { tubChair: { cloth: 0x3f4d48 }, roundTable: { wood: 0x6a4a34 } },
+      floor: wood(0x8a6a4a),
+      wall: paint(0xb9aa92),
+    },
     { name: 'linkEast', wide: 9, passage: ['passEast'] },
     { sign: 'SAMSUNG', use: PHONES, wide: 11, browColor: 0x14274e, floor: tile(0xd9dde0) },
   ],
@@ -76,7 +86,7 @@ export const NEW_WALK = {
   ],
   front: [
     [{ name: 'passWest', wide: 7, passage: ['linkWest'] }, { sign: 'FLORMAR', use: CHEMIST, wide: 8, browColor: 0xb0305c }, { sign: 'YVES ROCHER', use: CHEMIST, browColor: 0x2f6a3a, wall: paint(0xeef2e4) }], // prettier-ignore
-    [{ sign: 'KAHVE DÜNYASI', use: 'cafe', wide: 18, browColor: 0x5a3a24 }, { name: 'passEast', wide: 9, passage: ['linkEast'] }, { sign: 'supplementler.com', use: CHEMIST, browColor: 0x1d2226 }], // prettier-ignore
+    [{ sign: 'KAHVE DÜNYASI', use: 'cafe', wide: 18, browColor: 0x5a3a24, style: { tubChair: { cloth: 0x8a3a24 } }, floor: tile(0xc9b79c), wall: paint(0xd8c8a8) }, { name: 'passEast', wide: 9, passage: ['linkEast'] }, { sign: 'supplementler.com', use: CHEMIST, browColor: 0x1d2226 }], // prettier-ignore
     [clothes('woow baby', [0xe0a83a, 0x5aa0b8, 0xd86a5a, 0x8ab05a], { wide: 12, wall: paint(0xf4ead0), browColor: 0xe9b7b0, ...inkOf(0x4a3a3a) }), { sign: 'SIEMENS', use: PHONES, wide: 11, browColor: 0x0f8a8a }, { sign: 'B&G STORE', use: 'shoeShop', browColor: 0xc4561a }], // prettier-ignore
   ],
 };
@@ -92,45 +102,34 @@ export const BRANDS = [
   ['woow baby', 0xb86a6a],
 ];
 
-// The three dining rooms run twice as deep as the shops beside them. Two groups
-// of tables leave a cross aisle and give the court windows their own seats.
-const windows = { first: 0.72, second: 0.25, askew: 0.28 },
-  coffee = splitTableRows(ROOM_USES.cafe, { ...windows, count: 2 }),
-  kitchen = splitTableRows(MALL_USES.eatingPlace, { ...windows, count: 3 });
-
 /** By the second walk, whose southern rooms look out on the court: the first beside the travelators, the last at the coloured gable. */
 export const GLASS_WALK = [
   { sign: 'BİND ÇİKOLATA', use: 'jewelShop', wide: 9.2, browColor: 0x4a2418 },
-  { sign: 'MICKEY’S', use: coffee, wide: 26, browColor: 0x2a2c2e, door: 5, name: 'mickeys', floor: wood(0x9a7650) },
-  { sign: 'BIG CHEFS STUDIO', use: kitchen, wide: 14.8, browColor: 0x7a2a1c, door: 4, name: 'bigChefs', floor: tile(0xb89a7a) },
-  { ...{ sign: 'ARABICA', use: coffee, name: 'arabica', browColor: 0x141414, floor: wood(0x7a5638), wall: paint(0x3b3632) }, letters: { color: 0xf0c870, high: 0.5 } }, // prettier-ignore
+  ...['mickeys', 'bigChefs', 'arabica'].map(name => GLASS_ROOMS[name].shop),
 ];
 
-/** The counters of the food court, "FASTFOOD LEZZETLERİ". */
-export const FOOD = [
+// What `foodCounter` has at its front and sides: the cooks have a wall of their own behind them, before the windows.
+const COUNTER = { use: MALL_USES.foodCounter.filter(({ against }) => against !== 'back'), floor: tile(0x9c988e), wall: tile(0xd8d4ca), door: 4.6, brow: 0.8 }, // prettier-ignore
+  COOKS = cooksWall({ at: [2.5, 5.1], wide: 4.8, high: 4.18, color: 0xd8d4ca });
+
+// The food court's names and their colours, from its northern end.
+const COURT = [
   ['BURGER KING', 0x7a3a1c],
   ['KFC', 0xb3262b],
   ['ARBY’S', 0x9a2a24],
   ['SUBWAY', 0x2f7a3a],
   ['PİTTE', 0xc87a1c],
   ['ZEYNEL ÇİLLİ', 0x8a5a1c],
-].map(([sign, browColor]) => ({ sign, browColor, use: 'foodCounter', floor: tile(0x9c988e), wall: tile(0xd8d4ca), door: 4.6, brow: 0.8 }));
+];
+/** The counters of the food court, "FASTFOOD LEZZETLERİ". */
+export const FOOD = COURT.map(([sign, browColor], i) => ({ ...COUNTER, sign, browColor, room: { things: fromFront({ area: [0, 80 + 5 * i, 8, 85 + 5 * i], towards: '-x' }, COOKS) } })); // prettier-ignore
 
-const RAW = { wall: paint(0x4d4a46), floor: wood(0x7d5f42), ceiling: { colour: 0x2f3032 } };
 /** The restaurants of Bilkent Station along the water, north and south of it from the court to the cinema. */
 export const STATION = {
   north: [
-    { sign: 'BUTCHA', use: 'eatingPlace', name: 'butcha', browColor: 0x1c1a19, ...RAW, wide: 12 },
-    { sign: 'KAFES FIRIN', use: 'cafe', name: 'kafesFirin', browColor: 0x33291f, ...RAW, wide: 11.4 },
+    ...['butcha', 'kafesFirin'].map(name => STATION_ROOMS[name].shop),
     { name: 'toStation2', wide: 8, passage: ['toStation1'] },
-    { sign: 'PIZZA IL FORNO', use: 'eatingPlace', name: 'pizza', browColor: 0x6a1c1a, ...RAW, wide: 10 },
-    { sign: 'COZINHA', use: 'eatingPlace', name: 'cozinha', browColor: 0x23302a, ...RAW, wide: 10 },
-    { sign: 'KEFFÇE', use: 'cafe', name: 'keffce', browColor: 0x3a2a1c, ...RAW },
+    ...['pizza', 'cozinha', 'keffce'].map(name => STATION_ROOMS[name].shop),
   ],
-  south: [
-    { sign: 'midpoint', use: 'eatingPlace', name: 'midpoint', browColor: 0x1b1d1f, ...RAW, wide: 23, door: 4, letters: { high: 0.5 } },
-    { sign: 'DELİ YENGEÇ', use: 'eatingPlace', name: 'deliYengec', browColor: 0x1c4a5a, ...RAW, wide: 12 },
-    { sign: 'ŞENÇAM KÖFTECİSİ', use: 'eatingPlace', name: 'sencam', browColor: 0x4a1f18, ...RAW, wide: 13 },
-    { sign: 'CAKE ME', use: 'cafe', name: 'cakeMe', browColor: 0x7a4a56, ...RAW },
-  ],
+  south: ['midpoint', 'deliYengec', 'sencam', 'cakeMe'].map(name => STATION_ROOMS[name].shop),
 };
