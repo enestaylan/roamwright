@@ -14,13 +14,32 @@ const DARK = 0x24282b,
   SIDEWAYS = Math.PI / 2;
 
 /** The colours of the panes, as the photographs have them in the shade. */
-const PANES = [0xbd5147, 0xe28b4b, 0xc6d049, 0x38955c, 0x365ebc, 0x94b73a];
+const PANES = [0xb74743, 0xe78940, 0xcbd749, 0x30985a, 0x315ac8, 0x849a39];
 
 /** Where the gable stands in the south wall, between which two x, and the wall's z there. */
 export const GABLE = { from: 126, to: 142, z: 116.17 };
 
 /** The coloured panes over its doors. */
-export const TINTS = { colours: PANES, from: 1, unbacked: [1], shine: 0.16, outward: 0.17 };
+export const TINTS = {
+  colours: PANES,
+  from: 2,
+  unbacked: [2],
+  shine: 0.16,
+  outward: 0.13,
+  // Around/17, bottom to top. The door frame faces into the hall, so each row starts at the street's right.
+  // Around/14 gives the left edge. A steel course divides the low panels from the upper four rows.
+  layout: [
+    [3, 5, 5, 5, 4, 3, 3, 0, 0, 1],
+    [],
+    [1, 3, 3, 1, 1, 0, 4, 4, 3, 3],
+    [4, 0, 0, 4, 4, 3, 2, 3, 1, 0],
+    [4, 3, 0, 4, 1, 0, 2, 3, 4, 0],
+    [0, 3, 2, 2, 3, 3, 2, 0, 3, 4],
+  ],
+};
+
+/** Dark aluminium automatic leaves at the three entrances. */
+export const SLIDING = { wide: 2.8, high: 2.4, kind: 'sliding', leaves: 2, look: { color: DARK, handle: 'none', stile: 0.09, foot: 0.15 } };
 
 /** How far the sunken court lies under the ground floor, metres. */
 export const DEEP = 3.4;
@@ -91,8 +110,8 @@ const court = [
 ];
 
 const gable = [
-  { thing: 'gableCanopy', wide: 16, deep: 6.4, eaves: 8.6, rise: 2.9, across: 5, along: 4, cheeks: 4.1, gable: PANES.slice(0, 5), color: DARK, places: [[NAVE, 116.4, 0]] }, // prettier-ignore
-  letters('GİRİŞ', 0.3, 0xe8e6de, NAVE, 2.86, 116.36, 0, { out: 0.02 }),
+  { thing: 'gableCanopy', wide: 16, deep: 6.4, eaves: 8.6, rise: 2.9, across: 5, along: 7, blinds: 0.2, bar: 0.095, cheeks: 4.1, gable: PANES.slice(0, 5), color: DARK, places: [[NAVE, 116.4, 0]] }, // prettier-ignore
+  letters('GİRİŞ', 0.21, 0xf1f0eb, NAVE + 6.75, 2.47, 115.984, 0.00329, { fit: 1.25, out: 0.02 }),
 ];
 
 // the wall of the cafés beside it: the names that hang on its short side, timber slats and dark steel before the long one
@@ -126,8 +145,8 @@ const restaurants = [
     out: 0.9,
     each: 2.7,
     stars: 12,
-    mesh: 0xc4beb2,
-    color: 0x8f8e88,
+    mesh: 0xb8b4ab,
+    color: 0x696b6c,
     places: [[STATION.x - 0.02, 127.2, -SIDEWAYS]],
     y: 4.5,
   },
@@ -157,8 +176,8 @@ const restaurants = [
     out: 0.7,
     each: 3.2,
     stars: 9,
-    mesh: 0xc4beb2,
-    color: 0x8f8e88,
+    mesh: 0xb8b4ab,
+    color: 0x696b6c,
     places: [[185.6, STATION.z + 0.02, 0]],
     y: 5.3,
   },
@@ -276,8 +295,8 @@ export const around = {
         y: -0.03,
         surface: 'flags',
         seed: 110,
-        colour: 0xb4b0a7,
-        wear: 0.45,
+        colour: 0xb1b0aa,
+        wear: 0.53,
         edge: { width: 0.2, surface: 'granite', colour: 0x8f8b83 },
       },
     },

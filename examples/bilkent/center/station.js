@@ -5,6 +5,7 @@
  * @module
  */
 import { shopArcade } from 'roamwright/geometry/premises/shop-arcade.js';
+import { SLIDING } from './outside.js';
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 import { STATION } from './shops.js';
 
@@ -79,8 +80,8 @@ export const stationRooms = height =>
       rooflights: { at: [[(WEST + EAST) / 2, MIDDLE, 58, 6.6]], high: 0.5, colour: STEEL, lining: 0x33363a, pitched: { rise: 2.2, truss: 4.8, every: 1.6 } }, // prettier-ignore
       doors: [
         {
-          ...{ at: [152.75, MIDDLE], wide: 2.8, kind: 'sliding', leaves: 2 },
-          glazed: { wide: 8.4, high: 5, across: 6, up: [2.6, 1.2, 1.2], frame: STEEL },
+          ...{ at: [152.75, MIDDLE], ...SLIDING },
+          glazed: { wide: 8.4, high: 5, across: 6, up: [2.4, 1.3, 1.3], bar: 0.08, frame: STEEL },
         },
       ],
     },
