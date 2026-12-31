@@ -17,7 +17,7 @@
  */
 
 import * as THREE from 'three';
-import { releaseArray, releaseIndexArray, releasePositionArray } from '../../geometry/meshes/geometry-view.js';
+import { holdAlone, releaseArray, releaseIndexArray, releasePositionArray } from '../../geometry/meshes/geometry-view.js';
 import { vehicleForms } from '../../geometry/vehicles/vehicle-jobs.js';
 import { vehicleKinds } from '../../geometry/vehicles/vehicle-kinds.js';
 import { createVehicleGround, tyresOf } from './vehicle-ground.js';
@@ -66,8 +66,6 @@ function vehicleGeometry(parts, copies, plainer = null) {
       ),
     );
   geometry.computeBoundingSphere(); // while its corners are here
-  if (plainer) for (const attribute of Object.values(geometry.attributes)) attribute.isOwn = true; // joined here, for this alone
-  for (const [name, attribute] of Object.entries(copies)) geometry.setAttribute(name, attribute);
   const index = plainer
     ? joined(
         Uint32Array.from(parts.index),
@@ -75,6 +73,8 @@ function vehicleGeometry(parts, copies, plainer = null) {
       )
     : parts.index;
   geometry.setIndex(new THREE.BufferAttribute(index, 1).onUpload(releaseIndexArray));
+  if (plainer) holdAlone([geometry.index, ...Object.values(geometry.attributes)]); // joined here, for this alone
+  for (const [name, attribute] of Object.entries(copies)) geometry.setAttribute(name, attribute);
   geometry.setDrawRange(0, parts.index.length);
   return geometry;
 }

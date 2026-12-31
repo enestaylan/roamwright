@@ -9,7 +9,9 @@
  * @need a worker that does named jobs for the page
  * @module
  */
-import { atOnce, isWork } from '../frames/in-steps.js';
+import { isWork } from '../frames/in-steps.js';
+
+const HEARS = 12; // milliseconds after which long work hears whether somebody is in a hurry
 
 // Until the messages that have come are handed out. (A timer waits 4 ms once they follow one another.)
 function turn() {
@@ -46,7 +48,8 @@ function transferList(result) {
 /**
  * Bind a pool worker to a message port. Jobs receive the input carried in the
  * request, and may answer with a generator (runtime/frames/in-steps.js), which is run to its end. A loader returns a module exposing a jobs
- * object, which may supply several handlers at once. Requests, including asynchronous work, finish FIFO, but for one in a hurry (`isUrgent`), which goes before all that wait. ArrayBuffers in a
+ * object, which may supply several handlers at once. Requests, including asynchronous work, finish FIFO, but for one in a hurry (`isUrgent`), which goes before all that wait,
+ * and has a generator put aside until it is done. ArrayBuffers in a
  * successful result transfer to the caller. A handler that needs its own copy must keep a separate buffer before returning the
  * result.
  *
@@ -71,23 +74,38 @@ export function attachWorker({ port, jobs = {}, loaders = {} }) {
     await load(name);
     return null;
   });
-  async function answer({ job, input, number }) {
+  // Runs work to its end; whoever is in a hurry comes in between two of its steps, but not into what was itself asked for so.
+  async function finish(work, isUrgent) {
+    for (let heard = performance.now(); ; ) {
+      const step = work.next();
+      if (step.done) return step.value;
+      if (isUrgent || performance.now() - heard < HEARS) continue;
+      await turn();
+      for (let next = takeHurried(); next; next = takeHurried()) await answer(next);
+      heard = performance.now();
+    }
+  }
+  async function answer({ job, input, number, isUrgent = false }) {
     try {
       await load(job);
       const answer = await handlers.get(job)(input),
-        result = isWork(answer) ? atOnce(answer) : answer;
-      port.postMessage({ result, number }, transferList(result));
+        yields = isWork(answer),
+        result = yields ? await finish(answer, isUrgent) : answer;
+      port.postMessage({ result, number, yields }, transferList(result));
     } catch (error) {
       port.postMessage({ error: String(error?.message ?? error) || 'Job failed', number });
     }
   }
-  const waiting = [];
+  const waiting = [],
+    takeHurried = () => {
+      const at = waiting.findIndex(({ isUrgent }) => isUrgent);
+      return at < 0 ? null : waiting.splice(at, 1)[0];
+    };
   let isWorking = false;
   async function workOff() {
     isWorking = true;
     while (waiting.length) {
-      const hurried = waiting.findIndex(({ isUrgent }) => isUrgent);
-      await answer(waiting.splice(Math.max(0, hurried), 1)[0]);
+      await answer(takeHurried() ?? waiting.shift());
       if (waiting.length) await turn(); // so that what was sent meanwhile is among those to choose from
     }
     isWorking = false;

@@ -348,7 +348,7 @@ export const MAIN_WALK = [
 
 /** Single trees in the paving, each in its square of earth: the cedar on the left where the main walk opens to the fountain, and the planes whose shade covers the east of that place. */
 export const SINGLES_IN_PITS = {
-  cedar: ['-31,156.4', 0.95],
+  cedar: ['-31,156.4 36,-111.7', 0.95], // the second in the court of the library, before its bridge
   plane: ['-12.4,128.6 -11.7,135.6 -12.9,121.3 -5.2,124.4 -12.2,142.9 -4.6,146.8 -19.4,142.2 -19.8,120.6 -5.9,117.3', 0.98],
 };
 
@@ -374,8 +374,8 @@ export const GROUPS = [
 export const SINGLES = {
   youngBirch: ['-55.1,28.4 -55.6,33.9 -54.6,38.4 -57.9,43.2', 1.02],
   crimson: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8', 0.95],
-  redPlum: ['-40.8,72 -41,88 -24,71 -23.6,89', 0.95],
-  plane: ['-10.6,79 -12.4,89 -11,93 -12.4,104 -12.6,109', 0.8],
+  redPlum: ['-39.8,72 -41,88 -24,71 -23.6,89', 0.95],
+  plane: ['-10.6,79 -12.4,89 -11,93 -12.4,104 -12.6,109 64.3,-671.2', 0.8], // the last on the island before the long house of the staff
   blueSpruce: ['-61,20 -60,29', 0.95],
   cypress: ['563.6,-1339.4 641.5,-1377.6 684.3,-1398.1', 0.55],
 };
@@ -413,7 +413,7 @@ export const BY_ODEON = {
   blueSpruce: ['332.5,-741 334,-735 332,-729.5 334.6,-724 333,-700 331.8,-694 334.2,-688.5 332.4,-683 333.6,-676 332,-670', 1.05],
   cedar: ['336.5,-738 337,-727 336.8,-705 337.4,-691 336.2,-679.5', 1.05],
   birch: ['331,-764.5 332.6,-768.5 330.4,-772 334,-761', 1],
-  redPlum: ['281.4,-762.4 281.2,-662.9', 1.05],
+  redPlum: ['281.4,-762.4 282.1,-665.6', 1.05],
 };
 
 /** Before the pierced piers of the Faculty of Law: dark spruces as tall as its first floor, one at each bay and pier. */
@@ -464,6 +464,12 @@ export const STRIPS = [
     trees: [{ kinds: ['maple', 'birch', 'locust', 'maple'], every: 6, back: 4.4, chance: 0.9, needs: 3.5, size: [0.55, 0.85] }],
     low: [{ kinds: ['privet'], every: 2.05, back: 2.5, loose: 0.01, needs: 0.9, isHedge: true, size: [0.92, 1.06] }],
   },
+  // to both hands of MA's steps, between the pavement and the wall: rounded hedges with green maples and ashes over them (south-middle 49)
+  ...['111.3,182 109.7,193.4', '110,202 107.4,214'].map(line => ({
+    line,
+    trees: [{ kinds: ['ash', 'maple', 'lime'], every: 5.2, back: 2.2, side: 1, loose: 0.2, needs: 2, size: [0.7, 0.9] }],
+    low: [{ kinds: ['privet'], every: 1.3, back: 0.7, side: 1, loose: 0.1, needs: 0.7, isHedge: true, size: [1, 1.25] }],
+  })),
   // what grew over the walls of the lane between H and T
   {
     line: '50,101.6 82,103.4 104,107.4',
@@ -475,9 +481,6 @@ export const STRIPS = [
     low: [{ kinds: ['thicket', 'lilac', 'spreadingJuniper', 'ivyBank'], every: 1.7, run: 7, back: 0, deep: 1.6, apart: 1.6, seek: 4, side: -1, loose: 0.35, needs: 1, chance: 0.75, size: [0.9, 1.35] }],
   },
 ]; // prettier-ignore
-
-/** The young trees of the car parks. */
-export const LOT_KINDS = ['maple', 'ash', 'lime', 'maple', 'plane'];
 
 const MARIGOLDS = [0xf0bd17, 0xf4cc2c, 0xeeb410, 0xd9701a],
   BEDDING = [0xb3202a, 0xe8e4dc, 0x7a3f96, 0xc2303a];

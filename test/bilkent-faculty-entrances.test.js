@@ -3,15 +3,27 @@ import test from 'node:test';
 import { plans } from '../examples/bilkent/buildings.js';
 import plan, { around } from '../examples/bilkent/buildings/a-h-ma.js';
 import tower, { around as adjoining } from '../examples/bilkent/buildings/t.js';
+import { STEPS } from '../examples/bilkent/data/map.js';
 import { campusGround } from '../examples/bilkent/ground.js';
+import { ownOf } from '../examples/bilkent/levels.js';
 import { GB } from '../geometry/builder/builder.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
+import { readMapLine } from '../geometry/maps/map-features.js';
 import { groundAround } from '../geometry/premises/around-house.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
 import { hangDoor } from '../geometry/premises/hung-ways.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { EYE, goTo, visit } from './visit-building.js';
 
-test('the four faculty approaches and the return to T meet their treads at both ends', () => {
+// The points of a line, so many metres apart at most.
+const bentAt = (points, apart) =>
+  points.slice(1).flatMap(([x, z], i) => {
+    const [a, b] = points[i],
+      parts = Math.ceil(Math.hypot(x - a, z - b) / apart);
+    return Array.from({ length: parts }, (_, k) => [a + ((x - a) * (k + 1)) / parts, b + ((z - b) * (k + 1)) / parts]);
+  });
+
+test('the faculty approaches and the return to T meet their treads at both ends', () => {
   const ground = campusGround(plans),
     land = layCountry(ground),
     faults = [],
@@ -22,8 +34,8 @@ test('the four faculty approaches and the return to T meet their treads at both 
     approaches = groundAround(plan, around).flights,
     fronts = approaches.filter(f => !f.isRamp),
     west = fronts.find(f => f.steps === 16);
-  assert.equal(fronts.length, 4);
-  assert.equal(approaches.length, 6);
+  assert.equal(fronts.length, 6);
+  assert.equal(approaches.length, 7);
   assert.ok(fronts.every(flight => flight.rail && flight.cheeks));
   assert.equal(west.width, 10);
   assert.deepEqual(west.rail.at, [0.5]);
@@ -35,6 +47,7 @@ test('the four faculty approaches and the return to T meet their treads at both 
     y1,
     steps,
     isRamp,
+    meets,
   } of [...approaches, corner]) {
     const length = Math.hypot(a - x, b - z),
       dx = (a - x) / length,
@@ -45,9 +58,11 @@ test('the four faculty approaches and the return to T meet their treads at both 
     );
     for (const side of [-0.75, 0.75]) {
       const sample = (d, y) => near(x + dx * d - dz * side, z + dz * d + dx * side, y);
-      sample(-0.22, y0);
+      if (!meets) sample(-0.22, y0);
       if (isRamp) for (const u of [0.1, 0.5, 0.9]) sample(length * u, y0 + (y1 - y0) * u);
-      else for (let step = 1; step <= steps; step++) sample(((step - 0.5) * length) / steps, y0 + ((y1 - y0) * step) / steps);
+      else
+        // (the lowest steps of one that meets a sloping street run out in its paving)
+        for (let step = meets ? 5 : 1; step <= steps; step++) sample(((step - 0.5) * length) / steps, y0 + ((y1 - y0) * step) / steps);
       sample(length + 0.22, y1);
     }
   }
@@ -58,6 +73,37 @@ test('the four faculty approaches and the return to T meet their treads at both 
   ])
     near(x, z, west.y0);
   assert.deepEqual(faults, []);
+});
+
+test('steps a house brings with it go up or down as the map tells those steps', () => {
+  const { flights } = campusGround(plans),
+    told = STEPS.filter(({ climbs }) => climbs),
+    known = told.flatMap(row => {
+      const line = readMapLine(row.line),
+        flight = ownOf(line, flights);
+      return flight ? [{ ...row, points: line, flight }] : [];
+    }),
+    wrong = known.filter(({ climbs, points: [[x, z]], flight: { from, to, y0, y1 } }) => {
+      const isUp = Math.hypot(x - from[0], z - from[1]) < Math.hypot(x - to[0], z - to[1]) === y1 > y0;
+      return isUp !== climbs > 0;
+    });
+  assert.ok(known.length >= told.length / 2, `${known.length} of ${told.length} are looked at`);
+  assert.deepEqual(wrong.map(({ line }) => line), []); // prettier-ignore
+});
+
+test('one comes to MA down its steps from the avenue, or without a step from where the pavement has fallen to its floor', () => {
+  const land = layCountry(campusGround(plans)),
+    [cos, sin] = [Math.cos(plan.turn), Math.sin(plan.turn)],
+    heightAt = (x, z) => land.heightAt(plan.at[0] + x * cos + z * sin, plan.at[1] - x * sin + z * cos) - plan.y,
+    door = readBuilding(plan).doors.find(({ name }) => name === 'east main'),
+    way = bentAt([[94, 30.1], [88.1, 30.4], [88.1, 41], [85, 43.1]], 1); // prettier-ignore
+  assert.equal(door.y, 0, 'on the lowest floor');
+  assert.ok(Math.abs(heightAt(85, 43.1)) < 0.05 && Math.abs(heightAt(80, 48)) < 0.05, 'the forecourt lies level with it');
+  assert.ok(heightAt(93, 44.9) > 0.9, 'the pavement of the avenue lies over it');
+  for (const [i, [x, z]] of way.slice(1).entries()) {
+    const rise = Math.abs(heightAt(x, z) - heightAt(...way[i])) / Math.hypot(x - way[i][0], z - way[i][1]);
+    assert.ok(rise < 0.08, `a slope of ${rise.toFixed(2)} at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+  }
 });
 
 test('the landings have room to walk under each porch and back through its moving leaves', () => {

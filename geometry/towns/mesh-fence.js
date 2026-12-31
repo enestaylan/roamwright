@@ -18,20 +18,34 @@
  *     { line: [[54, 0], [60, 0]] },
  *   ],
  * });
- * scene.add(cityMesh(faces, kit.outside), createWireMesh([...panels, ...drive.panels], { uniforms }));
+ * // On a low wall of stone up a slope.
+ * const garden = buildMeshFence(faces, { line: [[70, 0], [90, 0]], high: 1.5, wall: { high: 0.9, thick: 0.35, stuff: ['stone', 0x9a9184, 0.6] }, heightAt: x => 0.05 * (x - 70) });
+ * scene.add(cityMesh(faces, kit.outside), createWireMesh([...panels, ...drive.panels, ...garden.panels], { uniforms }));
  * ```
  *
  * @level part
  * @need a chain-link fence or a mesh cage round a court, a playground, a yard or bins
  * @module
  */
+import { leaningSlab } from '../builder/city-lean.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { tellUnknown } from '../../runtime/kinds/check-options.js';
 
 const SUNK = 0.35, // metres that a post goes into the ground
   LIFT = 0.05, // from the ground to the mesh
-  USUAL = { high: 3.5, post: 2.9, half: 0.03, rail: 0.021, middle: null, braced: false, roundPosts: false, colour: 0x8f9694, wear: 0.5 },
+  USUAL = {
+    high: 3.5,
+    post: 2.9,
+    half: 0.03,
+    rail: 0.021,
+    middle: null,
+    braced: false,
+    roundPosts: false,
+    colour: 0x8f9694,
+    wear: 0.5,
+    wall: null,
+  },
   KNOWN = [...Object.keys(USUAL), 'line', 'closed', 'gates', 'heightAt'];
 
 /**
@@ -41,6 +55,8 @@ const SUNK = 0.35, // metres that a post goes into the ground
  * @property {boolean} [braced=false] Diagonal stays next to the gate posts.
  * @property {boolean} [roundPosts=false] Capped tubular uprights.
  * @property {boolean | null} [middle=null] Whether a rail runs half-way up; from 2.4 m on, if not said. @property {number} [colour=0x8f9694] sRGB, of the posts. @property {number} [wear=0.5] 0 to 1.
+ * @property {{ high: number, thick: number, stuff: [string, number, number] } | null} [wall=null] A low wall under it, which has no gates: a name of `SURFACE`, its sRGB colour and how worn it is.
+ *   The posts then stand on it, and `high` counts from its top.
  */
 
 /**
@@ -74,9 +90,11 @@ export function buildMeshFence(faces, { runs, ...form }) {
 function buildRun(faces, form, { panels, solids }) {
   const slip = Object.keys(form).find(key => !KNOWN.includes(key));
   if (slip) throw new TypeError(`buildMeshFence: ${tellUnknown('option', slip, KNOWN)}`);
-  const { line, closed = false, gates = [], heightAt = () => 0 } = form,
-    { high, post, half, rail, middle, braced, roundPosts, colour, wear } = { ...USUAL, ...form },
+  const { line, closed = false, gates = [], heightAt: landAt = () => 0 } = form,
+    { high, post, half, rail, middle, braced, roundPosts, colour, wear, wall } = { ...USUAL, ...form },
+    heightAt = wall ? (x, z) => landAt(x, z) + wall.high : landAt,
     hasMiddle = middle ?? high >= 2.4,
+    thick = wall ? wall.thick / 2 : 0.08, // half of what one cannot walk through
     round = closed ? [...line, line[0]] : line,
     ways = gates.map(({ at, width = 1.1, high: tall = 2.1, open = 0, pair = false }) => ({
       from: at,
@@ -85,9 +103,12 @@ function buildRun(faces, form, { panels, solids }) {
       pair,
       open,
     }));
-  faces.use(SURFACE.metal, C(colour), wear);
+  if (wall && gates.length)
+    throw new RangeError('A mesh fence on a wall has no gates: tell the stretches on either side as runs of their own');
+  const steel = () => faces.use(SURFACE.metal, C(colour), wear);
+  steel();
 
-  const upright = (x, z, [ax, az], up, into = SUNK) => {
+  const upright = (x, z, [ax, az], up, into = wall ? 0.05 : SUNK) => {
     const y = heightAt(x, z);
     faces.place({ x, y, z, ax, az, nx: -az, nz: ax });
     if (roundPosts) {
@@ -103,14 +124,22 @@ function buildRun(faces, form, { panels, solids }) {
     const [y0, y1] = [heightAt(x0, z0), heightAt(x1, z1)],
       long = Math.hypot(x1 - x0, z1 - z0) || 1;
     faces.place({ x: x0, y: y0, z: z0, ax: (x1 - x0) / long, az: (z1 - z0) / long, nx: -(z1 - z0) / long, nz: (x1 - x0) / long });
+    if (wall) {
+      const stone = { long, rise: y1 - y0, low: -wall.high - SUNK, over: 0, half: wall.thick / 2 };
+      faces.use(SURFACE[wall.stuff[0]], C(wall.stuff[1]), wall.stuff[2]);
+      leaningSlab(faces, stone);
+      faces.slab([0, 0], [stone.low, 0], [-stone.half, stone.half], SIDE.left);
+      faces.slab([long, long], [stone.low + stone.rise, stone.rise], [-stone.half, stone.half], SIDE.right);
+      steel();
+    }
     for (const up of rails) faces.bar([0, up, 0], [long, up + y1 - y0, 0], rail);
     panels.push({ foot: [[x0, y0 + low, z0], [x1, y1 + low, z1]], top: [[x0, y0 + over, z0], [x1, y1 + over, z1]] }); // prettier-ignore
     return [y0, y1];
   }
   const bar = ([x0, z0], [x1, z1], up, ground) => {
     const long = Math.hypot(x1 - x0, z1 - z0) || 1,
-      [sx, sz] = [(-(z1 - z0) / long) * 0.08, ((x1 - x0) / long) * 0.08];
-    solids.push({ points: [[x0 - sx, z0 - sz], [x1 - sx, z1 - sz], [x1 + sx, z1 + sz], [x0 + sx, z0 + sz]], y0: Math.min(...ground) - SUNK, y1: Math.max(...ground) + up }); // prettier-ignore
+      [sx, sz] = [(-(z1 - z0) / long) * thick, ((x1 - x0) / long) * thick];
+    solids.push({ points: [[x0 - sx, z0 - sz], [x1 - sx, z1 - sz], [x1 + sx, z1 + sz], [x0 + sx, z0 + sz]], y0: Math.min(...ground) - SUNK - (wall?.high ?? 0), y1: Math.max(...ground) + up }); // prettier-ignore
   };
 
   let along = 0;

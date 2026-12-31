@@ -18,7 +18,7 @@
  */
 
 import * as THREE from 'three';
-import { cardOnly } from '../../geometry/rooms/card-only.js';
+import { allCardOnly } from '../../geometry/rooms/card-only.js';
 import { disposeView } from '../gpu/dispose-meshes.js';
 import { crowdGeometry } from '../../geometry/people/crowd-geometry.js';
 
@@ -249,7 +249,7 @@ export function createCrowdBatches({
       tall: look.h || 1,
       rig,
       // (their arrays are only on the card once they were drawn: a crowd raised anew draws views of the same)
-      geos: made.figures.map(arrays => cardOnly(crowdGeometry(arrays))),
+      geos: allCardOnly(made.figures.map(arrays => crowdGeometry(arrays))),
       grip,
       clear: figure.armClear,
       own: ownWays(look, made, figure.sx),

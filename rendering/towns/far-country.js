@@ -9,6 +9,7 @@
  *   workers = { run: async (job, input) => jobs[job](input) },
  *   uniforms = { uNight: { value: 0 }, uAwake: { value: new THREE.Vector2(0.6, 0.2) } },
  *   country = createFarCountry({ parent: worldGroup, workers, uniforms, renderer, camera, size: 256 });
+ * world.farLand = country; // for `createWorld`: names of what lies out there wait until it stands
  * country.setLevel({ reach: 0.7 }); // `world.followLevel({ houses: true }, country.setLevel)`
  * country.update(1 / 60); // every frame
  * ```
@@ -18,6 +19,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { letGo } from '../../math/numbers/array-room.js';
 import { perspectivePointScale } from '../gpu/viewport.js';
 import { createLightPoints } from '../light/light-points.js';
 import { createFarCrowns } from '../plants/far-crowns.js';
@@ -26,7 +28,8 @@ import { createFarHouses } from './far-houses.js';
 import { createFarTraffic } from './far-traffic.js';
 import { horizonHills, paintedLand } from '../land/painted-land.js';
 
-const LAMP = 0xffb877; // sodium lamps and warm LEDs, seen together
+const LAMP = 0xffb877, // sodium lamps and warm LEDs, seen together
+  PLAIN = 0.7; // how far it has come out of the haze when one can tell what stands there
 
 /**
  * @param {object} o
@@ -40,7 +43,7 @@ const LAMP = 0xffb877; // sodium lamps and warm LEDs, seen together
  * @param {number} [o.shares=4] In how many parts the workers paint it.
  * @param {Promise<unknown> | null} [o.after=null] What the workers are to finish first: the place itself, which nobody shall wait for longer.
  * @param {number} [o.fade=2.5] Seconds in which it comes out of the haze.
- * @returns {{ group: THREE.Group, ready: Promise<void>, setLevel: (level: { reach?: number }) => void, update: (seconds: number) => void, dispose: () => void }} `ready` is kept when all of it is there. `setLevel`: at a `reach` under 1
+ * @returns {{ group: THREE.Group, ready: Promise<void>, setLevel: (level: { reach?: number }) => void, update: (seconds: number) => void, stands: () => boolean, dispose: () => void }} `ready` is kept when all of it is there. `setLevel`: at a `reach` under 1
  *   the small houses past the last of the country's `tiers` go, under 0.6 the trees there, the lamps and the traffic too.
  */
 export function createFarCountry({
@@ -94,7 +97,10 @@ export function createFarCountry({
       ]);
     if (gone) return;
     const dots = new Uint8Array(size * size * 4);
-    strips.forEach((strip, i) => dots.set(strip.dots, rows[i] * size * 4));
+    strips.forEach((strip, i) => {
+      dots.set(strip.dots, rows[i] * size * 4);
+      letGo(strip.dots);
+    });
     const painted = paintedLand({ ...net, dots, size, uniforms: { uNight, uShown } });
     group.add(painted.mesh);
     parts.push(painted);
@@ -111,6 +117,7 @@ export function createFarCountry({
         ask('woods'),
         ...names.map(name => Promise.resolve(after).then(() => workers.run('grown tree', { name }))),
       ]);
+    for (const { near, far } of grown) letGo(...Object.values(near), ...Object.values(far)); // only their pictures are drawn
     if (gone) return;
     const rowsOf = kinds => kinds.map(name => grown[names.indexOf(name)].row),
       pictured = trees && createFarTrees({ parent: group, conifers: rowsOf(trees.conifers), leafy: rowsOf(trees.leafy), tint: trees.tint, uniforms: { uShown } }); // prettier-ignore
@@ -151,6 +158,7 @@ export function createFarCountry({
       reach = to;
       drop();
     },
+    stands: () => uShown.value > PLAIN,
     update(seconds) {
       if (stands && uShown.value < 1) uShown.value = Math.min(1, uShown.value + seconds / fade);
       uGlow.value = uNight.value * uShown.value;

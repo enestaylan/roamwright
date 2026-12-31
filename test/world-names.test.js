@@ -113,6 +113,14 @@ test('a distant summit has a small name at its own height and a wall before the 
   assert.deepEqual(square({ wall: true, places }).after(2), []);
 });
 
+test('a distant summit has no name before the land it stands in is drawn', () => {
+  let stands = false;
+  const { after } = square({ places: [{ name: 'The summit', x: 0, z: 0, sight: [300, 200, -3000] }], farStands: () => stands });
+  assert.deepEqual(after(3), []);
+  stands = true;
+  assert.deepEqual(after(3), ['The summit']);
+});
+
 test('many names that come into view at once are looked for over several frames, and all are read in the end', () => {
   const places = Array.from({ length: 5 }, (_, i) => ({ name: `Tower ${i}`, x: (i - 2) * 90, z: -200, h: 40 }));
   let asked = 0;

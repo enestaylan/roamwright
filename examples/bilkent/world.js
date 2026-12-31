@@ -8,6 +8,7 @@ import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
 import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
 import { gardenWire } from './ankuva/park.js';
 import { PARK_WIRE } from './around/boulevard.js';
+import { DRIVE_WIRE } from './around/side-drives.js';
 import { WORKS_WIRE } from './data/dry-ground.js';
 import { plantOut } from 'roamwright/geometry/plants/house-green.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
@@ -37,7 +38,7 @@ import { standClosedHouses } from 'roamwright/rendering/premises/closed-houses.j
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { nearFarMesh } from 'roamwright/rendering/towns/near-far-mesh.js';
 import { createFarCountry } from 'roamwright/rendering/towns/far-country.js';
-import { cityUniforms } from 'roamwright/rendering/towns/city-material.js';
+import { OPEN_PLACE, cityUniforms } from 'roamwright/rendering/towns/city-material.js';
 import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
 import { createLineRoad } from 'roamwright/rendering/vehicles/line-road.js';
 import { carsInBays, solidsOfCars } from 'roamwright/rendering/vehicles/street-traffic-view.js';
@@ -90,9 +91,8 @@ import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } f
 
 defineCityVehicles(CABS);
 
-const OPEN_SKY = [1.18, 1.06, 0.93]; // what the light of the sky is multiplied by on walls and paving: no narrow street warms it
 const ground = campusGround(laidPlans),
-  light = cityUniforms({ skylight: OPEN_SKY, fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
+  light = cityUniforms({ ...OPEN_PLACE, fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
   life = campusLife(views[0].hour, ground.flights, () => standing.blocks, light);
 let standing = null, // what stands on that ground, once it is laid
   isClear = null; // where no tree of it stands, once somebody is led to a place
@@ -145,7 +145,9 @@ function build(world) {
     sports = new CityFaces(),
     playing = buildSportsGround(sports, land.groundAt),
     { furnished } = standing,
-    fences = [PARK_WIRE, WORKS_WIRE, GATE_WIRE, gardenWire].map(form => buildMeshFence(yards, { ...form, heightAt: land.groundAt })),
+    fences = [PARK_WIRE, WORKS_WIRE, GATE_WIRE, DRIVE_WIRE, gardenWire].map(form =>
+      buildMeshFence(yards, { ...form, heightAt: land.groundAt }),
+    ),
     quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
     trees = plantCampus(world, standing, kit.outside, () => orderTrees(world.workers));
   // hedges and low shrubs
@@ -258,6 +260,7 @@ function build(world) {
     drawn = 0;
   const near = Promise.all([campusStands, odeon.first]).then(() => (stands = true)),
     country = createFarCountry({ parent: group, workers, after: near, trees: AROUND_TREES, uniforms: { uNight: kit.uniforms.uNight, uAwake: kit.glass.uAwake }, renderer, camera }); // prettier-ignore
+  world.farLand = country;
   world.followLevel({ houses: true }, country.setLevel);
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);

@@ -232,11 +232,16 @@ const SAME = 2; // metres from the middle of the one to the run of the other
 const middleOf = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
   offOf = ([ax, az], [bx, bz]) => Math.hypot(ax - bx, az - bz),
   // the map's run may be the longer one or start a little beside: what counts is whether one lies in the other
-  offRun = (point, from, to) => nearestTo([from, to], ...point),
-  ownOf = (line, own) => {
-    const [a, b] = [line[0], line.at(-1)];
-    return own.find(({ from, to }) => Math.min(offRun(middleOf(a, b), from, to), offRun(middleOf(from, to), a, b)) < SAME);
-  };
+  offRun = (point, from, to) => nearestTo([from, to], ...point);
+/**
+ * @param {number[][]} line Steps of the map, as points `[x, z]`.
+ * @param {{ from: number[], to: number[] }[]} own The flights the houses bring with them.
+ * @returns {object | undefined} The one of a house that is those steps.
+ */
+export const ownOf = (line, own) => {
+  const [a, b] = [line[0], line.at(-1)];
+  return own.find(({ from, to }) => Math.min(offRun(middleOf(a, b), from, to), offRun(middleOf(from, to), a, b)) < SAME);
+};
 
 // Steps in the paving go from bed to bed, or up to a ramp beside them; where one side is open they are as broad as a place asks for.
 const OPEN = 3.2, // metres to that side

@@ -1,6 +1,7 @@
 /**
  * What hangs on the walls of a house of flats and stands at its door, once the house itself is built: its number, steps with a railing up to a raised door, a tiled porch on columns, struts under a broad eave, rain pipes with a bend
- * at the gutter, cables gone slack, an aerial or a dish on the roof. `buildFitting` (street-fittings.js) makes each by its name, in the frame of its wall. Worker-safe.
+ * at the gutter, cables gone slack, an aerial or a dish on the roof, rows of
+ * solar panels on its slope. `buildFitting` (street-fittings.js) makes each by its name, in the frame of its wall. Worker-safe.
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -14,10 +15,11 @@
  * buildFitting(faces, steps);
  * stepFloors(steps); // the prisms one stands on, for `heightOnFloors`
  * buildFitting(faces, { ...wall, kind: 'rainPipe', y: 0.2, x: 6, high: 8, reach: 0.7 });
+ * buildFitting(faces, { ...wall, kind: 'slopePanels', y: 9, slope: 0.4, rows: [{ along: 1, up: 0.3, count: 9 }, { along: 2, up: 2, count: 7 }] });
  * ```
  *
  * @level part
- * @need a house number, steps to a raised door, struts under an eave, a rain pipe, loose cables or an aerial on a house of flats
+ * @need a house number, steps to a raised door, struts under an eave, a rain pipe, loose cables, an aerial or solar panels on a house of flats
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
@@ -30,7 +32,9 @@ import { layWriting, textWidth } from './sign-letters.js';
 const RISER = 0.165, // metres, the highest
   TREAD = 0.3,
   SUNK = 1.2, // metres a flight goes down into the ground
-  RAIL_HIGH = 0.95;
+  RAIL_HIGH = 0.95,
+  FRAME = 0.05, // metres that of a panel to the sun is broad
+  ON_TILES = 0.1;
 
 const pipe = (faces, from, to, thick, sides = 7) => {
   const way = to.map((n, k) => n - from[k]),
@@ -185,6 +189,29 @@ export const HOUSE_FITTINGS = Object.freeze({
       }
     }
     if (down) faces.bar([long, 0, 0.022], [long, -down, 0.022], 0.007);
+  },
+  /**
+   * Panels that make current of the sun, flat on the slope of a roof: the row stands at the top of the wall under its eave, and the slope goes up behind it by `slope` metres a metre. `rows`, from the
+   * lowest up: `along` the wall and `up` from it on the level its first one begins, metres, and how many it has, each `wide` and `long`.
+   */
+  slopePanels(faces, { slope, rows, wide = 1, long = 1.65, glass = 0x141d33, colour = 0xb9bdc0 }) {
+    const run = long / Math.hypot(1, slope),
+      half = FRAME / 2,
+      // over the tiles, and what lies nearer the wall is lower
+      at = (u, up) => [u, slope * up + ON_TILES, -up],
+      sheet = (u0, u1, up0, up1) => faces.face([at(u0, up0), at(u1, up0), at(u0, up1), at(u1, up1)]);
+    faces.use(SURFACE.metal, C(colour), 0.3);
+    for (const { along, up, count } of rows) {
+      const end = along + count * wide;
+      for (const edge of [up, up + run - FRAME]) sheet(along - half, end + half, edge, edge + FRAME);
+      for (let i = 0; i <= count; i++) sheet(along + i * wide - half, along + i * wide + half, up + FRAME, up + run - FRAME);
+      // its lower edge, seen from the ground
+      const [, high, out] = at(0, up);
+      faces.face([[along - half, high - ON_TILES + 0.02, out], [end + half, high - ON_TILES + 0.02, out], [along - half, high, out], [end + half, high, out]]); // prettier-ignore
+    }
+    faces.use(SURFACE.metal, C(glass), 0.1);
+    for (const { along, up, count } of rows)
+      for (let i = 0; i < count; i++) sheet(along + i * wide + half, along + (i + 1) * wide - half, up + FRAME, up + run - FRAME);
   },
   /** An aerial on a roof: a pole `high` metres with its rods, and a `dish` on its foot where told. */
   roofAerial(faces, { high = 2.4, dish = false, colour = 0x9a9d9c }) {

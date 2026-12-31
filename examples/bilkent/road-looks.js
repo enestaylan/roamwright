@@ -12,6 +12,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { hasPaintedRing, isReservation } from './center/avenue.js';
 import { HOUSES } from './data/houses.js';
+import { CHARGING_BAYS } from './data/map.js';
 import { MOWN } from './data/planting.js';
 import { byLibrary, FAR_ROADS, ROUND_ROADS, roadSheet } from './outskirts.js';
 
@@ -87,6 +88,8 @@ const DASHES = { width: 0.13, dash: [2.4, 4.2], wear: 0.36 },
     homes: { right: { paint: WHITE_EDGE, walk: WALKS.slabs }, left: { paint: WHITE_EDGE, walk: WALKS.slabs }, middle: null },
     // round the grass field: a kerb and no line at it, the walk on the side of the car parks (south-middle/106, 119)
     ring: { right: {}, left: { walk: WALKS.slabs }, middle: DASHES },
+    // behind the gates of the offices, the hotel and the works: a kerb, and neither lines nor walk
+    drive: { right: {}, left: {}, middle: null },
     halfRing: { right: {}, left: {}, middle: DASHES },
     inner: { right: { paint: YELLOW_BAND, walk: WALKS.dark }, left: { paint: WHITE_EDGE }, middle: YELLOW_DASHES }, // prettier-ignore
     outer: {
@@ -264,6 +267,14 @@ const HOUSE_DRIVE = [
   ...roadMarks([{ ...DRIVE_PAINT, line: readMapLine('102.1,-361.95 102.1,-360.4 104.6,-360.4'), width: 0.13 }]),
 ];
 
+// Where nobody may stand before MA's steps: slanted yellow bars from the kerb (south-middle 49).
+const BEFORE_MA = roadMarks(
+  [190.4, 192.9, 195.4, 197.9, 200.4, 202.9].map(z => {
+    const kerb = 113.45 - (z - 190) * 0.085;
+    return { ...PAINT, line: [[kerb, z], [kerb + 1.9, z + 1.3]], width: 0.16, colour: YELLOW, wear: 0.35 }; // prettier-ignore
+  }),
+);
+
 /**
  * What is painted on the roads.
  *
@@ -273,9 +284,9 @@ const HOUSE_DRIVE = [
  */
 export function paintedOnRoads(isAlone, crossings) {
   return [
-    // two tracks that wheels have worn in every lane
+    // two tracks that wheels have worn in every lane; the side drives have their own asphalt (`around/side-drives.js`)
     ...streets.flatMap(road =>
-      road.width < 5.5 ? [] : openParts(road.line, isAlone(road, 0.3)).map(line => ({ ...ASPHALT, line, width: 6.2, seed: 2, follows: true, edge: false })),
+      road.width < 5.5 || road.isDrive ? [] : openParts(road.line, isAlone(road, 0.3)).map(line => ({ ...ASPHALT, line, width: 6.2, seed: 2, follows: true, edge: false })),
     ),
     ...streets.flatMap(road => {
       // The broken yellow line stops where 1598 becomes a parking aisle below the ridge.
@@ -292,6 +303,7 @@ export function paintedOnRoads(isAlone, crossings) {
       { ...PAINT, line: [[-188.95,192.3],[-187.25,187.4],[-186.45,185]], width: 0.14 },
       { ...PAINT, line: [[-183.2,213.1],[-180.3,213.4]], width: 0.18, colour: YELLOW },
     ]),
+    ...BEFORE_MA,
     ...kerbSides().marks.map(mark => ({ ...mark, seed: markSeed(PAINT.under) })),
     // a line to stop at before each crossing, on the side one comes from
     ...crossings.flatMap(({ x, z, way: [ux, uz], over: [ox, oz], half, road }) =>
@@ -301,6 +313,7 @@ export function paintedOnRoads(isAlone, crossings) {
       }),
     ),
     ...RIDGE_MARKS,
+    ...CHARGING_BAYS.map(line => ({ ...PAINT, surface: 'marking', colour: 0xa9b39c, wear: 0.3, points: readMapLine(line), edge: false })),
     ...HOUSE_DRIVE,
     ...humps(),
   ]; // prettier-ignore

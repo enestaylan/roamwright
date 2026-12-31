@@ -5,6 +5,7 @@
  */
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { ASH_VERGES, PINE_FLOOR } from '../data/northern-verges.js';
@@ -21,7 +22,7 @@ const read = readMapLine,
   BROAD = { ash: 5, maple: 3, blackPine: 2, cedar: 0.6 };
 
 // the last before the hall's entrance
-const GLADES = [...ASH_VERGES.map(({ line }) => line), '158,-496 184,-497 180,-482 172,-481', '35,-630 96,-630 96,-621 40,-621', '196,-797 221,-797 224,-770 214,-765', '224,-799 243,-770 236,-764 222,-771', '162,-749 176,-749 176,-735 162,-735', '249.5,-931 266,-921 261,-911 244,-921'].map(read); // prettier-ignore
+const GLADES = ['136,-610 190,-610 190,-602 136,-602', '136,-578 145,-578 145,-567 136,-567', '151,-578 190,-578 190,-567 151,-567', ...ASH_VERGES.map(({ line }) => line), '158,-496 184,-497 180,-482 172,-481', '35,-630 96,-630 96,-621 40,-621', '40,-651 98,-651 98,-655 84,-668 72,-673 58,-677 44,-673 40,-664', '196,-797 221,-797 224,-770 214,-765', '224,-799 243,-770 236,-764 222,-771', '162,-749 176,-749 176,-735 162,-735', '249.5,-931 266,-921 261,-911 244,-921'].map(read); // prettier-ignore
 
 /** The whole quarter, in which the ground is dry grass and bare earth. */
 export const QUARTER = read('-26,-676 -10,-740 45,-838 108,-912 128,-950 292,-950 296,-860 292,-780 236,-762 219,-735 216,-700 226,-672 280,-668 276,-600 271,-535 277,-505 268,-450 262,-452 215,-470 206,-440 186,-424 120,-446 88,-490 60,-498 8,-440 -9,-440 -20,-520 -30,-600'); // prettier-ignore
@@ -115,6 +116,17 @@ const UNDER = [
   { ...SHRUBS, points: read('318,-668 386,-668 384,-590 340,-480 320,-470'), apart: 4.4, kept: 0.3, size: [0.3, 0.8] },
 ];
 
+// Between the black rails and the houses of stone, half a storey below the street: self-sown trees with creeper and shrubs at their feet (lojmans/56, 58, 63).
+const BY_RAILS = {
+    ash: '146.4,-557 164.7,-556.4 176,-555.4 187.4,-553.4 198.4,-554.6 214.7,-544.6 206.4,-520.4 207.4,-512.4',
+    maple: '153.4,-557.9 181.6,-556 192.6,-556.2 212.6,-536.8',
+  },
+  AT_THEIR_FEET = [
+    read('144,-558.4 198,-558.2'),
+    read('212.4,-554.8 213.5,-545.9 211.6,-534.8'),
+    read('207.8,-525.4 206.8,-522.9 203,-514'),
+  ];
+
 /**
  * All that grows here.
  * @param {object} place `roads`, `houses` and `isSoft`, as `standWoodsAmong` takes them.
@@ -132,9 +144,14 @@ export function quarterPlants(place) {
   const isSand = ({ x, z }) => PLAYGROUND.floors.some(({ points }) => insidePolygon(points, x, z));
   const random = mulberry32(911),
     underGlass = SLOPE_BEDS.map(([x, z]) => ({ x, z, size: 0.4 + 0.5 * random() })),
-    low = [...shrubs.filter(shrub => !isSand(shrub)), ...underGlass];
+    byRails = AT_THEIR_FEET.flatMap(line => placesAlong(line, 1.3)).filter(({ x, z }) => place.isSoft(x, z)),
+    low = [...shrubs.filter(shrub => !isSand(shrub)), ...underGlass, ...byRails.map(({ x, z }) => ({ x, z, size: 0.45 + 0.4 * random() }))];
   return {
-    trees: [...trees, ...LOT_ISLANDS.flatMap(island => island.trees)],
+    trees: [
+      ...trees,
+      ...Object.entries(BY_RAILS).flatMap(([kind, line]) => read(line).map(([x, z], i) => ({ kind, x, z, size: 0.52 + 0.06 * (i % 4) }))),
+      ...LOT_ISLANDS.flatMap(island => island.trees),
+    ],
     low: low.map(({ x, z, size }) => ({ x, z, size, kind: 'underwood', turn: random() * 6.28 })),
   };
 }
