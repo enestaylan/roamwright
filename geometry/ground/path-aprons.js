@@ -82,3 +82,32 @@ export function pathAprons({ line, width }, isOnRoad, { run = 1.5, rise = -0.13,
   }
   return areas;
 }
+
+/**
+ * Lowers the kerbs at both ends of a marked crossing, whether or not a walk of the map leads there: an apron up to the pavement, and an island too narrow for two of them cut through on the level.
+ *
+ * @param {{x: number, z: number, over: number[], half: number}} crossing Its middle, the way over the road (of length one) and how far it reaches to either side, metres.
+ * @param {(x: number, z: number) => boolean} isOnRoad As given by `coveredBy`.
+ * @param {object} [options] `run`, `rise`, `flare` and `paving` as {@link pathAprons} takes them.
+ * @param {(x: number, z: number) => boolean} [options.include] Which kerbs, told by where the crossing comes to them.
+ * @param {number} [options.width=2.4] Metres that lie level with the road, along it.
+ * @param {number} [options.beyond=6] How far past its end the kerb is looked for, metres.
+ * @returns {object[]} Areas for `layGround`.
+ */
+export function crossingKerbs({ x, z, over, half }, isOnRoad, { width = 2.4, beyond = 6, include = () => true, ...options } = {}) {
+  const { run = 1.5, rise = -0.13 } = options,
+    narrow = 2 * run + 1;
+  return [-1, 1].flatMap(side => {
+    const [ux, uz] = over.map(value => value * side),
+      at = d => [x + ux * d, z + uz * d],
+      far = (from, most, there) => {
+        for (let d = from; d <= most; d += 0.1) if (isOnRoad(...at(d)) === there) return d;
+        return null;
+      },
+      kerb = far(half - 1, half + beyond, false);
+    if (kerb === null || !include(...at(kerb))) return [];
+    const next = far(kerb, kerb + narrow, true);
+    if (next !== null) return crossingApron({ ...options, rise, width, run: 0, from: at(kerb - 1), to: at(next + 1) });
+    return pathAprons({ line: [at(kerb - 1.6), at(kerb + narrow)], width }, isOnRoad, { ...options, rise });
+  });
+}

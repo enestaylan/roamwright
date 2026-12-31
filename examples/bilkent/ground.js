@@ -9,7 +9,8 @@ import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/
 import { steppedPaving } from 'roamwright/geometry/ground/stepped-paving.js';
 import { footOfDoor, landingSlabs, landingsOf, pastSteps, stairAprons } from 'roamwright/geometry/ground/fitted-ways.js';
 import { roadHeights } from 'roamwright/geometry/ground/graded-roads.js';
-import { crossingApron, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
+import { crossingKerbs } from 'roamwright/geometry/ground/path-aprons.js';
+import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
 import { flightsBeside } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { heldHeights, workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
@@ -44,6 +45,7 @@ import {
   WALLS,
   WOODS,
   WORKS_PARK,
+  PATHS,
 } from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { RESEARCH } from './data/research.js';
@@ -134,47 +136,15 @@ const zebras = () =>
     ...{ line: [[x - ox * half, z - oz * half], [x + ox * half, z + oz * half]], bars: { long: 3.4, wide: 0.5, gap: 0.5 }, ...PAINT }, // prettier-ignore
   }));
 // At both its ends the kerb is lowered: the pavement runs down to the road.
-const LOWERED = { long: 1.5, width: 2.6, flare: 0.9, lip: 0.02 }; // metres
-function loweredKerbs(kerbs, isOnRoad) {
-  return crossings().flatMap(({ x, z, over, half }) =>
-    [-1, 1].flatMap(side => {
-      const [ox, oz] = [over[0] * side, over[1] * side];
-      let far = Infinity; // to the kerb
-      for (const line of kerbs)
-        line.forEach(([bx, bz], i) => {
-          if (Math.abs(bx - x) > 14 || Math.abs(bz - z) > 14) return;
-          const [ax, az] = line.at(i - 1),
-            [p, q] = [(ax - x) * oz - (az - z) * ox, (bx - x) * oz - (bz - z) * ox];
-          if (p > 0 === q > 0) return;
-          const share = p / (p - q),
-            along = (ax + (bx - ax) * share - x) * ox + (az + (bz - az) * share - z) * oz;
-          if (along > half - 1) far = Math.min(far, along);
-        });
-      const at = [far + 0.01, far + LOWERED.long].map(along => [x + ox * along, z + oz * along]);
-      if (isBy([LIBRARY_PASSAGE.from, LIBRARY_PASSAGE.to], at[1], LIBRARY_PASSAGE.width / 2)) return []; // level with the road already
-      if (far > half + 6 || ROUND_ROADS.some(({ line, width }) => isBy(line, at[1], width / 2 + 0.3))) return [];
-      // nor where the pavement is an island narrower than it is long, or bends away beside it
-      const across = [-0.5, 0, 0.5].map(share => share * LOWERED.width);
-      if (
-        across.some(
-          off =>
-            isOnRoad(at[1][0] - oz * off, at[1][1] + ox * off) || isOnRoad(at[0][0] + ox * 0.4 - oz * off, at[0][1] + oz * 0.4 + ox * off),
-        )
-      )
-        return [];
-      // It begins under the road, whose kerb cuts it, and falls away to the pavement on either side of itself.
-      return crossingApron({
-        from: [x + ox * (far - 0.8), z + oz * (far - 0.8)],
-        to: at[1],
-        run: LOWERED.long - 0.05,
-        width: LOWERED.width - 0.8,
-        flare: LOWERED.flare,
-        rise: LOWERED.lip - KERB,
-        paving: LANDING,
-      });
-    }),
-  );
-}
+const loweredKerbs = isOnRoad => {
+  const LOW = [
+      { line: [LIBRARY_PASSAGE.from, LIBRARY_PASSAGE.to], away: 3 }, // level with the road already
+      { line: [[124, 208], [124.4, 212]], away: 0.8 }, // the head of a stair lies at the kerb
+      ...PATHS.filter(({ crossingWidth }) => crossingWidth).map(({ line }) => ({ line: readMapLine(line), away: 2 })), // with aprons of their own flags
+    ], // prettier-ignore
+    include = (x, z) => !LOW.some(({ line, away }) => isBy(line, [x, z], away));
+  return crossings().flatMap(crossing => crossingKerbs(crossing, isOnRoad, { rise: ASPHALT.rise, flare: 0.9, paving: LANDING, include }));
+};
 const isBy = (line, [x, z], reach) =>
   line.some(([bx, bz], i) => {
     if (!i) return false;
@@ -478,9 +448,9 @@ export function campusGround(plans) {
       ...beside.islands,
       ...RESEARCH_VERGES,
       ...walks.filter(onCampus),
-      ...loweredKerbs(kerbs, isOnRoad), // where a path of the dormitories comes to one, its own apron lies over it
       ...shelterPads(laid, LAWN),
       ...slopeAprons(isOnRoad, ASPHALT.rise, PANELS, STONES),
+      ...loweredKerbs(isOnRoad),
       ...asphalt, // and with it the roads, over all that is told before them
       ...pavement.filter(onCampus),
       ...marked,

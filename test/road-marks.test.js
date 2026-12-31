@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SURFACE } from '../geometry/builder/city-surface.js';
-import { pathAprons } from '../geometry/ground/path-aprons.js';
+import { crossingKerbs, pathAprons } from '../geometry/ground/path-aprons.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { roadBrightness, acrossRoad, crossingApron, roadGaps, roadMarks } from '../geometry/ground/road-marks.js';
 
@@ -370,5 +370,20 @@ test('a skew walk lowers both curved kerbs on a hill, leaving the foot of a para
   assert.deepEqual(
     pathAprons(path, x => Math.abs(x) > 0.7),
     [],
+  );
+});
+
+test('a marked crossing has its kerb lowered on both sides without a walk that leads there, and a narrow island is cut through', () => {
+  const lay = isOnRoad => crossingKerbs({ x: 0, z: 0, over: [1, 0], half: 2.7 }, isOnRoad, { rise: -0.13 }),
+    road = (x, _z) => Math.abs(x) < 3,
+    spans = areas => areas.flatMap(({ points }) => points.map(([x]) => x));
+  const both = spans(lay(road));
+  assert.ok(Math.min(...both) < -4.2 && Math.max(...both) > 4.2, 'an apron on either side');
+  const divided = spans(lay((x, z) => road(x, z) || (x > 5 && x < 11)));
+  assert.ok(Math.max(...divided) > 5.5 && Math.max(...divided) < 6.5, 'level from one road to the other');
+  assert.deepEqual(
+    lay(() => true),
+    [],
+    'nothing where there is no kerb',
   );
 });
