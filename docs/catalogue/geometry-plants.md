@@ -715,7 +715,7 @@ plantOrchards([9000, 9200, 9000, 9200], mulberry32(3), (kind, x, z, size) => pal
 
 ## Shrubs beside a bench that leave room for whoever sits there
 
-`plantsOfBed` of `geometry/plants/bed-rows.js` ([Parts](part.md)). Beds of shrubs as rows of numbers, the way a worker sends them and `createPlantBeds` stands them (eight a plant: x, y, z, size, turn and three of shade): read plant by plant for whoever has to go round them, and cut back beside a bench as a gardener does, so that nobody sits in the leaves.
+`plantsOfBed` of `geometry/plants/bed-rows.js` ([Wholes](whole.md)). Beds of shrubs as rows of numbers, the way a worker sends them and `createPlantBeds` stands them (eight a plant: x, y, z, size, turn and three of shade): read plant by plant for whoever has to go round them, and cut back beside a bench as a gardener does, so that nobody sits in the leaves.
 
 ```js
 import { cutBySeats, plantsOfBed } from 'roamwright/geometry/plants/bed-rows.js';

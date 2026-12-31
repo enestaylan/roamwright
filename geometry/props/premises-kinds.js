@@ -12,6 +12,7 @@ import { DWELLING } from './dwelling-kinds.js';
 import { GAMES } from './game-kinds.js';
 import { KITCHEN } from './kitchen-kinds.js';
 import { LIFTS } from './lift-kinds.js';
+import { LIVED } from './lived-kinds.js';
 import { LOUNGE } from './lounge-kinds.js';
 import { MAKERS } from './maker-kinds.js';
 import { MALL } from './mall-kinds.js';
@@ -34,6 +35,7 @@ export const PREMISES = {
   ...MAKERS,
   ...MUSIC,
   ...LIFTS,
+  ...LIVED,
   ...LOUNGE,
   ...MALL,
   ...GAMES,

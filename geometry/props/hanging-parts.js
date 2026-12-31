@@ -53,6 +53,9 @@ function tornEdge(chance) {
   };
 }
 
+// What share of its breadth a cloth keeps that is pushed along its rod, `aside` from 0 to 1.
+const pushedTo = aside => lerp(1, 0.16, aside);
+
 /**
  * A cloth hung by its upper edge, along x, its front to +z. It falls in folds, gathered or drawn aside, its hem cut as it is told. Joints: `ends`,
  * its two upper corners, and `hem`, the middle of its lower edge.
@@ -65,7 +68,8 @@ export const hanging = definePart(
     folds: [null, 0, 400], // how many; by its width, if not said
     deep: [0.05, 0, 1.5, 'm'], // how far they stand out and back
     drawn: [0, -1, 1], // how far it is drawn aside: under nought to the left as one looks at it, 0 not at all
-    tied: [0.6, 0.05, 1], // how far down it is tied back, where it is drawn
+    tied: [0.6, 0, 1], // how far down it is tied back, where it is drawn; 0 for one that is pushed along its rod and falls straight from there
+    mirrored: [false], // drawn to the other side, as the fellow of a pair
     taper: [0, -2, 1], // how much narrower its hem is
     sag: [0, 0, 3, 'm'], // how far its upper edge hangs between the places it is held at
     held: [1, 1, 200], // between how many such places
@@ -95,8 +99,9 @@ export const hanging = definePart(
       shorter = HEMS[hem] ?? refused(hem),
       slack = fits?.slack ?? 0,
       aside = Math.abs(drawn),
-      // drawn aside it hangs from all its breadth, is caught in at the tie, and falls narrow from there
-      narrow = v => (aside ? lerp(1, 0.16, aside * sstep(0, tied, v)) + aside * 0.16 * sstep(tied, 1, v) : 1),
+      side = Math.sign(drawn) * (own.mirrored ? -1 : 1),
+      // tied back it hangs from all its breadth, is caught in at the tie, and falls narrow from there
+      narrow = v => (!aside ? 1 : tied ? lerp(1, 0.16, aside * sstep(0, tied, v)) + aside * 0.16 * sstep(tied, 1, v) : pushedTo(aside)),
       whole = hem === 'straight' ? 1 : 0.98 - cut, // the share of it above what its hem cuts away, where all that is woven or sewn on hangs true
       drop = (u, v) => long * (v - Math.max(0, v - whole) * ((cut * shorter(clamp(u, 0, 1), tongues, torn)) / (1 - whole || 1))),
       at = (u, v) => {
@@ -106,7 +111,7 @@ export const hanging = definePart(
           // folds of no one breadth, sharper where they are drawn together, slack at the hem
           wave = Math.sin(a + 0.9 * Math.sin(u * 7 + second)) + 0.35 * Math.sin(a * 0.5 + third + v * 0.8),
           out = deep * full * (0.45 + 0.55 * v) * wave * 0.75,
-          x = ((u - 0.5) * (1 - taper * v) * narrowed + (Math.sign(drawn) * (1 - narrowed)) / 2) * wide,
+          x = ((u - 0.5) * (1 - taper * v) * narrowed + (side * (1 - narrowed)) / 2) * wide,
           bow = sag * Math.abs(Math.sin(u * held * Math.PI)) * (1 - 0.8 * v) + Math.abs(slips) * long * (slips > 0 ? u : 1 - u) ** 1.6;
         return [x, -drop(u, v) - bow - 0.012 * long * v * Math.sin(u * 5 + second), out];
       },
@@ -119,24 +124,24 @@ export const hanging = definePart(
         1 +
         worn * 0.16 * (Math.sin(u * 9 + fade[0] + v * 3) * Math.sin(v * 7 + fade[1]) + 0.6 * Math.sin(u * 23 + fade[2]) * v) -
         worn * 0.12 * v * v,
-      side = border / wide,
+      hemmed = border / wide,
       foot = border / long,
       color = (u, v) => {
-        if (border && (u < side || u > 1 - side || v > 1 - foot || v < foot)) return trim;
+        if (border && (u < hemmed || u > 1 - hemmed || v > 1 - foot || v < foot)) return trim;
         return woven ? woven[Math.floor(u * woven.length)] : banded ? banded[Math.floor(v * banded.length)] : dyed;
       },
-      finest = [4, 2, 1][detail],
+      finest = [aside && !tied ? 6 : 4, 2, 1][detail], // close folds are round ones
       columns = clamp(Math.round(folds * finest), detail ? 2 : 6, 240),
       tooth = hem === 'tongued' ? tongues * 2 : hem === 'scalloped' ? tongues * (detail ? 2 : 6) : hem === 'ragged' ? 23 : 0,
       across = threads(hem === 'straight' || detail > 1 ? columns : Math.max(columns, tooth, 8), [
-        ...(border ? [side, 1 - side] : []),
+        ...(border ? [hemmed, 1 - hemmed] : []),
         ...(woven ? woven.map((_, i) => i / woven.length) : []),
         ...(hem === 'swallow' || hem === 'pointed' ? [0.5] : []),
       ]),
-      down = threads(clamp(Math.round((long / (aside ? 0.2 : 0.45)) * [1, 0.6, 0.3][detail]), detail > 1 ? 1 : 3, 40), [
+      down = threads(clamp(Math.round((long / (aside && tied ? 0.2 : 0.45)) * [1, 0.6, 0.3][detail]), detail > 1 ? 1 : 3, 40), [
         ...(border ? [foot, 1 - foot] : []),
         ...(banded ? banded.map((_, i) => i / banded.length) : []),
-        ...(aside ? [tied] : []),
+        ...(aside && tied ? [tied] : []),
         whole,
       ]),
       tag = (u, v) => clothTag(CLOTH_HOLD.hung, drop(u, v) * weight, slack);
@@ -369,10 +374,11 @@ export const curtainRod = definePart(
     thick: [0.03, 0.004, 0.4, 'm'],
     over: [0.1, 0, 2, 'm'], // how far it reaches beyond the cloth on each side
     rings: [null, 0, 200], // one to every hand's breadth or so, if not said
+    drawn: [0, -1, 1], // how far a pair on it is pushed to its two ends, as they are told: its rings go with them
     metal: [0x3d3832],
   },
   (into, own) => {
-    const { wide, out, thick, over, metal, detail } = own,
+    const { wide, out, thick, over, drawn, metal, detail } = own,
       rings = detail ? 0 : (own.rings ?? Math.round(wide / 0.16)),
       color = C(metal),
       end = wide / 2 + over;
@@ -395,7 +401,8 @@ export const curtainRod = definePart(
         if (out) stave([side * (wide / 2 + over * 0.5), 0, 0], [side * (wide / 2 + over * 0.5), 0, out], thick * 0.7, 0.9);
       }
       for (let i = 0; i < rings; i++) {
-        const x = ((i + 0.5) / rings - 0.5) * wide;
+        const even = ((i + 0.5) / rings - 0.5) * wide,
+          x = Math.sign(even) * (wide / 2 - (wide / 2 - Math.abs(even)) * pushedTo(Math.abs(drawn)));
         stave([x - 0.004, -thick * 0.1, out], [x + 0.004, -thick * 0.1, out], thick * 1.5, 1.2);
       }
     });

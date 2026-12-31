@@ -68,3 +68,12 @@ test('whoever is in them is told a room that is there', () => {
     for (const { storey } of DORMS_STAFF[file]) assert.ok(building.storeys[storey].rooms.some(({ name }) => name === 'hall'));
   }
 });
+
+test('no washing dries in any room of theirs', () => {
+  for (const { file, building } of HOUSES)
+    for (const { name, storey, told } of building.rooms)
+      assert.ok(
+        !JSON.stringify([told.use, told.things]).includes('clothesHorse'),
+        `${file}, storey ${storey}, ${name}: a rack with washing`,
+      );
+});
