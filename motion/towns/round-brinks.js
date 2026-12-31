@@ -8,7 +8,7 @@
  * floor.between([1, 3], [5, 3]); // by the ramp
  * ```
  *
- * @level place
+ * @level part
  * @need people who come to their seats in a raked hall by its aisles, not over a rail or a brink
  * @module
  */

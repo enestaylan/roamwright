@@ -107,7 +107,7 @@ export function wallsRoundHall({ doors }, room, within, { at, begins }) {
 /**
  * Its floor as prisms to stand on, and to walk under where nothing fills it.
  *
- * @param {ReturnType<import('../rooms/tiered-hall.js').tieredHall>} hall
+ * @param {ReturnType<import('../rooms/tiered-hall.js').tieredHall>} hall Of it are read `heightAt`, `rowsAt` (the rows alone), `underAt` (how high it is open underneath) and `terraces`, the pieces of floor from the rows to the walls.
  * @param {number[]} box Of {@link placeHall}; `at` likewise.
  * @param {{ x: number, y: number, z: number, yaw: number }} at
  * @returns {{ points: number[][], y0: number, y1: number, floor: boolean }[]} In the building's frame.

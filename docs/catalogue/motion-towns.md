@@ -483,7 +483,7 @@ const stays = atChairs([{ places: [[0, 0, 0], [0, 1.5, Math.PI]] }], { table: 0.
 
 ## People who come to their seats in a raked hall by its aisles, not over a rail or a brink
 
-`createBrinkWays` of `motion/towns/round-brinks.js` ([Groups and places](place.md)). Ways through a room whose floor has brinks: raised rows, a stage, a sunken court. A straight way that would go over one goes round it instead, by the steps and aisles there are.
+`createBrinkWays` of `motion/towns/round-brinks.js` ([Parts](part.md)). Ways through a room whose floor has brinks: raised rows, a stage, a sunken court. A straight way that would go over one goes round it instead, by the steps and aisles there are.
 
 ```js
 import { createBrinkWays } from 'roamwright/motion/towns/round-brinks.js';
