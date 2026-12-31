@@ -90,8 +90,8 @@ const OVER_PAVING = [
   { width: 4, line: '0.3,-62 -12,-70 -24.4,-70' },
   ...GREEN_LINES,
   // over the lawn of the Mayfest, from the road to its far side
-  { width: 4, line: '201,145.4 212,134 230,122 252,112 276,102 298,96' },
-  { width: 3, line: '252,112 256,126 258,139.6' },
+  { width: 4, line: '201,142.8 212,134 230,122 252,112 276,102 298,96' },
+  { width: 3, line: '252,112 256,126 258,138.4' },
   { width: 3, line: '230,122 214,108 196,98 184,92' },
 ];
 
