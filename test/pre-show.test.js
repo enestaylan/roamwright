@@ -540,3 +540,57 @@ test('what nobody has seen goes to the card nearest first, and each shape once',
   assert.deepEqual(sent, ['waited for', 'near', 'far'], 'what the page reads later is left to it');
   assert.equal(ahead.left(), 0);
 });
+
+test('a shape that was drawn and then let go while it waited to be sent is left out, and those after it still go', async () => {
+  const renderer = mockRenderer(),
+    { render } = renderer,
+    onCard = new WeakSet(),
+    sent = [],
+    scene = new THREE.Scene(),
+    camera = new THREE.PerspectiveCamera(),
+    waits = [];
+  // as three.js does: what is not on the card is sent from its arrays, whether they are still there or not
+  function toCard({ geometry }) {
+    if (onCard.has(geometry)) return;
+    for (const attribute of Object.values(geometry.attributes)) {
+      assert.ok(attribute.array.byteLength);
+      attribute.onUploadCallback();
+    }
+    onCard.add(geometry);
+    geometry.addEventListener('dispose', () => onCard.delete(geometry));
+    sent.push(geometry.name);
+  }
+  renderer.render = function (drawnScene, drawnBy) {
+    render.call(this, drawnScene, drawnBy);
+    for (const { mesh } of this.renders.at(-1).drawn) toCard(mesh);
+  };
+  const bring = names =>
+      names.map(name => {
+        const mesh = new THREE.Mesh(cardOnly(Object.assign(makeBoxGeometry(), { name })), new THREE.MeshBasicMaterial());
+        mesh.visible = false;
+        scene.add(mesh);
+        return mesh;
+      }),
+    drawAndLetGo = mesh => {
+      toCard(mesh);
+      mesh.removeFromParent();
+      mesh.geometry.dispose();
+      sent.pop();
+    };
+  // between two frames of a set that is being sent
+  const some = bring(['first', 'gone', 'last']),
+    painted = async () => some[1].parent && drawAndLetGo(some[1]),
+    preShow = createPreShow({ renderer, scene, camera, painted, maxMeshesPerFrame: 1 });
+  await preShow.prepare(some, { warmPipelines: false });
+  preShow.dispose();
+  assert.deepEqual(sent, ['first', 'last']);
+  // and before its turn has come
+  sent.length = 0;
+  const others = bring(['gone', 'last']),
+    ahead = createSentAhead({ renderer, scene, camera, later: go => waits.push(go) }),
+    done = ahead.send(others);
+  drawAndLetGo(others[0]);
+  await done;
+  ahead.dispose();
+  assert.deepEqual(sent, ['last']);
+});
