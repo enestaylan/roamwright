@@ -100,7 +100,7 @@ const { rise, drum } = builtDomeForm({}, 4); // metres, of one four metres in ra
 ```js
 import { buildSuspensionBridge } from 'roamwright/geometry/towns/landmark-bridge.js';
 
-const faces = buildSuspensionBridge({ x: 0, y: 2, z: 60, yaw: 0, size: [120, 6] });
+const faces = buildSuspensionBridge({ x: 0, y: 2, z: 60, yaw: 0, size: [120, 6], height: 16 });
 faces.walls.position; // plain arrays
 ```
 
