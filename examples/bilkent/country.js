@@ -87,7 +87,8 @@ const BELT = { sides: [2.1, 0.9, 1, 0.8] };
 export const countryAreas = () => [estateGround(), ...cityAreas()];
 
 /** The dry land in the cover of the campus's own ground and in that round it, so that nobody sees where one ends: rows of `areas` for `createNaturalCover`. */
-export const dryCover = () => DRY.map(line => ({ points: readMapLine(line), soft: 24, dry: 0.95, damp: 0, worn: 0.42, tones: DRIED }));
+export const dryCover = () =>
+  DRY.map(line => ({ points: readMapLine(line), soft: 22, strays: 17, dry: 0.95, damp: 0, worn: 0.42, tones: DRIED }));
 
 /** @returns {object[]} How the country round the campus lies, one patch passing softly into the next: rows of `areas` for `createNaturalCover`, the later over the earlier. */
 export const countryCover = () => [

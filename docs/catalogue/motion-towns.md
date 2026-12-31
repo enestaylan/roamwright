@@ -548,6 +548,19 @@ const [{ spots }] = spotsOnGround(stays, { heightAt }); // `perch` 0.45: their f
 
 **Gives back:** Without the places that nothing holds, and without the groups that have none left, or nobody to talk to.
 
+## People who stand and walk beside hedges and beds, and never in them
+
+`blocksOfPlants` of `motion/towns/plant-blocks.js` ([Parts](part.md)). What the shrubs of a place bar, as the round `blocks` that ways on foot are laid round and that nobody stops in (foot-net.js): each as broad as its kind grows it, a clipped piece of a hedge along its whole length, so that whoever waits beside a bed has it beside them and not about their knees.
+
+```js
+import { SHRUBS } from 'roamwright/geometry/plants/shrub-kinds.js';
+import { blocksOfPlants } from 'roamwright/motion/towns/plant-blocks.js';
+
+blocksOfPlants([{ name: 'clipped', x: 4, z: 2, size: 1.1, turn: 0.4 }, { name: 'thicket', x: 9, z: 3 }], { kinds: SHRUBS }); // `blocks` of `createPlacePeople` and `doorGroups`
+```
+
+**Gives back:** One round for a shrub, a row of them along a piece of hedge. What one steps over bars nobody. **Shown by:** [bilkent/standing.js](../../examples/bilkent/standing.js).
+
 ## People who stop in a corridor to talk or to look at a telephone, away from its stair
 
 `corridorStops` of `motion/towns/corridor-stops.js` ([Groups and places](place.md)). Where those stop for a moment who only go along a corridor: by the wall, one alone with a telephone or two who talk, spread over its ways and away from the door. On a storey with one stair they give whoever comes up it somewhere to go.
@@ -649,6 +662,25 @@ const net = createPrismField([{ points: [[2, -3], [2, 3], [2.02, 3], [2.02, -3]]
   isFree = (x, z) => net.clear(x, z, 0, 0.1);
 isOpenBetween({ x: 1, z: 0 }, { x: 3, z: 0 }, isFree); // false, though there is room at both
 ```
+
+## Spread the people of a wide place over all its paths instead of crowding one of them
+
+`placesApart` of `motion/towns/places-apart.js` ([Groups and places](place.md)). A place whose ways do not all hang together, as so many places: a wall, a brink or a gap in the map leaves parts nobody gets to from the others. `createPlacePeople` has all its people where most of the doors are; the whole crowd of a wide campus then walks one lane of it. Here each part gets its share of them, by how much of the ways it has.
+
+```js
+import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
+import { placesApart } from 'roamwright/motion/towns/places-apart.js';
+
+const groups = placesApart({
+  ways: [{ line: [[-90, 0], [-5, 0]], width: 4 }, { line: [[5, 0], [90, 0]], width: 4 }], // a wall stands between the two
+  doors: [[-88, 4], [-12, 4], [12, 4], [88, 4]].map(([x, z]) => ({ x, z, yaw: Math.PI })),
+  heightAt: () => 0,
+  count: 160,
+}).map(createPlacePeople);
+for (const people of groups) people.update(1 / 60, 12.5); // each frame, at half past twelve
+```
+
+**Gives back:** The place as it is where it has one part people can cross; else one for each such part, the longest first and as many people in all as before. Each has the doors, the stays and the lines of its own ways. Whoever has a look or a dog told by name is in the first, and so is a part's `figures`. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).
 
 ## Standing groups clear of other parties and passing walkers
 

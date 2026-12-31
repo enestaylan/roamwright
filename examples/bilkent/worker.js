@@ -16,6 +16,7 @@ import { CABS } from './extras/pickup.js';
 import { vehicleJobs } from 'roamwright/geometry/vehicles/vehicle-jobs.js';
 import { herdWork } from 'roamwright/rendering/animals/animal-herd-cast.js';
 import { personJobs } from 'roamwright/rendering/people/person-jobs.js';
+import { todaysGarments } from 'roamwright/geometry/people/wardrobe-today.js';
 import { statueJobs } from 'roamwright/rendering/people/statue-shape.js';
 import { bakeTreeImpostorRow } from 'roamwright/rendering/batches/tree-impostor-row.js';
 import { worldJobs } from 'roamwright/rendering/world/world-jobs.js';
@@ -30,6 +31,7 @@ import { HOUSES_READ } from './life/staff.js';
 import { odeonJobs } from './odeon/body.js';
 import { standingHeights, standingPlaces } from './standing.js';
 import { founder } from './statue.js';
+import { HERALD } from './data/gate-circle.js';
 
 let told = null;
 const ground = () => (told ??= campusGround(laidPlans)); // read once for its tiles and for what stands on it
@@ -51,7 +53,7 @@ attachWorker({
         'campus standing': () => standingPlaces({ surfaceAt: land().surfaceAt, groundAt: land().heightAt }, ground().roads),
         'campus heights': places => standingHeights({ groundAt: land().heightAt }, places),
       })),
-      ...statueJobs({ founder }),
+      ...statueJobs({ founder, herald: { ...HERALD, people: { kinds: todaysGarments() } } }),
       ...personJobs({ graduate, ...company }),
     },
     'herd poses': input => herdWork(input),

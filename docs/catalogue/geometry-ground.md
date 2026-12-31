@@ -107,6 +107,18 @@ fillGap({ line: [[0, 3], [0, 5]], width: 2 }, { outlines: beds }); // { line: [[
 
 **Gives back:** The new paths, each with the numbers of its door and of the way it comes to; and the ways as they were, with a point where a path meets them. A door that stands on a way already, or finds none, has no path. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
 
+## A paved ring round a monument, a fountain or a round lawn, with bands across it
+
+`ringWalk` of `geometry/ground/ring-walk.js` ([Parts](part.md)). The walk that runs round a monument's island, a fountain or a bed: a ring of slabs crossed by darker bands at equal steps, with a lawn or anything else within. It gives areas for `layGround`; the later lie over the earlier, so what stands on the island comes after them. Worker-safe.
+
+```js
+import { ringWalk } from 'roamwright/geometry/ground/ring-walk.js';
+
+const areas = ringWalk({ x: 0, z: 0, outer: 12, inner: 10, bands: 14 });
+```
+
+**Gives back:** Rows of `areas`: the slabs, the bands, the lawn. **Shown by:** [bilkent/gate-circle-ground.js](../../examples/bilkent/gate-circle-ground.js).
+
 ## A pool or a fountain's basin of any outline in a square, a park or a garden, sunk or raised
 
 `roundOutline` of `geometry/ground/basin.js` ([Parts](part.md)). A basin of water in a ground: of any outline, sunk under the paving or standing over it, with a rim of stone and a floor. It is given as an area for `layGround` and the sheet of water that lies in it, which `createBasinWater` draws. Worker-safe. (`kerbedPool` is a square one of a house's own stones.)

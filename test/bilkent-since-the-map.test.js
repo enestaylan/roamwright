@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { insidePolygon } from '../math/plane/polygon.js';
-import { CLEARED, NEW_HOUSES, SUN_ROOFS, WHITE_HALL, isUnderSunRoof } from '../examples/bilkent/data/since-the-map.js';
+import { CLEARED, NEW_HOUSES, SUN_ROOFS, TANKS, WHITE_HALLS, isUnderSunRoof } from '../examples/bilkent/data/since-the-map.js';
 import { PITCHES } from '../examples/bilkent/data/beyond.js';
 import { STAFF_ROWS } from '../examples/bilkent/data/staff-houses.js';
 import { PLAIN } from '../examples/bilkent/outskirts.js';
@@ -31,10 +31,10 @@ test('no house and no court stands where the satellite of 2026 shows bare ground
 
 test('the houses the map has not yet stand clear of all others', () => {
   const ours = new Set(NEW_HOUSES.map(({ way }) => way)),
-    added = [...PLAIN.filter(({ way }) => ours.has(way)).map(({ points }) => points), WHITE_HALL];
-  assert.equal(added.length, NEW_HOUSES.length + 1);
+    added = [...PLAIN.filter(({ way }) => ours.has(way)).map(({ points }) => points), ...WHITE_HALLS];
+  assert.equal(added.length, NEW_HOUSES.length + WHITE_HALLS.length);
   for (const points of added)
-    for (const other of [...PLAIN.map(row => row.points), WHITE_HALL]) {
+    for (const other of [...PLAIN.map(row => row.points), ...WHITE_HALLS]) {
       if (other === points) continue;
       const inside =
         [...points, ...mids(points)].some(at => insidePolygon(other, ...at)) ||
@@ -50,4 +50,11 @@ test('the roofs of sun panels cover parked cars, and no lamp runs through them',
     LOT_LAMPS.filter(({ x, z }) => isUnderSunRoof(x, z)),
     [],
   );
+});
+
+test('the tanks stand clear of the houses, on ground laid for them', () => {
+  for (const { x, z, radius } of TANKS) {
+    assert.ok(PLAIN.every(({ points }) => !insidePolygon(points, x, z) && lineDistance([...points, points[0]], x, z) > radius));
+    assert.notEqual(surfaceAt(x, z), undefined);
+  }
 });

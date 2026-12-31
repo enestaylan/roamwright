@@ -31,10 +31,11 @@ import { avenueAreas } from './center/avenue.js';
 import { BARS_DOWNHILL, BARS_UPHILL } from './data/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
+import { islandAreas, wedgeCover } from './gate-circle-ground.js';
 import { LIBRARY_PASSAGE } from './center/library-bed.js';
 import { DRY, LAND, SOUTH_FIELD, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT, WORKS_GROUND } from './data/dry-ground.js';
-import { LAID_BARE, SITE_COVER } from './data/since-the-map.js';
+import { LAID_BARE, SINCE_TRACKS, SITE_COVER } from './data/since-the-map.js';
 import {
   BEDS,
   BEND_BED,
@@ -211,7 +212,8 @@ const grassOfCampus = () =>
       },
       ...WOODS.map(line => ({
         points: readMapLine(line),
-        soft: 2.5,
+        soft: 3.5,
+        strays: line === PINE_BEND ? 0 : 4,
         damp: 0.05,
         ...(line === PINE_BEND ? { dry: 0.95, worn: 0.39, tones: { straw: 0xb89f80, earth: 0x998268 } } : { dry: 0.62, worn: 0.3 }),
       })),
@@ -249,6 +251,7 @@ const grassOfCampus = () =>
       ...GREEN_WAYS,
       ...GARDEN_TRACKS,
       ...HILL_TRACKS,
+      ...SINCE_TRACKS,
       OLD_TRACE,
     ],
   });
@@ -547,6 +550,7 @@ export function campusGround(plans) {
         ...[...courts(), ...sports, ...aprons, ...beside.walks, ...ways, ...slabs, ...beside.islands].filter(isOver),
         ...walks.filter(pastCampus),
         ...junctions.islands,
+        ...islandAreas,
         ...centerGrounds.areas,
         ...underWays,
         ...ofHouses.filter(isOver),
@@ -588,6 +592,7 @@ export function campusGround(plans) {
           ),
           ...estateCover(),
           ...gardenCover,
+          wedgeCover,
         ],
       }),
       hem: 5,

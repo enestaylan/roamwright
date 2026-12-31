@@ -88,15 +88,16 @@ import { BY_ROADS, FREE_BAYS, PARKED_SHARE, strewnByRoads, weedsByRoads } from '
 import { buildYards } from './staff-quarter.js';
 import { SEED, clearOfTrees, isGrown, standingHeights, standingPlaces } from './standing.js';
 import { founder } from './statue.js';
+import { standGateCircle } from './gate-circle.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
 defineCityVehicles(CABS);
 
 const flights = [], // the steps of the ground, once it is known
   light = cityUniforms({ ...OPEN_PLACE, fans: FANS }), // of the ground, the houses, and whoever and whatever stands under the lamps
-  life = campusLife(views[0].hour, flights, () => standing.blocks, light);
+  life = campusLife(views[0].hour, flights, () => standing, light);
 let ground = null, // what the land is made of
-  standing = null, // what stands on that ground, once it is laid
+  standing = null, // what stands on that ground and what it is of, once it is laid
   raised = null, // and how high, a little later
   isClear = null; // where no tree of it stands, once somebody is led to a place
 
@@ -211,6 +212,7 @@ async function build(world) {
     shape,
   });
   group.add(statue.group);
+  const gateCircle = standGateCircle(world, group);
   addHouses(
     spaces,
     [
@@ -220,6 +222,7 @@ async function build(world) {
       ...fences.flatMap(fence => fence.solids),
       ...fenced.solids,
       ...statue.solids,
+      ...gateCircle.solids,
       ...standing.solids,
     ],
     { room: 0.2 },
@@ -284,6 +287,7 @@ async function build(world) {
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update((clock += seconds));
+    gateCircle.update(stands);
     birds.update(seconds, kit.glass.uDaylight.value[0]);
     lampsOfLights.update(buses.line.seconds);
     odeon.update(seconds);
@@ -331,7 +335,7 @@ window.world = await createWorld({
     ground = campusGround(laidPlans);
     flights.push(...ground.flights);
     laying = createLaidLand({ ...given, begun: tiles, ...ground, ...BORDER, uniforms: light, rim: COUNTRY.rim, builders: given.workers });
-    [laid] = await Promise.all([laying, told.then(places => (standing = places))]);
+    [laid] = await Promise.all([laying, told.then(all => (standing = { ...all, surfaceAt: (x, z) => laid.surfaceAt(x, z) }))]);
     // how high it all stands is known by the time it is built, while the page sets out the people
     const { furnished, pits, low } = standing;
     raised = given.workers.runOrHere(

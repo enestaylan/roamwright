@@ -108,3 +108,15 @@ test('several runs share a form, and a wall may stand without iron on it', () =>
   assert.ok(bare.x.every(at => at < 6.01 || at > 8.99));
   assert.ok(bare.solids.every(({ y1 }) => y1 <= 0.9 + 1e-9));
 });
+
+test('a low wall of its own may have a coping of another stuff, which stands out over both its faces and takes no height', () => {
+  const wall = { high: 0.7, thick: 0.24, stuff: ['render', 0xb0abb0, 0.4] },
+    line = [[0, 0], [8, 0]], // prettier-ignore
+    [plain, coped] = [null, { high: 0.06, over: 0.04, stuff: ['stone', 0xdedcd6, 0.2] }].map(cope =>
+      built({ line, high: 0, wall: { ...wall, cope } }),
+    ),
+    reach = ({ z, y }, from) => Math.max(...z.filter((_, i) => y[i] > from));
+  assert.ok(Math.abs(Math.max(...coped.y) - Math.max(...plain.y)) < 1e-6);
+  assert.ok(Math.abs(reach(coped, 0.63) - 0.16) < 1e-6 && Math.abs(reach(plain, 0.63) - 0.12) < 1e-6);
+  assert.ok(Math.max(...coped.z.filter((_, i) => coped.y[i] < 0.6)) < 0.121, 'below it the wall keeps its breadth');
+});

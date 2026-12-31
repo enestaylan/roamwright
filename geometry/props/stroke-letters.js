@@ -17,6 +17,7 @@
  * @need a name over a door, a room's number, a word on a sign, a shop or a plinth
  * @module
  */
+import { Matrix4 } from 'three';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
@@ -212,11 +213,13 @@ export const letterRow = definePart(
     rimColor: [0xc9a050],
     of: ['cloth'],
     color: [0x202224],
+    lies: [false], // on its back, to be read from the side its +z looks to: on a slab, a step, a floor
   },
   (into, own) => {
-    const { text, stroke, out, over, rim, rimColor, of, color } = own,
-      { strokes, high, wide, tall } = layLetters(text, { ...own, extend: stroke / 2 });
-    within(into, of, own, builder => {
+    const { text, stroke, out, over, rim, rimColor, of, color, lies } = own,
+      { strokes, high, wide, tall } = layLetters(text, { ...own, extend: stroke / 2 }),
+      placed = lies ? { ...own, at: standAt(own, [0, 0, 0]).at.multiply(new Matrix4().makeRotationX(-Math.PI / 2)) } : own;
+    within(into, of, placed, builder => {
       const draw = (paths, breadth, depth, solid, tint) => {
         const colour = C(tint);
         for (const { points, closed, trim } of paths)
@@ -228,6 +231,6 @@ export const letterRow = definePart(
         draw(layLetters(text, { ...own, extend: inner / 2 }).strokes, inner, (out || over) + Math.max(0.0015, high * 0.004), false, color);
       }
     });
-    return { top: standAt(own, [0, tall, 0], wide) };
+    return { top: standAt(placed, [0, tall, 0], wide) };
   },
 );
