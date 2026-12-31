@@ -46,12 +46,13 @@ const EVEN = { sky: [0.8, 0.06, 0, 0], lamp: [0.32, 0.3, 0.26] }; // what a room
 
 /** Lights a mesh's corners alike, until its room's own light is worked out. @param {THREE.BufferGeometry} geometry */
 export function lightEvenly(geometry) {
-  const count = geometry.getAttribute('position').count,
-    [sky, lamp] = [new Float32Array(count * 4), new Float32Array(count * 3)];
-  for (let i = 0; i < count; i++) {
-    sky.set(EVEN.sky, i * 4);
-    lamp.set(EVEN.lamp, i * 3);
-  }
+  const { count } = geometry.getAttribute('position'),
+    [sky, lamp] = [EVEN.sky, EVEN.lamp].map(one => {
+      const all = new Float32Array(count * one.length);
+      if (count) all.set(one);
+      for (let done = one.length; done < all.length; done *= 2) all.copyWithin(done, 0, done);
+      return all;
+    });
   geometry.setAttribute('aInteriorSky', new THREE.BufferAttribute(sky, 4));
   geometry.setAttribute('aInteriorLamp', new THREE.BufferAttribute(lamp, 3));
 }

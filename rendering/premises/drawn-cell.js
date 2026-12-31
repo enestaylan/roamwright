@@ -159,6 +159,7 @@ export function drawCell({
         add(set.mesh, false);
       }
       const brought = [];
+      let began = performance.now();
       for (const { stuff, thins, parts, geometry = geometryOf(parts) } of fitted.meshes) {
         const isBaked = !UNLIT.includes(stuff);
         if (isBaked) {
@@ -178,15 +179,18 @@ export function drawCell({
             holdAlone([each], !isBaked || (name !== 'position' && name !== 'normal'));
         const mesh = new THREE.Mesh(geometry, materials[stuff === 'flame' && cell.isSky ? 'flameOpen' : stuff]);
         if (thins && stuff === 'leaf') thinWithDistance(mesh, { whole });
-        mesh.userData.casts = isBaked;
+        mesh.castShadow = isBaked;
+        if (isBaked) sunlit?.add(mesh); // (which may find that no sun reaches it)
         brought.push(mesh);
+        // a full room is tens of thousands of corners: a frame between two of its meshes, unless somebody waits for it
+        if (isAwaited() || performance.now() - began <= SLICE) continue;
+        await yieldFrame();
+        if (isGone) return;
+        began = performance.now();
       }
       await comeIn(brought, {
         ...{ toCard, places, isAwaited: isAwaited(), isGone: () => isGone },
-        add(mesh) {
-          add(mesh, !!mesh.userData.casts);
-          if (mesh.userData.casts) sunlit?.add(mesh);
-        },
+        add: mesh => add(mesh, mesh.castShadow),
         come: share => onFurnished(room.id, share),
       });
       if (isGone) return;
