@@ -247,7 +247,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a tunic that does not look like bare skin from across the street](geometry-people-a-f.md#a-tunic-that-does-not-look-like-bare-skin-from-across-the-street): `apartFromSkin`
 - [a visitor who arrives in sight of the thing he came for](runtime-visitor.md#a-visitor-who-arrives-in-sight-of-the-thing-he-came-for): `projectCameraNdc`
 - [a visitor's choice of quality, kept for the next visit](runtime-device.md#a-visitors-choice-of-quality-kept-for-the-next-visit): `createQualityStore`
-- [a wall of brick, granite, slate, setts, pantiles or any other stuff of a town](geometry-builder.md#a-wall-of-brick-granite-slate-setts-pantiles-or-any-other-stuff-of-a-town): `CityFaces`
+- [a wall of brick, granite, slate, setts, pantiles or any other stuff of a town](geometry-builder.md#a-wall-of-brick-granite-slate-setts-pantiles-or-any-other-stuff-of-a-town): `tileSeed`
 - [a wall, a road or a row of boats that follows a shore](geometry-ground.md#a-wall-a-road-or-a-row-of-boats-that-follows-a-shore): `shoreLine`
 - [a water mirror that draws only the part of the picture where water is](rendering-mirrors.md#a-water-mirror-that-draws-only-the-part-of-the-picture-where-water-is): `waterClipY`
 - [a way on foot round the stalls and wells of a square](motion-solids.md#a-way-on-foot-round-the-stalls-and-wells-of-a-square): `createWalkGrid`
@@ -667,6 +667,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a column of salt, ice or dripstone in a cave](geometry-props-a-f.md#a-column-of-salt-ice-or-dripstone-in-a-cave): `grownColumn`
 - [a column that crumbles to rubble where it stands](rendering-props.md#a-column-that-crumbles-to-rubble-where-it-stands): `createCrumble`
 - [a comet's tail, a falling star's trail, or a haze about the moon](rendering-sky.md#a-comets-tail-a-falling-stars-trail-or-a-haze-about-the-moon): `createSkyWisps`
+- [a concrete stand with room under it: its slab, parapet, cheeks, rails and raking piers](geometry-props-s-z.md#a-concrete-stand-with-room-under-it-its-slab-parapet-cheeks-rails-and-raking-piers): `shellPlan`
 - [a cook who sells in the open: a frame for his canvas, a built hearth, food on a skewer](geometry-props-a-f.md#a-cook-who-sells-in-the-open-a-frame-for-his-canvas-a-built-hearth-food-on-a-skewer): `skewer`
 - [a couch to be examined on, a hospital bed, a curtain round it, scales, a drip stand](geometry-props-s-z.md#a-couch-to-be-examined-on-a-hospital-bed-a-curtain-round-it-scales-a-drip-stand): `paddedTop`
 - [a counter people slide a tray along, with sunk pans of food, a glass guard and warm lamps, or a bain-marie of my own](geometry-props-s-z.md#a-counter-people-slide-a-tray-along-with-sunk-pans-of-food-a-glass-guard-and-warm-lamps-or-a-bain-marie-of-my-own): `counterCase`
@@ -826,6 +827,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a grenade of clay, a bone whistle, an eel or a small child in somebody's arms](geometry-props-a-f.md#a-grenade-of-clay-a-bone-whistle-an-eel-or-a-small-child-in-somebodys-arms): `clayBomb`
 - [a grove of old trees by a town, or a nursery of young ones in rows; palms leaning over a beach](geometry-towns-s-z.md#a-grove-of-old-trees-by-a-town-or-a-nursery-of-young-ones-in-rows-palms-leaning-over-a-beach): `growTownGroves`
 - [a guard house with a name board at the gate of a campus or a works, and the cabinets of its barriers](geometry-towns-g-l.md#a-guard-house-with-a-name-board-at-the-gate-of-a-campus-or-a-works-and-the-cabinets-of-its-barriers): `GUARD_HOUSE`
+- [a gym machine with a weight stack, a cross trainer](geometry-props-g-l.md#a-gym-machine-with-a-weight-stack-a-cross-trainer): `stackMachine`
 - [a haircut with clipped sides, a parting and a front line of one's own](geometry-people-g-l.md#a-haircut-with-clipped-sides-a-parting-and-a-front-line-of-ones-own): `cutOf`
 - [a hall or a cave hewn out of columns of rock](geometry-rooms.md#a-hall-or-a-cave-hewn-out-of-columns-of-rock): `hewnHall`
 - [a hand cut off, lying about or thrown](geometry-people-s-z.md#a-hand-cut-off-lying-about-or-thrown): `severedHand`
@@ -1151,6 +1153,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a snake whose body follows its head round every bend](motion-animals.md#a-snake-whose-body-follows-its-head-round-every-bend): `SerpentPath`
 - [a sofa, an upholstered armchair, a seat with a high soft back](geometry-props-s-z.md#a-sofa-an-upholstered-armchair-a-seat-with-a-high-soft-back): `sofa`
 - [a sound shell, a canopy of wood over a stage or a bandstand, a ceiling in stepped rings with lamps](geometry-towns-a-f.md#a-sound-shell-a-canopy-of-wood-over-a-stage-or-a-bandstand-a-ceiling-in-stepped-rings-with-lamps): `acousticCanopy`
+- [a space frame of rods and ball joints under a wide roof](geometry-props-s-z.md#a-space-frame-of-rods-and-ball-joints-under-a-wide-roof): `spaceFrame`
 - [a spearman who levels the spear in both hands and raises the shield](motion-fights.md#a-spearman-who-levels-the-spear-in-both-hands-and-raises-the-shield): `shieldArm`
 - [a spider's web across a street, a gorge or a ruined tower, seen from below or from far off](geometry-animals.md#a-spiders-web-across-a-street-a-gorge-or-a-ruined-tower-seen-from-below-or-from-far-off): `buildHungWeb`
 - [a spiders' lair, or someone wrapped in web](rendering-props.md#a-spiders-lair-or-someone-wrapped-in-web): `createSilkFall`
@@ -1562,6 +1565,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [places for people to sit in a ring, on a step, on a wall, about a lawn](motion-towns.md#places-for-people-to-sit-in-a-ring-on-a-step-on-a-wall-about-a-lawn): `ringOf`
 - [plain painted things, or far stand-ins, with no texture](rendering-materials.md#plain-painted-things-or-far-stand-ins-with-no-texture): `createDullMaterial`
 - [planks and spars afloat after a wreck, jammed in a channel or heaped along a flood's edge](geometry-props-a-f.md#planks-and-spars-afloat-after-a-wreck-jammed-in-a-channel-or-heaped-along-a-floods-edge): `flotsam`
+- [plastic shell seats in a row, for a stand, a waiting room or a stop, in blocks of colour](geometry-props-s-z.md#plastic-shell-seats-in-a-row-for-a-stand-a-waiting-room-or-a-stop-in-blocks-of-colour): `shellSeats`
 - [pools of light on the ground under a town's lamps, without a light for each](math-light.md#pools-of-light-on-the-ground-under-a-towns-lamps-without-a-light-for-each): `lampTexels`
 - [positions beside a curved kerb, or parallel parking clear of junctions](geometry-ground.md#positions-beside-a-curved-kerb-or-parallel-parking-clear-of-junctions): `kerbPlaces`
 - [posts, people or trees at even or uneven steps along a line](math-plane.md#posts-people-or-trees-at-even-or-uneven-steps-along-a-line): `placesAlong`
@@ -1630,6 +1634,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [somebody who gets up from the ground by himself, or lies down on it](motion-people.md#somebody-who-gets-up-from-the-ground-by-himself-or-lies-down-on-it): `createFigureGroundChange`
 - [somebody who holds a cup level and sets it down on a table](motion-people.md#somebody-who-holds-a-cup-level-and-sets-it-down-on-a-table): `cupShare`
 - [somebody who is left-handed, or a scar on the right side of a face](geometry-people-g-l.md#somebody-who-is-left-handed-or-a-scar-on-the-right-side-of-a-face): `isRightHanded`
+- [somebody who is moved or steps aside and must not come out behind a thin wall](motion-towns.md#somebody-who-is-moved-or-steps-aside-and-must-not-come-out-behind-a-thin-wall): `isOpenBetween`
 - [somebody who nods now and then while another talks](motion-people.md#somebody-who-nods-now-and-then-while-another-talks): `nodAt`
 - [somebody who sits down or stands up as a body does, the trunk forward first](motion-people.md#somebody-who-sits-down-or-stands-up-as-a-body-does-the-trunk-forward-first): `poseUnderWay`
 - [somebody who sits for long and shifts a little, or turns to who speaks](motion-people.md#somebody-who-sits-for-long-and-shifts-a-little-or-turns-to-who-speaks): `restingPostureDrift`
@@ -2958,8 +2963,8 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
 - [geometry/premises](geometry-premises.md): 98 components, 12 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 98 components, 3 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 95 components, 56 other modules
-- [geometry/props, g-l](geometry-props-g-l.md): 47 components, 0 other modules
+- [geometry/props, s-z](geometry-props-s-z.md): 98 components, 56 other modules
+- [geometry/props, g-l](geometry-props-g-l.md): 48 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 73 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 42 components, 10 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
@@ -2989,7 +2994,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 49 components, 6 other modules
+- [motion/towns](motion-towns.md): 50 components, 7 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 13 components, 1 other module

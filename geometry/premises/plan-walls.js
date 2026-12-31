@@ -145,9 +145,9 @@ const cross = (a, b) =>
 // What stands between two rooms, by what either says of the other.
 function sideOf(a, b) {
   const told = a.told.sides?.[b.name] ?? b.told.sides?.[a.name];
-  if (told && !told.arches && !told.glass && !told.windows && !['open', 'glass', 'wall'].includes(told))
+  if (told && !told.arches && !told.glass && !told.windows && !told.open && !['open', 'glass', 'wall'].includes(told))
     throw new TypeError(
-      `${a.where}: a side is 'open', 'glass', 'wall', { arches }, { glass } or { windows } (it is ${JSON.stringify(told)})`,
+      `${a.where}: a side is 'open', 'glass', 'wall', { open }, { arches }, { glass } or { windows } (it is ${JSON.stringify(told)})`,
     );
   return told ?? 'wall';
 }
@@ -161,6 +161,7 @@ function between(a, b, style) {
     return { kind: 'arches', thick, arches: { ...words, thick, tiers }, falls: isDrop && tiers.some(({ foot }) => foot < 0.8) };
   }
   if (side.windows) return { kind: 'wall', thick: style.thick, windows: side.windows, falls: false };
+  if (side.open) return { kind: 'open', thick: 0, falls: isDrop, gates: side.open.gates ?? [] };
   if (side.glass) return { kind: 'glass', thick: GLASS_THICK, glass: side.glass, falls: false };
   return { kind: side, thick: side === 'open' ? 0 : side === 'glass' ? GLASS_THICK : style.thick, falls: isDrop && side === 'open' };
 }

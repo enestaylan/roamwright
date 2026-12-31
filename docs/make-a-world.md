@@ -453,7 +453,7 @@ const roads = planRoads({
 
 `createRoadWatch` (`motion/towns/road-watch.js`) is how they mind each other. Whatever else drives there, a tractor of your own, gives its `vehicles` and asks it for its `room`; its `isDriven` keeps people at the kerb (`waitsFor` of `createPlacePeople`).
 
-**Who works there, the cats and dogs, and the bus.** `createPosts` (`motion/towns/at-posts.js`) keeps a gardener on a lawn, a sweeper on a walk and cooks behind a counter, in the clothes of `STAFF_LOOKS`; they wear them because their row says `look`, and nobody else does. `beasts` lays a cat on a wall and a dog in the sun. `createBusLine` (`motion/towns/bus-line.js`) sends buses round a road with stops; their doors are doors like any others, and whoever waits at a stop with `door` gets on when they open. `createLineBuses` (`rendering/vehicles/line-buses.js`) draws them, and `buildStop` a shelter:
+**Who works there, the cats and dogs, and the bus.** `createPosts` (`motion/towns/at-posts.js`) keeps a gardener on a lawn, a sweeper on a walk and cooks behind a counter, in the clothes of `STAFF_LOOKS`; they wear them because their row says `look`, and nobody else does. All who are out of doors go round each other, whichever part, post or door they belong to: `outdoors` and `posts` share one list, and `games` is given it as `traffic`, to pass to `createGuidedGroup`. `beasts` lays a cat on a wall and a dog in the sun. `createBusLine` (`motion/towns/bus-line.js`) sends buses round a road with stops; their doors are doors like any others, and whoever waits at a stop with `door` gets on when they open. `createLineBuses` (`rendering/vehicles/line-buses.js`) draws them, and `buildStop` a shelter:
 
 ```js
 import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';
@@ -503,7 +503,7 @@ The bus of a line shows the `says` and the `plates` that `createLineBuses` is gi
 
 All of it in one, for a campus, a quarter or a harbour, is `createPlaceLife` (`rendering/world/place-life.js`): it is told who is out of doors, which houses have people in them and behind their counters, who works there, its beasts and its line of buses, each part or none, and gives the `people` of `createWorld`. `examples/bilkent/life/people.js` is made so. The rooms of its houses are read by a worker: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).
 
-Pass the opening view from `createPlaceLife` to a tour with `games: (heightAt, hour, free) => [createGuidedGroup({ ways, stops, heightAt, hour, free })]`. The guide starts where the whole group can listen outside the view and sets out once the view is clear. If every stop is in sight, the group arrives afterwards.
+Pass the opening view from `createPlaceLife` to a tour with `games: (heightAt, hour, free, traffic) => [createGuidedGroup({ ways, stops, heightAt, hour, free, traffic })]`. The guide starts where the whole group can listen outside the view and sets out once the view is clear. If every stop is in sight, the group arrives afterwards.
 
 `test/place-people.html` is such a square, and `test/place-people.html?poses` shows every way of resting beside every thing hands do there. No two who sit side by side sit alike: each has a way of their own out of `REST_WAYS` (`motion/people/rest-ways.js`: a leg over the other, back on the hands, the elbows on the knees), which a world adds rows to; a skirt lies on the thighs, and a laptop on the lap as it slopes. In a building's rooms the same people sit at its own desks: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).
 

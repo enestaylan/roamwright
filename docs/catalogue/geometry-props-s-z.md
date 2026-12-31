@@ -157,6 +157,22 @@ import { stoneCoffin } from 'roamwright/geometry/props/tomb-parts.js';
 stoneCoffin(into, { long: 2.2, lid: 0.16, aside: 0.7, turned: 0.4 }); // opened
 ```
 
+## A concrete stand with room under it: its slab, parapet, cheeks, rails and raking piers
+
+`shellPlan` of `geometry/props/stand-shell.js` ([Parts](part.md)). What carries a raked stand of concrete and closes it: a parapet before the first row with a cap on it, a cheek beside each end with a rail, the smooth slab one sees from below, and pairs of raking piers, padded where people play or walk between them. Under the high end of the rows is room to use.
+
+```js
+import { raisedRows } from 'roamwright/geometry/props/raised-rows.js';
+import { shellPlan, standShell } from 'roamwright/geometry/props/stand-shell.js';
+
+const told = { wide: 26, rows: 9, deep: 0.85, rise: 0.42, base: 0.8 };
+raisedRows(into, { ...told, open: 'shell' }); // the treads and risers alone
+standShell(into, { ...told, piers: 4, pad: 0xa02a30 });
+const { underAt } = shellPlan(told); // how high the slab hangs over the floor, for whoever walks under it
+```
+
+**Gives back:** `under` its height behind the front of the first row, `underAt` the same by place in the frame of `raisedRows`, 0 beside the stand; `long` how far the stand goes back, `top` the height of its last row.
+
 ## A couch to be examined on, a hospital bed, a curtain round it, scales, a drip stand
 
 `paddedTop` of `geometry/props/sickroom-parts.js` ([Parts](part.md)). What a doctor's room and a ward are furnished with: an upholstered top whose head end can be raised, the rail a curtain runs on round a bed, scales with a rod to measure how tall somebody is, and a stand for a drip.
@@ -599,6 +615,16 @@ import { sofa } from 'roamwright/geometry/props/sofa-parts.js';
 
 sofa(into, { seats: 2, cloth: 0xb08a58 });
 sofa(into, { seats: 1, cloth: 0x4d5a3a, arms: 0 }); // a chair without arms
+```
+
+## A space frame of rods and ball joints under a wide roof
+
+`spaceFrame` of `geometry/props/space-frame.js` ([Parts](part.md)). A space frame: rods in two layers with a ball where they meet, that carries a wide roof over a hall, a station or a showroom and is left to be seen. It hangs under its joint, long along x.
+
+```js
+import { spaceFrame } from 'roamwright/geometry/props/space-frame.js';
+
+spaceFrame(into, { long: 25, wide: 9, bay: 2.3, high: 1.1, color: 0xe0ae1c });
 ```
 
 ## A sprig of juniper, a branch in a jug, green on a grave
@@ -1096,6 +1122,17 @@ spitRoast(into, { x: -2.8, z: -1.6, shapes: createUnitShapes() });
 import { timber } from 'roamwright/geometry/props/timber.js';
 
 timber(into, [0, 0, 0], [0, 2.4, 0], { wide: 0.14, thick: 0.14 }, [0.36, 0.25, 0.15]);
+```
+
+## Plastic shell seats in a row, for a stand, a waiting room or a stop, in blocks of colour
+
+`shellSeats` of `geometry/props/shell-seats.js` ([Parts](part.md)). A row of plastic seats in one piece, as they are bolted along the steps of a stand, on a school's beam or in a waiting room. Seat and back are one bent sheet with its sides turned up. They stand on the joints of `raisedRows` with nothing told, whole blocks of them in another colour.
+
+```js
+import { shellSeats } from 'roamwright/geometry/props/shell-seats.js';
+
+shellSeats(into, { wide: 6, colour: 0xc23a2a });
+shellSeats(into, { wide: 12, others: [{ row: 7, colour: 0xe2c21e }] }); // on `floor.rows`: the eighth row and all behind it are yellow
 ```
 
 ## Sand or snow banked against a wall, a road or a wreck, or a tongue of it over a pavement
