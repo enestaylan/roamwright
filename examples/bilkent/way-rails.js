@@ -23,9 +23,15 @@ export const RAIL_LINES = [...tubes, drive, dorms].map(({ line }) => line).conca
 
 const room = (line, r) => placesAlong(line, 1.2).map(({ x, z }) => ({ x, z, r }));
 
-/** Places that plants, benches and bins keep away from, metres: behind a railing nobody would reach them. What stands before the wire may come nearer. */
+// what stands before the wire may come nearer; the shrubs behind the drive's wall must not reach over it
+const ROOM = new Map([
+  [dorms.line, 0.75],
+  [drive.line, 2.7],
+]);
+
+/** Places that plants, benches and bins keep away from, metres: behind a railing nobody would reach them. */
 export const RAIL_ROOM = [
-  ...RAIL_LINES.flatMap(line => room(line, line === dorms.line ? 0.75 : 1.15)),
+  ...RAIL_LINES.flatMap(line => room(line, ROOM.get(line) ?? 1.15)),
   ...[LOT_STEPS, YARD.steps].flatMap(({ from, to, width }) =>
     placesAlong([from, to], 0.8).map(({ x, z }) => ({ x, z, r: width / 2 + 0.9 })),
   ),
