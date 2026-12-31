@@ -103,8 +103,8 @@ export function viewInAddress(host = globalThis) {
  * @param {HTMLElement | null} [options.canvas=null] What the visitor presses to take the camera.
  * @param {Partial<typeof VIEW_DRIFT>} [options.drift] Changes to {@link VIEW_DRIFT}.
  * @param {(view: object) => void} [options.onView] Told of each view that is gone to.
- * @param {(at: { x: number, y: number, z: number }) => Promise<void> | null} [options.readyBefore] Has what is made only near the camera made round a view before it is shown (`world.readyBefore`): the
- *   last one stays for that moment.
+ * @param {(at: { x: number, y: number, z: number, look: { x: number, y: number, z: number } }) => Promise<void> | null} [options.readyBefore] Has what is made only near the camera made round a view, and
+ *   where it looks, before it is shown (`world.readyBefore`): the last one stays for that moment.
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {{ views: object[], now: () => object | null, standAt: (view: object) => { eye: number[], look: number[] }, open: () => void, go: (name: string | number) => boolean, take: () => void,
  *   leave: () => void, press: (event: KeyboardEvent) => boolean, update: (seconds: number) => boolean, dispose: () => void }} `standAt` tells where a view stands and
@@ -162,7 +162,7 @@ export function createNamedViews({
   function go(which) {
     const view = typeof which === 'number' ? views[which] : views.find(({ name }) => name === which);
     if (!view) return false;
-    const ready = isOpen ? readyBefore(lay(view.eye, view.level, {})) : null;
+    const ready = isOpen ? readyBefore({ ...lay(view.eye, view.level, {}), look: lay(view.look, view.level, {}) }) : null;
     next = view;
     if (ready) void ready.then(() => next === view && show(view));
     else show(view);

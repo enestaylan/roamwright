@@ -15,6 +15,9 @@ import { cityMesh } from '../towns/city-mesh.js';
 import { comeIn } from './coming-in.js';
 import { byThings } from '../../motion/visitor/places-laid.js';
 
+/** Metres to a house within which what stands outside it is made before all else, and waited for by whoever is set down there: nobody sees it without its porch. */
+export const AROUND_AWAITED = 60;
+
 /**
  * Draws it.
  *
@@ -26,8 +29,8 @@ import { byThings } from '../../motion/visitor/places-laid.js';
  * @param {object} [o.list] The world's own kinds of things.
  * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame.
  * @param {object | null} [o.places] The world's `createPlacesLaid`, and @param {object | null} [o.place] what of it waits for these things (`waitAround`).
- * @returns {{ group: THREE.Group, solids: object[], make: () => Promise<object | null>, bring: (made: object, place?: object) => Promise<void>, isFurnished: boolean, stands: (onSolids: (solids: object[]) => void) => Promise<void>, dispose: () => void }} `group` stands in the world; `solids` are prisms of the plan's
- *   frame; `stands` builds the things and tells what of them bars the way: `make` and then `bring`, for who does each at its time.
+ * @returns {{ group: THREE.Group, solids: object[], make: () => Promise<object | null>, bring: (made: object, place?: object, isAwaited?: boolean) => Promise<void>, isFurnished: boolean, stands: (onSolids: (solids: object[]) => void) => Promise<void>, dispose: () => void }} `group` stands in the world; `solids` are prisms of the plan's
+ *   frame; `stands` builds the things and tells what of them bars the way: `make` and then `bring`, for who does each at its time; `isAwaited` has them there whole, for one who sees none of it yet.
  */
 export function drawAround({ building, around, kit, matrix, list, yieldFrame = nextFrameOrTurn, places = null, place = null }) {
   const { furnisher } = kit,
@@ -77,7 +80,7 @@ export function drawAround({ building, around, kit, matrix, list, yieldFrame = n
     if (soon && soon !== 'nobody') return soon;
     return (await makeHere(() => isGone || hasCome)) ?? (isGone ? null : answer);
   }
-  async function bring(made, waiting = place) {
+  async function bring(made, waiting = place, isAwaited = false) {
     if (isGone || !made?.meshes) return;
     const meshes = made.meshes.map(({ stuff, parts, geometry = geometryOf(parts) }) => {
       const mesh = new THREE.Mesh(geometry, kit.inside[stuff === 'flame' ? 'flameOpen' : stuff]);
@@ -91,7 +94,7 @@ export function drawAround({ building, around, kit, matrix, list, yieldFrame = n
       return mesh;
     });
     await comeIn(meshes, {
-      ...{ toCard: kit.toCard, places, isGone: () => isGone },
+      ...{ toCard: kit.toCard, places, isAwaited, isGone: () => isGone },
       add: mesh => group.add(mesh),
       come: share => waiting?.come(share),
     });

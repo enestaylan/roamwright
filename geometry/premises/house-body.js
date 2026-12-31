@@ -69,11 +69,12 @@ function stretchOf({ from, to, look }, outline, { looks, cellars, count }) {
   return rows;
 }
 
-// A roof whose parts and chimneys are told in the world, in the frame of the plan.
+// A roof whose parts, gables and chimneys are told in the world, in the frame of the plan.
 const roofFrom = (roof, here) =>
   roof && {
     ...roof,
     ...(Array.isArray(roof.parts) && { parts: roof.parts.map(points => points.map(here)) }),
+    ...(roof.gables && { gables: roof.gables.map(here) }),
     ...(Array.isArray(roof.chimneys) && { chimneys: roof.chimneys.map(here) }),
   };
 
@@ -102,7 +103,7 @@ function hangingsOf(fronts, points, { top, level, roof, pipe, groundAt }) {
  * @param {object} house
  * @param {number[][]} house.points Its outline in the world, `[x, z]`, metres. @param {string} [house.name='House'] What it is called.
  * @param {number[]} house.storeys How high each is, from the lowest. @param {number} [house.cellars=0] How many of them lie under the ground floor: with windows, for a slope leaves them open.
- * @param {number} house.colour Its walls. @param {object} [house.roof] As a plan's; the `parts` it is made of and the places of its `chimneys`, where they are told one by one, in the world as the outline is.
+ * @param {number} house.colour Its walls. @param {object} [house.roof] As a plan's; the `parts` it is made of and the places of its `gables` and `chimneys`, where they are told one by one, in the world as the outline is.
  * @param {string} house.look Which of `looks` its fronts are of.
  * @param {{ from: number[], to: number[], look: string, pipes?: number[], panels?: { along: number, up: number, count: number }[] }[]} [house.fronts=[]] Stretches of its wall, from one corner on to
  *   another in the order of its outline, that have a front of their own. On the first wall of one hang its `pipes`, where rain comes down, metres from that wall's left end as seen from outside; over it

@@ -27,7 +27,7 @@ import { FOOTING, SLAB, ceilingOf } from './plan-rooms.js';
 import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
 import { crownOver } from './front-plan.js';
-import { standsOverRoof } from './pitched-roof.js';
+import { slopingSides, standsOverRoof } from './pitched-roof.js';
 import { raisedWalls, roofHeight, slopeSolids } from './sloped-roof.js';
 import { railsOfStairs } from './stair-rails.js';
 import { facesRound, wallFrom } from './stair-well.js';
@@ -223,11 +223,14 @@ function pitchedSolids(outline, roof, y, add) {
     }
     return;
   }
-  const sides = outline.map((from, i) => {
-    const to = outline[(i + 1) % outline.length],
-      length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    return { from, to, length };
-  });
+  const isSloping = slopingSides(outline, roof),
+    sides = outline
+      .map((from, i) => {
+        const to = outline[(i + 1) % outline.length],
+          length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+        return { from, to, length };
+      })
+      .filter((_, i) => isSloping[i]);
   for (let layer = 0; layer < 60; layer++) {
     const inwards = ((layer + 0.5) * ROOF_STEP) / roof.slope;
     let left = outline;
