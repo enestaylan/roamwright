@@ -83,7 +83,7 @@ export const CORRIDOR = {
     recipe: { letters: { part: letterRow } },
   },
   floorName: {
-    takesRoom: ({ text = 'NAME', high = 0.3, out = 0.02 }) => ({ wide: text.length * high * 0.92, deep: high, high: out }),
+    takesRoom: ({ text = 'NAME', high = 0.3, out = 0.02 }) => ({ wide: text.length * high * 0.92, deep: high, high: out, back: high }),
     title: 'Name in solid letters on a slab or a floor',
     bars: false,
     usual: { text: 'NAME', high: 0.3, out: 0.02, of: 'iron' },

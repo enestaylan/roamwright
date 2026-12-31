@@ -512,7 +512,7 @@ export function* furnishingSteps(room, use, options) {
       isThere = own() < share,
       moved = at => Math.min(1, Math.max(0, at + (own() - 0.5) * 2 * drift));
     if (!isThere) return [];
-    const isFirst = index === 0 && !isBay && row.up === undefined; // what hangs is left out where no wall is for it
+    const isFirst = index === 0 && !isBay && row.up === undefined && row.next === undefined; // what hangs is left out where no wall is for it, and what stands in a line where there is none
     return [{ ...row, isFirst, ...(drift && { along: Array.isArray(row.along) ? row.along.map(moved) : moved(row.along ?? 0.5) }) }];
   };
   for (const row of rows.flatMap(ofThisRoom)) {

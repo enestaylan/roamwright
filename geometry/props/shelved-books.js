@@ -78,7 +78,7 @@ export function clothsOf(colors = BOOK_CLOTHS) {
   const chance = mulberry32(colors.length * 31 + 5);
   return Array.from({ length: BOOK_TAPES.cloths }, (_, i) => {
     const tone = 0.84 + 0.28 * chance();
-    return C(colors[Math.floor((i * colors.length) / BOOK_TAPES.cloths)]).map(value => Math.min(1, value * tone));
+    return C(colors[Math.floor((i * colors.length) / BOOK_TAPES.cloths)]).map(value => Math.min(0.95, value * tone)); // a board and a cover are up to a twentieth brighter in places (timber.js)
   });
 }
 
