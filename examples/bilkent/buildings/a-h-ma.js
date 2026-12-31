@@ -15,7 +15,7 @@ import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { lounge, seatedRound, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { COURT_WALL, courtFront } from '../court-front.js';
 import { FACULTY_WALL } from '../data/houses.js';
-import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
+import { AUDIENCE, board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { entrances } from '../faculty-entrances.js';
 import { forUse } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
@@ -212,7 +212,7 @@ const CAFE = {
 };
 // The auditorium (inside 103, 128): rust-brown tip seats that rise from a stage with a wood front, cream panels, the screen between rust curtains.
 const AUDITORIUM = {
-  ...{ towards: '+z', serves: 'lectureRoom' },
+  ...{ towards: '+z', serves: 'lectureRoom', dressing: AUDIENCE },
   hall: {
     ...{ foot: [48.6, 54], yaw: 0, kind: 'auditorium', rows: 7, wide: 7.6, deep: 0.92, rise: 0.12, gap: 1.6, radius: 16 },
     floor: { floor: 0x6d7076 },
@@ -577,6 +577,8 @@ export default {
       storeys: [1],
       windows: { band: false, at: [2.9], width: 3.4, sill: 0.35, head: 2.8, panes: [6, 3], bar: 0.05, frame: 0x212226, under: null },
     },
+    // the two walls in the corner by the door are green from the ground up to the third floor, without a window (south-middle 49)
+    ...[[80, 46], [77.6, 50]].map(near => ({ near, storeys: [0, 1], windows: null })), // prettier-ignore
     // On the lowest floor those to the court have strips under the ceiling, and to the south, where the land lies higher than that floor, there is none.
     ...[[75, 19.1], [63.7, 27], [48, 35.2]].map(near => ({ ...{ near, storeys: [0] }, windows: { ...STRIP, sill: 2.9, head: 3.5 } })), // prettier-ignore
     ...[
