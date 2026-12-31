@@ -680,5 +680,5 @@ export const TREELESS = [
   '98,203 108.5,203 107.5,229 101,229',
 ];
 
-/** Only the surveyed trees of BY_EE stand between the east front and the car park. */
+/** Only the surveyed trees of BY_EE and those of the forecourt's island (`data/ee-forecourt.js`) stand between the east front and the car park. */
 export const EAST_BANK = '174,-352 206,-352 206,-320 196,-320 196,-312 174,-312';

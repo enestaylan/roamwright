@@ -34,7 +34,7 @@ export function forecourtMarks(look, yellow) {
     [[gx, gz]] = readMapLine(IRON.grate),
     [[cx, cz]] = readMapLine(IRON.cover);
   return [
-    { line: readMapLine(TAR_SEAM), width: 0.07, surface: 'asphalt', colour: 0x5d5a55, wear: 0.4, rise, group: 'marks', edge: false },
+    { line: readMapLine(TAR_SEAM), width: 0.07, surface: 'asphalt', colour: 0x5d5a55, wear: 0.4, rise, group: 'road', edge: false },
     ...roadMarks([
       ...CORNER_LINES.map(line => ({ ...look, line: readMapLine(line), width: 0.12 })),
       ...YELLOW_DASHES.map(line => ({ ...look, line: readMapLine(line), width: 0.16, colour: yellow, wear: 0.3 })),

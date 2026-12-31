@@ -42,6 +42,7 @@ import {
 } from '../examples/bilkent/data/planting.js';
 import { ARTS_PARK, BEDS, PARKING } from '../examples/bilkent/data/map.js';
 import { GUARD_RAIL } from '../examples/bilkent/data/dry-ground.js';
+import { FORECOURT_TREES } from '../examples/bilkent/data/ee-forecourt.js';
 import { worldOf } from '../examples/bilkent/dorms/clear.js';
 import { isPlayedOn } from '../examples/bilkent/dorms/sports-ground.js';
 import { campusGround, isSoil, isSwept, thingsByHouses } from '../examples/bilkent/ground.js';
@@ -228,7 +229,7 @@ test('trees stand all over the campus, and none on a pitch', () => {
 });
 
 test("on the bank before EE's east front only the few trees told one by one stand", () => {
-  const told = Object.values(BY_EE).flatMap(([line]) => readMapLine(line)),
+  const told = [BY_EE, FORECOURT_TREES].flatMap(Object.values).flatMap(([line]) => readMapLine(line)),
     bank = readMapLine(EAST_BANK),
     there = stems.filter(({ x, z }) => insidePolygon(bank, x, z));
   assert.equal(there.length, told.length);
