@@ -350,6 +350,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createSkyOcclusionShader` of `rendering/light/sky-occlusion.js`: [its smallest example](rendering-light.md#shade-under-roofs-arches-and-trees).
 
+## Shaded walls lit by the ground before them, sunlit or in their own shadow
+
+`createGroundRadiance` of `rendering/sky/ground-radiance.js`: [its smallest example](rendering-sky.md#shaded-walls-lit-by-the-ground-before-them-sunlit-or-in-their-own-shadow).
+
 ## Shadows of hills and woods a kilometre off
 
 `createFarShadow` of `rendering/shadows/far-shadow.js`: [its smallest example](rendering-shadows.md#shadows-of-hills-and-woods-a-kilometre-off).
