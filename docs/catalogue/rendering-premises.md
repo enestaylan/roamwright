@@ -62,8 +62,9 @@ import * as THREE from 'three';
 import { floorGleams } from 'roamwright/geometry/premises/floor-gleams.js';
 import { gleamMaterial, gleamMesh } from 'roamwright/rendering/premises/gleam-material.js';
 
-const material = gleamMaterial({ light: new THREE.Color(1, 0.9, 0.76) }),
-  mesh = gleamMesh(floorGleams(lamps), material); // null where no floor is polished
+const lamp = { x: 2, z: 3, up: 3.2, long: 0.2, wide: 0.2, isRound: true, y: 0, sheen: 0.011, room: [0, 0, 6, 8] },
+  material = gleamMaterial({ light: new THREE.Color(1, 0.9, 0.76) }),
+  mesh = gleamMesh(floorGleams([lamp]), material); // null where no floor is polished
 ```
 
 ## Buildings of a plan's kind that nobody goes into: neighbours, a skyline of a campus, what is not told from within yet

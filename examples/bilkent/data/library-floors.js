@@ -42,7 +42,7 @@ const floorPlate = (chord, turkish, english) =>
  * @returns {object} Words over those of the ground landing.
  */
 export const landingOf = (turkish, english) => ({
-  floor: { surface: 'marble', slab: [0.6, 0.3], colour: 0xb6ad9f, wear: 0.1 },
+  floor: { surface: 'marble', slab: [0.6, 0.3], colour: 0xb6aea3, wear: 0.1 },
   lamps: { bounce: 1.7, every: 2.6, size: 0.2, colour: 0xfff0d4, power: 1.7, rim: { out: 0.025, deep: 0.018, colour: 0xd4c7b1 } },
   things: [
     ...floorPlate(6, turkish, english),
@@ -144,7 +144,7 @@ const CLUB = { thing: 'clubChair' };
 const table = [[-5.95, 6.4, EAST], [-5.95, 0.1, EAST]]; // prettier-ignore
 /** The narrow room over the entrance, with a view of Block B: armchairs in blue and red, small tables, today's papers. */
 export const silent = {
-  floor: { surface: 'marble', slab: [1.2, 0.6], colour: 0xc3b6a3, wear: 0.4 },
+  floor: { surface: 'marble', slab: [1.2, 0.6], colour: 0xc2b8a9, wear: 0.4 },
   wall: { surface: 'honedTravertine', slab: [1.2, 0.6], colour: 0xd8c8aa, wear: 0.12, dado: null },
   // the wall with the windows is white, straight parts and bay
   walls: [[-4, 10], [-3.1, 6], [-2.2, 4.8], [-1.8, 2], [-2.2, -0.6], [-3.1, -1.8]].map(near => ({ near, surface: 'paint', colour: 0xf1efeb })), // prettier-ignore

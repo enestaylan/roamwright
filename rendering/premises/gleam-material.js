@@ -3,8 +3,9 @@
  * the floor is smooth, drawn out towards whoever looks, the brighter the flatter they look along the floor. What stands on the floor hides it.
  *
  * ```js
- * const material = gleamMaterial({ light: new THREE.Color(1, 0.9, 0.76) }),
- *   mesh = gleamMesh(floorGleams(lamps), material); // null where no floor is polished
+ * const lamp = { x: 2, z: 3, up: 3.2, long: 0.2, wide: 0.2, isRound: true, y: 0, sheen: 0.011, room: [0, 0, 6, 8] },
+ *   material = gleamMaterial({ light: new THREE.Color(1, 0.9, 0.76) }),
+ *   mesh = gleamMesh(floorGleams([lamp]), material); // null where no floor is polished
  * ```
  *
  * @level matter

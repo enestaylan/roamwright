@@ -67,7 +67,7 @@ export function study(tables, carrels) {
 export const hall = {
   serves: 'readingRoom',
   use: undefined,
-  floor: { surface: 'paint', colour: 0xf0e9d2, wear: 0.14 },
+  floor: { surface: 'paint', colour: 0xf0ebda, wear: 0.14 },
   lamps: { bounce: 2.1, size: [1.22, 0.18], every: 2.55, colour: 0xfff3d6, power: 2.1 },
   wall: { surface: 'paint', colour: 0xece6d9, dado: null },
 };
@@ -75,7 +75,7 @@ export const hall = {
 /** The upper floors are lower than the ground floor and their lamps nearer, so these are weaker and whiter. */
 export const upper = {
   ...hall,
-  floor: { ...hall.floor, colour: 0xeee8d4 },
+  floor: { ...hall.floor, colour: 0xeeeadb },
   lamps: { ...hall.lamps, colour: 0xfff3d2, power: 1.8 },
   wall: { ...hall.wall, dado: { surface: 'paint', high: 1.25, colour: 0xcac4b4 } },
 };
