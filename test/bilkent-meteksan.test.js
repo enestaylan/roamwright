@@ -27,6 +27,9 @@ test('the market has a continuous pavement along both displays, past the café a
         assert.ok(!isOnRoad(...point), `yard crosses kerb at ${point}`);
       }
     }
+  const grate = world(-3.53, -20.89);
+  assert.equal(land.surfaceAt(...grate), 'drain');
+  assert.ok(Math.abs(land.heightAt(...grate) - market.y) < 0.01);
   for (const z of doors) {
     let last = market.y;
     for (let x = 0.25; x <= 5.25; x += 0.25) {
