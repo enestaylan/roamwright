@@ -370,6 +370,19 @@ export const GROUPS = [
   { at: '-180.5,175 -178.9,175.6 -182.2,192.8 -180.35,192.3 -179.7,194.2', kind: 'ball', reach: 0.15, count: 1, size: [1.1, 1.3] },
 ]; // prettier-ignore
 
+/**
+ * As `GROUPS`, where a picture shows them: box balls, barberries and roses in the bed before the west door of EE (north/25), the long dark hedge at the foot of the slope behind its eastern bays
+ * (north/90), and the dense one behind the walk of 1598 above the Faculty of Law (south-middle/116).
+ */
+export const PICTURED_SHRUBS = [
+  { at: '-206.4,46.0 -206.1,46.9 -205.9,47.8 -205.6,48.7 -205.3,49.6 -205.0,50.5 -204.8,51.5 -204.6,52.4 -204.4,53.3 -204.3,54.3 -204.2,55.2 -204.1,56.2 -204.0,57.1 -203.8,58.0 -203.7,59.0 -203.6,59.9 -203.6,60.9 -203.6,61.8 -203.5,62.8 -203.5,63.7 -203.5,64.7 -203.5,65.6 -203.5,66.6 -203.5,67.5 -203.4,68.5 -203.4,69.4 -203.4,70.4 -203.4,71.3 -203.4,72.3 -203.4,73.2 -203.3,74.2 -203.3,75.1', kind: 'wildHedge', reach: 0.12, count: 1, size: [1, 1.3] },
+  { at: '-205.3,46.4 -204.9,47.8 -204.4,49.3 -204.0,50.7 -203.6,52.1 -203.3,53.6 -203.2,55.1 -203.0,56.6 -202.8,58.1 -202.6,59.6 -202.5,61.1 -202.5,62.6 -202.4,64.1 -202.4,65.6 -202.4,67.1 -202.3,68.6 -202.3,70.1 -202.3,71.6 -202.3,73.1 -202.2,74.6 -202.2,76.1', kind: 'thicket', reach: 0.3, count: 1, size: [1.1, 1.5] },
+  { at: '110.4,-337.2 110.8,-335.6 111.1,-334 111.4,-332.5', kind: 'ball', reach: 0.1, count: 1, size: [0.55, 0.7] },
+  { at: '110.2,-338.2 111.6,-331.7', kind: 'barberry', reach: 0.1, count: 1, size: [0.45, 0.55] },
+  { at: '110.2,-336.4 111.3,-334.8 110.9,-333.2 111.8,-332', kind: 'rose', reach: 0.3, count: 2, size: [0.4, 0.55] },
+  { at: '180.8,-318.4 180.8,-317.4 180.8,-316.5 180.8,-315.5 180.8,-314.6 180.8,-313.6 180.8,-312.7 180.8,-311.8 180.8,-310.8 180.8,-309.8 180.8,-308.9 180.8,-307.9 180.8,-307.0 180.8,-306.0 180.8,-305.1 180.8,-304.1 180.8,-303.2 180.8,-302.2 180.8,-301.3 180.8,-300.3 180.8,-299.4', kind: 'ivyScreen', reach: 0.08, count: 1, size: [0.85, 1.05] },
+]; // prettier-ignore
+
 /** Single trees, `x,z` each: the birches on the lawn before B, four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and limes on the library's lawn. */
 export const SINGLES = {
   youngBirch: ['-55.1,28.4 -55.6,33.9 -54.6,38.4 -57.9,43.2', 1.02],
@@ -395,6 +408,7 @@ export const RESEARCH_TREES = [
   ['redPlum', 0.5, '97.2,205.2'],
   // The west verge and the planted pocket below the pylon; south of them stands the row of `DRY_GROUND`.
   ['blackPine', 0.67, '-193.8,139.1'],
+  ['ash', 0.62, '-193.5,125 -193.4,120.2 -193.5,115.2'], // before the red wall of SU (south-middle/107)
   ['ash', 0.56, '-193,145.7 -192.1,152.6 -191.2,159.1 -190.35,165.8 -189.6,171.6'],
   // two golden ones: on the lawn before the steps, and beside the wall with the name, whose letters it leaves free
   ['goldenCypress', 0.52, '-182.7,180.8 -178.2,196'],
@@ -593,8 +607,8 @@ export const MEDIAN_LOW = [
 
 /** Bushes among the park trees, and how far in metres to keep other plants from them. */
 export const BUSHES = { juniper: 1.6, privet: 0.9 };
-/** Verges kept mown, a line round each, on which nothing grows but what is named for them (`RESEARCH_TREES`, `GROUPS`): the lawn between the road and NANOTAM. */
-export const MOWN = ['-200,128 -178.5,128 -176,215 -172,240 -186.5,240'];
+/** Verges kept mown, a line round each, on which nothing grows but what is named for them (`RESEARCH_TREES`, `GROUPS`): the lawn between the road and NANOTAM, and before SU (south-middle/107). */
+export const MOWN = ['-200,128 -178.5,128 -176,215 -172,240 -186.5,240', '-201,112 -179,112 -178.5,128 -200,128'];
 
 /** At the head of the long bed on the promenade (south-middle/10). The three stems share a single patch of soil. */
 export const DRUM = {

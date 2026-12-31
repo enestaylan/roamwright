@@ -65,6 +65,6 @@ export const DRIVE_STUFF = {
 /** Which of them is not `worn`, by its way; those with a name of their own are `fresh`. */
 export const LAID_WITH = new Map([...[227268457, 227268495, 227268534, 'hotel'].map(way => [way, 'pavers']), ['cabin', 'bleached']]);
 /** The asphalt of the strips that stay on the land, bleached by the sun. */
-export const STRIP_STUFF = { surface: 'asphalt', colour: 0xb0ada6, wear: 0.85, group: 'paving' };
+export const STRIP_STUFF = { surface: 'asphalt', colour: 0xc2bfb7, wear: 0.85, group: 'paving' };
 /** The trodden asphalt by the garden's wall, `width` metres from the wall to the kerb. */
 export const WALK_STUFF = { surface: 'asphalt', colour: 0x77746e, wear: 0.8, group: 'paving', width: 3.1 };
