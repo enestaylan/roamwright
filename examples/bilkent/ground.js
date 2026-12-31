@@ -213,7 +213,7 @@ const grassOfCampus = () =>
     unmown: [
       ...GREEN_UNMOWN,
       ...ROUND_ROADS.flatMap(road =>
-        (VERGES[classOf(road)] ?? []).flatMap(({ side, back, deep, tall, isOutside }) => {
+        ((!road.isMown && VERGES[classOf(road)]) || []).flatMap(({ side, back, deep, tall, isOutside }) => {
           const line = besideLine(road.line, side * (road.width / 2 + back + deep / 2));
           if (isOutside && fromSquare(line) < fromSquare(road.line)) return [];
           return openParts(line, (x, z) => !isMown(x, z)).map(part => ({ line: part, width: deep, soft: 0.8, tall }));
