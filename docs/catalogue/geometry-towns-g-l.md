@@ -593,7 +593,7 @@ houseYard(into, { aside: 30, wide: 7, deep: 7, bound: 'none', holds: ['well', 'w
 
 ## An iron fence round a garden, a park or a monument in a town of today
 
-`buildIronFence` of `geometry/towns/iron-fence.js` ([Parts](part.md)). A fence of iron bars round a garden, a yard or a monument in a town of today, as the town's own faces: posts with their knobs, two rails, upright bars between them with points, rings, both or nothing on their heads, on a low wall or on the ground. It follows its line round any corner and over any slope, and leaves open what it is told to. Worker-safe.
+`buildIronFence` of `geometry/towns/iron-fence.js` ([Parts](part.md)). A fence of iron bars round a garden, a yard or a monument in a town of today, as the town's own faces: posts with their knobs, two rails, upright bars between them with points, rings, both or nothing on their heads, on a low wall, closed at its bends, or on the ground. It follows its line round any corner and over any slope, and leaves open what it is told to. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';

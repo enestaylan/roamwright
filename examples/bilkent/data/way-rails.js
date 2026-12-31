@@ -24,6 +24,18 @@ export const DRIVE_WALL = {
   line: '65.2,103 69,103.4 74,103.84 80.6,104.42',
 };
 
+/** The low walls to both sides of EE's portal, with one tube of steel over them: they keep the bay before it from the fall of the land (north/25, 36). */
+export const PORTAL_WALLS = {
+  // cast paving between the kerb and the foot of the northern one
+  walk: {
+    colour: 0xa9a69e,
+    line: '116.75,-335 116.25,-334.85 115.2,-337 112.95,-341.65 108.1,-344.9 108.4,-345.3 110.4,-344 112.4,-342.6 113.9,-340.4 115.3,-338.4 116.75,-337.3',
+  },
+  ...{ heads: 'none', ends: 'bent', rails: 1, rail: 0.03, high: 0.2, post: 2.2, stuff: 'metal', colour: 0xa9adb0 },
+  wall: { high: 0.82, thick: 0.28, stuff: ['concrete', 0xafaba4, 0.45] },
+  lines: ['116.6,-337.4 115.3,-338.4 113.9,-340.4 112.4,-342.6 110.4,-344 108.4,-345.3', '117.95,-323.3 117.9,-320.8 117.7,-316'],
+};
+
 /** Wire on grey posts between 1598 and the car park beside it, from the end of the works' fence to the dormitories' junction (south-middle/118, dorms/35). */
 export const DORM_WIRE = {
   ...{ high: 1.95, post: 3.1, half: 0.032, roundPosts: true, colour: 0x999c9b },

@@ -313,12 +313,13 @@ export const INDOORS_HERE = {
     { storey: 1, room: 'court', does: { drink: 4, chat: 5, read: 2, phone: 2 }, share: 0.5, minutes: [8, 40], hours: COFFEE },
     { storey: 1, room: 'studyHall', does: 'study', share: 0.65, hours: LATE },
     ...storeyOf(1, 14),
-    ...storeyOf(2, 16),
-    { storey: 2, room: 'entrance', does: 'work', many: 1, seats: ['swivelChair'], hours: OFFICES },
-    { storey: 2, room: 'entrance', does: 'wait', share: 0.6, seats: ['tubChair', 'beamSeats'], hours: WAITING },
-    ...storeyOf(3, 10),
-    { storey: 3, room: 'loft', does: 'wait', share: 0.6, hours: WAITING },
+    ...storeyOf(2, 10),
+    ...storeyOf(3, 14),
+    { storey: 3, room: 'entrance', does: 'work', many: 1, seats: ['swivelChair'], hours: OFFICES },
+    { storey: 3, room: 'entrance', does: 'wait', share: 0.6, seats: ['tubChair', 'beamSeats'], hours: WAITING },
     ...storeyOf(4, 6),
+    { storey: 4, room: 'loft', does: 'wait', share: 0.6, hours: WAITING },
+    ...storeyOf(5, 6),
   ], // prettier-ignore
 };
 
