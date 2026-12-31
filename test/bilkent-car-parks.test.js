@@ -5,6 +5,9 @@ import { laidPlans } from '../examples/bilkent/buildings.js';
 import { WORKS_WIRE } from '../examples/bilkent/data/dry-ground.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { buildMeshFence } from '../geometry/towns/mesh-fence.js';
+import { boomSolids } from '../geometry/towns/parking-boom.js';
+import { BOOMS } from '../examples/bilkent/data/parking-barriers.js';
+import { buildThings } from '../examples/bilkent/things.js';
 import { rectangleCorners, rectanglesOverlap } from '../math/plane/rectangles.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { heldHeights } from '../geometry/ground/ground-heights.js';
@@ -170,4 +173,50 @@ test('no car park has room for a whole double row left unmarked in its middle', 
         );
       }
   }
+});
+
+test('parking barriers stand off the asphalt, clear every bay and leave a walk around the west drive', () => {
+  const { isOnRoad } = roadSheet(),
+    { solids } = buildThings(new CityFaces(), heightAt),
+    at = (x, z) => solids.filter(({ points }) => insidePolygon(points, x, z));
+  for (const boom of BOOMS) {
+    const [cabinet, fork, arm] = boomSolids({ ...boom, y: heightAt(boom.x, boom.z) });
+    for (const foot of [cabinet, fork]) {
+      assert.ok(
+        foot.points.every(([x, z]) => !isOnRoad(x, z)),
+        'support on the carriageway',
+      );
+      assert.ok(solids.some(({ points }) => points.length === 4 && rectanglesOverlap(points, foot.points)));
+    }
+    for (const { x, z, way } of BAYS) {
+      if (Math.hypot(boom.x - x, boom.z - z) > boom.long + 4) continue;
+      const bay = rectangleCorners(x, z, 5, 2.5, Math.atan2(-way[1], way[0]));
+      assert.ok(![cabinet, fork, arm].some(({ points }) => rectanglesOverlap(bay, points)), `barrier in bay at ${x},${z}`);
+    }
+  }
+  const bars = at(-185.9, 175.777);
+  assert.ok(bars.some(({ y0, y1 }) => y0 > heightAt(-185.9, 175.777) + 0.7 && y1 - y0 < 0.1));
+  assert.ok(!solids.some(({ points }) => rectanglesOverlap(points, rectangleCorners(-189.55, 175.9, 1.2, 2, 0))));
+  assert.equal(at(-180.4, 210.25).length, 0); // SL2
+});
+
+// (its asphalt ran into the road's and the refuge's: forty metres of it with neither kerb nor bay)
+test('a kerb parts the car park by Education from the ring road and from 8. Cadde, but where one drives in', () => {
+  const { isOnRoad } = roadSheet(),
+    isParted = ([ax, az], [bx, bz]) =>
+      Array.from({ length: 40 }, (_, i) => i / 39).some(share => !isOnRoad(ax + (bx - ax) * share, az + (bz - az) * share));
+  for (let x = 156; x <= 175; x++) assert.ok(isParted([x, 136], [x, 144]), `open to the ring road at x ${x}`);
+  for (let z = 62; z < 112; z++) assert.ok(isParted([134, z], [144.5, z]), `open to 8. Cadde at z ${z}`);
+  assert.ok(BAYS.filter(({ x, z }) => x > 138 && x < 182 && z > 45 && z < 141).length > 65);
+});
+
+test('the bed of the roundabout is small and round, pale at its rim and earth within', () => {
+  const [x, z] = [-171.5, 346.4];
+  for (const turn of [0, 1, 2, 3, 4, 5, 6])
+    assert.deepEqual([2.6, 3.3, 5].map(out => surfaceAt(x + Math.cos(turn) * out, z + Math.sin(turn) * out)), ['setts', 'asphalt', 'asphalt']); // prettier-ignore
+  assert.deepEqual(
+    [0.3, 1.3, 2.4].map(out => surfaceAt(x + out, z)),
+    ['setts', 'soil', 'setts'],
+  );
+  assert.ok(heightAt(x, z) - heightAt(x + 2.8, z) > 0.2, 'no dome');
 });

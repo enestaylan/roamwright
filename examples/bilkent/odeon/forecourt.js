@@ -3,22 +3,73 @@
  * @module
  */
 import { bowlFountain } from 'roamwright/geometry/towns/bowl-fountain.js';
-import { PANELS } from '../square.js';
-import { AT, COURT, STONE, LEVELS } from './figures.js';
+import { slotDrain } from 'roamwright/geometry/ground/drains.js';
+import { AT, COURT, HOUSE, STONE, LEVELS } from './figures.js';
 import { rect } from './mason.js';
 import { BIN_SCALE } from '../bins.js';
 
-const SETTS = { ...PANELS, colour: 0x969592, wear: 0.5 },
-  SLABS = { ...STONE, surface: 'flags', colour: 0xc9bfac, wear: 0.55, seed: 3 },
+/** The granite quarters between the door and the fountain, framed by pale stone with two darker strips. */
+export const COURT_PAVING = {
+  pattern: 'quarters',
+  panel: 1.9,
+  band: 0.35,
+  trim: 0.24,
+  pale: 1.62,
+  rosy: 0.38,
+  trimLight: 0.43,
+  sett: 0.095,
+  joint: 0.006,
+  dark: 0.64,
+  relief: 0.004,
+  spread: 0.5,
+  hues: 0.28,
+  moss: 0.65,
+};
+
+const SETTS = { surface: 'setts', seed: 4, colour: 0x8b8f94, wear: 0.5 },
+  SLABS = { ...STONE, colour: 0x9ea4ac, wear: 0.45, seed: 3 },
   STEPS = 8,
   TREAD = 0.37,
   LONG = 8; // metres of one face, or its light and its haze would be told at its far corners alone
 
-function field({ floor }, [x0, z0, x1, z1], y, stuff) {
+function field({ floor }, [x0, z0, x1, z1], y, stuff, along) {
   const [across, down] = [Math.ceil((x1 - x0) / LONG), Math.ceil((z1 - z0) / LONG)],
     at = (a, b, i, many) => a + ((b - a) * i) / many;
   for (let i = 0; i < across; i++)
-    for (let k = 0; k < down; k++) floor(rect(at(x0, x1, i, across), at(z0, z1, k, down), at(x0, x1, i + 1, across), at(z0, z1, k + 1, down)), y, stuff); // prettier-ignore
+    for (let k = 0; k < down; k++) floor(rect(at(x0, x1, i, across), at(z0, z1, k, down), at(x0, x1, i + 1, across), at(z0, z1, k + 1, down)), y, stuff, along); // prettier-ignore
+}
+
+// The covers lie in the paving. The run past the last riser turns just clear of the stone cheek.
+function southYard(mason) {
+  const [west, north, east, south] = COURT.southYard,
+    { steps, tread, top } = HOUSE.stair,
+    run = (steps - 1) * tread,
+    x = top.x + run + 0.4,
+    z = HOUSE.loggia.open - 0.65,
+    end = top.z + run,
+    half = 0.16,
+    cover = { transverse: true, width: 2 * half, colour: 0xb4b9bf },
+    [long] = slotDrain(
+      [
+        [x, z - half],
+        [x, end],
+      ],
+      cover,
+    ),
+    [short] = slotDrain(
+      [
+        [x + half, z],
+        [east, z],
+      ],
+      cover,
+    ),
+    y = LEVELS.plaza;
+  field(mason, [west, north, east, z - half], y, SLABS);
+  field(mason, [west, z - half, x - half, end], y, SLABS);
+  field(mason, [x - half, z - half, x + half, end], y, long, ([a, b]) => [a - x, b - (z - half)]);
+  field(mason, [x + half, z - half, east, z + half], y, short, ([a, b]) => [z - b, a - (x + half)]);
+  field(mason, [x + half, z + half, east, end], y, SLABS);
+  field(mason, [west, end, east, south], y, SLABS);
 }
 
 // Where a bin stands, `[x, z]`.
@@ -31,7 +82,8 @@ export function buildForecourt(mason) {
   const { box, faces, solids, stand } = mason,
     { setts, slabs, fountain, planters, poles, east, north, south } = COURT;
   for (const part of setts) field(mason, part, LEVELS.plaza, SETTS);
-  for (const part of slabs) field(mason, part, LEVELS.plaza + 0.004, SLABS);
+  for (const part of slabs) field(mason, part, LEVELS.plaza, SLABS);
+  southYard(mason);
   // it steps down in three stretches: beside the planters farther out than between them, where the fountain lies
   const [[px, outNorth, , inNorth], [, inSouth, , outSouth]] = planters,
     run = STEPS * TREAD,

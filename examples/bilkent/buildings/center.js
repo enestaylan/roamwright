@@ -14,7 +14,7 @@ import { cinema, showroom, stockRoom } from '../center/ends.js';
 import { LABELS } from '../center/goods.js';
 import { market } from '../center/market.js';
 import { groundOf, place } from '../center/place.js';
-import { around, DEEP, GABLE, TINTS } from '../center/outside.js';
+import { around, DEEP, GABLE, SLIDING, TINTS } from '../center/outside.js';
 import { BRANDS, FASHION_CLOTHES, FOOD, GLASS_WALK, NEW_WALK, STREET_NORTH, STREET_SOUTH } from '../center/shops.js';
 import { stationRooms } from '../center/station.js';
 
@@ -188,8 +188,7 @@ const foodHall = shopArcade({
   };
 
 // ── The two ways in from the south ──
-const SLIDING = { wide: 2.8, kind: 'sliding', leaves: 2 },
-  PLAIN = { ...STREET_ROOM, dress: null },
+const PLAIN = { ...STREET_ROOM, dress: null },
   // from the head of the travelators to the street
   wayWest = {
     ...{ ...PLAIN, name: 'wayWest', sides: { overHall: 'open' }, ceiling: paint(0xd4d5d2, { high: LID }) },
@@ -210,7 +209,17 @@ const SLIDING = { wide: 2.8, kind: 'sliding', leaves: 2 },
     doors: [
       {
         ...{ at: [NAVE, GABLE.z], ...SLIDING },
-        glazed: { wide: 15, high: 8.6, across: 10, up: [2.7, 1.18, 1.18, 1.18, 1.18, 1.18], doors: [0.4, 0.6], frame: STEEL, tints: TINTS },
+        glazed: {
+          wide: 15,
+          high: 8.6,
+          across: 10,
+          up: [2.4, 0.36, 1.2, 0.24, 1.1, 1.1, 1.1, 1.1],
+          blind: [1, 3],
+          doors: [0.4, 0.6],
+          bar: 0.065,
+          frame: STEEL,
+          tints: TINTS,
+        },
       },
     ],
     things: [
@@ -267,7 +276,7 @@ const FRONT = 116.4, // its wall to the court
     ...{ name: 'travelators', dressing: null, ceiling: paint(0xb9bbb9), lamps: { every: 4, power: 0.7 } },
     floor: { ...TILES, colour: 0x91806d, patches: [warning(56, 113.5, 3), warning(52.8, 106.9, 2.6)] },
     wall: paint(0xb5ac9d, { wear: 0.28, dado: { surface: 'paint', colour: 0x709bb2, high: 2.6 } }),
-    doors: [{ at: [54.5, FRONT], ...SLIDING, glazed: { wide: 14, high: 3.1, across: 8, up: [2.5, 0.6], frame: STEEL } }],
+    doors: [{ at: [54.5, FRONT], ...SLIDING, glazed: { wide: 14, high: 3.1, across: 8, up: [2.4, 0.7], bar: 0.08, frame: STEEL } }],
     things: [
       { thing: 'framedPicture', y: 1.55, wide: 1.3, high: 1.9, places: [101.5, 105, 108.5, 112].map(z => [HALL[0] + 0.09, z, SIDEWAYS]) },
       { thing: 'wetFloorSign', places: [[59.55, 113.8, 0.5]] },

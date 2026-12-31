@@ -12,6 +12,7 @@ import { BIN_SCALE } from '../bins.js';
 const GREEN = 0x335e48,
   STONE = { surface: 'setts', seed: 4, colour: 0x7d7f7e, wear: 0.54, group: 'paving' },
   EDGE = { surface: 'granite', colour: 0xbcb9b0, width: 0.4, wear: 0.44 },
+  BAND = { ...EDGE, colour: 0xdcd8cc, width: 0.8 },
   TERRACE = -0.025,
   // Metres in the frame of the west wall. A level landing runs on between flights.
   runs = [
@@ -43,7 +44,7 @@ export const gardenSteps = {
       from: [131.02, 75.29],
       to: [134.62, 75.35],
       y0: TERRACE,
-      y1: 1.53,
+      y1: 1.505,
       width: 3.6,
       steps: 10,
       surface: 'granite',
@@ -55,7 +56,7 @@ export const gardenSteps = {
   aprons: [
     // Hold both ends level all the way to the court and the lowered kerb.
     {...STONE,y:TERRACE,outline:[[130.6,73.49],[130.6,77.09],[131.02,77.09],[131.02,73.49]]}, // prettier-ignore
-    {...STONE,y:1.53,outline:[[134.62,73.55],[134.62,77.15],[136.6,77.15],[136.6,73.55]]}, // prettier-ignore
+    {...STONE,y:1.505,outline:[[134.62,73.55],[134.62,77.15],[136.6,77.15],[136.6,73.55]]}, // prettier-ignore
     ...runs.map(([a, b], i) => ({
       ...STONE,
       edge: EDGE,
@@ -95,7 +96,7 @@ const north = read(
   // Leave the screened boundary open at the footpath to the south.
   southWalk = read('525,-1579 525,-1526 522,-1510 515,-1494 501,-1481 476,-1475 446,-1474'),
   court = roundOutline(545, -1572, 12),
-  plant = (kind, points, size) => read(points).map(([x, z], i) => ({ x, z, kind, size: size[i % size.length] }));
+  treesAt = (kind, points, size) => read(points).map(([x, z], i) => ({ x, z, kind, size: size[i % size.length] }));
 
 /** The low green mesh bordering the road (estates/82). */
 export const gardenWire = {
@@ -138,9 +139,10 @@ export const park = {
       read('480,-1537 486,-1517 499,-1505 516,-1495'),
     ].map(line => ({ ...STONE, line, width: 3.8, edge: EDGE })),
     { ...STONE, points: court, edge: EDGE },
-    { ...EDGE, line: read('533,-1572 557,-1572'), width: 0.8 },
-    { ...EDGE, points: roundOutline(545, -1572, 6) },
+    // Around/80. The straight band crosses the field inside the arc.
+    { ...BAND, points: roundOutline(545, -1572, 6) },
     { ...STONE, points: roundOutline(545, -1572, 5.15) },
+    { ...BAND, line: read('533.1,-1572 556.9,-1572') },
   ],
   fittings: [{ kind: 'postBin', scale: BIN_SCALE, at: '521,-1556 504,-1585 473,-1540 579,-1557', solid: [0.15, 0.15, 0.58] }],
   benches: [
@@ -150,47 +152,51 @@ export const park = {
     { x: 515, z: -1578.9, looks: Math.PI },
     { x: 611, z: -1557, looks: 0 },
   ],
-  lamps: read(
-    '522,-1564 521.9,-1543 528,-1522 516,-1503 506,-1535 486,-1534 459,-1540 467,-1588 499,-1578 516.5,-1585 569,-1669 597,-1671 613,-1557 642,-1557 615,-1515 661,-1497',
-  ).map(([x, z]) => ({
-    kind: 'dishLamp',
-    x,
-    z,
-    ax: 0,
-    az: 1,
-    twin: true,
-    arm: 0.64,
-    up: 3.65,
-    round: 0.32,
-    colour: GREEN,
-  })),
+  lamps: [
+    // The bent green standard to the right of the arch in road/56.
+    { kind: 'roadLamp', x: 633.8, z: -1575.8, ax: 0, az: 1, up: 5.2, bend: 'neck', arm: 1.3, arms: 1, colour: GREEN, headColour: 0x28473a },
+    ...read(
+      '522,-1564 521.9,-1543 528,-1522 516,-1503 506,-1535 486,-1534 459,-1540 467,-1588 499,-1578 516.5,-1585 569,-1669 597,-1671 613,-1557 642,-1557 615,-1515 661,-1497',
+    ).map(([x, z]) => ({
+      kind: 'dishLamp',
+      x,
+      z,
+      ax: 0,
+      az: 1,
+      twin: true,
+      arm: 0.64,
+      up: 3.65,
+      round: 0.32,
+      colour: GREEN,
+    })),
+  ],
   trees: [
-    ...plant(
+    ...treesAt(
       'chestnut',
       '518,-1567 532,-1559 518,-1548 529,-1545 520,-1526 531,-1518 518,-1515 503,-1498 492,-1484 512,-1533 499,-1543 485,-1543 466,-1532 450,-1532 447,-1589 455,-1601 498,-1588 507,-1575 515,-1588',
       [0.78, 0.89, 0.71, 0.96],
     ),
-    ...plant(
+    ...treesAt(
       'spruce',
       '445,-1562 459,-1569 465,-1564 466,-1555 482,-1550 513,-1562 532,-1512 536,-1518 494,-1621 498,-1613 487,-1615 515,-1647 514,-1657 579,-1563 586,-1571',
       [0.91, 0.7, 0.8],
     ),
-    ...plant(
+    ...treesAt(
       'juniper',
       '452,-1545 455,-1544 458,-1543 462,-1542 466,-1542 470,-1542 511,-1549 514,-1547 515,-1534 518,-1533 521,-1533 530,-1552 530,-1555 535,-1563 537,-1561',
       [0.65, 0.83, 0.88],
     ),
-    ...plant(
+    ...treesAt(
       'redPlum',
       '474,-1518 468,-1515 469,-1506 478,-1500 480,-1507 488,-1501 490,-1493 504,-1491 529,-1496 536,-1486 453,-1525 443,-1521',
       [0.85, 0.76, 0.98, 1.06],
     ),
-    ...plant(
+    ...treesAt(
       'plane',
       '448,-1617 455,-1621 468,-1625 474,-1614 482,-1608 511,-1618 514,-1630 543,-1675 554,-1671 562,-1673 578,-1674 589,-1672 602,-1673 556,-1647 567,-1647 579,-1648 591,-1648 613,-1679 628,-1665 645,-1673 655,-1666 660,-1654 662,-1639',
       [0.58, 0.66, 0.5],
     ),
-    ...plant(
+    ...treesAt(
       'ash',
       '581,-1560 596,-1560 616,-1564 625,-1561 639,-1562 648,-1565 657,-1563 607,-1530 608,-1518 610,-1504 609,-1492 602,-1477 665,-1515 666,-1505 662,-1483 654,-1467 645,-1459 632,-1459',
       [0.69, 0.82, 0.6],

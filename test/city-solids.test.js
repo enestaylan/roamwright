@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SURFACE } from '../geometry/builder/city-surface.js';
+import { SURFACE, SURFACES } from '../geometry/builder/city-surface.js';
 import { buildHouse } from '../geometry/towns/city-building.js';
 import { solidsOfHouse, standingHouse } from '../geometry/towns/city-solids.js';
 import { perchesOnRoofs } from '../geometry/towns/roof-perches.js';
@@ -18,7 +18,7 @@ const BLOCK = [[0, 0], [12, 0], [12, -14], [0, -14]], // prettier-ignore
 function drawnRoof({ position, kind }) {
   const faces = [];
   for (let at = 0; at < position.length; at += 12) {
-    if (!ROOF.includes(kind[(at / 3) * 4])) continue;
+    if (!ROOF.includes(kind[(at / 3) * 4] % SURFACES)) continue; // the rest of the number is its wear
     const [a, b, c, d] = [0, 3, 6, 9].map(k => [...position.subarray(at + k, at + k + 3)]);
     for (const three of [[a, b, c], [b, d, c]]) faces.push(three); // prettier-ignore
   }

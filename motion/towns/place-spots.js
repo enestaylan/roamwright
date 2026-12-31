@@ -5,12 +5,13 @@
  * ```js
  * const stays = [
  *   ringOf({ x: 4, z: 8, count: 4, wide: 0.9, rest: 'cross' }), // four on the grass
- *   ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk' }), // three who stand and talk
+ *   ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk', seed: 7 }), // three friends in a loose triangle
  *   ...rowAlong({ line: [[0, 0], [9, 0]], y: 0.48, perch: 0.48, rest: 'ground' }), // on a low wall, their feet on the ground
  *   ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
  *   beforeGuide({ x: 0, z: 20, yaw: 0, count: 7 }), // who listens to a guide
  *   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
  *   ...inRows({ x: 0, z: 40, yaw: 0, wide: 12, rows: 4, rest: 'heels' }), // side by side on a carpet, the front row the first to fill
+ *   ...inRows({ x: 3, z: 12, wide: [4, 5, 7] }), // a widening hall, one breadth per row
  * ];
  * const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
  * ```
@@ -22,7 +23,7 @@
  */
 import { layFlight } from '../../geometry/ground/outdoor-flight.js';
 import { nearestSide } from '../../geometry/premises/level-faces.js';
-import { drawnOf, mulberry32 } from '../../math/numbers/random.js';
+import { createHash, drawnOf, mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 
 const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground has the hips (people/pastimes.js): a ring is as wide as they sit, not as they are put
@@ -56,23 +57,48 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
  * @property {number} [door] The number of the door, one that `isOpen` at times, that they wait for there: a bus's.
  */
 
+const arrangement = createHash();
+
+// Compress the circle along a single axis. This preserves the centre and the outer limit,
+// even when only two of three friends arrive. Draw nothing from routes or clothes.
+function conversation(x, z, count, wide, turn, seed, y) {
+  const random = mulberry32(arrangement(Math.round(x * 100), Math.round(z * 100), seed) * 0x100000000),
+    axis = count === 2 ? turn : turn + random() * Math.PI,
+    squeeze = wide * lerp(count === 2 ? 0.02 : 0.08, 0.19, random());
+  return Array.from({ length: count }, (_, i) => {
+    const angle = turn + (i / count) * TAU,
+      offset = squeeze * Math.cos(angle - axis),
+      dx = Math.sin(angle) * wide - Math.sin(axis) * offset,
+      dz = Math.cos(angle) * wide - Math.cos(axis) * offset,
+      yaw = Math.atan2(dx, dz) + (random() - 0.5) * 0.48;
+    return { x: x - dx, z: z - dz, yaw, ...(y !== undefined && { y }) };
+  });
+}
+
 /**
- * People in a ring who face one another.
+ * People in a ring who face one another. In conversation they stand a little closer along one axis, each at a slightly different angle.
+ * The middle stays put. Someone can take either of two adjacent places and still see the other.
  *
  * @param {object} o What a `Stay` has, and besides
  * @param {number} o.x Its middle. @param {number} o.z
  * @param {number} o.count How many places.
  * @param {number} [o.wide=0.8] Metres from the middle to each.
  * @param {number} [o.turn=0] Radians it is turned.
+ * @param {boolean|'after'} [o.informal] Vary spacing and facing within the given radius.
+ *   Use `'after'` to reserve the full circle until `spaceStays` has fitted the group. On for pairs and trios with `rest: 'talk'`. Set to false for a regular circle.
+ * @param {number} [o.seed=0] Vary the arrangement at the same location.
  * @param {number} [o.y] The height they rest on, metres; the ground's if left out.
  * @returns {Stay}
  */
-export function ringOf({ x, z, count, wide = 0.8, turn = 0, y, ...stay }) {
+export function ringOf({ x, z, count, wide = 0.8, turn = 0, y, seed = 0, informal = true, ...stay }) {
+  const friends = informal && stay.rest === 'talk' && !stay.rite && (count === 2 || count === 3);
+  if (friends && informal !== 'after') return { spots: conversation(x, z, count, wide, turn, seed, y), ...stay };
   const back = ['cross', 'ground', 'lie', 'prone'].includes(stay.rest) ? HIPS_AHEAD : 0,
     spots = Array.from({ length: count }, (_, i) => {
       const yaw = turn + (i / count) * TAU;
       return { x: x - Math.sin(yaw) * (wide + back), z: z - Math.cos(yaw) * (wide + back), yaw, ...(y !== undefined && { y }) };
     });
+  if (friends) return { spots, ...stay, conversation: { wide, turn, seed } };
   return { spots, ...stay };
 }
 
@@ -196,7 +222,8 @@ export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back
  * @param {object} o What a `Stay` has, and besides
  * @param {number} o.x The middle of the front row. @param {number} o.z
  * @param {number} [o.yaw=0] The way they face, radians, 0 to +z.
- * @param {number} o.wide How long a row is, metres. @param {number} o.rows How many there are, each behind the one before.
+ * @param {number | number[]} o.wide Metres along each row, one width for all or one per row from front to back.
+ * @param {number} [o.rows] The number of rows. A list of widths gives the count, a single width gives one row unless told otherwise.
  * @param {number} [o.beside=0.72] Metres from one to the next. @param {number} [o.deep=1.2] And from row to row.
  * @param {number} [o.fills=0.55] How much less often a row is chosen than the one before it, 0 to 1; 1: all as often, as where nobody minds.
  * @param {number} [o.y] The height they rest on, metres; the ground's if left out.
@@ -204,13 +231,28 @@ export function rowAlong({ line, y, perch = 0, apart = 0.62, between = 1.5, back
  * @param {number} [o.seed=0]
  * @returns {Stay[]} One for each group, `busy` by its row.
  */
-export function inRows({ x, z, yaw = 0, wide, rows, beside = 0.72, deep = 1.2, fills = 0.55, y, loose = 0, seed = 0, ...stay }) {
+export function inRows({
+  x,
+  z,
+  yaw = 0,
+  wide,
+  rows = Array.isArray(wide) ? wide.length : 1,
+  beside = 0.72,
+  deep = 1.2,
+  fills = 0.55,
+  y,
+  loose = 0,
+  seed = 0,
+  ...stay
+}) {
   const random = mulberry32(seed + 7219),
     [ux, uz, bx, bz] = [Math.cos(yaw), -Math.sin(yaw), -Math.sin(yaw), -Math.cos(yaw)], // along a row, and back from it
-    many = Math.max(1, Math.floor(wide / beside)),
+    widths = Array.isArray(wide) ? wide : null,
     off = () => (loose ? (random() * 2 - 1) * loose : 0),
     stays = [];
-  for (let row = 0; row < rows; row++)
+  if (widths && widths.length !== rows) throw new RangeError('Give one width for each row.');
+  for (let row = 0; row < rows; row++) {
+    const many = Math.max(1, Math.floor((widths ? widths[row] : wide) / beside));
     for (let n = 0; n < many; ) {
       const size = Math.min(many - n, 1 + Math.floor(random() ** 1.4 * 3)),
         middle = Math.abs(n + (size - many) / 2) / many, // 0 in the middle of the row to a half at its ends
@@ -221,6 +263,7 @@ export function inRows({ x, z, yaw = 0, wide, rows, beside = 0.72, deep = 1.2, f
       stays.push({ spots, busy: size * fills ** row * (1.5 - middle * (fills < 1 ? 1 : 0)), ...stay });
       n += size;
     }
+  }
   return stays;
 }
 

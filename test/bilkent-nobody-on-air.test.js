@@ -91,6 +91,7 @@ function restOn(drawn, { stays, ...ground }) {
 
 test('every seat in use indoors bears the hips and feet of whoever sits there', () => {
   let count = 0;
+  const wrong = [];
   for (const { name, rows, plan } of [
     ...Object.entries(INDOORS_HERE)
       .filter(([file]) => !HOUSES_READ.some(house => house.name === file))
@@ -112,12 +113,13 @@ test('every seat in use indoors bears the hips and feet of whoever sits there', 
     for (const storey of peopleIndoors(building, rows, { seed: 7 })) {
       const found = restOn(drawn, storey);
       count += found.count;
-      assert.deepEqual(found.wrong, [], name);
+      wrong.push(...found.wrong.map(each => `${name}: ${each}`));
     }
     for (const { spots, y } of housePosts(HOUSES_READ.filter(house => house.name === name)))
       for (const [x, z] of spots)
-        assert.ok(Math.abs(drawn.off(x, z, y)) < OFF, `a post of ${name} at ${x.toFixed(1)}, ${z.toFixed(1)}: ${drawn.off(x, z, y)}`);
+        if (Math.abs(drawn.off(x, z, y)) > OFF) wrong.push(`a post of ${name} at ${x.toFixed(1)}, ${z.toFixed(1)}: ${drawn.off(x, z, y)}`);
   }
+  assert.deepEqual(wrong, []);
   assert.ok(count > 600, `${count} seats`);
 });
 
@@ -187,7 +189,13 @@ function drawOutside() {
     campus = layCountry(told),
     outside = drawnSurfaces(),
     // A house beyond the campus has guests on the walks and drive around it too.
-    plots = [...WALKED, ...laidPlans.map(({ at: [x, z] }) => ({ x0: x - 35, x1: x + 35, z0: z - 35, z1: z + 35 }))];
+    plots = [
+      ...WALKED,
+      ...laidPlans.map(plan => {
+        const [xs, zs] = [0, 1].map(axis => groundUnder(plan).points.map(point => point[axis]));
+        return { x0: Math.min(...xs) - 25, x1: Math.max(...xs) + 25, z0: Math.min(...zs) - 25, z1: Math.max(...zs) + 25 };
+      }),
+    ];
   campus.tiles.forEach((tile, i) => {
     if (plots.some(({ x0, x1, z0, z1 }) => tile.x1 > x0 && tile.x0 < x1 && tile.z1 > z0 && tile.z0 < z1))
       outside.add(campus.buildTile(i), 'ground');
@@ -287,14 +295,17 @@ describe('out of doors', () => {
       const isShared = academic.some(
         o => o !== door && Math.hypot(o.x - door.x, o.z - door.z) < 9 && o.nx * door.nx + o.nz * door.nz > 0.99,
       );
-      assert.ok(count >= (isShared ? 1 : 2) && count <= 4, `${count} groups at ${door.x}, ${door.z}`);
+      // (nor has the landing of an outer stair room for two groups)
+      const isOnLanding = door.y - campus.heightAt(door.x + door.nx * 4, door.z + door.nz * 4) > 1;
+      assert.ok(count >= (isShared || isOnLanding ? 1 : 2) && count <= 4, `${count} groups at ${door.x}, ${door.z}`);
       for (const f of mid) {
         doing.add(f.role);
         doing.add(f.at);
       }
       lesson += mid.length;
       change += friends(part, 11.4).length;
-      for (const hour of [3, 7, 22]) assert.ok(isShared || friends(part, hour).length, `nobody at ${hour} at ${door.x}, ${door.z}`);
+      for (const hour of [3, 7, 22])
+        assert.ok(isShared || isOnLanding || friends(part, hour).length, `nobody at ${hour} at ${door.x}, ${door.z}`);
     }
     assert.ok(change > 100 && Math.abs(change - lesson) < 0.1 * lesson, `${change} between two lectures, ${lesson} in one`);
     for (const what of ['talk', 'phone', 'wait', 'drink', 'ground']) assert.ok(doing.has(what), what);

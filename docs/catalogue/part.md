@@ -306,6 +306,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `catenaryCanvas` of `geometry/cloth/catenary-canvas.js`: [its smallest example](geometry-cloth.md#a-canvas-roof-or-an-awning-that-sags-between-four-corners).
 
+## A car park barrier with a cabinet, reflectors and a rest, and room to pass under a raised arm
+
+`boomSolids` of `geometry/towns/parking-boom.js`: [its smallest example](geometry-towns-m-r.md#a-car-park-barrier-with-a-cabinet-reflectors-and-a-rest-and-room-to-pass-under-a-raised-arm).
+
 ## A car park: bays painted in rows, and where the cars stand in them
 
 `carPark` of `geometry/ground/car-park.js`: [its smallest example](geometry-ground.md#a-car-park-bays-painted-in-rows-and-where-the-cars-stand-in-them).
@@ -1070,6 +1074,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `glazedFront` of `geometry/props/glazed-front.js`: [its smallest example](geometry-props-g-l.md#a-glass-front-with-doors-in-it-straight-or-curved-for-a-hall-a-shop-or-a-station).
 
+## A glass lean-to, a winter garden, a conservatory or a glazed shop front built out from a wall
+
+`glazedLeanTo` of `geometry/props/glazed-lean-to.js`: [its smallest example](geometry-props-g-l.md#a-glass-lean-to-a-winter-garden-a-conservatory-or-a-glazed-shop-front-built-out-from-a-wall).
+
 ## A glasshouse, a greenhouse, a hothouse or a nursery one sees into
 
 `buildGlasshouse` of `geometry/towns/glasshouse.js`: [its smallest example](geometry-towns-g-l.md#a-glasshouse-a-greenhouse-a-hothouse-or-a-nursery-one-sees-into).
@@ -1137,6 +1145,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A grove of old trees by a town, or a nursery of young ones in rows; palms leaning over a beach
 
 `growTownGroves` of `geometry/towns/town-groves.js`: [its smallest example](geometry-towns-s-z.md#a-grove-of-old-trees-by-a-town-or-a-nursery-of-young-ones-in-rows-palms-leaning-over-a-beach).
+
+## A guard house with a name board at the gate of a campus or a works, and the cabinets of its barriers
+
+`GUARD_HOUSE` of `geometry/towns/guard-house.js`: [its smallest example](geometry-towns-g-l.md#a-guard-house-with-a-name-board-at-the-gate-of-a-campus-or-a-works-and-the-cabinets-of-its-barriers).
 
 ## A haircut with clipped sides, a parting and a front line of one's own
 
@@ -2986,6 +2998,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `collectSubtreeTextures` of `rendering/loading/pre-show-collect.js`: [its smallest example](rendering-loading.md#all-the-textures-and-shapes-a-part-of-the-scene-will-send-to-the-card).
 
+## An abstract sculpture, a great draped or winged mass cut in flat planes
+
+`facetedCast` of `geometry/props/faceted-cast.js`: [its smallest example](geometry-props-a-f.md#an-abstract-sculpture-a-great-draped-or-winged-mass-cut-in-flat-planes).
+
 ## An anchor, a grapnel or a load let down on a rope while one looks
 
 `createAnchorCable` of `rendering/ships/anchor-cable.js`: [its smallest example](rendering-ships.md#an-anchor-a-grapnel-or-a-load-let-down-on-a-rope-while-one-looks).
@@ -3842,6 +3858,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `choicesOf` of `geometry/people/crowd-own.js`: [its smallest example](geometry-people-a-f.md#no-two-people-of-a-crowd-with-the-same-face-build-hair-and-clothes).
 
+## Nobody ever seen sitting on a chair that is not there yet
+
+`createPlacesLaid` of `motion/visitor/places-laid.js`: [its smallest example](motion-visitor.md#nobody-ever-seen-sitting-on-a-chair-that-is-not-there-yet).
+
 ## Nobody who walks or stands before the eye as a world opens
 
 `keptBefore` of `motion/towns/kept-free.js`: [its smallest example](motion-towns.md#nobody-who-walks-or-stands-before-the-eye-as-a-world-opens).
@@ -4081,6 +4101,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Rails round the exposed sides of a stair landing
 
 `layLandingRails` of `geometry/ground/landing-rails.js`: [its smallest example](geometry-ground.md#rails-round-the-exposed-sides-of-a-stair-landing).
+
+## Raised bands of stone, clay or metal over a door or along a wall
+
+`buildRelief` of `geometry/premises/front-relief.js`: [its smallest example](geometry-premises.md#raised-bands-of-stone-clay-or-metal-over-a-door-or-along-a-wall).
 
 ## Recycling bins in several colours, a wooden hut and bowls for street cats and dogs
 

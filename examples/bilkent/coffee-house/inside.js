@@ -214,12 +214,13 @@ const onWalls = [
   { thing: 'wallGlobe', color: black, y: 2.05, places: [on(long, 1.3, 0.08), on(long, 3.3, 0.08), on(toilets, 0.8, 0.08), on(toilets, 4.1, 0.08), on(wallN, 0.35, WALL), on(wallN, 3.95, WALL)] }, // prettier-ignore
   { ...PICTURE, y: 1.75, places: [on(long, 2.6, 0.08), on(long, 4.4, 0.08)] },
   {
+    // between the wing's two narrow windows, over the dark seats
     ...PICTURE,
-    wide: 1,
+    wide: 0.84,
     high: 0.7,
     y: 1.8,
     seed: 9,
-    places: [on(wallOf(SOUTH_EAST, WING_SOUTH), 3.4, WALL)],
+    places: [on(wallOf(WING_SOUTH, WING_EAST), 1.95, WALL)],
   },
   { thing: 'airUnit', y: 2.45, places: [on(long, 0.9, 0.08)] },
   { thing: 'radiator', wide: 1.1, y: 0.12, places: [on(wallN, 2.0, WALL), on(long, 3.1, 0.08)] },

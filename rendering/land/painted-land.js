@@ -125,7 +125,7 @@ export function paintedLand({ positions, normals, index, dots, size, sheet, unif
  * The hills on the horizon, in the light of the hour and nearly lost in its haze.
  *
  * @param {object} o
- * @param {Float32Array} o.positions @param {Float32Array} o.behind Which line each corner is of, 0 the nearest. @param {Uint16Array} o.index
+ * @param {Float32Array} o.positions Pairs of crest and foot, in order along each line. @param {Float32Array} o.behind Which line each corner is of, 0 the nearest. @param {Uint16Array} o.index
  * @param {{ uShown: { value: number } }} o.uniforms @param {number} [o.colour=0x7c7a68] What grows on them, `0xrrggbb`.
  * @param {number} [o.clear=0.3] How much of the nearest line's own light comes through the haze; each line behind has two thirds of the one before it.
  * @returns {{ mesh: THREE.Mesh, dispose: () => void }}
@@ -134,7 +134,9 @@ export function horizonHills({ positions, behind, index, uniforms, colour = 0x7c
   const geometry = new THREE.BufferGeometry(),
     material = new THREE.MeshStandardMaterial({ color: colour, roughness: 1, side: THREE.DoubleSide });
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute('aBehind', new THREE.BufferAttribute(behind, 1));
+  // Air settles in the valleys. Light from the ridge falls away towards its foot, where the next slope meets it.
+  const light = Float32Array.from(behind, (line, i) => (i % 2 ? 0 : clear * 0.66 ** line));
+  geometry.setAttribute('aClear', new THREE.BufferAttribute(light, 1));
   // lit as slopes that lean to the middle
   const normals = new Float32Array(positions.length);
   for (let i = 0; i < positions.length; i += 3) {
@@ -144,12 +146,12 @@ export function horizonHills({ positions, behind, index, uniforms, colour = 0x7c
   geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
   geometry.computeBoundingSphere();
-  material.customProgramCacheKey = () => `horizon-hills-${clear}`;
+  material.customProgramCacheKey = () => 'horizon-hills';
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aBehind; varying float vClear;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvClear = ${clear.toFixed(3)} * pow(0.66, aBehind);`)
+      .replace('#include <common>', '#include <common>\nattribute float aClear; varying float vClear;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvClear = aClear;')
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normal;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vClear; uniform float uShown;')

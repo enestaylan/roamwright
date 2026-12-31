@@ -8,6 +8,7 @@ import { floorOf } from '../geometry/premises/building-solids.js';
 
 const CELL = 1.5, // metres of the grid the faces are sorted into
   EYE = 1.6,
+  STOOP = 0.15, // metres the eye keeps under a ceiling
   SLACK = 0.06, // metres a face may stand behind the line of its wall
   FAR = 160,
   HAIR = 0.004, // metres to either side at which a hole is still there
@@ -128,12 +129,44 @@ function crossesFloor(building, floors, from, way, limit) {
 }
 
 /**
+ * Whether a room is a porch or a passage that stands open to the air: from it, and from the rooms one goes on to without a door, doors with leaves lead into the house, or they lie open to a
+ * court; and none of them has a stair. A hall with a doorway left open is none: its stairs go up into the house.
+ */
+function openPlaces(building) {
+  const { rooms, walls, stairs } = building,
+    leafless = ({ kind, door }) => kind !== 'window' && (!door || door.kind === 'open'),
+    known = new Map();
+  return start => {
+    if (known.has(start)) return known.get(start);
+    const group = new Set([start]);
+    let isOutdoors = false; // a door with a leaf leads on into the house, or it is a roof over the side of a court
+    for (const id of group)
+      for (const { a, b, kind, side, holes } of walls) {
+        if ((a !== id && b !== id) || b === null || b === undefined) continue;
+        const other = a === id ? b : a;
+        if (rooms[other].isSky) {
+          isOutdoors ||= side === 'open';
+          continue;
+        }
+        if (kind === 'open' || kind === 'arches' || holes.some(leafless)) group.add(other);
+        else isOutdoors ||= holes.some(({ kind: hole }) => hole !== 'window');
+      }
+    const isPorch = isOutdoors && !stairs.some(({ room, above }) => group.has(room) || group.has(above));
+    for (const id of group) known.set(id, isPorch);
+    return isPorch;
+  };
+}
+
+/**
  * @param {ReturnType<import('../geometry/premises/building-plan.js').readBuilding>} building
  * @param {{ leadsOn?: (door: object) => boolean }} [o] Which doorways without a door lead straight into the house beside.
  * @returns {{ from: number[], room: string, storey: number, at: number[], what: string }[]} One for each place a look goes out at.
  */
 export function looksOut(building, { leadsOn = () => false } = {}) {
   const drawn = facesOf(building),
+    isPorch = openPlaces(building),
+    // someone under a sloping roof stoops
+    eyeIn = (room, x, z) => Math.min(room.y + EYE, room.lid ? room.lid.at(x, z) - STOOP : Infinity),
     floors = building.rooms.filter(room => !room.over && !room.isSky).map(room => ({ y: room.y, room, pieces: floorOf(room) })),
     found = new Map();
   const skylights = building.rooms.filter(room => room.isOpenAbove || room.rooflights.length),
@@ -147,7 +180,7 @@ export function looksOut(building, { leadsOn = () => false } = {}) {
   function faultOf(from, dir) {
     const limit = meets(drawn, from, dir),
       wall = crossesWall(building, from, dir, limit),
-      isEnd = wall && (wall.isEnd || (wall.leads && leadsOn(wall.leads))),
+      isEnd = wall && (wall.isEnd || (wall.leads && (leadsOn(wall.leads) || isPorch(wall.wall.a)))),
       floor = crossesFloor(building, floors, from, dir, isEnd ? Math.min(limit, wall.dist) : limit);
     if (wall && !isEnd && (!floor || wall.dist < floor.dist)) {
       const { a, b } = wall.wall;
@@ -181,7 +214,7 @@ export function looksOut(building, { leadsOn = () => false } = {}) {
         .filter(([x, z]) => isIn(x, z) && isClear(building, room, x, z))
         .slice(0, 6);
     for (const [x, z] of eyes) {
-      const from = [x, room.y + EYE, z];
+      const from = [x, eyeIn(room, x, z), z];
       for (let i = 0; i < AROUND; i++)
         for (const up of HEIGHTS)
           look(room, from, [Math.sin(((i + 0.37) / AROUND) * Math.PI * 2), up, Math.cos(((i + 0.37) / AROUND) * Math.PI * 2)]);
@@ -203,10 +236,11 @@ export function looksOut(building, { leadsOn = () => false } = {}) {
           // prettier-ignore
           const [x, z] = on(u, -out);
           if (!isIn(x, z) || !isClear(building, room, x, z)) continue;
+          const eye = eyeIn(room, x, z);
           for (const a of [0.04, 0.27, 0.5, 0.73, 0.96])
             for (const h of [0.05, 0.3, 0.6, 0.92]) {
               const [px, pz] = on(u0 + (u1 - u0) * a, 0);
-              look(room, [x, room.y + EYE, z], [px - x, v0 + (v1 - v0) * h - room.y - EYE, pz - z]);
+              look(room, [x, eye, z], [px - x, v0 + (v1 - v0) * h - eye, pz - z]);
             }
         }
       }

@@ -42,6 +42,7 @@ const LEAF_WORDS = [
   'blind',
   'board',
   'fret',
+  'bracing',
   'straps',
   'stile',
   'foot',

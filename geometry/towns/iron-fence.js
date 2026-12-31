@@ -33,11 +33,24 @@ const POST = 0.028, // metres, half of a post
  * @property {boolean} [joinedStart=false] The previous piece continues into this one. Leave the plinth open at the joint.
  * @property {boolean} [joinedEnd=false] Another piece follows. It supplies the shared post.
  * @property {number} [rails=2] How many rails a fence without bars has, evenly up to its height. @property {number} [rail=0.012] Half of a rail; its posts are no thinner.
- * @property {number} [colour=0x1b1f1d] sRGB. @property {number} [wear=0.35] 0 to 1.
+ * @property {number} [thick=0.008] Half of a bar: 0.02 for the flat pickets of a painted railing.
+ * @property {string} [stuff='metal'] What it looks like, a name of `SURFACE`: `paint` where the coat is thick and new. @property {number} [colour=0x1b1f1d] sRGB. @property {number} [wear=0.35] 0 to 1.
  * @property {{ high: number, thick: number, stuff: [string, number, number] } | null} [wall] The low wall it stands on: a name of `SURFACE`, its sRGB colour, how worn it is.
  */
 
-const USUAL = { high: 0.75, post: 1.9, bar: 0.13, heads: 'plain', rails: 2, rail: RAIL, colour: 0x1b1f1d, wear: 0.35, wall: null };
+const USUAL = {
+  high: 0.75,
+  post: 1.9,
+  bar: 0.13,
+  heads: 'plain',
+  rails: 2,
+  rail: RAIL,
+  thick: BAR,
+  stuff: 'metal',
+  colour: 0x1b1f1d,
+  wear: 0.35,
+  wall: null,
+};
 
 /** Some to begin from: low round a bed, tall round a park, two rails of tube over a bank, hoops along a lawn. @type {Readonly<Record<string, IronFenceForm>>} */
 export const IRON_FENCES = Object.freeze({
@@ -57,8 +70,8 @@ export const IRON_FENCES = Object.freeze({
  */
 export function buildIronFence(faces, form) {
   const { line, open = [], heightAt = () => 0 } = form,
-    { high, post, bar, heads, rails, rail, colour, wear, wall } = { ...USUAL, ...form },
-    iron = () => faces.use(SURFACE.metal, C(colour), wear),
+    { high, post, bar, heads, rails, rail, thick, stuff, colour, wear, wall } = { ...USUAL, ...form },
+    iron = () => faces.use(SURFACE[stuff], C(colour), wear),
     solids = [];
   let at = 0;
   for (let i = 0; i + 1 < line.length; i++) {
@@ -109,7 +122,12 @@ export function buildIronFence(faces, form) {
       const u = (n / bars) * long,
         top = up(u) + high,
         isHoop = heads === 'hoops';
-      faces.slab([u - BAR, u + BAR], [up(u) + (isHoop ? -0.05 : 0.1), top], [-BAR, BAR], SIDE.all - SIDE.bottom);
+      faces.slab(
+        [u - thick, u + thick],
+        [up(u) + (isHoop ? -0.05 : 0.1), top],
+        [-Math.min(thick, 0.012), Math.min(thick, 0.012)],
+        SIDE.all - SIDE.bottom,
+      );
       if (heads === 'points' || heads === 'ringedPoints') tip(u, top, 0.13);
       if (heads === 'rings' && n % 2) ring(u, top - 0.09);
       if (heads === 'ringedPoints' && n + 1 < bars && long / bars > 2 * BAR) {

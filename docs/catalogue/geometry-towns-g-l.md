@@ -182,6 +182,21 @@ greatTower(into, { aside: 70, wide: 13, high: 17, cone: 0, drum: 0, parts: { sta
 
 **Shown by:** [istanbul-1580/town.js](../../examples/istanbul-1580/town.js).
 
+## A guard house with a name board at the gate of a campus or a works, and the cabinets of its barriers
+
+`GUARD_HOUSE` of `geometry/towns/guard-house.js` ([Parts](part.md)). The guard house at the gate of a campus, a hospital, a works or an estate of today, and the cabinets its barriers turn in. Unlike the glazed `porterHut` it is a small building: walls of render or of stone in courses with bands, windows and a door where they are told, a broad board over the front with the name and a shield, a roof that falls to the back, and a platform with steps if it stands higher than its drive. Each is a fitting, made by its name with `buildFitting` (street-fittings.js). Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { GUARD_HOUSE } from 'roamwright/geometry/towns/guard-house.js';
+
+const faces = new CityFaces();
+GUARD_HOUSE.guardHouse(faces, { windows: { front: [[0.1, 0.9]] }, doors: { left: [[0.1, 0.3]] }, board: { text: 'North Campus', badge: 'shield' } });
+// or by its name, where it stands: buildFitting(faces, { kind: 'barrierCabinet', x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.5, beacon: 0xd8281c });
+```
+
+**In `GUARD_HOUSE`:** `guardHouse`, `barrierCabinet`.
+
 ## A hearth for the middle of a hall
 
 `buildLonghouseHearth` of `geometry/towns/longhouse-hearth.js` ([Parts](part.md)). A long hearth of kerbed stone, for the middle of a hall or a longhouse: ash, embers, logs, and firedogs with their spit. Worker-safe.
@@ -590,7 +605,7 @@ buildIronFence(faces, { ...IRON_FENCES.park, heads: 'ringedPoints', line: [[0, 3
 buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
 ```
 
-**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/dorms/things.js](../../examples/bilkent/dorms/things.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/dorms/things.js](../../examples/bilkent/dorms/things.js), [bilkent/gates.js](../../examples/bilkent/gates.js).
 
 **In `IRON_FENCES`:** `bed`, `park`, `tube`, `hoops`.
 

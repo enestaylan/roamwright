@@ -108,3 +108,17 @@ test('those in a hall take up its rite together, at rest, and nobody gets up in 
   run(100, 12.4);
   assert.equal(keeping().length, 0);
 });
+
+test('unequal rows stay centred and fill from the front without restarting at each change of width', () => {
+  const layout = { x: 2, z: 7, beside: 1, deep: 1, fills: 0.4, seed: 5 },
+    stays = inRows({ ...layout, wide: [3, 6, 8] }),
+    all = stays.flatMap(group => group.spots);
+  for (const [row, count] of [3, 6, 8].entries()) {
+    const places = all.filter(spot => spot.z === 7 - row);
+    assert.equal(places.length, count);
+    assert.equal(places[0].x + places.at(-1).x, 4);
+  }
+  for (const { busy, spots } of stays) assert.ok(busy / spots.length <= 1.5 * layout.fills ** (7 - spots[0].z) + 1e-9);
+  assert.deepEqual(inRows({ ...layout, wide: [4, 4] }), inRows({ ...layout, wide: 4, rows: 2 }));
+  assert.throws(() => inRows({ ...layout, wide: [3, 4], rows: 3 }), RangeError);
+});

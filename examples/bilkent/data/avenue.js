@@ -76,8 +76,10 @@ const WAYS = [
     isOneWay: true,
     line: '1368.7,-17 1367.7,-17.9 1365.8,-19.6 1362.2,-21.2 1358.3,-21.5 1354.5,-20.6 1351.2,-18.6 1348.8,-15.6 1347.4,-11.9 1347.2,-7.9 1348.7,-3.4 1350.9,-0.8 1354.3,1.5 1358.2,2.5 1362.3,2.1 1366,0.5 1367.6,-0.7 1368.9,-2.4 1370.8,-6 1371.3,-9.8 1370.6,-13.6 1368.7,-17',
   },
-  { leg: 'exit', name: GATE, width: 7, isOneWay: true, line: '1368.9,-2.4 1383.9,-1.4 1390.2,-1.4 1399.5,-1.5 1410.5,-0.9' },
-  { name: EAST, width: 7, isOneWay: true, line: '1399.2,-16.8 1399.5,-1.5' },
+  { leg: 'exit', name: GATE, width: 5.6, isOneWay: true, line: '1368.9,-2.4 1383.9,-2.7 1390.2,-2.8 1399.5,-2.3 1410.5,-0.9' },
+  // the way in from the south, round a planted wedge (road/64)
+  { name: GATE, width: 4.6, isOneWay: true, line: '1399.4,16.5 1396.8,12.6 1392.5,10 1387.6,8 1382,4.8 1376.5,0.8 1371,-2.4' },
+  { name: EAST, width: 7, isOneWay: true, line: '1399.2,-16.8 1399.5,-2.3' },
   // The lights by Park Sitesi: the arm from the north, its two free right turns, and the drives in and out opposite.
   { name: NORTH, width: 8, line: '671.9,-1694.2 672.4,-1685.5 670.9,-1607.7' },
   {
@@ -180,14 +182,14 @@ export const SIDE_STREETS = [
   [[8.1,-406.2],[6.6,-401.2]],
 ]; // prettier-ignore
 
-/** Where one crosses: both halves face the same point in the reservation. Estimated from the drives, the hotel sign and the security cabin. */
-export const ON_EAST = [[1242, -850], [1280, -671], [1300, -585]]; // prettier-ignore
+/** Where one crosses: both halves face the same point in the reservation. Read off the pictures from above (road/61, 62, 63, 69, 71). */
+export const ON_EAST = [[1207, -1282], [1248, -1172], [1240, -833], [1280, -675], [1300, -590]]; // prettier-ignore
 /** The same at the main gate, on each carriageway. */
 export const AT_GATE = { out: [[480, -1294]], back: [[474.5, -1307.5]] };
-/** The bars on the hill above the library, going up. */
-export const BARS_UPHILL = [[-13,-443],[-4,-236],[-5,-133]]; // prettier-ignore
+/** The bars on the hill above the library, going up: before the stops, above the streets of the staff, by the way to UMRAM, below and above the circle (road/80, 72, 58, north/46). */
+export const BARS_UPHILL = [[-3.6,-231],[-14.2,-451],[-23.3,-515.6],[-38.2,-665],[-21.1,-726.2]]; // prettier-ignore
 /** The bars there, going down. */
-export const BARS_DOWNHILL = [[-13,-236],[-16,-133]]; // prettier-ignore
+export const BARS_DOWNHILL = [[-12.8,-231],[-25.6,-451],[-34.5,-515.8],[-53.1,-665],[-34.5,-731.8]]; // prettier-ignore
 
 /** The rubber hump before the main gate, metres and colour. */
 export const HUMP = { high: 0.055, deep: 0.46, panel: 0.44, alternate: 0x77705e };

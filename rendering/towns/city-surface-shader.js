@@ -34,6 +34,7 @@ uniform vec3 uLampColour, uBeamRect, uSkylight;
 uniform mat3 uGlowColours;
 uniform float uWet, uNight, uGleam, uMirrorOn, uPolish, uPlain, uDamp, uIndoors;
 uniform vec4 uSettFans[20];
+uniform vec2 uSettTrim[5];
 ${streetHeightFragment}
 ${lampSpillRead}varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
 float cityGloss, cityMetal, cityGlow, cityRough, cityStands;
@@ -103,7 +104,7 @@ void cityCourses(vec2 q, vec4 laid, float panel, float pattern, out vec2 f, out 
 
 // A grey course between two narrower, warmer ones. The flanks run to the next crossing.
 // One square stone closes the crossing, without a mitre running through its middle.
-void cityBands(vec2 q, vec4 frame, vec4 course, float pixel, float grain, inout vec3 tone, inout float relief) {
+void cityBands(vec2 q, vec4 frame, vec4 course, vec2 trimLight, float pixel, float grain, inout vec3 tone, inout float relief) {
   vec2 grid = q / frame.x, node = floor(grid + 0.5), delta = abs(grid - node) * frame.x;
   float across = min(delta.x, delta.y), along = max(delta.x, delta.y), side = across - frame.y;
   float band = 1.0 - smoothstep(-pixel, pixel, side);
@@ -118,13 +119,13 @@ void cityBands(vec2 q, vec4 frame, vec4 course, float pixel, float grain, inout 
   vec2 unit = floor((fract(grid) * frame.x - seat) / run) + floor(grid) * pieces;
   float block = cityHash(along < seat ? node : (delta.x < delta.y ? vec2(node.x, unit.y) : vec2(unit.x, node.y)) + 11.0);
   float inset = 1.0 - smoothstep(seat - pixel, seat + pixel, along);
-  vec3 tint = mix(vec3(0.96, 1.0, 1.04), vec3(1.0) + frame.w * vec3(0.18, -0.08, -0.16), flank);
+  vec3 tint = mix(vec3(0.96, 1.0, 1.04), trimLight.x * (vec3(1.0) + frame.w * vec3(0.18, -0.08, -0.16)), flank);
   float edge = smoothstep(0.47, 0.97, length(delta) / seat + (grain - 1.0)) * inset;
   vec3 slab = tint * frame.z * grain * (0.92 + 0.16 * block + 0.23 * inset - 0.46 * edge);
   float fade = smoothstep(frame.y, frame.x, pixel);
   float field = max(0.0, 1.0 - 2.0 * frame.y / frame.x);
   band = mix(band, 1.0 - field * field, fade);
-  tone = mix(tone, mix(slab, vec3(frame.z * grain), fade), band) * (1.0 - 0.48 * gap);
+  tone = mix(tone, mix(slab, vec3(frame.z * grain * trimLight.y), fade), band) * (1.0 - 0.48 * gap);
   relief = mix(relief, 0.95, band) * (1.0 - gap);
   cityRough = mix(cityRough, 0.66, band);
 }
@@ -311,7 +312,7 @@ const grounds = /* glsl */ `
       tone = mix(tone, vec3(0.37, 0.44, 0.16) * (0.7 + 0.55 * fine.r), growth);
       if (frame.x > 0.0 && frame.y > 0.0) {
         float grain = (0.86 + 0.24 * mid.r) * (0.89 + 0.22 * fine.g) * (0.86 + 0.28 * broad.r);
-        cityBands(q, frame, course, pixel, grain, tone, relief);
+        cityBands(q, frame, course, uSettTrim[row / 4], pixel, grain, tone, relief);
       }
     } else {
     // in rows across the way; of seed 2 small cubes in arcs that lean on one another, bay beside bay; of seed 3 cubes in plain rows
@@ -326,6 +327,11 @@ const grounds = /* glsl */ `
     float crown = 1.0 - pow(max(abs(f.x - 0.5), abs(f.y - 0.5)) * 2.0, 4.0);
     tone *= mix(0.68 + 0.6 * h, 0.98, far) * (0.8 + 0.4 * broad.r) * (1.0 - 0.62 * joint); relief = (1.0 - joint) * mix(crown, 1.0, far); cityRough = 0.72; cityStands = 0.02;
     }
+  } else if (${is('terrazzo')}) {
+    // The chips are ground flush. Their edges break up the colour, never the reflection or the silhouette.
+    float chips = smoothstep(0.34, 0.66, fine.g * 0.7 + mid.g * 0.3) - 0.5;
+    tone *= (1.0 + chips * 0.62 * (1.0 - smoothstep(0.003, 0.016, pixel))) * (0.89 + 0.22 * mid.r);
+    cityRough = 0.2 + 0.5 * wear + 0.16 * mid.r;
   } else if (${is('granite')}) {
     bool coping = seed == ${COPING}.0;
     float c = coping ? q.x : max(q.x, q.y) / 0.92, toJoint = min(fract(c), 1.0 - fract(c)) * (coping ? 0.24 : 0.92), worn = step(${KERB_STONES - 0.5}, seed),
