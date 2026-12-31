@@ -190,6 +190,9 @@ function wayToHouse(outline, [x, z], [ux, uz]) {
 /**
  * What a house needs of the ground: its steps, its ramps, its paving, and the levels the land comes to before them.
  *
+ * An apron with `meet: [1, 0, 4, 0]` stays at its own level to local x = 1 and slopes into the existing land by x = 4.
+ * The two points turn with the house. An optional fifth number sets the spread as in `layGround`. Use a separate level apron for the landing.
+ *
  * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
  * @param {object} around Its `flights`, `ramps`, `aprons`, `ways` and `areaways`, and where its `decks` lie; the other words are the house's own.
  * @returns {{ areas: object[], flights: object[], grades: { points: number[][], y: number, blend: number }[], sunk: number[][][], brinks: number[][] }} In the world: `areas` and `flights` for `layGround` (a ramp is a flight
@@ -243,6 +246,7 @@ export function groundAround(plan, around) {
     group,
     covers = [],
     follows = false,
+    meet,
     blend,
   } of aprons) {
     const paved = points.map(toWorld),
@@ -253,6 +257,21 @@ export function groundAround(plan, around) {
         ...(across !== undefined && { turn: across }),
         ...(group !== undefined && { group }),
       };
+    if (meet) {
+      const [ax, az, bx, bz, ...spread] = meet;
+      if (
+        follows ||
+        covers.length ||
+        spread.length > 1 ||
+        spread[0] < 0 ||
+        !meet.every(Number.isFinite) ||
+        !(Math.hypot(bx - ax, bz - az) > 0)
+      )
+        throw new TypeError(`${name}: a graded apron needs two distinct points and no covers or follows`);
+      // Leave the land at the foot untouched. Levelling the whole polygon would erase the slope.
+      areas.push({ points: paved, ...look, y: high + y, meet: [...toWorld([ax, az]), ...toWorld([bx, bz]), ...spread] });
+      continue;
+    }
     if (follows) {
       if (covers.length) throw new TypeError(`${name}: iron covers lie in a level apron, not in one that follows the land`);
       areas.push({ points: paved, ...look });

@@ -39,6 +39,8 @@ const LEAF_WORDS = [
   'thick',
   'panes',
   'fill',
+  'blind',
+  'board',
   'fret',
   'straps',
   'stile',
@@ -69,7 +71,10 @@ function lookOf({ isOuter, look }) {
 /** Whether one sees through a door that is shut. @param {object} door Of `readBuilding`. @returns {boolean} */
 export function isSeenThrough(door) {
   const look = lookOf(door);
-  return Boolean(door.glazed || door.kind === 'revolving' || door.kind === 'open' || (look.panes && look.fill !== 'panel') || look.peep);
+  if (door.glazed || door.kind === 'revolving' || door.kind === 'open' || look.peep) return true;
+  if (!look.panes || look.fill === 'panel') return false;
+  for (let row = 0; row < look.panes[1]; row++) if (!look.blind?.includes(row)) return true;
+  return false;
 }
 
 /**
