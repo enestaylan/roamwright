@@ -2223,6 +2223,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a real face on whoever of a crowd stands near](rendering-people.md#a-real-face-on-whoever-of-a-crowd-stands-near): `createCrowdHeads`
 - [a real old town of stone and tiled houses, from its map](geometry-maps.md#a-real-old-town-of-stone-and-tiled-houses-from-its-map): `createOldHouses`
 - [a real place from its map: heights, shores, streets, house plans](geometry-maps.md#a-real-place-from-its-map-heights-shores-streets-house-plans): `openMapPlace`
+- [a restaurant that is its own, with its cooks in sight, and not one more room of even tables](geometry-rooms.md#a-restaurant-that-is-its-own-with-its-cooks-in-sight-and-not-one-more-room-of-even-tables): `buttonedChair`
 - [a rider's horse that changes from trot to gallop in the middle of a stride](motion-herds.md#a-riders-horse-that-changes-from-trot-to-gallop-in-the-middle-of-a-stride): `paceStep`
 - [a ring of standing stones, or a stone door into a mound](geometry-towns-s-z.md#a-ring-of-standing-stones-or-a-stone-door-into-a-mound): `buildStandingStones`
 - [a river or a bay full of drifting ice](geometry-land-g-l.md#a-river-or-a-bay-full-of-drifting-ice): `planIceFloes`
@@ -2948,7 +2949,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/props, s-z](geometry-props-s-z.md): 95 components, 55 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 47 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 73 components, 9 other modules
-- [geometry/rooms](geometry-rooms.md): 40 components, 10 other modules
+- [geometry/rooms](geometry-rooms.md): 41 components, 10 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules

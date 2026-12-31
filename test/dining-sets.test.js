@@ -7,6 +7,7 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { DOOR_STUFFS } from '../geometry/premises/hung-ways.js';
 import { DINING } from '../geometry/props/dining-kinds.js';
+import { diningRoom, kitchenBehind, lozenges, seatsRound } from '../geometry/rooms/dining-rooms.js';
 import { barLine, fromFront, lampRow, tables, wallBench } from '../geometry/rooms/dining-sets.js';
 import { furnish } from '../geometry/rooms/furnish.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
@@ -132,4 +133,38 @@ test('shelves of goods hold as many rows as they have boards, none over the top 
   const tops = Array.from({ length: goods.count }, (_, i) => goods.getY(i));
   assert.ok(Math.min(...tops) >= 0 && Math.max(...tops) < 1.3);
   assert.ok([0.1, 0.4, 0.7].every(y => tops.some(at => Math.abs(at - y) < 0.2)));
+});
+
+test('a restaurant is laid in from its front: seats look to their counter, the kitchen fills its breadth, who serves is inside', () => {
+  const grill = { at: [6, 6], radius: 2, turn: 0.5 },
+    [{ places }] = seatsRound({ ...grill, arc: 2, many: 5 });
+  assert.equal(places.length, 5);
+  for (const [u, v, yaw] of places) {
+    // a thing at no turn looks back to the front: to a smaller `in`
+    assert.ok(Math.hypot(u + Math.sin(yaw) * 2.34 - 6, v - Math.cos(yaw) * 2.34 - 6) < 1e-9);
+  }
+  assert.equal(seatsRound({ ...grill, many: 1 })[0].places.length, 1);
+  const kitchen = kitchenBehind({ at: 15, wide: 12, high: 4 }),
+    walls = kitchen.filter(({ thing }) => thing === 'piercedWall').map(({ wide, places: [[u]] }) => [u - wide / 2, u + wide / 2]);
+  for (const [from, to] of walls) assert.ok(from >= 0 && to <= 12);
+  assert.ok(walls[1][0] - walls[0][1] < 0.1 && walls[1][0] >= walls[0][1] - 1e-9, 'the way in begins where the wall ends');
+  const area = [10, 20, 22, 39];
+  for (const towards of ['-z', '+z']) {
+    const { room, staff } = diningRoom({ area, towards, staff: [1, 3], room: { name: 'grill' } }, kitchen);
+    assert.equal(room.name, 'grill');
+    for (const [x, z] of [staff, ...room.things.flatMap(row => row.places)])
+      assert.ok(x > 10 && x < 22 && z > 20 && z < 39, `${towards} ${x} ${z}`);
+  }
+  assert.equal(diningRoom({ area, towards: '-z' }, []).staff, null);
+});
+
+test('lozenges take turns both ways and none touches the next', () => {
+  const of = [{ half: 0.1, colour: 1 }, { half: 0.2, colour: 2 }], // prettier-ignore
+    laid = lozenges({ from: [0, 0], every: 0.6, across: 4, along: 3, of });
+  assert.equal(laid.length, 12);
+  for (const [i, { colour, outline, half }] of laid.entries()) {
+    assert.equal(half, undefined);
+    if (i % 4 < 3) assert.ok(laid[i + 1].colour !== colour && Math.min(...laid[i + 1].outline.map(([x]) => x)) > Math.max(...outline.map(([x]) => x))); // prettier-ignore
+    if (i < 8) assert.notEqual(laid[i + 4].colour, colour);
+  }
 });

@@ -174,7 +174,27 @@ const things = fromFront({ area: [0, 0, 12, 14], towards: '-z' }, [
 const room = { name: 'dining', things, towards: '-z' }; // a room of a plan, x from 0 to 12 and z from 0 to 14, open at z = 14
 ```
 
-**Gives back:** The same rows with their places in the plan, `[x, z, yaw]`. **Shown by:** [bilkent/center/dining-kit.js](../../examples/bilkent/center/dining-kit.js), [bilkent/center/dining-station.js](../../examples/bilkent/center/dining-station.js).
+**Gives back:** The same rows with their places in the plan, `[x, z, yaw]`. **Shown by:** [bilkent/center/dining-station.js](../../examples/bilkent/center/dining-station.js), [bilkent/center/dining.js](../../examples/bilkent/center/dining.js).
+
+## A restaurant that is its own, with its cooks in sight, and not one more room of even tables
+
+`buttonedChair` of `geometry/rooms/dining-rooms.js` ([Groups and places](place.md)). A whole restaurant told as itself: its rows laid in from its front with whoever serves there, the kitchen one sees the cooks by behind a hatch, seats about a round counter, and tiles let into its floor.
+
+```js
+import { buttonedChair, diningRoom, kitchenBehind, seatsRound } from 'roamwright/geometry/rooms/dining-rooms.js';
+import { tables } from 'roamwright/geometry/rooms/dining-sets.js';
+
+const grill = { at: [4, 6], turn: 0.9 };
+const { room, staff } = diningRoom({ area: [0, 0, 12, 20], towards: '-z', staff: [4, 6] }, [
+  { thing: 'canopyKitchen', radius: 2.2, arc: 4, places: [[...grill.at, grill.turn]] },
+  ...seatsRound({ ...grill, radius: 2.2, arc: 2.3, many: 8, seat: { thing: 'highStool' } }),
+  ...tables({ places: [[9, 3], [9, 7]], chairs: 4, chair: buttonedChair(0x66672c) }),
+  ...kitchenBehind({ at: 15, wide: 11.8, high: 4 }),
+]);
+const plan = { name: 'grill', towards: '-z', ...room }; // a room of a plan; `staff` is `[x, z, yaw]` in it
+```
+
+**Gives back:** A thing without its places. **Shown by:** [bilkent/center/dining-kit.js](../../examples/bilkent/center/dining-kit.js), [bilkent/center/dining-station.js](../../examples/bilkent/center/dining-station.js).
 
 ## A room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory, a shop of a mall
 

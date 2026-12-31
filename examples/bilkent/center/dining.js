@@ -4,8 +4,9 @@
  *
  * @module
  */
+import { buttonedChair } from 'roamwright/geometry/rooms/dining-rooms.js';
 import { barLine, lampRow, tables, wallBench } from 'roamwright/geometry/rooms/dining-sets.js';
-import { BACK, CUPS, LAID, LEFT, RIGHT, SET, UP, armchair, barChair, board, brick, bulb, buttoned, footed, padded, paint, pipe, plain, restaurant, shade, spots, wood } from './dining-kit.js'; // prettier-ignore
+import { BACK, CUPS, LAID, LEFT, RIGHT, SET, UP, armchair, barChair, board, brick, bulb, footed, padded, paint, pipe, plain, restaurant, shade, spots, wood } from './dining-kit.js'; // prettier-ignore
 
 const DARK = { colour: 0x26272a };
 
@@ -97,7 +98,7 @@ const bigChefs = restaurant(
     { thing: 'steamOven', places: [[14.1, 16.2, LEFT]] },
     { thing: 'refrigerator', places: [[14.1, 8.6, LEFT]] },
     { thing: 'bookcase', wide: 1.5, high: 2.5, wood: 0x1f1c1b, places: [[0.32, 2.4, RIGHT], [0.32, 4, RIGHT], [0.32, 20.8, RIGHT]] }, // prettier-ignore
-    ...wallBench({ at: [0.45, 12], turn: RIGHT, long: 13, every: 1.85, bench: { cloth: 0x5c3823, back: 1.05 }, chairs: 2, table: { ...board(OAK), wide: 1.25, deep: 0.8 }, chair: buttoned(0xa88f72), bears: SET.flat() }), // prettier-ignore
+    ...wallBench({ at: [0.45, 12], turn: RIGHT, long: 13, every: 1.85, bench: { cloth: 0x5c3823, back: 1.05 }, chairs: 2, table: { ...board(OAK), wide: 1.25, deep: 0.8 }, chair: buttonedChair(0xa88f72), bears: SET.flat() }), // prettier-ignore
     ...tables({ places: [[5.4, 4.4], [5.4, 8.6], [5.4, 12.8], [5.4, 17]], ...{ wide: 1.6, deep: 0.85, chairs: 4 }, table: board(OAK), chair: padded(0x584c3a, 0x3a2a20), short: [2], bears: LAID }), // prettier-ignore
     ...tables({ places: [[3, 22.6], [7.2, 21.6, 0.7], [11.4, 22.8, 0.2]], ...{ wide: 1.15, chairs: 4, apart: 0.34 }, table: { thing: 'roundTable', wood: OAK }, chair: armchair(0xa07a50), bears: LAID }), // prettier-ignore
     { thing: 'shadeLamp', shape: 'dome', wide: 1.05, high: 0.62, drop: 1.05, bulb: 0.2, color: 0x7c7d7d, lining: 0xe6e2d8, y: UP, places: [[5.4, 6.5], [5.4, 14.9]] }, // prettier-ignore

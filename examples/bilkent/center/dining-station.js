@@ -4,8 +4,9 @@
  *
  * @module
  */
+import { buttonedChair, kitchenBehind, lozenges, seatsRound } from 'roamwright/geometry/rooms/dining-rooms.js';
 import { barLine, lampRow, tables, wallBench } from 'roamwright/geometry/rooms/dining-sets.js';
-import { BACK, CUPS, LAID, LEFT, RIGHT, SET, UP, armchair, barChair, board, brick, bulb, buttoned, footed, kitchenBehind, padded, paint, pipe, plain, restaurant, shade, spots, wood } from './dining-kit.js'; // prettier-ignore
+import { BACK, CUPS, LAID, LEFT, RIGHT, SET, UP, armchair, barChair, board, brick, bulb, footed, padded, paint, pipe, plain, restaurant, shade, spots, wood } from './dining-kit.js'; // prettier-ignore
 
 const BLACK = { colour: 0x232427 },
   NORTH = [94, 117],
@@ -88,30 +89,21 @@ const GRILL = [3.42, 5.9],
   GRILL_TURN = 0.95,
   MOSS = 0x66672c,
   THICK = 0x9c6236,
-  // round the grill, where the counter is free to sit at
-  grillSeats = [-0.95, -0.62, -0.29, 0.04, 0.37, 0.7, 1.03, 1.36].map(off => {
-    const turn = GRILL_TURN + off,
-      far = 2.2 + 0.34;
-    return [GRILL[0] + Math.sin(turn) * far, GRILL[1] - Math.cos(turn) * far, turn + BACK];
-  }),
-  // lozenges let into cream tiles: the pattern as it reads from across the room
-  lozenges = Array.from({ length: 19 * 16 }, (_, i) => [188 + 0.35 + (i % 19) * 0.66, 127.55 + Math.floor(i / 19) * 0.66]).map(
-    ([x, z], i) => {
-      const half = i % 2 ? 0.2 : 0.13;
-      return { surface: 'tile', tile: 0.2, colour: i % 2 ? 0x4b3a34 : 0x8a5346, wear: 0.2, outline: [[x - half, z], [x, z + half], [x + half, z], [x, z - half]] }; // prettier-ignore
-    },
-  );
+  // let into cream tiles: the pattern as it reads from across the room
+  TILE = { surface: 'tile', tile: 0.2, wear: 0.2 },
+  LOZENGES = lozenges({ from: [188.35, 127.55], every: 0.66, across: 19, along: 16, of: [{ ...TILE, half: 0.13, colour: 0x8a5346 }, { ...TILE, half: 0.2, colour: 0x4b3a34 }] }); // prettier-ignore
 const sencam = south(
   187.6,
   200.6,
-  { sign: 'ŞENÇAM KÖFTECİSİ', name: 'sencam', browColor: 0x4a1f18, floor: { surface: 'tile', tile: 0.2, colour: 0xd9d0c0, wear: 0.2, patches: lozenges }, wall: paint(0x3b3735), lamps: spots(2.6, 1.1) }, // prettier-ignore
+  { sign: 'ŞENÇAM KÖFTECİSİ', name: 'sencam', browColor: 0x4a1f18, floor: { surface: 'tile', tile: 0.2, colour: 0xd9d0c0, wear: 0.2, patches: LOZENGES }, wall: paint(0x3b3735), lamps: spots(2.6, 1.1) }, // prettier-ignore
   [
     { thing: 'canopyKitchen', radius: 2.2, arc: 4.1, out: 0.45, head: UP, slope: 0.7, places: [[...GRILL, GRILL_TURN]] },
-    { ...barChair(0x6b4526, 0x6b4526), places: grillSeats },
+    // where the counter is free to sit at
+    ...seatsRound({ at: GRILL, radius: 2.2, turn: GRILL_TURN + 0.205, arc: 2.31, many: 8, seat: barChair(0x6b4526, 0x6b4526) }),
     { thing: 'steelTable', wide: 1.5, places: [[0.55, 8, RIGHT]] },
     { thing: 'busyStove', places: [[0.6, 6, RIGHT]] },
     { thing: 'glassRefrigerator', places: [[0.55, 1.7, RIGHT]] },
-    ...tables({ places: [[8.7, 4.2], [11.4, 2.2], [11.4, 5.4], [11.4, 8.8], [8, 9.2]], ...{ wide: 0.95, deep: 1.5, chairs: 4 }, table: board(THICK), chair: buttoned(MOSS), short: [3], bears: LAID }), // prettier-ignore
+    ...tables({ places: [[8.7, 4.2], [11.4, 2.2], [11.4, 5.4], [11.4, 8.8], [8, 9.2]], ...{ wide: 0.95, deep: 1.5, chairs: 4 }, table: board(THICK), chair: buttonedChair(MOSS), short: [3], bears: LAID }), // prettier-ignore
     ...tables({ places: [[4, 9.6]], ...{ wide: 1.3, deep: 0.8, chairs: 2 }, table: board(THICK), chair: plain(0x5a3b24), bears: LAID }),
     // small shades of glass side by side on a black beam
     ...[[8.6, 3.2], [8.6, 5.4], [11.4, 4.4], [11.4, 7.4], [8.2, 8.4]].flatMap(([u, v]) => lampRow({ from: [u - 0.6, v], to: [u + 0.6, v], every: 0.24, y: UP - 0.02, lamp: { thing: 'shadeLamp', shape: 'drum', wide: 0.16, high: 0.15, drop: 0.85, bulb: 0.05, color: 0xe9d9b0, lining: 0xffe9bd } })), // prettier-ignore
@@ -159,7 +151,7 @@ const butcha = north(
     ...wallBench({ at: [11.4, 7.4], turn: LEFT, long: 11, every: 1.85, bench: { cloth: 0x7a4128, back: 1.15 }, chairs: 2, table: { ...board(0x35241b), wide: 1.3, deep: 0.8 }, chair: padded(0x3d3330), bears: SET.flat() }), // prettier-ignore
     ...tables({ places: [[5.9, 6.2], [5.9, 9.6]], ...{ wide: 0.95, deep: 1.7, chairs: 4 }, table: board(0x35241b), chair: padded(0x3d3330), bears: SET }), // prettier-ignore
     { ...shade(0x18191b, { shape: 'dome', wide: 0.6, high: 0.34, drop: 1.45 }), y: UP, places: [3.4, 8.6].flatMap(u => [5.2, 8, 10.8].map(v => [u, v])) }, // prettier-ignore
-    ...kitchenBehind({ at: 14.4, wide: 11.85, color: 0x3b2c26 }),
+    ...kitchenBehind({ at: 14.4, wide: 11.85, high: UP, color: 0x3b2c26 }),
     pipe(13, [5.9, 7.4, RIGHT]),
   ],
   { seats: ['paddedChair'] },
@@ -265,7 +257,7 @@ const cozinha = north(
     ...tables({ places: [[2, 2.6], [2, 5.6], [2, 8.6]], ...{ wide: 1.3, deep: 0.8, chairs: 4 }, table: board(0x2a2523), chair: padded(0x76806a, 0x1f1c1a), short: [1], bears: LAID }), // prettier-ignore
     ...barLine({ at: [3.6, 12.2], long: 6.4, counter: { color: 0x1c1d1f, top: 0x2f2b29, panel: 0.8 }, rack: { y: UP, drop: 1.8, color: 0x141517 }, bears: [{ thing: 'till', along: -2.4, turn: BACK }, { thing: 'platePile', along: 0.6, across: -0.1 }, { ...CUPS, along: 2, across: -0.1 }] }), // prettier-ignore
     ...lampRow({ from: [2, 1.6], to: [2, 9.6], every: 2.7, y: UP, lamp: { ...shade(0x2f8a92, { wide: 0.36, high: 0.4 }), drop: 1.35 } }),
-    ...kitchenBehind({ at: 14.2, wide: 9.85, across: 2, color: 0x2a2d30 }),
+    ...kitchenBehind({ at: 14.2, wide: 9.85, high: UP, hatch: { many: 2 }, color: 0x2a2d30 }),
     pipe(11, [5.6, 6, RIGHT], { color: 0x35363a }),
   ],
   { staff: [2.6, 13.1], seats: ['paddedChair'] },
@@ -288,7 +280,7 @@ const keffce = north(
     { thing: 'till', y: 0.9, places: [[5, 12.3, BACK]] },
     { thing: 'slatPanel', wide: 3.6, high: 3.5, broad: 0.16, gap: 0.008, wood: 0x9c6e49, places: [[9.86, 11.6, LEFT]] },
     { ...shade(0x9a9b98, { shape: 'dome', wide: 0.7, high: 0.42, drop: 1.25 }), y: UP, places: [2.1, 7.6].flatMap(u => [4.4, 7.6].map(v => [u, v])) }, // prettier-ignore
-    ...kitchenBehind({ at: 14.4, wide: 9.85, across: 2, color: 0x4a4038 }),
+    ...kitchenBehind({ at: 14.4, wide: 9.85, high: UP, hatch: { many: 2 }, color: 0x4a4038 }),
   ],
   { staff: [4.6, 13.35], seats: ['paddedChair'] },
 );

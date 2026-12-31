@@ -3,7 +3,7 @@
  *
  * @module
  */
-import { fromFront } from 'roamwright/geometry/rooms/dining-sets.js';
+import { diningRoom } from 'roamwright/geometry/rooms/dining-rooms.js';
 
 /** The way the front of a thing looks, radians: from the left wall to the right. */
 export const RIGHT = Math.PI / 2;
@@ -43,29 +43,6 @@ export const brick = (colour, wear = 0.3) => ({ surface: 'brick', colour, wear }
  */
 export const spots = (every, power, colour = 0xffe6c4) => ({ every, power, colour, size: 0.15 });
 
-/**
- * A chair with a buttoned back, on wooden legs: a dining chair in cloth.
- *
- * @param {number} cloth Its colour. @param {object} [more] What else it is told.
- * @returns {object} A row without its places.
- */
-export const buttoned = (cloth, more) => ({
-  ...{
-    thing: 'sofa',
-    seats: 1,
-    arms: 0,
-    each: 0.5,
-    deep: 0.56,
-    high: 0.47,
-    back: 0.46,
-    lean: 0.12,
-    legs: 0.3,
-    tufted: 3,
-    wood: 0x33251c,
-    cloth,
-  },
-  ...more,
-});
 /**
  * A shell with arms, deeper, for coffee.
  *
@@ -143,32 +120,6 @@ export const CUPS = { thing: 'cupStacks', stacks: 2, lids: 1 };
 export const pipe = (long, place, more) => ({ thing: 'airDuct', y: UP, long, wide: 0.42, round: true, drop: 0.12, mouths: 3.2, of: 'iron', color: 0x66676b, places: [place], ...more }); // prettier-ignore
 
 /**
- * The wall before a kitchen, with a hatch over a sill to see the cooks by, what stands behind it, and at its right end the way for the plates.
- *
- * @param {object} o
- * @param {number} o.at Metres in from the front. @param {number} o.wide From wall to wall, metres.
- * @param {number[]} [o.hatch=[1.05, 1.15]] Its sill and its height, metres. @param {number} [o.color=0x3a3431] The wall's. @param {number} [o.across=3] How many openings.
- * @returns {object[]} Rows for `fromFront`.
- */
-export function kitchenBehind({ at, wide, hatch = [1.05, 1.15], color = 0x3a3431, across = 3 }) {
-  const long = wide - 1.75,
-    side = 0.1 + long / 2;
-  return [
-    { thing: 'piercedWall', wide: long, high: UP, thick: 0.14, across, head: 'flat', tiers: [{ foot: hatch[0], high: hatch[1], wide: long / across - 0.5 }], color, places: [[side, at]] }, // prettier-ignore
-    // over the way in for those who serve
-    { thing: 'piercedWall', wide: 1.6, high: UP - 2.3, thick: 0.14, tiers: [], color, y: 2.3, places: [[wide - 0.85, at]] },
-    { thing: 'steelTable', wide: 2, places: [[side - long / 4, at + 0.75, BACK]] },
-    { thing: 'busyStove', places: [[side - long / 4, at + 3]] },
-    { thing: 'extractHood', y: 0, wide: 2.6, duct: 1.4, places: [[side - long / 4, at + 3]] },
-    { thing: 'steamOven', places: [[side + long / 4, at + 3]] },
-    { thing: 'potShelves', places: [[side + long / 4 - 1.5, at + 3]] },
-    { thing: 'refrigerator', places: [[side + long / 4 + 1.2, at + 3]] },
-    // the wall behind the cooks: what lies beyond is nobody's to see
-    { thing: 'piercedWall', wide: wide - 0.2, high: UP, thick: 0.12, tiers: [], color: 0xcfccc2, places: [[wide / 2, at + 3.7]] },
-  ];
-}
-
-/**
  * One restaurant.
  *
  * @param {object} shop As a shop of `shopArcade` is told: its sign, how broad, its floor, walls and lamps.
@@ -178,11 +129,7 @@ export function kitchenBehind({ at, wide, hatch = [1.05, 1.15], color = 0x3a3431
  * @param {{ staff?: number[], seats?: string[] }} [people] Where whoever serves stands, told alike, and what kinds of seats its guests take.
  * @returns {{ shop: object, staff: number[] | null, seats: string[] }}
  */
-export function restaurant(shop, area, towards, rows, { staff = null, seats = ['chair'] } = {}) {
-  const lay = list => fromFront({ area, towards }, list);
-  return {
-    shop: { ...shop, room: { ...shop.room, things: lay(rows) } },
-    staff: staff && lay([{ places: [staff] }])[0].places[0],
-    seats,
-  };
+export function restaurant(shop, area, towards, rows, { staff, seats = ['chair'] } = {}) {
+  const laid = diningRoom({ area, towards, staff, room: shop.room }, rows);
+  return { shop: { ...shop, room: laid.room }, staff: laid.staff, seats };
 }
