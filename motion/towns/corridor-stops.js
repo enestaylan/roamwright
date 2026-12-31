@@ -13,7 +13,7 @@
  * @need people who stop in a corridor to talk or to look at a telephone, away from its stair
  * @module
  */
-import { isOpenBetween } from './foot-steps.js';
+import { isOpenBetween } from './open-between.js';
 
 const EVERY = 1.7, // metres from one possible stop to the next,
   NEAR = [4.5, 2], // how far from the door they begin, and how far where the corridor is too short for that,

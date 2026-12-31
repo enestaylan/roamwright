@@ -16,7 +16,7 @@
  */
 import { PointBuckets } from '../../geometry/ground/point-buckets.js';
 import { TAU, clamp } from '../../math/numbers/scalar.js';
-import { isOpenBetween } from './foot-steps.js';
+import { isOpenBetween } from './open-between.js';
 import { ringOf } from './place-spots.js';
 import { spotOnGround } from './spots-on-ground.js';
 

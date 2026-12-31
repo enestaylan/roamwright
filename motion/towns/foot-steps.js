@@ -8,6 +8,7 @@
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { wayRound } from './go-round.js';
+import { isOpenBetween } from './open-between.js';
 import { footPlace } from './pavement-ways.js';
 
 const SLOPE = 0.5, // up to which rise by the metre their own height is the ground's; a step is taken more evenly,
@@ -29,8 +30,7 @@ const SLOPE = 0.5, // up to which rise by the metre their own height is the grou
   WIDE = 0.56, //   what is kept between two shoulders,
   HIP = 0.16, // metres from a shelf even when turned sideways in a narrow aisle
   SWEEP = 0.08, // metres at a time in which a step is taken past large things: less than a hip, so that nothing is too thin to be met
-  FELT = 0.05, // metres between two places looked at on the way from one to another,
-  THIN = 0.03, //   and round each of them, by which no pane falls between two
+  THIN = 0.03, // and round each place looked at on the way, by which no pane falls between two
   DODGES = 0.6, //   how far one goes aside for them at most
   SPARE = 0.08, // how much nearer than their line they may come to what stands beside it
   CREEPS = 0.8, // metres a second, over the last steps to a place
@@ -110,26 +110,6 @@ export const roomToStand =
   ({ heightAt, obstacles }) =>
   (x, z) =>
     !obstacles || obstacles.clear(x, z, heightAt(x, z), HIP);
-
-/**
- * Whether one can step from one place to another straight on, looked at all the way and not only where one comes to stand: a net, a rail or a pane between the two bars it, however thin.
- * Whoever stands in something may come out of it.
- *
- * @param {{ x: number, z: number }} from Metres.
- * @param {{ x: number, z: number }} to
- * @param {(x: number, z: number) => boolean} isFree Whether there is room at a place, with some centimetres to each side.
- * @returns {boolean}
- */
-export function isOpenBetween(from, to, isFree) {
-  const many = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / FELT));
-  let isOut = false;
-  for (let n = 0; n <= many; n++) {
-    const isClear = isFree(lerp(from.x, to.x, n / many), lerp(from.z, to.z, n / many));
-    if (isOut && !isClear) return false;
-    isOut ||= isClear;
-  }
-  return true;
-}
 
 /**
  * @param {object} o
