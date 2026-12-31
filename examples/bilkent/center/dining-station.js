@@ -45,7 +45,7 @@ const midpoint = south(
     { thing: 'sofa', seats: 2, tufted: 3, cloth: 0x7c7d80, places: [[15.6, 0.9, BACK], [19.4, 0.9, BACK]] }, // prettier-ignore
     { thing: 'footTable', wide: 0.7, top: GLOSSY, places: [[15.6, 1.95], [19.4, 1.95]] }, // prettier-ignore
     { ...armchair(0x7c7d80, { back: 0.55 }), places: [[15, 2.95, 0.3], [16.3, 2.9, -0.3], [18.8, 2.95, 0.3], [20.1, 2.9, -0.2]] }, // prettier-ignore
-    ...wallBench({ at: [22.5, 6.4], turn: LEFT, long: 7.4, every: 1.8, bench: { cloth: 0x6b6c70, back: 1 }, table: { ...board(GLOSSY), wide: 0.8, deep: 0.75 }, chair: padded(MUSTARD), bears: LAID.flat() }), // prettier-ignore
+    ...wallBench({ at: [22.2, 6.4], turn: LEFT, long: 7.4, every: 1.8, bench: { cloth: 0x6b6c70, back: 1 }, table: { ...board(GLOSSY), wide: 0.8, deep: 0.75 }, chair: padded(MUSTARD), bears: LAID.flat() }), // prettier-ignore
     { thing: 'ringChandelier', of: 'strip', rings: 1, wide: 2.6, tall: 0.22, drop: 1.05, color: 0xc89a2a, glass: 0xffd98a, y: UP, places: [[11.4, 5.6]] }, // prettier-ignore
     { ...shade(0xc89a2a, { wide: 0.34, high: 0.36, drop: 1.4 }), y: UP, places: [[15.4, 6.2], [18.8, 6.2], [15.4, 9.2], [18.8, 9.2]] }, // prettier-ignore
     { ...shade(0xc46a5a, { shape: 'drum', wide: 0.55, high: 0.45, drop: 1.2 }), y: UP, places: [[15.6, 1.95], [19.4, 1.95]] }, // prettier-ignore
