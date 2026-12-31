@@ -120,7 +120,7 @@ export const BLACK_PINE = Object.freeze({
   wood: { ...PINE.wood, roots: 0, girth: 0.21, colour: 0x7c6f63, moss: 0.05 },
   leaf: {
     ...{ tile: 'needle', card: 0.96, each: 3, along: 2, spread: 0.6, level: 0, hang: -0.5, thick: 0.1, shade: 0.42 },
-    greens: [0x5f7240, 0x586b3b, 0x677a45, 0x526537, 0x627540],
+    greens: [0x6d7a45, 0x65713f, 0x75824b, 0x5f6b3a, 0x717c46],
   },
   far: { tile: 'needleBough', card: 1.55, each: 3, cell: 0.7, hang: -0.45 },
 });

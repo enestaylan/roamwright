@@ -31,7 +31,7 @@ import { avenueAreas } from './center/avenue.js';
 import { BARS_DOWNHILL, BARS_UPHILL } from './data/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
-import { islandAreas } from './gate-circle-ground.js';
+import { islandAreas, wedgeCover } from './gate-circle-ground.js';
 import { LIBRARY_PASSAGE } from './center/library-bed.js';
 import { DRY, LAND, SOUTH_FIELD, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT, WORKS_GROUND } from './data/dry-ground.js';
@@ -574,6 +574,7 @@ export function campusGround(plans) {
           ...banks.filter(({ points, soft }) => points.some(([x, z]) => x + soft >= LAND.x1 || z - soft <= LAND.z0)),
           ...estateCover(),
           ...gardenCover,
+          wedgeCover,
         ],
       }),
       hem: 5,

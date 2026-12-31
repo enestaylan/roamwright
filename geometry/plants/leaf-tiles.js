@@ -232,7 +232,7 @@ function fitting(leaves) {
   };
 }
 
-const NEEDLES = 64; // to a pine's brush: thin, long and apart, so that light comes between their tips and none reads as a lobed leaf
+const NEEDLES = 60; // to a pine's brush: thin, long and apart, so that light comes between their tips and none reads as a lobed leaf
 const SPRAYS = {
   // a pine's twig: bare at its foot, parting into shoots that each end in a brush of long stiff needles standing out all round, with sky between
   // one brush and the next
@@ -244,13 +244,13 @@ const SPRAYS = {
       for (let k = 0; k < NEEDLES; k++) {
         const t = k / (NEEDLES - 1),
           at = length * lerp(0.12, 1, t),
-          off = lerp(0.1, 1, random()); // the upper ranks lie along the shoot, the lower stand out from it
+          off = lerp(0.08, 1.15, random()); // the upper ranks lie along the shoot, the lower stand out from it
         leaves.push({
           x: x0 + dx * at,
           y: y0 + dy * at,
           angle: way + (k % 2 ? 1 : -1) * off * (1 - 0.45 * t),
-          length: lerp(0.1, 0.17, random()),
-          width: 0.027,
+          length: lerp(0.13, 0.23, random()),
+          width: 0.0145,
           tone: tone * lerp(0.7, 1.15, random()) * (1.16 - 0.4 * off),
           shape: 'needle',
         });

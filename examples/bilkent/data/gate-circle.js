@@ -13,7 +13,12 @@ export const RING = { outer: 12.2, inner: 10, bands: 14, wide: 1.3, from: 0.2 };
 
 const PALE = { surface: 'flags', colour: 0xd2c7b2, wear: 0.4, seed: 60, group: 'paving' },
   WHITE = { surface: 'granite', colour: 0xe2dfd8, wear: 0.3, group: 'paving' },
-  BED = { surface: 'grass', colour: 0x5f7a37, wear: 0.15, seed: 4 };
+  BED = { surface: 'grass', colour: 0x76824c, wear: 0.15, seed: 4 }; // against the paving beside it (road/44)
+/** The wedge of lawn between the two roads by the circle, as short and green as the circle's own, round its clipped mound (road/44). */
+export const WEDGE = {
+  ...BED,
+  line: '404.6,-1274 411.2,-1277.4 419.5,-1279.9 428,-1283.2 437,-1287 446.3,-1291 458.6,-1294 461.8,-1296.7 465,-1293 455.5,-1284 449.7,-1281 441.5,-1276.3 433.3,-1271.5 425,-1266.5 416.2,-1260.4 412.9,-1259.6 410.3,-1263.5 407.5,-1269.6',
+};
 
 /** What is raised there, the later over the earlier; `up` in metres over the land. */
 export const RAISED = [
