@@ -387,7 +387,7 @@ export const views = [
   { name: 'gallery', eye: [27.2, 5.9, 25.6], look: [9, 2.6, 12] },
   { name: 'landing', eye: [40.6, 5.8, 26.6], look: [38.2, 5.3, 33.4] },
   { name: 'fitness room', eye: [43.4, 5.9, 35.4], look: [24, 5.3, 37] },
-  { name: 'machines', eye: [34.2, 5.8, 15.9], look: [39.8, 5.2, 25] },
+  { name: 'machines', eye: [36.8, 5.8, 15.6], look: [39.8, 5.2, 25] },
   { name: 'studio', eye: [43.6, 5.9, 6.2], look: [33, 5.1, 1.6] },
   { name: 'out of the fitness room', eye: [30, 5.9, 34], look: [34, 4.6, 48] },
 ];
@@ -416,7 +416,7 @@ export const known = [
 export const guessed = [
   'the walls of the changing rooms, the store and the studio, the stair within',
   'the court’s place on the lower level, 28 x 15 m; floor heights from the steps the map counts, the roof levels and the position of the stack',
-  'the side door of the north wall, one storey up by the map: a stair within leads down from there to the court',
+  'the side door of the north wall, one storey up by the map: not built; the stair along that wall within is made up',
   'the number of rows and seats, the exact roof spans, the score and the order of the machines',
   'the middle banner in pale fabric only, without its portrait or lettering',
 ];

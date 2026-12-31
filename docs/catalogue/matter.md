@@ -536,7 +536,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A wall of brick, granite, slate, setts, pantiles or any other stuff of a town
 
-`CityFaces` of `geometry/builder/city-surface.js`: [its smallest example](geometry-builder.md#a-wall-of-brick-granite-slate-setts-pantiles-or-any-other-stuff-of-a-town).
+`tileSeed` of `geometry/builder/city-surface.js`: [its smallest example](geometry-builder.md#a-wall-of-brick-granite-slate-setts-pantiles-or-any-other-stuff-of-a-town).
 
 ## A wall, a road or a row of boats that follows a shore
 

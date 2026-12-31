@@ -8,10 +8,10 @@ import { ANNEX, BOX, COURT_ROOF, UP, roofAt } from '../around/sports-hall.js';
 const LEFT = Math.PI / 2,
   RIGHT = -LEFT,
   WHITE = 0xf2f0e7,
-  BLUE = 0x3b4f86,
-  SALMON = 0xe69a70,
+  BLUE = 0x5c6ca6,
+  SALMON = 0xfcb484,
   PALE = 0xe9e2d6,
-  WAINSCOT = 0xd9d2c0,
+  WAINSCOT = 0xd6cdb0,
   YELLOW = 0xc79a35,
   DULL_RED = 0xa5492f,
   MAPLE = { surface: 'parquet', colour: 0xd9b581, wear: 0.2 },
@@ -22,7 +22,7 @@ const LEFT = Math.PI / 2,
 /** The passages: near-black terrazzo, ground and polished. */
 export const DARK_TERRAZZO = { surface: 'terrazzo', colour: 0x3f3d3b, wear: 0.05 };
 /** Beside it, under the tables, sheet flooring. */
-export const LINO = { surface: 'terrazzo', colour: 0xb9b5aa, wear: 0.6 };
+export const LINO = { surface: 'paint', colour: 0xb9b5aa, wear: 0.35 };
 
 /** Where the stand lies: `front` its first row, `ends` its two ends, `aisles` between them. */
 export const STAND = {
@@ -56,7 +56,7 @@ const { x, z } = CENTRE,
     },
   ],
   HOOP = { thing: 'wallHoop', bays: 4, of: 'clear', metal: 0xe8e6df },
-  PADS = { thing: 'paddedPanel', cloth: 0xa8303a, y: 0.12, thick: 0.095 };
+  PADS = { thing: 'paddedPanel', cloth: 0xa82c2a, y: 0.12, thick: 0.095 };
 
 /** The court under its hall, with the stand. The three sports share one floor. */
 export const COURT = {
@@ -83,9 +83,9 @@ export const COURT = {
       to === STAND.ends[1] ? [1, (to - from) * 2] : [((from + to) / 2 - MIDDLE) / (LONG / 2), to - from],
     ),
     floor: { floor: 0x8f8f8c, edge: 0x767673 },
-    shell: { colour: 0xb6ad9b, lining: 0xe6e2d8, cap: 0xc08a4c, front: 0.4, cheeks: 0.55, hand: 0.4, piers: 4, back: 0.66, spread: 1.7, leg: 0.5, pad: 0xae2f36 }, // prettier-ignore
+    shell: { colour: 0xb6ad9b, lining: 0xe6e2d8, cap: 0xc08a4c, front: 0.5, cheeks: 0.55, hand: 0.4, piers: 4, back: 0.66, spread: 1.3, leg: 0.8, pad: 0xa43f3b }, // prettier-ignore
     seats: {
-      colour: 0xc6402c,
+      colour: 0xd24a36,
       others: [
         { row: 7, colour: 0xdcc02a },
         { stretch: 0, colour: 0xdcc02a },

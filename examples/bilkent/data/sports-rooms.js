@@ -11,13 +11,13 @@ const LEFT = Math.PI / 2,
   RIGHT = -LEFT,
   BLACK = 0x1f2022,
   YELLOW = 0xd9a92c,
-  WOOD = 0xb0623a, // red-brown veneer
+  WOOD = 0xde9c75, // red-brown veneer
   LID = ANNEX - UP - SLAB,
-  LAMINATE = { surface: 'parquet', tile: 0.19, colour: 0xc9a27c, wear: 0.15 },
+  LAMINATE = { surface: 'parquet', tile: 0.19, colour: 0xb2967c, wear: 0.15 },
   WHITE_WALL = { surface: 'paint', colour: 0xe9e6de, wear: 0.15, dado: null },
   DARK_LID = { surface: 'metal', colour: 0x6f675d },
   WHITE = 0xe6e5e0,
-  RED = 0xa42f36,
+  RED = 0xa43c38,
   STACK = { thing: 'stackMachine', metal: WHITE, pad: RED },
   GLAZED = { color: BLACK, panes: true, handle: 'bow' };
 
@@ -41,6 +41,10 @@ export const FITNESS = {
   serves: 'gym',
   floor: { ...LAMINATE, patches: [{ outline: [[19, 32.3], [19, 41.3], [23.2, 41.3], [23.2, 32.3]], surface: 'cloth', colour: 0x2b2c2e, wear: 0.3 }] }, // prettier-ignore
   wall: WHITE_WALL,
+  walls: [
+    [31.8, 41.3],
+    [44.6, 36.8],
+  ].map(near => ({ near, colour: YELLOW })), // between the lights
   ceiling: DARK_LID,
   lamps: { every: 2.1, size: [1.5, 0.12] },
   doors: [{ to: 'weights', at: [19, 39.6], wide: 1.6, high: 2.3, leaves: 1, kind: 'open' }],
@@ -66,7 +70,7 @@ export const FITNESS = {
     { thing: 'waterBottle', places: [[33.9, 38.7, 0], [40.7, 40.5, 0]] }, // prettier-ignore
     { thing: 'towelBox', y: 1.3, places: [[43.2, 32.376, 0]] },
     // the blinds half down behind the upper lights
-    ...[13.05, 17.93, 22.82, 27.7, 32.59, 37.47, 42.36].slice(2).map((x, i) => ({ thing: 'windowBlind', wide: 4.3, high: 1.9, drawn: [0.62, 0.55, 0.62, 0.3, 0.6][i], color: 0xe2d6c0, y: 1.95, places: [[x, 40.94, Math.PI]] })), // prettier-ignore
+    ...[13.05, 17.93, 22.82, 27.7, 32.59, 37.47, 42.36].slice(2).map((x, i) => ({ thing: 'windowBlind', wide: 4.3, high: 1.9, drawn: [0.62, 0.55, 0.62, 0.3, 0.6][i], color: 0xe2d6c0, y: 3.85, places: [[x, 40.94, Math.PI]] })), // prettier-ignore
   ],
 };
 
@@ -96,6 +100,7 @@ export const MACHINES = {
   sign: null,
   floor: LAMINATE,
   wall: WHITE_WALL,
+  walls: [[44.6, 21]].map(near => ({ near, colour: YELLOW })), // between the lights
   ceiling: DARK_LID,
   lamps: { every: 2.1, size: [0.12, 1.5] },
   things: [
@@ -107,13 +112,13 @@ export const MACHINES = {
       2,
     ),
     { thing: 'pullTower', metal: WHITE, pad: RED, places: [[38.6, 16.3, 0], [36.2, 16.3, 0]] }, // prettier-ignore
-    { thing: 'lockers', across: 4, each: 0.6, tiers: 2, high: 2.3, deep: 0.5, foot: 0.08, ajar: 0, vents: false, metal: WOOD, doors: [WOOD, 0xa95c36], places: [[42.7, 25.12, Math.PI]] }, // prettier-ignore
+    { thing: 'lockers', across: 4, each: 0.6, tiers: 2, high: 2.3, deep: 0.5, foot: 0.08, ajar: 0, vents: false, metal: WOOD, doors: [WOOD, 0xd6936c], places: [[42.7, 25.12, Math.PI]] }, // prettier-ignore
     { thing: 'wallMirror', y: 0.35, wide: 7.6, high: 1.9, panes: 5, places: [[29.276, 20.2, LEFT]] },
     { thing: 'exitSign', y: 2.95, places: [[39.5, 25.124, Math.PI]] },
     { thing: 'wallClock', wide: 0.4, y: 2.5, places: [[36.6, 25.124, Math.PI]] },
     { thing: 'waterBottle', places: [[41.8, 19.7, 0]] },
     { thing: 'extinguisher', y: 0.45, places: [[37.2, 25.124, Math.PI]] },
-    { thing: 'windowBlind', wide: 4.4, high: 1.9, drawn: 0.4, color: 0xe2d6c0, y: 1.95, places: [[44.24, 22.65, RIGHT], [44.24, 17.95, RIGHT]] }, // prettier-ignore
+    { thing: 'windowBlind', wide: 4.4, high: 1.9, drawn: 0.4, color: 0xe2d6c0, y: 3.85, places: [[44.24, 22.65, RIGHT], [44.24, 17.95, RIGHT]] }, // prettier-ignore
   ],
 };
 

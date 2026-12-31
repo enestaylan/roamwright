@@ -18,7 +18,11 @@ export const BOX = [35.6, 32.3],
 const EAVE = 0.44, // metres its roof goes past the walls
   LOW = 10.9; // its height along the west wall
 
-/** How high the one slope of its roof lies, `x` metres from the west wall. */
+/**
+ * How high the one slope of its roof lies.
+ * @param {number} x Metres from the west wall.
+ * @returns {number} Metres over the lower floor.
+ */
 export const roofAt = x => LOW + ((COURT_ROOF - LOW) * x) / BOX[0];
 
 /** A single slope of pale sheet with standing seams, down to the west. */
