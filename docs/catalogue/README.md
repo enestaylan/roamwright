@@ -2165,6 +2165,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a crowd of today's people, in the clothes of their city](rendering-towns.md#a-crowd-of-todays-people-in-the-clothes-of-their-city): `paintStreetPeople`
 - [a crowd that makes way for the visitor and looks up as he passes](motion-crowds.md#a-crowd-that-makes-way-for-the-visitor-and-looks-up-as-he-passes): `createCrowdCompany`
 - [a crowd that stands before a sight in small parties, not in rows that all face it](motion-towns.md#a-crowd-that-stands-before-a-sight-in-small-parties-not-in-rows-that-all-face-it): `standingParty`
+- [a crowd that thins out and grows simpler as the visitor chooses a lower quality](rendering-people.md#a-crowd-that-thins-out-and-grows-simpler-as-the-visitor-chooses-a-lower-quality): `crowdQuality`
 - [a crowd that walks about, startles and is drawn by how near it is, each frame](rendering-people.md#a-crowd-that-walks-about-startles-and-is-drawn-by-how-near-it-is-each-frame): `createCrowdUpdater`
 - [a crowd: many people, drawn for what a few would cost](rendering-people.md#a-crowd-many-people-drawn-for-what-a-few-would-cost): `createCrowdSystem`
 - [a dense crowd round a stage or in deep ranks that is cheap where nobody looks](motion-crowds.md#a-dense-crowd-round-a-stage-or-in-deep-ranks-that-is-cheap-where-nobody-looks): `markCrowdPress`
@@ -2657,6 +2658,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a night lit by its own fires and lamps, only the nearest of them real lights](rendering-light.md#a-night-lit-by-its-own-fires-and-lamps-only-the-nearest-of-them-real-lights): `createFireLightWatch`
 - [a page that comes back when the graphics card has dropped it](runtime-device.md#a-page-that-comes-back-when-the-graphics-card-has-dropped-it): `watchContextLost`
 - [a page that measures itself, wound on to a second of a film and held there](runtime-frames.md#a-page-that-measures-itself-wound-on-to-a-second-of-a-film-and-held-there): `createProbeFilm`
+- [a page's textures painted by its workers while it starts](rendering-world.md#a-pages-textures-painted-by-its-workers-while-it-starts): `createWorldTextures`
 - [a pool or a basin that mirrors the trees, houses and people about it](rendering-water.md#a-pool-or-a-basin-that-mirrors-the-trees-houses-and-people-about-it): `createBasinMirror`
 - [a quarter of a town of today in a world of its own, by one call](rendering-towns.md#a-quarter-of-a-town-of-today-in-a-world-of-its-own-by-one-call): `standCityQuarter`
 - [a real country round a world, out to the horizon](rendering-towns.md#a-real-country-round-a-world-out-to-the-horizon): `createFarCountry`
@@ -3030,7 +3032,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/measure](rendering-measure.md): 16 components, 6 other modules
 - [rendering/mirrors](rendering-mirrors.md): 9 components, 3 other modules
 - [rendering/pages](rendering-pages.md): 10 components, 3 other modules
-- [rendering/people](rendering-people.md): 46 components, 18 other modules
+- [rendering/people](rendering-people.md): 47 components, 18 other modules
 - [rendering/picture](rendering-picture.md): 14 components, 10 other modules
 - [rendering/plants](rendering-plants.md): 20 components, 5 other modules
 - [rendering/premises](rendering-premises.md): 5 components, 9 other modules
@@ -3042,7 +3044,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/towns](rendering-towns.md): 54 components, 14 other modules
 - [rendering/vehicles](rendering-vehicles.md): 12 components, 4 other modules
 - [rendering/water](rendering-water.md): 35 components, 5 other modules
-- [rendering/world](rendering-world.md): 45 components, 6 other modules
+- [rendering/world](rendering-world.md): 46 components, 6 other modules
 - [runtime/device](runtime-device.md): 11 components, 2 other modules
 - [runtime/films](runtime-films.md): 23 components, 1 other module
 - [runtime/frames](runtime-frames.md): 25 components, 0 other modules

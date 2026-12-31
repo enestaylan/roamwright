@@ -211,3 +211,16 @@ test('a bed told in one array, as a worker sends it, is the same as in rows', ()
     [told, sent] = [rows, flat].map(given => beds.standRows(new THREE.Group(), [{ names: ['bush'], rows: given }]));
   for (const plant of [0, 1]) sent.plantAt(plant).forEach((value, i) => assert.ok(Math.abs(value - told.plantAt(plant)[i]) < 1e-6));
 });
+
+test('beds that come while somebody looks about are the same as those stood at once, and are there only when they are whole', async () => {
+  const beds = [{ names: ['bush', 'bush'], rows: Array.from({ length: 90 }, (_, i) => [i * 3, 0, i % 7, 1, i]) }, { names: ['reed'], rows: [[4, 0, 9, 1, 0]] }], // prettier-ignore
+    [now, soon] = [0, 1].map(() => createPlantBeds({ material: () => new THREE.MeshBasicMaterial() })),
+    [there, coming] = [new THREE.Group(), new THREE.Group()],
+    told = now.standRows(there, beds),
+    waited = soon.standSoon(coming, beds);
+  assert.equal(coming.children.length, 0);
+  const batch = await waited;
+  assert.equal(coming.children.length, 1);
+  assert.deepEqual(batch.mesh.geometry.getAttribute('position').array, told.mesh.geometry.getAttribute('position').array);
+  for (const plant of [0, 45, 90]) assert.deepEqual([...batch.plantAt(plant)], [...told.plantAt(plant)]);
+});

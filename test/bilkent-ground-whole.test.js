@@ -207,7 +207,9 @@ test('the concrete footways follow the paved side through the northern bends', (
   assert.equal(land.surfaceAt(87.65, -665.04), 'asphalt');
   assert.equal(land.areaAt(-23, -470).seed, 7); // the western median
   assert.equal(land.surfaceAt(75.24, -455.74), 'setts');
-  assert.equal(land.surfaceAt(109.42, -337.01), 'setts');
+  // The island before the west door of EE is a bed in a stone kerb (north/25): no walk runs over it, and the road passes on both sides.
+  assert.equal(land.surfaceAt(109.42, -337.01), 'soil');
+  for (const x of [107, 112]) assert.equal(land.surfaceAt(x, -336), 'asphalt', told([x, -336]));
 });
 
 test('the car park opposite the market holds the road level to its eastern edge', () => {
@@ -497,7 +499,12 @@ test('the promenade keeps every lamp clear of the coping and the side paths open
       assert.equal(land.heightAt(x, z), land.bareAt(x, z), told([x, z]));
     }
   }
-  assert.equal(land.areaAt(-23, 132).seed, 4);
+  // Slabs go round the science fountain to a pale border, and the fans of setts begin past it (south-middle/14, 15).
+  for (const x of [-25, -23, -22.1]) assert.equal(land.surfaceAt(x, 132), 'granite', told([x, 132]));
+  for (const x of [-21, -18]) {
+    assert.equal(land.surfaceAt(x, 132), 'setts', told([x, 132]));
+    assert.equal(land.areaAt(x, 132).seed, 4, told([x, 132]));
+  }
   assert.equal(land.surfaceAt(-33.3, 92.4), 'drain');
   const flights = ground.flights.filter(flight => flight.cheeks?.cap);
   assert.equal(flights.length, 12);
