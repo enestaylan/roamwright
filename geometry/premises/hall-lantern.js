@@ -22,13 +22,13 @@
  * @module
  */
 import { buildBarrel, readBarrel } from './barrel-lantern.js';
-import { OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { OPEN_SKY, SKY_GLASS, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { cutBy } from '../../math/plane/polygon-cut.js';
 import { insetPolygon, polygonArea } from '../../math/plane/polygon.js';
 import { SLAB, ceilingOf } from './plan-rooms.js';
 
-/** What a lantern has that says nothing of it: metres, sRGB. `glow` is how bright its glass is of itself by night, 0 to 1. */
+/** What a lantern has that says nothing of it: metres, sRGB. `glow` is how bright its glass is from outside by night, 0 to 1; from within it is as bright as the sky. */
 export const HALL_LANTERN = Object.freeze({
   barrel: null, // a ribbed vault with a strip of glass instead of the ring and dome
   sides: 8,
@@ -283,7 +283,7 @@ export function buildHallLanternInside(faces, lantern) {
     for (let i = 0; i < sides; i++) faces.bar(corners[i], corners[(i + star) % sides], 0.07);
   }
   const glass = dome?.glass ?? HALL_LANTERN.dome.glass;
-  faces.use(SURFACE.signal, C(glass), 0, 3);
+  faces.use(SURFACE.signal, C(glass), SKY_GLASS, 3);
   if (dome) {
     if (dome.panes) stainedGlass(faces, dome, across, spring);
     else faces.turned([0, spring, 0], domeLine(dome, across, 9).toReversed(), { sides: Math.max(24, dome.ribs) });
@@ -303,7 +303,7 @@ function stainedGlass(faces, dome, radius, spring) {
       sides = sectors * Math.ceil(48 / sectors),
       strip = [profile[i + 1], profile[i]];
     for (let sector = 0; sector < sectors; sector++) {
-      faces.use(SURFACE.signal, colours[sector % colours.length], 0, 3);
+      faces.use(SURFACE.signal, colours[sector % colours.length], SKY_GLASS, 3);
       faces.turned([0, spring, 0], strip, { sides, arc: [sector / sectors, (sector + 1) / sectors] });
     }
   }

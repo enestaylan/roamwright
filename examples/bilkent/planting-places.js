@@ -70,6 +70,7 @@ import { LAWN_PLANTS } from './data/side-drives.js';
 import { OPEN_HERE, plantsHere } from './dorms/planting.js';
 import { trees as mosqueTrees } from './mosque/gardens.js';
 import { onMap, TERRACE, west } from './mosque/site.js';
+import { wayTrees } from './mosque/way.js';
 import { PRECINCT } from './levels.js';
 import { isOfQuarter } from './lojmans/wood.js';
 import { ROUND_ROADS } from './outskirts.js';
@@ -444,6 +445,7 @@ function treePlaces(isOpen, seed, clear = [], standing = [], more = [], fillSlop
       const [x, z] = onMap(u, v);
       set(kind, x, z, size, random(), true);
     }
+  for (const { kind, x, z, size } of wayTrees(isOpen)) set(kind, x, z, size, undefined, true);
   // Plant the slopes last so neither the roads nor the woods elsewhere change their forms.
   const shrubs = [];
   for (const slope of fillSlopes?.(numbers) ?? []) {

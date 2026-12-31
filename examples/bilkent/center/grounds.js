@@ -122,7 +122,7 @@ export const centerGrounds = {
       .map(({ x, z, i }) => ({ kind: ['maple', 'ash', 'lime'][i % 3], x, z, size: 0.5 + 0.06 * (i % 4) })),
     // before the west front and along the bank to the avenue
     ...[[679, -1640, 'blackPine'], [678, -1662, 'cedar'], [679.5, -1682, 'blackPine'], [679, -1622, 'plane'], [684, -1612, 'plane'], [682, -1572, 'plane'], [684, -1584, 'maple']].map(([x, z, kind], i) => ({ kind, x, z, size: 0.8 + 0.07 * (i % 4) })), // prettier-ignore
-    ...[[941, -1608, 'maple'], [929, -1625, 'plane'], [932, -1648, 'ash'], [930, -1668, 'maple'], [880, -1567, 'plane'], [901, -1567, 'ash'], [922, -1708, 'blackPine'], [872, -1744, 'blackPine'], [779, -1743, 'maple'], [745, -1742, 'blackPine']].map(([x, z, kind], i) => ({ kind, x, z, size: 0.75 + 0.08 * (i % 5) })), // prettier-ignore
+    ...[[941, -1608, 'maple'], [929, -1625, 'plane'], [932, -1648, 'ash'], [930, -1668, 'maple'], [880, -1567, 'plane'], [901, -1567, 'ash'], [922, -1708, 'blackPine']].map(([x, z, kind], i) => ({ kind, x, z, size: 0.75 + 0.08 * (i % 5) })), // prettier-ignore
   ],
   lamps: [...park.lamps,...service.lamps,...alongIslands.filter(isLamp).map(({ x, z }) => ({ kind: 'lamp', twin: true, coat: 0xd6d8d9, up: 8.6, arm: 1.5, armRise: 0.2, x, z, ax: 0, az: 1 }))], // prettier-ignore
 };

@@ -24,6 +24,7 @@ import { GREEN } from './green/layout.js';
 import { VALLEY_TRACK, WEST_COVER, WEST_CUT, WEST_GRASS } from './around/west-bank.js';
 import { COUNTRY } from './around/hold.js';
 import { TERRACE, west } from './mosque/site.js';
+import { forecourtMouths, gardenCover, lotGrade, overWays, underWays } from './mosque/way.js';
 import { sideDriveAreas, stripMouths } from './around/side-drives.js';
 import { railFlights, yardGround } from './way-rails.js';
 import { avenueAreas } from './center/avenue.js';
@@ -214,7 +215,7 @@ const grassOfCampus = () =>
     unmown: [
       ...GREEN_UNMOWN,
       ...ROUND_ROADS.flatMap(road =>
-        (VERGES[classOf(road)] ?? []).flatMap(({ side, back, deep, tall, isOutside }) => {
+        ((!road.isMown && VERGES[classOf(road)]) || []).flatMap(({ side, back, deep, tall, isOutside }) => {
           const line = besideLine(road.line, side * (road.width / 2 + back + deep / 2));
           if (isOutside && fromSquare(line) < fromSquare(road.line)) return [];
           return openParts(line, (x, z) => !isMown(x, z)).map(part => ({ line: part, width: deep, soft: 0.8, tall }));
@@ -378,6 +379,7 @@ export function campusGround(plans) {
       ...play.grades,
       ...coffeeGrounds.grades,
       ...centerGrounds.grades,
+      lotGrade,
       // Hold the planted bank beside the road until the walk reaches the verge.
       ...west.grades,
     ],
@@ -523,16 +525,17 @@ export function campusGround(plans) {
         ...walks.filter(pastCampus),
         ...junctions.islands,
         ...centerGrounds.areas,
-        { points: TERRACE.points, surface: 'grass', colour: 0x7b854a, wear: 0.18 },
-        ...west.areas,
+        ...underWays,
         ...ofHouses.filter(isOver),
         ...coffeeGrounds.areas, // its drive ends under the avenue
         ...streetAreas(),
         ...loweredKerbs(isOnRoad).filter(isOver),
         ...stripMouths(isOnRoad, ASPHALT.rise).filter(isOver),
+        ...forecourtMouths(isOnRoad, ASPHALT.rise),
         ...asphalt.filter(isOver),
         ...ROUND_ROADS.filter(({ way }) => BOULEVARD_SOUTH.includes(way)).map(({ line, width }) => ({ ...boulevard, line, width })),
         ...sideDriveAreas(boulevard),
+        ...overWays(boulevard),
         ...junctions.corners,
         ...pavement.filter(pastCampus),
         ...marked.filter(isOver),
@@ -559,6 +562,7 @@ export function campusGround(plans) {
             })),
           ...banks.filter(({ points, soft }) => points.some(([x, z]) => x + soft >= LAND.x1 || z - soft <= LAND.z0)),
           ...estateCover(),
+          ...gardenCover,
         ],
       }),
       hem: 5,
