@@ -123,6 +123,7 @@ const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling', 'stair', 'seat'],
   HAIR = 0.02, // metres kept between two things
   OFF_WALL = 0.05, // metres from the wall to the back of what stands on the floor
   SILL_LEAST = 0.45, // metres: under a window lower than this no radiator goes
+  SEEN_LEAST = 0.3, // metres of a window under the room's ceiling: with less no blind, curtain or radiator goes to it
   WAY = 1.45, // metres before a door that stay free on the floor,
   SHOULDERS = 0.6, // and past its ends
   PASSAGES = ['studyCorridor'], // uses one walks through all the same: they are ways, and have no number
@@ -449,6 +450,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
             share = (u1 - u0) / many,
             wide = Math.min(share * (many > 1 ? Math.min(0.985, fits ?? 1) : (fits ?? 1)), share - HEADS + (many > 1 ? 0 : clear));
           if (u1 - u0 < 0.3 || (fits && wide < least)) continue;
+          if (top - low < SEEN_LEAST) continue; // it stands over the dropped ceiling, or all but a strip of it
           if (rule.under && low < SILL_LEAST) continue;
           for (let i = 0; i < many; i++) {
             const u = u0 + ((i + 0.5) * (u1 - u0)) / many;
