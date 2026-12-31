@@ -18,7 +18,7 @@ export const LAWN = {
 /** The stuffs, the hedge and the flowers, the beds and the founder's tomb with its canopy. */
 export const FLAGS = { surface: 'flags', colour: 0xdedbd0, wear: 0.16, seed: 2 },
   BAND = { surface: 'granite', colour: 0x66666a, wear: 0.2 },
-  WALK = { surface: 'setts', colour: 0xb4a59e, wear: 0.35, seed: 3, follows: true },
+  WALK = { surface: 'setts', colour: 0xc4bca9, wear: 0.35, seed: 3, follows: true },
   LIMESTONE = { surface: 'mottledTravertine', colour: 0xe4e3d7, wear: 0.23 },
   HEDGE = { thing: 'clippedBush', shape: 'box', stem: 0, long: 0.065, shaggy: 0.17, high: 0.42, deep: 1.58, leaf: 0x688036 },
   // The beds lengthen up the hill, with a break for the curved cross walk.

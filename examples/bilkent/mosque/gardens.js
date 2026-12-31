@@ -107,7 +107,7 @@ export const gardens = {
       { thing: 'pathLamp', high: 0.52, y, places: [[x, TOMB_WALK + 7.1]] },
     ]),
     ...BANKS.flatMap(({ up, length, start }, i) => {
-      const parts = Math.ceil(length / 10),
+      const parts = Math.ceil(length / 2.4), // a clipped bush has so many leaves and no more: a short piece is dense
         wide = length / parts;
       return [
         {
