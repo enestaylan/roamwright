@@ -183,9 +183,9 @@ export function wayTrees(isOpen) {
       .map(({ x, z }, i) => ({ x, z, kind: DRIVE_ROW.kind, size: DRIVE_ROW.size * (0.92 + ((i * 0.29) % 0.18)) })),
     // low bushes along the spines of the car park, with a gap here and there (road/91)
     hedges = spines.flatMap((line, k) =>
-      placesAlong(line, () => 1.9, 2)
-        .filter((_, i) => (i * 7 + k * 3) % 10 < 7)
-        .map(({ x, z }, i) => ({ kind: 'juniper', x, z, size: 0.2 + (((i + k) * 0.37) % 0.12) })),
+      placesAlong(line, () => 1.7, 1.4)
+        .filter((_, i) => (i * 7 + k * 3) % 10 < 8)
+        .map(({ x, z }, i) => ({ kind: 'juniper', x, z, size: 0.52 + (((i + k) * 0.37) % 0.24) })),
     ),
     woods = standWoods(
       WOODS.map(({ line, ...stand }) => ({ ...stand, points: read(line) })),
