@@ -76,7 +76,7 @@ export const ROADS = [
     isOneWay: true,
     line: '111.6,-209.6 115.6,-234.2 117.6,-249.8 117.6,-255.4 116.4,-257.4 114.2,-255.2 95.8,-222.4 93,-216.8 93.4,-212.8 96.4,-209 101,-206.8 105.4,-206 109,-206.6 111.6,-209.6',
   },
-  { width: 7.2, isOneWay: true, line: '135.4,155.2 147,155 175,154.8 201,154.2 215,153 228.2,150.4' },
+  { width: 7.2, isOneWay: true, look: 'halfRing', line: '135.4,155.2 147,155 175,154.8 201,154.2 215,153 228.2,150.4' },
   { width: 6, line: '-372.4,510.5 -374.7,468.5 -375.9,438.1 -376.6,412.8 -376.9,404.6' },
   {
     name: '1607. Cadde',
@@ -222,9 +222,10 @@ export const ROADS = [
   { width: 5, isLane: true, line: '277.5,233.3 277.4,244.5 272.9,249.3 258.5,264.9 176.4,265.1' },
   {
     width: 8,
+    look: 'ring',
     line: '467.7,-136.3 351.5,55.6 332.1,87.7 323.4,99.6 314,109.4 302.7,119.9 281.7,134.4 269.7,139.8 256,144.2 243.1,147.9 228.2,150.4',
   },
-  { width: 7.2, isOneWay: true, line: '228.2,150.4 215,148.8 201,147 175,144.8 153,143 145,140.6 138.2,138.6' },
+  { width: 7.2, isOneWay: true, look: 'halfRing', line: '228.2,150.4 215,149 201,147.3 175,145.2 153,143.4 145,140.8 138.2,138.6' },
   { width: 3.6, corner: 3, isLane: true, line: '113.1,-314.2 114.4,-321.5 114.7,-329.5 114.5,-334 111.4,-340.4 99.5,-348.2' },
   { name: '1608. Cadde', width: 7, isOneWay: true, line: '119.2,152 123.6,154.5 130.6,155.8 135.4,155.2' },
   { name: '1608. Cadde', width: 7, isOneWay: true, line: '120.2,137.8 119.2,152' },
@@ -312,10 +313,10 @@ export const ROADS = [
   { width: 7, isLane: true, line: '149,114 172.8,114' },
   { width: 3.6, isLane: true, line: '149,98.6 172.8,98.6' },
   { width: 6.6, isLane: true, line: '149,114 149,98.6' },
-  { width: 6, isLane: true, line: '152.5,130.4 172.8,130.4' },
-  { width: 5, isLane: true, line: '149,114 149.4,125 152.5,130.4' },
+  { width: 6, isLane: true, line: '152.5,129.9 172.8,129.9' },
+  { width: 5, isLane: true, line: '149,114 149.4,125 152.5,129.9' },
   { width: 6.6, isLane: true, line: '144,75.2 172.8,75.2' },
-  { width: 4, isLane: true, line: '172.8,130.4 172.8,75.2' },
+  { width: 4, isLane: true, line: '172.8,129.9 172.8,75.2' },
   {
     width: 3.6,
     isLane: true,
@@ -1122,6 +1123,15 @@ export const RESEARCH_ROWS = new Map([
   ...GARDEN_ROWS.map(line => [line, { lot: 'research-garden' }]),
 ]);
 
+/** The asphalt between the two halves of the ring road before the grass field, which only a seam parts, from the refuge by the roundabout on (north/51). */
+export const RING_MIDDLE = '151,143.4 175,145.2 201,147.3 215,149 228,150.4 215,153 201,154.2 175,154.8 151,155';
+
+/** The concrete parapet between the walk on 8. Cadde and the car park (south-middle/123), as `buildIronFence` has it: all wall, its rail hidden in it. */
+export const LOT_PARAPET = {
+  line: '141.5,60 141.2,82 139.95,97 139.8,111',
+  ...{ high: -0.1, post: 60, heads: 'none', rails: 1, wall: { high: 0.9, thick: 0.2, stuff: ['concrete', 0xb5b2a6, 0.5] } },
+};
+
 /** The narrow car park before the committee house, where the cars stand parallel to its aisle. */
 export const COMMITTEE_PARK = '105.5,-451.2 95.9,-442.5 112.3,-424.4 121.9,-433.1';
 
@@ -1185,7 +1195,7 @@ export const PARKING = [
   '288.2,-456.3 312.5,-454 320.1,-542 315.9,-542.7 321.8,-612.9 282.5,-617.7 272.6,-519.6 285.8,-517.6 293.7,-516.7',
   '285.9,-441.7 315.5,-442.1 316.4,-404 308.4,-371.3 299,-362.6 290.9,-363',
   '3.1,429.6 12.9,439.8 31.7,421.8 21.9,411.7',
-  '176.6,140 153,138.4 149.4,137 144.2,132.4 141.5,127 140,117 140.2,97 141.4,82 143.8,63.7 138,33.3 134,18.9 148.6,16.6 155,20.7 165,50 171,62 175,72 176.7,80 177.3,95 176.8,110',
+  '176.6,139.4 153,137.8 149.4,136.4 144.2,131.8 141.5,127 140,117 140.2,97 141.4,82 143.8,63.7 138,33.3 134,18.9 148.6,16.6 155,20.7 165,50 171,62 175,72 176.7,80 177.3,95 176.8,110',
   '163.9,-443.5 181.4,-431.3 177.8,-425.4 173.8,-419.6 164.6,-425.2 155.2,-433.6',
   '-433,405.6 -401.4,402 -400.9,407.4 -432,410.2',
   ARTS_PARK,
