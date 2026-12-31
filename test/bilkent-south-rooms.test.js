@@ -43,6 +43,8 @@ test('FA plaster reaches the skirting and the glazed drawing rooms have metal su
     if (room.told.use !== 'drawingStudio') continue;
     const door = building.doors.find(({ a, b }) => a === room.id || b === room.id);
     assert.deepEqual(door.look.panes, [1, 1]);
+    assert.equal(door.look.of, 'iron');
+    assert.equal(door.look.case.trim, 0);
     assert.equal(room.wall.casing.colour, door.look.color);
     assert.equal(room.floor.surface, 'tile');
   }

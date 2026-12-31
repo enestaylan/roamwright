@@ -185,7 +185,11 @@ export default {
     ...GLAZED_STUDIOS,
     dressing: GLAZED_STUDIOS.dressing.map(rule => (rule.thing === 'roomSign' ? { ...rule, told: { plate: PLATE } } : rule)),
     things: { artSeed: 1, roomSign: { name: { color: 0xf5f5ef, high: 0.038, fit: 0.215 } } },
-    doors: { ...GLAZED_STUDIOS.doors, drawingStudio: { ...GLAZED_STUDIOS.doors.drawingStudio, color: METAL } },
+    // The room supplies the architrave on each side. Only the jamb and head belong to the glazed door.
+    doors: {
+      ...GLAZED_STUDIOS.doors,
+      drawingStudio: { ...GLAZED_STUDIOS.doors.drawingStudio, of: 'iron', color: METAL, case: { trim: 0 } },
+    },
     floor: LINO,
     wall: {
       surface: 'paint',
