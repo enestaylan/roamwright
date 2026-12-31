@@ -300,9 +300,10 @@ function roundTowerBytes() {
   return hash.digest('hex');
 }
 
-// Recorded anew when the parts round an opening were moved out of one another's plane, which flickered.
+// Recorded anew when the parts round an opening were moved out of one another's plane, which flickered, and when the edges of its stone and wood
+// came to be worn round.
 test("a round tower's near build makes the bytes it made before its openings were planned", () => {
-  assert.equal(roundTowerBytes(), 'dfe14a26d3392d409b99ee81eb7fcdc2ede047d0da7f55d158ce649c77c60a2b');
+  assert.equal(roundTowerBytes(), 'f29ffa6eb429a00179c065baaa8306d518de5e946f414a2d9738d9990c91b679');
 });
 
 // The windows a round tower's near build raises, read from its glass: by storey and facet, each with its light.
@@ -587,7 +588,7 @@ test("a window's curtains, inner shutter and glazing bars stand in the shell, as
   const cw = 0.9 * (0.16 + 0.22 * 0.5);
   assert.equal(curtained.glass[0][3].toFixed(4), (0.9 - 2 * cw).toFixed(4), 'the glass only between the curtains');
   const standIns = curtained.wood.filter(([, , out]) => out === 0.035);
-  assert.equal(standIns.length, 3, 'two curtains and the valance in the shell, in the glass plane');
+  assert.equal(standIns.length, 4, 'two curtains, the valance and the bottom rail in the shell, in the glass plane');
   assert.ok(
     curtained.wood.some(([u, , out, sx]) => u === 0 && out > 0.07 && sx === 0.045),
     'the mullion stands in the shell',
@@ -596,5 +597,5 @@ test("a window's curtains, inner shutter and glazing bars stand in the shell, as
     salt === DRESS_SALT.curtain ? 0.9 : salt === DRESS_SALT.inner ? 0.1 : salt === DRESS_SALT.innerSide ? 0.2 : 0.5,
   );
   assert.equal(shut.glass[0][3], 0.45, 'half the light open beside an inner shutter');
-  assert.equal(shut.wood.filter(([, , out]) => out === 0.035).length, 1);
+  assert.equal(shut.wood.filter(([, , out]) => out === 0.035).length, 2, 'the shutter and the bottom rail');
 });

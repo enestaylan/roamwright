@@ -13,7 +13,7 @@ import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { hasPaintedRing, isReservation } from './center/avenue.js';
 import { HOUSES } from './data/houses.js';
 import { MOWN } from './data/planting.js';
-import { byLibrary, ROUND_ROADS, roadSheet } from './outskirts.js';
+import { byLibrary, FAR_ROADS, ROUND_ROADS, roadSheet } from './outskirts.js';
 
 /** Metres a kerb stands over the road; all roads and car parks lie so much lower than the land. */
 export const KERB = 0.13;
@@ -85,6 +85,9 @@ const DASHES = { width: 0.13, dash: [2.4, 4.2], wear: 0.36 },
     staff: { right: { paint: WHITE_EDGE, walk: WALKS.dark }, left: { paint: WHITE_EDGE, walk: WALKS.slabs }, middle: DASHES },
     staffLane: { right: {}, left: {}, middle: null },
     homes: { right: { paint: WHITE_EDGE, walk: WALKS.slabs }, left: { paint: WHITE_EDGE, walk: WALKS.slabs }, middle: null },
+    // round the grass field: a kerb and no line at it, the walk on the side of the car parks (south-middle/106, 119)
+    ring: { right: {}, left: { walk: WALKS.slabs }, middle: DASHES },
+    halfRing: { right: {}, left: {}, middle: DASHES },
     inner: { right: { paint: YELLOW_BAND, walk: WALKS.dark }, left: { paint: WHITE_EDGE }, middle: YELLOW_DASHES }, // prettier-ignore
     outer: {
       right: { paint: WHITE_EDGE, walk: WALKS.dark },
@@ -123,7 +126,7 @@ const through = ROUND_ROADS.filter(road => !road.isLane),
   // beside the carriageways that come up from the south there is asphalt
   northbound = Object.fromEntries(['west', 'southWest'].map(name => [name, { ...gritty[name].right, walk: WALKS.dark }])),
   lookOf = (road, side) => {
-    const name = classOf(road);
+    const name = classOf(road) && (road.look ?? classOf(road)); // the look may be told in its own row
     if (!name) return null;
     const isUp = road.line[0][1] > road.line.at(-1)[1];
     return (isUp && side > 0 && northbound[name]) || gritty[name][side > 0 ? 'right' : 'left'];
@@ -204,16 +207,19 @@ export const kerbSides = heightAt =>
  * @returns {{ x: number, z: number, way: number[], over: number[], half: number, road: object } | null} The place on its middle, `over` the way across it to its right, `half` from there to the kerb, nearly.
  */
 export const roadAt = (x, z, reach = 6) => nearestOnWays(approaches, [x, z], reach);
+const ways = [...ROUND_ROADS, ...FAR_ROADS];
+/** The same on any way cars go, the lanes of the car parks and of the yards too, and the roads that lead away. @type {(x: number, z: number, reach?: number) => ReturnType<typeof roadAt>} */
+export const wayAt = (x, z, reach = 6) => nearestOnWays(ways, [x, z], reach);
 
 /** Humps, `x,z`: rows of dashes in white and yellow, and tables with yellow stripes. */
 export const HUMPS = {
-  dashes: '61,-385 -7,-300 -18,-300 118,250 107,250',
-  stripes: '113,-292 111,-560 150,-458 -140,20 -128,20 90,-667 97,-727',
+  dashes: '214.6,148.8 214.6,153 175.5,154.8 61,-385 -7,-300 -18,-300 118,250 107,250 143,-434 38,-468',
+  stripes: '113,-292 111,-560 90,-667 97,-727 116.5,-241 109.5,-475 157,-425 33,-399 97,-536 24.5,-454.5 120,-611',
 };
 const humps = () =>
   Object.entries(HUMPS).flatMap(([form, places]) =>
     readMapLine(places).flatMap(([x, z]) => {
-      const here = roadAt(x, z, 12);
+      const here = wayAt(x, z, 5);
       if (!here) return [];
       const [from, to] = [-1, 1].map(side => {
         const far = here.half - 0.35;
@@ -244,6 +250,28 @@ const RIDGE_MARKS = [
   },
 ];
 
+// The drive to the low houses by Engineering is laid with ribbed pavers; yellow slants keep its corner free, and a white line begins the first bay (north/54, 121).
+const DRIVE_PAINT = { ...PAINT, wear: 0.2 };
+const HOUSE_DRIVE = [
+  {
+    ...{ ...PAVERS, seed: 6, colour: 0xb9b2a3, rise: -KERB, group: 'road', edge: false },
+    points: readMapLine('96.6,-362.4 99.4,-362.05 118.9,-362.05 118.9,-357.2 101.6,-357.2 100,-359.4'),
+  },
+  ...hatchedCorner({
+    ...{ ...DRIVE_PAINT, every: 1.25, slant: Math.PI / 2, colour: YELLOW },
+    points: readMapLine('102,-361.95 98.6,-361.95 95,-362.55 96.8,-360.4 102,-360.4'),
+  }),
+  ...roadMarks([{ ...DRIVE_PAINT, line: readMapLine('102.1,-361.95 102.1,-360.4 104.6,-360.4'), width: 0.13 }]),
+];
+
+// Where nobody may stand before MA's steps: slanted yellow bars from the kerb (south-middle 49).
+const BEFORE_MA = roadMarks(
+  [190.4, 192.9, 195.4, 197.9, 200.4, 202.9].map(z => {
+    const kerb = 113.45 - (z - 190) * 0.085;
+    return { ...PAINT, line: [[kerb, z], [kerb + 1.9, z + 1.3]], width: 0.16, colour: YELLOW, wear: 0.35 }; // prettier-ignore
+  }),
+);
+
 /**
  * What is painted on the roads.
  *
@@ -259,7 +287,7 @@ export function paintedOnRoads(isAlone, crossings) {
     ),
     ...streets.flatMap(road => {
       // The broken yellow line stops where 1598 becomes a parking aisle below the ridge.
-      const { middle } = LOOKS[classOf(road)];
+      const { middle } = LOOKS[road.look ?? classOf(road)];
       if (!middle || road.width < 5.5) return [];
       const isOpen = isAlone(road, 0.6),
         parts = middle.dash ? [road.line] : openParts(road.line, isOpen);
@@ -272,6 +300,7 @@ export function paintedOnRoads(isAlone, crossings) {
       { ...PAINT, line: [[-188.95,192.3],[-187.25,187.4],[-186.45,185]], width: 0.14 },
       { ...PAINT, line: [[-183.2,213.1],[-180.3,213.4]], width: 0.18, colour: YELLOW },
     ]),
+    ...BEFORE_MA,
     ...kerbSides().marks.map(mark => ({ ...mark, seed: markSeed(PAINT.under) })),
     // a line to stop at before each crossing, on the side one comes from
     ...crossings.flatMap(({ x, z, way: [ux, uz], over: [ox, oz], half, road }) =>
@@ -281,6 +310,7 @@ export function paintedOnRoads(isAlone, crossings) {
       }),
     ),
     ...RIDGE_MARKS,
+    ...HOUSE_DRIVE,
     ...humps(),
   ]; // prettier-ignore
 }

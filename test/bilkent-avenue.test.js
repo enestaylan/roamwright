@@ -152,25 +152,24 @@ test('the surface, walk and island run on over the border onto the other grid', 
 test('the three narrow medians by the library carry lamps and leave the crossings open', () => {
   for (const [x, z] of [
     [-10, -315],
-    [-8, -236],
+    [-8, -231],
     [-9, -165],
   ])
     assert.equal(land.areaAt(x, z).seed, 7);
   const lamps = avenueLamps(land.heightAt).filter(({ x, z }) => x < 0 && z > LIBRARY_DRIVE.out.at(-1)[1]);
   assert.ok(lamps.length >= 9);
   for (const [i, { x, z }] of lamps.entries()) {
-    assert.ok([-236, -133].every(cross => Math.abs(z - cross) > 4));
+    assert.ok([-231, -111].every(cross => Math.abs(z - cross) > 4));
     assert.ok(roadSheet().kerbs.every(line => nearestOnLine(line, x, z).away > 0.32));
     if (i) assert.ok(Math.abs(Math.hypot(x - lamps[i - 1].x, z - lamps[i - 1].z) - 31) < 2);
   }
-  for (const [line, z] of [
-    [LIBRARY_DRIVE.out, -236],
-    [LIBRARY_DRIVE.back, -236],
-    [LIBRARY_DRIVE.out, -133],
-    [LIBRARY_DRIVE.back, -133],
-    [legs.out, -443],
+  for (const [line, x, z] of [
+    [LIBRARY_DRIVE.out, -3.6, -231],
+    [LIBRARY_DRIVE.back, -12.8, -231],
+    [legs.out, -14.2, -451],
+    [legs.back, -34.5, -515.8],
   ]) {
-    const at = nearestOnLine(line, -10, z);
+    const at = nearestOnLine(line, x, z);
     let count = 0,
       painted = false;
     for (let i = -30; i <= 30; i++) {
@@ -276,8 +275,8 @@ test('the two zebras below Engineering are step free across both kerbs of each l
       }
     }
   }
-  assert.equal(land.surfaceAt(-10, -132.5), 'asphalt');
-  assert.equal(land.surfaceAt(-10, -137), 'gravel');
+  assert.equal(land.surfaceAt(-13, -110.6), 'asphalt');
+  assert.equal(land.surfaceAt(-10, -132.5), 'gravel');
 });
 
 test('a change of paving below the gate leaves no gap across the bend', () => {
@@ -287,7 +286,7 @@ test('a change of paving below the gate leaves no gap across the bend', () => {
       if (x < 288 || x > 311) continue;
       for (const d of [-2, 2, 4.5]) {
         const area = land.areaAt(x + d * Math.cos(yaw), z - d * Math.sin(yaw));
-        assert.ok([0xada9a8, 0xf7f6ef, 0xa2a4a3, 0xc3c1bc].includes(area?.colour), [x, z, d, area?.colour].join());
+        assert.ok([0xada9a8, 0xf7f6ef, 0x8c8983, 0xc3c1bc].includes(area?.colour), [x, z, d, area?.colour].join());
       }
     }
   }
@@ -453,11 +452,11 @@ test('the warning stands on the outside verge facing the traffic still to reach 
   assert.ok(sign.ax * road.aside[0] + sign.az * road.aside[1] > 0.8);
 });
 
-test('eight crossing halves have bare gaps and a stop bar before the stripes, with rubber strips at the gate', () => {
+test('twelve crossing halves have bare gaps and a stop bar before the stripes, with rubber strips at the gate', () => {
   for (const leg of ['out', 'back', 'south', 'north']) {
     const gate = leg === 'out' || leg === 'back',
       places = avenueCrossings({ leg, line: legs[leg] });
-    assert.equal(places.length, gate ? 1 : 3);
+    assert.equal(places.length, gate ? 1 : 5);
     for (const {
       x,
       z,

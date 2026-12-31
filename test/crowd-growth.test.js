@@ -4,12 +4,12 @@ import * as THREE from 'three';
 import { geometryOf } from '../geometry/meshes/geometry-view.js';
 import { farCrowdFigure } from '../geometry/people/crowd-far.js';
 import { createCrowdLookBuilder } from '../geometry/people/crowd-look.js';
-import { CROWD_BONES } from '../geometry/people/crowd-weld.js';
+import { CROWD_BONES, CROWD_DYE } from '../geometry/people/crowd-weld.js';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { crowdPose } from '../motion/crowds/crowd-pose.js';
 import { createCrowdBatches } from '../rendering/people/crowd-batches.js';
 import { CROWD_POSE_ROWS } from '../rendering/people/crowd-rows.js';
-import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
+import { CROWD_POSE_WIDTH, CROWD_TINT_FLOATS } from '../geometry/people/crowd-own.js';
 import { castCrowdShadow, createCrowdBatch, growCrowdBatch, growCrowdCapacity } from '../rendering/people/crowd-skinning.js';
 import { registerCrowd } from '../rendering/people/crowd-register.js';
 import { createFigureAssembler } from '../rendering/people/figure-skeleton.js';
@@ -221,4 +221,74 @@ test('createTextureBandUploader allocates via initTexture once then uploads cont
     { kind: 'texSubImage2D', y: 1, w: 64, h: 49, len: 64 * 49 * 4 },
     { kind: 'texSubImage2D', y: 50, w: 64, h: 50, len: 64 * 50 * 4 },
   ]);
+});
+
+const street = { x: 0, z: 0, range: 50, kind: 'city', tones: [0x252b31, 0x385f91, 0xdac9ae, 0xd5c4a7] };
+const person = (ax, role = 'walk') => ({ ax, az: -0.1, bx: ax + 2, bz: -0.1, role, s: 1, sp: role === 'walk' ? 1 : 0 });
+
+test('nearby walkers and talkers keep their own clothes through a sliced plan, an append and a rebuild', () => {
+  const crowds = [],
+    batches = createCrowdBatches({
+      scene: new THREE.Scene(),
+      buildFigure: buildFig,
+      buildCrowdLook: createCrowdLookBuilder({ buildBody }),
+      crowdPose,
+      pickLook: () => 0,
+    }),
+    fars = () => [farCrowdFigure('distant'), farCrowdFigure('remote')];
+  // One-person crowds with the same seed start with exactly the same look and dye.
+  const add = (x, extra = {}, role) => registerCrowd(crowds, [person(x, role)], { ...street, ...extra }).list[0];
+  const first = add(-0.2),
+    second = add(14.7, {}, 'talk'),
+    far = add(-15.3),
+    upstairs = add(0, { space: 'upstairs' });
+  const before = first.c1.getHex();
+  const plan = atOnce(batches.crowdRows(crowds, 1));
+  assert.deepEqual(plan, atOnce(batches.crowdRows(crowds)));
+  assert.equal(second.c1.getHex(), before, 'an uncommitted plan changes nobody');
+  batches.buildCrowdBatches(fars(), crowds, plan);
+  assert.notEqual(second.c1.getHex(), before);
+  assert.equal(far.c1.getHex(), before);
+  assert.equal(upstairs.c1.getHex(), before);
+  first.ax = 60;
+  const newcomer = add(61),
+    appended = atOnce(batches.crowdRowsAppend(crowds.slice(4)));
+  batches.appendCrowdBatches(fars(), crowds, appended);
+  assert.notEqual(newcomer.c1.getHex(), before, 'the next arrival sees the walker at the new position');
+  assert.equal(first.c1.getHex(), before);
+  second.ax = 110;
+  const rebuilt = atOnce(batches.crowdRows(crowds));
+  const tint = (data, i) => data.slice((i + 1) * CROWD_POSE_WIDTH * 4 - CROWD_TINT_FLOATS, (i + 1) * CROWD_POSE_WIDTH * 4);
+  assert.deepEqual(tint(rebuilt.data, 1), tint(plan.data, 1));
+  assert.deepEqual(tint(rebuilt.data, 4), appended.tints);
+});
+
+test('nearby shades of the same jacket count as a match even under a bag', () => {
+  const shirt = { cut: 'jacket', colour: CROWD_DYE };
+  const batches = createCrowdBatches({
+    scene: new THREE.Scene(),
+    buildFigure: buildFig,
+    buildCrowdLook: createCrowdLookBuilder({ buildBody }),
+    crowdPose,
+    looks: [
+      ['plain', { wears: [shirt] }],
+      ['pack', { wears: [shirt, { cut: 'backpack' }] }],
+      ['uniform', { wears: [{ cut: 'jacket', colour: 0xdac9ae }] }],
+    ],
+    pickLook: (_, m) => m.look,
+  });
+  const crowds = [];
+  const add = (tones, look, out = 1) => registerCrowd(crowds, [{ ...person(0), out, look }], { ...street, tones });
+  add([0x385f91], 0, 0);
+  add([0xdac9ae], 0);
+  add([0x385f91, 0xdac9ae, 0xd5c4a7], 1);
+  add([0x385f91, 0xdac9ae, 0xd5c4a7], 2);
+  add([0xdac9ae], 1);
+  const initial = crowds[2].list[0].c1;
+  assert.ok(initial.r > initial.b);
+  const { data } = atOnce(batches.crowdRows(crowds));
+  const colour = i => new THREE.Color().fromArray(data, (i + 1) * CROWD_POSE_WIDTH * 4 - CROWD_TINT_FLOATS);
+  assert.ok(colour(2).b > colour(2).r);
+  assert.deepEqual(colour(4), colour(1), 'one dye admits no change');
+  assert.deepEqual(colour(3), new THREE.Color().fromArray(Float32Array.from(crowds[3].list[0].c1.toArray())));
 });

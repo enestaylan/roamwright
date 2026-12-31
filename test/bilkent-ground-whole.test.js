@@ -778,7 +778,8 @@ test('the walks to the dormitories and sports ground meet the road across their 
       }
     }
   assert.ok(count >= 31, `${count} approaches`);
-  const marked = crossings().filter(({ x, z }) => here([x, z]));
+  // where a walk of the map goes over: those between two pavements are looked at in bilkent-crossings
+  const marked = crossings().filter(({ x, z }) => here([x, z]) && paths.some(({ line }) => lineDistance(line, x, z) < 1));
   assert.ok(marked.length >= 3);
   for (const {
     x,
@@ -790,4 +791,28 @@ test('the walks to the dormitories and sports ground meet the road across their 
     check(x, z, dx, dz, 1.15, -n, n);
   }
   t.diagnostic(`${count} approaches plus ${marked.length} marked lines, greatest change over 2 cm ${(worst * 1000).toFixed(2)} mm`);
+});
+
+test('northern verges change from cut grass to straw and bare needles at the actual walk edges', () => {
+  for (const [x, z, rough] of [
+    [104.02, -352.06, true], // 1609, before the house drive
+    [152.33, -420.56, true], // market scrub
+    [143.47, -440.03, false], // opposite, under ash
+    [114.66, -547.1, false], // 1610 staff gardens
+    [34.17, -476.32, false], // fork under pine
+    [52.58, -475.38, false],
+  ]) {
+    const area = land.areaAt(x, z),
+      at = told([x, z]);
+    assert.equal(area.surface, 'grass', at);
+    assert.ok(area.covered && ground.cover.at(x, z, [])[0] > 0.85, at);
+    assert.equal(ground.cover.unmownAt(x, z) > 0.4, rough, at);
+  }
+  // At the back of the walk the paving must not cover the granite rim.
+  assert.equal(land.areaAt(104.36, -349.6).edge.surface, 'granite');
+  const lawn = land.areaAt(93.85, -345.69);
+  assert.equal(lawn.surface, 'grass');
+  assert.ok(!lawn.covered && ground.cover.unmownAt(93.85, -345.69) === 0);
+  assert.equal(land.surfaceAt(99.03, -358.91), 'asphalt');
+  assert.equal(land.surfaceAt(105.04, -536.74), 'unpaved');
 });

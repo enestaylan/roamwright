@@ -581,12 +581,13 @@ import { beforeGuide, inRows, onFlight, ringOf, rowAlong, seatsOf, strewn } from
 
 const stays = [
   ringOf({ x: 4, z: 8, count: 4, wide: 0.9, rest: 'cross' }), // four on the grass
-  ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk' }), // three who stand and talk
+  ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk', seed: 7 }), // three friends in a loose triangle
   ...rowAlong({ line: [[0, 0], [9, 0]], y: 0.48, perch: 0.48, rest: 'ground' }), // on a low wall, their feet on the ground
   ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
   beforeGuide({ x: 0, z: 20, yaw: 0, count: 7 }), // who listens to a guide
   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
   ...inRows({ x: 0, z: 40, yaw: 0, wide: 12, rows: 4, rest: 'heels' }), // side by side on a carpet, the front row the first to fill
+  ...inRows({ x: 3, z: 12, wide: [4, 5, 7] }), // a widening hall, one breadth per row
 ];
 const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
 ```
@@ -640,7 +641,7 @@ const [{ x, z, yaw }] = home.bodies;
 import { ringOf } from 'roamwright/motion/towns/place-spots.js';
 import { counterBlocks, spaceStays } from 'roamwright/motion/towns/standing-room.js';
 const ways = [{ line: [[0, 0], [10, 0]], width: 3 }];
-const stays = [ringOf({ x: 4, z: 0, rest: 'talk', count: 2, wide: 0.55 })];
+const stays = [ringOf({ x: 4, z: 0, rest: 'talk', count: 2, wide: 0.55, informal: 'after' })];
 const posts = [{ spots: [[4, 0.4, 0]] }];
 const [court] = spaceStays([{ ways, stays, blocks: counterBlocks(posts), heightAt: () => 0 }], { reserved: [{ x: 4, z: 1 }] });
 ```

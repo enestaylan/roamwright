@@ -61,16 +61,17 @@ test('on a one-way street every lane goes on, and what leaves the map comes in a
   const traffic = createStreetTraffic({ net, signals: createSignals(plan), count: 24, seed: 3 });
   let came = 0;
   const at = {},
-    was = traffic.vehicles.map(({ piece }) => piece);
+    was = [];
   for (let i = 0; i < 1800; i++) {
     traffic.update(0.1, i * 0.1);
     for (const vehicle of traffic.vehicles) {
-      if (was[vehicle.id].isAway && !vehicle.piece.isAway) came++;
-      was[vehicle.id] = vehicle.piece;
       // front and rear are never at two ends of the map
       const { x, z } = traffic.behind(vehicle, 0, at),
         rear = traffic.behind(vehicle, vehicle.kind.length, {});
       assert.ok(Math.hypot(rear.x - x, rear.z - z) < vehicle.kind.length + 0.1);
+      // out at one end and at once in at another
+      if (was[vehicle.id] && Math.hypot(was[vehicle.id][0] - x, was[vehicle.id][1] - z) > 50) came++;
+      was[vehicle.id] = [x, z];
     }
   }
   assert.ok(came > 10, `${came} came in`);

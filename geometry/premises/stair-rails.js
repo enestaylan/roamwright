@@ -1,6 +1,7 @@
 /**
  * The rails of a building's stairs: in one piece up the flights, round each turn and on to the next storey, round the edge of the floor over them, and a hand along the wall where a
- * wall is beside them. No side over a drop is left without one. Worker-safe.
+ * wall is beside them. On a stair with `rail: { parapet: { colour: 0xb7ac93, gap: 0.25 } }` only the floor opening gets a low wall, capped in the wood of the hand.
+ * The gap in metres is measured down from the hand to the cap. No side over a drop is left without one. Worker-safe.
  *
  * ```js
  * import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
@@ -10,7 +11,7 @@
  *   name: 'Two storeys',
  *   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
  *   storeys: [
- *     { height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] }, stairs: [{ area: [2, 2, 7, 4.8], up: '+x', turns: 1 }] },
+ *     { height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] }, stairs: [{ area: [2, 2, 7, 4.8], up: '+x', turns: 1, rail: { parapet: { colour: 0xb7ac93 } } }] },
  *     { height: 3.4, rooms: { name: 'gallery' } },
  *   ],
  * });
@@ -36,6 +37,7 @@ const IN = 0.06, // metres from an edge to the middle of its rail
 /**
  * @typedef {object} StairRail
  * @property {number} cell The cell of the building it is seen with. @property {boolean} byWall Whether it is a hand on brackets along a wall, with nothing under it.
+ * @property {{ colour: number, gap?: number }} [parapet] A low wall round the opening only, with short posts above. The gap defaults to 0.25 m.
  * @property {number} high Metres from what one stands on to its hand. @property {object} look Its `colour`, `hand`, `filled` and `glass`, as `style.rail` has them.
  * @property {number[][]} body `[x, y, z]`, the line of its hand over all it guards. @property {number[][]} line The same with how it ends.
  * @property {{ at: number[], foot: number, top: number }[]} posts @property {number[][][]} brackets Of a hand along a wall, `[at the wall, at the hand]`.
@@ -334,7 +336,10 @@ function edgeRails(building, stair, faces) {
       points = [...points.slice(0, -1), [-TURN, goes[2], y + ((y1 - y0) / steps) * 0.4], [0, goes[2], y + (y1 - y0) / steps]];
     }
     const long = points.slice(1).reduce((sum, to, i) => sum + Math.hypot(to[0] - points[i][0], to[1] - points[i][1]), 0);
-    return long < 0.16 ? [] : [railAlong(stair, above.cell, { points, floors: [], walls })];
+    if (long < 0.16) return [];
+    const edge = railAlong(stair, above.cell, { points, floors: [], walls });
+    if (stair.rail.parapet) edge.parapet = stair.rail.parapet;
+    return [edge];
   });
 }
 

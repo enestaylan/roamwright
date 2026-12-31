@@ -35,6 +35,22 @@ import { mulberry32 } from 'roamwright/math/numbers/random.js';
 buildRuinWall(into, mulberry32(4), { ax: 6, az: -4, bx: 10, bz: 4, tall: 2.4, ground: groundAt });
 ```
 
+## A car park barrier with a cabinet, reflectors and a rest, and room to pass under a raised arm
+
+`boomSolids` of `geometry/towns/parking-boom.js` ([Parts](part.md)). A fixed car park barrier with an arm that rests across the drive or stands lifted. For a gate that moves use the barrier in machines/gate-kinds.js.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
+import { boomSolids } from 'roamwright/geometry/towns/parking-boom.js';
+
+const faces = new CityFaces(),
+  row = standFitting(faces, { kind: 'boom', x: 0, z: 0, ax: 1, az: 0, pick: 0.5, long: 4, beacon: 0xd88528, stripe: 0.25 }, { heightAt: x => 0.03 * x }),
+  solids = boomSolids(row);
+```
+
+**Gives back:** Height bounds in world metres. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
+
 ## A chain-link fence or a mesh cage round a court, a playground, a yard or bins
 
 `buildMeshFence` of `geometry/towns/mesh-fence.js` ([Parts](part.md)). A fence of wire mesh between steel posts, as round a playing court, a playground, a works yard or a building site: posts with their caps, a rail at the top, one half-way up where it is high, and one at the foot; gates in frames of their own, shut or standing open. It follows its line round any corner and over any slope. The posts are faces of the town; the mesh between them is told as panels, which `createWireMesh` (rendering/towns/wire-mesh.js) draws as what one sees through. Worker-safe.
@@ -655,6 +671,7 @@ buildFitting(faces, { ...here, kind: 'wayBoard', x: 5, rows: [{ text: 'Library',
 buildFitting(faces, { ...here, kind: 'wordPanel', x: 9, lines: [{ text: 'STOP', high: 0.2, colour: 0xb02a2a, boxed: true }, { text: 'People on foot go first.' }] });
 buildFitting(faces, { ...here, kind: 'lotBoard', x: 12, name: 'B2', over: 'CAR PARK', words: ['IN AN EMERGENCY', '555 0100'] });
 buildFitting(faces, { ...here, kind: 'streetPlate', x: 15, text: '14. STREET', under: 'HILLSIDE' });
+buildFitting(faces, { ...here, kind: 'nameStone', x: 18, text: 'ARCHIVES', rim: 0xd6cab4 });
 ```
 
 **Gives back:** For a `roadSign`'s `drawing`.

@@ -13,9 +13,6 @@ const here = (x, z) => x >= SLOPE[0] && x <= SLOPE[2] && z >= SLOPE[1] && z <= S
     surface,
   })).filter(({ line }) => line.some(([x, z]) => here(x, z)));
 
-/** @param {{x:number,z:number}} crossing One zebra. @returns {boolean} The walks here and both halves of the crossing up to 51. */
-export const onSlope = ({ x, z }) => here(x, z) || Math.hypot(x - 17.7, z - 393.4) < 1;
-
 /** @param {object} flight Stair laid up to the road. @returns {object} Leave a level landing between the ramp and the first of the eleven steps up to 51. */
 export function aboveCrossing(flight) {
   const {

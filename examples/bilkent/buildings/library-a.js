@@ -7,22 +7,30 @@ import { roundPoint } from 'roamwright/geometry/premises/round-loggia.js';
 import { crossing, libraryA, DRUM_CENTRE, DRUM_FLOORS } from '../data/library.js';
 import { accessible, catalogue, entrance } from '../data/library-landing.js';
 import { reference, referenceEnd } from '../data/reference-hall.js';
+import { lattice, shaft } from '../data/library-fronts.js';
 import { forUse } from '../house-uses.js';
 import { libraryPlan, passage, reading } from '../library.js';
+import { PANELS } from '../square.js';
 
 const { name, y, cellars, colour, storeys } = libraryA,
   OAK = 0x3f2a1c,
+  // the bars of the glass under the bridge, honey brown in that shade beside the cream pillar (north/49, south-middle/111, 128)
+  HONEY = 0x74523a,
   STONE = 0xb2afa6,
-  TOWER = 0xa4a292,
+  TOWER = 0xbdbbad,
   WHITE = 0xcfcbb6,
   EAST = Math.PI / 2;
+// Dark setts in arcs between bands of pale stone, along the walls (north/49, south-middle/111, 128). The planks laid since stop at the steps below (north/15).
+const COURT = { ...PANELS, turn: -libraryPlan.turn };
 const ANGLE = Math.acos(13.5 / 32.6),
   DRUM = { at: DRUM_CENTRE, from: Math.PI + ANGLE, sweep: -2 * ANGLE };
 const curve = Array.from({ length: 49 }, (_, i) => roundPoint(DRUM, 32.6, i / 48));
 const drumWall = {
-  margin: 0.06,
-  windows: { band: true, every: 1.5, sill: 0.94, head: 2.48, sunk: 0.28, panes: [2, 1], frame: OAK, bar: 0.055 },
-  bands: { low: -0.7, high: 0.77, out: 0.37, surface: 'render', colour },
+  margin: 0.025,
+  windows: { band: true, every: 1.5, sill: 0.96, head: 2.65, sunk: 0.31, panes: [2, 1], frame: 0xecebe6, bar: 0.046 },
+  // Leave 20 mm between the fin and the chord end, clear of the exposed end of each ledge.
+  fins: { at: [0.04], width: 0.04, out: 0.23, surface: 'metal', colour: 0xd7d6d1 },
+  bands: { low: -0.78, high: 0.89, out: 0.55, fall: 0.16, under: 1, surface: 'render', colour },
 };
 // The glass bows out from the tower wall to meet the straight frame of the double door.
 const centre = [-7, crossing.from[1]];
@@ -52,8 +60,8 @@ const ENTRY = {
   high: 2.4,
   leaves: 2,
   name: 'main',
-  look: { color: OAK, of: 'wood', panes: [2, 4], handle: 'pull' },
-  glazed: { wide: 3, high: 3, across: 5, up: 5, frame: OAK, bar: 0.065 },
+  look: { color: HONEY, of: 'wood', panes: [2, 4], handle: 'pull' },
+  glazed: { wide: 3, high: 3, across: 5, up: 5, frame: HONEY, bar: 0.065 },
 };
 const STAIRS = [
   { area: [-18.5, -6.25, -15, -0.4], up: '-z', turns: 1, surface: 'granite', colour: 0x948a80 },
@@ -81,7 +89,8 @@ const wing = (end, i) => {
         sides: { landing: 'open' },
         things: [
           ...(northGround ? catalogue : []),
-          { thing: 'wallClock', y: 2.2, places: [[-11.7, end === 'north' ? -32.22 : 36.22, end === 'north' ? 0 : Math.PI]] },
+          // beside the window at the passage's end
+          { thing: 'wallClock', y: 2.2, places: [[-10.8, end === 'north' ? -32.22 : 36.22, end === 'north' ? 0 : Math.PI]] },
         ],
       },
       {
@@ -191,9 +200,9 @@ export default {
       arc.slice(1).map(([x, z], i) => ({
         near: [(x + arc[i][0]) / 2, (z + arc[i][1]) / 2],
         storeys: [cellars],
-        wall: { surface: 'wood', colour: OAK },
+        wall: { surface: 'wood', colour: HONEY },
         margin: 0.01,
-        windows: { band: true, every: 1, sill: 0.08, head: 3, sunk: 0.07, panes: [1, 5], frame: OAK, bar: 0.05 },
+        windows: { band: true, every: 1, sill: 0.08, head: 3, sunk: 0.07, panes: [1, 5], frame: HONEY, bar: 0.05 },
       })),
     ),
     ...curve.slice(1).flatMap(([x, z], i) => {
@@ -203,13 +212,34 @@ export default {
         { near, storeys: [1], windows: drumWall.windows },
       ];
     }),
-    ...outline.filter(([x, z]) => x >= -10 && (z < -28 || z > 32)).map(near => ({ near, wall: { colour: TOWER } })),
+    // Locate each blind stair wall at the middle of its chord. At the ends a vertex also belongs to a window wall.
+    ...outline.flatMap(([x, z], i) => {
+      const [u, v] = outline[(i + 1) % outline.length];
+      return Math.min(x, u) >= -10 && (Math.max(z, v) <= -28 || Math.min(z, v) >= 32)
+        ? [
+            {
+              near: [(x + u) / 2, (z + v) / 2],
+              wall: { colour: TOWER },
+              crown: { kind: 'parapet', high: 1.35, surface: 'render', colour: TOWER },
+            },
+          ]
+        : [];
+    }),
     ...[
       [-4, -14],
       [-4, 18],
+    ].map(near => ({ near, windows: { every: 2.6, width: 1.5, panes: [2, 2], frame: OAK } })),
+    ...[
       [-15, -32.6],
       [-15, 36.6],
-    ].map(near => ({ near, windows: { every: 2.6, width: 1.5, panes: [2, 2], frame: OAK } })),
+      [-20.5, -30.2],
+      [-20.5, 34.2],
+    ].map(near => ({
+      near,
+      wall: { surface: 'travertine' },
+      margin: 0.55,
+      windows: { ...lattice, every: 2.05, width: 1.72, panes: [4, 7] },
+    })),
     { near: crossing.from, wall: { surface: 'stone', colour: STONE } },
   ],
   lifts: [{ area: [-7, -6.6, -4.6, -4.25], door: '+z', wide: 1.1, look: { case: { of: 'wood', color: OAK } } }],
@@ -251,6 +281,18 @@ export const around = {
   colonnades: [
     {
       line: [
+        [-4.02, 11.56],
+        [-4.02, 10.56],
+      ],
+      column: { ...shaft, broad: 1, flutes: 28 },
+      beam: null,
+      foot: -0.5,
+      high: 12.2,
+      surface: 'render',
+      colour: 0xe2ddd3,
+    },
+    {
+      line: [
         [-1.18, -0.5],
         [-1.18, 4.7],
       ],
@@ -263,11 +305,31 @@ export const around = {
     },
   ],
   aprons: [
+    // the court between the two blocks, open to the walls on both sides of the bridge
+    {
+      outline: [
+        [-4, -34],
+        [4.6, -34],
+        [4.6, -6],
+        [-4, -6],
+      ],
+      follows: true,
+      ...COURT,
+    },
+    {
+      outline: [
+        [-4, 15.5],
+        [1.1, 15.5],
+        [1.1, 27.4],
+        [-4, 27.4],
+      ],
+      follows: true,
+      ...COURT,
+    },
     {
       outline: [...threshold, [-4, 15.5], [1.1, 15.5], [1.1, 10.8], [3.65, 10.8], [3.65, -6], [-4, -6]],
       y: 0,
-      surface: 'flags',
-      colour: 0xb9b8b4,
+      ...COURT,
     },
   ],
   things: [

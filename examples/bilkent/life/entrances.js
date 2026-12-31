@@ -62,30 +62,34 @@ const IN_COATS = {
   'UNAM (SU)': [[LAB_COATS[1], LAB_COATS[0]]],
 };
 
-// Both library blocks have plans. Count only their street doors, once, even where a bridge crosses one.
-const readingAndCafe = [],
-  dayDoors = [];
-for (const plan of plans) {
-  if (plan.name === 'Odeon') continue; // Its visitors gather in odeon/life.js.
-  const meals = ['Yemek alanı', 'Marmara Yemekhanesi'].includes(plan.name),
-    library = plan.name === libraryA.name || plan.name === libraryB.name,
-    doors = doorsOut(plan, { houses: plans });
-  for (const [i, door] of doors.entries()) {
-    const terrace = plan.name === law.name && door.y < law.y;
-    const entries = library || terrace ? readingAndCafe : dayDoors;
-    entries.push({
-      ...door,
-      // The front veranda has a passage between tables. The back garden has room for both doors' visitors.
-      groups: plan.name === 'Starbucks' && door.nz > 0 ? 4 : meals || (i === 0 && door.width > 2.5) ? 3 : 2,
-      hours: library ? LATE : meals || terrace ? MEALS : AT_DOORS,
-      wears: IN_COATS[plan.name]?.[i],
-    });
+/**
+ * @returns {object[]} The doors before which people gather, as `doorGroups` takes them. To find them all houses are read, which takes half a second: only the page asks.
+ */
+export function gatheringDoors() {
+  // Both library blocks have plans. Count only their street doors, once, even where a bridge crosses one.
+  const readingAndCafe = [],
+    dayDoors = [];
+  for (const plan of plans) {
+    if (plan.name === 'Odeon') continue; // Its visitors gather in odeon/life.js.
+    const meals = ['Yemek alanı', 'Marmara Yemekhanesi'].includes(plan.name),
+      library = plan.name === libraryA.name || plan.name === libraryB.name,
+      doors = doorsOut(plan, { houses: plans });
+    for (const [i, door] of doors.entries()) {
+      const terrace = plan.name === law.name && door.y < law.y;
+      const entries = library || terrace ? readingAndCafe : dayDoors;
+      entries.push({
+        ...door,
+        // The front veranda has a passage between tables. The back garden has room for both doors' visitors.
+        groups: plan.name === 'Starbucks' && door.nz > 0 ? 4 : meals || (i === 0 && door.width > 2.5) ? 3 : 2,
+        hours: library ? LATE : meals || terrace ? MEALS : AT_DOORS,
+        wears: IN_COATS[plan.name]?.[i],
+      });
+    }
   }
+  // Set out faculty groups before the café and library crowds so that they keep their places when a wing opens.
+  return [
+    ...dayDoors,
+    ...readingAndCafe,
+    ...doorsHere.map(({ x, z, yaw }) => ({ x, z, nx: Math.sin(yaw), nz: Math.cos(yaw), groups: 2, hours: AT_DOORS })),
+  ];
 }
-
-// Set out faculty groups before the café and library crowds so that they keep their places when a wing opens.
-export const gatheringDoors = [
-  ...dayDoors,
-  ...readingAndCafe,
-  ...doorsHere.map(({ x, z, yaw }) => ({ x, z, nx: Math.sin(yaw), nz: Math.cos(yaw), groups: 2, hours: AT_DOORS })),
-];

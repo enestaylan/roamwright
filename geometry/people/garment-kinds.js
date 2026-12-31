@@ -27,6 +27,7 @@ import { PATTERNS } from './wardrobe.js';
  * @property {'limbs' | 'gown' | 'cloak'} [goes] How it goes with the body.
  * @property {(on: object) => void} [lay] Adds what is laid over all that is worn so far; `overAll` when everything is on.
  * @property {boolean} [overAll]
+ * @property {string[]} [closes] The garments under it that it closes to the neck, unless they say how far they are open: a tie its shirt.
  * @property {(on: object) => void} [trims] Adds its collar, its laces, its pockets.
  * @property {boolean} [hands] It covers the hands,
  * @property {boolean} [legged] the legs,

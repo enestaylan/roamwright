@@ -162,7 +162,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {Promise<object>} Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`,
  *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `comers` (`createWorldComers`: what is held
- *   only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds
+ *   only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `farLand`, for a `build` that adds a `createFarCountry` to set: until it stands no `sight` in it is named, `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds
  *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`.
  * @throws {TypeError} In one line, for an option that is not there or holds what it cannot.
  */
@@ -615,6 +615,7 @@ export async function createWorld(options = {}) {
           ...{ renderer, camera, canvas, spaces, places, host, stage: stage.view },
           ...(land.bareAt && { groundAt: land.bareAt }),
           mayShow: () => !world.page.element.hidden && !world.map?.isOpen?.(),
+          farStands: () => world.farLand?.stands() ?? true,
           getNight: () => (sky ? 1 - sky.env.day : 0),
           keepClear: () => ['compass', 'locname', 'btns', 'minimap', 'quality', 'debug', 'keys'].map(world.page.edges.at),
           add: world.picture?.pipeline?.drawnAtFullSize ?? (sprite => scene.add(sprite)),

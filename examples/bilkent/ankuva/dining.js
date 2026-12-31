@@ -176,7 +176,8 @@ export const terraceRooms = [
       { thing: 'cakeCounter', wide: 2.6, places: [[6.02, 49.5]] },
       { thing: 'coffeeCounter', wide: 2.3, places: [[6.02, 51.83, Math.PI]] },
       { thing: 'drinksCabinet', places: [[1.25, 50.8, RIGHT]] },
-      { thing: 'menuBoard', y: 1.87, lit: true, places: [[-0.48, 50.8, RIGHT]] },
+      // two panels: the wall between the windows bears no third
+      { thing: 'menuBoard', panels: 2, each: 0.95, y: 1.87, lit: true, places: [[-0.48, 50.65, RIGHT]] },
       {
         thing: 'pottedPlant',
         places: [

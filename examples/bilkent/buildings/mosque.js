@@ -4,7 +4,9 @@
  *
  * @module
  */
+import { CARPET } from '../mosque/carpet.js';
 import { COURT, courtFloor, eave, facing, reliefs } from '../mosque/court.js';
+import { FITTINGS, LANTERN, LINING, MARBLE } from '../mosque/prayer-hall.js';
 import { gardens } from '../mosque/gardens.js';
 import { mirrorPlaces } from 'roamwright/math/plane/turned.js';
 import { garden, rise, SITE } from '../mosque/site.js';
@@ -13,7 +15,6 @@ import * as inside from '../mosque-inside.js';
 const STONE = { surface: 'mottledTravertine', colour: 0xcad3df, wear: 0.15 },
   // The blue on the shaded face of a pier comes from the sky.
   CONCRETE = { surface: 'concrete', colour: 0xd3d6d9, wear: 0.2 },
-  BRONZE = 0xd6c7a8,
   TIMBER = 0xa87442,
   BLACK = 0x34363a,
   REVEAL = { of: 'stone', color: STONE.colour, trim: 0, jamb: 0.035 },
@@ -71,7 +72,7 @@ const SLOTS = {
   frame: 0x3a3632,
 };
 // The hall openings reach just into the second storey, set deep in the half-metre wall.
-const HALL_SLOTS = { ...SLOTS, width: 1.4, head: 0.95, sunk: 0.43 };
+const HALL_SLOTS = { ...SLOTS, width: 1.4, head: 0.95, sunk: 0.43, backed: true };
 
 /** Hall, court and north block on one floor, women's gallery and walks over them. */
 export default {
@@ -100,14 +101,10 @@ export default {
           name: 'hall',
           floorRise: RISE,
           outline: NAVE,
-          things: inside.HALL,
+          things: FITTINGS,
+          wall: MARBLE,
           ceiling: 'open',
-          floor: {
-            surface: 'cloth',
-            colour: 0xa98c63,
-            wear: 0.1,
-            stripes: { surface: 'cloth', colour: 0xcfc2a6, wide: [1.08, 0.12], along: 'x' },
-          },
+          floor: CARPET,
         },
         {
           name: 'back',
@@ -116,12 +113,7 @@ export default {
           things: inside.BACK,
           columns: { at: [-4.2, 4.2, 9.2].map(x => [x, -10.5]), wide: 0.4, round: true },
           sides: { hall: 'open' },
-          floor: {
-            surface: 'cloth',
-            colour: 0xa98c63,
-            wear: 0.1,
-            stripes: { surface: 'cloth', colour: 0xcfc2a6, wide: [1.08, 0.12], along: 'x' },
-          },
+          floor: CARPET,
           ceiling: { surface: 'wood', colour: TIMBER, high: 3.5 },
           doors: [{ to: 'garden', at: [14.05, -17.15], steps: STEPS, wide: 1.5, high: 2.4, leaves: 2, name: 'side' }],
         },
@@ -265,7 +257,14 @@ export default {
       stairs: [
         { area: [-13.3, -27.5, -10.7, -19.7], up: '+z', turns: 1, wide: 1.25, rail: { filled: true } },
         { area: [10.7, -27.5, 13.3, -19.7], up: '+z', turns: 1, wide: 1.25, hand: -1, rail: { filled: true } },
-        { area: [6.4, -53, 13.6, -50.4], up: '+x', turns: 1, wide: 1.25, rail: { filled: true } },
+        // Start on the court side of each bay and come back along the north wall.
+        ...[-1, 1].map(hand => ({
+          area: [hand * 6.4, -53.875, hand * 13.6, -50.4],
+          up: hand < 0 ? '-x' : '+x',
+          turns: 1,
+          hand,
+          rail: { filled: true },
+        })),
       ],
     },
     {
@@ -280,49 +279,24 @@ export default {
           name: 'high hall',
           over: 'hall',
           outline: NAVE,
-          ceiling: { surface: 'wood', colour: TIMBER },
+          wall: MARBLE,
+          ceiling: LINING,
           lamps: null,
-          lantern: {
-            ...{ foot: 11.2, eye: 5.25, rise: 5.2, drum: 1.3, tiers: 2, star: 2 },
-            lining: { colour: 0xb07d48 },
-            beams: { colour: 0x7d5230, broad: 0.22 },
-            roof: { colour: BRONZE, bands: 22, wear: 0.1 },
-            steel: { colour: 0x4a4744 },
-            dome: {
-              high: 5.3,
-              ribs: 16,
-              rings: 7,
-              braced: true,
-              broad: 0.15,
-              colour: 0x514f50,
-              glass: 0x41576a,
-              glow: 0.08,
-              panes: [
-                [0x4c81b1, 0x0f2377, 0x132a80, 0x4c81b1],
-                [0x1f4892, 0x0d1f71, 0x183e8a, 0x1f4892],
-                [0x12216d, 0x26569d, 0x3378aa, 0x12216d],
-                [0x718bbc, 0x245397, 0x133286, 0x718bbc],
-                [0x132978, 0x315ca6, 0x245397, 0x132978],
-                [0x4383b5, 0x102877, 0x143888, 0x4383b5],
-                [0x192e58, 0x152341, 0x152341, 0x192e58],
-                [0x0a1635, 0x0a1635, 0x0a1635, 0x0a1635],
-              ],
-            },
-          },
+          lantern: LANTERN,
         },
         {
           name: 'gallery',
           outline: BACK,
           things: inside.GALLERY,
           sides: { 'high hall': 'open' },
-          floor: { surface: 'cloth', colour: 0xa98c63, wear: 0.1 },
+          floor: CARPET,
           ceiling: { surface: 'wood', colour: TIMBER },
         },
         {
           name: "women's room",
           outline: ENTRY,
           things: inside.WOMEN,
-          floor: { surface: 'cloth', colour: 0xa98c63, wear: 0.1 },
+          floor: CARPET,
           doors: [
             { to: 'gallery', wide: 2.4, leaves: 2 },
             { to: 'upper west stairs', at: [-6, -21.4], wide: 1.2 },
@@ -531,16 +505,19 @@ export const known = [
   'outline and the open court beside it (map)',
   'the slanting walk, planted strips and pale seat walls, banded stone between cypresses and the octagonal family tomb',
   'hall, back under the gallery, entrance between two stair towers, court between walks of slanting piers, north block with a passage through; minaret, washing wing, funeral court (plans as published)',
+  'flat stone frame, tiers of cells, low lattice screens, steps to the right, reading desk to the left and three rings above the rows',
   'travertine, grey concrete, bronze roof in bands, dome of blue glass in a lattice, brass cap with a crescent, black granite in the court',
 ];
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
   'heights to half a metre: walls 8 m, dome 19.5 m, minaret 39.5 m; its floor at -95.6 m',
+  'the depth of the stone bays behind the folded piers, backing of the slots, ceiling rosettes and glass pattern between the ribs',
+  'the depth and number of tiers in the niche, the carpet upstairs and the geometry in place of the inscriptions',
   'the pier sections and spacing, bench lengths and depth of the garden fascia',
   'rise of the planted strips, canopy height and supports, and the spacing of the two stones',
   'the tree species, planter depths and spacing of the pebble courses and drains',
   'the rise of the three entrance steps, rails, and the steps to the side garden and inside the stair towers',
   'the curve of the passage, the screen thickness and the lights away from the court',
-  'where the slots are, the rooms of the north block, the rooms beside the portal',
+  'where the slots are, the rooms of the north block, the width and turn of its paired stairs, the rooms beside the portal',
   'how the north rooms are furnished, and where each thing stands in every room but the hall',
 ];

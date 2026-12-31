@@ -231,9 +231,10 @@ test('scatterTrees and scatterTussocks reproduce recorded placements, geometries
   // the cedar changed in their leaf codes alone (the atlas has four more tiles). Placements and the random stream are as they were
   // Recorded again when trees came to be grown (geometry/plants/tree-grow.js); placements and the random stream are as they were
   // Recorded again when a leafy tree's vertices came to hold its lighter wood too (foliage.js); its own triangles are as they were
+  // Recorded again when boughs as thick as an arm got more sides
   assert.deepEqual(
     trees.meshes.map(m => digest(m.geometry)),
-    ['ffa550e3f00adfbb05dc3bf9', '925cdd0556ad850658e6916d', 'c39ffaaee0131b9ff418d6c3'],
+    ['f75f48fd30e48e94ce7600a7', 'b838e869f352eba8b6e1308c', 'cf20ec67267838ef4f9bbe62'],
   );
   assert.equal(rng().toFixed(8), '0.75025058');
 

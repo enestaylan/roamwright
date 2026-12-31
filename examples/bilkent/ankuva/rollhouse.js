@@ -13,7 +13,8 @@ const EAST = Math.PI / 2,
   GREY = 0x97958c,
   ceiling = { high: 3.2, surface: 'paint', colour: 0xf1e4d5 },
   loungeWall = 98 - 165 / 16,
-  stations = [75.41, 77.34, 80.09, 82.08];
+  // two on either side of the step in the wall at 80
+  stations = [75.41, 77.34, 80.65, 82.43];
 
 const consoles = {
   name: 'consoles',

@@ -148,6 +148,22 @@ const into = new GeometryBuilder(),
 for (const fits of leaves) hungLeaf(into, { at: fits.at, fits, panes: [1, 1], handle: 'pull', color: 0x232528 });
 ```
 
+## A glass lean-to, a winter garden, a conservatory or a glazed shop front built out from a wall
+
+`glazedLeanTo` of `geometry/props/glazed-lean-to.js` ([Parts](part.md)). A glazed lean-to against the foot of a wall: a low wall, a front of panes on it, a pane at either end cut to the slope, and a roof of sheet metal that falls to the front. A shop, a café or a winter garden puts one on.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { glazedLeanTo } from 'roamwright/geometry/props/glazed-lean-to.js';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+
+const into = new GeometryBuilder();
+glazedLeanTo(into, { wide: 6, deep: 1.6, high: 2.2, rise: 0.6, across: 5 }); // closed, for plants
+glazedLeanTo(into, { wide: 8, across: 6, doors: [{ column: 2, columns: 2, high: 2.1, leaves: 0 }] }); // with an open way through it
+
+buildThing(new GeometryBuilder(), 'glazedLeanTo', { wide: 9, across: [1, 1, 1.8, 1, 1, 1.8], signs: [0, 1, 3, 4], sign: { color: 0xd9692a } }); // a café, its round signs on the narrow panes
+```
+
 ## A grave or a barrow of my own shape
 
 `graveMound` of `geometry/props/grave-parts.js` ([Parts](part.md)). The mound over a grave: earth thrown up long and low along x, the head to +x, with joints for what is set up at the head and the foot.

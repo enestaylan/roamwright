@@ -148,6 +148,9 @@ export function installHeightHaze({
       #ifdef FOG_FADES
         gl_FragColor.rgb *= fogTrans;
       #else
+        #ifdef HAZE_SCATTER
+          fogHue *= mix(vec3(1.0), HAZE_SCATTER, uHaze[7].x);
+        #endif
         gl_FragColor.rgb = gl_FragColor.rgb * fogTrans + fogHue * (vec3(1.0) - fogTrans);
       #endif
     #else
