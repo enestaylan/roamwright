@@ -8,6 +8,7 @@
  */
 import { CLEANING, COOKWARE, DIVIDERS } from './cookware-kinds.js';
 import { DOORWAYS } from './doorway-kinds.js';
+import { DWELLING } from './dwelling-kinds.js';
 import { GAMES } from './game-kinds.js';
 import { KITCHEN } from './kitchen-kinds.js';
 import { LIFTS } from './lift-kinds.js';
@@ -27,6 +28,7 @@ import { WORKROOM } from './workroom-kinds.js';
 export const PREMISES = {
   ...SERVING,
   ...KITCHEN,
+  ...DWELLING,
   ...DOORWAYS,
   ...WORKROOM,
   ...MAKERS,

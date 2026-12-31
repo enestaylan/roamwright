@@ -18,7 +18,7 @@ import { createLightPoints } from './light-points.js';
 import { onCardOnly } from '../gpu/textures.js';
 
 /**
- * A lamp map's texels as a texture (one byte a texel in red, or four in all its channels; mipmapped), its bytes let go once on the card.
+ * A lamp map's texels as a texture (one byte a texel in red, or four in all its channels; mipmapped), its bytes given back once on the card: they are nobody else's.
  * @param {{ data: Uint8Array, width: number, height: number }} texels - The map (`lampTexels`, `glowTexels`).
  * @returns {import('three').DataTexture} The texture.
  */
@@ -35,7 +35,7 @@ export function lampMapTexture({ data, width, height }) {
   texture.magFilter = THREE.LinearFilter;
   texture.generateMipmaps = true;
   texture.needsUpdate = true;
-  return onCardOnly(texture);
+  return onCardOnly(texture, { isOwn: true });
 }
 
 /**

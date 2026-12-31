@@ -15,6 +15,9 @@
  * @module
  */
 
+/** How far from the horizon's colour to the zenith's the light of the whole sky lies, on open ground and in a window. */
+export const SKY_MEAN = 0.38;
+
 const RED = 0.2126,
   GREEN = 0.7152,
   BLUE = 0.0722,
@@ -66,6 +69,24 @@ export function layGroundGlow(glow, returned, gives, light, share) {
   glow.r += returned.x * more;
   glow.g += returned.y * more;
   glow.b += returned.z * more;
+  return glow;
+}
+
+/**
+ * Takes the ground's glow to what the same ground gives back where the sun does not reach it: its colour under the sky's light alone.
+ * Whatever turns its back on a high sun looks on its own shadow, so its light from below is dim and blue, not that of the sunlit plain.
+ *
+ * @param {import('three').Color} glow The radiance of the sunlit ground (`layGroundGlow`), changed in place and returned.
+ * @param {import('three').Vector4} returned What `setReturnedLight` set: the ground's colour is read from it.
+ * @param {number} gives The share of the light the ground gives back, 0 to 1.
+ * @param {{ r: number, g: number, b: number }} sky The mean radiance of the sky.
+ * @param {number} share How much of the ground in view lies in that shadow, 0 to 1.
+ * @returns {import('three').Color}
+ */
+export function layGroundShade(glow, returned, gives, sky, share) {
+  glow.r += (returned.x * gives * sky.r - glow.r) * share;
+  glow.g += (returned.y * gives * sky.g - glow.g) * share;
+  glow.b += (returned.z * gives * sky.b - glow.b) * share;
   return glow;
 }
 

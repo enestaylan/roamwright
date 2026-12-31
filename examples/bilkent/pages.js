@@ -251,11 +251,11 @@ const PLACES = [
     native: 'Merkez Spor Salonu',
     title: 'Bilkent main sports hall (Merkez Spor Salonu) in 3D',
     description:
-      'Yellow panels under a broad orange eave, one court under a gallery and a fitness room behind glass: Bilkent’s main sports hall in 3D.',
+      'Yellow panels under a broad orange eave, a court before a stand of red and yellow seats and a conditioning room behind glass: Bilkent’s main sports hall in 3D.',
     text: [
       'The sports hall of the main campus is easy to find: it is the one with yellow panels between tall, dark windows and a broad orange eave above them. It stands on the promenade between the science buildings and the food court.',
-      'A straight outside stair climbs to the upper door and the gallery; the lower doors, at street level, lead to the changing rooms and the floor. There is one court, marked for basketball, volleyball and badminton, and a fitness room behind a wall of glass.',
-      'In the 3D campus you may walk on to the court, or look down on it from the gallery as the spectators do.',
+      'A straight outside stair climbs to the upper door, the conditioning room and the top of the stand; the lower doors, at street level, lead to the changing rooms, the court and the tennis tables that stand under the rows of seats. There is one court, marked for basketball, volleyball and badminton.',
+      'In the 3D campus you may walk on to the court, or come in at the top of the stand and go down between the seats, as the spectators do.',
     ],
   },
   {
@@ -320,7 +320,7 @@ const PLACES = [
     text: [
       'The dormitories stand at the upper, southern end of the main campus, round a great open lawn. Each house goes by its number: 69 and 70 bend round a small court, 71 to 74 are the four tall yellow ones that climb the hill in a row, and 75 to 78 lie long and pale among trees.',
       'The newest, 81 and 82, are of pale stone with narrow windows and a dark glazed front between them; cream sails shade the tables at their foot. Beside them lie the students’ own sports hall, a pool, and below on the slope a running track with its field.',
-      'In the 3D campus follow the green railings up over the lawn, or come by the road past the bus stop, and stop at one of the cafés where the students of the houses sit.',
+      'In the 3D campus follow the green railings up over the lawn, or come by the road past the bus stop, and stop at one of the cafés where the students of the houses sit. The doors of 76 and 78 stand open: past the desk in the hall lie the study halls, the shared kitchens and the students’ own rooms.',
     ],
   },
   {

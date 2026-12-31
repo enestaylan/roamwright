@@ -40,6 +40,7 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
   pmrem.compileCubemapShader();
 
   const groundBounce = { value: new THREE.Color(0.18, 0.15, 0.12) };
+  const groundShade = { value: groundBounce.value.clone() }; // the ground a face sees that is turned from the sun
   const indoorTint = { value: new THREE.Vector4(0, 0, 0, 0) }; // rgb = indoor warm fill, w = indoor blend [0..1]
   const returned = { value: new THREE.Vector4(0, 0, 0, 0) }; // what sunlit ground throws back into the shade (returned-light.js)
   const uSky = skyMaterial.uniforms;
@@ -65,6 +66,7 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
       uCloudDir: uSky.uCloudDir,
       uCloudLight: uSky.uCloudLight,
       uGroundBounce: groundBounce,
+      uGroundShade: groundShade,
       uIndoorTint: indoorTint,
       uReturned: returned,
       ...dome.uniforms,
@@ -80,7 +82,7 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
         #endif
       }`,
     fragmentShader: `/* glsl */
-      uniform vec3 uSunDir, uZenith, uHorizon, uSunCol, uGlow, uGlowDir, uCloudDir, uCloudLight, uGroundBounce;
+      uniform vec3 uSunDir, uZenith, uHorizon, uSunCol, uGlow, uGlowDir, uCloudDir, uCloudLight, uGroundBounce, uGroundShade;
       uniform float uDay, uLow, uDusk, uDust, uWet, uThin;
       uniform vec4 uIndoorTint, uReturned;
       ${ATMOSPHERE_GLSL}
@@ -120,7 +122,9 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
           col = withReturnedLight(col * (1.0 - ca) + clLit * aloft, uReturned);
         } else {
           // Lower hemisphere: diffuse ground/water bounce meeting the horizon smoothly at d.y = 0.
-          col = mix(hor * 0.65, uGroundBounce, smoothstep(0.0, -0.55, d.y));
+          // Away from the sun it is the shadow of what stands there; to its sides and before it the ground is sunlit.
+          float fromSun = -dot(normalize(d.xz + 1e-5), normalize(uSunDir.xz + 1e-5));
+          col = mix(hor * 0.65, mix(uGroundBounce, uGroundShade, smoothstep(0.0, 0.7, fromSun)), smoothstep(0.0, -0.55, d.y));
         }
         // Indoor/firelit spaces blend smoothly toward warm room bounce without unbinding scene.environment.
         if (uIndoorTint.w > 0.001) {
@@ -215,6 +219,7 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
   /**
    * Conditionally re-bakes the sky PMREM in-place when sky state drifts (~every few game-minutes in free roam,
    * or smoothly throttled at ~10 Hz during rapid `hour` glides so scenes never pop mid-shot).
+   * `bounceColor` is the radiance of the sunlit ground, `shadeColor` that of the ground in the shadow of what stands on it (the same unless given).
    */
   function update({
     elapsedSeconds,
@@ -225,6 +230,7 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
     wet,
     dust,
     bounceColor,
+    shadeColor = bounceColor,
     returnedLight = null,
     indoorColor = null,
     indoorBlend = 0,
@@ -233,6 +239,7 @@ export function createSkyPMREM({ renderer, skyMaterial, dome, cubeSize = 32 }) {
     probe.uniforms.uZenith.value = zenith;
     probe.uniforms.uHorizon.value = horizon;
     groundBounce.value.copy(bounceColor);
+    groundShade.value.copy(shadeColor);
     if (returnedLight) returned.value.copy(returnedLight);
     if (indoorColor && indoorBlend > 0) {
       indoorTint.value.set(indoorColor.r, indoorColor.g, indoorColor.b, indoorBlend);

@@ -149,6 +149,28 @@ export function isDescendantOf(object, ancestor) {
 }
 
 /**
+ * Watches shapes that wait to be sent to the card, for one whose owner lets it go meanwhile. Had the picture drawn it before, its arrays are gone and its buffers too, and three.js
+ * throws when it is to send it again.
+ *
+ * @param {import('three').Object3D | import('three').Object3D[]} roots Subtree root or roots.
+ * @param {import('three').BufferGeometry[]} [extraGeometries=[]] Standalone geometries besides.
+ * @returns {{ isGone: (geometry: import('three').BufferGeometry) => boolean, end: () => void }} `end` stops watching.
+ */
+export function watchWaiting(roots, extraGeometries = []) {
+  const waiting = new Set(extraGeometries),
+    gone = new WeakSet(),
+    note = ({ target }) => gone.add(target);
+  for (const root of normalizeArray(roots)) root?.traverse(({ geometry }) => geometry && waiting.add(geometry));
+  for (const geometry of waiting) geometry?.addEventListener('dispose', note);
+  return {
+    isGone: geometry => gone.has(geometry),
+    end() {
+      for (const geometry of waiting) geometry?.removeEventListener('dispose', note);
+    },
+  };
+}
+
+/**
  * The geometries of a subtree (and extra standalone ones) not yet uploaded, each once, with the drawable that shows it,
  * whether that drawable is already in `scene` and whether the scene shows it now.
  *

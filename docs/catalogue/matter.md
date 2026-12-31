@@ -270,6 +270,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `beddedOutcrop` of `geometry/land/bedded-outcrop.js`: [its smallest example](geometry-land-a-f.md#a-low-outcrop-of-bedded-rock).
 
+## A low wall or a rail that follows a slope between two posts
+
+`leaningSlab` of `geometry/builder/city-lean.js`: [its smallest example](geometry-builder.md#a-low-wall-or-a-rail-that-follows-a-slope-between-two-posts).
+
 ## A map baked over a stretch of ground, for its shader to read
 
 `bakeGroundMask` of `rendering/land/ground-maps.js`: [its smallest example](rendering-land.md#a-map-baked-over-a-stretch-of-ground-for-its-shader-to-read).
@@ -536,7 +540,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A wall of brick, granite, slate, setts, pantiles or any other stuff of a town
 
-`CityFaces` of `geometry/builder/city-surface.js`: [its smallest example](geometry-builder.md#a-wall-of-brick-granite-slate-setts-pantiles-or-any-other-stuff-of-a-town).
+`tileSeed` of `geometry/builder/city-surface.js`: [its smallest example](geometry-builder.md#a-wall-of-brick-granite-slate-setts-pantiles-or-any-other-stuff-of-a-town).
 
 ## A wall, a road or a row of boats that follows a shore
 

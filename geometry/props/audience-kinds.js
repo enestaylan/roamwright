@@ -8,6 +8,8 @@
 import { carriedBag } from './carried-bags.js';
 import { rowDesk, tipSeats } from './hall-seat-parts.js';
 import { raisedRows } from './raised-rows.js';
+import { shellSeats } from './shell-seats.js';
+import { standShell } from './stand-shell.js';
 import { writingBoard } from './writing-board.js';
 import { onWall } from './spread.js';
 
@@ -77,6 +79,23 @@ export const AUDIENCE = {
     bars: false,
     usual: { wide: 10, rows: 5, deep: 0.75, rise: 0.4, base: 0.4, aisles: [] },
     recipe: { floor: { part: raisedRows, open: true, thick: 0.05, floor: 0xa9835a } },
+  },
+  // one walks up its aisles and under its high end: `shellPlan` tells how much room is there
+  grandstand: {
+    title: 'Raked stand of concrete',
+    bars: false,
+    usual: { wide: 12, rows: 8, deep: 0.85, rise: 0.4, base: 0.6, aisles: [[0, 1.2]] },
+    recipe: {
+      floor: { part: raisedRows, open: 'shell', floor: 0x9d9b95, edge: 0x7d7b76 },
+      shell: { part: standShell },
+      seats: { part: shellSeats, on: 'floor.rows', wide: null },
+    },
+  },
+  shellSeats: {
+    takesRoom: ({ wide = 2 }) => ({ wide, deep: 0.55, high: 0.8 }),
+    title: 'Row of plastic seats',
+    usual: { wide: 2 },
+    recipe: { seats: { part: shellSeats } },
   },
   whiteboard: { takesRoom: onWall(2.4, 0.19, 1.2), title: 'Whiteboard', bars: false, recipe: { board: { part: writingBoard } } },
   slidingBoards: {

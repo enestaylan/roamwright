@@ -75,7 +75,9 @@ const drive = buildMeshFence(faces, {
     { line: [[54, 0], [60, 0]] },
   ],
 });
-scene.add(cityMesh(faces, kit.outside), createWireMesh([...panels, ...drive.panels], { uniforms }));
+// On a low wall of stone up a slope.
+const garden = buildMeshFence(faces, { line: [[70, 0], [90, 0]], high: 1.5, wall: { high: 0.9, thick: 0.35, stuff: ['stone', 0x9a9184, 0.6] }, heightAt: x => 0.05 * (x - 70) });
+scene.add(cityMesh(faces, kit.outside), createWireMesh([...panels, ...drive.panels, ...garden.panels], { uniforms }));
 ```
 
 **Gives back:** The wire and its barriers for `addHouses`. Barriers follow the slope panel by panel and join on level ground. An open gate lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
@@ -408,7 +410,7 @@ layPrint(faces, {
 }, { wide: 0.85, high: 2 });
 ```
 
-**Shown by:** [bilkent/odeon/dressing.js](../../examples/bilkent/odeon/dressing.js).
+**Shown by:** [bilkent/odeon/dressing.js](../../examples/bilkent/odeon/dressing.js), [bilkent/odeon/wings.js](../../examples/bilkent/odeon/wings.js).
 
 ## A quarter of a town of today on its real map, on a slope
 

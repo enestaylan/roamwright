@@ -15,6 +15,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { flowerBed } from '../../geometry/plants/flower-bed.js';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
+import { letGo } from '../../math/numbers/array-room.js';
 
 /**
  * @param {object[]} beds At least one, each as `flowerBed` takes it.
@@ -31,9 +33,10 @@ export function createFlowerBeds(beds) {
       return shape.setIndex(new THREE.BufferAttribute(index, 1));
     }),
     mesh = new THREE.Mesh(
-      mergeGeometries(shapes),
+      cardOnly(mergeGeometries(shapes), { isOwn: true }),
       new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.8 }),
     );
+  for (const { index, attributes } of shapes) letGo(...[index, ...Object.values(attributes)].map(({ array }) => array));
   mesh.receiveShadow = true;
   return {
     ...{ mesh, count },

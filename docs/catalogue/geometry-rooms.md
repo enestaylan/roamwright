@@ -122,7 +122,7 @@ const { heightAt, seats } = tieredHall(room, { wide: 12, rows: 11, rise: 0.3 });
 tieredHall(room, { kind: 'auditorium', wide: 14, rows: 12, radius: 14, stage: { high: 0.9, deep: 6 }, boards: null }); // a theatre
 ```
 
-**Gives back:** In the room's own metres: the floor's height, the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
+**Gives back:** In the room's own metres: the floor's height, how high over the ground it is open underneath (0 where it is solid), the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
 
 ## A palace's or a fort's gate barred from inside, whole or battered
 
@@ -590,6 +590,18 @@ cardOnly(geometry); // for a shape that nobody reads or changes again
 ```
 
 **Gives back:** the same geometry.
+
+## The rooms of a student residence, a hostel, a barracks of today or a boarding school: bedrooms, a shared kitchen, a laundry, showers
+
+`bedroom` of `geometry/rooms/dwelling-uses.js` ([Groups and places](place.md)). The rooms of a house where many live: a bedroom for one, two or three with a desk for each, the kitchen of a floor, where one eats what was cooked there, the laundry, the showers, a hall to study in and a corner with a television.
+
+```js
+import { bedroom } from 'roamwright/geometry/rooms/dwelling-uses.js';
+
+const room = { name: '214', use: bedroom({ sleepers: 2, isMirrored: true, covers: [0x7b8ea3, 0xb5655a] }), serves: 'bedroomForTwo' };
+```
+
+**Gives back:** A use, as `ROOM_USES` has them.
 
 ## The small rooms down both sides of a hallway, one behind each door
 

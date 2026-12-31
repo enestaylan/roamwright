@@ -240,7 +240,7 @@ So a function that builds a shape gives _arrays_, and `geometryOf` of `geometry/
 5. **Something new may be built**, for as many milliseconds as are left over: `runtime/loading/lazy-sets.js`.
 6. **The picture is drawn**: shadows (what stands still may keep its own, and a closed sky casts none: `rendering/shadows/still-sun-shadow.js`), what still water or a wet street mirrors (`rendering/mirrors/planar-reflection.js`: a mirror may show vehicles and trees in a plainer form than the eye sees), then the world, then glass, water and particles, then the finishing (`rendering/picture/post.js`). Where a thing is many leaves deep, its depth may be drawn before its colour (`rendering/materials/depth-first.js`), and for a large picture the ambient occlusion may read a small depth of its own (`rendering/picture/post-small-depth.js`).
 
-Nothing in steps 1 to 4 makes a new object, or the browser would stop now and then to clear them away. No shader is first built in the middle of a frame: `rendering/loading/shader-warmup.js` has them ready before a place is shown.
+Nothing in steps 1 to 4 makes a new object, or the browser would stop now and then to clear them away. And no mark of ours is written on an object of three.js that is read for each corner (an attribute, its buffer, a vector or a box): once such a loop meets objects of more than four different sets of fields it runs about eight times slower, wherever in the page it stands. What is to be known of them stands beside them in a `WeakSet` or `WeakMap`, as `holdAlone` and `keepOnPage` of `geometry/meshes/geometry-view.js` do. No shader is first built in the middle of a frame: `rendering/loading/shader-warmup.js` has them ready before a place is shown.
 
 ## How detail falls with distance
 
