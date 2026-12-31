@@ -16,5 +16,5 @@ export const yurt78 = residenceHouse(shell, {
   seed: 78,
   bedrooms: { wood: 0xd4c9b6 },
   looks: { ...LOOKS, sharedKitchen: { ...KITCHEN, wall: { ...KITCHEN.wall, dado: { ...KITCHEN.wall.dado, colour: SALMON } } } },
-  more: { style: residenceStyle({ floor: 0xcfc6b6, curtain: 0xa8556a, door: 0xe4d9c0, frame: 0x775a37, skirting: 0x5a4034 }) },
+  more: { style: residenceStyle({ floor: 0xcfc6b6, curtain: 0xb46878, door: 0xe4d9c0, frame: 0x775a37, skirting: 0x5a4034 }) },
 });
