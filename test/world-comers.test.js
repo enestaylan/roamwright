@@ -119,3 +119,46 @@ test('what people rest at near by is made before all that only fills the view, h
   assert.equal(asked[0], 'chairs');
   assert.ok(!asked.includes('far chairs'));
 });
+
+test('nobody is shown a place before what stands there is drawn too', async () => {
+  let draw;
+  const comers = createWorldComers(),
+    porch = {
+      ...{ x: 40, y: 0, z: 0, radius: 5, awaited: 60, reach: () => 100, make: () => ({}) },
+      stand: (_, _isShown, _place, isAwaited) => {
+        assert.ok(isAwaited);
+        return { ready: new Promise(done => (draw = done)), show() {}, letGo() {} };
+      },
+    };
+  comers.add([porch]);
+  let isReady = false;
+  const waits = comers.readyBefore({ x: 0, z: 0, look: { x: 40, z: 0 } }).then(() => (isReady = true));
+  await turns(comers, 900, 10);
+  assert.ok(draw && !isReady);
+  draw();
+  await waits;
+  assert.equal(comers.readyBefore({ x: 0, z: 0, look: { x: 40, z: 0 } }), null);
+});
+
+test('who is set down somewhere does not wait long for what stands far off there, but does for what is close', async t => {
+  const answers = [],
+    comers = createWorldComers(),
+    row = x => ({
+      ...{ x, y: 0, z: 0, radius: 2, reach: () => 260 },
+      make: () => new Promise(done => answers.push([x, done])),
+      stand: () => ({ show() {}, letGo() {} }),
+    });
+  comers.add([row(30), row(200)]);
+  let [isReady, now] = [false, performance.now()];
+  t.mock.method(performance, 'now', () => now);
+  const waits = comers.readyBefore({ x: 0, z: 0, look: { x: 40, z: 0 } }).then(() => (isReady = true)),
+    go = async () => {
+      for (let i = 0; i < 5; i++, now += 400) await turns(comers, 900, 3);
+    };
+  await go();
+  assert.ok(!isReady, 'the close one still lacks');
+  answers.find(([x]) => x === 30)[1]({});
+  await go();
+  await waits;
+  assert.ok(isReady);
+});
