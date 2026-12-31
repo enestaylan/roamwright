@@ -49,17 +49,21 @@ function middleOfLongest(outline) {
 }
 
 // A stretch of its wall from one corner on to another, side by side, each as a row of a plan's `fronts`.
-function stretchOf({ from, to, look }, outline, looks, cellars) {
+function stretchOf({ from, to, look }, outline, { looks, cellars, count }) {
   const [first, last] = [from, to].map(([x, z]) => outline.findIndex(([ox, oz]) => Math.hypot(ox - x, oz - z) < AT_CORNER)),
     rows = [];
   if (first < 0 || last < 0) throw new RangeError(`no corner of the house at ${first < 0 ? from : to}`);
-  const { windows, only, isBelow, ...words } = looks[look],
+  const { windows, only, isBelow, upper, ...words } = looks[look],
     storeys = isBelow ? Array.from({ length: cellars }, (_, k) => k + 1) : only?.map(storey => cellars + 1 + storey);
   for (let i = first; i !== last; i = (i + 1) % outline.length) {
     const [a, b] = [outline[i], outline[(i + 1) % outline.length]],
       near = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     rows.push({ near, ...words, windows: only ? null : windows });
     if (storeys) rows.push({ near, storeys, windows });
+    if (upper) {
+      const { from: lowest, ...own } = upper;
+      rows.push({ near, storeys: Array.from({ length: count - lowest }, (_, k) => cellars + 1 + lowest + k), ...own });
+    }
   }
   return rows;
 }
@@ -78,7 +82,8 @@ function stretchOf({ from, to, look }, outline, looks, cellars) {
  * @param {{ wide?: number, high?: number, leaves?: number, look?: object }} [house.door] What they are like, 1.8 m wide with two leaves unless told; `look` as `buildShutDoor` has it.
  * @param {object} o
  * @param {Record<string, object>} o.looks The kinds of fronts there are, each as `front` of a plan has it, with `ground`, the front of the ground floor alone, if that is another. An `entrance` gives a shut glazed door its `wide` and `high` in metres, `panes`, `bar` and `frame` as for a window. For a stretch
- *   also: `only`, the storeys that have its windows, 0 the ground floor, and `isBelow`, whether they go on down into the cellars.
+ *   also: `only`, the storeys that have its windows, 0 the ground floor, `isBelow`, whether they go on down into the cellars, and `upper`, what its storeys have instead `from` that one up: a wall
+ *   faced with stone as far as the third storey and plastered over it is `{ wall: stone, upper: { from: 3, wall: plaster } }`.
  * @param {(x: number, z: number) => number} o.groundAt The land. @param {number} [o.foot=5] Metres its walls go down under its lowest floor.
  * @returns {object} A plan for `readBuilding`.
  */
@@ -107,7 +112,7 @@ export function houseBody(
     ...(isInSlope && { landAt: (x, z) => groundAt(x + x0, z + z0) - level }),
     front: { ...front, windows, wall: { surface: 'render', wear: 0.12, ...wall, colour: paler(colour) } },
     fronts: fronts.flatMap(({ from, to, ...stretch }) =>
-      stretchOf({ ...stretch, from: here(from), to: here(to) }, outline, looks, cellars),
+      stretchOf({ ...stretch, from: here(from), to: here(to) }, outline, { looks, cellars, count: storeys.length - cellars }),
     ),
     storeys: levels.map((level, i) => ({
       ...level,

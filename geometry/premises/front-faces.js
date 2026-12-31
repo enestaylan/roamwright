@@ -28,6 +28,7 @@ const PARAPET = { high: 0.9, thick: 0.25, cap: 0.08 }, // metres
   IN_SHADE = 0.62; // the share of the sky that the sides of a hole see
 
 const SLIT = 0.006,
+  HAND_RAIL = 0.04, // metres that of a railing before a window is high
   OVER_DOOR = 0.08, // metres a pier begins over a door
   PROUD = 0.02, // metres an eave goes on past a wall that has none
   NEAR = 0.02, // metres at which two are at one place
@@ -92,16 +93,19 @@ function buildWindow(faces, hole, wall, seed, closed) {
     for (let i = 1; i < panes[1]; i++) rail(v0 + ((v1 - v0) * i) / panes[1] - half, v0 + ((v1 - v0) * i) / panes[1] + half);
   }
   if (guard) {
-    const { bars, thick = 0.022, out = 0.07, upright = false, colour = frame } = guard,
-      [from, to] = upright ? [u0 + bar, u1 - bar] : [v0 + bar, v1 - bar],
+    const { bars, thick = 0.022, out = 0.07, upright = false, colour = frame, high } = guard,
+      top = high ? Math.min(v1, v0 + high) : v1,
+      [from, to] = upright ? [u0 + bar, u1 - bar] : [v0 + bar, top - bar],
       deep = [out - sunk - thick / 2, out - sunk + thick / 2];
     paintedWith(faces, { surface: 'paint', colour, wear: 0.2 }, seed);
     for (let i = 1; i <= bars; i++) {
       const at = from + ((to - from) * i) / (bars + 1),
         across = [at - thick / 2, at + thick / 2];
-      if (upright) faces.slab(across, [v0, v1], deep, SIDE.front + SIDE.back + SIDE.left + SIDE.right);
+      if (upright) faces.slab(across, [v0, top], deep, SIDE.front + SIDE.back + SIDE.left + SIDE.right);
       else faces.slab([u0, u1], across, deep, SIDE.front + SIDE.back + SIDE.top + SIDE.bottom);
     }
+    // what ends before the head of the window has a hand rail
+    if (high) faces.slab([u0, u1], [top - HAND_RAIL, top], [deep[0] - 0.01, deep[1] + 0.01], SIDE.all);
   }
   if (ledge) {
     const { out = 0.08, high = 0.06, colour = 0xb7b1a5 } = ledge;
