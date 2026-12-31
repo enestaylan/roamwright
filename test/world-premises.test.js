@@ -322,3 +322,18 @@ test('its panes are clear for whoever is near and painted again when they have g
   assert.deepEqual(windows, [false, true, false, true]);
   premises.dispose();
 });
+
+test("a room's windows let in the day the sky tells of, and the mean of its colours where a world's own sky tells of none", () => {
+  const world = worldBy(12, 1),
+    told = [],
+    premises = standWorldPremises(world, { plans: [HUT] }),
+    { kit } = premises,
+    { update } = kit;
+  kit.update = (dt, light) => (told.push(light.window.toArray()), update(dt, light));
+  premises.update(1 / 60);
+  world.sky.env.window = new THREE.Color(0.9, 0.8, 0.7);
+  premises.update(1 / 60);
+  const [own, given] = told;
+  [0.348, 0.448, 0.624].forEach((share, i) => assert.ok(Math.abs(own[i] - share) < 1e-6, `${own}`));
+  assert.deepEqual(given, [0.9, 0.8, 0.7]);
+});
