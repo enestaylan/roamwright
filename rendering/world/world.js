@@ -48,7 +48,7 @@ import { createNewcomers } from '../loading/newcomers.js';
 import { createSentAhead } from '../loading/sent-ahead.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { sightRanges } from './world-places.js';
-import { freeBefore, offRoads, openGround } from './open-ground.js';
+import { freeBefore, offRoads, openGround, openingView } from './open-ground.js';
 import { createWorldAddresses } from './world-addresses.js';
 import { createWorldComers, keepWith } from '../../motion/visitor/world-comers.js';
 import { worldContract } from './world-contract.js';
@@ -65,7 +65,7 @@ import { createWorldWarmup } from './world-warmup.js';
 import { createWorldTitle } from './world-title.js';
 import { createWorldPage, layPageGround, newCanvas } from './world-page.js';
 import { PAGE_PARTS, WORLD_PARTS, WORLD_WORDS } from './world-parts.js';
-import { sendAheadForPeople, standWorldPeople } from './world-people.js';
+import { layWorldPeople, sendAheadForPeople } from './world-people.js';
 import { createWorldLevels } from './world-levels.js';
 import { createWorldPicture } from './world-picture.js';
 import { createWorldProgress } from './world-progress.js';
@@ -187,7 +187,7 @@ export async function createWorld(options = {}) {
     ),
     // the author's rule and the world's own hold together
     trees: part('trees', ({ openAt, clearAt, ...more }) => standWorldTrees({ ...more, clearAt: (x, z) => openAt(x, z) && clearAt(x, z) })),
-    people: part('people', standWorldPeople),
+    people: part('people', layWorldPeople),
     sky: part('sky', createWorldSky),
     picture: part('picture', createWorldPicture),
     quality: part('quality', createWorldQuality) ?? (more => createWorldQuality({ ...more, level: 'medium' })),
@@ -307,7 +307,8 @@ export async function createWorld(options = {}) {
   }
   host.ROAMWRIGHT = worldContract(world, { page, isShown: () => hasEntered && drawn >= FIRST_FRAMES && !isArriving, draw: drawPicture });
   undo.push(() => delete host.ROAMWRIGHT);
-  world.free = freeBefore(given.views, { start, named: viewInAddress(host) ?? world.addresses?.view() });
+  const begins = { start, named: viewInAddress(host) ?? world.addresses?.view() };
+  world.free = freeBefore(given.views, begins);
   const standing = make();
   world.title =
     makes.title?.({
@@ -419,7 +420,11 @@ export async function createWorld(options = {}) {
       await begin('people');
       world.free = world.addresses?.free() ?? world.free; // the houses and the trees stand, and those who come go round it
       const town = { groundAt: land.groundAt, roads, homes: world.homes, kinds, indoors: () => world.premises };
-      world.people = makes.people({ ...shared, ...town, renderer, spaces, flyer: () => flyerIn(world), free: world.free });
+      const own = { flyer: () => flyerIn(world), free: world.free, breathe: world.breathe, isOpening: () => !hasCome };
+      const { eye, look, level } = openingView(given.views, begins); // whoever is in view first is made first
+      camera.position.set(eye[0], (level ?? land.groundAt(eye[0], eye[2])) + eye[1], eye[2]);
+      camera.lookAt(look[0], (level ?? land.groundAt(look[0], look[2])) + look[1], look[2]);
+      world.people = await makes.people({ ...shared, ...town, renderer, spaces, ...own });
       if (world.people?.crowds?.near) world.nearby.add(world.people.crowds.near);
     }
     await begin('page');

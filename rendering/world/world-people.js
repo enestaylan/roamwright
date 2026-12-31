@@ -12,11 +12,13 @@
  * @need people about a place, without planning each
  * @module
  */
+import * as THREE from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { sstep } from '../../math/numbers/scalar.js';
 import { createDogsOnLeads } from '../../motion/towns/dogs-on-leads.js';
 import { planPeople } from '../../motion/towns/people-rows.js';
 import { planRoadWalkers } from '../../motion/towns/road-walkers.js';
+import { inBreaths } from '../../runtime/frames/in-steps.js';
 import { createBodyOrders } from '../../runtime/workers/figure-orders.js';
 import { walkerAsked } from '../people/crowd-batches.js';
 import { crowdRoomLight } from '../people/crowd-room-light.js';
@@ -36,6 +38,7 @@ const TURNED = 0.5; // hours in a second, past which the day does not pass but i
 const LONGEST = 0.25; // seconds a step of theirs is at most: after a stall nobody is thrown forward
 const AHEAD = 20; // metres before people are drawn at which they are moved
 const BEASTS_SEEN = 90; // metres past the outermost cat or dog
+const SEEN_FIRST = { before: 90, about: 25 }; // metres before the camera, and all about it, within which whoever stands is made first
 const SEEN_WITHIN = 300, // metres past the outermost of them
   RAINS = 0.12; // how hard it rains, 0 to 1, for nobody to stay sitting in the open
 
@@ -57,6 +60,24 @@ export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds }
   if (!workers?.pooled() || crowds.orderCrowdLook) return;
   if (createCrowds) createCrowds.sendAhead?.(workers, kinds);
   else createBodyOrders(workers).orderAhead(...walkerAsked(crowds.looks, kinds));
+}
+
+const rainsIn = weather => () => weather.rain > RAINS;
+
+/**
+ * `standWorldPeople` for a page that is still opening: whoever goes by hours of their own is set out a step at a time, so that what the workers bring meanwhile is heard.
+ *
+ * @param {object} options As `standWorldPeople` takes them.
+ * @param {(given: object) => Generator<unknown, object[]>} [options.moversInSteps] What `movers` gives, a step at a time (`createPlaceLife` has both); without it `movers` is asked at once.
+ * @param {() => Promise<unknown>} options.breathe Waited for between two steps (`createBreather`).
+ * @returns {Promise<ReturnType<typeof standWorldPeople>>}
+ */
+export async function layWorldPeople({ moversInSteps, breathe, ...options }) {
+  if (!moversInSteps) return standWorldPeople(options);
+  const { groundAt, spaces, seed = 0, clearAt, free = null } = options,
+    weather = { rain: 0 },
+    movers = await inBreaths(moversInSteps({ groundAt, spaces, seed, clearAt, free, isRaining: rainsIn(weather) }), breathe);
+  return standWorldPeople({ ...options, weather, movers: () => movers });
 }
 
 /**
@@ -84,6 +105,9 @@ export function sendAheadForPeople(workers, { crowds = {}, createCrowds, kinds }
  * @param {?ReturnType<typeof import('../../motion/towns/kept-free.js').keepFree>} [options.free=null] A place kept free for a while, as a world's opening view gives it: who is planned along a road over it comes when that is over, and `movers` is given it.
  * @param {(given: { groundAt: (x: number, z: number) => number, spaces: object, seed: number, clearAt?: Function, free?: object, isRaining: () => boolean }) => { figures: object[], owners?: number[], dog?: string, middle: { x: number, z: number }, reach: number, without?: string[], seen?: number, update: (dt: number, hour: number) => void }[]} [options.movers]
  *   Gives people who go by their own hours, moved by whoever made them and drawn to `seen` metres past where they are: `createPlacePeople` (motion/towns/place-people.js). The `owners` among them, by number, have each a dog on a lead, of the kind `dog` (`'dog'`). Looks named in `without` nobody among them has by chance.
+ * @param {{ rain: number }} [options.weather] How hard it rains, 0 to 1, where others ask it as well; `update` tells it.
+ * @param {(given: object) => Generator<unknown, object[]>} [options.moversInSteps] What `movers` gives, a step at a time, for a page that is still opening (`layWorldPeople`, which `createWorld` calls); `createPlaceLife` gives both.
+ * @param {() => boolean} [options.isOpening] Whether the page is not shown yet: until it is, only the bodies of those in its first view are made.
  * @param {(own: { people: object[], crowds: object }) => void} [options.bring] Brings in who else is drawn with them, beasts for one (`bringHerds`), before the crowds
  *   are raised: who comes later is not drawn.
  * @param {(given: { groundAt: (x: number, z: number) => number, seed: number }) => { kind: string, places: object[], size?: number, coat?: number }[]} [options.beasts] Gives the
@@ -120,8 +144,9 @@ export function standWorldPeople({
   free = null,
   createCrowds = createCrowdSystem,
   bring,
+  weather = { rain: 0 },
+  isOpening = () => false,
 }) {
-  let falls = 0; // how hard it rains, 0 to 1
   const doors = homes.map(({ x, z, d, rot }) => ({
       x: x + (Math.sin(rot) * d) / 2,
       z: z + (Math.cos(rot) * d) / 2,
@@ -129,8 +154,7 @@ export function standWorldPeople({
     })),
     walkers = planRoadWalkers({ count, roads, random: mulberry32(seed * 13 + 5), doors, clearAt }),
     own = planPeople({ rows: list, random: mulberry32(seed * 17 + 3), clothes, looks: more.looks ?? createCrowds.looks, kind, kinds }),
-    isRaining = () => falls > RAINS,
-    moved = movers?.({ groundAt, spaces, seed, clearAt, free, isRaining }) ?? [],
+    moved = movers?.({ groundAt, spaces, seed, clearAt, free, isRaining: rainsIn(weather) }) ?? [],
     roomLight = moved.some(({ inRooms }) => inRooms) ? crowdRoomLight() : null, // nobody else's shaders know of it
     crowds = createCrowds({
       scene: parent,
@@ -210,7 +234,7 @@ export function standWorldPeople({
   const updater = crowds.createUpdater({
     getTime: () => passed,
     getWind: () => blown,
-    getRain: () => falls,
+    getRain: () => weather.rain,
     getFrame: () => frame,
     getLightDir: () => light,
     getCrowdQuality: () => share,
@@ -226,14 +250,30 @@ export function standWorldPeople({
     },
   });
   const everybody = () => [...own.people.flatMap(person => person.list), ...walkers, ...moved.flatMap(({ figures }) => figures)];
-  /** How far off the nearest is who wears each look, metres squared. */
-  function nearestBy({ position: eye }) {
-    const away = new Map();
-    for (const { look, x, z, ax = x, az = z } of everybody())
-      away.set(look, Math.min(away.get(look) ?? Infinity, (ax - eye.x) ** 2 + (az - eye.z) ** 2));
-    return look => away.get(look) ?? Infinity;
+  /** How far off the nearest is who wears each look, metres squared, and which looks somebody has on who stands before the camera. */
+  function nearestBy(lens) {
+    lens.updateMatrixWorld();
+    const { position: eye } = lens,
+      away = new Map(),
+      seen = new Set(),
+      body = new THREE.Sphere(new THREE.Vector3(), 2),
+      view = new THREE.Frustum().setFromProjectionMatrix(
+        new THREE.Matrix4().multiplyMatrices(lens.projectionMatrix, new THREE.Matrix4().copy(lens.matrixWorld).invert()),
+      );
+    for (const { look, x, z, ax = x, az = z, y, inRoom } of everybody()) {
+      const far = (ax - eye.x) ** 2 + (az - eye.z) ** 2;
+      away.set(look, Math.min(away.get(look) ?? Infinity, far));
+      body.center.set(ax, (y ?? groundAt(ax, az)) + 1, az);
+      if (inRoom) continue;
+      if (far < SEEN_FIRST.about ** 2 || (far < SEEN_FIRST.before ** 2 && view.intersectsSphere(body))) seen.add(look);
+    }
+    return { awayOf: ({ i }) => away.get(i) ?? Infinity, isSeen: ({ i }) => seen.has(i) };
   }
-  /** The body all are drawn as from afar comes first, and the world opens with it; then each one's own, the nearest first. */
+  let later = []; // the looks nobody in the first view wears: asked for once those have come and the page is open, which waits for much else
+  function askFor(variants, awayOf) {
+    for (const variant of variants.toSorted((a, b) => awayOf(a) - awayOf(b))) crowds.batches.wantLook(variant, awayOf(variant));
+  }
+  /** The body all are drawn as from afar comes first, and the world opens with it; then each one's own, those in view first and the nearest of them. */
   async function raise() {
     const { batches } = crowds;
     batches.orderWalker();
@@ -241,8 +281,9 @@ export function standWorldPeople({
     crowds.build();
     const worn = batches.batches.variants.filter(variant => variant?.size);
     if (workers?.pooled()) {
-      const awayOf = nearestBy(camera);
-      for (const variant of worn.sort((a, b) => awayOf(a.i) - awayOf(b.i))) batches.wantLook(variant, awayOf(variant.i));
+      const { awayOf, isSeen } = nearestBy(camera);
+      askFor(worn.filter(isSeen), awayOf);
+      later = worn.filter(variant => !isSeen(variant));
       batches.raiseWantedLook(); // sends for them: they are raised one a frame, as they come
     } else {
       worn.forEach(variant => batches.wantLook(variant));
@@ -282,7 +323,7 @@ export function standWorldPeople({
       frame++;
       light = lightDir;
       blown = wind;
-      falls = rain;
+      weather.rain = rain;
       away = awayAt(hour);
       const gone = Math.abs(hour - (hourWas ?? hour));
       isTurned = Math.min(gone, 24 - gone) > TURNED * seconds;
@@ -297,7 +338,9 @@ export function standWorldPeople({
           led.get(mover)?.update(Math.min(seconds, LONGEST), passed);
         }
       updater.updateCrowds();
-      if (everyoneCame && !crowds.batches.looksWanted?.()) everyoneCame = everyoneCame();
+      if (crowds.batches.looksWanted?.() || (later.length && isOpening())) return;
+      if (later.length) askFor(later.splice(0), nearestBy(camera).awayOf);
+      else if (everyoneCame) everyoneCame = everyoneCame();
     },
   };
 }

@@ -138,10 +138,13 @@ const NIGHT = {
 
 async function build(world) {
   Object.assign(standing, await raised);
-  const { worldGroup: group, spaces, land } = world,
+  const { worldGroup: group, spaces, land, breathe } = world, // the workers are heard between two parts of it
     premises = standWorldPremises(world, { plans, awake, kit: { stock: createGoodsStock({ labels: { ...LABELS, ...CENTER_LABELS } }) } }),
     { kit } = premises,
-    faces = new CityFaces(),
+    shape = world.workers.run('statue shape', { name: 'founder' }),
+    trees = plantCampus(world, standing, kit.outside, () => orderTrees(world.workers));
+  await breathe();
+  const faces = new CityFaces(),
     { lamps, junctions, solids } = buildThings(faces, land.groundAt, land.bareAt),
     lampsOfLights = createSignalLamps({ items: junctions, signals: lights }),
     yards = new CityFaces(),
@@ -152,22 +155,25 @@ async function build(world) {
     fences = [PARK_WIRE, WORKS_WIRE, GATE_WIRE, DRIVE_WIRE, gardenWire, ...RAIL_WIRES].map(form =>
       buildMeshFence(yards, { heightAt: land.groundAt, ...form }),
     ),
-    quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
-    trees = plantCampus(world, standing, kit.outside, () => orderTrees(world.workers));
+    quarter = showQuarter(world, { faces, uniforms: kit.uniforms });
+  await breathe();
   // hedges and low shrubs
   const garden = createWorldGarden({ parent: group, frame: new Matrix4(), wind: world.sky?.wind, seed: world.seed });
   addHouses(spaces, plantOut(garden.plant, coffeeGrounds.greens, { ground: land.groundAt }), { room: 0.2 });
   garden.stand();
   const closed = closedPlans(Object.keys(BUILDINGS)),
     shut = standClosedHouses({ plans: closed, begun, kit, parent: group, spaces, reach: 100 });
+  await breathe();
   const flying = createFrontFlags(gateFlags(land.groundAt), { uniforms: kit.uniforms, wind: [4.4, 2] }); // the wind of the Odeon's
   group.add(flying.mesh);
   lampsOfLights.update(0);
   group.add(lampsOfLights.mesh, createWireMesh([...quarter.panels, ...fences.flatMap(fence => fence.panels)], { uniforms: kit.uniforms }));
   // Each ground has its own bounds so the distant courts can be culled independently.
   for (const batch of [faces, yards, sports]) group.add(cityMesh(batch, kit.outside));
+  await breathe();
   for (const square of buildNearAndFar(furnished, { heightAt: land.groundAt }))
     group.add(Object.assign(nearFarMesh(square, kit.outside), { name: 'furniture' }));
+  await breathe();
   group.add(createFlowerBeds(flowersAt(land.groundAt)).mesh);
   const byLamps = material => putUnderLamps(material, kit.uniforms);
   for (const strewn of [strewnThere(), greenStrewn()])
@@ -187,6 +193,7 @@ async function build(world) {
       isOpen: (x, z) => !isSwept(land.surfaceAt(x, z)), // before the doors feet and brooms leave none
     }).group,
   );
+  await breathe();
   // the pool's leaves lie on its water
   const pool = ground.basins[0],
     inPool = readMapLine(WATERS.square);
@@ -201,7 +208,7 @@ async function build(world) {
     ...founder,
     floods: [...FLOODS, ...FILLING],
     night: kit.uniforms.uNight,
-    shape: world.workers.run('statue shape', { name: 'founder' }),
+    shape,
   });
   group.add(statue.group);
   addHouses(
@@ -230,6 +237,7 @@ async function build(world) {
       strength: 2.6,
     });
   });
+  await breathe();
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
   const buses = life.show(world, kit.glass),
@@ -309,12 +317,14 @@ window.world = await createWorld({
     begun = beginClosedHouses(given.workers);
     let laying = null;
     // before the ground's own tiles, for all that comes next waits for it: a worker does it while the others and the page lay the ground
-    const told = given.workers.runOrHere(
-      'campus standing',
-      () => null,
-      async () => standingPlaces(await laying, ground.roads),
-      1,
-      readyForLand(given.workers),
+    const told = given.workers.hurry(() =>
+      given.workers.runOrHere(
+        'campus standing',
+        () => null,
+        async () => standingPlaces(await laying, ground.roads),
+        1,
+        readyForLand(given.workers),
+      ),
     );
     // the page works the ground out itself while the workers do, for it takes them all more than a second
     const tiles = await beginLand(given.workers, { hasLater: true });
