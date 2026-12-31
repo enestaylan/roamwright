@@ -105,9 +105,9 @@ export const multimedia = {
     { thing: 'openShelves', wide: 2.4, high: 1.9, wood: OAK, places: [[24, -2.26, Math.PI], [26.6, -2.26, Math.PI], [31.26, 0.4, EAST], [31.26, 3, EAST]] }, // prettier-ignore
     { thing: 'framedPicture', wide: 0.62, high: 0.88, y: 1.35, places: [[19.5, 5.4, -EAST], [29.4, 6.7, 0], [23.6, 6.7, 0]] }, // prettier-ignore
     // the covers of the radiators under the windows, and films between them
-    ...[[10.4, -4.1], [11.6, 13.2]].map(([wide, z]) => ({ thing: 'slatPanel', wide, high: 0.84, wood: 0x5d3c28, board: 0x2c211a, places: [[40.72, z, -EAST]] })), // prettier-ignore
-    { thing: 'openShelves', wide: 2.4, high: 1.9, wood: OAK, places: [[40.6, 2.6, -EAST], [40.6, 5.2, -EAST]] }, // prettier-ignore
-    { thing: 'framedPicture', wide: 0.62, high: 0.88, y: 2.1, places: [[40.73, 3.9, -EAST]] },
+    ...[[10.4, -4.1], [11.6, 13.2]].map(([wide, z]) => ({ thing: 'slatPanel', wide, high: 0.84, wood: 0x5d3c28, board: 0x2c211a, places: [[40.44, z, -EAST]] })), // prettier-ignore
+    { thing: 'openShelves', wide: 2.4, high: 1.9, wood: OAK, places: [[40.32, 2.6, -EAST], [40.32, 5.2, -EAST]] }, // prettier-ignore
+    { thing: 'framedPicture', wide: 0.62, high: 0.88, y: 2.1, places: [[40.425, 5.87, -EAST]] },
     { thing: 'sortingBins', places: [[29.6, -2.3, Math.PI]] },
     bins(columnsBy([16, 28, 34.6], 8.46)),
   ],

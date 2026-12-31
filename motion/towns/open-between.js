@@ -13,7 +13,9 @@
  */
 import { lerp } from '../../math/numbers/scalar.js';
 
-const FELT = 0.05; // metres between two places looked at
+const FELT = 0.05, // metres between two places looked at
+  STEP = 0.25, // and between two of a net laid over the ground, to find what can be walked to
+  AROUND = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]]; // prettier-ignore
 
 /**
  * Whoever stands in something may come out of it.
@@ -32,4 +34,39 @@ export function isOpenBetween(from, to, isFree) {
     isOut ||= isClear;
   }
   return true;
+}
+
+/**
+ * What can be walked to from a place, round what stands there: past the end of a rail, but not behind a net whose end is farther off than `far`. Whoever stands in something may come out of it.
+ *
+ * @param {{ x: number, z: number }} from Metres.
+ * @param {number} far How many metres one walks at most.
+ * @param {(x: number, z: number) => boolean} isFree As for {@link isOpenBetween}.
+ * @returns {(to: { x: number, z: number }) => boolean} Whether a place is among it. The ground is looked over at the first that does not lie open straight ahead.
+ */
+export function walkedTo(from, far, isFree) {
+  let walked = null;
+  const placeOf = (i, k) => ({ x: from.x + i * STEP, z: from.z + k * STEP });
+  function lookOver() {
+    const first = { i: 0, k: 0, long: 0 },
+      next = [first];
+    walked = new Map([['0,0', first]]);
+    for (const here of next)
+      for (const [di, dk] of AROUND) {
+        const [i, k] = [here.i + di, here.k + dk],
+          key = `${i},${k}`,
+          long = here.long + Math.hypot(di, dk) * STEP,
+          known = walked.get(key);
+        if (long > far || known?.long <= long + 1e-9 || !isOpenBetween(placeOf(here.i, here.k), placeOf(i, k), isFree)) continue;
+        const found = { i, k, long };
+        walked.set(key, found);
+        next.push(found);
+      }
+  }
+  return to => {
+    if (isOpenBetween(from, to, isFree)) return true;
+    if (!walked) lookOver();
+    const [i, k] = [Math.round((to.x - from.x) / STEP), Math.round((to.z - from.z) / STEP)];
+    return [[0, 0], ...AROUND].some(([di, dk]) => walked.has(`${i + di},${k + dk}`) && isOpenBetween(placeOf(i + di, k + dk), to, isFree));
+  };
 }
