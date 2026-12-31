@@ -360,7 +360,7 @@ export default {
 
 // The pale sheeting of the middle roof on both sides of the court, between the brown gravel of its edges, and the long glazed ridge north of it (road/90).
 const sheet = (z0, z1, x = COURT.x) => [[-x, z0], [-x, z1], [x, z1], [x, z0]], // prettier-ignore
-  SHEETING = { under: 7.96, thick: 0.12, surface: 'felt', colour: 0xb6b9ab, wear: 0.35 },
+  SHEETING = { under: 7.96, thick: 0.12, surface: 'felt', colour: 0xa3a699, wear: 0.35 },
   ROOFING = [
     { ...SHEETING, outline: sheet(-66.4, COURT.north - 0.6) },
     { ...SHEETING, outline: sheet(COURT.south + 0.6, -14.2) },
