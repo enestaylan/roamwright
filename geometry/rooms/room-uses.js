@@ -18,6 +18,7 @@ import { roomOf } from '../props/spread.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
 import { furnish } from './furnish.js';
 import { ATELIER_USES } from './atelier-uses.js';
+import { DWELLING_USES } from './dwelling-uses.js';
 import { GATHERING_USES } from './gathering-uses.js';
 import { MALL_USES } from './mall-uses.js';
 import { PREMISES_USES } from './premises-uses.js';
@@ -74,13 +75,14 @@ const SETTING = [
 ];
 
 /**
- * The engine's uses, those of today from workplace-uses.js, premises-uses.js, gathering-uses.js, atelier-uses.js, mall-uses.js and research-uses.js. What does
+ * The engine's uses, those of today from workplace-uses.js, premises-uses.js, gathering-uses.js, atelier-uses.js, mall-uses.js, research-uses.js and dwelling-uses.js. What does
  * not fit is left out, so what matters most comes first.
  * @type {Object<string, Placed[]>}
  */
 export const ROOM_USES = {
   ...WORKPLACES,
   ...RESEARCH,
+  ...DWELLING_USES,
   ...GATHERING_USES,
   ...ATELIER_USES,
   ...PREMISES_USES,
