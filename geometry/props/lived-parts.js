@@ -33,6 +33,7 @@ const BOXES = [0xe6e4de, 0xb9bcbd, 0x8f8a80, 0xc9b28c, 0x55606b, 0xd8c9c0],
   SHOES = [0xe9e7e1, 0x24262a, 0x6b4a34, 0x3d4b60, 0x8b8f92],
   PLUSH = [0xb08a5e, 0xd9cbb4, 0x6f8fae, 0x9a9da0, 0xc58f98],
   PAPER = 0xf0ece0,
+  ANKLE = 0.28, // of a shoe's length, from its middle back to where the leg stands in it
   EDGE = 0.012; // metres a thing keeps from the edges of its shelf
 
 /** A box with a lid that goes over it, for what is not needed now. Joint: `top`. */
@@ -173,7 +174,9 @@ export const shoePair = definePart(
       chance = mulberry32(seed * 197 + 3),
       color = pickR(chance, [leather].flat());
     for (const s of [-1, 1]) {
-      const { at } = standAt(own, [(s * apart) / 2, 0, (chance() - 0.5) * 0.16 * strewn], 0, 0, { turn: s * strewn * 0.5 * chance() });
+      const { at } = standAt(own, [(s * apart) / 2, 0, (chance() - 0.5) * 0.16 * strewn - ANKLE * long], 0, 0, {
+        turn: s * strewn * 0.5 * chance(),
+      });
       boot(into, { at, bone, detail, seed: seed + s, long, high, left: s < 0, cuff: 0, strap: false, slack: 0.1, leather: color, sole });
     }
     return {};
