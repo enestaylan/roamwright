@@ -32,22 +32,21 @@ const RED = 0xc8102e,
   BANNER = { wide: 4.3, high: 5.1, foot: 8.62, off: 0.52 }, // from the edge of the wall down over its square openings; `off` that wall's middle, clear of its cap
   SEAL = { upper: 0xb5202e, lower: 0x20408c, seal: WHITE, slant: 0.24, word: 'BİLKENT', size: 0.56 };
 
-// The banner of the university by the stage and that of the country beyond, on each side, their lower ends a little out from the wall.
+// The banner of the university by the stage and that of the country beyond, on the northern wall (the southern is bare in the pictures), their lower ends a little out from the wall.
 function hangBanners({ faces }) {
   const { wide, high, foot, off } = BANNER,
     size = { wide, high };
-  for (const side of SIDES)
-    for (const [z, print] of [
-      [19.4, sealPrint({ ...size, ...SEAL })],
-      [26.2, crescentPrint({ ...size, ground: RED, ink: WHITE })],
-    ]) {
-      faces.place(wallFrame([HOUSE.screen.x - off, z * side - 1], [HOUSE.screen.x - off, z * side + 1], 0).frame, OPEN_SKY);
-      layPrint(faces, print, {
-        ...size,
-        ...{ cloth: true, wear: 0.12, layer: 0.008 },
-        at: (x, y) => [1 + x, foot + y, 0.02 + 0.09 * (1 - y / high)],
-      });
-    }
+  for (const [z, print] of [
+    [-19.4, sealPrint({ ...size, ...SEAL })],
+    [-26.2, crescentPrint({ ...size, ground: RED, ink: WHITE })],
+  ]) {
+    faces.place(wallFrame([HOUSE.screen.x - off, z - 1], [HOUSE.screen.x - off, z + 1], 0).frame, OPEN_SKY);
+    layPrint(faces, print, {
+      ...size,
+      ...{ cloth: true, wear: 0.12, layer: 0.008 },
+      at: (x, y) => [1 + x, foot + y, 0.02 + 0.09 * (1 - y / high)],
+    });
+  }
 }
 
 /** The windows at which tickets are sold, in the front of the southern tower (no picture shows any: a guess). */

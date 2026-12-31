@@ -9,9 +9,9 @@ import { bowedEdge, paneCurtain } from 'roamwright/geometry/towns/pane-curtain.j
 import { layLampRig } from 'roamwright/geometry/towns/lamp-rig.js';
 import { layTruss } from 'roamwright/geometry/towns/lattice-truss.js';
 import { layTube } from 'roamwright/geometry/builder/city-tube.js';
-import { ARCH, RIBS, STONE, LEVELS, archAt } from './figures.js';
+import { ARCH, LEVELS, METAL, RIBS, STONE, archAt } from './figures.js';
 
-const STEEL = { surface: 'metal', colour: 0xa9b0b4, wear: 0.35 },
+const STEEL = { surface: 'metal', colour: METAL.steel, wear: 0.35 },
   RIB_FOOT = 18.6, // metres: where a rib leaves the cone of tubes that bears it
   WALL_TOP = 16.6,
   RIG = { x0: -15, x1: 1.5, half: 14.5, y: 15.2 }, // the square of girders

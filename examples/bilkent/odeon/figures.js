@@ -9,8 +9,21 @@ import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 /** Where that origin lies in the campus: `y` over the main square. */
 export const AT = Object.freeze({ x: 265.5, y: -56, z: -712.6 });
 
-/** The travertine that nearly all of it is of: a stuff as the faces take it, its colour sRGB. */
-export const STONE = Object.freeze({ surface: 'travertine', colour: 0xdccfb8, wear: 0.3 });
+/** The travertine that nearly all of it is of: a stuff as the faces take it, its colour sRGB. Read beside the slabs of the south yard in one picture: a little warmer than they are, not sand. */
+export const STONE = Object.freeze({ surface: 'travertine', colour: 0xd4d0c6, wear: 0.3 });
+
+/** What of it is trodden more, or bleached: its floors, the steps out of doors, the round before the stage, the rows. */
+export const TRODDEN = Object.freeze({
+  deck: Object.freeze({ ...STONE, wear: 0.5 }),
+  steps: Object.freeze({ ...STONE, colour: 0xc4c1b9, wear: 0.55 }),
+  round: Object.freeze({ ...STONE, colour: 0xb2ada2, wear: 0.7 }),
+});
+
+/** Smooth white plaster on what one sees from below: the porches, the drum, the ceiling of the loggias. */
+export const PLASTER = Object.freeze({ surface: 'render', colour: 0xe9e8e2, wear: 0.12, seed: 8 });
+
+/** Its metal, sRGB: the arch and its ribs, the drum over the door, the bars of the glass, the hand rails, the gates of slats. */
+export const METAL = Object.freeze({ steel: 0xb9c0c4, drum: 0xbcc6d0, bars: 0xe2e4e2, rails: 0xa9adaf, gates: 0x78828d });
 
 /** The same white enamel on the perforated sheet and its rolled tubes. The open sides admit cool daylight under the cloth. */
 export const CHAIR = Object.freeze({ wide: 0.55, colour: 0xded9d0, sky: [0.64, 0.555, 0.48] });
@@ -23,11 +36,11 @@ export const HOUSE = Object.freeze({
   stage: { radius: 11, apron: -8.6, plane: 4.5 }, // the apron before that x is of wood
   recess: { back: 12, wide: 5.9, narrow: 5, high: 7.1 },
   tower: { x0: 4.5, x1: 21.2, z0: 4.9, z1: 14.5, top: 13.6, beside: 6.7, aside: 12.6 }, // by the stage it stands farther from the axis, and ends nearer to it
-  side: { x: 3.75, z0: 16.3, z1: 29.5, top: 8.1 }, // the wall beside the rows
+  side: { x: 3.75, z0: 16.3, z1: 26.6, top: 6.2 }, // the wall beside the rows, as high as they are where it ends
   screen: { x: 9, z0: 14.5, z1: 44, top: 13.6 }, // and the one behind it, which looks to the wood
   // beside the tower, to `bay`, it stands open down to the forecourt; from there on it is a deck
   // and past `open` a deck on columns
-  loggia: { x0: 9.3, x1: 17.2, open: 38.5, z1: 43.5, low: 9.5, top: 12.6, bay: 27 },
+  loggia: { x0: 9.3, x1: 17.2, open: 38.5, z1: 43.5, low: 10.3, top: 12.6, bay: 27 },
   glass: { x: 13, top: 3.9 },
   stair: { steps: 22, tread: 0.37, top: { x: 25.2, z: 44.6 } }, // the corner from which both wings of the stair fold out
 });
@@ -66,7 +79,7 @@ export const THEATRE = Object.freeze({
   ],
   stairs: STAIRS,
   stairWide: 1.3,
-  stone: { ...STONE, colour: 0xcdc1ab, wear: 0.6 },
+  stone: { ...STONE, colour: 0xc8c3b8, wear: 0.6 },
   rails: { rows: 7, high: 0.9, surface: 'paint', colour: 0xb4b7b6 },
   gallery: {
     deep: 4.2,

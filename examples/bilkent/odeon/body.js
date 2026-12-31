@@ -8,9 +8,10 @@ import { dressOdeon, dressStage } from './dressing.js';
 import { AT, CHAIR, rows } from './figures.js';
 import { buildEnds } from './ends.js';
 import { buildForecourt } from './forecourt.js';
-import { buildBooths, buildFoyer, buildStage, buildTowers, buildWings } from './house.js';
+import { buildBooths, buildFoyer, buildStage, buildTowers } from './house.js';
 import { createMason } from './mason.js';
 import { buildCloth, buildStays, buildSteel, glassNet } from './roof.js';
+import { buildWings } from './wings.js';
 
 const ROOFED = 0.42; // the share of the sky that is left under the stretched skin
 
