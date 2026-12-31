@@ -13,7 +13,7 @@ const AXIS = DRUM_CENTRE[1],
   PINE = 0xa66325,
   DARK = 0x24262a,
   IVORY = 0xf2ece0,
-  CREAM = { surface: 'marble', slab: [1.2, 0.6], colour: 0xe2d6bc, wear: 0.02 },
+  CREAM = { surface: 'marble', slab: [1.2, 0.6], colour: 0xe0d7c4, wear: 0.02 },
   VINYL = { surface: 'paint', colour: 0xd8cdc4, wear: 0.12 },
   WHITE = { surface: 'paint', colour: 0xeae6df, wear: 0.1, dado: null },
   SPOTS = { every: 2.4, size: 0.2, bounce: 1.7, power: 1.7, colour: 0xfff0d4, rim: { out: 0.02, deep: 0.015, colour: 0xe8e4da } };
@@ -68,7 +68,7 @@ const besideDoor = (([x, z], [u, v]) => {
 })(...GALLERY.slice(6, 8));
 /** The marble lobby before the gallery, the lift and the collections. */
 export const lobby = {
-  floor: { surface: 'marble', slab: [0.9, 0.6], colour: 0xd4c2a0, wear: 0.04 },
+  floor: { surface: 'marble', slab: [0.9, 0.6], colour: 0xd0c3ab, wear: 0.04 },
   wall: { ...WHITE, colour: 0xe9e1d2 },
   lamps: SPOTS,
   things: [
@@ -151,7 +151,7 @@ const framed = Array.from({ length: 7 }, (_, i) => {
 export const yucel = {
   ...books,
   name: 'yucel',
-  floor: { surface: 'honedTravertine', slab: [0.9, 0.3], colour: 0xdac59f, wear: 0.06 },
+  floor: { surface: 'honedTravertine', slab: [0.9, 0.3], colour: 0xd2c3a8, wear: 0.06 },
   lamps: { bounce: 1.7, size: [0.18, 1.25], every: 2.8, colour: 0xfff3e0, power: 2.1 },
   doors: [{ to: 'landing', wide: 1.65, leaves: 2, look: { of: 'wood', color: PINE, panes: [1, 2] } }],
   columns: { at: [[-26.3, 10.6], [-23.2, 16.2]], wide: 0.5, surface: 'paint', colour: 0xeae6df }, // prettier-ignore
