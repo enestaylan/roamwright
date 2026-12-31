@@ -51,7 +51,9 @@ const STAIRS = [
 ];
 
 // The numbers run on from the rooms along the west wall to those along the south wall.
-const [FIRST_SOUTH, LAST] = STUDY_ROWS;
+const [FIRST_SOUTH, LAST] = STUDY_ROWS,
+  SOUTH_ROW = 20.06; // the line of the last wall in the western row
+
 const study = (number, hall = 'multimedia') => ({
   ...booth,
   name: 'group' + number,
@@ -82,7 +84,7 @@ const media = {
     },
     {
       cut: 'z',
-      at: [19.4],
+      at: [SOUTH_ROW],
       parts: [
         {
           inset: CORE,
@@ -285,11 +287,11 @@ export const around = {
 export const views = [
   { name: 'front', eye: [11.4, 1, 38.5], look: [11.65, 4, 22.93] },
   { name: 'bridge', eye: [12.6, 5.15, 2.1], look: [1, 5, 2.1] },
-  { name: 'media', eye: [19, 8.76, 8], look: [32, 8.6, 4] },
+  { name: 'media', eye: [25.4, 8.76, 8.2], look: [40, 8.3, 14.5] },
   { name: 'basement stacks', eye: [12, -1.7, -25], look: [36, -2, -25] },
   { name: 'ground stacks', eye: [12, 1.65, -25], look: [36, 1.35, -25] },
   { name: 'art room', eye: [9.6, 5.15, -19.2], look: [30, 4.4, -23.5] },
   { name: 'second stacks', eye: [12, 8.75, -25], look: [36, 8.4, -25] },
-  { name: 'booths', eye: [16, 8.75, 19], look: [9, 8.2, 2] },
+  { name: 'booths', eye: [14.2, 8.75, 18.8], look: [8.6, 8.3, 7] },
   { name: 'media windows', eye: [32.4, 8.75, 1.4], look: [40, 8.2, -3.5] },
 ];

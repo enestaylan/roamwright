@@ -34,6 +34,7 @@ export const longStacks = (text, [from, to] = [12.2, 37.6]) => {
   const rows = Array.from({ length: Math.floor((to - from) / 1.6) + 1 }, (_, i) => from + i * 1.6);
   return {
     ...upper,
+    lamps: { ...upper.lamps, power: 1.9 },
     columns,
     things: [
       { ...STACK, text, wide: 5.4, places: rows.flatMap(x => [-28.4, -21.4].map(z => [x, z, EAST])).filter(([x, z]) => columns.at.every(([u, v]) => Math.abs(x - u) > 0.62 || Math.abs(z - v) > 3.1)) }, // prettier-ignore
@@ -48,7 +49,7 @@ export const artRoom = {
   ...upper,
   columns,
   things: [
-    { thing: 'officeDesk', wide: 1.6, deep: 0.8, color: OAK, places: [[12.2, -20.4, EAST], [13.05, -20.4, -EAST]] }, // prettier-ignore
+    { thing: 'officeDesk', wide: 1.6, deep: 0.8, color: 0xd2a55e, places: [[12.2, -20.4, EAST], [13.05, -20.4, -EAST]] }, // prettier-ignore
     { thing: 'monitor', y: 0.74, places: [[12.3, -20.2, -EAST]] },
     { thing: 'keyboard', y: 0.74, places: [[12.05, -20.2, -EAST]] },
     { thing: 'swivelChair', places: [[11.3, -20.3, EAST]] },

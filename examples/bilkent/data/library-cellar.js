@@ -3,6 +3,7 @@
  * From the university's tour, stands 10 to 18, and the seminars held in the gallery.
  * @module
  */
+import { slabSeed } from 'roamwright/geometry/builder/city-surface.js';
 import { DRUM_CENTRE } from './library.js';
 import { GALLERY, onLanding, round } from './library-curves.js';
 import { CHAIR, MAPLE, STEEL } from './reference-hall.js';
@@ -13,7 +14,7 @@ const AXIS = DRUM_CENTRE[1],
   PINE = 0xa0602f,
   DARK = 0x24262a,
   IVORY = 0xf2ece0,
-  CREAM = { surface: 'slabPanels', slab: [0.9, 0.3], colour: 0xddcba6, wear: 0.08 },
+  CREAM = { surface: 'slabPanels', seed: slabSeed([0.9, 0.3]), colour: 0xddcba6, wear: 0.08 },
   VINYL = { surface: 'paint', colour: 0xd8cdc4, wear: 0.12 },
   WHITE = { surface: 'paint', colour: 0xeae6df, wear: 0.1, dado: null },
   SPOTS = { every: 2.4, size: 0.2, colour: 0xfff0d4, rim: { out: 0.02, deep: 0.015, colour: 0xe8e4da } };
@@ -23,7 +24,7 @@ const rows = [0, 1, 2, 3, 4, 5].map(i => -10.7 + i * 0.9),
 /** Two blocks of thirty chairs before the screen, on cream stone with bands of brown and black. */
 export const gallery = {
   name: 'gallery',
-  doors: [{ to: 'landing', wide: 1.7, leaves: 2, along: 0.5 }],
+  doors: [{ to: 'landing', at: [-14, MIDDLE], wide: 1.6, leaves: 2, look: { of: 'wood', color: 0x96592f } }],
   serves: 'lectureHall',
   floor: {
     ...CREAM,
@@ -61,22 +62,27 @@ export const gallery = {
   ],
 };
 
+// the outer face of the gallery's wall, one chord south of its door
+const besideDoor = (([x, z], [u, v]) => {
+  const yaw = Math.atan2(z - v, u - x);
+  return [(x + u) / 2 + Math.sin(yaw) * 0.09, (z + v) / 2 + Math.cos(yaw) * 0.09, yaw];
+})(...GALLERY.slice(6, 8));
 /** The marble lobby before the gallery, the lift and the collections. */
 export const lobby = {
-  floor: { surface: 'slabPanels', slab: [0.9, 0.3], colour: 0xb9a684, wear: 0.1 },
+  floor: { surface: 'slabPanels', seed: slabSeed([0.9, 0.3]), colour: 0xb9a684, wear: 0.1 },
   wall: { ...WHITE, colour: 0xe9e1d2 },
   lamps: SPOTS,
   things: [
     { thing: 'radiator', wide: 1.2, high: 0.62, places: [[-5.4, -9.4 + 2.5, 0]] },
     { thing: 'hoseCabinet', places: [onLanding(12)] },
     { thing: 'framedPicture', wide: 0.62, high: 0.62, y: 1.4, places: [onLanding(9), onLanding(11)] },
-    ...[['Sanat Galerisi', 'Art Gallery', GALLERY[6]]].map(([name, under, [x, z]]) => ({
+    {
       thing: 'roomSign',
       plate: { wide: 0.52, high: 0.2, from: 1.75, color: 0x4b2a1c, second: 0x4b2a1c },
-      name: { text: name, high: 0.05, color: IVORY },
-      under: { text: under, high: 0.042, color: IVORY },
-      places: [[x - 0.09, z - 0.55, -EAST]],
-    })),
+      name: { text: 'Sanat Galerisi', high: 0.05, color: IVORY },
+      under: { text: 'Art Gallery', high: 0.042, color: IVORY },
+      places: [besideDoor],
+    },
   ],
 };
 
@@ -143,7 +149,7 @@ const framed = Array.from({ length: 7 }, (_, i) => {
 export const yucel = {
   ...books,
   name: 'yucel',
-  floor: { surface: 'wood', colour: 0xc9b99c, wear: 0.12 },
+  floor: { surface: 'wood', colour: 0xdccfb6, wear: 0.05 },
   lamps: { size: [0.18, 1.25], every: 2.8, colour: 0xf6f8ff, power: 2 },
   doors: [{ to: 'landing', wide: 1.65, leaves: 2, look: { of: 'wood', color: PINE, panes: [1, 2] } }],
   columns: { at: [[-26.3, 10.6], [-23.2, 16.2]], wide: 0.5, surface: 'paint', colour: 0xeae6df }, // prettier-ignore
@@ -190,7 +196,7 @@ export const special = {
 /** Slides and prints of Turkish painting and sculpture in steel drawers. */
 export const plasticArts = {
   wall: { ...WHITE, colour: 0xe4e6e4 },
-  floor: { surface: 'tile', tile: 0.33, colour: 0xd9d4c6, wear: 0.08 },
+  floor: { surface: 'tile', seed: 33, colour: 0xd9d4c6, wear: 0.08 },
   lamps: { size: [1.25, 0.2], every: 2.7, colour: 0xf6f8ff, power: 1.2 },
   serves: 'office',
   things: [

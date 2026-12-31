@@ -3,6 +3,7 @@
  * the drum, the librarian's lobby and the silent reading gallery. From the university's tour, stands 19 to 30.
  * @module
  */
+import { slabSeed } from 'roamwright/geometry/builder/city-surface.js';
 import { facingSeats } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRUM_CENTRE } from './library.js';
 import { clearOf, COLUMNS, LANDING, onLanding, round } from './library-curves.js';
@@ -42,7 +43,7 @@ const floorPlate = (chord, turkish, english) =>
  * @returns {object} Words over those of the ground landing.
  */
 export const landingOf = (turkish, english) => ({
-  floor: { surface: 'slabPanels', slab: [0.9, 0.3], colour: 0xa59a8d, wear: 0.16 },
+  floor: { surface: 'slabPanels', seed: slabSeed([0.9, 0.3]), colour: 0xa59a8d, wear: 0.16 },
   things: [
     ...floorPlate(6, turkish, english),
     { thing: 'framedPicture', wide: 0.5, high: 0.7, y: 1.35, places: [8, 11].map(onLanding) },
@@ -126,7 +127,7 @@ export const wingStacks = (side, text) => ({
 
 /** The lobby of the librarian's office: marble, white walls, prints, a tall ficus and a mat before the brown door. */
 export const administration = {
-  floor: { surface: 'slabPanels', slab: [0.6, 0.3], colour: 0xa59a8d, wear: 0.14 },
+  floor: { surface: 'slabPanels', seed: slabSeed([0.6, 0.3]), colour: 0xa59a8d, wear: 0.14 },
   wall: { surface: 'paint', colour: 0xece9e4, wear: 0.1, dado: null, skirting: { surface: 'stone', colour: 0xb5aa9b } },
   lamps: { every: 2.8, size: 0.2, colour: 0xfff0d4 },
   serves: 'corridor',
@@ -141,7 +142,7 @@ export const administration = {
 const table = [[-5.95, 6.4, EAST], [-5.95, 0.1, EAST]]; // prettier-ignore
 /** The narrow room over the entrance, with a view of Block B: armchairs in blue and red, small tables, today's papers. */
 export const silent = {
-  floor: { surface: 'slabPanels', slab: [1.2, 0.3], colour: 0xc4b8a8, wear: 0.14 },
+  floor: { surface: 'slabPanels', seed: slabSeed([1.2, 0.3]), colour: 0xc4b8a8, wear: 0.14 },
   wall: { surface: 'travertinePanels', colour: 0xd2c0a2, wear: 0.12, dado: null },
   // the wall with the windows is white, straight parts and bay
   walls: [[-4, 10], [-3.1, 6], [-2.2, 4.8], [-1.8, 2], [-2.2, -0.6], [-3.1, -1.8]].map(near => ({ near, surface: 'paint', colour: 0xf1efeb })), // prettier-ignore
