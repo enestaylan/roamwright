@@ -381,7 +381,7 @@ export function campusGround(plans) {
       ...Array.from(RIDGE_ROWS.keys(), line => [line, PALE_ASPHALT]),
     ]),
     avenue = ROUND_ROADS.filter(road => road.isAvenue),
-    boulevard = { ...ASPHALT, wear: 0.36, colour: 0xada498, seed: 0, edge: false },
+    boulevard = { ...ASPHALT, wear: 0.36, colour: 0x8c8983, seed: 0, edge: false },
     junctions = junctionAreas(avenue, boulevard),
     { walks, pavement } = avenueAreas(avenue, boulevard, junctions.sweeps, isOnRoad),
     asphalt = sheet.flatMap(({ lot, points }) =>

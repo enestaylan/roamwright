@@ -286,7 +286,7 @@ test('a change of paving below the gate leaves no gap across the bend', () => {
       if (x < 288 || x > 311) continue;
       for (const d of [-2, 2, 4.5]) {
         const area = land.areaAt(x + d * Math.cos(yaw), z - d * Math.sin(yaw));
-        assert.ok([0xada9a8, 0xf7f6ef, 0xada498, 0xc3c1bc].includes(area?.colour), [x, z, d, area?.colour].join());
+        assert.ok([0xada9a8, 0xf7f6ef, 0x8c8983, 0xc3c1bc].includes(area?.colour), [x, z, d, area?.colour].join());
       }
     }
   }
