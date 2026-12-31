@@ -1,54 +1,97 @@
 /**
- * The high concrete court and the low entrance wing. Dimensions in the frame of buildings/sports-hall.js.
+ * The high concrete box over the court and the low wing round its east and south. Dimensions in the frame of buildings/sports-hall.js.
  * @module
  */
 const BLACK = 0x1f2022,
   LEFT = Math.PI / 2,
   RIGHT = -LEFT;
 
-/** Floor of the upper entrance and the two flat roof levels in metres above the court. */
+/** Floor of the upper entrance, the wing's flat roof and the highest edge of the box's roof, metres above the court. */
 export const UP = 4.2,
   ANNEX = 8.5,
-  COURT_ROOF = 12.2;
+  COURT_ROOF = 12.9;
+
+/** The box over the court from the air: how far it goes east and south. The wing lies beyond both, but for its low south-west corner. */
+export const BOX = [35.6, 32.3],
+  CORNER = 10.4;
+
+const EAVE = 0.44, // metres its roof goes past the walls
+  LOW = 10.9; // its height along the west wall
+
+/** How high the one slope of its roof lies, `x` metres from the west wall. */
+export const roofAt = x => LOW + ((COURT_ROOF - LOW) * x) / BOX[0];
+
+/** A single slope of pale sheet with standing seams, down to the west. */
+export const roof = {
+  ...{ kind: 'sloped', surface: 'metal', colour: 0xb9b8b0, wear: 0.35, thick: 0.3 },
+  slopes: [
+    {
+      points: [
+        [-EAVE, -EAVE],
+        [-EAVE, BOX[1] + EAVE],
+        [BOX[0] + EAVE, BOX[1] + EAVE],
+        [BOX[0] + EAVE, -EAVE],
+      ].map(([x, z]) => [x, roofAt(x), z]),
+      ...{ surface: 'metal', colour: 0xb9b8b0, wear: 0.35, seams: 0.6 },
+    },
+  ],
+  edge: { high: 0.3, surface: 'metal', colour: 0xc7c5bc },
+  under: { surface: 'concrete', colour: 0xa9a195 },
+  gutter: null,
+  caps: null,
+};
 
 const LAND = 2.1, // fourteen steps from the street to either floor
+  BAY = BOX[1] / 5, // from one group of west windows to the next
   WALL = { surface: 'concrete', colour: 0x9f9689, wear: 0.4 },
-  PIER = { ...WALL, every: 10.325, width: 0.64, out: 0.38 },
+  PIER = { ...WALL, width: 0.64, out: 0.38 },
   ORANGE = { kind: 'eave', high: 1.28, out: 0.72, surface: 'metal', colour: 0xd47c4c },
+  PLAIN = { kind: 'eave', high: 0.2, out: 0.2, surface: 'metal', colour: 0xc7c5bc },
+  YELLOW = { surface: 'panel', colour: 0xdcb64e },
   GLASS = { sill: 0.1, head: 3.9, frame: BLACK, panes: [3, 2], bar: 0.065, sunk: 0.1 };
 
-/** The pale edge caps the concrete hall. The orange fascia runs only along the exposed lower roof. */
-export const front = {
-  wall: WALL,
-  windows: null,
-  crown: { kind: 'eave', high: 0.2, out: 0.44, surface: 'metal', colour: 0xc7c5bc },
-};
+/** The concrete, blind where nothing else is said. */
+export const front = { wall: WALL, windows: null, crown: PLAIN };
 
 /** Window positions in metres from the left end, looking in. */
 export const fronts = [
-  { near: [0, 20], piers: PIER },
+  // five groups of lights between four piers
+  { near: [0, 16], piers: { ...PIER, at: [1, 2, 3, 4].map(i => i * BAY) } },
   {
-    near: [0, 20],
+    near: [0, 16],
     storeys: [1],
-    margin: 0.85,
-    windows: { every: PIER.every, width: 8.55, sill: 1.65, head: 3.78, panes: [6, 2], frame: BLACK, bar: 0.08 },
+    windows: {
+      at: [0.5, 1.5, 2.5, 3.5, 4.5].map(i => i * BAY),
+      width: 5.6,
+      sill: 1.65,
+      head: 3.78,
+      panes: [6, 2],
+      frame: BLACK,
+      bar: 0.08,
+    },
   },
-  {
-    near: [26, 20],
-    piers: { ...PIER, width: 0.48 },
-    windows: { every: PIER.every, width: 8.55, sill: 1.55, head: 2.55, panes: [8, 1], frame: BLACK },
-    margin: 0.85,
-  },
+  // the low corner has one long strip of lights
+  { near: [0, 38], storeys: [0], windows: { at: [36.9], width: 6.4, sill: 2.95, head: 3.55, panes: [5, 1], frame: BLACK } },
+  { near: [BOX[0], 16], piers: { ...PIER, width: 0.5, at: [7.6, 15.9, 24.2] } },
+  // ribs up the south wall of the box, over the wing
+  { near: [18, BOX[1]], piers: { ...PIER, width: 0.5, at: [CORNER, 17.6, 30.4] } },
   { near: [37, 0], crown: ORANGE },
-  { near: [37, 41.3], crown: ORANGE },
-  { near: [37, 41.3], storeys: [1], windows: { ...GLASS, at: [33.2, 40.9], width: 5.95, panes: [4, 2] } },
+  // the wing to the south: small lights in the grey foot, glass between yellow posts above, orange along the edge
+  {
+    near: [30, 41.3],
+    storeys: [0],
+    windows: { at: [5.2, 14, 20.8, 27.6, 37], width: 2.2, sill: 2.75, head: 3.45, panes: [3, 1], frame: BLACK },
+  },
+  { near: [30, 41.3], storeys: [1], crown: ORANGE, wall: YELLOW, windows: { ...GLASS, every: 34.2 / 7, width: 4.42 } },
+  { near: [CORNER, 37], crown: ORANGE },
+  { near: [CORNER, 37], storeys: [1], windows: { at: [4.5], width: 7.2, sill: 2.7, head: 3.5, panes: [6, 1], frame: BLACK } },
   { near: [44.6, 20], crown: ORANGE, wall: { surface: 'concrete', colour: 0x817d78, wear: 0.46 } },
   { near: [44.6, 20], storeys: [0], windows: { at: [16.9, 19.6, 22.3], width: 1.8, sill: 2.55, head: 3.25, frame: BLACK } },
   {
     near: [44.6, 20],
     storeys: [1],
-    wall: { surface: 'panel', colour: 0xdcb64e },
-    windows: { ...GLASS, at: [3.9, 18.65, 23.35, 37.1], width: 4.52 },
+    wall: YELLOW,
+    windows: { ...GLASS, at: [{ at: [2.5, 6.55], width: 3.85 }, 18.65, 23.35, { at: 37.8, width: 5.9, panes: [4, 2] }], width: 4.52 },
   },
 ];
 
@@ -129,67 +172,48 @@ export const around = {
   ],
   decks: STAIRS.map(z => ({ ...LANDING, outline: acrossAt(z), open: [[44.6, z], [46.6, z]] })), // prettier-ignore
   things: [
-    // what airs the court and the rooms, on the roof
-    {
-      thing: 'roofUnit',
-      y: COURT_ROOF,
-      wide: 4.2,
-      deep: 2,
-      high: 1.7,
-      fans: 3,
-      duct: 2,
-      places: [
-        [11, 12, 0],
-        [11, 29, 0],
-      ],
-    },
+    // what airs the rooms, on the flat roof of the wing, and the square stack that rises beside the box
     {
       thing: 'roofUnit',
       y: ANNEX,
       fans: 1,
       wide: 1.5,
       places: [
-        [34, 20.5, LEFT],
-        [36.4, 20.5, LEFT],
+        [38.4, 20.5, LEFT],
+        [40.8, 20.5, LEFT],
       ],
     },
     {
       thing: 'ventHood',
       y: ANNEX,
       places: [
-        [32, 11, 0],
-        [33.4, 11, 0],
-        [32, 14, 0],
-        [40, 34, 0],
+        [38, 11, 0],
+        [39.4, 11, 0],
+        [38, 14, 0],
+        [40, 36, 0],
       ],
     },
-    {
-      thing: 'ventHood',
-      y: COURT_ROOF,
-      wide: 0.8,
-      high: 1.1,
-      places: [
-        [18, 20.6, 0],
-        [22, 5, 0],
-        [22, 36, 0],
-      ],
-    },
-    { thing: 'ventHood', y: ANNEX, wide: 2.15, high: 5.95, neck: 0.88, of: 'stone', color: 0x897f70, places: [[28.2, 39.3, 0]] },
+    { thing: 'ventHood', y: ANNEX, wide: 2.15, high: 5.95, neck: 0.88, of: 'stone', color: 0x897f70, places: [[24, 33.8, 0]] },
     // the rain's way down the walls to the lane and to the south
     {
       thing: 'drainpipe',
-      high: COURT_ROOF,
+      high: roofAt(0) - 0.3,
       reach: 0.26,
       places: [
-        [0, 0.75, RIGHT],
-        [0, 10.98, RIGHT],
-        [0, 30.3, RIGHT],
-        [0, 40.55, RIGHT],
-        [1, 41.3, 0],
-        [22.5, 41.3, 0],
+        [0, 0.2, RIGHT],
+        [0, 32.1, RIGHT],
       ],
     },
-    { thing: 'drainpipe', high: ANNEX, reach: 0.54, places: [[44.15, 41.3, 0]] },
+    {
+      thing: 'drainpipe',
+      high: UP,
+      reach: 0.12,
+      places: [
+        [0, 40.9, RIGHT],
+        [1, 41.3, 0],
+      ],
+    },
+    { thing: 'drainpipe', high: ANNEX, reach: 0.54, places: [[44.38, 41.3, 0]] },
     {
       thing: 'wallGlobe',
       y: 2.6,

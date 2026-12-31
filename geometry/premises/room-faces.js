@@ -17,7 +17,7 @@
  * @module
  */
 import { sidesFor } from '../meshes/round-sides.js';
-import { CityFaces, OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { CityFaces, OPEN_SKY, SIDE, SURFACE, tileSeed, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layFlight } from '../ground/outdoor-flight.js';
 import { lampsOnLevel } from '../../math/light/interior-bake.js';
@@ -59,7 +59,8 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   LAMP_CASE = 0xdadad6,
   SILL = Object.freeze({ surface: 'paint', colour: 0xd9d5ca, wear: 0.2 });
 
-const use = (faces, { surface = 'paint', colour = 0xe6e2d8, wear = 0.2, seed = 0 }) => faces.use(SURFACE[surface], C(colour), wear, seed),
+const use = (faces, { surface = 'paint', colour = 0xe6e2d8, wear = 0.2, seed = 0, tile }) =>
+    faces.use(SURFACE[surface], C(colour), wear, tile === undefined ? seed : tileSeed(tile)),
   farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
 
 // The light that comes in by an opening, for the bake.
@@ -166,9 +167,9 @@ const midOf = ([[ax, az], [bx, bz]]) => [(ax + bx) / 2, (az + bz) / 2],
   // the holes of a wall as one side sees them, from left to right
   holesSeen = ({ holes, length }, isB) => holes.map(hole => ({ ...hole, ...(isB ? {} : { u0: length - hole.u1, u1: length - hole.u0 }) }));
 
-// What a wall is painted with, from its foot to its top. What rises through a floor has its band below, and none half way up.
+// What a wall is painted with, from its foot to its top. What rises through a floor has its band below, and half way up only one it is told itself.
 function coatsOf(room, stuff, foot, top) {
-  const dado = room.over ? null : stuff.dado,
+  const dado = room.over && !room.told.wall?.dado ? null : stuff.dado,
     band = dado ? Math.min(top, room.y + (dado.high ?? 1.1)) : foot;
   const coats = [];
   // Cut the seams into the finish itself so they follow the returns and never fight a second face.
