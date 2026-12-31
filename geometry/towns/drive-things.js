@@ -32,14 +32,9 @@ const SKID = 0.12, // metres of the feet it was set down on
 /** Fittings, each `(faces, row)` in the frame that is set, metres and sRGB colours. */
 export const DRIVE_THINGS = Object.freeze({
   /**
-   * A cabin of moulded shells: soft corners, a rib round its middle, a window over the whole front and one in either side, the word under the front one.
-   * @param {import('../builder/city-surface.js').CityFaces} faces
-   * @param {object} [row]
-   * @param {number} [row.wide=2.5] @param {number} [row.deep=1.7] @param {number} [row.high=2.4] Over its feet.
-   * @param {number} [row.round=0.16] How far its corners are rounded. @param {number} [row.colour=0xeeefec] @param {number} [row.wear=0.35] 0 to 1.
-   * @param {number[]} [row.window=[1.12, 1.86]] The sill and the head of its windows, over its floor. @param {number} [row.glass=0x2b3436] @param {number} [row.frame=0xd9dbd8]
-   * @param {string} [row.text] What is lettered on its front. @param {number} [row.ink=0x24282b] @param {number} [row.letters=0.15] How high the letters are.
-   * @param {number | null} [row.door=0] The door in its left side as one faces it: how far it stands open, radians; null for none there.
+   * A cabin of moulded shells: soft corners, a rib round its middle, a window over the whole front and one in either side. `wide`, `deep` and `high` are its metres over its feet, `round` how far
+   * its corners are rounded, `colour` and `wear` its shells'. `window` is the sill and the head of its windows over its floor, with `glass` and `frame` their colours. `text` is lettered under the
+   * front one in `ink`, `letters` metres high. `door` is how far the door in its left side, as one faces it, stands open, radians; null for none there.
    */
   guardCabin(faces, form = {}) {
     const { wide = 2.5, deep = 1.7, high = 2.4, round = 0.16, colour = 0xeeefec, wear = 0.35, door = 0 } = form,
@@ -119,11 +114,8 @@ export const DRIVE_THINGS = Object.freeze({
   },
   /**
    * The guide sign at an entrance: a broad stem that is read along the road, a long head standing out from it to the left with a round end, and the panels of the houses behind it under one another.
-   * @param {import('../builder/city-surface.js').CityFaces} faces
-   * @param {object} [row]
-   * @param {number} [row.high=6] @param {number} [row.wide=1.4] The stem, metres. @param {number} [row.deep=0.42] @param {number} [row.colour=0xf0f0ed] @param {number} [row.wear=0.25] 0 to 1.
-   * @param {number[]} [row.head=[2.3, 1.25]] How far the head stands out from the stem and how high it is. @param {string} [row.text] The mark at its free end. @param {number} [row.ink=0xc2453f]
-   * @param {number} [row.panels=4] @param {number} [row.panel=0xdfe1e0] The panels' colour.
+   * `high`, `wide` and `deep` are the stem's metres, `colour` and `wear` the whole's, `head` how far the head stands out and how high it is. `text` is the mark at its free end, in `ink`;
+   * `panels` how many there are, `panel` their colour.
    */
   guidePylon(faces, form = {}) {
     const { high = 6, wide = 1.4, deep = 0.42, colour = 0xf0f0ed, wear = 0.25, head: [out, tall] = [2.3, 1.25] } = form,
@@ -163,11 +155,8 @@ export const DRIVE_THINGS = Object.freeze({
         faces.slab([-half + 0.16, half - 0.16], [1.4 + i * room, 1.4 + (i + 1) * room - 0.12], lies, SIDE.all);
   },
   /**
-   * One of the stone posts beside a gate, a flat cap on it.
-   * @param {import('../builder/city-surface.js').CityFaces} faces
-   * @param {object} [row]
-   * @param {number} [row.high=1.25] To its cap, metres. @param {number} [row.thick=0.48] @param {string} [row.surface='stone'] A name of `SURFACE`. @param {number} [row.colour=0xc9c0ae]
-   * @param {number} [row.wear=0.5] 0 to 1. @param {number} [row.cap=0.09] How high its cap is. @param {number} [row.capColour=0xb9b2a4]
+   * One of the stone posts beside a gate, a flat cap on it: `high` metres to its cap, `thick` either way, of `surface` (a name of `SURFACE`) in `colour`, worn by `wear`. `cap` is how high its cap
+   * is, `capColour` that one's colour.
    */
   gatePost(faces, { high = 1.25, thick = 0.48, surface = 'stone', colour = 0xc9c0ae, wear = 0.5, cap = 0.09, capColour = 0xb9b2a4 } = {}) {
     faces.use(SURFACE[surface], C(colour), wear);
@@ -176,12 +165,9 @@ export const DRIVE_THINGS = Object.freeze({
     softBox(faces, { wide: thick + 0.1, deep: thick + 0.1, from: high, to: high + cap, round: 0.025, under: true });
   },
   /**
-   * A row of posts that give way to a wheel: a broad foot screwed to the asphalt, a round red stem with white bands.
-   * @param {import('../builder/city-surface.js').CityFaces} faces
-   * @param {object} [row]
-   * @param {number} [row.count=1] @param {number} [row.apart=1.5] Metres from one to the next, the row's middle where the thing stands.
-   * @param {number} [row.high=0.75] @param {number} [row.thick=0.04] Half of a stem. @param {number} [row.colour=0xc8402f] @param {number} [row.band=0xe9e6df] @param {number} [row.bands=2]
-   * @param {number} [row.wear=0.45] 0 to 1. @param {number} [row.pick=0.5] Which of them lean a little, 0 to 1.
+   * A row of posts that give way to a wheel: a broad foot screwed to the asphalt, a round stem with bands. `count` of them stand `apart` metres from one to the next, the row's middle where the thing
+   * stands, all at one height: on a slope each is a thing of its own. `high` is a post's height and `thick` half its stem, `colour` the stem's, `band` and `bands` the colour and the number of its
+   * bands, `wear` how worn they are. By `pick`, 0 to 1, they lean a little.
    */
   flexPosts(
     faces,
