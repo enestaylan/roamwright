@@ -463,7 +463,7 @@ const walk = { line: [[-8, 1], [8, 3]], width: 2.4 };
 const areas = pathAprons(walk, (x, z) => Math.abs(x) < 3);
 ```
 
-**Gives back:** Areas for `layGround`. A narrow island needs its own through apron with zero run. **Shown by:** [bilkent/dorms/crossings.js](../../examples/bilkent/dorms/crossings.js).
+**Gives back:** Areas for `layGround`. A narrow island needs its own through apron with zero run. **Shown by:** [bilkent/dorms/crossings.js](../../examples/bilkent/dorms/crossings.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
 
 ## Marks on a road: crossings, lines between lanes, a strip for bicycles
 
