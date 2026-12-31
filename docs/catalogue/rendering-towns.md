@@ -631,10 +631,16 @@ scene.add(lamps.posts, lamps.mantles, lamps.panes, lamps.points);
 `shadePaving` of `rendering/towns/canopy-light.js` ([Groups and places](place.md)). The daylight reaching paving through the gaps between crowns. The sun casts its own moving shadows. The smaller share of sky overhead goes into the ground's existing sky channel once, while the land tiles are still on the CPU.
 
 ```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { shadePaving } from 'roamwright/rendering/towns/canopy-light.js';
 
+const faces = new CityFaces();
+faces.use(SURFACE.setts, [0.32, 0.33, 0.34]);
+faces.ground([[2,0,8], [4,0,8], [2,0,6], [4,0,6]], [[0,0], [2,0], [0,2], [2,2]]);
+const tile = cityMesh(faces);
 const trees = new Float32Array([3, 0, 7, 1, 0.5]); // one tree at 3,7
-shadePaving(land.mesh.children, { trees, crowns: [{ foot: 3, top: 10, reach: 4 }] });
+shadePaving([tile], { trees, crowns: [{ foot: 3, top: 10, reach: 4 }] });
 ```
 
 **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
