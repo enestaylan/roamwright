@@ -469,6 +469,11 @@ export const STRIPS = [
     trees: [{ kinds: ['maple', 'birch', 'locust', 'maple'], every: 6, back: 4.4, chance: 0.9, needs: 3.5, size: [0.55, 0.85] }],
     low: [{ kinds: ['privet'], every: 2.05, back: 2.5, loose: 0.01, needs: 0.9, isHedge: true, size: [0.92, 1.06] }],
   },
+  // the clipped hedge behind the green railing along FF (south-middle/117)
+  {
+    line: '-31,410.35 -36,412.1 -40,413.45 -44,414.1 -49.5,415',
+    low: [{ kinds: ['privet'], every: 1.15, back: 1.55, loose: 0.03, needs: 0.8, isHedge: true, size: [1.05, 1.2] }],
+  },
   // to both hands of MA's steps, between the pavement and the wall: rounded hedges with green maples and ashes over them (south-middle 49)
   ...['111.3,182 109.7,193.4', '110,202 107.4,214'].map(line => ({
     line,
