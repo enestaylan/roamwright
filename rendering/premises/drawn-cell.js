@@ -77,6 +77,7 @@ function lightEvenly(geometry) {
  * @param {((meshes: THREE.Mesh[]) => Promise<void> | undefined) | null} [o.toCard] Sends furniture to the card, which stays hidden until it is there: that of a hall is a hundred megabytes, too much for the frame that shows it.
  * @param {(id: number, within: number[][][], own: { isStocked: boolean }) => Promise<object>} [o.furnisher] Furnishes a room off the page (`furnishedRoom`); without one, or where it fails, the page does it, a thing at a time. Not asked where a world
  *   has its own kinds of things.
+ * @param {() => boolean} [o.isAwaited] Whether somebody waits for it who sees none of it yet: its furniture need not come little by little.
  * @returns {{ group: THREE.Group, light: { context: object, bounds: object }, ready: Promise<void>, follow: (to: THREE.Vector3) => void, dispose: () => void }} `light` is what its baked light is worked out from; `follow` is told
  *   where the sun or the moon stands, a unit in the building's frame: only what that reaches throws a shadow.
  */
@@ -94,6 +95,7 @@ export function drawCell({
   yieldFrame = nextFrameOrTurn,
   bakeWorker,
   furnisher,
+  isAwaited = () => false,
   toCard = null,
 }) {
   const group = new THREE.Group(),
@@ -142,7 +144,7 @@ export function drawCell({
   async function furnished(room) {
     const within = floors.get(room.id),
       isStocked = Boolean(stock),
-      made = furnisher && !list ? await furnisher(room.id, within, { isStocked }).catch(() => null) : null;
+      made = furnisher && !list ? await furnisher(room.id, within, { isStocked, isAwaited: isAwaited() }).catch(() => null) : null;
     if (made) return made;
     if (isGone) return null;
     const fitted = await inTurns(fittingSteps(building, room, within, { list, isStocked }));
@@ -152,7 +154,7 @@ export function drawCell({
   async function goOn() {
     for (const room of cell.rooms) {
       if (!isFitted(building, room)) continue;
-      await yieldFrame();
+      if (!isAwaited()) await yieldFrame();
       if (isGone) return;
       const fitted = await furnished(room);
       if (isGone || !fitted) return;
@@ -192,7 +194,7 @@ export function drawCell({
         brought.push(mesh);
       }
       await comeIn(brought, {
-        ...{ toCard, places, isGone: () => isGone },
+        ...{ toCard, places, isAwaited: isAwaited(), isGone: () => isGone },
         add(mesh) {
           add(mesh, !!mesh.userData.casts);
           if (mesh.userData.casts) sunlit?.add(mesh);

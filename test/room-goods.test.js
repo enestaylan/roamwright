@@ -18,8 +18,8 @@ test('a room furnished off the page tells its goods where somebody paints them, 
     { id } = building.rooms.find(({ name }) => name === 'hall'),
     cell = building.cells.find(({ rooms }) => rooms.some(room => room.id === id)),
     within = buildCell(building, cell).floors.get(id),
-    told = run(furnishedRoom({ plan, id, within, isStocked: true })),
-    drawn = run(furnishedRoom({ plan, id, within })),
+    told = run(furnishedRoom({ building, id, within, isStocked: true })),
+    drawn = run(furnishedRoom({ building, id, within })),
     corners = ({ meshes }) => meshes.reduce((sum, { parts }) => sum + parts.position.length / 3, 0);
   assert.ok(
     told.goods.some(({ rows }) => rows.length > 20),
