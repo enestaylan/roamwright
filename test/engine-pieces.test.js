@@ -350,22 +350,23 @@ test('every tree builder returns { near, far } with bytes identical to recorded 
   // rule, bark and leaves of the species, in place of stacked cones, lumps and needle plates
   // The trees' own parts are as they were when each leafy one was given lighter wood beside them (`light`, foliage.js), told apart
   // here; the welded arrays, which hold that wood's vertices too, were recorded again
+  // Recorded again when boughs as thick as an arm got more sides, so that none shows corners (geometry/plants/tree-grow.js)
   const own = ({ near: { light, ...near }, far }) => {
     assert.ok(near.b && far.b);
     return { near, far };
   };
-  assert.equal(digest(own(oak).near), '8c08a946327f877e68cb931a');
+  assert.equal(digest(own(oak).near), '140ff80615b98f3292da8302');
   assert.equal(digest(oak.far), 'd6812a015bc7f847f8815c8d');
-  assert.equal(digest(own(trees.broadleaf()).near), '8c08a946327f877e68cb931a');
-  assert.equal(digest(broadleafArrays()), '3e4b81d28c2bfe75afa33829');
-  assert.equal(digest(own(pine).near), 'fb68bb4fa95cf3e30dc18100');
+  assert.equal(digest(own(trees.broadleaf()).near), '140ff80615b98f3292da8302');
+  assert.equal(digest(broadleafArrays()), 'd70f02328f59f19c66dfe268');
+  assert.equal(digest(own(pine).near), '9681a98123ce0b6b0e3def9f');
   assert.equal(digest(pine.far), 'c08c8f1489e2dd781d26207a');
-  assert.equal(digest(burnt.near), '4318209c87c644411d853f22');
+  assert.equal(digest(burnt.near), '56e1a8b646027081be4a8c32');
   assert.equal(digest(burnt.far), 'de7df9450446d45a70b495ff');
-  assert.equal(digest(own(thorn)), '41b2dd88dfe34cb14d82c3dc');
-  assert.equal(digest(own(park)), '052d445a4c70beed85ab4154');
-  assert.equal(digest(own(cedar0)), 'f5cf1ba1ec42fa73d1225ca4');
-  assert.equal(digest(own(cedar1)), '2358dbdb3af8bb67d02169cf');
+  assert.equal(digest(own(thorn)), 'a97ed43a996198313c945ee5');
+  assert.equal(digest(own(park)), '24e73b6efb0589d85583664e');
+  assert.equal(digest(own(cedar0)), 'c90a712bbb40ff5c62c9bfe3');
+  assert.equal(digest(own(cedar1)), '7dcaf22ddb3061ea60033bb5');
 });
 
 test('stillMesh keeps matrixAutoUpdate enabled by default so moved meshes update automatically', () => {

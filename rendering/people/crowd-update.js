@@ -28,6 +28,7 @@ import { trekToWater } from '../../motion/herds/crowd-water.js';
 import { poseRowFor, uploadCrowdPoses } from './crowd-rows.js';
 import { boundCrowdBatch, openCrowdBatch } from './crowd-batch-bounds.js';
 import { createCrowdMinding, gradeAhead, minds, standOnGround, turnPerson } from './crowd-minding.js';
+import { comingRow, createComing } from './crowd-coming.js';
 import { flushCrowdBatch } from './crowd-skinning.js';
 import { createMassPacer } from './crowd-far-batches.js';
 import { crowdLens } from './crowd-levels.js';
@@ -99,6 +100,7 @@ const _cc = new THREE.Color();
  * @param {Function | null} [config.onFootShade=null] Called with each near foot, to lay a contact shadow under it.
  * @param {Function | null} [config.onMemberSeen=null] Called with each person in view who can be named.
  * @param {ReturnType<typeof import('./crowd-heads.js').createCrowdHeads> | null} [config.nearHeads=null] Gives the nearest heads of their own.
+ * @param {ReturnType<import('../../motion/visitor/places-laid.js').createPlacesLaid> | null} [config.places=null] Where chairs, counters and the like are still to be laid: whoever rests there is drawn with them, not before.
  * @param {ReturnType<typeof import('./near-walkers.js').createNearWalkers> | null} [config.near=null] Is told who walks near the lens, for the picture's smoothing.
  * @param {ReturnType<typeof import('./things-at-hand.js').createThingsAtHand> | null} [config.things=null] Draws what those who are near have in their hands and laps.
  */
@@ -151,6 +153,7 @@ export function createCrowdUpdater({
   nearHeads = null,
   things = null,
   near = null,
+  places = null,
 }) {
   const view = crowdView(),
     batchOf = createTierChoice(batches, view, nearHeads);
@@ -159,7 +162,8 @@ export function createCrowdUpdater({
   const hours = createHoursAway(getAwayShare);
   const motion = crowdMotion();
   motion.regard = here;
-  const place = placement();
+  const place = placement(),
+    coming = places && createComing({ places });
 
   let currentSpace = null,
     currentWind = null,
@@ -394,8 +398,8 @@ export function createCrowdUpdater({
       if (member.held) holdAt(member, place, member.lod > 0, currentFrame);
       if (member.lod && (member.lays || member.bag)) things?.show(member, place);
       batch.rows.array[batch.count * 2] = poseRow;
-      batch.rows.array[batch.count * 2 + 1] = member.row;
-      if (nearHeads && !variant.ownParts && member.lod && inCamera && !press && !member.fall)
+      batch.rows.array[batch.count * 2 + 1] = member.share < 1 ? comingRow(batch, member) : member.row;
+      if (nearHeads && !(member.share < 1) && !variant.ownParts && member.lod && inCamera && !press && !member.fall)
         // (as near as the lens shows them)
         nearHeads.consider(
           member,
@@ -518,6 +522,10 @@ export function createCrowdUpdater({
         if (fled || pressed || member.ground === undefined) standOnGround(member, here, currentSpace);
         else here.y = member.ground;
         if (member.lift) here.y += member.lift;
+        if (coming && !crowd.herd) {
+          member.share = coming.shareOf(member, here); // whoever sits waits for the chair
+          if (!member.share) continue;
+        }
         const tall = crowd.herd ? 1 : (batches.batches.variants[member.look]?.tall ?? 1);
         // an unsettled member (out -1: new, or a troop's show, hide or issue cue) settles now, wanted or not
         if (member.out < 0 || wanted !== (member.out === 1)) settleOut(member, wanted, tall);
@@ -537,7 +545,8 @@ export function createCrowdUpdater({
     const depthFirst = getDepthFirst();
     for (const batch of batchList) {
       if (!refreshMass && (batch === active.mass || batch === active.massUnshadowed)) continue;
-      flushCrowdBatch(batch, depthFirst, view.reflect);
+      const isComing = coming?.dress(batch);
+      flushCrowdBatch(batch, depthFirst && !isComing, view.reflect);
     }
     things?.end();
     if (nearHeads && !intermediate && batches.poseTexture) nearHeads.settle(view.t, batches.poseTexture.image.data);

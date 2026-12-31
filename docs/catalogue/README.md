@@ -1496,6 +1496,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [no jolt when one turns round or flies on, and no second copy of what the card has](rendering-loading.md#no-jolt-when-one-turns-round-or-flies-on-and-no-second-copy-of-what-the-card-has): `createSentAhead`
 - [no shader is made in the middle of a world's first picture](rendering-world.md#no-shader-is-made-in-the-middle-of-a-worlds-first-picture): `createWorldWarmup`
 - [no two people of a crowd with the same face, build, hair and clothes](geometry-people-a-f.md#no-two-people-of-a-crowd-with-the-same-face-build-hair-and-clothes): `choicesOf`
+- [nobody ever seen sitting on a chair that is not there yet](motion-visitor.md#nobody-ever-seen-sitting-on-a-chair-that-is-not-there-yet): `createPlacesLaid`
 - [nobody who walks or stands before the eye as a world opens](motion-towns.md#nobody-who-walks-or-stands-before-the-eye-as-a-world-opens): `keptBefore`
 - [one blow that meets the other's blade, throws him back and ends in the right place](motion-fights.md#one-blow-that-meets-the-others-blade-throws-him-back-and-ends-in-the-right-place): `createMeleeExchanges`
 - [one ghost, wraith or spirit that floats before somebody](geometry-props-a-f.md#one-ghost-wraith-or-spirit-that-floats-before-somebody): `cowledShade`
@@ -2970,7 +2971,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/towns](motion-towns.md): 49 components, 6 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
-- [motion/visitor](motion-visitor.md): 12 components, 1 other module
+- [motion/visitor](motion-visitor.md): 13 components, 1 other module
 - [motion/walking](motion-walking.md): 14 components, 8 other modules
 - [motion/weather](motion-weather.md): 5 components, 0 other modules
 - [rendering/animals](rendering-animals.md): 64 components, 14 other modules
@@ -2990,10 +2991,10 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/measure](rendering-measure.md): 16 components, 6 other modules
 - [rendering/mirrors](rendering-mirrors.md): 9 components, 3 other modules
 - [rendering/pages](rendering-pages.md): 10 components, 3 other modules
-- [rendering/people](rendering-people.md): 46 components, 17 other modules
+- [rendering/people](rendering-people.md): 46 components, 18 other modules
 - [rendering/picture](rendering-picture.md): 14 components, 10 other modules
 - [rendering/plants](rendering-plants.md): 20 components, 5 other modules
-- [rendering/premises](rendering-premises.md): 5 components, 5 other modules
+- [rendering/premises](rendering-premises.md): 5 components, 6 other modules
 - [rendering/props](rendering-props.md): 31 components, 0 other modules
 - [rendering/rooms](rendering-rooms.md): 8 components, 2 other modules
 - [rendering/shadows](rendering-shadows.md): 12 components, 0 other modules
