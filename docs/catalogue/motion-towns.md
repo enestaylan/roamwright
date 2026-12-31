@@ -581,7 +581,7 @@ import { beforeGuide, inRows, onFlight, ringOf, rowAlong, seatsOf, strewn } from
 
 const stays = [
   ringOf({ x: 4, z: 8, count: 4, wide: 0.9, rest: 'cross' }), // four on the grass
-  ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk' }), // three who stand and talk
+  ringOf({ x: -6, z: 2, count: 3, wide: 0.6, rest: 'talk', seed: 7 }), // three friends in a loose triangle
   ...rowAlong({ line: [[0, 0], [9, 0]], y: 0.48, perch: 0.48, rest: 'ground' }), // on a low wall, their feet on the ground
   ...onFlight({ from: [0, -4], to: [0, -7], y0: 0, y1: 1.5, steps: 10, width: 9, count: 5 }), // at the sides of a stair, where nobody walks
   beforeGuide({ x: 0, z: 20, yaw: 0, count: 7 }), // who listens to a guide
