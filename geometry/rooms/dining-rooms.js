@@ -21,6 +21,9 @@
  */
 import { fromFront } from './dining-sets.js';
 
+const LEGS = 0x33251c, // of a buttoned chair
+  PLASTER = 0xcfccc2; // behind the cooks
+
 /**
  * A dining chair in cloth with a buttoned back, on wooden legs: a `sofa` for one, without arms.
  *
@@ -29,7 +32,7 @@ import { fromFront } from './dining-sets.js';
  */
 export function buttonedChair(cloth, told) {
   const size = { each: 0.5, deep: 0.56, high: 0.47, back: 0.46, legs: 0.3 };
-  return { thing: 'sofa', seats: 1, arms: 0, lean: 0.12, tufted: 3, wood: 0x33251c, ...size, cloth, ...told };
+  return { thing: 'sofa', seats: 1, arms: 0, lean: 0.12, tufted: 3, wood: LEGS, ...size, cloth, ...told };
 }
 
 /**
@@ -65,7 +68,7 @@ export function seatsRound({ at: [u, v], radius, turn = 0, arc = 2.4, many = 6, 
  * @param {number} [o.color=0x3a3431] The wall's before the kitchen. @param {number} [o.back=0xcfccc2] The one's behind it.
  * @returns {{ thing: string, places: number[][] }[]} Rows for `fromFront`.
  */
-export function kitchenBehind({ at, wide, high, deep = 3.7, way = 1.6, hatch = {}, color = 0x3a3431, back = 0xcfccc2 }) {
+export function kitchenBehind({ at, wide, high, deep = 3.7, way = 1.6, hatch = {}, color = 0x3a3431, back = PLASTER }) {
   const { sill = 1.05, high: tall = 1.15, many = 3 } = hatch,
     long = wide - way - 0.15,
     side = 0.1 + long / 2,
@@ -82,6 +85,23 @@ export function kitchenBehind({ at, wide, high, deep = 3.7, way = 1.6, hatch = {
     { thing: 'refrigerator', places: [[side + long / 4 + 1.2, stoves]] },
     // the wall behind the cooks: what lies beyond is nobody's to see
     { thing: 'piercedWall', wide: wide - 0.2, high, thick: 0.12, tiers: [], color: back, places: [[wide / 2, at + deep]] },
+  ];
+}
+
+/**
+ * The wall the cooks of a small counter have behind them, with a stove under a hood and a table for the plates before it: for a shop whose windows would else show past them.
+ *
+ * @param {object} o
+ * @param {number[]} o.at The wall's middle, `[across, in]`. @param {number} o.wide Metres. @param {number} o.high The ceiling's height. @param {number} [o.color] The wall's.
+ * @returns {{ thing: string, places: number[][] }[]} Rows for `fromFront`.
+ */
+export function cooksWall({ at: [u, v], wide, high, color = PLASTER }) {
+  return [
+    { thing: 'piercedWall', wide, high, thick: 0.12, tiers: [], color, places: [[u, v]] },
+    { thing: 'busyStove', places: [[u + 0.9, v - 0.52]] },
+    { thing: 'extractHood', y: 0, wide: 2.4, deep: 0.9, duct: 1.6, places: [[u + 0.6, v - 0.56]] },
+    { thing: 'steelTable', wide: 1.4, places: [[u - 0.7, v - 0.45]] },
+    { thing: 'platePile', y: 0.9, places: [[u - 0.8, v - 0.45]] },
   ];
 }
 
