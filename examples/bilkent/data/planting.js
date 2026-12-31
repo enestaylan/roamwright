@@ -87,6 +87,26 @@ export const LOW = {
   bramble: { plant: 'bramble', size: 0.9 },
   // the brush before the southern faculties, silver among the green
   silverBrush: { plant: 'thicket', size: 1.9, tones: [[2.9, 2.6, 2.8], [2.5, 2.3, 2.2], [2.1, 2, 1.7]] }, // prettier-ignore
+  // Loose thorn and grey-green foliage above the dry northern walks (north/60, 83, 121).
+  greyThicket: { plant: 'thicket', size: 1.9, tones: [[1.24, 1.02, 1.94], [1.17, 0.94, 1.83]] }, // prettier-ignore
+  greyOleaster: {
+    plant: 'saltbush',
+    size: 1.5,
+    tones: [
+      [0.56, 0.57, 0.6],
+      [0.5, 0.52, 0.55],
+    ],
+  },
+  thorn: { plant: 'thorn', size: 1.25 },
+  bankBrush: {
+    plant: 'thicket',
+    size: 1.2,
+    tones: [
+      [2.15, 1.95, 2.12],
+      [1.9, 1.78, 1.95],
+      [2.28, 2.02, 2.35],
+    ],
+  },
   oleaster: { plant: 'saltbush', size: 1.5 },
   santolina: { plant: 'saltbush', size: 0.8 },
   broom: { plant: 'broom', size: 1.05 },
@@ -146,12 +166,6 @@ export const VERGES = {
   west: [{ side: 1, back: 2.2, deep: 26, tall: 0.95 }],
   southWest: [{ side: 1, back: 2.2, deep: 11, tall: 0.75 }],
   eighth: [{ side: 1, back: 2.5, deep: 12, tall: 0.6, isOutside: true }],
-  ridge: [{ side: -1, back: 2, deep: 3, tall: 0.45 }],
-  grove: [{ side: -1, back: 1.9, deep: 4, tall: 0.5 }],
-  homes: [
-    { side: 1, back: 1.9, deep: 3.5, tall: 0.55 },
-    { side: -1, back: 1.9, deep: 3.5, tall: 0.55 },
-  ],
   outer: [
     { side: 1, back: 1.9, deep: 9, tall: 0.85 },
     { side: -1, back: 0.1, deep: 9, tall: 0.85 },

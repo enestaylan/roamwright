@@ -14,6 +14,7 @@
  */
 import { levelFor, levelsOf, ROUNDING, squareKey } from './filed-parts.js';
 
+const FINEST = 2; // metres a side of the squares most are filed in: a stone is no longer, and a kerb has dozens within a few steps
 const PER = 13; // numbers to a stone: four corners, the way it runs, its length and the height of its two ends
 
 /**
@@ -25,7 +26,7 @@ const PER = 13; // numbers to a stone: four corners, the way it runs, its length
  *   the height of the uppermost at a place, NaN where there is none, and `orderAt` its number, -1 where there is none; `over` and `some` as `createFiledParts` has them.
  */
 export function createFiledStones(nextOrder, tile = 48) {
-  const levels = levelsOf(tile), // of each square the entry of its uppermost stone
+  const levels = levelsOf(tile, FINEST), // of each square the entry of its uppermost stone
     used = [];
   let numbers = new Float64Array(PER * 64),
     orders = new Int32Array(64),
