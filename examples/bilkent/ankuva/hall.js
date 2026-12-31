@@ -5,7 +5,8 @@
  * @module
  */
 
-import { GLOSS, tileSeed } from 'roamwright/geometry/builder/city-surface.js';
+import { GLOSS } from 'roamwright/geometry/builder/city-surface.js';
+import { tileSeed } from 'roamwright/geometry/builder/stuff-seeds.js';
 import { hallBays } from 'roamwright/geometry/premises/open-hall.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 import { lowerShops, upperShops } from './shops.js';

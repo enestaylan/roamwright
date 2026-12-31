@@ -21,13 +21,16 @@ import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
 import { paintedLine } from './painted-line.js';
 import { metalBench } from './sheet-metal.js';
+import { layBooks } from './shelf-books.js';
+import { BOOK_CLOTHS } from './shelved-books.js';
 import { STOCK_FORMS } from './stock-forms.js';
 import { tellRow } from './stock-rows.js';
 import { strokesOf } from './stroke-letters.js';
 import { timber } from './timber.js';
 import { turned } from './turned.js';
 
-const PLAIN = { ease: 0, step: Infinity, end: 1 };
+const PLAIN = { ease: 0, step: Infinity, end: 1 },
+  COLOURS = [0xb8452f, 0x2f5f8a, 0xd9b24a, 0x3f7a4f, 0xe6e1d4, 0x5a3f63, 0x26292d];
 
 /**
  * What goods look like on a shelf, metres: breadth and height from and to, depth, the gap to the next, and how many of one kind stand together where a shop does not say. A world's own rows say
@@ -35,8 +38,9 @@ const PLAIN = { ease: 0, step: Infinity, end: 1 };
  * how many of them stand over each other (`layers`). What `hangs` reaches up to the rail over it.
  */
 export const GOODS = Object.freeze({
-  books: { form: 'book', wide: [0.012, 0.045], high: [0.18, 0.3], deep: 0.17, gap: 0.001, stuff: 'cloth', run: 2 },
-  files: { form: 'book', wide: [0.05, 0.08], high: [0.3, 0.32], deep: 0.27, gap: 0.004, stuff: 'cloth', run: 4 },
+  books: { form: 'books', wide: [0.4, 0.9], deep: 0.17, stuff: 'cloth' }, // a stretch of them, each of its own cloth and height (shelved-books.js)
+  volumes: { form: 'books', isBound: true, wide: [0.4, 0.9], deep: 0.21, stuff: 'cloth' }, // dictionaries and collected works, each of many volumes
+  files: { form: 'file', wide: [0.05, 0.08], high: [0.3, 0.32], deep: 0.27, gap: 0.004, stuff: 'cloth', run: 4 },
   boxes: { form: 'carton', wide: [0.08, 0.2], high: [0.1, 0.24], deep: 0.16, gap: 0.012, stuff: 'cloth' },
   tins: { form: 'tin', wide: [0.07, 0.075], high: [0.1, 0.12], deep: 0.07, gap: 0.006, stuff: 'polished', round: true },
   bottles: { form: 'bottle', wide: [0.065, 0.085], high: [0.2, 0.3], deep: 0.08, gap: 0.012, stuff: 'polished', round: true, neck: true },
@@ -61,7 +65,8 @@ const rangeOf = range => (Array.isArray(range) ? range : [range, range]);
 function kindOf(goods) {
   const kind = typeof goods === 'string' ? GOODS[goods] : goods;
   if (!kind) throw new Error(`There are no goods "${goods}". They are ${Object.keys(GOODS).join(', ')}.`);
-  if (!STOCK_FORMS[kind.form]) throw new Error(`Goods have no form "${kind.form}". The forms are ${Object.keys(STOCK_FORMS).join(', ')}.`);
+  if (kind.form !== 'books' && !STOCK_FORMS[kind.form])
+    throw new Error(`Goods have no form "${kind.form}". The forms are ${Object.keys(STOCK_FORMS).join(', ')}.`);
   return kind;
 }
 
@@ -72,10 +77,26 @@ const FACING = 0.42; // metres of a shelf one kind of goods has, about, where it
 // Where a good's foot is over its board: what hangs reaches up to the rail over it.
 const footOf = ({ hangs }, room, tall) => (hangs ? room - tall : 0);
 
+// A stretch of books, told or drawn. Gives its length, with the empty end.
+function booksFrom(into, own, { kind, from, to, room, shelf, seed }) {
+  layBooks(into, own, {
+    ...{ from, to, front: shelf / 2 - SET_BACK, deep: Math.min(kind.deep, shelf - SET_BACK - 0.01), high: room - 0.012, seed },
+    ...{
+      full: own.full,
+      labels: own.labels,
+      colors: kind.colors ?? own.colors ?? BOOK_CLOTHS,
+      gloss: kind.gloss,
+      isBound: kind.isBound,
+      lit: own.fits?.lit,
+    },
+  });
+  return to - from;
+}
+
 // Tells the runs of a shelf from its left end to its right: each of one kind, as many behind each other as the shelf is deep. A row is told with the gap behind its last good, and that
 // too stays before the back of the shelf: it would come out through what the shelf stands against.
 function tellRuns(into, own, { kinds, wide, room, shelf }) {
-  const { colors, full, seed, tickets } = own,
+  const { colors = COLOURS, full, seed, tickets } = { ...own, colors: own.colors ?? undefined },
     chance = mulberry32(seed),
     between = range => rangeOf(range)[0] + (rangeOf(range)[1] - rangeOf(range)[0]) * chance(),
     pick = list => list[Math.floor(chance() * list.length)],
@@ -84,6 +105,10 @@ function tellRuns(into, own, { kinds, wide, room, shelf }) {
     before = null;
   for (let run = 0; x < wide / 2 - 0.03 && run < 400; run++) {
     const kind = pick(kinds);
+    if (kind.form === 'books') {
+      x += booksFrom(into, own, { kind, from: x, to: kinds.length > 1 ? Math.min(wide / 2, x + between(kind.wide)) : wide / 2, room, shelf, seed: seed + run * 13 }) + 0.012; // prettier-ignore
+      continue;
+    }
     let label = kind.labels ? pick(kind.labels) : undefined;
     if (label !== undefined && label === before) label = pick(kind.labels); // not twice the same side by side
     before = label ?? null;
@@ -128,13 +153,15 @@ export const shelfGoods = definePart(
     deep: [null, 0.03, 3, 'm'],
     high: [null, 0.03, 4, 'm'], // no higher than this
     goods: ['boxes'], // one of GOODS, or a table row like them; a list of these, for runs of each
-    colors: [[0xb8452f, 0x2f5f8a, 0xd9b24a, 0x3f7a4f, 0xe6e1d4, 0x5a3f63, 0x26292d]],
+    colors: [null], // null, those such goods have: `BOOK_CLOTHS` for books
+    labels: [0, 0, 1], // the share of books with a white call label at the foot of their backs
     run: [null, 1, 60], // how many of one kind side by side; null, as such goods stand
     full: [0.94, 0, 1],
     tickets: [null], // the names of the prices on the sheet of the room's painter, one of them under each run
   },
   (into, own) => {
-    const { fits, goods, colors, run, full, detail, seed } = own,
+    const { fits, goods, run, full, detail, seed } = own,
+      colors = own.colors ?? COLOURS,
       wide = (own.wide ?? fits?.wide ?? 1) - 0.02,
       room = own.high ?? fits?.high ?? 0.35,
       shelf = own.deep ?? fits?.deep ?? 0.3,
@@ -147,6 +174,10 @@ export const shelfGoods = definePart(
       kind = kinds.length > 1 ? kinds[Math.floor(chance() * kinds.length)] : kinds[0],
       between = range => rangeOf(range)[0] + (rangeOf(range)[1] - rangeOf(range)[0]) * chance(),
       deep = Math.min(kind.deep, shelf - 0.02); // each stands up to so far back from the edge
+    if (kind.form === 'books') {
+      booksFrom(into, own, { kind, from: -wide / 2, to: wide / 2, room, shelf, seed });
+      return {};
+    }
     within(into, kind.stuff ?? 'cloth', own, builder => {
       const isRound = kind.round ?? STOCK_FORMS[kind.form].round === 2,
         gap = kind.gap ?? 0.008,
@@ -160,7 +191,7 @@ export const shelfGoods = definePart(
           const hue = C(hues[Math.floor(chance() * hues.length)]),
             tone = 0.75 + 0.35 * chance();
           color = hue.map(value => Math.min(1, value * tone));
-          size = [between(kind.wide) * (detail > 1 ? 4 : 1), Math.min(room - 0.02, between(kind.high))];
+          size = [Math.min(wide * 0.999, between(kind.wide) * (detail > 1 ? 4 : 1)), Math.min(room - 0.02, between(kind.high))];
         }
         left--;
         const [broad, tall] = size,

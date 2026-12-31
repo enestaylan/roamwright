@@ -8,6 +8,19 @@ title: geometry/rooms
 
 Every module of `geometry/rooms/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A bedroom that somebody lives in, each its own: a residence, a hotel for long stays, a flat, a barracks
+
+`belongings` of `geometry/rooms/belongings.js` ([Groups and places](place.md)). What one who lives in a bedroom has there, by a seed: how full the shelf is, a lamp and a laptop on the desk, prints or small lights over the bed, shoes before it, a soft toy on it, a box on the wardrobe, a rack of clothes to dry. Nobody has all of it, and no two have the same.
+
+```js
+import { belongings } from 'roamwright/geometry/rooms/belongings.js';
+
+const hers = belongings({ seed: 7, left: 2, over: () => ({ against: 'left', along: 0.8 }) });
+const room = [{ thing: 'bed', against: 'left', along: 0.8, ...hers.bed }, ...hers.walls];
+```
+
+**Gives back:** How `full` a `boxShelf` is; words for the row of the bed (`bears`, `down`); what the desk and the wardrobe bear; rows for the wall over the bed; and what stands on the floor, `along` a wall from the window (1) to the door (0), for the caller to say by which wall; the rack `isByWindow`; and what a `rug` is told, for the middle of the room.
+
 ## A board game on a table, with its pieces, or spilled on the floor
 
 `buildGameBoard` of `geometry/rooms/board-game.js` ([Wholes](whole.md)). A game played on the ground or a table top: a long wooden board with two rows of hollows, the small pieces lying in them, and the same pieces spilled. Metres, the foot of the board and the ground under the pieces at the origin. Worker-safe.
@@ -122,7 +135,7 @@ const { heightAt, seats } = tieredHall(room, { wide: 12, rows: 11, rise: 0.3 });
 tieredHall(room, { kind: 'auditorium', wide: 14, rows: 12, radius: 14, stage: { high: 0.9, deep: 6 }, boards: null }); // a theatre
 ```
 
-**Gives back:** In the room's own metres: the floor's height, the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
+**Gives back:** In the room's own metres: the floor's height, how high over the ground it is open underneath (0 where it is solid), the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
 
 ## A palace's or a fort's gate barred from inside, whole or battered
 
@@ -305,6 +318,25 @@ walls[3]; // `from`, `to` and `holes`, for whatever builds a wall between two co
 
 **Gives back:** Its walls in order.
 
+## A row of shops of which each is itself, told by what it sells and its colours
+
+`clothesHouse` of `geometry/rooms/shop-fitouts.js` ([Groups and places](place.md)). Whole shops told by a few words each: one that sells clothes, one of shelves to walk between (a chemist's, toys, things for the house), one of counters and tables (telephones, watches, spectacles, chocolate) and one that shows rooms as at home. A shop's own colours, goods, names and furniture make it itself; the sets are those of `shop-sets.js`. Rows come in the room's own measure and `fromFront` lays them in the plan.
+
+```js
+import { fromFront } from 'roamwright/geometry/rooms/dining-sets.js';
+import { clothesHouse, shelfHouse } from 'roamwright/geometry/rooms/shop-fitouts.js';
+
+const NAVY = [0x31405a, 0x5f7ea6, 0xe2dfd6];
+const jeans = clothesHouse({ wide: 12, deep: 11, colors: NAVY, wears: [{ coat: NAVY[1], legs: NAVY[0] }], desk: { name: 'INDIGO' } });
+const chemist = shelfHouse({ wide: 8, deep: 11, stock: ['boxes', 'bottles'], head: { names: ['SKIN', 'HAIR'], lit: 0xe0405a } });
+const rooms = [
+  { name: 'jeans', towards: '-z', things: fromFront({ area: [0, 0, 12, 11], towards: '-z' }, jeans) }, // open at z = 11
+  { name: 'chemist', towards: '-z', things: fromFront({ area: [12, 0, 20, 11], towards: '-z' }, chemist) },
+];
+```
+
+**Gives back:** Rows for `fromFront`. **Shown by:** [bilkent/center/fashion-house.js](../../examples/bilkent/center/fashion-house.js), [bilkent/center/shop-rooms-north.js](../../examples/bilkent/center/shop-rooms-north.js).
+
 ## A shimmering veil in an arch, to step through
 
 `portalVeilArrays` of `geometry/rooms/portal-veil.js` ([Parts](part.md)). Pure typed-array geometry of a gateway's veil (`portalVeilArrays`): a flat round-headed arch, the shape of the opening between two jambs under a semicircular head, laid out as rows of quads from its foot to its crown with uvs across it. Worker-safe and free of Three.js.
@@ -316,6 +348,27 @@ const veil = portalVeilArrays({ width: 2.2, height: 3.4 });
 ```
 
 **Gives back:** uv: u 0 to 1 across the opening, v 0 at the threshold to 1 at the crown.
+
+## A shop fitted out as I remember it: its shelves, tables, window and desk, not in even rows
+
+`wallBays` of `geometry/rooms/shop-sets.js` ([Parts](part.md)). The sets of a shop, told as one sees them on the way in: shelves in bays along a wall with a lit band over them, clothes hung and folded along another, shelves to walk between, tables with goods on them, figures on a low block in the window, a desk to pay at before its own wall, places to try things on. Each gives rows of things in the room's own measure, as `dining-sets.js` does for a restaurant, and `fromFront` lays them in the plan.
+
+```js
+import { fromFront } from 'roamwright/geometry/rooms/dining-sets.js';
+import { clothesWall, figures, goodsTables, payDesk, wallBays } from 'roamwright/geometry/rooms/shop-sets.js';
+
+const RIGHT = Math.PI / 2; // from the left wall to the right
+const things = fromFront({ area: [0, 0, 10, 12], towards: '-z' }, [
+  ...clothesWall({ at: [0.1, 6.5], turn: RIGHT, long: 9, colors: [0x2f3f55, 0xd9d4c8] }),
+  ...wallBays({ at: [9.9, 6.5], turn: -RIGHT, long: 9, stock: ['shoes', 'boxes'], head: { names: ['SHOES', 'BAGS'] } }),
+  ...goodsTables({ places: [[5, 4], [5, 6.6]], goods: 'folded' }),
+  ...figures({ at: [2.4, 1], wears: [{ coat: 0x7a2a3a }, { coat: 0x2f3f55, legs: 0x26282a }] }),
+  ...payDesk({ at: [5, 11.9], wide: 3.2, name: 'NORTH' }),
+]);
+const room = { name: 'shop', things, towards: '-z' }; // a room of a plan, x from 0 to 10 and z from 0 to 12, open at z = 12
+```
+
+**Gives back:** Rows for `fromFront`. **Shown by:** [bilkent/center/fashion-house.js](../../examples/bilkent/center/fashion-house.js), [bilkent/center/shop-rooms-north.js](../../examples/bilkent/center/shop-rooms-north.js).
 
 ## A shop of a mall with the goods and labels of my own world on its shelves
 

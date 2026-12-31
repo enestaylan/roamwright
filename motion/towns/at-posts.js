@@ -54,10 +54,11 @@ const pickOf = (weights, chance) => {
  * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] A place kept free for a while (kept-free.js): whoever works in it or goes through it comes when that is over.
  * @param {number} [o.hour=12] The hour it begins at.
  * @param {number} [o.seed=0] The same seed gives the same people.
+ * @param {object[]} [o.traffic] The list shared by all who are about on the same ground (`createPlacePeople`): walkers go round whoever keeps a post.
  * @param {object[]} [o.figures] Those who keep them, one for each, where a crowd has dressed them already (late-people.js); else they are made.
  * @returns {{ figures: object[], bodies: object[], middle: { x: number, z: number }, reach: number, update: (dt: number, hour?: number) => void }} One of the `movers` of `standWorldPeople`, as `createPlacePeople` is.
  */
-export function createPosts({ posts, heightAt, free = null, hour: begins = 12, seed = 0, figures: dressed }) {
+export function createPosts({ posts, heightAt, free = null, traffic, hour: begins = 12, seed = 0, figures: dressed }) {
   if (!posts?.length) throw new RangeError('createPosts: give one of its `posts` or more, each with its `spots`');
   const random = mulberry32(seed + 71993),
     covers = [],
@@ -73,7 +74,7 @@ export function createPosts({ posts, heightAt, free = null, hour: begins = 12, s
         ...{ look, ax: 0, az: 0, ground: 0, onGround: false, yaw: 0, speed: 0, travel: 0, gaze: createGaze() },
         ...{ role: 'wait', ph: ownNumber(i, covers, random), s: 0.96 + random() * 0.08 },
       })),
-    steps = createFootSteps({ heightAt, figures });
+    steps = createFootSteps({ heightAt, figures, traffic });
   let now = 0,
     hour = begins;
   const isOn = ({ hours, spots }) => shareAt(hours, hour) > 0.5 && !free?.meets([...spots, spots[0]]);
@@ -121,6 +122,7 @@ export function createPosts({ posts, heightAt, free = null, hour: begins = 12, s
     update(dt, at = hour) {
       hour = at;
       now += dt;
+      steps.begin();
       for (const [i, keeper] of keepers.entries()) {
         const figure = figures[i];
         figure.home = isOn(keeper) ? 1 : -1; // (whoever looks on does not see them come or go: crowd-update.js)

@@ -21,7 +21,6 @@
  * @module
  */
 import * as THREE from 'three';
-import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { placePrism } from '../../geometry/premises/building-solids.js';
 import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { CLOSED_CELL, closedSquares } from '../../geometry/premises/closed-squares.js';
@@ -29,6 +28,7 @@ import { addHouses } from '../../motion/solids/house-solids.js';
 import { comersOf, createWorldComers } from '../../motion/visitor/world-comers.js';
 import { createPrismField } from '../../motion/solids/prism-field.js';
 import { AROUND_AWAITED, drawAround, waitAround } from './drawn-around.js';
+import { readInTurns } from './read-in-turns.js';
 import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
 import { cityMesh } from '../towns/city-mesh.js';
 
@@ -52,10 +52,9 @@ function fittingsOf(plan, { group, kit, spaces, list, places, reach, pending }) 
     ...(holds && { holds }),
     awaited: AROUND_AWAITED,
     reach: () => reach() * (isSeen ? KEEP : 1),
-    async make() {
-      const yieldFrame = kit.turns.join();
-      await yieldFrame();
-      const building = readBuilding(plan),
+    async make(isAwaited) {
+      const yieldFrame = kit.turns.join(),
+        building = await readInTurns(plan, kit, { isAwaited }),
         matrix = new THREE.Matrix4().makeRotationY(building.turn).setPosition(x, building.y, z),
         beside = drawAround({ building, around, kit, matrix, list, yieldFrame, places });
       return { building, beside, made: beside.isFurnished ? await beside.make() : null };

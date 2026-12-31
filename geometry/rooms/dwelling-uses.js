@@ -13,6 +13,8 @@
  * @module
  */
 
+import { belongings } from './belongings.js';
+
 const BIRCH = 0xdcc7a4,
   COVERS = [0x8c9bb0, 0xa8584c, 0xd9d3c4], // of the beds, one after another
   OTHER = { left: 'right', right: 'left' },
@@ -60,6 +62,8 @@ export function doorOfBedroom(sleepers, wide, isMirrored = false) {
  * @param {number[]} [o.covers] Of the beds' covers, one after another.
  * @param {number} [o.cloth] Of the chairs.
  * @param {number} [o.left=1.6] How much lies about on each desk, 0 to 4 things in the mean; 0 for a room nobody has moved into.
+ * @param {number} [o.seed=1] Whose room it is: what is on the shelves and the walls, by the beds and on the wardrobes. Give each room its own.
+ * @param {number} [o.dries] In what share of the rooms a rack with washing stands by the window, as `belongings` has it; 0 for none.
  * @param {boolean} [o.fridge=true] Whether it has a small refrigerator.
  * @returns {import('./room-uses.js').Placed[]} A use, as `ROOM_USES` has them.
  */
@@ -71,6 +75,8 @@ export function bedroom({
   covers = COVERS,
   cloth = 0x23262b,
   left = 1.6,
+  seed = 1,
+  dries,
   fridge = true,
 } = {}) {
   const side = isMirrored ? 'right' : 'left',
@@ -91,11 +97,18 @@ export function bedroom({
             { against: side, along: from(side, middle(2.05, 2)), head },
             { against: 'front', along: 1 - corner, head },
           ],
-    [desk, press] = sleepers < 3 ? [1.2, 0.8] : [1, 0.55]; // metres each has of the walls
+    [desk, press] = sleepers < 3 ? [1.2, 0.8] : [1, 0.55], // metres each has of the walls
+    // the wall over each bed, as `against` and `along` have it for a thing so long
+    overBed = (i, long) =>
+      sleepers === 3 && i === 2
+        ? { against: 'front', along: 1 - corner }
+        : { against: side, along: from(side, middle((sleepers < 3 ? [1.05, 3.1] : [0.5, 2.05])[i], long)) },
+    theirs = places.map(i => belongings({ left, dries, seed: seed * 17 + i, desk, press, over: long => overBed(i, long) }));
   return [
     ...beds.map(({ head: end, ...where }, i) => ({
       ...{ thing: 'drawerBed', ...where, off: 0.02, needed: true },
       told: { head: end, wood, cloth: covers[i % covers.length] },
+      ...theirs[i].bed,
     })),
     ...places.flatMap(i => {
       const along = from(desks, sleepers > 1 ? (sleepers > 2 ? middle(0.52 + i * 1.05, desk) : i * 0.33) : 0.3);
@@ -103,11 +116,12 @@ export function bedroom({
         {
           ...{ thing: 'deskRun', against: desks, along, off: 0.01, needed: true, told: { wide: desk, color: wood } },
           ...{ seats: ['swivelChair', { shell: cloth }], sides: 1, many: 1, askew: left ? 0.8 : 0.1 },
-          bears: left ? [['laptop', -0.1, 0.1, {}, 0.6]] : [],
+          bears: theirs[i].desk,
           left: { many: left, of: ON_DESKS },
           down: { many: left ? 0.45 : 0, of: BY_DESKS },
         },
-        { thing: 'boxShelf', against: desks, along, off: 0, up: 1.28, flat: true, told: { wide: desk, wood } },
+        { thing: 'boxShelf', against: desks, along, off: 0, up: 1.28, flat: true, told: { wide: desk, wood, full: theirs[i].full } },
+        ...theirs[i].walls,
       ];
     }),
     ...places.map(i => ({
@@ -117,11 +131,18 @@ export function bedroom({
         against: sleepers < 3 ? [desks, side, 'front'] : i ? [desks, side] : [side, desks],
         along: sleepers < 3 ? 0.5 : from(i ? desks : side, middle([deep / 2 + 1.03, 3.47, 4.07][i], press)),
       },
-      ...{ needed: true, told: { wide: press, color: wood } },
+      ...{ needed: true, told: { wide: press, color: wood }, bears: theirs[i].wardrobe },
     })),
     ...(fridge ? [{ thing: 'smallFridge', against: ['front', desks, side], along: corner }] : []),
     { thing: 'wasteBin', against: ['front', desks], along: 0.6 },
-    ...(left ? [{ thing: 'rug', along: [0.5, 0.45], flat: true, told: { wide: 0.7, deep: 1.2 }, least: 11 }] : []),
+    ...theirs
+      .flatMap(({ floor }) => floor)
+      .map(({ along, isByWindow, ...thing }) => ({
+        ...thing,
+        against: isByWindow ? 'back' : ['front', desks, side],
+        along: from(desks, along),
+      })),
+    ...(theirs[0].rug ? [{ thing: 'rug', along: [0.5, 0.45], flat: true, told: theirs[0].rug, least: 11 }] : []),
   ];
 }
 
@@ -190,7 +211,7 @@ export const DWELLING_USES = {
     { thing: 'framedPicture', against: ['left', 'right'], along: 0.4, off: 0, up: 1.4, every: 4, flat: true },
     { thing: 'pottedPlant', against: ['back', 'left'], along: 0.98 },
     { thing: 'sortingBins', against: ['front', 'right'], along: 0.9 },
-    { thing: 'wallClock', against: ['front', 'back'], along: 0.5, off: 0, up: 2.1 },
+    { thing: 'wallClock', against: ['front', 'back'], along: 0.5, off: 0, up: 2.1, once: true },
   ],
   televisionRoom: [
     { thing: 'wallScreen', against: 'back', anyway: true, along: 0.5, off: 0, up: 1.2, needed: true },

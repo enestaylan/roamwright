@@ -5,6 +5,7 @@ import { Vector3 } from 'three';
 import { GB } from '../geometry/builder/builder.js';
 import { standing } from '../geometry/props/craft.js';
 import { roomOf } from '../geometry/props/spread.js';
+import { booksOf } from '../geometry/props/shelved-books.js';
 import { gatherStock } from '../geometry/props/stock-rows.js';
 import { buildThing, THINGS } from '../geometry/props/thing-kinds.js';
 import { startRoom } from '../geometry/rooms/room-frame.js';
@@ -22,12 +23,12 @@ test('six tiers, four bays and two sides, with each run resting on a board insid
   assert.ok(new Set(volumes.map(({ free }) => free.wide)).size > 40);
   close(frame.top.at.elements[13], 2.5);
   const rows = into.stock,
-    books = rows.reduce((sum, row) => sum + row.count[0], 0);
-  assert.ok(books > 800 && rows.length < books / 3);
+    books = rows.reduce((sum, row) => sum + booksOf(row.books).length, 0);
+  assert.ok(books > 1100 && rows.length === 48);
   const frames = frame.boards.map(({ at }) => at.clone().invert());
   const used = new Set();
-  for (const { matrix, form, count, size, gap } of rows) {
-    assert.equal(form, 'book');
+  for (const { matrix, form, size } of rows) {
+    assert.equal(form, 'books');
     const bay = frames.findIndex((inverse, i) => {
       const local = matrix.clone().premultiply(inverse),
         [x, y, z] = new Vector3().setFromMatrixPosition(local).toArray(),
@@ -36,7 +37,7 @@ test('six tiers, four bays and two sides, with each run resting on a board insid
         local.elements[10] > 0.99 &&
         Math.abs(y) < 1e-5 &&
         size[1] < board.high &&
-        Math.abs(x) + (count[0] * (size[0] + gap)) / 2 <= board.wide / 2 &&
+        Math.abs(x) + size[0] / 2 <= board.wide / 2 &&
         z < board.deep / 2 &&
         z - size[2] > -board.deep / 2
       );

@@ -32,7 +32,7 @@ const never = () => new Promise(() => {}); // the page is on its way out: nothin
  * @param {string[]} options.lands The ids of the lands, of which a page holds one.
  * @param {(id: string) => (Array<[string, () => any]> | Promise<Array<[string, () => any]>>)} options.stepsOf What builds a
  *   space, as `runLoadingSteps` takes it.
- * @param {(id: string) => any} [options.shapeLand] Begins a land's ground, before its first step asks for it.
+ * @param {(id: string) => any} [options.shapeLand] Shapes a land's ground: begun with the page, before its first step asks for it (`ground`).
  * @param {(id: string) => boolean} options.standsAlone Whether a space can be a page's only one, with no land behind it.
  * @param {(id: string) => string} options.hostOf The land on whose page a space is built.
  * @param {() => boolean} [options.holdsNone] Whether the page is still a title page, which a land is never raised under.
@@ -45,10 +45,11 @@ const never = () => new Promise(() => {}); // the page is on its way out: nothin
  * @param {(id: string, space: object) => void} [options.onReleased] A space was let go: what was made for it goes with it.
  * @param {(id: string, error: Error) => void} [options.onFailed] It could not be built.
  * @param {string} [options.warming='Preparing shaders'] The bar's words while `warm` runs.
- * @returns {{ begin: (id: string) => void, alone: () => (string | null), isLand: (id: string) => boolean,
+ * @returns {{ begin: (id: string) => void, ground: (id: string) => Promise<any>, alone: () => (string | null), isLand: (id: string) => boolean,
  *   ensure: (id: string, arrival?: object) => Promise<any>, finish: (id: string) => void, release: (id: string) => boolean,
  *   renew: () => void }}
  *   - `begin(id)`: the page will hold this land, or this space alone. `alone()`: that space, on such a page.
+ *   - `ground(id)`: what `shapeLand` gives of a land, shaped once and again only after a failure, for the land's own steps to wait for.
  *   - `ensure(id, arrival)` resolves once the space stands. `arrival` (`{ kind, ... }`, by default `'spawn'`) says what to do on the
  *     far side when that is another page: then the promise is never settled, nor is it when the space fails, which `onFailed` tells.
  *   - `finish(id)`: its builders have run, so it stands. `release(id)`: lets it go once left; its next `ensure` builds it afresh.
@@ -74,11 +75,20 @@ export function createSpaceKeeper({
 }) {
   const { spaces, current, isBuilt } = registry,
     isLand = id => lands.includes(id);
+  const grounds = new Map(); // by land, once begun
   let alone = null,
     building = Promise.resolve();
 
+  function ground(id) {
+    if (!grounds.has(id)) {
+      const shaping = Promise.resolve(shapeLand(id));
+      grounds.set(id, shaping);
+      shaping.catch(() => grounds.delete(id)); // a land chosen again after a failure is begun again
+    }
+    return grounds.get(id);
+  }
   function begin(id) {
-    if (isLand(id)) shapeLand(id);
+    if (isLand(id)) ground(id);
     else alone = id; // a space alone has no ground to shape: its own builders make it
   }
   function finish(id) {
@@ -136,5 +146,5 @@ export function createSpaceKeeper({
     const { x, z, yaw } = visitor;
     cross(here, { kind: 'travel', x, z, lx: x - Math.sin(yaw) * AHEAD, lz: z - Math.cos(yaw) * AHEAD, name: 'where you were' });
   }
-  return { begin, alone: () => alone, isLand, ensure, finish, release, renew };
+  return { begin, ground, alone: () => alone, isLand, ensure, finish, release, renew };
 }

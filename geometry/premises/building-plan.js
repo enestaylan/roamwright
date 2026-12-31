@@ -16,6 +16,8 @@
  * @need a building of several storeys whose rooms one walks into, out of a plan as data
  * @module
  */
+import { stuffOver } from '../builder/stuff-seeds.js';
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { cleanOutline, convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { wingsOf } from '../../math/plane/wings.js';
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
@@ -23,7 +25,7 @@ import { fitLift, readLift, stopsOf, withShafts } from './plan-lifts.js';
 import { ceilingOf, cutRooms, SLAB } from './plan-rooms.js';
 import { frameOf, readStair } from './plan-stairs.js';
 import { clearOfOthers, higherThan } from './houses-beside.js';
-import { frontsOf, wallsOf } from './plan-walls.js';
+import { frontSteps, outerDoorsOf, wallSteps } from './plan-walls.js';
 import { entranceSteps } from './entrance-steps.js';
 import { sunkenCourt } from './sunken-court.js';
 import { readHallLantern } from './hall-lantern.js';
@@ -45,29 +47,15 @@ export const ROOM_STYLE = Object.freeze({
 const ROOF = Object.freeze({ kind: 'flat', slope: 0.5, eave: 0.5, surface: 'felt', colour: 0x77736b, wear: 0.5 }), // what it has that says nothing of it
   isIn = (room, [x, z]) => room.parts.some(part => insidePolygon(part, x, z));
 
-/**
- * Reads a plan.
- *
- * For a stair up to a gallery, put the stair area inside the gallery footprint on the upper floor. Use an `inset` for the
- * gallery and `over` for the rest of the hall. The room over the middle of the stair gets the well cut in its floor.
- * Leave a strip of floor between the top step and the open edge. A column below the gallery needs floor over its head too.
- *
- * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `grounded`, `storeys`, `lifts`, `front`, `fronts`, `roof`, `style`; `landAt`, the height of the land by place in its own frame, for a house in a slope; `beside`, what stands wall to wall with it (`withNeighbours`).
- * @returns {{ name: string, at: number[], y: number, turn: number, outline: number[][], storeys: object[], rooms: object[], cells: object[], walls: object[], doors: object[],
- *   fronts: object[], stairs: object[], lifts: object[], roof: object, base: number, top: number, grounded: boolean, beside: object[] }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
- *   its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors),
- *   the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops`
- *   (`stopsOf`).
- * @throws {TypeError | RangeError} What cannot stand, by the names of storey and room.
- */
-export function readBuilding(plan) {
+// Its storeys with their rooms, and which of these are one: what both readings below begin with.
+function* storeySteps(plan) {
   const { name, at = [0, 0], y = 0, turn = 0, cellars = 0, grounded = false, front = {}, fronts = [], roof = {} } = plan,
     who = `The building "${name}"`;
   if (!name) throw new TypeError('A building needs a `name`');
   if (!plan.outline || !plan.storeys?.length) throw new TypeError(`${who} needs an \`outline\` and \`storeys\``);
   const lamps = plan.style?.lamps === null ? null : { ...ROOM_STYLE.lamps, ...plan.style?.lamps },
     style = { ...ROOM_STYLE, ...plan.style, lamps, rail: { ...ROOM_STYLE.rail, ...plan.style?.rail } },
-    stuffOf = (part, told) => (told === null ? null : { ...ROOM_STYLE[part], ...style[part], ...told }),
+    stuffOf = (part, told) => (told === null ? null : stuffOver(stuffOver(ROOM_STYLE[part] ?? {}, style[part]), told)),
     outline = cleanOutline(plan.outline),
     isSloped = roof.kind === 'sloped',
     hasPitches = ['pitched', 'gabled', 'barrel'].includes(roof.kind),
@@ -85,65 +73,70 @@ export function readBuilding(plan) {
     names = plan.storeys.map((told, index) => String(told.name ?? index - cellars)),
     shafts = (plan.lifts ?? []).map((told, index) => readLift(told, { index, names, who })),
     rooms = [],
-    storeys = plan.storeys.map((told, index) => {
-      const own = told.outline ? cleanOutline(told.outline) : outline,
-        where = `${who}, storey ${told.name ?? index}`,
-        storey = {
-          index,
-          name: told.name ?? String(index - cellars),
-          y: level,
-          height: told.height,
-          outline: own,
-          told,
-          where,
-          isCellar: index < cellars,
-        };
-      if (told.lifts) throw new TypeError(`${where}: a shaft goes through storeys: tell \`lifts\` on the plan, with \`from\` and \`to\``);
-      if (!(told.height > 1.5)) throw new RangeError(`${where}: its \`height\` is ${told.height}`);
-      level += told.height;
-      const isTop = index === plan.storeys.length - 1;
-      storey.rooms = withShafts(cutRooms(told.rooms, own, where), shafts, storey).map(room => {
-        const { told: words } = room,
-          raised = words.floorRise ?? 0;
-        if (!Number.isFinite(raised) || !(raised >= 0 && raised < told.height - 1.5) || (raised && (words.sky || words.over)))
-          throw new RangeError(`${where}: a raised floor needs a room with headroom`);
-        const read = Object.assign(room, {
-          ...{ id: rooms.length, storey: index, where: `${where}, room "${room.name}"` },
-          ...{
-            y: storey.y + raised,
-            height: told.height - raised,
-            isSky: words.sky === true,
-            over: words.over ?? null,
-            holes: [],
-            wells: [],
-            taken: [],
-          },
-          ...{
-            floor: stuffOf('floor', words.floor),
-            wall: stuffOf('wall', words.wall),
-            ceiling: words.ceiling === 'open' ? null : stuffOf('ceiling', words.ceiling),
-            isOpenAbove: words.ceiling === 'open',
-            lamps:
-              words.ceiling === 'open'
-                ? null
-                : words.lamps === undefined
-                  ? style.lamps
-                  : words.lamps && { ...ROOM_STYLE.lamps, ...style.lamps, ...words.lamps },
-          },
-        });
-        if (read.ceiling?.follows && !(read.ceiling.follows === 'roof' && isSloped && isTop))
-          throw new TypeError(`${read.where}: a ceiling follows the 'roof', a sloped one right over it`);
-        // what its walls, its boards and its beams end at
-        read.lid = read.ceiling?.follows ? ceilingUnder(over, read.y + ceilingOf(read)) : null;
-        return read;
+    storeys = [];
+  function readStorey(told, index) {
+    const own = told.outline ? cleanOutline(told.outline) : outline,
+      where = `${who}, storey ${told.name ?? index}`,
+      storey = {
+        index,
+        name: told.name ?? String(index - cellars),
+        y: level,
+        height: told.height,
+        outline: own,
+        told,
+        where,
+        isCellar: index < cellars,
+      };
+    if (told.lifts) throw new TypeError(`${where}: a shaft goes through storeys: tell \`lifts\` on the plan, with \`from\` and \`to\``);
+    if (!(told.height > 1.5)) throw new RangeError(`${where}: its \`height\` is ${told.height}`);
+    level += told.height;
+    const isTop = index === plan.storeys.length - 1;
+    storey.rooms = withShafts(cutRooms(told.rooms, own, where), shafts, storey).map(room => {
+      const { told: words } = room,
+        raised = words.floorRise ?? 0;
+      if (!Number.isFinite(raised) || !(raised >= 0 && raised < told.height - 1.5) || (raised && (words.sky || words.over)))
+        throw new RangeError(`${where}: a raised floor needs a room with headroom`);
+      const read = Object.assign(room, {
+        ...{ id: rooms.length, storey: index, where: `${where}, room "${room.name}"` },
+        ...{
+          y: storey.y + raised,
+          height: told.height - raised,
+          isSky: words.sky === true,
+          over: words.over ?? null,
+          holes: [],
+          wells: [],
+          taken: [],
+        },
+        ...{
+          floor: stuffOf('floor', words.floor),
+          wall: stuffOf('wall', words.wall),
+          ceiling: words.ceiling === 'open' ? null : stuffOf('ceiling', words.ceiling),
+          isOpenAbove: words.ceiling === 'open',
+          lamps:
+            words.ceiling === 'open'
+              ? null
+              : words.lamps === undefined
+                ? style.lamps
+                : words.lamps && { ...ROOM_STYLE.lamps, ...style.lamps, ...words.lamps },
+        },
       });
-      for (const room of storey.rooms) rooms.push(Object.assign(room, { id: rooms.length }));
-      const floors = storey.rooms.reduce((sum, room) => sum + room.area, 0),
-        all = polygonArea(own);
-      if (Math.abs(floors - all) > 0.02 * all + 0.5)
-        throw new RangeError(`${where}: its rooms take ${floors.toFixed(1)} square metres of ${all.toFixed(1)}`);
-      return storey;
+      if (read.ceiling?.follows && !(read.ceiling.follows === 'roof' && isSloped && isTop))
+        throw new TypeError(`${read.where}: a ceiling follows the 'roof', a sloped one right over it`);
+      // what its walls, its boards and its beams end at
+      read.lid = read.ceiling?.follows ? ceilingUnder(over, read.y + ceilingOf(read)) : null;
+      return read;
     });
+    for (const room of storey.rooms) rooms.push(Object.assign(room, { id: rooms.length }));
+    const floors = storey.rooms.reduce((sum, room) => sum + room.area, 0),
+      all = polygonArea(own);
+    if (Math.abs(floors - all) > 0.02 * all + 0.5)
+      throw new RangeError(`${where}: its rooms take ${floors.toFixed(1)} square metres of ${all.toFixed(1)}`);
+    storeys.push(storey);
+  }
+  for (const [index, told] of plan.storeys.entries()) {
+    readStorey(told, index);
+    yield;
+  }
 
   // Rooms with no floor between them are one cell.
   const cellOf = room => {
@@ -154,7 +147,22 @@ export function readBuilding(plan) {
     return cellOf(under);
   };
   for (const room of rooms) room.cell = cellOf(room);
+  return {
+    ...{ name, at, y, turn, cellars, grounded, front, fronts, roof, who, style },
+    ...{ outline, over, base, level, shafts, rooms, storeys },
+  };
+}
 
+/**
+ * The reading of a plan in steps, of which none takes long: a page reads a great house over some frames, while whoever makes for it is still on the way.
+ *
+ * @param {object} plan As {@link readBuilding} takes it.
+ * @returns {Generator<void, ReturnType<typeof readBuilding>>}
+ */
+export function* buildingSteps(plan) {
+  const { name, at, y, turn, cellars, grounded, front, fronts, roof, who, style, outline, over, base, level, shafts, rooms, storeys } =
+      yield* storeySteps(plan),
+    { hasPitches } = over;
   storeys.forEach((storey, i) => {
     const over = storeys[i + 1]?.rooms.flatMap(room => room.parts) ?? [];
     for (const room of storey.rooms) {
@@ -181,10 +189,10 @@ export function readBuilding(plan) {
     over.parts = spans.map(cleanOutline);
     if (over.parts.some(part => part.length !== 4)) throw new TypeError(`${who}: each part of a ${roof.kind} roof needs four corners`);
   }
-  const outside = frontsOf({ storeys, front, fronts, cellars });
+  const outside = yield* frontSteps({ storeys, front, fronts, cellars });
   for (const each of outside) each.bare = clearOfOthers(each, each.bare, higherThan(plan.beside, each.levels.at(-1)));
   const lifts = shafts.map(shaft => fitLift(shaft, { storeys, fronts: outside, thick: style.thick })),
-    { walls, doors } = wallsOf({ storeys, style, fronts: outside, landAt: plan.landAt, who });
+    { walls, doors } = yield* wallSteps({ storeys, style, fronts: outside, landAt: plan.landAt, who });
   for (const door of doors) {
     const a = rooms[door.a],
       b = rooms[door.b];
@@ -194,8 +202,10 @@ export function readBuilding(plan) {
     lower.taken.push(approach.outline);
     (lower.approaches ??= []).push(approach);
   }
-  const stairs = storeys.flatMap(storey =>
-    (storey.told.stairs ?? []).map(told => {
+  const stairs = [];
+  for (const storey of storeys)
+    for (const told of storey.told.stairs ?? []) {
+      yield;
       const { where } = storey,
         frame = told.round ? null : frameOf(told, where),
         middle = told.round ?? inStair(frame, frame.along / 2, 0),
@@ -214,19 +224,18 @@ export function readBuilding(plan) {
         room.wells.push(stair);
         above.holes.push(stair);
       }
-      return stair;
-    }),
-  );
-  const cells = [...new Set(rooms.map(room => room.cell))].map(id => {
-    const own = rooms.filter(room => room.cell === id);
-    return {
+      stairs.push(stair);
+    }
+  const cells = Array.from(
+    Map.groupBy(rooms, room => room.cell),
+    ([id, own]) => ({
       id,
       rooms: own,
       isSky: own[0].isSky,
       y0: own[0].court?.floors[0].y1 ?? own[0].y,
       y1: Math.max(...own.map(room => room.lantern?.top ?? room.y + room.height)),
-    };
-  });
+    }),
+  );
   return {
     ...{
       name,
@@ -250,6 +259,34 @@ export function readBuilding(plan) {
     lifts: stopsOf(lifts, { storeys, doors }),
     roof: over,
   };
+}
+
+/**
+ * Reads a plan.
+ *
+ * For a stair up to a gallery, put the stair area inside the gallery footprint on the upper floor. Use an `inset` for the
+ * gallery and `over` for the rest of the hall. The room over the middle of the stair gets the well cut in its floor.
+ * Leave a strip of floor between the top step and the open edge. A column below the gallery needs floor over its head too.
+ *
+ * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `grounded`, `storeys`, `lifts`, `front`, `fronts`, `roof`, `style`; `landAt`, the height of the land by place in its own frame, for a house in a slope; `beside`, what stands wall to wall with it (`withNeighbours`).
+ * @returns {{ name: string, at: number[], y: number, turn: number, outline: number[][], storeys: object[], rooms: object[], cells: object[], walls: object[], doors: object[],
+ *   fronts: object[], stairs: object[], lifts: object[], roof: object, base: number, top: number, grounded: boolean, beside: object[] }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
+ *   its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors),
+ *   the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops`
+ *   (`stopsOf`).
+ * @throws {TypeError | RangeError} What cannot stand, by the names of storey and room.
+ */
+export const readBuilding = plan => atOnce(buildingSteps(plan));
+
+/**
+ * The doors of a plan that lead out of doors, as `readBuilding` has them, without the walls and windows of all its rooms: a third of the work, for whoever only asks where one goes in.
+ *
+ * @param {object} plan As {@link readBuilding} takes it.
+ * @returns {{ at: number[], y: number, turn: number, doors: object[] }}
+ */
+export function readOuterDoors(plan) {
+  const { at, y, turn, cellars, front, fronts, style, storeys } = atOnce(storeySteps(plan));
+  return { at, y, turn, doors: outerDoorsOf({ storeys, style, fronts: atOnce(frontSteps({ storeys, front, fronts, cellars })) }) };
 }
 
 // The ground is cut before a plan has been read, including courts in rooms made by cuts.

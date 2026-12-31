@@ -5,7 +5,7 @@
 import { residenceHouse } from 'roamwright/geometry/premises/residence-plan.js';
 import { ENDS, FLOORS, STAIRS } from '../../data/yurt-76.js';
 import { yurt76 as shell } from '../single.js';
-import { LOOKS, residenceStyle } from './finishes.js';
+import { BEDROOMS, LOOKS, residenceStyle } from './finishes.js';
 
 const windows = ({ near, at }) => ({ near, windows: { ...shell.front.windows, at } });
 
@@ -16,8 +16,8 @@ export const yurt76 = residenceHouse(
     floors: FLOORS,
     stairs: STAIRS,
     seed: 76,
-    bedrooms: { most: 1, wood: 0xdac9ac, covers: [0xe9e8e4, 0xdcd8ce, 0x8c9bb0, 0xb9a48a, 0x6f8a78], more: { floor: { surface: 'veneer', colour: 0x7c443d, wear: 0.15 } } },
+    bedrooms: { ...BEDROOMS, most: 1, wood: 0xdac9ac, covers: [0xe9e8e4, 0xdcd8ce, 0x8c9bb0, 0xb9a48a, 0x6f8a78], more: { floor: { surface: 'veneer', colour: 0x7c443d, wear: 0.15 } } },
     looks: LOOKS,
-    more: { style: residenceStyle({ floor: 0xdad4ca, curtain: 0xf1efea, door: 0xe6dcc6, frame: 0x775a37, skirting: 0x3d2a22 }) },
+    more: { style: residenceStyle({ floor: 0xdad4ca, curtain: 0xf1ebd9, door: 0xe6dcc6, frame: 0x775a37, skirting: 0x3d2a22 }) },
   },
 ); // prettier-ignore

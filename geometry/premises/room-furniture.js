@@ -14,7 +14,7 @@
  *   },
  *   building = readBuilding(plan),
  *   { floors } = buildCell(building, building.cells[0]),
- *   { meshes, solids, lamps } = atOnce(furnishedRoom({ plan, id: 0, within: floors.get(0) }));
+ *   { meshes, solids, lamps } = atOnce(furnishedRoom({ building, id: 0, within: floors.get(0) }));
  * ```
  *
  * @level place
@@ -22,7 +22,6 @@
  * @module
  */
 import { attributeStore } from '../meshes/geometry-view.js';
-import { readBuilding } from './building-plan.js';
 import { fittingSteps } from './room-fittings.js';
 
 /**
@@ -99,12 +98,11 @@ function* asOne(meshes) {
  * The same as plain arrays, for a page to make its meshes of; of what stands in the open round a house one mesh for each stuff.
  *
  * @param {object} o
- * @param {object} o.plan As `readBuilding` takes it. @param {object} [o.open] What stands round a house (`openSteps`), in place of a room: nothing else need be told. @param {number} o.id The room's number in it. @param {number[][][]} o.within Its floor within its walls (`buildCell`). @param {boolean} [o.isStocked=false] Whether somebody paints the goods on its shelves: they come as `goods`, else they are among the meshes.
+ * @param {ReturnType<import('./building-plan.js').readBuilding>} [o.building] The house. @param {object} [o.open] What stands round a house (`openSteps`), in place of a room: nothing else need be told. @param {number} o.id The room's number in it. @param {number[][][]} o.within Its floor within its walls (`buildCell`). @param {boolean} [o.isStocked=false] Whether somebody paints the goods on its shelves: they come as `goods`, else they are among the meshes.
  * @returns {Generator<void, { meshes: { stuff: string, thins: boolean, parts: object }[], solids: object[], occluders: object[], lamps: object[], goods: ReturnType<typeof goodsOf> }>} `parts` as `geometryOf` takes them.
  */
-export function* furnishedRoom({ plan, open = null, id, within, isStocked = false }) {
-  const building = open ? null : readBuilding(plan),
-    { fits, solids, occluders, lamps } = yield* open
+export function* furnishedRoom({ building, open = null, id, within, isStocked = false }) {
+  const { fits, solids, occluders, lamps } = yield* open
       ? openSteps(open, { isStocked })
       : fittingSteps(building, building.rooms[id], within, { isStocked }),
     made = yield* furnitureMeshes(fits),

@@ -17,7 +17,8 @@
  * @need a portico, a colonnade or a curved screen of columns
  * @module
  */
-import { OPEN_SKY, SURFACE, stuffSeed } from '../builder/city-surface.js';
+import { OPEN_SKY, SURFACE } from '../builder/city-surface.js';
+import { stuffSeed } from '../builder/stuff-seeds.js';
 import { C } from '../builder/primitives.js';
 import { cleanOutline } from '../../math/plane/polygon-cut.js';
 import { wornSquare } from './level-decks.js';

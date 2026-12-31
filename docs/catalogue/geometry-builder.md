@@ -189,19 +189,21 @@ scene.add(stones);
 
 ```js
 import { CityFaces, GRASS_LITTER, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { tileSeed } from 'roamwright/geometry/builder/stuff-seeds.js';
 
 const faces = new CityFaces(),
   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
 faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
 faces.panel(0, 0, length, 3); // three metres high
 faces.use(SURFACE.mottledTravertine, [0.8, 0.74, 0.68], 0.1).panel(0, 3, length, 6); // long staggered slabs with open pores
+faces.use(SURFACE.parquet, [0.55, 0.38, 0.22], 0.15, tileSeed(0.19)); // a floor of lacquered boards 19 cm broad
 faces.use(SURFACE.terrazzo, [0.22, 0.22, 0.23], 0.12); // continuous polished stone chips, dulled by foot traffic
 faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pine wood's floor
 ```
 
 **Shown by:** [bilkent/ankuva/hall.js](../../examples/bilkent/ankuva/hall.js), [bilkent/around/masts.js](../../examples/bilkent/around/masts.js).
 
-**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `terrazzo`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `cladding`, `veneer`, `travertine`, `mottledTravertine`, `tactile`, `seamed`, `gutter`, `slabPanels`.
+**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `terrazzo`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `cladding`, `parquet`, `veneer`, `travertine`, `mottledTravertine`, `tactile`, `seamed`, `gutter`, `slabPanels`, `marble`, `honedTravertine`.
 
 **In `GRASS_LITTER`:** `leaves`, `needles`.
 
@@ -378,6 +380,24 @@ const [still, wheels] = parts; // `wheels.places`, where each is put back
 ```
 
 **Gives back:** What stands still first, then each moving part after the one it stands on, and the ropes last.
+
+## The size of a floor's slabs, tiles or boards
+
+`slabSeed` of `geometry/builder/stuff-seeds.js` ([Matter and motion](matter.md)). How large the slabs, tiles and boards of a stuff are: told in metres, and carried by its faces as one byte, their seed. A stuff that has none of its own size refuses to be told one.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { slabSeed, stuffOver, stuffSeed, tileSeed } from 'roamwright/geometry/builder/stuff-seeds.js';
+
+const faces = new CityFaces();
+faces.use(SURFACE.marble, [0.6, 0.55, 0.46], 0.05, slabSeed([0.6, 0.3]));
+faces.use(SURFACE.tile, [0.9, 0.9, 0.9], 0.1, tileSeed(0.15));
+stuffSeed({ surface: 'parquet', tile: 0.19 }); // 19
+// stuffSeed({ surface: 'paint', slab: [1.2, 0.6] }) throws: paint has no slabs
+stuffOver({ surface: 'marble', slab: [0.6, 0.3], wear: 0.1 }, { surface: 'paint' }); // { surface: 'paint', wear: 0.1 }
+```
+
+**Gives back:** 17 to 255. **Shown by:** [bilkent/ankuva/hall.js](../../examples/bilkent/ankuva/hall.js).
 
 ## To hide one tree, crate or person of a thousand that are drawn together
 

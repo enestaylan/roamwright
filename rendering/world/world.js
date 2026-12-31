@@ -35,6 +35,7 @@ import { pageShare } from '../../runtime/frames/frame-share.js';
 import { createWorldLoop } from '../../runtime/frames/world-loop.js';
 import { cardFinishes } from '../gpu/gpu-fence.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
+import { createArrivalWait } from '../../runtime/loading/arrival-wait.js';
 import { createLoadingBar } from '../../runtime/loading/loading-page.js';
 import { createNamedViews, viewInAddress } from '../../runtime/visitor/named-views.js';
 import { createWorldSound, soundFromFirstTouch } from '../../runtime/sound/world-sound.js';
@@ -162,7 +163,7 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  * @param {object} [options.host=globalThis] The browser's window.
  * @returns {Promise<object>} Once the world stands, whether the visitor is in or not: `renderer`, `scene`, `camera`, `worldGroup`, `canvas`,
  *   `kinds` as it was given, `spaces`, `homes`, each part by its name (null where there is none), `page`, `ground(x, z)`, `tellRaised(parts)`, `comers` (`createWorldComers`: what is held
- *   only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `farLand`, for a `build` that adds a `createFarCountry` to set: until it stands no `sight` in it is named, `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds
+ *   only while somebody is near it), `readyBefore(at)`, a promise of all that is made only near the visitor made round a place before they are set down there, null where it is, `comeTo(at)`, the same with a bar over the page if it takes longer than a moment, `followLevel(parts, told, crowds)` and `crowdsAbout()` (`createWorldLevels`), `farLand`, for a `build` that adds a `createFarCountry` to set: until it stands no `sight` in it is named, `free`, what is kept free of people as it opens (`keptBefore`), `nearby`, who walks near the lens, `took`, how many milliseconds
  *   each step of making it lasted (your own `build` and the `waiting` for textures and workers among them), `loop` and `dispose()`.
  * @throws {TypeError} In one line, for an option that is not there or holds what it cannot.
  */
@@ -245,6 +246,9 @@ export async function createWorld(options = {}) {
     const waits = [world.land?.laidBefore?.(at), world.comers.readyBefore(at)].filter(Boolean);
     return waits.length ? Promise.all(waits).then(() => {}) : null;
   };
+  const arrivalWait = createArrivalWait({ text: say.arrival, doc });
+  undo.push(arrivalWait.dispose);
+  world.comeTo = at => arrivalWait(world.readyBefore(at));
   const foresee = at => {
     world.land?.foresee?.(at);
     world.comers.foresee(at);
@@ -279,7 +283,22 @@ export async function createWorld(options = {}) {
     isPeopled = stands.all >= 1;
     world.tellRaised({ [say.people]: stands });
   }
-  host.ROAMWRIGHT = worldContract(world, { page, isShown: () => hasEntered && drawn >= FIRST_FRAMES, draw: drawPicture });
+  // Whoever opens the page within a house sees its rooms when the title goes, never its bare walls: they are made by the first frames, behind it.
+  let isArriving = false;
+  function arriveWithin() {
+    const { x, y, z } = camera.position;
+    if (!world.comers.isWithin({ x, y, z })) return;
+    const ahead = camera.getWorldDirection(camera.position.clone()),
+      ready = world.readyBefore({ x, y, z, look: ahead.add(camera.position) });
+    if (!ready) return;
+    isArriving = true;
+    world.tellRaised({ [say.arrival]: 0 });
+    void ready.then(() => {
+      isArriving = false;
+      world.tellRaised({ [say.arrival]: 1 });
+    });
+  }
+  host.ROAMWRIGHT = worldContract(world, { page, isShown: () => hasEntered && drawn >= FIRST_FRAMES && !isArriving, draw: drawPicture });
   undo.push(() => delete host.ROAMWRIGHT);
   world.free = freeBefore(given.views, { start, named: viewInAddress(host) ?? world.addresses?.view() });
   const standing = make();
@@ -420,6 +439,7 @@ export async function createWorld(options = {}) {
       trees: world.trees?.ready,
       sky: world.sky?.ready,
       people: world.people?.ready,
+      houses: world.premises?.ready,
     });
     world.lamps?.shineOn?.(worldGroup); // on whatever stands there by now, before any of it is drawn
     await begin('picture');
@@ -562,7 +582,7 @@ export async function createWorld(options = {}) {
         solids: spaces.solids,
         visitor: world.visitor,
         host,
-        readyBefore: world.readyBefore,
+        readyBefore: world.comeTo,
         ...(sky?.setHour && { setHour: sky.setHour }),
         ...(sky?.holdRain && { setRain: sky.holdRain }),
       }) ?? null;
@@ -644,9 +664,12 @@ export async function createWorld(options = {}) {
       render(seconds) {
         drawPicture(seconds);
         tellPeople();
-        if (!drawn) canvas.dataset.drawn = ''; // a notice that the page opens can go
+        if (!drawn) {
+          canvas.dataset.drawn = ''; // a notice that the page opens can go
+          arriveWithin();
+        }
         if (++drawn === FIRST_FRAMES && hasEntered) world.quality?.settle?.();
-        if (hasCome || drawn < FIRST_FRAMES || progress.isRaising()) return;
+        if (hasCome || drawn < FIRST_FRAMES || progress.isRaising() || isArriving) return;
         hasCome = true;
         progress.end();
         // what the card is still at would stand still before the visitor

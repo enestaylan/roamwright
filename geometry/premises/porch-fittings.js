@@ -15,7 +15,8 @@
  * @need a lettered board over a door, round lamps in the underside of a porch or the ceiling of a hall
  * @module
  */
-import { OPEN_SKY, stuffSeed, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { stuffSeed } from '../builder/stuff-seeds.js';
 import { C } from '../builder/primitives.js';
 import { layWriting, textWidth } from '../towns/sign-letters.js';
 import { buildBlock } from './level-faces.js';

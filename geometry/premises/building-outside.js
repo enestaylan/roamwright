@@ -16,7 +16,8 @@
  * @need the outside of a building whose rooms are walked into
  * @module
  */
-import { CityFaces, OPEN_SKY, ROOM, SURFACE, stuffSeed, wallFrame } from '../builder/city-surface.js';
+import { CityFaces, OPEN_SKY, ROOM, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { stuffOver, stuffSeed } from '../builder/stuff-seeds.js';
 import { C } from '../builder/primitives.js';
 import { addPane } from '../towns/city-window.js';
 import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
@@ -155,7 +156,10 @@ export function buildOutside(building, { closed = false } = {}) {
     for (const { from, to, high } of raised) {
       const last = faces.faces;
       faces.place(frame, OPEN_SKY);
-      use(faces, { ...FRONT_DEFAULTS.wall, seed: (front.number * 17 + 5) & 255, ...front.words.wall, ...front.own?.at(-1)?.wall });
+      use(
+        faces,
+        stuffOver(stuffOver({ ...FRONT_DEFAULTS.wall, seed: (front.number * 17 + 5) & 255 }, front.words.wall), front.own?.at(-1)?.wall),
+      );
       wallRound(faces, { across: [from, to], up: [front.levels.at(-1), high] });
       endUnder(faces, last, underRoof, seams);
     }
@@ -207,13 +211,13 @@ export function buildOutside(building, { closed = false } = {}) {
       if (pitched)
         pitchRoof(faces, piece, {
           top,
-          roof: { ...roof, gable: { ...fronts[0].words.wall, ...roof.gable } },
+          roof: { ...roof, gable: stuffOver(fronts[0].words.wall ?? {}, roof.gable) },
           within: storey.outline,
           isCovered,
           beside: neighbours,
         });
       else if (roof.kind === 'gabled') {
-        gabledRoof(faces, piece, { top, roof: { ...roof, gable: { ...fronts[0].words.wall, ...roof.gable } } });
+        gabledRoof(faces, piece, { top, roof: { ...roof, gable: stuffOver(fronts[0].words.wall ?? {}, roof.gable) } });
       } else {
         const { surface = 'render', colour = UNDERSIDE.colour, wear = 0.3, slab } = roof.ends ?? {};
         use(faces, roof);

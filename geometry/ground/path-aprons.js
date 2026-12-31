@@ -46,11 +46,12 @@ function direction(onRoad, x, z, ux, uz) {
  * @param {number} [options.run=1.5] Metres up to the pavement.
  * @param {number} [options.rise=-0.13] Height of the asphalt relative to the walk.
  * @param {number} [options.flare=0.8] Metres to either side for the returning kerb.
+ * @param {number} [options.back=1] Metres the low end reaches back under the road. Take more where a broad way meets a kerb that bends away from it, or a strip of the pavement stays standing there.
  * @param {object} [options.paving] Finish for `crossingApron`.
  * @param {(x: number, z: number) => boolean} [options.include] Which meetings to use.
  * @returns {object[]} Areas for `layGround`. A narrow island needs its own through apron with zero run.
  */
-export function pathAprons({ line, width }, isOnRoad, { run = 1.5, rise = -0.13, flare = 0.8, paving, include } = {}) {
+export function pathAprons({ line, width }, isOnRoad, { run = 1.5, rise = -0.13, flare = 0.8, back = 1, paving, include } = {}) {
   const areas = [];
   for (let i = 1; i < line.length; i++) {
     const [x, z] = line[i - 1],
@@ -76,7 +77,7 @@ export function pathAprons({ line, width }, isOnRoad, { run = 1.5, rise = -0.13,
         for (const off of [-width / 2, width / 2]) while (foot < 1 && isOnRoad(...at(foot, off))) foot += 0.1;
         const top = foot + run;
         if ([-width / 2, 0, width / 2].some(off => isOnRoad(...at(top, off)))) continue;
-        areas.push(...crossingApron({ from: at(-1), to: at(top), run, width, flare, rise, paving }));
+        areas.push(...crossingApron({ from: at(-back), to: at(top), run, width, flare, rise, paving }));
       }
     }
   }

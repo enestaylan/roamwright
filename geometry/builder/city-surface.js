@@ -10,6 +10,7 @@
  * faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
  * faces.panel(0, 0, length, 3); // three metres high
  * faces.use(SURFACE.mottledTravertine, [0.8, 0.74, 0.68], 0.1).panel(0, 3, length, 6); // long staggered slabs with open pores
+ * faces.use(SURFACE.parquet, [0.55, 0.38, 0.22], 0.15, tileSeed(0.19)); // a floor of lacquered boards 19 cm broad
  * faces.use(SURFACE.terrazzo, [0.22, 0.22, 0.23], 0.12); // continuous polished stone chips, dulled by foot traffic
  * faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pine wood's floor
  * ```
@@ -64,10 +65,10 @@ export const SURFACE = Object.freeze({
   grass: 16,
   gravel: 17,
   lamp: 18, // dark by day, alight in its own colour by night; its wear is how much it is dimmed
-  signal: 19, // alight by day and by night
+  signal: 19, // alight by day and by night; in a room its wear is how much the night takes from it: glass with the sky behind it (`SKY_GLASS`)
   quay: 20, // a wall in water: its metres up are counted from the water's level
   cloth: 21,
-  tile: 22, // glazed and square: a pool's, a kitchen's, a washroom's; its seed is the side of one in centimetres, ten where it is under two
+  tile: 22, // glazed and square: a pool's, a kitchen's, a washroom's; its seed is the side of one in centimetres, ten where it is under two; from thirty they are nearly of one shade
   steel: 23, // bright sheet that has been rubbed one way: a counter, a flue, a can; dull and dented as it wears
   pantiles: 24, // a sloping roof's hollow tiles: metres along are along its eaves, metres up run up its slope
   rubble: 25, // stones as they came from the hill, no two of one size, in wide joints of lime: old towers, terraces, a town's old wall
@@ -77,6 +78,7 @@ export const SURFACE = Object.freeze({
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
   travertinePanels: 34, // vein-cut panels a metre wide, shallow and deep courses with flush joints
   cladding: 35, // smooth sheets hung on a wall in line with dark open joints, of three breadths and two heights; its seed is their module in centimetres, 60 to 180
+  parquet: 40, // narrow boards end to end under a lacquer, a gymnasium's floor or laminate: metres up run along them; its seed is the breadth of one in centimetres, seven where it is under two
   veneer: 31, // sheets of thin wood on board, varnished: wainscots, cupboards, doors; metres up run along its grain
   travertine: 32, // sawn slabs in courses, hardly a shade between them, the stone's level beds and pits in each; on a floor the same slabs, larger
   mottledTravertine: 36, // long slabs with dark, porous beds interleaved with tight, pale ones
@@ -84,31 +86,13 @@ export const SURFACE = Object.freeze({
   seamed: 37, // sheet metal in long trays with standing seams between them, or boards with a groove: metres along run across them; its seed is a tray's breadth in centimetres, fifty where it is under ten
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
   slabPanels: 38, // thin slabs of stone or cast panels hung before a wall; its seed is the size of one (`slabSeed`)
+  marble: 41, // polished slabs in rows, each begun elsewhere, clouds and veins in every one, hair joints: a hall's floor, a stair, a lift's surround; its seed is the size of one (`slabSeed`)
+  honedTravertine: 42, // the same of travertine sawn along its beds and rubbed smooth, not to a mirror
 });
 
-const SLAB_UNIT = 0.3; // metres
+/** The wear of `signal` for glass in a roof as seen from the room under it: the day shines through it, and by night hardly the glow of a town. */
+export const SKY_GLASS = 0.96;
 
-/**
- * The seed that tells `SURFACE.slabPanels` how large its slabs are. Low broad ones lie in courses, each begun elsewhere; upright ones stand side by side, their heads at no one height;
- * panels over two metres both ways stand in line.
- *
- * @param {number[]} size `[wide, high]`, metres, taken to the next 30 cm, 4.5 at the most.
- * @returns {number} 17 to 255.
- */
-export function slabSeed(size) {
-  const [wide, high] = size.map(metres => Math.max(1, Math.min(15, Math.round(metres / SLAB_UNIT))));
-  return wide * 16 + high;
-}
-
-/**
- * The seed of a stuff told in words: of `slabPanels` it is the size of its slabs, which it must have, of tile the width of one tile, of anything else what it was given.
- *
- * @param {{ surface?: string, slab?: number[] | null, tile?: number }} stuff Its name in {@link SURFACE}, and `[wide, high]` of its slabs, 1.2 by 0.6 metres unless told, or the side of a tile in metres.
- * @param {number} [seed=0] 0 to 255.
- * @returns {number} 0 to 255.
- */
-export const stuffSeed = ({ surface, slab, tile }, seed = 0) =>
-  surface === 'tile' ? tileSeed(tile) : surface === 'slabPanels' ? slabSeed(slab ?? [1.2, 0.6]) : seed;
 /** A solid corner carries its surface in six bits and its two worn sides (`wornSides`) in the remaining bits. */
 export const SURFACES = 64;
 
@@ -164,17 +148,14 @@ const FIRST_FACES = 128;
 const CORNERS = 4;
 const DRIP_FADES = 2.2; // metres under a ledge over which the dirt washed off it fades out
 
-/**
- * On tiled faces the material reads the seed as a length. Keep the joints at the same spacing round corners.
- * @param {number} [tile=0.1] Side of a square tile, metres.
- * @returns {number} Centimetres in one byte, as `faces.use(SURFACE.tile, colour, wear, tileSeed(0.15))` takes them.
- */
-export function tileSeed(tile = 0.1) {
-  return Math.max(2, Math.min(255, Math.round(tile * 100)));
-}
-
 /** Seeds of `grass` with fallen `leaves` or paired pine `needles`. They lie in drifts and thin out where feet pass. */
 export const GRASS_LITTER = Object.freeze({ leaves: 251, needles: 252 });
+
+/**
+ * Seed of `covered` turf that is worn down to the very earth its cover names there: pale tan on one hill, red on another. With any other seed the
+ * trodden places of every lawn show one and the same grey-brown earth.
+ */
+export const OWN_EARTH = 253;
 
 /** Seed for `granite` on an area's edge: one coping stone per side of the outline, its joints following the mitres. */
 export const COPING = 249;

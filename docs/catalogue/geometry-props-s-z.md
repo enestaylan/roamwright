@@ -157,6 +157,22 @@ import { stoneCoffin } from 'roamwright/geometry/props/tomb-parts.js';
 stoneCoffin(into, { long: 2.2, lid: 0.16, aside: 0.7, turned: 0.4 }); // opened
 ```
 
+## A concrete stand with room under it: its slab, parapet, cheeks, rails and raking piers
+
+`shellPlan` of `geometry/props/stand-shell.js` ([Parts](part.md)). What carries a raked stand of concrete and closes it: a parapet before the first row with a cap on it, a cheek beside each end with a rail, the smooth slab one sees from below, and pairs of raking piers, padded where people play or walk between them. Under the high end of the rows is room to use.
+
+```js
+import { raisedRows } from 'roamwright/geometry/props/raised-rows.js';
+import { shellPlan, standShell } from 'roamwright/geometry/props/stand-shell.js';
+
+const told = { wide: 26, rows: 9, deep: 0.85, rise: 0.42, base: 0.8 };
+raisedRows(into, { ...told, open: 'shell' }); // the treads and risers alone
+standShell(into, { ...told, piers: 4, pad: 0xa02a30 });
+const { underAt } = shellPlan(told); // how high the slab hangs over the floor, for whoever walks under it
+```
+
+**Gives back:** `under` its height behind the front of the first row, `underAt` the same by place in the frame of `raisedRows`, 0 beside the stand; `long` how far the stand goes back, `top` the height of its last row.
+
 ## A couch to be examined on, a hospital bed, a curtain round it, scales, a drip stand
 
 `paddedTop` of `geometry/props/sickroom-parts.js` ([Parts](part.md)). What a doctor's room and a ward are furnished with: an upholstered top whose head end can be raised, the rail a curtain runs on round a bed, scales with a rod to measure how tall somebody is, and a stand for a drip.
@@ -601,6 +617,16 @@ sofa(into, { seats: 2, cloth: 0xb08a58 });
 sofa(into, { seats: 1, cloth: 0x4d5a3a, arms: 0 }); // a chair without arms
 ```
 
+## A space frame of rods and ball joints under a wide roof
+
+`spaceFrame` of `geometry/props/space-frame.js` ([Parts](part.md)). A space frame: rods in two layers with a ball where they meet, that carries a wide roof over a hall, a station or a showroom and is left to be seen. It hangs under its joint, long along x.
+
+```js
+import { spaceFrame } from 'roamwright/geometry/props/space-frame.js';
+
+spaceFrame(into, { long: 25, wide: 9, bay: 2.3, high: 1.1, color: 0xe0ae1c });
+```
+
 ## A sprig of juniper, a branch in a jug, green on a grave
 
 `sprig` of `geometry/props/sprig-part.js` ([Parts](part.md)). A sprig broken off a bush: a twig that droops, with its needles or its leaves, to be stuck in a hat, laid on a grave or hung over a door.
@@ -727,6 +753,7 @@ buildThing(new GeometryBuilder(), 'slattedBench', { wide: 2, stone: 0xbfbcb2, bo
 - `geometry/props/library-kinds.js`: Where people read and where the books stand.
 - `geometry/props/lift-kinds.js`: The recipes of lifts as one sees them from a floor, with the plate one calls them by and the number over the door.
 - `geometry/props/light-kinds.js`: The recipes of what gives light: lamps, lanterns, torches, braziers and a censer, each a row of parts.
+- `geometry/props/lived-kinds.js`: The recipes of what makes a room somebody's own: boxes, shoes put off, a rack of clothes to dry, small lights and prints on a wall, a soft toy.
 - `geometry/props/lounge-kinds.js`: The recipes of what makes a court, a café or a lobby its own: chairs woven of cane, slats of wood on a wall or by themselves, sound-absorbing panels, beds of pebbles, decks of slatted tiles, round seats of stone, still water in a basin.
 - `geometry/props/maker-kinds.js`: The recipes of what is built, soldered and cut where people learn to make things: boards of circuits, a place to solder at, small drawers, a lens on its arm, robots and a craft on rotors, a lathe, a mill and a grinder.
 - `geometry/props/mall-kinds.js`: The recipes of what a shopping centre has before it and along its streets: the glass gable over its doors, a screen of mesh, its sign on the roof, its lamps, its water and the boxes with its makers' names.
@@ -1098,6 +1125,17 @@ import { timber } from 'roamwright/geometry/props/timber.js';
 timber(into, [0, 0, 0], [0, 2.4, 0], { wide: 0.14, thick: 0.14 }, [0.36, 0.25, 0.15]);
 ```
 
+## Plastic shell seats in a row, for a stand, a waiting room or a stop, in blocks of colour
+
+`shellSeats` of `geometry/props/shell-seats.js` ([Parts](part.md)). A row of plastic seats in one piece, as they are bolted along the steps of a stand, on a school's beam or in a waiting room. Seat and back are one bent sheet with its sides turned up. They stand on the joints of `raisedRows` with nothing told, whole blocks of them in another colour.
+
+```js
+import { shellSeats } from 'roamwright/geometry/props/shell-seats.js';
+
+shellSeats(into, { wide: 6, colour: 0xc23a2a });
+shellSeats(into, { wide: 12, others: [{ row: 7, colour: 0xe2c21e }] }); // on `floor.rows`: the eighth row and all behind it are yellow
+```
+
 ## Sand or snow banked against a wall, a road or a wreck, or a tongue of it over a pavement
 
 `windDrift` of `geometry/props/wind-drift.js` ([Parts](part.md)). Sand or snow that the wind has laid against something or over it: a low mound with a long flank to the wind and a short one behind its crest, thinning to nothing at its edge, on the ground under it.
@@ -1160,6 +1198,17 @@ import { shelving } from 'roamwright/geometry/props/shelf-parts.js';
 
 const { boards } = shelving({ wood: new GeometryBuilder() }, { wide: 3, high: 2.2, shelves: 5, bays: 2, back: false });
 console.log(boards.length); // where what stands on them goes
+```
+
+## Shelves of a library or a bookshop whose books are all different
+
+`shelveBooks` of `geometry/props/shelved-books.js` ([Matter and motion](matter.md)). The books on one shelf as data: each of its own cloth, breadth and height, white call labels at the foot of their backs, sets of one binding among them, a gap where one is out, the last ones leaning, a few lying flat, or a bookend. They are cut out of a few long rows made once (`bookTapes`), so that a hall of many thousand books costs a handful of numbers a shelf. Who draws them reads the same rows: `shelfBooks` as solids, `rendering/props/book-rows.js` on the card. Worker-safe.
+
+```js
+import { booksOf, shelveBooks } from 'roamwright/geometry/props/shelved-books.js';
+
+const shelf = shelveBooks({ wide: 0.8, high: 0.31, seed: 4, labels: 0.8 });
+booksOf(shelf).map(({ x, wide, high, lean, cloth }) => [x, wide, high, lean, cloth]); // from the left end to the right
 ```
 
 ## Solar panels on a roof or in a field
@@ -1287,7 +1336,7 @@ const { position, normal, paint, index } = formShape(STOCK_FORMS.bottle); // one
 
 **Gives back:** `paint` is, for each corner, where on the label it lies (across, up) and what covers it.
 
-**In `STOCK_FORMS`:** `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `mug`, `tumbler`, `tray`, `bag`, `pack`, `book`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`.
+**In `STOCK_FORMS`:** `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `mug`, `tumbler`, `tray`, `bag`, `pack`, `book`, `file`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`.
 
 ## The skeleton of a great beast or a dragon, standing
 

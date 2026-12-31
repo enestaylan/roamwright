@@ -195,17 +195,18 @@ export const shellSeat = definePart(
     of: ['polished'],
     shell: [0x3c4a57],
     pad: [null], // the cloth of a thin pad on it, 0xrrggbb
+    bare: [false], // whether the back of a parted one has none: one sees the seat's colour alone, from behind through the gap
     stays: [0xa9adaf], // the steel that carries the back of a parted one
   },
   (into, own) => {
-    const { fits, tall, thick, lean, dished, waist, corners, rolled, parted, of, shell, pad, stays, detail } = own,
+    const { fits, tall, thick, lean, dished, waist, corners, rolled, parted, of, shell, pad, bare, stays, detail } = own,
       wide = own.wide ?? fits?.wide ?? 0.46,
       deep = own.deep ?? fits?.deep ?? 0.42,
       sheet = shellSheet({ wide, deep, tall, lean, dished, waist, corners, rolled, thick }),
       pieces = !tall ? [[0, 1]] : parted ? [[0, LOUNGE - 0.05], [LOUNGE + 0.2, 1]] : [[0, 1]]; // prettier-ignore
     for (const [from, to] of pieces) {
       within(into, of, own, builder => mouldedSheet(builder, sheet, { from, to, over: 0, under: -thick, detail }, C(shell)));
-      if (pad !== null && detail < 2)
+      if (pad !== null && detail < 2 && !(bare && from > 0))
         within(into, 'cloth', own, builder =>
           mouldedSheet(builder, sheet, { from: from + 0.04, to: to - 0.04, over: 0.016, under: 0, narrower: 0.9, detail }, C(pad)),
         );

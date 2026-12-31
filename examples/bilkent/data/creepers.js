@@ -64,3 +64,14 @@ export const CREEPERS = {
     { along: '54.6,-316.7 60.6,-318.6', full: 0.3, top: -4, plant: 'creeper', colour: LIGHT },
   ],
 };
+
+/** The concrete over the way between MA and the platform before V, all green but for a pier here and there (south-middle/50). */
+export const TERRACE_IVY = [{ along: '58.5,214.1 100.1,215.6', full: 0.96, top: 0.1, dead: 0.14, colour: DARK }];
+
+/** Ivy at the feet of the houses of stone behind their green screen, up to about the sills of the first floor (lojmans/56, 58, 63): `floor` and `high` in metres. */
+export const STONE_IVY = [
+  { way: 423422511, floor: -38, high: 5, along: '150.1,-554 155.9,-554.1 155.9,-556.3 162.8,-556.3 162.8,-554 166.6,-554' },
+  { way: 423422512, floor: -40, high: 4.6, along: '185.5,-550.7 185.5,-548.4 189.2,-548.5 189.2,-550.7 196.1,-550.8' },
+  { way: 423422514, floor: -42.6, high: 4.6, along: '214.7,-535.8 214.7,-542.7 216.9,-542.8 216.8,-546.5' },
+  { way: 423422513, floor: -41.2, high: 4.6, along: '209.2,-523.9 211.4,-523.9 211.4,-520.2 209.1,-520.2 209.2,-513.3' },
+].map(row => ({ ...row, full: 0.62, tongue: 3, top: -0.4, over: 0.05, dead: 0.2, colour: DARK }));

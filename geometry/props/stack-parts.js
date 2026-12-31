@@ -34,9 +34,6 @@ import { shelfGoods } from './goods-shelves.js';
 import { metalBench } from './sheet-metal.js';
 import { timber } from './timber.js';
 
-const BACKS = [
-  0x2f3e52, 0x5a2a2c, 0x3b4a38, 0x7a6a50, 0x23262b, 0x8c3b30, 0x4d5f73, 0xb9ad93, 0x6b4f63, 0x35606a, 0xc9c2b0, 0x9a7b3f, 0x434b54, 0x7f8f8a, 0xd9d4c6, 0x54402f,
-]; // prettier-ignore
 const HONEY = 0xa9753f,
   IRON = 0x2b2d30,
   PANEL = 0.03; // metres through an end panel
@@ -46,17 +43,19 @@ export const bookRun = definePart(
   'bookRun',
   {
     goods: ['books'], // any kind shelfGoods takes
-    colors: [BACKS],
+    colors: [null], // of what stands there; null, those such goods have
+    labels: [0.8, 0, 1], // the share of books with a white call label at the foot of their backs
     full: [0.85, 0, 1], // mean share occupied, varying from bay to bay
     run: [4, 1, 40], // volumes of one work
   },
   (into, own) => {
-    const { fits, goods, colors, full, run, seed, detail, bone } = own,
+    const { fits, goods, colors, labels, full, run, seed, detail, bone } = own,
       { wide = 0.9, deep = 0.25, high = 0.32 } = fits ?? {},
       spread = Math.min(full, 1 - full),
       length = wide * (full + spread * (2 * mulberry32(seed)() - 1)),
       start = standAt(own, [(length - wide) / 2, 0, 0]);
-    if (length >= 0.06) shelfGoods(into, { at: start.at, bone, goods, colors, run, detail, wide: length, deep, high, full: 1, seed });
+    if (length >= 0.06)
+      shelfGoods(into, { at: start.at, bone, goods, colors, labels, run, detail, wide: length, deep, high, full: 1, seed });
     return { free: standAt(own, [length / 2, 0, 0], wide - length, deep, { high }) };
   },
 );

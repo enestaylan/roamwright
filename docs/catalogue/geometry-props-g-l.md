@@ -174,6 +174,19 @@ import { graveMound } from 'roamwright/geometry/props/grave-parts.js';
 const { head } = graveMound(into, { long: 2, wide: 0.9, earth: 0x5d4a35 });
 ```
 
+## A gym machine with a weight stack, a cross trainer
+
+`stackMachine` of `geometry/props/gym-machines.js` ([Parts](part.md)). The machines of a conditioning room, one for each muscle: a seat of pads in a braced frame before a stack of plates, its cam and its arms, and the trainer one strides on with a flywheel in its case.
+
+```js
+import { stackMachine, strideTrainer } from 'roamwright/geometry/props/gym-machines.js';
+
+stackMachine(into, { metal: 0xe9e8e4, pad: 0x9e2c32 }); // arms to push away, from the breast
+stackMachine(into, { arms: 'down', high: 2.1 }); // to pull down from over the head
+stackMachine(into, { arms: 'legs', lean: 0.7 }); // a roll before the shins
+strideTrainer(into, { shown: null }); // switched off
+```
+
 ## A hand that takes a thing where a hand would
 
 `holdOf` of `geometry/props/hold-of.js` ([Matter and motion](matter.md)). How a thing is taken in the hand, read off its shape, for one that nobody told it of: by its middle where a hand goes round it there, by its neck, its stem or its ring where that is the narrower, and in both arms where no hand goes round it at all.
@@ -355,6 +368,17 @@ import * as THREE from 'three';
 import { looseSaddle } from 'roamwright/geometry/props/hand-props.js';
 
 looseSaddle(into, { at: new THREE.Matrix4().makeTranslation(0, 0.9, 0) });
+```
+
+## A shelf with somebody's things on it, a storage box, a pair of shoes, a rack to dry clothes on, fairy lights, prints pinned to a wall, a soft toy
+
+`keptThings` of `geometry/props/lived-parts.js` ([Parts](part.md)). What makes a room somebody's own: what is kept on a shelf, a box with its lid, shoes put off, a rack where the washing dries, a line of small lights, prints pinned up over a bed, a soft toy. Each stands upright at its joint, its front to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { keptThings } from 'roamwright/geometry/props/lived-parts.js';
+
+keptThings(new GeometryBuilder(), { wide: 0.45, deep: 0.27, high: 0.3, full: 1, seed: 4 }); // books, a box, clothes or a few small things
 ```
 
 ## A stand of fruit and vegetables, a bed of ice with fish, a pile of goods on a pallet
@@ -592,6 +616,10 @@ shelfGoods(into, { at: boards[0].at, fits: boards[0], goods: 'books' });
 displayShelves(into, { goods: 'bottles', wide: 1.2, high: 2, metal: 0x4a3626 }); // a wine merchant's
 displayShelves(into, { wide: 1.8, bays: 0.9, says: ['TEA', 'COFFEE'], sign: 0x1f3b30 }); // with a name over each stretch
 ```
+
+**Made of:**
+
+- `geometry/props/shelf-books.js`: Stands books on a shelf, each unlike the next (`shelveBooks`): told, where the room has a painter for its goods, and else as solids.
 
 ## Something to hold that is neither a tool nor a weapon
 
