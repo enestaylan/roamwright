@@ -12,6 +12,7 @@
  */
 
 import * as THREE from 'three';
+import { atOnce, inBreaths } from '../../runtime/frames/in-steps.js';
 import { MASS_KIND, stoneFamily, stonesNoted } from './stone-family.js';
 
 /** How a stone comes to rest, for {@link settleStones} and {@link settleStonesUnder}. */
@@ -193,24 +194,31 @@ function ledgeRest(box, groundAt, rest, out) {
   return true;
 }
 
+const AT_A_STEP = 16; // stones between two steps of the work
+
 // Lets down the stones among `positions`, two numbers of `ranges` to each, and turns their light with them (`turnNormal(at, move)`).
-function settleRanges({ positions, ranges, world, turnNormal }, groundAt, rest) {
+function* settleRangesWork({ positions, ranges, world, turnNormal }, groundAt, rest) {
   const boxes = [],
     home = world && new THREE.Matrix4().copy(world).invert();
-  for (let s = 0; s < ranges.length; s += 2) boxes.push(boxOf(positions, ranges[s], ranges[s + 1], world));
+  for (let s = 0; s < ranges.length; s += 2) {
+    if (s % (2 * AT_A_STEP) === 0) yield;
+    boxes.push(boxOf(positions, ranges[s], ranges[s + 1], world));
+  }
   const lies = createHeap(boxes);
   let moved = 0;
-  boxes.forEach((box, s) => {
-    if (lies(s) || !restOf(box, groundAt, rest, _matrix)) return;
+  for (const [s, box] of boxes.entries()) {
+    if (s % AT_A_STEP === 0) yield;
+    if (lies(s) || !restOf(box, groundAt, rest, _matrix)) continue;
     moved++;
     if (world) _matrix.premultiply(home).multiply(world);
     for (let i = ranges[s * 2]; i < ranges[s * 2 + 1]; i += 3) {
       _corner.fromArray(positions, i).applyMatrix4(_matrix).toArray(positions, i);
       turnNormal(i, _matrix);
     }
-  });
+  }
   return moved;
 }
+const settleRanges = (...given) => atOnce(settleRangesWork(...given));
 
 /**
  * Lets down the stones a builder was given (`GB.add` with a shape of a stone family), before it is meshed or handed to another
@@ -219,14 +227,16 @@ function settleRanges({ positions, ranges, world, turnNormal }, groundAt, rest) 
  * @param {import('../builder/builder.js').GB} builder - Its numbers in the ground's own frame, metres.
  * @param {(x: number, z: number) => number} groundAt - The ground's height at a point.
  * @param {Partial<typeof STONE_REST>} [rest] - Overrides to {@link STONE_REST}.
- * @returns {number} How many were moved.
+ * @param {() => Promise<unknown>} [breathe] - Asked between two steps whether the page should have a frame, for a set that rises while a visitor looks.
+ * @returns {number | Promise<number>} How many were moved, promised when given a breather.
  */
-export function settleStones(builder, groundAt, rest) {
+export function settleStones(builder, groundAt, rest, breathe) {
   const { stones, positions, normals, settled } = builder;
-  if (!stones?.length || settled) return 0;
+  if (!stones?.length || settled) return breathe ? Promise.resolve(0) : 0;
   builder.settled = true; // each is let down once
   const turnNormal = (i, move) => builder.turnNormal(i, _corner.fromArray(normals, i).transformDirection(move));
-  return settleRanges({ positions, ranges: stones, turnNormal }, groundAt, { ...STONE_REST, ...rest });
+  const work = settleRangesWork({ positions, ranges: stones, turnNormal }, groundAt, { ...STONE_REST, ...rest });
+  return breathe ? inBreaths(work, breathe) : atOnce(work);
 }
 
 function boxOf(positions, from, to, world) {
