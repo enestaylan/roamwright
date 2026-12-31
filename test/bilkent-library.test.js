@@ -232,6 +232,7 @@ const strolls = [
   [b, 2, 'link', ['art'], [[14.6, -24.9], [14.6, -28]]],
   [b, 3, 'link', ['humanities'], [[10.9, -24.9], [36, -24.9]]],
   [b, 3, 'group2', ['multimedia', 'group8'], []],
+  [b, 3, 'wc', ['multimedia', 'mediaCafe'], []],
 ]; // prettier-ignore
 
 for (const plan of [a, b])

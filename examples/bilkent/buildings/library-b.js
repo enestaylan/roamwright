@@ -72,7 +72,7 @@ const media = {
         {
           name: 'landing',
           sides: { multimedia: 'open' },
-          things: [{ thing: 'paddedBench', places: [[4.05, 4.4, Math.PI / 2]] }],
+          things: [{ thing: 'paddedBench', places: [[4.25, 4.1, Math.PI / 2]] }],
         },
         {
           cut: 'z',
@@ -93,8 +93,8 @@ const media = {
               cut: 'x',
               at: [24.6],
               parts: [
-                { name: 'wc', ...forUse('washroom'), doors: ['multimedia'] },
-                { name: 'mediaCafe', ...forUse('cafe'), doors: ['multimedia'] },
+                { name: 'wc', ...forUse('washroom'), doors: [{ to: 'multimedia', at: [21.4, 6.6] }] },
+                { name: 'mediaCafe', ...forUse('cafe'), doors: [{ to: 'multimedia', at: [31, 5.6] }] },
               ],
             },
             { ...multimedia, name: 'multimedia' },
@@ -156,7 +156,7 @@ const west = i => {
         name: 'landing',
         sides: { foyer: 'open' },
         doors: i === cellars + 1 ? [{ at: crossing.to, ...passage }] : [],
-        things: [{ thing: 'paddedBench', places: [[4.05, 4.4, Math.PI / 2]] }],
+        things: [{ thing: 'paddedBench', places: [[4.25, 4.1, Math.PI / 2]] }],
       },
       { name: 'wc', ...forUse('washroom'), doors: ['foyer'] },
       {
