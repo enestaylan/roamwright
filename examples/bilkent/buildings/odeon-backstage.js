@@ -36,7 +36,7 @@ function backstage({ side, name, called, things, floor }) {
       wall: { surface: 'paint', colour: 0xe6e0d2, wear: 0.25 },
       ceiling: { surface: 'render', colour: 0xe9e7e0, wear: 0.15 },
       door: { color: OAK },
-      lamps: { every: 2.6, colour: 0xf4e3c4 },
+      lamps: { every: 2.6, colour: 0xf4e3c4, bounce: 2.8 },
       dressing: null,
     },
     front: { wall: STONE, thick: 0.35, windows: null, crown: { kind: 'none' } },
