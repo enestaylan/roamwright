@@ -64,6 +64,8 @@ export const GREENS = {
   wedge: '921.6,-1767.4 925.4,-1768.2 930,-1764.6 934.4,-1758.4 938.2,-1750.6 936.4,-1748.4 928,-1751 922,-1757',
   // the narrow one under low shrubs, the one with its trees, the long one of 1597. Cadde, and that between the halves of the street from the lights
   islands: ['618,-1741.8 650,-1746.4 650,-1741 634,-1741.2', '654,-1748.6 672,-1751.4 672,-1742.2 660,-1740.6 654,-1740.8', '676.6,-1751.4 700,-1752.2 722,-1752.6 722,-1751.6 704,-1749.6 690,-1746.4 677,-1742.6', '664,-1736 672,-1736 671.6,-1720 670.4,-1706 667.6,-1714'],
+  // the paved yard before the washing wing, with the lane under the trees (road/91)
+  yard: '1056.6,-1842.6 1051,-1822 1049.8,-1815.4 1056,-1813.4 1066,-1817 1080,-1822.4 1092,-1827.6 1091,-1831.4 1080,-1828.4 1071.6,-1829 1067.6,-1833 1066,-1841 1062,-1845.4',
   // under the trees between the drive and the west garden
   grove: '938,-1778 948,-1764 962,-1766 976,-1800 984,-1824 976,-1834 966,-1826 950,-1800',
   founder:
@@ -103,15 +105,16 @@ const BELT = { blackPine: 6, cedar: 1.6, ash: 1.6, locust: 1, maple: 0.6 },
 export const WOODS = [
   { name: 'the row behind 1597. Cadde', kinds: { blackPine: 7, cedar: 1, greenCedar: 1 }, apart: 3.7, size: [0.46, 0.76], clear: 1.6, line: '612,-1752 640,-1760.8 665,-1765 700,-1766.4 716,-1766 716,-1775.5 700,-1776 660,-1773 630,-1766 612,-1760' },
   { name: 'the row before the karting', kinds: { blackPine: 7, cedar: 1, greenCedar: 1 }, apart: 3.7, size: [0.42, 0.68], clear: 1.6, line: '722,-1766 760,-1765.6 800,-1766.6 850,-1766.8 850,-1771.6 800,-1772 760,-1772.4 722,-1774.5' },
-  { name: 'below the drive', kinds: { blackPine: 9, cedar: 1 }, apart: 3.3, size: [0.3, 0.5], clear: 1.8, line: '936,-1822 947,-1822 957,-1836 969,-1846 976,-1851 966,-1857 948,-1849 934,-1838' },
-  { name: 'below the forecourt', kinds: BELT, apart: 4.4, size: [0.4, 0.74], clear: 2, line: '976,-1851 990,-1857.4 997,-1868 1006,-1871.4 1017,-1870 1041,-1880 1062,-1889 1080,-1901 1108,-1921.6 1140,-1945 1176,-1971.6 1193,-1986 1190,-2002 1150,-1974 1110,-1946 1070,-1922 1036,-1902 1005,-1883 970,-1861' },
-  { name: 'between the way and the car park', kinds: { blackPine: 6, ash: 1.6, cedar: 1 }, apart: 3.8, size: [0.36, 0.62], clear: 1.3, line: '1104,-1906 1121,-1919 1135,-1929 1154,-1942.6 1177,-1960 1190,-1963 1200,-1964 1204,-1975 1196,-1975 1180,-1962.6 1150,-1939.4 1132,-1926 1118,-1912' },
-  { name: 'above the boulevard', kinds: WOOD, apart: 5, size: [0.5, 0.92], groups: 0.7, ageSpan: 22, clear: 2, line: '1077,-1838 1104,-1850 1122,-1856 1142,-1861 1163,-1867 1184,-1876.6 1201,-1896 1214,-1895 1233,-1886 1231,-1870 1205,-1856 1175,-1843 1150,-1831 1120,-1816 1096,-1802 1080,-1800 1069,-1812 1064,-1824 1072,-1831' },
+  { name: 'below the drive', kinds: { blackPine: 9, cedar: 1 }, apart: 3.8, size: [0.32, 0.54], clear: 1.8, line: '936,-1822 947,-1822 957,-1836 969,-1846 976,-1851 966,-1857 948,-1849 934,-1838' },
+  { name: 'below the forecourt', kinds: BELT, apart: 5.1, size: [0.46, 0.8], clear: 2, line: '976,-1851 990,-1857.4 997,-1868 1006,-1871.4 1017,-1870 1041,-1880 1062,-1889 1080,-1901 1108,-1921.6 1140,-1945 1176,-1971.6 1193,-1986 1190,-2002 1150,-1974 1110,-1946 1070,-1922 1036,-1902 1005,-1883 970,-1861' },
+  { name: 'between the way and the car park', kinds: { blackPine: 6, ash: 1.6, cedar: 1 }, apart: 4.4, size: [0.4, 0.66], clear: 1.3, line: '1104,-1906 1121,-1919 1135,-1929 1154,-1942.6 1177,-1960 1190,-1963 1200,-1964 1204,-1975 1196,-1975 1180,-1962.6 1150,-1939.4 1132,-1926 1118,-1912' },
+  { name: 'above the boulevard', kinds: WOOD, apart: 6, size: [0.56, 0.98], groups: 0.7, ageSpan: 22, clear: 2, line: '1077,-1838 1104,-1850 1122,-1856 1142,-1861 1163,-1867 1184,-1876.6 1201,-1896 1214,-1895 1233,-1886 1231,-1870 1205,-1856 1175,-1843 1150,-1831 1120,-1816 1096,-1802 1080,-1800 1069,-1812 1064,-1824 1072,-1831' },
   { name: 'by the northern bend', kinds: BELT, apart: 5, size: [0.5, 0.86], clear: 2, line: '1224,-1897 1262,-1916 1288,-1906 1300,-1921 1284,-1930 1258,-1927 1228,-1914' },
   { name: 'the grove by the boulevard', kinds: { blackPine: 6, ash: 1 }, apart: 4.6, size: [0.6, 0.95], clear: 2, line: '1296,-1956 1304,-1946 1318,-1950 1322,-1966 1312,-1979 1302,-1977' },
   { name: 'young pines on the slope', kinds: { blackPine: 1 }, apart: 5, size: [0.4, 0.62], clear: 2, line: '1284,-2041 1296,-2050 1306,-2040 1301,-2022 1290,-2020' },
   { name: 'between the two ways out', kinds: { blackPine: 1 }, apart: 3.4, rows: 0.62, size: [0.24, 0.36], clear: 1.6, line: '1219,-2016 1235,-2028 1238,-2025 1226,-2007' },
   { name: 'by the lodge', kinds: BELT, apart: 4.6, size: [0.3, 0.56], clear: 2, line: '921,-1786 931,-1799 937,-1806 939,-1814 930,-1825 922,-1829 905,-1812 903,-1806 914,-1792' },
+  { name: 'between the drive and the west garden', kinds: { blackPine: 5, cedar: 1, plum: 1, maple: 1 }, apart: 5.4, size: [0.3, 0.56], clear: 1.6, line: '946,-1777 952,-1769 962,-1769 968,-1790 976,-1811 981,-1826 975,-1831 967,-1822 956,-1804' },
   { name: 'behind the bus stop', kinds: { blackPine: 3, maple: 2, plum: 1 }, apart: 4.6, size: [0.4, 0.7], clear: 2, line: '941,-1766 950,-1764 956,-1757 951,-1747 945,-1752' },
 ]; // prettier-ignore
 
@@ -129,5 +132,5 @@ export const SINGLES = [
   ['maple', 0.4, '929,-1759.6 933,-1755'],
 ]; // prettier-ignore
 
-/** The upright trees beside the drive, from its mouth to the forecourt (road/90): the line they stand on, and metres from one to the next. */
-export const DRIVE_ROW = { line: '933.4,-1782.6 945,-1801 957,-1819.6 967,-1832.6 973.4,-1837.4', apart: 2.7, kind: 'poplar', size: 0.3 };
+/** The upright trees beside the drive, from its mouth to the forecourt (road/90): how far from its middle, metres from one to the next, and where along it they begin and end. */
+export const DRIVE_ROW = { off: 5.9, apart: 2.9, from: 44, to: 101, kind: 'poplar', size: 0.3 };

@@ -4,6 +4,7 @@ import test from 'node:test';
 
 import { plans } from '../examples/bilkent/buildings.js';
 import mosque, { around, trees } from '../examples/bilkent/buildings/mosque.js';
+import { TOMB_WALK, TOMB_WALK_FROM } from '../examples/bilkent/data/mosque-garden.js';
 import { campusGround, isSoil } from '../examples/bilkent/ground.js';
 import { IN_MOSQUE } from '../examples/bilkent/life/mosque.js';
 import { COURT } from '../examples/bilkent/mosque/court.js';
@@ -42,15 +43,15 @@ test('the long walk climbs to the stops, with the seats and lamps on the bank', 
 });
 
 test('both sides of the planted strip lead over the dark joints to the level octagon', () => {
-  for (const z of [-42.5, -39.5]) {
-    for (let x = 49; x <= 82; x += 0.25) {
+  for (const z of [TOMB_WALK - 1.5, TOMB_WALK + 1.5]) {
+    for (let x = TOMB_WALK_FROM + 0.2; x <= 82; x += 0.25) {
       assert.ok(['flags', 'granite'].includes(paving(x, z)), [x, z, paving(x, z)].join());
       assert.ok(Math.abs(floor(x, z)) < 0.01);
     }
-    for (let i = 0; i < 10; i++) assert.equal(paving(50.2 + 2.92 * i, z), 'granite');
+    for (let i = 0; i < 10; i++) assert.equal(paving(TOMB_WALK_FROM + 1.4 + 2.6 * i, z), 'granite');
   }
-  assert.equal(paving(64, -41), 'soil');
-  assert.equal(paving(84, -41), 'flags');
+  assert.equal(paving(66, TOMB_WALK), 'soil');
+  assert.equal(paving(84, TOMB_WALK), 'flags');
 });
 
 test('one ash in each court planter and all the garden trees clear of paving', () => {

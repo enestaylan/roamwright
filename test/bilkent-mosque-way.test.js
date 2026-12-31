@@ -46,15 +46,16 @@ test('one drives from the corner of Ankuva to the mosque, its car park and the b
 
 test('no tree and no lamp stands on the asphalt, and none in another', () => {
   const { isOnRoad } = roadSheet(),
-    isBed = (x, z) =>
+    inBed = (x, z) =>
       LOT.heads.some(([line, width]) => nearestOnLine(readMapLine(line), x, z).away < width / 2 + 0.1) ||
       LOT.spines.some(line => nearestOnLine(readMapLine(line), x, z).away < 0.9),
-    trees = wayTrees((x, z) => !isOnRoad(x, z));
-  assert.ok(trees.length > 700);
-  for (const { x, z, kind } of [...trees, ...lamps])
-    assert.ok(!isOnRoad(x, z) || isBed(x, z), `${kind} at ${x.toFixed(1)}, ${z.toFixed(1)}`);
-  for (const [i, a] of trees.entries())
-    for (const b of trees.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 0.9, `${a.kind} at ${a.x}, ${a.z}`);
+    trees = wayTrees((x, z) => !isOnRoad(x, z)),
+    told = ({ kind, x, z }) => `${kind} at ${x.toFixed(1)}, ${z.toFixed(1)}`,
+    isNear = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) < 0.9;
+  assert.ok(trees.length > 500);
+  assert.deepEqual([...trees, ...lamps].filter(({ x, z }) => isOnRoad(x, z) && !inBed(x, z)).map(told), []);
+  assert.deepEqual(trees.filter((a, i) => trees.slice(i + 1).some(b => isNear(a, b))).map(told), []);
+  assert.deepEqual(lamps.filter(lamp => trees.some(tree => isNear(lamp, tree))).map(told), []);
 });
 
 test('the bays of the car park lie on it, clear of its planted heads, and it falls gently', () => {

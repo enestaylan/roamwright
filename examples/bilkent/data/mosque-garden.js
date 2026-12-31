@@ -24,11 +24,14 @@ export const FLAGS = { surface: 'flags', colour: 0xdedbd0, wear: 0.16, seed: 2 }
   // The beds lengthen up the hill, with a break for the curved cross walk.
   BEDS = [[27, 5.8], [36, 7.4], [45, 8.4], [54, 10.1], [62, 11.4], [76, 13.6], [84, 15.2]], // prettier-ignore
   // The founder's tomb faces down the long path. Only the family stones and flowers are shown.
-  TOMB = [[78.5, -43.3], [78.5, -38.7], [81.7, -35.5], [86.3, -35.5], [89.5, -38.7], [89.5, -43.3], [86.3, -46.5], [81.7, -46.5]], // prettier-ignore
+  // The middle of the slab walk to it, and where that begins by the way round the garden (road/91).
+  TOMB_WALK = -48,
+  TOMB_WALK_FROM = 53,
+  TOMB = [[78.5, -2.3], [78.5, 2.3], [81.7, 5.5], [86.3, 5.5], [89.5, 2.3], [89.5, -2.3], [86.3, -5.5], [81.7, -5.5]].map(([x, z]) => [x, TOMB_WALK + z]), // prettier-ignore
   UNDER = 4.2,
   RIM = 3.34,
   BLOOM = { thing: 'grassTufts', count: 42, wide: 0.5, deep: 0.68, high: 0.23, flowers: 0.93, flower: [0xb22d23, 0xd8392a, 0x97231e], petal: 0.058, grass: [0x607136, 0x849343] },
-  STONES = [[84, -42.05], [84, -39.95]]; // prettier-ignore
+  STONES = [[84, TOMB_WALK - 1.05], [84, TOMB_WALK + 1.05]]; // prettier-ignore
 
 // the half-round bay in the wall north of the portal, from its western end to its eastern
 const BAY = Array.from({ length: 15 }, (_, i) => [-8 * Math.cos((Math.PI * i) / 14), -76.6 - 5.8 * Math.sin((Math.PI * i) / 14)]);

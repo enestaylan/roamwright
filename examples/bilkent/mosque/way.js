@@ -25,7 +25,8 @@ import {
   WALK_SOUTH,
   WOODS,
 } from '../data/mosque-way.js';
-import { TERRACE, west } from './site.js';
+import { trees as inGardens } from './gardens.js';
+import { onMap, TERRACE, west } from './site.js';
 
 const KERB = 0.13,
   EARTH = { surface: 'unpaved', colour: 0xa99a7e, wear: 0.5 },
@@ -36,6 +37,7 @@ const KERB = 0.13,
   roads = DRIVES.map(({ line, ...row }) => ({ ...row, line: read(line) })),
   cadde = CADDE_WEST.map(({ line, ...row }) => ({ ...row, line: read(line) })),
   spines = LOT.spines.map(read),
+  yard = read(GREENS.yard),
   heads = LOT.heads.map(([line, width]) => ({ line: read(line), width }));
 
 // Rows of cars with their heads at a spine, on both sides of it: a bay's depth and half the bed from its middle line. None within a planted head.
@@ -82,6 +84,7 @@ export const underWays = [
 export const overWays = asphalt => [
   ...mouthFinishes(roads, cadde, { between: asphalt, stuffOf: () => ({ ...asphalt, colour: 0x9a978f, wear: 0.42 }) }),
   { ...asphalt, colour: 0xa09c93, wear: 0.46, points: outline },
+  { ...asphalt, colour: 0x9c9990, wear: 0.5, points: yard },
   ...rows.flatMap(({ marks }) => marks),
   ...spines.map(line => ({ ...BED, line, width: SPINE })),
   ...heads.map(head => ({ ...BED, ...head })),
@@ -93,7 +96,7 @@ export const bays = rows.flatMap(row => row.bays);
 export const TAKEN = [0.25, 0.36];
 
 const lampsBeside = (line, off, apart, from) =>
-  placesAlong(besideLine(line, off), apart, from).map(({ x, z }) => {
+  placesAlong(besideLine(line, off), () => apart, from).map(({ x, z }) => {
     const [dx, dz] = nearestOnLine(line, x, z).aside;
     return { kind: 'roadLamp', x, z, ax: -dz * Math.sign(off), az: dx * Math.sign(off), up: 7.2, arm: 2.1, colour: 0x565b5d };
   });
@@ -144,10 +147,12 @@ export const gardenCover = [
 
 const isClear = clearGround({
   roads: [...roads, ...cadde],
-  houses: [{ footprint: outline }, { footprint: read(LODGE.line) }],
+  houses: [{ footprint: outline }, { footprint: yard }, { footprint: read(LODGE.line) }],
   verge: 1.6,
   apart: 3,
 });
+// the trees told one by one with the gardens, which the woods leave room for
+const told = inGardens.flatMap(({ places }) => places.map(([x, z]) => onMap(x, z)));
 /**
  * The trees and shrubs along the ways.
  * @param {(x: number, z: number) => boolean} isOpen Whether something may grow there.
@@ -157,13 +162,15 @@ export function wayTrees(isOpen) {
   const singles = SINGLES.flatMap(([kind, size, line]) =>
       read(line).map(([x, z], i) => ({ kind, x, z, size: size * (0.88 + ((i * 0.37) % 0.26)) })),
     ),
-    row = placesAlong(read(DRIVE_ROW.line), DRIVE_ROW.apart).map(({ x, z }, i) => ({
-      ...{ x, z, kind: DRIVE_ROW.kind },
-      size: DRIVE_ROW.size * (0.92 + ((i * 0.29) % 0.18)),
-    })),
+    row = placesAlong(besideLine(roads[0].line, DRIVE_ROW.off), () => DRIVE_ROW.apart, DRIVE_ROW.from)
+      .slice(0, Math.ceil((DRIVE_ROW.to - DRIVE_ROW.from) / DRIVE_ROW.apart))
+      .map(({ x, z }, i) => ({ x, z, kind: DRIVE_ROW.kind, size: DRIVE_ROW.size * (0.92 + ((i * 0.29) % 0.18)) })),
     woods = standWoods(
       WOODS.map(({ line, ...stand }) => ({ ...stand, points: read(line) })),
-      { isOpen: (x, z, clear) => isOpen(x, z) && isClear(x, z, Math.min(3, clear)), seed: 9 },
+      {
+        isOpen: (x, z, clear) => isOpen(x, z) && isClear(x, z, Math.min(3, clear)) && told.every(([a, b]) => Math.hypot(a - x, b - z) > 3),
+        seed: 9,
+      },
     );
   return [...singles, ...row, ...woods];
 }
