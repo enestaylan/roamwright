@@ -306,6 +306,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `catenaryCanvas` of `geometry/cloth/catenary-canvas.js`: [its smallest example](geometry-cloth.md#a-canvas-roof-or-an-awning-that-sags-between-four-corners).
 
+## A car park barrier with a cabinet, reflectors and a rest, and room to pass under a raised arm
+
+`boomSolids` of `geometry/towns/parking-boom.js`: [its smallest example](geometry-towns-m-r.md#a-car-park-barrier-with-a-cabinet-reflectors-and-a-rest-and-room-to-pass-under-a-raised-arm).
+
 ## A car park: bays painted in rows, and where the cars stand in them
 
 `carPark` of `geometry/ground/car-park.js`: [its smallest example](geometry-ground.md#a-car-park-bays-painted-in-rows-and-where-the-cars-stand-in-them).

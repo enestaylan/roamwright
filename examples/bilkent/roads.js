@@ -12,7 +12,7 @@ import { roundCorners } from 'roamwright/geometry/ground/smooth-roads.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { disabledBay } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { HOME_CAR } from './data/lojman-life.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
@@ -250,35 +250,6 @@ const withIslands = PARKING.map(readMapLine).filter(points => LOT_ISLANDS.some((
 /** The young trees of the car parks, and the lamps that stand between them, `way` the one the bays are driven into. */
 export const LOT_TREES = between.filter(([x, z], i) => !isLamp(i) && !hasIslands(x, z) && !isByHouse(x, z)).map(([x, z]) => ({ x, z })),
   LOT_LAMPS = between.filter((_, i) => isLamp(i)).map(([x, z, way]) => ({ x, z, way }));
-
-// Where a lane comes into a big car park, `[x, z]` and the way it runs there.
-function gateOf(points) {
-  for (const { line, isLane } of roads) {
-    if (!isLane) continue;
-    for (let i = 0; i + 1 < line.length; i++) {
-      const [a, b] = [line[i], line[i + 1]],
-        isIn = [a, b].map(point => insidePolygon(points, ...point));
-      if (isIn[0] === isIn[1]) continue;
-      let [out, within] = isIn[0] ? [b, a] : [a, b];
-      const long = Math.hypot(within[0] - out[0], within[1] - out[1]),
-        way = [(within[0] - out[0]) / long, (within[1] - out[1]) / long];
-      for (let k = 0; k < 12; k++) {
-        const middle = [(out[0] + within[0]) / 2, (out[1] + within[1]) / 2];
-        if (insidePolygon(points, ...middle)) within = middle;
-        else out = middle;
-      }
-      return { x: within[0] + way[0], z: within[1] + way[1], way };
-    }
-  }
-  return null;
-}
-/** The booms before the big car parks: where the box of each stands, and which way its bar lies over the lane. */
-export const BOOMS = PARKING.map(readMapLine)
-  .filter(points => points.some(point => isNear(point)) && Math.abs(polygonArea(points)) > 1800)
-  .map(gateOf)
-  .filter(Boolean)
-  .map(({ x, z, way: [wx, wz] }, i) => ({ x: x - wz * 2.6, z: z + wx * 2.6, ax: wz, az: -wx, open: i % 3 === 1 ? 1.35 : 0 }))
-  .concat({ x: -188.45, z: 175.9, ax: 0.999, az: -0.045, long: 4.8, open: 0, box: 0xd96035 });
 
 /** Those that are free for anybody's car: all but the two that the car which comes home drives to. */
 export const FREE_BAYS = BAYS.filter(({ x, z }) => !HOME_CAR.bays.some(bay => Math.hypot(bay.x - x, bay.z - z) < 1));
