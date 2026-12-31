@@ -14,7 +14,7 @@ import { avenueLamps, gateWarning, junctionPosts } from '../examples/bilkent/cen
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { furniture } from '../examples/bilkent/furnished.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
-import { classOf, roadAt } from '../examples/bilkent/road-looks.js';
+import { YELLOW, classOf, roadAt } from '../examples/bilkent/road-looks.js';
 import { byLibrary, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bilkent/outskirts.js';
 import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { HABITS } from '../examples/bilkent/life/roads.js';
@@ -55,7 +55,7 @@ test('campus furniture and kerb paint leave the avenue clear while both mapped l
     over: [ox, oz],
   } of humps) {
     const bands = [-0.825, -0.275, 0.275, 0.825].map(d => land.areaAt(x + ox + ux * d, z + oz + uz * d).colour);
-    assert.deepEqual([...new Set(bands)].sort(), [0xe2dfd4, 0xf0ca5e]);
+    assert.deepEqual([...new Set(bands)].sort(), [0xe2dfd4, YELLOW]);
     assert.ok(bands.slice(1).every((colour, i) => colour !== bands[i]));
   }
   const street = ROUND_ROADS.find(road => road.name === '1609. Sokak' && !road.isLane);

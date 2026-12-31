@@ -51,7 +51,7 @@ export const views = [
     place: 'İktisadi, İdari ve Sosyal Bilimler Fakültesi (A, H, MA)',
   },
   { name: 'education', eye: [14, 1.7, 14], look: [42, 5, 38], hour: 16.5, place: 'Eğitim Fakültesi (G)' },
-  { name: 'engineering', eye: [109, 1.7, -329.2], look: [126, 7, -316], hour: 16, place: 'Mühendislik Fakültesi' },
+  { name: 'engineering', eye: [108.6, 1.7, -329.5], look: [126, 7, -316], hour: 16, place: 'Mühendislik Fakültesi' },
   { name: 'rectorate', eye: [112, 1.7, -212], look: [80, 13, -252], hour: 9, place: 'Rektörlük (EA)' },
   { name: 'architecture', eye: [-46, 1.7, 338], look: [-14, 6, 366], hour: 16.5, place: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi' },
   { name: 'food-court', eye: [-33, 1.7, 326], look: [-58, 3.5, 330], hour: 10, place: 'Yemek Alanı · Kitabevi' },
