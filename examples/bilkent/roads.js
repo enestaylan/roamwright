@@ -20,7 +20,7 @@ import {
   ARTS_PARK,
   BEDS,
   COMMITTEE_PARK,
-  EE_PARK,
+  ELECTRICAL_PARK,
   LOWER_PARK,
   MARKET_PARK,
   BLOCK_PARK,
@@ -178,7 +178,7 @@ function markingsOf(lot, isFree, aisles) {
   // One bay, nose to the bank, clear of the white wall of the stair: the asphalt runs on under it (north/89).
   if (lot === STAIR_PARK) return { aisles: [{ line: readMapLine('192.6,-337.2 192.6,-334.65'), width: 3 }] };
   // two rows with their noses to the hedge and to the island, open where one drives in (north/90)
-  if (lot === EE_PARK)
+  if (lot === ELECTRICAL_PARK)
     return {
       aisles: [{ line: readMapLine('189.3,-319 189.3,-297.4'), width: 4.6 }],
       isFree: (x, z) => (x < 190 || z < -310.2 || z > -304.8) && isFree(x, z),

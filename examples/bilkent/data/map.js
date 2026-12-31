@@ -938,7 +938,7 @@ export const PATHS = [
   { width: 2.4, line: '-20,-496.2 32.9,-498.3 40.7,-497 48.5,-493.3 56,-487.8' },
   { width: 2.4, line: '-188.2,438.1 -229.5,440.4 -228.8,458.3 -187.2,456.4' },
   { width: 2.4, line: '-117,486.1 -81.7,492.7' },
-  { width: 2.4, line: '303.7,-615.1 303.4,-649.6' },
+  { width: 2.4, line: '303.7,-615.1 303.4,-654.9' },
   { width: 2.4, line: '326.3,-780.5 326.2,-802 329.2,-828' },
   {
     width: 2.4,
@@ -1148,7 +1148,7 @@ export const LOW_WALLS = [
 ];
 
 /** The car park before the east front of EE: a row of bays along the hedge at the slope's foot, another behind the island by the road, the way in between (north/90). */
-export const EE_PARK = '182,-319.2 197.8,-319.1 197.5,-297.1 181.8,-297.3';
+export const ELECTRICAL_PARK = '182,-319.2 197.8,-319.1 197.5,-297.1 181.8,-297.3';
 
 /** The narrow car park before the committee house, where the cars stand parallel to its aisle. */
 export const COMMITTEE_PARK = '105.5,-451.2 95.9,-442.5 112.3,-424.4 121.9,-433.1';
@@ -1216,7 +1216,7 @@ export const PARKING = [
   MARKET_PARK,
   '210.1,-330.3 211.1,-282.1 204.8,-282 204.4,-330.1',
   BANK_ROW,
-  EE_PARK,
+  ELECTRICAL_PARK,
   '92.2,-311.2 99.9,-325.5 86.7,-332.5 79,-318.2',
   '44.2,28.8 65.3,29.2 65.5,22.6 102.2,23.5 102.2,11.8 98.4,9 45,7.7',
   '25.9,-310.9 40.1,-302.7 64.2,-339.5 49.1,-348.1',
