@@ -32,6 +32,7 @@ import { CLEARING } from './around/lower-bank.js';
 import { isBeyond, treesAround } from './country.js';
 import { GATE_SHRUBS, GATE_WOODS } from './data/gates.js';
 import { DRY_GROUND, DRY_SHRUBS, DRY_TREES, WORKS_ENTRIES, WORKS_FRONT } from './data/dry-ground.js';
+import { NORTHERN_SHRUBS } from './data/northern-verges.js';
 import { TERRACE_PLANTS } from './data/food-terrace.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, LAWNS, PINE_BEND, WOODS } from './data/map.js';
@@ -276,19 +277,22 @@ function bankPlaces(isFree, seed, inPits, isOpen) {
         if (random() > chance || !insidePolygon(bed.points, x, z) || lineDistance(bed.rim, x, z) > deep || !isFree(x, z, kind)) continue;
         if (!buckets.some(x, z, one.r, other => Math.hypot(other.x - x, other.z - z) < one.r)) set.push(one);
       }
-  const onLawns = [...GROUPS, ...DRY_SHRUBS, ...GATE_SHRUBS]
-    .filter(({ half }) => !half)
-    .flatMap(bush => readMapLine(bush.at).map(([x, z]) => ({ x, z, bush })));
+  // These banks are planted independently of the gate and the fountain.
+  const north = mulberry32(seed * 17 + 1),
+    onLawns = [...GROUPS, ...DRY_SHRUBS, ...GATE_SHRUBS]
+      .filter(({ half }) => !half)
+      .flatMap(bush => readMapLine(bush.at).map(([x, z]) => ({ x, z, bush })));
   // (those set one by one on a lawn are told of: they stand on a verge kept mown too)
   for (const { x, z, bush } of [...inPits, ...onLawns])
     for (let k = 0; bush && k < bush.count; k++) {
-      const [turn, out] = [((k + 0.6 * random()) * 6.283) / bush.count, bush.reach * Math.sqrt(0.1 + 0.9 * random())],
+      const draw = NORTHERN_SHRUBS.includes(bush) ? north : random;
+      const [turn, out] = [((k + 0.6 * draw()) * 6.283) / bush.count, bush.reach * Math.sqrt(0.1 + 0.9 * draw())],
         [px, pz] = [x + Math.cos(turn) * out, z + Math.sin(turn) * out];
       const dry = DRY_SHRUBS.includes(bush);
       if (!bush.half && !dry && !isFree(px, pz, bush.kind, true)) continue;
       // A dry bank admits its own tufts, but their spread can reach the road.
       // Draw their sizes and turns first so a clipped tuft changes no neighbour.
-      const plant = { x: px, z: pz, kind: bush.kind, size: sizedBy(random, bush.size), turn: 6.3 * random(), r: 1 };
+      const plant = { x: px, z: pz, kind: bush.kind, size: sizedBy(draw, bush.size), turn: 6.3 * draw(), r: 1 };
       if (!dry || isOpen(px, pz)) set.push(plant);
     }
   // A low fringe at the rim and taller shoots between the stems. Keep the spreading tips off the bench.
