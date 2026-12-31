@@ -347,20 +347,22 @@ function treePlaces(isOpen, seed, clear = [], standing = [], more = [], fillSlop
         size *= 0.8;
       }
       const kind = formOf(name, form ?? of(x, z, 13));
-      if (isTreeless(x, z) || onTrack(x, z, 1.1) || (!isTold && (insidePolygon(eastBank, x, z) || onCut(x, z) || gardenPlots(x, z))))
-        return;
+      if (isBare(x, z, isTold)) return;
       if (form === undefined && (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z))) return;
       numbers.push(x, 0, z, size, kind);
     },
+    isBare = (x, z, isTold = false) =>
+      isTreeless(x, z) || onTrack(x, z, 1.1) || (!isTold && (insidePolygon(eastBank, x, z) || onCut(x, z) || gardenPlots(x, z))),
     isOffWalls = isClearOf(createOutlineField(outlines)),
     ofShrubs = BANKS.filter(({ isBare }) => isBare).flatMap(({ beds }) => beds.map(bedNear)),
-    // on open ground on every side, so that no trunk stands at the very edge of the paving
+    // on open ground on every side, so that no trunk stands at the very edge of the paving; a row looks for its place behind what is kept bare, and is not thinned out by it
     isFree = (x, z) =>
       isOpen(x, z) &&
       !isDry(x, z) &&
       !isOfQuarter(x, z) &&
       !isMown(x, z) &&
       !ofShrubs.some(({ points }) => insidePolygon(points, x, z)) &&
+      !isBare(x, z) &&
       ROUND.every(([dx, dz], i) => i % 2 || isOpen(x + dx * 0.8, z + dz * 0.8)) &&
       isOffWalls(x, z, CROWN),
     // the mixture of the clump a place lies in, whose border wanders
