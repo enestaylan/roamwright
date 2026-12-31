@@ -801,7 +801,7 @@ export const around = {
   aprons: [
     // the land kept under the bridge, and the paved landing where one steps on to it from the road
     { outline: [[-7.4, PORTAL - 6.2], [0, PORTAL - 6.2], [0, PORTAL + 6.4], [-7.4, PORTAL + 6.4]], y: -0.8, surface: 'gravel' }, // prettier-ignore
-    { outline: [[-10, PORTAL - 6.7], [-10, PORTAL - 3], [-10.35, PORTAL - 0.5], [-10.35, PORTAL + 4.5], [-10.2, PORTAL + 6.8], [-7.6, PORTAL + 6.8], [-7.6, PORTAL - 6.7]], y: -0.1, surface: 'granite', colour: 0xa7a298 }, // prettier-ignore
+    { outline: [[-10, PORTAL - 6.7], [-10, PORTAL - 3], [-10.15, PORTAL - 0.5], [-10.15, PORTAL + 4.5], [-10.1, PORTAL + 6.8], [-7.6, PORTAL + 6.8], [-7.6, PORTAL - 6.7]], y: -0.1, surface: 'granite', colour: 0xa7a298 }, // prettier-ignore
     // where the bicycles stand, by the road
     { outline: [[-8.6, 6.8], [-3.4, 6.8], [-3.4, 11.8], [-8.2, 11.8]], y: -0.02, surface: 'setts', colour: 0x8b8781, wear: 0.5 }, // prettier-ignore
     // the landing before the east door
@@ -811,9 +811,9 @@ export const around = {
   ],
   porches: [
     // the wall over the portal, and the beams under it, each lower than the one before it
-    { outline: [[0, PORTAL + 6], [DEEP, PORTAL + 3.8], [DEEP, PORTAL - 3.8], [0, PORTAL - 6]], under: 10.3, thick: 5.5, surface: 'travertinePanels', colour: TRAVERTINE }, // prettier-ignore
+    { outline: [[0, PORTAL + 6], [DEEP, PORTAL + 3.8], [DEEP, PORTAL - 3.8], [0, PORTAL - 6]], under: 10.3, thick: 4.8, surface: 'travertinePanels', colour: TRAVERTINE }, // prettier-ignore
     // and on up to the eaves, before the roof that falls away behind it
-    { outline: [[0, PORTAL + 6], [0.3, PORTAL + 5.82], [0.3, PORTAL - 5.82], [0, PORTAL - 6]], under: 15.8, thick: 0.96, surface: 'travertinePanels', colour: TRAVERTINE }, // prettier-ignore
+    { outline: [[0, PORTAL + 6], [0.3, PORTAL + 5.82], [0.3, PORTAL - 5.82], [0, PORTAL - 6]], under: 15.1, thick: 0.6, surface: 'travertinePanels', colour: TRAVERTINE }, // prettier-ignore
     // the first a little behind the wall it bears
     ...[0.02, 0.75, 1.5, 2.25, 3].map((x, i) => {
       const half = 6 - (x + 0.35) * (2.2 / DEEP);
