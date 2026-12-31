@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 
+import { readBuilding } from '../geometry/premises/building-plan.js';
 import { setDown } from '../geometry/premises/set-down.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createWorldComers, keepWith } from '../motion/visitor/world-comers.js';
+import { drawDoor } from '../rendering/premises/drawn-door.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 import { worldJobs } from '../rendering/world/world-jobs.js';
 import { standWorldPremises } from '../rendering/world/world-premises.js';
@@ -109,6 +111,27 @@ test('who is set down before a window finds the rooms behind it, and for whoever
   }
   assert.equal(facesOf(fading), 0);
   premises.dispose();
+});
+
+test('a door is lit over some frames as it would be at once, and what comes later than the next light is let go', async () => {
+  const building = readBuilding(SMALL_HOUSE),
+    door = building.doors.find(({ name }) => name === 'beside'),
+    materials = new Proxy({}, { get: () => new THREE.MeshBasicMaterial() }),
+    light = { bounds: { x0: 6, x1: 14, y0: 0, y1: 3.4, z0: 0, z1: 12 }, occluders: [], windows: [], lamps: [{ x: 10, y: 3, z: 8 }] },
+    [now, soon] = [0, 1].map(() => drawDoor({ door, building, materials })),
+    lampsOf = ({ group }) => {
+      const all = [];
+      group.traverse(({ geometry }) => all.push(...(geometry?.getAttribute('aInteriorLamp')?.array ?? [])));
+      return all;
+    },
+    how = { yieldFrame: frame };
+  now.lightBy([light, light]);
+  const first = soon.lightSoon([light, light], how),
+    before = lampsOf(soon);
+  assert.ok(before.length > 0 && before.every(value => value > 0), 'it is not dark meanwhile');
+  const second = soon.lightSoon([light, light], how);
+  await Promise.all([first, second]);
+  assert.deepEqual(lampsOf(soon), lampsOf(now));
 });
 
 test('a wall of a turned house faces the way it is turned, however its direction was rounded', () => {

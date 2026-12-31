@@ -8,6 +8,7 @@
  * @level part
  * @module
  */
+import * as THREE from 'three';
 
 /** Turns the side the light of windows comes from, worked out in a building's frame, into the world's. @param {Float32Array} sky `aInteriorSky`. @param {number} turn Radians. */
 export function turnLight(sky, turn) {
@@ -23,8 +24,8 @@ export function turnLight(sky, turn) {
 /**
  * A geometry's corners, held for a light that is worked out later: its own arrays may be let go once the card has them.
  *
- * @param {import('three').BufferGeometry} geometry
- * @returns {{ geometry: import('three').BufferGeometry, position: ArrayLike<number>, normal: ArrayLike<number>, normalStride: number, normalScale: number, count: number }} `normalScale` is what a number of its
+ * @param {THREE.BufferGeometry} geometry
+ * @returns {{ geometry: THREE.BufferGeometry, position: ArrayLike<number>, normal: ArrayLike<number>, normalStride: number, normalScale: number, count: number }} `normalScale` is what a number of its
  *   normals is multiplied by to be a share of one.
  */
 export function cornersOf(geometry) {
@@ -39,4 +40,18 @@ export function cornersOf(geometry) {
     },
     normalScale: normal.normalized ? 1 / (2 ** (normal.array.BYTES_PER_ELEMENT * 8 - 1) - 1) : 1,
   };
+}
+
+const EVEN = { sky: [0.8, 0.06, 0, 0], lamp: [0.32, 0.3, 0.26] }; // what a room is lit by until its own light is worked out
+
+/** Lights a mesh's corners alike, until its room's own light is worked out. @param {THREE.BufferGeometry} geometry */
+export function lightEvenly(geometry) {
+  const count = geometry.getAttribute('position').count,
+    [sky, lamp] = [new Float32Array(count * 4), new Float32Array(count * 3)];
+  for (let i = 0; i < count; i++) {
+    sky.set(EVEN.sky, i * 4);
+    lamp.set(EVEN.lamp, i * 3);
+  }
+  geometry.setAttribute('aInteriorSky', new THREE.BufferAttribute(sky, 4));
+  geometry.setAttribute('aInteriorLamp', new THREE.BufferAttribute(lamp, 3));
 }

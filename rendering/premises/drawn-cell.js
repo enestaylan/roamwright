@@ -18,7 +18,7 @@ import { bakeInteriorLightAsync } from '../light/interior-bake.js';
 import { footShades, wornWays } from '../shadows/foot-shades.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { comeIn } from './coming-in.js';
-import { cornersOf, turnLight } from './late-light.js';
+import { cornersOf, turnLight, lightEvenly } from './late-light.js';
 import { createSunlitThings } from './sunlit-things.js';
 import { thinWithDistance } from './thin-with-distance.js';
 
@@ -26,7 +26,6 @@ const CORNERS = { aoRadius: 1.1, aoStrength: 0.4, aoMin: 0.5 }; // how the bare 
 const WORN = { each: 0.8, least: 0.05, most: 0.26 }; // of a floor's wear: how much light its busiest path takes for it, from where on, and at the most
 const UNLIT = ['clear', 'tinted', 'flame']; // stuffs that take no light worked out beforehand
 const SLICE = 3; // milliseconds of a frame that furnishing may take
-const EVEN = { sky: [0.8, 0.06, 0, 0], lamp: [0.32, 0.3, 0.26] }; // what a room is lit by until its own light is worked out
 
 // What says of a thing that it stands in the open (`createInteriorLightUniforms`).
 function openTo(geometry) {
@@ -48,17 +47,6 @@ const courtOf = ({ rooms }) => ({
   bounds: null,
   floors: new Map(rooms.map(room => [room.id, room.parts])),
 });
-
-function lightEvenly(geometry) {
-  const count = geometry.getAttribute('position').count,
-    [sky, lamp] = [new Float32Array(count * 4), new Float32Array(count * 3)];
-  for (let i = 0; i < count; i++) {
-    sky.set(EVEN.sky, i * 4);
-    lamp.set(EVEN.lamp, i * 3);
-  }
-  geometry.setAttribute('aInteriorSky', new THREE.BufferAttribute(sky, 4));
-  geometry.setAttribute('aInteriorLamp', new THREE.BufferAttribute(lamp, 3));
-}
 
 /**
  * Builds the walls, and goes on with the rest by itself.
