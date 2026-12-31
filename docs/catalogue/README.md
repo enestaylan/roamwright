@@ -2861,6 +2861,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [a title with a town, its hills and its water](rendering-pages.md#a-title-with-a-town-its-hills-and-its-water): `TITLE_CITY_LAYERS`
 - [a tool or a journey that goes on once something else has happened](runtime-frames.md#a-tool-or-a-journey-that-goes-on-once-something-else-has-happened): `until`
 - [a visitor set down facing what they came to see](motion-visitor.md#a-visitor-set-down-facing-what-they-came-to-see): `sceneMarkersIn`
+- [a visitor who jumps to a place that is not ready sees that it is loading](runtime-loading.md#a-visitor-who-jumps-to-a-place-that-is-not-ready-sees-that-it-is-loading): `createArrivalWait`
 - [a visitor who walks and flies, on a desk and on a phone](motion-visitor.md#a-visitor-who-walks-and-flies-on-a-desk-and-on-a-phone): `createWalkAndFly`
 - [a whole world from its data, in one call](rendering-world.md#a-whole-world-from-its-data-in-one-call): `createWorld`
 - [a wiki in another language](runtime-wiki.md#a-wiki-in-another-language): `WIKI_WORDS`
@@ -3057,7 +3058,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [runtime/frames](runtime-frames.md): 25 components, 0 other modules
 - [runtime/graph](runtime-graph.md): 27 components, 1 other module
 - [runtime/kinds](runtime-kinds.md): 4 components, 0 other modules
-- [runtime/loading](runtime-loading.md): 25 components, 0 other modules
+- [runtime/loading](runtime-loading.md): 26 components, 0 other modules
 - [runtime/maps](runtime-maps.md): 8 components, 0 other modules
 - [runtime/pages](runtime-pages.md): 35 components, 0 other modules
 - [runtime/search](runtime-search.md): 10 components, 0 other modules

@@ -130,6 +130,7 @@ export const WORLD_WORDS = Object.freeze({
   waiting: 'Weathering walls and leaves',
   picture: 'Making the picture ready',
   first: 'Drawing the first picture',
+  arrival: 'Preparing the place',
   views: 'the best views',
   day: 'day or night',
   tells: 'what a thing is',
