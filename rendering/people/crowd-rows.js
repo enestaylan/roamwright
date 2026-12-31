@@ -26,7 +26,7 @@ import {
   packColour,
   writeOwn,
 } from '../../geometry/people/crowd-own.js';
-import { CROWD_BONES } from '../../geometry/people/crowd-weld.js';
+import { CROWD_BONES, CROWD_DYE } from '../../geometry/people/crowd-weld.js';
 import { crowdStride } from '../../motion/walking/crowd-stride.js';
 import { CROWD_POSE_WIDTH } from '../../geometry/people/crowd-own.js';
 
@@ -64,6 +64,7 @@ export const poseRowFor = (posed, manyArmed, fold) => (manyArmed && posed % fold
  * @property {number} fold - Members' rows to a row of texels (`foldOf`).
  * @property {Float32Array} data - The pose texture's texels, the members' tints written.
  * @property {Uint16Array} sizes - Members of each look.
+ * @property {Array<[object,number]>} dyes Changed members and their sRGB dyes to keep when installing the plan.
  * @property {object[]} members - The members, in their rows' order.
  * @property {Uint16Array} lookOf - Each row's look.
  * @property {Float64Array} paces - Each row's walking pace in m/s.
@@ -83,6 +84,7 @@ export const poseRowFor = (posed, manyArmed, fold) => (manyArmed && posed % fold
  *   A member's skin and hair where its people have none of their own; `look` is the number of the look it has.
  * @param {number[]} options.skins - Skin colours (sRGB hex) of a people without its own.
  * @param {number[]} options.hair - Hair colours (sRGB hex) of a people without its own.
+ * @param {number} [options.clothRadius=15] Metres within which to distinguish similar outfits on arrival.
  * @param {number[]} [options.seconds=DEFAULT_CROWD_SECOND] Second colours (sRGB hex) of a people without its own: of whatever a look marks with `CROWD_SECOND`.
  * @param {boolean} [options.nearHeads] - Whether the nearest are given heads of their own, which the bodies' faces then keep to
  *   where a look has no choices.
@@ -96,16 +98,109 @@ function pickOf(hash, shift) {
   return (i, salt, a) => (salt === LOOK ? deal(i, a) : a[(hash(i + shift, salt, 79) * a.length) | 0]);
 }
 // What of a look is seen first: how the top is cut, over which only bags hang.
-const topOf = ({ wears }) => wears?.findLast(({ cut }) => cut && !HUNG.has(cut))?.cut;
+const topOf = ({ wears }) => wears?.findLast(({ cut }) => cut && !HUNG.has(cut));
 const HUNG = new Set(['backpack', 'cross bag', 'shoulder bag', 'scarf', 'headscarf', 'tie']);
+
+// Compare packed square-root RGB channels (0 to 255). Two off-whites or
+// dark blues can read as a match even when the clothes came from different lists.
+const CLOTH_GAP = 46,
+  SECOND_GAP = 65;
+const shade = c => packColour(c.r, c.g, c.b);
+function similarCloth(a, b, gap) {
+  const r = (a & 255) - (b & 255),
+    g = ((a >> 8) & 255) - ((b >> 8) & 255),
+    blue = (a >> 16) - (b >> 16);
+  return r * r + g * g + blue * blue < gap * gap;
+}
+
+// One temporary grid for the whole plan, including the people already out
+// when another crowd joins. A room's unplaced people all start at its centre.
+function clothesAmong(groups, { dresser, clothRadius = 15, previous = [] }) {
+  const cells = new Map(),
+    changes = [],
+    near = [],
+    limit = clothRadius * clothRadius;
+  // A hash collision only adds a distance check. The radius is still circular.
+  const stride = 65536,
+    cell = (x, z) => Math.floor(x / clothRadius) * stride + Math.floor(z / clothRadius);
+  function add(crowd, m, cut, colour, secondDye) {
+    const key = cell(m.ax, m.az);
+    if (!cells.has(key)) cells.set(key, []);
+    cells.get(key).push({ crowd, m, cut, colour, secondDye });
+  }
+  if (!(clothRadius > 0) || !groups.some(group => group.tones)) return { changes };
+  const spaces = new Set(groups.filter(group => group.tones).map(group => group.space));
+  for (const crowd of previous)
+    if (!crowd.beasts && spaces.has(crowd.space)) {
+      for (const m of crowd.list)
+        if (m.out !== 0 && m.home !== -1) {
+          const top = topOf(dresser.looks[m.look][1]);
+          if (!top || top.colour === CROWD_DYE) add(crowd, m, top?.cut ?? m.look, shade(m.c1));
+        }
+    }
+  const tint = new THREE.Color();
+  // A matching outfit matters more than any number of similar shirts over different trousers.
+  function cost(colour, secondDye) {
+    let score = 0;
+    for (const other of near)
+      if (similarCloth(colour, other.colour, CLOTH_GAP))
+        score += other.secondDye === undefined || similarCloth(secondDye, other.secondDye, SECOND_GAP) ? near.length + 1 : 1;
+    return score;
+  }
+  function draw(crowd, m, look, cloth, secondDye, skin, who) {
+    if (m.out === 0 || m.home === -1 || !spaces.has(crowd.space)) return cloth;
+    const top = topOf(dresser.looks[look][1]),
+      cut = top?.cut ?? look;
+    if (top && top.colour !== CROWD_DYE) return cloth;
+    const { tones } = crowd;
+    let chosen = null,
+      colour = shade(cloth);
+    if (tones) {
+      const key = cell(m.ax, m.az);
+      near.length = 0;
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dz = -1; dz <= 1; dz++) {
+          const others = cells.get(key + dx * stride + dz);
+          if (!others) continue;
+          for (const other of others) {
+            if (other.crowd.space !== crowd.space || other.m.inRoom !== m.inRoom) continue;
+            if (other.cut !== cut && !(m.kin && other.crowd === crowd && other.m.kin === m.kin)) continue;
+            const x = m.ax - other.m.ax,
+              z = m.az - other.m.az;
+            if (x * x + z * z <= limit) near.push(other);
+          }
+        }
+      let best = cost(colour, secondDye);
+      for (let i = 0; best > 0 && i < tones.length; i++) {
+        const hex = apartFromSkin(tones[(who + i) % tones.length], skin),
+          candidate = shade(tint.setHex(hex)),
+          score = cost(candidate, secondDye);
+        if (score < best) {
+          best = score;
+          colour = candidate;
+          chosen = hex;
+        }
+      }
+      if (chosen !== null) {
+        changes.push([m, chosen]);
+        tint.setHex(chosen);
+      }
+    }
+    add(crowd, m, cut, colour, secondDye);
+    return chosen === null ? cloth : tint;
+  }
+  return { changes, draw };
+}
+
 // What a crowd's members are drawn with, one for the crowd: who wears what, their numbers, and their choices apart from their neighbours'.
-function drawingOf(crowd, { dresser, hash }) {
+function drawingOf(crowd, { dresser, hash }, clothes) {
   const shift = crowdShift(hash, crowd);
   return {
     shift,
+    clothes,
     pick: pickOf(hash, shift),
     choose: createChooser(hash),
-    looksApart: createApart(look => topOf(dresser.looks[look][1]) ?? look),
+    looksApart: createApart(look => topOf(dresser.looks[look][1])?.cut ?? look),
     secondsApart: createApart(),
     dress: dresser.dress(crowd),
   };
@@ -113,7 +208,15 @@ function drawingOf(crowd, { dresser, hash }) {
 
 // Computes a single member's look, pace and stride, and writes the texels that end its row (cloth, skin, hair and what is its own,
 // geometry/people/crowd-own.js) at `tintOffset` in `tintTarget`; `shift`, `pick`, `choose` and `dress` are its crowd's (`drawingOf`).
-function writeMemberPlan(crowd, member, i, options, { pick, shift, choose, looksApart, secondsApart, dress }, tintTarget, tintOffset) {
+function writeMemberPlan(
+  crowd,
+  member,
+  i,
+  options,
+  { pick, shift, choose, looksApart, secondsApart, dress, clothes },
+  tintTarget,
+  tintOffset,
+) {
   const { dresser, pickSkinHair, skins, hair, hash, nearHeads, seconds = DEFAULT_CROWD_SECOND } = options,
     { palette } = dress,
     who = i + shift,
@@ -127,9 +230,6 @@ function writeMemberPlan(crowd, member, i, options, { pick, shift, choose, looks
   const drawnFor = pickSkinHair?.(crowd, member, i, pick, look),
     skinHex = palette.skins || !drawnFor ? pick(i, 39, palette.skins ?? skins) : drawnFor[0],
     hairHex = palette.hair || !drawnFor ? pick(i, 40, palette.hair ?? hair) : drawnFor[1];
-  const cloth = member.c1.getHex(),
-    apart = apartFromSkin(cloth, skinHex);
-  (apart === cloth ? member.c1 : _cc.setHex(apart)).toArray(tintTarget, tintOffset);
   _cc.setHex(skinHex);
   if (!alike) {
     _cc.multiplyScalar(SKIN_LIGHT[0] + SKIN_LIGHT[1] * drawn(42));
@@ -151,12 +251,18 @@ function writeMemberPlan(crowd, member, i, options, { pick, shift, choose, looks
       ),
     )
     .multiplyScalar(0.75 + 0.5 * drawn(49));
+  const secondDye = packColour(_cc.r, _cc.g, _cc.b),
+    cloth = member.c1.getHex(),
+    apart = apartFromSkin(cloth, skinHex),
+    base = apart === cloth ? member.c1 : _cc.setHex(apart);
+  const dyed = clothes.draw?.(crowd, member, look, base, secondDye, skinHex, who) ?? base;
+  dyed.toArray(tintTarget, tintOffset);
   writeOwn(
     tintTarget,
     tintOffset + OWN_AT,
     { ...ownShape(hash, who, worn, alike), inRoom: member.inRoom },
     choose(who, look, worn.either, member.ax ?? 0, member.az ?? 0),
-    packColour(_cc.r, _cc.g, _cc.b),
+    secondDye,
   );
   return {
     look,
@@ -172,6 +278,7 @@ function writeMemberPlan(crowd, member, i, options, { pick, shift, choose, looks
  * @property {number} addedPeople - Newly planned members (herds omitted).
  * @property {number} totalPeople - `startRow + addedPeople`.
  * @property {Uint16Array} addedSizes - Added members of each look.
+ * @property {Array<[object,number]>} dyes Changed members and their sRGB dyes to keep when installing the plan.
  * @property {object[]} members - Newly planned members, in row order.
  * @property {Uint16Array} lookOf - Each added member's look index.
  * @property {Float64Array} paces - Each added member's walking pace in m/s.
@@ -183,10 +290,12 @@ function writeMemberPlan(crowd, member, i, options, { pick, shift, choose, looks
 /**
  * The members' rows planned `slice` members at a time between yields: each one's look, pace and stride, and its tints written into a
  * new pose array; the members themselves are left as they are, drawn by the batches standing, until `buildCrowdBatches` swaps the new
- * in.
+ * in. In the same space, when two people within `clothRadius` metres wear the same cut and similar colours, the next draws
+ * from their crowd's own tones. The original cut, fixed colours and the people already here stay as they are.
  *
  * @param {object[]} allGroups The crowds, each with its `list` of members.
  * @param {object} options The crowd's looks and the hash that hands them out, as `createCrowdBatches` holds them.
+ * @param {number} [options.clothRadius=15] Neighbourhood for comparing clothes in metres. Zero leaves kin only.
  * @param {number} [slice=Infinity] Members planned between two pauses.
  * @returns {Generator<void, object>} Its value at the end holds the array of poses, who wears which look, and how many of each there
  *   are.
@@ -194,7 +303,8 @@ function writeMemberPlan(crowd, member, i, options, { pick, shift, choose, looks
 export function* planCrowdRows(allGroups, options, slice = Infinity) {
   const { dresser } = options,
     groups = allGroups.filter(c => !c.beasts),
-    drawings = groups.map(crowd => drawingOf(crowd, options)), // (all, before the looks are counted: a crowd's dress may bring its own)
+    clothes = clothesAmong(groups, options),
+    drawings = groups.map(crowd => drawingOf(crowd, options, clothes)), // (all, before the looks are counted: a crowd's dress may bring its own)
     people = groups.reduce((n, c) => n + c.list.length, 0),
     arms = groups.reduce((n, c, g) => n + (drawings[g].dress.manyArmed ? c.list.length : 0), 0),
     rows = people + ROWS_ARMED * arms,
@@ -223,7 +333,7 @@ export function* planCrowdRows(allGroups, options, slice = Infinity) {
       if (++row % slice === 0) yield row;
     }
   }
-  return { people, fold, data, sizes, members, lookOf, paces, strides, pressCount, manyArmed: arms > 0 };
+  return { dyes: clothes.changes, people, fold, data, sizes, members, lookOf, paces, strides, pressCount, manyArmed: arms > 0 };
 }
 
 /**
@@ -233,6 +343,7 @@ export function* planCrowdRows(allGroups, options, slice = Infinity) {
  *
  * @param {object[]} newGroups Newly registered crowd groups appended after the existing batches.
  * @param {object} options Same look/palette options accepted by {@link planCrowdRows}.
+ * @param {object[]} [options.previous] Groups already drawn, for comparing the newcomers' clothes.
  * @param {number} startRow First row index for the newly appended members.
  * @param {number} [slice=Infinity] Members planned between yields.
  * @returns {Generator<number, CrowdRowsAppend, void>}
@@ -240,7 +351,8 @@ export function* planCrowdRows(allGroups, options, slice = Infinity) {
 export function* planCrowdRowsAppend(newGroups, options, startRow, slice = Infinity) {
   const { dresser } = options,
     groups = newGroups.filter(c => !c.beasts),
-    drawings = groups.map(crowd => drawingOf(crowd, options)), // (as above)
+    clothes = clothesAmong(groups, options),
+    drawings = groups.map(crowd => drawingOf(crowd, options, clothes)), // (as above)
     addedPeople = groups.reduce((n, c) => n + c.list.length, 0),
     addedSizes = new Uint16Array(dresser.looks.length),
     members = new Array(addedPeople),
@@ -265,6 +377,7 @@ export function* planCrowdRowsAppend(newGroups, options, startRow, slice = Infin
     }
   }
   return {
+    dyes: clothes.changes,
     startRow,
     addedPeople,
     totalPeople: startRow + addedPeople,
