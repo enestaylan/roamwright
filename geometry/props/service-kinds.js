@@ -68,6 +68,13 @@ export const SERVICES = {
     takesRoom: ({ wide = 0.6, deep = 0.6 }) => ({ wide, deep, high: 0.03 }),
     recipe: { grille: { part: airGrille } },
   },
+  wallGrille: {
+    title: 'Air grille in a wall',
+    bars: false,
+    usual: { wide: 0.9, deep: 0.35 },
+    takesRoom: ({ wide = 0.9, deep = 0.35 }) => ({ wide, deep: 0.03, high: deep }),
+    recipe: { grille: { part: airGrille, onWall: true } },
+  },
   wireDuct: { title: 'Duct with sockets', bars: false, takesRoom: onWall(2.4, 0.06, 0.1), recipe: { duct: { part: wireDuct } } },
   airUnit: { title: 'Air conditioner', bars: false, takesRoom: onWall(0.86, 0.22, 0.29), recipe: { unit: { part: airUnit } } },
   cardReader: {
