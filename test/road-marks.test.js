@@ -381,6 +381,10 @@ test('a marked crossing has its kerb lowered on both sides without a walk that l
   assert.ok(Math.min(...both) < -4.2 && Math.max(...both) > 4.2, 'an apron on either side');
   const divided = spans(lay((x, z) => road(x, z) || (x > 5 && x < 11)));
   assert.ok(Math.max(...divided) > 5.5 && Math.max(...divided) < 6.5, 'level from one road to the other');
+  const beside = crossingKerbs({ x: 0, z: 0, over: [1, 0], half: 2.7 }, (x, z) => road(x, z) || (x > 5 && x < 11), {
+    isIsland: () => false,
+  });
+  assert.ok(Math.max(...spans(beside)) < 5.2, 'a pavement with a car park behind it is no island');
   assert.deepEqual(
     lay(() => true),
     [],

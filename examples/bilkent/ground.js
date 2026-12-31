@@ -142,8 +142,11 @@ const loweredKerbs = isOnRoad => {
       { line: [[124, 208], [124.4, 212]], away: 0.8 }, // the head of a stair lies at the kerb
       ...PATHS.filter(({ crossingWidth }) => crossingWidth).map(({ line }) => ({ line: readMapLine(line), away: 2 })), // with aprons of their own flags
     ], // prettier-ignore
+    isIsland = (x, z) => Math.hypot(x - 133, z - 170) > 3, // the wall of the ramp stands behind this pavement
     include = (x, z) => !LOW.some(({ line, away }) => isBy(line, [x, z], away));
-  return crossings().flatMap(crossing => crossingKerbs(crossing, isOnRoad, { rise: ASPHALT.rise, flare: 0.9, paving: LANDING, include }));
+  return crossings().flatMap(crossing =>
+    crossingKerbs(crossing, isOnRoad, { rise: ASPHALT.rise, flare: 0.9, paving: LANDING, include, isIsland }),
+  );
 };
 const isBy = (line, [x, z], reach) =>
   line.some(([bx, bz], i) => {

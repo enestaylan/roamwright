@@ -90,11 +90,16 @@ export function pathAprons({ line, width }, isOnRoad, { run = 1.5, rise = -0.13,
  * @param {(x: number, z: number) => boolean} isOnRoad As given by `coveredBy`.
  * @param {object} [options] `run`, `rise`, `flare` and `paving` as {@link pathAprons} takes them.
  * @param {(x: number, z: number) => boolean} [options.include] Which kerbs, told by where the crossing comes to them.
+ * @param {(x: number, z: number) => boolean} [options.isIsland] Told by the same place: whether what is narrow there is cut through, not a pavement with a wall or a car park close behind it.
  * @param {number} [options.width=2.4] Metres that lie level with the road, along it.
  * @param {number} [options.beyond=6] How far past its end the kerb is looked for, metres.
  * @returns {object[]} Areas for `layGround`.
  */
-export function crossingKerbs({ x, z, over, half }, isOnRoad, { width = 2.4, beyond = 6, include = () => true, ...options } = {}) {
+export function crossingKerbs(
+  { x, z, over, half },
+  isOnRoad,
+  { width = 2.4, beyond = 6, include = () => true, isIsland = () => true, ...options } = {},
+) {
   const { run = 1.5, rise = -0.13 } = options,
     narrow = 2 * run + 1;
   return [-1, 1].flatMap(side => {
@@ -107,7 +112,8 @@ export function crossingKerbs({ x, z, over, half }, isOnRoad, { width = 2.4, bey
       kerb = far(half - 1, half + beyond, false);
     if (kerb === null || !include(...at(kerb))) return [];
     const next = far(kerb, kerb + narrow, true);
-    if (next !== null) return crossingApron({ ...options, rise, width, run: 0, from: at(kerb - 1), to: at(next + 1) });
-    return pathAprons({ line: [at(kerb - 1.6), at(kerb + narrow)], width }, isOnRoad, { ...options, rise });
+    if (next !== null && isIsland(...at(kerb)))
+      return crossingApron({ ...options, rise, width, run: 0, from: at(kerb - 1), to: at(next + 1) });
+    return pathAprons({ line: [at(kerb - 1.6), at(next === null ? kerb + narrow : next - 0.1)], width }, isOnRoad, { ...options, rise });
   });
 }
