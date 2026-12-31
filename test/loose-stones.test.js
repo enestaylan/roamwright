@@ -124,6 +124,23 @@ test('a stone that is rooted in the rock stays as it is told where a loose one i
   assert.ok(Math.abs(topOf(false) - 4) > 0.1);
 });
 
+test('stones let down over frames lie as those let down at once, with many a breath between', async () => {
+  const slope = (x, z) => x * 0.3 - z * 0.1,
+    strewn = () => {
+      const kit = new GB();
+      for (let i = 0; i < 90; i++) kit.add(stone, [0, 1, 0], TRS((i % 10) * 6, 0.5, Math.floor(i / 10) * 6, 1, 1, 1));
+      return kit;
+    },
+    [atOnce, overFrames] = [strewn(), strewn()];
+  let breaths = 0;
+  const moved = settleStones(atOnce, slope);
+  assert.ok(moved > 0);
+  assert.equal(await settleStones(overFrames, slope, undefined, async () => void breaths++), moved);
+  assert.ok(breaths > 9, `${breaths} breaths`);
+  assert.deepEqual(overFrames.parts(), atOnce.parts());
+  assert.equal(await settleStones(overFrames, slope, undefined, async () => {}), 0); // each is let down once
+});
+
 test('one large material yields within a builder and a pooled kit without changing the mesh or its loose stones', async () => {
   const material = drawStonesWith(new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial({ name: 'rock' }));
   material.userData.wornMarks = 'normal';
