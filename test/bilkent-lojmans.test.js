@@ -10,6 +10,7 @@ import { PARTS, quarterPlants } from '../examples/bilkent/lojmans/wood.js';
 import { homeCar, streetsOnFoot } from '../examples/bilkent/lojmans/people.js';
 import { PLAIN, plainPlans } from '../examples/bilkent/outskirts.js';
 import { closedPlans } from '../examples/bilkent/bodies.js';
+import { PARKING, PRAYER_PARK } from '../examples/bilkent/data/map.js';
 import { STAFF_HOUSES } from '../examples/bilkent/staff-quarter.js';
 import { places } from '../examples/bilkent/place.js';
 import { createPlaceAddresses } from '../runtime/pages/place-addresses.js';
@@ -101,7 +102,8 @@ test('the car parks of the quarter have their bays, each of them a quarter to a 
   assert.ok(at(272, -620, 324, -450) > 150);
   assert.ok(at(284, -444, 318, -360) > 40);
   assert.ok(at(76, -577, 101, -544) > 14);
-  const homes = BAYS.filter(bay => !FREE_BAYS.includes(bay));
+  // the far rows of the great car park stand empty too
+  const homes = BAYS.filter(bay => !FREE_BAYS.includes(bay) && PARKING[bay.lot] !== PRAYER_PARK);
   assert.equal(homes.length, 2, 'two stand empty for the car that comes home');
   for (const { x, z } of homes) assert.ok(homeCar.bays.some(bay => Math.hypot(bay.x - x, bay.z - z) < 0.2));
   const cars = carsInBays(FREE_BAYS, { seed: 5, taken: PARKED_SHARE, heightAt: () => 0 });
