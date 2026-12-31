@@ -22,6 +22,7 @@ import { STAFF_ROWS } from './data/staff-houses.js';
 import { TRAVERTINE } from './lojmans/houses.js';
 import { isOfStaff, NORTHERN_WALKS } from './road-looks.js';
 import { bareLand } from './levels.js';
+import { LAND_AT } from './lojmans/blocks.js';
 
 const CREAMS = [0xe6dfcd, 0xe2dac6, 0xe9e3d4, 0xddd4be],
   TILES = { kind: 'pitched', slope: 0.44, eave: 0.95, surface: 'pantiles', colour: 0xb08468, wear: 0.5, parts: 'wings', chimneys: 2 };
@@ -32,7 +33,7 @@ const { y: BLOCK_FLOOR } = LONG_BLOCK,
   BY_DOOR = 2.6; // to either side of a door's middle the ground is level
 
 // A house has its ground floor by its door, and under it the storeys the slope leaves open.
-function standOf({ line, door, isBlock, floor = isBlock ? BLOCK_FLOOR : undefined }) {
+function standOf({ line, door, floor }) {
   const y = floor ?? bareLand(...readMapLine(door)[0]) + STEP,
     low = Math.min(...readMapLine(line).map(([x, z]) => bareLand(x, z)));
   return { y, cellars: Math.max(0, Math.floor((y - low - 0.4) / STOREY)) };
@@ -46,7 +47,7 @@ export const STAFF_HOUSES = STAFF_ROWS.map(({ storeys, floor, ...row }, i) => ({
   look: 'staff',
   roof: TILES,
   // 43 to 46, the high ones, are of travertine under dark roofs
-  ...(storeys > 3 && !row.isBlock && { colour: TRAVERTINE.colour, look: 'travertine', roof: { ...TRAVERTINE.roof, chimneys: 4 } }),
+  ...(storeys > 3 && !row.block && { colour: TRAVERTINE.colour, look: 'travertine', roof: { ...TRAVERTINE.roof, chimneys: 4 } }),
 }));
 
 /** The doors of their stairs, each in its wall as `doorInWall` tells it, with two flats to a storey behind it. */
@@ -55,13 +56,8 @@ export const STAIR_DOORS = STAFF_HOUSES.map(({ line, door, y, storeys, cellars }
   ...{ y, flats: (storeys.length - cellars) * 2 },
 }));
 
-// The land stands against the ends and the garden front of the long house over half its ground floor. Before its doors it was dug down to the car park.
-const BANKED = 2.1, // metres over its floor
-  FORECOURT = readMapLine('29.5,-648.9 97.5,-648.9 97.5,-652.4 80.6,-652.4 79.8,-666.9 41,-664.2 41,-652.4 29.5,-652.4');
-/** The doors of its two stairs, `[x, z]`. */
-export const BLOCK_DOORS = STAFF_HOUSES.filter(({ isBlock }) => isBlock).map(({ door }) => readMapLine(door)[0]);
-/** @param {number} x @param {number} z Beside its walls, metres. @returns {number} The land as it was made there. */
-export const landAtBlock = (x, z) => (z < -647.5 ? BLOCK_FLOOR - STEP : Math.min(bareLand(x, z), BLOCK_FLOOR + BANKED));
+// The land before the northern doors of the long house was dug down to its car park.
+const FORECOURT = readMapLine('29.5,-648.9 97.5,-648.9 97.5,-652.4 80.6,-652.4 79.8,-666.9 41,-664.2 41,-652.4 29.5,-652.4');
 
 const QUARTER = [22, -662, 262, -352], // x and z it lies between
   corner = HOUSES.filter(({ isInCorner }) => isInCorner), // the houses by the market
@@ -74,13 +70,14 @@ const FENCES = [
     '200.6,-459.6 195.2,-447.4 184.1,-422.4',
     '118,-557.2 92.9,-520.8 97.5,-508.5 105,-495.8',
     '142,-559.8 198.3,-559.3',
-    '127,-613.8 163,-612.8',
     '115,-613 114.6,-584',
     '92.2,-411 92.6,-390',
   ],
   FENCE = { high: 1.15, post: 2.2, bar: 0.12, colour: 0x2a2320, wall: { high: 0.4, thick: 0.24, stuff: ['concrete', 0xb3aea2, 0.6] } },
   // at the east end of the long house, over the way down to its lowest windows (lojmans/48, 50)
-  BLOCK_RAIL = { line: readMapLine('97.3,-651.4 97.4,-638.6'), high: 1, post: 1.9, bar: 0.13, colour: 0x5c6165, wall: null },
+  BLOCK_RAIL = { high: 1, post: 1.9, bar: 0.13, colour: 0x5c6165, wall: null },
+  // and over the sunk strip along the younger one (lojmans/07)
+  BLOCK_RAILS = ['97.3,-651.4 97.4,-638.6', '155.9,-577.6 155.9,-573.6 171.9,-573.6'].map(readMapLine),
   GAP = 1.1, // metres left open to each side of a path
   PLAY = [109, -533],
   // `kind x,z turn`, a list to each kind: `turn` in eighths of a circle
@@ -179,6 +176,9 @@ export const staffAreas = () => [
   })),
   ...WAYS.map(line => ({ ...PAVED, line, width: 1.5 })),
   { ...PAVED, surface: 'concrete', colour: 0xbdb7aa, line: BLOCK_WALK, width: 1.7 },
+  // before the western door of the younger long house: the broad way in, and paving round a bed (lojmans/07)
+  { ...PAVED, line: readMapLine('153.5,-578.4 153.5,-568.2'), width: 4 },
+  { ...PAVED, points: readMapLine('137.7,-576.4 145,-576.4 145,-568.2 137.7,-568.2') },
   { ...PAVED, colour: 0xd1d0c4, line: [HOUSE_STEPS.to, [119.14, -431.15]], width: 6.2 },
   {
     points: SAND,
@@ -214,7 +214,7 @@ const dean = corner.find(({ letter }) => letter === 'U');
 export const staffGrades = () => [
   { points: readMapLine('125,-434.5 113.1,-424 115.6,-421.1 127.5,-431.6'), y: HOUSE_STEPS.y0, blend: 3, firm: true },
   { points: SAND, y: bareLand(...PLAY) - 0.7, blend: 3.5 },
-  ...[...STAFF_HOUSES, dean].map(({ line, y, letter, isBlock }, i) => {
+  ...[...STAFF_HOUSES, dean].map(({ line, y, letter, block }, i) => {
     // The glazing of U runs down to the floor, lower than the sills of the flats.
     const points = readMapLine(line),
       limit = letter === 'U' ? (y ?? floorOnSlope(points, bareLand)) - STEP : y + 0.4,
@@ -223,7 +223,7 @@ export const staffGrades = () => [
         // the wall's own strip does not climb over the step of its door, nor fall away from it
         if (door && Math.hypot(x - door.x, z - door.z) < BY_DOOR) return door.y - STEP;
         const land = bareLand(x, z);
-        if (isBlock) return landAtBlock(x, z);
+        if (block) return LAND_AT[block](x, z);
         return Math.max(Math.min(land, limit), land - STOREY);
       },
       walls = [...points, points[0]].flatMap(([bx, bz], corner, all) => {
@@ -304,7 +304,7 @@ export function buildYards(faces, groundAt) {
     const line = readMapLine(row);
     return buildIronFence(faces, { ...FENCE, line, open: gapsOf(line), heightAt: groundAt }).solids;
   });
-  solids.push(...buildIronFence(faces, { ...BLOCK_RAIL, heightAt: groundAt }).solids);
+  for (const line of BLOCK_RAILS) solids.push(...buildIronFence(faces, { ...BLOCK_RAIL, line, heightAt: groundAt }).solids);
   let count = 0;
   const set = (kind, x, z, angle, more) => {
     const [ax, az] = [Math.cos(angle), Math.sin(angle)],
