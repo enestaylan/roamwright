@@ -4086,6 +4086,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `layLandingRails` of `geometry/ground/landing-rails.js`: [its smallest example](geometry-ground.md#rails-round-the-exposed-sides-of-a-stair-landing).
 
+## Raised bands of stone, clay or metal over a door or along a wall
+
+`buildRelief` of `geometry/premises/front-relief.js`: [its smallest example](geometry-premises.md#raised-bands-of-stone-clay-or-metal-over-a-door-or-along-a-wall).
+
 ## Recycling bins in several colours, a wooden hut and bowls for street cats and dogs
 
 `RECYCLED` of `geometry/towns/kind-things.js`: [its smallest example](geometry-towns-g-l.md#recycling-bins-in-several-colours-a-wooden-hut-and-bowls-for-street-cats-and-dogs).
