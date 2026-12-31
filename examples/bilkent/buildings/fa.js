@@ -5,7 +5,7 @@
  *
  * @module
  */
-import { CLEARED, DISPLAY, DRAWING } from '../data/drawing-studios.js';
+import * as studios from '../data/drawing-studios.js';
 import { bandedPaving } from 'roamwright/geometry/ground/banded-paving.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
@@ -27,6 +27,16 @@ const SLOT = { group: 1, width: 1.16, sill: 0.45, head: 3.1, panes: [2, 2], unde
 const TERRAZZO = { surface: 'terrazzo', colour: 0x858589, wear: 0.14 },
   LINO = { surface: 'paint', colour: 0x86796a, wear: 0.4 };
 
+// The grey metal doors of the drawing rooms open onto a paler, tiled floor (inside 127 and 172).
+const METAL = 0x888986;
+const [DRAWING, DISPLAY, CLEARED] = [studios.DRAWING, studios.DISPLAY, studios.CLEARED].map(room => ({
+  ...room,
+  wall: { casing: { colour: METAL, wide: 0.06 } },
+  floor: { surface: 'tile', colour: 0xb9b9b6, wear: 0.18 },
+}));
+
+// One line on a blue ground beside the jamb (inside 173, 174 and 178).
+const PLATE = { from: 0, wide: 0.25, high: 0.085, band: 0, color: 0x283580 };
 const STAIRS = [
   { area: [59.4, 28.8, 65.2, 32.4], up: '-x', turns: 1, wide: 1.7, surface: 'stone', colour: 0xaaa498, rail: { colour: GREEN } },
   { area: [92.6, 5, 96.8, 8.4], up: '+x', turns: 1, wide: 1.5, surface: 'stone', colour: 0xaaa498, rail: { colour: GREEN } },
@@ -164,18 +174,20 @@ export default {
   ],
   style: {
     ...GLAZED_STUDIOS,
-    things: { artSeed: 1 },
+    dressing: GLAZED_STUDIOS.dressing.map(rule => (rule.thing === 'roomSign' ? { ...rule, told: { plate: PLATE } } : rule)),
+    things: { artSeed: 1, roomSign: { name: { color: 0xf5f5ef, high: 0.038, fit: 0.215 } } },
+    doors: { ...GLAZED_STUDIOS.doors, drawingStudio: { ...GLAZED_STUDIOS.doors.drawingStudio, color: METAL } },
     floor: LINO,
     wall: {
       surface: 'paint',
-      colour: 0xe9e6dd,
+      colour: 0xf5f5f2,
       wear: 0.25,
-      dado: { high: 1.05, colour: 0xb4c2b0, wear: 0.25, line: { colour: 0x3f6b4a } },
-      skirting: { colour: 0x33403a },
-      casing: { colour: 0x3f6b4a },
+      skirting: { high: 0.08, colour: 0x79797b },
+      casing: { wide: 0.055, colour: 0x303136 },
     },
-    ceiling: { surface: 'paint', colour: 0xebe9e3 },
-    door: { color: 0x392527 },
+    ceiling: { surface: 'paint', colour: 0xf0f0ee },
+    lamps: { colour: 0xfafafa, size: [1.26, 0.22] },
+    door: { color: 0x5e4240 },
     rail: { high: 1, colour: 0xdeddd4, hand: 0x976b42 },
   },
   front: {
@@ -232,7 +244,7 @@ export default {
           eastStairs: { things: underStairs([96.2, 6.7]) },
           inner2: { use: 'supplyRoom' },
           middle1: { ...painting, doors: [...TO_SPINE, { ...EXIT, at: [82.7, 12.1], name: 'north escape' }] },
-          // The room already puts a green casing over the metal jamb here.
+          // The room already puts a casing over the metal jamb here.
           middle2: {
             ...painting,
             doors: [...TO_SPINE, { ...EXIT, look: { ...EXIT.look, case: { trim: 0 } }, at: [82.7, 28.3], name: 'south escape' }],
@@ -343,7 +355,7 @@ export default {
           middle1: painting,
           middle2: DRAWING,
           south1: office,
-          south2: { use: 'classroom', towards: '+x' },
+          south2: { use: 'classroom', towards: '+x', floor: TERRAZZO },
           south3: CLEARED,
           hall: {
             things: [

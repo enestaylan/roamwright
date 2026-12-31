@@ -36,6 +36,18 @@ test('the floor runs through each FA hall and both passages without slab joints'
   }
 });
 
+test('FA plaster reaches the skirting and the glazed drawing rooms have metal surrounds', () => {
+  const building = readBuilding(fa);
+  for (const room of building.rooms) {
+    assert.ok(!room.wall.dado, room.where);
+    if (room.told.use !== 'drawingStudio') continue;
+    const door = building.doors.find(({ a, b }) => a === room.id || b === room.id);
+    assert.deepEqual(door.look.panes, [1, 1]);
+    assert.equal(room.wall.casing.colour, door.look.color);
+    assert.equal(room.floor.surface, 'tile');
+  }
+});
+
 test('the nine FA plates lead to teaching rooms with their own schedules', () => {
   const building = readBuilding(fa),
     plates = signsOf(building),
@@ -91,7 +103,13 @@ for (const [name, plan] of [
         rules: building.style.dressing,
         seed: room.id + 1,
       })) {
-        if (thing === 'roomSign') mounted.push(told.name.text);
+        if (thing !== 'roomSign') continue;
+        mounted.push(told.name.text);
+        if (plan === fa) {
+          assert.equal(told.plate.band, 0);
+          assert.equal(told.under.text, '');
+          assert.ok(told.name.high < told.plate.high);
+        }
       }
     }
     assert.deepEqual(mounted.sort(), [...signsOf(building).values()].sort());
