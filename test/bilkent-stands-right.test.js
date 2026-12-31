@@ -13,6 +13,7 @@ import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { treeStems } from '../geometry/maps/map-woods.js';
 import { standFitting } from '../geometry/towns/feet-on-ground.js';
+import { thingsInDoorways } from '../geometry/premises/doorway-room.js';
 import { signsAstray, thingBefore, thingsInAir } from '../geometry/towns/stands-right.js';
 
 const ground = campusGround(plans),
@@ -69,4 +70,11 @@ test('nothing taller than a kerb stands within three metres before the lens of a
     ];
   });
   assert.deepEqual(told, []);
+});
+
+test('nothing stands in the way of whoever comes in at a door', () => {
+  const inWay = plans.flatMap(plan =>
+    thingsInDoorways(plan, { houses: plans }).map(({ thing, place }) => `${plan.name}: ${thing} at ${place.slice(0, 2)}`),
+  );
+  assert.deepEqual(inWay, []);
 });

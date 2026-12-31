@@ -820,7 +820,7 @@ The holes are true ones: whoever stands outside sees the room behind, whoever st
 
 ## Around a house
 
-For exposed steps use `guardFlight(flight, { wide: 5, width: 0.2, rise: 0.12 })` from `geometry/ground/outdoor-flight.js`. The cheeks are 20 cm thick and stand 12 cm above the steps. Both edges get a handrail. With `returns: true` the rails follow the sides of the top landing and the wrapped treads stay open without cheeks. Over 5 m a middle rail joins them. Call it once on a round stair before dividing it with `flightsRound`. The arc of its outer edge determines the width.
+For exposed steps use `guardFlight(flight, { wide: 5, width: 0.2, rise: 0.12 })` from `geometry/ground/outdoor-flight.js`. The cheeks are 20 cm thick and stand 12 cm above the steps. Both edges get a handrail. With `returns: true` the rails follow the sides of the top landing and the wrapped treads stay open without cheeks. Over 5 m a middle rail joins them. Call it once on a round stair before dividing it with `flightsRound`. The arc of its outer edge determines the width. A photograph or a survey may show fewer: a flight with `asBuilt`, which names it, keeps the rails and cheeks it tells and gets no others.
 
 To lead a path from a door, use `footOfDoor(door, laidBefore(round, door))` with the result of `groundAround`. This finds the exact outer edge of the paving or steps along the door normal, including narrow and angled edges. For a further flight beside the door, pass that result and `round.flights` to `pastSteps`. Use the returned position, height and width in `leadToWays` so the new path begins flush with the last tread. These three path functions are in `geometry/ground/fitted-ways.js` and `laidBefore` is in `geometry/premises/doors-out.js`.
 
@@ -830,7 +830,7 @@ For a path with turns, `flightsAlong(line, { width: 2.6, landing: 3 })` leaves r
 
 An open court or roof terrace counts as outdoors, even on its steps. `doorsOut(plan, { courts: true })` includes doors onto it. Each gives the room number in `court`, or `null` for the street. Both kinds glow, with the pillar at a street entrance. Esc from inside returns to the entrance, following the paving down if it lands on a court stair.
 
-The land comes level to each open door by `doorsOut(plan, { houses, onDecks: false })` and `placeBefore(door)` (`geometry/premises/doors-out.js`), rows for the `grades` of the ground; a door that leads on to a bridge, a deck or into the house beside gets none.
+The land comes level to each open door by `doorsOut(plan, { houses, onDecks: false })` and `placeBefore(door)` (`geometry/premises/doors-out.js`), rows for the `grades` of the ground; a door that leads on to a bridge, a deck or into the house beside gets none. `thingsInDoorways(plan, { houses })` (`geometry/premises/doorway-room.js`) names what stands on the floor right behind such a door, for a test of your houses, and `lowDecks(plan, heightAt)` (`geometry/premises/around-house.js`) gives the decks under which nothing may be planted.
 
 What stands outside a house and belongs to it is `around`, told to `createWalkInBuilding({ plan, around, ... })`, or a word of the plan itself. It is in the plan's own frame, `[x, z]` as in the plan, and **every height is told over the plan's ground floor**, as `y` in a room is told over the room's floor.
 

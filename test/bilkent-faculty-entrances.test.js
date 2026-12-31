@@ -34,8 +34,8 @@ test('the faculty approaches and the return to T meet their treads at both ends'
     approaches = groundAround(plan, around).flights,
     fronts = approaches.filter(f => !f.isRamp),
     west = fronts.find(f => f.steps === 16);
-  assert.equal(fronts.length, 6);
-  assert.equal(approaches.length, 7);
+  assert.equal(fronts.length, 4);
+  assert.equal(approaches.length, 5);
   assert.ok(fronts.every(flight => flight.rail && flight.cheeks));
   assert.equal(west.width, 10);
   assert.deepEqual(west.rail.at, [0.5]);

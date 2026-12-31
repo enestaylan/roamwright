@@ -14,6 +14,7 @@ import { STAFF_ROWS } from './data/staff-houses.js';
 import { ESTATE_HOUSES } from './estates/houses.js';
 import { clubAreas } from './estates/club.js';
 import { estateGround, isInEstates } from './estates/wood.js';
+import { SITE_COVER } from './data/since-the-map.js';
 import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods, openPlaces } from './outskirts.js';
 
 /** The campus's own land, metres: laid finely, from the staff quarter down to past the dormitories and out to past their sports ground. Its sides lie on the lines of the coarse land's squares. */
@@ -79,6 +80,7 @@ export const countryCover = () => [
   { points: countryBelt(LAND, 105, BELT), soft: 36, dry: 0.58, worn: 0.16, tones: { grass: 0x666a4b, straw: 0x8c805b } },
   { points: countryBelt(LAND, 66, BELT), soft: 32, dry: 0.16, worn: 0.08, tones: { grass: 0x666a4b } },
   ...dryCover(),
+  ...SITE_COVER,
 ];
 
 /** The same footprints on the map and in the clearings left by the trees. */

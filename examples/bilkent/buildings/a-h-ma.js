@@ -865,7 +865,7 @@ export const around = {
       windows: { band: true, sill: 1, head: 2.3 },
       name: 'to G',
     }, // over the lane
-    { from: [56.1, 52.4], to: [56.3, 69.2], y: 7.5, wide: 3, high: 3, glazed: true, name: 'to V' },
+    { from: [56.1, 52.4], to: [56.41, 68.96], y: 7.5, wide: 2.5, high: 3, glazed: true, name: 'to V' },
   ],
 };
 

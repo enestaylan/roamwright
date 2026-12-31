@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CityFaces } from '../geometry/builder/city-surface.js';
+import { buildRoofs, carportRoof, hallOnOutline } from '../geometry/towns/roof-plans.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
 
 function built(row) {
@@ -35,4 +36,19 @@ test('a roof of panels stands over cars, its upper edge before it', () => {
     [back, front] = roof.reach(2);
   assert.ok(Math.abs(front - back - 5) < 0.3);
   assert.ok(roof.reach(1)[1] < 3.6 && roof.reach(1)[1] > 3.45);
+});
+
+test('on a slope the posts of a roof and the walls of a hall go down to the lowest ground under them', () => {
+  const heightAt = (x, z) => x * 0.05 + z * 0.02;
+  for (const roof of [
+    carportRoof({ line: [[-15, 0], [15, 0]] }), // prettier-ignore
+    hallOnOutline([[-15, -6], [15, -6], [15, 6], [-15, 6]]), // prettier-ignore
+  ]) {
+    const faces = new CityFaces();
+    buildRoofs(faces, [roof], heightAt);
+    const { position, faces: count } = faces.parts();
+    let low = Infinity;
+    for (let i = 0; i < count * 4; i++) if (position[i * 3] < -14) low = Math.min(low, position[i * 3 + 1]);
+    assert.ok(low < heightAt(-15, -roof.deep / 2 || -6), `${roof.kind}: its lowest corner lies at ${low.toFixed(2)}`);
+  }
 });
