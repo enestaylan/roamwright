@@ -79,7 +79,7 @@ const west = [
     [43.6, FRUIT.roots.concat(FRUIT.greens)],
   ].map(([x, goods]) => ({
     ...{ thing: 'fruitStand', wide: 5.4, sides: 2, low: 0.62, places: [[x, 19.4, EAST], [x, 25.6, EAST]] }, // prettier-ignore
-    ...{ wood: 0xf2ca05, crateColor: 0x1c7a70, frame: 0x1b1c1d, goods: { goods } }, // yellow boards, green crates, black ends
+    ...{ wood: 0xf2ca05, crateColor: 0x2a876a, frame: 0x1b1c1d, goods: { goods } }, // yellow boards, green crates, black ends
   })),
   { thing: 'breadStand', places: [[27.2, 17, EAST], [27.2, 19.6, EAST], [27.2, 22.2, EAST]], goods: { goods: FRESH.loaves } }, // prettier-ignore
   {
