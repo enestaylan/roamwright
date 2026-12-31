@@ -6,6 +6,7 @@
  * ```js
  * const ahead = createSentAhead({ renderer, scene, camera, root: scene });
  * ahead.start(); // once the first picture stands; what joins the scene later is found by itself
+ * ahead.dispose(); // when the scene is let go: until then it looks for new meshes every little while
  * ```
  *
  * `createWorld` does so for every world.

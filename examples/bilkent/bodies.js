@@ -10,7 +10,8 @@ import { DORMITORIES } from './dorms/index.js';
 import { RESEARCH } from './data/research.js';
 import { schoolPlans } from './lojmans/school.js';
 import { slopePlans } from './lojmans/slope.js';
-import { STAFF_HOUSES } from './staff-quarter.js';
+import { longBlock } from './lojmans/long-block.js';
+import { BLOCK_DOORS, STAFF_HOUSES, landAtBlock } from './staff-quarter.js';
 import { TRAVERTINE } from './lojmans/houses.js';
 import { plainPlans } from './outskirts.js';
 import { bareLand } from './levels.js';
@@ -260,8 +261,9 @@ export const closedPlans = open => [
     ...HOUSES.filter(
       ({ file, name, onSlope, ofSchool }) => !open.includes(file) && !onSlope && !ofSchool && !DORMITORIES.some(plan => plan.name === name),
     ),
-    ...STAFF_HOUSES,
+    ...STAFF_HOUSES.filter(({ isBlock }) => !isBlock),
   ].map(house => RESEARCH[house.file] ?? closedBody(house, bareLand)),
+  longBlock(BLOCK_DOORS, landAtBlock),
   ...slopePlans(bareLand),
   ...schoolPlans(bareLand),
   ...DORMITORIES,

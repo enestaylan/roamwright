@@ -809,6 +809,20 @@ console.log(leansOf(building.fronts).size, buildOutside(building).faces.faces > 
 
 **Gives back:** For those that move, the way each of their ends goes in a metre of height, `[x, z]`.
 
+## A window with a casement, a transom or a glass door beside a fixed pane, and a glazed strip over many storeys with panels between
+
+`lightsOf` of `geometry/premises/front-lights.js` ([Parts](part.md)). The panes of a window that are not all alike, told column by column: a broad fixed light beside a narrow one that opens, a door beside its window, a transom over a sash. And what makes one glazing of several windows: the panels between a window and the one under it, the posts before the inner walls that part one, as deep in the wall as the glass. Worker-safe.
+
+```js
+import { lightsOf } from 'roamwright/geometry/premises/front-lights.js';
+
+// a fixed light two thirds of the breadth, and beside it three panes over one another, the middle one in a sash of its own
+const lights = [{ wide: 2 }, { wide: 1, rows: [1, 1, 1], sash: 1 }];
+lightsOf(lights, { u0: 0, u1: 3, v0: 1, v1: 2.5 }).length; // 4 panes
+```
+
+**Gives back:** By columns, from the lowest up, from the middle of one bar to the next.
+
 ## An amphitheatre, an odeon, a Greek or Roman theatre, a stand of rows in the round before a stage
 
 `roundTheatre` of `geometry/premises/round-theatre.js` ([Groups and places](place.md)). An open-air theatre in the round: banks of stone rows that rise from a floor about half a circle or more, cut by stairs, with walks between the banks, a parapet along them and a roofed gallery round the top. It gives the faces, what bears and bars a walker, and where each seat stands. Worker-safe.
@@ -834,6 +848,8 @@ import { balconyPlaces } from 'roamwright/geometry/premises/front-balconies.js';
 
 // one storey over another from the first floor up, as `balconies` of a front (`planFront`, `buildFront`) has them
 const balconies = { every: 8, wide: 5, kinds: 'solid', things: { washing: 0.4, plants: 0.5 } };
+const row = { at: [3, 6, 9], wide: 3, kinds: 'tubes', dividers: { every: 0.18 }, surround: {} };
+balconyPlaces(row, { length: 12, levels: [0, 3, 6] }).length; // 3
 balconyPlaces(balconies, { length: 24, levels: [0, 3, 6, 9] }).length; // 6
 ```
 
@@ -1138,6 +1154,7 @@ scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 
 **Made of:**
 
+- `geometry/premises/partition-faces.js`: What parts two rooms and is looked through: a wall of glass between posts, with solid panels at its foot if it is told some, and a row of framed windows in a plain wall.
 - `geometry/premises/stair-rail-faces.js`: A rail of a stair as faces: its round hand, the bars that run under it round every bend, and its posts; a closed sheet or panes in their place; or the hand alone, on brackets along a wall.
 
 ## The floors of a house that are all but alike, each told in a row
@@ -1548,6 +1565,7 @@ for (const size of [[0.6, 0.6], [0.16, 1.8], 0.15]) lampPlaces({ lamps: { size, 
 
 - `geometry/premises/door-place.js`: Where along a wall a door has floor before it on both sides.
 - `geometry/premises/inner-walls.js`: The walls of a room as one within sees them: where the face of each begins and ends, by its thickness and by those it meets.
+- `geometry/premises/inner-windows.js`: Where the windows of a wall between two rooms stand.
 - `geometry/premises/plan-walls.js`: The walls of a plan: which rooms each one parts, where its doors stand, and the fronts, the walls seen from out of doors with their windows.
 - `geometry/premises/roof-seams.js`: The lines along which the slopes of a roof meet: the edges with what lies beside them, the steps between a slope and a lower one, and what is built up to such a roof, cut where it bends or steps so that a wall reaches it all along.
 - `geometry/premises/stair-well.js`: How far a stair reaches in its room: where a wall stands a little beside it, its flights and its landing go on to the wall, and so does the hole over it.
