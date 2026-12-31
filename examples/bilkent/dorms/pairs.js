@@ -5,7 +5,8 @@
  * @module
  */
 import { steppedHouses } from 'roamwright/geometry/premises/stepped-houses.js';
-import { leavesAt, letters, shellPlan } from 'roamwright/geometry/premises/shell-plan.js';
+import { leavesAt } from 'roamwright/geometry/premises/shell-plan.js';
+import { splitHouses } from 'roamwright/geometry/premises/split-houses.js';
 
 const MAGENTA = 0xa3195b,
   TEAK = 0x86482a,
@@ -38,95 +39,80 @@ export const avenuePair = steppedHouses(
   ],
 );
 
-// A house of the two other pairs is two halves with a stair between: each has a broad bay to the street. They overlap by a hand's breadth, and no wall of one lies in one of the other.
-const HALVES = {
-    lower: {
-      outline: [[0.01, -6.8], [0.01, 0], [2.3, 0], [2.3, 4.2], [8.4, 4.2], [8.4, 2.6], [11.45, 2.6], [11.45, -9.2], [6.6, -9.2], [6.6, -6.8]], // prettier-ignore
-      door: [7.35, 4.2],
-      bay: 5.35,
-      middle: [9.92, 2.6, 1.6],
-      end: [1.15, 0],
-      backs: [[3.3, -6.8, 6.59], [9.02, -9.2, 4.85]], // prettier-ignore
-      tiles: [[0.01, -6.8], [0.01, 2.6], [11.45, 2.6], [11.45, -6.8]], // prettier-ignore
-    },
-    upper: {
-      outline: [[11.35, -9.25], [11.35, 2.65], [14.3, 2.65], [14.3, 4.2], [20.4, 4.2], [20.4, 0], [22.78, 0], [22.78, -6.8], [16.2, -6.8], [16.2, -9.25]], // prettier-ignore
-      door: [12.9, 2.65],
-      bay: 17.35,
-      middle: [12.83, 2.65, 1.4],
-      end: [21.59, 0],
-      backs: [[19.49, -6.8, 6.58], [13.78, -9.25, 4.85]], // prettier-ignore
-      tiles: [[11.35, -6.8], [11.35, 2.65], [22.78, 2.65], [22.78, -6.8]], // prettier-ignore
-    },
-  },
-  UP = 1.45, // metres from the one half's floors to the other's
-  FIRST = 2.95,
-  EACH = 2.85,
-  BAND = { sill: 0.95, head: 2.1, bar: 0.09, frame: TEAK, room: 'home', sunk: 0.14 },
-  ABOVE = [1, 2, 3];
+// Bays, the wall beside them, their end and their backs, as the halves have them.
+const BAY = { at: [3.05], width: 3.5, panes: [4, 1] },
+  SIDE = { width: 1.6, panes: [2, 1] },
+  END = { at: [1.15], width: 0.8, panes: [1, 1] };
 
-// The windows of a half, those of its ground floor `lift` metres higher in their wall; none there in the wall that has the door.
-const frontsOf = ({ bay, middle, end, backs, door }, lift) =>
-  [
-    { near: [bay, 4.2], width: 3.5, panes: [4, 1], at: [3.05] },
-    { near: middle.slice(0, 2), width: 1.6, panes: [2, 1], at: [middle[2]] },
-    { near: end, width: 0.8, panes: [1, 1], at: [1.15] },
-    ...backs.map(([x, z, long]) => ({ near: [x, z], width: 1.6, panes: [2, 1], at: [long * 0.27, long * 0.73] })),
-  ].flatMap(({ near, ...window }) => [
-    { near, storeys: ABOVE, windows: { ...BAND, ...window } },
-    ...(near[1] === door[1]
-      ? []
-      : [{ near, storeys: [0], windows: { ...BAND, ...window, sill: BAND.sill + lift, head: BAND.head + lift } }]),
-  ]);
+// A house of the two other pairs is two halves with a stair between: each has a broad bay to the street. They overlap by a hand's breadth, and no wall of one lies in one of the other.
+const SPLIT = {
+  up: 1.45,
+  levels: [2.95, 2.85, 2.85, 2.85],
+  window: { sill: 0.95, head: 2.1, bar: 0.09, frame: TEAK, room: 'home', sunk: 0.14 },
+  entry: { wide: 1.5, high: 2.2, color: TEAK },
+  way: { out: 8.2, widths: [4.8, 2.2], ...PAVING },
+  roof: { ...TILES, kind: 'gabled', parapet: true, rise: 1.2, eave: -0.3, verge: 0 },
+  upperName: name => `${name}, üst`,
+  sign: { place: [3.2, 4.22, 0], y: 1.6, high: 0.6, color: MAGENTA },
+  halves: [
+    {
+      outline: [[0.01, -6.8], [0.01, 0], [2.3, 0], [2.3, 4.2], [8.4, 4.2], [8.4, 2.6], [11.45, 2.6], [11.45, -9.2], [6.6, -9.2], [6.6, -6.8]],
+      door: [7.35, 4.2],
+      windows: [
+        { near: [5.35, 4.2], ...BAY },
+        { near: [9.92, 2.6], ...SIDE, at: [1.6] },
+        { near: [1.15, 0], ...END },
+        { near: [3.3, -6.8], ...SIDE, at: [1.78, 4.81] },
+        { near: [9.02, -9.2], ...SIDE, at: [1.31, 3.54] },
+      ],
+      tiles: [[0.01, -6.8], [0.01, 2.6], [11.45, 2.6], [11.45, -6.8]],
+    },
+    {
+      outline: [[11.35, -9.25], [11.35, 2.65], [14.3, 2.65], [14.3, 4.2], [20.4, 4.2], [20.4, 0], [22.78, 0], [22.78, -6.8], [16.2, -6.8], [16.2, -9.25]],
+      door: [12.9, 2.65],
+      windows: [
+        { near: [17.35, 4.2], ...BAY },
+        { near: [12.83, 2.65], ...SIDE, at: [1.4] },
+        { near: [21.59, 0], ...END },
+        { near: [19.49, -6.8], ...SIDE, at: [1.78, 4.8] },
+        { near: [13.78, -9.25], ...SIDE, at: [1.31, 3.54] },
+      ],
+      tiles: [[11.35, -6.8], [11.35, 2.65], [22.78, 2.65], [22.78, -6.8]],
+    },
+  ],
+}; // prettier-ignore
 
 // The small square before 64, in the frame of 61 beside it: pale stone (dorms/27).
 const SQUARE = [{ line: [[28.4, 0], [44.9, -5.6]], width: 6.7, surface: 'flags', colour: 0xcfccc6, wear: 0.3 }]; // prettier-ignore
 
-// What each pair's walls are, and its houses: of each the lower corner of its street front.
-const PAIRS = [
-  {
-    wall: { surface: 'slabPanels', slab: [2.9, 1.42], colour: 0xe9e7de, wear: 0.22 },
-    crown: 0xeceae2,
-    turn: -0.742,
-    houses: [
-      { number: 54, at: [47.9, 503.5], y: 30 },
-      { number: 55, at: [64.7, 518.9], y: 31.95 },
-    ],
-  },
-  {
-    wall: { surface: 'render', colour: 0xe0b577, wear: 0.25 },
-    base: { high: 1.3, out: 0.04, surface: 'render', colour: 0xd8cbb0 },
-    crown: 0xd6a869,
-    turn: -2.394,
-    houses: [
-      { number: 60, at: [62, 559], y: 33.2 },
-      { number: 61, at: [45.3, 574.5], y: 34.5, ways: SQUARE },
-    ],
-  },
-];
+const PARAPET = { kind: 'parapet', high: 0.95, out: 0.45 },
+  SERVICES = { pipes: 0, boxes: 0.03, units: 0, hoods: 2 },
+  WHITE = { surface: 'slabPanels', slab: [2.9, 1.42], colour: 0xe9e7de, wear: 0.22 },
+  OCHRE = { surface: 'render', colour: 0xe0b577, wear: 0.25 };
 
-/** 54. and 55. Yurt, 60. and 61. Yurt, each as its two halves; the upper one's ground floor is by so much higher, and it has the door to the stair. */
-export const splitPairs = PAIRS.flatMap(({ wall, base, crown, turn, houses }) =>
-  houses.flatMap(({ number, at, y, ways = [] }) =>
-    Object.values(HALVES).map(({ outline, tiles, door, ...walls }, i) => {
-      const lift = i * UP,
-        [x, z] = door;
-      return shellPlan({
-        ...{ name: `${number}. Yurt${i ? ', üst' : ''}`, at, turn, outline, y },
-        storeys: [FIRST + lift, EACH, EACH, EACH].map(height => ({ height })),
-        doors: [{ at: door, wide: 1.5, high: 2.2 }],
-        front: { wall, base, windows: null, crown: { ...wall, colour: crown, kind: 'parapet', high: 0.95, out: 0.45 } },
-        fronts: frontsOf({ ...walls, door }, lift),
-        roof: { ...TILES, kind: 'gabled', parapet: true, rise: 1.2, eave: -0.3, verge: 0, parts: [tiles] },
-        around: {
-          services: { pipes: 0, boxes: 0.03, units: 0, hoods: 2, colour: crown, seed: number },
-          things: [
-            leavesAt([x, z - 0.1, 0], { wide: 1.5, high: 2.2, color: TEAK }),
-            ...(i ? [] : [letters(String(number), [3.2, z + 0.02, 0], 1.6, { high: 0.6, color: MAGENTA })]),
-          ],
-          ways: [{ line: [[x, z + 0.05], [x, 8.2]], width: i ? 2.2 : 4.8, ...PAVING }, ...(i ? [] : ways)], // prettier-ignore
-        },
-      });
-    }),
+/** 54. and 55. Yurt, 60. and 61. Yurt, each as its two halves: of each the lower corner of its street front. The upper half has the door to the stair. */
+export const splitPairs = [
+  ...splitHouses(
+    {
+      ...SPLIT,
+      front: { wall: WHITE, crown: { ...WHITE, colour: 0xeceae2, ...PARAPET } },
+    },
+    [
+      { name: '54. Yurt', number: 54, at: [47.9, 503.5], turn: -0.742, y: 30, services: { ...SERVICES, colour: 0xeceae2 } },
+      { name: '55. Yurt', number: 55, at: [64.7, 518.9], turn: -0.742, y: 31.95, services: { ...SERVICES, colour: 0xeceae2 } },
+    ],
   ),
-);
+  ...splitHouses(
+    {
+      ...SPLIT,
+      front: {
+        ...{ wall: OCHRE, crown: { ...OCHRE, colour: 0xd6a869, ...PARAPET } },
+        base: { high: 1.3, out: 0.04, surface: 'render', colour: 0xd8cbb0 },
+      },
+    },
+    [
+      { name: '60. Yurt', number: 60, at: [62, 559], turn: -2.394, y: 33.2, services: { ...SERVICES, colour: 0xd6a869 } },
+      { name: '61. Yurt', number: 61, at: [45.3, 574.5], turn: -2.394, y: 34.5, services: { ...SERVICES, colour: 0xd6a869 }, ways: SQUARE },
+    ],
+  ),
+];

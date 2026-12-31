@@ -157,6 +157,24 @@ faces.use(SURFACE.paint, [0.8, 0.8, 0.76], 0.2, 0);
 layBead(faces, { at: [4, 2], looks: [[0, 1], [1, 0]], up: [0, 3] }); // of two walls that look along z and along x
 ```
 
+## Houses in two halves half a storey apart, as a slope takes them
+
+`splitHouses` of `geometry/premises/split-houses.js` ([Groups and places](place.md)). Houses on a slope whose two halves stand half a storey apart, a stair between them: each half has its own windows, all at one height over its floors, and the lower half bears the number.
+
+```js
+import { splitHouses } from 'roamwright/geometry/premises/split-houses.js';
+const halves = [
+  { outline: [[0, 0], [0, 6], [8, 6], [8, 0]], door: [6.5, 6], windows: [{ near: [3, 6], at: [3], width: 2, panes: [2, 1] }] },
+  { outline: [[7.9, 0], [7.9, 5.9], [16, 5.9], [16, 0]], door: [9, 5.9], windows: [{ near: [16, 3], at: [3] }] },
+]; // prettier-ignore
+const row = splitHouses(
+  { halves, up: 1.4, levels: [2.9, 2.8, 2.8], window: { sill: 0.95, head: 2.1, width: 1.6 }, entry: { wide: 1.5, high: 2.2 } },
+  [{ name: 'House 4', number: 4, at: [0, 0], turn: 0, y: 2 }],
+);
+```
+
+**Gives back:** Closed houses, two for each row, the lower half first. **Shown by:** [bilkent/dorms/pairs.js](../../examples/bilkent/dorms/pairs.js).
+
 ## Pictures that climb with a stair, something on the wall of a landing
 
 `climbsAlong` of `geometry/premises/stair-walls.js` ([Parts](part.md)). The walls beside a building's stairs, and how high its treads and landings are along them: for what hangs there, which climbs with them. Worker-safe.

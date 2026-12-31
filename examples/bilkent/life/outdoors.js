@@ -99,6 +99,7 @@ const OVER_PAVING = [
 /** What only a few wear on the whole campus, who are told one by one, and on its outer ways alone (`wears`): nobody has it by chance. */
 export const HEADSCARVES = ['headscarf', 'headscarf and trousers'];
 
+const LED = 20; // metres from a door to a way that leads to it, at the most
 const NORTH = QUARTER.within[3]; // z where the north of the staff's quarter begins
 /** The parts of the campus, each with people of its own: the ground they keep to, `[x0, z0, x1, z1]`, how many there are at the busiest hour, and what is theirs alone. */
 const PARTS = [
@@ -445,7 +446,11 @@ export function campusOutdoors(landAt, shuttle, flights, { blocks: standing, sur
       isSquare = name === 'square',
       doors = [
         ...ofHouses,
-        ...entrances.filter(({ x, z, area, house }) => !RESEARCH[house.file] && (area ? area === name : isIn(within, x, z))),
+        // (a door that only the pavement of a street leads to is no door of the part: one would go to it straight through the houses)
+        ...entrances.filter(
+          ({ x, z, area, house }) =>
+            !RESEARCH[house.file] && (area ? area === name : isIn(within, x, z) && own.some(({ line }) => toLine(line, x, z) < LED)),
+        ),
         ...openEnds(own, ofHouses),
       ];
     return {

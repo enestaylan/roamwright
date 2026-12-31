@@ -294,8 +294,9 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           .map(({ spots: [{ yaw = 0 }] }) => ({ yaw }))[0],
         isPlain = plain(room); // Nobody walks through a row on the floor.
       if (!isPlain && !told.has(room.name)) continue;
-      const within = floorOf(room),
-        boxes = boxesOfRoom(building, room, within),
+      const within = floorOf(room);
+      if (!within.length) continue; // (a yard under the sky has no floor of the house)
+      const boxes = boxesOfRoom(building, room, within),
         isPassage =
           isPlain && !(stairs.has(room.id) && boxes[0].wide * boxes[0].deep < STAIRWELL && !isThrough(building, room, routedRooms));
       if (!isPassage && !told.has(room.name)) {

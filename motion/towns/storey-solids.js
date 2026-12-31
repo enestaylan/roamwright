@@ -4,7 +4,7 @@
  * ```js
  * const rooms = { name: 'hall', doors: [{ at: [6, 8] }] },
  *   storeys = [
- *     { height: 3, rooms, stairs: [{ box: [1, 1, 3, 6], up: 's' }] },
+ *     { height: 3, rooms, stairs: [{ area: [1, 1, 3, 6], up: '+z' }] },
  *     { height: 3, rooms: { name: 'attic' } },
  *   ],
  *   building = readBuilding({ name: 'House', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys }); // prettier-ignore

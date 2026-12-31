@@ -20,6 +20,7 @@ import { createBrinkWays } from './round-brinks.js';
 export const WALK_CLEARANCE = 0.32;
 const WALL = 0.5, // metres from a wall along which one walks
   AISLE = 1.5, // metres broad a line told for a shop is, for two with trolleys
+  SQUEEZE = 0.16, // metres kept clear where there is no room for more: past the rail of a stair to a door
   THIN = 0.06, // metres between two places of a way at which a wall is felt for
   ON_IT = 0.05; // metres from a line within which a door lies on it
 
@@ -127,16 +128,27 @@ function isOpenAlong([[ax, az], [bx, bz]], isOpen, every = WALK_CLEARANCE) {
   return Array.from({ length: count + 1 }, (_, i) => i / Math.max(1, count)).every(t => isOpen(ax + (bx - ax) * t, az + (bz - az) * t));
 }
 
-// The same lines where the floor has brinks: what would go over one goes round it, and one comes to a seat by an aisle. What no way leads to stays as it is, but a door that could only be come to through a wall is left to
-// the ways on its other side.
+// The same lines where the floor has brinks: what would go over one goes round it, and one comes to a seat by an aisle. What no way leads to stays as it is, but nothing goes through a wall: a line
+// is broken off there, `others` its shorter pieces, and a door behind it is left to the ways on its own side.
 const roundOf = brinks => way => (brinks.isOpen(way) ? way : (brinks.between(way[0], way.at(-1)) ?? way));
+const longOf = line => line.slice(1).reduce((sum, point, i) => sum + lengthOf([line[i], point]), 0);
+function piecesOf(line, brinks, round) {
+  const stops = line.map(brinks.standAt),
+    pieces = [[stops[0]]];
+  for (let i = 1; i < stops.length; i++) {
+    const way = round([stops[i - 1], stops[i]]);
+    if (brinks.isWalled(way)) pieces.push([stops[i]]);
+    else pieces.at(-1).push(...way.slice(1));
+  }
+  return pieces.sort((a, b) => longOf(b) - longOf(a));
+}
 const roundBrinks = (lines, brinks, round) =>
   lines.map(({ line, taps, into, ...more }) => {
-    const stops = line.map(brinks.standAt),
-      own = stops.slice(1).flatMap((point, i) => round([stops[i], point]).slice(i ? 1 : 0));
+    const [own, ...others] = piecesOf(line, brinks, round);
     return {
       ...more,
       line: own,
+      others: others.filter(({ length }) => length > 1),
       taps: taps.map(([on, door]) => round([brinks.standAt(on), door])).filter(tap => !brinks.isWalled(tap)),
       into(x, z) {
         const points = into(x, z);
@@ -163,9 +175,10 @@ export function createRoomWays({ building, put = (x, z) => [x, z], field = null,
     toldLines = [],
     openings = new Map();
   // (what stands in a room is told from the floor of the storey up, its walls where they are)
-  const hasRoom = (x, z) =>
-      (!field || field.clear(x, z, floor, WALK_CLEARANCE)) && (!house || house.clear(x, z, heightAt(x, z), WALK_CLEARANCE)),
-    isClear = (x, z) => hasRoom(...put(x, z)),
+  const hasRoom = (x, z, spare = WALK_CLEARANCE) =>
+      (!field || field.clear(x, z, floor, spare)) && (!house || house.clear(x, z, heightAt(x, z), spare)),
+    isFree = (x, z) => hasRoom(...put(x, z)),
+    isTight = (x, z) => hasRoom(...put(x, z), SQUEEZE),
     isWall = (x, z) => !!house && !house.clear(x, z, heightAt(x, z), 0.01),
     isShut = (x, z) => isWall(...put(x, z)),
     join = () => joinWays(ways, { isOpen: (from, to) => isOpenAlong([from, to], (x, z) => !isWall(x, z), THIN) });
@@ -181,12 +194,12 @@ export function createRoomWays({ building, put = (x, z) => [x, z], field = null,
       level = along
         ? waysAlong(along, [...hung, ...open], isShop ? AISLE : 1)
         : boxes.slice(0, isPassage ? 3 : 1).map((box, i) => waysOfBox(box, !isPassage, i ? [] : open, praying)),
-      brinks = within && createBrinkWays({ within, heightAt: (x, z) => heightAt(...put(x, z)), isFree: isClear, isShut }),
+      brinks = within && createBrinkWays({ within, heightAt: (x, z) => heightAt(...put(x, z)), isFree, isTight, isShut }),
       round = brinks ? roundOf(brinks) : way => way,
       lines = brinks ? roundBrinks(level, brinks, round) : level;
     if (along) toldLines.push(lines.map(({ line }) => line.map(([px, pz]) => put(px, pz))));
-    lines.forEach(({ line, width, taps }, i) => {
-      ways.push({ line: line.map(([px, pz]) => put(px, pz)), width });
+    lines.forEach(({ line, others = [], width, taps }, i) => {
+      for (const piece of [line, ...others]) if (piece.length > 1) ways.push({ line: piece.map(([px, pz]) => put(px, pz)), width });
       // (a room of two boxes: its doors are reached from the larger, and the others from there)
       const links = i && !along ? [round(shortest(line, lines[0].line))] : taps;
       for (const link of links) ways.push({ line: link.map(([px, pz]) => put(px, pz)), width: 1 });
@@ -194,7 +207,7 @@ export function createRoomWays({ building, put = (x, z) => [x, z], field = null,
     return lines;
   }
   function finish() {
-    for (const lines of toldLines) ways.push(...linksBetween(lines, join(), hasRoom));
+    for (const lines of toldLines) ways.push(...linksBetween(lines, join(), (x, z) => hasRoom(x, z)));
     return join();
   }
   return { linesFor, finish };

@@ -2439,6 +2439,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [horses at a picket line that are detailed only near the visitor](rendering-animals.md#horses-at-a-picket-line-that-are-detailed-only-near-the-visitor): `createStaticBeastLod`
 - [horses under a troop of riders, and the ox carts behind them](rendering-people.md#horses-under-a-troop-of-riders-and-the-ox-carts-behind-them): `createTroopMounts`
 - [houses along my roads without saying where each stands](geometry-towns-g-l.md#houses-along-my-roads-without-saying-where-each-stands): `planHomes`
+- [houses in two halves half a storey apart, as a slope takes them](geometry-premises-s-z.md#houses-in-two-halves-half-a-storey-apart-as-a-slope-takes-them): `splitHouses`
 - [houses one can walk into that cost a page nothing until somebody comes near](geometry-premises-g-l.md#houses-one-can-walk-into-that-cost-a-page-nothing-until-somebody-comes-near): `houseShell`
 - [houses with gabled roofs that keep their look far away](geometry-towns-s-z.md#houses-with-gabled-roofs-that-keep-their-look-far-away): `PITCHED_DEFAULTS`
 - [how a crowd's looks, paces and colours are laid out for the card](rendering-people.md#how-a-crowds-looks-paces-and-colours-are-laid-out-for-the-card): `poseRowFor`
@@ -2998,7 +2999,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/premises, a-f](geometry-premises-a-f.md): 36 components, 3 other modules
 - [geometry/premises, g-l](geometry-premises-g-l.md): 23 components, 2 other modules
 - [geometry/premises, m-r](geometry-premises-m-r.md): 26 components, 5 other modules
-- [geometry/premises, s-z](geometry-premises-s-z.md): 18 components, 3 other modules
+- [geometry/premises, s-z](geometry-premises-s-z.md): 19 components, 3 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 99 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 99 components, 57 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 49 components, 1 other module
