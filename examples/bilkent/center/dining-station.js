@@ -126,7 +126,7 @@ const CREAM = 0xe6e2da,
 const cakeMe = south(
   200.6,
   214,
-  { sign: 'CAKE ME', name: 'cakeMe', browColor: 0xe9e6df, letters: { color: 0x2b2a29 }, floor: wood(0x6a4c36), wall: paint(0x9a6217), ceiling: { colour: 0x35322f }, lamps: spots(2.6, 1.1) }, // prettier-ignore
+  { sign: 'CAKE ME', name: 'cakeMe', browColor: 0xe9e6df, letters: { color: 0x2b2a29 }, floor: wood(0x6a4c36), wall: paint(0x9a6200), ceiling: { colour: 0x35322f }, lamps: spots(2.6, 1.1) }, // prettier-ignore
   [
     ...barLine({
       ...{ at: [1.9, 3.2], turn: RIGHT, long: 3.4, high: 1, counter: { color: CREAM, top: CREAM, of: 'stone', panel: 1.7 } },
@@ -272,7 +272,7 @@ const cozinha = north(
 );
 
 // ── Keffçe: dark brick with black arches of iron, chairs in dusty pink, walnut tables set with plates, pots in a row ──
-const PINK = 0x5d2d22,
+const PINK = 0x5f2519,
   WALNUT = 0x553a29;
 const keffce = north(
   204,
