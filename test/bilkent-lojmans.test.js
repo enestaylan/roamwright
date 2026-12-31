@@ -111,6 +111,27 @@ test('the car parks of the quarter have their bays, each of them a quarter to a 
   }
 });
 
+test('14. and 15. Lojman are one long house too: each half has its door at the street, a storey apart, its name and its address', () => {
+  const block = closedPlans([]).filter(({ at: [x, z] }) => x > 130 && x < 192 && z > -606 && z < -570);
+  assert.equal(block.length, 1, 'one house where four stood');
+  const { doors } = readBuilding(block[0]),
+    outer = doors.filter(({ isOuter }) => isOuter).sort((a, b) => a.x - b.x),
+    addresses = createPlaceAddresses(places);
+  assert.equal(outer.length, 2);
+  assert.ok(Math.abs(outer[0].y - outer[1].y - 3) < 1e-6, 'the western one a storey higher');
+  for (const [i, number] of [14, 15].entries()) {
+    const { x, y, z, nx, nz } = outer[i],
+      [atX, atZ] = [block[0].at[0] + x + nx * 2, block[0].at[1] + z + nz * 2],
+      rise = block[0].y + y - land.heightAt(atX, atZ),
+      place = addresses.find(`location/staff-house-${number}`);
+    assert.ok(rise > -0.05 && rise < 0.4, `the land before ${number}. lies ${rise.toFixed(2)} m under its sill`);
+    assert.equal(place?.name, `${number}. Lojman`);
+    assert.ok(Math.abs(place.x - atX) < 12 && Math.abs(place.z + 590) < 8, `${place.name} at ${place.x}, ${place.z}`);
+  }
+  const at = (x0, z0, x1, z1) => BAYS.filter(({ x, z }) => x > x0 && x < x1 && z > z0 && z < z1).length;
+  assert.ok(at(138, -616, 174, -609) > 11 && at(169, -573, 190, -566) > 6 && at(192, -605, 208, -567) > 20, 'three car parks round it');
+});
+
 test('12. and 13. Lojman are the two halves of one long house: each has its door, its name on the map and its address', () => {
   const block = closedPlans([]).filter(({ at: [x, z] }) => x > 25 && x < 100 && z > -662 && z < -626);
   assert.equal(block.length, 1, 'one house where four stood');
