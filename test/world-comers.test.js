@@ -181,3 +181,22 @@ test('who is set down before a house waits for what they see in it, but a second
   const waited = await wait(() => false);
   assert.ok(waited > 900 && waited < 3000, `${waited} ms`);
 });
+
+test('what is only seen within a house holds nobody up for more than a second either', async () => {
+  const comers = createWorldComers(),
+    began = performance.now();
+  comers.add([
+    {
+      x: 0,
+      y: 0,
+      z: 0,
+      radius: 5,
+      reach: () => 60,
+      isWithin: true,
+      make: () => new Promise(() => {}),
+      stand: () => ({ show() {}, letGo() {} }),
+    },
+  ]);
+  await comers.readyBefore({ x: 0, y: 1.7, z: 14, look: { x: 0, z: 0 } });
+  assert.ok(performance.now() - began < 3000);
+});

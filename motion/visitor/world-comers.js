@@ -63,6 +63,7 @@ export function comersOf(group) {
  * @property {() => number} reach How far the eye is from that ball where it is seen no more, metres.
  * @property {(isAwaited: boolean) => unknown | Promise<unknown>} make What it is made of, which somebody may already wait for. A worker makes it wherever that is more than a millisecond or two.
  * @property {number} [awaited] Metres within which somebody who is set down somewhere waits for it: its reach unless given. For what gives them, it is made before all else within them.
+ * @property {boolean} [isWithin] Whether it is only for what is seen within a house: whoever is set down waits a second at most for it, as for what is `readyFor` them.
  * @property {boolean} [stays] Whether it is kept once it stands, however far off the eye goes.
  * @property {(x: number, y: number, z: number) => boolean} [holds] Of what people rest at: whether whoever rests at a point does so at this. They are drawn once it stands (places-laid.js).
  * @property {(made: unknown, isShown: boolean, place: object | null, isAwaited: boolean) => { show: (isShown: boolean) => void, letGo: () => void } | null} stand Stands it in the world; null while there is no room for it, and it is asked again. `comes` in what it
@@ -156,8 +157,8 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
       const due = [...all]
         .filter(thing => isLacking(thing) && isSeenFromGoal(thing) && isHeldFor(thing))
         .sort((a, b) => awayFrom(a, place) - awayFrom(b, place));
-      const isReady = isReadyFor(place);
-      if (due.length) stood = Infinity;
+      const isReady = isReadyFor(place) && !due.length;
+      if (due.some(({ isWithin }) => !isWithin)) stood = Infinity;
       else {
         stood = Math.min(stood, last);
         if (isReady || last - stood > AFTER) return;

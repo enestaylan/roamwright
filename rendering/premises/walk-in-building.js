@@ -174,7 +174,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       comers.add([
         {
           ...{ ...ball, y },
-          ...{ reach: () => far.reads, awaited: far.doors, stays: true, make: readSlowly },
+          ...{ reach: () => far.reads, awaited: far.doors, stays: true, isWithin: true, make: readSlowly },
           stand(building) {
             if (!shell) return null;
             if (building) openUp(building);
