@@ -5,6 +5,8 @@
 
 // NANOTAM west drive, nanotam-unam/03 and 06. The arm meets the grass above the opposite kerb. The SL2 ramp beyond it is clear (south-middle/72).
 const angle = -0.045;
+
+/** Cabinet centres and unit directions toward the opposite verge, with the sizes and finishes for standFitting. */
 export const BOOMS = [
   {
     x: -188.63,
