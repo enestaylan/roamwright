@@ -159,7 +159,7 @@ const quickChina = restaurant(
       ],
     }),
     // the red frames, a band over them up to the ceiling
-    { thing: 'piercedWall', wide: 13, high: 3.1, y: 1.1, thick: 0.12, across: 5, head: 'flat', tiers: [{ foot: 0.06, high: 1.35, wide: 2.42 }], of: 'polished', color: RED, places: [[11, 7.66]] }, // prettier-ignore
+    { thing: 'piercedWall', wide: 13, high: 3.1, y: 1.1, thick: 0.12, across: 5, head: 'flat', tiers: [{ foot: 0.06, high: 1.35, wide: 2.42 }], of: 'cloth', color: RED, places: [[11, 7.66]] }, // prettier-ignore
     { thing: 'busyStove', places: [[8.4, 10, 0], [13.6, 10, 0]] }, // prettier-ignore
     { thing: 'steelTable', wide: 2.6, places: [[11, 10.05]] },
     { thing: 'extractHood', y: 0, wide: 7.6, deep: 1, duct: 1.4, places: [[10.8, 10]] },
