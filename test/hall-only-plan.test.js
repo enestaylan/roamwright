@@ -4,7 +4,7 @@ import test from 'node:test';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { doorsOut, leadsOn, placeBefore } from '../geometry/premises/doors-out.js';
 import { hallOnlyPlan } from '../geometry/premises/hall-only-plan.js';
-import { coffeeHouse, facingSeats, lounge, porterDesk, seatedRound, studyTables } from '../geometry/rooms/furniture-groups.js';
+import { coffeeHouse, facingSeats, lounge, placesOnArc, porterDesk, seatedRound, studyTables } from '../geometry/rooms/furniture-groups.js';
 import { THINGS } from '../geometry/props/thing-kinds.js';
 
 const OUTLINE = [[0, 0], [0, 12], [18, 12], [18, 0]], // prettier-ignore
@@ -61,11 +61,29 @@ test('facing seats pair up at each station of each table', () => {
     for (const [j, dx] of [-0.5, 0, 0.5].entries()) {
       const first = 6 * i + 2 * j;
       assert.deepEqual(places.slice(first, first + 2), [
-        [x + dx, z - 1],
+        [x + dx, z - 1, 0],
         [x + dx, z + 1, Math.PI],
       ]);
     }
   }
+});
+
+test('chairs turn with their table, and places on an arc keep to it', () => {
+  const [first, second] = facingSeats([[2, 3, Math.PI / 2]], [0.5], 1);
+  // the long edge now runs along z, so the chairs stand to either side of it along x
+  for (const [seat, x] of [
+    [first, 1],
+    [second, 3],
+  ]) {
+    assert.ok(Math.abs(seat[0] - x) < 1e-9 && Math.abs(seat[1] - 2.5) < 1e-9);
+    assert.ok(Math.abs(seat[0] + Math.sin(seat[2]) - 2) < 1e-9, 'it looks at the table');
+  }
+  const arc = { at: [1, 2], radius: 5, from: 0, to: Math.PI, many: 4 };
+  for (const [x, z, yaw] of placesOnArc(arc)) {
+    assert.ok(Math.abs(Math.hypot(x - 1, z - 2) - 5) < 1e-9);
+    assert.ok(Math.abs(Math.sin(yaw) * 5 - (x - 1)) < 1e-9 && Math.abs(Math.cos(yaw) * 5 - (z - 2)) < 1e-9, 'it looks outwards');
+  }
+  assert.ok(Math.abs(placesOnArc({ ...arc, many: 1 })[0][0] - 1) < 1e-9, 'one place stands in the middle of the arc');
 });
 
 test('a porter’s desk turns with all that is on it, and each group is made of known things', () => {
