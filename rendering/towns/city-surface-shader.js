@@ -32,7 +32,7 @@ uniform mat4 uMirrorAt;
 uniform vec4 uLampRect;
 uniform vec3 uLampColour, uBeamRect, uSkylight, uCovered;
 uniform mat3 uGlowColours;
-uniform float uWet, uNight, uGleam, uMirrorOn, uPolish, uPlain, uDamp, uIndoors;
+uniform float uWet, uNight, uGleam, uMirrorOn, uPolish, uPlain, uDamp, uIndoors, uSkyDark;
 uniform vec4 uSettFans[24];
 uniform vec2 uSettTrim[6], uTravertine;
 ${streetHeightFragment}
@@ -415,7 +415,7 @@ export const cityColour = /* glsl */ `
     }
     cityRough -= cityGloss;
     if (${is('lamp')}) { cityGlow = uNight * (1.0 - wear); diffuseColor.rgb = body * mix(0.75, 1.0, uNight); }
-    if (${is('signal')}) cityGlow = mix(${SIGNAL_BY_DAY}, 1.0, uNight);
+    if (${is('signal')}) cityGlow = mix(${SIGNAL_BY_DAY}, 1.0, uNight) * (1.0 - wear * uSkyDark);
     float rained = uWet;
     if (level && uDamp > 0.0 && kind != ${SURFACE.grate}) {
       // what was hosed, dripped or poured out and has not dried yet, and what feet have trodden into the ground all about: gum old and new, and spills with a darker rim

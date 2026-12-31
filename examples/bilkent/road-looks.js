@@ -14,7 +14,9 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { hasPaintedRing, isReservation } from './center/avenue.js';
 import { HOUSES } from './data/houses.js';
 import { CHARGING_BAYS } from './data/map.js';
+import { GREENS } from './data/mosque-way.js';
 import { MOWN } from './data/planting.js';
+import { TERRACE } from './mosque/site.js';
 import { byLibrary, FAR_ROADS, ROUND_ROADS, roadSheet } from './outskirts.js';
 
 /** Metres a kerb stands over the road; all roads and car parks lie so much lower than the land. */
@@ -347,7 +349,11 @@ export function paintedOnRoads(isAlone, crossings) {
   ]; // prettier-ignore
 }
 
-const mown = createOutlineField(MOWN.map(readMapLine));
+const mown = createOutlineField([
+  ...MOWN.map(readMapLine),
+  TERRACE.points,
+  ...[GREENS.founder, GREENS.wedge, ...GREENS.islands].map(readMapLine),
+]);
 /** @type {(x: number, z: number) => boolean} Whether a place lies on a verge that is kept mown (`MOWN`). */
 export const isMown = (x, z) => mown(x, z) >= 0;
 
