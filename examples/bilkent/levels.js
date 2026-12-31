@@ -64,6 +64,8 @@ export const LEVELS = [
   { name: 'science', y: 3.5, firm: true, points: readMapLine('-46.5,121 -20,121 -18.4,135 -20,150 -28,150 -46,143') },
   // Dug as deep as the foot of the walls about it: its driveway comes down to it, and the sills of the ground floor stay clear.
   { name: 'dean', y: -22.5, points: readMapLine(DEAN_PARK), first: true, flat: 2.4, blend: 5, bank: 1.6 },
+  // the landing over the wide steps by the road, before EE's east stair (north/89, road/84)
+  { name: 'stairHead', y: -28.64, points: readMapLine('183,-331.9 192.3,-332.1 192.3,-325.4 183,-325.4'), first: true, blend: 1.4 },
   // The few bays by the foot of EE's east stair lie as low as the road, under the planted bank (north/89).
   { name: 'stairPark', y: -29.95, points: readMapLine('186.2,-341.6 192,-341.8 192,-333.6 186.2,-333.6'), blend: 1.6 },
   // The wall of the raised lawn ends at the same setts as the lowest curved tread (south-middle 01, 58 and 137).
@@ -121,6 +123,15 @@ export const bareLand = workedHeights({
   heightAt: terracedLand,
   grades: [
     TERRACE,
+    // the bed before EE's east wall, as high as its door: the file has the bank there that the house stands in
+    {
+      line: [
+        [178.6, -27.75, -353],
+        [178.6, -27.75, -309],
+      ],
+      width: 6.4,
+      blend: 3,
+    },
     {
       line: [
         [-180, 13.06, 150],
@@ -191,8 +202,37 @@ const nearestTo = (points, x, z) =>
 const ROAD_HEIGHTS = [
   { x: 126.9, z: 63.4, y: 1.38 },
   { x: 127.7, z: 74.6, y: 1.62 },
-  // Start down just beyond the junction on 1609, so the drive has room to ease into the bays of U.
-  { x: 104, z: -360.1, y: -21.05 },
+  // 1609 lies almost level before EE and falls from there at a tenth to the junction (north/24, 53, 61); the bay before the portal is as high as the floor behind it.
+  // The height file has smoothed the bank under the house into the road.
+  ...[
+    [118, -286.3, -13.6],
+    [117.4, -291.9, -13.85],
+    [115.8, -305.7, -14.4],
+    [113.1, -314.2, -14.7],
+    [110.2, -323.6, -15.15],
+    [107.8, -330.25, -15.7],
+    [105.4, -336.9, -16.35],
+    [102.45, -342.55, -17],
+    [99.5, -348.2, -17.7],
+    [96.63, -352.07, -18.22],
+    [93.77, -355.93, -18.75],
+    [90.9, -359.8, -19.25],
+    [86.7, -365.6, -19.8],
+    [114.4, -321.5, -14.95],
+    [114.7, -329.5, -15.1],
+    [114.5, -334, -15.35],
+    [111.4, -340.4, -16.1],
+    [107.43, -343, -16.6],
+    [103.47, -345.6, -17.15],
+    // the drive to the bays of U, evenly down from the junction
+    [104, -360.1, -20.4],
+    [109.6, -360.1, -21.1],
+    [115.3, -360, -21.8],
+    // the ways round the car park of EB, whose floor is two metres lower
+    [100.7, -308.5, -15.6],
+    [86, -316.3, -15.95],
+    [91, -325.5, -16.1],
+  ].map(([x, z, y]) => ({ x, z, y })),
 ];
 
 // What is known of the height of a point of a way: a level place, or the door of a house whose floor is known.
