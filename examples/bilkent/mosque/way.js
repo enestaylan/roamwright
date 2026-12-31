@@ -104,7 +104,7 @@ const GATES = [
   { width: 6.4, line: [roads[2].line[0], [1036, -1870]] },
 ];
 /** @param {(x: number, z: number) => boolean} isOnRoad @param {number} rise How the asphalt lies to the land. @returns {object[]} The kerbs lowered where one drives up on the forecourt. */
-export const forecourtMouths = (isOnRoad, rise) => mouthKerbs(GATES, isOnRoad, { rise, run: 1.6, paving: FLAGS });
+export const forecourtMouths = (isOnRoad, rise) => mouthKerbs(GATES, isOnRoad, { rise, run: 1.6, back: 4, paving: FLAGS });
 
 /** The bays, for the cars that stand in them. */
 export const bays = rows.flatMap(row => row.bays);
