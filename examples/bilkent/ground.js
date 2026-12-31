@@ -140,6 +140,7 @@ const loweredKerbs = isOnRoad => {
   const LOW = [
       { line: [LIBRARY_PASSAGE.from, LIBRARY_PASSAGE.to], away: 3 }, // level with the road already
       { line: [[124, 208], [124.4, 212]], away: 0.8 }, // the head of a stair lies at the kerb
+      { line: [[660, -1579], [680, -1579]], away: 6 }, // the landings of the two malls lie level with the road
       ...PATHS.filter(({ crossingWidth }) => crossingWidth).map(({ line }) => ({ line: readMapLine(line), away: 2 })), // with aprons of their own flags
     ], // prettier-ignore
     isIsland = (x, z) => Math.hypot(x - 133, z - 170) > 3, // the wall of the ramp stands behind this pavement

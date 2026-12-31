@@ -2990,6 +2990,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `collectSubtreeTextures` of `rendering/loading/pre-show-collect.js`: [its smallest example](rendering-loading.md#all-the-textures-and-shapes-a-part-of-the-scene-will-send-to-the-card).
 
+## An abstract sculpture, a great draped or winged mass cut in flat planes
+
+`facetedCast` of `geometry/props/faceted-cast.js`: [its smallest example](geometry-props-a-f.md#an-abstract-sculpture-a-great-draped-or-winged-mass-cut-in-flat-planes).
+
 ## An anchor, a grapnel or a load let down on a rope while one looks
 
 `createAnchorCable` of `rendering/ships/anchor-cable.js`: [its smallest example](rendering-ships.md#an-anchor-a-grapnel-or-a-load-let-down-on-a-rope-while-one-looks).
