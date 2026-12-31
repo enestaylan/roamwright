@@ -24,9 +24,15 @@ const RIGHT = Math.PI / 2,
   // which way a thing with its back to the far wall looks, by the way one goes in
   LOOKS = { '-z': 0, '+z': Math.PI, '-x': RIGHT, '+x': -RIGHT };
 
-// From a set's own frame, its front to +z, into the room's.
-const laid = (rows, [u, v], turn = 0) => {
-  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+/**
+ * Lays rows told round a middle of their own, their front to +z, into a room's measure, as `fromFront` takes them.
+ *
+ * @param {{ thing: string, places: number[][] }[]} rows @param {number[]} at The middle, `[across, in]`. @param {number} [turn=0] Radians, as a thing there is turned.
+ * @returns {{ thing: string, places: number[][] }[]} The same rows with their places in the room.
+ */
+export const laid = (rows, at, turn = 0) => {
+  const [u, v] = at,
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   return rows.map(row => ({
     ...row,
     places: row.places.map(([x, z, yaw = 0]) => [u + x * cos + z * sin, v + x * sin - z * cos, yaw + turn]),
@@ -56,7 +62,13 @@ export function fromFront({ area: [x0, z0, x1, z1], towards }, rows) {
   }));
 }
 
-const evenly = (long, every) => {
+/**
+ * Middles of what stands every so often along a stretch, about its own middle.
+ *
+ * @param {number} long Metres. @param {number} every From one to the next, at least.
+ * @returns {number[]} Metres from the middle, from left to right; never none.
+ */
+export const evenly = (long, every) => {
   const many = Math.max(1, Math.floor(long / every + 1e-6));
   return Array.from({ length: many }, (_, i) => ((i + 0.5) / many - 0.5) * long);
 };
