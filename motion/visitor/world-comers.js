@@ -62,6 +62,7 @@ export function comersOf(group) {
  * @property {number} x The middle of the ball it stands in. @property {number} y @property {number} z @property {number} radius
  * @property {() => number} reach How far the eye is from that ball where it is seen no more, metres.
  * @property {(isAwaited: boolean) => unknown | Promise<unknown>} make What it is made of, which somebody may already wait for. A worker makes it wherever that is more than a millisecond or two.
+ * @property {number} [many] How much of its owner's own measure it is, told again by `near`: by it an owner foresees what is still to come.
  * @property {number} [awaited] Metres within which somebody who is set down somewhere waits for it: its reach unless given. For what gives them, it is made before all else within them.
  * @property {boolean} [isWithin] Whether it is only for what is seen within a house: whoever is set down waits a second at most for it, as for what is `readyFor` them.
  * @property {boolean} [stays] Whether it is kept once it stands, however far off the eye goes.
@@ -74,7 +75,7 @@ export function comersOf(group) {
 /**
  * @param {object} [o]
  * @param {<T>(ask: () => T) => T} [o.hurry] Has what is asked for within it done before all else: the `hurry` of the pool that makes it.
- * @returns {{ places: ReturnType<typeof createPlacesLaid>, add: (rows: WorldComer[]) => { near: () => { x: number, y: number, z: number, radius: number, stands: boolean }[], drop: () => void },
+ * @returns {{ places: ReturnType<typeof createPlacesLaid>, add: (rows: WorldComer[]) => { near: () => { x: number, y: number, z: number, radius: number, many?: number, stands: boolean }[], drop: () => void },
  *   follow: (seconds: number, eye: { x: number, y: number, z: number }) => void, near: () => object[], makeSome: (until?: number) => boolean,
  *   readyBefore: (at: { x: number, y?: number, z: number, look?: { x: number, z: number } }) => Promise<void> | null, foresee: (at: { x: number, y?: number, z: number }) => void }} `add` takes more of them, and gives those of them that are within their reach and how to be rid of all; `near` gives those of everybody: whoever
  *   does not stand (`stands`) is late;
@@ -103,7 +104,7 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
   const nearOf = things =>
     [...things]
       .filter(({ away, reach }) => away < reach())
-      .map(({ x, y, z, radius, standing }) => ({ x, y, z, radius, stands: !!standing }));
+      .map(({ x, y, z, radius, many, standing }) => ({ x, y, z, radius, many, stands: !!standing }));
   function letGo(thing) {
     if (thing.standing) thing.place?.again();
     thing.standing?.letGo();

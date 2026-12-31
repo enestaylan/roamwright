@@ -645,3 +645,26 @@ test('set down a few at a time they come to the same places as at once', () => {
   for (let i = 0; i < 200; i++) later.update(1 / 30, 9);
   assert.ok(later.told().out > 0);
 });
+
+test('whoever is set down in pieces of their way is seen only once they are where they belong', () => {
+  const people = createPlacePeople({
+      ways: [{ line: [[0, 0], [30, 0]] }], // prettier-ignore
+      doors: [{ x: 0, z: 0, yaw: Math.PI / 2 }, { x: 30, z: 0, yaw: -Math.PI / 2 }], // prettier-ignore
+      stays: [6, 12, 18, 24].map(x => ({ spots: [{ x, z: 3, yaw: Math.PI }], by: [[x, 0]], rest: 'wait' })), // prettier-ignore
+      heightAt: () => 0,
+      count: 12,
+      isAtOnce: false,
+    }),
+    placeOf = ({ ax, az }) => `${ax} ${az}`,
+    seen = new Map();
+  let pieces = 0;
+  for (let goesOn = true; goesOn; pieces++) {
+    goesOn = people.putSome(0);
+    for (const figure of people.figures) {
+      if (figure.out !== 1) continue;
+      if (!seen.has(figure)) seen.set(figure, placeOf(figure));
+      assert.equal(placeOf(figure), seen.get(figure));
+    }
+  }
+  assert.ok(seen.size > 3 && pieces > seen.size, `${seen.size} in ${pieces} pieces`);
+});

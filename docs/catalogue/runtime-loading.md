@@ -332,7 +332,7 @@ await keeper.ensure('hut'); // it stands now
 keeper.release('hut');
 ```
 
-**Gives back:** - `begin(id)`: the page will hold this land, or this space alone. `alone()`: that space, on such a page. - `ensure(id, arrival)` resolves once the space stands. `arrival` (`{ kind, ... }`, by default `'spawn'`) says what to do on the far side when that is another page: then the promise is never settled, nor is it when the space fails, which `onFailed` tells. - `finish(id)`: its builders have run, so it stands. `release(id)`: lets it go once left; its next `ensure` builds it afresh. - `renew()`: loads the page afresh where the visitor is (a newer build is out).
+**Gives back:** - `begin(id)`: the page will hold this land, or this space alone. `alone()`: that space, on such a page. - `ground(id)`: what `shapeLand` gives of a land, shaped once and again only after a failure, for the land's own steps to wait for. - `ensure(id, arrival)` resolves once the space stands. `arrival` (`{ kind, ... }`, by default `'spawn'`) says what to do on the far side when that is another page: then the promise is never settled, nor is it when the space fails, which `onFailed` tells. - `finish(id)`: its builders have run, so it stands. `release(id)`: lets it go once left; its next `ensure` builds it afresh. - `renew()`: loads the page afresh where the visitor is (a newer build is out).
 
 ## Shaders put to use a few at a time, so that none holds a frame
 
