@@ -10,7 +10,7 @@
  * @module
  */
 
-import { releaseArray, releaseIndexArray, releasePositionArray } from '../meshes/geometry-view.js';
+import { holdAlone, releaseArray, releaseIndexArray, releasePositionArray } from '../meshes/geometry-view.js';
 
 /**
  * The same for several geometries that are drawn together: each array that one of them alone has gives its memory back at once, also where somebody still
@@ -24,7 +24,7 @@ export function allCardOnly(geometries) {
   for (const attribute of new Set(geometries.flatMap(attributesOf)))
     holders.set(attribute.array.buffer, (holders.get(attribute.array.buffer) ?? 0) + 1);
   for (const geometry of geometries) {
-    for (const attribute of attributesOf(geometry)) attribute.isOwn = holders.get(attribute.array.buffer) === 1;
+    for (const attribute of attributesOf(geometry)) holdAlone([attribute], holders.get(attribute.array.buffer) === 1);
     cardOnly(geometry);
   }
   return geometries;
@@ -40,7 +40,7 @@ export function allCardOnly(geometries) {
 export function cardOnly(geometry, { isOwn = false } = {}) {
   if (!geometry.boundingSphere) geometry.computeBoundingSphere();
   if (!geometry.boundingBox && geometry.attributes?.position?.array) geometry.computeBoundingBox();
-  if (isOwn) for (const attribute of [geometry.index, ...Object.values(geometry.attributes)]) if (attribute) attribute.isOwn = true;
+  if (isOwn) holdAlone([geometry.index, ...Object.values(geometry.attributes)]);
   if (geometry.index) geometry.index.onUpload(releaseIndexArray);
   for (const [name, attribute] of Object.entries(geometry.attributes))
     attribute.onUpload(name === 'position' ? releasePositionArray : releaseArray);

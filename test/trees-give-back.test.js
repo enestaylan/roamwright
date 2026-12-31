@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BufferAttribute, BufferGeometry, Group, MeshBasicMaterial } from 'three';
 import { GeometryBuilder } from '../geometry/builder/builder.js';
-import { allCardOnly } from '../geometry/rooms/card-only.js';
+import { keepArrays } from '../geometry/meshes/geometry-view.js';
+import { allCardOnly, cardOnly } from '../geometry/rooms/card-only.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { drawCell } from '../rendering/premises/drawn-cell.js';
 import { createTreeImpostorBatch } from '../rendering/batches/tree-impostor.js';
@@ -99,4 +100,21 @@ test('what a builder and a kit are filled with goes back once the card has it, a
     assert.ok(drawn(mesh).every(length => length === 0));
   for (const mesh of theirs) drawn(mesh);
   assert.ok(parts.position.length > 0);
+});
+
+test('that an array is nobody else’s, or stays, adds no field to its attribute: three.js reads corners far slower once they differ in their fields', () => {
+  const made = (isOwn, stays = false) => {
+      const geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(9), 3));
+      geometry.setIndex([0, 1, 2]);
+      cardOnly(geometry, { isOwn });
+      if (stays) {
+        keepArrays({ geometry });
+        for (const each of [geometry.index, geometry.attributes.position]) each.onUploadCallback();
+        assert.equal(geometry.attributes.position.array.length, 9);
+      }
+      return [geometry.index, geometry.attributes.position].map(each => Object.keys(each));
+    },
+    plain = made(false);
+  assert.deepEqual(made(true), plain);
+  assert.deepEqual(made(false, true), plain);
 });

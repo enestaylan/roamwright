@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 import { letGo } from '../../math/numbers/array-room.js';
-import { geometryOf, releaseArray } from '../../geometry/meshes/geometry-view.js';
+import { geometryOf, holdAlone, releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { fittingSteps, isFitted } from '../../geometry/premises/room-fittings.js';
 import { furnitureMeshes, goodsOf } from '../../geometry/premises/room-furniture.js';
 import { buildCell } from '../../geometry/premises/room-faces.js';
@@ -115,7 +115,7 @@ export function drawCell({
     const shell = add(cityMesh(faces, materials.city));
     lightEvenly(shell.geometry);
     lit.push({ ...cornersOf(shell.geometry), isOwn: true });
-    for (const name of ['position', 'normal']) shell.geometry.attributes[name].isOwn = false; // its light is read from them after the card has them
+    holdAlone([shell.geometry.attributes.position, shell.geometry.attributes.normal], false); // its light is read from them after the card has them
   }
   if (panes.faces) add(cityMesh(panes, materials.clear), false);
   // where most feet have gone, by how worn the floor is
@@ -185,7 +185,7 @@ export function drawCell({
         // what a worker made is nobody else's; the corners are first lit by
         if (parts)
           for (const [name, each] of Object.entries({ ...geometry.attributes, index: geometry.index }))
-            if (each) each.isOwn = !isBaked || (name !== 'position' && name !== 'normal');
+            holdAlone([each], !isBaked || (name !== 'position' && name !== 'normal'));
         const mesh = new THREE.Mesh(geometry, materials[stuff === 'flame' && cell.isSky ? 'flameOpen' : stuff]);
         if (thins && stuff === 'leaf') thinWithDistance(mesh, { whole });
         mesh.userData.casts = isBaked;
@@ -218,7 +218,7 @@ export function drawCell({
         const attribute = geometry.attributes[name];
         letGo(attribute.array);
         attribute.array = values; // as many, and nobody else's
-        attribute.isOwn = true;
+        holdAlone([attribute]);
         attribute.onUpload(releaseArray).needsUpdate = true;
       }
       if (isOwn && !geometry.attributes.position.array) letGo(position, normal);

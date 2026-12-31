@@ -21,7 +21,7 @@
  * @need figures of my world's people for a cast or a crowd, from my own builder of bodies
  * @module
  */
-import { attributeStore, geometryOf, releaseArray } from '../../geometry/meshes/geometry-view.js';
+import { geometryOf, holdAlone, keepOnPage, releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { nearGeometry } from './figure-near-skins.js';
 
 const FAR = 1, // the levels of detail a builder of bodies knows them by
@@ -38,8 +38,8 @@ const FAR = 1, // the levels of detail a builder of bodies knows them by
  */
 export function skinOnCard(geometry, { isOwn = false } = {}) {
   for (const name of SKIN) geometry.attributes[name]?.onUpload(releaseArray);
-  if (geometry.index) geometry.index.keeps = false;
-  if (isOwn) for (const each of [geometry.index, ...Object.values(geometry.attributes)]) if (each) attributeStore(each).store.isOwn = true;
+  keepOnPage([geometry.index], false);
+  if (isOwn) holdAlone([geometry.index, ...Object.values(geometry.attributes)]);
   return geometry;
 }
 
@@ -62,7 +62,7 @@ export function createFigureMaker({ buildBody, assembleFigure, kind = 'human', k
   function skin(parts) {
     const geometry = geometryOf(parts);
     if (!keepsPoints) skinOnCard(geometry);
-    else if (geometry.index) geometry.index.keeps = true; // points say nothing of a surface without the triangles between them
+    else keepOnPage([geometry.index]); // points say nothing of a surface without the triangles between them
     return geometry;
   }
   const nearBody = (look, seed, built = buildBody(look, seed, NEAR)) => nearGeometry(built, skin);
