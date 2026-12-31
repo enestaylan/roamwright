@@ -5,7 +5,7 @@
  * @module
  */
 const WHITE = { surface: 'paint', colour: 0xe9eae5, wear: 0.12 }, // the frames round the bays, the slabs and the wall behind them
-  STEEL = 0xaeb3b5,
+  STEEL = 0xb4bdc2,
   FRAME = 0xe0e4e4,
   PANEL = { surface: 'paint', colour: 0xa9c5cf, sunk: true }; // blue-grey, in the plane of the glass
 
@@ -29,7 +29,7 @@ const LEAF = { wide: 0.95, sash: 0 }, // of a balcony's door
 const BALCONIES = {
   at: [...bay(0.5, [3.2, 4.1], 3.2, false), ...bay(15.35, [2.8, 3.7], 2.9, true), ...bay(30.2, [3.2, 4.1], 3.2, true)],
   ...{ depth: 1.3, from: 0, kinds: 'tubes', ...WHITE, iron: STEEL, back: WHITE, surround: { thick: 0.26 } },
-  dividers: { every: 0.16, colour: 0xa9afb3 },
+  dividers: { every: 0.16, colour: 0xb4b8bb },
   downlight: { colour: 0xb9bab4, wide: 0.22 },
   door: { high: 2.6, frame: FRAME, bar: 0.05, sunk: 0.14, post: true },
 };
@@ -93,4 +93,4 @@ export const EASTERN_NAME = [
   ['ELEKTRİK VE ELEKTRONİK MÜHENDİSLİĞİ BÖLÜMÜ', 0.23, -4.5],
   ['DEPARTMENT OF ELECTRICAL AND ELECTRONICS ENGINEERING', 0.2, -4.84],
   ['EE', 0.24, -5.6, -10.45], // on the pier left of the door
-].map(([text, high, y, z = -11.9]) => ({ thing: 'wallName', text, high, color: 0xb1bfce, y, places: [[48.04, z, Math.PI / 2]] }));
+].map(([text, high, y, z = -11.9]) => ({ thing: 'wallName', text, high, color: 0xc6ccd6, y, places: [[48.04, z, Math.PI / 2]] }));
