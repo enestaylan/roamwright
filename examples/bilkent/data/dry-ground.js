@@ -4,6 +4,7 @@
  * @module
  */
 
+import { NORTHERN_SHRUBS, NORTHERN_VERGES } from './northern-verges.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 
 // The earth yard in nanotam-unam/02. The mesh and posts follow around/43, with the returns estimated behind the parked cars.
@@ -130,6 +131,7 @@ export const DRY_GROUND = [
       },
     ],
   },
+  ...NORTHERN_VERGES,
 ]; // prettier-ignore
 
 /** Single trees on them, `x,z` each and how tall: round locusts and an ash on the crest of the slope. */
@@ -148,6 +150,7 @@ export const DRY_SHRUBS = [
   { at: '-131.8,290.2 -130.6,291.4 -128.8,293.5 -127.15,298.3 -126.3,301.3 -124.6,310.3 -123,325', kind: 'thistle', reach: 0.38, count: 4, size: [0.27, 0.52] },
   { at: '-153,309 -150,301 -155,332.2 -142.6,333.3 -149.2,340 -138.6,318.8 -137.2,302.4 -144.7,313.8', kind: 'bunchGrass', reach: 2.7, count: 8, size: [0.55, 1] },
   { at: '-199.9,255.25 -198.82,255.16 -198.38,255.3 -199.98,251.12 -197.9,261.24 -199.45,254.89 -200.1,248.3 -199.5,250.75', kind: 'bunchGrass', reach: 0.67, count: 13, size: [0.55, 0.92] },
+  ...NORTHERN_SHRUBS,
 ]; // prettier-ignore
 
 /** The sun-bleached asphalt of the car park on 1598. Cadde. */

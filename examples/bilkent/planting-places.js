@@ -166,6 +166,9 @@ const EYES = views.filter(({ fly }) => !fly).map(({ eye: [x, , z] }) => ({ x, z 
   isPastEyes = ({ x, z }) => EYES.every(eye => Math.hypot(eye.x - x, eye.z - z) > BEFORE_EYES);
 
 const pineBend = readMapLine(PINE_BEND),
+  // The garden and woodland mixes can both reach the same street. North/64, 83 and 121 show green crowns here.
+  northernRoads = roads.filter(({ name, isLane }) => !isLane && ['1598. Cadde', '1609. Sokak', '1610. Sokak'].includes(name)),
+  fork = readMapLine('10,-455 54,-501 58,-497 14,-451'),
   openGrass = createOutlineField(OPEN_GRASS.map(readMapLine)),
   eastBank = readMapLine(EAST_BANK),
   // The map stops at the dining room wall. On the slope below the projecting deck, crowns reach the tables.
@@ -349,6 +352,15 @@ function treePlaces(isOpen, seed, clear = [], standing = [], more = [], fillSlop
         name = 'blackPine';
         size *= 0.8;
       }
+      if (insidePolygon(fork, x, z)) {
+        name = 'blackPine';
+        size *= 0.68;
+      } else if (
+        z < -140 &&
+        (name === 'plum' || name === 'redPlum') &&
+        northernRoads.some(({ line, width }) => lineDistance(line, x, z) < width / 2 + 11)
+      )
+        name = 'ash';
       const kind = formOf(name, form ?? of(x, z, 13));
       if (isBare(x, z, isTold)) return;
       if (form === undefined && (conifers.has(name) ? nearRoof(x, z) : name === 'maple' && nearScreen(x, z))) return;

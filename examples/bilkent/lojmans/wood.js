@@ -7,6 +7,7 @@ import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js'
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { ASH_VERGES } from '../data/northern-verges.js';
 import { BOUGHS } from '../data/planting.js';
 import { PLAYGROUND } from './playground.js';
 import { LOT_ISLANDS, SLOPE_BEDS } from './slope.js';
@@ -20,7 +21,7 @@ const read = readMapLine,
   BROAD = { ash: 5, maple: 3, blackPine: 2, cedar: 0.6 };
 
 // the last before the hall's entrance
-const GLADES = ['158,-496 184,-497 180,-482 172,-481', '35,-630 96,-630 96,-621 40,-621', '196,-797 221,-797 224,-770 214,-765', '224,-799 243,-770 236,-764 222,-771', '162,-749 176,-749 176,-735 162,-735', '249.5,-931 266,-921 261,-911 244,-921'].map(read); // prettier-ignore
+const GLADES = [...ASH_VERGES.map(({ line }) => line), '158,-496 184,-497 180,-482 172,-481', '35,-630 96,-630 96,-621 40,-621', '196,-797 221,-797 224,-770 214,-765', '224,-799 243,-770 236,-764 222,-771', '162,-749 176,-749 176,-735 162,-735', '249.5,-931 266,-921 261,-911 244,-921'].map(read); // prettier-ignore
 
 /** The whole quarter, in which the ground is dry grass and bare earth. */
 export const QUARTER = read('-26,-676 -10,-740 45,-838 108,-912 128,-950 292,-950 296,-860 292,-780 236,-762 219,-735 216,-700 226,-672 280,-668 276,-600 271,-535 277,-505 268,-450 262,-452 215,-470 206,-440 186,-424 120,-446 88,-490 60,-498 8,-440 -9,-440 -20,-520 -30,-600'); // prettier-ignore

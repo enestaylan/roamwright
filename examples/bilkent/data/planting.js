@@ -146,12 +146,6 @@ export const VERGES = {
   west: [{ side: 1, back: 2.2, deep: 26, tall: 0.95 }],
   southWest: [{ side: 1, back: 2.2, deep: 11, tall: 0.75 }],
   eighth: [{ side: 1, back: 2.5, deep: 12, tall: 0.6, isOutside: true }],
-  ridge: [{ side: -1, back: 2, deep: 3, tall: 0.45 }],
-  grove: [{ side: -1, back: 1.9, deep: 4, tall: 0.5 }],
-  homes: [
-    { side: 1, back: 1.9, deep: 3.5, tall: 0.55 },
-    { side: -1, back: 1.9, deep: 3.5, tall: 0.55 },
-  ],
   outer: [
     { side: 1, back: 1.9, deep: 9, tall: 0.85 },
     { side: -1, back: 0.1, deep: 9, tall: 0.85 },
