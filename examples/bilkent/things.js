@@ -28,6 +28,7 @@ import { STAIR_DOORS } from './staff-quarter.js';
 import { BOWL, BOWL_WALL, PANELS, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
 import { centerGrounds } from './center/grounds.js';
+import { lamps as wayLamps, parapets } from './mosque/way.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
 import { buildSideDrives } from './around/side-drives.js';
 import { buildGates } from './gates.js';
@@ -161,13 +162,14 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
   const bearing = bearingOn(groundAt),
     plant = ({ y: _told, ...row }) => standFitting(faces, row, { heightAt: groundAt }),
     stand = row => plant(bearing(row) ?? row);
-  const lamps = [...avenueLamps(bareAt), ...centerGrounds.lamps.map(lamp => ({ ...lamp, view: OPEN_SKY }))].map(({ y: _told, ...lamp }) =>
-      stand(lamp),
+  const lamps = [...avenueLamps(bareAt), ...[...centerGrounds.lamps, ...wayLamps].map(lamp => ({ ...lamp, view: OPEN_SKY }))].map(
+      ({ y: _told, ...lamp }) => stand(lamp),
     ),
     junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
   solids.push(...tendLibraryBed(faces, groundAt), ...buildGates(faces, groundAt, plant), ...buildSideDrives(plant));
   solids.push(...buildIronFence(faces, { ...LOT_PARAPET, line: readMapLine(LOT_PARAPET.line), heightAt: groundAt }).solids);
+  for (const wall of parapets) solids.push(...buildIronFence(faces, { ...wall, heightAt: groundAt }).solids);
   for (const { x, y, z, up, ...post } of [...lamps, ...[...junctions, gateWarning(groundAt)].map(plant)]) {
     solids.push({
       points: roundOutline(x, z, post.twin ? 0.11 : post.kind === 'lightMast' ? 0.25 : 0.06),

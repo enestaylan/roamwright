@@ -65,7 +65,7 @@ export const SURFACE = Object.freeze({
   grass: 16,
   gravel: 17,
   lamp: 18, // dark by day, alight in its own colour by night; its wear is how much it is dimmed
-  signal: 19, // alight by day and by night
+  signal: 19, // alight by day and by night; in a room its wear is how much the night takes from it: glass with the sky behind it (`SKY_GLASS`)
   quay: 20, // a wall in water: its metres up are counted from the water's level
   cloth: 21,
   tile: 22, // glazed and square: a pool's, a kitchen's, a washroom's; its seed is the side of one in centimetres, ten where it is under two
@@ -87,6 +87,9 @@ export const SURFACE = Object.freeze({
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
   slabPanels: 38, // thin slabs of stone or cast panels hung before a wall; its seed is the size of one (`slabSeed`)
 });
+
+/** The wear of `signal` for glass in a roof as seen from the room under it: the day shines through it, and by night hardly the glow of a town. */
+export const SKY_GLASS = 0.96;
 
 const SLAB_UNIT = 0.3; // metres
 
