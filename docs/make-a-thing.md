@@ -757,7 +757,7 @@ Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`,
 
 A `foodCounter` stands in the open front of its shop and looks out at the walk. Any row can do that: give it `against: 'front'` and `closes: true`, and leave a gap for whoever serves. With `flat` and `up` as well it hangs over the counter, as a menu does.
 
-An `eatingPlace` is a room of even rows. For a restaurant one should know again, tell its `things` in sets (`geometry/rooms/dining-sets.js`): `barLine` is a counter with its stools and what hangs over it, `wallBench` a bench with a table before every so many metres, `tables` the ones out in the room, `lampRow` the lamps. Their places are metres from the left and metres in from the front, and `fromFront` lays them in the plan. `roundBooth`, `barRack` and `canopyKitchen` (`geometry/props/dining-kinds.js`) are things for such a room.
+An `eatingPlace` is a room of even rows. For a restaurant one should know again, tell its `things` in sets (`geometry/rooms/dining-sets.js`): `barLine` is a counter with its stools and what hangs over it, `wallBench` a bench with a table before every so many metres, `tables` the ones out in the room, `lampRow` the lamps. Their places are metres from the left and metres in from the front, and `fromFront` lays them in the plan. `roundBooth`, `barRack` and `canopyKitchen` (`geometry/props/dining-kinds.js`) are things for such a room. Behind the bar hang `goodsShelves`, a wall's shelves with rows of bottles, tins or packets in your `colors`.
 
 ```js
 import { barLine, fromFront, tables } from 'roamwright/geometry/rooms/dining-sets.js';

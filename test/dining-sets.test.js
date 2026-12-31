@@ -120,3 +120,16 @@ test('a food counter closes the open front of its shop, looks out of it and leav
     assert.ok(shut > 3.6 && shut < 4.4, `${towards} ${shut}`);
   }
 });
+
+test('shelves of goods hold as many rows as they have boards, none over the top one', () => {
+  const built = thing => {
+      const room = startRoom(thing, { x: 0, z: 0 }, { surfaces: DOOR_STUFFS });
+      furnish(room, thing, { wide: 2, high: 0.9, shelves: 3, ...(thing === 'goodsShelves' && { goods: 'bottles' }) });
+      return room.B.polished?.count ? room.B.polished.build().attributes.position : null;
+    },
+    goods = built('goodsShelves');
+  assert.equal(built('wallShelves'), null);
+  const tops = Array.from({ length: goods.count }, (_, i) => goods.getY(i));
+  assert.ok(Math.min(...tops) >= 0 && Math.max(...tops) < 1.3);
+  assert.ok([0.1, 0.4, 0.7].every(y => tops.some(at => Math.abs(at - y) < 0.2)));
+});

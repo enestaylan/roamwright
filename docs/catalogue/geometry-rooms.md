@@ -174,7 +174,7 @@ const things = fromFront({ area: [0, 0, 12, 14], towards: '-z' }, [
 const room = { name: 'dining', things, towards: '-z' }; // a room of a plan, x from 0 to 12 and z from 0 to 14, open at z = 14
 ```
 
-**Gives back:** The same rows with their places in the plan, `[x, z, yaw]`.
+**Gives back:** The same rows with their places in the plan, `[x, z, yaw]`. **Shown by:** [bilkent/center/dining-kit.js](../../examples/bilkent/center/dining-kit.js), [bilkent/center/dining-station.js](../../examples/bilkent/center/dining-station.js).
 
 ## A room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory, a shop of a mall
 
@@ -188,7 +188,7 @@ const room = startRoom('hall', { x: 0, z: 0 });
 furnishRoom(room, 'diningHall', { wide: 6, deep: 5, style: { wood: 0x5a4030 } });
 ```
 
-**Gives back:** What stands where, where in the world a flame burns, `[x, y, z]`, for the page's lamps; and `beyond`, what a bay is to leave free (its `taken`): the places before what hangs on the wall behind it; and `missing`, what the use needs (`needed`) and found no place here. **Shown by:** [bilkent/buildings/sn-sl.js](../../examples/bilkent/buildings/sn-sl.js), [bilkent/center/shops.js](../../examples/bilkent/center/shops.js).
+**Gives back:** What stands where, where in the world a flame burns, `[x, y, z]`, for the page's lamps; and `beyond`, what a bay is to leave free (its `taken`): the places before what hangs on the wall behind it; and `missing`, what the use needs (`needed`) and found no place here. **Shown by:** [bilkent/buildings/sn-sl.js](../../examples/bilkent/buildings/sn-sl.js), [scenes-room.js](../../examples/scenes-room.js).
 
 **Made of:**
 
