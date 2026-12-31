@@ -18,7 +18,7 @@
  */
 import { wayGround } from '../../math/plane/polygon-cut.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
-import { readBuilding } from './building-plan.js';
+import { readOuterDoors } from './building-plan.js';
 
 const BESIDE = 0.6; // metres past the edge of a bridge that still count as on it
 
@@ -37,10 +37,10 @@ const opensOut = ({ doors, at, y, turn }) => ({
   doors: doors.filter(({ isOuter, barred }) => isOuter && !barred),
 });
 
-// Of each plan nothing but these doors is kept: to read a great house takes a while, and its doors are asked for by the ground, the people and the way in, each for itself.
+// Kept, for the ground, the people and the way in each ask for them.
 const read = new WeakMap();
 function outerDoors(plan) {
-  if (!read.has(plan)) read.set(plan, opensOut(readBuilding(plan)));
+  if (!read.has(plan)) read.set(plan, opensOut(readOuterDoors(plan)));
   return read.get(plan);
 }
 

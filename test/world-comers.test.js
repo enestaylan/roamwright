@@ -162,3 +162,41 @@ test('who is set down somewhere does not wait long for what stands far off there
   await waits;
   assert.ok(isReady);
 });
+
+test('who is set down before a house waits for what they see in it, but a second at most', async () => {
+  const comers = createWorldComers(),
+    asked = [],
+    wait = async readyFor => {
+      const { drop } = comers.add([
+          { x: 0, y: 0, z: 0, radius: 5, reach: () => 60, make: () => 1, stand: () => ({ show() {}, letGo() {}, readyFor }) },
+        ]),
+        began = performance.now();
+      await comers.readyBefore({ x: 0, y: 1.7, z: 14, look: { x: 0, z: 0 } });
+      drop();
+      return performance.now() - began;
+    };
+  await wait(place => asked.push([place.x, place.z, place.look.z]) > 5);
+  assert.equal(asked.length, 6);
+  assert.deepEqual(asked[0], [0, 14, -14]);
+  const waited = await wait(() => false);
+  assert.ok(waited > 900 && waited < 3000, `${waited} ms`);
+});
+
+test('what is only seen within a house holds nobody up for more than a second either', async () => {
+  const comers = createWorldComers(),
+    began = performance.now();
+  comers.add([
+    {
+      x: 0,
+      y: 0,
+      z: 0,
+      radius: 5,
+      reach: () => 60,
+      isWithin: true,
+      make: () => new Promise(() => {}),
+      stand: () => ({ show() {}, letGo() {} }),
+    },
+  ]);
+  await comers.readyBefore({ x: 0, y: 1.7, z: 14, look: { x: 0, z: 0 } });
+  assert.ok(performance.now() - began < 3000);
+});

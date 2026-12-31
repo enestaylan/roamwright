@@ -6,6 +6,7 @@
  * @module
  */
 import { insidePolygon } from '../../math/plane/polygon.js';
+import { boxOf, isBeside } from '../../math/plane/shared-edges.js';
 
 const STEP = 0.05, // metres between two places that are tried
   BEFORE = 0.12, // metres before the face of its wall at which there must be floor
@@ -23,13 +24,15 @@ const insetOf = ({ kind, thick = 0 }) => (kind === 'outer' ? thick : thick / 2);
  */
 export function clearPlace(wall, rooms, { walls, wide, asked, least }) {
   const [ax, az] = [(wall.to[0] - wall.from[0]) / wall.length, (wall.to[1] - wall.from[1]) / wall.length],
+    out = insetOf(wall) + BEFORE,
+    tried = boxRound(wall, out),
     sides = rooms.map(room => ({
       room,
       beside: walls
         .filter(each => each !== wall && each.length > 0.01 && (each.a === room.id || each.b === room.id) && !isInLine(each, wall))
+        .filter(each => isBeside(tried, boxRound(each, insetOf(each) * 2))) // the others are far from every place that is tried
         .map(lineOf),
     })),
-    out = insetOf(wall) + BEFORE,
     isClearAt = u =>
       sides.every(({ room, beside }) =>
         // the side the room is on: the one of the two that lies in it
@@ -44,13 +47,21 @@ export function clearPlace(wall, rooms, { walls, wide, asked, least }) {
       return known.get(i);
     },
     half = Math.ceil((wide / 2 - SPARE) / STEP),
-    fits = middle => Array.from({ length: half * 2 + 1 }, (_, i) => middle - half + i).every(isClear);
+    fits = middle => {
+      for (let i = middle - half; i <= middle + half; i++) if (!isClear(i)) return false;
+      return true;
+    };
   for (let i = 0; i * STEP < wall.length; i++)
     for (const middle of i ? [i, -i] : [0]) {
       const u = asked + middle * STEP;
       if (u >= least - SPARE && u <= wall.length - least + SPARE && fits(middle)) return u;
     }
   return null;
+}
+
+function boxRound({ from, to }, by) {
+  const { x0, z0, x1, z1 } = boxOf([from, to]);
+  return { x0: x0 - by, z0: z0 - by, x1: x1 + by, z1: z1 + by };
 }
 
 const isIn = ({ round }, x, z) => round.filter(loop => insidePolygon(loop, x, z)).length % 2 === 1;

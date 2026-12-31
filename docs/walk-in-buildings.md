@@ -29,6 +29,8 @@ The land has a hole where the building stands: `layGround({ holes: [groundUnder(
 
 `standWorldPremises` does all of the above for the buildings of a world: their panes and rooms follow the world's sky and hour, their doors its visitor. The land is one that is laid out (`createLaidLand`), with a hole for each. Its `kit` takes what `createWalkInKit` does: `through` is how much of the sun's own light the panes let in, `dayWindow` how much of the sky's. On the world's map, one who is in a house has the rooms of the storey they stand on round them, given `map: { sheet: { floor: () => premises?.floor() } }`.
 
+Nothing need be done for a page with many or great houses to open soon. At the opening a worker makes the outside of each, and the plan of its rooms is read when somebody comes near, before they can be at the door. Until then `building` tells its outline, its height and its outer doors; ask `whole()` for the rooms before that. Whoever is set down before a house finds the rooms behind its glass, and whoever walks up sees its painted panes give way softly.
+
 ```js
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { createWorld } from 'roamwright/rendering/world/world.js';
@@ -765,7 +767,7 @@ Where a stair arrives at the open edge of a gallery, the rail leaves its breadth
 
 A shaft normally closes the windows of its front. Set `blind: false` on a lift to keep them. For example, `lifts: [{ area: [2, 0, 4, 2.2], blind: false, cabin: { walls: 'glass' } }]` lets a rider look out through the windows of a front along z = 0. A display lift can keep its metal cabin behind the same glass. Use `windows: null` on a front that should stay shut. The shaft can project into an open court. Its cabin and doors fit the thickest wall on each side across all the floors it serves.
 
-For the parts in `geometry/premises/plan-lifts.js`, read each shaft with `readLift`, cut each storey with `withShafts` and find the fronts with `frontsOf`. Then `fitLift(shaft, { storeys, fronts, thick: 0.15 })` places the landing doors and gives the cabin measurements before `wallsOf` hangs the doors.
+For the parts in `geometry/premises/plan-lifts.js`, read each shaft with `readLift`, cut each storey with `withShafts` and find the fronts with `atOnce(frontSteps({ storeys, front, fronts, cellars }))`. Then `fitLift(shaft, { storeys, fronts, thick: 0.15 })` places the landing doors and gives the cabin measurements before `wallsOf` hangs the doors.
 
 The parts are to be had by themselves: `liftCabin` and `buttonPlate` (`geometry/props/lift-cabin.js`), how one runs (`createLiftRun`), who calls it (`createLiftCallers`), a floor that rises with whoever stands on it (`liftedField`).
 

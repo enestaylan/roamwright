@@ -5458,6 +5458,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createLandGrowth` of `geometry/land/land-growth.js`: [its smallest example](geometry-land-g-l.md#woods-and-meadows-with-ragged-edges-that-leave-farms-and-hamlets-free).
 
+## Workers that do many jobs for one large house
+
+`askOfHouse` of `geometry/premises/held-plans.js`: [its smallest example](geometry-premises.md#workers-that-do-many-jobs-for-one-large-house).
+
 ## Wreckage, leaves or bones that a whirlwind carries up
 
 `createRisingCoils` of `rendering/effects/rising-coils.js`: [its smallest example](rendering-effects.md#wreckage-leaves-or-bones-that-a-whirlwind-carries-up).
