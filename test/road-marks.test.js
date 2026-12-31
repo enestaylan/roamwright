@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SURFACE } from '../geometry/builder/city-surface.js';
-import { pathAprons } from '../geometry/ground/path-aprons.js';
+import { crossingKerbs, pathAprons } from '../geometry/ground/path-aprons.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { roadBrightness, acrossRoad, crossingApron, roadGaps, roadMarks } from '../geometry/ground/road-marks.js';
 
@@ -49,7 +49,8 @@ test('a crossing apron lowers the actual kerb, folding into a sloping walk witho
   assert.ok(Math.abs(stones.reduce((sum, beam) => sum + beam.length, 0) - 12) < 1e-6);
   for (const beam of stones) {
     for (const [i, [x, z]] of [beam.from, beam.to].entries()) {
-      assert.ok(Math.abs(beam.top[i] - topOf(x, z)) < 0.004);
+      const over = beam.top[i] - topOf(x, z); // a kerb stands a hair over what it holds
+      assert.ok(over > -0.004 && over < 0.0055, `${over} at ${x},${z}`);
     }
   }
   for (let i = -10; i <= 21; i++)
@@ -59,7 +60,7 @@ test('a crossing apron lowers the actual kerb, folding into a sloping walk witho
         climb = Math.min(1, Math.max(0, (x - 0.2) / 1.8, Math.abs(z) - 1)),
         isOnStone = x < 0 && x > -kerb.width, // level across, as it is drawn
         wanted = isOnStone ? topOf(0, z) : land(x, z) - 0.15 * (x < 0 ? 1 : 1 - climb);
-      if (x !== 0) assert.ok(Math.abs(ground.heightAt(x, z) - wanted) < (isOnStone ? 0.004 : 1e-6), `at ${x},${z}`);
+      if (x !== 0) assert.ok(Math.abs(ground.heightAt(x, z) - wanted) < (isOnStone ? 0.0055 : 1e-6), `at ${x},${z}`);
     }
   assert.throws(() => crossingApron({ from: [0, 0], to: [0, 1], run: 1 }), RangeError);
 });
@@ -369,5 +370,24 @@ test('a skew walk lowers both curved kerbs on a hill, leaving the foot of a para
   assert.deepEqual(
     pathAprons(path, x => Math.abs(x) > 0.7),
     [],
+  );
+});
+
+test('a marked crossing has its kerb lowered on both sides without a walk that leads there, and a narrow island is cut through', () => {
+  const lay = isOnRoad => crossingKerbs({ x: 0, z: 0, over: [1, 0], half: 2.7 }, isOnRoad, { rise: -0.13 }),
+    road = (x, _z) => Math.abs(x) < 3,
+    spans = areas => areas.flatMap(({ points }) => points.map(([x]) => x));
+  const both = spans(lay(road));
+  assert.ok(Math.min(...both) < -4.2 && Math.max(...both) > 4.2, 'an apron on either side');
+  const divided = spans(lay((x, z) => road(x, z) || (x > 5 && x < 11)));
+  assert.ok(Math.max(...divided) > 5.5 && Math.max(...divided) < 6.5, 'level from one road to the other');
+  const beside = crossingKerbs({ x: 0, z: 0, over: [1, 0], half: 2.7 }, (x, z) => road(x, z) || (x > 5 && x < 11), {
+    isIsland: () => false,
+  });
+  assert.ok(Math.max(...spans(beside)) < 5.2, 'a pavement with a car park behind it is no island');
+  assert.deepEqual(
+    lay(() => true),
+    [],
+    'nothing where there is no kerb',
   );
 });

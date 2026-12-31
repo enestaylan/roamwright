@@ -819,6 +819,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a green wall of living plants, in a hall or on a house](geometry-props-m-r.md#a-green-wall-of-living-plants-in-a-hall-or-on-a-house): `plantWall`
 - [a grenade of clay, a bone whistle, an eel or a small child in somebody's arms](geometry-props-a-f.md#a-grenade-of-clay-a-bone-whistle-an-eel-or-a-small-child-in-somebodys-arms): `clayBomb`
 - [a grove of old trees by a town, or a nursery of young ones in rows; palms leaning over a beach](geometry-towns-s-z.md#a-grove-of-old-trees-by-a-town-or-a-nursery-of-young-ones-in-rows-palms-leaning-over-a-beach): `growTownGroves`
+- [a guard house with a name board at the gate of a campus or a works, and the cabinets of its barriers](geometry-towns-g-l.md#a-guard-house-with-a-name-board-at-the-gate-of-a-campus-or-a-works-and-the-cabinets-of-its-barriers): `GUARD_HOUSE`
 - [a haircut with clipped sides, a parting and a front line of one's own](geometry-people-g-l.md#a-haircut-with-clipped-sides-a-parting-and-a-front-line-of-ones-own): `cutOf`
 - [a hall or a cave hewn out of columns of rock](geometry-rooms.md#a-hall-or-a-cave-hewn-out-of-columns-of-rock): `hewnHall`
 - [a hand cut off, lying about or thrown](geometry-people-s-z.md#a-hand-cut-off-lying-about-or-thrown): `severedHand`
@@ -2943,7 +2944,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
 - [geometry/towns, a-f](geometry-towns-a-f.md): 117 components, 26 other modules
 - [geometry/towns, s-z](geometry-towns-s-z.md): 97 components, 12 other modules
-- [geometry/towns, g-l](geometry-towns-g-l.md): 53 components, 14 other modules
+- [geometry/towns, g-l](geometry-towns-g-l.md): 54 components, 14 other modules
 - [geometry/towns, m-r](geometry-towns-m-r.md): 75 components, 2 other modules
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 8 components, 5 other modules

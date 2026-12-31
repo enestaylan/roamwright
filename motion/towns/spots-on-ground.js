@@ -24,7 +24,7 @@ const SEAT = 0.45, // metres that the hips of whoever sits are over their spot,
   HOLDS = 0.03, // metres by which what bears somebody may be off
   STEPS = 0.06, // metres by which the ground under one who stands may be out of level where it is no slope
   REACH = [-0.12, 0.62], // how much higher and lower than their seat their feet may be
-  STEEP = 0.3; // metres a metre, from which on nobody lies or sits down
+  STEEP = 0.3; // metres a metre, from which on nobody lies, sits down or stops to talk
 
 /**
  * How the ground lies about a place, as the plane through its middle.
@@ -69,8 +69,9 @@ export function spotOnGround(spot, rest, { heightAt, isFree = () => true }) {
     clear = points => points.every(([u, v]) => isFree(...at(u, v)));
   if (STANDING.has(rest) || rest === 'lean' || rest === 'bend') {
     if (spot.y !== undefined) return spot;
-    const isLevel = clear([[0, 0], [0.2, 0], [-0.2, 0]]) && planeUnder(heightAt, spot, [-0.15, 0.15], 0.15).off < STEPS; // prettier-ignore
-    return isLevel ? spot : null;
+    if (!clear([[0, 0], [0.2, 0], [-0.2, 0]])) return null; // prettier-ignore
+    const { off, ahead, aside } = planeUnder(heightAt, spot, [-0.15, 0.15], 0.15);
+    return off < STEPS && Math.hypot(ahead, aside) < STEEP ? spot : null;
   }
   if (spot.table || spot.footAhead) return spot;
   const isLying = rest === 'lie' || rest === 'prone';

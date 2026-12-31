@@ -77,16 +77,21 @@ layScreen(faces, { v: 1.4, out: 0.6, wide: 0.4, high: 0.3 }); // a screen on a m
 
 ## A check that nothing on a slope hangs in the air and that every road sign stands by a road
 
-`thingsInAir` of `geometry/towns/stands-right.js` ([Parts](part.md)). Two questions to whatever a world sets out along its ways, for its tests: which thing has a corner in the air, and which sign stands where nobody passes. A thing that is level where the ground falls hangs over it at one corner, and a sign that was put "about there" ends up in the middle of a lawn; neither shows from the height a world is mostly looked at. Worker-safe.
+`thingsInAir` of `geometry/towns/stands-right.js` ([Parts](part.md)). Three questions to whatever a world sets out along its ways, for its tests: which thing has a corner in the air, which sign stands where nobody passes, and what stands before the lens of a view one is led to. A thing that is level where the ground falls hangs over it at one corner, and a sign that was put "about there" ends up in the middle of a lawn; neither shows from the height a world is mostly looked at. Worker-safe.
 
 ```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
-import { signsAstray, thingsInAir } from 'roamwright/geometry/towns/stands-right.js';
+import { signsAstray, thingBefore, thingsInAir } from 'roamwright/geometry/towns/stands-right.js';
 
 const heightAt = x => x * 0.1,
   bench = { kind: 'bench', x: 4, z: 0, ax: 1, az: 0, pick: 0.4 };
 thingsInAir(faces => standFitting(faces, bench, { heightAt }), { heightAt }); // []
 signsAstray([{ kind: 'roadSign', x: 0, z: 9 }], { isWay: (x, z) => Math.abs(z) < 3 }); // [{ x: 0, z: 9, far: Infinity, row }]
+
+const faces = new CityFaces();
+standFitting(faces, bench, { heightAt });
+thingBefore(faces, { eye: [4, 2, 2], look: [4, 1, -5] }, { heightAt }); // { x, z, far: 1.8, high: 0.8 }, nearly
 ```
 
 **Gives back:** Where such a thing stands, and how far its highest foot is off the ground, metres. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/signs.js](../../examples/bilkent/signs.js).
