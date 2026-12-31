@@ -89,11 +89,16 @@ export function createCityDetail(seed = 5) {
 /**
  * How the sky's light falls where no street hems it in, a campus or a park, for `cityUniforms`: walls and paving have it in its own colour,
  * and what lies deep under trees or eaves has instead what leaves and sunlit ground beside it throw in: less, and warm enough to take the blue
- * out of it again.
+ * out of it again. Under a grey sky there is none to take out and no sunlit ground: the leaves alone tinge it (`overcast`).
  */
-export const OPEN_PLACE = Object.freeze({ skylight: Object.freeze([1.07, 1.07, 1.07]), covered: Object.freeze([0.7, 0.52, 0.32]) });
+export const OPEN_PLACE = Object.freeze({
+  skylight: Object.freeze([1.07, 1.07, 1.07]),
+  covered: Object.freeze([0.636, 0.54, 0.299]),
+  overcast: Object.freeze([0.49, 0.57, 0.44]),
+});
 
 const STREET = [0.62, 0.53, 0.44]; // what the fronts across a narrow street leave of the sky's light where they hide the sky, linear
+const [BLUE, GREY] = [0.16, 0.67]; // red over blue overhead, linear, under a clear sky and under a closed one
 const LAMPS = [3.8, 3.15, 2.35]; // the colour and strength of street lamps, linear, unless a town has its own: head lamps are as bright beside them
 
 /**
@@ -108,13 +113,13 @@ export function darkMap() {
 }
 
 /**
- * Stone cubes laid in overlapping fans, mirrored quarter circles, rows or concentric rings, or six-sided pavers, for `setts` of the seeds 4 to 8: one row for each seed. A row changes what it names and has the rest from here.
+ * Stone cubes laid in overlapping fans, mirrored quarter circles, rows or concentric rings, or cast pavers, six-sided or interlocked, for `setts` of the seeds 4 to 9: one row for each seed. A row changes what it names and has the rest from here.
  *
- * @type {{ wide: number, sett: number, joint: number, low: number, dark: number, relief: number, spread: number, hues: number, panel: number, band: number, pale: number, rosy: number, trimLight: number, pattern: 'fans' | 'quarters' | 'rows' | 'rings' | 'hexagons', trim: number, length: number, moss: number }}
+ * @type {{ wide: number, sett: number, joint: number, low: number, dark: number, relief: number, spread: number, hues: number, panel: number, band: number, pale: number, rosy: number, trimLight: number, pattern: 'fans' | 'quarters' | 'rows' | 'rings' | 'hexagons' | 'interlocked', trim: number, length: number, moss: number }}
  */
 export const SETT_FANS = Object.freeze({
   wide: 0.8, // metres across a fan
-  sett: 0.056, // metres across a stone, flat to flat for hexagons
+  sett: 0.056, // metres across a stone, flat to flat for hexagons, and the breadth of an interlocked paver, which is twice as long
   joint: 0.007, // metres between two at the least: no stone is quite its full size
   low: 0.6, // how far under a fan's middle its rings have their own, of half its breadth: 0 whole rings, 1 flat arcs
   dark: 0.24, // how much darker the sand in a joint is than the stones, 0 to 1
@@ -126,18 +131,18 @@ export const SETT_FANS = Object.freeze({
   pale: 1.12, // how much lighter its stone is than the setts
   rosy: 0.4, // warmth of the strips flanking the centre course, 0 to 1
   trimLight: 1, // brightness of the flanks relative to the centre stone, in linear light
-  pattern: 'fans', // quarters turn about alternate panel corners, rings about each panel centre or the origin, hexagons are `sett` metres broad
+  pattern: 'fans', // quarters turn about alternate panel corners, rings about each panel centre or the origin, hexagons are `sett` metres broad, interlocked pavers step aside at mid-length
   trim: 0.22, // each flank as a share of the full band width, 0 to less than half
   length: 0.65, // approximate length of a stone in the centre course, metres
   moss: 0, // growth between stones on worn ground, 0 to 1
 });
-const LAYING = { fans: 0, quarters: 1, rows: 2, rings: 3, hexagons: 4 },
-  FANS = 5; // the seeds that name one
+const LAYING = { fans: 0, quarters: 1, rows: 2, rings: 3, hexagons: 4, interlocked: 5 },
+  FANS = 6; // the seeds that name one
 
 /**
  * The courses and borders of the setts as the ground's material reads them (`uSettFans`).
  *
- * @param {Partial<typeof SETT_FANS>[]} [rows=[]] At most five, for the seeds 4 to 8.
+ * @param {Partial<typeof SETT_FANS>[]} [rows=[]] At most six, for the seeds 4 to 9.
  * @returns {THREE.Vector4[]}
  */
 export const settFans = (rows = []) =>
@@ -190,6 +195,7 @@ export function travertineUniforms(look = {}) {
  * @param {THREE.Texture} [o.detail] The texture of {@link createCityDetail}; made if not given.
  * @param {number[]} [o.skylight=[1.5, 1.24, 0.96]] What `uSkylight` begins with: a narrow street's; near white where the place lies open to its sky.
  * @param {number[]} [o.covered=[0.62, 0.53, 0.44]] What `uCovered` begins with: a narrow street's; warmer where leaves or eaves hide a clear sky ({@link OPEN_PLACE}).
+ * @param {number[]} [o.overcast] The same under a grey sky, for {@link coverUnderSky}: `covered` again unless given.
  * @param {Partial<typeof SETT_FANS>[]} [o.fans] How the setts are laid, as {@link settFans} takes them.
  * @param {Partial<typeof TRAVERTINE>} [o.travertine] How its sawn travertine is matched, as {@link travertineUniforms} takes it.
  * @returns {{ uDetail: object, uCovered: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uSpill: object, uGleam: object, uStreet: object, uStreetMap: object, uStreetRect: object,
@@ -211,7 +217,14 @@ export function travertineUniforms(look = {}) {
  *   `uCovered`: what of that light is left by day where no sky is seen; by night it is a street's;
  *   the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`).
  */
-export function cityUniforms({ detail = createCityDetail(), fans, travertine, skylight = [1.5, 1.24, 0.96], covered = STREET } = {}) {
+export function cityUniforms({
+  detail = createCityDetail(),
+  fans,
+  travertine,
+  skylight = [1.5, 1.24, 0.96],
+  covered = STREET,
+  overcast = covered,
+} = {}) {
   const dark = darkMap();
   return {
     uDetail: { value: detail },
@@ -237,11 +250,22 @@ export function cityUniforms({ detail = createCityDetail(), fans, travertine, sk
     uIndoors: { value: 0 },
     uSkyDark: { value: 0 },
     uSkylight: { value: new THREE.Vector3(...skylight) },
-    uCovered: { value: new THREE.Vector3(...covered) },
+    uCovered: { value: new THREE.Vector3(...covered), clear: new THREE.Vector3(...covered), overcast: new THREE.Vector3(...overcast) },
     uUnglow: { value: new THREE.Vector3(1, 1, 1) },
     ...screenLightUniforms(),
     ...sunShadeUniforms(dark),
   };
+}
+
+/**
+ * Gives what is hidden from the sky the light it has under the sky of the moment: call it once a frame where a town's uniforms follow the hour.
+ *
+ * @param {ReturnType<typeof cityUniforms>} uniforms
+ * @param {{ r: number, b: number }} zenith The sky's colour overhead, linear (`sky.env.zenith`).
+ */
+export function coverUnderSky({ uCovered }, { r, b }) {
+  const grey = Math.min(1, Math.max(0, (r / Math.max(b, 1e-5) - BLUE) / (GREY - BLUE)));
+  uCovered.value.lerpVectors(uCovered.clear, uCovered.overcast, grey);
 }
 
 const relief = surfaceRelief({ height: 'cityHeight', strength: '(1.0 - uPlain)', fadeStart: '10.0', fadeEnd: '46.0' });

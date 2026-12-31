@@ -158,8 +158,8 @@ export function pointInsidePackedBox(occ, boxIndex, px, py, pz) {
   return lx > -hx && lx < hx && lz > -hz && lz < hz;
 }
 
-/** Numbers to a lamp in `lampData`: its place, colour, strength, range and how much of it falls down only. */
-export const LAMP_STRIDE = 9;
+/** Numbers to a lamp in `lampData`: its place, colour, strength, range, how much of it falls down only, and what the floor under it throws back: how high that lies, in which colour and how broad a piece of it. */
+export const LAMP_STRIDE = 14;
 
 // The lamps: each one's place, colour, strength and range.
 function packLamps(lamps) {
@@ -179,6 +179,7 @@ function packLamps(lamps) {
     lampData[base + 6] = power;
     lampData[base + 7] = range;
     lampData[base + 8] = src.down ?? 0;
+    if (src.back) lampData.set([src.back.y, src.back.r, src.back.g, src.back.b, src.back.round ** 2], base + 9);
   }
   return { lampCount, lampData };
 }

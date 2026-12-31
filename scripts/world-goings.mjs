@@ -13,6 +13,7 @@
 export async function heldWalkers({ seconds }) {
   const LEAST = 0.2, // metres a second from which legs are seen to go
     MOVED = 0.06, // metres in a second under which nobody has
+    SMOOTH = 10, // pictures in a second: on a page that draws fewer, time itself goes slowly and nobody gets far
     rest = ms => new Promise(comes => setTimeout(comes, ms)),
     // (each crowd by itself: one far off sleeps, and nobody of it walks)
     crowds = (window.world.people?.movers ?? []).map(mover => (mover.figures ?? []).filter(figure => Number.isFinite(figure.ax))),
@@ -21,19 +22,30 @@ export async function heldWalkers({ seconds }) {
     went = figures.map(() => 0),
     awake = new Set();
   let was = figures.map(({ ax, az }) => [ax, az]);
-  for (let second = 0; second < seconds; second++) {
+  let drawn = 0,
+    asks = requestAnimationFrame(function count() {
+      drawn++;
+      asks = requestAnimationFrame(count);
+    });
+  // a second on a page that stutters says nothing of anybody: another in its place, twice as many in all at most
+  for (let second = 0, left = seconds * 2; second < seconds && left > 0; left--) {
     const legs = figures.map(() => true);
+    drawn = 0;
     for (let part = 0; part < 5; part++) {
       await rest(200);
       figures.forEach(({ out, speed }, n) => (legs[n] &&= out === 1 && speed > LEAST));
     }
-    figures.forEach((figure, n) => {
-      const gone = Math.hypot(figure.ax - was[n][0], figure.az - was[n][1]);
-      if (gone > 0) awake.add(crowdOf.get(figure));
-      if (legs[n] && gone < MOVED) went[n]++;
-    });
+    if (drawn >= SMOOTH) {
+      second++;
+      figures.forEach((figure, n) => {
+        const gone = Math.hypot(figure.ax - was[n][0], figure.az - was[n][1]);
+        if (gone > 0) awake.add(crowdOf.get(figure));
+        if (legs[n] && gone < MOVED) went[n]++;
+      });
+    }
     was = figures.map(({ ax, az }) => [ax, az]);
   }
+  cancelAnimationFrame(asks);
   return figures
     .filter((figure, n) => went[n] === seconds && awake.has(crowdOf.get(figure)))
     .map(({ ax, az }) => `${ax.toFixed(1)}, ${az.toFixed(1)}`);

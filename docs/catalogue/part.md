@@ -34,6 +34,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `foot` of `geometry/people/foot-part.js`: [its smallest example](geometry-people-a-f.md#a-bare-foot-in-any-skin).
 
+## A bare pergola or a slatted roof over a walk that bends or climbs, from a car park to a door
+
+`buildLathWalk` of `geometry/towns/lath-walk.js`: [its smallest example](geometry-towns-g-l.md#a-bare-pergola-or-a-slatted-roof-over-a-walk-that-bends-or-climbs-from-a-car-park-to-a-door).
+
 ## A bark canoe, a skin boat or a light boat of hide over ribs, whole or stove in
 
 `barkCanoe` of `geometry/props/bark-canoe.js`: [its smallest example](geometry-props-a-f.md#a-bark-canoe-a-skin-boat-or-a-light-boat-of-hide-over-ribs-whole-or-stove-in).
@@ -889,6 +893,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A flare, a bloom or a glint in the air or under water, with no lamp in it
 
 `createGlowSprites` of `rendering/light/glow-sprites.js`: [its smallest example](rendering-light.md#a-flare-a-bloom-or-a-glint-in-the-air-or-under-water-with-no-lamp-in-it).
+
+## A flat roof covered with solar panels, seen from the air or from a higher house
+
+`sunFields` of `geometry/towns/sun-fields.js`: [its smallest example](geometry-towns-s-z.md#a-flat-roof-covered-with-solar-panels-seen-from-the-air-or-from-a-higher-house).
 
 ## A flat roof with a parapet, a dome on a drum or a dome of patched tiles, for a house of my own kind
 
@@ -1842,6 +1850,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `leadToWays` of `geometry/ground/fitted-ways.js`: [its smallest example](geometry-ground.md#a-path-from-every-door-to-the-next-way-and-steps-as-broad-as-the-place-between-two-lawns).
 
+## A paved ring round a monument, a fountain or a round lawn, with bands across it
+
+`ringWalk` of `geometry/ground/ring-walk.js`: [its smallest example](geometry-ground.md#a-paved-ring-round-a-monument-a-fountain-or-a-round-lawn-with-bands-across-it).
+
 ## A pedal cab, a rickshaw or a carrier's tricycle
 
 `cabBench` of `geometry/vehicles/pedal-cab.js`: [its smallest example](geometry-vehicles.md#a-pedal-cab-a-rickshaw-or-a-carriers-tricycle).
@@ -2350,6 +2362,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createLooseCloth` of `rendering/props/loose-cloth.js`: [its smallest example](rendering-props.md#a-sheet-of-cloth-the-wind-has-torn-loose).
 
+## A shelf with somebody's things on it, a storage box, a pair of shoes, a rack to dry clothes on, fairy lights, prints pinned to a wall, a soft toy
+
+`keptThings` of `geometry/props/lived-parts.js`: [its smallest example](geometry-props-g-l.md#a-shelf-with-somebodys-things-on-it-a-storage-box-a-pair-of-shoes-a-rack-to-dry-clothes-on-fairy-lights-prints-pinned-to-a-wall-a-soft-toy).
+
 ## A shelter where people wait for a tram or a bus
 
 `buildStop` of `geometry/towns/street-stop.js`: [its smallest example](geometry-towns-s-z.md#a-shelter-where-people-wait-for-a-tram-or-a-bus).
@@ -2381,6 +2397,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A ship's lanterns, flag, fenders, nets and stores
 
 `sternLantern` of `geometry/ships/ship-stores.js`: [its smallest example](geometry-ships.md#a-ships-lanterns-flag-fenders-nets-and-stores).
+
+## A shop fitted out as I remember it: its shelves, tables, window and desk, not in even rows
+
+`wallBays` of `geometry/rooms/shop-sets.js`: [its smallest example](geometry-rooms.md#a-shop-fitted-out-as-i-remember-it-its-shelves-tables-window-and-desk-not-in-even-rows).
 
 ## A shop or a coffee house: a menu board, a queue, tables, tub chairs and bins
 
@@ -2490,6 +2510,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `planSprings` of `geometry/land/stream-springs.js`: [its smallest example](geometry-land-s-z.md#a-spring-where-a-stream-comes-out-of-the-hill-with-wet-ground-and-stones-about-it).
 
+## A square leather armchair for a lobby, a lounge or a reading room
+
+`clubChair` of `geometry/props/club-chair.js`: [its smallest example](geometry-props-a-f.md#a-square-leather-armchair-for-a-lobby-a-lounge-or-a-reading-room).
+
 ## A square lit by its screens and advertisements, by day, at dusk and by night
 
 `createLitScreens` of `rendering/light/lit-screens.js`: [its smallest example](rendering-light.md#a-square-lit-by-its-screens-and-advertisements-by-day-at-dusk-and-by-night).
@@ -2542,6 +2566,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `archFrame` of `geometry/props/arch-sign.js`: [its smallest example](geometry-props-a-f.md#a-steel-arch-with-lettering-between-piers-a-word-round-a-circle-a-polygonal-badge-with-a-round-hole).
 
+## A steep bank faced with concrete or stone, below a street or behind a yard
+
+`buildBankFacing` of `geometry/towns/bank-facing.js`: [its smallest example](geometry-towns-a-f.md#a-steep-bank-faced-with-concrete-or-stone-below-a-street-or-behind-a-yard).
+
 ## A steep cut in a hillside held by weathered concrete, with a guarded upper edge
 
 `retainingWall` of `geometry/towns/retaining-wall.js`: [its smallest example](geometry-towns-m-r.md#a-steep-cut-in-a-hillside-held-by-weathered-concrete-with-a-guarded-upper-edge).
@@ -2549,6 +2577,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A stone bridge of one arch over a stream or a gorge
 
 `buildStoneBridge` of `geometry/towns/bridge-masonry.js`: [its smallest example](geometry-towns-a-f.md#a-stone-bridge-of-one-arch-over-a-stream-or-a-gorge).
+
+## A storage tank: a round oil or water tank with a ladder, or a lying gas tank on saddles
+
+`buildStorageTanks` of `geometry/towns/storage-tanks.js`: [its smallest example](geometry-towns-s-z.md#a-storage-tank-a-round-oil-or-water-tank-with-a-ladder-or-a-lying-gas-tank-on-saddles).
 
 ## A storey parted into rooms by a few lines
 
@@ -3198,9 +3230,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `drowning` of `geometry/land/earth-drowning.js`: [its smallest example](geometry-land-a-f.md#banks-ramps-and-fords-that-go-under-as-the-water-rises).
 
-## Bare earth where something was torn down, with a ragged edge, patches, wheel marks and weeds
+## Bare earth where something was torn down or a bank was cut, with a ragged edge, patches, wheel marks, washed fans, scree and weeds
 
-`bareLot` of `geometry/ground/bare-lot.js`: [its smallest example](geometry-ground.md#bare-earth-where-something-was-torn-down-with-a-ragged-edge-patches-wheel-marks-and-weeds).
+`bareLot` of `geometry/ground/bare-lot.js`: [its smallest example](geometry-ground.md#bare-earth-where-something-was-torn-down-or-a-bank-was-cut-with-a-ragged-edge-patches-wheel-marks-washed-fans-scree-and-weeds).
 
 ## Bare rock, scree and old snow where a slope is too steep for grass
 
@@ -3774,6 +3806,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `hookRail` of `geometry/props/cookware-parts.js`: [its smallest example](geometry-props-a-f.md#ladles-on-a-rail-knives-on-a-rack-a-chopping-board-a-pile-of-plates-a-rack-of-glasses-bottles-on-a-shelf-salt-and-napkins-a-price-card).
 
+## Lamps mirrored in a floor of polished marble or terrazzo
+
+`sheenOf` of `geometry/premises/floor-gleams.js`: [its smallest example](geometry-premises-a-f.md#lamps-mirrored-in-a-floor-of-polished-marble-or-terrazzo).
+
 ## Lanterns, flags and nets that swing as the ship rolls
 
 `pendulumLag` of `motion/ships/ship-hanging.js`: [its smallest example](motion-ships.md#lanterns-flags-and-nets-that-swing-as-the-ship-rolls).
@@ -4042,6 +4078,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `settleToTalk` of `motion/people/fireside-talk.js`: [its smallest example](motion-people.md#people-round-a-fire-who-talk-with-one-another-without-a-crowd-or-a-film).
 
+## People who come to their seats in a raked hall by its aisles, not over a rail or a brink
+
+`createBrinkWays` of `motion/towns/round-brinks.js`: [its smallest example](motion-towns.md#people-who-come-to-their-seats-in-a-raked-hall-by-its-aisles-not-over-a-rail-or-a-brink).
+
 ## People who float where nothing has weight
 
 `createWeightless` of `motion/people/weightless.js`: [its smallest example](motion-people.md#people-who-float-where-nothing-has-weight).
@@ -4073,6 +4113,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## People who sit on uneven ground, on steps and at edges, and never on air
 
 `spotsOnGround` of `motion/towns/spots-on-ground.js`: [its smallest example](motion-towns.md#people-who-sit-on-uneven-ground-on-steps-and-at-edges-and-never-on-air).
+
+## People who stand and walk beside hedges and beds, and never in them
+
+`blocksOfPlants` of `motion/towns/plant-blocks.js`: [its smallest example](motion-towns.md#people-who-stand-and-walk-beside-hedges-and-beds-and-never-in-them).
 
 ## People who stand in knots and talk, turned to one another
 
@@ -4157,6 +4201,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Raised bands of stone, clay or metal over a door or along a wall
 
 `buildRelief` of `geometry/premises/front-relief.js`: [its smallest example](geometry-premises-a-f.md#raised-bands-of-stone-clay-or-metal-over-a-door-or-along-a-wall).
+
+## Raised rows set into a room, with floor up to its walls and a free way from each door
+
+`placeHall` of `geometry/premises/hall-in-room.js`: [its smallest example](geometry-premises-g-l.md#raised-rows-set-into-a-room-with-floor-up-to-its-walls-and-a-free-way-from-each-door).
 
 ## Recycling bins in several colours, a wooden hut and bowls for street cats and dogs
 
@@ -4709,6 +4757,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The first picture comes sooner, for the card makes its largest shaders while the page is still building
 
 `drawAhead` of `rendering/loading/draw-ahead.js`: [its smallest example](rendering-loading.md#the-first-picture-comes-sooner-for-the-card-makes-its-largest-shaders-while-the-page-is-still-building).
+
+## The floor beside and behind raised rows, up to the walls of any room, with a rail where a way stays open below
+
+`rowsToWalls` of `geometry/props/rows-to-walls.js`: [its smallest example](geometry-props-m-r.md#the-floor-beside-and-behind-raised-rows-up-to-the-walls-of-any-room-with-a-rail-where-a-way-stays-open-below).
 
 ## The floor plan of the storey one stands on, for a map
 

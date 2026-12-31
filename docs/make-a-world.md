@@ -236,9 +236,9 @@ For a divided street give `roadSurface` two one-way roads and the streets that c
 
 For a two-tone walk use `{ surface: 'flags', seed: 5, follows: true }` on a strip two metres wide. Four rows of half-metre squares alternate light and dark in pairs. Add `kerbColour: 0xaca497, kerbNose: 0.025` on the walk to colour and round just the part of a separate road kerb that it touches.
 
-For six-sided setts use `{ surface: 'setts', seed: 4 }` and pass `fans: [{ pattern: 'hexagons', sett: 0.14, joint: 0.008 }]` to `createLaidLand`. The width is measured between opposite flats, including the joint.
+For six-sided setts use `{ surface: 'setts', seed: 4 }` and pass `fans: [{ pattern: 'hexagons', sett: 0.14, joint: 0.008 }]` to `createLaidLand`. The width is measured between opposite flats, including the joint. `pattern: 'interlocked', sett: 0.11` lays cast pavers that hold one another by a step in their long sides, as on pavements and traffic islands: each is twice as long as `sett`.
 
-**Small stones laid by hand** are the surface `setts`, and an area's `seed` says how: 2 in arcs, 3 as cubes in plain rows, 4 to 8 in flat fans that lie over one another as scales. Each of these five is a pattern of your own: `fans` of `createLaidLand` takes a row for each, which changes only what it names of `SETT_FANS` (`rendering/towns/city-material.js`): the breadth of a fan (`wide`), of a stone (`sett`) and of a joint, how flat the arcs lie (`low`), how `dark` the joints are, how the stones differ (`spread`, `hues`), and smooth bands both ways round square panels (`panel`, `band`, `pale`, `rosy`).
+**Small stones laid by hand** are the surface `setts`, and an area's `seed` says how: 2 in arcs, 3 as cubes in plain rows, 4 to 9 in flat fans that lie over one another as scales. Each of these six is a pattern of your own: `fans` of `createLaidLand` takes a row for each, which changes only what it names of `SETT_FANS` (`rendering/towns/city-material.js`): the breadth of a fan (`wide`), of a stone (`sett`) and of a joint, how flat the arcs lie (`low`), how `dark` the joints are, how the stones differ (`spread`, `hues`), and smooth bands both ways round square panels (`panel`, `band`, `pale`, `rosy`).
 
 ![Three strips of small stones between pale slabs: on the left in arcs, in the middle in small flat fans, on the right in broad fans of dark stone](https://raw.githubusercontent.com/enestaylan/roamwright/main/docs/setts-fans.jpg)
 
@@ -404,11 +404,13 @@ In rain, people leave open seats and queues. Set `roofed: true` on a stay or que
 
 By default `lessonHours` gives the share of people on the street. To fill a room during selected lessons, use `lessonHours({ first: 9, long: 0.75, gap: 0.25, count: 6, periods: [0, 2, 5] })`. The room fills for the first, third and sixth lessons and empties between them. Set `during` to give the share present in class (1 by default).
 
-**On ground that is not level** they keep to it by themselves. Give `heightAt` as the ground is drawn (`layGround(...).heightAt`, `layCountry(...).heightAt`): each foot of a walker comes down on a step or along a slope, whoever sits on a lawn leans with it, and a place over an edge or inside a wall is left out (`spotsOnGround`, `motion/towns/spots-on-ground.js`). A way that goes over a brink without steps ends before it. What stands in the way goes into `blocks`: `blocksOf` (`motion/towns/foot-blocks.js`) makes them of walls, rails and benches, `solidsAround` (`geometry/premises/around-house.js`) finds those round a house, and `heightOnFloors` has people stand on the landing before its door.
+**On ground that is not level** they keep to it by themselves. Give `heightAt` as the ground is drawn (`layGround(...).heightAt`, `layCountry(...).heightAt`): each foot of a walker comes down on a step or along a slope, whoever sits on a lawn leans with it, and a place over an edge or inside a wall is left out (`spotsOnGround`, `motion/towns/spots-on-ground.js`). A way that goes over a brink without steps ends before it. What stands in the way goes into `blocks`: `blocksOf` (`motion/towns/foot-blocks.js`) makes them of walls, rails and benches, `blocksOfPlants` (`motion/towns/plant-blocks.js`) of hedges and shrubs, each as broad as it grows, `solidsAround` (`geometry/premises/around-house.js`) finds those round a house, and `heightOnFloors` has people stand on the landing before its door.
 
 Give `solidsAround(plan, around, { bench: [1.8, 0.6], plantTub: row => [row.box.wide, row.box.deep] })` the width and depth of each kind in metres. A function reads each row once, so a long planter keeps the path clear right out to its ends. A third number moves the centre forward from the placement point.
 
 **Somebody with a dog, and a bench that is theirs.** `dogs: ['dog walker']` sends one of them out with a dog on a lead, who walks alone and never sits down; the lead is in the hand of that look. For an old couple who go to their own bench and home again give a mover of their own: `roundTrips: true`, their door, and one stay whose `looks` say who the two are. Paths that a map ends at the kerb are led on to the middle of their street by `ledToStreets` (`motion/towns/foot-net.js`), or nobody would come along them.
+
+**A wide place in several pieces.** People only go where ways lead, so a wall or a gap in the map leaves the whole crowd on the piece with most doors. Pass the options through `placesApart` (`motion/towns/places-apart.js`) first: it returns one set of them for each piece people can cross, and shares the `count` out by how long the ways of each are.
 
 **Groups outside a door.** Give `doorGroups` the outer doors of neighbouring buildings together so that the people at one keep the next approach clear too. It returns one set of `createPlacePeople` options for each entrance with room. Use `canStay` to leave roads clear, `blocks` for pillars and trees, and `seats` for spare places on steps or low walls. The groups leave and return through their own door. For a layout of your own, use `roundTrips: true` with a single door and one to three spots per stay. As the share out rises, the stays fill in order. `layPlaces` gives the connected ways and destinations separately.
 
@@ -884,7 +886,7 @@ const hill = [[0, 0], [80, 0], [80, 50], [0, 50]],
   ]);
 const ground = {
   areas: [{ points: hill, surface: 'grass', colour: 0x84664a, covered: true }],
-  cover: createNaturalCover({ areas: [{ points: hill, soft: 4, dry: 0.9, tones: { straw: 0x84664a } }] }), // needles
+  cover: createNaturalCover({ areas: [{ points: hill, soft: 4, strays: 6, dry: 0.9, tones: { straw: 0x84664a } }] }), // needles, their border in bays
 };
 ```
 

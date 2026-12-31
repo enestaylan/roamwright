@@ -9,11 +9,13 @@ import { GB } from '../geometry/builder/builder.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
+import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { stretchesOf } from '../geometry/premises/inner-walls.js';
 import { ceilingOf } from '../geometry/premises/plan-rooms.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { letterRow } from '../geometry/props/stroke-letters.js';
 import { insidePolygon } from '../math/plane/polygon.js';
+import { createPrismField } from '../motion/solids/prism-field.js';
 import { createSight } from './seen-ground.js';
 
 const FOLDER = new URL('../examples/bilkent/buildings/', import.meta.url),
@@ -192,4 +194,22 @@ test('a name on the outside of a house of the campus ends before the wall it com
     }
   }
   assert.ok(names > 0);
+});
+
+test('the stage of a hall ends before the wall as it is built, or the wall would hide the boards that hang over it', async () => {
+  const buried = [];
+  for (const file of readdirSync(FOLDER)) {
+    const { default: told } = await import(new URL(file, FOLDER));
+    for (const plan of [told].flat().filter(({ storeys }) => storeys)) {
+      const building = readBuilding({ ...plan, at: [0, 0], turn: 0, y: 0 }),
+        halls = building.rooms.filter(room => room.told?.hall?.foot && !room.over),
+        field = halls.length && createPrismField(buildingSolids(building));
+      for (const { name, y, told: words } of halls) {
+        const { foot, yaw = 0, stage } = words.hall,
+          back = (stage?.deep ?? 2.6) / 2;
+        if (!field.clear(foot[0] + back * Math.sin(yaw), foot[1] + back * Math.cos(yaw), y, 0)) buried.push(`${file} ${name}`);
+      }
+    }
+  }
+  assert.deepEqual(buried, []);
 });

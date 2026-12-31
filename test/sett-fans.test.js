@@ -6,11 +6,11 @@ import { slotDrain } from '../geometry/ground/drains.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { SETT_FANS, cityUniforms, settFans } from '../rendering/towns/city-material.js';
 
-test('five rows of fans go to the ground as four vectors each, and one that is told changes only what it names', () => {
+test('six rows of fans go to the ground as four vectors each, and one that is told changes only what it names', () => {
   const usual = settFans(),
     told = settFans([{}, { panel: 2.2, wide: 1 }]);
-  assert.equal(usual.length, 20);
-  for (let row = 0; row < 5; row++) {
+  assert.equal(usual.length, 24);
+  for (let row = 0; row < 6; row++) {
     const [shape, stone, panels] = usual.slice(row * 4);
     assert.deepEqual(shape.toArray(), [SETT_FANS.wide / 2, SETT_FANS.sett, SETT_FANS.joint / 2, SETT_FANS.low]);
     assert.deepEqual(stone.toArray(), [SETT_FANS.dark, SETT_FANS.relief, SETT_FANS.spread, SETT_FANS.hues]);
@@ -41,6 +41,9 @@ test('each seed selects its own courses, centre width, slab length and joint gro
   assert.equal(hex[12].y, 0.14);
   assert.equal(hex[12].z, 0.004);
   const patterns = ['fans', 'quarters', 'rows', 'rings'];
+  const cast = settFans([{}, {}, {}, {}, {}, { pattern: 'interlocked', sett: 0.11 }]);
+  assert.equal(cast[23].x, 5);
+  assert.equal(cast[20].y, 0.11);
   const rows = settFans(patterns.map(pattern => ({ pattern, band: 0.32, trim: 0.25, length: 0.54, moss: 0.7 })));
   for (let i = 0; i < patterns.length; i++) assert.deepEqual(rows[i * 4 + 3].toArray(), [i, 0.08, 0.54, 0.7]);
 });

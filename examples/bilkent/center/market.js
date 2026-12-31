@@ -1,11 +1,13 @@
 /**
- * The large supermarket of Bilkent Center, in the plan's own metres (`buildings/center.js`): known to be of the largest kind and to have its tills along the hall; how it is laid out within is a guess, after what such a market is.
- * From the west: fruit and bread, the counters along the north wall, fourteen aisles of shelves, the freezers, and before them the tills.
+ * The large supermarket of Bilkent Center, in the plan's own metres (`buildings/center.js`): its floor, lamps, stands, shelves, front and café are after photographs of 2022 to 2026; where each lies within is a guess.
+ * From the west: fruit and bread, the café, the counters along the north wall, fourteen aisles of shelves, the freezers, and before them the tills.
  *
  * @module
  */
 import { marketAisles, tillLine } from 'roamwright/geometry/premises/market-aisles.js';
 import { hallBays, openHall } from 'roamwright/geometry/premises/open-hall.js';
+import { lozenges } from 'roamwright/geometry/rooms/dining-rooms.js';
+import { tables } from 'roamwright/geometry/rooms/dining-sets.js';
 import { DECK } from '../data/center.js';
 import { AISLES, COLD, FRESH, FRUIT, PILED, TICKETS, WARES } from './goods.js';
 
@@ -16,8 +18,8 @@ const EAST = Math.PI / 2, // the way a thing looks
   BLOCKS = [22.75, 38.75], // the middles of the two blocks they stand in
   LONG = 12,
   TILLS = 21,
-  SHUT = Array.from({ length: TILLS }, (_, i) => i).filter(i => i !== 5 && i !== 14), // one lit on each bank
   GREEN = 0x2b5d46;
+const SHUT = Array.from({ length: TILLS }, (_, i) => i).filter(i => i !== 5 && i !== 14); // one lit on each bank
 
 const shelves = marketAisles({
     ...{ first: FIRST, every: PITCH, count: RUNS, blocks: BLOCKS, long: LONG, stock: AISLES, tickets: TICKETS, reach: 2.4 },
@@ -28,6 +30,11 @@ const shelves = marketAisles({
   }),
   tills = tillLine({ first: 49.5, every: 2.6, count: TILLS, at: 55, shut: SHUT, past: 7 });
 
+// a white card in a black frame over what it is the price of, as they stand in rows over the greengrocer's heaps
+const card = (x, z, title, price) => ({
+  ...{ thing: 'pricePoster', y: 6, drop: 3.75, wide: 0.42, high: 0.5, head: 0.13, color: 0xf4f3ee, band: 0x1c1c1e, places: [[x, z, EAST]] },
+  ...{ title: { text: title, high: 0.055, fit: 0.36 }, price: { text: price, high: 0.13, fit: 0.36, color: 0x1c1c1e } },
+});
 const poster = (x, z, title, price, yaw = 0) => ({
   ...{ thing: 'pricePoster', y: 6, drop: 2.9, places: [[x, z, yaw]] },
   ...{ title: { text: title }, price: { text: price } },
@@ -71,8 +78,8 @@ const west = [
     [39.4, FRUIT.sweet.toReversed()],
     [43.6, FRUIT.roots.concat(FRUIT.greens)],
   ].map(([x, goods]) => ({
-    ...{ thing: 'fruitStand', wide: 5.4, sides: 2, places: [[x, 19.4, EAST], [x, 25.6, EAST]] }, // prettier-ignore
-    goods: { goods },
+    ...{ thing: 'fruitStand', wide: 5.4, sides: 2, low: 0.62, places: [[x, 19.4, EAST], [x, 25.6, EAST]] }, // prettier-ignore
+    ...{ wood: 0xf2ca05, crateColor: 0x2a876a, frame: 0x1b1c1d, goods: { goods } }, // yellow boards, green crates, black ends
   })),
   { thing: 'breadStand', places: [[27.2, 17, EAST], [27.2, 19.6, EAST], [27.2, 22.2, EAST]], goods: { goods: FRESH.loaves } }, // prettier-ignore
   {
@@ -83,34 +90,59 @@ const west = [
     band: { band: 0x8a5a24 },
     words: { text: 'FIRIN' },
   },
-  {
-    thing: 'departmentBand',
-    y: 3.1,
-    wide: 12,
-    places: [[WALL.west + 0.02, 38, EAST]],
-    band: { band: 0x5a3a8a },
-    words: { text: 'EV  OYUNCAK' },
-  },
-  { thing: 'displayShelves', wide: 1.8, high: 2.2, shelves: 6, places: [34.4, 36.3, 38.2, 40.1, 42].map(z => [26.55, z, EAST]), goods: [WARES.home.boxes, WARES.toys.boxes, WARES.home.bottles].flat() }, // prettier-ignore
   ...[
-    [31, 35.2, PILED.biscuits],
+    [39.4, 43.4, PILED.biscuits],
     [35.2, 35.2, PILED.tea],
     [39.4, 35.2, PILED.powder],
     [43.6, 35.2, PILED.water],
-    [31, 43.4, PILED.crisps],
+    [35.2, 43.4, PILED.crisps],
     [43.6, 43.4, PILED.paper],
   ].map(([x, z, goods]) => ({ thing: 'palletPile', places: [[x, z, 0]], goods: { goods } })),
-  { thing: 'displayShelves', wide: 1.8, high: 1.5, sides: 2, places: [[31, 39.4, 0], [35.2, 39.4, 0], [39.4, 39.4, 0], [43.6, 39.4, 0]], goods: [WARES.toys.boxes, WARES.home.boxes].flat() }, // prettier-ignore
-  { thing: 'clothesRail', places: [[35.2, 43.4, 0], [39.4, 43.4, 0]] }, // prettier-ignore
-  poster(31, 22.5, 'ELMA', '34,90'),
-  poster(35.2, 22.5, 'DOMATES', '29,90'),
-  poster(39.4, 22.5, 'PORTAKAL', '24,90'),
-  poster(43.6, 22.5, 'PATATES', '14,90'),
-  poster(31, 35.2, 'BİSKÜVİ', '19,90'),
+  { thing: 'displayShelves', wide: 1.8, high: 1.5, sides: 2, places: [[35.2, 39.4, 0], [39.4, 39.4, 0], [43.6, 39.4, 0]], goods: [WARES.toys.boxes, WARES.home.boxes].flat() }, // prettier-ignore
+  ...[
+    [31, ['ELMA', '34,90'], ['ARMUT', '54,90'], ['LİMON', '29,90'], ['PORTAKAL', '24,90']],
+    [35.2, ['DOMATES', '39,90'], ['BİBER', '64,90'], ['PATLICAN', '44,90'], ['SALATALIK', '34,90']],
+    [39.4, ['PORTAKAL', '24,90'], ['LİMON', '29,90'], ['YEŞİL ELMA', '44,90'], ['ELMA', '34,90']],
+    [43.6, ['PATATES', '17,90'], ['SOĞAN', '14,90'], ['DOMATES', '39,90'], ['HAVUÇ', '19,90']],
+  ].flatMap(([x, ...rows]) => rows.map(([title, price], i) => card(x, [18, 20.8, 24.2, 27][i], title, price))),
+  // pictures of what is sold, high on the bare walls
+  { thing: 'framedPicture', wide: 3, high: 1.5, y: 3.9, broad: 0.012, shows: ['stillLife'], places: [[WALL.west + 0.02, 14, EAST], [WALL.west + 0.02, 25, EAST], [WALL.west + 0.02, 44, EAST], [42, WALL.north + 0.02], [61.6, WALL.north + 0.02], [74, WALL.north + 0.02], [WALL.east - 0.02, 24, WEST], [WALL.east - 0.02, 34, WEST]] }, // prettier-ignore
   poster(39.4, 35.2, 'DETERJAN', '189,00'),
   poster(43.6, 35.2, 'SU  6 LI', '39,90'),
   poster(99.4, 21.6, 'BEZELYE', '59,90', EAST),
   poster(99.4, 38, 'DONDURMA', '79,90', EAST),
+];
+
+// ── The café of the market: orange chairs at wooden tables under orange glass, a floor of black and white before its counter ──
+const oblong = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]; // prettier-ignore
+const CAFE = { x: [26.5, 32.5], z: [32.6, 46.2] },
+  WOOD = { surface: 'wood', colour: 0x6f5a48, wear: 0.2 },
+  cafeFloor = [
+    { ...WOOD, outline: oblong(29.6, CAFE.z[0], CAFE.x[1], CAFE.z[1]) },
+    { surface: 'tile', tile: 0.2, colour: 0xe2dfd8, outline: oblong(CAFE.x[0], CAFE.z[0], 29.6, CAFE.z[1]) },
+    ...lozenges({ from: [28.6, 33.1], every: 0.42, across: 3, along: 31, of: [{ half: 0.18, surface: 'tile', colour: 0x26262a }, { half: 0.09, surface: 'tile', colour: 0x6a6864 }] }), // prettier-ignore
+  ];
+const cafe = [
+  ...[[35.6, 'cakeCounter'], [37.2, 'cakeCounter'], [38.8, 'coffeeCounter']].map(([z, thing]) => ({ thing, color: 0x5a4636, places: [[28, z, EAST]] })), // prettier-ignore
+  { thing: 'shopCounter', wide: 1.6, color: 0x5a4636, places: [[28, 40.5, EAST]] },
+  { thing: 'displayShelves', wide: 1.8, high: 1.2, shelves: 3, metal: 0x5a4636, goods: 'boxes', places: [[26.55, 34.8, EAST]] },
+  { thing: 'refrigerator', places: [[26.95, 42.4, EAST]] },
+  { thing: 'menuBoard', panels: 4, lit: true, y: 2.05, places: [[WALL.west + 0.02, 38.2, EAST]] },
+  {
+    thing: 'departmentBand',
+    y: 3.1,
+    wide: 8,
+    places: [[WALL.west + 0.02, 38.2, EAST]],
+    band: { band: 0xb3262b },
+    words: { text: 'CAFE KASA' },
+  },
+  ...[30.3, 31.8].flatMap((x, column) =>
+    [33.9, 36.6, 39.3, 42, 44.7].flatMap(
+      (z, row) =>
+      tables({ places: [[x, z + column * 0.12]], wide: 0.7, deep: 0.7, chairs: 2, table: { thing: 'footTable', round: false, top: 0xc49a66, metal: 0x1b1c1e }, chair: { thing: 'shellChair', shell: 0xe26510, color: 0x8a8c8e }, bears: (row + column) % 3 ? [] : [[{ thing: 'napkinBox', y: 0.76 }]] }), // prettier-ignore
+    ),
+  ),
+  { thing: 'shadeLamp', y: 6, drop: 3.3, wide: 0.46, high: 0.2, shape: 'dome', color: 0xe0641c, lining: 0xffb060, places: [30.3, 31.8].flatMap(x => [34.8, 37.2, 40.6, 43.4].map(z => [x, z])) }, // prettier-ignore
 ];
 
 // ── Tills, trolleys, and where one packs ──
@@ -120,13 +152,26 @@ const front = [
   { thing: 'trolleyRow', places: [[28.2, 61, EAST], [28.2, 63.4, EAST], [28.2, 65.8, EAST]] }, // prettier-ignore
   { thing: 'handBaskets', places: [[39.8, 58.6, 0], [40.6, 58.6, 0]] }, // prettier-ignore
   { thing: 'receptionDesk', places: [[104.4, 65, WEST]] },
-  { thing: 'steelTable', wide: 1.8, deep: 0.6, places: [55.7, 71.3, 86.9].map(x => [x, 60.2, 0]) },
+  // where one pays oneself, behind a low rail with its blue sign, and what stands before the front: a lemon tree, a stand of leaflets
+  { thing: 'ticketMachine', wide: 0.5, deep: 0.42, high: 1.5, head: 0.16, color: 0xe4e4e0, lit: 0x1f86c8, name: { text: 'JET', high: 0.09, fit: 0.4, color: 0xffffff }, places: [70.6, 72, 73.4, 74.8, 76.2].map(x => [x, 63.1, 0]) }, // prettier-ignore
+  { thing: 'lowWall', wide: 7.4, places: [[73.4, 64.5, 0]] },
+  { thing: 'litBox', wide: 0.62, high: 0.62, y: 0.22, lit: 0x1f86c8, power: 0.6, color: 0xf2f2ee, name: { text: 'jet', capitals: false, high: 0.24, fit: 0.5, color: 0xffffff }, places: [71.4, 75.4].map(x => [x, 64.6, 0]) }, // prettier-ignore
+  { thing: 'weepingFig', places: [[69.2, 66.7]] },
+  { thing: 'plinth', wide: 0.66, deep: 0.36, high: 0.72, foot: 0, color: 0xd2520f, places: [[71.4, 67, 0]] },
+  { thing: 'litBox', wide: 0.62, high: 1.05, deep: 0.1, y: 0.74, lit: 0xf0b48a, power: 0.5, color: 0x1c1c1e, name: { text: 'MONEY', high: 0.12, fit: 0.5, color: 0xc83010 }, places: [[71.4, 67, 0]] }, // prettier-ignore
+  // what is on offer this week, on pallets before the glass
+  ...[[46, 'crisps'], [57.4, 'biscuits'], [83.6, 'crisps'], [96.6, 'biscuits']].map(([x, goods]) => ({ thing: 'palletPile', goods: { goods: PILED[goods] }, places: [[x, 60.6, 0], [x + 1.9, 60.6, 0]] })), // prettier-ignore
+  {
+    thing: 'trolleyRow',
+    count: 7,
+    places: [[89, 63.4, EAST]],
+  },
   // before the glass towards the hall: benches between plants, bins, and what is left of an offer
-  { thing: 'paddedBench', wide: 1.8, places: [55, 59, 72, 76, 81, 85, 98].map(x => [x, 66.6, 0]) },
-  { thing: 'pottedPlant', places: [53.4, 57, 60.6, 70.4, 74, 77.6, 83, 86.8, 96.4, 99.6].map(x => [x, 66.8]) },
+  { thing: 'paddedBench', wide: 1.8, places: [55, 59, 76, 81, 85, 98].map(x => [x, 66.6, 0]) },
+  { thing: 'pottedPlant', places: [53.4, 57, 60.6, 77.6, 83, 86.8, 96.4, 99.6].map(x => [x, 66.8]) },
   { thing: 'sortingBins', places: [62.4, 88.8].map(x => [x, 66.8, Math.PI]) },
   { thing: 'coolingBox', places: [[79, 66.9, Math.PI]] },
-  { thing: 'palletPile', places: [44, 73].map(x => [x, 63.9, 0]), goods: { goods: PILED.water } },
+  { thing: 'palletPile', places: [44, 79.6].map(x => [x, 63.9, 0]), goods: { goods: PILED.water } },
   { thing: 'palletPile', places: [46.4, 84].map(x => [x, 63.9, 0]), goods: { goods: PILED.tea } },
   // on the way in: plants for sale, and the week's offers
   {
@@ -187,21 +232,29 @@ const { bays, cuts } = hallBays(DECK),
     {
       thing: 'shadeLamp',
       y: 6,
-      wide: 0.56,
-      high: 0.38,
+      wide: 0.62,
+      high: 0.46,
       drop: 1.44,
       shape: 'bell',
-      color: 0xeae6de,
-      places: [21.6, 28.5, 34.2, 42.6].flatMap(z => [32.6, 38.2, 44.6].map(x => [x, z])),
+      color: 0xf3efe6,
+      lining: 0xfff4dc,
+      diffuser: true,
+      places: [12.6, 16.2, 21.6, 25.4, 28.5]
+        .flatMap(z => [29, 33.1, 37.3, 41.5, 45.8].map(x => [x, z]))
+        .concat([34.2, 36.9, 42.6, 47, 51.6].flatMap(z => [35.2, 39.4, 43.6].map(x => [x, z]))),
     },
   ],
-  THINGS = [...shelves.things, ...counters, ...cold, ...west, ...tills.things, ...front, ...deck, ...overhead];
+  THINGS = [...shelves.things, ...counters, ...cold, ...west, ...cafe, ...tills.things, ...front, ...deck, ...overhead];
+
+// speckled squares of thirty centimetres under a polish
+const FLOOR = { surface: 'tile', tile: 0.3, colour: 0xc4b498, wear: 0.3 };
 
 /** The rooms of the market for the plan's storey, and their names. */
 export const market = openHall({
   ...{ name: 'market', ...cuts, things: THINGS },
-  floor: { surface: 'flags', seed: 30, colour: 0xc0b59e, wear: 0.4 }, // speckled squares of thirty centimetres
-  wall: { surface: 'paint', colour: 0xe4e4de, wear: 0.15, dado: { high: 1.1, surface: 'tile', colour: 0xb9c4bb, wear: 0.05 } },
+  floor: FLOOR,
+  own: { market4: { floor: { ...FLOOR, patches: cafeFloor } } },
+  wall: { surface: 'paint', colour: 0xd8cfba, wear: 0.15, dado: { high: 1.1, surface: 'tile', colour: 0xb9c4bb, wear: 0.05 } },
   ceiling: { surface: 'paint', colour: 0x675e56, high: 6 },
   lamps: { every: 5.6, power: 0.8 },
   columns: [
@@ -245,7 +298,11 @@ const ACROSS = [14.35, DECK.z[1], 47.15], // where one crosses from department t
 export const marketWays = [
   ...shelves.ways,
   ...ACROSS.flatMap(z => [[[WEST_END, z], [SHELVES, z]], [[SHELVES_END, z], [EAST_END, z]]]), // prettier-ignore
-  ...[WEST_END, 33.1, 37.3, 41.5, 45.8, SHELVES, SHELVES_END, 97.2, EAST_END].map(x => [[x, ACROSS[0]], [x, ACROSS[2]]]), // prettier-ignore
+  [
+    [WEST_END, ACROSS[0]],
+    [WEST_END, ACROSS[1]],
+  ], // the café lies south of it // prettier-ignore
+  ...[33.1, 37.3, 41.5, 45.8, SHELVES, SHELVES_END, 97.2, EAST_END].map(x => [[x, ACROSS[0]], [x, ACROSS[2]]]), // prettier-ignore
   [[33.4, STREET], [33.4, ACROSS[2]]], // prettier-ignore
   ...tills.ways,
   [[30.5, PAST], [48.2, PAST]], // prettier-ignore

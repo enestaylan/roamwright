@@ -209,6 +209,20 @@ lands.offer(Promise.resolve());
 
 **Gives back:** `offer` offers the ways, or goes `straight` to the address; `prepared` is what every land needs. `cross` ends a journey from another land, with no title. `failed` says that a land could not be raised: the ways are offered again, or, where it was half built, the page is loaded afresh. `travel` goes to an address of a land from a page that lies over the title.
 
+## A visitor who jumps to a place that is not ready sees that it is loading
+
+`createArrivalWait` of `runtime/loading/arrival-wait.js` ([A page](page.md)). Tells a visitor who goes elsewhere in a world that the place is still being made: they stay where they are, and a bar over the page says so until they are set down there. What is there within a moment is not worth a bar, and none flashes by.
+
+```js
+import { createArrivalWait } from 'roamwright/runtime/loading/arrival-wait.js';
+
+const wait = createArrivalWait({ text: 'Preparing the place' });
+await wait(new Promise(resolve => setTimeout(resolve, 10))); // too soon for a bar
+wait(null); // null: all stands there already
+```
+
+**Gives back:** Takes what is waited for and gives it back; the last asked for alone is told.
+
 ## An arrival whose first view is whole when the dark lifts
 
 `stageArrival` of `runtime/loading/arrival-stage.js` ([A page](page.md)). Arriving in a place behind a dark curtain: everything the first view needs is built and drawn once before the curtain lifts, spread over frames so that none of them holds the page.
@@ -332,7 +346,7 @@ await keeper.ensure('hut'); // it stands now
 keeper.release('hut');
 ```
 
-**Gives back:** - `begin(id)`: the page will hold this land, or this space alone. `alone()`: that space, on such a page. - `ensure(id, arrival)` resolves once the space stands. `arrival` (`{ kind, ... }`, by default `'spawn'`) says what to do on the far side when that is another page: then the promise is never settled, nor is it when the space fails, which `onFailed` tells. - `finish(id)`: its builders have run, so it stands. `release(id)`: lets it go once left; its next `ensure` builds it afresh. - `renew()`: loads the page afresh where the visitor is (a newer build is out).
+**Gives back:** - `begin(id)`: the page will hold this land, or this space alone. `alone()`: that space, on such a page. - `ground(id)`: what `shapeLand` gives of a land, shaped once and again only after a failure, for the land's own steps to wait for. - `ensure(id, arrival)` resolves once the space stands. `arrival` (`{ kind, ... }`, by default `'spawn'`) says what to do on the far side when that is another page: then the promise is never settled, nor is it when the space fails, which `onFailed` tells. - `finish(id)`: its builders have run, so it stands. `release(id)`: lets it go once left; its next `ensure` builds it afresh. - `renew()`: loads the page afresh where the visitor is (a newer build is out).
 
 ## Shaders put to use a few at a time, so that none holds a frame
 

@@ -10,6 +10,7 @@ import { letGo } from '../../math/numbers/array-room.js';
 import { geometryOf, holdAlone, releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { fittingSteps, isFitted } from '../../geometry/premises/room-fittings.js';
 import { furnitureMeshes, goodsOf } from '../../geometry/premises/room-furniture.js';
+import { floorGleams } from '../../geometry/premises/floor-gleams.js';
 import { buildCell } from '../../geometry/premises/room-faces.js';
 import { walkedLines } from '../../geometry/premises/walked-lines.js';
 import { prepareInteriorBake } from '../../math/light/interior-bake.js';
@@ -18,7 +19,8 @@ import { bakeInteriorLightAsync } from '../light/interior-bake.js';
 import { footShades, wornWays } from '../shadows/foot-shades.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { comeIn } from './coming-in.js';
-import { cornersOf, turnLight } from './late-light.js';
+import { gleamMesh } from './gleam-material.js';
+import { cornersOf, turnLight, lightEvenly } from './late-light.js';
 import { createSunlitThings } from './sunlit-things.js';
 import { thinWithDistance } from './thin-with-distance.js';
 
@@ -26,7 +28,6 @@ const CORNERS = { aoRadius: 1.1, aoStrength: 0.4, aoMin: 0.5 }; // how the bare 
 const WORN = { each: 0.8, least: 0.05, most: 0.26 }; // of a floor's wear: how much light its busiest path takes for it, from where on, and at the most
 const UNLIT = ['clear', 'tinted', 'flame']; // stuffs that take no light worked out beforehand
 const SLICE = 3; // milliseconds of a frame that furnishing may take
-const EVEN = { sky: [0.8, 0.06, 0, 0], lamp: [0.32, 0.3, 0.26] }; // what a room is lit by until its own light is worked out
 
 // What says of a thing that it stands in the open (`createInteriorLightUniforms`).
 function openTo(geometry) {
@@ -48,17 +49,6 @@ const courtOf = ({ rooms }) => ({
   bounds: null,
   floors: new Map(rooms.map(room => [room.id, room.parts])),
 });
-
-function lightEvenly(geometry) {
-  const count = geometry.getAttribute('position').count,
-    [sky, lamp] = [new Float32Array(count * 4), new Float32Array(count * 3)];
-  for (let i = 0; i < count; i++) {
-    sky.set(EVEN.sky, i * 4);
-    lamp.set(EVEN.lamp, i * 3);
-  }
-  geometry.setAttribute('aInteriorSky', new THREE.BufferAttribute(sky, 4));
-  geometry.setAttribute('aInteriorLamp', new THREE.BufferAttribute(lamp, 3));
-}
 
 /**
  * Builds the walls, and goes on with the rest by itself.
@@ -99,7 +89,7 @@ export function drawCell({
   toCard = null,
 }) {
   const group = new THREE.Group(),
-    { faces, panes, windows, lamps, occluders, bounds, floors } = cell.isSky ? courtOf(cell) : buildCell(building, cell),
+    { faces, panes, windows, lamps, occluders, bounds, floors, gleams = [] } = cell.isSky ? courtOf(cell) : buildCell(building, cell),
     light = { bounds, windows, lamps: [...lamps], occluders: [...occluders], ...CORNERS },
     lit = [],
     goods = [], // the rows of its shelves, a set to each frame they were told in
@@ -120,6 +110,8 @@ export function drawCell({
     holdAlone([shell.geometry.attributes.position, shell.geometry.attributes.normal], false); // its light is read from them after the card has them
   }
   if (panes.faces) add(cityMesh(panes, materials.clear), false);
+  const mirrored = gleamMesh(floorGleams(gleams), materials.gleam);
+  if (mirrored) add(mirrored, false).receiveShadow = false;
   // where most feet have gone, by how worn the floor is
   for (const room of cell.isSky ? [] : cell.rooms) {
     const dark = Math.min(WORN.most, (room.floor?.wear ?? 0) * WORN.each),
@@ -171,6 +163,7 @@ export function drawCell({
         add(set.mesh, false);
       }
       const brought = [];
+      let began = performance.now();
       for (const { stuff, thins, parts, geometry = geometryOf(parts) } of fitted.meshes) {
         const isBaked = !UNLIT.includes(stuff);
         if (isBaked) {
@@ -190,15 +183,18 @@ export function drawCell({
             holdAlone([each], !isBaked || (name !== 'position' && name !== 'normal'));
         const mesh = new THREE.Mesh(geometry, materials[stuff === 'flame' && cell.isSky ? 'flameOpen' : stuff]);
         if (thins && stuff === 'leaf') thinWithDistance(mesh, { whole });
-        mesh.userData.casts = isBaked;
+        mesh.castShadow = isBaked;
+        if (isBaked) sunlit?.add(mesh); // (which may find that no sun reaches it)
         brought.push(mesh);
+        // a full room is tens of thousands of corners: a frame between two of its meshes, unless somebody waits for it
+        if (isAwaited() || performance.now() - began <= SLICE) continue;
+        await yieldFrame();
+        if (isGone) return;
+        began = performance.now();
       }
       await comeIn(brought, {
         ...{ toCard, places, isAwaited: isAwaited(), isGone: () => isGone },
-        add(mesh) {
-          add(mesh, !!mesh.userData.casts);
-          if (mesh.userData.casts) sunlit?.add(mesh);
-        },
+        add: mesh => add(mesh, mesh.castShadow),
         come: share => onFurnished(room.id, share),
       });
       if (isGone) return;

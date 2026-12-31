@@ -15,6 +15,7 @@
  * @module
  */
 import { instancedMesh, partitionInstances, splitInstanceVariants } from '../../geometry/builder/instances.js';
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { createPlantBatch, mergePlantModels } from './plant-batch.js';
 
 /**
@@ -74,7 +75,14 @@ function plantOf({ matrices, colours }, one, leans) {
  * @returns {ReturnType<typeof createPlantBatch> | null} The batch, or null where there is no plant. As a cell's `stand` it takes its
  *   distances from a level of detail (`createCellLod`).
  */
-export function standPlants(
+export const standPlants = (beds, options) => atOnce(standingPlants(beds, options));
+
+/**
+ * The same stand made in steps, for a page that draws meanwhile (`overFrames`, runtime/frames/in-steps.js): it is in `group` only when it is whole.
+ * @param {Parameters<typeof standPlants>[0]} beds @param {Parameters<typeof standPlants>[1]} options As {@link standPlants} takes them.
+ * @returns {Generator<void, ReturnType<typeof createPlantBatch> | null>}
+ */
+export function* standingPlants(
   beds,
   {
     material,
@@ -102,8 +110,11 @@ export function standPlants(
     }
   }
   if (!slots) return null;
+  yield;
+  const models = mergedOf(pairs);
+  yield;
   const batch = createPlantBatch({
-    models: mergedOf(pairs),
+    models,
     farAs: [
       ...pairs.map((_, i) => pairs.length + i),
       ...pairs.map(({ distant }, i) => (distant ? 2 * pairs.length + i : -1)),
@@ -128,6 +139,7 @@ export function standPlants(
       sight?.(instancedMesh(models[variant].near, batch.mesh.material, copies));
     }
     if (noted) batch.lay(batch.take(0));
+    yield;
   }
   batch.mesh.name = 'a stand of plants';
   batch.mesh.layers.set(layer);

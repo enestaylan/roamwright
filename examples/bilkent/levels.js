@@ -23,6 +23,7 @@ import { CAMPUS, COUNTRY, SURROUNDS } from './data/heights.js';
 import { UPPER_COURT } from './data/food-terrace.js';
 import { HOUSES } from './data/houses.js';
 import { SLOT_PINS } from './around/slot-path.js';
+import { cutRelief } from './around/west-bank.js';
 import { BEDS, DEAN_PARK, LAWNS, PARKING, STEPS, WATERS } from './data/map.js';
 import { WALK_STEPS } from './data/promenade.js';
 import { STREETS } from './data/worked.js';
@@ -59,6 +60,8 @@ export const LEVELS = [
       straight: 9.5,
     }),
   },
+  // The lawn before B lies almost as high as the wall that holds it along the square (south-middle/23 and 66): it falls to the paving's own height behind the wall.
+  { name: 'lawn before B', y: 0.55, points: readMapLine('-60,20 -56,20 -56,51 -60,51'), blend: 2 },
   // Keep the four recesses for benches at the level of the water walk, out to the scalloped kerb.
   { name: 'walk', y: 2.36, points: readMapLine('-38.9,67.8 -40.2,95 -27,95 -26.3,67.8') },
   // Carry the upper landing under the tables to the next ground points. A separate slab leaves a lip across the square.
@@ -116,12 +119,7 @@ const terracedLand = holdHeights(
 
 // The raster spans the whole bank in one cell. The garden lies two storeys below the street,
 // almost level at the glass wall, rising gently towards the far crossing.
-/**
- * The campus grids with the terraces of the staff quarter and the garden below the research buildings.
- * @param {number} x Metres east. @param {number} z Metres south.
- * @returns {number} Metres over the square.
- */
-export const bareLand = workedHeights({
+const levelledLand = workedHeights({
   heightAt: terracedLand,
   grades: [
     TERRACE,
@@ -189,6 +187,12 @@ export const bareLand = workedHeights({
     },
   ],
 });
+/**
+ * The campus grids with the terraces of the staff quarter and the garden below the research buildings.
+ * @param {number} x Metres east. @param {number} z Metres south.
+ * @returns {number} Metres over the square.
+ */
+export const bareLand = (x, z) => levelledLand(x, z) + cutRelief(x, z);
 
 // Where roads meet at a height the land about them does not tell. A road falls evenly from bend to bend: this one brings the drive up to AB's steps, north of it.
 const JUNCTIONS = [

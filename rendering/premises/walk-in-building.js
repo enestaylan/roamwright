@@ -174,7 +174,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       comers.add([
         {
           ...{ ...ball, y },
-          ...{ reach: () => far.reads, awaited: far.doors, stays: true, isWithin: true, make: readSlowly },
+          ...{ reach: () => far.reads, awaited: far.doors, stays: true, isWithin: true, contains, make: readSlowly },
           stand(building) {
             if (!shell) return null;
             if (building) openUp(building);
@@ -199,6 +199,11 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
   }
   const next = new THREE.PerspectiveCamera(), // the eye of somebody about to be set down
     last = new THREE.Vector3(Infinity, 0, 0);
+  function contains({ x, y: up = y + 1.7, z }) {
+    const [ex, ez] = toPlan([x, z]);
+    if (!shell || awayFrom(ex, up - y, ez) > 0) return false;
+    return insidePolygon(shell.told.outline, ex, ez);
+  }
   // Whether they will see into the house as it is, `at` with the way they look; begins with what lacks.
   function readyFor({ x, y: up = y + 1.7, z, look }) {
     const [ex, ez] = toPlan([x, z]);

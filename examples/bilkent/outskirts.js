@@ -230,7 +230,14 @@ export const PLAIN = [
   points: line,
 }));
 
-const RED = { form: 'hipped', colour: 0xa65b41 },
+// what a row's `roof` says, where it is not flat and grey
+const ROOFS = {
+    red: { form: 'hipped', colour: 0xa65b41 },
+    panels: { panels: true }, // to the sun
+    white: { colour: 0xdad6cb, plantColour: 0xc9c6bd },
+    maroon: { colour: 0x5d3f3d },
+    tan: { colour: 0xb9a98a },
+  },
   // how a house of each kind looks: its walls in turn, its windows as shares of bay and storey, how high a storey is
   LOOKS = {
     dormitory: { colours: [0xddd0b2, 0xe2dfd6, 0xd6c5a2], window: [0.42, 0.48], bay: 3.2 },
@@ -274,7 +281,7 @@ export const plainPlans = groundAt => {
       plain: {
         ...{ ...look, points, storeys, y: groundAt(x, z), seed: way % 251 },
         colour: BRICK.test(name) ? 0xa5624c : WHITE.test(name) ? 0xe2dfd6 : colours[way % colours.length],
-        roof: roof === 'red' ? { ...RED, eave: isFar ? 0 : 0.6 } : {},
+        roof: { ...ROOFS[roof], eave: isFar ? 0 : 0.6 },
         door: !isFar,
       },
     };
@@ -282,7 +289,7 @@ export const plainPlans = groundAt => {
 };
 
 // pale with sun and dust as the campus's own (`ASPHALT`), but for the one road that was laid anew not long ago
-const STRIP = { surface: 'asphalt', colour: 0xb0ada6, wear: 0.85, seed: 0 },
+const STRIP = { surface: 'asphalt', colour: 0xc2bfb7, wear: 0.85, seed: 0 },
   FRESH = { ...STRIP, colour: 0x6d6c6b, wear: 0.4 },
   // tennis on violet blue in a green floor, as the satellite shows nearly all of them; what has no lines here is turf
   COURTS = {
