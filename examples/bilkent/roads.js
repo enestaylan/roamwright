@@ -31,6 +31,7 @@ import {
   PARKING,
   RESEARCH_ROWS,
   RIDGE_ROWS,
+  PRAYER_PARK,
   STAIR_PARK,
   WORKS_PARK,
 } from './data/map.js';
@@ -97,6 +98,8 @@ const BLOCK_ROWS = new Map([
   [EAST_PARK, { aisles: ['200.1,-604.8 200.1,-567.3'], width: 5.4 }],
   [CHARGING_PARK, { aisles: ['106.7,-647 106.7,-629', '118,-629.2 106.7,-629.2'], width: 5.6 }],
 ]);
+// The aisles of the great car park south of its first island: `z`, how wide it is, and how far east it goes.
+const GREAT_AISLES = [[236, 5.6, 276], [252.2, 5.6, 272], [268, 5.6, 256], [287.4, 6, 266], [304.4, 6.6, 264], [321, 6.6, 262], [337.6, 6.4, 258], [354, 6.4, 256], [370.4, 6.4, 256]]; // prettier-ignore
 const DORM_ROWS = new Map([
   [PARKING[62], { line: readMapLine('-81.7,585 -82.55,595'), width: 6.6 }],
   [PARKING[74], { line: readMapLine('46.2,433.3 48.7,447.3'), width: 10 }],
@@ -148,6 +151,20 @@ function markingsOf(lot, isFree, aisles) {
       ],
       bay: [2.5, 4.85],
       wear: 0.22,
+    };
+  // The great car park behind the hall of prayer: the map's aisles in the north, and south of the first island those of 2026, straight across it. None turns
+  // in east of the way along its west side but between the rows.
+  if (lot === PRAYER_PARK)
+    return {
+      aisles: [
+        ...aisles.filter(({ line }) => line.every(([x, z]) => z < 224 && Math.abs(x - line[0][0]) < 2)),
+        ...GREAT_AISLES.map(([at, width, to]) => ({ line: [[180, at], [to, at]], width })), // prettier-ignore
+        { line: readMapLine('175.9,274 175.9,375'), width: 5.6 },
+        { line: readMapLine('177.2,178 177.2,218'), width: 5.6 },
+        { line: readMapLine('277.8,176 277.8,222'), width: 5.6 },
+      ],
+      isFree: (x, z) => (x < 177 || x > 180.6) && isFree(x, z),
+      wear: 0.24,
     };
   // One bay, nose to the bank, clear of the white wall of the stair: the asphalt runs on under it (north/89).
   if (lot === STAIR_PARK) return { aisles: [{ line: readMapLine('192.6,-337.2 192.6,-334.65'), width: 3 }] };
@@ -261,8 +278,10 @@ const isLamp = i => i % 4 === 2;
 /** The lamps of the car parks, `way` the one the bays beside them are driven into. */
 export const LOT_LAMPS = between.filter((_, i) => isLamp(i)).map(([x, z, way]) => ({ x, z, way }));
 
-/** Those that are free for anybody's car: all but the two that the car which comes home drives to. */
-export const FREE_BAYS = BAYS.filter(({ x, z }) => !HOME_CAR.bays.some(bay => Math.hypot(bay.x - x, bay.z - z) < 1));
+/** Those that anybody's car stands in: not the two that the car which comes home drives to, nor the far rows of the great car park, which no picture shows in use. */
+export const FREE_BAYS = BAYS.filter(
+  ({ x, z, lot }) => !(PARKING[lot] === PRAYER_PARK && z > 239) && !HOME_CAR.bays.some(bay => Math.hypot(bay.x - x, bay.z - z) < 1),
+);
 
 /**
  * The avenue's two carriageways from the south of the campus up to the main gate, on the very bends that are laid there.
