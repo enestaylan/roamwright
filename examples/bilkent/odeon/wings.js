@@ -20,6 +20,16 @@ const SIDES = [1, -1],
   OFF = 0.075, // and from the wall that bears it
   UNDER = 0.45, // the share of the sky that the loggia's roof leaves to its floors
   PALE = { surface: 'render', colour: 0xcac8c4, wear: 0.35 },
+  LINING = { surface: 'wood', colour: 0x9a7650, wear: 0.35, seed: 19 }, // of the rooms behind the wall beside the rows
+  DOOR = { surface: 'metal', colour: 0x767b7d, wear: 0.4 },
+  SHELL = { surface: 'lamp', colour: 0xe9dfcc, wear: 0.35, seed: 4 },
+  LAMP = { surface: 'lamp', colour: 0xf0e4cf, wear: 0.15, seed: 4 },
+  LAMP_RIM = { surface: 'metal', colour: 0xb6b7b3, wear: 0.4 },
+  SLOT = { surface: 'metal', colour: 0x3c3e3d, wear: 0.4 },
+  SASH = { surface: 'metal', colour: 0x70777a, wear: 0.35 },
+  PLATE = { edge: { surface: 'paint', colour: 0xdfe1df, wear: 0.3 }, ground: 0xe4e6e4, ink: 0x5b7186 },
+  COOLER = { case: { surface: 'paint', colour: 0xd9d9d3, wear: 0.35 }, fan: 0x3a3e41, hub: 0xb9bab6 },
+  OFFICE = { kind: ROOM.office, width: 5, height: 3, seed: 61, colour: C(0xcfc8b8) },
   { steps: STEPS, tread: TREAD, top: TOP } = HOUSE.stair;
 
 // The openings of the lattice, `[z, to z]`: five over the wall beside the rows, three past the bay that is open to the full height, and one small window at the end.
@@ -65,7 +75,7 @@ function buildSideWall({ box, wall, block }, mirror) {
   box(side.x + 0.25, screen.x - 0.3, side.z0 * mirror, (side.z0 + 0.5) * mirror, BASE, side.top); // towards the way in beside the stage
   const [within, beyond] = [side.z0 + 0.5, side.z1 - 0.5].map(z => z * mirror); // between its two end walls
   box(side.x + 0.25, screen.x - 0.3, within, beyond, 0.3, 0.55, { stuff: TRODDEN.deck });
-  box(side.x + 1.6, side.x + 1.7, within, beyond, 0.55, side.top, { stuff: { surface: 'wood', colour: 0x9a7650, wear: 0.35, seed: 19 }, worn: 0 }); // prettier-ignore
+  box(side.x + 1.6, side.x + 1.7, within, beyond, 0.55, side.top, { stuff: LINING, worn: 0 }); // prettier-ignore
   box(side.x - 0.4, screen.x - 0.3, side.z0 * mirror, side.z1 * mirror, side.top, side.top + 0.3);
   box(side.x + 0.25, screen.x - 0.3, (side.z1 - 0.5) * mirror, side.z1 * mirror, BASE, side.top);
   // on beside the cross aisle, and from its far side it climbs with the rows to the rim
@@ -126,15 +136,15 @@ export function layPlate(faces, frame, [u, v, out], words, { wide = 0.62, high =
   const lines = arrow ? words.length + 1 : words.length,
     each = 1 / (lines + 0.35),
     at = i => 1 - each * (i + 0.95),
-    ink = 0x5b7186,
+    { ink } = PLATE,
     shaft = at(1) + each * 0.3;
   faces.place(frame, OPEN_SKY);
-  faces.use(SURFACE.paint, C(0xdfe1df), 0.3);
+  faces.use(SURFACE[PLATE.edge.surface], C(PLATE.edge.colour), PLATE.edge.wear);
   faces.slab([u - wide / 2, u + wide / 2], [v, v + high], [out, out + 0.012]);
   layPrint(
     faces,
     {
-      ground: 0xe4e6e4,
+      ground: PLATE.ground,
       shapes: arrow ? [{ points: [[0.24, shaft - 0.018], [0.6, shaft - 0.018], [0.6, shaft + 0.018], [0.24, shaft + 0.018]], colour: ink }, { points: [[0.58, shaft - 0.07], [0.76, shaft], [0.58, shaft + 0.07]], colour: ink }] : [], // prettier-ignore
       words: words.map((text, i) => ({ text, at: at(arrow && i ? i + 1 : i), high: high * each * 0.68, colour: ink })),
     },
@@ -160,16 +170,16 @@ function buildLoggia(mason, mirror) {
   const shells = east(start, end, 11.4);
   for (const share of [0.2, 0.5, 0.8]) {
     faces.place(shells.frame, OPEN_SKY);
-    faces.use(SURFACE.lamp, C(0xe9dfcc), 0.35, 4);
+    faces.use(SURFACE[SHELL.surface], C(SHELL.colour), SHELL.wear, SHELL.seed);
     faces.turned([shells.length * share, 3.5, 0], [[0.03, 0], [0.15, 0.03], [0.23, 0.09], [0.26, 0.17], [0.24, 0.175], [0.02, 0.13]], { sides: 20, arc: [-0.25, 0.25] }); // prettier-ignore
   }
   if (mirror < 0) {
     // the box that cools the room behind the wall
     const v = LEVELS.loggia + 0.5;
     faces.place(east(start, end, screen.x + 0.3).frame, OPEN_SKY);
-    faces.use(SURFACE.paint, C(0xd9d9d3), 0.35);
+    faces.use(SURFACE[COOLER.case.surface], C(COOLER.case.colour), COOLER.case.wear);
     faces.slab([1.2, 2.05], [v, v + 0.58], [0.1, 0.42]);
-    layPrint(faces, { ground: 0xd9d9d3, shapes: [{ disc: [0.4, 0.5, 0.27], colour: 0x3a3e41 }, { disc: [0.4, 0.5, 0.08], colour: 0xb9bab6, over: 1 }] }, { wide: 0.85, high: 0.58, at: (x, y) => [1.625 + x, v + y, 0.424] }); // prettier-ignore
+    layPrint(faces, { ground: COOLER.case.colour, shapes: [{ disc: [0.4, 0.5, 0.27], colour: COOLER.fan }, { disc: [0.4, 0.5, 0.08], colour: COOLER.hub, over: 1 }] }, { wide: 0.85, high: 0.58, at: (x, y) => [1.625 + x, v + y, 0.424] }); // prettier-ignore
   }
   // its roof: one great beam to the forecourt, a lesser one behind, coffers between them, and the sky between those and the lattice
   const back = loggia.x0 + 1.6;
@@ -182,14 +192,14 @@ function buildLoggia(mason, mirror) {
   // slots in the great beam, dark
   const beam = east(near, far, loggia.x1);
   faces.place(beam.frame, OPEN_SKY);
-  faces.use(SURFACE.metal, C(0x3c3e3d), 0.4);
+  faces.use(SURFACE[SLOT.surface], C(SLOT.colour), SLOT.wear);
   for (const share of [0.11, 0.36, 0.62, 0.87]) faces.panel(beam.length * share - 0.27, loggia.top - 0.95, beam.length * share + 0.27, loggia.top - 0.8, 0.004); // prettier-ignore
   // the wall at its end leans in as it rises
   batter(mason, { x0: loggia.x0, x1: loggia.x1, z0: far, z1: far + 1.1, y0: LEVELS.loggia - 0.85, y1: loggia.top + 0.25, lean: 1.5, mirror }); // prettier-ignore
   // a parapet before the drop, with its cap; it falls beside the stairs
   box(loggia.x1 - 0.42, loggia.x1, loggia.bay * mirror, 36.4 * mirror, LEVELS.loggia, LEVELS.loggia + 1);
   // doors of the houses behind, in the towers' flanks
-  box(12, 13.1, (near - 0.02) * mirror, (near + 0.05) * mirror, 0, 2.2, { stuff: { surface: 'metal', colour: 0x767b7d, wear: 0.4 }, worn: 0 }); // prettier-ignore
+  box(12, 13.1, (near - 0.02) * mirror, (near + 0.05) * mirror, 0, 2.2, { stuff: DOOR, worn: 0 }); // prettier-ignore
 }
 
 // A wall whose outer end leans: broader at its foot than at its top.
@@ -274,8 +284,8 @@ function buildStair(mason, mirror) {
   for (let i = 3; i < STEPS; i += 6) {
     const y = LEVELS.loggia - i * high + 0.34;
     for (const [half, up, out, stuff] of [
-      [0.15, [y, y + 0.11], 0.01, { surface: 'metal', colour: 0xb6b7b3, wear: 0.4 }],
-      [0.12, [y + 0.03, y + 0.08], 0.014, { surface: 'lamp', colour: 0xf0e4cf, wear: 0.15, seed: 4 }],
+      [0.15, [y, y + 0.11], 0.01, LAMP_RIM],
+      [0.12, [y + 0.03, y + 0.08], 0.014, LAMP],
     ]) {
       const flat = { stuff, isFree: true, worn: 0 };
       box(TOP.x + i * TREAD - half, TOP.x + i * TREAD + half, inner * mirror, (inner + out) * mirror, ...up, flat);
@@ -300,8 +310,8 @@ export function buildFlank({ wall, panes, faces, use }, { x0, x1, z, thick, up, 
   const { frame } = wallFrame(...line(z - 0.2), 0);
   for (const { u0, u1, v0, v1 } of seen) {
     panes.place(frame, OPEN_SKY);
-    addPane(panes, [u0, u1], [v0, v1], 0, { kind: ROOM.office, u: u0 - 1, v: v0 - 1, width: 5, height: 3, seed: 61, colour: C(0xcfc8b8) });
-    use({ surface: 'metal', colour: 0x70777a, wear: 0.35 });
+    addPane(panes, [u0, u1], [v0, v1], 0, { ...OFFICE, u: u0 - 1, v: v0 - 1 });
+    use(SASH);
     faces.place(frame, OPEN_SKY);
     for (const [a, b] of [[v0, v0 + 0.05], [(v0 + v1) / 2 - 0.02, (v0 + v1) / 2 + 0.02], [v1 - 0.05, v1]]) faces.slab([u0, u1], [a, b], [0, 0.05]); // prettier-ignore
     for (const [a, b] of [[u0, u0 + 0.045], [u1 - 0.045, u1]]) faces.slab([a, b], [v0, v1], [0, 0.045]); // prettier-ignore
