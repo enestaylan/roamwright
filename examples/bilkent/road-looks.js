@@ -311,7 +311,7 @@ export function paintedOnRoads(isAlone, crossings) {
       }),
     ),
     ...RIDGE_MARKS,
-    { ...PAINT, surface: 'marking', colour: 0xa9b39c, wear: 0.3, points: readMapLine(CHARGING_BAYS), edge: false },
+    ...CHARGING_BAYS.map(line => ({ ...PAINT, surface: 'marking', colour: 0xa9b39c, wear: 0.3, points: readMapLine(line), edge: false })),
     ...HOUSE_DRIVE,
     ...humps(),
   ]; // prettier-ignore
