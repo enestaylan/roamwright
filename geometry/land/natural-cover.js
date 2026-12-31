@@ -64,6 +64,7 @@ export const WAY_FIELDS = Object.freeze({
   'width?': 'number', // metres: 1.1 unless given
   'soft?': 'number', // metres over which the grass comes back beside it: 0.9 unless given
   'worn?': 'number', // 0 to 1: 1 unless given
+  'tones?': 'object', // of what feet have laid bare on it, sRGB hex, as an area's: its `earth`
 });
 
 /** What a row of `unmown` may hold: a strip of grass that nobody cuts, along a road, a fence, a wall or a stream. */
@@ -110,8 +111,8 @@ function areaOf(row, i) {
   return laid(row, { soft, stretches: [[[x, z], [x, z]]], reach: radius }); // prettier-ignore
 }
 function wayOf({ line, ...given }) {
-  const { width, soft, worn } = { ...WAY, ...given };
-  return laid({ worn }, { soft, stretches: line.slice(1).map((to, k) => [line[k], to]), reach: width / 2 });
+  const { width, soft, worn, tones } = { ...WAY, ...given };
+  return laid({ worn, tones }, { soft, stretches: line.slice(1).map((to, k) => [line[k], to]), reach: width / 2 });
 }
 const toNearest = (stretches, x, z) => stretches.reduce((least, [a, b]) => Math.min(least, segmentDistance(x, z, a, b)), Infinity);
 // How far outside a row a point lies, metres; less than nought within it.

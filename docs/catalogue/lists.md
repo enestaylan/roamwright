@@ -45,13 +45,14 @@ In `land.areas`.
 
 In `land.ways`.
 
-| Field           | Holds                        | What it is                                                         |
-| --------------- | ---------------------------- | ------------------------------------------------------------------ |
-| `name`          | words                        | for whoever reads the data                                         |
-| `line` (needed) | `[[x, z], ...]`, two or more | its points in order, metres                                        |
-| `width`         | number                       | metres: 1.1 unless given                                           |
-| `soft`          | number                       | metres over which the grass comes back beside it: 0.9 unless given |
-| `worn`          | number                       | 0 to 1: 1 unless given                                             |
+| Field           | Holds                        | What it is                                                             |
+| --------------- | ---------------------------- | ---------------------------------------------------------------------- |
+| `name`          | words                        | for whoever reads the data                                             |
+| `line` (needed) | `[[x, z], ...]`, two or more | its points in order, metres                                            |
+| `width`         | number                       | metres: 1.1 unless given                                               |
+| `soft`          | number                       | metres over which the grass comes back beside it: 0.9 unless given     |
+| `worn`          | number                       | 0 to 1: 1 unless given                                                 |
+| `tones`         | an object                    | of what feet have laid bare on it, sRGB hex, as an area's: its `earth` |
 
 ### A house
 

@@ -7,6 +7,7 @@ import { lowDecks, solidsAround } from 'roamwright/geometry/premises/around-hous
 import { clearOfSigns, treeStems } from 'roamwright/geometry/maps/map-woods.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
+import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
 import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
@@ -21,6 +22,7 @@ import { WEST_BANK } from './around/west-bank.js';
 import { GATE_WOOD } from './around/boulevard.js';
 import { OFFICE_WOOD, WALK_WOOD } from './around/dogramaci.js';
 import { LOWER_BANK } from './around/lower-bank.js';
+import { DORM_SLOPE } from './around/dorm-slope.js';
 import { EAST_HILL } from './around/east-hill.js';
 import { MARKET_BANK } from './around/market-bank.js';
 import { BOUGHS, DRUM } from './data/planting.js';
@@ -127,7 +129,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
     place = { isSoft, roads, houses: [...outlines, ...BARE], things: clear },
     more = quarterPlants(place),
     fillSlopes = (stems, beds) =>
-      [MARKET_BANK, EAST_HILL, GATE_WOOD, OFFICE_WOOD, WALK_WOOD, LOWER_BANK, WEST_BANK, EASTERN_VERGE].map(
+      [MARKET_BANK, EAST_HILL, GATE_WOOD, OFFICE_WOOD, WALK_WOOD, LOWER_BANK, WEST_BANK, EASTERN_VERGE, DORM_SLOPE].map(
         ({ rect, tracks = [], ways, ...stand }) => {
           const hedges = beds.filter(({ x, z }) => x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1);
           const wood = standWoodsAmong({
@@ -138,7 +140,8 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
             things: [...clear, ...treeStems(stems, { rect, r: 2.6 }), ...hedges.map(({ x, z }) => ({ x, z, r: 1.3 }))],
           });
           // Keep each hedge with its wood so planting another hillside cannot change its colours.
-          if (ways) wood.shrubs.push(...plantWays({ ways, isFree: isOpen, clear, seed: SEED }));
+          const offTracks = (x, z) => tracks.every(({ line, width }) => lineDistance(line, x, z) > width / 2 + 0.5);
+          if (ways) wood.shrubs.push(...plantWays({ ways, isFree: (x, z) => isOpen(x, z) && offTracks(x, z), clear, seed: SEED }));
           return wood;
         },
       ),

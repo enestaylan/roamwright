@@ -884,7 +884,6 @@ bale(yard, { round: true, long: 1.2 });
 `facetedCast` of `geometry/props/faceted-cast.js` ([Parts](part.md)). A sculpture cut in flat planes: limbs, a cloak, a wing or a wave as angular masses that run into each other, as the abstract bronzes before halls and on squares of the last century have them. Each mass goes along a line, broad and thick as each of its places says, its corners set off by chance so that no two of its planes are alike.
 
 ```js
-import * as THREE from 'three';
 import { facetedCast } from 'roamwright/geometry/props/faceted-cast.js';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
 
