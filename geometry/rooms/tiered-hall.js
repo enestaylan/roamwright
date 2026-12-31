@@ -19,6 +19,7 @@
  */
 import { Vector3 } from 'three';
 import { rowsPlan } from '../props/raised-rows.js';
+import { shellPlan } from '../props/stand-shell.js';
 import { standing } from '../props/craft.js';
 import { alongRow } from '../props/hall-seat-parts.js';
 import { plankTop } from '../props/plank-top.js';
@@ -52,7 +53,7 @@ export function hangBoards(room, { x, y, z }, boards = {}) {
  *
  * @param {object} room The room, as `startRoom` gives it.
  * @param {object} [told] The words of the floor, as `raisedRows` takes them (`wide`, `rows`, `deep`, `rise`, `radius`, `aisles`), and:
- * @param {string} [told.kind='lectureRows'] Which rows: a thing with a part `floor` and one `seats`: `lectureRows`, `auditorium`, `openStand` (no `seats`: one sits on the rows), or a world's own.
+ * @param {string} [told.kind='lectureRows'] Which rows: a thing with a part `floor` and one `seats`: `lectureRows`, `auditorium`, `grandstand` (a `shell`, whose high end one walks under), `openStand` (no `seats`: one sits on the rows), or a world's own.
  * @param {number} [told.x=0] The middle of the first row's front in the room, metres; `z` likewise.
  * @param {number} [told.z=0]
  * @param {number} [told.gap=2.4] Metres of level floor between the first row and the stage.
@@ -61,15 +62,30 @@ export function hangBoards(room, { x, y, z }, boards = {}) {
  * @param {object} [told.floor] Words for the rows' floor alone, as its colours; `desks` and `seats` likewise.
  * @param {object} [told.desks]
  * @param {object} [told.seats]
+ * @param {object} [told.shell] Words for what carries a `grandstand`, as `standShell` takes them.
  * @param {number} [told.seed=1]
  * @param {number} [told.detail]
- * @returns {{ heightAt: (x: number, z: number) => number, seats: { x: number, y: number, z: number, yaw: number, tipped: boolean }[],
+ * @returns {{ heightAt: (x: number, z: number) => number, underAt: (x: number, z: number) => number, seats: { x: number, y: number, z: number, yaw: number, tipped: boolean }[],
  *   speaker: { x: number, y: number, z: number, yaw: number }, wall: { x: number, y: number, z: number }, stage: object | null, back: number }} In the room's
- *   own metres: the floor's height, the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
+ *   own metres: the floor's height, how high over the ground it is open underneath (0 where it is solid), the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
  */
 export function tieredHall(
   room,
-  { kind = 'lectureRows', x = 0, z = 0, gap = 2.4, stage = {}, boards = {}, floor = {}, desks, seats, seed = 1, detail, ...told } = {},
+  {
+    kind = 'lectureRows',
+    x = 0,
+    z = 0,
+    gap = 2.4,
+    stage = {},
+    boards = {},
+    floor = {},
+    desks,
+    seats,
+    shell,
+    seed = 1,
+    detail,
+    ...told
+  } = {},
 ) {
   const { usual, recipe } = kindOf('thing', kind, { builtIn: THINGS }),
     row = { ...usual, ...recipe.floor },
@@ -77,6 +93,13 @@ export function tieredHall(
       FLOOR_WORDS.map(word => [word, told[word] ?? floor[word] ?? row[word]]).filter(([, value]) => value !== undefined),
     ),
     plan = rowsPlan(shape),
+    // what carries the rows is as wide and as steep as they are, and one may go under them
+    carried = recipe.shell && {
+      ...Object.fromEntries(Object.entries(shape).filter(([word]) => word in recipe.shell.part.takes)),
+      ...shell,
+    },
+    under = carried && shellPlan({ ...carried, thick: carried.thick ?? recipe.shell.thick }),
+    shut = room.occluders.length,
     joints = furnish(room, kind, {
       x,
       z,
@@ -85,6 +108,7 @@ export function tieredHall(
       floor: { ...floor, ...shape },
       ...(desks === undefined ? {} : { desks }),
       ...(seats === undefined ? {} : { seats }),
+      ...(carried ? { shell: carried } : {}),
       bars: false,
     }),
     spot = new Vector3(),
@@ -94,6 +118,13 @@ export function tieredHall(
       ahead.set(0, 0, 1).transformDirection(at);
       return { x: spot.x - room.O.x, y: spot.y, z: spot.z - room.O.z, yaw: Math.atan2(ahead.x, ahead.z) };
     };
+  if (carried) {
+    room.occluders.length = shut; // light comes in under it
+    for (const { at, bone: _, wide: __, deep: ___, ...size } of joints.shell.bars) {
+      const { x: px, z: pz, yaw } = placeOf({ at });
+      room.solid.push({ x: px + room.O.x, z: pz + room.O.z, rot: yaw, ...size });
+    }
+  }
   // rows without seats are sat on themselves, along their front edge, where one sits high enough
   const sitsOn = stretch => {
     const count = shape.rise >= SAT_ON ? Math.floor(stretch.wide / A_PLACE) : 0;
@@ -120,6 +151,7 @@ export function tieredHall(
         Math.max(LEAST_BAR, stretch.deep * 0.32),
         at.yaw - angle,
       );
+      if (carried) room.solid.at(-1).foot = at.y; // and not whoever walks under it
     }
   }
   const { high = 0.2, deep: stageDeep = 2.6, wide: stageWide = shape.wide ?? 10, ...plank } = stage ?? {},
@@ -153,6 +185,7 @@ export function tieredHall(
       if (raised && Math.abs(px - x) <= stageWide / 2 && pz >= from && pz <= wall) return high;
       return plan.heightAt(px - x, pz - z);
     },
+    underAt: (px, pz) => under?.underAt(px - x, pz - z) ?? 0,
     seats: joints.seats
       ? [joints.seats].flat().flatMap(part => part.seats.map(seat => ({ ...placeOf(seat), tipped: seat.tipped })))
       : [joints.floor.rows].flat().flatMap(sitsOn),

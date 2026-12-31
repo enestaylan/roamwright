@@ -26,7 +26,7 @@ import { drawnOf, mulberry32 } from '../../math/numbers/random.js';
 import { wrapRadians } from '../../math/numbers/periodic.js';
 import { clamp, lerp } from '../../math/numbers/scalar.js';
 import { FROM_WALLS, createFootLayer, footNet } from './foot-net.js';
-import { stepOver } from './foot-steps.js';
+import { getsOn, stepOver, turnInto } from './foot-steps.js';
 import { footPlace, footWay } from './pavement-ways.js';
 import { PARTIES, lookAbout, standingParty } from './standing-parties.js';
 import { createGaze, leadGaze, lookAlongRoad, lookAtGoods, lookBeside } from './street-gaze.js';
@@ -224,13 +224,13 @@ export function createOpenWalkers({
     }
     const [dx, dz] = [spot.x - figure.ax, spot.z - figure.az],
       off = Math.hypot(dx, dz),
-      paced = pace * dt;
-    if (off > 0.05) figure.yaw += wrapRadians(Math.atan2(dx, dz) - figure.yaw) * Math.min(1, dt * 7);
-    const moved = Math.min(paced, off);
+      goes = pace * (off > 1e-3 ? turnInto(figure, dx, dz, dt) : 1),
+      paced = goes * dt,
+      moved = Math.min(paced, off);
     figure.ax += (dx / (off || 1)) * moved;
     figure.az += (dz / (off || 1)) * moved;
-    walker.gone += off < walking.ahead * 1.2 ? paced : paced * 0.4;
-    figure.speed = pace;
+    walker.gone += off < walking.ahead * 1.2 ? getsOn(off, walking.ahead, paced) : paced * 0.4;
+    figure.speed = goes;
     figure.talk = null;
     const steep = stepOver(figure, moved, heightAt);
     walker.slowed += (1 / (1 + walking.uphill * steep) - walker.slowed) * Math.min(1, dt * 2);

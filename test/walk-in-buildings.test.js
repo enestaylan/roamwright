@@ -9,6 +9,7 @@ import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { buildFront } from '../geometry/premises/front-faces.js';
 import { planFront } from '../geometry/premises/front-plan.js';
 import { hangDoor } from '../geometry/premises/hung-ways.js';
+import { SLAB } from '../geometry/premises/plan-rooms.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { createRoomSight } from '../geometry/premises/room-sight.js';
@@ -627,4 +628,27 @@ test('an upper row clears the door below and its barred windows, with no second 
     return faces.faces;
   };
   assert.equal(count(holes) - count(holes.map(h => ({ ...h, guard: null }))), 2 * 6 * 4);
+});
+
+test('where an outer wall stands on a thinner one between a tall room and a low wing, it is closed from below', () => {
+  const box = (...x) => [[x[0], 0], [x[0], 6], [x[1], 6], [x[1], 0]], // prettier-ignore
+    house = readBuilding({
+      name: 'tall room and low wing',
+      outline: box(0, 14),
+      storeys: [
+        { height: 4, rooms: { cut: 'x', at: [8], parts: [{ name: 'hall', doors: [{ at: [3, 6] }] }, { name: 'wing' }] } },
+        { height: 4, outline: box(0, 8), rooms: { name: 'air', over: 'hall' } },
+      ],
+    });
+  const { faces } = buildCell(house, house.cells[0]),
+    foot = 4 - SLAB,
+    [thin, thick] = [0, 1].map(storey => {
+      const wall = house.walls.find(w => w.storey === storey && w.from[0] === 8 && w.to[0] === 8);
+      return 8 - (wall.kind === 'outer' ? wall.thick : wall.thick / 2);
+    }),
+    ledge = Array.from({ length: faces.faces }, (_, i) =>
+      [0, 1, 2, 3].map(k => [...faces.position.subarray((i * 4 + k) * 3, (i * 4 + k + 1) * 3)]),
+    ).filter(corners => corners.every(([x, y]) => Math.abs(y - foot) < 1e-3 && x > thick - 1e-3 && x < thin + 1e-3));
+  assert.ok(ledge.length > 0, 'the ledge has an underside');
+  for (const [a, b, c] of ledge) assert.ok((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0, 'it looks down');
 });
