@@ -351,7 +351,8 @@ export function readyForLand(pool) {
  *   another, and a way for the page to take an unclaimed share from the other end.
  */
 export function beginLandTiles(pool, workers = Math.min(LAYERS, Math.max(1, (pool.mostWorkers?.() ?? 7) - 1)), isPlain = false) {
-  const of = (isPlain ? 1 : workers) * SHARES;
+  // The plain ones are one order: in several, another long job would come between them while all wait for the last.
+  const of = isPlain ? 1 : workers * SHARES;
   const needs = readyForLand(pool);
   let next = 0,
     end = of;

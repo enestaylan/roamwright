@@ -139,6 +139,7 @@ import { buildHallLanternOutside } from 'roamwright/geometry/premises/hall-lante
 const lantern = { foot: 7, eye: 3.4, rise: 4, dome: { high: 3.4 } }, // a hall of prayer, a reading room
   chapel = { sides: 4, foot: 5, eye: 1.8, rise: 5, tiers: 1, dome: { high: 4.5, point: 0.6, ribs: 8 } },
   market = { sides: 12, foot: 9, eye: 5, rise: 3, tiers: 3, dome: null }; // a round light of glass in the roof
+lantern.lining = { surface: 'veneer', course: 0.8, border: 0x825739, rosette: 0x674127 };
 const building = readBuilding({
   name: 'Reading room',
   outline: [[0, 0], [0, 18], [18, 18], [18, 0]],

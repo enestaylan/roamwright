@@ -36,8 +36,9 @@ test('some cars and a bus of the ring are always under way, on the west road too
   assert.ok(carsByDorms > 0 && shuttleByDorms > 0, `cars by the dormitories ${carsByDorms} s, bus at 77 ${shuttleByDorms} s`);
   assert.ok(fewest > 10, `${fewest} cars moved at least`);
   assert.ok(most < 90, `one stood ${most.toFixed(0)} s`);
+  // a calm road, with half the cars it once had, is empty for a moment now and then
   assert.ok(
-    bus / (minutes * 60) > 0.95 && west / (minutes * 60) > 0.9,
+    bus / (minutes * 60) > 0.95 && west / (minutes * 60) > 0.8,
     `a bus moves ${bus.toFixed(0)} s, cars on the west road ${west.toFixed(0)}`,
   );
   assert.ok(homes / (minutes * 60) > 0.75, `something drives between the dormitories ${homes.toFixed(0)} s`);

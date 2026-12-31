@@ -8,6 +8,7 @@
  *
  * const into = new GeometryBuilder(); // its joint is where it hangs
  * ringChandelier(into, { wide: 9, rings: 3, apart: 0.7, drop: 8 }); // under the dome of a great hall
+ * ringChandelier(into, { wide: 5, rings: 3, narrows: -0.2, lights: 32 }); // the top ring is 5 m across and carries 32 lights
  * ringChandelier(into, { wide: 1.4, rings: 2, apart: 0.35, drop: 2.2, of: 'candles' }); // in a manor
  * ringChandelier(into, { wide: 1.8, rings: 1, drop: 1.6, of: 'strip', color: 0x2b2d2f }); // over a table of today
  * ```
@@ -57,7 +58,11 @@ export const ringChandelier = definePart(
   (into, own) => {
     const { wide, rings, apart, narrows, of, thick, tall, drop, gather, hangers, rose, lit, glass, color, detail } = own,
       lights = own.lights ?? Math.max(6, Math.round((wide * Math.PI) / LIGHTS_APART)),
-      hoops = Array.from({ length: rings }, (_, i) => ({ radius: (wide / 2) * (1 - narrows) ** i, y: -drop + i * apart })).toReversed(),
+      widest = narrows < 0 ? rings - 1 : 0,
+      hoops = Array.from({ length: rings }, (_, i) => ({
+        radius: (wide / 2) * (1 - narrows) ** (i - widest),
+        y: -drop + i * apart,
+      })).toReversed(),
       knot = -drop * gather,
       metal = C(color);
     if (!OF.includes(of)) throw new Error(`A chandelier's lights are ${OF.join(', ')}, not "${of}".`);
@@ -67,7 +72,7 @@ export const ringChandelier = definePart(
       );
     const placesOf = (radius, count, turn = 0) =>
         Array.from({ length: count }, (_, i) => [Math.sin((i / count + turn) * TAU) * radius, Math.cos((i / count + turn) * TAU) * radius]),
-      countOf = radius => Math.max(3, Math.round((lights * radius) / hoops.at(-1).radius)),
+      countOf = radius => Math.max(3, Math.round((lights * radius) / (wide / 2))),
       onRing = (stuff, shape, tint, sides) =>
         within(into, stuff, own, builder => {
           for (const { radius, y } of hoops)
