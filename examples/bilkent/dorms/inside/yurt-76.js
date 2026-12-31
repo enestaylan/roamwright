@@ -15,8 +15,8 @@ const LONG = 28.8, // metres
   GROUND_LINES = [0, 3.12, 6.1, 9.2],
   OPEN = 'open',
   EAST = Math.PI / 2,
-  LAMINATE = { surface: 'veneer', colour: 0x6b2a20, wear: 0.15 },
-  WOOD = 0xdcc39a;
+  LAMINATE = { surface: 'veneer', colour: 0x84473f, wear: 0.15 },
+  WOOD = 0xdac9ac;
 
 const opens = (...names) => Object.fromEntries(names.map(name => [name, OPEN])),
   wet = (name, use, to) => ({ name, use, doors: [to], sign: null, ...WET }),
@@ -136,5 +136,5 @@ export const yurt76 = openShell(
     fronts: [...shell.fronts, { near: [0, -FRONT / 2], windows: { ...shell.front.windows, at: [10.8, 13.75] } }, { near: [LONG, -FRONT / 2], windows: { ...shell.front.windows, at: [10.8, 13.75] } }],
   },
   Object.fromEntries([GROUND, ...[1, 2, 3, 4].map(floorOf)].map((told, floor) => [floor, { rooms: told, ...(floor < 4 && { stairs: [STAIR] }) }])),
-  { style: residenceStyle({ floor: 0xd6cbb6, curtain: 0xf1efea, door: 0xe6dcc6, frame: 0xc0703c, skirting: 0x3d2a22 }) },
+  { style: residenceStyle({ floor: 0xdad4ca, curtain: 0xf1efea, door: 0xe6dcc6, frame: 0xc0703c, skirting: 0x3d2a22 }) },
 ); // prettier-ignore

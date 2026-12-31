@@ -11,6 +11,12 @@ export const CALLED = {
   ...{ studyHall: 'Etüt Salonu', televisionRoom: 'TV Salonu', office: 'Yurt Yönetimi' },
 };
 
+const RED_BROWN = 0x9a4a30,
+  CUPBOARDS = {
+    kitchenCounter: { color: RED_BROWN, top: { color: 0xd6d0b6 } },
+    hungCupboards: { color: RED_BROWN },
+    ovenColumn: { color: RED_BROWN, ovens: { casing: RED_BROWN } },
+  };
 const NOTICES = [
   'Sessizlik saatleri\n23.00 - 07.00',
   'Oda kontrolü\nPazartesi 10.00',
@@ -32,12 +38,12 @@ export const residenceStyle = ({ floor, curtain, door, frame, skirting }) => ({
   rail: { high: 1, colour: 0x3a3c3e, hand: 0x8a5a36 },
   lamps: { every: 3.4, size: 0.34, colour: 0xfff1dc },
   dressing: residenceDressing({ curtain, notices: NOTICES }),
-  things: HALL_BINS,
+  things: { ...HALL_BINS, ...CUPBOARDS },
 }); // prettier-ignore
 
 /** Red-brown cupboards on legs of steel, as both kitchens have them. */
 export const KITCHEN = {
-  floor: { surface: 'flags', colour: 0xcfc3ad, wear: 0.15, seed: 33 },
+  floor: { surface: 'flags', colour: 0xd8d3c6, wear: 0.15, seed: 33 },
   wall: { surface: 'paint', colour: 0xece9e1, wear: 0.1, dado: { high: 1.5, surface: 'tile', colour: 0xd9ccb4 } },
 };
 
