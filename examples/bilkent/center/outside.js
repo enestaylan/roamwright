@@ -111,6 +111,7 @@ const court = [
 
 const gable = [
   { thing: 'gableCanopy', wide: 16, deep: 6.4, eaves: 8.6, rise: 2.9, across: 5, along: 7, blinds: 0.2, bar: 0.095, cheeks: 4.1, gable: PANES.slice(0, 5), color: DARK, places: [[NAVE, 116.4, 0]] }, // prettier-ignore
+  // The rightmost blind transom follows the sloping plan and sits half a wall thickness back.
   letters('GİRİŞ', 0.21, 0xf1f0eb, NAVE + 6.75, 2.47, 115.984, 0.00329, { fit: 1.25, out: 0.02 }),
 ];
 

@@ -81,7 +81,7 @@ export const stationRooms = height =>
       doors: [
         {
           ...{ at: [152.75, MIDDLE], ...SLIDING },
-          glazed: { wide: 8.4, high: 5, across: 6, up: [2.4, 1.3, 1.3], bar: 0.08, frame: STEEL },
+          glazed: { wide: 8.4, high: 5, across: 6, up: [2.4, 1.3, 1.3], bar: 0.08, frame: SLIDING.look.color },
         },
       ],
     },
