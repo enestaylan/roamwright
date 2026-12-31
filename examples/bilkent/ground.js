@@ -2,7 +2,7 @@
  * The ground of the campus as `createLaidLand` takes it: lawns, woods, roads with their kerbs, car parks, paving, beds and steps, by the map's outlines.
  * @module
  */
-import { GRASS_LITTER, KERB_STONES } from 'roamwright/geometry/builder/city-surface.js';
+import { GRASS_LITTER, KERB_STONES, OWN_EARTH } from 'roamwright/geometry/builder/city-surface.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
@@ -103,7 +103,7 @@ import { thingsInPaving } from './things.js';
 import { WALKS } from './walks.js';
 
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
-  STEPPE = { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: 4, covered: true }, // brown earth through dry grass, measured in photographs from the boulevard
+  STEPPE = { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: OWN_EARTH, covered: true }, // brown earth through dry grass, measured in photographs from the boulevard
   SLOPE = 2, // which of the map's greens is no lawn but the dry hills to the south-east, set with pines
   KERBSTONE = { width: KERB_WIDTH, surface: 'granite', colour: 0xae9d89, wear: 0.5, seed: KERB_STONES },
   LAWN = { surface: 'grass', colour: 0x586046, wear: 0.45, seed: GRASS_LITTER.leaves },

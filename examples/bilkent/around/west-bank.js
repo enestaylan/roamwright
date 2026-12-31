@@ -9,17 +9,18 @@ import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 // What feet, rain and sun leave of the ground here: straw, grit, broken stone.
 const TONES = { grass: 0x6e6b49, straw: 0x897a62, earth: 0x8c7c62, stones: 0x877c69 },
   // Dry tufts stand on both sides of where the earth breaks through, so that no line shows.
-  RIM = [1, -1].map(side => ({
-    kinds: ['dryGrass', 'dryGrass', 'thistle', 'dryGrass', 'yarrow'],
-    every: 0.62,
-    side,
-    back: -0.5,
-    deep: 1.7,
-    loose: 0.7,
-    chance: 0.6,
-    needs: 0.3,
-    size: [0.4, 1],
-  })),
+  RIM = [
+    {
+      kinds: ['dryGrass', 'dryGrass', 'thistle', 'dryGrass', 'yarrow'],
+      every: 0.62,
+      back: -0.5,
+      deep: 1.7,
+      loose: 0.7,
+      chance: 0.6,
+      needs: 0.3,
+      size: [0.4, 1],
+    },
+  ],
   // The dark shoulder under the ridge, and the pale fan of fine earth between the lamps and the young wood (around/96).
   SHOULDER = bareLot({
     outline: read('203.5,-148 208,-146.5 212.5,-140.5 214.5,-134 209,-127.5 201,-128 195.5,-134 194,-143 198,-148.5'),
