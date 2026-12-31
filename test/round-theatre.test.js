@@ -257,3 +257,27 @@ test('the lamps of a rig hang in pairs under its girders and look where they are
     assert.ok(Math.hypot(...from.map((value, axis) => value + way[axis] * far - [0, 1, 0][axis])) < 1e-6);
   }
 });
+
+test("the gallery's last wall is of its own stone behind, and what looks out from under a roof keeps its sky", () => {
+  const theatre = roundTheatre({ radius: 10, past: 2, banks: BANKS, stairs: [0], rails: null, gallery: { outside: 0x808080 } }),
+    faces = new CityFaces(),
+    rim = 10 + 9 * 0.9 + 2 + 4, // the round, its rows, the walk, the gallery
+    isOut = ([x, , z], [nx, , nz]) => Math.hypot(x, z) > rim - 0.1 && x * nx + z * nz > 0.7 * Math.hypot(x, z);
+  roofed(faces, 0.4, () => theatre.build(faces), isOut);
+  const grey = 55, // the byte of that grey, linear
+    three = (list, i, each, one = 1) => [0, 1, 2].map(k => list[i * each + k] / one);
+  let [behind, dim] = [0, 0];
+  for (let i = 0; i < faces.faces * 4; i += 4) {
+    const corners = [i, i + 1, i + 2, i + 3],
+      out = corners.filter(k => isOut(three(faces.position, k, 3), three(faces.normal, k, 4, 127)));
+    for (const k of corners) if (!out.includes(k)) dim = Math.max(dim, faces.kind[k * 4 + 3]);
+    if (out.length < 4) continue;
+    behind++;
+    for (const k of corners) {
+      assert.equal(faces.kind[k * 4 + 3], 255);
+      assert.deepEqual(three(faces.paint, k, 4), [grey, grey, grey]);
+    }
+  }
+  assert.ok(behind > 30);
+  assert.ok(dim <= 103, 'and all else stands under it');
+});

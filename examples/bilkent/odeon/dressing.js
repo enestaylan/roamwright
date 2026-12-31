@@ -29,7 +29,7 @@ const NOTES = 0.62; // metres before a chair that its stand is
 
 const RED = 0xc8102e,
   WHITE = 0xf4f2ee,
-  BANNER = { wide: 4.3, high: 5.1, foot: 8.62, off: 0.52 }, // from the edge of the wall down over its square openings; `off` that wall's middle, clear of its cap
+  BANNER = { wide: 5, high: 6.6, foot: 7.12, off: 0.52 }, // from the edge of the wall down over its square openings; `off` that wall's middle, clear of its cap
   SEAL = { upper: 0xb5202e, lower: 0x20408c, seal: WHITE, slant: 0.24, word: 'BİLKENT', size: 0.56 };
 
 // The banner of the university by the stage and that of the country beyond, on the northern wall (the southern is bare in the pictures), their lower ends a little out from the wall.

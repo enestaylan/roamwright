@@ -15,6 +15,9 @@ import { buildWings } from './wings.js';
 
 const ROOFED = 0.42; // the share of the sky that is left under the stretched skin
 
+// Whether a corner is of the rows' last wall and looks away from them, to the wood
+const isBehind = ([x, , z], [nx, , nz]) => Math.hypot(x, z) > 45 && x * nx + z * nz > 0.7 * Math.hypot(x, z);
+
 /**
  * All of it that is stone, steel and wood.
  *
@@ -23,13 +26,14 @@ const ROOFED = 0.42; // the share of the sky that is left under the stretched sk
  */
 export function odeonBody() {
   const mason = createMason(),
-    theatre = rows();
-  roofed(mason.faces, ROOFED, () => {
-    theatre.build(mason.faces);
-    buildStage(mason);
-    buildBooths(mason, theatre);
-    dressStage(mason);
-  });
+    theatre = rows(),
+    under = () => {
+      theatre.build(mason.faces);
+      buildStage(mason);
+      buildBooths(mason, theatre);
+      dressStage(mason);
+    };
+  roofed(mason.faces, ROOFED, under, isBehind);
   mason.solids.push(...theatre.solids);
   buildTowers(mason);
   buildFoyer(mason);

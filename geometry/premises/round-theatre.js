@@ -41,7 +41,7 @@ export const ROUND_THEATRE = Object.freeze({
   stone: Object.freeze({ surface: 'stone', colour: 0xcfc4ae, wear: 0.5 }),
   /** Handrails beside the first rows over a walk: how many rows, and what they are of. `null` for none. */
   rails: Object.freeze({ rows: 6, high: 0.92, surface: 'steel', colour: 0x8f9294 }),
-  /** Round the top: `deep` and `high` inside, a pair of columns, or of square piers, every `every` metres, the roof `thick`; its rear wall stands to `sill` and comes down from the roof by `lintel`, of the colour `inside`. `null` for none. */
+  /** Round the top: `deep` and `high` inside, a pair of columns, or of square piers, every `every` metres, the roof `thick`; its rear wall stands to `sill` and comes down from the roof by `lintel`, of the colour `inside`; `outside`, the colour of that wall's stone as one sees it from behind the theatre, the rows' own unless told. `null` for none. */
   gallery: null,
   /** Metres from the middle of one seat to the next. */
   seat: 0.54,
@@ -63,6 +63,7 @@ const GALLERY = Object.freeze({
   foot: 2,
   colour: 0xb9a98c,
   inside: 0xb9a98c,
+  outside: null,
 });
 
 const PIECE = 0.042, // radians of a ring to one face near the middle; a hand's breadth off the true round at the top
@@ -363,6 +364,7 @@ export function roundTheatre(options = {}) {
     }
     if (rails) buildRails(faces);
     if (gallery) {
+      const first = faces.faces;
       stuff(0.98);
       const floor = section([[radius + UNDER, lastRow, ...IN], [radius + UNDER, floorY - EDGE, ...IN], [radius + UNDER + EDGE, floorY, ...UP], [outer, floorY, ...UP]]); // prettier-ignore
       for (const part of stretches(-1, false)) strip(floor, part, 0);
@@ -379,8 +381,25 @@ export function roundTheatre(options = {}) {
         ]);
       }
       faces.place(wallFrame([0, 0], [1, 0], 0).frame);
+      if (gallery.outside !== null) faceOut(faces, first, SURFACE[surface]);
     }
   }
+  // what of the gallery looks away from the round is of the stone of the houses beside it
+  function faceOut({ position, normal, paint, kind, faces }, first, surface) {
+    const colour = C(gallery.outside).map(value => Math.round(value * 255));
+    for (let face = first * 4; face < faces * 4; face += 4) {
+      const corners = [0, 1, 2, 3].map(k => face + k);
+      if (!corners.every(i => looksOut(position[i * 3], position[i * 3 + 2], normal[i * 4], normal[i * 4 + 2]))) continue;
+      for (const i of corners) {
+        paint.set(colour, i * 4);
+        kind[i * 4] = surface;
+      }
+    }
+  }
+  const looksOut = (x, z, nx, nz) => {
+    const far = Math.hypot(x, z);
+    return far > outer - EDGE * 2 && (x * nx + z * nz) / far > 127 * 0.7;
+  };
   // the sides of a ring's block that go on in the next one: those that run along a radius, but at the ring's own ends
   function cutsOf(points, [isFirst, isLast]) {
     const cuts = new Set();

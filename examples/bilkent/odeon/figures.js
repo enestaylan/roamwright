@@ -37,7 +37,7 @@ export const HOUSE = Object.freeze({
   stage: { radius: 11, apron: -8.6, plane: 4.5 }, // the apron before that x is of wood
   recess: { back: 12, wide: 5.9, narrow: 5, high: 7.1 },
   tower: { x0: 4.5, x1: 21.2, z0: 4.9, z1: 14.5, top: 13.6, beside: 6.7, aside: 12.6 }, // by the stage it stands farther from the axis, and ends nearer to it
-  side: { x: 3.75, z0: 16.3, z1: 26.6, top: 6.2 }, // the wall beside the rows, as high as they are where it ends
+  side: { x: 3.75, z0: 16.3, z1: 23.9, top: 4.9 }, // the wall beside the rows, up to their cross aisle
   screen: { x: 9, z0: 14.5, z1: 44, top: 13.6 }, // and the one behind it, which looks to the wood
   // beside the tower, to `bay`, it stands open down to the forecourt; from there on it is a deck
   // and past `open` a deck on columns
@@ -93,6 +93,7 @@ export const THEATRE = Object.freeze({
     colour: 0xc6c0b4,
     lintel: 0.85,
     inside: 0xa98f6a,
+    outside: STONE.colour,
   },
   open: [
     ...[-1, 1].flatMap(side => [

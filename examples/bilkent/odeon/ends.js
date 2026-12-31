@@ -2,6 +2,7 @@
  * The two ends of the front: the deck's last bays, open on fluted columns, the narrow stair up behind the rows, and the planted banks held by walls beside it.
  * @module
  */
+import { roofed } from 'roamwright/geometry/builder/roofed-faces.js';
 import { SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
 import { layTube } from 'roamwright/geometry/builder/city-tube.js';
@@ -30,15 +31,15 @@ export function buildEnds(mason) {
     buildBank(mason, mirror);
   }
   // to the doors of the singles they go up, to those of the pairs past the end
-  layPlate(mason.faces, wallFrame([BANKS.x1, BANKS.z1], [BANKS.x1, BANKS.step], 0).frame, [BANKS.z1 - BANKS.step - 1.3, LEVELS.plaza + 1.75, 0], ['B KAPILARI', 'ÇİFTLER'], { wide: 1.3, high: 0.8, arrow: true }); // prettier-ignore
+  layPlate(mason.faces, wallFrame([BANKS.x1, BANKS.z1], [BANKS.x1, BANKS.step], 0).frame, [BANKS.z1 - BANKS.step - 2.6, LEVELS.plaza + 1.75, 0], ['B KAPILARI', 'ÇİFTLER'], { wide: 1.3, high: 0.8, arrow: true }); // prettier-ignore
 }
 
 // Under the deck's end one walks in between columns; the wall over them leans in as it rises.
-function buildUndercroft({ box, column }, mirror) {
+function buildUndercroft({ box, column, faces }, mirror) {
   const { loggia, screen } = HOUSE,
     { x0, x1, open, z1 } = loggia,
     slab = [LEVELS.loggia - 0.85, LEVELS.loggia];
-  box(x0, x1, open * mirror, z1 * mirror, ...slab, WORN);
+  roofed(faces, 0.45, () => box(x0, x1, open * mirror, z1 * mirror, ...slab, WORN));
   box(x0, x1 + 1.7, z1 * mirror, NEAR * mirror, ...slab, { worn: 0 });
   box(screen.x - 0.3, x0, screen.z1 * mirror, NEAR * mirror, BASE, screen.top);
   for (const x of [10.6, 13.5, 16.4]) column(x, 43.95 * mirror, 0.48, [LEVELS.plaza, slab[0]]);

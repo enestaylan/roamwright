@@ -4,6 +4,7 @@
  */
 import { OPEN_SKY, ROOM, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
+import { roofed } from 'roamwright/geometry/builder/roofed-faces.js';
 import { cofferedCeiling } from 'roamwright/geometry/premises/coffered-ceiling.js';
 import { addPane } from 'roamwright/geometry/towns/city-window.js';
 import { layPrint } from 'roamwright/geometry/towns/printed-face.js';
@@ -17,13 +18,14 @@ const SIDES = [1, -1],
   RIM = 41.8, // how far out the wall beside the rows climbs with them
   HAND = 0.86, // metres of a rail over the edges of its steps
   OFF = 0.075, // and from the wall that bears it
+  UNDER = 0.45, // the share of the sky that the loggia's roof leaves to its floors
   PALE = { surface: 'render', colour: 0xcac8c4, wear: 0.35 },
   { steps: STEPS, tread: TREAD, top: TOP } = HOUSE.stair;
 
 // The openings of the lattice, `[z, to z]`: five over the wall beside the rows, three past the bay that is open to the full height, and one small window at the end.
-const row = (from, count) => Array.from({ length: count }, (_, i) => [from + 2.2 * i, from + 2.2 * i + 1.5]),
-  LATTICE = [...row(15.4, 5), ...row(31.8, 3)],
-  ROWS_UP = [[6.9, 8.3], [8.8, 10.2]], // prettier-ignore
+const row = (from, count) => Array.from({ length: count }, (_, i) => [from + 2.4 * i, from + 2.4 * i + 1.6]),
+  LATTICE = [...row(15.1, 5), ...row(31.8, 3)],
+  ROWS_UP = [[5.5, 7], [7.9, 9.4]], // prettier-ignore
   /** The bay open to its full height, a pier in its middle. */
   BAY = [[27.1, 28.7], [29.3, 30.9]], // prettier-ignore
   BESIDE_STAGE = [14.65, 16.25];
@@ -45,31 +47,43 @@ export function buildWings(mason) {
   mason.faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
 }
 
-// Beside the rows, as high as they are where it ends; three, two and one opening as they rise before it, and the rooms lined with wood behind those.
+// Beside the rows, up to the cross aisle, where it ends; three, two and one opening as they rise before it, and the rooms lined with wood behind those.
 function buildSideWall({ box, wall, block }, mirror) {
   const { side, screen } = HOUSE,
-    square = (u, v) => ({ u0: u, u1: u + 1.6, v0: v, v1: v + 1.3 });
+    square = (u, v) => ({ u0: u, u1: u + 1.6, v0: v, v1: v + 1.15 });
   wall({
     ...{ from: [side.x, side.z0 * mirror], to: [side.x, side.z1 * mirror], up: [BASE, side.top], thick: 0.5, floor: 0 },
-    holes: [square(1.2, 4.2), square(3.6, 4.2), square(6, 4.2), square(1.2, 2.5), square(3.6, 2.5), square(1.2, 0.8)],
+    holes: [
+      [0.7, 3.4],
+      [2.8, 3.4],
+      [4.9, 3.4],
+      [0.7, 2],
+      [2.8, 2],
+      [0.7, 0.6],
+    ].map(([u, v]) => square(u, v)),
   });
   box(side.x + 0.25, screen.x - 0.3, side.z0 * mirror, (side.z0 + 0.5) * mirror, BASE, side.top); // towards the way in beside the stage
   const [within, beyond] = [side.z0 + 0.5, side.z1 - 0.5].map(z => z * mirror); // between its two end walls
-  box(side.x + 0.25, screen.x - 0.3, within, beyond, 0.3, 0.6, { stuff: TRODDEN.deck });
-  box(side.x + 1.6, side.x + 1.7, within, beyond, 0.6, side.top, { stuff: { surface: 'wood', colour: 0x9a7650, wear: 0.35, seed: 19 }, worn: 0 }); // prettier-ignore
+  box(side.x + 0.25, screen.x - 0.3, within, beyond, 0.3, 0.55, { stuff: TRODDEN.deck });
+  box(side.x + 1.6, side.x + 1.7, within, beyond, 0.55, side.top, { stuff: { surface: 'wood', colour: 0x9a7650, wear: 0.35, seed: 19 }, worn: 0 }); // prettier-ignore
   box(side.x - 0.4, screen.x - 0.3, side.z0 * mirror, side.z1 * mirror, side.top, side.top + 0.3);
   box(side.x + 0.25, screen.x - 0.3, (side.z1 - 0.5) * mirror, side.z1 * mirror, BASE, side.top);
-  // on towards the rim it climbs with the rows
+  // on beside the cross aisle, and from its far side it climbs with the rows to the rim
   const from = side.z1 - 0.6,
-    [low, high] = [from, RIM].map(z => bankAt(Math.hypot(side.x, z)) + 0.62);
-  block(rect(side.x - 0.25, from * mirror, side.x + 0.3, RIM * mirror), [BASE, (x, z) => low + ((high - low) * (Math.abs(z) - from)) / (RIM - from)]); // prettier-ignore
+    climbs = 25.2,
+    [low, high] = [climbs, RIM].map(z => bankAt(Math.hypot(side.x, z)) + 0.62);
+  box(side.x - 0.25, side.x + 0.3, from * mirror, climbs * mirror, BASE, low);
+  block(rect(side.x - 0.25, climbs * mirror, side.x + 0.3, RIM * mirror), [
+    BASE,
+    (x, z) => low + ((high - low) * (Math.abs(z) - climbs)) / (RIM - climbs),
+  ]);
 }
 
 // The lattice: a wall with two rows of openings, the way in beside the stage, and the bay with its gates.
 function buildScreen({ box, wall, faces, solids }, mirror) {
   const { screen } = HOUSE,
     hole = ([z0, z1], [v0, v1]) => ({ u0: z0 - screen.z0, u1: z1 - screen.z0, v0, v1 }),
-    top = ROWS_UP[1][1];
+    top = HOUSE.loggia.low - 0.45;
   wall({
     ...{
       from: [screen.x, screen.z0 * mirror],
@@ -133,7 +147,9 @@ function buildLoggia(mason, mirror) {
     { side, screen, loggia, tower } = HOUSE,
     [near, far] = [tower.z1, loggia.z1],
     east = (from, to, x) => wallFrame([x, Math.max(from * mirror, to * mirror)], [x, Math.min(from * mirror, to * mirror)], 0); // looks to the forecourt
-  box(loggia.x0, loggia.x1, loggia.bay * mirror, loggia.open * mirror, BASE, LEVELS.loggia, { stuff: TRODDEN.deck });
+  roofed(faces, UNDER, () =>
+    box(loggia.x0, loggia.x1, loggia.bay * mirror, loggia.open * mirror, BASE, LEVELS.loggia, { stuff: TRODDEN.deck }),
+  );
   box(side.x + 0.3, screen.x - 0.3, side.z1 * mirror, (far + 0.75) * mirror, BASE, LEVELS.loggia, { stuff: TRODDEN.deck }); // the gap behind the rows
   for (const z of [18.6, 24.1, 29.8, 35.4]) column(16.35, z * mirror, 0.56, [z < loggia.bay ? LOW : LEVELS.loggia, loggia.low]);
   // a gangway along the wall behind, on piers, with a closed parapet and shells of light on it
@@ -191,7 +207,7 @@ function batter({ faces, use, solids }, { x0, x1, z0, z1, y0, y1, lean, mirror }
 }
 
 // The open bay beside a tower: its low floor, the bridge along its back to the gate, and the stair up to the deck.
-function buildBay({ box, block, rail }, mirror) {
+function buildBay({ box, block, rail, faces }, mirror) {
   const { loggia, tower } = HOUSE,
     near = tower.z1,
     { bay } = loggia,
@@ -202,7 +218,7 @@ function buildBay({ box, block, rail }, mirror) {
     tread = (foot - bridge) / count,
     rise = (LEVELS.loggia - LOW) / count,
     width = 1.7;
-  box(loggia.x0 - 0.3, loggia.x1, near * mirror, bay * mirror, BASE, LOW, worn);
+  roofed(faces, UNDER, () => box(loggia.x0 - 0.3, loggia.x1, near * mirror, bay * mirror, BASE, LOW, worn));
   for (const i of [1, 2]) box(loggia.x1, loggia.x1 + 0.4 * i, near * mirror, bay * mirror, LEVELS.plaza - 0.4, LOW - 0.15 * i, { worn: 0.02, stuff: TRODDEN.steps }); // prettier-ignore
   box(loggia.x0 - 0.3, bridge, near * mirror, bay * mirror, LEVELS.loggia - 0.55, LEVELS.loggia, worn);
   box(bridge - 0.3, bridge, near * mirror, (bay - width) * mirror, LEVELS.loggia, LEVELS.loggia + 1.05);
@@ -226,6 +242,8 @@ function buildStair(mason, mirror) {
     steps = { worn: 0.02, stuff: TRODDEN.steps };
   // the landing, whose floor goes on from the loggia's
   box(loggia.x1, TOP.x, inner * mirror, TOP.z * mirror, BASE, LEVELS.loggia, { worn: 0 });
+  // a low wall parts it from the deck but for a way at its inner end
+  box(loggia.x1 + 0.02, loggia.x1 + 0.4, (inner + 1.9) * mirror, loggia.z1 * mirror, LEVELS.loggia, LEVELS.loggia + 1);
   // toward the towers it lies on piers, dark under it
   box(loggia.x1, TOP.x, 30.5 * mirror, inner * mirror, LEVELS.loggia - 0.85, LEVELS.loggia, { worn: 0 });
   for (const z of [30.55, 34.1, inner - 0.8]) box(TOP.x - 1.1, TOP.x - 0.3, z * mirror, (z + 0.8) * mirror, LEVELS.plaza - 0.4, LEVELS.loggia - 0.85); // prettier-ignore
