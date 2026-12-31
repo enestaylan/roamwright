@@ -9,21 +9,22 @@ import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 /** Where that origin lies in the campus: `y` over the main square. */
 export const AT = Object.freeze({ x: 265.5, y: -56, z: -712.6 });
 
-/** The travertine that nearly all of it is of: a stuff as the faces take it, its colour sRGB. Read beside the slabs of the south yard in one picture: a little warmer than they are, not sand. */
-export const STONE = Object.freeze({ surface: 'travertine', colour: 0xd4d0c6, wear: 0.3 });
+/** The travertine that nearly all of it is of: a stuff as the faces take it, its colour sRGB. Read off its walls in shade and in sun: all but grey, not sand, for daylight warms it by itself. */
+export const STONE = Object.freeze({ surface: 'travertine', colour: 0xcdcdcf, wear: 0.3 });
 
 /** What of it is trodden more, or bleached: its floors, the steps out of doors, the round before the stage, the rows. */
 export const TRODDEN = Object.freeze({
   deck: Object.freeze({ ...STONE, wear: 0.5 }),
-  steps: Object.freeze({ ...STONE, colour: 0xc4c1b9, wear: 0.55 }),
-  round: Object.freeze({ ...STONE, colour: 0xb2ada2, wear: 0.7 }),
+  steps: Object.freeze({ ...STONE, colour: 0xbdbbb8, wear: 0.55 }),
+  round: Object.freeze({ ...STONE, colour: 0xb9ae9b, wear: 0.7 }), // (the round and its rows were matched under the cloth, whose light is another)
+  booth: Object.freeze({ ...STONE, colour: 0xcbbfa9, wear: 0.4 }),
 });
 
 /** Smooth white plaster on what one sees from below: the porches, the drum, the ceiling of the loggias. */
-export const PLASTER = Object.freeze({ surface: 'render', colour: 0xe9e8e2, wear: 0.12, seed: 8 });
+export const PLASTER = Object.freeze({ surface: 'render', colour: 0xe8eaee, wear: 0.12, seed: 8 });
 
 /** Its metal, sRGB: the arch and its ribs, the drum over the door, the bars of the glass, the hand rails, the gates of slats. */
-export const METAL = Object.freeze({ steel: 0xb9c0c4, drum: 0xbcc6d0, bars: 0xe2e4e2, rails: 0xa9adaf, gates: 0x78828d });
+export const METAL = Object.freeze({ steel: 0xb9c0c4, drum: 0xbfcbd8, bars: 0xe2e4e2, rails: 0xa9adaf, gates: 0x78828d });
 
 /** The same white enamel on the perforated sheet and its rolled tubes. The open sides admit cool daylight under the cloth. */
 export const CHAIR = Object.freeze({ wide: 0.55, colour: 0xded9d0, sky: [0.64, 0.555, 0.48] });
@@ -79,7 +80,7 @@ export const THEATRE = Object.freeze({
   ],
   stairs: STAIRS,
   stairWide: 1.3,
-  stone: { ...STONE, colour: 0xc8c3b8, wear: 0.6 },
+  stone: { ...STONE, colour: 0xcdc1ab, wear: 0.6 },
   rails: { rows: 7, high: 0.9, surface: 'paint', colour: 0xb4b7b6 },
   gallery: {
     deep: 4.2,

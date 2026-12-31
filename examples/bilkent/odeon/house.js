@@ -7,7 +7,7 @@ import { layTube } from 'roamwright/geometry/builder/city-tube.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
 import { addPane } from 'roamwright/geometry/towns/city-window.js';
 import { acousticCanopy } from 'roamwright/geometry/towns/acoustic-canopy.js';
-import { BOOTH, FOYER, HOUSE, METAL, PLASTER, STONE, STAGE_STEPS, SUNK, THEATRE, TRODDEN, LEVELS } from './figures.js';
+import { BOOTH, FOYER, HOUSE, METAL, STONE, STAGE_STEPS, SUNK, THEATRE, TRODDEN, LEVELS } from './figures.js';
 import { rect, turned } from './mason.js';
 import { buildFlank } from './wings.js';
 
@@ -15,8 +15,8 @@ const SIDES = [1, -1],
   BLOND = { surface: 'wood', colour: 0xe4cba2, wear: 0.25, seed: 14 },
   RED_WOOD = { surface: 'wood', colour: 0xa06f4d, wear: 0.4, seed: 22 },
   LINING = { surface: 'panel', colour: 0xcdb084, wear: 0.1, seed: 31 },
-  PALE = { surface: 'render', colour: 0xcdc8bb, wear: 0.35 },
-  SHEET = { surface: 'cladding', colour: METAL.drum, wear: 0.25, seed: 90 }, // smooth sheets, silver-blue under the sky
+  PALE = { surface: 'render', colour: 0xcac8c4, wear: 0.35 },
+  SHEET = { surface: 'paint', colour: METAL.drum, wear: 0.2 }, // smooth sheets, silver-blue under the sky
   DARK = { surface: 'metal', colour: 0x24272a, wear: 0.4 },
   WHITE = { surface: 'paint', colour: METAL.bars, wear: 0.25 },
   VARNISHED = { surface: 'veneer', colour: 0xe8bb84, wear: 0.5, seed: 15 }, // the stage's floor, honey-coloured and trodden
@@ -76,7 +76,7 @@ export function buildStage(mason) {
   // the round of stone, laid with boards since the pictures of 2014, and before it the apron of wood
   const side = arc(radius, fore, end, 22),
     round = [...side, ...side.map(([x, z]) => [x, -z]).reverse()];
-  block(round, [-0.3, LEVELS.stage - DECKING], { about: middle, stuff: { surface: 'render', colour: PLASTER.colour, wear: 0.2 } });
+  block(round, [-0.3, LEVELS.stage - DECKING], { about: middle, stuff: { surface: 'render', colour: 0xcfc6b5, wear: 0.2 } });
   block(round, [LEVELS.stage - DECKING, LEVELS.stage], { stuff: VARNISHED, worn: 0.004 });
   block(arc(radius + 0.02, -fore, fore, 26), [-0.3, LEVELS.stage], { about: middle, stuff: VARNISHED, worn: 0.004 });
   // its front of upright boards, with a dark foot
@@ -178,7 +178,7 @@ export function buildTowers(mason) {
         LEVELS.plaza + 0.15 * (i + 1),
         { worn: 0.02 },
       ); // its foot in three steps
-    box(14.6, 21.7, z0 * mirror, 6.9 * mirror, LEVELS.plaza + 0.45, LEVELS.foyer);
+    box(14.6, 17.5, z0 * mirror, 6.9 * mirror, LEVELS.plaza + 0.45, LEVELS.foyer);
     buildSunkSteps(mason, mirror);
     // in the wall by the stage, beside its column, a door for who plays
     box(x0 - 0.02, x0 + 0.04, 7.2 * mirror, 8.3 * mirror, LEVELS.stage, LEVELS.stage + 2.2, { stuff: { surface: 'wood', colour: 0x6b5239, wear: 0.4 }, worn: 0 }); // prettier-ignore
@@ -234,7 +234,7 @@ export function buildFoyer(mason) {
     // three, a landing, and seven more
     const radius = 11.6 - i * 0.38 - (i > 2 ? 1.1 : 0),
       isTop = i === steps - 1,
-      turn = isTop ? Math.PI / 2 - Math.asin(half / radius) : 0.35, // the topmost ends at the towers' plinths, which are as high
+      turn = isTop ? Math.PI / 2 - Math.asin(half / radius) : 0.35, // the topmost ends at the landings before the towers, which are as high; the others go on round these
       outline = arc(radius, Math.PI / 2 + turn, (Math.PI * 3) / 2 - turn, 30).map(([px, pz]) => [x - 0.6 + px, pz]);
     // and is the landing before the doors, whole back to the glass
     if (isTop) outline.push([x + 0.005, -half], [x + 0.005, half]);
@@ -271,7 +271,7 @@ export function buildFoyer(mason) {
   box(round, x + 0.35, -half, half, top, top + 1.9, { stuff: SHEET });
   mason.use({ ...SHEET, colour: 0x98a3af });
   faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
-  for (let i = 2; i < 40; i += 3) {
+  for (let i = 2; i < 40; i += 2) {
     const [px, pz] = drum[i],
       [ox, oz] = [px - round, pz].map(value => value / 4.1);
     if (ox > 0.05) faces.bar([px + ox * 0.005, top + 0.03, pz + oz * 0.005], [px + ox * 0.005, top + 2.67, pz + oz * 0.005], 0.018);
@@ -302,13 +302,13 @@ export function buildBooths(mason, { rows, top }) {
     // a floor that goes on into the bank to a dark door, between two cheeks of pale stone
     block(wedge(a, b, from.inner, to.outer), [from.under - 1, from.under + 0.02], { stuff: TRODDEN.deck });
     for (const [p, q] of [[a - 0.013, a + 0.0006], [b - 0.0006, b + 0.013]]) // prettier-ignore
-      block(wedge(p, q, from.inner - 0.1, to.outer), [from.under - 0.5, (px, pz) => slope(Math.hypot(px, pz))], { stuff: STONE }); // prettier-ignore
+      block(wedge(p, q, from.inner - 0.1, to.outer), [from.under - 0.5, (px, pz) => slope(Math.hypot(px, pz))], { stuff: { ...STONE, colour: 0xe0d6c2 } }); // prettier-ignore
     block(wedge(a, b, to.outer - 0.35, to.outer + 0.1), [from.under, to.y + 0.75]);
     block(wedge(a + 0.012, b - 0.012, to.outer - 0.38, to.outer - 0.34), [from.under + 0.02, from.under + 2.15], { stuff: DARK, worn: 0 });
   }
 }
 
-const SHELL = TRODDEN.steps;
+const SHELL = TRODDEN.booth;
 // The booth of the sound: a low house with a row of panes to the stage, its roof a soft shell, between two cheeks that bend in to the walk behind it.
 function buildSoundBooth({ block, faces, panes, use }, rows) {
   const [first, last] = BOOTH.map(k => rows[k]),

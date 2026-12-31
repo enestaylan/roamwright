@@ -81,6 +81,10 @@ test('a thick wall lets one through its doors and not through its windows', () =
   assert.ok(areUpright(solids));
   assert.equal(field.push(3, 0.1, 0, 0.3, hit), false);
   assert.equal(field.push(6.5, 0.1, 0, 0.3, hit), true);
+  // one that is told so lets who flies through its windows too, and is as whole beside and over them
+  const open = createPrismField(thickWall(new CityFaces(), { from: [0, 0], to: [10, 0], up: [0, 5], thick: 0.6, through: 1, holes }));
+  assert.ok(open.distance(6.5, 2.25, 0) > 0.4);
+  for (const [x, y] of [[6.5, 0.7], [6.5, 4], [5, 2.25], [3, 4]]) assert.ok(open.distance(x, y, 0) <= 0, `${x}, ${y}`); // prettier-ignore
 });
 
 test('a canopy hangs its lamps under its boards, and leans as far as told', () => {

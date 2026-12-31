@@ -17,7 +17,7 @@ const SIDES = [1, -1],
   RIM = 41.8, // how far out the wall beside the rows climbs with them
   HAND = 0.86, // metres of a rail over the edges of its steps
   OFF = 0.075, // and from the wall that bears it
-  PALE = { surface: 'render', colour: 0xcdc8bb, wear: 0.35 },
+  PALE = { surface: 'render', colour: 0xcac8c4, wear: 0.35 },
   { steps: STEPS, tread: TREAD, top: TOP } = HOUSE.stair;
 
 // The openings of the lattice, `[z, to z]`: five over the wall beside the rows, three past the bay that is open to the full height, and one small window at the end.
@@ -147,7 +147,7 @@ function buildLoggia(mason, mirror) {
     faces.use(SURFACE.lamp, C(0xe9dfcc), 0.35, 4);
     faces.turned([shells.length * share, 3.5, 0], [[0.03, 0], [0.15, 0.03], [0.23, 0.09], [0.26, 0.17], [0.24, 0.175], [0.02, 0.13]], { sides: 20, arc: [-0.25, 0.25] }); // prettier-ignore
   }
-  if (mirror > 0) {
+  if (mirror < 0) {
     // the box that cools the room behind the wall
     const v = LEVELS.loggia + 0.5;
     faces.place(east(start, end, screen.x + 0.3).frame, OPEN_SKY);
@@ -197,8 +197,9 @@ function buildBay({ box, block, rail }, mirror) {
     { bay } = loggia,
     worn = { stuff: TRODDEN.deck },
     bridge = loggia.x0 + 2.3,
-    count = 21,
-    tread = (loggia.x1 - bridge) / count,
+    count = 20,
+    foot = loggia.x1 - 0.4, // a tread within the floor's edge, or its first step and the floor's would be one
+    tread = (foot - bridge) / count,
     rise = (LEVELS.loggia - LOW) / count,
     width = 1.7;
   box(loggia.x0 - 0.3, loggia.x1, near * mirror, bay * mirror, BASE, LOW, worn);
@@ -206,13 +207,13 @@ function buildBay({ box, block, rail }, mirror) {
   box(loggia.x0 - 0.3, bridge, near * mirror, bay * mirror, LEVELS.loggia - 0.55, LEVELS.loggia, worn);
   box(bridge - 0.3, bridge, near * mirror, (bay - width) * mirror, LEVELS.loggia, LEVELS.loggia + 1.05);
   for (let i = 0; i < count; i++)
-    box(loggia.x1 - (i + 1) * tread, loggia.x1 - i * tread, (bay - width) * mirror, bay * mirror, LOW, LOW + (i + 1) * rise, { worn: 0.02, stuff: TRODDEN.steps }); // prettier-ignore
+    box(foot - (i + 1) * tread, foot - i * tread, (bay - width) * mirror, bay * mirror, LOW, LOW + (i + 1) * rise, { worn: 0.02, stuff: TRODDEN.steps }); // prettier-ignore
   // its cheek climbs with it, and the deck's edge has a parapet over it
-  const cheek = rect(bridge, (bay - width - 0.3) * mirror, loggia.x1, (bay - width) * mirror);
-  block(cheek, [LOW, x => LOW + 1.1 + ((loggia.x1 - x) / tread) * rise]);
+  const cheek = rect(bridge, (bay - width - 0.3) * mirror, foot, (bay - width) * mirror);
+  block(cheek, [LOW, x => LOW + 1.1 + ((foot - x) / tread) * rise]);
   box(bridge + 0.9, loggia.x1, bay * mirror, (bay + 0.35) * mirror, LEVELS.loggia, LEVELS.loggia + 1);
   for (const [z, wall] of [[bay - width + OFF, -mirror], [bay - OFF, mirror]]) // prettier-ignore
-    rail({ line: [[loggia.x1, LOW + rise + HAND, z * mirror], [bridge + tread, LEVELS.loggia + HAND, z * mirror]], wall: [0, 0, wall], off: OFF }); // prettier-ignore
+    rail({ line: [[foot, LOW + rise + HAND, z * mirror], [bridge + tread, LEVELS.loggia + HAND, z * mirror]], wall: [0, 0, wall], off: OFF }); // prettier-ignore
 }
 
 // The stair at the end of the front: it falls to the east and to its end alike, folded round the corner, between two cheeks.
