@@ -34,7 +34,7 @@ import { createPrismField } from '../../motion/solids/prism-field.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { comersOf } from '../../motion/visitor/world-comers.js';
 import { isFitted } from '../../geometry/premises/room-fittings.js';
-import { drawAround, waitAround } from './drawn-around.js';
+import { AROUND_AWAITED, drawAround, waitAround } from './drawn-around.js';
 import { drawCell } from './drawn-cell.js';
 import { drawDoor } from './drawn-door.js';
 import { drawLift } from './drawn-lift.js';
@@ -42,8 +42,7 @@ import { isInReach } from '../../math/numbers/kept-in-reach.js';
 
 const NONE = new Set(),
   THERE = Object.freeze({ value: 1 }),
-  ON_FLOOR = 0.5, // metres above their feet by which one tells what floor somebody is on
-  AWAITED = 45; // metres to the things round a house for which one waits who is set down there
+  ON_FLOOR = 0.5; // metres above their feet by which one tells what floor somebody is on
 
 /** How far off things are done, metres. */
 export const WALK_IN = Object.freeze({
@@ -127,11 +126,10 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     place?.drop(); // (the keeper has one of its own for it)
     return {
       ...ball,
-      ...{ reach: () => far.around, awaited: AWAITED, stays: true, make: beside.make },
-      stand(made, _isShown, own) {
+      ...{ reach: () => far.around, awaited: AROUND_AWAITED, stays: true, make: beside.make },
+      stand(made, _isShown, own, isAwaited) {
         if (made?.solids?.length) hold(prismsOf(made.solids), takeAway);
-        void beside.bring(made, own);
-        return { comes: true, show() {}, letGo() {} };
+        return { comes: true, ready: beside.bring(made, own, isAwaited), show() {}, letGo() {} };
       },
     };
   }
