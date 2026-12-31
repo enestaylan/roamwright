@@ -308,7 +308,7 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 ## Many houses that stay shut, built away from the page
 
-`closedSquares` of `geometry/premises/closed-squares.js`: [its smallest example](geometry-premises.md#many-houses-that-stay-shut-built-away-from-the-page).
+`closedSquares` of `geometry/premises/closed-squares.js`: [its smallest example](geometry-premises-a-f.md#many-houses-that-stay-shut-built-away-from-the-page).
 
 ## Named people, each with a home, who are at hand in every scene
 

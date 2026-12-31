@@ -250,6 +250,7 @@ export function createPlacePeople({
       way.x.length = way.y.length = way.z.length = way.at.length = 0;
       layer.put(way, figure.ax, figure.az);
       if (from) for (const point of [...from.by].reverse().slice(isDoor(from) ? 1 : 0)) layer.cross(way, ...aside(point, from, beside));
+      member.narrowTo = from?.told.narrow ? way.at.at(-1) : 0;
       for (const { link, from: begin, to } of legs) {
         const half = Math.max(0.15, net.links[link].width / 2 - 0.7),
           room = Math.min(manners.beside / half, 0.9),
@@ -257,6 +258,7 @@ export function createPlacePeople({
           own = clamp(lerp(-0.25, 0.9, party.own), party.size > 1 ? room - 1 : -1, party.size > 2 ? 1 - room : 1);
         layer.lay(way, net.links[link], begin, to, own + (beside / manners.beside) * room);
       }
+      const last = way.at.at(-1);
       yield;
       for (const point of place.by) layer.cross(way, ...aside(point, place, beside));
       if (place.by.length) yield;
@@ -265,19 +267,14 @@ export function createPlacePeople({
         const { x, z } = place.line[Math.min(place.waits.indexOf(member), place.line.length - 1)];
         layer.cross(way, x, z);
       }
+      member.narrowLast = place.told.narrow ? way.at.at(-1) - last : 0;
       layer.bend(way, clamp(party.own + (beside / manners.beside) * 0.3, 0, 1));
       member.gone = 0;
       member.short = isDoor(place) && place.told.yaw === undefined ? Math.min(party.own * SPREAD, way.at.at(-1) / 2) : 0;
-      figure.sheltered = !!figure.inRoom;
-      figure.role = member.habit;
-      figure.at = member.carries;
-      figure.doing = 1;
-      figure.bag = false;
-      figure.rite = '';
-      figure.talk = null;
-      figure.settled = 1;
-      figure.perch = figure.table = figure.footAhead = 0;
-      figure.tilt = null;
+      Object.assign(figure, {
+        ...{ sheltered: !!figure.inRoom, role: member.habit, at: member.carries, doing: 1, bag: false, rite: '', talk: null },
+        ...{ settled: 1, perch: 0, table: 0, footAhead: 0, tilt: null },
+      });
       yield;
     }
   }
@@ -384,6 +381,7 @@ export function createPlacePeople({
         return;
       }
       if (left < 2 && member.stands) figure.doing = Math.max(0, figure.doing - dt / manners.takesUp); // the hands are free as they sit down
+      member.isNarrow = member.gone < member.narrowTo || member.gone > whole - member.narrowLast;
       steps.go(member, figure, pace, dt);
       onSill(figure, party.fromDoor && member.gone < NEAR_DOOR ? party.leftBy : isDoor(party.goal) && left < NEAR_DOOR ? party.goal : null);
       figure.role = member.habit;

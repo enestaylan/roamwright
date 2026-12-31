@@ -133,7 +133,7 @@ export const administration = {
   serves: 'corridor',
   things: [
     { thing: 'rubberPlant', high: 2, places: [[-16.2, 21.4]] },
-    { thing: 'framedPicture', wide: 0.55, high: 0.7, y: 1.3, places: [[-17.6, 22.9, Math.PI]] },
+    { thing: 'framedPicture', wide: 0.55, high: 0.7, y: 1.3, places: [[-16.7, 22.9, Math.PI]] },
     { thing: 'framedPicture', wide: 0.8, high: 0.8, y: 1.25, places: [[-14.2, 22.9, Math.PI]] },
     { thing: 'doormat', wide: 1.2, deep: 0.7, cloth: 0x35322f, places: [[-16, 22.3]] },
   ],

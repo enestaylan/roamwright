@@ -8,7 +8,7 @@ import { corridorStops } from '../motion/towns/corridor-stops.js';
 import { createFootSteps } from '../motion/towns/foot-steps.js';
 import { createFootLayer } from '../motion/towns/foot-net.js';
 import { wayRound } from '../motion/towns/go-round.js';
-import { isOpenBetween } from '../motion/towns/open-between.js';
+import { isOpenBetween, walkedTo } from '../motion/towns/open-between.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 import { spaceStays } from '../motion/towns/standing-room.js';
@@ -131,6 +131,41 @@ test('a place to stop lies on this side of a net, and friends who are moved stay
     stays[0].spots.every(({ x }) => x < 2),
     JSON.stringify(stays[0].spots),
   );
+});
+
+test('friends on a way between two rails are led out past the end of them, but not farther than they may be moved', () => {
+  const rails = createPrismField([-1, 1].map(x => ({ points: [[x, -9], [x, 1.5], [x + 0.04, 1.5], [x + 0.04, -9]], y0: 0, y1: 1 }))), // prettier-ignore
+    isFree = (x, z) => rails.clear(x, z, 0, 0.12),
+    beside = { x: 2, z: 0 };
+  assert.ok(!isOpenBetween({ x: 0, z: 0 }, beside, isFree));
+  assert.ok(walkedTo({ x: 0, z: 0 }, 5, isFree)(beside) && !walkedTo({ x: 0, z: 0 }, 2.5, isFree)(beside));
+  const friends = { rest: 'talk', spots: [{ x: 0, z: 0, yaw: 0 }, { x: 0, z: 0.6, yaw: Math.PI }] }, // prettier-ignore
+    ways = [{ line: [[0, -9], [0, 9]] }], // prettier-ignore
+    spread = reach => spaceStays([{ ways, stays: [friends], heightAt: () => 0, isFree }], { reach })[0].stays[0].spots;
+  assert.ok(spread(5).every(({ x }) => Math.abs(x) > 0.85));
+  assert.deepEqual(spread(1), friends.spots, 'nowhere near enough: they stay');
+});
+
+test('where there is no room beside their way, along a row of seats, people keep to it whomever they meet', () => {
+  const most = narrow => {
+    const people = createPlacePeople({
+      ways: [{ line: [[0, -8], [0, 0], [-8, 0]], width: 1.2 }], // prettier-ignore
+      doors: [{ x: 0, z: -8, yaw: 0 }, { x: -8, z: 0, yaw: Math.PI / 2 }], // prettier-ignore
+      // seats along x, and one way to all of them
+      stays: [3, 4.5, 6, 7.5].map(x => ({ spots: [{ x, z: -0.35, yaw: 0, y: 0 }], by: [[0, 0], [x, 0]], rest: 'sit', minutes: [0.05, 0.1], narrow })), // prettier-ignore
+      ...{ heightAt: () => 0, count: 8, hour: 12, seed: 5 },
+    });
+    let off = 0;
+    for (let i = 0; i < 30 * 200; i++) {
+      people.update(1 / 30, 12);
+      for (const { ax, az, out, role, speed } of people.figures)
+        if (out === 1 && role === 'walk' && speed > 0.2 && ax > 1.5 && Math.min(...[3, 4.5, 6, 7.5].map(x => Math.abs(ax - x))) > 0.5)
+          off = Math.max(off, Math.abs(az));
+    }
+    return off;
+  };
+  const [wide, narrow] = [most(false), most(true)];
+  assert.ok(wide > 0.3 && narrow < 0.12, `${wide.toFixed(2)} m aside with room, ${narrow.toFixed(2)} without`);
 });
 
 test('in a hall parted by a net everybody finds somewhere to go, and nobody is ever on its other side', () => {

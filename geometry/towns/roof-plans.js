@@ -16,7 +16,7 @@
  * @module
  */
 import { createHash } from '../../math/numbers/random.js';
-import { SUN_ROOF } from './fabric-roofs.js';
+import { FABRIC_HALL, SUN_ROOF } from './fabric-roofs.js';
 import { buildFitting } from './street-fittings.js';
 
 function along([[ax, az], [bx, bz]]) {
@@ -118,21 +118,32 @@ export function carportBays({
   return bays;
 }
 
+// The lowest ground under a roof, looked for every two metres: on a slope its posts and walls reach down to it.
+function lowestUnder(at, [half, broad], heightAt, y) {
+  const [steps, rows] = [Math.ceil(half), Math.ceil(broad)];
+  let low = y;
+  for (let i = 0; i <= steps; i++)
+    for (let row = 0; row <= rows; row++)
+      low = Math.min(low, heightAt(...at(-half + (2 * half * i) / steps, -broad + (2 * broad * row) / rows)));
+  return low;
+}
+
 /**
  * @param {import('../builder/city-surface.js').CityFaces} faces Where to add roofs.
  * @param {object[]} roofs Halls and carport roofs.
- * @param {(x:number,z:number)=>number} [heightAt] Ground at their centres.
+ * @param {(x:number,z:number)=>number} [heightAt] The ground: each roof stands at the height of its centre, its posts and walls reach down to the lowest place under it.
  * @returns {object[]} Closed hall footprints. A carport is open below.
  */
 export function buildRoofs(faces, roofs, heightAt = () => 0) {
   const solids = [];
   for (const roof of roofs) {
-    const { x, z, ax, az, long, wide } = roof,
-      y = heightAt(x, z);
-    buildFitting(faces, { ...roof, y });
+    const { x, z, ax, az, long, wide, deep } = roof,
+      y = heightAt(x, z),
+      at = (u, out) => [x + ax * u - az * out, z + az * u + ax * out],
+      [half, broad] = [long / 2, (wide ?? deep) / 2],
+      foot = roof.sunk ?? (roof.kind === 'fabricHall' ? FABRIC_HALL : SUN_ROOF).sunk;
+    buildFitting(faces, { ...roof, y, sunk: foot + y - lowestUnder(at, [half, broad], heightAt, y) });
     if (roof.kind !== 'fabricHall') continue;
-    const at = (u, out) => [x + ax * u - az * out, z + az * u + ax * out],
-      [half, broad] = [long / 2, wide / 2];
     solids.push({
       points: [at(-half, -broad), at(half, -broad), at(half, broad), at(-half, broad)],
       y0: y - 2,
