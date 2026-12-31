@@ -151,7 +151,7 @@ const BATHS = [{ name: 'wc6', use: 'washroom', doors: ['wayFlat'] }, { name: 'sh
           {
             ...{ cut: 'z', at: [5.8, 7.6] },
             parts: [
-              { name: 'office', use: 'office', doors: ['hall'] },
+              { name: 'office', use: 'office', doors: [{ to: 'hall', at: [-13.5, 1.35] }] },
               { name: 'wayHall', opens: ['hall'] },
               { name: 'study', use: 'studyHall', doors: [{ to: 'hall', wide: 1.6, leaves: 2, look: PORCH }], sides: { hall: 'glass' } },
             ],
@@ -178,15 +178,16 @@ const BATHS = [{ name: 'wc6', use: 'washroom', doors: ['wayFlat'] }, { name: 'sh
       { ...COURT_ROW, lines: COURT },
     ],
   },
-  LOUNGE = { name: 'lounge', use: 'televisionRoom' },
+  LANDING = { name: 'waySouth' }, // before the stairs of the south wing
   SOUTH = {
-    ...{ cut: 'x', at: [-13] },
+    ...{ cut: 'x', at: [-13, -5.3] },
     parts: [
-      { name: 'stairsSouth', doors: [{ to: 'lounge', wide: 1.2 }] },
+      { name: 'stairsSouth', doors: [{ to: 'waySouth', wide: 1.2 }] },
       {
-        ground: { ...LOUNGE, doors: [{ to: 'hall', at: [-6.2, 14.4], wide: 1.2 }] },
-        above: { ...LOUNGE, doors: [{ to: 'wayCourt', at: [-6.2, 14.4], wide: 1.2 }] },
+        ground: { ...LANDING, doors: [{ to: 'hall', at: [-6.2, 14.4], wide: 1.2 }] },
+        above: { ...LANDING, doors: [{ to: 'wayCourt', at: [-6.2, 14.4], wide: 1.2 }] },
       },
+      { name: 'lounge', use: 'televisionRoom', doors: ['waySouth'] },
     ],
   }; // prettier-ignore
 
