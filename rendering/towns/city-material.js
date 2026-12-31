@@ -86,6 +86,14 @@ export function createCityDetail(seed = 5) {
   return onCardOnly(texture);
 }
 
+/**
+ * How the sky's light falls where no street hems it in, a campus or a park, for `cityUniforms`: walls and paving have it in its own colour,
+ * and what lies deep under trees or eaves has instead what leaves and sunlit ground beside it throw in: less, and warm enough to take the blue
+ * out of it again.
+ */
+export const OPEN_PLACE = Object.freeze({ skylight: Object.freeze([1.07, 1.07, 1.07]), covered: Object.freeze([0.7, 0.52, 0.32]) });
+
+const STREET = [0.62, 0.53, 0.44]; // what the fronts across a narrow street leave of the sky's light where they hide the sky, linear
 const LAMPS = [3.8, 3.15, 2.35]; // the colour and strength of street lamps, linear, unless a town has its own: head lamps are as bright beside them
 
 /**
@@ -181,9 +189,10 @@ export function travertineUniforms(look = {}) {
  * @param {object} [o]
  * @param {THREE.Texture} [o.detail] The texture of {@link createCityDetail}; made if not given.
  * @param {number[]} [o.skylight=[1.5, 1.24, 0.96]] What `uSkylight` begins with: a narrow street's; near white where the place lies open to its sky.
+ * @param {number[]} [o.covered=[0.62, 0.53, 0.44]] What `uCovered` begins with: a narrow street's; warmer where leaves or eaves hide a clear sky ({@link OPEN_PLACE}).
  * @param {Partial<typeof SETT_FANS>[]} [o.fans] How the setts are laid, as {@link settFans} takes them.
  * @param {Partial<typeof TRAVERTINE>} [o.travertine] How its sawn travertine is matched, as {@link travertineUniforms} takes it.
- * @returns {{ uDetail: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uSpill: object, uGleam: object, uStreet: object, uStreetMap: object, uStreetRect: object,
+ * @returns {{ uDetail: object, uCovered: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uSpill: object, uGleam: object, uStreet: object, uStreetMap: object, uStreetRect: object,
  *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPolish: object, uPlain: object, uDamp: object, uIndoors: object }} `uWet`: 0 dry
  *   to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as
  *   strongly a wet street mirrors by night, for a lamp is brighter by far than a picture holds, 1 unless set; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`,
@@ -198,9 +207,10 @@ export function travertineUniforms(look = {}) {
  *   `uIndoors`: 1 for what stands under a roof, where walls are rubbed by chairs and shoes and no rain runs down them;
  *   `uUnglow`: what the sky's light on a wall turned away from a low sun is multiplied by besides, which takes the glow of the dusk out of it (`clears` of `CITY_AIR`);
  *   `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts;
+ *   `uCovered`: what of that light is left by day where no sky is seen; by night it is a street's;
  *   the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`).
  */
-export function cityUniforms({ detail = createCityDetail(), fans, travertine, skylight = [1.5, 1.24, 0.96] } = {}) {
+export function cityUniforms({ detail = createCityDetail(), fans, travertine, skylight = [1.5, 1.24, 0.96], covered = STREET } = {}) {
   const dark = darkMap();
   return {
     uDetail: { value: detail },
@@ -225,6 +235,7 @@ export function cityUniforms({ detail = createCityDetail(), fans, travertine, sk
     uDamp: { value: 0 },
     uIndoors: { value: 0 },
     uSkylight: { value: new THREE.Vector3(...skylight) },
+    uCovered: { value: new THREE.Vector3(...covered) },
     uUnglow: { value: new THREE.Vector3(1, 1, 1) },
     ...screenLightUniforms(),
     ...sunShadeUniforms(dark),
@@ -249,14 +260,14 @@ export const WET_GROUND_READS = Object.freeze({
 const glslOf = number => number.toFixed(4);
 
 /**
- * What the sky does not give a wall the houses opposite throw back, warmer and dimmer: the statement that says so to a shader after its lights, which knows `uSkylight`, `uUnglow`, `uShadeSun` and `uNight`.
+ * What the sky does not give a wall the houses opposite throw back, warmer and dimmer: the statement that says so to a shader after its lights, which knows `uSkylight`, `uCovered`, `uUnglow`, `uShadeSun` and `uNight`.
  *
  * @param {string} sky The share of the sky the point sees, as the shader knows it.
  * @returns {string} Shader text.
  */
 export const backLight = sky => /* glsl */ `{
     float open = ${sky} * (0.55 + 0.45 * ${sky});
-    reflectedLight.indirectDiffuse *= mix(vec3(0.62, 0.53, 0.44), vec3(1.0), open) * mix(uSkylight, vec3(1.1, 1.0, 0.88), uNight) * unglow(normalize(vLN));
+    reflectedLight.indirectDiffuse *= mix(mix(uCovered, vec3(${STREET.map(glslOf)}), uNight), vec3(1.0), open) * mix(uSkylight, vec3(1.1, 1.0, 0.88), uNight) * unglow(normalize(vLN));
   }`;
 
 // The light: less of the sky where houses hide it, what they throw back instead, and the lamps' by night; `floods`: the floodlights' besides.
