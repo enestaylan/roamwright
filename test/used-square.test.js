@@ -7,6 +7,9 @@ import { layGround } from '../geometry/ground/laid-ground.js';
 import { inSquares, strewPaving } from '../geometry/ground/strewn-paving.js';
 import { flowerBed } from '../geometry/plants/flower-bed.js';
 import { createFlowerBeds } from '../rendering/plants/flower-beds.js';
+import { groundBearing, standFitting } from '../geometry/towns/feet-on-ground.js';
+import { boomSolids } from '../geometry/towns/parking-boom.js';
+import { insidePolygon } from '../math/plane/polygon.js';
 import { SQUARE_FITTINGS } from '../geometry/towns/square-fittings.js';
 import { FITTING_KINDS, buildFitting } from '../geometry/towns/street-fittings.js';
 import { createStrewnPaving } from '../rendering/land/strewn-paving.js';
@@ -146,4 +149,46 @@ test('beds of flowers are one mesh, with the plants of all of them', () => {
   );
   mesh.geometry.computeBoundingBox();
   assert.ok(mesh.geometry.boundingBox.min.x < 0 && mesh.geometry.boundingBox.max.x > 5);
+});
+
+test('a boom stays level between unequal kerbs and only blocks the height of its arm', () => {
+  const faces = new CityFaces(),
+    heightAt = (x, z) => 3 + (z - 2) * 0.05,
+    row = standFitting(
+      faces,
+      { kind: 'boom', x: 8, z: 2, ax: 0, az: 1, pick: 0.5, long: 4, stripe: 0.2, beacon: 0xffaa33, pad: 0xcfcfcf },
+      { heightAt },
+    ),
+    [box, rest, bar] = boomSolids(row),
+    { position } = faces.parts(),
+    corners = Array.from({ length: position.length / 3 }, (_, i) => position.slice(i * 3, i * 3 + 3)),
+    arm = corners.filter(([, , z]) => z > 3 && z < 5.9);
+  assert.ok(arm.length && arm.every(([, y]) => Math.abs(Math.abs(y - 3.92) - 0.035) < 1e-5));
+  assert.ok(corners.some(([x, y, z]) => z > 6 && Math.abs(y - heightAt(x, z)) < 1e-5));
+  assert.ok(insidePolygon(box.points, 8, 2) && box.y1 > 4.25);
+  assert.ok(insidePolygon(rest.points, 8, 6.14));
+  assert.ok(insidePolygon(bar.points, 8, 4) && bar.y0 > 3.88 && bar.y1 < 3.96);
+  const raised = boomSolids({ ...row, open: 1.35 });
+  assert.ok(raised.every(({ points }) => !insidePolygon(points, 8, 4)));
+  const lifted = boomSolids({ ...row, open: Math.PI / 4, rest: true });
+  assert.ok(lifted.some(({ points, y0 }) => insidePolygon(points, 8, 4) && y0 > 5));
+  assert.ok(lifted.every(({ points, y0 }) => !insidePolygon(points, 8, 4) || y0 > 5));
+  assert.ok(lifted.some(({ points }) => insidePolygon(points, 8, 6.14)));
+});
+
+test('a drive can drop between the two feet of a boom', () => {
+  const row = { kind: 'boom', x: 0, z: 0, ax: 1, az: 0, long: 4, pick: 0.2 },
+    place = heightAt => groundBearing({ heightAt, reach: 0 })(row);
+  assert.equal(
+    place(x => (x > 0.4 && x < 3.9 ? -0.25 : 0)),
+    row,
+  );
+  assert.equal(
+    place(x => (x > 4.14 ? -0.25 : 0)),
+    null,
+  );
+  assert.equal(
+    place(x => (x > 0.1 ? -0.25 : 0)),
+    null,
+  );
 });

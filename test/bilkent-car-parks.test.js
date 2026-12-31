@@ -5,6 +5,9 @@ import { laidPlans } from '../examples/bilkent/buildings.js';
 import { WORKS_WIRE } from '../examples/bilkent/data/dry-ground.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { buildMeshFence } from '../geometry/towns/mesh-fence.js';
+import { boomSolids } from '../geometry/towns/parking-boom.js';
+import { BOOMS } from '../examples/bilkent/data/parking-barriers.js';
+import { buildThings } from '../examples/bilkent/things.js';
 import { rectangleCorners, rectanglesOverlap } from '../math/plane/rectangles.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { heldHeights } from '../geometry/ground/ground-heights.js';
@@ -170,4 +173,29 @@ test('no car park has room for a whole double row left unmarked in its middle', 
         );
       }
   }
+});
+
+test('parking barriers stand off the asphalt, clear every bay and leave a walk around the west drive', () => {
+  const { isOnRoad } = roadSheet(),
+    { solids } = buildThings(new CityFaces(), heightAt),
+    at = (x, z) => solids.filter(({ points }) => insidePolygon(points, x, z));
+  for (const boom of BOOMS) {
+    const [cabinet, fork, arm] = boomSolids({ ...boom, y: heightAt(boom.x, boom.z) });
+    for (const foot of [cabinet, fork]) {
+      assert.ok(
+        foot.points.every(([x, z]) => !isOnRoad(x, z)),
+        'support on the carriageway',
+      );
+      assert.ok(solids.some(({ points }) => points.length === 4 && rectanglesOverlap(points, foot.points)));
+    }
+    for (const { x, z, way } of BAYS) {
+      if (Math.hypot(boom.x - x, boom.z - z) > boom.long + 4) continue;
+      const bay = rectangleCorners(x, z, 5, 2.5, Math.atan2(-way[1], way[0]));
+      assert.ok(![cabinet, fork, arm].some(({ points }) => rectanglesOverlap(bay, points)), `barrier in bay at ${x},${z}`);
+    }
+  }
+  const bars = at(-185.9, 175.777);
+  assert.ok(bars.some(({ y0, y1 }) => y0 > heightAt(-185.9, 175.777) + 0.7 && y1 - y0 < 0.1));
+  assert.ok(!solids.some(({ points }) => rectanglesOverlap(points, rectangleCorners(-189.55, 175.9, 1.2, 2, 0))));
+  assert.equal(at(-180.4, 210.25).length, 0); // SL2
 });
