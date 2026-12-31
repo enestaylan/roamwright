@@ -45,9 +45,9 @@ export const GATE_THINGS = [
   {
     ...{ x: 1385, z: -9.4, ax: -1, az: 0, pick: 0.5 },
     kind: 'guardHouse',
-    ...{ wide: 5.6, deep: 5, high: 3.35, fall: 0, eave: 0.06, stuff: 'stone', colour: 0xe2d6c2, wear: 0.25, roof: 0x5b4238, frame: 0x6d4032, glass: 0x2c3437 },
+    ...{ wide: 5.6, deep: 5, high: 3.35, fall: 0, eave: 0.06, stuff: 'stone', colour: 0xd0c8bc, wear: 0.25, roof: 0x5b4238, frame: 0x624b42, glass: 0x2c3437 },
     ...{ sill: 0.95, head: 2.3, windows: { front: [[0.03, 0.42], [0.68, 0.9]], left: [[0.12, 0.97]] }, doors: { front: [[0.46, 0.64]] } },
-    ...{ bands: [[0.72, 0.92], [2.42, 2.66]], bandColour: 0x5f4438 },
+    ...{ bands: [[0.72, 0.92], [2.42, 2.66]], bandColour: 0x7c6a58 },
     platform: { high: 0.62, out: [1.3, 0, 0.2, 2.2], colour: 0xb0aaa0, steps: { side: 'front', at: 0.9, wide: 2.6 }, rail: { colour: WHITE, gap: 0.16, thick: 0.024 } },
     solid: [2.8, 2.5, 4],
   },
