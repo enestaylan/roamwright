@@ -614,6 +614,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `stepOfRoundStair` of `geometry/props/round-stair.js`: [its smallest example](geometry-props-m-r.md#a-curved-or-spiral-stair-with-solid-sides-and-stone-treads-and-how-high-its-steps-are-for-whoever-climbs-it).
 
+## A curved outside stair along a round wall, the way up behind the rows of an open-air theatre or a stand
+
+`roundFlights` of `geometry/premises/round-flights.js`: [its smallest example](geometry-premises-m-r.md#a-curved-outside-stair-along-a-round-wall-the-way-up-behind-the-rows-of-an-open-air-theatre-or-a-stand).
+
 ## A curved sheet from a formula: a sail, a vault, a slide
 
 `sampleSurface` of `geometry/shapes/sampled-surface.js`: [its smallest example](geometry-shapes.md#a-curved-sheet-from-a-formula-a-sail-a-vault-a-slide).
@@ -894,9 +898,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `crowdHold` of `motion/crowds/crowd-hold.js`: [its smallest example](motion-crowds.md#a-flag-or-a-lance-that-stays-in-the-hand-of-somebody-of-a-crowd).
 
-## A flag with a crescent and a star, a university's banner with its seal, a star on a cloth
+## A flag with a crescent and a star, a university's banner with its seal, a star on a cloth, a badge of rays over waves
 
-`crescentPrint` of `geometry/towns/flag-prints.js`: [its smallest example](geometry-towns-a-f.md#a-flag-with-a-crescent-and-a-star-a-universitys-banner-with-its-seal-a-star-on-a-cloth).
+`crescentPrint` of `geometry/towns/flag-prints.js`: [its smallest example](geometry-towns-a-f.md#a-flag-with-a-crescent-and-a-star-a-universitys-banner-with-its-seal-a-star-on-a-cloth-a-badge-of-rays-over-waves).
 
 ## A flare, a bloom or a glint in the air or under water, with no lamp in it
 

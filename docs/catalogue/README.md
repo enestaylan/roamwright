@@ -481,6 +481,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [the wings of an outline with many corners, for a roof over each](math-plane.md#the-wings-of-an-outline-with-many-corners-for-a-roof-over-each): `wingsOf`
 - [the wood, plaster, cloth, metal and window glass of a room, all under its own light](rendering-rooms.md#the-wood-plaster-cloth-metal-and-window-glass-of-a-room-all-under-its-own-light): `createRoomMaterials`
 - [things that each happen once, at their second: a bell, a line, a door](runtime-films.md#things-that-each-happen-once-at-their-second-a-bell-a-line-a-door): `CueCursor`
+- [things under an awning, a tent or a membrane roof that are not to look blue](rendering-materials.md#things-under-an-awning-a-tent-or-a-membrane-roof-that-are-not-to-look-blue): `throughCloth`
 - [thousands of still things whose places are worked out once](motion-bodies.md#thousands-of-still-things-whose-places-are-worked-out-once): `trackWorldMatrices`
 - [to add, turn and cross points held as three numbers in a row, without Three.js](math-numbers.md#to-add-turn-and-cross-points-held-as-three-numbers-in-a-row-without-threejs): `cross`
 - [to be told what is wrong in a film I wrote as data](runtime-films.md#to-be-told-what-is-wrong-in-a-film-i-wrote-as-data): `filmLength`
@@ -696,6 +697,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a curtain, a banner, a flag or an awning's poles for a thing of my own](geometry-props-g-l.md#a-curtain-a-banner-a-flag-or-an-awnings-poles-for-a-thing-of-my-own): `hanging`
 - [a curved bench, seats round a council's floor](geometry-props-m-r.md#a-curved-bench-seats-round-a-councils-floor): `ringSeat`
 - [a curved or spiral stair with solid sides and stone treads, and how high its steps are for whoever climbs it](geometry-props-m-r.md#a-curved-or-spiral-stair-with-solid-sides-and-stone-treads-and-how-high-its-steps-are-for-whoever-climbs-it): `stepOfRoundStair`
+- [a curved outside stair along a round wall, the way up behind the rows of an open-air theatre or a stand](geometry-premises-m-r.md#a-curved-outside-stair-along-a-round-wall-the-way-up-behind-the-rows-of-an-open-air-theatre-or-a-stand): `roundFlights`
 - [a curved sheet from a formula: a sail, a vault, a slide](geometry-shapes.md#a-curved-sheet-from-a-formula-a-sail-a-vault-a-slide): `sampleSurface`
 - [a cushion, the arm of a sofa, anything stuffed that must have no sharp edge](geometry-props-s-z.md#a-cushion-the-arm-of-a-sofa-anything-stuffed-that-must-have-no-sharp-edge): `softBox`
 - [a dais of steps for a throne, an altar or a statue; a throne of stone, whole or smashed; an armillary or a clockwork of nested rings; the marks of claws](geometry-props-m-r.md#a-dais-of-steps-for-a-throne-an-altar-or-a-statue-a-throne-of-stone-whole-or-smashed-an-armillary-or-a-clockwork-of-nested-rings-the-marks-of-claws): `steppedDais`
@@ -766,7 +768,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a fish that swims with its whole body, faster beats for a faster fish](motion-animals.md#a-fish-that-swims-with-its-whole-body-faster-beats-for-a-faster-fish): `beatsAt`
 - [a fish, a roast bird, a joint of meat or slices of it for a table, a fist or a market's board; a drumstick or a strip of dried meat in a hand](geometry-props-m-r.md#a-fish-a-roast-bird-a-joint-of-meat-or-slices-of-it-for-a-table-a-fist-or-a-markets-board-a-drumstick-or-a-strip-of-dried-meat-in-a-hand): `fish`
 - [a flag or a lance that stays in the hand of somebody of a crowd](motion-crowds.md#a-flag-or-a-lance-that-stays-in-the-hand-of-somebody-of-a-crowd): `crowdHold`
-- [a flag with a crescent and a star, a university's banner with its seal, a star on a cloth](geometry-towns-a-f.md#a-flag-with-a-crescent-and-a-star-a-universitys-banner-with-its-seal-a-star-on-a-cloth): `crescentPrint`
+- [a flag with a crescent and a star, a university's banner with its seal, a star on a cloth, a badge of rays over waves](geometry-towns-a-f.md#a-flag-with-a-crescent-and-a-star-a-universitys-banner-with-its-seal-a-star-on-a-cloth-a-badge-of-rays-over-waves): `crescentPrint`
 - [a flare, a bloom or a glint in the air or under water, with no lamp in it](rendering-light.md#a-flare-a-bloom-or-a-glint-in-the-air-or-under-water-with-no-lamp-in-it): `createGlowSprites`
 - [a flat roof covered with solar panels, seen from the air or from a higher house](geometry-towns-s-z.md#a-flat-roof-covered-with-solar-panels-seen-from-the-air-or-from-a-higher-house): `sunFields`
 - [a flat roof with a parapet, a dome on a drum or a dome of patched tiles, for a house of my own kind](geometry-towns-m-r.md#a-flat-roof-with-a-parapet-a-dome-on-a-drum-or-a-dome-of-patched-tiles-for-a-house-of-my-own-kind): `flatRoof`
@@ -2998,7 +3000,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/plants](geometry-plants.md): 61 components, 10 other modules
 - [geometry/premises, a-f](geometry-premises-a-f.md): 36 components, 3 other modules
 - [geometry/premises, g-l](geometry-premises-g-l.md): 23 components, 2 other modules
-- [geometry/premises, m-r](geometry-premises-m-r.md): 26 components, 5 other modules
+- [geometry/premises, m-r](geometry-premises-m-r.md): 27 components, 5 other modules
 - [geometry/premises, s-z](geometry-premises-s-z.md): 19 components, 3 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 99 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 99 components, 57 other modules
@@ -3051,7 +3053,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/machines](rendering-machines.md): 2 components, 0 other modules
 - [rendering/maps](rendering-maps.md): 17 components, 6 other modules
 - [rendering/marks](rendering-marks.md): 9 components, 1 other module
-- [rendering/materials](rendering-materials.md): 42 components, 18 other modules
+- [rendering/materials](rendering-materials.md): 43 components, 18 other modules
 - [rendering/measure](rendering-measure.md): 16 components, 6 other modules
 - [rendering/mirrors](rendering-mirrors.md): 9 components, 3 other modules
 - [rendering/pages](rendering-pages.md): 10 components, 3 other modules

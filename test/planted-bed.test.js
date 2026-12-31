@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { PLANTINGS, plantBed } from '../geometry/plants/planted-bed.js';
+import { PLANTINGS, hangingRows, plantBed } from '../geometry/plants/planted-bed.js';
 import { PLANT_NAMES } from '../geometry/plants/plant-models.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
@@ -31,4 +31,18 @@ test('a layer keeps to its belt, a row to its edge, and a share is about that sh
   const all = grown({}).length;
   for (const share of [0.3, 0.7])
     assert.ok(Math.abs(grown({ share }).length / all - share) < 0.12, `${share}: ${grown({ share }).length / all}`);
+});
+
+test('what hangs over a wall falls on the right of its edge, at its height, as thick as asked for', () => {
+  const edge = [[0, 2, 0], [10, 3, 0], [10, 3, 8]], // prettier-ignore
+    rows = hangingRows(edge, { every: 0.5, share: 1, size: [0.4, 0.9] });
+  assert.equal(rows.length, 36);
+  for (const [x, y, z, size, yaw] of rows) {
+    assert.ok(Math.abs(y - (z ? 3 : 2 + x / 10)) < 1e-9 && size >= 0.4 && size <= 0.9);
+    // eastward it looks south, southward it looks west
+    assert.ok(Math.abs(Math.sin(yaw) - (z ? -1 : 0)) < 1e-9 && Math.abs(Math.cos(yaw) - (z ? 0 : 1)) < 1e-9);
+  }
+  const some = hangingRows(edge, { every: 0.5, share: 0.5 }).length;
+  assert.ok(some > 8 && some < 28, `${some}`);
+  assert.throws(() => hangingRows(edge, { every: 0 }), RangeError);
 });

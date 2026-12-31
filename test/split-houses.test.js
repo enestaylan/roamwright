@@ -22,9 +22,10 @@ test('the halves of a house stand so far apart from floor to floor, each with a 
   // (their cellars come first)
   for (const k of [2, 3]) assert.ok(Math.abs(high.storeys[k].y - low.storeys[k].y - 1.4) < 1e-9);
   for (const half of [low, high]) assert.equal(half.doors.filter(({ isOuter, y }) => isOuter && y === 0).length, 1);
+  const isGround = ({ storeys }) => storeys.length === 1;
   // on the ground floor as over its door: at one height over the floor of its half, and none in the wall of the door
-  assert.deepEqual(lower.fronts.filter(({ storeys }) => storeys[0] === 0).map(({ near }) => near), [[4, 0]]); // prettier-ignore
-  assert.ok(Math.abs(upper.fronts.find(({ storeys }) => storeys[0] === 0).windows.sill - 2.35) < 1e-9);
+  assert.deepEqual(lower.fronts.filter(isGround).map(({ near }) => near), [[4, 0]]); // prettier-ignore
+  assert.ok(Math.abs(upper.fronts.find(isGround).windows.sill - 2.35) < 1e-9);
 });
 
 test('the lower half bears the number, and what leads to each door is as wide as told', () => {

@@ -6,7 +6,7 @@
  * @module
  */
 import { COMMON } from '../notices.js';
-import { AT, FOYER, HOUSE, LEVELS, STONE } from '../odeon/figures.js';
+import { AT, BACKSTAGE, FOYER, HOUSE, LEVELS, STONE } from '../odeon/figures.js';
 
 const { back, wall, reach, ways } = FOYER,
   FRONT = HOUSE.glass.x,
@@ -39,6 +39,13 @@ const { back, wall, reach, ways } = FOYER,
     look: { color: WHITE, panes: true },
     name: side > 0 ? 'south' : 'north',
   });
+
+// To the stairs of the rooms behind the stage (`odeon-backstage.js`).
+const behind = side => ({
+  at: [ways[1], BACKSTAGE.foyer.at * side],
+  ...{ wide: BACKSTAGE.foyer.wide, high: BACKSTAGE.foyer.high, look: { color: 0x6b5239 } },
+  name: side > 0 ? 'green room' : 'store',
+});
 
 // What hangs on the walls, a sheet for each evening: what it says, its paper, and `[x, z, yaw]`.
 const HUNG = [
@@ -81,6 +88,8 @@ export default {
           },
           toStage(1),
           toStage(-1),
+          behind(1),
+          behind(-1),
         ],
         things: [
           // where tickets are looked at and left, and who asks is told
@@ -116,5 +125,6 @@ export const known = [
 /** What no source shows and is made up here. */
 export const guessed = [
   'the hall within, its desk, its posters and its lamps',
+  'the doors from those ways to the rooms behind the stage',
   'the two ways under the towers to the sides of the stage and the steps up to the floor of the round',
 ];

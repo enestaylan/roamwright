@@ -357,7 +357,7 @@ import { createStoreySolids } from 'roamwright/motion/towns/storey-solids.js';
 
 const rooms = { name: 'hall', doors: [{ at: [6, 8] }] },
   storeys = [
-    { height: 3, rooms, stairs: [{ box: [1, 1, 3, 6], up: 's' }] },
+    { height: 3, rooms, stairs: [{ area: [1, 1, 3, 6], up: '+z' }] },
     { height: 3, rooms: { name: 'attic' } },
   ],
   building = readBuilding({ name: 'House', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys }); // prettier-ignore
@@ -664,7 +664,7 @@ round.gone > 3; // true: where their line is free again, metres along it
 round.points.length > 1; // true: the corners they walk by
 ```
 
-**Gives back:** The places `[x, z]` to walk by, the last one on their line again, `gone` metres along it; null where there is no way round nearby.
+**Gives back:** The places `[x, z]` to walk by, the last one on their line again, `gone` metres along it; null where there is no way round nearby, or where nothing stands between them and a line that is free.
 
 ## Somebody who comes home by car, parks and goes in at their door
 
