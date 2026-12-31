@@ -11,7 +11,7 @@ import { EAST, LOWER, SOUTH, UPPER, WEST } from './shape.js';
 
 const PAVING = -0.025,
   CREAM = 0xe0d7ca,
-  PORT = 0x542a2d,
+  PORT = 0x3b161b,
   GREEN = 0x285346,
   IRON = 0x282b30,
   WOOD = 0x885b3b,
@@ -43,7 +43,7 @@ const eaves = {
   colour: CREAM,
   ceiling: { surface: 'paint', colour: PORT },
   piers: { places: piers.map(x => [x, BEAM]), size: [PIER, PIER], surface: 'render', colour: CREAM },
-  fascia: { near: [EAST, EDGE], surface: 'panel', colour: CREAM },
+  fascia: { near: [EAST, EDGE], surface: 'slabPanels', slab: [1.5, 2.1], colour: 0xf2ebdf, wear: 0.16 },
   lamps: { places: piers.slice(1).map((x, i) => [(piers[i] + x) / 2, BEAM]), size: 0.24 },
 };
 const lettering = (text, x, y, z, high, color, more) => ({
@@ -60,13 +60,13 @@ const front = [
     thing: 'archSign',
     wide: GAP,
     deep: 0.38,
-    bar: 0.042,
+    bar: 0.06,
     steel: GREEN,
     text: 'ANKUVA',
     y: 3.1,
     places: [[EAST, BEAM - 0.19]],
-    name: { color: 0xe2e2de, rim: 0.21, rimColor: 0x3b4240, stroke: 0.21, out: 0.09 },
-    badge: { sides: 3, hole: 0.56, color: 0x306552 },
+    name: { color: 0xe2e2de, rim: 0.15, rimColor: 0x394843, stroke: 0.21, out: 0.09 },
+    badge: { sides: 3, hole: 0.56, color: 0x214f42 },
   },
   {
     thing: 'wallRelief',
@@ -74,13 +74,13 @@ const front = [
     rays: 0,
     boss: 0.09,
     wide: 1.47,
-    thick: 0.095,
+    thick: 0.16,
     color: 0xe6a14e,
     ground: 0xd34c2c,
     y: 8.22,
     places: [[EAST - 4.43, EDGE + 0.04]],
   },
-  lettering('Rollhouse', EAST + 0.82, 8.34, EDGE + 0.04, 1.16, 0xdcdfe5, { fit: 8.45, rim: 0.28, rimColor: 0x24232e }),
+  lettering('Rollhouse', EAST + 0.82, 8.34, EDGE + 0.04, 1.16, 0xdcdfe5, { fit: 8.45, out: 0.18, rim: 0.24, rimColor: 0x24232e }),
   {
     thing: 'wallLantern',
     color: GREEN,
@@ -269,10 +269,10 @@ const water = [
     ]),
   },
 ];
-const walk = { surface: 'flags', seed: 60, colour: 0xa6a3a0 };
+const walk = { surface: 'flags', seed: 60, colour: 0x9e9b96 };
 const bands = [
   [SOUTH, 69.9, walk],
-  [69.9, 70.7, { surface: 'setts', seed: 3, colour: 0xbab5ab }],
+  [69.9, 70.7, { surface: 'setts', seed: 3, colour: 0xa19c91 }],
   [70.7, 77, walk],
 ];
 

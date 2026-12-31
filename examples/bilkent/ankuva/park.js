@@ -12,6 +12,7 @@ import { BIN_SCALE } from '../bins.js';
 const GREEN = 0x335e48,
   STONE = { surface: 'setts', seed: 4, colour: 0x7d7f7e, wear: 0.54, group: 'paving' },
   EDGE = { surface: 'granite', colour: 0xbcb9b0, width: 0.4, wear: 0.44 },
+  BAND = { ...EDGE, colour: 0xdcd8cc, width: 0.8 },
   TERRACE = -0.025,
   // Metres in the frame of the west wall. A level landing runs on between flights.
   runs = [
@@ -138,9 +139,10 @@ export const park = {
       read('480,-1537 486,-1517 499,-1505 516,-1495'),
     ].map(line => ({ ...STONE, line, width: 3.8, edge: EDGE })),
     { ...STONE, points: court, edge: EDGE },
-    { ...EDGE, line: read('533,-1572 557,-1572'), width: 0.8 },
-    { ...EDGE, points: roundOutline(545, -1572, 6) },
+    // Around/80. The straight band crosses the field inside the arc.
+    { ...BAND, points: roundOutline(545, -1572, 6) },
     { ...STONE, points: roundOutline(545, -1572, 5.15) },
+    { ...BAND, line: read('533.1,-1572 556.9,-1572') },
   ],
   fittings: [{ kind: 'postBin', scale: BIN_SCALE, at: '521,-1556 504,-1585 473,-1540 579,-1557', solid: [0.15, 0.15, 0.58] }],
   benches: [
@@ -150,20 +152,24 @@ export const park = {
     { x: 515, z: -1578.9, looks: Math.PI },
     { x: 611, z: -1557, looks: 0 },
   ],
-  lamps: read(
-    '522,-1564 521.9,-1543 528,-1522 516,-1503 506,-1535 486,-1534 459,-1540 467,-1588 499,-1578 516.5,-1585 569,-1669 597,-1671 613,-1557 642,-1557 615,-1515 661,-1497',
-  ).map(([x, z]) => ({
-    kind: 'dishLamp',
-    x,
-    z,
-    ax: 0,
-    az: 1,
-    twin: true,
-    arm: 0.64,
-    up: 3.65,
-    round: 0.32,
-    colour: GREEN,
-  })),
+  lamps: [
+    // The bent green standard to the right of the arch in road/56.
+    { kind: 'roadLamp', x: 633.8, z: -1579.6, ax: 0, az: 1, up: 5.2, bend: 'neck', arm: 1.3, arms: 1, colour: GREEN, headColour: 0x28473a },
+    ...read(
+      '522,-1564 521.9,-1543 528,-1522 516,-1503 506,-1535 486,-1534 459,-1540 467,-1588 499,-1578 516.5,-1585 569,-1669 597,-1671 613,-1557 642,-1557 615,-1515 661,-1497',
+    ).map(([x, z]) => ({
+      kind: 'dishLamp',
+      x,
+      z,
+      ax: 0,
+      az: 1,
+      twin: true,
+      arm: 0.64,
+      up: 3.65,
+      round: 0.32,
+      colour: GREEN,
+    })),
+  ],
   trees: [
     ...plant(
       'chestnut',
