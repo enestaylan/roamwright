@@ -326,13 +326,15 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   }
 
   // A wall of the room below stands out half its breadth before the edge of the floor over it. Its top is closed, or one who looks down past the edge sees into it.
-  function capUnder(under, [u0, u1], top, uOf, frame) {
+  // Where the wall over it stands out farther, by `out`, as an outer one does over an inner one, that is closed from below.
+  function capUnder(under, [u0, u1], top, uOf, frame, out = 0) {
     for (const { wall, inner, offset } of innerWalls(building, under).flat()) {
-      if (wall.kind === 'open' || wall.kind === 'arches' || !(offset > 0.005)) continue;
+      if (wall.kind === 'open' || wall.kind === 'arches' || Math.abs(offset - out) < 0.005) continue;
       const [a, b] = inner.map(uOf).sort((one, other) => one - other),
         [from, to] = [Math.max(a - offset, u0), Math.min(b + offset, u1)], // round the corner too, where it ends in the open
         isUnder = inner.every(([x, z]) => Math.abs((x - frame.x) * frame.nx + (z - frame.z) * frame.nz - offset) < 0.01);
-      if (isUnder && to - from > 0.005) faces.face([[from, top, offset], [to, top, offset], [from, top, 0], [to, top, 0]]); // prettier-ignore
+      const [left, right] = offset > out ? [from, to] : [to, from];
+      if (isUnder && to - from > 0.005) faces.face([[left, top, Math.max(offset, out)], [right, top, Math.max(offset, out)], [left, top, Math.min(offset, out)], [right, top, Math.min(offset, out)]]); // prettier-ignore
     }
   }
 
@@ -405,7 +407,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       wallRound(faces, { across, up, holes: holes.map(hole => (isSoft(hole) ? widerBy(hole, BEAD) : hole)), out: offset, step: FIELD });
     }
     faces.seen = null;
-    if (!room.over)
+    if (room.over) capUnder(room.under, across, foot, uOf, frame, offset);
+    else
       trimWall(faces, {
         ...{ across: ends, foot: room.y, holes, out: offset, step: FIELD, wall: stuff }, // up to the bars of a wall of glass
         ...{ skirting: stuff.skirting, casing: stuff.casing, lines: stuff.lines, line: dado?.line && { at: band - room.y, ...dado.line } },
