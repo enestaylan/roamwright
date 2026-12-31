@@ -36,6 +36,20 @@ export const KINDS = {
   locust: { tree: 'locust', forms: 2 },
   plum: { tree: 'plum', forms: 1 },
   // broad and golden, as the two before UNICEF's house
+  // low, broad and dense: a spruce grafted to stay a mound, its needles silver blue, and a pine of the mountains (north/88)
+  blueMound: {
+    tree: 'blueSpruce',
+    forms: 1,
+    whorls: { foot: 0.25, reach: 5.6, profile: [0.92, 1, 0.97, 0.88, 0.74, 0.54, 0.28] },
+    greens: [0x8c9fa3, 0x7e9298, 0x9badb0, 0x70858c, 0x90a3a4],
+  },
+  mountainPine: {
+    tree: 'blueSpruce',
+    forms: 1,
+    whorls: { foot: 0.2, reach: 4.6, profile: [0.8, 0.96, 1, 0.94, 0.8, 0.6, 0.32] },
+    greens: [0x677c44, 0x708748, 0x576c3a, 0x799050, 0x607540],
+  },
+  darkPlum: { tree: 'plum', forms: 1, greens: [0x4a3038, 0x3f2830, 0x563840, 0x36232b, 0x4d2f33] },
   goldenCypress: {
     tree: 'cypress',
     forms: 1,
@@ -62,6 +76,8 @@ export const BOUGHS = {
   lime: 4.1,
   plane: 5,
   redPlum: 3.5,
+  blueMound: 0, // lower than any sign, as the pine is
+  mountainPine: 0,
 };
 
 /** What is no tree, by a name of its own: the engine's plant, how large, and its colours, linear, one of which each takes. */
@@ -74,6 +90,11 @@ export const LOW = {
   lowJuniper: { plant: 'bush', size: 1.35, tones: [[0.07, 0.115, 0.07], [0.08, 0.125, 0.085], [0.06, 0.1, 0.058]] }, // prettier-ignore
   // the one that lies over the rim of its bed, wide and in tiers
   spreadingJuniper: { plant: 'spreadingJuniper', size: 1, room: 0.3 },
+  blueJuniper: { plant: 'bush', size: 0.9, tones: [[0.13, 0.19, 0.18], [0.15, 0.21, 0.2]] }, // prettier-ignore
+  goldShrub: { plant: 'bush', size: 1.1, tones: [[0.25, 0.305, 0.105], [0.22, 0.28, 0.095]] }, // prettier-ignore
+  paleShrub: { plant: 'thicket', size: 1.2, tones: [[1.5, 1.6, 1.3], [1.35, 1.5, 1.15]] }, // prettier-ignore
+  goldThuja: { plant: 'thuja', size: 1, tones: [[0.17, 0.21, 0.05], [0.2, 0.22, 0.06]] }, // prettier-ignore
+  yucca: { plant: 'yucca', size: 1, room: 0.4 },
   rose: { plant: 'rose', size: 1, room: 0.3 },
   ball: { plant: 'bush', size: 1.2, tones: [[0.09, 0.15, 0.045], [0.11, 0.17, 0.055], [0.08, 0.125, 0.05]] }, // prettier-ignore
   // The yellow-green leaf at the back of the bays on 1598 (around/96).
@@ -679,5 +700,5 @@ export const TREELESS = [
   '98,203 108.5,203 107.5,229 101,229',
 ];
 
-/** Only the surveyed trees of BY_EE stand between the east front and the car park. */
-export const EAST_BANK = '174,-352 206,-352 206,-312 174,-312';
+/** Only the surveyed trees of BY_EE and those of the forecourt's island (`data/ee-forecourt.js`) stand between the east front and the car park. */
+export const EAST_BANK = '174,-352 206,-352 206,-320 196,-320 196,-312 174,-312';

@@ -26,6 +26,9 @@ import { wrongIndoors } from './house-walls-check.js';
 // Places no way leads to yet, by the house and the part of a storey; may only fall. The stand of the sports hall is entered from the storey above.
 const UNREACHED = { 'sports-hall 0': 201 };
 
+// Places no way leads to yet, by the house and the part of a storey; may only fall. The stand of the sports hall is entered from the storey above.
+const UNREACHED = { 'sports-hall 0': 201 };
+
 test('whoever is told of in a house of Bilkent can walk to the seat: no room is left empty for want of a way', async () => {
   for (const [file, rows] of Object.entries(INDOORS_HERE)) {
     const { default: told } = await import(`../examples/bilkent/buildings/${file}.js`),

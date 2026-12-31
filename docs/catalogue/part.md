@@ -138,6 +138,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `offBrink` of `geometry/ground/off-brink.js`: [its smallest example](geometry-ground.md#a-bench-at-the-edge-of-a-terrace-with-its-feet-and-yours-on-the-ground).
 
+## A bicycle rack of loops on one rail
+
+`LOOP_RACKS` of `geometry/towns/loop-rack.js`: [its smallest example](geometry-towns-g-l.md#a-bicycle-rack-of-loops-on-one-rail).
+
 ## A bicycle, or a thin wheel with spokes for a light vehicle
 
 `spokedWheel` of `geometry/vehicles/bicycle.js`: [its smallest example](geometry-vehicles.md#a-bicycle-or-a-thin-wheel-with-spokes-for-a-light-vehicle).
@@ -809,6 +813,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A feather flag or a beach flag before a shop, at a fair, by a club's table
 
 `featherFlag` of `geometry/props/feather-flag.js`: [its smallest example](geometry-props-a-f.md#a-feather-flag-or-a-beach-flag-before-a-shop-at-a-fair-by-a-clubs-table).
+
+## A fence or a low railing grown over by ivy or Virginia creeper
+
+`coverFence` of `geometry/plants/covered-fence.js`: [its smallest example](geometry-plants.md#a-fence-or-a-low-railing-grown-over-by-ivy-or-virginia-creeper).
 
 ## A few boulders and outcrops to copy all over a land
 
@@ -3102,9 +3110,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `arm` of `geometry/people/arm-part.js`: [its smallest example](geometry-people-a-f.md#an-arm-with-a-hand-on-it).
 
-## An arrow on a road, a speed hump's paint, a disabled parking bay, yellow hatching
+## An arrow on a road, a speed hump's paint, a disabled parking bay, bays for charging electric cars, yellow hatching
 
-`roadArrow` of `geometry/ground/road-symbols.js`: [its smallest example](geometry-ground.md#an-arrow-on-a-road-a-speed-humps-paint-a-disabled-parking-bay-yellow-hatching).
+`roadArrow` of `geometry/ground/road-symbols.js`: [its smallest example](geometry-ground.md#an-arrow-on-a-road-a-speed-humps-paint-a-disabled-parking-bay-bays-for-charging-electric-cars-yellow-hatching).
 
 ## An awning over a shop or a window
 
@@ -4037,6 +4045,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## People in the same clothes who are not each other's doubles
 
 `personsOf` of `geometry/people/persons-today.js`: [its smallest example](geometry-people-m-r.md#people-in-the-same-clothes-who-are-not-each-others-doubles).
+
+## People indoors who come through no wall, over no rail and into no stair well
+
+`createStoreySolids` of `motion/towns/storey-solids.js`: [its smallest example](motion-towns.md#people-indoors-who-come-through-no-wall-over-no-rail-and-into-no-stair-well).
 
 ## People near a fight who flinch, and one who is hit and goes to his knees
 
