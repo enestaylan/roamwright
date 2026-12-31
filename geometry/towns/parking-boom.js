@@ -78,6 +78,13 @@ export function parkingBoom(faces, row) {
 /**
  * The cabinet, rest and arm as obstacles for addHouses. A tilted arm has short sections so the high end leaves its passage clear.
  * @param {object} row The placed boom returned by standFitting.
+ * @param {number} row.x Easting of the cabinet, metres.
+ * @param {number} row.y Ground at the cabinet, metres.
+ * @param {number} row.z Southing of the cabinet, metres.
+ * @param {number} row.ax East component of the unit direction across the drive.
+ * @param {number} row.az South component of that direction.
+ * @param {number} [row.scale=1] Uniform scale of the entire fitting.
+ * @param {number} [row.beacon] Colour of the lamp when present. Its height is included.
  * @returns {{points: number[][], y0: number, y1: number}[]} Height bounds in world metres.
  */
 export function boomSolids(row) {
