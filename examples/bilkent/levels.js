@@ -123,6 +123,15 @@ export const bareLand = workedHeights({
   heightAt: terracedLand,
   grades: [
     TERRACE,
+    // the lawn before its west wall, south of the portal, as high as the bay (north/36, 93)
+    {
+      line: [
+        [122.6, -15.12, -324.6],
+        [122.6, -14.95, -311],
+      ],
+      width: 7,
+      blend: 4,
+    },
     // the bed before EE's east wall, as high as its door: the file has the bank there that the house stands in
     {
       line: [
@@ -202,7 +211,7 @@ const nearestTo = (points, x, z) =>
 const ROAD_HEIGHTS = [
   { x: 126.9, z: 63.4, y: 1.38 },
   { x: 127.7, z: 74.6, y: 1.62 },
-  // 1609 lies almost level before EE and falls from there at a tenth to the junction (north/24, 53, 61); the bay before the portal is as high as the floor behind it.
+  // 1609 lies almost level before EE and falls from there at a tenth and more, easing at the junction (north/24, 53, 61); the bay before the portal is as high as the floor behind it.
   // The height file has smoothed the bank under the house into the road.
   ...[
     [118, -286.3, -13.6],
@@ -210,24 +219,26 @@ const ROAD_HEIGHTS = [
     [115.8, -305.7, -14.4],
     [113.1, -314.2, -14.7],
     [110.2, -323.6, -15.15],
-    [107.8, -330.25, -15.7],
-    [105.4, -336.9, -16.35],
-    [102.45, -342.55, -17],
-    [99.5, -348.2, -17.7],
-    [96.63, -352.07, -18.22],
-    [93.77, -355.93, -18.75],
-    [90.9, -359.8, -19.25],
-    [86.7, -365.6, -19.8],
+    [107.8, -330.25, -15.75],
+    [105.4, -336.9, -16.5],
+    [102.45, -342.55, -17.35],
+    [99.5, -348.2, -18.12],
+    [96.63, -352.07, -18.8],
+    [93.77, -355.93, -19.29],
+    [90.9, -359.8, -19.55],
+    [86.7, -365.6, -19.65],
     [114.4, -321.5, -14.95],
     [114.7, -329.5, -15.1],
     [114.5, -334, -15.35],
-    [111.4, -340.4, -16.1],
-    [107.43, -343, -16.6],
-    [103.47, -345.6, -17.15],
+    [111.4, -340.4, -16.25],
+    [107.43, -343, -16.85],
+    [103.47, -345.6, -17.55],
     // the drive to the bays of U, evenly down from the junction
-    [104, -360.1, -20.4],
-    [109.6, -360.1, -21.1],
-    [115.3, -360, -21.8],
+    [95.27, -360.1, -19.56],
+    [99.63, -360.1, -19.7],
+    [104, -360.1, -20.3],
+    [109.6, -360.1, -21.08],
+    [115.3, -360, -21.86],
     // the ways round the car park of EB, whose floor is two metres lower
     [100.7, -308.5, -15.6],
     [86, -316.3, -15.95],
