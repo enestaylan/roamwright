@@ -8,6 +8,7 @@ import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { boomSolids } from 'roamwright/geometry/towns/parking-boom.js';
+import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
 import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { groundBearing, standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -15,7 +16,7 @@ import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 import { GUARD_RAIL } from './data/dry-ground.js';
 import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
 import { WALK_POSTS, WALK_COVER, WALK_DRAINS, WALK_FOOT } from './data/promenade.js';
-import { POINTS, WATERS } from './data/map.js';
+import { LOT_PARAPET, POINTS, WATERS } from './data/map.js';
 import { flowersHere } from './dorms/planting.js';
 import { BENCHES_HERE, ROUNDED_HERE, buildDormThings } from './dorms/things.js';
 import { GREEN_ROUNDED, buildGreenThings } from './green/things.js';
@@ -161,6 +162,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
     junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
   solids.push(...tendLibraryBed(faces, groundAt), ...buildGates(faces, groundAt, plant));
+  solids.push(...buildIronFence(faces, { ...LOT_PARAPET, line: readMapLine(LOT_PARAPET.line), heightAt: groundAt }).solids);
   for (const { x, y, z, up, ...post } of [...lamps, ...[...junctions, gateWarning(groundAt)].map(plant)]) {
     solids.push({
       points: roundOutline(x, z, post.twin ? 0.11 : post.kind === 'lightMast' ? 0.25 : 0.06),

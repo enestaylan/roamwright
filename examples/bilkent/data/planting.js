@@ -586,7 +586,7 @@ export const MAYFEST_ROW =
   '185.4,139.6 186.1,132.9 185.6,125.5 186.3,119.4 186.2,113.1 185.3,105.8 185.6,99.2 186,92.7 186.4,86.8 185.9,80.7';
 
 /** Mown all the way out to the kerb beside the Mescit stop. */
-export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 305,88 281,112 250,131 221,145 188,146';
+export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 318,92 300,113 278,130 250,142 221,146 188,146';
 
 // The trees above the return lane stop short of the dusty point between the two rows (around/44, 94).
 const RIDGE_TIP = '222.9,-158.1 230.6,-158.6 233.8,-153 227.1,-148.2';

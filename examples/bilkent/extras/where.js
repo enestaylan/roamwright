@@ -64,7 +64,7 @@ export const CARTS = [
 const BANNERS = [
   // before the stairs up to the square, high enough to walk under
   { kind: 'polesBanner', x: -29.6, z: -13.4, turn: Math.PI, both: true, long: 5.6, high: 0.95, up: 2.7, print: { ground: 0xf2f1ec, bands: [{ from: 0, to: 0.1, colour: AMBER }, { from: 0.9, to: 1, colour: NAVY }], words: [{ text: 'WELCOME TO BILKENT', at: 0.36, high: 0.34, colour: NAVY }] } },
-  { kind: 'polesBanner', x: 214, z: 145.4, turn: 2.2, both: true, long: 6, high: 1, up: 2.6, pick: 0.8, print: { ground: 0xc8322b, words: [{ text: 'MAYFEST', at: 0.27, high: 0.5, colour: WHITE }] } },
+  { kind: 'polesBanner', x: 212.4, z: 141.4, turn: 2.2, both: true, long: 6, high: 1, up: 2.6, pick: 0.8, print: { ground: 0xc8322b, words: [{ text: 'MAYFEST', at: 0.27, high: 0.5, colour: WHITE }] } },
   { kind: 'featherFlag', x: 218, z: 141, turn: -0.8, name: 'MAYFEST', colour: 0xe0a326, second: 0xc8322b, pick: 0.3 },
   { kind: 'featherFlag', x: 211.6, z: 137, turn: -1, name: 'MAYFEST', colour: NAVY, second: AMBER, pick: 0.7 },
   { kind: 'featherFlag', x: -40.6, z: 268.4, turn: HALF, name: 'SPORTS', colour: NAVY, second: AMBER, pick: 0.5 },
