@@ -284,9 +284,9 @@ const BEFORE_MA = roadMarks(
  */
 export function paintedOnRoads(isAlone, crossings) {
   return [
-    // two tracks that wheels have worn in every lane
+    // two tracks that wheels have worn in every lane; the side drives have their own asphalt (`around/side-drives.js`)
     ...streets.flatMap(road =>
-      road.width < 5.5 ? [] : openParts(road.line, isAlone(road, 0.3)).map(line => ({ ...ASPHALT, line, width: 6.2, seed: 2, follows: true, edge: false })),
+      road.width < 5.5 || road.isDrive ? [] : openParts(road.line, isAlone(road, 0.3)).map(line => ({ ...ASPHALT, line, width: 6.2, seed: 2, follows: true, edge: false })),
     ),
     ...streets.flatMap(road => {
       // The broken yellow line stops where 1598 becomes a parking aisle below the ridge.

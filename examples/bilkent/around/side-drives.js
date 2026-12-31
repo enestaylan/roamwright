@@ -14,27 +14,24 @@ import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
 
 const drives = ROUND_ROADS.filter(({ isDrive }) => isDrive),
   legs = ROUND_ROADS.filter(({ leg }) => leg === 'south' || leg === 'north'),
+  atBoulevard = ([x, z]) => legs.some(({ line }) => nearestOnLine(line, x, z).away < 1),
   HOTEL = new Set([227268457, 227268495, 227268534]), // laid with grey pavers up to the boulevard's asphalt (road/23)
   PAVERS = { surface: 'setts', seed: 6, colour: 0x9c978d, wear: 0.62 },
-  WORN = { colour: 0x98948c, wear: 0.62 }, // older than the boulevard, patched and paler (road/21, 35)
+  WORN = { colour: 0x8a867f, wear: 0.66 }, // older than the boulevard's and patched, of the same grey (road/21, 35)
   FRESH = { colour: 0x6d6c6b, wear: 0.4 }; // 1600. Cadde was laid anew
 
 /**
  * @param {object} asphalt The boulevard's, with its height and its group.
- * @returns {object[]} Areas over the road sheet, which trims them at its kerbs: each drive in its own stuff, then the boulevard's as far as the corners of the mouth go round.
+ * @returns {object[]} Areas over the road sheet, which trims them at its kerbs: each drive in its own stuff out to the corners of its mouth, under the boulevard's, whose edge runs straight past.
  */
 export const sideDriveAreas = asphalt => [
-  ...drives.map(({ way, name, line, width }) => ({
-    ...asphalt,
-    ...(HOTEL.has(way) ? PAVERS : name ? FRESH : WORN),
-    line,
-    width: width + 1,
-  })),
-  ...drives.flatMap(({ line, width }) =>
-    [line[0], line.at(-1)]
-      .filter(([x, z]) => legs.some(leg => nearestOnLine(leg.line, x, z).away < 1))
-      .map(([x, z]) => ({ ...asphalt, points: roundOutline(x, z, width / 2 + 2.4) })),
-  ),
+  ...drives.flatMap(({ way, name, line, width }) => {
+    const stuff = { ...asphalt, ...(HOTEL.has(way) ? PAVERS : name ? FRESH : WORN) };
+    return [
+      { ...stuff, line, width: width + 1 },
+      ...[line[0], line.at(-1)].filter(atBoulevard).map(([x, z]) => ({ ...stuff, points: roundOutline(x, z, width / 2 + 9) })),
+    ];
+  }),
 ];
 
 /**
@@ -75,3 +72,9 @@ export function buildSideDrives(faces, groundAt, plant) {
     }),
   ];
 }
+
+/** Where no tree may stand: what is at the gates has room, and who drives in sees it. Corners `[x, z]`. */
+export const GATE_ROOM = DRIVE_THINGS.flatMap(({ kind, x, z, solid, ax, az, long = 0 }) => {
+  if (!solid && kind !== 'boom') return [];
+  return [roundOutline(x + (ax * long) / 2, z + (az * long) / 2, long / 2 + (kind === 'roadSign' ? 1.5 : 4))];
+});
