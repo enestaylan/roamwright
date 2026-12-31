@@ -169,7 +169,7 @@ export const DRY_SHRUBS = [
 ]; // prettier-ignore
 
 /** The sun-bleached asphalt of the car park on 1598. Cadde. */
-export const PALE_ASPHALT = 0xb5b0a4;
+export const PALE_ASPHALT = 0xc4bfb3;
 
 /** West of the sports hall, facing the traffic to the right. The posts follow the back of the kerb round the bend between the two drives (south-middle/30, 112, 118). */
 export const GUARD_RAIL = {

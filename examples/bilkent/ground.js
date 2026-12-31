@@ -81,6 +81,7 @@ import { onRoads } from './roads.js';
 import {
   ASPHALT,
   HEXAGONS,
+  INTERLOCKED,
   KERB,
   KERB_WIDTH,
   PAINT,
@@ -103,7 +104,7 @@ import { WALKS } from './walks.js';
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
   STEPPE = { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: 4, covered: true }, // brown earth through dry grass, measured in photographs from the boulevard
   SLOPE = 2, // which of the map's greens is no lawn but the dry hills to the south-east, set with pines
-  KERBSTONE = { width: KERB_WIDTH, surface: 'granite', colour: 0xb7a597, wear: 0.5, seed: KERB_STONES },
+  KERBSTONE = { width: KERB_WIDTH, surface: 'granite', colour: 0xae9d89, wear: 0.5, seed: KERB_STONES },
   LAWN = { surface: 'grass', colour: 0x586046, wear: 0.45, seed: GRASS_LITTER.leaves },
   BED = {
     surface: 'grass',
@@ -123,7 +124,7 @@ const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0
     sett: { surface: 'setts', colour: 0xb0afaa, seed: 4 },
     concrete: { surface: 'concrete', colour: 0xa29e96 },
     red: { surface: 'setts', colour: 0xb99a92, seed: 4 }, // small square ones with a pattern, faded
-    asphalt: { surface: 'asphalt', colour: 0xa5a29a },
+    asphalt: { surface: 'asphalt', colour: 0xb3b0a7 },
   };
 
 /** @param {string} surface As `surfaceAt` names it. @returns {boolean} Whether plants, posts and signs stand in it: whatever else is laid is walked or driven on, or lies in a house. */
@@ -400,11 +401,11 @@ export function campusGround(plans) {
       ...LANDING,
     })),
     worn = new Map([
-      [COMMITTEE_PARK, 0xa6aaa7],
-      [MARKET_PARK, 0xbdb6aa],
+      [COMMITTEE_PARK, 0xb3b6b2],
+      [MARKET_PARK, 0xcac3b6],
       [SPORTS_HALL_PARK, PALE_ASPHALT],
-      [WORKS_PARK, 0x9e978d],
-      [LOWER_PARK, 0xc5c0b6],
+      [WORKS_PARK, 0xaaa398],
+      [LOWER_PARK, 0xd0cbc1],
       ...Array.from(RIDGE_ROWS.keys(), line => [line, PALE_ASPHALT]),
     ]),
     avenue = ROUND_ROADS.filter(road => road.isAvenue),
@@ -414,7 +415,7 @@ export function campusGround(plans) {
     asphalt = sheet.flatMap(({ lot, points }) =>
       lot === undefined || lot >= PAVED_LOTS.length
         ? []
-        : [{ ...ASPHALT, colour: worn.get(PARKING[lot]) ?? 0xa6a49b, seed: 0, points, edge: false }],
+        : [{ ...ASPHALT, colour: worn.get(PARKING[lot]) ?? 0xb7b5ab, seed: 0, points, edge: false }],
     ),
     ways = paths
       .filter(path => !path.gradeOnly)
@@ -510,6 +511,7 @@ export function campusGround(plans) {
       { ...BASALT, pattern: 'rows' },
       { ...BASALT, pattern: 'hexagons', sett: 0.14, joint: 0.009, dark: 0.75, spread: 0.39, relief: 0.007 },
       HEXAGONS,
+      INTERLOCKED,
     ],
     water: { color: 0x777043, clear: 0.18, skyShare: 0.16, around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
     cover: grassOfCampus(),

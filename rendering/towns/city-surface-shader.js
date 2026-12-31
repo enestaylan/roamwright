@@ -33,8 +33,8 @@ uniform vec4 uLampRect;
 uniform vec3 uLampColour, uBeamRect, uSkylight, uCovered;
 uniform mat3 uGlowColours;
 uniform float uWet, uNight, uGleam, uMirrorOn, uPolish, uPlain, uDamp, uIndoors, uSkyDark;
-uniform vec4 uSettFans[20];
-uniform vec2 uSettTrim[5], uTravertine;
+uniform vec4 uSettFans[24];
+uniform vec2 uSettTrim[6], uTravertine;
 ${streetHeightFragment}
 ${lampSpillRead}varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
 float cityGloss, cityMetal, cityGlow, cityRough, cityStands;
@@ -85,7 +85,13 @@ void cityCourses(vec2 q, vec4 laid, float panel, float pattern, out vec2 f, out 
     whole = vec3(0.0);
     return;
   }
-  if (pattern == 2.0) {
+  if (pattern == 5.0) {
+    // Cast pavers twice as long as broad, half a stone on from row to row. Both long sides step aside at mid-length by the same way, so that each holds the next.
+    float along = q.y / (2.0 * laid.y), step_ = 0.12 * laid.y * clamp(5.0 * (abs(fract(along) - 0.5) * 4.0 - 1.0), -1.0, 1.0);
+    cell = vec2((q.x + step_) / laid.y, along);
+    cell.y += 0.5 * mod(floor(cell.x), 2.0);
+    whole = vec3(0.0);
+  } else if (pattern == 2.0) {
     cell = q / laid.y;
     cell.x += 0.5 * mod(floor(cell.y), 2.0);
     whole = vec3(0.0);
@@ -281,13 +287,13 @@ const grounds = /* glsl */ `
     tone = mix(tone, mix(vec3(2.6, 2.4, 2.0), vec3(1.5, 0.95, 0.5), step(0.985, bit)), near * step(0.962, bit) * step(off, 0.1 + 0.2 * mid.g) * step(length(fract(bits) - 0.5), 0.42));
     cityGloss = 0.35 * smoothstep(0.55, 0.7, broad.b + 0.3 * silt - 0.1) * silt; relief = 0.7 + 0.3 * stones; cityRough = 0.88; cityStands = 0.004;
   } else if (${is('setts')}) {
-    if (seed > 3.5 && seed < 8.5) {
+    if (seed > 3.5 && seed < 9.5) {
       int row = 4 * int(seed - 3.5); vec4 laid = uSettFans[row], look = uSettFans[row + 1], frame = uSettFans[row + 2], course = uSettFans[row + 3]; vec2 f, one; vec3 whole;
       cityCourses(q + 0.016 * (mid.rg - 0.5), laid, frame.x, course.x, f, one, whole);
-      // split by hand: each stone its own size, a little out of line, its corners knocked round
-      float h = cityHash(one), hue = cityHash(one.yx + 7.0) - 0.5, far = smoothstep(0.3, 1.1, pixel / laid.y), askew = 0.16 * (cityHash(one + 3.0) - 0.5); vec2 own = vec2(cityHash(one + 11.0), cityHash(one.yx + 23.0)), p = (f - 0.5) * laid.y;
-      p += askew * vec2(-p.y, p.x) + 0.5 * laid.z * (own - 0.5) + 0.0035 * (mid.gb - 0.5) + 0.004 * (fine.rb - 0.5); float corner = laid.y * (0.065 + 0.095 * own.x);
-      vec2 e = abs(p) - (0.5 * laid.y - laid.z) * (1.0 - 0.095 * own.yx) + corner;
+      // split by hand: each stone its own size, a little out of line, its corners knocked round; one that is cast (cut) hardly so
+      float h = cityHash(one), hue = cityHash(one.yx + 7.0) - 0.5, far = smoothstep(0.3, 1.1, pixel / laid.y), cut = course.x == 5.0 ? 0.2 : 1.0, askew = 0.16 * cut * (cityHash(one + 3.0) - 0.5); vec2 own = vec2(cityHash(one + 11.0), cityHash(one.yx + 23.0)), size = course.x == 5.0 ? vec2(laid.y, 2.0 * laid.y) : vec2(laid.y), p = (f - 0.5) * size;
+      p += askew * vec2(-p.y, p.x) + 0.5 * laid.z * cut * (own - 0.5) + 0.0035 * (mid.gb - 0.5) + 0.004 * (fine.rb - 0.5); float corner = laid.y * (0.065 + 0.095 * own.x);
+      vec2 e = abs(p) - (0.5 * size - laid.z) * (1.0 - 0.095 * cut * own.yx) + corner;
       // Fold the six edges onto the two nearest face normals before rounding the corner.
       if (course.x == 4.0) {
         vec2 v = abs(p);
@@ -336,8 +342,8 @@ const grounds = /* glsl */ `
     bool coping = seed == ${COPING}.0;
     float c = coping ? q.x : max(q.x, q.y) / 0.92, toJoint = min(fract(c), 1.0 - fract(c)) * (coping ? 0.24 : 0.92), worn = step(${KERB_STONES - 0.5}, seed),
       // worn stones stand apart, their corners broken off here and there
-      joint = cityJoint(toJoint - worn * (0.006 + 0.03 * smoothstep(0.6, 0.75, mid.r)), 0.005, coping ? max(dq.x * 0.24, dq.y) : pixel);
-    tone *= (0.72 + 0.56 * mix(fine.g, 0.5, smoothstep(0.004, 0.02, pixel))) * (0.84 + 0.3 * mid.r) * (0.9 + 0.2 * cityHash(vec2(floor(c), 3.0))) * (1.0 - mix(0.6, 0.78, worn) * joint); relief = 1.0 - joint; cityRough = 0.7; cityStands = 0.004;
+      joint = cityJoint(toJoint - worn * (0.002 + 0.016 * smoothstep(0.62, 0.8, mid.r)), 0.005, coping ? max(dq.x * 0.24, dq.y) : pixel);
+    tone *= (0.72 + 0.56 * mix(fine.g, 0.5, smoothstep(0.004, 0.02, pixel))) * (0.84 + 0.3 * mid.r) * (0.9 + 0.2 * cityHash(vec2(floor(c), 3.0))) * mix(vec3(1.0), mix(vec3(0.4), vec3(0.5, 0.45, 0.37), worn), joint); relief = 1.0 - joint; cityRough = 0.7; cityStands = 0.004; // earth fills what stands open between worn ones
   } else if (${is('marking')}) {
     // paint worn off the crowns of the stones first, so that the road shows through; its ends ragged
     // while it is hardly worn it thins grain by grain: a broad field of it would else open in clouds, as a pool shows the sky
@@ -395,7 +401,7 @@ export const cityColour = /* glsl */ `
       float low = vL.y - vStreet, foot = low < 4.0 && kind != ${SURFACE.quay} ? 1.0 - smoothstep(0.0, 0.3 + 0.8 * mid.r + 0.5 * streak.g, low - 0.1) : 0.0, hands = low < 3.0 && kind != ${SURFACE.quay} ? wear * (1.0 - smoothstep(1.2, 2.6, low)) * smoothstep(0.45, 0.7, broad.r) : 0.0;
       if (kind == ${SURFACE.quay}) { drips *= 0.6; grime *= 0.4; }
       diffuseColor.rgb *= 1.0 - clamp(drips * 0.5, 0.0, 0.6);
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.078, 0.068), clamp(grime * 0.34 + hands * 0.16 + foot * (0.2 + 0.42 * wear) * (seed > ${KERB_STONES - 0.5} && ${is('granite')} ? 0.3 : 1.0), 0.0, 0.75));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.078, 0.068), clamp(grime * 0.34 + hands * 0.16 + foot * (0.2 + 0.42 * wear) * (seed > ${KERB_STONES - 0.5} && ${is('granite')} ? 0.12 : 1.0), 0.0, 0.75));
       // moss creeps up out of the pavement's edge where it is always damp
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.065, 0.025), foot * wear * smoothstep(0.6, 0.8, broad.b) * 0.6);
     }

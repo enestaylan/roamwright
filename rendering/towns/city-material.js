@@ -108,13 +108,13 @@ export function darkMap() {
 }
 
 /**
- * Stone cubes laid in overlapping fans, mirrored quarter circles, rows or concentric rings, or six-sided pavers, for `setts` of the seeds 4 to 8: one row for each seed. A row changes what it names and has the rest from here.
+ * Stone cubes laid in overlapping fans, mirrored quarter circles, rows or concentric rings, or cast pavers, six-sided or interlocked, for `setts` of the seeds 4 to 9: one row for each seed. A row changes what it names and has the rest from here.
  *
- * @type {{ wide: number, sett: number, joint: number, low: number, dark: number, relief: number, spread: number, hues: number, panel: number, band: number, pale: number, rosy: number, trimLight: number, pattern: 'fans' | 'quarters' | 'rows' | 'rings' | 'hexagons', trim: number, length: number, moss: number }}
+ * @type {{ wide: number, sett: number, joint: number, low: number, dark: number, relief: number, spread: number, hues: number, panel: number, band: number, pale: number, rosy: number, trimLight: number, pattern: 'fans' | 'quarters' | 'rows' | 'rings' | 'hexagons' | 'interlocked', trim: number, length: number, moss: number }}
  */
 export const SETT_FANS = Object.freeze({
   wide: 0.8, // metres across a fan
-  sett: 0.056, // metres across a stone, flat to flat for hexagons
+  sett: 0.056, // metres across a stone, flat to flat for hexagons, and the breadth of an interlocked paver, which is twice as long
   joint: 0.007, // metres between two at the least: no stone is quite its full size
   low: 0.6, // how far under a fan's middle its rings have their own, of half its breadth: 0 whole rings, 1 flat arcs
   dark: 0.24, // how much darker the sand in a joint is than the stones, 0 to 1
@@ -126,18 +126,18 @@ export const SETT_FANS = Object.freeze({
   pale: 1.12, // how much lighter its stone is than the setts
   rosy: 0.4, // warmth of the strips flanking the centre course, 0 to 1
   trimLight: 1, // brightness of the flanks relative to the centre stone, in linear light
-  pattern: 'fans', // quarters turn about alternate panel corners, rings about each panel centre or the origin, hexagons are `sett` metres broad
+  pattern: 'fans', // quarters turn about alternate panel corners, rings about each panel centre or the origin, hexagons are `sett` metres broad, interlocked pavers step aside at mid-length
   trim: 0.22, // each flank as a share of the full band width, 0 to less than half
   length: 0.65, // approximate length of a stone in the centre course, metres
   moss: 0, // growth between stones on worn ground, 0 to 1
 });
-const LAYING = { fans: 0, quarters: 1, rows: 2, rings: 3, hexagons: 4 },
-  FANS = 5; // the seeds that name one
+const LAYING = { fans: 0, quarters: 1, rows: 2, rings: 3, hexagons: 4, interlocked: 5 },
+  FANS = 6; // the seeds that name one
 
 /**
  * The courses and borders of the setts as the ground's material reads them (`uSettFans`).
  *
- * @param {Partial<typeof SETT_FANS>[]} [rows=[]] At most five, for the seeds 4 to 8.
+ * @param {Partial<typeof SETT_FANS>[]} [rows=[]] At most six, for the seeds 4 to 9.
  * @returns {THREE.Vector4[]}
  */
 export const settFans = (rows = []) =>

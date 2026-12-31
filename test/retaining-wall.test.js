@@ -1,6 +1,7 @@
 // Check the actual height sampler at both edges, including walls that run against the grain of the grid.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { SURFACE } from '../geometry/builder/city-surface.js';
 import { heldHeights, workedHeights } from '../geometry/ground/ground-heights.js';
 import { retainingWall } from '../geometry/towns/retaining-wall.js';
 
@@ -34,6 +35,8 @@ test('both views keep the face, the rail and a planted lip above the same solid'
     assert.ok(parts.box[1] < 0 && parts.box[4] > 5.9);
   }
   assert.equal(body.y1, 5);
+  // the bank lies over its thickness up to the coping
+  for (const { kind } of [near, far]) assert.ok(kind.some((stuff, i) => i % 4 === 0 && stuff === SURFACE.soil));
   assert.ok(bars.length && bars.every(({ y0, y1 }) => y0 <= 5 && y1 > 5.9));
   for (const options of [{ pitch: 0 }, { lift: -1 }, { cell: 0 }, { to: plan.from }])
     assert.throws(() => retainingWall({ ...plan, ...options }), RangeError);
