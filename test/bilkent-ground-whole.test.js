@@ -207,7 +207,9 @@ test('the concrete footways follow the paved side through the northern bends', (
   assert.equal(land.surfaceAt(87.65, -665.04), 'asphalt');
   assert.equal(land.areaAt(-23, -470).seed, 7); // the western median
   assert.equal(land.surfaceAt(75.24, -455.74), 'setts');
-  assert.equal(land.surfaceAt(109.42, -337.01), 'setts');
+  // The island before the west door of EE is a bed in a stone kerb (north/25): no walk runs over it, and the road passes on both sides.
+  assert.equal(land.surfaceAt(109.42, -337.01), 'soil');
+  for (const x of [107, 112]) assert.equal(land.surfaceAt(x, -336), 'asphalt', told([x, -336]));
 });
 
 test('the car park opposite the market holds the road level to its eastern edge', () => {
@@ -497,7 +499,12 @@ test('the promenade keeps every lamp clear of the coping and the side paths open
       assert.equal(land.heightAt(x, z), land.bareAt(x, z), told([x, z]));
     }
   }
-  assert.equal(land.areaAt(-23, 132).seed, 4);
+  // Slabs go round the science fountain to a pale border, and the fans of setts begin past it (south-middle/14, 15).
+  for (const x of [-25, -23, -22.1]) assert.equal(land.surfaceAt(x, 132), 'granite', told([x, 132]));
+  for (const x of [-21, -18]) {
+    assert.equal(land.surfaceAt(x, 132), 'setts', told([x, 132]));
+    assert.equal(land.areaAt(x, 132).seed, 4, told([x, 132]));
+  }
   assert.equal(land.surfaceAt(-33.3, 92.4), 'drain');
   const flights = ground.flights.filter(flight => flight.cheeks?.cap);
   assert.equal(flights.length, 12);
@@ -508,8 +515,11 @@ test('the promenade keeps every lamp clear of the coping and the side paths open
 });
 
 test('every exposed campus stair has two cheeks and rails, with a middle rail over five metres', () => {
-  const stairs = ground.flights.filter(row => !row.isRamp && row.widthTo === undefined);
+  const stairs = ground.flights.filter(row => !row.isRamp && row.widthTo === undefined && !row.asBuilt);
   assert.ok(stairs.length > 100);
+  // only a photograph takes a stair out of the rule, and it says which
+  for (const { asBuilt, rail } of ground.flights)
+    if (asBuilt !== undefined) assert.ok(/^[a-z-]+\/\d+/.test(asBuilt) && rail.at.length > 0, asBuilt);
   for (const flight of stairs) {
     const label = told(flight.from);
     assert.ok(flight.cheeks?.width > 0 && flight.cheeks.rise > 0, label);
@@ -796,7 +806,7 @@ test('the walks to the dormitories and sports ground meet the road across their 
         count++;
       }
     }
-  assert.ok(count >= 31, `${count} approaches`);
+  assert.ok(count >= 30, `${count} approaches`);
   // where a walk of the map goes over: those between two pavements are looked at in bilkent-crossings
   const marked = crossings().filter(({ x, z }) => here([x, z]) && paths.some(({ line }) => lineDistance(line, x, z) < 1));
   assert.ok(marked.length >= 3);

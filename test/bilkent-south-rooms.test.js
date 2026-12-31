@@ -539,7 +539,7 @@ test('FF alternates classrooms, labs and auditoria and keeps the jury studio wor
   assert.ok(lessons.get('FF-107')(22) > 0);
 });
 
-test('V has one lift opening into all four halls with a free landing beside the washroom', () => {
+test('V has one lift opening on to the landing of the stair on all four floors, clear of the door to the washroom', () => {
   const building = readBuilding(v),
     stops = building.lifts[0].stops;
   assert.deepEqual(
@@ -547,9 +547,9 @@ test('V has one lift opening into all four halls with a free landing beside the 
     [0, 1, 2, 3],
   );
   for (const { storey, door } of stops) {
-    const hall = building.storeys[storey].rooms.find(room => room.name === 'hall'),
-      floor = floorOf(building, hall),
-      { seats } = fitRoom(building, hall, floor, { detail: 2 }),
+    const landing = building.storeys[storey].rooms.find(room => room.name === 'stairs'),
+      floor = floorOf(building, landing),
+      { seats } = fitRoom(building, landing, floor, { detail: 2 }),
       wash = building.rooms.find(room => room.name === 'washrooms' && room.storey === storey),
       other = building.doors.find(d => d.a === wash.id || d.b === wash.id);
     const washFloor = floorOf(building, wash);
@@ -558,10 +558,10 @@ test('V has one lift opening into all four halls with a free landing beside the 
         washFloor.some(part => insidePolygon(part, seat.x, seat.z)),
         seat.thing,
       );
-    assert.ok([door.a, door.b].includes(hall.id));
-    assert.ok(Math.abs(door.x - other.x) > 2);
-    for (const dx of [-0.6, 0, 0.6]) {
-      assert.ok(floor.some(part => insidePolygon(part, door.x + dx, door.z - 1.1)));
+    assert.ok([door.a, door.b].includes(landing.id));
+    assert.ok(Math.hypot(door.x - other.x, door.z - other.z) > 2);
+    for (const dz of [-0.6, 0, 0.6]) {
+      assert.ok(floor.some(part => insidePolygon(part, door.x - 1.1, door.z + dz)));
     }
     for (const seat of seats) {
       assert.ok(

@@ -6,7 +6,7 @@ export { tileGeometry, tiledMesh, tileInstances, tileMeshes, tileMeshesPaced } f
 export { scatterInstances, scatterTreeGrove, scatterTrees, scatterTussocks } from './scatter-instances.js';
 export { createTreeImpostorBatch, createTreeImpostorMaterial } from './tree-impostor.js';
 export { bakeTreeImpostorRow } from './tree-impostor-row.js';
-export { createTreeImpostorAtlas, treeImpostorAtlasBakedBy, treeImpostorAtlasOfRows } from './tree-impostor-atlas.js';
+export { createTreeImpostorAtlas, treeImpostorAtlasBakedBy, treeImpostorAtlasBy, treeImpostorAtlasOfRows } from './tree-impostor-atlas.js';
 export { batchCells, reserveCellBatch } from './cell-batch.js';
 export { createSetRaise } from './set-raise.js';
 export { createEyeOrigin } from './eye-origin.js';

@@ -15,14 +15,18 @@
  * @need fields, plots of young wood and lone trees in open country round a place
  * @module
  */
+import { createNoise } from '../../math/numbers/noise.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU, lerp } from '../../math/numbers/scalar.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 
 const CORNERS = 22, // points of a patch's edge
   ROW = 15, // metres from tree to tree in a planted plot,
-  STRAY = 0.2, // the share of that by which one stands off its row
+  STRAY = 0.2, // the share of that by which one stands off its row,
+  KEPT = 0.8, // the share of them that came up,
+  FAILED = 0.44, // and in a plot with gaps, how much of it lies in them
   YOUNG = [0.4, 0.8], // how tall they are, least and most, as shares of a grown one
+  { vnoise } = createNoise(0),
   AVENUE = 17, // and along a road
   VERGE = 4; // metres from a road's edge to its trees
 
@@ -119,8 +123,9 @@ function stretchesNear(roads) {
  * @param {object} o
  * @param {number} o.seed @param {number} o.reach Metres from the origin, east and west, north and south, within which they stand.
  * @param {(x: number, z: number) => boolean} o.inside What is the place itself, where none of these stand.
- * @param {{ points: number[][], apart?: number, sizes?: number[] }[]} [o.planted=[]] Patches that are planted with young trees in rows: `apart` metres from one to the next (15), of `sizes`
- *   from the least to the most, shares of a grown one.
+ * @param {{ points: number[][], apart?: number, sizes?: number[], stray?: number, kept?: number, gaps?: number }[]} [o.planted=[]] Patches that are planted with young trees in rows: `apart`
+ *   metres from one to the next (15), of `sizes` from the least to the most, shares of a grown one. Where many died the rows are hard to tell: `stray`, the share of `apart` by which one stands
+ *   off its row (0.2), `kept`, the share that came up (0.8), and `gaps`, about how many metres from one bare place among them to the next (0: none).
  * @param {{ line: number[][], width: number }[]} [o.roads=[]] No tree stands on these; `[x, z]` points. @param {number} [o.lined=7] The width from which on a road has a row of trees, metres.
  * @param {number} [o.alone=260] How many stand by themselves.
  * @returns {{ x: number, z: number, isPlanted: boolean, size: number }[]} `size` as a share of a grown one.
@@ -128,14 +133,14 @@ function stretchesNear(roads) {
 export function countryTrees({ seed, reach, inside, planted = [], roads = [], lined = 7, alone = 260 }) {
   const random = mulberry32(seed),
     trees = [];
-  for (const { points, apart = ROW, sizes: [least, most] = YOUNG } of planted) {
+  for (const { points, apart = ROW, sizes: [least, most] = YOUNG, stray = STRAY, kept = KEPT, gaps = 0 } of planted) {
     const [xs, zs] = [points.map(p => p[0]), points.map(p => p[1])];
     for (let x = Math.min(...xs); x < Math.max(...xs); x += apart)
       for (let z = Math.min(...zs); z < Math.max(...zs); z += apart)
-        if (insidePolygon(points, x, z) && random() < 0.8)
+        if (insidePolygon(points, x, z) && random() < kept && (!gaps || vnoise(x / gaps, z / gaps, seed) > FAILED))
           trees.push({
-            x: x + STRAY * apart * random(),
-            z: z + STRAY * apart * random(),
+            x: x + stray * apart * random(),
+            z: z + stray * apart * random(),
             isPlanted: true,
             size: lerp(least, most, random()),
           });

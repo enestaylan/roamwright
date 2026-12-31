@@ -9,6 +9,8 @@
  * the road between 44. and 46. Lojman bent by up to 5 m and the bends by 2. and 16. Lojman eased by up to 1.4 m for the pavements.
  * @module
  */
+
+import { SLOT_WAY } from '../around/slot-path.js';
 import { AVENUE } from './avenue.js';
 import { RAIL_GREEN } from './way-rails.js';
 
@@ -674,7 +676,7 @@ export const PATHS = [
     line: '-147.0,598.0 -142.8,598.5 -138.8,599.9 -135.2,602.1 -132.1,605.2 -129.9,608.8 -128.5,612.8 -128.0,617.0 -128.5,621.2 -129.9,625.2 -132.1,628.8 -135.2,631.9 -138.8,634.1 -142.8,635.5 -147.0,636.0 -151.2,635.5 -155.2,634.1 -158.8,631.9 -161.9,628.8 -164.1,625.2 -165.5,621.2 -166.0,617.0 -165.5,612.8 -164.1,608.8 -161.9,605.2 -158.8,602.1 -155.2,599.9 -151.2,598.5 -147.0,598.0',
   },
   { width: 2.2, line: '-147,598 -147,613' },
-  { width: 13, line: '-147,613 -147,625' },
+  { width: 13, line: '-147,613 -147,627' },
   { width: 2.4, line: '-412.6,487 -428,500 -446.6,511' }, // to the running track
   { width: 2.4, line: '-443.6,460 -462,472' },
   // what the map leaves out there, by pictures from above: the bent path down the slope, and the broad one between the football cage and the tennis courts
@@ -685,7 +687,6 @@ export const PATHS = [
   { width: 2.4, line: '-283.5,394 -289.2,407.6' },
   { width: 2.4, line: '351.5,55.6 411.3,51.1 419.3,52.1 440.8,58.5 448.2,59.6 454.1,59.6 473.6,53.8' },
   { width: 2.4, line: '45.4,-128 50.1,-125.3' },
-  { width: 2.4, line: '73.6,205.2 73,221.7' },
   { width: 2.4, line: '-84.7,122.1 -84.8,127.3' },
   { width: 2.4, line: '58.6,146 58.7,135.9' },
   { width: 2.4, line: '42.7,189.4 48,182.1' },
@@ -697,7 +698,7 @@ export const PATHS = [
   { width: 2.4, line: '103.8,-82.3 100.2,-81.9 75.6,-79.4 43.2,-95.7 33,-101' },
   { width: 2.4, line: '103.2,-126.1 96.4,-114 75.6,-79.4' },
   { width: 2.4, line: '55.6,-326.4 61.9,-323 78.8,-314.4' },
-  { width: 2.4, line: '82.1,-369.9 64.2,-339.5' },
+  { width: 2.4, line: '82.1,-369.9 64.2,-339.5 62.7,-337' },
   { width: 2.4, line: '74.7,-306.8 78.8,-314.4 80.2,-317.1 86,-316.3' },
   { width: 2.4, surface: 'asphalt', line: '-17,-83.5 -1.8,-82.6 16,-71.3' },
   { width: 2.4, line: '91.6,111.1 94.7,106.9 103.4,99.6 103.4,98' },
@@ -706,14 +707,14 @@ export const PATHS = [
   { width: 2.4, line: '78.1,160.5 74.8,160.4 54.9,160.2 48.5,160.1 48,182.1 77.6,182.3 78.1,160.5' },
   { width: 2.4, line: '-3.2,370.6 -9.4,370.5 -9.7,377.3' },
   { width: 2.4, line: '0.1,69 16.9,56.2 28.9,56.9' },
-  { width: 2.4, line: '45.1,-189.4 62,-180.3 67.1,-177.8' },
+  { width: 2.4, line: '45.1,-189.4 62,-180.3 67.1,-177.8 71.4,-175.7' },
   { width: 2.4, line: '-100.7,-14 -74.5,12 -49.3,14.4' },
   { width: 6, line: '-11.8,62.4 -25.1,61.7 -31.7,61.4 -37.8,61.1 -51.6,60.5 -78.7,59.2 -114.6,57.5' },
-  { width: 2.4, surface: 'red', line: '3.5,205.2 38.9,208 46.9,213.1 90.3,215.6 103.6,201.5 104,197.4 100.4,197.2' },
+  { width: 2.4, surface: 'red', line: SLOT_WAY },
   { width: 2.4, line: '126.8,-330.2 116.8,-329.5' },
   { width: 2.4, line: '204.4,-330.9 192.3,-331' },
   { width: 2.4, line: '179.6,-331.1 174.8,-331.1' },
-  { width: 2.4, line: '89,222.3 89.1,219.1 102.4,219.6 112.5,219.9' },
+  { width: 6, line: '101.2,219.6 112.5,219.9' },
   {
     width: 2.4,
     surface: 'sett',
@@ -929,16 +930,16 @@ export const PATHS = [
   { width: 2.4, line: '-220.8,469.7 -221.8,457.9' },
   { width: 2.4, line: '-246.7,491.8 -259.4,506.4 -258.9,520.8 -273.6,525.7' },
   { width: 2.4, line: '-18.6,360.1 -11.3,368.4' },
-  { width: 2.4, line: '-188.6,533.4 -178.3,532.5' },
+  { width: 2.4, line: '-195.8,534.1 -188.6,533.4 -178.3,532.5' },
   { width: 2.4, line: '-110.2,491.7 -132.5,487.4' },
-  { width: 2.4, line: '-79.5,545.9 -91.8,543.2' },
+  { width: 2.4, line: '-79.5,545.9 -91.8,543.2 -96.6,542.1' },
   { width: 2.4, line: '-96.6,542.1 -97.7,547.1 -117.4,543.1' },
-  { width: 2.4, line: '-95.9,505.8 -93.7,510.1 -76,512.7' },
+  { width: 2.4, line: '-95.8,498.6 -95.9,505.8 -93.7,510.1 -76,512.7' },
   { width: 2.4, line: '-81.6,511.9 -81.7,492.7' },
   { width: 2.4, line: '-20,-496.2 32.9,-498.3 40.7,-497 48.5,-493.3 56,-487.8' },
   { width: 2.4, line: '-188.2,438.1 -229.5,440.4 -228.8,458.3 -187.2,456.4' },
   { width: 2.4, line: '-117,486.1 -81.7,492.7' },
-  { width: 2.4, line: '303.7,-615.1 303.4,-649.6' },
+  { width: 2.4, line: '303.7,-615.1 303.4,-654.9' },
   { width: 2.4, line: '326.3,-780.5 326.2,-802 329.2,-828' },
   {
     width: 2.4,
@@ -949,7 +950,6 @@ export const PATHS = [
   { width: 2.4, line: '586.7,-609.9 566.8,-614.8' },
   { width: 2.4, line: '100.7,-490.3 94.7,-488.4 87.6,-488.4 62.7,-492.2' },
   { width: 2.4, line: '-276.8,473.6 -267.7,621.6' },
-  { width: 2.4, surface: 'asphalt', line: '55.9,583.3 74.8,602 78.8,610.9 78.4,627.1 69.6,632.7' },
   { width: 2.4, line: '170.1,-490.8 156,-491.3' },
   { width: 2.4, line: '181.6,-479.6 191.3,-497.5' },
   { width: 2.4, line: '238,-588.3 213.8,-591.7 208.2,-593.2' },
@@ -1133,6 +1133,23 @@ export const LOT_PARAPET = {
   ...{ heads: 'none', rails: 0, wall: { high: 0.9, thick: 0.2, stuff: ['concrete', 0xb5b2a6, 0.5] } },
 };
 
+/**
+ * The low walls that nothing stands on, as `buildIronFence` has them: that parapet, and before the east front of EE the white one that holds the foot of the slope, and the white kerbs that part the
+ * bays from the island and from the way in (north/90).
+ */
+export const LOW_WALLS = [
+  LOT_PARAPET,
+  ...[
+    { line: '186,-296.7 182.4,-296.5', high: 0.42 },
+    { line: '182.4,-296.5 175.5,-296.3', high: 0.8 },
+    { line: '196.5,-297.3 196.5,-304.75 189.8,-304.75', high: 0.17, thick: 0.28 },
+    { line: '195.2,-310.2 189.8,-310.2', high: 0.17, thick: 0.28 },
+  ].map(({ line, high, thick = 0.22 }) => ({ line, heads: 'none', rails: 0, wall: { high, thick, stuff: ['concrete', 0xe9e6de, 0.4] } })),
+];
+
+/** The car park before the east front of EE: a row of bays along the hedge at the slope's foot, another behind the island by the road, the way in between (north/90). */
+export const ELECTRICAL_PARK = '182,-319.2 197.8,-319.1 197.5,-297.1 181.8,-297.3';
+
 /** The narrow car park before the committee house, where the cars stand parallel to its aisle. */
 export const COMMITTEE_PARK = '105.5,-451.2 95.9,-442.5 112.3,-424.4 121.9,-433.1';
 
@@ -1199,7 +1216,7 @@ export const PARKING = [
   MARKET_PARK,
   '210.1,-330.3 211.1,-282.1 204.8,-282 204.4,-330.1',
   BANK_ROW,
-  '182,-319.2 197.8,-319.1 197.5,-297.1 181.8,-297.3',
+  ELECTRICAL_PARK,
   '92.2,-311.2 99.9,-325.5 86.7,-332.5 79,-318.2',
   '44.2,28.8 65.3,29.2 65.5,22.6 102.2,23.5 102.2,11.8 98.4,9 45,7.7',
   '25.9,-310.9 40.1,-302.7 64.2,-339.5 49.1,-348.1',

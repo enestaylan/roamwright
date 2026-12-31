@@ -6,11 +6,14 @@ import { outlines } from '../examples/bilkent/country.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { buildSlope } from '../examples/bilkent/lojmans/slope.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
+import { lowDecks } from '../geometry/premises/around-house.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const land = layCountry(campusGround(laidPlans)),
   isBuilt = (x, z) => outlines.some(points => insidePolygon(points, x, z)),
+  decks = laidPlans.flatMap(plan => lowDecks(plan, land.heightAt)), // over these one walks, and sees no ground
+  isDecked = (x, z) => decks.some(points => insidePolygon(points, x, z)),
   told = ([x, z], off) => `${off.toFixed(2)} m at ${x.toFixed(1)},${z.toFixed(1)}`;
 
 // Where a wall's foot goes down and up again as it should, and what does it there.
@@ -45,7 +48,7 @@ test('the ground along the foot of a wall does not dip and rise again', () => {
       const row = [];
       for (let along = 0.5; along <= long - 0.5; along += 0.5) {
         const place = at(along, 0.7);
-        if (!isBuilt(...place)) row.push({ along, place, y: land.heightAt(...place) });
+        if (!isBuilt(...place) && !isDecked(...place)) row.push({ along, place, y: land.heightAt(...place) });
       }
       let worst = null;
       for (const { along, place, y } of row) {

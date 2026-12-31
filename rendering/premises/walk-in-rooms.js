@@ -77,7 +77,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     built.set(id, { ...drawn, removals });
     const work = drawn.ready
       .then(() => {
-        for (const each of hung.values()) if (sidesOf(each.door).includes(id)) lightDoor(each);
+        for (const each of hung.values()) if (sidesOf(each.door).includes(id)) lightSoon(each);
       })
       .finally(() => works.delete(work));
     works.add(work);
@@ -91,11 +91,13 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     onSeats.changed();
   }
   const sidesOf = door => [door.a, door.b].map(room => (room === null || building.rooms[room].isSky ? null : building.rooms[room].cell)),
-    lightDoor = each =>
-      each.lightBy(sidesOf(each.door).map(id => (id === null ? null : built.get(id)?.light.context ? built.get(id).light : null)));
-  function hang(door) {
+    lightsOf = ({ door }) => sidesOf(door).map(id => (id === null ? null : built.get(id)?.light.context ? built.get(id).light : null)),
+    lightSoon = each => void each.lightSoon(lightsOf(each), { yieldFrame: yieldFrame ?? kit.turns.join(), bakeWorker: kit.bakeWorker });
+  // `isFar`: it is seen from out of doors, and may be lit over the next frames.
+  function hang(door, isFar) {
     const each = drawDoor({ door, building, materials: kit.inside });
-    lightDoor(each);
+    if (isFar) lightSoon(each);
+    else each.lightBy(lightsOf(each));
     stands.add(each.group);
     hung.set(door.id, each);
     if (door.lift) liftOf(door.lift).dress(each);
@@ -165,7 +167,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
   function update(dt, { camera, bodies, visitor, lightDir }, { eye: [ex, ey, ez], away, isNear, coming, hasLeapt }) {
     if (expected > 0) expect(isNear && hasLeapt ? 0 : expected - dt);
     if (away > far.forgets && !coming && expected <= 0) for (const id of [...built.keys()]) letGo(id);
-    for (const door of doors) if (door.isOuter && (isNear || coming) && !hung.has(door.id)) hang(door);
+    for (const door of doors) if (door.isOuter && (isNear || coming) && !hung.has(door.id)) hang(door, true);
     if (!isNear) {
       for (const each of hung.values()) each.group.visible = false;
       glaze(() => false);
@@ -221,7 +223,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     );
     for (const door of doors) {
       const isSeen = sidesOf(door).some(id => id !== null && seen.has(id) && built.has(id));
-      if (isSeen && !hung.has(door.id)) hang(door);
+      if (isSeen && !hung.has(door.id)) hang(door, home === null);
       const each = hung.get(door.id);
       if (each) each.group.visible = isSeen || (door.isOuter && home === null);
     }

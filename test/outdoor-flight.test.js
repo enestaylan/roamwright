@@ -107,6 +107,8 @@ test('a stair between two roads fits both ends without losing risers', () => {
 });
 
 test('stairs on and beyond the seam have one set of rails and continuous walking heights', () => {
+  const asBuilt = { ...run, width: 7, rail: { at: [0] }, asBuilt: 'a photograph' };
+  assert.deepEqual(guardFlight(asBuilt), asBuilt); // its one rail, and no other
   const flights = [16, 26].map(z => guardFlight({ ...run, from: [0, z - 2], to: [0, z + 2] })),
     country = layCountry({ size: 32, flights, round: { size: 128, cell: 8 } });
   assert.equal(country.solids.length, 4);

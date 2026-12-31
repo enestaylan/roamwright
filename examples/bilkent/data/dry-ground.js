@@ -169,7 +169,7 @@ export const DRY_SHRUBS = [
 ]; // prettier-ignore
 
 /** The sun-bleached asphalt of the car park on 1598. Cadde. */
-export const PALE_ASPHALT = 0xb5b0a4;
+export const PALE_ASPHALT = 0xc4bfb3;
 
 /** West of the sports hall, facing the traffic to the right. The posts follow the back of the kerb round the bend between the two drives (south-middle/30, 112, 118). */
 export const GUARD_RAIL = {
@@ -180,4 +180,17 @@ export const GUARD_RAIL = {
   line: readMapLine(
     '-142.5,288 -139,288.2 -135.8,288.95 -132.8,290.45 -130.25,292.72 -128.45,295.45 -127.4,298.9 -126.25,306.4 -124,322.2 -123.22,325.3 -122.02,328.9',
   ),
+};
+
+/** The low wall with a dark rail over the drop between the avenue's pavement and MA's forecourt (the left edge of south-middle/49). */
+export const BRINK_RAIL = {
+  ...{
+    high: 1.1,
+    post: 2,
+    heads: 'none',
+    rail: 0.022,
+    colour: 0x2b2e30,
+    wall: { high: 0.3, thick: 0.28, stuff: ['stone', 0xb3aa9d, 0.5] },
+  },
+  line: readMapLine('100.2,216.1 103.6,214.8 106.2,211.6 107.6,207.4 108,204.3'),
 };
