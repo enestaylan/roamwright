@@ -144,6 +144,7 @@ async function build(world) {
     premises = standWorldPremises(world, { plans, awake, kit: { stock: createGoodsStock({ labels: { ...LABELS, ...CENTER_LABELS } }) } }),
     { kit } = premises,
     shape = world.workers.run('statue shape', { name: 'founder' }),
+    graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
     trees = plantCampus(world, standing, kit.outside, () => orderTrees(world.workers));
   await breathe();
   const faces = new CityFaces(),
@@ -268,8 +269,7 @@ async function build(world) {
     });
   addHouses(spaces, solidsOfCars(parked), { room: 0.2 });
   const mirror = createBasinMirror({ renderer, scene, camera, basins: land.pools, material: land.water.mesh.material });
-  const graduate = standPerson(world, { ...graduateStands, lamps: { ...graduateStands.lamps, uniforms: kit.uniforms } }),
-    ball = createGameBall(group, kit.inside.cloth),
+  const ball = createGameBall(group, kit.inside.cloth),
     birds = createStandingFlocks([...FLOCKS, ...GREEN_BIRDS], { heightAt: land.groundAt, lens: camera, random: mulberry32(SEED) });
   group.add(birds.group);
   shut.update(world.camera, world.quality?.getLevel().reach);
