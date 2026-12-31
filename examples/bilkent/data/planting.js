@@ -78,6 +78,7 @@ export const LOW = {
   dryBrush: { plant: 'thicket', size: 1.32, tones: [[3.34, 2.8, 1.4], [3.28, 2.71, 1.43], [3.52, 2.88, 1.21]] }, // prettier-ignore
   dryBramble: { plant: 'bramble', size: 0.9, tones: [[2.79, 2.51, 1.3], [2.67, 2.42, 1.25]] }, // prettier-ignore
   lilac: { plant: 'thicket', size: 1.45 },
+  laneLilac: { plant: 'thicket', size: 1.45, room: 0.3 }, // in a bed so narrow that it leans on the wall behind
   thicket: { plant: 'thicket', size: 1.2 },
   wildHedge: { plant: 'hedge', size: 1.05 },
   // Broad ivy in the shade of the boulevard trees.
@@ -366,6 +367,8 @@ export const GROUPS = [
   { at: '36.5,63 39.5,67.5 60,88.5 47,86.5 70,93', kind: 'silverBrush', reach: 1.4, count: 4, size: [0.8, 1.15] },
   // low before the spruces of the Faculty of Law
   { at: '-91.1,9.9 -96.6,10.2 -102,9.3 -107.5,9.6 -113,8.7 -118.5,9', kind: 'spreadingJuniper', reach: 1.5, count: 5, size: [1, 1.45] },
+  // clipped to one broad mound at the point of the wedge of lawn across from the monument in the gate circle (road/44)
+  { at: '419.6,-1271.6', kind: 'ball', reach: 1.75, count: 11, size: [1.45, 1.75] },
   // one by one along the drive west of NANOTAM, on its verge south of the crossing and north of its bed: none within the 7 m a crossing keeps
   { at: '-180.5,175 -178.9,175.6 -182.2,192.8 -180.35,192.3 -179.7,194.2', kind: 'ball', reach: 0.15, count: 1, size: [1.1, 1.3] },
 ]; // prettier-ignore
@@ -434,7 +437,7 @@ export const STRIPS = [
   // behind the low wall on the lane, higher than a man (south-middle/60)
   {
     line: '79,105.2 90.5,105.6',
-    low: [{ kinds: ['lilac', 'thicket', 'lilac'], every: 1.35, back: 0.35, deep: 0.9, apart: 1.1, loose: 0.3, needs: 0.5, size: [0.95, 1.35] }],
+    low: [{ kinds: ['laneLilac'], every: 1.35, back: 0.3, deep: 0.45, apart: 0.45, loose: 0.2, needs: 0.9, size: [0.95, 1.35] }],
   },
   {
     line: '-22.5,243 -21.5,214',

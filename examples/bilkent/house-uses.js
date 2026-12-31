@@ -19,13 +19,14 @@ const LISTS = {
   ],
   plant: [
     ...[0.12, 0.2, 0.28].map(along => ({ thing: 'equipmentRack', against: 'back', along })),
-    ...[0.5, 0.62].map(along => ({ thing: 'coolingBox', against: 'back', along })),
     { thing: 'fuseBox', against: 'back', along: 0.8, off: 0, up: 1.3 },
     { thing: 'ladder', against: 'left', along: 0.5 },
     { thing: 'bucket', against: 'right', along: 0.8 },
     // in a large one the machines stand in ranks with room to walk round each, and what mends them along the walls
-    ...[0.3, 0.7].flatMap(u => [0.38, 0.72].map(v => ({ thing: 'coolingBox', along: [u, v], least: 40 }))),
-    ...[0.5].flatMap(u => [0.38, 0.72].map(v => ({ thing: 'equipmentRack', along: [u, v], least: 60 }))),
+    { thing: 'roofUnit', against: 'back', along: 0.6, off: 0.5, told: { wide: 1.6, deep: 0.9, high: 1.1 }, least: 14 },
+    ...[0.3, 0.7].flatMap(u =>
+      [0.45, 0.75].map(v => ({ thing: 'roofUnit', along: [u, v], told: { wide: 2, deep: 1.1, high: 1.25 }, least: 60 })),
+    ),
     { thing: 'workBench', against: 'right', along: 0.35, least: 40 },
     { thing: 'steelShelves', against: 'left', along: 0.85, told: { color: STEEL }, least: 40 },
     { thing: 'steelShelves', against: 'right', along: 0.65, told: { color: STEEL }, least: 40 },
@@ -54,13 +55,30 @@ const guest = (along, yaw = Math.PI) => ({ thing: 'shellChair', along, yaw, aske
 const [DESK] = WORKPLACES.office,
   // what whoever works there has gathered along the walls, in the order it finds room
   GATHERED = [
-    { thing: 'bookcase', against: ['left', 'right'], along: 0.22, told: { wood: BEECH } },
-    { thing: 'fileShelves', against: ['left', 'right'], along: 0.55, told: CARTONS },
-    { thing: 'glassCabinet', against: ['right', 'back'], along: 0.2, told: { color: BEECH } },
-    { thing: 'filingCabinet', against: ['right', 'left'], along: 0.42 },
-    { thing: 'coatRail', against: ['front', 'right'], along: 0.85, off: 0, up: 0.75, told: { wide: 0.9, coats: { there: 0.5 } } },
-    { thing: 'noticeBoard', against: ['right', 'left'], along: 0.7, off: 0, up: 1.1, told: { wide: 1.2, high: 0.9 } },
-    { thing: 'pottedPlant', against: ['back', 'right', 'left'], along: 0.97, least: 18 },
+    { thing: 'bookcase', against: ['left', 'right'], along: 0.22, told: { wood: BEECH }, share: 0.85, drift: 0.2 },
+    { thing: 'fileShelves', against: ['left', 'right'], along: 0.55, told: CARTONS, share: 0.75, drift: 0.25 },
+    { thing: 'glassCabinet', against: ['right', 'back'], along: 0.2, told: { color: BEECH }, share: 0.5, drift: 0.2 },
+    { thing: 'filingCabinet', against: ['right', 'left'], along: 0.42, share: 0.7, drift: 0.3 },
+    {
+      thing: 'coatRail',
+      against: ['front', 'right'],
+      along: 0.85,
+      off: 0,
+      up: 0.75,
+      told: { wide: 0.9, coats: { there: 0.5 } },
+      share: 0.65,
+    },
+    {
+      thing: 'noticeBoard',
+      against: ['right', 'left'],
+      along: 0.7,
+      off: 0,
+      up: 1.1,
+      told: { wide: 1.2, high: 0.9 },
+      share: 0.55,
+      drift: 0.2,
+    },
+    { thing: 'pottedPlant', against: ['back', 'right', 'left'], along: 0.97, least: 18, share: 0.6 },
     { thing: 'wasteBin', against: ['back', 'left'], along: 0.3 },
   ];
 
@@ -73,7 +91,7 @@ const STAFF_OFFICE = [
   {
     thing: 'footTable',
     along: [0.8, 0.8],
-    ...{ seats: 'shellChair', sides: 2, many: 1, askew: 0.6, least: 24 },
+    ...{ seats: 'shellChair', sides: 2, many: 1, askew: 0.6, least: 24, share: 0.7 },
     bears: [['papers', -0.2, 0.2], ['teaGlass', 0.4, -0.1]], // prettier-ignore
   },
 ];

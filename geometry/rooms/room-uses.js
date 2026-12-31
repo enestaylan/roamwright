@@ -63,7 +63,11 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {number} [every] Of what is `against` a wall, the metres after which it comes again, all along it; where a door is in the way it is left out. `against: 'long'` is the two longer walls, as a corridor's.
  * @property {Array<Placed>} [of] Of such a row, what comes in turn, each a row of its own: a picture, a board, a bench.
  * @property {number} [least=0] It is only there where the room is at least so many square metres.
- * @property {boolean} [needed] Without it the room is not what its use says, as a washroom without a closet: where it finds no place `furnishRoom` names it in `missing`.
+ * @property {number} [share=1] In what share of the rooms it stands at all, each room by its own chance (`seed`): 0.6, a coat rail in three offices out of five. So that one use makes many rooms of
+ *   one kind and no two alike. What is told `next` after one left out stands in line with the one before that.
+ * @property {number} [drift=0] How far its place `along` moves from room to room, to either side, as a share of the wall or of the room.
+ * @property {boolean} [needed] Without it the room is not what its use says, as a washroom without a closet: where its own place is taken it goes elsewhere in the room, as the first thing told of any
+ *   use does, and where it finds none at all `furnishRoom` names it in `missing`.
  */
 
 const SETTING = [
@@ -203,6 +207,7 @@ const BACKS = { back: 0, left: Math.PI / 2, front: Math.PI, right: -Math.PI / 2 
   CLEAR_OF = 0.0015, // metres between it and what is laid on it
   CLEAR = 0.75, // metres kept free round each door
   NEAR = 40, // places tried for one of many, where the others are out of line
+  ELSEWHERE = [0.5, 0.35, 0.65, 0.2, 0.8, 0.08, 0.92], // the places tried for what a room is for, where its own is taken
   STRAYS = [0.3, 0.35]; // metres, and radians, the most that one of many is moved out of its line and turned
 
 // The floor a thing takes when it stands turned: only quarter turns are laid out exactly, others by the square about them.
@@ -473,7 +478,20 @@ export function* furnishingSteps(room, use, options) {
       return;
     }
   }
-  for (const row of rows) {
+  // What a room is for stands somewhere in it, though a door or a corner has its place: further along its wall, at another wall, or anywhere on the floor.
+  const elsewhere = ({ next: _next, ...row }) =>
+    row.against
+      ? [row.against, 'back', 'left', 'right', 'front'].flat().flatMap(against => ELSEWHERE.map(along => ({ ...row, against, along })))
+      : ELSEWHERE.flatMap(down => ELSEWHERE.map(across => ({ ...row, along: [across, down] })));
+  const ofThisRoom = ({ share = 1, drift = 0, ...row }, index) => {
+    const own = mulberry32(seed * 4481 + index * 97), // its own, so that the rows after it stay as they are
+      isThere = own() < share,
+      moved = at => Math.min(1, Math.max(0, at + (own() - 0.5) * 2 * drift));
+    if (!isThere) return [];
+    const isFirst = index === 0 && !isBay && row.up === undefined; // what hangs is left out where no wall is for it
+    return [{ ...row, isFirst, ...(drift && { along: Array.isArray(row.along) ? row.along.map(moved) : moved(row.along ?? 0.5) }) }];
+  };
+  for (const row of rows.flatMap(ofThisRoom)) {
     if (wide * deep < (row.least ?? 0) || (isBay && row.once)) continue;
     if (row.rows) {
       const size = sizeOf(row.thing, row.told),
@@ -512,7 +530,7 @@ export function* furnishingSteps(room, use, options) {
       }
       continue;
     }
-    if (!put(row) && row.needed) missing.push(row.thing);
+    if (!put(row) && (row.isFirst || row.needed) && !elsewhere(row).some(place => put(place))) missing.push(row.thing);
     yield;
   }
   for (const lay of later) lay();

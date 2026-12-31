@@ -83,7 +83,7 @@ const NORTH = [
         name: { text: 'CLASS OF 2019', high: 0.035, fit: 0.4, color: 0x26262a },
         under: { text: 'Department of\nElectrical and Electronics\nEngineering', high: 0.026, fit: 0.42, color: 0x26262a },
       },
-    ].map(row => ({ thing: 'roomSign', ...row, places: [[32.29, -12.6, -Math.PI / 2]] })),
+    ].map(row => ({ thing: 'roomSign', ...row, places: [[32.29, -14.7, -Math.PI / 2]] })),
   ],
   // and the one that goes off it to the south
   SPINE = [
@@ -288,7 +288,7 @@ const UNDER_EAVES = [[39.7, 8.3], [39.7, -32.9], [48, -32.9], [48, 8.3]], // pre
         cut: 'x',
         at: [42],
         parts: [
-          { name: 'atticNorth', ...way, ceiling: { high: 2.5 }, sides: { atticStair: 'open' }, things: [posters(STUDIES, [41.9, -23.2, -Math.PI / 2]), pots([40.5, -32.4])] }, // prettier-ignore
+          { name: 'atticNorth', ...way, ceiling: { high: 2.5 }, sides: { atticStair: 'open' }, things: [posters(STUDIES, [41.9, -24.2, -Math.PI / 2]), pots([40.5, -32.4])] }, // prettier-ignore
           attic('atticNorth', 'north', [-28.9, -25.4], 1),
         ],
       },
