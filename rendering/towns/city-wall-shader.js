@@ -6,6 +6,7 @@
  */
 import { GLOSS, SURFACE } from '../../geometry/builder/city-surface.js';
 
+import { cityMarble } from './city-marble.js';
 import { cityTravertine } from './city-travertine.js';
 
 /** The wall branch of `cityColour`. */
@@ -51,6 +52,8 @@ export const cityWalls = /* glsl */ `
     relief = (1.0 - joint) * (0.85 + 0.15 * fine.r); cityRough = 0.82; cityStands = 0.005;
   } else if (kind == ${SURFACE.travertine} || kind == ${SURFACE.mottledTravertine}) {
 ${cityTravertine}
+  } else if (kind == ${SURFACE.marble} || kind == ${SURFACE.honedTravertine}) {
+${cityMarble}
   } else if (kind == ${SURFACE.rubble}) {
     // broken stones laid as they fit: rows that wander, each stone its own length and shade, their corners worn round, lime between them
     // and in patches of a few metres what was mended in another age: with small stuff, or with great squared blocks, greyer or redder than the rest

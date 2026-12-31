@@ -36,6 +36,7 @@ import { STOCK_FORMS } from './stock-forms.js';
  * @property {number} gloss How smooth it is, 0 to 1.
  * @property {number} lit How much light of its own the case it stands in throws on it, beside the room's.
  * @property {number} seed
+ * @property {import('./shelved-books.js').ShelvedBooks} [books] For a shelf of books ({@link tellBooks}): which they are; `colors`, those of their covers, and `size` with how deep they are are told beside them.
  */
 
 const PLAIN = { label: null, count: [1, 1, 1], gap: 0.006, color: 0xe8e4da, lid: 0xc9cccd, full: 1, gloss: 0.5, lit: 0, seed: 1 };
@@ -61,6 +62,29 @@ export function gatherStock(builders) {
  */
 export function tellRow(into, { at }, { place, ...row }) {
   if (!STOCK_FORMS[row.form]) throw new Error(`Goods have no form "${row.form}". The forms are ${Object.keys(STOCK_FORMS).join(', ')}.`);
+  return note(into, { at, place }, row);
+}
+
+/**
+ * Tells of a shelf of books, each unlike the next.
+ *
+ * @param {object} into A table of builders that {@link gatherStock} made ready.
+ * @param {{ at?: Matrix4 | null }} own What the part was told: the frame it stands in.
+ * @param {object} row
+ * @param {import('./shelved-books.js').ShelvedBooks} row.books As `shelveBooks` gives them.
+ * @param {number} row.deep How far they reach back, metres.
+ * @param {number[]} [row.colors] Those of their covers, 0xrrggbb.
+ * @param {Matrix4} [row.place] Where their left end stands in that frame, their backs to +z.
+ * @param {number} [row.gloss=0.3] How smooth their covers are, and @param {number} [row.lit] how much light of its own the case throws on them.
+ * @returns {StockRow} As it was noted.
+ */
+export function tellBooks(into, { at }, { books, deep, place, gloss = 0.3, ...row }) {
+  const middle = new Matrix4().makeTranslation(books.wide / 2, 0, 0);
+  if (place) middle.premultiply(place);
+  return note(into, { at, place: middle }, { ...row, books, gloss, form: 'books', size: [books.wide, books.high, deep], gap: 0 });
+}
+
+function note(into, { at, place }, row) {
   const matrix = new Matrix4(),
     { M } = builderOf(into, 'cloth');
   for (const frame of [M, at, place]) if (frame) matrix.multiply(frame);
