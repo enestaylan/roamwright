@@ -27,16 +27,14 @@ export const FLAGS = { surface: 'flags', colour: 0xdedbd0, wear: 0.16, seed: 2 }
   // The middle of the slab walk to it, and where that begins by the way round the garden (road/91).
   TOMB_WALK = -48,
   TOMB_WALK_FROM = 53,
-  TOMB = [[78.5, -2.3], [78.5, 2.3], [81.7, 5.5], [86.3, 5.5], [89.5, 2.3], [89.5, -2.3], [86.3, -5.5], [81.7, -5.5]].map(([x, z]) => [x, TOMB_WALK + z]), // prettier-ignore
+  TOMB = [[78.5, -50.3], [78.5, -45.7], [81.7, -42.5], [86.3, -42.5], [89.5, -45.7], [89.5, -50.3], [86.3, -53.5], [81.7, -53.5]], // prettier-ignore
   UNDER = 4.2,
   RIM = 3.34,
   BLOOM = { thing: 'grassTufts', count: 42, wide: 0.5, deep: 0.68, high: 0.23, flowers: 0.93, flower: [0xb22d23, 0xd8392a, 0x97231e], petal: 0.058, grass: [0x607136, 0x849343] },
-  STONES = [[84, TOMB_WALK - 1.05], [84, TOMB_WALK + 1.05]]; // prettier-ignore
+  STONES = [[84, -49.05], [84, -46.95]]; // prettier-ignore
 
-// the half-round bay in the wall north of the portal, from its western end to its eastern
-const BAY = Array.from({ length: 15 }, (_, i) => [-8 * Math.cos((Math.PI * i) / 14), -76.6 - 5.8 * Math.sin((Math.PI * i) / 14)]);
-/** The northern edge of the forecourt, where a low wall stands over the bank (road/90, 91). */
-export const NORTH_EDGE = [[-33.6, -73.2], [-28, -75.4], [-22.9, -76.6], ...BAY, [22, -76.6], [37, -76.8]]; // prettier-ignore
+/** The northern edge of the forecourt, where a low wall stands over the bank, with the half-round bay north of the portal in it (road/90, 91). */
+export const NORTH_EDGE = [[-33.6, -73.2], [-28, -75.4], [-22.9, -76.6], [-8, -76.6], [-7.799, -77.891], [-7.208, -79.117], [-6.255, -80.216], [-4.988, -81.135], [-3.471, -81.826], [-1.78, -82.255], [0, -82.4], [1.78, -82.255], [3.471, -81.826], [4.988, -81.135], [6.255, -80.216], [7.208, -79.117], [7.799, -77.891], [8, -76.6], [22, -76.6], [37, -76.8]]; // prettier-ignore
 /** The paved forecourt from the head of the drive to the way out. */
 export const FORECOURT = [...NORTH_EDGE, [38.4, -70], [38, -62.6], [26, -62.2], [18.85, -63.9], [14.05, -63.9], [14.05, -69.85], [-14.05, -69.85], [-14.05, -63.9], [-18.85, -63.9], [-18.85, -53.95], [-16.9, -52], [-24, -52], [-24, -60], [-31.8, -65.4]]; // prettier-ignore
 /** The dark bands across it, `[from, to]`. */
