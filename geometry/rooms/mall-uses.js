@@ -194,14 +194,24 @@ export const MALL_USES = {
     ...['left', 'right', 'back', 'front'].map(side => pictures(side, 1.7, 3.4)),
     ...['left', 'right'].map(side => ({ thing: 'plantedWall', against: side, along: 0.5, every: 5.2 })),
   ],
-  // sold over a counter that closes the front, eaten elsewhere
+  // sold over a counter that closes the front but for a gap at its end, eaten elsewhere; the menu hangs over it, the kitchen lies behind
   foodCounter: [
-    { thing: 'warmCounter', against: 'front', along: 0.3, off: 0.45 },
-    { thing: 'coldCounter', against: 'front', next: 0 },
-    { thing: 'menuBoard', against: 'back', anyway: true, along: 0.5, off: 0, up: 2, told: { lit: true, pictures: 0.6 } },
-    { thing: 'stove', against: 'back', along: 0.3 },
-    { thing: 'steelTable', against: 'back', next: 0 },
+    { thing: 'plainCounter', against: 'front', closes: true, along: 0.02, off: 0.12, told: { wide: 0.95 }, bears: [['till', 0, -0.1]] },
+    { thing: 'warmCounter', against: 'front', closes: true, next: 0, told: { wide: 1.7 } },
+    { thing: 'coldCounter', against: 'front', closes: true, next: 0, told: { wide: 1.3 } },
+    { thing: 'menuBoard', against: 'front', closes: true, flat: true, along: 0.4, off: 0.5, up: 2.3, told: { lit: true, pictures: 0.6, panels: 4 } }, // prettier-ignore
+    { thing: 'busyStove', against: 'back', along: 0.2 },
+    {
+      thing: 'steelTable',
+      against: 'back',
+      next: 0,
+      bears: [
+        ['stockPot', -0.4, 0],
+        ['platePile', 0.4, 0],
+      ],
+    },
     { thing: 'refrigerator', against: 'back', along: 0.94 },
+    { thing: 'potShelves', against: 'left', along: 0.3 },
     { thing: 'glassRefrigerator', against: 'right', along: 0.8 },
   ],
   eatingPlace: [

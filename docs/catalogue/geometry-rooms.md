@@ -158,6 +158,24 @@ fallenDoor(room, 0, 1);
 
 **Gives back:** `fallenDoor`, `searchedHousehold`.
 
+## A restaurant or a bar laid out as I remember it, not in even rows
+
+`fromFront` of `geometry/rooms/dining-sets.js` ([Parts](part.md)). The sets of a dining room, told as one sees them on the way in: a bar with its stools, a bench along a wall with tables before it, tables with their chairs, a row of lamps. Each gives rows of things in the room's own measure, metres from the left and metres in from the open front; `fromFront` lays them all in the plan, whichever way the room looks.
+
+```js
+import { barLine, fromFront, lampRow, tables, wallBench } from 'roamwright/geometry/rooms/dining-sets.js';
+
+const things = fromFront({ area: [0, 0, 12, 14], towards: '-z' }, [
+  ...barLine({ at: [6, 12], long: 6, stools: { thing: 'highStool', high: 0.76 }, rack: { y: 4, drop: 1.9 } }),
+  ...wallBench({ at: [0.4, 6], turn: Math.PI / 2, long: 6, bench: { cloth: 0x6b4426 } }),
+  ...tables({ places: [[6, 4], [8.5, 4.2]], wide: 1.2, deep: 0.8, chairs: 4, chair: { thing: 'paddedChair', cloth: 0x5a6a4a } }),
+  ...lampRow({ from: [3.5, 12], to: [8.5, 12], y: 4, lamp: { thing: 'shadeLamp', wide: 0.3, drop: 1.6 } }),
+]);
+const room = { name: 'dining', things, towards: '-z' }; // a room of a plan, x from 0 to 12 and z from 0 to 14, open at z = 14
+```
+
+**Gives back:** The same rows with their places in the plan, `[x, z, yaw]`.
+
 ## A room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory, a shop of a mall
 
 `furnishRoom` of `geometry/rooms/room-uses.js` ([Groups and places](place.md)). A room furnished by its use: a study, a bedchamber, a hall to eat in. A use is a list of what stands in such a room and where, and a style is told to all of it at once. A world gives a use of its own as a list like these, with its own kinds in it.
