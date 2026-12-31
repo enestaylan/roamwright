@@ -27,6 +27,7 @@ import { STAFF_ROWS } from './data/staff-houses.js';
 import { WAYS_HERE } from './coffee-house/grounds.js';
 import { lojmanPlace, lojmanPlan } from './lojmans/houses.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
+import { NEW_HOUSES } from './data/since-the-map.js';
 import { KERBS, LOJMAN_GROUND } from './data/worked.js';
 import { ROUNDABOUT_LOT } from './roundabout.js';
 import { STANDS_FOR } from './dorms/numbers.js';
@@ -202,12 +203,13 @@ export const FAR_ROADS = cityRoads.filter(road => !isLaid(road));
 const TOWER = { way: 28, storeys: 28, kind: 'flats', line: '1492.8,-35.3 1519.6,-32.6 1517.2,-8.7 1490.4,-11.4' };
 
 /** The outlines of all plain houses, `[x, z]` points. */
-export const PLAIN = [...read(CAMPUS_HOUSES), ...read([...CITY_HOUSES, TOWER]).map(row => ({ ...row, isFar: true }))].map(
-  ({ line, ...row }) => ({
-    ...row,
-    points: line,
-  }),
-);
+export const PLAIN = [
+  ...read([...CAMPUS_HOUSES, ...NEW_HOUSES]),
+  ...read([...CITY_HOUSES, TOWER]).map(row => ({ ...row, isFar: true })),
+].map(({ line, ...row }) => ({
+  ...row,
+  points: line,
+}));
 
 const RED = { form: 'hipped', colour: 0xa65b41 },
   // how a house of each kind looks: its walls in turn, its windows as shares of bay and storey, how high a storey is
