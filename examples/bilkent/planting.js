@@ -6,6 +6,7 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { geometryOfParts } from 'roamwright/geometry/plants/foliage.js';
 import { PARK_TREES } from 'roamwright/geometry/plants/park-tree-kinds.js';
 import { orderStreetTrees } from 'roamwright/geometry/plants/street-tree-kinds.js';
+import { TREE_KINDS } from 'roamwright/geometry/plants/tree-kinds.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { ANY_WORLD, putPlantsUnderLamps, putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { leafCardTexture, paintPlantTexturesBy, plantTexturesPainted } from 'roamwright/rendering/materials/plant-textures.js';
@@ -13,6 +14,7 @@ import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
 import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
 import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
 import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js';
+import { shadePaving } from 'roamwright/rendering/towns/canopy-light.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { overFrames } from 'roamwright/runtime/frames/in-steps.js';
 import { KINDS } from './data/planting.js';
@@ -62,6 +64,14 @@ export function plantCampus(world, places, stuff, more) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
     { ready, sway } = plantLow(world, places),
     { material, update } = createTreeMaterial({ wind: sky.wind });
+  shadePaving(land.mesh.children, {
+    trees: places.trees,
+    crowns: FORMS.map(({ name, index }) => {
+      const { park, tree } = KINDS[name],
+        kind = park ? PARK_TREES[park] : TREE_KINDS[tree];
+      return kind.forms[index].crown ?? kind.species.crown;
+    }),
+  });
   layPits(world, places.pits, stuff);
   // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
   paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });

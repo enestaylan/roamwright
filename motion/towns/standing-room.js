@@ -5,7 +5,7 @@
  * import { ringOf } from 'roamwright/motion/towns/place-spots.js';
  * import { counterBlocks, spaceStays } from 'roamwright/motion/towns/standing-room.js';
  * const ways = [{ line: [[0, 0], [10, 0]], width: 3 }];
- * const stays = [ringOf({ x: 4, z: 0, rest: 'talk', count: 2, wide: 0.55 })];
+ * const stays = [ringOf({ x: 4, z: 0, rest: 'talk', count: 2, wide: 0.55, informal: 'after' })];
  * const posts = [{ spots: [[4, 0.4, 0]] }];
  * const [court] = spaceStays([{ ways, stays, blocks: counterBlocks(posts), heightAt: () => 0 }], { reserved: [{ x: 4, z: 1 }] });
  * ```
@@ -16,6 +16,7 @@
  */
 import { PointBuckets } from '../../geometry/ground/point-buckets.js';
 import { TAU, clamp } from '../../math/numbers/scalar.js';
+import { ringOf } from './place-spots.js';
 import { spotOnGround } from './spots-on-ground.js';
 
 const STEP = 0.2,
@@ -77,6 +78,17 @@ function move(stay, fits, reach) {
   return stay; // No safe move. Keep the authored group intact for the caller to inspect.
 }
 
+// The middle may have moved. On a narrow landing try other angles before keeping the reservation.
+function arrangeFriends(spots, { wide, turn, seed }, fits) {
+  const count = spots.length,
+    x = spots.reduce((n, p) => n + p.x, 0) / count,
+    z = spots.reduce((n, p) => n + p.z, 0) / count;
+  for (let i = 0; i < 4; i++) {
+    const friends = ringOf({ x, z, count, wide, turn, rest: 'talk', seed: seed + i });
+    if (friends.spots.every((spot, j) => fits(spot, spots[j], spots))) return friends.spots;
+  }
+}
+
 /**
  * Fit loose standing parties in one pass before people arrive. A chair, a fixed elevation or a rite anchors a group.
  * @param {object[]} parts Neighbouring districts as for createPlacePeople, in order of priority.
@@ -96,32 +108,44 @@ export function spaceStays(parts, { reserved = [], apart = 1.2, reach = 3, clear
   const taken = [...reserved],
     near = new PointBuckets(taken, 3);
   for (const { stays = [] } of parts) for (const stay of stays) if (!loose(stay)) taken.push(...stay.spots);
-  return parts.map(part => {
+  const conversations = [];
+  const placedParts = parts.map(part => {
     if (!part.stays?.some(loose)) return part;
     const { heightAt, isFree, blocks = [] } = part,
       fixed = new PointBuckets(blocks, 4, block => block.r);
     const stays = part.stays.map(stay => {
       if (!loose(stay)) return stay;
-      const placed = move(
-        stay,
-        (spot, from) => {
-          const { x, z } = spot;
-          if (!clear(x, z) || near.some(x, z, apart, p => (p.x - x) ** 2 + (p.z - z) ** 2 < apart ** 2)) return false;
-          if (!from) return true;
-          return (
-            canStay(x, z) &&
-            !fixed.some(x, z, 0, p => (p.x - x) ** 2 + (p.z - z) ** 2 < p.r ** 2, true) &&
-            Math.abs(heightAt(x, z) - heightAt(from.x, from.z)) < 0.18 + 0.18 * Math.hypot(x - from.x, z - from.z) &&
-            spotOnGround(spot, stay.rest, { heightAt, isFree })
-          );
-        },
-        reach,
-      );
+      const fits = (spot, from, own) => {
+        const { x, z } = spot;
+        if (!clear(x, z) || near.some(x, z, apart, p => !own?.includes(p) && (p.x - x) ** 2 + (p.z - z) ** 2 < apart ** 2)) return false;
+        if (!from) return true;
+        return (
+          canStay(x, z) &&
+          !fixed.some(x, z, 0, p => (p.x - x) ** 2 + (p.z - z) ** 2 < p.r ** 2, true) &&
+          Math.abs(heightAt(x, z) - heightAt(from.x, from.z)) < 0.18 + 0.18 * Math.hypot(x - from.x, z - from.z) &&
+          spotOnGround(spot, stay.rest, { heightAt, isFree })
+        );
+      };
+      const placed = move(stay, fits, reach);
       taken.push(...placed.spots);
-      return faceCompany(placed);
+      if (!placed.conversation) return faceCompany(placed);
+      const { conversation, ...group } = placed;
+      // Fit every full circle before drawing friends closer. A smaller party must not displace the next one.
+      conversations.push(() => {
+        const { spots } = group;
+        if (!spots.every(spot => spotOnGround(spot, group.rest, { heightAt, isFree }))) return;
+        const friends = arrangeFriends(spots, conversation, fits);
+        if (friends) {
+          group.spots = friends;
+          taken.push(...friends);
+        }
+      });
+      return group;
     });
     return { ...part, stays };
   });
+  for (const arrange of conversations) arrange();
+  return placedParts;
 }
 
 /**

@@ -84,7 +84,8 @@ const wing = (end, i) => {
         sides: { landing: 'open' },
         things: [
           ...(northGround ? catalogue : []),
-          { thing: 'wallClock', y: 2.2, places: [[-11.7, end === 'north' ? -32.22 : 36.22, end === 'north' ? 0 : Math.PI]] },
+          // beside the window at the passage's end
+          { thing: 'wallClock', y: 2.2, places: [[-10.8, end === 'north' ? -32.22 : 36.22, end === 'north' ? 0 : Math.PI]] },
         ],
       },
       {

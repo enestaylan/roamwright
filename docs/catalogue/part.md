@@ -306,6 +306,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `catenaryCanvas` of `geometry/cloth/catenary-canvas.js`: [its smallest example](geometry-cloth.md#a-canvas-roof-or-an-awning-that-sags-between-four-corners).
 
+## A car park barrier with a cabinet, reflectors and a rest, and room to pass under a raised arm
+
+`boomSolids` of `geometry/towns/parking-boom.js`: [its smallest example](geometry-towns-m-r.md#a-car-park-barrier-with-a-cabinet-reflectors-and-a-rest-and-room-to-pass-under-a-raised-arm).
+
 ## A car park: bays painted in rows, and where the cars stand in them
 
 `carPark` of `geometry/ground/car-park.js`: [its smallest example](geometry-ground.md#a-car-park-bays-painted-in-rows-and-where-the-cars-stand-in-them).
@@ -1069,6 +1073,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A glass front with doors in it, straight or curved, for a hall, a shop or a station
 
 `glazedFront` of `geometry/props/glazed-front.js`: [its smallest example](geometry-props-g-l.md#a-glass-front-with-doors-in-it-straight-or-curved-for-a-hall-a-shop-or-a-station).
+
+## A glass lean-to, a winter garden, a conservatory or a glazed shop front built out from a wall
+
+`glazedLeanTo` of `geometry/props/glazed-lean-to.js`: [its smallest example](geometry-props-g-l.md#a-glass-lean-to-a-winter-garden-a-conservatory-or-a-glazed-shop-front-built-out-from-a-wall).
 
 ## A glasshouse, a greenhouse, a hothouse or a nursery one sees into
 
@@ -2990,6 +2998,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `collectSubtreeTextures` of `rendering/loading/pre-show-collect.js`: [its smallest example](rendering-loading.md#all-the-textures-and-shapes-a-part-of-the-scene-will-send-to-the-card).
 
+## An abstract sculpture, a great draped or winged mass cut in flat planes
+
+`facetedCast` of `geometry/props/faceted-cast.js`: [its smallest example](geometry-props-a-f.md#an-abstract-sculpture-a-great-draped-or-winged-mass-cut-in-flat-planes).
+
 ## An anchor, a grapnel or a load let down on a rope while one looks
 
 `createAnchorCable` of `rendering/ships/anchor-cable.js`: [its smallest example](rendering-ships.md#an-anchor-a-grapnel-or-a-load-let-down-on-a-rope-while-one-looks).
@@ -3845,6 +3857,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## No two people of a crowd with the same face, build, hair and clothes
 
 `choicesOf` of `geometry/people/crowd-own.js`: [its smallest example](geometry-people-a-f.md#no-two-people-of-a-crowd-with-the-same-face-build-hair-and-clothes).
+
+## Nobody ever seen sitting on a chair that is not there yet
+
+`createPlacesLaid` of `motion/visitor/places-laid.js`: [its smallest example](motion-visitor.md#nobody-ever-seen-sitting-on-a-chair-that-is-not-there-yet).
 
 ## Nobody who walks or stands before the eye as a world opens
 

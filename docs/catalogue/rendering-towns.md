@@ -495,7 +495,7 @@ scene.add(flags.mesh);
 flags.update(seconds); // each frame
 ```
 
-**Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
+**Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Glass one sees through out of doors: a glasshouse, a shelter, a screen
 
@@ -625,6 +625,25 @@ scene.add(lamps.posts, lamps.mantles, lamps.panes, lamps.points);
 ```
 
 **Gives back:** The lamps' meshes, to be added to the scene. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [small-world-town.js](../../examples/small-world-town.js).
+
+## The difference between a paved walk under avenues of trees and a square under a single tree
+
+`shadePaving` of `rendering/towns/canopy-light.js` ([Groups and places](place.md)). The daylight reaching paving through the gaps between crowns. The sun casts its own moving shadows. The smaller share of sky overhead goes into the ground's existing sky channel once, while the land tiles are still on the CPU.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { shadePaving } from 'roamwright/rendering/towns/canopy-light.js';
+
+const faces = new CityFaces();
+faces.use(SURFACE.setts, [0.32, 0.33, 0.34]);
+faces.ground([[2,0,8], [4,0,8], [2,0,6], [4,0,6]], [[0,0], [2,0], [0,2], [2,2]]);
+const tile = cityMesh(faces);
+const trees = new Float32Array([3, 0, 7, 1, 0.5]); // one tree at 3,7
+shadePaving([tile], { trees, crowns: [{ foot: 3, top: 10, reach: 4 }] });
+```
+
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## The faces of a town of today as a mesh of their own
 

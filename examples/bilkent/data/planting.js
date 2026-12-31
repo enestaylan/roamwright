@@ -72,6 +72,7 @@ export const LOW = {
   lowJuniper: { plant: 'bush', size: 1.35, tones: [[0.07, 0.115, 0.07], [0.08, 0.125, 0.085], [0.06, 0.1, 0.058]] }, // prettier-ignore
   // the one that lies over the rim of its bed, wide and in tiers
   spreadingJuniper: { plant: 'spreadingJuniper', size: 1, room: 0.3 },
+  rose: { plant: 'rose', size: 1, room: 0.3 },
   ball: { plant: 'bush', size: 1.2, tones: [[0.09, 0.15, 0.045], [0.11, 0.17, 0.055], [0.08, 0.125, 0.05]] }, // prettier-ignore
   // The yellow-green leaf at the back of the bays on 1598 (around/96).
   dryBrush: { plant: 'thicket', size: 1.32, tones: [[3.34, 2.8, 1.4], [3.28, 2.71, 1.43], [3.52, 2.88, 1.21]] }, // prettier-ignore
@@ -86,6 +87,26 @@ export const LOW = {
   bramble: { plant: 'bramble', size: 0.9 },
   // the brush before the southern faculties, silver among the green
   silverBrush: { plant: 'thicket', size: 1.9, tones: [[2.9, 2.6, 2.8], [2.5, 2.3, 2.2], [2.1, 2, 1.7]] }, // prettier-ignore
+  // Loose thorn and grey-green foliage above the dry northern walks (north/60, 83, 121).
+  greyThicket: { plant: 'thicket', size: 1.9, tones: [[1.24, 1.02, 1.94], [1.17, 0.94, 1.83]] }, // prettier-ignore
+  greyOleaster: {
+    plant: 'saltbush',
+    size: 1.5,
+    tones: [
+      [0.56, 0.57, 0.6],
+      [0.5, 0.52, 0.55],
+    ],
+  },
+  thorn: { plant: 'thorn', size: 1.25 },
+  bankBrush: {
+    plant: 'thicket',
+    size: 1.2,
+    tones: [
+      [2.15, 1.95, 2.12],
+      [1.9, 1.78, 1.95],
+      [2.28, 2.02, 2.35],
+    ],
+  },
   oleaster: { plant: 'saltbush', size: 1.5 },
   santolina: { plant: 'saltbush', size: 0.8 },
   broom: { plant: 'broom', size: 1.05 },
@@ -145,12 +166,6 @@ export const VERGES = {
   west: [{ side: 1, back: 2.2, deep: 26, tall: 0.95 }],
   southWest: [{ side: 1, back: 2.2, deep: 11, tall: 0.75 }],
   eighth: [{ side: 1, back: 2.5, deep: 12, tall: 0.6, isOutside: true }],
-  ridge: [{ side: -1, back: 2, deep: 3, tall: 0.45 }],
-  grove: [{ side: -1, back: 1.9, deep: 4, tall: 0.5 }],
-  homes: [
-    { side: 1, back: 1.9, deep: 3.5, tall: 0.55 },
-    { side: -1, back: 1.9, deep: 3.5, tall: 0.55 },
-  ],
   outer: [
     { side: 1, back: 1.9, deep: 9, tall: 0.85 },
     { side: -1, back: 0.1, deep: 9, tall: 0.85 },
@@ -360,7 +375,7 @@ export const SINGLES = {
   youngBirch: ['-55.1,28.4 -55.6,33.9 -54.6,38.4 -57.9,43.2', 1.02],
   crimson: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8', 0.95],
   redPlum: ['-40.8,72 -41,88 -24,71 -23.6,89', 0.95],
-  plane: ['-10.6,79 -12.4,88 -11,93 -12.4,104 -12.6,109', 0.8],
+  plane: ['-10.6,79 -12.4,89 -11,93 -12.4,104 -12.6,109', 0.8],
   blueSpruce: ['-61,20 -60,29', 0.95],
   cypress: ['563.6,-1339.4 641.5,-1377.6 684.3,-1398.1', 0.55],
 };
@@ -585,7 +600,7 @@ export const MAYFEST_ROW =
   '185.4,139.6 186.1,132.9 185.6,125.5 186.3,119.4 186.2,113.1 185.3,105.8 185.6,99.2 186,92.7 186.4,86.8 185.9,80.7';
 
 /** Mown all the way out to the kerb beside the Mescit stop. */
-export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 305,88 281,112 250,131 221,145 188,146';
+export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 318,92 300,113 278,130 250,142 221,146 188,146';
 
 // The trees above the return lane stop short of the dusty point between the two rows (around/44, 94).
 const RIDGE_TIP = '222.9,-158.1 230.6,-158.6 233.8,-153 227.1,-148.2';

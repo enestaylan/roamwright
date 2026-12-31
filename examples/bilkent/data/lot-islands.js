@@ -18,4 +18,6 @@ export const ISLANDS_IN_LOTS = [
   { box: '297.6,-393.8 301.4,-391.8', standingJuniper: '298.5,-392.8 300.4,-392.8', size: 0.32 },
   { box: '303.4,-393.8 307.2,-391.8', standingJuniper: '304.4,-392.8 306.2,-392.8', size: 0.32 },
   { box: '299.6,-382.6 305,-379.4', redPlum: '302.3,-381', size: 1 },
+  // the dense pines across the car park by Education (north/51, south-middle/123)
+  { box: '141.4,83.6 171.2,91.4', blackPine: '143.4,87.6 148.2,85.9 149.8,89.4 154.4,86.4 157.8,88.6 162,86 165.6,89 169,86.4', size: 0.6 },
 ];

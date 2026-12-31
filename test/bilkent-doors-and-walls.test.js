@@ -1,5 +1,5 @@
 // Every building of the campus (examples/bilkent/buildings), furnished, with what stands around it: all of it is built, a visitor goes in and out by each of its doors, walking and flying, and is held by its
-// outer walls on every storey; only over the rail of a terrace, or into a court, one flies. A file laid into that folder is tried too; nothing is to be told here.
+// outer walls on every storey; only over the rail of a terrace or of an open gallery, or into a court, one flies. A file laid into that folder is tried too; nothing is to be told here.
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import test from 'node:test';
@@ -23,6 +23,7 @@ const FOLDER = new URL('../examples/bilkent/buildings/', import.meta.url),
   BEFORE = 1.1, // metres before a door, and behind it, between which one goes
   APART = 2.3, // metres from one try at a wall to the next
   RUN = 1.5, // metres one runs up to it
+  BESIDE = 1, // metres from the edge of a door within which one may slip in by it
   DEEP = -90; // where the land lies under a house
 const listed = value => (Array.isArray(value) ? value : [value]);
 
@@ -33,6 +34,9 @@ const onBridge = ({ bridges = [] }, [x, z]) =>
       share = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
     return Math.hypot(x - ax - dx * share, z - az - dz * share) < wide / 2 + 0.3;
   });
+
+// How far a place is from the middle of one of the ways through a door.
+const toWay = (door, { off }, [x, z]) => Math.hypot(door.x + door.ax * off - x, door.z + door.az * off - z);
 
 for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
   const { default: plans, around: rounds } = await import(new URL(file, FOLDER));
@@ -86,7 +90,7 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
     });
 
     test(`${plan.name}: its outer walls hold whoever runs or flies at them`, () => {
-      const { building, land, actor } = visit(plan, around),
+      const { building, field, land, actor } = visit(plan, around),
         { fronts, storeys, doors, outline, rooms, walls } = building,
         faults = [];
       let tries = 0;
@@ -99,20 +103,27 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
           if (onBridge(around, start)) continue; // it would run along within
           if (
             [0.4, 1].some(share => insidePolygon(outline, x - az * RUN * share, z + ax * RUN * share)) ||
-            doors.some(door => door.isOuter && Math.hypot(door.x - x, door.z - z) < 4)
+            doors.some(door => door.isOuter && door.ways.some(way => toWay(door, way, [x, z]) < way.wide / 2 + BESIDE))
           )
             continue;
+          // by a door one may slip round the corner it is at, or a porch roof fills the place on another storey
+          const isByDoor = doors.some(door => door.isOuter && Math.hypot(door.x - x, door.z - z) < 4);
+          if (isByDoor && length - along < 0.5) continue;
           for (const { y, outline: own } of storeys) {
             if (!insidePolygon(own, x + az * 0.6, z - ax * 0.6)) continue; // this storey stands back from there
             // or has no wall there, but rises over another part of the house
             if (!walls.some(wall => wall.front === front && wall.y === y && along >= wall.u0 && along <= wall.u0 + wall.length)) continue;
             const isOpen = rooms.some(
-              room => room.y === y && room.isSky && room.parts.some(part => insidePolygon(part, x + az * 0.6, z - ax * 0.6)),
+              room =>
+                room.y === y &&
+                (room.isSky || room.told.openFront) &&
+                room.parts.some(part => insidePolygon(part, x + az * 0.6, z - ax * 0.6)),
             );
             for (const fly of isOpen ? [false] : [false, true]) {
               land.y = y;
               actor.place(...start, 0);
               actor.player.y = y + EYE;
+              if (isByDoor && !field.clear(start[0], start[1], y, 0.3)) continue;
               goTo(actor, [x + az * RUN, z - ax * RUN], { fly, seconds: 1 });
               tries++;
               const off = (z - actor.player.z) * -ax + (x - actor.player.x) * az;

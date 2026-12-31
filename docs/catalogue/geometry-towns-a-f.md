@@ -732,6 +732,7 @@ import { farCountryJobs } from 'roamwright/geometry/towns/far-country.js';
 const jobs = farCountryJobs(() => ({
   hole: { x0: -600, z0: -600, x1: 600, z1: 600 },
   reach: 12000,
+  horizon: { colour: 0x897660, clear: 0.44, scatter: [0.9, 0.85, 0.8] },
   heightAt: (x, z) => Math.sin(x / 900) * 40,
   covers: { wood: [[[900, 0], [2500, 200], [900, 2400]]] },
   houses: { boxes: [{ x: 900, z: -300, long: 24, deep: 14, turn: 0.4, storeys: 8, look: 'flats' }] },

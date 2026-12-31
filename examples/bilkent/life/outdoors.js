@@ -90,8 +90,8 @@ const OVER_PAVING = [
   { width: 4, line: '0.3,-62 -12,-70 -24.4,-70' },
   ...GREEN_LINES,
   // over the lawn of the Mayfest, from the road to its far side
-  { width: 4, line: '201,145.4 212,134 230,122 252,112 276,102 298,96' },
-  { width: 3, line: '252,112 256,126 258,139.6' },
+  { width: 4, line: '201,142.8 212,134 230,122 252,112 276,102 298,96' },
+  { width: 3, line: '252,112 256,126 258,138.4' },
   { width: 3, line: '230,122 214,108 196,98 184,92' },
 ];
 
@@ -290,7 +290,9 @@ const pictureStays = within =>
     .filter(([from]) => isIn(within, ...from))
     .map(([[x, z], [toX, toZ]]) => pictureOf({ x, z, yaw: Math.atan2(toX - x, toZ - z), busy: 8 }));
 const ringStays = rings =>
-  readMapLine(rings).map(([x, z], i) => ringOf({ x, z, count: 2 + (i % 2), wide: 0.55, turn: i * 1.9, rest: 'talk', minutes: [2, 8] }));
+  readMapLine(rings).map(([x, z], i) =>
+    ringOf({ x, z, count: 2 + (i % 2), wide: 0.55, turn: i * 1.9, rest: 'talk', informal: 'after', minutes: [2, 8] }),
+  );
 
 // Over the lawns, clear of the trees, the paths, the walls and the steep: in rings, on their backs with a book, asleep.
 const STEEP = 0.16, // metres in a metre
@@ -343,6 +345,7 @@ const STANDING_THINGS = {
   ...{ sortingBins: [1.6, 0.5], wheeledBin: [0.5, 0.62], roundBin: [0.55, 0.55], wasteBin: [0.3, 0.3] },
   ...{ standingBoard: [0.9, 0.5], wetFloorSign: [0.3, 0.3], bendingPost: [0.2, 0.2], flagpole: [0.3, 0.3] },
   ...{ noticeBoard: [1.2, 0.2], wayBoard: [1.7, 0.2], pathLamp: [0.3, 0.3], forkedLamp: [0.4, 0.4], patioHeater: [0.6, 0.6], column: [0.7, 0.7], spiralFireStair: [1.9, 1.9], parcelLockers: [5.2, 0.6] },
+  glazedLeanTo: ({ wide, deep }) => [wide, deep, deep / 2],
   // what a shop sets out
   ...{ bookDisplay: [1, 0.6], displayShelves: [1.1, 0.34, 0.15], coolChest: [1.32, 1.22], palletPile: [1.2, 0.8], trolleyRow: [0.6, 2.9, 1.42], crate: [0.6, 0.4] },
 }; // prettier-ignore
@@ -386,7 +389,7 @@ const besideRoads = groundAt =>
  */
 export function openGround(within, landAt, flights, standing) {
   const heightAt = heightOnFloors(landAt, aroundHouses),
-    sat = [...flightStays(within, flights), ...PARTS.flatMap(({ rings, crowded = '' }) => ringStays(`${rings} ${crowded}`.trim()))],
+    sat = [...flightStays(within, flights), ...PARTS.flatMap(({ rings, crowded }) => [...ringStays(rings), ...(crowded ? ringStays(crowded) : [])])],
     blocks = [...ROUNDED, ...company, ...barriers(flights, heightAt), ...standing, ...sat.flatMap(({ spots: taken }) => taken.map(({ x, z }) => ({ x, z, r: 0.45 })))];
   return { ways: waysWithin(within), heightAt, blocks: blocks.filter(({ x, z }) => isIn(within, x, z)), isFree: (x, z) => !barred.some(area => isInside(area, x, z)) };
 } // prettier-ignore
@@ -491,7 +494,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
     spaced = spaceStays(districts, { reserved: stations, canStay, clear, reach: 5 }),
     reserved = spaced.flatMap(({ stays }) => stays.flatMap(stay => stay.spots.map(({ x, z }) => ({ x, z, r: 1.2 })))),
     atDoors = doorGroups({
-      doors: gatheringDoors,
+      doors: gatheringDoors(),
       heightAt: groundAt,
       seats,
       reserved,
