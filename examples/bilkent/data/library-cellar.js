@@ -3,7 +3,6 @@
  * From the university's tour, stands 10 to 18, and the seminars held in the gallery.
  * @module
  */
-import { slabSeed } from 'roamwright/geometry/builder/city-surface.js';
 import { DRUM_CENTRE } from './library.js';
 import { GALLERY, onLanding, round } from './library-curves.js';
 import { CHAIR, MAPLE, STEEL } from './reference-hall.js';
@@ -14,10 +13,10 @@ const AXIS = DRUM_CENTRE[1],
   PINE = 0xa66325,
   DARK = 0x24262a,
   IVORY = 0xf2ece0,
-  CREAM = { surface: 'slabPanels', seed: slabSeed([0.9, 0.3]), colour: 0xd8cdb8, wear: 0.08 },
+  CREAM = { surface: 'marble', slab: [1.2, 0.6], colour: 0xe2d6bc, wear: 0.02 },
   VINYL = { surface: 'paint', colour: 0xd8cdc4, wear: 0.12 },
   WHITE = { surface: 'paint', colour: 0xeae6df, wear: 0.1, dado: null },
-  SPOTS = { every: 2.4, size: 0.2, colour: 0xfff0d4, rim: { out: 0.02, deep: 0.015, colour: 0xe8e4da } };
+  SPOTS = { every: 2.4, size: 0.2, bounce: 1.7, power: 1.7, colour: 0xfff0d4, rim: { out: 0.02, deep: 0.015, colour: 0xe8e4da } };
 
 const rows = [0, 1, 2, 3, 4, 5].map(i => -10.7 + i * 0.9),
   seats = [-1, 1].flatMap(side => [0, 1, 2, 3, 4].map(i => MIDDLE + side * (0.95 + i * 0.56)));
@@ -51,7 +50,7 @@ export const gallery = {
   lamps: { ...SPOTS, every: 1.9 },
   columns: { at: [-1, 1].flatMap(side => [[-11.9, 4.9], [-8.2, 5.95]].map(([x, d]) => [x, MIDDLE + side * d])), round: true, wide: 0.42, surface: 'paint', colour: 0xefe6d2 }, // prettier-ignore
   things: [
-    { ...CHAIR, shell: { shell: 0x4a382e, pad: 0xb3222e }, places: rows.flatMap(x => seats.map(z => [x, z, EAST])) },
+    { ...CHAIR, shell: { ...CHAIR.shell, shell: 0x4a382e, pad: 0xb3222e }, places: rows.flatMap(x => seats.map(z => [x, z, EAST])) },
     { thing: 'rollScreen', wide: 2.2, high: 2.2, from: 0.62, places: [[-2.5, MIDDLE, -EAST]] },
     { thing: 'lectern', wood: 0xb9814a, places: [[-3.7, MIDDLE - 2.1, -EAST]] },
     { thing: 'table', wide: 1.7, deep: 0.75, places: [[-4.6, MIDDLE + 2.2, -EAST]] },
@@ -69,7 +68,7 @@ const besideDoor = (([x, z], [u, v]) => {
 })(...GALLERY.slice(6, 8));
 /** The marble lobby before the gallery, the lift and the collections. */
 export const lobby = {
-  floor: { surface: 'slabPanels', seed: slabSeed([0.9, 0.3]), colour: 0xaea492, wear: 0.1 },
+  floor: { surface: 'marble', slab: [0.9, 0.6], colour: 0xd4c2a0, wear: 0.04 },
   wall: { ...WHITE, colour: 0xe9e1d2 },
   lamps: SPOTS,
   things: [
@@ -89,12 +88,15 @@ export const lobby = {
 /** Timber frames with boards to the elbow and glass over them. */
 export const PARTITION = { glass: { of: 'wood', colour: PINE, wear: 0.18, every: 0.8, post: 0.075, rails: [2.1], panel: { high: 0.95 } } };
 
+// read off 15 and 17: leather, buckram and paper that has gone brown
+const OLD_CLOTHS = [0x5a2a22, 0x8c6a42, 0x2f3a32, 0xb39d72, 0x2a2f45, 0xcbb78c, 0x7a3a2a, 0xa88a5a, 0xd8c8a2, 0x3a2c22, 0xc0a878, 0x6e7a6a];
 const OLD = {
   thing: 'bookStack',
   wood: DARK,
   metal: DARK,
-  full: 0.93,
-  colors: [0x5a2a22, 0x6b5436, 0x2f3a32, 0x7a6a4c, 0x2a2f45, 0x8a7a5c],
+  full: 0.95,
+  labels: 0.55,
+  colors: OLD_CLOTHS,
 };
 const books = { wall: WHITE, floor: VINYL, lamps: SPOTS, serves: 'readingRoom' };
 /** The historian's library behind its glazed front, with open shelves of old books and one table. */
@@ -149,8 +151,8 @@ const framed = Array.from({ length: 7 }, (_, i) => {
 export const yucel = {
   ...books,
   name: 'yucel',
-  floor: { surface: 'wood', colour: 0xd8cfbf, wear: 0.05 },
-  lamps: { size: [0.18, 1.25], every: 2.8, colour: 0xf6f8ff, power: 2 },
+  floor: { surface: 'honedTravertine', slab: [0.9, 0.3], colour: 0xdac59f, wear: 0.06 },
+  lamps: { bounce: 1.7, size: [0.18, 1.25], every: 2.8, colour: 0xfff3e0, power: 2.1 },
   doors: [{ to: 'landing', wide: 1.65, leaves: 2, look: { of: 'wood', color: PINE, panes: [1, 2] } }],
   columns: { at: [[-26.3, 10.6], [-23.2, 16.2]], wide: 0.5, surface: 'paint', colour: 0xeae6df }, // prettier-ignore
   things: [
@@ -197,7 +199,7 @@ export const special = {
 export const plasticArts = {
   wall: { ...WHITE, colour: 0xe4e6e4 },
   floor: { surface: 'tile', seed: 33, colour: 0xd9d4c6, wear: 0.08 },
-  lamps: { size: [1.25, 0.2], every: 2.7, colour: 0xf6f8ff, power: 1.2 },
+  lamps: { bounce: 1.7, size: [1.25, 0.2], every: 2.7, colour: 0xf6f8ff, power: 1.2 },
   serves: 'office',
   things: [
     { thing: 'filingCabinet', color: 0x9a957e, places: [0, 1, 2, 3, 4].flatMap(i => [[-17.6 + i * 0.49, 27.2], [-17.6 + i * 0.49, 26.56, Math.PI]]) }, // prettier-ignore

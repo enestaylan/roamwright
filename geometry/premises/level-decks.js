@@ -15,7 +15,8 @@
  * @need a porch on piers over a door, or a terrace that stands free of the ground
  * @module
  */
-import { SURFACE, stuffSeed } from '../builder/city-surface.js';
+import { SURFACE } from '../builder/city-surface.js';
+import { stuffSeed } from '../builder/stuff-seeds.js';
 import { C } from '../builder/primitives.js';
 import { cleanOutline, convexParts } from '../../math/plane/polygon-cut.js';
 import { insetPolygon } from '../../math/plane/polygon.js';

@@ -17,6 +17,7 @@
  */
 import { convexParts, cutBy, splitByLine, wayGround } from '../../math/plane/polygon-cut.js';
 
+import { stuffOver } from '../builder/stuff-seeds.js';
 import { patchedFloor } from './floor-patches.js';
 
 const FAR = 1e4;
@@ -79,11 +80,11 @@ export function laidFloor(parts, { stripes, patches, inlays = [], ...own }) {
     bands = stripes ? stripedFloor(base, stripes) : { own: base, other: [] };
   let laid = [
     { stuff: own, parts: bands.own },
-    { stuff: { ...own, ...stripes }, parts: bands.other },
+    { stuff: stuffOver(own, stripes), parts: bands.other },
   ];
   if (fields) for (const { patch, parts } of fields.laid) laid.push({ stuff: { seed: 0, ...patch }, parts });
   for (const { outline, line, wide, ...told } of inlays) {
-    const inlaid = { stuff: { ...own, ...told }, parts: [] };
+    const inlaid = { stuff: stuffOver(own, told), parts: [] };
     for (const shape of shapeOf({ outline, line, wide }))
       laid = laid.map(each => ({
         ...each,

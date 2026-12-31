@@ -53,6 +53,19 @@ thinWithDistance(new Mesh(leaves)); // all of it up to 6 m, a third of it from 3
 
 **Gives back:** The same. A mirror or a second eye draws it by its own distance; its shadow is that of the least share.
 
+## A marble floor that mirrors the lamps over it at next to no cost
+
+`gleamMaterial` of `rendering/premises/gleam-material.js` ([Matter and motion](matter.md)). Lamps mirrored in a polished floor. Nothing is drawn twice for it: each lamp has one flat piece that is laid where the look to it meets the floor, as large as the lamp is seen there and as soft as the floor is smooth, drawn out towards whoever looks, the brighter the flatter they look along the floor. What stands on the floor hides it.
+
+```js
+import * as THREE from 'three';
+import { floorGleams } from 'roamwright/geometry/premises/floor-gleams.js';
+import { gleamMaterial, gleamMesh } from 'roamwright/rendering/premises/gleam-material.js';
+
+const material = gleamMaterial({ light: new THREE.Color(1, 0.9, 0.76) }),
+  mesh = gleamMesh(floorGleams(lamps), material); // null where no floor is polished
+```
+
 ## Buildings of a plan's kind that nobody goes into: neighbours, a skyline of a campus, what is not told from within yet
 
 `standClosedHouses` of `rendering/premises/closed-houses.js` ([A world](world.md)). Buildings that stand closed: only their outsides, out of the same plans as those one walks into (`createWalkInBuilding`), with a painted room behind every window. Many of them are a few draws, for what lies near one another is one mesh.

@@ -1199,6 +1199,17 @@ const { boards } = shelving({ wood: new GeometryBuilder() }, { wide: 3, high: 2.
 console.log(boards.length); // where what stands on them goes
 ```
 
+## Shelves of a library or a bookshop whose books are all different
+
+`shelveBooks` of `geometry/props/shelved-books.js` ([Parts](part.md)). The books on one shelf as data: each of its own cloth, breadth and height, white call labels at the foot of their backs, sets of one binding among them, a gap where one is out, the last ones leaning, a few lying flat, or a bookend. They are cut out of a few long rows made once (`bookTapes`), so that a hall of many thousand books costs a handful of numbers a shelf. Who draws them reads the same rows: `shelfBooks` as solids, `rendering/props/book-rows.js` on the card. Worker-safe.
+
+```js
+import { booksOf, shelveBooks } from 'roamwright/geometry/props/shelved-books.js';
+
+const shelf = shelveBooks({ wide: 0.8, high: 0.31, seed: 4, labels: 0.8 });
+booksOf(shelf).map(({ x, wide, high, lean, cloth }) => [x, wide, high, lean, cloth]); // from the left end to the right
+```
+
 ## Solar panels on a roof or in a field
 
 `sunPanels` of `geometry/props/sun-panels.js` ([Parts](part.md)). Panels that make current of the sun, on a flat roof or in a field: rows of dark glass in frames of metal, tilted a little on low feet.
@@ -1324,7 +1335,7 @@ const { position, normal, paint, index } = formShape(STOCK_FORMS.bottle); // one
 
 **Gives back:** `paint` is, for each corner, where on the label it lies (across, up) and what covers it.
 
-**In `STOCK_FORMS`:** `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `mug`, `tumbler`, `tray`, `bag`, `pack`, `book`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`.
+**In `STOCK_FORMS`:** `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `mug`, `tumbler`, `tray`, `bag`, `pack`, `book`, `file`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`.
 
 ## The skeleton of a great beast or a dragon, standing
 

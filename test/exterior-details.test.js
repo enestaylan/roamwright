@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GB } from '../geometry/builder/builder.js';
-import { CityFaces, SURFACE, tileSeed } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { tileSeed } from '../geometry/builder/stuff-seeds.js';
 import { groundAround } from '../geometry/premises/around-house.js';
 import { buildFront } from '../geometry/premises/front-faces.js';
 import { standing } from '../geometry/props/craft.js';

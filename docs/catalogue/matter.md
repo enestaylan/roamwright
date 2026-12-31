@@ -278,6 +278,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `bakeGroundMask` of `rendering/land/ground-maps.js`: [its smallest example](rendering-land.md#a-map-baked-over-a-stretch-of-ground-for-its-shader-to-read).
 
+## A marble floor that mirrors the lamps over it at next to no cost
+
+`gleamMaterial` of `rendering/premises/gleam-material.js`: [its smallest example](rendering-premises.md#a-marble-floor-that-mirrors-the-lamps-over-it-at-next-to-no-cost).
+
 ## A mark on the world's map that opens a map of its own, or takes the visitor there
 
 `linkCharts` of `runtime/maps/chart-links.js`: [its smallest example](runtime-maps.md#a-mark-on-the-worlds-map-that-opens-a-map-of-its-own-or-takes-the-visitor-there).
@@ -540,7 +544,7 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 ## A wall of brick, granite, slate, setts, pantiles or any other stuff of a town
 
-`tileSeed` of `geometry/builder/city-surface.js`: [its smallest example](geometry-builder.md#a-wall-of-brick-granite-slate-setts-pantiles-or-any-other-stuff-of-a-town).
+`CityFaces` of `geometry/builder/city-surface.js`: [its smallest example](geometry-builder.md#a-wall-of-brick-granite-slate-setts-pantiles-or-any-other-stuff-of-a-town).
 
 ## A wall, a road or a row of boats that follows a shore
 
@@ -1405,6 +1409,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## The six-sided pattern of basalt or dried mud on the ground
 
 `columnCells` of `geometry/stones/column-cells.js`: [its smallest example](geometry-stones.md#the-six-sided-pattern-of-basalt-or-dried-mud-on-the-ground).
+
+## The size of a floor's slabs, tiles or boards
+
+`slabSeed` of `geometry/builder/stuff-seeds.js`: [its smallest example](geometry-builder.md#the-size-of-a-floors-slabs-tiles-or-boards).
 
 ## The skin drawn over a creature's muscles and bones, ready to bend
 

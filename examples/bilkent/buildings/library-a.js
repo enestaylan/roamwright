@@ -190,7 +190,7 @@ const LANDINGS = {
 };
 const landing = i => ({
   name: 'landing',
-  wall: { surface: 'travertinePanels', colour: i > cellars ? 0xb4a589 : 0xac956c, wear: 0.15, dado: null },
+  wall: i > cellars ? { surface: 'honedTravertine', slab: [0.9, 0.6], colour: 0xc8b698, wear: 0.15, dado: null } : entrance.wall,
   lamps: entrance.lamps,
   ...(i > cellars ? { columns: { ...entrance.columns, wide: 0.9, colour: 0xac956c } } : {}),
   ...LANDINGS[i],
@@ -409,6 +409,7 @@ export const around = {
 export const views = [
   { name: 'front', eye: [1.3, 1.7, 14], look: [-1.8, 2.7, 2.1] },
   { name: 'hall', eye: [-7, 1.65, 2.1], look: [-1, 1.45, 2.1] },
+  { name: 'reference', eye: [-28.5, 1.65, 1.9], look: [-19, 1.1, 1.9] },
   { name: 'bridge', eye: [-3.7, 6.15, 2.1], look: [4, 6, 2.1] },
   { name: 'stacks', eye: [-21.7, 9.75, 1.9], look: [-37, 9.4, 1.9] },
   { name: 'gallery', eye: [-12.9, -1.9, 4.1], look: [-2.5, -2.35, 4.1] },

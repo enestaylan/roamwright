@@ -10,6 +10,7 @@ import { letGo } from '../../math/numbers/array-room.js';
 import { geometryOf, holdAlone, releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { fittingSteps, isFitted } from '../../geometry/premises/room-fittings.js';
 import { furnitureMeshes, goodsOf } from '../../geometry/premises/room-furniture.js';
+import { floorGleams } from '../../geometry/premises/floor-gleams.js';
 import { buildCell } from '../../geometry/premises/room-faces.js';
 import { walkedLines } from '../../geometry/premises/walked-lines.js';
 import { prepareInteriorBake } from '../../math/light/interior-bake.js';
@@ -19,6 +20,7 @@ import { footShades, wornWays } from '../shadows/foot-shades.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { comeIn } from './coming-in.js';
 import { cornersOf, turnLight } from './late-light.js';
+import { gleamMesh } from './gleam-material.js';
 import { createSunlitThings } from './sunlit-things.js';
 import { thinWithDistance } from './thin-with-distance.js';
 
@@ -99,7 +101,7 @@ export function drawCell({
   toCard = null,
 }) {
   const group = new THREE.Group(),
-    { faces, panes, windows, lamps, occluders, bounds, floors } = cell.isSky ? courtOf(cell) : buildCell(building, cell),
+    { faces, panes, windows, lamps, occluders, bounds, floors, gleams = [] } = cell.isSky ? courtOf(cell) : buildCell(building, cell),
     light = { bounds, windows, lamps: [...lamps], occluders: [...occluders], ...CORNERS },
     lit = [],
     goods = [], // the rows of its shelves, a set to each frame they were told in
@@ -120,6 +122,8 @@ export function drawCell({
     holdAlone([shell.geometry.attributes.position, shell.geometry.attributes.normal], false); // its light is read from them after the card has them
   }
   if (panes.faces) add(cityMesh(panes, materials.clear), false);
+  const mirrored = gleamMesh(floorGleams(gleams), materials.gleam);
+  if (mirrored) add(mirrored, false).receiveShadow = false;
   // where most feet have gone, by how worn the floor is
   for (const room of cell.isSky ? [] : cell.rooms) {
     const dark = Math.min(WORN.most, (room.floor?.wear ?? 0) * WORN.each),

@@ -3,7 +3,6 @@
  * the drum, the librarian's lobby and the silent reading gallery. From the university's tour, stands 19 to 30.
  * @module
  */
-import { slabSeed } from 'roamwright/geometry/builder/city-surface.js';
 import { facingSeats } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRUM_CENTRE } from './library.js';
 import { clearOf, COLUMNS, LANDING, onLanding, round } from './library-curves.js';
@@ -21,7 +20,7 @@ const LIGHT = { windows: { wide: 0, over: 0.5, frame: { colour: 0x8a5230 } } };
 const columns = { ...COLUMN, colour: 0xf4f0e4, at: COLUMNS };
 const bins = places => ({ thing: 'wasteBin', color: BLACK, places });
 /** Books of many colours, as on the open shelves; those of the reference hall are bound in sets. */
-const STACK = { ...TALL, wood: 0xca9142, metal: 0x24262a, full: 0.93 };
+const STACK = { ...TALL, wood: 0xca9142, metal: 0x3a3e3d, full: 0.93 };
 
 /** The board beside the door, Turkish to its left. */
 const floorPlate = (chord, turkish, english) =>
@@ -43,7 +42,8 @@ const floorPlate = (chord, turkish, english) =>
  * @returns {object} Words over those of the ground landing.
  */
 export const landingOf = (turkish, english) => ({
-  floor: { surface: 'slabPanels', seed: slabSeed([0.9, 0.3]), colour: 0x9f9a92, wear: 0.16 },
+  floor: { surface: 'marble', slab: [0.6, 0.3], colour: 0xb8ac98, wear: 0.1 },
+  lamps: { bounce: 1.7, every: 2.6, size: 0.2, colour: 0xfff0d4, power: 1.7, rim: { out: 0.025, deep: 0.018, colour: 0xd4c7b1 } },
   things: [
     ...floorPlate(6, turkish, english),
     { thing: 'framedPicture', wide: 0.5, high: 0.7, y: 1.35, places: [8, 11].map(onLanding) },
@@ -127,9 +127,9 @@ export const wingStacks = (side, text) => ({
 
 /** The lobby of the librarian's office: marble, white walls, prints, a tall ficus and a mat before the brown door. */
 export const administration = {
-  floor: { surface: 'slabPanels', seed: slabSeed([0.9, 0.3]), colour: 0x9f9a92, wear: 0.14 },
+  floor: { surface: 'marble', slab: [0.6, 0.3], colour: 0xc2b397, wear: 0.06 },
   wall: { surface: 'paint', colour: 0xece9e4, wear: 0.1, dado: null, skirting: { surface: 'stone', colour: 0xb5aa9b } },
-  lamps: { every: 2.8, size: 0.2, colour: 0xfff0d4 },
+  lamps: { bounce: 1.7, every: 2.8, size: 0.2, colour: 0xfff0d4, power: 1.9 },
   serves: 'corridor',
   things: [
     { thing: 'rubberPlant', high: 2, places: [[-16.2, 21.4]] },
@@ -139,17 +139,19 @@ export const administration = {
   ],
 };
 
+/** A low square armchair of smooth hide: broad arms that rise to the back, a rolled head, on short wooden feet. */
+const CLUB = { thing: 'clubChair' };
 const table = [[-5.95, 6.4, EAST], [-5.95, 0.1, EAST]]; // prettier-ignore
 /** The narrow room over the entrance, with a view of Block B: armchairs in blue and red, small tables, today's papers. */
 export const silent = {
-  floor: { surface: 'slabPanels', seed: slabSeed([1.2, 0.3]), colour: 0xbdb7ad, wear: 0.14 },
-  wall: { surface: 'travertinePanels', colour: 0xd2c0a2, wear: 0.12, dado: null },
+  floor: { surface: 'marble', slab: [1.2, 0.6], colour: 0xc6b59d, wear: 0.4 },
+  wall: { surface: 'honedTravertine', slab: [1.2, 0.6], colour: 0xd8c8aa, wear: 0.12, dado: null },
   // the wall with the windows is white, straight parts and bay
   walls: [[-4, 10], [-3.1, 6], [-2.2, 4.8], [-1.8, 2], [-2.2, -0.6], [-3.1, -1.8]].map(near => ({ near, surface: 'paint', colour: 0xf1efeb })), // prettier-ignore
-  lamps: { size: [0.18, 1.3], every: 2.6, colour: 0xfffaf0, power: 1.5 },
+  lamps: { bounce: 1.7, size: [0.18, 1.3], every: 2.6, colour: 0xfff4e2, power: 2 },
   serves: 'readingRoom',
   things: [
-    ...[[0x1f7fa6, [[-6.4, 11.6, 2.4], [-6.5, 1.6, 1.45]]], [0xb3202c, [[-6.45, 10.2, 1.8], [-6.5, 3.2, 1.5], [-6.5, 4.4, 1.62]]]].map(([cloth, places]) => ({ thing: 'tubChair', cloth, places })), // prettier-ignore
+    ...[[0x1f7fa6, [[-6.4, 11.6, 2.4], [-6.5, 1.6, 1.45]]], [0xb3202c, [[-6.45, 10.2, 1.8], [-6.5, 3.2, 1.5], [-6.5, 4.4, 1.62]]]].map(([cloth, places]) => ({ ...CLUB, cloth, places })), // prettier-ignore
     { thing: 'tubeTable', wide: 1.2, deep: 0.7, top: MAPLE, frame: { color: 0x2c2d2f }, places: table },
     { ...CHAIR, places: facingSeats(table, [-0.28, 0.28], 0.6) },
     { thing: 'journalRack', wide: 1.3, high: 1.75, places: [[-6.88, 8, EAST]] },

@@ -21,7 +21,7 @@ const columns = {
   colour: 0xf2ecd2,
   dado: { high: 1.25, colour: LOWER },
 };
-const STACK = { ...TALL, metal: 0x24262a, full: 0.93, wood: 0xca9142 };
+const STACK = { ...TALL, metal: 0x3a3e3d, full: 0.93, wood: 0xca9142 };
 const columnsBy = (xs, z) => xs.map(x => [x, z]);
 const bins = places => ({ thing: 'wasteBin', color: BLACK, places });
 
@@ -34,7 +34,7 @@ export const longStacks = (text, [from, to] = [12.2, 37.6]) => {
   const rows = Array.from({ length: Math.floor((to - from) / 1.6) + 1 }, (_, i) => from + i * 1.6);
   return {
     ...upper,
-    lamps: { ...upper.lamps, power: 1.9 },
+    lamps: { ...upper.lamps, size: [0.18, 1.22], every: [1.6, 3.4], power: 1.55 },
     columns,
     things: [
       { ...STACK, text, wide: 5.4, places: rows.flatMap(x => [-28.4, -21.4].map(z => [x, z, EAST])).filter(([x, z]) => columns.at.every(([u, v]) => Math.abs(x - u) > 0.62 || Math.abs(z - v) > 3.1)) }, // prettier-ignore
@@ -86,7 +86,7 @@ const desks = [
 export const multimedia = {
   floor: { surface: 'paint', colour: 0xd9d0cb, wear: 0.14 },
   wall: { surface: 'paint', colour: 0xe9ddd6, wear: 0.12, dado: null, skirting: { surface: 'paint', colour: 0xa58a80 } },
-  lamps: { size: [1.22, 0.22], every: 2.9, colour: 0xfff4ea, power: 3.6 },
+  lamps: { bounce: 1.7, size: [1.22, 0.22], every: 2.9, colour: 0xfff4ea, power: 1.9 },
   serves: 'readingRoom',
   columns: { at: [16, 28, 34.6].flatMap(x => [8, 17.6].map(z => [x, z])), wide: 0.5, surface: 'paint', colour: 0xe9ddd6 },
   things: [

@@ -2490,6 +2490,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `planSprings` of `geometry/land/stream-springs.js`: [its smallest example](geometry-land-s-z.md#a-spring-where-a-stream-comes-out-of-the-hill-with-wet-ground-and-stones-about-it).
 
+## A square leather armchair for a lobby, a lounge or a reading room
+
+`clubChair` of `geometry/props/club-chair.js`: [its smallest example](geometry-props-a-f.md#a-square-leather-armchair-for-a-lobby-a-lounge-or-a-reading-room).
+
 ## A square lit by its screens and advertisements, by day, at dusk and by night
 
 `createLitScreens` of `rendering/light/lit-screens.js`: [its smallest example](rendering-light.md#a-square-lit-by-its-screens-and-advertisements-by-day-at-dusk-and-by-night).
@@ -3774,6 +3778,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `hookRail` of `geometry/props/cookware-parts.js`: [its smallest example](geometry-props-a-f.md#ladles-on-a-rail-knives-on-a-rack-a-chopping-board-a-pile-of-plates-a-rack-of-glasses-bottles-on-a-shelf-salt-and-napkins-a-price-card).
 
+## Lamps mirrored in a floor of polished marble or terrazzo
+
+`sheenOf` of `geometry/premises/floor-gleams.js`: [its smallest example](geometry-premises-a-f.md#lamps-mirrored-in-a-floor-of-polished-marble-or-terrazzo).
+
 ## Lanterns, flags and nets that swing as the ship rolls
 
 `pendulumLag` of `motion/ships/ship-hanging.js`: [its smallest example](motion-ships.md#lanterns-flags-and-nets-that-swing-as-the-ship-rolls).
@@ -4289,6 +4297,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Shelves full of goods, books or bottles, in a shop or a store room
 
 `shelfGoods` of `geometry/props/goods-shelves.js`: [its smallest example](geometry-props-g-l.md#shelves-full-of-goods-books-or-bottles-in-a-shop-or-a-store-room).
+
+## Shelves of a library or a bookshop whose books are all different
+
+`shelveBooks` of `geometry/props/shelved-books.js`: [its smallest example](geometry-props-s-z.md#shelves-of-a-library-or-a-bookshop-whose-books-are-all-different).
 
 ## Shields along a ship's side, or a beast's head carved on her stem
 
