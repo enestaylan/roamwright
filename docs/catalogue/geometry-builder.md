@@ -49,6 +49,19 @@ roofed(faces, 0.4, () => faces.ground([[0, 0, 0], [4, 0, 0], [0, 0, 4], [4, 0, 4
 
 **Gives back:** What `lay` returned. **Shown by:** [bilkent/odeon/body.js](../../examples/bilkent/odeon/body.js).
 
+## A low wall or a rail that follows a slope between two posts
+
+`leaningSlab` of `geometry/builder/city-lean.js` ([Matter and motion](matter.md)). A long box of a town's faces that leans with the ground under it, its ends upright: a low wall on a slope, the rail of a fence from post to post. Worker-safe.
+
+```js
+import { leaningSlab } from 'roamwright/geometry/builder/city-lean.js';
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+
+const faces = new CityFaces();
+faces.use(SURFACE.stone, [0.4, 0.36, 0.3], 0.5);
+leaningSlab(faces, { long: 6, rise: 0.5, low: -0.35, over: 0.7, half: 0.17 });
+```
+
 ## A machine that stands still, half open or let down, in one shape with what is round it
 
 `assembleAs` of `geometry/builder/posed-build.js` ([Parts](part.md)). A whole whose parts can move, built as it stands at one moment: a bridge half drawn up, an engine wound, a hook let down. For what never moves in a picture; it is then part of what it is built into, and costs nothing of its own. Worker-safe.

@@ -464,7 +464,8 @@ test('the wire and ivy beside the western walk leave both drives open and keep c
       assert.ok(covered, 'break in ivy at ' + [x, z]);
     }
   }
-  assert.ok(length > 680 && length < 690);
+  // it turns in behind the cabin (road/35) and leaves the hotel's lawn and its sign open (road/23)
+  assert.ok(length > 662 && length < 672, `${length}`);
 });
 
 test('the poplars and young trees stand in the paved east reservation, clear of lamps and refuges', () => {
