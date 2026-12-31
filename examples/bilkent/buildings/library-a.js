@@ -202,7 +202,7 @@ export default {
         storeys: [cellars],
         wall: { surface: 'wood', colour: HONEY },
         margin: 0.01,
-        windows: { band: true, every: 1, sill: 0.08, head: 3, sunk: 0.07, panes: [2, 5], frame: HONEY, bar: 0.05 },
+        windows: { band: true, every: 1, sill: 0.08, head: 3, sunk: 0.07, panes: [1, 5], frame: HONEY, bar: 0.05 },
       })),
     ),
     ...curve.slice(1).flatMap(([x, z], i) => {
