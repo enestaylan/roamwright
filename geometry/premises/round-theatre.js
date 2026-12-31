@@ -41,7 +41,7 @@ export const ROUND_THEATRE = Object.freeze({
   stone: Object.freeze({ surface: 'stone', colour: 0xcfc4ae, wear: 0.5 }),
   /** Handrails beside the first rows over a walk: how many rows, and what they are of. `null` for none. */
   rails: Object.freeze({ rows: 6, high: 0.92, surface: 'steel', colour: 0x8f9294 }),
-  /** Round the top: `deep` and `high` inside, a pair of columns, or of square piers, every `every` metres, the roof `thick`; its rear wall stands to `sill` and comes down from the roof by `lintel`, of the colour `inside`; `outside`, the colour of that wall's stone as one sees it from behind the theatre, the rows' own unless told. `null` for none. */
+  /** Round the top: `deep` and `high` inside, a pair of columns, or of square piers, every `every` metres, the roof `thick`; its rear wall stands to `sill` and comes down from the roof by `lintel`, of the colour `inside`; `outside`, the colour of that wall's stone as one sees it from behind the theatre, the rows' own unless told; `doors`, at which angles one comes in through that wall: the whole bay between two piers stands open there. `null` for none. */
   gallery: null,
   /** Metres from the middle of one seat to the next. */
   seat: 0.54,
@@ -64,6 +64,7 @@ const GALLERY = Object.freeze({
   colour: 0xb9a98c,
   inside: 0xb9a98c,
   outside: null,
+  doors: Object.freeze([]),
 });
 
 const PIECE = 0.042, // radians of a ring to one face near the middle; a hand's breadth off the true round at the top
@@ -94,9 +95,9 @@ const turnedRight = points => (polygonArea(points) < 0 ? [...points].reverse() :
  * @param {Partial<typeof ROUND_THEATRE>} [options] Changes to {@link ROUND_THEATRE}.
  * @param {{ from: number, to: number, rows: number[] }[]} [options.open=[]] Where rows are left out, radians and the first and last row: for a booth, a door.
  * @param {number} [options.seed=3] Of the stones' shades.
- * @returns {{ rows: { inner: number, outer: number, y: number, under: number, bank: number }[], walks: { inner: number, outer: number, y: number }[], top: { radius: number, y: number }, seats: { x: number, y: number, z: number, yaw: number, row: number }[],
+ * @returns {{ rows: { inner: number, outer: number, y: number, under: number, bank: number }[], walks: { inner: number, outer: number, y: number }[], entries: { from: number, to: number, radius: number, y: number }[], top: { radius: number, y: number }, seats: { x: number, y: number, z: number, yaw: number, row: number }[],
  *   solids: { points: number[][], y0: number, y1: number, floor?: boolean }[], build: (faces: import('../builder/city-surface.js').CityFaces) => void }} `rows` from the lowest up,
- *   `y` what one stands on; `top` where the highest thing ends outward and the level there; `solids` for `createPrismField`.
+ *   `y` what one stands on; `entries`, the gallery's doors clear of their piers; `top` where the highest thing ends outward and the level there; `solids` for `createPrismField`.
  */
 export function roundTheatre(options = {}) {
   const told = { ...ROUND_THEATRE, ...options },
@@ -203,6 +204,7 @@ export function roundTheatre(options = {}) {
   const floorY = lastRow + (gallery ? THRESHOLD : 0),
     outer = gallery ? radius + gallery.deep : radius,
     piers = [],
+    entries = [],
     blocks = [];
   function ringBlocks(inner, rim, y0, y1, { parts = stretches(-1, false), isFloor = false, worn = WORN, colour } = {}) {
     for (const [a, b] of parts) {
@@ -223,22 +225,33 @@ export function roundTheatre(options = {}) {
     ringSolids(inner, rim, y0, y1, parts, isFloor);
   }
   if (gallery) {
-    const { high, every, pair, pier, thick, out, sill, lintel, inside, back, foot, deep } = gallery,
+    const { high, every, pair, pier, thick, out, sill, lintel, inside, back, foot, deep, doors } = gallery,
       end = endAt(radius),
       many = Math.round((2 * end * radius) / every),
-      wall = radius + deep - back;
+      wall = radius + deep - back,
+      pierAt = i => -end + 0.02 + ((2 * end - 0.04) * i) / many,
+      doorOf = angle => {
+        const bay = Math.max(0, Math.min(many - 1, Math.floor(((angle + end - 0.02) / (2 * end - 0.04)) * many)));
+        return [pierAt(bay), pierAt(bay + 1)];
+      },
+      ways = doors.map(doorOf).sort(([a], [b]) => a - b),
+      // what stands between the doors, over the floor
+      closed = [-end, ...ways.flat(), end].reduce((list, angle, i, all) => (i % 2 ? [...list, [i === 1 ? r => -endAt(r) : () => all[i - 1], i === all.length - 1 ? endAt : () => angle]] : list), []); // prettier-ignore
     ringSolids(radius - 0.05, outer, floorY - 0.6, floorY, stretches(-1, false));
     ringBlocks(radius - out, outer + out, floorY + high, floorY + high + thick, { isFloor: true, colour: gallery.colour });
-    ringBlocks(wall, outer, floorY - foot, floorY + sill);
-    if (lintel) ringBlocks(wall, outer, floorY + high - lintel, floorY + high, { worn: 0, colour: inside });
+    if (doors.length) ringBlocks(wall, outer, floorY - foot, floorY - 0.004);
+    ringBlocks(wall, outer, doors.length ? floorY - 0.004 : floorY - foot, floorY + sill, { parts: closed });
+    if (lintel) ringBlocks(wall, outer, floorY + high - lintel, floorY + high, { parts: closed, worn: 0, colour: inside });
     for (let i = 0; i <= many; i++) {
-      const angle = -end + 0.02 + ((2 * end - 0.04) * i) / many;
+      const angle = pierAt(i);
       for (const side of [-1, 1])
         piers.push({ angle: angle + (side * pair) / 2 / radius, r0: radius + 0.05, r1: radius + 0.05 + pier, wide: pier });
       piers.push({ angle, r0: wall, r1: outer, wide: pair + pier });
     }
     for (const { angle, r0, r1, wide } of piers)
       solids.push({ points: stairPiece(angle, r0, r1, wide / 2), y0: floorY, y1: floorY + high });
+    for (const [a, b] of ways)
+      entries.push({ from: a + (pair + pier) / 2 / outer, to: b - (pair + pier) / 2 / outer, radius: outer, y: floorY });
   }
 
   /* ---- the seats ---- */
@@ -431,5 +444,5 @@ export function roundTheatre(options = {}) {
         layTube(faces, [at(r0, 0), at(r0, rails.high - 0.05), at(r0 + 0.05, rails.high), at(r1 - 0.05, rails.high), at(r1, rails.high - 0.05), at(r1, 0)], 0.021, { sides: 6 }); // prettier-ignore
       }
   }
-  return { rows, walks, top: { radius: outer, y: floorY }, seats, solids, build };
+  return { rows, walks, entries, top: { radius: outer, y: floorY }, seats, solids, build };
 }

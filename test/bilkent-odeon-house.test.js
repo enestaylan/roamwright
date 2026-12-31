@@ -43,14 +43,15 @@ test('the ways in at both ends stand open, their floor goes through and their le
 });
 
 test('every stair out of doors has a rail to each hand, as high over its steps as a hand hangs', () => {
-  // two at the door, four in each wing, two to each of the three stretches down to the fountain
-  assert.equal(rails.length, 2 + 2 * 4 + 6);
+  // two at the door, four in each wing, two up behind the rows on each side, two to each of the three stretches down to the fountain
+  assert.equal(rails.length, 2 + 2 * 4 + 2 * 2 + 6);
   for (const { line, wall = null } of rails)
     line.slice(1).forEach((to, i) => {
       const from = line[i];
       for (let share = 0.04; share < 1; share += 0.08) {
         const [x, y, z] = from.map((value, k) => value + (to[k] - value) * share),
-          [px, pz] = wall ? [x - wall[0] * 0.3, z - wall[2] * 0.3] : [x, z],
+          at = typeof wall === 'function' ? wall([x, y, z]) : wall,
+          [px, pz] = at ? [x - at[0] * 0.3, z - at[2] * 0.3] : [x, z],
           over = y - field.ground(px, pz, y);
         assert.ok(over > 0.7 && over < 1.1, `${over.toFixed(2)} m over the step at ${px.toFixed(1)}, ${pz.toFixed(1)}`);
       }

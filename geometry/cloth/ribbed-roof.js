@@ -33,7 +33,7 @@ export const RIBBED_ROOF = Object.freeze({
   over: 0.12,
   /** Cells of the skin from rib to rib, and along a rib. */
   cells: Object.freeze([10, 18]),
-  /** The sheets under it: `rows` lines from rib to rib between the shares `from` and `to` of the ribs' length, each sheet `wide` and `long`, shorter by up to `ragged` of that, `gap` between two; or `swags`, that are held at their two upper corners and fall in a loop between them, `sag` deep. A list hangs several sets; `null` for none. */
+  /** The sheets under it: `rows` lines from rib to rib between the shares `from` and `to` of the ribs' length, each sheet `wide` and `long`, shorter by up to `ragged` of that, `gap` between two; or `swags`, that are held at their two upper corners and fall in a loop between them, `sag` deep; or `festoons`, panels taken up in `pleats` loops one over the other, as a blind half drawn, with a gathered end `tails` metres long at both sides. None hangs quite level: `askew`, radians. A list hangs several sets; `null` for none. */
   sheets: null,
   /** Whether the skin itself is built, or only what hangs under it. */
   skin: true,
@@ -51,7 +51,17 @@ const SHEETS = Object.freeze({
   missing: 0.05,
   kind: 'strips',
   sag: 0.9,
+  askew: 0.06,
+  pleats: 4,
+  tails: 0,
 });
+// One loop of a festoon from its hold to the next one down, as shares of how far it stands out and of its height: it falls out, hangs over the next and goes back in.
+const LOOP = [
+    [0, 0],
+    [1, 0.5],
+    [0.8, 1.25],
+  ],
+  HOLLOW = 0.72; // how light the cloth is where a loop goes back in, beside its belly
 
 const mix = (a, b, share) => a.map((value, axis) => value + (b[axis] - value) * share);
 
@@ -91,7 +101,7 @@ export function ribbedRoof(builder, { ribs, bows = [], seed = 5, ...options }) {
   for (const set of told ? [told].flat() : []) hung += hang({ ...SHEETS, ...set });
   return { skinAt, sheets: hung };
 
-  function hang({ rows, from, to, wide, long, ragged, gap, under, colour: tint, missing, kind, sag }) {
+  function hang({ rows, from, to, wide, long, ragged, gap, under, colour: tint, missing, kind, sag, askew, pleats, tails }) {
     const stuff = C(tint);
     let count = 0;
     for (let bay = 0; bay + 1 < ribs.length; bay++)
@@ -107,19 +117,22 @@ export function ribbedRoof(builder, { ribs, bows = [], seed = 5, ...options }) {
             drop = long * (1 - ragged * random()) * (0.75 + 0.35 * lengths),
             aged = 0.82 + 0.24 * random(),
             color = stuff.map(value => value * aged);
-          if (kind === 'swags') swag(a, b, { drop, sag: sag * (0.7 + 0.6 * random()), color, phase: random() * 6 });
-          else strip(a, b, { drop, wide: wide * (0.86 + 0.2 * random()), color });
+          if (kind === 'festoons') {
+            const lower = (random() - 0.5) * 2 * askew * wide;
+            festoon(a, [b[0], b[1] + lower, b[2]], { drop, sag: sag * (0.7 + 0.6 * random()), color, pleats, tails });
+          } else if (kind === 'swags') swag(a, b, { drop, sag: sag * (0.7 + 0.6 * random()), color, phase: random() * 6 });
+          else strip(a, b, { drop, wide: wide * (0.86 + 0.2 * random()), color, askew });
           count++;
         }
       }
     return count;
   }
-  function strip(a, b, { drop, wide, color }) {
+  function strip(a, b, { drop, wide, color, askew }) {
     const flat = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1,
       [x, y, z] = mix(a, b, 0.5);
     hungCloth(builder, {
-      ...{ x, y, z, ry: Math.atan2(-(b[2] - a[2]), b[0] - a[0]) + (random() - 0.5) * 0.12 },
-      ...{ w: wide, h: drop, tilt: (b[1] - a[1]) / flat, slack: 0.3, seed: random(), weight: 0.55, color },
+      ...{ x, y, z, ry: Math.atan2(-(b[2] - a[2]), b[0] - a[0]) + (random() - 0.5) * 2 * askew },
+      ...{ w: wide, h: drop, tilt: (b[1] - a[1]) / flat + (random() - 0.5) * 2 * askew, slack: 0.3, seed: random(), weight: 0.55, color },
     });
   }
   // held at both its upper corners it falls between them in a loop, in folds that gather towards those corners
@@ -138,6 +151,55 @@ export function ribbedRoof(builder, { ribs, bows = [], seed = 5, ...options }) {
       },
       (u, v) => color.map(value => value * (0.93 + 0.07 * Math.sin(v * 13 + phase))),
       { back: true, tag: (u, v) => clothTag(CLOTH_HOLD.hung, drop * v * 0.4 * (4 * u * (1 - u)), 0.2) },
+    );
+  }
+  // a panel taken up in loops one over the other, as a blind that is half drawn; at both ends what is left of it hangs down in a tail
+  function festoon(a, b, { drop, sag, color, pleats, tails }) {
+    const flat = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1,
+      [ox, oz] = [-(b[2] - a[2]) / flat, (b[0] - a[0]) / flat],
+      rows = pleats * LOOP.length,
+      high = drop / pleats,
+      deep = high * (0.42 + 0.2 * random()),
+      way = random() < 0.5 ? -1 : 1, // (some were hung with their backs to the front)
+      hollow = color.map(value => value * HOLLOW),
+      phase = random() * 6;
+    const loopAt = v => LOOP[Math.round(v * rows) % LOOP.length];
+    sampleSurface(
+      builder,
+      6,
+      rows,
+      (u, v) => {
+        const [x, y, z] = mix(a, b, u),
+          pleat = Math.floor((Math.round(v * rows) + 1e-6) / LOOP.length),
+          [out, down] = loopAt(v),
+          loose = 4 * u * (1 - u),
+          uneven = 1 + 0.25 * Math.sin(pleat * 2.3 + phase + u * 4),
+          fall = (pleat + down * (0.6 + 0.4 * loose)) * high,
+          off = way * out * deep * (0.35 + 0.65 * loose) * uneven;
+        return [x + ox * off, y - fall - loose * sag * uneven * (0.35 + (0.65 * pleat) / pleats), z + oz * off];
+      },
+      (u, v) => (loopAt(v)[0] === 0 ? hollow : color),
+      { back: true, blend: true, tag: (u, v) => clothTag(CLOTH_HOLD.hung, drop * v * 0.4 * (4 * u * (1 - u)), 0.2) },
+    );
+    if (!(tails > 0)) return;
+    for (const [end, to] of [[a, b], [b, a]]) tail(mix(end, to, 0.03), { from: drop * 0.8, long: tails * (0.6 + 0.7 * random()), color }); // prettier-ignore
+  }
+  // the gathered end of a cloth: tied off above, open below
+  function tail([x, y, z], { from, long, color }) {
+    const turn = random() * 6.28,
+      [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+      wide = 0.16 + 0.14 * long;
+    sampleSurface(
+      builder,
+      3,
+      3,
+      (u, v) => {
+        const across = (u - 0.5) * 2 * wide * (0.18 + 0.82 * v),
+          fold = Math.cos(u * 9) * 0.1 * v;
+        return [x + cos * across - sin * fold, y - from - long * v * (1 - 0.18 * Math.abs(u - 0.4)), z + sin * across + cos * fold];
+      },
+      color,
+      { back: true, tag: (u, v) => clothTag(CLOTH_HOLD.hung, long * v * 0.6, 0.2) },
     );
   }
 }
