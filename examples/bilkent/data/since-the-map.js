@@ -53,7 +53,11 @@ const ROWS = [
   ],
   STEPS = 4;
 
-/** @returns {boolean} Whether a place of the plan lies under one of the roofs. */
+/**
+ * @param {number} x East, metres.
+ * @param {number} z South, metres.
+ * @returns {boolean} Whether this place lies under one of the roofs.
+ */
 export const isUnderSunRoof = (x, z) => ROWS.some(({ ends, deep }) => lineDistance(read(ends), x, z) < deep / 2 + 0.3);
 
 /** Roofs of sun panels, as `carportRoof` takes them. */
