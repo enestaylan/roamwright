@@ -17,7 +17,7 @@ const STEEL = { surface: 'metal', colour: METAL.steel, wear: 0.35 },
   RIG = { x0: -15, x1: 1.5, half: 14.5, y: 15.2 }, // the square of girders
   FLAP = 45.3; // where the skin's end meets the arch
 
-const CLOTH = { skin: 0xe4dac8, strips: 0xdcc8a2, panels: 0xd8c7a6 }; // sRGB
+const CLOTH = { skin: 0xe3d5bc, strips: 0xdcc8a2, panels: 0xd8c7a6 }; // sRGB
 
 const mix = (a, b, share) => a + (b - a) * share;
 
