@@ -375,10 +375,19 @@ const isBanded = ({ storeys, under }, level, lowest) => level >= lowest - under 
  * A hole cuts through the whole height of the band, even where the fitting would clear the hole itself.
  *
  * @param {object} front As for `buildFront`.
- * @param {object} place The fitting's bounds along the wall and up it, as from `wallServiceRoom`.
+ * @param {object} front.words The finish of the wall, including any bands.
+ * @param {number[]} front.levels Heights of the floors and roof in metres.
+ * @param {number} [front.lowest=0] Number of cellar levels below the ground floor.
+ * @param {object[]} front.holes Openings in the face, including windows and doors.
+ * @param {object} place The fitting's bounds as from `wallServiceRoom('alarm', [2, 3.5])`.
+ * @param {number} place.u0 Metres along the wall to its first edge.
+ * @param {number} place.u1 Metres along the wall to its last edge.
+ * @param {number} place.v0 Metres above the ground floor to its foot.
+ * @param {number} place.v1 Metres above the ground floor to its head.
  * @returns {number} Metres out from the wall, zero where no band backs the whole fitting.
  */
 export function bandBehind({ words, levels, lowest = 0, holes }, { u0, u1, v0, v1 }) {
+  if (!words.bands) return 0;
   let depth = 0;
   for (const band of bandsOf(words)) {
     if (band.out <= depth || band.pieces) continue;
