@@ -33,8 +33,8 @@ const POSTS_SEEN = 160, // metres past those who work at which they are drawn
  * @param {number} [o.hour=12] The hour the page begins at.
  * @param {object} o.crowds How they are dressed: the options of `dressedPeople`, and `clothes`, the colours of their clothes.
  * @param {(groundAt: (x: number, z: number) => number, line: object | null) => object[]} [o.outdoors] Who is out of doors: options of `createPlacePeople`, a part of the place each. `line` is what `startLine` gave.
- * @param {(groundAt: (x: number, z: number) => number, hour: number, free: ?ReturnType<typeof import('../../motion/towns/kept-free.js').keepFree>) => object[]} [o.games] Who plays out of doors: movers of their own, as `createTagGame` and `createCourtGame` give them, each with
- *   `seen`, metres past them to which they are drawn. Pass `free` to a guided group so it leaves the opening view clear.
+ * @param {(groundAt: (x: number, z: number) => number, hour: number, free: ?ReturnType<typeof import('../../motion/towns/kept-free.js').keepFree>, traffic: object[]) => object[]} [o.games] Who plays out of doors: movers of their own, as `createTagGame` and `createCourtGame` give them, each with
+ *   `seen`, metres past them to which they are drawn. Pass `free` to a guided group so it leaves the opening view clear, and `traffic` so it and all others out of doors go round each other.
  * @param {import('../../motion/towns/house-people.js').HouseWithPeople[]} [o.houses=[]] The houses with people in them and behind their counters; the world's worker does `houseJobs` of them.
  * @param {{ posts: object[], seed?: number, seen?: number }[]} [o.posts=[]] Who works out of doors (`createPosts`), and metres past them to which they are drawn: 160, unless given.
  * @param {object[]} [o.beasts=[]] Cats, dogs and other beasts: `beasts` of a world's people.
@@ -70,10 +70,11 @@ export function createPlaceLife({
   }
   function movers({ groundAt, free = null, isRaining }) {
     line = startLine?.(groundAt, onFoot) ?? null;
+    const traffic = []; // all out of doors see each other, whichever part they belong to
     everybody = (outdoors?.(groundAt, line) ?? []).map(options =>
-      createPlacePeople({ free, waitsFor: line?.isDriven, isRaining, ...options, hour }),
+      createPlacePeople({ free, traffic, waitsFor: line?.isDriven, isRaining, ...options, hour }),
     );
-    outsideGames = games?.(groundAt, hour, free) ?? [];
+    outsideGames = games?.(groundAt, hour, free, traffic) ?? [];
     inside = createHousePeople(houses, { workers, hour });
     matches = houses.map(({ plan, games = [] }) => houseGames(plan, games, hour));
     // Keep the shared staff batch except where a door has to hide one house independently.
@@ -84,7 +85,7 @@ export function createPlaceLife({
     if (behind.length) crews.push({ posts: behind });
     const working = [...posts, ...crews.map(crew => ({ ...crew, seed: 5, seen: HOUSE_SEEN, inRooms: true }))].map(
       ({ seen = POSTS_SEEN, inRooms = false, plan, ...told }) => ({
-        ...createPosts({ heightAt: groundAt, free, hour, ...told }),
+        ...createPosts({ heightAt: groundAt, free, hour, ...(!inRooms && { traffic }), ...told }),
         ...(plan && houseVisibility(plan)),
         seen,
         inRooms,

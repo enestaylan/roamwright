@@ -51,16 +51,16 @@ export const WAYS_HERE = [
   { width: 3, line: `${at('Yurt Kantini', [5.6, 3], [5.6, 9.6], [5.6, 14.6])} -31.4,516.3` },
   { width: 3, line: `${at('Yurt Kantini', [40.9, -1.4], [41.9, 1.4], [40, 6.4], [24, 8], [5.6, 9.6])}` },
   { width: 2.4, line: `${at('Yurt Kantini', [40, 6.4])} -14.6,560.4 -13,585 -18,604` },
-  { width: 3, line: `${at('75. Yurt', [23, -29.4], [23, -34.6], [23, -38.6])} -110,544.9` },
+  { width: 3, line: `${at('75. Yurt', [23, -29.4], [23, -34.6])} -110,544.9` },
   { width: 3, line: `${at('76. Yurt', [32.2, -35], [32.2, -44], [32.2, -50])} -117,486.1` },
   { width: 2.4, line: `${at('77. Yurt', [61.4, -8.3], [68, -8.3], [73.2, -8.3])}` },
   { width: 2.4, line: `${at('77. Yurt', [4.2, -18], [4.2, -26.4])} -258.9,520.8` },
   { width: 3, line: `${at('78. Yurt', [5.6, 6.4], [10.4, 6.4])} -239.3,443.6` },
   CAFE_WALK,
-  { width: 3, line: `${at('81. Yurt', [6, -2], [6, 3], [-1.6, 6])} -203.9,602.9` },
+  { width: 3, line: `${at('81. Yurt', [6, -2], [6, 3], [-1.6, 6])} -204.7,613.3` },
   { width: 3, line: `${at('Yurtlar Spor Salonu', [0, 3.8], [0, 4.6])}` },
   { width: 2, line: `${at('Kapalı Yüzme Havuzu', [-17, -46], [-21.5, -46])}` },
-  { width: 3, line: `${at('81. - 82. Yurt', [57, -1.6], [57, 6])} -203.9,602.9` },
+  { width: 3, line: `${at('81. - 82. Yurt', [57, -1.6], [57, 6])} -204.4,608.9` },
 ]; // prettier-ignore
 
 /** The part of the campus they live in, a row of `PARTS` in `life/outdoors.js`. */

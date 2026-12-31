@@ -8,6 +8,7 @@ import { bowlingBall } from './ball-return.js';
 import { ballRack, playBall } from './ball-parts.js';
 import { courtLines } from './court-lines.js';
 import { pedalBike, pileOfMats, pullTower, wallMirror, wonCup } from './gym-parts.js';
+import { stackMachine, strideTrainer } from './gym-machines.js';
 import { ballHoop, courtNet, playTable, pressBench, runningBelt, wallBars, weightRack } from './sport-parts.js';
 import { pointsBoard } from './telling-parts.js';
 import { changingBench, lockers, shoeRack, showerRow, tapRow } from './washroom-parts.js';
@@ -39,6 +40,13 @@ export const SPORT = {
   volleyballNet: {
     takesRoom: ({ wide = 9.5, high = 2.43 }) => ({ wide: wide + 0.3, deep: 0.3, high }),
     title: 'Volleyball net',
+    recipe: { net: { part: courtNet } },
+  },
+  // hung from a ceiling or a wire down to the floor, beside a pitch, a table or a range
+  ballNet: {
+    takesRoom: ({ wide = 9, high = 3.6 }) => ({ wide, deep: 0.06, high }),
+    title: 'Net that keeps balls in',
+    usual: { wide: 9, high: 3.6, deep: 12, mesh: 0.12, tape: 0, broad: 0, cord: 0xe6e3d9 },
     recipe: { net: { part: courtNet } },
   },
   tennisNet: {
@@ -150,6 +158,16 @@ export const SPORT = {
     takesRoom: ({ wide = 0.72, bar = 1.1, deep = 1.15, high = 2.2 }) => ({ wide: Math.max(wide, bar), deep, high, back: deep / 2 }),
     title: 'Tower with a cable to pull',
     recipe: { tower: { part: pullTower } },
+  },
+  stackMachine: {
+    takesRoom: ({ wide = 1.35, deep = 1.35, high = 1.65 }) => ({ wide, deep, high }),
+    title: 'Machine with a stack of weights',
+    recipe: { machine: { part: stackMachine } },
+  },
+  strideTrainer: {
+    takesRoom: ({ wide = 0.62, long = 1.85, high = 1.62 }) => ({ wide, deep: long, high }),
+    title: 'Cross trainer',
+    recipe: { trainer: { part: strideTrainer } },
   },
   matPile: {
     takesRoom: ({ wide = 1.8, deep = 0.62, many = 6, thick = 0.05 }) => ({ wide: wide + 0.06, deep: deep + 0.06, high: many * thick }),

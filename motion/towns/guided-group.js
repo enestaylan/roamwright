@@ -84,6 +84,7 @@ export const LISTENING = Object.freeze({ '': 7, picture: 1, phone: 0.6 });
  * @param {number | [number, number][]} [o.hours=1] When they are there, 0 or 1 by the hour (`shareAt`).
  * @param {number[]} [o.minutes=[1.2, 2.6]] How long at a stop, from and to. @param {number} [o.pace=1.1] The guide's, metres a second.
  * @param {typeof LISTENING} [o.at=LISTENING] What the hands of those who listen are at.
+ * @param {object[]} [o.traffic] The list shared by all who are about on the same ground (`createPlacePeople`): the group and they go round each other.
  * @param {?ReturnType<typeof import('./kept-free.js').keepFree>} [o.free=null] An opening view to leave clear. The guide speaks at a stop outside it until the view is released. Where no stop is clear, the group comes afterwards.
  * @param {number} [o.hour=12] The hour it begins at. @param {number} [o.seed=0] The same seed gives the same people.
  * @returns {{ figures: object[], bodies: object[], middle: { x: number, z: number }, reach: number, told: () => { stop: number, isGoing: boolean }, update: (dt: number, hour?: number) => void }} `figures`, the
@@ -99,6 +100,7 @@ export function createGuidedGroup({
   isFree,
   blocks = [],
   free = null,
+  traffic,
   hours = 1,
   minutes = [1.2, 2.6],
   pace = 1.1,
@@ -140,7 +142,7 @@ export function createGuidedGroup({
       },
       own: random(),
     })),
-    steps = createFootSteps({ heightAt, figures, clear: layer.clear }),
+    steps = createFootSteps({ heightAt, figures, traffic, clear: layer.clear }),
     [lead] = members,
     ahead = { x: 0, y: 0, z: 0 };
   let now = 0,
@@ -334,11 +336,11 @@ export function createGuidedGroup({
         leaves = Infinity;
         setOut();
       }
+      steps.begin(); // (those who listen are gone round too)
       if (leaves !== Infinity) {
         for (let i = 0; i < members.length; i++) listen(members[i], dt);
         return;
       }
-      steps.begin();
       // Those who are already walking go together. Anyone still standing is walked round.
       party.members.length = 0;
       for (let i = 0; i < members.length; i++) if (figures[i].speed > WALKS) party.members.push(members[i]);
