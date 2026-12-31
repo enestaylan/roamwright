@@ -30,6 +30,8 @@ const READY = 1.15, // times its reach within which a thing is made, round the e
   SPARE_AWAITED = 7, //   and while somebody waits for it
   ABOUT = 25, // metres round the place one is set down at where all stands before that, and beyond them what lies before the eye:
   WIDE = Math.PI / 3, //   so far to each side of where it looks. The rest is made at once after, before anybody has turned round
+  CLOSE = 60, // metres within which it is waited for however long that takes, and beyond them only
+  PATIENCE = 1200, //   for so many milliseconds: a worker may be seconds deep in other work, and what comes far off is small
   RESTED = 45, // metres within which what people rest at is made before all else, unless it says how many (`awaited`),
   FIRST = 1e5, //   as if it were so much nearer
   PASSED = 6, // full frames in a row after which something is stood all the same
@@ -141,11 +143,13 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
     return !!thing.standing;
   }
   async function bringTo(place) {
-    let last = performance.now(),
+    const began = performance.now(),
+      isHeldFor = thing => !place.look || last - began < PATIENCE || awayFrom(thing, place) < CLOSE;
+    let last = began,
       spare = SPARE_AWAITED;
     while (goal === place) {
       const due = [...all]
-        .filter(thing => isLacking(thing) && isSeenFromGoal(thing))
+        .filter(thing => isLacking(thing) && isSeenFromGoal(thing) && isHeldFor(thing))
         .sort((a, b) => awayFrom(a, place) - awayFrom(b, place));
       if (!due.length) return;
       const until = performance.now() + spare;
