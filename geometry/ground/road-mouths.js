@@ -54,7 +54,7 @@ function headOf(line, long) {
  *
  * @param {{ line: number[][], width: number }[]} roads The strips, metres.
  * @param {(x: number, z: number) => boolean} isOnRoad Whether a place lies within the kerbs of the laid roads, as `coveredBy` gives it.
- * @param {object} [options] `run`, `rise`, `flare`, `paving` and `include` as `pathAprons` takes them.
+ * @param {object} [options] `run`, `rise`, `flare`, `back`, `paving` and `include` as `pathAprons` takes them.
  * @param {number} [options.head=16] Metres of the strip from its end in which the kerb is looked for: past half the breadth of the widest road it ends on.
  * @returns {object[]} Areas for `layGround`, to be told after the strips.
  */
