@@ -28,6 +28,7 @@ import { OTHER_STOPS, campusSigns } from './signs.js';
 import { STAFF_LAMPS } from './staff-quarter.js';
 import { MESCIT } from './stops.js';
 import { WALKS } from './walks.js';
+import { RAIL_ROOM } from './way-rails.js';
 
 const SEEN = 620, // metres from the square within which roads are furnished
   LIT = 18; // metres round a road's lamp within which no globe stands on the pavement
@@ -96,6 +97,7 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
     // The adjoining road can put a mast in the same island. Its staked trees stand before any more furniture.
     occupied = [...standing, ...placed, ...SAPLINGS],
     clear = [
+      ...RAIL_ROOM,
       ...WORKS_ENTRIES.flatMap(({ points }) => points.map(([x, z]) => ({ x, z, r: 2 }))),
       ...placesAlong(GUARD_RAIL.line, 2).map(({ x, z }) => ({ x, z, r: 1.5 })),
       ...crossings.map(({ x, z }) => ({ x, z, r: 6 })),

@@ -26,6 +26,7 @@ import { COUNTRY } from './around/hold.js';
 import { TERRACE, west } from './mosque/site.js';
 import { forecourtMouths, gardenCover, lotGrade, overWays, underWays } from './mosque/way.js';
 import { sideDriveAreas, stripMouths } from './around/side-drives.js';
+import { railFlights, yardGround } from './way-rails.js';
 import { avenueAreas } from './center/avenue.js';
 import { BARS_DOWNHILL, BARS_UPHILL } from './data/avenue.js';
 import { junctionAreas } from './center/junctions.js';
@@ -489,10 +490,11 @@ export function campusGround(plans) {
       greenTable(), // nothing is painted on it
       ...squareAreas(),
       ...thingsInPaving(),
+      yardGround(),
       ...ofHouses.filter(({ line }) => !line),
     ],
     kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: ASPHALT })),
-    flights: [...flights, HOUSE_STEPS, ...tableSlopes(laid, KERB), ...rounds.flatMap(round => round.flights)],
+    flights: [...flights, HOUSE_STEPS, ...railFlights(), ...tableSlopes(laid, KERB), ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: [...squareBasins(), ...open.basins],
     fans: [

@@ -34,6 +34,7 @@ import { buildSideDrives } from './around/side-drives.js';
 import { buildGates } from './gates.js';
 import { buildStops } from './stops.js';
 import { BIN_SCALE } from './bins.js';
+import { buildWayRails } from './way-rails.js';
 
 const TRAVERTINE = 0xcdbfa4,
   CAST = 0x3d4143, // black iron as it looks by day
@@ -186,7 +187,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
       const [wide, deep, high] = solid;
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
-  solids.push(...guardRail(faces, { ...GUARD_RAIL, heightAt: groundAt }).solids);
+  solids.push(...buildWayRails(faces, groundAt), ...guardRail(faces, { ...GUARD_RAIL, heightAt: groundAt }).solids);
   for (const boom of BOOMS) solids.push(...boomSolids(stand({ ...boom, kind: 'boom', pick: pickOf() })));
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
   const dorms = buildDormThings(faces, groundAt, stand);

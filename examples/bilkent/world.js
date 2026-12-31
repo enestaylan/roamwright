@@ -73,6 +73,7 @@ import { campusGround, isSoil, isSwept } from './ground.js';
 import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
 import { gateFlags } from './gates.js';
 import { GATE_WIRE } from './data/gates.js';
+import { RAIL_WIRES } from './way-rails.js';
 import { standOdeon } from './odeon/stand.js';
 import { defineCityVehicles } from 'roamwright/geometry/vehicles/vehicle-kinds.js';
 import { CABS, PICKUP } from './extras/pickup.js';
@@ -146,8 +147,8 @@ function build(world) {
     sports = new CityFaces(),
     playing = buildSportsGround(sports, land.groundAt),
     { furnished } = standing,
-    fences = [PARK_WIRE, WORKS_WIRE, GATE_WIRE, DRIVE_WIRE, gardenWire].map(form =>
-      buildMeshFence(yards, { ...form, heightAt: land.groundAt }),
+    fences = [PARK_WIRE, WORKS_WIRE, GATE_WIRE, DRIVE_WIRE, gardenWire, ...RAIL_WIRES].map(form =>
+      buildMeshFence(yards, { heightAt: land.groundAt, ...form }),
     ),
     quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
     trees = plantCampus(world, standing, kit.outside, () => orderTrees(world.workers));
