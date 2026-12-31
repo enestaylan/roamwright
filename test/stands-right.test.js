@@ -57,3 +57,13 @@ test('a tree whose leaves would grow through a sign goes, and so does one right 
   assert.equal(kept([tree(0, -3.5), tree(4, 0), tree(1, -1.5, 0.4)]), 3);
   assert.equal(clearOfSigns(tree(0, 1), [sign], () => 0).length, 5); // what creeps below it
 });
+
+test('a lamp on a bank and a stand with a wheel over a kerb have every foot on the ground, and nothing reaches down over the edge of a terrace', () => {
+  const bank = x => x * 0.8,
+    kerb = x => (x > 0.3 ? -0.13 : 0),
+    set = (thing, ground) =>
+      thingsInAir(faces => standFitting(faces, { ...row, x: 0, z: 0, ...thing }, { heightAt: ground }), { heightAt: ground });
+  assert.deepEqual(set({ kind: 'lamp', up: 8 }, bank), []);
+  assert.deepEqual(set({ kind: 'bicycles', count: 4, parked: 1 }, kerb), []);
+  assert.equal(set({ kind: 'bench' }, x => (x > 0.3 ? -2 : 0)).length, 1, 'it is told, not stretched');
+});
