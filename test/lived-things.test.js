@@ -87,7 +87,8 @@ test('no two of twenty rooms are lived in alike, and none for that lacks what it
     [1, 2.8, 3.5],
     [2, 3.4, 4.65],
     [3, 4.35, 4.9],
-  ]) { // prettier-ignore
+  ]) {
+    // prettier-ignore
     const rooms = Array.from({ length: 20 }, (_, i) => furnished(sleepers, wide, deep, i + 1)),
       told = rooms.map(({ placed }) => placed.map(({ thing }) => thing).join());
     for (const { missing } of rooms) assert.deepEqual(missing, []);

@@ -252,7 +252,7 @@ export const wallLights = definePart(
     within(into, 'cloth', own, builder =>
       metalBench(builder, own, wire).tube(
         Array.from({ length: steps + 1 }, (_, i) => place(i / steps)),
-        { thick: 0.003 },
+        { thick: 0.005 },
       ),
     );
     within(into, lit ? 'glow' : 'cloth', own, builder => {

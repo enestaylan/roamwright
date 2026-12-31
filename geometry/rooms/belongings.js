@@ -59,7 +59,9 @@ export function belongings({ seed = 1, left = 1.6, desk = 1.2, press = 0.8, over
     bed: {
       bears: [
         ...(toy ? [['softToy', 0.55, -0.5, { high: 0.2 + 0.1 * chance() }]] : []),
-        ...(blanket ? [['foldedCloth', 0, 0.72, { wide: 0.62, deep: 0.36, high: 0.09, lengths: 2, colors: [pickR(chance, RUGGED)] }]] : []),
+        ...(blanket
+          ? [['foldedCloth', 0, 0.74, { wide: 0.5, deep: 0.32, high: 0.1, lengths: 5, turned: 0.03, colors: [pickR(chance, RUGGED)] }]]
+          : []),
       ],
       down: {
         many: much,
