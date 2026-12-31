@@ -4,7 +4,7 @@
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
- * import { crescentPrint, sealPrint } from 'roamwright/geometry/towns/flag-prints.js';
+ * import { crescentPrint, raysBadge, sealPrint } from 'roamwright/geometry/towns/flag-prints.js';
  * import { layPrint } from 'roamwright/geometry/towns/printed-face.js';
  *
  * const faces = new CityFaces(),
@@ -16,12 +16,14 @@
  * ```
  *
  * @level part
- * @need a flag with a crescent and a star, a university's banner with its seal, a star on a cloth
+ * @need a flag with a crescent and a star, a university's banner with its seal, a star on a cloth, a badge of rays over waves
  * @module
  */
 
 const INNER = 0.382, // a star's notches, as a share of how far its points reach
   // the shares of a crescent, all of the breadth of its disc
+  // a badge of rays, in shares of its seal's radius: where a ray begins and ends and half its breadth, half the band's breadth and its height, the first wave and how far on the next
+  RAYS = { near: 0.16, far: 0.52, half: 0.05, wide: 0.46, high: 0.22, under: -0.16, step: 0.14 },
   CRESCENT = { bite: 0.8, off: 0.125, star: 0.25, starOff: 0.64 };
 
 /**
@@ -59,6 +61,30 @@ export function crescentPrint({ wide, high, ground, ink, size = 0.56, at: [x, y]
       ...starShapes({ at: [x + size * starOff, y], radius: size * star, wide, high, colour: ink, turn: -Math.PI / 2, over: 2 }),
     ],
   };
+}
+
+/**
+ * What a seal may bear in its middle: rays that spread upward from behind a band, and waves under it. For `badge` of `sealPrint`.
+ *
+ * @param {object} o
+ * @param {number} o.rays @param {number} o.band @param {number} o.waves Their colours, sRGB.
+ * @param {number} [o.many=7] How many rays. @param {number} [o.spread=0.24] Radians from one to the next. @param {number} [o.swell=2] How many waves.
+ * @returns {{ points: number[][], colour: number }[]} Outlines about 0, 0, the seal's radius 1.
+ */
+export function raysBadge({ rays, band, waves, many = 7, spread = 0.24, swell = 2 }) {
+  const { near, far, half, wide, high, under, step } = RAYS,
+    // a bar about the middle, `top` and `foot` half as wide as its ends
+    bar = (colour, y, tall, foot, top) => ({ colour, points: [[-foot, y], [foot, y], [top, y + tall], [-top, y + tall]] }), // prettier-ignore
+    fan = Array.from({ length: many }, (_, i) => {
+      const turn = (i - (many - 1) / 2) * spread,
+        [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+      return { colour: rays, points: [[near, half], [far, half], [far, -half], [near, -half]].map(([reach, off]) => [sin * reach + cos * off, cos * reach - sin * off]) }; // prettier-ignore
+    });
+  return [
+    ...fan,
+    bar(band, -0.02, high, wide, wide - 0.04),
+    ...Array.from({ length: swell }, (_, i) => bar(waves, under - i * step, 0.08, 0.4 - i * 0.1, 0.4 - i * 0.08)),
+  ];
 }
 
 /**
