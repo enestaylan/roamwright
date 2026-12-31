@@ -241,6 +241,7 @@ export const STAFF_ROWS = [
   },
   {
     way: 423422556,
+    colour: 0xeceeee, // white (lojmans/64)
     name: '4. Lojman',
     storeys: 5,
     floor: -39.1, // the car park before it was cut into the hill
