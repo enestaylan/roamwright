@@ -69,7 +69,7 @@ export const studyHall = {
       thing: 'journalRack',
       wide: 3.2,
       high: 2.05,
-      places: round(17, { from: 0.21, to: 0.21, many: 1, turn: EAST }).map(([x, z, yaw], i) => [x, z, i ? yaw : yaw + Math.PI]),
+      places: round(17, { from: 0.21, to: 0.21, many: 1, turn: EAST }).map(([x, z, yaw], i) => [x, z, i ? yaw + Math.PI : yaw]),
     },
     { ...STACK, places: round(17.8, { from: 0.36, to: 0.9, many: 6, turn: EAST }) },
     ...study(
