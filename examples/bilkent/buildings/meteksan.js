@@ -216,6 +216,8 @@ const cafeTable = (at, turn, chairs, drinks) =>
 export const around = {
   gables: [porch],
   aprons,
+  // The service road runs just 0.7 m behind this edge and 2.2 m above the yard.
+  walls: [{ line: [[-15.6,-16.75],[-15.6,-23.2]], high: 3.15, thick: 0.32, colour: 0xcdc9c1, cap: { colour: SHEET } }], // prettier-ignore
   things: [
     ...cafeTable([2.77, 18.68], NORTH - 0.06, 2, []),
     ...cafeTable([1.72, 24.85], NORTH + 0.04, 3, [{ thing: 'teaGlass', y: 0.74 }]),

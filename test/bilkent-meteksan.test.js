@@ -3,6 +3,7 @@ import test from 'node:test';
 import { plans } from '../examples/bilkent/buildings.js';
 import market, { around } from '../examples/bilkent/buildings/meteksan.js';
 import { campusGround } from '../examples/bilkent/ground.js';
+import { roadSheet } from '../examples/bilkent/outskirts.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { EYE, goTo, visit } from './visit-building.js';
 
@@ -12,8 +13,20 @@ test('the market has a continuous pavement along both displays, past the café a
   const land = layCountry(campusGround(plans)),
     c = Math.cos(market.turn),
     s = Math.sin(market.turn),
-    height = (x, z) => land.heightAt(market.at[0] + x * c + z * s, market.at[1] + z * c - x * s),
+    world = (x, z) => [market.at[0] + x * c + z * s, market.at[1] + z * c - x * s],
+    height = (x, z) => land.heightAt(...world(x, z)),
     check = (y, last, x, z) => assert.ok(Math.abs(y - last) < 0.1, `drop at ${x}, ${z}: ${last} to ${y}`);
+  // At the bend, a corner of the yard can cover the kerb even if the whole walking line is level.
+  const { isOnRoad } = roadSheet();
+  for (const { outline } of around.aprons)
+    for (const [i, [x, z]] of outline.entries()) {
+      const [a, b] = outline.at(i - 1),
+        n = Math.ceil(Math.hypot(a - x, b - z) / 0.25);
+      for (let j = 0; j < n; j++) {
+        const point = world(x + ((a - x) * j) / n, z + ((b - z) * j) / n);
+        assert.ok(!isOnRoad(...point), `yard crosses kerb at ${point}`);
+      }
+    }
   for (const z of doors) {
     let last = market.y;
     for (let x = 0.25; x <= 5.25; x += 0.25) {

@@ -13,13 +13,14 @@ const flags = { surface: 'flags', colour: 0xe1dcd5, wear: 0.34 },
 export const aprons = [
   // The railed flight starts 4.2 m from the gates. Grade the grass back into the hill beside it.
   { ...flags, outline: [[-15.6,-16.7],[-11.8,-16.7],[-11.8,-19],[-2.65,-19],[-2.65,-16.7],[0,-16.7],[0,-21.35],[-15.6,-21.35]], blend: 5 }, // prettier-ignore
-  { ...flags, outline: [[-13,-21.35],[1.96,-21.35],[3.46,-23.2],[-11.2,-23.2]], meet: north }, // prettier-ignore
-  { ...bank, outline: [[-15.6,-21.35],[-13,-21.35],[-11.2,-23.2],[-18.6,-23.2]], meet: north }, // prettier-ignore
-  { ...bank, outline: [[-18.6,-23.2],[-15.6,-21.35],[-15.6,-16.7],[-18.6,-13.7]], meet: [-15.6,-16.7,-18.6,-16.7] }, // prettier-ignore
-  { ...bank, outline: [[-18.6,-13.7],[-15.6,-16.7],[-15.6,-13.7]], meet: [-15.6,-16.7,-15.6,-13.7] }, // prettier-ignore
+  { ...flags, outline: [[-13,-21.35],[1.18,-21.35],[0.5525,-23.2],[-11.2,-23.2]], meet: north }, // prettier-ignore
+  { ...bank, outline: [[-15.6,-21.35],[-13,-21.35],[-11.2,-23.2],[-15.6,-23.2]], meet: north }, // prettier-ignore
   { surface: 'drain', seed: 42, colour: 0x514f4c, y: 0.003, outline: [[-3.74,-20.68],[-3.32,-20.68],[-3.32,-21.1],[-3.74,-21.1]] }, // prettier-ignore
   { ...flags, outline: [[0,-16.7],[0,16.4],[3.3,16.4],[3.3,-10],[1.96,-16.7]] }, // prettier-ignore
-  { ...flags, outline: [[0,-16.7],[1.96,-16.7],[3.46,-18.2],[3.46,-23.2],[1.96,-21.35],[0,-21.35]], meet: [1.96,-16.7,3.46,-16.7] }, // prettier-ignore
+  // Two more mitres follow the bend of 1598. The crossfalls end 0.8 and 1.13 m east of the inner edges.
+  { ...flags, outline: [[0,-16.7],[1.96,-16.7],[3.46,-18.2],[1.96,-19.95],[1.56,-20.95],[1.18,-21.35],[0,-21.35]], meet: [1.96,-16.7,3.46,-16.7] }, // prettier-ignore
+  { ...flags, outline: [[1.96,-19.95],[3.46,-18.2],[2.12,-21.55],[1.56,-20.95]], meet: [1.96,-19.95,1.96+0.8/1.16,-19.95-0.32/1.16] }, // prettier-ignore
+  { ...flags, outline: [[1.56,-20.95],[2.12,-21.55],[0.5525,-23.2],[1.18,-21.35]], meet: [1.56,-20.95,1.56+1.13/1.9025,-20.95-1.0735/1.9025] }, // prettier-ignore
   { ...flags, outline: [[1.96,-16.7],[3.3,-10],[5.1,-10],[3.46,-18.2]], meet: [3.3,-10,3.3+1.8/1.04,-10-0.36/1.04] }, // prettier-ignore
   { ...flags, outline: [[3.3,-10],[3.3,24.5],[5.1,24.5],[5.1,-10]], meet: [3.3,0,5.1,0] }, // prettier-ignore
   { ...flags, outline: [[3.3,24.5],[2.98,26.5],[4.46,28.5],[5.1,24.5]], meet: [3.3,24.5,3.3+1.8/1.0256,24.5+0.288/1.0256] }, // prettier-ignore
