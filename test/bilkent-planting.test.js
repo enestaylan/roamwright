@@ -1,6 +1,7 @@
 // What grows on the campus stands on open ground, or in its own square of earth, clear of stairs, landings and the slabs at their feet, and the main walk is a green tunnel.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { SHRUBS } from '../geometry/plants/shrub-kinds.js';
 import { GRASS_LITTER } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
@@ -567,5 +568,46 @@ test('one three-arm mast lights the roundabout, with the parking sign visible ac
   ]) {
     assert.equal(land.surfaceAt(x, z), 'soil');
     assert.ok(ground.cover.at(x, z, [])[2] > 0.7);
+  }
+});
+
+test('northern verges have open ash rows, young pines and brush clear of the walk and drive', () => {
+  const ways = ROUND_ROADS.filter(({ name, isLane }) => !isLane && ['1598. Cadde', '1609. Sokak', '1610. Sokak'].includes(name)),
+    treesHere = stems
+      .map((stem, i) => ({ ...stem, name: FORMS[Math.floor(trees[5 * i + 4] * FORMS.length)].name }))
+      .filter(({ x, z }) => x > -30 && x < 250 && z < -140 && z > -700);
+  for (const { name, x, z } of treesHere)
+    if (name === 'plum' || name === 'redPlum')
+      assert.ok(
+        ways.every(({ line, width }) => lineDistance(line, x, z) > width / 2 + 11),
+        `plum at ${x},${z}`,
+      );
+
+  for (const [start, end, least] of [
+    [[95.8, -520], [102.8, -530], 3],
+    [[110.4, -541], [119.7, -554.5], 3],
+    [[139, -444], [151, -435], 3],
+  ]) {
+    const row = treesHere.filter(({ name, x, z }) => name === 'ash' && lineDistance([start, end], x, z) < 1).sort((a, b) => a.x - b.x);
+    assert.ok(row.length >= least, `ash by ${start}`);
+    for (let i = 1; i < row.length; i++) {
+      const gap = Math.hypot(row[i].x - row[i - 1].x, row[i].z - row[i - 1].z);
+      assert.ok(gap > 3 && gap < 5.6, `ash spacing ${gap}`);
+    }
+  }
+  assert.ok(treesHere.filter(({ name, x, z }) => name === 'blackPine' && x > 25 && x < 45 && z < -470 && z > -490).length >= 5);
+  const byDrive = shrubs.filter(({ name, x, z }) => name === 'saltbush' && x > 102 && x < 114 && z > -357 && z < -348),
+    heights = byDrive.map(({ size }) => size * SHRUBS.saltbush.crown[1]),
+    bank = shrubs.filter(({ name, x, z }) => name === 'thicket' && x > 146 && x < 167 && z < -412 && z > -425);
+  assert.ok(byDrive.length >= 6 && Math.max(...heights) <= 4 && Math.max(...heights) > 3.5 && Math.min(...heights) < 1.6);
+  assert.ok(bank.length >= 10);
+  for (const { x, z, size, name } of [...byDrive, ...bank]) {
+    const spread = size * SHRUBS[name].crown[0];
+    assert.ok(isOpen(x, z));
+    assert.ok(
+      ways.every(({ line, width }) => lineDistance(line, x, z) > width / 2 + spread + (name === 'saltbush' ? 1.8 : 0)),
+      `brush at ${x},${z}`,
+    );
+    if (name === 'saltbush') assert.ok(z - spread > -357);
   }
 });
