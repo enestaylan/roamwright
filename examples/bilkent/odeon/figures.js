@@ -197,6 +197,7 @@ export const COURT = Object.freeze({
   poles: { from: [62.1, -50], to: [61.6, -36.5], count: 14, high: 9 }, // for flags, in a row
   fountain: { x: 51.4, z: -2.8, radius: 7.3 },
   planters: [[44.6, -34.3, 50.4, -17.5], [44.6, 10, 50.4, 26.6]], // prettier-ignore
+  flowers: { box: [13.9, -55.6, 15.6, -51.6], high: 0.72, wall: 0.24, stuff: { ...STONE, colour: 0xcbb197, wear: 0.4 } }, // the box of tan stone with yellow flowers before the northern bank (13)
 });
 
 /** The stairs up behind the rows, between their last wall and the bank: from the landing at the head of the narrow stair to the gallery's doors, four flights round the wall. For the south; mirrored in the north. */
