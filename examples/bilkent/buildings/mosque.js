@@ -8,6 +8,7 @@ import { CARPET } from '../mosque/carpet.js';
 import { COURT, courtFloor, eave, facing, reliefs } from '../mosque/court.js';
 import { FITTINGS, LANTERN, LINING, MARBLE } from '../mosque/prayer-hall.js';
 import { gardens } from '../mosque/gardens.js';
+import { FORECOURT, NORTH_EDGE } from '../data/mosque-garden.js';
 import { mirrorPlaces } from 'roamwright/math/plane/turned.js';
 import { garden, rise, SITE } from '../mosque/site.js';
 import * as inside from '../mosque-inside.js';
@@ -395,6 +396,7 @@ export const around = {
   walls: [
     ...gardens.walls,
     facing,
+    { line: NORTH_EDGE, high: 0.86, thick: 0.34, ...CONCRETE }, // over the bank north of the forecourt
     // the screen before the north front, its gate as deep as a porch
     {
       line: [[-14.05, -72.5], [14.05, -72.5]], // prettier-ignore
@@ -419,7 +421,7 @@ export const around = {
   ),
   aprons: [
     { outline: [[-24, -52], [-24, -26], [-14.05, -26], [-14.05, -52]], y: 0, surface: 'flags', colour: 0xa19d92, wear: 0.15 }, // prettier-ignore
-    { outline: [[-14.05, -84], [-14.05, -69.85], [14.05, -69.85], [14.05, -84]], y: 0, surface: 'flags', colour: 0xa19d92, wear: 0.15 }, // prettier-ignore
+    { outline: FORECOURT, y: 0, surface: 'flags', colour: 0xa19d92, wear: 0.15 },
     ...gardens.aprons,
   ],
   things: [
@@ -432,7 +434,7 @@ export const around = {
       plant: { shape: 'box', wide: 1.34, deep: 1.34, high: 0.16, stem: 0, long: 0.046, shaggy: 0.23, leaf: 0x889748 },
       places: mirrorPlaces([[5.65, -34], [5.65, -43.2]]) }, // prettier-ignore
     // low lamps along the ways and before the walls
-    { thing: 'pathLamp', places: [...mirrorPlaces([[9.4, -80], [9.4, -75.4], [4.2, -80], [4.2, -75.4]]).map(([x, z]) => [x, z]), ...[-50, -44.6, -39.2, -33.8, -28.4].map(z => [-22.4, z])] }, // prettier-ignore
+    { thing: 'pathLamp', places: [...mirrorPlaces([[12.4, -75.9], [5.6, -79.9], [4.2, -75.4]]).map(([x, z]) => [x, z]), ...[-50, -44.6, -39.2, -33.8, -28.4].map(z => [-22.4, z])] }, // prettier-ignore
     {
       thing: 'pathLamp',
       high: 0.55,

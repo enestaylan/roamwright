@@ -5,7 +5,7 @@
  */
 import { curvedLine } from 'roamwright/math/plane/curve.js';
 import { insetPolygon } from 'roamwright/math/plane/polygon.js';
-import { BAND, BEDS, BLOOM, FLAGS, HEDGE, LIMESTONE, RIM, STONES, TOMB, UNDER, WALK } from '../data/mosque-garden.js';
+import { BAND, BANDS, BEDS, BLOOM, FLAGS, HEDGE, LIMESTONE, RIM, STONES, TOMB, UNDER, WALK } from '../data/mosque-garden.js';
 import { acrossBeds, garden, rise } from './site.js';
 
 const BANKS = BEDS.map(([up, length]) => ({ up, length, start: 1.9 })),
@@ -27,6 +27,11 @@ export const gardens = {
   ],
   aprons: [
     { ...FLAGS, outline: TOMB },
+    ...BANDS.map(([[x, z], [u, v]]) => ({
+      ...BAND,
+      follows: true,
+      outline: x === u ? [[x - 0.12, z], [x - 0.12, v], [x + 0.12, v], [x + 0.12, z]] : [[x, z - 0.12], [x, z + 0.12], [u, z + 0.12], [u, z - 0.12]], // prettier-ignore
+    })),
     // The west walk is laid in long rectangles. These bands go on top of the plain apron.
     ...Array.from({ length: 9 }, (_, i) => {
       const z = -50.6 + 2.9 * i;

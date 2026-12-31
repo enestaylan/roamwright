@@ -16,6 +16,7 @@ import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
 import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
 import { LABELS as CENTER_LABELS } from './center/goods.js';
 import { centerGrounds } from './center/grounds.js';
+import { TAKEN as BY_MOSQUE, bays as mosqueBays } from './mosque/way.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { soundsOfHouse } from './coffee-house/sounds.js';
 import { createWorld } from 'roamwright';
@@ -234,6 +235,7 @@ function build(world) {
         taken: PARKED_SHARE,
       }),
       ...carsInBays(centerGrounds.bays, { heightAt: land.groundAt, seed: 5, taken: centerGrounds.taken }),
+      ...carsInBays(mosqueBays, { heightAt: land.groundAt, seed: 5, taken: BY_MOSQUE }),
       ...carsInBays([...estateBays(roadSheet().isOnRoad), ...clubBays()], {
         heightAt: land.groundAt,
         seed: 6,

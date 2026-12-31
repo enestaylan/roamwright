@@ -29,3 +29,12 @@ export const FLAGS = { surface: 'flags', colour: 0xdedbd0, wear: 0.16, seed: 2 }
   RIM = 3.34,
   BLOOM = { thing: 'grassTufts', count: 42, wide: 0.5, deep: 0.68, high: 0.23, flowers: 0.93, flower: [0xb22d23, 0xd8392a, 0x97231e], petal: 0.058, grass: [0x607136, 0x849343] },
   STONES = [[84, -42.05], [84, -39.95]]; // prettier-ignore
+
+// the half-round bay in the wall north of the portal, from its western end to its eastern
+const BAY = Array.from({ length: 15 }, (_, i) => [-8 * Math.cos((Math.PI * i) / 14), -76.6 - 5.8 * Math.sin((Math.PI * i) / 14)]);
+/** The northern edge of the forecourt, where a low wall stands over the bank (road/90, 91). */
+export const NORTH_EDGE = [[-33.6, -73.2], [-28, -75.4], [-22.9, -76.6], ...BAY, [22, -76.6], [37, -76.8]]; // prettier-ignore
+/** The paved forecourt from the head of the drive to the way out. */
+export const FORECOURT = [...NORTH_EDGE, [38.4, -70], [38, -62.6], [26, -62.2], [18.85, -63.9], [14.05, -63.9], [14.05, -69.85], [-14.05, -69.85], [-14.05, -63.9], [-18.85, -63.9], [-18.85, -53.95], [-16.9, -52], [-24, -52], [-24, -60], [-31.8, -65.4]]; // prettier-ignore
+/** The dark bands across it, `[from, to]`. */
+export const BANDS = [[[-19.4, -76.4], [-19.4, -64]], [[-27.4, -75.4], [-27.4, -62.6]], [[21, -76.4], [21, -63.4]], [[28.6, -76.5], [28.6, -62.5]], [[34.4, -76.6], [34.4, -62.7]], [[-8, -76.55], [8, -76.55]], [[-27.4, -69.8], [-15, -69.8]], [[21, -69.8], [34.4, -69.8]]]; // prettier-ignore

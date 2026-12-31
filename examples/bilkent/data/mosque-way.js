@@ -61,17 +61,36 @@ export const LOT = {
 
 /** What is laid with small stone or grass between the ways: the wedge by the drive's mouth, the islands of 1597. Cadde, the founder's garden. */
 export const GREENS = {
+  wedge: '921.6,-1767.4 925.4,-1768.2 930,-1764.6 934.4,-1758.4 938.2,-1750.6 936.4,-1748.4 928,-1751 922,-1757',
+  // the narrow one under low shrubs, the one with its trees, the long one of 1597. Cadde, and that between the halves of the street from the lights
+  islands: ['618,-1741.8 650,-1746.4 650,-1741 634,-1741.2', '654,-1748.6 672,-1751.4 672,-1742.2 660,-1740.6 654,-1740.8', '676.6,-1751.4 700,-1752.2 722,-1752.6 722,-1751.6 704,-1749.6 690,-1746.4 677,-1742.6', '664,-1736 672,-1736 671.6,-1720 670.4,-1706 667.6,-1714'],
+  // under the trees between the drive and the west garden
+  grove: '938,-1778 948,-1764 962,-1766 976,-1800 984,-1824 976,-1834 966,-1826 950,-1800',
   founder:
     '1062.4,-1871 1067,-1879 1077,-1886 1100,-1901 1120,-1914.6 1128,-1920.6 1129.6,-1916.6 1125,-1909 1117.6,-1904 1113.4,-1892.4 1111,-1881 1114.4,-1867.8 1110.6,-1863 1099,-1857 1086,-1851.6 1073,-1847.6 1068,-1848.6 1063.6,-1858',
-};
+}; // prettier-ignore
 
-/** The narrow walk under the trees beside the drive, and the track of earth along the foot of the hill, with those the map has there. */
+/** The narrow walk under the trees beside the drive. */
 export const FOOT_WALK = '938.4,-1779.6 947,-1793.4 960,-1813.8 971,-1832 977,-1837 985.4,-1839';
+/** The tracks of earth: along the foot of the hill, those the map has on it, and the lane to the lodge. */
 export const TRACKS = [
   '905,-1853.7 920,-1845 936,-1853 955,-1862.5 980,-1875 1015,-1893.8 1040,-1911.4 1080.5,-1934 1121,-1959 1156,-1982.3 1175,-1998 1200,-2016 1232,-2039 1262,-2055 1285,-2059 1302,-2058',
   '888.5,-1880.1 904.9,-1905.2 924.5,-1953.4 931.6,-1965.7 989.6,-1995.9 998,-2028 1011.8,-2013.2 1026.7,-2001.3 1040.8,-1995.5 1059.5,-1995.2 1108.8,-2001.3 1150.4,-2000.7 1175,-1998',
   '905,-1853.7 884.5,-1888.8 850.4,-1928.3 827.8,-1965.9 814,-1997.8 832,-2037.6 825.6,-2061',
   '907.6,-1802 915,-1791.6 923.4,-1779',
+]; // prettier-ignore
+
+/** The walk of red stones along the southern kerb of 1597. Cadde, over the Center's yard, and the bank of pale concrete that falls from it to the yard. */
+export const WALK_SOUTH =
+  '676.6,-1716 678.4,-1728 680.6,-1735 685,-1738.4 692,-1740.4 706,-1743.4 722,-1745.8 740.7,-1746.5 770,-1747.1 800,-1748.3 830,-1749.5 853.3,-1750.4 867.4,-1750.6 886.2,-1749.8 907,-1746.4 926,-1738.6 942,-1731.2 946,-1729';
+/** Its outline. */
+export const SLOPE =
+  '706,-1742.3 722,-1744.7 740.7,-1745.4 770,-1746.5 800,-1747.7 830,-1748.7 853.3,-1749.3 867.4,-1749.5 886,-1748.7 906.6,-1745.3 925.4,-1737.6 934,-1733.6 930,-1731 922,-1734.4 905.6,-1741.4 886,-1744.7 867.4,-1745.4 853.3,-1745.3 830,-1744.9 800,-1744.2 770,-1743.2 740.7,-1742.4 722,-1742.2';
+
+/** The low walls: `rail` where a red rail stands on it. */
+export const PARAPETS = [
+  { rail: true, line: '685.4,-1737.2 692.3,-1739.2 706.2,-1742.2 722,-1744.6 740.7,-1745.3 770,-1746.4 800,-1747.6 830,-1748.6 853.3,-1749.2 867.4,-1749.4 886,-1748.6 906.6,-1745.2 925.4,-1737.5 941.4,-1730.2' },
+  { line: '1121.6,-1858 1140,-1863.4 1160.2,-1869.4 1180.9,-1879 1198.6,-1899.7 1214.7,-1938.2 1218.6,-1960' },
 ]; // prettier-ignore
 
 /** The house with the red roof west of the drive, which the map does not have (road/90). */

@@ -24,6 +24,7 @@ import { GREEN } from './green/layout.js';
 import { VALLEY_TRACK, WEST_COVER, WEST_CUT, WEST_GRASS } from './around/west-bank.js';
 import { COUNTRY } from './around/hold.js';
 import { TERRACE, west } from './mosque/site.js';
+import { gardenCover, lotGrade, overWays, underWays } from './mosque/way.js';
 import { sideDriveAreas, stripMouths } from './around/side-drives.js';
 import { avenueAreas } from './center/avenue.js';
 import { BARS_DOWNHILL, BARS_UPHILL } from './data/avenue.js';
@@ -376,6 +377,7 @@ export function campusGround(plans) {
       ...play.grades,
       ...coffeeGrounds.grades,
       ...centerGrounds.grades,
+      lotGrade,
       // Hold the planted bank beside the road until the walk reaches the verge.
       ...west.grades,
     ],
@@ -519,8 +521,7 @@ export function campusGround(plans) {
         ...walks.filter(pastCampus),
         ...junctions.islands,
         ...centerGrounds.areas,
-        { points: TERRACE.points, surface: 'grass', colour: 0x7b854a, wear: 0.18 },
-        ...west.areas,
+        ...underWays,
         ...ofHouses.filter(isOver),
         ...coffeeGrounds.areas, // its drive ends under the avenue
         ...streetAreas(),
@@ -529,6 +530,7 @@ export function campusGround(plans) {
         ...asphalt.filter(isOver),
         ...ROUND_ROADS.filter(({ way }) => BOULEVARD_SOUTH.includes(way)).map(({ line, width }) => ({ ...boulevard, line, width })),
         ...sideDriveAreas(boulevard),
+        ...overWays(boulevard),
         ...junctions.corners,
         ...pavement.filter(pastCampus),
         ...marked.filter(isOver),
@@ -555,6 +557,7 @@ export function campusGround(plans) {
             })),
           ...banks.filter(({ points, soft }) => points.some(([x, z]) => x + soft >= LAND.x1 || z - soft <= LAND.z0)),
           ...estateCover(),
+          ...gardenCover,
         ],
       }),
       hem: 5,
