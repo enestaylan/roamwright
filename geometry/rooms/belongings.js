@@ -40,7 +40,7 @@ const CARTON = 0xb08d62,
  * @param {(long: number) => { against: string, along: number }} o.over Where on the wall over the bed what is so many metres long has its place, as a use's rows say it.
  * @returns {{ full: number, bed: object, desk: Array, wardrobe: Array, walls: import('./room-uses.js').Placed[], floor: object[] }} How `full` a `boxShelf` is; words
  *   for the row of the bed (`bears`, `down`); what the desk and the wardrobe bear; rows for the wall over the bed; and what stands on the floor, `along` a wall from
- *   the window (1) to the door (0), for the caller to say by which wall.
+ *   the window (1) to the door (0), for the caller to say by which wall; the rack `isByWindow`.
  */
 export function belongings({ seed = 1, left = 1.6, desk = 1.2, press = 0.8, over }) {
   if (!left) return { full: 0, bed: {}, desk: [], wardrobe: [], walls: [], floor: [] };
@@ -51,7 +51,7 @@ export function belongings({ seed = 1, left = 1.6, desk = 1.2, press = 0.8, over
     toy = has(0.3),
     blanket = has(0.5),
     box = has(0.6),
-    dries = has(0.16),
+    dries = has(0.07),
     moved = has(0.2),
     lamplit = chance() < 0.5 ? -1 : 1;
   return {
@@ -82,7 +82,15 @@ export function belongings({ seed = 1, left = 1.6, desk = 1.2, press = 0.8, over
     floor: [
       ...(moved ? [{ thing: 'storageBox', along: 0.3, told: { wide: 0.44, deep: 0.34, high: 0.3, lid: 0, color: CARTON } }] : []),
       ...(dries
-        ? [{ thing: 'clothesHorse', off: 0.12, along: 0.4, least: 13, told: { high: 0.84, wide: 0.95, hung: 0.4 + 0.4 * chance() } }]
+        ? [
+            {
+              thing: 'clothesHorse',
+              isByWindow: true,
+              along: 0.5,
+              off: 0.16,
+              told: { high: 0.84, wide: 0.7, deep: 0.42, hung: 0.4 + 0.4 * chance() },
+            },
+          ]
         : []),
     ],
   };

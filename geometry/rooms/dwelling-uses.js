@@ -135,7 +135,11 @@ export function bedroom({
     { thing: 'wasteBin', against: ['front', desks], along: 0.6 },
     ...theirs
       .flatMap(({ floor }) => floor)
-      .map(({ along, ...thing }) => ({ ...thing, against: ['front', desks, side, 'back'], along: from(desks, along) })),
+      .map(({ along, isByWindow, ...thing }) => ({
+        ...thing,
+        against: isByWindow ? 'back' : ['front', desks, side],
+        along: from(desks, along),
+      })),
     ...(left ? [{ thing: 'rug', along: [0.5, 0.45], flat: true, told: { wide: 0.7, deep: 1.2 }, least: 11 }] : []),
   ];
 }
