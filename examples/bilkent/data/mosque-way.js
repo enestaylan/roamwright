@@ -74,6 +74,8 @@ export const GREENS = {
 
 /** The two stops of the town's buses by the garden (road/94). */
 export const BUS_STOPS = '962.8,-1739.4 948,-1725';
+/** The slabs they stand on, from the walk of the street to behind their benches. */
+export const STOP_SLABS = ['963.3,-1734.3 958.2,-1737.2 959.8,-1740 964.9,-1737.2', '946.8,-1728.9 951.9,-1726 950.3,-1723.2 945.2,-1726'];
 /** The narrow walk under the trees beside the drive. */
 export const FOOT_WALK = '938.4,-1779.6 947,-1793.4 960,-1813.8 971,-1832 977,-1837 985.4,-1839';
 /** The tracks of earth: along the foot of the hill, those the map has on it, and the lane to the lodge. */

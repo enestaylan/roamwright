@@ -22,6 +22,7 @@ import {
   PARAPETS,
   SINGLES,
   SLOPE,
+  STOP_SLABS,
   TRACKS,
   WALK_SOUTH,
   WOODS,
@@ -78,6 +79,7 @@ export const underWays = [
   { surface: 'flags', colour: 0xd2ccbf, wear: 0.35, seed: 2, line: read(FOOT_WALK), width: 1.3, follows: true },
   { surface: 'concrete', colour: 0xd3cfc4, wear: 0.45, points: read(SLOPE) },
   { ...RED_WALK, line: read(WALK_SOUTH), width: 2.1 },
+  ...STOP_SLABS.map(line => ({ surface: 'flags', colour: 0xb9b3a6, wear: 0.35, points: read(line) })),
 ];
 
 /**

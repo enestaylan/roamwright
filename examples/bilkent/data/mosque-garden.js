@@ -6,11 +6,11 @@
  * @module
  */
 
-/** The lawn that rises from the gallery; how steeply is estimated. */
+/** The lawn that rises from the gallery to the walk of the street: so much that the paths come out level with it. */
 export const LAWN = {
-  outline: [[-12, 6], [-19, 45], [-18, 79], [-8, 94], [26, 95], [30, 67], [25, 24], [7, 6]], // prettier-ignore
+  outline: [[-12, 6], [-19, 45], [-18, 76], [-8, 89], [26, 90], [30, 67], [25, 24], [7, 6]], // prettier-ignore
   foot: [[0, 20], [20, 20]], // prettier-ignore
-  climb: 0.04,
+  climb: 0.063,
   blend: 13,
   look: { colour: 0x829150, wear: 0.22 },
 };
