@@ -1,0 +1,77 @@
+/**
+ * Where the side drives come out on İhsan Doğramacı Bulvarı: their asphalt, the kerbs before what stays a strip on the land, and the gates, posts and fences at their mouths.
+ * @module
+ */
+import { roundOutline } from 'roamwright/geometry/ground/basin.js';
+import { mouthKerbs } from 'roamwright/geometry/ground/road-mouths.js';
+import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { layFreeWall } from 'roamwright/geometry/premises/free-wall.js';
+import { boomSolids } from 'roamwright/geometry/towns/parking-boom.js';
+import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
+import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
+import { DRIVE_THINGS, GARDEN_WIRE, GATEPOSTS } from '../data/side-drives.js';
+import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
+
+const drives = ROUND_ROADS.filter(({ isDrive }) => isDrive),
+  legs = ROUND_ROADS.filter(({ leg }) => leg === 'south' || leg === 'north'),
+  HOTEL = new Set([227268457, 227268495, 227268534]), // laid with grey pavers up to the boulevard's asphalt (road/23)
+  PAVERS = { surface: 'setts', seed: 6, colour: 0x9c978d, wear: 0.62 },
+  WORN = { colour: 0x98948c, wear: 0.62 }, // older than the boulevard, patched and paler (road/21, 35)
+  FRESH = { colour: 0x6d6c6b, wear: 0.4 }; // 1600. Cadde was laid anew
+
+/**
+ * @param {object} asphalt The boulevard's, with its height and its group.
+ * @returns {object[]} Areas over the road sheet, which trims them at its kerbs: each drive in its own stuff, then the boulevard's as far as the corners of the mouth go round.
+ */
+export const sideDriveAreas = asphalt => [
+  ...drives.map(({ way, name, line, width }) => ({
+    ...asphalt,
+    ...(HOTEL.has(way) ? PAVERS : name ? FRESH : WORN),
+    line,
+    width: width + 1,
+  })),
+  ...drives.flatMap(({ line, width }) =>
+    [line[0], line.at(-1)]
+      .filter(([x, z]) => legs.some(leg => nearestOnLine(leg.line, x, z).away < 1))
+      .map(([x, z]) => ({ ...asphalt, points: roundOutline(x, z, width / 2 + 2.4) })),
+  ),
+];
+
+/**
+ * @param {(x: number, z: number) => boolean} isOnRoad As `roadSheet` gives it.
+ * @param {number} rise How the asphalt lies to the land, metres.
+ * @returns {object[]} The kerbs lowered before every strip that ends on a laid road, in the strip's own asphalt.
+ */
+export const stripMouths = (isOnRoad, rise) =>
+  mouthKerbs(FAR_ROADS, isOnRoad, { rise, run: 2, paving: { surface: 'asphalt', colour: 0xb0ada6, wear: 0.85, group: 'paving' } });
+
+/** The garden's mesh as `buildMeshFence` takes it. */
+export const DRIVE_WIRE = { ...GARDEN_WIRE, line: readMapLine(GARDEN_WIRE.line) };
+
+/**
+ * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces What they are added to.
+ * @param {(x: number, z: number) => number} groundAt How high the land lies, metres.
+ * @param {(row: object) => object} plant Stands one fitting on that ground and gives it back with its height.
+ * @returns {{ points: number[][], y0: number, y1: number }[]} What one cannot walk through.
+ */
+export function buildSideDrives(faces, groundAt, plant) {
+  const posts = GATEPOSTS.map(([x, z]) =>
+    layFreeWall({
+      ...{ line: [[x - 0.24, z], [x + 0.24, z]], y: groundAt(x, z), high: 1.25, thick: 0.48, surface: 'stone', colour: 0xc9c0ae, wear: 0.5 },
+      cap: { high: 0.09, out: 0.05, colour: 0xb9b2a4 },
+    }),
+  ); // prettier-ignore
+  for (const { build } of posts) build(faces);
+  return [
+    ...posts.flatMap(({ solids }) => solids),
+    ...DRIVE_THINGS.flatMap(({ solid, ...row }) => {
+      const stood = plant(row);
+      if (row.kind === 'boom') return boomSolids(stood);
+      if (!solid) return [];
+      const [wide, deep, high] = solid;
+      return [
+        { points: rectangleCorners(row.x, row.z, wide * 2, deep * 2, Math.atan2(-row.az, row.ax)), y0: stood.y - 0.5, y1: stood.y + high },
+      ];
+    }),
+  ];
+}

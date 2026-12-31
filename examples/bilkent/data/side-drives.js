@@ -1,0 +1,46 @@
+/**
+ * The side drives of İhsan Doğramacı Bulvarı where the map falls short of the pictures from above and from the road (road/14, 17, 21, 23, 33, 35, 69, 71). Metres on the map; the depths and
+ * breadths are read off the pictures from above, to about a metre.
+ * @module
+ */
+
+/** The drives the map does not have: that by the security cabin behind the hotel, and the two into the yards of the sheds across the boulevard. */
+export const UNMAPPED = [
+  { way: 'cabin', width: 7.6, line: '1270.6,-682.6 1259,-682.2 1250,-681 1240,-676.6 1233,-668.5' },
+  { way: 'sheds', width: 6.4, line: '1259.2,-775.4 1272,-777 1288,-782 1303,-783.4' },
+  { way: 'works', width: 6.2, line: '1278.4,-691.4 1291,-693.4 1310,-696 1326,-698.6' },
+];
+
+/** What the map draws up to the boulevard and ends in a yard behind the railing (road/33): the way's number, and its line. */
+export const CUT_SHORT = new Map([[208807792, '1116.8,-1087.2 1147.7,-1108.6 1231.5,-1109.7']]);
+
+const RED = 0xb5432f,
+  WHITE = 0xeae8e2,
+  BAR = { kind: 'boom', stripeColour: WHITE, pick: 0.4 };
+
+/** What stands at their gates, rows of `buildFitting`; `solid` half the breadth, half the depth and the height of what one cannot walk through. */
+export const DRIVE_THINGS = [
+  // the drive south of the offices is shut: a bar, and cones before it (road/17)
+  { ...BAR, x: 1228.3, z: -844.3, ax: -0.88, az: -0.475, long: 6.3, size: [0.32, 0.32, 1.05], box: RED, colour: WHITE, stripe: 0.12 },
+  { kind: 'cones', count: 5, x: 1228.4, z: -851.4, ax: 0.88, az: 0.475, pick: 0.3 },
+  // behind the hotel: the cabin with its door open, the bar down across the drive (road/35)
+  { kind: 'guardCabin', text: 'GÜVENLİK', door: 1.75, x: 1254.6, z: -687.9, ax: 0.94, az: -0.34, pick: 0.5, solid: [1.3, 0.9, 2.5] },
+  { ...BAR, x: 1251.9, z: -685.7, ax: -0.05, az: 0.9987, long: 8.6, size: [0.34, 0.34, 1], box: 0xb8583c, colour: WHITE, stripe: 0 },
+  // the offices' gate, and the posts down the gore between its lane and the boulevard (road/14)
+  {
+    ...{ kind: 'guardHouse', x: 1229.4, z: -1155.6, ax: -0.93, az: 0.36, pick: 0.5, wide: 3, deep: 2.4, high: 2.9, eave: 0.12, solid: [1.5, 1.2, 2.9] },
+    ...{ colour: 0x7d4a3d, wear: 0.3, roof: 0x4c3833, windows: { front: [[0.12, 0.88]], left: [[0.2, 0.8]] }, doors: { right: [[0.3, 0.7]] } },
+  },
+  { ...BAR, x: 1223.2, z: -1156.9, ax: -0.36, az: -0.93, long: 7, size: [0.34, 0.34, 1.05], box: RED, colour: WHITE, stripe: 0.3, stripeColour: RED },
+  { kind: 'flexPosts', count: 9, apart: 3.1, x: 1235.2, z: -1189, ax: 0.255, az: 0.967, pick: 0.6 },
+  { kind: 'flexPosts', count: 4, apart: 2.2, x: 1279.6, z: -592.6, ax: 0.99, az: -0.09, pick: 0.2 }, // at the hotel's lawn (road/23)
+]; // prettier-ignore
+
+/** The garden between both drives of the offices: green mesh on a low wall of stone (road/17). */
+export const GARDEN_WIRE = {
+  ...{ high: 1.5, post: 2.4, half: 0.028, colour: 0x3f5a46, wear: 0.4, wall: { high: 0.85, thick: 0.38, stuff: ['stone', 0x9d9488, 0.62] } },
+  line: '1207,-853 1214.5,-856 1221.4,-860.7 1225,-863.6 1226.8,-863.9 1227.8,-862.8 1227.4,-861 1225.9,-858.5 1220.6,-848.5 1215.2,-838.5',
+}; // prettier-ignore
+
+/** The two stone posts beside that bar, `[x, z]` each. */
+export const GATEPOSTS = [[1229.8, -845.5], [1231.4, -846.4]]; // prettier-ignore

@@ -1,0 +1,140 @@
+/**
+ * What stands where a side drive leaves a street of today: the moulded cabin its guard sits in, brought whole on a lorry, and the flexible posts that keep a mouth free. The guard house that is
+ * built on the spot is `guardHouse` (guard-house.js), the barrier `boom` (parking-boom.js), the cones `cones`. Each is a fitting, made by its name with `buildFitting` (street-fittings.js). Worker-safe.
+ *
+ * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+ *
+ * const faces = new CityFaces(), at = { y: 0, z: 0, ax: 1, az: 0, pick: 0.5 };
+ * buildFitting(faces, { ...at, kind: 'guardCabin', x: 0, text: 'SECURITY', door: 1.9 }); // its door stands open
+ * buildFitting(faces, { ...at, kind: 'flexPosts', x: 6, count: 5, apart: 1.5 });
+ * ```
+ *
+ * @level part
+ * @need a prefabricated security cabin at a side gate, and red and white flexible posts along a kerb
+ * @module
+ */
+import { softBox } from '../builder/city-soft.js';
+import { GLOSS, SIDE, SURFACE } from '../builder/city-surface.js';
+import { C } from '../builder/primitives.js';
+import { layWriting, textWidth } from './sign-letters.js';
+
+const SKID = 0.12, // metres of the feet it was set down on
+  STEEL = 0x3b3e40;
+
+/** Fittings, each `(faces, row)` in the frame that is set, metres and sRGB colours. */
+export const DRIVE_THINGS = Object.freeze({
+  /**
+   * A cabin of moulded shells: soft corners, a rib round its middle, a window over the whole front and one in either side, the word under the front one.
+   * @param {import('../builder/city-surface.js').CityFaces} faces
+   * @param {object} [row]
+   * @param {number} [row.wide=2.5] @param {number} [row.deep=1.7] @param {number} [row.high=2.4] Over its feet.
+   * @param {number} [row.round=0.16] How far its corners are rounded. @param {number} [row.colour=0xeeefec] @param {number} [row.wear=0.35] 0 to 1.
+   * @param {number[]} [row.window=[1.12, 1.86]] The sill and the head of its windows, over its floor. @param {number} [row.glass=0x2b3436] @param {number} [row.frame=0xd9dbd8]
+   * @param {string} [row.text] What is lettered on its front. @param {number} [row.ink=0x24282b] @param {number} [row.letters=0.15] How high the letters are.
+   * @param {number | null} [row.door=0] The door in its left side as one faces it: how far it stands open, radians; null for none there.
+   */
+  guardCabin(faces, form = {}) {
+    const { wide = 2.5, deep = 1.7, high = 2.4, round = 0.16, colour = 0xeeefec, wear = 0.35, door = 0 } = form,
+      { window: [sill, head] = [1.12, 1.86], glass = 0x2b3436, frame = 0xd9dbd8, text = '', ink = 0x24282b, letters = 0.15 } = form,
+      [half, front] = [wide / 2, deep / 2],
+      top = SKID + high,
+      shell = () => faces.use(SURFACE.paint, C(colour), wear);
+    faces.use(SURFACE.metal, C(STEEL), 0.6);
+    for (const u of [-half + 0.35, half - 0.35])
+      faces.slab([u - 0.06, u + 0.06], [-0.15, SKID + 0.02], [-front + 0.08, front - 0.08], SIDE.all);
+    shell();
+    softBox(faces, { wide, deep, from: SKID, to: top, round, lip: 0.1, under: true, steps: 5 });
+    // the shells meet in a rib, and the roof stands out a little over both
+    softBox(faces, {
+      wide: wide + 0.05,
+      deep: deep + 0.05,
+      from: SKID + sill - 0.16,
+      to: SKID + sill - 0.08,
+      round,
+      lip: 0.02,
+      under: true,
+      steps: 5,
+    });
+    softBox(faces, {
+      wide: wide + 0.09,
+      deep: deep + 0.09,
+      from: top - 0.2,
+      to: top + 0.02,
+      round: round + 0.02,
+      lip: 0.07,
+      under: true,
+      steps: 5,
+    });
+    const pane = (from, to, lay, bars) => {
+        faces.use(SURFACE.paint, C(frame), 0.3);
+        lay([from - 0.05, to + 0.05], [SKID + sill - 0.05, SKID + head + 0.05], [0, 0.018]);
+        faces.use(SURFACE.metal, C(glass), 0.05, GLOSS);
+        const step = (to - from) / bars;
+        for (let i = 0; i < bars; i++)
+          lay([from + i * step + 0.02, from + (i + 1) * step - 0.02], [SKID + sill, SKID + head], [0.018, 0.026]);
+      },
+      onFront = (u, v, [a, b]) => faces.slab(u, v, [front + a, front + b], SIDE.all - SIDE.back),
+      onSide =
+        way =>
+        (out, v, [a, b]) =>
+          faces.slab(way > 0 ? [half + a, half + b] : [-half - b, -half - a], v, out, SIDE.all);
+    pane(-half + round + 0.14, half - round - 0.14, onFront, 2);
+    pane(-front + round + 0.12, front - round - 0.12, onSide(1), 1);
+    if (text) {
+      const long = textWidth(text) * letters;
+      faces.use(SURFACE.paint, C(ink), 0.3);
+      layWriting(faces, text, { u: -long / 2, v: SKID + sill - 0.45, high: letters, out: front + 0.006 });
+    }
+    if (door === null) return;
+    const [from, to] = [-front + round, Math.min(front - round, -front + round + 0.74)],
+      [low, over] = [SKID + 0.08, top - 0.3];
+    if (door > 0) {
+      faces.use(SURFACE.paint, C(0x30312f), 0.6);
+      onSide(-1)([from, to], [low, over], [0, 0.012]); // the dark inside
+    }
+    // It hangs at the back: shut it lies along the side, open it stands out from it.
+    const leaf = to - from,
+      [across, along] = [Math.sin(door), Math.cos(door)],
+      at = (d, v, thick) => [-half - 0.02 - across * d - along * thick, v, from + along * d - across * thick],
+      board = (d0, d1, v0, v1, t0, t1) => {
+        faces.face([at(d0, v0, t1), at(d1, v0, t1), at(d0, v1, t1), at(d1, v1, t1)]);
+        faces.face([at(d1, v0, t0), at(d0, v0, t0), at(d1, v1, t0), at(d0, v1, t0)]);
+        faces.face([at(d1, v0, t1), at(d1, v0, t0), at(d1, v1, t1), at(d1, v1, t0)]);
+        faces.face([at(d0, v1, t1), at(d1, v1, t1), at(d0, v1, t0), at(d1, v1, t0)]);
+      };
+    shell();
+    board(0, leaf, low, over, 0, 0.035);
+    faces.use(SURFACE.metal, C(glass), 0.05, GLOSS);
+    board(0.12, leaf - 0.12, SKID + sill, SKID + head, -0.004, 0.039);
+    faces.use(SURFACE.metal, C(STEEL), 0.3);
+    board(leaf - 0.1, leaf - 0.05, SKID + 1, SKID + 1.04, -0.03, 0.065);
+  },
+  /**
+   * A row of posts that give way to a wheel: a broad foot screwed to the asphalt, a round red stem with white bands.
+   * @param {import('../builder/city-surface.js').CityFaces} faces
+   * @param {object} [row]
+   * @param {number} [row.count=1] @param {number} [row.apart=1.5] Metres from one to the next, the row's middle where the thing stands.
+   * @param {number} [row.high=0.75] @param {number} [row.thick=0.04] Half of a stem. @param {number} [row.colour=0xc8402f] @param {number} [row.band=0xe9e6df] @param {number} [row.bands=2]
+   * @param {number} [row.wear=0.45] 0 to 1. @param {number} [row.pick=0.5] Which of them lean a little, 0 to 1.
+   */
+  flexPosts(
+    faces,
+    { count = 1, apart = 1.5, high = 0.75, thick = 0.04, colour = 0xc8402f, band = 0xe9e6df, bands = 2, wear = 0.45, pick = 0.5 } = {},
+  ) {
+    for (let i = 0; i < count; i++) {
+      const u = (i - (count - 1) / 2) * apart,
+        lean = Math.sin((i + 1) * 12.9 + pick * 78.2) * 0.05, // metres at its head: each has been run over
+        point = share => [u + lean * share * share, high * share, lean * 0.6 * share * share];
+      faces.use(SURFACE.paint, C(0x26282a), 0.6);
+      faces.turned([u, 0, 0], [[0.11, 0], [0.1, 0.03], [thick * 1.2, 0.055], [thick, 0.06]]); // prettier-ignore
+      const stops = [0.06, ...Array.from({ length: bands * 2 }, (_, k) => 0.5 + (0.44 * k) / (bands * 2 - 1)), 1];
+      for (let k = 0; k + 1 < stops.length; k++) {
+        faces.use(SURFACE.paint, C(k % 2 ? band : colour), wear);
+        const [a, b] = [point(stops[k]), point(stops[k + 1])];
+        faces.drum([(a[0] + b[0]) / 2, a[1], (a[2] + b[2]) / 2], b[1] - a[1], [thick, thick], { capped: k + 2 === stops.length });
+      }
+    }
+  },
+});
