@@ -5,7 +5,7 @@ export { yurt76 as default } from '../dorms/inside/yurt-76.js';
 export const views = [
   { name: 'front', eye: [23.6, 1.7, -46], look: [23.6, 2.5, -29] },
   { name: 'hall', eye: [23.4, 1.65, -27.2], look: [22.8, 1.3, -16] },
-  { name: 'canteen', eye: [30, 1.65, -17], look: [36, 1, -30] },
+  { name: 'canteen', eye: [39.8, 1.65, -16.2], look: [30, 1.2, -26] },
   { name: 'study', eye: [17.2, 1.65, -17], look: [11, 0.9, -27] },
   { name: 'laundry', eye: [0.8, 1.65, -3.2], look: [6, 1, -0.6] },
   { name: 'room', eye: [11.3, 5.05, -3.4], look: [10.9, 4.3, 0] },
