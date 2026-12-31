@@ -75,14 +75,14 @@ const lightFrom = (frame, { u0, u1, v0, v1 }, out, weight) => {
 };
 
 // Convex pieces cut into squares of the plan.
-function gridded(parts) {
+function gridded(parts, field = FIELD) {
   const pieces = [];
   for (const part of parts) {
     let rest = [part];
     for (const axis of [0, 1]) {
       const values = part.map(point => point[axis]),
         [low, high] = [Math.min(...values), Math.max(...values)],
-        count = Math.ceil((high - low) / FIELD);
+        count = Math.ceil((high - low) / field);
       const done = [];
       for (let i = 1; i < count; i++) {
         const value = low + ((high - low) * i) / count,
@@ -249,9 +249,10 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       Object.assign(box, { x0: Math.min(box.x0, x), x1: Math.max(box.x1, x), z0: Math.min(box.z0, z), z1: Math.max(box.z1, z) });
     faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
     if (!room.over && !room.court) {
-      for (const { stuff, parts } of laidFloor(floorOf(room, within), room.floor)) {
+      for (const [i, { stuff, parts }] of laidFloor(floorOf(room, within), room.floor).entries()) {
         use(faces, stuff);
-        for (const piece of gridded(parts)) level(faces, piece, room.y, 1, stuff.turn);
+        // a narrow strip has too few corners by itself to carry the light of one lamp evenly
+        for (const piece of gridded(parts, i ? FIELD * 0.55 : FIELD)) level(faces, piece, room.y, 1, stuff.turn);
       }
     }
     const covered = ceilingParts(building, room, within);

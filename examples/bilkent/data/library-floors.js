@@ -129,7 +129,7 @@ export const wingStacks = (side, text) => ({
 export const administration = {
   floor: { surface: 'marble', slab: [0.6, 0.3], colour: 0xc2b397, wear: 0.06 },
   wall: { surface: 'paint', colour: 0xece9e4, wear: 0.1, dado: null, skirting: { surface: 'stone', colour: 0xb5aa9b } },
-  lamps: { bounce: 1.7, every: 2.8, size: 0.2, colour: 0xfff0d4, power: 1.9 },
+  lamps: { bounce: 1.7, every: 2.1, size: 0.2, colour: 0xfff0d4, power: 1.9 },
   serves: 'corridor',
   things: [
     { thing: 'rubberPlant', high: 2, places: [[-16.2, 21.4]] },
