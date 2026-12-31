@@ -23,6 +23,7 @@ import { buildFitting } from './street-fittings.js';
 const FOOT = 0.04, // metres over its foot up to which a corner stands on the ground
   APART = 0.3, // metres from one place where the ground is asked for to the next
   STEEP = 0.4, // metres in one: more than that is the edge of something, not a slope
+  DROP = 0.3, // metres its feet reach down where no better place was found: over a kerb, on a bank
   UNEVEN = 0.04, // metres of a step that are none: a joint of paving, the lip of a lawn
   STEP = 0.2, // metres by which a better place is looked for
   SLAB = { over: 0.05, rim: 0.12, under: 0.12, colour: 0xa9a69d }, // metres it shows over the highest ground under it, reaches past the wheels and goes down into the lowest
@@ -107,7 +108,7 @@ export function groundBearing({ heightAt, reach = 3 }) {
 }
 
 /**
- * Sets the last faces, those of one thing, on the ground. Where the ground breaks off under it, at the edge of a terrace, it is left as it stands: {@link groundBearing} finds it a better place.
+ * Sets the last faces, those of one thing, on the ground, also over a kerb. Where the ground breaks off under it, at the edge of a terrace, it is left as it stands: {@link groundBearing} finds it a better place.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces What the thing was added to; the corners in its `position` are moved.
  * @param {number} from How many faces there were before it.
@@ -124,7 +125,7 @@ export function feetOnGround(faces, from, row, { heightAt, level = LEVEL.has(row
   if (!feet) return;
   const [left, right, back, front] = feet,
     { columns, rows, wide, deep, rise, isBroken } = groundUnder(feet, row, heightAt);
-  if (isBroken) return;
+  if (isBroken && Math.max(...rise) - Math.min(...rise) > DROP) return;
   const [low, top] = [Math.min(...rise), Math.max(...rise)];
   if (ROLLS.has(row.kind)) {
     if (!row.slab && top - low < UNEVEN) return;
