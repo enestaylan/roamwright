@@ -477,6 +477,10 @@ export const BY_ODEON = {
   cedar: ['336.5,-738 337,-727 336.8,-705 337.4,-691 336.2,-679.5', 1.05],
   birch: ['331,-764.5 332.6,-768.5 330.4,-772 334,-761', 1],
   redPlum: ['281.4,-762.4 282.1,-665.6', 1.05],
+  // over the wall of its northern bank (16), whose earth lies up to three metres over the ground they stand on
+  spruce: ['269.7,-762.6 276.6,-766.6 266.4,-766.4', 0.62],
+  maple: ['272.4,-765.2', 0.9],
+  cypress: ['275,-764.6 278,-767.4', 0.85],
 };
 
 /** Before the pierced piers of the Faculty of Law: dark spruces as tall as its first floor, one at each bay and pier. */

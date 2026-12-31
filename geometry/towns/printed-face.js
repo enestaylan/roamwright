@@ -34,8 +34,9 @@ import { layWriting, textWidth } from './sign-letters.js';
  * @property {{ from: number, to: number, colour: number, slant?: number }[]} [bands] Right across, from one height to another; `slant` how much higher it lies at the right.
  * @property {({ disc: number[], colour: number, over?: number } | { points: number[][], colour: number, over?: number })[]} [shapes] A picture's: a `disc` `[x, y, radius]`, its radius a share of the breadth, or a shape of three
  *   `points` or more that bulges everywhere; `over` how many others it lies on.
- * @property {{ text: string, at: number, high: number, colour?: number, align?: 'middle' | 'left', x?: number, pen?: number, upward?: boolean }[]} [words] Capitals and digits (sign-letters.js): `at` the height of their
+ * @property {{ text: string, at: number, high: number, colour?: number, align?: 'middle' | 'left', x?: number, pen?: number, upward?: boolean, round?: { x?: number, radius: number, under?: boolean } }[]} [words] Capitals and digits (sign-letters.js): `at` the height of their
  *   foot, `high` how high a letter is, metres; written smaller where the sheet is too narrow; `x` where they begin if they stand `left`. For `upward` writing the line reads from bottom to top, centred at `at`, and `x` sets its baseline across the sheet.
+ *   `round` a middle at `x` (0.5) and `at`, on a ring whose letters stand on `radius`, a share of the breadth: over its top, or `under` it with their heads to the middle.
  * @property {{ from: number, to: number, count: number, colour?: number, x?: number[] }[]} [lines] Small print nobody reads from where one stands: so many lines between two heights, `x` from and to.
  */
 
@@ -119,6 +120,25 @@ export function layPrint(faces, { ground = 0xf2f1ec, bands = [], shapes = [], wo
       rim.map(([x, y]) => on(x, y, layer * (2.6 + Number(over) * 0.8))),
     );
   }
+  // letters on a ring, each stroke's corners turned about its middle
+  function writeRound({ text, at, letter, colour, pen, x = 0.5, radius, under = false }) {
+    const foot = radius * wide,
+      size = Math.min(letter, (foot * Math.PI * 0.94) / textWidth(text)),
+      put = ([u, v]) => {
+        const angle = (under ? Math.PI : 0) + ((under ? -1 : 1) * u) / foot,
+          far = under ? foot - v : foot + v;
+        return on((x - 0.5) * wide + Math.sin(angle) * far, at * high + Math.cos(angle) * far, layer * 6);
+      };
+    ink(colour, wear * 0.5);
+    layWriting({ face: corners => faces.face(corners.map(put)) }, text, {
+      u: (-textWidth(text) * size) / 2,
+      v: 0,
+      high: size,
+      out: 0,
+      pen,
+      steps: 6,
+    });
+  }
   const random = mulberry32(Math.round(wide * 1000 + high * 77) + lines.length);
   for (const { from, to, count, colour = INK, x = [0.12, 0.88] } of lines) {
     const each = ((to - from) * high) / count;
@@ -144,7 +164,12 @@ export function layPrint(faces, { ground = 0xf2f1ec, bands = [], shapes = [], wo
     upward = false,
     x = upward ? undefined : 0.08,
     pen = 0.2,
+    round = null,
   } of words) {
+    if (round) {
+      writeRound({ text, at, letter, colour, pen, ...round });
+      continue;
+    }
     const left = !upward && align === 'left',
       room = upward ? high * 2 * Math.min(at, 1 - at) * MARGIN : left ? wide * (1 - x - (1 - MARGIN) / 2) : wide * MARGIN,
       size = Math.min(letter, room / textWidth(text)),

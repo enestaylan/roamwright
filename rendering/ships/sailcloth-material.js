@@ -37,15 +37,17 @@ const sheetOf = (make, colour) => {
  * @param {number} [options.seed=42] - Seeds the weave and the creases.
  * @param {object | null} [options.wind=null] - The uniforms of the wind it works in (`createWind`); it stands still without.
  * @param {{ value: number }} [options.time] - The uniform that holds the world's seconds.
+ * @param {readonly number[] | null} [options.cloth=null] - For what hangs under a stretched cloth: how much of the light in the open that cloth lets through, linear.
  * @returns {THREE.MeshStandardMaterial} The material; its two textures are its own.
  */
-export function createSailclothMaterial({ seed = 42, wind = null, time = { value: 0 } } = {}) {
+export function createSailclothMaterial({ seed = 42, wind = null, time = { value: 0 }, cloth = null } = {}) {
   const { weave, crumple } = createClothTextures({ seed });
   return createClothMaterial({
     weaveTexture: sheetOf(weave, true),
     crumpleTexture: sheetOf(crumple, false),
     uniforms: { uTime: time },
     wind,
+    cloth,
     shadowedTranslucency: false,
     cacheKey: 'sailcloth',
   });
