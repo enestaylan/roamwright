@@ -94,7 +94,7 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
     isLacking = thing => !thing.standing || thing.standing === thing.coming,
     isNearGoal = thing => awayFrom(thing, goal) < Math.min(thing.reach(), thing.awaited ?? Infinity);
   function isSeenFromGoal(thing) {
-    if (!isNearGoal(thing)) return false;
+    if (!isNearGoal(thing) || (thing.isWithin && !goal.look)) return false; // (who looks nowhere yet looks into no house)
     if (!goal.look || awayFrom(thing, goal) < ABOUT) return true;
     const [x, z] = [thing.x - goal.x, thing.z - goal.z],
       aside = Math.abs(Math.atan2(x * goal.look.z - z * goal.look.x, x * goal.look.x + z * goal.look.z));

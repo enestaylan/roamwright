@@ -26,6 +26,7 @@
 import * as THREE from 'three';
 import { sketchFloor, storeyAt } from '../../geometry/premises/floor-sketch.js';
 import { lampsAt } from '../light/lamp-light.js';
+import { shellSamples } from '../premises/drawn-shell.js';
 import { createWalkInBuilding } from '../premises/walk-in-building.js';
 import { createWalkInKit } from '../premises/walk-in-kit.js';
 import { SKY_MEAN } from '../materials/returned-light.js';
@@ -133,7 +134,9 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
     ),
     body = { x: 0, y: 0, z: 0, vx: 0, vz: 0, radius: 0.3, visitor: true },
     light = { day: 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, time: 0 },
-    paneLight = new THREE.Color();
+    paneLight = new THREE.Color(),
+    samples = shellSamples(kit);
+  parent.add(samples);
   const foresight = createForesight();
   let lights = null,
     isGone = false,
@@ -262,6 +265,8 @@ export function standWorldPremises(world, { plans, kit: more = {}, list, reach, 
       delete spaces.space.quarters;
       lights?.dispose?.();
       for (const each of buildings) each.dispose();
+      samples.removeFromParent();
+      samples.children.at(-1).material.dispose(); // (the others are the kit's)
       kit.dispose();
       mirrored.texture.dispose();
     },
