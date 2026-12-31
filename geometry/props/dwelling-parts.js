@@ -47,15 +47,15 @@ export const frontLoader = definePart(
   },
   (into, own) => {
     const { wide, deep, high, dries, door, ajar, lit, color, trim, detail } = own,
-      [x, z, r] = [wide / 2, deep / 2, door / 2],
+      [x, z, reach] = [wide / 2, deep / 2, door / 2],
       panel = high - 0.13,
-      middle = Math.min(panel - r - 0.03, high * 0.47),
+      middle = Math.min(panel - reach - 0.03, high * 0.47),
       sides = ROUND[detail],
       turn = ajar * (Math.PI / 2),
       // the door turns about its left edge
-      hung = facing(r, 0, 0)
+      hung = facing(reach, 0, 0)
         .premultiply(new Matrix4().makeRotationY(-turn))
-        .premultiply(new Matrix4().makeTranslation(-r, middle, z + PROUD));
+        .premultiply(new Matrix4().makeTranslation(-reach, middle, z + PROUD));
     within(into, 'polished', own, builder => {
       const { casing } = metalBench(builder, own, color);
       casing([-x, 0.02, -z], [x, high, z]);
@@ -64,7 +64,7 @@ export const frontLoader = definePart(
         if (!dries) casing([-x + 0.03, panel + 0.025, z], [-x + 0.19, high - 0.025, z + 0.006], { tone: 0.97 });
         turnedAt(builder, facing(0.03, (panel + high) / 2, z), [[0.03, 0], [0.026, 0.022], [0, 0.022]], { sides: sides / 2 }, C(trim)); // prettier-ignore
       }
-      turnedAt(builder, hung, [[r, 0], [r, 0.02], [r - 0.02, 0.035], [r - 0.055, 0.03], [r - 0.06, 0.012]], { sides }, C(trim)); // prettier-ignore
+      turnedAt(builder, hung, [[reach, 0], [reach, 0.02], [reach - 0.02, 0.035], [reach - 0.055, 0.03], [reach - 0.06, 0.012]], { sides }, C(trim)); // prettier-ignore
     });
     within(into, 'cloth', own, builder => {
       const { casing } = metalBench(builder, own, DARK);
@@ -73,8 +73,8 @@ export const frontLoader = definePart(
       if (dries && detail < 2)
         for (let i = 0; i < 5; i++) casing([x - 0.24, 0.05 + i * 0.016, z], [x - 0.05, 0.058 + i * 0.016, z + 0.003]);
       // the drum behind the door, seen through its glass or, where that stands open, by itself
-      turnedAt(builder, facing(0, middle, z), [[r - 0.05, PROUD / 2], [0, PROUD / 2]], { sides }, C(DARK)); // prettier-ignore
-      turnedAt(builder, hung, [[r - 0.06, 0.012], [r * 0.55, 0.045], [0, 0.05]], { sides }, C(PANE)); // prettier-ignore
+      turnedAt(builder, facing(0, middle, z), [[reach - 0.05, PROUD / 2], [0, PROUD / 2]], { sides }, C(DARK)); // prettier-ignore
+      turnedAt(builder, hung, [[reach - 0.06, 0.012], [reach * 0.55, 0.045], [0, 0.05]], { sides }, C(PANE)); // prettier-ignore
     });
     if (lit && !detail)
       within(into, 'glow', own, builder =>

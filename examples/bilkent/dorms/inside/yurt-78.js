@@ -198,19 +198,23 @@ function roomsOf(floor) {
       ],
     },
     ground = {
-      ...{ cut: 'z', at: [-3.7, -1.9] },
+      ...{ cut: 'z', at: [0.2] },
       parts: [
         {
-          cut: 'x',
-          at: [-14, -7.1, -5.3],
+          ...{ cut: 'x', at: [-7.1, -5.3] },
           parts: [
-            wet('wc6', 'washroom', 'wayFlat'),
-            wet('shower5', 'showerRoom', 'wayFlat'),
-            way('wayCourt', opens('wayFlat')),
-            ...row('z', [-8.7, -3.7], 0, -5.3, 'wayCourt', 71),
+            {
+              cut: 'z',
+              at: [-3.7],
+              parts: [
+                { cut: 'x', at: [-14], parts: [wet('wc6', 'washroom', 'wayFlat'), wet('shower5', 'showerRoom', 'wayFlat')] },
+                way('wayFlat', opens('hall', 'wayCourt')),
+              ],
+            },
+            way('wayCourt', opens('hall')),
+            { cut: 'z', at: [-4.2], parts: row('z', COURT.slice(0, 3), 0, -5.3, 'wayCourt', 71) },
           ],
         },
-        way('wayFlat', opens('hall')),
         {
           ...{ cut: 'x', at: [-13.5] },
           parts: [
@@ -218,7 +222,7 @@ function roomsOf(floor) {
               cut: 'z',
               at: [5.8, 7.6],
               parts: [
-                { name: 'office', use: 'office', doors: [{ to: 'hall', at: [-13.5, 0.6] }] },
+                { name: 'office', use: 'office', doors: ['hall'] },
                 way('wayHall', opens('hall')),
                 {
                   name: 'study',
@@ -240,15 +244,15 @@ function roomsOf(floor) {
 const HALL = {
   name: 'hall',
   doors: [{ at: ENTRANCE, wide: 1.9, high: 2.15, leaves: 2, name: 'main', glazed: { wide: 4.4, high: 2.6, across: [0.9, 2, 0.9], up: [2.2, 0.4], frame: 0xf1efe9 }, look: { panes: [1, 1], handle: 'pull', color: 0xf1efe9 } }],
-  floor: { surface: 'flags', colour: 0xcdbd9f, wear: 0.12, seed: 33, turn: Math.PI / 4, inlays: [{ line: [[-7, 2], [-1.4, 2], [-1.4, 13], [-7, 13], [-7, 2]], wide: 0.33, surface: 'granite', colour: 0x7a5a43 }] },
-  columns: { at: [[-4.2, 1.2], [-4.2, 11.6], [-8.6, 11.6]], wide: 0.45, surface: 'paint', colour: 0xefede7 },
+  floor: { surface: 'flags', colour: 0xcdbd9f, wear: 0.12, seed: 33, turn: Math.PI / 4, inlays: [{ line: [[-7.6, 1.4], [-1.4, 1.4], [-1.4, 13], [-7.6, 13], [-7.6, 1.4]], wide: 0.33, surface: 'granite', colour: 0x7a5a43 }] },
+  columns: { at: [[-4.6, 3.4], [-4.6, 11.4], [-9.4, 11.4]], wide: 0.45, surface: 'paint', colour: 0xefede7 },
   lamps: { every: 2.6, size: 0.18, colour: 0xfff1dc },
   things: [
     { thing: 'receptionDesk', wide: 2.8, places: [[-6.8, 12.9, Math.PI]] },
     { thing: 'swivelChair', places: [[-6.8, 13.7, Math.PI]] },
-    { thing: 'sofa', places: [[-1.1, -0.6, -EAST], [-3.4, -1.3, 0]] },
-    { thing: 'footTable', wide: 0.9, deep: 0.6, high: 0.42, places: [[-2.9, 0.2, 0]] },
-    { thing: 'pottedPlant', places: [[-0.8, 13.6, 0], [-0.8, 2.6, 0]] },
+    { thing: 'sofa', places: [[-0.95, 1.9, -EAST], [-3.2, 0.85, 0]] },
+    { thing: 'footTable', wide: 0.9, deep: 0.6, high: 0.42, places: [[-2.7, 2.1, 0]] },
+    { thing: 'pottedPlant', places: [[-0.8, 13.6, 0], [-0.8, 3.5, 0]] },
     { thing: 'doormat', wide: 2, deep: 1.4, cloth: 0x55302f, places: [[-1.3, 6.4, EAST]] },
     { thing: 'noticeBoard', wide: 1.6, high: 1, y: 1.1, places: [[-3.4, 14.32, Math.PI]] },
   ],
