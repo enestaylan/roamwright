@@ -8,6 +8,19 @@ title: geometry/rooms
 
 Every module of `geometry/rooms/`, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A bedroom that somebody lives in, each its own: a residence, a hotel for long stays, a flat, a barracks
+
+`belongings` of `geometry/rooms/belongings.js` ([Groups and places](place.md)). What one who lives in a bedroom has there, by a seed: how full the shelf is, a lamp and a laptop on the desk, prints or small lights over the bed, shoes before it, a soft toy on it, a box on the wardrobe, a rack of clothes to dry. Nobody has all of it, and no two have the same.
+
+```js
+import { belongings } from 'roamwright/geometry/rooms/belongings.js';
+
+const hers = belongings({ seed: 7, left: 2, over: () => ({ against: 'left', along: 0.8 }) });
+const room = [{ thing: 'bed', against: 'left', along: 0.8, ...hers.bed }, ...hers.walls];
+```
+
+**Gives back:** How `full` a `boxShelf` is; words for the row of the bed (`bears`, `down`); what the desk and the wardrobe bear; rows for the wall over the bed; and what stands on the floor, `along` a wall from the window (1) to the door (0), for the caller to say by which wall; the rack `isByWindow`; and what a `rug` is told, for the middle of the room.
+
 ## A board game on a table, with its pieces, or spilled on the floor
 
 `buildGameBoard` of `geometry/rooms/board-game.js` ([Wholes](whole.md)). A game played on the ground or a table top: a long wooden board with two rows of hollows, the small pieces lying in them, and the same pieces spilled. Metres, the foot of the board and the ground under the pieces at the origin. Worker-safe.

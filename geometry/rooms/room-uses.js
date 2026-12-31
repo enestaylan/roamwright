@@ -44,7 +44,8 @@ import { WORKPLACES } from './workplace-uses.js';
  * @property {Array<[string, number, number, object?, number?]>} [bears] What stands on its top: a thing, how far from the middle, as shares of its half breadth and depth, what it alone is told, and its own share in place of `laid`.
  * @property {number} [laid=1] In what share of them, where there are many, each thing of `bears` stands: 0.3, a meal at every third place.
  * @property {{ many: number, of: Array<[string, object?]> }} [left] What people have left on its top, by chance: `many` on one table in the mean, 0 to 4, each one `of` these things with what it alone is told. No two tables have the same.
- * @property {{ many: number, of: Array<[string, object?]> }} [down] What people have put down on the floor by its seats, or by the thing itself where it has none: bags, a ball. `many` by one of them in the mean, 0 to 1 for each seat.
+ * @property {{ many: number, of: Array<[string, object?]>, before?: boolean }} [down] What people have put down on the floor by its seats, or by the thing itself where it has none: bags, a ball. `many` by one of them in the mean, 0 to 1 for each seat.
+ *   `before: true` puts it before the front of a thing without seats and not beside it: shoes by a bed that lies along a wall.
  * @property {number} [askew=0] How its seats were left, 0 to 1: at 0 as if set out this morning, at 1 each turned and pushed back by its own chance; of a thing without seats, how it was left itself.
  * @property {boolean} [anyway] Of what hangs on a wall: where there is no wall between its windows it hangs before one, as the board of a class does, and is not left out. Where the room goes on and there is
  *   no wall at all it never hangs.
@@ -428,7 +429,7 @@ export function* furnishingSteps(room, use, options) {
       stand(seatOf, inRoom(beside(at, drawn)), seatTold);
       if (row.down) later.push(() => putDown(at, [u, v, turn], seat, row.down, own));
     }
-    if (row.down && !seats.length) later.push(() => putDown(at, [0, 0, 0], size, row.down, own));
+    if (row.down && !seats.length) later.push(() => (row.down.before ? putBefore : putDown)(at, [0, 0, 0], size, row.down, own));
     if (!top) return at;
     const lying = [], // what is on it: its floor, and how high something lies that is laid on it; Infinity for what bears nothing
       lay = (thing, place, told) => {
@@ -477,6 +478,29 @@ export function* furnishingSteps(room, use, options) {
       stand(thing, inRoom(place), told);
       return;
     }
+  }
+  // Before a thing's front, somewhere along it.
+  function putBefore(at, _, before, { many, of }, chance) {
+    const [is, which, share, yaw] = Array.from({ length: 4 }, chance);
+    if (is > many) return;
+    const [thing, told] = of[Math.floor(which * of.length)],
+      size = sizeOf(thing, told),
+      front = before.deep - behind(before) + GAP * 1.5,
+      skew = (yaw - 0.5) * 0.3;
+    // its own front to it, or along it where the way there is narrow
+    for (const isAlong of [false, true])
+      for (const part of [share, 1 - share, 0.5, 0.05, 0.95]) {
+        const place = beside(at, [
+            (part - 0.5) * (before.wide - size.wide),
+            front + (isAlong ? size.wide : size.deep) / 2,
+            skew + (isAlong ? Math.PI / 2 : 0),
+          ]),
+          area = footprint({ ...place, ...size });
+        if (!free([area])) continue;
+        taken.push(area);
+        stand(thing, inRoom(place), told);
+        return;
+      }
   }
   // What a room is for stands somewhere in it, though a door or a corner has its place: further along its wall, at another wall, or anywhere on the floor.
   const elsewhere = ({ next: _next, ...row }) =>

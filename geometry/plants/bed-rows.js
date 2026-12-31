@@ -10,7 +10,7 @@
  * plantsOfBed(kept); // [{ name: 'thicket', x: 1.2, z: 0, size: 0.33, turn: 0 }]
  * ```
  *
- * @level part
+ * @level whole
  * @need shrubs beside a bench that leave room for whoever sits there
  * @module
  */

@@ -2362,6 +2362,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createLooseCloth` of `rendering/props/loose-cloth.js`: [its smallest example](rendering-props.md#a-sheet-of-cloth-the-wind-has-torn-loose).
 
+## A shelf with somebody's things on it, a storage box, a pair of shoes, a rack to dry clothes on, fairy lights, prints pinned to a wall, a soft toy
+
+`keptThings` of `geometry/props/lived-parts.js`: [its smallest example](geometry-props-g-l.md#a-shelf-with-somebodys-things-on-it-a-storage-box-a-pair-of-shoes-a-rack-to-dry-clothes-on-fairy-lights-prints-pinned-to-a-wall-a-soft-toy).
+
 ## A shelter where people wait for a tram or a bus
 
 `buildStop` of `geometry/towns/street-stop.js`: [its smallest example](geometry-towns-s-z.md#a-shelter-where-people-wait-for-a-tram-or-a-bus).
@@ -4333,10 +4337,6 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Shops with names and goods that fit, no two alike next to one another
 
 `dealTrades` of `geometry/towns/shop-trades.js`: [its smallest example](geometry-towns-s-z.md#shops-with-names-and-goods-that-fit-no-two-alike-next-to-one-another).
-
-## Shrubs beside a bench that leave room for whoever sits there
-
-`plantsOfBed` of `geometry/plants/bed-rows.js`: [its smallest example](geometry-plants.md#shrubs-beside-a-bench-that-leave-room-for-whoever-sits-there).
 
 ## Side roads and drives that come out on a road with kerbs, by round corners or over a lowered kerb
 
