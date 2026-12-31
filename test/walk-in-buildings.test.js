@@ -4,7 +4,7 @@ import { Matrix4, PerspectiveCamera } from 'three';
 
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
-import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
+import { groundUnder, readBuilding, readOuterDoors } from '../geometry/premises/building-plan.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
 import { buildFront } from '../geometry/premises/front-faces.js';
 import { planFront } from '../geometry/premises/front-plan.js';
@@ -84,6 +84,13 @@ test('a plan is read into rooms, walls and doors, and what cannot stand is refus
   );
   const { points, y } = groundUnder({ ...SMALL_HOUSE, at: [100, 0], y: 2, turn: Math.PI / 2 });
   assert.ok(Math.abs(points[2][0] - 112) < 1e-9 && Math.abs(points[2][1] + 20) < 1e-9 && Math.abs(y + 1.2) < 1e-9, `${points[2]} ${y}`);
+});
+
+test('the doors out of doors, read alone, are those of the whole building', () => {
+  for (const plan of [SMALL_HOUSE, COURT_HOUSE]) {
+    const told = ({ doors }) => doors.filter(door => door.isOuter).map(({ id: _id, wall, ...door }) => ({ ...door, thick: wall.thick }));
+    assert.deepEqual(told(readOuterDoors(plan)), told(readBuilding(plan)));
+  }
 });
 
 test('on foot one comes in by every door and by nothing else', () => {
