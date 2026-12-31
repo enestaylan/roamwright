@@ -713,6 +713,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a door that slides open for whoever comes, as a shop's or a station's](motion-rooms.md#a-door-that-slides-open-for-whoever-comes-as-a-shops-or-a-stations): `createDoorSliding`
 - [a door, a gate or a shutter that opens and shuts on a cue](motion-rooms.md#a-door-a-gate-or-a-shutter-that-opens-and-shuts-on-a-cue): `createCalledDoor`
 - [a door, a lift or a drawbridge that moves through set places](motion-machines.md#a-door-a-lift-or-a-drawbridge-that-moves-through-set-places): `createSetMotion`
+- [a dormitory, a hostel or a barracks with all its floors, told as a table and not as code](geometry-premises.md#a-dormitory-a-hostel-or-a-barracks-with-all-its-floors-told-as-a-table-and-not-as-code): `residenceHouse`
 - [a double-deck bus, open or closed](geometry-vehicles.md#a-double-deck-bus-open-or-closed): `upperDeck`
 - [a dragon far off that costs next to nothing](rendering-animals.md#a-dragon-far-off-that-costs-next-to-nothing): `wearRemoteSkin`
 - [a dragon on four legs with wings, in numbers I can change](geometry-animals.md#a-dragon-on-four-legs-with-wings-in-numbers-i-can-change): `DRAKE`
@@ -2944,7 +2945,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 95 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 96 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 96 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 95 components, 55 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 47 components, 0 other modules

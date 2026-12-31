@@ -714,6 +714,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createSetMotion` of `motion/machines/set-motion.js`: [its smallest example](motion-machines.md#a-door-a-lift-or-a-drawbridge-that-moves-through-set-places).
 
+## A dormitory, a hostel or a barracks with all its floors, told as a table and not as code
+
+`residenceHouse` of `geometry/premises/residence-plan.js`: [its smallest example](geometry-premises.md#a-dormitory-a-hostel-or-a-barracks-with-all-its-floors-told-as-a-table-and-not-as-code).
+
 ## A double-deck bus, open or closed
 
 `upperDeck` of `geometry/vehicles/upper-deck.js`: [its smallest example](geometry-vehicles.md#a-double-deck-bus-open-or-closed).

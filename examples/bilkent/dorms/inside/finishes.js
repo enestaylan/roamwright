@@ -49,3 +49,6 @@ export const KITCHEN = {
 
 /** Tiles to over a man's height, where one washes. */
 export const WET = { floor: { surface: 'flags', colour: 0xb9b6ae, wear: 0.15, seed: 20 }, wall: { surface: 'paint', colour: 0xefece4, dado: { high: 2.1, surface: 'tile', colour: 0xc9c8c4 } } }; // prettier-ignore
+
+/** The finish of a room by what it is for. */
+export const LOOKS = { sharedKitchen: KITCHEN, laundry: WET, washroom: { ...WET, sign: null }, showerRoom: { ...WET, sign: null } };

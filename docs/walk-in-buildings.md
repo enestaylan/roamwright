@@ -324,6 +324,7 @@ export const floor = {
 ```
 
 - One needs 2.7 x 3.2 m, two 2.7 x 4.85 m or 3.3 x 4.3 m, three 4.25 x 4.6 m, between the walls. `most` lets fewer live there.
+- A whole house is a table: `residenceHouse(shell, { floors, stairs, bedrooms, looks })` (`geometry/premises/residence-plan.js`). In its cuts `{ row: 'x', lines: { wall, from, to }, … }` is a row of bedrooms that finds its walls between the shell's own windows, `uses: ['studyHall', 'sharedKitchen']` changes from floor to floor, `opens` names the rooms a passage has no wall to, `ground` and `above` tell the two apart, and `looks` is the finish of a room by its use. `examples/bilkent/data/yurt-78.js` is such a table of 439 rooms.
 - `sharedKitchen`, `eatingRoom`, `laundry`, `showerRoom`, `studyHall` and `televisionRoom` are what a floor shares (`geometry/rooms/dwelling-uses.js`). `bedroom({ sleepers, isMirrored, covers, left })` is one room by itself; `left: 0` is a room nobody has moved into.
 - `residenceDressing({ curtain, notices })` (`geometry/premises/residence-dressing.js`) hangs curtains and radiators at the windows, for `style.dressing`.
 

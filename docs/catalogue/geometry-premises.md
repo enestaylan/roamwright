@@ -111,7 +111,7 @@ import { shellPlan, baysOf } from 'roamwright/geometry/premises/shell-plan.js';
 const plan = shellPlan({ name: 'Inn', at: [0,0], outline: [[0,0],[0,8],[12,8],[12,0]], bays: baysOf(1,[['entry',4,8,1]]), looks: {entry: {windows:null}}, doors: [[6,7]], storeys:[{height:3.5}] });
 ```
 
-**Gives back:** As `shellPlan` takes them. **Shown by:** [bilkent/dorms/inside/yurt-78.js](../../examples/bilkent/dorms/inside/yurt-78.js), [bilkent/dorms/large.js](../../examples/bilkent/dorms/large.js).
+**Gives back:** As `shellPlan` takes them. **Shown by:** [bilkent/dorms/large.js](../../examples/bilkent/dorms/large.js), [bilkent/dorms/new.js](../../examples/bilkent/dorms/new.js).
 
 ## A covered bridge between two houses, storey to storey
 
@@ -149,6 +149,28 @@ const [room] = building.rooms, // room.lantern.top: metres its dome rises to
   faces = new CityFaces();
 buildHallLanternOutside(faces, room.lantern); // as `buildOutside` does for the whole house
 ```
+
+## A dormitory, a hostel or a barracks with all its floors, told as a table and not as code
+
+`residenceHouse` of `geometry/premises/residence-plan.js` ([Parts](part.md)). A whole residence told as data: the cuts of each floor, with rows of bedrooms that find their own walls between the windows, rooms whose use changes from floor to floor, passages open to one another, and the finish of a room by what it is for. Worker-safe.
+
+```js
+import { residenceHouse } from 'roamwright/geometry/premises/residence-plan.js';
+import { shellPlan } from 'roamwright/geometry/premises/shell-plan.js';
+
+const windows = { at: [1.5, 4.5, 7.5, 10.5].map(at => ({ at })), width: 1, sill: 0.9, head: 2.1 };
+const shell = shellPlan({
+  name: 'Hostel', at: [0, 0], outline: [[0, 0], [0, 7], [12, 7], [12, 0]], doors: [[0, 1]], storeys: [{ height: 3 }],
+  front: { wall: { surface: 'render' }, windows: null }, fronts: [{ near: [6, 7], windows }],
+});
+const ground = {
+  cut: 'z', at: [2.4],
+  parts: [{ name: 'way', doors: [{ at: [0, 1] }] }, { row: 'x', lines: { wall: [6, 7], from: 0, to: 12 }, window: 7, walk: 2.4, to: 'way', first: 1 }],
+};
+export const hostel = residenceHouse(shell, { floors: [ground] }); // rooms 101 to 104
+```
+
+**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/dorms/inside/yurt-76.js](../../examples/bilkent/dorms/inside/yurt-76.js), [bilkent/dorms/inside/yurt-78.js](../../examples/bilkent/dorms/inside/yurt-78.js).
 
 ## A flight at a doorway with floors to walk on and solid rails
 
@@ -485,7 +507,7 @@ const outline = [[0,0],[0,10],[25,10],[25,0]];
 const flats = panelHouse({name:'Flats',at:[0,0],outline,parts:[outline],doors:[[12,10]],wall:{surface:'render'},levels:[3,3],cellar:2.5,window:{width:1,gap:0.1},stair:{width:1,room:'stair'}});
 ```
 
-**Gives back:** Closed plan. **Shown by:** [bilkent/dorms/inside/yurt-78.js](../../examples/bilkent/dorms/inside/yurt-78.js), [bilkent/dorms/large.js](../../examples/bilkent/dorms/large.js).
+**Gives back:** Closed plan. **Shown by:** [bilkent/dorms/large.js](../../examples/bilkent/dorms/large.js).
 
 ## A picture, a board or an extinguisher on the wall of a room with slanting walls or a corner in it, and not in the air before it
 
@@ -1080,7 +1102,7 @@ const rooms = {
 export const hostel = openShell(shell, { 0: { rooms } });
 ```
 
-**Gives back:** From the smaller to the larger, both ends among them. **Shown by:** [bilkent/dorms/inside/yurt-76.js](../../examples/bilkent/dorms/inside/yurt-76.js), [bilkent/dorms/inside/yurt-78.js](../../examples/bilkent/dorms/inside/yurt-78.js).
+**Gives back:** From the smaller to the larger, both ends among them. **Shown by:** [bilkent/data/yurt-76.js](../../examples/bilkent/data/yurt-76.js).
 
 ## The corridors, halls and stairs of a school of art hung with work, with no long bare wall in the house
 
