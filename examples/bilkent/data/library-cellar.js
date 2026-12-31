@@ -75,7 +75,7 @@ export const lobby = {
   things: [
     { thing: 'radiator', wide: 1.2, high: 0.62, places: [[-5.4, -9.4 + 2.5, 0]] },
     { thing: 'hoseCabinet', places: [onLanding(12)] },
-    { thing: 'framedPicture', wide: 0.62, high: 0.62, y: 1.4, places: [onLanding(9)] },
+    { thing: 'framedPicture', wide: 0.62, high: 0.62, y: 1.4, places: [onLanding(11)] },
     {
       thing: 'roomSign',
       plate: { wide: 0.52, high: 0.2, from: 1.75, color: 0x4b2a1c, second: 0x4b2a1c },
