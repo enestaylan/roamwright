@@ -16,7 +16,8 @@ import { LABELS } from '../center/goods.js';
 import { market } from '../center/market.js';
 import { groundOf, place } from '../center/place.js';
 import { around, DEEP, GABLE, SLIDING, TINTS } from '../center/outside.js';
-import { BRANDS, FASHION_CLOTHES, FOOD, GLASS_WALK, NEW_WALK, STREET_NORTH, STREET_SOUTH } from '../center/shops.js';
+import { BRANDS, FOOD, GLASS_WALK, NEW_WALK, STREET_NORTH, STREET_SOUTH } from '../center/shops.js';
+import { FASHION_HOUSE } from '../center/shop-rooms-north.js';
 import { stationRooms } from '../center/station.js';
 
 const SIDEWAYS = Math.PI / 2,
@@ -184,8 +185,7 @@ const foodHall = shopArcade({
     back: { deep: 6.5, shops: FOOD },
   }).rooms,
   fashionHouse = {
-    ...{ name: 'fashionHouse', use: MALL_USES.departmentStore, sides: { foodHall: 'open' }, towards: '-x', dressing: null },
-    ...{ floor: { surface: 'wood', colour: 0xb39a7c }, ceiling: paint(0xdedfdc, { high: 4.6 }), lamps: { every: 3.4, power: 1 }, style: FASHION_CLOTHES }, // prettier-ignore
+    ...{ name: 'fashionHouse', sides: { foodHall: 'open' }, dressing: null, ...FASHION_HOUSE },
   };
 
 // ── The two ways in from the south ──

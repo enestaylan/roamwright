@@ -502,6 +502,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `steppedHouses` of `geometry/premises/stepped-houses.js`: [its smallest example](geometry-premises.md#a-row-of-houses-with-staggered-windows-and-stepped-approaches).
 
+## A row of shops of which each is itself, told by what it sells and its colours
+
+`clothesHouse` of `geometry/rooms/shop-fitouts.js`: [its smallest example](geometry-rooms.md#a-row-of-shops-of-which-each-is-itself-told-by-what-it-sells-and-its-colours).
+
 ## A running herd's look, shared by several herds
 
 `bindRunLook` of `rendering/animals/herd-run-poses.js`: [its smallest example](rendering-animals.md#a-running-herds-look-shared-by-several-herds).

@@ -69,6 +69,14 @@ export const SHOP = {
       },
     },
   },
+  goodsLaid: {
+    // on whatever is as high as its `y`: a table, a sill, a pallet
+    title: 'Goods laid out',
+    takesRoom: ({ wide = 1.4, deep = 0.7, high = 0.4 }) => ({ wide, deep, high }),
+    bars: false,
+    usual: { wide: 1.4, deep: 0.7, high: 0.4 },
+    recipe: { goods: { part: shelfGoods } },
+  },
   shopCounter: {
     title: 'Counter to pay at',
     stands: [

@@ -69,11 +69,12 @@ export const dressForm = definePart(
     skin: [0xe8e4dc],
     coat: [0x2f3f55],
     skirt: [null], // its colour from the hip down, where that is another
+    legs: [null], // of trousers down to the foot; null for bare ones
     hem: [0.46, 0.05, 0.8], // how far down what it wears goes, a share of its height over the floor
     base: [0x9aa3a6],
   },
   (into, own) => {
-    const { high, skin, coat, skirt, hem, base, detail } = own,
+    const { high, skin, coat, skirt, legs, hem, base, detail } = own,
       sides = detail ? 8 : 16,
       body = (stuff, color, rows, at = [0, 0, 0], flat = 0.62) =>
         within(into, stuff, own, builder =>
@@ -89,7 +90,8 @@ export const dressForm = definePart(
       casing([-0.17, 0, -0.17], [0.17, 0.012, 0.17]);
       tube([[0, 0.01, 0], [0, hem * high + 0.05, 0]], { thick: 0.022 }); // prettier-ignore
     });
-    for (const s of [-1, 1]) body('cloth', skin, [[0.016, 0.02], [0.02, 0.06], [0.031, 0.22], [0.026, 0.28], [0.045, 0.46], [0.045, 0.5]], [s * 0.05 * high, 0, 0], 1); // prettier-ignore
+    const limb = legs === null ? [[0.016, 0.02], [0.02, 0.06], [0.031, 0.22], [0.026, 0.28], [0.045, 0.46], [0.045, 0.5]] : [[0.036, 0.03], [0.037, 0.06], [0.041, 0.27], [0.052, 0.46], [0.052, 0.5]]; // prettier-ignore
+    for (const s of [-1, 1]) body('cloth', legs ?? skin, limb, [s * 0.05 * high, 0, 0], 1); // prettier-ignore
     const waist = 0.6;
     body('cloth', skirt ?? coat, [[0.105, hem], [0.1, 0.52], [0.082, waist]]); // prettier-ignore
     body('cloth', coat, [[0.084, waist - 0.005], [0.098, 0.7], [0.112, 0.78], [0.098, 0.815], [0.03, 0.84]]); // prettier-ignore
