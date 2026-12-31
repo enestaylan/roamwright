@@ -808,7 +808,8 @@ test('northern verges change from cut grass to straw and bare needles at the act
     assert.ok(area.covered && ground.cover.at(x, z, [])[0] > 0.85, at);
     assert.equal(ground.cover.unmownAt(x, z) > 0.4, rough, at);
   }
-  assert.equal(land.areaAt(104.02, -352.06).edge.surface, 'granite');
+  // At the back of the walk the paving must not cover the granite rim.
+  assert.equal(land.areaAt(104.36, -349.6).edge.surface, 'granite');
   const lawn = land.areaAt(93.85, -345.69);
   assert.equal(lawn.surface, 'grass');
   assert.ok(!lawn.covered && ground.cover.unmownAt(93.85, -345.69) === 0);
