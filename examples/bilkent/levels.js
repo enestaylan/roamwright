@@ -22,6 +22,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CAMPUS, COUNTRY, SURROUNDS } from './data/heights.js';
 import { UPPER_COURT } from './data/food-terrace.js';
 import { HOUSES } from './data/houses.js';
+import { SLOT_PINS } from './around/slot-path.js';
 import { BEDS, DEAN_PARK, LAWNS, PARKING, STEPS, WATERS } from './data/map.js';
 import { WALK_STEPS } from './data/promenade.js';
 import { STREETS } from './data/worked.js';
@@ -333,6 +334,7 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
       { x: -105, z: 122.7, y: 5.48 },
       { x: -109.9, z: 125.5, y: 5.48 },
       { x: -105.8, z: 180, y: 8.78 },
+      ...SLOT_PINS,
     ],
     pins = [...paving, ...ends.filter(({ x, z }) => onRoad(x, z) === null), ...kerbs, ...feet, ...pinsOf(ways, level)],
     graded = gradeWays({ heightAt: bareLand, ways, pins }).map(({ line }, i) => ({ ...ways[i], line })),
