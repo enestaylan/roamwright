@@ -17,13 +17,14 @@ const isUnseen = ({ layers }) => Object.hasOwn(layers, 'test'); // until what it
  * @param {((meshes: THREE.Mesh[]) => Promise<void> | undefined) | null} [o.toCard] Sends them to the card first. Where it returns nothing no frame is looked at yet, and they stand at once.
  * @param {ReturnType<import('../../motion/visitor/places-laid.js').createPlacesLaid> | null} [o.places] Where people wait for them.
  * @param {(share: { value: number } | null) => Promise<void> | void} [o.come] Told as they come, and by what share of them is drawn.
+ * @param {boolean} [o.isAwaited] Whether somebody waits for them before they see any of it: they are there at once and whole.
  * @param {() => boolean} [o.isGone]
  * @returns {Promise<void>} Kept when they stand, before they are whole.
  */
-export async function comeIn(meshes, { add, toCard = null, places = null, come = () => {}, isGone = () => false }) {
+export async function comeIn(meshes, { add, toCard = null, places = null, come = () => {}, isAwaited = false, isGone = () => false }) {
   for (const mesh of meshes) mesh.visible = false;
   const sent = meshes.length ? toCard?.(meshes) : null,
-    share = sent ? (places?.slot() ?? null) : null,
+    share = sent && !isAwaited ? (places?.slot() ?? null) : null,
     own = meshes.map(({ material }) => material),
     stood = [];
   if (share)
@@ -36,7 +37,7 @@ export async function comeIn(meshes, { add, toCard = null, places = null, come =
     });
   for (const mesh of [...meshes, ...stood]) add(mesh);
   await sent;
-  if (share) while (!isGone() && [...meshes, ...stood].some(isUnseen)) await nextFrameOrTurn();
+  if (share || (sent && isAwaited)) while (!isGone() && [...meshes, ...stood].some(isUnseen)) await nextFrameOrTurn();
   if (isGone()) {
     if (share) places.free(share);
     return;
