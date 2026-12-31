@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bareLot, raggedOutline } from '../geometry/ground/bare-lot.js';
+import { bareLot, brokenRelief, raggedOutline } from '../geometry/ground/bare-lot.js';
 import { gardenPlots } from '../geometry/ground/garden-plots.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { createNaturalCover } from '../geometry/land/natural-cover.js';
@@ -58,4 +58,38 @@ test('the beds of a garden have no straight edge, and their plants stand in them
   assert.ok(
     plants.every(({ x, z }) => beds.some(([bx, bz, long, deep]) => Math.abs(x - bx) < long / 2 + 1 && Math.abs(z - bz) < deep / 2 + 1.2)),
   );
+});
+
+test('on a slope fine earth lies in fans that widen to the foot, and the largest stones have rolled down to it', () => {
+  const foot = [[2, 33], [40, 35]], // prettier-ignore
+    face = bareLot({ outline: OUTLINE, turf: null, weeds: [], runs: [{ line: [[20, 6], [20, 30]], width: 8, light: 1.2 }], scree: { foot } }), // prettier-ignore
+    plain = bareLot({ outline: OUTLINE, turf: null, weeds: [] });
+  assert.ok(face.areas.every(({ surface }) => surface === 'soil'));
+  const fans = face.areas.slice(plain.areas.length),
+    breadth = (points, from, to) => {
+      const xs = points.filter(([, z]) => z > from && z < to).map(([x]) => x);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+  assert.ok(fans.length > 1 && fans[0].colour !== fans.at(-1).colour);
+  assert.ok(breadth(fans[0].points, 24, 30) > 1.6 * breadth(fans[0].points, 6, 12));
+  assert.ok(straightest(fans[0].points) < 4);
+  assert.deepEqual(plain.seams, []);
+  assert.ok(face.seams.length > 2);
+  face.seams.forEach(({ line, size, count }, band) => {
+    assert.ok(count > 1 && line.every(([x, z]) => insidePolygon(OUTLINE, x, z)), 'they lie on the face');
+    if (band) assert.ok(size[1] < face.seams[band - 1].size[1] && line[0][1] < face.seams[band - 1].line[0][1], 'smaller and higher');
+  });
+});
+
+test('a broken face has humps and gullies and lumps, and has run out at its rim', () => {
+  const calm = { outline: OUTLINE, rough: 0 },
+    hump = brokenRelief({ ...calm, humps: [[14, 18, 7, 1.4]] }),
+    gully = brokenRelief({ ...calm, gullies: [{ line: [[28, 4], [28, 32]], width: 5, deep: 0.8 }] }), // prettier-ignore
+    lumps = brokenRelief({ outline: OUTLINE });
+  assert.ok(Math.abs(hump(14, 18) - 1.4) < 1e-6 && hump(18, 18) < 1 && hump(22, 18) === 0);
+  assert.ok(Math.abs(gully(28, 18) + 0.8) < 1e-6 && gully(31, 18) === 0);
+  const inner = Array.from({ length: 20 }, (_, i) => lumps(8 + i * 1.4, 18));
+  assert.ok(Math.max(...inner) - Math.min(...inner) > 0.2);
+  assert.equal(lumps(-3, 10), 0);
+  for (const [x, z] of [[0.01, 0.1], [20, 1.5], [20, 34.9]]) assert.ok(Math.abs(lumps(x, z)) < 0.02, `${x}, ${z}: ${lumps(x, z)}`); // prettier-ignore
 });
