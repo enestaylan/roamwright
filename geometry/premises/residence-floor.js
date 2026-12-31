@@ -85,6 +85,7 @@ export function bedroomsAlong({
         covers: [0, 1, 2].map(j => covers[(from + j * 3) % covers.length]),
         cloth: CHAIRS[Math.floor(chance() * CHAIRS.length)],
         left: 0.6 + chance() * 2.2,
+        seed: seed * 131 + first + i * step,
       }),
       serves: 'bedroom',
       doors: [{ to, at: along === 'x' ? [place, walk] : [walk, place], wide: 0.9, ...door }],

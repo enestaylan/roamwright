@@ -45,11 +45,13 @@ export const residenceDressing = ({ curtain = 0xe9e6dd, notices = [], every = 11
     height: 'long',
     behind: 0.25,
     told: { cloth: curtain },
+    varies: { drawn: [0.6, 0.95] },
   },
   { thing: 'windowBlind', at: 'window', in: SHARED, fits: 1.04, each: 2, up: 0.05, varies: { drawn: [0, 0.35] } },
   { thing: 'hoseCabinet', at: 'wall', in: 'ways', every: 26, up: 0.75 },
   ...DRESSINGS.today.filter(({ thing }) => !LEAVES_OUT.has(thing)),
   { thing: 'pegRail', at: 'wall', in: ['bedroom'], bare: 1.4, most: 1, up: 1.6, chance: 0.5, told: { wide: 0.7 } },
+  { thing: 'coatOver', at: 'seat', in: ['bedroom'], of: ['swivelChair'], over: true, chance: 0.25 },
   ...(notices.length
     ? [
         {
