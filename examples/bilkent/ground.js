@@ -86,7 +86,7 @@ import {
   openParts,
   wayAt,
 } from './road-looks.js';
-import { ROUNDABOUT_BED, ROUNDABOUT_KERB, isRoundabout, roundaboutRing } from './roundabout.js';
+import { ROUNDABOUT_BED, roundaboutRing } from './roundabout.js';
 import { HOUSE_STEPS, besideRoad, staffAreas, staffGrades } from './staff-quarter.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { shelterPads } from './stops.js';
@@ -414,7 +414,12 @@ export function campusGround(plans) {
         edge: { width: 0.1, colour: 0x8d8981 },
       })),
     beside = kerbSides(laid),
-    marked = [...onRoads(crossings()), ...roadMarks(zebras()), ...roundaboutRing({ ...PAINT, colour: YELLOW, wear: 0.2 })],
+    marked = [
+      ...onRoads(crossings()),
+      ...roadMarks(zebras()),
+      ...roundaboutRing({ ...PAINT, colour: YELLOW, wear: 0.2 }),
+      ...ROUNDABOUT_BED,
+    ],
     sports = groundsHere(),
     ofHouses = rounds.flatMap(({ areas }) => areas),
     isOver = ({ line, points = line }) => points.some(isBeyond),
@@ -464,7 +469,6 @@ export function campusGround(plans) {
       ...WALK_LAWNS,
       ...ofHouses.filter(({ line }) => line), // what leads to their doors ends at a road's kerb
       ...beside.islands,
-      ...ROUNDABOUT_BED,
       ...RESEARCH_VERGES,
       ...walks.filter(onCampus),
       ...shelterPads(laid, LAWN),
@@ -478,7 +482,7 @@ export function campusGround(plans) {
       ...thingsInPaving(),
       ...ofHouses.filter(({ line }) => !line),
     ],
-    kerbs: kerbs.map(line => ({ ...KERBSTONE, ...(isRoundabout(line) && ROUNDABOUT_KERB), line, group: 'road', holds: ASPHALT })),
+    kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: ASPHALT })),
     flights: [...flights, HOUSE_STEPS, ...tableSlopes(laid, KERB), ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: [...squareBasins(), ...open.basins],
