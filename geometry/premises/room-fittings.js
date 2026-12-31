@@ -92,8 +92,8 @@ function treadOf({ x, y, z, yaw }, heightAt, rise) {
   }
 }
 
-// The floor of a hall whose rows rise, as prisms to stand on.
-function risingFloor(heightAt, [x0, x1, z0, z1]) {
+// The floor of a hall whose rows rise, as prisms to stand on, and to walk under where nothing fills them.
+function risingFloor(heightAt, underAt, [x0, x1, z0, z1]) {
   const [along, across] = SPOT,
     prisms = [];
   for (let z = z0; z < z1; z += along) {
@@ -102,7 +102,17 @@ function risingFloor(heightAt, [x0, x1, z0, z1]) {
       const high = heightAt(x + across / 2, z + along / 2),
         end = Math.min(x1, x + across);
       if (open && Math.abs(open.high - high) < FRESH) open.x1 = end;
-      else if (high > FRESH) prisms.push((open = { x0: x, x1: end, z0: z, z1: Math.min(z1, z + along), high }));
+      else if (high > FRESH)
+        prisms.push(
+          (open = {
+            x0: x,
+            x1: end,
+            z0: z,
+            z1: Math.min(z1, z + along),
+            high,
+            low: Math.min(underAt(x + across / 2, z + along / 2), high - 0.1),
+          }),
+        );
       else open = null;
     }
   }
@@ -393,7 +403,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
       { at, begins, box } = placeHall(hall, frame, within),
       { boards = {}, ...words } = wordsOfHall(hall, box, begins),
       measure = measuring(made, at),
-      { heightAt, wall } = tieredHall(made, { z: begins, ...words, boards: null }),
+      { heightAt, underAt, wall } = tieredHall(made, { z: begins, ...words, boards: null }),
       [cos, sin] = [Math.cos(at.yaw), Math.sin(at.yaw)];
     floorAt = (x, z) => heightAt((x - at.x) * cos - (z - at.z) * sin, (x - at.x) * sin + (z - at.z) * cos);
     // its seats stand on the rows, which rise
@@ -404,9 +414,9 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
       if (rules) taken.push(...measure()); // nothing else hangs there
     }
     add(made, at, { heightAt });
-    for (const { x0, x1, z0, z1, high } of risingFloor(heightAt, box))
+    for (const { x0, x1, z0, z1, high, low } of risingFloor(heightAt, underAt, box))
       found.solids.push({
-        ...{ y0: room.y, y1: room.y + high, floor: true },
+        ...{ y0: room.y + low, y1: room.y + high, floor: true },
         points: [[x0, z0], [x0, z1], [x1, z1], [x1, z0]].map(([x, z]) => [at.x + x * cos + z * sin, at.z - x * sin + z * cos]), // prettier-ignore
       });
   } else if (use && Math.min(frame.wide, frame.deep) > LEAST) {
