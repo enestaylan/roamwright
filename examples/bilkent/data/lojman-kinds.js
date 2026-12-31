@@ -38,11 +38,6 @@ export const LOJMAN_KINDS = [
     walls: 'rooms loggia blank loggia openStair rooms blank broadLoggia rooms blank',
   },
   {
-    // four storeys faced with travertine, a dark roof on slanting timbers (58, 63, 64)
-    ...{ corners: 16, made: 'travertine', number: 9, rise: 0.17, chimneys: 1 },
-    walls: 'rooms blank stair blank rooms blank small rooms blank small boxes small blank blank small blank',
-  },
-  {
     // the villa at the head of the street: cream, its door under a porch of its own (42)
     ...{ corners: 17, made: 'villa', number: 12, rise: 0.34, chimneys: 3, door: 13 },
     walls: 'rooms blank rooms rooms blank rooms blank rooms rooms blank rooms rooms blank upstairs blank rooms blank',
