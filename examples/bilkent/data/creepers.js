@@ -5,6 +5,8 @@
  */
 
 const DARK = [0.86, 0.9, 0.86], // the ivy of the shaded north courts
+  // MA's green wall at the avenue, half as light as the render beside it (south-middle 49)
+  DEEP = [0.65, 0.66, 0.66],
   LIGHT = [1.12, 1.06, 0.9]; // creeper in the sun, a little yellow
 
 /** What climbs each house: rows of `coverFronts`, by the name of its file. */
@@ -21,7 +23,9 @@ export const CREEPERS = {
     { along: '104.9,189 105,181.5', full: 0.2, tongue: 4, over: 0.3, top: -1, dead: 0.2 },
     { along: '95,172.9 82.6,172.3', full: 0.2, tongue: 5, over: 0.3, top: -1.4, dead: 0.3 },
     // Stop on the return, clear of both lines of the business faculty's name (south-middle 49).
-    { along: '95.2,199.9 99.7,200.1', full: 0.9, over: 0.4, top: -1.5, plant: 'creeper' },
+    { along: '95.2,199.9 99.7,200.1', full: 0.9, over: 0.4, top: -1.5, plant: 'creeper', colour: DEEP },
+    // and the whole wall over the benches beside it
+    { along: '94.8,207 95.2,199.9', full: 1, over: 0.3, top: -2.2, plant: 'creeper', colour: DEEP },
   ],
   t: [
     // its west side: over the porch and the café the concrete and the panes are bare, and the green begins south of them (south-middle/18, 132)
@@ -60,3 +64,14 @@ export const CREEPERS = {
     { along: '54.6,-316.7 60.6,-318.6', full: 0.3, top: -4, plant: 'creeper', colour: LIGHT },
   ],
 };
+
+/** The concrete over the way between MA and the platform before V, all green but for a pier here and there (south-middle/50). */
+export const TERRACE_IVY = [{ along: '58.5,214.1 100.1,215.6', full: 0.96, top: 0.1, dead: 0.14, colour: DARK }];
+
+/** Ivy at the feet of the houses of stone behind their green screen, up to about the sills of the first floor (lojmans/56, 58, 63): `floor` and `high` in metres. */
+export const STONE_IVY = [
+  { way: 423422511, floor: -38, high: 5, along: '150.1,-554 155.9,-554.1 155.9,-556.3 162.8,-556.3 162.8,-554 166.6,-554' },
+  { way: 423422512, floor: -40, high: 4.6, along: '185.5,-550.7 185.5,-548.4 189.2,-548.5 189.2,-550.7 196.1,-550.8' },
+  { way: 423422514, floor: -42.6, high: 4.6, along: '214.7,-535.8 214.7,-542.7 216.9,-542.8 216.8,-546.5' },
+  { way: 423422513, floor: -41.2, high: 4.6, along: '209.2,-523.9 211.4,-523.9 211.4,-520.2 209.1,-520.2 209.2,-513.3' },
+].map(row => ({ ...row, full: 0.62, tongue: 3, top: -0.4, over: 0.05, dead: 0.2, colour: DARK }));

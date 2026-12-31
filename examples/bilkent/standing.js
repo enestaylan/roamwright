@@ -3,8 +3,9 @@
  * asked at every step: a worker that has laid the ground does it (`worker.js`).
  * @module
  */
-import { solidsAround } from 'roamwright/geometry/premises/around-house.js';
+import { lowDecks, solidsAround } from 'roamwright/geometry/premises/around-house.js';
 import { clearOfSigns, treeStems } from 'roamwright/geometry/maps/map-woods.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
@@ -20,7 +21,9 @@ import { LOWER_BANK } from './around/lower-bank.js';
 import { EAST_HILL } from './around/east-hill.js';
 import { MARKET_BANK } from './around/market-bank.js';
 import { BOUGHS, DRUM } from './data/planting.js';
+import { BARE_SINCE, BARE_WITHIN } from './data/since-the-map.js';
 import { centerGrounds } from './center/grounds.js';
+import { lamps as wayLamps } from './mosque/way.js';
 import { avenueLamps, junctionPosts } from './center/roadside.js';
 import { builtAt, outlines } from './country.js';
 import { creepersOnWalls } from './creepers.js';
@@ -32,6 +35,7 @@ import { isOdeon } from './odeon/figures.js';
 import { gardenShrubs, yardPlaces } from './staff-quarter.js';
 import { SLOPE_SHEDS } from './lojmans/slope.js';
 import { PLAY_CLEAR } from './lojmans/playground.js';
+import { RAIL_ROOM, YARD_OUTLINE } from './way-rails.js';
 import { quarterPlants } from './lojmans/wood.js';
 import { FORMS, plantedPlaces } from './planting-places.js';
 import { STOPS } from './stops.js';
@@ -66,7 +70,7 @@ const boughsOf = form => {
 };
 
 // outlines beside the map's houses in which nothing grows
-const BARE = [...SLOPE_SHEDS, ...PLAY_CLEAR];
+const BARE = [...SLOPE_SHEDS, ...PLAY_CLEAR, YARD_OUTLINE, ...BARE_SINCE];
 
 // Where the low branches can reach a chair or a table on the terraces of the southern faculties.
 // Include space for the person at it. Overhead fittings and upper balconies stay clear by height.
@@ -94,10 +98,16 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z) && !isPlayedO
  *   them bars the way; `trees`, `pits` and `low` as `plantedPlaces` tells them; `climbing`: what grows on the walls, as `low`; `blocks`: all of it as `createPlacePeople` takes it.
  */
 export function standingOn({ surfaceAt, groundAt }, roads) {
-  const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
+  const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...wayLamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
     isSoft = (x, z) => !isOdeon(x, z) && isSoil(surfaceAt(x, z)),
+    barred = [...plans.flatMap(plan => lowDecks(plan, groundAt)), ...BARE_WITHIN],
     isOpen = (x, z) =>
-      isOutside(x, z) && !isPlayedOn(x, z) && isSoft(x, z) && !isPlantedHere(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
+      isOutside(x, z) &&
+      !barred.some(points => insidePolygon(points, x, z)) &&
+      !isPlayedOn(x, z) &&
+      isSoft(x, z) &&
+      !isPlantedHere(x, z) &&
+      Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
     crossed = everyCrossing(),
     placed = [...known, ...EXTRA_BLOCKS],
     byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen, surfaceAt, heightAt: groundAt }),
@@ -111,6 +121,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
       ...thingsByHouses(),
       ...yardPlaces,
+      ...RAIL_ROOM,
     ],
     place = { isSoft, roads, houses: [...outlines, ...BARE], things: clear },
     more = quarterPlants(place),

@@ -3,7 +3,7 @@
  *
  * ```js
  * const faces = new CityFaces();
- * buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, yaw: 0, pick: 0.4 });
+ * buildFitting(faces, { kind: 'bench', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4 });
  * scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
  * ```
  *
@@ -47,11 +47,12 @@ export function cityGeometry({ position, normal, paint, along, kind, sphere, box
  * @returns {THREE.Mesh} The mesh.
  */
 export function cityMesh(faces, material) {
-  const parts = typeof faces.parts === 'function' ? faces.parts() : faces,
+  const isOwn = typeof faces.parts === 'function', // made here, for this mesh alone
+    parts = isOwn ? faces.parts() : faces,
     index = parts.index ?? fillQuadIndices(new (parts.faces > SHORT ? Uint32Array : Uint16Array)(parts.faces * 6), 0, parts.faces),
     geometry = cityGeometry(parts);
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
-  const mesh = new THREE.Mesh(cardOnly(geometry), material);
+  const mesh = new THREE.Mesh(cardOnly(geometry, { isOwn }), material);
   mesh.castShadow = mesh.receiveShadow = true;
   return mesh;
 }

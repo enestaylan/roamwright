@@ -2,7 +2,7 @@
  * Who is about by the dormitories: the doors they come out of, the ways over what is paved, those who sit on the lawns, at the canteen's tables and on the steps, whoever sweeps and rakes, and the cats.
  * @module
  */
-import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { readOuterDoors } from 'roamwright/geometry/premises/building-plan.js';
 import { worldOf } from './clear.js';
 import { DORMITORIES } from './index.js';
 import { WAYS_THERE } from './sports-ground.js';
@@ -13,21 +13,19 @@ const HOME = [[0, 0.25], [1.5, 0.06], [6.5, 0.05], [7.6, 0.8], [8.6, 1], [10, 0.
 
 /** Every door that is used, looking out of its house: rows as `entrances.js` has them. */
 export const doorsHere = DORMITORIES.flatMap(plan =>
-  readBuilding(plan)
-    .doors.filter(({ isOuter }) => isOuter)
-    .map(({ x, z, nx, nz, wall }) => {
-      // The leaf hangs halfway through the wall. The outdoor walk ends at its outer face, clear of the cut for the cellar.
-      const out = wall.thick / 2,
-        [wx, wz, yaw] = worldOf(plan, [x + nx * out, z + nz * out, Math.atan2(nx, nz)]);
-      return {
-        x: wx,
-        z: wz,
-        yaw,
-        busy: plan.name === 'Yurt Kantini' ? 3 : 2,
-        hours: plan.name === 'Yurt Kantini' ? EATING : HOME,
-        house: plan,
-      };
-    }),
+  readOuterDoors(plan).doors.map(({ x, z, nx, nz, wall }) => {
+    // The leaf hangs halfway through the wall. The outdoor walk ends at its outer face, clear of the cut for the cellar.
+    const out = wall.thick / 2,
+      [wx, wz, yaw] = worldOf(plan, [x + nx * out, z + nz * out, Math.atan2(nx, nz)]);
+    return {
+      x: wx,
+      z: wz,
+      yaw,
+      busy: plan.name === 'Yurt Kantini' ? 3 : 2,
+      hours: plan.name === 'Yurt Kantini' ? EATING : HOME,
+      house: plan,
+    };
+  }),
 ).filter(({ house, z }) => !/^(69|70)|, /.test(house.name) && !(house.name === '82. Yurt' && z < 595)); // theirs at the back are for the cook and the caretaker, and the side bars of 75 and 76 have none of their own
 
 const at = (name, ...places) => {
@@ -51,21 +49,21 @@ export const WAYS_HERE = [
   { width: 3, line: `${at('Yurt Kantini', [5.6, 3], [5.6, 9.6], [5.6, 14.6])} -31.4,516.3` },
   { width: 3, line: `${at('Yurt Kantini', [40.9, -1.4], [41.9, 1.4], [40, 6.4], [24, 8], [5.6, 9.6])}` },
   { width: 2.4, line: `${at('Yurt Kantini', [40, 6.4])} -14.6,560.4 -13,585 -18,604` },
-  { width: 3, line: `${at('75. Yurt', [23, -29.4], [23, -34.6], [23, -38.6])} -110,544.9` },
+  { width: 3, line: `${at('75. Yurt', [23, -29.4], [23, -34.6])} -110,544.9` },
   { width: 3, line: `${at('76. Yurt', [32.2, -35], [32.2, -44], [32.2, -50])} -117,486.1` },
   { width: 2.4, line: `${at('77. Yurt', [61.4, -8.3], [68, -8.3], [73.2, -8.3])}` },
   { width: 2.4, line: `${at('77. Yurt', [4.2, -18], [4.2, -26.4])} -258.9,520.8` },
   { width: 3, line: `${at('78. Yurt', [5.6, 6.4], [10.4, 6.4])} -239.3,443.6` },
   CAFE_WALK,
-  { width: 3, line: `${at('81. Yurt', [6, -2], [6, 3], [-1.6, 6])} -203.9,602.9` },
+  { width: 3, line: `${at('81. Yurt', [6, -2], [6, 3], [-1.6, 6])} -204.7,613.3` },
   { width: 3, line: `${at('Yurtlar Spor Salonu', [0, 3.8], [0, 4.6])}` },
   { width: 2, line: `${at('Kapalı Yüzme Havuzu', [-17, -46], [-21.5, -46])}` },
-  { width: 3, line: `${at('81. - 82. Yurt', [57, -1.6], [57, 6])} -203.9,602.9` },
+  { width: 3, line: `${at('81. - 82. Yurt', [57, -1.6], [57, 6])} -204.4,608.9` },
 ]; // prettier-ignore
 
 /** The part of the campus they live in, a row of `PARTS` in `life/outdoors.js`. */
 export const DORM_PART = {
-  ...{ name: 'dormitories', within: [-330, 396, 60, 680], count: 210 },
+  ...{ name: 'dormitories', within: [-330, 396, 60, 680], count: 161 },
   lawns: [
     { count: 9, area: '-160,384 -110,418 -84,436 -72,452 -78,484 -120,474 -150,470 -172,440' }, // the great lawn
     { count: 7, area: '-268,480 -230,476 -230,518 -258,518' }, // behind 77
@@ -76,7 +74,7 @@ export const DORM_PART = {
     { count: 4, area: '-143,602 -132,610 -131,618 -142,612' },
   ],
   rings:
-    '-22,517 -17.6,527 -13.4,556.6 -66.4,541 -67.6,566 -68.4,590 -108,539.6 -107.6,474.4 -196,524 -240.6,447 -221.6,464 -203,609 -190.6,611 -76.6,515 -89,497.6 -118.6,540 -206.6,560 -255,519 -147,619 -149,626 -298,624',
+    '-22,517 -17.6,527 -13.4,556.6 -66.4,541 -67.6,566 -68.4,590 -108,539.6 -107.6,474.4 -196,524 -240.6,447 -221.6,464 -203,609 -190.6,611 -72.8,518 -89,497.6 -118.6,540 -206.6,560 -255,519 -147,619 -149,626 -298,624',
 };
 
 /** Whoever sits at the tables out of doors. @type {import('roamwright/motion/towns/place-spots.js').Stay[]} */

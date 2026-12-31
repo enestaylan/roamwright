@@ -12,8 +12,8 @@ const EAST = Math.PI / 2,
   BRONZE = 0x756653,
   GOLD = 0xf6dc85,
   TERRACE_PLATE = 0xbcb7b0,
-  PORTAL = 0x7a7b7d,
-  LINTEL = 0xb5b4b1,
+  PORTAL = 0x646467,
+  LINTEL = 0x7e7d7e,
   STEP = { surface: 'granite', colour: 0xc0c2c4 },
   EDGE = { rail: { at: [0], colour: 0x77787a }, cheeks: { width: 0.12, rise: 0.04, ...STEP } },
   PAVED = { surface: 'flags', colour: 0xa9a6a1 }, // the grey slabs before MA
@@ -32,6 +32,16 @@ const EAST = Math.PI / 2,
     [18.3, 55.7],
     [17.8, 55.2],
     [17.8, 51.7],
+  ],
+  FORECOURT = [
+    [82.7, 40.3],
+    [87.1, 40.5],
+    [87.1, 41.4],
+    [89.3, 41.4],
+    [89.3, 49.2],
+    [77.7, 49.2],
+    [77.7, 46.1],
+    [82.7, 46],
   ],
   HUMANITIES = ['FACULTY OF HUMANITIES\nAND LETTERS', 'İNSANİ BİLİMLER\nVE EDEBİYAT FAKÜLTESİ'],
   ECONOMICS = ['FACULTY OF ECONOMICS\nADMINISTRATIVE AND SOCIAL SCIENCES', 'İKTİSADİ, İDARİ VE SOSYAL BİLİMLER\nFAKÜLTESİ'];
@@ -57,7 +67,9 @@ export const entrances = {
     ...atDoor([0.6, -34.9, WEST], { wide: 3, lamps: false }),
     ...atDoor([34.2, -22.7, 0], { lamps: false }),
     ...atDoor([22.1, 53.05, 0], { wide: 5, y: 3.9, lamps: false }),
-    ...atDoor([82.7, 43.1, EAST], { wide: 2.5, y: 3.9, lamps: false }),
+    ...atDoor([82.7, 43.1, EAST], { wide: 2.5, lamps: false }),
+    // three pale lights round the column before MA (inside/101)
+    { thing: 'twinSpot', color: 0xe6e7e6, y: 2.15, places: [[84.56, 46.3, 0], [84.91, 45.95, EAST], [84.56, 45.6, Math.PI]] }, // prettier-ignore
     // The two plates over the west steps are much paler than the pair on the terrace (south-middle 83 and 84).
     faculty(HUMANITIES, [-3.35, -35.65, WEST], 3.83, 3, 1, 0xa2adb5, BRONZE),
     faculty(ECONOMICS, [-3.35, -30.93, WEST], 3.83, 3, 1, 0xa5bfd7, 0xffffff),
@@ -72,10 +84,9 @@ export const entrances = {
       plate: { from: 0, wide: 5, high: 1, thick: 0.14, band: 0.5, color: LINTEL, second: LINTEL },
       name: { text: 'İŞLETME FAKÜLTESİ', high: 0.18, fit: 4.94, color: SILVER },
       under: { text: 'FACULTY OF BUSINESS ADMINISTRATION', high: 0.18, fit: 4.94, color: SILVER },
-      y: 6.81,
+      y: 2.91,
       places: [[82.72, 43.1, EAST]],
     },
-    { thing: 'climber', wide: 5.2, high: 9.6, y: 3.9, places: [[77.63, 49.8, EAST]] },
   ],
   porches: [
     {
@@ -130,7 +141,6 @@ export const entrances = {
         [82.7, 46.4],
         [82.7, 46],
       ],
-      y: 3.9,
       under: 6.38,
       thick: 0.94,
       surface: 'render',
@@ -145,7 +155,6 @@ export const entrances = {
         [82.8, 45.58],
         [82.62, 45.58],
       ],
-      y: 3.9,
       under: 2.42,
       thick: 0.97,
       surface: 'metal',
@@ -198,28 +207,12 @@ export const entrances = {
       surface: 'flags',
       colour: 0xa3a4a6,
     },
-    {
-      outline: [
-        [85.9, 40.4],
-        [86.4, 40.4],
-        [86.4, 45.8],
-        [85.9, 45.8],
-      ],
-      y: 3.6,
-      surface: 'flags',
-      colour: 0xb6b4b5,
-    },
-    // Before MA's door the forecourt lies open to the avenue as broad as its steps, with a seat's room to the south of them (south-middle 49).
-    {
-      outline: [
-        [86.4, 40.2],
-        [87.6, 40.2],
-        [87.6, 48.6],
-        [86.4, 48.6],
-      ],
-      y: 3.6,
-      ...PAVED,
-    },
+    // Before MA's door the forecourt lies level with its floor, open to the avenue as broad as its steps, with room for benches along the wall in green (south-middle 49).
+    { outline: FORECOURT, y: 0, ...PAVED },
+    // the land before the windows of the lowest floor, under their sills
+    { outline: [[87.1, 19], [89.6, 19], [89.6, 29.9], [87.1, 29.9]], y: 0, surface: 'grass', colour: 0x7f8a55 }, // prettier-ignore
+    // one comes to it without a step from where the pavement has fallen to its level: along the wall, behind the hedge
+    { outline: [[87.3, 29.9], [89, 29.9], [89, 41.4], [87.3, 41.4]], y: 0, ...PAVED }, // prettier-ignore
     { outline: SOUTH, y: 3.9, ...STEP },
     {
       outline: [
@@ -234,28 +227,6 @@ export const entrances = {
     },
     {
       outline: [
-        [82.4, 51],
-        [85, 51],
-        [85, 52.8],
-        [82.4, 52.8],
-      ],
-      y: 3.6,
-      surface: 'flags',
-      colour: 0xb6b4b5,
-    },
-    {
-      outline: [
-        [82.4, 46.02],
-        [82.73, 45.65],
-        [85.1, 45.65],
-        [85.1, 46.6],
-        [82.4, 46.6],
-      ],
-      y: 3.9,
-      ...STEP,
-    },
-    {
-      outline: [
         [15, 56.95],
         [25.35, 56.95],
         [25.35, 59.3],
@@ -267,23 +238,13 @@ export const entrances = {
     },
   ],
   // The access guide records both ramps. The lengths and the exact turns at their feet are inferred.
-  ramps: [
-    { from: [12, 54.1], to: [17.8, 54.1], width: 1.6, y0: 3.48, y1: 3.9, rail: { colour: 0x77787a }, ...STEP },
-    { from: [83.25, 51], to: [83.25, 46.6], width: 1.6, y0: 3.6, y1: 3.9, rail: { colour: 0xc3c3c4 }, ...STEP },
-  ],
+  ramps: [{ from: [12, 54.1], to: [17.8, 54.1], width: 1.6, y0: 3.48, y1: 3.9, rail: { colour: 0x77787a }, ...STEP }],
   flights: [
-    // The land lies a storey under MA's lowest floor at the kerb, so the way in from the avenue climbs. Told first: the two steps at the door lie on its landing.
+    // From the avenue one goes down to MA. Told first: the paving of its forecourt lies at their foot.
     {
-      from: [92, 43.1],
-      to: [87.6, 43.1],
-      y0: 1.1,
-      y1: 3.6,
-      meets: true, // the pavement falls along its foot
-      width: 5.8,
-      steps: 17,
-      ...EDGE,
-      ...PAVED,
-      rail: { at: [0, 1], colour: 0xc3c3c4 },
+      ...{ from: [89.3, 44.9], to: [92.2, 44.9], y0: 0, y1: 1.2, width: 7, steps: 9 },
+      ...{ ...EDGE, ...PAVED, asBuilt: 'south-middle/49' }, // one pale rail, on the side of the windows
+      rail: { at: [0], colour: 0xc3c3c4 },
     },
     {
       from: [-8.15, -33],
@@ -299,17 +260,5 @@ export const entrances = {
     },
     { from: [34.2, -17.4], to: [34.2, -18.54], y0: -0.42, y1: 0, width: 7.5, steps: 3, ...EDGE, surface: 'flags', colour: 0xa3a4a6 },
     { from: [21.8, 56.95], to: [21.8, 55.7], y0: 3.48, y1: 3.9, width: 6.8, steps: 3, ...EDGE, ...STEP },
-    {
-      from: [85.9, 43.1],
-      to: [85.1, 43.1],
-      y0: 3.6,
-      y1: 3.9,
-      width: 5.4,
-      steps: 2,
-      ...EDGE,
-      ...STEP,
-      colour: 0xb6b4b5,
-      rail: { at: [1], colour: 0xc3c3c4 },
-    },
   ],
 };

@@ -53,6 +53,16 @@ test('a short wall gets one narrow window and a low storey a lower head', () => 
   assert.throws(() => windowsBetween({ length: 3, y: 0, height: 3, doors: [], windows: { sill: 2, head: 1 } }), /no height/);
 });
 
+test('no window of an inner wall runs into the thick outer wall it ends at', () => {
+  const wall = { storey: 0, thick: 0.15, from: [0, 0], to: [0, 3], length: 3, y: 0, height: 3, doors: [], windows: { wide: 5 } },
+    outer = { storey: 0, thick: 0.5, from: [-4, 3], to: [4, 3] },
+    [alone] = windowsBetween(wall),
+    [beside] = windowsBetween(wall, [outer, { ...outer, storey: 1, from: [-4, 0], to: [4, 0] }]);
+  assert.ok(alone.u1 > 2.5);
+  assert.ok(beside.u1 < 2.5 && beside.u1 > 2.2, `it ends at ${beside.u1}`);
+  assert.equal(beside.u0, alone.u0, 'another storey has no say');
+});
+
 test('a light stands over a door, with or without windows beside it', () => {
   const door = { u: 2, opening: { wide: 1.6, high: 2.2 } },
     wall = { length: 6, y: 3, height: 3.4, doors: [door] },

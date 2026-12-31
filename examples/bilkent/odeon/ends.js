@@ -2,15 +2,17 @@
  * The two ends of the front: the deck's last bays, open on fluted columns, the narrow stair up behind the rows, and the planted banks held by walls beside it.
  * @module
  */
-import { SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { roofed } from 'roamwright/geometry/builder/roofed-faces.js';
+import { SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
 import { layTube } from 'roamwright/geometry/builder/city-tube.js';
-import { AT, BANKS, HOUSE, LEVELS, STONE, bankTop } from './figures.js';
+import { AT, BANKS, HOUSE, LEVELS, METAL, TRODDEN, bankTop } from './figures.js';
 import { rect } from './mason.js';
+import { layPlate } from './wings.js';
 
 const SIDES = [1, -1],
   BASE = LEVELS.under,
-  WORN = { stuff: { ...STONE, wear: 0.5 } },
+  WORN = { stuff: TRODDEN.deck },
   EARTH = { stuff: { surface: 'soil', colour: 0x575239, wear: 0.5 }, worn: 0 },
   STEPS = 22,
   FOOT = 11, // where the narrow stair begins,
@@ -28,14 +30,16 @@ export function buildEnds(mason) {
     buildNarrowStair(mason, mirror);
     buildBank(mason, mirror);
   }
+  // to the doors of the singles they go up, to those of the pairs past the end
+  layPlate(mason.faces, wallFrame([BANKS.x1, BANKS.z1], [BANKS.x1, BANKS.step], 0).frame, [BANKS.z1 - BANKS.step - 1.35, LEVELS.plaza + 1.75, 0], ['B KAPILARI', 'ÇİFTLER'], { wide: 1.3, high: 0.8, arrow: true }); // prettier-ignore
 }
 
 // Under the deck's end one walks in between columns; the wall over them leans in as it rises.
-function buildUndercroft({ box, column }, mirror) {
+function buildUndercroft({ box, column, faces }, mirror) {
   const { loggia, screen } = HOUSE,
     { x0, x1, open, z1 } = loggia,
     slab = [LEVELS.loggia - 0.85, LEVELS.loggia];
-  box(x0, x1, open * mirror, z1 * mirror, ...slab, WORN);
+  roofed(faces, 0.45, () => box(x0, x1, open * mirror, z1 * mirror, ...slab, WORN));
   box(x0, x1 + 1.7, z1 * mirror, NEAR * mirror, ...slab, { worn: 0 });
   box(screen.x - 0.3, x0, screen.z1 * mirror, NEAR * mirror, BASE, screen.top);
   for (const x of [10.6, 13.5, 16.4]) column(x, 43.95 * mirror, 0.48, [LEVELS.plaza, slab[0]]);
@@ -66,7 +70,7 @@ function buildNarrowStair({ box, block, faces, use, flight }, mirror) {
   box(side.x + 0.3, screen.x - 0.3, (NEAR - 0.35) * mirror, NEAR * mirror, BASE, 7.2);
   // the wall that holds the bank: along the stair, then out and round to the forecourt's end
   const wall = 0.4,
-    top = (x, z) => bankTop(x) + 0.14 + 0 * z;
+    top = x => bankTop(x) + 0.14;
   for (const [a, b] of [
     [1, BANKS.bend],
     [BANKS.bend, FOOT],
@@ -84,7 +88,7 @@ function buildNarrowStair({ box, block, faces, use, flight }, mirror) {
     block(rect(a, (BANKS.z1 - wall) * mirror, b, BANKS.z1 * mirror), [BASE, top]);
   // a rail on each side, bent level at both its ends
   use();
-  faces.use(SURFACE.metal, C(0xa3a7a9), 0.3, 7);
+  faces.use(SURFACE.metal, C(METAL.rails), 0.3, 7);
   for (const sign of SIDES) layTube(faces, rail({ across: sign * (wide / 2 - 0.09), high: 0.92, after: 0.3 + tread }), RAIL, { sides: 8 });
 }
 

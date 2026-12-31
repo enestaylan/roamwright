@@ -157,6 +157,22 @@ import { stoneCoffin } from 'roamwright/geometry/props/tomb-parts.js';
 stoneCoffin(into, { long: 2.2, lid: 0.16, aside: 0.7, turned: 0.4 }); // opened
 ```
 
+## A concrete stand with room under it: its slab, parapet, cheeks, rails and raking piers
+
+`shellPlan` of `geometry/props/stand-shell.js` ([Parts](part.md)). What carries a raked stand of concrete and closes it: a parapet before the first row with a cap on it, a cheek beside each end with a rail, the smooth slab one sees from below, and pairs of raking piers, padded where people play or walk between them. Under the high end of the rows is room to use.
+
+```js
+import { raisedRows } from 'roamwright/geometry/props/raised-rows.js';
+import { shellPlan, standShell } from 'roamwright/geometry/props/stand-shell.js';
+
+const told = { wide: 26, rows: 9, deep: 0.85, rise: 0.42, base: 0.8 };
+raisedRows(into, { ...told, open: 'shell' }); // the treads and risers alone
+standShell(into, { ...told, piers: 4, pad: 0xa02a30 });
+const { underAt } = shellPlan(told); // how high the slab hangs over the floor, for whoever walks under it
+```
+
+**Gives back:** `under` its height behind the front of the first row, `underAt` the same by place in the frame of `raisedRows`, 0 beside the stand; `long` how far the stand goes back, `top` the height of its last row.
+
 ## A couch to be examined on, a hospital bed, a curtain round it, scales, a drip stand
 
 `paddedTop` of `geometry/props/sickroom-parts.js` ([Parts](part.md)). What a doctor's room and a ward are furnished with: an upholstered top whose head end can be raised, the rail a curtain runs on round a bed, scales with a rod to measure how tall somebody is, and a stand for a drip.
@@ -601,6 +617,16 @@ sofa(into, { seats: 2, cloth: 0xb08a58 });
 sofa(into, { seats: 1, cloth: 0x4d5a3a, arms: 0 }); // a chair without arms
 ```
 
+## A space frame of rods and ball joints under a wide roof
+
+`spaceFrame` of `geometry/props/space-frame.js` ([Parts](part.md)). A space frame: rods in two layers with a ball where they meet, that carries a wide roof over a hall, a station or a showroom and is left to be seen. It hangs under its joint, long along x.
+
+```js
+import { spaceFrame } from 'roamwright/geometry/props/space-frame.js';
+
+spaceFrame(into, { long: 25, wide: 9, bay: 2.3, high: 1.1, color: 0xe0ae1c });
+```
+
 ## A sprig of juniper, a branch in a jug, green on a grave
 
 `sprig` of `geometry/props/sprig-part.js` ([Parts](part.md)). A sprig broken off a bush: a twig that droops, with its needles or its leaves, to be stuck in a hat, laid on a grave or hung over a door.
@@ -682,7 +708,7 @@ softLight(into, { high: 2.1, aim: -0.5, lit: true });
 
 ## A table, a chest, a jug: any furniture or small thing, as it is or with a part changed
 
-`buildThing` of `geometry/props/thing-kinds.js` ([Wholes](whole.md)). The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, gathering-kinds.js, stall-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, door-kinds.js, corridor-kinds.js, service-kinds.js, lab-kinds.js, sickroom-kinds.js, hall-room-kinds.js, left-kinds.js, devotion-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
+`buildThing` of `geometry/props/thing-kinds.js` ([Wholes](whole.md)). The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js, gathering-kinds.js, stall-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js, cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, dining-kinds.js, door-kinds.js, corridor-kinds.js, service-kinds.js, lab-kinds.js, sickroom-kinds.js, hall-room-kinds.js, left-kinds.js, devotion-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
 
 ```js
 import { GeometryBuilder } from 'roamwright/geometry/builder/builder.js';
@@ -709,8 +735,10 @@ buildThing(new GeometryBuilder(), 'slattedBench', { wide: 2, stone: 0xbfbcb2, bo
 - `geometry/props/corridor-kinds.js`: The recipes of what is on the walls of a corridor and a room of today: radiators, a hose cabinet, first aid, a fuse box, an alarm, switches, sockets, a clock, a room's plate, a board of the house's floors and a name in solid letters.
 - `geometry/props/desk-kinds.js`: The recipes of what people work at and with in an office, a school or a shop: desks, cases of drawers, a filing cabinet, steel shelves, screens, shelves of files, keyboards, a laptop, a telephone, a projector with its sheet, and a whole place at a computer.
 - `geometry/props/devotion-kinds.js`: The recipes of what a hall of prayer or of assembly is fitted with: a rowed carpet, a niche, steps to speak from, lattice screens, a round of stars, folded piers, a rest with its book and strings of beads.
+- `geometry/props/dining-kinds.js`: The recipes of what makes one restaurant unlike the next: a booth round its table, bottles and glasses over a bar, a round kitchen under a lit hood.
 - `geometry/props/door-kinds.js`: The recipes of doors of today as things by themselves: a room's door in its case, with a small pane and a grille or with panels, a pair of glazed doors, and a glass front with doors in it.
 - `geometry/props/doorway-kinds.js`: The recipes of the doors that stand by themselves in a front: one that revolves, a wide one with a motor, a turnstile of bars.
+- `geometry/props/dwelling-kinds.js`: The recipes of what stands in a home of today and in a residence of many rooms: machines for the laundry, a cupboard with ovens in it, a wardrobe, a bed on drawers, a run of desks under a shelf of boxes, a small refrigerator.
 - `geometry/props/entrance-kinds.js`: The recipes of what stands at a public door and hangs over and beside it: canopies, a shop's sign, notice boards.
 - `geometry/props/facade-kinds.js`: The recipes of what stands and hangs outside a house of today: drainpipes, what airs it from the roof, boards that show the way.
 - `geometry/props/farmyard-kinds.js`: The recipes of what stands about a farmyard, each a row of parts: a well with a bucket on its rope, a trough, a bale, straw on a floor, a plough, a punt on the bank of its pond.
@@ -1094,6 +1122,17 @@ spitRoast(into, { x: -2.8, z: -1.6, shapes: createUnitShapes() });
 import { timber } from 'roamwright/geometry/props/timber.js';
 
 timber(into, [0, 0, 0], [0, 2.4, 0], { wide: 0.14, thick: 0.14 }, [0.36, 0.25, 0.15]);
+```
+
+## Plastic shell seats in a row, for a stand, a waiting room or a stop, in blocks of colour
+
+`shellSeats` of `geometry/props/shell-seats.js` ([Parts](part.md)). A row of plastic seats in one piece, as they are bolted along the steps of a stand, on a school's beam or in a waiting room. Seat and back are one bent sheet with its sides turned up. They stand on the joints of `raisedRows` with nothing told, whole blocks of them in another colour.
+
+```js
+import { shellSeats } from 'roamwright/geometry/props/shell-seats.js';
+
+shellSeats(into, { wide: 6, colour: 0xc23a2a });
+shellSeats(into, { wide: 12, others: [{ row: 7, colour: 0xe2c21e }] }); // on `floor.rows`: the eighth row and all behind it are yellow
 ```
 
 ## Sand or snow banked against a wall, a road or a wreck, or a tongue of it over a pavement

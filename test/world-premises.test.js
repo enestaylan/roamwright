@@ -132,6 +132,7 @@ test('a room furnished by a worker stands as the page would have furnished it', 
       world = { ...worldBy(12, 1), workers, toCard },
       premises = standWorldPremises(world, { plans: [plan] });
     world.camera.position.set(6, 1.7, 14);
+    await premises.ready;
     premises.update(1 / 60);
     assert.equal(premises.furnished(plan), false);
     await premises.buildings[0].settle();
@@ -152,6 +153,7 @@ test('a room furnished by a worker stands as the page would have furnished it', 
     return meshes;
   }
   const workers = {
+      prepareOnce: (_name, inputOf, _cost, job) => void jobs[job](structuredClone(inputOf())),
       async run(job, input) {
         asked.push(job);
         const answer = await jobs[job](structuredClone(input));
@@ -162,7 +164,11 @@ test('a room furnished by a worker stands as the page would have furnished it', 
   assert.ok(here.length > 2, `${here.length} meshes`);
   assert.deepEqual(await stood(workers), here);
   assert.ok(asked.includes('room furniture'));
-  assert.deepEqual(await stood({ run: () => Promise.reject(new Error('gone')) }), here, 'the page does it when no worker can');
+  assert.deepEqual(
+    await stood({ prepareOnce() {}, run: () => Promise.reject(new Error('gone')) }),
+    here,
+    'the page does it when no worker can',
+  );
 });
 
 test('it is left at a key: the visitor stands before the door they came in by, the house behind them', () => {
@@ -321,4 +327,19 @@ test('its panes are clear for whoever is near and painted again when they have g
   assert.deepEqual(seen, [true, true, false, true]);
   assert.deepEqual(windows, [false, true, false, true]);
   premises.dispose();
+});
+
+test("a room's windows let in the day the sky tells of, and the mean of its colours where a world's own sky tells of none", () => {
+  const world = worldBy(12, 1),
+    told = [],
+    premises = standWorldPremises(world, { plans: [HUT] }),
+    { kit } = premises,
+    { update } = kit;
+  kit.update = (dt, light) => (told.push(light.window.toArray()), update(dt, light));
+  premises.update(1 / 60);
+  world.sky.env.window = new THREE.Color(0.9, 0.8, 0.7);
+  premises.update(1 / 60);
+  const [own, given] = told;
+  [0.348, 0.448, 0.624].forEach((share, i) => assert.ok(Math.abs(own[i] - share) < 1e-6, `${own}`));
+  assert.deepEqual(given, [0.9, 0.8, 0.7]);
 });

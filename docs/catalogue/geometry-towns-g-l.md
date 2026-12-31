@@ -100,7 +100,7 @@ const { rise, drum } = builtDomeForm({}, 4); // metres, of one four metres in ra
 ```js
 import { buildSuspensionBridge } from 'roamwright/geometry/towns/landmark-bridge.js';
 
-const faces = buildSuspensionBridge({ x: 0, y: 2, z: 60, yaw: 0, size: [120, 6] });
+const faces = buildSuspensionBridge({ x: 0, y: 2, z: 60, yaw: 0, size: [120, 6], height: 16 });
 faces.walls.position; // plain arrays
 ```
 
@@ -604,11 +604,14 @@ buildIronFence(faces, { line: [[0, 0], [9, 0], [12, 5]] }); // knee-high round a
 buildIronFence(faces, { ...IRON_FENCES.park, line: [[0, 20], [30, 20]], open: [[13, 16]] }); // tall and pointed on a low wall, with a way in
 buildIronFence(faces, { ...IRON_FENCES.park, heads: 'ringedPoints', line: [[0, 30], [9, 30]] }); // rings between the pointed bars
 buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
+// one railing of green tube on both sides of a path, bent down into the ground at each end
+buildIronFence(faces, { ...IRON_FENCES.bent, colour: 0x2f5b45, runs: [{ line: [[0, 50], [8, 50]] }, { line: [[11, 50], [20, 52]] }] });
+buildIronFence(faces, { heads: 'none', rails: 0, wall: { high: 0.9, thick: 0.2, stuff: ['concrete', 0xb5b2a6, 0.5] }, line: [[0, 60], [30, 60]] }); // a low wall and no iron
 ```
 
 **Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/dorms/things.js](../../examples/bilkent/dorms/things.js), [bilkent/gates.js](../../examples/bilkent/gates.js).
 
-**In `IRON_FENCES`:** `bed`, `park`, `tube`, `hoops`.
+**In `IRON_FENCES`:** `bed`, `park`, `tube`, `bent`, `hoops`.
 
 ## An old round tower among the houses of a town of today, with lit windows, a gallery and a stair to its door
 

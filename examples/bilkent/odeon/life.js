@@ -14,13 +14,15 @@ import { buildFoyer, buildStage, buildTowers } from './house.js';
 import { createMason } from './mason.js';
 
 const SIDES = [1, -1],
-  ROUND = 12.45, // metres from the middle that one goes round the stage, before the first row
+  ROUND = 12.02, // metres from the middle that one goes round the stage: halfway between it and the first row, whose chairs stand close to the edge
+  PAST_STEPS = 12.25, // and before the steps up to it
   TOP = 39.2, // and to which one climbs
   BEHIND = 0.2, // metres behind the middle of a chair that whoever sits in it is told to be
   DOORS = Math.PI / 2, // the main doors look east
   put = ([x, z]) => [x + AT.x, z + AT.z],
   at = (angle, radius) => [-Math.cos(angle) * radius, Math.sin(angle) * radius],
   arc = (radius, from, to, parts) => Array.from({ length: parts + 1 }, (_, i) => at(from + ((to - from) * i) / parts, radius)),
+  roundAt = angle => (Math.abs(Math.abs(angle) - STAGE_STEPS.angle) < 0.1 ? PAST_STEPS : ROUND),
   way = (line, width = 2) => ({ line: line.map(put), width });
 
 const IN_THE_ROWS = { read: 3, phone: 3, chat: 4, eat: 1.5, drink: 2, listen: 2, type: 1, write: 1 },
@@ -49,12 +51,12 @@ function heightWithin(theatre) {
 // From the side doors up to the round, about the stage, up every stair and along the cross aisle.
 const waysWithin = aisle =>
   joinWays([
-    way(arc(ROUND, -1.42, 1.42, 24)),
+    way(Array.from({ length: 25 }, (_, i) => -1.42 + (2.84 * i) / 24).map(angle => at(angle, roundAt(angle)))),
     way(arc(aisle, -1.3, 1.3, 30)),
     ...SIDES.map(side => way([[SUNK.foot + 0.4, side * (HOUSE.tower.aside + 1.3)], [SUNK.foot - 0.4, side * 13.55], [2.6, side * 13.55], at(side * 1.62, 13), at(side * 1.42, ROUND)])), // prettier-ignore
     ...STAIRS.filter(stair => typeof stair === 'number').map(angle => way([at(angle, ROUND), at(angle, aisle), at(angle, TOP)], 1.2)),
     // onto the stage and round the orchestra's chairs to the doors of who plays
-    ...SIDES.map(side => way([at(side * STAGE_STEPS.angle, ROUND), at(side * STAGE_STEPS.angle, 9.7), [-1.2, side * 9.3], [2.2, side * 8.1], [3.9, side * 7.75]], 1.2)), // prettier-ignore
+    ...SIDES.map(side => way([at(side * STAGE_STEPS.angle, PAST_STEPS), at(side * STAGE_STEPS.angle, 9.7), [-1.2, side * 9.3], [2.2, side * 8.1], [3.9, side * 7.75]], 1.2)), // prettier-ignore
   ]);
 
 // Ones, twos and threes on chairs side by side, most of them low down and near a stair, by which they come along their row.
@@ -79,7 +81,7 @@ function seated({ seats, rows: steps }, count) {
     const along = steps[row].inner + 0.13,
       parts = Math.ceil((Math.abs(off) * radius) / 1.6);
     stays.push({
-      ...{ rest: 'sit', at: IN_THE_ROWS, minutes: [6, 28], busy: 3, roofed: true },
+      ...{ rest: 'sit', at: IN_THE_ROWS, minutes: [6, 28], busy: 3, roofed: true, narrow: true },
       yaw: group[0].yaw - off / 2,
       by: arc(along, stair, stair + off, parts)
         .slice(0, -1)

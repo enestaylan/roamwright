@@ -47,6 +47,7 @@ import { climbsAlong } from './stair-walls.js';
  * @property {'foot' | 'middle' | 'top'} [joint='foot'] Where the joint of what hangs on a wall is: a picture is hung by its middle, a rail with coats by its top.
  * @property {number} [below] In place of `up`: metres under the ceiling.
  * @property {number} [beside=0.15] Of 'door' and 'corner': metres from the opening's edge, or from the corner, to the thing. By a door it is on the side of the handle.
+ * @property {number} [behind=0] So many metres of its lower end may hang behind what stands before the wall: a curtain behind the back of a chair at a desk.
  * @property {boolean} [over] Of 'door': over its middle. Of 'seat': over its back, and somebody may sit there still; without it, it lies on the seat, which is taken.
  * @property {string[]} [of] Of 'seat': only on seats of these things.
  * @property {boolean} [under] Of 'window': before the wall under it, on the floor, where that is high enough.
@@ -346,6 +347,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       over,
       lies,
       beside = 0.15,
+      behind = 0,
       varies = {},
       oneOf = {},
       fits,
@@ -381,7 +383,7 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       if (tests.isInside && !corners.every(([px, pz]) => within.some(part => insidePolygon(part, px, pz)))) return false;
       const before =
           lies && at !== 'door' && boxRound(CORNERS.map(([side, ahead]) => [side * (wide / 2 + SHOULDERS), ahead * (deep - back + PAST)]).map(([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos]), room.y + 0.1, room.y + 1.8), // prettier-ignore
-        near = { ...area, x0: area.x0 - HAIR, x1: area.x1 + HAIR, z0: area.z0 - HAIR, z1: area.z1 + HAIR };
+        near = { ...area, y0: area.y0 + behind, x0: area.x0 - HAIR, x1: area.x1 + HAIR, z0: area.z0 - HAIR, z1: area.z1 + HAIR };
       if (
         full.some(other => (!(tests.climbs && other.isPassed) && meets(near, other)) || (before && meets(before, other))) ||
         (low < 1.9 && deep - back > 0.13 && [...ways, ...aisles].some(way => meets(near, way)))

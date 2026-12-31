@@ -117,6 +117,9 @@ const ROWS = [
   { a: [1128, -1354], b: [1082, -1282], deep: 5, lay: 'park', taken: 0.4 },
   { a: [1093, -1270], b: [1139, -1344], deep: 5, lay: 'park', taken: 0.46 },
   { a: [1073, -1268], b: [1030, -1203], deep: 5, lay: 'park', taken: 0.28 },
+  // the drive past the coffee house, on the side of the wood
+  { a: [977.9, -1545.1], b: [1010.0, -1578.0], deep: 5, lay: 'park', taken: 0.5 },
+  { a: [1014.5, -1581.8], b: [1029.0, -1592.8], deep: 5, lay: 'park', taken: 0.25 },
   // the decks between the towers
   { a: [1003, -1288], b: [1036, -1264], deep: 5, lay: 'deck', taken: 0.26 },
   { a: [1054, -1283], b: [1023, -1303], deep: 5, lay: 'deck', taken: 0.32 },

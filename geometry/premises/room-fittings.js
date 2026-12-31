@@ -92,8 +92,8 @@ function treadOf({ x, y, z, yaw }, heightAt, rise) {
   }
 }
 
-// The floor of a hall whose rows rise, as prisms to stand on.
-function risingFloor(heightAt, [x0, x1, z0, z1]) {
+// The floor of a hall whose rows rise, as prisms to stand on, and to walk under where nothing fills them.
+function risingFloor(heightAt, underAt, [x0, x1, z0, z1]) {
   const [along, across] = SPOT,
     prisms = [];
   for (let z = z0; z < z1; z += along) {
@@ -102,7 +102,17 @@ function risingFloor(heightAt, [x0, x1, z0, z1]) {
       const high = heightAt(x + across / 2, z + along / 2),
         end = Math.min(x1, x + across);
       if (open && Math.abs(open.high - high) < FRESH) open.x1 = end;
-      else if (high > FRESH) prisms.push((open = { x0: x, x1: end, z0: z, z1: Math.min(z1, z + along), high }));
+      else if (high > FRESH)
+        prisms.push(
+          (open = {
+            x0: x,
+            x1: end,
+            z0: z,
+            z1: Math.min(z1, z + along),
+            high,
+            low: Math.min(underAt(x + across / 2, z + along / 2), high - 0.1),
+          }),
+        );
       else open = null;
     }
   }
@@ -172,12 +182,13 @@ function* putDown({ things = [] }, list) {
 function takenIn({ doors, walls }, room, { x, z, yaw }, list) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
     isOwn = ({ a, b }) => a === room.id || b === room.id,
-    ways = [...doors.filter(isOwn).map(wayOf), ...walls.filter(each => each.kind === 'open' && !each.falls && isOwn(each)).map(overOpen)];
-  return [...room.taken, ...columnsOf(room).map(({ points }) => points), ...ways, ...putDown(room.told, list)].map(outline => {
+    open = walls.filter(each => each.kind === 'open' && !each.falls && isOwn(each)).map(overOpen),
+    kept = [...room.taken, ...columnsOf(room).map(({ points }) => points), ...doors.filter(isOwn).map(wayOf), ...putDown(room.told, list)];
+  return [...open, ...kept].map((outline, i) => {
     const corners = outline.map(([px, pz]) => [(px - x) * cos - (pz - z) * sin, (px - x) * sin + (pz - z) * cos]),
       [us, vs] = [corners.map(([u]) => u), corners.map(([, v]) => v)],
       [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
-    return { x: (u0 + u1) / 2, z: (v0 + v1) / 2, hx: (u1 - u0) / 2, hz: (v1 - v0) / 2 };
+    return { x: (u0 + u1) / 2, z: (v0 + v1) / 2, hx: (u1 - u0) / 2, hz: (v1 - v0) / 2, isOpen: i < open.length };
   });
 }
 
@@ -392,7 +403,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
       { at, begins, box } = placeHall(hall, frame, within),
       { boards = {}, ...words } = wordsOfHall(hall, box, begins),
       measure = measuring(made, at),
-      { heightAt, wall } = tieredHall(made, { z: begins, ...words, boards: null }),
+      { heightAt, underAt, wall } = tieredHall(made, { z: begins, ...words, boards: null }),
       [cos, sin] = [Math.cos(at.yaw), Math.sin(at.yaw)];
     floorAt = (x, z) => heightAt((x - at.x) * cos - (z - at.z) * sin, (x - at.x) * sin + (z - at.z) * cos);
     // its seats stand on the rows, which rise
@@ -403,9 +414,9 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
       if (rules) taken.push(...measure()); // nothing else hangs there
     }
     add(made, at, { heightAt });
-    for (const { x0, x1, z0, z1, high } of risingFloor(heightAt, box))
+    for (const { x0, x1, z0, z1, high, low } of risingFloor(heightAt, underAt, box))
       found.solids.push({
-        ...{ y0: room.y, y1: room.y + high, floor: true },
+        ...{ y0: room.y + low, y1: room.y + high, floor: true },
         points: [[x0, z0], [x0, z1], [x1, z1], [x1, z0]].map(([x, z]) => [at.x + x * cos + z * sin, at.z - x * sin + z * cos]), // prettier-ignore
       });
   } else if (use && Math.min(frame.wide, frame.deep) > LEAST) {

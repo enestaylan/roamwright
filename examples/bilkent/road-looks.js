@@ -13,7 +13,9 @@ import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { hasPaintedRing, isReservation } from './center/avenue.js';
 import { HOUSES } from './data/houses.js';
 import { CHARGING_BAYS } from './data/map.js';
+import { GREENS } from './data/mosque-way.js';
 import { MOWN } from './data/planting.js';
+import { TERRACE } from './mosque/site.js';
 import { byLibrary, FAR_ROADS, ROUND_ROADS, roadSheet } from './outskirts.js';
 
 /** Metres a kerb stands over the road; all roads and car parks lie so much lower than the land. */
@@ -88,6 +90,8 @@ const DASHES = { width: 0.13, dash: [2.4, 4.2], wear: 0.36 },
     homes: { right: { paint: WHITE_EDGE, walk: WALKS.slabs }, left: { paint: WHITE_EDGE, walk: WALKS.slabs }, middle: null },
     // round the grass field: a kerb and no line at it, the walk on the side of the car parks (south-middle/106, 119)
     ring: { right: {}, left: { walk: WALKS.slabs }, middle: DASHES },
+    // behind the gates of the offices, the hotel and the works: a kerb, and neither lines nor walk
+    drive: { right: {}, left: {}, middle: null },
     halfRing: { right: {}, left: {}, middle: DASHES },
     inner: { right: { paint: YELLOW_BAND, walk: WALKS.dark }, left: { paint: WHITE_EDGE }, middle: YELLOW_DASHES }, // prettier-ignore
     outer: {
@@ -282,9 +286,9 @@ const BEFORE_MA = roadMarks(
  */
 export function paintedOnRoads(isAlone, crossings) {
   return [
-    // two tracks that wheels have worn in every lane
+    // two tracks that wheels have worn in every lane; the side drives have their own asphalt (`around/side-drives.js`)
     ...streets.flatMap(road =>
-      road.width < 5.5 ? [] : openParts(road.line, isAlone(road, 0.3)).map(line => ({ ...ASPHALT, line, width: 6.2, seed: 2, follows: true, edge: false })),
+      road.width < 5.5 || road.isDrive ? [] : openParts(road.line, isAlone(road, 0.3)).map(line => ({ ...ASPHALT, line, width: 6.2, seed: 2, follows: true, edge: false })),
     ),
     ...streets.flatMap(road => {
       // The broken yellow line stops where 1598 becomes a parking aisle below the ridge.
@@ -311,13 +315,17 @@ export function paintedOnRoads(isAlone, crossings) {
       }),
     ),
     ...RIDGE_MARKS,
-    { ...PAINT, surface: 'marking', colour: 0xa9b39c, wear: 0.3, points: readMapLine(CHARGING_BAYS), edge: false },
+    ...CHARGING_BAYS.map(line => ({ ...PAINT, surface: 'marking', colour: 0xa9b39c, wear: 0.3, points: readMapLine(line), edge: false })),
     ...HOUSE_DRIVE,
     ...humps(),
   ]; // prettier-ignore
 }
 
-const mown = createOutlineField(MOWN.map(readMapLine));
+const mown = createOutlineField([
+  ...MOWN.map(readMapLine),
+  TERRACE.points,
+  ...[GREENS.founder, GREENS.wedge, ...GREENS.islands].map(readMapLine),
+]);
 /** @type {(x: number, z: number) => boolean} Whether a place lies on a verge that is kept mown (`MOWN`). */
 export const isMown = (x, z) => mown(x, z) >= 0;
 

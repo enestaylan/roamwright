@@ -386,6 +386,10 @@ people.update(1 / 60, 12.5); // each frame, at half past twelve
 
 **Gives back:** `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js), [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js).
 
+**Made of:**
+
+- `motion/towns/at-doors.js`: Where people come and go: the floor behind a door, whoever comes before its leaves, and the open end of a way, where one stands in full view with no door to be gone behind.
+
 ## People of a town who keep to the pavement and wait at the kerb
 
 `createStreetWalkers` of `motion/towns/street-walkers.js` ([Groups and places](place.md)). The people of a town of today on foot: they go along the pavements and round the corners, wait at the kerb for their light or for a gap, cross, stop before a shop or over a telephone, sit on the benches and stand and talk. It moves the figures of an ordinary crowd (`rendering/people/crowd-system.js`) as their keeper; the crowd draws them, and lets them step round one another.
@@ -632,6 +636,19 @@ const [{ x, z, yaw }] = home.bodies;
 ```
 
 **Gives back:** `vehicles`, `bodies` and `behind` as those of `createStreetTraffic`; `drivers` one of the `movers` of `standWorldPeople`. A vehicle is `isLeft` while nobody is in it.
+
+## Somebody who is moved or steps aside and must not come out behind a thin wall
+
+`isOpenBetween` of `motion/towns/open-between.js` ([Parts](part.md)). Whether one can step from one place to another straight on, looked at all the way and not only where one comes to stand: a net, a rail or a pane between the two bars it, however thin.
+
+```js
+import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
+import { isOpenBetween } from 'roamwright/motion/towns/open-between.js';
+
+const net = createPrismField([{ points: [[2, -3], [2, 3], [2.02, 3], [2.02, -3]], y0: 0, y1: 2 }]),
+  isFree = (x, z) => net.clear(x, z, 0, 0.1);
+isOpenBetween({ x: 1, z: 0 }, { x: 3, z: 0 }, isFree); // false, though there is room at both
+```
 
 ## Standing groups clear of other parties and passing walkers
 

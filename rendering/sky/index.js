@@ -27,5 +27,6 @@ export { createCloudField } from './cloud-field.js';
 export { createDarkDome } from './dark-dome.js';
 export { installHeightHaze } from './height-haze.js';
 export { colourRain, createRainStreaks, RAIN_LIGHT } from './rain-streaks.js';
+export { createGroundRadiance } from './ground-radiance.js';
 export { createSkyPMREM } from './sky-pmrem.js';
 export { createSky } from './sky.js';

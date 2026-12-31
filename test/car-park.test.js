@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { carPark } from '../geometry/ground/car-park.js';
 import { kerbIron } from '../geometry/ground/drains.js';
+import { vehicleKind } from '../geometry/vehicles/vehicle-kinds.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { carsInBays, solidsOfCars } from '../rendering/vehicles/street-traffic-view.js';
 
@@ -71,6 +72,18 @@ test('cars stand in their bays along them, and bar the way', () => {
     carsInBays(bays, { heightAt: () => 0, taken: ({ x }) => (x > 50 ? 1 : 0) }).every(({ x }) => x > 49),
     true,
   );
+});
+
+test('no car stands past the end of its bay, whichever kind it is and however it slipped', () => {
+  const { bays } = carPark({ points: lot(60, 18), bay: [2.5, 5], lot: 0 }), // prettier-ignore
+    cars = [1, 2, 3, 4, 5].flatMap(seed => carsInBays(bays, { heightAt: () => 0, seed, taken: 1 }));
+  assert.ok(cars.length > 100);
+  for (const { name, x, z, yaw } of cars) {
+    const near = bays.reduce((best, bay) => (Math.hypot(bay.x - x, bay.z - z) < Math.hypot(best.x - x, best.z - z) ? bay : best)),
+      slip = Math.abs((x - near.x) * Math.sin(yaw) + (z - near.z) * Math.cos(yaw)),
+      spare = Math.max(0, near.deep - vehicleKind(name).street.length) / 2;
+    assert.ok(slip <= spare + 0.02, `a ${name} ${slip.toFixed(2)} m along`);
+  }
 });
 
 test('a car stands on its four wheels where the ground slopes, and nobody parks where it is steep', () => {

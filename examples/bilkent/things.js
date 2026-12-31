@@ -9,11 +9,13 @@ import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { boomSolids } from 'roamwright/geometry/towns/parking-boom.js';
 import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
+import { buildRoofs, carportRoof, hallOnOutline } from 'roamwright/geometry/towns/roof-plans.js';
 import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { groundBearing, standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
-import { GUARD_RAIL } from './data/dry-ground.js';
+import { SUN_ROOFS, WHITE_HALL } from './data/since-the-map.js';
+import { BRINK_RAIL, GUARD_RAIL } from './data/dry-ground.js';
 import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
 import { WALK_POSTS, WALK_COVER, WALK_DRAINS, WALK_FOOT } from './data/promenade.js';
 import { LOT_PARAPET, POINTS, WATERS } from './data/map.js';
@@ -28,10 +30,13 @@ import { STAIR_DOORS } from './staff-quarter.js';
 import { BOWL, BOWL_WALL, PANELS, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
 import { centerGrounds } from './center/grounds.js';
+import { lamps as wayLamps, parapets } from './mosque/way.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
+import { buildSideDrives } from './around/side-drives.js';
 import { buildGates } from './gates.js';
 import { buildStops } from './stops.js';
 import { BIN_SCALE } from './bins.js';
+import { buildWayRails } from './way-rails.js';
 
 const TRAVERTINE = 0xcdbfa4,
   CAST = 0x3d4143, // black iron as it looks by day
@@ -115,13 +120,22 @@ const AT_BENCH = { before: 1.1, half: 0.9 }; // metres: the feet at most, and it
 // the two that face each other in the porch of the Health Centre (south-middle/133)
 const HEALTH_PORCH = [{ x: -5.63, z: 82.45, looks: -0.05 }, { x: -5.85, z: 86.45, looks: Math.PI - 0.05 }]; // prettier-ignore
 
+// Before MA two benches stand against the wall in green, in line with the front (south-middle/49, inside/101).
+const BUSINESS_FORECOURT = [{ x: 96.15, z: 200.55, looks: Math.PI / 2 - 0.05 }, { x: 96.07, z: 202.5, looks: Math.PI / 2 - 0.05 }]; // prettier-ignore
+
 const SQUARE_BENCHES = readMapLine(POINTS.benches)
   .map(([x, z]) => {
     const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
     const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
     return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
   })
-  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 }, HEALTH_PORCH, libraryBenches, centerGrounds.benches);
+  .concat(
+    { x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 },
+    HEALTH_PORCH,
+    BUSINESS_FORECOURT,
+    libraryBenches,
+    centerGrounds.benches,
+  );
 
 /** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it, and those by the dormitories. */
 export const BENCHES = [...SQUARE_BENCHES, ...BENCHES_HERE];
@@ -159,13 +173,14 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
   const bearing = bearingOn(groundAt),
     plant = ({ y: _told, ...row }) => standFitting(faces, row, { heightAt: groundAt }),
     stand = row => plant(bearing(row) ?? row);
-  const lamps = [...avenueLamps(bareAt), ...centerGrounds.lamps.map(lamp => ({ ...lamp, view: OPEN_SKY }))].map(({ y: _told, ...lamp }) =>
-      stand(lamp),
+  const lamps = [...avenueLamps(bareAt), ...[...centerGrounds.lamps, ...wayLamps].map(lamp => ({ ...lamp, view: OPEN_SKY }))].map(
+      ({ y: _told, ...lamp }) => stand(lamp),
     ),
     junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
-  solids.push(...tendLibraryBed(faces, groundAt), ...buildGates(faces, groundAt, plant));
+  solids.push(...tendLibraryBed(faces, groundAt), ...buildGates(faces, groundAt, plant), ...buildSideDrives(plant));
   solids.push(...buildIronFence(faces, { ...LOT_PARAPET, line: readMapLine(LOT_PARAPET.line), heightAt: groundAt }).solids);
+  for (const wall of parapets) solids.push(...buildIronFence(faces, { ...wall, heightAt: groundAt }).solids);
   for (const { x, y, z, up, ...post } of [...lamps, ...[...junctions, gateWarning(groundAt)].map(plant)]) {
     solids.push({
       points: roundOutline(x, z, post.twin ? 0.11 : post.kind === 'lightMast' ? 0.25 : 0.06),
@@ -183,7 +198,15 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
       const [wide, deep, high] = solid;
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
-  solids.push(...guardRail(faces, { ...GUARD_RAIL, heightAt: groundAt }).solids);
+  solids.push(...buildWayRails(faces, groundAt), ...guardRail(faces, { ...GUARD_RAIL, heightAt: groundAt }).solids);
+  solids.push(...buildIronFence(faces, { ...BRINK_RAIL, heightAt: groundAt }).solids);
+  solids.push(
+    ...buildRoofs(
+      faces,
+      [...SUN_ROOFS.map(carportRoof), hallOnOutline(WHITE_HALL, { high: 6.2, eaves: 3.6, arches: 4, colour: 0xeceae4, solidHeight: 5 })],
+      groundAt,
+    ),
+  );
   for (const boom of BOOMS) solids.push(...boomSolids(stand({ ...boom, kind: 'boom', pick: pickOf() })));
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
   const dorms = buildDormThings(faces, groundAt, stand);

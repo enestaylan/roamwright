@@ -56,7 +56,7 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 ## A closed house with recessed bays, glazed doors and signs, on sloping ground
 
-`baysOf` of `geometry/premises/shell-plan.js`: [its smallest example](geometry-premises.md#a-closed-house-with-recessed-bays-glazed-doors-and-signs-on-sloping-ground).
+`baysOf` of `geometry/premises/shell-plan.js`: [its smallest example](geometry-premises-s-z.md#a-closed-house-with-recessed-bays-glazed-doors-and-signs-on-sloping-ground).
 
 ## A club's stand on a campus, an information stand in a square, a table of a fair with people at it
 
@@ -212,7 +212,7 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 ## A house with twin ends, mirrored bays and a set-back top floor
 
-`bayHouse` of `geometry/premises/bay-house.js`: [its smallest example](geometry-premises.md#a-house-with-twin-ends-mirrored-bays-and-a-set-back-top-floor).
+`bayHouse` of `geometry/premises/bay-house.js`: [its smallest example](geometry-premises-a-f.md#a-house-with-twin-ends-mirrored-bays-and-a-set-back-top-floor).
 
 ## A house, a shop, an office or a tower of today from its footprint
 
@@ -276,7 +276,7 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 ## A panel house with grouped windows, stair lights, grilles and service towers
 
-`panelHouse` of `geometry/premises/panel-house.js`: [its smallest example](geometry-premises.md#a-panel-house-with-grouped-windows-stair-lights-grilles-and-service-towers).
+`panelHouse` of `geometry/premises/panel-house.js`: [its smallest example](geometry-premises-m-r.md#a-panel-house-with-grouped-windows-stair-lights-grilles-and-service-towers).
 
 ## A person who sits in a vehicle, seen through its windows
 
@@ -368,7 +368,7 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 ## A slab house with offset windows, slit panels and glass stair towers
 
-`slabHouse` of `geometry/premises/slab-house.js`: [its smallest example](geometry-premises.md#a-slab-house-with-offset-windows-slit-panels-and-glass-stair-towers).
+`slabHouse` of `geometry/premises/slab-house.js`: [its smallest example](geometry-premises-s-z.md#a-slab-house-with-offset-windows-slit-panels-and-glass-stair-towers).
 
 ## A slender tower or a minaret among a town's houses
 
@@ -592,7 +592,7 @@ Level 3 of 6; made of: [Parts](part.md); goes into: [Groups and places](place.md
 
 ## Gabled wings with spiral fire stairs and a lower entrance wing
 
-`gabledWing` of `geometry/premises/gabled-wings.js`: [its smallest example](geometry-premises.md#gabled-wings-with-spiral-fire-stairs-and-a-lower-entrance-wing).
+`gabledWing` of `geometry/premises/gabled-wings.js`: [its smallest example](geometry-premises-g-l.md#gabled-wings-with-spiral-fire-stairs-and-a-lower-entrance-wing).
 
 ## Grass, corn and shrubs that bend in the wind and part before whoever walks through
 

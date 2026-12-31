@@ -278,6 +278,21 @@ import { skewer } from 'roamwright/geometry/props/cookshop-parts.js';
 skewer(new GeometryBuilder(), { long: 0.6, pieces: 5, fruit: null, of: 'wood' });
 ```
 
+## A counter, a bench, a canopy or a wall that follows a circle
+
+`softened` of `geometry/props/arc-sweep.js` ([Matter and motion](matter.md)). An outline drawn round a part of a circle: the seat and the back of a round booth, a counter bent to a ring, the hood over it. Where the outline turns little its light runs on; where it turns sharply it has an edge.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { C } from 'roamwright/geometry/builder/primitives.js';
+import { arcSweep, softened } from 'roamwright/geometry/props/arc-sweep.js';
+
+const kerb = softened([[2, 0], [2.3, 0], [2.3, 0.4], [2, 0.4]], 0.03); // metres from the middle, metres up
+arcSweep(new GeometryBuilder(), kerb, { arc: Math.PI }, C(0x8a5a34));
+```
+
+**Gives back:** The new outline.
+
 ## A desk on end panels, a steel case with drawers or doors, shelves on steel uprights
 
 `steelCase` of `geometry/props/desk-parts.js` ([Parts](part.md)). What an office, a school or a store keeps its things in and works at: a table on end panels, a case of sheet steel with drawers or doors, and shelves on steel uprights. Each stands upright at its joint, x across and its front to +z.
@@ -631,6 +646,18 @@ entranceCanopy(into, { wide: 2.4, deep: 1.6, high: 2.2, shape: 'sloped', rise: 0
 entranceCanopy(into, { held: 'posts', deep: 4, shape: 'arched' }); // a free-standing shelter
 ```
 
+## A round booth, bottles and glasses over a bar, a round open kitchen with a hood
+
+`roundBooth` of `geometry/props/dining-parts.js` ([Parts](part.md)). What makes one restaurant unlike the next: a buttoned booth that goes round its table, a rack of bottles and glasses hung over a bar, a round kitchen one sits about, under a lit pierced canopy.
+
+```js
+import { barRack, canopyKitchen, roundBooth } from 'roamwright/geometry/props/dining-parts.js';
+
+roundBooth(into, { radius: 1.05, cloth: 0x9a6238 }); // its table stands at the joint
+barRack(into, { wide: 4, drop: 1.2 }); // the joint is on the ceiling
+canopyKitchen(into, { radius: 2.2, arc: 4, head: 4.1 });
+```
+
 ## A rug, a cloth over a table, clothes let fall, straw or a sack
 
 `heapedCloth` of `geometry/props/cloth-parts.js` ([Parts](part.md)). Cloth that is a thing by itself: a rug, lengths of it folded, clothes let fall or heaped, the cloth of a table, and a sack of grain. Each lies at its joint, its breadth along x.
@@ -809,6 +836,18 @@ import { beatenWay, wayRags } from 'roamwright/geometry/props/beaten-way.js';
 const told = { long: 118, wide: 5.4, spreads: 0.02, wanders: 0.8, earth: 0x8f6150 };
 beatenWay(new GeometryBuilder(), told);
 wayRags(new GeometryBuilder(), { ...told, side: -1 });
+```
+
+## A washing machine, a dryer, a built-in oven with a microwave, a bed with drawers under it
+
+`frontLoader` of `geometry/props/dwelling-parts.js` ([Parts](part.md)). What a home of today has that no other room does: a washing machine or a dryer, a column with an oven and a microwave in it, a bed on drawers. Each stands upright at its joint, x across and its front to +z; the bed lies along z, its head to -z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { frontLoader } from 'roamwright/geometry/props/dwelling-parts.js';
+
+const into = new GeometryBuilder();
+frontLoader(into, { ajar: 0.6 }); // its round door stands open
 ```
 
 ## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket, a cage for bags of rubbish

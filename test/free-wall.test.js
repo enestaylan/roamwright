@@ -30,6 +30,18 @@ test('one passes its gate and sees through its windows, and a slot stops one', (
   assert.ok(faces.parts().faces > 60);
 });
 
+test('the stones of its coping run with it, whichever way it goes', () => {
+  const faces = new CityFaces(),
+    [x, z] = [6, 8];
+  layFreeWall({ line: [[2, 1], [2 + x, 1 + z]], high: 1, thick: 0.4, cap: { high: 0.1, out: 0.05 } }).build(faces); // prettier-ignore
+  const { position, along } = faces.parts(),
+    top = [];
+  for (let i = 0; i < position.length / 3; i++) if (Math.abs(position[i * 3 + 1] - 1.1) < 1e-6) top.push([along[i * 2], along[i * 2 + 1]]);
+  const on = (axis, pick) => pick(...top.map(corner => corner[axis]));
+  assert.ok(Math.abs(on(0, Math.max) - on(0, Math.min) - 10) < 1e-3, 'as long as the wall');
+  assert.ok(top.some(([u, v]) => Math.hypot(u, v) < 1e-3) && top.some(([u, v]) => Math.hypot(u - 10, v - 0.5) < 1e-3), 'and square to it');
+});
+
 test('what does not fit is refused, and a gate open to the sky breaks the coping', () => {
   const line = [[0, 0], [6, 0]], // prettier-ignore
     count = openings => {
