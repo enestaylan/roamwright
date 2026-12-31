@@ -1555,6 +1555,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [quality for phone and desk that fits itself to the device](rendering-world.md#quality-for-phone-and-desk-that-fits-itself-to-the-device): `createWorldQuality`
 - [quarters of tall flats on the horizon](geometry-towns-a-f.md#quarters-of-tall-flats-on-the-horizon): `buildFarFlats`
 - [rails round the exposed sides of a stair landing](geometry-ground.md#rails-round-the-exposed-sides-of-a-stair-landing): `layLandingRails`
+- [raised bands of stone, clay or metal over a door or along a wall](geometry-premises.md#raised-bands-of-stone-clay-or-metal-over-a-door-or-along-a-wall): `buildRelief`
 - [recycling bins in several colours, a wooden hut and bowls for street cats and dogs](geometry-towns-g-l.md#recycling-bins-in-several-colours-a-wooden-hut-and-bowls-for-street-cats-and-dogs): `RECYCLED`
 - [reed walls and thatch for a hut](geometry-towns-m-r.md#reed-walls-and-thatch-for-a-hut): `reedWall`
 - [rings on a pool or a pond where a hand, a stone or a foot touches it, at a moment of a film's own](rendering-water.md#rings-on-a-pool-or-a-pond-where-a-hand-a-stone-or-a-foot-touches-it-at-a-moment-of-a-films-own): `createWaterRings`
@@ -2932,7 +2933,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 91 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 92 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 94 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 95 components, 54 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
