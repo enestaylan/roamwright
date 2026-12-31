@@ -54,6 +54,7 @@ const MARBLED = {
   },
   WHITE = { floor: { surface: 'stone', colour: TRAVERTINE, wear: 0.1 }, wall: { surface: 'paint', colour: 0xf7f6f2, wear: 0.03 } };
 
+const KIOSK = { slats: 0x4a322a, top: 0xb9a78c, board: 0x6e2227 };
 const BLACK_COUNTERS = [
   { thing: 'coffeeCounter', against: 'back', along: 0.36, off: 1.1, told: { wide: 2.6, color: DARK } },
   { thing: 'cakeCounter', next: 0.02, told: { wide: 2, color: DARK } },
@@ -781,6 +782,24 @@ export default {
               ...easy('tubChair', BRICK_RED, [10, -4.4], [13.6, -4.4]),
               pots([8.8, 4], [14.8, 4], [8.8, -11.8], [14.8, -11.8]),
               standing(TRADE, [11.8, 3.6, Math.PI]),
+            ],
+          },
+          // the kiosk with its red board (south-middle/86); on which floor of A it stands, and in which corner, no picture tells
+          baySouth: {
+            things: [
+              { thing: 'coffeeCounter', wide: 2.2, color: KIOSK.slats, top: KIOSK.top, places: [[20.5, 24.4, 0]] },
+              { thing: 'cakeCounter', wide: 1.7, color: KIOSK.slats, places: [[22.5, 24.4, 0]] },
+              { thing: 'drinksCabinet', places: [[22.9, 23.1, 0]] },
+              { thing: 'menuBoard', y: 1.35, places: [[20.6, 22.71, 0]] },
+              {
+                thing: 'roomSign',
+                plate: { from: 2.45, wide: 3.8, high: 0.5, thick: 0.08, color: KIOSK.board, second: KIOSK.board },
+                name: { text: 'FIERO', high: 0.2, fit: 1.2, color: 0xf1ead9 },
+                under: { text: '' },
+                places: [[20.9, 22.71, 0]],
+              },
+              ...easy('tubChair', BRICK_RED, [20.6, 31.4]),
+              pots([22.6, 34.4]),
             ],
           },
         },

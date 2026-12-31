@@ -218,6 +218,7 @@ const TILES = { kind: 'flat', surface: 'tiles', colour: 0xa9573c },
   SHEET = { kind: 'flat', surface: 'metal', colour: 0x7a8388 },
   HIPPED = { kind: 'pitched', slope: 0.42, eave: 0.7, surface: 'pantiles', colour: 0xa4523a, wear: 0.45, parts: 'wings', chimneys: 1 },
   ROOFS = {
+    white: { ...SHEET, colour: 0xdad6cb }, // the halls by 1606. Cadde, as the satellite shows them
     tiles: TILES,
     sheet: { kind: 'flat', surface: 'metal', colour: 0xc9c5bb },
     hipped: HIPPED,
@@ -243,11 +244,12 @@ const corner = text => readMapLine(text)[0];
  * @param {object} house A row of `HOUSES`, as `houseBody` takes it but for what follows.
  * @param {string} [house.name='Bina'] @param {string} [house.letter] What it is called, the letter before the name. @param {string} house.line Its outline, `x,z` by `x,z`.
  * @param {string | object} [house.roof] `'tiles'`, `'hipped'`, `'cottage'`, or as a plan has it; flat with gravel unless told. @param {string} [house.door] Where its door is, `x,z`, where no way of the map leads to it. @param {string} [house.look='faculty'] One of the kinds of front above.
+ * @param {boolean} [house.panels] Its flat roof carries panels to the sun (`sunRoofed`).
  * @param {{ from: string, to: string, look: string }[]} [house.fronts] Stretches of its wall from one corner on to another that have a front of their own.
  * @param {(x: number, z: number) => number} groundAt The land.
  * @returns {object} A plan for `readBuilding`.
  */
-export const closedBody = ({ name = 'Bina', letter, line, roof, look = 'faculty', fronts = [], door, ...house }, groundAt) =>
+export const closedBody = ({ name = 'Bina', letter, line, roof, look = 'faculty', fronts = [], door, panels: _, ...house }, groundAt) =>
   houseBody(
     {
       ...{ ...house, name: letter ?? name, points: readMapLine(line), look },
@@ -257,6 +259,16 @@ export const closedBody = ({ name = 'Bina', letter, line, roof, look = 'faculty'
     },
     { looks: STRETCHES, groundAt },
   );
+
+/**
+ * @param {(x: number, z: number) => number} groundAt The land.
+ * @returns {{ points: number[][], y: number }[]} The flat roofs of `HOUSES` that are covered with panels to the sun, for `sunFields`.
+ */
+export const sunRoofed = groundAt =>
+  HOUSES.filter(({ panels }) => panels).map(house => ({
+    points: readMapLine(house.line),
+    y: floorOf(house, groundAt) + house.storeys.reduce((sum, high) => sum + high, 0) + 0.05,
+  }));
 
 let staffs = null; // asked for by the houses and by those who go up to their doors
 const plainOnes = () => (staffs ??= plainPlans(bareLand));

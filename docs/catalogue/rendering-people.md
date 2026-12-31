@@ -311,7 +311,7 @@ const carvedLion = new THREE.Mesh(new THREE.CapsuleGeometry(0.4, 1.2).translate(
 const lion = createStatue({ figure: carvedLion, stuff: 'marble', tall: 1.8, base: { sides: 4, slab: null }, age: 0.9 });
 ```
 
-**Gives back:** `stands` is how high its feet are over the ground, `high` the whole of it; `solids` as `addHouses` takes them; `ready`, once the figure is on its base. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `stands` is how high its feet are over the ground, `high` the whole of it; `solids` as `addHouses` takes them; `ready`, once the figure is on its base. **Ends:** `dispose()`. **Shown by:** [bilkent/gate-circle.js](../../examples/bilkent/gate-circle.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Arrows and javelins that fly between two hosts and raise dust where they land
 

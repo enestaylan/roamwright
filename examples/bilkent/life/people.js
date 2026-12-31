@@ -47,7 +47,7 @@ export const CAMPUS_DRESS = {
 /**
  * The outdoor districts and their staff share the same walks, including the wings of the stage.
  * @param {object[]} flights Outdoor stairs and ramps from campusGround.
- * @param {() => { x: number, z: number, r: number }[]} standing Obstacles on the laid ground, in metres.
+ * @param {() => { blocks: { x: number, z: number, r: number }[], surfaceAt: (x: number, z: number) => string }} standing Obstacles on the laid ground, in metres, and what that ground is of.
  * @returns {object} The outdoors function and posts for createPlaceLife. Laying out the districts places the stage crew.
  */
 export function campusGatherings(flights, standing) {
@@ -67,7 +67,7 @@ export function campusGatherings(flights, standing) {
  * Whoever is about on the campus, in its canteens and on its shuttle.
  *
  * @param {number} hour The hour the page begins at. @param {object[]} flights The steps of its ground (`campusGround`).
- * @param {() => { x: number, z: number, r: number }[]} standing What stands on that ground, once it is laid (`standing.js`).
+ * @param {() => { blocks: { x: number, z: number, r: number }[], surfaceAt: (x: number, z: number) => string }} standing What stands on that ground, once it is laid (`standing.js`), and what it is of.
  * @param {object} [lamps] The light of the ground they walk on, by night on them too (`dressedPeople`).
  * @returns {ReturnType<typeof createPlaceLife>}
  */
@@ -80,7 +80,7 @@ export const campusLife = (hour, flights, standing, lamps) =>
       ...campusGatherings(flights, standing),
       games: (groundAt, at, free, traffic) => [
         ...childrenAtPlay(groundAt, at),
-        campusTour({ hour: at, landAt: groundAt, flights, standing: standing(), free, traffic }),
+        campusTour({ hour: at, landAt: groundAt, flights, standing: standing().blocks, free, traffic }),
       ],
       houses: HOUSES_READ,
       beasts: BEASTS,
