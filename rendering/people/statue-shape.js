@@ -25,11 +25,13 @@ import { GeometryBuilder } from '../../geometry/builder/builder.js';
 import { createFigureBuilder } from '../../geometry/people/figure-body.js';
 import { putParts } from '../../geometry/people/person-parts.js';
 import { buildGroup } from '../../geometry/props/thing-group.js';
+import { createStandingHands } from '../../motion/people/standing-hands.js';
 import { posedSkinGeometry } from '../bodies/posed-skin.js';
 import { wearGlasses } from './glasses.js';
 import { createPerson, personLook } from './person.js';
 
 const SETTLED = 60, // seconds into a movement at which it has come to rest
+  FOLDS = { for: 4, step: 0.05 }, // seconds in which two hands find each other, in the steps they take
   _p = new THREE.Vector3(),
   _n = new THREE.Vector3(),
   _turn = new THREE.Matrix3();
@@ -98,10 +100,10 @@ function layHand({ figure }, side) {
 /**
  * The shape of a statue.
  *
- * @param {object} o As `createStatue` takes it; of it `person`, `people`, `figure`, `move`, `glasses`, `lays` and `beside` are read.
+ * @param {object} o As `createStatue` takes it; of it `person`, `people`, `figure`, `move`, `rests`, `glasses`, `lays` and `beside` are read.
  * @returns {{ position: Float32Array, normal: Float32Array, index: Uint32Array, high: number }} `high` is the figure's alone, without what is beside it.
  */
-export function statueShape({ person, people, figure, move = ['stand'], glasses, lays, beside = [] }) {
+export function statueShape({ person, people, figure, move = ['stand'], rests, glasses, lays, beside = [] }) {
   const group = new THREE.Group(),
     plain = new THREE.MeshStandardMaterial();
   let somebody = null;
@@ -119,6 +121,10 @@ export function statueShape({ person, people, figure, move = ['stand'], glasses,
     });
     somebody.move(...move);
     somebody.update(SETTLED);
+    if (rests) {
+      const hands = createStandingHands(somebody.figure, { seed: 0.5, rests: [rests] });
+      for (let seconds = 0; seconds < FOLDS.for; seconds += FOLDS.step) hands.update(seconds);
+    }
     if (lays) layHand(somebody, lays);
     somebody.figure.lo.visible = false;
     if (glasses) wearGlasses(somebody, glasses);

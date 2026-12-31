@@ -191,11 +191,14 @@ export const SINCE_TRACKS = [
   { line: read('-231,-442 -232,-428 -232,-415 -229.5,-408 -227,-398 -218,-392 -214,-386'), width: 1.8, worn: 0.86 },
 ];
 
-// The yard of the power station, where lorries turn, and the way in between its tanks and the engine house: laid with asphalt.
-const PAVED = [
-  '-379,-399 -360,-395.5 -357.5,-381 -355.5,-351.5 -398,-351.5 -399,-358 -396,-376 -385,-377.5 -379.5,-385',
-  '-337.5,-386 -318,-379.5 -299,-372 -300.5,-349.5 -324,-349 -329.5,-347.5 -335.5,-347.5',
-].map(line => ({ surface: 'asphalt', colour: 0xa39f98, wear: 0.85, seed: 3, points: read(line) }));
+// The way in between the tanks and the engine house, laid with asphalt as the lorries' yard west of it (`PARKING`).
+const PAVED = ['-337.5,-386 -318,-379.5 -299,-372 -300.5,-349.5 -324,-349 -329.5,-347.5 -335.5,-347.5'].map(line => ({
+  surface: 'asphalt',
+  colour: 0xa39f98,
+  wear: 0.85,
+  seed: 3,
+  points: read(line),
+}));
 
 const BARE_LOTS = [...LOTS, ...YARDS].map(({ line, wheels, cover, ...lot }, seed) =>
   bareLot({ ...lot, seed, outline: read(line), wheels: wheels.map(read), cover: { ...cover, tones: { ...TONES, ...cover.tones } } }),

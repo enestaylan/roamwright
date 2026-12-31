@@ -244,6 +244,7 @@ const corner = text => readMapLine(text)[0];
  * @param {object} house A row of `HOUSES`, as `houseBody` takes it but for what follows.
  * @param {string} [house.name='Bina'] @param {string} [house.letter] What it is called, the letter before the name. @param {string} house.line Its outline, `x,z` by `x,z`.
  * @param {string | object} [house.roof] `'tiles'`, `'hipped'`, `'cottage'`, or as a plan has it; flat with gravel unless told. @param {string} [house.door] Where its door is, `x,z`, where no way of the map leads to it. @param {string} [house.look='faculty'] One of the kinds of front above.
+ * @param {boolean} [house.panels] Its flat roof carries panels to the sun (`sunRoofed`).
  * @param {{ from: string, to: string, look: string }[]} [house.fronts] Stretches of its wall from one corner on to another that have a front of their own.
  * @param {(x: number, z: number) => number} groundAt The land.
  * @returns {object} A plan for `readBuilding`.

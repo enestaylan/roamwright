@@ -43,6 +43,7 @@ const drawn = (geometry, material, parent) => {
  * @param {object} [o.person] Whom it shows, in the words of `createPerson`. @param {object} [o.people] The second argument of `createPerson`: the `kinds` of garments it may wear.
  * @param {THREE.Object3D} [o.figure] Or a figure of your own, a beast or a group, its feet at nought, looking along +z; it is given the statue's stuff.
  * @param {[string, object?]} [o.move=['stand']] How the person stands, as `person.move` takes it. @param {object} [o.glasses] Glasses they wear (`createGlasses`), cast too.
+ * @param {'before' | 'behind' | 'folded' | 'belt' | 'pocket'} [o.rests] How its hands rest, as `createStandingHands` knows them: clasped `before` it, on its back, its arms folded.
  * @param {'left' | 'right'} [o.lays] The hand that lies flat on what it was brought to, its palm down (with the movement `reach`, and `hands: { hold: ['slack', 'flat'] }` in the person's words).
  * @param {keyof import('../materials/monument-material.js').MONUMENT_STUFFS | object} [o.stuff='bronze'] What it is of.
  * @param {number} [o.tall=2.4] The figure from foot to crown, metres; what is `beside` grows with it.
@@ -65,6 +66,7 @@ export function createStatue({
   figure,
   move = ['stand'],
   offset = [0, 0],
+  rests,
   glasses,
   lays,
   stuff = 'bronze',
@@ -142,7 +144,7 @@ export function createStatue({
     mesh.position.set(left, stands, ahead);
     mesh.scale.setScalar(scale);
   };
-  const made = shape ?? statueShape({ person, people, figure, move, glasses, lays, beside }),
+  const made = shape ?? statueShape({ person, people, figure, move, rests, glasses, lays, beside }),
     ready = typeof made.then === 'function' ? made.then(cast) : Promise.resolve(cast(made));
   const corner = (u, w) => [x + u * cos + w * sin, z + w * cos - u * sin];
   return {

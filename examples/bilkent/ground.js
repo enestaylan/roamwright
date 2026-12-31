@@ -31,6 +31,7 @@ import { avenueAreas } from './center/avenue.js';
 import { BARS_DOWNHILL, BARS_UPHILL } from './data/avenue.js';
 import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
+import { islandAreas } from './gate-circle-ground.js';
 import { LIBRARY_PASSAGE } from './center/library-bed.js';
 import { DRY, LAND, SOUTH_FIELD, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT, WORKS_GROUND } from './data/dry-ground.js';
@@ -529,6 +530,7 @@ export function campusGround(plans) {
         ...[...courts(), ...sports, ...aprons, ...beside.walks, ...ways, ...slabs, ...beside.islands].filter(isOver),
         ...walks.filter(pastCampus),
         ...junctions.islands,
+        ...islandAreas,
         ...centerGrounds.areas,
         ...underWays,
         ...ofHouses.filter(isOver),

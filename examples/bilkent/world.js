@@ -88,6 +88,7 @@ import { BY_ROADS, FREE_BAYS, PARKED_SHARE, strewnByRoads, weedsByRoads } from '
 import { buildYards } from './staff-quarter.js';
 import { SEED, clearOfTrees, isGrown, standingOn } from './standing.js';
 import { founder } from './statue.js';
+import { standGateCircle } from './gate-circle.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
 defineCityVehicles(CABS);
@@ -201,6 +202,7 @@ function build(world) {
     shape: world.workers.run('statue shape', { name: 'founder' }),
   });
   group.add(statue.group);
+  const gateCircle = standGateCircle(world, group);
   addHouses(
     spaces,
     [
@@ -210,6 +212,7 @@ function build(world) {
       ...fences.flatMap(fence => fence.solids),
       ...fenced.solids,
       ...statue.solids,
+      ...gateCircle.solids,
       ...standing.solids,
     ],
     { room: 0.2 },
@@ -273,6 +276,7 @@ function build(world) {
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update((clock += seconds));
+    gateCircle.update(stands);
     birds.update(seconds, kit.glass.uDaylight.value[0]);
     lampsOfLights.update(buses.line.seconds);
     odeon.update(seconds);
