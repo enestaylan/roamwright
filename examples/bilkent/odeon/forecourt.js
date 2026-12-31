@@ -27,7 +27,7 @@ export const COURT_PAVING = {
 };
 
 const SETTS = { surface: 'setts', seed: 4, colour: 0x8b8f94, wear: 0.5 },
-  SLABS = { ...STONE, colour: 0x9ea4ac, wear: 0.45, seed: 3 },
+  SLABS = TRODDEN.yard,
   STEPS = 8,
   TREAD = 0.37,
   HAND = 0.86, // metres of a rail over their edges

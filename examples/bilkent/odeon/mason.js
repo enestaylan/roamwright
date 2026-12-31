@@ -10,7 +10,7 @@ import { WORN, buildBlock } from 'roamwright/geometry/premises/level-faces.js';
 import { thickWall } from 'roamwright/geometry/premises/thick-wall.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { polygonArea } from 'roamwright/math/plane/polygon.js';
-import { METAL, PLASTER, STONE } from './figures.js';
+import { COLUMN, METAL, PLASTER, STONE } from './figures.js';
 
 const OVERHEAD = 1.5, // metres over the round's floor, from which on an underside is seen from below
   STONES = new Set(['travertine', 'flags']),
@@ -69,7 +69,7 @@ export function createMason({ isBare = false } = {}) {
       solids.push({ points: turned([at(-wide, -deep), at(wide, -deep), at(wide, deep), at(-wide, deep)]), y0: y, y1: y + high });
     },
     // a fluted column in drums, with the ring of its joints
-    column(x, z, radius, [low, high], stuff = STONE) {
+    column(x, z, radius, [low, high], stuff = COLUMN) {
       const count = Math.max(1, Math.round((high - low) / DRUM)),
         // `each` points to a flute: two with its hollow, one for a plain round
         around = (shrink, each = 2) =>

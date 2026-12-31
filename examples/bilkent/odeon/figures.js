@@ -9,13 +9,20 @@ import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 /** Where that origin lies in the campus: `y` over the main square. */
 export const AT = Object.freeze({ x: 265.5, y: -56, z: -712.6 });
 
-/** The travertine that nearly all of it is of: a stuff as the faces take it, its colour sRGB. Read off its walls in shade and in sun: all but grey, not sand, for daylight warms it by itself. */
-export const STONE = Object.freeze({ surface: 'travertine', colour: 0xcdcdcf, wear: 0.3 });
+/** The travertine that nearly all of it is of: a stuff as the faces take it, its colour sRGB. A pale cream: the paint itself, read against a white that stood in the same light. */
+export const STONE = Object.freeze({ surface: 'travertine', colour: 0xe6ddce, wear: 0.3 });
+
+/** The columns' drums, a little warmer than the walls. */
+export const COLUMN = Object.freeze({ ...STONE, colour: 0xe6dac6 });
+
+/** All of it is of one quarry: hardly a slab warmer than the next, with soft veins that wander over many. */
+export const VEINED = Object.freeze({ hues: 0.15, veins: 0.45 });
 
 /** What of it is trodden more, or bleached: its floors, the steps out of doors, the round before the stage, the rows. */
 export const TRODDEN = Object.freeze({
   deck: Object.freeze({ ...STONE, wear: 0.5 }),
-  steps: Object.freeze({ ...STONE, colour: 0xbdbbb8, wear: 0.55 }),
+  steps: Object.freeze({ ...STONE, colour: 0xd0c9bc, wear: 0.55 }),
+  yard: Object.freeze({ ...STONE, colour: 0xc8c2b8, wear: 0.45, seed: 3 }), // the large slabs before the end stairs, bleached and trodden
   round: Object.freeze({ ...STONE, colour: 0xb9ae9b, wear: 0.7 }), // (the round and its rows were matched under the cloth, whose light is another)
   booth: Object.freeze({ ...STONE, colour: 0xcbbfa9, wear: 0.4 }),
 });
