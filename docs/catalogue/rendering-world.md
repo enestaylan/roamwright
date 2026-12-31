@@ -207,7 +207,7 @@ page.update(1 / 60, sky.env.day); // each frame, and how light the day is
 import { fillPixels } from 'roamwright/math/textures/surface-textures.js';
 import { createWorldTextures } from 'roamwright/rendering/world/world-textures.js';
 
-const textures = createWorldTextures({ workers, definitions: { stone: { size: 256 } }, fillPixels }),
+const textures = createWorldTextures({ workers: pool, definitions: { stone: { size: 256 } }, fillPixels }),
   stone = textures.filledTexture('stone'); // as the materials are made
 textures.fillTextures(); // the workers begin
 await textures.texturesFilled(); // before the first frame

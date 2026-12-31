@@ -63,7 +63,7 @@ createFarMaterial().isMeshLambertMaterial; // true
 import { crowdQuality } from 'roamwright/rendering/people/crowd-quality.js';
 import { createCrowdUpdater } from 'roamwright/rendering/people/crowd-update.js';
 
-createCrowdUpdater({ ...crowdQuality(quality), camera, getTime, getLightDir, getSpace, crowds, batches });
+createCrowdUpdater({ ...crowdQuality({ crowd: 0.8, crowdMaxLod: 3 }), camera, getTime, getLightDir, getSpace, crowds, batches });
 ```
 
 **Gives back:** Options of `createCrowdUpdater`.

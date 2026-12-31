@@ -2,7 +2,7 @@
  * What a world's quality settings say of its crowds, for `createCrowdUpdater`, which asks anew in every frame.
  *
  * ```js
- * createCrowdUpdater({ ...crowdQuality(quality), camera, getTime, getLightDir, getSpace, crowds, batches });
+ * createCrowdUpdater({ ...crowdQuality({ crowd: 0.8, crowdMaxLod: 3 }), camera, getTime, getLightDir, getSpace, crowds, batches });
  * ```
  *
  * @need a crowd that thins out and grows simpler as the visitor chooses a lower quality
