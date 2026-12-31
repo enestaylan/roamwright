@@ -5,7 +5,7 @@
  * @module
  */
 import { insidePolygon } from '../../math/plane/polygon.js';
-import { leftOf, outlineRound, overlapsOf } from '../../math/plane/shared-edges.js';
+import { boxOf, isBeside, leftOf, outlineRound, overlapsOf } from '../../math/plane/shared-edges.js';
 import { clearPlace } from './door-place.js';
 import { FRONT_DEFAULTS, frontWith, planFront } from './front-plan.js';
 import { windowsBetween } from './inner-windows.js';
@@ -184,10 +184,12 @@ export function archesIn({ length, arches }) {
 // Every wall of a storey, told once.
 function wallsIn(storey, { style, fronts }) {
   const walls = [];
+  const boxes = new Map(storey.rooms.map(room => [room, room.round.map(boxOf)])); // most rooms of a great house lie nowhere near one another
   for (const a of storey.rooms) {
     if (a.isSky) continue;
     for (const edge of a.round.flatMap(edgesOf)) {
       const long = farFrom(...edge),
+        box = boxOf(edge),
         taken = [],
         add = (from, to, more) => {
           const line = { from: along(...edge, from), to: along(...edge, to), length: to - from };
@@ -205,14 +207,17 @@ function wallsIn(storey, { style, fronts }) {
         };
       for (const b of storey.rooms) {
         if (b === a) continue;
-        for (const round of b.round)
-          for (const { from, to } of overlapsOf(edge, round)) {
+        const own = boxes.get(b);
+        for (let i = 0; i < own.length; i++) {
+          if (!isBeside(box, own[i])) continue;
+          for (const { from, to } of overlapsOf(edge, b.round[i])) {
             taken.push({ from, to });
             if (b.isSky) {
               const side = sideOf(a, b);
               add(from, to, { b: b.id, kind: 'outer', side, falls: Boolean(b.over) && side === 'open' }); // a wall with its windows needs no rail
             } else if (a.id < b.id) add(from, to, { b: b.id, ...between(a, b, style) });
           }
+        }
       }
       for (const { from, to } of leftOf(0, long, taken)) {
         // Only the stretches facing the street. A courtyard still has its own side.
@@ -398,6 +403,26 @@ function partedBy(holes, walls, front, { thick, inner }) {
     }
     // each piece of a window that stays one, with a post before the wall, knows the whole of it
     return hole.post && pieces.length > 1 ? pieces.map(piece => ({ ...piece, whole: [hole.u0, hole.u1] })) : pieces;
+  });
+}
+
+/**
+ * The doors out of doors alone, of the storeys that have any.
+ *
+ * @param {{ storeys: object[], style: object, fronts: object[] }} plan
+ * @returns {object[]} In the order `wallsOf` has them, without their numbers.
+ */
+export function outerDoorsOf({ storeys, style, fronts }) {
+  return storeys.flatMap(storey => {
+    const isOut = told => {
+        const to = typeof told === 'string' ? told : told.to;
+        return to === undefined || storey.rooms.find(room => room.name === to)?.isSky;
+      },
+      // (a court that tells of a door into the house has one too)
+      rows = storey.rooms.flatMap(room => (room.told.doors ?? []).filter(told => room.isSky || isOut(told)).map(told => ({ told, room })));
+    if (!rows.length) return [];
+    const walls = wallsIn(storey, { style, fronts });
+    return rows.map(({ told, room }) => readDoor(told, room, { storey, walls, style })).filter(({ isOuter }) => isOuter);
   });
 }
 

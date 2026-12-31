@@ -23,7 +23,7 @@ import { fitLift, readLift, stopsOf, withShafts } from './plan-lifts.js';
 import { ceilingOf, cutRooms, SLAB } from './plan-rooms.js';
 import { frameOf, readStair } from './plan-stairs.js';
 import { clearOfOthers, higherThan } from './houses-beside.js';
-import { frontsOf, wallsOf } from './plan-walls.js';
+import { frontsOf, outerDoorsOf, wallsOf } from './plan-walls.js';
 import { entranceSteps } from './entrance-steps.js';
 import { sunkenCourt } from './sunken-court.js';
 import { readHallLantern } from './hall-lantern.js';
@@ -45,22 +45,8 @@ export const ROOM_STYLE = Object.freeze({
 const ROOF = Object.freeze({ kind: 'flat', slope: 0.5, eave: 0.5, surface: 'felt', colour: 0x77736b, wear: 0.5 }), // what it has that says nothing of it
   isIn = (room, [x, z]) => room.parts.some(part => insidePolygon(part, x, z));
 
-/**
- * Reads a plan.
- *
- * For a stair up to a gallery, put the stair area inside the gallery footprint on the upper floor. Use an `inset` for the
- * gallery and `over` for the rest of the hall. The room over the middle of the stair gets the well cut in its floor.
- * Leave a strip of floor between the top step and the open edge. A column below the gallery needs floor over its head too.
- *
- * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `grounded`, `storeys`, `lifts`, `front`, `fronts`, `roof`, `style`; `landAt`, the height of the land by place in its own frame, for a house in a slope; `beside`, what stands wall to wall with it (`withNeighbours`).
- * @returns {{ name: string, at: number[], y: number, turn: number, outline: number[][], storeys: object[], rooms: object[], cells: object[], walls: object[], doors: object[],
- *   fronts: object[], stairs: object[], lifts: object[], roof: object, base: number, top: number, grounded: boolean, beside: object[] }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
- *   its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors),
- *   the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops`
- *   (`stopsOf`).
- * @throws {TypeError | RangeError} What cannot stand, by the names of storey and room.
- */
-export function readBuilding(plan) {
+// Its storeys with their rooms, and which of these are one: what both readings below begin with.
+function readStoreys(plan) {
   const { name, at = [0, 0], y = 0, turn = 0, cellars = 0, grounded = false, front = {}, fronts = [], roof = {} } = plan,
     who = `The building "${name}"`;
   if (!name) throw new TypeError('A building needs a `name`');
@@ -154,7 +140,32 @@ export function readBuilding(plan) {
     return cellOf(under);
   };
   for (const room of rooms) room.cell = cellOf(room);
+  return {
+    ...{ name, at, y, turn, cellars, grounded, front, fronts, roof, who, style },
+    ...{ outline, over, base, level, shafts, rooms, storeys },
+  };
+}
 
+/**
+ * Reads a plan.
+ *
+ * For a stair up to a gallery, put the stair area inside the gallery footprint on the upper floor. Use an `inset` for the
+ * gallery and `over` for the rest of the hall. The room over the middle of the stair gets the well cut in its floor.
+ * Leave a strip of floor between the top step and the open edge. A column below the gallery needs floor over its head too.
+ *
+ * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `grounded`, `storeys`, `lifts`, `front`, `fronts`, `roof`, `style`; `landAt`, the height of the land by place in its own frame, for a house in a slope; `beside`, what stands wall to wall with it (`withNeighbours`).
+ * @returns {{ name: string, at: number[], y: number, turn: number, outline: number[][], storeys: object[], rooms: object[], cells: object[], walls: object[], doors: object[],
+ *   fronts: object[], stairs: object[], lifts: object[], roof: object, base: number, top: number, grounded: boolean, beside: object[] }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
+ *   its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors),
+ *   the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops`
+ *   (`stopsOf`).
+ * @throws {TypeError | RangeError} What cannot stand, by the names of storey and room.
+ */
+export function readBuilding(plan) {
+  const { name, at, y, turn, cellars, grounded, front, fronts, roof, who, style, outline, over, base, level, shafts, rooms, storeys } =
+      readStoreys(plan),
+    isSloped = roof.kind === 'sloped',
+    { hasPitches } = over;
   storeys.forEach((storey, i) => {
     const over = storeys[i + 1]?.rooms.flatMap(room => room.parts) ?? [];
     for (const room of storey.rooms) {
@@ -250,6 +261,17 @@ export function readBuilding(plan) {
     lifts: stopsOf(lifts, { storeys, doors }),
     roof: over,
   };
+}
+
+/**
+ * The doors of a plan that lead out of doors, as `readBuilding` has them, without the walls and windows of all its rooms: a third of the work, for whoever only asks where one goes in.
+ *
+ * @param {object} plan As {@link readBuilding} takes it.
+ * @returns {{ at: number[], y: number, turn: number, doors: object[] }}
+ */
+export function readOuterDoors(plan) {
+  const { at, y, turn, cellars, front, fronts, style, storeys } = readStoreys(plan);
+  return { at, y, turn, doors: outerDoorsOf({ storeys, style, fronts: frontsOf({ storeys, front, fronts, cellars }) }) };
 }
 
 // The ground is cut before a plan has been read, including courts in rooms made by cuts.
