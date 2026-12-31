@@ -32,7 +32,7 @@ const is = name => `kind == ${ROOM[name]}`;
 
 const glassDeclarations = /* glsl */ `
 uniform sampler2D uDetail, uSkyMap;
-uniform vec3 uDaylight, uFacing, uSkylight;
+uniform vec3 uDaylight, uFacing, uSkylight, uCovered;
 uniform float uSkyLevel, uWet, uNight, uRooms, uHour, uPlain;
 ${streetHeightFragment}${sunShadeRead}uniform vec2 uAwake; uniform vec3 uFacingSun;
 varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;

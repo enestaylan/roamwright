@@ -299,6 +299,21 @@ rain.update(camera.position, 0, 0.7);
 
 **Gives back:** `mesh`, `color`, `update`. **Shown by:** [scenes.js](../../examples/scenes.js).
 
+## Shaded walls lit by the ground before them, sunlit or in their own shadow
+
+`createGroundRadiance` of `rendering/sky/ground-radiance.js` ([A world](world.md)). How the ground under a sky shines into the shade, hour by hour: what it gives back where the sun lies on it, and what a face sees that is turned from a high sun and looks on its own shadow. The day cycle hands both to the light probe.
+
+```js
+import * as THREE from 'three';
+import { createGroundRadiance } from 'roamwright/rendering/sky/ground-radiance.js';
+
+const ground = createGroundRadiance({ groundGives: 0.5, groundShade: 0.6 });
+const now = { returned: new THREE.Vector4(1, 1, 1, 0.3), colour: new THREE.Color(0.4, 0.4, 0.3), light: 3, openSun: 1, high: 1 };
+ground.lay({ ...now, laid: new THREE.Color(0.3, 0.3, 0.25), horizon: new THREE.Color(0.2, 0.3, 0.4), zenith: new THREE.Color(0.05, 0.1, 0.2) });
+```
+
+**Gives back:** `lay` takes the hemisphere light's ground colour (`laid`), what the ground returns (`setReturnedLight`), its colour, the light of the sky, the light that falls on open ground, and how open (0 to 1) and how high (0 to 1) the sun stands.
+
 ## Shafts of sunlight, and the dazzle of looking into the sun
 
 `createSunInPicture` of `rendering/sky/sun-in-picture.js` ([Parts](part.md)). Where the sun stands in the picture, for what it does to the lens: shafts of light round it, and the dazzle of looking into it.
