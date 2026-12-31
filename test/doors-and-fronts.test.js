@@ -68,6 +68,32 @@ test('a bowed pull turns with either leaf and reaches the grip on each face', ()
     }
 });
 
+test('the ribs and crossed straps stay within either leaf as it swings', () => {
+  const look = { wide: 2.7, high: 2.8, thick: 0.08, panes: [1, 1], fill: 'panel', handle: 'none', bracing: { pitch: 0.1 } };
+  for (const hand of [-1, 1]) {
+    const points = open => {
+      const into = new GB();
+      hungLeaf(into, { ...look, open, hand });
+      return into.parts(false).position;
+    };
+    const shut = points(0),
+      angle = Math.PI / 3,
+      swung = points(angle),
+      turn = new Matrix4().makeRotationY(-hand * angle);
+    let ribs = 0,
+      braces = 0;
+    for (let i = 0; i < shut.length; i += 3) {
+      const p = new Vector3().fromArray(shut, i);
+      assert.ok(hand * p.x >= -1e-6 && hand * p.x <= look.wide + 1e-6 && Math.abs(p.z) <= 0.040001);
+      if (Math.abs(p.z) > 0.018 && Math.abs(p.z) < 0.019) ribs++;
+      if (Math.abs(p.z) > 0.036 && Math.abs(p.z) < 0.037) braces++;
+      near(p.applyMatrix4(turn).distanceTo(new Vector3().fromArray(swung, i)), 0);
+    }
+    assert.ok(ribs > 0 && braces > 0);
+  }
+  assert.throws(() => hungLeaf(new GB(), { ...look, fill: 'glass' }), /panel fill/);
+});
+
 test('fretted panels and hinge straps follow each hand without changing the latch or crossing the free edge', () => {
   const look = { panes: [1, 1], fill: 'panel', fret: { pattern: 'diamond' }, straps: 0.8, handle: 'none' };
   for (const hand of [-1, 1]) {
