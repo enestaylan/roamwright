@@ -671,7 +671,13 @@ isOpenBetween({ x: 1, z: 0 }, { x: 3, z: 0 }, isFree); // false, though there is
 import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
 import { placesApart } from 'roamwright/motion/towns/places-apart.js';
 
-const groups = placesApart({ ways, doors, stays, heightAt, count: 160 }).map(createPlacePeople);
+const groups = placesApart({
+  ways: [{ line: [[-90, 0], [-5, 0]], width: 4 }, { line: [[5, 0], [90, 0]], width: 4 }], // a wall stands between the two
+  doors: [[-88, 4], [-12, 4], [12, 4], [88, 4]].map(([x, z]) => ({ x, z, yaw: Math.PI })),
+  heightAt: () => 0,
+  count: 160,
+}).map(createPlacePeople);
+for (const people of groups) people.update(1 / 60, 12.5); // each frame, at half past twelve
 ```
 
 **Gives back:** The place as it is where it has one part people can cross; else one for each such part, the longest first and as many people in all as before. Each has the doors, the stays and the lines of its own ways. Whoever has a look or a dog told by name is in the first, and so is a part's `figures`. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js).

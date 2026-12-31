@@ -269,3 +269,22 @@ test('what stands along a wall hides nothing that hangs on it', () => {
   for (const { x, z, yaw } of cases)
     for (const each of all) if (each.thing !== 'showcase' && Math.abs(each.yaw - yaw) < 0.1 && Math.abs(each.z - z) < 1) assert(Math.abs(each.x - x) > 0.7, `${each.thing} at ${each.x}, the case at ${x}`); // prettier-ignore
 });
+
+test('whoever comes to a rail over another stands on the floor before it, once', () => {
+  const standsOf = things => {
+      const building = readBuilding({
+          ...{ name: 'shop', outline: [[0, 0], [0, 8], [10, 8], [10, 0]] }, // prettier-ignore
+          storeys: [{ height: 3.4, rooms: { name: 'shop', things, doors: [{ at: [5, 8] }] } }],
+        }),
+        [room] = building.rooms;
+      return { floor: room.y, stands: fitRoom(building, room, buildCell(building, building.cells[0]).floors.get(room.id)).stands };
+    },
+    rail = { thing: 'clothesRail', wall: true, wide: 1.4, high: 1, foot: 0.1, places: [[5, 0.12, 0]] },
+    low = standsOf([rail]),
+    both = standsOf([rail, { ...rail, y: 1.135 }]),
+    high = standsOf([{ ...rail, y: 1.135 }]);
+  assert.ok(low.stands.length > 0);
+  assert.equal(both.stands.length, low.stands.length);
+  for (const { floor, stands } of [low, both, high])
+    for (const { y } of stands) assert.ok(Math.abs(y - floor) < 0.02, `${y - floor} m over the floor`);
+});
