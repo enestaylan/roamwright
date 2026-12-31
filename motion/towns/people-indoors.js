@@ -36,10 +36,11 @@ import { beforeClass } from './before-class.js';
 import { placesOf, seatedAt, seatParties } from './chair-parties.js';
 import { corridorStops } from './corridor-stops.js';
 import { blocksOf } from './foot-blocks.js';
-import { createFootRoutes, footNet, islandsOf, joinWays } from './foot-net.js';
+import { createFootRoutes, footNet, islandsOf } from './foot-net.js';
 import { shareAt } from './place-hours.js';
 import { PLACE_PEOPLE } from './place-people.js';
 import { createRoomWays, passagesOf, WALK_CLEARANCE } from './room-ways.js';
+import { createStoreySolids } from './storey-solids.js';
 
 /** What people do in a room, by a word of `does`: what their hands are at, each with how often, and how many minutes one stays. A world adds its own words. */
 export const INDOORS = Object.freeze({
@@ -112,8 +113,10 @@ const middleOf = points => [
   points.reduce((sum, [, z]) => sum + z, 0) / points.length,
 ];
 
-function fieldOf(walls, floor) {
-  return walls.length ? createPrismField(walls.map(points => ({ points, y0: floor, y1: floor + HIGH }))) : null;
+// What one cannot walk through on a storey: the large things in its rooms, told by their outlines, and the walls, columns and rails of the house as they stand.
+function fieldOf(walls, floor, house) {
+  const all = [...walls.map(points => ({ points, y0: floor, y1: floor + HIGH })), ...house];
+  return all.length ? createPrismField(all) : null;
 }
 
 // What one stands on over the floor of a storey, wherever something rises or sinks there.
@@ -251,6 +254,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
     if (!crowds.has(key)) crowds.set(key, { storey, looks, here: [] });
     crowds.get(key).here.push(row);
   }
+  const { solidsOf, comesBy } = createStoreySolids(building, { put });
   return [...crowds.values()].flatMap(({ storey, looks, here }, nth) => {
     const others = rows.filter(row => (row.storey ?? 0) === storey),
       // Balance short visits at shelves against long meals on the same floor.
@@ -315,7 +319,10 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       }
     }
     const floor = building.y + base,
-      { linesFor, finish } = createRoomWays({ building, put, field: fieldOf(walls, floor), floor, heightAt: groundOf(raised, floor) });
+      house = solidsOf(storey),
+      { linesFor, finish } = createRoomWays({
+        ...{ building, put, field: fieldOf(walls, floor, []), house: createPrismField(house), floor, heightAt: groundOf(raised, floor) },
+      });
     for (const { room, within, boxes, isPassage, praying, fitted } of fittedRooms) {
       const { y } = room,
         led = here.filter(row => row.room === room.name && row.along),
@@ -328,7 +335,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           praying,
           along,
           isShop,
-          within: fitted.solids.some(solid => solid.floor) ? within : undefined,
+          within,
         });
       const staffed = here.find(({ room: name, does, staff }) => name === room.name && does !== 'pass' && staff !== false);
       if (staffed) posts.push(...postsOf(fitted.stands, staffed));
@@ -486,16 +493,13 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       }
     }
     // up the stairs of this storey, and down those that come up to it
-    for (const { room, above, mouth, storey: on } of building.stairs) {
-      if (on !== storey && on !== storey - 1) continue;
-      const end = on === storey ? room : above;
-      if (entered.has(end)) continue;
-      const own = rooms.find(({ id }) => id === end),
-        [mx, mz] = Array.isArray(mouth) && typeof mouth[0] === 'number' ? mouth : middleOf((Array.isArray(mouth?.[0]) ? mouth : floorOf(own)[0]) ?? [[0, 0]]),
-        [x, z] = put(mx, mz);
+    for (const stair of building.stairs) {
+      const { room, above, storey: on } = stair;
+      if ((on !== storey && on !== storey - 1) || entered.has(on === storey ? room : above)) continue;
+      const [x, z] = put(...comesBy(stair, storey));
       if (!doors.some(door => Math.hypot(door.x - x, door.z - z) < 1)) doors.push({ x, z, busy: 1 });
-    } // prettier-ignore
-    return partsOf(joinWays(finish()), { doors, stays, seated, passes, queues, posts }).map((part, i) => {
+    }
+    return partsOf(finish(), { doors, stays, seated, passes, queues, posts }).map((part, i) => {
       const [count, passing] = [part.seated, part.passes].map(own => own.reduce((sum, { many }) => sum + many, 0)),
         shares = part.stays.map(stay => ({ ...stay, wanted: wantedOf.get(stay) }));
       return {
@@ -505,8 +509,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           count: count + passing,
           ...(part.stops && { stops: part.stops }),
           floor,
-          walls,
-          raised,
+          ...{ walls, house, raised },
           wells: building.stairs
             .filter(({ storey: on }) => on === storey || on === storey - 1)
             .map(({ hole }) => hole.map(point => put(...point))),
@@ -531,12 +534,12 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
 /**
  * The options of `createPlacePeople` for one storey.
  *
- * @param {ReturnType<typeof readIndoors>[number]} storey Its `floor`, metres, the outlines of what is too large to go round (`walls`) and of what is walked on over it (`raised`), the openings its stairs climb through (`wells`), and the rest of the options; `stops` is how many only go along it where one stair leads there.
+ * @param {ReturnType<typeof readIndoors>[number]} storey Its `floor`, metres, the outlines of what is too large to go round (`walls`), the walls and rails of the house as prisms (`house`), the outlines of what is walked on over it (`raised`), the openings its stairs climb through (`wells`), and the rest of the options; `stops` is how many only go along it where one stair leads there.
  * @returns {object} In the world: its `ways`, `doors`, `stays`, `queues`, `blocks`, `heightAt`, `posts` (who works there, for `createPosts`), `day`, `count` and `seed`.
  */
-export function indoorsOf({ floor, walls, raised = [], wells = [], stops = 0, ...storey }) {
+export function indoorsOf({ floor, walls, house = [], raised = [], wells = [], stops = 0, ...storey }) {
   // All these outlines already passed the height check. One index serves the route and the steps that stray from it.
-  const obstacles = fieldOf(walls, floor);
+  const obstacles = fieldOf(walls, floor, house);
   const { ways, doors, stays, count, manners } = storey,
     isFree = (x, z) => !obstacles || obstacles.clear(x, z, floor, 0),
     well = createOutlineField(wells),
