@@ -3,6 +3,7 @@
  * before the houses when school is out.
  * @module
  */
+import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
 import { TODAY_LOOKS } from 'roamwright/geometry/people/looks-today.js';
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 import { onBench } from 'roamwright/motion/towns/place-spots.js';
@@ -20,8 +21,8 @@ const WHO = residents(SEASON),
   WITH_DOG = 'dog walker',
   NAMED = new Set([...[WHO.walks, WHO.stays, WHO.children].flatMap(Object.keys), WITH_DOG]);
 
-/** The looks they have, for the `characters` of `dressedPeople`. */
-export const HOME_LOOKS = TODAY_LOOKS.filter(({ name }) => NAMED.has(name));
+/** The looks they have, for the `characters` of `dressedPeople`; one that students wear too is the students' own. */
+export const HOME_LOOKS = TODAY_LOOKS.filter(({ name }) => NAMED.has(name) && !STUDENT_LOOKS.some(student => student.name === name));
 
 // the doors of the houses, each at the beginning of its path, looking down it
 const doors = [

@@ -74,6 +74,12 @@ test('the glazed frame of a shut entrance fits its opening and leaves the door b
   assert.ok(framed.faces.faces > plain.faces.faces);
 });
 
+test('a long house on a slope has a door on each floor that the land comes to', () => {
+  const plan = houseBody({ ...row, y: 7, cellars: 1, doors: [[105, 32], [125, 32, 1], [115, 20, -1]] }, { looks, groundAt }), // prettier-ignore
+    doors = readBuilding(plan).doors.filter(({ isOuter }) => isOuter);
+  assert.deepEqual(doors.map(({ x, y }) => [Math.round(x), y]).sort((a, b) => a[0] - b[0]), [[5, 0], [15, -3], [25, 3]]); // prettier-ignore
+});
+
 test('rain pipes and panels to the sun hang where the walls of a house tell them, and its roof is told in the world as they are', () => {
   const roof = { kind: 'pitched', slope: 0.4, eave: 0.6, parts: [points], chimneys: [[115, 26]] }, // prettier-ignore
     fronts = [{ from: [100, 32], to: [130, 32], look: 'grid', pipes: [4], panels: [{ along: 2, up: 0.3, count: 5 }] }],

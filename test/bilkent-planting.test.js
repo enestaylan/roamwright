@@ -48,7 +48,7 @@ import { isOdeon } from '../examples/bilkent/odeon/figures.js';
 import { FORMS } from '../examples/bilkent/planting-places.js';
 import { views } from '../examples/bilkent/place.js';
 import { KERB_WIDTH } from '../examples/bilkent/road-looks.js';
-import { BAYS, LOT_TREES, PARKED_SHARE, weedsByRoads } from '../examples/bilkent/roads.js';
+import { BAYS, PARKED_SHARE, weedsByRoads } from '../examples/bilkent/roads.js';
 import { MESCIT } from '../examples/bilkent/stops.js';
 import { BENCHES, ROUNDED } from '../examples/bilkent/things.js';
 import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
@@ -166,12 +166,9 @@ test('no shrub, sign or post stands on a stair, a landing or the slabs before a 
     say = ({ x, z }) => `${land.surfaceAt(x, z)} at ${x.toFixed(1)}, ${z.toFixed(1)}`;
   assert.deepEqual(shrubs.filter(onStairs).map(say), []);
   assert.deepEqual(furnished.filter(onStairs).map(say), []);
-  // the trees seen one by one in the photographs and those of the car parks stand where they are told
-  const paved = stems.filter(
-    tree => !isOpen(tree.x, tree.z) && !isInPit(tree) && !LOT_TREES.some(({ x, z }) => Math.hypot(tree.x - x, tree.z - z) < 0.1),
-  );
-  assert.ok(paved.length < 60, `${paved.length} trees on paving`);
-  assert.deepEqual(paved.filter(({ x, z }) => ['asphalt', 'paint', 'tile'].includes(land.surfaceAt(x, z))).map(say), []);
+  // and no tree at all on anything laid but gravel, unless in its own square of earth: neither between the bays of a car park nor on a walk
+  const paved = stems.filter(tree => !isOpen(tree.x, tree.z) && !isInPit(tree) && land.surfaceAt(tree.x, tree.z) !== 'gravel');
+  assert.deepEqual(paved.map(say), []);
   // and the woods and the greens are as thick as they were
   assert.ok(stems.length > 21000 && shrubs.length > 10000, `${stems.length} trees, ${shrubs.length} shrubs`);
 });
@@ -464,7 +461,8 @@ test('the wire and ivy beside the western walk leave both drives open and keep c
       assert.ok(covered, 'break in ivy at ' + [x, z]);
     }
   }
-  assert.ok(length > 680 && length < 690);
+  // it turns in behind the cabin (road/35) and leaves the hotel's lawn and its sign open (road/23)
+  assert.ok(length > 662 && length < 672, `${length}`);
 });
 
 test('the poplars and young trees stand in the paved east reservation, clear of lamps and refuges', () => {

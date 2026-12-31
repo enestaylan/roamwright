@@ -45,6 +45,7 @@ const ways = [{ line: [[0, 0], [80, 0]], width: 7 }],
 `createTownCivic` of `geometry/towns/town-civic.js` ([Groups and places](place.md)). Capital-scale civic works built into a walled town pass: terraced palace with colonnaded hall and monumental steps, caravan concourse inside a landward gate, garrison parade and drill ground (kerbed perimeter, worn cobbles, practice pells, archery butts, barracks and reviewing stand), and a spiral-carved victory column. Worker-safe (no DOM or WebGL).
 
 ```js
+import { setDown } from 'roamwright/geometry/premises/set-down.js';
 import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { createCityFortification } from 'roamwright/geometry/towns/fort-city-walls.js';
 import { createTownCivic } from 'roamwright/geometry/towns/town-civic.js';
@@ -250,6 +251,21 @@ const { floor } = galleryRing(into, { at: top.at, fits: top, out: 0.8 });
 seamedCone(into, { at: floor.at, wide: 8, rise: 7, dormers: [{ up: 1.2, count: 4 }] });
 stairAround(into, { round: 9, high: 3, from: 1.2, to: 0 }); // up to a door in its front
 ```
+
+## A gate of steel slats, a tall gate to a stand, a yard or a stage door
+
+`slatGate` of `geometry/towns/slat-gate.js` ([Parts](part.md)). A gate of upright slats on two rails, as before a stadium, a yard or a stand: one leaf that hangs on a post, shut or turned open. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { slatGate } from 'roamwright/geometry/towns/slat-gate.js';
+
+const faces = new CityFaces();
+slatGate(faces, { hinge: [0, 0], way: [1, 0], wide: 1.8 });
+slatGate(faces, { hinge: [4, 0], way: [1, 0], wide: 1.8, open: 1.4, colour: 0x3b5a46 }); // turned open
+```
+
+**Gives back:** What it bars, for `createPrismField`. **Shown by:** [bilkent/odeon/wings.js](../../examples/bilkent/odeon/wings.js).
 
 ## A gazebo, a roll-up banner, a feather flag, a banner between two poles, a table under a cloth with leaflets, a notice on a post
 

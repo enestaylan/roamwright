@@ -13,7 +13,7 @@
  * ```
  *
  * @level part
- * @need a hipped roof of tiles over any convex outline, with caps on its hips and chimneys
+ * @need a hipped roof of tiles over any convex outline, or one with gables where they are told, with caps on its hips and chimneys
  * @module
  */
 import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
@@ -107,6 +107,25 @@ function shownOf([from, to], within, isCovered) {
   });
 }
 
+const ON_GABLE = 0.3; // metres from an edge a told place still means it
+
+/**
+ * Which sides of a part of a pitched roof slope: all, but those that are gables.
+ *
+ * @param {number[][]} outline Of the part. @param {{ gables?: number[][] }} roof `gables`, places `[x, z]` on the edges at which the wall goes up to the ridge.
+ * @returns {boolean[]} One for each edge, from its corner on to the next.
+ */
+export const slopingSides = (outline, { gables = [] }) =>
+  outline.map(([ax, az], i) => {
+    const [bx, bz] = outline[(i + 1) % outline.length],
+      long = Math.hypot(bx - ax, bz - az);
+    return !gables.some(([x, z]) => {
+      const along = ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / long,
+        off = ((x - ax) * (bz - az) - (z - az) * (bx - ax)) / long;
+      return along > 0 && along < long && Math.abs(off) < ON_GABLE;
+    });
+  });
+
 /**
  * Whether a wall goes up before a pitched roof as a parapet: its `crown` is one and says `overRoof`.
  *
@@ -136,7 +155,7 @@ export function roofBehind(fronts) {
  * @param {import('../builder/city-surface.js').CityFaces} faces
  * @param {number[][]} outline Convex, counter-clockwise from above.
  * @param {{ top: number, roof: object, within: number[][] }} o `top`, the height of the walls; `roof` as a plan has it; `within`, the outline of the storey under it: no eave where the roof meets
- *   another of the same house; `beside`, the outlines of higher houses that stand against it (`higherThan`), at whose walls it ends with its edge and its gutter. Set `roof.soffit` to a separate finish (`surface`, `colour`, `wear`) for the edge and underside; `roof.gutter` hangs a channel under
+ *   another of the same house, and none at a gable, where the roof ends with the wall that goes up to it (`slopingSides`; `roof.gable`, the `surface`, `colour` and `wear` of that wall); `beside`, the outlines of higher houses that stand against it (`higherThan`), at whose walls it ends with its edge and its gutter. Set `roof.soffit` to a separate finish (`surface`, `colour`, `wear`) for the edge and underside; `roof.gutter` hangs a channel under
  *   the eaves, of zinc unless it says `surface`, `colour`, `wear`. `isCovered(x, z)`: whether the roof may lie over a place out of `within`; where a wall goes up before the
  *   roof as a parapet it may not, and there it has neither eave nor gutter (`roofBehind`).
  */
@@ -145,8 +164,10 @@ export function pitchRoof(faces, outline, { top, roof, within, isCovered = null,
     isTiled = roof.surface === 'pantiles',
     steep = Math.hypot(1, slope),
     caps = [],
-    // no eave where it meets another roof of the same house
+    isSloping = slopingSides(outline, roof),
+    // no eave where it meets another roof of the same house, nor at a gable
     isEave = outline.map((from, i) => {
+      if (!isSloping[i]) return false;
       const { frame, length } = wallFrame(from, outline[(i + 1) % outline.length], 0);
       // where a part of it does, the eave goes in under the other
       return ALONG.some(share => {
@@ -161,7 +182,8 @@ export function pitchRoof(faces, outline, { top, roof, within, isCovered = null,
         long = Math.hypot(nextX - x, nextZ - z);
       return (px, pz) => ((nextZ - z) * (px - x) - (nextX - x) * (pz - z)) / long;
     });
-  const covered = piece => (isCovered ? behind(piece, within, isCovered) : [piece]).flatMap(part => clearOf(part, beside)),
+  const depthAt = (x, z) => Math.min(...offs.filter((_, i) => isSloping[i]).map(off => off(x, z))), // from the nearest edge it slopes from
+    covered = piece => (isCovered ? behind(piece, within, isCovered) : [piece]).flatMap(part => clearOf(part, beside)),
     // of a line on the roof what no higher house stands over
     freeOf = ends => {
       if (!beside.length) return [ends];
@@ -179,9 +201,10 @@ export function pitchRoof(faces, outline, { top, roof, within, isCovered = null,
     };
   use(faces, roof);
   offs.forEach((off, i) => {
+    if (!isSloping[i]) return;
     let piece = out;
     offs.forEach((other, k) => {
-      if (k !== i && piece) piece = under(piece, (x, z) => off(x, z) - other(x, z));
+      if (k !== i && isSloping[k] && piece) piece = under(piece, (x, z) => off(x, z) - other(x, z));
     });
     if (!piece) return;
     const [ax, az] = outline[i],
@@ -191,7 +214,8 @@ export function pitchRoof(faces, outline, { top, roof, within, isCovered = null,
     for (const part of covered(piece)) lay(faces, part, (x, z) => top + slope * off(x, z), 1, isTiled ? along : undefined);
     if (isTiled) caps.push(...hips(piece, off).flatMap(ends => (isCovered ? shownOf(ends, within, isCovered) : [ends]).flatMap(freeOf)));
   });
-  if (caps.length) capHips(faces, caps, { roof, heightAt: (x, z) => top + slope * Math.min(...offs.map(off => off(x, z))) });
+  if (caps.length) capHips(faces, caps, { roof, heightAt: (x, z) => top + slope * depthAt(x, z) });
+  if (isSloping.includes(false)) wallGables(faces, outline, { top, roof, isSloping, offs, out, low, within });
   // The fascia and underside may be boarded or rendered even where the slopes are tiled.
   if (roof.soffit) use(faces, roof.soffit);
   out.forEach((from, i) => {
@@ -203,11 +227,11 @@ export function pitchRoof(faces, outline, { top, roof, within, isCovered = null,
   // an eave ends in the line of a parapet round the corner from it, closed there
   if (isCovered)
     out.forEach((from, i) => {
-      if (isEave[i]) return;
+      if (isEave[i] || !isSloping[i]) return;
       const to = out[(i + 1) % out.length],
         { frame } = wallFrame(from, to, 0),
         placeAt = (u, inward = 0) => [from[0] + frame.ax * u - frame.nx * inward, from[1] + frame.az * u - frame.nz * inward],
-        heightAt = u => top + slope * Math.min(...offs.map(off => off(...placeAt(u))));
+        heightAt = u => top + slope * depthAt(...placeAt(u));
       faces.place(frame, OPEN_SKY);
       for (const [u0, u1] of outOfAll([within, ...beside], from, to, -0.01))
         if (isCovered(...placeAt((u0 + u1) / 2, 0.05)))
@@ -219,6 +243,46 @@ export function pitchRoof(faces, outline, { top, roof, within, isCovered = null,
   const seen = convexParts(within).reduce((pieces, part) => pieces.flatMap(piece => cutBy(piece, part).outside), [out]);
   for (const piece of seen.flatMap(each => clearOf(each, beside)))
     if (!isCovered || isCovered(...middleOf(piece))) lay(faces, piece, () => low - EDGE, -1);
+}
+
+// The wall that goes up at a gable, and the end of the eaves beside it.
+function wallGables(faces, outline, { top, roof, isSloping, offs, out, low, within }) {
+  const { slope, gable = {} } = roof,
+    { surface = 'render', colour = 0xe4ddcf, wear = 0.4 } = gable;
+  isSloping.forEach((slopes, i) => {
+    if (slopes) return;
+    const [from, to] = [out[i], out[(i + 1) % out.length]],
+      { frame, length } = wallFrame(from, to, 0),
+      // how far each slope has come at the two ends of the edge
+      ends = offs.filter((_, k) => isSloping[k]).map(off => [off(...from), off(...to)]),
+      heightAt = u => top + slope * Math.min(...ends.map(([a, b]) => a + ((b - a) * u) / length)),
+      turns = ends.flatMap(([a0, a1], k) =>
+        ends.slice(k + 1).flatMap(([b0, b1]) => {
+          const u = (length * (b0 - a0)) / (a1 - a0 - b1 + b0);
+          return u > 0 && u < length ? [u] : [];
+        }),
+      ),
+      over = outline.flatMap(([x, z]) => {
+        const u = (x - from[0]) * frame.ax + (z - from[1]) * frame.az;
+        return u > 0.01 && u < length - 0.01 ? [u] : [];
+      }),
+      marks = [0, ...turns, ...over, length].sort((a, b) => a - b);
+    use(faces, { surface, colour, wear });
+    faces.place(frame, OPEN_SKY);
+    marks.slice(1).forEach((end, k) => {
+      const begin = marks[k],
+        middle = (begin + end) / 2,
+        isEnd = !insidePolygon(within, from[0] + frame.ax * middle - frame.nx * 0.05, from[1] + frame.az * middle - frame.nz * 0.05),
+        foot = isEnd ? low - EDGE : top;
+      if (end - begin < 0.01) return;
+      const [first, last] = [
+        [begin, heightAt(begin), 0],
+        [end, heightAt(end), 0],
+      ];
+      // where it begins at a point, the first three corners must still make a face
+      faces.face([[begin, foot, 0], [end, foot, 0], first[1] - foot < 0.01 ? last : first, last]); // prettier-ignore
+    });
+  });
 }
 
 // A channel under each eave, closed at its ends.
@@ -274,10 +338,12 @@ export function buildChimneys(faces, { top, roof, pieces }) {
       pieces
         .filter(points => insidePolygon(points, x, z))
         .reduce((highest, piece) => {
-          const near = piece.map(([ax, az], i) => {
-            const [bx, bz] = piece[(i + 1) % piece.length];
-            return Math.abs((bz - az) * (x - ax) - (bx - ax) * (z - az)) / Math.hypot(bx - ax, bz - az);
-          });
+          const isSloping = slopingSides(piece, roof),
+            near = piece.flatMap(([ax, az], i) => {
+              const [bx, bz] = piece[(i + 1) % piece.length];
+              if (!isSloping[i]) return [];
+              return Math.abs((bz - az) * (x - ax) - (bx - ax) * (z - az)) / Math.hypot(bx - ax, bz - az);
+            });
           return Math.max(highest, top + slope * Math.min(...near));
         }, top),
     broadest = pieces.reduce((best, piece) => (polygonArea(piece) > polygonArea(best) ? piece : best)),

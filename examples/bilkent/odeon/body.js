@@ -8,11 +8,18 @@ import { dressOdeon, dressStage } from './dressing.js';
 import { AT, CHAIR, rows } from './figures.js';
 import { buildEnds } from './ends.js';
 import { buildForecourt } from './forecourt.js';
-import { buildBooths, buildFoyer, buildStage, buildTowers, buildWings } from './house.js';
+import { buildBooths, buildFoyer, buildStage, buildTowers } from './house.js';
 import { createMason } from './mason.js';
 import { buildCloth, buildStays, buildSteel, glassNet } from './roof.js';
+import { buildWings } from './wings.js';
 
 const ROOFED = 0.42; // the share of the sky that is left under the stretched skin
+
+// Whether a corner is of the rows' last wall and looks away from them, to the wood, or of its two ends, that look to the front
+const isBehind = ([x, , z], [nx, , nz]) => {
+  const far = Math.hypot(x, z);
+  return (far > 45 && x * nx + z * nz > 0.7 * far) || (far > 41 && x > 2.5 && nx > 0.9);
+};
 
 /**
  * All of it that is stone, steel and wood.
@@ -22,13 +29,14 @@ const ROOFED = 0.42; // the share of the sky that is left under the stretched sk
  */
 export function odeonBody() {
   const mason = createMason(),
-    theatre = rows();
-  roofed(mason.faces, ROOFED, () => {
-    theatre.build(mason.faces);
-    buildStage(mason);
-    buildBooths(mason, theatre);
-    dressStage(mason);
-  });
+    theatre = rows(),
+    under = () => {
+      theatre.build(mason.faces);
+      buildStage(mason);
+      buildBooths(mason, theatre);
+      dressStage(mason);
+    };
+  roofed(mason.faces, ROOFED, under, isBehind);
   mason.solids.push(...theatre.solids);
   buildTowers(mason);
   buildFoyer(mason);

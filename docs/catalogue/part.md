@@ -502,6 +502,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `cupHeld` of `geometry/props/paper-cup.js`: [its smallest example](geometry-props-m-r.md#a-coffee-to-carry-away-a-cup-its-sleeve-and-its-lid-and-how-a-hand-holds-them).
 
+## A coffered ceiling over a loggia, a porch or a hall, beams both ways seen from below
+
+`cofferedCeiling` of `geometry/premises/coffered-ceiling.js`: [its smallest example](geometry-premises.md#a-coffered-ceiling-over-a-loggia-a-porch-or-a-hall-beams-both-ways-seen-from-below).
+
 ## A coffin or a tomb of stone, open or shut
 
 `stoneCoffin` of `geometry/props/tomb-parts.js`: [its smallest example](geometry-props-s-z.md#a-coffin-or-a-tomb-of-stone-open-or-shut).
@@ -1046,6 +1050,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createTerraceGates` of `geometry/towns/fort-terrace-gates.js`: [its smallest example](geometry-towns-a-f.md#a-gate-in-the-wall-of-a-terrace-with-the-ramp-or-the-steps-up-to-it).
 
+## A gate of steel slats, a tall gate to a stand, a yard or a stage door
+
+`slatGate` of `geometry/towns/slat-gate.js`: [its smallest example](geometry-towns-s-z.md#a-gate-of-steel-slats-a-tall-gate-to-a-stand-a-yard-or-a-stage-door).
+
 ## A gate, a portcullis, a drawbridge or a barrier of my own
 
 `gateway` of `geometry/machines/gate-parts.js`: [its smallest example](geometry-machines.md#a-gate-a-portcullis-a-drawbridge-or-a-barrier-of-my-own).
@@ -1170,6 +1178,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createFigureContact` of `motion/people/figure-contact.js`: [its smallest example](motion-people.md#a-hand-laid-on-a-shoulder-a-handshake-a-push-that-the-other-answers).
 
+## A hand rail on brackets along a wall, a rail on posts up a flight of steps, beside a ramp or along a landing
+
+`layHandRail` of `geometry/premises/hand-rail.js`: [its smallest example](geometry-premises.md#a-hand-rail-on-brackets-along-a-wall-a-rail-on-posts-up-a-flight-of-steps-beside-a-ramp-or-along-a-landing).
+
 ## A hand that comes to a cup, a rail or a rope with the elbow where a person's goes
 
 `createArmReach` of `motion/bodies/arm-reach.js`: [its smallest example](motion-bodies.md#a-hand-that-comes-to-a-cup-a-rail-or-a-rope-with-the-elbow-where-a-persons-goes).
@@ -1274,9 +1286,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `glassMount` of `geometry/land/glass-mount.js`: [its smallest example](geometry-land-g-l.md#a-hill-a-keep-or-a-great-block-of-obsidian-jet-or-ice-broken-in-curving-planes).
 
-## A hipped roof of tiles over any convex outline, with caps on its hips and chimneys
+## A hipped roof of tiles over any convex outline, or one with gables where they are told, with caps on its hips and chimneys
 
-`pitchRoof` of `geometry/premises/pitched-roof.js`: [its smallest example](geometry-premises.md#a-hipped-roof-of-tiles-over-any-convex-outline-with-caps-on-its-hips-and-chimneys).
+`pitchRoof` of `geometry/premises/pitched-roof.js`: [its smallest example](geometry-premises.md#a-hipped-roof-of-tiles-over-any-convex-outline-or-one-with-gables-where-they-are-told-with-caps-on-its-hips-and-chimneys).
 
 ## A hole broken through a wall, with its bricks lying before it
 
@@ -2009,6 +2021,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A prayer room or a hall of assembly: a rowed carpet, a niche, steps to speak from
 
 `rowedCarpet` of `geometry/props/devotion-parts.js`: [its smallest example](geometry-props-a-f.md#a-prayer-room-or-a-hall-of-assembly-a-rowed-carpet-a-niche-steps-to-speak-from).
+
+## A prefabricated security cabin at a side gate, red and white flexible posts along a kerb, a guide pylon at an entrance
+
+`DRIVE_THINGS` of `geometry/towns/drive-things.js`: [its smallest example](geometry-towns-a-f.md#a-prefabricated-security-cabin-at-a-side-gate-red-and-white-flexible-posts-along-a-kerb-a-guide-pylon-at-an-entrance).
 
 ## A pressure regulator, a round inspection window or a chamber with supply lines
 
@@ -2893,6 +2909,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A wall, a roof, a door or a chimney for a house of my own kind
 
 `drumWall` of `geometry/towns/house-parts.js`: [its smallest example](geometry-towns-g-l.md#a-wall-a-roof-a-door-or-a-chimney-for-a-house-of-my-own-kind).
+
+## A washing machine, a dryer, a built-in oven with a microwave, a bed with drawers under it
+
+`frontLoader` of `geometry/props/dwelling-parts.js`: [its smallest example](geometry-props-a-f.md#a-washing-machine-a-dryer-a-built-in-oven-with-a-microwave-a-bed-with-drawers-under-it).
 
 ## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket, a cage for bags of rubbish
 
@@ -4270,6 +4290,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `dealTrades` of `geometry/towns/shop-trades.js`: [its smallest example](geometry-towns-s-z.md#shops-with-names-and-goods-that-fit-no-two-alike-next-to-one-another).
 
+## Side roads and drives that come out on a road with kerbs, by round corners or over a lowered kerb
+
+`roadsEndingOn` of `geometry/ground/road-mouths.js`: [its smallest example](geometry-ground.md#side-roads-and-drives-that-come-out-on-a-road-with-kerbs-by-round-corners-or-over-a-lowered-kerb).
+
 ## Single shade trees in courtyards, gardens and on a village green
 
 `createShadeTrees` of `rendering/plants/plant-shade-trees.js`: [its smallest example](rendering-plants.md#single-shade-trees-in-courtyards-gardens-and-on-a-village-green).
@@ -5413,6 +5437,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Woods and meadows with ragged edges, that leave farms and hamlets free
 
 `createLandGrowth` of `geometry/land/land-growth.js`: [its smallest example](geometry-land-g-l.md#woods-and-meadows-with-ragged-edges-that-leave-farms-and-hamlets-free).
+
+## Workers that do many jobs for one large house
+
+`askOfHouse` of `geometry/premises/held-plans.js`: [its smallest example](geometry-premises.md#workers-that-do-many-jobs-for-one-large-house).
 
 ## Wreckage, leaves or bones that a whirlwind carries up
 
