@@ -2,7 +2,7 @@
  * The prayer hall from the carpet to the crown. The framed reliefs and the figures in the ceiling stand for the calligraphy.
  * @module
  */
-import { mirrorPlaces } from 'roamwright/math/plane/turned.js';
+import { mirrorPlaces, turnedAbout } from 'roamwright/math/plane/turned.js';
 import { at, CARVED, CREAM, EAST, GILT, LIGHT_OAK, NORTH, OAK, RISE, WEST } from '../mosque-inside.js';
 
 const TRAVERTINE = 0xe2d5bb,
@@ -58,8 +58,8 @@ const MIDDLE = 1.9,
     core: 0x966a49,
   },
   ANGLE = (-3 * Math.PI) / 4,
-  // Distance along the inward normal from the diagonal stone behind each roundel.
-  corners = out => mirrorPlaces([[8.35 - out * Math.SQRT1_2, 10.25 - out * Math.SQRT1_2, ANGLE]]),
+  // Layer the stone, frame and relief along the same diagonal wall.
+  qiblaBay = turnedAbout(8.35, 10.25, ANGLE),
   INLAY = { of: 'stone', color: 0xe2d7c7, figure: 0xb49563, points: 24, skip: 10, rings: 3, line: 0.026 };
 
 const GRILLE = { foot: 0, frame: 0.046, each: 0.22, broad: 0.018, wood: LIGHT_OAK },
@@ -80,7 +80,7 @@ export const FITTINGS = [
     { ...PIERS, deep: 3.22 },
   ),
   at('foldedPier', mirrorPlaces([[4.29, -9.35]]), { ...PIERS, deep: 1.8 }),
-  at('foldedPier', corners(-0.08), {
+  at('foldedPier', mirrorPlaces([[...qiblaBay(0, -0.08), ANGLE]]), {
     wide: 8.44,
     high: SOFFIT,
     deep: 0.16,
@@ -114,7 +114,7 @@ export const FITTINGS = [
     ]),
     { y: SOFFIT, wide: 0.17, out: 0.045, light: 2.2 },
   ),
-  at('shopSign', corners(-0.01), {
+  at('shopSign', mirrorPlaces([[...qiblaBay(0, -0.01), ANGLE]]), {
     y: 1.9,
     wide: 3.1,
     high: 3.1,
@@ -125,7 +125,7 @@ export const FITTINGS = [
     color: INLAY.color,
     frameColor: INLAY.figure,
   }),
-  at('starRoundel', corners(0.04), { ...INLAY, y: 3.45, wide: 2.87 }),
+  at('starRoundel', mirrorPlaces([[...qiblaBay(0, 0.04), ANGLE]]), { ...INLAY, y: 3.45, wide: 2.87 }),
   // One deep opening between the sloping stone reveals. Its tiers run the full width under the lintel.
   at('wallNiche', [[0, 13.53, NORTH]], {
     wide: 2.08,
