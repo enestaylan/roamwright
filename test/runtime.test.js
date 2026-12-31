@@ -132,6 +132,29 @@ test('who is in a hurry is sent to a worker that has done such a job, not to an 
   assert.deepEqual(by, [['tile', 'tile', 'other', 'other', 'tile'], []]);
 });
 
+test('who is in a hurry is sent to a worker that holds what the job needs, whatever other job it was given that for', async t => {
+  const by = [[], []],
+    lasting = { ground: 300, whole: 5, other: 150, tile: 2 },
+    workers = by.map(took =>
+      endpoint(
+        t,
+        Object.fromEntries(
+          Object.entries(lasting).map(([job, ms]) => [job, () => (took.push(job), new Promise(resolve => setTimeout(resolve, ms)))]),
+        ),
+      ),
+    ),
+    pool = createPool({ startWorkers: () => workers, idleMs: 1 });
+  pool.prepare('ground', null, 0.5);
+  await pool.run('whole', null, [], 'ground');
+  await pool.run('other');
+  const other = pool.run('other'), // the first has this to do, the second nothing
+    began = performance.now();
+  await pool.hurry(() => pool.run('tile', null, [], 'ground'));
+  assert.ok(performance.now() - began < 260);
+  await other;
+  assert.deepEqual(by, [['ground', 'whole', 'other', 'other', 'tile'], []]);
+});
+
 test('a rested pool keeps as many workers of a preparation as are to stay warm', async t => {
   const ended = [];
   const workers = [0, 1, 2].map(index => {

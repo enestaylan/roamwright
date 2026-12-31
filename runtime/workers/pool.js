@@ -380,15 +380,19 @@ export function createPool({
     return (isFirst ? (first ?? later) : (later ?? first)) ?? cost * ORDINARY;
   }
   const isLong = task => !task.isUrgent && !lasts.get(task.job)?.makesWay && lastsFor(task, false) > LONG;
-  // How much lies before `next` if it is given to it now, by what the jobs cost; for one in a hurry the milliseconds until it is done.
+  // How much lies before `next` if it is given to it now, by what the jobs cost; for one in a hurry the milliseconds until it is done, with what this worker must
+  // first be given for it, or already waits to work through.
   function load(slot, next) {
     if (!isHurrying) return slot.tasks.reduce((sum, task) => sum + task.cost, 0);
     const [first, ...others] = slot.tasks,
-      own = lastsFor(next, !slot.did.has(next.job));
+      { needs } = next,
+      toRead = !needs || slot.holds.has(needs) ? 0 : lastsFor({ job: needs, cost: (preparations.get(needs) ?? UNNAMED).cost }, true),
+      own = toRead + lastsFor(next, !slot.did.has(next.job));
     if (!first) return own;
     const most = lasts.get(first.job)?.makesWay && !first.isUrgent ? STEP : lastsFor(first, first.isFirst),
       left = Math.max(most - (performance.now() - slot.since), most / 4, STEP); // (one that takes longer than usual may take longer still)
-    return others.reduce((sum, task) => (task.isUrgent ? sum + lastsFor(task, task.isFirst) : sum), left + own);
+    const upTo = needs ? others.findLastIndex(({ prepares }) => prepares === needs) : -1;
+    return others.reduce((sum, task, i) => (task.isUrgent || i <= upTo ? sum + lastsFor(task, task.isFirst) : sum), left + own);
   }
   // Long jobs leave one worker to whoever comes in a hurry.
   function sparing(taking, job, cost) {
@@ -454,12 +458,12 @@ export function createPool({
     if (!awake().length) return noWorkers();
     if (elastic && slots.every(slot => slot.tasks.length || slot.worn || slot.ahead)) grow();
     const taking = sparing(fresh(), job, cost);
-    const next = { job, cost };
+    const next = { job, cost, needs };
     let least = leastBusy(taking, next);
     if (needs && !least.holds.has(needs)) {
       const holding = taking.filter(slot => slot.holds.has(needs)),
         preparation = preparations.get(needs) ?? UNNAMED;
-      if (holding.length && load(leastBusy(holding, next), next) <= load(least, next) + preparation.cost * (isHurrying ? ORDINARY : 1))
+      if (holding.length && load(leastBusy(holding, next), next) <= load(least, next) + (isHurrying ? 0 : preparation.cost))
         least = leastBusy(holding, next);
       else {
         least.holds.add(needs);
