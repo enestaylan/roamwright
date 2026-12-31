@@ -38,18 +38,32 @@ export const onLanding = chord => {
 
 /**
  * Places round the drum's middle, the same on either side of the axis.
- * @param {number} radius Metres from it. @param {number} from Radians off the axis. @param {number} to @param {number} many On each side.
- * @param {number} [turn] Of `placesOnArc`.
- * @param {number[]} [sides] 1 to the north, -1 to the south.
+ * @param {number} radius Metres from it.
+ * @param {object} row
+ * @param {number} row.from Radians off the axis.
+ * @param {number} row.to Radians off the axis.
+ * @param {number} row.many How many on each side.
+ * @param {number} [row.turn=0] Radians, as `placesOnArc` takes them.
+ * @param {number[]} [row.sides=[1, -1]] 1 to the north, -1 to the south.
  * @returns {number[][]} `[x, z, yaw]`
  */
-export const round = (radius, from, to, many, turn = 0, sides = [1, -1]) =>
+export const round = (radius, { from, to, many, turn = 0, sides = [1, -1] }) =>
   sides.flatMap(side => placesOnArc({ at: DRUM_CENTRE, radius, from: Math.PI + side * from, to: Math.PI + side * to, many }, turn));
 
-/** A line from the drum's middle outwards, for a cut. @param {number} off Radians from the axis, to the north. */
+/**
+ * A line from the drum's middle outwards, for a cut.
+ * @param {number} off Radians from the axis, to the north.
+ * @returns {number[][]} Its two ends, the inner first.
+ */
 export const spoke = off => [DRUM_CENTRE, [DRUM_CENTRE[0] - 50 * Math.cos(off), AXIS - 50 * Math.sin(off)]];
 
-/** What is left of some places when those too near a column are taken away. */
+/**
+ * What is left of some places when those too near to a column are taken away.
+ * @param {number[][]} places `[x, z, yaw]`
+ * @param {number[][]} columns `[x, z]`
+ * @param {number} reach Metres between the two middles that must be free.
+ * @returns {number[][]}
+ */
 export const clearOf = (places, columns, reach) => places.filter(([x, z]) => columns.every(([u, v]) => Math.hypot(x - u, z - v) > reach));
 
 /** The columns stand over one another on every floor of the drum. */

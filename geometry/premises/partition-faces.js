@@ -72,7 +72,12 @@ export function buildGlassWall(faces, { across: [u0, u1], up: [v0, v1], holes, l
  * The half of a window in an inner wall that looks into one room: its lining, its frame on the plaster and its bars.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces Set on the wall's middle, the room before it.
- * @param {object} hole Of `windowsBetween`. @param {number} out Metres from the wall's middle to its face.
+ * @param {object} hole Of `windowsBetween`, in metres along the wall and up.
+ * @param {number} hole.u0 Its left side. @param {number} hole.u1 Its right side.
+ * @param {number} hole.v0 Its foot. @param {number} hole.v1 Its head.
+ * @param {number[]} hole.panes How many columns and rows of panes.
+ * @param {object} hole.frame `{ of, colour, wear, wide, bar }`, `wide` and `bar` in metres.
+ * @param {number} out Metres from the wall's middle to its face.
  * @param {import('../builder/city-surface.js').CityFaces | null} panes Takes the glass; null in the second of its rooms.
  */
 export function buildInnerWindow(faces, { u0, u1, v0, v1, panes: [columns, rows], frame }, out, panes) {

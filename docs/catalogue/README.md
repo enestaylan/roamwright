@@ -2939,7 +2939,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 92 components, 10 other modules
+- [geometry/premises](geometry-premises.md): 92 components, 12 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 95 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 95 components, 54 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 47 components, 0 other modules

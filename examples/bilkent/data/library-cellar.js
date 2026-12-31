@@ -97,10 +97,22 @@ export const inalcik = {
   sides: { landing: PARTITION },
   doors: [{ to: 'landing', wide: 0.95, look: { of: 'wood', color: PINE, panes: [1, 2] } }],
   things: [
-    { ...OLD, places: round(24.6, 0.42, 0.94, 6, EAST, [1]) },
-    { ...OLD, wide: 2.7, places: round(18.6, 0.5, 0.92, 4, EAST, [1]) },
-    { thing: 'tubeTable', wide: 1.6, deep: 0.9, top: MAPLE, frame: { color: 0x2c2d2f }, places: round(29.4, 0.5, 0.8, 3, 0, [1]) },
-    { ...CHAIR, shell: { shell: 0xd8cbb4, pad: 0xd8cbb4 }, frame: { color: 0x2c2d2f }, places: round(28.6, 0.485, 0.815, 6, 0, [1]) },
+    { ...OLD, places: round(24.6, { from: 0.42, to: 0.94, many: 6, turn: EAST, sides: [1] }) },
+    { ...OLD, wide: 2.7, places: round(18.6, { from: 0.5, to: 0.92, many: 4, turn: EAST, sides: [1] }) },
+    {
+      thing: 'tubeTable',
+      wide: 1.6,
+      deep: 0.9,
+      top: MAPLE,
+      frame: { color: 0x2c2d2f },
+      places: round(29.4, { from: 0.5, to: 0.8, many: 3, sides: [1] }),
+    },
+    {
+      ...CHAIR,
+      shell: { shell: 0xd8cbb4, pad: 0xd8cbb4 },
+      frame: { color: 0x2c2d2f },
+      places: round(28.6, { from: 0.485, to: 0.815, many: 6, sides: [1] }),
+    },
   ],
 };
 const DESK = [-31.6, -1.4];
@@ -134,7 +146,10 @@ export const yucel = {
       ...OLD,
       wood: 0xeceae4,
       metal: 0xe6e4de,
-      places: [...round(18.4, 0.5, 0.92, 5, EAST, [-1]), ...round(24.4, 0.6, 0.94, 5, EAST, [-1])],
+      places: [
+        ...round(18.4, { from: 0.5, to: 0.92, many: 5, turn: EAST, sides: [-1] }),
+        ...round(24.4, { from: 0.6, to: 0.94, many: 5, turn: EAST, sides: [-1] }),
+      ],
     },
     { thing: 'castOnPlinth', places: [[-21.6, 9, -EAST]] },
     { thing: 'tubeTable', wide: 1.5, deep: 0.9, top: MAPLE, frame: STEEL, places: [[-31, 10.2, 0.4]] },

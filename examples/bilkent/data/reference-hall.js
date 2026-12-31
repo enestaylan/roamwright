@@ -6,15 +6,18 @@
 import { facingSeats } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRUM_CENTRE } from './library.js';
 
-const AXIS = DRUM_CENTRE[1],
-  MAPLE = { of: 'wood', color: 0xe2cfa9 },
-  STEEL = { color: 0x888885 },
-  CHAIR = { thing: 'shellChair', shell: { shell: 0x393a36, pad: 0x731f2b }, frame: STEEL },
-  TALL = { thing: 'bookStack', wide: 3.6, wood: 0xbda436, full: 0.91 },
-  COLUMN = { wide: 0.56, colour: 0xfffba8, surface: 'paint' };
+const AXIS = DRUM_CENTRE[1];
 
-/** What every reading floor of both blocks is furnished with. */
-export { CHAIR, MAPLE, STEEL, TALL, COLUMN };
+/** The pale top of every table and desk in both blocks. */
+export const MAPLE = { of: 'wood', color: 0xe2cfa9 };
+/** Their grey legs. */
+export const STEEL = { color: 0x888885 };
+/** The grey shell with a dark red seat that stands on every reading floor. */
+export const CHAIR = { thing: 'shellChair', shell: { shell: 0x393a36, pad: 0x731f2b }, frame: STEEL };
+/** A stack as high as one reaches, between oak ends. */
+export const TALL = { thing: 'bookStack', wide: 3.6, wood: 0xbda436, full: 0.91 };
+/** The square cream columns of the drum. */
+export const COLUMN = { wide: 0.56, colour: 0xfffba8, surface: 'paint' };
 
 const LOW = {
   thing: 'bookStack',
@@ -45,7 +48,12 @@ const CARREL = {
   },
 };
 
-/** Four-seat tables and six-seat window carrels, each `[x, z, yaw]`, with their chairs. */
+/**
+ * Tables and divided desks with their chairs.
+ * @param {number[][]} tables Middles `[x, z, yaw]` of tables for four.
+ * @param {number[][]} carrels Middles of desks for six, three on either side of the screen.
+ * @returns {object[]} Rows for a room's `things`.
+ */
 export function study(tables, carrels) {
   return [
     { ...TABLE, places: tables },

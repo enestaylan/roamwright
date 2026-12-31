@@ -70,6 +70,7 @@ export const booth = {
 };
 /** What stands between a booth and the hall. */
 export const FRAMED = { windows: { sill: 0.95, head: 2.12, wide: 1.15, apart: 0.3, frame: { colour: WOOD, wide: 0.09 } } };
+/** Its door, of one pane in the same dark wood. */
 export const boothDoor = { wide: 0.88, high: 2.08, look: { of: 'wood', color: WOOD, panes: [1, 1] } };
 
 /** The closed rooms in the middle of the hall. */

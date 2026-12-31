@@ -64,10 +64,13 @@ export const studyHall = {
       thing: 'journalRack',
       wide: 3.2,
       high: 2.05,
-      places: round(17, 0.21, 0.21, 1, EAST).map(([x, z, yaw], i) => [x, z, i ? yaw : yaw + Math.PI]),
+      places: round(17, { from: 0.21, to: 0.21, many: 1, turn: EAST }).map(([x, z, yaw], i) => [x, z, i ? yaw : yaw + Math.PI]),
     },
-    { ...STACK, places: round(17.8, 0.36, 0.9, 6, EAST) },
-    ...study(clearOf(clearOf(round(24.6, 0.16, 0.86, 5), COLUMNS, 1.35), pods, 2.7), round(30.2, 0.13, 0.97, 8)),
+    { ...STACK, places: round(17.8, { from: 0.36, to: 0.9, many: 6, turn: EAST }) },
+    ...study(
+      clearOf(clearOf(round(24.6, { from: 0.16, to: 0.86, many: 5 }), COLUMNS, 1.35), pods, 2.7),
+      round(30.2, { from: 0.13, to: 0.97, many: 8 }),
+    ),
     { thing: 'computerPlace', top: MAPLE, places: pods.flatMap(([x, z]) => [[x - 0.42, z, -EAST], [x + 0.42, z, EAST]]) }, // prettier-ignore
     {
       thing: 'lowWall',
@@ -81,9 +84,9 @@ export const studyHall = {
     },
     { thing: 'swivelChair', places: pods.flatMap(([x, z]) => [[x - 1.15, z, EAST], [x + 1.15, z, -EAST]]) }, // prettier-ignore
     bins(COLUMNS.slice(0, 6).map(([x, z]) => [x, z + 0.46])),
-    { thing: 'ceilingCassette', y: 3.36, places: round(23, 0, 0.62, 2) },
-    { thing: 'openBook', y: 0.74, places: round(29.9, 0.13, 0.61, 3) },
-    { thing: 'papers', y: 0.74, places: round(30.5, 0.25, 0.73, 3) },
+    { thing: 'ceilingCassette', y: 3.36, places: round(23, { from: 0, to: 0.62, many: 2 }) },
+    { thing: 'openBook', y: 0.74, places: round(29.9, { from: 0.13, to: 0.61, many: 3 }) },
+    { thing: 'papers', y: 0.74, places: round(30.5, { from: 0.25, to: 0.73, many: 3 }) },
   ],
 };
 
@@ -92,12 +95,12 @@ export const stackHall = {
   ...hall,
   columns,
   things: [
-    { ...STACK, text: 'PR  PS', places: round(17.7, 0.19, 0.91, 8, EAST) },
-    { ...STACK, text: 'PT  SK', places: clearOf(round(24, 0.13, 0.9, 9, EAST), COLUMNS, 1.6) },
-    ...study([], round(30.2, 0.2, 0.95, 5)),
+    { ...STACK, text: 'PR  PS', places: round(17.7, { from: 0.19, to: 0.91, many: 8, turn: EAST }) },
+    { ...STACK, text: 'PT  SK', places: clearOf(round(24, { from: 0.13, to: 0.9, many: 9, turn: EAST }), COLUMNS, 1.6) },
+    ...study([], round(30.2, { from: 0.2, to: 0.95, many: 5 })),
     { thing: 'tubeTable', wide: 1.5, deep: 0.8, top: MAPLE, frame: STEEL, places: [[-37.6, AXIS, EAST]] },
     bins(COLUMNS.slice(2, 4).map(([x, z]) => [x, z + 0.46])),
-    { thing: 'ceilingCassette', y: 3.36, places: round(27, 0.3, 0.8, 2) },
+    { thing: 'ceilingCassette', y: 3.36, places: round(27, { from: 0.3, to: 0.8, many: 2 }) },
   ],
 };
 
