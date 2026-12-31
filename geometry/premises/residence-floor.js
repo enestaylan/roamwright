@@ -45,6 +45,7 @@ export function linesBetween(middles, from, to) {
  * @param {string} o.to The room their doors lead to. @param {number} o.first The number of the first one.
  * @param {number} [o.step=1] From one number to the next. @param {number} [o.seed=1]
  * @param {number | number[]} [o.most=3] No more than so many sleep in one, or in each by its place in the row. @param {number} [o.wood] Of their furniture. @param {number[]} [o.covers]
+ * @param {number} [o.dries] In what share of them washing dries by the window, as `bedroom` has it; 0 for none.
  * @param {number} [o.outer=0.35] How thick the outer wall is, metres.
  * @param {number[]} [o.ends] How much of the walls at the row's two ends is within it: half an inner wall, or `outer`. @param {object} [o.door] More words of each door. @param {object} [o.more] More words of each room.
  * @returns {object[]} The rooms, as the `parts` of a cut.
@@ -61,6 +62,7 @@ export function bedroomsAlong({
   most = 3,
   wood,
   covers = COVERS,
+  dries,
   outer = 0.35,
   ends = [INNER, INNER],
   door = {},
@@ -81,7 +83,7 @@ export function bedroomsAlong({
     return {
       name: String(first + i * step),
       use: bedroom({
-        ...{ sleepers, deep, isMirrored, ...(wood !== undefined && { wood }) },
+        ...{ sleepers, deep, isMirrored, dries, ...(wood !== undefined && { wood }) },
         covers: [0, 1, 2].map(j => covers[(from + j * 3) % covers.length]),
         cloth: CHAIRS[Math.floor(chance() * CHAIRS.length)],
         left: 0.6 + chance() * 2.2,

@@ -103,3 +103,11 @@ test('a place nobody has moved into has nothing of anybody', () => {
   const names = furnished(1, 2.8, 3.5, 4, 0).placed.map(({ thing }) => thing);
   for (const thing of Object.keys(LIVED)) assert.ok(!names.includes(thing), thing);
 });
+
+test('washing dries in as many rooms as one says, and in none where it is not to be seen', () => {
+  const racks = told =>
+    Array.from({ length: 200 }, (_, seed) => bedroom({ ...told, seed })).filter(use => use.some(({ thing }) => thing === 'clothesHorse'))
+      .length;
+  assert.equal(racks({ dries: 0 }), 0);
+  assert.ok(racks({}) > 0 && racks({ dries: 0.5 }) > racks({}));
+});

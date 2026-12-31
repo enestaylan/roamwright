@@ -51,12 +51,13 @@ const CARTON = 0xb08d62,
  * @param {number} [o.left=1.6] How much one has about, 0 to 4: 0 for a place nobody has moved into, of which all stays empty.
  * @param {number} [o.desk=1.2] Metres of the desk they have.
  * @param {number} [o.press=0.8] And of the wardrobe.
+ * @param {number} [o.dries=0.07] In what share of the rooms a rack with washing stands by the window; 0 where washing is never seen.
  * @param {(long: number) => { against: string, along: number }} o.over Where on the wall over the bed what is so many metres long has its place, as a use's rows say it.
  * @returns {{ full: number, bed: object, desk: Array, wardrobe: Array, walls: import('./room-uses.js').Placed[], floor: object[], rug: object | null }} How `full` a `boxShelf` is; words
  *   for the row of the bed (`bears`, `down`); what the desk and the wardrobe bear; rows for the wall over the bed; and what stands on the floor, `along` a wall from
  *   the window (1) to the door (0), for the caller to say by which wall; the rack `isByWindow`; and what a `rug` is told, for the middle of the room.
  */
-export function belongings({ seed = 1, left = 1.6, desk = 1.2, press = 0.8, over }) {
+export function belongings({ seed = 1, left = 1.6, desk = 1.2, press = 0.8, dries = 0.07, over }) {
   if (!left) return { full: 0, bed: {}, desk: [], wardrobe: [], walls: [], floor: [], rug: null };
   const chance = mulberry32(seed * 2713 + 17),
     much = Math.min(1, 0.45 + left * 0.25), // one who has little about has less of everything
@@ -65,7 +66,7 @@ export function belongings({ seed = 1, left = 1.6, desk = 1.2, press = 0.8, over
     toy = has(0.3),
     blanket = has(0.5),
     box = has(0.6),
-    dries = has(0.07),
+    isDrying = has(dries),
     moved = has(0.2),
     lamplit = chance() < 0.5 ? -1 : 1;
   return {
@@ -96,7 +97,7 @@ export function belongings({ seed = 1, left = 1.6, desk = 1.2, press = 0.8, over
     rug: has(0.8) ? { wide: 0.7, deep: 1.1 + 0.3 * chance(), ...pickR(chance, RUGS) } : null,
     floor: [
       ...(moved ? [{ thing: 'storageBox', along: 0.3, told: { wide: 0.44, deep: 0.34, high: 0.3, lid: 0, color: CARTON } }] : []),
-      ...(dries
+      ...(isDrying
         ? [
             {
               thing: 'clothesHorse',

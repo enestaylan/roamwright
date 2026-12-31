@@ -63,6 +63,7 @@ export function doorOfBedroom(sleepers, wide, isMirrored = false) {
  * @param {number} [o.cloth] Of the chairs.
  * @param {number} [o.left=1.6] How much lies about on each desk, 0 to 4 things in the mean; 0 for a room nobody has moved into.
  * @param {number} [o.seed=1] Whose room it is: what is on the shelves and the walls, by the beds and on the wardrobes. Give each room its own.
+ * @param {number} [o.dries] In what share of the rooms a rack with washing stands by the window, as `belongings` has it; 0 for none.
  * @param {boolean} [o.fridge=true] Whether it has a small refrigerator.
  * @returns {import('./room-uses.js').Placed[]} A use, as `ROOM_USES` has them.
  */
@@ -75,6 +76,7 @@ export function bedroom({
   cloth = 0x23262b,
   left = 1.6,
   seed = 1,
+  dries,
   fridge = true,
 } = {}) {
   const side = isMirrored ? 'right' : 'left',
@@ -101,7 +103,7 @@ export function bedroom({
       sleepers === 3 && i === 2
         ? { against: 'front', along: 1 - corner }
         : { against: side, along: from(side, middle((sleepers < 3 ? [1.05, 3.1] : [0.5, 2.05])[i], long)) },
-    theirs = places.map(i => belongings({ left, seed: seed * 17 + i, desk, press, over: long => overBed(i, long) }));
+    theirs = places.map(i => belongings({ left, dries, seed: seed * 17 + i, desk, press, over: long => overBed(i, long) }));
   return [
     ...beds.map(({ head: end, ...where }, i) => ({
       ...{ thing: 'drawerBed', ...where, off: 0.02, needed: true },
