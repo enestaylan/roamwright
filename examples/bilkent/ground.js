@@ -63,6 +63,7 @@ import { courtGround } from './lojmans/courts.js';
 import { CLEARING, LOWER_COVER, LOWER_GRASS, LOWER_WALL } from './around/lower-bank.js';
 import { SLOT } from './around/slot-path.js';
 import { DRY_DITCH, VERGE_COVER, VERGE_GRASS } from './around/eastern-verge.js';
+import { DORM_SLOPE_COVER } from './around/dorm-slope.js';
 import { HILL_BARE, HILL_COVER, HILL_GRASS, HILL_TRACKS, OLD_TRACE } from './around/east-hill.js';
 import { GARDEN_TRACKS } from './around/market-bank.js';
 import { coveredGround, quarterCover } from './lojmans/cover.js';
@@ -188,6 +189,7 @@ const LEAF_BED = { grass: 0x606646 };
 // Both grids sample the same soil where a slope crosses their common edge.
 const banks = [
   ...quarterCover(),
+  ...DORM_SLOPE_COVER,
   ...HILL_COVER,
   ...[CLEARING, WEST_CUT].map(points => ({ points, soft: 3, dry: 0.3, tones: LEAF_BED })),
   LOWER_COVER,
@@ -198,7 +200,8 @@ const grassOfCampus = () =>
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
     areas: [
       ...dryCover(),
-      { points: SOUTH_FIELD.straw, soft: 18, dry: 0.95, damp: 0, worn: 0, tones: { straw: STEPPE.colour } },
+      // the same straw as on the hills it runs out into, trodden through here and there
+      { points: SOUTH_FIELD.straw, soft: 28, dry: 0.95, damp: 0, worn: 0.24, tones: { grass: 0x74734f, straw: 0x897d65, earth: 0xa39478 } },
       ...WOODS.map(line => ({
         points: readMapLine(line),
         soft: 2.5,

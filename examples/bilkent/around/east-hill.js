@@ -22,8 +22,8 @@ const north = read('366,58 380,57 400,57 420,60 428,70 414,80 400,92 384,98 366,
   dry = { dryGrass: 6, thistle: 3, underwood: 1 },
   scrub = { underwood: 4, dryGrass: 3, thistle: 2, yarrow: 1 };
 
-const TONES = { grass: 0x74734f, straw: 0x897d65, earth: 0x978769, stones: 0x9d917d },
-  straw = { soft: 9, dry: 0.95, damp: 0, stony: 0.26, worn: 0.26, tones: TONES },
+const TONES = { grass: 0x74734f, straw: 0x897d65, earth: 0xb3a386, stones: 0x9d917d },
+  straw = { soft: 9, dry: 0.95, damp: 0, stony: 0.26, worn: 0.2, tones: TONES },
   litter = { soft: 9, dry: 0.86, damp: 0, stony: 0.16, worn: 0.32, tones: { ...TONES, straw: 0x7c6f54 } },
   // Where the fork of the drive is driven over and left bare.
   BARE = [

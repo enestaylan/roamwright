@@ -8,10 +8,22 @@ import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 
 // What feet, rain and sun leave of the ground here: straw, grit, broken stone.
 const TONES = { grass: 0x6e6b49, straw: 0x897a62, earth: 0x8c7c62, stones: 0x877c69 },
+  // Dry tufts stand on both sides of where the earth breaks through, so that no line shows.
+  RIM = [1, -1].map(side => ({
+    kinds: ['dryGrass', 'dryGrass', 'thistle', 'dryGrass', 'yarrow'],
+    every: 0.62,
+    side,
+    back: -0.5,
+    deep: 1.7,
+    loose: 0.7,
+    chance: 0.6,
+    needs: 0.3,
+    size: [0.4, 1],
+  })),
   // The dark shoulder under the ridge, and the pale fan of fine earth between the lamps and the young wood (around/96).
   SHOULDER = bareLot({
     outline: read('203.5,-148 208,-146.5 212.5,-140.5 214.5,-134 209,-127.5 201,-128 195.5,-134 194,-143 198,-148.5'),
-    ...{ turf: null, weeds: [], earth: 0x786a54, shades: 0.3, seed: 3 },
+    ...{ turf: null, weeds: RIM, earth: 0x786a54, shades: 0.3, seed: 3 },
     cover: { soft: 2.6, stony: 0.62, worn: 0.86, tones: TONES },
     patches: [
       [208, -141, 4, 0.93],
@@ -27,7 +39,7 @@ const TONES = { grass: 0x6e6b49, straw: 0x897a62, earth: 0x8c7c62, stones: 0x877
   }),
   FAN = bareLot({
     outline: read('190,-151 195,-150 201,-150.5 205,-154.5 204,-159.5 198.5,-159.5 193,-157 188.5,-154'),
-    ...{ turf: null, weeds: [], earth: 0x837259, shades: 0.3, seed: 8 },
+    ...{ turf: null, weeds: RIM, earth: 0x837259, shades: 0.3, seed: 8 },
     cover: { soft: 2.2, stony: 0.34, worn: 0.94, tones: TONES },
     patches: [
       [194, -153.5, 3, 0.95],
@@ -135,6 +147,8 @@ export const WEST_BANK = {
     { points: scrub, kinds: { thicket: 4, ailanthus: 2, underwood: 3 }, apart: 2.5, size: [0.75, 1.6], kept: 0.83 },
   ],
   ways: [
+    ...SHOULDER.rows,
+    ...FAN.rows,
     {
       line: edge,
       width: 0,
