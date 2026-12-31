@@ -165,7 +165,8 @@ export const TRAVERTINE = Object.freeze({ hues: 1, veins: 0 });
  * Travertine of one house's own among the town's, for `travertine` and `mottledTravertine`. Spread it over the town uniforms in createCityMaterial.
  *
  * @example
- * createCityMaterial({ ...town, ...travertineUniforms({ hues: 0.2, veins: 0.4 }) }); // all of one quarry, its veins seen from afar
+ * import { travertineUniforms } from 'roamwright/rendering/towns/city-material.js';
+ * const { uTravertine } = travertineUniforms({ hues: 0.2, veins: 0.4 }); // all of one quarry, its veins seen from afar
  * @param {Partial<typeof TRAVERTINE>} [look={}] What it does not name is as in {@link TRAVERTINE}.
  * @returns {object} The look as the shader reads it.
  */
