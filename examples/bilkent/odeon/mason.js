@@ -85,11 +85,12 @@ export function createMason({ isBare = false } = {}) {
       solids.push({ points: turned(around(1, 1).filter((_, i) => i % 3 === 0)), y0: low, y1: high });
     },
     // a sheet one walks on, with what bears it; `along` as the setts' panels are counted
-    floor(points, y, stuff = STONE) {
+    floor(points, y, stuff = STONE, along = null) {
       use(stuff);
       const outline = turned(points),
-        [a, b, c, d] = outline;
-      faces.ground([a, b, d, c].map(([x, z]) => [x, y, z]), [a, b, d, c]); // prettier-ignore
+        [a, b, c, d] = outline,
+        corners = [a, b, d, c];
+      faces.ground(corners.map(([x, z]) => [x, y, z]), along ? corners.map(along) : corners); // prettier-ignore
       solids.push({ points: outline, y0: y - 1, y1: y, floor: true });
     },
   };

@@ -68,6 +68,32 @@ test('a bowed pull turns with either leaf and reaches the grip on each face', ()
     }
 });
 
+test('the ribs and crossed straps stay within either leaf as it swings', () => {
+  const look = { wide: 2.7, high: 2.8, thick: 0.08, panes: [1, 1], fill: 'panel', handle: 'none', bracing: { pitch: 0.1 } };
+  for (const hand of [-1, 1]) {
+    const points = open => {
+      const into = new GB();
+      hungLeaf(into, { ...look, open, hand });
+      return into.parts(false).position;
+    };
+    const shut = points(0),
+      angle = Math.PI / 3,
+      swung = points(angle),
+      turn = new Matrix4().makeRotationY(-hand * angle);
+    let ribs = 0,
+      braces = 0;
+    for (let i = 0; i < shut.length; i += 3) {
+      const p = new Vector3().fromArray(shut, i);
+      assert.ok(hand * p.x >= -1e-6 && hand * p.x <= look.wide + 1e-6 && Math.abs(p.z) <= 0.040001);
+      if (Math.abs(p.z) > 0.018 && Math.abs(p.z) < 0.019) ribs++;
+      if (Math.abs(p.z) > 0.036 && Math.abs(p.z) < 0.037) braces++;
+      near(p.applyMatrix4(turn).distanceTo(new Vector3().fromArray(swung, i)), 0);
+    }
+    assert.ok(ribs > 0 && braces > 0);
+  }
+  assert.throws(() => hungLeaf(new GB(), { ...look, fill: 'glass' }), /panel fill/);
+});
+
 test('fretted panels and hinge straps follow each hand without changing the latch or crossing the free edge', () => {
   const look = { panes: [1, 1], fill: 'panel', fret: { pattern: 'diamond' }, straps: 0.8, handle: 'none' };
   for (const hand of [-1, 1]) {
@@ -181,4 +207,39 @@ test('a sign lamp turns with its wall and the box lights both its letters and th
   const z = into.flame.parts(false).position.filter((_, i) => i % 3 === 2);
   assert.ok(Math.min(...z) < -0.5 && Math.max(...z) > 2.5);
   assert.throws(() => signBoard(into, { frame: 0.5 }), /frame/);
+});
+
+test('a glazed front reads its tint design from the foot and keeps the doorway and unbacked row clear', () => {
+  const draw = layout => {
+    const into = Object.fromEntries(['metal', 'tinted', 'clear', 'flame'].map(stuff => [stuff, new GB()]));
+    glazedFront(into, {
+      wide: 6,
+      high: 6,
+      across: 3,
+      up: 3,
+      doors: [{ column: 1, high: 2 }],
+      tints: { colours: [0xff0000, 0x0000ff], from: 1, layout, unbacked: [1] },
+    });
+    return into;
+  };
+  const front = draw([
+    [1, 1, 0],
+    [0, null, 1],
+  ]);
+  const panes = builder => {
+    const { position, color } = builder.parts(false),
+      seen = new Set();
+    for (let i = 0; i < position.length; i += 3) {
+      const column = Math.floor((position[i] + 3) / 2),
+        row = Math.floor(position[i + 1] / 2);
+      seen.add([column, row, color[i] > color[i + 2] ? 'red' : 'blue'].join('/'));
+    }
+    return [...seen].sort();
+  };
+  assert.deepEqual(panes(front.tinted), ['0/1/blue', '0/2/red', '1/1/blue', '2/1/red', '2/2/blue']);
+  assert.deepEqual(panes(front.flame), ['0/2/red', '2/2/blue']);
+  assert.equal(front.clear.count * 5, front.tinted.count * 3);
+  const seeded = panes(draw().tinted);
+  assert.equal(seeded.length, 6);
+  assert.deepEqual(panes(draw().tinted), seeded);
 });

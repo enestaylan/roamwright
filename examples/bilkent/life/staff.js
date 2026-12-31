@@ -5,6 +5,7 @@
 import { STREET_BEAST_KINDS } from 'roamwright/motion/herds/crowd-beasts.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 import { BUILDINGS } from '../buildings.js';
+import { CATS_HERE, POSTS_HERE } from '../dorms/life.js';
 import { GREEN_CATS, GREEN_POSTS } from '../green/life.js';
 import { CATS as ODEON_CATS } from '../odeon/dressing.js';
 import { cats } from '../coffee-house/people.js';
@@ -22,7 +23,7 @@ const RAKES = { at: { rake: 1 }, minutes: [0.5, 1.4], hours: WORKING, look: 'gar
 
 /** `[x, z, yaw]` by turns. */
 const OUTDOORS = [
-  { ...RAKES, spots: [[-58.6, 20, 1.2], [-58.9, 22.4, 0.4], [-58.4, 25, 2.2], [-59, 23.4, 3.9]] },
+  { ...RAKES, spots: [[-58.6, 20, 1.2], [-58.9, 22.4, 0.4], [-58.4, 25, 2.2], [-58.6, 23.4, 3.9]] },
   { ...RAKES, spots: [[2.6, 40, -1.2], [3.6, 42.4, 0.2], [2.8, 45, 1.7]] },
   { ...SWEEPS, spots: [[-52, 22, 2.8], [-52.1, 24.6, 0.3], [-51.8, 27.4, 0], [-52.2, 30.2, 0.2], [-51.9, 26, 3]] },
   { ...SWEEPS, spots: [[-20, 71, 0.4], [-19.6, 74, 0], [-19.9, 77, 0.3], [-19.6, 73, 2.9]] },
@@ -46,7 +47,7 @@ export const GATE_POSTS = [
 ]; // prettier-ignore
 
 /** Those out of doors, for `createPosts`. */
-export const OUTDOOR_POSTS = [...OUTDOORS, ...GREEN_POSTS, guards(), ...quarterPosts];
+export const OUTDOOR_POSTS = [...OUTDOORS, ...GREEN_POSTS, guards(), ...quarterPosts, ...POSTS_HERE];
 
 // The middle of a plan and how far it goes from there.
 function wholeOf({ outline }) {
@@ -97,4 +98,5 @@ export const BEASTS = [
   { kind: STREET_DOG, places: [{ x: -53.9, z: 21.4, yaw: 1.35, rest: 'lie' }] },
   { kind: STREET_DOG, places: [{ x: -55.3, z: 24.3, yaw: 2.5, rest: 'side' }] },
   { kind: STREET_DOG, places: [{ x: -38.5, z: 4.1, yaw: 3.3, rest: 'curl' }] },
+  ...CATS_HERE,
 ]; // prettier-ignore

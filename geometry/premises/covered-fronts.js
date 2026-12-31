@@ -1,6 +1,6 @@
 /**
  * Where ivy and creeper cover the walls of a house: along the walls it is told of it climbs from the ground in tongues that broaden as they rise and run together, up to the
- * eaves or over them, round the corners, thick in its middle and thin at its rim, with bare stems where it has died back, and leaves its windows and doors free. Worker-safe.
+ * eaves or over them, round the corners but into no room of a wing or a house that stands against it, thick in its middle and thin at its rim, with bare stems where it has died back, and leaves its windows and doors free. Worker-safe.
  *
  * ```js
  * const plan = { name: 'hall', outline: [[0, 0], [0, 12], [30, 12], [30, 0]], storeys: [{ height: 3.4, rooms: { name: 'hall', doors: [{ at: [9, 0] }] } }, { height: 3.4, rooms: { name: 'loft' } }] };
@@ -16,6 +16,7 @@ import { createNoise } from '../../math/numbers/noise.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { clamp, lerp, sstep } from '../../math/numbers/scalar.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
+import { roomsOfHouses } from './houses-apart.js';
 
 const STEP = [0.86, 0.78], // metres from one patch to the next, along the wall and up it
   ROUND = 0.62, // metres about the middle of a patch of size 1 that its leaves fill
@@ -27,6 +28,9 @@ const STEP = [0.86, 0.78], // metres from one patch to the next, along the wall 
   BULGE = 0.34, // metres the thickest of it stands before the wall besides its own depth
   OFF = 0.8, // metres a line told may lie from its wall
   LEAST = 0.42, // the smallest a patch is made to pass a window
+  REACH = 1, // metres to either side that the leaves of a patch of size 1 come to
+  LOOK = 0.2, // metres from one place beside it that is looked at to the next; so far the leaves may go into the thickness of a wall
+  BEFORE = 0.12, // metres before its wall at which what stands beside a patch is looked for
   ALIKE = 0.93; // the cosine from which on two walls run the same way
 
 /**
@@ -45,7 +49,7 @@ const STEP = [0.86, 0.78], // metres from one patch to the next, along the wall 
 /**
  * Lays the patches.
  *
- * @param {ReturnType<typeof import('./building-plan.js').readBuilding>} building Of it are read `at`, `y`, `turn`, `outline`, `storeys`, `grounded` (then a wall goes on down to the land under its lowest floor) and `fronts` with their windows.
+ * @param {ReturnType<typeof import('./building-plan.js').readBuilding>} building Of it are read `at`, `y`, `turn`, `outline`, `rooms`, `beside` (`withNeighbours`), `storeys`, `grounded` (then a wall goes on down to the land under its lowest floor) and `fronts` with their windows.
  * @param {CoveredWall[]} walls
  * @param {object} options
  * @param {(x: number, z: number) => number} options.groundAt The height of the land, metres.
@@ -55,9 +59,20 @@ const STEP = [0.86, 0.78], // metres from one patch to the next, along the wall 
  */
 export function coverFronts(building, walls, { groundAt, seed = 1 }) {
   const beds = new Map(),
+    isBuilt = builtAbout(building),
     fronts = frontsInWorld(building);
   walls.forEach((wall, i) => coverOne(wall, seed * 977 + i * 31));
   return [...beds].map(([names, rows]) => ({ names: names.split(' '), rows }));
+
+  // How far leaves have room to the one side and the other of a place before a wall, metres: a wing or a house that stands out beside it ends them. Null where it is built on.
+  function roomBeside([x, z], { ax, az, nx, nz }, y, most) {
+    const isIn = off => isBuilt(x + nx * BEFORE + ax * off, z + nz * BEFORE + az * off, y - most / 2, y + most / 2),
+      free = way => {
+        for (let off = LOOK; off <= most; off += LOOK) if (isIn(way * off)) return off;
+        return Infinity;
+      };
+    return isIn(0) ? null : [free(-1), free(1)];
+  }
 
   function coverOne(told, own) {
     const {
@@ -98,9 +113,9 @@ export function coverFronts(building, walls, { groundAt, seed = 1 }) {
       for (let row = 0, risen = 0; ; row++, risen += STEP[1]) {
         let isOver = true;
         for (let u = ((row % 2) * STEP[0]) / 2 + 0.2; u < length; u += STEP[0]) {
-          const at = clamp(u + (chance() - 0.5) * 0.4, 0.15, length - 0.15),
-            [x, z] = [from[0] + ax * at, from[1] + az * at],
-            foot = Math.max(groundAt(x + nx * 0.3, z + nz * 0.3) - building.y + begin, spans.lowest),
+          let at = clamp(u + (chance() - 0.5) * 0.4, 0.15, length - 0.15),
+            [x, z] = [from[0] + ax * at, from[1] + az * at];
+          const foot = Math.max(groundAt(x + nx * 0.3, z + nz * 0.3) - building.y + begin, spans.lowest),
             v = foot + 0.3 + risen + (chance() - 0.5) * 0.3,
             high = spans.highest + top - foot;
           if (v > foot + high) continue;
@@ -113,6 +128,14 @@ export function coverFronts(building, walls, { groundAt, seed = 1 }) {
           if (cover < STRAY || (cover < THIN && chance() < 0.55)) continue;
           if (cover < THIN) size *= 0.75;
           if (cover > THIN && fbm((begins + at) / 1.7 + 40, v / 3.4, 2, 9) < 0.18 + dead * 0.62) kind = 'bareStems';
+          const beside = roomBeside([x, z], side, v, REACH * size);
+          if (!beside) continue;
+          // what would come through the wall beside it stands so much farther off, or is so much smaller
+          const [left, right] = beside;
+          size = Math.min(size, (left + right) / (2 * REACH));
+          if (size < LEAST) continue;
+          at += Math.max(0, REACH * size - left) - Math.max(0, REACH * size - right);
+          [x, z] = [from[0] + ax * at, from[1] + az * at];
           const room = roomAt(span, at, v, over > 0 && cover > 1.1 - over * 0.8);
           if (room < ROUND * size) {
             size = room / ROUND;
@@ -144,12 +167,14 @@ export function coverFronts(building, walls, { groundAt, seed = 1 }) {
         foot = Math.max(groundAt(x, z) - building.y + begin, side.spans.lowest),
         high = side.spans.highest + top - foot;
       for (let v = foot + 0.3; v < foot + high; v += STEP[1] * 0.9) {
-        const cover = coverAt(side.length, v, foot, high);
-        if (cover < THIN) continue;
+        const cover = coverAt(side.length, v, foot, high),
+          beside = roomBeside([x, z], { ax: nz / long, az: -nx / long, nx: nx / long, nz: nz / long }, v, REACH),
+          room = beside ? Math.min(...beside) : 0;
+        if (cover < THIN || room < LEAST) continue;
         put(
           cover > THICK ? 'Thick' : 'Thin',
           [x, building.y + v, z],
-          lerp(0.7, 1, chance()),
+          Math.min(room / REACH, lerp(0.7, 1, chance())),
           Math.atan2(nx, nz),
           lerp(0.85, 1.1, chance()),
         );
@@ -183,6 +208,19 @@ function roomAt({ front, shift, turned }, u, v, isBold) {
       off = du > 0 && dv > 0 ? Math.hypot(du, dv) : Math.max(du, dv);
     return Math.min(least, off + (kind === 'window' ? 0.12 : -0.1));
   }, Infinity);
+}
+
+// Whether anything between two heights is built at a place of the world: a room of the house, or a house that stands against it. (A creeper keeps off the bodies of these: it need not know their rooms.)
+function builtAbout(building) {
+  const { at, y, turn, beside = [] } = building,
+    [cos, sin] = [Math.cos(turn), Math.sin(turn)],
+    rooms = roomsOfHouses([building]);
+  return (x, z, low, high) => {
+    if (rooms.at(x, z, y + low, y + high)) return true;
+    const [dx, dz] = [x - at[0], z - at[1]],
+      [px, pz] = [dx * cos - dz * sin, dx * sin + dz * cos];
+    return beside.some(other => other.low < high && other.top > low && insidePolygon(other.outline, px, pz));
+  };
 }
 
 // The fronts of a house where they stand, each with the way out of it.

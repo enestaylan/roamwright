@@ -216,3 +216,26 @@ test('a long stop keeps its bench level and fits its posts to a steady grade at 
     }
   assert.ok(Math.abs(flag.y1 - hill(0, 4.32) - STOP_FORM.postHeight) < 0.004);
 });
+
+test('a glass canopy stands on just its two rear posts, each grounded on the slope', () => {
+  const form = { roof: 'glass', long: 6, deep: 2, post: false, back: null, poster: false, bench: false, lit: false },
+    frame = { x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 },
+    slope = (x, z) => 0.08 * x + 0.02 * z,
+    faces = new CityFaces();
+  faces.place(frame);
+  buildStop(faces, form, slope);
+  const { position } = faces.parts(),
+    posts = stopSolids(frame, form, slope);
+  assert.equal(posts.length, 2);
+  for (const { points, y0 } of posts) {
+    const foot = Math.min(...points.map(([x, z]) => slope(x, z)));
+    assert.ok(y0 < foot);
+    for (const [x, z] of points) {
+      assert.ok(z < 0);
+      let drawn = false;
+      for (let i = 0; i < position.length; i += 3)
+        if (Math.hypot(position[i] - x, position[i + 1] - foot, position[i + 2] - z) < 0.001) drawn = true;
+      assert.ok(drawn, `no foot at ${x}, ${z}`);
+    }
+  }
+});

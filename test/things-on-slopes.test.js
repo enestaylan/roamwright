@@ -1,14 +1,15 @@
 // Things of a street on a slope (geometry/towns/feet-on-ground.js), and those drawn in full near by and plainly from afar (buildNearAndFar, nearFarMesh).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MeshBasicMaterial, PerspectiveCamera } from 'three';
+import { Group, MeshBasicMaterial, PerspectiveCamera } from 'three';
 
 import { solidsAround } from '../geometry/premises/around-house.js';
 import { groundBearing } from '../geometry/towns/feet-on-ground.js';
 import { buildInSquares, buildNearAndFar, furnishWays } from '../geometry/towns/furnished-ways.js';
 import { PLAIN_KINDS } from '../geometry/towns/street-fittings.js';
-import { createWorldComers } from '../motion/visitor/world-comers.js';
+import { createWorldComers, keepWith } from '../motion/visitor/world-comers.js';
 import { nearFarMesh } from '../rendering/towns/near-far-mesh.js';
+import { atOnce } from '../runtime/frames/in-steps.js';
 
 const slope = (x, z) => 3 + x * 0.06 - z * 0.04,
   row = { x: 20, z: 30, ax: 0.8, az: 0.6, pick: 0.4 },
@@ -64,7 +65,8 @@ test('what has two forms is drawn in full near by and plainly from afar and in i
     bench = buildInSquares(rows.slice(2), { heightAt: slope })[0].faces;
   assert.equal(others.length, 0);
   assert.equal(square.shared, bench);
-  assert.equal(square.faces.faces - square.plain, whole);
+  assert.equal(square.faces.faces, square.plain + bench);
+  assert.equal(square.shared + atOnce(square.inFull()).faces, whole);
   assert.ok(square.plain < (whole - bench) * 0.4, `${square.plain} of ${whole - bench} faces from afar`);
   const mesh = nearFarMesh(square, new MeshBasicMaterial()),
     { drawRange } = mesh.geometry,
@@ -78,21 +80,25 @@ test('what has two forms is drawn in full near by and plainly from afar and in i
     far = [0, square.plain + bench];
   assert.deepEqual([drawRange.start / 6, drawRange.count / 6], far);
   assert.deepEqual(seenFrom(60), far);
-  assert.deepEqual(seenFrom(8), [square.plain, whole]);
+  assert.equal(mesh.children.length, 0);
+  assert.deepEqual(seenFrom(8), far); // no hole while they are built
+  assert.deepEqual(seenFrom(8), [square.plain, bench]);
+  assert.equal(mesh.children[0].geometry.index.count / 6, whole - bench);
   mesh.onBeforeShadow();
   assert.deepEqual([mesh.geometry.drawRange.start / 6, mesh.geometry.drawRange.count / 6], far);
   assert.equal(buildNearAndFar(rows.slice(2), { heightAt: slope })[0].plain, 0);
 });
 
-test('those in full are built as somebody comes near, and are the same as if they had been built at once', async () => {
+test('in a world those in full are built ahead of whoever comes near and let go behind them', async () => {
   const rows = [
       { ...row, kind: 'bicycles', count: 5, parked: 1 },
       { ...row, x: 34, kind: 'bench' },
     ],
-    [whole] = buildNearAndFar(rows, { heightAt: slope }),
-    [square] = buildNearAndFar(rows, { heightAt: slope, isLater: true }),
+    [square] = buildNearAndFar(rows, { heightAt: slope }),
+    whole = atOnce(square.inFull()).faces,
     comers = createWorldComers(),
-    mesh = nearFarMesh(square, new MeshBasicMaterial(), { comers }),
+    group = new Group(),
+    mesh = nearFarMesh(square, new MeshBasicMaterial()),
     goes = async metres => {
       for (let i = 0; i < 6; i++) {
         comers.follow(1, { x: row.x - metres, y: slope(row.x, row.z), z: row.z });
@@ -100,16 +106,17 @@ test('those in full are built as somebody comes near, and are the same as if the
       }
       return mesh.children.map(({ geometry }) => geometry.index.count / 6);
     };
-  assert.equal(square.faces.faces, square.plain + square.shared);
+  keepWith(group, comers);
+  group.add(mesh);
   assert.deepEqual(await goes(200), []);
-  assert.deepEqual(await goes(10), [whole.faces.faces - whole.plain - whole.shared]);
+  assert.deepEqual(await goes(10), [whole]);
   assert.deepEqual(await goes(300), []);
 });
 
 test('every kind that has a plain form is lighter in it', () => {
   for (const kind of PLAIN_KINDS) {
     const [square] = buildNearAndFar([{ ...row, kind, parked: 1 }], { heightAt: () => 0 });
-    assert.ok(square.plain > 0 && square.plain < (square.faces.faces - square.plain) * 0.8, kind);
+    assert.ok(square.plain > 0 && square.plain < atOnce(square.inFull()).faces * 0.8, kind);
   }
 });
 

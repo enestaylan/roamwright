@@ -454,6 +454,18 @@ import { paddedPanel } from 'roamwright/geometry/props/padded-panel.js';
 paddedPanel(new GeometryBuilder(), { wide: 1.2, high: 0.6, thick: 0.05, cloth: 0x6b4238 }); // the wall behind it
 ```
 
+## A parcel locker, a wall of lockers with a screen, for a pavement or a hall
+
+`parcelLockers` of `geometry/props/parcel-lockers.js` ([Parts](part.md)). A wall of lockers that parcels are left in, as stands before a dormitory or a shop: rows of doors of a few heights, a post with a screen among them, and a thin roof over whoever opens one.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { parcelLockers } from 'roamwright/geometry/props/parcel-lockers.js';
+
+parcelLockers(new GeometryBuilder(), { wide: 5, color: 0xf0c020, band: 0x24336b });
+parcelLockers(new GeometryBuilder(), { wide: 2.6, roof: 0, screen: 0.2 }); // indoors
+```
+
 ## A petrified forest, its trees whole, broken off or lying
 
 `createStoneTreeProps` of `geometry/props/prop-stone-trees.js` ([Groups and places](place.md)). A petrified forest's trees: trees turned to stone where they grew, bone-pale and whole down to their twigs; trunks broken off at a few metres with stubs of their limbs; and trunks fallen and cracked across into rounds, as stone logs break. Built like any prop into a kit's builders (`stone`, `rubble`) about its own origin, from a stream (`R`) in a fixed order, and drawn as natural rock is, not as a wall's cut blocks. Worker-safe.

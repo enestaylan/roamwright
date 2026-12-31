@@ -238,6 +238,17 @@ cover.at(0, 2, []); // [dry, damp, stony, worn], each 0 to 1: here it is trodden
 
 **Gives back:** `at` writes `[dry, damp, stony, worn]`; `unmownAt` says how far the grass is left to grow there, 0 to 1; `colorAt` the ground's tone there, sRGB, 0 to 255, with the `tones` of its areas; `grass`, the sward that grows there. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js).
 
+## Groves, individual trees, clipped hedges and mixed planting along building walls
+
+`plantedBeds` of `geometry/land/planted-beds.js` ([Groups and places](place.md)). Groves, individual trees, clipped hedges and mixed planting along building walls.
+
+```js
+import { plantedBeds } from 'roamwright/geometry/land/planted-beds.js';
+const shrubs = plantedBeds({ hedges: [{ kind:'privet', every:0.7, size:0.6, line:[[0,0],[8,0]] }] });
+```
+
+**Gives back:** Rows of kind, x, z and size. **Shown by:** [bilkent/dorms/planting.js](../../examples/bilkent/dorms/planting.js).
+
 ## Nests and perches for ravens, eagles or gulls on a crag
 
 `rockRoosts` of `geometry/land/rock-roosts.js` ([Parts](part.md)). Where great birds nest and sit on a rock: nests in the caves and large hollows of its walls, as far in as a bird has room, and on the open ends of its columns; and the bare places where the rest perch.

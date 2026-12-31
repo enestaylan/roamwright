@@ -10,38 +10,37 @@
  *   far the drawn thing next to a height is from it, metres, + with it below: a hand's breadth round the place is looked at, for the seams between two faces.
  */
 export function drawnSurfaces(cell = 1) {
-  // three corners, `[x, y, z]` each, of one triangle after the other, twice its area and what it is of: a campus has millions of them
-  let corners = new Float64Array(9 << 16),
-    areas = new Float64Array(1 << 16),
-    kinds = new Uint8Array(1 << 16),
-    count = 0;
-  const cells = new Map(),
+  // A campus has millions of triangles. Keep each once in blocks of doubles and file just its number in every square it touches.
+  const block = 8192,
+    stride = 10, // first corner, the two edges from it, signed area
+    triangles = [],
     names = [],
-    keyOf = (i, k) => i * 65536 + k,
-    twice = (Type, from) => {
-      const more = new Type(from.length * 2);
-      more.set(from);
-      return more;
-    };
+    cells = new Map(),
+    keyOf = (i, k) => i * 65536 + k;
   function addTriangle(a, b, c, what) {
     const area = (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0]);
     if (Math.abs(area) < 1e-7) return; // (upright)
-    if (count === areas.length)
-      [corners, areas, kinds] = [twice(Float64Array, corners), twice(Float64Array, areas), twice(Uint8Array, kinds)];
-    corners.set(a, count * 9);
-    corners.set(b, count * 9 + 3);
-    corners.set(c, count * 9 + 6);
-    areas[count] = area;
-    kinds[count] = names.includes(what) ? names.indexOf(what) : names.push(what) - 1;
-    const low = axis => Math.floor(Math.min(a[axis], b[axis], c[axis]) / cell),
-      high = axis => Math.floor(Math.max(a[axis], b[axis], c[axis]) / cell);
-    for (let i = low(0); i <= high(0); i++)
-      for (let k = low(2); k <= high(2); k++) {
-        const key = keyOf(i, k);
-        if (cells.has(key)) cells.get(key).push(count);
-        else cells.set(key, [count]);
+    const number = names.length,
+      start = (number % block) * stride,
+      data = (triangles[Math.floor(number / block)] ??= new Float64Array(block * stride));
+    names.push(what);
+    for (let axis = 0; axis < 3; axis++) {
+      data[start + axis] = a[axis];
+      data[start + 3 + axis] = b[axis] - a[axis];
+      data[start + 6 + axis] = c[axis] - a[axis];
+    }
+    data[start + 9] = area;
+    const x0 = Math.floor(Math.min(a[0], b[0], c[0]) / cell),
+      x1 = Math.floor(Math.max(a[0], b[0], c[0]) / cell),
+      z0 = Math.floor(Math.min(a[2], b[2], c[2]) / cell),
+      z1 = Math.floor(Math.max(a[2], b[2], c[2]) / cell);
+    for (let i = x0; i <= x1; i++)
+      for (let k = z0; k <= z1; k++) {
+        const key = keyOf(i, k),
+          here = cells.get(key);
+        if (here) here.push(number);
+        else cells.set(key, [number]);
       }
-    count++;
   }
   const asIs = at => at;
   function add({ position, faces }, what, place = asIs) {
@@ -61,11 +60,16 @@ export function drawnSurfaces(cell = 1) {
   }
   function at(x, z) {
     const found = [];
-    for (const n of cells.get(keyOf(Math.floor(x / cell), Math.floor(z / cell))) ?? []) {
-      const [ax, ay, az, bx, by, bz, cx, cy, cz] = corners.subarray(n * 9, n * 9 + 9),
-        u = ((x - ax) * (cz - az) - (z - az) * (cx - ax)) / areas[n],
-        v = ((bx - ax) * (z - az) - (bz - az) * (x - ax)) / areas[n];
-      if (u > -1e-6 && v > -1e-6 && u + v < 1 + 1e-6) found.push({ y: ay + (by - ay) * u + (cy - ay) * v, what: names[kinds[n]] });
+    for (const number of cells.get(keyOf(Math.floor(x / cell), Math.floor(z / cell))) ?? []) {
+      const data = triangles[Math.floor(number / block)],
+        start = (number % block) * stride,
+        dx = x - data[start],
+        dz = z - data[start + 2],
+        area = data[start + 9],
+        u = (dx * data[start + 8] - dz * data[start + 6]) / area,
+        v = (data[start + 3] * dz - data[start + 5] * dx) / area;
+      if (u > -1e-6 && v > -1e-6 && u + v < 1 + 1e-6)
+        found.push({ y: data[start + 1] + data[start + 4] * u + data[start + 7] * v, what: names[number] });
     }
     return found.sort((one, other) => other.y - one.y);
   }

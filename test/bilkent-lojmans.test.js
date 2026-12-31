@@ -1,7 +1,7 @@
 /** The staff's quarter of Bilkent: a wood as dense as it is, no stem in a wall or a road, its courts level with the land, its school with a dry yard before its steps, and bays in all its car parks. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { plans } from '../examples/bilkent/buildings.js';
+import { laidPlans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { buildCourts } from '../examples/bilkent/lojmans/courts.js';
@@ -22,7 +22,7 @@ import { heightOnFloors } from '../motion/towns/foot-blocks.js';
 import { footNet, joinWays, ledToStreets, waysOnFoot } from '../motion/towns/foot-net.js';
 import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 
-const ground = campusGround(plans),
+const ground = campusGround(laidPlans),
   land = layCountry(ground),
   houses = [...HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)],
   isSoft = (x, z) => ['grass', 'soil', 'gravel', 'unpaved'].includes(land.surfaceAt(x, z)),

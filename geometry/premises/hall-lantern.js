@@ -283,7 +283,7 @@ function ribsOver(faces, dome, { radius, spring, broad, braced = false }) {
  * Its outside: the roof that falls to every side of the hall in lapped bands, the drum and the dome in its lattice.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces
- * @param {object} lantern Of {@link readHallLantern}. The roof starts at height `roofFoot`. The drum and ribs use the `steel` finish.
+ * @param {object} lantern Of {@link readHallLantern}. The roof starts at height `roofFoot`. The drum uses `steel`. The outer ribs, hoops, braces and cap use `dome.colour`.
  */
 export function buildHallLanternOutside(faces, lantern) {
   if (lantern.barrel) {

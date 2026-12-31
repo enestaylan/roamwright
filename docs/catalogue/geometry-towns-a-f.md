@@ -358,6 +358,22 @@ figuredFloor(into, { wide: 10.4, eight: true, rise: 0.45, size: 1.3, stone: 0x9a
 bandedFloor(into, { ahead: 14, wide: 9, eight: true, bed: 1.2, open: [[2, 1, 0.95, 2.1, 0.4]] }); // and one with a grave dug through it
 ```
 
+## A football pitch, a tennis or a basketball court in the open, fenced and lit
+
+`ballCourt` of `geometry/towns/ball-court.js` ([Wholes](whole.md)). A playing court or field in the open: its level floor and the lines of its game as areas of a laid ground (`layGround`), and what stands on it as a town's faces: goals with their nets, hoops on posts or a net across, a high wire fence with its gates, floodlights on masts. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { ballCourt } from 'roamwright/geometry/towns/ball-court.js';
+
+const faces = new CityFaces();
+const pitch = ballCourt({ game: 'football', at: [0, 0], long: 42, wide: 24, lights: 4, fence: { gates: [[60, 63]] } }); // a small one of artificial turf
+const tennis = ballCourt({ game: 'tennis', at: [50, 0], turn: Math.PI / 2, y: 1.2, fence: {} });
+const { lamps, solids } = pitch.build(faces); // and pitch.level, pitch.areas for the ground
+```
+
+**Gives back:** `level`: the ground it wants flat; `areas`: its floor and lines, for a laid ground. `lamps` are where light comes from, `{ x, y, z }`. **Shown by:** [bilkent/dorms/sports-ground.js](../../examples/bilkent/dorms/sports-ground.js).
+
 ## A gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door
 
 `grotesque` of `geometry/towns/carved-parts.js` ([Parts](part.md)). Carved stone on a front or in a square: a grotesque crouching on a capital or a gatepost, masks between curled leaves in a column of blocks, a worm or a serpent coiled in relief, a standing figure in a long robe, the feet of a colossus that is gone, a limb or a horn along a line of its own, and any shape a world has, a beast or a flower, as a border round a door. Worker-safe.
@@ -1181,20 +1197,19 @@ rows[0]; // { thing, x, z, yaw, words, wide, deep }: its back to the wall
 
 ## Bicycles, stands, carts and cabinets that stand on a slope without a foot in the air
 
-`feetOnGround` of `geometry/towns/feet-on-ground.js` ([Groups and places](place.md)). Things of a street on ground that slopes: a row of bicycles, a stand, a cart keep each foot on the ground under it, and what has a floor or a door of its own (a cabinet, a machine) stands level with its plinth drawn down to the ground on the low side. Worker-safe.
+`standFitting` of `geometry/towns/feet-on-ground.js` ([Groups and places](place.md)). Things of a street on ground that slopes: a row of bicycles, a stand, a cart keep each foot on the ground under it, and what has a floor or a door of its own (a cabinet, a machine) stands level with its plinth drawn down to the ground on the low side; what rolls (a container) stands on a level slab of concrete (`slab: true` in its row: also where the ground is level). Whoever sets a thing out of doors sets it with `standFitting`. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { feetOnGround } from 'roamwright/geometry/towns/feet-on-ground.js';
-import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 
 const faces = new CityFaces(),
-  row = { kind: 'bicycles', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, count: 4, parked: 1 };
-buildFitting(faces, row);
-feetOnGround(faces, 0, row, { heightAt: x => x * 0.06 }); // each wheel is on the slope now
+  heightAt = x => x * 0.06;
+standFitting(faces, { kind: 'bicycles', x: 0, z: 0, ax: 1, az: 0, pick: 0.4, count: 4, parked: 1 }, { heightAt }); // each wheel is on the slope
+standFitting(faces, { kind: 'container', x: 6, z: 0, ax: 1, az: 0, pick: 0.4 }, { heightAt }); // it does not roll away
 ```
 
-**Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js).
+**Gives back:** The row with its `y`. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/green/things.js](../../examples/bilkent/green/things.js).
 
 ## Bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street
 

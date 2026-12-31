@@ -55,6 +55,20 @@ test('a guide takes the whole group from stop to stop, and nobody goes through a
   assert.ok(least > 0.36, `${least} m between two of them`);
 });
 
+test('a tour listens outside the opening view until the whole group may cross it', () => {
+  const first = TOUR.stops[createGuidedGroup(TOUR).told().stop],
+    eye = [first.x, 1.7, first.z],
+    free = keptBefore({ eye, look: [first.x, 1, first.z + 4] }),
+    tour = createGuidedGroup({ ...TOUR, free, minutes: [0, 0] });
+  free.begin();
+  tour.update(8);
+  assert.ok(!tour.told().isGoing);
+  assert.ok(tour.figures.every(({ ax, az, home }) => home === 1 && !free.holds(ax, az)));
+  free.pass(31);
+  tour.update(DT);
+  assert.ok(tour.told().isGoing);
+});
+
 test('they stay where they are while the ground before the opening view is kept free, and go on after it', () => {
   const free = keptBefore({ eye: [0, 1.7, 0], look: [0, 1, 9] }),
     tour = createGuidedGroup({ ...TOUR, minutes: [0, 0], free }),

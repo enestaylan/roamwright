@@ -19,21 +19,27 @@ export const RING = campusRoute(road => road.ring);
 
 // Buses keep a little to the right of the ring. A road narrower than most of it is driven nearer to its middle: there the way lies so much to the left of the road's own line.
 const LEFT = { 5: -1.05, 6: -0.75 }; // metres, by the breadth of the road
-const between = [RING.at(-1)],
-  legs = ROADS.filter(({ dorms }) => dorms).sort((a, b) => Math.abs(a.dorms) - Math.abs(b.dorms));
-legs.forEach(({ dorms, width, line }, i) => {
-  const points = readMapLine(line),
-    [x, z] = between.at(-1);
-  if (dorms < 0) points.reverse();
-  // each is come into where the one before it ends; the last point of a narrow one is the next road's, if that is broader or narrower
-  const far = points.map(point => Math.hypot(point[0] - x, point[1] - z)),
-    from = far.indexOf(Math.min(...far)) + 1;
-  between.push(
-    ...(LEFT[width] ? besideLine(points, LEFT[width]).slice(from, legs[i + 1].width === width ? undefined : -1) : points.slice(from)),
-  );
+// A southbound bus opens on the side of the glass shelter at 77. Turn onto its road
+// at the fork below 78 and return by the one-way arm of the roundabout below 69.
+const legs = ROADS.filter(({ dorms }) => dorms).sort((a, b) => a.dorms - b.dorms),
+  [forkX, forkZ] = readMapLine(legs[1].line)[0],
+  between = [RING.at(-1)];
+legs.forEach(({ width, line }, i) => {
+  const points = readMapLine(line);
+  if (!i) {
+    const distance = points.map(([x, z]) => Math.hypot(x - forkX, z - forkZ));
+    points.length = distance.indexOf(Math.min(...distance)) + 1;
+  }
+  const [x, z] = between.at(-1),
+    start = Number(Math.hypot(points[0][0] - x, points[0][1] - z) < 0.2);
+  between.push(...(LEFT[width] ? besideLine(points, LEFT[width]) : points).slice(start));
 });
-/** The same as it is driven, a closed line: at the south end over the islands to the dormitories, round between them and back. */
-export const CIRCUIT = [...RING, ...smoothRoads([{ line: between, width: 7 }])[0].line.slice(1, -1)];
+/** The same as it is driven, a closed line over the islands and round the dormitories. */
+export const CIRCUIT = [
+  ...RING,
+  ...smoothRoads([{ line: between, width: 7 }])[0].line.slice(1),
+  ...campusRoute(({ drive }) => drive <= 4 && drive),
+].filter(([x, z], i, route) => !i || Math.hypot(x - route[i - 1][0], z - route[i - 1][1]) > 0.2);
 
 const HALF = 3.5, // of the road, metres
   PAD = { width: 5.4, over: 2.5, off: HALF + 2.75 },
@@ -68,10 +74,11 @@ export const MESCIT = {
 
 // The ring by metres: the point `off` metres to the right of it at `s`, and the way it goes there.
 const gone = [0];
-for (let i = 1; i < RING.length; i++) gone.push(gone[i - 1] + Math.hypot(RING[i][0] - RING[i - 1][0], RING[i][1] - RING[i - 1][1]));
+for (let i = 1; i < CIRCUIT.length; i++)
+  gone.push(gone[i - 1] + Math.hypot(CIRCUIT[i][0] - CIRCUIT[i - 1][0], CIRCUIT[i][1] - CIRCUIT[i - 1][1]));
 function at(s, off) {
   const i = Math.max(1, gone.findIndex(metres => metres >= s)), // prettier-ignore
-    [[ax, az], [bx, bz]] = [RING[i - 1], RING[i]],
+    [[ax, az], [bx, bz]] = [CIRCUIT[i - 1], CIRCUIT[i]],
     long = gone[i] - gone[i - 1],
     [ux, uz] = [(bx - ax) / long, (bz - az) / long],
     on = s - gone[i - 1];
@@ -103,6 +110,38 @@ const stops = readMapLine(STOPS_ON_RING).map((point, i) => {
 /** Each stop: where the front door of the bus comes to stand (`x`, `z`), its paving (`pad`), the line one walks along at the kerb and its shelters with a separate flag where the walk has a verge. */
 export const STOPS = stops;
 const written = line => line.map(([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`).join(' ');
+
+/** Those by the dormitories, their shelters alone: the one below 69. Yurt, on the avenue behind the campus, and the pane of glass on dark steel over the steps of 77. */
+const UP_THE_HILL = {
+  shelters: [
+    {
+      x: -186.1,
+      z: 545.0,
+      ax: -0.059,
+      az: -0.998,
+      nx: 0.998,
+      nz: -0.059,
+      form: {
+        long: 6.4,
+        deep: 2.1,
+        high: 2.8,
+        roof: 'glass',
+        back: null,
+        bench: false,
+        poster: false,
+        lit: false,
+        post: false,
+        paint: [0.022, 0.026, 0.028],
+      },
+    },
+    { x: -91.2, z: 424, ax: -0.844, az: -0.536, nx: 0.536, nz: -0.844, form: { ...FORM, long: 4.6 } },
+  ],
+};
+
+// The shelter at 77 has its own paving. The one at 69 is across the median, on the outward carriageway.
+const canopy = UP_THE_HILL.shelters[0];
+/** Stops on the driven circuit, including the one at the steps of 77. */
+export const ringStops = [...STOPS, at(nearestOnLine(CIRCUIT, canopy.x, canopy.z).along + FORWARD, HALF + 0.4)];
 
 /**
  * @param {(x:number,z:number)=>number} heightAt The paving beside the road.
@@ -150,7 +189,7 @@ export function waitingAt({ shelters }) {
  * @returns {object[]} What is solid of them, for `addHouses`.
  */
 export function buildStops(faces, groundAt) {
-  return STOPS.flatMap(({ shelters, flag }) =>
+  return [...STOPS, UP_THE_HILL].flatMap(({ shelters, flag }) =>
     (flag ? [...shelters, flag] : shelters).flatMap(({ form, ...frame }) => {
       const placed = { ...frame, y: groundAt(frame.x, frame.z) },
         slope = shelters.length > 1 ? groundAt : undefined;

@@ -22,6 +22,7 @@ import { CAMPUS, COUNTRY, SURROUNDS } from './data/heights.js';
 import { UPPER_COURT } from './data/food-terrace.js';
 import { HOUSES } from './data/houses.js';
 import { BEDS, DEAN_PARK, LAWNS, PARKING, STEPS, WATERS } from './data/map.js';
+import { WALK_STEPS } from './data/promenade.js';
 import { STREETS } from './data/worked.js';
 import { SLOPE_LEVELS } from './lojmans/slope-levels.js';
 import { STREET_LEVELS } from './lojmans/street-levels.js';
@@ -56,7 +57,8 @@ export const LEVELS = [
       straight: 9.5,
     }),
   },
-  { name: 'walk', y: 2.36, points: readMapLine('-36.6,67.8 -38,95 -28.6,95 -28,67.8') },
+  // Keep the four recesses for benches at the level of the water walk, out to the scalloped kerb.
+  { name: 'walk', y: 2.36, points: readMapLine('-38.9,67.8 -40.2,95 -27,95 -26.3,67.8') },
   // Carry the upper landing under the tables to the next ground points. A separate slab leaves a lip across the square.
   { name: 'Coffee Break', y: 2.67, points: readMapLine('-20.5,93.5 -20.5,110.5 -13.5,110.5 -13.5,105 -11.5,105 -11.5,93.5'), firm: true },
   { name: 'science', y: 3.5, firm: true, points: readMapLine('-46.5,121 -20,121 -18.4,135 -20,150 -28,150 -46,143') },
@@ -352,13 +354,11 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
   };
 }
 
-// Dark andesite steps between sloping, rendered cheeks on the planted walk.
-const PROMENADE = { colour: 0x7a767a, cheeks: { width: 0.3, rise: 0.6, surface: 'concrete', colour: 0x9a969a } };
-function flightsOf({ line, count, width, rail, cheeks, promenade }) {
+function flightsOf({ line, count, width, rail, cheeks, promenade, colour = 0x9a958c }) {
   const look = guardFlight({
-    ...{ width, surface: 'granite', colour: 0x9a958c, wear: 0.5 },
+    ...{ width, surface: 'granite', colour, wear: 0.5 },
     ...(width > 4 && { cheeks: { width: 0.3, rise: 0.08, colour: 0xb4aea3 } }),
-    ...(promenade && PROMENADE),
+    ...WALK_STEPS[promenade],
     ...(cheeks && { cheeks }),
     rail,
   });

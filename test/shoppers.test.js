@@ -177,3 +177,13 @@ test('separate shops keep their own cashiers, lines, hours and shoppers along th
     assert.equal(part.day.out.find(([hour]) => hour === 9)[1], own);
   }
 });
+
+test('a shift can staff only the first fitted counter and keep all checkout lines served', () => {
+  const [part] = peopleIndoors(building, [{ ...rows[0], staff: 1, isApart: true, many: 1 }], { seed: 4 });
+  assert.deepEqual(
+    part.posts,
+    options.posts.filter(({ look }, i) => !i || look === 'cashier'),
+  );
+  assert.equal(part.stays.length, 1);
+  assert.equal(part.queues.length, 3);
+});

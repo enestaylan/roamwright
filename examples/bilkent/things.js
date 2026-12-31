@@ -8,11 +8,15 @@ import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
-import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+import { groundBearing, standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 import { GUARD_RAIL } from './data/dry-ground.js';
 import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
+import { WALK_POSTS, WALK_COVER, WALK_DRAINS, WALK_FOOT } from './data/promenade.js';
 import { POINTS, WATERS } from './data/map.js';
+import { flowersHere } from './dorms/planting.js';
+import { BENCHES_HERE, ROUNDED_HERE, buildDormThings } from './dorms/things.js';
 import { GREEN_ROUNDED, buildGreenThings } from './green/things.js';
 import { BOWL_FLOWERS, DRUM } from './data/planting.js';
 import { LEVELS } from './levels.js';
@@ -57,23 +61,24 @@ export const FILLING = readMapLine(BOWLS).map(([x, z]) => ({
 
 /** Everything that stands there, by its kind among the engine's street fittings: rows of `x,z`, what they look at (`to`; the pool where it is `pool`), and their own words. */
 const STANDING = [
+ ...centerGrounds.fittings,
   { kind: 'globe', colour: CAST, at: '-45.2,27 -37.6,27.3 -23,28.2 -14.3,28.5 -46.3,37 -46.8,46 -13.9,37 -14.2,46 -35.6,57.6 -26,57.6 -50,63.6 -14,64.8 -37.8,70 -26.6,70 -38,92 -27.4,92 -47,88 -29,121 -45,118 -54,124 -27,139 -57,136 -42,152 -20,112' },
   // Clusters over the barberry between FB and FC (south-middle/56).
   { kind: 'globe', globes: 4, colour: CAST, up: 3.45, round: 0.19, at: '56.2,341 71.4,341' },
   // the promenade's and the approaches'
-  { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: '-21.6,-34 -21,-52 -5.2,-34 -5.4,-52 7,-34 8,-52 -21.8,172 -8.2,172 -22.6,196 -8.6,196 -23,222 -9.6,222 -24,246 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 -45,428' },
+  { kind: 'globe', globes: 2, colour: CAST, up: 3.7, at: `${WALK_POSTS} -5.2,-34 -5.4,-52 7,-34 8,-52 -8.2,172 -8.6,196 -9.6,222 -10.8,246 -26,286 -16.6,286 -27.4,312 -18.6,312 -45,428` },
   { kind: 'bowl', up: 3.9, round: 0.3, deep: 0.4, flutes: 12, colour: CAST, at: BOWLS },
   { kind: 'floodlight', to: [STATUE.x, STATUE.z], at: BURNERS },
   // by the bridge of EE, across the road from it, and before the porch of EB
   { kind: 'globe', colour: CAST, at: '121,-339.4 121,-322.6 107.4,-316 104.6,-326 36.6,-293.4 29.4,-281.6' },
-  { kind: 'planter', poles: 2, balls: 3, colour: TRAVERTINE, solid: [1.7, 0.8, 1.1], at: '-45.3,52.6 -16.6,53.4' },
+  { kind: 'planter', poles: 2, balls: 3, colour: TRAVERTINE, solid: [1.7, 0.8, 1.1], at: '-45.3,53.6 -16.6,53.4' },
   { kind: 'postBin', scale: BIN_SCALE, to: 'pool', at: '-48.2,31.4 -41.2,43.6 -21,43.4 -48.6,45.4 -35.2,73.8 -29.8,88 -13.2,194.6 -36.2,2.6' },
   { kind: 'noticeBoard', to: [-40, 22], papers: 18, at: '-51.2,19.4' },
   { kind: 'noticeBoard', to: [-20, 70], papers: 13, wide: 1.2, at: '-13.6,62.6' },
   { kind: 'pillar', posters: 16, at: '-12.2,17.6', solid: [0.6, 0.6, 3] },
   { kind: 'bicycles', parked: 0.55, colour: 0x2f5f46, at: '-12.6,22.6 -51.4,38.6 119,-309.2 121.6,-309.2' },
   { kind: 'bollard', at: '-46,12.6 -43,12.5 -18,12.2 -15,12.2' },
-  { kind: 'hydrant', at: '-52.2,49.4' },
+  { kind: 'hydrant', at: '-52.6,49.4' },
   { kind: 'cabinet', to: [-30, 30], at: '-8.8,47.6' },
   // Beside the uphill bus shelter, facing the two lanes below the Engineering crossing.
   { kind: 'crossingSign', at: '2.4,-230.8', to: [-6,-224], wide: 0.66, foot: 1.74, plate: 0x253fff, solid: [0.05,0.05,2.4] },
@@ -104,14 +109,26 @@ const toPool = (x, z) => (Math.abs(x + 30) < 22 && z > 14 && z < 56 ? facing(x, 
 // Whoever sits on a bench at the edge of the terrace has it under their feet, and the bench under all its legs.
 const AT_BENCH = { before: 1.1, half: 0.9 }; // metres: the feet at most, and its ends
 
-/** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it. */
-export const BENCHES = readMapLine(POINTS.benches)
+const SQUARE_BENCHES = readMapLine(POINTS.benches)
   .map(([x, z]) => {
     const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
     const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
     return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
   })
-  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 }, libraryBenches);
+  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 }, libraryBenches, centerGrounds.benches);
+
+/** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it, and those by the dormitories. */
+export const BENCHES = [...SQUARE_BENCHES, ...BENCHES_HERE];
+const byBench = ({ x, z, looks }) => ({ kind: 'bench', x, z, ax: -Math.cos(looks), az: Math.sin(looks) }),
+  bearingOn = heightAt => groundBearing({ heightAt }); // a step off the edge of a terrace
+/** @param {(x: number, z: number) => number} heightAt The ground's height. @returns {object[]} The benches where they stand on it, for who sits there: off a brink that is under their end. */
+export const benchesOn = heightAt => {
+  const bearing = bearingOn(heightAt);
+  return BENCHES.map(bench => {
+    const { x, z } = bearing(byBench(bench)) ?? bench;
+    return { ...bench, x, z };
+  });
+};
 
 // how far from the middle of a thing people keep, metres
 const KEPT_FROM = { globe: 0.45, bowl: 0.45, floodlight: 0.45, planter: 2.1, postBin: 0.6, noticeBoard: 1, pillar: 0.9, bicycles: 1.4, bollard: 0.4, hydrant: 0.5, cabinet: 0.9, crossingSign: 0.45 }; // prettier-ignore
@@ -120,6 +137,7 @@ export const ROUNDED = [
   { x: DRUM.x, z: DRUM.z, r: DRUM.r },
   ...STANDING.flatMap(({ kind, at }) => readMapLine(at).map(([x, z]) => ({ x, z, r: KEPT_FROM[kind] }))),
   { x: STATUE.x, z: STATUE.z, r: 2.4 },
+  ...ROUNDED_HERE,
   ...GREEN_ROUNDED,
 ];
 
@@ -131,13 +149,17 @@ export const ROUNDED = [
  * @returns {{ lamps: object[], junctions: object[], solids: object[] }} `lamps` as `lightStreets` takes them, `solids` as `addHouses` does.
  */
 export function buildThings(faces, groundAt, bareAt = groundAt) {
-  const lamps = [...avenueLamps(bareAt), ...centerGrounds.lamps.map(lamp => ({ ...lamp, view: OPEN_SKY, y: bareAt(lamp.x, lamp.z) }))],
+  // Everything goes through these two: a foot of whatever is told here stands on the ground under it, or the thing goes to the nearest place that bears it.
+  const bearing = bearingOn(groundAt),
+    plant = ({ y: _told, ...row }) => standFitting(faces, row, { heightAt: groundAt }),
+    stand = row => plant(bearing(row) ?? row);
+  const lamps = [...avenueLamps(bareAt), ...centerGrounds.lamps.map(lamp => ({ ...lamp, view: OPEN_SKY }))].map(({ y: _told, ...lamp }) =>
+      stand(lamp),
+    ),
     junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
   solids.push(...tendLibraryBed(faces, groundAt));
-  for (const post of [...lamps, ...junctions, gateWarning(groundAt)]) {
-    buildFitting(faces, post);
-    const { x, y, z, up } = post;
+  for (const { x, y, z, up, ...post } of [...lamps, ...[...junctions, gateWarning(groundAt)].map(plant)]) {
     solids.push({
       points: roundOutline(x, z, post.twin ? 0.11 : post.kind === 'lightMast' ? 0.25 : 0.06),
       y0: y - 0.2,
@@ -148,18 +170,19 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
   const pickOf = () => (++count * 0.618) % 1;
   for (const { kind, at, to, solid, ...words } of STANDING)
     for (const [x, z] of readMapLine(at)) {
-      const y = groundAt(x, z);
-      buildFitting(faces, { ...words, kind, x, y, z, pick: pickOf(), ...(Array.isArray(to) ? facing(x, z, to) : toPool(x, z)), ...(kind === 'planter' && { ax: 1, az: 0 }) }); // prettier-ignore
+      const { y } = stand({ ...words, kind, x, z, pick: pickOf(), ...(Array.isArray(to) ? facing(x, z, to) : toPool(x, z)), ...(kind === 'planter' && { ax: 1, az: 0 }) }); // prettier-ignore
       if (kind === 'globe' || kind === 'bowl') lamps.push({ kind: 'lantern', x, y, z, ax: 1, az: 0 });
       if (!solid) continue;
       const [wide, deep, high] = solid;
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
   solids.push(...guardRail(faces, { ...GUARD_RAIL, heightAt: groundAt }).solids);
-  for (const boom of BOOMS) buildFitting(faces, { ...boom, kind: 'boom', y: groundAt(boom.x, boom.z), pick: pickOf() });
+  for (const boom of BOOMS) stand({ ...boom, kind: 'boom', pick: pickOf() });
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
-  for (const { x, z, looks } of BENCHES)
-    buildFitting(faces, { kind: 'bench', x, y: groundAt(x, z), z, ax: -Math.cos(looks), az: Math.sin(looks), pick: 0.4 });
+  const dorms = buildDormThings(faces, groundAt, stand);
+  lamps.push(...dorms.lamps);
+  solids.push(...dorms.solids);
+  for (const bench of SQUARE_BENCHES) stand({ ...byBench(bench), pick: 0.4 });
   lamps.push(...buildGreenThings(faces, groundAt));
   return { lamps, junctions, solids };
 }
@@ -189,11 +212,14 @@ export function thingsInPaving() {
     patch(-33.6, 60.2, 3.1, 0.8, 0x8f8a84, terrace),
     ...slotDrain(readMapLine('-52.9,26.6 -46,27 -45.9,27'), { y: square + 0.002 }),
     ...slotDrain(readMapLine('-53.4,56.7 -12.6,57.2'), { y: terrace, transverse: true, width: 0.4 }),
-    // On the landings, just clear of the treads. The covers follow the fall of the paving.
-    ...slotDrain(readMapLine('-29.35,193.65 -21.85,194.01'), { transverse: true, width: 0.32 }),
-    ...slotDrain(readMapLine('-30.35,218.65 -22.45,219.03'), { transverse: true, width: 0.32 }),
-    ...slotDrain(readMapLine('-31.3,245.3 -23.35,245.68'), { transverse: true, width: 0.32 }),
-    ...slotDrain(readMapLine('-32.3,68.4 -33.2,94.6'), { y: walk + 0.002, width: 0.36 }),
+    ...WALK_DRAINS.flatMap(line => slotDrain(readMapLine(line), WALK_COVER)),
+    ...readMapLine(WALK_POSTS).map(([x, z]) => ({
+      ...WALK_FOOT.finish,
+      points: rectangleCorners(x, z, WALK_FOOT.side, WALK_FOOT.side, 0),
+    })),
+    // The channel has open water down the middle. A single cast cover sits beyond its head (108).
+    ...slotDrain(readMapLine('-33.64,92.4 -32.96,92.43'), { y: walk, transverse: true, width: 0.72 }),
+    ...slotDrain(readMapLine('-17.35,121.8 -16.4,142.3'), { width: 0.23 }),
     ...ironCover(-39.7, 18.1, { y: square + 0.003 }),
     ...ironCover(-18.6, 22.8, { y: square + 0.003, round: 0.3 }),
     ...ironCover(-26.2, 17.2, { y: square + 0.003, square: true, round: 0.22, turn: 0.05 }),
@@ -210,13 +236,14 @@ export function thingsInPaving() {
 }
 
 /**
- * The beds of flowers at the maples' feet, round the bowl of the fountain and along the sports hall stair, the lavender borders of the west steps and the roses
+ * The beds of flowers at the maples' feet before the dormitories, round the bowl of the fountain and along the sports hall stair, the lavender borders of the west steps and the roses
  * against the cream wall.
  * @param {(x: number, z: number) => number} groundAt How high the land lies, metres.
  * @returns {object[]} As `flowerBed` takes them.
  */
 export const flowersAt = groundAt => [
   ...readMapLine(COPPERS).map(([x, z], i) => ({ points: roundOutline(x, z, 0.9), hollow: { x, z, r: 0.24 }, groundAt, seed: i + 1 })),
+  ...flowersHere(groundAt),
   ...BOWL_FLOWERS.map(({ ends, blossoms }, i) => ({
     ...{ points: bedOf(ends, COPING + 0.05), blossoms, groundAt, seed: i + 9 },
     ...{ apart: 0.18, high: 0.27, head: 0.037, each: 4, layers: 3, leaves: 8, slim: 0.17 },

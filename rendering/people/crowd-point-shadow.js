@@ -33,6 +33,18 @@ function poseRadius(data, row, rest) {
   return rest * Math.sqrt(stretch) + Math.sqrt(shift);
 }
 
+// How far a body's points reach from its middle, measured once for all crowds that wear it: a second crowd is often made of a body the
+// first has drawn already, and the page has let go of its points by then. A body first met without them is never left out of a shadow.
+const reaches = new WeakMap();
+function reachOf({ attributes: { position } }) {
+  if (reaches.has(position)) return reaches.get(position);
+  if (!position.array) return Infinity;
+  let far = 0;
+  for (let i = 0; i < position.count; i++) far = Math.max(far, point.fromBufferAttribute(position, i).lengthSq());
+  reaches.set(position, Math.sqrt(far));
+  return reaches.get(position);
+}
+
 /**
  * Cull a shadow proxy only if the entire posed batch misses a point light's current face.
  * The six faces share a single box, built on demand once per matrix upload.
@@ -40,10 +52,8 @@ function poseRadius(data, row, rest) {
  * @param {{value: THREE.DataTexture}} poses The live bone texture, including any growth.
  */
 export function boundPointCasters(mesh, poses) {
-  const position = mesh.geometry.attributes.position;
-  let rest = 0;
-  for (let i = 0; i < position.count; i++) rest = Math.max(rest, point.fromBufferAttribute(position, i).lengthSq());
-  rest = Math.sqrt(rest);
+  const rest = reachOf(mesh.geometry);
+  if (rest === Infinity) return;
   const box = new THREE.Box3();
   let last,
     version,

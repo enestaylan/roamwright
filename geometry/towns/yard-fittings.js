@@ -198,13 +198,13 @@ export const YARD_FITTINGS = Object.freeze({
   /**
    * What is about the door of a stair of flats, its wall behind it: a step, a slab over it with a lamp under that, the bells to the right and the letter boxes to the left, a box and a bell to
    * each of the `flats`. `wide` metres is the door's own breadth, its floor the height it stands at; `lit`, the colour the bells
-   * shine in, where they do.
+   * shine in, where they do; `down`, how far under the floor the step reaches, so that it stands on ground that falls.
    */
-  stairDoor(faces, { flats = 8, wide = 1.8, up = 2.4, lit = null, pick = 0.5 }) {
+  stairDoor(faces, { flats = 8, wide = 1.8, up = 2.4, lit = null, down = 0.4, pick = 0.5 }) {
     const random = mulberry32(Math.floor(pick * 1e6) + 83),
       half = wide / 2 + 0.3;
     faces.use(SURFACE.concrete, C(STUFF.concrete), 0.6);
-    faces.slab([-half, half], [-0.4, -0.03], [-0.05, 1.05], SIDE.all);
+    faces.slab([-half, half], [-down, -0.03], [-0.05, 1.05], SIDE.all);
     faces.use(SURFACE.concrete, C(STUFF.paving), 0.55);
     faces.slab([-half - 0.1, half + 0.1], [up, up + 0.11], [-0.05, 1.1], SIDE.all);
     faces.use(SURFACE.metal, C(STUFF.iron), 0.5);

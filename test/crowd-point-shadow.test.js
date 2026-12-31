@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
 import { boundPointCasters } from '../rendering/people/crowd-point-shadow.js';
+import { geometryOf, geometryView } from '../geometry/meshes/geometry-view.js';
 import { CROWD_BONES } from '../geometry/people/crowd-weld.js';
 import { CROWD_POSE_WIDTH } from '../geometry/people/crowd-own.js';
 import { castCrowdShadow, createCrowdBatch, growCrowdBatch } from '../rendering/people/crowd-skinning.js';
@@ -53,4 +54,23 @@ test('point light faces test the posed shadow members, including a new upload af
   batch.shadow.position.z = -24;
   batch.shadow.updateMatrixWorld();
   face(distance, 1);
+});
+
+test('a crowd made of a body that is on the card already is bounded as the first one was', () => {
+  const scene = new THREE.Scene(),
+    casting = [new THREE.MeshDepthMaterial(), new THREE.MeshDistanceMaterial()],
+    body = geometryOf({ position: new Float32Array([0, 0, 0, 1, 0, 0, 0, 2, 0]) }),
+    unknown = geometryOf({ position: new Float32Array([0, 0, 0, 1, 0, 0, 0, 2, 0]) }),
+    poses = { value: { image: { data: new Float32Array(CROWD_POSE_WIDTH * 4) } } },
+    crowdOf = geometry => {
+      const batch = createCrowdBatch(scene, geometryView(geometry), { name: 'walkers', capacity: 1, material: casting[0], casting });
+      castCrowdShadow(scene, batch, geometryView(geometry), casting, 1);
+      boundPointCasters(batch.shadow, poses);
+      return Object.hasOwn(batch.shadow, 'onBeforeShadow');
+    };
+  assert.equal(crowdOf(body), true);
+  for (const { attributes } of [body, unknown]) attributes.position.onUploadCallback(); // drawn: the page lets go of its points
+  assert.equal(body.attributes.position.array, null);
+  assert.equal(crowdOf(body), true);
+  assert.equal(crowdOf(unknown), false); // never seen with its points: never left out of a shadow
 });

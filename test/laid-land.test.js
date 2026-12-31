@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
+import { quadIndices } from '../geometry/meshes/quad-parts.js';
 import { sharedCorners } from '../geometry/builder/shared-corners.js';
 import { beginLandTiles, landJobs, layCountry, takeLandTiles } from '../geometry/ground/laid-country.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
@@ -529,4 +530,44 @@ test('the kerbs round a visitor are worked out a few in a frame, and lie as they
   assert.equal(most, 2, 'of a millisecond each');
   assert.equal(ahead.edgesAhead(here.x, here.z), false, 'nothing is left near by');
   for (let x = -30; x < 40; x += 0.7) for (const z of [-3, -2.9, 3, 3.1, 3.9]) assert.equal(ahead.heightAt(x, z), asked.heightAt(x, z));
+});
+
+test('shared ground corners keep every drawn triangle and its paint, on the page and in workers', async () => {
+  const options = {
+      size: 16,
+      heightAt: (x, z) => x * z * 0.03,
+      areas: [{ surface: 'flags', colour: 0x978168, points: [[-5,-4], [-1, 5], [6, 1]] }], // prettier-ignore
+    },
+    raw = layCountry(options).buildTile(0).parts(),
+    [tile] = landJobs(() => options)['land tiles']({ share: 0, of: 1 }),
+    land = await createLaidLand({ ...options, parent: new THREE.Group(), breathe: async () => {} }),
+    [{ geometry }] = land.mesh.children,
+    index = quadIndices(raw.faces);
+  assert.deepEqual(geometry.index.array, tile.index);
+  assert.deepEqual(tile.box, raw.box);
+  assert.deepEqual(tile.sphere, raw.sphere);
+  assert.ok(tile.position.length < raw.position.length);
+  assert.ok(tile.index.length < index.length);
+  const drawn = [];
+  for (let i = 0; i < index.length; i += 3) {
+    const triangle = index.slice(i, i + 3);
+    const points = new Set(Array.from(triangle, v => raw.position.subarray(3 * v, 3 * v + 3).join(',')));
+    if (points.size === 3) drawn.push(...triangle);
+  }
+  assert.equal(tile.index.length, drawn.length);
+  for (const [name, attribute] of Object.entries({
+    position: 'position',
+    normal: 'normal',
+    paint: 'aPaint',
+    along: 'aAlong',
+    kind: 'aKind',
+  })) {
+    const { array, itemSize } = geometry.attributes[attribute];
+    assert.deepEqual(array, tile[name]);
+    for (const [i, v] of drawn.entries()) {
+      const start = tile.index[i] * itemSize;
+      assert.deepEqual(array.subarray(start, start + itemSize), raw[name].subarray(v * itemSize, (v + 1) * itemSize));
+    }
+  }
+  land.dispose();
 });

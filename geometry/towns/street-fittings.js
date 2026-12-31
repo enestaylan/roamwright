@@ -55,6 +55,7 @@ import { ROAD_SIGNS } from './road-signs.js';
 import { STREET_IRON } from './street-iron.js';
 import { AVENUE_THINGS } from './avenue-things.js';
 import { ESTATE_GATE } from './estate-gate.js';
+import { GUARD_HOUSE } from './guard-house.js';
 import { FABRIC_ROOFS } from './fabric-roofs.js';
 import { PARKED_CYCLES } from './parked-cycles.js';
 import { KIND_THINGS } from './kind-things.js';
@@ -85,13 +86,13 @@ const LAMP = { post: 8.2, arm: 1.7, inset: 0.26, lens: 0.095, low: 4.4, bracket:
  * One thing on a pavement.
  * @typedef {object} Fitting
  * @property {string} kind What it is: `lamp`, `lantern`, `signal`, `sign`, `bin`, `bench`, `bollard`, `hydrant`, `letters`, `cabinet`,
- *   `bicycles` or `pit` (a tree's: `half` from its middle to its rim, {@link geometry/towns/lane-fittings!PIT_HALF} unless told; `lean` how much it rises for a metre along its street and for one out of it, where the paving slopes); and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
+ *   `bicycles` or `pit` (a tree's: `half` from its middle to its rim, {@link geometry/towns/lane-fittings!PIT_HALF} unless told; `lean` how much it rises for a metre along its street and for one out of it, where the paving slopes); a `bollard` of form `capped` with a `cap` colour (sRGB hex) is a low painted stump under it; and, where a world puts one: `cart` with its `form` ({@link geometry/towns/cart-forms!CART_FORMS}), `bracket`
  *   (a lantern on an arm out of a wall `up` metres over the street), `tables`, `parasol`, `stop` or `tallSign`, with what `buildTableSet`, `buildParasol`, `buildStop`
  *   or `buildTallSign` take besides; and what stands in a square (square-fittings.js): `globe`, `bowl`, `postBin`, `boxBin`, `lightMast`, `floodlight`, `floodMast`, `flagpole`, `pillar`, `noticeBoard` or `planter`;
  *   a `clubStand` with its `stand` ({@link geometry/towns/club-stand!ClubStand}); its parts ({@link geometry/towns/stand-parts!STAND_PARTS}), what stands about a stage ({@link geometry/towns/stage-things!STAGE_THINGS}), bicycles and
  *   scooters ({@link geometry/towns/parked-cycles!PARKED_CYCLES}), what serves the houses ({@link geometry/towns/service-things!SERVICE_THINGS}), recycling bins and animal huts ({@link geometry/towns/kind-things!KIND_THINGS}), machines at a wall ({@link geometry/towns/wall-machines!WALL_MACHINES}) and windows one buys tickets at ({@link geometry/towns/ticket-windows!TICKET_WINDOWS});
  *   beside a road ({@link geometry/towns/road-lamps!ROAD_LAMPS}, {@link geometry/towns/road-signs!ROAD_SIGNS}), on an avenue ({@link geometry/towns/avenue-things!AVENUE_THINGS}) and flat in its ground ({@link geometry/towns/street-iron!STREET_IRON}) what those tables name,
- *   at an estate's gate {@link geometry/towns/estate-gate!ESTATE_GATE}, over a court or a row of cars {@link geometry/towns/fabric-roofs!FABRIC_ROOFS}.
+ *   at an estate's gate {@link geometry/towns/estate-gate!ESTATE_GATE} and {@link geometry/towns/guard-house!GUARD_HOUSE}, over a court or a row of cars {@link geometry/towns/fabric-roofs!FABRIC_ROOFS}.
  * @property {number} x Where it stands, metres; `y` its foot, `z` with `x`.
  * @property {number} ax The way along the street with the road before it; `az` with it, of length one.
  * @property {{gap: number, rise: number}} [view] Distance and height of the houses opposite in metres. Use OPEN_SKY in the open.
@@ -460,7 +461,6 @@ const BUILDERS = {
   ...YARD_FITTINGS,
   ...LANE_FITTINGS,
   ...HOUSE_FITTINGS,
-  ...YARD_FITTINGS,
   ...STREET_IRON,
   ...AVENUE_THINGS,
   ...PARKED_CYCLES,
@@ -473,6 +473,7 @@ const BUILDERS = {
   ...ROAD_LAMPS,
   ...ROAD_SIGNS,
   ...ESTATE_GATE,
+  ...GUARD_HOUSE,
   ...FABRIC_ROOFS,
   lid,
   gully,

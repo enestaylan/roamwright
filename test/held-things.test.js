@@ -3,6 +3,10 @@ import { test } from 'node:test';
 import { carriedToday } from '../geometry/people/carried-today.js';
 import { crowdHead } from '../geometry/people/crowd-head.js';
 import { todaysBodies } from '../geometry/people/crowd-today.js';
+import { CROWD_HAIR, crowdArrays, hairSwings } from '../geometry/people/crowd-weld.js';
+import { STAFF_LOOKS } from '../geometry/people/looks-staff.js';
+import { STUDENT_LOOKS } from '../geometry/people/looks-students.js';
+import { TODAY_LOOKS } from '../geometry/people/looks-today.js';
 import { handOf, reachTo } from '../motion/people/arm-to-place.js';
 import { ON_LEAD, createDogsOnLeads, leadTo } from '../motion/towns/dogs-on-leads.js';
 import { CrowdFigure } from '../motion/crowds/crowd-figure.js';
@@ -216,4 +220,21 @@ test('umbrellas go up one after another as it begins to rain, and all are away w
   };
   assert.ok(spread(1).wide > 0.9 && spread(1).high > 1.8, 'open over the head');
   assert.ok(spread(0).wide < 0.02, 'gone when it is dry');
+});
+
+test('nothing of a body goes with what is held: its bone carries that alone, in every look and with every thing', () => {
+  const looks = [...TODAY_LOOKS, ...STUDENT_LOOKS, ...STAFF_LOOKS],
+    things = ['umbrella', 'stick', 'pram', 'lead', 'tray', 'fishing rod', 'lute'],
+    own = [];
+  let swinging = 0;
+  looks.forEach((look, i) => {
+    const thing = things[i % things.length],
+      holder = { ...look, has: [[thing, 0x23252a]], ofCrowd: true },
+      { parts } = buildBody({ ...holder, either: undefined }, 481 + i * 29, 2),
+      { aJoints } = crowdArrays(parts, null, { swings: hairSwings(holder) });
+    if (aJoints.includes(CROWD_HAIR)) swinging++;
+    if (aJoints.includes(THING)) own.push(`${look.name} with a ${thing}`);
+  });
+  assert.deepEqual(own, []);
+  assert.ok(swinging > 5, `the loose hair of ${swinging} looks swings`);
 });

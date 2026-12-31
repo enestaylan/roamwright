@@ -34,9 +34,9 @@ export const views = [
   { name: 'unicef', eye: [112.1, 1.65, -436.55], look: [121.65, 3.3, -428.3], hour: 15, place: 'UNICEF' },
   { name: 'lawn', eye: [206, 1.7, 150], look: [120, 12, -40], hour: 15, place: 'Şenlik Çim Alanı' },
   // without a key of their own, for the pages that tell of these places (pages.js)
-  { name: 'statue-near', eye: [-25.4, 1.5, 25.2], look: [-30.2, 2.3, 27.3], hour: 9.5 },
-  { name: 'library-door', eye: [45.41, 2.12, -120.02], look: [45.74, 3.25, -127.58], hour: 9.5, place: 'Kütüphane' },
-  { name: 'law', eye: [-43, 1.7, 14], look: [-74, 6, 34], hour: 9.5, place: 'Hukuk Fakültesi (B)' },
+  { name: 'statue-near', eye: [-26.3, 1.5, 25], look: [-30.2, 2.3, 27.3], hour: 9.5 },
+  { name: 'library-door', eye: [45.42, 2.12, -120.3], look: [45.74, 3.25, -127.58], hour: 9.5, place: 'Kütüphane' },
+  { name: 'law', eye: [-41, 1.7, 21], look: [-74, 6, 34], hour: 9.5, place: 'Hukuk Fakültesi (B)' },
   { name: 'science', eye: [-22, 1.7, 112], look: [-60, 5, 152], hour: 9, place: 'Fen Fakültesi' },
   { name: 'ab', place: 'AB', eye: [-149.6, 2.4, 119.3], look: [-162.2, 5.5, 112.7], hour: 10, fly: true },
   { name: 'sn', place: 'SN', eye: [-91, 1.8, 188], look: [-83.5, 3, 198.7], hour: 10, fly: true },
@@ -58,8 +58,9 @@ export const views = [
   { name: 'canteen', eye: [100, 1.7, -120], look: [120, 4, -145], hour: 16, place: 'Marmara Yemekhanesi' },
   { name: 'ankuva', eye: [628.8, 1.7, -1577.9], look: [628.6, 5, -1589.8], hour: 12, fly: true, place: BUILDINGS.ankuva.default.name },
   { name: 'center', eye: [814, 1.7, -1578], look: [824.5, 5, -1608], hour: 11, place: 'Bilkent Center' },
-  { name: 'coffee-house', eye: [1048.8, 1.7, -1597.4], look: [1043.6, 1.6, -1582], hour: 10.5, place: 'Starbucks' },
+  { name: 'coffee-house', eye: [1047, 1.7, -1592.3], look: [1045.5, 1.9, -1579], hour: 10.5, place: 'Starbucks' },
   { name: 'sports', eye: [-20, 1.7, 258], look: [-48, 5, 276], hour: 10, place: 'Merkez Spor Salonu' },
+  { name: 'dormitories', eye: [-178, 1.7, 632], look: [-196, 6, 604], hour: 10, place: 'Yurtlar' },
   ...GREEN_VIEWS,
   // the staff's quarter in its wood, its courts, its children's park, the slope with its glasshouse
   { name: 'quarter', eye: [115, 85, -435], look: [178, 0, -700], hour: 10, fly: true },
@@ -100,7 +101,7 @@ const middleOf = points => points.reduce(([x, z], point) => [x + point[0] / poin
   round = value => Math.round(value * 10) / 10;
 
 /** Houses that only stand around the campus, by their names: read from near by alone, metres. */
-const AROUND = { are: /^(Cyber|\d+\. (Lojman|Yurt)|Meteksan$)/, far: 130 };
+const AROUND = { are: /^(Cyber|\d+\. (Lojman|Yurt)|Yurt |Meteksan$)/, far: 130 };
 
 // with what the pages call it, by which it has its address
 const inEnglish = ({ called, ...place }, english = called ?? englishName(place.name)) => ({
@@ -158,6 +159,12 @@ export const places = [
     { name: 'Şenlik Çim Alanı', x: 261, z: 86, reach: 40, kind: 'district', desc: 'The lawn of the Mayfest.' },
     { name: 'Akademik Otopark', x: 156, z: 92, reach: 25, kind: 'district' },
     { name: 'Mescit Otoparkı', x: 191, z: 233, reach: 50, kind: 'district' },
+    { name: 'Çatı Açık Büfe', x: -193, z: 611, reach: 9, kind: 'landmark', far: 90 },
+    { name: 'Koşu Pisti', x: -491, z: 535, reach: 56, kind: 'landmark' },
+    { name: 'Futbol Sahaları', x: -415, z: 630, reach: 20, kind: 'landmark' },
+    { name: 'Basketbol Sahaları', x: -487, z: 692, reach: 22, kind: 'landmark' },
+    { name: 'Yurtlar Tenis Kortları', x: -446, z: 693, reach: 17, kind: 'landmark' },
+    { name: 'Kapalı Tenis Kortları', x: -416, z: 697, reach: 17, kind: 'landmark' },
     ...GREEN_PLACES,
     {
       name: 'Merkez Lojmanlar',
@@ -196,4 +203,5 @@ export const groups = [
   { name: 'Fen Fakültesi', called: 'Faculty of Science', x: -74, z: 130, reach: 62 },
   { name: 'Mühendislik Fakültesi', called: 'Faculty of Engineering', x: 100, z: -290, reach: 80 },
   { name: 'Güzel Sanatlar, Tasarım ve Mimarlık Fakültesi', called: 'Art, Design and Architecture', x: 30, z: 305, reach: 80 },
-].map(group => ({ ...group, kind: 'Faculty' }));
+  { name: 'Yurtlar', called: 'Dormitories', x: -190, z: 604, reach: 110, kind: 'District' },
+].map(group => ({ kind: 'Faculty', ...group }));

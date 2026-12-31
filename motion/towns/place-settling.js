@@ -217,24 +217,35 @@ export function createSettling({ figures, steps, heightAt, manners, random }) {
     if (party.chats && !BEFORE.has(rest)) lookBeside(figure.gaze, 0, now, member.n * 3, dt);
   }
   // In a line, up to the next place as it comes free; true once the counter has served one of them.
-  function waitInLine({ members, goal, size }, { now, dt }) {
-    const { line, waits, told } = goal;
+  function waitInLine(party, { now, dt }) {
+    const { members, goal, size } = party,
+      { line, waits, told } = goal;
     let isServed = false;
     for (const member of members) {
       const figure = figures[member.n],
         place = waits.indexOf(member),
         spot = line[Math.min(place, line.length - 1)];
       if (!steps.creep(figure, spot.x, spot.z, dt)) {
-        member.until = now + (told.serves ?? manners.queue.serves) * (0.6 + 0.8 * random());
+        member.until = 0;
         figure.role = 'walk';
         continue;
       }
       figure.speed = 0;
       figure.yaw += clamp(wrapRadians(spot.yaw - figure.yaw), -2.4 * dt, 2.4 * dt);
       figure.role = place > 0 && member.habit === 'phone' ? 'phone' : size > 1 && place > 0 ? 'talk' : 'wait';
-      if (place === 0 && now > member.until) isServed = true;
+      // A customer already at the counter on arrival still needs time to be served.
+      if (place === 0) {
+        if (!member.until) member.until = now + (told.serves ?? manners.queue.serves) * (0.6 + 0.8 * random());
+        if (now > member.until) isServed = true;
+      }
     }
-    return isServed;
+    if (!isServed) return false;
+    party.at = goal;
+    for (const member of members) {
+      waits.splice(waits.indexOf(member), 1);
+      if (goal.past && member.carries === 'basket') member.carries = 'carry';
+    }
+    return true;
   }
   function getUp(member, rest, dt) {
     const figure = figures[member.n];

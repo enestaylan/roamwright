@@ -7,7 +7,7 @@
  * import { layFascia, layFlushLamps } from 'roamwright/geometry/premises/porch-fittings.js';
  *
  * const faces = new CityFaces();
- * layFascia(faces, { from: [0, 4], to: [6, 4], low: 2.6, high: 3.4, lines: ['CONCERT HALL', 'ENTRANCE'], letter: 0.22 });
+ * layFascia(faces, { from: [0, 4], to: [6, 4], low: 2.6, high: 3.4, surface: 'slabPanels', slab: [0.6, 0.9], lines: ['CONCERT HALL'], letter: 0.22 });
  * layFlushLamps(faces, { places: [[1.5, 3], [4.5, 3]], y: 2.6 });
  * ```
  *
@@ -15,7 +15,7 @@
  * @need a lettered board over a door, round lamps in the underside of a porch or the ceiling of a hall
  * @module
  */
-import { OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { OPEN_SKY, stuffSeed, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layWriting, textWidth } from '../towns/sign-letters.js';
 import { buildBlock } from './level-faces.js';
@@ -35,6 +35,7 @@ const LEADING = 1.55, // from the foot of one line to that of the next, of a let
  * @param {number} [board.middle=0.5] Where the middle of the writing is, of its length. @param {number} [board.pen=0.15] The breadth of the pen, of a letter's height.
  * @param {number} [board.ink=0x2b2a29] sRGB, of the letters.
  * @param {string} [board.surface='metal'] A name of `SURFACE`. @param {number} [board.colour=0x9aa3ab] sRGB. @param {number} [board.wear=0.25]
+ * @param {number[]} [board.slab] Width and height of a panel in metres for `slabPanels`. @param {number} [board.tile] Side of one tile for `tile`.
  * @returns {{ letter: number }} The height its letters have.
  */
 export function layFascia(faces, board) {
@@ -51,7 +52,7 @@ export function layFascia(faces, board) {
     block = letter * (1 + LEADING * (rows - 1)),
     foot = (low + high - block) / 2;
   faces.place(frame, OPEN_SKY);
-  faces.use(SURFACE[surface], C(colour), wear);
+  faces.use(SURFACE[surface], C(colour), wear, stuffSeed(board, faces.seed));
   faces.slab([0, length], [low, high], [0, out]);
   faces.use(SURFACE.paint, C(ink), 0.15);
   lines.forEach((text, i) =>

@@ -9,6 +9,7 @@ import { bendingPost, cashMachine, coolingBox, doormat, extinguisher, extinguish
 import { hungLeaf } from './hung-doors.js';
 import { vestibuleSides } from './vestibule-sides.js';
 import { noticeBoard } from './notice-parts.js';
+import { roundPavilion, shadeSail } from './shade-parts.js';
 import { signBoard } from './sign-board-parts.js';
 import { onWall } from './spread.js';
 
@@ -84,6 +85,18 @@ export const ENTRANCE = {
     bars: false,
     usual: { wide: 2.6, deep: 1.2, high: 2.35, color: 0x7d8386 },
     recipe: { canopy: { part: entranceCanopy, shape: 'awning', rise: 0.9, thick: 0.02, of: 'cloth' } },
+  },
+  roundPavilion: {
+    takesRoom: ({ wide = 3.4, high = 2.3, rise = 1.1 }) => ({ wide, deep: wide, high: high + rise }),
+    title: 'Round pavilion of cloth on iron',
+    bars: false,
+    recipe: { pavilion: { part: roundPavilion } },
+  },
+  shadeSail: {
+    takesRoom: ({ wide = 5, deep = 5, high = 4.2 }) => ({ wide: wide + 0.12, deep: deep + 0.12, high: high + 0.25 }),
+    title: 'Shade sail on its masts',
+    bars: false,
+    recipe: { sail: { part: shadeSail } },
   },
   shopSign: {
     takesRoom: ({ wide = 2.4, high = 0.7, deep = 0.06, arms = 0, armOut = 0.5, armUp = 0.22 }) => ({

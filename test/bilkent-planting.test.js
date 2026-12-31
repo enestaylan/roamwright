@@ -20,7 +20,7 @@ import { CLEARING, LOWER_WALL } from '../examples/bilkent/around/lower-bank.js';
 import { GARDEN_TRACKS } from '../examples/bilkent/around/market-bank.js';
 
 import marmara, { around as canteen } from '../examples/bilkent/buildings/marmara.js';
-import { plans } from '../examples/bilkent/buildings.js';
+import { laidPlans } from '../examples/bilkent/buildings.js';
 import { estateJobs } from '../examples/bilkent/estates/work.js';
 import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
 import {
@@ -39,6 +39,8 @@ import {
 } from '../examples/bilkent/data/planting.js';
 import { ARTS_PARK, BEDS, PARKING } from '../examples/bilkent/data/map.js';
 import { GUARD_RAIL } from '../examples/bilkent/data/dry-ground.js';
+import { worldOf } from '../examples/bilkent/dorms/clear.js';
+import { isPlayedOn } from '../examples/bilkent/dorms/sports-ground.js';
 import { campusGround, isSoil, isSwept, thingsByHouses } from '../examples/bilkent/ground.js';
 import { SLOPE_BEDS } from '../examples/bilkent/lojmans/slope.js';
 import { isOdeon } from '../examples/bilkent/odeon/figures.js';
@@ -51,7 +53,7 @@ import { BENCHES, ROUNDED } from '../examples/bilkent/things.js';
 import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
 import { isOutside, standingOn } from '../examples/bilkent/standing.js';
 
-const ground = campusGround(plans),
+const ground = campusGround(laidPlans),
   land = layCountry(ground),
   standing = standingOn({ surfaceAt: land.surfaceAt, groundAt: land.heightAt }, ground.roads),
   { trees, pits, low, blocks, furnished } = standing,
@@ -185,11 +187,16 @@ test('the weeds along a road stand in the joints on both sides of its kerbstone,
 
 test('beside-houses: no hedge or trunk stands in what a house has on the ground before it', () => {
   const things = thingsByHouses(), // the benches before them, the prayer house's cage for bags of rubbish; `r` reaches 1.6 m past each
-    plants = [
-      ...stems,
-      ...low.flatMap(({ rows }) => Array.from({ length: rows.length / 8 }, (_, i) => ({ x: rows[i * 8], z: rows[i * 8 + 2] }))),
-    ];
+    plants = [...stems, ...shrubs],
+    dorm = laidPlans.find(plan => plan.name === '78. Yurt'),
+    grilles = dorm.around.things.filter(row => row.thing === 'windowGrille');
   assert.ok(things.length > 0);
+  assert.ok(grilles.length > 0);
+  for (const { places, wide } of grilles)
+    for (const place of places) {
+      const [x, z] = worldOf(dorm, place);
+      assert.ok(things.some(one => Math.hypot(one.x - x, one.z - z) < 0.01 && one.r >= wide / 2 + 1.6));
+    }
   // (a plant in the middle of a pot is what the pot is for)
   const isIn = (thing, { x, z }, off = Math.hypot(x - thing.x, z - thing.z)) => off > 0.05 && off < thing.r - 1.5,
     inOne = things.flatMap(thing => plants.filter(plant => isIn(thing, plant)).map(({ x, z }) => [thing, x, z]));
@@ -207,6 +214,17 @@ test('no tree stands on the setts before the Odeon, nor in the first 25 metres b
     assert.ok(Math.hypot(dx, dz) > 5 && !(ahead > 0 && ahead < 25 && aside < 6 + ahead * 0.6), `a tree at ${x}, ${z}`);
     if (isOdeon(x, z)) assert.ok(isSoil(land.surfaceAt(x, z)), `a tree in the paving at ${x}, ${z}`);
   }
+});
+
+test('trees stand all over the campus, and none on a pitch', () => {
+  const many = (x0, z0, x1, z1) => stems.filter(({ x, z }) => x > x0 && x < x1 && z > z0 && z < z1).length;
+  const { eye } = views.find(({ name }) => name === 'dormitories');
+  for (const { x, z } of stems) assert.ok(Math.hypot(x - eye[0], z - eye[2]) > 5, `a tree over the crossing by Çatı at ${x}, ${z}`);
+  assert.ok(isPlayedOn(-490, 530), 'the field is played on');
+  assert.ok(many(-330, -450, 330, 390) > 800, `the campus has ${many(-330, -450, 330, 390)} trees`);
+  assert.ok(many(-330, 396, 80, 700) > 300, `the dormitories have ${many(-330, 396, 80, 700)}`);
+  assert.ok(many(-570, 444, -342, 732) > 100, 'the banks round the track and the courts are planted');
+  assert.deepEqual(stems.filter(({ x, z }) => isPlayedOn(x, z)), []); // prettier-ignore
 });
 
 test("on the bank before EE's east front only the few trees told one by one stand", () => {
