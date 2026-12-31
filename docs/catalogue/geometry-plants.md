@@ -796,6 +796,8 @@ import { TREE_KINDS } from 'roamwright/geometry/plants/tree-kinds.js';
 const forms = TREE_KINDS.blueSpruce.forms.length; // how many forms to choose among in growKind('blueSpruce', { form })
 ```
 
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+
 **In `TREE_KINDS`:** `youngPoplar`, `whitePoplar`, `creepingJuniper`, `maple`, `ash`, `blackPine`, `blueSpruce`, `oak`, `spruce`, `cedar`, `pine`, `willow`, `cypress`, `birch`, `poplar`, `silverPoplar`, `lime`, `chestnut`, `plum`, `juniper`, `plane`, `locust`, `heaven`.
 
 **Made of:**
