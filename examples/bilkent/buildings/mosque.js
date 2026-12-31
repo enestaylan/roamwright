@@ -405,7 +405,8 @@ export const around = {
   walls: [
     ...gardens.walls,
     facing,
-    { line: NORTH_EDGE, high: 0.86, thick: 0.34, ...CONCRETE }, // over the bank north of the forecourt
+    // over the bank north of the forecourt, from the kerb of the drive on
+    { line: [[-30.95, -74.24], ...NORTH_EDGE.slice(1)], high: 0.86, thick: 0.34, ...CONCRETE }, // prettier-ignore
     // the screen before the north front, its gate as deep as a porch
     {
       line: [[-14.05, -72.5], [14.05, -72.5]], // prettier-ignore
