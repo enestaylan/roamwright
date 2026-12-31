@@ -21,8 +21,9 @@
  *   scree: { foot: [[2, 23], [31, 25]] },
  * });
  * console.log(face.seams.length); // for buildRockOutcrop
+ * const worn = bareLot({ at: [40, 12, 4], turf: null }); // a small worn place on a dry hill
  * const lift = brokenRelief({ outline: face.cover[0].points, humps: [[9, 12, 7, 1.4]], gullies: [{ line: [[16, 2], [15, 24]], width: 4, deep: 0.8 }] });
- * console.log(lift(9, 12)); // what to add to the height of the slope there
+ * console.log(worn.areas.length, lift(9, 12)); // what to add to the height of the slope there
  * ```
  *
  * @level part
@@ -45,6 +46,7 @@ const STEP = 0.8, // metres from one point of a ragged edge to the next
   TUFTS = 9, // how many a place with grass is broken into
   WHEEL = { gauge: 1.7, width: 0.26, share: 0.91, fades: 0.16 },
   SPOT = { points: 26, least: 0.74, wander: 0.4, flat: 0.66 },
+  WITHIN = 0.12, // of its radius, how much smaller each metre farther in makes a tongue of a small place
   AROUND = 4, // metres past the outline to which the turf under it reaches
   // a fan of washed earth: how broad it is at its head beside its foot, how far its rim strays beside its breadth, and its layers: how broad and how near to its own tone
   FAN = { head: 0.28, strays: 0.17, layers: [[1, 0.35], [0.74, 0.7], [0.46, 1]] }, // prettier-ignore
@@ -65,6 +67,7 @@ export const LOT_WEEDS = Object.freeze([
 
 const shaded = (hex, share) =>
     [16, 8, 0].reduce((sum, shift) => sum | (Math.min(255, Math.round(((hex >> shift) & 255) * share)) << shift), 0),
+  lengthOf = line => line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - line[i][0], z - line[i][1]), 0),
   spot = ([x, y, radius], share, seed) =>
     wanderedRing({ ...SPOT, x, y, rx: radius * share, ry: radius * share * SPOT.flat, turn: seed * 1.7, seed });
 
@@ -127,7 +130,6 @@ function fan({ line, width, light = 1.1 }, earth, seed) {
 // Bands of stones up from the foot, for `buildRockOutcrop`: small ones stay above, large ones lie below.
 function screeOn(points, { foot, ...how }, earth) {
   const { apart, bands, size, many, shrinks, light, seed, kind = 'broken' } = { ...SCREE, ...how },
-    long = line => line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - line[i][0], z - line[i][1]), 0),
     fine = curvedLine(foot, { bend: 0.05 }),
     inward = [1, -1].map(side => besideLine(fine, side)).map(line => line.filter(([x, z]) => insidePolygon(points, x, z)).length),
     side = inward[0] >= inward[1] ? 1 : -1;
@@ -137,7 +139,10 @@ function screeOn(points, { foot, ...how }, earth) {
     const share = shrinks ** band;
     return {
       ...{ line, kind, spread: apart * 0.8, seed: seed * 31 + band * 7 + 3 },
-      ...{ count: Math.max(2, Math.round(long(line) * many * (1 - 0.12 * band))), size: [size[0], size[0] + (size[1] - size[0]) * share] },
+      ...{
+        count: Math.max(2, Math.round(lengthOf(line) * many * (1 - 0.12 * band))),
+        size: [size[0], size[0] + (size[1] - size[0]) * share],
+      },
       colour: shaded(earth, light * (0.94 + 0.05 * (band % 3))),
     };
   }).filter(Boolean);
@@ -145,7 +150,8 @@ function screeOn(points, { foot, ...how }, earth) {
 
 /**
  * @param {object} lot
- * @param {number[][]} lot.outline Where the earth lies bare, `[x, z]`, metres.
+ * @param {number[][]} [lot.outline] Where the earth lies bare, `[x, z]`, metres.
+ * @param {number[]} [lot.at] Instead of an outline, a worn place on open ground: its middle and how far it reaches, `[x, z, radius]`, metres.
  * @param {number} [lot.earth=0xb3a58e] Its colour, sRGB hex.
  * @param {number[][]} [lot.patches=[]] Where it lies lighter or darker: `[x, z, radius, how light]`, 1 as the rest.
  * @param {number[][]} [lot.grown=[]] Where grass has come back: `[x, z, radius]`.
@@ -162,7 +168,8 @@ function screeOn(points, { foot, ...how }, earth) {
  *   `seams` for `buildRockOutcrop`, and `within`, the outline of the part where nothing stands.
  */
 export function bareLot({
-  outline,
+  at,
+  outline = spot(at, 1, at[0] * 3 + at[1]),
   earth = 0xb3a58e,
   patches = [],
   grown = [],
@@ -175,11 +182,12 @@ export function bareLot({
   seed = 0,
 }) {
   const points = roundAbout(outline),
+    tongue = (inset, reach, own) => (at ? spot(at, 1 - inset * WITHIN, own) : raggedOutline(points, { inset, reach, seed: own })),
     soil = (share, on) => ({ surface: 'soil', colour: shaded(earth, share), wear: 0.72, seed: 0, points: on });
   return {
     areas: [
       ...(turf ? [{ ...turf, points: insetPolygon(points, -AROUND) ?? points }] : []),
-      ...TONGUES.map(([inset, share, reach], i) => soil(share, raggedOutline(points, { inset, reach, seed: seed * 7 + i + 1 }))),
+      ...TONGUES.map(([inset, share, reach], i) => soil(share, tongue(inset, reach, seed * 7 + i + 1))),
       ...patches.flatMap(([x, z, radius, light], i) =>
         RINGS.map((share, k) => soil(1 + ((light - 1) * (k + 1)) / RINGS.length, spot([x, z, radius], share, seed * 11 + i * 3 + k))),
       ),
@@ -193,7 +201,7 @@ export function bareLot({
     ],
     rows: [{ line: [...points, points[0]], width: 0, plants: weeds }],
     seams: scree ? screeOn(points, scree, earth) : [],
-    within: insetPolygon(points, 3.5) ?? points,
+    within: at ? spot(at, 0.6, seed) : (insetPolygon(points, 3.5) ?? points),
   };
 }
 

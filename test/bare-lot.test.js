@@ -5,7 +5,7 @@ import { gardenPlots } from '../geometry/ground/garden-plots.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { createNaturalCover } from '../geometry/land/natural-cover.js';
 import { plantWays } from '../geometry/plants/planted-ways.js';
-import { insidePolygon } from '../math/plane/polygon.js';
+import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 
 const OUTLINE = [[0, 0], [2, 34], [41, 36], [44, 3]]; // prettier-ignore
 
@@ -92,4 +92,13 @@ test('a broken face has humps and gullies and lumps, and has run out at its rim'
   assert.ok(Math.max(...inner) - Math.min(...inner) > 0.2);
   assert.equal(lumps(-3, 10), 0);
   for (const [x, z] of [[0.01, 0.1], [20, 1.5], [20, 34.9]]) assert.ok(Math.abs(lumps(x, z)) < 0.02, `${x}, ${z}: ${lumps(x, z)}`); // prettier-ignore
+});
+
+test('a small worn place given by its middle and its reach has every tongue within the last, and no straight side', () => {
+  const { areas, within } = bareLot({ at: [40, 12, 4], turf: null }),
+    sizes = areas.map(({ points }) => Math.abs(polygonArea(points)));
+  assert.equal(areas.length, 5);
+  for (let i = 1; i < sizes.length; i++) assert.ok(sizes[i] < sizes[i - 1] * 0.98, sizes.map(size => size.toFixed(1)).join(' '));
+  assert.ok(sizes.at(-1) > 1 && sizes[0] < 60 && straightest(areas[0].points) < 3);
+  assert.ok(within.every(([x, z]) => Math.hypot(x - 40, z - 12) < 5));
 });
