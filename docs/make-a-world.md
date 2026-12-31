@@ -410,6 +410,8 @@ Give `solidsAround(plan, around, { bench: [1.8, 0.6], plantTub: row => [row.box.
 
 **Somebody with a dog, and a bench that is theirs.** `dogs: ['dog walker']` sends one of them out with a dog on a lead, who walks alone and never sits down; the lead is in the hand of that look. For an old couple who go to their own bench and home again give a mover of their own: `roundTrips: true`, their door, and one stay whose `looks` say who the two are. Paths that a map ends at the kerb are led on to the middle of their street by `ledToStreets` (`motion/towns/foot-net.js`), or nobody would come along them.
 
+**A wide place in several pieces.** People only go where ways lead, so a wall or a gap in the map leaves the whole crowd on the piece with most doors. Pass the options through `placesApart` (`motion/towns/places-apart.js`) first: it returns one set of them for each piece people can cross, and shares the `count` out by how long the ways of each are.
+
 **Groups outside a door.** Give `doorGroups` the outer doors of neighbouring buildings together so that the people at one keep the next approach clear too. It returns one set of `createPlacePeople` options for each entrance with room. Use `canStay` to leave roads clear, `blocks` for pillars and trees, and `seats` for spare places on steps or low walls. The groups leave and return through their own door. For a layout of your own, use `roundTrips: true` with a single door and one to three spots per stay. As the share out rises, the stays fill in order. `layPlaces` gives the connected ways and destinations separately.
 
 ```js

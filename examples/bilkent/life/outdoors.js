@@ -16,6 +16,7 @@ import { besideWays, counterBlocks, spaceStays } from 'roamwright/motion/towns/s
 import { doorGroups } from 'roamwright/motion/towns/door-groups.js';
 import { blocksOf, heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js';
 import { joinWays, ledToStreets, waysApart } from 'roamwright/motion/towns/foot-net.js';
+import { placesApart } from 'roamwright/motion/towns/places-apart.js';
 import { keptBefore } from 'roamwright/motion/towns/kept-free.js';
 import { atChairs, placesOf } from 'roamwright/motion/towns/chair-parties.js';
 import { roadsideWays } from 'roamwright/motion/towns/roadside-ways.js';
@@ -507,5 +508,6 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
   const { ways, blocks, heightAt } = parts[PARTS.findIndex(({ name }) => name === QUARTER.name)];
   // Keep district order stable, including the three terraces after the doors.
   spaced.splice(parts.length + walking.length, 0, ...atDoors);
-  return [...spaced, oldCouple({ ways, blocks, heightAt })];
+  // Walls and brinks cut the ways of the wide parts: the people of each are spread over all of them.
+  return [...spaced.flatMap(part => placesApart(part)), oldCouple({ ways, blocks, heightAt })];
 }

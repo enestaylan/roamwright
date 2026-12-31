@@ -1090,7 +1090,8 @@ export const STEPS = [
   { count: 8, width: 2.4, climbs: 1, line: '18.1,378.4 17.2,384.9' },
   { promenade: 'bank', count: 10, width: 7, climbs: -1, line: '-26.96,228.1 -26.8,224.6' },
   // from there to the campus's real edge
-  { width: 2.4, rail: DORM_RAIL, climbs: 1, line: '-64.6,450.2 -66.4,462.3 -77.1,518.6' },
+  // (it bends with the slope, which is flat first and steep at its end; the walks from the east and from the west meet it at the last bend)
+  { width: 2.4, rail: DORM_RAIL, climbs: 1, line: '-64.6,450.2 -66.4,462.3 -71.8,490.2 -76,512.7 -77.1,518.6' },
   { width: 2.4, rail: DORM_RAIL, line: '-120.5,486.3 -118.2,475.1 -66.4,462.3' },
   { width: 2.4, rail: DORM_RAIL, climbs: 1, line: '-31.4,516.3 -76,512.7' },
   { width: 2.4, rail: DORM_RAIL, colour: 0x8d8c87, line: '-229.4,443.1 -239.3,443.6' },
