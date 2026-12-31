@@ -112,15 +112,17 @@ export const GLASS_WALK = [
 const COUNTER = { use: MALL_USES.foodCounter.filter(({ against }) => against !== 'back'), floor: tile(0x9c988e), wall: tile(0xd8d4ca), door: 4.6, brow: 0.8 }, // prettier-ignore
   COOKS = cooksWall({ at: [2.5, 5.1], wide: 4.8, high: 4.18, color: 0xd8d4ca });
 
-/** The counters of the food court, "FASTFOOD LEZZETLERİ". */
-export const FOOD = [
+// The food court's names and their colours, from its northern end.
+const COURT = [
   ['BURGER KING', 0x7a3a1c],
   ['KFC', 0xb3262b],
   ['ARBY’S', 0x9a2a24],
   ['SUBWAY', 0x2f7a3a],
   ['PİTTE', 0xc87a1c],
   ['ZEYNEL ÇİLLİ', 0x8a5a1c],
-].map(([sign, browColor], i) => ({ ...COUNTER, sign, browColor, room: { things: fromFront({ area: [0, 80 + 5 * i, 8, 85 + 5 * i], towards: '-x' }, COOKS) } })); // prettier-ignore
+];
+/** The counters of the food court, "FASTFOOD LEZZETLERİ". */
+export const FOOD = COURT.map(([sign, browColor], i) => ({ ...COUNTER, sign, browColor, room: { things: fromFront({ area: [0, 80 + 5 * i, 8, 85 + 5 * i], towards: '-x' }, COOKS) } })); // prettier-ignore
 
 /** The restaurants of Bilkent Station along the water, north and south of it from the court to the cinema. */
 export const STATION = {
