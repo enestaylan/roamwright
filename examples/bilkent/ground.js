@@ -302,6 +302,16 @@ export function askedOfWays(plans) {
   };
 }
 
+/** How the setts of the campus are laid, as `cityUniforms` takes it. */
+export const FANS = [
+  { ...BASALT, wide: 1.75, low: 0.3 },
+  { ...BASALT, pattern: 'quarters', panel: 2, band: 0.35, trim: 0.24, pale: 1.09, rosy: 0.46 },
+  { ...BASALT, pattern: 'rows' },
+  { ...BASALT, pattern: 'hexagons', sett: 0.14, joint: 0.009, dark: 0.75, spread: 0.39, relief: 0.007 },
+  HEXAGONS,
+  INTERLOCKED,
+];
+
 /**
  * @param {object[]} plans The buildings that are walked into, each with what stands round it as `around`.
  * @returns {object} The options of `createLaidLand`.
@@ -511,14 +521,7 @@ export function campusGround(plans) {
     flights: [...flights, HOUSE_STEPS, ...railFlights(), ...tableSlopes(laid, KERB), ...rounds.flatMap(round => round.flights)],
     holes: plans.map(groundUnder),
     basins: [...squareBasins(), ...open.basins],
-    fans: [
-      { ...BASALT, wide: 1.75, low: 0.3 },
-      { ...BASALT, pattern: 'quarters', panel: 2, band: 0.35, trim: 0.24, pale: 1.09, rosy: 0.46 },
-      { ...BASALT, pattern: 'rows' },
-      { ...BASALT, pattern: 'hexagons', sett: 0.14, joint: 0.009, dark: 0.75, spread: 0.39, relief: 0.007 },
-      HEXAGONS,
-      INTERLOCKED,
-    ],
+    fans: FANS,
     water: { color: 0x777043, clear: 0.18, skyShare: 0.16, around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },
     cover: grassOfCampus(),
     round: {

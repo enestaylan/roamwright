@@ -28,7 +28,7 @@ import { company } from './graduate-company.js';
 import { campusGround } from './ground.js';
 import { HOUSES_READ } from './life/staff.js';
 import { odeonJobs } from './odeon/body.js';
-import { standingOn } from './standing.js';
+import { standingHeights, standingPlaces } from './standing.js';
 import { founder } from './statue.js';
 
 let told = null;
@@ -48,7 +48,8 @@ attachWorker({
       ...farCountryJobs(aroundCampus),
       ...landJobs(ground, land => ({
         ...estateJobs(land),
-        'campus standing': () => standingOn({ surfaceAt: land().surfaceAt, groundAt: land().heightAt }, ground().roads),
+        'campus standing': () => standingPlaces({ surfaceAt: land().surfaceAt, groundAt: land().heightAt }, ground().roads),
+        'campus heights': places => standingHeights({ groundAt: land().heightAt }, places),
       })),
       ...statueJobs({ founder }),
       ...personJobs({ graduate, ...company }),

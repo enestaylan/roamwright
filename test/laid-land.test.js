@@ -8,7 +8,7 @@ import { beginLandTiles, landJobs, layCountry, takeLandTiles } from '../geometry
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { createNaturalCover } from '../geometry/land/natural-cover.js';
 import { createEdgesAhead } from '../rendering/world/edges-ahead.js';
-import { createLaidLand } from '../rendering/world/laid-land.js';
+import { beginLand, createLaidLand } from '../rendering/world/laid-land.js';
 
 test('a laid land gives a world its ground, its water and what bars the way', async () => {
   const parent = new THREE.Group(),
@@ -601,4 +601,35 @@ test('a land is handed over with its heights while its tiles are still built, an
   assert.equal(tended.length, country.tiles.length);
   assert.deepEqual(new Set(tended), new Set(land.mesh.children));
   land.dispose();
+});
+
+test('workers begin with a land the page does not know yet, and only those who have laid it cut the plain tiles far off', async () => {
+  const road = z => ({ line: [[-300, z], [300, z]], width: 6, surface: 'asphalt', colour: 0x555555, edge: { width: 0.2 } }), // prettier-ignore
+    options = { size: 64, heightAt: () => 0, round: { size: 768, cell: 16, fine: 2, ways: [road(0), road(300)], later: 100 } },
+    country = layCountry(options),
+    asked = [];
+  let begin = null;
+  const waits = new Promise(resolve => (begin = resolve)),
+    pool = {
+      pooled: () => true,
+      mostWorkers: () => 3,
+      async run(_, order) {
+        asked.push(order.isPlain);
+        await waits;
+        const { share, of, isPlain } = order,
+          built = [];
+        for (let i = (isPlain ? country.first : 0) + share; i < (isPlain ? country.tiles.length : country.first); i += of)
+          built.push({ ...sharedCorners((isPlain ? country.buildPlain(i) : country.buildTile(i)).parts(), { isOwn: true }), tile: i });
+        return built.filter(({ index }) => index.length);
+      },
+    };
+  const begun = await beginLand(pool, { hasLater: true });
+  assert.deepEqual(asked, [false, false]);
+  const laying = createLaidLand({ parent: new THREE.Group(), breathe: async () => {}, ...options, builders: pool, begun });
+  begin();
+  const land = await laying;
+  assert.ok(asked.includes(true));
+  const alone = await createLaidLand({ parent: new THREE.Group(), breathe: async () => {}, ...options });
+  assert.equal(land.mesh.children.length, alone.mesh.children.length);
+  for (const each of [land, alone]) each.dispose();
 });

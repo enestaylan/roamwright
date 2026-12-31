@@ -37,7 +37,29 @@ import { createEdgesAhead } from './edges-ahead.js';
 import { createLandNearby } from './land-nearby.js';
 
 const BOUND = 0.445, // of the side: how far from the middle one gets
-  TILE_NAME = 'laid land';
+  TILE_NAME = 'laid land',
+  STARTS = 30; // milliseconds in which a browser has its workers on their way
+
+// The tiles laid at once, and the plain ones far off after them: whoever has laid the land by then cuts those, for each worker more would lay all of it beside them.
+function landOrders(builders, hasLater) {
+  if (!builders?.pooled()) return { plainly: null, started: null };
+  const started = beginLandTiles(builders);
+  return { plainly: hasLater ? started.first[0].tiles.then(() => beginLandTiles(builders, undefined, true)) : null, started };
+}
+
+/**
+ * Has the workers begin with a land before the page itself knows it: for a world whose ground takes a second to work out, which every worker does anew. The page works it out
+ * meanwhile, and `createLaidLand` takes this as `begun`.
+ *
+ * @param {object} builders As `createLaidLand` takes them.
+ * @param {{ hasLater?: boolean }} [o] Whether some of it is laid only as one comes near (`round.later`).
+ * @returns {Promise<object>} Kept when the page may go on: a browser starts no worker while a page is busy.
+ */
+export async function beginLand(builders, { hasLater = false } = {}) {
+  const begun = landOrders(builders, hasLater);
+  await new Promise(resolve => setTimeout(resolve, STARTS));
+  return begun;
+}
 
 /**
  * @param {object} o
@@ -69,6 +91,7 @@ const BOUND = 0.445, // of the side: how far from the middle one gets
  * @param {number} [o.seed=0] Other patches in it; the world's own unless given.
  * @param {object | null} [o.builders] A pool whose workers do `landJobs` of these same options: a large land then stands in a share of the time. The page builds the tiles itself unless given.
  * @param {boolean} [o.whole=false] Whether the page was opened on a level that holds nothing back: all is laid finely then, the nearest first.
+ * @param {object | null} [o.begun] What `beginLand` gave, where the workers began before these options were known to the page.
  * @param {() => Promise<void>} [o.breathe] Waited for between two tiles of the ground, so that the page goes on.
  * @param {(() => boolean) | null} [o.isIdle=null] Whether the page has nothing else to do just now, asked again and again. Given, the land is handed over as soon as its heights can be asked, while the workers
  *   still build its tiles, and the page helps them only then: whoever draws it waits for `stands()` first. `createWorld` gives it.
@@ -108,6 +131,7 @@ export async function createLaidLand({
   turf = {},
   seed = 0,
   builders = null,
+  begun = null,
   whole: isWhole = false,
   breathe = createBreather(),
   isIdle = null,
@@ -139,10 +163,7 @@ export async function createLaidLand({
     fine.delete(tile);
   }
   // workers begin before the page lays its own, for that takes a second of a large land
-  // The plain tiles go first: one worker alone builds them all, and it would be the last to end.
-  const isPooled = !!builders?.pooled(),
-    plainly = isPooled && round?.later < Infinity && beginLandTiles(builders, undefined, true),
-    started = isPooled && beginLandTiles(builders),
+  const { plainly, started } = begun ?? landOrders(builders, round?.later < Infinity),
     laid = layCountry({ size, rect, heightAt, grades, areas, base, flights, holes, kerbs, cell, tile, basins, round, cover });
   async function layHere(from, to, build, take) {
     for (let i = from; i < to; i++) {
@@ -167,7 +188,7 @@ export async function createLaidLand({
   }
   const taken = started && [
     takeLandTiles(started, layFirst, laid, breathe, isIdle ?? undefined),
-    ...(plainly ? [takeLandTiles(plainly, layPlain, laid, breathe)] : []),
+    ...(plainly ? [{ done: plainly.then(work => takeLandTiles(work, layPlain, laid, breathe).done) }] : []),
   ];
   async function layAll() {
     if (taken) await Promise.all(taken.map(({ done }) => done));
@@ -210,7 +231,7 @@ export async function createLaidLand({
     farther: nearby?.settled ?? Promise.resolve(),
     /** Waits until all of it lies that the first view may show; the page helps to build what no worker has begun. */
     async stands() {
-      for (const { help } of taken || []) await help();
+      for (const { help } of taken || []) await help?.();
       await lies;
     },
     /** Does something to each of those tiles while its numbers are still the page's: to all that lie there, and to the others as they come. */

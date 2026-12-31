@@ -49,7 +49,7 @@ import { putUnderLamps } from 'roamwright/rendering/light/lamp-light.js';
 import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
 import { lightStreets } from 'roamwright/rendering/towns/street-light-map.js';
 import { createBasinMirror } from 'roamwright/rendering/water/basin-mirror.js';
-import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
+import { beginLand, createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { readyForLand } from 'roamwright/geometry/ground/laid-country.js';
 import { glowsOutside } from 'roamwright/geometry/premises/glows-outside.js';
 import { standWorldPremises } from 'roamwright/rendering/world/world-premises.js';
@@ -68,7 +68,7 @@ import { orderTrees } from './estates/work.js';
 import { graduateStands } from './graduate-stands.js';
 import { GREEN_BIRDS } from './green/life.js';
 import { greenStrewn } from './green/things.js';
-import { campusGround, isSoil, isSwept } from './ground.js';
+import { FANS, campusGround, isSoil, isSwept } from './ground.js';
 import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
 import { gateFlags } from './gates.js';
 import { GATE_WIRE } from './data/gates.js';
@@ -86,16 +86,18 @@ import { HABITS, lights } from './life/roads.js';
 import { schoolSounds } from './lojmans/school.js';
 import { BY_ROADS, FREE_BAYS, PARKED_SHARE, strewnByRoads, weedsByRoads } from './roads.js';
 import { buildYards } from './staff-quarter.js';
-import { SEED, clearOfTrees, isGrown, standingOn } from './standing.js';
+import { SEED, clearOfTrees, isGrown, standingHeights, standingPlaces } from './standing.js';
 import { founder } from './statue.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
 defineCityVehicles(CABS);
 
-const ground = campusGround(laidPlans),
-  light = cityUniforms({ ...OPEN_PLACE, fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
-  life = campusLife(views[0].hour, ground.flights, () => standing.blocks, light);
-let standing = null, // what stands on that ground, once it is laid
+const flights = [], // the steps of the ground, once it is known
+  light = cityUniforms({ ...OPEN_PLACE, fans: FANS }), // of the ground, the houses, and whoever and whatever stands under the lamps
+  life = campusLife(views[0].hour, flights, () => standing.blocks, light);
+let ground = null, // what the land is made of
+  standing = null, // what stands on that ground, once it is laid
+  raised = null, // and how high, a little later
   isClear = null; // where no tree of it stands, once somebody is led to a place
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };
@@ -134,7 +136,8 @@ const NIGHT = {
   day: { lighting: { moonStrength: 0.26, twilightFill: 2.1 } },
 };
 
-function build(world) {
+async function build(world) {
+  Object.assign(standing, await raised);
   const { worldGroup: group, spaces, land } = world,
     premises = standWorldPremises(world, { plans, awake, kit: { stock: createGoodsStock({ labels: { ...LABELS, ...CENTER_LABELS } }) } }),
     { kit } = premises,
@@ -309,12 +312,25 @@ window.world = await createWorld({
     const told = given.workers.runOrHere(
       'campus standing',
       () => null,
-      async () => standingOn(await laying, ground.roads),
+      async () => standingPlaces(await laying, ground.roads),
       1,
       readyForLand(given.workers),
     );
-    laying = createLaidLand({ ...given, ...ground, ...BORDER, uniforms: light, rim: COUNTRY.rim, builders: given.workers });
-    [laid] = await Promise.all([laying, told.then(all => (standing = all))]);
+    // the page works the ground out itself while the workers do, for it takes them all more than a second
+    const tiles = await beginLand(given.workers, { hasLater: true });
+    ground = campusGround(laidPlans);
+    flights.push(...ground.flights);
+    laying = createLaidLand({ ...given, begun: tiles, ...ground, ...BORDER, uniforms: light, rim: COUNTRY.rim, builders: given.workers });
+    [laid] = await Promise.all([laying, told.then(places => (standing = places))]);
+    // how high it all stands is known by the time it is built, while the page sets out the people
+    const { furnished, pits, low } = standing;
+    raised = given.workers.runOrHere(
+      'campus heights',
+      () => ({ furnished, pits, low }),
+      () => standingHeights(laid, standing),
+      1,
+      readyForLand(given.workers),
+    );
     return laid;
   },
   sound(given) {

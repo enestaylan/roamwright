@@ -92,6 +92,7 @@ const { forms: FORMS, pick: formOf } = treeForms(
   CLUMP = 27, // metres of a clump of one mixture
   BY_TRUNK = 1, // metres from a bush to a trunk
   BY_TREE = 2.4, // metres between two trunks at the least, and
+  LOW_NUMBERS = 8, // of each low plant in a bed's rows
   PIT = 0.95, // metres from a trunk in the paving to where nothing but its setts may lie, and
   LEVEL = 0.2, // how much higher or lower they may be there
   YOUNG_CONE = 0.99, // the last of a black pine's forms, clad to the ground
@@ -508,12 +509,49 @@ function lowPlaces(isOpen, seed, clear, inPits, bushes) {
  * All of it, ready to be stood.
  *
  * @param {{ heightAt: (x: number, z: number) => number, surfaceAt: (x: number, z: number) => string }} land The ground laid (`layCountry`).
- * @param {{ isOpen: (x: number, z: number) => boolean, seed: number, clear: { x: number, z: number, r: number }[], more?: { trees: object[], low: object[] }, fillSlopes?: Function }} told
+ * @param {{ isOpen: (x: number, z: number) => boolean, seed: number, clear: { x: number, z: number, r: number }[], more?: { trees: object[], low: object[] }, fillSlopes?: Function }} how
  *   Where something may grow, what nothing grows near, and `more` that is set elsewhere: rows of `{ kind, x, z, size }`, the low ones with their `turn`.
  * @returns {{ trees: Float32Array, pits: { x: number, y: number, z: number, lean: number[] }[], low: { names: string[], rows: Float32Array }[] }} `pits` where the paving is open round a tree, `low` the beds as `createPlantBeds` stands them, one for each of the engine's plants.
  */
-export function plantedPlaces(land, { isOpen, seed, clear, more = { trees: [], low: [] }, fillSlopes }) {
-  const inPits = pitPlaces(land, seed, clear),
+export function plantedPlaces(land, how) {
+  const places = plantedBy(land, how);
+  return { ...places, ...raisedPlants(land, places) };
+}
+
+/**
+ * How high what was planted stands. It takes as long as finding the places, and the page can do without it until it plants them.
+ *
+ * @param {{ heightAt: (x: number, z: number) => number }} land
+ * @param {{ pits: object[], low: { names: string[], rows: Float32Array }[] }} places As {@link plantedBy} gives them.
+ * @returns {{ pits: object[], low: object[] }} As {@link plantedPlaces}.
+ */
+export function raisedPlants(land, { pits, low }) {
+  return {
+    // in the paving as that slopes
+    pits: pits.map(({ x, z, half }) => {
+      const radius = half ?? PIT,
+        rise = (dx, dz) =>
+          (land.heightAt(x + dx * radius, z + dz * radius) - land.heightAt(x - dx * radius, z - dz * radius)) / (2 * radius);
+      return { x, y: land.heightAt(x, z), z, lean: [rise(0, 1), -rise(1, 0)], ...(half && { half }) };
+    }),
+    low: low.map(({ names, rows }) => {
+      const raised = Float32Array.from(rows);
+      for (let i = 0; i < raised.length; i += LOW_NUMBERS) raised[i + 1] = land.heightAt(rows[i], rows[i + 2]);
+      return { names, rows: raised };
+    }),
+  };
+}
+
+/**
+ * The places of all that is planted, on the level.
+ *
+ * @param {{ heightAt: (x: number, z: number) => number, surfaceAt: (x: number, z: number) => string }} land As {@link plantedPlaces} takes it.
+ * @param {object} how And the rest.
+ * @returns {{ trees: Float32Array, pits: object[], low: object[] }} The same, but for the heights.
+ */
+export function plantedBy(land, how) {
+  const { isOpen, seed, clear, more = { trees: [], low: [] }, fillSlopes } = how,
+    inPits = pitPlaces(land, seed, clear),
     first = firstPlaces(isOpen, seed, clear),
     bushes = first.filter(({ isBush }) => isBush),
     low = [...lowPlaces(isOpen, seed, clear, inPits, bushes), ...more.low],
@@ -543,17 +581,11 @@ export function plantedPlaces(land, { isOpen, seed, clear, more = { trees: [], l
     if (onTrack(x, z, 0.5)) continue;
     // a plant whose place always gives it its colour is grown once, any other twice
     if (!beds.has(plant)) beds.set(plant, { names: untoned.has(plant) ? [plant, plant] : [plant], rows: [] });
-    beds.get(plant).rows.push(x, land.heightAt(x, z), z, own * size, angle, ...shade);
+    beds.get(plant).rows.push(x, 0, z, own * size, angle, ...shade);
   }
   return {
     trees,
-    // in the paving as that slopes
-    pits: [...inPits, ...MEDIAN_TREES].map(({ x, z, half }) => {
-      const radius = half ?? PIT,
-        rise = (dx, dz) =>
-          (land.heightAt(x + dx * radius, z + dz * radius) - land.heightAt(x - dx * radius, z - dz * radius)) / (2 * radius);
-      return { x, y: land.heightAt(x, z), z, lean: [rise(0, 1), -rise(1, 0)], ...(half && { half }) };
-    }),
+    pits: [...inPits, ...MEDIAN_TREES].map(({ x, z, half }) => ({ x, z, ...(half && { half }) })),
     low: [...beds.values()].map(({ names, rows }) => ({ names, rows: Float32Array.from(rows) })),
   };
 }
