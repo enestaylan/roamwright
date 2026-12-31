@@ -136,5 +136,5 @@ export const yurt76 = openShell(
     fronts: [...shell.fronts, { near: [0, -FRONT / 2], windows: { ...shell.front.windows, at: [10.8, 13.75] } }, { near: [LONG, -FRONT / 2], windows: { ...shell.front.windows, at: [10.8, 13.75] } }],
   },
   Object.fromEntries([GROUND, ...[1, 2, 3, 4].map(floorOf)].map((told, floor) => [floor, { rooms: told, ...(floor < 4 && { stairs: [STAIR] }) }])),
-  { style: residenceStyle({ floor: 0xdad4ca, curtain: 0xf1efea, door: 0xe6dcc6, frame: 0xc0703c, skirting: 0x3d2a22 }) },
+  { style: residenceStyle({ floor: 0xdad4ca, curtain: 0xf1efea, door: 0xe6dcc6, frame: 0x775322, skirting: 0x3d2a22 }) },
 ); // prettier-ignore

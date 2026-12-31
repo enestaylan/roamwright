@@ -11,7 +11,7 @@ import { KITCHEN, WET, residenceStyle } from './finishes.js';
 
 const WOOD = 0xd4c9b6,
   // small salmon tiles over its worktops
-  SALMON = { ...KITCHEN, wall: { ...KITCHEN.wall, dado: { ...KITCHEN.wall.dado, colour: 0xd6a98f } } },
+  SALMON = { ...KITCHEN, wall: { ...KITCHEN.wall, dado: { ...KITCHEN.wall.dado, colour: 0xe3b59f } } },
   OPEN = 'open',
   ENTRANCE = [0, 6.4],
   EAST = Math.PI / 2;
@@ -281,6 +281,6 @@ export const yurt78 = openShell(
   shell,
   Object.fromEntries(FLOORS.map(floor => [floor, { rooms: roomsOf(floor), ...(floor < 4 && { stairs: STAIRS }) }])),
   {
-    style: residenceStyle({ floor: 0xcfc6b6, curtain: 0xa2413c, door: 0xe4d9c0, frame: 0xb46a3c, skirting: 0x5a4034 }),
+    style: residenceStyle({ floor: 0xcfc6b6, curtain: 0xca6b68, door: 0xe4d9c0, frame: 0x775322, skirting: 0x5a4034 }),
   },
 );

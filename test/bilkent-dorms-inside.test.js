@@ -37,6 +37,7 @@ test('whoever lives in a room of theirs has a bed, a desk, a chair and a wardrob
           sleepers = room.told.use.filter(({ thing }) => thing === 'drawerBed').length;
         for (const thing of ['drawerBed', 'deskRun', 'swivelChair', 'wardrobe'])
           assert.equal(names.filter(name => name === thing).length, sleepers, `${file} ${room.name}: ${thing}`);
+        assert.ok(names.includes('curtain'), `${file} ${room.name} has a curtain`);
       }
     }
 });

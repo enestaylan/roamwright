@@ -323,7 +323,7 @@ export const floor = {
 };
 ```
 
-- One needs 2.7 x 3.2 m, two 2.7 x 4.3 m, three 4.05 x 4.4 m, between the walls. `most` lets fewer live there.
+- One needs 2.7 x 3.2 m, two 2.7 x 4.85 m or 3.3 x 4.3 m, three 4.25 x 4.6 m, between the walls. `most` lets fewer live there.
 - `sharedKitchen`, `eatingRoom`, `laundry`, `showerRoom`, `studyHall` and `televisionRoom` are what a floor shares (`geometry/rooms/dwelling-uses.js`). `bedroom({ sleepers, isMirrored, covers, left })` is one room by itself; `left: 0` is a room nobody has moved into.
 - `residenceDressing({ curtain, notices })` (`geometry/premises/residence-dressing.js`) hangs curtains and radiators at the windows, for `style.dressing`.
 

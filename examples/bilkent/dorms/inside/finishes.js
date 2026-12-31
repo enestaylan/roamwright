@@ -11,7 +11,7 @@ export const CALLED = {
   ...{ studyHall: 'Etüt Salonu', televisionRoom: 'TV Salonu', office: 'Yurt Yönetimi' },
 };
 
-const RED_BROWN = 0x9a4a30,
+const RED_BROWN = 0xbf5f3b,
   CUPBOARDS = {
     kitchenCounter: { color: RED_BROWN, top: { color: 0xd6d0b6 } },
     hungCupboards: { color: RED_BROWN },
@@ -43,7 +43,7 @@ export const residenceStyle = ({ floor, curtain, door, frame, skirting }) => ({
 
 /** Red-brown cupboards on legs of steel, as both kitchens have them. */
 export const KITCHEN = {
-  floor: { surface: 'flags', colour: 0xd8d3c6, wear: 0.15, seed: 33 },
+  floor: { surface: 'flags', colour: 0xedeae0, wear: 0.15, seed: 33 },
   wall: { surface: 'paint', colour: 0xece9e1, wear: 0.1, dado: { high: 1.5, surface: 'tile', colour: 0xd9ccb4 } },
 };
 
