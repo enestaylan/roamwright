@@ -92,7 +92,7 @@ export const reference = {
           [-35, AXIS],
         ],
         wide: 1.55,
-        colour: 0xcf8052,
+        colour: 0xc0865f,
       },
     ],
   },
