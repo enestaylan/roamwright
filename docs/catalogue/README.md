@@ -1127,6 +1127,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a sharp shadow under the people a film looks at](rendering-shadows.md#a-sharp-shadow-under-the-people-a-film-looks-at): `createShadowMiddle`
 - [a shed or a hall of timber, as long as I like](geometry-towns-s-z.md#a-shed-or-a-hall-of-timber-as-long-as-i-like): `buildTimberBay`
 - [a sheet of cloth the wind has torn loose](rendering-props.md#a-sheet-of-cloth-the-wind-has-torn-loose): `createLooseCloth`
+- [a shelf with somebody's things on it, a storage box, a pair of shoes, a rack to dry clothes on, fairy lights, prints pinned to a wall, a soft toy](geometry-props-g-l.md#a-shelf-with-somebodys-things-on-it-a-storage-box-a-pair-of-shoes-a-rack-to-dry-clothes-on-fairy-lights-prints-pinned-to-a-wall-a-soft-toy): `keptThings`
 - [a shelter where people wait for a tram or a bus](geometry-towns-s-z.md#a-shelter-where-people-wait-for-a-tram-or-a-bus): `buildStop`
 - [a shield carried at the side that comes up in a fight](motion-fights.md#a-shield-carried-at-the-side-that-comes-up-in-a-fight): `shieldHeld`
 - [a shield, to lean, lie or hang by itself](geometry-props-s-z.md#a-shield-to-lean-lie-or-hang-by-itself): `shield`
@@ -2141,6 +2142,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 
 - [a barn's doors, a haystack or a heap of stones by a field](geometry-towns-a-f.md#a-barns-doors-a-haystack-or-a-heap-of-stones-by-a-field): `buildHaystacks`
 - [a bed of reeds along a pond, a river or a quiet shore](geometry-plants.md#a-bed-of-reeds-along-a-pond-a-river-or-a-quiet-shore): `bankReeds`
+- [a bedroom that somebody lives in, each its own: a residence, a hotel for long stays, a flat, a barracks](geometry-rooms.md#a-bedroom-that-somebody-lives-in-each-its-own-a-residence-a-hotel-for-long-stays-a-flat-a-barracks): `belongings`
 - [a boatman who rows his boat himself](rendering-people.md#a-boatman-who-rows-his-boat-himself): `createRower`
 - [a boatyard, a timber yard, a tannery's racks or a raft of logs](geometry-towns-a-f.md#a-boatyard-a-timber-yard-a-tannerys-racks-or-a-raft-of-logs): `createCraftYards`
 - [a border of shrubs and flowering plants against the outside of a house](geometry-plants.md#a-border-of-shrubs-and-flowering-plants-against-the-outside-of-a-house): `gardenBorders`
@@ -2979,10 +2981,10 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/premises, m-r](geometry-premises-m-r.md): 26 components, 5 other modules
 - [geometry/premises, s-z](geometry-premises-s-z.md): 18 components, 3 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 98 components, 3 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 98 components, 56 other modules
-- [geometry/props, g-l](geometry-props-g-l.md): 48 components, 0 other modules
+- [geometry/props, s-z](geometry-props-s-z.md): 98 components, 57 other modules
+- [geometry/props, g-l](geometry-props-g-l.md): 49 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 73 components, 9 other modules
-- [geometry/rooms](geometry-rooms.md): 44 components, 10 other modules
+- [geometry/rooms](geometry-rooms.md): 45 components, 10 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
