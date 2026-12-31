@@ -19,13 +19,13 @@ const north = read('366,58 380,57 400,57 420,60 428,70 414,80 400,92 384,98 366,
   open = read('338,98 372,62 430,56 440,120 432,210 400,250 372,214 331,230 314,265 293,282 287,263 306,196 316,164 334,140'),
   pines = { blackPine: 6, greenCedar: 2, cedar: 1 },
   brush = { locust: 5, ash: 3, blackPine: 1 },
-  dry = { bunchGrass: 6, thistle: 3, underwood: 1 },
-  scrub = { underwood: 4, bunchGrass: 3, thistle: 2, yarrow: 1 };
+  dry = { dryGrass: 6, thistle: 3, underwood: 1 },
+  scrub = { underwood: 4, dryGrass: 3, thistle: 2, yarrow: 1 };
 
-const TONES = { grass: 0x74744c, straw: 0x8b7f60, earth: 0x867760, stones: 0x9d917d },
+const TONES = { grass: 0x74734f, straw: 0x897d65, earth: 0x978769, stones: 0x9d917d },
   straw = { soft: 9, dry: 0.95, damp: 0, stony: 0.26, worn: 0.26, tones: TONES },
   litter = { soft: 9, dry: 0.86, damp: 0, stony: 0.16, worn: 0.32, tones: { ...TONES, straw: 0x7c6f54 } },
-  // Where the fork of the drive is driven over and left bare, and two old scrapes on the slope.
+  // Where the fork of the drive is driven over and left bare.
   BARE = [
     bareLot({
       outline: read('312.5,121 320,118.5 322.5,131 327,137 331,143 331,152 326,152.5 320.5,146 317,141 316,132'),
@@ -36,15 +36,6 @@ const TONES = { grass: 0x74744c, straw: 0x8b7f60, earth: 0x867760, stones: 0x9d9
         [327, 147, 1.8],
       ],
     }),
-    ...[
-      [360, 109, 4.6],
-      [344, 158, 3.8],
-      [379, 146, 3.2],
-      [396, 119, 3.4],
-      [334, 208, 4.4],
-    ].map((at, i) =>
-      bareLot({ at, turf: null, weeds: [], earth: 0x8f8067, seed: 20 + i, cover: { soft: 4, stony: 0.36, worn: 0.78, tones: TONES } }),
-    ),
   ];
 
 /** The bare places of the hill, as `areas` of the laid ground. */
@@ -54,7 +45,11 @@ export const HILL_BARE = BARE.flatMap(({ areas }) => areas);
 export const HILL_COVER = [
   ...[open, toe].map(points => ({ points, ...straw })),
   ...[north, south, crown].map(points => ({ points, ...litter })),
-  { x: 358, z: 142, radius: 9, soft: 11, worn: 0.55, tones: { earth: 0x86735c } },
+  // reddish earth between the thicket and the old trace, and the paler scrapes round it
+  { points: read('348,132 362,128 371,138 368,152 355,156 347,146'), soft: 9, worn: 0.6, tones: { earth: 0x8d785f } },
+  { points: read('352,104 361,105 367,111 364,113 355,109'), soft: 3, worn: 0.76, stony: 0.36 },
+  { points: read('392,117 399,116 402,121 396,123'), soft: 4, worn: 0.6 },
+  { points: read('331,204 338,206 339,212 333,213'), soft: 4, worn: 0.66 },
   { x: 341, z: 162, radius: 7, soft: 9, worn: 0.5 },
   { x: 408, z: 170, radius: 12, soft: 14, worn: 0.12, dry: 0.86 },
   { points: thicket, soft: 4, dry: 0.4, damp: 0.12, worn: 0.1 },

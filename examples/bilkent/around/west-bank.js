@@ -7,22 +7,17 @@ import { bareLot, brokenRelief } from 'roamwright/geometry/ground/bare-lot.js';
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 
 // What feet, rain and sun leave of the ground here: straw, grit, broken stone.
-const TONES = { grass: 0x6e6d46, straw: 0x8f7d5c, earth: 0x9d8a6d, stones: 0x948873 },
+const TONES = { grass: 0x6e6b49, straw: 0x897a62, earth: 0x8c7c62, stones: 0x877c69 },
   // The dark shoulder under the ridge, and the pale fan of fine earth between the lamps and the young wood (around/96).
   SHOULDER = bareLot({
     outline: read('203.5,-148 208,-146.5 212.5,-140.5 214.5,-134 209,-127.5 201,-128 195.5,-134 194,-143 198,-148.5'),
-    ...{ turf: null, weeds: [], earth: 0x867860, seed: 3 },
+    ...{ turf: null, weeds: [], earth: 0x786a54, shades: 0.3, seed: 3 },
     cover: { soft: 2.6, stony: 0.62, worn: 0.86, tones: TONES },
     patches: [
-      [208, -141, 4, 0.86],
-      [203, -133, 5, 1.1],
-      [199, -141, 4, 0.8],
-      [210, -133, 3, 1.12],
-    ],
-    grown: [
-      [205, -137, 2.6],
-      [198, -132, 2.4],
-      [209, -130, 2],
+      [208, -141, 4, 0.93],
+      [203, -133, 5, 1.05],
+      [199, -141, 4, 0.91],
+      [210, -133, 3, 1.05],
     ],
     runs: [
       { line: read('200,-134 205,-140 209,-143'), width: 4.6, light: 1.07 },
@@ -32,20 +27,20 @@ const TONES = { grass: 0x6e6d46, straw: 0x8f7d5c, earth: 0x9d8a6d, stones: 0x948
   }),
   FAN = bareLot({
     outline: read('190,-151 195,-150 201,-150.5 205,-154.5 204,-159.5 198.5,-159.5 193,-157 188.5,-154'),
-    ...{ turf: null, weeds: [], earth: 0x958264, seed: 8 },
+    ...{ turf: null, weeds: [], earth: 0x837259, shades: 0.3, seed: 8 },
     cover: { soft: 2.2, stony: 0.34, worn: 0.94, tones: TONES },
     patches: [
-      [194, -153.5, 3, 0.9],
-      [201, -156, 3, 1.08],
+      [194, -153.5, 3, 0.95],
+      [201, -156, 3, 1.04],
     ],
     runs: [{ line: read('190,-152.5 197,-154 203,-157'), width: 7, light: 1.05 }],
     scree: { foot: read('201,-150 205.5,-154.5 204.5,-160'), many: 3.6, size: [0.05, 0.24], bands: 4, light: 0.98, seed: 9 },
   }),
   // The ragged ledge that comes out of the shoulder, and what broke off it.
   ledge = [
-    { line: read('197,-146 200,-145 203,-144'), count: 34, size: [0.4, 1.6], spread: 1.2, kind: 'block', colour: 0x5f5d58 },
-    { line: read('198,-145 201,-143.5 204,-142'), count: 44, size: [0.2, 0.95], spread: 1.5, kind: 'slab', colour: 0x66635c },
-    { line: read('201,-142 204,-139 205,-136'), count: 24, size: [0.16, 0.7], spread: 1.2, kind: 'slab', colour: 0x6c675d },
+    { line: read('197,-146 200,-145 203,-144'), count: 60, size: [0.28, 1.2], spread: 1.35, kind: 'block', colour: 0x7e7b73 },
+    { line: read('198,-145 201,-143.5 204,-142'), count: 44, size: [0.2, 0.95], spread: 1.5, kind: 'slab', colour: 0x858178 },
+    { line: read('201,-142 204,-139 205,-136'), count: 24, size: [0.16, 0.7], spread: 1.2, kind: 'slab', colour: 0x8a8477 },
     { line: read('199,-147.5 203.5,-145.5 207.5,-142'), count: 60, size: [0.06, 0.34], spread: 1.7, colour: 0x7a7365 },
   ];
 
@@ -132,7 +127,7 @@ export const WEST_BANK = {
     { points: verge, kinds: { lilac: 2, thicket: 4, underwood: 3 }, apart: 1.8, size: [0.78, 1.45], kept: 0.94 },
     {
       points: face,
-      kinds: { bunchGrass: 9, thistle: 3, yarrow: 2, underwood: 1, ailanthus: 2 },
+      kinds: { dryGrass: 9, thistle: 3, yarrow: 2, underwood: 1, ailanthus: 2 },
       apart: 1.05,
       size: [0.36, 1.12],
       kept: 0.8,
@@ -144,9 +139,9 @@ export const WEST_BANK = {
       line: edge,
       width: 0,
       plants: [
-        { kinds: ['ailanthus', 'bunchGrass', 'ailanthus'], every: 1.76, side: 1, back: 1.46, loose: 0.15, needs: 0.8, size: [1.05, 1.6] },
-        { kinds: ['ailanthus', 'bunchGrass', 'underwood'], every: 2.1, side: 1, back: 2.5, loose: 0.27, needs: 0.8, size: [0.8, 1.45] },
-        { kinds: ['bunchGrass', 'thistle'], every: 1.5, side: 1, back: 1.47, loose: 0.35, needs: 0.26, size: [0.6, 1.1] },
+        { kinds: ['ailanthus', 'dryGrass', 'ailanthus'], every: 1.76, side: 1, back: 1.46, loose: 0.15, needs: 0.8, size: [1.05, 1.6] },
+        { kinds: ['ailanthus', 'dryGrass', 'underwood'], every: 2.1, side: 1, back: 2.5, loose: 0.27, needs: 0.8, size: [0.8, 1.45] },
+        { kinds: ['dryGrass', 'thistle'], every: 1.5, side: 1, back: 1.47, loose: 0.35, needs: 0.26, size: [0.6, 1.1] },
       ],
     },
   ],

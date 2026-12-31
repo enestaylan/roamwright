@@ -49,10 +49,10 @@ const DRIED = { grass: 0x76784e, straw: 0x948a6b, earth: 0x86765c, stones: 0x958
 const HILLS = [
     {
       points: readMapLine('424,86 446,60 470,-15 570,60 566,180 520,240 462,214 432,142 420,118'),
-      apart: 6,
+      apart: 5,
       sizes: [0.2, 0.5],
-      stray: 0.5,
-      gaps: 34,
+      stray: 0.45,
+      gaps: 0,
     },
     {
       points: readMapLine('446,216 520,244 570,190 570,700 122,700 130,690 215,560 282,385 318,330 348,304 382,240'),

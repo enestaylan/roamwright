@@ -153,6 +153,7 @@ function screeOn(points, { foot, ...how }, earth) {
  * @param {number[][]} [lot.outline] Where the earth lies bare, `[x, z]`, metres.
  * @param {number[]} [lot.at] Instead of an outline, a worn place on open ground: its middle and how far it reaches, `[x, z, radius]`, metres.
  * @param {number} [lot.earth=0xb3a58e] Its colour, sRGB hex.
+ * @param {number} [lot.shades=1] How much darker its tongues lie towards the rim: 0, all in one tone, where the ground beside it is as bare.
  * @param {number[][]} [lot.patches=[]] Where it lies lighter or darker: `[x, z, radius, how light]`, 1 as the rest.
  * @param {number[][]} [lot.grown=[]] Where grass has come back: `[x, z, radius]`.
  * @param {number[][][]} [lot.wheels=[]] Where somebody drove: the middle of each way, a point every few metres.
@@ -171,6 +172,7 @@ export function bareLot({
   at,
   outline = spot(at, 1, at[0] * 3 + at[1]),
   earth = 0xb3a58e,
+  shades = 1,
   patches = [],
   grown = [],
   wheels = [],
@@ -187,7 +189,7 @@ export function bareLot({
   return {
     areas: [
       ...(turf ? [{ ...turf, points: insetPolygon(points, -AROUND) ?? points }] : []),
-      ...TONGUES.map(([inset, share, reach], i) => soil(share, tongue(inset, reach, seed * 7 + i + 1))),
+      ...TONGUES.map(([inset, share, reach], i) => soil(1 - (1 - share) * shades, tongue(inset, reach, seed * 7 + i + 1))),
       ...patches.flatMap(([x, z, radius, light], i) =>
         RINGS.map((share, k) => soil(1 + ((light - 1) * (k + 1)) / RINGS.length, spot([x, z, radius], share, seed * 11 + i * 3 + k))),
       ),
