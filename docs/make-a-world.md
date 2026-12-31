@@ -503,7 +503,7 @@ The bus of a line shows the `says` and the `plates` that `createLineBuses` is gi
 
 All of it in one, for a campus, a quarter or a harbour, is `createPlaceLife` (`rendering/world/place-life.js`): it is told who is out of doors, which houses have people in them and behind their counters, who works there, its beasts and its line of buses, each part or none, and gives the `people` of `createWorld`. `examples/bilkent/life/people.js` is made so. The rooms of its houses are read by a worker: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).
 
-Pass the opening view from `createPlaceLife` to a tour with `games: (heightAt, hour, free) => [createGuidedGroup({ ways, stops, heightAt, hour, free })]`. The guide starts where the whole group can listen outside the view and sets out once the view is clear. If every stop is in sight, the group arrives afterwards.
+Pass the opening view from `createPlaceLife` to a tour with `games: (heightAt, hour, free, traffic) => [createGuidedGroup({ ways, stops, heightAt, hour, free, traffic })]`. The guide starts where the whole group can listen outside the view and sets out once the view is clear. If every stop is in sight, the group arrives afterwards.
 
 `test/place-people.html` is such a square, and `test/place-people.html?poses` shows every way of resting beside every thing hands do there. No two who sit side by side sit alike: each has a way of their own out of `REST_WAYS` (`motion/people/rest-ways.js`: a leg over the other, back on the hands, the elbows on the knees), which a world adds rows to; a skirt lies on the thighs, and a laptop on the lap as it slopes. In a building's rooms the same people sit at its own desks: [Whoever is in it](walk-in-buildings.md#whoever-is-in-it).
 
