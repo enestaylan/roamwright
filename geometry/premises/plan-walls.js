@@ -8,6 +8,7 @@ import { insidePolygon } from '../../math/plane/polygon.js';
 import { leftOf, outlineRound, overlapsOf } from '../../math/plane/shared-edges.js';
 import { clearPlace } from './door-place.js';
 import { FRONT_DEFAULTS, frontWith, planFront } from './front-plan.js';
+import { windowsBetween } from './inner-windows.js';
 
 const NEAR = 0.02, // metres at which two corners are one
   BESIDE = 0.05, // metres to either side of a line at which it is asked what lies there
@@ -144,8 +145,10 @@ const cross = (a, b) =>
 // What stands between two rooms, by what either says of the other.
 function sideOf(a, b) {
   const told = a.told.sides?.[b.name] ?? b.told.sides?.[a.name];
-  if (told && !told.arches && !['open', 'glass', 'wall'].includes(told))
-    throw new TypeError(`${a.where}: a side is 'open', 'glass', 'wall' or { arches } (it is ${JSON.stringify(told)})`);
+  if (told && !told.arches && !told.glass && !told.windows && !['open', 'glass', 'wall'].includes(told))
+    throw new TypeError(
+      `${a.where}: a side is 'open', 'glass', 'wall', { arches }, { glass } or { windows } (it is ${JSON.stringify(told)})`,
+    );
   return told ?? 'wall';
 }
 
@@ -157,6 +160,8 @@ function between(a, b, style) {
     const { thick = 0.4, tiers = [{ foot: 0, high: Math.min(a.height - 0.5, 3) }], ...words } = side.arches;
     return { kind: 'arches', thick, arches: { ...words, thick, tiers }, falls: isDrop && tiers.some(({ foot }) => foot < 0.8) };
   }
+  if (side.windows) return { kind: 'wall', thick: style.thick, windows: side.windows, falls: false };
+  if (side.glass) return { kind: 'glass', thick: GLASS_THICK, glass: side.glass, falls: false };
   return { kind: side, thick: side === 'open' ? 0 : side === 'glass' ? GLASS_THICK : style.thick, falls: isDrop && side === 'open' };
 }
 
@@ -391,7 +396,8 @@ function partedBy(holes, walls, front, { thick, inner }) {
         ])
         .filter(({ u0, u1 }) => u1 - u0 > LEAST_PANE);
     }
-    return pieces;
+    // each piece of a window that stays one, with a post before the wall, knows the whole of it
+    return hole.post && pieces.length > 1 ? pieces.map(piece => ({ ...piece, whole: [hole.u0, hole.u1] })) : pieces;
   });
 }
 
@@ -410,6 +416,7 @@ export function wallsOf({ storeys, style, fronts, landAt, who }) {
     for (const room of storey.rooms)
       for (const told of room.told.doors ?? []) doors.push(readDoor(told, room, { storey, walls: own, style }));
   }
+  for (const wall of walls) if (wall.windows) wall.holes.push(...windowsBetween(wall));
   if (!doors.some(door => door.isOuter && door.b === null)) throw new RangeError(`${who} has no door out of doors: nobody would come in`);
   for (const front of fronts) {
     const own = walls.filter(wall => wall.front === front),
@@ -455,6 +462,7 @@ export function wallsOf({ storeys, style, fronts, landAt, who }) {
     // each wall has what of a hole lies in it
     for (const wall of own)
       for (const hole of front.holes) {
+        if (hole.kind === 'window' && hole.backed) continue;
         const [u0, u1] = [Math.max(hole.u0 - wall.u0, 0), Math.min(hole.u1 - wall.u0, wall.length)],
           [v0, v1] = [Math.max(hole.v0, wall.y), Math.min(hole.v1, wall.y + wall.height)];
         if (u1 - u0 > 0.05 && v1 - v0 > 0.05)

@@ -3,10 +3,15 @@
  * herd skins and rendering, street beasts, frustum visibility, alarms, and per-frame updating
  * from one call.
  *
+ * When a crowd arrives, people wearing the same cut within `clothRadius` metres (default 15)
+ * draw distinct shades from their own crowd’s `tones` where possible. A fixed colour or a single
+ * dye stays as given. Hidden reservations take no part. People keep their clothes as they move.
+ * Set `clothRadius` to zero to distinguish only members of the same party.
+ *
  * ```js
- * const crowds = createCrowdSystem({ scene, camera, renderer, getTime: () => seconds, getLightDir: () => new THREE.Vector3(0, 1, 0) });
+ * const crowds = createCrowdSystem({ scene, camera, renderer, clothRadius: 12, getTime: () => seconds, getLightDir: () => new THREE.Vector3(0, 1, 0) });
  * const porter = { ...walkRound([{ x: 0, z: 0, w: 2 }, { x: 30, z: 0 }], 1.2), role: 'carry' };
- * crowds.addCrowd([porter], { tones: [0x8c4b3a], x: 0, z: 0, range: 200, kind: 'city' });
+ * crowds.addCrowd([porter], { tones: [0x8c4b3a, 0x385f91], x: 0, z: 0, range: 200, kind: 'city' });
  * crowds.build();
  * crowds.updateCrowds(); // once a frame
  * ```
@@ -68,6 +73,7 @@ import { createFigureAssembler } from './figure-skeleton.js';
  * @param {object} [config.visibility] Custom visibility tester; defaults to `createCrowdVisibility()`.
  * @param {object} [config.alarms] Custom alarm controller; defaults to `createCrowdAlarms({ steer })`.
  * @param {Array<[string, object]>} [config.looks] Crowd look table forwarded to `createCrowdBatches`.
+ * @param {number} [config.clothRadius=15] Metres within which to distinguish similar outfits on arrival. Zero leaves kin only.
  * @param {number[]} [config.seconds] Second colours of their clothes, forwarded to `createCrowdBatches`.
  * @param {number[]} [config.skins] Skin tone hex palette forwarded to `createCrowdBatches`.
  * @param {number[]} [config.hair] Hair tone hex palette forwarded to `createCrowdBatches`.
@@ -122,6 +128,7 @@ export function createCrowdSystem({
   skins,
   hair,
   seconds,
+  clothRadius,
   hash,
   byRole,
   bearer,
@@ -155,6 +162,7 @@ export function createCrowdSystem({
 
   const batchConfig = {
     scene,
+    clothRadius,
     buildFigure: figureBuilder,
     buildCrowdLook: lookBuilder,
     orderCrowdLook,

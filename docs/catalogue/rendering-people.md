@@ -92,9 +92,9 @@ import * as THREE from 'three';
 import { walkRound } from 'roamwright/motion/crowds/crowd-routine.js';
 import { createCrowdSystem } from 'roamwright/rendering/people/crowd-system.js';
 
-const crowds = createCrowdSystem({ scene, camera, renderer, getTime: () => seconds, getLightDir: () => new THREE.Vector3(0, 1, 0) });
+const crowds = createCrowdSystem({ scene, camera, renderer, clothRadius: 12, getTime: () => seconds, getLightDir: () => new THREE.Vector3(0, 1, 0) });
 const porter = { ...walkRound([{ x: 0, z: 0, w: 2 }, { x: 30, z: 0 }], 1.2), role: 'carry' };
-crowds.addCrowd([porter], { tones: [0x8c4b3a], x: 0, z: 0, range: 200, kind: 'city' });
+crowds.addCrowd([porter], { tones: [0x8c4b3a, 0x385f91], x: 0, z: 0, range: 200, kind: 'city' });
 crowds.build();
 crowds.updateCrowds(); // once a frame
 ```

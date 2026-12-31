@@ -7,6 +7,7 @@ import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js'
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { ASH_VERGES, PINE_FLOOR } from '../data/northern-verges.js';
 import { BOUGHS } from '../data/planting.js';
 import { PLAYGROUND } from './playground.js';
 import { LOT_ISLANDS, SLOPE_BEDS } from './slope.js';
@@ -20,7 +21,7 @@ const read = readMapLine,
   BROAD = { ash: 5, maple: 3, blackPine: 2, cedar: 0.6 };
 
 // the last before the hall's entrance
-const GLADES = ['158,-496 184,-497 180,-482 172,-481', '35,-630 96,-630 96,-621 40,-621', '196,-797 221,-797 224,-770 214,-765', '224,-799 243,-770 236,-764 222,-771', '162,-749 176,-749 176,-735 162,-735', '249.5,-931 266,-921 261,-911 244,-921'].map(read); // prettier-ignore
+const GLADES = ['136,-610 190,-610 190,-602 136,-602', '136,-578 145,-578 145,-567 136,-567', '151,-578 190,-578 190,-567 151,-567', ...ASH_VERGES.map(({ line }) => line), '158,-496 184,-497 180,-482 172,-481', '35,-630 96,-630 96,-621 40,-621', '40,-651 98,-651 98,-655 84,-668 72,-673 58,-677 44,-673 40,-664', '196,-797 221,-797 224,-770 214,-765', '224,-799 243,-770 236,-764 222,-771', '162,-749 176,-749 176,-735 162,-735', '249.5,-931 266,-921 261,-911 244,-921'].map(read); // prettier-ignore
 
 /** The whole quarter, in which the ground is dry grass and bare earth. */
 export const QUARTER = read('-26,-676 -10,-740 45,-838 108,-912 128,-950 292,-950 296,-860 292,-780 236,-762 219,-735 216,-700 226,-672 280,-668 276,-600 271,-535 277,-505 268,-450 262,-452 215,-470 206,-440 186,-424 120,-446 88,-490 60,-498 8,-440 -9,-440 -20,-520 -30,-600'); // prettier-ignore
@@ -110,7 +111,7 @@ export const isOfQuarter = (x, z) => PARTS.some(({ points }) => insidePolygon(po
 const SHRUBS = { kinds: { bush: 1 }, size: [0.5, 1.25] };
 const UNDER = [
   ...PARTS.filter(({ cover }) => cover === 'litter' || cover === 'green').map(({ points }) => ({ ...SHRUBS, points, apart: 2.7, kept: 0.5 })), // prettier-ignore
-  { ...SHRUBS, points: QUARTER, holes: GLADES, apart: 3.2, kept: 0.42 },
+  { ...SHRUBS, points: QUARTER, holes: [...GLADES, read(PINE_FLOOR.line)], apart: 3.2, kept: 0.42 },
   { ...SHRUBS, points: read('318,-668 386,-668 384,-590 340,-480 320,-470'), apart: 4.4, kept: 0.3, size: [0.3, 0.8] },
 ];
 

@@ -24,7 +24,7 @@ import { TAU } from '../../math/numbers/scalar.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { createCellLod } from '../batches/cell-lod.js';
 import { meshTreeBins } from './plant-cells.js';
-import { freeArray } from '../../geometry/meshes/geometry-view.js';
+import { letGo } from '../../math/numbers/array-room.js';
 import { allCardOnly } from '../../geometry/rooms/card-only.js';
 import { treeImpostorAtlasOfRows } from '../batches/tree-impostor-atlas.js';
 import { bakeTreeImpostorRow } from '../batches/tree-impostor-row.js';
@@ -227,7 +227,7 @@ export function standPlaceTrees(
     const all = await growing;
     growing = null;
     const many = place.later ? await overFrames(stand(all, await place.later())) : 0;
-    for (const { rgba } of all.rows) freeArray(rgba); // the pictures are in the atlas
+    for (const { rgba } of all.rows) letGo(rgba); // the pictures are in the atlas
     return many;
   }
   const looks = { camera, farDistance: light, impostorDistance: seen, shadowRange: shade, lightDirection: null, shadowMiddle: null },

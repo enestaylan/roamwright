@@ -122,10 +122,12 @@ export function convexParts(points) {
 export function joinedPiece(one, other) {
   const whole = joined(one, other, isPlace);
   if (!whole) return null;
-  const corners = whole.filter((p, k) => {
-    const [a, b] = [whole.at(k - 1), whole[(k + 1) % whole.length]];
-    return Math.abs(cross(a, b, p)) > SAME * (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1);
-  });
+  // one after the other: of two corners a hair apart either lies on the line of the other with its neighbour, and both must not go
+  const corners = [...whole];
+  for (let k = 0; k < corners.length && corners.length > 2; k++) {
+    const [a, b, p] = [corners.at(k - 1), corners[(k + 1) % corners.length], corners[k]];
+    if (Math.abs(cross(a, b, p)) <= SAME * (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1)) corners.splice(k--, 1);
+  }
   return corners.length > 2 ? corners : whole;
 }
 

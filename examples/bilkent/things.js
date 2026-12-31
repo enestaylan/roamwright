@@ -8,6 +8,7 @@ import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { boomSolids } from 'roamwright/geometry/towns/parking-boom.js';
+import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
 import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { groundBearing, standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -15,7 +16,7 @@ import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 import { GUARD_RAIL } from './data/dry-ground.js';
 import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
 import { WALK_POSTS, WALK_COVER, WALK_DRAINS, WALK_FOOT } from './data/promenade.js';
-import { POINTS, WATERS } from './data/map.js';
+import { LOT_PARAPET, POINTS, WATERS } from './data/map.js';
 import { flowersHere } from './dorms/planting.js';
 import { BENCHES_HERE, ROUNDED_HERE, buildDormThings } from './dorms/things.js';
 import { GREEN_ROUNDED, buildGreenThings } from './green/things.js';
@@ -28,6 +29,7 @@ import { BOWL, BOWL_WALL, PANELS, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
 import { centerGrounds } from './center/grounds.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
+import { buildGates } from './gates.js';
 import { buildStops } from './stops.js';
 import { BIN_SCALE } from './bins.js';
 
@@ -110,13 +112,16 @@ const toPool = (x, z) => (Math.abs(x + 30) < 22 && z > 14 && z < 56 ? facing(x, 
 // Whoever sits on a bench at the edge of the terrace has it under their feet, and the bench under all its legs.
 const AT_BENCH = { before: 1.1, half: 0.9 }; // metres: the feet at most, and its ends
 
+// the two that face each other in the porch of the Health Centre (south-middle/133)
+const HEALTH_PORCH = [{ x: -5.63, z: 82.45, looks: -0.05 }, { x: -5.85, z: 86.45, looks: Math.PI - 0.05 }]; // prettier-ignore
+
 const SQUARE_BENCHES = readMapLine(POINTS.benches)
   .map(([x, z]) => {
     const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
     const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
     return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
   })
-  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 }, libraryBenches, centerGrounds.benches);
+  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 }, HEALTH_PORCH, libraryBenches, centerGrounds.benches);
 
 /** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it, and those by the dormitories. */
 export const BENCHES = [...SQUARE_BENCHES, ...BENCHES_HERE];
@@ -159,7 +164,8 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
     ),
     junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
-  solids.push(...tendLibraryBed(faces, groundAt));
+  solids.push(...tendLibraryBed(faces, groundAt), ...buildGates(faces, groundAt, plant));
+  solids.push(...buildIronFence(faces, { ...LOT_PARAPET, line: readMapLine(LOT_PARAPET.line), heightAt: groundAt }).solids);
   for (const { x, y, z, up, ...post } of [...lamps, ...[...junctions, gateWarning(groundAt)].map(plant)]) {
     solids.push({
       points: roundOutline(x, z, post.twin ? 0.11 : post.kind === 'lightMast' ? 0.25 : 0.06),

@@ -194,20 +194,31 @@ test('a tuft as broad as its cell is drawn in beside a road, and one well away f
           distance = Math.hypot(x, (y - plants.camera.position.y) * PLANT_FADE.lift, z),
           near = level ? SWARD_RINGS[level - 1].reach * PLANT_FADE.from : 0;
         assert.equal(visible.delete(at), distance >= near && distance < SWARD_RINGS[level].reach);
-        roots.set(at, x);
+        roots.set(at, { x, level });
       }
       assert.equal(visible.size, 0);
       return roots;
     },
     before = settled(),
     after = settled({ clearAt }),
-    free = [...before.values()],
-    drawn = [...after.values()],
-    by = list => list.filter(x => x > 18.8 && x < 27.2).length;
+    [free, drawn] = [before, after].map(roots => [...roots.values()]),
+    // how many stand nearer than so many metres to the road
+    by = (list, off, ring = null) =>
+      list.filter(({ x, level }) => (ring ?? level) === level && Math.min(Math.abs(x - 20), Math.abs(x - 26)) < off).length;
   assert.deepEqual(new Set(after.keys()), new Set(before.keys()), 'none is left out');
-  assert.ok(drawn.every(clearAt), 'none is pushed onto it');
-  assert.ok(by(free) > 40 && by(drawn) < by(free) * 0.6, `${by(drawn)} of ${by(free)} stand at its very edge`);
-  const away = list => list.filter(x => x < 12).sort((a, b) => a - b);
+  assert.ok(
+    drawn.every(({ x }) => clearAt(x)),
+    'none is pushed onto it',
+  );
+  assert.ok(by(free, 0.3) > 40);
+  assert.equal(by(drawn, 0.3), 0, 'none has its feet at the very edge, from where its leaves would hang over');
+  assert.ok(by(free, 0.6, 2) > 40);
+  assert.equal(by(drawn, 0.6, 2), 0, 'and the broad ones of the far ring keep off as far as they are wide');
+  const away = list =>
+    list
+      .map(({ x }) => x)
+      .filter(x => x < 12)
+      .sort((a, b) => a - b);
   assert.deepEqual(away(drawn), away(free));
 });
 

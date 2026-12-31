@@ -18,7 +18,7 @@
  */
 
 import * as THREE from 'three';
-import { cardOnly } from '../../geometry/rooms/card-only.js';
+import { allCardOnly } from '../../geometry/rooms/card-only.js';
 import { disposeView } from '../gpu/dispose-meshes.js';
 import { crowdGeometry } from '../../geometry/people/crowd-geometry.js';
 
@@ -103,6 +103,7 @@ const ownWays = (look, { figures: [near], stands }, breadth) => ({
  * @param {Function} config.crowdPose Crowd poser function used for baking distant walk clips.
  * @param {Array<[string, object]>} [config.looks=DEFAULT_CROWD_LOOKS] Look table `[name, figureLookSpec]`.
  * @param {number[]} [config.skins=DEFAULT_CROWD_SKINS] Default skin hex palette.
+ * @param {number} [config.clothRadius=15] Metres within which to distinguish similar outfits on arrival. Zero keeps only the kin rule.
  * @param {number[]} [config.seconds] Second colours of their clothes, where their people have none of their own (`DEFAULT_CROWD_SECOND`).
  * @param {number[]} [config.hair=DEFAULT_CROWD_HAIR] Default hair hex palette.
  * @param {(x: number, y: number, salt?: number) => number} [config.hash] Seeded 2D hash for look and palette picking.
@@ -153,6 +154,7 @@ export function createCrowdBatches({
   uploadTexture = null,
   bandBytes: defaultBandBytes = 4 << 20,
   warmWhile = () => false,
+  clothRadius,
   nearHeads = false,
   roomLight = null,
 }) {
@@ -161,7 +163,7 @@ export function createCrowdBatches({
   const dresser = createCrowdDresser({ looks: table, kinds, byRole, bearer, pickLook }),
     { looks } = dresser, // the table with what the peoples bring to it; it grows as crowds of new ones are planned
     seedOf = i => seedIn(looks, i),
-    rowOptions = { dresser, hash, pickSkinHair, skins, hair, seconds, nearHeads },
+    rowOptions = { dresser, clothRadius, hash, pickSkinHair, skins, hair, seconds, nearHeads },
     resolveBandBytes = () => (typeof defaultBandBytes === 'function' ? defaultBandBytes() : defaultBandBytes),
     crowdRows = (groups, slice) => planCrowdRows(groups, rowOptions, slice);
   let poseTexture = null,
@@ -247,7 +249,7 @@ export function createCrowdBatches({
       tall: look.h || 1,
       rig,
       // (their arrays are only on the card once they were drawn: a crowd raised anew draws views of the same)
-      geos: made.figures.map(arrays => cardOnly(crowdGeometry(arrays))),
+      geos: allCardOnly(made.figures.map(arrays => crowdGeometry(arrays))),
       grip,
       clear: figure.armClear,
       own: ownWays(look, made, figure.sx),
@@ -346,9 +348,17 @@ export function createCrowdBatches({
     canAppendGroups(activeBatches, poseTexture, allGroups) &&
     !activeBatches.manyArmed &&
     !allGroups.slice(activeBatches.groupCount).some(crowd => !crowd.beasts && dresser.dress(crowd).manyArmed);
-  const crowdRowsAppend = (newGroups, slice) => planCrowdRowsAppend(newGroups, rowOptions, activeBatches?.people ?? 0, slice);
+  const crowdRowsAppend = (newGroups, slice) =>
+    planCrowdRowsAppend(newGroups, { ...rowOptions, previous: activeBatches?.groups }, activeBatches?.people ?? 0, slice);
   const sendPoseAppend = (plan, bandBytes = resolveBandBytes()) =>
     sendPoseAppendPlan(activeBatches, poseTexture, plan, uploadTexture, bandBytes);
+
+  // A plan may be abandoned. Only installed rows keep their new dyes, so an
+  // append or rebuild will never change a coat halfway through a walk.
+  function keepDyes(groups, from, dyes) {
+    for (const [member, hex] of dyes) member.c1.setHex(hex);
+    for (let i = from; i < groups.length; i++) if (groups[i].tones) groups[i].tones = null;
+  }
 
   function buildCrowdBatches(fars, allGroups, rows = null) {
     rows ??= atOnce(crowdRows(allGroups));
@@ -374,6 +384,7 @@ export function createCrowdBatches({
       };
       return activeBatches;
     }
+    keepDyes(allGroups, 0, rows.dyes);
     for (let row = 0; row < people; row++) {
       const g = members[row];
       g.look = lookOf[row];
@@ -438,6 +449,7 @@ export function createCrowdBatches({
   function* appendCrowdSteps(fars, allGroups, plan = null) {
     if (!canAppend(allGroups)) return buildCrowdBatches(fars, allGroups);
     plan ??= atOnce(crowdRowsAppend(allGroups.slice(activeBatches.groupCount)));
+    const from = activeBatches.groupCount;
     const next = yield* appendBatchSteps({
       scene,
       activeBatches,
@@ -457,7 +469,10 @@ export function createCrowdBatches({
       raiseLook,
       current: () => activeBatches,
     });
-    if (next) poseTexture = next;
+    if (next) {
+      keepDyes(allGroups, from, plan.dyes);
+      poseTexture = next;
+    }
     return next && activeBatches;
   }
   return {

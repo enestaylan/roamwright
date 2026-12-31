@@ -14,7 +14,7 @@ export const STREET_THINGS = [
   { ...GLOBE, globes: 2, x: 88.4, z: -731.4 },
   { ...GLOBE, globes: 2, x: 180.6, z: -803 },
   { ...GLOBE, globes: 2, x: 126.6, z: -741.4 },
-  { ...GLOBE, globes: 3, x: 199.4, z: -575.4 },
+  { ...GLOBE, globes: 3, x: 191.1, z: -570.6 },
   ...[
     { kind: 'binNiche', x: 106.4, z: -704.4, to: [106, -698] },
     { kind: 'binNiche', x: 152.4, z: -700.2, to: [152, -694] },
@@ -26,7 +26,7 @@ export const STREET_THINGS = [
     { kind: 'postBin', scale: BIN_SCALE, x: 208.6, z: -889.6, to: [213, -886], colour: 0x3f6a4a },
     { kind: 'bench', x: 207.4, z: -888, to: [212, -884] },
     { kind: 'bench', x: 110.4, z: -705.2, to: [112, -700] },
-    { kind: 'bicycles', x: 198.2, z: -578.6, to: [214, -574] },
+    { kind: 'bicycles', x: 147.6, z: -574.6, to: [147.6, -566] },
     { kind: 'kiosk', x: 124.4, z: -665.6, to: [119, -664] },
     { kind: 'kiosk', x: 128, z: -664.4, to: [124, -660] },
   ].map(lookingAt),

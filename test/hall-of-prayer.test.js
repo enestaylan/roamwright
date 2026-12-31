@@ -81,6 +81,25 @@ test('a chandelier hangs down as far as it is told, and a broad one burns in sev
   assert.throws(() => ringChandelier(new GB(), { rings: 6, apart: 1, drop: 4 }), /more `drop`/);
 });
 
+test('a chandelier fits its span and carries the same lights with either ring uppermost', () => {
+  const counts = [];
+  for (const narrows of [0.2, -0.25, 0]) {
+    const { high, joints, faces } = made(ringChandelier, { wide: 8, rings: 3, drop: 6, lights: 40, narrows });
+    const widths = joints.rings.map(r => r.wide);
+    assert.ok(near(high[0], 4, 0.1));
+    assert.equal(Math.max(...widths), 8);
+    assert.equal(Math.sign(widths[2] - widths[0]), Math.sign(narrows));
+    for (const joint of joints.flame) {
+      const { x, z } = at(joint);
+      assert.ok(near(Math.hypot(x, z), widths[2] * 0.4));
+    }
+    counts.push(faces);
+  }
+  assert.equal(counts[0], counts[1]);
+  assert.ok(counts[2] > counts[0]);
+  assert.equal(made(ringChandelier, { wide: 5, rings: 1, narrows: -0.3 }).joints.rings[0].wide, 5);
+});
+
 test('a niche of small cells keeps its size, and says when it has no arch to build them under', () => {
   const plain = made(wallNiche, { wide: 1.3, high: 3 }),
     cells = made(wallNiche, { wide: 1.3, high: 3, tiers: 5, taper: 0.12 });
@@ -100,5 +119,51 @@ test('each is a thing of its own name, with the room it takes', () => {
     const into = new GB();
     buildThing(into, name, {});
     assert.ok(into.drawn, name);
+  }
+});
+
+test('a wall pier returns to a flat back over its whole breadth, including the ends of its cap', () => {
+  const pier = { wide: 2.4, deep: 1.4, folds: 1, fold: 0.5, flatBack: true, high: 7 },
+    into = new GB();
+  foldedPier(into, pier);
+  const { position } = into.parts(false);
+  for (const sign of [-1, 1]) {
+    assert.ok(position.some((x, i) => i % 3 === 0 && near(x, sign * 1.2) && near(position[i + 1], 7) && near(position[i + 2], -0.7)));
+  }
+  assert.equal(made(foldedPier, pier).wrong, 0);
+});
+
+test('a flat lintel carries tiers the full width of its mouth behind a splayed stone surround', () => {
+  const told = { arch: 'flat', wide: 2, high: 4, up: 0.2, hollow: 0.5, head: 2.5, tiers: 8, margin: 1, splay: 0.6 },
+    into = new GB(),
+    { face } = wallNiche(into, told),
+    { position } = into.parts(false),
+    has = (x, y, z) => position.some((v, i) => i % 3 === 0 && near(v, x) && near(position[i + 1], y) && near(position[i + 2], z));
+  assert.ok(has(0, 1.7, 0.05)); // springing at the back
+  assert.ok(has(0, 4.2, 0.55)); // the top row closes against the lintel
+  for (const sign of [-1, 1]) {
+    assert.ok(has(sign, 4.2, 0.55));
+    assert.ok(has(sign * 1.6, 4.8, 1.15));
+  }
+  const room = THINGS.wallNiche.takesRoom(told);
+  assert.ok(near(room.deep, at(face).z) && near(room.high, 5.2) && near(room.wide, 4));
+  for (const detail of [0, 1, 2]) assert.equal(made(wallNiche, { ...told, detail }).wrong, 0);
+  for (const bad of [{ head: 4.1 }, { slab: 1 }, { splay: 1 }, { arch: 'round' }, { tiers: 0 }])
+    assert.throws(() => wallNiche(new GB(), { ...told, ...bad }), RangeError);
+});
+
+test('the cap above the speaking steps can be gilt without changing the wood below it', () => {
+  const build = capColor => {
+    const into = new GB();
+    speakingSteps(into, { canopy: 2, capColor });
+    return into.parts(false);
+  };
+  const plain = build(),
+    gilt = build(0xd8ac60);
+  assert.deepEqual(plain.position, gilt.position);
+  const changed = gilt.color.some((value, i) => value !== plain.color[i]);
+  assert.ok(changed);
+  for (let i = 0; i < gilt.color.length; i++) {
+    if (gilt.color[i] !== plain.color[i]) assert.ok(gilt.position[i - (i % 3) + 1] > 3.4);
   }
 });

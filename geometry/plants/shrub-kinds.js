@@ -94,6 +94,25 @@ export const SHRUBS = Object.freeze({
     core: 0.56,
     sprays: 330,
   }),
+  // a garden rose cut back each winter: a few upright canes, leaflets of a fresh green, broad open flowers at their ends
+  rose: kind({
+    crown: [0.46, 0.85, 0.46],
+    build: 'dome',
+    lift: 0.12,
+    ragged: 0.36,
+    stems: 6,
+    girth: 0.007,
+    wood: hues(0x5d5a3a, 0x6c7a42),
+    boughs: 40,
+    twig: 0.24,
+    leaf: [0.052, 0.018],
+    leaves: 7,
+    greens: hues(0x4c6632, 0x5a773b, 0x42592c, 0x6a7f42),
+    bloom: { share: 0.34, petals: 7, length: 0.042, width: 0.024, colour: 0xe3a2ab },
+    litter: 6,
+    core: 0.5,
+    sprays: 70,
+  }),
   // a round leafy bush of the wood's edge
   thicket: kind({
     crown: [0.92, 1.05, 0.92],

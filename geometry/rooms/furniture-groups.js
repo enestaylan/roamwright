@@ -37,20 +37,39 @@ export const seatedRound = (thing, [x, z], many, far, more = {}) => ({
 });
 
 /**
- * Pairs of chairs facing each other across straight tables. The two chairs at each station come together in the list.
+ * Pairs of chairs facing each other across tables. The two chairs at each station come together in the list.
  *
- * @param {number[][]} middles Table centres `[x, z]` in metres, with the long edge along x.
+ * @param {number[][]} middles Table centres `[x, z, yaw]` in metres and radians. Without a yaw the long edge runs along x.
  * @param {number[]} offsets Positions along that edge measured from the centre, in metres.
  * @param {number} reach From the centre line to each chair in metres, including the space beyond the edge.
  * @returns {number[][]} Places for a chair row, facing inwards.
  */
 export const facingSeats = (middles, offsets, reach) =>
-  middles.flatMap(([x, z]) =>
-    offsets.flatMap(dx => [
-      [x + dx, z - reach],
-      [x + dx, z + reach, Math.PI],
-    ]),
-  );
+  middles.flatMap(([x, z, yaw = 0]) => {
+    const [along, out] = [Math.cos(yaw), Math.sin(yaw)];
+    return offsets.flatMap(dx => [
+      [x + dx * along - reach * out, z - dx * out - reach * along, yaw],
+      [x + dx * along + reach * out, z - dx * out + reach * along, yaw + Math.PI],
+    ]);
+  });
+
+/**
+ * Even places on an arc, for desks along a curved wall, seats in curved rows or bookcases that radiate from a middle.
+ *
+ * @param {object} arc
+ * @param {number[]} arc.at Its middle `[x, z]`, metres.
+ * @param {number} arc.radius Metres.
+ * @param {number} arc.from Radians: 0 is +x, a quarter of a turn on is +z. @param {number} arc.to
+ * @param {number} arc.many How many places, the first and the last on the ends of the arc.
+ * @param {number} [turn=0] Radians. As it is, each place looks outwards with its broad side along the arc; `Math.PI` looks
+ *   at the middle, `Math.PI / 2` sets the broad side along the radius.
+ * @returns {number[][]} `[x, z, yaw]` for the `places` of a thing or the middles of `facingSeats`.
+ */
+export const placesOnArc = ({ at: [x, z], radius, from, to, many }, turn = 0) =>
+  Array.from({ length: many }, (_, i) => {
+    const angle = many > 1 ? from + ((to - from) * i) / (many - 1) : (from + to) / 2;
+    return [x + Math.cos(angle) * radius, z + Math.sin(angle) * radius, Math.PI / 2 - angle + turn];
+  });
 
 /**
  * Furnishes a place to work between two lectures: round tables, each with four chairs.

@@ -33,6 +33,7 @@ import { DRY, LAND, SOUTH_FIELD, countryAreas, countryCover, dryCover, isBeyond 
 import { DRY_GROUND, PALE_ASPHALT, WORKS_GROUND } from './data/dry-ground.js';
 import {
   BEDS,
+  BEND_BED,
   COMMITTEE_PARK,
   LAWNS,
   LOWER_PARK,
@@ -63,7 +64,7 @@ import { coveredGround, quarterCover } from './lojmans/cover.js';
 import { PLAYGROUND } from './lojmans/playground.js';
 import { schoolGround, schoolSteps } from './lojmans/school.js';
 import { slopeGround } from './lojmans/slope.js';
-import { FAR_ROADS, PAVED_LOTS, ROUND_ROADS, courts, farWoods, lakes, roadSheet } from './outskirts.js';
+import { BOULEVARD_SOUTH, FAR_ROADS, PAVED_LOTS, ROUND_ROADS, courts, farWoods, lakes, roadSheet } from './outskirts.js';
 import { clubAreas } from './estates/club.js';
 import { estateCourts } from './estates/courts.js';
 import { pathAreas } from './estates/paths.js';
@@ -72,7 +73,21 @@ import { STREETS, streetAreas, streetMouths } from './estates/streets.js';
 import { estateCover, woodCover } from './estates/wood.js';
 import { AT, FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
 import { onRoads } from './roads.js';
-import { ASPHALT, HEXAGONS, KERB, KERB_WIDTH, PAINT, RESEARCH_VERGES, classOf, isMown, kerbSides, openParts, wayAt } from './road-looks.js';
+import {
+  ASPHALT,
+  HEXAGONS,
+  KERB,
+  KERB_WIDTH,
+  PAINT,
+  RESEARCH_VERGES,
+  YELLOW,
+  classOf,
+  isMown,
+  kerbSides,
+  openParts,
+  wayAt,
+} from './road-looks.js';
+import { ROUNDABOUT_BED, roundaboutRing } from './roundabout.js';
 import { HOUSE_STEPS, besideRoad, staffAreas, staffGrades } from './staff-quarter.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { shelterPads } from './stops.js';
@@ -140,6 +155,7 @@ const loweredKerbs = isOnRoad => {
   const LOW = [
       { line: [LIBRARY_PASSAGE.from, LIBRARY_PASSAGE.to], away: 3 }, // level with the road already
       { line: [[124, 208], [124.4, 212]], away: 0.8 }, // the head of a stair lies at the kerb
+      { line: [[660, -1579], [680, -1579]], away: 6 }, // the landings of the two malls lie level with the road
       ...PATHS.filter(({ crossingWidth }) => crossingWidth).map(({ line }) => ({ line: readMapLine(line), away: 2 })), // with aprons of their own flags
     ], // prettier-ignore
     isIsland = (x, z) => Math.hypot(x - 133, z - 170) > 3, // the wall of the ramp stands behind this pavement
@@ -226,6 +242,8 @@ let beside = [];
 /** @returns {{ x: number, z: number, r: number }[]} What stands on the ground outside the houses one walks into (a bench, a cage for bags), once the ground was laid: nothing is planted within `r`. */
 export const thingsByHouses = () => beside;
 
+const LED_TO = new Set(['76. Yurt', '78. Yurt']); // whose doors a walk comes to already
+
 const UP = 3; // metres over the land from which on a door is one to a roof or a balcony
 
 const OVERHEAD = 1.5, // metres over the ground floor from which on a thing hangs on a wall, and what grows may stand under it
@@ -262,9 +280,9 @@ export function askedOfWays(plans) {
     asked: {
       own: rounds.flatMap(round => round.flights),
       level: rounds.flatMap(({ grades }) => grades),
-      // The theatre and mosque have their own paved approaches to the doors.
+      // The theatre and mosque have their own paved approaches to the doors, and 76 and 78 have a walk before their steps already.
       feet: doors.flatMap((each, i) =>
-        each
+        (LED_TO.has(plans[i].name) ? [] : each)
           .filter(({ x, z }) => !insidePolygon(FOOTPRINT, x, z) && !insidePolygon(TERRACE.points, x, z))
           .map(door => pastSteps(footOfDoor(door, laidBefore(rounds[i], door)), rounds[i].flights)),
       ),
@@ -399,7 +417,12 @@ export function campusGround(plans) {
         edge: { width: 0.1, colour: 0x8d8981 },
       })),
     beside = kerbSides(laid),
-    marked = [...onRoads(crossings()), ...roadMarks(zebras())],
+    marked = [
+      ...onRoads(crossings()),
+      ...roadMarks(zebras()),
+      ...roundaboutRing({ ...PAINT, colour: YELLOW, wear: 0.2 }),
+      ...ROUNDABOUT_BED,
+    ],
     sports = groundsHere(),
     ofHouses = rounds.flatMap(({ areas }) => areas),
     isOver = ({ line, points = line }) => points.some(isBeyond),
@@ -423,7 +446,7 @@ export function campusGround(plans) {
         ...(line === PINE_BEND ? { seed: GRASS_LITTER.needles, covered: true } : { seed: GRASS_LITTER.leaves }),
       })),
       ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
-      ...DRY_GROUND.map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
+      ...DRY_GROUND.filter(({ turf }) => turf).map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
       { ...STEPPE, points: CLEARING },
       { ...STEPPE, points: WEST_CUT },
       VALLEY_TRACK,
@@ -446,6 +469,8 @@ export function campusGround(plans) {
       ...greenAreas(),
       ...slabs.filter(isInSquare).map(slab => ({ ...slab, ...PANELS })),
       ...each(BEDS_LEFT, BED),
+      // The footway meets this bed at its raised rim. Lay it over the walk like the other beds.
+      { ...BED, covered: true, points: readMapLine(BEND_BED) },
       ...WALK_LAWNS,
       ...ofHouses.filter(({ line }) => line), // what leads to their doors ends at a road's kerb
       ...beside.islands,
@@ -497,7 +522,9 @@ export function campusGround(plans) {
         ...ofHouses.filter(isOver),
         ...coffeeGrounds.areas, // its drive ends under the avenue
         ...streetAreas(),
+        ...loweredKerbs(isOnRoad).filter(isOver),
         ...asphalt.filter(isOver),
+        ...ROUND_ROADS.filter(({ way }) => BOULEVARD_SOUTH.includes(way)).map(({ line, width }) => ({ ...boulevard, line, width })),
         ...junctions.corners,
         ...pavement.filter(pastCampus),
         ...marked.filter(isOver),
