@@ -9,7 +9,6 @@ import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { groundBearing, standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
-import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 import { GUARD_RAIL } from './data/dry-ground.js';
@@ -121,7 +120,7 @@ const SQUARE_BENCHES = readMapLine(POINTS.benches)
 /** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it, and those by the dormitories. */
 export const BENCHES = [...SQUARE_BENCHES, ...BENCHES_HERE];
 const byBench = ({ x, z, looks }) => ({ kind: 'bench', x, z, ax: -Math.cos(looks), az: Math.sin(looks) }),
-  bearingOn = heightAt => groundBearing({ heightAt, reach: 0.8 }); // a step off the edge of a terrace
+  bearingOn = heightAt => groundBearing({ heightAt }); // a step off the edge of a terrace
 /** @param {(x: number, z: number) => number} heightAt The ground's height. @returns {object[]} The benches where they stand on it, for who sits there: off a brink that is under their end. */
 export const benchesOn = heightAt => {
   const bearing = bearingOn(heightAt);
@@ -150,13 +149,17 @@ export const ROUNDED = [
  * @returns {{ lamps: object[], junctions: object[], solids: object[] }} `lamps` as `lightStreets` takes them, `solids` as `addHouses` does.
  */
 export function buildThings(faces, groundAt, bareAt = groundAt) {
-  const lamps = [...avenueLamps(bareAt), ...centerGrounds.lamps.map(lamp => ({ ...lamp, view: OPEN_SKY, y: bareAt(lamp.x, lamp.z) }))],
+  // Everything goes through these two: a foot of whatever is told here stands on the ground under it, or the thing goes to the nearest place that bears it.
+  const bearing = bearingOn(groundAt),
+    plant = ({ y: _told, ...row }) => standFitting(faces, row, { heightAt: groundAt }),
+    stand = row => plant(bearing(row) ?? row);
+  const lamps = [...avenueLamps(bareAt), ...centerGrounds.lamps.map(lamp => ({ ...lamp, view: OPEN_SKY }))].map(({ y: _told, ...lamp }) =>
+      stand(lamp),
+    ),
     junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
   solids.push(...tendLibraryBed(faces, groundAt));
-  for (const post of [...lamps, ...junctions, gateWarning(groundAt)]) {
-    buildFitting(faces, post);
-    const { x, y, z, up } = post;
+  for (const { x, y, z, up, ...post } of [...lamps, ...[...junctions, gateWarning(groundAt)].map(plant)]) {
     solids.push({
       points: roundOutline(x, z, post.twin ? 0.11 : post.kind === 'lightMast' ? 0.25 : 0.06),
       y0: y - 0.2,
@@ -164,9 +167,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
     });
   }
   let count = 0;
-  const pickOf = () => (++count * 0.618) % 1,
-    bearing = bearingOn(groundAt),
-    stand = row => standFitting(faces, bearing(row) ?? row, { heightAt: groundAt });
+  const pickOf = () => (++count * 0.618) % 1;
   for (const { kind, at, to, solid, ...words } of STANDING)
     for (const [x, z] of readMapLine(at)) {
       const { y } = stand({ ...words, kind, x, z, pick: pickOf(), ...(Array.isArray(to) ? facing(x, z, to) : toPool(x, z)), ...(kind === 'planter' && { ax: 1, az: 0 }) }); // prettier-ignore

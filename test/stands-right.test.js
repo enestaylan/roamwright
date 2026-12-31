@@ -69,3 +69,13 @@ test('a barrier before the lens is found, also where only its arm crosses the vi
   assert.equal(before([2, 1.7, 3.4], [2, 1, -9]), null);
   assert.equal(thingBefore(kerb, { eye: [0, 1.7, 1], look: [0, 1, -9] }, { heightAt: () => 0 }), null);
 });
+
+test('a lamp on a bank and a stand with a wheel over a kerb have every foot on the ground, and nothing reaches down over the edge of a terrace', () => {
+  const bank = x => x * 0.8,
+    kerb = x => (x > 0.3 ? -0.13 : 0),
+    set = (thing, ground) =>
+      thingsInAir(faces => standFitting(faces, { ...row, x: 0, z: 0, ...thing }, { heightAt: ground }), { heightAt: ground });
+  assert.deepEqual(set({ kind: 'lamp', up: 8 }, bank), []);
+  assert.deepEqual(set({ kind: 'bicycles', count: 4, parked: 1 }, kerb), []);
+  assert.equal(set({ kind: 'bench' }, x => (x > 0.3 ? -2 : 0)).length, 1, 'it is told, not stretched');
+});
