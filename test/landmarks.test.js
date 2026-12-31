@@ -251,8 +251,9 @@ test('a tower goes to the card a share a frame once the world stands, and its ba
       return frames;
     };
   await settle(at(near));
+  view.update(at(near), 1);
   assert.equal(houses.toCome, 0, 'all that is due stands');
-  view.update(at(far), 1);
+  for (let i = 0; i < 2; i++) view.update(at(far), 1);
   assert.ok(houses.toCome > 0, 'what the next house takes is foreseen');
   houses.most = 0;
   await settle(at(far));

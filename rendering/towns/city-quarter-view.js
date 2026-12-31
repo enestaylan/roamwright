@@ -139,6 +139,7 @@ export function createCityQuarterView({
   function makeRoom() {
     let left = STREAMED;
     roomMade = performance.now();
+    foresee();
     for (const batch of Object.values(batches)) if (left > 0) left -= batch.tend(left);
   }
   const kind = cityGeometry(new CityFaces().parts());
@@ -190,13 +191,24 @@ export function createCityQuarterView({
     // of the ball about a piece: a street tells no breadth, and is as long as its things lie
     radiusOf = ({ x, z, wide, of }) =>
       wide * Math.SQRT1_2 || (itemsOf.get(of) ?? []).reduce((most, item) => Math.max(most, Math.hypot(item.x - x, item.z - z) + ITEM), 0),
+    manyOf = ({ of }) => itemsOf.get(of)?.length || 1,
+    sofar = { many: 0, corners: 0 }, // of the things made till now, by which those that are still to come are foreseen
+    weighed = (made, many) => {
+      const note = parts => {
+        sofar.many += many;
+        sofar.corners += (parts?.faces ?? 0) * 4;
+        return parts;
+      };
+      return typeof made?.then === 'function' ? made.then(note) : note(made);
+    },
     own = comers ? null : createWorldComers(),
     keeper = comers ?? own,
     things = keeper.add(
       quarter.pieces.filter(comes).map(piece => ({
         ...{ x: piece.x, y: quarter.heightAt?.(piece.x, piece.z) ?? 0, z: piece.z, radius: radiusOf(piece) },
         reach: () => far[piece.kind === 'small' ? 'small' : 'fittings'] * scale,
-        make: () => (makeThings ? makeThings(itemsOf.get(piece.of) ?? []) : buildQuarterPiece(quarter, piece)),
+        many: manyOf(piece),
+        make: () => weighed(makeThings ? makeThings(itemsOf.get(piece.of) ?? []) : buildQuarterPiece(quarter, piece), manyOf(piece)),
         ...(piece.kind === 'fittings' && { holds: byThings(itemsOf.get(piece.of) ?? []) }), // whoever sits on its benches
         stand: standThings,
       })),
@@ -403,6 +415,8 @@ export function createCityQuarterView({
         const so = known.get(level);
         return sum + (so ? Math.ceil((front * (so.corners.get(batch) ?? 0)) / so.front) : 0);
       }, 0);
+    const late = things.near().reduce((sum, { stands, many }) => sum + (stands ? 0 : many), 0);
+    batches.things.toCome = sofar.many ? Math.ceil((late * sofar.corners) / sofar.many) : null;
   }
 
   function make(house, level) {
@@ -515,7 +529,6 @@ export function createCityQuarterView({
         if (lacked >= 0) wanted.push([house, due, lacked]);
         settle(house, due, moment);
       }
-      foresee();
       if (camera && (wanted.length || !opened)) look();
       opened ||= houses.every(house => isRaised(house) || !isInSight(house));
       const rank = ([house]) => house.away + (camera && !isInSight(house) ? BEHIND : 0);
