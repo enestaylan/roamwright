@@ -4390,6 +4390,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `isRightHanded` of `geometry/people/handedness.js`: [its smallest example](geometry-people-g-l.md#somebody-who-is-left-handed-or-a-scar-on-the-right-side-of-a-face).
 
+## Somebody who is moved or steps aside and must not come out behind a thin wall
+
+`isOpenBetween` of `motion/towns/open-between.js`: [its smallest example](motion-towns.md#somebody-who-is-moved-or-steps-aside-and-must-not-come-out-behind-a-thin-wall).
+
 ## Somebody who nods now and then while another talks
 
 `nodAt` of `motion/people/listener-nod.js`: [its smallest example](motion-people.md#somebody-who-nods-now-and-then-while-another-talks).

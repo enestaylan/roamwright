@@ -1634,6 +1634,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [somebody who gets up from the ground by himself, or lies down on it](motion-people.md#somebody-who-gets-up-from-the-ground-by-himself-or-lies-down-on-it): `createFigureGroundChange`
 - [somebody who holds a cup level and sets it down on a table](motion-people.md#somebody-who-holds-a-cup-level-and-sets-it-down-on-a-table): `cupShare`
 - [somebody who is left-handed, or a scar on the right side of a face](geometry-people-g-l.md#somebody-who-is-left-handed-or-a-scar-on-the-right-side-of-a-face): `isRightHanded`
+- [somebody who is moved or steps aside and must not come out behind a thin wall](motion-towns.md#somebody-who-is-moved-or-steps-aside-and-must-not-come-out-behind-a-thin-wall): `isOpenBetween`
 - [somebody who nods now and then while another talks](motion-people.md#somebody-who-nods-now-and-then-while-another-talks): `nodAt`
 - [somebody who sits down or stands up as a body does, the trunk forward first](motion-people.md#somebody-who-sits-down-or-stands-up-as-a-body-does-the-trunk-forward-first): `poseUnderWay`
 - [somebody who sits for long and shifts a little, or turns to who speaks](motion-people.md#somebody-who-sits-for-long-and-shifts-a-little-or-turns-to-who-speaks): `restingPostureDrift`
@@ -2995,7 +2996,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 49 components, 6 other modules
+- [motion/towns](motion-towns.md): 50 components, 7 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 13 components, 1 other module
