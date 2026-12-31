@@ -6,6 +6,7 @@
 import { farFromWay } from 'roamwright/geometry/towns/stands-right.js';
 import { roomNear } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
+import { LIBRARY_STONE } from './green/layout.js';
 import { POINTS } from './data/map.js';
 import { QUARTER_SIGNS } from './lojmans/street-things.js';
 import { HUMPS, roadAt } from './road-looks.js';
@@ -43,7 +44,7 @@ const KNOWN = [
   { at: [88.6, -539], from: [92, -532], kind: 'wordPanel', posts: 1, wide: 0.62, foot: 0.95, rim: RED, ink: RED, lines: [{ text: 'LOJMAN' }, { text: 'SAKİNLERİNE AİT' }, { text: 'PARK YERİDİR' }] },
   { at: [119, 102], from: [130, 111], kind: 'wayBoard', wide: 1.8, each: 0.19, foot: 0.5, rows: [{ text: 'Öğrenci Sağlık Merkezi', more: 'Acil Girişi' }, { text: ' ' }] },
   { at: [-10.7, 83.7], from: [-10, 95], kind: 'wayBoard', wide: 1.7, each: 0.19, foot: 0.55, rows: [{ text: 'Öğrenci Sağlık Merkezi', arrow: 'right' }] }, // north of the plane (south-middle/18)
-  { at: [28, -88], from: [17, -73], kind: 'nameStone', text: 'KÜTÜPHANE' },
+  { ...LIBRARY_STONE, inBed:true, kind: 'nameStone', text: 'KÜTÜPHANE', under:'LIBRARY', colour:0x895f5b, ink:0xffefcd },
   { at: [-176.5, 213], from: [-187, 208], kind: 'lotBoard', name: 'SL2', over: 'OTOPARK / LOT', words: EMERGENCY },
   { at: [96, -367], from: [85, -372], kind: 'lotBoard', name: 'U2', over: 'OTOPARK / LOT', words: EMERGENCY },
   { at: [93.4, -368.6], from: [85, -372], kind: 'streetPlate', text: '1609. SOKAK', under: 'ÜNİVERSİTELER MAH.' },
@@ -87,8 +88,8 @@ export function campusSigns({ isFree, isOnRoad, isWay, crossings }) {
         : [];
     };
   return [
-    ...KNOWN.flatMap(({ at, from, isPaved = false, behind = BEHIND, ...row }) => {
-      const isStood = isRoom(isPaved),
+    ...KNOWN.flatMap(({ at, from, isPaved = false, inBed = false, behind = BEHIND, ...row }) => {
+      const isStood = isRoom(isPaved || inBed),
         spot = roomNear(at, (x, z) => isStood(x, z) && (!OF_ROADS.has(row.kind) || farFromWay([x, z], isWay, behind) <= behind));
       return spot ? [{ pick: 0.4, ...row, x: spot[0], z: spot[1], ...facing(spot, from) }] : [];
     }),

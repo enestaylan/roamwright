@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { plans } from '../examples/bilkent/buildings.js';
+import { campusSigns } from '../examples/bilkent/signs.js';
+import { isPlantedHere } from '../examples/bilkent/green/planting.js';
+import { groundBearing } from '../geometry/towns/feet-on-ground.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { crossing, libraryA, libraryB } from '../examples/bilkent/data/library.js';
 import { places, views } from '../examples/bilkent/place.js';
@@ -192,4 +195,21 @@ test('the drum keeps all four ribbons while the stair curves stay blind', () => 
   const stairs = building.fronts.filter(f => f.length < 0.7 && Math.abs(f.from[1]) >= 28);
   assert.equal(stairs.length, 32);
   assert.ok(stairs.every(f => !f.holes.length));
+});
+
+test('the library name is read in both languages from the walk and the whole stone stands in soil', () => {
+  const { surfaceAt, heightAt } = layCountry(campusGround(plans));
+  const signs = campusSigns({
+    isFree: (x, z) => !isPlantedHere(x, z) && surfaceAt(x, z) === 'soil',
+    isOnRoad: () => false,
+    isWay: () => true,
+    crossings: [],
+  });
+  const stones = signs.filter(s => s.kind === 'nameStone');
+  assert.equal(stones.length, 1);
+  const { text, under, x, z, ax, az, wide, deep } = groundBearing({ heightAt })(stones[0]);
+  assert.deepEqual([text, under], ['KÜTÜPHANE', 'LIBRARY']);
+  assert.ok(isPlantedHere(x, z));
+  for (const u of [-wide / 2, wide / 2])
+    for (const v of [-deep, 0]) assert.equal(surfaceAt(x + ax * u - az * v, z + az * u + ax * v), 'soil');
 });
