@@ -61,7 +61,7 @@ export function comersOf(group) {
  * @typedef {object} WorldComer
  * @property {number} x The middle of the ball it stands in. @property {number} y @property {number} z @property {number} radius
  * @property {() => number} reach How far the eye is from that ball where it is seen no more, metres.
- * @property {() => unknown | Promise<unknown>} make What it is made of. A worker makes it wherever that is more than a millisecond or two.
+ * @property {(isAwaited: boolean) => unknown | Promise<unknown>} make What it is made of, which somebody may already wait for. A worker makes it wherever that is more than a millisecond or two.
  * @property {number} [awaited] Metres within which somebody who is set down somewhere waits for it: its reach unless given. For what gives them, it is made before all else within them.
  * @property {boolean} [stays] Whether it is kept once it stands, however far off the eye goes.
  * @property {(x: number, y: number, z: number) => boolean} [holds] Of what people rest at: whether whoever rests at a point does so at this. They are drawn once it stands (places-laid.js).
@@ -109,8 +109,8 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
     Object.assign(thing, { standing: null, made: null, hasCome: false });
   }
   // Asked for before all else the workers have to do: a few small jobs at a time, and each of them is soon in view, while a town's houses may lie seconds deep in their queue.
-  function order(thing) {
-    const made = hurry(() => thing.make());
+  function order(thing, isAwaited) {
+    const made = hurry(() => thing.make(isAwaited));
     if (typeof made?.then !== 'function') {
       Object.assign(thing, { made, hasCome: true });
       return;
@@ -129,7 +129,7 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
   }
   // Orders it, or stands what has come; whether it stands now.
   function bringOn(thing, isAwaited = false) {
-    if (!thing.hasCome && !thing.isOrdered && (isAwaited || ordered < ORDERED)) order(thing);
+    if (!thing.hasCome && !thing.isOrdered && (isAwaited || ordered < ORDERED)) order(thing, isAwaited);
     if (!thing.hasCome) return false;
     thing.standing = thing.stand(thing.made, thing.away < thing.reach(), thing.place, isAwaited);
     if (thing.standing) {
@@ -246,7 +246,7 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
       if (!goal || goal.isReady) goal = { x, y, z, look: null, held: 0, isReady: true };
     },
     readyBefore(at) {
-      const look = at.look && { x: at.look.x - at.x, z: at.look.z - at.z },
+      const look = at.look && { x: at.look.x - at.x, y: (at.look.y ?? NaN) - at.y || 0, z: at.look.z - at.z },
         place = (goal = { x: at.x, y: at.y, z: at.z, look, held: 0, isReady: false });
       if (![...all].some(thing => isLacking(thing) && isSeenFromGoal(thing)) && isReadyFor(place)) {
         place.isReady = true;

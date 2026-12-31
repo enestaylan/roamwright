@@ -167,7 +167,15 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     seats?.changed();
   }
   // A little of each frame, for a great house is read in a tenth of a second.
-  async function readSlowly() {
+  async function readSlowly(isAwaited = false) {
+    if (isAwaited) kit.awaited.add(readSlowly);
+    try {
+      return await readOn();
+    } finally {
+      kit.awaited.delete(readSlowly);
+    }
+  }
+  async function readOn() {
     const steps = buildingSteps(plan),
       turnOf = kit.turns.join();
     for (let step = steps.next(), began = performance.now(); ; step = steps.next()) {
@@ -209,13 +217,13 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
   }
   const next = new THREE.PerspectiveCamera(), // the eye of somebody about to be set down
     last = new THREE.Vector3(Infinity, 0, 0);
-  // Whether they will see into the house as it is, `at` with the way they look, level; begins with what lacks.
+  // Whether they will see into the house as it is, `at` with the way they look; begins with what lacks.
   function readyFor({ x, y: up = y + 1.7, z, look }) {
     const [ex, ez] = toPlan([x, z]);
     if (!rooms || !lens || !look || awayFrom(ex, up - y, ez) > LANDS) return true;
     next.projectionMatrix.copy(lens.projectionMatrix);
     next.position.set(x, up, z);
-    next.lookAt(x + look.x, up, z + look.z);
+    next.lookAt(x + look.x, up + look.y, z + look.z);
     next.updateMatrixWorld();
     return rooms.readyFor(next, [ex, up - y, ez]);
   }
