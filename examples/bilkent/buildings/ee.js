@@ -427,7 +427,10 @@ export default {
               },
               {
                 name: 'conference',
-                ...{ serves: 'lectureRoom', hall: { foot: [35.4, 0.75], yaw: -Math.PI / 2, rows: 8, wide: 13.6 } },
+                ...{
+                  serves: 'lectureRoom',
+                  hall: { foot: [34.65, 0.75], yaw: -Math.PI / 2, rows: 8, wide: 13.6, stage: { wide: 10.4, deep: 4.1 } },
+                },
                 wall: { surface: 'wood', colour: 0x8f6540, wear: 0.06 },
                 floor: { surface: 'cloth', colour: 0x3c4650, wear: 0.15 },
                 doors: [{ to: 'eastHall', at: [33.8, -6.8], wide: 1.6, high: 2.3, leaves: 2, sign: 'EE-01' }],
