@@ -345,6 +345,7 @@ const STANDING_THINGS = {
   ...{ sortingBins: [1.6, 0.5], wheeledBin: [0.5, 0.62], roundBin: [0.55, 0.55], wasteBin: [0.3, 0.3] },
   ...{ standingBoard: [0.9, 0.5], wetFloorSign: [0.3, 0.3], bendingPost: [0.2, 0.2], flagpole: [0.3, 0.3] },
   ...{ noticeBoard: [1.2, 0.2], wayBoard: [1.7, 0.2], pathLamp: [0.3, 0.3], forkedLamp: [0.4, 0.4], patioHeater: [0.6, 0.6], column: [0.7, 0.7], spiralFireStair: [1.9, 1.9], parcelLockers: [5.2, 0.6] },
+  glazedLeanTo: ({ wide, deep }) => [wide, deep, deep / 2],
   // what a shop sets out
   ...{ bookDisplay: [1, 0.6], displayShelves: [1.1, 0.34, 0.15], coolChest: [1.32, 1.22], palletPile: [1.2, 0.8], trolleyRow: [0.6, 2.9, 1.42], crate: [0.6, 0.4] },
 }; // prettier-ignore

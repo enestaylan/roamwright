@@ -18,14 +18,13 @@ import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
 import { HEALTH, SCIENCE } from '../notices.js';
 
 const CONCRETE = FACULTY_WALL.T,
-  GREEN = 0x1f6a5e,
+  GREEN = 0x5f918e,
   DARK = 0x2a2c2e,
   MARBLE = 0xa29b8d,
   MAROON = 0x6e1f2c,
   ORANGE = 0xd9692a,
   SEAT_BLUE = 0x2c5f9e,
   WOOD = 0xa9753f,
-  RED_LETTERS = 0xb3262a,
   QUARTER = Math.PI / 2;
 
 const room = (name, use, corridor, more) => ({ name, use, doors: [{ to: corridor, along: 0.3 }], ...more }),
@@ -103,7 +102,7 @@ const FLOOR = {
     {
       ...{ cut: 'x', at: [-21.9, -19.5, -2.5] },
       parts: [
-        { cut: 'z', at: [-65.7, -58.4], parts: [{ slot: 'west', to: 'corridor', towards: '-z' }] },
+        { cut: 'z', at: [-66.9, -57.5], parts: [{ slot: 'west', to: 'corridor', towards: '-z' }] },
         {
           ...{ name: 'corridor', wall: GREY },
           doors: [{ to: '{way}', kind: 'open', wide: 1.8, high: 2.5 }],
@@ -157,10 +156,20 @@ const beds = [-59, -56.7, -54.4],
                         {
                           at: [-27.9, -64.2],
                           wide: 1.6,
-                          high: 2.2,
+                          high: 2.05,
                           leaves: 2,
                           name: 'health centre',
-                          look: { panes: true, color: 0xe8e8e4 },
+                          // dark glass from side to side of the porch, a dark board over it for the name (south-middle/133)
+                          glazed: {
+                            wide: 3.4,
+                            high: 2.45,
+                            across: [0.9, 1.6, 0.9],
+                            up: [2.05, 0.4],
+                            blind: [1],
+                            board: 0x1e1c1b,
+                            frame: 0x2a2522,
+                          },
+                          look: { panes: true, color: 0x2a2522 },
                         },
                         { to: 'corridorHealth', kind: 'open', wide: 1.8, high: 2.4 },
                       ],
@@ -274,7 +283,7 @@ const beds = [-59, -56.7, -54.4],
     height: 4.4,
     stairs: [STAIR],
     rooms: upper('gallery', {
-      west: [['T162', 'classroom', [-21.9, -71.8]], ['T163', 'classroom', [-21.9, -64.4]], ['T164', 'classroom', [-21.9, -57.1]]], // prettier-ignore
+      west: [['T162', 'classroom', [-21.9, -71.8]], ['T163', 'classroom', [-21.9, -65.6]], ['T164', 'classroom', [-21.9, -56.2]]], // prettier-ignore
       corner: [['T165', 'classroom', [1.1, -60]]],
       amfi: {
         ...{ name: 'amfi', ...PANELLED, floor: { surface: 'granite', colour: 0x5a5c5f } },
@@ -363,7 +372,7 @@ const beds = [-59, -56.7, -54.4],
   top = {
     height: 4.2,
     rooms: upper('foyer', {
-      west: [['T266', 'classroom', [-21.9, -71.8]], ['T267', 'classroom', [-21.9, -64.4]], ['T268', 'classroom', [-21.9, -57.1]]], // prettier-ignore
+      west: [['T266', 'classroom', [-21.9, -71.8]], ['T267', 'classroom', [-21.9, -65.6]], ['T268', 'classroom', [-21.9, -56.2]]], // prettier-ignore
       corner: [['T269', 'classroom', [1.1, -60]]],
       amfi: { name: 'amfi', over: 'amfi', ...PANELLED },
       south: {
@@ -389,6 +398,9 @@ const beds = [-59, -56.7, -54.4],
     }),
   };
 
+// The middles of the groups of four panes along the west wall.
+const WARD_BAYS = [-64.65, -59.95, -55.15];
+
 /** The house as `readBuilding` takes it: the health centre and the café in the storey that opens to the west, the lecture hall over them. */
 export default {
   name: 'C Blok (T)',
@@ -409,6 +421,22 @@ export default {
   fronts: [
     { near: [0.5, -43], windows: null }, // against A
     { near: [3, -48.6], windows: null },
+    // on the square: groups of four dark panes over the porch and the café, narrow piers between them, the last cut short by the wall of the corridor behind it, blind concrete with slits north of the porch (south-middle/18)
+    {
+      near: [-27.9, -60],
+      storeys: [1, 2],
+      windows: {
+        ...{
+          at: [
+            ...WARD_BAYS.map(z => z + 73.1),
+            { at: 23.35, width: 1.92, panes: [2, 2] },
+            { at: 3.1, width: 0.32, group: 2, gap: 1.6, panes: [1, 2] },
+          ],
+        },
+        ...{ width: 3.9, group: 1, sill: 0.95, head: 3.25, panes: [4, 2], bar: 0.07, frame: DARK },
+      },
+    },
+    { near: [-27.9, -60], storeys: [0], windows: null }, // under them the porch, and the back of the lean-to
     ...courtFront([5.65, -60], { long: 24.4, bays: 7, top: 2, cellars: 1 }), // on the court with A and H
     // the storey below lies in the ground at the south and the east
     ...[[-12, -38.2], [5.65, -60]].map(near => ({ near, storeys: [0], windows: null })), // prettier-ignore
@@ -425,6 +453,8 @@ export default {
   storeys: [health, ground, top],
 };
 
+const LEAN_TO = { deep: 1.6, high: 2.25, rise: 0.62, color: GREEN };
+
 // The café's tables on the square, which lies higher than its floor.
 const TERRACE_Y = -2.43;
 const TABLES = terrace([[-35, -50.6], [-38.6, -52.6], [-38.4, -48.9], [-38.6, -45.4], [-39, -42]], { y: TERRACE_Y, color: 0x3d4a44, cloth: [ORANGE] }); // prettier-ignore
@@ -438,44 +468,35 @@ export const around = {
     ...TABLES.things,
     ...atDoor([-27.9, -64.2, -QUARTER], { y: -3, lamps: false }),
     ...atDoor([-13.6, -38.2, 0], { wide: 7, lamps: false }),
-    // the porch of the health centre, white, with its name in red
+    // the porch of the health centre: a white slab on a white pillar at either side, brown planks under it, its name in grey on the dark board over the door
     {
       thing: 'doorCanopy',
-      wide: 4,
-      deep: 2.1,
-      high: 2.5,
-      thick: 0.62,
-      posts: 2,
-      post: 'square',
-      color: 0xeeeeea,
+      ...{ wide: 5.4, deep: 2.1, high: 2.5, thick: 0.55, posts: 2, post: 'square', broad: 0.4, inset: 0.2, lamps: 1 },
+      ...{ color: 0xeeeeea, under: 0x8a5a3e, soffit: 'slats' },
       y: -3,
       places: [[-27.9, -64.2, -QUARTER]],
     },
     {
       thing: 'wallName',
-      letters: { text: 'SAĞLIK MERKEZİ\nHEALTH CENTER', high: 0.2, out: 0.01, color: RED_LETTERS },
-      y: -0.41,
-      places: [[-30.01, -64.2, -QUARTER]],
+      letters: { text: 'SAĞLIK MERKEZİ\nHEALTH CENTER', high: 0.105, out: 0.01, color: 0xc9c8c4 },
+      y: -0.9,
+      places: [[-28.0, -64.2, -QUARTER]],
     },
-    // the café's lean-to of glass on green steel, with orange lamps, against the foot of the wall
+    // the café's lean-to on the foot of the wall: glass on green steel over a low white wall, its round orange signs on every pair of narrow panes, and before its
+    // door the roof alone, on posts
+    {
+      thing: 'glazedLeanTo',
+      ...{ ...LEAN_TO, wide: 10.3, sill: 0.75, across: [1, 1, 1.9, 1, 1, 1.9, 1, 1], signs: [0, 1, 3, 4, 6, 7], sign: { color: 0xd0794e } },
+      ...{ board: 0xe6e5e0, coat: 0x3a3d3b, back: 0xa8431f, seams: 20 },
+      y: -3,
+      places: [[-27.9, -56.25, -QUARTER]],
+    },
     {
       thing: 'doorCanopy',
-      wide: 8.4,
-      deep: 3,
-      high: 2.5,
-      shape: 'sloped',
-      glazed: true,
-      rise: 0.7,
-      thick: 0.08,
-      posts: 4,
-      broad: 0.1,
-      of: 'iron',
-      color: GREEN,
-      metal: GREEN,
-      lamps: 4,
-      light: 0xf08a3c,
+      ...{ wide: 6.9, deep: LEAN_TO.deep, high: LEAN_TO.high, shape: 'sloped', rise: LEAN_TO.rise, thick: 0.07 },
+      ...{ posts: 3, post: 'square', broad: 0.08, inset: 0.05, of: 'iron', panels: 14, lamps: 4, light: 0xf08a3c, color: GREEN },
       y: -3,
-      places: [[-27.95, -48.6, -QUARTER]],
+      places: [[-27.95, -47.6, -QUARTER]],
     },
     // the deep dark roof over the door in the corner of T and A
     {
@@ -516,14 +537,14 @@ export const around = {
     },
     {
       outline: [
-        [-30, -66.2],
-        [-32.4, -66.2],
-        [-32.4, -62.2],
-        [-30, -62.2],
+        [-27.9, -66.9],
+        [-32.4, -66.9],
+        [-32.4, -61.5],
+        [-27.9, -61.5],
       ],
       y: -3,
-      surface: 'brick',
-      colour: 0x9a5b45,
+      surface: 'granite',
+      colour: 0xb7b3aa,
     },
   ],
   flights: [
