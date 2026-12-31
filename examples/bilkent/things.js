@@ -9,12 +9,12 @@ import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { boomSolids } from 'roamwright/geometry/towns/parking-boom.js';
 import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
-import { buildRoofs, carportRoof } from 'roamwright/geometry/towns/roof-plans.js';
+import { buildRoofs, carportRoof, hallOnOutline } from 'roamwright/geometry/towns/roof-plans.js';
 import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { groundBearing, standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
-import { SUN_ROOFS } from './data/since-the-map.js';
+import { SUN_ROOFS, WHITE_HALL } from './data/since-the-map.js';
 import { BRINK_RAIL, GUARD_RAIL } from './data/dry-ground.js';
 import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
 import { WALK_POSTS, WALK_COVER, WALK_DRAINS, WALK_FOOT } from './data/promenade.js';
@@ -198,7 +198,13 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
     }
   solids.push(...buildWayRails(faces, groundAt), ...guardRail(faces, { ...GUARD_RAIL, heightAt: groundAt }).solids);
   solids.push(...buildIronFence(faces, { ...BRINK_RAIL, heightAt: groundAt }).solids);
-  buildRoofs(faces, SUN_ROOFS.map(carportRoof), groundAt);
+  solids.push(
+    ...buildRoofs(
+      faces,
+      [...SUN_ROOFS.map(carportRoof), hallOnOutline(WHITE_HALL, { high: 6.2, eaves: 3.6, arches: 4, colour: 0xeceae4, solidHeight: 5 })],
+      groundAt,
+    ),
+  );
   for (const boom of BOOMS) solids.push(...boomSolids(stand({ ...boom, kind: 'boom', pick: pickOf() })));
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
   const dorms = buildDormThings(faces, groundAt, stand);
