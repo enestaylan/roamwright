@@ -258,9 +258,9 @@ export const HOUSES = [
     file: 'v',
     letter: 'V',
     name: 'V',
-    y: 11.3,
-    storeys: [3.6, 3.6, 3.6, 3.6],
-    colour: 0xe2d8c2,
+    y: 8.7,
+    storeys: [3.9, 3.9, 3.9, 3.9],
+    colour: 0xc4ac9b,
     line: '59.9,221.2 59.1,242.3 98.9,243.8 99.5,228.3 99.7,222.7 93.3,222.5',
   },
   {

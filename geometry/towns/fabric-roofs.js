@@ -30,6 +30,7 @@ export const FABRIC_HALL = Object.freeze({
   eaves: 3,
   arches: 5,
   sag: 0.45,
+  sunk: 0.4,
   colour: 0xe9e7e0,
   frame: 0xb9bcbc,
   door: 0x3a464c,
@@ -41,6 +42,7 @@ export const SUN_ROOF = Object.freeze({
   lower: 2.7,
   upper: 3.4,
   apart: 5,
+  sunk: 0.2,
   colour: 0x20283a,
   frame: 0xa9adae,
   underside: 0x8d9294,
@@ -50,10 +52,10 @@ export const SUN_ROOF = Object.freeze({
 export const FABRIC_ROOFS = Object.freeze({
   /**
    * A hall `long` metres along and `wide` across, its middle where it is put: fabric of `colour` over so many `arches` that rise from the `eaves` to `high`; between two of them it hangs
-   * `sag` metres lower and is drawn in at the eaves. Upright fabric under the eaves and at both ends, a door in one painted in `door`.
+   * `sag` metres lower and is drawn in at the eaves. Its walls go `sunk` metres into the ground. Upright fabric under the eaves and at both ends, a door in one painted in `door`.
    */
   fabricHall(faces, item) {
-    const { long, wide, high, eaves, arches, sag, colour, frame, door } = { ...FABRIC_HALL, ...item },
+    const { long, wide, high, eaves, arches, sag, sunk, colour, frame, door } = { ...FABRIC_HALL, ...item },
       steps = (arches - 1) * BETWEEN,
       half = wide / 2,
       // 0 at an arch, 1 midway to the next
@@ -83,27 +85,27 @@ export const FABRIC_ROOFS = Object.freeze({
       }
       for (const end of [0, ACROSS]) {
         const [a, b] = end ? [at(i + 1, end), at(i, end)] : [at(i, end), at(i + 1, end)];
-        faces.face([[a[0], -0.4, a[2]], [b[0], -0.4, b[2]], a, b]); // prettier-ignore
+        faces.face([[a[0], -sunk, a[2]], [b[0], -sunk, b[2]], a, b]); // prettier-ignore
       }
     }
     for (const end of [0, steps])
       for (let k = 0; k < ACROSS; k++) {
         const [a, b] = [at(end, k), at(end, k + 1)],
           pair = end ? [a, b] : [b, a];
-        faces.face([...pair.map(([u, , out]) => [u, -0.4, out]), ...pair]);
+        faces.face([...pair.map(([u, , out]) => [u, -sunk, out]), ...pair]);
       }
     faces.use(SURFACE.metal, C(frame), 0.35, GLOSS);
     for (let arch = 0; arch < arches; arch++)
       for (const side of [-1, 1])
-        faces.bar([-long / 2 + (long * arch) / (arches - 1), -0.3, side * (half + 0.12)], [-long / 2 + (long * arch) / (arches - 1), eaves, side * (half + 0.06)], 0.07); // prettier-ignore
+        faces.bar([-long / 2 + (long * arch) / (arches - 1), 0.1 - sunk, side * (half + 0.12)], [-long / 2 + (long * arch) / (arches - 1), eaves, side * (half + 0.06)], 0.07); // prettier-ignore
     const out = long / 2;
     faces.slab([out, out + 0.12], [0, 2.3], [-1.05, 1.05], SIDE.all);
     faces.use(SURFACE.paint, C(door), 0.2, GLOSS);
     for (const side of [-1, 1]) faces.slab([out + 0.1, out + 0.19], [0.12, 2.18], side < 0 ? [-0.97, -0.05] : [0.05, 0.97], SIDE.all);
   },
-  /** A sloping roof of panels over cars that stand under it side by side: `long` metres along the row, `deep` across, a post every `apart` metres; its `upper` edge looks out of its frame. Set `underside` for the colour seen from below. */
+  /** A sloping roof of panels over cars that stand under it side by side: `long` metres along the row, `deep` across, a post every `apart` metres, `sunk` metres into the ground; its `upper` edge looks out of its frame. Set `underside` for the colour seen from below. */
   sunRoof(faces, item) {
-    const { long, deep, lower, upper, apart, colour, frame, underside } = { ...SUN_ROOF, ...item },
+    const { long, deep, lower, upper, apart, sunk, colour, frame, underside } = { ...SUN_ROOF, ...item },
       half = long / 2,
       heightAt = out => lower + ((upper - lower) * (out + deep / 2)) / deep,
       ends = [-deep / 2, deep / 2],
@@ -115,7 +117,7 @@ export const FABRIC_ROOFS = Object.freeze({
     for (let i = 0; i <= count; i++) {
       const u = -half + 0.2 + ((long - 0.4) * i) / count,
         foot = -deep * 0.12;
-      faces.bar([u, -0.2, foot], [u, heightAt(foot) - 0.15, foot], 0.075);
+      faces.bar([u, -sunk, foot], [u, heightAt(foot) - 0.15, foot], 0.075);
       faces.bar([u, heightAt(ends[0]) - 0.14, ends[0]], [u, heightAt(ends[1]) - 0.14, ends[1]], 0.06);
     }
     for (const share of [0.15, 0.5, 0.85]) {

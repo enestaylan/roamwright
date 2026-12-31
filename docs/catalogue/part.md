@@ -16,7 +16,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A balcony with a rounded corner, or a half-round one, on thin columns
 
-`buildBowedBalcony` of `geometry/premises/bowed-balcony.js`: [its smallest example](geometry-premises.md#a-balcony-with-a-rounded-corner-or-a-half-round-one-on-thin-columns).
+`buildBowedBalcony` of `geometry/premises/bowed-balcony.js`: [its smallest example](geometry-premises-a-f.md#a-balcony-with-a-rounded-corner-or-a-half-round-one-on-thin-columns).
 
 ## A ball, balls on a rack in a sports hall or a shop
 
@@ -44,7 +44,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A basement's front court, a light well or the way down to a door under the street
 
-`layAreaway` of `geometry/premises/areaway.js`: [its smallest example](geometry-premises.md#a-basements-front-court-a-light-well-or-the-way-down-to-a-door-under-the-street).
+`layAreaway` of `geometry/premises/areaway.js`: [its smallest example](geometry-premises-a-f.md#a-basements-front-court-a-light-well-or-the-way-down-to-a-door-under-the-street).
 
 ## A basket, a jug, a mallet, a water seller's skin or a porter's load for somebody of a crowd in another time
 
@@ -260,7 +260,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A building of several storeys whose rooms one walks into, out of a plan as data
 
-`readBuilding` of `geometry/premises/building-plan.js`: [its smallest example](geometry-premises.md#a-building-of-several-storeys-whose-rooms-one-walks-into-out-of-a-plan-as-data).
+`readBuilding` of `geometry/premises/building-plan.js`: [its smallest example](geometry-premises-a-f.md#a-building-of-several-storeys-whose-rooms-one-walks-into-out-of-a-plan-as-data).
 
 ## A bus shelter or a sign behind the kerb of the nearest road, the nearest spot on a road, room for something near a place
 
@@ -320,7 +320,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A carpet or a field of boards in a floor of tiles
 
-`patchedFloor` of `geometry/premises/floor-patches.js`: [its smallest example](geometry-premises.md#a-carpet-or-a-field-of-boards-in-a-floor-of-tiles).
+`patchedFloor` of `geometry/premises/floor-patches.js`: [its smallest example](geometry-premises-a-f.md#a-carpet-or-a-field-of-boards-in-a-floor-of-tiles).
 
 ## A carved pillar
 
@@ -360,7 +360,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A ceiling of wooden boards, a slatted ceiling, white beams under a sloping ceiling, a ring beam over columns
 
-`layBoards` of `geometry/premises/hung-ceiling.js`: [its smallest example](geometry-premises.md#a-ceiling-of-wooden-boards-a-slatted-ceiling-white-beams-under-a-sloping-ceiling-a-ring-beam-over-columns).
+`layBoards` of `geometry/premises/hung-ceiling.js`: [its smallest example](geometry-premises-g-l.md#a-ceiling-of-wooden-boards-a-slatted-ceiling-white-beams-under-a-sloping-ceiling-a-ring-beam-over-columns).
 
 ## A ceiling truss, a smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin
 
@@ -468,7 +468,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A closed house of today on its true outline, told in one row
 
-`houseBody` of `geometry/premises/house-body.js`: [its smallest example](geometry-premises.md#a-closed-house-of-today-on-its-true-outline-told-in-one-row).
+`houseBody` of `geometry/premises/house-body.js`: [its smallest example](geometry-premises-g-l.md#a-closed-house-of-today-on-its-true-outline-told-in-one-row).
 
 ## A cloth spread on the ground, a banner pinned to it
 
@@ -504,7 +504,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A coffered ceiling over a loggia, a porch or a hall, beams both ways seen from below
 
-`cofferedCeiling` of `geometry/premises/coffered-ceiling.js`: [its smallest example](geometry-premises.md#a-coffered-ceiling-over-a-loggia-a-porch-or-a-hall-beams-both-ways-seen-from-below).
+`cofferedCeiling` of `geometry/premises/coffered-ceiling.js`: [its smallest example](geometry-premises-a-f.md#a-coffered-ceiling-over-a-loggia-a-porch-or-a-hall-beams-both-ways-seen-from-below).
 
 ## A coffin or a tomb of stone, open or shut
 
@@ -548,7 +548,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A covered bridge between two houses, storey to storey
 
-`layBridge` of `geometry/premises/covered-bridge.js`: [its smallest example](geometry-premises.md#a-covered-bridge-between-two-houses-storey-to-storey).
+`layBridge` of `geometry/premises/covered-bridge.js`: [its smallest example](geometry-premises-a-f.md#a-covered-bridge-between-two-houses-storey-to-storey).
 
 ## A cow heard from the herd that stands there
 
@@ -684,7 +684,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A domed hall, a chapel, a mosque or a reading room with light from above, walked into
 
-`buildHallLanternOutside` of `geometry/premises/hall-lantern.js`: [its smallest example](geometry-premises.md#a-domed-hall-a-chapel-a-mosque-or-a-reading-room-with-light-from-above-walked-into).
+`buildHallLanternOutside` of `geometry/premises/hall-lantern.js`: [its smallest example](geometry-premises-g-l.md#a-domed-hall-a-chapel-a-mosque-or-a-reading-room-with-light-from-above-walked-into).
 
 ## A door by itself: pulled back against a wall, broken in, fallen
 
@@ -896,7 +896,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A flight at a doorway with floors to walk on and solid rails
 
-`stepPrisms` of `geometry/premises/entrance-steps.js`: [its smallest example](geometry-premises.md#a-flight-at-a-doorway-with-floors-to-walk-on-and-solid-rails).
+`stepPrisms` of `geometry/premises/entrance-steps.js`: [its smallest example](geometry-premises-a-f.md#a-flight-at-a-doorway-with-floors-to-walk-on-and-solid-rails).
 
 ## A flight case, a stage monitor, a music stand, things for a concert, a stage that is being set up
 
@@ -924,11 +924,11 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A floor a few steps up within a room, with a low wall along its edge
 
-`readRaised` of `geometry/premises/raised-floor.js`: [its smallest example](geometry-premises.md#a-floor-a-few-steps-up-within-a-room-with-a-low-wall-along-its-edge).
+`readRaised` of `geometry/premises/raised-floor.js`: [its smallest example](geometry-premises-m-r.md#a-floor-a-few-steps-up-within-a-room-with-a-low-wall-along-its-edge).
 
 ## A floor in stripes of two colours, a band of black stone or pebbles let into a floor
 
-`stripedFloor` of `geometry/premises/floor-stripes.js`: [its smallest example](geometry-premises.md#a-floor-in-stripes-of-two-colours-a-band-of-black-stone-or-pebbles-let-into-a-floor).
+`stripedFloor` of `geometry/premises/floor-stripes.js`: [its smallest example](geometry-premises-a-f.md#a-floor-in-stripes-of-two-colours-a-band-of-black-stone-or-pebbles-let-into-a-floor).
 
 ## A floor of mosaic in panels, each with its own picture, without end or for a hall; a picture of my own laid in small stones; a hole broken in a floor
 
@@ -952,7 +952,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A floor, a flat roof or a balcony of any outline, with a railing along its edge
 
-`joinRails` of `geometry/premises/level-faces.js`: [its smallest example](geometry-premises.md#a-floor-a-flat-roof-or-a-balcony-of-any-outline-with-a-railing-along-its-edge).
+`joinRails` of `geometry/premises/level-faces.js`: [its smallest example](geometry-premises-g-l.md#a-floor-a-flat-roof-or-a-balcony-of-any-outline-with-a-railing-along-its-edge).
 
 ## A floor, rows of seats, a stage, a market or a platform under a broad roof that are lit as if under it
 
@@ -992,7 +992,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A front of a house of today in a frame of bays, with narrow windows between fins on its top floor
 
-`framedBays` of `geometry/premises/framed-bays.js`: [its smallest example](geometry-premises.md#a-front-of-a-house-of-today-in-a-frame-of-bays-with-narrow-windows-between-fins-on-its-top-floor).
+`framedBays` of `geometry/premises/framed-bays.js`: [its smallest example](geometry-premises-a-f.md#a-front-of-a-house-of-today-in-a-frame-of-bays-with-narrow-windows-between-fins-on-its-top-floor).
 
 ## A fruit, an onion, an egg or a roll of my own, or a ball of clay
 
@@ -1008,7 +1008,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A gabled porch before a shop, a station or a village hall
 
-`layGablePorch` of `geometry/premises/gable-porch.js`: [its smallest example](geometry-premises.md#a-gabled-porch-before-a-shop-a-station-or-a-village-hall).
+`layGablePorch` of `geometry/premises/gable-porch.js`: [its smallest example](geometry-premises-g-l.md#a-gabled-porch-before-a-shop-a-station-or-a-village-hall).
 
 ## A gallery with battlements or a railing round the head of a tower
 
@@ -1032,11 +1032,11 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A garden wall with a gate, a screen of stone with square openings, a loggia's back wall
 
-`thickWall` of `geometry/premises/thick-wall.js`: [its smallest example](geometry-premises.md#a-garden-wall-with-a-gate-a-screen-of-stone-with-square-openings-a-loggias-back-wall).
+`thickWall` of `geometry/premises/thick-wall.js`: [its smallest example](geometry-premises-s-z.md#a-garden-wall-with-a-gate-a-screen-of-stone-with-square-openings-a-loggias-back-wall).
 
 ## A garden wall, a screen wall before a front or a gate in a wall beside a house of today
 
-`layFreeWall` of `geometry/premises/free-wall.js`: [its smallest example](geometry-premises.md#a-garden-wall-a-screen-wall-before-a-front-or-a-gate-in-a-wall-beside-a-house-of-today).
+`layFreeWall` of `geometry/premises/free-wall.js`: [its smallest example](geometry-premises-a-f.md#a-garden-wall-a-screen-wall-before-a-front-or-a-gate-in-a-wall-beside-a-house-of-today).
 
 ## A gardener, a guard, a cook, a sweeper or a teacher dressed for their work
 
@@ -1188,7 +1188,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A hand rail on brackets along a wall, a rail on posts up a flight of steps, beside a ramp or along a landing
 
-`layHandRail` of `geometry/premises/hand-rail.js`: [its smallest example](geometry-premises.md#a-hand-rail-on-brackets-along-a-wall-a-rail-on-posts-up-a-flight-of-steps-beside-a-ramp-or-along-a-landing).
+`layHandRail` of `geometry/premises/hand-rail.js`: [its smallest example](geometry-premises-g-l.md#a-hand-rail-on-brackets-along-a-wall-a-rail-on-posts-up-a-flight-of-steps-beside-a-ramp-or-along-a-landing).
 
 ## A hand that comes to a cup, a rail or a rope with the elbow where a person's goes
 
@@ -1296,7 +1296,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A hipped roof of tiles over any convex outline, or one with gables where they are told, with caps on its hips and chimneys
 
-`pitchRoof` of `geometry/premises/pitched-roof.js`: [its smallest example](geometry-premises.md#a-hipped-roof-of-tiles-over-any-convex-outline-or-one-with-gables-where-they-are-told-with-caps-on-its-hips-and-chimneys).
+`pitchRoof` of `geometry/premises/pitched-roof.js`: [its smallest example](geometry-premises-m-r.md#a-hipped-roof-of-tiles-over-any-convex-outline-or-one-with-gables-where-they-are-told-with-caps-on-its-hips-and-chimneys).
 
 ## A hole broken through a wall, with its bricks lying before it
 
@@ -1360,7 +1360,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A house among others of which only the entrance hall is worth walking into
 
-`hallOnlyPlan` of `geometry/premises/hall-only-plan.js`: [its smallest example](geometry-premises.md#a-house-among-others-of-which-only-the-entrance-hall-is-worth-walking-into).
+`hallOnlyPlan` of `geometry/premises/hall-only-plan.js`: [its smallest example](geometry-premises-g-l.md#a-house-among-others-of-which-only-the-entrance-hall-is-worth-walking-into).
 
 ## A house number, steps to a raised door, struts under an eave, a rain pipe, loose cables, an aerial or solar panels on a house of flats
 
@@ -1368,7 +1368,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A house on uneven ground whose door is neither buried nor in the air
 
-`outerWalls` of `geometry/premises/house-ground.js`: [its smallest example](geometry-premises.md#a-house-on-uneven-ground-whose-door-is-neither-buried-nor-in-the-air).
+`outerWalls` of `geometry/premises/house-ground.js`: [its smallest example](geometry-premises-g-l.md#a-house-on-uneven-ground-whose-door-is-neither-buried-nor-in-the-air).
 
 ## A house or a tower sunk and leaning, after it was built upright
 
@@ -1384,11 +1384,11 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A house whose walls lie under creeper, up to the eaves and round its windows
 
-`coverFronts` of `geometry/premises/covered-fronts.js`: [its smallest example](geometry-premises.md#a-house-whose-walls-lie-under-creeper-up-to-the-eaves-and-round-its-windows).
+`coverFronts` of `geometry/premises/covered-fronts.js`: [its smallest example](geometry-premises-a-f.md#a-house-whose-walls-lie-under-creeper-up-to-the-eaves-and-round-its-windows).
 
 ## A house's round end in bays, or a front stepped by its piers, as corners for its plan and its rooms
 
-`roundEnd` of `geometry/premises/plan-lines.js`: [its smallest example](geometry-premises.md#a-houses-round-end-in-bays-or-a-front-stepped-by-its-piers-as-corners-for-its-plan-and-its-rooms).
+`roundEnd` of `geometry/premises/plan-lines.js`: [its smallest example](geometry-premises-m-r.md#a-houses-round-end-in-bays-or-a-front-stepped-by-its-piers-as-corners-for-its-plan-and-its-rooms).
 
 ## A huge moon low over the land, or one that comes up out of the dark
 
@@ -1504,7 +1504,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A ledge, an eave or a base that goes round a corner
 
-`neighbourOf` of `geometry/premises/front-corners.js`: [its smallest example](geometry-premises.md#a-ledge-an-eave-or-a-base-that-goes-round-a-corner).
+`neighbourOf` of `geometry/premises/front-corners.js`: [its smallest example](geometry-premises-a-f.md#a-ledge-an-eave-or-a-base-that-goes-round-a-corner).
 
 ## A leg or an arm that ends where I say, with its knee or elbow pointing where I say
 
@@ -1520,7 +1520,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A lettered board over a door, round lamps in the underside of a porch or the ceiling of a hall
 
-`layFascia` of `geometry/premises/porch-fittings.js`: [its smallest example](geometry-premises.md#a-lettered-board-over-a-door-round-lamps-in-the-underside-of-a-porch-or-the-ceiling-of-a-hall).
+`layFascia` of `geometry/premises/porch-fittings.js`: [its smallest example](geometry-premises-m-r.md#a-lettered-board-over-a-door-round-lamps-in-the-underside-of-a-porch-or-the-ceiling-of-a-hall).
 
 ## A lid, a shelf, a board or a table's top of planks
 
@@ -1572,7 +1572,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A long front with recesses and projections, told by its rhythm
 
-`bayedOutline` of `geometry/premises/wall-bays.js`: [its smallest example](geometry-premises.md#a-long-front-with-recesses-and-projections-told-by-its-rhythm).
+`bayedOutline` of `geometry/premises/wall-bays.js`: [its smallest example](geometry-premises-s-z.md#a-long-front-with-recesses-and-projections-told-by-its-rhythm).
 
 ## A long stone bench with worn edges and things left on it
 
@@ -1592,7 +1592,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A low curved roof over a hall, a school, a dormitory or a station
 
-`layBarrelRoof` of `geometry/premises/barrel-roof.js`: [its smallest example](geometry-premises.md#a-low-curved-roof-over-a-hall-a-school-a-dormitory-or-a-station).
+`layBarrelRoof` of `geometry/premises/barrel-roof.js`: [its smallest example](geometry-premises-a-f.md#a-low-curved-roof-over-a-hall-a-school-a-dormitory-or-a-station).
 
 ## A low wall of piled stones round a yard or beside a lane, or an iron gate in one
 
@@ -1684,7 +1684,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A minaret, a bell tower or a clock tower of today beside a house
 
-`layCladTower` of `geometry/premises/clad-tower.js`: [its smallest example](geometry-premises.md#a-minaret-a-bell-tower-or-a-clock-tower-of-today-beside-a-house).
+`layCladTower` of `geometry/premises/clad-tower.js`: [its smallest example](geometry-premises-a-f.md#a-minaret-a-bell-tower-or-a-clock-tower-of-today-beside-a-house).
 
 ## A minaret, a factory chimney or a slim light on a quay
 
@@ -1704,7 +1704,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A moulding and framed lights along the face of a gallery or the edge of a ceiling
 
-`trimFascia` of `geometry/premises/gallery-trim.js`: [its smallest example](geometry-premises.md#a-moulding-and-framed-lights-along-the-face-of-a-gallery-or-the-edge-of-a-ceiling).
+`trimFascia` of `geometry/premises/gallery-trim.js`: [its smallest example](geometry-premises-g-l.md#a-moulding-and-framed-lights-along-the-face-of-a-gallery-or-the-edge-of-a-ceiling).
 
 ## A mound of old settlements, a barrow, a banked road or a quarry on a land's ground
 
@@ -1736,7 +1736,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A narrow stair between two walls, steps up to a stage, a flight of stone steps with a hand rail
 
-`blockFlight` of `geometry/premises/block-flight.js`: [its smallest example](geometry-premises.md#a-narrow-stair-between-two-walls-steps-up-to-a-stage-a-flight-of-stone-steps-with-a-hand-rail).
+`blockFlight` of `geometry/premises/block-flight.js`: [its smallest example](geometry-premises-a-f.md#a-narrow-stair-between-two-walls-steps-up-to-a-stage-a-flight-of-stone-steps-with-a-hand-rail).
 
 ## A narrow way split through rock, partly roofed, and a hewn wall across it
 
@@ -1900,7 +1900,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A picture, a board or an extinguisher on the wall of a room with slanting walls or a corner in it, and not in the air before it
 
-`wallsBehind` of `geometry/premises/walls-behind.js`: [its smallest example](geometry-premises.md#a-picture-a-board-or-an-extinguisher-on-the-wall-of-a-room-with-slanting-walls-or-a-corner-in-it-and-not-in-the-air-before-it).
+`wallsBehind` of `geometry/premises/walls-behind.js`: [its smallest example](geometry-premises-s-z.md#a-picture-a-board-or-an-extinguisher-on-the-wall-of-a-room-with-slanting-walls-or-a-corner-in-it-and-not-in-the-air-before-it).
 
 ## A pier or a column clad in folded panels, for a hall
 
@@ -1916,7 +1916,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A pitched glass roof over a mall's street, an arcade or a market hall
 
-`readRidge` of `geometry/premises/glass-ridge.js`: [its smallest example](geometry-premises.md#a-pitched-glass-roof-over-a-malls-street-an-arcade-or-a-market-hall).
+`readRidge` of `geometry/premises/glass-ridge.js`: [its smallest example](geometry-premises-g-l.md#a-pitched-glass-roof-over-a-malls-street-an-arcade-or-a-market-hall).
 
 ## A place along a canal, and which way it runs there
 
@@ -2000,11 +2000,11 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A porch on piers over a door, or a terrace that stands free of the ground
 
-`layPorch` of `geometry/premises/level-decks.js`: [its smallest example](geometry-premises.md#a-porch-on-piers-over-a-door-or-a-terrace-that-stands-free-of-the-ground).
+`layPorch` of `geometry/premises/level-decks.js`: [its smallest example](geometry-premises-g-l.md#a-porch-on-piers-over-a-door-or-a-terrace-that-stands-free-of-the-ground).
 
 ## A portico, a colonnade or a curved screen of columns
 
-`layColonnade` of `geometry/premises/colonnade.js`: [its smallest example](geometry-premises.md#a-portico-a-colonnade-or-a-curved-screen-of-columns).
+`layColonnade` of `geometry/premises/colonnade.js`: [its smallest example](geometry-premises-a-f.md#a-portico-a-colonnade-or-a-curved-screen-of-columns).
 
 ## A pose of a figure that sits, kneels, rides, hangs or lies
 
@@ -2120,7 +2120,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A ribbed barrel vault with a strip of glass and half domes at the ends
 
-`buildBarrel` of `geometry/premises/barrel-lantern.js`: [its smallest example](geometry-premises.md#a-ribbed-barrel-vault-with-a-strip-of-glass-and-half-domes-at-the-ends).
+`buildBarrel` of `geometry/premises/barrel-lantern.js`: [its smallest example](geometry-premises-a-f.md#a-ribbed-barrel-vault-with-a-strip-of-glass-and-half-domes-at-the-ends).
 
 ## A rider on foot who goes round the horse and not through it
 
@@ -2192,7 +2192,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A roof whose slopes fall inward to a court, a roof of sheet with standing seams, a roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step
 
-`roundSlopes` of `geometry/premises/sloped-roof.js`: [its smallest example](geometry-premises.md#a-roof-whose-slopes-fall-inward-to-a-court-a-roof-of-sheet-with-standing-seams-a-roof-of-unequal-slopes-round-one-point-a-tent-shaped-roof-a-roof-that-ends-in-a-step).
+`roundSlopes` of `geometry/premises/sloped-roof.js`: [its smallest example](geometry-premises-s-z.md#a-roof-whose-slopes-fall-inward-to-a-court-a-roof-of-sheet-with-standing-seams-a-roof-of-unequal-slopes-round-one-point-a-tent-shaped-roof-a-roof-that-ends-in-a-step).
 
 ## A roof whose tiles are seen one by one, whole or with a hole in it
 
@@ -2200,7 +2200,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A roof with a gable at both ends over a school, a hall or a shed, of tiles or of sheet with seams
 
-`gabledRoof` of `geometry/premises/gabled-roof.js`: [its smallest example](geometry-premises.md#a-roof-with-a-gable-at-both-ends-over-a-school-a-hall-or-a-shed-of-tiles-or-of-sheet-with-seams).
+`gabledRoof` of `geometry/premises/gabled-roof.js`: [its smallest example](geometry-premises-g-l.md#a-roof-with-a-gable-at-both-ends-over-a-school-a-hall-or-a-shed-of-tiles-or-of-sheet-with-seams).
 
 ## A roof, a floor or a bridge that gives way under someone
 
@@ -2420,7 +2420,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A skirting, a line along a painted wall, battens or grooves along the walls of a hall, a frame round a doorway
 
-`trimWall` of `geometry/premises/wall-trim.js`: [its smallest example](geometry-premises.md#a-skirting-a-line-along-a-painted-wall-battens-or-grooves-along-the-walls-of-a-hall-a-frame-round-a-doorway).
+`trimWall` of `geometry/premises/wall-trim.js`: [its smallest example](geometry-premises-s-z.md#a-skirting-a-line-along-a-painted-wall-battens-or-grooves-along-the-walls-of-a-hall-a-frame-round-a-doorway).
 
 ## A skull of my own, of a person or a beast
 
@@ -2428,7 +2428,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A skylight on a tent roof, a glass lantern over a hall
 
-`readLantern` of `geometry/premises/roof-lantern.js`: [its smallest example](geometry-premises.md#a-skylight-on-a-tent-roof-a-glass-lantern-over-a-hall).
+`readLantern` of `geometry/premises/roof-lantern.js`: [its smallest example](geometry-premises-m-r.md#a-skylight-on-a-tent-roof-a-glass-lantern-over-a-hall).
 
 ## A skyscraper that steps back as it rises
 
@@ -2444,7 +2444,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A sloping eave on ribs along a wall, a cloister or a platform
 
-`layRibbedEave` of `geometry/premises/ribbed-eave.js`: [its smallest example](geometry-premises.md#a-sloping-eave-on-ribs-along-a-wall-a-cloister-or-a-platform).
+`layRibbedEave` of `geometry/premises/ribbed-eave.js`: [its smallest example](geometry-premises-m-r.md#a-sloping-eave-on-ribs-along-a-wall-a-cloister-or-a-platform).
 
 ## A small lizard on a wall or a stone
 
@@ -2552,7 +2552,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A storey parted into rooms by a few lines
 
-`cutRooms` of `geometry/premises/plan-rooms.js`: [its smallest example](geometry-premises.md#a-storey-parted-into-rooms-by-a-few-lines).
+`cutRooms` of `geometry/premises/plan-rooms.js`: [its smallest example](geometry-premises-m-r.md#a-storey-parted-into-rooms-by-a-few-lines).
 
 ## A storm's cloud that closes over the whole sky and opens again
 
@@ -2844,7 +2844,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A wall corner without a sharp edge, a worn edge of plaster
 
-`layBead` of `geometry/premises/soft-corners.js`: [its smallest example](geometry-premises.md#a-wall-corner-without-a-sharp-edge-a-worn-edge-of-plaster).
+`layBead` of `geometry/premises/soft-corners.js`: [its smallest example](geometry-premises-s-z.md#a-wall-corner-without-a-sharp-edge-a-worn-edge-of-plaster).
 
 ## A wall of cut stone, whole or ragged, a paved floor or a broken column
 
@@ -2904,7 +2904,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A wall that leans outward, a battered wall, an outside wider at its top than at its foot
 
-`leansOf` of `geometry/premises/leaning-fronts.js`: [its smallest example](geometry-premises.md#a-wall-that-leans-outward-a-battered-wall-an-outside-wider-at-its-top-than-at-its-foot).
+`leansOf` of `geometry/premises/leaning-fronts.js`: [its smallest example](geometry-premises-g-l.md#a-wall-that-leans-outward-a-battered-wall-an-outside-wider-at-its-top-than-at-its-foot).
 
 ## A wall under ivy or creeper
 
@@ -3000,7 +3000,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## A window with a casement, a transom or a glass door beside a fixed pane, and a glazed strip over many storeys with panels between
 
-`lightsOf` of `geometry/premises/front-lights.js`: [its smallest example](geometry-premises.md#a-window-with-a-casement-a-transom-or-a-glass-door-beside-a-fixed-pane-and-a-glazed-strip-over-many-storeys-with-panels-between).
+`lightsOf` of `geometry/premises/front-lights.js`: [its smallest example](geometry-premises-a-f.md#a-window-with-a-casement-a-transom-or-a-glass-door-beside-a-fixed-pane-and-a-glazed-strip-over-many-storeys-with-panels-between).
 
 ## A windowless palace, a jumbled keep: blind masses of stone with thrust-out upper walls, ledges and broken roofs
 
@@ -3188,7 +3188,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Balconies and loggias on the front of a house of flats told as data, some glazed in, lived in
 
-`balconyPlaces` of `geometry/premises/front-balconies.js`: [its smallest example](geometry-premises.md#balconies-and-loggias-on-the-front-of-a-house-of-flats-told-as-data-some-glazed-in-lived-in).
+`balconyPlaces` of `geometry/premises/front-balconies.js`: [its smallest example](geometry-premises-a-f.md#balconies-and-loggias-on-the-front-of-a-house-of-flats-told-as-data-some-glazed-in-lived-in).
 
 ## Balconies of iron, stone or glass on a house front, with flowers, washing and air conditioners
 
@@ -3197,6 +3197,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Banks, ramps and fords that go under as the water rises
 
 `drowning` of `geometry/land/earth-drowning.js`: [its smallest example](geometry-land-a-f.md#banks-ramps-and-fords-that-go-under-as-the-water-rises).
+
+## Bare earth where something was torn down, with a ragged edge, patches, wheel marks and weeds
+
+`bareLot` of `geometry/ground/bare-lot.js`: [its smallest example](geometry-ground.md#bare-earth-where-something-was-torn-down-with-a-ragged-edge-patches-wheel-marks-and-weeds).
 
 ## Bare rock, scree and old snow where a slope is too steep for grass
 
@@ -3412,7 +3416,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Daylight from above in a room under a flat roof
 
-`roofLightsOver` of `geometry/premises/roof-lights.js`: [its smallest example](geometry-premises.md#daylight-from-above-in-a-room-under-a-flat-roof).
+`roofLightsOver` of `geometry/premises/roof-lights.js`: [its smallest example](geometry-premises-m-r.md#daylight-from-above-in-a-room-under-a-flat-roof).
 
 ## Detail that comes and goes as one, though a world keeps it in several lists
 
@@ -3792,7 +3796,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Light out of doors and windows on the ground before a house by night
 
-`frontGlows` of `geometry/premises/front-glows.js`: [its smallest example](geometry-premises.md#light-out-of-doors-and-windows-on-the-ground-before-a-house-by-night).
+`frontGlows` of `geometry/premises/front-glows.js`: [its smallest example](geometry-premises-a-f.md#light-out-of-doors-and-windows-on-the-ground-before-a-house-by-night).
 
 ## Light winding in the faces of a crystal, a gate or a gem as large as a house
 
@@ -3816,7 +3820,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Loggias cut into the wall of a house of flats, or its open staircase, one over another
 
-`loggiaHoles` of `geometry/premises/front-loggias.js`: [its smallest example](geometry-premises.md#loggias-cut-into-the-wall-of-a-house-of-flats-or-its-open-staircase-one-over-another).
+`loggiaHoles` of `geometry/premises/front-loggias.js`: [its smallest example](geometry-premises-a-f.md#loggias-cut-into-the-wall-of-a-house-of-flats-or-its-open-staircase-one-over-another).
 
 ## Lowered kerbs where walks cross a street or end at a car park
 
@@ -3952,7 +3956,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## One wall of a large building, its windows with their bars, its piers and its crown
 
-`buildFront` of `geometry/premises/front-faces.js`: [its smallest example](geometry-premises.md#one-wall-of-a-large-building-its-windows-with-their-bars-its-piers-and-its-crown).
+`buildFront` of `geometry/premises/front-faces.js`: [its smallest example](geometry-premises-a-f.md#one-wall-of-a-large-building-its-windows-with-their-bars-its-piers-and-its-crown).
 
 ## One wide still mesh of which only what is in view is drawn
 
@@ -3964,7 +3968,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Only the rooms drawn that can be seen, through doors and windows
 
-`createRoomSight` of `geometry/premises/room-sight.js`: [its smallest example](geometry-premises.md#only-the-rooms-drawn-that-can-be-seen-through-doors-and-windows).
+`createRoomSight` of `geometry/premises/room-sight.js`: [its smallest example](geometry-premises-m-r.md#only-the-rooms-drawn-that-can-be-seen-through-doors-and-windows).
 
 ## Outcrops and fallen rock along the uphill side of a mountain road
 
@@ -4096,7 +4100,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Pictures that climb with a stair, something on the wall of a landing
 
-`climbsAlong` of `geometry/premises/stair-walls.js`: [its smallest example](geometry-premises.md#pictures-that-climb-with-a-stair-something-on-the-wall-of-a-landing).
+`climbsAlong` of `geometry/premises/stair-walls.js`: [its smallest example](geometry-premises-s-z.md#pictures-that-climb-with-a-stair-something-on-the-wall-of-a-landing).
 
 ## Places a land keeps as they are, off which its fields and its rain stay
 
@@ -4152,7 +4156,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Raised bands of stone, clay or metal over a door or along a wall
 
-`buildRelief` of `geometry/premises/front-relief.js`: [its smallest example](geometry-premises.md#raised-bands-of-stone-clay-or-metal-over-a-door-or-along-a-wall).
+`buildRelief` of `geometry/premises/front-relief.js`: [its smallest example](geometry-premises-a-f.md#raised-bands-of-stone-clay-or-metal-over-a-door-or-along-a-wall).
 
 ## Recycling bins in several colours, a wooden hut and bowls for street cats and dogs
 
@@ -4244,7 +4248,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Security cameras, bulkhead lamps, wifi boxes, alarm boxes and meter boxes on the walls of a house
 
-`layWallService` of `geometry/premises/wall-services.js`: [its smallest example](geometry-premises.md#security-cameras-bulkhead-lamps-wifi-boxes-alarm-boxes-and-meter-boxes-on-the-walls-of-a-house).
+`layWallService` of `geometry/premises/wall-services.js`: [its smallest example](geometry-premises-s-z.md#security-cameras-bulkhead-lamps-wifi-boxes-alarm-boxes-and-meter-boxes-on-the-walls-of-a-house).
 
 ## Several geometries of one material as one mesh
 
@@ -4252,7 +4256,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Several storeys with the same walls and other rooms in them, their doors numbered
 
-`roomsTold` of `geometry/premises/rooms-told.js`: [its smallest example](geometry-premises.md#several-storeys-with-the-same-walls-and-other-rooms-in-them-their-doors-numbered).
+`roomsTold` of `geometry/premises/rooms-told.js`: [its smallest example](geometry-premises-m-r.md#several-storeys-with-the-same-walls-and-other-rooms-in-them-their-doors-numbered).
 
 ## Shader programs for a new quality level
 
@@ -4512,7 +4516,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Stepped paving in an open court with level walks beside it
 
-`sunkenCourt` of `geometry/premises/sunken-court.js`: [its smallest example](geometry-premises.md#stepped-paving-in-an-open-court-with-level-walks-beside-it).
+`sunkenCourt` of `geometry/premises/sunken-court.js`: [its smallest example](geometry-premises-s-z.md#stepped-paving-in-an-open-court-with-level-walks-beside-it).
 
 ## Steps in the open: before a door, up a park or a lane, with landings, side walls and rails
 
@@ -4576,7 +4580,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The back and the roof of a large house that do not look new from the box
 
-`houseServices` of `geometry/premises/front-services.js`: [its smallest example](geometry-premises.md#the-back-and-the-roof-of-a-large-house-that-do-not-look-new-from-the-box).
+`houseServices` of `geometry/premises/front-services.js`: [its smallest example](geometry-premises-a-f.md#the-back-and-the-roof-of-a-large-house-that-do-not-look-new-from-the-box).
 
 ## The beasts of my world shaded by its own noise, or its own breeds given to a builder
 
@@ -4664,7 +4668,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The doors of a building with rooms, hung in its walls and ready to move
 
-`hangDoor` of `geometry/premises/hung-ways.js`: [its smallest example](geometry-premises.md#the-doors-of-a-building-with-rooms-hung-in-its-walls-and-ready-to-move).
+`hangDoor` of `geometry/premises/hung-ways.js`: [its smallest example](geometry-premises-g-l.md#the-doors-of-a-building-with-rooms-hung-in-its-walls-and-ready-to-move).
 
 ## The doors of a room that open for whoever comes
 
@@ -4708,7 +4712,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The floor plan of the storey one stands on, for a map
 
-`sketchFloor` of `geometry/premises/floor-sketch.js`: [its smallest example](geometry-premises.md#the-floor-plan-of-the-storey-one-stands-on-for-a-map).
+`sketchFloor` of `geometry/premises/floor-sketch.js`: [its smallest example](geometry-premises-a-f.md#the-floor-plan-of-the-storey-one-stands-on-for-a-map).
 
 ## The floor underfoot and the sounds about, the same question in a land and in a room
 
@@ -4716,15 +4720,15 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The floor, walls, ceiling and stairs of a room told in a plan
 
-`buildCell` of `geometry/premises/room-faces.js`: [its smallest example](geometry-premises.md#the-floor-walls-ceiling-and-stairs-of-a-room-told-in-a-plan).
+`buildCell` of `geometry/premises/room-faces.js`: [its smallest example](geometry-premises-m-r.md#the-floor-walls-ceiling-and-stairs-of-a-room-told-in-a-plan).
 
 ## The floors of a house that are all but alike, each told in a row
 
-`storeyRooms` of `geometry/premises/storey-pattern.js`: [its smallest example](geometry-premises.md#the-floors-of-a-house-that-are-all-but-alike-each-told-in-a-row).
+`storeyRooms` of `geometry/premises/storey-pattern.js`: [its smallest example](geometry-premises-s-z.md#the-floors-of-a-house-that-are-all-but-alike-each-told-in-a-row).
 
 ## The floors, walls and stairs of a building with rooms, to walk on and be stopped by
 
-`buildingSolids` of `geometry/premises/building-solids.js`: [its smallest example](geometry-premises.md#the-floors-walls-and-stairs-of-a-building-with-rooms-to-walk-on-and-be-stopped-by).
+`buildingSolids` of `geometry/premises/building-solids.js`: [its smallest example](geometry-premises-a-f.md#the-floors-walls-and-stairs-of-a-building-with-rooms-to-walk-on-and-be-stopped-by).
 
 ## The foot of a cliff, the way a slope falls, the first spot on a way that is as I want it
 
@@ -4788,7 +4792,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The head of a stair or a lift, a tank room or a shaft on a roof
 
-`layRoofHouses` of `geometry/premises/roof-houses.js`: [its smallest example](geometry-premises.md#the-head-of-a-stair-or-a-lift-a-tank-room-or-a-shaft-on-a-roof).
+`layRoofHouses` of `geometry/premises/roof-houses.js`: [its smallest example](geometry-premises-m-r.md#the-head-of-a-stair-or-a-lift-a-tank-room-or-a-shaft-on-a-roof).
 
 ## The height of a ship's deck, a raft or a platform under somebody's feet while it rides and rolls
 
@@ -4824,7 +4828,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The land made to come up to every door of a house, and paths that begin at its steps
 
-`doorsOut` of `geometry/premises/doors-out.js`: [its smallest example](geometry-premises.md#the-land-made-to-come-up-to-every-door-of-a-house-and-paths-that-begin-at-its-steps).
+`doorsOut` of `geometry/premises/doors-out.js`: [its smallest example](geometry-premises-a-f.md#the-land-made-to-come-up-to-every-door-of-a-house-and-paths-that-begin-at-its-steps).
 
 ## The land round a finer one, one mesh to the horizon without a seam between coarse and fine
 
@@ -4832,7 +4836,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The largest box in a room of any outline, and its bays
 
-`boxesOfRoom` of `geometry/premises/room-boxes.js`: [its smallest example](geometry-premises.md#the-largest-box-in-a-room-of-any-outline-and-its-bays).
+`boxesOfRoom` of `geometry/premises/room-boxes.js`: [its smallest example](geometry-premises-m-r.md#the-largest-box-in-a-room-of-any-outline-and-its-bays).
 
 ## The legs of a crab or a beetle at a moment of its walk
 
@@ -4864,7 +4868,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The main door of the house that a place is, known before the house is built
 
-`createHouseFronts` of `geometry/premises/house-fronts.js`: [its smallest example](geometry-premises.md#the-main-door-of-the-house-that-a-place-is-known-before-the-house-is-built).
+`createHouseFronts` of `geometry/premises/house-fronts.js`: [its smallest example](geometry-premises-g-l.md#the-main-door-of-the-house-that-a-place-is-known-before-the-house-is-built).
 
 ## The nest of a large bird, a dragon or a swamp beast, on the ground, a tower or a crag
 
@@ -4884,7 +4888,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The outside of a building whose rooms are walked into
 
-`buildOutside` of `geometry/premises/building-outside.js`: [its smallest example](geometry-premises.md#the-outside-of-a-building-whose-rooms-are-walked-into).
+`buildOutside` of `geometry/premises/building-outside.js`: [its smallest example](geometry-premises-a-f.md#the-outside-of-a-building-whose-rooms-are-walked-into).
 
 ## The pages of a broken book, letters or feathers that fly out and settle on the floor
 
@@ -4916,7 +4920,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The rails of a stair and of the floor's edge over it, in one piece round its turns
 
-`stairRails` of `geometry/premises/stair-rails.js`: [its smallest example](geometry-premises.md#the-rails-of-a-stair-and-of-the-floors-edge-over-it-in-one-piece-round-its-turns).
+`stairRails` of `geometry/premises/stair-rails.js`: [its smallest example](geometry-premises-s-z.md#the-rails-of-a-stair-and-of-the-floors-edge-over-it-in-one-piece-round-its-turns).
 
 ## The real houses of a town round a place, by their outlines, seen from there and from the air
 
@@ -4928,7 +4932,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The roof of a canteen, a hall or a terminal: sheet metal in one low fold with deep eaves
 
-`buildFoldedRoof` of `geometry/premises/folded-roof.js`: [its smallest example](geometry-premises.md#the-roof-of-a-canteen-a-hall-or-a-terminal-sheet-metal-in-one-low-fold-with-deep-eaves).
+`buildFoldedRoof` of `geometry/premises/folded-roof.js`: [its smallest example](geometry-premises-a-f.md#the-roof-of-a-canteen-a-hall-or-a-terminal-sheet-metal-in-one-low-fold-with-deep-eaves).
 
 ## The ropes a ship, a boat or a balloon is tied up by, which follow it as it rides
 
@@ -4984,7 +4988,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The shut glass door of a house nobody goes into, with its frame and its leaves
 
-`buildShutDoor` of `geometry/premises/shut-doors.js`: [its smallest example](geometry-premises.md#the-shut-glass-door-of-a-house-nobody-goes-into-with-its-frame-and-its-leaves).
+`buildShutDoor` of `geometry/premises/shut-doors.js`: [its smallest example](geometry-premises-s-z.md#the-shut-glass-door-of-a-house-nobody-goes-into-with-its-frame-and-its-leaves).
 
 ## The skeleton of a great beast or a dragon, standing
 
@@ -5000,7 +5004,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The span across a vault or a ridge, even one turned across the shorter side
 
-`roofSpan` of `geometry/premises/roof-span.js`: [its smallest example](geometry-premises.md#the-span-across-a-vault-or-a-ridge-even-one-turned-across-the-shorter-side).
+`roofSpan` of `geometry/premises/roof-span.js`: [its smallest example](geometry-premises-m-r.md#the-span-across-a-vault-or-a-ridge-even-one-turned-across-the-shorter-side).
 
 ## The strips of a grid that lie in one outline and not in another
 
@@ -5076,7 +5080,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The windows, bands and piers of a school, an office, a hospital or a hall as data
 
-`planFront` of `geometry/premises/front-plan.js`: [its smallest example](geometry-premises.md#the-windows-bands-and-piers-of-a-school-an-office-a-hospital-or-a-hall-as-data).
+`planFront` of `geometry/premises/front-plan.js`: [its smallest example](geometry-premises-a-f.md#the-windows-bands-and-piers-of-a-school-an-office-a-hospital-or-a-hall-as-data).
 
 ## The wood, iron and cloth of a cart, a mill or a crane I build myself
 
@@ -5084,7 +5088,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## The worn paths on a floor from its doors to its stairs
 
-`walkedLines` of `geometry/premises/walked-lines.js`: [its smallest example](geometry-premises.md#the-worn-paths-on-a-floor-from-its-doors-to-its-stairs).
+`walkedLines` of `geometry/premises/walked-lines.js`: [its smallest example](geometry-premises-s-z.md#the-worn-paths-on-a-floor-from-its-doors-to-its-stairs).
 
 ## The wreck of a ship or a boat: a keel, bare ribs and what is left of her planks
 
@@ -5142,6 +5146,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `saurianJoints` of `geometry/animals/saurian-landmarks.js`: [its smallest example](geometry-animals.md#to-fasten-something-of-my-own-to-a-great-reptiles-head-tail-or-foot).
 
+## To find the table or notice board that stands in the way of whoever comes in at a door
+
+`thingsInDoorways` of `geometry/premises/doorway-room.js`: [its smallest example](geometry-premises-a-f.md#to-find-the-table-or-notice-board-that-stands-in-the-way-of-whoever-comes-in-at-a-door).
+
 ## To fit out a ship of my own: a hatch, a deckhouse, a capstan, a tiller, anchors, oars
 
 `capstan` of `geometry/ships/ship-fittings.js`: [its smallest example](geometry-ships.md#to-fit-out-a-ship-of-my-own-a-hatch-a-deckhouse-a-capstan-a-tiller-anchors-oars).
@@ -5160,7 +5168,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## To know that no roof, tree or creeper of one house comes into a room of the next
 
-`roomsOfHouses` of `geometry/premises/houses-apart.js`: [its smallest example](geometry-premises.md#to-know-that-no-roof-tree-or-creeper-of-one-house-comes-into-a-room-of-the-next).
+`roomsOfHouses` of `geometry/premises/houses-apart.js`: [its smallest example](geometry-premises-g-l.md#to-know-that-no-roof-tree-or-creeper-of-one-house-comes-into-a-room-of-the-next).
 
 ## To know where a walker bumps into a shape
 
@@ -5260,7 +5268,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Two houses wall to wall, with no eave of the one in the rooms of the other
 
-`withNeighbours` of `geometry/premises/houses-beside.js`: [its smallest example](geometry-premises.md#two-houses-wall-to-wall-with-no-eave-of-the-one-in-the-rooms-of-the-other).
+`withNeighbours` of `geometry/premises/houses-beside.js`: [its smallest example](geometry-premises-g-l.md#two-houses-wall-to-wall-with-no-eave-of-the-one-in-the-rooms-of-the-other).
 
 ## Two people who fight: blows, parries, dust and blood on them as it goes on
 
@@ -5277,6 +5285,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Umbrellas in a stand by a door on a day of rain
 
 `rolledUmbrella` of `geometry/props/umbrella-parts.js`: [its smallest example](geometry-props-s-z.md#umbrellas-in-a-stand-by-a-door-on-a-day-of-rain).
+
+## Vegetable beds or allotments with uneven edges and rows of plants
+
+`gardenPlots` of `geometry/ground/garden-plots.js`: [its smallest example](geometry-ground.md#vegetable-beds-or-allotments-with-uneven-edges-and-rows-of-plants).
 
 ## Walkers who slow down before a corner and speed up after it
 
@@ -5384,7 +5396,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Where the lamps of a room hang, or where its ceiling is free for a thing of my own
 
-`ceilingParts` of `geometry/premises/room-ceiling.js`: [its smallest example](geometry-premises.md#where-the-lamps-of-a-room-hang-or-where-its-ceiling-is-free-for-a-thing-of-my-own).
+`ceilingParts` of `geometry/premises/room-ceiling.js`: [its smallest example](geometry-premises-m-r.md#where-the-lamps-of-a-room-hang-or-where-its-ceiling-is-free-for-a-thing-of-my-own).
 
 ## Where to stand many things by chance, or in rows, with the way between them kept free
 
@@ -5460,7 +5472,7 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 ## Workers that do many jobs for one large house
 
-`askOfHouse` of `geometry/premises/held-plans.js`: [its smallest example](geometry-premises.md#workers-that-do-many-jobs-for-one-large-house).
+`askOfHouse` of `geometry/premises/held-plans.js`: [its smallest example](geometry-premises-g-l.md#workers-that-do-many-jobs-for-one-large-house).
 
 ## Wreckage, leaves or bones that a whirlwind carries up
 
