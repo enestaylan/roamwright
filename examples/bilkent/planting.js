@@ -14,7 +14,7 @@ import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
 import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
 import { grownTreeKind, standPlaceTrees } from 'roamwright/rendering/plants/place-trees.js';
 import { createTreeMaterial } from 'roamwright/rendering/plants/tree-material.js';
-import { shadePaving } from 'roamwright/rendering/towns/canopy-light.js';
+import { shadeUnderTrees } from 'roamwright/rendering/towns/canopy-light.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
 import { overFrames } from 'roamwright/runtime/frames/in-steps.js';
 import { KINDS } from './data/planting.js';
@@ -64,8 +64,9 @@ export function plantCampus(world, places, stuff, more) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
     { ready, sway } = plantLow(world, places),
     { material, update } = createTreeMaterial({ wind: sky.wind });
-  shadePaving(land.mesh.children, {
+  shadeUnderTrees(land.mesh.children, {
     trees: places.trees,
+    heightAt: land.bareAt,
     crowns: FORMS.map(({ name, index }) => {
       const { park, tree } = KINDS[name],
         kind = park ? PARK_TREES[park] : TREE_KINDS[tree];
