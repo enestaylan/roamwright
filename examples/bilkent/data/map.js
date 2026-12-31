@@ -972,6 +972,8 @@ export const PATHS = [
   { width: 2.4, line: '-212.7,645.5 -211,654.1' },
   { width: 2.4, line: '-177.4,539.5 -207.7,556 -204.8,586.9' },
   { width: 2.4, line: '-272.1,554.6 -197,550.2' },
+  // under the laths by the car park of the northern houses, and on to the steps (lojmans/31)
+  { width: 2.4, line: '190.6,-785.5 176.8,-785.5 176.8,-782.8' },
 ];
 
 const DORM_RAIL = { at: [0.03, 0.97], bars: 1, thick: 0.05, colour: 0x1f5a4a };

@@ -109,7 +109,7 @@ export const WEDGES = ['108.3,-173.8 109.5,-173.6 109.3,-169 108.3,-169', '109.6
 
 /** The tables between the lawns: under each parasol one, and the cubes of concrete to sit on along the grass. */
 export const TABLES = outline('86.2,-181 88.6,-177.6 85.6,-176.8 87.8,-173.6 84.6,-172.6 86.9,-169.8 83.4,-168.6 81.8,-165.4'),
-  CUBES = outline('92.2,-180.6 92.4,-179.3 92.1,-176.4 92.3,-173.2 92.2,-172 85.4,-165.6 86.6,-165.2 82.4,-181.4 81.2,-177.8 80.6,-175.9');
+  CUBES = outline('92.2,-181 92.9,-178.6 92.1,-176.4 92.3,-173.2 92.2,-172 85.4,-165.6 86.6,-165.2 82.4,-181.4 81.2,-177.8 80.6,-175.9');
 
 /** Benches: `[x, z]` of the middle and how it is turned, radians, 0 for one along the x axis. */
 export const SEATS = [
@@ -124,5 +124,5 @@ export const SEATS = [
   [97.8, -157.8, 0],
   [75.2, -169.4, 1.15], // prettier-ignore
   [92.4, -209.6, 1.57],
-  [84.2, -207.4, 1.57], // prettier-ignore
+  [85.35, -207.4, 1.57], // prettier-ignore
 ];
