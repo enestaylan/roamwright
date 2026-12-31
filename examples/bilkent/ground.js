@@ -101,7 +101,7 @@ import { WALKS } from './walks.js';
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
   STEPPE = { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: 4, covered: true }, // brown earth through dry grass, measured in photographs from the boulevard
   SLOPE = 2, // which of the map's greens is no lawn but the dry hills to the south-east, set with pines
-  KERBSTONE = { width: KERB_WIDTH, surface: 'granite', colour: 0xb0a193, wear: 0.5, seed: KERB_STONES },
+  KERBSTONE = { width: KERB_WIDTH, surface: 'granite', colour: 0xae9d89, wear: 0.5, seed: KERB_STONES },
   LAWN = { surface: 'grass', colour: 0x586046, wear: 0.45, seed: GRASS_LITTER.leaves },
   BED = {
     surface: 'grass',

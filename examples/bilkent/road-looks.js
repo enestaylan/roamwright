@@ -26,7 +26,7 @@ export const ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.85, seed: 0, c
 /** How every line and symbol on that asphalt lies and looks: on the road, not on the land, half worn off, the pale asphalt showing through. */
 export const PAINT = { rise: -KERB, under: 0.6, wear: 0.24, colour: 0xfbf9f2 };
 /** The yellow of kerb lines and humps, sRGB, as the sun has bleached it on the photographs. */
-export const YELLOW = 0xffd88a;
+export const YELLOW = 0xffd982;
 
 // The island at the west car park has an asphalt footway edged with a grey strip and a planted half.
 // The dry earth beside the southern lot runs up to its first bays.
