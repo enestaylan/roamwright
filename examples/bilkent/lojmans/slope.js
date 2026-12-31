@@ -64,6 +64,8 @@ export const slopePlans = groundAt =>
 
 const middleOf = points => [0, 1].map(axis => (Math.min(...points.map(p => p[axis])) + Math.max(...points.map(p => p[axis]))) / 2),
   GLASS = readMapLine(rows.find(({ onSlope }) => onSlope === 'glasshouse').line),
+  // The glasshouse stands at the height of the road before it, half way along (lojmans/68, 69, 87): the road falls a metre from its one end to its other.
+  GLASS_FLOOR = -56.8,
   YARD = readMapLine('254.6,-464.4 267.4,-464.4 267.4,-447.6 254.6,-447.6'); // beside the kindergarten's south end
 
 /**
@@ -72,7 +74,10 @@ const middleOf = points => [0, 1].map(axis => (Math.min(...points.map(p => p[axi
  * @returns {{ grades: object[], areas: object[] }}
  */
 export const slopeGround = heightAt => ({
-  grades: [YARD, GLASS].map(points => ({ points, y: heightAt(Math.max(...points.map(([x]) => x)), middleOf(points)[1]), blend: 3 })),
+  grades: [
+    { points: YARD, y: heightAt(Math.max(...YARD.map(([x]) => x)), middleOf(YARD)[1]), blend: 3 },
+    { points: GLASS, y: GLASS_FLOOR, blend: 3 },
+  ],
   areas: [{ points: YARD, surface: 'grass', colour: 0x5f7a45, wear: 0.35 }],
 });
 
