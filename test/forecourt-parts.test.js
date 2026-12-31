@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
+import { chargingBays } from '../geometry/ground/road-symbols.js';
 import { roadSurface } from '../geometry/ground/road-surface.js';
 import { coverFence } from '../geometry/plants/covered-fence.js';
 import { WALL_COVERS } from '../geometry/plants/wall-cover-kinds.js';
@@ -61,4 +62,22 @@ test('one yard among many may have closer corners than the rest', () => {
     away = ([x, z]) => Math.min(...kerbs.map(kerb => lineDistance([...kerb, kerb[0]], x, z)));
   assert.ok(away([22, 3.5]) < away([-8, 3.5]) * 0.6, 'where it meets the road');
   assert.ok(away([22, 20]) < away([-8, 20]) * 0.9, 'and at its own far side');
+});
+
+test('bays for electric cars share their line, lie on its right, and each has its field and its plug', () => {
+  const areas = chargingBays({ from: [0, 0], to: [6, 8], count: 4, long: 5, field: 0x99bb88 }),
+    fields = areas.filter(({ colour }) => colour === 0x99bb88),
+    // along the line and to the right of it, whose way is (0.6, 0.8)
+    told = ([x, z]) => [0.6 * x + 0.8 * z, -0.8 * x + 0.6 * z];
+  assert.equal(fields.length, 4);
+  fields.forEach(({ points }, i) => {
+    const on = points.map(p => told(p)[0]);
+    assert.ok(Math.min(...on) >= i * 2.5 && Math.max(...on) <= (i + 1) * 2.5, `field ${i}`);
+  });
+  assert.equal(areas.length, 4 + 5 + 4 * 4, 'fields, lines between and beside them, and four strokes for a plug');
+  for (const { points, line: own = points } of areas)
+    for (const p of own) {
+      const [on, right] = told(p);
+      assert.ok(on > -0.1 && on < 10.1 && right > -0.1 && right < 5.1, `${on} ${right}`);
+    }
 });

@@ -1,9 +1,10 @@
 /**
- * What is painted on a road besides lines: arrows, humps in two colours, a bay for the disabled with its wheelchair, a hatched corner where nobody may stop. Each is told where it lies
+ * What is painted on a road besides lines: arrows, humps in two colours, a bay for the disabled with its wheelchair, green bays for electric cars, a hatched
+ * corner where nobody may stop. Each is told where it lies
  * and which way it is read, and is given as areas for a laid ground. Worker-safe.
  *
  * ```js
- * import { roadArrow, roadHump, disabledBay, hatchedCorner } from 'roamwright/geometry/ground/road-symbols.js';
+ * import { roadArrow, roadHump, disabledBay, chargingBays, hatchedCorner } from 'roamwright/geometry/ground/road-symbols.js';
  *
  * const areas = [
  *   ...roadArrow({ at: [0, 20], way: [0, -1] }), // straight on
@@ -11,12 +12,13 @@
  *   ...roadHump({ from: [-3.5, 0], to: [3.5, 0] }), // rows of dashes from kerb to kerb
  *   ...roadHump({ from: [-3.5, -30], to: [3.5, -30], form: 'stripes', deep: 4 }), // a table with stripes along the way one drives
  *   ...disabledBay({ x: 10, z: 0, way: [0, 1] }),
+ *   ...chargingBays({ from: [20, 0], to: [20, 10], count: 4 }), // side by side, each with a plug
  *   ...hatchedCorner({ points: [[12.5, -2.5], [12.5, 2.5], [14, 2.5], [14, -2.5]] }),
  * ];
  * ```
  *
  * @level part
- * @need an arrow on a road, a speed hump's paint, a disabled parking bay, yellow hatching
+ * @need an arrow on a road, a speed hump's paint, a disabled parking bay, bays for charging electric cars, yellow hatching
  * @module
  */
 import { ROAD_MARK, markSeed, roadMarks } from './road-marks.js';
@@ -140,4 +142,34 @@ export function hatchedCorner({ points, every = 0.8, width = 0.12, slant = Math.
     if (cuts.length === 2 && Math.hypot(cuts[1][0] - cuts[0][0], cuts[1][1] - cuts[0][1]) > 0.3) rows.push({ line: cuts });
   }
   return roadMarks(rows.map(row => ({ ...look, ...row, colour, width })));
+}
+
+/**
+ * Bays for electric cars, side by side: each a field of colour between white lines, with a plug drawn in it.
+ *
+ * @param {{ from: number[], to: number[], count?: number, long?: number, field?: number } & PaintLook} o `from` and `to` the ends of the line the cars' noses stand at, the bays on its right; `count` of them share it, each `long` metres; `field` the colour between the lines, sRGB, and `colour` that of lines and plug.
+ * @returns {object[]} Areas for `layGround`.
+ */
+export function chargingBays({ from, to, count = 1, long = 4.5, field = 0xc3d2b8, ...look }) {
+  const [dx, dz] = [to[0] - from[0], to[1] - from[1]],
+    length = Math.hypot(dx, dz),
+    wide = length / count,
+    put = about(from, [dx / length, dz / length]),
+    { surface, wear, rise } = { ...ROAD_MARK, ...look },
+    stroke = (a, b, width) => ({ ...look, line: [put(...a), put(...b)], width }),
+    each = [...Array(count).keys()],
+    [prongs, body, lead, end] = [0.28, 0.35, 0.53, 0.72].map(share => share * long); // the plug, from the bay's head to its open side
+  return [
+    ...each.map(i => ({
+      ...{ surface, rise, group: 'marks', edge: false, colour: field, wear: wear + 0.06 },
+      points: [[0, i * wide + 0.05], [long, i * wide + 0.05], [long, (i + 1) * wide - 0.05], [0, (i + 1) * wide - 0.05]].map(p => put(...p)), // prettier-ignore
+    })),
+    ...roadMarks([
+      ...[...each, count].map(i => stroke([0, i * wide], [long, i * wide], 0.1)),
+      ...each.flatMap(i => {
+        const on = (i + 0.5) * wide;
+        return [stroke([body, on], [lead, on], 0.42), stroke([lead, on], [end, on], 0.09), ...[-0.12, 0.12].map(off => stroke([prongs, on + off], [body, on + off], 0.07))]; // prettier-ignore
+      }),
+    ]),
+  ];
 }

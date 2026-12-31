@@ -76,4 +76,4 @@ export const TAR_SEAM = '192.6,-334.9 193.4,-336.9 193.1,-338.8 194,-340.4 193.7
 export const IRON = { grate: '195.3,-340.2', cover: '202.6,-341.3' };
 
 /** Five bays for electric cars across the road, painted pale green, white between them and a white plug in each (satellite picture of 2026). */
-export const PLUG_BAYS = { from: [208.6, -331.4], to: [208.6, -320.2], count: 5, long: 4.3, colour: 0xc3d2b8 };
+export const PLUG_BAYS = { from: [208.6, -331.4], to: [208.6, -320.2], count: 5, long: 4.3, field: 0xc3d2b8 };

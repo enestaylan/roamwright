@@ -253,12 +253,12 @@ const wall = shoreLine({ shoreAt, span: [-300, 300], away: 20, out: () => -200 }
 
 **Gives back:** `[x, z]`, from the west to the east. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js).
 
-## An arrow on a road, a speed hump's paint, a disabled parking bay, yellow hatching
+## An arrow on a road, a speed hump's paint, a disabled parking bay, bays for charging electric cars, yellow hatching
 
-`roadArrow` of `geometry/ground/road-symbols.js` ([Parts](part.md)). What is painted on a road besides lines: arrows, humps in two colours, a bay for the disabled with its wheelchair, a hatched corner where nobody may stop. Each is told where it lies and which way it is read, and is given as areas for a laid ground. Worker-safe.
+`roadArrow` of `geometry/ground/road-symbols.js` ([Parts](part.md)). What is painted on a road besides lines: arrows, humps in two colours, a bay for the disabled with its wheelchair, green bays for electric cars, a hatched corner where nobody may stop. Each is told where it lies and which way it is read, and is given as areas for a laid ground. Worker-safe.
 
 ```js
-import { roadArrow, roadHump, disabledBay, hatchedCorner } from 'roamwright/geometry/ground/road-symbols.js';
+import { roadArrow, roadHump, disabledBay, chargingBays, hatchedCorner } from 'roamwright/geometry/ground/road-symbols.js';
 
 const areas = [
   ...roadArrow({ at: [0, 20], way: [0, -1] }), // straight on
@@ -266,11 +266,12 @@ const areas = [
   ...roadHump({ from: [-3.5, 0], to: [3.5, 0] }), // rows of dashes from kerb to kerb
   ...roadHump({ from: [-3.5, -30], to: [3.5, -30], form: 'stripes', deep: 4 }), // a table with stripes along the way one drives
   ...disabledBay({ x: 10, z: 0, way: [0, 1] }),
+  ...chargingBays({ from: [20, 0], to: [20, 10], count: 4 }), // side by side, each with a plug
   ...hatchedCorner({ points: [[12.5, -2.5], [12.5, 2.5], [14, 2.5], [14, -2.5]] }),
 ];
 ```
 
-**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+**Gives back:** Areas for `layGround`. **Shown by:** [bilkent/ee-forecourt.js](../../examples/bilkent/ee-forecourt.js), [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js).
 
 ## An old street whose asphalt was dug up and patched
 

@@ -3090,9 +3090,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `arm` of `geometry/people/arm-part.js`: [its smallest example](geometry-people-a-f.md#an-arm-with-a-hand-on-it).
 
-## An arrow on a road, a speed hump's paint, a disabled parking bay, yellow hatching
+## An arrow on a road, a speed hump's paint, a disabled parking bay, bays for charging electric cars, yellow hatching
 
-`roadArrow` of `geometry/ground/road-symbols.js`: [its smallest example](geometry-ground.md#an-arrow-on-a-road-a-speed-humps-paint-a-disabled-parking-bay-yellow-hatching).
+`roadArrow` of `geometry/ground/road-symbols.js`: [its smallest example](geometry-ground.md#an-arrow-on-a-road-a-speed-humps-paint-a-disabled-parking-bay-bays-for-charging-electric-cars-yellow-hatching).
 
 ## An awning over a shop or a window
 

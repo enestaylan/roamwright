@@ -1315,7 +1315,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [an archer's bow of my own size, its string drawn by the hand](geometry-people-a-f.md#an-archers-bow-of-my-own-size-its-string-drawn-by-the-hand): `bowGrip`
 - [an arm or a leg that hangs broken, or bends where no joint is](geometry-people-a-f.md#an-arm-or-a-leg-that-hangs-broken-or-bends-where-no-joint-is): `weightFolds`
 - [an arm, with a hand on it](geometry-people-a-f.md#an-arm-with-a-hand-on-it): `arm`
-- [an arrow on a road, a speed hump's paint, a disabled parking bay, yellow hatching](geometry-ground.md#an-arrow-on-a-road-a-speed-humps-paint-a-disabled-parking-bay-yellow-hatching): `roadArrow`
+- [an arrow on a road, a speed hump's paint, a disabled parking bay, bays for charging electric cars, yellow hatching](geometry-ground.md#an-arrow-on-a-road-a-speed-humps-paint-a-disabled-parking-bay-bays-for-charging-electric-cars-yellow-hatching): `roadArrow`
 - [an awning over a shop or a window](geometry-towns-a-f.md#an-awning-over-a-shop-or-a-window): `buildAwning`
 - [an engine of war of my own](geometry-machines.md#an-engine-of-war-of-my-own): `mangonelFrame`
 - [an entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones](geometry-rooms.md#an-entrance-hall-a-foyer-or-a-coffee-house-furnished-with-groups-of-things-and-not-with-single-ones): `facingSeats`
