@@ -180,6 +180,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a lit window or a lamp's glass, for next to nothing](rendering-light.md#a-lit-window-or-a-lamps-glass-for-next-to-nothing): `glowMesh`
 - [a loose stone, rounded by the weather, for a field or a stream](geometry-land-s-z.md#a-loose-stone-rounded-by-the-weather-for-a-field-or-a-stream): `wornStone`
 - [a low outcrop of bedded rock](geometry-land-a-f.md#a-low-outcrop-of-bedded-rock): `beddedOutcrop`
+- [a low wall or a rail that follows a slope between two posts](geometry-builder.md#a-low-wall-or-a-rail-that-follows-a-slope-between-two-posts): `leaningSlab`
 - [a map baked over a stretch of ground, for its shader to read](rendering-land.md#a-map-baked-over-a-stretch-of-ground-for-its-shader-to-read): `bakeGroundMask`
 - [a mark on the world's map that opens a map of its own, or takes the visitor there](runtime-maps.md#a-mark-on-the-worlds-map-that-opens-a-map-of-its-own-or-takes-the-visitor-there): `linkCharts`
 - [a material made ready before it is first seen, by a draw of one pixel](rendering-gpu.md#a-material-made-ready-before-it-is-first-seen-by-a-draw-of-one-pixel): `createPixelDrawer`
@@ -1041,6 +1042,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a pot, a tankard or a carved cup](geometry-shapes.md#a-pot-a-tankard-or-a-carved-cup): `revolveProfile`
 - [a pouch or a satchel at a belt](geometry-people-a-f.md#a-pouch-or-a-satchel-at-a-belt): `pouch`
 - [a prayer room or a hall of assembly: a rowed carpet, a niche, steps to speak from](geometry-props-a-f.md#a-prayer-room-or-a-hall-of-assembly-a-rowed-carpet-a-niche-steps-to-speak-from): `rowedCarpet`
+- [a prefabricated security cabin at a side gate, red and white flexible posts along a kerb, a guide pylon at an entrance](geometry-towns-a-f.md#a-prefabricated-security-cabin-at-a-side-gate-red-and-white-flexible-posts-along-a-kerb-a-guide-pylon-at-an-entrance): `DRIVE_THINGS`
 - [a pressure regulator, a round inspection window or a chamber with supply lines](geometry-props-m-r.md#a-pressure-regulator-a-round-inspection-window-or-a-chamber-with-supply-lines): `regulator`
 - [a print shop's machines: etching press, screen printing table, drying rack, plotter, laser cutter](geometry-props-m-r.md#a-print-shops-machines-etching-press-screen-printing-table-drying-rack-plotter-laser-cutter): `etchingPress`
 - [a printed study for a corridor of a faculty, a fair or a laboratory](geometry-props-a-f.md#a-printed-study-for-a-corridor-of-a-faculty-a-fair-or-a-laboratory): `drawStudy`
@@ -1607,6 +1609,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [shops along a street of today, with lit signs, panes and awnings](geometry-towns-a-f.md#shops-along-a-street-of-today-with-lit-signs-panes-and-awnings): `divideShops`
 - [shops along my streets of which no two neighbours sell the same, with signs in my own words](geometry-towns-m-r.md#shops-along-my-streets-of-which-no-two-neighbours-sell-the-same-with-signs-in-my-own-words): `dealShops`
 - [shops with names and goods that fit, no two alike next to one another](geometry-towns-s-z.md#shops-with-names-and-goods-that-fit-no-two-alike-next-to-one-another): `dealTrades`
+- [side roads and drives that come out on a road with kerbs, by round corners or over a lowered kerb](geometry-ground.md#side-roads-and-drives-that-come-out-on-a-road-with-kerbs-by-round-corners-or-over-a-lowered-kerb): `roadsEndingOn`
 - [single shade trees in courtyards, gardens and on a village green](rendering-plants.md#single-shade-trees-in-courtyards-gardens-and-on-a-village-green): `createShadeTrees`
 - [skin that is darker where hair grows out of it](geometry-people-g-l.md#skin-that-is-darker-where-hair-grows-out-of-it): `rootsOf`
 - [skin that is redder at the cheeks, the nose and the ears](geometry-people-m-r.md#skin-that-is-redder-at-the-cheeks-the-nose-and-the-ears): `complexion`
@@ -2937,9 +2940,9 @@ What stands round the world on the screen: its keys, its search, its panels.
 
 - [geometry/animals](geometry-animals.md): 83 components, 97 other modules
 - [geometry/bodies](geometry-bodies.md): 7 components, 0 other modules
-- [geometry/builder](geometry-builder.md): 27 components, 2 other modules
+- [geometry/builder](geometry-builder.md): 28 components, 2 other modules
 - [geometry/cloth](geometry-cloth.md): 5 components, 0 other modules
-- [geometry/ground](geometry-ground.md): 49 components, 2 other modules
+- [geometry/ground](geometry-ground.md): 50 components, 2 other modules
 - [geometry/land, a-f](geometry-land-a-f.md): 31 components, 5 other modules
 - [geometry/land, s-z](geometry-land-s-z.md): 38 components, 5 other modules
 - [geometry/land, g-l](geometry-land-g-l.md): 58 components, 1 other module
@@ -2961,7 +2964,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
-- [geometry/towns, a-f](geometry-towns-a-f.md): 117 components, 26 other modules
+- [geometry/towns, a-f](geometry-towns-a-f.md): 118 components, 26 other modules
 - [geometry/towns, s-z](geometry-towns-s-z.md): 98 components, 12 other modules
 - [geometry/towns, g-l](geometry-towns-g-l.md): 54 components, 14 other modules
 - [geometry/towns, m-r](geometry-towns-m-r.md): 76 components, 2 other modules

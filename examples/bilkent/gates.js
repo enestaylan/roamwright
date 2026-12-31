@@ -3,6 +3,7 @@
  *
  * @module
  */
+import { standWithSolids } from 'roamwright/geometry/towns/drive-things.js';
 import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
 import { GATE_FLAGS, GATE_RAIL, GATE_THINGS } from './data/gates.js';
 import { FLAG_COLOURS } from './odeon/dressing.js';
@@ -16,13 +17,7 @@ const TOP = 0.15; // of a pole, over its flag
  * @returns {{ points: number[][], y0: number, y1: number }[]} What one cannot walk through.
  */
 export function buildGates(faces, groundAt, plant) {
-  const solids = GATE_THINGS.map(({ solid: [wide, deep, high], ...row }) => {
-    const { x, z, y } = plant(row),
-      { ax, az } = row,
-      corner = (along, out) => [x + ax * along - az * out, z + az * along + ax * out];
-    return { points: [corner(-wide, -deep), corner(wide, -deep), corner(wide, deep), corner(-wide, deep)], y0: y - 0.5, y1: y + high };
-  });
-  return [...solids, ...buildIronFence(faces, { ...GATE_RAIL, heightAt: groundAt }).solids];
+  return [...standWithSolids(GATE_THINGS, plant), ...buildIronFence(faces, { ...GATE_RAIL, heightAt: groundAt }).solids];
 }
 
 /** @returns {object[]} The flags at the main gate, as `createFrontFlags` takes them. @param {(x: number, z: number) => number} groundAt How high the land lies, metres. */
