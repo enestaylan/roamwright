@@ -487,7 +487,7 @@ export const around = {
     {
       thing: 'glazedLeanTo',
       ...{ ...LEAN_TO, wide: 10.3, sill: 0.75, across: [1, 1, 1.9, 1, 1, 1.9, 1, 1], signs: [0, 1, 3, 4, 6, 7], sign: { color: 0xd0794e } },
-      ...{ board: 0xe6e5e0, coat: 0x3a3d3b, back: 0xa8431f, seams: 20 },
+      ...{ board: 0xe6e5e0, coat: 0x262221, back: 0x1c1312, seams: 20 },
       y: -3,
       places: [[-27.9, -56.25, -QUARTER]],
     },
