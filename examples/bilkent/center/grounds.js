@@ -1,15 +1,17 @@
 /**
- * The land round Bilkent Center, all in this one file: how it is worked level to the floor, the strip of small stone and the crossing before the court, the car park with its lanes, bays, islands, lamps and trees.
+ * The land round both shopping centres. Before the glazed gable: how it is worked level to the floor, the strip of small stone and the crossing before the court, the car park with its lanes, bays, islands, lamps and trees.
  * What the map has of it is left out by `WAYS_HERE` (`MADE`, `../outskirts.js`). The outline of the asphalt is the map's; where its rows run is read off the photographs' far side and guessed.
  * @module
  */
+import { park } from '../ankuva/park.js';
+import { service } from './service.js';
 import { groundOf } from './place.js';
 
 const { FLOOR, onMap } = groundOf,
   KERB = 0.13;
 
 /** The numbers of the map's ways that are laid here: its car park. */
-export const WAYS_HERE = [1498152780];
+export const WAYS_HERE = [1498152780, ...park.ways, ...service.ways];
 
 const LINE = { surface: 'paint', colour: 0xd9d8d2, wear: 0.55, edge: false, rise: -KERB + 0.004 },
   ASPHALT = { surface: 'asphalt', colour: 0x8b8a86, wear: 0.5, seed: 0, rise: -KERB, edge: { width: 0.16, surface: 'granite', colour: 0x9b978f, wear: 0.45 } }, // prettier-ignore
@@ -45,9 +47,15 @@ const EACH = 2.55,
     ...[[752, 853, -1552.1], [752, 845, -1534.1], [757, 838, -1516.1], [697, 741, -1539.9]].map(([from, to, z]) => ({ from, to, z })), // prettier-ignore
   ];
 
+// The aerial view shows two long breaks in the field of cars. Keep the route to the
+// trolley return on the east and the crossing to the front clear (road/66).
+const spines = [
+  [765, 779],
+  [789, 805],
+];
 const rowBays = ({ from, to, z, nose, gap = [0, 0] }) =>
   Array.from({ length: Math.floor((to - from) / EACH) }, (_, i) => from + (i + 0.5) * EACH)
-    .filter(x => x < gap[0] || x > gap[1])
+    .filter(x => (x < gap[0] || x > gap[1]) && (z < -1560 || spines.every(([a, b]) => x < a || x > b)))
     .map(x => ({ x, z: z - nose * (DEEP / 2), yaw: nose > 0 ? 0 : Math.PI, lot: 'center' }));
 const all = ROWS.map(rowBays);
 
@@ -80,27 +88,41 @@ const BAY = plan([[118.8, 164.5], [118.8, 174.5], [128.4, 174.5], [128.4, 164.5]
 
 /** What the campus's ground, its trees, its lamps and its cars take of it. */
 export const centerGrounds = {
+  fittings: [...park.fittings, ...service.fittings],
+  benches: park.benches,
   areas: [
     { ...ASPHALT, points: LOT },
     ...LANES.map(lane => ({ ...ASPHALT, ...lane })),
-    ...ISLANDS.map(({ from, to, z }) => ({ ...BED, points: strip(from, to, z, 1.2) })),
     // small stone between the court and the cars
     { ...SETTS, points: plan([[43, 147.6], [43, 151.2], [214, 151.2], [214, 147], [72, 147], [72, 147.6]]) }, // prettier-ignore
     ...marks,
     ...CROSSING,
+    ...spines.flatMap(([a, b]) =>
+      ISLANDS.slice(0, 3).flatMap(({ z }) => [
+        { ...SETTS, points: strip(a + 1.6, b - 1.6, z, 11.1) },
+        { ...BED, points: strip(a + 1.9, a + 4, z, 10.8) },
+      ]),
+    ),
+    ...[...park.asphalt, ...service.asphalt].map(row => ({ ...ASPHALT, ...row, edge: false })),
+    ...service.walks.map(row => ({ ...SETTS, ...row })),
+    ...ISLANDS.map(({ from, to, z }) => ({ ...BED, points: strip(from, to, z, 1.2) })),
+    ...service.beds.map(row => ({ ...BED, ...row })),
+    ...park.walks,
+    ...park.lots.flatMap(lot => lot.marks),
+    ...service.staff.marks,
   ],
-  grades: [
-    { points: PLOT, y: FLOOR - 0.12, blend: 13 },
-    { points: BAY, y: FLOOR - 0.22, blend: 4 },
-  ],
-  bays: all.flat(),
+  grades: [...service.grades, { points: PLOT, y: FLOOR - 0.12, blend: 13 }, { points: BAY, y: FLOOR - 0.22, blend: 4 }],
+  // Moving the cars between the four lots leaves each a quarter full.
+  taken: [0.25, 0.25],
+  bays: [...all.flat(), ...service.staff.bays, ...park.lots.flatMap(lot => lot.bays)],
   trees: [
+    ...park.trees,
     ...alongIslands
       .filter(each => !isLamp(each))
       .map(({ x, z, i }) => ({ kind: ['maple', 'ash', 'lime'][i % 3], x, z, size: 0.5 + 0.06 * (i % 4) })),
     // before the west front and along the bank to the avenue
     ...[[679, -1640, 'blackPine'], [678, -1662, 'cedar'], [679.5, -1682, 'blackPine'], [679, -1622, 'plane'], [684, -1612, 'plane'], [682, -1572, 'plane'], [684, -1584, 'maple']].map(([x, z, kind], i) => ({ kind, x, z, size: 0.8 + 0.07 * (i % 4) })), // prettier-ignore
-    ...[[930, -1606, 'maple'], [929, -1625, 'plane'], [932, -1648, 'ash'], [930, -1668, 'maple'], [880, -1567, 'plane'], [893, -1573, 'ash'], [905, -1712, 'blackPine'], [860, -1727, 'blackPine'], [780, -1727, 'maple'], [745, -1726, 'blackPine']].map(([x, z, kind], i) => ({ kind, x, z, size: 0.75 + 0.08 * (i % 5) })), // prettier-ignore
+    ...[[941, -1608, 'maple'], [929, -1625, 'plane'], [932, -1648, 'ash'], [930, -1668, 'maple'], [880, -1567, 'plane'], [901, -1567, 'ash'], [922, -1708, 'blackPine'], [872, -1744, 'blackPine'], [779, -1743, 'maple'], [745, -1742, 'blackPine']].map(([x, z, kind], i) => ({ kind, x, z, size: 0.75 + 0.08 * (i % 5) })), // prettier-ignore
   ],
-  lamps: alongIslands.filter(isLamp).map(({ x, z }) => ({ kind: 'lamp', twin: true, coat: 0xd6d8d9, up: 8.6, arm: 1.5, armRise: 0.2, x, z, ax: 0, az: 1 })), // prettier-ignore
+  lamps: [...park.lamps,...service.lamps,...alongIslands.filter(isLamp).map(({ x, z }) => ({ kind: 'lamp', twin: true, coat: 0xd6d8d9, up: 8.6, arm: 1.5, armRise: 0.2, x, z, ax: 0, az: 1 }))], // prettier-ignore
 };

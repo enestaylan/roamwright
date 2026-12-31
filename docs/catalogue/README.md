@@ -2197,6 +2197,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a picket line before a camp](geometry-towns-s-z.md#a-picket-line-before-a-camp): `buildPicketLine`
 - [a place for each fern, cushion of moss or length of seaweed about the walker](geometry-plants.md#a-place-for-each-fern-cushion-of-moss-or-length-of-seaweed-about-the-walker): `createSetOut`
 - [a planted bed: a garden's shrubs and flowers, a border behind a hedge, growth round the rim of anything](geometry-plants.md#a-planted-bed-a-gardens-shrubs-and-flowers-a-border-behind-a-hedge-growth-round-the-rim-of-anything): `plantBed`
+- [a player taking a ball from a return, bowling and knocking down pins](motion-towns.md#a-player-taking-a-ball-from-a-return-bowling-and-knocking-down-pins): `createBowlingGame`
 - [a playground or a children's park in a quarter, a park or a school's yard](geometry-towns-m-r.md#a-playground-or-a-childrens-park-in-a-quarter-a-park-or-a-schools-yard): `playYardLand`
 - [a plough or a line of reapers that work a field row by row](motion-towns.md#a-plough-or-a-line-of-reapers-that-work-a-field-row-by-row): `fieldTeamAt`
 - [a ploughman behind his two oxen in a field](rendering-props.md#a-ploughman-behind-his-two-oxen-in-a-field): `createPloughTeam`
@@ -2964,7 +2965,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 48 components, 6 other modules
+- [motion/towns](motion-towns.md): 49 components, 6 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 13 components, 1 other module

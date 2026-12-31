@@ -362,6 +362,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `plantBed` of `geometry/plants/planted-bed.js`: [its smallest example](geometry-plants.md#a-planted-bed-a-gardens-shrubs-and-flowers-a-border-behind-a-hedge-growth-round-the-rim-of-anything).
 
+## A player taking a ball from a return, bowling and knocking down pins
+
+`createBowlingGame` of `motion/towns/bowling-game.js`: [its smallest example](motion-towns.md#a-player-taking-a-ball-from-a-return-bowling-and-knocking-down-pins).
+
 ## A playground or a children's park in a quarter, a park or a school's yard
 
 `playYardLand` of `geometry/towns/play-yard.js`: [its smallest example](geometry-towns-m-r.md#a-playground-or-a-childrens-park-in-a-quarter-a-park-or-a-schools-yard).

@@ -15,7 +15,8 @@ const EAST = Math.PI / 2, // the way a thing looks
   [FIRST, PITCH, RUNS] = [50.2, 3.1, 15], // the shelves: the first, from one to the next, how many
   BLOCKS = [22.75, 38.75], // the middles of the two blocks they stand in
   LONG = 12,
-  SHUT = [1, 4, 6, 9, 11, 13, 15, 16, 18, 19, 20], // tills nobody sits at just now
+  TILLS = 21,
+  SHUT = Array.from({ length: TILLS }, (_, i) => i).filter(i => i !== 5 && i !== 14), // one lit on each bank
   GREEN = 0x2b5d46;
 
 const shelves = marketAisles({
@@ -25,7 +26,7 @@ const shelves = marketAisles({
     shelves: { edge: 0xbf522c, metal: 0xb3b4ad },
     boards: { y: 6, drop: 2.94, wide: 2, high: 0.62, board: { color: 0xd7d6d2, band: 0x741f34 }, words: { color: 0x26262b, high: 0.145 } },
   }),
-  tills = tillLine({ first: 49.5, every: 2.6, count: 21, at: 55, shut: SHUT, past: 7 });
+  tills = tillLine({ first: 49.5, every: 2.6, count: TILLS, at: 55, shut: SHUT, past: 7 });
 
 const poster = (x, z, title, price, yaw = 0) => ({
   ...{ thing: 'pricePoster', y: 6, drop: 2.9, places: [[x, z, yaw]] },
@@ -211,13 +212,30 @@ export const market = openHall({
   column: { wide: 0.5, colour: 0xd9dad6 },
 });
 
-/** Who fills its shelves; those at the counters and tills come with these. */
+/** One worker covers the adjacent cases of each trade. The lit tills supply their own cashiers. */
 export const marketStaff = [
-  ...[
-    [7, 25],
-    [2, 36],
-    [11, 40],
-  ].map(([i, z]) => ({ look: 'stocker', spots: [z, z + 1.6].map(down => [FIRST + PITCH * i + 0.98, down, WEST]), at: { fill: 6, '': 1 } })), // prettier-ignore
+  {
+    look: 'butcher',
+    spots: [
+      [31.2, 10.2],
+      [34.9, 10.2],
+    ],
+  },
+  {
+    look: 'butcher',
+    spots: [
+      [39.6, 10.15],
+      [43.3, 10.15],
+    ],
+  },
+  {
+    look: 'server',
+    spots: [
+      [48, 10.2],
+      [51.7, 10.2],
+      [55.4, 10.2],
+    ],
+  },
 ];
 
 const ACROSS = [14.35, DECK.z[1], 47.15], // where one crosses from department to department, before and between the shelves

@@ -147,10 +147,11 @@ export function standWorldPeople({
       ...more,
       kinds: own.kinds,
     });
-  for (const { figures, middle, reach, inRooms, visibleFrom, seen = SEEN_WITHIN, without } of moved) {
+  for (const { figures, middle, reach, inRooms, visibleFrom, seen = SEEN_WITHIN, without, ball } of moved) {
     if (inRooms) for (const figure of figures) figure.inRoom = true;
     const crowd = crowds.addCrowd(figures, { tones: clothes, x: middle.x, z: middle.z, range: reach + seen, kind, without });
     if (visibleFrom) crowd.visibleFrom = visibleFrom;
+    if (ball) ball.shown = () => crowd.near; // game pieces follow the same distance and doorway as their players
   }
   const led = new Map(
     moved

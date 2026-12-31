@@ -43,11 +43,18 @@ const LANE = 1.054,
 /**
  * Footprint in metres. The approach meets the foul line at z = deep/2, at the height of the boards (`deck`).
  * @param {{run?:number, high?:number}} [options] Distance to the head pin and height to the top of the mask, metres.
- * @returns {{wide:number, deep:number, high:number, deck:number}} Width includes both outside dividers.
+ * @returns {{wide:number, deep:number, high:number, deck:number, axis:number, run:number}} Width includes both outside dividers. Each lane runs from the foul line to the head pin at ±axis from the centre.
  */
 export function bowlingSize({ run = LENGTH, high = 3 } = {}) {
-  return { wide: 3.52, deep: run + BEHIND, high, deck: DECK };
+  return { wide: 3.52, deep: run + BEHIND, high, deck: DECK, axis: CENTRE, run };
 }
+
+/** Ten pin centres in order, across and back from the head pin, in metres. */
+export const PIN_SPOTS = Object.freeze(
+  Array.from({ length: 4 }, (_, row) =>
+    Array.from({ length: row + 1 }, (_, i) => Object.freeze([(i - row / 2) * SPACING, (row * SPACING * Math.sqrt(3)) / 2])),
+  ).flat(),
+);
 
 // Cut adjacent lengths of maple out of one surface. There is no second floor between their ends.
 function alley(builder, own, x, half, random) {
@@ -159,12 +166,8 @@ export const lanePair = definePart(
         alley(builder, own, x, half, random);
         for (const sign of SIDES) channel(builder, own, x + (sign * (LANE + GUTTER)) / 2, half);
         const pins = side < 0 ? own.left : own.right;
-        let number = 0;
-        for (let row = 0; row < 4; row++)
-          for (let i = 0; i <= row; i++) {
-            if (pins.includes(++number))
-              spots.push(standAt(own, [x + (i - row / 2) * SPACING, DECK, head - (row * SPACING * Math.sqrt(3)) / 2]));
-          }
+        for (const [i, [across, behind]] of PIN_SPOTS.entries())
+          if (pins.includes(i + 1)) spots.push(standAt(own, [x + across, DECK, head - behind]));
         screens.push(standAt(own, [(side * wide) / 4, DECK + 0.52, back], wide / 2, 0.1, { high: high - DECK - 0.52 }));
       }
       // Rounded nose of the tunnel where the balls disappear between the two pits.
