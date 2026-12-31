@@ -202,8 +202,8 @@ export const plasticArts = {
   things: [
     { thing: 'filingCabinet', color: 0x9a957e, places: [0, 1, 2, 3, 4].flatMap(i => [[-17.6 + i * 0.49, 27.2], [-17.6 + i * 0.49, 26.56, Math.PI]]) }, // prettier-ignore
     { thing: 'planChest', metal: 0xa39f86, places: [29.6, 31.4, 33.2].flatMap(z => [[-18.6, z], [-15.9, z]]) }, // prettier-ignore
-    { thing: 'officeDesk', wide: 1.5, places: [[-14.6, 24.2, -EAST]] },
-    { thing: 'monitor', y: 0.74, places: [[-14.75, 24.3, EAST]] },
-    { thing: 'swivelChair', places: [[-13.95 + 0.1, 24.2, -EAST]] },
+    { thing: 'officeDesk', wide: 1.5, places: [[-14.6, 23.7, -EAST]] },
+    { thing: 'monitor', y: 0.74, places: [[-14.75, 23.8, EAST]] },
+    { thing: 'swivelChair', places: [[-13.85, 23.7, -EAST]] },
   ],
 };
