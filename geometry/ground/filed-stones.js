@@ -25,11 +25,11 @@ const PER = 13; // numbers to a stone: four corners, the way it runs, its length
  *   the height of the uppermost at a place, NaN where there is none, and `orderAt` its number, -1 where there is none; `over` and `some` as `createFiledParts` has them.
  */
 export function createFiledStones(nextOrder, tile = 48) {
-  const levels = levelsOf(tile), // of each square the last of its entries
+  const levels = levelsOf(tile), // of each square the entry of its uppermost stone
     used = [];
   let numbers = new Float64Array(PER * 64),
     orders = new Int32Array(64),
-    entries = new Int32Array(256), // which stone, and the entry of the same square before it
+    entries = new Int32Array(256), // which stone, and the entry of the same square that lies next under it
     [count, filed] = [0, 0];
   const next = nextOrder ?? (() => count);
   const roomier = (array, wanted) => {
@@ -85,9 +85,8 @@ export function createFiledStones(nextOrder, tile = 48) {
   }
   return {
     count: () => count,
-    file({ corners, along, length, top }) {
-      const stone = count,
-        order = next();
+    file({ corners, along, length, top, order = next() }) {
+      const stone = count;
       numbers = roomier(numbers, (stone + 1) * PER);
       orders = roomier(orders, stone + 1);
       numbers.set([...corners.flat(), ...along, length, ...top], stone * PER);
@@ -101,9 +100,15 @@ export function createFiledStones(nextOrder, tile = 48) {
         for (let j = Math.floor(box.z0 / side); j <= Math.floor(box.z1 / side); j++) {
           const key = squareKey(i, j);
           entries = roomier(entries, (filed + 1) * 2);
+          // behind those that lie over it, so that the first one found lies uppermost
+          let over = -1,
+            under = squares.get(key) ?? -1;
+          while (under >= 0 && orders[entries[under * 2]] > order) [over, under] = [under, entries[under * 2 + 1]];
           entries[filed * 2] = stone;
-          entries[filed * 2 + 1] = squares.get(key) ?? -1;
-          squares.set(key, filed++);
+          entries[filed * 2 + 1] = under;
+          if (over < 0) squares.set(key, filed);
+          else entries[over * 2 + 1] = filed;
+          filed++;
         }
     },
     topAt(x, z) {

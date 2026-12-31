@@ -297,15 +297,16 @@ window.world = await createWorld({
   people: life.people,
   async land(given) {
     begun = beginClosedHouses(given.workers);
-    const laying = createLaidLand({ ...given, ...ground, ...BORDER, uniforms: light, rim: COUNTRY.rim, builders: given.workers }),
-      // behind the first of the ground's tiles, so that a worker does it while the others lay the rest
-      told = given.workers.runOrHere(
-        'campus standing',
-        () => null,
-        async () => standingOn(await laying, ground.roads),
-        1,
-        readyForLand(given.workers),
-      );
+    let laying = null;
+    // before the ground's own tiles, for all that comes next waits for it: a worker does it while the others and the page lay the ground
+    const told = given.workers.runOrHere(
+      'campus standing',
+      () => null,
+      async () => standingOn(await laying, ground.roads),
+      1,
+      readyForLand(given.workers),
+    );
+    laying = createLaidLand({ ...given, ...ground, ...BORDER, uniforms: light, rim: COUNTRY.rim, builders: given.workers });
     [laid] = await Promise.all([laying, told.then(all => (standing = all))]);
     return laid;
   },
