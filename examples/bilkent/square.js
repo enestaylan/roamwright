@@ -46,6 +46,17 @@ function bowl() {
   }));
 }
 
+// East and north of the bowl its floor goes on with the ground, slabs in the same rings as the rows, to a pale border against the setts (south-middle 14, 15).
+function floorRings() {
+  const { x, z, first, deep, rows } = BOWL,
+    ring = r => roundOutline(x, z, r, r, 96).concat([[x + r, z]]),
+    slabs = Array.from({ length: rows }, (_, i) => ({
+      ...{ ...PAVING, line: ring(first + (i + 0.5) * deep), width: deep, follows: true },
+      edge: { width: 0.012, surface: 'granite', colour: 0x86847e },
+    }));
+  return [...slabs, { ...SEATS, line: ring(first + rows * deep + 0.17), width: 0.34, follows: true, edge: false }];
+}
+
 /** @returns {object[]} Areas for `layGround`, over those of the campus. */
 export function squareAreas() {
   const [square, terrace, walk, science] = ['square', 'terrace', 'walk', 'science'].map(level);
@@ -63,6 +74,7 @@ export function squareAreas() {
     ...RILL_BANKS,
     // Unframed fans run out from the seats as far as the plane trees (south-middle 14–16).
     { ...FANS, points: readMapLine('-35,120 -17.5,120.8 -16.2,145 -27.6,150 -36,144') },
+    ...floorRings(),
     ...bowl(),
     // the floor of the bowl lies over its rows, which are cut from the middle out
     { ...PAVING, points: roundOutline(BOWL.x, BOWL.z, BOWL.first), y: science.y },

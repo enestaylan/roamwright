@@ -9,7 +9,7 @@ import { dripLines, stakeTree } from 'roamwright/geometry/towns/tree-care.js';
 export const LIBRARY_BED = {
   surface: 'gravel',
   group: 'paving',
-  colour: 0x6d5230,
+  colour: 0x76614d,
   wear: 0.68,
   seed: 15,
   kerbColour: 0xaca08a,
