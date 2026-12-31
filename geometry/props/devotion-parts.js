@@ -11,6 +11,7 @@
  * wallNiche(into, { wide: 1.1, high: 2.5, arch: 'pointed' });
  * wallNiche(into, { wide: 0.6, high: 1.2, up: 0.9, arch: 'round', of: 'stone' }); // for a statue or a lamp
  * wallNiche(into, { wide: 1.3, high: 3, tiers: 5, taper: 0.12 }); // a head of small cells, tier over tier, in a surround that narrows upwards
+ * wallNiche(into, { arch: 'flat', high: 3, head: 1.6, tiers: 6, margin: 0.6, splay: 0.3 }); // a square head behind flared jambs
  * wallNiche(into, { wide: 1.3, aslant: 0.33 }); // on a wall that does not lie the way its people face
  * speakingSteps(into, { steps: 7 });
  * speakingSteps(into, { steps: 12, canopy: 2.1, cap: 'dome', gate: 2.2, figure: 0xc9a05c }); // the tall steps of a great hall, roofed and carved
@@ -144,10 +145,10 @@ export const rowedCarpet = definePart(
 
 // A head of small cells under an arch: rings of corners, each ring drawn in as the arch is and set half a cell on from the one under it, and the middle of every
 // facet that looks down pushed back towards the ring it hangs from. `put` takes a triangle's three corners.
-function cellsOfHead({ half, hollow, front, spring, breadths, heights, cells }, put) {
-  const at = (ring, turn, back = 1) => {
-      const [out, angle] = [breadths[ring] * back, turn * Math.PI];
-      return [-Math.cos(angle) * out * half, spring + heights[ring], front - Math.sin(angle) * out * hollow];
+function cellsOfHead({ half, hollow, front, spring, breadths, depths, heights, cells }, put) {
+  const at = (ring, turn) => {
+      const angle = turn * Math.PI;
+      return [-Math.cos(angle) * breadths[ring] * half, spring + heights[ring], front - Math.sin(angle) * depths[ring] * hollow];
     },
     turnsOf = ring =>
       ring % 2
@@ -186,6 +187,8 @@ export const wallNiche = definePart(
     arch: ['pointed'], // 'round' or 'flat'
     up: [0, 0, 6, 'm'], // its floor over the joint
     tiers: [0, 0, 12], // of small cells its head is made of; 0 for a plain one
+    head: [0, 0, 12, 'm'], // height of the tiers beneath a flat lintel
+    splay: [0, 0, 3, 'm'], // how far the flat lintel and its jambs open out at 45 degrees
     margin: [0.35, 0.02, 3, 'm'], // the slab round it
     taper: [0, 0, 0.6], // the share by which that is less broad at its top than at its foot
     slab: [null, 0, 4, 'm'], // how far that stands before the wall; null, a little more than the hollow is deep
@@ -197,7 +200,25 @@ export const wallNiche = definePart(
     band: [0xb08d4e],
   },
   (into, told) => {
-    const { wide, high, hollow, arch, up, tiers, margin, taper, trim, of, color, inner, band, aslant, detail } = told,
+    const {
+        wide,
+        high,
+        hollow,
+        arch,
+        up,
+        tiers,
+        head: flatHead,
+        splay,
+        margin,
+        taper,
+        trim,
+        of,
+        color,
+        inner,
+        band,
+        aslant,
+        detail,
+      } = told,
       side = wide / 2 + margin,
       // turned, it stands out until the nearer of its two back corners is at the wall
       out = side * Math.sin(Math.abs(aslant)),
@@ -205,15 +226,20 @@ export const wallNiche = definePart(
       wallAt = x => (aslant ? (x * Math.sin(aslant) - out) / Math.cos(aslant) : 0), // where the wall is behind it, in the face's own frame
       shape = ARCHES[arch];
     if (!shape) throw new Error(`A niche's arch is ${Object.keys(ARCHES).join(', ')}, not "${arch}".`);
-    const front = own.slab ?? hollow + 0.05,
+    if ((splay || flatHead) && arch !== 'flat') throw new RangeError('Only a flat lintel takes a splay or a head height.');
+    if (flatHead && (!tiers || flatHead >= high)) throw new RangeError('A flat head needs tiers and room below them.');
+    const front = own.slab ?? hollow + splay + 0.05,
+      lip = front - splay,
       half = wide / 2,
-      crown = shape(0) * half,
+      mouth = half + splay,
+      crown = flatHead || shape(0) * half,
       spring = up + high - crown,
       steps = detail ? 8 : 18,
       top = up + high + margin,
       sideAt = y => side * (1 - (taper * y) / top),
       heights = Array.from({ length: tiers + 1 }, (_, i) => (crown * i) / (tiers || 1)),
       breadths = heights.map(height => {
+        if (flatHead) return 1;
         let [near, far] = [0, 1]; // the arch comes down all the way from its middle
         for (let i = 0; i < 24; i++) {
           const middle = (near + far) / 2;
@@ -222,11 +248,16 @@ export const wallNiche = definePart(
         }
         return height ? (height < crown ? far : 0) : 1;
       }),
-      across = tiers
-        ? [...breadths.map(s => -s), ...breadths.slice(0, -1).toReversed()]
-        : Array.from({ length: steps + 1 }, (_, i) => -Math.cos((i / steps) * Math.PI)), // closer towards the sides, where the arch is steep
-      headOf = s => spring + shape(Math.abs(s)) * half;
-    if (tiers && !crown) throw new Error('A niche under a flat arch has no head for tiers of cells: `round` or `pointed`.');
+      // A flat head closes in depth alone. The last course meets the whole lintel.
+      depths = flatHead ? heights.map(height => 1 - height / flatHead) : breadths,
+      across =
+        tiers && !flatHead
+          ? [...breadths.map(s => -s), ...breadths.slice(0, -1).toReversed()]
+          : Array.from({ length: steps + 1 }, (_, i) => -Math.cos((i / steps) * Math.PI)), // closer towards the sides, where the arch is steep
+      headOf = s => spring + flatHead + splay + shape(Math.abs(s)) * half;
+    if (lip < hollow - 1e-9) throw new RangeError('A niche needs a slab as deep as its hollow and splay together.');
+    if (splay && sideAt(top) <= mouth + trim) throw new RangeError('The splay needs room in the margin.');
+    if (tiers && !crown) throw new Error('A niche under a flat arch needs a head height for tiers of cells.');
     if (taper && sideAt(top) < half + trim)
       throw new Error(`A niche ${wide} m broad has no room under a slab that tapers by ${taper}: more \`margin\`, or less \`taper\`.`);
     within(into, of, own, builder => {
@@ -245,12 +276,35 @@ export const wallNiche = definePart(
               [x3, y3],
             ].map(([x, y]) => [x, y, front, 0, 0, 1, 1]),
           );
-      flat([-side, 0], [-half, 0], [-half, top], [-sideAt(top), top]);
-      flat([half, 0], [side, 0], [sideAt(top), top], [half, top]);
-      if (up) flat([-half, 0], [half, 0], [half, up], [-half, up]);
+      flat([-side, 0], [-mouth, 0], [-mouth, top], [-sideAt(top), top]);
+      flat([mouth, 0], [side, 0], [sideAt(top), top], [mouth, top]);
+      if (up) flat([-mouth, 0], [mouth, 0], [mouth, up], [-mouth, up]);
       for (let i = 0; i < across.length - 1; i++) {
         const [a, b] = [across[i], across[i + 1]];
-        flat([a * half, headOf(a)], [b * half, headOf(b)], [b * half, top], [a * half, top]);
+        flat([a * mouth, headOf(a)], [b * mouth, headOf(b)], [b * mouth, top], [a * mouth, top]);
+      }
+      if (splay) {
+        const edge = (x, y, z) => [[-x, up, z], [-x, y, z], [x, y, z], [x, up, z]], // prettier-ignore
+          inside = edge(half, up + high, lip),
+          outside = edge(mouth, up + high + splay, front);
+        for (const [i, normal] of [
+          [0, [1, 0, 1]],
+          [1, [0, -1, 1]],
+          [2, [-1, 0, 1]],
+          [3, [0, 1, 0]],
+        ]) {
+          const next = (i + 1) % 4,
+            unit = normal.map(value => value / Math.hypot(...normal));
+          four(
+            ...[inside[i], inside[next], outside[next], outside[i]].map(([x, y, z]) => [
+              x,
+              i === 3 ? Math.max(y, 0.02) : y,
+              z,
+              ...unit,
+              i === 1 ? 0.66 : 0.87,
+            ]),
+          );
+        }
       }
       for (const way of [-1, 1]) {
         const [x, head] = [way * side, way * sideAt(top)],
@@ -274,21 +328,21 @@ export const wallNiche = definePart(
     within(into, of, own, builder => {
       const [corners, triangles] = [[], []],
         floor = Math.max(up, 0.02), // over the carpet that lies before it, stripes and all
-        backOf = s => front - Math.sqrt(Math.max(0, 1 - s * s)) * hollow,
-        cells = Math.max(4, Math.round((Math.PI * half) / (crown / (tiers || 1)) / 2) * 2),
+        backOf = s => lip - Math.sqrt(Math.max(0, 1 - s * s)) * hollow,
+        cells = tiers ? Math.min(64, Math.max(flatHead ? 12 : 4, Math.round((Math.PI * half * tiers) / crown / 2) * 2)) : 0,
         walls = tiers ? Array.from({ length: cells + 1 }, (_, i) => -Math.cos((i / cells) * Math.PI)) : across;
       for (const s of walls) {
         const [x, z] = [s * half, backOf(s)],
-          head = tiers ? spring : headOf(s),
+          head = tiers ? spring : headOf(s) - splay,
           long = Math.hypot(s, 1);
         // its wall, then its head from the wall out to the arch
         corners.push(
           [x, up, z, -s / long, 0, 1 / long, 0.72],
           [x, head, z, -s / long, -0.2, 1 / long, 0.86],
           [x, head, z, 0, -1, 0, 0.55],
-          [x, head, front, 0, -1, 0, 0.7],
+          [x, head, lip, 0, -1, 0, 0.7],
           [x, floor, z, 0, 1, 0, 0.7],
-          [x, floor, front, 0, 1, 0, 0.95],
+          [x, floor, lip, 0, 1, 0, 0.95],
         );
       }
       for (let i = 0; i < walls.length - 1; i++) {
@@ -297,7 +351,7 @@ export const wallNiche = definePart(
         triangles.push(a, b, b + 1, a, b + 1, a + 1, a + 5, b + 5, b + 4, a + 5, b + 4, a + 4);
       }
       if (tiers)
-        cellsOfHead({ half, hollow, front, spring, breadths, heights, cells }, (one, two, three, tone) => {
+        cellsOfHead({ half, hollow, front: lip, spring, breadths, depths, heights, cells }, (one, two, three, tone) => {
           const [u, v] = [two, three].map(corner => corner.map((value, axis) => value - one[axis])),
             normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]],
             size = Math.hypot(...normal);
@@ -311,8 +365,8 @@ export const wallNiche = definePart(
     if (trim)
       within(into, 'polished', own, builder => {
         const over = front + 0.004,
-          away = 1 + trim / 2 / half,
-          line = [[-half * away, up], ...across.map(s => [s * half * away, headOf(s) + trim / 2]), [half * away, up]],
+          away = mouth + trim / 2,
+          line = [[-away, up], ...(arch === 'flat' ? [-1, 1] : across).map(s => [s * away, headOf(s) + trim / 2]), [away, up]],
           y = top - trim,
           [x, head] = [side - trim, sideAt(y) - trim];
         paintedLine(builder, line, { wide: trim, over }, C(band));
@@ -329,8 +383,8 @@ export const wallNiche = definePart(
         );
       });
     return {
-      floor: standAt(own, [0, up, front - hollow * 0.45], wide * 0.7, hollow, { high }),
-      face: standAt(own, [0, top - margin / 2, front], sideAt(top) * 2, undefined, { high: margin }),
+      floor: standAt(own, [0, up, lip - hollow * 0.45], wide * 0.7, hollow, { high }),
+      face: standAt(own, [0, top - (margin - splay) / 2, front], sideAt(top) * 2, undefined, { high: margin - splay }),
     };
   },
 );

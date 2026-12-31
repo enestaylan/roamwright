@@ -132,3 +132,22 @@ test('a wall pier returns to a flat back over its whole breadth, including the e
   }
   assert.equal(made(foldedPier, pier).wrong, 0);
 });
+
+test('a flat lintel carries tiers the full width of its mouth behind a splayed stone surround', () => {
+  const told = { arch: 'flat', wide: 2, high: 4, up: 0.2, hollow: 0.5, head: 2.5, tiers: 8, margin: 1, splay: 0.6 },
+    into = new GB(),
+    { face } = wallNiche(into, told),
+    { position } = into.parts(false),
+    has = (x, y, z) => position.some((v, i) => i % 3 === 0 && near(v, x) && near(position[i + 1], y) && near(position[i + 2], z));
+  assert.ok(has(0, 1.7, 0.05)); // springing at the back
+  assert.ok(has(0, 4.2, 0.55)); // the top row closes against the lintel
+  for (const sign of [-1, 1]) {
+    assert.ok(has(sign, 4.2, 0.55));
+    assert.ok(has(sign * 1.6, 4.8, 1.15));
+  }
+  const room = THINGS.wallNiche.takesRoom(told);
+  assert.ok(near(room.deep, at(face).z) && near(room.high, 5.2) && near(room.wide, 4));
+  for (const detail of [0, 1, 2]) assert.equal(made(wallNiche, { ...told, detail }).wrong, 0);
+  for (const bad of [{ head: 4.1 }, { slab: 1 }, { splay: 1 }, { arch: 'round' }, { tiers: 0 }])
+    assert.throws(() => wallNiche(new GB(), { ...told, ...bad }), RangeError);
+});
