@@ -14,7 +14,7 @@ import { USES, forUse } from '../house-uses.js';
 import { ENGINEERING, STUDIES } from '../notices.js';
 
 const TRAVERTINE = 0xd1ccbf,
-  METAL = 0xbfb6a6, // of the roof
+  METAL = 0xb1ada2, // of the roof
   PALE = { surface: 'paint', colour: 0xc9d3d0 }, // the panels between a window and the next one over it
   FRAME = 0x83888a, // of grey metal, round the court
   PORTAL = -12, // z of its middle, on the axis of the court
@@ -786,7 +786,7 @@ export const around = {
       thick: 1.5, // down into the land, which falls away beside it
       surface: 'granite',
       colour: 0xa7a298,
-      parapet: { high: 0.9, surface: 'granite', colour: 0xaaa59a },
+      parapet: { high: 0.9, surface: 'granite', colour: 0xbab7b0 },
       rail: { colour: 0xa9adb0, hand: 0xa9adb0 },
       // to the door past the sides of the portal, and to the land
       open: [[DEEP, PORTAL], [1.8, PORTAL - 4.9], [1.8, PORTAL + 4.9], [0, PORTAL - 6.2], [0, PORTAL + 6.3], [-8.8, PORTAL]], // prettier-ignore
@@ -854,6 +854,7 @@ export const views = [
   { name: 'lecture', eye: [47, -7.8, 7.2], look: [33, -11.6, -2], fov: 68 },
   { name: 'laboratory', eye: [11.6, 5.9, -22.4], look: [4, 5, -30], fov: 68 },
   { name: 'office', eye: [42, 5.9, -9.6], look: [47.4, 4.9, -7], fov: 68 },
+  { name: 'assistants', eye: [11, -2.5, -21.4], look: [2, -3.4, -30], fov: 72 },
   { name: 'spine', eye: [40.2, 5.9, -11.4], look: [40.2, 5.4, 8] },
 ];
 
