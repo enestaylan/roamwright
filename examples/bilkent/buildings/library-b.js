@@ -5,6 +5,7 @@
  * @module
  */
 import { crossing, libraryB, EAST_FLOORS, STUDY_ROWS } from '../data/library.js';
+import { artRoom, booth, boothDoor, CORE, FRAMED, longStacks, multimedia } from '../data/library-east.js';
 import { lattice, screens, shaft } from '../data/library-fronts.js';
 import { forUse } from '../house-uses.js';
 import { libraryPlan, passage, reading } from '../library.js';
@@ -49,54 +50,68 @@ const STAIRS = [
   { area: [6.2, -30.9, 9.55, -25], up: '-z', turns: 1, surface: 'granite', colour: MARBLE },
 ];
 
-// The multimedia floor has thirteen rooms for groups and four for screenings. They all open on the common hall.
-const groups = end => {
-  const { first, many, aisle } = STUDY_ROWS[end];
-  return {
-    cut: 'x',
-    into: many,
-    parts: Array.from({ length: many }, (_, i) => ({
-      name: 'group' + (first + i),
-      use: 'seminarRoom',
-      doors: [i === many - 1 ? aisle : 'multimedia'],
-    })),
-  };
-};
+// The numbers run on from the rooms along the west wall to those along the south wall.
+const [FIRST_SOUTH, LAST] = STUDY_ROWS;
+const study = (number, hall = 'multimedia') => ({
+  ...booth,
+  name: 'group' + number,
+  sides: { [hall]: FRAMED },
+  doors: [{ to: hall, ...boothDoor }],
+});
+/** The second floor south of the passage: one hall round a closed core, with a room for a group at every window. */
 const media = {
-  cut: 'z',
-  at: [-4.8, 17.8],
+  cut: 'x',
+  at: [8],
   parts: [
-    groups('north'),
     {
-      cut: 'x',
-      at: [36.4],
+      cut: 'z',
+      at: [8.6],
       parts: [
-        reading('multimedia', 'foyer', {
-          things: [
-            {
-              thing: 'wallScreen',
-              y: 1.85,
-              places: [
-                [16.11, 3.3, Math.PI / 2],
-                [16.11, 4.85, Math.PI / 2],
-              ],
-            },
-            { thing: 'receptionDesk', wide: 3.4, places: [[17.8, 4.2, Math.PI / 2]] },
-            { thing: 'swivelChair', places: [[16.9, 4.4, Math.PI / 2]] },
-          ],
-        }),
+        {
+          name: 'landing',
+          sides: { multimedia: 'open' },
+          things: [{ thing: 'paddedBench', places: [[4.3, 4.4, Math.PI / 2]] }],
+        },
         {
           cut: 'z',
-          at: [-1.5, 14.5],
+          into: FIRST_SOUTH - 1,
+          // the last of them opens on the end of the hall between the two rows
+          parts: Array.from({ length: FIRST_SOUTH - 1 }, (_, i) => study(i + 1, i === FIRST_SOUTH - 2 ? 'southAisle' : 'multimedia')),
+        },
+      ],
+    },
+    {
+      cut: 'z',
+      at: [19.4],
+      parts: [
+        {
+          inset: CORE,
           parts: [
-            { name: 'northAisle', sides: { multimedia: 'open' } },
-            { cut: 'z', into: 4, part: { name: 'video', use: 'computerRoom', doors: ['multimedia'] } },
-            { name: 'southAisle', sides: { multimedia: 'open' } },
+            {
+              cut: 'x',
+              at: [23.2],
+              parts: [
+                { name: 'wc', ...forUse('washroom'), doors: ['multimedia'] },
+                { name: 'mediaCafe', ...forUse('cafe'), doors: ['multimedia'] },
+              ],
+            },
+            { ...multimedia, name: 'multimedia' },
+          ],
+        },
+        {
+          cut: 'x',
+          at: [9.6],
+          parts: [
+            { name: 'southAisle', sides: { multimedia: 'open' }, floor: multimedia.floor, wall: multimedia.wall },
+            {
+              cut: 'x',
+              into: LAST - FIRST_SOUTH + 1,
+              parts: Array.from({ length: LAST - FIRST_SOUTH + 1 }, (_, i) => study(FIRST_SOUTH + i)),
+            },
           ],
         },
       ],
     },
-    groups('south'),
   ],
 };
 // The side of the reserve hall is inferred. Its low oak counter meets the wall by the stacks.
@@ -139,7 +154,7 @@ const west = i => {
         name: 'landing',
         sides: { foyer: 'open' },
         doors: i === cellars + 1 ? [{ at: crossing.to, ...passage }] : [],
-        things: [{ thing: 'paddedBench', places: [[4.25, 4.4, Math.PI / 2]] }],
+        things: [{ thing: 'paddedBench', places: [[4.3, 4.4, Math.PI / 2]] }],
       },
       { name: 'wc', ...forUse('washroom'), doors: ['foyer'] },
       {
@@ -151,42 +166,50 @@ const west = i => {
     ],
   };
 };
+const HALLS = [longStacks('A  D'), longStacks('E  JL'), artRoom, longStacks('JN  PM')];
 const floor = i => {
-  const { north, south } = EAST_FLOORS[i];
+  const { north, south } = EAST_FLOORS[i],
+    isMedia = south === 'multimedia';
   return {
     cut: 'z',
     at: [-15.1, -9.8],
     parts: [
-      reading(north, 'link'),
-      { name: 'link', sides: { foyer: 'open' }, things: [{ thing: 'journalRack', places: [[18.5, -12.1, Math.PI]] }] },
+      reading(north, 'link', HALLS[i]),
       {
-        cut: 'x',
-        at: [8.5, 16],
-        parts: [
-          west(i),
-          {
-            name: 'foyer',
-            doors: i === cellars ? [ENTRY] : [],
-            things: [
+        name: 'link',
+        sides: { [isMedia ? 'multimedia' : 'foyer']: 'open' },
+        things: [{ thing: 'journalRack', places: [[18.5, -12.1, Math.PI]] }],
+      },
+      isMedia
+        ? media
+        : {
+            cut: 'x',
+            at: [8.5, 16],
+            parts: [
+              west(i),
               {
-                thing: 'paddedBench',
-                places: [
-                  [15.46, 14, -Math.PI / 2],
-                  [15.46, 17, -Math.PI / 2],
+                name: 'foyer',
+                doors: i === cellars ? [ENTRY] : [],
+                things: [
+                  {
+                    thing: 'paddedBench',
+                    places: [
+                      [15.46, 14, -Math.PI / 2],
+                      [15.46, 17, -Math.PI / 2],
+                    ],
+                  },
+                  {
+                    thing: 'pottedPlant',
+                    places: [
+                      [9.32, 21.8],
+                      [15.12, 21.8],
+                    ],
+                  },
                 ],
               },
-              {
-                thing: 'pottedPlant',
-                places: [
-                  [9.32, 21.8],
-                  [15.12, 21.8],
-                ],
-              },
+              reading(south, 'foyer', south === 'reserve' ? reserveDesk : undefined),
             ],
           },
-          south === 'multimedia' ? media : reading(south, 'foyer', south === 'reserve' ? reserveDesk : undefined),
-        ],
-      },
     ],
   };
 };
@@ -263,4 +286,10 @@ export const views = [
   { name: 'front', eye: [11.4, 1, 38.5], look: [11.65, 4, 22.93] },
   { name: 'bridge', eye: [12.6, 5.15, 2.1], look: [1, 5, 2.1] },
   { name: 'media', eye: [19, 8.76, 8], look: [32, 8.6, 4] },
+  { name: 'basement stacks', eye: [12, -1.7, -25], look: [36, -2, -25] },
+  { name: 'ground stacks', eye: [12, 1.65, -25], look: [36, 1.35, -25] },
+  { name: 'art room', eye: [12, 5.15, -25], look: [36, 4.8, -25] },
+  { name: 'second stacks', eye: [12, 8.75, -25], look: [36, 8.4, -25] },
+  { name: 'booths', eye: [13, 8.75, -2], look: [13, 8.4, 20] },
+  { name: 'media windows', eye: [30, 8.75, 12], look: [39, 8.4, 20] },
 ];

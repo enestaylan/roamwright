@@ -41,11 +41,8 @@ export const EAST_FLOORS = [
   { north: 'early', south: 'reserve', west: 'office', use: 'store' },
   { north: 'general', south: 'studyHall', west: 'office', use: 'office' },
   { north: 'art', south: 'artStudy', west: 'copyShop', use: 'office' },
-  { north: 'humanities', south: 'multimedia', west: 'mediaCafe', use: 'cafe' },
+  { north: 'humanities', south: 'multimedia' },
 ];
 
-/** The two rows of multimedia study rooms. Only the last door in each row opens on the short aisle. */
-export const STUDY_ROWS = {
-  north: { first: 1, many: 6, aisle: 'northAisle' },
-  south: { first: 7, many: 7, aisle: 'southAisle' },
-};
+/** The numbers of the first group room along the south wall and of the last. Those before it stand along the west wall. */
+export const STUDY_ROWS = [6, 17];

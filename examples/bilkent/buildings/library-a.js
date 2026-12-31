@@ -5,6 +5,9 @@
  */
 import { roundPoint } from 'roamwright/geometry/premises/round-loggia.js';
 import { crossing, libraryA, DRUM_CENTRE, DRUM_FLOORS } from '../data/library.js';
+import { gallery, inalcik, inalcikStudy, lobby, plasticArts, special, yucel } from '../data/library-cellar.js';
+import { DRUM, GALLERY, spoke } from '../data/library-curves.js';
+import { administration, landingOf, silent, stackHall, studyHall, wingStacks } from '../data/library-floors.js';
 import { accessible, catalogue, entrance } from '../data/library-landing.js';
 import { reference, referenceEnd } from '../data/reference-hall.js';
 import { lattice, shaft } from '../data/library-fronts.js';
@@ -16,10 +19,11 @@ const { name, y, cellars, colour, storeys } = libraryA,
   STONE = 0xb2afa6,
   TOWER = 0xbdbbad,
   WHITE = 0xcfcbb6,
+  WHITEWASH = { surface: 'paint', colour: 0xe9e1d2, wear: 0.1, dado: null },
   EAST = Math.PI / 2;
 const ANGLE = Math.acos(13.5 / 32.6),
-  DRUM = { at: DRUM_CENTRE, from: Math.PI + ANGLE, sweep: -2 * ANGLE };
-const curve = Array.from({ length: 49 }, (_, i) => roundPoint(DRUM, 32.6, i / 48));
+  ROUND = { at: DRUM_CENTRE, from: Math.PI + ANGLE, sweep: -2 * ANGLE };
+const curve = Array.from({ length: 49 }, (_, i) => roundPoint(ROUND, 32.6, i / 48));
 const drumWall = {
   margin: 0.025,
   windows: { band: true, every: 1.5, sill: 0.96, head: 2.65, sunk: 0.31, panes: [2, 1], frame: 0xecebe6, bar: 0.046 },
@@ -63,27 +67,70 @@ const STAIRS = [
   { area: [-8.8, -28, -5.2, -22.4], up: '-z', turns: 1, surface: 'concrete', colour: WHITE },
   { area: [-8.8, 26, -5.2, 31.8], up: '+z', turns: 1, surface: 'concrete', colour: WHITE },
 ];
+/** The rooms between the drum and the passage of a wing, where the tour shows them. */
+const WINGS = {
+  1: { north: { ...special, name: 'special' }, south: { ...plasticArts, name: 'plasticArts' } },
+  3: {
+    north: {
+      cut: 'z',
+      at: [-19],
+      parts: [
+        { name: 'catalogueOffice', ...forUse('office') },
+        { name: 'periodicals', ...forUse('readingRoom') },
+      ],
+    },
+    south: {
+      cut: 'z',
+      at: [23],
+      parts: [
+        { ...administration, name: 'administration', sides: { southPassage: 'open' }, doors: [] },
+        { name: 'librarian', ...forUse('office'), doors: ['administration'] },
+      ],
+    },
+  },
+  4: Object.fromEntries(
+    [
+      ['north', 'tz', -1, 'T  Z'],
+      ['south', 'pqpr', 1, 'PQ  PR'],
+    ].map(([end, name, side, marks]) => [
+      end,
+      {
+        ...wingStacks(side, marks),
+        name,
+        doors: ['landing', 'stacks'].map(to => ({ to, wide: 1.65, leaves: 2, look: passage.look })),
+      },
+    ]),
+  ),
+};
+// Every room without a way out of its own opens on the passage.
+const onto = (way, told) => (told.parts ? { ...told, parts: told.parts.map(part => onto(way, part)) } : { doors: [way], ...told });
+
+const groundWing = (end, i) => {
+  const [room, use, other] = DRUM_FLOORS[i][end],
+    first = { name: room, ...forUse(use) },
+    office = { name: end + 'Room', ...forUse(other) },
+    second = i === cellars && end === 'north' ? { cut: 'z', at: [-25.8], parts: [office, accessible] } : office;
+  return { cut: 'z', at: [end === 'north' ? -19 : 23], parts: end === 'north' ? [second, first] : [first, second] };
+};
+
 // Both end stairs come up beside a passage running back to the landing.
 const wing = (end, i) => {
-  const [room, use, other] = DRUM_FLOORS[i][end],
-    way = end + 'Passage',
-    tower = end + 'Stair',
-    front = end + 'Room',
-    coffee = room === 'coffee',
-    first = { name: room, ...forUse(use), doors: [way] },
-    office = { name: front, ...forUse(other), doors: [way] },
-    northGround = i === cellars && end === 'north',
-    second = northGround ? { cut: 'z', at: [-25.8], parts: [office, accessible] } : office;
+  const isCoffee = DRUM_FLOORS[i][end][0] === 'coffee',
+    isOpen = i === 4, // the stacks take the whole breadth of the wing, passage and all
+    way = isOpen ? WINGS[i][end].name : end + 'Passage',
+    tower = { name: end + 'Stair', sides: { [way]: 'open' } },
+    isTold = Boolean(WINGS[i]);
   return {
     cut: 'x',
-    at: [-13.3, -10],
+    at: isOpen ? [-10] : [-13.3, -10],
     parts: [
-      { cut: 'z', at: [end === 'north' ? -19 : 23], parts: end === 'north' ? [second, first] : [first, second] },
-      {
+      onto(way, WINGS[i]?.[end] ?? groundWing(end, i)),
+      !isOpen && {
         name: way,
         sides: { landing: 'open' },
+        ...(isTold ? { floor: lobby.floor, wall: WHITEWASH } : {}),
         things: [
-          ...(northGround ? catalogue : []),
+          ...(i === cellars && end === 'north' ? catalogue : []),
           // beside the window at the passage's end
           { thing: 'wallClock', y: 2.2, places: [[-10.8, end === 'north' ? -32.22 : 36.22, end === 'north' ? 0 : Math.PI]] },
         ],
@@ -94,7 +141,7 @@ const wing = (end, i) => {
         parts:
           end === 'north'
             ? [
-                { name: tower, sides: { [way]: 'open' } },
+                tower,
                 {
                   cut: 'z',
                   at: [-13],
@@ -107,76 +154,98 @@ const wing = (end, i) => {
             : [
                 {
                   name: 'southDesk',
-                  use: coffee ? 'cafe' : 'studyCorridor',
-                  doors: [way, ...(coffee ? [{ at: [-4, 13], name: 'cafe', wide: 1.55, leaves: 2, look: passage.look }] : [])],
+                  use: isCoffee ? 'cafe' : 'studyCorridor',
+                  doors: [way, ...(isCoffee ? [{ at: [-4, 13], name: 'cafe', wide: 1.55, leaves: 2, look: passage.look }] : [])],
                 },
-                { name: tower, sides: { [way]: 'open' } },
+                tower,
               ],
       },
-    ],
+    ].filter(Boolean),
   };
 };
 
+const toBridge = {
+  thing: 'roomSign',
+  plate: { from: 0, wide: 1, high: 0.25, band: 0.5, color: OAK, second: OAK },
+  name: { text: 'B Blok Geçişi', high: 0.065, color: WHITE },
+  under: { text: 'To Block B', high: 0.06, color: WHITE },
+  y: 2.55,
+  places: [[-2.1, 2.1, -EAST]],
+};
+const FIRST = landingOf(
+  ['A BLOK / 1. KAT', 'Yönetim, PN Kitaplar, Süreli Yayınlar'],
+  ['BLOCK A / FLOOR 1', 'Office of University Librarian, PN Books, Periodicals'],
+);
+const SECOND = landingOf(['A BLOK / 2. KAT', 'PR - SK Kitaplar'], ['BLOCK A / FLOOR 2', 'PR - SK Books']);
+const LANDINGS = {
+  1: lobby,
+  2: { ...entrance, doors: [ENTRY] },
+  3: { ...FIRST, things: [...FIRST.things, toBridge], doors: [{ at: crossing.from, ...passage }] },
+  4: SECOND,
+};
 const landing = i => ({
   name: 'landing',
-  wall: { surface: 'stone', colour: 0xafa48f, wear: 0.15 },
-  lamps: { every: 2.8 },
-  doors: i === cellars ? [ENTRY] : i === cellars + 1 ? [{ at: crossing.from, ...passage }] : [],
-  ...(i === cellars
-    ? entrance
-    : {
-        columns: { ...entrance.columns, wide: 0.9 },
-        things: [
-          { thing: 'paddedBench', places: [[-8.8, 9.85, Math.PI]] },
-          { thing: 'journalRack', places: [[-5, 8.4, -EAST]] },
-          { thing: 'pottedPlant', places: [[-14.7, 9]] },
-          ...(i === cellars + 1
-            ? [
-                {
-                  thing: 'roomSign',
-                  plate: { from: 0, wide: 1, high: 0.25, band: 0.5, color: OAK, second: OAK },
-                  name: { text: 'B Blok Geçişi', high: 0.065, color: WHITE },
-                  under: { text: 'To Block B', high: 0.06, color: WHITE },
-                  y: 2.55,
-                  places: [[-2.1, 2.1, -EAST]],
-                },
-              ]
-            : []),
-        ],
-      }),
+  wall: { surface: 'travertinePanels', colour: 0xac956c, wear: 0.15, dado: null },
+  lamps: entrance.lamps,
+  ...(i > cellars ? { columns: { ...entrance.columns, wide: 0.9, colour: 0xac956c } } : {}),
+  ...LANDINGS[i],
 });
+// The gallery lies within the ring in the cellar. On the second floor a reading room runs along the front, past the lift's door.
+const middle = i =>
+  i === 1
+    ? { inset: [[20, GALLERY[0][1]], ...GALLERY, [20, GALLERY.at(-1)[1]]], parts: [gallery, landing(i)] } // prettier-ignore
+    : i === 4
+      ? {
+          cut: 'x',
+          at: [-7.1],
+          parts: [
+            landing(i),
+            {
+              cut: 'z',
+              at: [-2.6],
+              parts: [
+                { name: 'liftHall', sides: { landing: 'open' }, floor: SECOND.floor, wall: landing(i).wall, lamps: entrance.lamps },
+                { ...silent, name: 'silent', doors: [{ to: 'landing', wide: 1.1, along: 0.94, look: passage.look }] },
+              ],
+            },
+          ],
+        }
+      : landing(i);
 
-const drum = i => ({
-  cut: 'z',
-  at: [-7, 10.8],
-  parts:
-    i === cellars
-      ? [
-          reading('northStacks', DRUM_FLOORS[i].north[0], referenceEnd(-1)),
-          reading('reference', 'landing', reference),
-          reading('southStacks', DRUM_FLOORS[i].south[0], referenceEnd(1)),
-        ]
-      : [
-          // On the top floor the shelves continue into the north bay, without a detour through the silent room.
-          reading('northStacks', DRUM_FLOORS[i].north[0], DRUM_FLOORS[i].hall === 'stacks' ? { sides: { stacks: 'open' } } : undefined),
-          DRUM_FLOORS[i].hall === 'gallery'
-            ? { name: 'gallery', use: 'gallery', doors: [{ to: 'landing', wide: 1.7, leaves: 2, along: 0.48 }] }
-            : reading(DRUM_FLOORS[i].hall, 'landing', {
-                columns: {
-                  at: [
-                    [-27, -3.5],
-                    [-27, 7.8],
-                    [-34, -3.5],
-                    [-34, 7.8],
-                  ],
-                  wide: 0.55,
-                  surface: 'paint',
-                  colour: WHITE,
-                },
-              }),
-          reading('southStacks', DRUM_FLOORS[i].south[0]),
-        ],
-});
+const glazed = { wide: 1.65, leaves: 2, high: 2.3, look: passage.look };
+/** The rooms under the windows of the drum. The ground floor has its walls straight, the others follow the ring. */
+const drum = i => {
+  if (i === 1)
+    return {
+      ...{ line: spoke(-0.22) },
+      parts: [
+        yucel,
+        {
+          line: spoke(0.22),
+          parts: [{ line: spoke(0), parts: [{ name: 'bindery', ...forUse('store'), doors: ['landing'] }, inalcikStudy] }, inalcik],
+        },
+      ],
+    };
+  if (i === 3) return { ...studyHall, name: 'studyHall', doors: [{ to: 'landing', along: 0.5, ...glazed }] };
+  if (i === 4) return { ...stackHall, name: 'stacks', doors: [{ to: 'landing', along: 0.5, ...glazed }] };
+  const { north, south, hall: middleHall } = DRUM_FLOORS[i];
+  return {
+    cut: 'z',
+    at: [-7, 10.8],
+    parts: [
+      reading('northStacks', north[0], i === cellars ? referenceEnd(-1) : undefined),
+      reading(middleHall, 'landing', i === cellars ? reference : undefined),
+      reading('southStacks', south[0], i === cellars ? referenceEnd(1) : undefined),
+    ],
+  };
+};
+const floorOf = i =>
+  WINGS[i]
+    ? {
+        inset: DRUM,
+        parts: [drum(i), { cut: 'z', at: [DRUM[2][1], DRUM.at(-3)[1]], parts: [wing('north', i), middle(i), wing('south', i)] }],
+      }
+    : { cut: 'x', at: [-20.5], parts: [drum(i), { cut: 'z', at: [-7, 10.8], parts: [wing('north', i), middle(i), wing('south', i)] }] };
 
 /** The arc has a band across each bay. The blind half-round ends carry the two back stairs. */
 export default {
@@ -236,16 +305,14 @@ export default {
       windows: { ...lattice, every: 2.05, width: 1.72, panes: [4, 7] },
     })),
     { near: crossing.from, wall: { surface: 'stone', colour: STONE } },
+    // the reading room over the entrance looks across to Block B
+    ...[[-4, 8.6], [-4, 12], crossing.from, ...[left, right].flatMap(arc => arc.slice(1).map(([x, z], i) => [(x + arc[i][0]) / 2, (z + arc[i][1]) / 2]))].map(near => ({ near, storeys: [4], windows: { band: true, every: 1.5, sill: 0.95, head: 2.35, sunk: 0.2, panes: [1, 1], frame: OAK, bar: 0.05 } })), // prettier-ignore
   ],
   lifts: [{ area: [-7, -6.6, -4.6, -4.25], door: '+z', wide: 1.1, look: { case: { of: 'wood', color: OAK } } }],
   storeys: storeys.map((height, i) => ({
     height,
     stairs: i < storeys.length - 1 ? STAIRS : [],
-    rooms: {
-      cut: 'x',
-      at: [-20.5],
-      parts: [drum(i), { cut: 'z', at: [-7, 10.8], parts: [wing('north', i), landing(i), wing('south', i)] }],
-    },
+    rooms: floorOf(i),
   })),
 };
 
@@ -318,5 +385,12 @@ export const views = [
   { name: 'front', eye: [1.3, 1.7, 14], look: [-1.8, 2.7, 2.1] },
   { name: 'hall', eye: [-7, 1.65, 2.1], look: [-1, 1.45, 2.1] },
   { name: 'bridge', eye: [-3.7, 6.15, 2.1], look: [4, 6, 2.1] },
-  { name: 'stacks', eye: [-21.7, 9.75, 2], look: [-37, 9.4, 2] },
+  { name: 'stacks', eye: [-21.7, 9.75, 1.9], look: [-37, 9.4, 1.9] },
+  { name: 'gallery', eye: [-15.5, -1.95, 1.9], look: [-5, -2.35, 1.9] },
+  { name: 'collection', eye: [-23, -1.95, -12], look: [-31, -2.4, -16] },
+  { name: 'first landing', eye: [-10.5, 6.15, 4.2], look: [-20.5, 5.95, 1.9] },
+  { name: 'study hall', eye: [-31, 6.15, 1.9], look: [-20.5, 5.8, 1.9] },
+  { name: 'carrels', eye: [-33, 6.15, 6], look: [-33, 5.6, -12] },
+  { name: 'silent reading', eye: [-5.6, 9.7, 9.5], look: [-5.2, 9.2, -6] },
+  { name: 'second stacks', eye: [-15, 9.75, 28], look: [-15, 9.5, 15] },
 ];

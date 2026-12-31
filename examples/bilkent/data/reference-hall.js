@@ -13,6 +13,9 @@ const AXIS = DRUM_CENTRE[1],
   TALL = { thing: 'bookStack', wide: 3.6, wood: 0xbda436, full: 0.91 },
   COLUMN = { wide: 0.56, colour: 0xfffba8, surface: 'paint' };
 
+/** What every reading floor of both blocks is furnished with. */
+export { CHAIR, MAPLE, STEEL, TALL, COLUMN };
+
 const LOW = {
   thing: 'bookStack',
   high: 1.16,
@@ -42,8 +45,8 @@ const CARREL = {
   },
 };
 
-// The four-seat tables and six-seat window carrels have different depths.
-function study(tables, carrels) {
+/** Four-seat tables and six-seat window carrels, each `[x, z, yaw]`, with their chairs. */
+export function study(tables, carrels) {
   return [
     { ...TABLE, places: tables },
     { ...CARREL, places: carrels },
@@ -51,7 +54,8 @@ function study(tables, carrels) {
   ];
 }
 
-const hall = {
+/** Pale vinyl, warm battens and cream walls, on every reading floor. */
+export const hall = {
   serves: 'readingRoom',
   use: undefined,
   floor: { surface: 'paint', colour: 0xfffcc3, wear: 0.14 },
