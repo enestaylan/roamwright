@@ -4,6 +4,7 @@
  * @module
  */
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
+import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -142,6 +143,22 @@ function alongScreens({ every, back, clear, kinds, size: [least, most] }, { isSo
   });
 }
 
+const HEDGE = { side: 1, loose: 0.03, isHedge: true },
+  OVERGROWN = { ...HEDGE, kinds: ['wildHedge'], every: 2.7, needs: 1.1 },
+  WILD = { side: 1, loose: 0.38, needs: 1, kinds: ['lilac', 'thicket', 'lilac', 'underwood'] };
+/** What stands behind the pavements of the quarter's streets: each row right of its line, which is the middle of the street or the kerb of the car park. */
+export const BEHIND_KERBS = [
+  // the old hedge before 24. and the houses after it, higher than a man and long uncut (lojmans/27, 28, 29)
+  { line: '116.1,-746.2 121.7,-757 124.6,-768.8 122.4,-781', plants: [{ ...OVERGROWN, back: 5.3, size: [1.35, 1.75] }, { ...WILD, every: 2.4, back: 6.9, deep: 1, chance: 0.7, size: [0.9, 1.35] }] },
+  // junipers down to the pavement on its other side (lojmans/30)
+  { line: '122.4,-781 124.6,-768.8 123.6,-763.5', plants: [{ kinds: ['spreadingJuniper'], side: 1, every: 1.5, back: 5, deep: 2.2, apart: 1.7, loose: 0.35, needs: 0.9, size: [1.05, 1.5] }] },
+  // the clipped one under the pines of the playground (lojmans/20, 22, 23)
+  { line: '77,-703.6 75.7,-702.2 65,-693.7 61,-687.3', plants: [{ ...HEDGE, kinds: ['privet'], every: 1.9, back: 5.4, needs: 0.8, size: [1.1, 1.3] }] },
+  // over the northern edge of the side car park, and beside the laths at its southern one (lojmans/31, 32, 33)
+  { line: '191,-801.6 156,-801.6', plants: [{ ...WILD, every: 1.75, back: 2, deep: 1.6, apart: 1.5, size: [1, 1.6] }] },
+  { line: '163.5,-786.6 175,-786.6', plants: [{ ...OVERGROWN, back: 1.4, size: [1.2, 1.5] }] },
+].map(({ line, plants }) => ({ line: read(line), width: 0, plants })); // prettier-ignore
+
 /**
  * All that grows here.
  * @param {object} place `roads`, `houses` and `isSoft`, as `standWoodsAmong` takes them.
@@ -163,13 +180,17 @@ export function quarterPlants(place) {
       { every: 0.95, back: [0, 0.2], kinds: BELOW.slice(0, 2), clear: 0.3, size: [0.5, 0.85] },
       { every: 1.1, back: [1.3, 1.9], kinds: BELOW, clear: 0.4, size: [0.6, 1.15] },
     ].flatMap(row => alongScreens(row, place, random)),
-    low = [...[...shrubs.filter(shrub => !isSand(shrub)), ...underGlass].map(shrub => ({ ...shrub, kind: 'underwood' })), ...screen];
+    isFree = (x, z) => [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].every(([dx, dz]) => place.isSoft(x + dx, z + dz)) && !place.houses.some(points => insidePolygon(points, x, z)), // prettier-ignore
+    kerbs = plantWays({ ways: BEHIND_KERBS, isFree, clear: trees.map(({ x, z }) => ({ x, z, r: 0.45 })), seed: 53 }),
+    isByKerb = ({ x, z }) => kerbs.some(one => Math.hypot(one.x - x, one.z - z) < 1.5),
+    loose = [...shrubs.filter(shrub => !isSand(shrub) && !isByKerb(shrub)), ...underGlass].map(shrub => ({ ...shrub, kind: 'underwood' })),
+    low = [...loose, ...screen];
   return {
     trees: [
       ...trees,
       ...alongScreens({ every: 1.5, back: [0.4, 1.4], kinds: SELF_SOWN, clear: 0.5, size: [0.3, 0.72] }, place, random),
       ...LOT_ISLANDS.flatMap(island => island.trees),
     ],
-    low: low.map(({ kind, x, z, size }) => ({ x, z, size, kind, turn: random() * 6.28 })),
+    low: [...low.map(({ kind, x, z, size }) => ({ x, z, size, kind, turn: random() * 6.28 })), ...kerbs],
   };
 }
