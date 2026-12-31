@@ -940,7 +940,7 @@ const wing=gabledWing({name:'Wing',number:2,at:[0,0],turn:0,y:1,x:[0,15],z:[0,9]
 
 ## Houses one can walk into that cost a page nothing until somebody comes near
 
-`houseShell` of `geometry/premises/house-shell.js` ([Parts](part.md)). What of a house is there while nobody is near it: its outside with a painted room behind every window, what bars the way, what is built round it, and what is asked of it from afar: its doors out of doors, its storeys and its courts. A worker makes it, so that a page may open with a hundred houses; the plan of the rooms is read on the page for whoever comes near (`createWalkInBuilding`).
+`houseShell` of `geometry/premises/house-shell.js` ([Groups and places](place.md)). What of a house is there while nobody is near it: its outside with a painted room behind every window, what bars the way, what is built round it, and what is asked of it from afar: its doors out of doors, its storeys and its courts. A worker makes it, so that a page may open with a hundred houses; the plan of the rooms is read on the page for whoever comes near (`createWalkInBuilding`).
 
 ```js
 import { houseShell } from 'roamwright/geometry/premises/house-shell.js';

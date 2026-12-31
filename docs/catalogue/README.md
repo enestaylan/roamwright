@@ -1457,7 +1457,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [horses and dogs that start at an explosion or a scream](motion-animals.md#horses-and-dogs-that-start-at-an-explosion-or-a-scream): `createBeastFright`
 - [horses of a herd or a troop in the bays, greys and blacks horses go in](geometry-animals.md#horses-of-a-herd-or-a-troop-in-the-bays-greys-and-blacks-horses-go-in): `horseCoats`
 - [houses far off that light their windows by night](rendering-towns.md#houses-far-off-that-light-their-windows-by-night): `createPlainHouseMaterials`
-- [houses one can walk into that cost a page nothing until somebody comes near](geometry-premises.md#houses-one-can-walk-into-that-cost-a-page-nothing-until-somebody-comes-near): `houseShell`
 - [houses with plain walls that a fire blackened, for the morning after a sack](rendering-towns.md#houses-with-plain-walls-that-a-fire-blackened-for-the-morning-after-a-sack): `sootOnHouses`
 - [how cows, sheep, goats and bison walk, each in its own way](motion-animals.md#how-cows-sheep-goats-and-bison-walk-each-in-its-own-way): `CATTLE_HABITS`
 - [how far a knee, an ankle or an elbow is bent, from the points of a body](motion-bodies.md#how-far-a-knee-an-ankle-or-an-elbow-is-bent-from-the-points-of-a-body): `angleTo`
@@ -2406,6 +2405,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [horses at a picket line that are detailed only near the visitor](rendering-animals.md#horses-at-a-picket-line-that-are-detailed-only-near-the-visitor): `createStaticBeastLod`
 - [horses under a troop of riders, and the ox carts behind them](rendering-people.md#horses-under-a-troop-of-riders-and-the-ox-carts-behind-them): `createTroopMounts`
 - [houses along my roads without saying where each stands](geometry-towns-g-l.md#houses-along-my-roads-without-saying-where-each-stands): `planHomes`
+- [houses one can walk into that cost a page nothing until somebody comes near](geometry-premises.md#houses-one-can-walk-into-that-cost-a-page-nothing-until-somebody-comes-near): `houseShell`
 - [houses with gabled roofs that keep their look far away](geometry-towns-s-z.md#houses-with-gabled-roofs-that-keep-their-look-far-away): `PITCHED_DEFAULTS`
 - [how a crowd's looks, paces and colours are laid out for the card](rendering-people.md#how-a-crowds-looks-paces-and-colours-are-laid-out-for-the-card): `poseRowFor`
 - [how far any place lies from a town's wall or a lake's shore](geometry-ground.md#how-far-any-place-lies-from-a-towns-wall-or-a-lakes-shore): `polyField`
@@ -3017,7 +3017,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/people](rendering-people.md): 46 components, 18 other modules
 - [rendering/picture](rendering-picture.md): 14 components, 10 other modules
 - [rendering/plants](rendering-plants.md): 20 components, 5 other modules
-- [rendering/premises](rendering-premises.md): 5 components, 7 other modules
+- [rendering/premises](rendering-premises.md): 5 components, 8 other modules
 - [rendering/props](rendering-props.md): 31 components, 0 other modules
 - [rendering/rooms](rendering-rooms.md): 8 components, 2 other modules
 - [rendering/shadows](rendering-shadows.md): 12 components, 0 other modules

@@ -3682,10 +3682,6 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createPlainHouseMaterials` of `rendering/towns/plain-houses.js`: [its smallest example](rendering-towns.md#houses-far-off-that-light-their-windows-by-night).
 
-## Houses one can walk into that cost a page nothing until somebody comes near
-
-`houseShell` of `geometry/premises/house-shell.js`: [its smallest example](geometry-premises.md#houses-one-can-walk-into-that-cost-a-page-nothing-until-somebody-comes-near).
-
 ## Houses with plain walls that a fire blackened, for the morning after a sack
 
 `sootOnHouses` of `rendering/towns/burned-houses.js`: [its smallest example](rendering-towns.md#houses-with-plain-walls-that-a-fire-blackened-for-the-morning-after-a-sack).

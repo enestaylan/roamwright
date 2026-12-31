@@ -35,6 +35,7 @@ building.update(dt, { camera, bodies: [visitor] });
 - `rendering/premises/drawn-cell.js`: One room of a building as meshes, with what lies open over it: its walls at once, under an even light, then its furniture and the light its windows and lamps give, piece by piece over the next frames.
 - `rendering/premises/drawn-door.js`: A door of a building as meshes, moved by whoever comes to it: hinged, sliding or revolving.
 - `rendering/premises/drawn-lift.js`: A lift of a building as meshes: its cabin with its own doors, going up and down in its shaft; the name of the storey it is at, within and beside each landing's doors; and the doors of the landings, which open where it stands and nowhere else.
+- `rendering/premises/drawn-shell.js`: The outside of a building one walks into, as meshes, with a pane in every window: painted, or clear where the room behind it is there.
 - `rendering/premises/late-light.js`: What a light worked out some frames after a mesh was drawn needs of it: its corners, and its light turned as the building stands.
 - `rendering/premises/walk-in-rooms.js`: The rooms of a building one walks into, with their doors and lifts: built as somebody comes near, behind the very doors and windows one sees them by, and only those that can be seen are drawn.
 
@@ -83,7 +84,7 @@ const kit = createWalkInKit({ mirrored: skyTexture });
 kit.update(dt, daylight); // once a frame: the sky's light now, as `updateRoomLight` takes it
 ```
 
-**Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes and the clear exterior windows; `lampLight` the colour of the rooms' lamps, as bright as they burn now. `turns`, `furnisher` and `bakeWorker` are for who builds rooms with it. **Ends:** `dispose()`.
+**Gives back:** `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes and the clear exterior windows; `lampLight` the colour of the rooms' lamps, as bright as they burn now. `awaited` has the houses somebody waits to look into, whose rooms go before all else; `turns`, `furnisher` and `bakeWorker` are for who builds rooms with it. **Ends:** `dispose()`.
 
 ## The sun's shadows in a hall of many things without drawing every one of them
 
