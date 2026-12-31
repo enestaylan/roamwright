@@ -83,19 +83,21 @@ function conversation(x, z, count, wide, turn, seed, y) {
  * @param {number} o.count How many places.
  * @param {number} [o.wide=0.8] Metres from the middle to each.
  * @param {number} [o.turn=0] Radians it is turned.
- * @param {boolean} [o.informal] Vary spacing and facing within the given radius. On for pairs and trios with `rest: 'talk'`. Set to false for a regular circle.
+ * @param {boolean|'after'} [o.informal] Vary spacing and facing within the given radius.
+ *   Use `'after'` to reserve the full circle until `spaceStays` has fitted the group. On for pairs and trios with `rest: 'talk'`. Set to false for a regular circle.
  * @param {number} [o.seed=0] Vary the arrangement at the same location.
  * @param {number} [o.y] The height they rest on, metres; the ground's if left out.
  * @returns {Stay}
  */
 export function ringOf({ x, z, count, wide = 0.8, turn = 0, y, seed = 0, informal = true, ...stay }) {
-  if (informal && stay.rest === 'talk' && !stay.rite && (count === 2 || count === 3))
-    return { spots: conversation(x, z, count, wide, turn, seed, y), ...stay };
+  const friends = informal && stay.rest === 'talk' && !stay.rite && (count === 2 || count === 3);
+  if (friends && informal !== 'after') return { spots: conversation(x, z, count, wide, turn, seed, y), ...stay };
   const back = ['cross', 'ground', 'lie', 'prone'].includes(stay.rest) ? HIPS_AHEAD : 0,
     spots = Array.from({ length: count }, (_, i) => {
       const yaw = turn + (i / count) * TAU;
       return { x: x - Math.sin(yaw) * (wide + back), z: z - Math.cos(yaw) * (wide + back), yaw, ...(y !== undefined && { y }) };
     });
+  if (friends) return { spots, ...stay, conversation: { wide, turn, seed } };
   return { spots, ...stay };
 }
 

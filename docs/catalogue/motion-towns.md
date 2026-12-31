@@ -640,7 +640,7 @@ const [{ x, z, yaw }] = home.bodies;
 import { ringOf } from 'roamwright/motion/towns/place-spots.js';
 import { counterBlocks, spaceStays } from 'roamwright/motion/towns/standing-room.js';
 const ways = [{ line: [[0, 0], [10, 0]], width: 3 }];
-const stays = [ringOf({ x: 4, z: 0, rest: 'talk', count: 2, wide: 0.55 })];
+const stays = [ringOf({ x: 4, z: 0, rest: 'talk', count: 2, wide: 0.55, informal: 'after' })];
 const posts = [{ spots: [[4, 0.4, 0]] }];
 const [court] = spaceStays([{ ways, stays, blocks: counterBlocks(posts), heightAt: () => 0 }], { reserved: [{ x: 4, z: 1 }] });
 ```

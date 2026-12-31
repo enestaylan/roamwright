@@ -7,6 +7,7 @@ import { layPlaces } from '../motion/towns/place-layout.js';
 import { lessonHours, shareAt } from '../motion/towns/place-hours.js';
 import { mulberry32 } from '../math/numbers/random.js';
 import { PLACE_PEOPLE, createPlacePeople } from '../motion/towns/place-people.js';
+import { spaceStays } from '../motion/towns/standing-room.js';
 import { partiesOf } from '../motion/towns/place-parties.js';
 import { onBench, onRoundSteps, pictureOf, ringOf, rowAlong, strewn } from '../motion/towns/place-spots.js';
 
@@ -45,6 +46,21 @@ test('friends stand at different distances, turned into the conversation even wh
   assert.deepEqual(ringOf({ ...fixed, rest: 'talk', informal: false }).spots, ringOf(fixed).spots);
   assert.deepEqual(ringOf(fixed).spots[0], { x: 0, z: 0, yaw: 0 });
   assert.deepEqual(ringOf({ ...fixed, count: 1, rest: 'talk' }).spots[0], { x: 0, z: 0, yaw: 0 });
+});
+
+test('friends keep the full reservation until every neighbour has a place', () => {
+  const options = { x: 0, z: 1, count: 2, wide: 0.55, rest: 'talk' },
+    near = ringOf({ ...options, z: 3.28, informal: false }),
+    fit = (informal, isFree = () => true) => {
+      const stays = [ringOf({ ...options, informal }), near];
+      return spaceStays([{ ways: [], stays, heightAt: () => 0, isFree }])[0].stays;
+    },
+    [regular, neighbour] = fit(false),
+    [friends, beside] = fit('after');
+  assert.notDeepEqual(neighbour.spots, near.spots);
+  assert.deepEqual(beside, neighbour);
+  assert.notDeepEqual(friends.spots, regular.spots);
+  assert.deepEqual(fit('after', (x, z) => z > 0.5)[0].spots, regular.spots);
 });
 
 const DAY = { out: lessonHours({ first: 8.5, long: 5 / 6, gap: 1 / 6, count: 9 }), stay: 0.6 },
