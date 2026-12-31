@@ -46,6 +46,7 @@ export const crownOver = ({ words, own }) => own?.at(-1)?.crown ?? words?.crown;
  * @property {{ bars: number, thick?: number, out?: number, upright?: boolean, colour?: number }} [guard] Thin bars before the pane, evenly apart from sill to head, or from side to side where
  *   `upright`: a shop's grille, a ground floor's bars. `thick` 0.022 and `out` of the pane 0.07 metres; of the frame's colour unless they say.
  * @property {object[]} [rows] More windows in the same storey, over or under these: each what it says otherwise, as `{ sill, head, width, every }`.
+ * @property {boolean} [backed] Glazing over a solid inner wall. Its outer pane stays when the room opens.
  * @property {string} [room] What a window shows from afar (`ROOM`); if not said, by the use and the size of the room behind it a `'hall'` or an `'office'`; `'school'` for a faculty's, with its blinds.
  * @property {{ surface?: string, colour: number }} [under] A panel under it, down to the floor or to the window below.
  * @property {{ surface?: string, colour: number }} [over] And one over it.

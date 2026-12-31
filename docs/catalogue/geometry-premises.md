@@ -139,6 +139,7 @@ import { buildHallLanternOutside } from 'roamwright/geometry/premises/hall-lante
 const lantern = { foot: 7, eye: 3.4, rise: 4, dome: { high: 3.4 } }, // a hall of prayer, a reading room
   chapel = { sides: 4, foot: 5, eye: 1.8, rise: 5, tiers: 1, dome: { high: 4.5, point: 0.6, ribs: 8 } },
   market = { sides: 12, foot: 9, eye: 5, rise: 3, tiers: 3, dome: null }; // a round light of glass in the roof
+lantern.lining = { surface: 'veneer', course: 0.8, border: 0x825739, rosette: 0x674127 };
 const building = readBuilding({
   name: 'Reading room',
   outline: [[0, 0], [0, 18], [18, 18], [18, 0]],
@@ -548,6 +549,7 @@ import { layColonnade } from 'roamwright/geometry/premises/colonnade.js';
 const faces = new CityFaces();
 const made = layColonnade({ line: [[0, 0], [8, 1], [14, 5]], high: 4.6, every: 4, overhang: 1, pair: 0.85, column: { kind: 'square', broad: 0.55 } });
 made.build(faces);
+layColonnade({ line: [[0, 0], [1, 0]], column: { kind: 'fluted', broad: 1, engaged: true, flutes: 28 }, beam: null }).build(faces);
 ```
 
 **Gives back:** `columns` with their `x`, `z`, `kind` and `broad`.
@@ -971,6 +973,19 @@ console.log(climbs[0].part, climbs[0].footAt(climbs[0].u0)); // flight, and how 
 
 **Gives back:** Round stairs have none.
 
+## Raised bands of stone, clay or metal over a door or along a wall
+
+`buildRelief` of `geometry/premises/front-relief.js` ([Parts](part.md)). A shallow relief cast in bands on a wall. Give the centre lines in the wall's own metres, from the bottom left of the ornament. A band follows its bends in one piece. Give crossing bands different depths so that the one in front casts a shadow over the other.
+
+```js
+import { CityFaces, OPEN_SKY, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { buildRelief } from 'roamwright/geometry/premises/front-relief.js';
+
+const faces = new CityFaces();
+faces.place(wallFrame([0, 0], [8, 0], 0).frame, OPEN_SKY);
+buildRelief(faces, { left: 2, bottom: 4, runs: [{ line: [[0, 0], [2, 1], [4, 0]], width: 0.25 }] });
+```
+
 ## Security cameras, bulkhead lamps, wifi boxes, alarm boxes and meter boxes on the walls of a house
 
 `layWallService` of `geometry/premises/wall-services.js` ([Parts](part.md)). The small things on the outer walls of a house of today: a camera under its dark dome, the lamp over a side door, the box of a wireless network, the alarm's, the meters' beside a door. They go into the faces of the wall, so that they cost no draw of their own, and the lamp and the alarm's light burn by night. Worker-safe.
@@ -1332,7 +1347,7 @@ build(faces, panes);
 
 ## The rails of a stair and of the floor's edge over it, in one piece round its turns
 
-`stairRails` of `geometry/premises/stair-rails.js` ([Parts](part.md)). The rails of a building's stairs: in one piece up the flights, round each turn and on to the next storey, round the edge of the floor over them, and a hand along the wall where a wall is beside them. No side over a drop is left without one. Worker-safe.
+`stairRails` of `geometry/premises/stair-rails.js` ([Parts](part.md)). The rails of a building's stairs: in one piece up the flights, round each turn and on to the next storey, round the edge of the floor over them, and a hand along the wall where a wall is beside them. On a stair with `rail: { parapet: { colour: 0xb7ac93, gap: 0.25 } }` only the floor opening gets a low wall, capped in the wood of the hand. The gap in metres is measured down from the hand to the cap. No side over a drop is left without one. Worker-safe.
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
@@ -1342,7 +1357,7 @@ const building = readBuilding({
   name: 'Two storeys',
   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
   storeys: [
-    { height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] }, stairs: [{ area: [2, 2, 7, 4.8], up: '+x', turns: 1 }] },
+    { height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] }, stairs: [{ area: [2, 2, 7, 4.8], up: '+x', turns: 1, rail: { parapet: { colour: 0xb7ac93 } } }] },
     { height: 3.4, rooms: { name: 'gallery' } },
   ],
 });

@@ -9,6 +9,7 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { dressRoom } from '../geometry/premises/room-dressing.js';
 import { buildRail, joinRails } from '../geometry/premises/level-faces.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
+import { buildStairRail } from '../geometry/premises/stair-rail-faces.js';
 import { railsOfStairs } from '../geometry/premises/stair-rails.js';
 import { fallsIn } from './falls-in.js';
 import { looksOut } from './looks-out.js';
@@ -85,6 +86,27 @@ test('the rail between two flights is one piece, and goes on into that of the st
   assert.equal(ends.filter(end => end.every((value, axis) => close(value, inner[0].body.at(-1)[axis]))).length, 2);
 });
 
+test('a capped wall follows the stair opening without moving the hand, closing the flights or changing a guard', () => {
+  const parapet = { colour: 0xb7ac93, gap: 0.28 },
+    rails = rail => railsOfStairs(house({ wide: 8, deep: 9, stair: { rail } })),
+    plain = rails({}),
+    capped = rails({ parapet });
+  assert.equal(capped.length, plain.length);
+  assert.ok(capped.some(edge => edge.parapet));
+  for (const [i, edge] of capped.entries()) {
+    assert.deepEqual(edge.guards, plain[i].guards);
+    assert.deepEqual(edge.line, plain[i].line);
+    assert.equal(plain[i].parapet, undefined);
+    if (!edge.parapet) continue;
+    assert.deepEqual(edge.parapet, parapet);
+    assert.ok(edge.body.every(point => point[1] >= 3.5 + edge.high));
+    const faces = new CityFaces();
+    buildStairRail(faces, edge);
+    const cap = Math.min(...edge.body.map(point => point[1])) - parapet.gap;
+    assert.ok(faces.position.subarray(0, faces.faces * 12).some((value, k) => k % 3 === 1 && close(value, cap, 1e-5)));
+  }
+});
+
 test('a closed parapet and panes in place of bars', () => {
   const count = rail => {
     const building = house({ wide: 8, deep: 9, stair: { rail } }),
@@ -139,6 +161,45 @@ test('the rail of a gallery goes round its corners in one piece, and along a rou
       const far = Array.from({ length: faces.faces * 4 }, (_, i) => i).filter(i => up[i] > 4.02).map(i => Math.hypot(faces.position[i * 3], faces.position[i * 3 + 2])); // prettier-ignore
       assert.ok(Math.max(...far) - Math.min(...far) < 0.19, `${Math.min(...far)} to ${Math.max(...far)}`);
     }
+});
+
+test('the wall below the edge of a gallery stands out before it, and its top is closed', () => {
+  const building = readBuilding({
+      ...{ name: 'House', outline: [[0, 0], [0, 8], [12, 8], [12, 0]] }, // prettier-ignore
+      storeys: [
+        { height: 3.5, rooms: { cut: 'x', at: [6], parts: [{ name: 'hall', doors: [{ at: [3, 0], wide: 1.8 }] }, { name: 'room', doors: ['hall'] }] } }, // prettier-ignore
+        {
+          height: 3.5,
+          rooms: { cut: 'x', at: [6], parts: [{ name: 'void', over: 'hall', sides: { gallery: 'open' } }, { name: 'gallery' }] },
+        },
+      ],
+    }),
+    {
+      faces: { position, normal, faces },
+    } = buildCell(
+      building,
+      building.cells.find(({ rooms }) => rooms.some(({ name }) => name === 'void')),
+    );
+  const tops = Array.from({ length: faces }, (_, i) => [0, 1, 2, 3].map(k => [...position.subarray((i * 4 + k) * 3, (i * 4 + k) * 3 + 3)]))
+    .filter((corners, i) => normal[i * 16 + 1] > 0.99 && corners.every(([x, y]) => x > 5.9 && x < 6.01 && close(y, 3.2)))
+    .map(corners => corners.map(([, , z]) => z));
+  const long = tops.reduce((sum, zs) => sum + Math.max(...zs) - Math.min(...zs), 0);
+  assert.ok(long > 7.2, `${long.toFixed(2)} m of it are closed`);
+});
+
+test('a porch may stand open before the doors of a house, and a hall with a stair may not', () => {
+  const told = (first, stairs = []) =>
+    readBuilding({
+      ...{ name: 'House', outline: [[0, 0], [0, 12], [8, 12], [8, 0]] }, // prettier-ignore
+      storeys: [
+        { height: 3.5, rooms: { cut: 'z', at: [3], parts: [{ name: 'porch', doors: [{ at: [4, 0], wide: 2, kind: 'open' }] }, { name: 'hall', ...first }] }, stairs }, // prettier-ignore
+        { height: 3.5, rooms: { name: 'upper' } },
+      ],
+    });
+  const stairs = [{ area: [0.7, 6, 4.1, 11], up: '+z', turns: 1, wide: 1.6 }];
+  assert.deepEqual(looksOut(told({ doors: ['porch'] }, stairs)), []);
+  const open = looksOut(told({ sides: { porch: 'open' } }, stairs));
+  assert.ok(open.length && open.every(({ what }) => what === 'no door in the wall porch|out'));
 });
 
 test('where a room narrows to less than its wall, a doorway into it stands beside, and no look goes out of the house', () => {

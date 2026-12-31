@@ -35,7 +35,7 @@ export const EAST_MEDIAN = {
   points: [...down.filter(([, z]) => z >= -1291), [1399.5, -1.5], ...up.filter(([, z]) => z >= -1309.7)],
   surface: 'setts',
   group: 'paving',
-  colour: 0x999998,
+  colour: 0x98948c,
   wear: 0.56,
   seed: 3,
   kerbColour: 0xcac9c4,

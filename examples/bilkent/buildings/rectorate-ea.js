@@ -65,9 +65,10 @@ const GALLERY = [
   ...[-7.4, -4.9, 5.3, 7.6].map((z, i) => ({ thing: 'hangingIvy', ivy: { wide: 1.7, long: [1.5, 0.9, 1.1, 1.7][i] }, y: 0.98, places: [[-5.86, z, EAST]] })),
   { thing: 'wallGlobe', y: 0.4, places: [[-5.86, -7.2, EAST], [-5.86, 1.2, EAST]] },
 ]; // prettier-ignore
+// (the walls round the roof are thicker: the floor before their doors is broad enough there too)
 const STAIR_TOWERS = [
-  { area: [-12.9, -46.2, -9.7, -42], up: '-z', turns: 1, wide: 1.3 },
-  { area: [-13, 42.1, -9.8, 46.1], up: '+z', turns: 1, wide: 1.3 },
+  { area: [-12.9, -46.2, -9.7, -42.2], up: '-z', turns: 1, wide: 1.3 },
+  { area: [-13, 42.3, -9.8, 46.1], up: '+z', turns: 1, wide: 1.3 },
 ];
 const MAIN_STAIR = { area: [-13.3, 0.6, -9.9, 6], up: '+z', turns: 1, wide: 1.6 };
 const LIFTS = LIFTS_AT.map(z => ({

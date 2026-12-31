@@ -25,6 +25,7 @@ import { ceilingOver, columnsOf } from './building-solids.js';
 import { innerWalls } from './inner-walls.js';
 
 const LAMP = [1.26, 0.36], // metres across the casing of a flat lamp
+  FREE = 0.12, // metres from the casing of a flat lamp to a wall
   farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
 
 // What of a room's floor lies in the room itself. Where the plan narrows to less than a wall is thick, the face of that wall lies past the room's open side, in the
@@ -78,7 +79,7 @@ export function ceilingParts(building, room, within) {
 export function lampPlaces(room, covered) {
   const { every, size: asked } = room.lamps,
     size = typeof asked === 'number' ? [asked, asked] : asked,
-    columns = size && room.told?.columns ? columnsOf(room) : [],
+    columns = room.told?.columns ? columnsOf(room) : [],
     hung = [];
   if (size !== undefined && (!Array.isArray(size) || size.length !== 2 || size.some(side => !Number.isFinite(side) || side <= 0)))
     throw new RangeError('A ceiling lamp needs a positive diameter or two positive dimensions in metres');
@@ -89,15 +90,16 @@ export function lampPlaces(room, covered) {
     const [xs, zs] = [part.map(p => p[0]), part.map(p => p[1])],
       [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)],
       [across, down] = [Math.max(1, Math.round((x1 - x0) / every)), Math.max(1, Math.round((z1 - z0) / every))],
-      [long, wide] = size ?? (x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]]);
+      usual = size ?? (x1 - x0 > z1 - z0 ? LAMP : [LAMP[1], LAMP[0]]);
     if (x1 - x0 < 0.6 || z1 - z0 < 0.6) continue;
     for (let i = 0; i < across; i++)
       for (let k = 0; k < down; k++) {
-        const x = x0 + ((x1 - x0) * (i + 0.5)) / across,
-          z = z0 + ((z1 - z0) * (k + 0.5)) / down;
-        if (!convexHas(part, x, z, size)) continue;
-        if (size && columns.some(post => Math.abs(post.x - x) * 2 < long + post.wide && Math.abs(post.z - z) * 2 < wide + post.wide))
-          continue;
+        const spot = [x0 + ((x1 - x0) * (i + 0.5)) / across, z0 + ((z1 - z0) * (k + 0.5)) / down];
+        if (!convexHas(part, ...spot, size)) continue;
+        const place = size ? { x: spot[0], z: spot[1], long: usual[0], wide: usual[1] } : clearOfWalls(part, covered, columns, spot, usual);
+        if (!place) continue;
+        const { x, z, long, wide } = place;
+        if (columns.some(post => isUnder(post, place))) continue;
         if (
           hung.some(
             lamp =>
@@ -106,15 +108,41 @@ export function lampPlaces(room, covered) {
           )
         )
           continue;
-        // A level fitting meets a slope at its lowest corner. Reserve the same height for the casing and its light.
-        const high = room.lid
-          ? Math.min(...[-1, 1].flatMap(u => [-1, 1].map(w => room.lid.at(x + (u * long) / 2, z + (w * wide) / 2))))
-          : undefined;
-        hung.push({ x, z, long, wide, high });
+        hung.push(place);
       }
   }
-  return hung;
+  // the grid may miss a narrow slanting room altogether: it has one lamp in its middle
+  if (!hung.length && !size && covered.length) {
+    const widest = covered.reduce((best, part) => (polygonArea(part) > polygonArea(best) ? part : best)),
+      only = clearOfWalls(widest, covered, columns, middleOf(widest), LAMP);
+    if (only) hung.push(only);
+  }
+  // A level fitting meets a slope at its lowest corner. Reserve the same height for the casing and its light.
+  const highAt = ({ x, z, long, wide }) =>
+    Math.min(...[-1, 1].flatMap(u => [-1, 1].map(w => room.lid.at(x + (u * long) / 2, z + (w * wide) / 2))));
+  return hung.map(place => ({ ...place, high: room.lid ? highAt(place) : undefined }));
 }
+
+const middleOf = part => [0, 1].map(axis => part.reduce((sum, p) => sum + p[axis], 0) / part.length);
+
+// Where a lamp of no told size hangs whole under the ceiling, `FREE` from every wall: at its spot of the grid, or as little as it takes nearer to the middle of
+// its piece, turned if need be. Where it is too narrow for that a small square one hangs, close to the wall if it must; in a sliver none.
+function clearOfWalls(part, covered, columns, [x, z], usual) {
+  const middle = middleOf(part);
+  for (const [long, wide, free = FREE] of [usual, [usual[1], usual[0]], [LAMP[1], LAMP[1]], [LAMP[1], LAMP[1], 0.01]])
+    for (let share = 0; share <= 1; share += 0.1) {
+      const at = [x + (middle[0] - x) * share, z + (middle[1] - z) * share],
+        isWhole = [-1, 1].every(u =>
+          [-1, 1].every(w => covered.some(piece => convexHas(piece, at[0] + u * (long / 2 + free), at[1] + w * (wide / 2 + free)))),
+        );
+      const place = { x: at[0], z: at[1], long, wide };
+      if (isWhole && !columns.some(post => isUnder(post, place))) return place;
+    }
+  return null;
+}
+
+// Whether a column stands where a lamp would hang.
+const isUnder = (post, { x, z, long, wide }) => Math.abs(post.x - x) * 2 < long + post.wide && Math.abs(post.z - z) * 2 < wide + post.wide;
 
 // The corner nearest each edge must still be under the ceiling, even beside an angled skylight.
 const convexHas = (part, x, z, size) =>

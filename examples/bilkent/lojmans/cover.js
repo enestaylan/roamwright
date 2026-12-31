@@ -5,6 +5,7 @@
  */
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { BANK_COVER } from '../around/market-bank.js';
+import { PINE_FLOOR } from '../data/northern-verges.js';
 import { PARTS, QUARTER } from './wood.js';
 
 // soft: metres over which it goes over into what is beside it
@@ -32,4 +33,5 @@ export const quarterCover = () => [
   { points: HILL, soft: 6, dry: 0.7, damp: 0.02, worn: 0.24, stony: 0.12, tones: { straw: 0x958b68, earth: 0x887862, grass: 0x6a6d45 } },
   { points: QUARTER, soft: 5, dry: 0.58, damp: 0.05, worn: 0.32, tones: { straw: 0x8e8362, earth: 0x837460, grass: 0x626a42 } },
   ...[...PARTS, ...BANK_COVER].filter(({ cover }) => cover).map(({ points, cover }) => ({ ...LIES[cover], points })),
+  { points: readMapLine(PINE_FLOOR.line), ...PINE_FLOOR.cover },
 ];

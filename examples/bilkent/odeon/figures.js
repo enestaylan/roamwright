@@ -29,6 +29,7 @@ export const HOUSE = Object.freeze({
   // and past `open` a deck on columns
   loggia: { x0: 9.3, x1: 17.2, open: 38.5, z1: 43.5, low: 9.5, top: 12.6, bay: 27 },
   glass: { x: 13, top: 3.9 },
+  stair: { steps: 22, tread: 0.37, top: { x: 25.2, z: 44.6 } }, // the corner from which both wings of the stair fold out
 });
 
 /** What the map, the search and the labels tell of it besides its name. */
@@ -142,10 +143,11 @@ export const COURT = Object.freeze({
   north: -66,
   south: 58,
   setts: [
-    ...[[28.7, -66, 47, -34.3], [28.7, -34.3, 44.6, -17.5], [28.7, -17.5, 41.5, 10], [28.7, 10, 44.6, 26.6], [28.7, 26.6, 47, 32]], // prettier-ignore
+    ...[[28.7, -66, 47, -54], [34, -54, 47, -38], [28.7, -38, 47, -34.3], [28.7, -34.3, 44.6, -17.5], [28.7, -17.5, 41.5, 10], [28.7, 10, 44.6, 26.6], [28.7, 26.6, 47, 32]], // prettier-ignore
     ...[[9, -28, 28.7, 22], [9, -66, 28.7, -54], [37.2, 32, 47, 58]], // prettier-ignore
   ],
-  slabs: [[9, -54, 28.7, -28], [9, 22, 28.7, 58], [28.7, 32, 37.2, 58]], // prettier-ignore
+  slabs: [[9, -54, 28.7, -28], [28.7, -54, 34, -38], [9, 22, 28.7, 58]], // prettier-ignore
+  southYard: [28.7, 32, 37.2, 58], // where the drain turns east from the foot of the folded stair
   poles: { from: [62.1, -50], to: [61.6, -36.5], count: 14, high: 9 }, // for flags, in a row
   fountain: { x: 51.4, z: -2.8, radius: 7.3 },
   planters: [[44.6, -34.3, 50.4, -17.5], [44.6, 10, 50.4, 26.6]], // prettier-ignore

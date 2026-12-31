@@ -67,7 +67,7 @@ const bowling = {
           [73.9, 29],
         ],
         wide: 0.36,
-        deep: 0.65,
+        deep: 0.85, // down behind the boards and the screens that hang on it
         colour: CHALK,
       },
     ],

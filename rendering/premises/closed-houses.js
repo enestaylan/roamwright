@@ -28,11 +28,12 @@ import { CLOSED_CELL, closedSquares } from '../../geometry/premises/closed-squar
 import { addHouses } from '../../motion/solids/house-solids.js';
 import { comersOf } from '../../motion/visitor/world-comers.js';
 import { createPrismField } from '../../motion/solids/prism-field.js';
-import { drawAround } from './drawn-around.js';
+import { drawAround, waitAround } from './drawn-around.js';
 import { cityMesh } from '../towns/city-mesh.js';
 
 // Doors and glass stay in the wall batch. Only the fittings around the building need to come and go.
-function detailOf(plan, group, kit, spaces, list) {
+function detailOf(plan, group, kit, spaces, list, places) {
+  const waiting = waitAround(places, plan, plan.around);
   const radius = Math.max(...plan.outline.map(([x, z]) => Math.hypot(x, z))),
     [x, z] = plan.at;
   let removals = null;
@@ -43,7 +44,7 @@ function detailOf(plan, group, kit, spaces, list) {
     const building = readBuilding(plan),
       place = placePrism(building),
       matrix = new THREE.Matrix4().makeRotationY(building.turn).setPosition(x, building.y, z),
-      beside = drawAround({ building, around: plan.around, kit, matrix, list, yieldFrame }),
+      beside = drawAround({ building, around: plan.around, kit, matrix, list, yieldFrame, places, place: waiting?.place }),
       hold = solids => {
         if (!spaces || !solids.length || own !== removals) return;
         const field = createPrismField(solids.map(place));
@@ -57,9 +58,13 @@ function detailOf(plan, group, kit, spaces, list) {
   function remove() {
     if (removals) for (const undo of removals) undo();
     removals = null;
+    waiting?.place.again();
   }
   return {
-    remove,
+    remove() {
+      remove();
+      waiting?.place.drop();
+    },
     update(eye, reach) {
       const distance = Math.hypot(eye.x - x, eye.z - z) - radius;
       if (!removals && distance < reach) {
@@ -105,7 +110,7 @@ export function standClosedHouses({
   const group = new THREE.Group(),
     houses = [],
     held = [],
-    details = plans.filter(plan => plan.around).map(plan => detailOf(plan, group, kit, spaces, list)),
+    details = plans.filter(plan => plan.around).map(plan => detailOf(plan, group, kit, spaces, list, comers?.places)),
     eye = new THREE.Vector3(),
     pending = new Set(),
     takeAway = [];

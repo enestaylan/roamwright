@@ -94,8 +94,9 @@ const SCALE = 'uLook.x',
   WALL_LAMP = 'uMore.z',
   ROOF_TILE = 'uFloors.x';
 
-// Metres that an edge is worn round by where a stuff does not say (`worn`): dressed stone and plaster, and the thin edge of a roof's tiles or boards.
-const WORN_BY = Object.freeze({ tri: 0.012, roof: 0.009, tile: 0.006 });
+// Metres that an edge is worn round by where a stuff does not say (`worn`): dressed stone and plaster, and the thin edge of a roof's tiles or boards,
+// one number for both, since they share a shader program.
+const WORN_BY = Object.freeze({ tri: 0.012, roof: 0.008, tile: 0.008 });
 
 /** @returns {Record<string, { value: unknown }>} The uniforms such materials read where no world gives its own: a dry day. */
 export function defaultSurfaceUniforms() {

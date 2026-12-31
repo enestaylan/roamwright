@@ -52,21 +52,62 @@ export function* furnitureMeshes(fits) {
 export const goodsOf = fits => fits.filter(({ stock }) => stock.length).map(({ stock: rows, matrix }) => ({ rows, matrix }));
 
 /**
- * The same as plain arrays, for a page to make its meshes of.
+ * What stands round a house, as a room without walls that nothing dresses: a thing at a time.
+ *
+ * @param {{ name: string, style: object, things: object[] }} open The house's name and style, and its things (`layAround`).
+ * @param {object} [o] As `fittingSteps` takes them.
+ * @returns {Generator} The steps, as `fittingSteps` gives them.
+ */
+export function openSteps({ name, style, things }, o) {
+  const room = { id: null, name, y: 0, told: { things, dressing: null } };
+  return fittingSteps({ name, style, rooms: [], stairs: [], walls: [] }, room, [], o);
+}
+
+const partsOf = ({ attributes, index }) =>
+  Object.fromEntries(
+    Object.entries({ ...attributes, ...(index && { index }) }).map(([name, attribute]) => [name, attributeStore(attribute).array]),
+  );
+
+// The meshes of one stuff as one: a terrace has some two hundred, each a draw of its own.
+function* asOne(meshes) {
+  const byKind = Map.groupBy(meshes, ({ stuff, parts }) => `${stuff} ${Object.keys(parts)}`),
+    joined = [];
+  for (const those of byKind.values()) {
+    const [{ stuff, thins, parts: first }] = those,
+      parts = {};
+    let corners = 0;
+    for (const name of Object.keys(first)) {
+      const array = (parts[name] = new (name === 'index' ? Uint32Array : first[name].constructor)(
+        those.reduce((sum, { parts: own }) => sum + own[name].length, 0),
+      ));
+      let at = 0;
+      corners = 0;
+      for (const { parts: own } of those) {
+        if (name === 'index') for (let i = 0; i < own.index.length; i++) array[at + i] = own.index[i] + corners;
+        else array.set(own[name], at);
+        at += own[name].length;
+        corners += own.position.length / 3;
+        yield;
+      }
+    }
+    joined.push({ stuff, thins, parts });
+  }
+  return joined;
+}
+
+/**
+ * The same as plain arrays, for a page to make its meshes of; of what stands in the open round a house one mesh for each stuff.
  *
  * @param {object} o
- * @param {object} o.plan As `readBuilding` takes it. @param {number} o.id The room's number in it. @param {number[][][]} o.within Its floor within its walls (`buildCell`). @param {boolean} [o.isStocked=false] Whether somebody paints the goods on its shelves: they come as `goods`, else they are among the meshes.
+ * @param {object} o.plan As `readBuilding` takes it. @param {object} [o.open] What stands round a house (`openSteps`), in place of a room: nothing else need be told. @param {number} o.id The room's number in it. @param {number[][][]} o.within Its floor within its walls (`buildCell`). @param {boolean} [o.isStocked=false] Whether somebody paints the goods on its shelves: they come as `goods`, else they are among the meshes.
  * @returns {Generator<void, { meshes: { stuff: string, thins: boolean, parts: object }[], solids: object[], occluders: object[], lamps: object[], goods: ReturnType<typeof goodsOf> }>} `parts` as `geometryOf` takes them.
  */
-export function* furnishedRoom({ plan, id, within, isStocked = false }) {
-  const building = readBuilding(plan),
-    { fits, solids, occluders, lamps } = yield* fittingSteps(building, building.rooms[id], within, { isStocked }),
+export function* furnishedRoom({ plan, open = null, id, within, isStocked = false }) {
+  const building = open ? null : readBuilding(plan),
+    { fits, solids, occluders, lamps } = yield* open
+      ? openSteps(open, { isStocked })
+      : fittingSteps(building, building.rooms[id], within, { isStocked }),
     made = yield* furnitureMeshes(fits),
-    meshes = made.map(({ stuff, thins, geometry: { attributes, index } }) => ({
-      ...{ stuff, thins },
-      parts: Object.fromEntries(
-        Object.entries({ ...attributes, ...(index && { index }) }).map(([name, attribute]) => [name, attributeStore(attribute).array]),
-      ),
-    }));
-  return { meshes, solids, occluders, lamps, goods: goodsOf(fits) };
+    meshes = made.map(({ stuff, thins, geometry }) => ({ stuff, thins, parts: partsOf(geometry) }));
+  return { meshes: open ? yield* asOne(meshes) : meshes, solids, occluders, lamps, goods: goodsOf(fits) };
 }

@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
-const SCRIPT = resolve(import.meta.dirname, '../scripts/main-as-pushed.sh');
+const SCRIPT = resolve(import.meta.dirname, 'main-as-pushed.sh');
 
 test('a branch in its own worktree takes main in as it is pushed, and no release that is still under test', t => {
+  if (!existsSync(resolve(import.meta.dirname, '../.git'))) return t.skip('a copy with no repository of its own: git is not to run here');
   const root = mkdtempSync(join(tmpdir(), 'main-as-pushed-')),
     home = join(root, 'home'),
     side = join(root, 'side'),
@@ -17,7 +18,7 @@ test('a branch in its own worktree takes main in as it is pushed, and no release
     add = (where, message) => git(where, 'commit', '-q', '--allow-empty', '-m', message),
     asks = () => spawnSync('sh', [SCRIPT], { cwd: side, env, encoding: 'utf8' });
   t.after(() => rmSync(root, { recursive: true }));
-  execFileSync('git', ['init', '-q', '-b', 'main', home], { env });
+  if (spawnSync('git', ['init', '-q', '-b', 'main', home], { env }).status !== 0) return t.skip('git does not run here');
   add(home, 'one');
   git(home, 'worktree', 'add', '-q', '-b', 'side', side);
   add(side, 'work of its own');

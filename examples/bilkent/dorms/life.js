@@ -96,8 +96,8 @@ const WORKING = [[7.4, 0], [7.5, 1], [16.9, 1], [17, 0]]; // prettier-ignore
 export const POSTS_HERE = [
   { at: { rake: 1 }, minutes: [0.5, 1.4], hours: WORKING, look: 'gardener', spots: [[-90.6, 588, 1.2], [-92.4, 590.4, 0.4], [-94, 588.6, 2.2]] },
   { at: { rake: 1 }, minutes: [0.5, 1.4], hours: WORKING, look: 'gardener', spots: [[-212, 575, 1.2], [-214, 572, 0.2], [-216, 576, 2.6]] },
-  { at: { sweep: 1 }, minutes: [0.3, 0.9], hours: WORKING, look: 'sweeper', spots: [[-17.4, 514, 1.4], [-17, 517.6, 0.2], [-16.4, 521, 0]] },
-  { at: { sweep: 1 }, minutes: [0.3, 0.9], hours: WORKING, look: 'sweeper', spots: [[-66.2, 546, 0.2], [-66.6, 550, 0], [-66.9, 554, 0.3]] },
+  { at: { sweep: 1 }, minutes: [0.3, 0.9], hours: WORKING, look: 'sweeper', spots: [[-17.4, 514, 1.4], [-18.2, 516.8, 0.2], [-18.6, 519.8, 0]] },
+  { at: { sweep: 1 }, minutes: [0.3, 0.9], hours: WORKING, look: 'sweeper', spots: [[-65.6, 546, 0.2], [-65.8, 550, 0], [-66, 554, 0.3]] },
 ]; // prettier-ignore
 
 /** Cats, as every dormitory has them: by the canteen's tables, on the steps of 73 and at the door of 78. */

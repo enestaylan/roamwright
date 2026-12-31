@@ -1,12 +1,13 @@
 /**
  * The campus market north of EE (OpenStreetMap way 194709274; map data © OpenStreetMap contributors, ODbL): one long hall of goods under a low roof of yellowish sheet, a store behind it, a café at
  * its south end, a yellow gabled porch before its two doors. In metres from the middle between them, turned as it stands. Its goods are `data/groceries.js`.
- * Known: outline, the east front and its porch. Guessed: everything within.
+ * Known: outline, east porch and north service front. Estimated: room layout and how the loading doors open.
  *
  * @module
  */
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 import { aprons, street, shopDoors, porch, signs } from '../meteksan-front.js';
+import { yardDoor, yardFittings, yardFronts } from '../meteksan-yard.js';
 import { GOODS as G, TICKETS as tickets } from '../data/groceries.js';
 
 const SHEET = 0x464952,
@@ -97,8 +98,9 @@ const STORE = [
   { thing: 'steelShelves', wide: 2, places: [[-15.05, -11, EAST], [-15.05, -13.2, EAST], [-15.05, -15.4, EAST]] }, // prettier-ignore
   { thing: 'steelShelves', wide: 2, places: [[-9.6, -9.75, NORTH], [-7.4, -9.75, NORTH]] }, // prettier-ignore
   { thing: 'refrigerator', places: [[-5.9, -10.1, WEST], [-5.9, -11, WEST]] }, // prettier-ignore
+  { thing: 'palletPile', places: [[-11.2, -11.4, 0.05], [-9.6, -11.4, -0.1]], goods: { goods: { form: 'carton', wide: 0.3, high: 0.22, deep: 0.26, labels: ['su', 'cay'], layers: 3, run: 9 } } }, // prettier-ignore
   { thing: 'trolley', places: [[-7.6, -14.3, 0.3]] },
-  { thing: 'trolleyRow', count: 4, grip: 0x3c6a4a, places: [[-8.4, -17.9, EAST]] },
+  { thing: 'trolleyRow', count: 4, grip: 0x3c6a4a, places: [[-13.4, -15.98, EAST]] },
 ];
 
 /** The hall between its store and its café. */
@@ -139,7 +141,7 @@ export default {
                 ...{ name: 'store', floor: { surface: 'concrete', colour: 0x9c9a94 }, things: STORE },
                 doors: [
                   { to: 'hall', at: [-13.4, -9.4], wide: 1.3, leaves: 2, swings: 'both', look: { peep: [0.3, 1.1, 1.6], kick: 0.5 } },
-                  { at: [-6.4, -19], wide: 1.8, high: 2.4, leaves: 2, name: 'yard' },
+                  yardDoor,
                 ],
               },
               {
@@ -193,7 +195,7 @@ export default {
     windows: null,
     bands: { low: 3.15, high: 4.35, out: 0.08, storeys: [0], surface: 'metal', colour: SHEET, wear: 0.4 },
   },
-  fronts: [street],
+  fronts: [street, ...yardFronts],
   roof: { kind: 'pitched', slope: 0.17, eave: 0.32, surface: 'metal', colour: 0xd9cfa0, wear: 0.4, parts: [[[-15.6, -16.7], [-15.6, 27.35], [0, 27.35], [0, -16.7]]] }, // prettier-ignore
 };
 
@@ -214,6 +216,8 @@ const cafeTable = (at, turn, chairs, drinks) =>
 export const around = {
   gables: [porch],
   aprons,
+  // The service road runs just 0.7 m behind this edge and 2.2 m above the yard.
+  walls: [{ line: [[-15.6,-16.75],[-15.6,-23.2]], high: 3.15, thick: 0.32, colour: 0xcdc9c1, cap: { colour: SHEET } }], // prettier-ignore
   things: [
     ...cafeTable([2.77, 18.68], NORTH - 0.06, 2, []),
     ...cafeTable([1.72, 24.85], NORTH + 0.04, 3, [{ thing: 'teaGlass', y: 0.74 }]),
@@ -234,6 +238,7 @@ export const around = {
       places: [[2.91, 23.35, EAST + 0.35]],
     },
     ...signs,
+    ...yardFittings,
     { thing: 'glassCanopy', wide: 2.6, deep: 1.1, high: 2.95, places: [[0.02, -0.9, EAST], [0.02, 7, EAST]] }, // prettier-ignore
     { thing: 'doormat', wide: 1.8, deep: 1.5, cloth: 0x9a1f22, places: [[1, -0.9, EAST], [1, 7, EAST], [0.7, 21.6, EAST]] }, // prettier-ignore
     { thing: 'trolleyRow', count: 9, grip: 0x3c6a4a, places: [[0.54, -5.45, 0]] },
@@ -243,7 +248,6 @@ export const around = {
     { thing: 'wasteBin', places: [[0.4, 13.6, EAST], [2.42, 8.45, EAST], [0.35, -2.5, EAST]] }, // prettier-ignore
     { thing: 'noticeBoard', wide: 1.4, high: 1, y: 1, places: [[0.02, 17.22, EAST]] },
     { thing: 'pottedPlant', high: 1.3, places: [[0.56, 16.55, 0], [2.62, 26.15, 0.8], [0.58, 26.17, 1.7]] }, // prettier-ignore
-    { thing: 'palletPile', places: [[-4.2, -17.6, 0.05], [-3.6, -18.6, -0.1]], y: 0, goods: { goods: { form: 'carton', wide: 0.3, high: 0.22, deep: 0.26, labels: ['su', 'cay'], layers: 3, run: 9 } } }, // prettier-ignore
   ],
   parasols: [
     {
@@ -267,7 +271,17 @@ export const around = {
       ballastColour: 0xa29f9e,
     },
   ],
-  services: { pipes: 12, units: 3, hoods: 2, bare: [[0, 4]], seed: 4 },
+  services: {
+    pipes: 12,
+    units: 3,
+    hoods: 2,
+    bare: [
+      [0, 4],
+      [-8, -19],
+      [-14, -16.7],
+    ],
+    seed: 4,
+  },
 };
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
