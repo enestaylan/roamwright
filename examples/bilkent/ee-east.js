@@ -88,9 +88,9 @@ export const EASTERN_FRONT = [
   },
 ];
 
-/** The department's two lines over the door, Turkish and English, and its two letters beside it, of steel (north/89, 94). */
+/** The department's two lines over the door, Turkish and English, and its two letters beside it, of pale blue steel (north/89, 94). */
 export const EASTERN_NAME = [
   ['ELEKTRİK VE ELEKTRONİK MÜHENDİSLİĞİ BÖLÜMÜ', 0.23, -4.5],
   ['DEPARTMENT OF ELECTRICAL AND ELECTRONICS ENGINEERING', 0.2, -4.84],
   ['EE', 0.24, -5.6, -10.45], // on the pier left of the door
-].map(([text, high, y, z = -11.9]) => ({ thing: 'wallName', text, high, color: 0xc6ccd6, y, places: [[48.04, z, Math.PI / 2]] }));
+].map(([text, high, y, z = -11.7]) => ({ thing: 'wallName', text, high, color: 0x93abc8, y, places: [[48.04, z, Math.PI / 2]] }));
