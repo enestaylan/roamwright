@@ -12,6 +12,7 @@ import { guardFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { doorInWall } from 'roamwright/motion/towns/place-spots.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
+import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import market from './buildings/meteksan.js';
 import { HOUSES } from './data/houses.js';
@@ -67,6 +68,7 @@ const FENCES = [
     '200.6,-459.6 195.2,-447.4 184.1,-422.4',
     '118,-557.2 92.9,-520.8 97.5,-508.5 105,-495.8',
     '142,-559.8 198.3,-559.3',
+    '209.6,-560.5 211.3,-555.3 212.3,-550.2 212.5,-542.4 210.5,-534.7 206.6,-525 202.5,-517 201.8,-512', // before 45. and 46. Lojman (lojmans/58, 63)
     '115,-613 114.6,-584',
     '92.2,-411 92.6,-390',
   ],
@@ -142,10 +144,12 @@ const nearestOn = ([ax, az], [bx, bz], x, z) => {
 
 // Only the local drives have grey blocks across the full width. The through roads follow their own kerbs.
 const BESIDE = 1.6, // metres
+  // the walks before the houses of stone are of asphalt (lojmans/56, 58, 63)
+  isTarred = ({ line }) => ['161,-565', '208,-545'].some(at => lineDistance(line, ...readMapLine(at)[0]) < 2),
   streets = ROUND_ROADS.filter(({ line }) => line.some(at => isInQuarter(...at))),
   PAVEMENTS = streets
     .filter(({ isLane, line }) => !isLane && !line.every(isOfStaff)) // the lanes among the houses in the north have their own kind
-    .map(road => ({ line: road.line, width: road.width + BESIDE * 2, parts: NORTHERN_WALKS.get(road) }));
+    .map(road => ({ line: road.line, width: road.width + BESIDE * 2, parts: NORTHERN_WALKS.get(road), isTarred: isTarred(road) }));
 
 /** @param {{ line: number[][], isLane?: boolean }} road Its line `[x, y, z]` a point. @returns {number} How much broader than itself the land is level across it, metres: for its pavements, where it has them. */
 export const besideRoad = ({ line, isLane }) => (!isLane && line.some(([x, , z]) => isInQuarter(x, z)) ? BESIDE * 2 + 0.8 : 1);
@@ -161,15 +165,9 @@ const BLOCK_WALK = readMapLine('26.4,-653.3 29.6,-647.2 9.9,-619.2 7.6,-616.6');
 
 /** @returns {object[]} The paths to the doors, the pavements, the ground of the playground and the slabs under what stands there, as areas of `layGround`. */
 export const staffAreas = () => [
-  ...PAVEMENTS.filter(road => !road.parts).map(({ line, width }) => ({
-    ...PAVED,
-    surface: 'setts',
-    seed: 3,
-    follows: true,
-    colour: 0x96938c,
-    edge: null,
-    line,
-    width,
+  ...PAVEMENTS.filter(road => !road.parts).map(({ line, width, isTarred: tarred }) => ({
+    ...{ ...PAVED, seed: 3, follows: true, colour: 0x96938c, edge: null },
+    ...{ line, width, surface: tarred ? 'asphalt' : 'setts' },
   })),
   ...WAYS.map(line => ({ ...PAVED, line, width: 1.5 })),
   { ...PAVED, surface: 'concrete', colour: 0xbdb7aa, line: BLOCK_WALK, width: 1.7 },

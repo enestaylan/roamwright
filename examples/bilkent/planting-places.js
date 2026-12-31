@@ -48,7 +48,6 @@ import {
   GREENS,
   GROUPS,
   KINDS,
-  LOT_KINDS,
   LOW,
   LOW_BY_ROADS,
   LOW_BY_WALKS,
@@ -75,7 +74,6 @@ import { isOfQuarter } from './lojmans/wood.js';
 import { ROUND_ROADS } from './outskirts.js';
 import { views } from './place.js';
 import { classOf, isMown } from './road-looks.js';
-import { LOT_TREES } from './roads.js';
 import { STOPS } from './stops.js';
 import { WALKS } from './walks.js';
 
@@ -237,7 +235,6 @@ function firstPlaces(isOpen, seed, clear) {
     for (const { points, rim } of beds.map(bedNear))
       for (const [x, z] of spread(points, apart, random))
         if (isOpen(x, z) && lineDistance(rim, x, z) > inside) stand(kinds[Math.floor(pick() * kinds.length)], x, z, sizedBy(pick, size));
-  for (const { x, z } of LOT_TREES) stand(LOT_KINDS[Math.floor(pick() * LOT_KINDS.length)], x, z, 0.46 + 0.2 * pick());
   for (const [name, size, line] of [...RESEARCH_TREES, ...LAWN_PLANTS])
     for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   stand('goldenCypress', 123.56, -432.39, 0.41);
