@@ -1,7 +1,8 @@
 /**
  * A, H and MA: economics and administration round a long hall open through all floors, the arm H to the east along the lane, and the Faculty of Business
- * Administration at the south-east. The land rises along it by a storey: from the west and from the lane one comes in on the lowest floor, from the avenue and
- * the promenade on the one above, which is MA's lowest.
+ * Administration at the south-east. The land rises along it by a storey: from the west, from the lane and down a few steps from the avenue one comes in on the
+ * lowest floor, from the promenade on the one above. MA's rooms to the south lie in the earth on the lowest; the photograph of its door (south-middle 49), the nine
+ * steps down to it on the map and the numbers of its rooms (MAZ and three floors over it) say so.
  *
  * The plan lies along the house's own walls, [0, 0] in the middle of A's west side; T (t.js) stands wall to wall with it and has the same frame. Its outline is
  * from OpenStreetMap (© OpenStreetMap contributors, ODbL). Known: the outline, the doors, the long hall with its galleries, parapets, pale blue columns, dado and
@@ -196,6 +197,35 @@ const BODY = {
   ],
 };
 
+const CAFE = {
+  ...{
+    use: BLACK_COUNTERS,
+    towards: '-z',
+    sides: { galleryMA: 'glass' },
+    floor: { surface: 'wood', colour: 0x6b4a30 },
+  },
+  ...{
+    wall: { surface: 'paint', colour: 0xe9e3d6, dado: { high: 1.2, surface: 'tile', colour: 0x2f3432 } },
+    lamps: { every: 3.4, power: 0.7 },
+  },
+  doors: [{ to: 'corridorMA', at: [58.7, 45.2], wide: 1.6, high: 2.3, leaves: 2, look: { panes: true, color: DARK } }],
+};
+// The auditorium (inside 103, 128): rust-brown tip seats that rise from a stage with a wood front, cream panels, the screen between rust curtains.
+const AUDITORIUM = {
+  ...{ towards: '+z', serves: 'lectureRoom' },
+  hall: {
+    ...{ foot: [48.2, 54], yaw: 0, kind: 'auditorium', rows: 7, wide: 8.4, deep: 0.92, rise: 0.12, gap: 1.6, radius: 16 },
+    floor: { floor: 0x6d7076 },
+    seats: { cloth: 0x8a4a28 },
+    stage: { deep: 2.6, high: 0.5, wood: 0xcdbfa4 },
+    boards: { thing: 'rollScreen', wide: 3.8, high: 2.1, y: 0, from: 1.1, color: DARK },
+  },
+  floor: { surface: 'cloth', colour: 0x6d7076 },
+  wall: { surface: 'panel', colour: 0xe2d9c6, dado: null, skirting: null },
+  lamps: { size: 0.18, every: 2.6, power: 0.5 },
+  doors: [{ to: 'corridorMA', at: [43.2, 45.2], wide: 1.6, leaves: 2, look: { color: OAK } }],
+};
+
 // Between two bays of MA one looks out.
 const NOOK = { name: 'nook', ...WHITE, sides: { corridorMA: 'open' } },
   SEATED_NOOK = { things: [...easy('tubChair', BLUE, [56.1, 49.6]), pots([57, 51.8])] };
@@ -300,7 +330,57 @@ const WHOLE = {
     SOUTH_END,
   ],
 };
-const LOWEST = { cut: 'z', at: [HALL.north], parts: [NORTH, BODY] };
+// The lowest: MA's northern rooms look out under the ceiling, those to the south lie in the earth, with the auditorium in the broadest bay.
+const LOWEST = {
+  ...{ cut: 'z', at: [HALL.north, 35.2] },
+  parts: [
+    NORTH,
+    WHOLE.parts[1],
+    {
+      ...{ cut: 'x', at: [31.4] },
+      parts: [
+        {
+          ...{ cut: 'x', at: [14] },
+          parts: [
+            { name: 'plantSouth', ...forUse('plant'), doors: [{ to: 'lobbySouth', at: [14, 40.2] }] },
+            {
+              ...{ cut: 'z', at: [45.2] },
+              parts: [
+                {
+                  ...{ name: 'lobbySouth', ...MARBLED, sides: { galleryEast: 'open' } },
+                  things: [board(TRADE, [14.11, 42.6, QUARTER]), pots([30.6, 36.4], [14.8, 36.4])],
+                },
+                { name: 'storeSouth', ...forUse('store'), doors: [{ to: 'lobbySouth', at: [22, 45.2] }] },
+              ],
+            },
+          ],
+        },
+        {
+          ...{ cut: 'x', at: [66] },
+          parts: [
+            {
+              ...{ cut: 'z', at: [42.6, 45.2] },
+              parts: [
+                SOUTH_END.parts[1].parts[0].parts[0],
+                SOUTH_END.parts[1].parts[0].parts[1],
+                {
+                  ...{ cut: 'x', at: [40.3, 54.7, 57.5] },
+                  parts: [
+                    { slot: 'baysMA', to: 'corridorMA', towards: '-x' },
+                    { name: 'auditorium', ...AUDITORIUM },
+                    { name: 'washroomMA', ...forUse('washroom'), doors: [{ to: 'corridorMA', at: [56.1, 45.2] }] },
+                    { name: 'cafe', ...CAFE },
+                  ],
+                },
+              ],
+            },
+            SOUTH_END.parts[1].parts[1],
+          ],
+        },
+      ],
+    },
+  ],
+};
 
 const STAIRS = [
     { ...STEPS, area: [0.6, -29.2, 3.9, -22.8], up: '+z' },
@@ -312,7 +392,7 @@ const STAIRS = [
 // The rooms along the west side of A, by their uses from the north.
 const alongWest = (...uses) => uses.map((use, i) => [`{A}${i + 10}`, use, [5.6, WEST_ROOMS[i] + 1.4]]),
   washroomH = { name: 'washroomH', ...forUse('washroom'), doors: ['corridorH'] };
-// What every floor has over the lowest, and what each has besides. MA counts its floors from the avenue, a storey higher.
+// What every floor has over the lowest, and what each has besides. MA's lowest is Z, as A's.
 const EVERY = {
   link: [['{A}24', 'office', [1.9, -38.2]]],
   classes: [['{A}25', 'classroom', [15.7, -38.2]], ['{A}26', 'classroom', [25.4, -38.2]]], // prettier-ignore
@@ -348,28 +428,7 @@ const FIRST = {
   lobbySouth: {
     doors: [{ at: [22.1, 53], wide: 0.95, high: 2.3, leaves: 1, name: 'south-west', glazed: { wide: 5.2, high: 2.9, across: 5, up: [2.4, 0.5], frame: DARK, doors: [0.1, 0.3, 0.5, 0.7, 0.9] } }], // prettier-ignore
   },
-  last: {
-    ...{
-      name: 'cafe',
-      use: BLACK_COUNTERS,
-      towards: '-z',
-      sides: { galleryMA: 'glass' },
-      floor: { surface: 'wood', colour: 0x6b4a30 },
-    },
-    ...{
-      wall: { surface: 'paint', colour: 0xe9e3d6, dado: { high: 1.2, surface: 'tile', colour: 0x2f3432 } },
-      lamps: { every: 3.4, power: 0.7 },
-    },
-    doors: [{ to: 'corridorMA', at: [58.7, 45.2], wide: 1.6, high: 2.3, leaves: 2, look: { panes: true, color: DARK } }],
-  },
-  hallMA: {
-    doors: [{ at: [82.7, 43.1], wide: 1.8, high: 2.4, leaves: 2, name: 'east main', glazed: { wide: 3.6, high: 2.4, across: [0.9, 1.8, 0.9], up: 1, frame: 0x212226 } }], // prettier-ignore
-    things: [
-      { thing: 'doormat', wide: 2.4, deep: 1.4, places: [[81.5, 43.1, QUARTER]] },
-      standing(TRADE, [83.6, 39.2, Math.PI]),
-      ...EASY_MA,
-    ],
-  },
+  hallMA: { over: 'hallMA' },
 };
 const SECOND = {
   west: alongWest('office', 'meetingRoom', 'office', 'office', 'office', 'office'),
@@ -377,7 +436,7 @@ const SECOND = {
   middle: [['{A}28', 'computerRoom', [9.2, 15.6]]],
   // over the promenade a glazed bridge begins there
   nook: { doors: [{ at: [56.2, 52.4], wide: 1.8, high: 2.4, kind: 'open', name: 'to V' }] },
-  hallMA: { over: 'hallMA' },
+  hallMA: { things: [...studyTables(BLUE, [79.6, 43]), pots([70, 39], [85.8, 39.2])] },
 };
 const THIRD = {
   west: alongWest('office', 'office', 'office', 'office', 'meetingRoom', 'office'),
@@ -396,12 +455,14 @@ const BLIND = {
   bands: { low: -0.03, high: 0, out: 0.012, colour: 0x7d766e },
 };
 
+// Glass under the ceiling of the lowest storey, where the land stands against its wall.
+const STRIP = { band: true, every: 1.5, sill: 2.6, head: 3.4, panes: [1, 1], bar: 0.07, frame: DARK, under: null };
+
 /** The three houses as `readBuilding` takes them: one building, for one walks from each into the next on every floor. */
 export default {
   name: 'İktisadi, İdari ve Sosyal Bilimler Fakültesi (A, H, MA)',
   ...{ at: [20, 150], y: 5.1, turn: -0.05 },
   outline: [...ALL, ...SOUTH, ...WEST],
-  grounded: true, // the lowest storey lies under A alone
   style: {
     ...dressedAs(TRADE, ['wonCup', 'book', 'globe', 'books', 'openBook']),
     wall: { surface: 'paint', colour: 0xf0eee9, wear: 0.1, skirting: { colour: 0x8f8c82, surface: 'granite' } },
@@ -430,7 +491,6 @@ export default {
     ...courtFront([17, -48.6], { long: 29.7, bays: 8, top: 3, free: [0, 24.5] }),
     ...courtFront([44, -46.1], { long: 29.1, bays: 8, top: 3 }),
     ...[[30.2, -47.4], [59.2, -47.3], [61, -48.6], [64.1, -47.8], [67, -46.9]].map(near => ({ near, ...COURT_WALL })), // prettier-ignore
-    { near: [12, 35.2], storeys: [0], windows: null }, // under the ground
     { near: [0.6, -34.9], storeys: [0], windows: null },
     { near: [34, -22.7], storeys: [0], windows: null },
     { near: [31, -21.2], base: null, windows: null },
@@ -480,7 +540,7 @@ export default {
     ].map(near => ({
       // prettier-ignore
       ...{ near, storeys: [0] },
-      windows: { band: true, every: 1.5, sill: 2.6, head: 3.4, panes: [1, 1], bar: 0.07, frame: DARK, under: null },
+      windows: STRIP,
     })),
     // MA: recessed strips of glass in the roughcast
     ...[
@@ -514,9 +574,14 @@ export default {
     // over the door of MA a dark grid of glass
     {
       near: [82.7, 43],
-      storeys: [2],
+      storeys: [1],
       windows: { band: false, at: [2.9], width: 3.4, sill: 0.35, head: 2.8, panes: [6, 3], bar: 0.05, frame: 0x212226, under: null },
     },
+    // On the lowest floor those to the court have strips under the ceiling, and to the south, where the land lies higher than that floor, there is none.
+    ...[[75, 19.1], [63.7, 27], [48, 35.2]].map(near => ({ ...{ near, storeys: [0] }, windows: { ...STRIP, sill: 2.9, head: 3.5 } })), // prettier-ignore
+    ...[
+      ...[[0.6, 45], [2.9, 45], [1.7, 41.4], [9, 48.9], [17, 51], [22.1, 53], [25.2, 55], [26.8, 58.1], [30.4, 59], [35.8, 55.5], [40.3, 52.2], [41.8, 54.5], [43, 57.8], [46.5, 59], [51.7, 55.7], [56, 52.4], [57.6, 54], [58.9, 57.6], [62.4, 58.8], [67.4, 55.9], [74, 53.1], [77.6, 50]], // prettier-ignore
+    ].map(near => ({ near, storeys: [0], windows: null, base: null, bands: null })),
   ],
   // tiles over each wing and each bay; what lies under none of them is flat
   roof: {
@@ -650,7 +715,6 @@ export default {
   storeys: [
     {
       height: 3.9,
-      outline: [...ALL, [0.5305, 35.2], ...WEST], // on the line of the wall over it
       rooms: rooms(
         LOWEST,
         {
@@ -694,6 +758,18 @@ export default {
               pots([39.2, -33]),
             ],
           },
+          northMA: EVERY.northMA,
+          baysMA: [['{MA}05', 'classroom', [32.4, 45.2]]],
+          aheadWest: [['{MA}21', 'office', [74, 25.6]], ['{MA}22', 'office', [74, 33.8]]], // prettier-ignore
+          aheadEast: [['{MA}23', 'office', [76.4, 25.6]], ['{MA}24', 'office', [76.4, 33.8]]], // prettier-ignore
+          hallMA: {
+            doors: [{ at: [82.7, 43.1], wide: 1.8, high: 2.4, leaves: 2, name: 'east main', glazed: { wide: 3.6, high: 2.4, across: [0.9, 1.8, 0.9], up: 1, frame: 0x212226 } }], // prettier-ignore
+            things: [
+              { thing: 'doormat', wide: 2.4, deep: 1.4, places: [[81.5, 43.1, QUARTER]] },
+              standing(TRADE, [83.6, 39.2, Math.PI]),
+              ...EASY_MA,
+            ],
+          },
           southH: [['HZ02', 'computerRoom', [46, -33.8]], EVERY.southH[1]],
           west: alongWest('office', 'office', 'meetingRoom', 'office', 'office', 'office'),
           hall: {
@@ -706,27 +782,29 @@ export default {
             ],
           },
         },
-        { A: 'AZ', H: 'HZ' },
+        { A: 'AZ', H: 'HZ', MA: 'MA-Z' },
       ),
       stairs: [
         ...STAIRS,
+        STAIR_MA,
+        { ...BROAD, area: [69.1, 49.4, 75.9, 51.9], up: '-x' },
         { ...BROAD, area: [10.55, -20.1, 13.05, -12.7], up: '-z' },
         { ...BROAD, area: [10.55, 5.5, 13.05, 12.9], up: '+z' },
       ],
     },
     {
       height: 3.6,
-      rooms: rooms(WHOLE, { ...EVERY, ...FIRST }, { A: 'A1', H: 'H1', MA: 'MA-Z', floor: '1' }),
-      stairs: [...STAIRS, STAIR_MA, { ...BROAD, area: [69.1, 49.4, 75.9, 51.9], up: '-x' }],
-    },
-    {
-      height: 3.6,
-      rooms: rooms(WHOLE, { ...EVERY, ...SECOND }, { A: 'A2', H: 'H2', MA: 'MA-1', floor: '2' }),
+      rooms: rooms(WHOLE, { ...EVERY, ...FIRST }, { A: 'A1', H: 'H1', MA: 'MA-1', floor: '1' }),
       stairs: [...STAIRS, STAIR_MA],
     },
     {
       height: 3.6,
-      rooms: rooms(WHOLE, { ...EVERY, ...THIRD }, { A: 'A3', H: 'H3', MA: 'MA-2', floor: '3' }),
+      rooms: rooms(WHOLE, { ...EVERY, ...SECOND }, { A: 'A2', H: 'H2', MA: 'MA-2', floor: '2' }),
+      stairs: [...STAIRS, STAIR_MA],
+    },
+    {
+      height: 3.6,
+      rooms: rooms(WHOLE, { ...EVERY, ...THIRD }, { A: 'A3', H: 'H3', MA: 'MA-3', floor: '3' }),
       front: { windows: { sill: 1.5, head: 2.3, under: null } }, // narrow strips at the top
     },
   ],
@@ -751,6 +829,13 @@ export const around = {
   }, // T stands against its west end
   ...entrances,
   ways: [
+    {
+      line: [
+        [88.1, 32.8],
+        [92.8, 31.3],
+      ],
+      width: 1.7,
+    }, // from the pavement to MA without a step
     {
       line: [
         [30.3, -47.2],
@@ -829,14 +914,14 @@ export const people = [
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */
 export const views = [
-  { name: 'avenue', eye: [112, 4.2, 58], look: [82, 7.6, 40] },
+  { name: 'avenue', eye: [101, 3.4, 47], look: [82, 4.2, 43] },
   { name: 'south-west', eye: [1.3, 5.6, 72], look: [26, 7.4, 52] },
   { name: 'lane', eye: [46, 4, -4], look: [34, 4.4, -24] },
   { name: 'hall', eye: [11.8, 1.7, -11.6], look: [11.6, 4, 12], fov: 72 },
   { name: 'gallery', eye: [6.8, 9.2, -18.4], look: [15, 6, 8], fov: 68 },
   { name: 'foyer', eye: [2.6, 1.7, -36.8], look: [22, 1.4, -31], fov: 68 },
-  { name: 'hallMA', eye: [80.6, 5.6, 40.4], look: [70, 6, 50.4], fov: 72 },
-  { name: 'cafe', eye: [64.5, 5.6, 56.9], look: [59.5, 5, 46], fov: 68 },
+  { name: 'hallMA', eye: [80.6, 1.7, 40.4], look: [70, 2.1, 50.4], fov: 72 },
+  { name: 'cafe', eye: [64.5, 1.7, 56.9], look: [59.5, 1.1, 46], fov: 68 },
   { name: 'corridorH', eye: [31.4, 1.7, -35.1], look: [70, 1.4, -35.1] },
-  { name: 'corridorMA', eye: [32.4, 5.6, 43.9], look: [66, 5.4, 43.9] },
+  { name: 'corridorMA', eye: [32.4, 1.7, 43.9], look: [66, 1.5, 43.9] },
 ];
