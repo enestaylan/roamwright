@@ -27,6 +27,7 @@ import {
   TILT,
   TUB,
   WALL_WALK,
+  WAY_NORTH,
   WEDGES,
 } from './layout.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -79,7 +80,7 @@ const PLANTED_AREAS = [
 const RINGS = { round: EYE, every: 3.6, count: 11, width: 0.42, within: PLACE, colour: 0xd9d5ca, wear: 0.45, group: 'paving' };
 const CROSS_BANDS = [
   // on the way north they lie straight across
-  ...[-216, -211.2, -206.4, -201.6].map(z => ({ line: [[85, z], [91.7, z + 0.2]], width: 0.42, surface: 'granite', colour: 0xd9d5ca, wear: 0.45, group: 'paving' })), // prettier-ignore
+  ...[-212.3, -207.5, -202.6].map(z => ({ line: [[85, z], [91.7, z + 0.2]], width: 0.42, surface: 'granite', colour: 0xd9d5ca, wear: 0.45, group: 'paving' })), // prettier-ignore
   { points: eyeOutline(EYE, 0.6), surface: 'concrete', colour: 0xcfc0a9, wear: 0.35, seed: 5, group: 'paving' },
   ...eyeCourses(EYE, { shares: [0.42, 0.72, 1], width: 0.13, colour: 0x9c9080, group: 'paving' }),
 ];
@@ -90,6 +91,7 @@ export const greenAreas = () => [...PLAZA_AREAS, ...GREEN_AREAS, SQUARE, ...ring
 /** @returns {object[]} Land made even, as rows of `grades`: the eye in one plane that tips toward Marmara, and the walk along Marmara, which falls with the wall's foot and climbs gently away from it. */
 export const greenLevels = () => [
   { points: eyeOutline(EYE), y: (x, z) => -7.62 + (z + 189) * 0.022 - Math.max(0, x - 100) * 0.034, blend: 4 },
+  { points: WAY_NORTH.points, blend: 3, firm: true, y: gradeBeside({ ...WAY_NORTH, wall: WAY_NORTH.points.slice(1, 3) }) },
   { points: WALL_WALK.points, blend: 5, y: gradeBeside({ ...WALL_WALK, wall: [WALL_WALK.points.at(-1), WALL_WALK.points.at(-2)] }) },
 ];
 

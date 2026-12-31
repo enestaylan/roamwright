@@ -282,7 +282,7 @@ export const plainPlans = groundAt => {
 };
 
 // pale with sun and dust as the campus's own (`ASPHALT`), but for the one road that was laid anew not long ago
-const STRIP = { surface: 'asphalt', colour: 0xb0ada6, wear: 0.85, seed: 0 },
+const STRIP = { surface: 'asphalt', colour: 0xc2bfb7, wear: 0.85, seed: 0 },
   FRESH = { ...STRIP, colour: 0x6d6c6b, wear: 0.4 },
   // tennis on violet blue in a green floor, as the satellite shows nearly all of them; what has no lines here is turf
   COURTS = {
