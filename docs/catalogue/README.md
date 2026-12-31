@@ -1557,6 +1557,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [people of one crowd who differ in hair, hood or pelt without a body for each](geometry-people-a-f.md#people-of-one-crowd-who-differ-in-hair-hood-or-pelt-without-a-body-for-each): `looksOf`
 - [people on the pavements of a real map's roads, and over them where they are crossed](motion-towns.md#people-on-the-pavements-of-a-real-maps-roads-and-over-them-where-they-are-crossed): `roadsideWays`
 - [people round a fire who talk with one another, without a crowd or a film](motion-people.md#people-round-a-fire-who-talk-with-one-another-without-a-crowd-or-a-film): `settleToTalk`
+- [people who come to their seats in a raked hall by its aisles, not over a rail or a brink](motion-towns.md#people-who-come-to-their-seats-in-a-raked-hall-by-its-aisles-not-over-a-rail-or-a-brink): `createBrinkWays`
 - [people who float where nothing has weight](motion-people.md#people-who-float-where-nothing-has-weight): `createWeightless`
 - [people who go round posts, walls, rails and benches](motion-towns.md#people-who-go-round-posts-walls-rails-and-benches): `blocksOf`
 - [people who keep hours, and change places at once when the visitor turns the clock](motion-crowds.md#people-who-keep-hours-and-change-places-at-once-when-the-visitor-turns-the-clock): `createDailyClock`
@@ -2476,7 +2477,6 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [people sitting together at tables or standing in groups by a display](motion-towns.md#people-sitting-together-at-tables-or-standing-in-groups-by-a-display): `atChairs`
 - [people to walk along the pavements of a real map and to cross where it says so](geometry-towns-a-f.md#people-to-walk-along-the-pavements-of-a-real-map-and-to-cross-where-it-says-so): `footWays`
 - [people walking up and down a street, thick along its market, and buyers standing at the stalls](motion-crowds.md#people-walking-up-and-down-a-street-thick-along-its-market-and-buyers-standing-at-the-stalls): `streetCrowd`
-- [people who come to their seats in a raked hall by its aisles, not over a rail or a brink](motion-towns.md#people-who-come-to-their-seats-in-a-raked-hall-by-its-aisles-not-over-a-rail-or-a-brink): `createBrinkWays`
 - [people who keep to the footway when carts go down the street](motion-towns.md#people-who-keep-to-the-footway-when-carts-go-down-the-street): `cartway`
 - [people who never move: oarsmen, the fallen on a battlefield, statues](rendering-people.md#people-who-never-move-oarsmen-the-fallen-on-a-battlefield-statues): `posedFigureGeometry`
 - [people who run from an explosion, or crowd round a fight](motion-crowds.md#people-who-run-from-an-explosion-or-crowd-round-a-fight): `createCrowdAlarms`

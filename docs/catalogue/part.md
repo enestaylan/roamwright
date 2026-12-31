@@ -4058,6 +4058,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `settleToTalk` of `motion/people/fireside-talk.js`: [its smallest example](motion-people.md#people-round-a-fire-who-talk-with-one-another-without-a-crowd-or-a-film).
 
+## People who come to their seats in a raked hall by its aisles, not over a rail or a brink
+
+`createBrinkWays` of `motion/towns/round-brinks.js`: [its smallest example](motion-towns.md#people-who-come-to-their-seats-in-a-raked-hall-by-its-aisles-not-over-a-rail-or-a-brink).
+
 ## People who float where nothing has weight
 
 `createWeightless` of `motion/people/weightless.js`: [its smallest example](motion-people.md#people-who-float-where-nothing-has-weight).
