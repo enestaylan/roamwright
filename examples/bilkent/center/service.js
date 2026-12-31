@@ -6,6 +6,7 @@
 import { carPark, parkingStrip } from 'roamwright/geometry/ground/car-park.js';
 import { readMapLine as line } from 'roamwright/geometry/maps/map-features.js';
 import { BIN_SCALE } from '../bins.js';
+import { YARD_EDGE } from '../data/mosque-way.js';
 import { groundOf } from './place.js';
 
 const STEEL = 0x565b5d,
@@ -83,18 +84,25 @@ export const service = {
   grades: [
     { points: line('904,-1718 908,-1718 908,-1690 904,-1690'), y: FLOOR - 0.12, blend: 6 },
     { points: frontage, y: FLOOR - 0.12, blend: 10 },
+    // (up to the bank under 1597. Cadde the yard falls short, under the concrete on it)
+    {
+      points: line('713,-1725 800,-1725 853,-1724 896,-1723 896,-1737.4 878,-1740 853,-1741 800,-1741 741,-1739 722,-1738 713,-1736'),
+      y: FLOOR - 0.26,
+      blend: 1,
+    },
     {
       points: line(
-        '713,-1725 893,-1729 908,-1716 930,-1716 930,-1721.6 916,-1729 899,-1736 878,-1740 853,-1741 800,-1741 741,-1740.4 722,-1739.6 713,-1737',
+        '893,-1729 908,-1716 911,-1713 929,-1713 931.6,-1717 932.3,-1722 931,-1725 927.5,-1728.5 921,-1732 913,-1737.5 899,-1741 893,-1741.5',
       ),
       y: FLOOR - 0.26,
-      blend: 8,
+      blend: 4,
     },
     { points: line('920,-1686 920,-1602 928,-1602 928,-1686'), y: FLOOR - 0.12, blend: 12 },
     { points: line('685,-1724 687,-1580 693,-1580 690,-1724'), y: FLOOR - 0.12, blend: 9 },
   ],
   asphalt: [
     { points: yard },
+    { points: line(YARD_EDGE), y: FLOOR - 0.26 },
     {
       line: line(
         '894,-1731 908,-1725 914,-1711 914,-1698 919,-1693 929,-1690 935,-1682 936,-1632 933,-1611 921,-1592 900,-1576 871,-1554 866,-1554',

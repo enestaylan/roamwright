@@ -70,6 +70,31 @@ export function rowsPlan({ wide = 10, rows = 8, deep = 0.95, rise = 0.3, radius 
   return { stretches, ways, place, heightAt, deep };
 }
 
+// How many flat pieces a stretch that ends `far` behind the front is drawn as.
+const piecesOf = ({ wide, radius, detail = 0 }, from, to, far) =>
+  radius ? Math.max(1, Math.ceil(((to - from) * (wide / 2) * ((radius + far) / radius)) / (PIECE * (1 + detail * 2)))) : 1;
+
+/**
+ * Where the drawn back of a row bends, for whoever builds on behind it without a gap.
+ *
+ * @param {object} told As {@link rowsPlan} takes it, with `detail` where it is drawn coarser.
+ * @param {number} [told.wide=10] Metres of the first row. @param {number} [told.deep=0.95] Metres from one row to the next.
+ * @param {number} [told.radius=0] Metres from the first row's front to the middle it is bent round; 0 for straight.
+ * @param {number} [told.detail=0] How coarse, 0 to 2.
+ * @param {number} row From the front, 0 the first.
+ * @returns {number[]} Shares of half the breadth, from -1 to 1.
+ */
+export function rowCuts({ wide = 10, deep = 0.95, radius = 0, detail = 0, ...told }, row) {
+  const { stretches, ways } = rowsPlan({ wide, deep, radius, ...told });
+  return [...stretches, ...ways]
+    .filter(each => each.row === row)
+    .sort((a, b) => a.from - b.from)
+    .flatMap(({ from, to }, i) => {
+      const many = piecesOf({ wide, radius, detail }, from, to, (row + 1) * deep);
+      return Array.from({ length: many + 1 }, (_, k) => from + ((to - from) * k) / many).slice(i ? 1 : 0);
+    });
+}
+
 function sheet(builder, list, color) {
   const corners = [],
     triangles = [];
@@ -119,8 +144,7 @@ export const raisedRows = definePart(
     within(into, 'stone', own, builder => {
       // one length of floor from share to share: its top, what stands under its front, its two ends and, last of all, its back
       const length = (from, to, near, far, low, high, { back = false, ends = [true, true], lip = nosing, lit = false } = {}) => {
-        const metres = (to - from) * half * (radius ? (radius + far) / radius : 1),
-          pieces = radius ? Math.max(1, Math.ceil(metres / (PIECE * (1 + detail * 2)))) : 1,
+        const pieces = piecesOf(own, from, to, far),
           tops = [],
           fronts = [],
           strips = lit ? lights : [],

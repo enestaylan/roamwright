@@ -4,6 +4,7 @@
  * @module
  */
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
+import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -11,6 +12,7 @@ import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { ASH_VERGES, PINE_FLOOR } from '../data/northern-verges.js';
 import { BOUGHS } from '../data/planting.js';
 import { PLAYGROUND } from './playground.js';
+import { BEHIND_KERBS } from '../data/lojman-hedges.js';
 import { LOT_ISLANDS, SLOPE_BEDS } from './slope.js';
 
 const read = readMapLine,
@@ -163,13 +165,22 @@ export function quarterPlants(place) {
       { every: 0.95, back: [0, 0.2], kinds: BELOW.slice(0, 2), clear: 0.3, size: [0.5, 0.85] },
       { every: 1.1, back: [1.3, 1.9], kinds: BELOW, clear: 0.4, size: [0.6, 1.15] },
     ].flatMap(row => alongScreens(row, place, random)),
-    low = [...[...shrubs.filter(shrub => !isSand(shrub)), ...underGlass].map(shrub => ({ ...shrub, kind: 'underwood' })), ...screen];
+    isFree = (x, z) => [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].every(([dx, dz]) => place.isSoft(x + dx, z + dz)) && !place.houses.some(points => insidePolygon(points, x, z)), // prettier-ignore
+    kerbs = plantWays({
+      ways: BEHIND_KERBS.map(({ line, plants }) => ({ line: read(line), width: 0, plants })),
+      isFree,
+      clear: trees.map(({ x, z }) => ({ x, z, r: 0.45 })),
+      seed: 53,
+    }),
+    isByKerb = ({ x, z }) => kerbs.some(one => Math.hypot(one.x - x, one.z - z) < 1.5),
+    loose = [...shrubs.filter(shrub => !isSand(shrub) && !isByKerb(shrub)), ...underGlass].map(shrub => ({ ...shrub, kind: 'underwood' })),
+    low = [...loose, ...screen];
   return {
     trees: [
       ...trees,
       ...alongScreens({ every: 1.5, back: [0.4, 1.4], kinds: SELF_SOWN, clear: 0.5, size: [0.3, 0.72] }, place, random),
       ...LOT_ISLANDS.flatMap(island => island.trees),
     ],
-    low: low.map(({ kind, x, z, size }) => ({ x, z, size, kind, turn: random() * 6.28 })),
+    low: [...low.map(({ kind, x, z, size }) => ({ x, z, size, kind, turn: random() * 6.28 })), ...kerbs],
   };
 }

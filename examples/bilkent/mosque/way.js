@@ -21,7 +21,7 @@ import {
   LOT,
   PARAPETS,
   SINGLES,
-  SLOPE,
+  BANK,
   STOP_SLABS,
   TRACKS,
   WALK_SOUTH,
@@ -77,7 +77,6 @@ export const underWays = [
   { ...LAWN, points: read(GREENS.wedge) },
   ...GREENS.islands.map(line => ({ ...LAWN, colour: 0x7a7f4c, points: read(line) })),
   { surface: 'flags', colour: 0xd2ccbf, wear: 0.35, seed: 2, line: read(FOOT_WALK), width: 1.3, follows: true },
-  { surface: 'concrete', colour: 0xd3cfc4, wear: 0.45, points: read(SLOPE) },
   { ...RED_WALK, line: read(WALK_SOUTH), width: 2.1 },
   ...STOP_SLABS.map(line => ({ surface: 'flags', colour: 0xb9b3a6, wear: 0.35, points: read(line) })),
 ];
@@ -118,7 +117,7 @@ const lampsBeside = (line, off, apart, from) =>
   });
 /** The lamps along the ways and in the car park, for whoever stands them and keeps clear of them. */
 export const lamps = [
-  ...lampsBeside(read(WALK_SOUTH), 1.7, 32, 12),
+  ...lampsBeside(read(WALK_SOUTH), 0.8, 32, 12),
   ...lampsBeside(roads[0].line, -5.1, 30, 34),
   ...lampsBeside(roads[2].line, 4.7, 32, 18),
   ...heads.slice(1, 8).map(({ line: [[x, z]] }) => ({
@@ -134,6 +133,9 @@ export const lamps = [
     az: -0.91,
   })),
 ];
+
+/** The concrete on the bank under 1597. Cadde, for `buildBankFacing`. */
+export const bankFacing = { top: read(BANK.top), foot: read(BANK.foot), colour: 0xd3cfc4, seed: 4 };
 
 /** The low walls: along the bank by 1597. Cadde with its red rail, round the forecourt's bay and at the edge of the car park, as `buildIronFence` takes them. */
 export const parapets = PARAPETS.map(({ line, rail }) => ({

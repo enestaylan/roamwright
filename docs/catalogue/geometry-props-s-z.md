@@ -732,7 +732,7 @@ buildThing(new GeometryBuilder(), 'slattedBench', { wide: 2, stone: 0xbfbcb2, bo
 - `geometry/props/cloth-kinds.js`: The recipes of what hangs, flies and is tied: banners and flags on their poles, curtains and tapestries on their rods, washing and pennants on a line, canopies, nets, ropes, and what is wrapped in cloth.
 - `geometry/props/cookshop-kinds.js`: The recipes of what stands where food is sold in the open: a canvas over tables, a grill with its fire, a skewer of meat and fruit.
 - `geometry/props/cookware-kinds.js`: The recipes of what lies about where many are cooked for: ladles on their rail, knives, boards, piles of dishes, racks of glasses, bread, salt and napkins for a table, a card with a price, and what the place is kept clean with.
-- `geometry/props/corridor-kinds.js`: The recipes of what is on the walls of a corridor and a room of today: radiators, a hose cabinet, first aid, a fuse box, an alarm, switches, sockets, a clock, a room's plate, a board of the house's floors and a name in solid letters.
+- `geometry/props/corridor-kinds.js`: The recipes of what is on the walls of a corridor and a room of today: radiators, a hose cabinet, first aid, a fuse box, an alarm, switches, sockets, a clock, a room's plate, a board of the house's floors and a name in solid letters, there or on the floor.
 - `geometry/props/desk-kinds.js`: The recipes of what people work at and with in an office, a school or a shop: desks, cases of drawers, a filing cabinet, steel shelves, screens, shelves of files, keyboards, a laptop, a telephone, a projector with its sheet, and a whole place at a computer.
 - `geometry/props/devotion-kinds.js`: The recipes of what a hall of prayer or of assembly is fitted with: a rowed carpet, a niche, steps to speak from, lattice screens, a round of stars, folded piers, a rest with its book and strings of beads.
 - `geometry/props/dining-kinds.js`: The recipes of what makes one restaurant unlike the next: a booth round its table, bottles and glasses over a bar, a round kitchen under a lit hood.
@@ -1200,6 +1200,17 @@ const { boards } = shelving({ wood: new GeometryBuilder() }, { wide: 3, high: 2.
 console.log(boards.length); // where what stands on them goes
 ```
 
+## Shelves of a library or a bookshop whose books are all different
+
+`shelveBooks` of `geometry/props/shelved-books.js` ([Matter and motion](matter.md)). The books on one shelf as data: each of its own cloth, breadth and height, white call labels at the foot of their backs, sets of one binding among them, a gap where one is out, the last ones leaning, a few lying flat, or a bookend. They are cut out of a few long rows made once (`bookTapes`), so that a hall of many thousand books costs a handful of numbers a shelf. Who draws them reads the same rows: `shelfBooks` as solids, `rendering/props/book-rows.js` on the card. Worker-safe.
+
+```js
+import { booksOf, shelveBooks } from 'roamwright/geometry/props/shelved-books.js';
+
+const shelf = shelveBooks({ wide: 0.8, high: 0.31, seed: 4, labels: 0.8 });
+booksOf(shelf).map(({ x, wide, high, lean, cloth }) => [x, wide, high, lean, cloth]); // from the left end to the right
+```
+
 ## Solar panels on a roof or in a field
 
 `sunPanels` of `geometry/props/sun-panels.js` ([Parts](part.md)). Panels that make current of the sun, on a flat roof or in a field: rows of dark glass in frames of metal, tilted a little on low feet.
@@ -1325,7 +1336,7 @@ const { position, normal, paint, index } = formShape(STOCK_FORMS.bottle); // one
 
 **Gives back:** `paint` is, for each corner, where on the label it lies (across, up) and what covers it.
 
-**In `STOCK_FORMS`:** `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `mug`, `tumbler`, `tray`, `bag`, `pack`, `book`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`.
+**In `STOCK_FORMS`:** `carton`, `brick`, `tin`, `jar`, `bottle`, `jug`, `tub`, `mug`, `tumbler`, `tray`, `bag`, `pack`, `book`, `file`, `garment`, `shoe`, `ball`, `loaf`, `fish`, `head`.
 
 ## The skeleton of a great beast or a dragon, standing
 

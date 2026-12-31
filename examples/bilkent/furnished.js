@@ -4,6 +4,7 @@
  * @module
  */
 import { DISHES } from './around/west-bank.js';
+import { islandLamps } from './gate-circle-ground.js';
 import { groundBearing } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { furnishWays } from 'roamwright/geometry/towns/furnished-ways.js';
 import { besideWay } from 'roamwright/geometry/towns/way-places.js';
@@ -78,6 +79,7 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
     island = { ...LOT_LAMP, x: -171.5, z: 346.4, ax: 0.8, az: -0.6, arms: 3, up: 8.25, colour: 0xdadfe2, headColour: 0x353435 },
     placed = [
       island,
+      ...islandLamps,
       // The island between the aisles of 1598 is raised above the asphalt (north/33).
       { ...LOT_LAMP, x: 239.57, z: -146.01, ax: 0.866, az: -0.5 },
       { ...LOT_LAMP, x: 260.62, z: -158.16, ax: 0.866, az: -0.5 },

@@ -28,9 +28,9 @@ export function fallsIn(building) {
         y0: y,
         y1: y + high,
       })),
-    // a gate in a rail leads on to the top of a raked stand: that is ground to walk on, and its parapet and cheeks keep one from falling
+    // the rows of a hall are ground to walk on, up to its walls, its rails and a stand's parapet
     rows = rooms
-      .filter(({ told, over }) => told?.hall?.shell && !over)
+      .filter(({ told, over }) => told?.hall && !over)
       .flatMap(
         room =>
           fitRoom(

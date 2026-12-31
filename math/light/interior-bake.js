@@ -390,6 +390,21 @@ function bakeInteriorLightRange(
       const dy = ly * invD;
       const dz = lz * invD;
 
+      // What the floor under it throws back, up to the ceiling and on to the walls. What stands in between is left out: it is as wide as the lamp's own light.
+      if (lampData[lBase + 10] > 0) {
+        const fy = lampData[lBase + 9] - oy;
+        const fSq = lx * lx + fy * fy + lz * lz;
+        if (fy < 0 && fSq < range * range) {
+          const facing = lx * nx + fy * ny + lz * nz;
+          if (facing > 0) {
+            const share = ((ao * facing * -fy) / (Math.max(0.01, fSq) * (fSq + lampData[lBase + 13]))) * (1 - fSq / (range * range));
+            lampRed += share * lampData[lBase + 10];
+            lampGreen += share * lampData[lBase + 11];
+            lampBlue += share * lampData[lBase + 12];
+          }
+        }
+      }
+
       const q = dist / range;
       const rangeFall = (1 - q * q) * (1 - q * q);
       const atten =

@@ -191,7 +191,21 @@ const TERRACE = 24.5,
   },
   FELT = { surface: 'felt', colour: 0x77736a, wear: 0.4 },
   SKY = { sky: true, floor: { surface: 'flags', colour: 0x3c4146 } },
-  UNDER_TILES = { ceiling: { follows: 'roof', high: 2.6 } };
+  // what an administration puts away under its roof: old files on shelves, chairs and desks nobody needs, flags and boxes. No picture shows it.
+  UNDER_TILES = {
+    ceiling: { follows: 'roof', high: 2.6 },
+    use: [
+      { thing: 'steelShelves', along: [0.3, 0.5], rows: [3, 5], beside: 0.05, aisle: 1.5, strewn: 0.1 },
+      { thing: 'fileShelves', along: [0.75, 0.3], rows: [2, 3], beside: 0.05, aisle: 1.6 },
+      { thing: 'officeDesk', along: [0.74, 0.62], rows: [2, 2], beside: 0.3, aisle: 0.5, strewn: 0.6 },
+      { thing: 'swivelChair', along: [0.76, 0.8], rows: [4, 2], beside: 0.15, aisle: 0.3, strewn: 1 },
+      { thing: 'crate', along: [0.4, 0.88], rows: [6, 2], beside: 0.35, aisle: 0.3, strewn: 1 },
+      { thing: 'filingCabinet', along: [0.15, 0.12], rows: [4, 1], beside: 0.03 },
+      { thing: 'ladder', against: 'back', along: 0.6 },
+      { thing: 'extinguisher', against: 'front', along: 0.3, off: 0 },
+    ],
+    serves: 'store',
+  };
 const inRow = (cut, at, ...parts) => ({ cut, at, parts });
 const level = ([x0, z0, x1, z1], y) => [[x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0]]; // prettier-ignore
 const ON_TOP = withTowers(

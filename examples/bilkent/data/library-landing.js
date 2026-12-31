@@ -204,7 +204,7 @@ const loans = [
 export const entrance = {
   columns,
   wall: TRAVERTINE,
-  lamps: { every: 2.8, size: 0.2, colour: 0xfff0d4, rim: { out: 0.025, deep: 0.018, colour: 0xd4c7b1 } },
+  lamps: { bounce: 1.7, every: 2.8, size: 0.2, colour: 0xfff0d4, rim: { out: 0.025, deep: 0.018, colour: 0xd4c7b1 } },
   floor: {
     surface: 'granite',
     colour: 0xeee1cd,
@@ -251,7 +251,7 @@ export const accessible = {
   name: 'accessible',
   floor: { surface: 'paint', colour: 0xb6d5dc, wear: 0.11 },
   wall: { surface: 'paint', colour: 0x8a9eb8, dado: null },
-  lamps: { every: 2.4, size: [0.2, 1.27], colour: 0xe3f1ff },
+  lamps: { bounce: 1.7, every: 2.4, size: [0.2, 1.27], colour: 0xe3f1ff },
   doors: [{ to: 'northPassage', wide: 1.1 }],
   things: [
     { thing: 'computerPlace', wide: 1.3, top: { of: 'wood', color: 0xc5aa82 }, places: [...endDesks, [-16.64, -25.19]] },

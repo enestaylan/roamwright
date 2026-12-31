@@ -35,7 +35,7 @@ const AT_HOUSES = [
   { house: '76. Yurt', kind: 'bicycles', at: [[31, -13.8, 0], [32.6, -13.8, 0]] },
   { house: '77. Yurt', kind: 'bicycles', at: [[58, -26, Math.PI / 2], [58, -27.6, Math.PI / 2], [58, -29.2, Math.PI / 2]] },
   { house: '77. Yurt', kind: 'bollard', form: 'capped', colour: 0xe2dfd6, cap: 0xd9a81c, at: [[61.4, -17.2, 0], [61.6, -19, 0], [61.6, -25.6, 0], [61.4, -27.4, 0], [61.2, -29.2, 0]] },
-  { house: '77. Yurt', kind: 'bench', at: [[60.4, -14.6, Math.PI / 2], [57.1, -4.85, Math.PI], [8.6, -23.4, Math.PI], [0, -23.6, Math.PI]] },
+  { house: '77. Yurt', kind: 'bench', at: [[60.6, -19.2, Math.PI / 2], [57.1, -4.85, Math.PI], [8.6, -23.4, Math.PI], [0, -23.6, Math.PI]] },
   { house: '77. Yurt', kind: 'postBin', at: [[64.6, -4.8, Math.PI / 2], [7, -23, Math.PI]] },
   { house: '78. Yurt', kind: 'globe', colour: BLACK, up: 3.1, at: [[8, 12.4, 0], [8, -1, 0], [18, -5.6, 0]] },
   { house: '78. Yurt', kind: 'bench', at: [[1.9, 13.6, Math.PI / 2], [1.9, -1, Math.PI / 2], [12.4, -6.6, 0], [17.4, -6.6, 0]] },
