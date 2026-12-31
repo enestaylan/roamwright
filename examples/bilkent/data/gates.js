@@ -60,7 +60,19 @@ export const GATE_THINGS = [
   // its barriers stand open for whoever comes and goes
   ...[[1377.2, -13.4, 1], [1377.2, -22.8, -1], [1387.8, -5.9, -1], [1387.8, 3.1, 1]].map(([x, z, way]) => ({ x, z, ax: 0, az: -way, pick: 0.5, kind: 'boom', box: ORANGE, long: 3.6, open: 1.32, solid: [0.2, 0.2, 1.1] })),
   { x: 1388.6, z: -12.9, ax: -1, az: 0, pick: 0.5, kind: 'roadSign', face: 'stop', text: 'DUR', up: 0.9, solid: [0.1, 0.1, 1.4] },
+  // the lights over the boulevard before the eastern gate (around/41): dark, for no traffic is held there
+  { x: 1402.6, z: -31, ax: 0, az: 1, pick: 0.5, kind: 'signal', side: 1, end: 0, arm: 4.4, up: 5.6, coat: 0x8f9594, housing: 0x24282a, solid: [0.12, 0.12, 2.4] },
 ]; // prettier-ignore
+
+/** The wire round the campus at the eastern gate: before the thicket at the corner and behind the walk of the way in (around/41, road/29), and across the boulevard (road/26). */
+export const GATE_WIRE = {
+  ...{ high: 1.9, post: 2.7, colour: 0x8d918c },
+  runs: [
+    { line: [[1378, -25.4], [1391.4, -25.4], [1392.7, -27.2], [1392.7, -62]], colour: 0x3f5a48 },
+    { line: [[1292, -87.7], [1331, -17.4], [1343.8, -0.6], [1346.5, 11], [1353, 27]] },
+    { line: [[1413.4, -160], [1412.6, -58]] },
+  ],
+}; // prettier-ignore
 
 /** The white railing before the main house. */
 export const GATE_RAIL = {
@@ -91,6 +103,10 @@ export const GATE_SHRUBS = [
   { at: told([[5.9, -1.7], [6.3, 1.6], [7.4, 0.4], [8.6, -1.6], [9.4, 1.5], [10.6, -0.3], [11.4, 1.6], [11.8, -1.7]]), kind: 'rose', reach: 0.35, count: 2, size: [0.8, 1.15] },
   { at: told([[13.8, -1.1], [14.6, 1], [15.9, -0.2], [17.1, -0.6], [17.3, 0.9]]), kind: 'spreadingJuniper', reach: 0.15, count: 1, size: [0.5, 0.66] },
   { at: '1387.6,3.3 1389.9,3.6 1390,5.2', kind: 'spreadingJuniper', reach: 0.2, count: 1, size: [0.4, 0.55] },
+  // what grows up through the wire at the corner and behind it
+  { at: '1380.5,-26.3 1383.4,-26.4 1386.4,-26.2 1389.2,-26.4 1391.5,-27.6 1391.9,-31 1391.8,-34.6 1391.9,-38.4 1391.8,-42.5 1391.9,-47 1391.8,-52', kind: 'thicket', reach: 0.4, count: 2, size: [0.9, 1.5] },
+  { at: '1382,-26 1387.8,-26 1391.9,-29.2 1392,-36.4 1392,-44.6', kind: 'bramble', reach: 0.4, count: 2, size: [0.8, 1.2] },
+  { at: '1296,-79.6 1301.6,-69.5 1307,-59.6 1312.4,-50 1318,-39.8 1323.5,-30 1328.8,-20 1336,-9.6 1342.8,1 1345.4,12.4 1350,22', kind: 'thicket', reach: 0.8, count: 2, size: [0.7, 1.2] },
   { at: '1391.6,-11.4 1391.5,-7.4', kind: 'lilac', reach: 0.2, count: 1, size: [0.9, 1.2] },
   { at: '1391.7,-10.2 1391.6,-8.8', kind: 'rose', reach: 0.4, count: 2, size: [0.8, 1.1] },
 ]; // prettier-ignore
@@ -99,11 +115,16 @@ const MIXED = { maple: 3, ash: 2, blackPine: 2.4, plane: 1, cedar: 0.6, crimson:
   NEEDLES = { blackPine: 4, cedar: 1.6, blueSpruce: 1, maple: 1, redPlum: 0.4 };
 /**
  * The woods on both sides of the road through the main gate, drawn after the satellite (road/57), as `standWoods` takes them: broad crowns over the walk inside, pines and cedars along the other
- * side and outside it. The last is the thicket behind the fence at the eastern gate (around/40, 41).
+ * side and outside it. After those the thicket behind the fence at the eastern gate (around/40, 41), and what stands on
+ * both sides of its roads: a row behind the walk of the way in, the lawns, the car park and the far side of the boulevard (road/26, 28, 29, 64).
  */
 export const GATE_WOODS = [
   { kinds: MIXED, apart: 5.6, size: [0.75, 1.15], line: '426.7,-1268.1 454.1,-1278.6 469.4,-1286.5 482,-1290 500,-1297.5 517,-1301 518.9,-1276.7 501.8,-1271 473.2,-1259.5 448.4,-1248 426.7,-1238.6' },
   { kinds: { blackPine: 3, maple: 2, ash: 1.4 }, apart: 5.2, size: [0.7, 1.1], line: '505.6,-1306 543.7,-1322 568.4,-1335 574.1,-1330 570.3,-1322.4 543.7,-1311 524.6,-1303.4 511.3,-1297.6' },
   { kinds: NEEDLES, apart: 5, clear: 3.6, size: [0.65, 1.05], line: '429.4,-1293.8 450,-1301 467.5,-1310 473.2,-1316.7 492.2,-1326.2 505.6,-1333.8 505.6,-1351 494.1,-1343.4 457.9,-1330 444.6,-1318.6 429.4,-1311' },
-  { kinds: { locust: 3, maple: 1 }, apart: 4.2, size: [0.6, 0.95], line: '1378,-27 1392.5,-27 1392.5,-58 1386,-62 1379,-50' },
+  { kinds: { locust: 3, maple: 1 }, apart: 4.2, size: [0.6, 0.95], line: '1379,-26.4 1391.8,-26.4 1391.9,-60 1385,-64 1379,-50', clear: 0.8 },
+  { kinds: { locust: 3, ash: 2, maple: 1 }, apart: 3.9, clear: 0.7, size: [0.5, 0.78], line: '1290,-85 1329.6,-16 1342,0.6 1344.6,11.4 1351,27 1340,27 1331,12 1318,-6 1280,-76' },
+  { kinds: { locust: 2, ash: 1, maple: 2 }, apart: 8.5, size: [0.6, 0.9], line: '1333,-46 1350,-34 1374,-50 1374,-70 1330,-70' },
+  { kinds: { ash: 2, maple: 1 }, apart: 5, size: [0.6, 0.85], line: '1384.5,11 1391.5,13 1391.5,62 1384.5,62' },
+  { kinds: { ash: 2, locust: 2 }, apart: 5.2, clear: 0.8, size: [0.6, 0.95], line: '1414,-160 1419,-160 1419,-26 1412.8,-26' },
 ].map(({ line, ...wood }) => ({ ...wood, points: line.split(' ').map(place => place.split(',').map(Number)) })); // prettier-ignore
