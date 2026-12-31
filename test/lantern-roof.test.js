@@ -385,3 +385,59 @@ test('a barrel needs room for both half domes and a narrower strip of glass', ()
   assert.throws(() => readBuilding(plan({ ...vaulted, dome: { high: 1 } })), /barrel or a dome/);
   assert.throws(() => readBuilding(plan({ ...vaulted, barrel: { length: 10 } })), /no word/);
 });
+
+test('courses, a border and raised rosettes follow the lining alone', () => {
+  const hall = lining => {
+      const building = readBuilding(plan({ ...FORMS.mosque, lining }));
+      return { inside: buildCell(building, building.cells[0]).faces, outside: buildOutside(building).faces.parts() };
+    },
+    plain = hall({}),
+    lined = hall({ surface: 'veneer', course: 0.6, border: 0x733820, rosette: 0x824022 }),
+    paints = lined.inside.parts().paint,
+    count = colour => {
+      const packed = C(colour).map(c => Math.round(255 * c));
+      return paints.filter((_, i) => i % 16 === 0 && packed.every((c, j) => paints[i + j] === c)).length;
+    };
+  assert.ok(count(0x733820) >= 16);
+  assert.ok(count(0x824022) >= 32);
+  const ground = C(0x824022).map(c => Math.round(255 * c * 0.34));
+  assert.ok(paints.some((_, i) => i % 16 === 0 && ground.every((c, j) => paints[i + j] === c)));
+  agree(lined.inside, 'inlaid lantern');
+  assert.deepEqual(lined.outside, plain.outside);
+  assert.deepEqual(hall({ course: 0, border: null, rosette: null }).inside.parts(), plain.inside.parts());
+  assert.throws(() => hall({ course: -1 }), /lining.course/);
+});
+
+test('a backed window keeps its outer pane across both storeys and leaves the room wall whole', () => {
+  const hall = backed =>
+      readBuilding({
+        name: 'Gallery',
+        outline: [
+          [0, 0],
+          [0, 10],
+          [10, 10],
+          [10, 0],
+        ],
+        storeys: [
+          { height: 4, rooms: { name: 'hall', doors: [{ at: [5, 0] }], ceiling: 'open' } },
+          { height: 4, rooms: { name: 'above', over: 'hall' } },
+        ],
+        front: { windows: null },
+        fronts: [{ near: [5, 10], storeys: [0], windows: { at: [5], sill: 1, head: 2, span: 2, backed } }],
+      }),
+    lined = hall(true),
+    open = hall(false),
+    panes = building => buildOutside(building).panes.filter(pane => !pane.isDoor),
+    openings = building => building.walls.flatMap(wall => wall.holes.filter(hole => hole.kind === 'window'));
+  assert.equal(openings(open).length, 2);
+  assert.equal(openings(lined).length, 0);
+  assert.deepEqual(
+    panes(lined).map(pane => pane.cells),
+    [[]],
+  );
+  assert.ok(panes(open)[0].cells.length);
+  assert.deepEqual(buildOutside(lined).painted.parts(), buildOutside(open).painted.parts());
+  const light = building => buildCell(building, building.cells[0]).windows.filter(window => window.z > 5);
+  assert.equal(light(lined).length, 0);
+  assert.equal(light(open).length, 2);
+});
