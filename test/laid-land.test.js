@@ -276,7 +276,7 @@ test('the page and workers claim each share once, including a failed order and t
       },
     };
   for (const isPlain of [false, true]) {
-    await takeLandTiles(beginLandTiles(pool, 2, isPlain), tile => taken.push(tile.i), country);
+    await takeLandTiles(beginLandTiles(pool, 2, isPlain), tile => taken.push(tile.i), country).done;
     const end = isPlain ? country.tiles.length : country.first;
     assert.deepEqual(
       taken.sort((a, b) => a - b),
@@ -295,7 +295,7 @@ test('an exception taking a worker tile reaches the loading page', async () => {
         throw new Error('bad tile');
       },
       { tiles: [], first: 0 },
-    ),
+    ).done,
     /bad tile/,
   );
 });
@@ -569,5 +569,36 @@ test('shared ground corners keep every drawn triangle and its paint, on the page
       assert.deepEqual(array.subarray(start, start + itemSize), raw[name].subarray(v * itemSize, (v + 1) * itemSize));
     }
   }
+  land.dispose();
+});
+
+test('a land is handed over with its heights while its tiles are still built, and whoever draws it waits for them', async () => {
+  let isIdle = false,
+    begin = null;
+  const options = { size: 128, tile: 32, heightAt: x => x * 0.01, base: { surface: 'flags', colour: 0x888888 } },
+    country = layCountry(options),
+    begun = new Promise(resolve => (begin = resolve)),
+    pool = {
+      pooled: () => true,
+      mostWorkers: () => 2,
+      async run(_, { share, of }) {
+        await begun;
+        return country.tiles
+          .map((_, tile) => tile)
+          .filter(tile => tile % of === share)
+          .map(tile => ({ ...sharedCorners(country.buildTile(tile).parts(), { isOwn: true }), tile }));
+      },
+    },
+    land = await createLaidLand({ parent: new THREE.Group(), ...options, builders: pool, breathe: async () => {}, isIdle: () => isIdle }),
+    tended = [];
+  assert.equal(land.mesh.children.length, 0);
+  assert.ok(Math.abs(land.groundAt(20, 0) - 0.2) < 1e-6);
+  land.eachTile(tile => tended.push(tile));
+  isIdle = true;
+  const stands = land.stands();
+  begin();
+  await stands;
+  assert.equal(tended.length, country.tiles.length);
+  assert.deepEqual(new Set(tended), new Set(land.mesh.children));
   land.dispose();
 });

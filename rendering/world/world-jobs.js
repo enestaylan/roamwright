@@ -14,6 +14,7 @@
  * @need a world's workers do work of its own besides
  * @module
  */
+import { wornParts } from '../../geometry/meshes/worn-parts.js';
 import { partsArrays } from '../../geometry/plants/foliage.js';
 import { plantPixels } from '../../geometry/plants/plant-pixels.js';
 import { growKind } from '../../geometry/plants/plant-trees.js';
@@ -62,5 +63,6 @@ export const worldJobs = () => ({
   ...treePictures,
   'grown tree': grownTree,
   'plant texture': plantPixels,
+  'worn parts': wornParts,
   'skin texture': async what => (await import('../../math/people/skin-textures.js')).skinPixels(what),
 });

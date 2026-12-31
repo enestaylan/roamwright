@@ -77,7 +77,7 @@ function skyBelow(trees, crowns, opacity) {
 
 /**
  * Call once on laid ground before its first draw. Trees and tile vertices share the same x,z frame.
- * @param {Iterable<import('three').Object3D>} tiles Children of the laid land mesh.
+ * @param {Iterable<import('three').Object3D> | { eachTile: Function }} tiles A world's `land` (`createLaidLand`), whose tiles may still be coming, or meshes.
  * @param {object} options
  * @param {ArrayLike<number>} options.trees Rows as for standPlaceTrees, five numbers per tree.
  * @param {Array<{foot:number, top:number, reach:number, size?:number[]} | undefined>} options.crowns Tree crowns in drawing order, metres before scaling. Leave open forms undefined.
@@ -87,14 +87,14 @@ function skyBelow(trees, crowns, opacity) {
 export function shadePaving(tiles, { trees, crowns, opacity = 0.85, surfaces = PAVING }) {
   if (!trees.length || !opacity) return;
   const sky = skyBelow(trees, crowns, opacity);
-  for (const tile of tiles) {
-    const attributes = tile.geometry?.attributes,
-      kind = attributes?.aKind;
-    if (!kind) continue;
-    const position = attributes.position;
+  function shade({ geometry }) {
+    const { position, aKind: kind } = geometry?.attributes ?? {};
+    if (!kind) return;
     for (let i = 0; i < kind.count; i++) {
       if (!surfaces.includes(kind.getX(i) % SURFACES)) continue;
       kind.setW(i, Math.round(kind.getW(i) * sky(position.getX(i), position.getZ(i))));
     }
   }
+  if (tiles.eachTile) tiles.eachTile(shade);
+  else for (const tile of tiles) shade(tile);
 }

@@ -373,9 +373,10 @@ export function beginLandTiles(pool, workers = Math.min(LAYERS, Math.max(1, (poo
  * @param {(faces: object, tile: number) => void} take Given each tile, as `cityMesh` takes it, and its number.
  * @param {ReturnType<typeof layCountry>} country The page's own of the same options.
  * @param {() => Promise<void>} [breathe] Waited for between two tiles that are built here.
- * @returns {Promise<void>} When all have come.
+ * @param {() => boolean} [isIdle] Asked before each share the page would take: whether it has nothing better to do. Where it had, `help` has it begin again.
+ * @returns {{ done: Promise<void>, help: () => Promise<void> }} `done` when all have come.
  */
-export async function takeLandTiles(work, take, country, breathe = async () => {}) {
+export function takeLandTiles(work, take, country, breathe = async () => {}, isIdle = () => true) {
   const { of, isPlain } = work;
   async function buildHere(share) {
     for (const [faces, tile] of tilesOf(country, { share, of, isPlain })) {
@@ -395,9 +396,10 @@ export async function takeLandTiles(work, take, country, breathe = async () => {
   }
   async function help() {
     if (isPlain) return; // the page would have to lay that ground as well
-    for (let share; (share = work.takeLast()) !== null; ) await buildHere(share);
+    for (let share; isIdle() && (share = work.takeLast()) !== null; ) await buildHere(share);
   }
-  await Promise.all([...work.first.map(accept), help()]);
+  const helped = help();
+  return { done: Promise.all([...work.first.map(accept), helped]).then(() => {}), help };
 }
 
 /**

@@ -76,3 +76,13 @@ test("work done in a builder's breaths asks for one between each two of its step
   assert.equal(await inBreaths(count(3, seen), async () => seen.push('breath')), 3);
   assert.deepEqual(seen, [1, 'breath', 2, 'breath', 3, 'breath']);
 });
+
+test('work that asks somebody else for something is given it, whoever runs it a step at a time', async () => {
+  function* asks() {
+    yield;
+    const got = yield Promise.resolve(4);
+    return got + ((yield) ?? 1);
+  }
+  assert.equal(await inBreaths(asks(), async () => {}), 5);
+  assert.equal(await overFrames(asks(), { wait: async () => {} }), 5);
+});

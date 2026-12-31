@@ -64,7 +64,7 @@ export function plantCampus(world, places, stuff, more) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
     { ready, sway } = plantLow(world, places),
     { material, update } = createTreeMaterial({ wind: sky.wind });
-  shadePaving(land.mesh.children, {
+  shadePaving(land, {
     trees: places.trees,
     crowns: FORMS.map(({ name, index }) => {
       const { park, tree } = KINDS[name],
