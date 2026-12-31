@@ -32,6 +32,10 @@ const into = ({ x, z, yaw }) => {
  * Where a hall stands: its stage's middle where the plan has it (`foot`), or at the wall across from the door, and how far its floor goes in its own frame.
  *
  * @param {object} hall The hall's words in the plan.
+ * @param {number[]} [hall.foot] `[x, z]` of its stage's middle in the plan, metres.
+ * @param {number} [hall.yaw] Which way its rows look, radians; to the wall across from the door unless told.
+ * @param {number} [hall.gap=2.4] Metres of level floor between the first row and the stage.
+ * @param {object | null} [hall.stage] Its stage, 2.6 m `deep` unless told; null for none.
  * @param {{ x: number, y: number, z: number, yaw: number, wide: number, deep: number }} frame The room's largest box (`boxesOfRoom`).
  * @param {number[][][]} within The room's floor within its walls, as convex pieces.
  * @returns {{ at: { x: number, y: number, z: number, yaw: number }, begins: number, box: number[] }} Its place, the first row's front in its own frame, and `[x0, x1, z0, z1]` of the room there.
@@ -55,6 +59,10 @@ const stripOn = colour => (((colour >> 16) & 255) + ((colour >> 8) & 255) + (col
  * The words of `tieredHall`: as many rows as so many people sit in, if that is what is told, and no more than there is room for.
  *
  * @param {object} hall The hall's words in the plan.
+ * @param {number[]} [hall.foot] Left out of what is given back, as `yaw` and `toWalls`: they say where it stands, not what it is.
+ * @param {number} [hall.yaw]
+ * @param {boolean} [hall.toWalls=true]
+ * @param {number | object} [hall.seats] For how many, as a number; else the words of its seats.
  * @param {number[]} box Of {@link placeHall}; `begins` likewise.
  * @param {number} begins
  * @param {number} [covering] Of the room's floor, sRGB: the rows bear the same unless their `floor` says otherwise, each edge marked by a strip one sees on it.

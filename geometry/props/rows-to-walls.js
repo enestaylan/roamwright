@@ -156,6 +156,9 @@ export function rowsToWalls(told, { walls, open = [0, 0], behind = true }) {
  * Which ways round the rows stay down for the doors of their room: from one beside them to the front, from one behind them on both sides.
  *
  * @param {object} told The rows, as `raisedRows` takes them.
+ * @param {number} [told.wide=10] Metres of the first row. @param {number} [told.rows=8] How many there are.
+ * @param {number} [told.deep=0.95] Metres from one to the next. @param {number} [told.base=0] How high the first lies, metres.
+ * @param {number} [told.radius=0] Metres to the middle they are bent round; 0 for straight.
  * @param {{ x: number, z: number, wide: number, across: boolean }[]} doors In the frame of the rows; `across` in a wall that runs along them.
  * @returns {{ open: number[], behind: boolean }} As {@link rowsToWalls} takes them.
  */

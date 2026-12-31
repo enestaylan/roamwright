@@ -78,6 +78,9 @@ const piecesOf = ({ wide, radius, detail = 0 }, from, to, far) =>
  * Where the drawn back of a row bends, for whoever builds on behind it without a gap.
  *
  * @param {object} told As {@link rowsPlan} takes it, with `detail` where it is drawn coarser.
+ * @param {number} [told.wide=10] Metres of the first row. @param {number} [told.deep=0.95] Metres from one row to the next.
+ * @param {number} [told.radius=0] Metres from the first row's front to the middle it is bent round; 0 for straight.
+ * @param {number} [told.detail=0] How coarse, 0 to 2.
  * @param {number} row From the front, 0 the first.
  * @returns {number[]} Shares of half the breadth, from -1 to 1.
  */
