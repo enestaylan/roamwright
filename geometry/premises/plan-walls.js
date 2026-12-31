@@ -448,7 +448,8 @@ export function* wallSteps({ storeys, style, fronts, landAt, who }) {
         yield;
       }
   }
-  for (const wall of walls) if (wall.windows) wall.holes.push(...windowsBetween(wall));
+  const outer = walls.filter(({ kind, thick }) => kind === 'outer' && thick);
+  for (const wall of walls) if (wall.windows) wall.holes.push(...windowsBetween(wall, outer));
   if (!doors.some(door => door.isOuter && door.b === null)) throw new RangeError(`${who} has no door out of doors: nobody would come in`);
   for (const front of fronts) {
     yield;
