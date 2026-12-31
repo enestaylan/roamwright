@@ -19,6 +19,7 @@
  */
 import { Vector3 } from 'three';
 import { rowsPlan } from '../props/raised-rows.js';
+import { rowsToWalls, wallFloor, waysRound } from '../props/rows-to-walls.js';
 import { shellPlan } from '../props/stand-shell.js';
 import { standing } from '../props/craft.js';
 import { alongRow } from '../props/hall-seat-parts.js';
@@ -63,11 +64,13 @@ export function hangBoards(room, { x, y, z }, boards = {}) {
  * @param {object} [told.desks]
  * @param {object} [told.seats]
  * @param {object} [told.shell] Words for what carries a `grandstand`, as `standShell` takes them.
+ * @param {{ walls: number[][][], doors?: object[] }} [told.round] The room it stands in, in the frame of its rows: the floor goes on to these `walls` on both sides and behind, and ways stay down for its `doors` (`waysRound`), behind rails. Not for rows that are open underneath.
+ * @param {object} [told.rails] Words for those rails, as `wallFloor` takes them: `rail`, `hand`.
  * @param {number} [told.seed=1]
  * @param {number} [told.detail]
- * @returns {{ heightAt: (x: number, z: number) => number, underAt: (x: number, z: number) => number, seats: { x: number, y: number, z: number, yaw: number, tipped: boolean }[],
+ * @returns {{ heightAt: (x: number, z: number) => number, rowsAt: (x: number, z: number) => number, terraces: { points: number[][], high: number }[], underAt: (x: number, z: number) => number, seats: { x: number, y: number, z: number, yaw: number, tipped: boolean }[],
  *   speaker: { x: number, y: number, z: number, yaw: number }, wall: { x: number, y: number, z: number }, stage: object | null, back: number }} In the room's
- *   own metres: the floor's height, how high over the ground it is open underneath (0 where it is solid), the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
+ *   own metres: the floor's height, that of the rows and the stage alone, the pieces of floor from there to the walls, how high over the ground it is open underneath (0 where it is solid), the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
  */
 export function tieredHall(
   room,
@@ -82,6 +85,8 @@ export function tieredHall(
     desks,
     seats,
     shell,
+    round,
+    rails,
     seed = 1,
     detail,
     ...told
@@ -98,6 +103,8 @@ export function tieredHall(
       ...Object.fromEntries(Object.entries(shape).filter(([word]) => word in recipe.shell.part.takes)),
       ...shell,
     },
+    around = round && !carried && !row.open ? { walls: round.walls, ...waysRound(shape, round.doors ?? []) } : null,
+    beyond = around && rowsToWalls({ ...shape, detail }, around),
     under = carried && shellPlan({ ...carried, thick: carried.thick ?? recipe.shell.thick }),
     shut = room.occluders.length,
     joints = furnish(room, kind, {
@@ -118,6 +125,15 @@ export function tieredHall(
       ahead.set(0, 0, 1).transformDirection(at);
       return { x: spot.x - room.O.x, y: spot.y, z: spot.z - room.O.z, yaw: Math.atan2(ahead.x, ahead.z) };
     };
+  if (around) {
+    room.occluders.length = shut; // no block that shades what lies beside it: the floor goes on there
+    const { floor: colour, riser, edge, nosing } = { ...row, ...floor },
+      words = Object.fromEntries(
+        Object.entries({ floor: colour, riser, edge, nosing, detail, ...rails }).filter(([, value]) => value !== undefined),
+      ),
+      { bars } = wallFloor(room.B, { at: standing(room.O.x + x, 0, room.O.z + z), seed, ...shape, ...around, ...words });
+    for (const { x: px, z: pz, ...size } of bars) room.solid.push({ x: px + x + room.O.x, z: pz + z + room.O.z, ...size });
+  }
   if (carried) {
     room.occluders.length = shut; // light comes in under it
     for (const { at, bone: _, wide: __, deep: ___, ...size } of joints.shell.bars) {
@@ -177,14 +193,14 @@ export function tieredHall(
       });
   }
   const level = raised ? high : 0,
-    wall = from + stageDeep;
+    wall = from + stageDeep,
+    isOnStage = (px, pz) => raised && Math.abs(px - x) <= stageWide / 2 && pz >= from && pz <= wall;
   if (boards) hangBoards(room, { x, y: level, z: wall }, { seed: seed + 1, ...boards });
   return {
     wall: { x, y: level, z: wall },
-    heightAt: (px, pz) => {
-      if (raised && Math.abs(px - x) <= stageWide / 2 && pz >= from && pz <= wall) return high;
-      return plan.heightAt(px - x, pz - z);
-    },
+    heightAt: (px, pz) => (isOnStage(px, pz) ? high : (beyond ?? plan).heightAt(px - x, pz - z)),
+    rowsAt: (px, pz) => (isOnStage(px, pz) ? high : plan.heightAt(px - x, pz - z)),
+    terraces: (beyond?.terraces ?? []).map(({ points, high: top }) => ({ points: points.map(([px, pz]) => [px + x, pz + z]), high: top })),
     underAt: (px, pz) => under?.underAt(px - x, pz - z) ?? 0,
     seats: joints.seats
       ? [joints.seats].flat().flatMap(part => part.seats.map(seat => ({ ...placeOf(seat), tipped: seat.tipped })))

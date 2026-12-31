@@ -32,6 +32,7 @@ import { startRoom } from '../rooms/room-frame.js';
 import { furnishingSteps } from '../rooms/room-uses.js';
 import { hangBoards, tieredHall } from '../rooms/tiered-hall.js';
 import { columnsOf } from './building-solids.js';
+import { floorOfHall, placeHall, wallsRoundHall, wordsOfHall } from './hall-in-room.js';
 import { DOOR_STUFFS } from './hung-ways.js';
 import { offWalls } from './off-walls.js';
 import { raisedFloor, readRaised } from './raised-floor.js';
@@ -42,12 +43,7 @@ import { wallsBehind } from './walls-behind.js';
 
 const BEFORE_PANE = 0.55, // metres before a window that stay clear of what is high,
   OVER_SILL = 0.12; // and how far over its lower edge a thing may come
-const FRESH = 0.02, // metres a prism may rise over what is found and still be one with it
-  SPOT = [0.3, 0.6], // metres of a hall's floor between two places its height is asked at, along it and across
-  ROW = 0.95, // metres from one row of a hall to the next
-  SEAT = 0.56, // metres of a row to each who sits in it
-  SEATED = 0.85, // metres a row of seats is high
-  AISLES = 2.4, // metres of its breadth that are stairs
+const SEATED = 0.85, // metres a row of seats is high
   STRIDE = 1.4, // metres before a door that stay free, as wide as the door, for who comes through it
   DESK = { ahead: 0.45, low: 0.6, high: 1, near: 0.15 }, // metres before a seat its table is looked for, and between which heights
   BEFORE = 0.6, // metres kept free before a thing that stands where the plan has it
@@ -90,55 +86,6 @@ function treadOf({ x, y, z, yaw }, heightAt, rise) {
     const toes = ahead + 0.1;
     if (Math.abs(heightAt(x + sin * toes, z + cos * toes) - rise) < 0.02) return { drop: y - rise, ahead };
   }
-}
-
-// The floor of a hall whose rows rise, as prisms to stand on, and to walk under where nothing fills them.
-function risingFloor(heightAt, underAt, [x0, x1, z0, z1]) {
-  const [along, across] = SPOT,
-    prisms = [];
-  for (let z = z0; z < z1; z += along) {
-    let open = null;
-    for (let x = x0; x < x1 - 0.01; x += across) {
-      const high = heightAt(x + across / 2, z + along / 2),
-        end = Math.min(x1, x + across);
-      if (open && Math.abs(open.high - high) < FRESH) open.x1 = end;
-      else if (high > FRESH)
-        prisms.push(
-          (open = {
-            x0: x,
-            x1: end,
-            z0: z,
-            z1: Math.min(z1, z + along),
-            high,
-            low: Math.min(underAt(x + across / 2, z + along / 2), high - 0.1),
-          }),
-        );
-      else open = null;
-    }
-  }
-  return prisms;
-}
-
-// Where a hall stands: its stage's middle where the plan has it, or at the wall across from the door, and how far its floor goes in its own frame.
-function placeHall({ foot, yaw, gap = 2.4, stage }, frame, within) {
-  const looks = yaw ?? frame.yaw + Math.PI,
-    [cos, sin] = [Math.cos(looks), Math.sin(looks)],
-    isAcross = Math.abs(Math.sin(looks - frame.yaw)) > 0.7,
-    half = (isAcross ? frame.wide : frame.deep) / 2,
-    stageDeep = stage === null ? 0.3 : (stage?.deep ?? 2.6),
-    begins = foot ? -gap - stageDeep / 2 : half - gap - stageDeep - 0.05, // the first row's front
-    [x, z] = foot ?? [frame.x, frame.z],
-    corners = within.flat().map(([px, pz]) => [(px - x) * cos - (pz - z) * sin, (px - x) * sin + (pz - z) * cos]),
-    span = axis => [Math.min(...corners.map(each => each[axis])), Math.max(...corners.map(each => each[axis]))];
-  return { at: { x, z, y: frame.y, yaw: looks }, begins, box: [...span(0), ...span(1)] };
-}
-
-// The words of `tieredHall`: as many rows as so many people sit in, if that is what is told, and no more than there is room for.
-function wordsOfHall({ foot: _, yaw: __, seats, ...words }, [x0, x1, z0], begins) {
-  if (typeof seats !== 'number') return seats === undefined ? words : { ...words, seats };
-  const { wide = Math.max(3, x1 - x0 - 0.4), deep = ROW } = words,
-    rows = Math.max(1, Math.min(Math.ceil(seats / ((wide - AISLES) / SEAT)), Math.floor((begins - z0 - 0.3) / deep)));
-  return { rows, ...words, wide, deep };
 }
 
 // The box a room is furnished in where a part of it is raised: that part, whose doors are its steps.
@@ -407,9 +354,10 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
   if (hall) {
     const made = start(),
       { at, begins, box } = placeHall(hall, frame, within),
-      { boards = {}, ...words } = wordsOfHall(hall, box, begins),
+      { boards = {}, ...words } = wordsOfHall(hall, box, begins, room.floor?.colour),
       measure = measuring(made, at),
-      { heightAt, underAt, wall } = tieredHall(made, { z: begins, ...words, boards: null }),
+      laid = tieredHall(made, { z: begins, ...words, round: wallsRoundHall(building, room, within, { at, begins }), boards: null }),
+      { heightAt, wall } = laid,
       [cos, sin] = [Math.cos(at.yaw), Math.sin(at.yaw)];
     floorAt = (x, z) => heightAt((x - at.x) * cos - (z - at.z) * sin, (x - at.x) * sin + (z - at.z) * cos);
     // its seats stand on the rows, which rise
@@ -420,11 +368,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
       if (rules) taken.push(...measure()); // nothing else hangs there
     }
     add(made, at, { heightAt });
-    for (const { x0, x1, z0, z1, high, low } of risingFloor(heightAt, underAt, box))
-      found.solids.push({
-        ...{ y0: room.y + low, y1: room.y + high, floor: true },
-        points: [[x0, z0], [x0, z1], [x1, z1], [x1, z0]].map(([x, z]) => [at.x + x * cos + z * sin, at.z - x * sin + z * cos]), // prettier-ignore
-      });
+    found.solids.push(...floorOfHall(laid, box, at));
   } else if (use && Math.min(frame.wide, frame.deep) > LEAST) {
     const beyond = [], // what a box took of the others, before a wall of theirs
       stood = new Set();

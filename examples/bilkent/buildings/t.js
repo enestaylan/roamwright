@@ -287,14 +287,15 @@ const beds = [-59, -56.7, -54.4],
       corner: [['T165', 'classroom', [1.1, -60]]],
       amfi: {
         ...{ name: 'amfi', ...PANELLED, floor: { surface: 'granite', colour: 0x5a5c5f } },
-        hall: { foot: [-11, -53.4], yaw: 0, rows: 14, rise: 0.24, wide: 16 },
+        hall: { foot: [-11, -52.9], yaw: 0, rows: 14, rise: 0.24, wide: 16, stage: { wide: 10.6, deep: 3.6 } }, // the stage ends at the wall, between the doors
         serves: 'lectureRoom',
         sign: 'C BLOK AMFİ',
         // the stage: a lectern, a long table with chairs behind it for a jury, what the last speaker left
         things: [
-          { thing: 'lectern', places: [[-14.6, -52.5, Math.PI]] },
+          { thing: 'lectern', y: 0.2, places: [[-14.6, -52.5, Math.PI]] },
           {
             thing: 'tubeTable',
+            y: 0.2,
             wide: 1.6,
             deep: 0.7,
             places: [
@@ -304,16 +305,17 @@ const beds = [-59, -56.7, -54.4],
           },
           {
             thing: 'shellChair',
+            y: 0.2,
             places: [
               [-8.8, -51.9, 3.3],
               [-7.7, -51.85, 2.9],
               [-6.6, -51.95, 3.2],
             ],
           },
-          { thing: 'laptop', y: 0.74, places: [[-8.6, -52.55, 3.05]] },
-          { thing: 'microphone', y: 0.74, places: [[-7.6, -52.7, 3.3]] },
-          { thing: 'bottle', y: 0.74, places: [[-7.1, -52.6]] },
-          { thing: 'papers', y: 0.74, places: [[-6.5, -52.55, 0.2]] },
+          { thing: 'laptop', y: 0.94, places: [[-8.6, -52.55, 3.05]] },
+          { thing: 'microphone', y: 0.94, places: [[-7.6, -52.7, 3.3]] },
+          { thing: 'bottle', y: 0.94, places: [[-7.1, -52.6]] },
+          { thing: 'papers', y: 0.94, places: [[-6.5, -52.55, 0.2]] },
           {
             thing: 'bladePlant',
             places: [

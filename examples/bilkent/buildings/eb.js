@@ -241,7 +241,7 @@ export default {
                 parts: [
                   {
                     name: 'mithatCoruh',
-                    hall: { foot: [-61, -63.9], yaw: Math.PI, wide: 14.4, deep: 0.88, stage: { wide: 10.4 }, seats: 240 },
+                    hall: { foot: [-61, -64.12], yaw: Math.PI, wide: 14.4, deep: 0.88, stage: { wide: 10.4, deep: 3.04 }, seats: 240 },
                     wall: { surface: 'wood', colour: 0x8a5c36 },
                     floor: { surface: 'cloth', colour: 0x5b1f22, wear: 0.14 },
                     serves: 'lectureRoom',
