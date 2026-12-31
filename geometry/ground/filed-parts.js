@@ -95,7 +95,7 @@ export function createFiledParts(nextOrder, tile = 48) {
   let spot = null,
     [spotI, spotJ] = [NaN, NaN];
   function touching(i, j) {
-    const key = squareKey(i, j),
+    const key = i * 4194304 + j, // these are so small that `squareKey` would number two of a wide land alike
       known = spots.get(key);
     if (known) return known;
     const [x0, z0, x1, z1] = [i * SPOT - HAIR, j * SPOT - HAIR, (i + 1) * SPOT + HAIR, (j + 1) * SPOT + HAIR],
