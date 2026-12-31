@@ -83,22 +83,48 @@ export const KINDS = {
   greyVilla: { storeys: 2, age: 24, style: { ...VILLA, walls: [['render', [0x7f9086, 0x86968a]]] } },
   yellowVilla: { storeys: 3, age: 24, style: { ...VILLA, walls: [['render', [0xe2cf96, 0xddca90]]] } },
   creamVilla: { storeys: 2, age: 24, style: { ...VILLA, walls: [['render', [0xe4dac0, 0xddd2b8]]] } },
+  // Serçe looks across the pines towards the higher towers behind the car deck.
+  serce: {
+    storeys: 11,
+    age: 32,
+    style: {
+      like: 'estatePoint',
+      walls: [['render', [0xe3d5b4]]],
+      trim: ['render', [0xa9a8ab]],
+      frames: WHITE,
+      bays: { ...FIELD, walls: [['render', [0xd08c67]]] },
+      balconies: { at: 'columns', every: 3, kinds: 'closed', other: 0.4, depth: 1.4, afar: true },
+    },
+  },
+  // The twin gables above the car deck.
+  olive: {
+    storeys: 17,
+    age: 32,
+    style: {
+      like: 'estatePoint',
+      walls: [['render', [0xb8ae82]]],
+      trim: ['render', [0x797c61]],
+      frames: WHITE,
+      bays: { ...FIELD, walls: [['render', [0x777a5c]]], at: 'ends' },
+      extras: STAIR,
+    },
+  },
   // Bilkent 1, Albatros: cream towers with olive fields and white rails
   albatros: {
-    ...{ storeys: 14, age: 32 },
+    ...{ storeys: 16, age: 32 },
     style: {
-      ...{ like: 'estatePoint', walls: [['render', [0xd8cfa9, 0xd3c9a0]]], trim: ['render', [0xe6e0c8]], frames: [0xe9e6da, 0xdedacb] },
-      bays: { windows: [1], depth: 0.35, at: 'middle', foot: 'ground', gable: true, walls: [['render', [0x9aa06f, 0x92986a]]] },
+      ...{ like: 'estatePoint', walls: [['render', [0xe3d5b4, 0xded6b5]]], trim: ['render', [0xe6e0c8]], frames: [0xe9e6da, 0xdedacb] },
+      bays: { windows: [1], depth: 0.35, at: 'middle', foot: 'ground', gable: true, walls: [['render', [0x848a65, 0x7c825f]]] },
     },
   },
   // Eldem: peach walls, cream fields, salmon balconies
   eldem: {
-    ...{ storeys: 15, age: 34 },
+    ...{ storeys: 16, age: 34 },
     style: {
       ...{
         like: 'estatePoint',
-        walls: [['render', [0xd8ae86, 0xd4a981]]],
-        trim: ['render', [0xc48a77, 0xbf8672]],
+        walls: [['render', [0xcf916c, 0xc98a64]]],
+        trim: ['render', [0xad5644, 0xa34f40]],
         frames: BROWN,
         stair: 'lattice',
         extras: STAIR,
@@ -107,7 +133,7 @@ export const KINDS = {
     },
   },
   shops: {
-    ...{ storeys: 13, age: 34 },
+    ...{ storeys: 10, age: 34 },
     style: {
       ...{ like: 'estateSlab', walls: [['render', [0xe0d6ba]]], trim: ['render', [0xcf9c88, 0xc99481]], grounds: [['shop', 1]], ground: 4 },
       ...{ hipped: { eaves: 0.3, slope: 0.3, more: 0.02, most: 1.8, stacks: 6 }, stair: 'lattice', extras: STAIR },
@@ -117,9 +143,9 @@ export const KINDS = {
   },
   // the long blocks up the hill, peach and cream by turns up to a row of gables, their balconies glazed in
   slab: {
-    ...{ storeys: 11, age: 33 },
+    ...{ storeys: 10, age: 33 },
     style: {
-      ...{ like: 'estateSlab', walls: [['render', [0xe6d3ae, 0xe2ceaa]]], trim: ['render', [0xe3e0d6]], frames: BROWN },
+      ...{ like: 'estateSlab', walls: [['render', [0xe4e0cc, 0xdedbca]]], trim: ['render', [0xe3e0d6]], frames: BROWN },
       balconies: { at: 'columns', every: 3, kinds: 'closed', other: 0.4, depth: 1.4, afar: true },
       bays: { windows: [1], depth: 0.35, at: 'every', apart: 2, foot: 'ground', gable: true, walls: [['render', [0xdba37d, 0xd69d77]]] },
     },

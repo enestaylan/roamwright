@@ -79,3 +79,22 @@ test('a stand that is wrong is told in one line', () => {
   assert.throws(() => standWoods([{ ...pines, appart: 3 }]), /appart/);
   assert.throws(() => standWoods([{ ...pines, apart: 0 }]), /apart 0/);
 });
+
+test('neighbouring trees grow up together without changing stems, kinds or other stands', () => {
+  const seed = 14,
+    wood = ageSpan => standWoods([{ ...pines, ageSpan }], { seed }),
+    plain = standWoods([pines], { seed }),
+    grouped = wood(40),
+    stems = trees => trees.map(({ x, z, kind }) => [x, z, kind]),
+    gaps = trees => {
+      const sizes = [];
+      for (const a of trees.slice(0, 80))
+        for (const b of trees) if (Math.hypot(a.x - b.x, a.z - b.z) < 8 && a !== b) sizes.push(Math.abs(a.size - b.size));
+      return sizes.reduce((a, b) => a + b, 0) / sizes.length;
+    };
+  assert.deepEqual(wood(0), plain);
+  assert.deepEqual(stems(grouped), stems(plain));
+  assert.deepEqual(grouped, wood(40));
+  assert.ok(grouped.every(({ size }) => size >= 0.8 && size <= 1.2));
+  assert.ok(gaps(grouped) < 0.7 * gaps(plain));
+});
