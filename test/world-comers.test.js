@@ -47,6 +47,17 @@ test('the things of a street are made as one comes near, stand before they are w
   }
 });
 
+test('what is about to come into view goes before all else the workers have to do', async () => {
+  let isHurrying = false;
+  const asked = [],
+    comers = createWorldComers({ hurry: ask => ((isHurrying = true), [ask(), (isHurrying = false)][0]) });
+  comers.add([
+    { x: 100, y: 0, z: 0, radius: 1, reach: () => 60, make: () => asked.push(isHurrying), stand: () => ({ show() {}, letGo() {} }) },
+  ]);
+  await turns(comers, 0, 2);
+  assert.deepEqual(asked, [true]);
+});
+
 test('who is set down far off finds the things of its streets there, and nobody waits where they stand already', async () => {
   const { comers, held, near } = street();
   await turns(comers, 0);
@@ -61,4 +72,27 @@ test('who is set down far off finds the things of its streets there, and nobody 
   assert.ok(near().length > 10 && near().every(({ stands }) => stands));
   assert.equal([...held.values()].filter(Boolean).length, near().length);
   assert.equal(comers.readyBefore({ x: 2000, z: 0 }), null);
+});
+
+test('a place somebody may go to is made while they are still elsewhere, so that nobody waits', async () => {
+  const { comers } = street();
+  await turns(comers, 0);
+  comers.foresee({ x: 2000, z: 0 });
+  await turns(comers, 0, 40);
+  assert.equal(comers.readyBefore({ x: 2000, z: 0 }), null);
+});
+
+test('who is set down looking one way waits for what lies there, and the rest comes at once after', async () => {
+  const { comers, near } = street(),
+    eye = { x: 2000, z: 0 };
+  await turns(comers, 0);
+  let isReady = false;
+  void comers.readyBefore({ ...eye, look: { x: 2100, z: 0 } }).then(() => (isReady = true));
+  while (!isReady) await turns(comers, 0, 1);
+  comers.follow(0, { ...eye, y: 1.7 });
+  const [before, behind] = [near().filter(({ x }) => x > 1980), near().filter(({ x }) => x < 1960)];
+  assert.ok(before.length > 5 && before.every(({ stands }) => stands));
+  assert.ok(behind.length > 3 && !behind.every(({ stands }) => stands), 'nobody waited for what is behind them');
+  await turns(comers, 2000, 30);
+  assert.ok(near().every(({ stands }) => stands));
 });

@@ -6,6 +6,7 @@ import { movedOffRoads } from '../geometry/ground/beside-roads.js';
 import { landingSlabs } from '../geometry/ground/fitted-ways.js';
 import { solidBox } from '../motion/solids/solid-field.js';
 import { layLandingRails } from '../geometry/ground/landing-rails.js';
+import { layGround } from '../geometry/ground/laid-ground.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { flightsAlong, flightsBeside, flightsRound, guardFlight, layFlight } from '../geometry/ground/outdoor-flight.js';
 import { insidePolygon } from '../math/plane/polygon.js';
@@ -174,4 +175,52 @@ test('a landing just past the fine grid gets its rails even when its first fligh
       guards++;
   }
   assert.equal(guards, 1);
+});
+
+test('a coping follows both cheeks through a landing and projects without raising the wall or moving a rail', () => {
+  const cheeks = { width: 0.3, rise: 0.6 },
+    shape = { ...run, widthTo: 4, landings: [{ after: 4, long: 1 }], rail: { at: [0, 1] } },
+    plain = layFlight({ ...shape, cheeks }),
+    dressed = layFlight({ ...shape, cheeks: { ...cheeks, cap: { high: 0.08, out: 0.04 } } }),
+    faces = new CityFaces();
+  dressed.build(faces);
+  assert.deepEqual(dressed.solids, plain.solids);
+  const { position } = faces.parts();
+  assert.ok(position.every(Number.isFinite));
+  for (const side of [-1, 1]) {
+    for (const z of [0, dressed.begins[3], dressed.begins[3] + 1, run.to[1]]) {
+      const x = side * (1.5 + z / 8 + cheeks.width + 0.04),
+        y = plain.walls[0].topAt(x, z);
+      for (const down of [0.08, 0.009]) {
+        assert.ok(
+          position.some((u, i) => i % 3 === 0 && Math.hypot(x - u, y - down - position[i + 1], z - position[i + 2]) < 1e-5),
+          [x, y, z, down].join(','),
+        );
+      }
+    }
+  }
+});
+
+test('a capped garden wall meets the first cheek over the first riser', () => {
+  const edge = { width: 0.3, rise: 0.6, cap: { high: 0.08 } },
+    area = {
+      points: [
+        [1.5, 0],
+        [1.5, -4],
+        [4, -4],
+        [4, 0],
+      ],
+      surface: 'grass',
+      edge,
+    },
+    ground = layGround({
+      heightAt: () => 0,
+      rect: { x0: -8, z0: -8, x1: 8, z1: 8 },
+      base: { surface: 'setts' },
+      areas: [area],
+      flights: [{ ...run, cheeks: edge }],
+    });
+  const end = ground.edgesOf(area).find(({ from, to }) => from[0] === 1.5 && to[0] === 1.5 && (from[1] === 0 || to[1] === 0));
+  assert.equal(end.top[end.from[1] === 0 ? 0 : 1], 0.75);
+  assert.equal(ground.heightAt(1.65, -3), 0.6);
 });

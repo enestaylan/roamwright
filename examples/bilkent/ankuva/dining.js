@@ -10,7 +10,7 @@ import { entrances } from './shape.js';
 const OAK = 0x986e4e,
   PORT = 0x642c29,
   DARK = 0x392b26,
-  RED = 0xb52e26,
+  RED = 0x990e02,
   WHITE = 0xeee9dc,
   RIGHT = Math.PI / 2,
   lamps = { every: 3.6, size: 0.24, colour: 0xffcb8c, power: 0.54 },
@@ -23,7 +23,7 @@ const OAK = 0x986e4e,
 
 /** The low back of the kiosk carries its red fascia. The short end is open for the agent. */
 export const kiosk = [
-  { thing: 'shopCounter', wide: 3.6, high: 1.03, color: WHITE, top: WHITE, of: 'wood', places: [[68.25, 37.8, Math.PI]] },
+  { thing: 'shopCounter', wide: 3.24, high: 1.03, color: 0xb29e77, top: WHITE, of: 'wood', places: [[68.07, 37.8, Math.PI]] },
   {
     thing: 'piercedWall',
     wide: 3.6,
@@ -40,13 +40,14 @@ export const kiosk = [
     wide: 2.3,
     high: 0.5,
     lines: [{ text: 'Jolly', high: 0.36, capitals: false }],
-    ink: WHITE,
-    color: RED,
+    ink: RED,
+    color: WHITE,
     y: 2.06,
     places: [[68.25, 39.675, Math.PI]],
   },
   { thing: 'piercedWall', wide: 2.2, high: 1.04, thick: 0.14, tiers: [], color: RED, places: [[70.14, 38.705, RIGHT]] },
-  { thing: 'swivelChair', places: [[68.52, 38.97, Math.PI - 0.16]] },
+  { thing: 'piercedWall', wide: 0.36, high: 1.03, thick: 0.69, tiers: [], color: RED, places: [[69.89, 37.8]] },
+  { thing: 'swivelChair', places: [[67.67, 38.97, Math.PI - 0.16]] },
 ];
 
 const booths = [
@@ -120,6 +121,8 @@ export const bistros = [
             [48.8, 47.2],
           ],
           each: 3,
+          chair: 'paddedChair',
+          off: 0.24,
           bears: [['cup', 1]],
           seed: 44,
         }),

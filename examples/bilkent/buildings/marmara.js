@@ -1,23 +1,19 @@
 /**
- * The Marmara canteen (OpenStreetMap way 266737081; map data © OpenStreetMap contributors, ODbL), in metres from its main door.
+ * The Marmara canteen (OpenStreetMap way 266737081; map data © OpenStreetMap contributors, ODbL), in metres from the diagonal across its south entrance.
  * Known: outline, the two glass walls on the west, the upper room along the east front with its stair at the window. Guessed: the lower hall, the kitchen under it.
  *
  * @module
  */
+import { hallOutline, landings, northDoor, perimeter, westFronts, westPipes } from '../marmara-west.js';
+import { BOARDS, LEAF, southGallery, southHall, southStair } from '../marmara-south.js';
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 
-const TRAVERTINE = 0x958f79,
-  PURPLE = { cloth: 0x4b2a63, figures: [], border: 0.02 },
+const TRAVERTINE = 0x97958a,
   WALNUT = 0x80533a,
-  BEECH = 0xb98d5e,
-  STEEL = 0x8f969a,
-  LEAF = { color: 0x7e868a, panes: true },
-  GLASS_WALL = { wide: 5, high: 6.6, across: 4, up: [2.4, 2.1, 2.1], frame: STEEL, coat: 0x36464e, doors: [0.125, 0.375, 0.625, 0.875] };
+  BEECH = 0xb98d5e;
 
 /** The glass door from the lower hall to the terrace, in the plan's frame. */
 export const TERRACE_DOOR = [21.7, -13.9];
-
-const SLOT = { group: 1, width: 0.45, sill: 1.5, head: 3.25, panes: [1, 1] };
 
 const TABLES = { table: { wide: 2.6, deep: 0.9, wood: WALNUT, legs: { shape: 'turned' } }, chair: { wood: BEECH } };
 
@@ -57,8 +53,7 @@ const UPPER_ROOM = [
   { thing: 'sortingBins', against: 'front', along: 0.9, off: 0.05 },
 ];
 
-const BOARDS = { surface: 'wood', colour: 0xdcae78 }, // over the upper room and both gates
-  STRIPES = { colour: 0x8b8984, wide: [0.9, 0.45], along: 'x' }, // two greys of stone
+const STRIPES = { colour: 0x8b8984, wide: [0.9, 0.45], along: 'x' }, // two greys of stone
   WORN = { dado: { high: 1.15, surface: 'wood', colour: 0xa9794c, wear: 0.5 } }, // where chairs and trolleys rub the walls
   TILED = { surface: 'tile', colour: 0xefe9da, wear: 0.3, dado: null },
   KITCHEN_FLOOR = { surface: 'tile', colour: 0xa9a499, wear: 0.6, stripes: null };
@@ -128,15 +123,7 @@ export default {
   grounded: true, // its lowest storey lies under one side alone
   at: [116, -142.25],
   y: -7.4,
-  outline: [
-    [21.4, 12.75],
-    [11.7, 15.15],
-    [1.8, 2.85],
-    [-1.8, -2.85],
-    [1.1, -46.65],
-    [1.7, -57.15],
-    [22.1, -60.55],
-  ],
+  outline: perimeter,
   cellars: 1,
   style: {
     floor: { surface: 'stone', colour: 0xa3a19b, wear: 0.45, stripes: STRIPES },
@@ -363,6 +350,7 @@ export default {
     },
     {
       name: 'lower hall',
+      outline: hallOutline,
       height: 4,
       rooms: {
         cut: 'x',
@@ -374,14 +362,11 @@ export default {
             parts: [
               {
                 name: 'northHall',
-                doors: [
-                  { at: [0.9, -43.15], glazed: GLASS_WALL, wide: 1.15, high: 2.3, leaves: 2, look: LEAF, name: 'north' },
-                  { to: 'lowerHall', wide: 2.4, high: 2.6, kind: 'open' },
-                ],
+                doors: [northDoor, { to: 'lowerHall', wide: 2.4, high: 2.6, kind: 'open' }],
                 things: [
                   hung('noticeBoard', 1.1, [[7.86, -50.75, WEST]], { wide: 2.4 }),
                   hung('menuBoard', 1.5, [[7.86, -42.4, WEST]]),
-                  hung('doormat', 0, [[2.4, -43, -1.6]], { wide: 4.6, deep: 1.6 }),
+                  hung('doormat', 0, [[4.65, -43.15, WEST]], { wide: 4.6, deep: 1.6 }),
                   hung('pottedPlant', 0, [
                     [1.9, -47.6, 0.4],
                     [1.7, -38.6, 1],
@@ -397,7 +382,7 @@ export default {
                     ],
                     { wide: 1.1, high: 0.8 },
                   ),
-                  hung('wetFloorSign', 0, [[3.8, -44.6, -1.2]], SLIPPERY.wetFloorSign),
+                  hung('wetFloorSign', 0, [[5.45, -46.2, -1.2]], SLIPPERY.wetFloorSign),
                 ],
               },
               {
@@ -422,27 +407,7 @@ export default {
                 wall: TILED,
                 things: LINE_WALLS,
               },
-              {
-                name: 'southHall',
-                doors: [
-                  { at: [0, 0], glazed: GLASS_WALL, wide: 1.15, high: 2.3, leaves: 2, look: LEAF, name: 'main' },
-                  { to: 'lowerHall', wide: 2.4, high: 2.6, kind: 'open' },
-                ],
-                things: [
-                  hung('noticeBoard', 1.1, [[7.86, -4.6, WEST]], { wide: 3, heading: 0x1f3358 }),
-                  hung('menuBoard', 1.5, [[7.86, 5.4, WEST]]),
-                  hung('doormat', 0, [[1.5, -0.9, -1.007]], { wide: 5, deep: 1.8 }),
-                  hung('pottedPlant', 0, [
-                    [-0.4, -6.9, 0.3],
-                    [2.7, 1.9, 2],
-                  ]),
-                  hung('sortingBins', 0, [[5.9, -7.45, 0]]),
-                  hung('paddedBench', 0, [[2.9, -7.4, 0]], { wide: 2 }),
-                  hung('extinguisher', 0.85, [[7.86, -2, WEST]]),
-                  hung('framedPicture', 1.3, [[7.86, 7.4, WEST]], { wide: 1.1, high: 0.8 }),
-                ],
-                columns: { at: [[4.5, 0.25]], round: true, wide: 0.6, surface: 'paint', colour: 0x1f3358 },
-              },
+              southHall,
             ],
           },
           {
@@ -454,9 +419,9 @@ export default {
             // where one washes one's hands before the counters, under the mirrors
             things: [
               { thing: 'washbasins', places: [[8.4, -5.6, Math.PI / 2]] },
-              { thing: 'towelBox', y: 1.1, places: [[8.14, -3.9, Math.PI / 2]] },
+              { thing: 'towelBox', y: 1.1, up: 0, places: [[8.14, -3.9, Math.PI / 2]] },
               { thing: 'noticeBoard', y: 1.1, wide: 2.4, glazed: true, places: [[8.14, 6.4, Math.PI / 2]] },
-              hung('soapBox', 1.12, [[8.14, -6.9, EAST]]),
+              hung('soapBox', 1.12, [[8.14, -6.9, EAST]], { up: 0 }),
               hung('framedPicture', 1.3, [[8.14, -1.9, EAST]], { wide: 1.2, high: 0.85 }),
               hung('noticeBoard', 1.1, [[8.14, -2.95, EAST]], { wide: 0.6, high: 0.8 }),
               hung('roundBin', 0, [[8.5, -7.2, EAST]]),
@@ -485,12 +450,14 @@ export default {
         ],
       },
       stairs: [
+        southStair,
         { area: [2, -37.6, 5, -33.1], up: '-z', turns: 1, wide: 1.3 },
         { area: [17.4, -28.75, 20.6, -23.15], up: '-z', turns: 1, wide: 1.5 },
       ],
     },
     {
       name: 'upper room',
+      outline: hallOutline,
       height: 4,
       rooms: {
         cut: 'x',
@@ -518,7 +485,7 @@ export default {
                 wall: TILED,
                 things: LINE_WALLS,
               },
-              { name: 'southVoid', over: 'southHall', ceiling: BOARDS, sides: { upperRoom: 'open' } },
+              southGallery,
             ],
           },
           {
@@ -592,19 +559,7 @@ export default {
     crown: { kind: 'none' },
   },
   fronts: [
-    // slots as they are strewn over the west wall: upright ones under the eave, by ones, twos and threes, and panes as tall as doors between narrower ones below
-    { near: [-0.4, -24], storeys: [2], windows: { at: [9.4, 10.5, 11.6, 14, 16.9, 18, 21, 23.2, 24.4, 25.6, 28.2, 31.3, 32.4, 36.2, 37.3, 39.1, 40.9, 42], ...SLOT } }, // prettier-ignore
-    {
-      near: [-0.4, -24],
-      storeys: [1],
-      windows: {
-        ...{ at: [{ at: 10, width: 0.5 }, 12, { at: 14.4, width: 0.5 }, 16.4, { at: 18.6, width: 0.5 }, 20.5, { at: 23, width: 0.5 }, 25, { at: 27.4, width: 0.5 }, { at: 29, width: 1.9 }, { at: 31, width: 0.5 }, { at: 32.2, width: 1.15 }], group: 1 }, // prettier-ignore
-        ...{ width: 1.5, sill: 0.03, head: 3.2, panes: [2, 2] },
-      },
-    },
-    { near: [6.7, 9], storeys: [2], windows: { at: [1.3, { at: 3.6, width: 0.45, sill: 0.2, head: 3.25 }, 9.4, 10.6], ...SLOT } },
-    { near: [6.7, 9], storeys: [1], windows: { at: [{ at: 2.3, width: 0.6, sill: 0.4, head: 2.7 }], group: 1 } },
-    { near: [16.5, 14], windows: null }, // the south end is bare
+    ...westFronts,
     { near: [21.8, -23.75], piers: { every: 6.4, width: 0.16, out: 0.7, surface: 'metal', colour: 0xa8301f, wear: 0.1 } },
     {
       near: [21.8, -23.75],
@@ -616,7 +571,9 @@ export default {
   // pale sheet in one low fold, its eave far out over the walk in the west; its openings are over the lights of the upper room
   roof: {
     ...{ kind: 'folded', ridge: [[10.4, -61], [10.4, 15]], slope: 0.055, thick: 0.34 }, // prettier-ignore
+    eaveOutline: perimeter,
     eave: [0.9, 1.5, 1.5, 2.1, 1.4, 0.9, 1.2], // from the north end round by the west; its corner stands far out over the main door
+    under: { colour: 0x464844 },
     wall: { surface: 'stone', colour: TRAVERTINE },
     openings: LIGHTS.at.map(z => [LIGHTS.x, z, LIGHTS.wide + 0.6, LIGHTS.long + 0.6]),
     dormers: [[7.8, -44.9], [7.2, -35.1], [7.3, -2.8], [15.8, 11]].map(at => ({ at, wide: 4.2, deep: 1.9, high: 1.05, turn: 0.12 })), // prettier-ignore
@@ -643,13 +600,10 @@ const troughs = {
   ],
 };
 
-// the bank's machine in the west wall, between two groups of windows
-const cashpoint = { thing: 'cashMachine', sign: 'ATM', band: 0x1f4e8c, y: -0.12, places: [[-1.2, -11.82, -Math.PI / 2 - 0.066]] };
-
 // The terrace over the valley, a storey above the land: slate, a rail of glass, cream parasols in a row at its edge, tables of cane chairs, two flat white roofs along the wall.
 const TERRACE = [[21.47, 5.3], [28.7, 5.3], [28.7, -25.6], [26.2, -25.6], [26.2, -39.8], [21.9, -39.8]]; // prettier-ignore
 const PARASOLS = [-22.7, -19.1, -15.8, -12.3, -9, -5.2, -1.6, 2].map((z, i) => [28.05, z, -(Math.PI / 4 + 0.05 * Math.sin(i * 7))]);
-const DARK = { surface: 'metal', colour: 0x474c50 };
+const DARK = { surface: 'metal', colour: 0x313338 };
 
 // The first two roofs cover the tables, the third the delivery door on the lower level.
 const ROOF_SPANS = [
@@ -689,13 +643,8 @@ const tea = { thing: 'teaGlass', y: 0.76, places: TABLES_THERE.filter((_, i) => 
 /** What stands before its doors, for the land and the place; the plan has nothing of it. */
 export const around = {
   things: [
-    ...[troughs, cashpoint, ...TERRACE_TABLES.flat(), napkins, tea],
+    ...[troughs, westPipes, ...TERRACE_TABLES.flat(), napkins, tea],
     { thing: 'planter', box: { wide: 2.1, deep: 0.8, high: 0.5, rim: 0.05, color: 0x8f8d88 }, plant: { high: 1.1, wide: 0.9 }, places: [-23.4, -20.9, -18.4].map(z => [22.7, z, Math.PI / 2]) }, // prettier-ignore
-    // purple banners on the upper wall, and two flags on bowed rods by the doors
-    { thing: 'wallBanner', y: 5.1, wide: 0.9, long: 2.8, cloth: PURPLE, places: [[-1.45, -8.4, -Math.PI / 2 - 0.066]] },
-    { thing: 'wallBanner', y: 3.1, wide: 0.55, long: 1.8, cloth: PURPLE, places: [-16.1, -20.5, -24.8, -29.3].map(z => [(z + 2.85) * -0.0662 - 1.86, z, -Math.PI / 2 - 0.066]) }, // prettier-ignore
-    { thing: 'featherFlag', flag: { cloth: 0x4b2a63 }, y: -0.7, places: [[-3.6, -50.6, 1.9]] },
-    { thing: 'featherFlag', flag: { cloth: 0x4b2a63 }, places: [[-3.4, 1.6, 2.4]] },
     // bags put down beside the tables, out of the aisle
     {
       thing: 'dayPack',
@@ -726,11 +675,11 @@ export const around = {
     { thing: 'palletPile', y: -3.6, places: [[23.2, -48.2, 0.08], [24.7, -48.4, -0.12]] }, // prettier-ignore
     { thing: 'crate', y: -3.6, places: [[22.8, -46.6, 0.3], [23.5, -46.4, 1.2]] }, // prettier-ignore
   ],
-  decks: [{ outline: TERRACE, y: 0, thick: 0.35, surface: 'flags', colour: 0x5a5e60, wear: 0.45, rail: { glass: true, colour: 0x9aa0a2, hand: 0x8f8b84 }, open: [[21.7, -17]] }], // prettier-ignore
+  decks: [...landings, { outline: TERRACE, y: 0, thick: 0.35, surface: 'flags', colour: 0x5a5e60, wear: 0.45, rail: { glass: true, colour: 0x9aa0a2, hand: 0x8f8b84 }, open: [[21.7, -17]] }], // prettier-ignore
   porches: [
     SHELTERS[0],
     // the column under the corner of the eave
-    { outline: [[0.38, 3.36], [0.38, 3.84], [0.86, 3.84], [0.86, 3.36]], under: 7.74, thick: 0.1, ...DARK, piers: { places: [[0.62, 3.6]], size: [0.34, 0.34], round: true, ...DARK } }, // prettier-ignore
+    { outline: [[0.38, 3.36], [0.38, 3.84], [0.86, 3.84], [0.86, 3.36]], under: 8.06, thick: 0.1, ...DARK, piers: { places: [[0.62, 3.6]], size: [0.34, 0.34], round: true, ...DARK } }, // prettier-ignore
     SHELTERS[1],
     { ...SHELTERS[2], y: -3.6, under: 3.1 },
     // what carries the terrace
@@ -741,7 +690,20 @@ export const around = {
     },
   ],
   parasols: [{ places: PARASOLS, y: 0, reach: 2.1, sides: 4, height: 2.35, rise: 0.5, hem: 0.2, colours: [0xe6dfca], hemColour: 0xe2dac4, pole: 'metal' }], // prettier-ignore
-  services: { pipes: 11, boxes: 0, units: 0, hoods: 0, lights: 0, stairs: 0, seed: 59, colour: 0x4a5054 },
+  services: {
+    bare: [
+      [-0.4, -24],
+      [0, 0],
+    ],
+    pipes: 11,
+    boxes: 0,
+    units: 0,
+    hoods: 0,
+    lights: 0,
+    stairs: 0,
+    seed: 59,
+    colour: 0x4a5054,
+  },
   // the last one climbs the bank from the slate to the campus's footpath
   flights: [
     {
@@ -751,7 +713,7 @@ export const around = {
       y1: 0,
       width: 7,
       steps: 5,
-      colour: 0x4a4b4d,
+      colour: 0x323233,
       rail: { at: [0, 1], high: 0.9, bars: 1, surface: 'metal', colour: 0x55595c },
     },
     {
@@ -793,7 +755,7 @@ export const around = {
       [1.15, -49.2],
     ],
   ]
-    .map(outline => ({ outline, y: 0, surface: 'flags', colour: 0x4b5056, edge: { width: 0.18, surface: 'granite', colour: 0x8d877d } }))
+    .map(outline => ({ outline, y: 0, surface: 'flags', colour: 0x716d68, edge: { width: 0.18, surface: 'granite', colour: 0x8d877d } }))
     .concat({ outline: [[22.2, -57], [22.1, -40.6], [30, -40.6], [30, -57]], y: -3.6, surface: 'concrete', colour: 0x9d988c }), // prettier-ignore
 };
 
@@ -897,8 +859,10 @@ export const known = [
   'outline (map)',
   'two storeys, 8 m, honey travertine in courses, slots in groups, drainpipes (street view 2014)',
   'pale sheet roof in one low fold with seven roof lights and four dormers, eave 1.5 m out over grey boards (satellite 2026, photograph 2022)',
+  'both west entrances recessed through both floors (Bütüner ground and upper plans)',
   'two glass walls 5 x 7 m on the west with four double steel leaves each: the south one level on dark slate, the north one up five dark steps that narrow',
   'the dark blue round column',
+  'return stair beside the south door (Bütüner ground and upper floor plans)',
   'a terrace over the valley, 7 x 31 m, slate, rail of glass, cream parasols of 3 m, dark cane chairs, two flat white roofs along the wall (satellite 2026, photograph 2021)',
   'a cash machine in the west wall (street view 2014)',
   'upper room 50 x 14 m along the east: boards with roof lights, ring lamps of shavings 1.6 m, striped grey stone, long tables with turned legs, black and red chairs, dark bench, glass wall with red braces, servery on the west behind a low wall, stair well at the window',
@@ -906,9 +870,11 @@ export const known = [
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
   'floor at -7.4 m, between the two doors of the land model',
+  'depths of the west entrance courts, steel finishes and thickness of the slate landings',
   'the lower hall under the upper room, with a serving line of its own',
   'the kitchen, stores, staff room and delivery door in a storey under it, open to the east where the land falls',
   'the service stair',
+  'the turn of the south stair, its dimensions and its stone and glass after the dining room',
   'the scullery beside the kitchen',
   'the steps from the slate up to the footpath',
   'what carries the terrace, the yard before the delivery door',

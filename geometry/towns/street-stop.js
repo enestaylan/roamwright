@@ -37,7 +37,7 @@ import { GLOSS, SIDE, SURFACE } from '../builder/city-surface.js';
  * @property {number} [long=4.2] How long the shelter is, metres; with 0 there is only the post.
  * @property {number} [deep=1.1] How deep, metres.
  * @property {number} [high=2.4] How high its roof hangs over the pavement, metres.
- * @property {'flat' | 'arched'} [roof='flat']
+ * @property {'flat' | 'arched' | 'glass'} [roof='flat'] `glass` is a pane held over dark beams, on two stout posts behind.
  * @property {number} [ribs=0] Hoops over the arched roof including both ends. One puts a single hoop at the crown's middle.
  * @property {'panes' | 'boards' | null} [back='panes'] What is behind who waits: a frame of panes, boards, or nothing.
  * @property {number[]} [frosted] Linear colour of opaque diffusing sheets in the pane frames, also across each open end.
@@ -94,6 +94,7 @@ const PALE = [0.78, 0.78, 0.74],
   ],
   PAD = { surface: 'concrete', colour: 0xb6b3a8, wear: 0.45 },
   BENCH = { high: 0.46, deep: 0.36, from: 0.12, span: 0.58 }, // metres: how high one sits, how deep, and how far from the back
+  GLASS = [0.55, 0.66, 0.66],
   POST_RADIUS = 0.031,
   POST_GAP = 0.32; // metres beyond the shelter’s end
 
@@ -157,6 +158,18 @@ function screen(faces, colour, sill, top, start, end) {
 function footing(frame, groundAt, left, right, back, front) {
   if (!groundAt) return 0;
   return Math.min(...footprint(frame, left, right, back, front).map(([x, z]) => groundAt(x, z))) - frame.y;
+}
+
+// A cantilevered pane leaves the front open. Both the frame and its collision volumes use these feet.
+function roofPosts({ long, deep, high, roof }) {
+  return [-1, 1].map(side => {
+    if (roof === 'glass') {
+      const u = side * (long / 2 - 0.2);
+      return [u - 0.13, u + 0.13, -deep / 2 - 0.02, -deep / 2 + 0.28, high - 0.05];
+    }
+    const u = (side * long) / 2;
+    return [u - 0.035, u + 0.035, deep / 2 - 0.12, deep / 2 - 0.05, high];
+  });
 }
 
 function shelterBack(faces, form, groundAt) {
@@ -251,6 +264,27 @@ function shelterRoof(faces, { long, deep, high, roof, lit, paint, cover, fascia,
     barrel(faces, half, rear, front, high, rise, ribs, paint);
     if (!fascia) faces.slab([-half + 0.002, half - 0.002], [high - 0.05, high + 0.035], [front - 0.16, front + 0.035], SIDE.all);
     faces.slab([-half + 0.002, half - 0.002], [high - 0.05, high + 0.035], [rear - 0.035, rear + 0.13], SIDE.all);
+  } else if (roof === 'glass') {
+    // two beams along it, ribs that rise a little to the road, and the pane on its holders over them
+    const rise = 0.2,
+      ribs = Math.max(2, Math.round(long / 1.7)),
+      lift = out => ((out - rear) / (front - rear)) * rise;
+    for (const out of [rear + 0.12, front - 0.3])
+      faces.slab([-half, half], [high - 0.16 + lift(out), high + 0.02 + lift(out)], [out - 0.05, out + 0.05], SIDE.all);
+    for (let i = 0; i <= ribs; i++) {
+      const u = -half + 0.12 + ((2 * half - 0.24) * i) / ribs;
+      faces.face([[u - 0.04, high - 0.05, rear], [u + 0.04, high - 0.05, rear], [u - 0.04, high - 0.05 + rise, front], [u + 0.04, high - 0.05 + rise, front]]); // prettier-ignore
+      for (const [a, b] of [[u - 0.04, u + 0.04], [u + 0.04, u - 0.04]]) faces.face([[b, high - 0.05, rear], [b, high + 0.08, rear], [b, high - 0.05 + rise, front], [b, high + 0.08 + rise, front]].map(([, v, out]) => [a, v, out])); // prettier-ignore
+      for (const out of [rear + 0.12, front - 0.3]) faces.drum([u, high + lift(out), out], 0.13, [0.03, 0.03], 6);
+    }
+    faces.use(SURFACE.paint, cover ?? GLASS, 0.1);
+    const pane = (over, flip) => {
+      const four = [[-half, high + over, rear], [half, high + over, rear], [-half, high + over + rise, front], [half, high + over + rise, front]]; // prettier-ignore
+      faces.face(flip ? [four[1], four[0], four[3], four[2]] : four);
+    };
+    pane(0.15, false);
+    pane(0.135, true);
+    faces.slab([-half, half], [high + 0.135 + rise, high + 0.15 + rise], [front - 0.01, front], SIDE.all);
   } else faces.slab([-half, half], [high, high + 0.11], [rear, front], SIDE.all);
   if (fascia > 0) {
     faces.use(SURFACE.metal, paint, 0.28);
@@ -293,7 +327,7 @@ function poster(faces, { long, deep, paint }) {
 export function buildStop(faces, form = {}, groundAt) {
   const seed = faces.seed,
     whole = { ...STOP_FORM, ...form },
-    { long, deep, high, bench, plate } = whole,
+    { long, deep, bench, plate } = whole,
     [end, front] = postOf(whole);
   if (whole.post || !long) {
     const {
@@ -317,11 +351,11 @@ export function buildStop(faces, form = {}, groundAt) {
   }
   if (!(long > 0)) return;
   faces.seed = GLOSS;
-  shelterBack(faces, whole, groundAt);
+  if (whole.back || whole.roof !== 'glass') shelterBack(faces, whole, groundAt);
   faces.use(SURFACE.metal, whole.paint, 0.3);
-  for (const u of [-long / 2, long / 2]) {
-    const bottom = footing(faces.frame, groundAt, u - 0.035, u + 0.035, deep / 2 - 0.12, deep / 2 - 0.05);
-    faces.slab([u - 0.035, u + 0.035], [bottom, high], [deep / 2 - 0.12, deep / 2 - 0.05], SIDE.all);
+  for (const [left, right, rear, front, top] of roofPosts(whole)) {
+    const bottom = footing(faces.frame, groundAt, left, right, rear, front);
+    faces.slab([left, right], [bottom, top], [rear, front], SIDE.all);
   }
   shelterRoof(faces, whole);
   faces.seed = seed;
@@ -443,21 +477,18 @@ export function stopSolids(frame, form = {}, groundAt) {
   }
   if (!long) return solids;
   if (back) solids.push(block(-half, half, rear - 0.03, rear + 0.03, high));
-  else for (const u of uprights(whole)) solids.push(block(u - 0.03, u + 0.03, rear - 0.03, rear + 0.03, high));
+  else if (whole.roof !== 'glass') for (const u of uprights(whole)) solids.push(block(u - 0.03, u + 0.03, rear - 0.03, rear + 0.03, high));
   if (bench)
     solids.push(block((-long * BENCH.span) / 2, (long * BENCH.span) / 2, rear + BENCH.from, rear + BENCH.from + BENCH.deep, BENCH.high));
-  for (const side of [-1, 1]) {
-    const u = side * half,
+  for (const foot of roofPosts(whole)) {
+    const side = Math.sign(foot[0]),
+      u = side * half,
       hasPoster = side < 0 && poster;
-    solids.push(
-      block(
-        u - 0.035,
-        hasPoster ? u + 0.14 : u + 0.035,
-        hasPoster || (back === 'panes' && frosted) ? rear : front - 0.12,
-        front - 0.02,
-        high,
-      ),
-    );
+    if (!hasPoster && !(back === 'panes' && frosted)) {
+      solids.push(block(...foot));
+      continue;
+    }
+    solids.push(block(u - 0.035, hasPoster ? u + 0.14 : u + 0.035, rear, front - 0.02, high));
   }
   return solids;
 }

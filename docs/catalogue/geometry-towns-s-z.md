@@ -75,6 +75,22 @@ buildFitting(faces, { ...at, kind: 'returnBox', x: 8, name: 'BOOK RETURN' });
 layScreen(faces, { v: 1.4, out: 0.6, wide: 0.4, high: 0.3 }); // a screen on a machine of your own
 ```
 
+## A check that nothing on a slope hangs in the air and that every road sign stands by a road
+
+`thingsInAir` of `geometry/towns/stands-right.js` ([Parts](part.md)). Two questions to whatever a world sets out along its ways, for its tests: which thing has a corner in the air, and which sign stands where nobody passes. A thing that is level where the ground falls hangs over it at one corner, and a sign that was put "about there" ends up in the middle of a lawn; neither shows from the height a world is mostly looked at. Worker-safe.
+
+```js
+import { standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
+import { signsAstray, thingsInAir } from 'roamwright/geometry/towns/stands-right.js';
+
+const heightAt = x => x * 0.1,
+  bench = { kind: 'bench', x: 4, z: 0, ax: 1, az: 0, pick: 0.4 };
+thingsInAir(faces => standFitting(faces, bench, { heightAt }), { heightAt }); // []
+signsAstray([{ kind: 'roadSign', x: 0, z: 9 }], { isWay: (x, z) => Math.abs(z) < 3 }); // [{ x: 0, z: 9, far: Infinity, row }]
+```
+
+**Gives back:** Where such a thing stands, and how far its highest foot is off the ground, metres. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/signs.js](../../examples/bilkent/signs.js).
+
 ## A domed temple on broad steps, or a cluster of domes and spires
 
 `createTownTemple` of `geometry/towns/town-temple.js` ([Groups and places](place.md)). A town's temple precinct, set in a town frame: a domed hall on a dais of broad, shallow steps facing a square, and a cluster of domed halls with slender spires on a stepped rise. The halls and spires go through the caller's town-house placer, so a world keeps its own houses and colours; the dais and the rise are stone blocks among the town's far parts (`K.town`, drawn near and far as the houses' parts are), with a walkable deck on every step.
@@ -773,7 +789,7 @@ const walls = new CityFaces(), glass = new CityFaces({ panes: true });
 glow.build(walls, glass);
 ```
 
-**Gives back:** `areas` for `layGround`, after those it stands on; `outline` its ground plan; `solids` what holds a walker at its sides and its back, for `addHouses`; `build` adds the sides and the back; `seats({ taken, seed, from, ways, doing })` tells who sits on its steps, for `createOpenWalkers`: the share of its places taken, by parties, from which step up; how often each way to sit is met (`ground`, `cross`) and what they do there (`phone`, `chat`, `eat`, `drink` ..., '' for nothing). **Shown by:** [times-square/ground.js](../../examples/times-square/ground.js).
+**Gives back:** `areas` for `layGround`, after those it stands on; `outline` its ground plan; `solids` what holds a walker at its sides and its back, for `addHouses`; `build` adds the sides and the back; `seats({ taken, seed, from, ways, doing })` tells who sits on its steps, for `createOpenWalkers`: the share of its places taken, by parties, from which step up; how often each way to sit is met (`ground`, `cross`) and what they do there (`phone`, `chat`, `eat`, `drink` ..., '' for nothing). **Shown by:** [bilkent/dorms/sports-ground.js](../../examples/bilkent/dorms/sports-ground.js), [times-square/ground.js](../../examples/times-square/ground.js).
 
 ## A street lamp, a globe lamp, a road sign, a direction board, a bench, a bin, a bollard, a hydrant, a floodlight at a monument, a flagpole, a pillar of posters, a glazed notice board, a niche for a house's bins, a roof over parked cars, swings and a slide or a line of washing, a porter's hut or a wall with an estate's name at its gate, a hall of stretched fabric over a tennis court, a roof of solar panels over a row of parked cars, for a street, a yard, a square, a park or a campus, swings and a slide, a line of washing, a house number, steps to a raised door or a roof over parked cars
 
@@ -804,7 +820,7 @@ buildFitting(faces, { kind: 'nameWall', text: 'PARK EVLERİ', badge: 'fir', long
 buildFitting(faces, { kind: 'pillar', posters: 12, colour: 0x8e3b2e, x: 4, y: 0, z: 0, ax: 1, az: 0, pick: 0.7 });
 ```
 
-**Shown by:** [bilkent/green/things.js](../../examples/bilkent/green/things.js), [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
+**Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js), [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 **Made of:**
 

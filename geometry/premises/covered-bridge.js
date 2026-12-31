@@ -13,7 +13,7 @@
  * @need a covered bridge between two houses, storey to storey
  * @module
  */
-import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { OPEN_SKY, SIDE, SURFACE, stuffSeed, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { buildFront } from './front-faces.js';
 import { planFront } from './front-plan.js';
@@ -118,7 +118,7 @@ export function layBridge({
       ...[[-half, -half + thick], [half - thick, half]].map(([v0, v1]) => ({ points: strip(v0, v1), y0: y, y1: open ? y + Math.max(1, high) : lid })), // prettier-ignore
     ],
     build(faces, panes) {
-      faces.use(SURFACE[look.surface], C(look.colour), look.wear, 23);
+      faces.use(SURFACE[look.surface], C(look.colour), look.wear, stuffSeed(look, 23));
       buildBlock(faces, strip(-half, half), [low, y - UNDER]);
       if (open) {
         for (const line of sides) buildRail(faces, { line, y }, { ...RAIL, colour: frame, high: Math.max(1, high) });

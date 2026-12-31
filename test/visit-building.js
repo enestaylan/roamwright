@@ -13,7 +13,7 @@ const TICK = 1 / 60,
   DEEP = -90;
 
 // The building by itself at the origin, what stands around it, its furniture in it, and a visitor. `land.y` is the land round it.
-export function visit(plan, around) {
+export function visit(plan, around, groundSolids = []) {
   const building = readBuilding({ ...plan, at: [0, 0], y: 0, turn: 0 }),
     furniture = building.cells.flatMap(cell => {
       const floors = cell.isSky ? new Map(cell.rooms.map(room => [room.id, room.parts])) : buildCell(building, cell).floors;
@@ -21,7 +21,7 @@ export function visit(plan, around) {
         .filter(room => isFitted(building, room))
         .flatMap(room => fitRoom(building, room, floors.get(room.id), { detail: 2 }).solids);
     }),
-    field = createPrismField([...buildingSolids(building), ...layAround(building, around).solids, ...furniture]),
+    field = createPrismField([...buildingSolids(building), ...layAround(building, around).solids, ...furniture, ...groundSolids]),
     land = { y: 0 },
     spaces = createSpaces({
       ...{ id: 'land', bound: 400, ceiling: () => 80, waterLevel: DEEP - 1 },

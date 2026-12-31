@@ -51,10 +51,18 @@ const faces = new CityFaces(),
     closed: true,
     gates: [{ at: 4, width: 1.1, open: 0.9 }], // metres along the line
   });
-scene.add(cityMesh(faces, kit.outside), createWireMesh(panels, { uniforms }));
+// A braced pair of leaves opening away from a drive, and a separate return beyond a path.
+const drive = buildMeshFence(faces, {
+  high: 2, braced: true,
+  runs: [
+    { line: [[40, 0], [52, 0]], gates: [{ at: 4, width: 4, pair: true, open: Math.PI / 2 }] },
+    { line: [[54, 0], [60, 0]] },
+  ],
+});
+scene.add(cityMesh(faces, kit.outside), createWireMesh([...panels, ...drive.panels], { uniforms }));
 ```
 
-**Gives back:** The mesh and its barriers for `addHouses`. Barriers follow the slope panel by panel and join on level ground. An open gate lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
+**Gives back:** The wire and its barriers for `addHouses`. Barriers follow the slope panel by panel and join on level ground. An open gate lets one by. **Shown by:** [bilkent/lojmans/school.js](../../examples/bilkent/lojmans/school.js), [bilkent/lojmans/slope.js](../../examples/bilkent/lojmans/slope.js).
 
 ## A climbing frame, a playground's tower with its net, ladder and slide, or a toy house
 
@@ -561,7 +569,7 @@ buildFitting(faces, { ...here, kind: 'roadLamp', x: 0 }); // one bent arm out ov
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 14, arms: 3, bend: 'straight' }); // on a roundabout
 buildFitting(faces, { ...here, kind: 'bollardLamp', up: 0.85, colour: 0x2e3236, x: 17 });
-buildFitting(faces, { ...here, kind: 'dishLamp', x: 20 });
+buildFitting(faces, { ...here, kind: 'dishLamp', x: 20, twin: true, arm: 0.65 });
 buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });
 const [light] = roadLampLights({ ...here, kind: 'roadLamp', x: 0 }); // where it shines from, over the lane
 ```
@@ -690,6 +698,21 @@ flagFloor(into, { ahead: 3, wide: 14, deep: 5, size: 1.2 });
 roundTower(into, { aside: 9, pair: true, wide: 5, high: 9, loops: 6 });
 stairFlight(into, { ahead: -9, long: 6, rise: 3, wide: 4, cheek: 0.5 }); // up to its back
 ```
+
+## A white tent hall over courts, an ice rink or a store
+
+`buildMembraneHall` of `geometry/towns/membrane-hall.js` ([Wholes](whole.md)). A hall of white cloth stretched over arches of steel, as a town puts up over courts for the winter: its arch, its two ends, the seams at its arches, the skirt it is held down by, and a door in an end. As a town's faces. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildMembraneHall } from 'roamwright/geometry/towns/membrane-hall.js';
+
+const faces = new CityFaces();
+const { solids } = buildMembraneHall(faces, { x: 0, z: 0, wide: 36, long: 38, high: 9 });
+buildMembraneHall(faces, { x: 60, z: 0, turn: Math.PI / 2, wide: 18, long: 36, high: 8, bays: 6, cloth: 0xc9d6dc });
+```
+
+**Gives back:** What one cannot walk through. **Shown by:** [bilkent/dorms/sports-ground.js](../../examples/bilkent/dorms/sports-ground.js).
 
 ## A windmill or a watermill
 

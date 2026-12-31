@@ -6,6 +6,7 @@ set -eu
 
 repo_root=$(git rev-parse --show-toplevel)
 cd "$repo_root"
+[ ! -f scripts/main-as-pushed.sh ] || sh scripts/main-as-pushed.sh # a merge whose conflicts were settled by hand
 
 staged_files=$(git diff --cached --name-only --diff-filter=ACMR)
 [ -n "$staged_files" ] || exit 0

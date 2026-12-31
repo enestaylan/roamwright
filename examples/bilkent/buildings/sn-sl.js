@@ -1,5 +1,5 @@
 /**
- * SN and SL, the low laboratories south of SA: two storeys of pale render under flat roofs. Their outlines are from OpenStreetMap (© OpenStreetMap contributors,
+ * SN and SL, the low laboratories south of SA: two storeys of pale render under hipped roofs. Their outlines are from OpenStreetMap (© OpenStreetMap contributors,
  * ODbL). The main doors face the path between them and SA; SL has a second where the path from SA ends at its wall. How the rooms lie is inferred: they are fitted
  * out as the campus's teaching laboratories for physics and chemistry, its classrooms and its research laboratories are.
  *
@@ -73,8 +73,10 @@ const common = {
     front: {
       wall: { surface: 'render', colour: RENDER, wear: 0.06 },
       windows: { every: 3, width: 1.7, sill: 1, head: 2.4, panes: [2, 1] },
-      crown: { kind: 'parapet', high: 0.6, surface: 'render', colour: RENDER, wear: 0.25 },
+      crown: { kind: 'eave', high: 0.35, out: 0.5, surface: 'metal', colour: 0x746458 },
     },
+    // South-middle 32 and nanotam-unam 02 show the warm hips. The pitch follows T across the square.
+    roof: { kind: 'pitched', parts: 'wings', slope: 0.26, eave: 0.55, surface: 'pantiles', colour: 0xbc8766, gutter: true },
   },
   main = { at: [0, 0], wide: 1.6, high: 2.3, leaves: 2, name: 'main', look: { panes: true, of: 'iron' } },
   mat = { thing: 'doormat', wide: 1.5, deep: 1, places: [[0, 0.85, 0]] };
@@ -223,13 +225,13 @@ const byDoor = text => [
 export const around = [
   {
     ways: [{ line: [[0, -10.4], [0, 0]] }], // prettier-ignore
-    services: { pipes: 14, boxes: 0.08, units: 3, hoods: 5, seed: 31 },
+    services: { pipes: 14, boxes: 0.08, seed: 31 },
     things: [...byDoor('SN'), { ...CANOPY, places: [[0, 0, Math.PI]] }],
   },
   {
     ways: [{ line: [[0, -10.6], [0, 0]], width: 2.4 }], // prettier-ignore
     flights: [{ from: [0, -7.2], to: [0, -2.9], y0: -2.38, y1: 0, width: 2.4, steps: 15, surface: 'concrete', colour: 0xb4afa3, rail: { at: [0, 1] } }], // prettier-ignore
-    services: { pipes: 14, boxes: 0.08, units: 3, hoods: 5, seed: 37 },
+    services: { pipes: 14, boxes: 0.08, seed: 37 },
     things: [...byDoor('SL'), { ...CANOPY, places: [[0, 0, Math.PI], [SIDE, 0, Math.PI]] }], // prettier-ignore
   },
 ];

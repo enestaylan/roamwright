@@ -107,7 +107,11 @@ export const SPORT = {
     recipe: { lockers: { part: lockers } },
   },
   changingBench: {
-    takesRoom: ({ wide = 2, deep = 0.38, high = 1.7 }) => ({ wide, deep, high, back: 0 }),
+    // one with pegs to both sides stands about its own middle, one for a wall with its back to it
+    takesRoom: ({ wide = 2, deep = 0.38, high = 0.44, pegs = 1.65, sides = 1 }) => ({
+      ...{ wide, high: Math.max(high, pegs && pegs + 0.06) },
+      ...(sides === 2 ? { deep: 2 * deep + 0.06 } : { deep, back: 0 }),
+    }),
     title: 'Changing bench under pegs',
     recipe: { bench: { part: changingBench } },
   },

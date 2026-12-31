@@ -3,6 +3,7 @@
  *
  * ```js
  * const index = quadIndices(2); // of two faces with four corners each
+ * const shared = indexQuadParts({ position: Float32Array.of(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0) }); // one triangle
  * ```
  *
  * @level matter
@@ -10,6 +11,8 @@
  * @module
  */
 
+import { letGo, roomier } from '../../math/numbers/array-room.js';
+import { indexParts } from './index-parts.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
 // A pair of triangles with the same attributes along its shared edge only needs
@@ -41,6 +44,35 @@ export function fillQuadIndices(target, from, count) {
     for (let corner = 0; corner < 6; corner++) target[at + corner] = base + FACE_INDICES[corner];
   }
   return target;
+}
+
+/**
+ * Share equal corners across four-cornered faces, preserving triangle order and winding. An odd triangle padded to a face
+ * repeats a corner on the other half: omit that half only when all bytes at the two corners agree.
+ * @param {Record<string, TypedArray>} parts Unindexed attributes of complete faces as `quadParts` gives them.
+ * @returns {object} The same attributes with shared vertices and a triangle `index` for the card.
+ */
+export function indexQuadParts(parts) {
+  const vertices = parts.position.length / 3;
+  if (parts.index || vertices % 4) throw new TypeError('Expected complete unindexed faces');
+  if (!vertices) return { ...parts, index: new Uint16Array() };
+  const packed = indexParts(parts),
+    corners = packed.index,
+    index = new (packed.position.length / 3 < 65536 ? Uint16Array : Uint32Array)((vertices / 4) * 6);
+  let count = 0;
+  for (let base = 0; base < vertices; base += 4)
+    for (let k = 0; k < FACE_INDICES.length; k += 3) {
+      const a = corners[base + FACE_INDICES[k]],
+        b = corners[base + FACE_INDICES[k + 1]],
+        c = corners[base + FACE_INDICES[k + 2]];
+      if (a === b || b === c || c === a) continue;
+      index[count++] = a;
+      index[count++] = b;
+      index[count++] = c;
+    }
+  letGo(corners);
+  packed.index = count === index.length ? index : roomier(index, count);
+  return packed;
 }
 
 /**

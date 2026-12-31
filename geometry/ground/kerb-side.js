@@ -46,7 +46,7 @@ function nearestRoad(roads, reach) {
     line.slice(1).forEach(([bx, bz], i) => {
       const [ax, az] = line[i],
         far = width / 2 + reach,
-        leg = { road, ax, az, dx: bx - ax, dz: bz - az, far, half: width / 2 };
+        leg = { road, ax, az, dx: bx - ax, dz: bz - az, far, half: width / 2, first: i === 0, last: i === line.length - 2 };
       for (let k = Math.floor((Math.min(ax, bx) - far) / CELL); k <= Math.floor((Math.max(ax, bx) + far) / CELL); k++)
         for (let j = Math.floor((Math.min(az, bz) - far) / CELL); j <= Math.floor((Math.max(az, bz) + far) / CELL); j++) {
           const key = k * MANY + j;
@@ -61,7 +61,12 @@ function nearestRoad(roads, reach) {
       const { ax, az, dx, dz, far, half } = leg,
         along = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))),
         off = Math.hypot(x - ax - dx * along, z - az - dz * along);
-      if (off < far && off - half < least) [best, least] = [leg, off - half];
+      if (off >= far) continue;
+      // A spur can end just past the centre of a through road. Beyond its end measure to the rim of its cap.
+      // Counting overlap there as a negative distance would give the spur a piece of the opposite pavement.
+      const cap = (leg.first && along === 0) || (leg.last && along === 1),
+        gap = cap ? Math.abs(off - half) : off - half;
+      if (gap < least) [best, least] = [leg, gap];
     }
     return best && { road: best.road, side: (z - best.az) * best.dx - (x - best.ax) * best.dz > 0 ? 1 : -1 };
   };

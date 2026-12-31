@@ -187,7 +187,7 @@ faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pi
 
 **Shown by:** [bilkent/ankuva/hall.js](../../examples/bilkent/ankuva/hall.js), [bilkent/around/masts.js](../../examples/bilkent/around/masts.js).
 
-**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `cladding`, `veneer`, `travertine`, `mottledTravertine`, `tactile`, `seamed`, `gutter`.
+**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `cladding`, `veneer`, `travertine`, `mottledTravertine`, `tactile`, `seamed`, `gutter`, `slabPanels`.
 
 **In `GRASS_LITTER`:** `leaves`, `needles`.
 
@@ -234,7 +234,7 @@ const faces = new CityFaces(); // … with what is built into it
 scene.add(cityMesh(sharedCorners(faces.parts()), material));
 ```
 
-**Gives back:** The same with every corner once and an `index`, as `cityMesh` takes it; `faces` counts what it did.
+**Gives back:** The same with every corner once and an `index`, as `cityMesh` takes it. The face count `faces`, the `panes` flag and the enclosing `box` and `sphere` stay as they were.
 
 ## Copies with no tint drawn by the program of tinted ones
 

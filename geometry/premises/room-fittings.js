@@ -288,9 +288,9 @@ export const isFitted = (building, room) => {
  *   what hangs, `y` over 0.3, with its back inside a wall is set on its face), its `raised` (`readRaised`: its use stands up there), its `hall` (the words of `tieredHall`, with `foot` and `yaw`, and `seats`, how many people it has room for), and the `style` its things are told.
  * @param {number[][][]} within Its floor within its walls (`buildCell`).
  * @param {{ list?: object, detail?: number, isStocked?: boolean, isMarked?: boolean }} [o] The world's own kinds of things, how coarse they are built, whether somebody paints the goods on their shelves, which are then told and not built (`gatherStock`), and whether each of `fits` tells in its `marks` which faces are of which thing (`startRoom`).
- * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, stock: import('../props/stock-rows.js').StockRow[], matrix: Matrix4, thins: boolean, marks: object[] | null }[], solids: object[], occluders: object[], lamps: object[], seats: object[], stands: object[] }} Each of `fits` built in a
+ * @returns {{ fits: { builders: Record<string, import('../builder/builder.js').GB>, stock: import('../props/stock-rows.js').StockRow[], matrix: Matrix4, thins: boolean, marks: object[] | null }[], solids: object[], occluders: object[], lamps: object[], seats: object[], stands: object[], missing: string[] }} Each of `fits` built in a
  *   frame of its own, which `matrix` lays in the building's; the prisms, boxes and lamps are in the building's frame already, as are its `seats`:
- *   `{ thing, x, y, z, yaw, desk, tipped, support? }`, `support` the drop and reach to the middle of the shoes on a stool rail or a tier (`{ drop, ahead }` in metres from the seat), `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat. Where one stands at a counter or shelf is in `stands` (`standsOf`, geometry/rooms/stands.js).
+ *   `{ thing, x, y, z, yaw, desk, tipped, support? }`, `support` the drop and reach to the middle of the shoes on a stool rail or a tier (`{ drop, ahead }` in metres from the seat), `tipped` for a folding seat that is up, `y` the height one sits at and `desk` how high over the floor the board or the table before it is, 0 where there is none; `isStation` where one is not seated: on a running belt, on a mat. Where one stands at a counter or shelf is in `stands` (`standsOf`, geometry/rooms/stands.js). `missing` names what its use needs and this room has no place for.
  */
 export function fitRoom(building, room, within, o) {
   const steps = fittingSteps(building, room, within, o);
@@ -314,7 +314,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
     style = { ...building.style.things, ...room.told.style },
     rules = rulesOf(building, room),
     taken = [], // the room each thing takes, for those that are set where nothing stands
-    found = { fits: [], solids: [], occluders: [], lamps: [], seats: [], stands: [] },
+    found = { fits: [], solids: [], occluders: [], lamps: [], seats: [], stands: [], missing: [] },
     add = (made, frame, { heightAt, thins = false } = {}) => {
       const [cos, sin] = [Math.cos(frame.yaw), Math.sin(frame.yaw)],
         put = (x, z) => ({ x: frame.x + x * cos + z * sin, z: frame.z - x * sin + z * cos });
@@ -409,7 +409,8 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
         points: [[x0, z0], [x0, z1], [x1, z1], [x1, z0]].map(([x, z]) => [at.x + x * cos + z * sin, at.z - x * sin + z * cos]), // prettier-ignore
       });
   } else if (use && Math.min(frame.wide, frame.deep) > LEAST) {
-    const beyond = []; // what a box took of the others, before a wall of theirs
+    const beyond = [], // what a box took of the others, before a wall of theirs
+      stood = new Set();
     for (const [i, box] of boxes.entries()) {
       const made = start(),
         [cos, sin] = [Math.cos(box.yaw), Math.sin(box.yaw)],
@@ -440,12 +441,15 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
         if (rules) taken.push(...measure());
         yield;
       }
+      for (const { thing } of step.value.placed) stood.add(thing);
+      found.missing.push(...step.value.missing);
       // (all boxes of a room are turned alike)
       beyond.push(
         ...step.value.beyond.map(({ x, z, ...each }) => ({ ...each, x: box.x + x * cos + z * sin, z: box.z - x * sin + z * cos })),
       );
       add(made, box);
     }
+    found.missing = [...new Set(found.missing)].filter(thing => !stood.has(thing));
   }
   if (things?.length || rules) {
     const made = start(),

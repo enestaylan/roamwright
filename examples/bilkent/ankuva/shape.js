@@ -16,15 +16,16 @@ export const LOWER = 4.8,
   UPPER = 5.2;
 
 const CREAM = 0xddd3c4,
-  STEEL = 0x292b30;
+  STEEL = 0x292b30,
+  WINE = 0x772f2e; // around/28, including the sliding stiles
 const entrance = (x, wide, across) => ({
   at: [x, SOUTH],
   wide: 2.4,
   high: 2.55,
   kind: 'sliding',
   leaves: 2,
-  glazed: { wide, across, high: 3.65, up: [2.55, 1.1], frame: 0x54262b, bar: 0.1 },
-  look: { color: STEEL },
+  glazed: { wide, across, high: 3.65, up: [2.55, 1.1], frame: WINE, bar: 0.082 },
+  look: { color: WINE, handle: 'none', stile: 0.085, foot: 0.14 },
 });
 
 /** Each goes in the room it serves, so that the outside and the visitor see the same way in. */

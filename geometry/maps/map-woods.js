@@ -5,9 +5,10 @@
  * Worker-safe.
  *
  * ```js
- * import { treeRows, treeStems } from 'roamwright/geometry/maps/map-woods.js';
+ * import { clearOfSigns, treeRows, treeStems } from 'roamwright/geometry/maps/map-woods.js';
  *
  * treeStems([0, 2, 8, 1, 0.4], { r: 3 }); // [{ x: 0, z: 8, r: 3 }] for standWoodsAmong's things
+ * clearOfSigns([0, 2, 8, 1, 0.4], [{ x: 2, z: 8, ax: 1, az: 0 }]); // empty: its leaves would grow through the plate
  * const line = [[0, 0], [0, -50], [20, -80]];
  * treeRows([{ line, aside: 6, apart: 5, kinds: ['ash', 'poplar'] }]); // on the right, round the bend
  * ```
@@ -18,6 +19,7 @@
  *
  * @level place
  * @need plant rows of trees and shrubs along a road through existing woods
+ * @need road signs that no tree grows through and no trunk hides
  * @need trees on the open ground of a map that knows only houses and streets
  * @module
  */
@@ -113,6 +115,35 @@ export function treeStems(trees, { r = 0, rect } = {}) {
     stems.push({ x, z, r });
   }
   return stems;
+}
+
+const BEFORE = { near: 0.8, far: 4, side: 0.7 }; // metres before a sign, and to either side of its middle, where no trunk hides it
+
+/**
+ * The trees without those that hide a sign: no leaves grow through its plate, and no trunk stands right before it.
+ *
+ * @param {ArrayLike<number>} trees The five numbers per tree of {@link mapTrees}.
+ * @param {{ x: number, z: number, ax: number, az: number, wide?: number }[]} signs As `buildFitting` takes them; `wide` metres across (0.6).
+ * @param {(form: number) => number} [reachOf] How far a tree's boughs reach from its trunk at the height of a plate, metres at the size 1, by its fifth number: 3.6 unless told, 0 for what grows below it.
+ * @returns {Float32Array} The rest, as they came.
+ */
+export function clearOfSigns(trees, signs, reachOf = () => 3.6) {
+  const kept = [];
+  for (let i = 0; i < trees.length; i += TREE_NUMBERS) {
+    const [x, , z, size, form] = trees.slice(i, i + TREE_NUMBERS),
+      reach = reachOf(form) * size;
+    const hides = signs.some(sign => {
+      const [dx, dz] = [x - sign.x, z - sign.z],
+        [side, front] = [Math.abs(dx * sign.ax + dz * sign.az), dz * sign.ax - dx * sign.az],
+        half = (sign.wide ?? 0.6) / 2;
+      return (
+        reach > 0 &&
+        (Math.hypot(Math.max(0, side - half), front) < reach || (front > BEFORE.near && front < BEFORE.far && side < half + BEFORE.side))
+      );
+    });
+    if (!hides) kept.push(...trees.slice(i, i + TREE_NUMBERS));
+  }
+  return Float32Array.from(kept);
 }
 
 /**

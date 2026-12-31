@@ -326,7 +326,7 @@ const ROUND_END = [
   },
 ];
 
-// The front to the road: piers of pale stone with nine small openings high up and two slots below them, and four windows on each floor between two.
+// On the road the piers stand against the house's warm render. The olive bays stop at the bend (south-middle 101 and 23).
 const SLOTS = { band: false, at: [0.62, -0.62], group: 1, width: 0.26, sill: 0.02, head: 3.58, panes: [1, 1], bar: 0.08, frame: 0x7b6a55, sunk: 0.12 },
   NINE = { band: false, at: [1.85], group: 3, width: 0.3, gap: 0.3, sill: 0.95, head: 1.25, rows: [{ sill: 1.55, head: 1.85 }, { sill: 2.15, head: 2.45 }], panes: [1, 1], bar: 0.02, frame: DARK, sunk: 0.3 }; // prettier-ignore
 const ROAD_FRONT = [
@@ -348,7 +348,6 @@ const ROAD_FRONT = [
     return [
       {
         near,
-        wall: OLIVE,
         piers: null,
         margin: 0.1,
         crown: PARAPET,
