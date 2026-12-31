@@ -6,6 +6,7 @@
 import { carPark, parkingStrip } from 'roamwright/geometry/ground/car-park.js';
 import { readMapLine as line } from 'roamwright/geometry/maps/map-features.js';
 import { BIN_SCALE } from '../bins.js';
+import { YARD_EDGE } from '../data/mosque-way.js';
 import { groundOf } from './place.js';
 
 const STEEL = 0x565b5d,
@@ -67,7 +68,7 @@ const a = [761, -1733],
   b = [862, -1735],
   staff = carPark({ points: parkingStrip(a, b, 5.4), aisles: [{ line: [a, b], width: 0 }], lot: 'service', rise: -0.126 }),
   yard = line(
-    '691,-1731 706,-1739.9 722,-1742.1 741,-1742.8 770,-1743.9 800,-1745.1 830,-1746.1 853,-1746.7 867,-1746.9 885.5,-1746.1 905.5,-1742.8 918,-1737.6 928,-1727 930,-1716 916,-1715 916,-1690 905,-1690 904,-1719 718,-1715 715,-1723 689,-1723',
+    '691,-1731 706,-1739.9 722,-1742.1 741,-1742.8 770,-1743.9 800,-1745.1 830,-1746.1 853,-1746.7 867,-1746.9 885.5,-1746.1 890,-1738.4 899,-1736.4 916,-1729.4 930,-1722 930,-1716 916,-1715 916,-1690 905,-1690 904,-1719 718,-1715 715,-1723 689,-1723',
   ),
   frontage = line('717,-1714 904,-1717 904,-1723 717,-1720'),
   sides = [
@@ -85,10 +86,15 @@ export const service = {
     { points: frontage, y: FLOOR - 0.12, blend: 10 },
     {
       points: line(
-        '713,-1725 893,-1729 908,-1716 930,-1716 928,-1727 918,-1737.6 905.5,-1742.8 885.5,-1746.1 867,-1746.9 853,-1746.7 830,-1746.1 800,-1745.1 770,-1743.9 741,-1742.8 722,-1742.1 713,-1740.4',
+        '713,-1725 893,-1729 908,-1716 930,-1716 930,-1721.6 916,-1729 899,-1736 878,-1740 853,-1741 800,-1741 741,-1740.4 722,-1739.6 713,-1737',
       ),
       y: FLOOR - 0.26,
-      blend: 2.6, // the bank under 1597. Cadde is steep and faced with concrete, 2.5 m of it from above (the satellite of 2026)
+      blend: 8,
+    },
+    // and on under the concrete that faces the bank by 1597. Cadde, where the land falls short
+    {
+      points: [...line(YARD_EDGE), ...line('886,-1737 853,-1739 800,-1739 741,-1738 713,-1734')],
+      ...{ y: FLOOR - 0.26, blend: 1.2, firm: true },
     },
     { points: line('920,-1686 920,-1602 928,-1602 928,-1686'), y: FLOOR - 0.12, blend: 12 },
     { points: line('685,-1724 687,-1580 693,-1580 690,-1724'), y: FLOOR - 0.12, blend: 9 },
