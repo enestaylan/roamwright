@@ -31,7 +31,7 @@ import { coffeeGrounds } from './coffee-house/grounds.js';
 import { CLEARING } from './around/lower-bank.js';
 import { isBeyond, treesAround } from './country.js';
 import { GATE_SHRUBS, GATE_WOODS } from './data/gates.js';
-import { BARE_SINCE, LAID_BARE } from './data/since-the-map.js';
+import { BARE_SINCE, LAID_BARE, SINCE_TRACKS } from './data/since-the-map.js';
 import { DRY_GROUND, DRY_SHRUBS, DRY_TREES, WORKS_ENTRIES, WORKS_FRONT } from './data/dry-ground.js';
 import { NORTHERN_SHRUBS } from './data/northern-verges.js';
 import { TERRACE_PLANTS } from './data/food-terrace.js';
@@ -190,7 +190,11 @@ const pineBend = readMapLine(PINE_BEND),
 const onCut = (x, z) => insidePolygon(CLEARING, x, z) || insidePolygon(WEST_CUT, x, z);
 
 // The paths are worn into grass, so a check for paving alone would let the older woods grow over them.
-const tracks = [...GARDEN_TRACKS, ...HILL_TRACKS, VALLEY_TRACK].map(({ line, width }) => ({ line, box: pathBox(line), width })),
+const tracks = [...GARDEN_TRACKS, ...HILL_TRACKS, ...SINCE_TRACKS, VALLEY_TRACK].map(({ line, width }) => ({
+    line,
+    box: pathBox(line),
+    width,
+  })),
   near = {},
   onTrack = (x, z, margin) => tracks.some(track => nearestPathPoint(track, x, z, track.width / 2 + margin, near));
 

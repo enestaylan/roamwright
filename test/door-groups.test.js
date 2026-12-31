@@ -30,6 +30,15 @@ test('neighbouring groups leave both doors clear and keep off the road and away 
   }
 });
 
+test('they stop on the paving where a group has room there, and on the lawn before a door without any', () => {
+  const rather = (x, z) => x < 20 && z < 7, // paving before the first door alone
+    far = { ...front, x: 60 },
+    spotsOf = ({ stays }) => stays.flatMap(({ spots }) => spots),
+    [paved, green] = doorGroups({ doors: [front, far], heightAt, rather });
+  assert.ok(spotsOf(paved).length > 3 && spotsOf(paved).every(({ x, z }) => rather(x, z)));
+  assert.ok(spotsOf(green).length > 3);
+});
+
 test('nobody steps out over a drop or crosses a wall to reach a meeting place', () => {
   assert.deepEqual(doorGroups({ doors: [{ ...front, y: 4 }], heightAt }), []);
   assert.deepEqual(doorGroups({ doors: [front], heightAt: (x, z) => (Math.hypot(x, z) > 1.4 ? -1 : 0) }), []);
@@ -98,4 +107,13 @@ test('where only a small landing has room, one or two stand on it, beside the wa
     spots = group.stays.flatMap(stay => stay.spots);
   assert.ok(spots.length && group.stays.length <= 2);
   for (const { x, z } of spots) assert.ok(onLanding(x, z) && Math.hypot(x, z) >= 1.5 && Math.abs(x) > 0.9);
+});
+
+test('a door with room for one of its two groups has that one out by night too, as another has one of its two', () => {
+  const tight = { ...front, groups: 2 },
+    [group] = doorGroups({ doors: [tight], heightAt, hours: [[0, 0.3], [12, 1]], canStay: (x, z) => x > 1 && x < 2.2 && z < 4.6 }), // prettier-ignore
+    [whole] = doorGroups({ doors: [tight], heightAt, hours: 0.3 });
+  assert.equal(group.stays.length, 1);
+  assert.ok(createPlacePeople({ ...group, hour: 0 }).told().staying > 0);
+  assert.ok(createPlacePeople({ ...whole, hour: 0 }).told().staying > 0);
 });

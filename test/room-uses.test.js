@@ -42,6 +42,26 @@ test('rows of one thing: as many as go in, in ranks, all looking one way', () =>
   assert.ok([...large, ...small].every(({ yaw }) => yaw === Math.PI));
 });
 
+test('what a room is for stands somewhere in it, though a door has its place', () => {
+  const { placed } = furnishRoom(startRoom('small', { x: 0, z: 0 }), 'office', { wide: 4.4, deep: 5, doors: [[0, 2.5], [0, -2.5], [2.2, -0.9], [-2.2, -0.9]] }), // prettier-ignore
+    walled = furnishRoom(startRoom('narrow', { x: 0, z: 0 }), [{ thing: 'bookcase', against: 'back', along: 0.5 }], { wide: 1.3, deep: 5, doors: [[0, -2.5]] }); // prettier-ignore
+  assert.equal(placed[0].thing, 'officeDesk');
+  assert.equal(walled.placed[0]?.thing, 'bookcase');
+});
+
+test('a share of the rooms has a thing, and it stands elsewhere in each: one use, many rooms', () => {
+  const rows = [
+      { thing: 'table', along: [0.5, 0.5] },
+      { thing: 'bookcase', against: 'back', along: 0.5, share: 0.5, drift: 0.3 },
+      { thing: 'chest', against: 'left', along: 0.5 },
+    ],
+    rooms = Array.from({ length: 40 }, (_, seed) => furnishRoom(startRoom('one', { x: 0, z: 0 }), rows, { ...ROOM, seed }).placed),
+    shelved = rooms.map(placed => placed.find(({ thing }) => thing === 'bookcase')).filter(Boolean);
+  assert.ok(shelved.length > 10 && shelved.length < 30, `${shelved.length} of 40`);
+  assert.ok(new Set(shelved.map(({ x }) => x.toFixed(1))).size > 6);
+  assert.ok(rooms.every(placed => placed.at(-1).thing === 'chest' && placed.at(-1).z === rooms[0].at(-1).z));
+});
+
 test('who sits in a class or at the computers faces the board', () => {
   for (const [use, seat] of [
     ['classroom', 'tabletChair'],

@@ -296,7 +296,7 @@ const hall = {
     { near: wallW.at(1.2, 0), surface: 'paint', colour: 0x5d5a45, dado: null },
   ],
   lamps: null,
-  columns: { at: COLUMNS, wide: 0.46, round: true, surface: 'paint', colour: 0xf0eee8 },
+  columns: { at: COLUMNS, wide: 0.46, round: true, surface: 'concrete', colour: 0xaba89c, wear: 0.4 }, // bare, grey-beige (starbucks 09 and 13),
   ceiling: {
     ...{ follows: 'roof', high: SOFFIT, surface: 'paint', colour: white },
     boards: {

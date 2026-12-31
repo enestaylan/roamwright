@@ -140,7 +140,7 @@ export default {
               {
                 name: 'dressing',
                 use: [
-                  { thing: 'wallMirror', against: 'left', along: 0.45, up: 0.85, wide: 2, high: 1.1 },
+                  { thing: 'wallMirror', against: 'left', along: 0.45, up: 0.85, needed: true, told: { wide: 2, high: 1.1 } },
                   { thing: 'clothesRail', against: 'back', along: 0.2 },
                   { thing: 'lockers', against: 'back', along: 0.6 },
                   { thing: 'sofa', against: 'right', along: 0.5, told: { cloth: 0x4b5a52 } },

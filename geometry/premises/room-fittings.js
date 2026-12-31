@@ -162,6 +162,12 @@ const overOpen = ({ from: [ax, az], to: [bx, bz] }) => {
   return wayOf({ x: (ax + bx) / 2, z: (az + bz) / 2, nx: (bz - az) / long, nz: (ax - bx) / long, wide: Math.min(long, OPEN_WAY) });
 };
 
+// Who comes to a thing that hangs stands on the floor before it, once where the same place serves what stands below (an upper rail).
+function toFloor(stands, from, y) {
+  const own = stands.splice(from).map(stand => ({ ...stand, y: stand.y - y }));
+  for (const each of own) if (!stands.some(({ x, z, y: at }) => Math.hypot(x - each.x, z - each.z, at - each.y) < 0.3)) stands.push(each);
+}
+
 // The floor under the things a plan has put down itself, and what whoever comes to them stands on.
 function* putDown({ things = [] }, list) {
   for (const { thing, places = [], y = 0, ...told } of things) {
@@ -481,6 +487,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
         if (rules) taken.push(...measured());
       }
       if (unmanned) into.stands.length = stood;
+      if (row.y > HANGS) toFloor(into.stands, stood, row.y);
       for (const each of into.solid.slice(before)) each.foot ??= row.y ?? 0; // what hangs or lies lower bars the way there
       if (thins) add(into, home, { thins: true });
       yield;

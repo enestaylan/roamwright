@@ -20,7 +20,7 @@ const told = campusGround(laidPlans),
 
 test('nobody walks, stands or sits before the statue as the campus opens, for half a minute, and then they come', () => {
   const free = freeBefore({ views }, { start: {} }),
-    { people } = campusLife(opening.hour, told.flights, () => standing.blocks),
+    { people } = campusLife(opening.hour, told.flights, () => ({ ...standing, surfaceAt: campus.surfaceAt })),
     movers = people.movers({ groundAt: campus.heightAt, free }),
     from = opening.eye,
     // what is seen between the eye and the plinth, and the man beside it
@@ -63,7 +63,7 @@ const parts = campusOutdoors(
     campus.heightAt,
     startRoads(campus.heightAt, () => []),
     told.flights,
-    standing.blocks,
+    { ...standing, surfaceAt: campus.surfaceAt },
   ),
   taken = parts.flatMap(({ stays }) => stays.flatMap(stay => stay.spots));
 

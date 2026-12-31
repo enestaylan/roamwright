@@ -6,6 +6,8 @@ import { coffeeGrounds } from '../examples/bilkent/coffee-house/grounds.js';
 import { builtAt } from '../examples/bilkent/country.js';
 import { estateJobs } from '../examples/bilkent/estates/work.js';
 import { campusGround, isSoil } from '../examples/bilkent/ground.js';
+import { greenTrees } from '../examples/bilkent/green/planting.js';
+import { GREEN_ROUNDED } from '../examples/bilkent/green/things.js';
 import { ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { clearGround } from '../geometry/towns/clear-ground.js';
@@ -23,3 +25,12 @@ for (const [what, list] of Object.entries({ trees: jobs['estate trees'](), hedge
       wrong = list.filter(isWrong).map(({ x, z }) => `${x.toFixed(1)}, ${z.toFixed(1)}: ${surfaceAt(x, z)}`);
     assert.deepEqual(wrong, []);
   });
+
+test('no trunk of the green stands in a bench, a table or a hydrant', () => {
+  const inside = greenTrees().flatMap(({ kind, x, z }) =>
+    GREEN_ROUNDED.filter(thing => Math.hypot(thing.x - x, thing.z - z) < Math.min(thing.r, 0.9) + 0.2).map(
+      thing => `${kind} at ${x.toFixed(1)}, ${z.toFixed(1)} in what stands at ${thing.x}, ${thing.z}`,
+    ),
+  );
+  assert.deepEqual(inside, []);
+});
