@@ -9,9 +9,12 @@ const flags = { surface: 'flags', colour: 0xe1dcd5, wear: 0.34 };
 // onto each normal so the slopes agree at both mitres.
 /** The yard landing and the continuous walk where the street rises past the level shop floor. */
 export const aprons = [
-  { ...flags, outline: [[-8.3,-19],[-4.95,-19],[-4.95,-23],[-8.3,-23]], meet: [-6.4,-19.85,-6.4,-23] }, // prettier-ignore
+  // Cut a single bench into the bank on the west. Its level surface continues around both corners of the store.
+  { ...flags, outline: [[-15.6,-16.7],[-11.8,-16.7],[-11.8,-19],[-2.65,-19],[-2.65,-16.7],[0,-16.7],[0,-20.8],[-4.2,-21.35],[-12.6,-21.35],[-15.6,-19.7]], blend: 5 }, // prettier-ignore
+  { ...flags, outline: [[-12.6,-21.35],[-4.2,-21.35],[-5.85,-23.2],[-11,-23.2]], meet: [-8.45,-21.35,-8.45,-23.2] }, // prettier-ignore
+  { surface: 'drain', seed: 42, colour: 0x514f4c, y: 0.003, outline: [[-3.74,-20.68],[-3.32,-20.68],[-3.32,-21.1],[-3.74,-21.1]] }, // prettier-ignore
   { ...flags, outline: [[0,-16.7],[0,16.4],[3.3,16.4],[3.3,-10],[1.96,-16.7]] }, // prettier-ignore
-  { ...flags, outline: [[0,-16.7],[1.96,-16.7],[3.46,-18.2],[0,-18.2]], meet: [0,-16.7,0,-18.2] }, // prettier-ignore
+  { ...flags, outline: [[0,-16.7],[1.96,-16.7],[3.46,-18.2],[1.75,-20.5],[0,-20.8]], meet: [1.96,-16.7,3.46,-16.7] }, // prettier-ignore
   { ...flags, outline: [[1.96,-16.7],[3.3,-10],[5.1,-10],[3.46,-18.2]], meet: [3.3,-10,3.3+1.8/1.04,-10-0.36/1.04] }, // prettier-ignore
   { ...flags, outline: [[3.3,-10],[3.3,24.5],[5.1,24.5],[5.1,-10]], meet: [3.3,0,5.1,0] }, // prettier-ignore
   { ...flags, outline: [[3.3,24.5],[2.98,26.5],[4.46,28.5],[5.1,24.5]], meet: [3.3,24.5,3.3+1.8/1.0256,24.5+0.288/1.0256] }, // prettier-ignore
@@ -107,6 +110,7 @@ export const signs = [
     places: [
       [0.204, -16.29, EAST],
       [0.204, 26.94, EAST],
+      [-12.004, -18.59, -EAST],
     ],
   },
 ];
