@@ -123,19 +123,19 @@ function clothesAmong(groups, { dresser, clothRadius = 15, previous = [] }) {
   // A hash collision only adds a distance check. The radius is still circular.
   const stride = 65536,
     cell = (x, z) => Math.floor(x / clothRadius) * stride + Math.floor(z / clothRadius);
-  function add(crowd, m, cut, colour, secondDye) {
-    const key = cell(m.ax, m.az);
+  function add(crowd, member, cut, colour, secondDye) {
+    const key = cell(member.ax, member.az);
     if (!cells.has(key)) cells.set(key, []);
-    cells.get(key).push({ crowd, m, cut, colour, secondDye });
+    cells.get(key).push({ crowd, member, cut, colour, secondDye });
   }
   if (!(clothRadius > 0) || !groups.some(group => group.tones)) return { changes };
   const spaces = new Set(groups.filter(group => group.tones).map(group => group.space));
   for (const crowd of previous)
     if (!crowd.beasts && spaces.has(crowd.space)) {
-      for (const m of crowd.list)
-        if (m.out !== 0 && m.home !== -1) {
-          const top = topOf(dresser.looks[m.look][1]);
-          if (!top || top.colour === CROWD_DYE) add(crowd, m, top?.cut ?? m.look, shade(m.c1));
+      for (const member of crowd.list)
+        if (member.out !== 0 && member.home !== -1) {
+          const top = topOf(dresser.looks[member.look][1]);
+          if (!top || top.colour === CROWD_DYE) add(crowd, member, top?.cut ?? member.look, shade(member.c1));
         }
     }
   const tint = new THREE.Color();
@@ -147,8 +147,8 @@ function clothesAmong(groups, { dresser, clothRadius = 15, previous = [] }) {
         score += other.secondDye === undefined || similarCloth(secondDye, other.secondDye, SECOND_GAP) ? near.length + 1 : 1;
     return score;
   }
-  function draw(crowd, m, look, cloth, secondDye, skin, who) {
-    if (m.out === 0 || m.home === -1 || !spaces.has(crowd.space)) return cloth;
+  function draw(crowd, member, look, cloth, secondDye, skin, who) {
+    if (member.out === 0 || member.home === -1 || !spaces.has(crowd.space)) return cloth;
     const top = topOf(dresser.looks[look][1]),
       cut = top?.cut ?? look;
     if (top && top.colour !== CROWD_DYE) return cloth;
@@ -156,17 +156,17 @@ function clothesAmong(groups, { dresser, clothRadius = 15, previous = [] }) {
     let chosen = null,
       colour = shade(cloth);
     if (tones) {
-      const key = cell(m.ax, m.az);
+      const key = cell(member.ax, member.az);
       near.length = 0;
       for (let dx = -1; dx <= 1; dx++)
         for (let dz = -1; dz <= 1; dz++) {
           const others = cells.get(key + dx * stride + dz);
           if (!others) continue;
           for (const other of others) {
-            if (other.crowd.space !== crowd.space || other.m.inRoom !== m.inRoom) continue;
-            if (other.cut !== cut && !(m.kin && other.crowd === crowd && other.m.kin === m.kin)) continue;
-            const x = m.ax - other.m.ax,
-              z = m.az - other.m.az;
+            if (other.crowd.space !== crowd.space || other.member.inRoom !== member.inRoom) continue;
+            if (other.cut !== cut && !(member.kin && other.crowd === crowd && other.member.kin === member.kin)) continue;
+            const x = member.ax - other.member.ax,
+              z = member.az - other.member.az;
             if (x * x + z * z <= limit) near.push(other);
           }
         }
@@ -182,11 +182,11 @@ function clothesAmong(groups, { dresser, clothRadius = 15, previous = [] }) {
         }
       }
       if (chosen !== null) {
-        changes.push([m, chosen]);
+        changes.push([member, chosen]);
         tint.setHex(chosen);
       }
     }
-    add(crowd, m, cut, colour, secondDye);
+    add(crowd, member, cut, colour, secondDye);
     return chosen === null ? cloth : tint;
   }
   return { changes, draw };
