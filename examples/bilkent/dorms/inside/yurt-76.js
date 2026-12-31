@@ -18,6 +18,6 @@ export const yurt76 = residenceHouse(
     seed: 76,
     bedrooms: { most: 1, wood: 0xdac9ac, covers: [0xe9e8e4, 0xdcd8ce, 0x8c9bb0, 0xb9a48a, 0x6f8a78], more: { floor: { surface: 'veneer', colour: 0x7c443d, wear: 0.15 } } },
     looks: LOOKS,
-    more: { style: residenceStyle({ floor: 0xdad4ca, curtain: 0xf1efea, door: 0xe6dcc6, frame: 0x775a37, skirting: 0x3d2a22 }) },
+    more: { style: residenceStyle({ floor: 0xdad4ca, curtain: 0xf1ebd9, door: 0xe6dcc6, frame: 0x775a37, skirting: 0x3d2a22 }) },
   },
 ); // prettier-ignore
