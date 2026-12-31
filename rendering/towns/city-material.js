@@ -91,7 +91,7 @@ export function createCityDetail(seed = 5) {
  * and what lies deep under trees or eaves has instead what leaves and sunlit ground beside it throw in: less, and warm enough to take the blue
  * out of it again.
  */
-export const OPEN_PLACE = Object.freeze({ skylight: Object.freeze([1.07, 1.07, 1.07]), covered: Object.freeze([0.7, 0.52, 0.32]) });
+export const OPEN_PLACE = Object.freeze({ skylight: Object.freeze([1.07, 1.07, 1.07]), covered: Object.freeze([0.636, 0.54, 0.299]) });
 
 const STREET = [0.62, 0.53, 0.44]; // what the fronts across a narrow street leave of the sky's light where they hide the sky, linear
 const LAMPS = [3.8, 3.15, 2.35]; // the colour and strength of street lamps, linear, unless a town has its own: head lamps are as bright beside them

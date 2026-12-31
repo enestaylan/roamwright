@@ -2531,7 +2531,6 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the country round a land running on to the horizon as the land's own ground does](geometry-land-g-l.md#the-country-round-a-land-running-on-to-the-horizon-as-the-lands-own-ground-does): `createLandPastEdge`
 - [the country round my land as the map has it, in the colours of its woods, fields and towns](rendering-land.md#the-country-round-my-land-as-the-map-has-it-in-the-colours-of-its-woods-fields-and-towns): `layFarLand`
 - [the deep of the sea, a void or a dream with nothing in it to stand on](rendering-effects.md#the-deep-of-the-sea-a-void-or-a-dream-with-nothing-in-it-to-stand-on): `createEmptyDark`
-- [the difference between a paved walk under avenues of trees and a square under a single tree](rendering-towns.md#the-difference-between-a-paved-walk-under-avenues-of-trees-and-a-square-under-a-single-tree): `shadePaving`
 - [the doors, seats and queues reachable on a network of footpaths](motion-towns.md#the-doors-seats-and-queues-reachable-on-a-network-of-footpaths): `layPlaces`
 - [the edge of a river or a harbour of today: its wall, its railing or its bollards and tyres](geometry-towns-a-f.md#the-edge-of-a-river-or-a-harbour-of-today-its-wall-its-railing-or-its-bollards-and-tyres): `buildEmbankment`
 - [the faults of a real place's map data found and put right](geometry-maps.md#the-faults-of-a-real-places-map-data-found-and-put-right): `mendMapData`
@@ -2571,6 +2570,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the rooms of a student residence, a hostel, a barracks of today or a boarding school: bedrooms, a shared kitchen, a laundry, showers](geometry-rooms.md#the-rooms-of-a-student-residence-a-hostel-a-barracks-of-today-or-a-boarding-school-bedrooms-a-shared-kitchen-a-laundry-showers): `bedroom`
 - [the round of a tram or a bus through a town, and its stops](motion-towns.md#the-round-of-a-tram-or-a-bus-through-a-town-and-its-stops): `junctionsAlong`
 - [the same face for somebody in all their clothes and years, and faces for everybody else](geometry-people-g-l.md#the-same-face-for-somebody-in-all-their-clothes-and-years-and-faces-for-everybody-else): `giveKnownPeople`
+- [the shade under an avenue neutral, and under the open sky blue](rendering-towns.md#the-shade-under-an-avenue-neutral-and-under-the-open-sky-blue): `shadeUnderTrees`
 - [the shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles](geometry-premises-m-r.md#the-shelves-and-tills-of-a-supermarket-a-hardware-store-a-librarys-stacks-with-boards-over-the-aisles): `marketAisles`
 - [the small rooms down both sides of a hallway, one behind each door](geometry-rooms.md#the-small-rooms-down-both-sides-of-a-hallway-one-behind-each-door): `hallwayRooms`
 - [the small things of a student residence, a hostel or a boarding house](geometry-premises-m-r.md#the-small-things-of-a-student-residence-a-hostel-or-a-boarding-house): `residenceDressing`
