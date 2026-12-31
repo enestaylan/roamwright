@@ -10,7 +10,7 @@ import { HUMPS, wayAt } from '../examples/bilkent/road-looks.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 
-const { heightAt, surfaceAt } = layCountry(campusGround(plans));
+const { areaAt, heightAt, surfaceAt } = layCountry(campusGround(plans));
 
 test('no crossing and no hump of the lists is lost for want of a road', () => {
   const lost = (places, reach) => places.filter(([x, z]) => !wayAt(x, z, reach));
@@ -50,4 +50,18 @@ test('whoever crosses goes off the road over no kerb', () => {
     }
   assert.ok(sides > 80, `${sides} kerbs`);
   assert.deepEqual(found, []);
+});
+
+test('the pavement a lowered kerb leads up to is no bank', () => {
+  const steep = [];
+  for (const { x, z, over, half } of crossings())
+    for (const side of [-1, 1])
+      for (let out = half; out < half + 5; out += 0.1) {
+        const [a, b] = [out, out + 0.1].map(far => [x + over[0] * side * far, z + over[1] * side * far]);
+        const area = areaAt(...a);
+        if (area?.group !== 'paving' || !(area.rise < -0.1) || area !== areaAt(...b) || area.stepAt) continue;
+        const slope = Math.abs(heightAt(...b) - heightAt(...a)) / 0.1;
+        if (slope > 0.3) steep.push(`${slope.toFixed(2)} at ${a.map(value => value.toFixed(1))}`);
+      }
+  assert.deepEqual(steep, []);
 });
