@@ -8,7 +8,9 @@ import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 const slope = read(
     '60,398 84,388 112,379 150,374 196,372 238,388 272,384 252,455 226,545 172,622 134,690 104,712 88,700 87,640 90,596 96,556 98,500 92,452 74,418',
   ),
-  thicket = read('62,402 82,393 96,404 101,452 106,506 104,560 97,590 91,592 96,552 95,506 84,462 72,424'),
+  thicket = read(
+    '62,402 82,393 100,398 94,418 107,436 103,458 112,474 102,496 108,520 99,538 109,562 97,590 91,592 96,552 95,506 84,462 72,424',
+  ),
   low = read('84,640 92,632 98,660 90,692 82,676'),
   middle = read('104,392 150,384 214,382 246,404 226,470 206,548 160,618 118,680 102,640 112,560 112,470'),
   TONES = { grass: 0x70724a, straw: 0x897d63, earth: 0x9d8d6f, stones: 0xa3977f };
@@ -16,7 +18,7 @@ const slope = read(
 /** Straw and olive over earth, greener in the thicket, worn through where the ground breaks. */
 export const DORM_SLOPE_COVER = [
   { points: slope, soft: 12, dry: 0.84, damp: 0.02, worn: 0.27, stony: 0.12, tones: TONES },
-  ...[thicket, low].map(points => ({ points, soft: 6, dry: 0.42, damp: 0.12, worn: 0.14 })),
+  ...[thicket, low].map(points => ({ points, soft: 11, dry: 0.6, damp: 0.08, worn: 0.24 })),
   { points: read('100,544 112,539 124,541 132,533 129,547 118,553 106,556'), soft: 3.5, dry: 0.95, worn: 0.82, stony: 0.36 },
   { points: read('106,524 113,527 110,533 104,531'), soft: 3, worn: 0.74 },
   { points: read('112,408 121,406 124,413 115,416'), soft: 5, worn: 0.55 },

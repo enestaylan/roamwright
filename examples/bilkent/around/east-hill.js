@@ -72,8 +72,9 @@ export const HILL_TRACKS = [
     ),
     width: 1.1,
     worn: 0.88,
+    tones: { earth: TONES.earth },
   },
-  { line: read('312,226 319,247 322,269 307,299 292,315 264,327 230,317'), width: 0.8, worn: 0.87 },
+  { line: read('312,226 319,247 322,269 307,299 292,315 264,327 230,317'), width: 0.8, worn: 0.87, tones: { earth: TONES.earth } },
 ];
 
 /** The old trace: worn earth that the grass has half taken back. */
