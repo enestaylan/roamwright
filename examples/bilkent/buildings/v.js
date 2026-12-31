@@ -217,8 +217,9 @@ export default {
   ],
   roof: {
     ...{ kind: 'pitched', slope: 0.17, eave: -0.35, parapet: true, surface: 'seamed', colour: 0xa39c8e, wear: 0.2, soffit: { surface: 'metal', colour: 0x8d8a80 } },
-    parts: [[[0, 0], [0, 21.1], [39.8, 21.1], [39.8, 0]]],
-    ...{ gables: [[0, 10.5], [39.8, 10.5]], gable: { surface: 'seamed', colour: 0x8d877b } },
+    // behind the parapet, clear of the walls' own faces
+    parts: [[[0.06, 0], [0.06, 21.1], [39.74, 21.1], [39.74, 0]]],
+    ...{ gables: [[0.06, 10.5], [39.74, 10.5]], gable: { surface: 'seamed', colour: 0x8d877b } },
     houses: [{ at: [9.15, -0.3], wide: 5.1, deep: 3.6, high: 1.8 }],
   }, // prettier-ignore
   lifts: [{ area: [19.4, 5.6, 21.6, 7.8], door: '-x', cabin: { walls: 'wood', wood: OAK, mirror: true } }],
@@ -291,7 +292,7 @@ export default {
                 y: 1.05,
               },
               { thing: 'laptop', places: [[19.8, 1.3, 0]], y: 1.08 },
-              { thing: 'standingNotices', board: { roofed: false, of: 'iron', frame: 0x8e9499 }, places: [[29.2, 4.9, Math.PI]] },
+              { thing: 'standingNotices', board: { roofed: false, of: 'iron', frame: 0x8e9499 }, places: [[22.4, 4.9, Math.PI]] },
               { thing: 'drinksCabinet', places: [[31.25, 5.1, Math.PI]] },
               {
                 thing: 'pottedPlant',
@@ -311,7 +312,7 @@ export default {
       northern(WINDOWED, {
         name: 'hall',
         walls: OAK_WALLS,
-        things: [{ thing: 'paddedBench', places: [15.8, 20, 24.2, 28.4, 32.6].map(x => [x, 5, Math.PI]) }, ...HALL_LIGHTS],
+        things: [{ thing: 'paddedBench', places: [15.8, 19.6, 23.2, 26.6, 32.6].map(x => [x, 5, Math.PI]) }, ...HALL_LIGHTS],
       }),
     ),
     over(northern({ name: 'reading', use: 'computerRoom', doors: ['hall'] }, { cut: 'x', at: [15.2], parts: [gallery(), VOID] })),
@@ -342,10 +343,10 @@ export const terrace = {
 export const around = {
   services: { pipes: 0, boxes: 0, units: 0, hoods: 0, seed: 43 },
   decks: [
-    // solid down to the lower way
-    { outline: across(-1, EAST, BED.from, 0), y: 0, thick: FOOT, surface: 'flags', colour: 0xa39c90, wear: 0.35 },
+    // solid down to the lower way, round the block of the stair
+    { outline: [[-1, BED.from], [-1, 0], [6.6, 0], [6.6, -2.1], [11.7, -2.1], [11.7, 0], [EAST, 0], [EAST, BED.from]], y: 0, thick: FOOT, surface: 'flags', colour: 0xa39c90, wear: 0.35 },
     // the earth of the bed, and the rail over the drop behind it
-    { outline: across(-1, 40.3, BED.to, BED.from), y: BED.high - 0.08, thick: FOOT, surface: 'soil', colour: 0x5d4d3b, rail: { high: 0.6, colour: DARK, hand: DARK }, open: [[20, BED.from], [-1, -6], [40.3, -6]] },
+    { outline: across(-1, 40.27, BED.to, BED.from), y: BED.high - 0.08, thick: FOOT, surface: 'soil', colour: 0x5d4d3b, rail: { high: 0.6, colour: DARK, hand: DARK }, open: [[20, BED.from], [-1, -6], [40.3, -6]] },
     // the gallery of steel before the upper windows
     { outline: BALCONY, y: STOREY * 2 - 0.15, thick: 0.12, ...STEELWORK, rail: { high: 1.05, colour: STEEL, hand: STEEL }, open: [[27, 0]] },
   ],
@@ -353,7 +354,7 @@ export const around = {
     { line: [[-1, BED.from], [40.3, BED.from]], sunk: 0.5, high: BED.high, thick: 0.28, ...TRAVERTINE, cap: { high: 0.05, out: 0.03 } },
     // what holds it all towards the lower way, under ivy from end to end
     {
-      ...{ line: [[-1, 0], [-1, BED.to], [40.3, BED.to], [40.3, BED.from]], y: -FOOT, sunk: 1, high: FOOT + BED.high, thick: 0.34 },
+      ...{ line: [[-1, -0.03], [-1, BED.to], [40.3, BED.to], [40.3, BED.from - 0.03]], y: -FOOT, sunk: 1, high: FOOT + BED.high - 0.02, thick: 0.34 },
       ...{ surface: 'concrete', colour: 0x93897f, wear: 0.6, cap: { high: 0.05, out: 0.03 } },
     },
   ],
