@@ -37,7 +37,7 @@ import { GARDEN_STAIR, RESEARCH_PATHS, ROADS, STEPS, WATERS } from '../data/map.
 import { RESEARCH } from '../data/research.js';
 import { GREEN_LAWN, GREEN_LINES, PLACE_LAWNS, greenStays, terracePeople } from '../green/life.js';
 import { EXTRA_POSTS, extraStays } from '../extras/index.js';
-import { crossings } from '../ground.js';
+import { crossings, isSoil } from '../ground.js';
 import { LEVELS } from '../levels.js';
 import { libraryPlan } from '../library.js';
 import { QUARTER, freeBenches, oldCouple, streetsOnFoot } from '../lojmans/people.js';
@@ -401,10 +401,11 @@ export function openGround(within, landAt, flights, standing) {
  * @param {(x: number, z: number) => number} landAt The ground's height, metres: on stairs, the step's.
  * @param {ReturnType<typeof import('./roads.js').startRoads>} shuttle The buses.
  * @param {object[]} flights The steps as they are laid in the ground (`campusGround`).
- * @param {{ x: number, z: number, r: number }[]} standing What stands on that ground: trees, hedges, lamps (`standing.js`).
+ * @param {object} ground What stands on that ground and what it is of.
+ * @param {{ x: number, z: number, r: number }[]} ground.blocks Trees, hedges, lamps (`standing.js`). @param {(x: number, z: number) => string} ground.surfaceAt The surface at a place.
  * @returns {object[]} Options of `createPlacePeople`.
  */
-export function campusOutdoors(landAt, shuttle, flights, standing) {
+export function campusOutdoors(landAt, shuttle, flights, { blocks: standing, surfaceAt }) {
   const groundAt = heightOnFloors(landAt, [...aroundHouses, ...doorSteps()]);
   const [eyeX, , eyeZ] = views[0].eye,
     [doorX, , doorZ] = views.find(view => view.name === 'library-door').eye,
@@ -503,7 +504,7 @@ export function campusOutdoors(landAt, shuttle, flights, standing) {
       seed: 713,
       blocks: [...ROUNDED, ...kept, ...bars, ...rampWalls, ...guests.blocks, ...shoppers.blocks, ...standing, ...stations],
       isFree: (x, z) => inside(x, z) < 0,
-      canStay: (x, z) => canStay(x, z) && clear(x, z),
+      canStay: (x, z) => canStay(x, z) && clear(x, z) && !isSoil(surfaceAt(x, z)), // on the paving before the door, and not in the green along the wall
     });
   const { ways, blocks, heightAt } = parts[PARTS.findIndex(({ name }) => name === QUARTER.name)];
   // Keep district order stable, including the three terraces after the doors.

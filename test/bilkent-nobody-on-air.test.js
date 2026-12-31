@@ -237,7 +237,7 @@ function drawOutside() {
     campus.heightAt,
     startRoads(campus.heightAt, () => []),
     told.flights,
-    standing.blocks,
+    { ...standing, surfaceAt: campus.surfaceAt },
   );
 
   return { campus, outside, parts, standing: standing.blocks };

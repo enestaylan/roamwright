@@ -95,8 +95,8 @@ defineCityVehicles(CABS);
 
 const ground = campusGround(laidPlans),
   light = cityUniforms({ ...OPEN_PLACE, fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
-  life = campusLife(views[0].hour, ground.flights, () => standing.blocks, light);
-let standing = null, // what stands on that ground, once it is laid
+  life = campusLife(views[0].hour, ground.flights, () => standing, light);
+let standing = null, // what stands on that ground and what it is of, once it is laid
   isClear = null; // where no tree of it stands, once somebody is led to a place
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };
@@ -318,7 +318,7 @@ window.world = await createWorld({
       readyForLand(given.workers),
     );
     laying = createLaidLand({ ...given, ...ground, ...BORDER, uniforms: light, rim: COUNTRY.rim, builders: given.workers });
-    [laid] = await Promise.all([laying, told.then(all => (standing = all))]);
+    [laid] = await Promise.all([laying, told.then(all => (standing = { ...all, surfaceAt: (x, z) => laid.surfaceAt(x, z) }))]);
     return laid;
   },
   sound(given) {
