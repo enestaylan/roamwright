@@ -18,7 +18,7 @@ import { OPEN_SKY, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 
 const WORLD = Object.freeze({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 }), // faces told in the world's own metres
-  OVER = 0.03, // metres that the sheet lies over the land at its upper edge
+  OVER = 0.12, // metres that its lip stands over the land at its upper edge
   JOINT = 0.05; // metres, an open joint between two bays
 
 // `[x, z]` of both edges at `share` of the way from station `i` to the next.
@@ -45,13 +45,12 @@ export function buildBankFacing(
       const long = Math.hypot(x - fromX, z - fromZ) || 1;
       return heightAt(x + ((x - fromX) / long) * beyond, z + ((z - fromZ) / long) * beyond);
     },
-    levels = top.map((edge, i) => ({ high: outside(edge, foot[i]) + OVER, low: outside(foot[i], edge) })),
-    lowAt = (share, i) => levels[i].low + (levels[i + 1].low - levels[i].low) * share + toe,
+    // the land is asked at every section: it rises and falls between two points as well
     section = (i, share) => {
-      const [[x, z], [u, w]] = [between(top, i, share), between(foot, i, share)],
-        high = levels[i].high + (levels[i + 1].high - levels[i].high) * share,
-        low = Math.min(lowAt(share, i), high);
-      return { edge: [x, high, z], toe: [u, low, w], ground: [u, low - toe - 0.3, w] };
+      const [edge, under] = [between(top, i, share), between(foot, i, share)],
+        [high, low] = [outside(edge, under) + OVER, outside(under, edge)],
+        [[x, z], [u, w]] = [edge, under];
+      return { edge: [x, high, z], toe: [u, Math.min(low + toe, high), w], ground: [u, low - 0.3, w] };
     },
     // which way round it was told: its faces look out from the bank
     [[ax, az], [bx, bz], [cx, cz]] = [top[0], top[1], foot[0]],

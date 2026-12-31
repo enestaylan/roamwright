@@ -22,7 +22,6 @@ import {
   PARAPETS,
   SINGLES,
   BANK,
-  FLAT_BANK,
   STOP_SLABS,
   TRACKS,
   WALK_SOUTH,
@@ -78,12 +77,6 @@ export const underWays = [
   { ...LAWN, points: read(GREENS.wedge) },
   ...GREENS.islands.map(line => ({ ...LAWN, colour: 0x7a7f4c, points: read(line) })),
   { surface: 'flags', colour: 0xd2ccbf, wear: 0.35, seed: 2, line: read(FOOT_WALK), width: 1.3, follows: true },
-  ...[[...read(BANK.top), ...read(BANK.foot).toReversed()], read(FLAT_BANK)].map(points => ({
-    surface: 'concrete',
-    colour: 0xd3cfc4,
-    wear: 0.45,
-    points,
-  })),
   { ...RED_WALK, line: read(WALK_SOUTH), width: 2.1 },
   ...STOP_SLABS.map(line => ({ surface: 'flags', colour: 0xb9b3a6, wear: 0.35, points: read(line) })),
 ];

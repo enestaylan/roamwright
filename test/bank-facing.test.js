@@ -12,7 +12,7 @@ const HIGH = 5.6,
   land = heldHeights(workedHeights({ heightAt: () => HIGH, grades: [{ points: yard, y: 0, blend: 1.2 }], cell: 2 }), 2);
 
 // How high the sheet is `by` metres in from its upper edge.
-const sheet = by => HIGH + 0.03 - ((HIGH + 0.03 - 0.45) * by) / 3;
+const sheet = by => HIGH + 0.12 - ((HIGH + 0.12 - 0.45) * by) / 3;
 
 test('held land that falls in one square stands in teeth along a bend, and none comes out through its facing', () => {
   const faces = new CityFaces(),
