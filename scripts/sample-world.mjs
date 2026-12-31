@@ -142,7 +142,7 @@ try {
   const usual = await page.evaluate(() => window.world.camera.fov);
   for (const view of seen) {
     await page.evaluate(
-      ({ eye, look, level, hour, fov, usual, banks }) => {
+      async ({ eye, look, level, hour, fov, usual, banks }) => {
         const { camera, ground, sky, views, spaces } = window.world,
           stand = views.standAt({ eye, look, level }), // as the world itself lays its views, over the sea where there is one
           overWater = ([x, y, z]) => {
@@ -167,7 +167,11 @@ try {
         if (hour !== undefined) sky.setHour(hour);
         Object.assign(camera, { fov: fov ?? usual }); // a view's own zoom is its own
         camera.updateProjectionMatrix();
-        camera.position.set(...(banks ? overWater(outOfHouses(stand.eye)) : stand.eye));
+        const at = banks ? overWater(outOfHouses(stand.eye)) : stand.eye,
+          [x, y, z] = at,
+          [lx, ly, lz] = stand.look;
+        await window.world.readyBefore?.({ x, y, z, look: { x: lx, y: ly, z: lz } }); // as for a visitor who jumps there
+        camera.position.set(...at);
         camera.lookAt(...stand.look);
       },
       { ...view, usual },
