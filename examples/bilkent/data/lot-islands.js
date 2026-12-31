@@ -15,6 +15,12 @@ export const ISLANDS_IN_LOTS = [
   { box: '297,-440.2 304.2,-437.9', ash: '300.8,-439', size: 0.3 },
   { box: '290.3,-393.6 294.3,-390.4', redPlum: '292.2,-392', size: 0.86 },
   { box: '291.2,-383.2 294,-380.6', ash: '292.6,-381.9', size: 0.5 },
+  // east of EE, between the road and its bays: a row of small junipers in gravel (north/90)
+  {
+    box: '196.7,-304.6 198.5,-297.2',
+    standingJuniper: '197.6,-303.9 197.7,-302.7 197.6,-301.4 197.7,-300.1 197.6,-298.9 197.7,-297.8',
+    size: 0.2,
+  },
   { box: '297.6,-393.8 301.4,-391.8', standingJuniper: '298.5,-392.8 300.4,-392.8', size: 0.32 },
   { box: '303.4,-393.8 307.2,-391.8', standingJuniper: '304.4,-392.8 306.2,-392.8', size: 0.32 },
   { box: '299.6,-382.6 305,-379.4', redPlum: '302.3,-381', size: 1 },
