@@ -37,7 +37,7 @@ const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 48, z1
 const strip = parkingStrip([0,0],[40,0]); // bays to the left, looking down the aisle
 ```
 
-**Gives back:** `bays`: the middle of each, `way` how one drives into it and `yaw` the turn of a car that did, its nose along +z at 0; a directed bay fixes which end is the front; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: which way of laying it out was kept, and whether there is room for each bay that was tried, a 0 or a 1. **Shown by:** [bilkent/ankuva/park.js](../../examples/bilkent/ankuva/park.js), [bilkent/center/service.js](../../examples/bilkent/center/service.js).
+**Gives back:** `bays`: the middle of each, `way` how one drives into it and `yaw` the turn of a car that did, its nose along +z at 0; `deep` how long it is, metres, as the car stands; a directed bay fixes which end is the front; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: which way of laying it out was kept, and whether there is room for each bay that was tried, a 0 or a 1. **Shown by:** [bilkent/ankuva/park.js](../../examples/bilkent/ankuva/park.js), [bilkent/center/service.js](../../examples/bilkent/center/service.js).
 
 ## A drain across a square, a gully by a kerb, a gully's cover or a manhole in paving or a road
 
