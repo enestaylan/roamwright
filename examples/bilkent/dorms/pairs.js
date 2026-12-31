@@ -124,7 +124,7 @@ export const splitPairs = PAIRS.flatMap(({ wall, base, crown, turn, houses }) =>
             leavesAt([x, z - 0.1, 0], { wide: 1.5, high: 2.2, color: TEAK }),
             ...(i ? [] : [letters(String(number), [3.2, z + 0.02, 0], 1.6, { high: 0.6, color: MAGENTA })]),
           ],
-          ways: [{ line: [[x, z + 0.05], [x, 8.2]], width: 2.2, ...PAVING }, ...(i ? [] : ways)], // prettier-ignore
+          ways: [{ line: [[x, z + 0.05], [x, 8.2]], width: i ? 2.2 : 4.8, ...PAVING }, ...(i ? [] : ways)], // prettier-ignore
         },
       });
     }),
