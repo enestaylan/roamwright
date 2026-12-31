@@ -68,7 +68,7 @@ for (const { faces } of ground.tiles()) scene.add(cityMesh(faces, kit.outside));
 if (isNight) kit.uniforms.uNight.value = kit.glass.uNight.value = 1;
 const building = createWalkInBuilding({ plan, kit, parent: scene, spaces }),
   sky = {
-    ...{ day: isNight ? 0 : 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, horizon, zenith, sunColor: sun.color, time: 0 },
+    ...{ day: isNight ? 0 : 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, window: horizon.clone().lerp(zenith, 0.38), sunColor: sun.color, time: 0 },
     sunDir: sun.position.clone().sub(sun.target.position).normalize(),
   },
   [eye, aim] = PLACES[from] ?? [from.split(',').slice(0, 3).map(Number), from.split(',').slice(3).map(Number)]; // prettier-ignore

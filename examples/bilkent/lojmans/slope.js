@@ -5,6 +5,7 @@
  */
 import { SIDE, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
+import { parkingStrip } from 'roamwright/geometry/ground/car-park.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { houseBody } from 'roamwright/geometry/premises/house-body.js';
 import { buildGlasshouse, glasshouseBeds } from 'roamwright/geometry/towns/glasshouse.js';
@@ -86,10 +87,10 @@ const GLASSHOUSE = { at: middleOf(GLASS), turn: Math.PI / 2, spans: 2, span: 6.3
 export const SLOPE_BEDS = glasshouseBeds(GLASSHOUSE);
 
 /** The islands of the car parks under the houses: the outline of each and the trees on it. */
-export const LOT_ISLANDS = ISLANDS_IN_LOTS.map(({ box, size, ...trees }) => {
-  const [[x0, z0], [x1, z1]] = readMapLine(box);
+export const LOT_ISLANDS = ISLANDS_IN_LOTS.map(({ box, line, wide, size, ...trees }) => {
+  const [[x0, z0], [x1, z1]] = readMapLine(box ?? line);
   return {
-    points: [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], // prettier-ignore
+    points: box ? [[x0, z0], [x0, z1], [x1, z1], [x1, z0]] : parkingStrip([x0, z0], [x1, z1], wide), // prettier-ignore
     trees: Object.entries(trees).flatMap(([kind, at]) => readMapLine(at).map(([x, z]) => ({ kind, x, z, size }))),
   };
 });

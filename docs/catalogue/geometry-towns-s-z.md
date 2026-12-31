@@ -251,6 +251,21 @@ seamedCone(into, { at: floor.at, wide: 8, rise: 7, dormers: [{ up: 1.2, count: 4
 stairAround(into, { round: 9, high: 3, from: 1.2, to: 0 }); // up to a door in its front
 ```
 
+## A gate of steel slats, a tall gate to a stand, a yard or a stage door
+
+`slatGate` of `geometry/towns/slat-gate.js` ([Parts](part.md)). A gate of upright slats on two rails, as before a stadium, a yard or a stand: one leaf that hangs on a post, shut or turned open. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { slatGate } from 'roamwright/geometry/towns/slat-gate.js';
+
+const faces = new CityFaces();
+slatGate(faces, { hinge: [0, 0], way: [1, 0], wide: 1.8 });
+slatGate(faces, { hinge: [4, 0], way: [1, 0], wide: 1.8, open: 1.4, colour: 0x3b5a46 }); // turned open
+```
+
+**Gives back:** What it bars, for `createPrismField`. **Shown by:** [bilkent/odeon/wings.js](../../examples/bilkent/odeon/wings.js).
+
 ## A gazebo, a roll-up banner, a feather flag, a banner between two poles, a table under a cloth with leaflets, a notice on a post
 
 `layTableCloth` of `geometry/towns/stand-parts.js` ([Parts](part.md)). The parts of a stand that a club, a firm or a town sets up for a day in a square: a folding table under a cloth that falls to the ground, what lies on it, a tent on four legs, a banner that rolls out of its case, a flag shaped like a feather, a cloth tied between two poles, a notice on its post, a folding chair, a loudspeaker on a tripod. Kinds of `buildFitting`; `buildClubStand` (club-stand.js) makes a whole stand of them. Worker-safe.

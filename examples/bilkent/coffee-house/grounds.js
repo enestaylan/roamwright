@@ -1,7 +1,6 @@
 /**
- * The land round the coffee house and where it joins the rest of the map, all in this one file: the plot worked level, its paving, gravel and grass, the
- * estate's drive with its bays, the lane behind, the trees. What the map has of these ways is left out by `WAYS_HERE` (`MADE`, `../outskirts.js`); the
- * avenue is another's, and the drive ends at its kerb. Read off the satellite's picture and the photographs.
+ * The land round the coffee house and where it joins the rest of the map, all in this one file: the plot worked level, its paving, gravel and grass, how
+ * the land falls under the estate's drive, the lane behind, the trees. What the map has of these ways is left out by `WAYS_HERE` (`MADE`, `../outskirts.js`). Read off the satellite's picture and the photographs.
  * @module
  */
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
@@ -15,9 +14,10 @@ const { LEVEL } = groundOf,
   KERBSTONE = { width: 0.16, surface: 'granite', colour: 0x9b978f, wear: 0.45 },
   // grey blocks laid in zigzag, driven over for thirty years
   COBBLES = { surface: 'setts', colour: 0x8d8b86, seed: 3, wear: 0.6, group: 'estate', rise: -KERB, edge: KERBSTONE },
+  // the drive is a street of the estate, which lays its blocks, walks and bays (`estates/streets.js`); here the land is worked to it
   ways = [
-    { line: DRIVE, width: 8.4 },
-    { line: DRIVE_ON, width: 6.4 },
+    { line: DRIVE, width: 8.4, isStreet: true },
+    { line: DRIVE_ON, width: 6.4, isStreet: true },
     { line: LINK, width: 6 },
     { line: LANE, width: 6.4 },
   ];
@@ -47,21 +47,13 @@ const turf = ([x, z, wide, deep, turn], seed) =>
     0.7,
   );
 
-// Bays along a line: every `each` metres between two `x` of it, `out` metres to its right, a car's nose `turned` from the way it runs.
+// Bays along a line: every `each` metres between two `x` of it, `out` metres to its left, a car's nose `turned` from the way it runs.
 const baysAlong = (line, { from, to, each, out, turned }) =>
   placesAlong(line.map(([x, , z]) => [x, z]), () => each) // prettier-ignore
     .filter(({ x }) => x <= from && x >= to)
     .map(({ x, z, yaw }) => ({ x: x - Math.cos(yaw) * out, z: z + Math.sin(yaw) * out, yaw: yaw + Math.PI + turned }));
 
-const ON_DRIVE = baysAlong(DRIVE, { from: -9, to: -33, each: 2.6, out: 6.6, turned: Math.PI / 2 }), // nose in on its far side
-  ON_LANE = baysAlong(LANE, { from: 9, to: -9, each: 5.7, out: 2.2, turned: 0 }); // one behind another before the back garden
-
-// The blocks a car stands on.
-function bay({ x, z, yaw }) {
-  const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)],
-    corner = (u, v) => [x + sin * v + cos * u, z + cos * v - sin * u];
-  return [corner(-1.28, -2.6), corner(-1.28, 2.5), corner(1.28, 2.5), corner(1.28, -2.6)];
-}
+const ON_LANE = baysAlong(LANE, { from: 9, to: -9, each: 5.7, out: 2.2, turned: 0 }); // one behind another before the back garden
 
 /**
  * The land of it, where it stands.
@@ -90,10 +82,12 @@ export function groundsAt({ onMap, FLOOR } = groundOf) {
     area([[6.3, 4.4], [10.1, 6.1], [9.05, 8.5], [5.2, 6.8]], PAVING), // prettier-ignore
     // the yard by the staff's door
     area([[-9.3, -6], [-9.2, -1], [-7.9, -1], [-6, -5.9], [-6.6, -7.4]], { ...PAVING, surface: 'concrete', colour: 0x8f8c86, seed: 1 }), // prettier-ignore
-    ...ways.toReversed().map(({ line, width }) => ({ ...COBBLES, line: flat(line), width })),
+    ...ways
+      .filter(({ isStreet }) => !isStreet)
+      .toReversed()
+      .map(({ line, width }) => ({ ...COBBLES, line: flat(line), width })),
     // the raised way over the drive, yellow
     area([[-3.4, -25.2], [-1.7, -16.7], [0.9, -17.8], [-0.8, -26]], { ...COBBLES, colour: 0xc9a23c, rise: -KERB + 0.07, edge: false }), // prettier-ignore
-    ...ON_DRIVE.map(own => area(bay(own), { ...COBBLES, colour: 0x86847f, edge: false })),
   ];
   const grades = [
     ...ways.map(({ line, width }) => ({
@@ -110,7 +104,7 @@ export function groundsAt({ onMap, FLOOR } = groundOf) {
     return { ...own, x: px, z: pz };
   };
   return {
-    ...{ areas, grades, plot: put(PLOT), bays: [...ON_DRIVE, ...ON_LANE].map(standing) },
+    ...{ areas, grades, plot: put(PLOT), bays: ON_LANE.map(standing) },
     greens: GREENS.map(({ hedge, places, ...own }) =>
       hedge ? { ...own, hedge: put(hedge) } : { ...own, places: places.map(([x, z, ...size]) => [...onMap(x, z), ...size]) },
     ),

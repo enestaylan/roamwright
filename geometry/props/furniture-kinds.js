@@ -10,6 +10,7 @@ import { bookRow } from './book-parts.js';
 import { doors, drawers } from './casework-parts.js';
 import { heapedCloth } from './cloth-parts.js';
 import { FITTED, LAID } from './craft.js';
+import { shelfGoods } from './goods-shelves.js';
 import { crossedLegs, slungCloth } from './folding-parts.js';
 import { armrests, backrest, cushion, legs, trestles } from './furniture-parts.js';
 import { heldRail, panelling, shelving } from './shelf-parts.js';
@@ -162,6 +163,16 @@ export const FURNITURE = {
     bars: false,
     usual: { wide: 1.4, deep: 0.26, high: 0.75 },
     recipe: { case: { part: shelving, shelves: 2, back: false, topped: false } },
+  },
+  // the same with rows of what is sold or drunk there: `goods` and `colors` as `shelfGoods` takes them
+  goodsShelves: {
+    title: 'Shelves of goods hung on a wall',
+    bars: false,
+    usual: { wide: 1.8, deep: 0.26, high: 0.9 },
+    recipe: {
+      case: { part: shelving, shelves: 3, back: false, topped: false },
+      goods: { part: shelfGoods, on: 'case.boards', ...FITTED, high: null },
+    },
   },
   bookcase: {
     title: 'Bookcase',

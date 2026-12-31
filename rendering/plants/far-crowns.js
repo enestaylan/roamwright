@@ -12,6 +12,7 @@
  */
 import * as THREE from 'three';
 import { farCrownBody } from '../../geometry/plants/far-woods.js';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
 
 const vertex = /* glsl */ `
 attribute vec4 iPlace, iLook;
@@ -101,7 +102,7 @@ export function createFarCrowns({ parent, uniforms: { uShown = { value: 1 } } = 
       for (let i = 0; i < places.length; i += 4) box.expandByPoint(point.fromArray(places, i));
       geometry.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
       geometry.boundingSphere.radius += 40;
-      const mesh = new THREE.Mesh(geometry, material);
+      const mesh = new THREE.Mesh(cardOnly(geometry, { isOwn: true }), material);
       mesh.name = file;
       mesh.matrixAutoUpdate = false;
       mesh.renderOrder = 1;

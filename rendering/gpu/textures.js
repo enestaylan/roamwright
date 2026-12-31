@@ -10,6 +10,7 @@
  * @module
  */
 
+import { letGo } from '../../math/numbers/array-room.js';
 import * as THREE from 'three';
 import { atOnce } from '../../runtime/frames/in-steps.js';
 
@@ -122,10 +123,13 @@ function paintedTexture(width, height, paint, options = {}) {
  * the texture after a graphics context loss when using this option.
  *
  * @param {THREE.Texture} texture The texture.
+ * @param {object} [o]
+ * @param {boolean} [o.isOwn=false] Whether nobody else holds its array: its memory is then given back at once.
  * @returns {THREE.Texture} The same.
  */
-function onCardOnly(texture) {
+function onCardOnly(texture, { isOwn = false } = {}) {
   texture.onUpdate = () => {
+    if (isOwn) letGo(texture.image.data);
     texture.image.data = null;
     // A hand-built mip chain keeps its own pixel arrays, including another reference to level zero.
     for (const mip of texture.mipmaps) if (ArrayBuffer.isView(mip.data)) mip.data = null;

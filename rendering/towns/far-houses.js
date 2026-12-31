@@ -16,6 +16,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { farHouseBody } from '../../geometry/towns/far-houses.js';
 
 const instanced = /* glsl */ `
@@ -156,7 +157,7 @@ export function createFarHouses({ parent, uniforms: { uShown = { value: 1 }, ...
     materials = [houseMaterial(uniforms, true), houseMaterial(uniforms, false)];
   parent.add(group);
   function show(geometry, material, file) {
-    const mesh = new THREE.Mesh(geometry, material);
+    const mesh = new THREE.Mesh(cardOnly(geometry, { isOwn: true }), material);
     mesh.name = file;
     mesh.matrixAutoUpdate = false;
     mesh.renderOrder = 1; // behind most of what else there is

@@ -1,7 +1,7 @@
 /**
  * The engine's things by name, and the one call that builds one of them, or a world's own. Their recipes are in furniture-kinds.js,
  * gathering-kinds.js, stall-kinds.js, vessel-kinds.js, small-kinds.js, goods-kinds.js, light-kinds.js, camp-kinds.js, carried-kinds.js, cookshop-kinds.js, hall-kinds.js, street-kinds.js,
- * cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, door-kinds.js, corridor-kinds.js, service-kinds.js, lab-kinds.js, sickroom-kinds.js, hall-room-kinds.js, left-kinds.js, devotion-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
+ * cloth-kinds.js, remains-kinds.js, ruin-kinds.js, rock-kinds.js, growth-kinds.js, tube-kinds.js, desk-kinds.js, dining-kinds.js, door-kinds.js, corridor-kinds.js, service-kinds.js, lab-kinds.js, sickroom-kinds.js, hall-room-kinds.js, left-kinds.js, devotion-kinds.js and premises-kinds.js, made of the parts in the `-parts.js` modules beside them.
  *
  * All stand with the foot at the origin, y up, their front to +z; a bed's head is to -z.
  *
@@ -26,6 +26,7 @@ import { COOKSHOP } from './cookshop-kinds.js';
 import { CORRIDOR } from './corridor-kinds.js';
 import { SERVICES } from './service-kinds.js';
 import { DESK_WORK } from './desk-kinds.js';
+import { DINING } from './dining-kinds.js';
 import { DOORS } from './door-kinds.js';
 import { FACADE } from './facade-kinds.js';
 import { FARMYARD } from './farmyard-kinds.js';
@@ -73,6 +74,7 @@ export const THINGS = {
   stall: STREET.stall,
   ...LIGHTS,
   ...CAFE,
+  ...DINING,
   ...CAMP,
   ...CARRIED,
   ...COOKSHOP,

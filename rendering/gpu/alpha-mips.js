@@ -10,6 +10,7 @@
  * @need leaves and grass that do not grow thin far away
  * @module
  */
+import { letGo } from '../../math/numbers/array-room.js';
 
 const BYTE_SCALE = 255;
 const BINARY_SEARCH_STEPS = 22;
@@ -125,6 +126,7 @@ export function dilateRgbaBorders(rgbaData, width, height, options = {}) {
     current.set(next);
     validCurrent.set(validNext);
   }
+  letGo(next, validCurrent, validNext);
   return current;
 }
 

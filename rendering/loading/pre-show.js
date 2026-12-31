@@ -31,6 +31,7 @@ import {
   normalizeArray,
   textureByteSize,
   textureHasData,
+  watchWaiting,
 } from './pre-show-collect.js';
 import { nextFrame } from '../../runtime/frames/frame-yield.js';
 
@@ -307,6 +308,7 @@ export function createPreShow({
         lendTo.add(root);
       }
     }
+    const waiting = watchWaiting(roots, extraGeometries);
     const byteBudget = bytesPerFrame > 0 ? bytesPerFrame : maxBytesPerFrame;
     let uploadedTexCount = 0,
       uploadedGeoCount = 0,
@@ -376,7 +378,7 @@ export function createPreShow({
       for (let i = 0; i < items.length; i++) {
         signal?.throwIfAborted();
         const item = items[i];
-        if (uploadedGeometries.has(item.geometry)) continue;
+        if (uploadedGeometries.has(item.geometry) || waiting.isGone(item.geometry)) continue;
         const size = geometryByteSize(item.geometry);
         const ranged = ranges.available && size > splitAbove && !item.shown;
         const bytes = ranged ? 0 : size; // a ranged geometry's draw allocates its buffers; its bytes are counted as written
@@ -385,7 +387,7 @@ export function createPreShow({
         if ((didWork && meshesThisFrame >= meshesPerFrame) || !hasRoomFor(bytes, didWork, byteBudget, bytesThisFrame)) {
           await yieldFrame();
         }
-        if (!item.geometry.attributes.position) continue; // freed by its owner while this waited
+        if (!item.geometry.attributes.position || waiting.isGone(item.geometry)) continue; // let go by its owner while this waited
         // Compute the bounding sphere before VBO upload triggers any onUpload(releaseArray) callback,
         // because Three.js may call computeBoundingSphere() after objects.update() frees position.array.
         if (!item.geometry.boundingSphere && item.geometry.attributes.position?.array) {
@@ -394,6 +396,7 @@ export function createPreShow({
         let drawCount = 0;
         let task = null;
         const send = draw => {
+          if (waiting.isGone(item.geometry)) return;
           if (ranged && !task) task = ranges.begin(item.geometry, draw);
           else draw();
         };
@@ -437,6 +440,7 @@ export function createPreShow({
             if (!task.done()) task.step(Infinity);
           }
         }
+        if (waiting.isGone(item.geometry)) continue;
         uploadedGeometries.add(item.geometry);
         uploadedGeoCount++;
         uploadedBytes += bytes;
@@ -466,6 +470,7 @@ export function createPreShow({
 
       return { textures: uploadedTexCount, geometries: uploadedGeoCount, bytes: uploadedBytes };
     } finally {
+      waiting.end();
       fence.drop();
       for (const { root, visible } of lent) {
         root.removeFromParent();

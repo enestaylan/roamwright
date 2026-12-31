@@ -55,10 +55,10 @@ const street = ROUND_ROADS.find(road => road.leg === 'south'),
 export const officeRailings = ({ heightAt, surfaceAt }) =>
   roadsideFences({ ...frontage, heightAt, isOpen: (x, z) => isSoil(surfaceAt(x, z)) });
 
-// The break in the ivy comes at the security cabin. The spruces between the hall and hotel stand in the open.
+// The ivy turns in behind the security cabin and goes on along the drive (road/35). The spruces between the hall and hotel stand in the open.
 // At the bend the wire passes on the street side of an older pine. The ends of the runs are estimates.
-const ivy = read('1232.4,-846 1236.2,-819 1242.69,-785 1247.8,-761 1264.4,-688'),
-  scrub = read('1287.3,-587 1320.1,-429 1356.65,-279.5 1386.7,-152.6 1390.63,-129 1392.8,-108.6 1394.2,-86.5 1394.5,-76'),
+const ivy = read('1232.4,-846 1236.2,-819 1242.69,-785 1247.8,-761 1262,-697.6 1257.4,-692 1251.8,-690.5'),
+  scrub = read('1291.7,-566 1320.1,-429 1356.65,-279.5 1386.7,-152.6 1390.63,-129 1392.8,-108.6 1394.2,-86.5 1394.5,-76'),
   conifers = read('1232,-833 1239,-790 1261,-690 1244,-687 1222,-784 1216,-819'),
   hall = read('1265,-662 1277,-611 1267,-610 1257,-655'),
   acacias = read('1284,-582 1316,-429 1338,-340 1326,-337 1301,-421 1270,-574'),

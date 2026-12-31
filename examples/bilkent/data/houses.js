@@ -6,6 +6,7 @@
  * holds for this file. Storeys and colours are judged by eye. Metres as in `map.js`.
  * @module
  */
+import { YARD } from './way-rails.js';
 
 /** Main wall colours shared by the map and the room plans. G has a paler face on the avenue. */
 export const FACULTY_WALL = { A: 0xb9b5b8, G: 0x706c5d, L: 0x928577, SA: 0xc7c9c7, SB: 0xbfc2bf, T: 0xe0dddf, B: 0xbeb4aa };
@@ -298,6 +299,7 @@ export const HOUSES = [
     line: '50.1,-125.3 48.8,-123 39.9,-107.2 46.9,-103.3 72.3,-89 88.4,-117.5 65.8,-130.2 66.8,-131.9 72,-129 73.7,-131.9 89.5,-123 97.8,-137.7 92.7,-140.6 94,-142.8 73.6,-154.3 72.6,-152.4 67.1,-155.5 59.8,-142.6 61.5,-141.6 58.3,-136.1 62.7,-133.7 61.9,-132.3 55.9,-135.6 51.3,-127.5',
   },
   {
+    file: 'yurt-78',
     name: '78. Yurt',
     storeys: [3.4, 3, 3, 3, 3],
     colour: 0xe6dfcc,
@@ -464,6 +466,8 @@ export const HOUSES = [
     line: '263.8,-440.8 276.5,-440.8 276.5,-412.1 263.9,-412',
   },
   { onSlope: 'hut', storeys: [3], colour: 0xcfc6b4, line: '269.1,-407.2 269.2,-400.1 269.3,-395.5 276.8,-395.7 276.6,-407.3' },
+  // in the yard at the fork of 1598 (road/83)
+  { y: YARD.y, storeys: [3.7], colour: 0xb9b5aa, look: 'shed', roof: 'sheet', line: YARD.shed },
   {
     onSlope: 'redHut',
     storeys: [3.2],

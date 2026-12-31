@@ -165,3 +165,31 @@ test('the entrance lettering rests on the rightmost blind panel of the coloured 
   assert.equal(glazed.tints.layout[0][0], 3);
   assert.ok(!door.isTurned && nz > 0.99);
 });
+
+test('a bench along a restaurant wall is told inside its room, so that it is not moved away from its tables', () => {
+  const mall = readBuilding(center),
+    held = [];
+  for (const room of mall.rooms)
+    for (const { thing, wide, deep, places } of room.told.things ?? []) {
+      if (thing !== 'paddedBench' || !deep) continue;
+      held.push(room.name);
+      const floor = buildCell(
+        mall,
+        mall.cells.find(cell => cell.rooms.includes(room)),
+      )
+        .floors.get(room.id)
+        .flat();
+      for (const [x, z, yaw] of places) {
+        const isAlongZ = Math.abs(Math.sin(yaw)) > 0.5,
+          [halfX, halfZ] = isAlongZ ? [deep / 2, wide / 2] : [wide / 2, deep / 2];
+        for (const [at, half, axis] of [
+          [x, halfX, 0],
+          [z, halfZ, 1],
+        ]) {
+          const across = floor.map(point => point[axis]);
+          assert.ok(at - half >= Math.min(...across) - 0.02 && at + half <= Math.max(...across) + 0.02, `${room.name} ${at}`);
+        }
+      }
+    }
+  assert.ok(new Set(held).size >= 6);
+});

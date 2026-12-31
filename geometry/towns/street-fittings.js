@@ -55,6 +55,7 @@ import { ROAD_SIGNS } from './road-signs.js';
 import { STREET_IRON } from './street-iron.js';
 import { AVENUE_THINGS } from './avenue-things.js';
 import { ESTATE_GATE } from './estate-gate.js';
+import { DRIVE_THINGS } from './drive-things.js';
 import { GUARD_HOUSE } from './guard-house.js';
 import { FABRIC_ROOFS } from './fabric-roofs.js';
 import { PARKED_CYCLES } from './parked-cycles.js';
@@ -474,6 +475,7 @@ const BUILDERS = {
   ...ROAD_SIGNS,
   ...ESTATE_GATE,
   ...GUARD_HOUSE,
+  ...DRIVE_THINGS,
   ...FABRIC_ROOFS,
   lid,
   gully,
