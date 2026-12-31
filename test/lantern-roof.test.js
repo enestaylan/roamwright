@@ -1,7 +1,7 @@
 /** Halls of worship and of reading of today: a lantern with its dome over a room, a slim tower beside it, an eave on ribs, slanting piers. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
+import { CityFaces, SURFACE, SKY_GLASS } from '../geometry/builder/city-surface.js';
 import { C } from '../geometry/builder/primitives.js';
 import { layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
@@ -273,7 +273,10 @@ test('the colours between the ribs belong to the inner glass alone', () => {
   // The lamps under the ceiling also shine by day. Only the glass sits above the ring.
   for (let face = 0; face < faces.faces; face++) {
     const i = face * 16;
-    if (kind[i] === SURFACE.signal && position[face * 12 + 1] >= ring) colours.add(paint.slice(i, i + 3).join());
+    if (kind[i] !== SURFACE.signal) continue;
+    const isGlass = position[face * 12 + 1] >= ring;
+    if (isGlass) colours.add(paint.slice(i, i + 3).join());
+    assert.equal(paint[i + 3], isGlass ? Math.round(SKY_GLASS * 255) : 0, 'the night takes the light from the glass, not from the lamps');
   }
   const packed = colour =>
     C(colour)

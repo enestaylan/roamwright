@@ -409,7 +409,7 @@ export const cityColour = /* glsl */ `
     }
     cityRough -= cityGloss;
     if (${is('lamp')}) { cityGlow = uNight * (1.0 - wear); diffuseColor.rgb = body * mix(0.75, 1.0, uNight); }
-    if (${is('signal')}) cityGlow = mix(${SIGNAL_BY_DAY}, 1.0, uNight);
+    if (${is('signal')}) cityGlow = mix(${SIGNAL_BY_DAY}, uIndoors > 0.5 ? 1.0 - wear : 1.0, uNight);
     float rained = uWet;
     if (level && uDamp > 0.0 && kind != ${SURFACE.grate}) {
       // what was hosed, dripped or poured out and has not dried yet, and what feet have trodden into the ground all about: gum old and new, and spills with a darker rim
