@@ -227,11 +227,11 @@ export const workBays = () =>
 /** Where a car may stand: the bays of all car parks, each with its `lot`. */
 export const BAYS = lots.flatMap(({ bays }) => bays);
 
-// Between the noses of the cars, every so many bays: a young tree in a square cut out of the asphalt, and every few of these a lamp in its place.
+// Between the noses of the cars, every so many bays, stands a lamp. A tree stands in a car park only on an island that a picture shows (`data/lot-islands.js`).
 const NOSE = 2.62, // metres from the middle of a bay to where its line ends
-  EVERY = 11; // metres from one to the next
-// A tree's bed lies whole within the asphalt or the tree stands on the grass beyond the kerb: where one so near the edge goes.
-const BED = 0.6; // metres from its middle to its side
+  EVERY = 11; // metres from one place to the next, of which every fourth has a lamp
+// Its foot lies whole within the asphalt or it stands on the grass beyond the kerb: where one so near the edge goes.
+const FOOT = 0.6; // metres from its middle to its side, with the room a door needs
 // Two rows that meet at a corner have the noses of the one within the bays of the other.
 const isInBay = (x, z) =>
   BAYS.some(bay => {
@@ -239,34 +239,27 @@ const isInBay = (x, z) =>
       [wx, wz] = bay.way;
     return Math.abs(dx * wx + dz * wz) < CAR[0] + 0.2 && Math.abs(dz * wx - dx * wz) < CAR[1] + 0.25;
   });
-const STRIPS = new Set(PARKING.flatMap((line, lot) => (RESEARCH_ROWS.has(line) || BLOCK_ROWS.has(line) ? [rowOf(lot)] : []))); // whose cars stand along the road, with no tree between
+const STRIPS = new Set(PARKING.flatMap((line, lot) => (RESEARCH_ROWS.has(line) || BLOCK_ROWS.has(line) ? [rowOf(lot)] : []))); // whose cars stand along the road, with no lamp between
 const between = [];
 for (const { x, z, way, directed, lot } of BAYS) {
-  // The north and west edges at the arts faculties have their own barberry, birches and clusters of globes.
+  // The north and west edges at the arts faculties have their own clusters of globes.
   if (PARKING[lot] === ARTS_PARK && way[1] <= 0) continue;
-  // The trees at the works stand behind the fence, clear of the narrow return.
+  // Those at the works stand behind the fence, clear of the narrow return.
   if (PARKING[lot] === WORKS_PARK && x < -220 && z < 230) continue;
-  // On 1598 only the head of the upper row has a tree. Farther down they grow on the bank behind the kerb.
+  // On 1598 there are none but at the head of the upper row.
   if (RIDGE_ROWS.has(PARKING[lot]) && z > -290) continue;
   if (directed || STRIPS.has(lot) || (!isNear([x, z], 420) && !isWhole([x, z]))) continue;
   const at = [x + way[0] * NOSE + way[1] * 1.25, z + way[1] * NOSE - way[0] * 1.25];
-  if (PARKING[lot] === LOWER_PARK && lineDistance(refuge, ...at) < BED) continue;
+  if (PARKING[lot] === LOWER_PARK && lineDistance(refuge, ...at) < FOOT) continue;
   if (between.some(other => Math.hypot(other[0] - at[0], other[1] - at[1]) < EVERY)) continue;
   if (roads.some(({ line, width }) => lineDistance(line, ...at) < width / 2 + 1.2) || blocks.some(block => insidePolygon(block, ...at)))
     continue;
-  const stood = wholeBeside(at, way, { isOn: isAsphalt, half: BED, most: PARKING[lot] === LOWER_PARK ? 2.6 : undefined });
+  const stood = wholeBeside(at, way, { isOn: isAsphalt, half: FOOT, most: PARKING[lot] === LOWER_PARK ? 2.6 : undefined });
   if (stood && !isInBay(...stood)) between.push([...stood, way]);
 }
 const isLamp = i => i % 4 === 2;
-// a car park whose trees stand on islands has none between its bays
-const withIslands = PARKING.map(readMapLine).filter(points => LOT_ISLANDS.some(({ trees: [{ x, z }] }) => insidePolygon(points, x, z))),
-  VILLAS = { x: 255, z: -922, far: 8 }, // the few bays before the villa at the head of 2. Sokak have none either
-  // the ground beyond the kerb may be a house's: nothing grows under its eaves
-  isByHouse = (x, z) => houses.some(house => insidePolygon(house, x, z) || lineDistance([...house, house[0]], x, z) < 1.8),
-  hasIslands = (x, z) => withIslands.some(points => insidePolygon(points, x, z)) || Math.hypot(x - VILLAS.x, z - VILLAS.z) < VILLAS.far;
-/** The young trees of the car parks, and the lamps that stand between them, `way` the one the bays are driven into. */
-export const LOT_TREES = between.filter(([x, z], i) => !isLamp(i) && !hasIslands(x, z) && !isByHouse(x, z)).map(([x, z]) => ({ x, z })),
-  LOT_LAMPS = between.filter((_, i) => isLamp(i)).map(([x, z, way]) => ({ x, z, way }));
+/** The lamps of the car parks, `way` the one the bays beside them are driven into. */
+export const LOT_LAMPS = between.filter((_, i) => isLamp(i)).map(([x, z, way]) => ({ x, z, way }));
 
 /** Those that are free for anybody's car: all but the two that the car which comes home drives to. */
 export const FREE_BAYS = BAYS.filter(({ x, z }) => !HOME_CAR.bays.some(bay => Math.hypot(bay.x - x, bay.z - z) < 1));
@@ -319,10 +312,6 @@ export function onRoads(crossings) {
     ]),
     // no line of a bay runs over the kerb where the corner of a car park is round
     ...lots.flatMap(({ marks }) => marks).filter(({ line, points = line }) => points.every(([x, z]) => isAsphalt(x, z))),
-    ...LOT_TREES.filter(({ x, z }) => isAsphalt(x, z)).map(({ x, z }) => ({
-      ...{ points: [[x - BED, z - BED], [x - BED, z + BED], [x + BED, z + BED], [x + BED, z - BED]], surface: 'soil', colour: 0x5a4836, wear: 0.5, rise: -KERB + 0.02 }, // prettier-ignore
-      edge: { width: 0.12, rise: 0.06, surface: 'granite', colour: 0x9b978f },
-    })),
     {
       points: refuge,
       surface: 'flags',

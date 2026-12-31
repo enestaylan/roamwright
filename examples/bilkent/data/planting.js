@@ -374,7 +374,7 @@ export const GROUPS = [
 export const SINGLES = {
   youngBirch: ['-55.1,28.4 -55.6,33.9 -54.6,38.4 -57.9,43.2', 1.02],
   crimson: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8', 0.95],
-  redPlum: ['-40.8,72 -41,88 -24,71 -23.6,89', 0.95],
+  redPlum: ['-39.8,72 -41,88 -24,71 -23.6,89', 0.95],
   plane: ['-10.6,79 -12.4,89 -11,93 -12.4,104 -12.6,109 64.3,-671.2', 0.8], // the last on the island before the long house of the staff
   blueSpruce: ['-61,20 -60,29', 0.95],
   cypress: ['563.6,-1339.4 641.5,-1377.6 684.3,-1398.1', 0.55],
@@ -481,9 +481,6 @@ export const STRIPS = [
     low: [{ kinds: ['thicket', 'lilac', 'spreadingJuniper', 'ivyBank'], every: 1.7, run: 7, back: 0, deep: 1.6, apart: 1.6, seek: 4, side: -1, loose: 0.35, needs: 1, chance: 0.75, size: [0.9, 1.35] }],
   },
 ]; // prettier-ignore
-
-/** The young trees of the car parks. */
-export const LOT_KINDS = ['maple', 'ash', 'lime', 'maple', 'plane'];
 
 const MARIGOLDS = [0xf0bd17, 0xf4cc2c, 0xeeb410, 0xd9701a],
   BEDDING = [0xb3202a, 0xe8e4dc, 0x7a3f96, 0xc2303a];
