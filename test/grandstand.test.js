@@ -9,6 +9,8 @@ import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { airGrille } from '../geometry/props/service-parts.js';
 import { ballHoop } from '../geometry/props/sport-parts.js';
 import { shellSeats } from '../geometry/props/shell-seats.js';
+import { THINGS, buildThing } from '../geometry/props/thing-kinds.js';
+import { spaceFrame } from '../geometry/props/space-frame.js';
 import { raisedRows, rowsPlan } from '../geometry/props/raised-rows.js';
 import { shellPlan, standShell } from '../geometry/props/stand-shell.js';
 import { insidePolygon } from '../math/plane/polygon.js';
@@ -128,6 +130,36 @@ test('an arm that reaches far has as many crosses as it is told, and holds the s
   });
   assert.ok(braced.count > plain.count);
   assert.deepEqual(braced.ring.at.elements, plain.ring.at.elements);
+});
+
+test('each machine stands within the room it takes, its seat before its back and its stack beside it', () => {
+  for (const [name, told] of [...['push', 'down', 'legs'].map(arms => ['stackMachine', { arms }]), ['strideTrainer', {}]]) {
+    const { usual, takesRoom } = THINGS[name],
+      into = new GB(),
+      joints = buildThing(into, name, told),
+      { wide, deep, high } = takesRoom({ ...usual, ...told }),
+      { position } = into.parts(false),
+      most = axis => position.filter((_, i) => i % 3 === axis).reduce((far, value) => Math.max(far, Math.abs(value)), 0);
+    assert.ok(
+      most(0) <= wide / 2 + 0.06 && most(2) <= deep / 2 + 0.06 && most(1) <= high + 0.1,
+      `${name} ${most(0)} ${most(1)} ${most(2)}`,
+    );
+    assert.ok(
+      position.filter((_, i) => i % 3 === 1).every(y => y > -0.001),
+      `${name} stands on the floor`,
+    );
+    if (joints.machine) assert.ok(joints.machine.seat.at.elements[13] === 0.48);
+  }
+});
+
+test('a space frame hangs in two layers under its joint, within its length and breadth', () => {
+  const into = new GB();
+  spaceFrame(into, { long: 12, wide: 6, high: 1.1, bay: 2 });
+  const { position } = into.parts(false),
+    of = axis => position.filter((_, i) => i % 3 === axis),
+    ends = axis => [of(axis).reduce((a, b) => Math.min(a, b)), of(axis).reduce((a, b) => Math.max(a, b))];
+  assert.ok(ends(0).every(x => Math.abs(Math.abs(x) - 6) < 0.05) && ends(2).every(z => Math.abs(Math.abs(z) - 3) < 0.05));
+  assert.ok(Math.abs(ends(1)[0] + 1.1) < 0.05 && Math.abs(ends(1)[1]) < 0.02);
 });
 
 test('a grille on a wall looks out of it and is as high as it is deep under a ceiling', () => {

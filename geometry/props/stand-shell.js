@@ -92,8 +92,7 @@ export const standShell = definePart(
     ...WOODEN,
   },
   (into, own) => {
-    const { wide, rise, deep, base, front, wall, cap, cheeks, rail, hand, piers, spread, leg, pad, padded, colour, lining, wear, detail } =
-        own,
+    const { wide, rise, deep, base, front, wall, cap, cheeks, rail, hand, piers, pad, padded, colour, lining, wear, detail } = own,
       { under, long } = shellPlan(own),
       half = wide / 2,
       out = front ? wall : 0, // the parapet stands before the first row
