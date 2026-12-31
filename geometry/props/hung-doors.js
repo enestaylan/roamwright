@@ -44,6 +44,7 @@ const LEAF = {
   board: [null], // their colour, otherwise that of the frame
   fill: ['glass'], // of those fields: or 'panel'
   fret: [null], // applied lattice on both faces of a panel
+  bracing: [null], // crossed straps on each face of a ribbed field
   straps: [0, 0, 0.9], // length of each hinge strap as a share of the leaf
   stile: [0.09, 0.01, 0.6, 'm'], // the frame round them
   foot: [0.18, 0.01, 1.5, 'm'], // the rail at its foot
@@ -108,7 +109,28 @@ function ornament(builder, [x0, x1, y0, y1], { fret, color, detail }, hand, z) {
   }
 }
 
+// Lay both straps in the rebate, one above the other where they cross. Keep them within the moving leaf's depth.
+function braceField(builder, [x0, x1, y0, y1], own, hand, z) {
+  const { broad = 0.085, pitch = 0.09, color = own.color } = own.bracing,
+    { plate } = metalBench(builder, own, color),
+    count = Math.floor((y1 - y0) / pitch);
+  if (!(broad > 0 && broad <= Math.min(x1 - x0, y1 - y0) && pitch >= 0.01)) throw new RangeError('Invalid door brace width or rib pitch');
+  for (const face of [-1, 1]) {
+    const point = (x, y, depth) => [hand * x, y, face * depth * z];
+    if (!own.detail)
+      for (let i = 1; i < count; i++) {
+        const y = y0 + (i * (y1 - y0)) / count;
+        plate(point(x0, y, 0.4), point(x1, y, 0.4), pitch * 0.12, z * 0.14, { across: [0, 1, 0], tone: 0.86, ease: 0 });
+      }
+    plate(point(x0, y0, 0.57), point(x1, y1, 0.57), broad, z * 0.24, { across: [1, 0, 0] });
+    plate(point(x0, y1, 0.8), point(x1, y0, 0.8), broad, z * 0.24, { across: [1, 0, 0] });
+  }
+}
+
 /** One leaf of a door. Joints: `body`, the footprint as the leaf turns, `latch`, its free edge at the height of the hand, and `handles`, one on each face.
+ * For a ribbed loading door with crossed straps, use
+ * `hungLeaf(into, { of: 'iron', panes: [1, 1], fill: 'panel', bracing: { broad: 0.08, pitch: 0.1, color: 0xdadada } })`.
+ * Each field gets a brace of width `broad` and horizontal ribs spaced about `pitch` metres apart.
  * Use `hungLeaf(into, { panes: [1, 2], blind: [0], board: 0xbcc2c3 })` for a solid lower row under a clear light.
  */
 export const hungLeaf = definePart(
@@ -132,6 +154,7 @@ export const hungLeaf = definePart(
       clear = [];
     if (!HANDLES.includes(handle)) throw new Error(`hungLeaf has no handle "${handle}". It is one of ${HANDLES.join(', ')}.`);
     if (own.fret && (!panes || fill !== 'panel')) throw new TypeError('A fretted door needs panes with panel fill');
+    if (own.bracing && (!panes || fill !== 'panel' || own.fret)) throw new TypeError('A braced door needs plain panel fill');
     within(into, of, placed, builder => {
       const put = handed(builder, own, color, hand);
       if (panes) {
@@ -156,6 +179,10 @@ export const hungLeaf = definePart(
         } else
           for (const [x0, x1, y0, y1] of fields) {
             put(x0, x1, y0, y1, -z * 0.35, z * 0.35, { tone: 0.94 });
+            if (own.bracing) {
+              braceField(builder, [x0, x1, y0, y1], own, hand, z);
+              continue;
+            }
             if (own.fret) {
               ornament(builder, [x0, x1, y0, y1], own, hand, z);
               continue;
