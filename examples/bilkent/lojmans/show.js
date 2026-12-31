@@ -5,13 +5,14 @@
 import { NET_WEAVE } from 'roamwright/geometry/towns/play-court.js';
 import { buildPlayYard } from 'roamwright/geometry/towns/play-yard.js';
 import { buildIronFence, IRON_FENCES } from 'roamwright/geometry/towns/iron-fence.js';
+import { buildLathWalk } from 'roamwright/geometry/towns/lath-walk.js';
 import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
 import { createSheetGlass } from 'roamwright/rendering/towns/sheet-glass.js';
 import { buildCourts } from './courts.js';
 import { PLAYGROUND } from './playground.js';
 import { buildSchool } from './school.js';
 import { buildSlope } from './slope.js';
-import { LOWER_RAIL } from './street-things.js';
+import { LATH_WALK, LOWER_RAIL } from './street-things.js';
 
 /**
  * @param {object} world What `createWorld` hands to `build`.
@@ -24,12 +25,13 @@ export function showQuarter(world, { faces, uniforms }) {
     slope = buildSlope(faces, land.groundAt),
     school = buildSchool(faces, land.groundAt),
     play = buildPlayYard(faces, PLAYGROUND, land),
-    rail = buildIronFence(faces, { ...IRON_FENCES.tube, ...LOWER_RAIL, heightAt: land.groundAt });
+    rail = buildIronFence(faces, { ...IRON_FENCES.tube, ...LOWER_RAIL, heightAt: land.groundAt }),
+    laths = buildLathWalk(faces, { ...LATH_WALK, heightAt: land.groundAt });
   group.add(createSheetGlass(slope.panes, { uniforms }));
   group.add(createWireMesh(nets, { ...NET_WEAVE, uniforms }));
   return {
     panels: [...panels, ...slope.panels, ...school.panels, ...play.panels],
-    solids: [...solids, ...slope.solids, ...school.solids, ...play.solids, ...rail.solids],
+    solids: [...solids, ...slope.solids, ...school.solids, ...play.solids, ...rail.solids, ...laths.solids],
     glows,
   };
 }

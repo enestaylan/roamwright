@@ -232,7 +232,7 @@ function fitting(leaves) {
   };
 }
 
-const NEEDLES = 21; // to a pine's brush: few and long, so that light comes between them far off too
+const NEEDLES = 60; // to a pine's brush: thin, long and apart, so that light comes between their tips and none reads as a lobed leaf
 const SPRAYS = {
   // a pine's twig: bare at its foot, parting into shoots that each end in a brush of long stiff needles standing out all round, with sky between
   // one brush and the next
@@ -243,28 +243,29 @@ const SPRAYS = {
       twig(x0, y0, x0 + dx * length, y0 + dy * length, 0.007);
       for (let k = 0; k < NEEDLES; k++) {
         const t = k / (NEEDLES - 1),
-          at = length * lerp(0.35, 1, t);
+          at = length * lerp(0.12, 1, t),
+          off = lerp(0.08, 1.15, random()); // the upper ranks lie along the shoot, the lower stand out from it
         leaves.push({
           x: x0 + dx * at,
           y: y0 + dy * at,
-          angle: way + (k % 2 ? 1 : -1) * lerp(0.35, 1.05, random()) * (1 - 0.65 * t),
-          length: lerp(0.13, 0.2, random()),
-          width: 0.046,
-          tone: tone * lerp(0.66, 1.2, random()) * (0.8 + 0.3 * t),
+          angle: way + (k % 2 ? 1 : -1) * off * (1 - 0.45 * t),
+          length: lerp(0.13, 0.23, random()),
+          width: 0.0145,
+          tone: tone * lerp(0.7, 1.15, random()) * (1.16 - 0.4 * off),
           shape: 'needle',
         });
       }
     };
     twig(0.5, 0, 0.5, 0.62, 0.012);
     for (const [y, turn, length] of [
-      [0.08, 1.25, 0.32],
-      [0.14, -1.3, 0.34],
-      [0.24, 0.98, 0.4],
-      [0.32, -1.02, 0.4],
-      [0.42, 0.72, 0.38],
-      [0.5, -0.7, 0.36],
-      [0.55, 0.32, 0.36],
-      [0.6, -0.22, 0.34],
+      // (they turn up to the light like candles, one over the other)
+      [0.03, 0.86, 0.46],
+      [0.08, -0.82, 0.48],
+      [0.2, 0.62, 0.5],
+      [0.27, -0.58, 0.48],
+      [0.4, 0.42, 0.42],
+      [0.46, -0.38, 0.38],
+      [0.52, 0.04, 0.36],
     ])
       brush(0.5, y, Math.PI / 2 + turn * lerp(0.92, 1.08, random()), length);
   },
