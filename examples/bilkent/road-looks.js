@@ -13,7 +13,7 @@ import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { hasPaintedRing, isReservation } from './center/avenue.js';
 import { HOUSES } from './data/houses.js';
 import { MOWN } from './data/planting.js';
-import { byLibrary, ROUND_ROADS, roadSheet } from './outskirts.js';
+import { byLibrary, FAR_ROADS, ROUND_ROADS, roadSheet } from './outskirts.js';
 
 /** Metres a kerb stands over the road; all roads and car parks lie so much lower than the land. */
 export const KERB = 0.13;
@@ -204,8 +204,9 @@ export const kerbSides = heightAt =>
  * @returns {{ x: number, z: number, way: number[], over: number[], half: number, road: object } | null} The place on its middle, `over` the way across it to its right, `half` from there to the kerb, nearly.
  */
 export const roadAt = (x, z, reach = 6) => nearestOnWays(approaches, [x, z], reach);
-/** The same on any way cars go, the lanes of the car parks and of the yards too. @type {(x: number, z: number, reach?: number) => ReturnType<typeof roadAt>} */
-export const wayAt = (x, z, reach = 6) => nearestOnWays(ROUND_ROADS, [x, z], reach);
+const ways = [...ROUND_ROADS, ...FAR_ROADS];
+/** The same on any way cars go, the lanes of the car parks and of the yards too, and the roads that lead away. @type {(x: number, z: number, reach?: number) => ReturnType<typeof roadAt>} */
+export const wayAt = (x, z, reach = 6) => nearestOnWays(ways, [x, z], reach);
 
 /** Humps, `x,z`: rows of dashes in white and yellow, and tables with yellow stripes. */
 export const HUMPS = {

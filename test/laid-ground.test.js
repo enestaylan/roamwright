@@ -139,6 +139,13 @@ test('two pieces go together over a whole side they share, where the two are con
     assert.equal(joinedPiece(left, other), null, name);
 });
 
+test('of two corners a hair apart one stays, or a wedge of the ground would be gone', () => {
+  const upper = [[-94, 288], [-94, 289.014139685], [-92.476621632, 289.080099214], [-92.413531882, 288]], // prettier-ignore
+    sliver = [[-94, 289.014139685], [-94, 289.014201663], [-92.476622192, 289.080108806], [-92.476621632, 289.080099214]], // prettier-ignore
+    whole = joinedPiece(upper, sliver);
+  near(polygonArea(whole), polygonArea(upper) + polygonArea(sliver), 1e-3);
+});
+
 test('pieces of one area are joined, never those of two areas or of two ways of lying', () => {
   const strip = (x, area, lies) => ({ part: [[x, 0], [x, 4], [x + 1, 4], [x + 1, 0]], area, lies }), // prettier-ignore
     [lawn, road, east, north] = [{}, {}, {}, {}];

@@ -35,6 +35,7 @@ import { createPrismField } from '../solids/prism-field.js';
 import { beforeClass } from './before-class.js';
 import { placesOf, seatedAt, seatParties } from './chair-parties.js';
 import { corridorStops } from './corridor-stops.js';
+import { blocksOf } from './foot-blocks.js';
 import { createFootRoutes, footNet, islandsOf, joinWays } from './foot-net.js';
 import { shareAt } from './place-hours.js';
 import { PLACE_PEOPLE } from './place-people.js';
@@ -294,9 +295,10 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         if (floor || y0 > y + HIGH || y1 < y + LOW) continue;
         const [mx, mz] = middleOf(points),
           half = Math.max(...points.map(([px, pz]) => Math.hypot(px - mx, pz - mz))),
-          [x, z] = put(mx, mz);
-        if (half < SMALL) blocks.push({ x, z, r: half + WALK_CLEARANCE });
-        else walls.push(points.map(([px, pz]) => put(px, pz)));
+          there = points.map(([px, pz]) => put(px, pz));
+        // a counter is longer than it is deep: rounds along it leave whoever works close behind it their place
+        if (half < SMALL) blocks.push(...blocksOf([{ points: there }], { heightAt: () => base, room: WALK_CLEARANCE }));
+        else walls.push(there);
       }
     }
     const floor = building.y + base,

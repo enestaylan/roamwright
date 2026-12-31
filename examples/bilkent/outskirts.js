@@ -75,6 +75,7 @@ export const MADE = new Set([
   1537464251,
   204495301,
   204495336,
+  434686851,
   // The arms of both junctions.
   172496982,
   53904754,
@@ -98,6 +99,9 @@ export const MADE = new Set([
 // The Odeon stands separately. The small south-west annex belongs to the Center's fashion house.
 export const RAISED = new Set([423422561, 1233512109, ...CITY_HOUSES.filter(row => row.file).map(row => row.way), ...STANDS_FOR]);
 
+/** The ways of the boulevard from the eastern gate on to the south. */
+export const BOULEVARD_SOUTH = [204495305, 204495340, 266740651];
+
 /** Outlines, `x,z x,z ...`, in which the roads are laid as finely as the campus's own. */
 export const FINE = [];
 
@@ -110,6 +114,7 @@ const fine = FINE.map(readMapLine),
   met = new Set([
     ...[722199556, 1296414797, 1537464255, 226055870, 208811971, 975620598, 975620599, 1181199101, 1181199102],
     ...[1181199103, 1181199104, 814086198, 975620597, 208807789, 848617134, 195649410, 195649412, 195649404, 195649409, 423118854],
+    ...BOULEVARD_SOUTH,
   ]),
   isFine = ({ way, line }) => met.has(way) || line.some(([x, z]) => fine.some(outline => insidePolygon(outline, x, z))),
   read = rows => rows.filter(({ way }) => !MADE.has(way)).map(row => ({ ...row, line: readMapLine(row.line) })),
