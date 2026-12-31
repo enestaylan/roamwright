@@ -803,6 +803,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a giant's or a buried statue's finger rising out of sand, snow or water](geometry-towns-a-f.md#a-giants-or-a-buried-statues-finger-rising-out-of-sand-snow-or-water): `colossusFinger`
 - [a glass curtain over a stage, a net of panes with a scalloped edge, a hanging screen of glass](geometry-towns-m-r.md#a-glass-curtain-over-a-stage-a-net-of-panes-with-a-scalloped-edge-a-hanging-screen-of-glass): `bowedEdge`
 - [a glass front with doors in it, straight or curved, for a hall, a shop or a station](geometry-props-g-l.md#a-glass-front-with-doors-in-it-straight-or-curved-for-a-hall-a-shop-or-a-station): `glazedFront`
+- [a glass lean-to, a winter garden, a conservatory or a glazed shop front built out from a wall](geometry-props-g-l.md#a-glass-lean-to-a-winter-garden-a-conservatory-or-a-glazed-shop-front-built-out-from-a-wall): `glazedLeanTo`
 - [a glasshouse, a greenhouse, a hothouse or a nursery one sees into](geometry-towns-g-l.md#a-glasshouse-a-greenhouse-a-hothouse-or-a-nursery-one-sees-into): `buildGlasshouse`
 - [a glazed gable over an entrance, a mesh or truss facade, a sign on a roof, a flower badge](geometry-props-s-z.md#a-glazed-gable-over-an-entrance-a-mesh-or-truss-facade-a-sign-on-a-roof-a-flower-badge): `gableCanopy`
 - [a glow in the air, holy or uncanny, that gathers and lights what is round it](rendering-light.md#a-glow-in-the-air-holy-or-uncanny-that-gathers-and-lights-what-is-round-it): `createGlowCloud`
@@ -2941,7 +2942,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/premises](geometry-premises.md): 92 components, 10 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 95 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 95 components, 54 other modules
-- [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
+- [geometry/props, g-l](geometry-props-g-l.md): 47 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 73 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 39 components, 10 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules

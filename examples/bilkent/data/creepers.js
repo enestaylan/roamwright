@@ -24,10 +24,9 @@ export const CREEPERS = {
     { along: '95.2,199.9 99.7,200.1', full: 0.9, over: 0.4, top: -1.5, plant: 'creeper' },
   ],
   t: [
-    // its west side: four storeys of green over the café, whose lean-to stays clear
-    { along: '-5.6,104.6 -5.15,95.5', full: 1, over: 0.6, from: 4.2, top: 0.1 },
-    { along: '-5.15,95.5 -4.75,87', full: 0.92, over: 0.5, top: 0 },
-    { along: '-4.45,81 -4.2,75.6 4,76', full: 0.6, over: 0.4, top: -0.6 },
+    // its west side: over the porch and the café the concrete and the panes are bare, and the green begins south of them (south-middle/18, 132)
+    { along: '-5.6,104.6 -5.45,100.3', full: 1, over: 0.6, from: 4.2, top: 0.1 },
+    { along: '-3.2,75.6 4,76', full: 0.6, over: 0.4, top: -0.6 },
     { along: '3,110.9 -3.5,110.6 -3.3,104.9', full: 1, over: 0.6, top: 0.1 },
     // its east side by the court's corner
     { along: '29.2,77.4 28.8,87', full: 0.1, tongue: 5, top: -1.5, colour: DARK },
