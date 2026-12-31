@@ -222,7 +222,7 @@ const bodyShop = shop(
   ],
 );
 
-const TAUPE = 0xa89a88;
+const TAUPE = 0x988b79;
 // a wall of panels, as large pictures and mirrors hang on it by turns
 const panelled = ({ wide, deep }) => [
   { thing: 'framedPicture', wide: 1.3, high: 1.7, y: 1.5, broad: 0.04, frame: 0xb08a48, places: [[0.1, 4, RIGHT], [0.1, 9.4, RIGHT], [wide - 0.1, 6.4, LEFT], [6.2, deep - 0.1]] }, // prettier-ignore

@@ -124,8 +124,8 @@ const STREET_CUTS = [STORES, 53, MARKET_BAY, MARKET_END, 138, STATION],
           // fat letters together on a white board between two white posts
           { thing: 'plinth', wide: 7.4, deep: 0.1, high: 1.25, foot: 0, color: 0xf2f1ec, y: 3.66, places: [[BOARD, STREET[0] + 0.2]] },
           { thing: 'plinth', wide: 0.34, deep: 0.3, high: 3.66, foot: 0, color: 0xf2f1ec, places: [[BOARD - 3.4, STREET[0] + 0.36], [BOARD + 3.4, STREET[0] + 0.36]] }, // prettier-ignore
-          sign('5M', BOARD - 2.7, 0x195a25),
-          sign('MİGROS', BOARD + 0.92, 0x971f0a),
+          sign('5M', BOARD - 2.7, 0x2c5a24),
+          sign('MİGROS', BOARD + 0.92, 0xae260c),
           ...overStreet(53, MARKET_BAY),
           board(54.6, 79, 0, 'ÇIKIŞ', { y: HEIGHT - 0.4, drop: 4.2 }),
         ],
