@@ -329,7 +329,7 @@ import { standWoods, terraceTrees } from 'roamwright/geometry/plants/wood-stands
 const hill = [[0, 0], [60, 0], [60, 40], [0, 40]],
   plants = standWoods(
     [
-      { points: hill, kinds: { blackPine: 4, ash: 1 }, apart: 5, size: [0.8, 1.2] },
+      { points: hill, kinds: { blackPine: 4, ash: 1 }, apart: 5, ageSpan: 24, size: [0.8, 1.2] },
       { points: hill, kinds: { bush: 1 }, apart: 2.4, size: [0.5, 1], kept: 0.4 }, // its undergrowth, between the stems of what is told before it
     ],
     { isOpen: (x, z) => x > 6, seed: 3 },

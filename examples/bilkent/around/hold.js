@@ -36,4 +36,4 @@ export const BORDER = {
 };
 
 /** The trees of the hills round it, as `createFarCountry` takes them: planted black pines before all, as in the photographs, some cedars, and ash and maple where there is water; their green as dull as it is there. */
-export const AROUND_TREES = { conifers: ['blackPine', 'blackPine', 'cedar'], leafy: ['ash', 'maple'], tint: [1.14, 0.98, 0.86] };
+export const AROUND_TREES = { conifers: ['blackPine', 'blackPine', 'cedar'], leafy: ['ash', 'maple'], tint: [0.84, 0.66, 0.56] };

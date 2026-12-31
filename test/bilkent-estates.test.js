@@ -82,3 +82,13 @@ test('nobody hangs washing out in Bilkent', async () => {
   for (const name of files)
     assert.doesNotMatch(readFileSync(new URL(name, world), 'utf8'), /clothesLine|\bwashing: (?!false)[\d.[{]|'washing'/, name);
 });
+
+test('the contour planting leaves its glades open once the stems are on their terraces', async () => {
+  const { PARTS } = await import('../examples/bilkent/estates/wood.js'),
+    { estateJobs } = await import('../examples/bilkent/estates/work.js'),
+    { insidePolygon } = await import('../math/plane/polygon.js'),
+    trees = estateJobs()['estate trees'](),
+    holes = PARTS.flatMap(part => (part.terraced && part.holes ? part.holes : []));
+  assert.ok(holes.length && trees.length);
+  for (const hole of holes) assert.ok(!trees.some(({ x, z }) => insidePolygon(hole, x, z)));
+});
