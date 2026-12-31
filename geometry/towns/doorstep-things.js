@@ -227,12 +227,12 @@ export function rack(faces, { pick, high = 1.7 }) {
 /**
  * A container on wheels for a street's refuse, its lid shut or thrown back.
  * @param {import('../builder/city-surface.js').CityFaces} faces Its frame set. @param {object} row
- * @param {number} row.pick 0 to 1. @param {number} [row.colour=0x5d6468] sRGB. @param {number} [row.wide=1.3] Metres. @param {number} [row.high=1.15]
+ * @param {number} row.pick 0 to 1. @param {number} [row.colour=0x5d6468] sRGB. @param {number} [row.wide=1.3] Metres. @param {number} [row.high=1.15] @param {number} [row.wear=0.85] How rusty and scratched it is, 0 to 1.
  */
-export function container(faces, { pick, colour = 0x5d6468, wide = 1.3, high = 1.15 }) {
+export function container(faces, { pick, colour = 0x5d6468, wide = 1.3, high = 1.15, wear = 0.85 }) {
   const [half, deep] = [wide / 2, 0.5],
     foot = 0.16;
-  faces.use(SURFACE.metal, C(colour), 0.85);
+  faces.use(SURFACE.metal, C(colour), wear);
   // narrower below, ribs down its front
   const at = (u, v, out) => {
     const share = 0.86 + (0.14 * (v - foot)) / (high - foot);

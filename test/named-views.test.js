@@ -62,6 +62,14 @@ test('a view with a level of its own stands over that, whatever pit the land has
   assert.deepEqual(camera.position.toArray(), [0, 3.7, 4]);
 });
 
+test('a view of the sea is measured from the water, never from its bed', () => {
+  const sea = [{ name: 'horn', eye: [0, 16, 9], look: [0, 42, 0] }],
+    { views, camera } = around({ views: sea, groundAt: (x, z) => (z > 5 ? -20 : 33), waterLevel: 0 });
+  views.go(0);
+  assert.deepEqual(camera.position.toArray(), [0, 16, 9]);
+  assert.deepEqual(views.standAt(sea[0]).look, [0, 75, 0], 'land over the water counts as ever');
+});
+
 test('the camera drifts slowly and not far until the visitor takes it', () => {
   const { views, camera, told, heard } = around(),
     stood = new THREE.Vector3();

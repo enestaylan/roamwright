@@ -12,7 +12,7 @@ const _local = new Float64Array(9);
 
 /**
  * Evaluates world-space transforms (three basis columns + translation, 12 numbers per bone)
- * for all 17 bones of a crowd rig using plain XYZ Euler angles, writing into `out`.
+ * for all the bones of a crowd rig using plain XYZ Euler angles, writing into `out`.
  *
  * @param {{ bones: object[], parentOf: number[], order: number[], base: { elements: ArrayLike<number> } }} rig Crowd rig (`crowdRig`).
  * @param {Float64Array} out Output buffer of length at least `CROWD_BONES * 12`.

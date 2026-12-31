@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { plans } from '../examples/bilkent/buildings.js';
+import { laidPlans } from '../examples/bilkent/buildings.js';
 import { COMPANY } from '../examples/bilkent/graduate-company.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
@@ -13,7 +13,7 @@ import { STATUE } from '../examples/bilkent/square.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { freeBefore } from '../rendering/world/open-ground.js';
 
-const told = campusGround(plans),
+const told = campusGround(laidPlans),
   campus = layCountry(told),
   standing = standingOn({ surfaceAt: campus.surfaceAt, groundAt: campus.heightAt }, told.roads),
   [opening] = views;

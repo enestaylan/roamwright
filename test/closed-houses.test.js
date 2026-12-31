@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { beginClosedHouses, closedJobs } from '../geometry/premises/closed-squares.js';
+import { beginClosedHouses, closedJobs, closedSquares } from '../geometry/premises/closed-squares.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { standClosedHouses } from '../rendering/premises/closed-houses.js';
 
@@ -10,6 +10,7 @@ const shed = (name, x, z, door = [6, 8]) => ({
   ...{ name, at: [x, z], outline: [[0, 0], [0, 8], [12, 8], [12, 0]] }, // prettier-ignore
   storeys: [{ height: 3.4, rooms: { name: 'store', doors: [{ at: door, wide: 1.8, barred: true }] } }],
 });
+import { createWorldComers } from '../motion/visitor/world-comers.js';
 
 test('houses near one another are one mesh a material, far ones others, and each one bars the way', () => {
   const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
@@ -117,6 +118,46 @@ test('the dark walls of a house with an inward corner meet there', () => {
   assert.deepEqual(misses, []);
 });
 
+test('the bars of windows are made where somebody is, and are nowhere else', async () => {
+  const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
+    plans = [shed('A', 10, 10), shed('B', 900, 10)],
+    jobs = closedJobs(() => plans),
+    comers = createWorldComers(),
+    begun = beginClosedHouses({ run: async (name, how) => jobs[name](how) }, 2),
+    { group, ready } = standClosedHouses({ plans, kit, parent: new THREE.Group(), begun, comers }),
+    barsAt = async x => {
+      for (let i = 0; i < 5; i++) {
+        comers.follow(1, { x, y: 1.7, z: 0 });
+        await new Promise(setImmediate);
+      }
+      return group.children
+        .filter(({ name, visible }) => visible && name === 'bars of closed houses')
+        .map(mesh => Math.round(mesh.geometry.boundingSphere.center.x / 100));
+    };
+  await ready;
+  assert.deepEqual(await barsAt(0), [0]);
+  assert.deepEqual(await barsAt(450), []);
+  assert.deepEqual(await barsAt(880), [9]);
+});
+
+test('workers send the same panes and rebuild the same bars across adjoining groups of houses', async () => {
+  const plans = [shed('A', 10, 10), shed('B', 100, 10), { ...shed('C', 40, 10), y: 9, turn: -0.4 }],
+    jobs = closedJobs(() => plans),
+    begun = beginClosedHouses({ run: async (name, how) => jobs[name](how) }, 1),
+    [sent] = await begun.shares[0],
+    [here] = closedSquares(plans);
+  assert.deepEqual(sent.panes, here.panes);
+  assert.deepEqual(
+    sent.fine.map(row => row.of),
+    [[0, 2], [1]],
+  );
+  for (const [i, row] of sent.fine.entries()) {
+    const { of, ...body } = here.fine[i];
+    assert.deepEqual(row, { faces: body.faces, sphere: body.sphere, of });
+    assert.deepEqual(await begun.bars(row.of), body);
+  }
+});
+
 test('the same houses stand whether the page builds them, its workers do, or some of those fail', async () => {
   const kit = { outside: new THREE.MeshBasicMaterial(), painted: new THREE.MeshBasicMaterial() },
     plans = [shed('A', 10, 10), { ...shed('B', 40, 10), turn: 0.4 }, shed('C', 900, 10), shed('D', -700, 40)],
@@ -149,6 +190,75 @@ test('the same houses stand whether the page builds them, its workers do, or som
     ),
     here,
   );
+});
+
+test('what is told round a shut house stands once one comes near to it, and bars the way', async () => {
+  const paint = () => new THREE.MeshBasicMaterial(),
+    kit = {
+      turns: { join: () => async () => {} },
+      outside: paint(),
+      painted: paint(),
+      inside: { cloth: paint(), wood: paint(), iron: paint(), glass: paint() },
+    },
+    spaces = createSpaces({ ground: () => 0 }),
+    around = { porches: [{ outline: [[4, 8], [4, 10], [8, 10], [8, 8]], under: 2.6, thick: 0.3, surface: 'concrete', colour: 0xffffff, piers: { places: [[4.4, 9.6]], size: [0.4, 0.4] } }] }, // prettier-ignore
+    plans = [{ ...shed('A', 0, 0), around }, shed('B', 40, 0)],
+    { group, update, settled, dispose } = standClosedHouses({ plans, kit, parent: new THREE.Group(), spaces, reach: 50 }),
+    camera = new THREE.PerspectiveCamera(),
+    look = async x => {
+      camera.position.set(x, 1.7, 0);
+      camera.updateMatrixWorld();
+      update(camera);
+      await settled();
+      return group.children.length;
+    },
+    before = group.children.length,
+    walls = spaces.overheads.length;
+  assert.equal(await look(300), before);
+  assert.equal(await look(40), before + 1);
+  assert.equal(await look(40), before + 1); // once
+  assert.ok(spaces.overheads.length > walls);
+  const porch = group.getObjectByName('around A');
+  assert.equal(await look(68), before + 1); // past reach but still close
+  assert.equal(await look(300), before);
+  assert.equal(spaces.overheads.length, walls);
+  assert.equal(await look(40), before + 1);
+  assert.notEqual(group.getObjectByName('around A'), porch);
+  dispose();
+  assert.equal(spaces.overheads.length, 0);
+});
+
+test('the dark lining of a shut house stays under the roof of its lower wing', () => {
+  const body = [[0, 0], [0, 8], [12, 8], [12, 0]], // prettier-ignore
+    wing = [[0, 0], [0, 8], [24, 8], [24, 0]], // prettier-ignore
+    rooms = { name: 'rooms', doors: [{ at: [6, 8], wide: 1.8, barred: true }] },
+    [{ walls }] = closedSquares([{ name: 'House', at: [0, 0], outline: wing, storeys: [{ height: 3, rooms }, ...['one', 'two'].map(name => ({ height: 3, outline: body, rooms: { name } }))] }]); // prettier-ignore
+  let highest = 0;
+  for (let i = 0; i < walls.position.length; i += 3) if (walls.position[i] > 13) highest = Math.max(highest, walls.position[i + 1]);
+  assert.ok(highest > 3 && highest < 4.5, `${highest} m`);
+});
+
+test('a closed square joins only the occupied corners and bounds them after placement', () => {
+  const plans = [shed('A', 15, 27), { ...shed('B', 60, 65), y: 9, turn: -0.4 }],
+    [both] = closedSquares(plans),
+    singles = plans.map(plan => closedSquares([plan])[0]);
+  for (const key of ['walls', 'panes', 'fine']) {
+    const read = square => (key === 'fine' ? square.fine[0] : square[key]),
+      body = read(both),
+      [a, b] = singles.map(read);
+    assert.equal(body.faces, a.faces + b.faces);
+    for (const [name, width] of Object.entries({ position: 3, normal: 4, paint: 4, along: 2, kind: 4 })) {
+      assert.equal(body[name].length, body.faces * 4 * width);
+      assert.deepEqual(body[name].subarray(0, a[name].length), a[name]);
+      assert.deepEqual(body[name].subarray(a[name].length), b[name]);
+    }
+    const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(body.position, 3));
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    const { boundingBox: box, boundingSphere: sphere } = geometry;
+    assert.deepEqual(body.box, [...box.min.toArray(), ...box.max.toArray()]);
+    assert.deepEqual(body.sphere, [...sphere.center.toArray(), sphere.radius]);
+  }
 });
 
 test('a closed house keeps its door in the walls and brings only fittings into reach', async () => {

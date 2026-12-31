@@ -1,5 +1,5 @@
 /**
- * Where the campus shuttle stops and where it comes about, `x,z` in metres, estimated from street view.
+ * Where the campus shuttle stops on the avenue, `x,z` in metres, estimated from street view.
  * @module
  */
 const TUNUS = '-64.4,-44.1';

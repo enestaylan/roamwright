@@ -361,7 +361,7 @@ export const SINGLES = {
   crimson: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8', 0.95],
   redPlum: ['-40.8,72 -41,88 -24,71 -23.6,89', 0.95],
   plane: ['-10.6,79 -10.8,86 -11,93 -12.4,104 -12.6,109', 0.8],
-  blueSpruce: ['-61,20 -60,29 52,-150', 0.95],
+  blueSpruce: ['-61,20 -60,29', 0.95],
   cypress: ['563.6,-1339.4 641.5,-1377.6 684.3,-1398.1', 0.55],
 };
 
@@ -563,6 +563,8 @@ export const MEDIAN_LOW = [
   { kinds: ['bunchGrass'], every: 1.1, back: 0.6, loose: 0.8, chance: 0.3, needs: 0.3, size: [0.6, 1] },
 ];
 
+/** Bushes among the park trees, and how far in metres to keep other plants from them. */
+export const BUSHES = { juniper: 1.6, privet: 0.9 };
 /** Verges kept mown, a line round each, on which nothing grows but what is named for them (`RESEARCH_TREES`, `GROUPS`): the lawn between the road and NANOTAM. */
 export const MOWN = ['-200,128 -178.5,128 -176,215 -172,240 -186.5,240'];
 
@@ -588,11 +590,20 @@ export const MAYFEST_LAWN = '190,77 227,78 259,73 313,65 305,88 281,112 250,131 
 // The trees above the return lane stop short of the dusty point between the two rows (around/44, 94).
 const RIDGE_TIP = '222.9,-158.1 230.6,-158.6 233.8,-153 227.1,-148.2';
 
-/** Open grass without beds or trees. */
-export const OPEN_GRASS = [MAYFEST_LAWN, RIDGE_TIP];
+// Mown verges keep the junipers behind the coping and the ends of the rails in view (south-middle 02, 09, 113).
+const CLIMB = '-29.9,164 -33.5,262 -21.4,262 -19,164',
+  LIBRARY_STEPS = '-33.3,-46 -34.1,-20 -18.3,-20 -17.8,-46';
 
-/** The lawn before G also has no trees. */
-export const TREELESS = ['33.5,66 47,66 47,80 33.5,80', ...OPEN_GRASS];
+/** Open grass without beds or trees. */
+export const OPEN_GRASS = [MAYFEST_LAWN, RIDGE_TIP, CLIMB, LIBRARY_STEPS];
+
+/** Keep trees off the lawn before G and out of the view of 78. */
+export const TREELESS = [
+  '33.5,66 47,66 47,80 33.5,80',
+  ...OPEN_GRASS,
+  // Between the plums at 78 the low junipers leave its numbered canopy in view from the steps.
+  '-249,442 -227,439.8 -227,448.4 -249,451.4',
+];
 
 /** Only the surveyed trees of BY_EE stand between the east front and the car park. */
 export const EAST_BANK = '174,-352 206,-352 206,-312 174,-312';

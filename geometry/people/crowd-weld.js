@@ -20,7 +20,6 @@ import {
   ARM_R,
   BONES,
   CHEST,
-  CLOAK,
   FOOT_L,
   FOOT_R,
   FORE_L,
@@ -40,7 +39,6 @@ import {
   ROOT,
   SHIN_L,
   SHIN_R,
-  STANDS_APART,
   STRING_DOWN,
   STRING_UP,
   TOE_L,
@@ -51,7 +49,10 @@ import { TAG_STEPS } from '../bodies/garment-tags.js';
 import { chestShare } from './figure-skin.js';
 
 /** Number of bones written per crowd figure into the pose texture. */
-export const CROWD_BONES = 18;
+export const CROWD_BONES = 19;
+
+/** The crowd's bone of the hair that hangs below the nape: its own, so that it swings beside whatever stands on the cloak's (motion/crowds/held-things.js). */
+export const CROWD_HAIR = 18;
 
 /** Bone slot repurposed as the crowd figure's upper chest (the named rig's jaw slot). */
 export const CROWD_CHEST = JAW;
@@ -110,7 +111,6 @@ const CROWD_JOINT = {
   29: 4,
   [PELVIS]: ROOT,
   [CHEST]: CROWD_CHEST,
-  [HAIR]: CROWD_CHEST,
   [NECK]: HEAD, // (and as much the chest's: `followed`)
   [STRING_UP]: 13,
   [STRING_DOWN]: 13,
@@ -124,43 +124,41 @@ const CROWD_JOINT = {
  * The first bone of further arms (more-arms.js) in a crowd. The bones of one of its people are the first texels of a row of the pose texture, and
  * theirs, from this one on, are the first of the row after it but two (rendering/people/crowd-rows.js, `poseRowFor`): clear of the tints that end every row.
  */
-export const CROWD_MORE = 20;
+export const CROWD_MORE = 21;
 const CROWD_MOST = CROWD_MORE + 2 * MOST_PAIRS * ARM_BONES;
 
 /**
  * The crowd's bone that carries what the named rig weights to another.
  * @param {number} bone Of the named rig (geometry/bodies/figure-bones.js), or of a further arm.
- * @param {boolean} [swings=false] Whether hanging hair goes by the bone a cloak would hang on, which the wind turns; else it lies on the chest.
+ * @param {boolean} [swings=false] Whether hanging hair goes by a bone of its own, which the wind turns; else it lies on the chest.
  * @returns {number} Of the crowd's.
  */
 export const crowdJoint = (bone, swings = false) =>
-  bone < CROWD_BONES && bone !== JAW
+  bone < CROWD_HAIR && bone !== JAW
     ? bone
     : bone >= BONES
       ? CROWD_MORE + bone - BONES
       : bone === JAW
         ? HEAD
-        : swings && bone === HAIR
-          ? CLOAK
+        : bone === HAIR
+          ? swings
+            ? CROWD_HAIR
+            : CROWD_CHEST
           : (CROWD_JOINT[bone] ?? 1);
 
 /**
- * Whether the hanging hair of a look's people swings in a crowd: not over a cloak, nor beside firewood, a child's carriage and the like, which have the
- * bone it would hang by.
+ * Whether the hanging hair of a look's people swings in a crowd: not over a cloak nor out of a hood, which hold it to the back.
  * @param {object} look
  * @param {*} [look.cloak] A cloak over what they wear.
  * @param {*} [look.hood] A hood.
  * @param {string} [look.garb] What they wear; `'fur'` hangs over the back.
- * @param {string[]} [look.gear] What they carry.
- * @param {Array<[string, ...*]>} [look.has] The things they hold, push or lead, each with its name first.
  * @param {object[][]} [look.either] Looks of which each person has one: of every group none may keep the hair still.
  * @param {{ cut: string }[]} [look.wears] Their garments.
  * @returns {boolean}
  */
 export function hairSwings(look) {
-  const { cloak, hood, garb, gear = [], has = [], either = [], wears = [] } = look;
-  if (cloak || hood || garb === 'fur' || gear.includes('firewood') || wears.some(({ cut }) => CLOAKS.test(cut))) return false;
-  if (has.some(([thing]) => STANDS_APART.includes(thing))) return false;
+  const { cloak, hood, garb, either = [], wears = [] } = look;
+  if (cloak || hood || garb === 'fur' || wears.some(({ cut }) => CLOAKS.test(cut))) return false;
   return either.every(choices => choices.every(hairSwings));
 }
 const CLOAKS = /cloak|cape|mantle/;

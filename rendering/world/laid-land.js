@@ -70,10 +70,10 @@ const BOUND = 0.445; // of the side: how far from the middle one gets
  * @param {boolean} [o.whole=false] Whether the page was opened on a level that holds nothing back: all is laid finely then, the nearest first.
  * @param {() => Promise<void>} [o.breathe] Waited for between two tiles of the ground, so that the page goes on.
  * @returns {Promise<{ mesh: THREE.Group, groundAt: Function, bareAt: Function, map: object, surfaceAt: Function, areaAt: Function, cover?: () => object, growsAt?: Function, solids: object[], strikes: object[], seaLevel: number | null,
- *   size: number, bound: number, roads: object[], uniforms: object, water: object, pools: object[], farther: Promise<void>, follow: (level: { reach?: number }) => void, laidBefore: (at: { x: number, z: number }) => Promise<void> | null, update: (elapsed: number, air?: object, eye?: object, seconds?: number) => void, dispose: () => void }>} What `createWorldLand` gives, and
+ *   size: number, bound: number, roads: object[], uniforms: object, water: object, pools: object[], farther: Promise<void>, follow: (level: { reach?: number }) => void, laidBefore: (at: { x: number, z: number }) => Promise<void> | null, foresee: (at: { x: number, z: number }) => void, update: (elapsed: number, air?: object, eye?: object, seconds?: number) => void, dispose: () => void }>} What `createWorldLand` gives, and
  *   `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`;
  *   `bareAt` and `map.ground` sample the surface without raised rims for the relief and plants; `farther`: when what of `round.later` was near the visitor at first lies finely;
- *   `laidBefore`: lays it finely round a place before somebody is set down there, null where it lies so already; `update` needs their `eye` and the `seconds` since the last frame for it.
+ *   `laidBefore`: lays it finely round a place before somebody is set down there, null where it lies so already; `foresee` has the workers begin with a place somebody may go to in a moment; `update` needs their `eye` and the `seconds` since the last frame for it.
  */
 export async function createLaidLand({
   parent,
@@ -178,6 +178,7 @@ export async function createLaidLand({
     ...{ mesh, water, pools, uniforms, roads, seaLevel },
     farther: nearby?.settled ?? Promise.resolve(),
     laidBefore: at => nearby?.laidBefore(at) ?? null,
+    foresee: at => nearby?.foresee(at),
     follow: ({ reach = 1 }) => nearby?.setReach(reach === Infinity ? Infinity : round.later),
     // the grass a world grows on it by itself: only where grass is laid
     ...(grass && { cover: () => grass, growsAt: (x, z) => laid.growsAt(x, z, TUFT_SHAPE.spread) }),

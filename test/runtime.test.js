@@ -59,6 +59,26 @@ test('reply observers see workers attached after subscription and can unsubscrib
   assert.deepEqual(replies, [17]);
 });
 
+test('what somebody waits for goes before all that waits, but never before what it needs', async t => {
+  const done = [],
+    worker = endpoint(t, {
+      setUp: () => done.push('set up'),
+      step: async name => {
+        await new Promise(resolve => setTimeout(resolve, 2));
+        done.push(name);
+        return name;
+      },
+    }),
+    pool = createPool({ startWorkers: () => [worker], idleMs: 1 }),
+    first = pool.run('step', 'first'),
+    later = ['a', 'b'].map(name => pool.run('step', name));
+  pool.prepare('setUp', null);
+  const near = pool.hurry(() => ['near', 'nearer'].map(name => pool.run('step', name))),
+    tooSoon = pool.hurry(() => pool.run('step', 'needs', [], 'setUp'));
+  assert.deepEqual(await Promise.all([first, ...later, ...near, tooSoon]), ['first', 'a', 'b', 'near', 'nearer', 'needs']);
+  assert.deepEqual(done, ['first', 'near', 'nearer', 'a', 'b', 'set up', 'needs']);
+});
+
 test('a rested pool keeps as many workers of a preparation as are to stay warm', async t => {
   const ended = [];
   const workers = [0, 1, 2].map(index => {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fillQuadIndices, quadIndices, quadParts } from '../geometry/meshes/quad-parts.js';
+import { fillQuadIndices, indexQuadParts, quadIndices, quadParts } from '../geometry/meshes/quad-parts.js';
 
 const pattern = [0, 1, 2, 1, 3, 2];
 const rotate = (list, by) => list.slice(by).concat(list.slice(0, by));
@@ -62,4 +62,23 @@ test('a piece of the face pattern from a later face matches the whole pattern th
   const whole = quadIndices(7),
     piece = fillQuadIndices(new Uint32Array(3 * 6), 4, 3);
   assert.deepEqual(Array.from(piece), Array.from(whole.subarray(4 * 6)));
+});
+
+test('shared quad corners keep a seam, even a signed zero, and leave out the spare half of a triangle', () => {
+  const position = Float32Array.from([0, 1, 2, 3, 1, 4, 3, 3].flatMap(i => [i, 0, 0])),
+    tag = Float32Array.of(0, 0, 0, 0, -0, 0, 0, 0),
+    packed = indexQuadParts({ position, tag });
+  assert.deepEqual(packed.index, Uint16Array.of(0, 1, 2, 1, 3, 2, 4, 5, 3));
+  assert.ok(Object.is(packed.tag[4], -0));
+  assert.throws(() => indexQuadParts(packed), TypeError);
+  assert.throws(() => indexQuadParts({ position: position.slice(3) }), TypeError);
+  assert.equal(indexQuadParts({ position: new Float32Array() }).index.length, 0);
+});
+
+test('shared quad corners leave the last short index for primitive restart', () => {
+  const position = new Float32Array(65536 * 3);
+  for (let i = 0; i < 65536; i++) position[i * 3] = i;
+  const { index } = indexQuadParts({ position });
+  assert.ok(index instanceof Uint32Array);
+  assert.equal(index.at(-2), 65535);
 });

@@ -49,7 +49,14 @@ export const crowdsOf =
       onCrowd(people);
       return { list: people };
     },
-    batches: { orderWalker() {}, walkerOrdered: () => null, wantLook() {}, raiseWantedLooks() {}, batches: { variants: [] } },
+    batches: {
+      orderWalker() {},
+      walkerOrdered: () => null,
+      wantLook() {},
+      raiseWantedLooks() {},
+      raiseWantedLook() {},
+      batches: { variants: [] },
+    },
     beastsAtRest() {},
     build() {},
     createUpdater: () => ({ updateCrowds() {} }),

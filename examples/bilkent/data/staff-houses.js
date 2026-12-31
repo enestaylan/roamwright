@@ -3,7 +3,7 @@
  * Two halves of one house are two rows. Doors and paths are not on the map: put where the nearest way comes to the longest wall.
  * @module
  */
-/** Each house as a row of the map: `way` its number there, `storeys`, `door` and `path` from it to the road, and `line`, its outline. */
+/** Each house as a row of the map: `way` its number there, `storeys`, `door` and `path` from it to the road, the height of its `floor`, metres, where the road before it was cut or filled (else the land's own at the door), and `line`, its outline. */
 export const STAFF_ROWS = [
   {
     name: '1. Lojman',
@@ -141,6 +141,7 @@ export const STAFF_ROWS = [
     way: 423422511,
     name: '43. Lojman',
     storeys: 4,
+    floor: -37.5, // the road runs by lower than the hill
     door: '170.1,-556.2',
     path: '170.1,-556.2 170.1,-558.4 170.3,-561.4',
     line: '173.6,-556.3 166.6,-556.2 166.6,-554 162.8,-554 162.8,-556.3 155.9,-556.3 155.9,-554.1 150.1,-554 150.2,-543.3 152,-543.3 152,-539 174.7,-539.1 174.6,-547.2 177.4,-547.3 177.4,-552.9 173.6,-552.9',
@@ -157,6 +158,7 @@ export const STAFF_ROWS = [
     way: 423422513,
     name: '46. Lojman',
     storeys: 4,
+    floor: -41.05, // the road runs by higher than the hill
     door: '209.2,-527.4',
     path: '209.2,-527.4 207,-527.4 203.6,-528.7',
     line: '209.1,-530.9 209.2,-523.9 211.4,-523.9 211.4,-520.2 209.1,-520.2 209.2,-513.3 211.4,-513.3 211.4,-507.5 222.2,-507.6 222.2,-509.4 226.5,-509.5 226.3,-532.1 218.1,-532 218.1,-534.7 212.4,-534.7 212.5,-530.9',
@@ -165,6 +167,7 @@ export const STAFF_ROWS = [
     way: 423422514,
     name: '45. Lojman',
     storeys: 4,
+    floor: -42.45, // the road runs by higher than the hill
     door: '214.5,-549.9',
     path: '214.5,-549.9 212.3,-549.9 210.6,-549.8',
     line: '214.7,-535.8 214.7,-542.7 216.9,-542.8 216.8,-546.5 214.5,-546.5 214.5,-553.4 216.7,-553.4 216.6,-559.2 227.4,-559.3 227.5,-557.4 231.7,-557.4 231.9,-534.9 223.8,-534.8 223.8,-532 218.1,-532 218.1,-535.8',
@@ -180,6 +183,7 @@ export const STAFF_ROWS = [
     way: 423422518,
     name: '16. Lojman',
     storeys: 3,
+    floor: -50.6, // the road runs by lower than the hill
     door: '244.9,-607.4',
     path: '244.9,-607.4 247.1,-607.4 247.8,-607.4',
     line: '230.4,-609.6 230.5,-611.6 229.3,-611.6 229.3,-613.5 230.5,-613.5 230.7,-617.6 234.4,-617.5 234.4,-618.5 241.2,-618.3 241,-612.9 242.9,-612.9 242.8,-610.2 245,-610.1 244.8,-604.8 242.6,-604.9 242.5,-601.8 236.4,-602 236.5,-603.3 230.2,-603.5',
@@ -258,6 +262,7 @@ export const STAFF_ROWS = [
     way: 423422556,
     name: '4. Lojman',
     storeys: 5,
+    floor: -39.1, // the car park before it was cut into the hill
     door: '187.6,-509.8',
     path: '187.6,-509.8 189.8,-509.8 193.6,-509.8',
     line: '187.8,-521.6 187.4,-498 170.5,-498.3 170.6,-505.1 157.5,-505.3 157.8,-522.1',

@@ -649,7 +649,7 @@ coffee.name; // 'cup': for `createStandingHands` and `createTalk`, as `holds: { 
 
 ## The ball of a match somebody watches
 
-`createGameBall` of `rendering/people/game-ball.js` ([Groups and places](place.md)). The ball of a game (`createCourtGame`), drawn: it is where the players have it, turns as it flies, and is put away while nobody plays.
+`createGameBall` of `rendering/people/game-ball.js` ([Groups and places](place.md)). The ball of each game (`createCourtGame` or `createBowlingGame`), drawn. It is where the players have it, turns as it flies, and is put away while nobody plays.
 
 ```js
 import { MeshStandardMaterial } from 'three';
@@ -658,10 +658,15 @@ import { createGameBall } from 'roamwright/rendering/people/game-ball.js';
 
 const game = createCourtGame({ court: { x: 0, z: 0 } }), // one of the `movers` of a world's people
   ball = createGameBall(scene, new MeshStandardMaterial({ vertexColors: true })); // in a house its kit's `inside.cloth`
-onFrame(seconds => ball.follow([game], seconds));
+const movers = [game];
+onFrame(seconds => ball.follow(movers, seconds));
 ```
 
 **Gives back:** `mesh`, `follow`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+
+**Made of:**
+
+- `rendering/people/bowling-pieces.js`: One rack drawn as instances of a single tenpin.
 
 ## The shape of a statue, or of any figure at rest, made on a worker as one still mesh
 
@@ -771,4 +776,4 @@ const director = createTroopDirector({ camera, getTime: () => seconds, addCrowd:
 
 - `rendering/people/crowd-far-batches.js`: The draws of a crowd far off: light bodies and the shapes that stand for their shadows, and who of a mass is moved on in which frame.
 - `rendering/people/crowd-heads-shader.js`: What a crowd's shaders do for its near heads (crowd-heads.js): a body whose own plain head is stood in for draws that head in under the near one.
-- `rendering/people/crowd-rig.js`: Crowd figure GPU geometry and lightweight 18-bone Euler skeleton rig for instanced crowd pose-texture skinning.
+- `rendering/people/crowd-rig.js`: Crowd figure GPU geometry and lightweight Euler skeleton rig for instanced crowd pose-texture skinning.

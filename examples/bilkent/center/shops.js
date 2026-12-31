@@ -4,7 +4,8 @@
  *
  * @module
  */
-import { MALL_USES, stockedWith } from 'roamwright/geometry/rooms/mall-uses.js';
+import { ROOM_USES } from 'roamwright/geometry/rooms/room-uses.js';
+import { MALL_USES, stockedWith, splitTableRows } from 'roamwright/geometry/rooms/mall-uses.js';
 import { WARES } from './goods.js';
 
 const wood = colour => ({ surface: 'wood', colour }),
@@ -91,12 +92,18 @@ export const BRANDS = [
   ['woow baby', 0xb86a6a],
 ];
 
+// The three dining rooms run twice as deep as the shops beside them. Two groups
+// of tables leave a cross aisle and give the court windows their own seats.
+const windows = { first: 0.72, second: 0.25, askew: 0.28 },
+  coffee = splitTableRows(ROOM_USES.cafe, { ...windows, count: 2 }),
+  kitchen = splitTableRows(MALL_USES.eatingPlace, { ...windows, count: 3 });
+
 /** By the second walk, whose southern rooms look out on the court: the first beside the travelators, the last at the coloured gable. */
 export const GLASS_WALK = [
   { sign: 'BİND ÇİKOLATA', use: 'jewelShop', wide: 9.2, browColor: 0x4a2418 },
-  { sign: 'MICKEY’S', use: 'cafe', wide: 26, browColor: 0x2a2c2e, door: 5, name: 'mickeys', floor: wood(0x9a7650) },
-  { sign: 'BIG CHEFS STUDIO', use: 'eatingPlace', wide: 14.8, browColor: 0x7a2a1c, door: 4, name: 'bigChefs', floor: tile(0xb89a7a) },
-  { ...{ sign: 'ARABICA', use: 'cafe', name: 'arabica', browColor: 0x141414, floor: wood(0x7a5638), wall: paint(0x3b3632) }, letters: { color: 0xf0c870, high: 0.5 } }, // prettier-ignore
+  { sign: 'MICKEY’S', use: coffee, wide: 26, browColor: 0x2a2c2e, door: 5, name: 'mickeys', floor: wood(0x9a7650) },
+  { sign: 'BIG CHEFS STUDIO', use: kitchen, wide: 14.8, browColor: 0x7a2a1c, door: 4, name: 'bigChefs', floor: tile(0xb89a7a) },
+  { ...{ sign: 'ARABICA', use: coffee, name: 'arabica', browColor: 0x141414, floor: wood(0x7a5638), wall: paint(0x3b3632) }, letters: { color: 0xf0c870, high: 0.5 } }, // prettier-ignore
 ];
 
 /** The counters of the food court, "FASTFOOD LEZZETLERİ". */
