@@ -88,6 +88,7 @@ export const LOW = {
   // the brush before the southern faculties, silver among the green
   silverBrush: { plant: 'thicket', size: 1.9, tones: [[2.9, 2.6, 2.8], [2.5, 2.3, 2.2], [2.1, 2, 1.7]] }, // prettier-ignore
   // Loose thorn and grey-green foliage above the dry northern walks (north/60, 83, 121).
+  greyThicket: { plant: 'thicket', size: 1.9, tones: [[1.24, 1.02, 1.94], [1.17, 0.94, 1.83]] }, // prettier-ignore
   greyOleaster: {
     plant: 'saltbush',
     size: 1.5,

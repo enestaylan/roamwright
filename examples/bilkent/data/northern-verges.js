@@ -90,7 +90,7 @@ export const PINE_FLOOR = {
 /** Loose groups in front of the dry bank, then a greener screen beyond the drive (north/121, 60, 54). */
 export const NORTHERN_SHRUBS = [
   { at: '106.9,-353.5 111.4,-352', kind: 'greyOleaster', reach: 0.18, count: 1, size: [2.1, 2.32] },
-  { at: '108.7,-350.6 106,-354.8', kind: 'silverBrush', reach: 0.23, count: 1, size: [1, 1.32] },
+  { at: '108.7,-350.6 106,-354.8', kind: 'greyThicket', reach: 0.23, count: 1, size: [1, 1.32] },
   { at: '103.7,-354.7 105.5,-351.6 109,-348.6', kind: 'greyOleaster', reach: 0.32, count: 2, size: [0.73, 1.08] },
   { at: '96.7,-365.3 95,-368.7 91.7,-372.2', kind: 'lilac', reach: 0.91, count: 3, size: [0.89, 1.65] },
   {
@@ -101,7 +101,7 @@ export const NORTHERN_SHRUBS = [
     size: [1.15, 1.92],
   },
   { at: '28,-470 34,-476 41,-482 47.2,-488.8 53,-495', kind: 'bankBrush', reach: 0.95, count: 2, size: [0.58, 1.04] },
-  { at: '104.6,-353.9 107.7,-352.3 109.8,-354.3', kind: 'silverBrush', reach: 0.35, count: 1, size: [0.96, 1.18] },
+  { at: '104.6,-353.9 107.7,-352.3 109.8,-354.3', kind: 'greyThicket', reach: 0.35, count: 1, size: [0.96, 1.18] },
   { at: '103.2,-355.2 105.7,-353.4 108.2,-350.3', kind: 'thorn', reach: 0.42, count: 2, size: [1.3, 1.8] },
   { at: '149.3,-423.1 153,-421.2 156.3,-418.7', kind: 'bramble', reach: 0.65, count: 2, size: [0.48, 0.91] },
   { at: '102.3,-355.4 103.3,-353.7 104.8,-351.5 106.5,-349.8', kind: 'bunchGrass', reach: 0.38, count: 4, size: [0.53, 0.94] },
