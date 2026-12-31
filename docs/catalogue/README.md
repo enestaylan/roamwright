@@ -2988,7 +2988,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/measure](rendering-measure.md): 16 components, 6 other modules
 - [rendering/mirrors](rendering-mirrors.md): 9 components, 3 other modules
 - [rendering/pages](rendering-pages.md): 10 components, 3 other modules
-- [rendering/people](rendering-people.md): 46 components, 17 other modules
+- [rendering/people](rendering-people.md): 46 components, 18 other modules
 - [rendering/picture](rendering-picture.md): 14 components, 10 other modules
 - [rendering/plants](rendering-plants.md): 20 components, 5 other modules
 - [rendering/premises](rendering-premises.md): 5 components, 6 other modules
