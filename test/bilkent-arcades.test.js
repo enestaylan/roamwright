@@ -4,6 +4,9 @@ import test from 'node:test';
 import { Vector3 } from 'three';
 import ankuva from '../examples/bilkent/buildings/ankuva.js';
 import center from '../examples/bilkent/buildings/center.js';
+import { around } from '../examples/bilkent/center/outside.js';
+import { hangDoor } from '../geometry/premises/hung-ways.js';
+import { createDoorSliding } from '../motion/rooms/door-sliding.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
@@ -110,4 +113,55 @@ test('the west street, market and Station have clear ways through the shop front
       }
     }
   }
+});
+
+test('all seven mall entrances open from either side with clear glass at eye height', () => {
+  for (const [plan, widths] of [
+    [ankuva, [2.2, 2.2, 2.2, 2.2]],
+    [center, [2.8, 3, 3, 3.5]],
+  ]) {
+    const house = readBuilding(plan),
+      doors = house.doors.filter(door => door.b === null);
+    assert.equal(doors.length, plan === ankuva ? 4 : 3);
+    assert.deepEqual(doors.flatMap(door => door.ways.map(way => Number(way.wide.toFixed(2)))).sort(), widths);
+    for (const door of doors) {
+      assert.equal(door.kind, 'sliding');
+      assert.equal(door.look.handle, 'none');
+      assert.equal(door.look.color, door.glazed.frame);
+      assert.equal(door.glazed.up[0], door.high);
+      const { moving } = hangDoor(door, house);
+      assert.equal(moving.length, door.ways.length * 2);
+      for (const { motion, parts } of moving) {
+        const { x, y, z, nx, nz } = motion;
+        assert.ok(parts.clear.count > 0);
+        assert.equal(y, house.y + door.y);
+        for (const side of [-1, 1]) {
+          const slide = createDoorSliding(motion),
+            actor = { x: x + side * nx, y: y + 1.65, z: z + side * nz, vx: -side * nx, vz: -side * nz, radius: 0.32 };
+          assert.ok(slide.bars(x, z, actor.radius));
+          for (let frame = 0; frame < 45; frame++) slide.step(1 / 60, [actor]);
+          assert.equal(slide.angle, 1);
+          assert.ok(!slide.bars(x, z, actor.radius));
+        }
+      }
+    }
+  }
+});
+
+test('the entrance lettering rests on the rightmost blind panel of the coloured front', () => {
+  const house = readBuilding(center),
+    door = house.doors.find(row => row.glazed?.tints);
+  const { glazed, ax, az, nx, nz } = door,
+    sign = around.things.find(row => row.text === 'GİRİŞ');
+  const [[x, z]] = sign.places,
+    dx = x - door.x,
+    dz = z - door.z,
+    along = dx * ax + dz * az,
+    out = dx * nx + dz * nz;
+  assert.ok(Math.abs(along - 6.75) < 0.02, String(along));
+  assert.ok(Math.abs(out - 0.018) < 0.005, String(out));
+  assert.ok(glazed.blind.includes(1) && sign.y > door.high && sign.y + sign.high < door.high + glazed.up[1]);
+  assert.equal(glazed.tints.layout.flat().length, 50);
+  assert.equal(glazed.tints.layout[0][0], 3);
+  assert.ok(!door.isTurned && nz > 0.99);
 });

@@ -9,7 +9,8 @@
  * import { hungLeaf } from 'roamwright/geometry/props/hung-doors.js';
  *
  * const into = new GeometryBuilder(),
- *   { leaves } = glazedFront(into, { wide: 5, high: 3.4, across: 5, up: [2.3, 1.1], doors: [{ column: 2, leaves: 2, columns: 2 }] });
+ *   tints = { colours: [0x36945a, 0x415ac5], from: 1, layout: [[0, 0, 1, 0, 0]] },
+ *   { leaves } = glazedFront(into, { tints, wide: 5, high: 3.4, across: 5, up: [2.3, 1.1], doors: [{ column: 2, leaves: 2, columns: 2 }] });
  * for (const fits of leaves) hungLeaf(into, { at: fits.at, fits, panes: [1, 1], handle: 'pull', color: 0x232528 });
  * ```
  *
@@ -78,8 +79,9 @@ export function planGlazedFront({ wide, high, across = 4, up = 2, doors = [] }) 
   return { columns, rows, panes, doors: ways.map(({ column: _, over: __, ...way }) => way) };
 }
 
-// Which colour each pane of a coloured front has: none beside or over one of its own.
-function tintsOf({ colours, from = 0, to = Infinity }, { seed, across, up }) {
+// A laid design can repeat a colour. The seeded pattern keeps like colours apart.
+function tintsOf({ colours, from = 0, to = Infinity, layout }, { seed, across, up }) {
+  if (layout) return ({ row, column }) => (row <= to ? (colours[layout[row - from]?.[column]] ?? null) : null);
   const chance = mulberry32(seed * 31 + 7),
     laid = Array.from({ length: up * across }, () => -1);
   for (let row = 0; row < up; row++)
@@ -108,6 +110,8 @@ function lightBehind(into, own, { pane, long, inset, tint, shine, outward }) {
 /**
  * Builds the front, its foot's middle at the joint and its outside to +z. Joints: `leaves`, where the leaves of its doors hang (`hungLeaf` of hung-doors.js),
  * `ways`, the middle of each doorway's foot with its `wide` and `high`, `panes`, the middle of each pane, and `top`.
+ * In `tints.layout` each row lists palette indices from left to right as seen from +z. Rows start at `from` and go up.
+ * A null or missing cell leaves the ordinary glass or board. Omit the layout for a seeded pattern.
  */
 export const glazedFront = definePart(
   'glazedFront',
@@ -126,7 +130,7 @@ export const glazedFront = definePart(
     color: [0x232528],
     board: [null], // of the blind rows; the frame's if not said
     coat: [null], // the colour of glass coated against the sun, which one sees less through; clear if not said
-    tints: [null], // coloured panes, here and there as they come: `{ colours, from, to, shine, outward, unbacked }`, rows from 0 at the foot and brightness on the +z and −z sides
+    tints: [null], // coloured panes: `{ colours, layout, from, to, shine, outward, unbacked }`, rows from 0 at the foot and brightness on the +z and −z sides
     glass: [0xc4d2d0], // null leaves the panes empty, for whoever draws them otherwise
   },
   (into, own) => {
