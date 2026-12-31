@@ -453,7 +453,7 @@ const roads = planRoads({
 
 `createRoadWatch` (`motion/towns/road-watch.js`) is how they mind each other. Whatever else drives there, a tractor of your own, gives its `vehicles` and asks it for its `room`; its `isDriven` keeps people at the kerb (`waitsFor` of `createPlacePeople`).
 
-**Who works there, the cats and dogs, and the bus.** `createPosts` (`motion/towns/at-posts.js`) keeps a gardener on a lawn, a sweeper on a walk and cooks behind a counter, in the clothes of `STAFF_LOOKS`; they wear them because their row says `look`, and nobody else does. `beasts` lays a cat on a wall and a dog in the sun. `createBusLine` (`motion/towns/bus-line.js`) sends buses round a road with stops; their doors are doors like any others, and whoever waits at a stop with `door` gets on when they open. `createLineBuses` (`rendering/vehicles/line-buses.js`) draws them, and `buildStop` a shelter:
+**Who works there, the cats and dogs, and the bus.** `createPosts` (`motion/towns/at-posts.js`) keeps a gardener on a lawn, a sweeper on a walk and cooks behind a counter, in the clothes of `STAFF_LOOKS`; they wear them because their row says `look`, and nobody else does. All who are out of doors go round each other, whichever part, post or door they belong to: `outdoors` and `posts` share one list, and `games` is given it as `traffic`, to pass to `createGuidedGroup`. `beasts` lays a cat on a wall and a dog in the sun. `createBusLine` (`motion/towns/bus-line.js`) sends buses round a road with stops; their doors are doors like any others, and whoever waits at a stop with `door` gets on when they open. `createLineBuses` (`rendering/vehicles/line-buses.js`) draws them, and `buildStop` a shelter:
 
 ```js
 import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';

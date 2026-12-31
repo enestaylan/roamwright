@@ -64,7 +64,9 @@ const INSIDE = 0,
   CALLED = 4, // seconds in the mean until who waits for a door goes to it as it opens
   ONE_BY_ONE = 1.3, // seconds between two who get off
   ABOARD = 14, // one party in so many is on a bus as it all begins
-  LINGERS = 3, // seconds in the mean after which who stands at the open end of a way in full view turns round
+  LINGERS = 3, // seconds in the mean after which who stands at the open end of a way in full view turns round,
+  SPREAD = 7, // over how many metres before it they stop, each party at a place of its own: at one point they would stand in a knot,
+  ELBOWS = 1, // and how near to a stranger who stands there nobody stays, but turns round at once
   HOLDS = 1.2, // metres before a place that is kept free at which one waits who finds no way round
   SET_DOWN = 4, // milliseconds of a frame for setting people down where that is not to be at once
   THINK = 0.4, // seconds between two looks at how many are about
@@ -192,6 +194,15 @@ export function createPlacePeople({
     else if (!isDoor(party.goal)) party.goal.taken = 0;
     setOut(party, place, nearest(ax, az));
   }
+  // Whoever has come before a wall that stands across their way goes back and elsewhere.
+  function turnAway(party) {
+    const { ax, az } = figures[party.members[0].n];
+    for (const { n } of party.members) figures[n].isBarred = false;
+    if (roundTrips && isDoor(party.goal)) return;
+    if (isQueue(party.goal)) for (const member of party.members) party.goal.waits.splice(party.goal.waits.indexOf(member), 1);
+    else if (!isDoor(party.goal)) party.goal.taken = 0;
+    setOut(party, roundTrips ? nearDoorOf(party) : nextFor(party), nearest(ax, az));
+  }
   // ── The way there ──
   const isDoor = place => doorPlaces.includes(place),
     isQueue = place => !!place.line;
@@ -251,6 +262,7 @@ export function createPlacePeople({
       }
       layer.bend(way, clamp(party.own + (beside / manners.beside) * 0.3, 0, 1));
       member.gone = 0;
+      member.short = isDoor(place) && place.told.yaw === undefined ? Math.min(party.own * SPREAD, way.at.at(-1) / 2) : 0;
       figure.sheltered = !!figure.inRoom;
       figure.role = member.habit;
       figure.at = member.carries;
@@ -278,8 +290,19 @@ export function createPlacePeople({
       if (!isOut) figure.role = figure.role === 'phone' ? 'phone' : 'wait';
     }
   }
+  // Whether somebody else already stands at the open end where they have come to.
+  function standsBy(party) {
+    if (party.goal.told.yaw !== undefined) return false;
+    const { ax, az } = figures[party.members[0].n];
+    return parties.some(
+      other =>
+        other !== party &&
+        other.isIn &&
+        other.members.some(({ n }) => figures[n].out === 1 && Math.hypot(figures[n].ax - ax, figures[n].az - az) < ELBOWS),
+    );
+  }
   function goIn(party) {
-    Object.assign(party, { at: party.goal, state: INSIDE, turns: now + LINGERS * (0.5 + random()) });
+    Object.assign(party, { at: party.goal, state: INSIDE, turns: now + (standsBy(party) ? 0 : LINGERS * (0.5 + random())) });
     party.until = now + lerp(...manners.within, random() ** 1.6);
     show(party, false);
     const { leadsTo } = party.at.told,
@@ -341,13 +364,14 @@ export function createPlacePeople({
   }
   function goOn(party, dt) {
     const [lead] = party.members,
-      length = lead.way.at.at(-1) ?? 0,
+      length = (lead.way.at.at(-1) ?? 0) - lead.short,
       left = length - lead.gone;
     if (left < MISSED && left > 1.8 && isDoor(party.goal) && isShut(party.goal)) return turnFrom(party);
+    if (party.members.some(({ n }) => figures[n].isBarred)) return turnAway(party);
     let done = true;
     party.members.forEach((member, i) => {
       const figure = figures[member.n],
-        whole = member.way.at.at(-1) ?? 0,
+        whole = (member.way.at.at(-1) ?? 0) - member.short,
         behind = i ? (lead.gone / (length || 1)) * whole - member.gone : 0,
         pace = clamp(party.pace * (party.isLate ? HURRIES : 1) + 1.2 * behind, 0.25, 2.2);
       if (member.gone >= whole - 0.3) {
@@ -422,10 +446,19 @@ export function createPlacePeople({
     if (state === GO) goOn(party, dt);
     else if (state === LINE) {
       if (waitInLine(party, { now, dt })) setOut(party, nextFor(party));
+      else if (party.members.some(({ n }) => figures[n].isBarred)) turnAway(party);
     } else if (state === COME) {
       let all = true;
       for (const member of party.members) all = settle(member, rest, dt) && all;
       if (all) arrive(party);
+      // (a wall between the way and the place: they get up again, whoever of them already sits, and go elsewhere)
+      else if (party.members.some(({ n }) => figures[n].isBarred)) {
+        for (const { n } of party.members) figures[n].isBarred = false;
+        party.at = place;
+        party.state = RISE;
+        party.until = now;
+        for (const member of party.members) member.until = now;
+      }
     } else if (state === STAY) {
       for (const member of party.members) passTime(party, member, rest, { now, dt, hour: about.hour });
       const door = place.told.door === undefined ? null : doorOf(place),

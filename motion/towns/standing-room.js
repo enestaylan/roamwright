@@ -16,6 +16,7 @@
  */
 import { PointBuckets } from '../../geometry/ground/point-buckets.js';
 import { TAU, clamp } from '../../math/numbers/scalar.js';
+import { isOpenBetween } from './foot-steps.js';
 import { ringOf } from './place-spots.js';
 import { spotOnGround } from './spots-on-ground.js';
 
@@ -115,15 +116,17 @@ export function spaceStays(parts, { reserved = [], apart = 1.2, reach = 3, clear
       fixed = new PointBuckets(blocks, 4, block => block.r);
     const stays = part.stays.map(stay => {
       if (!loose(stay)) return stay;
+      const isRoom = (x, z) =>
+        canStay(x, z) && (!isFree || isFree(x, z)) && !fixed.some(x, z, 0, p => (p.x - x) ** 2 + (p.z - z) ** 2 < p.r ** 2, true);
       const fits = (spot, from, own) => {
         const { x, z } = spot;
         if (!clear(x, z) || near.some(x, z, apart, p => !own?.includes(p) && (p.x - x) ** 2 + (p.z - z) ** 2 < apart ** 2)) return false;
         if (!from) return true;
         return (
-          canStay(x, z) &&
-          !fixed.some(x, z, 0, p => (p.x - x) ** 2 + (p.z - z) ** 2 < p.r ** 2, true) &&
+          isRoom(x, z) &&
           Math.abs(heightAt(x, z) - heightAt(from.x, from.z)) < 0.18 + 0.18 * Math.hypot(x - from.x, z - from.z) &&
-          spotOnGround(spot, stay.rest, { heightAt, isFree })
+          spotOnGround(spot, stay.rest, { heightAt, isFree }) &&
+          isOpenBetween(from, spot, isRoom)
         );
       };
       const placed = move(stay, fits, reach);

@@ -26,6 +26,9 @@ const SLOPE = 0.5, // up to which rise by the metre their own height is the grou
   SEES = 1.9, // how far ahead somebody is seen who stands in the way,
   WIDE = 0.56, //   what is kept between two shoulders,
   HIP = 0.16, // metres from a shelf even when turned sideways in a narrow aisle
+  SWEEP = 0.08, // metres at a time in which a step is taken past large things: less than a hip, so that nothing is too thin to be met
+  FELT = 0.05, // metres between two places looked at on the way from one to another,
+  THIN = 0.03, //   and round each of them, by which no pane falls between two
   DODGES = 0.6, //   how far one goes aside for them at most
   SPARE = 0.08, // how much nearer than their line they may come to what stands beside it
   CREEPS = 0.8, // metres a second, over the last steps to a place
@@ -100,12 +103,33 @@ export const roomToStand =
     !obstacles || obstacles.clear(x, z, heightAt(x, z), HIP);
 
 /**
+ * Whether one can step from one place to another straight on, looked at all the way and not only where one comes to stand: a net, a rail or a pane between the two bars it, however thin.
+ * Whoever stands in something may come out of it.
+ *
+ * @param {{ x: number, z: number }} from Metres.
+ * @param {{ x: number, z: number }} to
+ * @param {(x: number, z: number) => boolean} isFree Whether there is room at a place, with some centimetres to each side.
+ * @returns {boolean}
+ */
+export function isOpenBetween(from, to, isFree) {
+  const many = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / FELT));
+  let isOut = false;
+  for (let n = 0; n <= many; n++) {
+    const isClear = isFree(lerp(from.x, to.x, n / many), lerp(from.z, to.z, n / many));
+    if (isOut && !isClear) return false;
+    isOut ||= isClear;
+  }
+  return true;
+}
+
+/**
  * @param {object} o
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
- * @param {object[]} [o.traffic] A list shared by groups on the same ground. Each adds its own grid.
+ * @param {object[]} [o.traffic] A list shared by groups on the same ground: whoever is in one of them goes round those of the others. Each adds its own grid and how far it reaches, so that groups far off cost nothing.
  * @param {object[]} o.figures All who are about, those who stay where they are among them; one with `out` 0 is not there.
  * @param {ReturnType<typeof import('../solids/prism-field.js').createPrismField>} [o.obstacles] The large things a walker cannot step through, in three dimensions.
  * @param {(at: { x: number, z: number }, spare: number) => void} [o.clear] Moves a point out of what stands there (`createFootLayer`), for whoever is pushed aside by others.
+ * Whoever cannot get on because a large thing stands across their way has `isBarred` set on their figure.
  * @returns {{ canStand: (x: number, z: number) => boolean, begin: () => void, go: (walker: object, figure: object, pace: number, dt: number) => void, creep: (figure: object, x: number, z: number, dt: number) => boolean, putAlong: (walker: object, figure: object) => void }} `canStand` checks room for a walker. `begin` once a frame; `go` brings a
  *   walker (`way`, `gone`, `slowed`, `dodge`, `party`: who shares it walk together) on along their way; `creep` leads a figure the last steps to a place, true once it
  *   is there; `putAlong` sets it down where `gone` says.
@@ -118,16 +142,23 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
     cellOf = (i, k) => (Math.imul(i, 73856093) ^ Math.imul(k, 19349663)) & (CELLS - 1);
 
   heads.fill(-1);
-  traffic.push({ figures, heads, nexts });
+  const own = { figures, heads, nexts, x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
+  traffic.push(own);
 
   function begin() {
     heads.fill(-1);
+    own.x0 = own.z0 = Infinity;
+    own.x1 = own.z1 = -Infinity;
     for (let n = 0; n < figures.length; n++) {
       const { out, ax, az } = figures[n];
       if (out === 0) continue;
       const cell = cellOf(Math.floor(ax / CELL), Math.floor(az / CELL));
       nexts[n] = heads[cell];
       heads[cell] = n;
+      if (ax < own.x0) own.x0 = ax;
+      if (ax > own.x1) own.x1 = ax;
+      if (az < own.z0) own.z0 = az;
+      if (az > own.z1) own.z1 = az;
     }
   }
 
@@ -151,6 +182,7 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
     if (figure.pushesOn > 0 || figure.isFreed) return 0;
     for (let g = 0; g < traffic.length; g++) {
       const grid = traffic[g];
+      if (ax < grid.x0 - SEES || ax > grid.x1 + SEES || az < grid.z0 - SEES || az > grid.z1 + SEES) continue;
       for (let i = column - 1; i <= column + 1; i++)
         for (let k = row - 1; k <= row + 1; k++)
           for (let n = grid.heads[cellOf(i, k)]; n >= 0; n = grid.nexts[n]) {
@@ -212,19 +244,36 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
   // A bend cut short or a shoulder in the way may take a walker off a clear route.
   function advance(figure, x, z) {
     if (figure.isFreed) {
-      figure.ax = x;
-      figure.az = z;
+      passSmall(figure, x, z);
       return;
     }
-    if (obstacles && obstacles.push(x, z, figure.ground, HIP, hit)) {
-      x = hit.x;
-      z = hit.z;
-    }
-    if (clear) {
-      spot.x = x;
-      spot.z = z;
+    // a little at a time, pushed back at each: looked at only where the step ends one would come out behind a thin wall
+    const many = obstacles || clear ? Math.max(1, Math.ceil(Math.hypot(x - figure.ax, z - figure.az) / SWEEP)) : 1,
+      dx = (x - figure.ax) / many,
+      dz = (z - figure.az) / many;
+    for (let n = 0; n < many; n++) {
+      hold(figure, figure.ax + dx, figure.az + dz);
+      if (!clear) continue;
+      spot.x = figure.ax;
+      spot.z = figure.az;
       clear(spot, SPARE);
-      ({ x, z } = spot);
+      const off = Math.hypot(spot.x - figure.ax, spot.z - figure.az);
+      // (pushed off a small thing nobody is pushed through a large one)
+      if (off > 0)
+        for (let left = Math.ceil(off / SWEEP); left > 0; left--)
+          hold(figure, lerp(figure.ax, spot.x, 1 / left), lerp(figure.az, spot.z, 1 / left));
+    }
+  }
+  function hold(figure, x, z) {
+    const isHeld = !!obstacles && obstacles.push(x, z, figure.ground, HIP, hit);
+    figure.ax = isHeld ? hit.x : x;
+    figure.az = isHeld ? hit.z : z;
+  }
+  // Out from between a table and a chair, and over what is small; into a large thing nobody steps, and whoever stands before one has to go elsewhere.
+  function passSmall(figure, x, z) {
+    if (obstacles && !isOpenBetween({ x: figure.ax, z: figure.az }, { x, z }, (px, pz) => obstacles.clear(px, pz, figure.ground, THIN))) {
+      figure.isBarred = true;
+      return;
     }
     figure.ax = x;
     figure.az = z;
@@ -318,7 +367,8 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
 
   function putAlong(walker, figure) {
     footPlace(walker.way, walker.gone, spot);
-    Object.assign(figure, { stoodFor: 0, pushesOn: 0, isFreed: false, goesRound: null });
+    // (they are set down there, and do not walk to it from where they were)
+    Object.assign(figure, { ax: spot.x, az: spot.z, stoodFor: 0, pushesOn: 0, isFreed: false, isBarred: false, goesRound: null });
     advance(figure, spot.x, spot.z);
     figure.ground = heightAt(figure.ax, figure.az);
     footPlace(walker.way, walker.gone + 0.5, spot);
