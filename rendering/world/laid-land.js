@@ -37,8 +37,7 @@ import { createEdgesAhead } from './edges-ahead.js';
 import { createLandNearby } from './land-nearby.js';
 
 const BOUND = 0.445, // of the side: how far from the middle one gets
-  TILE_NAME = 'laid land',
-  STARTS = 30; // milliseconds in which a browser has its workers on their way
+  TILE_NAME = 'laid land';
 
 // The tiles laid at once, and the plain ones far off after them: whoever has laid the land by then cuts those, for each worker more would lay all of it beside them.
 function landOrders(builders, hasLater) {
@@ -53,11 +52,11 @@ function landOrders(builders, hasLater) {
  *
  * @param {object} builders As `createLaidLand` takes them.
  * @param {{ hasLater?: boolean }} [o] Whether some of it is laid only as one comes near (`round.later`).
- * @returns {Promise<object>} Kept when the page may go on: a browser starts no worker while a page is busy.
+ * @returns {Promise<object>} Kept when the page may go on with long work of its own (`handedOver` of the pool).
  */
 export async function beginLand(builders, { hasLater = false } = {}) {
   const begun = landOrders(builders, hasLater);
-  await new Promise(resolve => setTimeout(resolve, STARTS));
+  await builders?.handedOver?.();
   return begun;
 }
 
