@@ -413,7 +413,7 @@ export const BY_ODEON = {
   blueSpruce: ['332.5,-741 334,-735 332,-729.5 334.6,-724 333,-700 331.8,-694 334.2,-688.5 332.4,-683 333.6,-676 332,-670', 1.05],
   cedar: ['336.5,-738 337,-727 336.8,-705 337.4,-691 336.2,-679.5', 1.05],
   birch: ['331,-764.5 332.6,-768.5 330.4,-772 334,-761', 1],
-  redPlum: ['281.4,-762.4 281.2,-662.9', 1.05],
+  redPlum: ['281.4,-762.4 282.1,-665.6', 1.05],
 };
 
 /** Before the pierced piers of the Faculty of Law: dark spruces as tall as its first floor, one at each bay and pier. */

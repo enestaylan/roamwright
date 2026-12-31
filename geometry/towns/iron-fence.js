@@ -15,6 +15,7 @@
  * @need an iron fence round a garden, a park or a monument in a town of today
  * @module
  */
+import { leaningSlab } from '../builder/city-lean.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layRound } from '../builder/city-round.js';
@@ -101,7 +102,7 @@ export function buildIronFence(faces, form) {
     if (wall) {
       faces.use(SURFACE[wall.stuff[0]], C(wall.stuff[1]), wall.stuff[2]);
       const half = wall.thick / 2;
-      slope([0, long], [-SUNK - lift, 0], half);
+      leaningSlab(faces, { long, rise, low: -SUNK, over: lift, half });
       if (isFirst) faces.slab([0, long], [-SUNK, lift], [-half, half], SIDE.left);
       if (isLast) faces.slab([0, long], [rise - SUNK, rise + lift], [-half, half], SIDE.right);
     }
@@ -112,7 +113,7 @@ export function buildIronFence(faces, form) {
         : heads === 'none'
           ? Array.from({ length: rails }, (_, n) => (high * (n + 1)) / rails - rail)
           : [0.1, high - RAIL];
-    for (const v of heights) slope([0, long], [v - rail, v + rail], rail);
+    for (const v of heights) leaningSlab(faces, { long, rise, low: lift + v - rail, over: lift + v + rail, half: rail });
     for (const u of isLast ? [0, long] : [0]) {
       faces.slab([u - POST, u + POST], [up(u) - SUNK * !wall, up(u) + high + 0.05], [-POST, POST], SIDE.all - SIDE.bottom);
       layRound(faces, [u, up(u) + high + 0.05, 0], [0, 1, 0], [[0.02, 0], [0.036, 0.03], [0.028, 0.06], [1e-3, 0.072]]); // prettier-ignore
@@ -140,15 +141,6 @@ export function buildIronFence(faces, form) {
     const [sx, sz] = [-az * 0.1, ax * 0.1];
     solids.push({ points: [[x0 - sx, z0 - sz], [x1 - sx, z1 - sz], [x1 + sx, z1 + sz], [x0 + sx, z0 + sz]], y0: Math.min(foot, foot + rise) - SUNK, y1: Math.max(foot, foot + rise) + lift + high }); // prettier-ignore
 
-    function slope([u0, u1], [low, over], half) {
-      const point = (u, v, o) => [u, up(u) + v, o];
-      for (const side of [1, -1]) {
-        const [a, b] = side > 0 ? [u0, u1] : [u1, u0];
-        faces.face([point(a, low, side * half), point(b, low, side * half), point(a, over, side * half), point(b, over, side * half)]);
-      }
-      faces.face([point(u0, over, half), point(u1, over, half), point(u0, over, -half), point(u1, over, -half)]);
-      faces.face([point(u1, low, half), point(u0, low, half), point(u1, low, -half), point(u0, low, -half)]);
-    }
     function tip(u, v, tall) {
       for (const [across, out] of [
         [1, 0],
