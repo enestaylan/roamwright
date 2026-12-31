@@ -215,7 +215,7 @@ export const canopyKitchen = definePart(
         flat(builder, corners, dark);
         if (detail < 2) {
           const [x, y, z] = put(bearing, (low + wide) / 2 + 0.03, (hood + edge) / 2);
-          disc(builder, [x, y, z], { bearing, tip: Math.atan2(out, slope), r: 0.085 }, C(front));
+          disc(builder, [x, y, z], { bearing, tip: Math.atan2(out, slope), radius: 0.085 }, C(front));
         }
       }
     });
@@ -294,7 +294,7 @@ function flat(builder, corners, color) {
 }
 
 // A round plate on a rib, tipped as the rib is.
-function disc(builder, [x, y, z], { bearing, tip, r }, color) {
+function disc(builder, [x, y, z], { bearing, tip, radius }, color) {
   const [sin, cos] = [Math.sin(bearing), Math.cos(bearing)],
     sides = 12,
     across = [cos, 0, sin],
@@ -304,7 +304,7 @@ function disc(builder, [x, y, z], { bearing, tip, r }, color) {
     order = [];
   builder.raw(x, y, z, ...normal, ...color);
   for (let i = 0; i < sides; i++) {
-    const [a, b] = [Math.cos((i * TAU) / sides) * r, Math.sin((i * TAU) / sides) * r];
+    const [a, b] = [Math.cos((i * TAU) / sides) * radius, Math.sin((i * TAU) / sides) * radius];
     builder.raw(x + across[0] * a + up[0] * b, y + across[1] * a + up[1] * b, z + across[2] * a + up[2] * b, ...normal, ...color);
     order.push(0, ((i + 1) % sides) + 1, i + 1);
   }
