@@ -427,6 +427,7 @@ export function createCrowdUpdater({
    * @param {boolean} [intermediate] An unseen step of a seek. Follow with two ordinary steps before drawing.
    */
   function updateCrowds(intermediate = false) {
+    batches.refreshWarm?.();
     const active = batches.batches;
     if (!active) return;
     const { batches: batchList } = active,

@@ -77,7 +77,7 @@ test('nobody has a seat or a group to stand in before any view one is led to, at
 });
 
 test('the tour leaves room to walk past the conversation at the statue', () => {
-  const tour = campusTour(opening.hour, campus.heightAt, told.flights, standing.blocks, null),
+  const tour = campusTour({ hour: opening.hour, landAt: campus.heightAt, flights: told.flights, standing: standing.blocks, free: null }),
     { x, z, free } = spots['statue-man'],
     // Even with a student on the near side, leave a walking lane and room for both people's shoulders.
     reach = Math.max(...COMPANY['statue-man'].with.map(({ at }) => Math.hypot(...at))),

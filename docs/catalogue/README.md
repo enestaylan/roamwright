@@ -18,7 +18,10 @@ children:
   - geometry-people-g-l.md
   - geometry-people-m-r.md
   - geometry-plants.md
-  - geometry-premises.md
+  - geometry-premises-a-f.md
+  - geometry-premises-g-l.md
+  - geometry-premises-m-r.md
+  - geometry-premises-s-z.md
   - geometry-props-a-f.md
   - geometry-props-s-z.md
   - geometry-props-g-l.md
@@ -247,7 +250,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a tunic that does not look like bare skin from across the street](geometry-people-a-f.md#a-tunic-that-does-not-look-like-bare-skin-from-across-the-street): `apartFromSkin`
 - [a visitor who arrives in sight of the thing he came for](runtime-visitor.md#a-visitor-who-arrives-in-sight-of-the-thing-he-came-for): `projectCameraNdc`
 - [a visitor's choice of quality, kept for the next visit](runtime-device.md#a-visitors-choice-of-quality-kept-for-the-next-visit): `createQualityStore`
-- [a wall of brick, granite, slate, setts, pantiles or any other stuff of a town](geometry-builder.md#a-wall-of-brick-granite-slate-setts-pantiles-or-any-other-stuff-of-a-town): `CityFaces`
+- [a wall of brick, granite, slate, setts, pantiles or any other stuff of a town](geometry-builder.md#a-wall-of-brick-granite-slate-setts-pantiles-or-any-other-stuff-of-a-town): `tileSeed`
 - [a wall, a road or a row of boats that follows a shore](geometry-ground.md#a-wall-a-road-or-a-row-of-boats-that-follows-a-shore): `shoreLine`
 - [a water mirror that draws only the part of the picture where water is](rendering-mirrors.md#a-water-mirror-that-draws-only-the-part-of-the-picture-where-water-is): `waterClipY`
 - [a way on foot round the stalls and wells of a square](motion-solids.md#a-way-on-foot-round-the-stalls-and-wells-of-a-square): `createWalkGrid`
@@ -540,14 +543,14 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. Take one to make a kind of your own.
 
 - [a backpack, a sports bag or a cloth bag put down on a floor or a bench](geometry-props-a-f.md#a-backpack-a-sports-bag-or-a-cloth-bag-put-down-on-a-floor-or-a-bench): `carriedBag`
-- [a balcony with a rounded corner, or a half-round one, on thin columns](geometry-premises.md#a-balcony-with-a-rounded-corner-or-a-half-round-one-on-thin-columns): `buildBowedBalcony`
+- [a balcony with a rounded corner, or a half-round one, on thin columns](geometry-premises-a-f.md#a-balcony-with-a-rounded-corner-or-a-half-round-one-on-thin-columns): `buildBowedBalcony`
 - [a ball, balls on a rack in a sports hall or a shop](geometry-props-a-f.md#a-ball-balls-on-a-rack-in-a-sports-hall-or-a-shop): `playBall`
 - [a balustrade round a terrace or a roof, an urn, a stone bench, a garden pool with a fountain, a square's great fountain of bowls](geometry-towns-s-z.md#a-balustrade-round-a-terrace-or-a-roof-an-urn-a-stone-bench-a-garden-pool-with-a-fountain-a-squares-great-fountain-of-bowls): `balustrade`
 - [a bank for a road, a dismantled causeway, the rim of a crater, what a blast has burned, a trench with its spoil, a pit on ground that is not cut](geometry-towns-a-f.md#a-bank-for-a-road-a-dismantled-causeway-the-rim-of-a-crater-what-a-blast-has-burned-a-trench-with-its-spoil-a-pit-on-ground-that-is-not-cut): `earthBank`
 - [a bare foot, in any skin](geometry-people-a-f.md#a-bare-foot-in-any-skin): `foot`
 - [a bark canoe, a skin boat or a light boat of hide over ribs, whole or stove in](geometry-props-a-f.md#a-bark-canoe-a-skin-boat-or-a-light-boat-of-hide-over-ribs-whole-or-stove-in): `barkCanoe`
 - [a barrow, the crater of a blast, a pit that burned, a low hill with a flat top](geometry-land-m-r.md#a-barrow-the-crater-of-a-blast-a-pit-that-burned-a-low-hill-with-a-flat-top): `domeRows`
-- [a basement's front court, a light well or the way down to a door under the street](geometry-premises.md#a-basements-front-court-a-light-well-or-the-way-down-to-a-door-under-the-street): `layAreaway`
+- [a basement's front court, a light well or the way down to a door under the street](geometry-premises-a-f.md#a-basements-front-court-a-light-well-or-the-way-down-to-a-door-under-the-street): `layAreaway`
 - [a basket, a jug, a mallet, a water seller's skin or a porter's load for somebody of a crowd in another time](geometry-people-a-f.md#a-basket-a-jug-a-mallet-a-water-sellers-skin-or-a-porters-load-for-somebody-of-a-crowd-in-another-time): `carriedNumbers`
 - [a basket's cane, a handle, a cork, what floats in a bowl, or the sherds of a broken jar](geometry-props-s-z.md#a-baskets-cane-a-handle-a-cork-what-floats-in-a-bowl-or-the-sherds-of-a-broken-jar): `wickerBody`
 - [a bat, or a dragon no longer than a hand](geometry-animals.md#a-bat-or-a-dragon-no-longer-than-a-hand): `skinFlier`
@@ -601,7 +604,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a broken stone wall with its fallen blocks at its foot](geometry-towns-m-r.md#a-broken-stone-wall-with-its-fallen-blocks-at-its-foot): `buildRuinWall`
 - [a broken wall, a house without its roof](geometry-props-m-r.md#a-broken-wall-a-house-without-its-roof): `brokenWall`
 - [a building of several storeys that one walks and flies through, held by its own floors, walls and doors](motion-solids.md#a-building-of-several-storeys-that-one-walks-and-flies-through-held-by-its-own-floors-walls-and-doors): `createPrismField`
-- [a building of several storeys whose rooms one walks into, out of a plan as data](geometry-premises.md#a-building-of-several-storeys-whose-rooms-one-walks-into-out-of-a-plan-as-data): `readBuilding`
+- [a building of several storeys whose rooms one walks into, out of a plan as data](geometry-premises-a-f.md#a-building-of-several-storeys-whose-rooms-one-walks-into-out-of-a-plan-as-data): `readBuilding`
 - [a bus shelter or a sign behind the kerb of the nearest road, the nearest spot on a road, room for something near a place](geometry-towns-s-z.md#a-bus-shelter-or-a-sign-behind-the-kerb-of-the-nearest-road-the-nearest-spot-on-a-road-room-for-something-near-a-place): `besideWay`
 - [a bust or a cast hand as true as a living one](geometry-people-g-l.md#a-bust-or-a-cast-hand-as-true-as-a-living-one): `lifeCast`
 - [a cabin, a hold or an oar deck that one can go down into, under the decks of a ship](geometry-ships.md#a-cabin-a-hold-or-an-oar-deck-that-one-can-go-down-into-under-the-decks-of-a-ship): `roomBelow`
@@ -616,7 +619,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a car park barrier with a cabinet, reflectors and a rest, and room to pass under a raised arm](geometry-towns-m-r.md#a-car-park-barrier-with-a-cabinet-reflectors-and-a-rest-and-room-to-pass-under-a-raised-arm): `boomSolids`
 - [a car park: bays painted in rows, and where the cars stand in them](geometry-ground.md#a-car-park-bays-painted-in-rows-and-where-the-cars-stand-in-them): `carPark`
 - [a card of a fortune teller's or a gambler's pack, with a sign of my own on it](geometry-props-m-r.md#a-card-of-a-fortune-tellers-or-a-gamblers-pack-with-a-sign-of-my-own-on-it): `paintedCard`
-- [a carpet or a field of boards in a floor of tiles](geometry-premises.md#a-carpet-or-a-field-of-boards-in-a-floor-of-tiles): `patchedFloor`
+- [a carpet or a field of boards in a floor of tiles](geometry-premises-a-f.md#a-carpet-or-a-field-of-boards-in-a-floor-of-tiles): `patchedFloor`
 - [a carved pillar](geometry-towns-g-l.md#a-carved-pillar): `incisedColumnArrays`
 - [a cash machine, a ticket machine or a machine for parking](geometry-props-s-z.md#a-cash-machine-a-ticket-machine-or-a-machine-for-parking): `serviceMachine`
 - [a cash machine, a vending machine, parcel lockers, a charging post for cars, a box for returned books](geometry-towns-s-z.md#a-cash-machine-a-vending-machine-parcel-lockers-a-charging-post-for-cars-a-box-for-returned-books): `layScreen`
@@ -626,7 +629,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a cave's mouth or a gate that has to be found, marked by light](rendering-light.md#a-caves-mouth-or-a-gate-that-has-to-be-found-marked-by-light): `createGateLight`
 - [a cave's or a gate's mouth that leads to another place, in something that moves or stands still](motion-visitor.md#a-caves-or-a-gates-mouth-that-leads-to-another-place-in-something-that-moves-or-stands-still): `createGateInRock`
 - [a ceiling of tiles, boards or slats, level or sloping, with places for its lamps and roof lights](geometry-props-a-f.md#a-ceiling-of-tiles-boards-or-slats-level-or-sloping-with-places-for-its-lamps-and-roof-lights): `tileCeiling`
-- [a ceiling of wooden boards, a slatted ceiling, white beams under a sloping ceiling, a ring beam over columns](geometry-premises.md#a-ceiling-of-wooden-boards-a-slatted-ceiling-white-beams-under-a-sloping-ceiling-a-ring-beam-over-columns): `layBoards`
+- [a ceiling of wooden boards, a slatted ceiling, white beams under a sloping ceiling, a ring beam over columns](geometry-premises-g-l.md#a-ceiling-of-wooden-boards-a-slatted-ceiling-white-beams-under-a-sloping-ceiling-a-ring-beam-over-columns): `layBoards`
 - [a ceiling truss, a smoke detector, a camera, an air vent, an air conditioner, a cable duct or a waste bin](geometry-props-s-z.md#a-ceiling-truss-a-smoke-detector-a-camera-an-air-vent-an-air-conditioner-a-cable-duct-or-a-waste-bin): `ceilingTruss`
 - [a cellar, a tomb or a cell of rough-hewn stone with an arch](geometry-rooms.md#a-cellar-a-tomb-or-a-cell-of-rough-hewn-stone-with-an-arch): `createRoomStonework`
 - [a chain between two things that both move](rendering-props.md#a-chain-between-two-things-that-both-move): `createHangingChain`
@@ -653,7 +656,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a clipped hedge along a path, a bush in flower or ivy up a wall](geometry-plants.md#a-clipped-hedge-along-a-path-a-bush-in-flower-or-ivy-up-a-wall): `hedgeAlong`
 - [a cloak to throw on and cast off](geometry-people-g-l.md#a-cloak-to-throw-on-and-cast-off): `hoodedCloak`
 - [a closed helm with a mesh over the eyes and a neck guard](geometry-people-g-l.md#a-closed-helm-with-a-mesh-over-the-eyes-and-a-neck-guard): `lamedHelm`
-- [a closed house of today on its true outline, told in one row](geometry-premises.md#a-closed-house-of-today-on-its-true-outline-told-in-one-row): `houseBody`
+- [a closed house of today on its true outline, told in one row](geometry-premises-g-l.md#a-closed-house-of-today-on-its-true-outline-told-in-one-row): `houseBody`
 - [a cloth spread on the ground, a banner pinned to it](geometry-props-g-l.md#a-cloth-spread-on-the-ground-a-banner-pinned-to-it): `laidCloth`
 - [a coach body with panels, windows and a roof, to make a carriage or a caravan of my own](geometry-vehicles.md#a-coach-body-with-panels-windows-and-a-roof-to-make-a-carriage-or-a-caravan-of-my-own): `coachBody`
 - [a coat on a peg, a jacket over the back of a chair](geometry-props-a-f.md#a-coat-on-a-peg-a-jacket-over-the-back-of-a-chair): `hungCoat`
@@ -662,17 +665,18 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a coffee counter, a pastry case, stacks of paper cups, a low café table, an air conditioner in a ceiling](geometry-props-a-f.md#a-coffee-counter-a-pastry-case-stacks-of-paper-cups-a-low-café-table-an-air-conditioner-in-a-ceiling): `barCounter`
 - [a coffee house, a hall or a shop that is heard from within: talk by its hours, cups, a machine](runtime-sound.md#a-coffee-house-a-hall-or-a-shop-that-is-heard-from-within-talk-by-its-hours-cups-a-machine): `createHouseSounds`
 - [a coffee to carry away: a cup, its sleeve and its lid, and how a hand holds them](geometry-props-m-r.md#a-coffee-to-carry-away-a-cup-its-sleeve-and-its-lid-and-how-a-hand-holds-them): `cupHeld`
-- [a coffered ceiling over a loggia, a porch or a hall, beams both ways seen from below](geometry-premises.md#a-coffered-ceiling-over-a-loggia-a-porch-or-a-hall-beams-both-ways-seen-from-below): `cofferedCeiling`
+- [a coffered ceiling over a loggia, a porch or a hall, beams both ways seen from below](geometry-premises-a-f.md#a-coffered-ceiling-over-a-loggia-a-porch-or-a-hall-beams-both-ways-seen-from-below): `cofferedCeiling`
 - [a coffin or a tomb of stone, open or shut](geometry-props-s-z.md#a-coffin-or-a-tomb-of-stone-open-or-shut): `stoneCoffin`
 - [a column of salt, ice or dripstone in a cave](geometry-props-a-f.md#a-column-of-salt-ice-or-dripstone-in-a-cave): `grownColumn`
 - [a column that crumbles to rubble where it stands](rendering-props.md#a-column-that-crumbles-to-rubble-where-it-stands): `createCrumble`
 - [a comet's tail, a falling star's trail, or a haze about the moon](rendering-sky.md#a-comets-tail-a-falling-stars-trail-or-a-haze-about-the-moon): `createSkyWisps`
+- [a concrete stand with room under it: its slab, parapet, cheeks, rails and raking piers](geometry-props-s-z.md#a-concrete-stand-with-room-under-it-its-slab-parapet-cheeks-rails-and-raking-piers): `shellPlan`
 - [a cook who sells in the open: a frame for his canvas, a built hearth, food on a skewer](geometry-props-a-f.md#a-cook-who-sells-in-the-open-a-frame-for-his-canvas-a-built-hearth-food-on-a-skewer): `skewer`
 - [a couch to be examined on, a hospital bed, a curtain round it, scales, a drip stand](geometry-props-s-z.md#a-couch-to-be-examined-on-a-hospital-bed-a-curtain-round-it-scales-a-drip-stand): `paddedTop`
 - [a counter people slide a tray along, with sunk pans of food, a glass guard and warm lamps, or a bain-marie of my own](geometry-props-s-z.md#a-counter-people-slide-a-tray-along-with-sunk-pans-of-food-a-glass-guard-and-warm-lamps-or-a-bain-marie-of-my-own): `counterCase`
 - [a country road or a footpath worn into the ground](geometry-towns-m-r.md#a-country-road-or-a-footpath-worn-into-the-ground): `roadRibbon`
 - [a courtyard, a roof terrace, a wind tower](geometry-towns-a-f.md#a-courtyard-a-roof-terrace-a-wind-tower): `courtyardWalls`
-- [a covered bridge between two houses, storey to storey](geometry-premises.md#a-covered-bridge-between-two-houses-storey-to-storey): `layBridge`
+- [a covered bridge between two houses, storey to storey](geometry-premises-a-f.md#a-covered-bridge-between-two-houses-storey-to-storey): `layBridge`
 - [a cow heard from the herd that stands there](runtime-sound.md#a-cow-heard-from-the-herd-that-stands-there): `createCallPlaces`
 - [a crag or a harbour's rock in the same beds as the land's cliffs](rendering-land.md#a-crag-or-a-harbours-rock-in-the-same-beds-as-the-lands-cliffs): `createStrataRock`
 - [a crane, a gate or an engine that works by itself](motion-machines.md#a-crane-a-gate-or-an-engine-that-works-by-itself): `machineState`
@@ -706,7 +710,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a dome of copper or bronze plates, whole or half buried; a crown worked in metal on a wall, a door or a shield](geometry-props-m-r.md#a-dome-of-copper-or-bronze-plates-whole-or-half-buried-a-crown-worked-in-metal-on-a-wall-a-door-or-a-shield): `metalDome`
 - [a dome on a building, with ribs, a drum and windows under it](geometry-towns-g-l.md#a-dome-on-a-building-with-ribs-a-drum-and-windows-under-it): `builtDomeForm`
 - [a dome on a tower, a gatepost or a rotunda; a dome of stained glass, from outside or within](geometry-towns-a-f.md#a-dome-on-a-tower-a-gatepost-or-a-rotunda-a-dome-of-stained-glass-from-outside-or-within): `capDome`
-- [a domed hall, a chapel, a mosque or a reading room with light from above, walked into](geometry-premises.md#a-domed-hall-a-chapel-a-mosque-or-a-reading-room-with-light-from-above-walked-into): `buildHallLanternOutside`
+- [a domed hall, a chapel, a mosque or a reading room with light from above, walked into](geometry-premises-g-l.md#a-domed-hall-a-chapel-a-mosque-or-a-reading-room-with-light-from-above-walked-into): `buildHallLanternOutside`
 - [a door by itself: pulled back against a wall, broken in, fallen](geometry-props-a-f.md#a-door-by-itself-pulled-back-against-a-wall-broken-in-fallen): `plankLeaf`
 - [a door mat, an air conditioner's box on a wall, a fire extinguisher with its sign, a cash machine in a wall, a post that bends when a car touches it](geometry-props-a-f.md#a-door-mat-an-air-conditioners-box-on-a-wall-a-fire-extinguisher-with-its-sign-a-cash-machine-in-a-wall-a-post-that-bends-when-a-car-touches-it): `doormat`
 - [a door of today: flush, panelled or glazed, one leaf or two, with its case, handle and closer](geometry-props-g-l.md#a-door-of-today-flush-panelled-or-glazed-one-leaf-or-two-with-its-case-handle-and-closer): `hungLeaf`
@@ -759,21 +763,21 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a flag with a crescent and a star, a university's banner with its seal, a star on a cloth](geometry-towns-a-f.md#a-flag-with-a-crescent-and-a-star-a-universitys-banner-with-its-seal-a-star-on-a-cloth): `crescentPrint`
 - [a flare, a bloom or a glint in the air or under water, with no lamp in it](rendering-light.md#a-flare-a-bloom-or-a-glint-in-the-air-or-under-water-with-no-lamp-in-it): `createGlowSprites`
 - [a flat roof with a parapet, a dome on a drum or a dome of patched tiles, for a house of my own kind](geometry-towns-m-r.md#a-flat-roof-with-a-parapet-a-dome-on-a-drum-or-a-dome-of-patched-tiles-for-a-house-of-my-own-kind): `flatRoof`
-- [a flight at a doorway with floors to walk on and solid rails](geometry-premises.md#a-flight-at-a-doorway-with-floors-to-walk-on-and-solid-rails): `stepPrisms`
+- [a flight at a doorway with floors to walk on and solid rails](geometry-premises-a-f.md#a-flight-at-a-doorway-with-floors-to-walk-on-and-solid-rails): `stepPrisms`
 - [a flight case, a stage monitor, a music stand, things for a concert, a stage that is being set up](geometry-towns-s-z.md#a-flight-case-a-stage-monitor-a-music-stand-things-for-a-concert-a-stage-that-is-being-set-up): `STAGE_THINGS`
 - [a flight of stone steps up a slope or to a podium](geometry-towns-s-z.md#a-flight-of-stone-steps-up-a-slope-or-to-a-podium): `stoneStairFlight`
 - [a flint flake, a shard of glass or obsidian, a splinter of a broken blade](geometry-props-a-f.md#a-flint-flake-a-shard-of-glass-or-obsidian-a-splinter-of-a-broken-blade): `flake`
 - [a floating mountain or island of rock, torn out of the ground, that is seen from every side](geometry-land-s-z.md#a-floating-mountain-or-island-of-rock-torn-out-of-the-ground-that-is-seen-from-every-side): `createTornRockShape`
 - [a flood that comes over a plain, a burst dam, a great wave running up a shore](rendering-water.md#a-flood-that-comes-over-a-plain-a-burst-dam-a-great-wave-running-up-a-shore): `createSurgeFront`
 - [a flood that comes up over ramps and banks, a causeway a tide covers](rendering-land.md#a-flood-that-comes-up-over-ramps-and-banks-a-causeway-a-tide-covers): `createPosedEarth`
-- [a floor a few steps up within a room, with a low wall along its edge](geometry-premises.md#a-floor-a-few-steps-up-within-a-room-with-a-low-wall-along-its-edge): `readRaised`
-- [a floor in stripes of two colours, a band of black stone or pebbles let into a floor](geometry-premises.md#a-floor-in-stripes-of-two-colours-a-band-of-black-stone-or-pebbles-let-into-a-floor): `stripedFloor`
+- [a floor a few steps up within a room, with a low wall along its edge](geometry-premises-m-r.md#a-floor-a-few-steps-up-within-a-room-with-a-low-wall-along-its-edge): `readRaised`
+- [a floor in stripes of two colours, a band of black stone or pebbles let into a floor](geometry-premises-a-f.md#a-floor-in-stripes-of-two-colours-a-band-of-black-stone-or-pebbles-let-into-a-floor): `stripedFloor`
 - [a floor of mosaic in panels, each with its own picture, without end or for a hall; a picture of my own laid in small stones; a hole broken in a floor](rendering-land.md#a-floor-of-mosaic-in-panels-each-with-its-own-picture-without-end-or-for-a-hall-a-picture-of-my-own-laid-in-small-stones-a-hole-broken-in-a-floor): `createMosaicFloor`
 - [a floor of patterned stone in a temple, a hall or a tomb, whole or damaged](geometry-towns-a-f.md#a-floor-of-patterned-stone-in-a-temple-a-hall-or-a-tomb-whole-or-damaged): `figuredFloor`
 - [a floor or a deck of planks that follows the ground under it](geometry-towns-m-r.md#a-floor-or-a-deck-of-planks-that-follows-the-ground-under-it): `buildPlankedFloor`
 - [a floor that rises in rows, for a lecture hall, a cinema or a stand, with steps up its aisles](geometry-props-m-r.md#a-floor-that-rises-in-rows-for-a-lecture-hall-a-cinema-or-a-stand-with-steps-up-its-aisles): `rowsPlan`
 - [a floor with walls that carries whoever stands on it up and down](motion-solids.md#a-floor-with-walls-that-carries-whoever-stands-on-it-up-and-down): `liftedField`
-- [a floor, a flat roof or a balcony of any outline, with a railing along its edge](geometry-premises.md#a-floor-a-flat-roof-or-a-balcony-of-any-outline-with-a-railing-along-its-edge): `joinRails`
+- [a floor, a flat roof or a balcony of any outline, with a railing along its edge](geometry-premises-g-l.md#a-floor-a-flat-roof-or-a-balcony-of-any-outline-with-a-railing-along-its-edge): `joinRails`
 - [a floor, rows of seats, a stage, a market or a platform under a broad roof that are lit as if under it](geometry-builder.md#a-floor-rows-of-seats-a-stage-a-market-or-a-platform-under-a-broad-roof-that-are-lit-as-if-under-it): `roofed`
 - [a fly, a wasp or a dragonfly with clear veined wings](geometry-animals.md#a-fly-a-wasp-or-a-dragonfly-with-clear-veined-wings): `dragonflyBody`
 - [a folding rest for a book, or strings of beads on pegs](geometry-props-m-r.md#a-folding-rest-for-a-book-or-strings-of-beads-on-pegs): `bookRest`
@@ -783,18 +787,18 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a four-legged beast that walks, trots and gallops as its speed asks](motion-animals.md#a-four-legged-beast-that-walks-trots-and-gallops-as-its-speed-asks): `stepRig`
 - [a frame of posts and braces, boards for a wall, a floor or a lean-to, a ladder, a wreck's splinters](geometry-towns-s-z.md#a-frame-of-posts-and-braces-boards-for-a-wall-a-floor-or-a-lean-to-a-ladder-a-wrecks-splinters): `timberFrame`
 - [a frog or toad that sits, breathes and hops off](motion-animals.md#a-frog-or-toad-that-sits-breathes-and-hops-off): `toadPose`
-- [a front of a house of today in a frame of bays, with narrow windows between fins on its top floor](geometry-premises.md#a-front-of-a-house-of-today-in-a-frame-of-bays-with-narrow-windows-between-fins-on-its-top-floor): `framedBays`
+- [a front of a house of today in a frame of bays, with narrow windows between fins on its top floor](geometry-premises-a-f.md#a-front-of-a-house-of-today-in-a-frame-of-bays-with-narrow-windows-between-fins-on-its-top-floor): `framedBays`
 - [a fruit, an onion, an egg or a roll of my own, or a ball of clay](geometry-props-m-r.md#a-fruit-an-onion-an-egg-or-a-roll-of-my-own-or-a-ball-of-clay): `roundFood`
 - [a fume cupboard, a reagent shelf, the legs of a bench with sockets, gas taps, a rack of test tubes, an emergency shower](geometry-props-g-l.md#a-fume-cupboard-a-reagent-shelf-the-legs-of-a-bench-with-sockets-gas-taps-a-rack-of-test-tubes-an-emergency-shower): `serviceShelf`
 - [a further arm that goes as the first two do](motion-bodies.md#a-further-arm-that-goes-as-the-first-two-do): `FollowingBone`
-- [a gabled porch before a shop, a station or a village hall](geometry-premises.md#a-gabled-porch-before-a-shop-a-station-or-a-village-hall): `layGablePorch`
+- [a gabled porch before a shop, a station or a village hall](geometry-premises-g-l.md#a-gabled-porch-before-a-shop-a-station-or-a-village-hall): `layGablePorch`
 - [a gallery with battlements or a railing round the head of a tower](geometry-towns-s-z.md#a-gallery-with-battlements-or-a-railing-round-the-head-of-a-tower): `galleryRing`
 - [a galley's oars that pull together, trail or lie shipped](geometry-ships.md#a-galleys-oars-that-pull-together-trail-or-lie-shipped): `oarMatrix`
 - [a gangway from a quay up to a ship, to walk over](geometry-towns-g-l.md#a-gangway-from-a-quay-up-to-a-ship-to-walk-over): `buildGangway`
 - [a garden pavilion over tables, a shade sail over a terrace](geometry-props-s-z.md#a-garden-pavilion-over-tables-a-shade-sail-over-a-terrace): `roundPavilion`
 - [a garden table, a heater for a terrace](geometry-props-s-z.md#a-garden-table-a-heater-for-a-terrace): `slatTable`
-- [a garden wall with a gate, a screen of stone with square openings, a loggia's back wall](geometry-premises.md#a-garden-wall-with-a-gate-a-screen-of-stone-with-square-openings-a-loggias-back-wall): `thickWall`
-- [a garden wall, a screen wall before a front or a gate in a wall beside a house of today](geometry-premises.md#a-garden-wall-a-screen-wall-before-a-front-or-a-gate-in-a-wall-beside-a-house-of-today): `layFreeWall`
+- [a garden wall with a gate, a screen of stone with square openings, a loggia's back wall](geometry-premises-s-z.md#a-garden-wall-with-a-gate-a-screen-of-stone-with-square-openings-a-loggias-back-wall): `thickWall`
+- [a garden wall, a screen wall before a front or a gate in a wall beside a house of today](geometry-premises-a-f.md#a-garden-wall-a-screen-wall-before-a-front-or-a-gate-in-a-wall-beside-a-house-of-today): `layFreeWall`
 - [a gardener, a guard, a cook, a sweeper or a teacher dressed for their work](geometry-people-g-l.md#a-gardener-a-guard-a-cook-a-sweeper-or-a-teacher-dressed-for-their-work): `STAFF_LOOKS`
 - [a gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door](geometry-towns-a-f.md#a-gargoyle-or-a-stone-beast-on-a-pillar-a-statue-of-a-robed-figure-what-is-left-of-a-fallen-colossus-masks-carved-up-a-doorway-a-coiled-serpent-carved-on-a-wall-the-arms-and-horns-of-a-great-idol-beasts-carved-round-a-door): `grotesque`
 - [a garment of my own, told once and worn by anybody](geometry-people-g-l.md#a-garment-of-my-own-told-once-and-worn-by-anybody): `garmentOf`
@@ -826,12 +830,13 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a grenade of clay, a bone whistle, an eel or a small child in somebody's arms](geometry-props-a-f.md#a-grenade-of-clay-a-bone-whistle-an-eel-or-a-small-child-in-somebodys-arms): `clayBomb`
 - [a grove of old trees by a town, or a nursery of young ones in rows; palms leaning over a beach](geometry-towns-s-z.md#a-grove-of-old-trees-by-a-town-or-a-nursery-of-young-ones-in-rows-palms-leaning-over-a-beach): `growTownGroves`
 - [a guard house with a name board at the gate of a campus or a works, and the cabinets of its barriers](geometry-towns-g-l.md#a-guard-house-with-a-name-board-at-the-gate-of-a-campus-or-a-works-and-the-cabinets-of-its-barriers): `GUARD_HOUSE`
+- [a gym machine with a weight stack, a cross trainer](geometry-props-g-l.md#a-gym-machine-with-a-weight-stack-a-cross-trainer): `stackMachine`
 - [a haircut with clipped sides, a parting and a front line of one's own](geometry-people-g-l.md#a-haircut-with-clipped-sides-a-parting-and-a-front-line-of-ones-own): `cutOf`
 - [a hall or a cave hewn out of columns of rock](geometry-rooms.md#a-hall-or-a-cave-hewn-out-of-columns-of-rock): `hewnHall`
 - [a hand cut off, lying about or thrown](geometry-people-s-z.md#a-hand-cut-off-lying-about-or-thrown): `severedHand`
 - [a hand drawn out of blood, mud, paint or dough](rendering-people.md#a-hand-drawn-out-of-blood-mud-paint-or-dough): `coverHand`
 - [a hand laid on a shoulder, a handshake, a push that the other answers](motion-people.md#a-hand-laid-on-a-shoulder-a-handshake-a-push-that-the-other-answers): `createFigureContact`
-- [a hand rail on brackets along a wall, a rail on posts up a flight of steps, beside a ramp or along a landing](geometry-premises.md#a-hand-rail-on-brackets-along-a-wall-a-rail-on-posts-up-a-flight-of-steps-beside-a-ramp-or-along-a-landing): `layHandRail`
+- [a hand rail on brackets along a wall, a rail on posts up a flight of steps, beside a ramp or along a landing](geometry-premises-g-l.md#a-hand-rail-on-brackets-along-a-wall-a-rail-on-posts-up-a-flight-of-steps-beside-a-ramp-or-along-a-landing): `layHandRail`
 - [a hand that comes to a cup, a rail or a rope with the elbow where a person's goes](motion-bodies.md#a-hand-that-comes-to-a-cup-a-rail-or-a-rope-with-the-elbow-where-a-persons-goes): `createArmReach`
 - [a hand with three fingers, or six, or longer ones](geometry-people-g-l.md#a-hand-with-three-fingers-or-six-or-longer-ones): `chainsOf`
 - [a hand, empty or round what it holds](geometry-people-g-l.md#a-hand-empty-or-round-what-it-holds): `hand`
@@ -858,7 +863,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a herd whose hoofs do not slide over the ground](motion-animals.md#a-herd-whose-hoofs-do-not-slide-over-the-ground): `herdFeet`
 - [a hill of bare rock that stands alone out of a plain or a dry sea](geometry-land-g-l.md#a-hill-of-bare-rock-that-stands-alone-out-of-a-plain-or-a-dry-sea): `knollRings`
 - [a hill, a keep or a great block of obsidian, jet or ice, broken in curving planes](geometry-land-g-l.md#a-hill-a-keep-or-a-great-block-of-obsidian-jet-or-ice-broken-in-curving-planes): `glassMount`
-- [a hipped roof of tiles over any convex outline, or one with gables where they are told, with caps on its hips and chimneys](geometry-premises.md#a-hipped-roof-of-tiles-over-any-convex-outline-or-one-with-gables-where-they-are-told-with-caps-on-its-hips-and-chimneys): `pitchRoof`
+- [a hipped roof of tiles over any convex outline, or one with gables where they are told, with caps on its hips and chimneys](geometry-premises-m-r.md#a-hipped-roof-of-tiles-over-any-convex-outline-or-one-with-gables-where-they-are-told-with-caps-on-its-hips-and-chimneys): `pitchRoof`
 - [a hole broken through a wall, with its bricks lying before it](geometry-props-s-z.md#a-hole-broken-through-a-wall-with-its-bricks-lying-before-it): `holeThrough`
 - [a hole burnt through a floor, its edge still alight](rendering-effects.md#a-hole-burnt-through-a-floor-its-edge-still-alight): `createBurntHole`
 - [a hole stove in a ship's or a boat's side, by a ram, a rock or a shot](geometry-ships.md#a-hole-stove-in-a-ships-or-a-boats-side-by-a-ram-a-rock-or-a-shot): `stoveHole`
@@ -874,14 +879,14 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a horse that nods as it walks, turns its ears, grazes and lies down](motion-animals.md#a-horse-that-nods-as-it-walks-turns-its-ears-grazes-and-lies-down): `horsePose`
 - [a horse that rears, stamps, bucks or shies at a noise](motion-animals.md#a-horse-that-rears-stamps-bucks-or-shies-at-a-noise): `standingAct`
 - [a horse's tail, a tassel or a plume of hair that hangs from something](geometry-props-s-z.md#a-horses-tail-a-tassel-or-a-plume-of-hair-that-hangs-from-something): `tassel`
-- [a house among others of which only the entrance hall is worth walking into](geometry-premises.md#a-house-among-others-of-which-only-the-entrance-hall-is-worth-walking-into): `hallOnlyPlan`
+- [a house among others of which only the entrance hall is worth walking into](geometry-premises-g-l.md#a-house-among-others-of-which-only-the-entrance-hall-is-worth-walking-into): `hallOnlyPlan`
 - [a house number, steps to a raised door, struts under an eave, a rain pipe, loose cables, an aerial or solar panels on a house of flats](geometry-towns-g-l.md#a-house-number-steps-to-a-raised-door-struts-under-an-eave-a-rain-pipe-loose-cables-an-aerial-or-solar-panels-on-a-house-of-flats): `stepFloors`
-- [a house on uneven ground whose door is neither buried nor in the air](geometry-premises.md#a-house-on-uneven-ground-whose-door-is-neither-buried-nor-in-the-air): `outerWalls`
+- [a house on uneven ground whose door is neither buried nor in the air](geometry-premises-g-l.md#a-house-on-uneven-ground-whose-door-is-neither-buried-nor-in-the-air): `outerWalls`
 - [a house or a tower sunk and leaning, after it was built upright](geometry-land-s-z.md#a-house-or-a-tower-sunk-and-leaning-after-it-was-built-upright): `settleBuilder`
 - [a house raised while somebody walks by, with no frame lost to it](rendering-loading.md#a-house-raised-while-somebody-walks-by-with-no-frame-lost-to-it): `createPreShow`
 - [a house struck by a siege engine, a mine or a spell](geometry-towns-a-f.md#a-house-struck-by-a-siege-engine-a-mine-or-a-spell): `breachedWall`
-- [a house whose walls lie under creeper, up to the eaves and round its windows](geometry-premises.md#a-house-whose-walls-lie-under-creeper-up-to-the-eaves-and-round-its-windows): `coverFronts`
-- [a house's round end in bays, or a front stepped by its piers, as corners for its plan and its rooms](geometry-premises.md#a-houses-round-end-in-bays-or-a-front-stepped-by-its-piers-as-corners-for-its-plan-and-its-rooms): `roundEnd`
+- [a house whose walls lie under creeper, up to the eaves and round its windows](geometry-premises-a-f.md#a-house-whose-walls-lie-under-creeper-up-to-the-eaves-and-round-its-windows): `coverFronts`
+- [a house's round end in bays, or a front stepped by its piers, as corners for its plan and its rooms](geometry-premises-m-r.md#a-houses-round-end-in-bays-or-a-front-stepped-by-its-piers-as-corners-for-its-plan-and-its-rooms): `roundEnd`
 - [a huge moon low over the land, or one that comes up out of the dark](rendering-sky.md#a-huge-moon-low-over-the-land-or-one-that-comes-up-out-of-the-dark): `createHungMoon`
 - [a hull of planks, large or small, that decks, masts and oars can stand on](geometry-ships.md#a-hull-of-planks-large-or-small-that-decks-masts-and-oars-can-stand-on): `hull`
 - [a hunt's meat, hides and bones being worked in the open](geometry-props-g-l.md#a-hunts-meat-hides-and-bones-being-worked-in-the-open): `dryingRack`
@@ -910,11 +915,11 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a lattice girder, a truss, a steel arch over a stage or a stand, a lattice mast, a beam for stage lamps](geometry-towns-g-l.md#a-lattice-girder-a-truss-a-steel-arch-over-a-stage-or-a-stand-a-lattice-mast-a-beam-for-stage-lamps): `archLine`
 - [a lattice or fretted screen, a folding screen, a grille of stars, or a round of stars on a wall](geometry-props-s-z.md#a-lattice-or-fretted-screen-a-folding-screen-a-grille-of-stars-or-a-round-of-stars-on-a-wall): `frettedScreen`
 - [a lean-to or a porch roofed with thatch, reeds or palm leaves](geometry-towns-s-z.md#a-lean-to-or-a-porch-roofed-with-thatch-reeds-or-palm-leaves): `thatchSlope`
-- [a ledge, an eave or a base that goes round a corner](geometry-premises.md#a-ledge-an-eave-or-a-base-that-goes-round-a-corner): `neighbourOf`
+- [a ledge, an eave or a base that goes round a corner](geometry-premises-a-f.md#a-ledge-an-eave-or-a-base-that-goes-round-a-corner): `neighbourOf`
 - [a leg or an arm that ends where I say, with its knee or elbow pointing where I say](motion-bodies.md#a-leg-or-an-arm-that-ends-where-i-say-with-its-knee-or-elbow-pointing-where-i-say): `limbTo`
 - [a leg, with a foot on it](geometry-people-g-l.md#a-leg-with-a-foot-on-it): `leg`
 - [a lens that is sharp on one face and soft behind it](rendering-picture.md#a-lens-that-is-sharp-on-one-face-and-soft-behind-it): `createDepthOfField`
-- [a lettered board over a door, round lamps in the underside of a porch or the ceiling of a hall](geometry-premises.md#a-lettered-board-over-a-door-round-lamps-in-the-underside-of-a-porch-or-the-ceiling-of-a-hall): `layFascia`
+- [a lettered board over a door, round lamps in the underside of a porch or the ceiling of a hall](geometry-premises-m-r.md#a-lettered-board-over-a-door-round-lamps-in-the-underside-of-a-porch-or-the-ceiling-of-a-hall): `layFascia`
 - [a lid, a shelf, a board or a table's top of planks](geometry-props-m-r.md#a-lid-a-shelf-a-board-or-a-tables-top-of-planks): `plankTop`
 - [a lift called by whoever comes to it, on a phone as with keys, and told its storey by a look at the button](motion-rooms.md#a-lift-called-by-whoever-comes-to-it-on-a-phone-as-with-keys-and-told-its-storey-by-a-look-at-the-button): `createLiftCallers`
 - [a lift door, an elevator, its call button, the number of the floor over it](geometry-props-g-l.md#a-lift-door-an-elevator-its-call-button-the-number-of-the-floor-over-it): `liftFront`
@@ -927,12 +932,12 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a loading bar that moves with the time a world really takes](rendering-world.md#a-loading-bar-that-moves-with-the-time-a-world-really-takes): `createWorldProgress`
 - [a long beard with an outline of my own, or a moustache over it](geometry-people-a-f.md#a-long-beard-with-an-outline-of-my-own-or-a-moustache-over-it): `beardOutline`
 - [a long bridge or causeway of stone that climbs over an abyss or runs raised over a plain, and a gate of two leaning piers under a lintel](geometry-towns-a-f.md#a-long-bridge-or-causeway-of-stone-that-climbs-over-an-abyss-or-runs-raised-over-a-plain-and-a-gate-of-two-leaning-piers-under-a-lintel): `easedProfile`
-- [a long front with recesses and projections, told by its rhythm](geometry-premises.md#a-long-front-with-recesses-and-projections-told-by-its-rhythm): `bayedOutline`
+- [a long front with recesses and projections, told by its rhythm](geometry-premises-s-z.md#a-long-front-with-recesses-and-projections-told-by-its-rhythm): `bayedOutline`
 - [a long stone bench with worn edges and things left on it](geometry-towns-s-z.md#a-long-stone-bench-with-worn-edges-and-things-left-on-it): `stoneBench`
 - [a long stone bridge of many arches over a broad river](geometry-towns-a-f.md#a-long-stone-bridge-of-many-arches-over-a-broad-river): `buildArcadeBridge`
 - [a looking-glass on a wall](rendering-mirrors.md#a-looking-glass-on-a-wall): `createMirrorGlass`
 - [a lookout's basket on a mast, a tower or a tree; a steering sweep over the stern of a ship, a boat or a raft](geometry-props-s-z.md#a-lookouts-basket-on-a-mast-a-tower-or-a-tree-a-steering-sweep-over-the-stern-of-a-ship-a-boat-or-a-raft): `lookoutBasket`
-- [a low curved roof over a hall, a school, a dormitory or a station](geometry-premises.md#a-low-curved-roof-over-a-hall-a-school-a-dormitory-or-a-station): `layBarrelRoof`
+- [a low curved roof over a hall, a school, a dormitory or a station](geometry-premises-a-f.md#a-low-curved-roof-over-a-hall-a-school-a-dormitory-or-a-station): `layBarrelRoof`
 - [a low wall of piled stones round a yard or beside a lane, or an iron gate in one](geometry-towns-s-z.md#a-low-wall-of-piled-stones-round-a-yard-or-beside-a-lane-or-an-iron-gate-in-one): `fieldstoneWall`
 - [a low wall or a screen between two parts of one room, a balustrade of masonry, a bed of plants that parts a hall](geometry-props-m-r.md#a-low-wall-or-a-screen-between-two-parts-of-one-room-a-balustrade-of-masonry-a-bed-of-plants-that-parts-a-hall): `lowWall`
 - [a lump of ice, or icicles under an eave](geometry-props-g-l.md#a-lump-of-ice-or-icicles-under-an-eave): `iceBlock`
@@ -955,12 +960,12 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a meadow that is trodden bare where a camp stands and grows over again when it has gone](rendering-plants.md#a-meadow-that-is-trodden-bare-where-a-camp-stands-and-grows-over-again-when-it-has-gone): `createRegrowth`
 - [a mesa, a butte or a block of rock with ledges down its face that is part of the ground](math-land.md#a-mesa-a-butte-or-a-block-of-rock-with-ledges-down-its-face-that-is-part-of-the-ground): `createLedgedMass`
 - [a meteor, or a ball of fire that falls out of the sky](rendering-effects.md#a-meteor-or-a-ball-of-fire-that-falls-out-of-the-sky): `createFallingFire`
-- [a minaret, a bell tower or a clock tower of today beside a house](geometry-premises.md#a-minaret-a-bell-tower-or-a-clock-tower-of-today-beside-a-house): `layCladTower`
+- [a minaret, a bell tower or a clock tower of today beside a house](geometry-premises-a-f.md#a-minaret-a-bell-tower-or-a-clock-tower-of-today-beside-a-house): `layCladTower`
 - [a minaret, a factory chimney or a slim light on a quay](geometry-towns-s-z.md#a-minaret-a-factory-chimney-or-a-slim-light-on-a-quay): `slenderTower`
 - [a modern window that shows a room, with bars, a sill and an air cooler under it](geometry-towns-a-f.md#a-modern-window-that-shows-a-room-with-bars-a-sill-and-an-air-cooler-under-it): `LEVEL`
 - [a monster like one there is, but heavier, leaner or with more arms](geometry-animals.md#a-monster-like-one-there-is-but-heavier-leaner-or-with-more-arms): `reshapeTrunk`
 - [a moth or a butterfly with its wings spread](geometry-animals.md#a-moth-or-a-butterfly-with-its-wings-spread): `mothBody`
-- [a moulding and framed lights along the face of a gallery or the edge of a ceiling](geometry-premises.md#a-moulding-and-framed-lights-along-the-face-of-a-gallery-or-the-edge-of-a-ceiling): `trimFascia`
+- [a moulding and framed lights along the face of a gallery or the edge of a ceiling](geometry-premises-g-l.md#a-moulding-and-framed-lights-along-the-face-of-a-gallery-or-the-edge-of-a-ceiling): `trimFascia`
 - [a mound of old settlements, a barrow, a banked road or a quarry on a land's ground](geometry-land-g-l.md#a-mound-of-old-settlements-a-barrow-a-banked-road-or-a-quarry-on-a-lands-ground): `createEarthworks`
 - [a mountain range, an escarpment or hills where I want them on a land](math-land.md#a-mountain-range-an-escarpment-or-hills-where-i-want-them-on-a-land): `ellipseAxis`
 - [a mouth that moves with the words of a line, though there is no sound](motion-people.md#a-mouth-that-moves-with-the-words-of-a-line-though-there-is-no-sound): `compileSpeechCadence`
@@ -968,7 +973,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a music school one hears from the street, somebody practising the piano or the violin behind a window](runtime-sound.md#a-music-school-one-hears-from-the-street-somebody-practising-the-piano-or-the-violin-behind-a-window): `practiceSounds`
 - [a musician who plays a fiddle, a viol or a rebec under the chin](motion-people.md#a-musician-who-plays-a-fiddle-a-viol-or-a-rebec-under-the-chin): `createFiddlePlaying`
 - [a name over a door, a room's number, a word on a sign, a shop or a plinth](geometry-props-s-z.md#a-name-over-a-door-a-rooms-number-a-word-on-a-sign-a-shop-or-a-plinth): `letterRow`
-- [a narrow stair between two walls, steps up to a stage, a flight of stone steps with a hand rail](geometry-premises.md#a-narrow-stair-between-two-walls-steps-up-to-a-stage-a-flight-of-stone-steps-with-a-hand-rail): `blockFlight`
+- [a narrow stair between two walls, steps up to a stage, a flight of stone steps with a hand rail](geometry-premises-a-f.md#a-narrow-stair-between-two-walls-steps-up-to-a-stage-a-flight-of-stone-steps-with-a-hand-rail): `blockFlight`
 - [a narrow way split through rock, partly roofed, and a hewn wall across it](geometry-land-m-r.md#a-narrow-way-split-through-rock-partly-roofed-and-a-hewn-wall-across-it): `rockCleft`
 - [a neck and a chest in the shade of the head over them](rendering-materials.md#a-neck-and-a-chest-in-the-shade-of-the-head-over-them): `underHeadUniforms`
 - [a neck that turns with the head without a crease in the throat](motion-bodies.md#a-neck-that-turns-with-the-head-without-a-crease-in-the-throat): `neckBetween`
@@ -1009,11 +1014,11 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a picture on the browser's tab for a page or a world](runtime-pages.md#a-picture-on-the-browsers-tab-for-a-page-or-a-world): `tabIcon`
 - [a picture that fits its page and no more pixels than the device can draw](rendering-gpu.md#a-picture-that-fits-its-page-and-no-more-pixels-than-the-device-can-draw): `createViewportSizer`
 - [a picture that keeps its frame rate on every device](runtime-device.md#a-picture-that-keeps-its-frame-rate-on-every-device): `createQualityFit`
-- [a picture, a board or an extinguisher on the wall of a room with slanting walls or a corner in it, and not in the air before it](geometry-premises.md#a-picture-a-board-or-an-extinguisher-on-the-wall-of-a-room-with-slanting-walls-or-a-corner-in-it-and-not-in-the-air-before-it): `wallsBehind`
+- [a picture, a board or an extinguisher on the wall of a room with slanting walls or a corner in it, and not in the air before it](geometry-premises-s-z.md#a-picture-a-board-or-an-extinguisher-on-the-wall-of-a-room-with-slanting-walls-or-a-corner-in-it-and-not-in-the-air-before-it): `wallsBehind`
 - [a pier or a column clad in folded panels, for a hall](geometry-props-a-f.md#a-pier-or-a-column-clad-in-folded-panels-for-a-hall): `foldedPier`
 - [a pilaster, a cornice or a beam seated in a cliff's face](geometry-land-s-z.md#a-pilaster-a-cornice-or-a-beam-seated-in-a-cliffs-face): `wallSeat`
 - [a pillar of light over a place the visitor may go to](rendering-marks.md#a-pillar-of-light-over-a-place-the-visitor-may-go-to): `createWaypointBeacons`
-- [a pitched glass roof over a mall's street, an arcade or a market hall](geometry-premises.md#a-pitched-glass-roof-over-a-malls-street-an-arcade-or-a-market-hall): `readRidge`
+- [a pitched glass roof over a mall's street, an arcade or a market hall](geometry-premises-g-l.md#a-pitched-glass-roof-over-a-malls-street-an-arcade-or-a-market-hall): `readRidge`
 - [a place along a canal, and which way it runs there](geometry-towns-a-f.md#a-place-along-a-canal-and-which-way-it-runs-there): `canalSampleAt`
 - [a place on a beast's body where it holds a thing or carries a rider](rendering-bodies.md#a-place-on-a-beasts-body-where-it-holds-a-thing-or-carries-a-rider): `addSocket`
 - [a place that is busy at the change of a lesson, at noon and when offices close](motion-towns.md#a-place-that-is-busy-at-the-change-of-a-lesson-at-noon-and-when-offices-close): `shareAt`
@@ -1034,8 +1039,8 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a pool or a fountain's basin of any outline in a square, a park or a garden, sunk or raised](geometry-ground.md#a-pool-or-a-fountains-basin-of-any-outline-in-a-square-a-park-or-a-garden-sunk-or-raised): `roundOutline`
 - [a pool, a basin or a fountain's trough in a court or a garden](geometry-towns-a-f.md#a-pool-a-basin-or-a-fountains-trough-in-a-court-or-a-garden): `kerbedPool`
 - [a poor or a shunned house, stained and damp, with a mark on its door](geometry-towns-g-l.md#a-poor-or-a-shunned-house-stained-and-damp-with-a-mark-on-its-door): `createHouseNeglect`
-- [a porch on piers over a door, or a terrace that stands free of the ground](geometry-premises.md#a-porch-on-piers-over-a-door-or-a-terrace-that-stands-free-of-the-ground): `layPorch`
-- [a portico, a colonnade or a curved screen of columns](geometry-premises.md#a-portico-a-colonnade-or-a-curved-screen-of-columns): `layColonnade`
+- [a porch on piers over a door, or a terrace that stands free of the ground](geometry-premises-g-l.md#a-porch-on-piers-over-a-door-or-a-terrace-that-stands-free-of-the-ground): `layPorch`
+- [a portico, a colonnade or a curved screen of columns](geometry-premises-a-f.md#a-portico-a-colonnade-or-a-curved-screen-of-columns): `layColonnade`
 - [a pose of a figure that sits, kneels, rides, hangs or lies](motion-walking.md#a-pose-of-a-figure-that-sits-kneels-rides-hangs-or-lies): `sitPose`
 - [a poster, a banner's print, a notice or a name on a cloth, with words of my own](geometry-towns-m-r.md#a-poster-a-banners-print-a-notice-or-a-name-on-a-cloth-with-words-of-my-own): `layPrint`
 - [a pot, a jar or a cask of my own shape among a building's parts](geometry-props-s-z.md#a-pot-a-jar-or-a-cask-of-my-own-shape-among-a-buildings-parts): `vessel`
@@ -1064,7 +1069,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a ramp or a gangway that can be walked up](geometry-ground.md#a-ramp-or-a-gangway-that-can-be-walked-up): `addRampDeck`
 - [a renderer, a scene and a camera to begin a world with](rendering-gpu.md#a-renderer-a-scene-and-a-camera-to-begin-a-world-with): `createRenderContext`
 - [a restaurant or a bar laid out as I remember it, not in even rows](geometry-rooms.md#a-restaurant-or-a-bar-laid-out-as-i-remember-it-not-in-even-rows): `fromFront`
-- [a ribbed barrel vault with a strip of glass and half domes at the ends](geometry-premises.md#a-ribbed-barrel-vault-with-a-strip-of-glass-and-half-domes-at-the-ends): `buildBarrel`
+- [a ribbed barrel vault with a strip of glass and half domes at the ends](geometry-premises-a-f.md#a-ribbed-barrel-vault-with-a-strip-of-glass-and-half-domes-at-the-ends): `buildBarrel`
 - [a rider on foot who goes round the horse and not through it](motion-walking.md#a-rider-on-foot-who-goes-round-the-horse-and-not-through-it): `horseByRider`
 - [a rider who gets down from the horse](motion-people.md#a-rider-who-gets-down-from-the-horse): `createDismount`
 - [a rider who mounts and gets down from the horse](motion-people.md#a-rider-who-mounts-and-gets-down-from-the-horse): `byTheStirrup`
@@ -1082,9 +1087,9 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a roof of boards over an open shed or a hall with no ceiling, its rafters seen from within](geometry-towns-s-z.md#a-roof-of-boards-over-an-open-shed-or-a-hall-with-no-ceiling-its-rafters-seen-from-within): `beamRoof`
 - [a roof or a wall that falls in, beam by beam and stone by stone](rendering-props.md#a-roof-or-a-wall-that-falls-in-beam-by-beam-and-stone-by-stone): `createLoosePieces`
 - [a roof over a door or an entrance: a flat, folded, arched or glass canopy, on posts or hung from the wall](geometry-props-a-f.md#a-roof-over-a-door-or-an-entrance-a-flat-folded-arched-or-glass-canopy-on-posts-or-hung-from-the-wall): `entranceCanopy`
-- [a roof whose slopes fall inward to a court, a roof of sheet with standing seams, a roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step](geometry-premises.md#a-roof-whose-slopes-fall-inward-to-a-court-a-roof-of-sheet-with-standing-seams-a-roof-of-unequal-slopes-round-one-point-a-tent-shaped-roof-a-roof-that-ends-in-a-step): `roundSlopes`
+- [a roof whose slopes fall inward to a court, a roof of sheet with standing seams, a roof of unequal slopes round one point, a tent-shaped roof, a roof that ends in a step](geometry-premises-s-z.md#a-roof-whose-slopes-fall-inward-to-a-court-a-roof-of-sheet-with-standing-seams-a-roof-of-unequal-slopes-round-one-point-a-tent-shaped-roof-a-roof-that-ends-in-a-step): `roundSlopes`
 - [a roof whose tiles are seen one by one, whole or with a hole in it](geometry-towns-s-z.md#a-roof-whose-tiles-are-seen-one-by-one-whole-or-with-a-hole-in-it): `tiledSlope`
-- [a roof with a gable at both ends over a school, a hall or a shed, of tiles or of sheet with seams](geometry-premises.md#a-roof-with-a-gable-at-both-ends-over-a-school-a-hall-or-a-shed-of-tiles-or-of-sheet-with-seams): `gabledRoof`
+- [a roof with a gable at both ends over a school, a hall or a shed, of tiles or of sheet with seams](geometry-premises-g-l.md#a-roof-with-a-gable-at-both-ends-over-a-school-a-hall-or-a-shed-of-tiles-or-of-sheet-with-seams): `gabledRoof`
 - [a roof, a floor or a bridge that gives way under someone](rendering-props.md#a-roof-a-floor-or-a-bridge-that-gives-way-under-someone): `createBreakingFloor`
 - [a room or a cavern in living rock, with ways out of it, and what of it stops a visitor](geometry-land-m-r.md#a-room-or-a-cavern-in-living-rock-with-ways-out-of-it-and-what-of-it-stops-a-visitor): `rockChamber`
 - [a rope from waist to waist of climbers or prisoners who walk in a row](rendering-people.md#a-rope-from-waist-to-waist-of-climbers-or-prisoners-who-walk-in-a-row): `createTiedRope`
@@ -1139,18 +1144,19 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a skeletal spiral stair of bronze or iron, or a narrow winding stair of planks](geometry-towns-s-z.md#a-skeletal-spiral-stair-of-bronze-or-iron-or-a-narrow-winding-stair-of-planks): `windingStair`
 - [a skeleton of my own proportions for a movement to turn: a child, a giant, a puppet, four arms](geometry-bodies.md#a-skeleton-of-my-own-proportions-for-a-movement-to-turn-a-child-a-giant-a-puppet-four-arms): `skeletonOf`
 - [a skirt or a dress on somebody who sits](motion-people.md#a-skirt-or-a-dress-on-somebody-who-sits): `foldSkirt`
-- [a skirting, a line along a painted wall, battens or grooves along the walls of a hall, a frame round a doorway](geometry-premises.md#a-skirting-a-line-along-a-painted-wall-battens-or-grooves-along-the-walls-of-a-hall-a-frame-round-a-doorway): `trimWall`
+- [a skirting, a line along a painted wall, battens or grooves along the walls of a hall, a frame round a doorway](geometry-premises-s-z.md#a-skirting-a-line-along-a-painted-wall-battens-or-grooves-along-the-walls-of-a-hall-a-frame-round-a-doorway): `trimWall`
 - [a skull of my own, of a person or a beast](geometry-props-a-f.md#a-skull-of-my-own-of-a-person-or-a-beast): `beastSkull`
-- [a skylight on a tent roof, a glass lantern over a hall](geometry-premises.md#a-skylight-on-a-tent-roof-a-glass-lantern-over-a-hall): `readLantern`
+- [a skylight on a tent roof, a glass lantern over a hall](geometry-premises-m-r.md#a-skylight-on-a-tent-roof-a-glass-lantern-over-a-hall): `readLantern`
 - [a skyscraper that steps back as it rises](geometry-towns-s-z.md#a-skyscraper-that-steps-back-as-it-rises): `massesOf`
 - [a slaughtered sheep, a goat or game hung up by its hind legs](geometry-props-s-z.md#a-slaughtered-sheep-a-goat-or-game-hung-up-by-its-hind-legs): `strungBeast`
 - [a sleeping gallery on a flat roof](geometry-towns-g-l.md#a-sleeping-gallery-on-a-flat-roof): `galleryParts`
-- [a sloping eave on ribs along a wall, a cloister or a platform](geometry-premises.md#a-sloping-eave-on-ribs-along-a-wall-a-cloister-or-a-platform): `layRibbedEave`
+- [a sloping eave on ribs along a wall, a cloister or a platform](geometry-premises-m-r.md#a-sloping-eave-on-ribs-along-a-wall-a-cloister-or-a-platform): `layRibbedEave`
 - [a small lizard on a wall or a stone](geometry-animals.md#a-small-lizard-on-a-wall-or-a-stone): `lizardBody`
 - [a smooth face of rock before a land's own steep wall](geometry-land-g-l.md#a-smooth-face-of-rock-before-a-lands-own-steep-wall): `rolledWall`
 - [a snake whose body follows its head round every bend](motion-animals.md#a-snake-whose-body-follows-its-head-round-every-bend): `SerpentPath`
 - [a sofa, an upholstered armchair, a seat with a high soft back](geometry-props-s-z.md#a-sofa-an-upholstered-armchair-a-seat-with-a-high-soft-back): `sofa`
 - [a sound shell, a canopy of wood over a stage or a bandstand, a ceiling in stepped rings with lamps](geometry-towns-a-f.md#a-sound-shell-a-canopy-of-wood-over-a-stage-or-a-bandstand-a-ceiling-in-stepped-rings-with-lamps): `acousticCanopy`
+- [a space frame of rods and ball joints under a wide roof](geometry-props-s-z.md#a-space-frame-of-rods-and-ball-joints-under-a-wide-roof): `spaceFrame`
 - [a spearman who levels the spear in both hands and raises the shield](motion-fights.md#a-spearman-who-levels-the-spear-in-both-hands-and-raises-the-shield): `shieldArm`
 - [a spider's web across a street, a gorge or a ruined tower, seen from below or from far off](geometry-animals.md#a-spiders-web-across-a-street-a-gorge-or-a-ruined-tower-seen-from-below-or-from-far-off): `buildHungWeb`
 - [a spiders' lair, or someone wrapped in web](rendering-props.md#a-spiders-lair-or-someone-wrapped-in-web): `createSilkFall`
@@ -1171,7 +1177,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a steel arch with lettering between piers, a word round a circle, a polygonal badge with a round hole](geometry-props-a-f.md#a-steel-arch-with-lettering-between-piers-a-word-round-a-circle-a-polygonal-badge-with-a-round-hole): `archFrame`
 - [a steep cut in a hillside held by weathered concrete, with a guarded upper edge](geometry-towns-m-r.md#a-steep-cut-in-a-hillside-held-by-weathered-concrete-with-a-guarded-upper-edge): `retainingWall`
 - [a stone bridge of one arch over a stream or a gorge](geometry-towns-a-f.md#a-stone-bridge-of-one-arch-over-a-stream-or-a-gorge): `buildStoneBridge`
-- [a storey parted into rooms by a few lines](geometry-premises.md#a-storey-parted-into-rooms-by-a-few-lines): `cutRooms`
+- [a storey parted into rooms by a few lines](geometry-premises-m-r.md#a-storey-parted-into-rooms-by-a-few-lines): `cutRooms`
 - [a storm's cloud that closes over the whole sky and opens again](rendering-sky.md#a-storms-cloud-that-closes-over-the-whole-sky-and-opens-again): `createCloudLid`
 - [a stove, a steel worktop, a hood, a sink, wire shelves or a refrigerator, for a kitchen, a laundry or a laboratory](geometry-props-g-l.md#a-stove-a-steel-worktop-a-hood-a-sink-wire-shelves-or-a-refrigerator-for-a-kitchen-a-laundry-or-a-laboratory): `stoveBody`
 - [a strange sky of stars, suns and clouds of light](rendering-sky.md#a-strange-sky-of-stars-suns-and-clouds-of-light): `createStarSphere`
@@ -1244,7 +1250,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a wagon, a rock or a crate that slides off a bridge, a cliff or a deck](motion-physics.md#a-wagon-a-rock-or-a-crate-that-slides-off-a-bridge-a-cliff-or-a-deck): `createEdgeFall`
 - [a waiter with a tray, a street seller, a street musician, a police officer, a ticket seller or an angler among a town's people](geometry-people-s-z.md#a-waiter-with-a-tray-a-street-seller-a-street-musician-a-police-officer-a-ticket-seller-or-an-angler-among-a-towns-people): `tradesOf`
 - [a walk of boards on piles round a pond or along a bank](geometry-towns-a-f.md#a-walk-of-boards-on-piles-round-a-pond-or-along-a-bank): `boardwalk`
-- [a wall corner without a sharp edge, a worn edge of plaster](geometry-premises.md#a-wall-corner-without-a-sharp-edge-a-worn-edge-of-plaster): `layBead`
+- [a wall corner without a sharp edge, a worn edge of plaster](geometry-premises-s-z.md#a-wall-corner-without-a-sharp-edge-a-worn-edge-of-plaster): `layBead`
 - [a wall of cut stone, whole or ragged, a paved floor or a broken column](geometry-towns-m-r.md#a-wall-of-cut-stone-whole-or-ragged-a-paved-floor-or-a-broken-column): `buildAshlarWall`
 - [a wall of dressed stone, a buttress, a round tower, an arched gateway, a long stair, a paved floor, a parapet with merlons, spikes on a wall against climbers](geometry-towns-m-r.md#a-wall-of-dressed-stone-a-buttress-a-round-tower-an-arched-gateway-a-long-stair-a-paved-floor-a-parapet-with-merlons-spikes-on-a-wall-against-climbers): `courseWall`
 - [a wall of dust or mist that stands round a place](geometry-rooms.md#a-wall-of-dust-or-mist-that-stands-round-a-place): `dustCurtainArrays`
@@ -1259,7 +1265,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a wall or a maze of living roots, or roots that lie over the ground like a net](geometry-plants.md#a-wall-or-a-maze-of-living-roots-or-roots-that-lie-over-the-ground-like-a-net): `rootWall`
 - [a wall or a tower that leans before it falls, or a slab, a lid or a door that is heaved over on its edge](motion-machines.md#a-wall-or-a-tower-that-leans-before-it-falls-or-a-slab-a-lid-or-a-door-that-is-heaved-over-on-its-edge): `createFootLean`
 - [a wall or a walled yard on uneven ground, that nobody walks through](geometry-towns-s-z.md#a-wall-or-a-walled-yard-on-uneven-ground-that-nobody-walks-through): `createWallRuns`
-- [a wall that leans outward, a battered wall, an outside wider at its top than at its foot](geometry-premises.md#a-wall-that-leans-outward-a-battered-wall-an-outside-wider-at-its-top-than-at-its-foot): `leansOf`
+- [a wall that leans outward, a battered wall, an outside wider at its top than at its foot](geometry-premises-g-l.md#a-wall-that-leans-outward-a-battered-wall-an-outside-wider-at-its-top-than-at-its-foot): `leansOf`
 - [a wall under ivy or creeper](geometry-props-s-z.md#a-wall-under-ivy-or-creeper): `wallCreeper`
 - [a wall with round-headed openings in tiers, a barrel skylight, the parapet or rail of a gallery, a terrace or a stair](geometry-props-g-l.md#a-wall-with-round-headed-openings-in-tiers-a-barrel-skylight-the-parapet-or-rail-of-a-gallery-a-terrace-or-a-stair): `piercedWall`
 - [a wall, a gate or a court sheathed in the light of a power](rendering-effects.md#a-wall-a-gate-or-a-court-sheathed-in-the-light-of-a-power): `createWallSheen`
@@ -1283,7 +1289,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a whole land's ground: turf, rock, fields, trails, a paved town, a camp, a lake's shore, and the plain past its border](rendering-land.md#a-whole-lands-ground-turf-rock-fields-trails-a-paved-town-a-camp-a-lakes-shore-and-the-plain-past-its-border): `createSettledGround`
 - [a wicker or rattan chair for a garden, a court or a terrace](geometry-props-s-z.md#a-wicker-or-rattan-chair-for-a-garden-a-court-or-a-terrace): `wovenChair`
 - [a windlass, a rope, a hook with its load or a counterweight for a machine of my own](geometry-machines.md#a-windlass-a-rope-a-hook-with-its-load-or-a-counterweight-for-a-machine-of-my-own): `trestles`
-- [a window with a casement, a transom or a glass door beside a fixed pane, and a glazed strip over many storeys with panels between](geometry-premises.md#a-window-with-a-casement-a-transom-or-a-glass-door-beside-a-fixed-pane-and-a-glazed-strip-over-many-storeys-with-panels-between): `lightsOf`
+- [a window with a casement, a transom or a glass door beside a fixed pane, and a glazed strip over many storeys with panels between](geometry-premises-a-f.md#a-window-with-a-casement-a-transom-or-a-glass-door-beside-a-fixed-pane-and-a-glazed-strip-over-many-storeys-with-panels-between): `lightsOf`
 - [a windowless palace, a jumbled keep: blind masses of stone with thrust-out upper walls, ledges and broken roofs](geometry-towns-a-f.md#a-windowless-palace-a-jumbled-keep-blind-masses-of-stone-with-thrust-out-upper-walls-ledges-and-broken-roofs): `blindMass`
 - [a wing, a feather or a bird's head by itself](geometry-animals.md#a-wing-a-feather-or-a-birds-head-by-itself): `birdPart`
 - [a wood seen from afar, each tree one picture of itself](rendering-batches.md#a-wood-seen-from-afar-each-tree-one-picture-of-itself): `bakeTreeImpostorRow`
@@ -1330,9 +1336,10 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [an upper floor of timber that leans out over the street on brackets or struts](geometry-towns-m-r.md#an-upper-floor-of-timber-that-leans-out-over-the-street-on-brackets-or-struts): `rubbleStorey`
 - [another head, hand, arm, leg or foot for a person, or horns, a tail and wings beside them](geometry-people-m-r.md#another-head-hand-arm-leg-or-foot-for-a-person-or-horns-a-tail-and-wings-beside-them): `putParts`
 - [arms and legs that never snap when somebody is told to do something else](motion-bodies.md#arms-and-legs-that-never-snap-when-somebody-is-told-to-do-something-else): `createLimbEase`
-- [balconies and loggias on the front of a house of flats told as data, some glazed in, lived in](geometry-premises.md#balconies-and-loggias-on-the-front-of-a-house-of-flats-told-as-data-some-glazed-in-lived-in): `balconyPlaces`
+- [balconies and loggias on the front of a house of flats told as data, some glazed in, lived in](geometry-premises-a-f.md#balconies-and-loggias-on-the-front-of-a-house-of-flats-told-as-data-some-glazed-in-lived-in): `balconyPlaces`
 - [balconies of iron, stone or glass on a house front, with flowers, washing and air conditioners](geometry-towns-a-f.md#balconies-of-iron-stone-or-glass-on-a-house-front-with-flowers-washing-and-air-conditioners): `buildBalcony`
 - [banks, ramps and fords that go under as the water rises](geometry-land-a-f.md#banks-ramps-and-fords-that-go-under-as-the-water-rises): `drowning`
+- [bare earth where something was torn down, with a ragged edge, patches, wheel marks and weeds](geometry-ground.md#bare-earth-where-something-was-torn-down-with-a-ragged-edge-patches-wheel-marks-and-weeds): `bareLot`
 - [bare rock, scree and old snow where a slope is too steep for grass](geometry-land-g-l.md#bare-rock-scree-and-old-snow-where-a-slope-is-too-steep-for-grass): `SLOPE_PAINT`
 - [barnacles on a beast, a hull or a rock](geometry-animals.md#barnacles-on-a-beast-a-hull-or-a-rock): `barnacle`
 - [barnacles, mussels or other growth on the hull of a ship that has long been at sea](geometry-props-g-l.md#barnacles-mussels-or-other-growth-on-the-hull-of-a-ship-that-has-long-been-at-sea): `hullShells`
@@ -1386,7 +1393,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [crystals, ore or glints of quartz in the walls of a cave or a cliff](geometry-props-s-z.md#crystals-ore-or-glints-of-quartz-in-the-walls-of-a-cave-or-a-cliff): `setVeinCrystals`
 - [cushions of moss round a pool, a spring or a flagstone](geometry-props-m-r.md#cushions-of-moss-round-a-pool-a-spring-or-a-flagstone): `mossCushions`
 - [daylight falling through a hole in a roof, seen in the air](rendering-rooms.md#daylight-falling-through-a-hole-in-a-roof-seen-in-the-air): `createLightShaft`
-- [daylight from above in a room under a flat roof](geometry-premises.md#daylight-from-above-in-a-room-under-a-flat-roof): `roofLightsOver`
+- [daylight from above in a room under a flat roof](geometry-premises-m-r.md#daylight-from-above-in-a-room-under-a-flat-roof): `roofLightsOver`
 - [detail that comes and goes as one, though a world keeps it in several lists](runtime-frames.md#detail-that-comes-and-goes-as-one-though-a-world-keeps-it-in-several-lists): `listTogether`
 - [dice or coins cast, that must fall as told](rendering-props.md#dice-or-coins-cast-that-must-fall-as-told): `createThrownThings`
 - [distant trees drawn together from one atlas](rendering-batches.md#distant-trees-drawn-together-from-one-atlas): `createTreeImpostorBatch`
@@ -1481,13 +1488,13 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [ledges of exposed stone or a spill of scree beside a street](geometry-towns-m-r.md#ledges-of-exposed-stone-or-a-spill-of-scree-beside-a-street): `buildRockOutcrop`
 - [left and right not to be mixed up when a body is mirrored or turned](motion-bodies.md#left-and-right-not-to-be-mixed-up-when-a-body-is-mirrored-or-turned): `armOn`
 - [levels of quality between Medium and High, one small part of the picture at a time](runtime-device.md#levels-of-quality-between-medium-and-high-one-small-part-of-the-picture-at-a-time): `createQualityLadder`
-- [light out of doors and windows on the ground before a house by night](geometry-premises.md#light-out-of-doors-and-windows-on-the-ground-before-a-house-by-night): `frontGlows`
+- [light out of doors and windows on the ground before a house by night](geometry-premises-a-f.md#light-out-of-doors-and-windows-on-the-ground-before-a-house-by-night): `frontGlows`
 - [light winding in the faces of a crystal, a gate or a gem as large as a house](rendering-light.md#light-winding-in-the-faces-of-a-crystal-a-gate-or-a-gem-as-large-as-a-house): `createFacetLights`
 - [lines along the edge of a road, a yellow kerb line, a pavement beside a road, a paved median or traffic island](geometry-ground.md#lines-along-the-edge-of-a-road-a-yellow-kerb-line-a-pavement-beside-a-road-a-paved-median-or-traffic-island): `dressKerbs`
 - [lines painted on a floor, a board or a page: a court's, a car park's, a drawing's](geometry-props-m-r.md#lines-painted-on-a-floor-a-board-or-a-page-a-courts-a-car-parks-a-drawings): `arcOf`
 - [living roots that seize a man, a house or a grave; a burnt body](geometry-props-g-l.md#living-roots-that-seize-a-man-a-house-or-a-grave-a-burnt-body): `graspingRoots`
 - [lockers, a changing bench, showers, a row of taps or a shoe rack](geometry-props-s-z.md#lockers-a-changing-bench-showers-a-row-of-taps-or-a-shoe-rack): `lockers`
-- [loggias cut into the wall of a house of flats, or its open staircase, one over another](geometry-premises.md#loggias-cut-into-the-wall-of-a-house-of-flats-or-its-open-staircase-one-over-another): `loggiaHoles`
+- [loggias cut into the wall of a house of flats, or its open staircase, one over another](geometry-premises-a-f.md#loggias-cut-into-the-wall-of-a-house-of-flats-or-its-open-staircase-one-over-another): `loggiaHoles`
 - [lowered kerbs where walks cross a street or end at a car park](geometry-ground.md#lowered-kerbs-where-walks-cross-a-street-or-end-at-a-car-park): `pathAprons`
 - [many dead or sleeping beasts over hilly ground](rendering-props.md#many-dead-or-sleeping-beasts-over-hilly-ground): `layBodies`
 - [many goods in a shop or a store without a mesh for each](geometry-props-s-z.md#many-goods-in-a-shop-or-a-store-without-a-mesh-for-each): `gatherStock`
@@ -1521,10 +1528,10 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [one person who looks at whoever comes near, greets them, and looks about while nobody does](motion-people.md#one-person-who-looks-at-whoever-comes-near-greets-them-and-looks-about-while-nobody-does): `createAttention`
 - [one picture of many trees from every side, for woods far off](rendering-batches.md#one-picture-of-many-trees-from-every-side-for-woods-far-off): `createTreeImpostorAtlas`
 - [one table of what every level of quality draws with on each device](runtime-device.md#one-table-of-what-every-level-of-quality-draws-with-on-each-device): `createQualityLevels`
-- [one wall of a large building, its windows with their bars, its piers and its crown](geometry-premises.md#one-wall-of-a-large-building-its-windows-with-their-bars-its-piers-and-its-crown): `buildFront`
+- [one wall of a large building, its windows with their bars, its piers and its crown](geometry-premises-a-f.md#one-wall-of-a-large-building-its-windows-with-their-bars-its-piers-and-its-crown): `buildFront`
 - [one wide still mesh of which only what is in view is drawn](rendering-batches.md#one-wide-still-mesh-of-which-only-what-is-in-view-is-drawn): `tiledMesh`
 - [only the copies that are near packed into one draw](rendering-batches.md#only-the-copies-that-are-near-packed-into-one-draw): `packedMesh`
-- [only the rooms drawn that can be seen, through doors and windows](geometry-premises.md#only-the-rooms-drawn-that-can-be-seen-through-doors-and-windows): `createRoomSight`
+- [only the rooms drawn that can be seen, through doors and windows](geometry-premises-m-r.md#only-the-rooms-drawn-that-can-be-seen-through-doors-and-windows): `createRoomSight`
 - [outcrops and fallen rock along the uphill side of a mountain road](geometry-land-s-z.md#outcrops-and-fallen-rock-along-the-uphill-side-of-a-mountain-road): `trailCuttings`
 - [paint, tattoos or a pattern on the skin of a body](geometry-people-s-z.md#paint-tattoos-or-a-pattern-on-the-skin-of-a-body): `mixSkin`
 - [paired bowling lanes with gutters, pin spots, tenpins and a numbered masking unit](geometry-props-a-f.md#paired-bowling-lanes-with-gutters-pin-spots-tenpins-and-a-numbered-masking-unit): `lanePair`
@@ -1557,11 +1564,12 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [people with a phone in the hand, taking pictures, waving or on a bicycle](motion-crowds.md#people-with-a-phone-in-the-hand-taking-pictures-waving-or-on-a-bicycle): `SNAP_MANNERS`
 - [people with four arms, or six](geometry-people-m-r.md#people-with-four-arms-or-six): `growArms`
 - [people, beasts or machines of my world on its screens, posters and advertisements, moving](rendering-light.md#people-beasts-or-machines-of-my-world-on-its-screens-posters-and-advertisements-moving): `createScreenCast`
-- [pictures that climb with a stair, something on the wall of a landing](geometry-premises.md#pictures-that-climb-with-a-stair-something-on-the-wall-of-a-landing): `climbsAlong`
+- [pictures that climb with a stair, something on the wall of a landing](geometry-premises-s-z.md#pictures-that-climb-with-a-stair-something-on-the-wall-of-a-landing): `climbsAlong`
 - [places a land keeps as they are, off which its fields and its rain stay](geometry-land-g-l.md#places-a-land-keeps-as-they-are-off-which-its-fields-and-its-rain-stay): `createClearings`
 - [places for people to sit in a ring, on a step, on a wall, about a lawn](motion-towns.md#places-for-people-to-sit-in-a-ring-on-a-step-on-a-wall-about-a-lawn): `ringOf`
 - [plain painted things, or far stand-ins, with no texture](rendering-materials.md#plain-painted-things-or-far-stand-ins-with-no-texture): `createDullMaterial`
 - [planks and spars afloat after a wreck, jammed in a channel or heaped along a flood's edge](geometry-props-a-f.md#planks-and-spars-afloat-after-a-wreck-jammed-in-a-channel-or-heaped-along-a-floods-edge): `flotsam`
+- [plastic shell seats in a row, for a stand, a waiting room or a stop, in blocks of colour](geometry-props-s-z.md#plastic-shell-seats-in-a-row-for-a-stand-a-waiting-room-or-a-stop-in-blocks-of-colour): `shellSeats`
 - [pools of light on the ground under a town's lamps, without a light for each](math-light.md#pools-of-light-on-the-ground-under-a-towns-lamps-without-a-light-for-each): `lampTexels`
 - [positions beside a curved kerb, or parallel parking clear of junctions](geometry-ground.md#positions-beside-a-curved-kerb-or-parallel-parking-clear-of-junctions): `kerbPlaces`
 - [posts, people or trees at even or uneven steps along a line](math-plane.md#posts-people-or-trees-at-even-or-uneven-steps-along-a-line): `placesAlong`
@@ -1570,7 +1578,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [quality for phone and desk that fits itself to the device](rendering-world.md#quality-for-phone-and-desk-that-fits-itself-to-the-device): `createWorldQuality`
 - [quarters of tall flats on the horizon](geometry-towns-a-f.md#quarters-of-tall-flats-on-the-horizon): `buildFarFlats`
 - [rails round the exposed sides of a stair landing](geometry-ground.md#rails-round-the-exposed-sides-of-a-stair-landing): `layLandingRails`
-- [raised bands of stone, clay or metal over a door or along a wall](geometry-premises.md#raised-bands-of-stone-clay-or-metal-over-a-door-or-along-a-wall): `buildRelief`
+- [raised bands of stone, clay or metal over a door or along a wall](geometry-premises-a-f.md#raised-bands-of-stone-clay-or-metal-over-a-door-or-along-a-wall): `buildRelief`
 - [recycling bins in several colours, a wooden hut and bowls for street cats and dogs](geometry-towns-g-l.md#recycling-bins-in-several-colours-a-wooden-hut-and-bowls-for-street-cats-and-dogs): `RECYCLED`
 - [reed walls and thatch for a hut](geometry-towns-m-r.md#reed-walls-and-thatch-for-a-hut): `reedWall`
 - [rings on a pool or a pond where a hand, a stone or a foot touches it, at a moment of a film's own](rendering-water.md#rings-on-a-pool-or-a-pond-where-a-hand-a-stone-or-a-foot-touches-it-at-a-moment-of-a-films-own): `createWaterRings`
@@ -1593,9 +1601,9 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [seats side by side on one beam, for a waiting room or a station](geometry-props-a-f.md#seats-side-by-side-on-one-beam-for-a-waiting-room-or-a-station): `seatBeam`
 - [seats, a dashboard and a steering wheel, or the inside of a bus](geometry-vehicles.md#seats-a-dashboard-and-a-steering-wheel-or-the-inside-of-a-bus): `carSeats`
 - [seats, doors or guards at even distances round a hall or a fire](math-plane.md#seats-doors-or-guards-at-even-distances-round-a-hall-or-a-fire): `placesOnArc`
-- [security cameras, bulkhead lamps, wifi boxes, alarm boxes and meter boxes on the walls of a house](geometry-premises.md#security-cameras-bulkhead-lamps-wifi-boxes-alarm-boxes-and-meter-boxes-on-the-walls-of-a-house): `layWallService`
+- [security cameras, bulkhead lamps, wifi boxes, alarm boxes and meter boxes on the walls of a house](geometry-premises-s-z.md#security-cameras-bulkhead-lamps-wifi-boxes-alarm-boxes-and-meter-boxes-on-the-walls-of-a-house): `layWallService`
 - [several geometries of one material as one mesh](geometry-meshes.md#several-geometries-of-one-material-as-one-mesh): `joinGeometries`
-- [several storeys with the same walls and other rooms in them, their doors numbered](geometry-premises.md#several-storeys-with-the-same-walls-and-other-rooms-in-them-their-doors-numbered): `roomsTold`
+- [several storeys with the same walls and other rooms in them, their doors numbered](geometry-premises-m-r.md#several-storeys-with-the-same-walls-and-other-rooms-in-them-their-doors-numbered): `roomsTold`
 - [shader programs for a new quality level](rendering-loading.md#shader-programs-for-a-new-quality-level): `createLevelPrograms`
 - [shaders all built behind the loading bar, and a few at a time after it](rendering-loading.md#shaders-all-built-behind-the-loading-bar-and-a-few-at-a-time-after-it): `createCompilationSchedule`
 - [shaders put to use a few at a time, so that none holds a frame](runtime-loading.md#shaders-put-to-use-a-few-at-a-time-so-that-none-holds-a-frame): `createFirstUse`
@@ -1630,6 +1638,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [somebody who gets up from the ground by himself, or lies down on it](motion-people.md#somebody-who-gets-up-from-the-ground-by-himself-or-lies-down-on-it): `createFigureGroundChange`
 - [somebody who holds a cup level and sets it down on a table](motion-people.md#somebody-who-holds-a-cup-level-and-sets-it-down-on-a-table): `cupShare`
 - [somebody who is left-handed, or a scar on the right side of a face](geometry-people-g-l.md#somebody-who-is-left-handed-or-a-scar-on-the-right-side-of-a-face): `isRightHanded`
+- [somebody who is moved or steps aside and must not come out behind a thin wall](motion-towns.md#somebody-who-is-moved-or-steps-aside-and-must-not-come-out-behind-a-thin-wall): `isOpenBetween`
 - [somebody who nods now and then while another talks](motion-people.md#somebody-who-nods-now-and-then-while-another-talks): `nodAt`
 - [somebody who sits down or stands up as a body does, the trunk forward first](motion-people.md#somebody-who-sits-down-or-stands-up-as-a-body-does-the-trunk-forward-first): `poseUnderWay`
 - [somebody who sits for long and shifts a little, or turns to who speaks](motion-people.md#somebody-who-sits-for-long-and-shifts-a-little-or-turns-to-who-speaks): `restingPostureDrift`
@@ -1659,7 +1668,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [stacks of books or files, an end panel, sloped shelves for journals, a cart for returns](geometry-props-s-z.md#stacks-of-books-or-files-an-end-panel-sloped-shelves-for-journals-a-cart-for-returns): `bookRun`
 - [standing groups clear of other parties and passing walkers](motion-towns.md#standing-groups-clear-of-other-parties-and-passing-walkers): `spaceStays`
 - [steam from a manhole, a pipe, a food cart](rendering-effects.md#steam-from-a-manhole-a-pipe-a-food-cart): `createSteam`
-- [stepped paving in an open court with level walks beside it](geometry-premises.md#stepped-paving-in-an-open-court-with-level-walks-beside-it): `sunkenCourt`
+- [stepped paving in an open court with level walks beside it](geometry-premises-s-z.md#stepped-paving-in-an-open-court-with-level-walks-beside-it): `sunkenCourt`
 - [steps in the open: before a door, up a park or a lane, with landings, side walls and rails](geometry-ground.md#steps-in-the-open-before-a-door-up-a-park-or-a-lane-with-landings-side-walls-and-rails): `layFlight`
 - [steps, paths and trees' beds that end at the kerb of a road and never lie on it](geometry-ground.md#steps-paths-and-trees-beds-that-end-at-the-kerb-of-a-road-and-never-lie-on-it): `stopsAtKerbs`
 - [stocks or a pillory on a square, in a court or before a gaol](geometry-props-s-z.md#stocks-or-a-pillory-on-a-square-in-a-court-or-before-a-gaol): `stocks`
@@ -1675,7 +1684,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [tents, huts or beasts of a few triangles where they are far away](geometry-builder.md#tents-huts-or-beasts-of-a-few-triangles-where-they-are-far-away): `farFormArrays`
 - [terraces, banks and cuttings that a coarse height file has smoothed away](geometry-maps.md#terraces-banks-and-cuttings-that-a-coarse-height-file-has-smoothed-away): `holdHeights`
 - [the arches of a porch, a cloister or a bridge whose curve is seen from near by](geometry-towns-a-f.md#the-arches-of-a-porch-a-cloister-or-a-bridge-whose-curve-is-seen-from-near-by): `archWall`
-- [the back and the roof of a large house that do not look new from the box](geometry-premises.md#the-back-and-the-roof-of-a-large-house-that-do-not-look-new-from-the-box): `houseServices`
+- [the back and the roof of a large house that do not look new from the box](geometry-premises-a-f.md#the-back-and-the-roof-of-a-large-house-that-do-not-look-new-from-the-box): `houseServices`
 - [the beasts of my world shaded by its own noise, or its own breeds given to a builder](geometry-animals.md#the-beasts-of-my-world-shaded-by-its-own-noise-or-its-own-breeds-given-to-a-builder): `animalNoise`
 - [the bed of a dried sea, its old shorelines, salt pans and dunes](geometry-land-g-l.md#the-bed-of-a-dried-sea-its-old-shorelines-salt-pans-and-dunes): `createDryBasin`
 - [the bend a running herd takes to get from one place to another](motion-herds.md#the-bend-a-running-herd-takes-to-get-from-one-place-to-another): `bezier`
@@ -1697,7 +1706,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the country and the sea past a land's edge, as meshes](rendering-land.md#the-country-and-the-sea-past-a-lands-edge-as-meshes): `landEdgeMesh`
 - [the dark mouth of a pit, a cellar or a well on ground that is not cut](rendering-land.md#the-dark-mouth-of-a-pit-a-cellar-or-a-well-on-ground-that-is-not-cut): `layDarkMouths`
 - [the depth of a sea or a flood before a coast of my own, for the water's material](rendering-water.md#the-depth-of-a-sea-or-a-flood-before-a-coast-of-my-own-for-the-waters-material): `waterDepthMap`
-- [the doors of a building with rooms, hung in its walls and ready to move](geometry-premises.md#the-doors-of-a-building-with-rooms-hung-in-its-walls-and-ready-to-move): `hangDoor`
+- [the doors of a building with rooms, hung in its walls and ready to move](geometry-premises-g-l.md#the-doors-of-a-building-with-rooms-hung-in-its-walls-and-ready-to-move): `hangDoor`
 - [the doors of a room that open for whoever comes](rendering-rooms.md#the-doors-of-a-room-that-open-for-whoever-comes): `createRoomDoors`
 - [the dress of a place or a time, used by many looks](geometry-people-s-z.md#the-dress-of-a-place-or-a-time-used-by-many-looks): `tailor`
 - [the dried dead in a net, on a gallows or along a desert road, seen from some way off](geometry-props-a-f.md#the-dried-dead-in-a-net-on-a-gallows-or-along-a-desert-road-seen-from-some-way-off): `layDriedBody`
@@ -1708,11 +1717,11 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the fires, smokes and mists of a town, only those near by at work](runtime-towns.md#the-fires-smokes-and-mists-of-a-town-only-those-near-by-at-work): `fireOnCoals`
 - [the first of my people made as quickly as those who come after](geometry-people-m-r.md#the-first-of-my-people-made-as-quickly-as-those-who-come-after): `peopleKit`
 - [the first picture comes sooner, for the card makes its largest shaders while the page is still building](rendering-loading.md#the-first-picture-comes-sooner-for-the-card-makes-its-largest-shaders-while-the-page-is-still-building): `drawAhead`
-- [the floor plan of the storey one stands on, for a map](geometry-premises.md#the-floor-plan-of-the-storey-one-stands-on-for-a-map): `sketchFloor`
+- [the floor plan of the storey one stands on, for a map](geometry-premises-a-f.md#the-floor-plan-of-the-storey-one-stands-on-for-a-map): `sketchFloor`
 - [the floor underfoot and the sounds about, the same question in a land and in a room](motion-solids.md#the-floor-underfoot-and-the-sounds-about-the-same-question-in-a-land-and-in-a-room): `stoneUnder`
-- [the floor, walls, ceiling and stairs of a room told in a plan](geometry-premises.md#the-floor-walls-ceiling-and-stairs-of-a-room-told-in-a-plan): `buildCell`
-- [the floors of a house that are all but alike, each told in a row](geometry-premises.md#the-floors-of-a-house-that-are-all-but-alike-each-told-in-a-row): `storeyRooms`
-- [the floors, walls and stairs of a building with rooms, to walk on and be stopped by](geometry-premises.md#the-floors-walls-and-stairs-of-a-building-with-rooms-to-walk-on-and-be-stopped-by): `buildingSolids`
+- [the floor, walls, ceiling and stairs of a room told in a plan](geometry-premises-m-r.md#the-floor-walls-ceiling-and-stairs-of-a-room-told-in-a-plan): `buildCell`
+- [the floors of a house that are all but alike, each told in a row](geometry-premises-s-z.md#the-floors-of-a-house-that-are-all-but-alike-each-told-in-a-row): `storeyRooms`
+- [the floors, walls and stairs of a building with rooms, to walk on and be stopped by](geometry-premises-a-f.md#the-floors-walls-and-stairs-of-a-building-with-rooms-to-walk-on-and-be-stopped-by): `buildingSolids`
 - [the foot of a cliff, the way a slope falls, the first spot on a way that is as I want it](geometry-land-g-l.md#the-foot-of-a-cliff-the-way-a-slope-falls-the-first-spot-on-a-way-that-is-as-i-want-it): `fallOfGround`
 - [the foundations of a house or low walls laid bare on uneven ground, an old floor of heaved flagstones](geometry-props-a-f.md#the-foundations-of-a-house-or-low-walls-laid-bare-on-uneven-ground-an-old-floor-of-heaved-flagstones): `wallFeet`
 - [the fragments of a broken giant, moon, crystal or berg that float in the air](geometry-props-s-z.md#the-fragments-of-a-broken-giant-moon-crystal-or-berg-that-float-in-the-air): `splinteredMass`
@@ -1728,7 +1737,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the ground that splits open and glows](rendering-land.md#the-ground-that-splits-open-and-glows): `createGroundCracks`
 - [the ground's chunks drawn as one mesh, late in the frame where houses and trees cover much of it](rendering-batches.md#the-grounds-chunks-drawn-as-one-mesh-late-in-the-frame-where-houses-and-trees-cover-much-of-it): `groundBatches`
 - [the hands of a person who stands about, drinks, reads a message or talks](motion-people.md#the-hands-of-a-person-who-stands-about-drinks-reads-a-message-or-talks): `createStandingHands`
-- [the head of a stair or a lift, a tank room or a shaft on a roof](geometry-premises.md#the-head-of-a-stair-or-a-lift-a-tank-room-or-a-shaft-on-a-roof): `layRoofHouses`
+- [the head of a stair or a lift, a tank room or a shaft on a roof](geometry-premises-m-r.md#the-head-of-a-stair-or-a-lift-a-tank-room-or-a-shaft-on-a-roof): `layRoofHouses`
 - [the height of a ship's deck, a raft or a platform under somebody's feet while it rides and rolls](motion-ships.md#the-height-of-a-ships-deck-a-raft-or-a-platform-under-somebodys-feet-while-it-rides-and-rolls): `createRidingDeck`
 - [the hours of sunrise, noon, sunset and twilight for a place and a day](math-light.md#the-hours-of-sunrise-noon-sunset-and-twilight-for-a-place-and-a-day): `dayOfYear`
 - [the house of a lift, the head of the stairs, roof lights, aerials, coolers and sun panels on a flat roof](geometry-towns-a-f.md#the-house-of-a-lift-the-head-of-the-stairs-roof-lights-aerials-coolers-and-sun-panels-on-a-flat-roof): `buildRoofThing`
@@ -1737,9 +1746,9 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the inside of a cave, with its mouth, that people walk and sit in](geometry-land-a-f.md#the-inside-of-a-cave-with-its-mouth-that-people-walk-and-sit-in): `boulderCave`
 - [the keys and the stick a visitor walks and flies by](motion-visitor.md#the-keys-and-the-stick-a-visitor-walks-and-flies-by): `createPad`
 - [the lamps of a school, an office, a shop, a workshop, a station: ceiling lights, spots, shades, exit signs](geometry-props-a-f.md#the-lamps-of-a-school-an-office-a-shop-a-workshop-a-station-ceiling-lights-spots-shades-exit-signs): `lightCase`
-- [the land made to come up to every door of a house, and paths that begin at its steps](geometry-premises.md#the-land-made-to-come-up-to-every-door-of-a-house-and-paths-that-begin-at-its-steps): `doorsOut`
+- [the land made to come up to every door of a house, and paths that begin at its steps](geometry-premises-a-f.md#the-land-made-to-come-up-to-every-door-of-a-house-and-paths-that-begin-at-its-steps): `doorsOut`
 - [the land round a finer one, one mesh to the horizon without a seam between coarse and fine](geometry-land-m-r.md#the-land-round-a-finer-one-one-mesh-to-the-horizon-without-a-seam-between-coarse-and-fine): `ringLand`
-- [the largest box in a room of any outline, and its bays](geometry-premises.md#the-largest-box-in-a-room-of-any-outline-and-its-bays): `boxesOfRoom`
+- [the largest box in a room of any outline, and its bays](geometry-premises-m-r.md#the-largest-box-in-a-room-of-any-outline-and-its-bays): `boxesOfRoom`
 - [the legs of a crab or a beetle at a moment of its walk](motion-animals.md#the-legs-of-a-crab-or-a-beetle-at-a-moment-of-its-walk): `legAt`
 - [the legs, feelers, eyes and hairs of an animal in a shell](geometry-animals.md#the-legs-feelers-eyes-and-hairs-of-an-animal-in-a-shell): `chain`
 - [the level of quality that this graphics card holds, and the visitor's own over it](rendering-picture.md#the-level-of-quality-that-this-graphics-card-holds-and-the-visitors-own-over-it): `createLevelFit`
@@ -1747,12 +1756,12 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the light of screens and large signs on a street, in their own colours](rendering-light.md#the-light-of-screens-and-large-signs-on-a-street-in-their-own-colours): `createScreenLight`
 - [the lines of a playing court on a floor or a yard, by the measures of its game, or of a ring to fight in](geometry-props-a-f.md#the-lines-of-a-playing-court-on-a-floor-or-a-yard-by-the-measures-of-its-game-or-of-a-ring-to-fight-in): `courtPlan`
 - [the look of one of my people, with what their row says of all of them](geometry-people-m-r.md#the-look-of-one-of-my-people-with-what-their-row-says-of-all-of-them): `ofPeople`
-- [the main door of the house that a place is, known before the house is built](geometry-premises.md#the-main-door-of-the-house-that-a-place-is-known-before-the-house-is-built): `createHouseFronts`
+- [the main door of the house that a place is, known before the house is built](geometry-premises-g-l.md#the-main-door-of-the-house-that-a-place-is-known-before-the-house-is-built): `createHouseFronts`
 - [the nest of a large bird, a dragon or a swamp beast, on the ground, a tower or a crag](geometry-props-s-z.md#the-nest-of-a-large-bird-a-dragon-or-a-swamp-beast-on-the-ground-a-tower-or-a-crag): `stickNest`
 - [the net a face is sculpted on, near or far](geometry-people-a-f.md#the-net-a-face-is-sculpted-on-near-or-far): `withSkullDetail`
 - [the outline of a lake or a sea that goes on to the horizon from a wandering shore](geometry-land-m-r.md#the-outline-of-a-lake-or-a-sea-that-goes-on-to-the-horizon-from-a-wandering-shore): `openShore`
 - [the outline of a mesa, a cliff's edge or a shore that wanders, or a fan of scree, from a few points](math-plane.md#the-outline-of-a-mesa-a-cliffs-edge-or-a-shore-that-wanders-or-a-fan-of-scree-from-a-few-points): `wanderedRing`
-- [the outside of a building whose rooms are walked into](geometry-premises.md#the-outside-of-a-building-whose-rooms-are-walked-into): `buildOutside`
+- [the outside of a building whose rooms are walked into](geometry-premises-a-f.md#the-outside-of-a-building-whose-rooms-are-walked-into): `buildOutside`
 - [the pages of a broken book, letters or feathers that fly out and settle on the floor](rendering-props.md#the-pages-of-a-broken-book-letters-or-feathers-that-fly-out-and-settle-on-the-floor): `createScatteredLeaves`
 - [the parts of a machine that move, each apart, round the axis it turns on](geometry-builder.md#the-parts-of-a-machine-that-move-each-apart-round-the-axis-it-turns-on): `splitMoving`
 - [the people and cameras of a film told along a hall, a shore or a street that lies aslant](runtime-films.md#the-people-and-cameras-of-a-film-told-along-a-hall-a-shore-or-a-street-that-lies-aslant): `turnedMarks`
@@ -1760,10 +1769,10 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the plain past a land's border, or a face, a wall or a ditch of a land's own earth, as a mesh](rendering-land.md#the-plain-past-a-lands-border-or-a-face-a-wall-or-a-ditch-of-a-lands-own-earth-as-a-mesh): `groundRingsMesh`
 - [the points of the human head, laid along its lids and lips](geometry-people-g-l.md#the-points-of-the-human-head-laid-along-its-lids-and-lips): `headName`
 - [the ragged outline of a reef, a tel or a butte, by its bearing](geometry-land-g-l.md#the-ragged-outline-of-a-reef-a-tel-or-a-butte-by-its-bearing): `lobedOutline`
-- [the rails of a stair and of the floor's edge over it, in one piece round its turns](geometry-premises.md#the-rails-of-a-stair-and-of-the-floors-edge-over-it-in-one-piece-round-its-turns): `stairRails`
+- [the rails of a stair and of the floor's edge over it, in one piece round its turns](geometry-premises-s-z.md#the-rails-of-a-stair-and-of-the-floors-edge-over-it-in-one-piece-round-its-turns): `stairRails`
 - [the real houses of a town round a place, by their outlines, seen from there and from the air](geometry-towns-m-r.md#the-real-houses-of-a-town-round-a-place-by-their-outlines-seen-from-there-and-from-the-air): `buildPlainHouse`
 - [the record a land of my own notes down each place in, for its colours, its rain and its fields to read](geometry-land-g-l.md#the-record-a-land-of-my-own-notes-down-each-place-in-for-its-colours-its-rain-and-its-fields-to-read): `createLandSite`
-- [the roof of a canteen, a hall or a terminal: sheet metal in one low fold with deep eaves](geometry-premises.md#the-roof-of-a-canteen-a-hall-or-a-terminal-sheet-metal-in-one-low-fold-with-deep-eaves): `buildFoldedRoof`
+- [the roof of a canteen, a hall or a terminal: sheet metal in one low fold with deep eaves](geometry-premises-a-f.md#the-roof-of-a-canteen-a-hall-or-a-terminal-sheet-metal-in-one-low-fold-with-deep-eaves): `buildFoldedRoof`
 - [the ropes a ship, a boat or a balloon is tied up by, which follow it as it rides](rendering-ships.md#the-ropes-a-ship-a-boat-or-a-balloon-is-tied-up-by-which-follow-it-as-it-rides): `createMooringLines`
 - [the ropes, plates and cooling cracks of a lava field](geometry-land-g-l.md#the-ropes-plates-and-cooling-cracks-of-a-lava-field): `layLavaFlow`
 - [the round pool a waterfall has dug, and the banks of the stream below it](geometry-land-a-f.md#the-round-pool-a-waterfall-has-dug-and-the-banks-of-the-stream-below-it): `poolReach`
@@ -1777,11 +1786,11 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the shape of a line drawn by hand in sand, on a wall or on a page, with what the point pushed up beside it](geometry-shapes.md#the-shape-of-a-line-drawn-by-hand-in-sand-on-a-wall-or-on-a-page-with-what-the-point-pushed-up-beside-it): `drawnLine`
 - [the shape of a man's, a woman's, a child's or a heavy face, to vary for my own people](geometry-people-g-l.md#the-shape-of-a-mans-a-womans-a-childs-or-a-heavy-face-to-vary-for-my-own-people): `HEAD_PRESETS`
 - [the shortest way on foot through the lanes of a map, a line of their own for each who walks](motion-towns.md#the-shortest-way-on-foot-through-the-lanes-of-a-map-a-line-of-their-own-for-each-who-walks): `footNet`
-- [the shut glass door of a house nobody goes into, with its frame and its leaves](geometry-premises.md#the-shut-glass-door-of-a-house-nobody-goes-into-with-its-frame-and-its-leaves): `buildShutDoor`
+- [the shut glass door of a house nobody goes into, with its frame and its leaves](geometry-premises-s-z.md#the-shut-glass-door-of-a-house-nobody-goes-into-with-its-frame-and-its-leaves): `buildShutDoor`
 - [the skeleton of a great beast or a dragon, standing](geometry-props-s-z.md#the-skeleton-of-a-great-beast-or-a-dragon-standing): `standingBones`
 - [the skull of a great bird or a beaked lizard, the bones of a wing or a tail on the ground](geometry-props-a-f.md#the-skull-of-a-great-bird-or-a-beaked-lizard-the-bones-of-a-wing-or-a-tail-on-the-ground): `beakedSkull`
 - [the small tools of a studio of drawing, model making or painting, on its tables and walls](geometry-props-a-f.md#the-small-tools-of-a-studio-of-drawing-model-making-or-painting-on-its-tables-and-walls): `toolBoard`
-- [the span across a vault or a ridge, even one turned across the shorter side](geometry-premises.md#the-span-across-a-vault-or-a-ridge-even-one-turned-across-the-shorter-side): `roofSpan`
+- [the span across a vault or a ridge, even one turned across the shorter side](geometry-premises-m-r.md#the-span-across-a-vault-or-a-ridge-even-one-turned-across-the-shorter-side): `roofSpan`
 - [the strips of a grid that lie in one outline and not in another](math-plane.md#the-strips-of-a-grid-that-lie-in-one-outline-and-not-in-another): `cellRuns`
 - [the texts of the passes that give glow, soft corners and colour to the picture](rendering-picture.md#the-texts-of-the-passes-that-give-glow-soft-corners-and-colour-to-the-picture): `postShaders`
 - [the tide line of a beach, its dry weed and broken shell; the dead crown of a fallen palm](geometry-props-s-z.md#the-tide-line-of-a-beach-its-dry-weed-and-broken-shell-the-dead-crown-of-a-fallen-palm): `wrackLine`
@@ -1800,9 +1809,9 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the wave and the foam behind a boat under way](rendering-water.md#the-wave-and-the-foam-behind-a-boat-under-way): `createWakes`
 - [the way of a star that falls into the sea, and the wave after it](motion-physics.md#the-way-of-a-star-that-falls-into-the-sea-and-the-wave-after-it): `createImpactPath`
 - [the windows of a town to go dark one by one as people go to bed](math-light.md#the-windows-of-a-town-to-go-dark-one-by-one-as-people-go-to-bed): `litShare`
-- [the windows, bands and piers of a school, an office, a hospital or a hall as data](geometry-premises.md#the-windows-bands-and-piers-of-a-school-an-office-a-hospital-or-a-hall-as-data): `planFront`
+- [the windows, bands and piers of a school, an office, a hospital or a hall as data](geometry-premises-a-f.md#the-windows-bands-and-piers-of-a-school-an-office-a-hospital-or-a-hall-as-data): `planFront`
 - [the wood, iron and cloth of a cart, a mill or a crane I build myself](geometry-vehicles.md#the-wood-iron-and-cloth-of-a-cart-a-mill-or-a-crane-i-build-myself): `beam`
-- [the worn paths on a floor from its doors to its stairs](geometry-premises.md#the-worn-paths-on-a-floor-from-its-doors-to-its-stairs): `walkedLines`
+- [the worn paths on a floor from its doors to its stairs](geometry-premises-s-z.md#the-worn-paths-on-a-floor-from-its-doors-to-its-stairs): `walkedLines`
 - [the wreck of a ship or a boat: a keel, bare ribs and what is left of her planks](geometry-towns-s-z.md#the-wreck-of-a-ship-or-a-boat-a-keel-bare-ribs-and-what-is-left-of-her-planks): `shipBones`
 - [things of my own standing on a ship, a cart or a lift that ride with it](rendering-ships.md#things-of-my-own-standing-on-a-ship-a-cart-or-a-lift-that-ride-with-it): `createRidingGroup`
 - [things set or strewn along a quay, a road or a wall](geometry-towns-a-f.md#things-set-or-strewn-along-a-quay-a-road-or-a-wall): `placesBeside`
@@ -1817,11 +1826,12 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [to bring the hand of my own skeleton to a place](motion-walking.md#to-bring-the-hand-of-my-own-skeleton-to-a-place): `leanFor`
 - [to draw a floating mountain of columns](rendering-land.md#to-draw-a-floating-mountain-of-columns): `tornRockMesh`
 - [to fasten something of my own to a great reptile's head, tail or foot](geometry-animals.md#to-fasten-something-of-my-own-to-a-great-reptiles-head-tail-or-foot): `saurianJoints`
+- [to find the table or notice board that stands in the way of whoever comes in at a door](geometry-premises-a-f.md#to-find-the-table-or-notice-board-that-stands-in-the-way-of-whoever-comes-in-at-a-door): `thingsInDoorways`
 - [to fit out a ship of my own: a hatch, a deckhouse, a capstan, a tiller, anchors, oars](geometry-ships.md#to-fit-out-a-ship-of-my-own-a-hatch-a-deckhouse-a-capstan-a-tiller-anchors-oars): `capstan`
 - [to fold a bird's wing, open its bill or hang something from its feet](geometry-animals.md#to-fold-a-birds-wing-open-its-bill-or-hang-something-from-its-feet): `birdFrame`
 - [to have my own skeleton walk, run, sit, fall, reach or make a gesture](motion-people.md#to-have-my-own-skeleton-walk-run-sit-fall-reach-or-make-a-gesture): `createMovement`
 - [to know at once whether a place lies on a road, for grass, walls and houses that keep off](geometry-towns-m-r.md#to-know-at-once-whether-a-place-lies-on-a-road-for-grass-walls-and-houses-that-keep-off): `indexRoads`
-- [to know that no roof, tree or creeper of one house comes into a room of the next](geometry-premises.md#to-know-that-no-roof-tree-or-creeper-of-one-house-comes-into-a-room-of-the-next): `roomsOfHouses`
+- [to know that no roof, tree or creeper of one house comes into a room of the next](geometry-premises-g-l.md#to-know-that-no-roof-tree-or-creeper-of-one-house-comes-into-a-room-of-the-next): `roomsOfHouses`
 - [to know where a walker bumps into a shape](geometry-ground.md#to-know-where-a-walker-bumps-into-a-shape): `footOutlines`
 - [to know where the hook, the leaf or the wheel of a machine is now](motion-machines.md#to-know-where-the-hook-the-leaf-or-the-wheel-of-a-machine-is-now): `poseParts`
 - [to know whether a name is a horse, a cow or a dog, and how tall it is](geometry-animals.md#to-know-whether-a-name-is-a-horse-a-cow-or-a-dog-and-how-tall-it-is): `breedIn`
@@ -1846,11 +1856,12 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [trees that change to their far versions as the visitor moves, turns or looks through a long lens](rendering-batches.md#trees-that-change-to-their-far-versions-as-the-visitor-moves-turns-or-looks-through-a-long-lens): `createCoverFit`
 - [trees whose leaves the light comes through, stirring in the wind](rendering-plants.md#trees-whose-leaves-the-light-comes-through-stirring-in-the-wind): `createTreeMaterial`
 - [trodden ground about a town that ends in tongues and not in a square](geometry-towns-s-z.md#trodden-ground-about-a-town-that-ends-in-tongues-and-not-in-a-square): `createTownFray`
-- [two houses wall to wall, with no eave of the one in the rooms of the other](geometry-premises.md#two-houses-wall-to-wall-with-no-eave-of-the-one-in-the-rooms-of-the-other): `withNeighbours`
+- [two houses wall to wall, with no eave of the one in the rooms of the other](geometry-premises-g-l.md#two-houses-wall-to-wall-with-no-eave-of-the-one-in-the-rooms-of-the-other): `withNeighbours`
 - [two people who fight: blows, parries, dust and blood on them as it goes on](motion-fights.md#two-people-who-fight-blows-parries-dust-and-blood-on-them-as-it-goes-on): `createSceneCombat`
 - [two suns, a ringed planet or a huge moon in the sky by day](rendering-sky.md#two-suns-a-ringed-planet-or-a-huge-moon-in-the-sky-by-day): `createSkyBodies`
 - [two swordsmen who circle, close in and trade blows for as long as I like](motion-fights.md#two-swordsmen-who-circle-close-in-and-trade-blows-for-as-long-as-i-like): `createMeleeDuels`
 - [umbrellas in a stand by a door on a day of rain](geometry-props-s-z.md#umbrellas-in-a-stand-by-a-door-on-a-day-of-rain): `rolledUmbrella`
+- [vegetable beds or allotments with uneven edges and rows of plants](geometry-ground.md#vegetable-beds-or-allotments-with-uneven-edges-and-rows-of-plants): `gardenPlots`
 - [walkers who slow down before a corner and speed up after it](motion-crowds.md#walkers-who-slow-down-before-a-corner-and-speed-up-after-it): `PACING`
 - [walls along both sides of a river through a town](geometry-towns-m-r.md#walls-along-both-sides-of-a-river-through-a-town): `riverWalls`
 - [walls of dust that whirl round a place](rendering-sky.md#walls-of-dust-that-whirl-round-a-place): `createDustCurtain`
@@ -1877,7 +1888,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [where scree and old snow lie on a mountain](geometry-land-m-r.md#where-scree-and-old-snow-lie-on-a-mountain): `createMountainCover`
 - [where somebody thrown out of the saddle comes down](motion-animals.md#where-somebody-thrown-out-of-the-saddle-comes-down): `saddleExit`
 - [where the head and the hands of somebody are in a pose, without drawing him](motion-people.md#where-the-head-and-the-hands-of-somebody-are-in-a-pose-without-drawing-him): `poseShapeAt`
-- [where the lamps of a room hang, or where its ceiling is free for a thing of my own](geometry-premises.md#where-the-lamps-of-a-room-hang-or-where-its-ceiling-is-free-for-a-thing-of-my-own): `ceilingParts`
+- [where the lamps of a room hang, or where its ceiling is free for a thing of my own](geometry-premises-m-r.md#where-the-lamps-of-a-room-hang-or-where-its-ceiling-is-free-for-a-thing-of-my-own): `ceilingParts`
 - [where to stand many things by chance, or in rows, with the way between them kept free](geometry-ground.md#where-to-stand-many-things-by-chance-or-in-rows-with-the-way-between-them-kept-free): `scatteredPlaces`
 - [where whoever gets up goes next: another seat, a line or a door, as the hour, the rain and their company have it](motion-towns.md#where-whoever-gets-up-goes-next-another-seat-a-line-or-a-door-as-the-hour-the-rain-and-their-company-have-it): `createPlaceChoice`
 - [whether a loose stone can lie at a place on a slope, and how deep and how far tilted](geometry-stones.md#whether-a-loose-stone-can-lie-at-a-place-on-a-slope-and-how-deep-and-how-far-tilted): `seatStone`
@@ -1896,6 +1907,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [wood that takes the light and shows its grain](rendering-materials.md#wood-that-takes-the-light-and-shows-its-grain): `createTimberMaterial`
 - [wooden slats on a wall, a screen or a fence of slats, a lining of battens](geometry-props-s-z.md#wooden-slats-on-a-wall-a-screen-or-a-fence-of-slats-a-lining-of-battens): `slatPanel`
 - [woods and meadows with ragged edges, that leave farms and hamlets free](geometry-land-g-l.md#woods-and-meadows-with-ragged-edges-that-leave-farms-and-hamlets-free): `createLandGrowth`
+- [workers that do many jobs for one large house](geometry-premises-g-l.md#workers-that-do-many-jobs-for-one-large-house): `askOfHouse`
 - [wreckage, leaves or bones that a whirlwind carries up](rendering-effects.md#wreckage-leaves-or-bones-that-a-whirlwind-carries-up): `createRisingCoils`
 - [yards braced round to the wind, as a crew would trim them](geometry-ships.md#yards-braced-round-to-the-wind-as-a-crew-would-trim-them): `braceFor`
 
@@ -1914,7 +1926,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a cask, a crate, a stall, a tent or a torch on open ground, in a page's first load](geometry-props-s-z.md#a-cask-a-crate-a-stall-a-tent-or-a-torch-on-open-ground-in-a-pages-first-load): `standInStreet`
 - [a cast whose people have homes: on the ground, in a room, or aboard what moves](motion-films.md#a-cast-whose-people-have-homes-on-the-ground-in-a-room-or-aboard-what-moves): `actorNameSeed`
 - [a church with a gabled roof and a bell over its door, a barn, a school or a guildhall](geometry-towns-g-l.md#a-church-with-a-gabled-roof-and-a-bell-over-its-door-a-barn-a-school-or-a-guildhall): `gabledHall`
-- [a closed house with recessed bays, glazed doors and signs, on sloping ground](geometry-premises.md#a-closed-house-with-recessed-bays-glazed-doors-and-signs-on-sloping-ground): `baysOf`
+- [a closed house with recessed bays, glazed doors and signs, on sloping ground](geometry-premises-s-z.md#a-closed-house-with-recessed-bays-glazed-doors-and-signs-on-sloping-ground): `baysOf`
 - [a club's stand on a campus, an information stand in a square, a table of a fair with people at it](geometry-towns-a-f.md#a-clubs-stand-on-a-campus-an-information-stand-in-a-square-a-table-of-a-fair-with-people-at-it): `buildClubStand`
 - [a cobra, a viper or a slim quick snake that lies along any path](geometry-animals.md#a-cobra-a-viper-or-a-slim-quick-snake-that-lies-along-any-path): `serpentBody`
 - [a cog, a rowing boat, a longboat, a galley or a three-master to begin from](geometry-ships.md#a-cog-a-rowing-boat-a-longboat-a-galley-or-a-three-master-to-begin-from): `SHIP_PRESETS`
@@ -1953,7 +1965,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a horse that stands, grazes and walks](rendering-animals.md#a-horse-that-stands-grazes-and-walks): `rigHorseAtOnce`
 - [a house of long ago from a line of data](geometry-towns-g-l.md#a-house-of-long-ago-from-a-line-of-data): `createHouseKit`
 - [a house round a court, with its door where I want it](geometry-towns-g-l.md#a-house-round-a-court-with-its-door-where-i-want-it): `middleDoor`
-- [a house with twin ends, mirrored bays and a set-back top floor](geometry-premises.md#a-house-with-twin-ends-mirrored-bays-and-a-set-back-top-floor): `bayHouse`
+- [a house with twin ends, mirrored bays and a set-back top floor](geometry-premises-a-f.md#a-house-with-twin-ends-mirrored-bays-and-a-set-back-top-floor): `bayHouse`
 - [a house, a shop, an office or a tower of today from its footprint](geometry-towns-a-f.md#a-house-a-shop-an-office-or-a-tower-of-today-from-its-footprint): `buildHouse`
 - [a hundred people of a film who sit or stand far off, for one draw](rendering-people.md#a-hundred-people-of-a-film-who-sit-or-stand-far-off-for-one-draw): `createStillCast`
 - [a kind of house of my own, from our walls and roofs](geometry-towns-g-l.md#a-kind-of-house-of-my-own-from-our-walls-and-roofs): `buildHouse`
@@ -1969,7 +1981,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a monster that lies dead, sleeps or hangs in chains](rendering-animals.md#a-monster-that-lies-dead-sleeps-or-hangs-in-chains): `posedBeast`
 - [a monster with arms and claws, on bones that a film can move](rendering-animals.md#a-monster-with-arms-and-claws-on-bones-that-a-film-can-move): `createLimbedFigure`
 - [a painting or a severed head whose eyes follow the visitor](rendering-people.md#a-painting-or-a-severed-head-whose-eyes-follow-the-visitor): `createWatchingEyes`
-- [a panel house with grouped windows, stair lights, grilles and service towers](geometry-premises.md#a-panel-house-with-grouped-windows-stair-lights-grilles-and-service-towers): `panelHouse`
+- [a panel house with grouped windows, stair lights, grilles and service towers](geometry-premises-m-r.md#a-panel-house-with-grouped-windows-stair-lights-grilles-and-service-towers): `panelHouse`
 - [a person who sits in a vehicle, seen through its windows](geometry-people-s-z.md#a-person-who-sits-in-a-vehicle-seen-through-its-windows): `seatPerson`
 - [a person who walks, sits, talks and looks round, from one call a frame](motion-people.md#a-person-who-walks-sits-talks-and-looks-round-from-one-call-a-frame): `createFigurePose`
 - [a piece of an old town wall left standing between houses, broken and grown over, or an old garden's wall](geometry-towns-g-l.md#a-piece-of-an-old-town-wall-left-standing-between-houses-broken-and-grown-over-or-an-old-gardens-wall): `buildOldWall`
@@ -1992,7 +2004,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [a ship or a boat, plank by plank from near and light from afar](geometry-ships.md#a-ship-or-a-boat-plank-by-plank-from-near-and-light-from-afar): `createShipKit`
 - [a ship with her rigging and her sails](rendering-ships.md#a-ship-with-her-rigging-and-her-sails): `createShipMeshes`
 - [a shoal of small fish that swims along a path](rendering-animals.md#a-shoal-of-small-fish-that-swims-along-a-path): `createFishShoal`
-- [a slab house with offset windows, slit panels and glass stair towers](geometry-premises.md#a-slab-house-with-offset-windows-slit-panels-and-glass-stair-towers): `slabHouse`
+- [a slab house with offset windows, slit panels and glass stair towers](geometry-premises-s-z.md#a-slab-house-with-offset-windows-slit-panels-and-glass-stair-towers): `slabHouse`
 - [a slender tower or a minaret among a town's houses](geometry-towns-g-l.md#a-slender-tower-or-a-minaret-among-a-towns-houses): `createKitTowers`
 - [a small boat of today: a dinghy, a fishing boat, a launch with an awning](geometry-vehicles.md#a-small-boat-of-today-a-dinghy-a-fishing-boat-a-launch-with-an-awning): `layWorkBoat`
 - [a small mosque with its porch and minaret, a domed church, a bathhouse or a tomb](geometry-towns-a-f.md#a-small-mosque-with-its-porch-and-minaret-a-domed-church-a-bathhouse-or-a-tomb): `domedHall`
@@ -2048,7 +2060,7 @@ One thing by itself: a person, a horse, a house, a ship, a tree. Take it as it i
 - [ferns, moss and mushrooms under trees](geometry-plants.md#ferns-moss-and-mushrooms-under-trees): `shadeGeometry`
 - [figures of my world's people for a cast or a crowd, from my own builder of bodies](rendering-people.md#figures-of-my-worlds-people-for-a-cast-or-a-crowd-from-my-own-builder-of-bodies): `createFigureMaker`
 - [flowers planted in beds, tubs or round trees, drawn in one call](rendering-plants.md#flowers-planted-in-beds-tubs-or-round-trees-drawn-in-one-call): `createFlowerBeds`
-- [gabled wings with spiral fire stairs and a lower entrance wing](geometry-premises.md#gabled-wings-with-spiral-fire-stairs-and-a-lower-entrance-wing): `gabledWing`
+- [gabled wings with spiral fire stairs and a lower entrance wing](geometry-premises-g-l.md#gabled-wings-with-spiral-fire-stairs-and-a-lower-entrance-wing): `gabledWing`
 - [grass, corn and shrubs that bend in the wind and part before whoever walks through](rendering-plants.md#grass-corn-and-shrubs-that-bend-in-the-wind-and-part-before-whoever-walks-through): `createSmallPlants`
 - [great redwoods and silver birches of a cold mountain valley](geometry-plants.md#great-redwoods-and-silver-birches-of-a-cold-mountain-valley): `montaneTree`
 - [gulls, pigeons or crows that stand on the roofs of a town](geometry-towns-m-r.md#gulls-pigeons-or-crows-that-stand-on-the-roofs-of-a-town): `perchesOnRoofs`
@@ -2152,12 +2164,13 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a crowd of today's people, in the clothes of their city](rendering-towns.md#a-crowd-of-todays-people-in-the-clothes-of-their-city): `paintStreetPeople`
 - [a crowd that makes way for the visitor and looks up as he passes](motion-crowds.md#a-crowd-that-makes-way-for-the-visitor-and-looks-up-as-he-passes): `createCrowdCompany`
 - [a crowd that stands before a sight in small parties, not in rows that all face it](motion-towns.md#a-crowd-that-stands-before-a-sight-in-small-parties-not-in-rows-that-all-face-it): `standingParty`
+- [a crowd that thins out and grows simpler as the visitor chooses a lower quality](rendering-people.md#a-crowd-that-thins-out-and-grows-simpler-as-the-visitor-chooses-a-lower-quality): `crowdQuality`
 - [a crowd that walks about, startles and is drawn by how near it is, each frame](rendering-people.md#a-crowd-that-walks-about-startles-and-is-drawn-by-how-near-it-is-each-frame): `createCrowdUpdater`
 - [a crowd: many people, drawn for what a few would cost](rendering-people.md#a-crowd-many-people-drawn-for-what-a-few-would-cost): `createCrowdSystem`
 - [a dense crowd round a stage or in deep ranks that is cheap where nobody looks](motion-crowds.md#a-dense-crowd-round-a-stage-or-in-deep-ranks-that-is-cheap-where-nobody-looks): `markCrowdPress`
 - [a domed temple on broad steps, or a cluster of domes and spires](geometry-towns-s-z.md#a-domed-temple-on-broad-steps-or-a-cluster-of-domes-and-spires): `createTownTemple`
 - [a door that lets me in as I walk to it, and puts me outside again on clear ground](runtime-visitor.md#a-door-that-lets-me-in-as-i-walk-to-it-and-puts-me-outside-again-on-clear-ground): `findClearExit`
-- [a dormitory, a hostel or a barracks with all its floors, told as a table and not as code](geometry-premises.md#a-dormitory-a-hostel-or-a-barracks-with-all-its-floors-told-as-a-table-and-not-as-code): `residenceHouse`
+- [a dormitory, a hostel or a barracks with all its floors, told as a table and not as code](geometry-premises-m-r.md#a-dormitory-a-hostel-or-a-barracks-with-all-its-floors-told-as-a-table-and-not-as-code): `residenceHouse`
 - [a far shore or skyline of roofs, domes and towers](geometry-towns-a-f.md#a-far-shore-or-skyline-of-roofs-domes-and-towers): `buildFarShore`
 - [a farmhouse and its barn about a walled yard](geometry-towns-a-f.md#a-farmhouse-and-its-barn-about-a-walled-yard): `planFarmyard`
 - [a fence of tall sharpened logs round a village, with its gate](geometry-towns-a-f.md#a-fence-of-tall-sharpened-logs-round-a-village-with-its-gate): `buildLogPalisade`
@@ -2237,7 +2250,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a river or a bay full of drifting ice](geometry-land-g-l.md#a-river-or-a-bay-full-of-drifting-ice): `planIceFloes`
 - [a river's gorge with walls of rock, drifting ice and a bridge from rim to rim](rendering-land.md#a-rivers-gorge-with-walls-of-rock-drifting-ice-and-a-bridge-from-rim-to-rim): `raiseGorge`
 - [a room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory, a shop of a mall](geometry-rooms.md#a-room-furnished-by-its-use-in-a-style-of-my-own-a-study-a-tavern-an-office-a-class-a-waiting-room-a-canteen-a-large-kitchen-a-laboratory-a-shop-of-a-mall): `furnishRoom`
-- [a room furnished without holding a frame](geometry-premises.md#a-room-furnished-without-holding-a-frame): `furnishedRoom`
+- [a room furnished without holding a frame](geometry-premises-m-r.md#a-room-furnished-without-holding-a-frame): `furnishedRoom`
 - [a room indoors with walls, a floor, a ceiling, lamps and furniture](geometry-rooms.md#a-room-indoors-with-walls-a-floor-a-ceiling-lamps-and-furniture): `createRoomKit`
 - [a room or a hallway that was fought over: a barricaded door, splinters, blood soaked into the boards](geometry-rooms.md#a-room-or-a-hallway-that-was-fought-over-a-barricaded-door-splinters-blood-soaked-into-the-boards): `barricade`
 - [a room that can be walked into: its walls, lamps and light finished and ready](rendering-rooms.md#a-room-that-can-be-walked-into-its-walls-lamps-and-light-finished-and-ready): `finishRoom`
@@ -2246,16 +2259,16 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a room's walls, windows, doors, panelling, floor, ceiling and hearth, told as rows of data](geometry-rooms.md#a-rooms-walls-windows-doors-panelling-floor-ceiling-and-hearth-told-as-rows-of-data): `createRoomShell`
 - [a round city wall with its towers, whole or breached by a siege](geometry-towns-a-f.md#a-round-city-wall-with-its-towers-whole-or-breached-by-a-siege): `buildRingFortification`
 - [a round compound with its own wall, gate and well, its houses facing inwards](geometry-towns-s-z.md#a-round-compound-with-its-own-wall-gate-and-well-its-houses-facing-inwards): `compoundLots`
-- [a round porch, a rotunda before a door, a bandstand, or steps that bend round a corner](geometry-premises.md#a-round-porch-a-rotunda-before-a-door-a-bandstand-or-steps-that-bend-round-a-corner): `roundPieces`
+- [a round porch, a rotunda before a door, a bandstand, or steps that bend round a corner](geometry-premises-m-r.md#a-round-porch-a-rotunda-before-a-door-a-bandstand-or-steps-that-bend-round-a-corner): `roundPieces`
 - [a round room: a tower's chamber, a cave, a well house](geometry-rooms.md#a-round-room-a-towers-chamber-a-cave-a-well-house): `roundWalls`
-- [a row of houses with staggered windows and stepped approaches](geometry-premises.md#a-row-of-houses-with-staggered-windows-and-stepped-approaches): `steppedHouses`
+- [a row of houses with staggered windows and stepped approaches](geometry-premises-s-z.md#a-row-of-houses-with-staggered-windows-and-stepped-approaches): `steppedHouses`
 - [a running herd's look, shared by several herds](rendering-animals.md#a-running-herds-look-shared-by-several-herds): `bindRunLook`
 - [a set that is built only when the visitor comes near, a slice to a frame](runtime-loading.md#a-set-that-is-built-only-when-the-visitor-comes-near-a-slice-to-a-frame): `createSetFrame`
 - [a sheet of water that fills a shore I drew](rendering-water.md#a-sheet-of-water-that-fills-a-shore-i-drew): `waterShape`
 - [a shelter of rags, an awning over a street, a crumbled wall or a stone fence](geometry-towns-a-f.md#a-shelter-of-rags-an-awning-over-a-street-a-crumbled-wall-or-a-stone-fence): `createCampShelters`
 - [a shipwright's or a timber yard, a corral or boats on a beach, placed in a town's plan](geometry-towns-s-z.md#a-shipwrights-or-a-timber-yard-a-corral-or-boats-on-a-beach-placed-in-a-towns-plan): `raiseTownYards`
 - [a shop of a mall with the goods and labels of my own world on its shelves](geometry-rooms.md#a-shop-of-a-mall-with-the-goods-and-labels-of-my-own-world-on-its-shelves): `stockedWith`
-- [a shopping mall, an arcade, a station with a row of shops, out of a list of names](geometry-premises.md#a-shopping-mall-an-arcade-a-station-with-a-row-of-shops-out-of-a-list-of-names): `shopArcade`
+- [a shopping mall, an arcade, a station with a row of shops, out of a list of names](geometry-premises-s-z.md#a-shopping-mall-an-arcade-a-station-with-a-row-of-shops-out-of-a-list-of-names): `shopArcade`
 - [a sky, a storm on the horizon, a bank of cloud or a gateway of a realm unlike the land](rendering-world.md#a-sky-a-storm-on-the-horizon-a-bank-of-cloud-or-a-gateway-of-a-realm-unlike-the-land): `createRealmAir`
 - [a small piece of ground of my own, shaped and coloured by a rule](geometry-land-g-l.md#a-small-piece-of-ground-of-my-own-shaped-and-coloured-by-a-rule): `groundSquareGeometry`
 - [a small world of its own: a square of ground, the land that runs on round it to the horizon, and its waters](rendering-world.md#a-small-world-of-its-own-a-square-of-ground-the-land-that-runs-on-round-it-to-the-horizon-and-its-waters): `createCountryside`
@@ -2293,7 +2306,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a troop of flying riders on a set way, with the camera beside them](motion-animals.md#a-troop-of-flying-riders-on-a-set-way-with-the-camera-beside-them): `createCompanyFlight`
 - [a troop told by a film to march, fight, fall or cheer](motion-troops.md#a-troop-told-by-a-film-to-march-fight-fall-or-cheer): `applyTroopCue`
 - [a valley, an island or a land of your own height function, with its roads](rendering-world.md#a-valley-an-island-or-a-land-of-your-own-height-function-with-its-roads): `createWorldLand`
-- [a very large hall in a building one walks into: a supermarket, a factory floor, an exhibition hall](geometry-premises.md#a-very-large-hall-in-a-building-one-walks-into-a-supermarket-a-factory-floor-an-exhibition-hall): `openHall`
+- [a very large hall in a building one walks into: a supermarket, a factory floor, an exhibition hall](geometry-premises-m-r.md#a-very-large-hall-in-a-building-one-walks-into-a-supermarket-a-factory-floor-an-exhibition-hall): `openHall`
 - [a village or a fort built on a worker as one piece of work](runtime-workers.md#a-village-or-a-fort-built-on-a-worker-as-one-piece-of-work): `createRegionPass`
 - [a village strung along its road, with yards, carts and shade trees](geometry-towns-s-z.md#a-village-strung-along-its-road-with-yards-carts-and-shade-trees): `layVillage`
 - [a village's houses along its roads, each with its front to the road](geometry-towns-g-l.md#a-villages-houses-along-its-roads-each-with-its-front-to-the-road): `standHousesAlong`
@@ -2314,7 +2327,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a yurt of hides, a clan's standard and a hearth on the steppe](geometry-props-m-r.md#a-yurt-of-hides-a-clans-standard-and-a-hearth-on-the-steppe): `createSteppeCampProps`
 - [adjoining mapped courts at one height inside one fence](geometry-towns-a-f.md#adjoining-mapped-courts-at-one-height-inside-one-fence): `courtGroup`
 - [an altar with candles, a painting on a wall or a bar with its shelves](geometry-rooms.md#an-altar-with-candles-a-painting-on-a-wall-or-a-bar-with-its-shelves): `createRoomChamber`
-- [an amphitheatre, an odeon, a Greek or Roman theatre, a stand of rows in the round before a stage](geometry-premises.md#an-amphitheatre-an-odeon-a-greek-or-roman-theatre-a-stand-of-rows-in-the-round-before-a-stage): `roundTheatre`
+- [an amphitheatre, an odeon, a Greek or Roman theatre, a stand of rows in the round before a stage](geometry-premises-m-r.md#an-amphitheatre-an-odeon-a-greek-or-roman-theatre-a-stand-of-rows-in-the-round-before-a-stage): `roundTheatre`
 - [an arena with its rows of stone seats and gates](geometry-towns-a-f.md#an-arena-with-its-rows-of-stone-seats-and-gates): `buildAmphitheatre`
 - [an army of several troops, and how many riders and wagons it has](motion-troops.md#an-army-of-several-troops-and-how-many-riders-and-wagons-it-has): `musterHost`
 - [an army or a herd of great beasts, hundreds of them](rendering-animals.md#an-army-or-a-herd-of-great-beasts-hundreds-of-them): `createStrideHerd`
@@ -2404,6 +2417,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [horses at a picket line that are detailed only near the visitor](rendering-animals.md#horses-at-a-picket-line-that-are-detailed-only-near-the-visitor): `createStaticBeastLod`
 - [horses under a troop of riders, and the ox carts behind them](rendering-people.md#horses-under-a-troop-of-riders-and-the-ox-carts-behind-them): `createTroopMounts`
 - [houses along my roads without saying where each stands](geometry-towns-g-l.md#houses-along-my-roads-without-saying-where-each-stands): `planHomes`
+- [houses one can walk into that cost a page nothing until somebody comes near](geometry-premises-g-l.md#houses-one-can-walk-into-that-cost-a-page-nothing-until-somebody-comes-near): `houseShell`
 - [houses with gabled roofs that keep their look far away](geometry-towns-s-z.md#houses-with-gabled-roofs-that-keep-their-look-far-away): `PITCHED_DEFAULTS`
 - [how a crowd's looks, paces and colours are laid out for the card](rendering-people.md#how-a-crowds-looks-paces-and-colours-are-laid-out-for-the-card): `poseRowFor`
 - [how far any place lies from a town's wall or a lake's shore](geometry-ground.md#how-far-any-place-lies-from-a-towns-wall-or-a-lakes-shore): `polyField`
@@ -2504,14 +2518,14 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [students in the rooms of a building, people in an office, a waiting room, a canteen](motion-towns.md#students-in-the-rooms-of-a-building-people-in-an-office-a-waiting-room-a-canteen): `peopleIndoors`
 - [talk where people meet, quiet rooms, the sound of a court, a bus line and fountains](runtime-sound.md#talk-where-people-meet-quiet-rooms-the-sound-of-a-court-a-bus-line-and-fountains): `createLifeSounds`
 - [the ball of a match somebody watches](rendering-people.md#the-ball-of-a-match-somebody-watches): `createGameBall`
-- [the bedrooms of a dormitory, a hostel or a barracks along their corridor; a closed house opened with rooms](geometry-premises.md#the-bedrooms-of-a-dormitory-a-hostel-or-a-barracks-along-their-corridor-a-closed-house-opened-with-rooms): `linesBetween`
+- [the bedrooms of a dormitory, a hostel or a barracks along their corridor; a closed house opened with rooms](geometry-premises-m-r.md#the-bedrooms-of-a-dormitory-a-hostel-or-a-barracks-along-their-corridor-a-closed-house-opened-with-rooms): `linesBetween`
 - [the bodies of my people and beasts made on a worker, not in a frame](geometry-people-a-f.md#the-bodies-of-my-people-and-beasts-made-on-a-worker-not-in-a-frame): `crowdJobs`
 - [the city beyond a quarter: a skyline of towers on a grid, with the known ones in their places](geometry-towns-s-z.md#the-city-beyond-a-quarter-a-skyline-of-towers-on-a-grid-with-the-known-ones-in-their-places): `planSkyline`
 - [the coast and country round a harbour or a beach, seen from the air](geometry-land-s-z.md#the-coast-and-country-round-a-harbour-or-a-beach-seen-from-the-air): `createShoreOutland`
 - [the coast of a land from a few points set down by hand](geometry-land-a-f.md#the-coast-of-a-land-from-a-few-points-set-down-by-hand): `createCoast`
 - [the colours and covers of a land's ground from its data: meadow, desert, woods, scree, snow](geometry-land-g-l.md#the-colours-and-covers-of-a-lands-ground-from-its-data-meadow-desert-woods-scree-snow): `createLandPainter`
-- [the corridors, halls and stairs of a school of art hung with work, with no long bare wall in the house](geometry-premises.md#the-corridors-halls-and-stairs-of-a-school-of-art-hung-with-work-with-no-long-bare-wall-in-the-house): `artSchoolDressing`
-- [the corridors, stair houses and lecture halls of a school or a university, hung and furnished as those of a house in use](geometry-premises.md#the-corridors-stair-houses-and-lecture-halls-of-a-school-or-a-university-hung-and-furnished-as-those-of-a-house-in-use): `schoolDressing`
+- [the corridors, halls and stairs of a school of art hung with work, with no long bare wall in the house](geometry-premises-a-f.md#the-corridors-halls-and-stairs-of-a-school-of-art-hung-with-work-with-no-long-bare-wall-in-the-house): `artSchoolDressing`
+- [the corridors, stair houses and lecture halls of a school or a university, hung and furnished as those of a house in use](geometry-premises-s-z.md#the-corridors-stair-houses-and-lecture-halls-of-a-school-or-a-university-hung-and-furnished-as-those-of-a-house-in-use): `schoolDressing`
 - [the country round a land running on to the horizon as the land's own ground does](geometry-land-g-l.md#the-country-round-a-land-running-on-to-the-horizon-as-the-lands-own-ground-does): `createLandPastEdge`
 - [the country round my land as the map has it, in the colours of its woods, fields and towns](rendering-land.md#the-country-round-my-land-as-the-map-has-it-in-the-colours-of-its-woods-fields-and-towns): `layFarLand`
 - [the deep of the sea, a void or a dream with nothing in it to stand on](rendering-effects.md#the-deep-of-the-sea-a-void-or-a-dream-with-nothing-in-it-to-stand-on): `createEmptyDark`
@@ -2519,7 +2533,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the doors, seats and queues reachable on a network of footpaths](motion-towns.md#the-doors-seats-and-queues-reachable-on-a-network-of-footpaths): `layPlaces`
 - [the edge of a river or a harbour of today: its wall, its railing or its bollards and tyres](geometry-towns-a-f.md#the-edge-of-a-river-or-a-harbour-of-today-its-wall-its-railing-or-its-bollards-and-tyres): `buildEmbankment`
 - [the faults of a real place's map data found and put right](geometry-maps.md#the-faults-of-a-real-places-map-data-found-and-put-right): `mendMapData`
-- [the furniture of a room told in a plan](geometry-premises.md#the-furniture-of-a-room-told-in-a-plan): `fitRoom`
+- [the furniture of a room told in a plan](geometry-premises-m-r.md#the-furniture-of-a-room-told-in-a-plan): `fitRoom`
 - [the glow on the ground round a camp fire where no real light is to spare](rendering-light.md#the-glow-on-the-ground-round-a-camp-fire-where-no-real-light-is-to-spare): `createFirePools`
 - [the ground of a real place, with its coast, rivers, streets and quays cut into it](geometry-maps.md#the-ground-of-a-real-place-with-its-coast-rivers-streets-and-quays-cut-into-it): `createMapGround`
 - [the ground of a real region out to the horizon: its woods, fields, quarters and roads where the map has them](geometry-land-g-l.md#the-ground-of-a-real-region-out-to-the-horizon-its-woods-fields-quarters-and-roads-where-the-map-has-them): `landCoverPicture`
@@ -2535,19 +2549,19 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the inside of a tent, to walk into](geometry-rooms.md#the-inside-of-a-tent-to-walk-into): `createRoomTent`
 - [the landmarks of a skyline: what one knows a city by from far off](geometry-towns-a-f.md#the-landmarks-of-a-skyline-what-one-knows-a-city-by-from-far-off): `createFarWalls`
 - [the lanes of a town's streets, and which leads into which](motion-towns.md#the-lanes-of-a-towns-streets-and-which-leads-into-which): `streetLanes`
-- [the light of a house's door lamps and glazed entrance on the ground by night](geometry-premises.md#the-light-of-a-houses-door-lamps-and-glazed-entrance-on-the-ground-by-night): `glowsOutside`
+- [the light of a house's door lamps and glazed entrance on the ground by night](geometry-premises-g-l.md#the-light-of-a-houses-door-lamps-and-glazed-entrance-on-the-ground-by-night): `glowsOutside`
 - [the lights of a far town, a shore or a road at night](geometry-towns-a-f.md#the-lights-of-a-far-town-a-shore-or-a-road-at-night): `farLights`
 - [the lights of a town far off at night](rendering-light.md#the-lights-of-a-town-far-off-at-night): `createLightPoints`
 - [the lights of a town, a shore or a road over the water at night](rendering-towns.md#the-lights-of-a-town-a-shore-or-a-road-over-the-water-at-night): `createShoreLights`
 - [the lit and paved streets of several towns drawn by one ground](rendering-towns.md#the-lit-and-paved-streets-of-several-towns-drawn-by-one-ground): `packStreetMaps`
-- [the long street of a large shopping centre, an airport's pier, a station's hall, with shops along it](geometry-premises.md#the-long-street-of-a-large-shopping-centre-an-airports-pier-a-stations-hall-with-shops-along-it): `longArcade`
+- [the long street of a large shopping centre, an airport's pier, a station's hall, with shops along it](geometry-premises-g-l.md#the-long-street-of-a-large-shopping-centre-an-airports-pier-a-stations-hall-with-shops-along-it): `longArcade`
 - [the lush, the parched and the shaded reaches of open country in the ground's own colours](geometry-land-m-r.md#the-lush-the-parched-and-the-shaded-reaches-of-open-country-in-the-grounds-own-colours): `colourOpenCountry`
 - [the materials of buildings one walks into, lit by their windows and lamps](rendering-premises.md#the-materials-of-buildings-one-walks-into-lit-by-their-windows-and-lamps): `createWalkInKit`
 - [the noise of a city's streets: horns, a siren far off, cups at the tables](runtime-sound.md#the-noise-of-a-citys-streets-horns-a-siren-far-off-cups-at-the-tables): `streetSounds`
 - [the people in the houses of a place, by the plans of those houses](motion-towns.md#the-people-in-the-houses-of-a-place-by-the-plans-of-those-houses): `houseJobs`
 - [the people of a house made by a worker while the page is open](motion-towns.md#the-people-of-a-house-made-by-a-worker-while-the-page-is-open): `createLatePeople`
 - [the pools of street lamps, shop windows and signs on a town's ground by night](rendering-towns.md#the-pools-of-street-lamps-shop-windows-and-signs-on-a-towns-ground-by-night): `lightStreets`
-- [the porch, the steps, the colonnade and the canopy of a house told beside its plan](geometry-premises.md#the-porch-the-steps-the-colonnade-and-the-canopy-of-a-house-told-beside-its-plan): `layAround`
+- [the porch, the steps, the colonnade and the canopy of a house told beside its plan](geometry-premises-a-f.md#the-porch-the-steps-the-colonnade-and-the-canopy-of-a-house-told-beside-its-plan): `layAround`
 - [the poses of a grazing beast baked on another core for a herd of hundreds](rendering-animals.md#the-poses-of-a-grazing-beast-baked-on-another-core-for-a-herd-of-hundreds): `herdWork`
 - [the quarters of a real city round a place, each house where the map has it, out to the horizon](geometry-towns-a-f.md#the-quarters-of-a-real-city-round-a-place-each-house-where-the-map-has-it-out-to-the-horizon): `buildFarHouses`
 - [the record of one person of a crowd, with all it can say](motion-crowds.md#the-record-of-one-person-of-a-crowd-with-all-it-can-say): `CrowdFigure`
@@ -2555,12 +2569,12 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the rooms of a student residence, a hostel, a barracks of today or a boarding school: bedrooms, a shared kitchen, a laundry, showers](geometry-rooms.md#the-rooms-of-a-student-residence-a-hostel-a-barracks-of-today-or-a-boarding-school-bedrooms-a-shared-kitchen-a-laundry-showers): `bedroom`
 - [the round of a tram or a bus through a town, and its stops](motion-towns.md#the-round-of-a-tram-or-a-bus-through-a-town-and-its-stops): `junctionsAlong`
 - [the same face for somebody in all their clothes and years, and faces for everybody else](geometry-people-g-l.md#the-same-face-for-somebody-in-all-their-clothes-and-years-and-faces-for-everybody-else): `giveKnownPeople`
-- [the shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles](geometry-premises.md#the-shelves-and-tills-of-a-supermarket-a-hardware-store-a-librarys-stacks-with-boards-over-the-aisles): `marketAisles`
+- [the shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles](geometry-premises-m-r.md#the-shelves-and-tills-of-a-supermarket-a-hardware-store-a-librarys-stacks-with-boards-over-the-aisles): `marketAisles`
 - [the small rooms down both sides of a hallway, one behind each door](geometry-rooms.md#the-small-rooms-down-both-sides-of-a-hallway-one-behind-each-door): `hallwayRooms`
-- [the small things of a student residence, a hostel or a boarding house](geometry-premises.md#the-small-things-of-a-student-residence-a-hostel-or-a-boarding-house): `residenceDressing`
+- [the small things of a student residence, a hostel or a boarding house](geometry-premises-m-r.md#the-small-things-of-a-student-residence-a-hostel-or-a-boarding-house): `residenceDressing`
 - [the stone quays of a place from its map, and the water of its rivers](geometry-maps.md#the-stone-quays-of-a-place-from-its-map-and-the-water-of-its-rivers): `buildMapQuays`
 - [the sun's shadows in a hall of many things without drawing every one of them](rendering-premises.md#the-suns-shadows-in-a-hall-of-many-things-without-drawing-every-one-of-them): `isLitBy`
-- [the switches, sockets, blinds, radiators, signs and detectors of every room of a house, without naming their places](geometry-premises.md#the-switches-sockets-blinds-radiators-signs-and-detectors-of-every-room-of-a-house-without-naming-their-places): `dressRoom`
+- [the switches, sockets, blinds, radiators, signs and detectors of every room of a house, without naming their places](geometry-premises-m-r.md#the-switches-sockets-blinds-radiators-signs-and-detectors-of-every-room-of-a-house-without-naming-their-places): `dressRoom`
 - [the traffic lights of a town, lit](rendering-light.md#the-traffic-lights-of-a-town-lit): `createSignalLamps`
 - [the trees along the pavements of a town of today, or a few unlike trees in its gardens](rendering-towns.md#the-trees-along-the-pavements-of-a-town-of-today-or-a-few-unlike-trees-in-its-gardens): `createStreetTrees`
 - [the trees of a real city, along its streets and in its parks](rendering-plants.md#the-trees-of-a-real-city-along-its-streets-and-in-its-parks): `standPlaceTrees`
@@ -2642,6 +2656,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [a night lit by its own fires and lamps, only the nearest of them real lights](rendering-light.md#a-night-lit-by-its-own-fires-and-lamps-only-the-nearest-of-them-real-lights): `createFireLightWatch`
 - [a page that comes back when the graphics card has dropped it](runtime-device.md#a-page-that-comes-back-when-the-graphics-card-has-dropped-it): `watchContextLost`
 - [a page that measures itself, wound on to a second of a film and held there](runtime-frames.md#a-page-that-measures-itself-wound-on-to-a-second-of-a-film-and-held-there): `createProbeFilm`
+- [a page's textures painted by its workers while it starts](rendering-world.md#a-pages-textures-painted-by-its-workers-while-it-starts): `createWorldTextures`
 - [a pool or a basin that mirrors the trees, houses and people about it](rendering-water.md#a-pool-or-a-basin-that-mirrors-the-trees-houses-and-people-about-it): `createBasinMirror`
 - [a quarter of a town of today in a world of its own, by one call](rendering-towns.md#a-quarter-of-a-town-of-today-in-a-world-of-its-own-by-one-call): `standCityQuarter`
 - [a real country round a world, out to the horizon](rendering-towns.md#a-real-country-round-a-world-out-to-the-horizon): `createFarCountry`
@@ -2690,7 +2705,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [how far off a lake is, to spare its mirror](rendering-mirrors.md#how-far-off-a-lake-is-to-spare-its-mirror): `distanceToBounds`
 - [how long somebody takes to get up from the ground, and where the head is meanwhile](motion-films.md#how-long-somebody-takes-to-get-up-from-the-ground-and-where-the-head-is-meanwhile): `groundWayOf`
 - [lightning or a blow that lights up a film's scene for a moment](rendering-films.md#lightning-or-a-blow-that-lights-up-a-films-scene-for-a-moment): `createSceneFlash`
-- [many houses that stay shut, built away from the page](geometry-premises.md#many-houses-that-stay-shut-built-away-from-the-page): `closedSquares`
+- [many houses that stay shut, built away from the page](geometry-premises-a-f.md#many-houses-that-stay-shut-built-away-from-the-page): `closedSquares`
 - [named people, each with a home, who are at hand in every scene](motion-films.md#named-people-each-with-a-home-who-are-at-hand-in-every-scene): `createCastManager`
 - [names that float over people's heads and never lie over one another](rendering-marks.md#names-that-float-over-peoples-heads-and-never-lie-over-one-another): `createNameplates`
 - [one list of all that a world names, for its map, its search and its addresses](rendering-world.md#one-list-of-all-that-a-world-names-for-its-map-its-search-and-its-addresses): `knownPlaces`
@@ -2943,7 +2958,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/bodies](geometry-bodies.md): 7 components, 0 other modules
 - [geometry/builder](geometry-builder.md): 28 components, 2 other modules
 - [geometry/cloth](geometry-cloth.md): 5 components, 0 other modules
-- [geometry/ground](geometry-ground.md): 50 components, 2 other modules
+- [geometry/ground](geometry-ground.md): 52 components, 2 other modules
 - [geometry/land, a-f](geometry-land-a-f.md): 31 components, 5 other modules
 - [geometry/land, s-z](geometry-land-s-z.md): 38 components, 5 other modules
 - [geometry/land, g-l](geometry-land-g-l.md): 58 components, 1 other module
@@ -2956,10 +2971,13 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 98 components, 12 other modules
+- [geometry/premises, a-f](geometry-premises-a-f.md): 35 components, 3 other modules
+- [geometry/premises, g-l](geometry-premises-g-l.md): 22 components, 2 other modules
+- [geometry/premises, m-r](geometry-premises-m-r.md): 26 components, 5 other modules
+- [geometry/premises, s-z](geometry-premises-s-z.md): 18 components, 3 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 98 components, 3 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 95 components, 56 other modules
-- [geometry/props, g-l](geometry-props-g-l.md): 47 components, 0 other modules
+- [geometry/props, s-z](geometry-props-s-z.md): 98 components, 56 other modules
+- [geometry/props, g-l](geometry-props-g-l.md): 48 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 73 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 42 components, 10 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
@@ -2989,7 +3007,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [motion/rooms](motion-rooms.md): 12 components, 2 other modules
 - [motion/ships](motion-ships.md): 11 components, 0 other modules
 - [motion/solids](motion-solids.md): 22 components, 0 other modules
-- [motion/towns](motion-towns.md): 49 components, 6 other modules
+- [motion/towns](motion-towns.md): 50 components, 7 other modules
 - [motion/troops](motion-troops.md): 10 components, 0 other modules
 - [motion/vehicles](motion-vehicles.md): 3 components, 0 other modules
 - [motion/visitor](motion-visitor.md): 13 components, 1 other module
@@ -3012,10 +3030,10 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/measure](rendering-measure.md): 16 components, 6 other modules
 - [rendering/mirrors](rendering-mirrors.md): 9 components, 3 other modules
 - [rendering/pages](rendering-pages.md): 10 components, 3 other modules
-- [rendering/people](rendering-people.md): 46 components, 18 other modules
+- [rendering/people](rendering-people.md): 47 components, 18 other modules
 - [rendering/picture](rendering-picture.md): 14 components, 10 other modules
 - [rendering/plants](rendering-plants.md): 20 components, 5 other modules
-- [rendering/premises](rendering-premises.md): 5 components, 6 other modules
+- [rendering/premises](rendering-premises.md): 5 components, 9 other modules
 - [rendering/props](rendering-props.md): 31 components, 0 other modules
 - [rendering/rooms](rendering-rooms.md): 8 components, 2 other modules
 - [rendering/shadows](rendering-shadows.md): 12 components, 0 other modules
@@ -3024,7 +3042,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/towns](rendering-towns.md): 54 components, 14 other modules
 - [rendering/vehicles](rendering-vehicles.md): 12 components, 4 other modules
 - [rendering/water](rendering-water.md): 35 components, 5 other modules
-- [rendering/world](rendering-world.md): 45 components, 6 other modules
+- [rendering/world](rendering-world.md): 46 components, 6 other modules
 - [runtime/device](runtime-device.md): 11 components, 2 other modules
 - [runtime/films](runtime-films.md): 23 components, 1 other module
 - [runtime/frames](runtime-frames.md): 25 components, 0 other modules

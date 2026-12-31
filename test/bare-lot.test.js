@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { bareLot, raggedOutline } from '../geometry/ground/bare-lot.js';
+import { gardenPlots } from '../geometry/ground/garden-plots.js';
+import { lineDistance } from '../geometry/ground/path-field.js';
+import { createNaturalCover } from '../geometry/land/natural-cover.js';
+import { plantWays } from '../geometry/plants/planted-ways.js';
+import { insidePolygon } from '../math/plane/polygon.js';
+
+const OUTLINE = [[0, 0], [2, 34], [41, 36], [44, 3]]; // prettier-ignore
+
+// The longest stretch of an outline that runs straight on, metres.
+function straightest(points) {
+  let [longest, run] = [0, 0];
+  for (let i = 0; i < points.length * 2; i++) {
+    const [a, b, c] = [0, 1, 2].map(k => points[(i + k) % points.length]),
+      [ux, uz, vx, vz] = [b[0] - a[0], b[1] - a[1], c[0] - b[0], c[1] - b[1]],
+      turned = Math.abs(Math.atan2(ux * vz - uz * vx, ux * vx + uz * vz));
+    run = turned < 0.02 ? run + Math.hypot(vx, vz) : Math.hypot(vx, vz);
+    longest = Math.max(longest, run);
+  }
+  return longest;
+}
+
+test('no side of a ragged outline is straight for more than a few metres, and it stays by the outline it was made of', () => {
+  assert.ok(straightest(OUTLINE) > 30);
+  for (const outline of [OUTLINE, [...OUTLINE].reverse()]) {
+    const edge = raggedOutline(outline, { inset: 2, reach: 0.9 });
+    assert.ok(straightest(edge) < 4, `${straightest(edge).toFixed(1)} m`);
+    for (const [x, z] of edge) {
+      assert.ok(insidePolygon(OUTLINE, x, z), `${x.toFixed(1)}, ${z.toFixed(1)}`);
+      assert.ok(lineDistance([...OUTLINE, OUTLINE[0]], x, z) < 3.2);
+    }
+  }
+});
+
+test('a bare lot is worn within, its earth of more than one tone, and weeds stand by its rim alone', () => {
+  const lot = bareLot({
+      ...{ outline: OUTLINE, patches: [[12, 14, 6, 0.86]], grown: [[33, 26, 3]] },
+      wheels: [[[6, 5], [16, 12], [21, 28]]], // prettier-ignore
+    }),
+    cover = createNaturalCover({ country: 'lawn', areas: lot.cover }),
+    tones = new Set(lot.areas.filter(({ surface }) => surface === 'soil').map(({ colour }) => colour)),
+    weeds = plantWays({ ways: lot.rows, isFree: (x, z) => !insidePolygon(lot.within, x, z) });
+  assert.ok(cover.at(20, 18, [])[3] > 0.8 && cover.at(-12, 18, [])[3] < 0.1);
+  assert.ok(tones.size >= 5, `${tones.size} tones`);
+  assert.equal(lot.areas.filter(({ line }) => line).length, 2, 'two wheels');
+  assert.ok(weeds.length > 40, `${weeds.length} weeds`);
+  assert.ok(weeds.every(({ x, z }) => lineDistance(lot.rows[0].line, x, z) < 4.5));
+});
+
+test('the beds of a garden have no straight edge, and their plants stand in them in lines', () => {
+  const beds = [[0, 0, 9, 6, 0], [12, 1, 8, 6, 1]], // prettier-ignore
+    { areas, rows } = gardenPlots({ beds, turn: 0.13 }),
+    plants = plantWays({ ways: rows });
+  assert.ok(areas.every(({ points }) => straightest(points) < 3));
+  assert.ok(rows.length >= 8 && plants.length > 40, `${plants.length} plants in ${rows.length} rows`);
+  assert.ok(
+    plants.every(({ x, z }) => beds.some(([bx, bz, long, deep]) => Math.abs(x - bx) < long / 2 + 1 && Math.abs(z - bz) < deep / 2 + 1.2)),
+  );
+});

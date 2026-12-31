@@ -31,6 +31,7 @@ import { coffeeGrounds } from './coffee-house/grounds.js';
 import { CLEARING } from './around/lower-bank.js';
 import { isBeyond, treesAround } from './country.js';
 import { GATE_SHRUBS, GATE_WOODS } from './data/gates.js';
+import { BARE_SINCE, LAID_BARE } from './data/since-the-map.js';
 import { DRY_GROUND, DRY_SHRUBS, DRY_TREES, WORKS_ENTRIES, WORKS_FRONT } from './data/dry-ground.js';
 import { NORTHERN_SHRUBS } from './data/northern-verges.js';
 import { TERRACE_PLANTS } from './data/food-terrace.js';
@@ -46,9 +47,9 @@ import {
   BY_WALLS,
   DRUM,
   GREENS,
+  PICTURED_SHRUBS,
   GROUPS,
   KINDS,
-  LOT_KINDS,
   LOW,
   LOW_BY_ROADS,
   LOW_BY_WALKS,
@@ -70,12 +71,12 @@ import { LAWN_PLANTS } from './data/side-drives.js';
 import { OPEN_HERE, plantsHere } from './dorms/planting.js';
 import { trees as mosqueTrees } from './mosque/gardens.js';
 import { onMap, TERRACE, west } from './mosque/site.js';
+import { wayTrees } from './mosque/way.js';
 import { PRECINCT } from './levels.js';
 import { isOfQuarter } from './lojmans/wood.js';
 import { ROUND_ROADS } from './outskirts.js';
 import { views } from './place.js';
 import { classOf, isMown } from './road-looks.js';
-import { LOT_TREES } from './roads.js';
 import { STOPS } from './stops.js';
 import { WALKS } from './walks.js';
 
@@ -99,9 +100,12 @@ const { forms: FORMS, pick: formOf } = treeForms(
   ROUND = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
 
 // the dry ground, where nothing grows but what is told of it
-const onDry = createOutlineField(DRY_GROUND.map(({ line }) => readMapLine(line))),
+const onDry = createOutlineField([...DRY_GROUND.map(({ line }) => readMapLine(line)), ...BARE_SINCE]),
   isDry = (x, z) => onDry(x, z) >= 0,
-  dryRows = DRY_GROUND.flatMap(({ rows = [] }) => rows.map(row => ({ ...row, line: readMapLine(row.line), width: 0 })));
+  dryRows = [
+    ...DRY_GROUND.flatMap(({ rows = [] }) => rows.map(row => ({ ...row, line: readMapLine(row.line), width: 0 }))),
+    ...LAID_BARE.rows.map(({ plants, ...row }) => ({ ...row, low: plants })),
+  ];
 
 export { FORMS };
 
@@ -237,7 +241,6 @@ function firstPlaces(isOpen, seed, clear) {
     for (const { points, rim } of beds.map(bedNear))
       for (const [x, z] of spread(points, apart, random))
         if (isOpen(x, z) && lineDistance(rim, x, z) > inside) stand(kinds[Math.floor(pick() * kinds.length)], x, z, sizedBy(pick, size));
-  for (const { x, z } of LOT_TREES) stand(LOT_KINDS[Math.floor(pick() * LOT_KINDS.length)], x, z, 0.46 + 0.2 * pick());
   for (const [name, size, line] of [...RESEARCH_TREES, ...LAWN_PLANTS])
     for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   stand('goldenCypress', 123.56, -432.39, 0.41);
@@ -283,13 +286,13 @@ function bankPlaces(isFree, seed, inPits, isOpen) {
       }
   // These banks are planted independently of the gate and the fountain.
   const north = mulberry32(seed * 17 + 1),
-    onLawns = [...GROUPS, ...DRY_SHRUBS, ...GATE_SHRUBS]
+    onLawns = [...GROUPS, ...DRY_SHRUBS, ...GATE_SHRUBS, ...PICTURED_SHRUBS]
       .filter(({ half }) => !half)
       .flatMap(bush => readMapLine(bush.at).map(([x, z]) => ({ x, z, bush })));
   // (those set one by one on a lawn are told of: they stand on a verge kept mown too)
   for (const { x, z, bush } of [...inPits, ...onLawns])
     for (let k = 0; bush && k < bush.count; k++) {
-      const draw = NORTHERN_SHRUBS.includes(bush) ? north : random;
+      const draw = NORTHERN_SHRUBS.includes(bush) || PICTURED_SHRUBS.includes(bush) ? north : random;
       const [turn, out] = [((k + 0.6 * draw()) * 6.283) / bush.count, bush.reach * Math.sqrt(0.1 + 0.9 * draw())],
         [px, pz] = [x + Math.cos(turn) * out, z + Math.sin(turn) * out];
       const dry = DRY_SHRUBS.includes(bush);
@@ -446,6 +449,7 @@ function treePlaces(isOpen, seed, clear = [], standing = [], more = [], fillSlop
       const [x, z] = onMap(u, v);
       set(kind, x, z, size, random(), true);
     }
+  for (const { kind, x, z, size } of wayTrees(isOpen)) set(kind, x, z, size, undefined, true);
   // Plant the slopes last so neither the roads nor the woods elsewhere change their forms.
   const shrubs = [];
   for (const slope of fillSlopes?.(numbers) ?? []) {

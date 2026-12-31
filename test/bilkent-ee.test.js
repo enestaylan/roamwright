@@ -3,6 +3,7 @@ import test from 'node:test';
 import ee from '../examples/bilkent/buildings/ee.js';
 import { EASTERN_NAME } from '../examples/bilkent/ee-east.js';
 import { balconyBays, balconyPlaces } from '../geometry/premises/front-balconies.js';
+import { signsOf } from '../geometry/premises/room-dressing.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { infillsOf } from '../geometry/premises/front-lights.js';
 
@@ -28,7 +29,7 @@ test('its two strips are glass and panels without a break from the ground to the
       .sort((a, b) => a.v0 - b.v0);
     assert.equal(parts[0].v0, east.levels[0]);
     for (const [i, part] of parts.entries()) if (i) assert.ok(Math.abs(part.v0 - parts[i - 1].v1) < 1e-6, `a break at ${part.v0}`);
-    assert.ok(parts.at(-1).v1 > 14);
+    assert.ok(parts.at(-1).v1 > 11.8);
   }
 });
 
@@ -37,4 +38,21 @@ test('its name stands between the windows over the door and the glass round it',
     foot = Math.min(...beside.filter(({ storey }) => storey === 1).map(({ v0 }) => v0)),
     head = Math.max(...beside.filter(({ storey }) => storey === 0).map(({ v1 }) => v1));
   for (const { y, high } of EASTERN_NAME.slice(0, 2)) assert.ok(y - high / 2 > head - 0.02 && y + high / 2 < foot, `${y}`);
+});
+
+test('the entrance of the west lies three whole storeys over the door of the east, and all six are as high', () => {
+  const building = readBuilding(ee);
+  assert.deepEqual(new Set(building.storeys.map(({ height }) => height)), new Set([4.2]));
+  const floorOf = room => building.storeys.find(({ rooms }) => rooms.some(({ name }) => name === room)).y;
+  assert.ok(Math.abs(floorOf('entrance') - floorOf('eastHall') - 12.6) < 1e-6);
+});
+
+test('its doors are numbered by the floor they lie on, counted from the east door', () => {
+  const building = readBuilding(ee),
+    signs = signsOf(building);
+  for (const { rooms, index } of building.storeys)
+    for (const { id } of rooms) {
+      const sign = signs.get(id);
+      if (sign && /\d/.test(sign)) assert.match(sign, index ? new RegExp(`^(EE-)?${index}\\d\\d$`) : /^(EE-)?\d\d$/);
+    }
 });

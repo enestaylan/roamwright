@@ -11,6 +11,7 @@
  * @module
  */
 import { mulberry32 } from '../../math/numbers/random.js';
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { CREEPERS } from './creeper-kinds.js';
 import { HERBS } from './herb-kinds.js';
 import { MARSH_PLANTS } from './marsh-kinds.js';
@@ -61,9 +62,24 @@ export const PLANT_NAMES = Object.freeze(GROWERS.flatMap(([kinds]) => Object.key
  *   In the layout of `geometry/plants/plant-parts.js`; one too low to be made out far off has no `distant` of its own.
  */
 export function plantModels(name, seed = 5) {
+  return atOnce(growingPlant(name, seed));
+}
+
+/**
+ * The same plant grown a distance at a time, for a page that draws meanwhile (`overFrames`, runtime/frames/in-steps.js).
+ * @param {string} name - One of {@link PLANT_NAMES}.
+ * @param {number} [seed=5] - As {@link plantModels} takes it.
+ * @returns {Generator<void, ReturnType<typeof plantModels>>}
+ */
+export function* growingPlant(name, seed = 5) {
   const found = GROWERS.find(([kinds]) => kinds[name]);
   if (!found) throw new Error(`no plant is called ${name}`);
   const [kinds, grow] = found,
-    [near, far, distant] = [0, 1, 2].map(detail => grow(kinds[name], { detail, seed }));
+    grown = [];
+  for (const detail of [0, 1, 2]) {
+    grown.push(grow(kinds[name], { detail, seed }));
+    yield;
+  }
+  const [near, far, distant] = grown;
   return { near, far: far ?? near, distant: distant ?? null };
 }

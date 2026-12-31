@@ -20,6 +20,7 @@
  * @module
  */
 import { pageShare } from './frame-share.js';
+import { nextFrameOrTurn } from './frame-yield.js';
 import { createNextTask } from './next-task.js';
 
 const BUDGET_MS = 6; // of a frame's sixteen, for all of them together
@@ -30,10 +31,16 @@ const BUDGET_MS = 6; // of a frame's sixteen, for all of them together
  * @param {object} [o]
  * @param {number} [o.budgetMs=6] For how long of a frame another job is let on; the last one let on ends its own piece.
  * @param {() => Promise<void>} [o.wait] Waits for the next frame that has room (frame-share.js).
+ * @param {() => boolean} [o.isAwaited] Whether somebody waits for them right now: they go on in every frame then, whatever else it held.
  * @param {() => number} [o.now] A clock, milliseconds.
  * @returns {{ join: () => () => Promise<void> }} `join` gives a job its place: a function that waits for its next turn, to be called between two of its pieces.
  */
-export function createSharedTurns({ budgetMs = BUDGET_MS, wait = pageShare.turn, now = () => performance.now() } = {}) {
+export function createSharedTurns({
+  budgetMs = BUDGET_MS,
+  wait = pageShare.turn,
+  isAwaited = () => false,
+  now = () => performance.now(),
+} = {}) {
   const waiting = [],
     nextTask = createNextTask(),
     pieceDone = () => new Promise(resolve => nextTask(resolve)); // what a turn has let on runs before the next task does
@@ -41,10 +48,12 @@ export function createSharedTurns({ budgetMs = BUDGET_MS, wait = pageShare.turn,
     isRunning = false;
   async function run() {
     isRunning = true;
+    let last = now();
     while (waiting.length) {
-      await wait();
+      await (isAwaited() ? nextFrameOrTurn() : wait());
       const began = now(),
-        most = pageShare.left(budgetMs);
+        most = isAwaited() ? Math.max(budgetMs, (began - last) / 4) : pageShare.left(budgetMs); // (a slow device has fewer frames to do it in)
+      last = began;
       do {
         const first = waiting.reduce((least, job) => (job.place < least.place ? job : least));
         waiting.splice(waiting.indexOf(first), 1);

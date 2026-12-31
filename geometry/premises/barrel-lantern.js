@@ -19,7 +19,7 @@
  * @need a ribbed barrel vault with a strip of glass and half domes at the ends
  * @module
  */
-import { OPEN_SKY, SURFACE } from '../builder/city-surface.js';
+import { OPEN_SKY, SKY_GLASS, SURFACE } from '../builder/city-surface.js';
 import { layTube } from '../builder/city-tube.js';
 import { C } from '../builder/primitives.js';
 
@@ -129,7 +129,7 @@ function shell(faces, lantern, inside, profile) {
     let lowerLeft = left(profile[0]),
       lowerRight = right(profile[0]);
     for (let k = 1; k < profile.length; k++) {
-      if (side && k === SIDE + 1) faces.use(inside ? SURFACE.signal : SURFACE.lamp, pane, inside ? 0 : 1 - glow, 3);
+      if (side && k === SIDE + 1) faces.use(inside ? SURFACE.signal : SURFACE.lamp, pane, inside ? SKY_GLASS : 1 - glow, 3);
       const upperLeft = left(profile[k]),
         upperRight = right(profile[k]),
         corners = inside ? [lowerRight, lowerLeft, upperRight, upperLeft] : [lowerLeft, lowerRight, upperLeft, upperRight];

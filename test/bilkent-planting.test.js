@@ -6,6 +6,7 @@ import { GRASS_LITTER } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
+import { lowDecks } from '../geometry/premises/around-house.js';
 import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
 import { nearestOnLine, placesAlong } from '../math/plane/along-line.js';
 import { PARK_WIRE } from '../examples/bilkent/around/boulevard.js';
@@ -17,6 +18,7 @@ import { buildRockOutcrop } from '../geometry/towns/rock-outcrop.js';
 import { DISHES, LEDGES, VALLEY_TRACK, WEST_CUT } from '../examples/bilkent/around/west-bank.js';
 import { DRY_DITCH } from '../examples/bilkent/around/eastern-verge.js';
 import { HILL_TRACKS } from '../examples/bilkent/around/east-hill.js';
+import { SCREENS } from '../examples/bilkent/lojmans/wood.js';
 import { CLEARING, LOWER_WALL } from '../examples/bilkent/around/lower-bank.js';
 import { GARDEN_TRACKS } from '../examples/bilkent/around/market-bank.js';
 
@@ -48,7 +50,7 @@ import { isOdeon } from '../examples/bilkent/odeon/figures.js';
 import { FORMS } from '../examples/bilkent/planting-places.js';
 import { views } from '../examples/bilkent/place.js';
 import { KERB_WIDTH } from '../examples/bilkent/road-looks.js';
-import { BAYS, LOT_TREES, PARKED_SHARE, weedsByRoads } from '../examples/bilkent/roads.js';
+import { BAYS, PARKED_SHARE, weedsByRoads } from '../examples/bilkent/roads.js';
 import { MESCIT } from '../examples/bilkent/stops.js';
 import { BENCHES, ROUNDED } from '../examples/bilkent/things.js';
 import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
@@ -166,12 +168,9 @@ test('no shrub, sign or post stands on a stair, a landing or the slabs before a 
     say = ({ x, z }) => `${land.surfaceAt(x, z)} at ${x.toFixed(1)}, ${z.toFixed(1)}`;
   assert.deepEqual(shrubs.filter(onStairs).map(say), []);
   assert.deepEqual(furnished.filter(onStairs).map(say), []);
-  // the trees seen one by one in the photographs and those of the car parks stand where they are told
-  const paved = stems.filter(
-    tree => !isOpen(tree.x, tree.z) && !isInPit(tree) && !LOT_TREES.some(({ x, z }) => Math.hypot(tree.x - x, tree.z - z) < 0.1),
-  );
-  assert.ok(paved.length < 60, `${paved.length} trees on paving`);
-  assert.deepEqual(paved.filter(({ x, z }) => ['asphalt', 'paint', 'tile'].includes(land.surfaceAt(x, z))).map(say), []);
+  // and no tree at all on anything laid but gravel, unless in its own square of earth: neither between the bays of a car park nor on a walk
+  const paved = stems.filter(tree => !isOpen(tree.x, tree.z) && !isInPit(tree) && land.surfaceAt(tree.x, tree.z) !== 'gravel');
+  assert.deepEqual(paved.map(say), []);
   // and the woods and the greens are as thick as they were
   assert.ok(stems.length > 21000 && shrubs.length > 10000, `${stems.length} trees, ${shrubs.length} shrubs`);
 });
@@ -617,4 +616,17 @@ test('northern verges have open ash rows, young pines and brush clear of the wal
     );
     if (name === 'saltbush') assert.ok(z - spread > -357);
   }
+});
+
+test('nothing grows under a deck that lies low over the land', () => {
+  const decks = laidPlans.flatMap(plan => lowDecks(plan, land.heightAt));
+  assert.ok(decks.length > 2);
+  const under = [...stems, ...shrubs].filter(({ x, z }) => decks.some(points => insidePolygon(points, x, z)));
+  assert.deepEqual(under.map(({ name = "tree", x, z }) => `${name} at ${x.toFixed(1)}, ${z.toFixed(1)}`), []); // prettier-ignore
+});
+
+test('a closed green screen stands before the houses of stone', () => {
+  const near = (plants, { x, z }, within) => plants.filter(plant => Math.hypot(plant.x - x, plant.z - z) < within).length,
+    bare = SCREENS.flatMap(line => placesAlong(line, 2)).filter(at => near(stems, at, 4.5) < 2 || near(shrubs, at, 2.6) < 3);
+  assert.deepEqual(bare.map(at => `${at.x.toFixed(1)}, ${at.z.toFixed(1)}: ${near(stems, at, 4.5)} trees, ${near(shrubs, at, 2.6)} shrubs`), []); // prettier-ignore
 });

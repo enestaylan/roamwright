@@ -48,6 +48,7 @@ const HIPS_AHEAD = 0.27, // metres before their spot whoever sits on the ground 
  * @property {number[]} [minutes] How long they stay, from and to.
  * @property {number | [number, number][]} [hours=1] How often it is chosen by the hour, 0 to 1 (`shareAt`, place-hours.js).
  * @property {number[][]} [by] `[x, z]` they go by from the ways to it.
+ * @property {boolean} [narrow=false] Whether there is no room beside that way, as along a row of seats: whoever goes there keeps to the line itself, and squeezes past those they meet.
  * @property {string[]} [looks] On `roundTrips`, who goes there: the looks of each by name.
  * @property {number} [busy=1] How often it is chosen beside the others.
  * @property {string} [dressedFor] A station reserved for its outfit, such as `sport` or `laboratory`. Whoever wears it takes only those stations.

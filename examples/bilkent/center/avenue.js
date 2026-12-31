@@ -301,7 +301,7 @@ function avenueWalks(roads, rise) {
     colour: 0xe7d9c4,
     wear: 0.53,
     seed: 7,
-    kerbColour: 0xc49379,
+    kerbColour: 0xc4ab98,
     kerbNose: 0.028,
   };
   const circle = {

@@ -19,6 +19,15 @@ import { isOfGround } from './dorms/sports-ground.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { AVENUE, MIDDLES } from './data/avenue.js';
+import {
+  CADDE_WEST,
+  DRIVES as MOSQUE_DRIVES,
+  GREENS as MOSQUE_GREENS,
+  LODGE,
+  LOT as MOSQUE_LOT,
+  WAYS_HERE as MOSQUE_WAYS,
+  WAY_ON,
+} from './data/mosque-way.js';
 import { CUT_SHORT, UNMAPPED } from './data/side-drives.js';
 import { PICKUP } from './extras/pickup.js';
 import { PARKING, ROADS, RING_MIDDLE } from './data/map.js';
@@ -27,6 +36,7 @@ import { STAFF_ROWS } from './data/staff-houses.js';
 import { WAYS_HERE } from './coffee-house/grounds.js';
 import { lojmanPlace, lojmanPlan } from './lojmans/houses.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
+import { BARE_SINCE, NEW_HOUSES } from './data/since-the-map.js';
 import { KERBS, LOJMAN_GROUND } from './data/worked.js';
 import { ROUNDABOUT_LOT } from './roundabout.js';
 import { STANDS_FOR } from './dorms/numbers.js';
@@ -46,6 +56,7 @@ export const MADE = new Set([
   ...HALL_WAYS,
   ...POND_WAYS,
   ...CENTER_WAYS,
+  ...MOSQUE_WAYS,
   ...STAFF_ROWS.flatMap(({ way, ways = [way] }) => ways), // `staff-quarter.js` has the staff's houses
   // The divided road from the gate to the eastern drive, and the links across it.
   204495341,
@@ -122,7 +133,7 @@ const fine = FINE.map(readMapLine),
   ]),
   isFine = ({ way, line }) => met.has(way) || line.some(([x, z]) => fine.some(outline => insidePolygon(outline, x, z))),
   read = rows => rows.filter(({ way }) => !MADE.has(way)).map(row => ({ ...row, line: readMapLine(row.line) })),
-  told = [...CITY_ROADS.map(row => (CUT_SHORT.has(row.way) ? { ...row, line: CUT_SHORT.get(row.way) } : row)), ...UNMAPPED].filter(
+  told = [...CITY_ROADS.map(row => (CUT_SHORT.has(row.way) ? { ...row, line: CUT_SHORT.get(row.way) } : row)), ...UNMAPPED, WAY_ON].filter(
     ({ way }) => !MADE.has(way),
   ),
   cityRoads = read(told);
@@ -140,6 +151,8 @@ const boulevard = AVENUE.filter(({ leg }) => leg === 'south' || leg === 'north')
 /** The roads that are graded and have kerbs: the campus's own, those of a place in {@link FINE}, and what comes out on the boulevard, an `isDrive` on which nothing drives. Rows as `ROADS` has them. */
 export const NEAR_ROADS = [
   ...ROADS,
+  ...CADDE_WEST,
+  ...MOSQUE_DRIVES,
   ...told
     .filter((_, i) => isLaid(cityRoads[i]))
     .map(row => (drives.has(row.way) && !met.has(row.way) ? { ...row, isDrive: true, look: row.name ? 'outer' : 'drive' } : row)),
@@ -173,7 +186,14 @@ export const LIBRARY_BAYS = [
 ];
 
 /** Paving for the marked lots and the pull-in, in map order, before the circular junctions. */
-export const PAVED_LOTS = [...PARKING.map(line => readMapLine(line)), PICKUP.points, ROUNDABOUT_LOT, readMapLine(RING_MIDDLE)];
+export const PAVED_LOTS = [
+  ...PARKING.map(line => readMapLine(line)),
+  PICKUP.points,
+  ROUNDABOUT_LOT,
+  readMapLine(RING_MIDDLE),
+  readMapLine(MOSQUE_LOT.outline),
+  readMapLine(MOSQUE_GREENS.yard),
+];
 const SHEET = {
   roads: ROUND_ROADS,
   lots: [...PAVED_LOTS, ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],
@@ -202,12 +222,13 @@ export const FAR_ROADS = cityRoads.filter(road => !isLaid(road));
 const TOWER = { way: 28, storeys: 28, kind: 'flats', line: '1492.8,-35.3 1519.6,-32.6 1517.2,-8.7 1490.4,-11.4' };
 
 /** The outlines of all plain houses, `[x, z]` points. */
-export const PLAIN = [...read(CAMPUS_HOUSES), ...read([...CITY_HOUSES, TOWER]).map(row => ({ ...row, isFar: true }))].map(
-  ({ line, ...row }) => ({
-    ...row,
-    points: line,
-  }),
-);
+export const PLAIN = [
+  ...read([...CAMPUS_HOUSES, ...NEW_HOUSES]),
+  ...read([...CITY_HOUSES, TOWER, LODGE]).map(row => ({ ...row, isFar: true })),
+].map(({ line, ...row }) => ({
+  ...row,
+  points: line,
+}));
 
 const RED = { form: 'hipped', colour: 0xa65b41 },
   // how a house of each kind looks: its walls in turn, its windows as shares of bay and storey, how high a storey is
@@ -218,6 +239,7 @@ const RED = { form: 'hipped', colour: 0xa65b41 },
     plaza: { colours: [0xe8e6e0], window: [1, 0.48], bay: 3.2, storey: 3.5, isOffice: true },
     school: { colours: [0xd9c9a4, 0xcfc3a5, 0xd8d2c4], window: [0.7, 0.5], bay: 3.6, storey: 3.6, isOffice: true },
     works: { colours: [0xb9bcbc, 0xc9c6bd, 0xaeb4b8], window: [0.6, 0.24], bay: 5, storey: 4.4, isOffice: true },
+    shed: { colours: [0xe4e2da], window: [0.5, 0.3], bay: 4.5, storey: 3.4, isOffice: true }, // the karting's
     hall: { colours: [0xe2dfd6], window: [0.8, 0.6], bay: 4, storey: 4.8, isOffice: true },
     mall: { colours: [0xd9d4c8], window: [0.7, 0.3], bay: 6, storey: 5, isOffice: true },
   },
@@ -260,7 +282,7 @@ export const plainPlans = groundAt => {
 };
 
 // pale with sun and dust as the campus's own (`ASPHALT`), but for the one road that was laid anew not long ago
-const STRIP = { surface: 'asphalt', colour: 0xb0ada6, wear: 0.85, seed: 0 },
+const STRIP = { surface: 'asphalt', colour: 0xc2bfb7, wear: 0.85, seed: 0 },
   FRESH = { ...STRIP, colour: 0x6d6c6b, wear: 0.4 },
   // tennis on violet blue in a green floor, as the satellite shows nearly all of them; what has no lines here is turf
   COURTS = {
@@ -286,10 +308,11 @@ export const courts = () =>
   });
 
 /** @returns {number[][][]} Where nothing grows of itself out there: the outlines of all courts, car parks and waters. */
-export const openPlaces = () =>
-  [...PITCHES.map(({ line }) => line), ...CITY_PARKING.map(({ line }) => line), ...LAKES.map(({ line }) => line), ...SWIMMING].map(
-    readMapLine,
-  );
+export const openPlaces = () => [
+  ...[...PITCHES, ...CITY_PARKING, ...LAKES].map(({ line }) => readMapLine(line)),
+  ...SWIMMING.map(line => readMapLine(line)),
+  ...BARE_SINCE,
+];
 
 /**
  * @param {(x: number, z: number) => number} heightAt The bare land.

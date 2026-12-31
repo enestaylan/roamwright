@@ -50,6 +50,7 @@ const FOOT = 0.4, // metres below its foot or the lowest adjoining ground
  *   -1 for the left of who climbs, 1 for the right, both unless given. A projecting granite `cap` is included in the rise.
  * @property {{ at?: number[], high?: number, every?: number, thick?: number, bars?: number, surface?: string, colour?: number }} [rail] Handrails, `at` shares of the width
  *   from the left (`[0, 1]`: one at each side), `high` over the steps, a post every so many metres, and so many bars under the hand's.
+ * @property {string} [asBuilt] What shows its rails and cheeks to be just those told here, a photograph or a survey: `guardFlight` then adds none.
  * @property {number} [thick] How thick the stuff under its steps is, metres, for a flight one may stand under; down to the ground unless given.
  * @property {number} [treadColour] sRGB of the capping slabs and their rounded noses, otherwise the same as the risers.
  * @property {string} [surface='granite'] A name of `SURFACE`. @property {number} [colour] sRGB. @property {number} [wear=0.5]
@@ -57,7 +58,7 @@ const FOOT = 0.4, // metres below its foot or the lowest adjoining ground
 
 /**
  * Fit the cheeks and rails of an exposed stair before dividing a round one into sectors. Keep its own finishes and extra handrails.
- * Returning treads stay open at the sides, with rails along the top landing.
+ * Returning treads stay open at the sides, with rails along the top landing. A flight `asBuilt` keeps the rails and cheeks it tells, and no others.
  *
  * @param {OutdoorFlight | object} flight A straight flight, or the whole fan as `flightsRound` takes it.
  * @param {object} [o]
@@ -67,6 +68,7 @@ const FOOT = 0.4, // metres below its foot or the lowest adjoining ground
  * @returns {OutdoorFlight | object} A new row for `layFlight` or `flightsRound`.
  */
 export function guardFlight(flight, { wide = 5, width = 0.2, rise = 0.12 } = {}) {
+  if (flight.asBuilt) return flight;
   const { round, spread, from, to, rail, cheeks } = flight,
     breadth = round
       ? spread * Math.max(...[from, to].map(([x, z]) => Math.hypot(x - round[0], z - round[1])))

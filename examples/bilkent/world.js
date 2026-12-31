@@ -16,12 +16,12 @@ import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
 import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
 import { LABELS as CENTER_LABELS } from './center/goods.js';
 import { centerGrounds } from './center/grounds.js';
+import { TAKEN as BY_MOSQUE, bays as mosqueBays } from './mosque/way.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { soundsOfHouse } from './coffee-house/sounds.js';
 import { createWorld } from 'roamwright';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { beginClosedHouses } from 'roamwright/geometry/premises/closed-squares.js';
 import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
@@ -72,6 +72,7 @@ import { campusGround, isSoil, isSwept } from './ground.js';
 import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
 import { gateFlags } from './gates.js';
 import { GATE_WIRE } from './data/gates.js';
+import { RAIL_WIRES } from './way-rails.js';
 import { standOdeon } from './odeon/stand.js';
 import { defineCityVehicles } from 'roamwright/geometry/vehicles/vehicle-kinds.js';
 import { CABS, PICKUP } from './extras/pickup.js';
@@ -145,8 +146,8 @@ function build(world) {
     sports = new CityFaces(),
     playing = buildSportsGround(sports, land.groundAt),
     { furnished } = standing,
-    fences = [PARK_WIRE, WORKS_WIRE, GATE_WIRE, DRIVE_WIRE, gardenWire].map(form =>
-      buildMeshFence(yards, { ...form, heightAt: land.groundAt }),
+    fences = [PARK_WIRE, WORKS_WIRE, GATE_WIRE, DRIVE_WIRE, gardenWire, ...RAIL_WIRES].map(form =>
+      buildMeshFence(yards, { heightAt: land.groundAt, ...form }),
     ),
     quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
     trees = plantCampus(world, standing, kit.outside, () => orderTrees(world.workers));
@@ -213,16 +214,18 @@ function build(world) {
     ],
     { room: 0.2 },
   );
-  const fronts = plans.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
-    // and the lamps on its walls and in its courts
-    hung = plans.flatMap(plan => glowsOutside(plan)).filter(({ height }) => height !== undefined);
+  // the lamps on the houses' walls and in their courts
+  const hung = plans.flatMap(plan => glowsOutside(plan)).filter(({ height }) => height !== undefined);
   // the campus lies on a hill: its lamps and its doors light the ground where it is
   laySlopingStreets(kit.uniforms, { heightAt: land.groundAt, ...SLOPES });
-  lightStreets(kit.uniforms, {
-    items: [...lamps, ...playing.lamps, ...furnished.map(lampOf)],
-    houses: [],
-    more: [...fronts, ...hung, ...quarter.glows],
-    strength: 2.6,
+  void premises.ready.then(() => {
+    const fronts = premises.buildings.flatMap(({ building }) => frontGlows(building, { groundAt: land.groundAt }));
+    lightStreets(kit.uniforms, {
+      items: [...lamps, ...playing.lamps, ...furnished.map(lampOf)],
+      houses: [],
+      more: [...fronts, ...hung, ...quarter.glows],
+      strength: 2.6,
+    });
   });
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
@@ -234,6 +237,7 @@ function build(world) {
         taken: PARKED_SHARE,
       }),
       ...carsInBays(centerGrounds.bays, { heightAt: land.groundAt, seed: 5, taken: centerGrounds.taken }),
+      ...carsInBays(mosqueBays, { heightAt: land.groundAt, seed: 5, taken: BY_MOSQUE }),
       ...carsInBays([...estateBays(roadSheet().isOnRoad), ...clubBays()], {
         heightAt: land.groundAt,
         seed: 6,

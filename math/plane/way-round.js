@@ -40,12 +40,19 @@ export function wayRound(from, to, rounds, isOpen = () => true) {
     isDone = new Uint8Array(length),
     lines = nearestFirst(),
     isShutIn = floodFrom(1, isDone, sees);
+  // Whether the round thing that a place lies beside is itself in the way of a line from there, `off` long: known at once for more than half of all lines.
+  function isBehindOwn([, , ux, uz, near, straight], dx, dz, off) {
+    return ux !== undefined && off > near && dx * ux + dz * uz < -straight * off;
+  }
   // The nearest first, by how far one has gone and has yet to go. Whether a line is free is asked when its turn comes: most never have one.
   function goOnFrom(here) {
     isDone[here] = 1;
     for (let n = 1; n < length; n++) {
       if (isDone[n]) continue;
-      const far = gone[here] + Math.hypot(places[n][0] - places[here][0], places[n][1] - places[here][1]);
+      const [dx, dz] = [places[n][0] - places[here][0], places[n][1] - places[here][1]],
+        off = Math.hypot(dx, dz);
+      if (isBehindOwn(places[here], dx, dz, off) || isBehindOwn(places[n], -dx, -dz, off)) continue;
+      const far = gone[here] + off;
       lines.add(far + left[n], here * length + n);
     }
   }
@@ -63,7 +70,7 @@ export function wayRound(from, to, rounds, isOpen = () => true) {
     goOnFrom(n);
   }
   const way = [];
-  for (let n = 1; n > 0; n = before[n]) way.unshift(places[n]);
+  for (let n = 1; n > 0; n = before[n]) way.unshift([places[n][0], places[n][1]]);
   return way;
 }
 
@@ -116,13 +123,14 @@ function placesBeside({ x, z, radius }) {
     places = [];
   for (let n = 0; n < length; n++) {
     if (!radius[n]) continue;
-    const out = radius[n] / Math.cos(Math.PI / SIDES) + CLEAR; // (so that the way from one place to the next beside it is free too)
+    const out = radius[n] / Math.cos(Math.PI / SIDES) + CLEAR, // (so that the way from one place to the next beside it is free too)
+      near = Math.sqrt(out * out - radius[n] * radius[n]) + 1e-6; // to where a line from there only touches it
     for (let i = 0; i < SIDES; i++) {
       const angle = ((i + 0.5) / SIDES) * Math.PI * 2,
         [px, pz] = [x[n] + Math.sin(angle) * out, z[n] + Math.cos(angle) * out];
       let k = 0;
       while (k < length && (x[k] - px) ** 2 + (z[k] - pz) ** 2 >= radius[k] * radius[k]) k++;
-      if (k === length) places.push([px, pz]);
+      if (k === length) places.push([px, pz, Math.sin(angle), Math.cos(angle), near, near / out + 1e-6]);
     }
   }
   return places;
