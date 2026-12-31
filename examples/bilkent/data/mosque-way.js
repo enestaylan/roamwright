@@ -83,7 +83,7 @@ export const TRACKS = [
 /** The walk of red stones along the southern kerb of 1597. Cadde, over the Center's yard, and the bank of pale concrete that falls from it to the yard. */
 export const WALK_SOUTH =
   '676.6,-1716 678.4,-1728 680.6,-1735 685,-1738.4 692,-1740.4 706,-1743.4 722,-1745.8 740.7,-1746.5 770,-1747.1 800,-1748.3 830,-1749.5 853.3,-1750.4 867.4,-1750.6 886.2,-1749.8 907,-1746.4 926,-1738.6 942,-1731.2 946,-1729';
-/** Its outline. */
+/** Where pale concrete holds the bank between that walk and the yard, its upper edge first. */
 export const SLOPE =
   '706,-1742.3 722,-1744.7 740.7,-1745.4 770,-1746.5 800,-1747.7 830,-1748.7 853.3,-1749.3 867.4,-1749.5 886,-1748.7 906.6,-1745.3 925.4,-1737.6 934,-1733.6 930,-1731 922,-1734.4 905.6,-1741.4 886,-1744.7 867.4,-1745.4 853.3,-1745.3 830,-1744.9 800,-1744.2 770,-1743.2 740.7,-1742.4 722,-1742.2';
 
