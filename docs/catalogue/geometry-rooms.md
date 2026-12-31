@@ -122,7 +122,7 @@ const { heightAt, seats } = tieredHall(room, { wide: 12, rows: 11, rise: 0.3 });
 tieredHall(room, { kind: 'auditorium', wide: 14, rows: 12, radius: 14, stage: { high: 0.9, deep: 6 }, boards: null }); // a theatre
 ```
 
-**Gives back:** In the room's own metres: the floor's height, how high over the ground it is open underneath (0 where it is solid), the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
+**Gives back:** In the room's own metres: the floor's height, that of the rows and the stage alone, the pieces of floor from there to the walls, how high over the ground it is open underneath (0 where it is solid), the seats, where whoever speaks stands, the foot of the wall behind them, where `hangBoards` hangs what is written on, the stage's and `back`, how far behind the first row's front the last one ends.
 
 ## A palace's or a fort's gate barred from inside, whole or battered
 

@@ -1580,6 +1580,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [quarters of tall flats on the horizon](geometry-towns-a-f.md#quarters-of-tall-flats-on-the-horizon): `buildFarFlats`
 - [rails round the exposed sides of a stair landing](geometry-ground.md#rails-round-the-exposed-sides-of-a-stair-landing): `layLandingRails`
 - [raised bands of stone, clay or metal over a door or along a wall](geometry-premises-a-f.md#raised-bands-of-stone-clay-or-metal-over-a-door-or-along-a-wall): `buildRelief`
+- [raised rows set into a room, with floor up to its walls and a free way from each door](geometry-premises-g-l.md#raised-rows-set-into-a-room-with-floor-up-to-its-walls-and-a-free-way-from-each-door): `placeHall`
 - [recycling bins in several colours, a wooden hut and bowls for street cats and dogs](geometry-towns-g-l.md#recycling-bins-in-several-colours-a-wooden-hut-and-bowls-for-street-cats-and-dogs): `RECYCLED`
 - [reed walls and thatch for a hut](geometry-towns-m-r.md#reed-walls-and-thatch-for-a-hut): `reedWall`
 - [rings on a pool or a pond where a hand, a stone or a foot touches it, at a moment of a film's own](rendering-water.md#rings-on-a-pool-or-a-pond-where-a-hand-a-stone-or-a-foot-touches-it-at-a-moment-of-a-films-own): `createWaterRings`
@@ -1718,6 +1719,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the fires, smokes and mists of a town, only those near by at work](runtime-towns.md#the-fires-smokes-and-mists-of-a-town-only-those-near-by-at-work): `fireOnCoals`
 - [the first of my people made as quickly as those who come after](geometry-people-m-r.md#the-first-of-my-people-made-as-quickly-as-those-who-come-after): `peopleKit`
 - [the first picture comes sooner, for the card makes its largest shaders while the page is still building](rendering-loading.md#the-first-picture-comes-sooner-for-the-card-makes-its-largest-shaders-while-the-page-is-still-building): `drawAhead`
+- [the floor beside and behind raised rows, up to the walls of any room, with a rail where a way stays open below](geometry-props-m-r.md#the-floor-beside-and-behind-raised-rows-up-to-the-walls-of-any-room-with-a-rail-where-a-way-stays-open-below): `rowsToWalls`
 - [the floor plan of the storey one stands on, for a map](geometry-premises-a-f.md#the-floor-plan-of-the-storey-one-stands-on-for-a-map): `sketchFloor`
 - [the floor underfoot and the sounds about, the same question in a land and in a room](motion-solids.md#the-floor-underfoot-and-the-sounds-about-the-same-question-in-a-land-and-in-a-room): `stoneUnder`
 - [the floor, walls, ceiling and stairs of a room told in a plan](geometry-premises-m-r.md#the-floor-walls-ceiling-and-stairs-of-a-room-told-in-a-plan): `buildCell`
@@ -2974,13 +2976,13 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
 - [geometry/premises, a-f](geometry-premises-a-f.md): 35 components, 3 other modules
-- [geometry/premises, g-l](geometry-premises-g-l.md): 22 components, 2 other modules
+- [geometry/premises, g-l](geometry-premises-g-l.md): 23 components, 2 other modules
 - [geometry/premises, m-r](geometry-premises-m-r.md): 26 components, 5 other modules
 - [geometry/premises, s-z](geometry-premises-s-z.md): 18 components, 3 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 98 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 98 components, 56 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 48 components, 0 other modules
-- [geometry/props, m-r](geometry-props-m-r.md): 73 components, 9 other modules
+- [geometry/props, m-r](geometry-props-m-r.md): 74 components, 9 other modules
 - [geometry/rooms](geometry-rooms.md): 44 components, 10 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules

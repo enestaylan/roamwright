@@ -4162,6 +4162,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `buildRelief` of `geometry/premises/front-relief.js`: [its smallest example](geometry-premises-a-f.md#raised-bands-of-stone-clay-or-metal-over-a-door-or-along-a-wall).
 
+## Raised rows set into a room, with floor up to its walls and a free way from each door
+
+`placeHall` of `geometry/premises/hall-in-room.js`: [its smallest example](geometry-premises-g-l.md#raised-rows-set-into-a-room-with-floor-up-to-its-walls-and-a-free-way-from-each-door).
+
 ## Recycling bins in several colours, a wooden hut and bowls for street cats and dogs
 
 `RECYCLED` of `geometry/towns/kind-things.js`: [its smallest example](geometry-towns-g-l.md#recycling-bins-in-several-colours-a-wooden-hut-and-bowls-for-street-cats-and-dogs).
@@ -4713,6 +4717,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The first picture comes sooner, for the card makes its largest shaders while the page is still building
 
 `drawAhead` of `rendering/loading/draw-ahead.js`: [its smallest example](rendering-loading.md#the-first-picture-comes-sooner-for-the-card-makes-its-largest-shaders-while-the-page-is-still-building).
+
+## The floor beside and behind raised rows, up to the walls of any room, with a rail where a way stays open below
+
+`rowsToWalls` of `geometry/props/rows-to-walls.js`: [its smallest example](geometry-props-m-r.md#the-floor-beside-and-behind-raised-rows-up-to-the-walls-of-any-room-with-a-rail-where-a-way-stays-open-below).
 
 ## The floor plan of the storey one stands on, for a map
 
