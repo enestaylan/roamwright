@@ -1554,6 +1554,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createEmptyDark` of `rendering/effects/empty-dark.js`: [its smallest example](rendering-effects.md#the-deep-of-the-sea-a-void-or-a-dream-with-nothing-in-it-to-stand-on).
 
+## The difference between a paved walk under avenues of trees and a square under a single tree
+
+`shadePaving` of `rendering/towns/canopy-light.js`: [its smallest example](rendering-towns.md#the-difference-between-a-paved-walk-under-avenues-of-trees-and-a-square-under-a-single-tree).
+
 ## The doors, seats and queues reachable on a network of footpaths
 
 `layPlaces` of `motion/towns/place-layout.js`: [its smallest example](motion-towns.md#the-doors-seats-and-queues-reachable-on-a-network-of-footpaths).

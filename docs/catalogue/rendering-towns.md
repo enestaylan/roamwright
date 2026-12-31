@@ -626,6 +626,19 @@ scene.add(lamps.posts, lamps.mantles, lamps.panes, lamps.points);
 
 **Gives back:** The lamps' meshes, to be added to the scene. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [small-world-town.js](../../examples/small-world-town.js).
 
+## The difference between a paved walk under avenues of trees and a square under a single tree
+
+`shadePaving` of `rendering/towns/canopy-light.js` ([Groups and places](place.md)). The daylight reaching paving through the gaps between crowns. The sun casts its own moving shadows. The smaller share of sky overhead goes into the ground's existing sky channel once, while the land tiles are still on the CPU.
+
+```js
+import { shadePaving } from 'roamwright/rendering/towns/canopy-light.js';
+
+const trees = new Float32Array([3, 0, 7, 1, 0.5]); // one tree at 3,7
+shadePaving(land.mesh.children, { trees, crowns: [{ foot: 3, top: 10, reach: 4 }] });
+```
+
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+
 ## The faces of a town of today as a mesh of their own
 
 `cityMesh` of `rendering/towns/city-mesh.js` ([Matter and motion](matter.md)). The faces of a town of today (`CityFaces`, geometry/builder/city-surface.js) as three.js takes them: a geometry for a batch, or a mesh.
