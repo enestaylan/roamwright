@@ -90,6 +90,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `dim` of `math/numbers/color.js`: [its smallest example](math-numbers.md#a-colour-as-i-see-it-on-the-screen-in-the-numbers-a-shader-or-a-vertex-takes).
 
+## A counter, a bench, a canopy or a wall that follows a circle
+
+`softened` of `geometry/props/arc-sweep.js`: [its smallest example](geometry-props-a-f.md#a-counter-a-bench-a-canopy-or-a-wall-that-follows-a-circle).
+
 ## A crack, a root or a trail that winds along
 
 `wanderingPath` of `math/plane/wandering-path.js`: [its smallest example](math-plane.md#a-crack-a-root-or-a-trail-that-winds-along).
