@@ -16,9 +16,9 @@ import { FORECOURT, STREETS, onLots } from './streets.js';
 
 const read = readMapLine,
   WOOD = {
-    blackPine: 7.5,
+    blackPine: 9,
     blueSpruce: 1.3,
-    cedar: 1.6,
+    cedar: 2.4,
     ash: 1.4,
     maple: 1,
     chestnut: 0.5,
@@ -61,11 +61,21 @@ export const GLADES = [
 /** Each part of the wood, as `standWoods` takes it, with how its ground lies as `cover`; `terraced` where it was planted along the slope. */
 export const PARTS = [
   {
-    ...{ name: 'Bilkent Park', kinds: WOOD, apart: 5.9, size: [0.6, 1.12], kept: 0.9, holes: GLADES, cover: 'litter' },
+    ...{
+      name: 'Bilkent Park',
+      kinds: WOOD,
+      ageSpan: 28,
+      groups: 0.78,
+      apart: 5.9,
+      size: [0.48, 1.22],
+      kept: 0.9,
+      holes: GLADES,
+      cover: 'litter',
+    },
     points: read('752,-1396 862,-1420 912,-1472 1048,-1588 1072,-1590 1104,-1516 1152,-1412 1162,-1342 1128,-1298 1052,-1186 978,-1098 846,-1072 776,-1060 722,-1090 716,-1160 736,-1292 744,-1330'), // prettier-ignore
   },
   {
-    ...{ name: 'the pines north of the lanes', kinds: WOOD, apart: 4.8, size: [0.6, 1.05], cover: 'needles' },
+    ...{ name: 'the pines north of the lanes', kinds: WOOD, ageSpan: 28, groups: 0.78, apart: 4.8, size: [0.6, 1.05], cover: 'needles' },
     points: read('584,-1342 640,-1368 736,-1416 756,-1376 770,-1352 756,-1332 700,-1316 648,-1290 640,-1268 616,-1238 586,-1262 580,-1300'), // prettier-ignore
   },
   {
@@ -73,7 +83,7 @@ export const PARTS = [
     points: read('760,-1398 800,-1428 852,-1448 850,-1428 826,-1386 806,-1376 774,-1376'),
   },
   {
-    ...{ name: 'the strip along the boulevard', kinds: WOOD, apart: 4.8, size: [0.55, 0.95], cover: 'litter' },
+    ...{ name: 'the strip along the boulevard', kinds: WOOD, ageSpan: 28, groups: 0.78, apart: 4.8, size: [0.55, 0.95], cover: 'litter' },
     points: read('862,-1446 930,-1498 1056,-1604 1066,-1592 1010,-1540 926,-1466 872,-1428'),
   },
   {
@@ -85,7 +95,7 @@ export const PARTS = [
     points: read('626,-1076 724,-1086 784,-1056 768,-1026 704,-994 640,-986 606,-1010'),
   },
   {
-    ...{ name: 'the wood down to the pond', kinds: WOOD, apart: 5, size: [0.55, 1], cover: 'needles' },
+    ...{ name: 'the wood down to the pond', kinds: WOOD, ageSpan: 28, groups: 0.78, apart: 5, size: [0.55, 1], cover: 'needles' },
     points: read('566,-1252 604,-1232 626,-1190 612,-1086 604,-1000 660,-960 690,-900 548,-900 536,-1050 526,-1150 552,-1196'),
   },
   {
@@ -138,7 +148,16 @@ export const PARTS = [
     points: read('228,-1522 252,-1580 296,-1648 330,-1640 350,-1600 350,-1512 330,-1496 306,-1496 268,-1512'),
   },
   {
-    ...{ name: 'the grove of the pavilions', kinds: WOOD, apart: 5, size: [0.5, 0.95], kept: 0.85, cover: 'litter' },
+    ...{
+      name: 'the grove of the pavilions',
+      kinds: WOOD,
+      ageSpan: 28,
+      groups: 0.78,
+      apart: 5,
+      size: [0.5, 0.95],
+      kept: 0.85,
+      cover: 'litter',
+    },
     points: read('152,-1494 200,-1540 256,-1534 270,-1512 306,-1496 308,-1482 260,-1452 214,-1424 206,-1420'),
   },
   {
@@ -150,15 +169,20 @@ export const PARTS = [
     points: read('204,-1420 270,-1458 316,-1496 350,-1500 356,-1400 368,-1330 326,-1330 268,-1280 236,-1290 160,-1342 152,-1366'),
   },
   {
-    ...{ name: 'round the towers', kinds: WOOD, apart: 5.9, size: [0.6, 1.1], kept: 0.82, cover: 'garden' },
+    ...{ name: 'round the towers', kinds: WOOD, ageSpan: 28, groups: 0.78, apart: 5.9, size: [0.45, 1.23], kept: 0.82, cover: 'garden' },
     points: read('-98,-1332 -46,-1424 20,-1402 54,-1410 150,-1488 206,-1418 158,-1344 180,-1300 236,-1240 240,-1214 146,-1158 92,-1184 28,-1230 -56,-1294'), // prettier-ignore
   },
   {
-    ...{ name: 'the hill under the towers', kinds: PINES, apart: 5, terraced: 0.95, size: [0.42, 0.78], cover: 'terraces' },
+    ...{ name: 'the hill under the towers', kinds: PINES, apart: 5, terraced: 0.95, size: [0.22, 0.93], ageSpan: 48, cover: 'terraces' },
+    // The breaks in the contour rows run diagonally downhill towards the avenue.
+    holes: [
+      '-116,-1162 -78,-1189 -52,-1186 -37,-1163 -58,-1147 -97,-1142',
+      '-14,-1029 10,-1062 46,-1094 72,-1113 66,-1097 24,-1051 5,-1012 -12,-992',
+    ].map(read),
     points: read('-150,-1290 -98,-1322 -40,-1282 40,-1212 136,-1146 150,-1140 112,-1060 40,-940 20,-900 -150,-900'),
   },
   {
-    ...{ name: 'the slope down to the avenue', kinds: { blackPine: 5, ash: 1.4, cedar: 1 }, apart: 5.4, terraced: 0.95, size: [0.4, 0.85], cover: 'terraces' }, // prettier-ignore
+    ...{ name: 'the slope down to the avenue', kinds: { blackPine: 5, ash: 1.4, cedar: 1 }, apart: 5.4, terraced: 0.95, ageSpan: 38, size: [0.22, 0.97], cover: 'terraces' }, // prettier-ignore
     points: read('150,-1140 240,-1210 262,-1276 330,-1326 384,-1296 352,-1240 268,-1150 180,-1010 104,-900 30,-900 112,-1060'),
   },
   {
@@ -166,7 +190,7 @@ export const PARTS = [
     points: read('-104,-1360 -58,-1420 0,-1494 98,-1588 190,-1676 176,-1690 80,-1604 -30,-1500 -120,-1380'),
   },
   {
-    ...{ name: 'the dark hill beyond the road', kinds: { blackPine: 5, ash: 1 }, apart: 6.4, terraced: 1.05, size: [0.3, 0.66], kept: 0.72, cover: 'dark' }, // prettier-ignore
+    ...{ name: 'the dark hill beyond the road', kinds: { blackPine: 5, ash: 1 }, apart: 6.4, terraced: 1.05, ageSpan: 38, size: [0.18, 0.79], kept: 0.72, cover: 'dark' }, // prettier-ignore
     points: read('-150,-1850 -20,-1850 50,-1800 100,-1716 20,-1640 -60,-1560 -122,-1470 -150,-1430'),
   },
 ];
@@ -230,11 +254,17 @@ const inWells = () =>
 export function estateTrees({ heightAt, roads, outlines }) {
   const houses = outlines.map(footprint => ({ footprint })),
     isClear = clearGround({ roads: [...STREETS, ...PATHS, ...pondTracks(), ...roads], houses, verge: 2.7, apart: 3.1 }),
+    isOpen = (x, z) => isClear(x, z) && !onLots(x, z, 1.2) && !isByPond(x, z) && !insidePolygon(FORECOURT, x, z),
+    glades = PARTS.flatMap(({ holes, terraced }) => (terraced && holes ? holes : [])),
     stood = standWoods(
       PARTS.map(({ cover, terraced, ...row }) => row),
-      { isOpen: (x, z) => isClear(x, z) && !onLots(x, z, 1.2) && !isByPond(x, z) && !insidePolygon(FORECOURT, x, z), seed: 23 },
+      { isOpen, seed: 23 },
     ),
-    placed = terraceTrees(stood, { heightAt, isClear, rise: tree => PARTS[tree.stand].terraced });
+    placed = terraceTrees(stood, {
+      heightAt,
+      isClear: (x, z) => isOpen(x, z) && !glades.some(hole => insidePolygon(hole, x, z)),
+      rise: tree => PARTS[tree.stand].terraced,
+    });
   // The boulevard plants its own hedge and first row. Leave them room after the terraces have moved the trunks.
   return [...placed.filter(({ x, z }) => lineDistance(PARK_WIRE.line, x, z) > 2.8), ...inWells()];
 }

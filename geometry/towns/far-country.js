@@ -6,6 +6,7 @@
  * const jobs = farCountryJobs(() => ({
  *   hole: { x0: -600, z0: -600, x1: 600, z1: 600 },
  *   reach: 12000,
+ *   horizon: { colour: 0x897660, clear: 0.44, scatter: [0.9, 0.85, 0.8] },
  *   heightAt: (x, z) => Math.sin(x / 900) * 40,
  *   covers: { wood: [[[900, 0], [2500, 200], [900, 2400]]] },
  *   houses: { boxes: [{ x: 900, z: -300, long: 24, deep: 14, turn: 0.4, storeys: 8, look: 'flats' }] },
@@ -42,6 +43,8 @@ const TIERS = [1050, 3200],
  * @property {Partial<Parameters<typeof buildFarHouses>[0]>} [houses] As `buildFarHouses` takes them. @property {(x: number, z: number) => boolean} [isFree] Whether a house, a lamp or a tree may stand there; none ever does in the hole.
  * @property {number[]} [tiers=TIERS] Distances at which one file of houses and trees ends and the next begins: within the first a tree is drawn more finely, and what lies past the last is given up first by a slow device.
  * @property {{ from: number, slopes: number[] }[]} [crests] The hills behind it all, the nearest first: metres to their line, and its height over the middle as a share of that, all round from the east by the south.
+ * @property {{ colour?: number, clear?: number, scatter?: number[] }} [horizon] Ground colour of the ridges and how much of the first ridge shows
+ *   through the haze (0 to 1, default 0.3). `scatter` scales the daylight scattered by the air across this country, red, green, blue (default all 1).
  * @property {number} [eye=0] The height for which these shares hold, metres. @property {object} [woods] More for `planFarWoods`, and `inside(x, z, kind)`: where in the hole such trees may stand all the same, on open land that one sees and never comes near. @property {number} [seed=0]
  */
 
@@ -63,7 +66,7 @@ export function farFiles({ hole, tiers = TIERS }) {
 }
 
 // The hills on the horizon, each line a wall whose top is the line.
-function crestWalls({ hole, crests = [], eye = 0 }) {
+function crestWalls({ hole, crests = [], eye = 0, horizon = {} }) {
   const [mx, mz] = [(hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2],
     positions = [],
     behind = [],
@@ -80,7 +83,7 @@ function crestWalls({ hole, crests = [], eye = 0 }) {
       index.push(at, next, at + 1, next, next + 1, at + 1);
     });
   });
-  return { positions: Float32Array.from(positions), behind: Float32Array.from(behind), index: Uint16Array.from(index) };
+  return { horizon, positions: Float32Array.from(positions), behind: Float32Array.from(behind), index: Uint16Array.from(index) };
 }
 
 // Lamps on both sides of the roads that have them.
