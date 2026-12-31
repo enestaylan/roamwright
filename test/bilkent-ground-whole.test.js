@@ -508,8 +508,11 @@ test('the promenade keeps every lamp clear of the coping and the side paths open
 });
 
 test('every exposed campus stair has two cheeks and rails, with a middle rail over five metres', () => {
-  const stairs = ground.flights.filter(row => !row.isRamp && row.widthTo === undefined);
+  const stairs = ground.flights.filter(row => !row.isRamp && row.widthTo === undefined && !row.asBuilt);
   assert.ok(stairs.length > 100);
+  // only a photograph takes a stair out of the rule, and it says which
+  for (const { asBuilt, rail } of ground.flights)
+    if (asBuilt !== undefined) assert.ok(/^[a-z-]+\/\d+/.test(asBuilt) && rail.at.length > 0, asBuilt);
   for (const flight of stairs) {
     const label = told(flight.from);
     assert.ok(flight.cheeks?.width > 0 && flight.cheeks.rise > 0, label);
@@ -796,7 +799,7 @@ test('the walks to the dormitories and sports ground meet the road across their 
         count++;
       }
     }
-  assert.ok(count >= 31, `${count} approaches`);
+  assert.ok(count >= 30, `${count} approaches`);
   // where a walk of the map goes over: those between two pavements are looked at in bilkent-crossings
   const marked = crossings().filter(({ x, z }) => here([x, z]) && paths.some(({ line }) => lineDistance(line, x, z) < 1));
   assert.ok(marked.length >= 3);
