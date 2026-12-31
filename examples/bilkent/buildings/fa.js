@@ -5,7 +5,7 @@
  *
  * @module
  */
-import { CLEARED, DISPLAY, DRAWING } from '../data/drawing-studios.js';
+import * as studios from '../data/drawing-studios.js';
 import { bandedPaving } from 'roamwright/geometry/ground/banded-paving.js';
 import { roomsTold } from 'roamwright/geometry/premises/rooms-told.js';
 import { underStairs } from 'roamwright/geometry/premises/art-school-dressing.js';
@@ -23,12 +23,32 @@ const CASEMENT = { group: 1, width: 2.05, every: 4.4, sill: 1.02, head: 2.72, pa
 const EXIT = { wide: 1, leaves: 1, barred: true, look: { color: DARK, closer: true } };
 const SLOT = { group: 1, width: 1.16, sill: 0.45, head: 3.1, panes: [2, 2], under: SPANDREL, over: SPANDREL };
 
-const SLABS = { surface: 'stone', colour: 0x999899, wear: 0.15 },
+// The chips continue across the landings without paving joints (inside 173 and 174).
+const TERRAZZO = { surface: 'terrazzo', colour: 0x858589, wear: 0.14 },
   LINO = { surface: 'paint', colour: 0x86796a, wear: 0.4 };
 
+// The grey metal doors of the drawing rooms open onto a paler, tiled floor (inside 127 and 172).
+const METAL = 0x888986;
+const [DRAWING, DISPLAY, CLEARED] = [studios.DRAWING, studios.DISPLAY, studios.CLEARED].map(room => ({
+  ...room,
+  wall: { casing: { colour: METAL, wide: 0.06 } },
+  floor: { surface: 'tile', colour: 0xb9b9b6, wear: 0.18 },
+}));
+
+// One line on a blue ground beside the jamb (inside 173, 174 and 178).
+const PLATE = { from: 0, wide: 0.25, high: 0.085, band: 0, color: 0x283580 };
+// Only the main well has evidence for the red band at the floor edge (inside 175 and 178).
 const STAIRS = [
-  { area: [59.4, 28.8, 65.2, 32.4], up: '-x', turns: 1, wide: 1.7, surface: 'stone', colour: 0xaaa498, rail: { colour: GREEN } },
-  { area: [92.6, 5, 96.8, 8.4], up: '+x', turns: 1, wide: 1.5, surface: 'stone', colour: 0xaaa498, rail: { colour: GREEN } },
+  {
+    area: [59.4, 28.8, 65.2, 32.4],
+    up: '-x',
+    turns: 1,
+    wide: 1.7,
+    surface: 'terrazzo',
+    colour: 0x9b9996,
+    rail: { parapet: { colour: 0xe3635e, gap: 0.26 } },
+  },
+  { area: [92.6, 5, 96.8, 8.4], up: '+x', turns: 1, wide: 1.5, surface: 'terrazzo', colour: 0x9b9996 },
 ];
 
 // All four storeys share the walls. The directory is different on every floor.
@@ -43,11 +63,11 @@ const WALLS = {
       at: [18.4, 33.2],
       parts: [
         { name: 'northWest', doors: door('spine', { along: 0.55, wide: 1.6, leaves: 2 }) },
-        { name: 'hall', sides: { spine: 'open' }, floor: SLABS },
+        { name: 'hall', sides: { spine: 'open' }, floor: TERRAZZO },
         { name: 'southWest', doors: door('spine', { wide: 1.6, leaves: 2 }) },
       ],
     },
-    { name: 'spine', use: 'studyCorridor', floor: SLABS },
+    { name: 'spine', use: 'studyCorridor', floor: TERRAZZO },
     {
       cut: 'z',
       at: [1.4, 4.2, 9.7, 30.5, 35.4, 38.2],
@@ -60,13 +80,13 @@ const WALLS = {
             { name: 'north2', doors: door('corridorNorth') },
           ],
         },
-        { name: 'corridorNorth', use: 'studyCorridor', sides: { spine: 'open' }, floor: SLABS },
+        { name: 'corridorNorth', use: 'studyCorridor', sides: { spine: 'open' }, floor: TERRAZZO },
         {
           cut: 'x',
           at: [77, 85, 91],
           parts: [
             ...[1, 2, 3].map(i => ({ name: `inner${i}`, doors: door('corridorNorth') })),
-            { name: 'eastStairs', sides: { corridorNorth: 'open' }, floor: SLABS },
+            { name: 'eastStairs', sides: { corridorNorth: 'open' }, floor: TERRAZZO },
           ],
         },
         {
@@ -75,7 +95,7 @@ const WALLS = {
           parts: [1, 2].map(i => ({ name: `middle${i}`, doors: TO_SPINE })),
         },
         { cut: 'x', at: [77, 85], parts: [4, 5, 6].map(i => ({ name: `inner${i}`, doors: door('corridorSouth') })) },
-        { name: 'corridorSouth', use: 'studyCorridor', sides: { spine: 'open' }, floor: SLABS },
+        { name: 'corridorSouth', use: 'studyCorridor', sides: { spine: 'open' }, floor: TERRAZZO },
         {
           cut: 'x',
           at: [77, 86],
@@ -163,19 +183,25 @@ export default {
   ],
   style: {
     ...GLAZED_STUDIOS,
-    things: { artSeed: 1 },
+    dressing: GLAZED_STUDIOS.dressing.map(rule => (rule.thing === 'roomSign' ? { ...rule, told: { plate: PLATE } } : rule)),
+    things: { artSeed: 1, roomSign: { name: { color: 0xf5f5ef, high: 0.038, fit: 0.215 } } },
+    // The room supplies the architrave on each side. Only the jamb and head belong to the glazed door.
+    doors: {
+      ...GLAZED_STUDIOS.doors,
+      drawingStudio: { ...GLAZED_STUDIOS.doors.drawingStudio, of: 'iron', color: METAL, case: { trim: 0 } },
+    },
     floor: LINO,
     wall: {
       surface: 'paint',
-      colour: 0xe9e6dd,
+      colour: 0xf5f5f2,
       wear: 0.25,
-      dado: { high: 1.05, colour: 0xb4c2b0, wear: 0.25, line: { colour: 0x3f6b4a } },
-      skirting: { colour: 0x33403a },
-      casing: { colour: 0x3f6b4a },
+      skirting: { high: 0.08, colour: 0x79797b },
+      casing: { wide: 0.055, colour: 0x303136 },
     },
-    ceiling: { surface: 'paint', colour: 0xebe9e3 },
-    door: { color: 0x392527 },
-    rail: { high: 1, colour: 0xdeddd4, hand: 0x976b42 },
+    ceiling: { surface: 'paint', colour: 0xf0f0ee },
+    lamps: { colour: 0xfafafa, size: [1.26, 0.22] },
+    door: { color: 0x412c29 },
+    rail: { high: 1, colour: 0xf0eee9, hand: 0xc18d55 },
   },
   front: {
     wall: { surface: 'render', colour: CREAM, wear: 0.08 },
@@ -231,7 +257,7 @@ export default {
           eastStairs: { things: underStairs([96.2, 6.7]) },
           inner2: { use: 'supplyRoom' },
           middle1: { ...painting, doors: [...TO_SPINE, { ...EXIT, at: [82.7, 12.1], name: 'north escape' }] },
-          // The room already puts a green casing over the metal jamb here.
+          // The room already puts a casing over the metal jamb here.
           middle2: {
             ...painting,
             doors: [...TO_SPINE, { ...EXIT, look: { ...EXIT.look, case: { trim: 0 } }, at: [82.7, 28.3], name: 'south escape' }],
@@ -342,7 +368,7 @@ export default {
           middle1: painting,
           middle2: DRAWING,
           south1: office,
-          south2: { use: 'classroom', towards: '+x' },
+          south2: { use: 'classroom', towards: '+x', floor: TERRAZZO },
           south3: CLEARED,
           hall: {
             things: [
