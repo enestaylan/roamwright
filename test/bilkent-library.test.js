@@ -159,3 +159,24 @@ test('the entrance gates, displays and counters leave a way to both library wing
     assert.ok(Math.abs(actor.player.y - EYE) < 0.05);
   }
 });
+
+test('the clay bands have a blind wall over the south bay and the folded screens leave the panes clear', () => {
+  const { building } = visit(b, b.around);
+  const screens = building.fronts.filter(f => f.words.piers);
+  assert.equal(screens.length, 2);
+  for (const { words, holes } of screens) {
+    const { at, width } = words.piers;
+    for (const hole of holes) {
+      assert.ok(at.every(u => hole.u1 <= u - width / 2 || hole.u0 >= u + width / 2));
+      if (hole.kind === 'window' && hole.u1 - hole.u0 < 1) assert.equal(hole.panes[0], 2);
+    }
+  }
+  const south = screens.find(f => f.words.reliefs);
+  const [relief] = south.words.reliefs;
+  assert.ok(south.holes.some(h => h.kind === 'door' && h.u0 < 8 && h.u1 > 8));
+  for (const { line, width = 0.12 } of relief.runs) {
+    const left = relief.left + Math.min(...line.map(p => p[0])) - width / 2,
+      right = relief.left + Math.max(...line.map(p => p[0])) + width / 2;
+    assert.ok(south.holes.every(h => h.v1 < relief.bottom || h.u0 > right || h.u1 < left));
+  }
+});

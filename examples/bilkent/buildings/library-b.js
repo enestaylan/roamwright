@@ -5,11 +5,12 @@
  * @module
  */
 import { crossing, libraryB, EAST_FLOORS, STUDY_ROWS } from '../data/library.js';
+import { lattice, screens, shaft } from '../data/library-fronts.js';
 import { forUse } from '../house-uses.js';
 import { libraryPlan, passage, reading } from '../library.js';
 
 const { name, y, cellars, colour, storeys } = libraryB;
-const WHITE = 0xe7e5df,
+const WHITE = 0xf4f6f6,
   SILVER = 0x999e9f,
   MARBLE = 0xc2bcb4;
 const outline = [
@@ -189,8 +190,6 @@ const floor = i => {
     ],
   };
 };
-const GRID = { every: 2.35, width: 1.24, panes: [3, 7], sill: 0.25, head: 3.08, frame: WHITE, bar: 0.065, sunk: 0.24 };
-
 /** The east block has a stair at either end and a lift off the landing of the bridge. */
 export default {
   ...libraryPlan,
@@ -199,15 +198,11 @@ export default {
   cellars,
   outline,
   front: {
-    wall: { surface: 'stone', colour, wear: 0.18 },
-    windows: GRID,
+    wall: { surface: 'travertine', colour, wear: 0.18 },
+    windows: lattice,
     crown: { kind: 'parapet', high: 1.12, out: 0.1, surface: 'stone', colour },
   },
-  fronts: [
-    { near: crossing.to, windows: null },
-    { near: [12, -10.5], windows: null },
-    { near: [10.5, -10.5], windows: null },
-  ],
+  fronts: [...screens, { near: crossing.to, windows: null }, { near: [12, -10.5], windows: null }, { near: [10.5, -10.5], windows: null }],
   lifts: [{ area: [4.4, 5.75, 6.9, 8.25], door: '+x', wide: 1.1 }],
   storeys: storeys.map((height, i) => ({ height, stairs: i === storeys.length - 1 ? [] : STAIRS, rooms: floor(i) })),
 };
@@ -218,6 +213,21 @@ const foot = -1;
 
 /** The stair faces the path. The side ramp comes up from the lower walk between the libraries. */
 export const around = {
+  colonnades: [
+    {
+      line: [
+        [23.1, 22.91],
+        [34.8, 22.91],
+      ],
+      column: shaft,
+      foot: -1.2,
+      high: 11.9,
+      every: 10,
+      beam: null,
+      colour: 0xe3e1dc,
+      surface: 'render',
+    },
+  ],
   aprons: [
     {
       outline: [
