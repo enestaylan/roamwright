@@ -34,7 +34,7 @@ const FOOT = 0.04, // metres over its foot up to which a corner stands on the gr
 const LEVEL = new Set([
   ...['cabinet', 'transformer', 'binCage', 'recyclingPoint', 'chargingPost', 'cashMachine', 'returnBox', 'vendingMachine', 'parcelLockers'],
   ...['stop', 'kiosk', 'pillar', 'tallSign', 'noticeBoard', 'wayBoard', 'wordPanel', 'binNiche'],
-  ...['planter', 'swings', 'slide', 'sandpit', 'carpetBeam'],
+  ...['planter', 'swings', 'slide', 'sandpit', 'carpetBeam', 'porterHut', 'guardHouse', 'barrierCabinet'],
 ]);
 /** Those one sits on: level as well, as high as the ground lies under their middle, where whoever sits there is. */
 const SEATS = new Set(['bench', 'wedgeBench', 'tables', 'stool']);
