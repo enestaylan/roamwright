@@ -4,14 +4,14 @@
  * @module
  */
 import { facingSeats } from 'roamwright/geometry/rooms/furniture-groups.js';
-import { CHAIR, hall, MAPLE, STEEL, TALL } from './reference-hall.js';
+import { CHAIR, MAPLE, STEEL, TALL, upper } from './reference-hall.js';
 
 const EAST = Math.PI / 2,
   BLACK = 0x1f2022,
-  WOOD = 0x7a3d22,
+  WOOD = 0x8f4f28,
   OAK = 0xb98a45,
   // the lower half of a column is painted darker, as the walls are
-  LOWER = 0xaaa88f;
+  LOWER = 0xb4b39c;
 
 /** Two rows of columns between the stacks. */
 const columns = {
@@ -21,7 +21,7 @@ const columns = {
   colour: 0xf2ecd2,
   dado: { high: 1.25, colour: LOWER },
 };
-const STACK = { ...TALL, metal: 0x24262a, full: 0.93, wood: 0xb5752f };
+const STACK = { ...TALL, metal: 0x24262a, full: 0.93, wood: 0xc08a40 };
 const columnsBy = (xs, z) => xs.map(x => [x, z]);
 const bins = places => ({ thing: 'wasteBin', color: BLACK, places });
 
@@ -33,7 +33,7 @@ const bins = places => ({ thing: 'wasteBin', color: BLACK, places });
 export const longStacks = (text, [from, to] = [12.2, 37.6]) => {
   const rows = Array.from({ length: Math.floor((to - from) / 1.6) + 1 }, (_, i) => from + i * 1.6);
   return {
-    ...hall,
+    ...upper,
     columns,
     things: [
       { ...STACK, text, wide: 5.4, places: rows.flatMap(x => [-28.4, -21.4].map(z => [x, z, EAST])).filter(([x, z]) => columns.at.every(([u, v]) => Math.abs(x - u) > 0.62 || Math.abs(z - v) > 3.1)) }, // prettier-ignore
@@ -45,7 +45,7 @@ export const longStacks = (text, [from, to] = [12.2, 37.6]) => {
 const long = [16.5, 19.6, 22.7, 25.8, 28.9, 32].map(x => [x, -25]);
 /** The art room: a double desk by the door, tables down the middle, large books at the sides. */
 export const artRoom = {
-  ...hall,
+  ...upper,
   columns,
   things: [
     { thing: 'officeDesk', wide: 1.6, deep: 0.8, color: OAK, places: [[12.2, -20.4, EAST], [13.05, -20.4, -EAST]] }, // prettier-ignore
@@ -78,15 +78,14 @@ export const CORE = [[19.6, -2], [19.6, 6.6], [31, 6.6], [31, -2]]; // prettier-
 
 const desks = [
   ...[-7, -3.2, 0.6, 4.4].flatMap(z => [[34.2, z], [37.6, z]]), // prettier-ignore
-  ...[9.6, 12.6, 15.6].flatMap(z => [18.4, 24.9, 31.4, 37.6].map(x => [x, z])),
-  ...[9.6, 15.6].map(z => [21.6, z]),
-  [13, 12],
+  ...[9.8, 12.6, 15.4].flatMap(z => [18.4, 21.6, 24.8, 31.4, 37.6].map(x => [x, z])),
+  ...[2.6, 5.4, 8.2, 11, 13.8].map(z => [12.4, z, EAST]),
 ];
 /** Tables with a low screen across them, films on shelves by the closed rooms in the middle, posters of operas. */
 export const multimedia = {
   floor: { surface: 'paint', colour: 0xd9d0cb, wear: 0.14 },
   wall: { surface: 'paint', colour: 0xe9ddd6, wear: 0.12, dado: null, skirting: { surface: 'paint', colour: 0xa58a80 } },
-  lamps: { size: [1.22, 0.22], every: 2.9, colour: 0xfff4ea, power: 2.6 },
+  lamps: { size: [1.22, 0.22], every: 2.9, colour: 0xfff4ea, power: 3.6 },
   serves: 'readingRoom',
   columns: { at: [16, 28, 34.6].flatMap(x => [8, 17.6].map(z => [x, z])), wide: 0.5, surface: 'paint', colour: 0xe9ddd6 },
   things: [
@@ -99,11 +98,15 @@ export const multimedia = {
       divider: { high: 0.36, color: 0xc4c8c4, coping: 0.03, cap: 0xd2d3ce },
       places: desks,
     },
-    { ...CHAIR, places: facingSeats(desks, [-0.38, 0.38], 0.9) },
+    { ...CHAIR, shell: { shell: 0x3a3b3c, pad: 0x9c1f2a }, places: facingSeats(desks, [-0.38, 0.38], 0.9) },
     { thing: 'receptionDesk', wide: 3.2, places: [[18, 2.2, -EAST]] },
     { thing: 'swivelChair', places: [[18.95, 2.2, -EAST]] },
     { thing: 'openShelves', wide: 2.4, high: 1.9, wood: OAK, places: [[24, -2.26, Math.PI], [26.6, -2.26, Math.PI], [31.26, 0.4, EAST], [31.26, 3, EAST]] }, // prettier-ignore
     { thing: 'framedPicture', wide: 0.62, high: 0.88, y: 1.35, places: [[19.5, 5.4, -EAST], [28.6, 6.7, 0], [22.6, 6.7, 0]] }, // prettier-ignore
+    // the covers of the radiators under the windows, and films between them
+    ...[[10.4, -4.1], [11.6, 13.2]].map(([wide, z]) => ({ thing: 'slatPanel', wide, high: 0.84, wood: 0x5d3c28, board: 0x2c211a, places: [[40.72, z, -EAST]] })), // prettier-ignore
+    { thing: 'openShelves', wide: 2.4, high: 1.9, wood: OAK, places: [[40.6, 2.6, -EAST], [40.6, 5.2, -EAST]] }, // prettier-ignore
+    { thing: 'framedPicture', wide: 0.62, high: 0.88, y: 2.1, places: [[40.73, 3.9, -EAST]] },
     { thing: 'sortingBins', places: [[29.6, -2.3, Math.PI]] },
     bins(columnsBy([16, 28, 34.6], 8.46)),
   ],

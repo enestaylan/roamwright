@@ -70,7 +70,7 @@ const media = {
         {
           name: 'landing',
           sides: { multimedia: 'open' },
-          things: [{ thing: 'paddedBench', places: [[4.3, 4.4, Math.PI / 2]] }],
+          things: [{ thing: 'paddedBench', places: [[4.05, 4.4, Math.PI / 2]] }],
         },
         {
           cut: 'z',
@@ -89,7 +89,7 @@ const media = {
           parts: [
             {
               cut: 'x',
-              at: [23.2],
+              at: [24.6],
               parts: [
                 { name: 'wc', ...forUse('washroom'), doors: ['multimedia'] },
                 { name: 'mediaCafe', ...forUse('cafe'), doors: ['multimedia'] },
@@ -154,7 +154,7 @@ const west = i => {
         name: 'landing',
         sides: { foyer: 'open' },
         doors: i === cellars + 1 ? [{ at: crossing.to, ...passage }] : [],
-        things: [{ thing: 'paddedBench', places: [[4.3, 4.4, Math.PI / 2]] }],
+        things: [{ thing: 'paddedBench', places: [[4.05, 4.4, Math.PI / 2]] }],
       },
       { name: 'wc', ...forUse('washroom'), doors: ['foyer'] },
       {
@@ -288,8 +288,8 @@ export const views = [
   { name: 'media', eye: [19, 8.76, 8], look: [32, 8.6, 4] },
   { name: 'basement stacks', eye: [12, -1.7, -25], look: [36, -2, -25] },
   { name: 'ground stacks', eye: [12, 1.65, -25], look: [36, 1.35, -25] },
-  { name: 'art room', eye: [12, 5.15, -25], look: [36, 4.8, -25] },
+  { name: 'art room', eye: [9.6, 5.15, -19.2], look: [30, 4.4, -23.5] },
   { name: 'second stacks', eye: [12, 8.75, -25], look: [36, 8.4, -25] },
-  { name: 'booths', eye: [13, 8.75, -2], look: [13, 8.4, 20] },
-  { name: 'media windows', eye: [30, 8.75, 12], look: [39, 8.4, 20] },
+  { name: 'booths', eye: [16, 8.75, 19], look: [9, 8.2, 2] },
+  { name: 'media windows', eye: [32.4, 8.75, 1.4], look: [40, 8.2, -3.5] },
 ];

@@ -495,7 +495,7 @@ const rooms = { cut: 'x', at: [4], parts: [
 ] };
 ```
 
-- `windows` takes the words of `INNER_WINDOWS` (`geometry/premises/inner-windows.js`): `sill` and `head` in metres over the floor, `wide`, `apart` the least wall between two, `panes: [columns, rows]`, `frame: { of, colour, wear, wide, bar }`. They are set evenly in what the doors leave; a short wall gets one narrower window or none.
+- `windows` takes the words of `INNER_WINDOWS` (`geometry/premises/inner-windows.js`): `sill` and `head` in metres over the floor, `wide`, `apart` the least wall between two, `panes: [columns, rows]`, `frame: { of, colour, wear, wide, bar }`, `over` so many metres of glass over each door (with `wide: 0` nothing but that). They are set evenly in what the doors leave; a short wall gets one narrower window or none.
 - `glass` takes those of `GLASS_WALL` (`geometry/premises/partition-faces.js`): `of`, `colour` and `wear` of the posts, `every` metres one of them, `post` its thickness, `rails` across at so many metres, `panel: { high, of, colour }` boards at the foot.
 - A bent side works like a straight one: each chord is parted by itself.
 

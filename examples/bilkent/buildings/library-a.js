@@ -89,7 +89,7 @@ const WINGS = {
       at: [23],
       parts: [
         { ...administration, name: 'administration', sides: { southPassage: 'open' }, doors: [] },
-        { name: 'librarian', ...forUse('office'), doors: ['administration'] },
+        { name: 'librarian', ...forUse('office'), doors: [{ to: 'administration', wide: 0.95, look: { of: 'wood', color: 0x96592f } }] },
       ],
     },
   },
@@ -217,7 +217,7 @@ const middle = i =>
         }
       : landing(i);
 
-const glazed = { wide: 1.65, leaves: 2, high: 2.3, look: passage.look };
+const glazed = { wide: 1.65, leaves: 2, high: 2.3, look: { of: 'wood', color: 0x96592f, panes: [1, 1], handle: 'pull' } };
 /** The rooms under the windows of the drum. The ground floor has its walls straight, the others follow the ring. */
 const drum = i => {
   if (i === 1)
@@ -411,11 +411,16 @@ export const views = [
   { name: 'hall', eye: [-7, 1.65, 2.1], look: [-1, 1.45, 2.1] },
   { name: 'bridge', eye: [-3.7, 6.15, 2.1], look: [4, 6, 2.1] },
   { name: 'stacks', eye: [-21.7, 9.75, 1.9], look: [-37, 9.4, 1.9] },
-  { name: 'gallery', eye: [-15.5, -1.95, 1.9], look: [-5, -2.35, 1.9] },
-  { name: 'collection', eye: [-23, -1.95, -12], look: [-31, -2.4, -16] },
-  { name: 'first landing', eye: [-10.5, 6.15, 4.2], look: [-20.5, 5.95, 1.9] },
+  { name: 'gallery', eye: [-12.9, -1.9, 4.1], look: [-2.5, -2.35, 4.1] },
+  { name: 'cellar lobby', eye: [-15.8, -1.95, 11.2], look: [-20, -2.1, 0] },
+  { name: 'collection', eye: [-29.4, -1.95, -11.5], look: [-28, -2.3, -2] },
+  { name: 'white shelves', eye: [-27.6, -1.95, 7.4], look: [-31.5, -2.5, 20] },
+  { name: 'files', eye: [-14.2, -1.95, -10.6], look: [-17, -2.4, -28] },
+  { name: 'drawers', eye: [-14.1, -1.95, 21.4], look: [-17, -2.6, 32] },
+  { name: 'first landing', eye: [-13.4, 6.15, 3.4], look: [-20.5, 5.95, 1.9] },
   { name: 'study hall', eye: [-31, 6.15, 1.9], look: [-20.5, 5.8, 1.9] },
   { name: 'carrels', eye: [-33, 6.15, 6], look: [-33, 5.6, -12] },
-  { name: 'silent reading', eye: [-5.6, 9.7, 9.5], look: [-5.2, 9.2, -6] },
-  { name: 'second stacks', eye: [-15, 9.75, 28], look: [-15, 9.5, 15] },
+  { name: 'administration', eye: [-15, 6.15, 14.6], look: [-15.4, 5.9, 23] },
+  { name: 'silent reading', eye: [-5.1, 9.75, 12.6], look: [-5.2, 9.2, 0] },
+  { name: 'second stacks', eye: [-10.85, 9.75, 31.6], look: [-11.3, 9.4, 15] },
 ];

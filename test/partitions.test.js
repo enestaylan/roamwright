@@ -53,6 +53,16 @@ test('a short wall gets one narrow window and a low storey a lower head', () => 
   assert.throws(() => windowsBetween({ length: 3, y: 0, height: 3, doors: [], windows: { sill: 2, head: 1 } }), /no height/);
 });
 
+test('a light stands over a door, with or without windows beside it', () => {
+  const door = { u: 2, opening: { wide: 1.6, high: 2.2 } },
+    wall = { length: 6, y: 3, height: 3.4, doors: [door] },
+    [light, ...none] = windowsBetween({ ...wall, windows: { wide: 0, over: 0.5 } });
+  assert.equal(none.length, 0);
+  assert.ok(Math.abs(light.u1 - light.u0 - 1.6) < 1e-9 && light.v0 > 5.2 && Math.abs(light.v1 - light.v0 - 0.5) < 1e-9);
+  assert.equal(windowsBetween({ ...wall, height: 2.4, windows: { wide: 0, over: 0.5 } }).length, 0, 'no room for one');
+  assert.ok(windowsBetween({ ...wall, windows: { over: 0.5 } }).length > 1);
+});
+
 test('a wall of glass takes timber posts and boards at its foot', () => {
   const plain = readBuilding(house('glass')),
     timber = readBuilding(house({ glass: { of: 'wood', colour: 0x8a4f2c, every: 0.8, rails: [2.1], panel: { high: 0.95 } } })),

@@ -10,10 +10,10 @@ import { CHAIR, MAPLE, STEEL } from './reference-hall.js';
 const AXIS = DRUM_CENTRE[1],
   MIDDLE = 4.1, // the gallery's own axis
   EAST = Math.PI / 2,
-  PINE = 0x8f4a24,
+  PINE = 0xa0602f,
   DARK = 0x24262a,
   IVORY = 0xf2ece0,
-  CREAM = { surface: 'granite', colour: 0xd9c49a, wear: 0.08 },
+  CREAM = { surface: 'slabPanels', slab: [0.9, 0.3], colour: 0xddcba6, wear: 0.08 },
   VINYL = { surface: 'paint', colour: 0xd8cdc4, wear: 0.12 },
   WHITE = { surface: 'paint', colour: 0xeae6df, wear: 0.1, dado: null },
   SPOTS = { every: 2.4, size: 0.2, colour: 0xfff0d4, rim: { out: 0.02, deep: 0.015, colour: 0xe8e4da } };
@@ -51,10 +51,11 @@ export const gallery = {
   columns: { at: [-1, 1].flatMap(side => [[-11.9, 4.9], [-8.2, 5.95]].map(([x, d]) => [x, MIDDLE + side * d])), round: true, wide: 0.42, surface: 'paint', colour: 0xefe6d2 }, // prettier-ignore
   things: [
     { ...CHAIR, shell: { shell: 0x4a382e, pad: 0xb3222e }, places: rows.flatMap(x => seats.map(z => [x, z, EAST])) },
-    { thing: 'rollScreen', wide: 2.2, high: 2.2, y: 0.62, places: [[-2.5, MIDDLE, -EAST]] },
+    { thing: 'rollScreen', wide: 2.2, high: 2.2, from: 0.62, places: [[-2.5, MIDDLE, -EAST]] },
     { thing: 'lectern', wood: 0xb9814a, places: [[-3.7, MIDDLE - 2.1, -EAST]] },
     { thing: 'table', wide: 1.7, deep: 0.75, places: [[-4.6, MIDDLE + 2.2, -EAST]] },
-    { thing: 'tableCloth', wide: 1.76, deep: 0.81, y: 0.755, drop: 0.7, cloth: 0x1c2748, places: [[-4.6, MIDDLE + 2.2, -EAST]] },
+    // a skirt on all four sides is two cloths laid crosswise
+    ...[[1.78, 0.81, 0.755, 0], [0.83, 1.76, 0.745, EAST]].map(([wide, deep, y, turn]) => ({ thing: 'tableCloth', wide, deep, y, drop: 0.7, folds: 14, cloth: 0x1c2748, hem: 0x8c1d28, places: [[-4.6, MIDDLE + 2.2, turn - EAST]] })), // prettier-ignore
     { thing: 'hungProjector', y: 3.2, places: [[-8.8, MIDDLE, EAST]] },
     { thing: 'spotRail', y: 3.2, places: [[-7.4, MIDDLE - 2.4, EAST], [-7.4, MIDDLE + 2.4, EAST]] }, // prettier-ignore
   ],
@@ -62,13 +63,13 @@ export const gallery = {
 
 /** The marble lobby before the gallery, the lift and the collections. */
 export const lobby = {
-  floor: { surface: 'granite', colour: 0xb9a684, wear: 0.1 },
+  floor: { surface: 'slabPanels', slab: [0.9, 0.3], colour: 0xb9a684, wear: 0.1 },
   wall: { ...WHITE, colour: 0xe9e1d2 },
   lamps: SPOTS,
   things: [
     { thing: 'radiator', wide: 1.2, high: 0.62, places: [[-5.4, -9.4 + 2.5, 0]] },
     { thing: 'hoseCabinet', places: [onLanding(12)] },
-    { thing: 'framedPicture', wide: 0.62, high: 0.62, y: 1.4, places: [onLanding(3), onLanding(11)] },
+    { thing: 'framedPicture', wide: 0.62, high: 0.62, y: 1.4, places: [onLanding(9), onLanding(11)] },
     ...[['Sanat Galerisi', 'Art Gallery', GALLERY[6]]].map(([name, under, [x, z]]) => ({
       thing: 'roomSign',
       plate: { wide: 0.52, high: 0.2, from: 1.75, color: 0x4b2a1c, second: 0x4b2a1c },
@@ -132,7 +133,12 @@ export const inalcikStudy = {
   ],
 };
 
-const FRAMED = [0, 1, 2, 3, 4, 5, 6].map(i => 0.3 + i * 0.022);
+// a row along the wall that divides his room from the next
+const framed = Array.from({ length: 7 }, (_, i) => {
+  const reach = 16.5 + i * 0.95,
+    angle = Math.PI - 0.22;
+  return [DRUM_CENTRE[0] + reach * Math.cos(angle), AXIS + reach * Math.sin(angle) + 0.09, 0.22];
+});
 /** A minister's books in white shelves, his bust, his letters and pictures in black frames. */
 export const yucel = {
   ...books,
@@ -154,7 +160,7 @@ export const yucel = {
     { thing: 'castOnPlinth', places: [[-21.6, 9, -EAST]] },
     { thing: 'tubeTable', wide: 1.5, deep: 0.9, top: MAPLE, frame: STEEL, places: [[-31, 10.2, 0.4]] },
     { ...CHAIR, places: [[-31.2, 9.3, 0.4], [-30.8, 11.1, 0.4 + Math.PI]] }, // prettier-ignore
-    { thing: 'framedPicture', wide: 0.34, high: 0.44, y: 1.4, frame: DARK, places: FRAMED.map((_, i) => { const r = 16.5 + i * 0.95, a = Math.PI - 0.22; return [DRUM_CENTRE[0] + r * Math.cos(a) , AXIS + r * Math.sin(a) + 0.09, 0.22]; }) }, // prettier-ignore
+    { thing: 'framedPicture', wide: 0.34, high: 0.44, y: 1.4, frame: DARK, places: framed },
   ],
 };
 
@@ -168,7 +174,7 @@ export const special = {
       wide: 2.7,
       high: 2,
       color: DARK,
-      colors: [0x23407e, 0x1d3568, 0x2b4a8c],
+      files: { colors: [0x23407e, 0x1d3568, 0x2b4a8c], full: 0.95 },
       places: [
         [-18.6, -31.6],
         [-18.6, -30.2],
@@ -184,8 +190,8 @@ export const special = {
 /** Slides and prints of Turkish painting and sculpture in steel drawers. */
 export const plasticArts = {
   wall: { ...WHITE, colour: 0xe4e6e4 },
-  floor: { surface: 'tile', colour: 0xe6e2d6, wear: 0.08 },
-  lamps: { size: [1.25, 0.2], every: 2.7, colour: 0xf6f8ff, power: 2 },
+  floor: { surface: 'tile', tile: 0.33, colour: 0xd9d4c6, wear: 0.08 },
+  lamps: { size: [1.25, 0.2], every: 2.7, colour: 0xf6f8ff, power: 1.2 },
   serves: 'office',
   things: [
     { thing: 'filingCabinet', color: 0x9a957e, places: [0, 1, 2, 3, 4].flatMap(i => [[-17.6 + i * 0.49, 27.2], [-17.6 + i * 0.49, 26.56, Math.PI]]) }, // prettier-ignore

@@ -6,7 +6,7 @@
 import { facingSeats } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRUM_CENTRE } from './library.js';
 import { clearOf, COLUMNS, LANDING, onLanding, round } from './library-curves.js';
-import { CHAIR, COLUMN, hall, MAPLE, STEEL, study, TALL } from './reference-hall.js';
+import { CHAIR, COLUMN, hall, MAPLE, STEEL, study, TALL, upper } from './reference-hall.js';
 
 const AXIS = DRUM_CENTRE[1],
   EAST = Math.PI / 2,
@@ -15,10 +15,12 @@ const AXIS = DRUM_CENTRE[1],
   BLACK = 0x1f2022,
   ORANGE = 0xa8542c;
 
-const columns = { ...COLUMN, at: COLUMNS };
+/** Double doors in brown timber with a light over them. */
+const LIGHT = { windows: { wide: 0, over: 0.5, frame: { colour: 0x8a5230 } } };
+const columns = { ...COLUMN, colour: 0xf6efda, at: COLUMNS };
 const bins = places => ({ thing: 'wasteBin', color: BLACK, places });
 /** Books of many colours, as on the open shelves; those of the reference hall are bound in sets. */
-const STACK = { ...TALL, metal: 0x24262a, full: 0.93 };
+const STACK = { ...TALL, wood: 0xc08a40, metal: 0x24262a, full: 0.93 };
 
 /** The board beside the door, Turkish to its left. */
 const floorPlate = (chord, turkish, english) =>
@@ -40,10 +42,10 @@ const floorPlate = (chord, turkish, english) =>
  * @returns {object} Words over those of the ground landing.
  */
 export const landingOf = (turkish, english) => ({
-  floor: { surface: 'granite', colour: 0xb3a797, wear: 0.16 },
+  floor: { surface: 'slabPanels', slab: [0.9, 0.3], colour: 0xa59a8d, wear: 0.16 },
   things: [
-    ...floorPlate(5, turkish, english),
-    { thing: 'framedPicture', wide: 0.5, high: 0.7, y: 1.35, places: [9, 11].map(onLanding) },
+    ...floorPlate(6, turkish, english),
+    { thing: 'framedPicture', wide: 0.5, high: 0.7, y: 1.35, places: [8, 11].map(onLanding) },
     { thing: 'paddedBench', places: [[-8.8, 9.85, Math.PI]] },
     { thing: 'pottedPlant', places: [[-14.6, 10.9]] },
   ],
@@ -56,8 +58,10 @@ const pods = [
 ];
 /** The first floor, from the door to the windows: journals, stacks, tables, desks with screens. */
 export const studyHall = {
-  ...hall,
-  floor: { ...hall.floor, inlays: [strip] },
+  ...upper,
+  floor: { ...upper.floor, inlays: [strip] },
+  wall: hall.wall,
+  sides: { landing: LIGHT },
   columns,
   things: [
     {
@@ -92,8 +96,9 @@ export const studyHall = {
 
 /** The second floor: two rings of stacks that part at the axis, then the desks by the windows. */
 export const stackHall = {
-  ...hall,
-  columns,
+  ...upper,
+  columns: { ...columns, dado: upper.wall.dado },
+  sides: { landing: LIGHT },
   things: [
     { ...STACK, text: 'PR  PS', places: round(17.7, { from: 0.19, to: 0.91, many: 8, turn: EAST }) },
     { ...STACK, text: 'PT  SK', places: clearOf(round(24, { from: 0.13, to: 0.9, many: 9, turn: EAST }), COLUMNS, 1.6) },
@@ -110,7 +115,7 @@ export const stackHall = {
  * @returns {object}
  */
 export const wingStacks = (side, text) => ({
-  ...hall,
+  ...upper,
   things: [
     { thing: 'wallClock', y: 2.2, places: [[-10.8, side < 0 ? -32.22 : 36.22, side < 0 ? 0 : Math.PI]] },
     { ...STACK, text, places: [14.6, 16.15, 17.7, 19.25, 20.8, 22.35, 23.9, 25.45, 27, 28.55].map(d => [-13.25, AXIS + side * d]) },
@@ -121,7 +126,7 @@ export const wingStacks = (side, text) => ({
 
 /** The lobby of the librarian's office: marble, white walls, prints, a tall ficus and a mat before the brown door. */
 export const administration = {
-  floor: { surface: 'granite', colour: 0xb3a797, wear: 0.14 },
+  floor: { surface: 'slabPanels', slab: [0.6, 0.3], colour: 0xa59a8d, wear: 0.14 },
   wall: { surface: 'paint', colour: 0xece9e4, wear: 0.1, dado: null, skirting: { surface: 'stone', colour: 0xb5aa9b } },
   lamps: { every: 2.8, size: 0.2, colour: 0xfff0d4 },
   serves: 'corridor',
@@ -136,8 +141,10 @@ export const administration = {
 const table = [[-5.95, 6.4, EAST], [-5.95, 0.1, EAST]]; // prettier-ignore
 /** The narrow room over the entrance, with a view of Block B: armchairs in blue and red, small tables, today's papers. */
 export const silent = {
-  floor: { surface: 'granite', colour: 0xc4b8a8, wear: 0.14 },
-  wall: { surface: 'travertinePanels', colour: 0xc2ab84, wear: 0.12, dado: null },
+  floor: { surface: 'slabPanels', slab: [1.2, 0.3], colour: 0xc4b8a8, wear: 0.14 },
+  wall: { surface: 'travertinePanels', colour: 0xd2c0a2, wear: 0.12, dado: null },
+  // the wall with the windows is white, straight parts and bay
+  walls: [[-4, 10], [-3.1, 6], [-2.2, 4.8], [-1.8, 2], [-2.2, -0.6], [-3.1, -1.8]].map(near => ({ near, surface: 'paint', colour: 0xf1efeb })), // prettier-ignore
   lamps: { size: [0.18, 1.3], every: 2.6, colour: 0xfffaf0, power: 1.5 },
   serves: 'readingRoom',
   things: [
