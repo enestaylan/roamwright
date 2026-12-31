@@ -16,6 +16,7 @@ import { releaseArray, releaseIndexArray, releasePositionArray } from '../meshes
  * The same for several geometries that are drawn together: each array that one of them alone has gives its memory back at once, also where somebody still
  * holds what it was made from.
  * @param {THREE.BufferGeometry[]} geometries
+ * @returns {THREE.BufferGeometry[]} The same.
  */
 export function allCardOnly(geometries) {
   const holders = new Map(),
@@ -26,6 +27,7 @@ export function allCardOnly(geometries) {
     for (const attribute of attributesOf(geometry)) attribute.isOwn = holders.get(attribute.array.buffer) === 1;
     cardOnly(geometry);
   }
+  return geometries;
 }
 /**
  * Marks a static geometry's index and every attribute to let go of its CPU copy once uploaded, after its bounding sphere

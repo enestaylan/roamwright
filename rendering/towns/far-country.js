@@ -18,6 +18,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { letGo } from '../../math/numbers/array-room.js';
 import { perspectivePointScale } from '../gpu/viewport.js';
 import { createLightPoints } from '../light/light-points.js';
 import { createFarCrowns } from '../plants/far-crowns.js';
@@ -94,7 +95,10 @@ export function createFarCountry({
       ]);
     if (gone) return;
     const dots = new Uint8Array(size * size * 4);
-    strips.forEach((strip, i) => dots.set(strip.dots, rows[i] * size * 4));
+    strips.forEach((strip, i) => {
+      dots.set(strip.dots, rows[i] * size * 4);
+      letGo(strip.dots);
+    });
     const painted = paintedLand({ ...net, dots, size, uniforms: { uNight, uShown } });
     group.add(painted.mesh);
     parts.push(painted);
@@ -111,6 +115,7 @@ export function createFarCountry({
         ask('woods'),
         ...names.map(name => Promise.resolve(after).then(() => workers.run('grown tree', { name }))),
       ]);
+    for (const { near, far } of grown) letGo(...Object.values(near), ...Object.values(far)); // only their pictures are drawn
     if (gone) return;
     const rowsOf = kinds => kinds.map(name => grown[names.indexOf(name)].row),
       pictured = trees && createFarTrees({ parent: group, conifers: rowsOf(trees.conifers), leafy: rowsOf(trees.leafy), tint: trees.tint, uniforms: { uShown } }); // prettier-ignore

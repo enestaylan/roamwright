@@ -306,11 +306,11 @@ export function landJobs(options, others = () => ({})) {
   }
   const jobs = {
     ...others(land),
-    [TILES]: asked => Array.from(tilesOf(land(), asked), ([faces, tile]) => ({ ...sharedCorners(faces.parts()), tile })),
+    [TILES]: asked => Array.from(tilesOf(land(), asked), ([faces, tile]) => ({ ...sharedCorners(faces.parts(), { isOwn: true }), tile })),
     [LAID]: () => void land(),
     [ONE]({ tile }) {
       const faces = land().buildTile(tile);
-      return faces.faces ? sharedCorners(faces.parts()) : null;
+      return faces.faces ? sharedCorners(faces.parts(), { isOwn: true }) : null;
     },
   };
   return Object.fromEntries(

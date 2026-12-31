@@ -21,8 +21,7 @@
  * @need figures of my world's people for a cast or a crowd, from my own builder of bodies
  * @module
  */
-import { geometryOf } from '../../geometry/meshes/geometry-view.js';
-import { releaseArray } from '../../geometry/meshes/geometry-view.js';
+import { attributeStore, geometryOf, releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { nearGeometry } from './figure-near-skins.js';
 
 const FAR = 1, // the levels of detail a builder of bodies knows them by
@@ -33,11 +32,14 @@ const FAR = 1, // the levels of detail a builder of bodies knows them by
 /**
  * Has the page forget a skin's points once they are on the card, for a mesh that is bounded about its bones.
  * @param {THREE.BufferGeometry} geometry As `geometryOf` makes it, not yet drawn.
+ * @param {object} [o]
+ * @param {boolean} [o.isOwn=false] Whether nobody else holds any of its arrays: their memory is then given back at once.
  * @returns {THREE.BufferGeometry} The same.
  */
-export function skinOnCard(geometry) {
+export function skinOnCard(geometry, { isOwn = false } = {}) {
   for (const name of SKIN) geometry.attributes[name]?.onUpload(releaseArray);
   if (geometry.index) geometry.index.keeps = false;
+  if (isOwn) for (const each of [geometry.index, ...Object.values(geometry.attributes)]) if (each) attributeStore(each).store.isOwn = true;
   return geometry;
 }
 

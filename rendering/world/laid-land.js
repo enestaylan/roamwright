@@ -112,9 +112,12 @@ export async function createLaidLand({
     plain = new Map(), // what lies where a road is far away, by the number of its tile: hidden while it lies finely
     fine = new Map();
   function lay(faces) {
-    const tile = Object.assign(cityMesh(typeof faces.parts === 'function' ? sharedCorners(faces.parts()) : faces, material), {
-      name: 'laid land',
-    });
+    const tile = Object.assign(
+      cityMesh(typeof faces.parts === 'function' ? sharedCorners(faces.parts(), { isOwn: true }) : faces, material),
+      {
+        name: 'laid land',
+      },
+    );
     cardOnly(tile.geometry, { isOwn: true }); // whoever asks for a height asks `laid`
     tile.matrixAutoUpdate = false;
     mesh.add(tile);

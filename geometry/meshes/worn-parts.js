@@ -11,6 +11,7 @@
  * @module
  */
 import { atOnce } from '../../runtime/frames/in-steps.js';
+import { letGo } from '../../math/numbers/array-room.js';
 import { quadParts, quadPartsWork } from './quad-parts.js';
 import { UPRIGHT_SIDE, wornSidesWork } from './worn-sides.js';
 
@@ -127,8 +128,9 @@ export function* wornPartsWork(parts) {
         for (let k = 0; k < size; k++) out[i * size + k] = data[index[i] * size + k];
       }
     }
-  const { from, ...packed } = yield* quadPartsWork(apart, ['from']),
-    corners = packed.position.length / 3,
+  const { from, ...packed } = yield* quadPartsWork(apart, ['from']);
+  if (index) letGo(...Object.values(apart));
+  const corners = packed.position.length / 3,
     marks = yield* wear(packed);
   // With no shared vertices the packed attributes are already in draw order. Only the index is missing.
   if (!from) {
@@ -179,6 +181,8 @@ export function* wornPartsWork(parts) {
       const corner = kept[at];
       for (let k = 0; k < size; k++) out[name][at * size + k] = data[corner * size + k];
     }
+    letGo(data);
   }
+  letGo(from, place, marks);
   return out;
 }

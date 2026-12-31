@@ -12,6 +12,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { letGo } from '../../math/numbers/array-room.js';
 import { watchDropped } from './dropped-arrays.js';
 
 // An opt-in draw-merge probe needs the source arrays after their first upload. Ordinary visits never create this set, and the
@@ -31,16 +32,6 @@ function releaseRetainedArrays() {
 }
 
 /**
- * Gives an array's memory back now, not when the browser next looks for what nobody holds: hundreds of megabytes wait for that after a world was raised. Whoever still
- * held it would find it empty, so this is for an array that one alone has. One that shares its buffer with others is left as it is.
- *
- * @param {ArrayBufferView | null} array
- */
-function freeArray(array) {
-  if (array && array.byteLength === array.buffer.byteLength) array.buffer.transfer?.(0);
-}
-
-/**
  * Three.js calls this upload callback with the attribute as its receiver. Static geometry can release its CPU copy once the GPU owns the buffer.
  */
 function releaseArray() {
@@ -48,18 +39,18 @@ function releaseArray() {
   this.bytes = this.array.byteLength; // what stands on the card, for the reckoning of memory
   if (this.keeps) return;
   watchDropped();
-  letGo(this);
+  dropArray(this);
 }
 
 // `isOwn` is said of an attribute whose array nobody else holds (`cardOnly`).
-function letGo(attribute) {
+function dropArray(attribute) {
   if (retainedArrays) {
     retainedArrays.add(attribute);
     return;
   }
   const { array } = attribute;
   attribute.array = null;
-  if (attribute.isOwn) freeArray(array);
+  if (attribute.isOwn) letGo(array);
 }
 
 // Weak registry mapping uploaded static position/index attributes to their GPU WebGLBuffer metadata (no CPU vertex copy retained)
@@ -118,7 +109,7 @@ function releaseUploadedGeometryBuffer(attr, isIndex) {
     const buffer = uploadGl.getParameter(binding);
     if (buffer) rememberUploadedBuffer(attr, buffer, attr.array, isIndex);
   }
-  if (retainedArrays || !globalThis.__roamwrightRetainPositions) letGo(attr);
+  if (retainedArrays || !globalThis.__roamwrightRetainPositions) dropArray(attr);
 }
 
 /** The callback of a geometry's points: their array goes, and where the card keeps them is remembered. */
@@ -277,9 +268,11 @@ function attributeOver(array, width, itemSize, normalized) {
  *
  * @param {object} parts Attribute arrays in the builder's layout.
  * @param {number[]|null} [sphere] Bounding sphere as `[x, y, z, radius]`, if already computed.
+ * @param {object} [o]
+ * @param {boolean} [o.isOwn=false] Whether the arrays were made for this geometry alone: their memory is given back as soon as the card has them.
  * @returns {THREE.BufferGeometry}
  */
-function geometryOf(parts, sphere = null) {
+function geometryOf(parts, sphere = null, { isOwn = false } = {}) {
   const geometry = new THREE.BufferGeometry(),
     vertices = parts.position.length / 3;
   for (const name in ATTRIBUTES) {
@@ -302,6 +295,7 @@ function geometryOf(parts, sphere = null) {
   for (const name in geometry.attributes)
     if (!(parts.skinIndex && SKIN_BOUNDS.includes(name)))
       attributeStore(geometry.attributes[name]).store.onUpload(name === 'position' ? releasePositionArray : releaseArray);
+  if (isOwn) for (const each of [geometry.index, ...Object.values(geometry.attributes)]) if (each) attributeStore(each).store.isOwn = true;
   return geometry;
 }
 
@@ -367,7 +361,6 @@ export {
   attributeStore,
   keepArrays,
   boxOf,
-  freeArray,
   geometryOf,
   geometryView,
   lighterTwin,
