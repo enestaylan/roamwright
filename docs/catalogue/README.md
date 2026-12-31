@@ -1135,6 +1135,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a ship that lies in the water, not on the picture of it](rendering-water.md#a-ship-that-lies-in-the-water-not-on-the-picture-of-it): `createHullWater`
 - [a ship that rolls, pitches and heaves as one of her size does](motion-ships.md#a-ship-that-rolls-pitches-and-heaves-as-one-of-her-size-does): `solveHullMotion`
 - [a ship's lanterns, flag, fenders, nets and stores](geometry-ships.md#a-ships-lanterns-flag-fenders-nets-and-stores): `sternLantern`
+- [a shop fitted out as I remember it: its shelves, tables, window and desk, not in even rows](geometry-rooms.md#a-shop-fitted-out-as-i-remember-it-its-shelves-tables-window-and-desk-not-in-even-rows): `wallBays`
 - [a shop or a coffee house: a menu board, a queue, tables, tub chairs and bins](geometry-props-s-z.md#a-shop-or-a-coffee-house-a-menu-board-a-queue-tables-tub-chairs-and-bins): `menuBoard`
 - [a shop's sign over its door, a marquee's letters of bulbs, a sign lit by lamps on arms](geometry-props-s-z.md#a-shops-sign-over-its-door-a-marquees-letters-of-bulbs-a-sign-lit-by-lamps-on-arms): `letterBulbs`
 - [a shrouded body, a bundle, a bedroll, a cloth over something](geometry-props-a-f.md#a-shrouded-body-a-bundle-a-bedroll-a-cloth-over-something): `boundCloth`
@@ -2262,6 +2263,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a round porch, a rotunda before a door, a bandstand, or steps that bend round a corner](geometry-premises-m-r.md#a-round-porch-a-rotunda-before-a-door-a-bandstand-or-steps-that-bend-round-a-corner): `roundPieces`
 - [a round room: a tower's chamber, a cave, a well house](geometry-rooms.md#a-round-room-a-towers-chamber-a-cave-a-well-house): `roundWalls`
 - [a row of houses with staggered windows and stepped approaches](geometry-premises-s-z.md#a-row-of-houses-with-staggered-windows-and-stepped-approaches): `steppedHouses`
+- [a row of shops of which each is itself, told by what it sells and its colours](geometry-rooms.md#a-row-of-shops-of-which-each-is-itself-told-by-what-it-sells-and-its-colours): `clothesHouse`
 - [a running herd's look, shared by several herds](rendering-animals.md#a-running-herds-look-shared-by-several-herds): `bindRunLook`
 - [a set that is built only when the visitor comes near, a slice to a frame](runtime-loading.md#a-set-that-is-built-only-when-the-visitor-comes-near-a-slice-to-a-frame): `createSetFrame`
 - [a sheet of water that fills a shore I drew](rendering-water.md#a-sheet-of-water-that-fills-a-shore-i-drew): `waterShape`
@@ -2979,7 +2981,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/props, s-z](geometry-props-s-z.md): 98 components, 56 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 48 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 73 components, 9 other modules
-- [geometry/rooms](geometry-rooms.md): 42 components, 10 other modules
+- [geometry/rooms](geometry-rooms.md): 44 components, 10 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
