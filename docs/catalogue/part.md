@@ -2018,6 +2018,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `rowedCarpet` of `geometry/props/devotion-parts.js`: [its smallest example](geometry-props-a-f.md#a-prayer-room-or-a-hall-of-assembly-a-rowed-carpet-a-niche-steps-to-speak-from).
 
+## A prefabricated security cabin at a side gate, red and white flexible posts along a kerb, a guide pylon at an entrance
+
+`DRIVE_THINGS` of `geometry/towns/drive-things.js`: [its smallest example](geometry-towns-a-f.md#a-prefabricated-security-cabin-at-a-side-gate-red-and-white-flexible-posts-along-a-kerb-a-guide-pylon-at-an-entrance).
+
 ## A pressure regulator, a round inspection window or a chamber with supply lines
 
 `regulator` of `geometry/props/process-parts.js`: [its smallest example](geometry-props-m-r.md#a-pressure-regulator-a-round-inspection-window-or-a-chamber-with-supply-lines).
@@ -4289,6 +4293,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Shops with names and goods that fit, no two alike next to one another
 
 `dealTrades` of `geometry/towns/shop-trades.js`: [its smallest example](geometry-towns-s-z.md#shops-with-names-and-goods-that-fit-no-two-alike-next-to-one-another).
+
+## Side roads and drives that come out on a road with kerbs, by round corners or over a lowered kerb
+
+`roadsEndingOn` of `geometry/ground/road-mouths.js`: [its smallest example](geometry-ground.md#side-roads-and-drives-that-come-out-on-a-road-with-kerbs-by-round-corners-or-over-a-lowered-kerb).
 
 ## Single shade trees in courtyards, gardens and on a village green
 
