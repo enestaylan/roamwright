@@ -8,6 +8,7 @@ import { buildMeshFence } from 'roamwright/geometry/towns/mesh-fence.js';
 import { createWireMesh } from 'roamwright/rendering/towns/wire-mesh.js';
 import { gardenWire } from './ankuva/park.js';
 import { PARK_WIRE } from './around/boulevard.js';
+import { DRIVE_WIRE } from './around/side-drives.js';
 import { WORKS_WIRE } from './data/dry-ground.js';
 import { plantOut } from 'roamwright/geometry/plants/house-green.js';
 import { createWorldGarden } from 'roamwright/rendering/world/world-garden.js';
@@ -144,7 +145,9 @@ function build(world) {
     sports = new CityFaces(),
     playing = buildSportsGround(sports, land.groundAt),
     { furnished } = standing,
-    fences = [PARK_WIRE, WORKS_WIRE, GATE_WIRE, gardenWire].map(form => buildMeshFence(yards, { ...form, heightAt: land.groundAt })),
+    fences = [PARK_WIRE, WORKS_WIRE, GATE_WIRE, DRIVE_WIRE, gardenWire].map(form =>
+      buildMeshFence(yards, { ...form, heightAt: land.groundAt }),
+    ),
     quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
     trees = plantCampus(world, standing, kit.outside, () => orderTrees(world.workers));
   // hedges and low shrubs
