@@ -71,6 +71,18 @@ test('blocks of seats have their own colour, and each seat its joint', () => {
   assert.equal(colours(on(1, 1)).joints.seats.length, 10);
 });
 
+test('a seat on a raked floor is as deep as a seat, however deep its row is', () => {
+  for (const [kind, deep] of ['lectureRows', 'auditorium', 'grandstand'].flatMap(name => [[name], [name, 1.4]])) {
+    const into = new GB(),
+      { recipe, usual } = THINGS[kind],
+      told = [],
+      { part } = recipe.seats,
+      spy = Object.assign((_, own) => part(_, own), part, { work: (_, own) => (told.push(own.deep), part.work(_, own)) });
+    buildThing(into, kind, { ...(deep && { floor: { deep } }), seats: { part: spy, ...recipe.seats, part: spy } });
+    assert.ok(told.length > 0 && told.every(own => own < 0.5), `${kind}, rows of ${deep ?? usual.deep} m: ${told[0]}`);
+  }
+});
+
 test('in a hall one sits on it, walks up it, and goes under its high end', () => {
   const building = readBuilding({
       name: 'Hall',
