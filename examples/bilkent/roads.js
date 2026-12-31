@@ -100,15 +100,23 @@ const BLOCK_ROWS = new Map([
 ]);
 // The aisles of the great car park south of its first island: `z`, how wide it is, and how far east it goes.
 const GREAT_AISLES = [[236, 5.6, 276], [252.2, 5.6, 272], [268, 5.6, 256], [287.4, 6, 266], [304.4, 6.6, 264], [321, 6.6, 262], [337.6, 6.4, 258], [354, 6.4, 256], [370.4, 6.4, 256]]; // prettier-ignore
-const DORM_ROWS = new Map([
-  [PARKING[62], { line: readMapLine('-81.7,585 -82.55,595'), width: 6.6 }],
+const OWN_ROWS = new Map([
+  // beside 1609. Sokak and the way up on 8. Cadde, each behind a kerb of its own, a row on either hand
+  [PARKING[2], { line: readMapLine('131.1,-287 130.6,-270 130,-250 127.4,-229.5 124.9,-208'), width: 4.7 }],
+  [PARKING[17], { line: readMapLine('130.9,-62 130.8,-41.4 135.1,-19 140.3,8'), width: 4.6 }],
+  // straight off the street on both sides of it, by the wall opposite 75. Yurt and at that house's corner (dorms/10)
+  [PARKING[60], { line: readMapLine('-74.6,532 -75.3,578'), width: 5.2, isFree: x => x > -74 }],
+  [PARKING[62], { line: readMapLine('-82,583.9 -82.3,595'), width: 5 }],
   [PARKING[74], { line: readMapLine('46.2,433.3 48.7,447.3'), width: 10 }],
   [PARKING[76], { line: readMapLine('-20.7,553.1 -21.94,563.1'), width: 6.7 }],
 ]);
 function markingsOf(lot, isFree, aisles) {
   const byBlock = BLOCK_ROWS.get(lot);
   if (byBlock) return { aisles: byBlock.aisles.map(line => ({ line: readMapLine(line), width: byBlock.width })), arrows: 0 };
-  if (DORM_ROWS.has(lot)) return { aisles: [DORM_ROWS.get(lot)], bay: [2.5, 4.85], arrows: 0 };
+  if (OWN_ROWS.has(lot)) {
+    const { isFree: isRow = () => true, ...aisle } = OWN_ROWS.get(lot);
+    return { aisles: [aisle], bay: [2.5, 4.85], arrows: 0, isFree: (x, z) => isRow(x) && isFree(x, z) };
+  }
   // The mapped aisle follows 7. Cadde. The short north row, the return beside the fence and the ranks before the sheds
   // have their own aisles. Leave room to turn in at either end of the return and drive through the south gate (around/43).
   if (lot === WORKS_PARK)

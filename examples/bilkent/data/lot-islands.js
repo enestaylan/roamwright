@@ -36,6 +36,11 @@ export const ISLANDS_IN_LOTS = [
     maple: '192.4,277.0 206.6,277.2 220,277.0 233.2,277.2',
     size: 0.62,
   },
+  // four beds in the row by the wall opposite 75. Yurt, their trees bare on the satellite (dorms/10)
+  { box: '-73,537.4 -71.6,538.8', ash: '-72.3,538.1', size: 0.5 },
+  { box: '-73.2,553.2 -71.8,554.6', ash: '-72.5,553.9', size: 0.56 },
+  { box: '-73.3,564 -71.9,565.4', ash: '-72.6,564.7', size: 0.5 },
+  { box: '-73.4,573.4 -72,574.8', ash: '-72.7,574.1', size: 0.6 },
   // the long car park on the hill: its islands lie across it, the tall trees in the north, clipped junipers and young plums towards the odeon
   { line: '364.8,-1026.1 375.8,-1023.1', wide: 9, ash: '367.6,-1032 372.6,-1026.8 376,-1030', size: 1 },
   { line: '380.4,-1024 389.4,-1021.6', wide: 5, ash: '383,-1025.8 388,-1024.6', size: 0.7 },
