@@ -4,7 +4,7 @@
  */
 import { bowlFountain } from 'roamwright/geometry/towns/bowl-fountain.js';
 import { slotDrain } from 'roamwright/geometry/ground/drains.js';
-import { AT, COURT, HOUSE, STONE, LEVELS } from './figures.js';
+import { AT, COURT, HOUSE, STONE, TRODDEN, LEVELS } from './figures.js';
 import { rect } from './mason.js';
 import { BIN_SCALE } from '../bins.js';
 
@@ -27,9 +27,10 @@ export const COURT_PAVING = {
 };
 
 const SETTS = { surface: 'setts', seed: 4, colour: 0x8b8f94, wear: 0.5 },
-  SLABS = { ...STONE, colour: 0x9ea4ac, wear: 0.45, seed: 3 },
+  SLABS = TRODDEN.yard,
   STEPS = 8,
   TREAD = 0.37,
+  HAND = 0.86, // metres of a rail over their edges
   LONG = 8; // metres of one face, or its light and its haze would be told at its far corners alone
 
 function field({ floor }, [x0, z0, x1, z1], y, stuff, along) {
@@ -79,7 +80,7 @@ const BINS = [[23.4, 9.2], [33.5, -61.5], [43.4, 28.4], [43.4, -36.2]]; // prett
  * @returns {object[]} The fountain's sheets of water in the campus's own metres, as `createBasinWater` takes them.
  */
 export function buildForecourt(mason) {
-  const { box, faces, solids, stand } = mason,
+  const { box, faces, rail, solids, stand } = mason,
     { setts, slabs, fountain, planters, poles, east, north, south } = COURT;
   for (const part of setts) field(mason, part, LEVELS.plaza, SETTS);
   for (const part of slabs) field(mason, part, LEVELS.plaza, SLABS);
@@ -94,7 +95,10 @@ export function buildForecourt(mason) {
     ];
   for (const [za, zb, x] of stretches) {
     for (let i = 0; i < STEPS; i++)
-      box(x - (i ? 0.3 : 0) + i * TREAD, x + (i + 1) * TREAD, za, zb, LEVELS.court - 0.4, LEVELS.plaza - (i * (LEVELS.plaza - LEVELS.court)) / STEPS, { worn: 0.02, stuff: { ...STONE, colour: 0xb3a894, wear: 0.6 } }); // prettier-ignore
+      box(x - (i ? 0.3 : 0) + i * TREAD, x + (i + 1) * TREAD, za, zb, LEVELS.court - 0.4, LEVELS.plaza - (i * (LEVELS.plaza - LEVELS.court)) / STEPS, { worn: 0.02, stuff: TRODDEN.steps }); // prettier-ignore
+    // a rail to each hand, on the steps
+    for (const z of [za + 0.12, zb - 0.12])
+      rail({ line: [[x + 0.1, LEVELS.plaza + HAND, z], [x + run - TREAD, LEVELS.court + (LEVELS.plaza - LEVELS.court) / STEPS + HAND, z]], high: HAND, floorAt: at => LEVELS.plaza - (Math.max(0, Math.floor((at - x) / TREAD)) * (LEVELS.plaza - LEVELS.court)) / STEPS }); // prettier-ignore
     if (x < 47) continue;
     field(mason, [x + run, za, east, zb], LEVELS.court, SETTS);
   }

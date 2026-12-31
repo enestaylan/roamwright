@@ -606,7 +606,7 @@ import { LEVEL } from 'roamwright/geometry/towns/city-window.js';
 const near = LEVEL.near; // one of three, each with fewer parts
 ```
 
-**Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js).
+**Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js), [bilkent/odeon/wings.js](../../examples/bilkent/odeon/wings.js).
 
 **In `LEVEL`:** `near`, `middle`, `far`.
 
