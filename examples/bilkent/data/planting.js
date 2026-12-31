@@ -380,7 +380,7 @@ export const SINGLES = {
   redPlum: ['-39.8,72 -41,88 -24,71 -23.6,89', 0.95],
   plane: ['-10.6,79 -12.4,89 -11,93 -12.4,104 -12.6,109 64.3,-671.2', 0.8], // the last on the island before the long house of the staff
   // young ones between the walk of 8. Cadde and the long shed (south-middle/105)
-  maple: ['127.5,186.4 127.4,192.6 127,198 126.9,203', 0.56],
+  maple: ['131.8,186.6 129.9,195 129.6,198.4', 0.56],
   blueSpruce: ['-61,20 -60,29', 0.95],
   cypress: ['563.6,-1339.4 641.5,-1377.6 684.3,-1398.1', 0.55],
 };
