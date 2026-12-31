@@ -655,6 +655,7 @@ buildFitting(faces, { ...here, kind: 'wayBoard', x: 5, rows: [{ text: 'Library',
 buildFitting(faces, { ...here, kind: 'wordPanel', x: 9, lines: [{ text: 'STOP', high: 0.2, colour: 0xb02a2a, boxed: true }, { text: 'People on foot go first.' }] });
 buildFitting(faces, { ...here, kind: 'lotBoard', x: 12, name: 'B2', over: 'CAR PARK', words: ['IN AN EMERGENCY', '555 0100'] });
 buildFitting(faces, { ...here, kind: 'streetPlate', x: 15, text: '14. STREET', under: 'HILLSIDE' });
+buildFitting(faces, { ...here, kind: 'nameStone', x: 18, text: 'ARCHIVES', rim: 0xd6cab4 });
 ```
 
 **Gives back:** For a `roadSign`'s `drawing`.
