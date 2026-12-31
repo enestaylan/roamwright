@@ -118,7 +118,7 @@ export const COURT = {
     { thing: 'waterBottle', full: 0.4, places: [[0.75, 13.9, 0], [0.7, 21.9, 0]] }, // prettier-ignore
     { thing: 'ballRack', caged: true, places: [[0.8, 31.4, LEFT]] },
     { thing: 'playBall', places: [[8.3, 11.2, 0], [12.5, 24.1, 2]] }, // prettier-ignore
-    // under the high end of the stand: tables beside the piers, a net to keep the balls from the passage, lamps on the slab
+    // under the high end of the stand: tables beside the piers, lamps on the slab
     { thing: 'tableTennis', top: 0x2f5f96, metal: 0x2c2f33, places: [[24.95, 6.3, LEFT], [24.95, 13, LEFT], [24.95, 19.4, LEFT]] }, // prettier-ignore
     { thing: 'ceilingBox', y: 3.16, places: [4.6, 9.6, 14.9, 20.1, 25.4].map(at => [24.95, at, LEFT]) },
     { thing: 'paddedBench', places: [[24.6, 24.2, RIGHT]] },

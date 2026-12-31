@@ -42,6 +42,13 @@ export const SPORT = {
     title: 'Volleyball net',
     recipe: { net: { part: courtNet } },
   },
+  // hung from a ceiling or a wire down to the floor, beside a pitch, a table or a range
+  ballNet: {
+    takesRoom: ({ wide = 9, high = 3.6 }) => ({ wide, deep: 0.06, high }),
+    title: 'Net that keeps balls in',
+    usual: { wide: 9, high: 3.6, deep: 12, mesh: 0.12, tape: 0, broad: 0, cord: 0xe6e3d9 },
+    recipe: { net: { part: courtNet } },
+  },
   tennisNet: {
     takesRoom: ({ wide = 12.8, high = 1.07 }) => ({ wide: wide + 0.3, deep: 0.3, high }),
     title: 'Tennis net',

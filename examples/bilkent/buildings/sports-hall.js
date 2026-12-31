@@ -34,6 +34,8 @@ const CORRIDOR = {
   floor: { ...DARK_TERRAZZO, patches: [{ outline: [[26, 0], [26, 10.2], [27.2, 10.2], [27.2, 0]], ...LINO }] }, // prettier-ignore
   lamps: { every: 3.2, size: [0.3, 1.25] },
   things: [
+    // between the tables and those who pass
+    { thing: 'ballNet', wide: 9.6, high: 3.88, places: [[27.2, 5.2, LEFT]] },
     { thing: 'noticeBoard', y: 0.9, wide: 2.4, places: [[29.08, 12.6, RIGHT]] },
     { thing: 'hoseCabinet', y: 0.7, places: [[29.08, 7.6, RIGHT], [29.08, 24.4, RIGHT]] }, // prettier-ignore
     { thing: 'extinguisher', y: 0.45, places: [[29.08, 6.8, RIGHT]] },
@@ -424,6 +426,7 @@ export const views = [
   { name: 'entrance', eye: [43.2, 1.7, 33.7], look: [34, 1.2, 37.4] },
   { name: 'passage', eye: [28.2, 1.7, 31.2], look: [26, 1.4, 12] },
   { name: 'table tennis', eye: [26.2, 1.6, 3.4], look: [25.6, 1.2, 14] },
+  { name: 'ball net', eye: [28.4, 1.65, 1.3], look: [24.6, 1.3, 8] },
   { name: 'court', eye: [3, 1.8, 30], look: [19, 2.6, 10] },
   { name: 'stand', eye: [23.4, 4.9, 14.5], look: [6, 3.2, 1.5] },
   { name: 'gallery', eye: [27.2, 5.9, 25.6], look: [9, 2.6, 12] },
@@ -449,7 +452,7 @@ export const known = [
   'a tall box of grey concrete that rises from west to east, five groups of high west lights between piers, a stack beside it; a low wing round its east and south under an orange eave, with yellow posts between black glass (photographs, air view)',
   'the upper doors at the head of straight stairs 3.4 m wide, parted by a black rail; the ledge over the lower doors, the sloping way past them with a black rail',
   'a raked stand of nine rows of plastic seats on the east, yellow at its north end and in the top rows, red elsewhere; blue run-off on maple, a salmon band up to the lights over a pale base, red pads, scoreboard and flags, pale trusses, ochre and red ducts',
-  'table tennis under the high end of the stand, between raking legs with red pads',
+  'table tennis under the high end of the stand, between raking legs with red pads, behind a hung white net',
   'the conditioning room: yellow frame and three round ducts, white machines with red pads, mirrors, a black mat at its far end; a second room of machines across the landing, tall red-brown lockers by its glazed door',
   'the landing with a veneer desk, a blue bin and a black glazed door',
   'one court for basketball, volleyball and badminton; a studio, a room for several programmes, table tennis',

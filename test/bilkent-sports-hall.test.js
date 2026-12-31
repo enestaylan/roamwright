@@ -213,3 +213,16 @@ test('both backed benches and the cabinet are on the lawn beside the lower entra
       }
   }
 });
+
+test('a net hangs between the tables and the passage, and leaves room to pass and to come round its end', () => {
+  const passage = hall.rooms.find(r => r.name === 'corridor'),
+    net = passage.told.things.find(({ thing }) => thing === 'ballNet'),
+    [[x, z]] = net.places,
+    { ceiling, height } = passage;
+  assert.ok(net.high <= Math.min(ceiling?.high ?? Infinity, height - 0.3), 'below the ceiling');
+  assert.ok(29.2 - x > 1.8, 'two may pass each other');
+  assert.ok(z - net.wide / 2 > 0.35, 'it begins at the wall');
+  const tables = court.told.things.find(({ thing }) => thing === 'tableTennis').places;
+  assert.ok(tables.some(([, at]) => at > z - net.wide / 2 && at < z + net.wide / 2));
+  assert.ok(z + net.wide / 2 < Math.max(...tables.map(([, at]) => at)), 'one comes in past its end');
+});
