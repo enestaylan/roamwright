@@ -15,6 +15,7 @@
  */
 
 import * as THREE from 'three';
+import { letGoAllBut } from '../../math/numbers/array-room.js';
 import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { padParts } from '../../geometry/meshes/part-ops.js';
 import { indexParts } from '../../geometry/meshes/index-parts.js';
@@ -103,12 +104,16 @@ export function createHouseKitMeshes({
     ownMaterial = k => materials[k];
 
   // One kind's arrays as meshes under `parent`: one, and another for stones among what is built (loose-stones.js); none if it has none.
-  function* kindMesh(k, part, parent, materialOf, pad, weld = false) {
+  // `isOwn`: the arrays were made for this alone, and give their memory back as soon as others stand in their place.
+  function* kindMesh(k, part, parent, materialOf, pad, { weld = false, isOwn = false } = {}) {
     if (!part?.position.length) return [];
     const mesh = yield* meshWithStonesWork(part, materialOf(k) ?? ownMaterial(k), function* (arrays, material) {
       const { sphere } = arrays,
         held = weld ? indexParts(arrays) : material?.userData?.wornMarks === 'normal' ? yield* wornPartsWork(arrays) : arrays,
-        one = new THREE.Mesh(geometryOf(pad ? padParts(held) : held, sphere), material);
+        drawn = pad ? padParts(held) : held,
+        one = new THREE.Mesh(geometryOf(drawn, sphere, { isOwn: isOwn || held !== arrays }), material);
+      if (held !== arrays) letGoAllBut(held, drawn);
+      if (isOwn) letGoAllBut(arrays, drawn);
       one.castShadow = k !== 'glass' && k !== 'trim' && k !== 'stain';
       if (one.castShadow) markStill(one); // put in place once (still-mark.js)
       one.receiveShadow = k !== 'stain';
@@ -126,7 +131,7 @@ export function createHouseKitMeshes({
     const partsOf = k => kit[k].parts(true, pad),
       parts = [...KIT_KEYS.map(partsOf), ...extraKitParts(kit, partsOf)];
     for (const k of MESH_KEYS) kit[k]?.release();
-    return MESH_KEYS.flatMap((k, kind) => atOnce(kindMesh(k, parts[kind], parent, materialOf, pad, weld)));
+    return MESH_KEYS.flatMap((k, kind) => atOnce(kindMesh(k, parts[kind], parent, materialOf, pad, { weld, isOwn: true })));
   }
   // Same meshes as kitStatic, yielding within large kinds as well as between them so large sets do not hold a live frame.
   async function kitStaticPaced(kit, parent, breathe = async () => {}, materialOf = ownMaterial, pad = padded) {
@@ -134,7 +139,7 @@ export function createHouseKitMeshes({
     for (const k of MESH_KEYS.filter(key => KIT_KEYS.includes(key) || kit[key]?.count)) {
       const part = kit[k].parts(true, pad);
       kit[k].release();
-      const meshes = await inBreaths(kindMesh(k, part, parent, materialOf, pad), breathe);
+      const meshes = await inBreaths(kindMesh(k, part, parent, materialOf, pad, { isOwn: true }), breathe);
       if (!meshes.length) continue;
       out.push(...meshes);
       await breathe();

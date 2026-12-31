@@ -42,3 +42,14 @@ export function roomier(array, room) {
 export function letGo(...arrays) {
   for (const array of arrays) if (array && isWhole(array)) array.buffer.transfer(0);
 }
+
+/**
+ * The same for what a step of the work was given, once it has made its own: every array of `spent` that is not among those of `kept` too.
+ *
+ * @param {object} spent Arrays by name, made for this work alone. What else stands among them is left alone.
+ * @param {object} kept Arrays by name that are still read, some of them maybe the very same.
+ */
+export function letGoAllBut(spent, kept) {
+  const held = new Set(Object.values(kept).map(value => value?.buffer));
+  for (const value of Object.values(spent)) if (ArrayBuffer.isView(value) && !held.has(value.buffer)) letGo(value);
+}
