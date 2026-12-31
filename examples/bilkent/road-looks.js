@@ -12,6 +12,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { hasPaintedRing, isReservation } from './center/avenue.js';
 import { HOUSES } from './data/houses.js';
+import { CHARGING_BAYS } from './data/map.js';
 import { MOWN } from './data/planting.js';
 import { byLibrary, FAR_ROADS, ROUND_ROADS, roadSheet } from './outskirts.js';
 
@@ -310,6 +311,7 @@ export function paintedOnRoads(isAlone, crossings) {
       }),
     ),
     ...RIDGE_MARKS,
+    { ...PAINT, surface: 'marking', colour: 0xa9b39c, wear: 0.3, points: readMapLine(CHARGING_BAYS), edge: false },
     ...HOUSE_DRIVE,
     ...humps(),
   ]; // prettier-ignore

@@ -1342,9 +1342,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `hallOnlyPlan` of `geometry/premises/hall-only-plan.js`: [its smallest example](geometry-premises.md#a-house-among-others-of-which-only-the-entrance-hall-is-worth-walking-into).
 
-## A house number, steps to a raised door, struts under an eave, a rain pipe, loose cables or an aerial on a house of flats
+## A house number, steps to a raised door, struts under an eave, a rain pipe, loose cables, an aerial or solar panels on a house of flats
 
-`stepFloors` of `geometry/towns/house-fittings.js`: [its smallest example](geometry-towns-g-l.md#a-house-number-steps-to-a-raised-door-struts-under-an-eave-a-rain-pipe-loose-cables-or-an-aerial-on-a-house-of-flats).
+`stepFloors` of `geometry/towns/house-fittings.js`: [its smallest example](geometry-towns-g-l.md#a-house-number-steps-to-a-raised-door-struts-under-an-eave-a-rain-pipe-loose-cables-an-aerial-or-solar-panels-on-a-house-of-flats).
 
 ## A house on uneven ground whose door is neither buried nor in the air
 
@@ -2957,6 +2957,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A windlass, a rope, a hook with its load or a counterweight for a machine of my own
 
 `trestles` of `geometry/machines/gear-parts.js`: [its smallest example](geometry-machines.md#a-windlass-a-rope-a-hook-with-its-load-or-a-counterweight-for-a-machine-of-my-own).
+
+## A window with a casement, a transom or a glass door beside a fixed pane, and a glazed strip over many storeys with panels between
+
+`lightsOf` of `geometry/premises/front-lights.js`: [its smallest example](geometry-premises.md#a-window-with-a-casement-a-transom-or-a-glass-door-beside-a-fixed-pane-and-a-glazed-strip-over-many-storeys-with-panels-between).
 
 ## A windowless palace, a jumbled keep: blind masses of stone with thrust-out upper walls, ledges and broken roofs
 
