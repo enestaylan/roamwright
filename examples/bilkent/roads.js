@@ -15,6 +15,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { HOME_CAR } from './data/lojman-life.js';
+import { isUnderSunRoof } from './data/since-the-map.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import {
   ARTS_PARK,
@@ -294,7 +295,7 @@ for (const { x, z, way, directed, lot } of BAYS) {
 }
 const isLamp = i => i % 4 === 2;
 /** The lamps of the car parks, `way` the one the bays beside them are driven into. */
-export const LOT_LAMPS = between.filter((_, i) => isLamp(i)).map(([x, z, way]) => ({ x, z, way }));
+export const LOT_LAMPS = between.filter(([x, z], i) => isLamp(i) && !isUnderSunRoof(x, z)).map(([x, z, way]) => ({ x, z, way }));
 
 /** Those that anybody's car stands in: not the two that the car which comes home drives to, nor the far rows of the great car park, which no picture shows in use. */
 export const FREE_BAYS = BAYS.filter(

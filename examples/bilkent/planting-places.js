@@ -31,6 +31,7 @@ import { coffeeGrounds } from './coffee-house/grounds.js';
 import { CLEARING } from './around/lower-bank.js';
 import { isBeyond, treesAround } from './country.js';
 import { GATE_SHRUBS, GATE_WOODS } from './data/gates.js';
+import { BARE_SINCE, LAID_BARE } from './data/since-the-map.js';
 import { DRY_GROUND, DRY_SHRUBS, DRY_TREES, WORKS_ENTRIES, WORKS_FRONT } from './data/dry-ground.js';
 import { NORTHERN_SHRUBS } from './data/northern-verges.js';
 import { TERRACE_PLANTS } from './data/food-terrace.js';
@@ -99,9 +100,12 @@ const { forms: FORMS, pick: formOf } = treeForms(
   ROUND = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)]);
 
 // the dry ground, where nothing grows but what is told of it
-const onDry = createOutlineField(DRY_GROUND.map(({ line }) => readMapLine(line))),
+const onDry = createOutlineField([...DRY_GROUND.map(({ line }) => readMapLine(line)), ...BARE_SINCE]),
   isDry = (x, z) => onDry(x, z) >= 0,
-  dryRows = DRY_GROUND.flatMap(({ rows = [] }) => rows.map(row => ({ ...row, line: readMapLine(row.line), width: 0 })));
+  dryRows = [
+    ...DRY_GROUND.flatMap(({ rows = [] }) => rows.map(row => ({ ...row, line: readMapLine(row.line), width: 0 }))),
+    ...LAID_BARE.rows.map(({ plants, ...row }) => ({ ...row, low: plants })),
+  ];
 
 export { FORMS };
 

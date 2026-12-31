@@ -34,6 +34,7 @@ import { centerGrounds } from './center/grounds.js';
 import { LIBRARY_PASSAGE } from './center/library-bed.js';
 import { DRY, LAND, SOUTH_FIELD, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT, WORKS_GROUND } from './data/dry-ground.js';
+import { LAID_BARE, SITE_COVER } from './data/since-the-map.js';
 import {
   BEDS,
   BEND_BED,
@@ -60,6 +61,7 @@ import { LEVEL_HERE, groundsHere } from './dorms/sports-ground.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
 import { CLEARING, LOWER_COVER, LOWER_GRASS, LOWER_WALL } from './around/lower-bank.js';
+import { SLOT } from './around/slot-path.js';
 import { DRY_DITCH, VERGE_COVER, VERGE_GRASS } from './around/eastern-verge.js';
 import { HILL_COVER, HILL_GRASS, HILL_TRACKS } from './around/east-hill.js';
 import { GARDEN_TRACKS } from './around/market-bank.js';
@@ -210,7 +212,9 @@ const grassOfCampus = () =>
       ...banks,
       ...WEST_COVER,
       ...VERGE_COVER,
+      ...SITE_COVER,
       ...DRY_GROUND.map(({ line, cover }) => ({ points: readMapLine(line), ...cover })),
+      ...LAID_BARE.cover,
     ],
     unmown: [
       ...GREEN_UNMOWN,
@@ -340,6 +344,7 @@ export function campusGround(plans) {
         bank: 2,
       },
       LOWER_WALL.grade,
+      SLOT,
       DRY_DITCH,
       ...LEVELS.filter(level => !level.firm).map(({ name, ...level }) => ({ blend: 3, ...level })),
       ...staffGrades(),
@@ -454,7 +459,6 @@ export function campusGround(plans) {
       ...DRY_GROUND.filter(({ turf }) => turf).map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
       { ...STEPPE, points: CLEARING },
       { ...STEPPE, points: WEST_CUT },
-      VALLEY_TRACK,
       ...WORKS_GROUND,
       coveredGround(),
       ...slope.areas,
@@ -467,6 +471,8 @@ export function campusGround(plans) {
       { ...SLABS, colour: 0xb9b4aa, points: CAFE_CORNER },
       ...beside.walks,
       { ...STONES.paleFlags, points: SOUTH_CORNER },
+      ...LAID_BARE.areas,
+      VALLEY_TRACK,
       ...ways,
       ...staffAreas(),
       ...slabs.filter(slab => !isInSquare(slab)),

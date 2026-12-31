@@ -9,11 +9,13 @@ import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { boomSolids } from 'roamwright/geometry/towns/parking-boom.js';
 import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
+import { buildRoofs, carportRoof, hallOnOutline } from 'roamwright/geometry/towns/roof-plans.js';
 import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { groundBearing, standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
-import { GUARD_RAIL } from './data/dry-ground.js';
+import { SUN_ROOFS, WHITE_HALL } from './data/since-the-map.js';
+import { BRINK_RAIL, GUARD_RAIL } from './data/dry-ground.js';
 import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
 import { WALK_POSTS, WALK_COVER, WALK_DRAINS, WALK_FOOT } from './data/promenade.js';
 import { LOW_WALLS, POINTS, WATERS } from './data/map.js';
@@ -118,13 +120,22 @@ const AT_BENCH = { before: 1.1, half: 0.9 }; // metres: the feet at most, and it
 // the two that face each other in the porch of the Health Centre (south-middle/133)
 const HEALTH_PORCH = [{ x: -5.63, z: 82.45, looks: -0.05 }, { x: -5.85, z: 86.45, looks: Math.PI - 0.05 }]; // prettier-ignore
 
+// Before MA two benches stand against the wall in green, in line with the front (south-middle/49, inside/101).
+const BUSINESS_FORECOURT = [{ x: 96.15, z: 200.55, looks: Math.PI / 2 - 0.05 }, { x: 96.07, z: 202.5, looks: Math.PI / 2 - 0.05 }]; // prettier-ignore
+
 const SQUARE_BENCHES = readMapLine(POINTS.benches)
   .map(([x, z]) => {
     const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
     const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
     return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
   })
-  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 }, HEALTH_PORCH, libraryBenches, centerGrounds.benches);
+  .concat(
+    { x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 },
+    HEALTH_PORCH,
+    BUSINESS_FORECOURT,
+    libraryBenches,
+    centerGrounds.benches,
+  );
 
 /** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it, and those by the dormitories. */
 export const BENCHES = [...SQUARE_BENCHES, ...BENCHES_HERE];
@@ -188,6 +199,14 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
   solids.push(...buildWayRails(faces, groundAt), ...guardRail(faces, { ...GUARD_RAIL, heightAt: groundAt }).solids);
+  solids.push(...buildIronFence(faces, { ...BRINK_RAIL, heightAt: groundAt }).solids);
+  solids.push(
+    ...buildRoofs(
+      faces,
+      [...SUN_ROOFS.map(carportRoof), hallOnOutline(WHITE_HALL, { high: 6.2, eaves: 3.6, arches: 4, colour: 0xeceae4, solidHeight: 5 })],
+      groundAt,
+    ),
+  );
   for (const boom of BOOMS) solids.push(...boomSolids(stand({ ...boom, kind: 'boom', pick: pickOf() })));
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
   const dorms = buildDormThings(faces, groundAt, stand);
