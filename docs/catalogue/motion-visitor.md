@@ -129,7 +129,7 @@ await comers.readyBefore({ x: 900, z: -1200 }); // before somebody is set down t
 sheds.drop();
 ```
 
-**Gives back:** `add` takes more of them, and gives those of them that are within their reach and how to be rid of all; `near` gives those of everybody: whoever does not stand (`stands`) is late; `follow` looks what is due and makes some of it; `makeSome` works until the clock says so, true once nothing near is lacking; `readyBefore` has all made round a place, null where it is.
+**Gives back:** `add` takes more of them, and gives those of them that are within their reach and how to be rid of all; `near` gives those of everybody: whoever does not stand (`stands`) is late; `follow` looks what is due and makes some of it; `makeSome` works until the clock says so, true once nothing near is lacking; `readyBefore` has all made that is seen from a place, and what lies behind whoever will `look` that way right after it; null where it is; `foresee` begins with a place somebody may go to in a moment.
 
 ## An end of the world without a wall
 
@@ -145,6 +145,23 @@ border.away(300, 80); // 80
 ```
 
 **Gives back:** `away`: metres from a spot to the nearest of them, 0 within an outline; `out` then holds the nearest point. `extent`: the oblong all of the land within the border lies in. **Shown by:** [bilkent/around/hold.js](../../examples/bilkent/around/hold.js).
+
+## Nobody ever seen sitting on a chair that is not there yet
+
+`createPlacesLaid` of `motion/visitor/places-laid.js` ([Parts](part.md)). Where something people rest at is still to come: the chairs of a terrace, a counter, the furniture of a room. Whoever sits, leans or queues there is drawn only once it stands, and both come into view as one, over half a second. A world has one of these (`world.comers.places`); whatever lays things for people tells it, and a crowd asks it, so that a world itself need say nothing.
+
+```js
+import { createPlacesLaid } from 'roamwright/motion/visitor/places-laid.js';
+
+const places = createPlacesLaid(),
+  terrace = places.wait({ x: 4, z: 9, radius: 6 });
+places.shareAt(4, 0, 8); // 0: nobody is drawn sitting there yet
+terrace.come(places.slot()); // the chairs stand
+places.follow(1); // once a frame
+places.shareAt(4, 0, 8); // 1
+```
+
+**Gives back:** - `wait({ x, z, radius, holds })`: something is still to be laid within that round; `holds(x, y, z)` says of a point in it whether it belongs to it, or, as a number, how much of it is there already. It returns `come(share)`, once it stands: at once, or by a `slot`; the promise is kept when it is there whole; `again()`, when it is let go and will have to be laid anew; and `drop()`. - `keep({ x, z, radius, holds })`: a house, which stays and says by `holds` of each point how much of the furniture there is seen, 0 to 1; `come(share)` has a share grow, `changed()` tells that something was let go. `changes` counts all this: whoever asked needs not ask again until it is another number. - `slot()`: a share from 0 to 1 for what comes and for those at it alike, null where too many come at once. - `shareAt`: how much is to be seen of whoever rests there. `follow`: once a frame.
 
 ## The keys and the stick a visitor walks and flies by
 

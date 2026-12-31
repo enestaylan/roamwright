@@ -3,6 +3,8 @@
  * @module
  */
 
+import { bowlingSize } from 'roamwright/geometry/props/bowling-lanes.js';
+
 /** The raised letters on the south wall in around/24 and 79. */
 export const LETTERING = { thing: 'wallName', capitals: false, of: 'glow', stroke: 0.2, out: 0.07 };
 
@@ -23,10 +25,17 @@ export const LOBBY = {
 /** Rollhouse, inside/122. Positions inferred from the four lanes between pillars. */
 export const BOWLING = {
   back: 9.92,
+  height: 4,
+  played: [6, 16],
   edge: 34.8,
   groups: [30.4, 38.24, 46.08, 53.92, 61.76, 69.6],
   posts: [34.32, 42.16, 50, 57.84, 65.68],
 };
+
+const { deep, wide } = bowlingSize();
+/** Centres of the pairs at the foul line, shared by the floor and the players. */
+export const PAIRS = BOWLING.groups.flatMap(x => [x - wide / 2, x + wide / 2]),
+  FOUL = BOWLING.back + deep;
 
 /** Table types from the venue photographs. The number and order are estimates. */
 export const BILLIARDS = {

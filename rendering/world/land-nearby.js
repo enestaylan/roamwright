@@ -23,7 +23,8 @@ const ASKED = 3, // so many of them are with the workers at once: whoever turns 
   STEP = 12, // metres one goes until it is looked at anew what is near
   AHEAD = 6, // seconds it looks ahead: a tile may wait behind another job of its worker
   BEHIND = 1.25, // times as far as they are laid finely, they are let go of: whoever turns to and fro at the edge has none come and go
-  BEFORE = 260; // metres round a place that lie finely before somebody is set down there: as far as a kerb is seen as one
+  BEFORE = 260, // metres round a place that lie finely before somebody is set down there: as far as a kerb is seen as one
+  BESIDE = 45; // metres from the eye to a tile that goes before all else the workers have to do
 
 const awayFrom = ({ x0, z0, x1, z1 }, x, z) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0));
 
@@ -35,8 +36,8 @@ const awayFrom = ({ x0, z0, x1, z1 }, x, z) => Math.hypot(Math.max(x0 - x, x - x
  * @param {object | null} [o.builders] The page's workers (`landJobs`); the page builds the tiles itself without them.
  * @param {number} o.reach How far from the visitor they are laid finely, metres.
  * @param {() => Promise<void>} [o.breathe] Waited for between two tiles that the page builds.
- * @returns {{ follow: (seconds: number, eye: { x: number, y: number, z: number }) => void, laidBefore: (at: { x: number, z: number }) => Promise<void> | null, setReach: (metres: number) => void,
- *   settled: Promise<void>, waiting: () => number[], dispose: () => void }} `laidBefore` gives null where all lies already; `settled`: when what was near at first lies; `waiting`: the numbers
+ * @returns {{ follow: (seconds: number, eye: { x: number, y: number, z: number }) => void, laidBefore: (at: { x: number, z: number }) => Promise<void> | null, foresee: (at: { x: number, z: number }) => void, setReach: (metres: number) => void,
+ *   settled: Promise<void>, waiting: () => number[], dispose: () => void }} `laidBefore` gives null where all lies already; `foresee` has the workers begin with a place one may be set down at soon; `settled`: when what was near at first lies; `waiting`: the numbers
  *   of those that still lie plainly.
  */
 export function createLandNearby({ country, show, take, builders = null, reach, breathe = async () => {} }) {
@@ -73,6 +74,7 @@ export function createLandNearby({ country, show, take, builders = null, reach, 
         () => layHere(tile),
       );
   }
+  const inHurry = work => (builders?.hurry ? builders.hurry(work) : work()); // (a pool of the page's own may know of no hurry)
   // Those within so many metres of one of the places, the nearest first.
   const near = (places, within) =>
     [...waiting]
@@ -103,14 +105,22 @@ export function createLandNearby({ country, show, take, builders = null, reach, 
       leave(eye);
       const next = near([[eye.x, eye.z], ...soon.map(([x, , z]) => [x, z])], reach);
       if (!next.length) settle();
-      for (const tile of next) if (asked.size < ASKED) ask(tile);
+      for (const tile of next) {
+        if (asked.size >= ASKED) break;
+        if (awayFrom(tiles[tile], eye.x, eye.z) < BESIDE) inHurry(() => ask(tile));
+        else ask(tile);
+      }
+    },
+    foresee({ x, z }) {
+      goal = { x, z };
+      if (builders?.pooled()) near([[x, z]], BEFORE).forEach(ask);
     },
     laidBefore({ x, z }) {
       goal = { x, z };
       const all = near([[x, z]], BEFORE);
       if (!all.length) return null;
       // the workers begin with the farthest and the page with the nearest: it is soon done though the workers are at something long
-      if (builders?.pooled()) all.toReversed().forEach(ask);
+      if (builders?.pooled()) inHurry(() => all.toReversed().forEach(ask));
       return (async () => {
         for (const tile of all) {
           if (!waiting.has(tile)) continue;

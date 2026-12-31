@@ -569,7 +569,7 @@ buildFitting(faces, { ...here, kind: 'roadLamp', x: 0 }); // one bent arm out ov
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 10, arms: 2, up: 10, bend: 'straight' }); // on a median
 buildFitting(faces, { ...here, kind: 'roadLamp', x: 14, arms: 3, bend: 'straight' }); // on a roundabout
 buildFitting(faces, { ...here, kind: 'bollardLamp', up: 0.85, colour: 0x2e3236, x: 17 });
-buildFitting(faces, { ...here, kind: 'dishLamp', x: 20 });
+buildFitting(faces, { ...here, kind: 'dishLamp', x: 20, twin: true, arm: 0.65 });
 buildFitting(faces, { ...here, kind: 'bandLamp', x: 30, colour: 0xa8322c });
 const [light] = roadLampLights({ ...here, kind: 'roadLamp', x: 0 }); // where it shines from, over the lane
 ```
@@ -655,6 +655,7 @@ buildFitting(faces, { ...here, kind: 'wayBoard', x: 5, rows: [{ text: 'Library',
 buildFitting(faces, { ...here, kind: 'wordPanel', x: 9, lines: [{ text: 'STOP', high: 0.2, colour: 0xb02a2a, boxed: true }, { text: 'People on foot go first.' }] });
 buildFitting(faces, { ...here, kind: 'lotBoard', x: 12, name: 'B2', over: 'CAR PARK', words: ['IN AN EMERGENCY', '555 0100'] });
 buildFitting(faces, { ...here, kind: 'streetPlate', x: 15, text: '14. STREET', under: 'HILLSIDE' });
+buildFitting(faces, { ...here, kind: 'nameStone', x: 18, text: 'ARCHIVES', rim: 0xd6cab4 });
 ```
 
 **Gives back:** For a `roadSign`'s `drawing`.
@@ -698,6 +699,21 @@ flagFloor(into, { ahead: 3, wide: 14, deep: 5, size: 1.2 });
 roundTower(into, { aside: 9, pair: true, wide: 5, high: 9, loops: 6 });
 stairFlight(into, { ahead: -9, long: 6, rise: 3, wide: 4, cheek: 0.5 }); // up to its back
 ```
+
+## A white tent hall over courts, an ice rink or a store
+
+`buildMembraneHall` of `geometry/towns/membrane-hall.js` ([Wholes](whole.md)). A hall of white cloth stretched over arches of steel, as a town puts up over courts for the winter: its arch, its two ends, the seams at its arches, the skirt it is held down by, and a door in an end. As a town's faces. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildMembraneHall } from 'roamwright/geometry/towns/membrane-hall.js';
+
+const faces = new CityFaces();
+const { solids } = buildMembraneHall(faces, { x: 0, z: 0, wide: 36, long: 38, high: 9 });
+buildMembraneHall(faces, { x: 60, z: 0, turn: Math.PI / 2, wide: 18, long: 36, high: 8, bays: 6, cloth: 0xc9d6dc });
+```
+
+**Gives back:** What one cannot walk through. **Shown by:** [bilkent/dorms/sports-ground.js](../../examples/bilkent/dorms/sports-ground.js).
 
 ## A windmill or a watermill
 

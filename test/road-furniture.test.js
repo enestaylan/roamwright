@@ -25,6 +25,18 @@ const boxOf = faces => {
   return box;
 };
 
+test('twin dishes light both sides of the post along the turned crossbar', () => {
+  const item = { ...HERE, kind: 'dishLamp', x: 2, z: 9, up: 3.6, twin: true, arm: 0.75, round: 0.35, ax: 0, az: -1 };
+  const bounds = boxOf(built(item));
+  for (const [i, light] of lampsOf([item]).entries()) {
+    assert.equal(light.x, 2 + (i ? 0.75 : -0.75));
+    assert.equal(light.z, 9);
+    assert.equal(light.high, 3.6);
+    assert.ok(Math.abs(bounds[i] - light.x - (i ? 0.35 : -0.35)) < 1e-5);
+  }
+  assert.equal(lampsOf([item]).length, 2);
+});
+
 test('a street cabinet and its solid turn together and take the same outside dimensions', () => {
   for (const [size, wide, deep, high] of [
     [undefined, 1.26, 0.5, 1.345],
@@ -123,6 +135,14 @@ test('a board bears the words it is given', () => {
     assert.ok(kind in ROAD_SIGNS, kind);
     assert.ok(built({ kind, ...many }).faces > built({ kind, ...few }).faces, kind);
   }
+});
+
+test('a raised tablet stays within the footprint and height of its name stone', () => {
+  const stone = { kind: 'nameStone', text: 'ARCHIVES', under: 'EAST', wide: 2, high: 1, deep: 0.4 };
+  const plain = built(stone),
+    framed = built({ ...stone, rim: 0xd6cab4 });
+  assert.deepEqual(boxOf(framed), boxOf(plain));
+  assert.equal(framed.faces, plain.faces + 5);
 });
 
 test('small letters are written as well as capitals, and narrower', () => {

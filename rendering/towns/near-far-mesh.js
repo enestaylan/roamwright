@@ -1,6 +1,6 @@
 /**
- * The things of one square of a town as one mesh that draws those with two forms in full while one stands by, and plainly from farther off: both lie in the same geometry, so it costs
- * one draw either way and nothing is loaded or built when they change.
+ * The things of one square of a town as a mesh that draws those with two forms in full while one stands by, and plainly from farther off. Those in full are built as somebody comes near
+ * and let go behind them, by whoever keeps what is near in the world the mesh is added to (`comersOf`); outside a world they are built once an eye is near.
  *
  * ```js
  * import * as THREE from 'three';
@@ -20,7 +20,8 @@
  */
 import { Box3, Sphere, Vector3 } from 'three';
 import { cardOnly } from '../../geometry/rooms/card-only.js';
-import { overFrames } from '../../runtime/frames/in-steps.js';
+import { atOnce, overFrames } from '../../runtime/frames/in-steps.js';
+import { comersOf } from '../../motion/visitor/world-comers.js';
 import { cityMesh } from './city-mesh.js';
 
 const PER_FACE = 6; // corners in the index
@@ -30,42 +31,42 @@ const PER_FACE = 6; // corners in the index
  * @param {import('three').Material} material One of the town's own (`createCityMaterial`).
  * @param {object} [o]
  * @param {number} [o.reach=26] Metres from the eye within which any of them being near has them all drawn in full. At that distance a bicycle's wheel is some forty pixels high.
- * @param {ReturnType<import('../../motion/visitor/world-comers.js').createWorldComers>} [o.comers] Who has those in full built as somebody comes near, where the square is built with `isLater` (`world.comers`).
  * @returns {import('three').Mesh} The mesh; each eye that draws it goes by its own distance, and its shadow is always that of the plain ones.
  */
-export function nearFarMesh({ faces, plain, shared, fine, inFull }, material, { reach = 26, comers = null } = {}) {
+export function nearFarMesh({ faces, plain, shared, fine, inFull }, material, { reach = 26 } = {}) {
   const mesh = cityMesh(faces, material);
   if (!plain) return mesh;
   const { geometry } = mesh,
     [far, near] = [
       [0, plain + shared],
-      [plain, faces.faces - plain],
+      [plain, shared],
     ].map(stretch => stretch.map(count => count * PER_FACE)),
     isNear = nearEye(mesh, fine, reach);
-  let full = inFull ? null : mesh; // where those in full are
+  let full = null, // those in full, while they stand
+    kept = null; // what the world's keeper has of them
+  function letGo() {
+    full?.removeFromParent();
+    full?.geometry.dispose();
+    full = null;
+  }
+  function stand(parts) {
+    full = fullMesh(parts, material, isNear);
+    mesh.add(full);
+    return { show() {}, letGo }; // (each eye that draws it sees for itself)
+  }
+  const comer = { ...ballAbout(fine), reach: () => reach, make: async () => (await overFrames(inFull())).parts(), stand };
   geometry.setDrawRange(...far);
-  mesh.onBeforeRender = (_renderer, _scene, camera) => geometry.setDrawRange(...(full && isNear(camera) ? near : far));
+  mesh.onBeforeRender = (_renderer, _scene, camera) => {
+    const isBy = isNear(camera);
+    geometry.setDrawRange(...(full && isBy ? near : far));
+    if (isBy && !full && !kept) stand(atOnce(inFull()).parts()); // (drawn from the next frame on)
+  };
   mesh.onBeforeShadow = () => geometry.setDrawRange(...far);
-  if (inFull && comers)
-    comers.add([
-      {
-        ...ballAbout(fine),
-        reach: () => reach,
-        make: async () => (await overFrames(inFull())).parts(),
-        stand(parts) {
-          full = fullMesh(parts, material, isNear);
-          mesh.add(full);
-          return {
-            show() {}, // (each eye that draws it sees for itself)
-            letGo() {
-              full.removeFromParent();
-              full.geometry.dispose();
-              full = null;
-            },
-          };
-        },
-      },
-    ]);
+  mesh.addEventListener('added', () => (kept ??= comersOf(mesh)?.add([comer]) ?? null));
+  mesh.addEventListener('removed', () => {
+    kept?.drop();
+    kept = null;
+  });
   return mesh;
 }
 

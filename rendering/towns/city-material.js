@@ -5,7 +5,7 @@
  *
  * ```js
  * // Seeds 4, 5 and 6 of setts: a fan court, a cobbled lane and a circular mosaic in each panel.
- * const uniforms = cityUniforms({ fans: [{ pattern: 'quarters', panel: 2 }, { pattern: 'rows', sett: 0.12 }, { pattern: 'rings', panel: 3, sett: 0.04 }] }),
+ * const uniforms = cityUniforms({ fans: [{ pattern: 'quarters', panel: 2, trimLight: 0.5 }, { pattern: 'rows', sett: 0.12 }, { pattern: 'rings', panel: 3, sett: 0.04 }] }),
  *   walls = createCityMaterial(uniforms),
  *   markings = createCityMaterial(uniforms, { over: true }); // paint, which lies over the road
  * uniforms.uWet.value = 1; // it has rained
@@ -102,7 +102,7 @@ export function darkMap() {
 /**
  * Stone cubes laid in overlapping fans, mirrored quarter circles, rows or concentric rings, or six-sided pavers, for `setts` of the seeds 4 to 8: one row for each seed. A row changes what it names and has the rest from here.
  *
- * @type {{ wide: number, sett: number, joint: number, low: number, dark: number, relief: number, spread: number, hues: number, panel: number, band: number, pale: number, rosy: number, pattern: 'fans' | 'quarters' | 'rows' | 'rings' | 'hexagons', trim: number, length: number, moss: number }}
+ * @type {{ wide: number, sett: number, joint: number, low: number, dark: number, relief: number, spread: number, hues: number, panel: number, band: number, pale: number, rosy: number, trimLight: number, pattern: 'fans' | 'quarters' | 'rows' | 'rings' | 'hexagons', trim: number, length: number, moss: number }}
  */
 export const SETT_FANS = Object.freeze({
   wide: 0.8, // metres across a fan
@@ -117,6 +117,7 @@ export const SETT_FANS = Object.freeze({
   band: 0.35, // the breadth of such a band, metres
   pale: 1.12, // how much lighter its stone is than the setts
   rosy: 0.4, // warmth of the strips flanking the centre course, 0 to 1
+  trimLight: 1, // brightness of the flanks relative to the centre stone, in linear light
   pattern: 'fans', // quarters turn about alternate panel corners, rings about each panel centre or the origin, hexagons are `sett` metres broad
   trim: 0.22, // each flank as a share of the full band width, 0 to less than half
   length: 0.65, // approximate length of a stone in the centre course, metres
@@ -140,6 +141,22 @@ export const settFans = (rows = []) =>
       new THREE.Vector4(LAYING[pattern], band * (0.5 - trim), length, moss),
     ],
   );
+
+/**
+ * Paving for a separate court sharing the town's light. Spread these over the town uniforms in createCityMaterial.
+ * @param {Partial<typeof SETT_FANS>[]} [rows=[]] The same courses as settFans.
+ * @returns {object} The fan courses and the brightness of their edges close up and at a distance.
+ */
+export function settUniforms(rows = []) {
+  const trim = Array.from({ length: FANS }, (_, i) => {
+    const { panel, band, trim, trimLight } = { ...SETT_FANS, ...rows[i] };
+    // The centre strips cross one another. Count the square at each crossing only once.
+    const area = width => width * (2 * panel - width);
+    const share = panel > band && band > 0 ? 1 - area(band * (1 - 2 * trim)) / area(band) : 0;
+    return new THREE.Vector2(trimLight, 1 + share * (trimLight - 1));
+  });
+  return { uSettFans: { value: settFans(rows) }, uSettTrim: { value: trim } };
+}
 
 /**
  * What the light of a town does to all its materials, as uniforms that they share.
@@ -169,7 +186,7 @@ export function cityUniforms({ detail = createCityDetail(), fans, skylight = [1.
   const dark = darkMap();
   return {
     uDetail: { value: detail },
-    uSettFans: { value: settFans(fans) },
+    ...settUniforms(fans),
     uLampMap: { value: dark },
     uLampRect: { value: new THREE.Vector4(0, 0, 0, 0) },
     uLampColour: { value: new THREE.Vector3(...LAMPS) },

@@ -368,9 +368,7 @@ function buildGates({ faces, use }, x, ways) {
   }
 }
 
-const STEPS = 22,
-  TREAD = 0.37,
-  TOP = { x: 25.2, z: 44.6 }; // the corner of the topmost step, from which all fold outward
+const { steps: STEPS, tread: TREAD, top: TOP } = HOUSE.stair;
 
 // The stair at the end of the front: it falls to the east and to its end alike, folded round the corner, between two cheeks.
 const LOW = LEVELS.plaza + 0.45; // the floor of the open bay, three steps over the forecourt

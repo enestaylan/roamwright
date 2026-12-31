@@ -113,6 +113,19 @@ shareAt(sung, 10.8); // a third of them are there already
 
 **Shown by:** [bilkent/coffee-house/sounds.js](../../examples/bilkent/coffee-house/sounds.js), [bilkent/life/indoors-south.js](../../examples/bilkent/life/indoors-south.js).
 
+## A player taking a ball from a return, bowling and knocking down pins
+
+`createBowlingGame` of `motion/towns/bowling-game.js` ([Groups and places](place.md)). A bowler on a raised approach. Put the empty side of a bowlingPair under the live rack, and leave the third ball on that side of the return to the player.
+
+```js
+import { createBowlingGame } from 'roamwright/motion/towns/bowling-game.js';
+
+const game = createBowlingGame({ lane: { x: 0, z: 0 }, speed: 7.4 });
+game.update(1 / 60, 12); // one of the movers followed by createGameBall
+```
+
+**Gives back:** A crowd mover with one figure, a ball and ten pins in the frame of the head pin.
+
 ## A plough or a line of reapers that work a field row by row
 
 `fieldTeamAt` of `motion/towns/field-teams.js` ([Groups and places](place.md)). Teams that work a field row by row: a plough, a harrow, a line of reapers.
@@ -578,7 +591,7 @@ const stays = [
 const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
 ```
 
-**Shown by:** [bilkent/green/life.js](../../examples/bilkent/green/life.js), [bilkent/life/entrances.js](../../examples/bilkent/life/entrances.js).
+**Shown by:** [bilkent/dorms/life.js](../../examples/bilkent/dorms/life.js), [bilkent/dorms/sports-ground.js](../../examples/bilkent/dorms/sports-ground.js).
 
 ## Somebody walks round a thing that stands across their way
 
@@ -618,6 +631,21 @@ const [{ x, z, yaw }] = home.bodies;
 ```
 
 **Gives back:** `vehicles`, `bodies` and `behind` as those of `createStreetTraffic`; `drivers` one of the `movers` of `standWorldPeople`. A vehicle is `isLeft` while nobody is in it.
+
+## Standing groups clear of other parties and passing walkers
+
+`spaceStays` of `motion/towns/standing-room.js` ([Parts](part.md)). Room for standing groups beside a through walk. Keep seats and posts fixed, move friends together and keep the way open between districts.
+
+```js
+import { ringOf } from 'roamwright/motion/towns/place-spots.js';
+import { counterBlocks, spaceStays } from 'roamwright/motion/towns/standing-room.js';
+const ways = [{ line: [[0, 0], [10, 0]], width: 3 }];
+const stays = [ringOf({ x: 4, z: 0, rest: 'talk', count: 2, wide: 0.55 })];
+const posts = [{ spots: [[4, 0.4, 0]] }];
+const [court] = spaceStays([{ ways, stays, blocks: counterBlocks(posts), heightAt: () => 0 }], { reserved: [{ x: 4, z: 1 }] });
+```
+
+**Gives back:** Districts in the same order. No input is changed. **Shown by:** [bilkent/life/outdoors.js](../../examples/bilkent/life/outdoors.js), [bilkent/life/people.js](../../examples/bilkent/life/people.js).
 
 ## Students in the rooms of a building, people in an office, a waiting room, a canteen
 

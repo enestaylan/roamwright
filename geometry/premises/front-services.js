@@ -15,6 +15,7 @@
  */
 import { mulberry32 } from '../../math/numbers/random.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
+import { bandBehind } from './front-faces.js';
 import { nearestSide } from './level-faces.js';
 import { roofHeight } from './sloped-roof.js';
 import { FOOTING } from './plan-rooms.js';
@@ -77,7 +78,7 @@ export function houseServices(building, told = {}, beside = []) {
     seen = { doors: 0 },
     bareSides = bare.map(point => nearestSide(outline, point).side),
     isBare = ({ from, to }) => bareSides.includes(nearestSide(outline, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]).side),
-    eave = ['pitched', 'gabled'].includes(roof.kind) ? roof.eave * 0.85 : 0,
+    eave = roof.hasPitches ? roof.eave * 0.85 : 0,
     found = { pipes: [], boxes: [], units: [], hoods: [] };
   // A place can override the row's coordinates and level, as in furnishRows.
   for (const { thing, places = [{}], x, z, y = 0 } of beside)
@@ -133,8 +134,13 @@ export function houseServices(building, told = {}, beside = []) {
         );
       });
       if (!spot) return;
-      used.push(wallServiceRoom(name, spot));
-      onWalls.push({ name, spot, foot: from, way: isLeft ? [ax, az] : [-ax, -az], isLeft });
+      const room = wallServiceRoom(name, spot),
+        out = bandBehind(front, room),
+        way = isLeft ? [ax, az] : [-ax, -az];
+      used.push(room);
+      // Mount the case on the cladding. Its front can otherwise lie in the very same plane as the band.
+      const foot = out ? [from[0] - way[1] * out, from[1] + way[0] * out] : from;
+      onWalls.push({ name, spot, foot, way, isLeft });
     };
     if (atDoors)
       for (const { kind, u0, u1, v0, v1 } of holes) {

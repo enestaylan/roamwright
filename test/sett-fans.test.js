@@ -22,6 +22,16 @@ test('five rows of fans go to the ground as four vectors each, and one that is t
   assert.deepEqual(cityUniforms({ fans: [{ joint: 0.01 }] }).uSettFans.value[0].z, 0.005);
 });
 
+test('the flanks darken independently and fade by their share of the band area', () => {
+  const { uSettTrim, uSettFans } = cityUniforms({ fans: [{ trimLight: 0.4 }, { panel: 2, band: 0.4, trim: 0.25, trimLight: 0.5 }] });
+  assert.equal(uSettTrim.value[0].y, 1, 'no band');
+  assert.equal(uSettFans.value[6].z, SETT_FANS.pale, 'the centre stone keeps its light');
+  const [near, far] = uSettTrim.value[1].toArray();
+  assert.equal(near, 0.5);
+  assert.ok(Math.abs(far - (0.76 + 0.5 * 0.68) / 1.44) < 1e-8);
+  for (const other of uSettTrim.value.slice(2)) assert.deepEqual(other.toArray(), [1, 1]);
+});
+
 test('each seed selects its own courses, centre width, slab length and joint growth', () => {
   const hex = settFans([{}, {}, {}, { pattern: 'hexagons', sett: 0.14, joint: 0.008 }, { pattern: 'hexagons', sett: 0.23, joint: 0.007 }]);
   assert.equal(hex[19].x, 4);

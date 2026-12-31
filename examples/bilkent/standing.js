@@ -4,12 +4,13 @@
  * @module
  */
 import { solidsAround } from 'roamwright/geometry/premises/around-house.js';
-import { treeStems } from 'roamwright/geometry/maps/map-woods.js';
+import { clearOfSigns, treeStems } from 'roamwright/geometry/maps/map-woods.js';
 import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
 import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
 import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
+import { isPlayedOn } from './dorms/sports-ground.js';
 import { plans } from './buildings.js';
 import { EASTERN_VERGE } from './around/eastern-verge.js';
 import { WEST_BANK } from './around/west-bank.js';
@@ -26,13 +27,13 @@ import { creepersOnWalls } from './creepers.js';
 import { EXTRA_BLOCKS, EXTRA_ROWS, EXTRA_SPOTS } from './extras/index.js';
 import { furniture } from './furnished.js';
 import { isPlantedHere } from './green/planting.js';
-import { crossings, doorsOfCampus, isSoil, thingsByHouses } from './ground.js';
+import { doorsOfCampus, everyCrossing, isSoil, thingsByHouses } from './ground.js';
 import { isOdeon } from './odeon/figures.js';
 import { gardenShrubs, yardPlaces } from './staff-quarter.js';
 import { SLOPE_SHEDS } from './lojmans/slope.js';
 import { PLAY_CLEAR } from './lojmans/playground.js';
 import { quarterPlants } from './lojmans/wood.js';
-import { plantedPlaces } from './planting-places.js';
+import { FORMS, plantedPlaces } from './planting-places.js';
 import { STOPS } from './stops.js';
 import { BENCHES, ROUNDED } from './things.js';
 
@@ -40,10 +41,29 @@ import { BENCHES, ROUNDED } from './things.js';
 export const SEED = 11;
 
 const GROUND_COVER = new Set(['bunchGrass', 'thistle', 'yarrow', 'ivyMat']), // which one walks through
+  SIGNS = new Set([
+    'roadSign',
+    'wayBoard',
+    'wordPanel',
+    'lotBoard',
+    'nameBoard',
+    'nameStone',
+    'streetPlate',
+    'crossingSign',
+    'humpSign',
+    'noticeBoard',
+    'tallSign',
+  ]), // no tree hides these
   TRUNK = 0.5, // metres about a tree's middle which nobody walks through
   BUSH = 0.55,
   POST = 0.45,
   LOW_NUMBERS = 8; // of each in a bed's rows
+
+// how far a tree's boughs reach at the height of a sign, by its fifth number; the junipers creep below it
+const boughsOf = form => {
+  const { name } = FORMS[Math.floor(form * FORMS.length)];
+  return BOUGHS[name] ?? (name.endsWith('Juniper') ? 0 : 2);
+};
 
 // outlines beside the map's houses in which nothing grows
 const BARE = [...SLOPE_SHEDS, ...PLAY_CLEAR];
@@ -63,7 +83,7 @@ const terraces = () =>
 export const isOutside = (x, z) => !builtAt(x, z);
 
 /** @param {number} x @param {number} z @returns {boolean} Whether blades of grass may grow there: in no house, and not on the Odeon's stone. */
-export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z);
+export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z) && !isPlayedOn(x, z);
 
 /**
  * @param {object} land The ground as it is laid.
@@ -76,8 +96,9 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z);
 export function standingOn({ surfaceAt, groundAt }, roads) {
   const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
     isSoft = (x, z) => !isOdeon(x, z) && isSoil(surfaceAt(x, z)),
-    isOpen = (x, z) => isOutside(x, z) && isSoft(x, z) && !isPlantedHere(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
-    crossed = crossings(),
+    isOpen = (x, z) =>
+      isOutside(x, z) && !isPlayedOn(x, z) && isSoft(x, z) && !isPlantedHere(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
+    crossed = everyCrossing(),
     placed = [...known, ...EXTRA_BLOCKS],
     byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen, surfaceAt, heightAt: groundAt }),
     furnished = [...byWays, ...EXTRA_ROWS],
@@ -89,6 +110,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
       ...crossed.map(({ x, z }) => ({ x, z, r: 7 })),
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
       ...thingsByHouses(),
+      ...yardPlaces,
     ],
     place = { isSoft, roads, houses: [...outlines, ...BARE], things: clear },
     more = quarterPlants(place),
@@ -108,7 +130,12 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
           return wood;
         },
       ),
-    { trees, pits, low: planted } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more, fillSlopes }),
+    {
+      trees: grown,
+      pits,
+      low: planted,
+    } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more, fillSlopes }),
+    trees = clearOfSigns(grown, furnished.filter(({ kind }) => SIGNS.has(kind)), boughsOf), // prettier-ignore
     low = [...planted, ...gardenShrubs(groundAt, isOpen)],
     solids = solidsOfRows(furnished, { heightAt: groundAt }),
     rounds = (rows, numbers, r) =>

@@ -143,7 +143,7 @@ function roundOf(
     plain: () =>
       (plain ??= layGround({
         ...laid,
-        areas: [...[...areas, ...ways].map(area => ({ ...area, edge: false })), ...pools],
+        areas: [...[...areas, ...ways].map(area => ({ ...area, edge: null })), ...pools], // (no stones, but the step between two levels: else one sees the sky there)
         cell,
         within: (x, z) => isInner(x, z) || !has(x, z),
         tile: side,
@@ -287,7 +287,7 @@ function* tilesOf(country, { share, of, isPlain }) {
 }
 
 /**
- * The tiles of a land as work for a page's workers.
+ * The tiles of a land as work for a page's workers. Each arrives with shared corners and a triangle index for `cityMesh`.
  *
  * @param {() => object} options Gives the same options as the page gives `createLaidLand`, in the worker; asked once, when the first tiles are wanted.
  * @param {(land: () => ReturnType<typeof layCountry>) => Record<string, Function>} [others] A world's own jobs that ask the same land, which is laid once in a worker and takes a second of a

@@ -18,7 +18,7 @@ export const COUNTRY = Object.freeze({
 // Where one may go as one likes: the campus, the shops with the hotel before its gate, the mosque, the sports club and the estates.
 const PLACES = [
     '1030,-1640 1130,-1760 1220,-1720 1300,-1450 1250,-1330 1160,-1330',
-    '-400,-300 -290,-510 0,-690 180,-880 250,-1090 290,-1080 260,-700 560,-620 530,0 420,300 70,640 -310,610 -400,520 -400,330 -480,-50',
+    '-400,-300 -290,-510 0,-690 180,-880 250,-1090 290,-1080 260,-700 560,-620 530,0 420,300 70,640 -220,690 -527,719 -554,458 -400,330 -480,-50',
     '390,-1360 640,-1450 925,-1580 925,-1750 660,-1760 390,-1640',
     '990,-1865 1060,-1865 1060,-1770 990,-1770',
   ],
@@ -36,4 +36,4 @@ export const BORDER = {
 };
 
 /** The trees of the hills round it, as `createFarCountry` takes them: planted black pines before all, as in the photographs, some cedars, and ash and maple where there is water; their green as dull as it is there. */
-export const AROUND_TREES = { conifers: ['blackPine', 'blackPine', 'cedar'], leafy: ['ash', 'maple'], tint: [1.14, 0.98, 0.86] };
+export const AROUND_TREES = { conifers: ['blackPine', 'blackPine', 'cedar'], leafy: ['ash', 'maple'], tint: [0.8, 0.51, 0.48] };

@@ -6,6 +6,7 @@
  */
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
+import { loadingDoors } from './service.js';
 import { CANOPY } from '../data/center.js';
 
 const DARK = 0x24282b,
@@ -13,13 +14,32 @@ const DARK = 0x24282b,
   SIDEWAYS = Math.PI / 2;
 
 /** The colours of the panes, as the photographs have them in the shade. */
-const PANES = [0xbd5147, 0xe28b4b, 0xc6d049, 0x38955c, 0x365ebc, 0x94b73a];
+const PANES = [0xfa826f, 0xff9962, 0xe9fd68, 0x609961, 0x6c8ce6, 0x849a39];
 
 /** Where the gable stands in the south wall, between which two x, and the wall's z there. */
 export const GABLE = { from: 126, to: 142, z: 116.17 };
 
 /** The coloured panes over its doors. */
-export const TINTS = { colours: PANES, from: 1, unbacked: [1], shine: 0.16, outward: 0.17 };
+export const TINTS = {
+  colours: PANES,
+  from: 2,
+  unbacked: [2],
+  shine: 0.16,
+  outward: 0.235,
+  // Around/17, bottom to top. The door frame faces into the hall, so each row starts at the street's right.
+  // Around/14 gives the left edge. A steel course divides the low panels from the upper four rows.
+  layout: [
+    [3, 5, 5, 5, 4, 3, 3, 0, 0, 1],
+    [],
+    [1, 3, 3, 1, 1, 0, 4, 4, 3, 3],
+    [4, 0, 0, 4, 4, 3, 2, 3, 1, 0],
+    [4, 3, 0, 4, 1, 0, 2, 3, 4, 0],
+    [0, 3, 2, 2, 3, 3, 2, 0, 3, 4],
+  ],
+};
+
+/** Dark aluminium automatic leaves at the three entrances. */
+export const SLIDING = { wide: 2.8, high: 2.4, kind: 'sliding', leaves: 2, look: { color: DARK, handle: 'none', stile: 0.09, foot: 0.15 } };
 
 /** How far the sunken court lies under the ground floor, metres. */
 export const DEEP = 3.4;
@@ -90,8 +110,9 @@ const court = [
 ];
 
 const gable = [
-  { thing: 'gableCanopy', wide: 16, deep: 6.4, eaves: 8.6, rise: 2.9, across: 5, along: 4, cheeks: 4.1, gable: PANES.slice(0, 5), color: DARK, places: [[NAVE, 116.4, 0]] }, // prettier-ignore
-  letters('GİRİŞ', 0.3, 0xe8e6de, NAVE, 2.86, 116.36, 0, { out: 0.02 }),
+  { thing: 'gableCanopy', wide: 16, deep: 6.4, eaves: 8.6, rise: 2.9, across: 5, along: 7, blinds: 0.2, bar: 0.095, cheeks: 4.1, gable: PANES.slice(0, 5), color: DARK, places: [[NAVE, 116.4, 0]] }, // prettier-ignore
+  // The rightmost blind transom follows the sloping plan and sits half a wall thickness back.
+  letters('GİRİŞ', 0.21, 0xf1f0eb, NAVE + 6.75, 2.47, 115.984, 0.00329, { fit: 1.25, out: 0.02 }),
 ];
 
 // the wall of the cafés beside it: the names that hang on its short side, timber slats and dark steel before the long one
@@ -125,8 +146,8 @@ const restaurants = [
     out: 0.9,
     each: 2.7,
     stars: 12,
-    mesh: 0xc4beb2,
-    color: 0x8f8e88,
+    mesh: 0xb8b4ab,
+    color: 0x696b6c,
     places: [[STATION.x - 0.02, 127.2, -SIDEWAYS]],
     y: 4.5,
   },
@@ -156,8 +177,8 @@ const restaurants = [
     out: 0.7,
     each: 3.2,
     stars: 9,
-    mesh: 0xc4beb2,
-    color: 0x8f8e88,
+    mesh: 0xb8b4ab,
+    color: 0x696b6c,
     places: [[185.6, STATION.z + 0.02, 0]],
     y: 5.3,
   },
@@ -244,7 +265,7 @@ export const PLANTERS = court.filter(({ thing }) => thing === 'windowBox');
 
 /** All of it, for the plan's `around`. */
 export const around = {
-  things: [...court, ...gable, ...cafes, ...restaurants, ...roof, ...lower, ...returnBay],
+  things: [...court, ...gable, ...cafes, ...restaurants, ...roof, ...lower, ...returnBay, ...loadingDoors],
   porches: [canopyOver(74, 98, BUMP + 0.02, 4.2), canopyOver(155, 175, STATION.z + 0.02, 4), canopyOver(188, 213, STATION.z + 0.02, 3.4)],
   parasols: [
     {
@@ -267,14 +288,16 @@ export const around = {
     },
   ],
   aprons: [
+    {surface:'setts',seed:4,y:-4.995,outline:[[-14.93,142.09],[-14.93,145.69],[-13.59,145.69],[-13.59,142.09]]}, // prettier-ignore
+    {surface:'setts',seed:4,y:-0.12,outline:[[-2.59,142.27],[-2.59,145.87],[-0.9,145.87],[-0.9,142.27]]}, // prettier-ignore
     {
       outline: [[71.4, BUMP + 0.02], [122.45, BUMP + 0.02], [122.45, 116.25], [STATION.x - 0.03, 116.2], [STATION.x - 0.03, EDGE], [71.4, EDGE]], // prettier-ignore
       ...{
         y: -0.03,
         surface: 'flags',
         seed: 110,
-        colour: 0xb4b0a7,
-        wear: 0.45,
+        colour: 0xb1b0aa,
+        wear: 0.53,
         edge: { width: 0.2, surface: 'granite', colour: 0x8f8b83 },
       },
     },
@@ -291,6 +314,23 @@ export const around = {
     },
   ],
   flights: [
+    // From the road crossing to the west walk. Rest twice on the 4.85 m climb.
+    {
+      from: [-13.59, 143.89],
+      to: [-2.59, 144.07],
+      y0: -4.995,
+      y1: -0.12,
+      width: 3.6,
+      steps: 28,
+      landings: [
+        { after: 9, long: 1.25 },
+        { after: 19, long: 1.25 },
+      ],
+      surface: 'granite',
+      colour: 0x827e73,
+      cheeks: { width: 0.18, rise: 0.1 },
+      rail: { at: [0, 1], colour: 0x335e48 },
+    },
     {
       ...{ from: [58.8, 147.4], to: [58.8, 141], y0: -0.8, y1: -DEEP, width: 24.4, steps: 16, surface: 'granite', colour: 0xa9a59b },
       ...{

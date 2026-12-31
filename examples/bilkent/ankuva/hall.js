@@ -183,14 +183,83 @@ const piers = Array.from({ length: 11 }, (_, i) => 35.25 + 6 * i),
     ],
   };
 
-const wayIn = name => ({
-  name,
-  floor: TILE,
-  ceiling: { ...PAINT, high: 3.8 },
-  lamps: spots,
-  sides: { hall: 'open' },
-  doors: [entrances[name]],
-});
+// Around/28. Stalls and seating flank the way through the maroon doors.
+// Mirror the two runs to leave the central strip clear to the main hall.
+const wayIn = name => {
+  const door = entrances[name],
+    [x, end] = door.at,
+    side = name === 'west' ? 1 : -1,
+    turn = (side * Math.PI) / 2,
+    cases = [45.4, 47.52, 49.64].map(z => [x - side * 4.82, z, turn]),
+    seats = [46.2, 50.4, 54.6].map(z => [x + side * 4.45, z, -turn]),
+    port = 0x642c29,
+    oak = 0x814d35;
+  return {
+    name,
+    floor: {
+      ...TILE,
+      colour: 0xd8b496,
+      inlays: [
+        ...[-2.8, 2.8].map(dx => ({
+          colour: SLATE,
+          wide: 0.24,
+          line: [
+            [x + dx, 42],
+            [x + dx, end],
+          ],
+        })),
+        ...[43, 56.8].map(z => ({
+          colour: SLATE,
+          wide: 0.34,
+          line: [
+            [x - 4.94, z],
+            [x + 4.94, z],
+          ],
+        })),
+      ],
+    },
+    wall: { ...PAINT, colour: 0xead9c6, dado: { surface: 'wood', colour: oak, high: 0.76 } },
+    ceiling: { ...PAINT, high: 3.8 },
+    lamps: { ...spots, colour: 0xffdab1, every: 2.9 },
+    sides: { hall: 'open' },
+    doors: [door],
+    things: [
+      { thing: 'doormat', wide: 4.5, deep: 1.65, places: [[x, end - 1.36]] },
+      {
+        thing: 'displayShelves',
+        wide: 2.04,
+        high: 1.98,
+        shelves: 5,
+        bays: 1.02,
+        cupboards: 0.54,
+        metal: oak,
+        goods: 'books',
+        places: cases,
+      },
+      {
+        thing: 'shadeLamp',
+        shape: 'drum',
+        y: 3.8,
+        drop: 0.75,
+        wide: 0.5,
+        high: 0.32,
+        diffuser: true,
+        color: port,
+        places: cases.map(([, z]) => [x - side * 3.72, z]),
+      },
+      { thing: 'jewelCounter', wide: 2.46, velvet: port, places: [[x - side * 3.5, 53.64, turn]] },
+      { thing: 'paddedBench', wide: 2.24, cloth: port, color: oak, places: seats },
+      {
+        thing: 'framedPicture',
+        shows: 'poster',
+        wide: 1.42,
+        high: 1.16,
+        y: 1.28,
+        places: seats.map(([, z]) => [x + side * 4.92, z, -turn]),
+      },
+    ],
+  };
+};
 
 /** @returns {object} The lower street and the two passages to the court. */
 export function groundRooms() {

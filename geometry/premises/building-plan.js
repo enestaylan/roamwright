@@ -16,12 +16,13 @@
  * @need a building of several storeys whose rooms one walks into, out of a plan as data
  * @module
  */
-import { cleanOutline, cutBy } from '../../math/plane/polygon-cut.js';
+import { cleanOutline, convexParts, cutBy } from '../../math/plane/polygon-cut.js';
 import { wingsOf } from '../../math/plane/wings.js';
 import { insidePolygon, polygonArea } from '../../math/plane/polygon.js';
 import { fitLift, readLift, stopsOf, withShafts } from './plan-lifts.js';
 import { ceilingOf, cutRooms, SLAB } from './plan-rooms.js';
 import { frameOf, readStair } from './plan-stairs.js';
+import { clearOfOthers, higherThan } from './houses-beside.js';
 import { frontsOf, wallsOf } from './plan-walls.js';
 import { entranceSteps } from './entrance-steps.js';
 import { sunkenCourt } from './sunken-court.js';
@@ -47,9 +48,13 @@ const ROOF = Object.freeze({ kind: 'flat', slope: 0.5, eave: 0.5, surface: 'felt
 /**
  * Reads a plan.
  *
- * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `grounded`, `storeys`, `lifts`, `front`, `fronts`, `roof`, `style`; `landAt`, the height of the land by place in its own frame, for a house in a slope.
+ * For a stair up to a gallery, put the stair area inside the gallery footprint on the upper floor. Use an `inset` for the
+ * gallery and `over` for the rest of the hall. The room over the middle of the stair gets the well cut in its floor.
+ * Leave a strip of floor between the top step and the open edge. A column below the gallery needs floor over its head too.
+ *
+ * @param {object} plan As docs/walk-in-buildings.md has it: `name`, `at`, `y`, `turn`, `outline`, `cellars`, `grounded`, `storeys`, `lifts`, `front`, `fronts`, `roof`, `style`; `landAt`, the height of the land by place in its own frame, for a house in a slope; `beside`, what stands wall to wall with it (`withNeighbours`).
  * @returns {{ name: string, at: number[], y: number, turn: number, outline: number[][], storeys: object[], rooms: object[], cells: object[], walls: object[], doors: object[],
- *   fronts: object[], stairs: object[], lifts: object[], roof: object, base: number, top: number, grounded: boolean }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
+ *   fronts: object[], stairs: object[], lifts: object[], roof: object, base: number, top: number, grounded: boolean, beside: object[] }} All in the plan's own frame, metres, heights counted from its ground floor. A `room` has its `parts`,
  *   its `round`, `y` and `height`, its stuffs and the `cell` it belongs to: rooms with no floor between them are one cell. A `wall` has its two rooms `a` and `b` (null: out of doors),
  *   the line `from` `to` with b to its right, its `kind` ('wall', 'open', 'glass' or 'outer'), and its `holes`. A `lift` has its shaft and its `stops`
  *   (`stopsOf`).
@@ -65,9 +70,12 @@ export function readBuilding(plan) {
     stuffOf = (part, told) => (told === null ? null : { ...ROOM_STYLE[part], ...style[part], ...told }),
     outline = cleanOutline(plan.outline),
     isSloped = roof.kind === 'sloped',
+    hasPitches = ['pitched', 'gabled', 'barrel'].includes(roof.kind),
     // over the storey that is on top
     over = {
-      ...{ ...ROOF, ...roof },
+      ...ROOF,
+      ...roof,
+      hasPitches,
       ...(roof.parts === 'wings' && { parts: wingsOf(cleanOutline(plan.storeys.at(-1).outline ?? plan.outline), { least: roof.least }) }),
       ...(isSloped && readSlopes(roof, who)),
     };
@@ -162,14 +170,20 @@ export function readBuilding(plan) {
       room.lantern = readHallLantern(room.told.lantern, room, over);
       if (room.lantern?.barrel && !storeys[i + 1] && roof.kind && roof.kind !== 'flat')
         throw new TypeError(`${room.where}: a barrel needs a flat roof`);
-      if ((room.rooflights.length || room.lantern) && ['pitched', 'gabled'].includes(roof.kind) && !storeys[i + 1])
+      if ((room.rooflights.length || room.lantern) && hasPitches && !storeys[i + 1])
         throw new TypeError(`${room.where}: a roof light or a lantern is for a flat roof`);
     }
   });
-  if (roof.kind === 'gabled' && storeys.at(-1).outline.length !== 4)
-    throw new TypeError(`${who}: a gabled roof goes over four corners, and its top storey has ${storeys.at(-1).outline.length}`);
-  const outside = frontsOf({ storeys, front, fronts, cellars }),
-    lifts = shafts.map(shaft => fitLift(shaft, { storeys, fronts: outside, thick: style.thick })),
+  // Keep the order of a span's corners: the two slopes may have different colours.
+  const spans = over.parts ?? [storeys.at(-1).outline];
+  if (roof.kind === 'pitched') over.parts = spans.flatMap(convexParts);
+  if (roof.kind === 'gabled' || roof.kind === 'barrel') {
+    over.parts = spans.map(cleanOutline);
+    if (over.parts.some(part => part.length !== 4)) throw new TypeError(`${who}: each part of a ${roof.kind} roof needs four corners`);
+  }
+  const outside = frontsOf({ storeys, front, fronts, cellars });
+  for (const each of outside) each.bare = clearOfOthers(each, each.bare, higherThan(plan.beside, each.levels.at(-1)));
+  const lifts = shafts.map(shaft => fitLift(shaft, { storeys, fronts: outside, thick: style.thick })),
     { walls, doors } = wallsOf({ storeys, style, fronts: outside, landAt: plan.landAt, who });
   for (const door of doors) {
     const a = rooms[door.a],
@@ -214,7 +228,25 @@ export function readBuilding(plan) {
     };
   });
   return {
-    ...{ name, at, y, turn, outline, storeys, rooms, cells, walls, doors, fronts: outside, stairs, style, base, top: level, grounded },
+    ...{
+      name,
+      at,
+      y,
+      turn,
+      outline,
+      storeys,
+      rooms,
+      cells,
+      walls,
+      doors,
+      fronts: outside,
+      stairs,
+      style,
+      base,
+      top: level,
+      grounded,
+      beside: plan.beside ?? [],
+    },
     lifts: stopsOf(lifts, { storeys, doors }),
     roof: over,
   };
