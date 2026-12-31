@@ -42,7 +42,8 @@ const POST = 0.028, // metres, half of a post
  *   ground where the railing ends.
  * @property {number} [thick=0.008] Half of a bar: 0.02 for the flat pickets of a painted railing.
  * @property {string} [stuff='metal'] What it looks like, a name of `SURFACE`: `paint` where the coat is thick and new. @property {number} [colour=0x1b1f1d] sRGB. @property {number} [wear=0.35] 0 to 1.
- * @property {{ high: number, thick: number, stuff: [string, number, number] } | null} [wall] The low wall it stands on: a name of `SURFACE`, its sRGB colour, how worn it is.
+ * @property {{ high: number, thick: number, stuff: [string, number, number], cope?: { high: number, over: number, stuff: [string, number, number] } } | null} [wall] The low wall it stands on: a name of
+ * `SURFACE`, its sRGB colour, how worn it is. And its coping, the uppermost `high` metres of the wall, standing `over` its two faces.
  */
 
 const USUAL = {
@@ -108,15 +109,22 @@ export function buildIronFence(faces, { runs, ...form }) {
       [ax, az] = [(x1 - x0) / long, (z1 - z0) / long],
       foot = heightAt(x0, z0),
       rise = heightAt(x1, z1) - foot,
-      lift = wall?.high ?? 0,
+      { high: lift = 0, cope } = wall ?? {},
       up = u => (rise * u) / long + lift;
     faces.place({ x: x0, y: foot, z: z0, ax, az, nx: -az, nz: ax });
+    const layWall = (low, over, half) => {
+      leaningSlab(faces, { long, rise, low, over, half });
+      if (isFirst) faces.slab([0, long], [low, over], [-half, half], SIDE.left);
+      if (isLast) faces.slab([0, long], [rise + low, rise + over], [-half, half], SIDE.right);
+    };
     if (wall) {
       faces.use(SURFACE[wall.stuff[0]], C(wall.stuff[1]), wall.stuff[2]);
       const half = wall.thick / 2;
-      leaningSlab(faces, { long, rise, low: -SUNK, over: lift, half });
-      if (isFirst) faces.slab([0, long], [-SUNK, lift], [-half, half], SIDE.left);
-      if (isLast) faces.slab([0, long], [rise - SUNK, rise + lift], [-half, half], SIDE.right);
+      layWall(-SUNK, lift - (cope ? cope.high - 0.01 : 0), half);
+      if (cope) {
+        faces.use(SURFACE[cope.stuff[0]], C(cope.stuff[1]), cope.stuff[2]);
+        layWall(lift - cope.high, lift, half + cope.over);
+      }
     }
     const [sx, sz] = [-az * 0.1, ax * 0.1];
     solids.push({ points: [[x0 - sx, z0 - sz], [x1 - sx, z1 - sz], [x1 + sx, z1 + sz], [x0 + sx, z0 + sz]], y0: Math.min(foot, foot + rise) - SUNK, y1: Math.max(foot, foot + rise) + lift + (isBare ? 0 : high) }); // prettier-ignore

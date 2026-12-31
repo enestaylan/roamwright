@@ -431,6 +431,11 @@ export const BY_LAW = {
  * the brush along 8. Cadde, higher than a man, with plums and young locusts in it, and the barberry by the kerb of their car park; then the courts and the lane of A, H and T.
  */
 export const STRIPS = [
+  // behind the low wall on the lane, higher than a man (south-middle/60)
+  {
+    line: '79,105.2 90.5,105.6',
+    low: [{ kinds: ['lilac', 'thicket', 'lilac'], every: 1.35, back: 0.35, deep: 0.9, apart: 1.1, loose: 0.3, needs: 0.5, size: [0.95, 1.35] }],
+  },
   {
     line: '-22.5,243 -21.5,214',
     low: [{ kinds: ['spreadingJuniper'], every: 1.35, back: 0.2, deep: 1.7, apart: 1.6, loose: 0.3, needs: 0.9, size: [1.05, 1.5] }],

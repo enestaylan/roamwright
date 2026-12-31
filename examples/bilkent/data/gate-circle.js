@@ -8,7 +8,7 @@
 /** Its middle, how high the land lies there, and the way the man looks: radians from south towards east. */
 export const GATE_CIRCLE = { x: 392.6, z: -1258.3, y: -93.05, yaw: 2.0864 };
 
-/** The ring, for `ringWalk`. */
+/** The walk round the lawn, for `ringWalk`: fourteen bands were counted from above, as far as the shadow of the bronze let one. */
 export const RING = { outer: 12.2, inner: 10, bands: 14, wide: 1.3, from: 0.2 };
 
 const PALE = { surface: 'flags', colour: 0xd2c7b2, wear: 0.4, seed: 60, group: 'paving' },

@@ -1127,11 +1127,19 @@ export const RESEARCH_ROWS = new Map([
 /** The asphalt between the two halves of the ring road before the grass field, which only a seam parts, from the refuge by the roundabout on (north/51). */
 export const RING_MIDDLE = '151,143.4 175,145.2 201,147.3 215,149 228,150.4 215,153 201,154.2 175,154.8 151,155';
 
-/** The concrete parapet between the walk on 8. Cadde and the car park (south-middle/123), as `buildIronFence` has it: all wall, its rail hidden in it. */
-export const LOT_PARAPET = {
-  line: '141.5,60 141.2,82 139.95,97 139.8,111',
-  ...{ heads: 'none', rails: 0, wall: { high: 0.9, thick: 0.2, stuff: ['concrete', 0xb5b2a6, 0.5] } },
-};
+/**
+ * Low walls that stand by themselves, `line` the middle of each: the parapet of the car park by 8. Cadde (south-middle/123); on the lane behind H the raw concrete that holds the shrubs
+ * before the next house back (south-middle/60); and the smooth one with a pale coping between the lawn before B and the sett paving, from the brown steps to its free end by the
+ * junipers (south-middle/23 and 66).
+ */
+export const LOW_WALLS = [
+  { line: '141.5,60 141.2,82 139.95,97 139.8,111', wall: { high: 0.9, thick: 0.2, stuff: ['concrete', 0xb5b2a6, 0.5] } },
+  { line: '78.8,104.5 82,104.95 86,105.1 90.4,105.3', wall: { high: 0.9, thick: 0.24, stuff: ['concrete', 0xa9a6a0, 0.85] } },
+  {
+    line: '-53.35,22.4 -52.55,51.5',
+    wall: { high: 0.7, thick: 0.24, stuff: ['render', 0xb0abb0, 0.2], cope: { high: 0.05, over: 0.04, stuff: ['stone', 0xdedcd6, 0.2] } },
+  },
+];
 
 /** The narrow car park before the committee house, where the cars stand parallel to its aisle. */
 export const COMMITTEE_PARK = '105.5,-451.2 95.9,-442.5 112.3,-424.4 121.9,-433.1';
