@@ -96,7 +96,7 @@ test('one comes to MA down its steps from the avenue, or without a step from whe
     [cos, sin] = [Math.cos(plan.turn), Math.sin(plan.turn)],
     heightAt = (x, z) => land.heightAt(plan.at[0] + x * cos + z * sin, plan.at[1] - x * sin + z * cos) - plan.y,
     door = readBuilding(plan).doors.find(({ name }) => name === 'east main'),
-    way = bentAt([[93.4, 31.2], [88.1, 33], [88.1, 41], [85, 43.1]], 0.5); // prettier-ignore
+    way = bentAt([[94, 30.1], [88.1, 30.4], [88.1, 41], [85, 43.1]], 1); // prettier-ignore
   assert.equal(door.y, 0, 'on the lowest floor');
   assert.ok(Math.abs(heightAt(85, 43.1)) < 0.05 && Math.abs(heightAt(80, 48)) < 0.05, 'the forecourt lies level with it');
   assert.ok(heightAt(93, 44.9) > 0.9, 'the pavement of the avenue lies over it');

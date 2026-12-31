@@ -222,9 +222,9 @@ export const entrances = {
     }, // between the two flights from V // prettier-ignore
     { outline: [[76.92, 59.74], [76.24, 60.54], [74.56, 59.12], [75.24, 58.31]], y: 5.9, ...PAVED }, // prettier-ignore
     // the land before the windows of the lowest floor, under their sills
-    { outline: [[87.1, 19], [89.6, 19], [89.6, 31.6], [87.1, 32.4]], y: 0, surface: 'grass', colour: 0x7f8a55 }, // prettier-ignore
+    { outline: [[87.1, 19], [89.6, 19], [89.6, 29.9], [87.1, 29.9]], y: 0, surface: 'grass', colour: 0x7f8a55 }, // prettier-ignore
     // one comes to it without a step from where the pavement has fallen to its level: along the wall, behind the hedge
-    { outline: [[87.3, 32.4], [89, 32.4], [89, 41.4], [87.3, 41.4]], y: 0, ...PAVED }, // prettier-ignore
+    { outline: [[87.3, 29.9], [89, 29.9], [89, 41.4], [87.3, 41.4]], y: 0, ...PAVED }, // prettier-ignore
     { outline: SOUTH, y: 3.9, ...STEP },
     {
       outline: [

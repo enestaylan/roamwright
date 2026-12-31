@@ -214,7 +214,7 @@ const CAFE = {
 const AUDITORIUM = {
   ...{ towards: '+z', serves: 'lectureRoom' },
   hall: {
-    ...{ foot: [48.2, 54], yaw: 0, kind: 'auditorium', rows: 7, wide: 8.4, deep: 0.92, rise: 0.12, gap: 1.6, radius: 16 },
+    ...{ foot: [48.6, 54], yaw: 0, kind: 'auditorium', rows: 7, wide: 7.6, deep: 0.92, rise: 0.12, gap: 1.6, radius: 16 },
     floor: { floor: 0x6d7076 },
     seats: { cloth: 0x8a4a28 },
     stage: { deep: 2.6, high: 0.5, wood: 0xcdbfa4 },
@@ -223,7 +223,7 @@ const AUDITORIUM = {
   floor: { surface: 'cloth', colour: 0x6d7076 },
   wall: { surface: 'panel', colour: 0xe2d9c6, dado: null, skirting: null },
   lamps: { size: 0.18, every: 2.6, power: 0.5 },
-  doors: [{ to: 'corridorMA', at: [43.2, 45.2], wide: 1.6, leaves: 2, look: { color: OAK } }],
+  doors: [{ to: 'corridorMA', at: [42, 45.2], wide: 1.6, leaves: 2, look: { color: OAK } }],
 };
 
 // Between two bays of MA one looks out.
@@ -831,8 +831,8 @@ export const around = {
   ways: [
     {
       line: [
-        [88.1, 32.8],
-        [92.8, 31.3],
+        [88.1, 30.4],
+        [93.4, 30.1],
       ],
       width: 1.7,
     }, // from the pavement to MA without a step
