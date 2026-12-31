@@ -209,7 +209,7 @@ export const DWELLING_USES = {
     { thing: 'framedPicture', against: ['left', 'right'], along: 0.4, off: 0, up: 1.4, every: 4, flat: true },
     { thing: 'pottedPlant', against: ['back', 'left'], along: 0.98 },
     { thing: 'sortingBins', against: ['front', 'right'], along: 0.9 },
-    { thing: 'wallClock', against: ['front', 'back'], along: 0.5, off: 0, up: 2.1 },
+    { thing: 'wallClock', against: ['front', 'back'], along: 0.5, off: 0, up: 2.1, once: true },
   ],
   televisionRoom: [
     { thing: 'wallScreen', against: 'back', anyway: true, along: 0.5, off: 0, up: 1.2, needed: true },
