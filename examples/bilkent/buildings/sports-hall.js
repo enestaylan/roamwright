@@ -35,7 +35,7 @@ const CORRIDOR = {
   lamps: { every: 3.2, size: [0.3, 1.25] },
   things: [
     // between the tables and those who pass
-    { thing: 'ballNet', wide: 9.6, high: 3.88, places: [[27.2, 5.2, LEFT]] },
+    { thing: 'ballNet', wide: 9.6, high: 3.88, places: [[26.1, 5.2, LEFT]] },
     { thing: 'noticeBoard', y: 0.9, wide: 2.4, places: [[29.08, 12.6, RIGHT]] },
     { thing: 'hoseCabinet', y: 0.7, places: [[29.08, 7.6, RIGHT], [29.08, 24.4, RIGHT]] }, // prettier-ignore
     { thing: 'extinguisher', y: 0.45, places: [[29.08, 6.8, RIGHT]] },
@@ -425,7 +425,7 @@ export const views = [
   { name: 'from the air', eye: [-22, 38, 66], look: [22, 4, 20] },
   { name: 'entrance', eye: [43.2, 1.7, 33.7], look: [34, 1.2, 37.4] },
   { name: 'passage', eye: [28.2, 1.7, 31.2], look: [26, 1.4, 12] },
-  { name: 'table tennis', eye: [26.2, 1.6, 3.4], look: [25.6, 1.2, 14] },
+  { name: 'table tennis', eye: [25.75, 1.65, 3.5], look: [25, 1.2, 14] },
   { name: 'ball net', eye: [28.4, 1.65, 1.3], look: [24.6, 1.3, 8] },
   { name: 'court', eye: [3, 1.8, 30], look: [19, 2.6, 10] },
   { name: 'stand', eye: [23.4, 4.9, 14.5], look: [6, 3.2, 1.5] },

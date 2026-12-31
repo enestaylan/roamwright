@@ -11,13 +11,13 @@ const LEFT = Math.PI / 2,
   RIGHT = -LEFT,
   BLACK = 0x1f2022,
   YELLOW = 0xd9a92c,
-  WOOD = 0xde9c75, // red-brown veneer
+  WOOD = 0xd58e66, // red-brown veneer
   LID = ANNEX - UP - SLAB,
   LAMINATE = { surface: 'parquet', tile: 0.19, colour: 0xb2967c, wear: 0.15 },
   WHITE_WALL = { surface: 'paint', colour: 0xe9e6de, wear: 0.15, dado: null },
   DARK_LID = { surface: 'metal', colour: 0x6f675d },
   WHITE = 0xe6e5e0,
-  RED = 0xa43c38,
+  RED = 0x9a3430,
   STACK = { thing: 'stackMachine', metal: WHITE, pad: RED },
   GLAZED = { color: BLACK, panes: true, handle: 'bow' };
 
@@ -112,7 +112,7 @@ export const MACHINES = {
       2,
     ),
     { thing: 'pullTower', metal: WHITE, pad: RED, places: [[38.6, 16.3, 0], [36.2, 16.3, 0]] }, // prettier-ignore
-    { thing: 'lockers', across: 4, each: 0.6, tiers: 2, high: 2.3, deep: 0.5, foot: 0.08, ajar: 0, vents: false, metal: WOOD, doors: [WOOD, 0xd6936c], places: [[42.7, 25.12, Math.PI]] }, // prettier-ignore
+    { thing: 'lockers', across: 4, each: 0.6, tiers: 2, high: 2.3, deep: 0.5, foot: 0.08, ajar: 0, vents: false, metal: WOOD, doors: [WOOD, 0xcd865e], places: [[42.7, 25.12, Math.PI]] }, // prettier-ignore
     { thing: 'wallMirror', y: 0.35, wide: 7.6, high: 1.9, panes: 5, places: [[29.276, 20.2, LEFT]] },
     { thing: 'exitSign', y: 2.95, places: [[39.5, 25.124, Math.PI]] },
     { thing: 'wallClock', wide: 0.4, y: 2.5, places: [[36.6, 25.124, Math.PI]] },

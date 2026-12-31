@@ -220,7 +220,7 @@ test('a net hangs between the tables and the passage, and leaves room to pass an
     [[x, z]] = net.places,
     { ceiling, height } = passage;
   assert.ok(net.high <= Math.min(ceiling?.high ?? Infinity, height - 0.3), 'below the ceiling');
-  assert.ok(29.2 - x > 1.8, 'two may pass each other');
+  assert.ok(29.2 - x > 3 && x > 25.8, 'at the edge of the passage, a metre and more beside those who walk along its middle');
   assert.ok(z - net.wide / 2 > 0.35, 'it begins at the wall');
   const tables = court.told.things.find(({ thing }) => thing === 'tableTennis').places;
   assert.ok(tables.some(([, at]) => at > z - net.wide / 2 && at < z + net.wide / 2));
