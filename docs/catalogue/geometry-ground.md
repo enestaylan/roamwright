@@ -450,7 +450,7 @@ const roads = [{ line: [[-60, 0], [60, 0]], width: 7 }, { line: [[0, 0], [0, 50]
 // for `layGround`: `walks` before the road's own areas, `marks` after them
 ```
 
-**Gives back:** Areas for `layGround`: `walks` and `islands` before those of the roads, `marks` after them; `sides` are the stretches themselves, what lies behind the kerb to their right. **Shown by:** [bilkent/around/eastern-verge.js](../../examples/bilkent/around/eastern-verge.js), [bilkent/ground.js](../../examples/bilkent/ground.js).
+**Gives back:** Areas for `layGround`: `walks` and `islands` before those of the roads, `marks` after them; `sides` are the stretches themselves, what lies behind the kerb to their right. **Shown by:** [bilkent/around/eastern-verge.js](../../examples/bilkent/around/eastern-verge.js), [bilkent/around/side-drives.js](../../examples/bilkent/around/side-drives.js).
 
 ## Lowered kerbs where walks cross a street or end at a car park
 

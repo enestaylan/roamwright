@@ -101,7 +101,6 @@ const site = spawn('python3', ['-u', 'scripts/serve.py', '0'], {
   }),
   [line] = await once(createInterface({ input: site.stdout }), 'line'),
   browser = await chromium.launch({
-    channel: 'chrome',
     args: ['--mute-audio', '--disable-audio-output', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
   }),
   faults = [];

@@ -111,7 +111,8 @@ function hangingsOf(fronts, points, { top, level, roof, pipe, groundAt }) {
  * @param {number} [house.bent] Metres between the points of its round walls, where its outline has too few.
  * @param {number} [house.y] Its ground floor, metres; by the land under it (`floorOnSlope`) unless told.
  * @param {boolean} [house.isInSlope=false] Whether it has no window where the land stands against its wall: a cellar then looks out only where the slope leaves it open.
- * @param {number[][]} [house.doors] Where its shut doors are, in the world; one in the middle of its longest wall unless told.
+ * @param {number[][]} [house.doors] Where its shut doors are, in the world, on its ground floor; one in the middle of its longest wall unless told. A third number tells how many storeys over it one is
+ *   (below nought, under it): on a slope each stair of a long house has its door where the land is.
  * @param {{ wide?: number, high?: number, leaves?: number, look?: object }} [house.door] What they are like, 1.8 m wide with two leaves unless told; `look` as `buildShutDoor` has it.
  * @param {object} o
  * @param {Record<string, object>} o.looks The kinds of fronts there are, each as `front` of a plan has it, with `ground`, the front of the ground floor alone, if that is another. An `entrance` gives a shut glazed door its `wide` and `high` in metres, `panes`, `bar` and `frame` as for a window. For a stretch
@@ -141,7 +142,7 @@ export function houseBody(
     ],
     top = level + storeys.slice(cellars).reduce((sum, height) => sum + height, 0),
     fittings = hangingsOf(fronts, told, { top, level, roof, pipe, groundAt }),
-    places = doors?.length ? doors.map(here) : [middleOfLongest(outline)];
+    places = (doors?.length ? doors : [middleOfLongest(points)]).map(([x, z, up = 0]) => ({ at: here([x, z]), storey: cellars + 1 + up }));
   return {
     ...{ name, at: [x0, z0], y: level, outline, cellars: cellars + 1, roof: roofFrom(roof, here) },
     ...(fittings.length && { fittings }),
@@ -154,14 +155,16 @@ export function houseBody(
       ...level,
       rooms: {
         name: 'rooms',
-        ...(i === cellars + 1 && {
-          doors: places.map(at => ({
-            ...DOOR,
-            wide: front.entrance?.wide ?? DOOR.wide,
-            ...(front.entrance?.high && { high: front.entrance.high }),
-            ...door,
-            at,
-          })),
+        ...(places.some(({ storey }) => storey === i) && {
+          doors: places
+            .filter(({ storey }) => storey === i)
+            .map(({ at }) => ({
+              ...DOOR,
+              wide: front.entrance?.wide ?? DOOR.wide,
+              ...(front.entrance?.high && { high: front.entrance.high }),
+              ...door,
+              at,
+            })),
         }),
       },
     })),
