@@ -63,7 +63,7 @@ import { coveredGround, quarterCover } from './lojmans/cover.js';
 import { PLAYGROUND } from './lojmans/playground.js';
 import { schoolGround, schoolSteps } from './lojmans/school.js';
 import { slopeGround } from './lojmans/slope.js';
-import { FAR_ROADS, PAVED_LOTS, ROUND_ROADS, courts, farWoods, lakes, roadSheet } from './outskirts.js';
+import { BOULEVARD_SOUTH, FAR_ROADS, PAVED_LOTS, ROUND_ROADS, courts, farWoods, lakes, roadSheet } from './outskirts.js';
 import { clubAreas } from './estates/club.js';
 import { estateCourts } from './estates/courts.js';
 import { pathAreas } from './estates/paths.js';
@@ -140,6 +140,7 @@ const loweredKerbs = isOnRoad => {
   const LOW = [
       { line: [LIBRARY_PASSAGE.from, LIBRARY_PASSAGE.to], away: 3 }, // level with the road already
       { line: [[124, 208], [124.4, 212]], away: 0.8 }, // the head of a stair lies at the kerb
+      { line: [[660, -1579], [680, -1579]], away: 6 }, // the landings of the two malls lie level with the road
       ...PATHS.filter(({ crossingWidth }) => crossingWidth).map(({ line }) => ({ line: readMapLine(line), away: 2 })), // with aprons of their own flags
     ], // prettier-ignore
     isIsland = (x, z) => Math.hypot(x - 133, z - 170) > 3, // the wall of the ramp stands behind this pavement
@@ -497,7 +498,9 @@ export function campusGround(plans) {
         ...ofHouses.filter(isOver),
         ...coffeeGrounds.areas, // its drive ends under the avenue
         ...streetAreas(),
+        ...loweredKerbs(isOnRoad).filter(isOver),
         ...asphalt.filter(isOver),
+        ...ROUND_ROADS.filter(({ way }) => BOULEVARD_SOUTH.includes(way)).map(({ line, width }) => ({ ...boulevard, line, width })),
         ...junctions.corners,
         ...pavement.filter(pastCampus),
         ...marked.filter(isOver),

@@ -72,6 +72,7 @@ export const LOW = {
   lowJuniper: { plant: 'bush', size: 1.35, tones: [[0.07, 0.115, 0.07], [0.08, 0.125, 0.085], [0.06, 0.1, 0.058]] }, // prettier-ignore
   // the one that lies over the rim of its bed, wide and in tiers
   spreadingJuniper: { plant: 'spreadingJuniper', size: 1, room: 0.3 },
+  rose: { plant: 'rose', size: 1, room: 0.3 },
   ball: { plant: 'bush', size: 1.2, tones: [[0.09, 0.15, 0.045], [0.11, 0.17, 0.055], [0.08, 0.125, 0.05]] }, // prettier-ignore
   // The yellow-green leaf at the back of the bays on 1598 (around/96).
   dryBrush: { plant: 'thicket', size: 1.32, tones: [[3.34, 2.8, 1.4], [3.28, 2.71, 1.43], [3.52, 2.88, 1.21]] }, // prettier-ignore
