@@ -70,7 +70,7 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
     }),
     known = campusSigns({ isFree, isOnRoad, isWay, crossings }),
     // The short stop by the lawn has a paved base and a twin-arm mast to its right.
-    mast = { ...LOT_LAMP, x: 201.6, z: 145.2, ax: MESCIT.ax, az: MESCIT.az, up: 9.6 },
+    mast = { ...LOT_LAMP, x: 201.6, z: 142.2, ax: MESCIT.ax, az: MESCIT.az, up: 9.6 },
     // One silver three-arm mast at the centre of the small roundabout (south-middle/118).
     island = { ...LOT_LAMP, x: -171.5, z: 346.4, ax: 0.8, az: -0.6, arms: 3, up: 8.25, colour: 0xdadfe2, headColour: 0x353435 },
     placed = [

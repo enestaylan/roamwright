@@ -14,6 +14,7 @@ import { hasPaintedRing, isReservation } from './center/avenue.js';
 import { HOUSES } from './data/houses.js';
 import { MOWN } from './data/planting.js';
 import { byLibrary, FAR_ROADS, ROUND_ROADS, roadSheet } from './outskirts.js';
+import { isRoundabout } from './roundabout.js';
 
 /** Metres a kerb stands over the road; all roads and car parks lie so much lower than the land. */
 export const KERB = 0.13;
@@ -183,7 +184,7 @@ let dressed = null;
 export const kerbSides = heightAt =>
   (dressed ??= dressKerbs({
     ...{
-      kerbs: roadSheet().kerbs.filter(line => !hasPaintedRing(line) && !isReservation(line)),
+      kerbs: roadSheet().kerbs.filter(line => !hasPaintedRing(line) && !isReservation(line) && !isRoundabout(line)),
       roads: through.flatMap(road => NORTHERN_WALKS.get(road) ?? [road]),
       lookOf: (road, side) => (road.sides ? road.sides[side > 0 ? 'right' : 'left'] : lookOf(road, side)),
       rise: -KERB,
