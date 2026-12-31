@@ -577,6 +577,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a bell in a belfry, a gate or a ship's waist; a hatch or a trapdoor in a floor](geometry-towns-a-f.md#a-bell-in-a-belfry-a-gate-or-a-ships-waist-a-hatch-or-a-trapdoor-in-a-floor): `hungBell`
 - [a belt, and things to hang on it](geometry-people-a-f.md#a-belt-and-things-to-hang-on-it): `beltWith`
 - [a bench at the edge of a terrace, with its feet and yours on the ground](geometry-ground.md#a-bench-at-the-edge-of-a-terrace-with-its-feet-and-yours-on-the-ground): `offBrink`
+- [a bicycle rack of loops on one rail](geometry-towns-g-l.md#a-bicycle-rack-of-loops-on-one-rail): `LOOP_RACKS`
 - [a bicycle, or a thin wheel with spokes for a light vehicle](geometry-vehicles.md#a-bicycle-or-a-thin-wheel-with-spokes-for-a-light-vehicle): `spokedWheel`
 - [a billiard table with pockets, cushions, a cue and balls set up for a break](geometry-props-a-f.md#a-billiard-table-with-pockets-cushions-a-cue-and-balls-set-up-for-a-break): `billiardBed`
 - [a bird that flaps, glides, lands or walks as its kind does](motion-animals.md#a-bird-that-flaps-glides-lands-or-walks-as-its-kind-does): `flapPose`
@@ -745,6 +746,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a fang, a claw or a horn that is bent, stained at its root and pale at its point](geometry-animals.md#a-fang-a-claw-or-a-horn-that-is-bent-stained-at-its-root-and-pale-at-its-point): `tooth`
 - [a farm or a house in ruins, its roof fallen in](geometry-towns-a-f.md#a-farm-or-a-house-in-ruins-its-roof-fallen-in): `fallenRoof`
 - [a feather flag or a beach flag before a shop, at a fair, by a club's table](geometry-props-a-f.md#a-feather-flag-or-a-beach-flag-before-a-shop-at-a-fair-by-a-clubs-table): `featherFlag`
+- [a fence or a low railing grown over by ivy or Virginia creeper](geometry-plants.md#a-fence-or-a-low-railing-grown-over-by-ivy-or-virginia-creeper): `coverFence`
 - [a few boulders and outcrops to copy all over a land](geometry-land-s-z.md#a-few-boulders-and-outcrops-to-copy-all-over-a-land): `createRockShapes`
 - [a fiddle, a viol or the bow either is played with](geometry-props-a-f.md#a-fiddle-a-viol-or-the-bow-either-is-played-with): `fiddle`
 - [a field littered with bones, or a mound of bones and skulls under a throne or a gate](geometry-props-g-l.md#a-field-littered-with-bones-or-a-mound-of-bones-and-skulls-under-a-throne-or-a-gate): `litterBones`
@@ -1318,7 +1320,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [an archer's bow of my own size, its string drawn by the hand](geometry-people-a-f.md#an-archers-bow-of-my-own-size-its-string-drawn-by-the-hand): `bowGrip`
 - [an arm or a leg that hangs broken, or bends where no joint is](geometry-people-a-f.md#an-arm-or-a-leg-that-hangs-broken-or-bends-where-no-joint-is): `weightFolds`
 - [an arm, with a hand on it](geometry-people-a-f.md#an-arm-with-a-hand-on-it): `arm`
-- [an arrow on a road, a speed hump's paint, a disabled parking bay, yellow hatching](geometry-ground.md#an-arrow-on-a-road-a-speed-humps-paint-a-disabled-parking-bay-yellow-hatching): `roadArrow`
+- [an arrow on a road, a speed hump's paint, a disabled parking bay, bays for charging electric cars, yellow hatching](geometry-ground.md#an-arrow-on-a-road-a-speed-humps-paint-a-disabled-parking-bay-bays-for-charging-electric-cars-yellow-hatching): `roadArrow`
 - [an awning over a shop or a window](geometry-towns-a-f.md#an-awning-over-a-shop-or-a-window): `buildAwning`
 - [an engine of war of my own](geometry-machines.md#an-engine-of-war-of-my-own): `mangonelFrame`
 - [an entrance hall, a foyer or a coffee house furnished with groups of things and not with single ones](geometry-rooms.md#an-entrance-hall-a-foyer-or-a-coffee-house-furnished-with-groups-of-things-and-not-with-single-ones): `facingSeats`
@@ -2991,7 +2993,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, s-z](geometry-people-s-z.md): 18 components, 18 other modules
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
-- [geometry/plants](geometry-plants.md): 60 components, 10 other modules
+- [geometry/plants](geometry-plants.md): 61 components, 10 other modules
 - [geometry/premises, a-f](geometry-premises-a-f.md): 36 components, 3 other modules
 - [geometry/premises, g-l](geometry-premises-g-l.md): 23 components, 2 other modules
 - [geometry/premises, m-r](geometry-premises-m-r.md): 26 components, 5 other modules
@@ -3006,7 +3008,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
 - [geometry/towns, a-f](geometry-towns-a-f.md): 119 components, 26 other modules
 - [geometry/towns, s-z](geometry-towns-s-z.md): 100 components, 12 other modules
-- [geometry/towns, g-l](geometry-towns-g-l.md): 55 components, 14 other modules
+- [geometry/towns, g-l](geometry-towns-g-l.md): 56 components, 14 other modules
 - [geometry/towns, m-r](geometry-towns-m-r.md): 76 components, 2 other modules
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 8 components, 5 other modules
