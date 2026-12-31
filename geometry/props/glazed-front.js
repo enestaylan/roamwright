@@ -109,9 +109,9 @@ function lightBehind(into, own, { pane, long, inset, tint, shine, outward }) {
 
 /**
  * Builds the front, its foot's middle at the joint and its outside to +z. Joints: `leaves`, where the leaves of its doors hang (`hungLeaf` of hung-doors.js),
+ * `ways`, the middle of each doorway's foot with its `wide` and `high`, `panes`, the middle of each pane, and `top`.
  * In `tints.layout` each row lists palette indices from left to right as seen from +z. Rows start at `from` and go up.
  * A null or missing cell leaves the ordinary glass or board. Omit the layout for a seeded pattern.
- * `ways`, the middle of each doorway's foot with its `wide` and `high`, `panes`, the middle of each pane, and `top`.
  */
 export const glazedFront = definePart(
   'glazedFront',
