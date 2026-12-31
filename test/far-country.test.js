@@ -117,3 +117,36 @@ test('the files of a country are eighths of the round, near and far', () => {
   const fileOf = farFiles({ hole: HOLE, tiers: [1000, 3000] });
   assert.deepEqual([fileOf(500, 10), fileOf(-10, 2000), fileOf(10, -4000)], ['0/0', '1/2', '2/6']);
 });
+
+test('the air of a basin reaches every part together without moving any ridge', async () => {
+  const { Group, Vector2 } = await import('three'),
+    { createFarCountry } = await import('../rendering/towns/far-country.js'),
+    horizon = { colour: 0x957360, clear: 0.46, scatter: [0.9, 0.8, 0.7] },
+    region = { hole: HOLE, reach: 2800, heightAt: hill, crests: [{ from: 3400, slopes: [0.03, 0.04, 0.01, 0.02] }] },
+    jobs = farCountryJobs(() => ({ ...region, horizon })),
+    read = source => source['far country']({ part: 'crests' }),
+    plain = read(farCountryJobs(() => region)),
+    hills = read(jobs);
+  assert.deepEqual(hills.positions, plain.positions);
+  assert.deepEqual(plain.horizon, {});
+  assert.deepEqual(hills.horizon, horizon);
+  const country = createFarCountry({
+    parent: new Group(),
+    workers: { run: async (name, input) => jobs[name](input) },
+    uniforms: { uNight: { value: 0 }, uAwake: { value: new Vector2() } },
+    size: 32,
+    renderer: { domElement: { height: 720 } },
+    camera: { fov: 58 },
+  });
+  try {
+    await country.ready;
+    const materials = [];
+    country.group.traverse(({ material }) => {
+      if (material?.fog) materials.push(material);
+    });
+    assert.ok(materials.some(m => m.color?.getHex() === horizon.colour));
+    assert.ok(materials.every(m => m.defines.HAZE_SCATTER === 'vec3(0.9000,0.8000,0.7000)'));
+  } finally {
+    country.dispose();
+  }
+});
