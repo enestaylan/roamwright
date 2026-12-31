@@ -42,8 +42,8 @@ function guards() {
 const KEEPS_GATE = { look: 'guard', minutes: [1.5, 5], at: { '': 7, phone: 0.6 } };
 /** The guards of the main gate, for `createPosts`: more than a kilometre from the square. */
 export const GATE_POSTS = [
-  { ...KEEPS_GATE, spots: [[479.8, -1298.8, 0.2], [482.2, -1300.2, 0.7], [477, -1299, -0.4]] },
-  { ...KEEPS_GATE, spots: [[479.2, -1303.4, 2.9], [482, -1303, 3.4]] },
+  { ...KEEPS_GATE, spots: [[482.3, -1299.9, 0.7], [477.6, -1297.6, -0.4], [479.8, -1298.8, 0.2]] },
+  { ...KEEPS_GATE, spots: [[478.5, -1304.9, 2.9], [481, -1306.2, 3.4]] },
 ]; // prettier-ignore
 
 /** Those out of doors, for `createPosts`. */

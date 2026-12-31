@@ -338,7 +338,7 @@ plants[0]; // { kind: 'blackPine', x, z, size, stand: 0 }
 terraceTrees([{ x: 1, z: 0 }], { rise: () => 1, heightAt: x => x / 4 }); // a tree on the nearest metre contour
 ```
 
-**Gives back:** Each plant; `stand` is the number of its row. **Shown by:** [bilkent/estates/wood.js](../../examples/bilkent/estates/wood.js).
+**Gives back:** Each plant; `stand` is the number of its row. **Shown by:** [bilkent/estates/wood.js](../../examples/bilkent/estates/wood.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
 
 ## An oak for woods and meadows, near and far
 
@@ -855,7 +855,7 @@ import { SHRUBS } from 'roamwright/geometry/plants/shrub-kinds.js';
 const kinds = Object.keys(SHRUBS);
 ```
 
-**In `SHRUBS`:** `bramble`, `hedge`, `thicket`, `ivyBank`, `ivyMat`, `thorn`, `sage`, `saltbush`, `broom`, `heather`, `gorse`, `spreadingJuniper`, `bush`, `clipped`, `thuja`.
+**In `SHRUBS`:** `bramble`, `hedge`, `rose`, `thicket`, `ivyBank`, `ivyMat`, `thorn`, `sage`, `saltbush`, `broom`, `heather`, `gorse`, `spreadingJuniper`, `bush`, `clipped`, `thuja`.
 
 ## Which leaves the engine can hang on a tree: broad, round, narrow, needles
 

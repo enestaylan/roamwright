@@ -258,7 +258,7 @@ const leaves = { wide: 1.7, high: 2.3, leaves: 2, look: { panes: true, color: DA
         { thing: 'doormat', wide: 4, deep: 1.4, places: [[99.4, 3.15, Math.PI / 2]] },
       ],
     },
-    lobbyEast: { doors: [4.35, 1.95].map((z, i) => ({ ...leaves, to: 'porchEast', at: [98.4, z], wide: 1.8, high: 2.4, name: i ? 'avenue north' : 'avenue' })), things: [{ thing: 'doormat', wide: 3, deep: 1.6, places: [[97.2, 3, Math.PI / 2]] }, pots([97.8, -0.7], [97.8, 8.9]), board(TEACHING, [94, 9.49, Math.PI]), standing(TEACHING, [96.6, 0.2, 0]), ...porterDesk([93.2, 7.4, Math.PI], { color: 0x8a5c38 }), ...lounge(ORANGE, [90.4, 1.6], [95.6, 6.4])] }, // prettier-ignore
+    lobbyEast: { doors: [4.35, 1.95].map((z, i) => ({ ...leaves, to: 'porchEast', at: [98.4, z], wide: 1.8, high: 2.4, name: i ? 'avenue north' : 'avenue' })), things: [{ thing: 'doormat', wide: 3, deep: 1.6, places: [[97.2, 3, Math.PI / 2]] }, pots([97.8, -0.7], [97.8, 8.9]), board(TEACHING, [91, 9.49, Math.PI]), standing(TEACHING, [96.6, 0.2, 0]), ...porterDesk([93.2, 7.4, Math.PI], { color: 0x8a5c38 }), ...lounge(ORANGE, [90.4, 1.6], [95.6, 6.4])] }, // prettier-ignore
   };
 
 /** The house as `readBuilding` takes it: a basement and three storeys, whole inside. */

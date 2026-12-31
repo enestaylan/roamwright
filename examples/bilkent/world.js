@@ -68,6 +68,9 @@ import { graduateStands } from './graduate-stands.js';
 import { GREEN_BIRDS } from './green/life.js';
 import { greenStrewn } from './green/things.js';
 import { campusGround, isSoil, isSwept } from './ground.js';
+import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
+import { gateFlags } from './gates.js';
+import { GATE_WIRE } from './data/gates.js';
 import { standOdeon } from './odeon/stand.js';
 import { defineCityVehicles } from 'roamwright/geometry/vehicles/vehicle-kinds.js';
 import { CABS, PICKUP } from './extras/pickup.js';
@@ -142,7 +145,7 @@ function build(world) {
     sports = new CityFaces(),
     playing = buildSportsGround(sports, land.groundAt),
     { furnished } = standing,
-    fences = [PARK_WIRE, WORKS_WIRE, gardenWire].map(form => buildMeshFence(yards, { ...form, heightAt: land.groundAt })),
+    fences = [PARK_WIRE, WORKS_WIRE, GATE_WIRE, gardenWire].map(form => buildMeshFence(yards, { ...form, heightAt: land.groundAt })),
     quarter = showQuarter(world, { faces, uniforms: kit.uniforms }),
     trees = plantCampus(world, standing, kit.outside, () => orderTrees(world.workers));
   // hedges and low shrubs
@@ -151,6 +154,8 @@ function build(world) {
   garden.stand();
   const closed = closedPlans(Object.keys(BUILDINGS)),
     shut = standClosedHouses({ plans: closed, begun, kit, parent: group, spaces, reach: 100 });
+  const flying = createFrontFlags(gateFlags(land.groundAt), { uniforms: kit.uniforms, wind: [4.4, 2] }); // the wind of the Odeon's
+  group.add(flying.mesh);
   lampsOfLights.update(0);
   group.add(lampsOfLights.mesh, createWireMesh([...quarter.panels, ...fences.flatMap(fence => fence.panels)], { uniforms: kit.uniforms }));
   // Each ground has its own bounds so the distant courts can be culled independently.
@@ -266,6 +271,7 @@ function build(world) {
     odeon.update(seconds);
     country.update(seconds);
     garden.update(clock);
+    flying.update(clock);
     // the estates lie a kilometre off: they come when all else stands, or first for whoever arrives there
     const isByEstates = estates.isBy();
     if (stands || isByEstates) estates.begin();

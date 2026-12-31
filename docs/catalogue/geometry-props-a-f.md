@@ -838,6 +838,27 @@ trough(yard, { long: 3, full: 0.7 });
 bale(yard, { round: true, long: 1.2 });
 ```
 
+## An abstract sculpture, a great draped or winged mass cut in flat planes
+
+`facetedCast` of `geometry/props/faceted-cast.js` ([Parts](part.md)). A sculpture cut in flat planes: limbs, a cloak, a wing or a wave as angular masses that run into each other, as the abstract bronzes before halls and on squares of the last century have them. Each mass goes along a line, broad and thick as each of its places says, its corners set off by chance so that no two of its planes are alike.
+
+```js
+import * as THREE from 'three';
+import { facetedCast } from 'roamwright/geometry/props/faceted-cast.js';
+import { createStatue } from 'roamwright/rendering/people/statue.js';
+
+const wave = facetedCast({
+  seed: 3,
+  masses: [
+    { line: [[-1, 0, 0, 0.5, 0.3], [-0.6, 2, 0, 0.7, 0.4], [0.6, 2.9, 0, 0.8, 0.3], [1.6, 2, 0, 0.1, 0.1]] }, // up, over and down to a point
+    { line: [[-2, 0.2, 0, 0.8, 0.6], [2, 0.2, 0, 0.8, 0.6]], sides: 4, rough: 0 }, // the block under it
+  ],
+});
+const statue = createStatue({ figure: new THREE.Mesh(wave), tall: 3, base: null });
+```
+
+**Gives back:** Every plane with corners of its own, so that it is lit as a plane.
+
 ## An arch or a gate of bones, bundles of them twisted round one another
 
 `archLine` of `geometry/props/bone-arch.js` ([Wholes](whole.md)). An arch of bones that twist together as they climb and meet at its crown, heaped at its feet: a gate of the dead, a hall of tusks, a bridge's end in a charnel land. Its bones go into a sink one by one, so that a world draws them as copies (`createRemains`) or into one mesh. `archLine` says where along it a thing stands: a face that looks out of it, a lamp, a hanging; `archSeat` how a thing lies on it: a body, a vine.
