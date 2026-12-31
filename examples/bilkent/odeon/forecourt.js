@@ -3,12 +3,29 @@
  * @module
  */
 import { bowlFountain } from 'roamwright/geometry/towns/bowl-fountain.js';
-import { PANELS } from '../square.js';
 import { AT, COURT, STONE, LEVELS } from './figures.js';
 import { rect } from './mason.js';
 import { BIN_SCALE } from '../bins.js';
 
-const SETTS = { ...PANELS, colour: 0x969592, wear: 0.5 },
+/** The granite quarters between the door and the fountain, framed by pale stone with two darker strips. */
+export const COURT_PAVING = {
+  pattern: 'quarters',
+  panel: 1.9,
+  band: 0.35,
+  trim: 0.24,
+  pale: 1.62,
+  rosy: 0.38,
+  trimLight: 0.43,
+  sett: 0.095,
+  joint: 0.006,
+  dark: 0.64,
+  relief: 0.004,
+  spread: 0.5,
+  hues: 0.28,
+  moss: 0.65,
+};
+
+const SETTS = { surface: 'setts', seed: 4, colour: 0x8b8f94, wear: 0.5 },
   SLABS = { ...STONE, surface: 'flags', colour: 0xc9bfac, wear: 0.55, seed: 3 },
   STEPS = 8,
   TREAD = 0.37,
