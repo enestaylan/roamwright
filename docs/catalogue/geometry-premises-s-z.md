@@ -99,7 +99,7 @@ import { steppedHouses } from 'roamwright/geometry/premises/stepped-houses.js';
 const row = steppedHouses({outline:[[0,0],[0,6],[10,6],[10,0]],levels:[3,3],window:{width:0.8},piers:{out:0.1},doors:[[5,6]],sign:{place:[5,6,0],y:2.6,high:0.25},way:{from:[5,6],width:2,surface:'flags'},around:{things:[{thing:'doormat',places:[[5,6.5,0]]}]}},[{name:'House',number:1,at:[0,0],turn:0,y:2,out:12}]);
 ```
 
-**Gives back:** Closed houses in row order. **Shown by:** [bilkent/dorms/row.js](../../examples/bilkent/dorms/row.js).
+**Gives back:** Closed houses in row order. **Shown by:** [bilkent/dorms/pairs.js](../../examples/bilkent/dorms/pairs.js), [bilkent/dorms/row.js](../../examples/bilkent/dorms/row.js).
 
 ## A shopping mall, an arcade, a station with a row of shops, out of a list of names
 

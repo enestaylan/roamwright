@@ -71,7 +71,7 @@ export function gatheringDoors() {
   const readingAndCafe = [],
     dayDoors = [];
   for (const plan of plans) {
-    if (plan.name === 'Odeon') continue; // Its visitors gather in odeon/life.js.
+    if (plan.name === 'Odeon' || /Yurt, /.test(plan.name)) continue; // Its visitors gather in odeon/life.js, and nobody's at the side doors of a dormitory's second half.
     const meals = ['Yemek alanı', 'Marmara Yemekhanesi'].includes(plan.name),
       library = plan.name === libraryA.name || plan.name === libraryB.name,
       doors = doorsOut(plan, { houses: plans });
