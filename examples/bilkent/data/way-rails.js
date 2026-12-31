@@ -39,7 +39,7 @@ export const YARD = {
   shed: '86.4,-478.2 87.4,-469 98,-470.4 96.6,-479.6',
   wire: { high: 1.95, post: 2.6, braced: true, stays: true, roundPosts: true, colour: 0x2a4037 },
   concrete: 0xc4bdb2,
-  wall: 0xb8ada0,
+  wall: 0xa99e90,
 };
 
 /** The steps from the walk of 1598 down to the car park of the sports hall: a landing, then the risers, a tube bent down at both ends on either side (south-middle/31, 71). */
