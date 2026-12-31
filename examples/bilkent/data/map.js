@@ -1129,7 +1129,7 @@ export const RING_MIDDLE = '151,143.4 175,145.2 201,147.3 215,149 228,150.4 215,
 /** The concrete parapet between the walk on 8. Cadde and the car park (south-middle/123), as `buildIronFence` has it: all wall, its rail hidden in it. */
 export const LOT_PARAPET = {
   line: '141.5,60 141.2,82 139.95,97 139.8,111',
-  ...{ high: -0.1, post: 60, heads: 'none', rails: 1, wall: { high: 0.9, thick: 0.2, stuff: ['concrete', 0xb5b2a6, 0.5] } },
+  ...{ heads: 'none', rails: 0, wall: { high: 0.9, thick: 0.2, stuff: ['concrete', 0xb5b2a6, 0.5] } },
 };
 
 /** The narrow car park before the committee house, where the cars stand parallel to its aisle. */
