@@ -139,6 +139,7 @@ import { buildHallLanternOutside } from 'roamwright/geometry/premises/hall-lante
 const lantern = { foot: 7, eye: 3.4, rise: 4, dome: { high: 3.4 } }, // a hall of prayer, a reading room
   chapel = { sides: 4, foot: 5, eye: 1.8, rise: 5, tiers: 1, dome: { high: 4.5, point: 0.6, ribs: 8 } },
   market = { sides: 12, foot: 9, eye: 5, rise: 3, tiers: 3, dome: null }; // a round light of glass in the roof
+lantern.lining = { surface: 'veneer', course: 0.8, border: 0x825739, rosette: 0x674127 };
 const building = readBuilding({
   name: 'Reading room',
   outline: [[0, 0], [0, 18], [18, 18], [18, 0]],
@@ -808,6 +809,20 @@ console.log(leansOf(building.fronts).size, buildOutside(building).faces.faces > 
 
 **Gives back:** For those that move, the way each of their ends goes in a metre of height, `[x, z]`.
 
+## A window with a casement, a transom or a glass door beside a fixed pane, and a glazed strip over many storeys with panels between
+
+`lightsOf` of `geometry/premises/front-lights.js` ([Parts](part.md)). The panes of a window that are not all alike, told column by column: a broad fixed light beside a narrow one that opens, a door beside its window, a transom over a sash. And what makes one glazing of several windows: the panels between a window and the one under it, the posts before the inner walls that part one, as deep in the wall as the glass. Worker-safe.
+
+```js
+import { lightsOf } from 'roamwright/geometry/premises/front-lights.js';
+
+// a fixed light two thirds of the breadth, and beside it three panes over one another, the middle one in a sash of its own
+const lights = [{ wide: 2 }, { wide: 1, rows: [1, 1, 1], sash: 1 }];
+lightsOf(lights, { u0: 0, u1: 3, v0: 1, v1: 2.5 }).length; // 4 panes
+```
+
+**Gives back:** By columns, from the lowest up, from the middle of one bar to the next.
+
 ## An amphitheatre, an odeon, a Greek or Roman theatre, a stand of rows in the round before a stage
 
 `roundTheatre` of `geometry/premises/round-theatre.js` ([Groups and places](place.md)). An open-air theatre in the round: banks of stone rows that rise from a floor about half a circle or more, cut by stairs, with walks between the banks, a parapet along them and a roofed gallery round the top. It gives the faces, what bears and bars a walker, and where each seat stands. Worker-safe.
@@ -833,6 +848,8 @@ import { balconyPlaces } from 'roamwright/geometry/premises/front-balconies.js';
 
 // one storey over another from the first floor up, as `balconies` of a front (`planFront`, `buildFront`) has them
 const balconies = { every: 8, wide: 5, kinds: 'solid', things: { washing: 0.4, plants: 0.5 } };
+const row = { at: [3, 6, 9], wide: 3, kinds: 'tubes', dividers: { every: 0.18 }, surround: {} };
+balconyPlaces(row, { length: 12, levels: [0, 3, 6] }).length; // 3
 balconyPlaces(balconies, { length: 24, levels: [0, 3, 6, 9] }).length; // 6
 ```
 
@@ -1346,7 +1363,7 @@ build(faces, panes);
 
 ## The rails of a stair and of the floor's edge over it, in one piece round its turns
 
-`stairRails` of `geometry/premises/stair-rails.js` ([Parts](part.md)). The rails of a building's stairs: in one piece up the flights, round each turn and on to the next storey, round the edge of the floor over them, and a hand along the wall where a wall is beside them. No side over a drop is left without one. Worker-safe.
+`stairRails` of `geometry/premises/stair-rails.js` ([Parts](part.md)). The rails of a building's stairs: in one piece up the flights, round each turn and on to the next storey, round the edge of the floor over them, and a hand along the wall where a wall is beside them. On a stair with `rail: { parapet: { colour: 0xb7ac93, gap: 0.25 } }` only the floor opening gets a low wall, capped in the wood of the hand. The gap in metres is measured down from the hand to the cap. No side over a drop is left without one. Worker-safe.
 
 ```js
 import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
@@ -1356,7 +1373,7 @@ const building = readBuilding({
   name: 'Two storeys',
   outline: [[0, 0], [0, 8], [12, 8], [12, 0]],
   storeys: [
-    { height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] }, stairs: [{ area: [2, 2, 7, 4.8], up: '+x', turns: 1 }] },
+    { height: 3.4, rooms: { name: 'hall', doors: [{ at: [6, 8], wide: 1.8 }] }, stairs: [{ area: [2, 2, 7, 4.8], up: '+x', turns: 1, rail: { parapet: { colour: 0xb7ac93 } } }] },
     { height: 3.4, rooms: { name: 'gallery' } },
   ],
 });

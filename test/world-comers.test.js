@@ -96,3 +96,26 @@ test('who is set down looking one way waits for what lies there, and the rest co
   await turns(comers, 2000, 30);
   assert.ok(near().every(({ stands }) => stands));
 });
+
+test('what people rest at near by is made before all that only fills the view, however deep within its reach that is', () => {
+  const asked = [],
+    comers = createWorldComers(),
+    row = (name, x, more) => ({
+      x,
+      y: 0,
+      z: 0,
+      radius: 1,
+      reach: () => 400,
+      make: () => new Promise(() => asked.push(name)),
+      stand: () => null,
+      ...more,
+    });
+  comers.add([
+    ...[3, 4, 5, 6].map(x => row('hedge', x)),
+    row('far chairs', 200, { holds: () => true }),
+    row('chairs', 20, { reach: () => 90, holds: () => true }),
+  ]);
+  comers.follow(1 / 60, { x: 0, y: 1.7, z: 0 });
+  assert.equal(asked[0], 'chairs');
+  assert.ok(!asked.includes('far chairs'));
+});

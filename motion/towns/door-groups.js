@@ -81,8 +81,12 @@ export function doorGroups({
   range = [3, 9],
   seed = 0,
 }) {
-  const taken = [];
-  return doors.flatMap((door, i) => groupsBy(door, i, range) ?? groupsBy(door, i, LANDING, 2) ?? []);
+  const taken = [],
+    conversations = [],
+    parts = doors.flatMap((door, i) => groupsBy(door, i, range) ?? groupsBy(door, i, LANDING, 2) ?? []);
+  // Reserve every landing first. A different stance must never change how many fit at the next door.
+  for (const arrange of conversations) arrange();
+  return parts;
 
   // The groups of one door so near and so far from it; null where none has room.
   function groupsBy(door, i, [near, far], most = Infinity) {
@@ -141,7 +145,7 @@ export function doorGroups({
     }
     const side = random() < 0.5 ? 1 : -1;
     for (let n = 0; n < groups; n++) {
-      let group;
+      let group, ring;
       if (n === 1)
         for (const seat of seats) {
           if (seat.spots.length <= 3 && (group = visit(seat))) break;
@@ -150,15 +154,16 @@ export function doorGroups({
         const count = n % 2 || k > TRIES * 0.7 ? 1 : random() < 0.75 ? 2 : 3,
           angle = (k < 24 ? (n % 2 ? -side : side) : random() < 0.5 ? -1 : 1) * lerp(0.35, 1.46, random()),
           distance = lerp(near, far, random()),
-          stay = ringOf({
+          options = {
             x: x + Math.sin(yaw + angle) * distance,
             z: z + Math.cos(yaw + angle) * distance,
             turn: yaw + (random() - 0.5) * (count === 1 ? 3 : 6),
             count,
             wide: count === 1 ? 0 : 0.48 + random() * 0.17,
             rest: count > 1 ? 'talk' : random() < 0.5 ? 'phone' : 'wait',
-          });
-        group = visit(stay);
+          };
+        group = visit(ringOf({ ...options, informal: false }));
+        if (group && count > 1) ring = options;
       }
       // A narrow strip between a road and the way in can be missed even after many draws.
       if (!group && stays.length < 2) {
@@ -181,7 +186,16 @@ export function doorGroups({
       if (!group) break;
       const outside = keeps && STANDING.has(group.rest);
       stays.push(outside ? { ...group, inRain: true } : group);
+      const start = taken.length;
       taken.push(...group.spots);
+      if (ring)
+        conversations.push(() => {
+          // Release only this reservation while testing the new footing and approach.
+          taken.splice(start, ring.count);
+          const friends = visit(ringOf(ring));
+          if (friends) stays[n] = outside ? { ...friends, inRain: true } : friends;
+          taken.splice(start, 0, ...stays[n].spots);
+        });
     }
     if (!stays.length) return null;
     return [

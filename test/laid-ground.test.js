@@ -139,6 +139,13 @@ test('two pieces go together over a whole side they share, where the two are con
     assert.equal(joinedPiece(left, other), null, name);
 });
 
+test('of two corners a hair apart one stays, or a wedge of the ground would be gone', () => {
+  const upper = [[-94, 288], [-94, 289.014139685], [-92.476621632, 289.080099214], [-92.413531882, 288]], // prettier-ignore
+    sliver = [[-94, 289.014139685], [-94, 289.014201663], [-92.476622192, 289.080108806], [-92.476621632, 289.080099214]], // prettier-ignore
+    whole = joinedPiece(upper, sliver);
+  near(polygonArea(whole), polygonArea(upper) + polygonArea(sliver), 1e-3);
+});
+
 test('pieces of one area are joined, never those of two areas or of two ways of lying', () => {
   const strip = (x, area, lies) => ({ part: [[x, 0], [x, 4], [x + 1, 4], [x + 1, 0]], area, lies }), // prettier-ignore
     [lawn, road, east, north] = [{}, {}, {}, {}];
@@ -577,4 +584,80 @@ test('a part is filed in every square it reaches into, and a long one aslant not
     squares = new Set(squaresOf(way));
   assert.ok(squares.size < 40, `${squares.size} squares of the 100 of its box`);
   for (let u = 0.01; u < 80; u += 0.37) assert.ok(squares.has(`${Math.floor(u / 8)},${Math.floor(u / 8)}`));
+});
+
+test('while a far tile lies plainly, and beside those that lie finely already, no sky shows between two levels', () => {
+  const heightAt = (x, z) => 0.6 * Math.sin(x / 40) + 0.4 * Math.cos(z / 30),
+    line = [[-1000, 40], [1000, 95]], // prettier-ignore
+    walk = { points: [[-1000, 44.5], [-1000, 60], [1000, 115], [1000, 99.5]], surface: 'granite', colour: 0xb0aca4, rise: 0.35, edge: { width: 0.3 } }, // prettier-ignore
+    road = { line, width: 9, surface: 'asphalt', colour: 0x555555, rise: -0.1, edge: false },
+    country = layCountry({ size: 128, heightAt, round: { size: 2048, cell: 16, fine: 4, later: 200, areas: [walk], ways: [road] } }),
+    { tiles, first } = country,
+    late = tiles.map((_, i) => i).filter(i => i >= first && tiles[i].x0 >= 200 && tiles[i].x1 <= 720),
+    [plain, fine] = [country.buildPlain, country.buildTile].map(build => new Map(late.map(i => [i, build(i)])));
+  assert.ok(late.length > 2);
+  const isIn = ({ x0, x1, z0, z1 }, x, z) => x >= x0 && x < x1 && z >= z0 && z < z1;
+  for (const isFine of [() => false, () => true, i => i % 2 > 0, i => i % 2 === 0]) {
+    const lying = late.map(i => ({ box: tiles[i], faces: (isFine(i) ? fine : plain).get(i) }));
+    // along all of it, and closely where one tile ends
+    for (const x of [
+      ...Array.from({ length: 100 }, (_, i) => 262 + i * 3.7),
+      ...[384, 512].flatMap(end => [-3, -1.5, -0.4, 0.4, 1.5, 3].map(off => end + off)),
+    ]) {
+      const z = 72 + x * 0.0275, // along the edge of the pavement
+        eye = new Vector3(x, 2.2, z - 4),
+        near = lying.filter(({ box }) => [-1, 0, 1].some(a => [-1, 0, 1].some(b => isIn(box, x + a * 6, z + b * 6))));
+      if (!near.some(({ box }) => isIn(box, x, z))) continue;
+      for (let aside = -0.4; aside < 0.45; aside += 0.05) {
+        const way = new Vector3(x, -0.2, z + aside).sub(eye).normalize();
+        assert.ok(near.some(({ faces }) => meets(faces, eye, way)), `the sky is seen through the ground at ${x}, ${z + aside}`); // prettier-ignore
+      }
+    }
+  }
+});
+
+test('a raised or a sunken way that ends on the open ground ends in a step, and no sky shows through under it', () => {
+  for (const [rise, edge] of [[0.12], [-0.13], [0.12, { width: 0.15, rise: 0.05 }]]) {
+    const way = { line: [[0, -10], [0, 10.3]], width: 4, surface: 'concrete', colour: 0xb0aca4, rise, ...(edge && { edge }) }, // prettier-ignore
+      land = { rect: { x0: -32, z0: -32, x1: 32, z1: 32 }, heightAt: () => 0, base: { surface: 'grass', colour: 0x586046 }, cell: 4, tile: 64 }, // prettier-ignore
+      [{ faces }] = layGround({ ...land, areas: [way] }).tiles();
+    for (const [end, past] of [
+      [10.3, 1],
+      [-10, -1],
+    ])
+      for (const x of [-1.6, -0.3, 0.8, 1.7]) {
+        const [low, eye] = [Math.min(0, rise) + 0.06, new Vector3(x, 0.4, end + (rise > 0 ? 1.5 : -1.5) * past)]; // from the lower side
+        assert.ok(
+          meets(faces, eye, new Vector3(x, low, end).sub(eye).normalize()),
+          `the sky is seen under ${x}, ${end} of a way at ${rise}`,
+        );
+      }
+  }
+});
+
+test('a tile is the same, whichever tile was built or place asked for before it', () => {
+  // two kerbs lie over each other along one lawn, and the upper one alone reaches into the next tile too
+  const kerb = { group: 'lawn', closed: false, width: 0.3, surface: 'concrete', colour: 0x9a9a92 },
+    lay = () =>
+      layGround({
+        heightAt: () => 0,
+        rect: { x0: -48, z0: -48, x1: 48, z1: 48 },
+        areas: [{ group: 'lawn', points: square(0, 0, 20), y: 0.1, surface: 'grass', colour: 0x7a8052, edge: false }],
+        kerbs: [
+          { ...kerb, line: [[20, 20], [20, 4]], y: 0.2 },
+          { ...kerb, line: [[20, 20], [20, -20]], y: 0.4 },
+        ], // prettier-ignore
+      }),
+    told = faces => JSON.stringify(Object.values(faces).map(part => (ArrayBuffer.isView(part) ? [...part] : part))),
+    first = lay(),
+    boxes = first.boxes(),
+    inTurn = boxes.map(box => told(first.buildBox(box)));
+  near(first.heightAt(19.9, 10), 0.4);
+  const asked = lay();
+  near(asked.heightAt(19.9, -10), 0.4); // where the upper kerb lies alone
+  near(asked.heightAt(19.9, 10), 0.4);
+  boxes.forEach((box, i) => {
+    assert.ok(told(lay().buildBox(box)) === inTurn[i], `tile ${i} alone is another than after the others`);
+    assert.ok(told(asked.buildBox(box)) === inTurn[i], `tile ${i} is another once somebody has walked about`);
+  });
 });

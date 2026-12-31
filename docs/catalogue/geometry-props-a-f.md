@@ -520,6 +520,7 @@ import { foldedPier } from 'roamwright/geometry/props/folded-pier.js';
 
 const into = new GeometryBuilder();
 foldedPier(into, { wide: 2, deep: 0.8, high: 9, folds: 4 }); // timber, in a hall of prayer or of music
+foldedPier(into, { wide: 2.2, deep: 1.4, folds: 1, fold: 0.5, flatBack: true }); // a broad return against a wall
 foldedPier(into, { wide: 1.2, deep: 0.5, high: 3.4, folds: 3, course: 0, of: 'iron', color: 0x8b8e91 }); // sheets as high as the storey
 foldedPier(into, { wide: 1.6, deep: 0.7, high: 7, folds: 3, spreads: 0.4, of: 'stone', color: 0xd8ccb4 }); // broader at its head
 ```
@@ -560,9 +561,10 @@ rowedCarpet(into, { wide: 14.5, deep: 20.8, aslant: 0.33 }); // wall to wall in 
 wallNiche(into, { wide: 1.1, high: 2.5, arch: 'pointed' });
 wallNiche(into, { wide: 0.6, high: 1.2, up: 0.9, arch: 'round', of: 'stone' }); // for a statue or a lamp
 wallNiche(into, { wide: 1.3, high: 3, tiers: 5, taper: 0.12 }); // a head of small cells, tier over tier, in a surround that narrows upwards
+wallNiche(into, { arch: 'flat', high: 3, head: 1.6, tiers: 6, margin: 0.6, splay: 0.3 }); // a square head behind flared jambs
 wallNiche(into, { wide: 1.3, aslant: 0.33 }); // on a wall that does not lie the way its people face
 speakingSteps(into, { steps: 7 });
-speakingSteps(into, { steps: 12, canopy: 2.1, cap: 'dome', gate: 2.2, figure: 0xc9a05c }); // the tall steps of a great hall, roofed and carved
+speakingSteps(into, { steps: 12, canopy: 2.1, cap: 'dome', capColor: 0xc9a05c, gate: 2.2, figure: 0xc9a05c }); // the tall steps of a great hall, roofed and carved
 ```
 
 ## A printed study for a corridor of a faculty, a fair or a laboratory
@@ -837,6 +839,27 @@ windlass(yard, { fits: foot, high: 2.3 }); // its posts stand on either side of 
 trough(yard, { long: 3, full: 0.7 });
 bale(yard, { round: true, long: 1.2 });
 ```
+
+## An abstract sculpture, a great draped or winged mass cut in flat planes
+
+`facetedCast` of `geometry/props/faceted-cast.js` ([Parts](part.md)). A sculpture cut in flat planes: limbs, a cloak, a wing or a wave as angular masses that run into each other, as the abstract bronzes before halls and on squares of the last century have them. Each mass goes along a line, broad and thick as each of its places says, its corners set off by chance so that no two of its planes are alike.
+
+```js
+import * as THREE from 'three';
+import { facetedCast } from 'roamwright/geometry/props/faceted-cast.js';
+import { createStatue } from 'roamwright/rendering/people/statue.js';
+
+const wave = facetedCast({
+  seed: 3,
+  masses: [
+    { line: [[-1, 0, 0, 0.5, 0.3], [-0.6, 2, 0, 0.7, 0.4], [0.6, 2.9, 0, 0.8, 0.3], [1.6, 2, 0, 0.1, 0.1]] }, // up, over and down to a point
+    { line: [[-2, 0.2, 0, 0.8, 0.6], [2, 0.2, 0, 0.8, 0.6]], sides: 4, rough: 0 }, // the block under it
+  ],
+});
+const statue = createStatue({ figure: new THREE.Mesh(wave), tall: 3, base: null });
+```
+
+**Gives back:** Every plane with corners of its own, so that it is lit as a plane.
 
 ## An arch or a gate of bones, bundles of them twisted round one another
 

@@ -7,12 +7,13 @@
  * name the engine no longer exports, or an option it no longer takes, is found here.
  */
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import test, { afterEach, beforeEach } from 'node:test';
+import test, { afterEach, beforeEach, describe } from 'node:test';
 import * as THREE from 'three';
 import * as engine from '../index.js';
 import { importPaths, readComponents, withImports } from '../scripts/catalogue.mjs';
@@ -41,8 +42,12 @@ import { contextOf, crowdsOf, rendererOf, skyOf, withoutCard } from './world-aro
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 const Script = Object.getPrototypeOf(async () => {}).constructor;
 
-let world = null; // the last that an example made
-const makeWorld = async options => (world = await createWorld(withoutCard(options)));
+const worlds = []; // that an example made: one not let go looks for new meshes for ever, and the run never ends
+async function makeWorld(options) {
+  const made = await createWorld(withoutCard(options));
+  worlds.push(made);
+  return made;
+}
 
 // Who does nothing, whatever is asked of them; and uniforms that take any value.
 const nobody = () => new Proxy(() => {}, { get: (_, name) => (name === 'then' || typeof name === 'symbol' ? undefined : nobody()) }),
@@ -339,8 +344,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  world?.dispose();
-  world = null;
+  for (const made of worlds.splice(0)) made.dispose();
 });
 
 test(`${GUIDE}: it begins with the files that are laid, and says how much they are`, () => {
@@ -426,8 +430,32 @@ function drawn(all, words) {
 }
 
 // EXAMPLES="<any word> <changed file> ...": a change's own check runs every example of the files it names and few others; without it all are run
-const { EXAMPLES } = process.env;
-for (const { name, code } of EXAMPLES ? drawn(examples, EXAMPLES) : examples) test(name, () => run(code));
+// All of them take minutes, so their run is shared out among processes that run side by side; those a change asks for run here.
+const SHARES = 4;
+const { EXAMPLES, SHARE } = process.env;
+if (EXAMPLES || SHARE)
+  for (const { name, code } of EXAMPLES ? drawn(examples, EXAMPLES) : examples.filter((_, i) => i % SHARES === +SHARE))
+    test(name, () => run(code));
+else
+  describe('every example of the docs runs', { concurrency: SHARES }, () => {
+    for (let share = 0; share < SHARES; share++)
+      test(`share ${share + 1} of ${SHARES}`, async () => {
+        const { NODE_TEST_CONTEXT, ...env } = process.env, // without it the share tells its faults in words
+          { failed, said } = await new Promise(resolve =>
+            execFile(
+              process.execPath,
+              [fileURLToPath(import.meta.url)],
+              { env: { ...env, SHARE: String(share) }, maxBuffer: 2 ** 28 },
+              (error, stdout, stderr) => resolve({ failed: error, said: stdout + stderr }),
+            ),
+          );
+        assert.ok(!failed, said.slice(said.indexOf('failing tests')));
+        assert.ok(
+          +said.match(/^. tests (\d+)$/m)[1] >= Math.floor(examples.length / SHARES),
+          'a share ran fewer examples than are its own',
+        );
+      });
+  });
 
 test('a change runs every example of the files it names and few others, the same for the same words', () => {
   // a component's block, as the catalogue reprints it word for word: one example, named by the page and by the module

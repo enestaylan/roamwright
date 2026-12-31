@@ -21,6 +21,35 @@ import { houseJobs } from '../motion/towns/house-people.js';
 import { readIndoors } from '../motion/towns/people-indoors.js';
 import { shareAt } from '../motion/towns/place-hours.js';
 
+test('the floor runs through each FA hall and both passages without slab joints', () => {
+  const { rooms, storeys } = readBuilding(fa);
+  for (const { index, y } of storeys) {
+    const ways = rooms.filter(
+      room => room.storey === index && ['hall', 'spine', 'corridorNorth', 'corridorSouth', 'eastStairs'].includes(room.name),
+    );
+    assert.equal(ways.length, 5);
+    for (const room of ways) {
+      assert.equal(room.floor.surface, 'terrazzo');
+      assert.equal(room.floor.colour, ways[0].floor.colour);
+      assert.equal(room.y, y);
+    }
+  }
+});
+
+test('FA plaster reaches the skirting and the glazed drawing rooms have metal surrounds', () => {
+  const building = readBuilding(fa);
+  for (const room of building.rooms) {
+    assert.ok(!room.wall.dado, room.where);
+    if (room.told.use !== 'drawingStudio') continue;
+    const door = building.doors.find(({ a, b }) => a === room.id || b === room.id);
+    assert.deepEqual(door.look.panes, [1, 1]);
+    assert.equal(door.look.of, 'iron');
+    assert.equal(door.look.case.trim, 0);
+    assert.equal(room.wall.casing.colour, door.look.color);
+    assert.equal(room.floor.surface, 'tile');
+  }
+});
+
 test('the nine FA plates lead to teaching rooms with their own schedules', () => {
   const building = readBuilding(fa),
     plates = signsOf(building),
@@ -76,7 +105,13 @@ for (const [name, plan] of [
         rules: building.style.dressing,
         seed: room.id + 1,
       })) {
-        if (thing === 'roomSign') mounted.push(told.name.text);
+        if (thing !== 'roomSign') continue;
+        mounted.push(told.name.text);
+        if (plan === fa) {
+          assert.equal(told.plate.band, 0);
+          assert.equal(told.under.text, '');
+          assert.ok(told.name.high < told.plate.high);
+        }
       }
     }
     assert.deepEqual(mounted.sort(), [...signsOf(building).values()].sort());

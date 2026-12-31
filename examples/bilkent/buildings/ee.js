@@ -8,6 +8,7 @@
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, coffeeHouse, lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, posters, pots, seats, standing } from '../dress.js';
+import { EASTERN_FRONT, EASTERN_NAME } from '../ee-east.js';
 import { COURT, COURT_LIFTS, TOWER, WINDOW_SEATS } from '../ee-court.js';
 import { USES, forUse } from '../house-uses.js';
 import { ENGINEERING, STUDIES } from '../notices.js';
@@ -245,10 +246,7 @@ const DEEP = 3.6, // metres
     ...[[0, -32.9], [48, -32.9], [48, 8.3]],
   ], // prettier-ignore
   // 1 m broad and one over the other, between the inner walls
-  slots = (at, more) => ({ width: 1, sill: 0.35, head: 3.35, sunk: 0.42, panes: [1, 3], under: PALE, ...more, at }),
-  STRIP = { width: 2.1, sill: 0.5, head: 4.1, sunk: 0.4, panes: [1, 2] },
-  EAST_WALL = [48, -11],
-  small = at => ({ width: 1, sill: 0.7, head: 3.2, sunk: 0.3, panes: [1, 2], under: undefined, at });
+  slots = (at, more) => ({ width: 1, sill: 0.35, head: 3.35, sunk: 0.42, panes: [1, 3], under: PALE, ...more, at });
 
 // The roof falls inward: four slopes of sheet from the eaves, level all round, down to the court.
 const EAVES = 17.1, // metres over the entrance
@@ -746,56 +744,8 @@ export default {
     { near: [23.2, 8.3], storeys: [0], windows: null },
     { near: [23.2, -32.9], windows: slots([4.2, 7.4, 10.6, 13.8, 17.1, 19.8, 23, 26.4, 29.2, 32.4, 40.8, 44]) },
     { near: [23.2, -32.9], storeys: [0], windows: null },
-    // the east: stone below, three bays of balconies over it, and two strips of glass between them from the ground to the roof
-    {
-      near: EAST_WALL,
-      windows: { ...STRIP, under: PALE, at: [13.1, 26.9] },
-      balconies: {
-        ...{
-          at: [2.25, 5.75, 9.25, ...[16.9, 20, 23.1].map(at => ({ at, wide: 3.1 })), 31.95, 35.45, 38.95],
-          wide: 3.5,
-          depth: 1.3,
-          from: 0,
-        },
-        ...{ kinds: 'tubes', surface: 'concrete', colour: 0xc9c7bf, wear: 0.12, iron: 0x8d9294 },
-        ...{ cheeks: { thick: 0.08, surface: 'paint', colour: 0x626362 }, surround: { thick: 0.26 } }, // dark screens between them, one pale frame round each bay
-        door: { wide: 2.3, high: 2.5, panes: [3, 1], frame: 0xdfe3e2 },
-      },
-    },
+    ...EASTERN_FRONT,
     ...[[39.7, -12], [44, 8.3], [44, -32.9]].map(near => ({ near, storeys: [5], windows: null })), // prettier-ignore
-    { near: EAST_WALL, storeys: [5], windows: { ...STRIP, head: 2, panes: [1, 1], under: PALE, at: [13.1, 26.9] } },
-    {
-      near: EAST_WALL,
-      storeys: [1],
-      windows: {
-        ...small([2.1, 6.5, 10.9, 31, 34.9, 39.1]),
-        at: [
-          2.1,
-          6.5,
-          10.9,
-          31,
-          34.9,
-          39.1,
-          ...[13.1, 26.9].map(at => ({ ...STRIP, under: PALE, at })),
-          ...[17, 19.9, 22.9].map(at => ({ at, width: 2.5, panes: [2, 1] })),
-        ],
-      },
-    },
-    {
-      near: EAST_WALL,
-      storeys: [0],
-      windows: {
-        ...small([]),
-        at: [
-          3.5,
-          9.5,
-          31.7,
-          37.7,
-          ...[13.1, 26.9].map(at => ({ ...STRIP, under: PALE, at })),
-          ...[17.4, 23].map(at => ({ at, width: 2.4, sill: 0.1, head: 3.3, panes: [2, 1] })),
-        ],
-      },
-    },
     ...TOWER,
     // A white wall above the café and open galleries to either side.
     { near: [29.6, -12.8], storeys: [1, 2, 3, 4], wall: WHITE, windows: null },
@@ -878,9 +828,8 @@ export const around = {
     { thing: 'bench', places: [[0.75, PORTAL - 5, -0.55], [0.75, PORTAL + 5, -2.59]] }, // prettier-ignore
     // on the splayed sides
     ...EE_NAMES,
-    { thing: 'wallName', text: 'ELEKTRİK VE ELEKTRONİK MÜHENDİSLİĞİ BÖLÜMÜ', high: 0.32, color: 0x3a5f96, y: -4.55, places: [[48.04, -12.2, Math.PI / 2]] }, // prettier-ignore
-    { thing: 'wallName', text: 'DEPARTMENT OF ELECTRICAL AND ELECTRONICS ENGINEERING', high: 0.26, color: 0x3a5f96, y: -4.98, places: [[48.04, -12.2, Math.PI / 2]] }, // prettier-ignore
-    { thing: 'wallGlobe', y: -5.8, places: [[48.04, -14.4, Math.PI / 2], [48.04, -10.2, Math.PI / 2]] }, // prettier-ignore
+    ...EASTERN_NAME,
+    { thing: 'wallGlobe', y: -6.3, places: [[48.04, -14.1, Math.PI / 2], [48.04, -10.45, Math.PI / 2]] }, // prettier-ignore
     { thing: 'bench', y: -8.42, places: [[49, -6.6, Math.PI / 2], [49, -17.8, Math.PI / 2]] }, // prettier-ignore
   ],
   // two of them, with a landing between, from the paving by the road (north/89)

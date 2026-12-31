@@ -19,7 +19,8 @@ import * as THREE from 'three';
 // instance). Each is a clone that keeps its base's shader patch and adds its own.
 // A trap for whoever adds one: a clone of a MeshStandardMaterial does not keep its base's `defines` (Three resets them to its
 // own), so a variant of a base that relies on a define must be given it again.
-const SCATTER = 'fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))';
+/** Which of the pixels of a thing that comes or goes are drawn: those where this is less than the share that is seen. */
+export const SCATTER = 'fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))';
 // A copy of a material that draws only a share of its pixels (share.value, from 0 to 1), scattered evenly: a house built in detail dissolves in over its far version instead of jumping into place, and out again
 // when it is let go. One copy to a material and share (a land's own stone has its own); all share one program.
 const fadings = new WeakMap();

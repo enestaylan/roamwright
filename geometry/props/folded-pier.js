@@ -8,6 +8,7 @@
  *
  * const into = new GeometryBuilder();
  * foldedPier(into, { wide: 2, deep: 0.8, high: 9, folds: 4 }); // timber, in a hall of prayer or of music
+ * foldedPier(into, { wide: 2.2, deep: 1.4, folds: 1, fold: 0.5, flatBack: true }); // a broad return against a wall
  * foldedPier(into, { wide: 1.2, deep: 0.5, high: 3.4, folds: 3, course: 0, of: 'iron', color: 0x8b8e91 }); // sheets as high as the storey
  * foldedPier(into, { wide: 1.6, deep: 0.7, high: 7, folds: 3, spreads: 0.4, of: 'stone', color: 0xd8ccb4 }); // broader at its head
  * ```
@@ -33,6 +34,7 @@ export const foldedPier = definePart(
     high: [6, 0.3, 60, 'm'],
     folds: [4, 1, 24], // ridges along its breadth
     fold: [0.16, 0, 2, 'm'], // from a ridge to the valley beside it
+    flatBack: [false], // a continuous flat back against a wall
     spreads: [0, -0.8, 3], // the share by which it is broader and deeper at its head than at its foot
     course: [1.2, 0, 12, 'm'], // the height of a panel; 0 for one from foot to head
     gap: [0.012, 0.002, 0.1, 'm'], // the joint between two panels
@@ -48,7 +50,8 @@ export const foldedPier = definePart(
       chance = mulberry32(seed),
       // the front from left to right, valley and ridge by turns, then the back the other way
       front = Array.from({ length: folds * 2 + 1 }, (_, i) => [-wide / 2 + (i * wide) / (folds * 2), deep / 2 - (i % 2 ? 0 : fold)]),
-      outline = [...front, ...front.map(([x, z]) => [-x, -z])],
+      back = front.map(([x, z]) => [x, own.flatBack ? -deep / 2 : -z]),
+      outline = [...front, ...back.toReversed()],
       grownAt = y => 1 + (spreads * Math.max(0, y - plinth)) / Math.max(0.01, high - plinth),
       write = (stuff, tint, draw) =>
         within(into, stuff, own, builder => {
@@ -93,7 +96,7 @@ export const foldedPier = definePart(
       const grown = grownAt(high);
       for (let i = 0; i < front.length - 1; i++) {
         const [[ax, az], [bx, bz]] = [front[i], front[i + 1]];
-        put([[ax, high, az], [bx, high, bz], [bx, high, -bz], [ax, high, -az]].map(([x, y, z]) => [x * grown, y, z * grown]), [0, 1, 0], 0.8); // prettier-ignore
+        put([[ax, high, az], [bx, high, bz], [bx, high, back[i + 1][1]], [ax, high, back[i][1]]].map(([x, y, z]) => [x * grown, y, z * grown]), [0, 1, 0], 0.8); // prettier-ignore
       }
     });
     const hand = Math.min(high * 0.5, 1.2);

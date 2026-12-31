@@ -382,6 +382,7 @@ const FEET = { stone: 'brackets', iron: 'brackets', bellied: 'brackets' };
  * @param {'iron' | 'bellied' | 'stone' | 'solid' | 'curved' | 'glass' | 'closed' | 'french' | 'tubes'} [options.kind='iron'] Its rail; `curved` is a wall that swings out in a bow, `closed` is glazed in, and `french` only a
  *   rail before a door, without a floor, and `tubes` are level ones on slim posts.
  * @param {number} [options.depth=1] How far it stands out, metres.
+ * @param {boolean[]} [options.returns] For tubes, whether the rail turns back to the wall on the left and right. Both unless told.
  * @param {number[]} [options.floorSpan=across] Ends of the slab along the front, where it runs under walls beyond the rail.
  * @param {'brackets' | 'moulding' | 'struts' | 'none'} [options.foot] What carries it; brackets under iron and stone, nothing under the others, if not given.
  * @param {BalconyThings} [options.things={}] What stands on it.
@@ -391,7 +392,7 @@ export function buildBalcony(
   work,
   across,
   floor,
-  { kind = 'iron', depth = 1, floorSpan = across, foot = FEET[kind] ?? 'none', things = {}, own } = {},
+  { kind = 'iron', depth = 1, returns, floorSpan = across, foot = FEET[kind] ?? 'none', things = {}, own } = {},
 ) {
   if (!BALCONY_KINDS.includes(kind)) throw new RangeError(`A balcony of the kind "${kind}": there are ${BALCONY_KINDS.join(', ')}`);
   const { walls, glass, dress, level } = work,
@@ -413,7 +414,7 @@ export function buildBalcony(
   if (kind === 'curved') walls.shade = 1;
   else if (kind === 'iron' || kind === 'bellied' || kind === 'french')
     buildRailing(work, across, floor, [0, front], kind === 'bellied' ? 0.15 : 0);
-  else if (kind === 'tubes') buildTubes(work, across, floor, depth);
+  else if (kind === 'tubes') buildTubes(work, across, floor, depth, returns);
   else if (kind === 'stone') buildBalustrade(work, across, floor, depth);
   else if (walled) {
     walls.slab(across, [floor, floor + RAIL_HEIGHT], [depth - 0.1, depth], SIDE.all);
@@ -463,7 +464,7 @@ export function buildPots(work, [u0, u1], [v, out], { plants, own, least = 0, br
 }
 
 // Level tubes one over another on slim posts, a stouter one on top, round three sides.
-function buildTubes({ walls, dress }, [u0, u1], floor, depth) {
+function buildTubes({ walls, dress }, [u0, u1], floor, depth, [start, end] = [true, true]) {
   const out = depth - 0.05,
     [left, right] = [u0 + 0.03, u1 - 0.03],
     posts = Math.max(1, Math.round((right - left) / 1.3));
@@ -477,8 +478,9 @@ function buildTubes({ walls, dress }, [u0, u1], floor, depth) {
   ]) {
     // prettier-ignore
     const v = floor + RAIL_HEIGHT * share - half;
-    walls.bar([left, v, out], [right, v, out], half);
-    for (const u of [left, right]) walls.bar([u, v, 0], [u, v, out], half);
+    walls.bar([start ? left : u0, v, out], [end ? right : u1, v, out], half);
+    if (start) walls.bar([left, v, 0], [left, v, out], half);
+    if (end) walls.bar([right, v, 0], [right, v, out], half);
   }
   for (let i = 0; i <= posts; i++) {
     const u = left + ((right - left) * i) / posts;

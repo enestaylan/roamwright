@@ -6,6 +6,7 @@
  */
 import { entranceCanopy } from './canopy-parts.js';
 import { bendingPost, cashMachine, coolingBox, doormat, extinguisher, extinguisherRoom } from './doorside-parts.js';
+import { glazedLeanTo } from './glazed-lean-to.js';
 import { hungLeaf } from './hung-doors.js';
 import { vestibuleSides } from './vestibule-sides.js';
 import { noticeBoard } from './notice-parts.js';
@@ -97,6 +98,12 @@ export const ENTRANCE = {
     title: 'Shade sail on its masts',
     bars: false,
     recipe: { sail: { part: shadeSail } },
+  },
+  glazedLeanTo: {
+    title: 'Glazed lean-to',
+    takesRoom: ({ wide = 6, deep = 1.6, high = 2.2, rise = 0.6, over = 0.12 }) => ({ ...{ wide: wide + over * 2, deep: deep + over }, high: high + rise + 0.1, back: 0 }), // prettier-ignore
+    barsBy: ['body.walls'],
+    recipe: { body: { part: glazedLeanTo } },
   },
   shopSign: {
     takesRoom: ({ wide = 2.4, high = 0.7, deep = 0.06, arms = 0, armOut = 0.5, armUp = 0.22 }) => ({

@@ -193,6 +193,9 @@ function wayToHouse(outline, [x, z], [ux, uz]) {
  * An apron with `meet: [1, 0, 4, 0]` stays at its own level to local x = 1 and slopes into the existing land by x = 4.
  * The two points turn with the house. An optional fifth number sets the spread as in `layGround`. Use a separate level apron for the landing.
  *
+ * The land is levelled before the first step of a flight. One that `meets: true` a street which slopes along its foot leaves that street as it is: give it the
+ * level `y0` of the street's lower side there, and its first steps run out in the paving towards the other.
+ *
  * @param {object} plan Of it are read `outline`, `at`, `y`, `turn` and `name`.
  * @param {object} around Its `flights`, `ramps`, `aprons`, `ways` and `areaways`, and where its `decks` lie; the other words are the house's own.
  * @returns {{ areas: object[], flights: object[], grades: { points: number[][], y: number, blend: number }[], sunk: number[][][], brinks: number[][] }} In the world: `areas` and `flights` for `layGround` (a ramp is a flight
@@ -214,6 +217,8 @@ export function groundAround(plan, around) {
     level = (points, high, blend = BLEND) => grades.push({ points, y: high, blend }),
     laid = [...flights.flatMap(row => (row.round ? flightsRound(row) : [row])), ...ramps.map(ramp => ({ ...ramp, isRamp: true }))].map(
       row => {
+        if ((row.y0 === undefined) !== (row.y1 === undefined))
+          throw new TypeError(`${name}: a flight tells the levels of both its ends, y0 and y1, or of neither`);
         const flight = { ...row, from: toWorld(row.from), to: toWorld(row.to), ...(row.y0 !== undefined && { y0: row.y0 + y }), ...(row.y1 !== undefined && { y1: row.y1 + y }) }, // prettier-ignore
         { from, to, y0, y1, width, widthTo = width } = flight,
         run = Math.hypot(to[0] - from[0], to[1] - from[1]),
@@ -221,7 +226,7 @@ export function groundAround(plan, around) {
         // the ground beyond one of its ends, `way` on from `from` to `to` or back
         beyond = (end, way, far, width) => cleanOutline([[-1, 0], [1, 0], [1, 1], [-1, 1]].map(([u, v]) => [end[0] - (uz * u * width) / 2 + ux * way * v * far, end[1] + (ux * u * width) / 2 + uz * way * v * far])); // prettier-ignore
         for (const [end, way, high, wide] of [[from, -1, y0, width], [to, 1, y1, widthTo]]) {
-        if (high === undefined || isAtDeck(end) || (high < Math.max(y0, y1) && isSunk(end))) continue;
+        if (high === undefined || (way < 0 && row.meets) || isAtDeck(end) || (high < Math.max(y0, y1) && isSunk(end))) continue;
         const far = wayToHouse(house, end, [ux * way, uz * way]);
         if (far > TO_DOOR) level(beyond(end, way, FOOT, wide), high);
         else if (far > 0.05) {
