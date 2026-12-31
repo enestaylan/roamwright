@@ -606,6 +606,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `stepOfRoundStair` of `geometry/props/round-stair.js`: [its smallest example](geometry-props-m-r.md#a-curved-or-spiral-stair-with-solid-sides-and-stone-treads-and-how-high-its-steps-are-for-whoever-climbs-it).
 
+## A curved outside stair along a round wall, the way up behind the rows of an open-air theatre or a stand
+
+`roundFlights` of `geometry/premises/round-flights.js`: [its smallest example](geometry-premises-m-r.md#a-curved-outside-stair-along-a-round-wall-the-way-up-behind-the-rows-of-an-open-air-theatre-or-a-stand).
+
 ## A curved sheet from a formula: a sail, a vault, a slide
 
 `sampleSurface` of `geometry/shapes/sampled-surface.js`: [its smallest example](geometry-shapes.md#a-curved-sheet-from-a-formula-a-sail-a-vault-a-slide).

@@ -336,3 +336,16 @@ test('a stair climbs round a wall in flights with a landing at each bend, a wall
     assert.equal(Math.sign(stair.ends.at(-1).angle - 0.2), way);
   }
 });
+
+test('rows are soiled where they meet the riser behind them, and nowhere else', () => {
+  const told = { radius: 8, banks: [{ rows: 4, deep: 0.9, high: 0.4 }], stairs: [], rails: null, gallery: null },
+    paints = foot => {
+      const faces = new CityFaces();
+      roundTheatre({ ...told, foot }).build(faces);
+      return Array.from({ length: faces.faces * 4 }, (_, i) => faces.paint[i * 4]);
+    },
+    [clean, soiled] = [paints(null), paints({ tint: [0.4, 0.36, 0.3], deep: 0.5 })];
+  assert.ok(Math.min(...soiled) < Math.min(...clean) * 0.5);
+  assert.equal(Math.max(...soiled), Math.max(...clean));
+  assert.ok(soiled.filter(paint => paint < Math.min(...clean)).length < soiled.length / 2);
+});

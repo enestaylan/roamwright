@@ -37,7 +37,7 @@ export const PLASTER = Object.freeze({ surface: 'render', colour: 0xe8eaee, wear
 export const METAL = Object.freeze({ steel: 0xb9c0c4, drum: 0xbfcbd8, bars: 0xe2e4e2, rails: 0xa9adaf, gates: 0x78828d });
 
 /** What the cream cloth overhead lets through and its open sides let in, of the light out of doors: linear. */
-export const UNDER_CLOTH = Object.freeze([1.4, 1.33, 1.22]);
+export const UNDER_CLOTH = Object.freeze([1.37, 1.33, 1.25]);
 
 /** The same white enamel on the perforated sheet and its rolled tubes. */
 export const CHAIR = Object.freeze({ wide: 0.55, colour: 0xe1dfd9 });
@@ -173,14 +173,14 @@ export function archAt(z) {
   return [foot + ((crown - foot) * up) / rise, y + up, z];
 }
 
-/** The feet of the ribs on the rear wall, `[x, z]`, from the south round to the north, and at which z each meets the arch. */
+/** The feet of the ribs on the rear wall, `[x, z]`, from the south round to the north, at which z each meets the arch, and how high the slope lies where its stay is held behind the wall. */
 export const RIBS = [
-  { foot: [-22.3, 44.3], meets: 36.1 },
-  { foot: [-36.3, 29], meets: 24.6 },
-  { foot: [-44.8, 10.7], meets: 11.2 },
-  { foot: [-45.4, -10.9], meets: -3.6 },
-  { foot: [-36, -29.3], meets: -17.6 },
-  { foot: [-21.2, -43.6], meets: -32 },
+  { foot: [-22.3, 44.3], meets: 36.1, ground: 7.3 },
+  { foot: [-36.3, 29], meets: 24.6, ground: 7.1 },
+  { foot: [-44.8, 10.7], meets: 11.2, ground: 9.6 },
+  { foot: [-45.4, -10.9], meets: -3.6, ground: 8.4 },
+  { foot: [-36, -29.3], meets: -17.6, ground: 8 },
+  { foot: [-21.2, -43.6], meets: -32, ground: 5.3 },
 ];
 
 /** The forecourt: what is paved with small setts in squares, and what with large slabs, `[x0, z0, x1, z1]`, and its steps down. */
@@ -201,7 +201,7 @@ export const COURT = Object.freeze({
 
 /** The stairs up behind the rows, between their last wall and the bank: from the landing at the head of the narrow stair to the gallery's doors, four flights round the wall. For the south; mirrored in the north. */
 export const BEHIND = Object.freeze({
-  radius: 45.97,
+  radius: 46.015,
   wide: 1.9,
   from: LEVELS.loggia,
   flights: 4,

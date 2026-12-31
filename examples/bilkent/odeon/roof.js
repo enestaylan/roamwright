@@ -66,7 +66,10 @@ export function buildSteel(mason) {
       // prettier-ignore
       layTube(slender, [foot, [x - oz * across - ox * along, y + 0.35 + along * 0.4, z + ox * across - oz * along]], 0.07, { sides: 6 });
     slender.turned(foot, [[0.3, -0.3], [0.3, 0.05], [0.12, 0.2]], { sides: 12 }); // prettier-ignore
-    layTube(slender, [[x, y, z], [x + ox * 4.5, WALL_TOP - 3.2, z + oz * 4.5]], 0.035, { sides: 5 }); // prettier-ignore
+    // and a stay goes down from its foot to a block in the slope behind the wall
+    const held = [x + ox * 5.5, rib.ground, z + oz * 5.5];
+    layTube(slender, [[x, y, z], held], 0.035, { sides: 5 });
+    slender.turned(held, [[0.34, -0.6], [0.34, 0.22], [0.1, 0.3]], { sides: 12 }); // prettier-ignore
   }
   buildRig(mason);
 }

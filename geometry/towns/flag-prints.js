@@ -93,7 +93,7 @@ export function sealPrint({
   if (!around) return { ...halves, shapes: [round(1, seal, 0), round(0.84, lower, 1)], words };
   const [over, under] = around,
     [tall, half] = [(size * wide) / 15, size / 2],
-    outlines = badge.map(({ points, colour }, i) => ({ points: points.map(([x, y]) => [0.5 + x * half, at + (y * half * wide) / high]), colour, over: 4 + i * 0.4 })); // prettier-ignore
+    outlines = badge.map(({ points, colour }, i) => ({ points: points.map(([x, y]) => [0.5 + x * half, at + (y * half * wide) / high]), colour, over: 5 + i * 0.4 })); // prettier-ignore
   return {
     ...halves,
     shapes: [round(1, seal, 0), round(0.95, ink, 1), round(0.93, seal, 2), round(0.66, ink, 3), round(0.64, seal, 4), ...outlines],

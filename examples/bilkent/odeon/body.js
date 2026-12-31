@@ -26,7 +26,7 @@ const isBehind = ([x, , z], [nx, , nz]) => {
 // Whether a corner of the towers and the wings lies outside the round: what looks into it stands in the light of its cloth and of its pale rows, not in that of the open north sky.
 const isOutside = ([x], [nx]) => x > HOUSE.screen.x + 0.1 || nx > 0.5;
 const within = (faces, lay) =>
-  repainted(faces, { surface: SURFACE.travertine, tint: TAN }, () => roofed(faces, ROOFED, lay, isOutside), (...corner) => !isOutside(...corner)); // prettier-ignore
+  repainted(faces, { surface: SURFACE.travertine, tint: TAN }, () => roofed(faces, ROOFED, lay, isOutside), (point, normal) => Math.abs(normal[1]) < 0.5 && !isOutside(point, normal)); // prettier-ignore
 
 /**
  * All of it that is stone, steel and wood.
