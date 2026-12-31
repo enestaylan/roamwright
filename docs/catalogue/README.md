@@ -1817,6 +1817,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [to bring the hand of my own skeleton to a place](motion-walking.md#to-bring-the-hand-of-my-own-skeleton-to-a-place): `leanFor`
 - [to draw a floating mountain of columns](rendering-land.md#to-draw-a-floating-mountain-of-columns): `tornRockMesh`
 - [to fasten something of my own to a great reptile's head, tail or foot](geometry-animals.md#to-fasten-something-of-my-own-to-a-great-reptiles-head-tail-or-foot): `saurianJoints`
+- [to find the table or notice board that stands in the way of whoever comes in at a door](geometry-premises.md#to-find-the-table-or-notice-board-that-stands-in-the-way-of-whoever-comes-in-at-a-door): `thingsInDoorways`
 - [to fit out a ship of my own: a hatch, a deckhouse, a capstan, a tiller, anchors, oars](geometry-ships.md#to-fit-out-a-ship-of-my-own-a-hatch-a-deckhouse-a-capstan-a-tiller-anchors-oars): `capstan`
 - [to fold a bird's wing, open its bill or hang something from its feet](geometry-animals.md#to-fold-a-birds-wing-open-its-bill-or-hang-something-from-its-feet): `birdFrame`
 - [to have my own skeleton walk, run, sit, fall, reach or make a gesture](motion-people.md#to-have-my-own-skeleton-walk-run-sit-fall-reach-or-make-a-gesture): `createMovement`
@@ -2956,7 +2957,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 98 components, 12 other modules
+- [geometry/premises](geometry-premises.md): 99 components, 12 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 98 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 95 components, 56 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 47 components, 0 other modules

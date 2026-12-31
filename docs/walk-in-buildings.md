@@ -828,7 +828,7 @@ For a path with turns, `flightsAlong(line, { width: 2.6, landing: 3 })` leaves r
 
 An open court or roof terrace counts as outdoors, even on its steps. `doorsOut(plan, { courts: true })` includes doors onto it. Each gives the room number in `court`, or `null` for the street. Both kinds glow, with the pillar at a street entrance. Esc from inside returns to the entrance, following the paving down if it lands on a court stair.
 
-The land comes level to each open door by `doorsOut(plan, { houses, onDecks: false })` and `placeBefore(door)` (`geometry/premises/doors-out.js`), rows for the `grades` of the ground; a door that leads on to a bridge, a deck or into the house beside gets none.
+The land comes level to each open door by `doorsOut(plan, { houses, onDecks: false })` and `placeBefore(door)` (`geometry/premises/doors-out.js`), rows for the `grades` of the ground; a door that leads on to a bridge, a deck or into the house beside gets none. `thingsInDoorways(plan, { houses })` (`geometry/premises/doorway-room.js`) names what stands on the floor right behind such a door, for a test of your houses, and `lowDecks(plan, heightAt)` (`geometry/premises/around-house.js`) gives the decks under which nothing may be planted.
 
 What stands outside a house and belongs to it is `around`, told to `createWalkInBuilding({ plan, around, ... })`, or a word of the plan itself. It is in the plan's own frame, `[x, z]` as in the plan, and **every height is told over the plan's ground floor**, as `y` in a room is told over the room's floor.
 

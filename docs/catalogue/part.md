@@ -5122,6 +5122,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `saurianJoints` of `geometry/animals/saurian-landmarks.js`: [its smallest example](geometry-animals.md#to-fasten-something-of-my-own-to-a-great-reptiles-head-tail-or-foot).
 
+## To find the table or notice board that stands in the way of whoever comes in at a door
+
+`thingsInDoorways` of `geometry/premises/doorway-room.js`: [its smallest example](geometry-premises.md#to-find-the-table-or-notice-board-that-stands-in-the-way-of-whoever-comes-in-at-a-door).
+
 ## To fit out a ship of my own: a hatch, a deckhouse, a capstan, a tiller, anchors, oars
 
 `capstan` of `geometry/ships/ship-fittings.js`: [its smallest example](geometry-ships.md#to-fit-out-a-ship-of-my-own-a-hatch-a-deckhouse-a-capstan-a-tiller-anchors-oars).

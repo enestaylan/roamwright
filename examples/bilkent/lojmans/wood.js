@@ -123,6 +123,7 @@ const UNDER = [
 export const SCREENS = [
   read('144,-558.2 198,-558'),
   read('211.7,-534.9 213.4,-542.4 213.2,-549.9 212.3,-554.8'),
+  read('212.9,-556 212.9,-561.2 217.5,-562.6 228,-565'), // round the north corner of 45., where there is no rail (lojmans/58)
   read('206.5,-511.5 206.6,-521.4 207.9,-525.4'),
 ];
 const SELF_SOWN = ['ash', 'maple', 'ash', 'locust', 'ash'],

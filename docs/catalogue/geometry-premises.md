@@ -1592,6 +1592,20 @@ walkedLines(building, hall, buildCell(building, building.cells[0]).floors.get(ha
 
 **Gives back:** In the plan's frame: `points` half a metre apart, how many go there against the busiest (`share`), and how broad the way is.
 
+## To find the table or notice board that stands in the way of whoever comes in at a door
+
+`thingsInDoorways` of `geometry/premises/doorway-room.js` ([Parts](part.md)). Whether whoever comes in at a house's door comes against a table or a board: what stands on the floor right behind the doors that lead out. For the checks of a world. Worker-safe.
+
+```js
+import { thingsInDoorways } from 'roamwright/geometry/premises/doorway-room.js';
+
+const hall = { name: 'hall', doors: [{ at: [4, 0], wide: 1.8 }], things: [{ thing: 'highTable', places: [[4.2, 1.1, 0]] }] },
+  plan = { name: 'House', at: [0, 0], outline: [[0, 0], [8, 0], [8, 6], [0, 6]], storeys: [{ height: 3.4, rooms: hall }] };
+const found = thingsInDoorways(plan); // [{ thing: 'highTable', place: [4.2, 1.1, 0], ahead: 0.925, aside: 0.2 }]
+```
+
+**Gives back:** Its place in the plan's frame, how far it stands behind the door's outer face, and how far beside its middle, metres.
+
 ## To know that no roof, tree or creeper of one house comes into a room of the next
 
 `roomsOfHouses` of `geometry/premises/houses-apart.js` ([Parts](part.md)). Which room of which house a place of the world lies in, and what of one house stands in a room of another: the roof of a wing that was told too long, a porch, a wall. Houses that lean on one another are told apart from it, for what only touches a wall is no fault. A world asks it of all its houses in its tests, and of whatever it plants or sets up. Worker-safe.
