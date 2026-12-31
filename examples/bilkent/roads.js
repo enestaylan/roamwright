@@ -189,6 +189,7 @@ const layLots = isAnew => {
       isFree,
       ...(row?.slant && { slant: row.slant }),
       isUsable,
+      ...{ paint: 0.12, wear: 0.24 }, // the lines are plain to see, from above too (north/51)
       ...(kerb && { kerb, bay: [5.8, 2.3], paint: 0 }),
       ...markingsOf(PARKING[lot], isFree, aisles),
       rise: -KERB,

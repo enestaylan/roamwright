@@ -72,7 +72,21 @@ import { STREETS, streetAreas, streetMouths } from './estates/streets.js';
 import { estateCover, woodCover } from './estates/wood.js';
 import { AT, FOOTPRINT, SHELF, landUnder, shelfAt } from './odeon/figures.js';
 import { onRoads } from './roads.js';
-import { ASPHALT, HEXAGONS, KERB, KERB_WIDTH, PAINT, RESEARCH_VERGES, classOf, isMown, kerbSides, openParts, wayAt } from './road-looks.js';
+import {
+  ASPHALT,
+  HEXAGONS,
+  KERB,
+  KERB_WIDTH,
+  PAINT,
+  RESEARCH_VERGES,
+  YELLOW,
+  classOf,
+  isMown,
+  kerbSides,
+  openParts,
+  wayAt,
+} from './road-looks.js';
+import { ROUNDABOUT_BED, roundaboutRing } from './roundabout.js';
 import { HOUSE_STEPS, besideRoad, staffAreas, staffGrades } from './staff-quarter.js';
 import { PANELS, squareAreas, squareBasins } from './square.js';
 import { shelterPads } from './stops.js';
@@ -400,7 +414,12 @@ export function campusGround(plans) {
         edge: { width: 0.1, colour: 0x8d8981 },
       })),
     beside = kerbSides(laid),
-    marked = [...onRoads(crossings()), ...roadMarks(zebras())],
+    marked = [
+      ...onRoads(crossings()),
+      ...roadMarks(zebras()),
+      ...roundaboutRing({ ...PAINT, colour: YELLOW, wear: 0.2 }),
+      ...ROUNDABOUT_BED,
+    ],
     sports = groundsHere(),
     ofHouses = rounds.flatMap(({ areas }) => areas),
     isOver = ({ line, points = line }) => points.some(isBeyond),

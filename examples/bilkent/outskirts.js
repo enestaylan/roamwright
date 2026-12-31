@@ -18,13 +18,14 @@ import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS 
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { MIDDLES } from './data/avenue.js';
 import { PICKUP } from './extras/pickup.js';
-import { PARKING, ROADS } from './data/map.js';
+import { PARKING, ROADS, RING_MIDDLE } from './data/map.js';
 import { WAYS_HERE as CENTER_WAYS } from './center/grounds.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
 import { WAYS_HERE } from './coffee-house/grounds.js';
 import { lojmanPlace, lojmanPlan } from './lojmans/houses.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
 import { KERBS, LOJMAN_GROUND } from './data/worked.js';
+import { ROUNDABOUT_LOT } from './roundabout.js';
 import { STANDS_FOR } from './dorms/numbers.js';
 import { HALL_WAYS } from './estates/club.js';
 import { isOwnCourt } from './estates/courts.js';
@@ -151,7 +152,7 @@ export const LIBRARY_BAYS = [
 ];
 
 /** Paving for the marked lots and the pull-in, in map order, before the circular junctions. */
-export const PAVED_LOTS = [...PARKING.map(line => readMapLine(line)), PICKUP.points];
+export const PAVED_LOTS = [...PARKING.map(line => readMapLine(line)), PICKUP.points, ROUNDABOUT_LOT, readMapLine(RING_MIDDLE)];
 const SHEET = {
   roads: ROUND_ROADS,
   lots: [...PAVED_LOTS, ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2))],

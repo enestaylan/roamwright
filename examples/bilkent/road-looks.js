@@ -85,6 +85,9 @@ const DASHES = { width: 0.13, dash: [2.4, 4.2], wear: 0.36 },
     staff: { right: { paint: WHITE_EDGE, walk: WALKS.dark }, left: { paint: WHITE_EDGE, walk: WALKS.slabs }, middle: DASHES },
     staffLane: { right: {}, left: {}, middle: null },
     homes: { right: { paint: WHITE_EDGE, walk: WALKS.slabs }, left: { paint: WHITE_EDGE, walk: WALKS.slabs }, middle: null },
+    // round the grass field: a kerb and no line at it, the walk on the side of the car parks (south-middle/106, 119)
+    ring: { right: {}, left: { walk: WALKS.slabs }, middle: DASHES },
+    halfRing: { right: {}, left: {}, middle: DASHES },
     inner: { right: { paint: YELLOW_BAND, walk: WALKS.dark }, left: { paint: WHITE_EDGE }, middle: YELLOW_DASHES }, // prettier-ignore
     outer: {
       right: { paint: WHITE_EDGE, walk: WALKS.dark },
@@ -123,7 +126,7 @@ const through = ROUND_ROADS.filter(road => !road.isLane),
   // beside the carriageways that come up from the south there is asphalt
   northbound = Object.fromEntries(['west', 'southWest'].map(name => [name, { ...gritty[name].right, walk: WALKS.dark }])),
   lookOf = (road, side) => {
-    const name = classOf(road);
+    const name = classOf(road) && (road.look ?? classOf(road)); // the look may be told in its own row
     if (!name) return null;
     const isUp = road.line[0][1] > road.line.at(-1)[1];
     return (isUp && side > 0 && northbound[name]) || gritty[name][side > 0 ? 'right' : 'left'];
@@ -210,7 +213,7 @@ export const wayAt = (x, z, reach = 6) => nearestOnWays(ways, [x, z], reach);
 
 /** Humps, `x,z`: rows of dashes in white and yellow, and tables with yellow stripes. */
 export const HUMPS = {
-  dashes: '61,-385 -7,-300 -18,-300 118,250 107,250 143,-434 38,-468',
+  dashes: '214.6,148.8 214.6,153 175.5,154.8 61,-385 -7,-300 -18,-300 118,250 107,250 143,-434 38,-468',
   stripes: '113,-292 111,-560 90,-667 97,-727 116.5,-241 109.5,-475 157,-425 33,-399 97,-536 24.5,-454.5 120,-611',
 };
 const humps = () =>
@@ -276,7 +279,7 @@ export function paintedOnRoads(isAlone, crossings) {
     ),
     ...streets.flatMap(road => {
       // The broken yellow line stops where 1598 becomes a parking aisle below the ridge.
-      const { middle } = LOOKS[classOf(road)];
+      const { middle } = LOOKS[road.look ?? classOf(road)];
       if (!middle || road.width < 5.5) return [];
       const isOpen = isAlone(road, 0.6),
         parts = middle.dash ? [road.line] : openParts(road.line, isOpen);

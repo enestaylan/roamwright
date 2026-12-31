@@ -90,8 +90,8 @@ const OVER_PAVING = [
   { width: 4, line: '0.3,-62 -12,-70 -24.4,-70' },
   ...GREEN_LINES,
   // over the lawn of the Mayfest, from the road to its far side
-  { width: 4, line: '201,145.4 212,134 230,122 252,112 276,102 298,96' },
-  { width: 3, line: '252,112 256,126 258,139.6' },
+  { width: 4, line: '201,142.8 212,134 230,122 252,112 276,102 298,96' },
+  { width: 3, line: '252,112 256,126 258,138.4' },
   { width: 3, line: '230,122 214,108 196,98 184,92' },
 ];
 
@@ -290,7 +290,9 @@ const pictureStays = within =>
     .filter(([from]) => isIn(within, ...from))
     .map(([[x, z], [toX, toZ]]) => pictureOf({ x, z, yaw: Math.atan2(toX - x, toZ - z), busy: 8 }));
 const ringStays = rings =>
-  readMapLine(rings).map(([x, z], i) => ringOf({ x, z, count: 2 + (i % 2), wide: 0.55, turn: i * 1.9, rest: 'talk', minutes: [2, 8] }));
+  readMapLine(rings).map(([x, z], i) =>
+    ringOf({ x, z, count: 2 + (i % 2), wide: 0.55, turn: i * 1.9, rest: 'talk', informal: 'after', minutes: [2, 8] }),
+  );
 
 // Over the lawns, clear of the trees, the paths, the walls and the steep: in rings, on their backs with a book, asleep.
 const STEEP = 0.16, // metres in a metre
@@ -386,7 +388,7 @@ const besideRoads = groundAt =>
  */
 export function openGround(within, landAt, flights, standing) {
   const heightAt = heightOnFloors(landAt, aroundHouses),
-    sat = [...flightStays(within, flights), ...PARTS.flatMap(({ rings, crowded = '' }) => ringStays(`${rings} ${crowded}`.trim()))],
+    sat = [...flightStays(within, flights), ...PARTS.flatMap(({ rings, crowded }) => [...ringStays(rings), ...(crowded ? ringStays(crowded) : [])])],
     blocks = [...ROUNDED, ...company, ...barriers(flights, heightAt), ...standing, ...sat.flatMap(({ spots: taken }) => taken.map(({ x, z }) => ({ x, z, r: 0.45 })))];
   return { ways: waysWithin(within), heightAt, blocks: blocks.filter(({ x, z }) => isIn(within, x, z)), isFree: (x, z) => !barred.some(area => isInside(area, x, z)) };
 } // prettier-ignore

@@ -199,3 +199,24 @@ test('parking barriers stand off the asphalt, clear every bay and leave a walk a
   assert.ok(!solids.some(({ points }) => rectanglesOverlap(points, rectangleCorners(-189.55, 175.9, 1.2, 2, 0))));
   assert.equal(at(-180.4, 210.25).length, 0); // SL2
 });
+
+// (its asphalt ran into the road's and the refuge's: forty metres of it with neither kerb nor bay)
+test('a kerb parts the car park by Education from the ring road and from 8. Cadde, but where one drives in', () => {
+  const { isOnRoad } = roadSheet(),
+    isParted = ([ax, az], [bx, bz]) =>
+      Array.from({ length: 40 }, (_, i) => i / 39).some(share => !isOnRoad(ax + (bx - ax) * share, az + (bz - az) * share));
+  for (let x = 156; x <= 175; x++) assert.ok(isParted([x, 136], [x, 144]), `open to the ring road at x ${x}`);
+  for (let z = 62; z < 112; z++) assert.ok(isParted([134, z], [144.5, z]), `open to 8. Cadde at z ${z}`);
+  assert.ok(BAYS.filter(({ x, z }) => x > 138 && x < 182 && z > 45 && z < 141).length > 65);
+});
+
+test('the bed of the roundabout is small and round, pale at its rim and earth within', () => {
+  const [x, z] = [-171.5, 346.4];
+  for (const turn of [0, 1, 2, 3, 4, 5, 6])
+    assert.deepEqual([2.6, 3.3, 5].map(out => surfaceAt(x + Math.cos(turn) * out, z + Math.sin(turn) * out)), ['setts', 'asphalt', 'asphalt']); // prettier-ignore
+  assert.deepEqual(
+    [0.3, 1.3, 2.4].map(out => surfaceAt(x + out, z)),
+    ['setts', 'soil', 'setts'],
+  );
+  assert.ok(heightAt(x, z) - heightAt(x + 2.8, z) > 0.2, 'no dome');
+});
