@@ -151,6 +151,12 @@ const DRIP_FADES = 2.2; // metres under a ledge over which the dirt washed off i
 /** Seeds of `grass` with fallen `leaves` or paired pine `needles`. They lie in drifts and thin out where feet pass. */
 export const GRASS_LITTER = Object.freeze({ leaves: 251, needles: 252 });
 
+/**
+ * Seed of `covered` turf that is worn down to the very earth its cover names there: pale tan on one hill, red on another. With any other seed the
+ * trodden places of every lawn show one and the same grey-brown earth.
+ */
+export const OWN_EARTH = 253;
+
 /** Seed for `granite` on an area's edge: one coping stone per side of the outline, its joints following the mitres. */
 export const COPING = 249;
 
