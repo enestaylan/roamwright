@@ -46,6 +46,19 @@ export const CREEPERS = Object.freeze({
     gap: 0.042,
     greens: Object.freeze([0x56743a, 0x638344, 0x4a6733, 0x76894a]),
   }),
+  /** Old ivy that has come over a wall's top from the bed behind it and hangs down its face in ropes. */
+  hangingIvy: Object.freeze({
+    form: 'hang',
+    over: Object.freeze([0.8, 2.5]),
+    sway: 0.16,
+    stems: 21,
+    girth: 0.005,
+    wood: 0x6b5a48,
+    leaf: Object.freeze([0.088, 0.056]),
+    notch: 0.42,
+    gap: 0.05,
+    greens: Object.freeze([0x3f5a30, 0x4a6637, 0x365029, 0x56703b, 0x6a7a42]),
+  }),
   /** Round a post some hand across that stands there already (`about`: its half-thickness). */
   bindweed: Object.freeze({
     form: 'twine',

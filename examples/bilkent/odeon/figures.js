@@ -12,6 +12,9 @@ export const AT = Object.freeze({ x: 265.5, y: -56, z: -712.6 });
 /** The travertine that nearly all of it is of: a stuff as the faces take it, its colour sRGB. A pale cream: the paint itself, read against a white that stood in the same light. */
 export const STONE = Object.freeze({ surface: 'travertine', colour: 0xe6ddce, wear: 0.3 });
 
+/** The same stone on the walls that look into the round, where no rain bleaches it: tan as it came from the quarry; what the walls' colour is multiplied by, linear. */
+export const TAN = Object.freeze([0.69, 0.6, 0.5]);
+
 /** The columns' drums, a little warmer than the walls. */
 export const COLUMN = Object.freeze({ ...STONE, colour: 0xe6dac6 });
 
@@ -34,10 +37,10 @@ export const PLASTER = Object.freeze({ surface: 'render', colour: 0xe8eaee, wear
 export const METAL = Object.freeze({ steel: 0xb9c0c4, drum: 0xbfcbd8, bars: 0xe2e4e2, rails: 0xa9adaf, gates: 0x78828d });
 
 /** What the cream cloth overhead lets through and its open sides let in, of the light out of doors: linear. */
-export const UNDER_CLOTH = Object.freeze([1.5, 1.34, 1.13]);
+export const UNDER_CLOTH = Object.freeze([1.4, 1.33, 1.22]);
 
 /** The same white enamel on the perforated sheet and its rolled tubes. */
-export const CHAIR = Object.freeze({ wide: 0.55, colour: 0xded9d0 });
+export const CHAIR = Object.freeze({ wide: 0.55, colour: 0xe1dfd9 });
 
 /** How high one stands: on the stage, on the upper and the lower forecourt, in the foyer and the loggias; `under`, how deep its walls go. */
 export const LEVELS = Object.freeze({ stage: 1, plaza: -3.8, court: -5, foyer: -2.3, loggia: 0, under: -5.4 });
@@ -70,11 +73,11 @@ export const FOYER = Object.freeze({ back: 5, wall: 4.9, reach: HOUSE.tower.asid
 /** Those ways come out on a floor dug down beside the towers, from which steps climb west to the floor of the round: how far it goes from the axis, where the steps begin and how deep each is. */
 export const SUNK = Object.freeze({ z1: 14.45, foot: 7.4, steps: 14, tread: 0.3 });
 
+const [ROOM, WELL, STAGE_DOOR] = [[4.72, 6.95, 17.3, 12.35], [9, 6.95, 16.1, 9.15], [7.25, 8.35]]; // prettier-ignore
 /**
  * The rooms behind the stage, one in each tower, on the stage's level, with a stair down to the foyer's way out: a guess (`buildings/odeon-backstage.js`). `room` and `well`, the outlines `[x0, z0, x1, z1]` of both
  * floors, for the south; `door`, from the stage, and `foyer`, from below: how far along the wall and how wide. `hollows`, what the towers leave open for them, `[x0, x1, z0, z1, y0, y1]`.
  */
-const [ROOM, WELL, STAGE_DOOR] = [[4.72, 6.95, 17.3, 12.35], [9, 6.95, 16.1, 9.15], [7.25, 8.35]]; // prettier-ignore
 export const BACKSTAGE = Object.freeze({
   ...{ room: ROOM, well: WELL, high: 3.1 },
   door: { at: (STAGE_DOOR[0] + STAGE_DOOR[1]) / 2, wide: 0.95, high: 2.1 },
@@ -106,7 +109,8 @@ export const THEATRE = Object.freeze({
   ],
   stairs: STAIRS,
   stairWide: 1.3,
-  stone: { ...STONE, colour: 0xcdc1ab, wear: 0.6 },
+  stone: { ...STONE, colour: 0xb9ad9b, wear: 0.6 },
+  foot: { tint: [0.34, 0.3, 0.24], deep: 0.66 }, // brown under the chairs, where nobody sweeps
   rails: { rows: 7, high: 0.9, surface: 'paint', colour: 0xb4b7b6 },
   gallery: {
     deep: 4.2,

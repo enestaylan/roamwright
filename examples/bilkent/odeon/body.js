@@ -3,9 +3,10 @@
  * @module
  */
 import { netChair } from 'roamwright/geometry/props/net-chair.js';
-import { roofed } from 'roamwright/geometry/builder/roofed-faces.js';
+import { SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { repainted, roofed } from 'roamwright/geometry/builder/roofed-faces.js';
 import { dressOdeon, dressStage } from './dressing.js';
-import { AT, CHAIR, rows } from './figures.js';
+import { AT, CHAIR, HOUSE, TAN, rows } from './figures.js';
 import { buildEnds } from './ends.js';
 import { buildForecourt } from './forecourt.js';
 import { buildBooths, buildFoyer, buildStage } from './house.js';
@@ -21,6 +22,11 @@ const isBehind = ([x, , z], [nx, , nz]) => {
   const far = Math.hypot(x, z);
   return (far > 45 && x * nx + z * nz > 0.7 * far) || (far > 41 && x > 2.5 && nx > 0.9);
 };
+
+// Whether a corner of the towers and the wings lies outside the round: what looks into it stands in the light of its cloth and of its pale rows, not in that of the open north sky.
+const isOutside = ([x], [nx]) => x > HOUSE.screen.x + 0.1 || nx > 0.5;
+const within = (faces, lay) =>
+  repainted(faces, { surface: SURFACE.travertine, tint: TAN }, () => roofed(faces, ROOFED, lay, isOutside), (...corner) => !isOutside(...corner)); // prettier-ignore
 
 /**
  * All of it that is stone, steel and wood.
@@ -39,9 +45,9 @@ export function odeonBody() {
     };
   roofed(mason.faces, ROOFED, under, isBehind);
   mason.solids.push(...theatre.solids);
-  buildTowers(mason);
+  within(mason.faces, () => buildTowers(mason));
   buildFoyer(mason);
-  buildWings(mason);
+  within(mason.faces, () => buildWings(mason));
   buildEnds(mason);
   const basins = buildForecourt(mason);
   dressOdeon(mason);

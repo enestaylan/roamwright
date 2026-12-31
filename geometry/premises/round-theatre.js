@@ -96,6 +96,7 @@ const turnedRight = points => (polygonArea(points) < 0 ? [...points].reverse() :
  * Plans the theatre.
  *
  * @param {Partial<typeof ROUND_THEATRE>} [options] Changes to {@link ROUND_THEATRE}.
+ * @param {{ tint: number[], deep: number } | null} [options.foot=null] What dust, damp and the chairs' shade make of the stone where a row meets the riser behind it: what its colour is multiplied by, linear, and over how many metres of the row it fades out.
  * @param {{ from: number, to: number, rows: number[] }[]} [options.open=[]] Where rows are left out, radians and the first and last row: for a booth, a door.
  * @param {number} [options.seed=3] Of the stones' shades.
  * @returns {{ rows: { inner: number, outer: number, y: number, under: number, bank: number }[], walks: { inner: number, outer: number, y: number }[], entries: { from: number, to: number, radius: number, y: number }[], top: { radius: number, y: number }, seats: { x: number, y: number, z: number, yaw: number, row: number }[],
@@ -104,7 +105,7 @@ const turnedRight = points => (polygonArea(points) < 0 ? [...points].reverse() :
  */
 export function roundTheatre(options = {}) {
   const told = { ...ROUND_THEATRE, ...options },
-    { banks, stairWide, steps, past, seat, bare, open = [], seed = 3 } = told,
+    { banks, stairWide, steps, past, seat, bare, foot = null, open = [], seed = 3 } = told,
     stairs = told.stairs.map(stair => (typeof stair === 'number' ? { at: stair, rows: [0, Infinity] } : stair)),
     rails = told.rails && { ...ROUND_THEATRE.rails, ...told.rails },
     gallery = told.gallery && { ...GALLERY, ...told.gallery },
@@ -282,6 +283,9 @@ export function roundTheatre(options = {}) {
       { surface, colour, wear } = { ...ROUND_THEATRE.stone, ...told.stone },
       stuff = shade => faces.use(SURFACE[surface], C(colour).map(value => value * shade), wear, Math.floor(random() * 250)); // prettier-ignore
     faces.place(wallFrame([0, 0], [1, 0], 0).frame);
+    // where a row meets the riser behind it, under the chairs
+    const footed = point => Object.assign(point, { isFoot: !!foot }),
+      soil = ({ paint }, corner) => foot.tint.forEach((share, k) => (paint[corner * 4 + k] = Math.round(paint[corner * 4 + k] * share)));
     // one ring's stretch as strips of faces: each line of the section `[radius, y, look out, look up]` to the next
     function strip(section, [a, b], along) {
       const outermost = section.at(-1)[0],
@@ -302,6 +306,7 @@ export function roundTheatre(options = {}) {
             four.map(({ u }, n) => [u, along + (n < 2 ? low.run : high.run)]),
             [look(four[0].angle, low), look(four[1].angle, low), look(four[2].angle, high), look(four[3].angle, high)],
           );
+          if (low.isFoot || high.isFoot) [low, low, high, high].forEach(({ isFoot }, n) => isFoot && soil(faces, (faces.faces - 1) * 4 + n)); // prettier-ignore
         }
     }
     // the outline of a row's section from its foot to its back, with how far one has come along it
@@ -309,7 +314,7 @@ export function roundTheatre(options = {}) {
       let run = 0;
       return points.map((point, i) => {
         if (i) run += Math.hypot(point[0] - points[i - 1][0], point[1] - points[i - 1][1]);
-        return Object.assign([...point], { run });
+        return Object.assign([...point], { run, isFoot: point.isFoot });
       });
     }
     const IN = [-1, 0],
@@ -317,10 +322,7 @@ export function roundTheatre(options = {}) {
       DOWN = [0, -1];
     rows.forEach(({ inner, outer: end, y: top, under }, i) => {
       stuff(0.93 + random() * 0.12);
-      const riser = section([
-          [inner + UNDER, under, ...IN],
-          [inner + UNDER, top - SLAB, ...IN],
-        ]),
+      const riser = section([footed([inner + UNDER, under, ...IN]), [inner + UNDER, top - SLAB, ...IN]]),
         lip = section([
           [inner + UNDER, top - SLAB, ...DOWN],
           [inner, top - SLAB, ...DOWN],
@@ -329,7 +331,8 @@ export function roundTheatre(options = {}) {
           [inner, top - SLAB, ...IN],
           [inner, top - EDGE, ...IN],
           [inner + EDGE, top, ...UP],
-          [end + UNDER, top, ...UP],
+          ...(foot ? [[end - foot.deep, top, ...UP]] : []),
+          footed([end + UNDER, top, ...UP]),
         ]);
       for (const part of stretches(i)) {
         strip(riser, part, i * 0.71);
