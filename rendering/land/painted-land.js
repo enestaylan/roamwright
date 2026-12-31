@@ -14,8 +14,10 @@
  * @module
  */
 import * as THREE from 'three';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { MIDWARD_GLSL } from '../../math/land/drawn-in-picture.js';
 import { createNoise } from '../../math/numbers/noise.js';
+import { onCardOnly } from '../gpu/textures.js';
 
 const GRAIN = 128; // dots of the grain's side
 
@@ -77,12 +79,13 @@ export function paintedLand({ positions, normals, index, dots, size, sheet, unif
     ...{ colorSpace: THREE.SRGBColorSpace, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter },
     ...{ generateMipmaps: true, anisotropy, needsUpdate: true },
   });
+  onCardOnly(picture, { isOwn: true });
   const geometry = new THREE.BufferGeometry(),
     material = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
-  geometry.computeBoundingSphere();
+  cardOnly(geometry, { isOwn: true });
   material.customProgramCacheKey = () => 'painted-land';
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms, {
@@ -145,7 +148,7 @@ export function horizonHills({ positions, behind, index, uniforms, colour = 0x7c
   }
   geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
-  geometry.computeBoundingSphere();
+  cardOnly(geometry, { isOwn: true });
   material.customProgramCacheKey = () => 'horizon-hills';
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
