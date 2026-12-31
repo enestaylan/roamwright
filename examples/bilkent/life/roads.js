@@ -24,7 +24,7 @@ const SEEN = [-560, -1990, 1412, 730], // to the far ends of the avenue and its 
 
 /** The roads as they are driven: the campus's own, and the avenue past its two gates to the lights. */
 export const driven = planRoads({
-  roads: ROUND_ROADS.filter(({ isLane, isOneWay, name }) => !isLane && !(isOneWay && WEST.test(name))).map(
+  roads: ROUND_ROADS.filter(({ isLane, isDrive, isOneWay, name }) => !isLane && !isDrive && !(isOneWay && WEST.test(name))).map(
     ({
       name = '',
       line,
