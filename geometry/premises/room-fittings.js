@@ -172,12 +172,13 @@ function* putDown({ things = [] }, list) {
 function takenIn({ doors, walls }, room, { x, z, yaw }, list) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
     isOwn = ({ a, b }) => a === room.id || b === room.id,
-    ways = [...doors.filter(isOwn).map(wayOf), ...walls.filter(each => each.kind === 'open' && !each.falls && isOwn(each)).map(overOpen)];
-  return [...room.taken, ...columnsOf(room).map(({ points }) => points), ...ways, ...putDown(room.told, list)].map(outline => {
+    open = walls.filter(each => each.kind === 'open' && !each.falls && isOwn(each)).map(overOpen),
+    kept = [...room.taken, ...columnsOf(room).map(({ points }) => points), ...doors.filter(isOwn).map(wayOf), ...putDown(room.told, list)];
+  return [...open, ...kept].map((outline, i) => {
     const corners = outline.map(([px, pz]) => [(px - x) * cos - (pz - z) * sin, (px - x) * sin + (pz - z) * cos]),
       [us, vs] = [corners.map(([u]) => u), corners.map(([, v]) => v)],
       [u0, u1, v0, v1] = [Math.min(...us), Math.max(...us), Math.min(...vs), Math.max(...vs)];
-    return { x: (u0 + u1) / 2, z: (v0 + v1) / 2, hx: (u1 - u0) / 2, hz: (v1 - v0) / 2 };
+    return { x: (u0 + u1) / 2, z: (v0 + v1) / 2, hx: (u1 - u0) / 2, hz: (v1 - v0) / 2, isOpen: i < open.length };
   });
 }
 

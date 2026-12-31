@@ -755,6 +755,22 @@ furnishRoom(library, 'readingRoom', { wide: 9, deep: 8, style: { bookStack: { te
 
 Whole rooms by their use, for `furnishRoom` and a plan's `use`: `drawingStudio`, `critiqueStudio`, `modelShop`, `paintingStudio`, `sculptureStudio`, `printShop`, `textileStudio`, `pottery`, `workshop`, `photoStudio`, `darkroom` and `supplyRoom` (`geometry/rooms/atelier-uses.js`), `gallery`, `studyCorridor`, `gym`, `exerciseStudio`, `clubRoom`, `changingRoom`, `shop`, `bookshop`, `cafe` and `shoePorch` (`geometry/rooms/gathering-uses.js`); the shops of a mall are `clothesShop`, `shoeShop`, `chemistShop`, `jewelShop`, `spectacleShop`, `phoneShop`, `toyShop`, `homeShop`, `hairdresser`, `foodCounter` and `eatingPlace` (`geometry/rooms/mall-uses.js`). The larger the room, the more of each.
 
+A `foodCounter` stands in the open front of its shop and looks out at the walk. Any row can do that: give it `against: 'front'` and `closes: true`, and leave a gap for whoever serves. With `flat` and `up` as well it hangs over the counter, as a menu does.
+
+An `eatingPlace` is a room of even rows. For a restaurant one should know again, tell its `things` in sets (`geometry/rooms/dining-sets.js`): `barLine` is a counter with its stools and what hangs over it, `wallBench` a bench with a table before every so many metres, `tables` the ones out in the room, `lampRow` the lamps. Their places are metres from the left and metres in from the front, and `fromFront` lays them in the plan. `roundBooth`, `barRack` and `canopyKitchen` (`geometry/props/dining-kinds.js`) are things for such a room. Behind the bar hang `goodsShelves`, a wall's shelves with rows of bottles, tins or packets in your `colors`. `geometry/rooms/dining-rooms.js` has the rest of such a room: `diningRoom` lays the rows in with whoever serves, `kitchenBehind` is a kitchen seen through a hatch, `cooksWall` the short one of a food counter, `seatsRound` puts seats about a round counter, `lozenges` lets tiles into the floor, and `buttonedChair` is a chair in cloth.
+
+```js
+import { barLine, fromFront, tables } from 'roamwright/geometry/rooms/dining-sets.js';
+
+const area = [0, 0, 12, 14];
+const things = fromFront({ area, towards: '-z' }, [
+  ...barLine({ at: [6, 12], long: 6, stools: { high: 0.76 }, rack: { y: 4, drop: 1.9 } }),
+  { thing: 'roundBooth', cloth: 0x9a6238, places: [[2, 5, Math.PI / 2]] },
+  { thing: 'footTable', wide: 1, places: [[2, 5]] },
+  ...tables({ places: [[7, 4], [9.5, 6]], wide: 1.2, deep: 0.8, chair: { thing: 'paddedChair' } }),
+]);
+```
+
 In a `critiqueStudio` the jury faces plans on screens. Larger rooms fit models and an audience. For a textile review, change what hangs on the screens. For a public consultation, keep only the displays.
 
 ```js

@@ -158,6 +158,44 @@ fallenDoor(room, 0, 1);
 
 **Gives back:** `fallenDoor`, `searchedHousehold`.
 
+## A restaurant or a bar laid out as I remember it, not in even rows
+
+`fromFront` of `geometry/rooms/dining-sets.js` ([Parts](part.md)). The sets of a dining room, told as one sees them on the way in: a bar with its stools, a bench along a wall with tables before it, tables with their chairs, a row of lamps. Each gives rows of things in the room's own measure, metres from the left and metres in from the open front; `fromFront` lays them all in the plan, whichever way the room looks.
+
+```js
+import { barLine, fromFront, lampRow, tables, wallBench } from 'roamwright/geometry/rooms/dining-sets.js';
+
+const things = fromFront({ area: [0, 0, 12, 14], towards: '-z' }, [
+  ...barLine({ at: [6, 12], long: 6, stools: { thing: 'highStool', high: 0.76 }, rack: { y: 4, drop: 1.9 } }),
+  ...wallBench({ at: [0.4, 6], turn: Math.PI / 2, long: 6, bench: { cloth: 0x6b4426 } }),
+  ...tables({ places: [[6, 4], [8.5, 4.2]], wide: 1.2, deep: 0.8, chairs: 4, chair: { thing: 'paddedChair', cloth: 0x5a6a4a } }),
+  ...lampRow({ from: [3.5, 12], to: [8.5, 12], y: 4, lamp: { thing: 'shadeLamp', wide: 0.3, drop: 1.6 } }),
+]);
+const room = { name: 'dining', things, towards: '-z' }; // a room of a plan, x from 0 to 12 and z from 0 to 14, open at z = 14
+```
+
+**Gives back:** The same rows with their places in the plan, `[x, z, yaw]`. **Shown by:** [bilkent/center/dining-station.js](../../examples/bilkent/center/dining-station.js), [bilkent/center/dining.js](../../examples/bilkent/center/dining.js).
+
+## A restaurant that is its own, with its cooks in sight, and not one more room of even tables
+
+`buttonedChair` of `geometry/rooms/dining-rooms.js` ([Groups and places](place.md)). A whole restaurant told as itself: its rows laid in from its front with whoever serves there, the kitchen one sees the cooks by behind a hatch, seats about a round counter, and tiles let into its floor.
+
+```js
+import { buttonedChair, diningRoom, kitchenBehind, seatsRound } from 'roamwright/geometry/rooms/dining-rooms.js';
+import { tables } from 'roamwright/geometry/rooms/dining-sets.js';
+
+const grill = { at: [4, 6], turn: 0.9 };
+const { room, staff } = diningRoom({ area: [0, 0, 12, 20], towards: '-z', staff: [4, 6] }, [
+  { thing: 'canopyKitchen', radius: 2.2, arc: 4, places: [[...grill.at, grill.turn]] },
+  ...seatsRound({ ...grill, radius: 2.2, arc: 2.3, many: 8, seat: { thing: 'highStool' } }),
+  ...tables({ places: [[9, 3], [9, 7]], chairs: 4, chair: buttonedChair(0x66672c) }),
+  ...kitchenBehind({ at: 15, wide: 11.8, high: 4 }),
+]);
+const plan = { name: 'grill', towards: '-z', ...room }; // a room of a plan; `staff` is `[x, z, yaw]` in it
+```
+
+**Gives back:** A thing without its places. **Shown by:** [bilkent/center/dining-kit.js](../../examples/bilkent/center/dining-kit.js), [bilkent/center/dining-station.js](../../examples/bilkent/center/dining-station.js).
+
 ## A room furnished by its use, in a style of my own: a study, a tavern, an office, a class, a waiting room, a canteen, a large kitchen, a laboratory, a shop of a mall
 
 `furnishRoom` of `geometry/rooms/room-uses.js` ([Groups and places](place.md)). A room furnished by its use: a study, a bedchamber, a hall to eat in. A use is a list of what stands in such a room and where, and a style is told to all of it at once. A world gives a use of its own as a list like these, with its own kinds in it.
@@ -170,7 +208,7 @@ const room = startRoom('hall', { x: 0, z: 0 });
 furnishRoom(room, 'diningHall', { wide: 6, deep: 5, style: { wood: 0x5a4030 } });
 ```
 
-**Gives back:** What stands where, where in the world a flame burns, `[x, y, z]`, for the page's lamps; and `beyond`, what a bay is to leave free (its `taken`): the places before what hangs on the wall behind it; and `missing`, what the use needs (`needed`) and found no place here. **Shown by:** [bilkent/buildings/sn-sl.js](../../examples/bilkent/buildings/sn-sl.js), [bilkent/center/shops.js](../../examples/bilkent/center/shops.js).
+**Gives back:** What stands where, where in the world a flame burns, `[x, y, z]`, for the page's lamps; and `beyond`, what a bay is to leave free (its `taken`): the places before what hangs on the wall behind it; and `missing`, what the use needs (`needed`) and found no place here. **Shown by:** [bilkent/buildings/sn-sl.js](../../examples/bilkent/buildings/sn-sl.js), [scenes-room.js](../../examples/scenes-room.js).
 
 **Made of:**
 
