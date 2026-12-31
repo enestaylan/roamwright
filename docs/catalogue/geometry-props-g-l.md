@@ -617,6 +617,10 @@ displayShelves(into, { goods: 'bottles', wide: 1.2, high: 2, metal: 0x4a3626 });
 displayShelves(into, { wide: 1.8, bays: 0.9, says: ['TEA', 'COFFEE'], sign: 0x1f3b30 }); // with a name over each stretch
 ```
 
+**Made of:**
+
+- `geometry/props/shelf-books.js`: Stands books on a shelf, each unlike the next (`shelveBooks`): told, where the room has a painter for its goods, and else as solids.
+
 ## Something to hold that is neither a tool nor a weapon
 
 `tankard` of `geometry/props/held-parts.js` ([Parts](part.md)). Parts of what is held that is neither haft nor blade: a pipe's bowl, a tankard, a tray, a book, tongs, a throwing star's points, a grapnel and its line. In the frame of the hand, as tool-parts.js says.

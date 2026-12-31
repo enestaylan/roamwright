@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { CITY_AIR, GLOW_OVER_TOWN, createCityAir } from '../rendering/towns/city-air.js';
 import { awakeAt, cityGlassUniforms } from '../rendering/towns/city-glass.js';
 import { resolveSkyPalette } from '../rendering/sky/day-cycle-defaults.js';
-import { OPEN_PLACE, backLight, cityUniforms } from '../rendering/towns/city-material.js';
+import { OPEN_PLACE, backLight, cityUniforms, coverUnderSky } from '../rendering/towns/city-material.js';
 
 const picture = new THREE.Texture();
 /** A sky with no more of it than the town reads. */
@@ -131,5 +131,11 @@ test("in an open place the shade has the colour of its sky, and by night both ha
   assert.ok(open.uCovered.value.x > 1.3 * open.uCovered.value.z, 'deep under leaves the light is that of the sunlit ground');
   const brightness = ({ x, y, z }) => 0.2126 * x + 0.7152 * y + 0.0722 * z;
   assert.ok(Math.abs(brightness(open.uCovered.value) - brightness(street.uCovered.value)) < 0.01, "as deep as a street's");
+  coverUnderSky(open, { r: 0.04, b: 0.265 });
+  assert.deepEqual(open.uCovered.value.toArray(), [...OPEN_PLACE.covered], 'a clear sky');
+  coverUnderSky(open, { r: 0.35, b: 0.45 });
+  assert.ok(open.uCovered.value.x < 1.2 * open.uCovered.value.z, 'a grey one has no blue to take out');
+  coverUnderSky(street, { r: 0.35, b: 0.45 });
+  assert.deepEqual(street.uCovered.value.toArray(), [0.62, 0.53, 0.44], "a street's fronts are the same under both");
   assert.match(backLight('citySky'), /mix\(uCovered, vec3\(0\.6200,0\.5300,0\.4400\), uNight\)/);
 });

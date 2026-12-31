@@ -17,14 +17,16 @@
  * @module
  */
 import { sidesFor } from '../meshes/round-sides.js';
-import { CityFaces, OPEN_SKY, SIDE, SURFACE, tileSeed, wallFrame } from '../builder/city-surface.js';
+import { CityFaces, OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { stuffOver, stuffSeed } from '../builder/stuff-seeds.js';
 import { C } from '../builder/primitives.js';
 import { layFlight } from '../ground/outdoor-flight.js';
 import { lampsOnLevel } from '../../math/light/interior-bake.js';
-import { convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
+import { convexParts, cutBy, griddedParts } from '../../math/plane/polygon-cut.js';
 import { insidePolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { SLAB, ceilingOf } from './plan-rooms.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
+import { sheenOf, thrownBack } from './floor-gleams.js';
 import { laidFloor } from './floor-stripes.js';
 import { trimFascia } from './gallery-trim.js';
 import { innerWalls, stepBetween } from './inner-walls.js';
@@ -59,8 +61,8 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   LAMP_CASE = 0xdadad6,
   SILL = Object.freeze({ surface: 'paint', colour: 0xd9d5ca, wear: 0.2 });
 
-const use = (faces, { surface = 'paint', colour = 0xe6e2d8, wear = 0.2, seed = 0, tile }) =>
-    faces.use(SURFACE[surface], C(colour), wear, tile === undefined ? seed : tileSeed(tile)),
+const use = (faces, { surface = 'paint', colour = 0xe6e2d8, wear = 0.2, seed, slab, tile }) =>
+    faces.use(SURFACE[surface], C(colour), wear, stuffSeed({ surface, slab, tile }, seed)),
   farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
 
 // The light that comes in by an opening, for the bake.
@@ -71,32 +73,6 @@ const lightFrom = (frame, { u0, u1, v0, v1 }, out, weight) => {
     ...{ w: u1 - u0, h: v1 - v0, nx: frame.nx, ny: 0, nz: frame.nz, weight },
   };
 };
-
-// Convex pieces cut into squares of the plan.
-function gridded(parts) {
-  const pieces = [];
-  for (const part of parts) {
-    let rest = [part];
-    for (const axis of [0, 1]) {
-      const values = part.map(point => point[axis]),
-        [low, high] = [Math.min(...values), Math.max(...values)],
-        count = Math.ceil((high - low) / FIELD);
-      const done = [];
-      for (let i = 1; i < count; i++) {
-        const value = low + ((high - low) * i) / count,
-          line = axis ? [[-1e4, value], [1e4, value]] : [[value, 1e4], [value, -1e4]]; // prettier-ignore
-        rest = rest.flatMap(piece => {
-          const { left, right } = splitByLine(piece, ...line);
-          if (left) done.push(left);
-          return right ? [right] : [];
-        });
-      }
-      rest = [...done, ...rest];
-    }
-    pieces.push(...rest);
-  }
-  return pieces;
-}
 
 // A level face over a convex piece, looking up or down.
 function level(faces, piece, y, looks, turn = 0) {
@@ -159,7 +135,7 @@ const lowestUnder = room => (room.under ? lowestUnder(room.under) : room.y);
 const stuffAt = (room, middle) => {
   const own = (room.told.walls ?? []).filter(({ near }) => farFrom(near, middle) < 1e3),
     nearest = own.reduce((best, each) => (!best || farFrom(each.near, middle) < farFrom(best.near, middle) ? each : best), null);
-  return nearest && farFrom(nearest.near, middle) < 2 ? { ...room.wall, ...nearest } : room.wall;
+  return nearest && farFrom(nearest.near, middle) < 2 ? stuffOver(room.wall, nearest) : room.wall;
 };
 
 const widerBy = ({ u0, u1, v0, v1 }, by) => ({ u0: u0 - by, u1: u1 + by, v0: v0 - by, v1: v1 + by });
@@ -179,13 +155,13 @@ function coatsOf(room, stuff, foot, top) {
       const { every = 0.6, high: width = 0.012 } = joints;
       if (!(every > width && width >= 0.002)) throw new RangeError('Wall joints need a gap of at least 2 mm, less than their spacing');
       for (let y = low + every; y < high; y += every) {
-        coats.push({ ...coat, up: [low, y - width] }, { ...coat, ...joints, up: [y - width, y] });
+        coats.push({ ...coat, up: [low, y - width] }, { ...stuffOver(coat, joints), up: [y - width, y] });
         low = y;
       }
     }
     coats.push({ ...coat, up: [low, high] });
   };
-  if (dado) finish({ ...stuff, ...dado }, foot, band);
+  if (dado) finish(stuffOver(stuff, dado), foot, band);
   finish(stuff, band, top);
   return { dado, band, coats };
 }
@@ -214,14 +190,14 @@ function edgeBetween(piece, next) {
  * @param {ReturnType<import('./building-plan.js').readBuilding>} building
  * @param {object} cell One of its `cells`.
  * @param {{ bars?: number }} [look] The colour of the bars of its glass walls, sRGB.
- * @returns {{ faces: CityFaces, panes: CityFaces, windows: object[], lamps: object[], occluders: object[], bounds: object, floors: Map<number, number[][][]> }} In the plan's
+ * @returns {{ faces: CityFaces, panes: CityFaces, windows: object[], lamps: object[], occluders: object[], bounds: object, floors: Map<number, number[][][]>, gleams: object[] }} In the plan's
  *   frame: the faces of all that does not move, those of glass between rooms, and what its light is worked out from (`bakeInteriorLight`). `floors` has the floor of each of
- *   its rooms within the walls, by the room's number.
+ *   its rooms within the walls, by the room's number; `gleams`, the lamps its polished floors mirror (`floorGleams`).
  */
 export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   const faces = new CityFaces(),
     panes = new CityFaces({ panes: true }),
-    [windows, lamps, occluders] = [[], [], []],
+    [windows, lamps, occluders, gleams] = [[], [], [], []],
     floors = new Map(),
     { rooms, stairs } = building,
     box = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, y0: cell.y0, y1: cell.y1 };
@@ -237,9 +213,10 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       Object.assign(box, { x0: Math.min(box.x0, x), x1: Math.max(box.x1, x), z0: Math.min(box.z0, z), z1: Math.max(box.z1, z) });
     faces.place(wallFrame([0, 0], [1, 0], 0).frame, OPEN_SKY);
     if (!room.over && !room.court) {
-      for (const { stuff, parts } of laidFloor(floorOf(room, within), room.floor)) {
+      for (const [i, { stuff, parts }] of laidFloor(floorOf(room, within), room.floor).entries()) {
         use(faces, stuff);
-        for (const piece of gridded(parts)) level(faces, piece, room.y, 1, stuff.turn);
+        // a narrow strip has too few corners by itself to carry the light of one lamp evenly
+        for (const piece of griddedParts(parts, i ? FIELD * 0.55 : FIELD)) level(faces, piece, room.y, 1, stuff.turn);
       }
     }
     const covered = ceilingParts(building, room, within);
@@ -253,7 +230,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     const { boards, beams } = room.ceiling ?? {},
       heightAt = room.lid?.at ?? (() => lid);
     if (room.lid || boards) buildCeiling(room, covered, { boards, lid });
-    else for (const piece of gridded(covered)) level(faces, piece, lid, -1);
+    else for (const piece of griddedParts(covered)) level(faces, piece, lid, -1);
     if (beams) layBeams(faces, beams, heightAt);
     const walled = [faces, panes].map(built => built.faces);
     if (room.isOpenAbove) {
@@ -302,7 +279,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     }
     for (const { x, z, wide, round, told } of columnsOf(room)) {
       faces.place({ x, y: 0, z, ax: 1, az: 0, nx: 0, nz: 1 }, OPEN_SKY);
-      const finish = { ...room.wall, ...told },
+      const finish = stuffOver(room.wall, told),
         middle = (room.y + top) / 2,
         // in courses, or painted darker up to where hands and chairs reach
         isCoated = Boolean(told.joints || told.dado),
@@ -483,7 +460,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     use(faces, room.ceiling);
     for (const { piece, at, plane } of pieces) {
       const own = !boards || (isBare && !plane) ? [piece] : plain.map(hole => cutBy(piece, hole).inside).filter(Boolean);
-      for (const part of gridded(own)) lay(faces, part, at, -1);
+      for (const part of griddedParts(own)) lay(faces, part, at, -1);
     }
     for (const { from, to, low, top } of room.lid?.steps(open) ?? []) {
       const { frame, length } = wallFrame(from, to, 0);
@@ -496,7 +473,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   }
 
   function hangLamps(room, covered, lid) {
-    const { colour, power, size, rim } = room.lamps,
+    const { colour, power, size, rim, bounce = 0 } = room.lamps,
       shine = C(colour),
       places = lampPlaces(room, covered),
       // The casing reaches the slab across an open joint. Its glass stays below the boards.
@@ -511,7 +488,11 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         range: Math.max(LAMP_REACH, deep * 2.2),
         down: DOWN,
       })),
-      strength = power * Math.min(STRONGEST, LEVEL / levelUnder(lit, covered, lid - deep + WORKTOP));
+      strength = power * Math.min(STRONGEST, LEVEL / levelUnder(lit, covered, lid - deep + WORKTOP)),
+      back =
+        bounce && lit.length
+          ? thrownBack(covered, { floor: room.floor?.colour ?? 0x8f8b84, shine, bounce, power, many: lit.length, y: lid - deep })
+          : null;
     for (const { x, z, long, wide, high = lid } of places) {
       if (typeof size === 'number' && rim) {
         layFlushLamps(faces, {
@@ -551,7 +532,15 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       faces.use(SURFACE.signal, shine, 0, 0);
       faces.slab([-long / 2, long / 2], [high - drop - 0.05, high], [-wide / 2, wide / 2], SIDE.bottom);
     }
-    for (const lamp of lit) lamps.push({ ...lamp, r: shine[0], g: shine[1], b: shine[2], power: strength });
+    const sheen = sheenOf(room.floor ?? {});
+    if (sheen !== null && !room.over && !room.under) {
+      const points = covered.flat(),
+        [xs, zs] = [0, 1].map(axis => points.map(point => point[axis])),
+        bounds = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+      for (const { x, z, long, wide, high = lid } of places)
+        gleams.push({ x, z, long, wide, y: room.y, up: high - drop - room.y, isRound: typeof size === 'number', sheen, room: bounds });
+    }
+    for (const lamp of lit) lamps.push({ ...lamp, r: shine[0], g: shine[1], b: shine[2], power: strength, back });
   }
 
   for (const room of cell.rooms) for (const approach of room.approaches ?? []) layFlight(approach.flight).build(faces);
@@ -579,5 +568,5 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     [look.filled ? rails.filter(rail => !isHere(rail.room) && isHere(rail.before)) : [], { back: false }],
   ])
     for (const each of joinRails(some)) buildRail(faces, each, finish, seen);
-  return { faces, panes, windows, lamps, occluders, bounds: box, floors };
+  return { faces, panes, windows, lamps, occluders, bounds: box, floors, gleams };
 }

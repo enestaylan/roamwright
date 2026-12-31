@@ -2510,6 +2510,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `planSprings` of `geometry/land/stream-springs.js`: [its smallest example](geometry-land-s-z.md#a-spring-where-a-stream-comes-out-of-the-hill-with-wet-ground-and-stones-about-it).
 
+## A square leather armchair for a lobby, a lounge or a reading room
+
+`clubChair` of `geometry/props/club-chair.js`: [its smallest example](geometry-props-a-f.md#a-square-leather-armchair-for-a-lobby-a-lounge-or-a-reading-room).
+
 ## A square lit by its screens and advertisements, by day, at dusk and by night
 
 `createLitScreens` of `rendering/light/lit-screens.js`: [its smallest example](rendering-light.md#a-square-lit-by-its-screens-and-advertisements-by-day-at-dusk-and-by-night).
@@ -2561,6 +2565,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A steel arch with lettering between piers, a word round a circle, a polygonal badge with a round hole
 
 `archFrame` of `geometry/props/arch-sign.js`: [its smallest example](geometry-props-a-f.md#a-steel-arch-with-lettering-between-piers-a-word-round-a-circle-a-polygonal-badge-with-a-round-hole).
+
+## A steep bank faced with concrete or stone, below a street or behind a yard
+
+`buildBankFacing` of `geometry/towns/bank-facing.js`: [its smallest example](geometry-towns-a-f.md#a-steep-bank-faced-with-concrete-or-stone-below-a-street-or-behind-a-yard).
 
 ## A steep cut in a hillside held by weathered concrete, with a guarded upper edge
 
@@ -3797,6 +3805,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Ladles on a rail, knives on a rack, a chopping board, a pile of plates, a rack of glasses, bottles on a shelf, salt and napkins, a price card
 
 `hookRail` of `geometry/props/cookware-parts.js`: [its smallest example](geometry-props-a-f.md#ladles-on-a-rail-knives-on-a-rack-a-chopping-board-a-pile-of-plates-a-rack-of-glasses-bottles-on-a-shelf-salt-and-napkins-a-price-card).
+
+## Lamps mirrored in a floor of polished marble or terrazzo
+
+`sheenOf` of `geometry/premises/floor-gleams.js`: [its smallest example](geometry-premises-a-f.md#lamps-mirrored-in-a-floor-of-polished-marble-or-terrazzo).
 
 ## Lanterns, flags and nets that swing as the ship rolls
 

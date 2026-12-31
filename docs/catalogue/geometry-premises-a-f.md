@@ -320,6 +320,19 @@ balconyPlaces(balconies, { length: 24, levels: [0, 3, 6, 9] }).length; // 6
 
 **Gives back:** `storey` is counted from the lowest cellar, as in a hole.
 
+## Lamps mirrored in a floor of polished marble or terrazzo
+
+`sheenOf` of `geometry/premises/floor-gleams.js` ([Parts](part.md)). Where a polished floor mirrors the lamps of its ceiling: for each lamp its place, its size and how high it hangs over which floor, and how smooth that is, as `gleamMaterial` (rendering/premises/gleam-material.js) draws them. Worker-safe.
+
+```js
+import { floorGleams, sheenOf } from 'roamwright/geometry/premises/floor-gleams.js';
+
+const sheen = sheenOf({ surface: 'marble', wear: 0.1 }); // 0.011: how far the light spreads, radians
+floorGleams([{ x: 2, z: 3, up: 3.2, long: 0.2, wide: 0.2, isRound: true, y: 0, sheen, room: [0, 0, 6, 8] }]);
+```
+
+**Gives back:** Radians, or null for a dull one.
+
 ## Light out of doors and windows on the ground before a house by night
 
 `frontGlows` of `geometry/premises/front-glows.js` ([Parts](part.md)). What light falls out of a house's doors and low windows by night onto the ground before them, as `lightStreets` (rendering/towns/street-light-map.js) takes it as `more`.
