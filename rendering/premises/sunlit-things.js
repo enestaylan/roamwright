@@ -56,13 +56,18 @@ export function isLitBy({ x, y, z, w, h, nx, ny = 0, nz }, { min, max }, to) {
 
 // The box round each piece of a geometry.
 function piecesOf({ index, attributes: { position: at } }) {
+  // (straight from the arrays where they are plain: there are tens of thousands of corners in a room, and it is let in between two frames)
   const corners = index?.count ?? at.count,
+    points = at.isInterleavedBufferAttribute || at.normalized ? null : at.array,
+    order = index?.array,
     point = new THREE.Vector3(),
     boxes = [];
   for (let from = 0; from < corners; from += PIECE * 3) {
     const box = new THREE.Box3();
-    for (let i = from; i < Math.min(corners, from + PIECE * 3); i++)
-      box.expandByPoint(point.fromBufferAttribute(at, index ? index.getX(i) : i));
+    for (let i = from, to = Math.min(corners, from + PIECE * 3); i < to; i++) {
+      const corner = order ? order[i] : i;
+      box.expandByPoint(points ? point.fromArray(points, corner * 3) : point.fromBufferAttribute(at, corner));
+    }
     boxes.push(box);
   }
   return boxes;
