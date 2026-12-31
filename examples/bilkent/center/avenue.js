@@ -127,10 +127,12 @@ function gateApproach({ line, width }, rise) {
  * @param {object} road One carriageway.
  * @param {string} road.leg Its direction along the avenue.
  * @param {number[][]} road.line Centre line in metres.
+ * @param {string} [road.arm] Which approach to the lights.
  * @param {boolean} [road.hill=false] Use the crossings from the library up the hill to the gate.
  * @returns {object[]} Places of the zebra crossings, with the stop bar and any speed hump in metres along the road from the crossing.
  */
-export function avenueCrossings({ leg, line, hill }) {
+export function avenueCrossings({ leg, arm, line, hill }) {
+  if (arm === 'lights in' || arm === 'lights out') return [{ ...nearestOnLine(line, 670.5, -1579), stop: -2.5, hump: 0 }];
   if (hill) return (leg === 'out' ? BARS_UPHILL : BARS_DOWNHILL).map(([x, z]) => ({ ...nearestOnLine(line, x, z), stop: -2.5, hump: 0 }));
   const gate = AT_GATE[leg],
     stations = gate ?? (onEast(leg) ? ON_EAST : []);

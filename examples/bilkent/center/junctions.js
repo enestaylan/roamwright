@@ -14,6 +14,9 @@ const PAVED = { surface: 'asphalt', colour: 0xa09d9a, wear: 0.24, group: 'paving
     { x0: 675, z0: -1510, size: 150 },
     { x0: 935, z0: -1765, size: 165 },
   ],
+  // The wedge on the way in from Ankuva extends west beyond the lights.
+  // Trace the entire loop for its paving, keeping the turns of the road as mapped.
+  ISLAND_BOXES = [...LIGHTS, { x0: 650, z0: -1500, size: 65 }],
   BREAKS = [
     { x0: 440, z0: -1335, size: 90 },
     { x0: 1150, z0: -1350, size: 75 },
@@ -78,7 +81,7 @@ export function junctionAreas(roads, asphalt) {
     joints = roads.flatMap(({ leg, line, width }) => (leg ? [] : [line[0], line.at(-1)].map(([x, z]) => roundOutline(x, z, width / 2))));
   return {
     sweeps,
-    islands: LIGHTS.flatMap(box => trafficIslands(all, box))
+    islands: ISLAND_BOXES.flatMap(box => trafficIslands(all, box))
       .filter(({ depth }) => depth < ISLAND)
       .map(({ points }) => ({ ...PAVED, points })),
     corners: [

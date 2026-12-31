@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { ballCradle, BALL_RADIUS } from '../geometry/props/ball-return.js';
+import { bowlingSize } from '../geometry/props/bowling-lanes.js';
+import { createBowlingGame } from '../motion/towns/bowling-game.js';
+import { holdAt } from '../motion/crowds/crowd-hold.js';
 import * as THREE from 'three';
 import { createFigureBuilder } from '../geometry/people/figure-body.js';
 import { geometryOf } from '../geometry/meshes/geometry-view.js';
@@ -75,4 +79,29 @@ test('no two of a crowd walk alike, and a people walks in the style its row give
     march = walkAt(poser, member(), 0, 1.3, 'soldier');
   assert.ok(march.arm > plain.arm * 1.1, 'a marcher swings the arms further');
   assert.ok(Math.abs(march.hipTurn) < Math.abs(plain.hipTurn), 'and holds the hips squarer');
+});
+
+test('a bowler takes the ball off the rails and the swinging hand lets go just over the foul line', () => {
+  const poser = createCrowdPoser();
+  for (const side of [-1, 1]) {
+    const game = createBowlingGame({ lane: { x: 0, z: 0, side }, offset: -3.5 }),
+      player = new CrowdFigure({ ...game.figures[0], stride: 1.4 }),
+      motion = crowdMotion(),
+      [x, y, z] = ballCradle(side > 0 ? 4 : 5),
+      { axis } = bowlingSize();
+    game.figures[0] = player;
+    for (let i = 0; i <= 210; i++) {
+      if (i) game.update(1 / 60);
+      motion.t = i / 60;
+      motion.speed = player.speed;
+      motion.focus = player.role;
+      motion.phase = (player.travel / player.stride) % 1;
+      poser(player, variant, 0, motion, row);
+      holdAt(player, { x: player.ax, y: 0, z: player.az, ry: player.dir, rx: 0, s: 1 }, true, i);
+      const hand = player.held;
+      assert.ok(hand.y > BALL_RADIUS);
+      if (i === 0) assert.ok(Math.hypot(hand.x - x, hand.y - y, hand.z - z - 4.15) < 0.01);
+      if (i === 210) assert.ok(Math.hypot(hand.x - side * axis, hand.y - BALL_RADIUS - 0.042, hand.z) < 0.025);
+    }
+  }
 });

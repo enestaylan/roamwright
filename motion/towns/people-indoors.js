@@ -193,14 +193,15 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
  * People enter and leave by stairs and unbarred outer doors.
  *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
- * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, line?: number[][], serves?: number, spots?: number[][], rest?: string, busy?: number, dressedFor?: string, isAlone?: boolean, isApart?: boolean, works?: string, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], along?: number[][][], stays?: import('./place-spots.js').Stay[], rite?: { name: string, hours?: number | [number, number][] }, looks?: string[], teacher?: string, staff?: boolean }[]} rows Each a `room` by its name on a
+ * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, line?: number[][], serves?: number, spots?: number[][], rest?: string, busy?: number, dressedFor?: string, isAlone?: boolean, isApart?: boolean, works?: string, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], along?: number[][][], stays?: import('./place-spots.js').Stay[], rite?: { name: string, hours?: number | [number, number][] }, looks?: string[], teacher?: string, staff?: boolean | number, together?: number[] }[]} rows Each a `room` by its name on a
  *   `storey` (0, the ground floor, unless told), what they do there, a word of `INDOORS` or its own weights, and what `share` of the seats is taken or how `many` people there are; `hours` when,
  *   as `shareAt` reads them; `seats` only on these things. With `stays` nobody is on the seats, but on these spots, in the building's own frame and `y` over the room's floor: those in what stands there are left out, and
  *   a stay keeps what it tells itself of its `rest`, `at`, `minutes`, `hours` and `rite`; `share` is of all of them then. `rite` is what all of a row keep together (`RITES`, motion/people/rites.js), on their seats too. `looks` names what those of the row wear, one of these each, among the looks of the world's people (`dressedPeople`).
- *   Who does `shop` stands before the shelves and counters of the room and waits at its tills (the `stands` of its things); `along`, lines `[[x, z], ...]` in the plan's own metres, are where one walks in a room, in place of the
+ *   Who does `shop` stands before the shelves and counters of the room and waits at its tills (the `stands` of its things). With `isApart` choose only `many` browsing spots, leaving the queues intact; `along`, lines `[[x, z], ...]` in the plan's own metres, are where one walks in a room, in place of the
  *   way along its front: of a room of a shape, or with things in it that the plain ones would go through, or the aisles of a market. Two that no way joins, before a row of tills and behind it, get the shortest way between them. `[]` where the lines told with another room go on through this one. A row that `does: 'pass'` tells how many go along the corridors at its `hours`, and with a `room` and its `along` only where one goes there.
  *   In place of the seats a row tells `spots`, `[x, z, yaw, height]` in the plan's metres, and how they `rest` there (`wait` unless told, `look`, `phone`, `bend`, `talk`, `ground`, `cross`); or the `line` people wait in, from the counter back, and how many seconds each is served, `serves`.
- *   Behind the counters and at the tills of each room so named somebody works, as long as anyone comes; not with `staff: false`.
+ *   Behind the counters and at the tills of each room so named somebody works, as long as anyone comes; not with `staff: false`. A number limits ordinary counter posts in order. Tills with queues always keep their cashiers.
+ *   On a pass row, `together` overrides the usual shares of singles, pairs and threes in its crowd. For a family crossing together use `{ does: 'pass', many: 2, looks: ['adult', 'child'], together: [0, 1, 0] }`. Give a late crowd the same `looks` before dressing it.
  *   A `dressedFor` role reserves individual stations for people in that outfit, as at a laboratory bench. Include them in the house’s `dressed` counts.
  *   With a `teacher`, the name of a look, somebody stands before those who sit there and at the board, at the same hours.
  * @param {object} [o]
@@ -390,9 +391,12 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       }
     }
     // Who works behind the counters and at the tills of a room, as long as anyone comes there.
-    function postsOf(stands, { hours }) {
+    function postsOf(stands, { hours, staff }) {
+      // Even a short shift needs a cashier at every open till.
+      const tills = typeof staff === 'number' ? new Set(stands.filter(stand => stand.line).map(stand => stand.thing)) : null;
+      let remaining = staff;
       return stands
-        .filter(({ staff }) => staff)
+        .filter(stand => stand.staff && (!tills || tills.has(stand.thing) || remaining-- > 0))
         .map(({ staff: look, x: px, z: pz, y: py, yaw, does: { rest = 0, ...at } }) => ({
           ...{ look, at: { ...at, '': rest }, y: building.y + py, spots: [[...put(px, pz), yaw + building.turn]] },
           ...(Array.isArray(hours) && { hours: hours.map(([hour, share]) => [hour, share > 0 ? 1 : 0]) }),
@@ -407,7 +411,8 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         ),
         isOpen = ({ x, z }) => within.some(part => insidePolygon(part, x, z)) && AROUND.every(([dx, dz]) => obstacle(x + dx, z + dz) < 0),
         all = fitted.stands.filter(stand => !stand.staff && (!row.seats || row.seats.includes(stand.thing))),
-        spots = all.filter(stand => !stand.line && isOpen(stand)),
+        free = all.filter(stand => !stand.line && isOpen(stand)),
+        spots = row.isApart ? drawnFrom(free, row.many ?? 1, random) : free,
         wanted = Math.min(spots.length, row.many ?? Math.round(spots.length * (row.share ?? 0.25)));
       if (wanted) seated.push({ many: wanted, hours: row.hours, at: put(spots[0].x, spots[0].z) });
       const busy = busyOf(wanted / Math.max(1, spots.length), row.minutes ?? own.minutes);
@@ -439,7 +444,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
             hours: row.hours,
           });
     }
-    const passes = here.filter(({ does }) => does === 'pass').map(({ many = 12, hours }) => ({ many, hours }));
+    const passes = here.filter(({ does }) => does === 'pass').map(({ many = 12, hours, together }) => ({ many, hours, together }));
     // A small stairwell has no walking line of its own. Each wing opens onto it separately,
     // so sending everyone to the door nearest the flight would leave the other wing empty.
     const entered = new Set(),
@@ -486,7 +491,11 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         },
         day: dayOf(part.seated, part.passes),
         manners: {
-          ...{ ...PLACE_PEOPLE, together: togetherOf(shares, passing), settlers: count / Math.max(1, count + passing) },
+          ...{
+            ...PLACE_PEOPLE,
+            together: part.passes.find(row => row.together)?.together ?? togetherOf(shares, passing),
+            settlers: count / Math.max(1, count + passing),
+          },
           ...dressedOf(shares),
           ...(part.queues.some(queue => queue.through) && { carries: SHOPPERS }),
         },

@@ -71,8 +71,8 @@ export const lookSeed = index => 481 + index * 29;
 /**
  * What a crowd's members are dressed by.
  * @typedef {object} CrowdDress
- * @property {(member: { role?: string, dressedFor?: string, held?: any, inRoom?: boolean }, index: number, pick: (index: number, salt: number, list: number[]) => number) => number} lookOf
- *   A member's look, by its place in the table: of those for what it is `dressedFor`, where there are any, whatever its role is meanwhile.
+ * @property {(member: { role?: string, dressedFor?: string, held?: any, play?: { grip?: number[] }, inRoom?: boolean }, index: number, pick: (index: number, salt: number, list: number[]) => number) => number} lookOf
+ *   A member's look, by its place in the table: of those for what it is `dressedFor`, where there are any, whatever its role is meanwhile. A player whose game supplies the grip keeps this look while holding the ball.
  * @property {{ skins?: number[], hair?: number[], second?: number[] }} palette Its people's own colours; what is left out is the crowd's.
  * @property {boolean} [manyArmed] Whether they have more than two arms, whose bones take a second row of the pose texture.
  */
@@ -147,7 +147,7 @@ export function createCrowdDresser({ looks, kinds, byRole = DEFAULT_CROWD_ROLES,
     return {
       // (one of whom a look is told has that, where there is such a one)
       lookOf: (member, index, pick) => {
-        if (member.held) return indexOf(bearing);
+        if (member.held && !member.play?.grip) return indexOf(bearing);
         if (at.has(member.look)) return indexOf(member.look);
         const listOf = role => (member.inRoom ? byPart.get(`${role} indoors`) : undefined) ?? byPart.get(role);
         return pick(index, 38, (listOf(member.dressedFor) ?? listOf(member.role) ?? listOf('other'))());
