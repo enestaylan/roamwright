@@ -40,6 +40,8 @@ const OAK = 0x7a5534,
 const LEAF = {
   thick: [0.042, 0.008, 0.3, 'm'],
   panes: [null], // `[across, up]`: fields between stiles and rails; none for a flush leaf
+  blind: [[]], // rows of opaque infill in a glazed leaf, counted from the foot as on glazedFront
+  board: [null], // their colour, otherwise that of the frame
   fill: ['glass'], // of those fields: or 'panel'
   fret: [null], // applied lattice on both faces of a panel
   straps: [0, 0, 0.9], // length of each hinge strap as a share of the leaf
@@ -106,7 +108,9 @@ function ornament(builder, [x0, x1, y0, y1], { fret, color, detail }, hand, z) {
   }
 }
 
-/** One leaf of a door. Joints: `body`, the footprint as the leaf turns, `latch`, its free edge at the height of the hand, and `handles`, one on each face. */
+/** One leaf of a door. Joints: `body`, the footprint as the leaf turns, `latch`, its free edge at the height of the hand, and `handles`, one on each face.
+ * Use `hungLeaf(into, { panes: [1, 2], blind: [0], board: 0xbcc2c3 })` for a solid lower row under a clear light.
+ */
 export const hungLeaf = definePart(
   'hungLeaf',
   {
@@ -141,8 +145,15 @@ export const hungLeaf = definePart(
           const y = fields[k * panes[0]][2];
           for (const [x0, x1] of fields.slice(0, panes[0])) put(x0, x1, y - bar, y, -z * 0.8, z * 0.8);
         }
-        if (fill === 'glass') clear.push(...fields);
-        else
+        if (fill === 'glass' && !own.blind.length) clear.push(...fields);
+        else if (fill === 'glass') {
+          // A screened shop door carries its lower panels with it as it slides or swings.
+          const panel = own.board === null ? put : handed(builder, own, own.board, hand);
+          for (const [i, field] of fields.entries()) {
+            if (own.blind.includes(Math.floor(i / panes[0]))) panel(...field, -z * 0.35, z * 0.35);
+            else clear.push(field);
+          }
+        } else
           for (const [x0, x1, y0, y1] of fields) {
             put(x0, x1, y0, y1, -z * 0.35, z * 0.35, { tone: 0.94 });
             if (own.fret) {
