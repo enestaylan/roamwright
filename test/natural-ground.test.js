@@ -36,6 +36,27 @@ test('each country lies as it says, and rows of data lie softly over it', () => 
   assert.ok(edge.filter(share => share > 0.05 && share < 0.95).length > 8, 'it wears out over metres, not at a line');
 });
 
+test('the border of an area strays in bays when it is told to, as far as told and no farther', () => {
+  const field = { points: [[-200, 0], [200, 0], [200, 200], [-200, 200]], soft: 4, dry: 1, damp: 0 }, // prettier-ignore
+    borderOf = more => {
+      const { at } = createNaturalCover({ country: 'lawn', areas: [{ ...field, ...more }] });
+      // for each place along it, where one is half way over
+      return Array.from(
+        { length: 76 },
+        (_, i) => Array.from({ length: 121 }, (_, k) => k * 0.5 - 30).find(z => at(i * 5 - 188, z, [])[0] > 0.6) ?? 99,
+      );
+    },
+    reach = line => Math.max(...line) - Math.min(...line),
+    [plain, strayed] = [borderOf({}), borderOf({ strays: 14 })];
+  assert.ok(reach(plain) < 7, `${reach(plain)} m`);
+  assert.ok(reach(strayed) > 14 && Math.max(...strayed.map(Math.abs)) < 14 + 7, `${reach(strayed)} m`);
+  // in long bays, not in teeth
+  assert.ok(
+    strayed.slice(1).every((z, i) => Math.abs(z - strayed[i]) < 9),
+    strayed.join(' '),
+  );
+});
+
 test('an area brings the tones of its own soil, and they go over into the country', () => {
   const needles = 0x8a5a3c,
     given = { country: 'lawn', areas: [{ x: 0, z: 0, radius: 10, soft: 4, dry: 1, damp: 0, tones: { straw: needles } }] },

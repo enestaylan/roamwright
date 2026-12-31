@@ -50,6 +50,7 @@ export const AREA_FIELDS = Object.freeze({
   'z?': 'number', // and to the south
   'radius?': 'number', // and how far it reaches from there, metres
   'soft?': 'number', // metres over which it passes into what lies round it: 3 unless given
+  'strays?': 'number', // metres its border wanders to either side in long bays, so that a line told by few points is no straight edge: 0 unless given
   'dry?': 'number', // 0 to 1: green, or cured to straw
   'damp?': 'number', // 0 to 1: rank and dark
   'stony?': 'number', // 0 to 1: its soil is stones
@@ -80,6 +81,7 @@ const SHARES = ['dry', 'damp', 'stony', 'worn'],
   WAY = { width: 1.1, soft: 0.9, worn: 1 },
   CELL = 24, // metres a side of the squares the rows are looked up by
   STRAY = 0.55, // of its soft edge, how far a border strays to either side
+  BAY = 4.5, // of what a border strays, how long its bays are
   HELD_SOFT = 1.4; // of the way between two points it is held at, the least a soft edge may be
 
 const bytesOf = hex => [hex >> 16, (hex >> 8) & 255, hex & 255];
@@ -87,9 +89,10 @@ const bytesOf = hex => [hex >> 16, (hex >> 8) & 255, hex & 255];
 // it says. `isIn` tells whether a point is within its outline, if it has one.
 function laid(row, { soft, stretches, reach = 0, isIn = null }) {
   const [xs, zs] = [0, 1].map(axis => stretches.flat().map(point => point[axis])),
-    out = reach + soft * (1 + STRAY);
+    { strays = 0 } = row,
+    out = reach + soft * (1 + STRAY) + strays;
   return {
-    ...{ soft, stretches, reach, isIn, out },
+    ...{ soft, stretches, reach, isIn, out, strays },
     says: SHARES.map(share => row[share] ?? null),
     tints: row.tones ? TONES.map(name => (row.tones[name] === undefined ? null : bytesOf(row.tones[name]))) : null,
     ...{ x0: Math.min(...xs) - out, x1: Math.max(...xs) + out, z0: Math.min(...zs) - out, z1: Math.max(...zs) + out },
@@ -190,6 +193,9 @@ export function createNaturalCover({
     rowsAt = bySquares(rows),
     leftAt = bySquares(unmown.map(({ tall = 1, ...row }) => wayOf({ ...row, worn: tall })));
 
+  // -1 to 1, in bays of about `long` metres with smaller ones in them
+  const bayAt = (x, z, long) =>
+    clamp((vnoise(x / long, z / long, 6) + 0.45 * vnoise((x / long) * 2.7, (z / long) * 2.7, 7) - 0.725) * 1.9, -1, 1);
   const at = (x, z, out) => sample(x, z, out, null);
   // the shares there, and into `tinted`, where it is given, the tones they are of
   function sample(x, z, out, tinted) {
@@ -204,8 +210,10 @@ export function createNaturalCover({
     const near = apart ? 0 : vnoise(x / 2.3, z / 2.3, 3) + 0.5 * vnoise(x / 0.9, z / 0.9, 4) - 0.75; // about -0.75 to 0.75
     for (const row of rowsAt(x, z)) {
       if (x < row.x0 || x > row.x1 || z < row.z0 || z > row.z1) continue;
-      const { soft, says, isWhole, tints: own } = row,
-        share = isWhole ? 1 : 1 - sstep(-soft * 0.35, soft, outside(row, x, z) + near * soft * STRAY);
+      const { soft, says, isWhole, strays, tints: own } = row,
+        share = isWhole
+          ? 1
+          : 1 - sstep(-soft * 0.35, soft, outside(row, x, z) + near * soft * STRAY + (strays && strays * bayAt(x, z, strays * BAY)));
       if (share <= 0) continue;
       for (let i = 0; i < 4; i++) if (says[i] !== null) out[i] = lerp(out[i], says[i], share);
       if (tinted && own) for (let i = 0; i < 12; i++) if (own[(i / 3) | 0]) tinted[i] = lerp(tinted[i], own[(i / 3) | 0][i % 3], share);

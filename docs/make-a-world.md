@@ -884,7 +884,7 @@ const hill = [[0, 0], [80, 0], [80, 50], [0, 50]],
   ]);
 const ground = {
   areas: [{ points: hill, surface: 'grass', colour: 0x84664a, covered: true }],
-  cover: createNaturalCover({ areas: [{ points: hill, soft: 4, dry: 0.9, tones: { straw: 0x84664a } }] }), // needles
+  cover: createNaturalCover({ areas: [{ points: hill, soft: 4, strays: 6, dry: 0.9, tones: { straw: 0x84664a } }] }), // needles, their border in bays
 };
 ```
 

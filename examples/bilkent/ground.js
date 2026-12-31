@@ -201,7 +201,8 @@ const grassOfCampus = () =>
       { points: SOUTH_FIELD.straw, soft: 18, dry: 0.95, damp: 0, worn: 0, tones: { straw: STEPPE.colour } },
       ...WOODS.map(line => ({
         points: readMapLine(line),
-        soft: 2.5,
+        soft: 3.5,
+        strays: line === PINE_BEND ? 0 : 4,
         damp: 0.05,
         ...(line === PINE_BEND ? { dry: 0.95, worn: 0.39, tones: { straw: 0xb89f80, earth: 0x998268 } } : { dry: 0.62, worn: 0.3 }),
       })),
