@@ -23,6 +23,7 @@ import { MARKET_BANK } from './around/market-bank.js';
 import { BOUGHS, DRUM } from './data/planting.js';
 import { BARE_SINCE, BARE_WITHIN } from './data/since-the-map.js';
 import { centerGrounds } from './center/grounds.js';
+import { lamps as wayLamps } from './mosque/way.js';
 import { avenueLamps, junctionPosts } from './center/roadside.js';
 import { builtAt, outlines } from './country.js';
 import { creepersOnWalls } from './creepers.js';
@@ -97,7 +98,7 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z) && !isPlayedO
  *   them bars the way; `trees`, `pits` and `low` as `plantedPlaces` tells them; `climbing`: what grows on the walls, as `low`; `blocks`: all of it as `createPlacePeople` takes it.
  */
 export function standingOn({ surfaceAt, groundAt }, roads) {
-  const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
+  const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...wayLamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
     isSoft = (x, z) => !isOdeon(x, z) && isSoil(surfaceAt(x, z)),
     barred = [...plans.flatMap(plan => lowDecks(plan, groundAt)), ...BARE_WITHIN],
     isOpen = (x, z) =>

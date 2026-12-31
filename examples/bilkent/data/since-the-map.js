@@ -78,31 +78,71 @@ const TONES = { grass: 0x6f7446, straw: 0x978d5e, earth: 0xdbcbae, stones: 0xe6d
 const LOTS = [
   {
     // rolled grit south of 61. Yurt
-    outline: read('36.2,600 47.7,590.7 60,583 76,585 82,592 77.5,599 77.5,639 74,655 63,662 53.4,665 32.8,656 26,650 26,636.6 13.3,623'),
-    cover: { soft: 3.2, dry: 0.98, damp: 0, stony: 0.42, worn: 0.93, tones: TONES },
+    line: '36.2,600 47.7,590.7 60,583 76,585 82,592 77.5,599 77.5,639 74,655 63,662 53.4,665 32.8,656 26,650 26,636.6 13.3,623',
+    cover: { soft: 3.2, dry: 0.98, damp: 0, stony: 0.42, worn: 0.93, tones: {} },
     earth: 0xb3a58e,
-    patches: [[60, 596, 7, 1.1], [40, 612, 9, 0.86], [66, 618, 8, 1.06], [50, 632, 10, 0.84], [68, 640, 6, 1.12], [36, 645, 7, 1.07], [56, 652, 6, 0.88]],
-    grown: [[58, 655, 5], [71, 652, 6], [30, 640, 3], [74, 604, 3], [44, 622, 2.4]],
-    wheels: ['24,625 36,618 48,607 60,598 71,594', '30,648 38,640 44,628 54,618 66,612 73,602', '58,590 62,602 60,616 52,630 48,644 52,655', '34,606 46,612 56,624 60,638 55,650'].map(read),
+    patches: [
+      [60, 596, 7, 1.1],
+      [40, 612, 9, 0.86],
+      [66, 618, 8, 1.06],
+      [50, 632, 10, 0.84],
+      [68, 640, 6, 1.12],
+      [36, 645, 7, 1.07],
+      [56, 652, 6, 0.88],
+    ],
+    grown: [
+      [58, 655, 5],
+      [71, 652, 6],
+      [30, 640, 3],
+      [74, 604, 3],
+      [44, 622, 2.4],
+    ],
+    wheels: [
+      '24,625 36,618 48,607 60,598 71,594',
+      '30,648 38,640 44,628 54,618 66,612 73,602',
+      '58,590 62,602 60,616 52,630 48,644 52,655',
+      '34,606 46,612 56,624 60,638 55,650',
+    ],
   },
   {
     // turned earth in the staff's quarter, with what the digger left
-    outline: read('31,-538 54,-535 71,-529 73,-521 63,-515 61,-503 52,-497 45,-512 29,-515 27.5,-525'),
-    cover: { soft: 2.8, dry: 0.95, damp: 0, stony: 0.5, worn: 0.95, tones: { ...TONES, earth: 0xcfae8b } },
+    line: '31,-538 54,-535 71,-529 73,-521 63,-515 61,-503 52,-497 45,-512 29,-515 27.5,-525',
+    cover: { soft: 2.8, dry: 0.95, damp: 0, stony: 0.5, worn: 0.95, tones: { earth: 0xcfae8b } },
     earth: 0xb09779,
-    patches: [[40, -528, 6, 1.1], [54, -520, 7, 0.84], [56, -506, 5, 0.9], [64, -524, 5, 1.08]],
-    grown: [[31, -520, 3], [68, -518, 2.6], [47, -533, 2.4]],
-    wheels: ['57,-501 56,-511 50,-520 41,-524 34,-526', '60,-505 60,-515 55,-525 46,-530'].map(read),
+    patches: [
+      [40, -528, 6, 1.1],
+      [54, -520, 7, 0.84],
+      [56, -506, 5, 0.9],
+      [64, -524, 5, 1.08],
+    ],
+    grown: [
+      [31, -520, 3],
+      [68, -518, 2.6],
+      [47, -533, 2.4],
+    ],
+    wheels: ['57,-501 56,-511 50,-520 41,-524 34,-526', '60,-505 60,-515 55,-525 46,-530'],
   },
   {
-    outline: read('112,-535 130,-544 138,-543 139,-529 153,-520 151,-513 127,-500 111,-500 101,-504 108,-520'),
-    cover: { soft: 2.8, dry: 0.95, damp: 0, stony: 0.45, worn: 0.96, tones: { ...TONES, earth: 0xc79b74 } },
+    line: '112,-535 130,-544 138,-543 139,-529 153,-520 151,-513 127,-500 111,-500 101,-504 108,-520',
+    cover: { soft: 2.8, dry: 0.95, damp: 0, stony: 0.45, worn: 0.96, tones: { earth: 0xc79b74 } },
     earth: 0xaa835f,
-    patches: [[120, -530, 7, 0.9], [130, -518, 7, 0.82], [114, -510, 6, 1.12], [142, -518, 5, 1.06]],
-    grown: [[106, -506, 3], [148, -515, 3], [134, -540, 3]],
-    wheels: ['112,-503 117,-513 126,-521 131,-532', '106,-508 112,-520 121,-528 127,-538'].map(read),
+    patches: [
+      [120, -530, 7, 0.9],
+      [130, -518, 7, 0.82],
+      [114, -510, 6, 1.12],
+      [142, -518, 5, 1.06],
+    ],
+    grown: [
+      [106, -506, 3],
+      [148, -515, 3],
+      [134, -540, 3],
+    ],
+    wheels: ['112,-503 117,-513 126,-521 131,-532', '106,-508 112,-520 121,-528 127,-538'],
   },
-].map((lot, seed) => bareLot({ ...lot, seed })); // prettier-ignore
+];
+const BARE_LOTS = LOTS.map(({ line, wheels, cover, ...lot }, seed) =>
+  bareLot({ ...lot, seed, outline: read(line), wheels: wheels.map(read), cover: { ...cover, tones: { ...TONES, ...cover.tones } } }),
+);
 
 // The gardens on the hill over the great car park, for `gardenPlots`: one worn clearing, and in it the beds, some of them green and some turned over.
 const CLEARING = read(
@@ -121,16 +161,16 @@ const CLEARING = read(
 
 /** The lots and the gardens together: `areas` of the ground, over any lawn of the map, `cover` for `createNaturalCover`, and `rows` of plants for `plantWays`. */
 export const LAID_BARE = {
-  areas: [...LOTS, GARDENS].flatMap(({ areas }) => areas),
-  cover: [...LOTS, GARDENS].flatMap(({ cover }) => cover),
-  rows: [...LOTS, GARDENS].flatMap(({ rows }) => rows),
+  areas: [...BARE_LOTS, GARDENS].flatMap(({ areas }) => areas),
+  cover: [...BARE_LOTS, GARDENS].flatMap(({ cover }) => cover),
+  rows: [...BARE_LOTS, GARDENS].flatMap(({ rows }) => rows),
 };
 /** The outlines of the lots alone. */
-export const CLEARED = LOTS.map(({ cover: [{ points }] }) => points);
+export const CLEARED = BARE_LOTS.map(({ cover: [{ points }] }) => points);
 /** Where of itself no tree grows: the lots and the gardens, their rims left to the weeds. */
 export const BARE_SINCE = [...CLEARED, CLEARING];
 /** The middles of the lots, where nothing at all is planted. */
-export const BARE_WITHIN = LOTS.map(({ within }) => within);
+export const BARE_WITHIN = BARE_LOTS.map(({ within }) => within);
 
 /** Stones that the clearing left, thrown together at the rims, as `seams` of `buildRockOutcrop`. */
 export const LOOSE_STONES = [
@@ -146,13 +186,6 @@ const SITES = [
   '-190,940 -186,905 -112,868 -100,880 -88,930 -62,1000 -70,1015 -190,1015',
 ];
 
+const OPEN_EARTH = { soft: 14, dry: 0.97, damp: 0, stony: 0.3, worn: 0.88, tones: { ...TONES, earth: 0xd2bf9f } };
 /** The open earth of the building sites, for the cover of the campus's land and of the country behind it. */
-export const SITE_COVER = SITES.map(line => ({
-  points: read(line),
-  soft: 14,
-  dry: 0.97,
-  damp: 0,
-  stony: 0.3,
-  worn: 0.88,
-  tones: { ...TONES, earth: 0xd2bf9f },
-}));
+export const SITE_COVER = SITES.map(line => ({ ...OPEN_EARTH, points: read(line) }));
