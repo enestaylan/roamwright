@@ -1157,6 +1157,14 @@ export const LOW_WALLS = [
     { line: '196.5,-297.3 196.5,-304.75 189.8,-304.75', high: 0.17, thick: 0.28 },
     { line: '195.2,-310.2 189.8,-310.2', high: 0.17, thick: 0.28 },
   ].map(({ line, high, thick = 0.22 }) => ({ line, heads: 'none', rails: 0, wall: { high, thick, stuff: ['concrete', 0xe9e6de, 0.4] } })),
+  // sixteen blocks of pale concrete along the eastern side of the coaches' park (the satellite of 2026)
+  ...Array.from({ length: 16 }, (_, i) => {
+    const [x, z] = [581.2 - 0.54 * i, -1295.8 + 2.24 * i];
+    return {
+      ...{ line: `${x - 0.97},${z - 0.24} ${x + 0.97},${z + 0.24}`, heads: 'none', rails: 0 },
+      wall: { high: 0.55, thick: 1.5, stuff: ['concrete', 0xdedad0, 0.35] },
+    };
+  }),
 ];
 
 /** The car park before the east front of EE: a row of bays along the hedge at the slope's foot, another behind the island by the road, the way in between (north/90). */

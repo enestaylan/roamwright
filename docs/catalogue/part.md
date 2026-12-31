@@ -2566,6 +2566,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `archFrame` of `geometry/props/arch-sign.js`: [its smallest example](geometry-props-a-f.md#a-steel-arch-with-lettering-between-piers-a-word-round-a-circle-a-polygonal-badge-with-a-round-hole).
 
+## A steep bank faced with concrete or stone, below a street or behind a yard
+
+`buildBankFacing` of `geometry/towns/bank-facing.js`: [its smallest example](geometry-towns-a-f.md#a-steep-bank-faced-with-concrete-or-stone-below-a-street-or-behind-a-yard).
+
 ## A steep cut in a hillside held by weathered concrete, with a guarded upper edge
 
 `retainingWall` of `geometry/towns/retaining-wall.js`: [its smallest example](geometry-towns-m-r.md#a-steep-cut-in-a-hillside-held-by-weathered-concrete-with-a-guarded-upper-edge).

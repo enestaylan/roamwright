@@ -1184,6 +1184,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a stand of steps to sit on and look out from: glowing glass, boards or stone](geometry-towns-s-z.md#a-stand-of-steps-to-sit-on-and-look-out-from-glowing-glass-boards-or-stone): `stepStand`
 - [a statue, a scarecrow, a doll or a body broken in pieces on the ground](geometry-people-a-f.md#a-statue-a-scarecrow-a-doll-or-a-body-broken-in-pieces-on-the-ground): `breakBody`
 - [a steel arch with lettering between piers, a word round a circle, a polygonal badge with a round hole](geometry-props-a-f.md#a-steel-arch-with-lettering-between-piers-a-word-round-a-circle-a-polygonal-badge-with-a-round-hole): `archFrame`
+- [a steep bank faced with concrete or stone, below a street or behind a yard](geometry-towns-a-f.md#a-steep-bank-faced-with-concrete-or-stone-below-a-street-or-behind-a-yard): `buildBankFacing`
 - [a steep cut in a hillside held by weathered concrete, with a guarded upper edge](geometry-towns-m-r.md#a-steep-cut-in-a-hillside-held-by-weathered-concrete-with-a-guarded-upper-edge): `retainingWall`
 - [a stone bridge of one arch over a stream or a gorge](geometry-towns-a-f.md#a-stone-bridge-of-one-arch-over-a-stream-or-a-gorge): `buildStoneBridge`
 - [a storage tank: a round oil or water tank with a ladder, or a lying gas tank on saddles](geometry-towns-s-z.md#a-storage-tank-a-round-oil-or-water-tank-with-a-ladder-or-a-lying-gas-tank-on-saddles): `buildStorageTanks`
@@ -3000,7 +3001,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
-- [geometry/towns, a-f](geometry-towns-a-f.md): 118 components, 26 other modules
+- [geometry/towns, a-f](geometry-towns-a-f.md): 119 components, 26 other modules
 - [geometry/towns, s-z](geometry-towns-s-z.md): 100 components, 12 other modules
 - [geometry/towns, g-l](geometry-towns-g-l.md): 55 components, 14 other modules
 - [geometry/towns, m-r](geometry-towns-m-r.md): 76 components, 2 other modules

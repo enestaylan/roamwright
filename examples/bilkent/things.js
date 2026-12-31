@@ -8,15 +8,17 @@ import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
 import { boomSolids } from 'roamwright/geometry/towns/parking-boom.js';
+import { buildBankFacing } from 'roamwright/geometry/towns/bank-facing.js';
 import { buildIronFence } from 'roamwright/geometry/towns/iron-fence.js';
 import { buildRoofs, carportRoof, hallOnOutline } from 'roamwright/geometry/towns/roof-plans.js';
 import { buildStorageTanks } from 'roamwright/geometry/towns/storage-tanks.js';
+import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { sunFields } from 'roamwright/geometry/towns/sun-fields.js';
 import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { groundBearing, standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
-import { SUN_ROOFS, TANKS, WHITE_HALLS } from './data/since-the-map.js';
+import { COURT_PANELS, SUN_ROOFS, TANKS, WHITE_HALLS } from './data/since-the-map.js';
 import { BRINK_RAIL, GUARD_RAIL } from './data/dry-ground.js';
 import { COURT_BORDERS, COURT_FLOWERS } from './data/sports-garden.js';
 import { WALK_POSTS, WALK_COVER, WALK_DRAINS, WALK_FOOT } from './data/promenade.js';
@@ -32,7 +34,7 @@ import { STAIR_DOORS } from './staff-quarter.js';
 import { BOWL, BOWL_WALL, COURT_WALL, PANELS, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
 import { centerGrounds } from './center/grounds.js';
-import { lamps as wayLamps, parapets } from './mosque/way.js';
+import { bankFacing, lamps as wayLamps, parapets } from './mosque/way.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
 import { buildSideDrives } from './around/side-drives.js';
 import { buildGates } from './gates.js';
@@ -201,6 +203,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
   solids.push(...tendLibraryBed(faces, groundAt), ...buildGates(faces, groundAt, plant), ...buildSideDrives(plant));
   for (const wall of LOW_WALLS) solids.push(...buildIronFence(faces, { ...wall, line: readMapLine(wall.line), heightAt: groundAt }).solids);
   solids.push(...buildIronFence(faces, { ...COURT_SEAT, heightAt: groundAt }).solids);
+  buildBankFacing(faces, { ...bankFacing, heightAt: groundAt });
   for (const wall of parapets) solids.push(...buildIronFence(faces, { ...wall, heightAt: groundAt }).solids);
   for (const { x, y, z, up, ...post } of [...lamps, ...[...junctions, gateWarning(groundAt)].map(plant)]) {
     solids.push({
@@ -235,6 +238,14 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
     ...buildStorageTanks(faces, TANKS, groundAt),
   );
   for (const { points, y } of sunRoofed(groundAt)) sunFields(faces, { points, y });
+  for (const { rows, ...side } of COURT_PANELS)
+    buildFitting(faces, {
+      ...side,
+      kind: 'slopePanels',
+      y: 0.93,
+      pick: 0.5,
+      rows: rows.map(([along, up, count]) => ({ along, up, count })),
+    });
   for (const boom of BOOMS) solids.push(...boomSolids(stand({ ...boom, kind: 'boom', pick: pickOf() })));
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
   const dorms = buildDormThings(faces, groundAt, stand);
