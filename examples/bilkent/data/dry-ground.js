@@ -134,8 +134,8 @@ export const DRY_GROUND = [
   // Straw on both sides of the wire between 1598 and the car park, down to the dormitories' junction (dorms/35).
   {
     line: '-195.25,290.4 -193.15,290.4 -191.75,300 -190.35,310 -188.95,320 -187.55,330 -186.55,336.4 -185.85,341 -184.35,348 -184.25,355 -183.75,361 -183.65,367 -184.25,370.2 -188.5,370.2 -188,361 -186.05,355 -186.85,348 -187.95,341 -188.55,336.4 -189.55,330 -190.95,320 -192.35,310 -193.85,300',
-    turf: { surface: 'soil', colour: 0x9a8264, wear: 0.62, seed: 4 },
-    cover: { soft: 0.6, dry: 0.98, damp: 0, stony: 0.4, worn: 0.5, tones: { grass: 0x857650, straw: 0xa58c66, earth: 0x9f8a6e, stones: 0xc4b8a6 } },
+    turf: { surface: 'soil', colour: 0x8a7256, wear: 0.62, seed: 4 },
+    cover: { soft: 0.6, dry: 0.98, damp: 0, stony: 0.4, worn: 0.5, tones: { grass: 0x786947, straw: 0x957d5b, earth: 0x8f7b61, stones: 0xb4a896 } },
     unmown: { line: '-194.1,291 -191,310 -188.15,330 -186.55,341 -185.6,354', width: 1.6, soft: 0.5, tall: 0.36 },
     rows: [
       {
