@@ -165,8 +165,8 @@ const quickChina = restaurant(
     { thing: 'potShelves', places: [[6.2, 10.1]] },
     { thing: 'refrigerator', places: [[15.6, 10]] },
     { thing: 'steelTable', wide: 1.8, places: [[17.4, 10.05]] },
-    { thing: 'piercedWall', wide: 2.9, high: UP, thick: 0.12, tiers: [], color: LACQUER, places: [[3, 7.66]] },
-    { thing: 'piercedWall', wide: 2.6, high: UP, thick: 0.12, tiers: [], color: LACQUER, places: [[18.9, 7.66]] },
+    { thing: 'piercedWall', wide: 2.9, high: UP, thick: 0.12, tiers: [], color: LACQUER, places: [[3.05, 7.66]] },
+    { thing: 'piercedWall', wide: 2.6, high: UP, thick: 0.12, tiers: [], color: LACQUER, places: [[18.8, 7.66]] },
     { thing: 'slatPanel', wide: 6.6, high: 3.2, broad: 0.06, gap: 0.05, wood: 0x22201d, places: [[0.08, 3.7, RIGHT]] },
     ...tables({ places: [2, 4.4, 6.8, 15, 17.4, 19.8].flatMap((u, i) => [[u, 1.9 + 0.1 * (i % 2)], [u, 4.1]]), ...{ wide: 0.72, deep: 0.72, chairs: 2 }, table: { ...footed(0xe4e1d8, 0x9da0a2) }, chair: padded(0x1f1f21, 0x1d1b1a), short: [4], bears: LAID }), // prettier-ignore
     { thing: 'shadeLamp', shape: 'drum', wide: 0.5, high: 0.26, drop: 1.5, diffuser: true, color: RED, y: UP, places: [4.4, 11, 17.4].flatMap(u => [[u, 3]]) }, // prettier-ignore

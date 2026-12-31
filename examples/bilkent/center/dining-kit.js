@@ -156,7 +156,7 @@ export function kitchenBehind({ at, wide, hatch = [1.05, 1.15], color = 0x3a3431
   return [
     { thing: 'piercedWall', wide: long, high: UP, thick: 0.14, across, head: 'flat', tiers: [{ foot: hatch[0], high: hatch[1], wide: long / across - 0.5 }], color, places: [[side, at]] }, // prettier-ignore
     // over the way in for those who serve
-    { thing: 'piercedWall', wide: 1.66, high: UP - 2.3, thick: 0.14, tiers: [], color, y: 2.3, places: [[wide - 0.8, at]] },
+    { thing: 'piercedWall', wide: 1.6, high: UP - 2.3, thick: 0.14, tiers: [], color, y: 2.3, places: [[wide - 0.85, at]] },
     { thing: 'steelTable', wide: 2, places: [[side - long / 4, at + 0.75, BACK]] },
     { thing: 'busyStove', places: [[side - long / 4, at + 3]] },
     { thing: 'extractHood', y: 0, wide: 2.6, duct: 1.4, places: [[side - long / 4, at + 3]] },
