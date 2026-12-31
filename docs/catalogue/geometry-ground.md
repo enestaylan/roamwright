@@ -121,7 +121,7 @@ const round = basinArea({ points: roundOutline(0, 0, 4), y: 0, rise: 0.45, rim: 
 // layGround({ areas: [round.area, long.area, deep.area], ... }), createBasinWater({ basins: [round, long, deep] })
 ```
 
-**Shown by:** [bilkent/ankuva/park.js](../../examples/bilkent/ankuva/park.js), [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js).
+**Shown by:** [bilkent/ankuva/park.js](../../examples/bilkent/ankuva/park.js), [bilkent/around/side-drives.js](../../examples/bilkent/around/side-drives.js).
 
 ## A ramp beside the steps to a door
 
@@ -596,6 +596,21 @@ layGround({
 ```
 
 **Gives back:** `areas`: `{ points, lot }` of a yard and `{ line, width, road }` of a road, the number of its row; they reach out under the kerb, to be held within `kerbs` (`layGround` does so), which are closed lines with what is covered to their left, and give what fills the corners. **Shown by:** [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+
+## Side roads and drives that come out on a road with kerbs, by round corners or over a lowered kerb
+
+`roadsEndingOn` of `geometry/ground/road-mouths.js` ([Parts](part.md)). Where the lesser roads of a map come out on a greater one. A road that is laid with kerbs leaves every other that ends on it either to be laid with it, so that `roadSurface` rounds the corners of the mouth, or to stay a strip on the land behind a kerb that is lowered for it. Worker-safe.
+
+```js
+import { mouthKerbs, roadsEndingOn } from 'roamwright/geometry/ground/road-mouths.js';
+
+const avenue = { line: [[-60, 0], [60, 0]], width: 7 },
+  drives = [{ line: [[0, 0], [0, 40]], width: 5 }, { line: [[30, 20], [30, 40]], width: 5 }];
+roadsEndingOn(drives, [avenue]); // the first alone: lay it in one sheet with the avenue
+const areas = mouthKerbs(drives, (x, z) => Math.abs(z) < 3.5, { paving: { surface: 'asphalt', colour: 0xb0ada6 } }); // or lower the kerb before it
+```
+
+**Gives back:** The roads of which either end lies on a trunk, in their own order. **Shown by:** [bilkent/around/side-drives.js](../../examples/bilkent/around/side-drives.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
 
 ## Steps in the open: before a door, up a park or a lane, with landings, side walls and rails
 

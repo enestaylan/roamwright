@@ -266,6 +266,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `beddedOutcrop` of `geometry/land/bedded-outcrop.js`: [its smallest example](geometry-land-a-f.md#a-low-outcrop-of-bedded-rock).
 
+## A low wall or a rail that follows a slope between two posts
+
+`leaningSlab` of `geometry/builder/city-lean.js`: [its smallest example](geometry-builder.md#a-low-wall-or-a-rail-that-follows-a-slope-between-two-posts).
+
 ## A map baked over a stretch of ground, for its shader to read
 
 `bakeGroundMask` of `rendering/land/ground-maps.js`: [its smallest example](rendering-land.md#a-map-baked-over-a-stretch-of-ground-for-its-shader-to-read).

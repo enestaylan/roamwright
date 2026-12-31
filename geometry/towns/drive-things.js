@@ -4,11 +4,11 @@
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
- * import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
+ * import { DRIVE_THINGS } from 'roamwright/geometry/towns/drive-things.js';
  *
- * const faces = new CityFaces(), at = { y: 0, z: 0, ax: 1, az: 0, pick: 0.5 };
- * buildFitting(faces, { ...at, kind: 'guardCabin', x: 0, text: 'SECURITY', door: 1.9 }); // its door stands open
- * buildFitting(faces, { ...at, kind: 'flexPosts', x: 6, count: 5, apart: 1.5 });
+ * const faces = new CityFaces();
+ * DRIVE_THINGS.guardCabin(faces, { text: 'SECURITY', door: 1.9 }); // its door stands open
+ * // or by its name, where it stands: buildFitting(faces, { kind: 'flexPosts', x: 6, y: 0, z: 0, ax: 1, az: 0, pick: 0.5, count: 5, apart: 1.5 });
  * ```
  *
  * @level part

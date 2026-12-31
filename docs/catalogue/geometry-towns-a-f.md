@@ -699,6 +699,21 @@ buildClayKiln({ rubble }, { radius: 2, height: 2.5 });
 buildClayOven({ clay: rubble, soot }, { x: 6, z: 2, colour: [0.5, 0.36, 0.22] });
 ```
 
+## A prefabricated security cabin at a side gate, and red and white flexible posts along a kerb
+
+`DRIVE_THINGS` of `geometry/towns/drive-things.js` ([Parts](part.md)). What stands where a side drive leaves a street of today: the moulded cabin its guard sits in, brought whole on a lorry, and the flexible posts that keep a mouth free. The guard house that is built on the spot is `guardHouse` (guard-house.js), the barrier `boom` (parking-boom.js), the cones `cones`. Each is a fitting, made by its name with `buildFitting` (street-fittings.js). Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { DRIVE_THINGS } from 'roamwright/geometry/towns/drive-things.js';
+
+const faces = new CityFaces();
+DRIVE_THINGS.guardCabin(faces, { text: 'SECURITY', door: 1.9 }); // its door stands open
+// or by its name, where it stands: buildFitting(faces, { kind: 'flexPosts', x: 6, y: 0, z: 0, ax: 1, az: 0, pick: 0.5, count: 5, apart: 1.5 });
+```
+
+**In `DRIVE_THINGS`:** `guardCabin`, `flexPosts`.
+
 ## A quarter of a town on fire, seen from above it
 
 `burnRows` of `geometry/towns/burning-rows.js` ([Groups and places](place.md)). A fire gone through a town that is laid out in rows (street-rows.js): which of its houses are gutted, which of those still burn, and the soot on what stands near them; each gutted one as four broken walls with fallen rafters; the bed of embers where its floors were; and the fire and the smoke over it, as rows for the world's fires.
