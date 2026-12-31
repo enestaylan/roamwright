@@ -5,6 +5,7 @@
  * createCrowdUpdater({ ...crowdQuality(quality), camera, getTime, getLightDir, getSpace, crowds, batches });
  * ```
  *
+ * @need a crowd that thins out and grows simpler as the visitor chooses a lower quality
  * @level place
  * @module
  */

@@ -199,6 +199,22 @@ page.update(1 / 60, sky.env.day); // each frame, and how light the day is
 
 **Gives back:** `element`, hidden until `show()`; `edges`, what stands round the view (`joinWorldEdges`), with `at(id)`, which finds a part of it; `keys`, all that are told, line by line; `map`, `search`, `settings`, `controls`, `guide` and `buttons`, the column, null where there is none; `mouseFreed()` for a mouse the browser gave back, which counts as Esc; `press(event)`, which says whether a key was the page's; `readOut(reading)` for the frame loop's `onReadout`; `update(seconds)`; `dispose()`. **Ends:** `dispose()`.
 
+## A page's textures painted by its workers while it starts
+
+`createWorldTextures` of `rendering/world/world-textures.js` ([A world](world.md)). All the textures a page paints as it starts, made by its workers in one go: the world's own fills, the skins' grain and lines, and the plants' leaves and barks. Each is empty until its pixels come, and the first frame waits for those asked for by then.
+
+```js
+import { fillPixels } from 'roamwright/math/textures/surface-textures.js';
+import { createWorldTextures } from 'roamwright/rendering/world/world-textures.js';
+
+const textures = createWorldTextures({ workers, definitions: { stone: { size: 256 } }, fillPixels }),
+  stone = textures.filledTexture('stone'); // as the materials are made
+textures.fillTextures(); // the workers begin
+await textures.texturesFilled(); // before the first frame
+```
+
+**Gives back:** `filledTexture(name, options)` is a texture the first frame waits for and `filledLater(name, options)` one that is only needed later; `fillTextures()` sends what was asked for so far to the workers, and all that follows at once; `texturesFilled()` is kept when everything asked for so far has its pixels.
+
 ## A park, a wood or an orchard inside an outline, or trees among a far town's houses
 
 `standGroves` of `rendering/world/world-groves.js` ([Groups and places](place.md)). Woods, parks and orchards by their outlines, each of its own kinds and as thick as asked: a palace's garden, the cypresses among a city's roofs, an orchard behind a village. Each is a stand of trees of its own (`standWorldTrees`).

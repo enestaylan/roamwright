@@ -55,6 +55,19 @@ const createFarMaterial = () => createFarCrowdMaterial({ damp }); // for `create
 createFarMaterial().isMeshLambertMaterial; // true
 ```
 
+## A crowd that thins out and grows simpler as the visitor chooses a lower quality
+
+`crowdQuality` of `rendering/people/crowd-quality.js` ([Groups and places](place.md)). What a world's quality settings say of its crowds, for `createCrowdUpdater`, which asks anew in every frame.
+
+```js
+import { crowdQuality } from 'roamwright/rendering/people/crowd-quality.js';
+import { createCrowdUpdater } from 'roamwright/rendering/people/crowd-update.js';
+
+createCrowdUpdater({ ...crowdQuality(quality), camera, getTime, getLightDir, getSpace, crowds, batches });
+```
+
+**Gives back:** Options of `createCrowdUpdater`.
+
 ## A crowd that walks about, startles and is drawn by how near it is, each frame
 
 `createCrowdUpdater` of `rendering/people/crowd-update.js` ([Groups and places](place.md)). Schedules, moves, culls and batches crowds and herds across detail levels.
