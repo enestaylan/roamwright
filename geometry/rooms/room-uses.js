@@ -50,6 +50,8 @@ import { WORKPLACES } from './workplace-uses.js';
  *   no wall at all it never hangs.
  * @property {boolean} [once] A room has it only once: it stands in the largest box of a room with a bay, not in the bay too (`isBay`), as a class has one board and one teacher's desk. If it hangs
  *   and its box has no wall there, it hangs on the wall behind the bay.
+ * @property {boolean} [closes] It is meant to stand in the open side it is `against`, looking out, as the counter one buys at from the walk: the way in that is else kept free there is its own. What is told `up`
+ *   and `flat` too hangs over it, as a menu does. Leave a gap beside it for whoever serves.
  * @property {boolean} [flat] It lies on the floor, under what stands there.
  * @property {number[]} [rows] As many of them, `[across, down]`, in rows over the middle of the room, all turned the same way; those that find no room are left out.
  * @property {number} [aisle=0.7] Metres from one row to the next; `beside`, metres between two side by side.
@@ -277,7 +279,7 @@ function* leftOn(top, { many, of }, chance) {
  * @param {object} [options.style] What all its things are told, `{ wood: 0x3a2a20, wear: 0.8 }`, and what one kind is, by its name.
  * @param {number} [options.seed=1]
  * @param {import('../../runtime/kinds/kinds.js').KindList} [options.list] The world's own list of kinds.
- * @param {{ x: number, z: number, hx: number, hz: number }[]} [options.taken] What else is to be left free, as a stair: its middle in the room's frame and its half sizes.
+ * @param {{ x: number, z: number, hx: number, hz: number, isOpen?: boolean }[]} [options.taken] What else is to be left free, as a stair: its middle in the room's frame and its half sizes. `isOpen`: the way in over an open side, which a thing that `closes` it may take.
  * @param {{ x: number, z: number, hx: number, hz: number, under: number }[]} [options.low] Where only what is lower than `under` metres may stand, as before a window.
  * @param {{ x: number, z: number, hx: number, hz: number, y0: number, y1: number, on?: number }[]} [options.openings] Where its walls are none: windows, glass, what is open; boxes a hand deep in the
  *   room's frame, between heights over its floor. What hangs on a wall (`against` with `up`) keeps clear of them, further along the wall, or is left out. With `y1: Infinity` the room goes on there, to a wall `on` metres
@@ -336,8 +338,10 @@ export function* furnishingSteps(room, use, options) {
     hung = [], // what lies flat on its walls, from how high to how high
     sizeOf = (thing, told) => roomOf(kindOf('thing', thing, { builtIn: THINGS, list }), { ...styled(thing, style, list), ...told }),
     within = ({ x: u, z: v, hx, hz }) => Math.abs(u) + hx <= wide / 2 + 0.001 && Math.abs(v) + hz <= deep / 2 + 0.001,
-    free = (areas, but, isBeyond = false) =>
-      areas.every(area => (isBeyond || within(area)) && !taken.some(other => other !== but && meet(area, other))),
+    free = (areas, but, { isBeyond = false, closes = false } = {}) =>
+      areas.every(
+        area => (isBeyond || within(area)) && !taken.some(other => other !== but && !(closes && other.isOpen) && meet(area, other)),
+      ),
     stand = (thing, place, more) => {
       const joints = furnish(room, thing, { seed: seed + stood++ * 131, ...styled(thing, style, list), ...place, ...more }, list);
       placed.push({ thing, x: place.x, z: place.z, yaw: place.yaw ?? 0, joints });
@@ -373,7 +377,7 @@ export function* furnishingSteps(room, use, options) {
       seats = seat ? seatsAt(size, seat, row) : [],
       isNext = row.next !== undefined,
       wished = spots ?? (isNext ? (last ? [inLine(last, size, row.next)] : []) : placeIn(row, size, wide, deep)),
-      hangs = row.against && row.up !== undefined,
+      hangs = row.against && row.up !== undefined && !row.closes,
       isClear = (place, holes) =>
         !holes.some(({ y0, y1, ...hole }) => y0 < row.up + size.high && y1 > row.up && meet(footprint({ ...place, ...size }), hole)),
       walled =
@@ -395,7 +399,7 @@ export function* furnishingSteps(room, use, options) {
           hung.push({ area: areas[0], low, high });
           return true;
         }
-        if (!free(areas, isNext ? last.area : null, place.isBeyond || (hangs && onWall))) return false;
+        if (!free(areas, isNext ? last.area : null, { isBeyond: place.isBeyond || (hangs && onWall), closes: row.closes })) return false;
         if ((row.up ?? 0) === 0 && lower.some(each => size.high > each.under && meet(areas[0], each))) return false;
         taken.push(...areas);
         if (place.isBeyond || (row.once && hangs && onWall && !within(areas[0]))) beyond.push(before(place, size));
@@ -573,16 +577,18 @@ function placeIn(row, size, wide, deep) {
       .sort((a, b) => Math.hypot(...a) - Math.hypot(...b))
       .map(([east, south]) => ({ x: (across - 0.5) * (wide - hx * 2) + east, z: (down - 0.5) * (deep - hz * 2) + south, yaw }));
   }
-  const turn = BACKS[against],
+  // what closes an open side turns its back to the room
+  const turn = BACKS[against] + (row.closes ? Math.PI : 0),
     long = against === 'back' || against === 'front' ? wide : deep,
-    out = (against === 'back' || against === 'front' ? deep : wide) / 2 - behind(size) - off,
+    out = (against === 'back' || against === 'front' ? deep : wide) / 2 - (row.closes ? size.deep - behind(size) : behind(size)) - off,
+    side = row.closes ? -1 : 1, // which way its own back lies
     most = (long - size.wide) / 2,
     wished = (along - 0.5) * 2 * most,
     [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   if (most < 0) return [];
   const slides = [wished];
   for (let step = STEP; step <= most * 2; step += STEP) slides.push(wished + step, wished - step);
-  return slides.filter(u => Math.abs(u) <= most).map(u => ({ x: u * cos - out * sin, z: -u * sin - out * cos, yaw: turn }));
+  return slides.filter(u => Math.abs(u) <= most).map(u => ({ x: u * cos - side * out * sin, z: -u * sin - side * out * cos, yaw: turn }));
 }
 
 // A place in the frame of a thing that stands turned.

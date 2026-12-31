@@ -430,6 +430,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `openMapPlace` of `geometry/maps/map-place.js`: [its smallest example](geometry-maps.md#a-real-place-from-its-map-heights-shores-streets-house-plans).
 
+## A restaurant that is its own, with its cooks in sight, and not one more room of even tables
+
+`buttonedChair` of `geometry/rooms/dining-rooms.js`: [its smallest example](geometry-rooms.md#a-restaurant-that-is-its-own-with-its-cooks-in-sight-and-not-one-more-room-of-even-tables).
+
 ## A rider's horse that changes from trot to gallop in the middle of a stride
 
 `paceStep` of `motion/herds/pace-step.js`: [its smallest example](motion-herds.md#a-riders-horse-that-changes-from-trot-to-gallop-in-the-middle-of-a-stride).

@@ -2090,6 +2090,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createRenderContext` of `rendering/gpu/context.js`: [its smallest example](rendering-gpu.md#a-renderer-a-scene-and-a-camera-to-begin-a-world-with).
 
+## A restaurant or a bar laid out as I remember it, not in even rows
+
+`fromFront` of `geometry/rooms/dining-sets.js`: [its smallest example](geometry-rooms.md#a-restaurant-or-a-bar-laid-out-as-i-remember-it-not-in-even-rows).
+
 ## A ribbed barrel vault with a strip of glass and half domes at the ends
 
 `buildBarrel` of `geometry/premises/barrel-lantern.js`: [its smallest example](geometry-premises.md#a-ribbed-barrel-vault-with-a-strip-of-glass-and-half-domes-at-the-ends).
@@ -2193,6 +2197,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A rope, a line for washing or pennants, a coil, a net
 
 `rope` of `geometry/props/rope-parts.js`: [its smallest example](geometry-props-m-r.md#a-rope-a-line-for-washing-or-pennants-a-coil-a-net).
+
+## A round booth, bottles and glasses over a bar, a round open kitchen with a hood
+
+`roundBooth` of `geometry/props/dining-parts.js`: [its smallest example](geometry-props-a-f.md#a-round-booth-bottles-and-glasses-over-a-bar-a-round-open-kitchen-with-a-hood).
 
 ## A round fence of posts and rails for horses
 

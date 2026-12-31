@@ -135,6 +135,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [a cloak that swings after its wearer, and a hand that trails the elbow](motion-bodies.md#a-cloak-that-swings-after-its-wearer-and-a-hand-that-trails-the-elbow): `createCloakState`
 - [a color for a part, or a stuff with its wear](geometry-builder.md#a-color-for-a-part-or-a-stuff-with-its-wear): `paint`
 - [a colour as I see it on the screen in the numbers a shader or a vertex takes](math-numbers.md#a-colour-as-i-see-it-on-the-screen-in-the-numbers-a-shader-or-a-vertex-takes): `dim`
+- [a counter, a bench, a canopy or a wall that follows a circle](geometry-props-a-f.md#a-counter-a-bench-a-canopy-or-a-wall-that-follows-a-circle): `softened`
 - [a crack, a root or a trail that winds along](math-plane.md#a-crack-a-root-or-a-trail-that-winds-along): `wanderingPath`
 - [a crag whose hard layers stand out over the soft ones](geometry-stones.md#a-crag-whose-hard-layers-stand-out-over-the-soft-ones): `beddedCrag`
 - [a creature of my own in scales, plates or wet skin, built part by part](geometry-animals.md#a-creature-of-my-own-in-scales-plates-or-wet-skin-built-part-by-part): `HideBuilder`
@@ -1057,6 +1058,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a ramp of heaped earth down from a height, a landslide one can walk](geometry-land-s-z.md#a-ramp-of-heaped-earth-down-from-a-height-a-landslide-one-can-walk): `slumpedRampRows`
 - [a ramp or a gangway that can be walked up](geometry-ground.md#a-ramp-or-a-gangway-that-can-be-walked-up): `addRampDeck`
 - [a renderer, a scene and a camera to begin a world with](rendering-gpu.md#a-renderer-a-scene-and-a-camera-to-begin-a-world-with): `createRenderContext`
+- [a restaurant or a bar laid out as I remember it, not in even rows](geometry-rooms.md#a-restaurant-or-a-bar-laid-out-as-i-remember-it-not-in-even-rows): `fromFront`
 - [a ribbed barrel vault with a strip of glass and half domes at the ends](geometry-premises.md#a-ribbed-barrel-vault-with-a-strip-of-glass-and-half-domes-at-the-ends): `buildBarrel`
 - [a rider on foot who goes round the horse and not through it](motion-walking.md#a-rider-on-foot-who-goes-round-the-horse-and-not-through-it): `horseByRider`
 - [a rider who gets down from the horse](motion-people.md#a-rider-who-gets-down-from-the-horse): `createDismount`
@@ -1083,6 +1085,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a rope from waist to waist of climbers or prisoners who walk in a row](rendering-people.md#a-rope-from-waist-to-waist-of-climbers-or-prisoners-who-walk-in-a-row): `createTiedRope`
 - [a rope that hangs between two places, or lies coiled down](geometry-ships.md#a-rope-that-hangs-between-two-places-or-lies-coiled-down): `hangRope`
 - [a rope, a line for washing or pennants, a coil, a net](geometry-props-m-r.md#a-rope-a-line-for-washing-or-pennants-a-coil-a-net): `rope`
+- [a round booth, bottles and glasses over a bar, a round open kitchen with a hood](geometry-props-a-f.md#a-round-booth-bottles-and-glasses-over-a-bar-a-round-open-kitchen-with-a-hood): `roundBooth`
 - [a round fence of posts and rails for horses](geometry-towns-s-z.md#a-round-fence-of-posts-and-rails-for-horses): `addFenceRing`
 - [a round hall: tiers of seats about a floor, and a cone of a roof with a smoke hole](geometry-towns-m-r.md#a-round-hall-tiers-of-seats-about-a-floor-and-a-cone-of-a-roof-with-a-smoke-hole): `staveCone`
 - [a round roof for a barn or a boathouse, a net of strands and stones under a vault](geometry-towns-s-z.md#a-round-roof-for-a-barn-or-a-boathouse-a-net-of-strands-and-stones-under-a-vault): `barrelRoof`
@@ -2222,6 +2225,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a real face on whoever of a crowd stands near](rendering-people.md#a-real-face-on-whoever-of-a-crowd-stands-near): `createCrowdHeads`
 - [a real old town of stone and tiled houses, from its map](geometry-maps.md#a-real-old-town-of-stone-and-tiled-houses-from-its-map): `createOldHouses`
 - [a real place from its map: heights, shores, streets, house plans](geometry-maps.md#a-real-place-from-its-map-heights-shores-streets-house-plans): `openMapPlace`
+- [a restaurant that is its own, with its cooks in sight, and not one more room of even tables](geometry-rooms.md#a-restaurant-that-is-its-own-with-its-cooks-in-sight-and-not-one-more-room-of-even-tables): `buttonedChair`
 - [a rider's horse that changes from trot to gallop in the middle of a stride](motion-herds.md#a-riders-horse-that-changes-from-trot-to-gallop-in-the-middle-of-a-stride): `paceStep`
 - [a ring of standing stones, or a stone door into a mound](geometry-towns-s-z.md#a-ring-of-standing-stones-or-a-stone-door-into-a-mound): `buildStandingStones`
 - [a river or a bay full of drifting ice](geometry-land-g-l.md#a-river-or-a-bay-full-of-drifting-ice): `planIceFloes`
@@ -2945,12 +2949,12 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 96 components, 10 other modules
-- [geometry/props, a-f](geometry-props-a-f.md): 96 components, 3 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 95 components, 55 other modules
+- [geometry/premises](geometry-premises.md): 96 components, 12 other modules
+- [geometry/props, a-f](geometry-props-a-f.md): 98 components, 3 other modules
+- [geometry/props, s-z](geometry-props-s-z.md): 95 components, 56 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 47 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 73 components, 9 other modules
-- [geometry/rooms](geometry-rooms.md): 40 components, 10 other modules
+- [geometry/rooms](geometry-rooms.md): 42 components, 10 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules

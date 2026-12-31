@@ -278,6 +278,21 @@ import { skewer } from 'roamwright/geometry/props/cookshop-parts.js';
 skewer(new GeometryBuilder(), { long: 0.6, pieces: 5, fruit: null, of: 'wood' });
 ```
 
+## A counter, a bench, a canopy or a wall that follows a circle
+
+`softened` of `geometry/props/arc-sweep.js` ([Matter and motion](matter.md)). An outline drawn round a part of a circle: the seat and the back of a round booth, a counter bent to a ring, the hood over it. Where the outline turns little its light runs on; where it turns sharply it has an edge.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { C } from 'roamwright/geometry/builder/primitives.js';
+import { arcSweep, softened } from 'roamwright/geometry/props/arc-sweep.js';
+
+const kerb = softened([[2, 0], [2.3, 0], [2.3, 0.4], [2, 0.4]], 0.03); // metres from the middle, metres up
+arcSweep(new GeometryBuilder(), kerb, { arc: Math.PI }, C(0x8a5a34));
+```
+
+**Gives back:** The new outline.
+
 ## A desk on end panels, a steel case with drawers or doors, shelves on steel uprights
 
 `steelCase` of `geometry/props/desk-parts.js` ([Parts](part.md)). What an office, a school or a store keeps its things in and works at: a table on end panels, a case of sheet steel with drawers or doors, and shelves on steel uprights. Each stands upright at its joint, x across and its front to +z.
@@ -629,6 +644,18 @@ const { face, lamps } = entranceCanopy(into, { wide: 7, deep: 3, high: 3.1, post
 entranceCanopy(into, { wide: 2.2, deep: 1.1, shape: 'sloped', held: 'rods', glazed: true }); // a pane over a side door
 entranceCanopy(into, { wide: 2.4, deep: 1.6, high: 2.2, shape: 'sloped', rise: 0.6, of: 'wood', color: 0x5a4330, posts: 2, post: 'square', broad: 0.14, thick: 0.06 }); // a farmhouse porch
 entranceCanopy(into, { held: 'posts', deep: 4, shape: 'arched' }); // a free-standing shelter
+```
+
+## A round booth, bottles and glasses over a bar, a round open kitchen with a hood
+
+`roundBooth` of `geometry/props/dining-parts.js` ([Parts](part.md)). What makes one restaurant unlike the next: a buttoned booth that goes round its table, a rack of bottles and glasses hung over a bar, a round kitchen one sits about, under a lit pierced canopy.
+
+```js
+import { barRack, canopyKitchen, roundBooth } from 'roamwright/geometry/props/dining-parts.js';
+
+roundBooth(into, { radius: 1.05, cloth: 0x9a6238 }); // its table stands at the joint
+barRack(into, { wide: 4, drop: 1.2 }); // the joint is on the ceiling
+canopyKitchen(into, { radius: 2.2, arc: 4, head: 4.1 });
 ```
 
 ## A rug, a cloth over a table, clothes let fall, straw or a sack
