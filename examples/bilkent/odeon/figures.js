@@ -71,7 +71,7 @@ export const PLACE = {
 };
 
 /** The hall behind the glass, under the floor of the stage (`buildings/odeon.js`): how far west it goes, the line of its walls beside the axis, how far its two ways out go under the towers and between which x they lie, how high it is, and its glass. */
-export const FOYER = Object.freeze({ back: 5, wall: 4.9, reach: HOUSE.tower.aside, ways: Object.freeze([6.6, 9]), high: 3.25, glass: 3.1 });
+export const FOYER = Object.freeze({ back: 5, wall: 4.9, reach: HOUSE.tower.aside, ways: Object.freeze([6.6, 9]), high: 3.2, glass: 3.1 });
 
 /** Those ways come out on a floor dug down beside the towers, from which steps climb west to the floor of the round: how far it goes from the axis, where the steps begin and how deep each is. */
 export const SUNK = Object.freeze({ z1: 14.45, foot: 7.4, steps: 14, tread: 0.3 });
