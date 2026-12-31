@@ -71,7 +71,7 @@ const plainMaterials = () =>
  * @property {(thing: THREE.Object3D, on: string) => THREE.Object3D} hang Hangs something of yours on a joint, `'rightHand.palm'`: it goes with the part from then on.
  * @property {object} look The look they were built from.
  * @property {object} figure Its bones and meshes, for whoever poses them by hand (rendering/people/figure-skeleton.js).
- * @property {() => void} forgetPoints Has the page keep nothing of their skins once the card has them: nobody reads them then.
+ * @property {() => void} forgetPoints Has the page keep nothing of their skins once the card has them: nobody reads them then, nor the `bodies` they were made of.
  * @property {() => void} letGoBodies Leaves the bones, which go on moving, without the bodies on them, some megabytes on the card, while nobody is near.
  * @property {(bodies: { far: object, near?: object }) => void} takeBodies Gives them their bodies back, as the `bodies` of `createPerson`.
  * @property {() => void} dispose Lets its geometries go.
@@ -185,7 +185,7 @@ export function createPerson(words = {}, { detail = 0, material, head, kit = {},
     forgetPoints() {
       void figure.habits; // (what their hands do at rest is found from those, and where their pockets are)
       hipOf(figure);
-      for (const { geometry } of [figure.lo, ...skins]) if (geometry.attributes.skinIndex) skinOnCard(geometry);
+      for (const { geometry } of [figure.lo, ...skins]) if (geometry.attributes.skinIndex) skinOnCard(geometry, { isOwn: true });
     },
     letGoBodies() {
       dropNearSkins(figure.hi);

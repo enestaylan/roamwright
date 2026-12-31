@@ -12,6 +12,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { letGo } from '../../math/numbers/array-room.js';
 import { watchDropped } from './dropped-arrays.js';
 
 // An opt-in draw-merge probe needs the source arrays after their first upload. Ordinary visits never create this set, and the
@@ -31,35 +32,55 @@ function releaseRetainedArrays() {
 }
 
 /**
- * Gives an array's memory back now, not when the browser next looks for what nobody holds: hundreds of megabytes wait for that after a world was raised. Whoever still
- * held it would find it empty, so this is for an array that one alone has. One that shares its buffer with others is left as it is.
- *
- * @param {ArrayBufferView | null} array
- */
-function freeArray(array) {
-  if (array && array.byteLength === array.buffer.byteLength) array.buffer.transfer?.(0);
-}
-
-/**
  * Three.js calls this upload callback with the attribute as its receiver. Static geometry can release its CPU copy once the GPU owns the buffer.
  */
 function releaseArray() {
   if (!this.array) return;
-  this.bytes = this.array.byteLength; // what stands on the card, for the reckoning of memory
-  if (this.keeps) return;
+  if (kept.has(this)) return;
   watchDropped();
-  letGo(this);
+  dropArray(this);
 }
 
-// `isOwn` is said of an attribute whose array nobody else holds (`cardOnly`).
-function letGo(attribute) {
+// The attributes whose array nobody else holds, and those that keep theirs. Lists beside them and no fields of theirs: three.js reads corners one at a time, and the
+// browser does that eight times slower once it meets attributes of more than four different sets of fields (docs/architecture.md, "How a frame runs").
+const alone = new WeakSet(),
+  kept = new WeakSet();
+
+/**
+ * Says of attributes whether they keep their arrays after the first draw, though the callback that lets go of them is theirs: for what is written anew, or read later.
+ *
+ * @param {(THREE.BufferAttribute | THREE.InterleavedBufferAttribute | null | undefined)[]} attributes
+ * @param {boolean} [isKept=true]
+ */
+function keepOnPage(attributes, isKept = true) {
+  for (const each of attributes) if (each) kept[isKept ? 'add' : 'delete'](attributeStore(each).store);
+}
+
+/**
+ * @param {THREE.BufferAttribute | THREE.InterleavedBuffer} store What an attribute keeps its numbers in ({@link attributeStore}).
+ * @returns {boolean} Whether {@link keepOnPage} said that it keeps its array.
+ */
+const isKeptOnPage = store => kept.has(store);
+
+/**
+ * Says of attributes whether nobody else holds their arrays: the memory of those is given back as soon as the card has them, and whoever did hold one would find it empty.
+ *
+ * @param {(THREE.BufferAttribute | THREE.InterleavedBufferAttribute | null | undefined)[]} attributes
+ * @param {boolean} [isAlone=true]
+ */
+function holdAlone(attributes, isAlone = true) {
+  for (const each of attributes) if (each) alone[isAlone ? 'add' : 'delete'](attributeStore(each).store);
+}
+
+function dropArray(attribute) {
+  attribute.bytes = attribute.array.byteLength; // what stands on the card, for the reckoning of memory; nobody reads its corners from now on
   if (retainedArrays) {
     retainedArrays.add(attribute);
     return;
   }
   const { array } = attribute;
   attribute.array = null;
-  if (attribute.isOwn) freeArray(array);
+  if (alone.has(attribute)) letGo(array);
 }
 
 // Weak registry mapping uploaded static position/index attributes to their GPU WebGLBuffer metadata (no CPU vertex copy retained)
@@ -110,15 +131,14 @@ function uploadedBufferOf(attribute) {
 // Ordinary visits leave that flag unset and follow the exact same post-upload release path.
 function releaseUploadedGeometryBuffer(attr, isIndex) {
   if (!attr.array) return;
-  attr.bytes = attr.array.byteLength;
-  if (attr.keeps) return;
+  if (kept.has(attr)) return;
   watchDropped();
   if (uploadGl && !uploadedBuffers.has(attr)) {
     const binding = isIndex ? uploadGl.ELEMENT_ARRAY_BUFFER_BINDING : uploadGl.ARRAY_BUFFER_BINDING;
     const buffer = uploadGl.getParameter(binding);
     if (buffer) rememberUploadedBuffer(attr, buffer, attr.array, isIndex);
   }
-  if (retainedArrays || !globalThis.__roamwrightRetainPositions) letGo(attr);
+  if (retainedArrays || !globalThis.__roamwrightRetainPositions) dropArray(attr);
 }
 
 /** The callback of a geometry's points: their array goes, and where the card keeps them is remembered. */
@@ -252,7 +272,7 @@ function attributeStore(attribute) {
  */
 function keepArrays(mesh) {
   const { attributes, index } = mesh.geometry;
-  for (const attribute of [...Object.values(attributes), ...(index ? [index] : [])]) attributeStore(attribute).store.keeps = true;
+  keepOnPage([...Object.values(attributes), ...(index ? [index] : [])]);
   return mesh;
 }
 
@@ -277,9 +297,11 @@ function attributeOver(array, width, itemSize, normalized) {
  *
  * @param {object} parts Attribute arrays in the builder's layout.
  * @param {number[]|null} [sphere] Bounding sphere as `[x, y, z, radius]`, if already computed.
+ * @param {object} [o]
+ * @param {boolean} [o.isOwn=false] Whether the arrays were made for this geometry alone: their memory is given back as soon as the card has them.
  * @returns {THREE.BufferGeometry}
  */
-function geometryOf(parts, sphere = null) {
+function geometryOf(parts, sphere = null, { isOwn = false } = {}) {
   const geometry = new THREE.BufferGeometry(),
     vertices = parts.position.length / 3;
   for (const name in ATTRIBUTES) {
@@ -302,6 +324,7 @@ function geometryOf(parts, sphere = null) {
   for (const name in geometry.attributes)
     if (!(parts.skinIndex && SKIN_BOUNDS.includes(name)))
       attributeStore(geometry.attributes[name]).store.onUpload(name === 'position' ? releasePositionArray : releaseArray);
+  if (isOwn) holdAlone([geometry.index, ...Object.values(geometry.attributes)]);
   return geometry;
 }
 
@@ -365,11 +388,13 @@ function viewSource(geometry) {
 export {
   attributeOver,
   attributeStore,
+  isKeptOnPage,
   keepArrays,
+  keepOnPage,
   boxOf,
-  freeArray,
   geometryOf,
   geometryView,
+  holdAlone,
   lighterTwin,
   paddedColour,
   releaseArray,

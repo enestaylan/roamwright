@@ -289,7 +289,7 @@ export function createSightSet({ scene, renderer = null, camera = null, leftOut 
         for (let i = 0; i < count; i++) {
           const own = new THREE.Matrix4();
           part.getMatrixAt(i, own);
-          if (Math.abs(own.determinant()) < 1e-12) continue;
+          if (!(Math.abs(own.determinant()) >= 1e-12)) continue; // (nor one that has no matrix of its own)
           own.premultiply(local);
           meshes.push({ id: part.id, name: part.name || name, tree, local: own, side: sideOf(part, own) });
         }

@@ -15,16 +15,21 @@
  * @need a wide surface of many small faces that weighs less on the card
  * @module
  */
+import { letGo } from '../../math/numbers/array-room.js';
 import { indexQuadParts } from '../meshes/quad-parts.js';
 
 /**
  * For a worker: it takes a moment for each thousand faces.
  *
  * @param {ReturnType<import('./city-surface.js').CityFaces['parts']>} parts The faces, four corners to each.
+ * @param {object} [o]
+ * @param {boolean} [o.isOwn=false] Whether nobody else holds the arrays of `parts`: their memory is given back at once.
  * @returns {object} The same with every corner once and an `index`, as `cityMesh` takes it. The face count `faces`, the `panes` flag
  *   and the enclosing `box` and `sphere` stay as they were.
  */
-export function sharedCorners(parts) {
+export function sharedCorners(parts, { isOwn = false } = {}) {
   const { faces, panes, box, sphere, ...attributes } = parts;
-  return { ...indexQuadParts(attributes), faces, panes, box, sphere };
+  const shared = indexQuadParts(attributes);
+  if (isOwn) letGo(...Object.values(attributes));
+  return { ...shared, faces, panes, box, sphere };
 }
