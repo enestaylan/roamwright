@@ -397,8 +397,9 @@ export function roundTheatre(options = {}) {
     }
   }
   const looksOut = (x, z, nx, nz) => {
-    const far = Math.hypot(x, z);
-    return far > outer - EDGE * 2 && (x * nx + z * nz) / far > 127 * 0.7;
+    const far = Math.hypot(x, z),
+      isEnd = Math.abs(Math.atan2(z, -x)) > endAt(far) - EDGE && far > outer - gallery.back - EDGE;
+    return (far > outer - EDGE * 2 && (x * nx + z * nz) / far > 127 * 0.7) || (isEnd && Math.abs(x * nz - z * nx) / far > 127 * 0.9);
   };
   // the sides of a ring's block that go on in the next one: those that run along a radius, but at the ring's own ends
   function cutsOf(points, [isFirst, isLast]) {

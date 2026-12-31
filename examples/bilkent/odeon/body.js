@@ -15,8 +15,11 @@ import { buildWings } from './wings.js';
 
 const ROOFED = 0.42; // the share of the sky that is left under the stretched skin
 
-// Whether a corner is of the rows' last wall and looks away from them, to the wood
-const isBehind = ([x, , z], [nx, , nz]) => Math.hypot(x, z) > 45 && x * nx + z * nz > 0.7 * Math.hypot(x, z);
+// Whether a corner is of the rows' last wall and looks away from them, to the wood, or of its two ends, that look to the front
+const isBehind = ([x, , z], [nx, , nz]) => {
+  const far = Math.hypot(x, z);
+  return (far > 45 && x * nx + z * nz > 0.7 * far) || (far > 41 && x > 2.5 && nx > 0.9);
+};
 
 /**
  * All of it that is stone, steel and wood.
