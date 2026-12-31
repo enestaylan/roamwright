@@ -187,8 +187,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
     junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
   solids.push(...tendLibraryBed(faces, groundAt), ...buildGates(faces, groundAt, plant), ...buildSideDrives(plant));
-  const runs = LOW_WALLS.map(({ line, ...form }) => ({ ...form, line: readMapLine(line) }));
-  solids.push(...buildIronFence(faces, { heads: 'none', rails: 0, runs, heightAt: groundAt }).solids);
+  for (const wall of LOW_WALLS) solids.push(...buildIronFence(faces, { ...wall, line: readMapLine(wall.line), heightAt: groundAt }).solids);
   for (const wall of parapets) solids.push(...buildIronFence(faces, { ...wall, heightAt: groundAt }).solids);
   for (const { x, y, z, up, ...post } of [...lamps, ...[...junctions, gateWarning(groundAt)].map(plant)]) {
     solids.push({

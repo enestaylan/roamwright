@@ -1,6 +1,6 @@
 /**
  * A fence of iron bars round a garden, a yard or a monument in a town of today, as the town's own faces: posts with their knobs, two rails, upright bars between them with
- * points, rings, both or nothing on their heads, on a low wall or on the ground. It follows its line round any corner and over any slope, and leaves open what it is told to.
+ * points, rings, both or nothing on their heads, on a low wall, closed at its bends, or on the ground. It follows its line round any corner and over any slope, and leaves open what it is told to.
  * Worker-safe.
  *
  * ```js
@@ -87,6 +87,7 @@ export function buildIronFence(faces, { runs, ...form }) {
     iron = () => faces.use(SURFACE[stuff], C(colour), wear),
     solids = [];
   if (isTube) layRailings();
+  if (wall) closeBends();
   let at = 0;
   for (let i = 0; i + 1 < line.length; i++) {
     const [[ax, az], [bx, bz]] = [line[i], line[i + 1]],
@@ -102,6 +103,38 @@ export function buildIronFence(faces, { runs, ...form }) {
       }
     }
     at += long;
+  }
+  // Where the line turns, two pieces of the low wall leave a wedge open on the outer side: its face and its top close it.
+  function closeBends() {
+    let along = 0;
+    faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+    faces.use(SURFACE[wall.stuff[0]], C(wall.stuff[1]), wall.stuff[2]);
+    for (let i = 1; i + 1 < line.length; i++) {
+      const [x, z] = line[i],
+        ways = [line[i - 1], line[i]].map(([ax, az], k) => {
+          const [bx, bz] = line[i + k],
+            long = Math.hypot(bx - ax, bz - az);
+          if (!k) along += long;
+          return [(bx - ax) / long, (bz - az) / long];
+        }),
+        turn = ways[0][0] * ways[1][1] - ways[0][1] * ways[1][0];
+      if (Math.abs(turn) < 0.02 || open.some(([from, to]) => along >= from && along <= to)) continue;
+      // on the left of a bend to the right and the other way round, always from right to left as one stands before it
+      const y = heightAt(x, z),
+        { cope } = wall;
+      closeBend({ x, z, ways, turn, half: wall.thick / 2, low: y - SUNK, over: y + wall.high - (cope ? cope.high - 0.01 : 0) });
+      if (!cope) continue;
+      faces.use(SURFACE[cope.stuff[0]], C(cope.stuff[1]), cope.stuff[2]);
+      closeBend({ x, z, ways, turn, half: wall.thick / 2 + cope.over, low: y + wall.high - cope.high, over: y + wall.high });
+      faces.use(SURFACE[wall.stuff[0]], C(wall.stuff[1]), wall.stuff[2]);
+    }
+  }
+  function closeBend({ x, z, ways, turn, half, low, over }) {
+    const out = -Math.sign(turn) * half,
+      corners = ways.map(([ax, az]) => [x - az * out, z + ax * out]),
+      [a, b] = turn > 0 ? corners : corners.toReversed();
+    faces.face([[b[0], low, b[1]], [a[0], low, a[1]], [b[0], over, b[1]], [a[0], over, a[1]]]); // prettier-ignore
+    faces.face([[b[0], over, b[1]], [a[0], over, a[1]], [x, over, z], [x, over, z]]); // prettier-ignore
   }
   // from one post to the next: they stand upright, and what runs between them leans with the ground
   function panel([[x0, z0], [x1, z1]], isFirst, isLast) {

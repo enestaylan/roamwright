@@ -47,6 +47,7 @@ import {
   BY_WALLS,
   DRUM,
   GREENS,
+  PICTURED_SHRUBS,
   GROUPS,
   KINDS,
   LOW,
@@ -289,13 +290,13 @@ function bankPlaces(isFree, seed, inPits, isOpen) {
       }
   // These banks are planted independently of the gate and the fountain.
   const north = mulberry32(seed * 17 + 1),
-    onLawns = [...GROUPS, ...DRY_SHRUBS, ...GATE_SHRUBS]
+    onLawns = [...GROUPS, ...DRY_SHRUBS, ...GATE_SHRUBS, ...PICTURED_SHRUBS]
       .filter(({ half }) => !half)
       .flatMap(bush => readMapLine(bush.at).map(([x, z]) => ({ x, z, bush })));
   // (those set one by one on a lawn are told of: they stand on a verge kept mown too)
   for (const { x, z, bush } of [...inPits, ...onLawns])
     for (let k = 0; bush && k < bush.count; k++) {
-      const draw = NORTHERN_SHRUBS.includes(bush) ? north : random;
+      const draw = NORTHERN_SHRUBS.includes(bush) || PICTURED_SHRUBS.includes(bush) ? north : random;
       const [turn, out] = [((k + 0.6 * draw()) * 6.283) / bush.count, bush.reach * Math.sqrt(0.1 + 0.9 * draw())],
         [px, pz] = [x + Math.cos(turn) * out, z + Math.sin(turn) * out];
       const dry = DRY_SHRUBS.includes(bush);

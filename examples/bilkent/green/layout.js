@@ -79,8 +79,14 @@ export const EYE = { from: [75.4, -189], to: [112.5, -189], left: 11, right: 6.6
 
 /** All that is paved round it: the way north to the rectorate's porch, the walk before Marmara, the broad bend in the south. */
 export const PLACE = outline(
-  '85,-218 91.6,-218 91.8,-199.4 100,-199 106.8,-203.2 117.4,-203.2 117.6,-199.2 117.1,-188.8 114.2,-145.4 111.6,-141.2 104,-142.6 89,-150.6 77,-158.6 69,-165.2 71,-171.5 74.6,-178 73.4,-185 76,-191.5 85.6,-199',
+  '85,-213 88,-222.4 92.3,-221.2 91.9,-217.6 91.7,-212 91.8,-199.4 100,-199 106.8,-203.2 117.4,-203.2 117.6,-199.2 117.1,-188.8 114.2,-145.4 111.6,-141.2 104,-142.6 89,-150.6 77,-158.6 69,-165.2 71,-171.5 74.6,-178 73.4,-185 76,-191.5 85.6,-199',
 );
+
+/** The way north to the porch falls evenly, `[z, y]` at its two ends (north/136). */
+export const WAY_NORTH = {
+  points: outline('85,-201 91.8,-201 91.7,-212 91.9,-217.6 92,-219 87,-219 85,-213'),
+  foot: [[-201, -8.07], [-205, -8.38], [-213, -9.18], [-215, -9.23]], // prettier-ignore
+};
 
 /** The walk along Marmara's west wall: how high it lies at the wall, `[z, y]` from its main door to its north end, and how much it climbs to the west, metres to a metre. */
 export const WALL_WALK = {
