@@ -191,7 +191,7 @@ export const shelfGoods = definePart(
           const hue = C(hues[Math.floor(chance() * hues.length)]),
             tone = 0.75 + 0.35 * chance();
           color = hue.map(value => Math.min(1, value * tone));
-          size = [between(kind.wide) * (detail > 1 ? 4 : 1), Math.min(room - 0.02, between(kind.high))];
+          size = [Math.min(wide * 0.999, between(kind.wide) * (detail > 1 ? 4 : 1)), Math.min(room - 0.02, between(kind.high))];
         }
         left--;
         const [broad, tall] = size,

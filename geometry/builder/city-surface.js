@@ -68,7 +68,7 @@ export const SURFACE = Object.freeze({
   signal: 19, // alight by day and by night; in a room its wear is how much the night takes from it: glass with the sky behind it (`SKY_GLASS`)
   quay: 20, // a wall in water: its metres up are counted from the water's level
   cloth: 21,
-  tile: 22, // glazed and square: a pool's, a kitchen's, a washroom's; its seed is the side of one in centimetres, ten where it is under two
+  tile: 22, // glazed and square: a pool's, a kitchen's, a washroom's; its seed is the side of one in centimetres, ten where it is under two; from thirty they are nearly of one shade
   steel: 23, // bright sheet that has been rubbed one way: a counter, a flue, a can; dull and dented as it wears
   pantiles: 24, // a sloping roof's hollow tiles: metres along are along its eaves, metres up run up its slope
   rubble: 25, // stones as they came from the hill, no two of one size, in wide joints of lime: old towers, terraces, a town's old wall
