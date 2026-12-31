@@ -343,7 +343,7 @@ export const SINGLES_IN_PITS = {
 export const GROUPS = [
   { at: '-6.8,132.6 -5.4,139.6', kind: 'spreadingJuniper', half: 0.8, reach: 0.85, count: 5, size: [0.8, 1.05] },
   // in the shade of the trees west of the long stair, against its steps
-  { at: '-31.4,223.2 -32.4,228.7 -32.2,234.2 -32.3,238.8', kind: 'spreadingJuniper', half: 0.8, reach: 0.7, count: 3, size: [0.95, 1.25] },
+  { at: '-32.4,223.2 -32.6,228.7 -32.8,231.4 -33.3,238.8', kind: 'spreadingJuniper', reach: 0.7, count: 3, size: [0.95, 1.25] },
   // in the small park east of A, in the courts of A and H, on their slope to 8. Cadde and in its roundabout
   { at: '99.5,146.5 104,152.5 91,148 86,144 96,168 104.5,166', kind: 'spreadingJuniper', reach: 1.6, count: 6, size: [0.95, 1.4] },
   { at: '64,150.5 55.5,170.5 70,169 60,178', kind: 'spreadingJuniper', reach: 1.2, count: 4, size: [0.85, 1.2] },
@@ -360,7 +360,7 @@ export const SINGLES = {
   youngBirch: ['-55.1,28.4 -55.6,33.9 -54.6,38.4 -57.9,43.2', 1.02],
   crimson: ['-40.6,51 -37,43.8 -24.4,43.6 -20.6,50.8', 0.95],
   redPlum: ['-40.8,72 -41,88 -24,71 -23.6,89', 0.95],
-  plane: ['-10.6,79 -10.8,86 -11,93 -12.4,104 -12.6,109', 0.8],
+  plane: ['-10.6,79 -12.4,88 -11,93 -12.4,104 -12.6,109', 0.8],
   blueSpruce: ['-61,20 -60,29', 0.95],
   cypress: ['563.6,-1339.4 641.5,-1377.6 684.3,-1398.1', 0.55],
 };
