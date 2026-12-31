@@ -194,6 +194,6 @@ ${cityTravertine}
   } else if (kind == ${SURFACE.tile}) {
     // each fired a shade of its own and set a hair out of true, in pale grout; large ones of a floor are pressed and nearly alike
     vec2 size = vec2(seed < 2.0 ? 0.1 : seed * 0.01), c = q / size, id = floor(c); float joint = cityJoints(fract(c), size, 0.0022, pixel), far = smoothstep(0.3, 1.1, pixel / size.y);
-    tone *= mix(0.98 + (seed > 40.0 ? 0.07 : 0.24) * (cityHash(id) - 0.5), 0.98, far) * (0.95 + 0.1 * mid.r); body = mix(body * tone, vec3(0.5, 0.5, 0.47) * (0.8 + 0.3 * mid.g - 0.4 * wear), joint * 0.85); tone = vec3(1.0);
+    tone *= mix(0.98 + (seed > 29.0 ? 0.07 : 0.24) * (cityHash(id) - 0.5), 0.98, far) * (0.95 + 0.1 * mid.r); body = mix(body * tone, vec3(0.5, 0.5, 0.47) * (0.8 + 0.3 * mid.g - 0.4 * wear), joint * 0.85); tone = vec3(1.0);
     relief = 1.0 - joint; cityRough = mix(0.16 + 0.1 * cityHash(id * 1.3), 0.9, joint); cityStands = 0.003;
   }`;

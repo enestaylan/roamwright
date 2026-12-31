@@ -2,7 +2,7 @@
  * What clothes are sold from: a rail on feet or along a wall, with room under it for what hangs there, and a figure that wears them in the window. Each stands at its joint, x along it.
  *
  * ```js
-import { clothesRail, dressForm } from 'roamwright/geometry/props/clothes-parts.js';
+ * import { clothesRail, dressForm } from 'roamwright/geometry/props/clothes-parts.js';
  * import { shelfGoods } from 'roamwright/geometry/props/goods-shelves.js';
  *
  * const { hung } = clothesRail(into, { wide: 1.6 });

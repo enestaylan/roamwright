@@ -141,7 +141,7 @@ const arabica = restaurant(
 );
 
 // ── Quick China: the kitchen in glossy red frames, a long counter with its chairs, small white tables ──
-const RED = 0x6c0010,
+const RED = 0x7e0010,
   LACQUER = 0x5a2016;
 const quickChina = restaurant(
   { name: 'quickChina', floor: { surface: 'tile', tile: 0.5, colour: 0xecdcbf, wear: 0.2 }, wall: paint(0x8d6a4c), ceiling: { ...paint(0x2b2523), high: UP }, lamps: spots(2.5, 1.2) }, // prettier-ignore

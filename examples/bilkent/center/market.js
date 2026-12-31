@@ -79,7 +79,7 @@ const west = [
     [43.6, FRUIT.roots.concat(FRUIT.greens)],
   ].map(([x, goods]) => ({
     ...{ thing: 'fruitStand', wide: 5.4, sides: 2, low: 0.62, places: [[x, 19.4, EAST], [x, 25.6, EAST]] }, // prettier-ignore
-    ...{ wood: 0xdcb60e, crateColor: 0x1c7a5c, frame: 0x1b1c1d, goods: { goods } }, // yellow boards, green crates, black ends
+    ...{ wood: 0xf2ca05, crateColor: 0x1c7a70, frame: 0x1b1c1d, goods: { goods } }, // yellow boards, green crates, black ends
   })),
   { thing: 'breadStand', places: [[27.2, 17, EAST], [27.2, 19.6, EAST], [27.2, 22.2, EAST]], goods: { goods: FRESH.loaves } }, // prettier-ignore
   {
@@ -134,12 +134,12 @@ const cafe = [
     wide: 8,
     places: [[WALL.west + 0.02, 38.2, EAST]],
     band: { band: 0xb3262b },
-    words: { text: 'CAFE KASAP' },
+    words: { text: 'CAFE KASA' },
   },
   ...[30.3, 31.8].flatMap((x, column) =>
     [33.9, 36.6, 39.3, 42, 44.7].flatMap(
       (z, row) =>
-      tables({ places: [[x, z + column * 0.12]], wide: 0.7, deep: 0.7, chairs: 2, table: { thing: 'footTable', round: false, top: 0xc49a66, metal: 0x1b1c1e }, chair: { thing: 'shellChair', shell: 0xc8480f, color: 0x8a8c8e }, bears: (row + column) % 3 ? [] : [[{ thing: 'napkinBox', y: 0.76 }]] }), // prettier-ignore
+      tables({ places: [[x, z + column * 0.12]], wide: 0.7, deep: 0.7, chairs: 2, table: { thing: 'footTable', round: false, top: 0xc49a66, metal: 0x1b1c1e }, chair: { thing: 'shellChair', shell: 0xe26510, color: 0x8a8c8e }, bears: (row + column) % 3 ? [] : [[{ thing: 'napkinBox', y: 0.76 }]] }), // prettier-ignore
     ),
   ),
   { thing: 'shadeLamp', y: 6, drop: 3.3, wide: 0.46, high: 0.2, shape: 'dome', color: 0xe0641c, lining: 0xffb060, places: [30.3, 31.8].flatMap(x => [34.8, 37.2, 40.6, 43.4].map(z => [x, z])) }, // prettier-ignore
