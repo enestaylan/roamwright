@@ -2702,6 +2702,7 @@ What holds for the whole of it: sky, weather, sound, the visitor who walks and f
 - [rain that slants with the wind](rendering-sky.md#rain-that-slants-with-the-wind): `createRainStreaks`
 - [setting the visitor down before a place, out of walls and facing it](runtime-visitor.md#setting-the-visitor-down-before-a-place-out-of-walls-and-facing-it): `createVisitorStand`
 - [shade under roofs, arches and trees](rendering-light.md#shade-under-roofs-arches-and-trees): `createSkyOcclusionShader`
+- [shaded walls lit by the ground before them, sunlit or in their own shadow](rendering-sky.md#shaded-walls-lit-by-the-ground-before-them-sunlit-or-in-their-own-shadow): `createGroundRadiance`
 - [shadows of hills and woods a kilometre off](rendering-shadows.md#shadows-of-hills-and-woods-a-kilometre-off): `createFarShadow`
 - [shafts of light that show where something is to be seen](rendering-marks.md#shafts-of-light-that-show-where-something-is-to-be-seen): `projectWaypoint`
 - [somebody of my own making who stands in a place of my world and turns to whoever comes near](rendering-people.md#somebody-of-my-own-making-who-stands-in-a-place-of-my-world-and-turns-to-whoever-comes-near): `standPerson`
@@ -3019,7 +3020,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/rooms](rendering-rooms.md): 8 components, 2 other modules
 - [rendering/shadows](rendering-shadows.md): 12 components, 0 other modules
 - [rendering/ships](rendering-ships.md): 7 components, 0 other modules
-- [rendering/sky](rendering-sky.md): 29 components, 3 other modules
+- [rendering/sky](rendering-sky.md): 30 components, 3 other modules
 - [rendering/towns](rendering-towns.md): 54 components, 14 other modules
 - [rendering/vehicles](rendering-vehicles.md): 12 components, 4 other modules
 - [rendering/water](rendering-water.md): 35 components, 5 other modules
