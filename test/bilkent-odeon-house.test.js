@@ -3,8 +3,9 @@ import test from 'node:test';
 import { buildEnds } from '../examples/bilkent/odeon/ends.js';
 import { HOUSE, LEVELS } from '../examples/bilkent/odeon/figures.js';
 import { buildForecourt } from '../examples/bilkent/odeon/forecourt.js';
-import { buildFoyer, buildTowers } from '../examples/bilkent/odeon/house.js';
+import { buildFoyer } from '../examples/bilkent/odeon/house.js';
 import { createMason } from '../examples/bilkent/odeon/mason.js';
+import { buildTowers } from '../examples/bilkent/odeon/towers.js';
 import { OPENINGS, buildWings } from '../examples/bilkent/odeon/wings.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
 

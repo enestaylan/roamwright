@@ -3,7 +3,10 @@ import test from 'node:test';
 import { behindRows } from '../examples/bilkent/odeon/behind.js';
 import { odeonBody } from '../examples/bilkent/odeon/body.js';
 import { AT, BEHIND, LEVELS, STAIRS } from '../examples/bilkent/odeon/figures.js';
+import { ODEON_POSTS, odeonPeople } from '../examples/bilkent/odeon/life.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
+import { createPlacePeople } from '../motion/towns/place-people.js';
+import { spacePosts, spaceStays } from '../motion/towns/standing-room.js';
 
 const SIDES = [1, -1],
   BODY = 0.28, // metres to each side of whoever walks
@@ -58,5 +61,25 @@ test('the stairs behind the rows have a rail to each hand and no drop beside the
     for (const across of [-1.6, 1.6])
       for (const [x, y, z] of line(across))
         assert.ok(field.distance(x + AT.x, y + 0.6 + AT.y, z + AT.z) < 0.5, `nothing beside one at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+  }
+});
+
+test('nobody about at the Odeon walks through a tower, a rail or the steps', () => {
+  for (const seed of [0, 404]) {
+    const parts = odeonPeople(() => AT.y - 3.8),
+      posts = spacePosts(ODEON_POSTS, parts[1]);
+    spaceStays(parts, { reserved: posts.flatMap(({ spots }) => spots.map(([x, z]) => ({ x, z }))) }).forEach((part, i) => {
+      const people = createPlacePeople({ ...part, seed: part.seed + seed, hour: 10.5 });
+      for (let frame = 0; frame < 2400; frame++) {
+        people.update(1 / 30, 10.5 + frame / 108000);
+        if (frame % 10) continue;
+        for (const { out, role, ax, az, ground } of people.figures)
+          if (out && role !== 'sit')
+            assert.ok(
+              field.clear(ax, az, ground + 0.5, 0.12),
+              `part ${i}: somebody is in something at ${(ax - AT.x).toFixed(2)}, ${(az - AT.z).toFixed(2)}`,
+            );
+      }
+    });
   }
 });
