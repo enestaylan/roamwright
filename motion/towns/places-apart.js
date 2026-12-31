@@ -3,7 +3,13 @@
  * its people where most of the doors are; the whole crowd of a wide campus then walks one lane of it. Here each part gets its share of them, by how much of the ways it has.
  *
  * ```js
- * const groups = placesApart({ ways, doors, stays, heightAt, count: 160 }).map(createPlacePeople);
+ * const groups = placesApart({
+ *   ways: [{ line: [[-90, 0], [-5, 0]], width: 4 }, { line: [[5, 0], [90, 0]], width: 4 }], // a wall stands between the two
+ *   doors: [[-88, 4], [-12, 4], [12, 4], [88, 4]].map(([x, z]) => ({ x, z, yaw: Math.PI })),
+ *   heightAt: () => 0,
+ *   count: 160,
+ * }).map(createPlacePeople);
+ * for (const people of groups) people.update(1 / 60, 12.5); // each frame, at half past twelve
  * ```
  *
  * @level place
