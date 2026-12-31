@@ -57,7 +57,7 @@ export const glazedLeanTo = definePart(
     seams: [12, 1, 200], // the sheets of its roof
   },
   (into, own) => {
-    const { wide, deep, high, rise, sill, across, doors, signs, sign, over, bar, color, board, coat, glass, seed, detail } = own,
+    const { wide, deep, high, rise, sill, across, doors, signs, over, bar, color, board, coat, glass, seed, detail } = own,
       fall = rise / deep,
       shared = { seed, detail, bone: own.bone },
       front = { wide, high, across, doors, up: sill ? [sill, high - sill] : 1 },

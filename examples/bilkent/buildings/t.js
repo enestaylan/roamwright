@@ -479,7 +479,7 @@ export const around = {
     {
       thing: 'wallName',
       letters: { text: 'SAĞLIK MERKEZİ\nHEALTH CENTER', high: 0.125, out: 0.01, color: 0xc9c8c4 },
-      y: -0.89,
+      y: -0.85,
       places: [[-28.0, -64.2, -QUARTER]],
     },
     // the café's lean-to on the foot of the wall: glass on green steel over a low white wall, its round orange signs on every pair of narrow panes, and before its
