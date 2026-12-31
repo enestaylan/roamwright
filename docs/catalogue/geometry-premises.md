@@ -650,7 +650,7 @@ const plan = {
   },
   building = readBuilding(plan),
   { floors } = buildCell(building, building.cells[0]),
-  { meshes, solids, lamps } = atOnce(furnishedRoom({ plan, id: 0, within: floors.get(0) }));
+  { meshes, solids, lamps } = atOnce(furnishedRoom({ building, id: 0, within: floors.get(0) }));
 ```
 
 **Gives back:** `parts` as `geometryOf` takes them.
@@ -1615,6 +1615,20 @@ for (const size of [[0.6, 0.6], [0.16, 1.8], 0.15]) lampPlaces({ lamps: { size, 
 ```
 
 **Gives back:** Convex pieces in the plan's frame.
+
+## Workers that do many jobs for one large house
+
+`askOfHouse` of `geometry/premises/held-plans.js` ([Parts](part.md)). The plans of the houses whose rooms a worker furnishes, sent to it once: a great house is read in a tenth of a second and has hundreds of rooms, and each of them is a job of its own.
+
+```js
+import { createPool } from 'roamwright/runtime/workers/pool.js';
+
+const pool = createPool(), // whose workers do `worldJobs`
+  plan = { name: 'Hut', outline: [[0, 0], [0, 4], [5, 4], [5, 0]], storeys: [{ height: 3, rooms: { name: 'room', doors: [{ at: [2.5, 0] }] } }] };
+askOfHouse(pool, 'room furniture', plan, { id: 0, within: [[[0, 0], [0, 4], [5, 4], [5, 0]]] }).catch(() => null); // refused where there are no workers
+```
+
+**Gives back:** Refused where there are no workers, or the plan holds functions of its own.
 
 ## Inner parts that several share
 

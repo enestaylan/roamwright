@@ -1890,6 +1890,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [wood that takes the light and shows its grain](rendering-materials.md#wood-that-takes-the-light-and-shows-its-grain): `createTimberMaterial`
 - [wooden slats on a wall, a screen or a fence of slats, a lining of battens](geometry-props-s-z.md#wooden-slats-on-a-wall-a-screen-or-a-fence-of-slats-a-lining-of-battens): `slatPanel`
 - [woods and meadows with ragged edges, that leave farms and hamlets free](geometry-land-g-l.md#woods-and-meadows-with-ragged-edges-that-leave-farms-and-hamlets-free): `createLandGrowth`
+- [workers that do many jobs for one large house](geometry-premises.md#workers-that-do-many-jobs-for-one-large-house): `askOfHouse`
 - [wreckage, leaves or bones that a whirlwind carries up](rendering-effects.md#wreckage-leaves-or-bones-that-a-whirlwind-carries-up): `createRisingCoils`
 - [yards braced round to the wind, as a crew would trim them](geometry-ships.md#yards-braced-round-to-the-wind-as-a-crew-would-trim-them): `braceFor`
 
@@ -2949,7 +2950,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 96 components, 12 other modules
+- [geometry/premises](geometry-premises.md): 97 components, 12 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 98 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 95 components, 56 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 47 components, 0 other modules

@@ -18,6 +18,7 @@ import { createRoomLightRuntime, lampsOpen, updateRoomLight } from '../rooms/roo
 import { footShadeMaterial } from '../shadows/foot-shades.js';
 import { cityGlassUniforms, createCityGlass } from '../towns/city-glass.js';
 import { createSharedTurns } from '../../runtime/frames/shared-turns.js';
+import { askOfHouse } from '../../geometry/premises/held-plans.js';
 import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
 
 /** How the stuffs of furniture and doors take the light, as `MeshStandardMaterial` has it. */
@@ -51,7 +52,7 @@ const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass sho
  * @param {number} [o.dayLamp=0.3] How bright the lamps are by day, 0 to 1.
  * @param {number} [o.dayWindow=2] How much light of the sky comes in by a window, and @param {number} [o.sunBounce=1] of the sun's: less than `ROOM_LIGHT` has for small windows.
  * @param {((meshes: THREE.Mesh[]) => Promise<void>) | null} [o.toCard=null] Sends the furniture of a room to the card before it is shown (`send` of `createSentAhead`); without it the frame that shows it does.
- * @param {{ run: Function } | null} [o.workers] The world's workers, to furnish its rooms and work out their light ('room furniture' and 'room light' of `worldJobs`); without them the page does it.
+ * @param {{ run: Function, prepareOnce: Function } | null} [o.workers] The world's workers, to furnish its rooms and work out their light ('room furniture' and 'room light' of `worldJobs`); without them the page does it.
  * @param {ReturnType<import('../props/goods-stock.js').createGoodsStock>} [o.stock] Who paints the goods of its rooms' shelves; without one each shelf draws its own.
  * @returns {{ whole: boolean, outside: THREE.Material, painted: THREE.Material, window: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, stock: object | null, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
  *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes and the clear exterior windows; `lampLight` the colour of the rooms' lamps, as bright as they burn now.
@@ -106,7 +107,9 @@ export function createWalkInKit({
     ...{ outside, painted, window, clear, glass, uniforms, stock, whole, toCard },
     turns: createSharedTurns(), // all rooms that are being built take of a frame together what one may
     bakeWorker: workers ? (input, transfer) => workers.run('room light', input, transfer) : undefined,
-    furnisher: workers ? input => workers.run('room furniture', input) : undefined,
+    furnisher: workers
+      ? ({ plan, ...input }) => (plan ? askOfHouse(workers, 'room furniture', plan, input) : workers.run('room furniture', input))
+      : undefined,
     inside: { ...indoors.materials, clear, tinted, flame, flameOpen, footShade },
     lampLight,
     update(dt, sky) {

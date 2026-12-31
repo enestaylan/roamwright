@@ -205,17 +205,17 @@ function wallsIn(storey, { style, fronts }) {
             ...more,
           });
         };
-      for (const b of storey.rooms) {
-        if (b === a) continue;
-        const own = boxes.get(b);
+      for (const other of storey.rooms) {
+        if (other === a) continue;
+        const own = boxes.get(other);
         for (let i = 0; i < own.length; i++) {
           if (!isBeside(box, own[i])) continue;
-          for (const { from, to } of overlapsOf(edge, b.round[i])) {
+          for (const { from, to } of overlapsOf(edge, other.round[i])) {
             taken.push({ from, to });
-            if (b.isSky) {
-              const side = sideOf(a, b);
-              add(from, to, { b: b.id, kind: 'outer', side, falls: Boolean(b.over) && side === 'open' }); // a wall with its windows needs no rail
-            } else if (a.id < b.id) add(from, to, { b: b.id, ...between(a, b, style) });
+            if (other.isSky) {
+              const side = sideOf(a, other);
+              add(from, to, { b: other.id, kind: 'outer', side, falls: Boolean(other.over) && side === 'open' }); // a wall with its windows needs no rail
+            } else if (a.id < other.id) add(from, to, { b: other.id, ...between(a, other, style) });
           }
         }
       }

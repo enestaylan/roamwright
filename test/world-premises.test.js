@@ -152,6 +152,7 @@ test('a room furnished by a worker stands as the page would have furnished it', 
     return meshes;
   }
   const workers = {
+      prepareOnce: (_name, inputOf, _cost, job) => void jobs[job](structuredClone(inputOf())),
       async run(job, input) {
         asked.push(job);
         const answer = await jobs[job](structuredClone(input));
@@ -162,7 +163,11 @@ test('a room furnished by a worker stands as the page would have furnished it', 
   assert.ok(here.length > 2, `${here.length} meshes`);
   assert.deepEqual(await stood(workers), here);
   assert.ok(asked.includes('room furniture'));
-  assert.deepEqual(await stood({ run: () => Promise.reject(new Error('gone')) }), here, 'the page does it when no worker can');
+  assert.deepEqual(
+    await stood({ prepareOnce() {}, run: () => Promise.reject(new Error('gone')) }),
+    here,
+    'the page does it when no worker can',
+  );
 });
 
 test('it is left at a key: the visitor stands before the door they came in by, the house behind them', () => {

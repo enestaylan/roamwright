@@ -164,7 +164,6 @@ function readStoreys(plan) {
 export function readBuilding(plan) {
   const { name, at, y, turn, cellars, grounded, front, fronts, roof, who, style, outline, over, base, level, shafts, rooms, storeys } =
       readStoreys(plan),
-    isSloped = roof.kind === 'sloped',
     { hasPitches } = over;
   storeys.forEach((storey, i) => {
     const over = storeys[i + 1]?.rooms.flatMap(room => room.parts) ?? [];
