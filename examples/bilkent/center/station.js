@@ -5,6 +5,7 @@
  * @module
  */
 import { shopArcade } from 'roamwright/geometry/premises/shop-arcade.js';
+import { SLIDING } from './outside.js';
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
 import { STATION } from './shops.js';
 
@@ -58,7 +59,7 @@ const things = [
   { thing: 'plantTub', places: [[155.6, NORTH + 1.6], [155.6, SOUTH - 1.6], [177.4, SOUTH - 1.5], [182.6, SOUTH - 1.5]] }, // prettier-ignore
   { thing: 'paddedBench', wide: 1.8, places: [[180, SOUTH - 1.4, Math.PI]] },
   { thing: 'roundBin', color: 0x2b2c2e, places: [[176, NORTH + 1], [212.6, SOUTH - 1.2]] }, // prettier-ignore
-  { thing: 'shopFront', wide: 9.6, high: 4.4, brow: 1.2, door: 0, browColor: 0x17191b, name: { text: 'BİLKENT SİNEMASI', high: 0.55, fit: 8 }, places: [[EAST - 0.16, MIDDLE, -SIDEWAYS]] }, // prettier-ignore
+  { thing: 'shopFront', wide: 9.6, high: 4.4, brow: 1.2, door: 3.8, browColor: 0x17191b, name: { text: 'BİLKENT SİNEMASI', high: 0.55, fit: 8 }, places: [[EAST - 0.16, MIDDLE, -SIDEWAYS]] }, // prettier-ignore
 ];
 
 /**
@@ -79,8 +80,8 @@ export const stationRooms = height =>
       rooflights: { at: [[(WEST + EAST) / 2, MIDDLE, 58, 6.6]], high: 0.5, colour: STEEL, lining: 0x33363a, pitched: { rise: 2.2, truss: 4.8, every: 1.6 } }, // prettier-ignore
       doors: [
         {
-          ...{ at: [152.75, MIDDLE], wide: 2.8, kind: 'sliding', leaves: 2 },
-          glazed: { wide: 8.4, high: 5, across: 6, up: [2.6, 1.2, 1.2], frame: STEEL },
+          ...{ at: [152.75, MIDDLE], ...SLIDING },
+          glazed: { wide: 8.4, high: 5, across: 6, up: [2.4, 1.3, 1.3], bar: 0.08, frame: SLIDING.look.color },
         },
       ],
     },

@@ -269,7 +269,8 @@ test('a kerb with its bumper is as long as its cabinet, before it and in the roo
       assert.ok(Math.abs(rail.at.elements[13] - 0.26) < 1e-6, `${name}: the bumper is low`);
       assert.ok(front > face, `${name} ${JSON.stringify(told)}: the bumper stands before the face`);
       assert.ok(front <= size.deep - size.back + 0.03, `${name}: ${front.toFixed(3)} is within the room it takes`);
-      assert.ok(Math.abs(size.deep - without.deep - out) < 1e-9, `${name}: without a kerb it takes less`);
+      const top = size.deep - without.deep;
+      assert.ok(top > 0 && top < out, `${name}: without a kerb it takes less, but for its top or its handles`);
     }
   const chest = buildThing(table(), 'coolChest', { wide: 3 });
   assert.deepEqual(

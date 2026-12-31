@@ -23,6 +23,7 @@ import { createFigureBuilder } from '../../geometry/people/figure-body.js';
 import { putParts } from '../../geometry/people/person-parts.js';
 import { createCrowdAlarms } from '../../motion/crowds/crowd-alarms.js';
 import { createStreetBeasts } from '../../motion/herds/crowd-beasts.js';
+import { comersOf } from '../../motion/visitor/world-comers.js';
 import { createCrowdPoser } from '../../motion/crowds/crowd-pose.js';
 import { createCrowdBatches } from './crowd-batches.js';
 import { createHerdRenderer, createHerdSkins } from '../animals/crowd-herd.js';
@@ -244,6 +245,7 @@ export function createCrowdSystem({
       nearHeads: heads,
       things,
       near,
+      places: comersOf(scene)?.places,
       ...updaterOptions,
       ...rest,
     });

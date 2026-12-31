@@ -9,6 +9,7 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { dressRoom } from '../geometry/premises/room-dressing.js';
 import { buildRail, joinRails } from '../geometry/premises/level-faces.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
+import { buildStairRail } from '../geometry/premises/stair-rail-faces.js';
 import { railsOfStairs } from '../geometry/premises/stair-rails.js';
 import { fallsIn } from './falls-in.js';
 import { looksOut } from './looks-out.js';
@@ -83,6 +84,27 @@ test('the rail between two flights is one piece, and goes on into that of the st
   assert.equal(inner.length, 1);
   // its end is where another begins
   assert.equal(ends.filter(end => end.every((value, axis) => close(value, inner[0].body.at(-1)[axis]))).length, 2);
+});
+
+test('a capped wall follows the stair opening without moving the hand, closing the flights or changing a guard', () => {
+  const parapet = { colour: 0xb7ac93, gap: 0.28 },
+    rails = rail => railsOfStairs(house({ wide: 8, deep: 9, stair: { rail } })),
+    plain = rails({}),
+    capped = rails({ parapet });
+  assert.equal(capped.length, plain.length);
+  assert.ok(capped.some(edge => edge.parapet));
+  for (const [i, edge] of capped.entries()) {
+    assert.deepEqual(edge.guards, plain[i].guards);
+    assert.deepEqual(edge.line, plain[i].line);
+    assert.equal(plain[i].parapet, undefined);
+    if (!edge.parapet) continue;
+    assert.deepEqual(edge.parapet, parapet);
+    assert.ok(edge.body.every(point => point[1] >= 3.5 + edge.high));
+    const faces = new CityFaces();
+    buildStairRail(faces, edge);
+    const cap = Math.min(...edge.body.map(point => point[1])) - parapet.gap;
+    assert.ok(faces.position.subarray(0, faces.faces * 12).some((value, k) => k % 3 === 1 && close(value, cap, 1e-5)));
+  }
 });
 
 test('a closed parapet and panes in place of bars', () => {

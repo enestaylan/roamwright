@@ -137,6 +137,12 @@ function bareTo(look, own) {
   return kept;
 }
 
+// What a garment closes of those under it, as a tie its shirt's collar, is closed unless it says how far it is open.
+function closed(wears, kinds) {
+  const shut = new Set(wears.flatMap(({ cut }) => toldKind('garment', cut, kinds)?.closes ?? []));
+  return shut.size ? wears.map(worn => (shut.has(worn.cut) && worn.open === undefined ? { ...worn, open: false } : worn)) : wears;
+}
+
 /**
  * @param {object} look - The look: its `wears`, if it lists them piece by piece, or else its `garb`, `c1`, `c2`, `metal`, `cloak`, `hood`, `mail`,
  *   `bare`, `legs`, `boot`, `barefoot`, `cloth`, `fur`, `pelt`, `shirt` and `ragged`.
@@ -146,7 +152,7 @@ function bareTo(look, own) {
  * @returns {object[]} As a look's `wears`, the innermost first.
  */
 function clothesOf(look, seed = 0, kinds) {
-  if (look.wears) return look.wears;
+  if (look.wears) return closed(look.wears, kinds);
   const chance = mulberry32(seed ^ 0x2c7e91b5),
     own = (toldKind('garb', look.garb, kinds) ?? GARBS[look.garb] ?? GARBS.tunic)(look, chance),
     kept = look.bare ? bareTo(look, own) : own,

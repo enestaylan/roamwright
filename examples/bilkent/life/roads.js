@@ -12,7 +12,7 @@ import { avenueSignals, linesAtLights } from '../center/junctions.js';
 import { POINTS } from '../data/map.js';
 import { homeCar } from '../lojmans/people.js';
 import { ROUND_ROADS, roadSheet } from '../outskirts.js';
-import { CIRCUIT, STOPS } from '../stops.js';
+import { CIRCUIT, ringStops } from '../stops.js';
 
 const SEEN = [-560, -1990, 1412, 730], // to the far ends of the avenue and its arms
   WEST = /^1606/, // whose cars turn off behind the trees at its end, before the small ring there
@@ -98,7 +98,7 @@ export const startRoads = (heightAt, onFoot) =>
     count: 76,
     kinds,
     homes: [{ ...homeCar, kind: kinds.find(({ name }) => name === 'hatch') }],
-    line: { line: CIRCUIT, stops: STOPS, count: 4, right: 1.85 },
+    line: { line: CIRCUIT, stops: ringStops, count: 4, right: 1.85 },
     heightAt,
     onFoot,
     seed: 1,

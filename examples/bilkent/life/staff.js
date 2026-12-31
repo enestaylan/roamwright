@@ -5,6 +5,7 @@
 import { STREET_BEAST_KINDS } from 'roamwright/motion/herds/crowd-beasts.js';
 import { defineKind } from 'roamwright/runtime/kinds/kinds.js';
 import { BUILDINGS } from '../buildings.js';
+import { CATS_HERE, POSTS_HERE } from '../dorms/life.js';
 import { GREEN_CATS, GREEN_POSTS } from '../green/life.js';
 import { CATS as ODEON_CATS } from '../odeon/dressing.js';
 import { cats } from '../coffee-house/people.js';
@@ -46,7 +47,7 @@ export const GATE_POSTS = [
 ]; // prettier-ignore
 
 /** Those out of doors, for `createPosts`. */
-export const OUTDOOR_POSTS = [...OUTDOORS, ...GREEN_POSTS, guards(), ...quarterPosts];
+export const OUTDOOR_POSTS = [...OUTDOORS, ...GREEN_POSTS, guards(), ...quarterPosts, ...POSTS_HERE];
 
 // The middle of a plan and how far it goes from there.
 function wholeOf({ outline }) {
@@ -97,4 +98,5 @@ export const BEASTS = [
   { kind: STREET_DOG, places: [{ x: -53.9, z: 21.4, yaw: 1.35, rest: 'lie' }] },
   { kind: STREET_DOG, places: [{ x: -55.3, z: 24.3, yaw: 2.5, rest: 'side' }] },
   { kind: STREET_DOG, places: [{ x: -38.5, z: 4.1, yaw: 3.3, rest: 'curl' }] },
+  ...CATS_HERE,
 ]; // prettier-ignore

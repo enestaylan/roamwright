@@ -301,12 +301,12 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         });
       }
     // the edge of the floor above round each stair that goes up through it
-    for (const { hole } of room.wells)
+    for (const { hole, rail } of room.wells)
       hole.forEach((from, i) => {
         const to = hole[(i + 1) % hole.length],
           { frame, length } = wallFrame(to, from, 0);
         faces.place(frame, OPEN_SKY);
-        use(faces, room.ceiling ?? room.wall);
+        use(faces, rail?.parapet ?? room.ceiling ?? room.wall);
         faces.panel(0, lid, length, room.y + room.height);
       });
     for (const line of lines) {

@@ -71,6 +71,34 @@ test('a kerb has what its own side of the road has, and none where the pavement 
   assert.equal(none.walks.length, 0);
 });
 
+test('the end of a side street cannot take a piece of the pavement opposite it', () => {
+  const main = {
+      width: 6,
+      line: [
+        [-15, 0],
+        [15, 0],
+      ],
+    },
+    spur = {
+      width: 6,
+      line: [
+        [0, -0.08],
+        [0, 15],
+      ],
+    },
+    kerbs = [
+      [
+        [11.25, -3],
+        [-11.25, -3],
+        [-11.25, 20],
+        [11.25, 20],
+      ],
+    ],
+    paved = { walk: { surface: 'flags', width: 1.5 } },
+    { walks } = dressKerbs({ kerbs, roads: [spur, main], lookOf: road => (road === main ? paved : null) });
+  assert.ok(walks.some(({ line }) => line.some(([x]) => x < -10) && line.some(([x]) => x > 10)));
+});
+
 test('a strip along a pavement lies in its middle', () => {
   const one = roads.slice(0, 1),
     { kerbs } = roadSurface({ roads: one }),

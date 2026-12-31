@@ -5,7 +5,7 @@
  */
 import { stopsAtKerbs } from 'roamwright/geometry/ground/beside-roads.js';
 import { nearestOnWays } from 'roamwright/geometry/towns/way-places.js';
-import { dressKerbs } from 'roamwright/geometry/ground/kerb-side.js';
+import { dressKerbs, stretchesAlike } from 'roamwright/geometry/ground/kerb-side.js';
 import { markSeed, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { hatchedCorner, roadHump } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -130,6 +130,48 @@ const through = ROUND_ROADS.filter(road => !road.isLane),
   },
   houseAt = createOutlineField(HOUSES.map(({ line }) => readMapLine(line)));
 
+// Along the lodging roads the concrete is cast in broad panels, with a narrow stone at the lawn (north/35, 64, 121).
+const panel = {
+    surface: 'flags',
+    seed: 4,
+    colour: 0xdad8cc,
+    wear: 0.35,
+    group: 'paving',
+    width: 1.55,
+    edge: { width: 0.1, surface: 'granite', colour: 0xd4cbb9 },
+  },
+  marketPanel = { ...panel, colour: 0xcfcbbe },
+  terrace = { ...WALKS.dark, edge: { width: 0.09, colour: YELLOW } };
+
+// Keep the road intact for driving and paint. Only the finishes beside it change at the car park and the fork in the pines.
+function northernWalks(road) {
+  const { name, line, width } = road;
+  if (name === '1610. Sokak' && road.isOneWay) return [];
+  if (name === '1609. Sokak' && (line[0][0] < 80 || line[0][1] > -250)) return [];
+  if (!['1598. Cadde', '1609. Sokak', '1610. Sokak'].includes(name)) return [];
+
+  const kind = classOf(road),
+    base = gritty[kind],
+    walk = name === '1598. Cadde' ? marketPanel : panel,
+    both = { left: { ...base.left, walk }, right: { ...base.right, walk } },
+    left = { ...both, right: { ...base.right, walk: null } },
+    right = { ...both, left: { ...base.left, walk: null } },
+    park = { ...both, right: { ...base.right, walk: terrace } };
+  return stretchesAlike(line, (x, z) => {
+    if (name === '1598. Cadde') return x < 198 ? left : both; // past the shed to the market (north/48, 83, 23)
+    if (name === '1609. Sokak') return kind === 'grove' ? left : both; // north/53, 121
+    if (z > -493.5) return right; // pine wood south of the fork (north/65)
+    return z < -655 && x < 105 ? park : both; // north/74, 78
+  }).map(({ line, kind }) => ({ line, width, sides: kind }));
+}
+
+/** The same side of the same road for the paving and for people on foot. */
+export const NORTHERN_WALKS = new Map();
+for (const road of through) {
+  const parts = northernWalks(road);
+  if (parts.length) NORTHERN_WALKS.set(road, parts);
+}
+
 const STEEP = 0.24; // of the ground across a pavement, past which there is none
 let dressed = null;
 /**
@@ -142,8 +184,8 @@ export const kerbSides = heightAt =>
   (dressed ??= dressKerbs({
     ...{
       kerbs: roadSheet().kerbs.filter(line => !hasPaintedRing(line) && !isReservation(line)),
-      roads: through,
-      lookOf,
+      roads: through.flatMap(road => NORTHERN_WALKS.get(road) ?? [road]),
+      lookOf: (road, side) => (road.sides ? road.sides[side > 0 ? 'right' : 'left'] : lookOf(road, side)),
       rise: -KERB,
       island: PAVERS,
     },
@@ -162,16 +204,18 @@ export const kerbSides = heightAt =>
  * @returns {{ x: number, z: number, way: number[], over: number[], half: number, road: object } | null} The place on its middle, `over` the way across it to its right, `half` from there to the kerb, nearly.
  */
 export const roadAt = (x, z, reach = 6) => nearestOnWays(approaches, [x, z], reach);
+/** The same on any way cars go, the lanes of the car parks and of the yards too. @type {(x: number, z: number, reach?: number) => ReturnType<typeof roadAt>} */
+export const wayAt = (x, z, reach = 6) => nearestOnWays(ROUND_ROADS, [x, z], reach);
 
 /** Humps, `x,z`: rows of dashes in white and yellow, and tables with yellow stripes. */
 export const HUMPS = {
-  dashes: '61,-385 -7,-300 -18,-300 118,250 107,250',
-  stripes: '113,-292 111,-560 150,-458 -140,20 -128,20 90,-667 97,-727',
+  dashes: '61,-385 -7,-300 -18,-300 118,250 107,250 143,-434 38,-468',
+  stripes: '113,-292 111,-560 90,-667 97,-727 116.5,-241 109.5,-475 157,-425 33,-399 97,-536 24.5,-454.5 120,-611',
 };
 const humps = () =>
   Object.entries(HUMPS).flatMap(([form, places]) =>
     readMapLine(places).flatMap(([x, z]) => {
-      const here = roadAt(x, z, 12);
+      const here = wayAt(x, z, 5);
       if (!here) return [];
       const [from, to] = [-1, 1].map(side => {
         const far = here.half - 0.35;
@@ -200,6 +244,20 @@ const RIDGE_MARKS = [
     points: readMapLine('217.75,-196.4 221.9,-196.5 222.45,-176 218.4,-175.9'),
     edge: { width: 0.19, surface: 'granite', colour: 0xb6afa3 },
   },
+];
+
+// The drive to the low houses by Engineering is laid with ribbed pavers; yellow slants keep its corner free, and a white line begins the first bay (north/54, 121).
+const DRIVE_PAINT = { ...PAINT, wear: 0.2 };
+const HOUSE_DRIVE = [
+  {
+    ...{ ...PAVERS, seed: 6, colour: 0xb9b2a3, rise: -KERB, group: 'road', edge: false },
+    points: readMapLine('96.6,-362.4 99.4,-362.05 118.9,-362.05 118.9,-357.2 101.6,-357.2 100,-359.4'),
+  },
+  ...hatchedCorner({
+    ...{ ...DRIVE_PAINT, every: 1.25, slant: Math.PI / 2, colour: YELLOW },
+    points: readMapLine('102,-361.95 98.6,-361.95 95,-362.55 96.8,-360.4 102,-360.4'),
+  }),
+  ...roadMarks([{ ...DRIVE_PAINT, line: readMapLine('102.1,-361.95 102.1,-360.4 104.6,-360.4'), width: 0.13 }]),
 ];
 
 /**
@@ -239,6 +297,7 @@ export function paintedOnRoads(isAlone, crossings) {
       }),
     ),
     ...RIDGE_MARKS,
+    ...HOUSE_DRIVE,
     ...humps(),
   ]; // prettier-ignore
 }

@@ -1,27 +1,18 @@
 /**
- * The south entrance of Marmara, in metres from the glass doors.
+ * The south entrance of Marmara, in the canteen plan’s frame.
  *
  * @module
  */
+import { southDoor } from './marmara-west.js';
+
 const WEST = -Math.PI / 2,
-  STEEL = 0x8f969a,
   STONE = { surface: 'travertinePanels', colour: 0x9f9487, wear: 0.14, dado: null },
   POST = { at: [[4.5, 0.25]], round: true, wide: 0.6, surface: 'paint', colour: 0x353d40 };
 
 /** The same boarded ceiling over both entrances and the upper dining room. */
 export const BOARDS = { surface: 'wood', colour: 0xdcae78 };
-/** The glazed steel leaves at the entrances and on the terrace. */
+/** The glazed steel leaves on the terrace. */
 export const LEAF = { color: 0x7e868a, panes: true };
-/** Both west entrances have two storeys of glass and four pairs of doors. */
-export const GLASS_WALL = {
-  wide: 5,
-  high: 6.6,
-  across: 4,
-  up: [2.4, 2.1, 2.1],
-  frame: STEEL,
-  coat: 0x36464e,
-  doors: [0.125, 0.375, 0.625, 0.875],
-};
 
 /** The stair beside the doors on both floor plans. Turn it along the partition to clear the angled front. */
 export const southStair = {
@@ -52,20 +43,17 @@ export const southGallery = {
 export const southHall = {
   name: 'southHall',
   wall: STONE,
-  doors: [
-    { at: [0, 0], glazed: GLASS_WALL, wide: 1.15, high: 2.3, leaves: 2, look: LEAF, name: 'main' },
-    { to: 'lowerHall', at: [8, 0], wide: 2.4, high: 2.6, kind: 'open' },
-  ],
+  doors: [southDoor, { to: 'lowerHall', at: [8, 0], wide: 2.4, high: 2.6, kind: 'open' }],
   things: [
     { thing: 'noticeBoard', y: 1.1, places: [[7.86, -4.6, WEST]], wide: 3, heading: 0x1f3358 },
     { thing: 'menuBoard', y: 1.5, places: [[2.9, -7.61, 0]] },
-    { thing: 'doormat', y: 0, places: [[1.5, -0.9, -1.007]], wide: 5, deep: 1.8 },
+    { thing: 'doormat', y: 0, places: [[2.95, 0, WEST]], wide: 5, deep: 1.8 },
     {
       thing: 'pottedPlant',
       y: 0,
       places: [
         [-0.4, -6.9, 0.3],
-        [2.7, 1.9, 2],
+        [2.95, 3.32, 2],
       ],
     },
     { thing: 'sortingBins', y: 0, places: [[5.9, -7.45, 0]] },

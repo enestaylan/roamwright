@@ -24,7 +24,7 @@
  */
 import { OPEN_SKY, SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
-import { convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
+import { cleanOutline, convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
 import { insetPolygon } from '../../math/plane/polygon.js';
 
 const PLAN = Object.freeze({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 }), // the plan's own frame
@@ -50,11 +50,29 @@ export const FOLDED_ROOF = Object.freeze({
 /**
  * Builds it in the plan's frame.
  *
+ * @example Shelter an entrance under the same sheet as the hall.
+ * ```js
+ * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+ * import { buildFoldedRoof } from 'roamwright/geometry/premises/folded-roof.js';
+ *
+ * const faces = new CityFaces();
+ * buildFoldedRoof(faces, {
+ *   outline: [[0, 0], [0, 12], [3, 12], [3, 18], [0, 18], [0, 30], [18, 30], [18, 0]],
+ *   eaveOutline: [[0, 0], [0, 30], [18, 30], [18, 0]], // shelter the recessed entrance
+ *   y: 7,
+ *   ridge: [[9, 0], [9, 30]],
+ *   eave: [1.5, 0.8, 1.2, 0.8], // one for each side of eaveOutline
+ *   dormers: [{ at: [4, 8], wide: 3.4, deep: 1.8, high: 1.1 }],
+ *   boxes: [{ at: [13, 24], wide: 2.4, deep: 1.4, high: 1.9 }],
+ * });
+ * ```
+ *
  * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to; its frame is changed.
  * @param {object} o
  * @param {number[][]} o.outline The walls it lies on, `[x, z]`, counter-clockwise seen from above. @param {number} o.y The top of those walls, metres: the roof meets it where it is lowest.
  * @param {number[][]} o.ridge Two places of the line it is folded along. @param {number} [o.slope=0.06] Metres up to a metre, on both sides.
- * @param {number | number[]} [o.eave=1] How far it goes out over the walls: one for all, or one for each side. @param {number | number[]} [o.out=0] How far the walls lean out at their top, likewise.
+ * @param {number[][]} [o.eaveOutline] Perimeter from which to measure the eaves, with offsets in the cleaned counter-clockwise order. Defaults to the walls. Enclose them to span recesses while lining the underside up to the real walls.
+ * @param {number | number[]} [o.eave=1] How far it goes out from that perimeter: one for all, or one for each side. @param {number | number[]} [o.out=0] How far the walls lean out at their top, likewise.
  * @param {number} [o.thick=0.3] Of its edge. @param {number} [o.seam=0.5] From one seam to the next. @param {number} [o.board=0.3] A board's breadth under the eave.
  * @param {object} [o.sheet] `{ colour, wear }` of the metal; @param {object} [o.edge] `{ surface, colour, wear }` of its edge, @param {object} [o.under] of the boards and
  * @param {object} [o.wall] of what closes the walls up to it.
@@ -65,7 +83,7 @@ export const FOLDED_ROOF = Object.freeze({
  * @returns {{ heightAt: (x: number, z: number) => number }} How high the sheet lies at a place, for whatever else stands on it.
  */
 export function buildFoldedRoof(faces, o) {
-  const { outline, y, ridge, slope, eave, out = 0, thick, seam, board, openings = [], dormers = [], boxes = [] } = { ...FOLDED_ROOF, ...o },
+  const { outline, y, ridge, slope, eave, eaveOutline, out = 0, thick, seam, board, openings = [], dormers = [], boxes = [] } = { ...FOLDED_ROOF, ...o },
     look = name => ({ ...FOLDED_ROOF[name], ...o[name] }),
     [[ax, az], [bx, bz]] = ridge,
     long = Math.hypot(bx - ax, bz - az),
@@ -74,8 +92,8 @@ export function buildFoldedRoof(faces, o) {
     alongRidge = (x, z) => (x - ax) * ux + (z - az) * uz,
     top = y + slope * Math.max(...outline.map(point => offRidge(...point))) + thick,
     heightAt = (x, z) => top - slope * offRidge(x, z),
-    grown = by => insetPolygon(outline, Array.isArray(by) ? by.map(value => -value) : -by),
-    rim = grown(eave),
+    grown = (line, by) => insetPolygon(line, Array.isArray(by) ? by.map(value => -value) : -by),
+    rim = grown(eaveOutline ? cleanOutline(eaveOutline) : outline, eave),
     // two sides of the ridge, each one plane
     halvesOf = piece => Object.values(splitByLine(piece, ridge[0], ridge[1])).filter(Boolean),
     box = ([x, z, wide, deep]) => [[x - wide / 2, z - deep / 2], [x - wide / 2, z + deep / 2], [x + wide / 2, z + deep / 2], [x + wide / 2, z - deep / 2]]; // prettier-ignore
@@ -122,7 +140,7 @@ export function buildFoldedRoof(faces, o) {
   for (const piece of holes.reduce((list, hole) => list.flatMap(part => cutBy(part, hole).outside), pieces.flatMap(halvesOf))) plane(piece, heightAt, 1); // prettier-ignore
   paint({ surface: 'seamed', ...look('under') }, Math.round(board * 100));
   const lowAt = (x, z) => heightAt(x, z) - thick,
-    walls = grown(out);
+    walls = grown(outline, out);
   for (const piece of convexParts(walls)
     .reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), pieces)
     .flatMap(halvesOf))

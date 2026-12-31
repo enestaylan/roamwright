@@ -8,7 +8,7 @@ import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { guestsInCourt } from '../center/people.js';
 import { guestsOutside } from '../coffee-house/people.js';
 import { STANDS } from '../data/coffee-house.js';
-import { CENTER, CENTER_STAFF } from './center.js';
+import { CENTER, CENTER_STAFF, families } from './center.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
 import { INDOORS_HERE, STAFF_HERE, USUALLY_TAUGHT } from './indoors.js';
 import { HEADSCARVES } from './outdoors.js';
@@ -33,9 +33,13 @@ const partsOf = (told, which) => told && [Array.isArray(told[0]) ? told[which] :
 export function peopleOf(name, plan, hour, which = 0) {
   const parts = PARTS[name] ?? partsOf(INDOORS_HERE[name], which),
     all = { plan, hour, without: HEADSCARVES, usual: name in SOUTH_INDOORS ? USUALLY : USUALLY_TAUGHT },
-    movers = () => [
-      ...parts.flatMap((rows, i) => houseMovers({ ...all, rows, staff: i ? undefined : STAFF[name], seed: 7 + i })),
-      ...(OUTSIDE[name] ? [{ ...createPlacePeople({ ...OUTSIDE[name](), hour }), without: HEADSCARVES }] : []),
-    ];
+    movers = () => {
+      const floors = new Map();
+      return [
+        ...parts.flatMap((rows, i) => houseMovers({ ...all, rows, floors, staff: i ? undefined : STAFF[name], seed: 7 })),
+        ...families.filter(({ file }) => file === name).flatMap(({ rows }) => houseMovers({ plan, rows, hour, floors, seed: 7 })),
+        ...(OUTSIDE[name] ? [{ ...createPlacePeople({ ...OUTSIDE[name](), hour }), without: HEADSCARVES }] : []),
+      ];
+    };
   return parts ? { clothes: CLOTHES, createCrowds: dressedPeople(CAMPUS_DRESS), movers } : false;
 }

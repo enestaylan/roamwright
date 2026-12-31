@@ -353,13 +353,13 @@ for (const square of buildNearAndFar(rows, { heightAt: () => 0 })) scene.add(nea
 import { cityUniforms, createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 
 // Seeds 4, 5 and 6 of setts: a fan court, a cobbled lane and a circular mosaic in each panel.
-const uniforms = cityUniforms({ fans: [{ pattern: 'quarters', panel: 2 }, { pattern: 'rows', sett: 0.12 }, { pattern: 'rings', panel: 3, sett: 0.04 }] }),
+const uniforms = cityUniforms({ fans: [{ pattern: 'quarters', panel: 2, trimLight: 0.5 }, { pattern: 'rows', sett: 0.12 }, { pattern: 'rings', panel: 3, sett: 0.04 }] }),
   walls = createCityMaterial(uniforms),
   markings = createCityMaterial(uniforms, { over: true }); // paint, which lies over the road
 uniforms.uWet.value = 1; // it has rained
 ```
 
-**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as strongly a wet street mirrors by night, for a lamp is brighter by far than a picture holds, 1 unless set; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred; `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else; `uDamp`: how much its ground shows of a day's use when it has not rained, 0 to 1: patches hosed or spilt that have not dried, gum and stains; none unless set; `uIndoors`: 1 for what stands under a roof, where walls are rubbed by chairs and shoes and no rain runs down them; `uUnglow`: what the sky's light on a wall turned away from a low sun is multiplied by besides, which takes the glow of the dusk out of it (`clears` of `CITY_AIR`); `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts; the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`). **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js), [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
+**Gives back:** `uWet`: 0 dry to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as strongly a wet street mirrors by night, for a lamp is brighter by far than a picture holds, 1 unless set; `uLampMap` and `uLampRect`: the lamps' light over the ground (`lampTexels`, `lampMapTexture`), its red the street lamps' in the colour `uLampColour`, linear, its green, blue and alpha that of shop windows and of signs in the columns of `uGlowColours` (`glowTexels`); `uBeamMap` and `uBeamRect`: the lamps of what drives by (`street-beams.js`); `uStreet`: the height of the streets, metres, over which the lamps hang, and `uStreetMap` and `uStreetRect` how it changes on a hill (`street-heights.js`); `uMirror`, `uMirrorAt` and `uMirrorOn`: the street as wet ground mirrors it, the matrix from the world to that picture, and 1 while there is one (`city-wet-mirror.js`); `uPolish`: how smooth many feet and wheels have worn the ground, 0 to 1: so much of that picture it shows when it is dry, blurred; `uPlain`: 1 while the town is drawn for that picture, where nobody sees the grain of a wall or what stands in a room, and 0 else; `uDamp`: how much its ground shows of a day's use when it has not rained, 0 to 1: patches hosed or spilt that have not dried, gum and stains; none unless set; `uIndoors`: 1 for what stands under a roof, where walls are rubbed by chairs and shoes and no rain runs down them; `uUnglow`: what the sky's light on a wall turned away from a low sun is multiplied by besides, which takes the glow of the dusk out of it (`clears` of `CITY_AIR`); `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts; the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`). **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Bring a settlement's detail in and out as one on approach
 
@@ -625,6 +625,25 @@ scene.add(lamps.posts, lamps.mantles, lamps.panes, lamps.points);
 ```
 
 **Gives back:** The lamps' meshes, to be added to the scene. **Shown by:** [from-map-town.js](../../examples/from-map-town.js), [small-world-town.js](../../examples/small-world-town.js).
+
+## The difference between a paved walk under avenues of trees and a square under a single tree
+
+`shadePaving` of `rendering/towns/canopy-light.js` ([Groups and places](place.md)). The daylight reaching paving through the gaps between crowns. The sun casts its own moving shadows. The smaller share of sky overhead goes into the ground's existing sky channel once, while the land tiles are still on the CPU.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
+import { shadePaving } from 'roamwright/rendering/towns/canopy-light.js';
+
+const faces = new CityFaces();
+faces.use(SURFACE.setts, [0.32, 0.33, 0.34]);
+faces.ground([[2,0,8], [4,0,8], [2,0,6], [4,0,6]], [[0,0], [2,0], [0,2], [2,2]]);
+const tile = cityMesh(faces);
+const trees = new Float32Array([3, 0, 7, 1, 0.5]); // one tree at 3,7
+shadePaving([tile], { trees, crowns: [{ foot: 3, top: 10, reach: 4 }] });
+```
+
+**Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
 
 ## The faces of a town of today as a mesh of their own
 
@@ -966,3 +985,4 @@ glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half
 - `rendering/towns/city-sun-shade-read.js`: How the materials of a town read the wide shadow of its houses (`city-sun-shade.js`): beyond the sharp shadow round the visitor a tower's shadow goes on over streets, roofs and the towers behind it.
 - `rendering/towns/city-surface-shader.js`: The shader text that tells the surfaces of a town of today apart: brick, stone, concrete, render, metal, asphalt, slabs, setts, paint and the rest, each worked out in metres from the numbers its corners carry (`geometry/builder/city-surface.js`).
 - `rendering/towns/city-travertine.js`: Sawn travertine in the surface shader of a town: slabs of one shade with beds that run through each and break at its joint, and long mottled ones honeycombed in patches.
+- `rendering/towns/city-wall-shader.js`: Brick, stone, plaster and sheet finishes of a town.

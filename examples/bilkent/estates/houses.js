@@ -18,7 +18,9 @@ const span = (first, last) => Array.from({ length: last - first + 1 }, (_, i) =>
     greyVilla: span(1169593005, 1169593014),
     creamVilla: span(1169593015, 1169593020),
     yellowVilla: span(1169593021, 1169593025),
-    albatros: [975620502, ...span(975620512, 975620518)],
+    serce: [975620502],
+    albatros: [975620512, 975620513, ...span(975620515, 975620518)],
+    olive: [975620514],
     eldem: [224615714, 224615715],
     shops: span(975620562, 975620564),
     slab: [975620503, ...span(975620519, 975620521)],
@@ -30,7 +32,7 @@ const span = (first, last) => Array.from({ length: last - first + 1 }, (_, i) =>
     lodge: [975620501],
   },
   // where one house's storeys are not its kind's: the row before the wood stands on a slope
-  STOREYS = { 975620509: 4, 975620510: 4, 975620522: 4, 975620521: 10 },
+  STOREYS = { 975620509: 4, 975620510: 4, 975620522: 4, 975620517: 17, 975620519: 9, 975620520: 9 },
   // the rows whose houses are of other colours than those along Bülbül, two and two by turns
   WALLS = [
     [

@@ -5,7 +5,7 @@
  */
 import { packLines } from 'roamwright/math/plane/packed-lines.js';
 import { layCountry } from 'roamwright/geometry/ground/laid-country.js';
-import { plans } from './buildings.js';
+import { laidPlans } from './buildings.js';
 import { askedOfWays, campusGround } from './ground.js';
 import { bareLand, gradeCampus } from './levels.js';
 import { groundSpots } from 'roamwright/geometry/premises/house-ground.js';
@@ -13,7 +13,7 @@ import { staffHouses, workKerbs } from './outskirts.js';
 import { workBays } from './roads.js';
 
 function groundAtHouses() {
-  const { heightAt } = layCountry(campusGround(plans));
+  const { heightAt } = layCountry(campusGround(laidPlans));
   return staffHouses(bareLand).map(({ place }) => groundSpots(place.walls, place.door).map(([x, z]) => [heightAt(x, z)]));
 }
 
@@ -24,7 +24,7 @@ export const WORKED = {
   /** Which bays of each car park have room, a figure for each. */
   BAYS_FIT: () => workBays(),
   /** The roads as they are levelled, `[x, y, z]`. */
-  STREETS: () => packLines(gradeCampus({ ...askedOfWays(plans).asked, isAnew: true }).levelled),
+  STREETS: () => packLines(gradeCampus({ ...askedOfWays(laidPlans).asked, isAnew: true }).levelled),
   /** The finished ground round each of the staff's houses and before its door, at the places `groundSpots` names, to the centimetre. */
   LOJMAN_GROUND: () => packLines(groundAtHouses(), 0.01),
 };

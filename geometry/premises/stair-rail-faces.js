@@ -6,7 +6,7 @@
  * @module
  */
 import { OPEN_SKY, SURFACE } from '../builder/city-surface.js';
-import { layTube } from '../builder/city-tube.js';
+import { layBentBoard, layTube } from '../builder/city-tube.js';
 import { C } from '../builder/primitives.js';
 
 const HAND = 0.024, // half as thick as a hand is, metres
@@ -22,9 +22,10 @@ const HAND = 0.024, // half as thick as a hand is, metres
  * @param {import('../builder/city-surface.js').CityFaces} faces
  * @param {import('./stair-rails.js').StairRail} rail Whether it is a hand along a wall (`byWall`), how `high` it is, its colours and what fills it (`look`), the `line` of its hand
  *   with its bent ends, the `body` it guards, along which its bars or panes go, its `posts` and `brackets`.
+ *   At a floor opening an optional `parapet` replaces the bars with a low wall and short posts above its timber cap.
  * @param {{ panes?: import('../builder/city-surface.js').CityFaces }} [o] Where its glass goes; with none, it has bars.
  */
-export function buildStairRail(faces, { byWall, high, look, body, line, posts, brackets }, { panes } = {}) {
+export function buildStairRail(faces, { byWall, high, look, body, line, posts, brackets, parapet }, { panes } = {}) {
   const { colour, hand, filled = false, glass = false, bars = BARS } = look,
     level = { x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 },
     lowered = by => body.map(([x, y, z]) => [x, y - by, z]);
@@ -34,6 +35,18 @@ export function buildStairRail(faces, { byWall, high, look, body, line, posts, b
   faces.use(SURFACE.metal, C(colour), 0.2, 0);
   if (byWall) {
     for (const bracket of brackets) layTube(faces, bracket, 0.007, { sides: 5 });
+    return;
+  }
+  if (parapet) {
+    // The hand may already be rising to the next flight. The wall and its cap stay level.
+    const gap = Math.max(0.08, Math.min(high - 0.12, parapet.gap ?? 0.25)),
+      cap = Math.min(...body.map(point => point[1])) - gap,
+      edge = body.map(([x, , z]) => [x, cap, z]);
+    for (const { at: [x, z], top } of posts) layTube(faces, [[x, cap - 0.01, z], [x, top, z]], POST, { closed: false }); // prettier-ignore
+    faces.use(SURFACE.paint, C(parapet.colour), 0.12, 0);
+    sheet(faces, edge, [gap - high - 0.01, -0.025], SHEET);
+    faces.use(SURFACE.wood, C(hand), 0.2, 0);
+    layBentBoard(faces, edge, [-0.035, 0], [-SHEET - 0.012, SHEET + 0.012]);
     return;
   }
   if (filled) {

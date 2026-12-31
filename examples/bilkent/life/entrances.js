@@ -11,6 +11,7 @@ import { libraryA, libraryB } from '../data/library.js';
 import { plans } from '../buildings.js';
 import { AT_DOORS } from './hours.js';
 import { HOUSES } from '../data/houses.js';
+import { doorsHere } from '../dorms/life.js';
 
 const NEAR = 1; // metres a door may be from the wall it is told for
 
@@ -37,15 +38,18 @@ const houses = HOUSES.map(house => ({ ...house, outline: readMapLine(house.line)
  * Each with the wall it stands in.
  * @type {{ x: number, z: number, yaw: number, busy: number, area?: string, hours: [number, number][], house: object }[]} `yaw` is the way one looks who comes out, radians, 0 to the south.
  */
-export const entrances = ENTRANCES.flatMap(({ busy, hours, at, area }) =>
-  readMapLine(at).map(([x, z]) => {
-    const [{ house, off, ...door }] = houses
-      .map(each => ({ house: each, ...doorInWall(each.outline, [x, z]) }))
-      .sort((a, b) => a.off - b.off);
-    if (off > NEAR) throw new Error(`An entrance at ${x},${z} is in no wall`);
-    return { ...door, busy, hours, house, area };
-  }),
-);
+export const entrances = [
+  ...ENTRANCES.flatMap(({ busy, hours, at, area }) =>
+    readMapLine(at).map(([x, z]) => {
+      const [{ house, off, ...door }] = houses
+        .map(each => ({ house: each, ...doorInWall(each.outline, [x, z]) }))
+        .sort((a, b) => a.off - b.off);
+      if (off > NEAR) throw new Error(`An entrance at ${x},${z} is in no wall`);
+      return { ...door, busy, hours, house, area };
+    }),
+  ),
+  ...doorsHere,
+];
 
 // The canteens have most before them at meals, and the library keeps its readers late.
 const MEALS = [[0, 0.25], [7, 0.25], [8, 0.5], [11, 0.6], [12, 1], [13.5, 1], [15, 0.5], [18, 0.9], [20, 0.5], [21, 0.25]],
@@ -80,4 +84,8 @@ for (const plan of plans) {
 }
 
 // Set out faculty groups before the café and library crowds so that they keep their places when a wing opens.
-export const gatheringDoors = [...dayDoors, ...readingAndCafe];
+export const gatheringDoors = [
+  ...dayDoors,
+  ...readingAndCafe,
+  ...doorsHere.map(({ x, z, yaw }) => ({ x, z, nx: Math.sin(yaw), nz: Math.cos(yaw), groups: 2, hours: AT_DOORS })),
+];

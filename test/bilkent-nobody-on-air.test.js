@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import test, { before, describe } from 'node:test';
 import { closedPlans } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
+import { doorsHere } from '../examples/bilkent/dorms/life.js';
+import { buildSportsGround } from '../examples/bilkent/dorms/sports-ground.js';
 import { EXTRA_POSTS } from '../examples/bilkent/extras/index.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { PLAYGROUND } from '../examples/bilkent/lojmans/playground.js';
@@ -24,7 +26,7 @@ import { PointBuckets } from '../geometry/ground/point-buckets.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { layAround } from '../geometry/premises/around-house.js';
 import { buildOutside } from '../geometry/premises/building-outside.js';
-import { readBuilding } from '../geometry/premises/building-plan.js';
+import { groundUnder, readBuilding } from '../geometry/premises/building-plan.js';
 import { doorsOut } from '../geometry/premises/doors-out.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom, fittingSteps, isFitted } from '../geometry/premises/room-fittings.js';
@@ -42,7 +44,7 @@ import { drawnSurfaces } from './drawn-surfaces.js';
 const OFF = 0.03, // metres a seat, a sole or whoever lies may be off what is drawn under them
   // as far as anybody walks: the campus with the staff's quarter, round the coffee house by the traffic lights, before Bilkent Center, and the mosque's gardens
   WALKED = [
-    { x0: -430, z0: -960, x1: 340, z1: 450 },
+    { x0: -550, z0: -960, x1: 340, z1: 690 },
     { x0: 1000, z0: -1640, x1: 1100, z1: -1530 },
     { x0: 730, z0: -1630, x1: 920, z1: -1540 },
     { x0: 960, z0: -1880, x1: 1110, z1: -1700 },
@@ -87,13 +89,13 @@ function restOn(drawn, { stays, ...ground }) {
   return { count, wrong };
 }
 
-test('every seat in use indoors bears the hips and feet of whoever sits there', async () => {
-  const houses = { ...BUILDINGS };
+test('every seat in use indoors bears the hips and feet of whoever sits there', () => {
   let count = 0;
+  const wrong = [];
   for (const { name, rows, plan } of [
     ...Object.entries(INDOORS_HERE)
       .filter(([file]) => !HOUSES_READ.some(house => house.name === file))
-      .map(([file, told]) => ({ name: file, rows: told, plan: [houses[file].default].flat()[0] })),
+      .map(([file, told]) => ({ name: file, rows: told, plan: [BUILDINGS[file].default].flat()[0] })),
     ...HOUSES_READ,
   ]) {
     const building = readBuilding(plan),
@@ -111,12 +113,13 @@ test('every seat in use indoors bears the hips and feet of whoever sits there', 
     for (const storey of peopleIndoors(building, rows, { seed: 7 })) {
       const found = restOn(drawn, storey);
       count += found.count;
-      assert.deepEqual(found.wrong, [], name);
+      wrong.push(...found.wrong.map(each => `${name}: ${each}`));
     }
     for (const { spots, y } of housePosts(HOUSES_READ.filter(house => house.name === name)))
       for (const [x, z] of spots)
-        assert.ok(Math.abs(drawn.off(x, z, y)) < OFF, `a post of ${name} at ${x.toFixed(1)}, ${z.toFixed(1)}: ${drawn.off(x, z, y)}`);
+        if (Math.abs(drawn.off(x, z, y)) > OFF) wrong.push(`a post of ${name} at ${x.toFixed(1)}, ${z.toFixed(1)}: ${drawn.off(x, z, y)}`);
   }
+  assert.deepEqual(wrong, []);
   assert.ok(count > 600, `${count} seats`);
 });
 
@@ -182,11 +185,19 @@ test('at the Odeon chairs, steps, stage and floors bear whoever comes, and all w
 
 // The campus out of doors as it is drawn: its ground, the houses, what stands round them, and its own things.
 function drawOutside() {
-  const told = campusGround(plans),
+  const told = campusGround(laidPlans),
     campus = layCountry(told),
-    outside = drawnSurfaces();
+    outside = drawnSurfaces(),
+    // A house beyond the campus has guests on the walks and drive around it too.
+    plots = [
+      ...WALKED,
+      ...laidPlans.map(plan => {
+        const [xs, zs] = [0, 1].map(axis => groundUnder(plan).points.map(point => point[axis]));
+        return { x0: Math.min(...xs) - 25, x1: Math.max(...xs) + 25, z0: Math.min(...zs) - 25, z1: Math.max(...zs) + 25 };
+      }),
+    ];
   campus.tiles.forEach((tile, i) => {
-    if (WALKED.some(({ x0, z0, x1, z1 }) => tile.x1 > x0 && tile.x0 < x1 && tile.z1 > z0 && tile.z0 < z1))
+    if (plots.some(({ x0, x1, z0, z1 }) => tile.x1 > x0 && tile.x0 < x1 && tile.z1 > z0 && tile.z0 < z1))
       outside.add(campus.buildTile(i), 'ground');
   });
   const isWalkedBy = ({ at: [x, z] }) => WALKED.some(({ x0, z0, x1, z1 }) => x > x0 - 60 && x < x1 + 60 && z > z0 - 60 && z < z1 + 60);
@@ -213,6 +224,7 @@ function drawOutside() {
   }
   const things = new CityFaces();
   buildThings(things, campus.heightAt);
+  buildSportsGround(things, campus.heightAt);
   buildYards(things, campus.heightAt);
   buildSchool(things, campus.heightAt);
   buildSlope(things, campus.heightAt);
@@ -283,14 +295,17 @@ describe('out of doors', () => {
       const isShared = academic.some(
         o => o !== door && Math.hypot(o.x - door.x, o.z - door.z) < 9 && o.nx * door.nx + o.nz * door.nz > 0.99,
       );
-      assert.ok(count >= (isShared ? 1 : 2) && count <= 4, `${count} groups at ${door.x}, ${door.z}`);
+      // (nor has the landing of an outer stair room for two groups)
+      const isOnLanding = door.y - campus.heightAt(door.x + door.nx * 4, door.z + door.nz * 4) > 1;
+      assert.ok(count >= (isShared || isOnLanding ? 1 : 2) && count <= 4, `${count} groups at ${door.x}, ${door.z}`);
       for (const f of mid) {
         doing.add(f.role);
         doing.add(f.at);
       }
       lesson += mid.length;
       change += friends(part, 11.4).length;
-      for (const hour of [3, 7, 22]) assert.ok(isShared || friends(part, hour).length, `nobody at ${hour} at ${door.x}, ${door.z}`);
+      for (const hour of [3, 7, 22])
+        assert.ok(isShared || isOnLanding || friends(part, hour).length, `nobody at ${hour} at ${door.x}, ${door.z}`);
     }
     assert.ok(change > 100 && Math.abs(change - lesson) < 0.1 * lesson, `${change} between two lectures, ${lesson} in one`);
     for (const what of ['talk', 'phone', 'wait', 'drink', 'ground']) assert.ok(doing.has(what), what);
@@ -315,9 +330,19 @@ describe('out of doors', () => {
       for (const [x, z] of spots) assert.ok(Math.abs(outside.off(x, z, y ?? campus.heightAt(x, z))) < OFF, `at ${x}, ${z}`);
   });
 
+  test('dormitory walks meet the outer face of every entrance', () => {
+    for (const { x, z, yaw, house } of doorsHere) {
+      const { points } = groundUnder(house),
+        inside = d => insidePolygon(points, x + Math.sin(yaw) * d, z + Math.cos(yaw) * d);
+      assert.ok(inside(-0.01) && !inside(0.01), house.name);
+    }
+  });
+
   // By day and by night: nobody's foot is off the ground, and nobody walks through a wall, a rail, a bench or a tree. The feet of a walker are set on the ground's own height (feet-on-ground.test.js).
   test('whoever is about walks on what is drawn, and through nothing', () => {
     const homes = HOUSES.map(({ line }) => readMapLine(line)),
+      // A trip ends just behind the door, inside the cut in the outdoor mesh.
+      sills = doorsHere.map(({ x, z, house }) => ({ x, z, points: groundUnder(house).points })),
       found = { air: [], through: [], within: [], falls: [] },
       SQUARE = 8; // metres to a side, in which no more than so many are
     let looks = 0,
@@ -337,6 +362,7 @@ describe('out of doors', () => {
           }
           for (const [n, { ax, az, role, settled, speed, ground }] of about.entries()) {
             if ((RESTING.has(role) && settled > 0) || homes.some(home => insidePolygon(home, ax, az))) continue;
+            if (sills.some(door => Math.hypot(ax - door.x, az - door.z) < 1 && insidePolygon(door.points, ax, az))) continue;
             looks++;
             const y = part.heightAt(ax, az),
               where = `${ax.toFixed(1)}, ${az.toFixed(1)}`;
@@ -359,16 +385,14 @@ describe('out of doors', () => {
       }
     assert.ok(looks > 10000, `${looks} looks`);
     assert.ok(fullest.many <= 22, `a crowd of ${fullest.many} at ${fullest.at} at ${fullest.hour}`);
-    for (const [what, most] of [
-      ['air', 0.0002],
-      ['through', 0.0006],
-      ['within', 0.0005],
-      ['falls', 0.0001],
-    ])
-      // prettier-ignore
-      assert.ok(
-        found[what].length <= looks * most,
-        `${what}: ${found[what].length} of ${looks}: ${[...new Set(found[what])].slice(0, 12).join('; ')}`,
-      );
+    const limits = { air: 0.0002, through: 0.0006, within: 0.0005, falls: 0.0001 };
+    const faults = Object.entries(found).filter(([what, hits]) => hits.length > looks * limits[what]);
+    assert.equal(
+      faults.length,
+      0,
+      Object.entries(found)
+        .map(([what, hits]) => `${what}: ${hits.length} of ${looks}: ${[...new Set(hits)].slice(0, 24).join('; ')}`)
+        .join('\n'),
+    );
   });
 });

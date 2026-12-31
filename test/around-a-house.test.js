@@ -428,3 +428,23 @@ test('thin canvas takes daylight on both sides and the hem drops between its rib
   }
   assert.ok(lining && Math.abs(min - 2.12) < 1e-5);
 });
+
+test('a graded apron turns with its house and meets sloping land without levelling the street', () => {
+  const plan = { at: [2, 3], y: 4, turn: Math.PI / 2, outline: [] },
+    apron = {
+      outline: [
+        [0, 0],
+        [0, 2],
+        [5, 2],
+        [5, 0],
+      ],
+      meet: [1, 0, 4, 0],
+    },
+    { areas, grades } = groundAround(plan, { aprons: [apron] }),
+    land = layGround({ rect: { x0: -8, z0: -8, x1: 8, z1: 8 }, heightAt: x => x / 2, areas });
+  assert.equal(grades.length, 0);
+  assert.equal(land.heightAt(3, 2.5), 4);
+  assert.ok(Math.abs(land.heightAt(3, 0.5) - 2.75) < 1e-6);
+  assert.equal(land.heightAt(3, -1.5), 1.5);
+  assert.throws(() => groundAround(plan, { aprons: [{ ...apron, follows: true }] }), /graded apron/);
+});

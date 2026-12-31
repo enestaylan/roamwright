@@ -398,6 +398,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createUnseenMoment` of `rendering/picture/unseen-moment.js`: [its smallest example](rendering-picture.md#a-change-of-the-picture-that-nobody-sees-happen).
 
+## A check that nothing on a slope hangs in the air and that every road sign stands by a road
+
+`thingsInAir` of `geometry/towns/stands-right.js`: [its smallest example](geometry-towns-s-z.md#a-check-that-nothing-on-a-slope-hangs-in-the-air-and-that-every-road-sign-stands-by-a-road).
+
 ## A check that the highest quality level holds nothing back
 
 `levelFaults` of `runtime/device/level-faults.js`: [its smallest example](runtime-device.md#a-check-that-the-highest-quality-level-holds-nothing-back).
@@ -1006,6 +1010,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `buildGangway` of `geometry/towns/harbour-gangway.js`: [its smallest example](geometry-towns-g-l.md#a-gangway-from-a-quay-up-to-a-ship-to-walk-over).
 
+## A garden pavilion over tables, a shade sail over a terrace
+
+`roundPavilion` of `geometry/props/shade-parts.js`: [its smallest example](geometry-props-s-z.md#a-garden-pavilion-over-tables-a-shade-sail-over-a-terrace).
+
 ## A garden table, a heater for a terrace
 
 `slatTable` of `geometry/props/terrace-parts.js`: [its smallest example](geometry-props-s-z.md#a-garden-table-a-heater-for-a-terrace).
@@ -1129,6 +1137,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A grove of old trees by a town, or a nursery of young ones in rows; palms leaning over a beach
 
 `growTownGroves` of `geometry/towns/town-groves.js`: [its smallest example](geometry-towns-s-z.md#a-grove-of-old-trees-by-a-town-or-a-nursery-of-young-ones-in-rows-palms-leaning-over-a-beach).
+
+## A guard house with a name board at the gate of a campus or a works, and the cabinets of its barriers
+
+`GUARD_HOUSE` of `geometry/towns/guard-house.js`: [its smallest example](geometry-towns-g-l.md#a-guard-house-with-a-name-board-at-the-gate-of-a-campus-or-a-works-and-the-cabinets-of-its-barriers).
 
 ## A haircut with clipped sides, a parting and a front line of one's own
 
@@ -1530,6 +1542,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `easedProfile` of `geometry/towns/causeway-parts.js`: [its smallest example](geometry-towns-a-f.md#a-long-bridge-or-causeway-of-stone-that-climbs-over-an-abyss-or-runs-raised-over-a-plain-and-a-gate-of-two-leaning-piers-under-a-lintel).
 
+## A long front with recesses and projections, told by its rhythm
+
+`bayedOutline` of `geometry/premises/wall-bays.js`: [its smallest example](geometry-premises.md#a-long-front-with-recesses-and-projections-told-by-its-rhythm).
+
 ## A long stone bench with worn edges and things left on it
 
 `stoneBench` of `geometry/towns/stone-bench.js`: [its smallest example](geometry-towns-s-z.md#a-long-stone-bench-with-worn-edges-and-things-left-on-it).
@@ -1545,6 +1561,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A lookout's basket on a mast, a tower or a tree; a steering sweep over the stern of a ship, a boat or a raft
 
 `lookoutBasket` of `geometry/props/ship-lookout.js`: [its smallest example](geometry-props-s-z.md#a-lookouts-basket-on-a-mast-a-tower-or-a-tree-a-steering-sweep-over-the-stern-of-a-ship-a-boat-or-a-raft).
+
+## A low curved roof over a hall, a school, a dormitory or a station
+
+`layBarrelRoof` of `geometry/premises/barrel-roof.js`: [its smallest example](geometry-premises.md#a-low-curved-roof-over-a-hall-a-school-a-dormitory-or-a-station).
 
 ## A low wall of piled stones round a yard or beside a lane, or an iron gate in one
 
@@ -1761,6 +1781,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A parasol over a table or a stall, or a tent on four legs at a fair
 
 `buildParasol` of `geometry/towns/parasol.js`: [its smallest example](geometry-towns-m-r.md#a-parasol-over-a-table-or-a-stall-or-a-tent-on-four-legs-at-a-fair).
+
+## A parcel locker, a wall of lockers with a screen, for a pavement or a hall
+
+`parcelLockers` of `geometry/props/parcel-lockers.js`: [its smallest example](geometry-props-m-r.md#a-parcel-locker-a-wall-of-lockers-with-a-screen-for-a-pavement-or-a-hall).
 
 ## A part of a ship that the engine has not, written by myself
 
@@ -3010,6 +3034,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `stepsOfMovingStair` of `geometry/props/moving-stair.js`: [its smallest example](geometry-props-m-r.md#an-escalator-or-a-sloped-moving-walk-from-one-floor-to-the-next-in-a-shopping-centre-a-station-or-an-airport).
 
+## An escape stair of steel on the back or the gable of a house of today
+
+`fireStair` of `geometry/props/fire-stair.js`: [its smallest example](geometry-props-a-f.md#an-escape-stair-of-steel-on-the-back-or-the-gable-of-a-house-of-today).
+
 ## An exercise bicycle, a cable machine, a pile of mats, a mirror along a wall, a trophy
 
 `pedalBike` of `geometry/props/gym-parts.js`: [its smallest example](geometry-props-g-l.md#an-exercise-bicycle-a-cable-machine-a-pile-of-mats-a-mirror-along-a-wall-a-trophy).
@@ -3125,6 +3153,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Barnacles, mussels or other growth on the hull of a ship that has long been at sea
 
 `hullShells` of `geometry/props/hull-growth.js`: [its smallest example](geometry-props-g-l.md#barnacles-mussels-or-other-growth-on-the-hull-of-a-ship-that-has-long-been-at-sea).
+
+## Bars before the windows of a ground floor
+
+`windowGrille` of `geometry/props/window-grille.js`: [its smallest example](geometry-props-s-z.md#bars-before-the-windows-of-a-ground-floor).
 
 ## Basalt columns: a cliff or a causeway of six-sided pillars
 
@@ -3730,6 +3762,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `loggiaHoles` of `geometry/premises/front-loggias.js`: [its smallest example](geometry-premises.md#loggias-cut-into-the-wall-of-a-house-of-flats-or-its-open-staircase-one-over-another).
 
+## Lowered kerbs where walks cross a street or end at a car park
+
+`pathAprons` of `geometry/ground/path-aprons.js`: [its smallest example](geometry-ground.md#lowered-kerbs-where-walks-cross-a-street-or-end-at-a-car-park).
+
 ## Many dead or sleeping beasts over hilly ground
 
 `layBodies` of `rendering/props/fallen-bodies.js`: [its smallest example](rendering-props.md#many-dead-or-sleeping-beasts-over-hilly-ground).
@@ -3809,6 +3845,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## No two people of a crowd with the same face, build, hair and clothes
 
 `choicesOf` of `geometry/people/crowd-own.js`: [its smallest example](geometry-people-a-f.md#no-two-people-of-a-crowd-with-the-same-face-build-hair-and-clothes).
+
+## Nobody ever seen sitting on a chair that is not there yet
+
+`createPlacesLaid` of `motion/visitor/places-laid.js`: [its smallest example](motion-visitor.md#nobody-ever-seen-sitting-on-a-chair-that-is-not-there-yet).
 
 ## Nobody who walks or stands before the eye as a world opens
 
@@ -4050,6 +4090,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `layLandingRails` of `geometry/ground/landing-rails.js`: [its smallest example](geometry-ground.md#rails-round-the-exposed-sides-of-a-stair-landing).
 
+## Raised bands of stone, clay or metal over a door or along a wall
+
+`buildRelief` of `geometry/premises/front-relief.js`: [its smallest example](geometry-premises.md#raised-bands-of-stone-clay-or-metal-over-a-door-or-along-a-wall).
+
 ## Recycling bins in several colours, a wooden hut and bowls for street cats and dogs
 
 `RECYCLED` of `geometry/towns/kind-things.js`: [its smallest example](geometry-towns-g-l.md#recycling-bins-in-several-colours-a-wooden-hut-and-bowls-for-street-cats-and-dogs).
@@ -4241,6 +4285,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Snow, grit or spores that drift past the camera
 
 `createSpecks` of `rendering/effects/blown-specks.js`: [its smallest example](rendering-effects.md#snow-grit-or-spores-that-drift-past-the-camera).
+
+## Solar panels on a roof or in a field
+
+`sunPanels` of `geometry/props/sun-panels.js`: [its smallest example](geometry-props-s-z.md#solar-panels-on-a-roof-or-in-a-field).
 
 ## Somebody in a costume with a big soft head
 
@@ -4670,6 +4718,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createStandingHands` of `motion/people/standing-hands.js`: [its smallest example](motion-people.md#the-hands-of-a-person-who-stands-about-drinks-reads-a-message-or-talks).
 
+## The head of a stair or a lift, a tank room or a shaft on a roof
+
+`layRoofHouses` of `geometry/premises/roof-houses.js`: [its smallest example](geometry-premises.md#the-head-of-a-stair-or-a-lift-a-tank-room-or-a-shaft-on-a-roof).
+
 ## The height of a ship's deck, a raft or a platform under somebody's feet while it rides and rolls
 
 `createRidingDeck` of `motion/ships/riding-deck.js`: [its smallest example](motion-ships.md#the-height-of-a-ships-deck-a-raft-or-a-platform-under-somebodys-feet-while-it-rides-and-rolls).
@@ -4877,6 +4929,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The small tools of a studio of drawing, model making or painting, on its tables and walls
 
 `toolBoard` of `geometry/props/atelier-parts.js`: [its smallest example](geometry-props-a-f.md#the-small-tools-of-a-studio-of-drawing-model-making-or-painting-on-its-tables-and-walls).
+
+## The span across a vault or a ridge, even one turned across the shorter side
+
+`roofSpan` of `geometry/premises/roof-span.js`: [its smallest example](geometry-premises.md#the-span-across-a-vault-or-a-ridge-even-one-turned-across-the-shorter-side).
 
 ## The strips of a grid that lie in one outline and not in another
 

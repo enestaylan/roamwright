@@ -10,6 +10,7 @@
  * faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
  * faces.panel(0, 0, length, 3); // three metres high
  * faces.use(SURFACE.mottledTravertine, [0.8, 0.74, 0.68], 0.1).panel(0, 3, length, 6); // long staggered slabs with open pores
+ * faces.use(SURFACE.terrazzo, [0.22, 0.22, 0.23], 0.12); // continuous polished stone chips, dulled by foot traffic
  * faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pine wood's floor
  * ```
  *
@@ -53,6 +54,7 @@ export const SURFACE = Object.freeze({
   flags: 7, // slabs of stone in rows; square tiles with seed 3 or 4, mixed grey slabs with 5, paired light and dark half-metre squares with 6; from a seed of ten on square ones, as many centimetres a side, a floor's stoneware in dark joints. Damp, worn joints gather moss
   setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 8 (`SETT_FANS`)
   granite: 9,
+  terrazzo: 39, // ground and polished chips in a continuous bed
   marking: 10, // paint on a road; its seed says how bright the road under it is (`markSeed`)
   felt: 11,
   slate: 12,
@@ -79,10 +81,34 @@ export const SURFACE = Object.freeze({
   travertine: 32, // sawn slabs in courses, hardly a shade between them, the stone's level beds and pits in each; on a floor the same slabs, larger
   mottledTravertine: 36, // long slabs with dark, porous beds interleaved with tight, pale ones
   tactile: 33, // 30 cm paving with warning studs, or with seed many ribs running along the walk
-  seamed: 35, // sheet metal in long trays with standing seams between them, or boards with a groove: metres along run across them; its seed is a tray's breadth in centimetres, fifty where it is under ten
+  seamed: 37, // sheet metal in long trays with standing seams between them, or boards with a groove: metres along run across them; its seed is a tray's breadth in centimetres, fifty where it is under ten
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
+  slabPanels: 38, // thin slabs of stone or cast panels hung before a wall; its seed is the size of one (`slabSeed`)
 });
 
+const SLAB_UNIT = 0.3; // metres
+
+/**
+ * The seed that tells `SURFACE.slabPanels` how large its slabs are. Low broad ones lie in courses, each begun elsewhere; upright ones stand side by side, their heads at no one height;
+ * panels over two metres both ways stand in line.
+ *
+ * @param {number[]} size `[wide, high]`, metres, taken to the next 30 cm, 4.5 at the most.
+ * @returns {number} 17 to 255.
+ */
+export function slabSeed(size) {
+  const [wide, high] = size.map(metres => Math.max(1, Math.min(15, Math.round(metres / SLAB_UNIT))));
+  return wide * 16 + high;
+}
+
+/**
+ * The seed of a stuff told in words: of `slabPanels` it is the size of its slabs, which it must have, of tile the width of one tile, of anything else what it was given.
+ *
+ * @param {{ surface?: string, slab?: number[] | null, tile?: number }} stuff Its name in {@link SURFACE}, and `[wide, high]` of its slabs, 1.2 by 0.6 metres unless told, or the side of a tile in metres.
+ * @param {number} [seed=0] 0 to 255.
+ * @returns {number} 0 to 255.
+ */
+export const stuffSeed = ({ surface, slab, tile }, seed = 0) =>
+  surface === 'tile' ? tileSeed(tile) : surface === 'slabPanels' ? slabSeed(slab ?? [1.2, 0.6]) : seed;
 /** A solid corner carries its surface in six bits and its two worn sides (`wornSides`) in the remaining bits. */
 export const SURFACES = 64;
 

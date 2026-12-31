@@ -41,7 +41,7 @@ export const CAMPUS_DRESS = {
     woman: { ...TODAY_CUTS.woman, young: ['long straight', 'ponytail', 'long curls', 'half up', 'high bun', 'plait'] },
   },
   looks: studentLooks(SEASON),
-  ...{ characters: STAFF_LOOKS, city: PEOPLES, seconds: STUDENT_SECONDS },
+  ...{ characters: [...STAFF_LOOKS, ...HOME_LOOKS], city: PEOPLES, seconds: STUDENT_SECONDS },
 };
 
 /**
@@ -76,7 +76,7 @@ export const campusLife = (hour, flights, standing, lamps) =>
     ...{
       hour,
       // whoever lives in the staff's houses is met out of doors alone
-      crowds: { ...CAMPUS_DRESS, characters: [...STAFF_LOOKS, ...HOME_LOOKS], lamps, clothes: CLOTHES },
+      crowds: { ...CAMPUS_DRESS, lamps, clothes: CLOTHES },
       ...campusGatherings(flights, standing),
       games: (groundAt, at, free) => [...childrenAtPlay(groundAt, at), campusTour(at, groundAt, flights, standing(), free)],
       houses: HOUSES_READ,

@@ -158,3 +158,29 @@ test('live voices wait for the room and court strikes sound only where the ball 
   sounds.mix(sound);
   assert.deepEqual(hits, [1]);
 });
+
+test('a house hides its staff and games with the visitors, leaving other staff in sight', () => {
+  const gated = { ...plan, peopleAtDoors: 3 },
+    looks = ['parent', 'girl'],
+    rows = [{ does: 'pass', many: 2, together: [0, 1, 0], looks }],
+    local = houseMovers({ plan: gated, rows, staff: house.staff, hour: 12 }),
+    life = createPlaceLife({
+      crowds: { looks: TODAY_LOOKS },
+      houses: [
+        { ...house, plan: gated, rows, looks, most: 2 },
+        { ...house, name: 'other', games: [] },
+      ],
+    }),
+    [inside, other, game, crew, shared] = life.people.movers({ groundAt: () => 0 });
+  assert.deepEqual(new Set(local[0].figures.map(f => f.look)), new Set(looks));
+  assert.equal(new Set(local[0].figures.map(f => f.kin)).size, 1);
+  for (const mover of [...local, inside, game, crew]) {
+    assert.ok(mover.visibleFrom({}, gated, () => true));
+    assert.ok(!mover.visibleFrom({}, gated, () => false));
+    assert.ok(!mover.visibleFrom({ x: 500, y: 3, z: 10 }, null));
+  }
+  assert.equal(other.visibleFrom, undefined);
+  assert.equal(shared.visibleFrom, undefined);
+  assert.equal(crew.figures.length, 1);
+  assert.equal(shared.figures.length, 1);
+});
