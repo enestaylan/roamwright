@@ -792,7 +792,7 @@ export const around = {
       thick: 1.5, // down into the land, which falls away beside it
       surface: 'granite',
       colour: 0xa7a298,
-      parapet: { high: 0.9, surface: 'granite', colour: 0xbab7b0 },
+      parapet: { high: 0.9, surface: 'granite', colour: 0xafaba4 },
       rail: { colour: 0xa9adb0, hand: 0xa9adb0 },
       // to the door past the sides of the portal, and to the land
       open: [[DEEP, PORTAL], [1.8, PORTAL - 4.9], [1.8, PORTAL + 4.9], [0, PORTAL - 6.2], [0, PORTAL + 6.3], [-8.8, PORTAL]], // prettier-ignore
