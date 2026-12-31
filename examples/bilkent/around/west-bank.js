@@ -110,6 +110,7 @@ const face = read('184,-164 195,-169 206,-163 218,-142 211,-127 197,-126 190,-13
   scrub = read('187,-188 200,-202 204,-194 205,-167 199,-155 191,-162'),
   verge = read('200,-195 204,-197 204,-172 203,-161 198,-164'),
   saplings = read('189,-157 201,-160 208,-152 214,-142 210,-135 204,-127 197,-132 194,-143'),
+  mouth = read('215,-142 226,-139 238,-130 233,-120 224,-124 215,-117 209,-122 214,-130'),
   edge = read('203.8,-161.6 216.6,-141.7');
 
 /** Straw and litter over the rest of the slope, thinner towards the bare faces, which are laid last. */
@@ -117,8 +118,8 @@ export const WEST_COVER = [
   { points: face, soft: 5, dry: 0.96, damp: 0, worn: 0.4, stony: 0.2, tones: TONES },
   // dry grass from the foot of the shoulder round the track's mouth to the young wood (around/95)
   {
-    points: read('215,-142 226,-139 238,-130 233,-120 224,-124 215,-117 209,-122 214,-130'),
-    ...{ soft: 3.5, dry: 0.94, damp: 0, worn: 0.3, stony: 0.12, tones: TONES },
+    points: mouth,
+    ...{ soft: 3.5, dry: 0.86, damp: 0, worn: 0.05, stony: 0.12, tones: { ...TONES, straw: 0x867c60 } },
   },
   ...BARE_FACES.cover,
 ];
@@ -145,6 +146,7 @@ export const WEST_BANK = {
       size: [0.36, 1.12],
       kept: 0.8,
     },
+    { points: mouth, kinds: { dryGrass: 8, underwood: 2, thistle: 2, yarrow: 1 }, apart: 1.2, size: [0.5, 1.1], kept: 0.72 },
     { points: scrub, kinds: { thicket: 4, ailanthus: 2, underwood: 3 }, apart: 2.5, size: [0.75, 1.6], kept: 0.83 },
   ],
   ways: [
