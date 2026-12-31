@@ -2,6 +2,8 @@
 // neither a wall nor a rail between.
 import { insidePolygon } from '../math/plane/polygon.js';
 import { buildingSolids } from '../geometry/premises/building-solids.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { facesRound, wallFrom } from '../geometry/premises/stair-well.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
 
@@ -26,7 +28,21 @@ export function fallsIn(building) {
         y0: y,
         y1: y + high,
       })),
-    field = createPrismField([...buildingSolids({ ...building, at: [0, 0], y: 0, turn: 0 }), ...shut]),
+    // a gate in a rail leads on to the top of a raked stand: that is ground to walk on, and its parapet and cheeks keep one from falling
+    rows = rooms
+      .filter(({ told, over }) => told?.hall?.shell && !over)
+      .flatMap(
+        room =>
+          fitRoom(
+            building,
+            room,
+            buildCell(
+              building,
+              building.cells.find(({ id }) => id === room.cell),
+            ).floors.get(room.id),
+          ).solids,
+      ),
+    field = createPrismField([...buildingSolids({ ...building, at: [0, 0], y: 0, turn: 0 }), ...shut, ...rows]),
     key = (i, k, y) => `${i},${k},${Math.round(y * 4)}`,
     places = new Map(),
     falls = new Map(),

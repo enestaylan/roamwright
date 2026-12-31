@@ -11,6 +11,7 @@
 import { leftOf } from '../../math/plane/shared-edges.js';
 
 const MEET = 0.12, // metres of wall between a door or a corner and the frame of the first window
+  NEAR = 0.02, // metres at which a wall's end lies on another's line
   LEAST = 0.3, // metres: a narrower window is none
   ABOVE = 0.07; // metres of wall between a door's head and the frame of the light over it
 
@@ -20,14 +21,27 @@ export const INNER_WINDOWS = Object.freeze({
   frame: Object.freeze({ of: 'wood', colour: 0x6b4128, wear: 0.2, wide: 0.085, bar: 0.045 }),
 });
 
+// How far the thick walls of the house that meet a wall there stand into it, metres past what is kept free anyway.
+const reachAt = ([x, z], { thick, storey }, outer) =>
+  outer.reduce((most, wall) => {
+    if (wall.storey !== storey) return most;
+    const [[x0, z0], [x1, z1]] = [wall.from, wall.to],
+      long = Math.hypot(x1 - x0, z1 - z0),
+      along = ((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / long,
+      off = Math.abs((x - x0) * (z1 - z0) - (z - z0) * (x1 - x0)) / long;
+    return off < NEAR && along > -NEAR && along < long + NEAR ? Math.max(most, wall.thick - thick / 2) : most;
+  }, 0);
+
 /**
  * The windows of an inner wall, set evenly in what its doors leave, and the lights over those doors.
  *
  * @param {object} wall Of `readBuilding`: its `length`, `y`, `height`, `doors` and `windows`, words over `INNER_WINDOWS`.
+ * @param {object[]} [outer=[]] The outer walls of the house, thicker than those between rooms: no window runs into one that meets this wall.
  * @returns {object[]} Holes of the kind 'pane' in the wall's own metres, `u` along it and `v` up. One sees through, nobody goes through.
  */
-export function windowsBetween({ length, y, height, doors, windows }) {
-  const told = { ...INNER_WINDOWS, ...windows, frame: { ...INNER_WINDOWS.frame, ...windows.frame } },
+export function windowsBetween(wall, outer = []) {
+  const { length, y, height, doors, windows } = wall,
+    told = { ...INNER_WINDOWS, ...windows, frame: { ...INNER_WINDOWS.frame, ...windows.frame } },
     keep = MEET + told.frame.wide,
     taken = doors.map(({ u, opening }) => ({ from: u - opening.wide / 2 - keep, to: u + opening.wide / 2 + keep })),
     head = Math.min(told.head, height - 0.2),
@@ -42,7 +56,8 @@ export function windowsBetween({ length, y, height, doors, windows }) {
   if (told.wide === 0) return lights;
   if (!(told.sill >= 0 && head - told.sill > LEAST))
     throw new RangeError(`An inner window from ${told.sill} to ${told.head} m has no height`);
-  const between = leftOf(keep, length - keep, taken).flatMap(({ from, to }) => {
+  const [begins, ends] = outer.length ? [wall.from, wall.to].map(end => reachAt(end, wall, outer)) : [0, 0];
+  const between = leftOf(keep + begins, length - keep - ends, taken).flatMap(({ from, to }) => {
     const long = to - from;
     if (long < LEAST) return [];
     const many = Math.max(1, Math.floor((long + told.apart) / (told.wide + told.apart))),

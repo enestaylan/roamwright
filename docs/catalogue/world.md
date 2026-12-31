@@ -304,7 +304,7 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 ## Many houses that stay shut, built away from the page
 
-`closedSquares` of `geometry/premises/closed-squares.js`: [its smallest example](geometry-premises.md#many-houses-that-stay-shut-built-away-from-the-page).
+`closedSquares` of `geometry/premises/closed-squares.js`: [its smallest example](geometry-premises-a-f.md#many-houses-that-stay-shut-built-away-from-the-page).
 
 ## Named people, each with a home, who are at hand in every scene
 
@@ -349,6 +349,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## Shade under roofs, arches and trees
 
 `createSkyOcclusionShader` of `rendering/light/sky-occlusion.js`: [its smallest example](rendering-light.md#shade-under-roofs-arches-and-trees).
+
+## Shaded walls lit by the ground before them, sunlit or in their own shadow
+
+`createGroundRadiance` of `rendering/sky/ground-radiance.js`: [its smallest example](rendering-sky.md#shaded-walls-lit-by-the-ground-before-them-sunlit-or-in-their-own-shadow).
 
 ## Shadows of hills and woods a kilometre off
 

@@ -3,6 +3,7 @@
  * known to be level hold, and the slopes between them share out what is left.
  * @module
  */
+import { HEIGHTS as MOSQUE_HEIGHTS } from './data/mosque-way.js';
 import { fillGap, inOneFall, leadToWays, splitAtSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { besideRoads, movedOffRoads, stopsAtKerbs } from 'roamwright/geometry/ground/beside-roads.js';
@@ -21,6 +22,7 @@ import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { CAMPUS, COUNTRY, SURROUNDS } from './data/heights.js';
 import { UPPER_COURT } from './data/food-terrace.js';
 import { HOUSES } from './data/houses.js';
+import { SLOT_PINS } from './around/slot-path.js';
 import { BEDS, DEAN_PARK, LAWNS, PARKING, STEPS, WATERS } from './data/map.js';
 import { WALK_STEPS } from './data/promenade.js';
 import { STREETS } from './data/worked.js';
@@ -193,6 +195,7 @@ const ROAD_HEIGHTS = [
   { x: 127.7, z: 74.6, y: 1.62 },
   // Start down just beyond the junction on 1609, so the drive has room to ease into the bays of U.
   { x: 104, z: -360.1, y: -21.05 },
+  ...MOSQUE_HEIGHTS.map(([x, z, y]) => ({ x, z, y })),
 ];
 
 // What is known of the height of a point of a way: a level place, or the door of a house whose floor is known.
@@ -331,6 +334,7 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
       { x: -105, z: 122.7, y: 5.48 },
       { x: -109.9, z: 125.5, y: 5.48 },
       { x: -105.8, z: 180, y: 8.78 },
+      ...SLOT_PINS,
     ],
     pins = [...paving, ...ends.filter(({ x, z }) => onRoad(x, z) === null), ...kerbs, ...feet, ...pinsOf(ways, level)],
     graded = gradeWays({ heightAt: bareLand, ways, pins }).map(({ line }, i) => ({ ...ways[i], line })),

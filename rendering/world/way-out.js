@@ -26,7 +26,7 @@ import { storeyAt } from '../../geometry/premises/floor-sketch.js';
 const BEFORE = 2.4; // metres from the middle of the door to where the visitor stands: clear of its leaves and of whoever comes in
 
 /**
- * @param {{ plan: object, building: ReturnType<import('../../geometry/premises/building-plan.js').readBuilding> }[]} houses Each as its plan tells it, and as it was read.
+ * @param {{ plan: object, building: ReturnType<import('../../geometry/premises/building-plan.js').readBuilding> }[]} houses Each as its plan tells it, and as it was read: of one nobody has come near its doors out of doors, storeys and courts are enough, and none that is null yet counts.
  * @param {{ before?: number }} [o] Metres before the door.
  * @returns {{ follow: (feet: number[]) => void, isIn: () => boolean, home: () => object | null, spot: () => { x: number, y: number, z: number, yaw: number } | null }} `home` is the plan of the house they are in, null for one out of doors; `spot` is the place to stand
  *   at, `y` at its sill or on the court steps below, and the way one looks there, away from the house; null for a visitor who is in none.
@@ -55,7 +55,7 @@ export function createWayOut(houses, { before = BEFORE } = {}) {
       }
       return [px, y, pz];
     },
-    houseAt = feet => houses.find(({ building }) => storeyAt(building, feet) !== null) ?? null;
+    houseAt = feet => houses.find(({ building }) => building && storeyAt(building, feet) !== null) ?? null;
   const doorsOf = house => {
     if (!known.has(house))
       known.set(
@@ -74,7 +74,7 @@ export function createWayOut(houses, { before = BEFORE } = {}) {
       if (!home) return;
       const farTo = ({ x, y, z }) => Math.hypot(x - feet[0], z - feet[2]) + 3 * Math.abs(y - feet[1]); // a door on their own storey comes first
       const nearest = doors => doors.reduce((best, each) => (!best || farTo(each) < farTo(best) ? each : best), null);
-      door = nearest(doorsOf(home)) ?? nearest(houses.flatMap(doorsOf)); // a house within another's walls is left by that one's
+      door = nearest(doorsOf(home)) ?? nearest(houses.filter(({ building }) => building).flatMap(doorsOf)); // a house within another's walls is left by that one's
     },
     isIn: () => home !== null,
     home: () => home?.plan ?? null,

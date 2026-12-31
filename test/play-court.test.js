@@ -92,6 +92,24 @@ test('panels of mesh are one mesh, seen through, counted in metres along and up'
   assert.throws(() => createWireMesh(panels, { weave: 'round' }), /diamond or square/);
 });
 
+test('stays lean on both sides of every corner of a yard and change nothing one walks into', () => {
+  const yard = stays => {
+    const faces = new CityFaces(),
+      line = [
+        [0, 0],
+        [9, 0],
+        [9, 6],
+        [0, 6],
+      ],
+      { solids, panels } = buildMeshFence(faces, { line, closed: true, gates: [{ at: 3 }], stays });
+    return { solids, panels, count: faces.faces };
+  };
+  const [plain, stayed] = [yard(false), yard(true)],
+    one = (stayed.count - plain.count) / 8; // two at each of four corners, none at the gate
+  assert.ok(Number.isInteger(one) && one > 0);
+  assert.deepEqual([stayed.solids, stayed.panels], [plain.solids, plain.panels]);
+});
+
 test('separate mesh runs leave a clear path and a braced pair opens both leaves to the same side', () => {
   const run = (open, braced = true, high = 2) => {
     const faces = new CityFaces();

@@ -6,6 +6,7 @@
  * holds for this file. Storeys and colours are judged by eye. Metres as in `map.js`.
  * @module
  */
+import { YARD } from './way-rails.js';
 
 /** Main wall colours shared by the map and the room plans. G has a paler face on the avenue. */
 export const FACULTY_WALL = { A: 0xb9b5b8, G: 0x706c5d, L: 0x928577, SA: 0xc7c9c7, SB: 0xbfc2bf, T: 0xe0dddf, B: 0xbeb4aa };
@@ -249,7 +250,7 @@ export const HOUSES = [
     file: 'sports-hall',
     name: 'Merkez Spor Salonu',
     y: 10.1,
-    storeys: [4.2, 4.3, 3.7],
+    storeys: [4.2, 4.3, 4.4],
     colour: 0x9f9689,
     line: '-87.2,250.9 -89.5,292.1 -45,294.6 -42.7,253.4',
   },
@@ -257,9 +258,9 @@ export const HOUSES = [
     file: 'v',
     letter: 'V',
     name: 'V',
-    y: 11.3,
-    storeys: [3.6, 3.6, 3.6, 3.6],
-    colour: 0xe2d8c2,
+    y: 8.7,
+    storeys: [3.9, 3.9, 3.9, 3.9],
+    colour: 0xc4ac9b,
     line: '59.9,221.2 59.1,242.3 98.9,243.8 99.5,228.3 99.7,222.7 93.3,222.5',
   },
   {
@@ -465,6 +466,8 @@ export const HOUSES = [
     line: '263.8,-440.8 276.5,-440.8 276.5,-412.1 263.9,-412',
   },
   { onSlope: 'hut', storeys: [3], colour: 0xcfc6b4, line: '269.1,-407.2 269.2,-400.1 269.3,-395.5 276.8,-395.7 276.6,-407.3' },
+  // in the yard at the fork of 1598 (road/83)
+  { y: YARD.y, storeys: [3.7], colour: 0xb9b5aa, look: 'shed', roof: 'sheet', line: YARD.shed },
   {
     onSlope: 'redHut',
     storeys: [3.2],

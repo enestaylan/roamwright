@@ -420,6 +420,7 @@ export async function createWorld(options = {}) {
       trees: world.trees?.ready,
       sky: world.sky?.ready,
       people: world.people?.ready,
+      houses: world.premises?.ready,
     });
     world.lamps?.shineOn?.(worldGroup); // on whatever stands there by now, before any of it is drawn
     await begin('picture');

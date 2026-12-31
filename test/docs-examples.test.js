@@ -205,7 +205,7 @@ const AROUND = {
   // the sky's light now, as `updateRoomLight` takes it
   daylight: () => ({
     ...{ day: 1, dusk: 0, wet: 0, dust: 0, nightSky: 1, time: 0 },
-    ...{ horizon: new THREE.Color(), zenith: new THREE.Color(), sunColor: new THREE.Color(), sunDir: new THREE.Vector3(0, 1, 0) },
+    ...{ window: new THREE.Color(), sunColor: new THREE.Color(), sunDir: new THREE.Vector3(0, 1, 0) },
   }),
   // a rock's strata, as `createStrataMaterial` tells them
   palette: () =>

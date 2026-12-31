@@ -114,7 +114,7 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
   function travel(place, then = () => {}) {
     const stand = place ? standOf(place) : home(),
       [x, , z] = stand?.eye ?? [(place ?? start).x, 0, (place ?? start).z],
-      look = stand?.look && { x: stand.look[0], z: stand.look[2] };
+      look = stand?.look && { x: stand.look[0], y: stand.look[1], z: stand.look[2] };
     whenLaid({ x, z, look }, () => {
       lead(place, stand);
       then();

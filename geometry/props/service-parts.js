@@ -41,6 +41,11 @@ const WHITE = 0xeeeeea,
   INK = 0x222426,
   FLIPPED = new Matrix4().makeRotationX(Math.PI), // what is turned about y hangs from the ceiling
   AHEAD = new Matrix4().makeRotationX(Math.PI / 2);
+// The same, its back to a wall: what looked down looks along +z.
+const onItsWall = own => {
+  const turn = new Matrix4().makeRotationX(-Math.PI / 2);
+  return { ...own, at: own.at ? own.at.clone().multiply(turn) : turn };
+};
 const hung = (x, y, z) => FLIPPED.clone().setPosition(x, y, z),
   ahead = (x, y, z) => AHEAD.clone().setPosition(x, y, z);
 
@@ -90,10 +95,7 @@ export const ceilingHead = definePart(
     color: [WHITE],
   },
   (into, own) => {
-    if (own.onWall) {
-      const turn = new Matrix4().makeRotationX(-Math.PI / 2);
-      own = { ...own, at: own.at ? own.at.clone().multiply(turn) : turn };
-    }
+    if (own.onWall) own = onItsWall(own);
     const { wide, drop, dome, light, eye, of, color, detail } = own,
       radius = wide / 2,
       sides = detail ? 9 : 18,
@@ -117,12 +119,13 @@ export const ceilingHead = definePart(
   },
 );
 
-/** A grille the air comes and goes by, level under a ceiling. Its joint is on the ceiling. Joint: `foot`. */
+/** A grille the air comes and goes by, level under a ceiling, or upright on a wall. Its joint is its middle, on the ceiling or the wall. Joint: `foot`. */
 export const airGrille = definePart(
   'airGrille',
   {
     wide: [0.6, 0.05, 8, 'm'],
-    deep: [0.6, 0.05, 8, 'm'],
+    deep: [0.6, 0.05, 8, 'm'], // on a wall, how high it is
+    onWall: [false], // face +z instead of down
     thick: [0.02, 0.004, 0.3, 'm'],
     rim: [0.035, 0.005, 0.5, 'm'],
     make: ['slats'], // or 'rings', square ones one in another; 'grid' or a round 'swirl'
@@ -131,6 +134,7 @@ export const airGrille = definePart(
     color: [WHITE],
   },
   (into, own) => {
+    if (own.onWall) own = onItsWall(own);
     const { wide, deep, thick, rim, make, each, of, color, detail } = own,
       [x, z] = [wide / 2, deep / 2];
     if (!['slats', 'rings', 'grid', 'swirl'].includes(make))

@@ -13,6 +13,8 @@
  * @need people who stop in a corridor to talk or to look at a telephone, away from its stair
  * @module
  */
+import { isOpenBetween } from './open-between.js';
+
 const EVERY = 1.7, // metres from one possible stop to the next,
   NEAR = [4.5, 2], // how far from the door they begin, and how far where the corridor is too short for that,
   WALL = 0.42, // metres from the edge of the way at which they stand,
@@ -32,9 +34,10 @@ function placesAlong(ways, from, near, isFree) {
         aside = Math.max(0.35, width / 2 - WALL);
       for (let along = EVERY / 2, side = places.length % 2 ? 1 : -1; along < long; along += EVERY, side = -side) {
         const [x, z] = [ax + ux * along - uz * side * aside, az + uz * along + ux * side * aside],
+          own = { x: ax + ux * along, z: az + uz * along },
           ends = [-FACES, FACES].map(by => [x + ux * by, z + uz * by]);
-        if (isFar(x, z, from, near) && ends.every(end => isFree(...end)))
-          places.push({ x, z, ends, way: [ax + ux * along, az + uz * along], out: Math.atan2(uz * side, -ux * side) });
+        if (isFar(x, z, from, near) && ends.every(([u, v]) => isFree(u, v) && isOpenBetween(own, { x: u, z: v }, isFree)))
+          places.push({ x, z, ends, way: [own.x, own.z], out: Math.atan2(uz * side, -ux * side) });
       }
     }
   return places;
@@ -45,7 +48,7 @@ function placesAlong(ways, from, near, isFree) {
  * @param {{ line: number[][], width?: number }[]} o.ways The corridor's ways, `[x, z]` in metres.
  * @param {{ x: number, z: number }} o.from The door or stair they come by.
  * @param {number} o.many How many people go along there.
- * @param {(x: number, z: number) => boolean} [o.isFree] Whether somebody can stand at a place.
+ * @param {(x: number, z: number) => boolean} [o.isFree] Whether somebody can stand at a place, with room to each side. It is asked all the way from the corridor's middle, so that nobody stops behind a net or a pane.
  * @returns {object[]} `stays` for `createPlacePeople`, no more than there is room for: `spots`, how they `rest`, what they are `at` and for how many `minutes`.
  */
 export function corridorStops({ ways, from, many, isFree = () => true }) {
