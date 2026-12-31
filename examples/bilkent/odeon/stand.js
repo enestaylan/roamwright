@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { releaseArray } from 'roamwright/geometry/meshes/geometry-view.js';
 import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
 import { hangingRows, plantBed } from 'roamwright/geometry/plants/planted-bed.js';
+import { createFlowerBeds } from 'roamwright/rendering/plants/flower-beds.js';
 import { createPlantBeds } from 'roamwright/rendering/plants/plant-beds.js';
 import { createSmallPlants } from 'roamwright/rendering/plants/plant-material.js';
 import { standRounds } from 'roamwright/rendering/batches/copies-in-rounds.js';
@@ -24,7 +25,7 @@ import { SWALLOWS, flags } from './dressing.js';
 import { banks } from './ends.js';
 import { brink, overhang } from './behind.js';
 import { AT, CHAIR, FOYER, HOUSE, LEVELS, UNDER_CLOTH, VEINED } from './figures.js';
-import { COURT_PAVING, planted } from './forecourt.js';
+import { COURT_PAVING, flowerBoxes, planted } from './forecourt.js';
 
 const BESIDE = 420, // metres from it within which whoever begins there waits for it
   // metres from which its hung cloths are drawn, its chairs, those with their holes and tubes, and its water; on Ultra from however far
@@ -146,6 +147,7 @@ export function standOdeon(world, { kit, after }) {
     spaces.addOverhead(field);
     spaces.solids.add(field);
     if (sky?.wind) plantJunipers(worldGroup, { wind: sky.wind.uniforms, time });
+    worldGroup.add(createFlowerBeds(flowerBoxes()).mesh);
     stirs = stir({ group: worldGroup, camera, kit });
     water = createBasinWater({ parent: worldGroup, basins: body.basins, time, around: 0.25, foam: 0.6 });
   }
