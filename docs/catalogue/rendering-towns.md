@@ -495,7 +495,7 @@ scene.add(flags.mesh);
 flags.update(seconds); // each frame
 ```
 
-**Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
+**Gives back:** `mesh`, `update`, `dispose`. **Ends:** `dispose()`. **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Glass one sees through out of doors: a glasshouse, a shelter, a screen
 

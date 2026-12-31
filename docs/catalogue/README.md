@@ -1282,6 +1282,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a wound where a blade or an arrow went in, on a body or a carcass](geometry-people-s-z.md#a-wound-where-a-blade-or-an-arrow-went-in-on-a-body-or-a-carcass): `wound`
 - [a yurt or a ger: the tent of a people of the plains](geometry-props-m-r.md#a-yurt-or-a-ger-the-tent-of-a-people-of-the-plains): `feltTent`
 - [all the textures and shapes a part of the scene will send to the card](rendering-loading.md#all-the-textures-and-shapes-a-part-of-the-scene-will-send-to-the-card): `collectSubtreeTextures`
+- [an abstract sculpture, a great draped or winged mass cut in flat planes](geometry-props-a-f.md#an-abstract-sculpture-a-great-draped-or-winged-mass-cut-in-flat-planes): `facetedCast`
 - [an anchor, a grapnel or a load let down on a rope while one looks](rendering-ships.md#an-anchor-a-grapnel-or-a-load-let-down-on-a-rope-while-one-looks): `createAnchorCable`
 - [an ape that beckons, roars, climbs and shows what it holds](motion-acting.md#an-ape-that-beckons-roars-climbs-and-shows-what-it-holds): `createPrimateActing`
 - [an aqueduct from a pump house, a walk on arches between two buildings](geometry-towns-a-f.md#an-aqueduct-from-a-pump-house-a-walk-on-arches-between-two-buildings): `arcadeWay`
@@ -2937,7 +2938,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
 - [geometry/premises](geometry-premises.md): 92 components, 10 other modules
-- [geometry/props, a-f](geometry-props-a-f.md): 94 components, 3 other modules
+- [geometry/props, a-f](geometry-props-a-f.md): 95 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 95 components, 54 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 46 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 73 components, 9 other modules
