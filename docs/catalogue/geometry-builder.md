@@ -47,7 +47,7 @@ const faces = new CityFaces();
 roofed(faces, 0.4, () => faces.ground([[0, 0, 0], [4, 0, 0], [0, 0, 4], [4, 0, 4]], [[0, 0], [4, 0], [0, 4], [4, 4]]));
 ```
 
-**Gives back:** What `lay` returned. **Shown by:** [bilkent/odeon/body.js](../../examples/bilkent/odeon/body.js).
+**Gives back:** What `lay` returned. **Shown by:** [bilkent/odeon/body.js](../../examples/bilkent/odeon/body.js), [bilkent/odeon/ends.js](../../examples/bilkent/odeon/ends.js).
 
 ## A low wall or a rail that follows a slope between two posts
 
