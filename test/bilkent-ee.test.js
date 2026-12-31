@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import ee from '../examples/bilkent/buildings/ee.js';
+import { EASTERN_NAME } from '../examples/bilkent/ee-east.js';
+import { balconyBays, balconyPlaces } from '../geometry/premises/front-balconies.js';
+import { readBuilding } from '../geometry/premises/building-plan.js';
+import { infillsOf } from '../geometry/premises/front-lights.js';
+
+const east = readBuilding(ee).fronts.find(({ words }) => words.balconies);
+
+test('the east front of EE has four rows of balconies in three bays, a leaf and a fixed pane behind each', () => {
+  const places = balconyPlaces(east.words.balconies, { length: east.length, levels: east.levels, lowest: east.lowest });
+  assert.equal(places.length, 36);
+  assert.equal(balconyBays(places).length, 3);
+  for (const { u0, u1, storey } of places) {
+    const glass = east.holes.filter(hole => hole.isOnto && hole.storey === storey && hole.u0 > u0 && hole.u1 < u1);
+    assert.ok(glass.length > 0, `no door at ${u0} of storey ${storey}`);
+    const first = glass[0];
+    assert.ok((first.whole ?? [first.u0, first.u1])[0] >= u0 + 0.1);
+  }
+});
+
+test('its two strips are glass and panels without a break from the ground to the roof', () => {
+  const infills = infillsOf(east.holes, east.levels);
+  for (const at of [13.1, 26.9]) {
+    const parts = [...east.holes.filter(({ kind }) => kind === 'window'), ...infills]
+      .filter(({ u0, u1 }) => u0 < at && u1 > at)
+      .sort((a, b) => a.v0 - b.v0);
+    assert.equal(parts[0].v0, east.levels[0]);
+    for (const [i, part] of parts.entries()) if (i) assert.ok(Math.abs(part.v0 - parts[i - 1].v1) < 1e-6, `a break at ${part.v0}`);
+    assert.ok(parts.at(-1).v1 > 14);
+  }
+});
+
+test('its name stands between the windows over the door and the glass round it', () => {
+  const beside = east.holes.filter(({ u0, u1 }) => u0 < 24 && u1 > 16),
+    foot = Math.min(...beside.filter(({ storey }) => storey === 1).map(({ v0 }) => v0)),
+    head = Math.max(...beside.filter(({ storey }) => storey === 0).map(({ v1 }) => v1));
+  for (const { y, high } of EASTERN_NAME.slice(0, 2)) assert.ok(y - high / 2 > head - 0.02 && y + high / 2 < foot, `${y}`);
+});
