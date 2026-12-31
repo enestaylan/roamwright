@@ -351,27 +351,33 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
     eastUnder = roadBrightness(EAST_ROAD.colour),
     hillUnder = roadBrightness(ASPHALT.colour);
   // No line runs over the mouth of another road, nor over the open middle of a junction.
+  const drives = ROUND_ROADS.filter(({ isDrive, name }) => isDrive && !name),
+    // the lanes' dashes run on past the drive of a house, whose cars wait (road/17, 21, 35)
+    isAtDrive = (x, z) => drives.some(({ line, width }) => nearestOnLine(line, x, z).away < width / 2 + 7);
   const lines = roads.flatMap(road => {
     const { leg, arm, name, line, width, lanes = width > 6 ? 2 : 1 } = road;
     if (leg ? !['out', 'back', 'south', 'north', 'slip'].includes(leg) : !arm && !name) return [];
     const inset = width / 2 - (AT_GATE[leg] ? 0.34 : 0.24),
       crossings = [...avenueCrossings(road), ...(road.hill ? [] : signalCrossings(road))],
       sides = [1, -1].map(side => ({ side, breaks: roadGaps(line, side * (width / 2 + 0.15), isOnRoad) })),
+      dashBreaks = onEast(leg)
+        ? [1, -1].map(side => roadGaps(line, side * (width / 2 + 0.15), (x, z) => isOnRoad(x, z) && !isAtDrive(x, z)))
+        : sides.map(({ breaks }) => breaks),
       // The dashed line continues past parked cars but stops at the two drives into the grounds.
-      outside = road.hill && leg === 'out' ? roadGaps(line, width / 2 + 0.15, (x, z) => !besideBays(z) && isOnRoad(x, z)) : sides[0].breaks,
+      outside = road.hill && leg === 'out' ? roadGaps(line, width / 2 + 0.15, (x, z) => !besideBays(z) && isOnRoad(x, z)) : dashBreaks[0],
       // At the booth the two lanes separate around the barrier cabinets.
       gaps = crossings.map(({ along, hump, stop }) => (hump ? [along - 7, along + 7] : [along + Math.min(stop, -1.75) - 0.25, along + 2])),
       stretch = { line, rise, under: road.hill ? hillUnder : onEast(leg) ? eastUnder : under },
-      // The extra broken yellow line runs beside the office gate and the two drives by the hall.
+      // The extra broken yellow line runs beside the office gate, and from the railing's southern half on past the drives to the hotel.
       // The ends of the bays between the views from the road are estimates.
-      byGate = leg === 'south' ? roadGaps(line, 0, (_, z) => z < -1254 || (z > -1175 && z < -696) || z > -579) : null,
+      byGate = leg === 'south' ? roadGaps(line, 0, (_, z) => z < -1254 || (z > -1175 && z < -960) || z > -579) : null,
       stripes = roadMarks([
         ...(lanes > 1
           ? [
               {
                 ...stretch,
                 at: Array.from({ length: lanes - 1 }, (_, i) => width * ((i + 1) / lanes - 0.5)),
-                gaps: [...outside, ...sides[1].breaks, ...gaps],
+                gaps: [...outside, ...dashBreaks[1], ...gaps],
                 dash: onEast(leg) ? [3, 9] : [3, 5],
                 ...WHITE,
               },
@@ -382,9 +388,14 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
       ]);
     return [...stripes, ...crossingPaint(road, rise, crossings, stretch.under)].map(row => ({ ...row, group: 'road' }));
   });
-  // the edge line goes round each corner with the kerb
+  // The edge line goes round each corner with the kerb. Where the sheet closed over a corner there is no verge within, so no line either.
+  const hasVerge = ({ kerb, x, z }) => {
+    const [u, v] = kerb[kerb.length >> 1],
+      share = 0.5 / Math.hypot(x - u, z - v);
+    return !isOnRoad(u + (x - u) * share, v + (z - v) * share);
+  };
   const bends = roadMarks(
-    sweeps.map(({ kerb, x, z, radius }) => {
+    sweeps.filter(hasVerge).map(({ kerb, x, z, radius }) => {
       const out = 1 + 0.24 / radius;
       return { line: kerb.map(([u, v]) => [x + (u - x) * out, z + (v - z) * out]), rise, under, ...PAINT };
     }),

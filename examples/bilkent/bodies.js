@@ -12,7 +12,7 @@ import { schoolPlans } from './lojmans/school.js';
 import { slopePlans } from './lojmans/slope.js';
 import { longBlocks } from './lojmans/blocks.js';
 import { STAFF_HOUSES } from './staff-quarter.js';
-import { TRAVERTINE } from './lojmans/houses.js';
+import { stoneHouse } from './lojmans/stone-houses.js';
 import { plainPlans } from './outskirts.js';
 import { bareLand } from './levels.js';
 import { entrances } from './life/entrances.js';
@@ -80,6 +80,19 @@ const LOOKS = {
     base: { high: 0.5, out: 0.05, ...STONE },
     crown: { kind: 'parapet', high: 0.6, out: 0.45, surface: 'concrete', colour: 0x7a6650 },
   },
+  // boarded metal, its boards lying (road/83)
+  shed: {
+    windows: null,
+    bands: Array.from({ length: 17 }, (_, k) => ({
+      low: 0.2 + k * 0.2,
+      high: 0.31 + k * 0.2,
+      out: 0.022,
+      surface: 'paint',
+      colour: 0xeceade,
+    })),
+    base: { high: 0.12, out: 0.03, surface: 'concrete', colour: 0x9d988c },
+    crown: { kind: 'parapet', high: 0.25, out: 0.08, surface: 'metal', colour: 0xd9d8d0 },
+  },
   // cream walls without a window but where a stretch of them says so
   plain: {
     windows: null,
@@ -119,7 +132,6 @@ LOOKS.staff = {
   },
   base: { high: 0.55, out: 0.05, ...STONE },
 };
-LOOKS.travertine = { ...LOOKS.staff, wall: TRAVERTINE.wall };
 // The committee house has white paired casements over the dark ground-floor glazing.
 LOOKS.cottage = {
   margin: 0.5,
@@ -207,6 +219,7 @@ const TILES = { kind: 'flat', surface: 'tiles', colour: 0xa9573c },
   HIPPED = { kind: 'pitched', slope: 0.42, eave: 0.7, surface: 'pantiles', colour: 0xa4523a, wear: 0.45, parts: 'wings', chimneys: 1 },
   ROOFS = {
     tiles: TILES,
+    sheet: { kind: 'flat', surface: 'metal', colour: 0xc9c5bb },
     hipped: HIPPED,
     cottage: {
       ...HIPPED,
@@ -262,7 +275,7 @@ export const closedPlans = open => [
       ({ file, name, onSlope, ofSchool }) => !open.includes(file) && !onSlope && !ofSchool && !DORMITORIES.some(plan => plan.name === name),
     ),
     ...STAFF_HOUSES.filter(({ block }) => !block),
-  ].map(house => RESEARCH[house.file] ?? closedBody(house, bareLand)),
+  ].map(house => RESEARCH[house.file] ?? stoneHouse(house, bareLand) ?? closedBody(house, bareLand)),
   ...longBlocks(),
   ...slopePlans(bareLand),
   ...schoolPlans(bareLand),

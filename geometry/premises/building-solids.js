@@ -27,7 +27,7 @@ import { FOOTING, SLAB, ceilingOf } from './plan-rooms.js';
 import { leaningSolids } from './leaning-fronts.js';
 import { archesIn } from './plan-walls.js';
 import { crownOver } from './front-plan.js';
-import { standsOverRoof } from './pitched-roof.js';
+import { slopingSides, standsOverRoof } from './pitched-roof.js';
 import { raisedWalls, roofHeight, slopeSolids } from './sloped-roof.js';
 import { railsOfStairs } from './stair-rails.js';
 import { facesRound, wallFrom } from './stair-well.js';
@@ -64,8 +64,8 @@ export function railsOf(building) {
   const { rooms, walls, stairs } = building;
   const rails = walls
     .filter(wall => wall.falls)
-    .map(({ a, b, from, to, length, y }) =>
-      rooms[a].over ? { from: to, to: from, length, y, room: b, before: a } : { from, to, length, y, room: a, before: b },
+    .map(({ a, b, from, to, length, y, gates }) =>
+      rooms[a].over ? { from: to, to: from, length, y, gates, room: b, before: a } : { from, to, length, y, gates, room: a, before: b },
     );
   for (const stair of stairs) {
     const room = rooms[stair.above];
@@ -92,8 +92,11 @@ export function railsOf(building) {
   const free = rails.map(rail => betweenWalls(rail, walls));
   // where one arrives by a stair the way is free: over the whole side of its hole, or by its own breadth at a gallery's edge
   const gates = stairs.map(({ above, gate, mouth }) => ({ y: rooms[above].y, ends: rooms[above].over ? gate : mouth }));
-  return free.flatMap(rail =>
-    gates.reduce((left, { y, ends }) => (y === rail.y ? left.flatMap(each => withoutGate(each, ends)) : left), [rail]),
+  return free.flatMap(({ gates: told = [], ...rail }) =>
+    [...gates, ...told.map(ends => ({ y: rail.y, ends }))].reduce(
+      (left, { y, ends }) => (y === rail.y ? left.flatMap(each => withoutGate(each, ends)) : left),
+      [rail],
+    ),
   );
 }
 
@@ -223,11 +226,14 @@ function pitchedSolids(outline, roof, y, add) {
     }
     return;
   }
-  const sides = outline.map((from, i) => {
-    const to = outline[(i + 1) % outline.length],
-      length = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    return { from, to, length };
-  });
+  const isSloping = slopingSides(outline, roof),
+    sides = outline
+      .map((from, i) => {
+        const to = outline[(i + 1) % outline.length],
+          length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+        return { from, to, length };
+      })
+      .filter((_, i) => isSloping[i]);
   for (let layer = 0; layer < 60; layer++) {
     const inwards = ((layer + 0.5) * ROOF_STEP) / roof.slope;
     let left = outline;

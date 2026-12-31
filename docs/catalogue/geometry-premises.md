@@ -113,6 +113,20 @@ const plan = shellPlan({ name: 'Inn', at: [0,0], outline: [[0,0],[0,8],[12,8],[1
 
 **Gives back:** As `shellPlan` takes them. **Shown by:** [bilkent/dorms/large.js](../../examples/bilkent/dorms/large.js), [bilkent/dorms/new.js](../../examples/bilkent/dorms/new.js).
 
+## A coffered ceiling over a loggia, a porch or a hall, beams both ways seen from below
+
+`cofferedCeiling` of `geometry/premises/coffered-ceiling.js` ([Parts](part.md)). A ceiling of coffers: beams both ways whose undersides lie in one plane, and square hollows between them, as over a loggia, a porch or a great hall. Each hollow is a little darker than the beams, for it sees less light. Worker-safe.
+
+```js
+import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
+import { cofferedCeiling } from 'roamwright/geometry/premises/coffered-ceiling.js';
+
+const faces = new CityFaces().use(SURFACE.render, [0.85, 0.85, 0.82], 0.2);
+cofferedCeiling(faces, { from: [0, 0], to: [7, 28], y: 9, across: 3 });
+```
+
+**Gives back:** How many hollows there are each way, and the size of one. **Shown by:** [bilkent/odeon/wings.js](../../examples/bilkent/odeon/wings.js).
+
 ## A covered bridge between two houses, storey to storey
 
 `layBridge` of `geometry/premises/covered-bridge.js` ([Parts](part.md)). A way from one building to another over what lies between them: glazed, walled with windows, or open with rails. Worker-safe.
@@ -266,7 +280,7 @@ import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js'
 import { thickWall } from 'roamwright/geometry/premises/thick-wall.js';
 
 const faces = new CityFaces().use(SURFACE.stone, [0.6, 0.55, 0.45], 0.4),
-  solids = thickWall(faces, { from: [0, 0], to: [12, 0], up: [0, 6], thick: 0.6, holes: [{ u0: 2, u1: 4, v0: 0, v1: 2.4 }, { u0: 6, u1: 7.5, v0: 3, v1: 4.2 }] });
+  solids = thickWall(faces, { from: [0, 0], to: [12, 0], up: [0, 6], thick: 0.6, through: 1.2, holes: [{ u0: 2, u1: 4, v0: 0, v1: 2.4 }, { u0: 6, u1: 7.5, v0: 3, v1: 4.2 }] });
 ```
 
 **Gives back:** For `createPrismField`. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
@@ -288,7 +302,22 @@ layFreeWall({ line: [[20, 0], [28, 0], [28, 8], [20, 8]], closed: true, high: 0.
 
 **Gives back:** `solids`, `build`.
 
-## A hipped roof of tiles over any convex outline, with caps on its hips and chimneys
+## A hand rail on brackets along a wall, a rail on posts up a flight of steps, beside a ramp or along a landing
+
+`layHandRail` of `geometry/premises/hand-rail.js` ([Parts](part.md)). A round hand rail with what bears it, along any line: on brackets let into the wall or the cheek beside it, or on posts that stand on the steps. Its ends are bent home, to the wall or down to the ground, so that no sleeve is caught. What stops a walker at one on posts is told with it. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { layHandRail } from 'roamwright/geometry/premises/hand-rail.js';
+
+const faces = new CityFaces();
+layHandRail(faces, { line: [[0, 0.9, 0], [4, 2.9, 0]], wall: [0, 0, 1] }); // up a wall that stands behind it, towards +z
+layHandRail(faces, { line: [[0, 0.9, 3], [4, 2.9, 3], [5, 2.9, 3]], high: 0.9, colour: 0x50565a }); // on posts in the open
+```
+
+**Gives back:** The hand's line with its bent ends, where it is borne, and what of it bars the way, for `createPrismField`: nothing where a wall bears it. **Shown by:** [bilkent/odeon/mason.js](../../examples/bilkent/odeon/mason.js).
+
+## A hipped roof of tiles over any convex outline, or one with gables where they are told, with caps on its hips and chimneys
 
 `pitchRoof` of `geometry/premises/pitched-roof.js` ([Parts](part.md)). The roof of a building that slopes in from every side of its outline, with its edge, what is seen from under it, the capping tiles along its hips and its ridge, and its chimneys. Worker-safe.
 
@@ -302,6 +331,8 @@ const faces = new CityFaces(),
 pitchRoof(faces, outline, { top: 6, roof, within: outline });
 buildChimneys(faces, { top: 6, roof, pieces: [outline] });
 ```
+
+**Shown by:** [bilkent/lojmans/stone-houses.js](../../examples/bilkent/lojmans/stone-houses.js).
 
 ## A house among others of which only the entrance hall is worth walking into
 
@@ -338,7 +369,7 @@ const heightAt = (x, z) => -0.12 * z, // the finished ground, as `layCountry(...
 console.log(stepsDrop(before, floor, 1.5)); // metres from the door down to where its steps end
 ```
 
-**Gives back:** The walls as one sees them from outside: each `from` its left end `to` its right one, `ax` and `az` the way along it, `far` its length. **Shown by:** [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js), [bilkent/worked.js](../../examples/bilkent/worked.js).
+**Gives back:** The walls as one sees them from outside: each `from` its left end `to` its right one, `ax` and `az` the way along it, `far` its length. **Shown by:** [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js), [bilkent/lojmans/stone-houses.js](../../examples/bilkent/lojmans/stone-houses.js).
 
 ## A house whose walls lie under creeper, up to the eaves and round its windows
 

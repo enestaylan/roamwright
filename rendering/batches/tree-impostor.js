@@ -23,6 +23,7 @@ import { buildImpostorSpeciesTexture } from './tree-impostor-atlas.js';
 import { DEFAULT_ALPHA_CUTOFF } from './tree-impostor-row.js';
 
 const DEFAULT_ANALYTIC_DISTANCE = 600;
+const ALL_COPIES = 2 ** 30; // copies that read one entry of an attribute
 
 function buildUniforms(atlas, analyticDistance, alphaCutoff) {
   const columns = atlas.columns ?? 1,
@@ -360,7 +361,9 @@ export function createTreeImpostorBatch(atlas, options = {}) {
   geometry.setAttribute('aImpostorPos', posAttr);
   geometry.setAttribute('aImpostorMeta', metaAttr);
 
-  const mesh = new THREE.InstancedMesh(geometry, material, capacity);
+  // Where a tree stands is told by `aImpostorPos`; three.js wants a matrix for each copy all the same, and all of them read this one.
+  const mesh = new THREE.InstancedMesh(geometry, material, 1);
+  mesh.instanceMatrix.meshPerAttribute = ALL_COPIES;
   mesh.instanceColor = colorAttr;
   mesh.castShadow = options.castShadow ?? false;
   mesh.receiveShadow = options.receiveShadow ?? true;
@@ -373,6 +376,7 @@ export function createTreeImpostorBatch(atlas, options = {}) {
     geometry.boundingSphere = mesh.boundingSphere;
   } else {
     mesh.frustumCulled = false;
+    mesh.computeBoundingSphere(); // now, of that one matrix: three.js would ask it of every copy to put the meshes in order
   }
   if (options.box) mesh.boundingBox = options.box.clone();
 
@@ -394,7 +398,6 @@ export function createTreeImpostorBatch(atlas, options = {}) {
     geometry.setAttribute('aImpostorPos', posAttr);
     geometry.setAttribute('aImpostorMeta', metaAttr);
     mesh.instanceColor = colorAttr;
-    mesh.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 16), 16);
   }
 
   function setInstance(slot, x, y, z, scaleX, scaleY, yaw, species, hash, red = 1, green = 1, blue = 1) {

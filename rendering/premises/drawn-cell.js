@@ -6,7 +6,8 @@
  * @module
  */
 import * as THREE from 'three';
-import { geometryOf, releaseArray } from '../../geometry/meshes/geometry-view.js';
+import { letGo } from '../../math/numbers/array-room.js';
+import { geometryOf, holdAlone, releaseArray } from '../../geometry/meshes/geometry-view.js';
 import { fittingSteps, isFitted } from '../../geometry/premises/room-fittings.js';
 import { furnitureMeshes, goodsOf } from '../../geometry/premises/room-furniture.js';
 import { buildCell } from '../../geometry/premises/room-faces.js';
@@ -113,7 +114,8 @@ export function drawCell({
   if (!cell.isSky) {
     const shell = add(cityMesh(faces, materials.city));
     lightEvenly(shell.geometry);
-    lit.push(cornersOf(shell.geometry));
+    lit.push({ ...cornersOf(shell.geometry), isOwn: true });
+    holdAlone([shell.geometry.attributes.position, shell.geometry.attributes.normal], false); // its light is read from them after the card has them
   }
   if (panes.faces) add(cityMesh(panes, materials.clear), false);
   // where most feet have gone, by how worn the floor is
@@ -178,8 +180,12 @@ export function drawCell({
               new THREE.BufferAttribute(new Float32Array(geometry.getAttribute('position').count * 3), 3),
             );
           } else lightEvenly(geometry);
-          lit.push(cornersOf(geometry));
+          lit.push({ ...cornersOf(geometry), isOwn: !!parts });
         }
+        // what a worker made is nobody else's; the corners are first lit by
+        if (parts)
+          for (const [name, each] of Object.entries({ ...geometry.attributes, index: geometry.index }))
+            holdAlone([each], !isBaked || (name !== 'position' && name !== 'normal'));
         const mesh = new THREE.Mesh(geometry, materials[stuff === 'flame' && cell.isSky ? 'flameOpen' : stuff]);
         if (thins && stuff === 'leaf') thinWithDistance(mesh, { whole });
         mesh.userData.casts = isBaked;
@@ -199,7 +205,7 @@ export function drawCell({
     if (isGone || (cell.isSky && !light.lamps.length)) return;
     const context = prepareInteriorBake(light);
     light.context = context;
-    for (const { geometry, position, normal } of lit) {
+    for (const { geometry, position, normal, isOwn } of lit) {
       await yieldFrame(); // the small ones are done here at once, and there are many
       const { sky, lamp } = await bakeInteriorLightAsync(
         { position, normal },
@@ -210,10 +216,12 @@ export function drawCell({
       for (const [name, values] of [...(cell.isSky ? [] : [['aInteriorSky', sky]]), ['aInteriorLamp', lamp]]) {
         // prettier-ignore
         const attribute = geometry.attributes[name];
+        letGo(attribute.array);
         attribute.array = values; // as many, and nobody else's
-        attribute.isOwn = true;
+        holdAlone([attribute]);
         attribute.onUpload(releaseArray).needsUpdate = true;
       }
+      if (isOwn && !geometry.attributes.position.array) letGo(position, normal);
     }
     lit.length = 0; // whose corners were held for this alone
     for (const set of goods) {

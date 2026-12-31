@@ -19,6 +19,7 @@
 
 import * as THREE from 'three';
 import { mulberry32 } from '../../math/numbers/random.js';
+import { clamp } from '../../math/numbers/scalar.js';
 import { shapeOf } from '../../geometry/vehicles/vehicle-build.js';
 import { TRAM, VEHICLE_PAINTS, drivenKinds, vehicleKind } from '../../geometry/vehicles/vehicle-kinds.js';
 import { STREET_LEVELS } from '../../geometry/towns/street-kinds.js';
@@ -141,8 +142,8 @@ function openBays(bays, heightAt, steepest) {
 /**
  * Decides which cars stand in a car park, or in any row of bays. Their pitch and bank follow the ground under the tyres.
  *
- * @param {{ x: number, z: number, yaw: number, directed?: boolean, lot?: number | string, vehicle?: string, crew?: number }[]} bays The middle of each and the turn of a car that drove into it (`carPark`, geometry/ground/car-park.js).
- *   A bay may name its vehicle kind and how many sit in it, starting with the driver. Otherwise a car is drawn from those that park and stands empty.
+ * @param {{ x: number, z: number, yaw: number, directed?: boolean, deep?: number, lot?: number | string, vehicle?: string, crew?: number }[]} bays The middle of each and the turn of a car that drove into it (`carPark`, geometry/ground/car-park.js).
+ *   A bay that is `deep` metres long keeps the car within its two ends. It may name its vehicle kind and how many sit in it, starting with the driver. Otherwise a car is drawn from those that park and stands empty.
  * @param {object} options
  * @param {(x: number, z: number) => number} options.heightAt The ground's height, metres.
  * @param {number} [options.seed=0] The same seed fills the same bays.
@@ -163,11 +164,12 @@ export function carsInBays(bays, { heightAt, seed = 0, taken = 0.7, backed = 0.1
     const [here, which, shade, slip, skew, own, turned, way] = Array.from({ length: 8 }, random);
     if (!isOpen[i]) return [];
     if (chosen ? !chosen(bay, here) : here > (typeof taken === 'function' ? taken(bay) : taken)) return [];
-    // none stands quite in the middle, nor quite straight
-    const nose = [Math.sin(bay.yaw), Math.cos(bay.yaw)],
-      [on, aside] = [(slip - 0.5) * 0.7, (skew - 0.5) * 0.24],
-      [x, z] = [bay.x + nose[0] * on - nose[1] * aside, bay.z + nose[1] * on + nose[0] * aside];
     const car = leftCar(parked, { which, shade, own, turned, vehicle: bay.vehicle, crew: bay.crew }, list),
+      // none stands quite in the middle, nor quite straight, and none past the end of its bay
+      spare = bay.deep === undefined ? 0.7 : clamp(bay.deep - vehicleKind(car.name, list).street.length, 0, 0.7),
+      nose = [Math.sin(bay.yaw), Math.cos(bay.yaw)],
+      [on, aside] = [(slip - 0.5) * spare, (skew - 0.5) * 0.24],
+      [x, z] = [bay.x + nose[0] * on - nose[1] * aside, bay.z + nose[1] * on + nose[0] * aside],
       yaw = bay.yaw + (!bay.directed && way < backed ? Math.PI : 0) + (skew + turned - 1) * 0.05;
     if (!footprints.has(car.name)) footprints.set(car.name, tyresOf(shapeOf(car.name, { list })));
     return [{ ...car, x, z, yaw, ...parkedGrade(heightAt, x, z, yaw, footprints.get(car.name)) }];
