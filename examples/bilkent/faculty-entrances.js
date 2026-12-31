@@ -16,6 +16,7 @@ const EAST = Math.PI / 2,
   LINTEL = 0xb5b4b1,
   STEP = { surface: 'granite', colour: 0xc0c2c4 },
   EDGE = { rail: { at: [0], colour: 0x77787a }, cheeks: { width: 0.12, rise: 0.04, ...STEP } },
+  PAVED = { surface: 'flags', colour: 0xa9a6a1 }, // the grey slabs before MA
   COURT = [
     [0.5, -38.18],
     [-3.35, -38.18],
@@ -208,6 +209,17 @@ export const entrances = {
       surface: 'flags',
       colour: 0xb6b4b5,
     },
+    // Before MA's door the forecourt lies open to the avenue as broad as its steps, with a seat's room to the south of them (south-middle 49).
+    {
+      outline: [
+        [86.4, 40.2],
+        [87.6, 40.2],
+        [87.6, 48.6],
+        [86.4, 48.6],
+      ],
+      y: 3.6,
+      ...PAVED,
+    },
     { outline: SOUTH, y: 3.9, ...STEP },
     {
       outline: [
@@ -285,6 +297,19 @@ export const entrances = {
       ...STEP,
       colour: 0xb6b4b5,
       rail: { at: [1], colour: 0xc3c3c4 },
+    },
+    // The land lies a storey under MA's lowest floor at the kerb, so the way in from the avenue climbs.
+    {
+      from: [92, 43.1],
+      to: [87.6, 43.1],
+      y0: 1.1,
+      y1: 3.6,
+      meets: true, // the pavement falls along its foot
+      width: 5.8,
+      steps: 16,
+      ...EDGE,
+      ...PAVED,
+      rail: { at: [0, 1], colour: 0xc3c3c4 },
     },
   ],
 };

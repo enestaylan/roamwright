@@ -450,6 +450,12 @@ export const STRIPS = [
     trees: [{ kinds: ['maple', 'birch', 'locust', 'maple'], every: 6, back: 4.4, chance: 0.9, needs: 3.5, size: [0.55, 0.85] }],
     low: [{ kinds: ['privet'], every: 2.05, back: 2.5, loose: 0.01, needs: 0.9, isHedge: true, size: [0.92, 1.06] }],
   },
+  // to both hands of MA's steps, between the pavement and the wall: rounded hedges with green maples and ashes over them (south-middle 49)
+  ...['111.3,182 109.7,193.4', '110,202 107.4,214'].map(line => ({
+    line,
+    trees: [{ kinds: ['ash', 'maple', 'lime'], every: 5.2, back: 2.2, side: 1, loose: 0.2, needs: 2, size: [0.7, 0.9] }],
+    low: [{ kinds: ['privet'], every: 1.3, back: 0.7, side: 1, loose: 0.1, needs: 0.7, isHedge: true, size: [1, 1.25] }],
+  })),
   // what grew over the walls of the lane between H and T
   {
     line: '50,101.6 82,103.4 104,107.4',
