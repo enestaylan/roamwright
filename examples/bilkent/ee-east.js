@@ -7,7 +7,7 @@
 const WHITE = { surface: 'paint', colour: 0xe9eae5, wear: 0.12 }, // the frames round the bays, the slabs and the wall behind them
   STEEL = 0xb4bdc2,
   FRAME = 0xe0e4e4,
-  PANEL = { surface: 'paint', colour: 0xa9c5cf, sunk: true }; // blue-grey, in the plane of the glass
+  PANEL = { surface: 'paint', colour: 0xaac9d8, sunk: true }; // blue-grey, in the plane of the glass
 
 const EAST = [48, -11];
 
