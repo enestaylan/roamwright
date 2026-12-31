@@ -30,6 +30,7 @@ const READY = 1.15, // times its reach within which a thing is made, round the e
   SPARE_AWAITED = 7, //   and while somebody waits for it
   ABOUT = 25, // metres round the place one is set down at where all stands before that, and beyond them what lies before the eye:
   WIDE = Math.PI / 3, //   so far to each side of where it looks. The rest is made at once after, before anybody has turned round
+  AFTER = 1000, // milliseconds after all else stands for which one waits for what is `readyFor` them,
   CLOSE = 60, // metres within which it is waited for however long that takes, and beyond them only
   PATIENCE = 1200, //   for so many milliseconds: a worker may be seconds deep in other work, and what comes far off is small
   RESTED = 45, // metres within which what people rest at is made before all else, unless it says how many (`awaited`),
@@ -66,6 +67,7 @@ export function comersOf(group) {
  * @property {(x: number, y: number, z: number) => boolean} [holds] Of what people rest at: whether whoever rests at a point does so at this. They are drawn once it stands (places-laid.js).
  * @property {(made: unknown, isShown: boolean, place: object | null, isAwaited: boolean) => { show: (isShown: boolean) => void, letGo: () => void } | null} stand Stands it in the world; null while there is no room for it, and it is asked again. `comes` in what it
  *   returns: it tells `places` itself when it stands; `stand` is given its `place` for that. `ready`, a promise in what it returns, is kept once it is drawn, where that is some frames later;
+ *   `readyFor(at)`, asked while somebody waits to be set down there, `look` being the way from it that they will look, says whether what they see within is there too, and goes on with it: that is waited for, a second at most;
  *   `isAwaited` says that somebody waits for it who sees none of it yet, so it need not come little by little.
  */
 /**
@@ -142,16 +144,24 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
     }
     return !!thing.standing;
   }
+  // (every one of them is asked, so that all go on with it)
+  const isReadyFor = place => [...all].filter(({ standing }) => standing?.readyFor && !standing.readyFor(place)).length === 0;
   async function bringTo(place) {
     const began = performance.now(),
       isHeldFor = thing => !place.look || last - began < PATIENCE || awayFrom(thing, place) < CLOSE;
     let last = began,
+      stood = Infinity,
       spare = SPARE_AWAITED;
     while (goal === place) {
       const due = [...all]
         .filter(thing => isLacking(thing) && isSeenFromGoal(thing) && isHeldFor(thing))
         .sort((a, b) => awayFrom(a, place) - awayFrom(b, place));
-      if (!due.length) return;
+      const isReady = isReadyFor(place);
+      if (due.length) stood = Infinity;
+      else {
+        stood = Math.min(stood, last);
+        if (isReady || last - stood > AFTER) return;
+      }
       const until = performance.now() + spare;
       for (const thing of due) {
         if (!thing.standing) bringOn(thing, true);
@@ -238,7 +248,7 @@ export function createWorldComers({ hurry = ask => ask() } = {}) {
     readyBefore(at) {
       const look = at.look && { x: at.look.x - at.x, z: at.look.z - at.z },
         place = (goal = { x: at.x, y: at.y, z: at.z, look, held: 0, isReady: false });
-      if (![...all].some(thing => isLacking(thing) && isSeenFromGoal(thing))) {
+      if (![...all].some(thing => isLacking(thing) && isSeenFromGoal(thing)) && isReadyFor(place)) {
         place.isReady = true;
         return null;
       }

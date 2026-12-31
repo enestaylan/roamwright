@@ -25,7 +25,7 @@ function worldOf(t) {
   attachWorker({ port: port2, jobs });
   keepWith(worldGroup, comers);
   return {
-    ...{ worldGroup, comers, asked, workers: createPool({ startWorkers: () => [port1], idleMs: 1 }) },
+    ...{ worldGroup, comers, asked, workers: createPool({ startWorkers: () => [port1], idleMs: 1e6 }) },
     spaces: createSpaces({ id: 'land', bound: 2000, ground: () => 0, ceiling: () => 60, waterLevel: -90 }),
     camera: new THREE.PerspectiveCamera(60, 1.6, 0.1, 5000),
     land: { uniforms: cityUniforms() },
@@ -64,6 +64,50 @@ test('the outside of a house comes from a worker, and the plan of its rooms is r
   assert.ok(near.doors.length > 0 && !isRead(far));
   for (let i = 0; i < 300 && !near.told.seen; i++) await goTo(10, 14);
   assert.ok(near.told.seen > 0, 'and one sees into it');
+  premises.dispose();
+});
+
+test('who is set down before a window finds the rooms behind it, and for whoever walks up its picture gives way softly', async t => {
+  const world = worldOf(t),
+    premises = standWorldPremises(world, { plans: [{ ...SMALL_HOUSE, name: 'House', at: [0, 0] }] }),
+    [house] = premises.buildings,
+    eye = { x: 10, y: 1.7, z: 20 };
+  await premises.ready;
+  const [, , before, fading] = house.group.children.filter(({ isMesh }) => isMesh),
+    facesOf = mesh => (mesh.visible ? mesh.geometry.drawRange.count / 6 : 0);
+  function draw() {
+    premises.update(1 / 60);
+    world.comers.follow(1 / 60, world.camera.position);
+    return frame();
+  }
+  world.camera.position.set(10, 1.7, 700);
+  world.camera.updateMatrixWorld();
+  await draw();
+  const drawing = setInterval(draw, 4);
+  await world.comers.readyBefore({ ...eye, look: { x: 10, z: 0 } });
+  clearInterval(drawing);
+  world.camera.position.set(eye.x, eye.y, eye.z);
+  world.camera.updateMatrixWorld();
+  await draw();
+  const seenThrough = facesOf(before);
+  assert.ok(seenThrough > 0, 'one sees into it in the first frame');
+  assert.equal(facesOf(fading), 0, 'and nothing fades');
+  // who comes on foot from where its windows are painted
+  for (let z = 60; z >= 20; z -= 0.25) {
+    world.camera.position.set(10, 1.7, z);
+    world.camera.updateMatrixWorld();
+    await draw();
+    if (facesOf(before)) break;
+  }
+  assert.ok(facesOf(fading) >= facesOf(before), 'the picture is there still');
+  const { material } = fading;
+  let last = material.opacity;
+  for (let i = 0; i < 40; i++) {
+    await draw();
+    assert.ok(last - material.opacity < 0.1, 'little by little');
+    last = material.opacity;
+  }
+  assert.equal(facesOf(fading), 0);
   premises.dispose();
 });
 

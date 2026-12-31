@@ -10,7 +10,7 @@
  * told.doors.length; // 1
  * ```
  *
- * @level part
+ * @level place
  * @need houses one can walk into that cost a page nothing until somebody comes near
  * @module
  */

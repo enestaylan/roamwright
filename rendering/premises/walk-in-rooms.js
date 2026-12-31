@@ -2,7 +2,7 @@
  * The rooms of a building one walks into, with their doors and lifts: built as somebody comes near, behind the very doors and windows one sees them by, and only those that can be seen are drawn.
  * `createWalkInBuilding` opens them once its plan has been read.
  *
- * @level part
+ * @level place
  * @module
  */
 import * as THREE from 'three';
@@ -13,7 +13,10 @@ import { drawCell } from './drawn-cell.js';
 import { drawDoor } from './drawn-door.js';
 import { drawLift } from './drawn-lift.js';
 
-const NONE = new Set(),
+const AWAITED = 6, // rooms in the making at once for whoever is about to be set down before them
+  SHELLS = 2, //   so many begun in one frame
+  EXPECTED = 3, // seconds they are kept for them, while the eye is still elsewhere
+  NONE = new Set(),
   THERE = Object.freeze({ value: 1 });
 
 /**
@@ -61,6 +64,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
           if (solids.length) hold(prismsOf(solids), removals);
         },
         places,
+        isAwaited: () => kit.awaited.has(told),
         async onFurnished(room, share) {
           laid.set(room, share ?? THERE);
           await onSeats.come(share);
@@ -129,18 +133,38 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     isShut = door => hung.get(door.id)?.isShut() ?? false,
     isClosed = door => hung.get(door.id)?.isClosed() ?? false,
     ask = { eye: [0, 0, 0], matrix: matrix.elements, reach: far.seesIn, isShut, isClosed };
-  function buildNext(seen, home, from, coming) {
-    if (works.size || isGone) return;
+  function buildNext(seen, home, from, coming, most = 1) {
+    if (works.size >= most || isGone) return;
     const missing = nextToBuild(seen, home, from, coming);
     if (missing !== null) buildRoom(missing);
+  }
+  const beforehand = new THREE.Matrix4();
+  let expected = 0; // seconds for which somebody is about to be here
+  function expect(seconds) {
+    expected = seconds;
+    if (seconds > 0) kit.awaited.add(told);
+    else kit.awaited.delete(told);
+  }
+  /**
+   * Whether the rooms stand that one will look into from a place; begins with those that lack.
+   * @param {THREE.Camera} camera Set there. @param {number[]} from Where that is in the plan's frame.
+   */
+  function readyFor(camera, from) {
+    expect(EXPECTED);
+    beforehand.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(stands.matrix);
+    const seen = sight.look({ ...ask, eye: from, matrix: beforehand.elements }),
+      isWhole = [...seen].every(id => built.has(id));
+    for (let i = 0; i < SHELLS && [...seen].some(id => !built.has(id)); i++) buildNext(seen, sight.cellAt(...from), from, null, AWAITED);
+    return isWhole && [...seen].every(isLaid);
   }
   /**
    * Once a frame.
    * @param {number} dt @param {{ camera: THREE.Camera, bodies: object[], visitor: object | null, lightDir: object | null }} frame As the building's own `update` takes it.
-   * @param {{ eye: number[], away: number, isNear: boolean, coming: number[] | null }} from Where the eye is in the plan's frame, how far that is from the house, and where in it one who makes for it will be.
+   * @param {{ eye: number[], away: number, isNear: boolean, coming: number[] | null, hasLeapt: boolean }} from Where the eye is in the plan's frame, how far that is from the house, where in it one who makes for it will be, and whether they were set down this very frame.
    */
-  function update(dt, { camera, bodies, visitor, lightDir }, { eye: [ex, ey, ez], away, isNear, coming }) {
-    if (away > far.forgets && !coming) for (const id of [...built.keys()]) letGo(id);
+  function update(dt, { camera, bodies, visitor, lightDir }, { eye: [ex, ey, ez], away, isNear, coming, hasLeapt }) {
+    if (expected > 0) expect(isNear && hasLeapt ? 0 : expected - dt);
+    if (away > far.forgets && !coming && expected <= 0) for (const id of [...built.keys()]) letGo(id);
     for (const door of doors) if (door.isOuter && (isNear || coming) && !hung.has(door.id)) hang(door);
     if (!isNear) {
       for (const each of hung.values()) each.group.visible = false;
@@ -190,8 +214,10 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     // (from outside, once its furniture does too: nobody sees a hall fill up. From within one looks out by them at once)
     const isReady = id => built.has(id) && (home !== null || isLaid(id)),
       isThere = id => isReady(id) || !seen.has(id);
+    const isSoft = home === null && !hasLeapt;
     glaze(
       id => isReady(id) && seen.has(id) && [...sight.wide.get(id)].every(next => isThere(next) && [...sight.wide.get(next)].every(isThere)),
+      { seconds: dt, isSoft },
     );
     for (const door of doors) {
       const isSeen = sidesOf(door).some(id => id !== null && seen.has(id) && built.has(id));
@@ -251,7 +277,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     if (!seen.has(oldest) && !courts.includes(oldest)) letGo(oldest);
   }
   return {
-    ...{ update, shareAt },
+    ...{ update, shareAt, readyFor },
     doors: () => [...hung.values()],
     lifts: () => [...raised.values()],
     async settle() {
@@ -259,6 +285,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     },
     dispose() {
       isGone = true;
+      expect(0);
       for (const id of [...built.keys()]) letGo(id);
       for (const each of [...hung.values(), ...raised.values()]) each.dispose();
       for (const remove of takeAway) remove();

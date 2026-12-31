@@ -54,9 +54,9 @@ const COATED = { day: 0.8, night: 0.32 }, // how much of itself coated glass sho
  * @param {((meshes: THREE.Mesh[]) => Promise<void>) | null} [o.toCard=null] Sends the furniture of a room to the card before it is shown (`send` of `createSentAhead`); without it the frame that shows it does.
  * @param {{ run: Function, prepareOnce: Function } | null} [o.workers] The world's workers, to furnish its rooms and work out their light ('room furniture' and 'room light' of `worldJobs`); without them the page does it.
  * @param {ReturnType<import('../props/goods-stock.js').createGoodsStock>} [o.stock] Who paints the goods of its rooms' shelves; without one each shelf draws its own.
- * @returns {{ whole: boolean, outside: THREE.Material, painted: THREE.Material, window: THREE.Material, clear: THREE.Material, inside: Record<string, THREE.Material>, stock: object | null, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
+ * @returns {{ whole: boolean, awaited: Set<object>, outside: THREE.Material, painted: THREE.Material, window: THREE.Material, clear: THREE.Material, fading: () => THREE.Material, inside: Record<string, THREE.Material>, stock: object | null, glass: object, uniforms: object, update: (dt: number, sky: object) => void,
  *   dispose: () => void }} `inside.city` for what is built of `CityFaces`, the others for `GeometryBuilder`s; `glass` the uniforms of the painted panes and the clear exterior windows; `lampLight` the colour of the rooms' lamps, as bright as they burn now.
- *   `turns`, `furnisher` and `bakeWorker` are for who builds rooms with it.
+ *   `awaited` has the houses somebody waits to look into, whose rooms go before all else; `turns`, `furnisher` and `bakeWorker` are for who builds rooms with it.
  */
 export function createWalkInKit({
   mirrored,
@@ -101,15 +101,20 @@ export function createWalkInKit({
       sunBounce,
     });
   stock?.dress(indoors.materials);
+  const awaited = new Set(), // the houses somebody waits to look into
+    ask = (input, isAwaited) => (isAwaited && workers.hurry ? workers.hurry(input) : input());
   dry.uStreet.value = NO_STREET;
   dry.uIndoors.value = 1;
   return {
     ...{ outside, painted, window, clear, glass, uniforms, stock, whole, toCard },
-    turns: createSharedTurns(), // all rooms that are being built take of a frame together what one may
+    fading: () => Object.assign(createCityGlass(glass), { transparent: true, depthWrite: false }), // painted panes that give way, each house's as far as they are
+    awaited,
+    turns: createSharedTurns({ isAwaited: () => awaited.size > 0 }), // all rooms that are being built take of a frame together what one may
     bakeWorker: workers ? (input, transfer) => workers.run('room light', input, transfer) : undefined,
     sheller: workers ? input => workers.run('house shell', input) : undefined,
     furnisher: workers
-      ? ({ plan, ...input }) => (plan ? askOfHouse(workers, 'room furniture', plan, input) : workers.run('room furniture', input))
+      ? ({ plan, isAwaited, ...input }) =>
+          ask(() => (plan ? askOfHouse(workers, 'room furniture', plan, input) : workers.run('room furniture', input)), isAwaited)
       : undefined,
     inside: { ...indoors.materials, clear, tinted, flame, flameOpen, footShade },
     lampLight,

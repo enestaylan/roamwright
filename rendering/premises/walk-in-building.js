@@ -22,22 +22,21 @@
  * @module
  */
 import * as THREE from 'three';
-import { fillQuadIndices } from '../../geometry/meshes/quad-parts.js';
-import { keepOnPage } from '../../geometry/meshes/geometry-view.js';
 import { buildingSteps, readBuilding } from '../../geometry/premises/building-plan.js';
 import { placePrism } from '../../geometry/premises/building-solids.js';
 import { houseShell } from '../../geometry/premises/house-shell.js';
-import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { isInReach } from '../../math/numbers/kept-in-reach.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { createPrismField } from '../../motion/solids/prism-field.js';
 import { comersOf } from '../../motion/visitor/world-comers.js';
-import { cityMesh } from '../towns/city-mesh.js';
 import { AROUND_AWAITED, drawAround, waitAround } from './drawn-around.js';
+import { drawShell } from './drawn-shell.js';
 import { createWalkInRooms } from './walk-in-rooms.js';
 
 const ON_FLOOR = 0.5, // metres above their feet by which one tells what floor somebody is on
   AT_THE_DOOR = 12, // metres from a house at which its plan is read there and then, if it has not come
+  LANDS = 15, // metres from a house within which whoever is set down finds the rooms there that they look into
+  LEAPT = 8, // metres in one frame: they were set down, and do not see a pane change
   SLICE = 2; // milliseconds of reading in one turn of a frame
 
 /** How far off things are done, metres. */
@@ -112,7 +111,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       beside = made.around
         ? drawAround({ laid: made.around, kit, matrix: stands.matrix, list, yieldFrame: yieldFrame ?? kit.turns.join(), places })
         : null,
-      outside = drawOutside(made, kit);
+      outside = drawShell(made, kit);
     hold(field, takeAway);
     group.add(...outside.meshes);
     if (beside) {
@@ -189,7 +188,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
           stand(building) {
             if (!shell) return null;
             if (building) openUp(building);
-            return { show() {}, letGo() {} };
+            return { show() {}, letGo() {}, readyFor };
           },
         },
       ]).drop,
@@ -208,11 +207,27 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     }
     return null;
   }
+  const next = new THREE.PerspectiveCamera(), // the eye of somebody about to be set down
+    last = new THREE.Vector3(Infinity, 0, 0);
+  // Whether they will see into the house as it is, `at` with the way they look, level; begins with what lacks.
+  function readyFor({ x, y: up = y + 1.7, z, look }) {
+    const [ex, ez] = toPlan([x, z]);
+    if (!rooms || !lens || !look || awayFrom(ex, up - y, ez) > LANDS) return true;
+    next.projectionMatrix.copy(lens.projectionMatrix);
+    next.position.set(x, up, z);
+    next.lookAt(x + look.x, up, z + look.z);
+    next.updateMatrixWorld();
+    return rooms.readyFor(next, [ex, up - y, ez]);
+  }
   let isNear = false,
+    lens = null, // the camera of the frame before
     round = null; // the things round it being made, where no keeper does it
   function update(dt, { camera, bodies = [], visitor = null, soon = [], lightDir = null }) {
     if (!shell) return;
+    lens = camera;
     eye.setFromMatrixPosition(camera.matrixWorld);
+    const hasLeapt = eye.distanceTo(last) > LEAPT;
+    last.copy(eye);
     const [ex, ez] = toPlan([eye.x, eye.z]),
       ey = eye.y - y,
       away = awayFrom(ex, ey, ez),
@@ -223,7 +238,7 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
     }
     isNear = isInReach(isNear, away, far.doors);
     if (!rooms && (isRead && !whole ? away < AT_THE_DOOR : isNear || coming)) openUp(readNow());
-    rooms?.update(dt, { camera, bodies, visitor, lightDir }, { eye: [ex, ey, ez], away, isNear, coming });
+    rooms?.update(dt, { camera, bodies, visitor, lightDir }, { eye: [ex, ey, ez], away, isNear, coming, hasLeapt });
   }
   return {
     ...{ group, update, told, ready },
@@ -252,49 +267,6 @@ export function createWalkInBuilding({ plan, around = plan.around, kit, parent, 
       shell?.beside?.dispose();
       shell?.outside.dispose();
       group.removeFromParent();
-    },
-  };
-}
-
-// Its walls, with a pane in every window: painted, or clear where the room behind it is there.
-function drawOutside({ walls, painted, panes, lids }, kit) {
-  const outside = cityMesh(walls, kit.outside),
-    behind = cityMesh(painted, kit.painted),
-    before = new THREE.Mesh(new THREE.BufferGeometry(), kit.window),
-    above = lids.map(lid => ({ cell: lid.cell, mesh: cityMesh(lid.walls, kit.outside) }));
-  for (const mesh of [outside, behind, ...above.map(lid => lid.mesh)]) cardOnly(mesh.geometry, { isOwn: true });
-  // the clear panes are the same faces, of which each mesh draws its own
-  for (const [name, attribute] of Object.entries(behind.geometry.attributes)) before.geometry.setAttribute(name, attribute);
-  before.geometry.setIndex(behind.geometry.index.clone());
-  for (const { geometry } of [behind, before]) keepOnPage([geometry.index]); // written anew whenever a room is drawn or let go
-  before.geometry.boundingSphere = behind.geometry.boundingSphere;
-  behind.castShadow = before.castShadow = before.receiveShadow = false;
-  before.renderOrder = 2;
-  for (const { mesh } of above) mesh.castShadow = false; // the sun falls in through them
-  const meshes = [outside, behind, before, ...above.map(({ mesh }) => mesh)];
-  let shownPanes = null;
-  function glaze(isDrawn) {
-    for (const { cell, mesh } of above) mesh.visible = !isDrawn(cell);
-    const clear = panes.filter(pane => pane.cells.length && pane.cells.every(isDrawn)),
-      key = clear.map(({ first }) => first).join();
-    if (key === shownPanes) return;
-    shownPanes = key;
-    for (const [mesh, own] of [
-      [behind, panes.filter(pane => !clear.includes(pane))],
-      [before, clear.filter(({ isDoor }) => !isDoor)],
-    ]) {
-      const { index } = mesh.geometry;
-      own.forEach(({ first }, i) => fillQuadIndices(index.array.subarray(i * 6, i * 6 + 6), first, 1));
-      mesh.geometry.setDrawRange(0, own.length * 6);
-      index.needsUpdate = true;
-      mesh.visible = own.length > 0;
-    }
-  }
-  glaze(() => false);
-  return {
-    ...{ meshes, glaze },
-    dispose() {
-      for (const { geometry } of meshes) geometry.dispose();
     },
   };
 }
