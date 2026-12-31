@@ -43,7 +43,8 @@ test('a crossing apron lowers the actual kerb, folding into a sloping walk witho
       areas: [...structuredClone(ramp), street],
       kerbs: [kerb],
     });
-  const topOf = (x, z) => land(x, z) - 0.15 * Math.max(0, Math.min(1, 2 - Math.abs(z))), // of the kerb: lowered at the crossing, folding back up beside it
+  // The standing stone clears the walk by 5 mm. Each flared wing falls from there to the flush crossing.
+  const topOf = (x, z) => land(x, z) + 0.005 - 0.155 * Math.max(0, Math.min(1, 2 - Math.abs(z))),
     stones = ground.edgesOf(kerb).filter(beam => !beam.from[0] && !beam.to[0]);
   assert.ok(Math.abs(stones.reduce((sum, beam) => sum + beam.length, 0) - 12) < 1e-6);
   for (const beam of stones) {
