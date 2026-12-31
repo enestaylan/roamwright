@@ -6,7 +6,7 @@
  * import { thickWall } from 'roamwright/geometry/premises/thick-wall.js';
  *
  * const faces = new CityFaces().use(SURFACE.stone, [0.6, 0.55, 0.45], 0.4),
- *   solids = thickWall(faces, { from: [0, 0], to: [12, 0], up: [0, 6], thick: 0.6, holes: [{ u0: 2, u1: 4, v0: 0, v1: 2.4 }, { u0: 6, u1: 7.5, v0: 3, v1: 4.2 }] });
+ *   solids = thickWall(faces, { from: [0, 0], to: [12, 0], up: [0, 6], thick: 0.6, through: 1.2, holes: [{ u0: 2, u1: 4, v0: 0, v1: 2.4 }, { u0: 6, u1: 7.5, v0: 3, v1: 4.2 }] });
  * ```
  *
  * @level part
@@ -28,9 +28,10 @@ const STEP = 0.4; // metres over its foot, or over `floor`, up to which a hole b
  * @param {number} [o.thick=0.5]
  * @param {{ u0: number, u1: number, v0: number, v1: number }[]} [o.holes=[]] Metres from `from`, and up.
  * @param {number} [o.floor=o.up[0]] The level one walks at beside it: a hole that begins there is a door.
+ * @param {number} [o.through=Infinity] Metres: whoever flies goes through a hole as wide and as high as this, though it begins over the floor; none unless told.
  * @returns {{ points: number[][], y0: number, y1: number, floor: boolean }[]} For `createPrismField`.
  */
-export function thickWall(faces, { from, to, up: [low, top], thick = 0.5, holes = [], floor = low }) {
+export function thickWall(faces, { from, to, up: [low, top], thick = 0.5, holes = [], floor = low, through = Infinity }) {
   const { frame, length } = wallFrame(from, to, 0),
     { ax, az, nx, nz } = frame,
     half = thick / 2;
@@ -49,14 +50,19 @@ export function thickWall(faces, { from, to, up: [low, top], thick = 0.5, holes 
       points: [[u0, half], [u1, half], [u1, -half], [u0, -half]].map(([u, out]) => [from[0] + ax * u + nx * out, from[1] + az * u + nz * out]), // prettier-ignore
       ...{ y0, y1, floor: true },
     }),
-    solids = [];
-  let u = 0;
-  for (const door of holes.filter(({ v0 }) => v0 <= floor + STEP).sort((a, b) => a.u0 - b.u0)) {
-    if (door.u0 > u) solids.push(piece(u, door.u0, low, top));
-    if (door.v0 > low) solids.push(piece(door.u0, door.u1, low, door.v0));
-    if (door.v1 < top) solids.push(piece(door.u0, door.u1, door.v1, top));
-    u = door.u1;
+    solids = [],
+    open = holes.filter(({ u0, u1, v0, v1 }) => v0 <= floor + STEP || Math.min(u1 - u0, v1 - v0) >= through),
+    edges = [...new Set([0, length, ...open.flatMap(({ u0, u1 }) => [u0, u1])])].sort((a, b) => a - b);
+  // upright strips from one hole's edge to the next: in each the wall stands under, between and over its holes
+  for (let i = 1; i < edges.length; i++) {
+    const [u0, u1] = [edges[i - 1], edges[i]],
+      within = open.filter(hole => hole.u0 < u1 && hole.u1 > u0).sort((a, b) => a.v0 - b.v0);
+    let y = low;
+    for (const { v0, v1 } of within) {
+      if (v0 > y) solids.push(piece(u0, u1, y, v0));
+      y = Math.max(y, v1);
+    }
+    if (y < top) solids.push(piece(u0, u1, y, top));
   }
-  if (u < length) solids.push(piece(u, length, low, top));
   return solids;
 }

@@ -5,15 +5,14 @@
 import { CityFaces, OPEN_SKY, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
 import { C } from 'roamwright/geometry/builder/primitives.js';
 import { blockFlight } from 'roamwright/geometry/premises/block-flight.js';
+import { layHandRail } from 'roamwright/geometry/premises/hand-rail.js';
 import { WORN, buildBlock } from 'roamwright/geometry/premises/level-faces.js';
 import { thickWall } from 'roamwright/geometry/premises/thick-wall.js';
 import { buildFitting } from 'roamwright/geometry/towns/street-fittings.js';
 import { polygonArea } from 'roamwright/math/plane/polygon.js';
-import { STONE } from './figures.js';
+import { COLUMN, METAL, PLASTER, STONE } from './figures.js';
 
-/** What lies under a porch, a loggia and a beam of stone: smooth white plaster. */
-const SOFFIT = { surface: 'render', colour: 0xf4f7ff, wear: 0.12, seed: 8 },
-  OVERHEAD = 1.5, // metres over the round's floor, from which on an underside is seen from below
+const OVERHEAD = 1.5, // metres over the round's floor, from which on an underside is seen from below
   STONES = new Set(['travertine', 'flags']),
   FLUTES = 24,
   DRUM = 1.2, // metres of a column's drums, a dark joint between two
@@ -40,7 +39,7 @@ export function createMason({ isBare = false } = {}) {
     use(stuff);
     const outline = turned(points);
     const isSeen = up[0] > OVERHEAD && STONES.has(stuff.surface);
-    lay(faces, outline, up, { worn, under: isSeen ? () => use(SOFFIT) : null, ...more });
+    lay(faces, outline, up, { worn, under: isSeen ? () => use(PLASTER) : null, ...more });
     if (!isFree) solids.push({ points: outline, y0: up[0], y1: typeof up[1] === 'function' ? Math.max(...outline.map(([x, z]) => up[1](x, z))) : up[1], floor: true }); // prettier-ignore
   }
   return {
@@ -56,6 +55,10 @@ export function createMason({ isBare = false } = {}) {
       for (const { points, up } of stair.blocks) block(points, up, { worn: 0.015, ...more });
       return stair;
     },
+    // a hand rail beside a wall or on posts, as the engine's takes it
+    rail(o) {
+      solids.push(...layHandRail(isBare ? new CityFaces() : faces, { colour: METAL.rails, ...o }).solids);
+    },
     // a thing of the engine's that stands about, which looks to `yaw` (0: south); `room`, how broad and deep it bars the way, and `high`
     stand({ x, y, z, yaw = 0, room = null, high = 1, ...thing }) {
       const [ax, az] = [Math.cos(yaw), -Math.sin(yaw)];
@@ -66,7 +69,7 @@ export function createMason({ isBare = false } = {}) {
       solids.push({ points: turned([at(-wide, -deep), at(wide, -deep), at(wide, deep), at(-wide, deep)]), y0: y, y1: y + high });
     },
     // a fluted column in drums, with the ring of its joints
-    column(x, z, radius, [low, high], stuff = STONE) {
+    column(x, z, radius, [low, high], stuff = COLUMN) {
       const count = Math.max(1, Math.round((high - low) / DRUM)),
         // `each` points to a flute: two with its hollow, one for a plain round
         around = (shrink, each = 2) =>

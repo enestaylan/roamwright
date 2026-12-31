@@ -158,6 +158,23 @@ export function settUniforms(rows = []) {
   return { uSettFans: { value: settFans(rows) }, uSettTrim: { value: trim } };
 }
 
+/** How sawn travertine is matched from slab to slab: `hues`, how far slabs go from warm to cool, 0 to 1; `veins`, how strongly soft beds wander over many of them, 0 to 1. */
+export const TRAVERTINE = Object.freeze({ hues: 1, veins: 0 });
+
+/**
+ * Travertine of one house's own among the town's, for `travertine` and `mottledTravertine`. Spread it over the town uniforms in createCityMaterial.
+ *
+ * @example
+ * import { travertineUniforms } from 'roamwright/rendering/towns/city-material.js';
+ * const { uTravertine } = travertineUniforms({ hues: 0.2, veins: 0.4 }); // all of one quarry, its veins seen from afar
+ * @param {Partial<typeof TRAVERTINE>} [look={}] What it does not name is as in {@link TRAVERTINE}.
+ * @returns {object} The look as the shader reads it.
+ */
+export function travertineUniforms(look = {}) {
+  const { hues, veins } = { ...TRAVERTINE, ...look };
+  return { uTravertine: { value: new THREE.Vector2(hues, veins) } };
+}
+
 /**
  * What the light of a town does to all its materials, as uniforms that they share.
  *
@@ -165,6 +182,7 @@ export function settUniforms(rows = []) {
  * @param {THREE.Texture} [o.detail] The texture of {@link createCityDetail}; made if not given.
  * @param {number[]} [o.skylight=[1.5, 1.24, 0.96]] What `uSkylight` begins with: a narrow street's; near white where the place lies open to its sky.
  * @param {Partial<typeof SETT_FANS>[]} [o.fans] How the setts are laid, as {@link settFans} takes them.
+ * @param {Partial<typeof TRAVERTINE>} [o.travertine] How its sawn travertine is matched, as {@link travertineUniforms} takes it.
  * @returns {{ uDetail: object, uLampMap: object, uLampRect: object, uLampColour: object, uGlowColours: object, uBeamMap: object, uBeamRect: object, uWet: object, uNight: object, uSpill: object, uGleam: object, uStreet: object, uStreetMap: object, uStreetRect: object,
  *   uMirror: object, uMirrorAt: object, uMirrorOn: object, uPolish: object, uPlain: object, uDamp: object, uIndoors: object }} `uWet`: 0 dry
  *   to 1 in the rain; `uNight`: 0 by day to 1; `uSpill`: the share of its lamps' light that a street throws back (`lampSpillRead`, lamp-light.js), none unless set; `uGleam`: how many times as
@@ -182,11 +200,12 @@ export function settUniforms(rows = []) {
  *   `uSkylight`: what the sky's light on walls and streets is multiplied by, by day: warm in narrow streets, where most of it comes off other fronts;
  *   the light of screens on the town's fronts, dark until there is some (`screenLightUniforms`), and the wide shadow of its houses (`sunShadeUniforms`).
  */
-export function cityUniforms({ detail = createCityDetail(), fans, skylight = [1.5, 1.24, 0.96] } = {}) {
+export function cityUniforms({ detail = createCityDetail(), fans, travertine, skylight = [1.5, 1.24, 0.96] } = {}) {
   const dark = darkMap();
   return {
     uDetail: { value: detail },
     ...settUniforms(fans),
+    ...travertineUniforms(travertine),
     uLampMap: { value: dark },
     uLampRect: { value: new THREE.Vector4(0, 0, 0, 0) },
     uLampColour: { value: new THREE.Vector3(...LAMPS) },
