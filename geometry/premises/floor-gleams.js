@@ -13,6 +13,9 @@
  * @need lamps mirrored in a floor of polished marble or terrazzo
  * @module
  */
+import { polygonArea } from '../../math/plane/polygon.js';
+import { C } from '../builder/primitives.js';
+
 const SMOOTH = Object.freeze({ marble: 0.005, terrazzo: 0.012, honedTravertine: 0.07 }), // radians the light spreads by that a new floor of it gives back
   DULLED = 0.06, // more, on a floor worn through its polish
   DULL = 0.3; // from here on nothing of a lamp is made out
@@ -57,4 +60,21 @@ export function floorGleams(lamps) {
     index.set([0, 2, 1, 0, 3, 2].map(k => i * 4 + k), i * 6); // prettier-ignore
   });
   return { ...made, index };
+}
+
+/**
+ * What the floor under one of a room's lamps throws back of its light, as `lamps` of the bake take it for `back`: a dull floor sends it up every way alike.
+ *
+ * @param {number[][][]} parts The lit floor in convex pieces, `[x, z]`.
+ * @param {{ floor: number, shine: number[], bounce: number, power: number, many: number, y: number }} light The floor's colour, sRGB; the lamps' as three shares; how much more than a floor by itself
+ *   comes back, for the light that goes on between the walls; how strong one lamp is; how `many` share the floor; and how high they hang, `y`.
+ * @returns {{ y: number, r: number, g: number, b: number, round: number }} `round` is the radius of the floor that is one lamp's.
+ */
+export function thrownBack(parts, { floor, shine, bounce, power, many, y }) {
+  const area = parts.reduce((sum, part) => sum + polygonArea(part), 0) / many, // of the floor to a lamp
+    own = C(floor),
+    grey = 0.3 * own[0] + 0.6 * own[1] + 0.1 * own[2],
+    // walls and furniture take most of the floor's colour out of it on the way
+    [r, g, b] = own.map((value, i) => (shine[i] * (0.35 * value + 0.65 * grey) * bounce * power * area) / Math.PI);
+  return { y, r, g, b, round: Math.sqrt(area / Math.PI) };
 }

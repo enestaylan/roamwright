@@ -84,7 +84,7 @@ export function gleamMaterial({ light }) {
 /**
  * The lamps of a room in its floor.
  *
- * @param {ReturnType<import('../../geometry/premises/floor-gleams.js').floorGleams>} gleams
+ * @param {ReturnType<import('../../geometry/premises/floor-gleams.js').floorGleams>} gleams `position` and `index` are the pieces' corners and faces; the rest is told to each corner.
  * @param {THREE.Material} material Of {@link gleamMaterial}.
  * @returns {THREE.Mesh | null} In the frame the lamps were told in; null where there are none.
  */

@@ -69,7 +69,7 @@ function rowOf({ row, lines: told, first, last, seed = 0, ...rest }, { shell, fl
  *   `ground` and `above`: one of two things, by the floor.
  * @param {object} house
  * @param {object} house.shell Whose windows the rows go by. @param {number} house.floor 0 the ground floor.
- * @param {number} [house.seed=1] @param {object} [house.bedrooms] Words of every row: `wood`, `covers`, `most`, `more`. @param {Object<string, object>} [house.looks] Words of a room by its use.
+ * @param {number} [house.seed=1] @param {object} [house.bedrooms] Words of every row: `wood`, `covers`, `dries`, `most`, `more`. @param {Object<string, object>} [house.looks] Words of a room by its use.
  * @returns {object} As `rooms` of a storey.
  */
 export function residenceRooms(told, house) {

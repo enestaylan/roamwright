@@ -1154,6 +1154,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `createGoodsStock` of `rendering/props/goods-stock.js`: [its smallest example](rendering-props.md#shelves-full-of-goods-in-a-supermarket-or-a-shop-at-sixty-frames-a-second).
 
+## Shelves of a library or a bookshop whose books are all different
+
+`shelveBooks` of `geometry/props/shelved-books.js`: [its smallest example](geometry-props-s-z.md#shelves-of-a-library-or-a-bookshop-whose-books-are-all-different).
+
 ## Sine and cosine for thousands of beasts or leaves each frame
 
 `sinTurn` of `math/numbers/turn.js`: [its smallest example](math-numbers.md#sine-and-cosine-for-thousands-of-beasts-or-leaves-each-frame).

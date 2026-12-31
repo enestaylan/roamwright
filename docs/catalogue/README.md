@@ -404,6 +404,7 @@ What everything is made of and moved by: skin, stone, cloth, wood, water, light;
 - [shadows warmed by the light the ground throws back](rendering-materials.md#shadows-warmed-by-the-light-the-ground-throws-back): `setReturnedLight`
 - [sheep tracks, tussocks and half-sunk stones on wild ground underfoot](geometry-land-g-l.md#sheep-tracks-tussocks-and-half-sunk-stones-on-wild-ground-underfoot): `createNearRelief`
 - [shelves full of goods in a supermarket or a shop at sixty frames a second](rendering-props.md#shelves-full-of-goods-in-a-supermarket-or-a-shop-at-sixty-frames-a-second): `createGoodsStock`
+- [shelves of a library or a bookshop whose books are all different](geometry-props-s-z.md#shelves-of-a-library-or-a-bookshop-whose-books-are-all-different): `shelveBooks`
 - [sine and cosine for thousands of beasts or leaves each frame](math-numbers.md#sine-and-cosine-for-thousands-of-beasts-or-leaves-each-frame): `sinTurn`
 - [skin that bends softly at a joint and does not fold](geometry-bodies.md#skin-that-bends-softly-at-a-joint-and-does-not-fold): `skinWeights`
 - [skin that takes light past the edge where a wall would be dark](rendering-materials.md#skin-that-takes-light-past-the-edge-where-a-wall-would-be-dark): `litFrom`
@@ -1129,6 +1130,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a sharp shadow under the people a film looks at](rendering-shadows.md#a-sharp-shadow-under-the-people-a-film-looks-at): `createShadowMiddle`
 - [a shed or a hall of timber, as long as I like](geometry-towns-s-z.md#a-shed-or-a-hall-of-timber-as-long-as-i-like): `buildTimberBay`
 - [a sheet of cloth the wind has torn loose](rendering-props.md#a-sheet-of-cloth-the-wind-has-torn-loose): `createLooseCloth`
+- [a shelf with somebody's things on it, a storage box, a pair of shoes, a rack to dry clothes on, fairy lights, prints pinned to a wall, a soft toy](geometry-props-g-l.md#a-shelf-with-somebodys-things-on-it-a-storage-box-a-pair-of-shoes-a-rack-to-dry-clothes-on-fairy-lights-prints-pinned-to-a-wall-a-soft-toy): `keptThings`
 - [a shelter where people wait for a tram or a bus](geometry-towns-s-z.md#a-shelter-where-people-wait-for-a-tram-or-a-bus): `buildStop`
 - [a shield carried at the side that comes up in a fight](motion-fights.md#a-shield-carried-at-the-side-that-comes-up-in-a-fight): `shieldHeld`
 - [a shield, to lean, lie or hang by itself](geometry-props-s-z.md#a-shield-to-lean-lie-or-hang-by-itself): `shield`
@@ -1617,7 +1619,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [shafts, a pole, a yoke or collars for a beast to pull by](geometry-vehicles.md#shafts-a-pole-a-yoke-or-collars-for-a-beast-to-pull-by): `pole`
 - [shelves along a wall, or a counter's panelled front](geometry-props-s-z.md#shelves-along-a-wall-or-a-counters-panelled-front): `shelving`
 - [shelves full of goods, books or bottles, in a shop or a store room](geometry-props-g-l.md#shelves-full-of-goods-books-or-bottles-in-a-shop-or-a-store-room): `shelfGoods`
-- [shelves of a library or a bookshop whose books are all different](geometry-props-s-z.md#shelves-of-a-library-or-a-bookshop-whose-books-are-all-different): `shelveBooks`
 - [shields along a ship's side, or a beast's head carved on her stem](geometry-ships.md#shields-along-a-ships-side-or-a-beasts-head-carved-on-her-stem): `hungShields`
 - [ships sailing past in the distance, or something adrift on the water](motion-ships.md#ships-sailing-past-in-the-distance-or-something-adrift-on-the-water): `createShipsPassing`
 - [shops along a street of today, with lit signs, panes and awnings](geometry-towns-a-f.md#shops-along-a-street-of-today-with-lit-signs-panes-and-awnings): `divideShops`
@@ -2146,6 +2147,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 
 - [a barn's doors, a haystack or a heap of stones by a field](geometry-towns-a-f.md#a-barns-doors-a-haystack-or-a-heap-of-stones-by-a-field): `buildHaystacks`
 - [a bed of reeds along a pond, a river or a quiet shore](geometry-plants.md#a-bed-of-reeds-along-a-pond-a-river-or-a-quiet-shore): `bankReeds`
+- [a bedroom that somebody lives in, each its own: a residence, a hotel for long stays, a flat, a barracks](geometry-rooms.md#a-bedroom-that-somebody-lives-in-each-its-own-a-residence-a-hotel-for-long-stays-a-flat-a-barracks): `belongings`
 - [a boatman who rows his boat himself](rendering-people.md#a-boatman-who-rows-his-boat-himself): `createRower`
 - [a boatyard, a timber yard, a tannery's racks or a raft of logs](geometry-towns-a-f.md#a-boatyard-a-timber-yard-a-tannerys-racks-or-a-raft-of-logs): `createCraftYards`
 - [a border of shrubs and flowering plants against the outside of a house](geometry-plants.md#a-border-of-shrubs-and-flowering-plants-against-the-outside-of-a-house): `gardenBorders`
@@ -2983,10 +2985,10 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/premises, m-r](geometry-premises-m-r.md): 26 components, 5 other modules
 - [geometry/premises, s-z](geometry-premises-s-z.md): 18 components, 3 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 99 components, 3 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 99 components, 56 other modules
-- [geometry/props, g-l](geometry-props-g-l.md): 48 components, 1 other module
+- [geometry/props, s-z](geometry-props-s-z.md): 99 components, 57 other modules
+- [geometry/props, g-l](geometry-props-g-l.md): 49 components, 1 other module
 - [geometry/props, m-r](geometry-props-m-r.md): 73 components, 9 other modules
-- [geometry/rooms](geometry-rooms.md): 44 components, 10 other modules
+- [geometry/rooms](geometry-rooms.md): 45 components, 10 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules

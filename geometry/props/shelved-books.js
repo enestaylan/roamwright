@@ -10,7 +10,7 @@
  * booksOf(shelf).map(({ x, wide, high, lean, cloth }) => [x, wide, high, lean, cloth]); // from the left end to the right
  * ```
  *
- * @level part
+ * @level matter
  * @need shelves of a library or a bookshop whose books are all different
  * @module
  */

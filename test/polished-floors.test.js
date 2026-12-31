@@ -4,7 +4,9 @@ import { test } from 'node:test';
 import { SURFACE } from '../geometry/builder/city-surface.js';
 import { SIZED, slabSeed, stuffOver, stuffSeed } from '../geometry/builder/stuff-seeds.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
-import { floorGleams, sheenOf } from '../geometry/premises/floor-gleams.js';
+import { floorGleams, sheenOf, thrownBack } from '../geometry/premises/floor-gleams.js';
+import { polygonArea } from '../math/plane/polygon.js';
+import { griddedParts } from '../math/plane/polygon-cut.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { bakeInteriorLightBuffers } from '../math/light/interior-bake.js';
 import { gleamMaterial, gleamMesh } from '../rendering/premises/gleam-material.js';
@@ -80,4 +82,17 @@ test('lamps stand as close along x and along z as their room says', () => {
   };
   assert.deepEqual(across(2), [4, 3]);
   assert.deepEqual(across([1.6, 3]), [5, 2]);
+});
+
+test('a floor is cut small without losing any of it, and gives back more light the paler it is', () => {
+  const floor = [[[0, 0], [0, 3], [5, 3], [5, 0]]], // prettier-ignore
+    pieces = griddedParts(floor, 1.3),
+    whole = pieces.reduce((sum, piece) => sum + Math.abs(polygonArea(piece)), 0);
+  assert.equal(pieces.length, 12);
+  assert.ok(Math.abs(whole - 15) < 1e-6);
+  for (const piece of pieces)
+    for (const axis of [0, 1]) assert.ok(Math.max(...piece.map(at => at[axis])) - Math.min(...piece.map(at => at[axis])) <= 1.3);
+  const under = colour => thrownBack(floor, { floor: colour, shine: [1, 0.95, 0.85], bounce: 1, power: 1, many: 4, y: 2.8 });
+  assert.ok(under(0xe2dccf).g > 2 * under(0x6a6a6a).g);
+  assert.ok(Math.abs(Math.PI * under(0xffffff).round ** 2 - 15 / 4) < 1e-9);
 });

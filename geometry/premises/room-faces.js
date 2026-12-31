@@ -22,11 +22,11 @@ import { stuffOver, stuffSeed } from '../builder/stuff-seeds.js';
 import { C } from '../builder/primitives.js';
 import { layFlight } from '../ground/outdoor-flight.js';
 import { lampsOnLevel } from '../../math/light/interior-bake.js';
-import { convexParts, cutBy, splitByLine } from '../../math/plane/polygon-cut.js';
+import { convexParts, cutBy, griddedParts } from '../../math/plane/polygon-cut.js';
 import { insidePolygon, polygonArea, polygonCentre } from '../../math/plane/polygon.js';
 import { SLAB, ceilingOf } from './plan-rooms.js';
 import { columnsOf, floorOf, railsOf } from './building-solids.js';
-import { sheenOf } from './floor-gleams.js';
+import { sheenOf, thrownBack } from './floor-gleams.js';
 import { laidFloor } from './floor-stripes.js';
 import { trimFascia } from './gallery-trim.js';
 import { innerWalls, stepBetween } from './inner-walls.js';
@@ -73,32 +73,6 @@ const lightFrom = (frame, { u0, u1, v0, v1 }, out, weight) => {
     ...{ w: u1 - u0, h: v1 - v0, nx: frame.nx, ny: 0, nz: frame.nz, weight },
   };
 };
-
-// Convex pieces cut into squares of the plan.
-function gridded(parts, field = FIELD) {
-  const pieces = [];
-  for (const part of parts) {
-    let rest = [part];
-    for (const axis of [0, 1]) {
-      const values = part.map(point => point[axis]),
-        [low, high] = [Math.min(...values), Math.max(...values)],
-        count = Math.ceil((high - low) / field);
-      const done = [];
-      for (let i = 1; i < count; i++) {
-        const value = low + ((high - low) * i) / count,
-          line = axis ? [[-1e4, value], [1e4, value]] : [[value, 1e4], [value, -1e4]]; // prettier-ignore
-        rest = rest.flatMap(piece => {
-          const { left, right } = splitByLine(piece, ...line);
-          if (left) done.push(left);
-          return right ? [right] : [];
-        });
-      }
-      rest = [...done, ...rest];
-    }
-    pieces.push(...rest);
-  }
-  return pieces;
-}
 
 // A level face over a convex piece, looking up or down.
 function level(faces, piece, y, looks, turn = 0) {
@@ -154,16 +128,6 @@ function edgeAlong(faces, [u0, u1], v0, v1, wall) {
     at = k => u0 + ((u1 - u0) * k) / many;
   for (let k = 0; k < many; k++) faces.panel(at(k), v0, at(k + 1), v1, 0);
   if (wall?.fascia) trimFascia(faces, [u0, u1], [v0, v1], wall.fascia);
-}
-
-// What the floor under one of a room's lamps throws back of its light, as `lamps` of the bake take it: a dull floor sends it up every way alike.
-function thrownBack(room, covered, { shine, bounce, power, many, y }) {
-  const area = covered.reduce((sum, part) => sum + polygonArea(part), 0) / many, // of the floor to a lamp
-    own = C(room.floor?.colour ?? 0x8f8b84),
-    grey = 0.3 * own[0] + 0.6 * own[1] + 0.1 * own[2],
-    // walls and furniture take most of the floor's colour out of it on the way
-    [r, g, b] = own.map((value, i) => (shine[i] * (0.35 * value + 0.65 * grey) * bounce * power * area) / Math.PI);
-  return { y, r, g, b, round: Math.sqrt(area / Math.PI) };
 }
 
 const lowestUnder = room => (room.under ? lowestUnder(room.under) : room.y);
@@ -252,7 +216,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       for (const [i, { stuff, parts }] of laidFloor(floorOf(room, within), room.floor).entries()) {
         use(faces, stuff);
         // a narrow strip has too few corners by itself to carry the light of one lamp evenly
-        for (const piece of gridded(parts, i ? FIELD * 0.55 : FIELD)) level(faces, piece, room.y, 1, stuff.turn);
+        for (const piece of griddedParts(parts, i ? FIELD * 0.55 : FIELD)) level(faces, piece, room.y, 1, stuff.turn);
       }
     }
     const covered = ceilingParts(building, room, within);
@@ -266,7 +230,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     const { boards, beams } = room.ceiling ?? {},
       heightAt = room.lid?.at ?? (() => lid);
     if (room.lid || boards) buildCeiling(room, covered, { boards, lid });
-    else for (const piece of gridded(covered)) level(faces, piece, lid, -1);
+    else for (const piece of griddedParts(covered)) level(faces, piece, lid, -1);
     if (beams) layBeams(faces, beams, heightAt);
     const walled = [faces, panes].map(built => built.faces);
     if (room.isOpenAbove) {
@@ -496,7 +460,7 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
     use(faces, room.ceiling);
     for (const { piece, at, plane } of pieces) {
       const own = !boards || (isBare && !plane) ? [piece] : plain.map(hole => cutBy(piece, hole).inside).filter(Boolean);
-      for (const part of gridded(own)) lay(faces, part, at, -1);
+      for (const part of griddedParts(own)) lay(faces, part, at, -1);
     }
     for (const { from, to, low, top } of room.lid?.steps(open) ?? []) {
       const { frame, length } = wallFrame(from, to, 0);
@@ -525,7 +489,10 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
         down: DOWN,
       })),
       strength = power * Math.min(STRONGEST, LEVEL / levelUnder(lit, covered, lid - deep + WORKTOP)),
-      back = bounce && lit.length ? thrownBack(room, covered, { shine, bounce, power, many: lit.length, y: lid - deep }) : null;
+      back =
+        bounce && lit.length
+          ? thrownBack(covered, { floor: room.floor?.colour ?? 0x8f8b84, shine, bounce, power, many: lit.length, y: lid - deep })
+          : null;
     for (const { x, z, long, wide, high = lid } of places) {
       if (typeof size === 'number' && rim) {
         layFlushLamps(faces, {
