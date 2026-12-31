@@ -141,7 +141,7 @@ const arabica = restaurant(
 );
 
 // ── Quick China: the kitchen in glossy red frames, a long counter with its chairs, small white tables ──
-const RED = 0x6c0010,
+const RED = 0x7e0010,
   LACQUER = 0x5a2016;
 const quickChina = restaurant(
   { name: 'quickChina', floor: { surface: 'tile', tile: 0.5, colour: 0xecdcbf, wear: 0.2 }, wall: paint(0x8d6a4c), ceiling: { ...paint(0x2b2523), high: UP }, lamps: spots(2.5, 1.2) }, // prettier-ignore
@@ -159,7 +159,7 @@ const quickChina = restaurant(
       ],
     }),
     // the red frames, a band over them up to the ceiling
-    { thing: 'piercedWall', wide: 13, high: 3.1, y: 1.1, thick: 0.12, across: 5, head: 'flat', tiers: [{ foot: 0.06, high: 1.35, wide: 2.42 }], of: 'polished', color: RED, places: [[11, 7.66]] }, // prettier-ignore
+    { thing: 'piercedWall', wide: 13, high: 3.1, y: 1.1, thick: 0.12, across: 5, head: 'flat', tiers: [{ foot: 0.06, high: 1.35, wide: 2.42 }], of: 'cloth', color: RED, places: [[11, 7.66]] }, // prettier-ignore
     { thing: 'busyStove', places: [[8.4, 10, 0], [13.6, 10, 0]] }, // prettier-ignore
     { thing: 'steelTable', wide: 2.6, places: [[11, 10.05]] },
     { thing: 'extractHood', y: 0, wide: 7.6, deep: 1, duct: 1.4, places: [[10.8, 10]] },

@@ -771,6 +771,20 @@ const things = fromFront({ area, towards: '-z' }, [
 ]);
 ```
 
+A shop is told the same way, with the sets of `geometry/rooms/shop-sets.js`: `wallBays` is a wall of shelves whose goods take turns, `clothesWall` one of rails and piles, `islands` shelves to walk between, `goodsTables` tables with goods laid out on them, `figures` a pair on a block, `payDesk` a till before its panel and `fittingRooms` a row of curtains. `geometry/rooms/shop-fitouts.js` makes whole shops of them: `clothesHouse`, `shelfHouse` and `counterHouse` fill any size and keep the way in free, `sittingGroup` and `madeBed` furnish a shop for the home. Give each house its own colours, goods, metal and light; two shops with one fit-out should still not look alike.
+
+```js
+import { fromFront } from 'roamwright/geometry/rooms/dining-sets.js';
+import { clothesHouse } from 'roamwright/geometry/rooms/shop-fitouts.js';
+import { goodsTables } from 'roamwright/geometry/rooms/shop-sets.js';
+
+const [wide, deep] = [12, 14];
+const things = fromFront({ area: [0, 0, wide, deep], towards: '-z' }, [
+  ...clothesHouse({ wide, deep, colors: [0x31405a, 0xe2dfd6], wears: [{ coat: 0x31405a, legs: 0x20242c }] }),
+  ...goodsTables({ places: [[2.2, 1.6]], goods: 'books' }),
+]);
+```
+
 In a `critiqueStudio` the jury faces plans on screens. Larger rooms fit models and an audience. For a textile review, change what hangs on the screens. For a public consultation, keep only the displays.
 
 ```js
