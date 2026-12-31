@@ -15,7 +15,7 @@ export const TUBES = [
   // from the plane tree at the zebra to the bus shelter on 1598 (north/66, road/82)
   { colour: 0x34443d, post: 2.9, line: '-17,-516.6 -14.68,-503' },
   // on the stone edge of the bed beside the way up to the Health Centre (south-middle/131)
-  { colour: 0x86343e, post: 1.05, high: 0.8, line: '-8.8,71.5 -9.02,75 -9.2,78 -9.36,80.9' },
+  { colour: 0x9a3e4c, post: 1.05, high: 0.8, line: '-8.8,71.5 -9.02,75 -9.2,78 -9.36,80.9' },
 ];
 
 /** The low wall of cast concrete along the drive between G and H, under its shrubs (south-middle/122). */
