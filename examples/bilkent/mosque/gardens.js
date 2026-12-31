@@ -31,7 +31,7 @@ export const gardens = {
   ways: [
     { ...WALK, width: 2.65, line: [garden(0, -1), garden(0, 103)] },
     { ...WALK, width: 2.45, line: [garden(14, 12.5), garden(27, 96)] },
-    { ...WALK, width: 2.85, line: curvedLine([[-23, 78], [-11, 72.4], [0, 70], [14, 69.2], [24, 70], [37, 74.6], [55, 83]].map(([u,v]) => garden(u,v))) }, // prettier-ignore
+    { ...WALK, width: 2.85, line: curvedLine([[-28.8, 81.4], [-23, 78], [-11, 72.4], [0, 70], [14, 69.2], [24.6, 71.2], [30.7, 74.2], [36.2, 76.5], [40.8, 79.2], [44.5, 82.9], [47.3, 87.8], [49.2, 94.5]].map(([u,v]) => garden(u,v))) }, // prettier-ignore
     // The dark joints of the slab walk stop at the grass.
     { ...FLAGS, width: 5.2, line: [[TOMB_WALK_FROM, TOMB_WALK], [81, TOMB_WALK]] }, // prettier-ignore
     ...Array.from({ length: 10 }, (_, i) => {
