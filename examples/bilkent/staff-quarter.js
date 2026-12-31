@@ -19,7 +19,6 @@ import { ROUND_ROADS } from './outskirts.js';
 import { PARKING } from './data/map.js';
 import { LONG_BLOCK } from './data/long-block.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
-import { TRAVERTINE } from './lojmans/houses.js';
 import { isOfStaff, NORTHERN_WALKS } from './road-looks.js';
 import { bareLand } from './levels.js';
 import { LAND_AT } from './lojmans/blocks.js';
@@ -43,11 +42,9 @@ function standOf({ line, door, floor }) {
 export const STAFF_HOUSES = STAFF_ROWS.map(({ storeys, floor, ...row }, i) => ({
   ...{ ...row, ...standOf({ ...row, floor }) },
   storeys: Array.from({ length: storeys + standOf({ ...row, floor }).cellars }, () => STOREY),
-  colour: CREAMS[i % CREAMS.length],
+  colour: row.colour ?? CREAMS[i % CREAMS.length],
   look: 'staff',
   roof: TILES,
-  // 43 to 46, the high ones, are of travertine under dark roofs
-  ...(storeys > 3 && !row.block && { colour: TRAVERTINE.colour, look: 'travertine', roof: { ...TRAVERTINE.roof, chimneys: 4 } }),
 }));
 
 /** The doors of their stairs, each in its wall as `doorInWall` tells it, with two flats to a storey behind it. */
@@ -176,9 +173,11 @@ export const staffAreas = () => [
   })),
   ...WAYS.map(line => ({ ...PAVED, line, width: 1.5 })),
   { ...PAVED, surface: 'concrete', colour: 0xbdb7aa, line: BLOCK_WALK, width: 1.7 },
-  // before the western door of the younger long house: the broad way in, and paving round a bed (lojmans/07)
-  { ...PAVED, line: readMapLine('153.5,-578.4 153.5,-568.2'), width: 4 },
-  { ...PAVED, points: readMapLine('137.7,-576.4 145,-576.4 145,-568.2 137.7,-568.2') },
+  // before the western door of the younger long house: small grey slabs in a pale edge, the broad way in and a place beside a bed (lojmans/07)
+  ...['151.7,-578.4 155.4,-578.4 155.4,-568.2 151.7,-568.2', '138.2,-576.6 144.4,-576.6 144.4,-568.2 138.2,-568.2'].map(line => ({
+    ...{ ...PAVED, colour: 0xa8a49b, seed: 30, wear: 0.35 },
+    ...{ points: readMapLine(line), edge: { width: 0.16, surface: 'granite', colour: 0xc9c4b8 } },
+  })),
   { ...PAVED, colour: 0xd1d0c4, line: [HOUSE_STEPS.to, [119.14, -431.15]], width: 6.2 },
   {
     points: SAND,
