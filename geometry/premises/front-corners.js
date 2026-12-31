@@ -77,9 +77,13 @@ const meets = ({ cos, sin }, out, itsOut) => (out * cos - itsOut) / sin;
  * @param {({ at: { cos: number, sin: number }, deep: number[] } | { slant: number } | null)[]} [o.ends] What it meets at its left and its right: the turn (`cornerOf`), and the back and the front of the other. Null: it ends square, and closed.
  *   `{ slant }`: closed too, its front that many metres shorter there than its back.
  * @param {number} [o.sides] Which faces it has (`SIDE`); all but the back if not given.
+ * @param {number} [o.fall] How much lower the top lies at the front than at the wall, metres.
  * @param {number[]} [o.tips] How far the front edge extends at each free end in metres. Mitres take precedence.
  */
-export function layMitred(faces, { across: [u0, u1], up: [v0, v1], deep: [rear, front], ends = [null, null], sides = SIDE.noBack, tips }) {
+export function layMitred(
+  faces,
+  { across: [u0, u1], up: [v0, v1], deep: [rear, front], ends = [null, null], sides = SIDE.noBack, tips, fall = 0 },
+) {
   const far = Math.max(Math.abs(rear), Math.abs(front)) * FARTHEST,
     cut = ends.map((end, i) => {
       if (!end) return null;
@@ -90,8 +94,9 @@ export function layMitred(faces, { across: [u0, u1], up: [v0, v1], deep: [rear, 
     [lefts, rights] = [u0, u1].map((u, i) => (cut[i] ?? [0, (i ? 1 : -1) * (tips?.[i] ?? 0)]).map(value => u + value)),
     [backs, fronts] = [0, 1].map(i => [lefts[i], rights[i]]);
   if (!(fronts[1] - fronts[0] > 0.01)) return;
-  const has = side => sides & side;
-  if (has(SIDE.front)) faces.panel(fronts[0], v0, fronts[1], v1, front);
+  const has = side => sides & side,
+    lip = Math.max(v0, v1 - fall);
+  if (has(SIDE.front)) faces.panel(fronts[0], v0, fronts[1], lip, front);
   const { drip } = faces;
   faces.drip = 0;
   if (has(SIDE.left) && !cut[0])
@@ -99,20 +104,20 @@ export function layMitred(faces, { across: [u0, u1], up: [v0, v1], deep: [rear, 
       [u0, v0, rear],
       [fronts[0], v0, front],
       [u0, v1, rear],
-      [fronts[0], v1, front],
+      [fronts[0], lip, front],
     ]);
   if (has(SIDE.right) && !cut[1])
     faces.face([
       [fronts[1], v0, front],
       [u1, v0, rear],
-      [fronts[1], v1, front],
+      [fronts[1], lip, front],
       [u1, v1, rear],
     ]);
   // a row of two corners, from left to right
   const row = (ends, up, out) => ends.map(u => [u, up, out]);
-  if (has(SIDE.left) && ends[0]?.slant) faces.face([[lefts[0], v0, rear], [lefts[1], v0, front], [lefts[0], v1, rear], [lefts[1], v1, front]]); // prettier-ignore
-  if (has(SIDE.right) && ends[1]?.slant) faces.face([[rights[1], v0, front], [rights[0], v0, rear], [rights[1], v1, front], [rights[0], v1, rear]]); // prettier-ignore
-  if (has(SIDE.top)) faces.face([...row(fronts, v1, front), ...row(backs, v1, rear)]);
+  if (has(SIDE.left) && ends[0]?.slant) faces.face([[lefts[0], v0, rear], [lefts[1], v0, front], [lefts[0], v1, rear], [lefts[1], lip, front]]); // prettier-ignore
+  if (has(SIDE.right) && ends[1]?.slant) faces.face([[rights[1], v0, front], [rights[0], v0, rear], [rights[1], lip, front], [rights[0], v1, rear]]); // prettier-ignore
+  if (has(SIDE.top)) faces.face([...row(fronts, lip, front), ...row(backs, v1, rear)]);
   if (has(SIDE.bottom)) faces.face([...row(backs, v0, rear), ...row(fronts, v0, front)]);
   if (has(SIDE.back)) faces.face([...row([...backs].reverse(), v0, rear), ...row([...backs].reverse(), v1, rear)]);
   faces.drip = drip;

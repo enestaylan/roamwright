@@ -10,6 +10,7 @@
  * const faces = new CityFaces();
  * const made = layColonnade({ line: [[0, 0], [8, 1], [14, 5]], high: 4.6, every: 4, overhang: 1, pair: 0.85, column: { kind: 'square', broad: 0.55 } });
  * made.build(faces);
+ * layColonnade({ line: [[0, 0], [1, 0]], column: { kind: 'fluted', broad: 1, engaged: true, flutes: 28 }, beam: null }).build(faces);
  * ```
  *
  * @level part
@@ -33,7 +34,7 @@ const farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az),
     faces.use(SURFACE[surface], C(colour), wear, stuffSeed({ surface, slab }, 11));
 
 // The outline of a column, counter-clockwise; `[ax, az]` the way of the line it stands in.
-function outlineOf({ x, z, kind, broad, ax, az, deep = broad, slant = Math.PI / 4 }) {
+function outlineOf({ x, z, kind, broad, ax, az, deep = broad, slant = Math.PI / 4, engaged = false, flutes = FLUTES }) {
   const half = broad / 2;
   if (kind === 'slant' || kind === 'square') {
     const skew = kind === 'slant' ? Math.tan(slant) : 0;
@@ -44,7 +45,22 @@ function outlineOf({ x, z, kind, broad, ax, az, deep = broad, slant = Math.PI / 
       }),
     );
   }
-  const sides = kind === 'fluted' ? FLUTES * 2 : 24;
+  // An engaged shaft ends on the wall line. Only the half in front of it takes room.
+  if (kind === 'fluted' && (!Number.isInteger(flutes) || flutes < 4 || flutes % 2))
+    throw new RangeError('A fluted shaft needs an even count of at least four flutes');
+  const sides = kind === 'fluted' ? flutes * 2 : 24;
+  if (engaged) {
+    const halfSides = sides / 2;
+    return cleanOutline(
+      Array.from({ length: halfSides + 1 }, (_, i) => {
+        const angle = (Math.PI * i) / halfSides,
+          r = kind === 'fluted' && i % 2 ? half * 0.92 : half,
+          u = -Math.cos(angle) * r,
+          v = Math.sin(angle) * r;
+        return [x + ax * u - az * v, z + az * u + ax * v];
+      }),
+    );
+  }
   return cleanOutline(
     Array.from({ length: sides }, (_, i) => {
       const radius = kind === 'fluted' && i % 2 ? half * 0.88 : half,
@@ -76,13 +92,14 @@ function offsetOf(line, off) {
  * @param {number} [row.every=4] Metres from one, or from one pair, to the next.
  * @param {number} [row.overhang=0] Metres of beam beyond the end columns at either end, measured along its centre line.
  * @param {number} [row.pair=0] How far the two of a pair stand apart along the line; 0 for single columns.
- * @param {{ kind?: 'square' | 'round' | 'fluted' | 'slant', broad?: number, deep?: number, slant?: number }} [row.column] A `slant` one is a pier `broad` along the line and `deep` across it, turned
- *   aside by `slant` radians.
+ * @param {{ kind?: 'square' | 'round' | 'fluted' | 'slant', broad?: number, deep?: number, slant?: number, engaged?: boolean, flutes?: number }} [row.column] A `slant` one is a pier `broad` along the line and `deep` across it, turned
+ *   aside by `slant` radians. Round and fluted shafts may be `engaged`: half columns on the +z side of a line running along +x.
+ *   Give an even `flutes` count around the whole shaft. A line just one column wide holds a single column.
  * @param {{ high: number, out: number }} [row.plinth] The block a column, or a pair, stands on: how high, and how far it reaches out on every side.
  * @param {{ high: number, out: number }} [row.head] The columns' upper part, a square block broader by `out` on every side.
  * @param {{ kind?: string, broad?: number, out?: number }} [row.between] A third shaft between the two of a pair, `out` metres before their line.
  * @param {{ high: number, broad?: number, surface?: string, colour?: number, wear?: number }} [row.post] What stands on a column's or a pair's head and carries the beam.
- * @param {{ high?: number, deep?: number, surface?: string, colour?: number, wear?: number }} [row.beam] With its own stuff, if told, are the eave, the joists and the roof too.
+ * @param {{ high?: number, deep?: number, surface?: string, colour?: number, wear?: number } | null} [row.beam] Null for shafts alone. With its own stuff, if told, are the eave, the joists and the roof too.
  * @param {{ out: number, clear?: number }} [row.eave] A broad edge round the beam, reaching so many metres before the line. It ends at the gap, `clear` metres (0) farther to either side.
  * @param {{ every?: number, wide?: number, high?: number }} [row.joists] From the beam back to the wall, under the roof, which then lies on them.
  * @param {{ high?: number, surface?: string, colour?: number, wear?: number }} [row.dado] The columns' lower part, up to `high`, where it is painted or clad otherwise.
@@ -143,7 +160,10 @@ export function layColonnade(row) {
     half = (gap?.wide ?? 4) / 2,
     inset = overhang + pair / 2 + column.broad / 2,
     isClear = u => middleOfGap === null || Math.abs(u - middleOfGap) > half,
-    stands = Array.from({ length: count + 1 }, (_, i) => inset + ((whole - inset * 2) * i) / count),
+    stands =
+      span <= pair + column.broad + 1e-6
+        ? [whole / 2]
+        : Array.from({ length: count + 1 }, (_, i) => inset + ((whole - inset * 2) * i) / count),
     places = stands.flatMap(u => (pair ? [u - pair / 2, u + pair / 2] : [u])).filter(isClear),
     columns = places.map(u => ({ ...at(u), ...column })),
     // which side of the line lies away from the wall
@@ -169,7 +189,7 @@ export function layColonnade(row) {
     isRing = farFrom(line[0], line.at(-1)) < 0.01,
     [low, top] = [foot + high, foot + high + beam.high],
     // a beam that comes round to its start is laid piece by piece, any other in one, without a seam
-    blocks = isRing ? left.slice(1).map((_, i) => cleanOutline([left[i], left[i + 1], right[i + 1], right[i]])) : [cleanOutline([...left, ...right.reverse()])], // prettier-ignore
+    blocks = row.beam === null ? [] : isRing ? left.slice(1).map((_, i) => cleanOutline([left[i], left[i + 1], right[i + 1], right[i]])) : [cleanOutline([...left, ...right.reverse()])], // prettier-ignore
     // the eave holds the beam's front half within it, so that no two of their faces lie in one plane
     reaches = middleOfGap === null ? [[0, whole]] : [[0, middleOfGap - half - (eave?.clear ?? 0)], [middleOfGap + half + (eave?.clear ?? 0), whole]], // prettier-ignore
     eaves = !eave ? [] : reaches.filter(([from, to]) => to - from > 0.2).map(([from, to]) => {
@@ -215,7 +235,7 @@ export function layColonnade(row) {
     columns,
     solids: [
       ...shafts.map(each => ({
-        points: outlineOf(each.kind === 'slant' ? each : { ...each, kind: 'square' }),
+        points: outlineOf(each.engaged ? { ...each, kind: 'round' } : each.kind === 'slant' ? each : { ...each, kind: 'square' }),
         y0: foot,
         y1: each.isPlain ? low : capital,
       })),
@@ -241,7 +261,7 @@ export function layColonnade(row) {
         // the head of a third shaft reaches a little over and under those beside it, for they run into each other
         if (head && !isPlain) buildBlock(faces, square(each, broad + head.out * 2), isThird ? [neck - 0.04, capital + 0.04] : [neck, capital], { worn: WORN }); // prettier-ignore
         // a plain foot and a plain head
-        if (kind !== 'square' && kind !== 'slant') for (const [isMade, y0, y1] of [[isPlain || !plinth, from, from + 0.12], [isPlain || !(head || post), to - 0.12, to]]) if (isMade) buildBlock(faces, outlineOf({ x, z, ax, az, kind: 'square', broad: broad * 1.15 }), [y0, y1], { worn: WORN }); // prettier-ignore
+        if (!each.engaged && kind !== 'square' && kind !== 'slant') for (const [isMade, y0, y1] of [[isPlain || !plinth, from, from + 0.12], [isPlain || !(head || post), to - 0.12, to]]) if (isMade) buildBlock(faces, outlineOf({ x, z, ax, az, kind: 'square', broad: broad * 1.15 }), [y0, y1], { worn: WORN }); // prettier-ignore
       }
       if (post) use(faces, { surface: row.surface, colour: row.colour, wear: row.wear, ...post });
       for (const outline of posts) buildBlock(faces, outline, [capital, low], { worn: WORN });

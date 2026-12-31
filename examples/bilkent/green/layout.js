@@ -26,6 +26,9 @@ export const APPROACH = outline('22.6,-100.2 27.4,-101.6 28.6,-97.6 28,-91 26.6,
 /** The ramp to the library's bridge, between pale cheeks. */
 export const RAMP = { line: [[44.2, -101], [34.6, -79]], width: 1.6 }; // prettier-ignore
 
+/** The library marker in the west lavender strip, read from the striped walk (north/15). */
+export const LIBRARY_STONE = { at: [19.55, -96.9], from: [24, -82], wide: 1.92, high: 0.94, deep: 0.4 };
+
 /** Rows of shrubs on both sides of that way, `by` what is planted there (`PLANTED`). */
 export const STRIPS = [
   { by: 'dark', points: along(4.9, -99.2, 10.6, 3, 0.03) },

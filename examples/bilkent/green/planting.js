@@ -10,7 +10,22 @@ import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { BEDS_THERE, GREEN, GROVE, LAWNS_THERE, PITS, RAMP, RED_HEDGE, SLAB_WALK, SLOPE_BED, STRIPS, SUNK, TUB, WEDGES } from './layout.js';
+import {
+  BEDS_THERE,
+  LIBRARY_STONE,
+  GREEN,
+  GROVE,
+  LAWNS_THERE,
+  PITS,
+  RAMP,
+  RED_HEDGE,
+  SLAB_WALK,
+  SLOPE_BED,
+  STRIPS,
+  SUNK,
+  TUB,
+  WEDGES,
+} from './layout.js';
 
 const DARK_RED = [0x5c2a30, 0x6a3036, 0x4e262c, 0x633a38],
   BOX = [0x44602f, 0x4d6a33, 0x3d582c],
@@ -124,6 +139,12 @@ const greenBeds = createOutlineField([
   ...STRIPS.map(({ points }) => points),
 ]);
 
+// Keep the stone on soil and leave the lettering clear above the flowers.
+const [stoneX, stoneZ] = LIBRARY_STONE.at;
+const stoneFoot = { x: stoneX, z: stoneZ, radius: LIBRARY_STONE.wide / 2 + 0.25 };
+// The lower line faces the striped walk. Tall lavender in front hides it at eye level.
+const stoneApproach = { x: stoneX + 0.46, z: stoneZ + 1.55, radius: 1.3 };
+
 /** @param {number} x @param {number} z @returns {boolean} Whether what grows there is told here, so that nothing else is planted. */
 export const isPlantedHere = (x, z) => greenBeds(x, z) >= 0;
 
@@ -139,7 +160,7 @@ const borderRows = heightAt =>
     [...BEDS, ...rings()].map(({ by, points }) => ({ points, layers: PLANTED[by] })),
     {
       heightAt,
-      keepOff: RAMP_CLEAR,
+      keepOff: [...RAMP_CLEAR, stoneFoot, stoneApproach],
       seed: 7,
       step: 13,
     },
