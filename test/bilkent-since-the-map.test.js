@@ -6,9 +6,13 @@ import { CLEARED, NEW_HOUSES, SUN_ROOFS, WHITE_HALL, isUnderSunRoof } from '../e
 import { PITCHES } from '../examples/bilkent/data/beyond.js';
 import { STAFF_ROWS } from '../examples/bilkent/data/staff-houses.js';
 import { PLAIN } from '../examples/bilkent/outskirts.js';
+import { plans } from '../examples/bilkent/buildings.js';
+import { campusGround } from '../examples/bilkent/ground.js';
+import { layCountry } from '../geometry/ground/laid-country.js';
 import { BAYS, LOT_LAMPS } from '../examples/bilkent/roads.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 
+const { surfaceAt } = layCountry(campusGround(plans));
 const middle = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]);
 const mids = points => points.map((point, i) => middle([point, points[(i + 1) % points.length]]));
 
@@ -17,6 +21,8 @@ test('no house and no court stands where the satellite of 2026 shows bare ground
   assert.ok(standing.length > 200);
   const wrong = standing.map(middle).filter(place => CLEARED.some(({ points }) => insidePolygon(points, ...place)));
   assert.deepEqual(wrong, []);
+  for (const { points } of CLEARED)
+    assert.equal(surfaceAt(...middle(points)), 'soil', `the lot at ${middle(points).map(Math.round)} is bare`);
 });
 
 test('the houses the map has not yet stand clear of all others', () => {
