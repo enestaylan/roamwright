@@ -14,7 +14,7 @@
  * wallNiche(into, { arch: 'flat', high: 3, head: 1.6, tiers: 6, margin: 0.6, splay: 0.3 }); // a square head behind flared jambs
  * wallNiche(into, { wide: 1.3, aslant: 0.33 }); // on a wall that does not lie the way its people face
  * speakingSteps(into, { steps: 7 });
- * speakingSteps(into, { steps: 12, canopy: 2.1, cap: 'dome', gate: 2.2, figure: 0xc9a05c }); // the tall steps of a great hall, roofed and carved
+ * speakingSteps(into, { steps: 12, canopy: 2.1, cap: 'dome', capColor: 0xc9a05c, gate: 2.2, figure: 0xc9a05c }); // the tall steps of a great hall, roofed and carved
  * ```
  *
  * @level part
@@ -24,6 +24,7 @@
 import { clipTo } from '../../math/plane/polygon-cut.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
+import { sidesFor } from '../meshes/round-sides.js';
 import { joinersBench, standAt, standing, within } from './craft.js';
 import { paintedLine } from './painted-line.js';
 import { WOODEN } from './plank-top.js';
@@ -200,25 +201,8 @@ export const wallNiche = definePart(
     band: [0xb08d4e],
   },
   (into, told) => {
-    const {
-        wide,
-        high,
-        hollow,
-        arch,
-        up,
-        tiers,
-        head: flatHead,
-        splay,
-        margin,
-        taper,
-        trim,
-        of,
-        color,
-        inner,
-        band,
-        aslant,
-        detail,
-      } = told,
+    const { wide, high, hollow, arch, up, tiers, head: flatHead, splay, margin, taper, trim, aslant, detail } = told,
+      { of, color, inner, band } = told,
       side = wide / 2 + margin,
       // turned, it stands out until the nearer of its two back corners is at the wall
       out = side * Math.sin(Math.abs(aslant)),
@@ -402,6 +386,7 @@ export const speakingSteps = definePart(
     back: [1.5, 0, 5, 'm'], // the panel behind whoever speaks, over the place; 0 for none
     canopy: [0, 0, 6, 'm'], // the height of a roof over the place, on four posts; 0 for none
     cap: ['dome'], // what stands on that roof: 'cone', or 'none'
+    capColor: [null], // the cap and its finial, otherwise the same wood as the steps
     gate: [0, 0, 5, 'm'], // the height of a frame one goes in through at the foot; 0 for none
     figure: [null], // the color of a border and a star of lines on each side; null for plain sides
     ...WOODEN,
@@ -481,8 +466,8 @@ export const speakingSteps = definePart(
               [0.05, drum + 0.1 + tall],
               [0, drum + 0.2 + tall],
             ],
-            { sides: detail ? 8 : 16, at: [0, y + 0.03, middle] },
-            C(wood),
+            { sides: Math.max(detail ? 8 : 16, sidesFor(reach, detail)), at: [0, y + 0.03, middle] },
+            C(own.capColor ?? wood),
           );
       }
     });

@@ -564,7 +564,7 @@ wallNiche(into, { wide: 1.3, high: 3, tiers: 5, taper: 0.12 }); // a head of sma
 wallNiche(into, { arch: 'flat', high: 3, head: 1.6, tiers: 6, margin: 0.6, splay: 0.3 }); // a square head behind flared jambs
 wallNiche(into, { wide: 1.3, aslant: 0.33 }); // on a wall that does not lie the way its people face
 speakingSteps(into, { steps: 7 });
-speakingSteps(into, { steps: 12, canopy: 2.1, cap: 'dome', gate: 2.2, figure: 0xc9a05c }); // the tall steps of a great hall, roofed and carved
+speakingSteps(into, { steps: 12, canopy: 2.1, cap: 'dome', capColor: 0xc9a05c, gate: 2.2, figure: 0xc9a05c }); // the tall steps of a great hall, roofed and carved
 ```
 
 ## A printed study for a corridor of a faculty, a fair or a laboratory

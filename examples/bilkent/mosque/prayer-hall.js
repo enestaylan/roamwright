@@ -5,7 +5,7 @@
 import { mirrorPlaces } from 'roamwright/math/plane/turned.js';
 import { at, CARVED, CREAM, EAST, GILT, LIGHT_OAK, NORTH, OAK, RISE, WEST } from '../mosque-inside.js';
 
-const TRAVERTINE = 0xd9ccb2,
+const TRAVERTINE = 0xe2d5bb,
   BRONZE = 0xd6c7a8;
 
 /** The pale wall under the wood lining on both levels. */
@@ -62,6 +62,12 @@ const MIDDLE = 1.9,
   corners = out => mirrorPlaces([[8.35 - out * Math.SQRT1_2, 10.25 - out * Math.SQRT1_2, ANGLE]]),
   INLAY = { of: 'stone', color: 0xe2d7c7, figure: 0xb49563, points: 24, skip: 10, rings: 3, line: 0.026 };
 
+const GRILLE = { foot: 0, frame: 0.046, each: 0.22, broad: 0.018, wood: LIGHT_OAK },
+  LOW_SCREEN = { ...GRILLE, high: 0.78, foot: 0.07 },
+  DARK_PANEL = 0x392527,
+  PULPIT = -6.04,
+  DESK = 7.45;
+
 /** The prayer hall seen from the gallery and straight up from below the rings. */
 export const FITTINGS = [
   at('foldedPier', mirrorPlaces([[4.29, 12.91, NORTH]]), { ...PIERS, deep: 1.32 }),
@@ -101,7 +107,7 @@ export const FITTINGS = [
   at(
     'downlight',
     mirrorPlaces([
-      [2.2, 12.7],
+      [1.8, 12.18],
       [7.9, 9.8],
       [12.8, 0.1],
       [12.8, 3.7],
@@ -120,15 +126,54 @@ export const FITTINGS = [
     frameColor: INLAY.figure,
   }),
   at('starRoundel', corners(0.04), { ...INLAY, y: 3.45, wide: 2.87 }),
-  // the niche: a tall frame of stone, and in it one of wood that narrows upwards, its head of small cells
-  at('wallNiche', [[0, 13.6, NORTH]], { wide: 2.3, high: 4.7, hollow: 0.2, margin: 0.45, arch: 'flat', of: 'stone', color: TRAVERTINE, inner: 0xcbbd9f, band: 0xc6b48c }), // prettier-ignore
-  at('wallNiche', [[0, 13.6, NORTH]], { wide: 1.15, high: 3.2, hollow: 0.42, margin: 0.42, tiers: 6, taper: 0.14, of: 'wood', color: CARVED, inner: OAK, band: GILT }), // prettier-ignore
-  at('rug', [[0, 12.35, EAST]], { wide: 1.35, deep: 0.8, cloth: 0x6e2a2a, border: 0x3a2420, yarn: 0xcdb27c }),
-  at('speakingSteps', [[-2.62, 11.6, NORTH]], { steps: 12, canopy: 2.1, cap: 'dome', gate: 2.3, figure: GILT, wood: CARVED }),
-  at('lectern', [[2.6, 12.2, NORTH]], { wide: 0.85, deep: 0.6, high: 1.25, wood: CARVED }),
-  at('microphone', [[2.6, 12.25, 0]], { y: 1.2, high: 0.3 }),
-  at('microphone', [[0.75, 12.7, NORTH]], { high: 1.1, reach: 0.35 }),
-  at('elbowChair', [[2.6, 13.2, NORTH]], { wood: CARVED }),
+  // One deep opening between the sloping stone reveals. Its tiers run the full width under the lintel.
+  at('wallNiche', [[0, 13.53, NORTH]], {
+    wide: 2.08,
+    high: 4.95,
+    hollow: 0.42,
+    head: 3.05,
+    tiers: 10,
+    margin: 1.22,
+    arch: 'flat',
+    splay: 0.55,
+    trim: 0.024,
+    of: 'stone',
+    color: TRAVERTINE,
+    inner: 0xa47148,
+    band: 0xcdb89a,
+  }),
+  at('frettedScreen', mirrorPlaces([[2.71, 13.48, NORTH]]), { ...GRILLE, wide: 0.82, high: 5.9, each: 0.29 }),
+  at('frettedScreen', mirrorPlaces([[2.24, 12.02, NORTH]]), { ...LOW_SCREEN, wide: 1.72 }),
+  at('frettedScreen', mirrorPlaces([[1.4, 12.27, EAST]]), { ...LOW_SCREEN, wide: 0.46 }),
+  at('microphone', [[-0.75, 12.22, NORTH]], { high: 1.1, reach: 0.35 }),
+  at('bookRest', [[-1.05, 12.15, 0.1]], { wood: LIGHT_OAK }),
+  // The dark panel closes the foot of the minbar. Gold figures stand for the lettering on its cloth.
+  at('speakingSteps', [[PULPIT, 9.6, NORTH]], {
+    steps: 12,
+    canopy: 2.1,
+    cap: 'dome',
+    capColor: GILT,
+    gate: 2.3,
+    figure: GILT,
+    wood: CARVED,
+  }),
+  at('shopSign', [[PULPIT, 7.7, NORTH]], {
+    y: 0.05,
+    wide: 0.77,
+    high: 2.02,
+    lines: [],
+    of: 'wood',
+    frame: 0.04,
+    deep: 0.04,
+    color: DARK_PANEL,
+    frameColor: OAK,
+  }),
+  at('starRoundel', [[PULPIT, 7.66, NORTH]], { y: 1.23, wide: 0.48, color: DARK_PANEL, figure: GILT, line: 0.009 }),
+  at('frettedScreen', [[PULPIT, 10.69, NORTH]], { ...GRILLE, y: 2.4, wide: 0.76, high: 0.77, wood: CARVED }),
+  at('lectern', [[DESK, 9.32, NORTH]], { wide: 1.34, deep: 0.74, high: 1.32, slope: 0, wood: CARVED }),
+  at('frettedScreen', [[DESK, 8.996, NORTH]], { ...GRILLE, wide: 1.1, y: 0.47, high: 0.7, wood: OAK }),
+  at('microphone', [[DESK, 9.38, 0]], { y: 1.32, high: 0.32, reach: 0.38 }),
+  at('elbowChair', [[DESK, 10.26, NORTH]], { wood: CARVED }),
   // Lit carved panels between the side piers. Books and rests are in the open bays by the gallery.
   at('frettedScreen', mirrorPlaces([[13.52, MIDDLE, WEST]]), {
     y: 0.61,

@@ -4,6 +4,7 @@
  *
  * @module
  */
+import { CARPET } from '../mosque/carpet.js';
 import { COURT, courtFloor, eave, facing, reliefs } from '../mosque/court.js';
 import { FITTINGS, LANTERN, LINING, MARBLE } from '../mosque/prayer-hall.js';
 import { gardens } from '../mosque/gardens.js';
@@ -103,12 +104,7 @@ export default {
           things: FITTINGS,
           wall: MARBLE,
           ceiling: 'open',
-          floor: {
-            surface: 'cloth',
-            colour: 0xa98c63,
-            wear: 0.1,
-            stripes: { surface: 'cloth', colour: 0xcfc2a6, wide: [1.08, 0.12], along: 'x' },
-          },
+          floor: CARPET,
         },
         {
           name: 'back',
@@ -117,12 +113,7 @@ export default {
           things: inside.BACK,
           columns: { at: [-4.2, 4.2, 9.2].map(x => [x, -10.5]), wide: 0.4, round: true },
           sides: { hall: 'open' },
-          floor: {
-            surface: 'cloth',
-            colour: 0xa98c63,
-            wear: 0.1,
-            stripes: { surface: 'cloth', colour: 0xcfc2a6, wide: [1.08, 0.12], along: 'x' },
-          },
+          floor: CARPET,
           ceiling: { surface: 'wood', colour: TIMBER, high: 3.5 },
           doors: [{ to: 'garden', at: [14.05, -17.15], steps: STEPS, wide: 1.5, high: 2.4, leaves: 2, name: 'side' }],
         },
@@ -291,14 +282,14 @@ export default {
           outline: BACK,
           things: inside.GALLERY,
           sides: { 'high hall': 'open' },
-          floor: { surface: 'cloth', colour: 0xa98c63, wear: 0.1 },
+          floor: CARPET,
           ceiling: { surface: 'wood', colour: TIMBER },
         },
         {
           name: "women's room",
           outline: ENTRY,
           things: inside.WOMEN,
-          floor: { surface: 'cloth', colour: 0xa98c63, wear: 0.1 },
+          floor: CARPET,
           doors: [
             { to: 'gallery', wide: 2.4, leaves: 2 },
             { to: 'upper west stairs', at: [-6, -21.4], wide: 1.2 },
@@ -507,12 +498,14 @@ export const known = [
   'outline and the open court beside it (map)',
   'the slanting walk, planted strips and pale seat walls, banded stone between cypresses and the octagonal family tomb',
   'hall, back under the gallery, entrance between two stair towers, court between walks of slanting piers, north block with a passage through; minaret, washing wing, funeral court (plans as published)',
+  'flat stone frame, tiers of cells, low lattice screens, steps to the right, reading desk to the left and three rings above the rows',
   'travertine, grey concrete, bronze roof in bands, dome of blue glass in a lattice, brass cap with a crescent, black granite in the court',
 ];
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
   'heights to half a metre: walls 8 m, dome 19.5 m, minaret 39.5 m; its floor at -95.6 m',
   'the depth of the stone bays behind the folded piers, backing of the slots, ceiling rosettes and glass pattern between the ribs',
+  'the depth and number of tiers in the niche, the carpet upstairs and the geometry in place of the inscriptions',
   'the pier sections and spacing, bench lengths and depth of the garden fascia',
   'rise of the planted strips, canopy height and supports, and the spacing of the two stones',
   'the tree species, planter depths and spacing of the pebble courses and drains',

@@ -587,6 +587,7 @@ const stays = [
   beforeGuide({ x: 0, z: 20, yaw: 0, count: 7 }), // who listens to a guide
   ...strewn({ area: [[10, 10], [30, 10], [30, 30], [10, 30]], count: 8, seed: 3 }),
   ...inRows({ x: 0, z: 40, yaw: 0, wide: 12, rows: 4, rest: 'heels' }), // side by side on a carpet, the front row the first to fill
+  ...inRows({ x: 3, z: 12, wide: [4, 5, 7] }), // a widening hall, one breadth per row
 ];
 const seats = seatsOf(stays, { taken: 0.6, seed: 5 }); // or, of the same places, who is there all day, for `createOpenWalkers`
 ```

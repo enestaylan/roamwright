@@ -151,3 +151,19 @@ test('a flat lintel carries tiers the full width of its mouth behind a splayed s
   for (const bad of [{ head: 4.1 }, { slab: 1 }, { splay: 1 }, { arch: 'round' }, { tiers: 0 }])
     assert.throws(() => wallNiche(new GB(), { ...told, ...bad }), RangeError);
 });
+
+test('the cap above the speaking steps can be gilt without changing the wood below it', () => {
+  const build = capColor => {
+    const into = new GB();
+    speakingSteps(into, { canopy: 2, capColor });
+    return into.parts(false);
+  };
+  const plain = build(),
+    gilt = build(0xd8ac60);
+  assert.deepEqual(plain.position, gilt.position);
+  const changed = gilt.color.some((value, i) => value !== plain.color[i]);
+  assert.ok(changed);
+  for (let i = 0; i < gilt.color.length; i++) {
+    if (gilt.color[i] !== plain.color[i]) assert.ok(gilt.position[i - (i % 3) + 1] > 3.4);
+  }
+});
