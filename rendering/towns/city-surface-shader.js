@@ -34,7 +34,7 @@ uniform vec3 uLampColour, uBeamRect, uSkylight;
 uniform mat3 uGlowColours;
 uniform float uWet, uNight, uGleam, uMirrorOn, uPolish, uPlain, uDamp, uIndoors;
 uniform vec4 uSettFans[20];
-uniform vec2 uSettTrim[5];
+uniform vec2 uSettTrim[5], uTravertine;
 ${streetHeightFragment}
 ${lampSpillRead}varying vec4 vPaint; varying vec2 vAlong; varying vec2 vSeen; flat varying vec2 vMade;
 float cityGloss, cityMetal, cityGlow, cityRough, cityStands;

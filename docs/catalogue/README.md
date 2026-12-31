@@ -662,6 +662,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a coffee counter, a pastry case, stacks of paper cups, a low café table, an air conditioner in a ceiling](geometry-props-a-f.md#a-coffee-counter-a-pastry-case-stacks-of-paper-cups-a-low-café-table-an-air-conditioner-in-a-ceiling): `barCounter`
 - [a coffee house, a hall or a shop that is heard from within: talk by its hours, cups, a machine](runtime-sound.md#a-coffee-house-a-hall-or-a-shop-that-is-heard-from-within-talk-by-its-hours-cups-a-machine): `createHouseSounds`
 - [a coffee to carry away: a cup, its sleeve and its lid, and how a hand holds them](geometry-props-m-r.md#a-coffee-to-carry-away-a-cup-its-sleeve-and-its-lid-and-how-a-hand-holds-them): `cupHeld`
+- [a coffered ceiling over a loggia, a porch or a hall, beams both ways seen from below](geometry-premises.md#a-coffered-ceiling-over-a-loggia-a-porch-or-a-hall-beams-both-ways-seen-from-below): `cofferedCeiling`
 - [a coffin or a tomb of stone, open or shut](geometry-props-s-z.md#a-coffin-or-a-tomb-of-stone-open-or-shut): `stoneCoffin`
 - [a column of salt, ice or dripstone in a cave](geometry-props-a-f.md#a-column-of-salt-ice-or-dripstone-in-a-cave): `grownColumn`
 - [a column that crumbles to rubble where it stands](rendering-props.md#a-column-that-crumbles-to-rubble-where-it-stands): `createCrumble`
@@ -798,6 +799,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a gargoyle or a stone beast on a pillar; a statue of a robed figure; what is left of a fallen colossus; masks carved up a doorway; a coiled serpent carved on a wall; the arms and horns of a great idol; beasts carved round a door](geometry-towns-a-f.md#a-gargoyle-or-a-stone-beast-on-a-pillar-a-statue-of-a-robed-figure-what-is-left-of-a-fallen-colossus-masks-carved-up-a-doorway-a-coiled-serpent-carved-on-a-wall-the-arms-and-horns-of-a-great-idol-beasts-carved-round-a-door): `grotesque`
 - [a garment of my own, told once and worn by anybody](geometry-people-g-l.md#a-garment-of-my-own-told-once-and-worn-by-anybody): `garmentOf`
 - [a gate in the wall of a terrace, with the ramp or the steps up to it](geometry-towns-a-f.md#a-gate-in-the-wall-of-a-terrace-with-the-ramp-or-the-steps-up-to-it): `createTerraceGates`
+- [a gate of steel slats, a tall gate to a stand, a yard or a stage door](geometry-towns-s-z.md#a-gate-of-steel-slats-a-tall-gate-to-a-stand-a-yard-or-a-stage-door): `slatGate`
 - [a gate, a portcullis, a drawbridge or a barrier of my own](geometry-machines.md#a-gate-a-portcullis-a-drawbridge-or-a-barrier-of-my-own): `gateway`
 - [a gazebo, a roll-up banner, a feather flag, a banner between two poles, a table under a cloth with leaflets, a notice on a post](geometry-towns-s-z.md#a-gazebo-a-roll-up-banner-a-feather-flag-a-banner-between-two-poles-a-table-under-a-cloth-with-leaflets-a-notice-on-a-post): `layTableCloth`
 - [a gesture of my own that a person does once](motion-people.md#a-gesture-of-my-own-that-a-person-does-once): `defineAct`
@@ -829,6 +831,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a hand cut off, lying about or thrown](geometry-people-s-z.md#a-hand-cut-off-lying-about-or-thrown): `severedHand`
 - [a hand drawn out of blood, mud, paint or dough](rendering-people.md#a-hand-drawn-out-of-blood-mud-paint-or-dough): `coverHand`
 - [a hand laid on a shoulder, a handshake, a push that the other answers](motion-people.md#a-hand-laid-on-a-shoulder-a-handshake-a-push-that-the-other-answers): `createFigureContact`
+- [a hand rail on brackets along a wall, a rail on posts up a flight of steps, beside a ramp or along a landing](geometry-premises.md#a-hand-rail-on-brackets-along-a-wall-a-rail-on-posts-up-a-flight-of-steps-beside-a-ramp-or-along-a-landing): `layHandRail`
 - [a hand that comes to a cup, a rail or a rope with the elbow where a person's goes](motion-bodies.md#a-hand-that-comes-to-a-cup-a-rail-or-a-rope-with-the-elbow-where-a-persons-goes): `createArmReach`
 - [a hand with three fingers, or six, or longer ones](geometry-people-g-l.md#a-hand-with-three-fingers-or-six-or-longer-ones): `chainsOf`
 - [a hand, empty or round what it holds](geometry-people-g-l.md#a-hand-empty-or-round-what-it-holds): `hand`
@@ -2952,7 +2955,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 96 components, 12 other modules
+- [geometry/premises](geometry-premises.md): 98 components, 12 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 98 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 95 components, 56 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 47 components, 0 other modules
@@ -2962,7 +2965,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
 - [geometry/towns, a-f](geometry-towns-a-f.md): 118 components, 26 other modules
-- [geometry/towns, s-z](geometry-towns-s-z.md): 97 components, 12 other modules
+- [geometry/towns, s-z](geometry-towns-s-z.md): 98 components, 12 other modules
 - [geometry/towns, g-l](geometry-towns-g-l.md): 54 components, 14 other modules
 - [geometry/towns, m-r](geometry-towns-m-r.md): 76 components, 2 other modules
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
