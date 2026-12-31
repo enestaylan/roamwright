@@ -367,7 +367,7 @@ export const HOUSES_WITH_PEOPLE = [
   { name: 'library-a', most: 80, middle: [-20, 1], reach: 41, rows: INDOORS_HERE['library-a'] },
   { name: 'library-b', most: 68, middle: [21, -5], reach: 36, rows: INDOORS_HERE['library-b'] },
   // the shopping centre in two: the walks with their shops and restaurants, and the market, which has gates and ways of its own
-  { name: 'center', most: 50, teachers: { seller: 29, butcher: 2 }, middle: [114, 72], reach: 135, rows: CENTER[1], staff: CENTER_STAFF },
+  { name: 'center', most: 50, teachers: { seller: 31, butcher: 2 }, middle: [114, 72], reach: 135, rows: CENTER[1], staff: CENTER_STAFF },
   { name: 'market', file: 'center', most: 4, teachers: { cashier: 2 }, middle: [66, 36], reach: 52, rows: CENTER[0] },
   { name: 'coffee-house', most: 34, middle: [1.5, 0], reach: 12, rows: coffeeHouseRows, staff: coffeeHouseStaff },
   {

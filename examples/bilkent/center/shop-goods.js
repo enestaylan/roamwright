@@ -8,42 +8,42 @@ const on = (form, wide, high, deep, more) => ({ form, wide, high, deep, ...more 
 /** Small bottles, tubes and boxes on a shelf of care for skin and hair, each kind of one house in its colour. */
 export const CARE = {
   pale: [
-    on('bottle', 0.055, 0.17, 0.05, { color: 0xf0e4dc, lid: 0xd9a0a8, gloss: 0.8 }),
-    on('carton', 0.06, 0.13, 0.05, { color: 0xf2ece8 }),
+    on('bottle', 0.055, 0.17, 0.09, { color: 0xf0e4dc, lid: 0xd9a0a8, gloss: 0.8 }),
+    on('carton', 0.06, 0.13, 0.09, { color: 0xf2ece8 }),
   ],
   blue: [
-    on('bottle', 0.06, 0.2, 0.05, { color: 0x2a6ab0, lid: 0xf2f4f6, gloss: 0.8 }),
-    on('carton', 0.07, 0.15, 0.05, { color: 0x7ab4d8 }),
+    on('bottle', 0.06, 0.2, 0.09, { color: 0x2a6ab0, lid: 0xf2f4f6, gloss: 0.8 }),
+    on('carton', 0.07, 0.15, 0.09, { color: 0x7ab4d8 }),
   ],
   green: [
-    on('bottle', 0.06, 0.2, 0.05, { color: 0x5a9a4a, lid: 0xf2f4ee, gloss: 0.8 }),
+    on('bottle', 0.06, 0.2, 0.09, { color: 0x5a9a4a, lid: 0xf2f4ee, gloss: 0.8 }),
     on('tub', 0.08, 0.07, 0.08, { color: 0xd8e4b8, lid: 0x3a6a34 }),
   ],
   pink: [
-    on('bottle', 0.055, 0.18, 0.05, { color: 0xd8487a, lid: 0xf6e8ec, gloss: 0.8 }),
-    on('carton', 0.06, 0.12, 0.05, { color: 0xf0a8be }),
+    on('bottle', 0.055, 0.18, 0.09, { color: 0xd8487a, lid: 0xf6e8ec, gloss: 0.8 }),
+    on('carton', 0.06, 0.12, 0.09, { color: 0xf0a8be }),
   ],
   gold: [
-    on('bottle', 0.05, 0.14, 0.05, { color: 0xd8a850, lid: 0x2a2422, gloss: 0.9 }),
-    on('carton', 0.07, 0.13, 0.06, { color: 0x2c2a2c }),
+    on('bottle', 0.05, 0.14, 0.09, { color: 0xd8a850, lid: 0x2a2422, gloss: 0.9 }),
+    on('carton', 0.07, 0.13, 0.09, { color: 0x2c2a2c }),
   ],
 };
 
-const lipstick = color => on('bottle', 0.022, 0.075, 0.022, { color, lid: 0x1a1a1c, gloss: 0.9, gap: 0.012, run: 10 });
+const lipstick = color => on('bottle', 0.022, 0.075, 0.075, { color, lid: 0x1a1a1c, gloss: 0.9, gap: 0.012, run: 10 });
 /** Lipsticks and little pots of colour in rows, on black shelves. */
 export const PAINTS = [
-  [lipstick(0xb8203a), lipstick(0xd86a7a), lipstick(0x8a1c34), on('tub', 0.05, 0.03, 0.05, { color: 0x1c1c1e, lid: 0xe0a898 })],
+  [lipstick(0xb8203a), lipstick(0xd86a7a), lipstick(0x8a1c34), on('tub', 0.05, 0.03, 0.1, { color: 0x1c1c1e, lid: 0xe0a898 })],
   [
-    on('tub', 0.055, 0.03, 0.055, { color: 0xe8c4a4, lid: 0x1c1c1e }),
+    on('tub', 0.055, 0.03, 0.1, { color: 0xe8c4a4, lid: 0x1c1c1e }),
     lipstick(0xe0a080),
-    on('carton', 0.05, 0.11, 0.03, { color: 0xf0c8c0 }),
+    on('carton', 0.05, 0.11, 0.1, { color: 0xf0c8c0 }),
     lipstick(0xc0506a),
   ],
 ];
 
 /** Flat packs of stockings, white and black, hung close. */
 export const STOCKINGS = [0xf4f2ee, 0x2a282a, 0xf0dcd0, 0xe4e0dc].map(color =>
-  on('pack', 0.13, 0.19, 0.03, { color, gap: 0.03, gloss: 0.4 }),
+  on('pack', 0.13, 0.19, 0.12, { color, gap: 0.03, gloss: 0.4 }),
 );
 
 /** Frames in rows on a lit wall: dark, tortoise and clear. */

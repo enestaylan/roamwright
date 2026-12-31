@@ -75,7 +75,7 @@ export const SHOP = {
     takesRoom: ({ wide = 1.4, deep = 0.7, high = 0.4 }) => ({ wide, deep, high }),
     bars: false,
     usual: { wide: 1.4, deep: 0.7, high: 0.4 },
-    recipe: { goods: { part: shelfGoods } },
+    recipe: { goods: { part: shelfGoods, full: 1 } },
   },
   shopCounter: {
     title: 'Counter to pay at',

@@ -98,7 +98,7 @@ export function wallBays({ at, turn = 0, long, each = 1.2, high = 2.2, deep = 0.
  * @param {('rail' | 'rails' | 'shelf')[]} [o.bays] What a bay is, in turn: one long rail, two over each other, shelves.
  * @param {number[]} [o.colors] Of what hangs. @param {number[]} [o.folded] Of what is folded, the same unless told.
  * @param {object} [o.metal] What else its rails and shelves are told, `{ color, metal, edge }`.
- * @param {object | null} [o.pictures] Over every other bay, a `framedPicture` or another `thing` with its words; null for none.
+ * @param {object | null} [o.pictures] Over every other bay, a `framedPicture` or another `thing` with its words, beginning with the bay of the number `first` (0 or 1): 1 where a wall behind has a joint; null for none.
  * @returns {{ thing: string, places: number[][] }[]} Rows for `fromFront`.
  */
 export function clothesWall({
@@ -114,6 +114,7 @@ export function clothesWall({
   pictures = {},
 }) {
   const { wide, xs: middles } = baysOf(long, each),
+    { first = 0, ...picture } = pictures ?? {},
     of = kind => middles.filter((_, i) => bays[i % bays.length] === kind).map(x => [x, BACK]),
     hung = colors && { goods: { colors } },
     { color, ...board } = metal,
@@ -124,7 +125,7 @@ export function clothesWall({
       { ...rail, high: high / 2, foot: 0.12, places: of('rails') },
       { ...rail, y: high / 2 + 0.06, high: high / 2 - 0.06, foot: 0.1, places: of('rails') },
       { thing: 'displayShelves', wide: wide - 0.06, high, deep: 0.36, shelves: 6, goods: 'folded', ...(folded && { colors: folded }), ...board, places: of('shelf') }, // prettier-ignore
-      ...(pictures ? [{ thing: 'framedPicture', wide: wide * 0.94, high: 1.1, y: high + 0.35, ...pictures, places: middles.filter((_, i) => i % 2 === 0).map(x => [x, BACK]) }] : []), // prettier-ignore
+      ...(pictures ? [{ thing: 'framedPicture', wide: wide * 0.94, high: 1.1, y: high + 0.35, ...picture, places: middles.filter((_, i) => i % 2 === first).map(x => [x, BACK]) }] : []), // prettier-ignore
     ].filter(({ places }) => places.length),
     at,
     turn,

@@ -322,7 +322,7 @@ const rooms = [
 ];
 ```
 
-**Gives back:** Rows for `fromFront`. **Shown by:** [bilkent/center/shop-rooms-north.js](../../examples/bilkent/center/shop-rooms-north.js), [bilkent/center/shop-rooms.js](../../examples/bilkent/center/shop-rooms.js).
+**Gives back:** Rows for `fromFront`. **Shown by:** [bilkent/center/fashion-house.js](../../examples/bilkent/center/fashion-house.js), [bilkent/center/shop-rooms-north.js](../../examples/bilkent/center/shop-rooms-north.js).
 
 ## A shimmering veil in an arch, to step through
 
@@ -355,7 +355,7 @@ const things = fromFront({ area: [0, 0, 10, 12], towards: '-z' }, [
 const room = { name: 'shop', things, towards: '-z' }; // a room of a plan, x from 0 to 10 and z from 0 to 12, open at z = 12
 ```
 
-**Gives back:** Rows for `fromFront`. **Shown by:** [bilkent/center/shop-rooms-north.js](../../examples/bilkent/center/shop-rooms-north.js), [bilkent/center/shop-rooms.js](../../examples/bilkent/center/shop-rooms.js).
+**Gives back:** Rows for `fromFront`. **Shown by:** [bilkent/center/fashion-house.js](../../examples/bilkent/center/fashion-house.js), [bilkent/center/shop-rooms-north.js](../../examples/bilkent/center/shop-rooms-north.js).
 
 ## A shop of a mall with the goods and labels of my own world on its shelves
 
