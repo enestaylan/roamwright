@@ -171,8 +171,8 @@ export async function createLaidLand({
       await breathe();
     }
   }
-  const isPutOff = laid.first < laid.tiles.length,
-    tended = []; // what is done to each tile before it is drawn
+  const isPutOff = laid.first < laid.tiles.length;
+  let tended = []; // what is done to each tile before it is drawn, with all it holds for that; null once all lie
   function layFirst(faces) {
     if (isGone) return null;
     const tile = lay(faces);
@@ -196,6 +196,7 @@ export async function createLaidLand({
       await layHere(laid.first, laid.tiles.length, laid.buildPlain, layPlain);
     }
     laid.letGoPlain();
+    tended = null;
   }
   const lies = layAll();
   lies.catch(() => {}); // (told to whoever waits for it)
@@ -235,7 +236,7 @@ export async function createLaidLand({
     },
     /** Does something to each of those tiles while its numbers are still the page's: to all that lie there, and to the others as they come. */
     eachTile(tend) {
-      tended.push(tend);
+      tended?.push(tend);
       mesh.children.filter(({ name }) => name === TILE_NAME).forEach(tend);
     },
     laidBefore: at => nearby?.laidBefore(at) ?? null,
