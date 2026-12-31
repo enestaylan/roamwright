@@ -65,7 +65,7 @@ export const storageBox = definePart(
 // What one keeps on a board, each written into `[wide, deep, high]` metres of it.
 const KEEPS = {
   books(into, own, [wide, deep, high], chance) {
-    bookRow(into, { ...own, wide, deep, high: Math.min(high, 0.3), full: 0.45 + 0.5 * chance(), leathers: COVERS, paper: 0xf0ece0 });
+    bookRow(into, { ...own, wide, deep, high: Math.min(high, 0.3), full: 0.45 + 0.5 * chance(), leathers: COVERS, paper: PAPER });
   },
   lying(into, own, [wide, deep, high], chance) {
     const many = 2 + Math.floor(chance() * 4);
