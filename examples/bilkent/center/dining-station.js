@@ -27,7 +27,7 @@ const midpoint = south(
   [
     ...barLine({
       ...{ at: [2.3, 5.4], turn: RIGHT, long: 8.4, counter: { color: 0x66727a, top: 0x8a6442, panel: 0.16 } },
-      stools: { thing: 'highStool', high: 0.76, seat: { color: 0x2c2624 }, every: 0.74 },
+      stools: { thing: 'highStool', high: 0.76, frame: { color: 0x232326 }, seat: { color: 0x2c2624 }, every: 0.74 },
       rack: { y: UP, drop: 1.8 },
       bears: [
         { thing: 'espressoMachine', along: 3.2, across: -0.05, turn: BACK },
@@ -39,6 +39,7 @@ const midpoint = south(
     { thing: 'bottleRack', wide: 2.4, high: 2.4, wood: 0x6d4a30, places: [[0.3, 3.2, RIGHT], [0.3, 7.6, RIGHT]] }, // prettier-ignore
     { thing: 'glassRefrigerator', places: [[0.52, 5.4, RIGHT]] },
     ...tables({ places: [[6.6, 3], [6.6, 6], [6.6, 9]], ...{ wide: 1.4, deep: 0.8, chairs: 4 }, table: board(GLOSSY), chair: padded(SAGE), short: [1], bears: LAID }), // prettier-ignore
+    ...tables({ places: [[11.2, 3], [11.2, 8.4]], ...{ wide: 1.4, deep: 0.8, chairs: 4 }, table: board(GLOSSY), chair: padded(SAGE), short: [0], bears: LAID }), // prettier-ignore
     ...tables({ places: [[15.4, 6.2], [18.8, 6.2], [15.4, 9.2], [18.8, 9.2]], ...{ wide: 1.4, deep: 0.8, chairs: 4 }, table: board(GLOSSY), chair: padded(MUSTARD), short: [2], bears: LAID }), // prettier-ignore
     // by the walk one sits deep, over coffee
     { thing: 'sofa', seats: 2, tufted: 3, cloth: 0x7c7d80, places: [[15.6, 0.9, BACK], [19.4, 0.9, BACK]] }, // prettier-ignore
@@ -62,7 +63,15 @@ const deliYengec = south(
   [
     { thing: 'fishCounter', wide: 2.6, places: [[1.5, 3, RIGHT]] },
     ...barLine({ at: [1.5, 6.3], turn: RIGHT, long: 3.4, counter: { color: 0x8fa3ae, top: 0xb08a5c, panel: 0.2 }, bears: [{ thing: 'till', along: 1.1, turn: BACK }, { thing: 'platePile', along: -0.8 }] }), // prettier-ignore
-    { thing: 'wallShelves', wide: 2.6, y: 1.3, wood: 0x8fa3ae, holds: ['bottle', 'jug', 'jar'], places: [[0.25, 4.8, RIGHT]] },
+    {
+      thing: 'goodsShelves',
+      wide: 2.6,
+      y: 1.45,
+      wood: 0x8fa3ae,
+      goods: ['bottles', 'tins'],
+      colors: [0xd9d6c8, 0x5a7a8a, 0x3f5a3f, 0xc8b27a],
+      places: [[0.25, 4.8, RIGHT]],
+    },
     // set in mortar in a dark frame, lit from its edges
     { thing: 'mosaicPanel', wide: 2.6, high: 2.7, y: 0.75, tile: 0.09, joint: 0.012, colors: [0xcfc2a4, 0xb9a988, 0xe0d6bd, 0xa08e70], grout: 0x6e6350, places: [[11.86, 5.4, LEFT]] }, // prettier-ignore
     ...tables({ places: [[5.2, 3.2], [5.2, 6.2], [5.2, 9.2], [8.9, 9.2]], ...{ wide: 1.35, deep: 0.8, chairs: 4 }, table: board(0xa9794c), chair: plain(SEA), short: [1], bears: SET }), // prettier-ignore
@@ -128,7 +137,7 @@ const cakeMe = south(
       ],
     }),
     { thing: 'chilledCase', wide: 2.4, bowed: true, color: CREAM, places: [[1.86, 6.12, RIGHT]] },
-    { thing: 'wallShelves', wide: 2.7, high: 0.9, y: 1.25, wood: CRIMSON, holds: ['jar', 'bottle'], places: [[0.25, 2.6, RIGHT], [0.25, 5.6, RIGHT]] }, // prettier-ignore
+    { thing: 'goodsShelves', wide: 2.7, high: 1.1, y: 1.25, wood: CRIMSON, goods: ['bottles', 'tins'], colors: [0xe8dcc0, 0x6b3a22, 0xc98a3a, 0xb8424a], places: [[0.25, 2.6, RIGHT], [0.25, 5.6, RIGHT]] }, // prettier-ignore
     { thing: 'plainCounter', wide: 5.4, deep: 0.5, rail: null, color: CRIMSON, places: [[0.45, 4, RIGHT]] },
     ...tables({ places: [[6.1, 3], [6.1, 6.4], [9.4, 4.4], [9.4, 8], [6.1, 9.4]], ...{ wide: 0.8, chairs: 3 }, table: { thing: 'footTable', of: 'stone', top: 0xe9e6e0, metal: CRIMSON }, chair: plain(0xe2ddd2), short: [2], bears: LAID }), // prettier-ignore
     ...wallBench({ at: [12.9, 5.6], turn: LEFT, long: 7.6, every: 1.5, bench: { cloth: 0xb98a88, color: 0x4a352c }, table: { ...footed(0x7a5436, CRIMSON), wide: 0.75, deep: 0.7 }, chair: plain(0xe2ddd2), bears: [{ thing: 'teaGlass', y: 0.74 }, { thing: 'paperCup', y: 0.74 }] }), // prettier-ignore
@@ -173,7 +182,7 @@ const kafesFirin = north(
     }),
     { thing: 'breadStand', wide: 2.6, places: [[2.2, 13.55], [5, 13.55]] }, // prettier-ignore
     { thing: 'coffeeCounter', places: [[7.6, 13.6]] },
-    { thing: 'wallShelves', wide: 2.6, y: 1.9, holds: ['loaf', 'basket'], places: [[2.2, 14.2], [5, 14.2]] }, // prettier-ignore
+    { thing: 'goodsShelves', wide: 2.6, high: 0.75, shelves: 2, y: 2, goods: ['boxes', 'tins'], colors: [0xc9a56a, 0x8a5a34, 0xe0d2b0, 0x4a5a3a], places: [[2.2, 14.2], [5, 14.2]] }, // prettier-ignore
     { thing: 'menuBoard', lit: true, panels: 3, y: 2.2, places: [[7.9, 14.3]] },
     ...WEAVES.flatMap(
       (cane, i) =>
@@ -193,7 +202,7 @@ const PLANK = 0x5a3822;
 const pizza = north(
   184,
   194,
-  { sign: 'PIZZA IL FORNO', name: 'pizza', browColor: 0x6a1c1a, floor: { surface: 'flags', seed: 6, colour: 0x8f8a80, wear: 0.3 }, wall: paint(0x4a3b32), lamps: spots(2.5, 1.15) }, // prettier-ignore
+  { sign: 'PIZZA IL FORNO', name: 'pizza', browColor: 0x6a1c1a, floor: { surface: 'flags', seed: 6, colour: 0x8f8a80, wear: 0 }, wall: paint(0x4a3b32), lamps: spots(2.5, 1.15) }, // prettier-ignore
   [
     ...barLine({
       ...{ at: [5, 9.4], long: 8, high: 1.12, counter: { color: PLANK, top: 0x70482c, panel: 0.14 } },
@@ -210,6 +219,7 @@ const pizza = north(
     { thing: 'barRack', y: 3.14, drop: 0.62, high: 0.42, shelves: 1, wide: 8.2, deep: 0.42, glasses: 0.2, bottles: [0x8a2420, 0x20351f, 0x1f2a4a, 0xc8b89a], places: [[5, 9.4]] }, // prettier-ignore
     ...lampRow({ from: [1.2, 8.95], to: [8.8, 8.95], every: 1.5, y: 3.12, lamp: { ...shade(0x141517, { wide: 0.34, high: 0.24 }), drop: 0.72 } }), // prettier-ignore
     ...tables({ places: [[2.2, 2.6], [7.8, 2.6], [2.2, 5.8], [7.8, 5.8]], ...{ wide: 1.35, deep: 0.85, chairs: 4 }, table: board(0x2a1f1a), chair: plain(0xdcd8cc), short: [1], bears: LAID }), // prettier-ignore
+    ...tables({ places: [[5, 4.2]], ...{ wide: 0.85, deep: 0.85, chairs: 2 }, table: board(0x2a1f1a), chair: plain(0xdcd8cc), bears: LAID }), // prettier-ignore
     // the oven of brick, with its fire, and boxes piled beside it
     { thing: 'hoodedStove', wide: 1.5, high: 1.2, hood: 0.7, rise: 0.4, flue: UP - 2.32, places: [[7.7, 12]] },
     { thing: 'steelTable', wide: 2, places: [[4.6, 12.4]] },
@@ -220,13 +230,37 @@ const pizza = north(
   { staff: [2.6, 10.3], seats: ['chair'] },
 );
 
-// ── Cozinha: black steel, a black counter, a winged picture as broad as the wall, grey-green chairs ──
+// ── Cozinha: black steel, a black counter, a pair of wings in cream and gold on the black wall, grey-green chairs ──
+// Three rows of feathers to a wing, the longest at the edge, and a red heart between.
+const feather = (long, broad) => [[0, -broad / 2], [long * 0.7, -broad * 0.6], [long, 0], [long * 0.7, broad * 0.5], [0, broad / 2]]; // prettier-ignore
+const WINGS = [
+  ...[-1, 1].flatMap(side =>
+    [
+      [1.75, 0.2, 9, 0xd9c9a0],
+      [1.2, 0.18, 8, 0xc39a4c],
+      [0.72, 0.15, 6, 0xe6dcc4],
+    ].flatMap(([long, broad, many, color]) =>
+      Array.from({ length: many }, (_, i) => {
+        const turn = -0.75 + (1.35 * i) / (many - 1),
+          reach = long * (1 - 0.35 * (i / (many - 1)));
+        return {
+          outline: feather(reach, broad).map(([x, y]) => [side * x, y]),
+          at: [0.5 + side * 0.045, 0.56 + 0.018 * i],
+          turn: side * turn,
+          color,
+        };
+      }),
+    ),
+  ),
+  { shape: 'disc', wide: 0.42, high: 0.62, at: [0.5, 0.58], color: 0xa8322a },
+];
 const cozinha = north(
   194,
   204,
   { sign: 'COZINHA', name: 'cozinha', browColor: 0x23302a, floor: wood(0x9a7a58), wall: paint(0x31363a), lamps: spots(2.6, 1.15) },
   [
-    { thing: 'framedPicture', wide: 5.6, high: 2.5, broad: 0, mount: 0, shows: ['figure'], paper: 0xd8cbb2, y: 1.25, places: [[0.08, 5.6, RIGHT]] }, // prettier-ignore
+    { thing: 'wallBanner', wide: 5, long: 2.4, rod: { metal: 0x17181a }, cloth: { folds: 1, deep: 0.004, border: 0, cloth: 0x17181a, figures: WINGS }, y: 3.75, places: [[0.1, 5.4, RIGHT]] }, // prettier-ignore
+    ...tables({ places: [[5.6, 4], [5.6, 7.2]], ...{ wide: 0.8, deep: 0.8, chairs: 2 }, table: { ...footed(0x2a2523) }, chair: padded(0x76806a, 0x1f1c1a), bears: LAID }), // prettier-ignore
     ...wallBench({ at: [9.4, 6], turn: LEFT, long: 9, every: 1.8, bench: { cloth: 0x2c2b2b, color: 0x1a1a1b }, chairs: 2, table: { ...footed(0x2a2523), wide: 1.2, deep: 0.75 }, chair: padded(0x76806a, 0x1f1c1a), bears: LAID.flat() }), // prettier-ignore
     ...tables({ places: [[2, 2.6], [2, 5.6], [2, 8.6]], ...{ wide: 1.3, deep: 0.8, chairs: 4 }, table: board(0x2a2523), chair: padded(0x76806a, 0x1f1c1a), short: [1], bears: LAID }), // prettier-ignore
     ...barLine({ at: [3.6, 12.2], long: 6.4, counter: { color: 0x1c1d1f, top: 0x2f2b29, panel: 0.8 }, rack: { y: UP, drop: 1.8, color: 0x141517 }, bears: [{ thing: 'till', along: -2.4, turn: BACK }, { thing: 'platePile', along: 0.6, across: -0.1 }, { ...CUPS, along: 2, across: -0.1 }] }), // prettier-ignore
@@ -246,6 +280,8 @@ const keffce = north(
   { sign: 'KEFFÇE', name: 'keffce', browColor: 0x3a2a1c, floor: { surface: 'tile', tile: 0.3, colour: 0x8a5140, wear: 0.35 }, wall: brick(0x5f5247, 0.45), lamps: spots(2.6, 1.1) }, // prettier-ignore
   [
     ...tables({ places: [[2.1, 2.8], [7.6, 2.8], [2.1, 6], [7.6, 6], [2.1, 9.2], [7.6, 9.2]], ...{ wide: 1.35, deep: 0.8, chairs: 4 }, table: board(WALNUT), chair: padded(PINK, 0x33251c), short: [2, 5], bears: SET }), // prettier-ignore
+    // blind windows with round heads and black bars, as those to the court
+    { thing: 'piercedWall', wide: 2.6, high: 3.5, thick: 0.09, across: 1, tiers: [{ foot: 0.7, high: 2.6, wide: 2.1 }], of: 'clay', color: 0x4c423a, bars: [4, 5], bar: 0.05, frame: 0x17181a, places: [[0.17, 4.4, RIGHT], [0.17, 7.8, RIGHT], [9.83, 4.4, LEFT]] }, // prettier-ignore
     // what is cooked that day, in its pots
     { thing: 'warmCounter', wide: 3.4, places: [[2.6, 12.4]] },
     { thing: 'plainCounter', wide: 1.4, places: [[5.02, 12.4]] },

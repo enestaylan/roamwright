@@ -35,6 +35,8 @@ const mickeys = restaurant(
     // the booths look to the way between them
     { thing: 'roundBooth', cloth: TAN, places: [[9, 6.4, RIGHT], [9, 11, RIGHT], [9, 15.6, RIGHT], [16.4, 6.4, LEFT], [16.4, 11, LEFT], [16.4, 15.6, LEFT]] }, // prettier-ignore
     { ...roundTable, wide: 1.05, places: [9, 16.4].flatMap(u => [6.4, 11, 15.6].map(v => [u, v])) },
+    // small round tables down the middle, under the brass
+    ...tables({ places: [[12.7, 5.4, 0.4], [12.7, 11.2, 1.2], [12.7, 16.8, 0.8]], ...{ wide: 0.75, chairs: 2, apart: 0.4 }, table: roundTable, chair: armchair(GREY), bears: LAID }), // prettier-ignore
     { thing: 'napkinBox', y: 0.74, places: [[9.1, 6.5], [16.3, 11.1], [9, 15.5]] }, // prettier-ignore
     ...wallBench({
       ...{ at: [25.5, 10.5], turn: LEFT, long: 14, every: 2, bench: { cloth: 0xb08a34, color: 0x2c211b }, chairs: 2 },
@@ -64,6 +66,7 @@ const bigChefs = restaurant(
           surface: 'flags',
           colour: 0xb9b6ae,
           seed: 6,
+          wear: 0,
           outline: [
             [98.8, 109],
             [98.8, 121],
@@ -122,7 +125,7 @@ const arabica = restaurant(
       ],
     }),
     { thing: 'chilledCase', wide: 1.9, color: 0x9a6f45, places: [[11.86, 11.42, LEFT]] },
-    { thing: 'wallShelves', wide: 2.4, y: 1.5, wood: 0x6d4a30, holds: ['cup', 'jar', 'jug'], places: [[13.72, 5.6, LEFT], [13.72, 9.4, LEFT]] }, // prettier-ignore
+    { thing: 'goodsShelves', wide: 2.4, y: 1.5, wood: 0x6d4a30, goods: 'boxes', colors: [0x2b2321, 0xe6dcc8, 0x8a5a34, 0xb98a4a], places: [[13.72, 5.6, LEFT], [13.72, 9.4, LEFT]] }, // prettier-ignore
     { thing: 'coffeeCounter', places: [[13.5, 7.5, LEFT]] },
     { thing: 'menuBoard', lit: true, panels: 5, each: 0.9, high: 0.62, y: 2.35, places: [[13.9, 7.4, LEFT]] },
     ...lampRow({ from: [11.9, 4.6], to: [11.9, 10.2], every: 1.1, y: UP, lamp: shade(0x18191b, { drop: 1.5 }) }),

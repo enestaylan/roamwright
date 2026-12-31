@@ -5,6 +5,7 @@
  * @module
  */
 import { MALL_USES, stockedWith } from 'roamwright/geometry/rooms/mall-uses.js';
+import { RIGHT } from './dining-kit.js';
 import { GLASS_ROOMS } from './dining.js';
 import { STATION_ROOMS } from './dining-station.js';
 import { WARES } from './goods.js';
@@ -106,6 +107,16 @@ export const GLASS_WALK = [
   ...['mickeys', 'bigChefs', 'arabica'].map(name => GLASS_ROOMS[name].shop),
 ];
 
+// The wall the cooks have behind them, before the windows, with their stoves; `z` its middle. Before it stands what `foodCounter` has at its front and sides.
+const COUNTERS = MALL_USES.foodCounter.filter(({ against }) => against !== 'back'),
+  cooksWall = z => [
+    { thing: 'piercedWall', wide: 4.8, high: 4.18, thick: 0.12, tiers: [], color: 0xd8d4ca, places: [[2.9, z, RIGHT]] },
+    { thing: 'busyStove', places: [[3.42, z - 0.9, RIGHT]] },
+    { thing: 'extractHood', y: 0, wide: 2.4, deep: 0.9, duct: 1.6, places: [[3.46, z - 0.6, RIGHT]] },
+    { thing: 'steelTable', wide: 1.4, places: [[3.35, z + 0.7, RIGHT]] },
+    { thing: 'platePile', y: 0.9, places: [[3.35, z + 0.8, RIGHT]] },
+  ];
+
 /** The counters of the food court, "FASTFOOD LEZZETLERİ". */
 export const FOOD = [
   ['BURGER KING', 0x7a3a1c],
@@ -114,7 +125,16 @@ export const FOOD = [
   ['SUBWAY', 0x2f7a3a],
   ['PİTTE', 0xc87a1c],
   ['ZEYNEL ÇİLLİ', 0x8a5a1c],
-].map(([sign, browColor]) => ({ sign, browColor, use: 'foodCounter', floor: tile(0x9c988e), wall: tile(0xd8d4ca), door: 4.6, brow: 0.8 }));
+].map(([sign, browColor], i) => ({
+  sign,
+  browColor,
+  use: COUNTERS,
+  room: { things: cooksWall(82.5 + 5 * i) },
+  floor: tile(0x9c988e),
+  wall: tile(0xd8d4ca),
+  door: 4.6,
+  brow: 0.8,
+}));
 
 /** The restaurants of Bilkent Station along the water, north and south of it from the court to the cinema. */
 export const STATION = {

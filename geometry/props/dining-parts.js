@@ -174,7 +174,7 @@ export const canopyKitchen = definePart(
     top: [0x8a5a34],
     rib: [0x211c19],
     band: [0x4a3426], // of the hood
-    lit: [0xffd9a0],
+    lit: [0x9a7040], // so broad a light is told darker than a bulb
     glass: [0xdfe8e6],
     stool: [0.62, 0.4, 2, 'm'], // from one place before it to the next
   },
