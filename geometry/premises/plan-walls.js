@@ -4,8 +4,9 @@
  * @level part
  * @module
  */
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
-import { leftOf, outlineRound, overlapsOf } from '../../math/plane/shared-edges.js';
+import { boxOf, isBeside, leftOf, outlineRound, overlapsOf } from '../../math/plane/shared-edges.js';
 import { clearPlace } from './door-place.js';
 import { FRONT_DEFAULTS, frontWith, planFront } from './front-plan.js';
 import { windowsBetween } from './inner-windows.js';
@@ -67,10 +68,10 @@ function withinOf({ from, to, length }, rounds) {
  * The fronts of a building: each stretch of outer wall that goes straight up through one or more storeys, without its windows yet.
  *
  * @param {{ storeys: object[], front: object, fronts: object[], cellars: number }} plan
- * @returns {object[]} Each with its line `from` `to` (outside to its right), `length`, the numbers of its storeys, the `levels` of their floors and its top, its
+ * @returns {Generator<void, object[]>} Each with its line `from` `to` (outside to its right), `length`, the numbers of its storeys, the `levels` of their floors and its top, its
  *   `words`, `bare`, the stretches of its top that no wall stands on and no room lies over, and `free`, those of its foot that stand on none.
  */
-export function frontsOf({ storeys, front, fronts, cellars }) {
+export function* frontSteps({ storeys, front, fronts, cellars }) {
   const all = [];
   let below = [];
   for (const storey of storeys) {
@@ -99,6 +100,7 @@ export function frontsOf({ storeys, front, fronts, cellars }) {
       each.bare = leftOf(0, each.length, [...covered, ...withinOf(each, rounds)]);
     }
     below = here;
+    yield;
   }
   for (const each of all) {
     each.bare ??= [{ from: 0, to: each.length }];
@@ -183,12 +185,14 @@ export function archesIn({ length, arches }) {
 }
 
 // Every wall of a storey, told once.
-function wallsIn(storey, { style, fronts }) {
+function* wallsIn(storey, { style, fronts }) {
   const walls = [];
+  const boxes = new Map(storey.rooms.map(room => [room, room.round.map(boxOf)])); // most rooms of a great house lie nowhere near one another
   for (const a of storey.rooms) {
     if (a.isSky) continue;
     for (const edge of a.round.flatMap(edgesOf)) {
       const long = farFrom(...edge),
+        box = boxOf(edge),
         taken = [],
         add = (from, to, more) => {
           const line = { from: along(...edge, from), to: along(...edge, to), length: to - from };
@@ -204,16 +208,19 @@ function wallsIn(storey, { style, fronts }) {
             ...more,
           });
         };
-      for (const b of storey.rooms) {
-        if (b === a) continue;
-        for (const round of b.round)
-          for (const { from, to } of overlapsOf(edge, round)) {
+      for (const other of storey.rooms) {
+        if (other === a) continue;
+        const own = boxes.get(other);
+        for (let i = 0; i < own.length; i++) {
+          if (!isBeside(box, own[i])) continue;
+          for (const { from, to } of overlapsOf(edge, other.round[i])) {
             taken.push({ from, to });
-            if (b.isSky) {
-              const side = sideOf(a, b);
-              add(from, to, { b: b.id, kind: 'outer', side, falls: Boolean(b.over) && side === 'open' }); // a wall with its windows needs no rail
-            } else if (a.id < b.id) add(from, to, { b: b.id, ...between(a, b, style) });
+            if (other.isSky) {
+              const side = sideOf(a, other);
+              add(from, to, { b: other.id, kind: 'outer', side, falls: Boolean(other.over) && side === 'open' }); // a wall with its windows needs no rail
+            } else if (a.id < other.id) add(from, to, { b: other.id, ...between(a, other, style) });
           }
+        }
       }
       for (const { from, to } of leftOf(0, long, taken)) {
         // Only the stretches facing the street. A courtyard still has its own side.
@@ -221,6 +228,7 @@ function wallsIn(storey, { style, fronts }) {
         add(from, to, open ? { kind: 'outer', side: 'open', falls: storey.y > 0 && !a.over } : { kind: 'outer' });
       }
     }
+    yield;
   }
   for (const wall of walls) {
     if (wall.kind !== 'outer') continue;
@@ -403,23 +411,47 @@ function partedBy(holes, walls, front, { thick, inner }) {
 }
 
 /**
+ * The doors out of doors alone, of the storeys that have any.
+ *
+ * @param {{ storeys: object[], style: object, fronts: object[] }} plan
+ * @returns {object[]} In the order `wallSteps` has them, without their numbers.
+ */
+export function outerDoorsOf({ storeys, style, fronts }) {
+  return storeys.flatMap(storey => {
+    const isOut = told => {
+        const to = typeof told === 'string' ? told : told.to;
+        return to === undefined || storey.rooms.find(room => room.name === to)?.isSky;
+      },
+      // (a court that tells of a door into the house has one too)
+      rows = storey.rooms.flatMap(room => (room.told.doors ?? []).filter(told => room.isSky || isOut(told)).map(told => ({ told, room })));
+    if (!rows.length) return [];
+    const walls = atOnce(wallsIn(storey, { style, fronts }));
+    return rows.map(({ told, room }) => readDoor(told, room, { storey, walls, style })).filter(({ isOuter }) => isOuter);
+  });
+}
+
+/**
  * The walls and the doors of all storeys; the fronts get their holes.
  *
  * @param {{ storeys: object[], style: object, fronts: object[], landAt?: (x: number, z: number) => number, who: string }} plan `landAt`, the land outside, metres over its ground floor.
- * @returns {{ walls: object[], doors: object[] }}
+ * @returns {Generator<void, { walls: object[], doors: object[] }>}
  */
-export function wallsOf({ storeys, style, fronts, landAt, who }) {
+export function* wallSteps({ storeys, style, fronts, landAt, who }) {
   const walls = [],
     doors = [];
   for (const storey of storeys) {
-    const own = wallsIn(storey, { style, fronts });
+    const own = yield* wallsIn(storey, { style, fronts });
     walls.push(...own);
     for (const room of storey.rooms)
-      for (const told of room.told.doors ?? []) doors.push(readDoor(told, room, { storey, walls: own, style }));
+      for (const told of room.told.doors ?? []) {
+        doors.push(readDoor(told, room, { storey, walls: own, style }));
+        yield;
+      }
   }
   for (const wall of walls) if (wall.windows) wall.holes.push(...windowsBetween(wall));
   if (!doors.some(door => door.isOuter && door.b === null)) throw new RangeError(`${who} has no door out of doors: nobody would come in`);
   for (const front of fronts) {
+    yield;
     const own = walls.filter(wall => wall.front === front),
       told = own.flatMap(wall =>
         wall.doors.map(door => ({

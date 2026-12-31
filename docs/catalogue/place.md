@@ -1122,6 +1122,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `planHomes` of `geometry/towns/home-rows.js`: [its smallest example](geometry-towns-g-l.md#houses-along-my-roads-without-saying-where-each-stands).
 
+## Houses one can walk into that cost a page nothing until somebody comes near
+
+`houseShell` of `geometry/premises/house-shell.js`: [its smallest example](geometry-premises.md#houses-one-can-walk-into-that-cost-a-page-nothing-until-somebody-comes-near).
+
 ## Houses with gabled roofs that keep their look far away
 
 `PITCHED_DEFAULTS` of `geometry/towns/town-pitched.js`: [its smallest example](geometry-towns-s-z.md#houses-with-gabled-roofs-that-keep-their-look-far-away).
