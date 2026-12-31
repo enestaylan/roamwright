@@ -611,6 +611,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a camp's fire, a chimney's smoke, mist over a marsh](rendering-effects.md#a-camps-fire-a-chimneys-smoke-mist-over-a-marsh): `createParticleEmitters`
 - [a candle, a lantern, a torch or a hearth that gives light](rendering-light.md#a-candle-a-lantern-a-torch-or-a-hearth-that-gives-light): `createFlameSources`
 - [a canvas roof or an awning that sags between four corners](geometry-cloth.md#a-canvas-roof-or-an-awning-that-sags-between-four-corners): `catenaryCanvas`
+- [a car park barrier with a cabinet, reflectors and a rest, and room to pass under a raised arm](geometry-towns-m-r.md#a-car-park-barrier-with-a-cabinet-reflectors-and-a-rest-and-room-to-pass-under-a-raised-arm): `boomSolids`
 - [a car park: bays painted in rows, and where the cars stand in them](geometry-ground.md#a-car-park-bays-painted-in-rows-and-where-the-cars-stand-in-them): `carPark`
 - [a card of a fortune teller's or a gambler's pack, with a sign of my own on it](geometry-props-m-r.md#a-card-of-a-fortune-tellers-or-a-gamblers-pack-with-a-sign-of-my-own-on-it): `paintedCard`
 - [a carpet or a field of boards in a floor of tiles](geometry-premises.md#a-carpet-or-a-field-of-boards-in-a-floor-of-tiles): `patchedFloor`
@@ -2948,7 +2949,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/towns, a-f](geometry-towns-a-f.md): 117 components, 26 other modules
 - [geometry/towns, s-z](geometry-towns-s-z.md): 97 components, 12 other modules
 - [geometry/towns, g-l](geometry-towns-g-l.md): 54 components, 14 other modules
-- [geometry/towns, m-r](geometry-towns-m-r.md): 75 components, 2 other modules
+- [geometry/towns, m-r](geometry-towns-m-r.md): 76 components, 2 other modules
 - [geometry/vehicles](geometry-vehicles.md): 26 components, 10 other modules
 - [math/land](math-land.md): 8 components, 5 other modules
 - [math/light](math-light.md): 6 components, 2 other modules

@@ -7,6 +7,7 @@ import { ironCover, slotDrain } from 'roamwright/geometry/ground/drains.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { offBrink } from 'roamwright/geometry/ground/off-brink.js';
 import { arcLine } from 'roamwright/geometry/towns/screen-walls.js';
+import { boomSolids } from 'roamwright/geometry/towns/parking-boom.js';
 import { guardRail } from 'roamwright/geometry/towns/guard-rail.js';
 import { groundBearing, standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -21,7 +22,7 @@ import { GREEN_ROUNDED, buildGreenThings } from './green/things.js';
 import { BOWL_FLOWERS, DRUM } from './data/planting.js';
 import { LEVELS } from './levels.js';
 import { libraryBenches } from './library.js';
-import { BOOMS } from './roads.js';
+import { BOOMS } from './data/parking-barriers.js';
 import { STAIR_DOORS } from './staff-quarter.js';
 import { BOWL, BOWL_WALL, PANELS, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
@@ -177,7 +178,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
       solids.push({ points: [[x - wide, z - deep], [x - wide, z + deep], [x + wide, z + deep], [x + wide, z - deep]], y0: y - 1, y1: y + high }); // prettier-ignore
     }
   solids.push(...guardRail(faces, { ...GUARD_RAIL, heightAt: groundAt }).solids);
-  for (const boom of BOOMS) stand({ ...boom, kind: 'boom', pick: pickOf() });
+  for (const boom of BOOMS) solids.push(...boomSolids(stand({ ...boom, kind: 'boom', pick: pickOf() })));
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
   const dorms = buildDormThings(faces, groundAt, stand);
   lamps.push(...dorms.lamps);
