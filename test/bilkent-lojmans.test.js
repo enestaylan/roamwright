@@ -10,6 +10,7 @@ import { PARTS, quarterPlants } from '../examples/bilkent/lojmans/wood.js';
 import { homeCar, streetsOnFoot } from '../examples/bilkent/lojmans/people.js';
 import { PLAIN, plainPlans } from '../examples/bilkent/outskirts.js';
 import { closedPlans } from '../examples/bilkent/bodies.js';
+import { STAFF_HOUSES } from '../examples/bilkent/staff-quarter.js';
 import { places } from '../examples/bilkent/place.js';
 import { createPlaceAddresses } from '../runtime/pages/place-addresses.js';
 import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
@@ -23,7 +24,7 @@ import { WALKS } from '../examples/bilkent/walks.js';
 import { flightLength, stepFloors } from '../geometry/towns/house-fittings.js';
 import { heightOnFloors } from '../motion/towns/foot-blocks.js';
 import { footNet, joinWays, ledToStreets, waysOnFoot } from '../motion/towns/foot-net.js';
-import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
+import { insidePolygon, polygonArea, polygonCentre } from '../math/plane/polygon.js';
 
 const ground = campusGround(laidPlans),
   land = layCountry(ground),
@@ -108,6 +109,17 @@ test('the car parks of the quarter have their bays, each of them a quarter to a 
     const bays = FREE_BAYS.filter(bay => bay.lot === lot),
       full = cars.filter(car => bays.some(bay => Math.hypot(car.x - bay.x, car.z - bay.z) < 0.5)).length;
     assert.ok(full >= bays.length / 4 && full <= Math.max(1, bays.length / 2), `car park ${lot}: ${full} of ${bays.length}`);
+  }
+});
+
+test('every house of the staff has a roof of the same red tiles, and the four of stone have gables beside their stairs', () => {
+  const plans = closedPlans([]);
+  for (const { name, line } of STAFF_HOUSES) {
+    const [x, z] = polygonCentre(readMapLine(line)),
+      plan = plans.find(({ at, outline }) => insidePolygon(outline.map(([ox, oz]) => [at[0] + ox, at[1] + oz]), x, z)); // prettier-ignore
+    assert.ok(plan, name);
+    assert.deepEqual([plan.roof.surface, plan.roof.colour], ['pantiles', 0xb08468], name);
+    if (/^4[3-6]\./.test(name)) assert.equal(plan.roof.gables.length, 5, name);
   }
 });
 

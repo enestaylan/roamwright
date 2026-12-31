@@ -288,7 +288,7 @@ layFreeWall({ line: [[20, 0], [28, 0], [28, 8], [20, 8]], closed: true, high: 0.
 
 **Gives back:** `solids`, `build`.
 
-## A hipped roof of tiles over any convex outline, with caps on its hips and chimneys
+## A hipped roof of tiles over any convex outline, or one with gables where they are told, with caps on its hips and chimneys
 
 `pitchRoof` of `geometry/premises/pitched-roof.js` ([Parts](part.md)). The roof of a building that slopes in from every side of its outline, with its edge, what is seen from under it, the capping tiles along its hips and its ridge, and its chimneys. Worker-safe.
 
@@ -302,6 +302,8 @@ const faces = new CityFaces(),
 pitchRoof(faces, outline, { top: 6, roof, within: outline });
 buildChimneys(faces, { top: 6, roof, pieces: [outline] });
 ```
+
+**Shown by:** [bilkent/lojmans/stone-houses.js](../../examples/bilkent/lojmans/stone-houses.js).
 
 ## A house among others of which only the entrance hall is worth walking into
 
@@ -338,7 +340,7 @@ const heightAt = (x, z) => -0.12 * z, // the finished ground, as `layCountry(...
 console.log(stepsDrop(before, floor, 1.5)); // metres from the door down to where its steps end
 ```
 
-**Gives back:** The walls as one sees them from outside: each `from` its left end `to` its right one, `ax` and `az` the way along it, `far` its length. **Shown by:** [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js), [bilkent/worked.js](../../examples/bilkent/worked.js).
+**Gives back:** The walls as one sees them from outside: each `from` its left end `to` its right one, `ax` and `az` the way along it, `far` its length. **Shown by:** [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js), [bilkent/lojmans/stone-houses.js](../../examples/bilkent/lojmans/stone-houses.js).
 
 ## A house whose walls lie under creeper, up to the eaves and round its windows
 
