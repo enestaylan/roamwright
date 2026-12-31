@@ -1,0 +1,4 @@
+#!/bin/sh
+# A branch takes main in as it is pushed (scripts/main-as-pushed.sh).
+set -eu
+exec sh "$(git rev-parse --show-toplevel)/scripts/main-as-pushed.sh"

@@ -162,8 +162,11 @@ test('the two roof levels support eight vents and the north walk is paved beneat
   }
 });
 
+// the drives of the two centres; marked lanes elsewhere on the campus are not theirs
+const isDrive = ({ hasCrossing, line }) => Boolean(hasCrossing) && line.every(([x, z]) => x < -80 && z < 300);
+
 test('the west aisle and the drive around the garden connect to roads at both ends without crossing the entrance paving', () => {
-  const drives = ROUND_ROADS.filter(road => road.hasCrossing),
+  const drives = ROUND_ROADS.filter(isDrive),
     marked = crossings().filter(({ road }) => drives.includes(road)),
     { isOnRoad } = roadSheet();
   assert.equal(drives.length, 2);
@@ -241,7 +244,7 @@ test('garden paths meet the aprons and both ends of the railed stair, across mar
   ]) {
     assert.ok(nearest(x, z) < 0.05 && Math.abs(height(x, z) - y) < 0.05, `landing at ${x},${z}`);
   }
-  for (const { x, z, road } of crossings()) if (road.hasCrossing) assert.ok(nearest(x, z) < 0.1);
+  for (const { x, z, road } of crossings()) if (isDrive(road)) assert.ok(nearest(x, z) < 0.1);
   for (const { x, z, yaw } of BAYS) {
     for (const along of [-2.2, 0, 2.2])
       for (const out of [-0.9, 0.9]) {
