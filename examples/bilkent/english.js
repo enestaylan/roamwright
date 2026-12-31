@@ -20,6 +20,8 @@ const NAMES = {
   Anaokulu: 'Kindergarten',
   'Akademik Otopark': 'Academic Car Park',
   'Mescit Otoparkı': 'Prayer House Car Park',
+  'Cami Otoparkı': 'Mosque Car Park',
+  'İhsan Doğramacı Mezarı': 'Tomb of İhsan Doğramacı',
   'Mühendislik (EB)': 'Engineering EB',
   'Elektrik ve Elektronik Mühendisliği (EE)': 'Electrical and Electronics Engineering EE',
   'Marmara Yemekhanesi': 'Marmara Canteen',

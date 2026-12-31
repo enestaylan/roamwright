@@ -101,12 +101,15 @@ export function layFreeWall(wall) {
   for (const leg of legs) {
     const { from, long, way, starts, ends } = leg,
       point = (u, out) => [from[0] + way[0] * u - way[1] * out, from[1] + way[1] * u + way[0] * out],
+      // its stones run with the wall, the first row from its left edge
+      reach = thick / 2 + (coping?.out ?? 0),
+      alongAt = (x, z) => [(x - from[0]) * way[0] + (z - from[1]) * way[1], (z - from[1]) * way[0] - (x - from[0]) * way[1] + reach],
       // from `u0` to `u1`, `half` to each side, and at the ends of the leg as its corners go
       strip = (u0, u1, half, left = 0, right = 0) =>
         cleanOutline(
           [[u0, -half], [u0 - left, half], [u1 + right, half], [u1, -half]].map(([u, out]) => point(u + (u <= 0 ? out * starts : u >= long ? -out * ends : 0), out)), // prettier-ignore
         ),
-      put = (points, y0, y1, stuff, isSolid = true) => y1 - y0 > 1e-3 && blocks.push({ points, y0, y1, stuff, isSolid }),
+      put = (points, y0, y1, stuff, isSolid = true) => y1 - y0 > 1e-3 && blocks.push({ points, y0, y1, stuff, isSolid, alongAt }),
       open = openIn(openings, legs, leg, high);
     let done = 0,
       flare = 0;
@@ -164,10 +167,10 @@ export function layFreeWall(wall) {
         faces.face([[u0, head, -front], [u1, head, -front], [left, lip, front], [right, lip, front]]); // prettier-ignore
         faces.face([[left, high, front], [right, high, front], [u0, high, -front], [u1, high, -front]]); // prettier-ignore
       }
-      for (const { points, y0, y1, stuff } of blocks) {
+      for (const { points, y0, y1, stuff, alongAt } of blocks) {
         if (!stuff) continue;
         use(faces, stuff);
-        buildBlock(faces, points, [y0, y1]);
+        buildBlock(faces, points, [y0, y1], { alongAt });
       }
     },
   };

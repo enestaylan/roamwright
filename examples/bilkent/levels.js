@@ -3,6 +3,7 @@
  * known to be level hold, and the slopes between them share out what is left.
  * @module
  */
+import { HEIGHTS as MOSQUE_HEIGHTS } from './data/mosque-way.js';
 import { fillGap, inOneFall, leadToWays, splitAtSteps } from 'roamwright/geometry/ground/fitted-ways.js';
 import { smoothRoads } from 'roamwright/geometry/ground/smooth-roads.js';
 import { besideRoads, movedOffRoads, stopsAtKerbs } from 'roamwright/geometry/ground/beside-roads.js';
@@ -193,6 +194,7 @@ const ROAD_HEIGHTS = [
   { x: 127.7, z: 74.6, y: 1.62 },
   // Start down just beyond the junction on 1609, so the drive has room to ease into the bays of U.
   { x: 104, z: -360.1, y: -21.05 },
+  ...MOSQUE_HEIGHTS.map(([x, z, y]) => ({ x, z, y })),
 ];
 
 // What is known of the height of a point of a way: a level place, or the door of a house whose floor is known.

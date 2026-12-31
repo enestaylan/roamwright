@@ -610,7 +610,7 @@ roadsEndingOn(drives, [avenue]); // the first alone: lay it in one sheet with th
 const areas = mouthKerbs(drives, (x, z) => Math.abs(z) < 3.5, { paving: { surface: 'asphalt', colour: 0xb0ada6 } }); // or lower the kerb before it
 ```
 
-**Gives back:** The roads of which either end lies on a trunk, in their own order. **Shown by:** [bilkent/around/side-drives.js](../../examples/bilkent/around/side-drives.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+**Gives back:** The roads of which either end lies on a trunk, in their own order. **Shown by:** [bilkent/around/side-drives.js](../../examples/bilkent/around/side-drives.js), [bilkent/mosque/way.js](../../examples/bilkent/mosque/way.js).
 
 ## Steps in the open: before a door, up a park or a lane, with landings, side walls and rails
 
