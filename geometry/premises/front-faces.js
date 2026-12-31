@@ -14,7 +14,8 @@
  * @need one wall of a large building, its windows with their bars, its piers and its crown
  * @module
  */
-import { OPEN_SKY, SIDE, SURFACE, stuffSeed, wallFrame } from '../builder/city-surface.js';
+import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { stuffOver, stuffSeed } from '../builder/stuff-seeds.js';
 import { C } from '../builder/primitives.js';
 import { buildFrontBalconies } from './front-balconies.js';
 import { buildLoggia } from './front-loggias.js';
@@ -169,7 +170,7 @@ function buildWindow(faces, hole, wall, seed, closed, infills = []) {
 export function buildFront(faces, front, { foot, closed = false, crowned = true, pierTop = Infinity, fronts = [], painted = null }) {
   const { from, to, levels, lowest = 0, holes, words, number = 0 } = front,
     { frame, length } = wallFrame(from, to, 0),
-    wall = { ...FRONT_DEFAULTS.wall, ...words.wall },
+    wall = stuffOver(FRONT_DEFAULTS.wall, words.wall),
     own = (number * 17 + 5) & 255,
     top = levels.at(-1),
     ground = levels[lowest] ?? levels[0];
@@ -183,7 +184,7 @@ export function buildFront(faces, front, { foot, closed = false, crowned = true,
     infills = infillsOf(holes, levels),
     openings = infills.length ? [...holes, ...infills] : holes;
   rows.slice(1).forEach((high, k) => {
-    const stuff = { ...wall, ...front.own?.[k].wall };
+    const stuff = stuffOver(wall, front.own?.[k].wall);
     paintedWith(faces, stuff, own);
     wallRound(faces, {
       across: [0, length],
@@ -203,7 +204,7 @@ export function buildFront(faces, front, { foot, closed = false, crowned = true,
       continue;
     }
     if (hole.kind === 'loggia') {
-      const stuff = { ...wall, ...front.own?.[hole.storey]?.wall };
+      const stuff = stuffOver(wall, front.own?.[hole.storey]?.wall);
       buildLoggia(faces, hole, stuff, own, inner => buildWindow(faces, inner, stuff, own, closed));
       continue;
     }
@@ -263,10 +264,10 @@ export function buildFront(faces, front, { foot, closed = false, crowned = true,
     },
     layUprights = (list, told, sides) => {
       if (!list.length) return;
-      const finish = { surface: wall.surface, colour: wall.colour, tile: wall.tile, wear: 0.4, ...told };
+      const finish = stuffOver({ surface: wall.surface, colour: wall.colour, tile: wall.tile, wear: 0.4 }, told);
       for (const { index, u0, u1, v0, v1, out } of list) {
         const change = told.finishes?.[index];
-        paintedWith(faces, change ? { ...finish, ...change } : finish, own, wall);
+        paintedWith(faces, change ? stuffOver(finish, change) : finish, own, wall);
         const slant = change?.slant ?? told.slant;
         if (slant) layMitred(faces, { across: [u0, u1], up: [v0, v1], deep: [0, out], ends: [{ slant }, { slant }], sides });
         else faces.slab([u0, u1], [v0, v1], [0, out], sides);
@@ -432,7 +433,16 @@ const crownOf = front => ({ kind: 'parapet', high: PARAPET.high, out: 0.06, ...c
 
 // The top of a wall, along one stretch of it that nothing stands on.
 function buildCrown(faces, front, { from, to, stops = [] }, { top, wall, own, fronts }) {
-  const { kind, high, out, surface = wall.surface, colour = wall.colour, wear = 0.5, tile = wall.tile, seed } = crownOf(front),
+  const {
+      kind,
+      high,
+      out,
+      surface = wall.surface,
+      colour = wall.colour,
+      wear = 0.5,
+      tile = surface === wall.surface ? wall.tile : undefined,
+      seed,
+    } = crownOf(front),
     { thick, cap } = PARAPET,
     { length } = front,
     isEave = kind === 'eave';

@@ -86,40 +86,13 @@ export const SURFACE = Object.freeze({
   seamed: 37, // sheet metal in long trays with standing seams between them, or boards with a groove: metres along run across them; its seed is a tray's breadth in centimetres, fifty where it is under ten
   gutter: 29, // the road along a kerb, metres along being across it with the kerb at 0: grit, damp and what the wind has blown there
   slabPanels: 38, // thin slabs of stone or cast panels hung before a wall; its seed is the size of one (`slabSeed`)
+  marble: 41, // polished slabs in rows, each begun elsewhere, clouds and veins in every one, hair joints: a hall's floor, a stair, a lift's surround; its seed is the size of one (`slabSeed`)
+  honedTravertine: 42, // the same of travertine sawn along its beds and rubbed smooth, not to a mirror
 });
 
 /** The wear of `signal` for glass in a roof as seen from the room under it: the day shines through it, and by night hardly the glow of a town. */
 export const SKY_GLASS = 0.96;
 
-const SLAB_UNIT = 0.3; // metres
-
-/**
- * The seed that tells `SURFACE.slabPanels` how large its slabs are. Low broad ones lie in courses, each begun elsewhere; upright ones stand side by side, their heads at no one height;
- * panels over two metres both ways stand in line.
- *
- * @param {number[]} size `[wide, high]`, metres, taken to the next 30 cm, 4.5 at the most.
- * @returns {number} 17 to 255.
- */
-export function slabSeed(size) {
-  const [wide, high] = size.map(metres => Math.max(1, Math.min(15, Math.round(metres / SLAB_UNIT))));
-  return wide * 16 + high;
-}
-
-/**
- * The seed of a stuff told in words: of `slabPanels` it is the size of its slabs, which it must have, of tile the width of one tile, of parquet that of one board (`tile`, 7 cm unless told), of anything else what it was given.
- *
- * @param {{ surface?: string, slab?: number[] | null, tile?: number }} stuff Its name in {@link SURFACE}, and `[wide, high]` of its slabs, 1.2 by 0.6 metres unless told, or the side of a tile in metres.
- * @param {number} [seed=0] 0 to 255.
- * @returns {number} 0 to 255.
- */
-export const stuffSeed = ({ surface, slab, tile }, seed = 0) =>
-  surface === 'tile'
-    ? tileSeed(tile)
-    : surface === 'parquet'
-      ? tileSeed(tile ?? 0.07)
-      : surface === 'slabPanels'
-        ? slabSeed(slab ?? [1.2, 0.6])
-        : seed;
 /** A solid corner carries its surface in six bits and its two worn sides (`wornSides`) in the remaining bits. */
 export const SURFACES = 64;
 
@@ -174,15 +147,6 @@ export const SIDE = Object.freeze({ front: 1, back: 2, left: 4, right: 8, top: 1
 const FIRST_FACES = 128;
 const CORNERS = 4;
 const DRIP_FADES = 2.2; // metres under a ledge over which the dirt washed off it fades out
-
-/**
- * On tiled faces the material reads the seed as a length. Keep the joints at the same spacing round corners.
- * @param {number} [tile=0.1] Side of a square tile, metres.
- * @returns {number} Centimetres in one byte, as `faces.use(SURFACE.tile, colour, wear, tileSeed(0.15))` takes them.
- */
-export function tileSeed(tile = 0.1) {
-  return Math.max(2, Math.min(255, Math.round(tile * 100)));
-}
 
 /** Seeds of `grass` with fallen `leaves` or paired pine `needles`. They lie in drifts and thin out where feet pass. */
 export const GRASS_LITTER = Object.freeze({ leaves: 251, needles: 252 });

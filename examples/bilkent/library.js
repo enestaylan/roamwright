@@ -25,7 +25,7 @@ export const libraryPlan = {
       skirting: { surface: 'granite', colour: 0x827b71 },
     },
     floor: { surface: 'granite', colour: 0xccc2b5, wear: 0.17 },
-    lamps: { every: 3.4, power: 0.8 },
+    lamps: { bounce: 1.7, every: 3.4, power: 0.8 },
     door: { color: OAK, of: 'wood', panes: [1, 2] },
     doors: { ...SCHOOL_DOORS, ways: { color: OAK, of: 'wood', panes: [1, 2] } },
     rail: { hand: OAK, colour: 0x929089 },

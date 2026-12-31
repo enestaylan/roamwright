@@ -495,6 +495,11 @@ const stock = createGoodsStock({ labels: { honey: { title: 'Dere', words: 'Çam 
 
 **Gives back:** `dress` is told those materials once a kit has made them read a room's light. `stand` gives a set of rows: its `mesh`, drawn in the frame `matrix` leaves them in; `corners`, where and how their light is asked; `light(sky, lamp)`, told what came of it; `dispose`. `near` is the group of the shapes, in the world's frame, and `world` leads there from the frame of the mesh. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
+**Made of:**
+
+- `rendering/props/book-rows.js`: Draws the books of a shelf on the one block that stands for them (`shelveBooks`, geometry/props/shelved-books.js): each look is followed past the edge of the block into the shelf, to the back, the pages or the cover it meets there, or on through a gap.
+- `rendering/props/stock-materials.js`: What the goods of a room's shelves are drawn with: the blocks that stand for whole rows, their fronts painted with goods from one table of outlines, and the shapes of the first of them near by.
+
 ## Something dragged on a chain behind a horse, a cart or a person
 
 `createDraggedLoads` of `rendering/props/dragged-loads.js` ([Wholes](whole.md)). Loads dragged over the ground on chains behind whatever pulls them: a log behind a horse, a sledge's stones, a carcass, a boat's anchor. Each lies on its own underside, rocks from side to side with the way it has come, and stands on the ground under it, however that slopes.
