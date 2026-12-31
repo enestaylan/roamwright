@@ -522,6 +522,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createSkyWisps` of `rendering/sky/sky-wisps.js`: [its smallest example](rendering-sky.md#a-comets-tail-a-falling-stars-trail-or-a-haze-about-the-moon).
 
+## A concrete stand with room under it: its slab, parapet, cheeks, rails and raking piers
+
+`shellPlan` of `geometry/props/stand-shell.js`: [its smallest example](geometry-props-s-z.md#a-concrete-stand-with-room-under-it-its-slab-parapet-cheeks-rails-and-raking-piers).
+
 ## A cook who sells in the open: a frame for his canvas, a built hearth, food on a skewer
 
 `skewer` of `geometry/props/cookshop-parts.js`: [its smallest example](geometry-props-a-f.md#a-cook-who-sells-in-the-open-a-frame-for-his-canvas-a-built-hearth-food-on-a-skewer).
@@ -1157,6 +1161,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A guard house with a name board at the gate of a campus or a works, and the cabinets of its barriers
 
 `GUARD_HOUSE` of `geometry/towns/guard-house.js`: [its smallest example](geometry-towns-g-l.md#a-guard-house-with-a-name-board-at-the-gate-of-a-campus-or-a-works-and-the-cabinets-of-its-barriers).
+
+## A gym machine with a weight stack, a cross trainer
+
+`stackMachine` of `geometry/props/gym-machines.js`: [its smallest example](geometry-props-g-l.md#a-gym-machine-with-a-weight-stack-a-cross-trainer).
 
 ## A haircut with clipped sides, a parting and a front line of one's own
 
@@ -2457,6 +2465,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A sound shell, a canopy of wood over a stage or a bandstand, a ceiling in stepped rings with lamps
 
 `acousticCanopy` of `geometry/towns/acoustic-canopy.js`: [its smallest example](geometry-towns-a-f.md#a-sound-shell-a-canopy-of-wood-over-a-stage-or-a-bandstand-a-ceiling-in-stepped-rings-with-lamps).
+
+## A space frame of rods and ball joints under a wide roof
+
+`spaceFrame` of `geometry/props/space-frame.js`: [its smallest example](geometry-props-s-z.md#a-space-frame-of-rods-and-ball-joints-under-a-wide-roof).
 
 ## A spearman who levels the spear in both hands and raises the shield
 
@@ -4101,6 +4113,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Planks and spars afloat after a wreck, jammed in a channel or heaped along a flood's edge
 
 `flotsam` of `geometry/props/flotsam-parts.js`: [its smallest example](geometry-props-a-f.md#planks-and-spars-afloat-after-a-wreck-jammed-in-a-channel-or-heaped-along-a-floods-edge).
+
+## Plastic shell seats in a row, for a stand, a waiting room or a stop, in blocks of colour
+
+`shellSeats` of `geometry/props/shell-seats.js`: [its smallest example](geometry-props-s-z.md#plastic-shell-seats-in-a-row-for-a-stand-a-waiting-room-or-a-stop-in-blocks-of-colour).
 
 ## Pools of light on the ground under a town's lamps, without a light for each
 
