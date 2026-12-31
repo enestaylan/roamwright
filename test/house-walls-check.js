@@ -4,6 +4,7 @@ import { indoorsOf } from '../motion/towns/people-indoors.js';
 
 const EDGE = 0.12, // metres one's middle may be over the edge of an opening one stands at
   JAMB = 0.05,
+  TIP = 0.05, // metres from the free end of a wall at which one brushes by it
   WALL = 0.5; // metres from a door, across its wall, at which one is still in it
 
 const sideOf = ([ax, az], [bx, bz], [x, z]) => (bx - ax) * (z - az) - (bz - az) * (x - ax);
@@ -50,7 +51,8 @@ export function houseWalls(building) {
         for (let i = 1; i < line.length; i++)
           for (const { from, to, a, b } of walls) {
             const place = crossing(line[i - 1], line[i], from, to);
-            if (place && !isDoorway(place)) return `${nameOf(a)} to ${nameOf(b)} at ${place.map(v => v.toFixed(1))}`;
+            const isPast = place && [from, to].some(end => Math.hypot(end[0] - place[0], end[1] - place[1]) < TIP);
+            if (place && !isPast && !isDoorway(place)) return `${nameOf(a)} to ${nameOf(b)} at ${place.map(v => v.toFixed(1))}`;
           }
         return null;
       },

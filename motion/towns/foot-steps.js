@@ -256,12 +256,15 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
   }
   function hold(figure, x, z) {
     const isHeld = !!obstacles && obstacles.push(x, z, figure.ground, HIP, hit);
+    // (between a thing and a wall one is pushed from the one into the other, and out of that on its far side)
+    if (isHeld && Math.hypot(hit.x - figure.ax, hit.z - figure.az) > HIP && !isClearTo(figure, hit)) return;
     figure.ax = isHeld ? hit.x : x;
     figure.az = isHeld ? hit.z : z;
   }
+  const isClearTo = ({ ax, az, ground }, to) => isOpenBetween({ x: ax, z: az }, to, (px, pz) => obstacles.clear(px, pz, ground, THIN));
   // Out from between a table and a chair, and over what is small; into a large thing nobody steps, and whoever stands before one has to go elsewhere.
   function passSmall(figure, x, z) {
-    if (obstacles && !isOpenBetween({ x: figure.ax, z: figure.az }, { x, z }, (px, pz) => obstacles.clear(px, pz, figure.ground, THIN))) {
+    if (obstacles && !isClearTo(figure, { x, z })) {
       figure.isBarred = true;
       return;
     }
