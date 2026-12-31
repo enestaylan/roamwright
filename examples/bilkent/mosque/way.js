@@ -4,8 +4,9 @@
  * @module
  */
 import { carPark, parkingStrip } from 'roamwright/geometry/ground/car-park.js';
+import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
-import { mouthFinishes } from 'roamwright/geometry/ground/road-mouths.js';
+import { mouthFinishes, mouthKerbs } from 'roamwright/geometry/ground/road-mouths.js';
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 import { standWoods } from 'roamwright/geometry/plants/wood-stands.js';
 import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
@@ -33,6 +34,8 @@ const KERB = 0.13,
   LAWN = { surface: 'grass', colour: 0x7b854a, wear: 0.24, seed: 4 },
   BED = { surface: 'soil', colour: 0x75684f, wear: 0.55, seed: 4, rise: 0.02, edge: { width: 0.16, surface: 'granite', colour: 0xb3aa9a } },
   RED_WALK = { surface: 'setts', colour: 0xb58f80, wear: 0.42, seed: 3, group: 'paving', follows: true },
+  DRIVEN = { colour: 0x9a978f, wear: 0.42 },
+  FLAGS = { surface: 'flags', colour: 0xa19d92, wear: 0.15 },
   CONCRETE = ['concrete', 0xd9d6cd, 0.4],
   roads = DRIVES.map(({ line, ...row }) => ({ ...row, line: read(line) })),
   cadde = CADDE_WEST.map(({ line, ...row }) => ({ ...row, line: read(line) })),
@@ -82,13 +85,24 @@ export const underWays = [
  * @returns {object[]} What lies over the road sheet: the drives' own asphalt, the marks of the bays, the planted spines and heads.
  */
 export const overWays = asphalt => [
-  ...mouthFinishes(roads, cadde, { between: asphalt, stuffOf: () => ({ ...asphalt, colour: 0x9a978f, wear: 0.42 }) }),
+  // under the corners that go round where one way runs into another
+  ...cadde.flatMap(({ line }) => [line[0], line.at(-1)]).map(([x, z]) => ({ ...asphalt, points: roundOutline(x, z, 15) })),
+  ...roads.flatMap(({ line }) => [line[0], line.at(-1)]).map(([x, z]) => ({ ...asphalt, ...DRIVEN, points: roundOutline(x, z, 14) })),
+  ...mouthFinishes(roads, cadde, { between: asphalt, stuffOf: () => ({ ...asphalt, ...DRIVEN }) }),
   { ...asphalt, colour: 0xa09c93, wear: 0.46, points: outline },
   { ...asphalt, colour: 0x9c9990, wear: 0.5, points: yard },
   ...rows.flatMap(({ marks }) => marks),
   ...spines.map(line => ({ ...BED, line, width: SPINE })),
   ...heads.map(head => ({ ...BED, ...head })),
 ];
+
+// Where the drives run out upon the forecourt, and on into it.
+const GATES = [
+  { width: 7.4, line: [roads[0].line.at(-1), [985, -1848]] },
+  { width: 6.4, line: [roads[2].line[0], [1036, -1870]] },
+];
+/** @param {(x: number, z: number) => boolean} isOnRoad @param {number} rise How the asphalt lies to the land. @returns {object[]} The kerbs lowered where one drives up on the forecourt. */
+export const forecourtMouths = (isOnRoad, rise) => mouthKerbs(GATES, isOnRoad, { rise, run: 1.6, paving: FLAGS });
 
 /** The bays, for the cars that stand in them. */
 export const bays = rows.flatMap(row => row.bays);

@@ -24,7 +24,7 @@ import { GREEN } from './green/layout.js';
 import { VALLEY_TRACK, WEST_COVER, WEST_CUT, WEST_GRASS } from './around/west-bank.js';
 import { COUNTRY } from './around/hold.js';
 import { TERRACE, west } from './mosque/site.js';
-import { gardenCover, lotGrade, overWays, underWays } from './mosque/way.js';
+import { forecourtMouths, gardenCover, lotGrade, overWays, underWays } from './mosque/way.js';
 import { sideDriveAreas, stripMouths } from './around/side-drives.js';
 import { avenueAreas } from './center/avenue.js';
 import { BARS_DOWNHILL, BARS_UPHILL } from './data/avenue.js';
@@ -527,6 +527,7 @@ export function campusGround(plans) {
         ...streetAreas(),
         ...loweredKerbs(isOnRoad).filter(isOver),
         ...stripMouths(isOnRoad, ASPHALT.rise).filter(isOver),
+        ...forecourtMouths(isOnRoad, ASPHALT.rise),
         ...asphalt.filter(isOver),
         ...ROUND_ROADS.filter(({ way }) => BOULEVARD_SOUTH.includes(way)).map(({ line, width }) => ({ ...boulevard, line, width })),
         ...sideDriveAreas(boulevard),

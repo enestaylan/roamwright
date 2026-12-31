@@ -96,14 +96,16 @@ export const gardens = {
       leaf: 0x526434,
       places: [[x, TOMB_WALK]],
     })),
-    {
-      thing: 'pathLamp',
-      high: 0.52,
-      places: [54.6, 63, 74.4, 80].flatMap(x => [
-        [x, TOMB_WALK - 7.1],
-        [x, TOMB_WALK + 7.1],
-      ]),
-    },
+    // the southern ones follow the fall of the lane
+    ...[
+      [54.6, 0],
+      [63, 0.035],
+      [74.4, -0.03],
+      [80, -0.07],
+    ].flatMap(([x, y]) => [
+      { thing: 'pathLamp', high: 0.52, places: [[x, TOMB_WALK - 7.1]] },
+      { thing: 'pathLamp', high: 0.52, y, places: [[x, TOMB_WALK + 7.1]] },
+    ]),
     ...BANKS.flatMap(({ up, length, start }, i) => {
       const parts = Math.ceil(length / 10),
         wide = length / parts;
@@ -138,9 +140,9 @@ export const trees = [
   { kind: 'maple', size: 0.53, places: [garden(-9, 18), garden(-10.6, 23), garden(-8.4, 37), garden(-11.5, 57), garden(-8, 62)] },
   { kind: 'cypress', size: 0.58, places: [garden(-11, 30), garden(-12, 39), garden(-16, 47), garden(-8, 54), garden(-14, 64)] },
   // The dense stand on the boulevard side stops short of the paved yard by the washing wing.
-  { kind: 'blackPine', size: 0.76, places: [[-11,21], [-4,24], [2,19], [11,19], [20,13], [24,6], [22,-2], [32,-7], [39,-15], [-18,10], [-20,2]] }, // prettier-ignore
-  { kind: 'blackPine', size: 1.05, places: [[-13,29], [-1,32], [9,26], [17,22], [27,15], [31,3], [40,-4], [50,-13], [-26,10], [-30,4]] }, // prettier-ignore
-  { kind: 'maple', size: 0.74, places: [[-19,-6], [-17,17], [5,28], [17,9], [29,-1], [33,-15], [44,-10]] }, // prettier-ignore
+  { kind: 'blackPine', size: 0.76, places: [[-11,21], [-4,24], [2,19], [11,19], [20,13], [24,6], [22,-2], [32,-7], [41,-9], [-18,10], [-20,2]] }, // prettier-ignore
+  { kind: 'blackPine', size: 1.05, places: [[-13,29], [-1,32], [9,26], [17,22], [27,15], [31,3], [40,-4], [53,-6], [-26,10], [-30,4]] }, // prettier-ignore
+  { kind: 'maple', size: 0.74, places: [[-19,-6], [-17,17], [5,28], [17,9], [29,-1], [36,-1], [47,-5]] }, // prettier-ignore
   {
     kind: 'blackPine',
     size: 0.82,

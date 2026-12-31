@@ -19,7 +19,15 @@ import { isOfGround } from './dorms/sports-ground.js';
 import { CITY_PARKING, CITY_ROADS, CITY_WOODS, LAKES, PITCHES, SWIMMING, TRACKS } from './data/beyond.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { AVENUE, MIDDLES } from './data/avenue.js';
-import { CADDE_WEST, DRIVES as MOSQUE_DRIVES, LODGE, LOT as MOSQUE_LOT, WAYS_HERE as MOSQUE_WAYS, WAY_ON } from './data/mosque-way.js';
+import {
+  CADDE_WEST,
+  DRIVES as MOSQUE_DRIVES,
+  GREENS as MOSQUE_GREENS,
+  LODGE,
+  LOT as MOSQUE_LOT,
+  WAYS_HERE as MOSQUE_WAYS,
+  WAY_ON,
+} from './data/mosque-way.js';
 import { CUT_SHORT, UNMAPPED } from './data/side-drives.js';
 import { PICKUP } from './extras/pickup.js';
 import { PARKING, ROADS, RING_MIDDLE } from './data/map.js';
@@ -183,6 +191,7 @@ export const PAVED_LOTS = [
   ROUNDABOUT_LOT,
   readMapLine(RING_MIDDLE),
   readMapLine(MOSQUE_LOT.outline),
+  readMapLine(MOSQUE_GREENS.yard),
 ];
 const SHEET = {
   roads: ROUND_ROADS,

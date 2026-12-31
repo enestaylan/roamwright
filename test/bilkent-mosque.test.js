@@ -46,7 +46,7 @@ test('both sides of the planted strip lead over the dark joints to the level oct
   for (const z of [TOMB_WALK - 1.5, TOMB_WALK + 1.5]) {
     for (let x = TOMB_WALK_FROM + 0.2; x <= 82; x += 0.25) {
       assert.ok(['flags', 'granite'].includes(paving(x, z)), [x, z, paving(x, z)].join());
-      assert.ok(Math.abs(floor(x, z)) < 0.01);
+      assert.ok(Math.abs(floor(x, z)) < (x < 60 ? 0.05 : 0.01), `${x}, ${z}`); // it falls a little to the lane it begins at
     }
     for (let i = 0; i < 10; i++) assert.equal(paving(TOMB_WALK_FROM + 1.4 + 2.6 * i, z), 'granite');
   }
