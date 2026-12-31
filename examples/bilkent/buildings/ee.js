@@ -304,6 +304,7 @@ export default {
   },
   storeys: [
     {
+      name: 'EE-', // as its doors are numbered
       height: 4.2,
       front: { windows: {} },
       rooms: storeyRooms(
@@ -425,6 +426,7 @@ export default {
       stairs: STAIRS,
     },
     {
+      name: 'EE-1',
       height: 4.2,
       front: { windows: {} },
       rooms: storeyRooms(
@@ -556,6 +558,7 @@ export default {
     },
     // under the ground on the west alone: classrooms, and those who write their theses, many to a room
     {
+      name: 'EE-2',
       height: 4.2,
       front: { windows: {} },
       rooms: storeyRooms(
@@ -583,6 +586,7 @@ export default {
       stairs: STAIRS,
     },
     {
+      name: 'EE-3',
       height: 4.2,
       outline: WITH_PORTAL,
       rooms: storeyRooms(
@@ -698,6 +702,7 @@ export default {
       stairs: STAIRS,
     },
     {
+      name: 'EE-4',
       height: 4.2,
       outline: WITH_PORTAL,
       rooms: storeyRooms(
@@ -708,6 +713,7 @@ export default {
       stairs: STAIRS,
     },
     {
+      name: 'EE-5',
       height: 4.2,
       outline: WITH_PORTAL,
       rooms: storeyRooms(

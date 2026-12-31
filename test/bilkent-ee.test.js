@@ -3,6 +3,7 @@ import test from 'node:test';
 import ee from '../examples/bilkent/buildings/ee.js';
 import { EASTERN_NAME } from '../examples/bilkent/ee-east.js';
 import { balconyBays, balconyPlaces } from '../geometry/premises/front-balconies.js';
+import { signsOf } from '../geometry/premises/room-dressing.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { infillsOf } from '../geometry/premises/front-lights.js';
 
@@ -44,4 +45,14 @@ test('the entrance of the west lies three whole storeys over the door of the eas
   assert.deepEqual(new Set(building.storeys.map(({ height }) => height)), new Set([4.2]));
   const floorOf = room => building.storeys.find(({ rooms }) => rooms.some(({ name }) => name === room)).y;
   assert.ok(Math.abs(floorOf('entrance') - floorOf('eastHall') - 12.6) < 1e-6);
+});
+
+test('its doors are numbered by the floor they lie on, counted from the east door', () => {
+  const building = readBuilding(ee),
+    signs = signsOf(building);
+  for (const { rooms, index } of building.storeys)
+    for (const { id } of rooms) {
+      const sign = signs.get(id);
+      if (sign && /\d/.test(sign)) assert.match(sign, index ? new RegExp(`^(EE-)?${index}\\d\\d$`) : /^(EE-)?\d\d$/);
+    }
 });
