@@ -16,6 +16,7 @@ import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
 import { bakeInteriorLightAsync } from '../light/interior-bake.js';
 import { footShades, wornWays } from '../shadows/foot-shades.js';
 import { cityMesh } from '../towns/city-mesh.js';
+import { comeIn } from './coming-in.js';
 import { cornersOf, turnLight } from './late-light.js';
 import { createSunlitThings } from './sunlit-things.js';
 import { thinWithDistance } from './thin-with-distance.js';
@@ -69,6 +70,7 @@ function lightEvenly(geometry) {
  * @param {boolean} [o.whole=false] Keep the full detail of the leaves in this room at every distance.
  * @param {object} [o.list] The world's own kinds of things.
  * @param {(solids: object[]) => void} [o.onSolids] Told once what of its furniture stands in the way, as prisms of the building's frame.
+ * @param {(id: number, share: { value: number } | null) => Promise<void> | void} [o.onFurnished] Told of each of its rooms (`id`) as its furniture stands, and with `places` (the world's `createPlacesLaid`) by what `share` it is seen while it comes; its light is still worked out then.
  * @param {() => Promise<void>} [o.yieldFrame] Waits for the next frame, or its next turn of one.
  * @param {(input: object, transfer: ArrayBuffer[]) => Promise<{ sky: Float32Array, lamp: Float32Array }>} [o.bakeWorker] Works out its light off the page (`bakeInteriorLightAsync`); without one the page does it, a slice at a time.
  * @param {((meshes: THREE.Mesh[]) => Promise<void> | undefined) | null} [o.toCard] Sends furniture to the card, which stays hidden until it is there: that of a hall is a hundred megabytes, too much for the frame that shows it.
@@ -86,6 +88,8 @@ export function drawCell({
   frame,
   list,
   onSolids,
+  onFurnished = () => {},
+  places = null,
   yieldFrame = nextFrameOrTurn,
   bakeWorker,
   furnisher,
@@ -176,16 +180,20 @@ export function drawCell({
           } else lightEvenly(geometry);
           lit.push(cornersOf(geometry));
         }
-        const mesh = add(new THREE.Mesh(geometry, materials[stuff === 'flame' && cell.isSky ? 'flameOpen' : stuff]), isBaked);
-        if (isBaked) sunlit?.add(mesh);
+        const mesh = new THREE.Mesh(geometry, materials[stuff === 'flame' && cell.isSky ? 'flameOpen' : stuff]);
         if (thins && stuff === 'leaf') thinWithDistance(mesh, { whole });
-        mesh.visible = !toCard;
+        mesh.userData.casts = isBaked;
         brought.push(mesh);
       }
-      if (!toCard) continue;
-      await toCard(brought);
+      await comeIn(brought, {
+        ...{ toCard, places, isGone: () => isGone },
+        add(mesh) {
+          add(mesh, !!mesh.userData.casts);
+          if (mesh.userData.casts) sunlit?.add(mesh);
+        },
+        come: share => onFurnished(room.id, share),
+      });
       if (isGone) return;
-      for (const mesh of brought) mesh.visible = true;
     }
     await yieldFrame();
     if (isGone || (cell.isSky && !light.lamps.length)) return;
