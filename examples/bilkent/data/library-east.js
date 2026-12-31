@@ -21,7 +21,7 @@ const columns = {
   colour: 0xf2ecd2,
   dado: { high: 1.25, colour: LOWER },
 };
-const STACK = { ...TALL, metal: 0x24262a, full: 0.93, wood: 0xd6a250 };
+const STACK = { ...TALL, metal: 0x24262a, full: 0.93, wood: 0xca9142 };
 const columnsBy = (xs, z) => xs.map(x => [x, z]);
 const bins = places => ({ thing: 'wasteBin', color: BLACK, places });
 
@@ -49,7 +49,7 @@ export const artRoom = {
   ...upper,
   columns,
   things: [
-    { thing: 'officeDesk', wide: 1.6, deep: 0.8, color: 0xe0b56c, places: [[12.2, -20.4, EAST], [13.05, -20.4, -EAST]] }, // prettier-ignore
+    { thing: 'officeDesk', wide: 1.6, deep: 0.8, color: 0xd4a45a, places: [[12.2, -20.4, EAST], [13.05, -20.4, -EAST]] }, // prettier-ignore
     { thing: 'monitor', y: 0.74, places: [[12.3, -20.2, -EAST]] },
     { thing: 'keyboard', y: 0.74, places: [[12.05, -20.2, -EAST]] },
     { thing: 'swivelChair', places: [[11.3, -20.3, EAST]] },

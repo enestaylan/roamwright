@@ -21,7 +21,7 @@ const LIGHT = { windows: { wide: 0, over: 0.5, frame: { colour: 0x8a5230 } } };
 const columns = { ...COLUMN, colour: 0xf4f0e4, at: COLUMNS };
 const bins = places => ({ thing: 'wasteBin', color: BLACK, places });
 /** Books of many colours, as on the open shelves; those of the reference hall are bound in sets. */
-const STACK = { ...TALL, wood: 0xd6a250, metal: 0x24262a, full: 0.93 };
+const STACK = { ...TALL, wood: 0xca9142, metal: 0x24262a, full: 0.93 };
 
 /** The board beside the door, Turkish to its left. */
 const floorPlate = (chord, turkish, english) =>
