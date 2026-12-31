@@ -268,18 +268,23 @@ export const YARD_FITTINGS = Object.freeze({
       layWriting(faces, text, { u: post - (textWidth(text) * size) / 2, v: 2.06 - i * 0.22, high: size, out: 0.048 });
     });
   },
-  /** A board with `lines` of lettering, `wide` metres, the letters `size` high at most; `colour` of the board, `ink` of the letters. On posts unless given a `depth` out from the wall, with its foot at the height of the fitting. */
-  nameBoard(faces, { lines = [], wide = 1.6, depth, colour = 0xf2f1ec, ink = 0x2a3f66, size: most = 0.115 }) {
+  /** A board with `lines` of lettering, `wide` metres, the letters `size` high at most; `colour` of the board, `ink` of the letters. On posts unless given a `depth` out from the wall, with its foot at y.
+   *  On posts it hangs `up` metres over the ground, on posts of the radius `post`, the board `thick` metres. */
+  nameBoard(
+    faces,
+    { lines = [], wide = 1.6, depth, colour = 0xf2f1ec, ink = 0x2a3f66, size: most = 0.115, up = 1.05, post = 0.028, thick = 0.025 },
+  ) {
     const row = most * 1.74,
       high = 0.18 + row * Math.max(1, lines.length),
-      foot = depth ? 0 : 1.05,
-      out = depth ?? 0.055;
+      foot = depth ? 0 : up,
+      back = depth ? 0 : post + 0.002,
+      out = depth ?? back + thick;
     if (!depth) {
       painted(faces, STUFF.legs, 0.5);
-      for (const u of [-wide / 2 + 0.08, wide / 2 - 0.08]) pipe(faces, [u, -0.3, 0], [u, foot + high + 0.05, 0], 0.028);
+      for (const u of [-wide / 2 + 0.08, wide / 2 - 0.08]) pipe(faces, [u, -0.3, 0], [u, foot + high + 0.05, 0], post);
     }
     faces.use(SURFACE.paint, C(colour), 0.35);
-    faces.slab([-wide / 2, wide / 2], [foot, foot + high], [depth ? 0 : 0.03, out], SIDE.all);
+    faces.slab([-wide / 2, wide / 2], [foot, foot + high], [back, out], SIDE.all);
     faces.use(SURFACE.paint, C(ink), 0.25);
     lines.forEach((text, i) => {
       const size = Math.min(most, (wide - 0.24) / textWidth(text));

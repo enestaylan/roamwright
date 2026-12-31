@@ -1074,6 +1074,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `glazedFront` of `geometry/props/glazed-front.js`: [its smallest example](geometry-props-g-l.md#a-glass-front-with-doors-in-it-straight-or-curved-for-a-hall-a-shop-or-a-station).
 
+## A glass lean-to, a winter garden, a conservatory or a glazed shop front built out from a wall
+
+`glazedLeanTo` of `geometry/props/glazed-lean-to.js`: [its smallest example](geometry-props-g-l.md#a-glass-lean-to-a-winter-garden-a-conservatory-or-a-glazed-shop-front-built-out-from-a-wall).
+
 ## A glasshouse, a greenhouse, a hothouse or a nursery one sees into
 
 `buildGlasshouse` of `geometry/towns/glasshouse.js`: [its smallest example](geometry-towns-g-l.md#a-glasshouse-a-greenhouse-a-hothouse-or-a-nursery-one-sees-into).
