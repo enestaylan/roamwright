@@ -93,3 +93,47 @@ test('every group crosses between the court beds and straight through the splaye
     for (const { line, width } of approach) for (const [x] of line) assert.ok(Math.abs(x - door.x) + width / 2 < door.wide / 2);
   }
 });
+
+test('eight ridges carry the ceiling and the chandelier meets the glass crown', () => {
+  const house = readBuilding(mosque),
+    { lantern } = house.rooms.find(room => room.name === 'high hall'),
+    hall = house.rooms.find(room => room.name === 'hall'),
+    fittings = hall.told.things,
+    chandelier = fittings.find(row => row.thing === 'ringChandelier'),
+    ridges = fittings
+      .filter(row => row.thing === 'foldedPier' && row.fold > 0)
+      .flatMap(({ places, deep, high }) =>
+        places.map(([x, z, yaw]) => [x + (Math.sin(yaw) * deep) / 2, hall.y + high, z + (Math.cos(yaw) * deep) / 2]),
+      );
+  assert.equal(ridges.length, 8);
+  for (const [x, y, z] of lantern.rings[0])
+    assert.ok(
+      ridges.some(([a, b, c]) => Math.hypot(a - x, b - y, c - z) < 0.01),
+      `no pier under ${x},${y},${z}`,
+    );
+  assert.ok(lantern.at.every((value, axis) => Math.abs(chandelier.places[0][axis] - value) < 0.001));
+  assert.ok(Math.abs(chandelier.y + hall.y - lantern.top) < 0.01);
+  assert.ok(chandelier.narrows < 0 && chandelier.rings === 3);
+});
+
+test('the prayer walls are solid behind the slots and their stone panels carry both reliefs', () => {
+  const house = readBuilding(mosque),
+    walls = house.walls.filter(wall => ['hall', 'high hall'].includes(house.rooms[wall.a].name) && wall.kind === 'outer'),
+    things = house.rooms.find(room => room.name === 'hall').told.things,
+    panels = things.find(row => row.thing === 'foldedPier' && row.fold === 0),
+    frames = things.find(row => row.thing === 'shopSign'),
+    reliefs = things.find(row => row.thing === 'starRoundel');
+  assert.ok(walls.some(wall => wall.front.holes.some(hole => hole.backed)));
+  assert.ok(walls.every(wall => !wall.holes.some(hole => hole.kind === 'window')));
+  assert.equal(reliefs.places.length, 2);
+  for (const [i, [x, z, yaw]] of panels.places.entries()) {
+    const [u, v, turn] = frames.places[i],
+      [a, b, angle] = reliefs.places[i];
+    assert.equal(turn, yaw);
+    assert.equal(angle, yaw);
+    assert.ok(Math.hypot(u - x, v - z) <= panels.deep / 2);
+    assert.ok(Math.abs(Math.hypot(a - u, b - v) - frames.deep) < 0.001);
+    assert.ok(Math.abs(reliefs.y - frames.y - frames.high / 2) < 0.001);
+    assert.ok(reliefs.wide < Math.min(frames.wide, frames.high) - 2 * frames.frame);
+  }
+});

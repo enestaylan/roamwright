@@ -5,6 +5,7 @@
  * @module
  */
 import { COURT, courtFloor, eave, facing, reliefs } from '../mosque/court.js';
+import { FITTINGS, LANTERN, LINING, MARBLE } from '../mosque/prayer-hall.js';
 import { gardens } from '../mosque/gardens.js';
 import { mirrorPlaces } from 'roamwright/math/plane/turned.js';
 import { garden, rise, SITE } from '../mosque/site.js';
@@ -13,7 +14,6 @@ import * as inside from '../mosque-inside.js';
 const STONE = { surface: 'mottledTravertine', colour: 0xcad3df, wear: 0.15 },
   // The blue on the shaded face of a pier comes from the sky.
   CONCRETE = { surface: 'concrete', colour: 0xd3d6d9, wear: 0.2 },
-  BRONZE = 0xd6c7a8,
   TIMBER = 0xa87442,
   BLACK = 0x34363a,
   REVEAL = { of: 'stone', color: STONE.colour, trim: 0, jamb: 0.035 },
@@ -71,7 +71,7 @@ const SLOTS = {
   frame: 0x3a3632,
 };
 // The hall openings reach just into the second storey, set deep in the half-metre wall.
-const HALL_SLOTS = { ...SLOTS, width: 1.4, head: 0.95, sunk: 0.43 };
+const HALL_SLOTS = { ...SLOTS, width: 1.4, head: 0.95, sunk: 0.43, backed: true };
 
 /** Hall, court and north block on one floor, women's gallery and walks over them. */
 export default {
@@ -100,7 +100,8 @@ export default {
           name: 'hall',
           floorRise: RISE,
           outline: NAVE,
-          things: inside.HALL,
+          things: FITTINGS,
+          wall: MARBLE,
           ceiling: 'open',
           floor: {
             surface: 'cloth',
@@ -280,35 +281,10 @@ export default {
           name: 'high hall',
           over: 'hall',
           outline: NAVE,
-          ceiling: { surface: 'wood', colour: TIMBER },
+          wall: MARBLE,
+          ceiling: LINING,
           lamps: null,
-          lantern: {
-            ...{ foot: 11.2, eye: 5.25, rise: 5.2, drum: 1.3, tiers: 2, star: 2 },
-            lining: { colour: 0xb07d48 },
-            beams: { colour: 0x7d5230, broad: 0.22 },
-            roof: { colour: BRONZE, bands: 22, wear: 0.1 },
-            steel: { colour: 0x4a4744 },
-            dome: {
-              high: 5.3,
-              ribs: 16,
-              rings: 7,
-              braced: true,
-              broad: 0.15,
-              colour: 0x514f50,
-              glass: 0x41576a,
-              glow: 0.08,
-              panes: [
-                [0x4c81b1, 0x0f2377, 0x132a80, 0x4c81b1],
-                [0x1f4892, 0x0d1f71, 0x183e8a, 0x1f4892],
-                [0x12216d, 0x26569d, 0x3378aa, 0x12216d],
-                [0x718bbc, 0x245397, 0x133286, 0x718bbc],
-                [0x132978, 0x315ca6, 0x245397, 0x132978],
-                [0x4383b5, 0x102877, 0x143888, 0x4383b5],
-                [0x192e58, 0x152341, 0x152341, 0x192e58],
-                [0x0a1635, 0x0a1635, 0x0a1635, 0x0a1635],
-              ],
-            },
-          },
+          lantern: LANTERN,
         },
         {
           name: 'gallery',
@@ -536,6 +512,7 @@ export const known = [
 /** Nobody could look these up: mend them here when somebody has been there. */
 export const guessed = [
   'heights to half a metre: walls 8 m, dome 19.5 m, minaret 39.5 m; its floor at -95.6 m',
+  'the depth of the stone bays behind the folded piers, backing of the slots, ceiling rosettes and glass pattern between the ribs',
   'the pier sections and spacing, bench lengths and depth of the garden fascia',
   'rise of the planted strips, canopy height and supports, and the spacing of the two stones',
   'the tree species, planter depths and spacing of the pebble courses and drains',

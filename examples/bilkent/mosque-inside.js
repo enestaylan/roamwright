@@ -12,7 +12,6 @@ export const RISE = 0.36;
 const OAK = 0x9c6b3c,
   CARVED = 0x8a5a30,
   LIGHT_OAK = 0xb58a58,
-  TRAVERTINE = 0xd9ccb2,
   CREAM = 0xe6dfcf,
   GILT = 0xb8923e,
   STEEL = 0xa9adb0,
@@ -20,75 +19,7 @@ const OAK = 0x9c6b3c,
 
 const at = (thing, places, told = {}) => ({ thing, ...told, places });
 
-/** The middle of the hall, under its dome, and the eight piers that carry the ring of beams over it. */
-const MIDDLE = 1.9,
-  PIERS = Array.from({ length: 8 }, (_, i) => {
-    const angle = ((i + 0.5) * Math.PI) / 4;
-    return { out: [Math.sin(angle), Math.cos(angle)], yaw: angle + Math.PI };
-  }),
-  onPiers = far => PIERS.map(({ out: [x, z], yaw }) => [x * far, MIDDLE + z * far, yaw]);
-
-/** What stands under the dome: the folded piers, the ring chandelier, the niche, the steps of the speaker and what those who pray use. */
-export const HALL = [
-  at('foldedPier', onPiers(11.15), { wide: 1.7, deep: 0.62, high: 8 - RISE, folds: 5, fold: 0.15, course: 1.33, color: 0xa8763f }),
-  at('ringChandelier', [[0, MIDDLE, Math.PI / 24]], { y: 19.2 - RISE, wide: 7.4, rings: 3, apart: 0.78, narrows: -0.2, drop: 13.5, gather: 0.18, hangers: 8, lights: 40, thick: 0.05, tall: 0.095, color: 0x343944, light: 6, siteLight: 1.6 }), // prettier-ignore
-  at('wallSconce', onPiers(10.72), { y: 2.7, color: GILT, light: 1.4 }),
-  // the niche: a tall frame of stone, and in it one of wood that narrows upwards, its head of small cells
-  at('wallNiche', [[0, 13.6, NORTH]], { wide: 2.3, high: 4.7, hollow: 0.2, margin: 0.45, arch: 'flat', of: 'stone', color: TRAVERTINE, inner: 0xcbbd9f, band: 0xc6b48c }), // prettier-ignore
-  at('wallNiche', [[0, 13.6, NORTH]], { wide: 1.15, high: 3.2, hollow: 0.42, margin: 0.42, tiers: 6, taper: 0.14, of: 'wood', color: CARVED, inner: OAK, band: GILT }), // prettier-ignore
-  at('rug', [[0, 12.35, EAST]], { wide: 1.35, deep: 0.8, cloth: 0x6e2a2a, border: 0x3a2420, yarn: 0xcdb27c }),
-  at('frettedScreen', mirrorPlaces([[6.6, 13.42]]), { wide: 2.6, high: 0.95, each: 0.26, foot: 0.08, wood: CARVED }),
-  at('starRoundel', mirrorPlaces([[6.6, 13.6, NORTH]]), { y: 4.6, wide: 1.4, color: 0x23423c, figure: GILT }),
-  at('speakingSteps', [[-2.62, 11.6, NORTH]], { steps: 12, canopy: 2.1, cap: 'dome', gate: 2.3, figure: GILT, wood: CARVED }),
-  at('lectern', [[2.6, 12.2, NORTH]], { wide: 0.85, deep: 0.6, high: 1.25, wood: CARVED }),
-  at('microphone', [[2.6, 12.25, 0]], { y: 1.2, high: 0.3 }),
-  at('microphone', [[0.75, 12.7, NORTH]], { high: 1.1, reach: 0.35 }),
-  at('elbowChair', [[2.6, 13.2, NORTH]], { wood: CARVED }),
-  // under the slots of the side walls: low cases of books, rests for reading, beads
-  at('bookcase', mirrorPlaces([[13.4, 11.4, WEST], [13.4, 6.6, WEST], [13.4, -2.3, WEST]]), { wide: 1.7, deep: 0.3, high: 1.05, shelves: 2, wood: OAK, leathers: [0x3b2a20, 0x27443a, 0x5a2a26, 0x2c3a4e, 0x6b5130] }), // prettier-ignore
-  at(
-    'bookRest',
-    mirrorPlaces([
-      [12.6, 10.3, WEST],
-      [12.5, 9.4, WEST],
-      [12.6, 5.4, -1.4],
-      [12.6, -3.7, WEST],
-    ]),
-    { wood: LIGHT_OAK },
-  ),
-  at(
-    'beadRow',
-    mirrorPlaces([
-      [13.58, 9, WEST],
-      [13.58, 0.2, WEST],
-    ]),
-    { y: 1.5, wood: OAK },
-  ),
-  at(
-    'radiator',
-    mirrorPlaces([
-      [13.6, 9, WEST],
-      [13.6, 4.4, WEST],
-      [13.6, 0.2, WEST],
-    ]),
-    { wide: 1.5, high: 0.5, color: CREAM },
-  ),
-  at('foldedCloth', mirrorPlaces([[13.4, 6.4]]), { y: 1.06, wide: 0.42, deep: 0.26, high: 0.16, colors: [0x6e2a2a, 0x31503f, 0x8b7446] }),
-  at(
-    'starRoundel',
-    mirrorPlaces([
-      [13.58, 11.2, WEST],
-      [13.58, -7.6, WEST],
-    ]),
-    { y: 5.2, wide: 1.1, points: 12, skip: 5, color: 0x6b4526, figure: GILT },
-  ),
-  // for those who cannot kneel, a row of chairs before the back wall
-  at(
-    'chair',
-    [-13, -12.3, -11.6, -10.9].map((x, i) => [x, -9.3, i % 2 ? 0.05 : -0.04]),
-    { wood: LIGHT_OAK },
-  ),
-];
+export { at, CARVED, CREAM, EAST, GILT, LIGHT_OAK, NORTH, OAK, WEST };
 
 /** The rear of the hall under the gallery: seats, books, shoes, and screens that fold. */
 export const BACK = [

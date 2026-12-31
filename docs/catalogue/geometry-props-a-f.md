@@ -520,6 +520,7 @@ import { foldedPier } from 'roamwright/geometry/props/folded-pier.js';
 
 const into = new GeometryBuilder();
 foldedPier(into, { wide: 2, deep: 0.8, high: 9, folds: 4 }); // timber, in a hall of prayer or of music
+foldedPier(into, { wide: 2.2, deep: 1.4, folds: 1, fold: 0.5, flatBack: true }); // a broad return against a wall
 foldedPier(into, { wide: 1.2, deep: 0.5, high: 3.4, folds: 3, course: 0, of: 'iron', color: 0x8b8e91 }); // sheets as high as the storey
 foldedPier(into, { wide: 1.6, deep: 0.7, high: 7, folds: 3, spreads: 0.4, of: 'stone', color: 0xd8ccb4 }); // broader at its head
 ```

@@ -121,3 +121,14 @@ test('each is a thing of its own name, with the room it takes', () => {
     assert.ok(into.drawn, name);
   }
 });
+
+test('a wall pier returns to a flat back over its whole breadth, including the ends of its cap', () => {
+  const pier = { wide: 2.4, deep: 1.4, folds: 1, fold: 0.5, flatBack: true, high: 7 },
+    into = new GB();
+  foldedPier(into, pier);
+  const { position } = into.parts(false);
+  for (const sign of [-1, 1]) {
+    assert.ok(position.some((x, i) => i % 3 === 0 && near(x, sign * 1.2) && near(position[i + 1], 7) && near(position[i + 2], -0.7)));
+  }
+  assert.equal(made(foldedPier, pier).wrong, 0);
+});
