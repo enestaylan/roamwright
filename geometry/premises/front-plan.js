@@ -15,6 +15,7 @@
  * @module
  */
 
+import { stuffOver } from '../builder/stuff-seeds.js';
 import { balconyDoors, balconyPlaces } from './front-balconies.js';
 import { loggiaHoles } from './front-loggias.js';
 
@@ -88,7 +89,7 @@ export function frontWith(front, more = {}) {
   return {
     ...front,
     ...more,
-    wall: { ...front.wall, ...more.wall },
+    wall: stuffOver(front.wall ?? {}, more.wall),
     windows: front.windows === null && !more.windows ? null : windows && { ...FRONT_DEFAULTS.windows, ...windows },
   };
 }

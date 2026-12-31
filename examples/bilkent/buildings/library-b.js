@@ -168,7 +168,7 @@ const west = i => {
     ],
   };
 };
-const HALLS = [longStacks('A  D'), longStacks('E  JL'), artRoom, longStacks('JN  PM')];
+const HALLS = [longStacks('A  D', { power: 1.1 }), longStacks('E  JL'), artRoom, longStacks('JN  PM')];
 const floor = i => {
   const { north, south } = EAST_FLOORS[i],
     isMedia = south === 'multimedia';

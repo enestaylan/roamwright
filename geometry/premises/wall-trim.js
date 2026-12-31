@@ -14,6 +14,7 @@
  */
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+import { stuffOver } from '../builder/stuff-seeds.js';
 
 /** How they are where they do not say, metres and sRGB: `out` is how far each stands from its wall. */
 export const WALL_TRIM = Object.freeze({
@@ -48,9 +49,9 @@ function freeRuns([u0, u1], holes, [low, high], beside) {
  * @returns {{ at: number, high: number, out: number, surface: string, colour: number, wear: number }[]}
  */
 export const trimsAlong = ({ wall, skirting, line, lines }) => [
-  ...(skirting ? [{ ...WALL_TRIM.skirting, ...wall, ...(skirting === true ? null : skirting), at: 0 }] : []),
+  ...(skirting ? [{ ...stuffOver(stuffOver(WALL_TRIM.skirting, wall), skirting === true ? null : skirting), at: 0 }] : []),
   ...(line ? [{ ...WALL_TRIM.line, ...line }] : []),
-  ...(lines ? rowOfLines({ ...WALL_TRIM.lines, ...wall, ...lines }) : []),
+  ...(lines ? rowOfLines(stuffOver(stuffOver(WALL_TRIM.lines, wall), lines)) : []),
 ];
 
 /**

@@ -714,6 +714,18 @@ import { beastSkull } from 'roamwright/geometry/props/bone-parts.js';
 beastSkull(into, { long: 0.5, horns: 0.35 });
 ```
 
+## A square leather armchair for a lobby, a lounge or a reading room
+
+`clubChair` of `geometry/props/club-chair.js` ([Parts](part.md)). A low square armchair in smooth hide, as reading rooms and lobbies have them: slabs of arms that rise from the front to the back, a deep seat between them, a rolled head and four short feet.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { clubChair } from 'roamwright/geometry/props/club-chair.js';
+
+clubChair(new GeometryBuilder(), { cloth: 0xb3202c });
+clubChair(new GeometryBuilder(), { each: 1.1, of: 'cloth', cloth: 0x6d6a60, rises: 0 }); // for two, in wool, its arms level
+```
+
 ## A steel arch with lettering between piers, a word round a circle, a polygonal badge with a round hole
 
 `archFrame` of `geometry/props/arch-sign.js` ([Parts](part.md)). A sign hung between two piers. The spring of its arch carries a badge. Two curved rails carry the name, each letter standing upright on its own radius. Its foot is the lowest point of the middle hoop, its back at z = 0.
