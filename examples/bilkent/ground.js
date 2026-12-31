@@ -33,7 +33,7 @@ import { centerGrounds } from './center/grounds.js';
 import { LIBRARY_PASSAGE } from './center/library-bed.js';
 import { DRY, LAND, SOUTH_FIELD, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT, WORKS_GROUND } from './data/dry-ground.js';
-import { CLEARED } from './data/since-the-map.js';
+import { CLEARED, HILL_BEDS, SITES } from './data/since-the-map.js';
 import {
   BEDS,
   BEND_BED,
@@ -454,9 +454,11 @@ export function campusGround(plans) {
       ...DRY_GROUND.filter(({ turf }) => turf).map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
       { ...STEPPE, points: CLEARING },
       { ...STEPPE, points: WEST_CUT },
-      VALLEY_TRACK,
       ...WORKS_GROUND,
       ...CLEARED,
+      ...SITES,
+      ...HILL_BEDS,
+      VALLEY_TRACK,
       coveredGround(),
       ...slope.areas,
       ...school.areas,

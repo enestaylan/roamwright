@@ -39,6 +39,20 @@ export const NEW_HOUSES = [
     line: '-122.5,667.4 -117,667 -117.2,663.4 -109,663.3 -108.7,666.7 -103,666.8 -102.4,679.8 -121.7,680',
   },
   { way: 72, storeys: 1, kind: 'works', line: '-118.8,645 -105,645 -105,649.5 -118.8,649.5' },
+  // on the first of the building sites past the dormitories two towers rise as bare frames of concrete, with the long office of the site and the two white houses in which the flats are sold
+  { way: 73, storeys: 19, kind: 'shell', line: '-68,656 -44,653 -41,684 -65,689' },
+  { way: 74, storeys: 19, kind: 'shell', line: '-60,712 -50,702 -8,738 -18,750' },
+  { way: 75, storeys: 1, kind: 'shell', line: '-10,706 18,684 40,697 12,725' },
+  { way: 76, storeys: 1, kind: 'works', line: '-102,734 -96,727 -64,752 -70,760' },
+  { way: 77, storeys: 1, kind: 'plaza', line: '16,765 31,773 22,787 7,777' },
+  { way: 78, storeys: 1, kind: 'plaza', line: '5.5,779.5 21,789 10,805 -3,796' },
+  // and on the second, farther south
+  { way: 79, storeys: 14, kind: 'shell', line: '-180,915 -141,903 -138,932 -176,942' },
+  { way: 80, storeys: 14, kind: 'shell', line: '-160,960 -134,952 -124,985 -148,995' },
+  { way: 81, storeys: 1, kind: 'shell', line: '-134,915 -108,907 -82,1000 -116,1005' },
+  { way: 82, storeys: 1, kind: 'works', line: '-83,878 -62,871 -59,879 -80,886' },
+  // the gardeners' hut on the hill over the great car park
+  { way: 83, storeys: 1, kind: 'works', line: '215,-93 224.5,-93 224.5,-86.5 215,-86.5' },
 ];
 
 /** The hall under white cloth beside them. */
@@ -77,3 +91,33 @@ export const CLEARED = [
   { colour: 0xa08a6c, wear: 0.8, line: '31,-538 54,-535 71,-529 73,-521 63,-515 61,-503 52,-497 45,-512 29,-515 27.5,-525' },
   { colour: 0x9c7a5a, wear: 0.85, line: '112,-535 130,-544 138,-543 139,-529 153,-520 151,-513 127,-500 111,-500 101,-504 108,-520' },
 ].map(({ line, ...look }) => ({ ...look, surface: 'soil', points: read(line) }));
+
+/** Two building sites past the dormitories, bare earth to their fences. They reach past the campus's own land: `cityAreas` lays them there. */
+export const SITES = [
+  '-116,722 -82,680 -72,648 -40,646 -22,662 20,663 62,682 70,710 88,722 75,745 40,775 30,800 0,808 -40,795 -75,762 -110,740',
+  '-190,940 -186,905 -112,868 -100,880 -88,930 -62,1000 -70,1015 -190,1015',
+].map(line => ({ surface: 'soil', colour: 0xb09c80, wear: 0.8, points: read(line) }));
+
+/** The gardens on the hill over the great car park: one worn clearing, and in it the beds, some green and some turned over. */
+const GARDEN = {
+  surface: 'soil',
+  colour: 0x8d7656,
+  wear: 0.7,
+  points: read(
+    '194.7,-101 203.9,-101 216.5,-94 253,-91 262,-101 276,-123 306,-156 315,-149 276,-106 251,-76 244,-69 230,-49.5 205,-60 202.7,-71 194.7,-85',
+  ),
+};
+const BED_WAY = [0.99, 0.13]; // the beds lie along it
+export const HILL_BEDS = [
+  GARDEN,
+  ...[
+    [213, -79, 9, 6, 0], [224, -79, 8, 6, 1], [234.5, -81, 9, 7, 0], [243, -83, 5, 6, 1], [212, -69, 8, 6, 1], [222, -69, 9, 6, 0], [233, -69, 7, 6, 1],
+    [214, -60, 8, 5, 0], [226, -58, 9, 6, 1], [234, -90, 8, 4, 1], [262, -96, 5, 7, 0], [270, -106, 6, 7, 1], [279, -117, 6, 7, 0], [289, -128, 6, 7, 1], [299, -140, 6, 7, 0],
+  ].map(([x, z, wide, deep, isGreen]) => ({
+    ...(isGreen ? { surface: 'grass', colour: 0x57693a, wear: 0.4 } : { surface: 'soil', colour: 0x6b543b, wear: 0.6 }),
+    points: [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [x + (u * wide * BED_WAY[0]) / 2 - (v * deep * BED_WAY[1]) / 2, z + (u * wide * BED_WAY[1]) / 2 + (v * deep * BED_WAY[0]) / 2]),
+  })),
+]; // prettier-ignore
+
+/** Where of itself nothing grows: the lots, the sites and the gardens. */
+export const BARE_SINCE = [...CLEARED, ...SITES, GARDEN].map(({ points }) => points);

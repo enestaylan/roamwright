@@ -27,7 +27,7 @@ import { STAFF_ROWS } from './data/staff-houses.js';
 import { WAYS_HERE } from './coffee-house/grounds.js';
 import { lojmanPlace, lojmanPlan } from './lojmans/houses.js';
 import { CAMPUS_HOUSES, CITY_HOUSES } from './data/plain-houses.js';
-import { NEW_HOUSES } from './data/since-the-map.js';
+import { BARE_SINCE, NEW_HOUSES, SITES } from './data/since-the-map.js';
 import { KERBS, LOJMAN_GROUND } from './data/worked.js';
 import { ROUNDABOUT_LOT } from './roundabout.js';
 import { STANDS_FOR } from './dorms/numbers.js';
@@ -221,6 +221,7 @@ const RED = { form: 'hipped', colour: 0xa65b41 },
     school: { colours: [0xd9c9a4, 0xcfc3a5, 0xd8d2c4], window: [0.7, 0.5], bay: 3.6, storey: 3.6, isOffice: true },
     works: { colours: [0xb9bcbc, 0xc9c6bd, 0xaeb4b8], window: [0.6, 0.24], bay: 5, storey: 4.4, isOffice: true },
     hall: { colours: [0xe2dfd6], window: [0.8, 0.6], bay: 4, storey: 4.8, isOffice: true },
+    shell: { colours: [0xaaa59b, 0xb2ada3], window: [0.88, 0.74], bay: 3.6, storey: 3.4, isOffice: true }, // a frame of concrete, its walls still to come
     mall: { colours: [0xd9d4c8], window: [0.7, 0.3], bay: 6, storey: 5, isOffice: true },
   },
   BRICK = /^(5\d|6[0-4])\. Yurt/, // the old dormitories behind the south gate are of red brick
@@ -274,6 +275,7 @@ const STRIP = { surface: 'asphalt', colour: 0xb0ada6, wear: 0.85, seed: 0 },
 
 /** @returns {object[]} The tracks, car parks and roads past the campus, as areas; the later lie over the earlier. */
 export const cityAreas = () => [
+  ...SITES,
   ...TRACKS.map(line => ({ surface: 'unpaved', colour: 0xa99a7e, wear: 0.5, line: readMapLine(line), width: 3 })),
   ...read(CITY_PARKING).map(({ line }) => ({ ...STRIP, points: line })),
   ...FAR_ROADS.map(({ name, line, width }) => ({ ...(name === '1600. Cadde' ? FRESH : STRIP), line, width })),
@@ -288,10 +290,11 @@ export const courts = () =>
   });
 
 /** @returns {number[][][]} Where nothing grows of itself out there: the outlines of all courts, car parks and waters. */
-export const openPlaces = () =>
-  [...PITCHES.map(({ line }) => line), ...CITY_PARKING.map(({ line }) => line), ...LAKES.map(({ line }) => line), ...SWIMMING].map(
-    readMapLine,
-  );
+export const openPlaces = () => [
+  ...[...PITCHES, ...CITY_PARKING, ...LAKES].map(({ line }) => readMapLine(line)),
+  ...SWIMMING.map(line => readMapLine(line)),
+  ...BARE_SINCE,
+];
 
 /**
  * @param {(x: number, z: number) => number} heightAt The bare land.
