@@ -63,7 +63,7 @@ import { courtGround } from './lojmans/courts.js';
 import { CLEARING, LOWER_COVER, LOWER_GRASS, LOWER_WALL } from './around/lower-bank.js';
 import { SLOT } from './around/slot-path.js';
 import { DRY_DITCH, VERGE_COVER, VERGE_GRASS } from './around/eastern-verge.js';
-import { HILL_COVER, HILL_GRASS, HILL_TRACKS } from './around/east-hill.js';
+import { HILL_BARE, HILL_COVER, HILL_GRASS, HILL_TRACKS, OLD_TRACE } from './around/east-hill.js';
 import { GARDEN_TRACKS } from './around/market-bank.js';
 import { coveredGround, quarterCover } from './lojmans/cover.js';
 import { PLAYGROUND } from './lojmans/playground.js';
@@ -239,6 +239,7 @@ const grassOfCampus = () =>
       ...GREEN_WAYS,
       ...GARDEN_TRACKS,
       ...HILL_TRACKS,
+      OLD_TRACE,
     ],
   });
 
@@ -473,6 +474,7 @@ export function campusGround(plans) {
       ...beside.walks,
       { ...STONES.paleFlags, points: SOUTH_CORNER },
       ...LAID_BARE.areas,
+      ...HILL_BARE,
       VALLEY_TRACK,
       ...ways,
       ...staffAreas(),
@@ -568,7 +570,9 @@ export function campusGround(plans) {
               worn: 0.3,
               tones: LEAF_BED,
             })),
-          ...banks.filter(({ points, soft }) => points.some(([x, z]) => x + soft >= LAND.x1 || z - soft <= LAND.z0)),
+          ...banks.filter(({ x: cx, z: cz, radius, soft, points = [[cx + radius, cz - radius]] }) =>
+            points.some(([x, z]) => x + soft >= LAND.x1 || z - soft <= LAND.z0),
+          ),
           ...estateCover(),
           ...gardenCover,
         ],

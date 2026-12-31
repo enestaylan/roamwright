@@ -427,8 +427,8 @@ export const HERBS = Object.freeze({
   // A young tree of heaven sends up a few green stems from one root before it branches.
   ailanthusShoot: {
     high: [0.84, 1.36],
-    stalks: 4,
-    lean: 0.44,
+    stalks: 7,
+    lean: 0.5,
     girth: 0.006,
     stem: linear(0x706345),
     up: leaves(13, 0.7, 0.045, {
@@ -436,11 +436,11 @@ export const HERBS = Object.freeze({
       from: 0.1,
       to: 1,
       taper: 0.85,
-      lift: 0.7,
+      lift: 0.62,
       droop: 0.6,
       parts: 23,
-      feather: 7,
-      colour: linear(0x52691e),
+      feather: 9,
+      colour: linear(0x4c6120),
     }),
     clump: [1, 1, 1],
   },

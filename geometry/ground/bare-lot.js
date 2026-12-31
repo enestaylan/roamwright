@@ -115,7 +115,7 @@ function wheelMarks(line, i, earth) {
 }
 
 // Rain carries the fine earth down and spreads it: a tongue that widens to its foot, paler or darker towards its middle.
-function fan({ line, width, light = 1.1 }, earth, seed) {
+function fan({ line, width, light = 1.06 }, earth, seed) {
   const way = curvedLine(line, { bend: 0.05 }),
     // a metre to either side of the way, then as far out as the fan is broad there
     [left, right] = [1, -1].map(side => besideLine(way, side)),
@@ -160,7 +160,7 @@ function screeOn(points, { foot, ...how }, earth) {
  * @param {object[]} [lot.weeds] What stands along its rim, as `plants` of `plantWays`: {@link LOT_WEEDS}.
  * @param {object | null} [lot.turf] The grass under and round it, an area: {@link LOT_TURF}; null where the ground about it is covered already.
  * @param {{ line: number[][], width: number, light?: number }[]} [lot.runs=[]] Fans of earth washed down a slope: the middle of each from its head to its foot, its breadth there, metres, and how
- *   light it is (1.1).
+ *   light it is (1.06).
  * @param {object} [lot.scree] Stones that rolled down it: `foot`, the line along its foot, and if wanted `size`, the least and the greatest, metres, `many` to a metre of the lowest band, `bands`
  *   and how far they lie `apart`, `shrinks`, how large the greatest of a band are beside those below, `light` beside the earth, `kind` of `STONE_KINDS`, `seed`.
  * @param {number} [lot.seed=0] Another seed strays another way.

@@ -314,11 +314,15 @@ test('the dry ditch stays open above the road and the falling verge shelters the
   assert.ok(ground.cover.at(225, -178, [])[0] > 0.85 && ground.cover.unmownAt(225, -178) > 0.4);
 });
 
-test('the eastern hill has planted shoulders and rough grass beside two clear paths to the car park', () => {
-  const north = stems.filter(({ x, z }) => Math.hypot(x - 376, z - 76) < 18),
+test('the eastern hill has pines in the north and singly in the open, bare earth in the fork, and two clear paths to the car park', () => {
+  const north = stems.filter(({ x, z }) => Math.hypot(x - 388, z - 76) < 24),
+    alone = stems.filter(({ x, z }) => x > 345 && x < 400 && z > 125 && z < 200),
     south = stems.filter(({ x, z }) => Math.hypot(x - 340, z - 275) < 32),
     hollow = shrubs.filter(({ x, z }) => Math.hypot(x - 313, z - 215) < 30);
-  assert.ok(north.length >= 20 && south.length >= 25);
+  // As on the satellite's picture: a wood that thins out into open ground (north/51).
+  assert.ok(north.length >= 12 && south.length >= 25, `${north.length}, ${south.length}`);
+  assert.ok(alone.length > 2 && alone.length < 24, `${alone.length}`);
+  assert.ok(ground.cover.at(324, 144, [])[3] > 0.7 && land.surfaceAt(321, 135) === 'soil');
   assert.ok(['thistle', 'bunchGrass', 'bush'].every(kind => hollow.some(({ name }) => name === kind)));
   const [dry, , stony] = ground.cover.at(358, 199, []);
   assert.ok(dry > 0.85 && stony > 0.2 && ground.cover.unmownAt(266, 317) > 0.4);
@@ -328,7 +332,7 @@ test('the eastern hill has planted shoulders and rough grass beside two clear pa
   for (const { line, width } of HILL_TRACKS) {
     assert.equal(land.surfaceAt(...line.at(-1)), 'asphalt');
     for (const [x, z] of line.slice(1, -1)) {
-      assert.equal(land.surfaceAt(x, z), 'grass');
+      assert.ok(['grass', 'soil'].includes(land.surfaceAt(x, z)), `${x}, ${z}`);
       assert.ok(ground.cover.at(x, z, [])[3] > 0.8);
     }
     for (const { x, z } of near) assert.ok(lineDistance(line, x, z) > width / 2 + 0.45, `blocked at ${x},${z}`);
@@ -351,8 +355,8 @@ test('the market bank, wood and dry shoulder continue across the eastern edge of
     );
     assert.ok(Math.abs(ground.cover.at(edge, z, [])[3] - ground.round.cover.at(edge, z, [])[3]) < 0.04);
   }
-  // Two metres from the middle of the fork the grass is holding, even where the ground changes slope.
-  for (const x of [324, 328]) assert.ok(ground.cover.at(x, 197, [])[3] < 0.45);
+  // Three metres from the middle of the path the grass is holding, even where the ground changes slope.
+  for (const x of [327, 333]) assert.ok(ground.cover.at(x, 197, [])[3] < 0.45);
 });
 
 test('the gate woods screen both sides of the boulevard and the wire follows the hedge clear of both entrances', () => {

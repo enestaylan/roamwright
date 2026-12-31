@@ -7,11 +7,11 @@ import { bareLot, brokenRelief } from 'roamwright/geometry/ground/bare-lot.js';
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 
 // What feet, rain and sun leave of the ground here: straw, grit, broken stone.
-const TONES = { grass: 0x74744a, straw: 0xa3936c, earth: 0xcdbb9c, stones: 0xc4b8a2 },
+const TONES = { grass: 0x6e6d46, straw: 0x8f7d5c, earth: 0x9d8a6d, stones: 0x948873 },
   // The dark shoulder under the ridge, and the pale fan of fine earth between the lamps and the young wood (around/96).
   SHOULDER = bareLot({
     outline: read('203.5,-148 208,-146.5 212.5,-140.5 214.5,-134 209,-127.5 201,-128 195.5,-134 194,-143 198,-148.5'),
-    ...{ turf: null, weeds: [], earth: 0x978a74, seed: 3 },
+    ...{ turf: null, weeds: [], earth: 0x867860, seed: 3 },
     cover: { soft: 2.6, stony: 0.62, worn: 0.86, tones: TONES },
     patches: [
       [208, -141, 4, 0.86],
@@ -25,27 +25,28 @@ const TONES = { grass: 0x74744a, straw: 0xa3936c, earth: 0xcdbb9c, stones: 0xc4b
       [209, -130, 2],
     ],
     runs: [
-      { line: read('200,-134 205,-140 209,-143'), width: 4.6, light: 1.14 },
-      { line: read('203,-130 209,-133 213,-136'), width: 4, light: 1.1 },
+      { line: read('200,-134 205,-140 209,-143'), width: 4.6, light: 1.07 },
+      { line: read('203,-130 209,-133 213,-136'), width: 4, light: 1.05 },
     ],
-    scree: { foot: read('201,-149.5 207.5,-148 213,-141 215.5,-134'), many: 2.6, size: [0.07, 0.4], light: 0.95, seed: 5 },
+    scree: { foot: read('201,-149.5 207.5,-148 213,-141 215.5,-134'), many: 4, size: [0.05, 0.3], light: 0.95, seed: 5 },
   }),
   FAN = bareLot({
     outline: read('190,-151 195,-150 201,-150.5 205,-154.5 204,-159.5 198.5,-159.5 193,-157 188.5,-154'),
-    ...{ turf: null, weeds: [], earth: 0xb3a48b, seed: 8 },
+    ...{ turf: null, weeds: [], earth: 0x958264, seed: 8 },
     cover: { soft: 2.2, stony: 0.34, worn: 0.94, tones: TONES },
     patches: [
       [194, -153.5, 3, 0.9],
       [201, -156, 3, 1.08],
     ],
-    runs: [{ line: read('190,-152.5 197,-154 203,-157'), width: 7, light: 1.12 }],
-    scree: { foot: read('201,-150 205.5,-154.5 204.5,-160'), many: 2.4, size: [0.06, 0.3], bands: 3, light: 0.98, seed: 9 },
+    runs: [{ line: read('190,-152.5 197,-154 203,-157'), width: 7, light: 1.05 }],
+    scree: { foot: read('201,-150 205.5,-154.5 204.5,-160'), many: 3.6, size: [0.05, 0.24], bands: 4, light: 0.98, seed: 9 },
   }),
   // The ragged ledge that comes out of the shoulder, and what broke off it.
   ledge = [
-    { line: read('196,-146 199,-144.5 202,-143.5'), count: 26, size: [0.35, 1.5], spread: 1.3, colour: 0x6b6862 },
-    { line: read('200,-142.5 203.5,-140 205,-137'), count: 17, size: [0.22, 1], spread: 1.2, colour: 0x77736a },
-    { line: read('199,-147.5 203.5,-145 207.5,-142'), count: 34, size: [0.08, 0.5], spread: 1.7, colour: 0x857e71 },
+    { line: read('197,-146 200,-145 203,-144'), count: 34, size: [0.4, 1.6], spread: 1.2, kind: 'block', colour: 0x5f5d58 },
+    { line: read('198,-145 201,-143.5 204,-142'), count: 44, size: [0.2, 0.95], spread: 1.5, kind: 'slab', colour: 0x66635c },
+    { line: read('201,-142 204,-139 205,-136'), count: 24, size: [0.16, 0.7], spread: 1.2, kind: 'slab', colour: 0x6c675d },
+    { line: read('199,-147.5 203.5,-145.5 207.5,-142'), count: 60, size: [0.06, 0.34], spread: 1.7, colour: 0x7a7365 },
   ];
 
 /** The two bare faces beside the bays: `areas` of the laid ground, and `cover` of `createNaturalCover`. */
@@ -56,14 +57,14 @@ export const LEDGES = { seed: 196, seams: [...ledge, ...SHOULDER.seams, ...FAN.s
 
 /** The cut is no plane: two shoulders, the gully between them where the brush stands, and lumps. Metres over the land of the map. */
 export const cutRelief = brokenRelief({
-  outline: read('182,-166 196,-168 203.5,-160 210,-149 217,-138.5 215,-130 208,-123 196,-122 186,-130 180,-146'),
+  outline: read('182,-166 196,-168 203.5,-160 210,-149 215.5,-139.5 213,-130 206,-123 196,-122 186,-130 180,-146'),
   humps: [
-    [203, -138, 9, 1.5],
-    [195, -154, 7, 1.1],
-    [207, -131, 6, 0.6],
+    [203, -139, 8, 1.9],
+    [195, -154, 7, 1.4],
+    [207, -131, 5, 0.7],
   ],
   gullies: [
-    { line: read('188,-146 197,-149 205,-152'), width: 6, deep: 0.7 },
+    { line: read('188,-146 197,-149 205,-152'), width: 6, deep: 1 },
     { line: read('199,-130 206,-135.5 212,-138'), width: 3.6, deep: 0.45 },
   ],
   ...{ rough: 0.5, lump: 5, fade: 4.5, seed: 41 },
@@ -85,11 +86,11 @@ export const DISHES = read('202.7,-193 203.1,-173 207.6,-154.5 224,-139.6').map(
 /** The valley track meets the end of the aisle and runs out at the edge of the lawn. */
 export const VALLEY_TRACK = {
   line: read(
-    '221,-144 220,-140 220,-136 221,-134 222,-132 222,-130 221,-126 214,-119 210,-113 208,-107 207,-97 205,-89 201,-80 199,-72 200,-61 204,-46 203,-32 199,-15 197,-3 198,11 196,22 190,39 188,51 191,66 194,78',
+    '221,-144 221.6,-140 222.8,-136 223.4,-132 222.2,-127.5 219,-122.5 215,-117.5 211,-112.5 208.7,-107 207,-97 205,-89 201,-80 199,-72 200,-61 204,-46 203,-32 199,-15 197,-3 198,11 196,22 190,39 188,51 191,66 194,78',
   ),
-  width: 3.2,
+  width: 2.7,
   surface: 'soil',
-  colour: 0xe9e0c7,
+  colour: 0xcfc2a8,
   wear: 0.66,
   seed: 4,
 };
@@ -105,7 +106,12 @@ const face = read('184,-164 195,-169 206,-163 218,-142 211,-127 197,-126 190,-13
 
 /** Straw and litter over the rest of the slope, thinner towards the bare faces, which are laid last. */
 export const WEST_COVER = [
-  { points: face, soft: 5, dry: 0.96, damp: 0, worn: 0.4, stony: 0.2, tones: { ...TONES, earth: 0xb5a384 } },
+  { points: face, soft: 5, dry: 0.96, damp: 0, worn: 0.4, stony: 0.2, tones: TONES },
+  // dry grass from the foot of the shoulder round the track's mouth to the young wood (around/95)
+  {
+    points: read('215,-142 226,-139 238,-130 233,-120 224,-124 215,-117 209,-122 214,-130'),
+    ...{ soft: 3.5, dry: 0.94, damp: 0, worn: 0.3, stony: 0.12, tones: TONES },
+  },
   ...BARE_FACES.cover,
 ];
 
@@ -124,7 +130,13 @@ export const WEST_BANK = {
   ],
   shrubs: [
     { points: verge, kinds: { lilac: 2, thicket: 4, underwood: 3 }, apart: 1.8, size: [0.78, 1.45], kept: 0.94 },
-    { points: face, kinds: { bunchGrass: 5, thistle: 2, underwood: 1, ailanthus: 3 }, apart: 1.45, size: [0.36, 1.18], kept: 0.76 },
+    {
+      points: face,
+      kinds: { bunchGrass: 9, thistle: 3, yarrow: 2, underwood: 1, ailanthus: 2 },
+      apart: 1.05,
+      size: [0.36, 1.12],
+      kept: 0.8,
+    },
     { points: scrub, kinds: { thicket: 4, ailanthus: 2, underwood: 3 }, apart: 2.5, size: [0.75, 1.6], kept: 0.83 },
   ],
   ways: [
@@ -132,8 +144,8 @@ export const WEST_BANK = {
       line: edge,
       width: 0,
       plants: [
-        { kinds: ['ailanthus', 'bunchGrass', 'ailanthus'], every: 1.76, side: 1, back: 1.46, loose: 0.15, needs: 0.64, size: [0.75, 1.23] },
-        { kinds: ['ailanthus', 'bunchGrass', 'underwood'], every: 2.1, side: 1, back: 2.5, loose: 0.27, needs: 0.7, size: [0.68, 1.35] },
+        { kinds: ['ailanthus', 'bunchGrass', 'ailanthus'], every: 1.76, side: 1, back: 1.46, loose: 0.15, needs: 0.8, size: [1.05, 1.6] },
+        { kinds: ['ailanthus', 'bunchGrass', 'underwood'], every: 2.1, side: 1, back: 2.5, loose: 0.27, needs: 0.8, size: [0.8, 1.45] },
         { kinds: ['bunchGrass', 'thistle'], every: 1.5, side: 1, back: 1.47, loose: 0.35, needs: 0.26, size: [0.6, 1.1] },
       ],
     },
