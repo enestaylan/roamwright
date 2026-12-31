@@ -4,11 +4,12 @@
  * @module
  */
 
-/** The drives the map does not have: that by the security cabin behind the hotel, and the two into the yards of the sheds across the boulevard. */
+/** The drives the map does not have: that by the security cabin behind the hotel, the two into the yards of the sheds across the boulevard, and the middle of the hotel's mouth. */
 export const UNMAPPED = [
   { way: 'cabin', width: 7.6, line: '1270.6,-682.6 1259,-682.2 1250,-681 1240,-676.6 1233,-668.5' },
   { way: 'sheds', width: 6.4, line: '1259.2,-775.4 1272,-777 1288,-782 1303,-783.4' },
   { way: 'works', width: 6.2, line: '1278.4,-691.4 1291,-693.4 1310,-696 1326,-698.6' },
+  { way: 'hotel', width: 6, line: '1289.3,-602.4 1284.8,-599 1275,-595.6' }, // its three ways meet on one floor of pavers (road/23)
 ];
 
 /** What the map draws up to the boulevard and ends in a yard behind the railing (road/33): the way's number, and its line. */
@@ -24,7 +25,7 @@ export const DRIVE_THINGS = [
   { ...BAR, x: 1228.3, z: -844.3, ax: -0.88, az: -0.475, long: 6.3, size: [0.32, 0.32, 1.05], box: RED, colour: WHITE, stripe: 0.12 },
   { kind: 'cones', count: 5, x: 1228.4, z: -851.4, ax: 0.88, az: 0.475, pick: 0.3 },
   // behind the hotel: the cabin with its door open, the bar down across the drive (road/35)
-  { kind: 'guardCabin', text: 'GÜVENLİK', door: 1.75, x: 1254.6, z: -687.9, ax: 0.94, az: -0.34, pick: 0.5, solid: [1.3, 0.9, 2.5] },
+  { kind: 'guardCabin', text: 'GÜVENLİK', door: 1.75, x: 1254.6, z: -687.9, ax: 0.78, az: -0.626, pick: 0.5, solid: [1.3, 0.9, 2.5] },
   { ...BAR, x: 1251.9, z: -685.7, ax: -0.05, az: 0.9987, long: 8.6, size: [0.34, 0.34, 1], box: 0xb8583c, colour: WHITE, stripe: 0 },
   // the offices' gate, and the posts down the gore between its lane and the boulevard (road/14)
   {
@@ -35,7 +36,7 @@ export const DRIVE_THINGS = [
   { kind: 'flexPosts', count: 9, apart: 3.1, x: 1235.2, z: -1189, ax: 0.255, az: 0.967, pick: 0.6 },
   { kind: 'flexPosts', count: 4, apart: 2.2, x: 1279.6, z: -592.6, ax: 0.99, az: -0.09, pick: 0.2 }, // at the hotel's lawn (road/23)
   // the hotel's sign, read by who comes from the north, and the stop sign for who leaves (road/23)
-  { kind: 'guidePylon', text: 'B', high: 5.8, wide: 1.4, head: [2.2, 1.15], x: 1288, z: -573, ax: -0.98, az: 0.2, pick: 0.5, solid: [0.7, 0.21, 5.8] },
+  { kind: 'guidePylon', text: 'B', colour: 0xf8f8f6, wear: 0.08, high: 5.8, wide: 1.4, head: [2.2, 1.15], x: 1288, z: -573, ax: -0.98, az: 0.2, pick: 0.5, solid: [0.7, 0.21, 5.8] },
   { kind: 'roadSign', face: 'stop', text: 'DUR', up: 2.1, x: 1279.7, z: -588, ax: 0.1, az: 0.995, pick: 0.5, solid: [0.06, 0.06, 2.4] },
 ]; // prettier-ignore
 
@@ -45,8 +46,11 @@ export const GARDEN_WIRE = {
   line: '1207,-853 1214.5,-856 1221.4,-860.7 1225,-863.6 1226.8,-863.9 1227.8,-862.8 1227.4,-861 1225.9,-858.5 1220.6,-848.5 1215.2,-838.5',
 }; // prettier-ignore
 
+/** The trodden asphalt between that wall and the kerb. */
+export const GARDEN_WALK = '1229.4,-863.4 1227,-859.1 1221.7,-849.1 1216.3,-839.1';
+
 /** The two stone posts beside that bar, `[x, z]` each. */
 export const GATEPOSTS = [[1229.8, -845.5], [1231.4, -846.4]]; // prettier-ignore
 
 /** What is planted on the hotel's lawn, `[kind, size, 'x,z ...']`: a broad clipped conifer with low ones before it (road/23). */
-export const LAWN_PLANTS = [['goldenCypress', 0.48, '1281,-575.5'], ['creepingJuniper', 0.5, '1284.4,-579 1282.6,-579.6 1280.8,-579.9 1279,-579.6 1277.4,-578.8']]; // prettier-ignore
+export const LAWN_PLANTS = [['goldenCypress', 0.62, '1281,-575.5'], ['creepingJuniper', 0.5, '1284.4,-579 1282.6,-579.6 1280.8,-579.9 1279,-579.6 1277.4,-578.8']]; // prettier-ignore

@@ -351,7 +351,7 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
     eastUnder = roadBrightness(EAST_ROAD.colour),
     hillUnder = roadBrightness(ASPHALT.colour);
   // No line runs over the mouth of another road, nor over the open middle of a junction.
-  const drives = roads.filter(({ isDrive, name }) => isDrive && !name),
+  const drives = ROUND_ROADS.filter(({ isDrive, name }) => isDrive && !name),
     // the lanes' dashes run on past the drive of a house, whose cars wait (road/17, 21, 35)
     isAtDrive = (x, z) => drives.some(({ line, width }) => nearestOnLine(line, x, z).away < width / 2 + 7);
   const lines = roads.flatMap(road => {
@@ -388,9 +388,14 @@ function avenuePaint(roads, asphalt, sweeps, isOnRoad) {
       ]);
     return [...stripes, ...crossingPaint(road, rise, crossings, stretch.under)].map(row => ({ ...row, group: 'road' }));
   });
-  // the edge line goes round each corner with the kerb
+  // The edge line goes round each corner with the kerb. Where the sheet closed over a corner there is no verge within, so no line either.
+  const hasVerge = ({ kerb, x, z }) => {
+    const [u, v] = kerb[kerb.length >> 1],
+      share = 0.5 / Math.hypot(x - u, z - v);
+    return !isOnRoad(u + (x - u) * share, v + (z - v) * share);
+  };
   const bends = roadMarks(
-    sweeps.map(({ kerb, x, z, radius }) => {
+    sweeps.filter(hasVerge).map(({ kerb, x, z, radius }) => {
       const out = 1 + 0.24 / radius;
       return { line: kerb.map(([u, v]) => [x + (u - x) * out, z + (v - z) * out]), rise, under, ...PAINT };
     }),

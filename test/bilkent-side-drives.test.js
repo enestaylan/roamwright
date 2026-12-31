@@ -13,7 +13,7 @@ import { layCountry } from '../geometry/ground/laid-country.js';
 import { roadsEndingOn } from '../geometry/ground/road-mouths.js';
 import { standFitting } from '../geometry/towns/feet-on-ground.js';
 import { nearestOnLine } from '../math/plane/along-line.js';
-import { insidePolygon } from '../math/plane/polygon.js';
+import { insidePolygon, polygonArea } from '../math/plane/polygon.js';
 
 const land = layCountry(campusGround(plans)),
   legs = ROUND_ROADS.filter(({ leg }) => leg === 'south' || leg === 'north'),
@@ -35,6 +35,24 @@ test('no strip ends on the boulevard, and nothing drives through the gates of it
       driven.legs.every(({ line }) => nearestOnLine(line, x, z).away > 6),
       `cars drive under the bar at ${x},${z}`,
     );
+});
+
+test('no edge line is painted round a corner the road runs over', () => {
+  const inMouths = [[1236.4, -866.6], [1289, -600], [1270.6, -682.6]], // prettier-ignore
+    { ways } = campusGround(plans).round,
+    arcs = ways.filter(({ group, surface, line, width }) => group === 'road' && surface === 'marking' && width < 0.2 && line?.length > 4);
+  assert.ok(
+    roadSheet().kerbs.every(
+      kerb => Math.abs(polygonArea(kerb)) > 12 || !inMouths.some(([x, z]) => Math.hypot(kerb[0][0] - x, kerb[0][1] - z) < 25),
+    ),
+  );
+  for (const { line } of arcs) {
+    const middle = line[line.length >> 1];
+    if (!inMouths.some(([x, z]) => Math.hypot(middle[0] - x, middle[1] - z) < 25)) continue;
+    const long = Math.hypot(line.at(-1)[0] - line[0][0], line.at(-1)[1] - line[0][1]);
+    const isStraight = line.every(point => nearestOnLine([line[0], line.at(-1)], ...point).away < 0.05);
+    assert.ok(long > 2 || isStraight, `a loose arc at ${middle.map(v => v.toFixed(1))}`);
+  }
 });
 
 test('the asphalt of a mouth lies as deep as the boulevard, and the land beside it on the kerb', () => {

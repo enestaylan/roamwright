@@ -3,19 +3,21 @@
  * @module
  */
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
+import { besideLine } from 'roamwright/geometry/ground/kerb-side.js';
 import { mouthKerbs } from 'roamwright/geometry/ground/road-mouths.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { layFreeWall } from 'roamwright/geometry/premises/free-wall.js';
 import { boomSolids } from 'roamwright/geometry/towns/parking-boom.js';
 import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
-import { DRIVE_THINGS, GARDEN_WIRE, GATEPOSTS } from '../data/side-drives.js';
+import { DRIVE_THINGS, GARDEN_WALK, GARDEN_WIRE, GATEPOSTS } from '../data/side-drives.js';
 import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
 
 const drives = ROUND_ROADS.filter(({ isDrive }) => isDrive),
   legs = ROUND_ROADS.filter(({ leg }) => leg === 'south' || leg === 'north'),
   atBoulevard = ([x, z]) => legs.some(({ line }) => nearestOnLine(line, x, z).away < 1),
-  HOTEL = new Set([227268457, 227268495, 227268534]), // laid with grey pavers up to the boulevard's asphalt (road/23)
+  WIDE = 45, // metres along the boulevard to either side of a drive's end: the narrowest mouth runs out within them
+  HOTEL = new Set([227268457, 227268495, 227268534, 'hotel']), // laid with grey pavers up to the boulevard's asphalt (road/23)
   PAVERS = { surface: 'setts', seed: 6, colour: 0x9c978d, wear: 0.62 },
   WORN = { colour: 0x8a867f, wear: 0.66 }, // older than the boulevard's and patched, of the same grey (road/21, 35)
   FRESH = { colour: 0x6d6c6b, wear: 0.4 }; // 1600. Cadde was laid anew
@@ -25,6 +27,20 @@ const drives = ROUND_ROADS.filter(({ isDrive }) => isDrive),
  * @returns {object[]} Areas over the road sheet, which trims them at its kerbs: each drive in its own stuff out to the corners of its mouth, under the boulevard's, whose edge runs straight past.
  */
 export const sideDriveAreas = asphalt => [
+  // the sheet between the boulevard and the noses of its verges
+  ...drives.flatMap(({ line }) =>
+    [line[0], line.at(-1)].flatMap(([x, z]) =>
+      legs
+        .filter(leg => nearestOnLine(leg.line, x, z).away < 1)
+        .map(leg => ({
+          ...asphalt,
+          ...WORN,
+          line: leg.line.filter(point => Math.hypot(point[0] - x, point[1] - z) < WIDE),
+          width: leg.width + 24,
+        }))
+        .filter(row => row.line.length > 1),
+    ),
+  ),
   ...drives.flatMap(({ way, name, line, width }) => {
     const stuff = { ...asphalt, ...(HOTEL.has(way) ? PAVERS : name ? FRESH : WORN) };
     return [
@@ -32,15 +48,19 @@ export const sideDriveAreas = asphalt => [
       ...[line[0], line.at(-1)].filter(atBoulevard).map(([x, z]) => ({ ...stuff, points: roundOutline(x, z, width / 2 + 9) })),
     ];
   }),
+  // and the openings between its two carriageways, to the noses of their islands
+  ...legs.map(({ line, width }) => ({ ...asphalt, line: besideLine(line, -width / 2 - 3), width: 6.4 })),
 ];
 
 /**
  * @param {(x: number, z: number) => boolean} isOnRoad As `roadSheet` gives it.
  * @param {number} rise How the asphalt lies to the land, metres.
- * @returns {object[]} The kerbs lowered before every strip that ends on a laid road, in the strip's own asphalt.
+ * @returns {object[]} The kerbs lowered before every strip that ends on a laid road, in the strip's own asphalt, and the walk by the garden's wall.
  */
-export const stripMouths = (isOnRoad, rise) =>
-  mouthKerbs(FAR_ROADS, isOnRoad, { rise, run: 2, paving: { surface: 'asphalt', colour: 0xb0ada6, wear: 0.85, group: 'paving' } });
+export const stripMouths = (isOnRoad, rise) => [
+  { surface: 'asphalt', colour: 0x77746e, wear: 0.8, group: 'paving', line: readMapLine(GARDEN_WALK), width: 2.2 },
+  ...mouthKerbs(FAR_ROADS, isOnRoad, { rise, run: 2, paving: { surface: 'asphalt', colour: 0xb0ada6, wear: 0.85, group: 'paving' } }),
+];
 
 /** The garden's mesh as `buildMeshFence` takes it. */
 export const DRIVE_WIRE = { ...GARDEN_WIRE, line: readMapLine(GARDEN_WIRE.line) };
