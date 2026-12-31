@@ -22,6 +22,7 @@ import {
   STONE_CHANGES,
 } from '../data/avenue.js';
 import { LIBRARY_BAYS, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../outskirts.js';
+import { GATE_GROUND } from '../data/gates.js';
 import { LIBRARY_BED, LIBRARY_PASSAGE } from './library-bed.js';
 import { signalCrossings } from './junctions.js';
 import { EAST_MEDIAN, medianBed } from './median.js';
@@ -325,6 +326,7 @@ function avenueWalks(roads, rise) {
     medianBed,
     EAST_MEDIAN,
     LIBRARY_BED,
+    ...GATE_GROUND.map(row => ({ group: 'paving', ...row })),
     ...walks,
     ...parkingWalks(),
     circle,

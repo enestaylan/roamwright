@@ -97,12 +97,15 @@ export function dressOdeon(mason) {
   }
 }
 
+/** The colours of the flags that fly on the campus, by their kind among the engine's flags. */
+export const FLAG_COLOURS = { crescent: [RED, WHITE], sealed: [SEAL.lower, SEAL.upper, WHITE] };
+
 /** The flags on two of its poles, as `createFrontFlags` takes them. */
 export const flags = () =>
   [
-    [0, 'crescent', [RED, WHITE]],
-    [2, 'sealed', [SEAL.lower, SEAL.upper, WHITE]],
-  ].map(([i, kind, colours]) => {
+    [0, 'crescent'],
+    [2, 'sealed'],
+  ].map(([i, kind]) => {
     const { from, to, count, high } = COURT.poles,
       [x, z] = from.map((value, k) => value + ((to[k] - value) * i) / (count - 1));
     return {
@@ -115,7 +118,7 @@ export const flags = () =>
       long: high - 0.15,
       size: [1.6, 2.4],
       kind,
-      colours,
+      colours: FLAG_COLOURS[kind],
     };
   });
 

@@ -27,6 +27,7 @@ import { BOWL, BOWL_WALL, PANELS, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
 import { centerGrounds } from './center/grounds.js';
 import { avenueLamps, gateWarning, junctionPosts } from './center/roadside.js';
+import { buildGates, gateRoses } from './gates.js';
 import { buildStops } from './stops.js';
 import { BIN_SCALE } from './bins.js';
 
@@ -158,7 +159,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
     ),
     junctions = junctionPosts(groundAt),
     solids = buildStops(faces, groundAt);
-  solids.push(...tendLibraryBed(faces, groundAt));
+  solids.push(...tendLibraryBed(faces, groundAt), ...buildGates(faces, groundAt, plant));
   for (const { x, y, z, up, ...post } of [...lamps, ...[...junctions, gateWarning(groundAt)].map(plant)]) {
     solids.push({
       points: roundOutline(x, z, post.twin ? 0.11 : post.kind === 'lightMast' ? 0.25 : 0.06),
@@ -268,6 +269,7 @@ export const flowersAt = groundAt => [
     head: 0.046,
     blossoms: [0xb83a46, 0xe09589],
   })),
+  ...gateRoses(groundAt),
   ...COURT_FLOWERS.map(bed => ({ ...bed, groundAt })),
 ];
 
