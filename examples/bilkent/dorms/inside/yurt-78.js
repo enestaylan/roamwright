@@ -11,7 +11,7 @@ import { KITCHEN, WET, residenceStyle } from './finishes.js';
 
 const WOOD = 0xd4c9b6,
   // small salmon tiles over its worktops
-  SALMON = { ...KITCHEN, wall: { ...KITCHEN.wall, dado: { ...KITCHEN.wall.dado, colour: 0xe3b59f } } },
+  SALMON = { ...KITCHEN, wall: { ...KITCHEN.wall, dado: { ...KITCHEN.wall.dado, colour: 0xe5bfab } } },
   OPEN = 'open',
   ENTRANCE = [0, 6.4],
   EAST = Math.PI / 2;
@@ -254,7 +254,7 @@ function roomsOf(floor) {
 const HALL = {
   name: 'hall',
   doors: [{ at: ENTRANCE, wide: 1.9, high: 2.15, leaves: 2, name: 'main', glazed: { wide: 4.4, high: 2.6, across: [0.9, 2, 0.9], up: [2.2, 0.4], frame: 0xf1efe9 }, look: { panes: [1, 1], handle: 'pull', color: 0xf1efe9 } }],
-  floor: { surface: 'flags', colour: 0xb8ada0, wear: 0.12, seed: 33, turn: Math.PI / 4, inlays: [{ line: [[-7.6, 1.4], [-1.4, 1.4], [-1.4, 13], [-7.6, 13], [-7.6, 1.4]], wide: 0.33, surface: 'granite', colour: 0x7a5a43 }] },
+  floor: { surface: 'flags', colour: 0xc1b7ac, wear: 0.12, seed: 33, turn: Math.PI / 4, inlays: [{ line: [[-7.6, 1.4], [-1.4, 1.4], [-1.4, 13], [-7.6, 13], [-7.6, 1.4]], wide: 0.33, surface: 'granite', colour: 0x7a5a43 }] },
   columns: { at: [[-4.6, 3.4], [-4.6, 11.4], [-9.4, 11.4]], wide: 0.45, surface: 'paint', colour: 0xefede7 },
   lamps: { every: 2.6, size: 0.18, colour: 0xfff1dc },
   things: [
@@ -281,6 +281,6 @@ export const yurt78 = openShell(
   shell,
   Object.fromEntries(FLOORS.map(floor => [floor, { rooms: roomsOf(floor), ...(floor < 4 && { stairs: STAIRS }) }])),
   {
-    style: residenceStyle({ floor: 0xcfc6b6, curtain: 0xca6b68, door: 0xe4d9c0, frame: 0x775322, skirting: 0x5a4034 }),
+    style: residenceStyle({ floor: 0xcfc6b6, curtain: 0xa8556a, door: 0xe4d9c0, frame: 0x775a37, skirting: 0x5a4034 }),
   },
 );
