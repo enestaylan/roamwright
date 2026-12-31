@@ -7,7 +7,6 @@ import { farFromWay } from 'roamwright/geometry/towns/stands-right.js';
 import { roomNear } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { LIBRARY_STONE } from './green/layout.js';
-import { BUS_STOPS } from './data/mosque-way.js';
 import { POINTS } from './data/map.js';
 import { QUARTER_SIGNS } from './lojmans/street-things.js';
 import { HUMPS, roadAt, wayAt } from './road-looks.js';
@@ -121,8 +120,7 @@ export function campusSigns({ isFree, isOnRoad, isWay, crossings }) {
   ];
 }
 
-/** The stops that the campus's own shuttle does not call at (`stops.js`), `[x, z]`: the map's, and those by the mosque. */
-export const OTHER_STOPS = [
-  ...readMapLine(POINTS.stops).filter(([x, z]) => z > 100 && (x > 130 || (x < -60 && z > 380)) && !(x < -226 && z > 395)),
-  ...readMapLine(BUS_STOPS),
-];
+/** The stops of the map that the campus's own shuttle does not call at (`stops.js`), `x,z`. */
+export const OTHER_STOPS = readMapLine(POINTS.stops).filter(
+  ([x, z]) => z > 100 && (x > 130 || (x < -60 && z > 380)) && !(x < -226 && z > 395),
+);

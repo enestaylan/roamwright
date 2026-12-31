@@ -10,6 +10,7 @@ import { besideWay } from 'roamwright/geometry/towns/way-places.js';
 import { signsAstray } from 'roamwright/geometry/towns/stands-right.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
+import { BUS_STOPS } from './data/mosque-way.js';
 import { GUARD_RAIL, WORKS_ENTRIES } from './data/dry-ground.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { SAPLINGS } from './center/library-bed.js';
@@ -64,9 +65,10 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
       ax: wz,
       az: -wx,
     })),
-    stops = OTHER_STOPS.flatMap(at => {
+    // those by the mosque have slabs of their own
+    stops = [...OTHER_STOPS.map(at => [at, isFree]), ...readMapLine(BUS_STOPS).map(at => [at, () => true])].flatMap(([at, isRoom]) => {
       const spot = besideWay(ROUND_ROADS, at, { back: 3, isOnRoad });
-      return spot && isFree(spot.x, spot.z) ? [{ kind: 'stop', pick: 0.5, ...SHELTER, ...spot }] : [];
+      return spot && isRoom(spot.x, spot.z) ? [{ kind: 'stop', pick: 0.5, ...SHELTER, ...spot }] : [];
     }),
     known = campusSigns({ isFree, isOnRoad, isWay, crossings }),
     // The short stop by the lawn has a paved base and a twin-arm mast to its right.
