@@ -1261,6 +1261,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a wall with round-headed openings in tiers, a barrel skylight, the parapet or rail of a gallery, a terrace or a stair](geometry-props-g-l.md#a-wall-with-round-headed-openings-in-tiers-a-barrel-skylight-the-parapet-or-rail-of-a-gallery-a-terrace-or-a-stair): `piercedWall`
 - [a wall, a gate or a court sheathed in the light of a power](rendering-effects.md#a-wall-a-gate-or-a-court-sheathed-in-the-light-of-a-power): `createWallSheen`
 - [a wall, a roof, a door or a chimney for a house of my own kind](geometry-towns-g-l.md#a-wall-a-roof-a-door-or-a-chimney-for-a-house-of-my-own-kind): `drumWall`
+- [a washing machine, a dryer, a built-in oven with a microwave, a bed with drawers under it](geometry-props-a-f.md#a-washing-machine-a-dryer-a-built-in-oven-with-a-microwave-a-bed-with-drawers-under-it): `frontLoader`
 - [a waste bin with a lid or a bag, a wet floor sign, a mop and bucket, a cage for bags of rubbish](geometry-props-a-f.md#a-waste-bin-with-a-lid-or-a-bag-a-wet-floor-sign-a-mop-and-bucket-a-cage-for-bags-of-rubbish): `lidBin`
 - [a water channel in a mall or a garden, modern leaning lamps, a cast-iron lamp post, a lit sign with a brand](geometry-props-m-r.md#a-water-channel-in-a-mall-or-a-garden-modern-leaning-lamps-a-cast-iron-lamp-post-a-lit-sign-with-a-brand): `waterRun`
 - [a waterfall in a river, with its white water, wet rock and mist](rendering-water.md#a-waterfall-in-a-river-with-its-white-water-wet-rock-and-mist): `createWaterfalls`
@@ -2153,6 +2154,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a dense crowd round a stage or in deep ranks that is cheap where nobody looks](motion-crowds.md#a-dense-crowd-round-a-stage-or-in-deep-ranks-that-is-cheap-where-nobody-looks): `markCrowdPress`
 - [a domed temple on broad steps, or a cluster of domes and spires](geometry-towns-s-z.md#a-domed-temple-on-broad-steps-or-a-cluster-of-domes-and-spires): `createTownTemple`
 - [a door that lets me in as I walk to it, and puts me outside again on clear ground](runtime-visitor.md#a-door-that-lets-me-in-as-i-walk-to-it-and-puts-me-outside-again-on-clear-ground): `findClearExit`
+- [a dormitory, a hostel or a barracks with all its floors, told as a table and not as code](geometry-premises.md#a-dormitory-a-hostel-or-a-barracks-with-all-its-floors-told-as-a-table-and-not-as-code): `residenceHouse`
 - [a far shore or skyline of roofs, domes and towers](geometry-towns-a-f.md#a-far-shore-or-skyline-of-roofs-domes-and-towers): `buildFarShore`
 - [a farmhouse and its barn about a walled yard](geometry-towns-a-f.md#a-farmhouse-and-its-barn-about-a-walled-yard): `planFarmyard`
 - [a fence of tall sharpened logs round a village, with its gate](geometry-towns-a-f.md#a-fence-of-tall-sharpened-logs-round-a-village-with-its-gate): `buildLogPalisade`
@@ -2499,6 +2501,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [students in the rooms of a building, people in an office, a waiting room, a canteen](motion-towns.md#students-in-the-rooms-of-a-building-people-in-an-office-a-waiting-room-a-canteen): `peopleIndoors`
 - [talk where people meet, quiet rooms, the sound of a court, a bus line and fountains](runtime-sound.md#talk-where-people-meet-quiet-rooms-the-sound-of-a-court-a-bus-line-and-fountains): `createLifeSounds`
 - [the ball of a match somebody watches](rendering-people.md#the-ball-of-a-match-somebody-watches): `createGameBall`
+- [the bedrooms of a dormitory, a hostel or a barracks along their corridor; a closed house opened with rooms](geometry-premises.md#the-bedrooms-of-a-dormitory-a-hostel-or-a-barracks-along-their-corridor-a-closed-house-opened-with-rooms): `linesBetween`
 - [the bodies of my people and beasts made on a worker, not in a frame](geometry-people-a-f.md#the-bodies-of-my-people-and-beasts-made-on-a-worker-not-in-a-frame): `crowdJobs`
 - [the city beyond a quarter: a skyline of towers on a grid, with the known ones in their places](geometry-towns-s-z.md#the-city-beyond-a-quarter-a-skyline-of-towers-on-a-grid-with-the-known-ones-in-their-places): `planSkyline`
 - [the coast and country round a harbour or a beach, seen from the air](geometry-land-s-z.md#the-coast-and-country-round-a-harbour-or-a-beach-seen-from-the-air): `createShoreOutland`
@@ -2546,10 +2549,12 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the quarters of a real city round a place, each house where the map has it, out to the horizon](geometry-towns-a-f.md#the-quarters-of-a-real-city-round-a-place-each-house-where-the-map-has-it-out-to-the-horizon): `buildFarHouses`
 - [the record of one person of a crowd, with all it can say](motion-crowds.md#the-record-of-one-person-of-a-crowd-with-all-it-can-say): `CrowdFigure`
 - [the rest of a town of today, seen round its quarter and over its river](geometry-towns-a-f.md#the-rest-of-a-town-of-today-seen-round-its-quarter-and-over-its-river): `quarterBounds`
+- [the rooms of a student residence, a hostel, a barracks of today or a boarding school: bedrooms, a shared kitchen, a laundry, showers](geometry-rooms.md#the-rooms-of-a-student-residence-a-hostel-a-barracks-of-today-or-a-boarding-school-bedrooms-a-shared-kitchen-a-laundry-showers): `bedroom`
 - [the round of a tram or a bus through a town, and its stops](motion-towns.md#the-round-of-a-tram-or-a-bus-through-a-town-and-its-stops): `junctionsAlong`
 - [the same face for somebody in all their clothes and years, and faces for everybody else](geometry-people-g-l.md#the-same-face-for-somebody-in-all-their-clothes-and-years-and-faces-for-everybody-else): `giveKnownPeople`
 - [the shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles](geometry-premises.md#the-shelves-and-tills-of-a-supermarket-a-hardware-store-a-librarys-stacks-with-boards-over-the-aisles): `marketAisles`
 - [the small rooms down both sides of a hallway, one behind each door](geometry-rooms.md#the-small-rooms-down-both-sides-of-a-hallway-one-behind-each-door): `hallwayRooms`
+- [the small things of a student residence, a hostel or a boarding house](geometry-premises.md#the-small-things-of-a-student-residence-a-hostel-or-a-boarding-house): `residenceDressing`
 - [the stone quays of a place from its map, and the water of its rivers](geometry-maps.md#the-stone-quays-of-a-place-from-its-map-and-the-water-of-its-rivers): `buildMapQuays`
 - [the sun's shadows in a hall of many things without drawing every one of them](rendering-premises.md#the-suns-shadows-in-a-hall-of-many-things-without-drawing-every-one-of-them): `isLitBy`
 - [the switches, sockets, blinds, radiators, signs and detectors of every room of a house, without naming their places](geometry-premises.md#the-switches-sockets-blinds-radiators-signs-and-detectors-of-every-room-of-a-house-without-naming-their-places): `dressRoom`
@@ -2947,12 +2952,12 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 93 components, 12 other modules
-- [geometry/props, a-f](geometry-props-a-f.md): 97 components, 3 other modules
-- [geometry/props, s-z](geometry-props-s-z.md): 95 components, 55 other modules
+- [geometry/premises](geometry-premises.md): 96 components, 12 other modules
+- [geometry/props, a-f](geometry-props-a-f.md): 98 components, 3 other modules
+- [geometry/props, s-z](geometry-props-s-z.md): 95 components, 56 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 47 components, 0 other modules
 - [geometry/props, m-r](geometry-props-m-r.md): 73 components, 9 other modules
-- [geometry/rooms](geometry-rooms.md): 41 components, 10 other modules
+- [geometry/rooms](geometry-rooms.md): 42 components, 10 other modules
 - [geometry/shapes](geometry-shapes.md): 15 components, 0 other modules
 - [geometry/ships](geometry-ships.md): 21 components, 8 other modules
 - [geometry/stones](geometry-stones.md): 13 components, 0 other modules
