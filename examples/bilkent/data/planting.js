@@ -348,7 +348,7 @@ export const MAIN_WALK = [
 
 /** Single trees in the paving, each in its square of earth: the cedar on the left where the main walk opens to the fountain, and the planes whose shade covers the east of that place. */
 export const SINGLES_IN_PITS = {
-  cedar: ['-31,156.4', 0.95],
+  cedar: ['-31,156.4 36,-111.7', 0.95], // the second in the court of the library, before its bridge
   plane: ['-12.4,128.6 -11.7,135.6 -12.9,121.3 -5.2,124.4 -12.2,142.9 -4.6,146.8 -19.4,142.2 -19.8,120.6 -5.9,117.3', 0.98],
 };
 
