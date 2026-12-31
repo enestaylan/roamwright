@@ -370,6 +370,17 @@ import { looseSaddle } from 'roamwright/geometry/props/hand-props.js';
 looseSaddle(into, { at: new THREE.Matrix4().makeTranslation(0, 0.9, 0) });
 ```
 
+## A shelf with somebody's things on it, a storage box, a pair of shoes, a rack to dry clothes on, fairy lights, prints pinned to a wall, a soft toy
+
+`keptThings` of `geometry/props/lived-parts.js` ([Parts](part.md)). What makes a room somebody's own: what is kept on a shelf, a box with its lid, shoes put off, a rack where the washing dries, a line of small lights, prints pinned up over a bed, a soft toy. Each stands upright at its joint, its front to +z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { keptThings } from 'roamwright/geometry/props/lived-parts.js';
+
+keptThings(new GeometryBuilder(), { wide: 0.45, deep: 0.27, high: 0.3, full: 1, seed: 4 }); // books, a box, clothes or a few small things
+```
+
 ## A stand of fruit and vegetables, a bed of ice with fish, a pile of goods on a pallet
 
 `layGoods` of `geometry/props/laid-goods.js` ([Parts](part.md)). Goods that lie: fruit heaped in crates that lean to whoever buys, loaves in a basket, fish on ice, packs in a freezer; and the stands they lie on.

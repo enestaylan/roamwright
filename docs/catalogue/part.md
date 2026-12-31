@@ -2350,6 +2350,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createLooseCloth` of `rendering/props/loose-cloth.js`: [its smallest example](rendering-props.md#a-sheet-of-cloth-the-wind-has-torn-loose).
 
+## A shelf with somebody's things on it, a storage box, a pair of shoes, a rack to dry clothes on, fairy lights, prints pinned to a wall, a soft toy
+
+`keptThings` of `geometry/props/lived-parts.js`: [its smallest example](geometry-props-g-l.md#a-shelf-with-somebodys-things-on-it-a-storage-box-a-pair-of-shoes-a-rack-to-dry-clothes-on-fairy-lights-prints-pinned-to-a-wall-a-soft-toy).
+
 ## A shelter where people wait for a tram or a bus
 
 `buildStop` of `geometry/towns/street-stop.js`: [its smallest example](geometry-towns-s-z.md#a-shelter-where-people-wait-for-a-tram-or-a-bus).
@@ -3202,9 +3206,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `drowning` of `geometry/land/earth-drowning.js`: [its smallest example](geometry-land-a-f.md#banks-ramps-and-fords-that-go-under-as-the-water-rises).
 
-## Bare earth where something was torn down, with a ragged edge, patches, wheel marks and weeds
+## Bare earth where something was torn down or a bank was cut, with a ragged edge, patches, wheel marks, washed fans, scree and weeds
 
-`bareLot` of `geometry/ground/bare-lot.js`: [its smallest example](geometry-ground.md#bare-earth-where-something-was-torn-down-with-a-ragged-edge-patches-wheel-marks-and-weeds).
+`bareLot` of `geometry/ground/bare-lot.js`: [its smallest example](geometry-ground.md#bare-earth-where-something-was-torn-down-or-a-bank-was-cut-with-a-ragged-edge-patches-wheel-marks-washed-fans-scree-and-weeds).
 
 ## Bare rock, scree and old snow where a slope is too steep for grass
 

@@ -10,6 +10,7 @@ import { FITTED } from './craft.js';
 import { panelEnds, steelCase } from './desk-parts.js';
 import { drawerBase, frontLoader, ovenPair } from './dwelling-parts.js';
 import { uprightCabinet } from './kitchen-parts.js';
+import { keptThings } from './lived-parts.js';
 import { shelving } from './shelf-parts.js';
 import { sheetTop } from './tube-parts.js';
 
@@ -73,8 +74,11 @@ export const DWELLING = {
     title: 'Shelf of open boxes on a wall',
     hangs: true,
     takesRoom: ({ wide = 1.4, deep = 0.3, high = 0.9 }) => ({ wide, deep, high, back: deep / 2 }),
-    usual: { wide: 1.4, deep: 0.3, high: 0.9, wood: BIRCH },
-    recipe: { boxes: { part: shelving, bays: 3, shelves: [0.015, 0.24, 0.57], thick: 0.02 } },
+    usual: { wide: 1.4, deep: 0.3, high: 0.9, wood: BIRCH, full: 0.6 }, // `full: 0` for one nobody has put anything on
+    recipe: {
+      boxes: { part: shelving, bays: 3, shelves: [0.015, 0.24, 0.57], thick: 0.02 },
+      kept: { part: keptThings, on: 'boxes.boards', ...own, high: null },
+    },
   },
   smallFridge: {
     title: 'Small refrigerator',
