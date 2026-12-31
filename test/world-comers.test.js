@@ -119,3 +119,23 @@ test('what people rest at near by is made before all that only fills the view, h
   assert.equal(asked[0], 'chairs');
   assert.ok(!asked.includes('far chairs'));
 });
+
+test('nobody is shown a place before what stands there is drawn too', async () => {
+  let draw;
+  const comers = createWorldComers(),
+    porch = {
+      ...{ x: 40, y: 0, z: 0, radius: 5, awaited: 60, reach: () => 100, make: () => ({}) },
+      stand: (_, _isShown, _place, isAwaited) => {
+        assert.ok(isAwaited);
+        return { ready: new Promise(done => (draw = done)), show() {}, letGo() {} };
+      },
+    };
+  comers.add([porch]);
+  let isReady = false;
+  const waits = comers.readyBefore({ x: 0, z: 0, look: { x: 40, z: 0 } }).then(() => (isReady = true));
+  await turns(comers, 900, 10);
+  assert.ok(draw && !isReady);
+  draw();
+  await waits;
+  assert.equal(comers.readyBefore({ x: 0, z: 0, look: { x: 40, z: 0 } }), null);
+});

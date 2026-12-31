@@ -280,11 +280,11 @@ test('a closed house keeps its door in the walls and brings only fittings into r
       camera.updateMatrixWorld();
       row.update(camera, scale);
     };
-  visit(200);
+  visit(260);
   await row.settled();
   assert.deepEqual(row.group.children, walls);
   visit(41);
-  visit(200);
+  visit(260);
   await row.settled();
   assert.deepEqual(row.group.children, walls);
   visit(41);
@@ -297,13 +297,13 @@ test('a closed house keeps its door in the walls and brings only fittings into r
   canopy.children[0].geometry.addEventListener('dispose', () => {
     freed = true;
   });
-  visit(200);
+  visit(260);
   assert.ok(freed);
   assert.deepEqual(row.group.children, walls);
-  visit(200, Infinity);
+  visit(260, Infinity);
   await row.settled();
   assert.ok(row.group.getObjectByName('around Shop')?.children.length);
-  visit(200, 1);
+  visit(260, 1);
   assert.deepEqual(row.group.children, walls);
   visit(41);
   await row.settled();
@@ -311,4 +311,27 @@ test('a closed house keeps its door in the walls and brings only fittings into r
   row.dispose();
   assert.equal(parent.children.length, 0);
   material.dispose();
+});
+
+test('who is set down before a shut house finds its porch and the chairs there', async () => {
+  const material = new THREE.MeshBasicMaterial(),
+    kit = { outside: material, painted: material, inside: new Proxy({}, { get: () => material }), turns: { join: () => async () => {} } },
+    comers = createWorldComers(),
+    around = {
+      porches: [{ outline: [[4, 8], [4, 10], [8, 10], [8, 8]], under: 2.6, thick: 0.3, surface: 'concrete', colour: 0xffffff, piers: { places: [] } }], // prettier-ignore
+      things: [{ thing: 'chair', places: [[6, 12, 0]] }],
+    },
+    row = standClosedHouses({ plans: [{ ...shed('A', 0, 0), around }], kit, parent: new THREE.Group(), comers, reach: 100 }),
+    camera = new THREE.PerspectiveCamera(),
+    before = { x: 6, y: 1.7, z: 55 }; // out of the round in which all is waited for, whatever it is
+  row.update(camera);
+  comers.follow(1 / 60, { x: 900, y: 1.7, z: 0 });
+  assert.equal(row.group.getObjectByName('around A'), undefined);
+  assert.equal(comers.places.shareAt(6, 0.5, 12), 0);
+  await comers.readyBefore({ ...before, look: { x: 6, z: 0 } });
+  comers.follow(1 / 60, before);
+  const porch = row.group.getObjectByName('around A');
+  assert.ok(porch.visible && porch.children.length > 1);
+  assert.equal(comers.places.shareAt(6, 0.5, 12), 1); // and whoever sits there
+  row.dispose();
 });
