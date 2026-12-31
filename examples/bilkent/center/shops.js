@@ -18,7 +18,18 @@ const tile = colour => ({ surface: 'tile', colour });
 
 /** South of the glazed street, from the west: before the lower way in, between the two, after the gable. */
 export const STREET_SOUTH = [
-  [SHOP_ROOMS.watsons, { sign: 'SİMİT CENTER', use: 'foodCounter', door: 5.2, browColor: 0x7a4a1c, floor: tile(0xd8c8a8) }],
+  [
+    SHOP_ROOMS.watsons,
+    {
+      sign: 'SİMİT CENTER',
+      use: 'foodCounter',
+      door: 5.2,
+      browColor: 0x7a4a1c,
+      floor: tile(0xd8c8a8),
+      wall: tile(0xdccfb8),
+      lamps: inset(2.4, 1.05, 0xffe2bc),
+    },
+  ],
   [SHOP_ROOMS.ipekyol, SHOP_ROOMS.desa],
   [SHOP_ROOMS.bookshop, SHOP_ROOMS.atasun, SHOP_ROOMS.toyzz],
   [SHOP_ROOMS.turkcell, SHOP_ROOMS.bodyShop],

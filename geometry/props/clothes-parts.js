@@ -2,7 +2,7 @@
  * What clothes are sold from: a rail on feet or along a wall, with room under it for what hangs there, and a figure that wears them in the window. Each stands at its joint, x along it.
  *
  * ```js
- * import { clothesRail, dressForm } from 'roamwright/geometry/props/clothes-parts.js';
+import { clothesRail, dressForm } from 'roamwright/geometry/props/clothes-parts.js';
  * import { shelfGoods } from 'roamwright/geometry/props/goods-shelves.js';
  *
  * const { hung } = clothesRail(into, { wide: 1.6 });
@@ -14,6 +14,7 @@
  * @need a rail of clothes, a mannequin in a shop's window
  * @module
  */
+import { uniformSpline } from '../../math/plane/curve.js';
 import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { standAt, within } from './craft.js';
@@ -61,6 +62,15 @@ export const clothesRail = definePart(
   },
 );
 
+// The same profile with a point more between each two, on the smooth line through them all.
+const rounded = rows =>
+  rows.flatMap((row, i) => {
+    const next = rows[i + 1];
+    if (!next) return [row];
+    const [before, after] = [rows[i - 1] ?? row, rows[i + 2] ?? next];
+    return [row, [0, 1].map(k => uniformSpline(before[k], row[k], next[k], after[k], 0.5))];
+  });
+
 /** A figure without a face on a foot of glass, a coat on it or a dress. Joint: `head`. */
 export const dressForm = definePart(
   'dressForm',
@@ -75,12 +85,12 @@ export const dressForm = definePart(
   },
   (into, own) => {
     const { high, skin, coat, skirt, legs, hem, base, detail } = own,
-      sides = detail ? 8 : 16,
+      sides = [22, 12, 8][detail] ?? 8,
       body = (stuff, color, rows, at = [0, 0, 0], flat = 0.62) =>
         within(into, stuff, own, builder =>
           turned(
             builder,
-            rows.map(([r, y]) => [r * high, y * high, 1]),
+            (detail ? rows : rounded(rows)).map(([r, y]) => [r * high, y * high, 1]),
             { sides, at, flat },
             C(color),
           ),
@@ -90,7 +100,7 @@ export const dressForm = definePart(
       casing([-0.17, 0, -0.17], [0.17, 0.012, 0.17]);
       tube([[0, 0.01, 0], [0, hem * high + 0.05, 0]], { thick: 0.022 }); // prettier-ignore
     });
-    const limb = legs === null ? [[0.016, 0.02], [0.02, 0.06], [0.031, 0.22], [0.026, 0.28], [0.045, 0.46], [0.045, 0.5]] : [[0.036, 0.03], [0.037, 0.06], [0.041, 0.27], [0.052, 0.46], [0.052, 0.5]]; // prettier-ignore
+    const limb = legs === null ? [[0.016, 0.02], [0.02, 0.06], [0.031, 0.22], [0.026, 0.28], [0.045, 0.46], [0.045, 0.5]] : [[0.036, 0.03], [0.037, 0.06], [0.041, 0.27], [0.046, 0.41], [0.042, 0.46], [0.042, 0.5]]; // prettier-ignore
     for (const s of [-1, 1]) body('cloth', legs ?? skin, limb, [s * 0.05 * high, 0, 0], 1); // prettier-ignore
     const waist = 0.6;
     body('cloth', skirt ?? coat, [[0.105, hem], [0.1, 0.52], [0.082, waist]]); // prettier-ignore

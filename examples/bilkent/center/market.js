@@ -139,7 +139,7 @@ const cafe = [
   ...[30.3, 31.8].flatMap((x, column) =>
     [33.9, 36.6, 39.3, 42, 44.7].flatMap(
       (z, row) =>
-      tables({ places: [[x, z + column * 0.12]], wide: 0.7, deep: 0.7, chairs: 2, table: { thing: 'footTable', round: false, top: 0xc49a66, metal: 0x1b1c1e }, chair: { thing: 'shellChair', color: 0xd8501c }, bears: (row + column) % 3 ? [] : [[{ thing: 'napkinBox', y: 0.76 }]] }), // prettier-ignore
+      tables({ places: [[x, z + column * 0.12]], wide: 0.7, deep: 0.7, chairs: 2, table: { thing: 'footTable', round: false, top: 0xc49a66, metal: 0x1b1c1e }, chair: { thing: 'shellChair', shell: 0xc8480f, color: 0x8a8c8e }, bears: (row + column) % 3 ? [] : [[{ thing: 'napkinBox', y: 0.76 }]] }), // prettier-ignore
     ),
   ),
   { thing: 'shadeLamp', y: 6, drop: 3.3, wide: 0.46, high: 0.2, shape: 'dome', color: 0xe0641c, lining: 0xffb060, places: [30.3, 31.8].flatMap(x => [34.8, 37.2, 40.6, 43.4].map(z => [x, z])) }, // prettier-ignore
@@ -157,7 +157,10 @@ const front = [
   { thing: 'lowWall', wide: 7.4, places: [[73.4, 64.5, 0]] },
   { thing: 'litBox', wide: 0.62, high: 0.62, y: 0.22, lit: 0x1f86c8, power: 0.6, color: 0xf2f2ee, name: { text: 'jet', capitals: false, high: 0.24, fit: 0.5, color: 0xffffff }, places: [71.4, 75.4].map(x => [x, 64.6, 0]) }, // prettier-ignore
   { thing: 'weepingFig', places: [[69.2, 66.7]] },
-  { thing: 'noticeStand', wide: 0.8, frame: 0xd8641c, places: [[71.4, 67.1, 0]] },
+  { thing: 'plinth', wide: 0.66, deep: 0.36, high: 0.72, foot: 0, color: 0xd2520f, places: [[71.4, 67, 0]] },
+  { thing: 'litBox', wide: 0.62, high: 1.05, deep: 0.1, y: 0.74, lit: 0xf0b48a, power: 0.5, color: 0x1c1c1e, name: { text: 'MONEY', high: 0.12, fit: 0.5, color: 0xc83010 }, places: [[71.4, 67, 0]] }, // prettier-ignore
+  // what is on offer this week, on pallets before the glass
+  ...[[46, 'crisps'], [57.4, 'biscuits'], [83.6, 'crisps'], [96.6, 'biscuits']].map(([x, goods]) => ({ thing: 'palletPile', goods: { goods: PILED[goods] }, places: [[x, 60.6, 0], [x + 1.9, 60.6, 0]] })), // prettier-ignore
   {
     thing: 'trolleyRow',
     count: 7,
@@ -251,7 +254,7 @@ export const market = openHall({
   ...{ name: 'market', ...cuts, things: THINGS },
   floor: FLOOR,
   own: { market4: { floor: { ...FLOOR, patches: cafeFloor } } },
-  wall: { surface: 'paint', colour: 0xd6d1c5, wear: 0.15, dado: { high: 1.1, surface: 'tile', colour: 0xb9c4bb, wear: 0.05 } },
+  wall: { surface: 'paint', colour: 0xd8cfba, wear: 0.15, dado: { high: 1.1, surface: 'tile', colour: 0xb9c4bb, wear: 0.05 } },
   ceiling: { surface: 'paint', colour: 0x675e56, high: 6 },
   lamps: { every: 5.6, power: 0.8 },
   columns: [

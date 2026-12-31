@@ -54,7 +54,18 @@ const marketFront = (from, to, door, along) => ({
 });
 const BOARD = (53 + MARKET_BAY) / 2; // the middle of the market's name over its way in
 const sign = (text, x, color, more) => ({
-  ...{ thing: 'wallName', text, high: 0.95, stroke: 0.33, out: 0.09, of: 'glow', color, y: 3.81, places: [[x, STREET[0] + 0.255, 0]] },
+  ...{
+    thing: 'wallName',
+    text,
+    high: 0.9,
+    stroke: 0.25,
+    gap: 0.4,
+    out: 0.09,
+    of: 'glow',
+    color,
+    y: 3.84,
+    places: [[x, STREET[0] + 0.255, 0]],
+  },
   ...more,
 });
 const board = (x, z, yaw, text, more) => ({
@@ -113,8 +124,8 @@ const STREET_CUTS = [STORES, 53, MARKET_BAY, MARKET_END, 138, STATION],
           // fat letters together on a white board between two white posts
           { thing: 'plinth', wide: 7.4, deep: 0.1, high: 1.25, foot: 0, color: 0xf2f1ec, y: 3.66, places: [[BOARD, STREET[0] + 0.2]] },
           { thing: 'plinth', wide: 0.34, deep: 0.3, high: 3.66, foot: 0, color: 0xf2f1ec, places: [[BOARD - 3.4, STREET[0] + 0.36], [BOARD + 3.4, STREET[0] + 0.36]] }, // prettier-ignore
-          sign('5M', BOARD - 2.5, 0x2f9a3a),
-          sign('MİGROS', BOARD + 0.95, 0xe05a24),
+          sign('5M', BOARD - 2.62, 0x0f6a1c),
+          sign('MİGROS', BOARD + 0.88, 0xc83010),
           ...overStreet(53, MARKET_BAY),
           board(54.6, 79, 0, 'ÇIKIŞ', { y: HEIGHT - 0.4, drop: 4.2 }),
         ],
