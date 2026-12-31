@@ -1582,10 +1582,6 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createEmptyDark` of `rendering/effects/empty-dark.js`: [its smallest example](rendering-effects.md#the-deep-of-the-sea-a-void-or-a-dream-with-nothing-in-it-to-stand-on).
 
-## The difference between a paved walk under avenues of trees and a square under a single tree
-
-`shadePaving` of `rendering/towns/canopy-light.js`: [its smallest example](rendering-towns.md#the-difference-between-a-paved-walk-under-avenues-of-trees-and-a-square-under-a-single-tree).
-
 ## The doors, seats and queues reachable on a network of footpaths
 
 `layPlaces` of `motion/towns/place-layout.js`: [its smallest example](motion-towns.md#the-doors-seats-and-queues-reachable-on-a-network-of-footpaths).
@@ -1741,6 +1737,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## The same face for somebody in all their clothes and years, and faces for everybody else
 
 `giveKnownPeople` of `geometry/people/known-people.js`: [its smallest example](geometry-people-g-l.md#the-same-face-for-somebody-in-all-their-clothes-and-years-and-faces-for-everybody-else).
+
+## The shade under an avenue neutral, and under the open sky blue
+
+`shadeUnderTrees` of `rendering/towns/canopy-light.js`: [its smallest example](rendering-towns.md#the-shade-under-an-avenue-neutral-and-under-the-open-sky-blue).
 
 ## The shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles
 
