@@ -82,6 +82,7 @@
     "scripts/run-tests.mjs",
     "scripts/files-at-once.mjs",
     "scripts/test-runner.sh",
+    "scripts/main-as-pushed.sh",
     "scripts/pre-commit.sh",
     "scripts/eslint-config.mjs",
     "scripts/world.mk",
