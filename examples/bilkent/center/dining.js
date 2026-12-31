@@ -54,7 +54,7 @@ const mickeys = restaurant(
 
 // ── Big Chefs: honey boards, a long bar before the kitchen under bare bulbs, books, a brown bench ──
 const OAK = 0x937f57,
-  HONEY = 0x885929;
+  HONEY = 0x885922;
 const bigChefs = restaurant(
   {
     ...{ sign: 'BIG CHEFS STUDIO', name: 'bigChefs', wide: 14.8, door: 4, browColor: 0x7a2a1c, wall: brick(0x8a5a44), ceiling: { colour: 0x55565a }, lamps: spots(2.7, 1.15) }, // prettier-ignore
@@ -140,10 +140,10 @@ const arabica = restaurant(
 );
 
 // ── Quick China: the kitchen in glossy red frames, a long counter with its chairs, small white tables ──
-const RED = 0x6a0813,
+const RED = 0x6c0010,
   LACQUER = 0x5a2016;
 const quickChina = restaurant(
-  { name: 'quickChina', floor: { surface: 'tile', tile: 0.5, colour: 0xe0d3bb, wear: 0.2 }, wall: paint(0x8d6a4c), ceiling: { ...paint(0x2b2523), high: UP }, lamps: spots(2.5, 1.2) }, // prettier-ignore
+  { name: 'quickChina', floor: { surface: 'tile', tile: 0.5, colour: 0xecdcbf, wear: 0.2 }, wall: paint(0x8d6a4c), ceiling: { ...paint(0x2b2523), high: UP }, lamps: spots(2.5, 1.2) }, // prettier-ignore
   [142, 94, 152.6, 116],
   '+x',
   [

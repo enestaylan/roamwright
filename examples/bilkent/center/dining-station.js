@@ -19,7 +19,7 @@ const BLACK = { colour: 0x232427 },
 // ── midpoint: planks and bottles over a long bar, a yellow ring of light, grey buttoned sofas ──
 const SAGE = 0x3c4a43,
   MUSTARD = 0xb0862f,
-  GLOSSY = 0x654324;
+  GLOSSY = 0x593c1c;
 const midpoint = south(
   152.6,
   175.6,
@@ -126,7 +126,7 @@ const CREAM = 0xe6e2da,
 const cakeMe = south(
   200.6,
   214,
-  { sign: 'CAKE ME', name: 'cakeMe', browColor: 0xe9e6df, letters: { color: 0x2b2a29 }, floor: wood(0x6a4c36), wall: paint(0x9c6321), ceiling: { colour: 0x35322f }, lamps: spots(2.6, 1.1) }, // prettier-ignore
+  { sign: 'CAKE ME', name: 'cakeMe', browColor: 0xe9e6df, letters: { color: 0x2b2a29 }, floor: wood(0x6a4c36), wall: paint(0x9a6217), ceiling: { colour: 0x35322f }, lamps: spots(2.6, 1.1) }, // prettier-ignore
   [
     ...barLine({
       ...{ at: [1.9, 3.2], turn: RIGHT, long: 3.4, high: 1, counter: { color: CREAM, top: CREAM, of: 'stone', panel: 1.7 } },
@@ -198,7 +198,7 @@ const kafesFirin = north(
 );
 
 // ── Pizza Il Forno: a bar of planks under a timber frame, white chairs at black-brown tables on squares ──
-const PLANK = 0x775029;
+const PLANK = 0x744e23;
 const pizza = north(
   184,
   194,
@@ -272,7 +272,7 @@ const cozinha = north(
 );
 
 // ── Keffçe: dark brick with black arches of iron, chairs in dusty pink, walnut tables set with plates, pots in a row ──
-const PINK = 0x57352b,
+const PINK = 0x5d2d22,
   WALNUT = 0x553a29;
 const keffce = north(
   204,
