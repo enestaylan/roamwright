@@ -285,12 +285,12 @@ console.log(mends.length > 3, mends[0].surface); // true 'asphalt'
 
 **Gives back:** Areas for `layGround`. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
 
-## Bare earth where something was torn down, with a ragged edge, patches, wheel marks and weeds
+## Bare earth where something was torn down or a bank was cut, with a ragged edge, patches, wheel marks, washed fans, scree and weeds
 
-`bareLot` of `geometry/ground/bare-lot.js` ([Parts](part.md)). Ground laid bare: the lot where a house was torn down, a yard that lorries turn in, a field kept for parking. Nothing about it is drawn with a ruler: the earth ends in tongues over each other, each a shade darker and farther out, it is lighter here and darker there, wheels have left their marks, grass has come back in places, and weeds stand along the rim. It gives the rows for what lays the ground, for its cover and for its plants. Worker-safe.
+`bareLot` of `geometry/ground/bare-lot.js` ([Parts](part.md)). Ground laid bare: the lot where a house was torn down, a yard that lorries turn in, a field kept for parking. Nothing about it is drawn with a ruler: the earth ends in tongues over each other, each a shade darker and farther out, it is lighter here and darker there, rain has washed it down a slope in fans and stones have rolled to the foot of it, wheels have left their marks, grass has come back in places, and weeds stand along the rim. It gives the rows for what lays the ground, for its cover and for its plants. Worker-safe.
 
 ```js
-import { bareLot } from 'roamwright/geometry/ground/bare-lot.js';
+import { bareLot, brokenRelief } from 'roamwright/geometry/ground/bare-lot.js';
 
 const lot = bareLot({
   outline: [[0, 0], [2, 24], [31, 26], [34, 3]],
@@ -299,9 +299,20 @@ const lot = bareLot({
   wheels: [[[4, 3], [14, 9], [18, 22]]],
 });
 console.log(lot.areas.length, lot.cover.length, lot.rows.length); // for createLaidLand, createNaturalCover and plantWays
+
+// the broken face of a cut bank: no turf round it, two fans of fine earth, and stones that rolled down to its foot
+const face = bareLot({
+  ...{ outline: [[0, 0], [2, 24], [31, 26], [34, 3]], turf: null, weeds: [] },
+  runs: [{ line: [[8, 4], [10, 20]], width: 5 }, { line: [[22, 6], [21, 23]], width: 3, light: 0.9 }],
+  scree: { foot: [[2, 23], [31, 25]] },
+});
+console.log(face.seams.length); // for buildRockOutcrop
+const worn = bareLot({ at: [40, 12, 4], turf: null }); // a small worn place on a dry hill
+const lift = brokenRelief({ outline: face.cover[0].points, humps: [[9, 12, 7, 1.4]], gullies: [{ line: [[16, 2], [15, 24]], width: 4, deep: 0.8 }] });
+console.log(worn.areas.length, lift(9, 12)); // what to add to the height of the slope there
 ```
 
-**Gives back:** `areas` of the laid ground, `cover` for `areas` of `createNaturalCover`, `rows` for `ways` of `plantWays`, and `within`, the outline of the part where nothing stands. **Shown by:** [bilkent/data/since-the-map.js](../../examples/bilkent/data/since-the-map.js).
+**Gives back:** `areas` of the laid ground, `cover` for `areas` of `createNaturalCover`, `rows` for `ways` of `plantWays`, `seams` for `buildRockOutcrop`, and `within`, the outline of the part where nothing stands. **Shown by:** [bilkent/around/east-hill.js](../../examples/bilkent/around/east-hill.js), [bilkent/around/west-bank.js](../../examples/bilkent/around/west-bank.js).
 
 ## Car parks laid nearly level on a slope, at one height with their lanes and with the road beside them
 

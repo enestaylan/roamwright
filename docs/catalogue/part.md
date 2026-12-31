@@ -2382,6 +2382,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `sternLantern` of `geometry/ships/ship-stores.js`: [its smallest example](geometry-ships.md#a-ships-lanterns-flag-fenders-nets-and-stores).
 
+## A shop fitted out as I remember it: its shelves, tables, window and desk, not in even rows
+
+`wallBays` of `geometry/rooms/shop-sets.js`: [its smallest example](geometry-rooms.md#a-shop-fitted-out-as-i-remember-it-its-shelves-tables-window-and-desk-not-in-even-rows).
+
 ## A shop or a coffee house: a menu board, a queue, tables, tub chairs and bins
 
 `menuBoard` of `geometry/props/shop-parts.js`: [its smallest example](geometry-props-s-z.md#a-shop-or-a-coffee-house-a-menu-board-a-queue-tables-tub-chairs-and-bins).
@@ -3198,9 +3202,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `drowning` of `geometry/land/earth-drowning.js`: [its smallest example](geometry-land-a-f.md#banks-ramps-and-fords-that-go-under-as-the-water-rises).
 
-## Bare earth where something was torn down, with a ragged edge, patches, wheel marks and weeds
+## Bare earth where something was torn down or a bank was cut, with a ragged edge, patches, wheel marks, washed fans, scree and weeds
 
-`bareLot` of `geometry/ground/bare-lot.js`: [its smallest example](geometry-ground.md#bare-earth-where-something-was-torn-down-with-a-ragged-edge-patches-wheel-marks-and-weeds).
+`bareLot` of `geometry/ground/bare-lot.js`: [its smallest example](geometry-ground.md#bare-earth-where-something-was-torn-down-or-a-bank-was-cut-with-a-ragged-edge-patches-wheel-marks-washed-fans-scree-and-weeds).
 
 ## Bare rock, scree and old snow where a slope is too steep for grass
 

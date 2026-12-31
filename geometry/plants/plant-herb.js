@@ -25,12 +25,12 @@ const STEM = linear(0x5f7336),
   POD = linear(0x8a5a4c),
   ALL_OPEN = [0.86, 0.86, 1], // a raceme's season unless its kind tells one
   BARREN_TOP = 0.92, // how far up a stem that does not flower its leaves stand
-  // How much of a plant each ring keeps: its leaves, whether a leaf is drawn in its leaflets, its petals and florets, and how
+  // How much of a plant each ring keeps: its leaves, whether a leaf is drawn in its leaflets (or, a long feather, in the few its kind keeps), its petals and florets, and how
   // much broader what is left is drawn so that the plant keeps its cover and its colour
   MADE_OUT = 0.003, // metres of half-width a stalk has to have to be seen by itself beyond the middle ring
   KEPT = Object.freeze([
     Object.freeze({ leaves: 1, parts: 1, florets: 1, broad: 1, stalks: 1 }),
-    Object.freeze({ leaves: 0.7, parts: 0, florets: 0.5, broad: 1.25, stalks: 0.6 }),
+    Object.freeze({ leaves: 0.7, parts: 0, feather: 1, florets: 0.5, broad: 1.25, stalks: 0.6 }),
     Object.freeze({ leaves: 0.45, parts: 0, florets: 0, broad: 1.8, stalks: 0.34 }),
   ]);
 
@@ -66,7 +66,8 @@ function frond(shape, spec, kept, { at, heading, size, colour, light, outward })
       });
     return;
   }
-  if (!spec.parts || !kept.parts) {
+  const parts = kept.parts ? spec.parts : kept.feather ? spec.feather : 0;
+  if (!parts) {
     shape.leaf({
       at: foot,
       way,
@@ -90,8 +91,10 @@ function frond(shape, spec, kept, { at, heading, size, colour, light, outward })
     bend = point(0.5),
     end = point(0.92),
     joint = t => onStalk(foot, bend, end, 0.5, 0.92, t),
-    pairs = Math.floor(spec.parts / 2);
-  shape.stalk([foot, bend, end], [0.0011, 0.0009, 0.0004], { colour, part, light, tint: 0.55 });
+    pairs = Math.floor(parts / 2),
+    // fewer leaflets, each broader: the feather keeps its cover and the light between them
+    broad = 1 + (spec.parts / parts - 1) * 0.6;
+  if (kept.parts) shape.stalk([foot, bend, end], [0.0011, 0.0009, 0.0004], { colour, part, light, tint: 0.55 });
   for (let k = 0; k < pairs; k++) {
     const t = 0.28 + (k / pairs) * 0.6;
     for (const side of [-1, 1])
@@ -99,7 +102,7 @@ function frond(shape, spec, kept, { at, heading, size, colour, light, outward })
         at: joint(t),
         way: direction(heading + side * 0.95, Math.PI / 2 - lift * 0.6 + spec.droop * t),
         length: spec.width * size * 2.3 * (1 - Math.abs(t - 0.5) * 0.7),
-        width: spec.width * size * 0.52,
+        width: spec.width * size * 0.52 * broad,
         colour,
         tint: 0.55,
         part,
@@ -111,7 +114,7 @@ function frond(shape, spec, kept, { at, heading, size, colour, light, outward })
     at: joint(0.76),
     way: direction(heading, Math.PI / 2 - lift + spec.droop * 1.4),
     length: length * 0.26,
-    width: spec.width * size * 0.62,
+    width: spec.width * size * 0.62 * broad,
     colour,
     tint: 0.55,
     part,

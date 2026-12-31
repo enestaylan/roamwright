@@ -28,7 +28,7 @@ const INNER = 416, // from where on the country's patches lie
 // What nobody waters of the campus's own land: the hills south of it and east of the road round the Mayfest lawn, and its northern and western edge. They are the steppe they run out into, as
 // the photographs from the car park and from the air show.
 export const DRY = [
-  '385,40 412,-20 330,-150 300,-260 380,-460 460,-460 460,790 90,790 105,690 200,560 265,380 256,200 250,166 300,142 338,112 360,82',
+  '385,40 412,-20 330,-150 300,-260 380,-460 460,-460 478,-300 540,-190 512,-60 575,40 640,160 598,300 655,430 590,560 612,690 540,790 90,790 105,690 200,560 265,380 256,200 250,166 300,142 338,112 360,82',
   '-460,-460 -375,-460 -380,418 -460,450',
 ];
 
@@ -44,9 +44,24 @@ export const SOUTH_FIELD = {
 // What the dry land is made of, in the same tones on either side of the campus's border.
 const DRIED = { grass: 0x76784e, straw: 0x948a6b, earth: 0x86765c, stones: 0x958c7e };
 
-// Slopes set with young pines, some of them on the campus's own land: the hill behind the Mayfest lawn, and the valley east of the boulevard, as far as one comes, from the traffic lights to the
-// gate of the east campus.
-const HILL = readMapLine('416,55 470,-15 570,60 570,700 122,700 130,690 215,560 282,385 276,205 318,158 354,122 378,90'),
+// Slopes set with young pines, some of them on the campus's own land: the hill behind the Mayfest lawn, close rows at its eastern edge (north/51) and thin, gapped ones south of the
+// open ground; and the valley east of the boulevard, as far as one comes, from the traffic lights to the gate of the east campus.
+const HILLS = [
+    {
+      points: readMapLine('424,86 446,60 470,-15 570,60 566,180 520,240 462,214 432,142 420,118'),
+      apart: 5,
+      sizes: [0.2, 0.5],
+      stray: 0.45,
+      gaps: 0,
+    },
+    {
+      points: readMapLine('446,216 520,244 570,190 570,700 122,700 130,690 215,560 282,385 318,330 348,304 382,240'),
+      apart: 8,
+      sizes: [0.2, 0.6],
+      stray: 0.95,
+      gaps: 46,
+    },
+  ],
   VALLEY = readMapLine('1200,-1330 1236,-1275 1268,-1168 1264,-850 1412,-190 1560,-190 1430,-850 1420,-1200 1330,-1420');
 
 const roads = [...ROUND_ROADS, ...FAR_ROADS],
@@ -102,11 +117,11 @@ function standAround() {
     planted: [
       ...patches.filter(({ cover }) => cover === DRY_COVERS.pines),
       ...farWoods().map(points => ({ points })),
-      ...[HILL, VALLEY].map(points => ({ points, apart: 9, sizes: [0.22, 0.6] })), // low and thick on the ground, some no taller than a bush
+      ...[...HILLS, { points: VALLEY, apart: 9, sizes: [0.22, 0.6] }], // low and thick on the ground, some no taller than a bush
     ],
     inside: (x, z) =>
       !isHere([x, z]) ||
-      (!isOut([x, z], 10) && !insidePolygon(HILL, x, z)) ||
+      (!isOut([x, z], 10) && !HILLS.some(({ points }) => insidePolygon(points, x, z))) ||
       isInEstates([x, z]) ||
       builtAt(x, z) ||
       bare.some(points => insidePolygon(points, x, z)),
