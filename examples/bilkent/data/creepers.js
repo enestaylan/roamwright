@@ -5,6 +5,8 @@
  */
 
 const DARK = [0.86, 0.9, 0.86], // the ivy of the shaded north courts
+  // MA's green wall at the avenue, half as light as the render beside it (south-middle 49)
+  DEEP = [0.65, 0.66, 0.66],
   LIGHT = [1.12, 1.06, 0.9]; // creeper in the sun, a little yellow
 
 /** What climbs each house: rows of `coverFronts`, by the name of its file. */
@@ -21,7 +23,9 @@ export const CREEPERS = {
     { along: '104.9,189 105,181.5', full: 0.2, tongue: 4, over: 0.3, top: -1, dead: 0.2 },
     { along: '95,172.9 82.6,172.3', full: 0.2, tongue: 5, over: 0.3, top: -1.4, dead: 0.3 },
     // Stop on the return, clear of both lines of the business faculty's name (south-middle 49).
-    { along: '95.2,199.9 99.7,200.1', full: 0.9, over: 0.4, top: -1.5, plant: 'creeper' },
+    { along: '95.2,199.9 99.7,200.1', full: 0.9, over: 0.4, top: -1.5, plant: 'creeper', colour: DEEP },
+    // and the whole wall over the benches beside it
+    { along: '94.8,207 95.2,199.9', full: 1, over: 0.3, top: -2.2, plant: 'creeper', colour: DEEP },
   ],
   t: [
     // its west side: over the porch and the café the concrete and the panes are bare, and the green begins south of them (south-middle/18, 132)
