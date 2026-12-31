@@ -25,6 +25,9 @@ import {
   BLOCK_PARK,
   BLOCK_ROW,
   CHARGING_PARK,
+  EAST_NORTH_ROW,
+  EAST_PARK,
+  EAST_SOUTH_ROW,
   PARKING,
   RESEARCH_ROWS,
   RIDGE_ROWS,
@@ -89,6 +92,9 @@ const BLOCK_ROWS = new Map([
   // in from the street west of the island with the plane tree; two bays beside the way in, the others with their noses to the house
   [BLOCK_PARK, { aisles: ['50.1,-675 50.1,-663.4', '42,-663.3 79,-663.3'], width: 6 }],
   [BLOCK_ROW, { aisles: ['1.3,-622.9 31,-664.8'], width: 6 }],
+  [EAST_NORTH_ROW, { aisles: ['139,-618.2 173.2,-617.9'], width: 6 }],
+  [EAST_SOUTH_ROW, { aisles: ['189.6,-564.1 170,-564.3'], width: 6 }],
+  [EAST_PARK, { aisles: ['200.1,-604.8 200.1,-567.3'], width: 5.4 }],
   [CHARGING_PARK, { aisles: ['106.7,-647 106.7,-629', '118,-629.2 106.7,-629.2'], width: 5.6 }],
 ]);
 const DORM_ROWS = new Map([
