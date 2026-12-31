@@ -10,13 +10,13 @@ import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 export const AT = Object.freeze({ x: 265.5, y: -56, z: -712.6 });
 
 /** The travertine that nearly all of it is of: a stuff as the faces take it, its colour sRGB. A pale cream: the paint itself, read against a white that stood in the same light. */
-export const STONE = Object.freeze({ surface: 'travertine', colour: 0xe6ddce, wear: 0.3 });
+export const STONE = Object.freeze({ surface: 'travertine', colour: 0xe8d9c0, wear: 0.3 });
 
 /** The same stone on the walls that look into the round, where no rain bleaches it: tan as it came from the quarry; what the walls' colour is multiplied by, linear. */
-export const TAN = Object.freeze([0.69, 0.6, 0.5]);
+export const TAN = Object.freeze([0.68, 0.62, 0.58]);
 
 /** The columns' drums, a little warmer than the walls. */
-export const COLUMN = Object.freeze({ ...STONE, colour: 0xe6dac6 });
+export const COLUMN = Object.freeze({ ...STONE, colour: 0xe8d6b9 });
 
 /** All of it is of one quarry: hardly a slab warmer than the next, with soft veins that wander over many. */
 export const VEINED = Object.freeze({ hues: 0.15, veins: 0.45 });
@@ -24,8 +24,8 @@ export const VEINED = Object.freeze({ hues: 0.15, veins: 0.45 });
 /** What of it is trodden more, or bleached: its floors, the steps out of doors, the round before the stage, the rows. */
 export const TRODDEN = Object.freeze({
   deck: Object.freeze({ ...STONE, wear: 0.5 }),
-  steps: Object.freeze({ ...STONE, colour: 0xd0c9bc, wear: 0.55 }),
-  yard: Object.freeze({ ...STONE, colour: 0xc8c2b8, wear: 0.45, seed: 3 }), // the large slabs before the end stairs, bleached and trodden
+  steps: Object.freeze({ ...STONE, colour: 0xd3c7b1, wear: 0.55 }),
+  yard: Object.freeze({ ...STONE, colour: 0xcac0ae, wear: 0.45, seed: 3 }), // the large slabs before the end stairs, bleached and trodden
   round: Object.freeze({ ...STONE, colour: 0xb9ae9b, wear: 0.7 }), // (the round and its rows were matched under the cloth, whose light is another)
   booth: Object.freeze({ ...STONE, colour: 0xcbbfa9, wear: 0.4 }),
 });
