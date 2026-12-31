@@ -26,7 +26,10 @@ const fromRight = looks =>
   );
 
 /**
- * @param {object} house One of `STAFF_HOUSES`. @param {(x: number, z: number) => number} groundAt The bare land.
+ * @param {object} house One of `STAFF_HOUSES`.
+ * @param {number} house.way Its number on the map. @param {string} house.name What it is called. @param {string} house.door Where its door is, `x,z`.
+ * @param {number} house.y Its ground floor, metres. @param {number[]} house.storeys How high each is, from the lowest. @param {number} house.cellars How many of them lie under the ground floor.
+ * @param {(x: number, z: number) => number} groundAt The bare land.
  * @returns {object | null} Its plan, as `closedSquares` takes it; null for a house that is not of stone.
  */
 export function stoneHouse({ way, name, door, y, storeys, cellars }, groundAt) {
