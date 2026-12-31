@@ -111,7 +111,7 @@ import { shellPlan, baysOf } from 'roamwright/geometry/premises/shell-plan.js';
 const plan = shellPlan({ name: 'Inn', at: [0,0], outline: [[0,0],[0,8],[12,8],[12,0]], bays: baysOf(1,[['entry',4,8,1]]), looks: {entry: {windows:null}}, doors: [[6,7]], storeys:[{height:3.5}] });
 ```
 
-**Gives back:** As `shellPlan` takes them. **Shown by:** [bilkent/dorms/large.js](../../examples/bilkent/dorms/large.js), [bilkent/dorms/new.js](../../examples/bilkent/dorms/new.js).
+**Gives back:** As `shellPlan` takes them. **Shown by:** [bilkent/dorms/inside/yurt-78.js](../../examples/bilkent/dorms/inside/yurt-78.js), [bilkent/dorms/large.js](../../examples/bilkent/dorms/large.js).
 
 ## A covered bridge between two houses, storey to storey
 
@@ -485,7 +485,7 @@ const outline = [[0,0],[0,10],[25,10],[25,0]];
 const flats = panelHouse({name:'Flats',at:[0,0],outline,parts:[outline],doors:[[12,10]],wall:{surface:'render'},levels:[3,3],cellar:2.5,window:{width:1,gap:0.1},stair:{width:1,room:'stair'}});
 ```
 
-**Gives back:** Closed plan. **Shown by:** [bilkent/dorms/large.js](../../examples/bilkent/dorms/large.js).
+**Gives back:** Closed plan. **Shown by:** [bilkent/dorms/inside/yurt-78.js](../../examples/bilkent/dorms/inside/yurt-78.js), [bilkent/dorms/large.js](../../examples/bilkent/dorms/large.js).
 
 ## A picture, a board or an extinguisher on the wall of a room with slanting walls or a corner in it, and not in the air before it
 
@@ -1047,6 +1047,25 @@ build(new CityFaces(), new CityFaces()); // the small ones and the roof's, into 
 
 **Gives back:** `things`: rows as a room's, heights over the ground floor; `build` adds what is of faces.
 
+## The bedrooms of a dormitory, a hostel or a barracks along their corridor; a closed house opened with rooms
+
+`linesBetween` of `geometry/premises/residence-floor.js` ([Parts](part.md)). The floors of a house where many live: bedrooms in a row along a corridor, each with its own window, its bed on the other side than the next one's, and a closed shell opened to them without a change to its fronts. All of it is data for `readBuilding`. Worker-safe.
+
+```js
+import { bedroomsAlong, linesBetween, openShell } from 'roamwright/geometry/premises/residence-floor.js';
+import { shellPlan } from 'roamwright/geometry/premises/shell-plan.js';
+
+const shell = shellPlan({ name: 'Hostel', at: [0, 0], outline: [[0, 0], [0, 7], [12, 7], [12, 0]], doors: [[0, 1]], storeys: [{ height: 3 }] });
+const lines = linesBetween([1.5, 4.5, 7.5, 10.5], 0, 12); // the middles of its windows
+const rooms = {
+  cut: 'z', at: [2],
+  parts: [{ name: 'way', doors: [{ at: [0, 1] }] }, { cut: 'x', at: lines.slice(1, -1), parts: bedroomsAlong({ along: 'x', lines, window: 7, walk: 2, to: 'way', first: 101 }) }],
+};
+export const hostel = openShell(shell, { 0: { rooms } });
+```
+
+**Gives back:** From the smaller to the larger, both ends among them. **Shown by:** [bilkent/dorms/inside/yurt-76.js](../../examples/bilkent/dorms/inside/yurt-76.js), [bilkent/dorms/inside/yurt-78.js](../../examples/bilkent/dorms/inside/yurt-78.js).
+
 ## The corridors, halls and stairs of a school of art hung with work, with no long bare wall in the house
 
 `artSchoolDressing` of `geometry/premises/art-school-dressing.js` ([Groups and places](place.md)). The rules by which a school of art, design or architecture is dressed (`dressRoom`): what every house of today has, and along its corridors, in its halls and on its stairs the work of its students, pinned up, framed, on plinths; lockers and benches between; and no long wall left bare in any room.
@@ -1419,6 +1438,18 @@ const faces = new CityFaces();
 faces.place(wallFrame([0, 0], [12, 0], 0).frame);
 buildShutDoor(faces, { u0: 5, u1: 6.8, v0: 0, v1: 2.2 }, { thick: 0.35, leaves: 2, look: { frame: 0xe9e7e0 } });
 ```
+
+## The small things of a student residence, a hostel or a boarding house
+
+`residenceDressing` of `geometry/premises/residence-dressing.js` ([Parts](part.md)). What hangs on the walls of a house where many live: curtains and radiators at every window, a plate beside each door, notices and extinguishers along the corridors.
+
+```js
+import { residenceDressing } from 'roamwright/geometry/premises/residence-dressing.js';
+
+const style = { dressing: residenceDressing({ curtain: 0x9c2f2a, notices: ['Quiet hours\n23.00 - 07.00'] }) };
+```
+
+**Gives back:** For `style.dressing`. **Shown by:** [bilkent/dorms/inside/finishes.js](../../examples/bilkent/dorms/inside/finishes.js).
 
 ## The span across a vault or a ridge, even one turned across the shorter side
 

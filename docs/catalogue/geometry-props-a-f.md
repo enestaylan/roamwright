@@ -811,6 +811,18 @@ beatenWay(new GeometryBuilder(), told);
 wayRags(new GeometryBuilder(), { ...told, side: -1 });
 ```
 
+## A washing machine, a dryer, a built-in oven with a microwave, a bed with drawers under it
+
+`frontLoader` of `geometry/props/dwelling-parts.js` ([Parts](part.md)). What a home of today has that no other room does: a washing machine or a dryer, a column with an oven and a microwave in it, a bed on drawers. Each stands upright at its joint, x across and its front to +z; the bed lies along z, its head to -z.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { frontLoader } from 'roamwright/geometry/props/dwelling-parts.js';
+
+const into = new GeometryBuilder();
+frontLoader(into, { ajar: 0.6 }); // its round door stands open
+```
+
 ## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket, a cage for bags of rubbish
 
 `lidBin` of `geometry/props/cleaning-parts.js` ([Parts](part.md)). What a house is kept clean with: a bin with its lid, square on wheels or round with a bag in it, the folded sign that warns of a wet floor, a mop in its bucket, and the cage of bars where the bags wait to be fetched. Each stands upright at its joint, x across and its front to +z.

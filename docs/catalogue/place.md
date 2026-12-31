@@ -1702,6 +1702,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `quarterBounds` of `geometry/towns/city-skyline.js`: [its smallest example](geometry-towns-a-f.md#the-rest-of-a-town-of-today-seen-round-its-quarter-and-over-its-river).
 
+## The rooms of a student residence, a hostel, a barracks of today or a boarding school: bedrooms, a shared kitchen, a laundry, showers
+
+`bedroom` of `geometry/rooms/dwelling-uses.js`: [its smallest example](geometry-rooms.md#the-rooms-of-a-student-residence-a-hostel-a-barracks-of-today-or-a-boarding-school-bedrooms-a-shared-kitchen-a-laundry-showers).
+
 ## The round of a tram or a bus through a town, and its stops
 
 `junctionsAlong` of `motion/towns/street-rounds.js`: [its smallest example](motion-towns.md#the-round-of-a-tram-or-a-bus-through-a-town-and-its-stops).

@@ -302,6 +302,31 @@ Give a closed plan the same `around` as a house one enters, and call `closed.upd
 
 Between the two lies a house of which only the entrance hall is walked into: `hallOnlyPlan({ outline, storeys, hall, door })` (`geometry/premises/hall-only-plan.js`) makes its plan, the rooms round the hall shut and there behind their windows.
 
+**A closed house is opened** by `openShell(plan, floors, { style, lifts })` (`geometry/premises/residence-floor.js`): `floors` has the `rooms` and `stairs` of each floor by its number, 0 the ground floor, -1 the cellar. Its fronts stay as they were; painted leaves go where a door of its own stands now. A floor that is not told keeps its one empty room.
+
+## A house where many live
+
+A student residence, a hostel or a boarding school is long corridors with alike rooms, each behind a window that the front already has. `linesBetween(middles, from, to)` sets the walls midway between the windows, and `bedroomsAlong` makes the rooms between them, each for as many as it has room for (`sleepersIn`), no two neighbours alike:
+
+```js
+import { bedroomsAlong, linesBetween } from 'roamwright/geometry/premises/residence-floor.js';
+
+const lines = linesBetween([1.5, 4.5, 7.5, 10.5], 0, 12); // the middles of the windows along x
+export const floor = {
+  cut: 'z',
+  at: [2, 6],
+  parts: [
+    { name: 'kitchen', use: 'sharedKitchen', doors: ['way'] },
+    { name: 'way' },
+    { cut: 'x', at: lines.slice(1, -1), parts: bedroomsAlong({ along: 'x', lines, window: 10, walk: 6, to: 'way', first: 101 }) },
+  ],
+};
+```
+
+- One needs 2.7 x 3.2 m, two 2.7 x 4.3 m, three 4.05 x 4.4 m, between the walls. `most` lets fewer live there.
+- `sharedKitchen`, `eatingRoom`, `laundry`, `showerRoom`, `studyHall` and `televisionRoom` are what a floor shares (`geometry/rooms/dwelling-uses.js`). `bedroom({ sleepers, isMirrored, covers, left })` is one room by itself; `left: 0` is a room nobody has moved into.
+- `residenceDressing({ curtain, notices })` (`geometry/premises/residence-dressing.js`) hangs curtains and radiators at the windows, for `style.dressing`.
+
 ## Whole buildings to read
 
 `examples/bilkent/buildings/` has buildings of a university of today as such plans, one a file, each with what stands `around` it: an office tower of eight storeys, lecture rooms, laboratories round a court, a refectory over its kitchen, a café. `test/bilkent-doors-and-walls.test.js` tries every file laid there: a visitor goes in and out by each door, walking and flying, the revolving ones too, past the furniture, and is held by every outer wall on every storey. Write such a test for a place of your own, and let it count its tries.
