@@ -30,7 +30,7 @@ export const crownOver = ({ words, own }) => own?.at(-1)?.crown ?? words?.crown;
  * @typedef {object} FrontWindows
  * @property {number} [every=3] Metres from one group to the next.
  * @property {(number | object)[]} [at] In place of that, the middle of each group, metres from the wall's left end as seen from outside, below nought from its right one; one that differs from the others is told as `{ at, width, sill, ... }`,
- *   with whatever of these words it has of its own.
+ *   with whatever of these words it has of its own. Its `at` may be a list: the same window in several places.
  * @property {object[]} [of] In place of `at`, what windows stand in one bay, each `{ at, width, ... }` with `at` metres from the bay's left end: the wall has as many bays of about `every` metres as
  *   it is long, the same as its piers of that `every`.
  * @property {boolean} [mirror=false] Whether every other bay has them the other way round.
@@ -42,6 +42,8 @@ export const crownOver = ({ words, own }) => own?.at(-1)?.crown ?? words?.crown;
  * @property {boolean} [band=false] One long window from margin to margin, parted by thin posts every `every` metres.
  * @property {number} [sunk=0.18] How deep the pane lies in the wall.
  * @property {number[]} [panes=[2, 1]] Panes across and up.
+ * @property {import('./front-lights.js').FrontLight[]} [lights] In place of `panes`, its columns from left to right where they are not alike: `[{ wide: 2 }, { wide: 1, rows: [1, 1, 1], sash: 1 }]` is a
+ *   broad fixed light beside three panes over one another, the middle one in a sash.
  * @property {number} [bar=0.05] The breadth of the bars. @property {number} [frame=0x4a4642] Their colour.
  * @property {{ bars: number, thick?: number, out?: number, upright?: boolean, colour?: number, high?: number }} [guard] Thin bars before the pane, evenly apart from sill to head, or from side to
  *   side where `upright`: a shop's grille, a ground floor's bars. `thick` 0.022 and `out` of the pane 0.07 metres; of the frame's colour unless they say. With `high` they end so many metres over
@@ -49,8 +51,11 @@ export const crownOver = ({ words, own }) => own?.at(-1)?.crown ?? words?.crown;
  * @property {object[]} [rows] More windows in the same storey, over or under these: each what it says otherwise, as `{ sill, head, width, every }`.
  * @property {boolean} [backed] Glazing over a solid inner wall. Its outer pane stays when the room opens.
  * @property {string} [room] What a window shows from afar (`ROOM`); if not said, by the use and the size of the room behind it a `'hall'` or an `'office'`; `'school'` for a faculty's, with its blinds.
- * @property {{ surface?: string, colour: number }} [under] A panel under it, down to the floor or to the window below.
+ * @property {{ surface?: string, colour: number, sunk?: boolean }} [under] A panel under it, down to the floor. `sunk`, it lies as deep in the wall as the glass and goes down to the window below: with
+ *   one over another they make a single strip, whose windows may stand across a floor (`span: 2`).
  * @property {{ surface?: string, colour: number }} [over] And one over it.
+ * @property {boolean | { colour?: number, surface?: string }} [post] Where an inner wall meets the window from behind it stays one, with a post before the wall's end in the plane of the glass, in the colour
+ *   of its frame unless told. Otherwise it becomes two, with the wall's own stuff between them.
  * @property {{ out: number, high?: number, colour?: number }} [hood] A ledge over it.
  * @property {{ wide?: number, out?: number, colour?: number, surface?: string, wear?: number }} [surround] A raised frame all round its hole on the wall, 16 cm broad and 10 cm proud, in the colour of `frame` unless told.
  * @property {{ out?: number, high?: number, colour?: number }} [ledge] The slab of its sill, that throws the rain off the wall.
@@ -143,7 +148,8 @@ export function planFront(front, { length, levels, lowest = 0, ground = lowest, 
     const add = (u0, u1, words = windows) => {
       const foot = levels[storey] + words.sill,
         top = levels[Math.min(levels.length - 2, storey + words.span - 1)] + words.head;
-      if (u1 - u0 < 0.25 || taken(u0, u1, foot, top) || !isOpen((u0 + u1) / 2, storey)) return;
+      // over the last floor one that stands across the floors has nothing to end in
+      if (u1 - u0 < 0.25 || top <= foot || taken(u0, u1, foot, top) || !isOpen((u0 + u1) / 2, storey)) return;
       if ([...balconies, ...loggias].some(at => at.storey === storey && at.u0 < u1 + 0.1 && at.u1 > u0 - 0.1)) return;
       if (extra && holes.some(hole => hole.u0 < u1 && hole.u1 > u0 && hole.v0 < top && hole.v1 > foot)) return;
       if (top > levels.at(-1))
@@ -168,11 +174,13 @@ export function planFront(front, { length, levels, lowest = 0, ground = lowest, 
       (windows.of && windowsOfBays(windows, length)) ??
       Array.from({ length: count }, (_, i) => begins + i * every)) {
       const { at, ...own } = typeof place === 'number' ? { at: place } : place,
-        words = { ...windows, ...own },
-        from = (at < 0 ? length + at : at) - (words.group * words.width + (words.group - 1) * words.gap) / 2;
-      for (let k = 0; k < words.group; k++) {
-        const u0 = from + k * (words.width + words.gap);
-        add(u0, u0 + words.width, words);
+        words = { ...windows, ...own };
+      for (const middle of [at].flat()) {
+        const from = (middle < 0 ? length + middle : middle) - (words.group * words.width + (words.group - 1) * words.gap) / 2;
+        for (let k = 0; k < words.group; k++) {
+          const u0 = from + k * (words.width + words.gap);
+          add(u0, u0 + words.width, words);
+        }
       }
     }
   };
