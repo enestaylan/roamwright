@@ -142,6 +142,8 @@ const greenBeds = createOutlineField([
 // Keep the stone on soil and leave the lettering clear above the flowers.
 const [stoneX, stoneZ] = LIBRARY_STONE.at;
 const stoneFoot = { x: stoneX, z: stoneZ, radius: LIBRARY_STONE.wide / 2 + 0.25 };
+// The lower line faces the striped walk. Tall lavender in front hides it at eye level.
+const stoneApproach = { x: stoneX + 0.46, z: stoneZ + 1.55, radius: 1.3 };
 
 /** @param {number} x @param {number} z @returns {boolean} Whether what grows there is told here, so that nothing else is planted. */
 export const isPlantedHere = (x, z) => greenBeds(x, z) >= 0;
@@ -158,7 +160,7 @@ const borderRows = heightAt =>
     [...BEDS, ...rings()].map(({ by, points }) => ({ points, layers: PLANTED[by] })),
     {
       heightAt,
-      keepOff: [...RAMP_CLEAR, stoneFoot],
+      keepOff: [...RAMP_CLEAR, stoneFoot, stoneApproach],
       seed: 7,
       step: 13,
     },
