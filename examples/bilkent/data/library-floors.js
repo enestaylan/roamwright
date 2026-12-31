@@ -52,7 +52,7 @@ export const landingOf = (turkish, english) => ({
   ],
 });
 
-const strip = { line: [[LANDING[7][0], AXIS], [-35.6, AXIS]], wide: 1.5, colour: 0xb96850 }; // prettier-ignore
+const strip = { line: [[LANDING[7][0], AXIS], [-35.6, AXIS]], wide: 1.5, colour: 0xb97e69 }; // prettier-ignore
 const pods = [
   [-23.3, 17.3],
   [-20.3, 20.1],
