@@ -53,8 +53,8 @@ const mickeys = restaurant(
 );
 
 // ── Big Chefs: honey boards, a long bar before the kitchen under bare bulbs, books, a brown bench ──
-const OAK = 0xa57b4e,
-  HONEY = 0xb28a58;
+const OAK = 0xab9872,
+  HONEY = 0x966a3f;
 const bigChefs = restaurant(
   {
     ...{ sign: 'BIG CHEFS STUDIO', name: 'bigChefs', wide: 14.8, door: 4, browColor: 0x7a2a1c, wall: brick(0x8a5a44), ceiling: { colour: 0x55565a }, lamps: spots(2.7, 1.15) }, // prettier-ignore
@@ -98,7 +98,7 @@ const bigChefs = restaurant(
     { thing: 'refrigerator', places: [[14.1, 8.6, LEFT]] },
     { thing: 'bookcase', wide: 1.5, high: 2.5, wood: 0x1f1c1b, places: [[0.32, 2.4, RIGHT], [0.32, 4, RIGHT], [0.32, 20.8, RIGHT]] }, // prettier-ignore
     ...wallBench({ at: [0.45, 12], turn: RIGHT, long: 13, every: 1.85, bench: { cloth: 0x5c3823, back: 1.05 }, chairs: 2, table: { ...board(OAK), wide: 1.25, deep: 0.8 }, chair: buttoned(0xa88f72), bears: SET.flat() }), // prettier-ignore
-    ...tables({ places: [[5.4, 4.4], [5.4, 8.6], [5.4, 12.8], [5.4, 17]], ...{ wide: 1.6, deep: 0.85, chairs: 4 }, table: board(OAK), chair: padded(0x77736c, 0x3a2a20), short: [2], bears: LAID }), // prettier-ignore
+    ...tables({ places: [[5.4, 4.4], [5.4, 8.6], [5.4, 12.8], [5.4, 17]], ...{ wide: 1.6, deep: 0.85, chairs: 4 }, table: board(OAK), chair: padded(0x5c5041, 0x3a2a20), short: [2], bears: LAID }), // prettier-ignore
     ...tables({ places: [[3, 22.6], [7.2, 21.6, 0.7], [11.4, 22.8, 0.2]], ...{ wide: 1.15, chairs: 4, apart: 0.34 }, table: { thing: 'roundTable', wood: OAK }, chair: armchair(0xa07a50), bears: LAID }), // prettier-ignore
     { thing: 'shadeLamp', shape: 'dome', wide: 1.05, high: 0.62, drop: 1.05, bulb: 0.2, color: 0x7c7d7d, lining: 0xe6e2d8, y: UP, places: [[5.4, 6.5], [5.4, 14.9]] }, // prettier-ignore
     { thing: 'slatPanel', lying: true, broad: 0.13, gap: 0.02, wide: 17, high: 0.75, y: 3.3, wood: 0x8b6239, places: [[0.08, 12.4, RIGHT]] }, // prettier-ignore
@@ -140,7 +140,7 @@ const arabica = restaurant(
 );
 
 // ── Quick China: the kitchen in glossy red frames, a long counter with its chairs, small white tables ──
-const RED = 0xa3140f,
+const RED = 0x7c1a22,
   LACQUER = 0x5a2016;
 const quickChina = restaurant(
   { name: 'quickChina', floor: { surface: 'tile', tile: 0.5, colour: 0xb9afa0, wear: 0.2 }, wall: paint(0x8d6a4c), ceiling: { ...paint(0x2b2523), high: UP }, lamps: spots(2.5, 1.2) }, // prettier-ignore
@@ -167,7 +167,7 @@ const quickChina = restaurant(
     { thing: 'steelTable', wide: 1.8, places: [[17.4, 10.05]] },
     { thing: 'piercedWall', wide: 2.9, high: UP, thick: 0.12, tiers: [], color: LACQUER, places: [[3, 7.66]] },
     { thing: 'piercedWall', wide: 2.6, high: UP, thick: 0.12, tiers: [], color: LACQUER, places: [[18.9, 7.66]] },
-    { thing: 'slatPanel', wide: 6.6, high: 3.2, broad: 0.06, gap: 0.05, wood: 0x3a2119, places: [[0.08, 3.7, RIGHT]] },
+    { thing: 'slatPanel', wide: 6.6, high: 3.2, broad: 0.06, gap: 0.05, wood: 0x22201d, places: [[0.08, 3.7, RIGHT]] },
     ...tables({ places: [2, 4.4, 6.8, 15, 17.4, 19.8].flatMap((u, i) => [[u, 1.9 + 0.1 * (i % 2)], [u, 4.1]]), ...{ wide: 0.72, deep: 0.72, chairs: 2 }, table: { ...footed(0xe4e1d8, 0x9da0a2) }, chair: padded(0x1f1f21, 0x1d1b1a), short: [4], bears: LAID }), // prettier-ignore
     { thing: 'shadeLamp', shape: 'drum', wide: 0.5, high: 0.26, drop: 1.5, diffuser: true, color: RED, y: UP, places: [4.4, 11, 17.4].flatMap(u => [[u, 3]]) }, // prettier-ignore
     { thing: 'parlourPalm', places: [[21, 1.2], [21, 5.9]] }, // prettier-ignore
