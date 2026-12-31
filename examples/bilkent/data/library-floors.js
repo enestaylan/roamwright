@@ -18,7 +18,7 @@ const AXIS = DRUM_CENTRE[1],
 
 /** Double doors in brown timber with a light over them. */
 const LIGHT = { windows: { wide: 0, over: 0.5, frame: { colour: 0x8a5230 } } };
-const columns = { ...COLUMN, colour: 0xf6efda, at: COLUMNS };
+const columns = { ...COLUMN, colour: 0xf4f0e4, at: COLUMNS };
 const bins = places => ({ thing: 'wasteBin', color: BLACK, places });
 /** Books of many colours, as on the open shelves; those of the reference hall are bound in sets. */
 const STACK = { ...TALL, wood: 0xc08a40, metal: 0x24262a, full: 0.93 };
@@ -43,7 +43,7 @@ const floorPlate = (chord, turkish, english) =>
  * @returns {object} Words over those of the ground landing.
  */
 export const landingOf = (turkish, english) => ({
-  floor: { surface: 'slabPanels', seed: slabSeed([0.9, 0.3]), colour: 0xa59a8d, wear: 0.16 },
+  floor: { surface: 'slabPanels', seed: slabSeed([0.9, 0.3]), colour: 0x9f9a92, wear: 0.16 },
   things: [
     ...floorPlate(6, turkish, english),
     { thing: 'framedPicture', wide: 0.5, high: 0.7, y: 1.35, places: [8, 11].map(onLanding) },
@@ -52,7 +52,7 @@ export const landingOf = (turkish, english) => ({
   ],
 });
 
-const strip = { line: [[LANDING[7][0], AXIS], [-35.6, AXIS]], wide: 1.5, colour: 0xc8643c }; // prettier-ignore
+const strip = { line: [[LANDING[7][0], AXIS], [-35.6, AXIS]], wide: 1.5, colour: 0xbe6a4a }; // prettier-ignore
 const pods = [
   [-23.3, 17.3],
   [-20.3, 20.1],
@@ -127,7 +127,7 @@ export const wingStacks = (side, text) => ({
 
 /** The lobby of the librarian's office: marble, white walls, prints, a tall ficus and a mat before the brown door. */
 export const administration = {
-  floor: { surface: 'slabPanels', seed: slabSeed([0.6, 0.3]), colour: 0xa59a8d, wear: 0.14 },
+  floor: { surface: 'slabPanels', seed: slabSeed([0.9, 0.3]), colour: 0x9f9a92, wear: 0.14 },
   wall: { surface: 'paint', colour: 0xece9e4, wear: 0.1, dado: null, skirting: { surface: 'stone', colour: 0xb5aa9b } },
   lamps: { every: 2.8, size: 0.2, colour: 0xfff0d4 },
   serves: 'corridor',
@@ -142,7 +142,7 @@ export const administration = {
 const table = [[-5.95, 6.4, EAST], [-5.95, 0.1, EAST]]; // prettier-ignore
 /** The narrow room over the entrance, with a view of Block B: armchairs in blue and red, small tables, today's papers. */
 export const silent = {
-  floor: { surface: 'slabPanels', seed: slabSeed([1.2, 0.3]), colour: 0xc4b8a8, wear: 0.14 },
+  floor: { surface: 'slabPanels', seed: slabSeed([1.2, 0.3]), colour: 0xbdb7ad, wear: 0.14 },
   wall: { surface: 'travertinePanels', colour: 0xd2c0a2, wear: 0.12, dado: null },
   // the wall with the windows is white, straight parts and bay
   walls: [[-4, 10], [-3.1, 6], [-2.2, 4.8], [-1.8, 2], [-2.2, -0.6], [-3.1, -1.8]].map(near => ({ near, surface: 'paint', colour: 0xf1efeb })), // prettier-ignore

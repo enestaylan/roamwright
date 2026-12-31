@@ -74,9 +74,9 @@ export const hall = {
 /** The upper floors are lower than the ground floor and their lamps nearer, so these are weaker and whiter. */
 export const upper = {
   ...hall,
-  floor: { ...hall.floor, colour: 0xf0e6c4 },
+  floor: { ...hall.floor, colour: 0xeee8d4 },
   lamps: { ...hall.lamps, colour: 0xfff3d2, power: 2.7 },
-  wall: { ...hall.wall, dado: { surface: 'paint', high: 1.25, colour: 0xcfc2a6 } },
+  wall: { ...hall.wall, dado: { surface: 'paint', high: 1.25, colour: 0xcac4b4 } },
 };
 
 /** The open centre of the hall. The east-west aisle stays clear through the doors to the entrance. */

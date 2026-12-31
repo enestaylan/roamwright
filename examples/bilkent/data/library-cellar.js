@@ -11,10 +11,10 @@ import { CHAIR, MAPLE, STEEL } from './reference-hall.js';
 const AXIS = DRUM_CENTRE[1],
   MIDDLE = 4.1, // the gallery's own axis
   EAST = Math.PI / 2,
-  PINE = 0xa0602f,
+  PINE = 0xa66325,
   DARK = 0x24262a,
   IVORY = 0xf2ece0,
-  CREAM = { surface: 'slabPanels', seed: slabSeed([0.9, 0.3]), colour: 0xddcba6, wear: 0.08 },
+  CREAM = { surface: 'slabPanels', seed: slabSeed([0.9, 0.3]), colour: 0xd8cdb8, wear: 0.08 },
   VINYL = { surface: 'paint', colour: 0xd8cdc4, wear: 0.12 },
   WHITE = { surface: 'paint', colour: 0xeae6df, wear: 0.1, dado: null },
   SPOTS = { every: 2.4, size: 0.2, colour: 0xfff0d4, rim: { out: 0.02, deep: 0.015, colour: 0xe8e4da } };
@@ -30,7 +30,7 @@ export const gallery = {
     ...CREAM,
     inlays: [
       { wide: 0.62, colour: 0x2b2522 },
-      { wide: 0.42, colour: 0x7a3a26 },
+      { wide: 0.42, colour: 0x704030 },
     ]
       .map(stone => ({
         ...stone,
@@ -44,9 +44,9 @@ export const gallery = {
   },
   wall: {
     surface: 'paint',
-    colour: 0xefe3c8,
+    colour: 0xece4d4,
     wear: 0.06,
-    dado: { surface: 'paint', high: 2.36, colour: 0xefe3c8, line: { colour: 0x4d2a1b, high: 0.07 } },
+    dado: { surface: 'paint', high: 2.36, colour: 0xece4d4, line: { colour: 0x4d2a1b, high: 0.07 } },
   },
   lamps: { ...SPOTS, every: 1.9 },
   columns: { at: [-1, 1].flatMap(side => [[-11.9, 4.9], [-8.2, 5.95]].map(([x, d]) => [x, MIDDLE + side * d])), round: true, wide: 0.42, surface: 'paint', colour: 0xefe6d2 }, // prettier-ignore
@@ -69,13 +69,13 @@ const besideDoor = (([x, z], [u, v]) => {
 })(...GALLERY.slice(6, 8));
 /** The marble lobby before the gallery, the lift and the collections. */
 export const lobby = {
-  floor: { surface: 'slabPanels', seed: slabSeed([0.9, 0.3]), colour: 0xb9a684, wear: 0.1 },
+  floor: { surface: 'slabPanels', seed: slabSeed([0.9, 0.3]), colour: 0xaea492, wear: 0.1 },
   wall: { ...WHITE, colour: 0xe9e1d2 },
   lamps: SPOTS,
   things: [
     { thing: 'radiator', wide: 1.2, high: 0.62, places: [[-5.4, -9.4 + 2.5, 0]] },
     { thing: 'hoseCabinet', places: [onLanding(12)] },
-    { thing: 'framedPicture', wide: 0.62, high: 0.62, y: 1.4, places: [onLanding(9), onLanding(11)] },
+    { thing: 'framedPicture', wide: 0.62, high: 0.62, y: 1.4, places: [onLanding(9)] },
     {
       thing: 'roomSign',
       plate: { wide: 0.52, high: 0.2, from: 1.75, color: 0x4b2a1c, second: 0x4b2a1c },
@@ -149,7 +149,7 @@ const framed = Array.from({ length: 7 }, (_, i) => {
 export const yucel = {
   ...books,
   name: 'yucel',
-  floor: { surface: 'wood', colour: 0xdccfb6, wear: 0.05 },
+  floor: { surface: 'wood', colour: 0xd8cfbf, wear: 0.05 },
   lamps: { size: [0.18, 1.25], every: 2.8, colour: 0xf6f8ff, power: 2 },
   doors: [{ to: 'landing', wide: 1.65, leaves: 2, look: { of: 'wood', color: PINE, panes: [1, 2] } }],
   columns: { at: [[-26.3, 10.6], [-23.2, 16.2]], wide: 0.5, surface: 'paint', colour: 0xeae6df }, // prettier-ignore

@@ -133,7 +133,7 @@ const wing = (end, i) => {
       !isOpen && {
         name: way,
         sides: { landing: 'open' },
-        ...(isTold ? { floor: lobby.floor, wall: WHITEWASH } : {}),
+        ...(isTold ? { floor: (i === 1 ? lobby : FIRST).floor, wall: WHITEWASH } : {}),
         things: [
           ...(i === cellars && end === 'north' ? catalogue : []),
           // beside the window at the passage's end
@@ -190,7 +190,7 @@ const LANDINGS = {
 };
 const landing = i => ({
   name: 'landing',
-  wall: { surface: 'travertinePanels', colour: 0xac956c, wear: 0.15, dado: null },
+  wall: { surface: 'travertinePanels', colour: i > cellars ? 0xb4a589 : 0xac956c, wear: 0.15, dado: null },
   lamps: entrance.lamps,
   ...(i > cellars ? { columns: { ...entrance.columns, wide: 0.9, colour: 0xac956c } } : {}),
   ...LANDINGS[i],
