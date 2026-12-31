@@ -1665,6 +1665,7 @@ for (const size of [[0.6, 0.6], [0.16, 1.8], 0.15]) lampPlaces({ lamps: { size, 
 `askOfHouse` of `geometry/premises/held-plans.js` ([Parts](part.md)). The plans of the houses whose rooms a worker furnishes, sent to it once: a great house is read in a tenth of a second and has hundreds of rooms, and each of them is a job of its own.
 
 ```js
+import { askOfHouse } from 'roamwright/geometry/premises/held-plans.js';
 import { createPool } from 'roamwright/runtime/workers/pool.js';
 
 const pool = createPool(), // whose workers do `worldJobs`

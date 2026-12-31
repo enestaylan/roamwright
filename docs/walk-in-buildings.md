@@ -767,7 +767,7 @@ Where a stair arrives at the open edge of a gallery, the rail leaves its breadth
 
 A shaft normally closes the windows of its front. Set `blind: false` on a lift to keep them. For example, `lifts: [{ area: [2, 0, 4, 2.2], blind: false, cabin: { walls: 'glass' } }]` lets a rider look out through the windows of a front along z = 0. A display lift can keep its metal cabin behind the same glass. Use `windows: null` on a front that should stay shut. The shaft can project into an open court. Its cabin and doors fit the thickest wall on each side across all the floors it serves.
 
-For the parts in `geometry/premises/plan-lifts.js`, read each shaft with `readLift`, cut each storey with `withShafts` and find the fronts with `frontsOf`. Then `fitLift(shaft, { storeys, fronts, thick: 0.15 })` places the landing doors and gives the cabin measurements before `wallsOf` hangs the doors.
+For the parts in `geometry/premises/plan-lifts.js`, read each shaft with `readLift`, cut each storey with `withShafts` and find the fronts with `atOnce(frontSteps({ storeys, front, fronts, cellars }))`. Then `fitLift(shaft, { storeys, fronts, thick: 0.15 })` places the landing doors and gives the cabin measurements before `wallsOf` hangs the doors.
 
 The parts are to be had by themselves: `liftCabin` and `buttonPlate` (`geometry/props/lift-cabin.js`), how one runs (`createLiftRun`), who calls it (`createLiftCallers`), a floor that rises with whoever stands on it (`liftedField`).
 

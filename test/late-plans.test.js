@@ -21,13 +21,14 @@ function worldOf(t) {
     worldGroup = new THREE.Group(),
     comers = createWorldComers(),
     asked = [],
+    workers = createPool({ startWorkers: () => [port1], idleMs: 1e6 }),
     jobs = Object.fromEntries(Object.entries(worldJobs()).map(([job, work]) => [job, input => (asked.push(job), work(input))]));
-  t.after(() => port1.close());
+  t.after(() => workers.setIdleMs(0)); // or it waits for work, and the test's process with it
   port1.terminate = () => port1.close();
   attachWorker({ port: port2, jobs });
   keepWith(worldGroup, comers);
   return {
-    ...{ worldGroup, comers, asked, workers: createPool({ startWorkers: () => [port1], idleMs: 1e6 }) },
+    ...{ worldGroup, comers, asked, workers },
     spaces: createSpaces({ id: 'land', bound: 2000, ground: () => 0, ceiling: () => 60, waterLevel: -90 }),
     camera: new THREE.PerspectiveCamera(60, 1.6, 0.1, 5000),
     land: { uniforms: cityUniforms() },
