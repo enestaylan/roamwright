@@ -60,9 +60,13 @@ function coverOf(part, x0, z0, x1, z1) {
 export const squareKey = (i, j) => i * 8192 + j;
 /**
  * @param {number} tile As `createFiledParts` takes it.
+ * @param {number} [finest] Metres a side of the finest squares, where what is filed is smaller than a slab.
  * @returns {{ side: number, squares: Map }[]} The levels things are filed in, the finest first.
  */
-export const levelsOf = tile => SIDES.map(side => ({ side: Math.max(side, tile / 6), squares: new Map() }));
+export const levelsOf = (tile, finest = SIDES[0]) => {
+  const sides = finest < SIDES[0] ? [finest, ...SIDES] : SIDES;
+  return sides.map(side => ({ side: Math.max(side, (tile / 48) * Math.min(side, SIDES[0])), squares: new Map() }));
+};
 /** @param {ReturnType<typeof levelsOf>} levels @param {{ x0: number, z0: number, x1: number, z1: number }} box @returns {{ side: number, squares: Map }} In which of them a thing so wide is filed. */
 export function levelFor(levels, { x0, z0, x1, z1 }) {
   const wide = Math.max(x1 - x0, z1 - z0);

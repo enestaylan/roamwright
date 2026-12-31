@@ -38,6 +38,8 @@ import { layRamp } from './outdoor-ramp.js';
 const STONES_KEPT = 4096; // of the edges asked about last: a long pavement lies in many tiles, and each that is built asks for its stones again
 const LONG = 24, // metres that one part of an edge goes on at the most
   MOST = 40, // and pieces of its line in it
+  NEAR = 8, // metres a side of the squares by which a place finds what passes it
+  STONES = 1024, // of one part at the most, by which they are numbered
   BESIDE = 0.01, // metres off a line at which what stands beside it is asked for
   KERB_OVER = 0.005, // metres a kerb stands over what it holds: the edging of a pavement drawn a finger's breadth off its line would else lie in its top
   DROPPED = 0.03; // metres between its two sides under which a kerb is let down, for wheels to cross: there it stands over them ever less, and not at all where they meet
@@ -76,7 +78,9 @@ function crownHeight(crown, x, z) {
   return crown[6] * Math.max(0, 1 - (dx * dx + dz * dz) / (crown[5] * crown[5]));
 }
 
-const keyOf = (i, j) => i * 8192 + j;
+const keyOf = (i, j) => i * 8192 + j,
+  nearOf = v => Math.floor(v / NEAR),
+  nearKey = (i, j) => i * 4194304 + j;
 
 /**
  * @typedef {object} GroundHole
@@ -209,13 +213,13 @@ export function layGround({
       return wall && wall.order > rims.orderAt(x, z) ? wall.topAt(x, z) : rims.topAt(x, z);
     },
     heightAt = (x, z) => {
-      layEdges(tileX(x), tileZ(z));
+      layPassing(nearOf(x), nearOf(z));
       let top = rimAt(x, z);
       if (Number.isNaN(top)) top = beds.topAt(x, z);
       return Number.isNaN(top) ? heightOf(areaAt(x, z), x, z) : top;
     },
     isOnStone = (x, z) => {
-      layEdges(tileX(x), tileZ(z));
+      layPassing(nearOf(x), nearOf(z));
       return !Number.isNaN(rimAt(x, z)) || beds.orderAt(x, z) >= 0;
     };
 
@@ -283,6 +287,8 @@ export function layGround({
   for (const { points, y, open = false, surface = 'gravel', colour = 0x75614a, wear = 0.6 } of holes)
     for (const part of convexParts(points)) pieces.file(part, { area: { y, surface, colour, wear, isHole: true, isBare: open } });
 
+  const firstStone = filed; // every stone lies over all of these
+
   // where a line from place to place crosses the lines of the land's squares and those between their halves, metres along it: there alone its height bends
   function crossings(from, to) {
     const length = Math.hypot(to[0] - from[0], to[1] - from[1]),
@@ -322,7 +328,9 @@ export function layGround({
   const groupOf = area => area?.group ?? area;
   // An edge in parts, each laid when one first asks about its place: of a town's kerbs a tile needs a few.
   const parts = new Map(), // by the tiles they lie in, so that who builds one tile lays little of another
-    seen = new Set(), // those squares whose edges are laid
+    seen = new Set(), // those tiles whose edges are laid
+    partsNear = new Map(), // and by small squares, for who asks about one place needs no more than what passes there
+    seenNear = new Set(),
     partsOf = new Map();
   const kept = new Set(); // those whose stones are kept, the longest unasked first
   let told = 0,
@@ -353,6 +361,13 @@ export function layGround({
               list = parts.get(key);
             if (list) list.push(part);
             else parts.set(key, [part]);
+          }
+        for (let i = nearOf(x0 - spare); i <= nearOf(x1 + spare); i++)
+          for (let j = nearOf(z0 - spare); j <= nearOf(z1 + spare); j++) {
+            const key = nearKey(i, j),
+              list = partsNear.get(key);
+            if (list) list.push(part);
+            else partsNear.set(key, [part]);
           }
       }
     }
@@ -410,6 +425,16 @@ export function layGround({
     seen.add(key);
     for (const part of parts.get(key) ?? []) if (!part.isLaid) layStones(part);
   }
+  // the edges that pass by a place, not those of its whole tile
+  let nearNow = NaN;
+  function layPassing(i, j) {
+    const key = nearKey(i, j);
+    if (key === nearNow) return;
+    nearNow = key;
+    if (seenNear.has(key)) return;
+    seenNear.add(key);
+    for (const part of partsNear.get(key) ?? []) if (!part.isLaid) layStones(part);
+  }
   /** Lays one stretch of the edges near a place that nobody has asked about yet; false when all of them lie. */
   function edgesAhead(x, z) {
     const key = keyOf(tileX(x), tileZ(z)),
@@ -424,10 +449,12 @@ export function layGround({
       beams = beamsOf(part);
     if (!edge) return;
     const stands = edge.y !== undefined || edge.rise > STANDS;
-    for (const beam of beams) {
-      const { frame, length } = wallFrame(beam.from, beam.to, 0);
-      (stands ? rims : beds).file({ corners: beamOutline(beam), along: [frame.ax, frame.az], length, top: beam.top });
-    }
+    beams.forEach((beam, i) => {
+      const { frame, length } = wallFrame(beam.from, beam.to, 0),
+        // the same stone lies on top, whichever part somebody asked about first
+        order = firstStone + part.order * STONES + Math.min(i, STONES - 1);
+      (stands ? rims : beds).file({ corners: beamOutline(beam), along: [frame.ax, frame.az], length, top: beam.top, order });
+    });
   }
   const closest = [0, 0],
     grassAt = (x, z) => (areaAt(x, z)?.surface ?? base.surface) === 'grass';
@@ -452,9 +479,9 @@ export function layGround({
     });
   function growsAt(x, z, spread = 0) {
     if (!grassAt(x, z) || (spread > 0 && meetsHardGround(pieces, x, z, spread))) return false;
-    const endX = tileX(x + spread),
-      endZ = tileZ(z + spread);
-    for (let i = tileX(x - spread); i <= endX; i++) for (let j = tileZ(z - spread); j <= endZ; j++) layEdges(i, j);
+    const endX = nearOf(x + spread),
+      endZ = nearOf(z + spread);
+    for (let i = nearOf(x - spread); i <= endX; i++) for (let j = nearOf(z - spread); j <= endZ; j++) layPassing(i, j);
     return !meetsHardGround(beds, x, z, spread) && !meetsHardGround(rims, x, z, spread) && !meetsHardGround(walls, x, z, spread);
   }
   // Whether the wall beside a flight of steps, or a rim, stands before a bare step along all of it, at least as high: its face is then the one that is seen, and the
