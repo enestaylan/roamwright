@@ -518,12 +518,14 @@ export const STRIPS = [
 
 const MARIGOLDS = [0xf0bd17, 0xf4cc2c, 0xeeb410, 0xd9701a],
   BEDDING = [0xb3202a, 0xe8e4dc, 0x7a3f96, 0xc2303a];
+/** Dark red leaves clipped low, before the travertine screen of the science faculty and north of the way into the bowl. */
+export const RED_LEAVES = [0x7a2436, 0x8c2f42, 0x6a1f30];
 /** The flowers in the wall round the bowl of the science fountain, the same every summer, by the `ends` of each bed as `BOWL` tells its own: marigolds, red, white and violet ones between, and dark red leaves north of the way in. */
 export const BOWL_FLOWERS = [
   { ends: [0.15, 0.46], blossoms: MARIGOLDS },
   { ends: [0.465, 0.84], blossoms: BEDDING },
   { ends: [0.845, 1.01], blossoms: MARIGOLDS },
-  { ends: [1.09, 1.165], blossoms: [0x7a2436, 0x8c2f42, 0x6a1f30] },
+  { ends: [1.09, 1.165], blossoms: RED_LEAVES },
 ];
 
 /** Along the walks: a tree on one side or the other, and now and then a shrub. */

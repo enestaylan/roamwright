@@ -24,12 +24,12 @@ import { LOW_WALLS, POINTS, WATERS } from './data/map.js';
 import { flowersHere } from './dorms/planting.js';
 import { BENCHES_HERE, ROUNDED_HERE, buildDormThings } from './dorms/things.js';
 import { GREEN_ROUNDED, buildGreenThings } from './green/things.js';
-import { BOWL_FLOWERS, DRUM } from './data/planting.js';
+import { BOWL_FLOWERS, DRUM, RED_LEAVES } from './data/planting.js';
 import { LEVELS } from './levels.js';
 import { libraryBenches } from './library.js';
 import { BOOMS } from './data/parking-barriers.js';
 import { STAIR_DOORS } from './staff-quarter.js';
-import { BOWL, BOWL_WALL, PANELS, STATUE } from './square.js';
+import { BOWL, BOWL_WALL, COURT_WALL, PANELS, STATUE } from './square.js';
 import { tendLibraryBed } from './center/library-bed.js';
 import { centerGrounds } from './center/grounds.js';
 import { lamps as wayLamps, parapets } from './mosque/way.js';
@@ -108,11 +108,23 @@ const REDS = [0x5a1f1c, 0x7a2f24, 0x8c4a2a, 0x4a1a1c, 0x9a6a34],
 const EARTH = { surface: 'soil', colour: 0x4a3b2c, wear: 0.5 },
   COPING = 0.22, // metres, the stone round the earth of the bowl's wall
   ringAt = (r, [from, to]) => arcLine([BOWL.x, BOWL.z], r, from * Math.PI, to * Math.PI, 0.6),
-  bedOf = (ends, inset = 0) => [
-    ...ringAt(BOWL_WALL.inner + inset, ends),
-    ...ringAt(BOWL_WALL.inner + BOWL_WALL.deep - inset, ends).reverse(),
+  bedOf = (ends, inset = 0, { inner, deep } = BOWL_WALL) => [
+    ...ringAt(inner + inset, ends),
+    ...ringAt(inner + deep - inset, ends).reverse(),
   ],
-  BOWL_BEDS = BOWL_WALL.ends.map(ends => bedOf(ends));
+  COURT_BED = { inner: COURT_WALL.inner, deep: COURT_WALL.bed.deep },
+  RAISED_BEDS = [
+    ...BOWL_WALL.ends.map(ends => ({ points: bedOf(ends), top: BOWL.rows * BOWL.high + BOWL_WALL.high })),
+    { points: bedOf(COURT_WALL.bed.ends, 0, COURT_BED), top: COURT_WALL.high, colour: 0xc4b79c }, // of the screen's own stone
+  ],
+  // a wall of travertine to sit on, its coping a little over it
+  COURT_SEAT = {
+    ...{ line: ringAt(COURT_WALL.inner + COURT_WALL.seat.thick / 2, COURT_WALL.seat.ends), heads: 'none', rails: 0 },
+    wall: {
+      ...{ high: COURT_WALL.high, thick: COURT_WALL.seat.thick, stuff: ['stone', 0xb5a88f, 0.4] },
+      cope: { high: 0.07, over: 0.05, stuff: ['stone', 0xc4b79c, 0.35] },
+    },
+  };
 
 const facing = (x, z, to) => {
   const [dx, dz] = [to[0] - x, to[1] - z],
@@ -188,6 +200,7 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
     solids = buildStops(faces, groundAt);
   solids.push(...tendLibraryBed(faces, groundAt), ...buildGates(faces, groundAt, plant), ...buildSideDrives(plant));
   for (const wall of LOW_WALLS) solids.push(...buildIronFence(faces, { ...wall, line: readMapLine(wall.line), heightAt: groundAt }).solids);
+  solids.push(...buildIronFence(faces, { ...COURT_SEAT, heightAt: groundAt }).solids);
   for (const wall of parapets) solids.push(...buildIronFence(faces, { ...wall, heightAt: groundAt }).solids);
   for (const { x, y, z, up, ...post } of [...lamps, ...[...junctions, gateWarning(groundAt)].map(plant)]) {
     solids.push({
@@ -273,9 +286,9 @@ export function thingsInPaving() {
       ...{ ...EARTH, points: roundOutline(x, z, 0.95), y: terrace + 0.01 },
       edge: { width: 0.18, rise: 0.05, surface: 'granite', colour: 0x8d8c88 },
     })),
-    ...BOWL_BEDS.map(points => ({
-      ...{ ...EARTH, points, y: level('science').y + BOWL.rows * BOWL.high + BOWL_WALL.high - 0.07 },
-      edge: { width: COPING, rise: 0.07, surface: 'stone', colour: 0xa9a59c, wear: 0.35 },
+    ...RAISED_BEDS.map(({ points, top, colour = 0xa9a59c }) => ({
+      ...{ ...EARTH, points, y: level('science').y + top - 0.07 },
+      edge: { width: COPING, rise: 0.07, surface: 'stone', colour, wear: 0.35 },
     })),
   ];
 }
@@ -293,6 +306,10 @@ export const flowersAt = groundAt => [
     ...{ points: bedOf(ends, COPING + 0.05), blossoms, groundAt, seed: i + 9 },
     ...{ apart: 0.18, high: 0.27, head: 0.037, each: 4, layers: 3, leaves: 8, slim: 0.17 },
   })),
+  {
+    ...{ points: bedOf(COURT_WALL.bed.ends, COPING + 0.05, COURT_BED), blossoms: RED_LEAVES, groundAt, seed: 14 },
+    ...{ apart: 0.2, high: 0.36, head: 0.04, each: 4, layers: 3, leaves: 8, slim: 0.17 },
+  },
   ...['-183.55,183.38 -183.35,182.25 -180.4,182.6 -180.5,183.42', '-186.1,192.5 -182.5,191.5 -181.9,192.5 -185.3,193.9'].map((line, i) => ({
     points: readMapLine(line),
     groundAt,

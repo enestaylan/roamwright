@@ -93,3 +93,18 @@ test('the two edges of an engaged shaft must both end on a ridge', () => {
     /even count/,
   );
 });
+
+test('a roof that ends before the wall is tied to it by a beam behind every stand, with open sky between them', () => {
+  const free = { ...PERGOLA, roof: 2 },
+    low = Math.min(...pointsOf(free).map(([, , z]) => z));
+  assert.ok(low > WALL + 0.8, `the roof ends before the wall (${low})`);
+  const tied = pointsOf({ ...free, ties: { wide: 0.3, high: 0.4 } }).filter(([, , z]) => z < low - 0.2),
+    beams = tied
+      .map(([x]) => x)
+      .sort((a, b) => a - b)
+      .filter((x, i, all) => !i || x - all[i - 1] > 1);
+  assert.ok(tied.length > 0 && tied.every(([, , z]) => Math.abs(z - WALL) < 0.05));
+  assert.equal(beams.length, layColonnade(ROW).columns.filter(({ isPlain }) => !isPlain).length / 2, 'one behind every pair');
+  const covered = layColonnade({ ...free, roofing: { surface: 'asphalt', colour: 0x5d5a5c } });
+  assert.doesNotThrow(() => covered.build(new CityFaces()));
+});

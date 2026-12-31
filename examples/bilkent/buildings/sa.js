@@ -229,11 +229,11 @@ const frontRows = FRONT_BAYS.flatMap(({ window, pier, next }, i) =>
 
 // The bowl of the fountain as it lies in this plan: the forecourt ends at the wall round it, and goes in to its steps where that wall is open.
 const AT = { x: -60, z: 155.3, turn: -0.056 };
-const roundBowl = (half, radius) => {
-  const [x, z] = [BOWL.x + Math.cos(half * Math.PI) * radius - AT.x, BOWL.z + Math.sin(half * Math.PI) * radius - AT.z],
-    [cos, sin] = [Math.cos(AT.turn), Math.sin(AT.turn)];
-  return [x * cos - z * sin, x * sin + z * cos].map(part => +part.toFixed(3));
-};
+const inPlan = (east, south) => {
+    const [x, z, cos, sin] = [east - AT.x, south - AT.z, Math.cos(AT.turn), Math.sin(AT.turn)];
+    return [x * cos - z * sin, x * sin + z * cos].map(part => +part.toFixed(3));
+  },
+  roundBowl = (half, radius) => inPlan(BOWL.x + Math.cos(half * Math.PI) * radius, BOWL.z + Math.sin(half * Math.PI) * radius);
 const BY_BOWL = [
   ...[1.13, 1.105, BOWL_WALL.way[1]].map(half => roundBowl(half, BOWL_WALL.inner + BOWL_WALL.deep - 0.02)),
   ...[1, 0.5, 0].map(share => roundBowl(BOWL_WALL.way[0] + (BOWL_WALL.way[1] - BOWL_WALL.way[0]) * share, BOWL_WALL.inner)),
@@ -243,16 +243,10 @@ const BY_BOWL = [
 ];
 
 // The curved screen of travertine that goes on from the portico's north end round the bowl, its openings wider than its piers.
-const SCREEN = (() => {
-  const [from, to, bend] = [[-6.2, -24.3], [16.6, -44.7], 2.17], // metres it bows away from the bowl
-    [dx, dz] = [to[0] - from[0], to[1] - from[1]],
-    long = Math.hypot(dx, dz);
-  return Array.from({ length: 25 }, (_, i) => {
-    const share = i / 24,
-      off = bend * 4 * share * (1 - share);
-    return [from[0] + dx * share + (dz / long) * off, from[1] + dz * share - (dx / long) * off].map(part => +part.toFixed(3));
-  });
-})();
+const SCREEN = Array.from({ length: 25 }, (_, i) => {
+  const angle = Math.PI * (1.003 + (0.581 * i) / 24);
+  return inPlan(BOWL.x - 2.8 + Math.cos(angle) * 21.9, BOWL.z - 6.1 + Math.sin(angle) * 21.9); // measured on the satellite picture
+});
 
 /** The house as `readBuilding` takes it (docs/walk-in-buildings.md). */
 export default {
@@ -523,15 +517,15 @@ export const around = {
     { thing: 'barrelSkylight', y: 15, wide: 6.4, long: 6.12, rise: 3.2, every: 1.5, bars: 8, places: [[-25.6, 9, Math.PI / 2]] },
     // the shrubs along the wall, on both sides of the door
     ...[1, -1].flatMap(side =>
-      Array.from({ length: 26 }, (_, i) => ({
+      Array.from({ length: 19 }, (_, i) => ({
         ...{
           thing: 'clippedBush',
-          wide: 0.8 + ((i * 7) % 5) * 0.06,
-          high: 0.62 + ((i * 5) % 4) * 0.09,
-          shaggy: 0.14,
+          wide: 1.12 + ((i * 7) % 5) * 0.08,
+          high: 1.05 + ((i * 5) % 7) * 0.13, // they reach the sills of the ground floor and here and there over them
+          shaggy: 0.26,
           seed: i * 2 + (side + 1) / 2,
         },
-        places: [[...onArc(side * (8 + i * 1.3), ARC.radius - 0.95 + ((i * 3) % 4) * 0.07), i]],
+        places: [[...onArc(side * (8 + i * 1.8), ARC.radius - 0.95 + ((i * 3) % 4) * 0.07), i]],
       })),
     ),
   ],
@@ -560,14 +554,15 @@ export const around = {
   // before the door its columns are fluted and slender
   colonnades: [
     {
-      line: arcOf(42.6, -42.6, 32.4, 48),
+      line: arcOf(42.6, -42.6, 30.1, 48),
       ...{ foot: 0, high: 6.3, every: 5.75, pair: 1.2, column: { kind: 'square', broad: 0.7 } },
       ...{ plinth: { high: 0.18, out: 0.15 }, head: { high: 2, out: 0.1 }, between: { kind: 'fluted', broad: 0.55, out: 0.2 } },
       post: { high: 1.1, broad: 0.8, ...PORTICO_WHITE },
       beam: { high: 1.45, deep: 0.6, ...PORTICO_WHITE },
-      ...{ eave: { out: 1.1, clear: 1 }, joists: { every: 0.7, high: 0.3 }, roof: 'wall' }, // its roof goes back to the house
+      ...{ eave: { out: 1.1, clear: 1 }, joists: { every: 0.7, high: 0.3 } },
+      ...{ roof: 3.7, ties: { wide: 0.35, high: 0.5 }, roofing: { surface: 'asphalt', colour: 0x5d5a5c, wear: 0.6 } }, // open sky between it and the house, as from above in 2026
       ...{ surface: 'stone', colour: TRAVERTINE },
-      gap: { near: [1.92, -1.92], wide: 3, columns: { kind: 'fluted', broad: 0.42, many: 2 } },
+      gap: { near: [3.55, -3.55], wide: 3, columns: { kind: 'fluted', broad: 0.42, many: 2 } },
     },
     // and on from its north end, free of the house, as a curved screen round the bowl of the fountain
     {
