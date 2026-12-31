@@ -448,3 +448,12 @@ test('a graded apron turns with its house and meets sloping land without levelli
   assert.equal(land.heightAt(3, -1.5), 1.5);
   assert.throws(() => groundAround(plan, { aprons: [{ ...apron, follows: true }] }), /graded apron/);
 });
+
+test('steps level the land before their foot, but leave a street that slopes along it as it is', () => {
+  const outline = [[0, 0], [10, 0], [10, 8], [0, 8]], // prettier-ignore
+    flight = { from: [5, 14], to: [5, 10], y0: 0, y1: 2, width: 4 },
+    levels = more => groundAround({ outline }, { flights: [{ ...flight, ...more }] }).grades.map(({ y }) => y);
+  assert.deepEqual(levels(), [0, 2]);
+  assert.deepEqual(levels({ meets: true }), [2]);
+  assert.throws(() => groundAround({ outline, name: 'A house' }, { flights: [{ ...flight, y0: undefined }] }), /A house: a flight tells the levels of both/);
+}); // prettier-ignore
