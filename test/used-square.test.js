@@ -7,7 +7,7 @@ import { layGround } from '../geometry/ground/laid-ground.js';
 import { inSquares, strewPaving } from '../geometry/ground/strewn-paving.js';
 import { flowerBed } from '../geometry/plants/flower-bed.js';
 import { createFlowerBeds } from '../rendering/plants/flower-beds.js';
-import { standFitting } from '../geometry/towns/feet-on-ground.js';
+import { groundBearing, standFitting } from '../geometry/towns/feet-on-ground.js';
 import { boomSolids } from '../geometry/towns/parking-boom.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { SQUARE_FITTINGS } from '../geometry/towns/square-fittings.js';
@@ -174,4 +174,21 @@ test('a boom stays level between unequal kerbs and only blocks the height of its
   assert.ok(lifted.some(({ points, y0 }) => insidePolygon(points, 8, 4) && y0 > 5));
   assert.ok(lifted.every(({ points, y0 }) => !insidePolygon(points, 8, 4) || y0 > 5));
   assert.ok(lifted.some(({ points }) => insidePolygon(points, 8, 6.14)));
+});
+
+test('a drive can drop between the two feet of a boom', () => {
+  const row = { kind: 'boom', x: 0, z: 0, ax: 1, az: 0, long: 4, pick: 0.2 },
+    place = heightAt => groundBearing({ heightAt, reach: 0 })(row);
+  assert.equal(
+    place(x => (x > 0.4 && x < 3.9 ? -0.25 : 0)),
+    row,
+  );
+  assert.equal(
+    place(x => (x > 4.14 ? -0.25 : 0)),
+    null,
+  );
+  assert.equal(
+    place(x => (x > 0.1 ? -0.25 : 0)),
+    null,
+  );
 });
