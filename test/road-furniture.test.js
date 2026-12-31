@@ -169,6 +169,21 @@ test('things stand behind the kerb on their side, apart, and off what is kept cl
   assert.ok(lamps.every(item => Math.abs(roadLampLights({ ...item, y: 0 })[0].z) < 3.5));
 });
 
+test('one row of lamps stands on the island that two carriageways share', () => {
+  const things = [{ kind: 'roadLamp', every: 30, side: 'median', arms: 2 }],
+    ways = [
+      { line: [[0, 5], [240, 5]], width: 7, things }, // prettier-ignore
+      { line: [[240, -5], [0, -5]], width: 7, things: [...things] }, // prettier-ignore
+    ],
+    isOnRoad = (x, z) => x >= 0 && x <= 240 && Math.abs(Math.abs(z) - 5) <= 3.5,
+    lamps = furnishWays({ ways, isOnRoad, seed: 5 });
+  assert.ok(lamps.length >= 6 && lamps.length <= 12, `${lamps.length}`);
+  lamps.forEach((a, i) => lamps.slice(i + 1).forEach(b => assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= 18)));
+  // whoever wants them closer says so
+  const [near] = things.map(thing => ({ ...thing, apart: 0 }));
+  assert.ok(furnishWays({ ways: ways.map(way => ({ ...way, things: [near] })), isOnRoad, seed: 5 }).length > lamps.length);
+});
+
 test('a way cut by a map is one way again, and one that has other things is not', () => {
   const things = [],
     [a, b, c] = [[[0, 0], [50, 0]], [[50, 0], [90, 0]], [[90, 0], [120, 0]]]; // prettier-ignore

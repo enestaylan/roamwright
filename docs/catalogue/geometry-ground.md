@@ -107,6 +107,18 @@ fillGap({ line: [[0, 3], [0, 5]], width: 2 }, { outlines: beds }); // { line: [[
 
 **Gives back:** The new paths, each with the numbers of its door and of the way it comes to; and the ways as they were, with a point where a path meets them. A door that stands on a way already, or finds none, has no path. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/levels.js](../../examples/bilkent/levels.js).
 
+## A paved ring round a monument, a fountain or a round lawn, with bands across it
+
+`ringWalk` of `geometry/ground/ring-walk.js` ([Parts](part.md)). The walk that runs round a monument's island, a fountain or a bed: a ring of slabs crossed by darker bands at equal steps, with a lawn or anything else within. It gives areas for `layGround`; the later lie over the earlier, so what stands on the island comes after them. Worker-safe.
+
+```js
+import { ringWalk } from 'roamwright/geometry/ground/ring-walk.js';
+
+const areas = ringWalk({ x: 0, z: 0, outer: 12, inner: 10, bands: 14 });
+```
+
+**Gives back:** Rows of `areas`: the slabs, the bands, the lawn. **Shown by:** [bilkent/gate-circle-ground.js](../../examples/bilkent/gate-circle-ground.js).
+
 ## A pool or a fountain's basin of any outline in a square, a park or a garden, sunk or raised
 
 `roundOutline` of `geometry/ground/basin.js` ([Parts](part.md)). A basin of water in a ground: of any outline, sunk under the paving or standing over it, with a rim of stone and a floor. It is given as an area for `layGround` and the sheet of water that lies in it, which `createBasinWater` draws. Worker-safe. (`kerbedPool` is a square one of a house's own stones.)
@@ -285,6 +297,35 @@ console.log(mends.length > 3, mends[0].surface); // true 'asphalt'
 
 **Gives back:** Areas for `layGround`. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
 
+## Bare earth where something was torn down or a bank was cut, with a ragged edge, patches, wheel marks, washed fans, scree and weeds
+
+`bareLot` of `geometry/ground/bare-lot.js` ([Parts](part.md)). Ground laid bare: the lot where a house was torn down, a yard that lorries turn in, a field kept for parking. Nothing about it is drawn with a ruler: the earth ends in tongues over each other, each a shade darker and farther out, it is lighter here and darker there, rain has washed it down a slope in fans and stones have rolled to the foot of it, wheels have left their marks, grass has come back in places, and weeds stand along the rim. It gives the rows for what lays the ground, for its cover and for its plants. Worker-safe.
+
+```js
+import { bareLot, brokenRelief } from 'roamwright/geometry/ground/bare-lot.js';
+
+const lot = bareLot({
+  outline: [[0, 0], [2, 24], [31, 26], [34, 3]],
+  patches: [[12, 10, 6, 0.86]],
+  grown: [[27, 20, 3]],
+  wheels: [[[4, 3], [14, 9], [18, 22]]],
+});
+console.log(lot.areas.length, lot.cover.length, lot.rows.length); // for createLaidLand, createNaturalCover and plantWays
+
+// the broken face of a cut bank: no turf round it, two fans of fine earth, and stones that rolled down to its foot
+const face = bareLot({
+  ...{ outline: [[0, 0], [2, 24], [31, 26], [34, 3]], turf: null, weeds: [] },
+  runs: [{ line: [[8, 4], [10, 20]], width: 5 }, { line: [[22, 6], [21, 23]], width: 3, light: 0.9 }],
+  scree: { foot: [[2, 23], [31, 25]] },
+});
+console.log(face.seams.length); // for buildRockOutcrop
+const worn = bareLot({ at: [40, 12, 4], turf: null }); // a small worn place on a dry hill
+const lift = brokenRelief({ outline: face.cover[0].points, humps: [[9, 12, 7, 1.4]], gullies: [{ line: [[16, 2], [15, 24]], width: 4, deep: 0.8 }] });
+console.log(worn.areas.length, lift(9, 12)); // what to add to the height of the slope there
+```
+
+**Gives back:** `areas` of the laid ground, `cover` for `areas` of `createNaturalCover`, `rows` for `ways` of `plantWays`, `seams` for `buildRockOutcrop`, and `within`, the outline of the part where nothing stands. **Shown by:** [bilkent/around/east-hill.js](../../examples/bilkent/around/east-hill.js), [bilkent/around/west-bank.js](../../examples/bilkent/around/west-bank.js).
+
 ## Car parks laid nearly level on a slope, at one height with their lanes and with the road beside them
 
 `levelLots` of `geometry/ground/level-lots.js` ([Matter and motion](matter.md)). The heights of car parks on a slope: each an even ground that falls no more than a car park may, meets the roads that run through it and past it, and leaves the rest of the slope to a bank outside its kerb. Worker-safe.
@@ -387,7 +428,7 @@ const line = [
 if (nearestPathPoint(road, 100, 60, 80, near)) near.d; // metres from the road
 ```
 
-**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/dorms/clear.js](../../examples/bilkent/dorms/clear.js).
+**Gives back:** True on a hit. A miss leaves the result intact. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/data/since-the-map.js](../../examples/bilkent/data/since-the-map.js).
 
 ## How far any place lies from a town's wall or a lake's shore
 
@@ -610,7 +651,7 @@ roadsEndingOn(drives, [avenue]); // the first alone: lay it in one sheet with th
 const areas = mouthKerbs(drives, (x, z) => Math.abs(z) < 3.5, { paving: { surface: 'asphalt', colour: 0xb0ada6 } }); // or lower the kerb before it
 ```
 
-**Gives back:** The roads of which either end lies on a trunk, in their own order. **Shown by:** [bilkent/around/side-drives.js](../../examples/bilkent/around/side-drives.js), [bilkent/outskirts.js](../../examples/bilkent/outskirts.js).
+**Gives back:** The roads of which either end lies on a trunk, in their own order. **Shown by:** [bilkent/around/side-drives.js](../../examples/bilkent/around/side-drives.js), [bilkent/mosque/way.js](../../examples/bilkent/mosque/way.js).
 
 ## Steps in the open: before a door, up a park or a lane, with landings, side walls and rails
 
@@ -787,6 +828,19 @@ for (const { x, y, z, halfWide, halfDeep } of standingGround(steps).treads) cons
 ```
 
 **Gives back:** In the order they were built.
+
+## Vegetable beds or allotments with uneven edges and rows of plants
+
+`gardenPlots` of `geometry/ground/garden-plots.js` ([Parts](part.md)). Small gardens side by side, as gardeners dig them on spare ground: beds of a few metres that lie along one direction, none quite square, some green and some turned over not long ago, each with its plants in lines. It gives the rows for what lays the ground, for its cover and for its plants. Worker-safe.
+
+```js
+import { gardenPlots } from 'roamwright/geometry/ground/garden-plots.js';
+
+const plots = gardenPlots({ beds: [[0, 0, 9, 6, 0], [11, 1, 8, 6, 1]], turn: 0.13 });
+console.log(plots.areas.length, plots.rows.length); // for createLaidLand and plantWays
+```
+
+**Gives back:** As `bareLot` gives them. **Shown by:** [bilkent/data/since-the-map.js](../../examples/bilkent/data/since-the-map.js).
 
 ## What stands near a place, among thousands of things
 

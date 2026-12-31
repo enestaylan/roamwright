@@ -4,12 +4,14 @@
  * @module
  */
 import { DISHES } from './around/west-bank.js';
+import { islandLamps } from './gate-circle-ground.js';
 import { groundBearing } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { furnishWays } from 'roamwright/geometry/towns/furnished-ways.js';
 import { besideWay } from 'roamwright/geometry/towns/way-places.js';
 import { signsAstray } from 'roamwright/geometry/towns/stands-right.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
+import { BUS_STOPS } from './data/mosque-way.js';
 import { GUARD_RAIL, WORKS_ENTRIES } from './data/dry-ground.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { SAPLINGS } from './center/library-bed.js';
@@ -65,9 +67,10 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
       ax: wz,
       az: -wx,
     })),
-    stops = OTHER_STOPS.flatMap(at => {
+    // those by the mosque have slabs of their own
+    stops = [...OTHER_STOPS.map(at => [at, isFree]), ...readMapLine(BUS_STOPS).map(at => [at, () => true])].flatMap(([at, isRoom]) => {
       const spot = besideWay(ROUND_ROADS, at, { back: 3, isOnRoad });
-      return spot && isFree(spot.x, spot.z) ? [{ kind: 'stop', pick: 0.5, ...SHELTER, ...spot }] : [];
+      return spot && isRoom(spot.x, spot.z) ? [{ kind: 'stop', pick: 0.5, ...SHELTER, ...spot }] : [];
     }),
     known = campusSigns({ isFree, isOnRoad, isWay, crossings }),
     // The short stop by the lawn has a paved base and a twin-arm mast to its right.
@@ -76,6 +79,7 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
     island = { ...LOT_LAMP, x: -171.5, z: 346.4, ax: 0.8, az: -0.6, arms: 3, up: 8.25, colour: 0xdadfe2, headColour: 0x353435 },
     placed = [
       island,
+      ...islandLamps,
       // The island between the aisles of 1598 is raised above the asphalt (north/33).
       { ...LOT_LAMP, x: 239.57, z: -146.01, ax: 0.866, az: -0.5 },
       { ...LOT_LAMP, x: 260.62, z: -158.16, ax: 0.866, az: -0.5 },

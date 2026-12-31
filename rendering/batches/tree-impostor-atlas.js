@@ -202,3 +202,16 @@ export async function treeImpostorAtlasBakedBy(prototypes, options, bakeRow) {
     );
   return treeImpostorAtlasOfRows(await Promise.all(prototypes.map(rowOf)), options);
 }
+
+const ROW_COST = 4; // ordinary jobs a row is worth: 15 to 30 milliseconds on a worker
+
+/**
+ * The atlas with its rows baked by a pool's workers, one to a job (`'tree picture row'`, tree-impostor-row.js); where no worker answers the page bakes a row itself.
+ *
+ * @param {{ runOrHere: Function }} workers The page's pool (`createPool`).
+ * @param {object[]} prototypes The trees' models in the order of the rows.
+ * @param {object} options What the rows are baked with.
+ * @returns {Promise<object>} The atlas.
+ */
+export const treeImpostorAtlasBy = ({ runOrHere }, prototypes, options) =>
+  treeImpostorAtlasBakedBy(prototypes, options, (input, here) => runOrHere('tree picture row', input, here, ROW_COST));

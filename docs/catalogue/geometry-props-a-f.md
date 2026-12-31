@@ -714,6 +714,18 @@ import { beastSkull } from 'roamwright/geometry/props/bone-parts.js';
 beastSkull(into, { long: 0.5, horns: 0.35 });
 ```
 
+## A square leather armchair for a lobby, a lounge or a reading room
+
+`clubChair` of `geometry/props/club-chair.js` ([Parts](part.md)). A low square armchair in smooth hide, as reading rooms and lobbies have them: slabs of arms that rise from the front to the back, a deep seat between them, a rolled head and four short feet.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { clubChair } from 'roamwright/geometry/props/club-chair.js';
+
+clubChair(new GeometryBuilder(), { cloth: 0xb3202c });
+clubChair(new GeometryBuilder(), { each: 1.1, of: 'cloth', cloth: 0x6d6a60, rises: 0 }); // for two, in wool, its arms level
+```
+
 ## A steel arch with lettering between piers, a word round a circle, a polygonal badge with a round hole
 
 `archFrame` of `geometry/props/arch-sign.js` ([Parts](part.md)). A sign hung between two piers. The spring of its arch carries a badge. Two curved rails carry the name, each letter standing upright on its own radius. Its foot is the lowest point of the middle hoop, its back at z = 0.
@@ -884,7 +896,6 @@ bale(yard, { round: true, long: 1.2 });
 `facetedCast` of `geometry/props/faceted-cast.js` ([Parts](part.md)). A sculpture cut in flat planes: limbs, a cloak, a wing or a wave as angular masses that run into each other, as the abstract bronzes before halls and on squares of the last century have them. Each mass goes along a line, broad and thick as each of its places says, its corners set off by chance so that no two of its planes are alike.
 
 ```js
-import * as THREE from 'three';
 import { facetedCast } from 'roamwright/geometry/props/faceted-cast.js';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
 
@@ -895,10 +906,10 @@ const wave = facetedCast({
     { line: [[-2, 0.2, 0, 0.8, 0.6], [2, 0.2, 0, 0.8, 0.6]], sides: 4, rough: 0 }, // the block under it
   ],
 });
-const statue = createStatue({ figure: new THREE.Mesh(wave), tall: 3, base: null });
+const statue = createStatue({ figure: wave, tall: 3, base: null });
 ```
 
-**Gives back:** Every plane with corners of its own, so that it is lit as a plane.
+**Gives back:** Every plane with corners of its own, so that it is lit as a plane. **Shown by:** [bilkent/gate-circle.js](../../examples/bilkent/gate-circle.js).
 
 ## An arch or a gate of bones, bundles of them twisted round one another
 

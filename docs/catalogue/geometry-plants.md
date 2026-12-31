@@ -338,7 +338,7 @@ plants[0]; // { kind: 'blackPine', x, z, size, stand: 0 }
 terraceTrees([{ x: 1, z: 0 }], { rise: () => 1, heightAt: x => x / 4 }); // a tree on the nearest metre contour
 ```
 
-**Gives back:** Each plant; `stand` is the number of its row. **Shown by:** [bilkent/estates/wood.js](../../examples/bilkent/estates/wood.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
+**Gives back:** Each plant; `stand` is the number of its row. **Shown by:** [bilkent/estates/wood.js](../../examples/bilkent/estates/wood.js), [bilkent/mosque/way.js](../../examples/bilkent/mosque/way.js).
 
 ## An oak for woods and meadows, near and far
 
@@ -713,6 +713,20 @@ plantOrchards([9000, 9200, 9000, 9200], mulberry32(3), (kind, x, z, size) => pal
 
 **Gives back:** Plants those that stand in the square [x0, x1, z0, z1).
 
+## Shrubs beside a bench that leave room for whoever sits there
+
+`plantsOfBed` of `geometry/plants/bed-rows.js` ([Wholes](whole.md)). Beds of shrubs as rows of numbers, the way a worker sends them and `createPlantBeds` stands them (eight a plant: x, y, z, size, turn and three of shade): read plant by plant for whoever has to go round them, and cut back beside a bench as a gardener does, so that nobody sits in the leaves.
+
+```js
+import { cutBySeats, plantsOfBed } from 'roamwright/geometry/plants/bed-rows.js';
+
+const bed = { names: ['thicket'], rows: Float32Array.of(1.2, 0, 0, 1.6, 0, 1, 1, 1) };
+const kept = cutBySeats(bed, [{ x: 0, z: 0 }]);
+plantsOfBed(kept); // [{ name: 'thicket', x: 1.2, z: 0, size: 0.33, turn: 0 }]
+```
+
+**Gives back:** Its plants, for instance for `blocksOfPlants`. **Shown by:** [bilkent/standing.js](../../examples/bilkent/standing.js).
+
 ## Standing crops on fields: young, ripe, cut or gone over
 
 `DEFAULT_CROP_STANDS` of `geometry/plants/farm-crops.js` ([Wholes](whole.md)). How the crops of watered fields stand: which grid they are drawn on near the eye, and the look of each.
@@ -854,6 +868,8 @@ import { SHRUBS } from 'roamwright/geometry/plants/shrub-kinds.js';
 
 const kinds = Object.keys(SHRUBS);
 ```
+
+**Shown by:** [bilkent/standing.js](../../examples/bilkent/standing.js).
 
 **In `SHRUBS`:** `bramble`, `hedge`, `rose`, `thicket`, `ivyBank`, `ivyMat`, `thorn`, `sage`, `saltbush`, `broom`, `heather`, `gorse`, `spreadingJuniper`, `bush`, `clipped`, `thuja`.
 

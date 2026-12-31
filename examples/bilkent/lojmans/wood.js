@@ -4,6 +4,7 @@
  * @module
  */
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
+import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
@@ -11,6 +12,7 @@ import { mulberry32 } from 'roamwright/math/numbers/random.js';
 import { ASH_VERGES, PINE_FLOOR } from '../data/northern-verges.js';
 import { BOUGHS } from '../data/planting.js';
 import { PLAYGROUND } from './playground.js';
+import { BEHIND_KERBS } from '../data/lojman-hedges.js';
 import { LOT_ISLANDS, SLOPE_BEDS } from './slope.js';
 
 const read = readMapLine,
@@ -116,16 +118,31 @@ const UNDER = [
   { ...SHRUBS, points: read('318,-668 386,-668 384,-590 340,-480 320,-470'), apart: 4.4, kept: 0.3, size: [0.3, 0.8] },
 ];
 
-// Between the black rails and the houses of stone, half a storey below the street: self-sown trees with creeper and shrubs at their feet (lojmans/56, 58, 63).
-const BY_RAILS = {
-    ash: '146.4,-557 164.7,-556.4 176,-555.4 187.4,-553.4 198.4,-554.6 214.7,-544.6 206.4,-520.4 207.4,-512.4',
-    maple: '153.4,-557.9 181.6,-556 192.6,-556.2 212.6,-536.8',
-  },
-  AT_THEIR_FEET = [
-    read('144,-558.4 198,-558.2'),
-    read('212.4,-554.8 213.5,-545.9 211.6,-534.8'),
-    read('207.8,-525.4 206.8,-522.9 203,-514'),
-  ];
+/**
+ * Between the black rails and the houses of stone, half a storey below the street, a closed green screen has grown by itself: young trees whose crowns meet, no two as high, and shrubs
+ * and ivy under them up to the rail (lojmans/56, 58, 63). Each line runs a little behind the rail, the houses on its right.
+ */
+export const SCREENS = [
+  read('144,-558.2 198,-558'),
+  read('211.7,-534.9 213.4,-542.4 213.2,-549.9 212.3,-554.8'),
+  read('212.9,-556 212.9,-561.2 217.5,-562.6 228,-565'), // round the north corner of 45., where there is no rail (lojmans/58)
+  read('206.5,-511.5 206.6,-521.4 207.9,-525.4'),
+];
+const SELF_SOWN = ['ash', 'maple', 'ash', 'locust', 'ash'],
+  BELOW = ['ivyBank', 'thicket', 'lilac', 'underwood', 'thicket'];
+
+// `every` metres one along the screens, `back` from the rail in turn, where nothing is built or paved within `clear` metres.
+function alongScreens({ every, back, clear, kinds, size: [least, most] }, { isSoft, houses }, random) {
+  const isFree = (x, z) => isSoft(x, z) && !houses.some(points => insidePolygon(points, x, z)),
+    round = [[clear, 0], [-clear, 0], [0, clear], [0, -clear]]; // prettier-ignore
+  return SCREENS.flatMap(line => placesAlong(line, every)).flatMap(({ x, z, yaw }, i) => {
+    const off = back[i % back.length] + 0.5 * (random() - 0.5),
+      way = 0.6 * every * (random() - 0.5),
+      [px, pz] = [x + Math.cos(yaw) * off + Math.sin(yaw) * way, z - Math.sin(yaw) * off + Math.cos(yaw) * way],
+      size = least + (most - least) * random();
+    return round.every(([dx, dz]) => isFree(px + dx, pz + dz)) ? [{ kind: kinds[i % kinds.length], x: px, z: pz, size }] : [];
+  });
+}
 
 /**
  * All that grows here.
@@ -144,14 +161,26 @@ export function quarterPlants(place) {
   const isSand = ({ x, z }) => PLAYGROUND.floors.some(({ points }) => insidePolygon(points, x, z));
   const random = mulberry32(911),
     underGlass = SLOPE_BEDS.map(([x, z]) => ({ x, z, size: 0.4 + 0.5 * random() })),
-    byRails = AT_THEIR_FEET.flatMap(line => placesAlong(line, 1.3)).filter(({ x, z }) => place.isSoft(x, z)),
-    low = [...shrubs.filter(shrub => !isSand(shrub)), ...underGlass, ...byRails.map(({ x, z }) => ({ x, z, size: 0.45 + 0.4 * random() }))];
+    screen = [
+      { every: 0.95, back: [0, 0.2], kinds: BELOW.slice(0, 2), clear: 0.3, size: [0.5, 0.85] },
+      { every: 1.1, back: [1.3, 1.9], kinds: BELOW, clear: 0.4, size: [0.6, 1.15] },
+    ].flatMap(row => alongScreens(row, place, random)),
+    isFree = (x, z) => [[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].every(([dx, dz]) => place.isSoft(x + dx, z + dz)) && !place.houses.some(points => insidePolygon(points, x, z)), // prettier-ignore
+    kerbs = plantWays({
+      ways: BEHIND_KERBS.map(({ line, plants }) => ({ line: read(line), width: 0, plants })),
+      isFree,
+      clear: trees.map(({ x, z }) => ({ x, z, r: 0.45 })),
+      seed: 53,
+    }),
+    isByKerb = ({ x, z }) => kerbs.some(one => Math.hypot(one.x - x, one.z - z) < 1.5),
+    loose = [...shrubs.filter(shrub => !isSand(shrub) && !isByKerb(shrub)), ...underGlass].map(shrub => ({ ...shrub, kind: 'underwood' })),
+    low = [...loose, ...screen];
   return {
     trees: [
       ...trees,
-      ...Object.entries(BY_RAILS).flatMap(([kind, line]) => read(line).map(([x, z], i) => ({ kind, x, z, size: 0.52 + 0.06 * (i % 4) }))),
+      ...alongScreens({ every: 1.5, back: [0.4, 1.4], kinds: SELF_SOWN, clear: 0.5, size: [0.3, 0.72] }, place, random),
       ...LOT_ISLANDS.flatMap(island => island.trees),
     ],
-    low: low.map(({ x, z, size }) => ({ x, z, size, kind: 'underwood', turn: random() * 6.28 })),
+    low: [...low.map(({ kind, x, z, size }) => ({ x, z, size, kind, turn: random() * 6.28 })), ...kerbs],
   };
 }

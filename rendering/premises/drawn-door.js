@@ -10,7 +10,8 @@ import { bakeInteriorLightBuffers } from '../../math/light/interior-bake.js';
 import { createDoorRevolving } from '../../motion/rooms/door-revolving.js';
 import { createDoorSliding } from '../../motion/rooms/door-sliding.js';
 import { createDoorSwing } from '../../motion/rooms/door-swing.js';
-import { cornersOf, turnLight } from './late-light.js';
+import { bakeInteriorLightAsync } from '../light/interior-bake.js';
+import { cornersOf, lightEvenly, turnLight } from './late-light.js';
 
 const SHUT = 0.02, // radians, or shares of its way
   OUT = 0.25, // metres before the wall at which a door's face is asked for its light, so that the wall does not hide it
@@ -24,9 +25,9 @@ const SHUT = 0.02, // radians, or shares of its way
  * @param {object} o.door Of `readBuilding`.
  * @param {ReturnType<import('../../geometry/premises/building-plan.js').readBuilding>} o.building
  * @param {Record<string, THREE.Material>} o.materials `inside` of `createWalkInKit`.
- * @returns {{ group: THREE.Group, door: object, motions: object[], plate?: object, isShut: () => boolean, isClosed: () => boolean, lightBy: (lights: (object | null)[]) => void, step: (dt: number, bodies: object[]) => void, dispose: () => void }}
+ * @returns {{ group: THREE.Group, door: object, motions: object[], plate?: object, isShut: () => boolean, isClosed: () => boolean, lightBy: (lights: (object | null)[]) => void, lightSoon: (lights: (object | null)[], how: { yieldFrame: () => Promise<void>, bakeWorker?: Function }) => Promise<void>, step: (dt: number, bodies: object[]) => void, dispose: () => void }}
  *   `isShut` says whether nobody sees through it now, `isClosed` whether its leaves stand in their case; `lightBy` takes the light (`drawCell`) of the room on either side of it, a and b, null for one that is not there, and for
- *   out of doors; `plate` is what `hangDoor` says of a lift's.
+ *   out of doors; `lightSoon` does the same over some frames, and until then it keeps the light it has; `plate` is what `hangDoor` says of a lift's.
  */
 export function drawDoor({ door, building, materials }) {
   const { still, moving, kind, plate } = hangDoor(door, building),
@@ -74,53 +75,83 @@ export function drawDoor({ door, building, materials }) {
   }
   lay();
 
-  function lightBy(lights) {
+  // The corners of a mesh by the room they are lit from, a hand's breadth into it.
+  function cornersBySide({ mesh, corners }) {
     const point = new THREE.Vector3(),
       way = new THREE.Vector3(),
       { x, z, nx, nz, wall } = door,
-      out = (wall.thick ?? 0) / 2 + OUT;
-    for (const { mesh, corners } of meshes) {
-      const { position, normal, normalStride, normalScale, count } = corners,
-        inGroup = mesh.parent === group ? null : mesh.parent,
-        sides = [0, 1].map(() => ({ at: [], position: [], normal: [] })),
-        [sky, lamp] = [new Float32Array(count * 4), new Float32Array(count * 3)];
-      inGroup?.updateMatrix();
-      for (let i = 0; i < count; i++) {
-        point.fromArray(position, i * 3);
-        way.fromArray(normal, i * normalStride).multiplyScalar(normalScale);
-        if (inGroup) {
-          point.applyMatrix4(inGroup.matrix);
-          way.transformDirection(inGroup.matrix);
-        }
-        const off = (point.x - x) * nx + (point.z - z) * nz + (way.x * nx + way.z * nz) * 0.1,
-          side = sides[off > 0 ? 1 : 0],
-          shift = off > 0 ? out : -out;
-        side.at.push(i);
-        side.position.push(point.x + nx * shift, point.y, point.z + nz * shift);
-        side.normal.push(way.x, way.y, way.z);
+      out = (wall.thick ?? 0) / 2 + OUT,
+      { position, normal, normalStride, normalScale, count } = corners,
+      inGroup = mesh.parent === group ? null : mesh.parent,
+      sides = [0, 1].map(() => ({ at: [], position: [], normal: [] }));
+    inGroup?.updateMatrix();
+    for (let i = 0; i < count; i++) {
+      point.fromArray(position, i * 3);
+      way.fromArray(normal, i * normalStride).multiplyScalar(normalScale);
+      if (inGroup) {
+        point.applyMatrix4(inGroup.matrix);
+        way.transformDirection(inGroup.matrix);
       }
-      sides.forEach((side, k) => {
-        const light = lights[k];
-        if (!light || !side.at.length) return;
-        const baked = bakeInteriorLightBuffers({
-          ...light,
-          position: new Float32Array(side.position),
-          normal: new Float32Array(side.normal),
-          vertexCount: side.at.length,
-        });
-        turnLight(baked.sky, building.turn);
-        side.at.forEach((i, own) => {
-          for (let c = 0; c < 4; c++) sky[i * 4 + c] = baked.sky[own * 4 + c];
-          for (let c = 0; c < 3; c++) lamp[i * 3 + c] = baked.lamp[own * 3 + c];
-        });
+      const off = (point.x - x) * nx + (point.z - z) * nz + (way.x * nx + way.z * nz) * 0.1,
+        side = sides[off > 0 ? 1 : 0],
+        shift = off > 0 ? out : -out;
+      side.at.push(i);
+      side.position.push(point.x + nx * shift, point.y, point.z + nz * shift);
+      side.normal.push(way.x, way.y, way.z);
+    }
+    return sides.map(({ at, position: p, normal: n }) => ({ at, position: new Float32Array(p), normal: new Float32Array(n) }));
+  }
+  function layLight(mesh, count, sides, baked) {
+    const [sky, lamp] = [new Float32Array(count * 4), new Float32Array(count * 3)];
+    sides.forEach(({ at }, k) => {
+      if (!baked[k]) return;
+      turnLight(baked[k].sky, building.turn);
+      at.forEach((i, own) => {
+        for (let c = 0; c < 4; c++) sky[i * 4 + c] = baked[k].sky[own * 4 + c];
+        for (let c = 0; c < 3; c++) lamp[i * 3 + c] = baked[k].lamp[own * 3 + c];
       });
-      mesh.geometry.setAttribute('aInteriorSky', new THREE.BufferAttribute(sky, 4));
-      mesh.geometry.setAttribute('aInteriorLamp', new THREE.BufferAttribute(lamp, 3));
+    });
+    for (const [name, values, size] of [
+      ['aInteriorSky', sky, 4],
+      ['aInteriorLamp', lamp, 3],
+    ]) {
+      const own = mesh.geometry.getAttribute(name);
+      if (own) own.copyArray(values).needsUpdate = true;
+      else mesh.geometry.setAttribute(name, new THREE.BufferAttribute(values, size));
+    }
+  }
+  let lit = 0; // how often it was lit: what comes later than the next is let go
+  function lightBy(lights) {
+    lit++;
+    for (const each of meshes) {
+      const sides = cornersBySide(each),
+        baked = sides.map((side, k) => {
+          const { at, position, normal } = side;
+          return lights[k] && at.length ? bakeInteriorLightBuffers({ ...lights[k], position, normal, vertexCount: at.length }) : null;
+        });
+      layLight(each.mesh, each.corners.count, sides, baked);
+    }
+  }
+  // The same, by workers or a little in each frame: until then it keeps the light it has.
+  async function lightSoon(lights, { yieldFrame, bakeWorker }) {
+    const own = ++lit;
+    for (const { mesh } of meshes) if (!mesh.geometry.getAttribute('aInteriorSky')) lightEvenly(mesh.geometry);
+    for (const each of meshes) {
+      await yieldFrame();
+      if (own !== lit) return;
+      const sides = cornersBySide(each),
+        baked = [];
+      for (const [k, { at, position, normal }] of sides.entries())
+        baked.push(
+          lights[k] && at.length ? await bakeInteriorLightAsync({ position, normal }, { ...lights[k], yieldFrame, bakeWorker }) : null,
+        );
+      if (own !== lit) return;
+      layLight(each.mesh, each.corners.count, sides, baked);
     }
   }
   const isClosed = () => door.barred || motions.every(({ angle }) => Math.abs(angle) < SHUT);
   return {
-    ...{ group, door, motions, plate, lightBy },
+    ...{ group, door, motions, plate, lightBy, lightSoon },
     isShut: () => !isOpenToSight && isClosed(),
     isClosed,
     step(dt, bodies) {
@@ -129,6 +160,7 @@ export function drawDoor({ door, building, materials }) {
       if (hasMoved) lay();
     },
     dispose() {
+      lit++;
       group.removeFromParent();
       group.traverse(({ geometry }) => geometry?.dispose());
     },

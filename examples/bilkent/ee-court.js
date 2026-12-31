@@ -20,11 +20,10 @@ const LANDING = 16.5,
   ENDS = [-15.8, -13.8, -11.8, -9.8],
   POST = { surface: 'render', colour: 0xfffefc, wear: 0.12 };
 
-/** Three west-facing cars up to the last full storey. */
+/** Three west-facing cars, from the lowest storey to the last. */
 export const COURT_LIFTS = ENDS.slice(1).map((end, i) => ({
   area: [LANDING, ENDS[i], GLASS, end],
   door: '-x',
-  to: 2,
   blind: false,
   cabin: { walls: 'glass' },
 }));

@@ -63,6 +63,7 @@ import { climbsAlong } from './stair-walls.js';
  * @property {number} [each] Of what `fits`: the widest one may be, metres; a longer window has several side by side.
  * @property {number} [least=0] Of what `fits`: nothing where there is less room, metres.
  * @property {'back' | 'front'} [before] Of 'ceiling': before that wall of a room with a use, and looking at it, `beside` metres off.
+ * @property {number} [joins=0] Of 'window': windows no more than so many metres apart, level with each other, have one between them: a pair of curtains on one rod.
  * @property {boolean} [says] It is told what is on the plate of the room behind the door (`signsOf`), and what the house calls its use (`style.called`): `{ name: { text }, under: { text } }`.
  * @property {string} [storey] The part of it that is told the name of the storey as its `text`: `'letters'` of a `wallName`, for a number on the wall of a stair.
  * @property {object} [told] What it is told besides.
@@ -123,6 +124,7 @@ const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling', 'stair', 'seat'],
   HAIR = 0.02, // metres kept between two things
   OFF_WALL = 0.05, // metres from the wall to the back of what stands on the floor
   SILL_LEAST = 0.45, // metres: under a window lower than this no radiator goes
+  SEEN_LEAST = 0.3, // metres of a window under the room's ceiling: with less no blind, curtain or radiator goes to it
   WAY = 1.45, // metres before a door that stay free on the floor,
   SHOULDERS = 0.6, // and past its ends
   PASSAGES = ['studyCorridor'], // uses one walks through all the same: they are ways, and have no number
@@ -132,6 +134,7 @@ const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling', 'stair', 'seat'],
   BESIDE = 0.2, // and beside it, for the shoulders of who comes through
   SHIFTS = [0, 0.3, -0.3, 0.6, -0.6, 1, -1], // metres it is moved along the wall to find room
   CORNERS = [[-1, 0], [1, 0], [1, 1], [-1, 1]], // prettier-ignore
+  FOOT_LEAST = 0.9, // metres over a floor that climbs that the foot of what hangs lower than told is, at the least
   STEP = 0.4, // metres before a wall where one stands who looks at it
   LAMP = 0.75; // metres kept clear round the middle of even a small lamp
 
@@ -191,6 +194,20 @@ const signs = new WeakMap(); // by building
 // Whether a rule speaks of a room of this use.
 const isMeantFor = ({ in: where }, use, hasStair) =>
   Array.isArray(where) ? where.includes(use) : where === 'stairs' ? hasStair : !where || (where === 'rooms') === Boolean(use);
+
+// The windows of a wall, those that stand close together and level taken as one.
+function joinedWindows(holes, gap = 0) {
+  const all = holes.filter(({ kind }) => kind === 'window');
+  if (!gap) return all;
+  return [...all]
+    .sort((a, b) => a.u0 - b.u0)
+    .reduce((done, { u0, u1, v0, v1 }) => {
+      const last = done.at(-1);
+      if (last && u0 - last.u1 <= gap && Math.abs(v0 - last.v0) < 0.05 && Math.abs(v1 - last.v1) < 0.05) last.u1 = Math.max(last.u1, u1);
+      else done.push({ u0, u1, v0, v1 });
+      return done;
+    }, []);
+}
 
 // The words a rule leaves to chance.
 const drawnFrom = ({ varies = {}, oneOf = {} }, chance) => ({
@@ -398,11 +415,21 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       count++;
       return true;
     };
+    // How high a climbing floor is before a wall, `u` metres along it.
+    const floorBefore = ({ frame, offset }, u) =>
+      floorAt(frame.x + frame.ax * u + frame.nx * (offset + STEP), frame.z + frame.az * u + frame.nz * (offset + STEP));
+    // How high it hangs where the floor has climbed: as far over it as elsewhere, or lower, just under the ceiling, while its foot stays over one's hand.
+    const underLid = (x, z, y, climbs, words) => {
+      const { high } = sizeOf(words),
+        [below, above] = joint === 'top' ? [high, 0] : joint === 'middle' ? [high / 2, high / 2] : [0, high],
+        most = lidAt(x, z) - above - HAIR;
+      return y + climbs > most && most - below >= climbs + Math.min(y - below, FOOT_LEAST) ? most : y + climbs;
+    };
     // Its joint in the face of a wall, `u` metres along it.
     const onWall = ({ frame, offset }, u, y, words, { out = 0, ...tests } = {}) => {
       const [x, z] = [frame.x + frame.ax * u + frame.nx * (offset + out), frame.z + frame.az * u + frame.nz * (offset + out)],
-        climbs = at === 'wall' && rule.below === undefined ? floorAt(x + frame.nx * STEP, z + frame.nz * STEP) : 0;
-      return put(x, z, Math.atan2(frame.nx, frame.nz), y + climbs, words, tests);
+        climbs = at === 'wall' && rule.below === undefined ? floorBefore({ frame, offset: offset + out }, u) : 0;
+      return put(x, z, Math.atan2(frame.nx, frame.nz), climbs ? underLid(x, z, y, climbs, words) : y, words, tests);
     };
     const height = rule.below === undefined ? (rule.up ?? 0) : lid - rule.below;
 
@@ -436,24 +463,25 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
     else if (at === 'window')
       for (const stretch of stretches) {
         if (!stretch.isSolid) continue;
-        for (const hole of stretch.holes) {
-          if (hole.kind !== 'window') continue;
+        const windows = joinedWindows(stretch.holes, rule.joins);
+        for (const hole of windows) {
           const [u0, u1] = [Math.max(hole.u0, stretch.u0), Math.min(hole.u1, stretch.u1)],
             [low, top] = [hole.v0 - room.y, Math.min(hole.v1 - room.y, lid - 0.06)],
             // what is wider than its window ends before that of the next one along the wall, with its head
-            besides = stretch.holes
-              .filter(({ kind }) => kind === 'window')
-              .map(next => (next.u0 >= hole.u1 ? next.u0 - hole.u1 : hole.u0 - next.u1)),
+            besides = windows.map(next => (next.u0 >= hole.u1 ? next.u0 - hole.u1 : hole.u0 - next.u1)),
             clear = Math.min(...besides.filter(gap => gap >= 0)),
             many = fits && rule.each ? Math.max(1, Math.ceil(((u1 - u0) * fits) / rule.each - 0.05)) : 1,
             share = (u1 - u0) / many,
             wide = Math.min(share * (many > 1 ? Math.min(0.985, fits ?? 1) : (fits ?? 1)), share - HEADS + (many > 1 ? 0 : clear));
           if (u1 - u0 < 0.3 || (fits && wide < least)) continue;
-          if (rule.under && low < SILL_LEAST) continue;
+          if (top - low < SEEN_LEAST) continue; // it stands over the dropped ceiling, or all but a strip of it
           for (let i = 0; i < many; i++) {
             const u = u0 + ((i + 0.5) * (u1 - u0)) / many;
-            if (rule.under) onWall(stretch, u, 0, fits ? { wide, [tall]: Math.min(0.6, low - 0.2) } : {});
-            else onWall(stretch, u, top + (rule.up ?? 0), fits ? { wide, [tall]: top - low + (rule.up ?? 0) } : {}, { hangs: true });
+            if (rule.under) {
+              // on the higher step where the floor climbs below it, if enough of the wall is left there
+              const foot = Math.max(...[-1, 0, 1].map(side => floorBefore(stretch, u + (side * wide) / 2)));
+              if (low - foot >= SILL_LEAST) onWall(stretch, u, foot, fits ? { wide, [tall]: Math.min(0.6, low - foot - 0.2) } : {});
+            } else onWall(stretch, u, top + (rule.up ?? 0), fits ? { wide, [tall]: top - low + (rule.up ?? 0) } : {}, { hangs: true });
           }
         }
       }

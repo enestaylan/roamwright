@@ -88,7 +88,7 @@ export const AUDIENCE = {
     recipe: {
       floor: { part: raisedRows, open: 'shell', floor: 0x9d9b95, edge: 0x7d7b76 },
       shell: { part: standShell },
-      seats: { part: shellSeats, on: 'floor.rows', wide: null },
+      seats: { part: shellSeats, on: 'floor.rows', wide: null, deep: 0.4 }, // (its own depth: without one it takes that of the whole, a row's)
     },
   },
   shellSeats: {

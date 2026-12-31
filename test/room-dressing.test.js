@@ -72,6 +72,14 @@ test('every room of today has its switch by the door, a blind in each window and
     assert.ok(told.wide > 1 && told.wide <= 2.05 && told.high > 1.7 && told.drawn >= 0 && told.drawn <= 0.8);
 });
 
+test('a window over the dropped ceiling of a room has no blind and no radiator in it', () => {
+  const { dressed } = read({
+    front: { windows: { every: 4, width: 2.6, sill: 2.7, head: 3.3 } },
+    storeys: [{ height: 3.6, name: '1', rooms: { name: 'greek', use: 'classroom', ceiling: { high: 2.6 }, doors: [{ at: [0, 7.2] }] } }],
+  });
+  assert.ok(!dressed('greek', DRESSINGS.today).some(({ thing }) => thing === 'windowBlind' || thing === 'radiator'));
+});
+
 test('the same room is dressed the same, another otherwise', () => {
   const { dressed } = read();
   assert.deepEqual(dressed('greek', DRESSINGS.today, { seed: 3 }), dressed('greek', DRESSINGS.today, { seed: 3 }));
@@ -260,4 +268,23 @@ test('what stands along a wall hides nothing that hangs on it', () => {
   assert.deepEqual([...new Set(all.map(({ thing }) => thing))], ['noticeBoard', 'showcase', 'framedPicture']);
   for (const { x, z, yaw } of cases)
     for (const each of all) if (each.thing !== 'showcase' && Math.abs(each.yaw - yaw) < 0.1 && Math.abs(each.z - z) < 1) assert(Math.abs(each.x - x) > 0.7, `${each.thing} at ${each.x}, the case at ${x}`); // prettier-ignore
+});
+
+test('whoever comes to a rail over another stands on the floor before it, once', () => {
+  const standsOf = things => {
+      const building = readBuilding({
+          ...{ name: 'shop', outline: [[0, 0], [0, 8], [10, 8], [10, 0]] }, // prettier-ignore
+          storeys: [{ height: 3.4, rooms: { name: 'shop', things, doors: [{ at: [5, 8] }] } }],
+        }),
+        [room] = building.rooms;
+      return { floor: room.y, stands: fitRoom(building, room, buildCell(building, building.cells[0]).floors.get(room.id)).stands };
+    },
+    rail = { thing: 'clothesRail', wall: true, wide: 1.4, high: 1, foot: 0.1, places: [[5, 0.12, 0]] },
+    low = standsOf([rail]),
+    both = standsOf([rail, { ...rail, y: 1.135 }]),
+    high = standsOf([{ ...rail, y: 1.135 }]);
+  assert.ok(low.stands.length > 0);
+  assert.equal(both.stands.length, low.stands.length);
+  for (const { floor, stands } of [low, both, high])
+    for (const { y } of stands) assert.ok(Math.abs(y - floor) < 0.02, `${y - floor} m over the floor`);
 });

@@ -191,7 +191,7 @@ const seats = [
   ...table(wallN.at(3.35, 1.35), { chairs: 2, turn: 0.6, wide: 0.7 }),
   // along the glass towards the veranda, on the dark carpet
   ...table([4.5, -3.6], { chairs: 3, turn: 0.4 }),
-  ...table([5.9, -2.6], { chairs: 3, turn: 1.6 }),
+  ...table([5.35, -2.5], { chairs: 3, turn: 1.6 }),
   ...table([3.45, -5.05], { chairs: 2, turn: 0.9, wide: 0.7 }),
   // the wing
   { thing: 'sofa', ...OLIVE, cloth: 0x3f4a2c, places: [[8.95, 0, -1.06], [7.3, 0.2, 1.28]] }, // prettier-ignore
@@ -296,7 +296,7 @@ const hall = {
     { near: wallW.at(1.2, 0), surface: 'paint', colour: 0x5d5a45, dado: null },
   ],
   lamps: null,
-  columns: { at: COLUMNS, wide: 0.46, round: true, surface: 'paint', colour: 0xf0eee8 },
+  columns: { at: COLUMNS, wide: 0.46, round: true, surface: 'concrete', colour: 0xaba89c, wear: 0.4 }, // bare, grey-beige (starbucks 09 and 13),
   ceiling: {
     ...{ follows: 'roof', high: SOFFIT, surface: 'paint', colour: white },
     boards: {

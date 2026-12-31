@@ -16,7 +16,7 @@
  */
 import { PointBuckets } from '../../geometry/ground/point-buckets.js';
 import { TAU, clamp } from '../../math/numbers/scalar.js';
-import { isOpenBetween } from './open-between.js';
+import { walkedTo } from './open-between.js';
 import { ringOf } from './place-spots.js';
 import { spotOnGround } from './spots-on-ground.js';
 
@@ -97,7 +97,7 @@ function arrangeFriends(spots, { wide, turn, seed }, fits) {
  * @param {{x:number,z:number}[]} [o.reserved] Places of people outside these groups.
  * @param {(x:number,z:number)=>boolean} [o.clear] Clearance from through walks (besideWays).
  * @param {number} [o.apart=1.2] Metres between members of different parties.
- * @param {number} [o.reach=3] Farthest a group may move, metres.
+ * @param {number} [o.reach=3] Farthest a group may move, metres, and farthest its people would walk there round what stands about.
  * @param {(x:number,z:number)=>boolean} [o.canStay] Additional check on new positions.
  * @returns {object[]} Districts in the same order. No input is changed.
  */
@@ -116,17 +116,23 @@ export function spaceStays(parts, { reserved = [], apart = 1.2, reach = 3, clear
       fixed = new PointBuckets(blocks, 4, block => block.r);
     const stays = part.stays.map(stay => {
       if (!loose(stay)) return stay;
-      const isRoom = (x, z) =>
-        canStay(x, z) && (!isFree || isFree(x, z)) && !fixed.some(x, z, 0, p => (p.x - x) ** 2 + (p.z - z) ** 2 < p.r ** 2, true);
+      // (what stands there bars the way to a new place; a kerb or a view that is kept open only the place itself)
+      const isOpen = (x, z) => (!isFree || isFree(x, z)) && !fixed.some(x, z, 0, p => (p.x - x) ** 2 + (p.z - z) ** 2 < p.r ** 2, true);
+      const walks = new Map(),
+        isReached = (from, spot) => {
+          if (!walks.has(from)) walks.set(from, walkedTo(from, reach, isOpen));
+          return walks.get(from)(spot);
+        };
       const fits = (spot, from, own) => {
         const { x, z } = spot;
         if (!clear(x, z) || near.some(x, z, apart, p => !own?.includes(p) && (p.x - x) ** 2 + (p.z - z) ** 2 < apart ** 2)) return false;
         if (!from) return true;
         return (
-          isRoom(x, z) &&
+          canStay(x, z) &&
+          isOpen(x, z) &&
           Math.abs(heightAt(x, z) - heightAt(from.x, from.z)) < 0.18 + 0.18 * Math.hypot(x - from.x, z - from.z) &&
           spotOnGround(spot, stay.rest, { heightAt, isFree }) &&
-          isOpenBetween(from, spot, isRoom)
+          isReached(from, spot)
         );
       };
       const placed = move(stay, fits, reach);

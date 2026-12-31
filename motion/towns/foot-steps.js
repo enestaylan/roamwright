@@ -32,6 +32,7 @@ const SLOPE = 0.5, // up to which rise by the metre their own height is the grou
   SWEEP = 0.08, // metres at a time in which a step is taken past large things: less than a hip, so that nothing is too thin to be met
   THIN = 0.03, // and round each place looked at on the way, by which no pane falls between two
   DODGES = 0.6, //   how far one goes aside for them at most
+  STRAIGHTENS = 9, // how fast they are back on their line where there is no room beside it
   SPARE = 0.08, // how much nearer than their line they may come to what stands beside it
   CREEPS = 0.8, // metres a second, over the last steps to a place
   HELD = 0.3, // the share of their pace below which something holds them,
@@ -120,7 +121,7 @@ export const roomToStand =
  * @param {(at: { x: number, z: number }, spare: number) => void} [o.clear] Moves a point out of what stands there (`createFootLayer`), for whoever is pushed aside by others.
  * Whoever cannot get on because a large thing stands across their way has `isBarred` set on their figure.
  * @returns {{ canStand: (x: number, z: number) => boolean, begin: () => void, go: (walker: object, figure: object, pace: number, dt: number) => void, creep: (figure: object, x: number, z: number, dt: number) => boolean, putAlong: (walker: object, figure: object) => void }} `canStand` checks room for a walker. `begin` once a frame; `go` brings a
- *   walker (`way`, `gone`, `slowed`, `dodge`, `party`: who shares it walk together) on along their way; `creep` leads a figure the last steps to a place, true once it
+ *   walker (`way`, `gone`, `slowed`, `dodge`, `party`: who shares it walk together, `isNarrow`: there is no room beside their line now) on along their way; `creep` leads a figure the last steps to a place, true once it
  *   is there; `putAlong` sets it down where `gone` says.
  */
 export function createFootSteps({ heightAt, figures, obstacles, traffic = [], clear = null }) {
@@ -295,12 +296,14 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
   function go(walker, figure, pace, dt) {
     if (figure.stoodFor > PATIENCE && !figure.goesRound && obstacles) goRound(walker, figure);
     if (figure.goesRound) return followRound(walker, figure, pace, dt);
-    const ahead = figure.pushesOn > 0 || figure.isFreed ? NEARER : AHEAD;
+    const ahead = figure.pushesOn > 0 || figure.isFreed || walker.isNarrow ? NEARER : AHEAD;
     footPlace(walker.way, walker.gone + ahead, spot); // (round a corner by the line itself)
     let [dx, dz] = [spot.x - figure.ax, spot.z - figure.az],
       off = Math.hypot(dx, dz) || 1e-3;
     const aside = asideFor(walker, figure, dx / off, dz / off, off);
-    walker.dodge += (aside - walker.dodge) * Math.min(1, dt * 3.5);
+    // between two rows of seats a step aside or a corner cut short ends in a chair
+    if (walker.isNarrow) nearest = null;
+    walker.dodge += ((walker.isNarrow ? 0 : aside) - walker.dodge) * Math.min(1, dt * (walker.isNarrow ? STRAIGHTENS : 3.5));
     [dx, dz] = [dx - (dz / off) * walker.dodge, dz + (dx / off) * walker.dodge];
     const far = off;
     off = Math.hypot(dx, dz) || 1e-3;

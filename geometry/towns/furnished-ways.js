@@ -41,6 +41,7 @@ import { STOP_FORM } from './street-stop.js';
  * @property {number} [back=0.5] Metres from the kerb, or from a path's edge, to its middle.
  * @property {'road' | 'traffic' | 'away'} [looks='road'] What it looks at: the way, whoever comes along on its side, or the other way.
  * @property {number} [loose=0.12] How far from an even row it may stand, in shares of `every`. @property {number} [chance=1] How likely each is there.
+ * @property {number} [apart] Metres to the next of its kind at the least, whichever way that stands by. On an island 0.6 of `every`: both carriageways have it to their left, and one row lights both.
  * @property {object[]} [forms] Rows of its own, one of which each takes: another face, another colour.
  */
 
@@ -48,6 +49,7 @@ const FLARE = 3.6, // metres past its own edge within which a road's kerb is loo
   STEP = 0.1, // metres by which it is looked for
   ISLAND = [0.7, 9], // metres: an island narrower or broader than that has no lamps in its middle
   APART = 2.4, // metres between any two things
+  SHARED = 0.6, // of `every`: how far two of a kind stay apart on an island that two carriageways share
   FOOT = 0.35; // half of what a thing needs of the ground, metres
 
 const lengthOf = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
@@ -142,7 +144,17 @@ export function furnishWays({ ways, isOnRoad = null, isFree = () => true, clear 
         [0, -FOOT],
       ].every(([dx, dz]) => !isOnRoad?.(x + dx, z + dz) && isFree(x + dx, z + dz));
   for (const { line, width = 6, isOneWay = false, things = [] } of joinedWays(ways))
-    for (const { every, side = 1, back = 0.5, looks = 'road', loose = 0.12, chance = 1, forms, ...thing } of things)
+    for (const {
+      every,
+      side = 1,
+      back = 0.5,
+      looks = 'road',
+      loose = 0.12,
+      chance = 1,
+      apart = side === 'median' ? every * SHARED : 0,
+      forms,
+      ...thing
+    } of things)
       for (const { at, way, index } of along(line, every, loose, random)) {
         const [isThere, pick] = [random() < chance, random()];
         if (!isThere) continue;
@@ -154,7 +166,8 @@ export function furnishWays({ ways, isOnRoad = null, isFree = () => true, clear 
         const off = isMedian ? islandAt(at, out, edge) : edge + back;
         if (off === null) continue;
         const [x, z] = [at[0] + out[0] * off, at[1] + out[1] * off],
-          mayStand = (px, pz) => isAlone(px, pz) && (isMedian || isRoom(px, pz));
+          isOnlyOne = (px, pz) => !apart || !rows.some(row => row.kind === thing.kind && Math.hypot(row.x - px, row.z - pz) < apart),
+          mayStand = (px, pz) => isAlone(px, pz) && (isMedian || isRoom(px, pz)) && isOnlyOne(px, pz);
         if (!mayStand(x, z)) continue;
         // who comes along on its side drives with the way on the right, and against it on the left of a road that is driven both ways
         const comes = isOneWay || hand > 0 ? -1 : 1,

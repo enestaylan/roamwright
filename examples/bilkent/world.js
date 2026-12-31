@@ -16,12 +16,12 @@ import { createSoundPlaces } from 'roamwright/runtime/sound/sound-places.js';
 import { createWorldSound } from 'roamwright/runtime/sound/world-sound.js';
 import { LABELS as CENTER_LABELS } from './center/goods.js';
 import { centerGrounds } from './center/grounds.js';
+import { TAKEN as BY_MOSQUE, bays as mosqueBays } from './mosque/way.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { soundsOfHouse } from './coffee-house/sounds.js';
 import { createWorld } from 'roamwright';
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
 import { beginClosedHouses } from 'roamwright/geometry/premises/closed-squares.js';
 import { frontGlows } from 'roamwright/geometry/premises/front-glows.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
@@ -88,14 +88,15 @@ import { BY_ROADS, FREE_BAYS, PARKED_SHARE, strewnByRoads, weedsByRoads } from '
 import { buildYards } from './staff-quarter.js';
 import { SEED, clearOfTrees, isGrown, standingOn } from './standing.js';
 import { founder } from './statue.js';
+import { standGateCircle } from './gate-circle.js';
 import { FILLING, FLOODS, buildThings, floatingThere, flowersAt, strewnThere } from './things.js';
 
 defineCityVehicles(CABS);
 
 const ground = campusGround(laidPlans),
   light = cityUniforms({ ...OPEN_PLACE, fans: ground.fans }), // of the ground, the houses, and whoever and whatever stands under the lamps
-  life = campusLife(views[0].hour, ground.flights, () => standing.blocks, light);
-let standing = null, // what stands on that ground, once it is laid
+  life = campusLife(views[0].hour, ground.flights, () => standing, light);
+let standing = null, // what stands on that ground and what it is of, once it is laid
   isClear = null; // where no tree of it stands, once somebody is led to a place
 
 const MAP_COLOURS = { low: [150, 166, 118], high: [186, 182, 140], house: [150, 118, 98], road: '#f7f4ea', street: '#fffdf6' };
@@ -201,6 +202,7 @@ function build(world) {
     shape: world.workers.run('statue shape', { name: 'founder' }),
   });
   group.add(statue.group);
+  const gateCircle = standGateCircle(world, group);
   addHouses(
     spaces,
     [
@@ -210,20 +212,23 @@ function build(world) {
       ...fences.flatMap(fence => fence.solids),
       ...fenced.solids,
       ...statue.solids,
+      ...gateCircle.solids,
       ...standing.solids,
     ],
     { room: 0.2 },
   );
-  const fronts = plans.flatMap(plan => frontGlows(readBuilding(plan), { groundAt: land.groundAt })),
-    // and the lamps on its walls and in its courts
-    hung = plans.flatMap(plan => glowsOutside(plan)).filter(({ height }) => height !== undefined);
+  // the lamps on the houses' walls and in their courts
+  const hung = plans.flatMap(plan => glowsOutside(plan)).filter(({ height }) => height !== undefined);
   // the campus lies on a hill: its lamps and its doors light the ground where it is
   laySlopingStreets(kit.uniforms, { heightAt: land.groundAt, ...SLOPES });
-  lightStreets(kit.uniforms, {
-    items: [...lamps, ...playing.lamps, ...furnished.map(lampOf)],
-    houses: [],
-    more: [...fronts, ...hung, ...quarter.glows],
-    strength: 2.6,
+  void premises.ready.then(() => {
+    const fronts = premises.buildings.flatMap(({ building }) => frontGlows(building, { groundAt: land.groundAt }));
+    lightStreets(kit.uniforms, {
+      items: [...lamps, ...playing.lamps, ...furnished.map(lampOf)],
+      houses: [],
+      more: [...fronts, ...hung, ...quarter.glows],
+      strength: 2.6,
+    });
   });
   // what the lamps lay on the paving comes back up on the walls beside it
   kit.uniforms.uSpill.value = 1.3;
@@ -235,6 +240,7 @@ function build(world) {
         taken: PARKED_SHARE,
       }),
       ...carsInBays(centerGrounds.bays, { heightAt: land.groundAt, seed: 5, taken: centerGrounds.taken }),
+      ...carsInBays(mosqueBays, { heightAt: land.groundAt, seed: 5, taken: BY_MOSQUE }),
       ...carsInBays([...estateBays(roadSheet().isOnRoad), ...clubBays()], {
         heightAt: land.groundAt,
         seed: 6,
@@ -270,6 +276,7 @@ function build(world) {
     graduate.update(seconds, others);
     ball.follow(people?.movers, seconds);
     trees.update((clock += seconds));
+    gateCircle.update(stands);
     birds.update(seconds, kit.glass.uDaylight.value[0]);
     lampsOfLights.update(buses.line.seconds);
     odeon.update(seconds);
@@ -311,7 +318,7 @@ window.world = await createWorld({
       readyForLand(given.workers),
     );
     laying = createLaidLand({ ...given, ...ground, ...BORDER, uniforms: light, rim: COUNTRY.rim, builders: given.workers });
-    [laid] = await Promise.all([laying, told.then(all => (standing = all))]);
+    [laid] = await Promise.all([laying, told.then(all => (standing = { ...all, surfaceAt: (x, z) => laid.surfaceAt(x, z) }))]);
     return laid;
   },
   sound(given) {

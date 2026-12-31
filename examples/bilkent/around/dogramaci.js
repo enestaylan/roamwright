@@ -10,20 +10,27 @@ import { ROUND_ROADS } from '../outskirts.js';
 
 const bend = read('1188,-1274 1205,-1253 1212,-1237 1222,-1208 1203,-1195 1176,-1240 1176,-1259'),
   office = read('1232,-1163 1235,-1117 1220,-1118 1217,-1146 1222,-1159'),
+  // on both edges of the lawn between the fence and the examination centre's car park, and before its house (satellite picture of 2026, road/14)
+  belts = ['1212,-1237 1222,-1208 1226,-1190 1225,-1176 1212,-1177 1209,-1210', '1193,-1222 1205,-1222 1206,-1153 1194,-1153'].map(read),
+  yard = read('1181,-1147 1219,-1146 1219,-1131 1181,-1129'),
+  corner = read('1203,-840 1212,-854 1224.5,-862 1229,-848 1222,-828 1206,-797 1197,-793 1202,-825'), // south of the centre's drive (road/17)
   end = read('1227,-915 1226,-887 1206,-889 1210,-908'),
   pines = { blackPine: 8, locust: 1 },
   litter = { underwood: 4, broom: 1, bunchGrass: 4 };
 
 /** Behind the fence. Leave the low buildings and the roof of the shelter in sight. */
 export const OFFICE_WOOD = {
-  rect: { x0: 1160, x1: 1250, z0: -1290, z1: -875 },
+  rect: { x0: 1160, x1: 1250, z0: -1290, z1: -790 },
   seed: 330,
   trees: [
     { points: bend, kinds: pines, apart: 4, size: [0.79, 1.08] },
+    ...belts.map(points => ({ points, kinds: pines, apart: 4.4, size: [0.82, 1.1] })),
+    { points: yard, kinds: { blackPine: 4, locust: 3, lime: 2 }, apart: 4.8, size: [0.6, 0.95] },
+    { points: corner, kinds: { blackPine: 5, locust: 3, ash: 1 }, apart: 4.4, size: [0.75, 1.1] },
     { points: office, kinds: { blueSpruce: 5, blackPine: 1 }, apart: 3.65, size: [0.65, 0.96] },
     { points: end, kinds: { locust: 3, blackPine: 4 }, apart: 4.8, size: [0.65, 0.9] },
   ],
-  shrubs: [bend, office, end].map(points => ({ points, kinds: litter, apart: 2.75, size: [0.68, 1.2], kept: 0.42 })),
+  shrubs: [bend, office, end, corner].map(points => ({ points, kinds: litter, apart: 2.75, size: [0.68, 1.2], kept: 0.42 })),
 };
 
 const railing = {

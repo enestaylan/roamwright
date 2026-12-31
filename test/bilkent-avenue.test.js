@@ -14,7 +14,7 @@ import { avenueLamps, gateWarning, junctionPosts } from '../examples/bilkent/cen
 import { AVENUE } from '../examples/bilkent/data/avenue.js';
 import { furniture } from '../examples/bilkent/furnished.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
-import { classOf, roadAt } from '../examples/bilkent/road-looks.js';
+import { YELLOW, classOf, roadAt } from '../examples/bilkent/road-looks.js';
 import { byLibrary, LIBRARY_DRIVE, ROUND_ROADS, roadSheet } from '../examples/bilkent/outskirts.js';
 import { BAYS, PARKED_SHARE } from '../examples/bilkent/roads.js';
 import { HABITS } from '../examples/bilkent/life/roads.js';
@@ -55,7 +55,7 @@ test('campus furniture and kerb paint leave the avenue clear while both mapped l
     over: [ox, oz],
   } of humps) {
     const bands = [-0.825, -0.275, 0.275, 0.825].map(d => land.areaAt(x + ox + ux * d, z + oz + uz * d).colour);
-    assert.deepEqual([...new Set(bands)].sort(), [0xe2dfd4, 0xf0ca5e]);
+    assert.deepEqual([...new Set(bands)].sort(), [0xe2dfd4, YELLOW]);
     assert.ok(bands.slice(1).every((colour, i) => colour !== bands[i]));
   }
   const street = ROUND_ROADS.find(road => road.name === '1609. Sokak' && !road.isLane);
@@ -493,12 +493,12 @@ test('twelve crossing halves have bare gaps and a stop bar before the stripes, w
   }
 });
 
-test('the yellow bay dashes on the west side stop at the crossings and give way to plain lanes along the ivy', () => {
+test('the yellow bay dashes on the west side run from the railing past the drives to the hotel, stop at the crossings and give way to plain lanes along the ivy', () => {
   const on = placesAlong(legs.south, 0.25).filter(p => p.z > -1260 && p.z < -470);
   for (const [from, to, bay] of [
     [-1240, -1200, true],
-    [-1120, -730, false],
-    [-689, -680, true],
+    [-1120, -965, false],
+    [-950, -730, true],
     [-660, -620, true],
     [-560, -480, false],
   ]) {
@@ -537,7 +537,7 @@ test('the east reservation follows both kerbs, leaving the turns at the hotel op
     [1288.5, -606.5],
     [1291, -595.7],
   ]) {
-    const turn = roads.find(({ line }) => line.length === 2 && line.some(([u, v]) => Math.hypot(x - u, z - v) < 0.1));
+    const turn = roads.find(({ leg, line }) => !leg && line.some(([u, v]) => Math.hypot(x - u, z - v) < 0.7));
     assert.ok(turn);
     for (const { x: u, z: v } of placesAlong(turn.line, 0.2)) {
       assert.ok(isOnRoad(u, v) && ['asphalt', 'marking'].includes(land.surfaceAt(u, v)), [u, v].join());

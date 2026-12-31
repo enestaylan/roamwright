@@ -26,31 +26,33 @@ In `roads`.
 
 In `land.areas`.
 
-| Field    | Holds           | What it is                                                                                              |
-| -------- | --------------- | ------------------------------------------------------------------------------------------------------- |
-| `name`   | words           | for whoever reads the data                                                                              |
-| `points` | `[[x, z], ...]` | its outline, metres                                                                                     |
-| `x`      | number          | or its middle, to the east                                                                              |
-| `z`      | number          | and to the south                                                                                        |
-| `radius` | number          | and how far it reaches from there, metres                                                               |
-| `soft`   | number          | metres over which it passes into what lies round it: 3 unless given                                     |
-| `dry`    | number          | 0 to 1: green, or cured to straw                                                                        |
-| `damp`   | number          | 0 to 1: rank and dark                                                                                   |
-| `stony`  | number          | 0 to 1: its soil is stones                                                                              |
-| `worn`   | number          | 0 to 1: trodden until the earth lies bare                                                               |
-| `tones`  | an object       | of its own soil, sRGB hex, over the country's: needles under pines as its `straw`, a dug plot's `earth` |
+| Field    | Holds           | What it is                                                                                                                   |
+| -------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `name`   | words           | for whoever reads the data                                                                                                   |
+| `points` | `[[x, z], ...]` | its outline, metres                                                                                                          |
+| `x`      | number          | or its middle, to the east                                                                                                   |
+| `z`      | number          | and to the south                                                                                                             |
+| `radius` | number          | and how far it reaches from there, metres                                                                                    |
+| `soft`   | number          | metres over which it passes into what lies round it: 3 unless given                                                          |
+| `strays` | number          | metres its border wanders to either side in long bays, so that a line told by few points is no straight edge: 0 unless given |
+| `dry`    | number          | 0 to 1: green, or cured to straw                                                                                             |
+| `damp`   | number          | 0 to 1: rank and dark                                                                                                        |
+| `stony`  | number          | 0 to 1: its soil is stones                                                                                                   |
+| `worn`   | number          | 0 to 1: trodden until the earth lies bare                                                                                    |
+| `tones`  | an object       | of its own soil, sRGB hex, over the country's: needles under pines as its `straw`, a dug plot's `earth`                      |
 
 ### A trodden way
 
 In `land.ways`.
 
-| Field           | Holds                        | What it is                                                         |
-| --------------- | ---------------------------- | ------------------------------------------------------------------ |
-| `name`          | words                        | for whoever reads the data                                         |
-| `line` (needed) | `[[x, z], ...]`, two or more | its points in order, metres                                        |
-| `width`         | number                       | metres: 1.1 unless given                                           |
-| `soft`          | number                       | metres over which the grass comes back beside it: 0.9 unless given |
-| `worn`          | number                       | 0 to 1: 1 unless given                                             |
+| Field           | Holds                        | What it is                                                             |
+| --------------- | ---------------------------- | ---------------------------------------------------------------------- |
+| `name`          | words                        | for whoever reads the data                                             |
+| `line` (needed) | `[[x, z], ...]`, two or more | its points in order, metres                                            |
+| `width`         | number                       | metres: 1.1 unless given                                               |
+| `soft`          | number                       | metres over which the grass comes back beside it: 0.9 unless given     |
+| `worn`          | number                       | 0 to 1: 1 unless given                                                 |
+| `tones`         | an object                    | of what feet have laid bare on it, sRGB hex, as an area's: its `earth` |
 
 ### A house
 

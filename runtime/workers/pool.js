@@ -367,7 +367,7 @@ export function createPool({
     }
     return slots;
   }
-  const UNNAMED = { input: undefined, cost: 1 };
+  const preparationOf = name => preparations.get(name) ?? { input: undefined, cost: 1, job: name };
   const noWorkers = () => Promise.reject(new Error('pool: no workers'));
   const unheard = () => {};
   function learn({ job, isFirst }, took, makesWay = false) {
@@ -386,7 +386,7 @@ export function createPool({
     if (!isHurrying) return slot.tasks.reduce((sum, task) => sum + task.cost, 0);
     const [first, ...others] = slot.tasks,
       { needs } = next,
-      toRead = !needs || slot.holds.has(needs) ? 0 : lastsFor({ job: needs, cost: (preparations.get(needs) ?? UNNAMED).cost }, true),
+      toRead = !needs || slot.holds.has(needs) ? 0 : lastsFor(preparationOf(needs), true),
       own = toRead + lastsFor(next, !slot.did.has(next.job));
     if (!first) return own;
     const most = lasts.get(first.job)?.makesWay && !first.isUrgent ? STEP : lastsFor(first, first.isFirst),
@@ -424,8 +424,8 @@ export function createPool({
     list.reduce((leastLoaded, candidate) => (load(candidate, next) < load(leastLoaded, next) ? candidate : leastLoaded));
   // Register the input to send once per worker before a job that names this preparation.
   // One that `passes` is let go of when the pool comes to rest, or is to have fewer workers: one that is started after that is sent none.
-  function prepare(name, input, cost = 1, passes = false) {
-    preparations.set(name, { input, cost, passes });
+  function prepare(name, input, cost = 1, passes = false, job = name) {
+    preparations.set(name, { input, cost, passes, job });
     for (const slot of slots) slot.holds.delete(name);
   }
   /**
@@ -434,9 +434,10 @@ export function createPool({
    * @param {string} name - Preparation job needed by dependent jobs.
    * @param {Function} inputOf - Synchronous factory for the worker input.
    * @param {number} [cost] - Relative cost of installing it on one worker.
+   * @param {string} [job] - The job that installs it, where many preparations share one: each house has its plan, and all are read alike.
    */
-  function prepareOnce(name, inputOf, cost = 1) {
-    if (pooled() && !preparations.has(name)) prepare(name, inputOf(), cost);
+  function prepareOnce(name, inputOf, cost = 1, job = name) {
+    if (pooled() && !preparations.has(name)) prepare(name, inputOf(), cost, false, job);
   }
   /**
    * Name the jobs the page does itself where no worker can.
@@ -462,12 +463,12 @@ export function createPool({
     let least = leastBusy(taking, next);
     if (needs && !least.holds.has(needs)) {
       const holding = taking.filter(slot => slot.holds.has(needs)),
-        preparation = preparations.get(needs) ?? UNNAMED;
+        preparation = preparationOf(needs);
       if (holding.length && load(leastBusy(holding, next), next) <= load(least, next) + (isHurrying ? 0 : preparation.cost))
         least = leastBusy(holding, next);
       else {
         least.holds.add(needs);
-        send(least, needs, preparation.input, [], preparation.cost, null, needs).catch(unheard);
+        send(least, preparation.job, preparation.input, [], preparation.cost, null, needs).catch(unheard);
         if (!least.holds.has(needs)) return Promise.reject(new Error(`pool: ${job}: ${needs} could not be sent`));
       }
     }
@@ -484,10 +485,11 @@ export function createPool({
     while (elastic && slots.length < Math.min(count, capacity)) grow();
     const others = slots.filter(slot => !slot.holds.has(name)),
       more = Math.min(count, slots.length) - (slots.length - others.length);
-    const told = { job: name, cost: preparation.cost };
-    for (const slot of others.sort((firstSlot, secondSlot) => load(firstSlot, told) - load(secondSlot, told)).slice(0, Math.max(0, more))) {
+    for (const slot of others
+      .sort((firstSlot, secondSlot) => load(firstSlot, preparation) - load(secondSlot, preparation))
+      .slice(0, Math.max(0, more))) {
       slot.holds.add(name);
-      send(slot, name, preparation.input, [], preparation.cost, null, name).catch(unheard);
+      send(slot, preparation.job, preparation.input, [], preparation.cost, null, name).catch(unheard);
     }
   }
   // The worker protocol reserves the load job for fetching a named job's implementation.

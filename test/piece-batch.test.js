@@ -359,3 +359,23 @@ test('a batch told what its pieces will be made of can be linked ahead, and fill
   batch.expect(piece);
   assert.equal(batch.geometry, geometry, 'and no buffer is made anew');
 });
+
+test('a batch told what is still to come grows once for all of it, and not at all where it has room', () => {
+  const { renderer } = createMockGl(),
+    PieceBatch = createPieceBatch({ renderer, camera: new THREE.PerspectiveCamera() }),
+    grown = toCome => {
+      const batch = new PieceBatch(new THREE.MeshBasicMaterial(), 70000, 0, undefined, true),
+        sizes = new Set();
+      for (let i = 0; i < 60; i++) {
+        batch.toCome = toCome && (59 - i) * 4000;
+        while (!batch.prepareRoom(4000)) batch.tend(1 << 30);
+        batch.add(quadGeometry(4000));
+        batch.tend(1 << 30);
+        sizes.add(batch.held.vertices);
+      }
+      return sizes;
+    };
+  assert.equal(grown(true).size, 2, 'the room it began with, and the room for all');
+  assert.ok(grown(null).size > 2);
+  assert.ok(Math.max(...grown(true)) <= 60 * 4000 * 1.1);
+});
