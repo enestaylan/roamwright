@@ -238,7 +238,14 @@ export function buildThings(faces, groundAt, bareAt = groundAt) {
     ...buildStorageTanks(faces, TANKS, groundAt),
   );
   for (const { points, y } of sunRoofed(groundAt)) sunFields(faces, { points, y });
-  for (const side of COURT_PANELS) buildFitting(faces, side);
+  for (const { rows, ...side } of COURT_PANELS)
+    buildFitting(faces, {
+      ...side,
+      kind: 'slopePanels',
+      y: 0.93,
+      pick: 0.5,
+      rows: rows.map(([along, up, count]) => ({ along, up, count })),
+    });
   for (const boom of BOOMS) solids.push(...boomSolids(stand({ ...boom, kind: 'boom', pick: pickOf() })));
   for (const { x, y, z, yaw } of STAIR_DOORS) lamps.push({ kind: 'lantern', x: x + Math.sin(yaw), y, z: z + Math.cos(yaw), ax: 1, az: 0 });
   const dorms = buildDormThings(faces, groundAt, stand);

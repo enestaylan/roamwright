@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { heldHeights, workedHeights } from '../geometry/ground/ground-heights.js';
 import { buildBankFacing } from '../geometry/towns/bank-facing.js';
+import { thingsInAir } from '../geometry/towns/stands-right.js';
 
 const HIGH = 5.6,
   top = Array.from({ length: 13 }, (_, i) => [40 * Math.sin(i * 0.1), -40 * Math.cos(i * 0.1)]), // a street round a yard
@@ -28,6 +29,15 @@ test('held land that falls in one square stands in teeth along a bend, and none 
       if (Math.abs(by - 1.15) < 0.01) [least, most] = [Math.min(least, y), Math.max(most, y)];
     }
   assert.ok(most - least > 1.2, `teeth of ${(most - least).toFixed(1)} m`);
+});
+
+test('its lip goes back into the land above, so that nowhere it hangs in the air', () => {
+  const heightAt = (x, z) => (z > 1.5 ? 0 : 4 + 0.1 * Math.sin(x)),
+    [top, foot] = [[[0, 0], [12, 0]], [[0, 3], [12, 3]]]; // prettier-ignore
+  assert.deepEqual(
+    thingsInAir(faces => buildBankFacing(faces, { top, foot, heightAt }), { heightAt }),
+    [],
+  );
 });
 
 test('it looks out from the bank whichever way its edge is told', () => {

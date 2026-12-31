@@ -11,7 +11,12 @@ import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 /** Houses, as rows of `plain-houses.js`; the map has no number for them, so each has one of ours under a hundred. */
 export const NEW_HOUSES = [
   // the offices at the crossing of 1606. Sk., under a flat pale roof in steps
-  { way: 61, storeys: 4, kind: 'office', line: '-301.3,-15.3 -288.7,-16.5 -288.7,-13.5 -267.4,-13.5 -266.2,1.4 -278.9,2.1 -280.5,0.2 -290.3,1.4 -290.3,-1.6 -300.6,-0.9' }, // prettier-ignore
+  {
+    way: 61,
+    storeys: 4,
+    kind: 'office',
+    line: '-301.3,-15.3 -288.7,-16.5 -288.7,-13.5 -267.4,-13.5 -266.2,1.4 -278.9,2.1 -280.5,0.2 -290.3,1.4 -290.3,-1.6 -300.6,-0.9',
+  },
   // the long shop on the lot by the Beytepe road
   { way: 62, storeys: 1, kind: 'works', line: '-610,342 -563,363.1 -566,371.5 -613,351.5' },
   // among the works: a shed by the red hall, a yard's house of three parts, and two low sheds behind the great halls
@@ -255,24 +260,12 @@ const OPEN_EARTH = { soft: 14, dry: 0.97, damp: 0, stony: 0.3, worn: 0.88, tones
 /** The open earth of the building sites, for the cover of the campus's land and of the country behind it. */
 export const SITE_COVER = SITES.map(line => ({ ...OPEN_EARTH, points: read(line) }));
 
-const row = (along, up, count) => ({ along, up, count });
 /**
- * The panels to the sun on the roof of EE, on three of its four slopes that fall to the court, as rows of `buildFitting`: the southern one is bare. Counted on the satellite picture.
+ * The panels to the sun on the roof of EE, on three of its four slopes that fall to the court: the southern one is bare. Counted on the satellite picture. In a row: how far along it begins, how far
+ * up, how many.
  */
 export const COURT_PANELS = [
-  {
-    ...{ x: 126.8, z: -351.5, ax: 0, az: 1, slope: -0.15 },
-    rows: [row(2.5, 0.9, 33), row(4.6, 2.8, 29), row(8, 5.6, 23), row(9.6, 7.5, 20), row(12, 10, 14), row(14.6, 12.2, 9)],
-  },
-  {
-    ...{ x: 174.8, z: -351.5, ax: -1, az: 0, slope: -0.16 },
-    rows: [row(5.2, 0.9, 40), row(7.4, 2.9, 36), row(11.1, 5.9, 30), row(12.4, 7.8, 27), row(17.6, 10.2, 18), row(19.4, 12.3, 14)],
-  },
-  {
-    ...{ x: 174.8, z: -310.3, ax: 0, az: -1, slope: -0.135 },
-    rows: [
-      ...[row(3.2, 0.9, 34), row(5.8, 3, 29), row(7.6, 5.9, 26), row(9.2, 8, 23)],
-      ...[row(11.2, 10.8, 19), row(13, 13, 16), row(15.2, 15.3, 12)],
-    ],
-  },
-].map(side => ({ ...side, kind: 'slopePanels', y: 0.93, pick: 0.5 }));
+  { x: 126.8, z: -351.5, ax: 0, az: 1, slope: -0.15, rows: [[2.5, 0.9, 33], [4.6, 2.8, 29], [8, 5.6, 23], [9.6, 7.5, 20], [12, 10, 14], [14.6, 12.2, 9]] }, // prettier-ignore
+  { x: 174.8, z: -351.5, ax: -1, az: 0, slope: -0.16, rows: [[5.2, 0.9, 40], [7.4, 2.9, 36], [11.1, 5.9, 30], [12.4, 7.8, 27], [17.6, 10.2, 18], [19.4, 12.3, 14]] }, // prettier-ignore
+  { x: 174.8, z: -310.3, ax: 0, az: -1, slope: -0.135, rows: [[3.2, 0.9, 34], [5.8, 3, 29], [7.6, 5.9, 26], [9.2, 8, 23], [11.2, 10.8, 19], [13, 13, 16], [15.2, 15.3, 12]] }, // prettier-ignore
+];

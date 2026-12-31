@@ -19,6 +19,7 @@ import { C } from '../builder/primitives.js';
 
 const WORLD = Object.freeze({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 }), // faces told in the world's own metres
   OVER = 0.12, // metres that its lip stands over the land at its upper edge
+  LIP = 0.2, // and how far it reaches back over it
   JOINT = 0.05; // metres, an open joint between two bays
 
 // `[x, z]` of both edges at `share` of the way from station `i` to the next.
@@ -49,8 +50,16 @@ export function buildBankFacing(
     section = (i, share) => {
       const [edge, under] = [between(top, i, share), between(foot, i, share)],
         [high, low] = [outside(edge, under) + OVER, outside(under, edge)],
-        [[x, z], [u, w]] = [edge, under];
-      return { edge: [x, high, z], toe: [u, Math.min(low + toe, high), w], ground: [u, low - 0.3, w] };
+        [[x, z], [u, w]] = [edge, under],
+        back = LIP / (Math.hypot(x - u, z - w) || 1),
+        [bx, bz] = [x + (x - u) * back, z + (z - w) * back];
+      return {
+        edge: [x, high, z],
+        toe: [u, Math.min(low + toe, high), w],
+        ground: [u, low - 0.3, w],
+        back: [bx, high, bz],
+        root: [bx, high - OVER - 0.2, bz],
+      };
     },
     // which way round it was told: its faces look out from the bank
     [[ax, az], [bx, bz], [cx, cz]] = [top[0], top[1], foot[0]],
@@ -73,11 +82,14 @@ export function buildBankFacing(
       faces.use(SURFACE[surface], C(colour), wear, seed);
       quad(left, right, 'toe', 'edge');
       quad(left, right, 'ground', 'toe');
+      quad(left, right, 'edge', 'back');
+      quad(right, left, 'root', 'back');
       if (!isJoint) continue;
       gone = 0;
       faces.use(SURFACE[surface], C(0x5b5852), wear, seed);
       quad(right, next, 'toe', 'edge');
       quad(right, next, 'ground', 'toe');
+      quad(right, next, 'edge', 'back');
     }
   }
   return { points: [...top, ...foot.toReversed()] };
