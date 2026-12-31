@@ -82,7 +82,7 @@ export function aroundCampus() {
       planted: { ...FAR_PLANTED, share: 0.62, from: 0, on: ['scrub', 'green'] },
     },
     // Dust over the basin leaves a grey-violet succession of ridges against the blue sky.
-    horizon: { colour: 0x806d60, clear: 0.46, scatter: [0.87, 0.76, 0.69] },
+    horizon: { colour: 0x897668, clear: 0.28, scatter: [0.85, 0.68, 0.55] },
     crests: CRESTS.map(({ to, slopes }) => ({
       from: Math.min(13500 + to / 12, 18500),
       slopes: rows(slopes, 1).map(([slope]) => slope * 1e-4),

@@ -144,7 +144,12 @@ test('the air of a basin reaches every part together without moving any ridge', 
     country.group.traverse(({ material }) => {
       if (material?.fog) materials.push(material);
     });
-    assert.ok(materials.some(m => m.color?.getHex() === horizon.colour));
+    let ridge;
+    country.group.traverse(mesh => {
+      if (mesh.material?.color?.getHex() === horizon.colour) ridge = mesh.geometry;
+    });
+    const light = ridge.getAttribute('aClear');
+    for (let i = 0; i < light.count; i++) assert.equal(light.getX(i), i % 2 ? 0 : Math.fround(horizon.clear));
     assert.ok(materials.every(m => m.defines.HAZE_SCATTER === 'vec3(0.9000,0.8000,0.7000)'));
   } finally {
     country.dispose();
