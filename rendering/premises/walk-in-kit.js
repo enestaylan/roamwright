@@ -107,6 +107,7 @@ export function createWalkInKit({
     ...{ outside, painted, window, clear, glass, uniforms, stock, whole, toCard },
     turns: createSharedTurns(), // all rooms that are being built take of a frame together what one may
     bakeWorker: workers ? (input, transfer) => workers.run('room light', input, transfer) : undefined,
+    sheller: workers ? input => workers.run('house shell', input) : undefined,
     furnisher: workers
       ? ({ plan, ...input }) => (plan ? askOfHouse(workers, 'room furniture', plan, input) : workers.run('room furniture', input))
       : undefined,

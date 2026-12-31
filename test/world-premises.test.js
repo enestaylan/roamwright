@@ -132,6 +132,7 @@ test('a room furnished by a worker stands as the page would have furnished it', 
       world = { ...worldBy(12, 1), workers, toCard },
       premises = standWorldPremises(world, { plans: [plan] });
     world.camera.position.set(6, 1.7, 14);
+    await premises.ready;
     premises.update(1 / 60);
     assert.equal(premises.furnished(plan), false);
     await premises.buildings[0].settle();

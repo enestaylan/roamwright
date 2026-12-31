@@ -37,6 +37,7 @@ function houseJobs() {
   let held = null;
   const plans = async () => (held ??= (await import('../../geometry/premises/held-plans.js')).heldPlans());
   return {
+    'house shell': async input => (await import('../../geometry/premises/house-shell.js')).houseShell(input),
     'house plan': async input => (await plans()).jobs['house plan'](input),
     'room furniture': async ({ house, ...input }) => {
       const { furnishedRoom } = await import('../../geometry/premises/room-furniture.js');

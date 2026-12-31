@@ -28,39 +28,50 @@ const FEELS = [14, 7], // metres from a door at which it begins to draw one who 
   LEVEL = 2, // how much more a metre up or down parts them from a door than one along
   STOREY = 2.5; // metres over or under it beyond which a door within belongs to another floor
 
+/** @typedef {ReturnType<import('../../geometry/premises/building-plan.js').readBuilding>} Building */
 /**
- * @param {ReturnType<import('../../geometry/premises/building-plan.js').readBuilding>[]} buildings
+ * @param {(Building | (() => Building))[]} buildings Each as it was read, or what gives it as it is known now: of a house nobody is near only its doors out of doors, and more once it is read.
  * @param {{ eye?: number }} [o] Metres of the eye over the feet (1.7).
  * @returns {(flyer: { x: number, y: number, z: number, yaw: number }) => { share: number, dx: number, dy: number, dz: number }} Where a flyer is, `y` at their eyes: `share` is 0 under the open
  *   sky and 1 within or in a door, and the rest are the metres to the middle of the way through that door. The same object is given each time.
  */
 export function createCloseQuarters(buildings, { eye = 1.7 } = {}) {
   const told = { share: 0, dx: 0, dy: 0, dz: 0 },
-    houses = buildings.map(building => {
-      const { at, turn, y, outline } = building,
+    houses = buildings.map(given => {
+      const known = typeof given === 'function' ? given : () => given,
+        { at, turn, y, outline } = known(),
         [cos, sin] = [Math.cos(turn), Math.sin(turn)],
         toWorld = ([x, z]) => [at[0] + x * cos + z * sin, at[1] - x * sin + z * cos],
         points = outline.map(toWorld),
         [mx, mz] = [0, 1].map(i => points.reduce((sum, point) => sum + point[i], 0) / points.length),
-        doors = building.doors
-          .filter(({ barred }) => !barred)
-          // (a glazed front is wider and higher than the doors in it: one goes in by those)
-          .flatMap(({ x, z, y: over, nx, nz, ax, az, high, wide, opening, isOuter, ways = [{ off: 0, wide }] }) =>
-            ways.map(way => {
-              const [wx, wz] = toWorld([x + ax * way.off, z + az * way.off]);
-              return {
-                x: wx,
-                z: wz,
-                y: y + over,
-                nx: nx * cos + nz * sin,
-                nz: nz * cos - nx * sin,
-                wide: Math.min(way.wide ?? opening.wide, wide ?? opening.wide),
-                high: Math.min(high ?? opening.high, opening.high),
-                isOuter,
-              };
-            }),
-          );
-      return { building, doors, x: mx, z: mz, far: Math.max(...points.map(([x, z]) => Math.hypot(x - mx, z - mz))) + FEELS[0] };
+        read = doors =>
+          doors
+            .filter(({ barred }) => !barred)
+            // (a glazed front is wider and higher than the doors in it: one goes in by those)
+            .flatMap(({ x, z, y: over, nx, nz, ax, az, high, wide, opening, isOuter, ways = [{ off: 0, wide }] }) =>
+              ways.map(way => {
+                const [wx, wz] = toWorld([x + ax * way.off, z + az * way.off]);
+                return {
+                  x: wx,
+                  z: wz,
+                  y: y + over,
+                  nx: nx * cos + nz * sin,
+                  nz: nz * cos - nx * sin,
+                  wide: Math.min(way.wide ?? opening.wide, wide ?? opening.wide),
+                  high: Math.min(high ?? opening.high, opening.high),
+                  isOuter,
+                };
+              }),
+            );
+      return {
+        known,
+        read,
+        all: null,
+        doors: [],
+        x: mx,
+        z: mz,
+        far: Math.max(...points.map(([x, z]) => Math.hypot(x - mx, z - mz))) + FEELS[0],
+      };
     }),
     feet = [0, 0, 0];
   let nearest = Infinity;
@@ -97,11 +108,13 @@ export function createCloseQuarters(buildings, { eye = 1.7 } = {}) {
     feet[0] = x;
     feet[1] = y - eye;
     feet[2] = z;
-    for (const { building, doors, x: mx, z: mz, far } of houses) {
-      if (Math.hypot(x - mx, z - mz) > far) continue;
+    for (const house of houses) {
+      if (Math.hypot(x - house.x, z - house.z) > house.far) continue;
+      const building = house.known();
+      if (building.doors !== house.all) Object.assign(house, { all: building.doors, doors: house.read(building.doors) });
       const isWithin = storeyAt(building, feet) !== null;
       if (isWithin) told.share = 1;
-      for (const door of doors) if (isWithin || door.isOuter) drawnBy(door, flyer);
+      for (const door of house.doors) if (isWithin || door.isOuter) drawnBy(door, flyer);
     }
     return told;
   };

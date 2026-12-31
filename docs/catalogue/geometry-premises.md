@@ -909,6 +909,21 @@ const wing=gabledWing({name:'Wing',number:2,at:[0,0],turn:0,y:1,x:[0,15],z:[0,9]
 
 **Gives back:** Closed plan. **Shown by:** [bilkent/dorms/single.js](../../examples/bilkent/dorms/single.js).
 
+## Houses one can walk into that cost a page nothing until somebody comes near
+
+`houseShell` of `geometry/premises/house-shell.js` ([Parts](part.md)). What of a house is there while nobody is near it: its outside with a painted room behind every window, what bars the way, what is built round it, and what is asked of it from afar: its doors out of doors, its storeys and its courts. A worker makes it, so that a page may open with a hundred houses; the plan of the rooms is read on the page for whoever comes near (`createWalkInBuilding`).
+
+```js
+import { houseShell } from 'roamwright/geometry/premises/house-shell.js';
+
+const { told, walls, solids } = houseShell({
+  plan: { name: 'Hut', outline: [[0, 0], [0, 4], [5, 4], [5, 0]], storeys: [{ height: 3, rooms: { name: 'room', doors: [{ at: [2.5, 4] }] } }] },
+});
+told.doors.length; // 1
+```
+
+**Gives back:** Plain data, as a worker sends it. `told` is of the building what is asked of it from outside: like it, but `doors` only those out of doors, `rooms` only its courts (null for the others, by their numbers), and `fronts` only with their windows. `walls`, `painted` and those of the `lids` are for `cityMesh`, `panes` as `buildOutside` has them, `solids` for `createPrismField`, all in the world.
+
 ## Light out of doors and windows on the ground before a house by night
 
 `frontGlows` of `geometry/premises/front-glows.js` ([Parts](part.md)). What light falls out of a house's doors and low windows by night onto the ground before them, as `lightStreets` (rendering/towns/street-light-map.js) takes it as `more`.
@@ -1637,5 +1652,6 @@ askOfHouse(pool, 'room furniture', plan, { id: 0, within: [[[0, 0], [0, 4], [5, 
 - `geometry/premises/inner-windows.js`: Where the windows of a wall between two rooms stand.
 - `geometry/premises/plan-walls.js`: The walls of a plan: which rooms each one parts, where its doors stand, and the fronts, the walls seen from out of doors with their windows.
 - `geometry/premises/roof-seams.js`: The lines along which the slopes of a roof meet: the edges with what lies beside them, the steps between a slope and a lower one, and what is built up to such a roof, cut where it bends or steps so that a wall reaches it all along.
+- `geometry/premises/set-down.js`: Sets faces that were built in a house's own frame where the house stands, in place: arrays that a worker sends need no matrix of the page's then.
 - `geometry/premises/stair-well.js`: How far a stair reaches in its room: where a wall stands a little beside it, its flights and its landing go on to the wall, and so does the hole over it.
 - `geometry/premises/wall-round.js`: A stretch of wall round holes that may stand anywhere in it, whole or in small fields for a light that is told by the corner.

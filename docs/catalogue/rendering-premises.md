@@ -10,7 +10,7 @@ Every module of `rendering/premises/`, each once: what a world can take, with it
 
 ## A building one walks into through its own door, with rooms, stairs and furniture
 
-`createWalkInBuilding` of `rendering/premises/walk-in-building.js` ([Groups and places](place.md)). A building one walks into, out of a plan as data: its outside stands at once; its rooms are built as somebody comes near, behind the very doors and windows one sees them by, and only those that can be seen are drawn. There is no loading and no other scene: a walker goes in at the door.
+`createWalkInBuilding` of `rendering/premises/walk-in-building.js` ([Groups and places](place.md)). A building one walks into, out of a plan as data: its outside stands at once, made by a worker where there is one; the plan of its rooms is read and they are built as somebody comes near, behind the very doors and windows one sees them by, and only those that can be seen are drawn. There is no loading and no other scene: a walker goes in at the door.
 
 ```js
 import { createWalkInBuilding } from 'roamwright/rendering/premises/walk-in-building.js';
@@ -28,7 +28,7 @@ kit.update(dt, daylight); // the sky's light now, as `updateRoomLight` takes it
 building.update(dt, { camera, bodies: [visitor] });
 ```
 
-**Gives back:** `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, whose `y` a lift raises, as it does that of all who stand in it, and whose look the camera's is, and as `lightDir` where the sun or moon stands, a unit; `soon` tells where the eye will be in a moment (`createForesight`), and what one is making for is built before they are there; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, those whose walls had to be built in the frame that showed them, whether the eye is in one of them and whether the first rooms seen on this approach have been furnished. **Ends:** `dispose()`.
+**Gives back:** `ready` once its outside stands and bars the way: at once without workers. `building` is what is known of it: from then on what is `told` of a `houseShell`, and once somebody has come near the building as `readBuilding` gives it, which `whole` reads there and then for whoever cannot wait. `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, whose `y` a lift raises, as it does that of all who stand in it, and whose look the camera's is, and as `lightDir` where the sun or moon stands, a unit; `soon` tells where the eye will be in a moment (`createForesight`), and what one is making for is built before they are there; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built, those whose walls had to be built in the frame that showed them, whether the eye is in one of them and whether the first rooms seen on this approach have been furnished. **Ends:** `dispose()`.
 
 **Made of:**
 
@@ -36,6 +36,7 @@ building.update(dt, { camera, bodies: [visitor] });
 - `rendering/premises/drawn-door.js`: A door of a building as meshes, moved by whoever comes to it: hinged, sliding or revolving.
 - `rendering/premises/drawn-lift.js`: A lift of a building as meshes: its cabin with its own doors, going up and down in its shaft; the name of the storey it is at, within and beside each landing's doors; and the doors of the landings, which open where it stands and nowhere else.
 - `rendering/premises/late-light.js`: What a light worked out some frames after a mesh was drawn needs of it: its corners, and its light turned as the building stands.
+- `rendering/premises/walk-in-rooms.js`: The rooms of a building one walks into, with their doors and lifts: built as somebody comes near, behind the very doors and windows one sees them by, and only those that can be seen are drawn.
 
 ## A hedge, a green wall or a heap of leaves that costs less from afar
 

@@ -45,6 +45,7 @@ const ways = [{ line: [[0, 0], [80, 0]], width: 7 }],
 `createTownCivic` of `geometry/towns/town-civic.js` ([Groups and places](place.md)). Capital-scale civic works built into a walled town pass: terraced palace with colonnaded hall and monumental steps, caravan concourse inside a landward gate, garrison parade and drill ground (kerbed perimeter, worn cobbles, practice pells, archery butts, barracks and reviewing stand), and a spiral-carved victory column. Worker-safe (no DOM or WebGL).
 
 ```js
+import { setDown } from 'roamwright/geometry/premises/set-down.js';
 import { groundAt } from 'roamwright/geometry/towns/city-footing.js';
 import { createCityFortification } from 'roamwright/geometry/towns/fort-city-walls.js';
 import { createTownCivic } from 'roamwright/geometry/towns/town-civic.js';

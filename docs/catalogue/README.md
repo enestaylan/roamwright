@@ -1454,6 +1454,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [horses and dogs that start at an explosion or a scream](motion-animals.md#horses-and-dogs-that-start-at-an-explosion-or-a-scream): `createBeastFright`
 - [horses of a herd or a troop in the bays, greys and blacks horses go in](geometry-animals.md#horses-of-a-herd-or-a-troop-in-the-bays-greys-and-blacks-horses-go-in): `horseCoats`
 - [houses far off that light their windows by night](rendering-towns.md#houses-far-off-that-light-their-windows-by-night): `createPlainHouseMaterials`
+- [houses one can walk into that cost a page nothing until somebody comes near](geometry-premises.md#houses-one-can-walk-into-that-cost-a-page-nothing-until-somebody-comes-near): `houseShell`
 - [houses with plain walls that a fire blackened, for the morning after a sack](rendering-towns.md#houses-with-plain-walls-that-a-fire-blackened-for-the-morning-after-a-sack): `sootOnHouses`
 - [how cows, sheep, goats and bison walk, each in its own way](motion-animals.md#how-cows-sheep-goats-and-bison-walk-each-in-its-own-way): `CATTLE_HABITS`
 - [how far a knee, an ankle or an elbow is bent, from the points of a body](motion-bodies.md#how-far-a-knee-an-ankle-or-an-elbow-is-bent-from-the-points-of-a-body): `angleTo`
@@ -2953,7 +2954,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/people, g-l](geometry-people-g-l.md): 33 components, 38 other modules
 - [geometry/people, m-r](geometry-people-m-r.md): 13 components, 10 other modules
 - [geometry/plants](geometry-plants.md): 59 components, 10 other modules
-- [geometry/premises](geometry-premises.md): 97 components, 12 other modules
+- [geometry/premises](geometry-premises.md): 98 components, 13 other modules
 - [geometry/props, a-f](geometry-props-a-f.md): 98 components, 3 other modules
 - [geometry/props, s-z](geometry-props-s-z.md): 95 components, 56 other modules
 - [geometry/props, g-l](geometry-props-g-l.md): 47 components, 0 other modules
@@ -3012,7 +3013,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [rendering/people](rendering-people.md): 46 components, 18 other modules
 - [rendering/picture](rendering-picture.md): 14 components, 10 other modules
 - [rendering/plants](rendering-plants.md): 20 components, 5 other modules
-- [rendering/premises](rendering-premises.md): 5 components, 6 other modules
+- [rendering/premises](rendering-premises.md): 5 components, 7 other modules
 - [rendering/props](rendering-props.md): 31 components, 0 other modules
 - [rendering/rooms](rendering-rooms.md): 8 components, 2 other modules
 - [rendering/shadows](rendering-shadows.md): 12 components, 0 other modules
