@@ -7,22 +7,25 @@ import { roundPoint } from 'roamwright/geometry/premises/round-loggia.js';
 import { crossing, libraryA, DRUM_CENTRE, DRUM_FLOORS } from '../data/library.js';
 import { accessible, catalogue, entrance } from '../data/library-landing.js';
 import { reference, referenceEnd } from '../data/reference-hall.js';
+import { lattice, shaft } from '../data/library-fronts.js';
 import { forUse } from '../house-uses.js';
 import { libraryPlan, passage, reading } from '../library.js';
 
 const { name, y, cellars, colour, storeys } = libraryA,
   OAK = 0x3f2a1c,
   STONE = 0xb2afa6,
-  TOWER = 0xa4a292,
+  TOWER = 0xbdbbad,
   WHITE = 0xcfcbb6,
   EAST = Math.PI / 2;
 const ANGLE = Math.acos(13.5 / 32.6),
   DRUM = { at: DRUM_CENTRE, from: Math.PI + ANGLE, sweep: -2 * ANGLE };
 const curve = Array.from({ length: 49 }, (_, i) => roundPoint(DRUM, 32.6, i / 48));
 const drumWall = {
-  margin: 0.06,
-  windows: { band: true, every: 1.5, sill: 0.94, head: 2.48, sunk: 0.28, panes: [2, 1], frame: OAK, bar: 0.055 },
-  bands: { low: -0.7, high: 0.77, out: 0.37, surface: 'render', colour },
+  margin: 0.025,
+  windows: { band: true, every: 1.5, sill: 0.96, head: 2.65, sunk: 0.31, panes: [2, 1], frame: 0xecebe6, bar: 0.046 },
+  // One radial fin at the start of each chord, leaving the other end to its neighbour.
+  fins: { at: [0], width: 0.055, out: 0.23, surface: 'metal', colour: 0xd7d6d1 },
+  bands: { low: -0.78, high: 0.89, out: 0.55, fall: 0.16, under: 1, surface: 'render', colour },
 };
 // The glass bows out from the tower wall to meet the straight frame of the double door.
 const centre = [-7, crossing.from[1]];
@@ -203,13 +206,34 @@ export default {
         { near, storeys: [1], windows: drumWall.windows },
       ];
     }),
-    ...outline.filter(([x, z]) => x >= -10 && (z < -28 || z > 32)).map(near => ({ near, wall: { colour: TOWER } })),
+    // Locate each blind stair wall at the middle of its chord. At the ends a vertex also belongs to a window wall.
+    ...outline.flatMap(([x, z], i) => {
+      const [u, v] = outline[(i + 1) % outline.length];
+      return Math.min(x, u) >= -10 && (Math.max(z, v) <= -28 || Math.min(z, v) >= 32)
+        ? [
+            {
+              near: [(x + u) / 2, (z + v) / 2],
+              wall: { colour: TOWER },
+              crown: { kind: 'parapet', high: 1.35, surface: 'render', colour: TOWER },
+            },
+          ]
+        : [];
+    }),
     ...[
       [-4, -14],
       [-4, 18],
+    ].map(near => ({ near, windows: { every: 2.6, width: 1.5, panes: [2, 2], frame: OAK } })),
+    ...[
       [-15, -32.6],
       [-15, 36.6],
-    ].map(near => ({ near, windows: { every: 2.6, width: 1.5, panes: [2, 2], frame: OAK } })),
+      [-20.5, -30.2],
+      [-20.5, 34.2],
+    ].map(near => ({
+      near,
+      wall: { surface: 'travertine' },
+      margin: 0.55,
+      windows: { ...lattice, every: 2.05, width: 1.72, panes: [4, 7] },
+    })),
     { near: crossing.from, wall: { surface: 'stone', colour: STONE } },
   ],
   lifts: [{ area: [-7, -6.6, -4.6, -4.25], door: '+z', wide: 1.1, look: { case: { of: 'wood', color: OAK } } }],
@@ -249,6 +273,18 @@ export const around = {
   bridges: [crossing],
   porches: [canopy(3.12, 0.63, 0), canopy(3.75, 0.4, 0.12)],
   colonnades: [
+    {
+      line: [
+        [-4.02, 11.56],
+        [-4.02, 10.56],
+      ],
+      column: { ...shaft, broad: 1, flutes: 28 },
+      beam: null,
+      foot: -0.5,
+      high: 12.2,
+      surface: 'render',
+      colour: 0xe2ddd3,
+    },
     {
       line: [
         [-1.18, -0.5],

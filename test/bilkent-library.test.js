@@ -180,3 +180,16 @@ test('the clay bands have a blind wall over the south bay and the folded screens
     assert.ok(south.holes.every(h => h.v1 < relief.bottom || h.u0 > right || h.u1 < left));
   }
 });
+
+test('the drum keeps all four ribbons while the stair curves stay blind', () => {
+  const { building } = visit(a, a.around);
+  const arc = building.fronts.filter(f => f.words.fins);
+  assert.equal(arc.length, 48);
+  for (const front of arc) {
+    assert.deepEqual([...new Set(front.holes.map(h => h.storey))].sort(), [1, 2, 3, 4]);
+    assert.ok(front.holes.every(h => h.u0 > front.words.fins.width && h.v0 >= front.levels[h.storey] + front.words.bands.high - 1e-5));
+  }
+  const stairs = building.fronts.filter(f => f.length < 0.7 && Math.abs(f.from[1]) >= 28);
+  assert.equal(stairs.length, 32);
+  assert.ok(stairs.every(f => !f.holes.length));
+});
