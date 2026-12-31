@@ -638,7 +638,7 @@ export class CityFaces {
    */
   parts() {
     const corners = this.faces * CORNERS,
-      position = this.position.slice(0, corners * 3),
+      position = placesOf(this.position.slice(0, corners * 3)),
       box = boxOf(position),
       normal = this.normal.slice(0, corners * 4),
       kind = this.kind.slice(0, corners * 4);
@@ -658,6 +658,17 @@ export class CityFaces {
       panes: this.panes,
     };
   }
+}
+
+// Corners that all lie somewhere. A place that is no number leaves its face undrawn without a word, so it is told where the face is laid.
+function placesOf(position) {
+  let sum = 0;
+  for (let i = 0; i < position.length; i++) sum += position[i];
+  if (Number.isFinite(sum)) return position;
+  const corner = Math.floor(position.findIndex(value => !Number.isFinite(value)) / 3),
+    first = corner - (corner % CORNERS),
+    face = Array.from({ length: CORNERS }, (_, i) => `[${[...position.subarray((first + i) * 3, (first + i) * 3 + 3)]}]`);
+  throw new RangeError(`A face of a town lies at no place: ${face.join(' ')}`);
 }
 
 const PER_FACE = { position: 12, normal: 16, paint: 16, along: 8, kind: 16 };
