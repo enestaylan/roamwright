@@ -64,6 +64,8 @@ export const slopePlans = groundAt =>
 
 const middleOf = points => [0, 1].map(axis => (Math.min(...points.map(p => p[axis])) + Math.max(...points.map(p => p[axis]))) / 2),
   GLASS = readMapLine(rows.find(({ onSlope }) => onSlope === 'glasshouse').line),
+  // The glasshouse stands at the height of the road before it, half way along (lojmans/68, 69, 87): the road falls a metre from its one end to its other.
+  GLASS_FLOOR = -56.8,
   YARD = readMapLine('254.6,-464.4 267.4,-464.4 267.4,-447.6 254.6,-447.6'); // beside the kindergarten's south end
 
 /**
@@ -72,11 +74,14 @@ const middleOf = points => [0, 1].map(axis => (Math.min(...points.map(p => p[axi
  * @returns {{ grades: object[], areas: object[] }}
  */
 export const slopeGround = heightAt => ({
-  grades: [YARD, GLASS].map(points => ({ points, y: heightAt(Math.max(...points.map(([x]) => x)), middleOf(points)[1]), blend: 3 })),
+  grades: [
+    { points: YARD, y: heightAt(Math.max(...YARD.map(([x]) => x)), middleOf(YARD)[1]), blend: 3 },
+    { points: GLASS, y: GLASS_FLOOR, blend: 3 },
+  ],
   areas: [{ points: YARD, surface: 'grass', colour: 0x5f7a45, wear: 0.35 }],
 });
 
-const GLASSHOUSE = { at: middleOf(GLASS), turn: Math.PI / 2, spans: 2, span: 6.3, long: 28.4 };
+const GLASSHOUSE = { at: middleOf(GLASS), turn: Math.PI / 2, spans: 2, span: 6.3, long: 28.4, sunk: 0.8 };
 /** Where plants grow under its glass, `[x, z]` each. */
 export const SLOPE_BEDS = glasshouseBeds(GLASSHOUSE);
 
@@ -92,6 +97,16 @@ export const LOT_ISLANDS = ISLANDS_IN_LOTS.map(({ box, size, ...trees }) => {
 /** The outline of the strip shed, which the map does not have. */
 export const SLOPE_SHEDS = [readMapLine('253.6,-430.4 258.8,-430.4 258.8,-405.6 253.6,-405.6')];
 
+// The lowest ground along an outline: a foot goes down to it all round, on a slope as well.
+const footUnder = (points, groundAt) =>
+  Math.min(
+    ...points.flatMap(([ax, az], i) => {
+      const [bx, bz] = points[(i + 1) % points.length],
+        parts = Math.ceil(Math.hypot(bx - ax, bz - az));
+      return Array.from({ length: parts }, (_, k) => groundAt(ax + ((bx - ax) * k) / parts, az + ((bz - az) * k) / parts));
+    }),
+  );
+
 /**
  * Builds what is no house: the glasshouse, the yard's fence with its violet canopy and red shed, and the strip shed.
  * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces What it is added to. @param {(x: number, z: number) => number} groundAt Metres.
@@ -100,14 +115,15 @@ export const SLOPE_SHEDS = [readMapLine('253.6,-430.4 258.8,-430.4 258.8,-405.6 
 export function buildSlope(faces, groundAt) {
   const glass = buildGlasshouse(faces, { ...GLASSHOUSE, y: groundAt(...GLASSHOUSE.at) }),
     { panels, solids } = buildMeshFence(faces, { line: YARD, closed: true, high: 1.3, post: 2.4, colour: 0x4f8a57, heightAt: groundAt, gates: [{ at: 21, width: 1.3, open: 1.3 }] }); // prettier-ignore
-  const box = ([x, z], turn, [wide, high, deep], stuff, colour, wear, from = -0.3, sides = SIDE.all - SIDE.bottom) => {
+  const box = ([x, z], turn, [wide, high, deep], stuff, colour, wear, over, sides = SIDE.all - SIDE.bottom) => {
     const [ax, az] = [Math.cos(turn), Math.sin(turn)],
-      y = groundAt(x, z);
+      y = groundAt(x, z),
+      corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, w]) => [x + (ax * u * wide - az * w * deep) / 2, z + (az * u * wide + ax * w * deep) / 2]), // prettier-ignore
+      from = over ?? footUnder(corners, groundAt) - 0.3 - y;
     faces.use(SURFACE[stuff], C(colour), wear);
     faces.place({ x, y, z, ax, az, nx: -az, nz: ax });
     faces.slab([-wide / 2, wide / 2], [from, high], [-deep / 2, deep / 2], sides);
-    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, w]) => [x + (ax * u * wide - az * w * deep) / 2, z + (az * u * wide + ax * w * deep) / 2]); // prettier-ignore
-    return { points: corners, y0: y - 0.3, y1: y + high };
+    return { points: corners, y0: y + from, y1: y + high };
   };
   // a red shed, and a canopy of violet cloth on four posts
   solids.push(box([256.3, -459.4], Math.PI / 2, [7.6, 2.3, 2.6], 'metal', 0xb0403a, 0.3));

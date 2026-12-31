@@ -264,6 +264,14 @@ const HOUSE_DRIVE = [
   ...roadMarks([{ ...DRIVE_PAINT, line: readMapLine('102.1,-361.95 102.1,-360.4 104.6,-360.4'), width: 0.13 }]),
 ];
 
+// Where nobody may stand before MA's steps: slanted yellow bars from the kerb (south-middle 49).
+const BEFORE_MA = roadMarks(
+  [190.4, 192.9, 195.4, 197.9, 200.4, 202.9].map(z => {
+    const kerb = 113.45 - (z - 190) * 0.085;
+    return { ...PAINT, line: [[kerb, z], [kerb + 1.9, z + 1.3]], width: 0.16, colour: YELLOW, wear: 0.35 }; // prettier-ignore
+  }),
+);
+
 /**
  * What is painted on the roads.
  *
@@ -292,6 +300,7 @@ export function paintedOnRoads(isAlone, crossings) {
       { ...PAINT, line: [[-188.95,192.3],[-187.25,187.4],[-186.45,185]], width: 0.14 },
       { ...PAINT, line: [[-183.2,213.1],[-180.3,213.4]], width: 0.18, colour: YELLOW },
     ]),
+    ...BEFORE_MA,
     ...kerbSides().marks.map(mark => ({ ...mark, seed: markSeed(PAINT.under) })),
     // a line to stop at before each crossing, on the side one comes from
     ...crossings.flatMap(({ x, z, way: [ux, uz], over: [ox, oz], half, road }) =>

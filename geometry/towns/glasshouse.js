@@ -27,6 +27,7 @@ export const GLASSHOUSE = Object.freeze({
   eave: 2.5, // to the eaves
   rise: 1.7, // from there to a ridge
   foot: 0.4, // of concrete under the glass
+  sunk: 0.5, // of that foot in the ground: more where the land falls along it
   bar: 0.62, // from one bar to the next
   half: 0.018, // half of a bar
   vent: 3.8, // from one open vent to the next along the two sides, 0 for none
@@ -37,8 +38,7 @@ export const GLASSHOUSE = Object.freeze({
   wear: 0.6,
 });
 
-const SUNK = 0.5, // metres of its foot in the ground
-  VENT = { wide: 1.24, high: 0.95 };
+const VENT = { wide: 1.24, high: 0.95 };
 
 /**
  * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to; its frame is changed.
@@ -60,6 +60,7 @@ export function buildGlasshouse(faces, form) {
       eave,
       rise,
       foot,
+      sunk,
       bar,
       half,
       vent,
@@ -85,8 +86,8 @@ export function buildGlasshouse(faces, form) {
 
   // its foot
   faces.use(SURFACE.concrete, C(stone), wear);
-  for (const w of [back, front]) faces.slab([left - 0.08, right + 0.08], [-SUNK, foot], [w - 0.08, w + 0.08], SIDE.all - SIDE.bottom);
-  for (const u of [left, right]) faces.slab([u - 0.08, u + 0.08], [-SUNK, foot], [back + 0.08, front - 0.08], SIDE.all - SIDE.bottom);
+  for (const w of [back, front]) faces.slab([left - 0.08, right + 0.08], [-sunk, foot], [w - 0.08, w + 0.08], SIDE.all - SIDE.bottom);
+  for (const u of [left, right]) faces.slab([u - 0.08, u + 0.08], [-sunk, foot], [back + 0.08, front - 0.08], SIDE.all - SIDE.bottom);
 
   // what carries the glass
   faces.use(SURFACE.wood, C(frame), wear);
@@ -154,7 +155,7 @@ export function buildGlasshouse(faces, form) {
   }
 
   const corners = [[left, back], [right, back], [right, front], [left, front]].map(([u, w]) => { const [x, , z] = out([u, 0, w]); return [x, z]; }); // prettier-ignore
-  return { panes, solids: [{ points: corners, y0: y - SUNK, y1: y + eave + rise }] };
+  return { panes, solids: [{ points: corners, y0: y - sunk, y1: y + eave + rise }] };
 }
 
 /**

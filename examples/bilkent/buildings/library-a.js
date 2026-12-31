@@ -10,13 +10,18 @@ import { reference, referenceEnd } from '../data/reference-hall.js';
 import { lattice, shaft } from '../data/library-fronts.js';
 import { forUse } from '../house-uses.js';
 import { libraryPlan, passage, reading } from '../library.js';
+import { PANELS } from '../square.js';
 
 const { name, y, cellars, colour, storeys } = libraryA,
   OAK = 0x3f2a1c,
+  // the bars of the glass under the bridge, honey brown in that shade beside the cream pillar (north/49, south-middle/111, 128)
+  HONEY = 0x74523a,
   STONE = 0xb2afa6,
   TOWER = 0xbdbbad,
   WHITE = 0xcfcbb6,
   EAST = Math.PI / 2;
+// Dark setts in arcs between bands of pale stone, along the walls (north/49, south-middle/111, 128). The planks laid since stop at the steps below (north/15).
+const COURT = { ...PANELS, turn: -libraryPlan.turn };
 const ANGLE = Math.acos(13.5 / 32.6),
   DRUM = { at: DRUM_CENTRE, from: Math.PI + ANGLE, sweep: -2 * ANGLE };
 const curve = Array.from({ length: 49 }, (_, i) => roundPoint(DRUM, 32.6, i / 48));
@@ -55,8 +60,8 @@ const ENTRY = {
   high: 2.4,
   leaves: 2,
   name: 'main',
-  look: { color: OAK, of: 'wood', panes: [2, 4], handle: 'pull' },
-  glazed: { wide: 3, high: 3, across: 5, up: 5, frame: OAK, bar: 0.065 },
+  look: { color: HONEY, of: 'wood', panes: [2, 4], handle: 'pull' },
+  glazed: { wide: 3, high: 3, across: 5, up: 5, frame: HONEY, bar: 0.065 },
 };
 const STAIRS = [
   { area: [-18.5, -6.25, -15, -0.4], up: '-z', turns: 1, surface: 'granite', colour: 0x948a80 },
@@ -195,9 +200,9 @@ export default {
       arc.slice(1).map(([x, z], i) => ({
         near: [(x + arc[i][0]) / 2, (z + arc[i][1]) / 2],
         storeys: [cellars],
-        wall: { surface: 'wood', colour: OAK },
+        wall: { surface: 'wood', colour: HONEY },
         margin: 0.01,
-        windows: { band: true, every: 1, sill: 0.08, head: 3, sunk: 0.07, panes: [1, 5], frame: OAK, bar: 0.05 },
+        windows: { band: true, every: 1, sill: 0.08, head: 3, sunk: 0.07, panes: [1, 5], frame: HONEY, bar: 0.05 },
       })),
     ),
     ...curve.slice(1).flatMap(([x, z], i) => {
@@ -300,11 +305,31 @@ export const around = {
     },
   ],
   aprons: [
+    // the court between the two blocks, open to the walls on both sides of the bridge
+    {
+      outline: [
+        [-4, -34],
+        [4.6, -34],
+        [4.6, -6],
+        [-4, -6],
+      ],
+      follows: true,
+      ...COURT,
+    },
+    {
+      outline: [
+        [-4, 15.5],
+        [1.1, 15.5],
+        [1.1, 27.4],
+        [-4, 27.4],
+      ],
+      follows: true,
+      ...COURT,
+    },
     {
       outline: [...threshold, [-4, 15.5], [1.1, 15.5], [1.1, 10.8], [3.65, 10.8], [3.65, -6], [-4, -6]],
       y: 0,
-      surface: 'flags',
-      colour: 0xb9b8b4,
+      ...COURT,
     },
   ],
   things: [
