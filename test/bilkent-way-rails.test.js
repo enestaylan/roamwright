@@ -6,7 +6,7 @@ import { campusGround } from '../examples/bilkent/ground.js';
 import { roadSheet } from '../examples/bilkent/outskirts.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { WALKS } from '../examples/bilkent/walks.js';
-import { RAIL_LINES, YARD_OUTLINE, buildWayRails } from '../examples/bilkent/way-rails.js';
+import { RAIL_LINES, RAIL_WIRES, YARD_OUTLINE, buildWayRails } from '../examples/bilkent/way-rails.js';
 import { LOT_STEPS, YARD } from '../examples/bilkent/data/way-rails.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
@@ -51,7 +51,11 @@ test('nothing grows or stands in one', () => {
 });
 
 test('the yard is level, its shed stands in it, and steps lead up to its gate and down to the car park', () => {
-  for (const [x, z] of readMapLine(YARD.shed)) assert.ok(insidePolygon(YARD_OUTLINE, x, z));
+  const wire = RAIL_WIRES.find(({ closed }) => closed);
+  for (const [x, z] of [...readMapLine(YARD.shed), ...wire.line]) assert.ok(insidePolygon(YARD_OUTLINE, x, z));
+  const [from, to] = wire.line,
+    share = (YARD.gate.at + YARD.gate.width / 2) / Math.hypot(to[0] - from[0], to[1] - from[1]);
+  assert.ok(Math.abs(from[0] + (to[0] - from[0]) * share - YARD.steps.to[0]) < 0.15, 'the gate stands at the head of the steps');
   const [ux, uz] = [(LOT_STEPS.to[0] - LOT_STEPS.from[0]) / 4.1, 0],
     at = along => land.heightAt(LOT_STEPS.from[0] + ux * along, LOT_STEPS.from[1] + uz * along);
   assert.ok(Math.abs(at(-0.2) - land.heightAt(...LOT_STEPS.from)) < 0.25);

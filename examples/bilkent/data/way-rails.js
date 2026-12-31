@@ -5,7 +5,7 @@
  */
 
 /** The green of every tube railing on the campus, stairs and flat alike (south-middle/61, 62, 117), sRGB. */
-export const RAIL_GREEN = 0x546e62;
+export const RAIL_GREEN = 0x606e64;
 
 /** Railings of painted tube, as `buildIronFence` takes them over its `bent` form. */
 export const TUBES = [
@@ -15,12 +15,12 @@ export const TUBES = [
   // from the plane tree at the zebra to the bus shelter on 1598 (north/66, road/82)
   { colour: 0x34443d, post: 2.9, line: '-17,-516.6 -14.68,-503' },
   // on the stone edge of the bed beside the way up to the Health Centre (south-middle/131)
-  { colour: 0x7c2a36, post: 1.05, high: 0.8, line: '-8.8,71.5 -9.02,75 -9.2,78 -9.36,80.9' },
+  { colour: 0x86343e, post: 1.05, high: 0.8, line: '-8.8,71.5 -9.02,75 -9.2,78 -9.36,80.9' },
 ];
 
 /** The low wall of cast concrete along the drive between G and H, under its shrubs (south-middle/122). */
 export const DRIVE_WALL = {
-  ...{ heads: 'none', rails: 0, wall: { high: 0.95, thick: 0.24, stuff: ['concrete', 0xc2b6ad, 0.85] } },
+  ...{ heads: 'none', rails: 0, wall: { high: 0.95, thick: 0.24, stuff: ['concrete', 0xcbc2ba, 0.7] } },
   line: '65.2,103 69,103.4 74,103.84 80.6,104.42',
 };
 
@@ -33,11 +33,11 @@ export const DORM_WIRE = {
 /** The yard at the fork of 1598 (north/82, road/83): concrete ground held by a wall, on it green wire with a gate at the head of the steps, and in it a shed. */
 export const YARD = {
   y: -27.3, // metres over the square
-  line: '85,-483.9 98.6,-482.6 101.2,-469.2 84.2,-467.6',
+  line: '98.6,-482.6 85,-483.9 84.2,-467.6 101.2,-469.2',
   steps: { from: [88, -485.75], to: [87.8, -483.63], count: 6, width: 1.5 },
-  gate: { at: 2.05, width: 1.4 }, // metres along the first side
+  gate: { at: 9.98, width: 1.4 }, // metres along the first side
   shed: '86.4,-478.2 87.4,-469 98,-470.4 96.6,-479.6',
-  wire: { high: 1.95, post: 2.6, braced: true, stays: true, roundPosts: true, colour: 0x2f4a40 },
+  wire: { high: 1.95, post: 2.6, braced: true, stays: true, roundPosts: true, colour: 0x2a4037 },
   concrete: 0xc4bdb2,
   wall: 0xb8ada0,
 };
@@ -50,5 +50,5 @@ export const LOT_STEPS = {
   landing: 2.5,
   width: 2,
   colour: 0xc7b3a6,
-  rail: 0x59544e,
+  rail: 0x645c55,
 };
