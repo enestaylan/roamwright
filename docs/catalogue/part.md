@@ -1274,9 +1274,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `glassMount` of `geometry/land/glass-mount.js`: [its smallest example](geometry-land-g-l.md#a-hill-a-keep-or-a-great-block-of-obsidian-jet-or-ice-broken-in-curving-planes).
 
-## A hipped roof of tiles over any convex outline, with caps on its hips and chimneys
+## A hipped roof of tiles over any convex outline, or one with gables where they are told, with caps on its hips and chimneys
 
-`pitchRoof` of `geometry/premises/pitched-roof.js`: [its smallest example](geometry-premises.md#a-hipped-roof-of-tiles-over-any-convex-outline-with-caps-on-its-hips-and-chimneys).
+`pitchRoof` of `geometry/premises/pitched-roof.js`: [its smallest example](geometry-premises.md#a-hipped-roof-of-tiles-over-any-convex-outline-or-one-with-gables-where-they-are-told-with-caps-on-its-hips-and-chimneys).
 
 ## A hole broken through a wall, with its bricks lying before it
 
@@ -2893,6 +2893,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A wall, a roof, a door or a chimney for a house of my own kind
 
 `drumWall` of `geometry/towns/house-parts.js`: [its smallest example](geometry-towns-g-l.md#a-wall-a-roof-a-door-or-a-chimney-for-a-house-of-my-own-kind).
+
+## A washing machine, a dryer, a built-in oven with a microwave, a bed with drawers under it
+
+`frontLoader` of `geometry/props/dwelling-parts.js`: [its smallest example](geometry-props-a-f.md#a-washing-machine-a-dryer-a-built-in-oven-with-a-microwave-a-bed-with-drawers-under-it).
 
 ## A waste bin with a lid or a bag, a wet floor sign, a mop and bucket, a cage for bags of rubbish
 

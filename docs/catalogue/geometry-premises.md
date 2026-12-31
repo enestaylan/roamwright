@@ -100,7 +100,7 @@ const looks = { flats: { windows: { every: 3.6, width: 1.5, sill: 0.9, head: 2.3
 readBuilding(plan); // as `standClosedHouses` builds it
 ```
 
-**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js), [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js).
+**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js), [bilkent/lojmans/blocks.js](../../examples/bilkent/lojmans/blocks.js).
 
 ## A closed house with recessed bays, glazed doors and signs, on sloping ground
 
@@ -149,6 +149,28 @@ const [room] = building.rooms, // room.lantern.top: metres its dome rises to
   faces = new CityFaces();
 buildHallLanternOutside(faces, room.lantern); // as `buildOutside` does for the whole house
 ```
+
+## A dormitory, a hostel or a barracks with all its floors, told as a table and not as code
+
+`residenceHouse` of `geometry/premises/residence-plan.js` ([Groups and places](place.md)). A whole residence told as data: the cuts of each floor, with rows of bedrooms that find their own walls between the windows, rooms whose use changes from floor to floor, passages open to one another, and the finish of a room by what it is for. Worker-safe.
+
+```js
+import { residenceHouse } from 'roamwright/geometry/premises/residence-plan.js';
+import { shellPlan } from 'roamwright/geometry/premises/shell-plan.js';
+
+const windows = { at: [1.5, 4.5, 7.5, 10.5].map(at => ({ at })), width: 1, sill: 0.9, head: 2.1 };
+const shell = shellPlan({
+  name: 'Hostel', at: [0, 0], outline: [[0, 0], [0, 7], [12, 7], [12, 0]], doors: [[0, 1]], storeys: [{ height: 3 }],
+  front: { wall: { surface: 'render' }, windows: null }, fronts: [{ near: [6, 7], windows }],
+});
+const ground = {
+  cut: 'z', at: [2.4],
+  parts: [{ name: 'way', doors: [{ at: [0, 1] }] }, { row: 'x', lines: { wall: [6, 7], from: 0, to: 12 }, window: 7, walk: 2.4, to: 'way', first: 1 }],
+};
+export const hostel = residenceHouse(shell, { floors: [ground] }); // rooms 101 to 104
+```
+
+**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/dorms/inside/yurt-76.js](../../examples/bilkent/dorms/inside/yurt-76.js), [bilkent/dorms/inside/yurt-78.js](../../examples/bilkent/dorms/inside/yurt-78.js).
 
 ## A flight at a doorway with floors to walk on and solid rails
 
@@ -266,7 +288,7 @@ layFreeWall({ line: [[20, 0], [28, 0], [28, 8], [20, 8]], closed: true, high: 0.
 
 **Gives back:** `solids`, `build`.
 
-## A hipped roof of tiles over any convex outline, with caps on its hips and chimneys
+## A hipped roof of tiles over any convex outline, or one with gables where they are told, with caps on its hips and chimneys
 
 `pitchRoof` of `geometry/premises/pitched-roof.js` ([Parts](part.md)). The roof of a building that slopes in from every side of its outline, with its edge, what is seen from under it, the capping tiles along its hips and its ridge, and its chimneys. Worker-safe.
 
@@ -280,6 +302,8 @@ const faces = new CityFaces(),
 pitchRoof(faces, outline, { top: 6, roof, within: outline });
 buildChimneys(faces, { top: 6, roof, pieces: [outline] });
 ```
+
+**Shown by:** [bilkent/lojmans/stone-houses.js](../../examples/bilkent/lojmans/stone-houses.js).
 
 ## A house among others of which only the entrance hall is worth walking into
 
@@ -316,7 +340,7 @@ const heightAt = (x, z) => -0.12 * z, // the finished ground, as `layCountry(...
 console.log(stepsDrop(before, floor, 1.5)); // metres from the door down to where its steps end
 ```
 
-**Gives back:** The walls as one sees them from outside: each `from` its left end `to` its right one, `ax` and `az` the way along it, `far` its length. **Shown by:** [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js), [bilkent/worked.js](../../examples/bilkent/worked.js).
+**Gives back:** The walls as one sees them from outside: each `from` its left end `to` its right one, `ax` and `az` the way along it, `far` its length. **Shown by:** [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js), [bilkent/lojmans/stone-houses.js](../../examples/bilkent/lojmans/stone-houses.js).
 
 ## A house whose walls lie under creeper, up to the eaves and round its windows
 
@@ -1063,6 +1087,25 @@ build(new CityFaces(), new CityFaces()); // the small ones and the roof's, into 
 
 **Gives back:** `things`: rows as a room's, heights over the ground floor; `build` adds what is of faces.
 
+## The bedrooms of a dormitory, a hostel or a barracks along their corridor; a closed house opened with rooms
+
+`linesBetween` of `geometry/premises/residence-floor.js` ([Groups and places](place.md)). The floors of a house where many live: bedrooms in a row along a corridor, each with its own window, its bed on the other side than the next one's, and a closed shell opened to them without a change to its fronts. All of it is data for `readBuilding`. Worker-safe.
+
+```js
+import { bedroomsAlong, linesBetween, openShell } from 'roamwright/geometry/premises/residence-floor.js';
+import { shellPlan } from 'roamwright/geometry/premises/shell-plan.js';
+
+const shell = shellPlan({ name: 'Hostel', at: [0, 0], outline: [[0, 0], [0, 7], [12, 7], [12, 0]], doors: [[0, 1]], storeys: [{ height: 3 }] });
+const lines = linesBetween([1.5, 4.5, 7.5, 10.5], 0, 12); // the middles of its windows
+const rooms = {
+  cut: 'z', at: [2],
+  parts: [{ name: 'way', doors: [{ at: [0, 1] }] }, { cut: 'x', at: lines.slice(1, -1), parts: bedroomsAlong({ along: 'x', lines, window: 7, walk: 2, to: 'way', first: 101 }) }],
+};
+export const hostel = openShell(shell, { 0: { rooms } });
+```
+
+**Gives back:** From the smaller to the larger, both ends among them. **Shown by:** [bilkent/data/yurt-76.js](../../examples/bilkent/data/yurt-76.js).
+
 ## The corridors, halls and stairs of a school of art hung with work, with no long bare wall in the house
 
 `artSchoolDressing` of `geometry/premises/art-school-dressing.js` ([Groups and places](place.md)). The rules by which a school of art, design or architecture is dressed (`dressRoom`): what every house of today has, and along its corridors, in its halls and on its stairs the work of its students, pinned up, framed, on plinths; lockers and benches between; and no long wall left bare in any room.
@@ -1436,6 +1479,18 @@ const faces = new CityFaces();
 faces.place(wallFrame([0, 0], [12, 0], 0).frame);
 buildShutDoor(faces, { u0: 5, u1: 6.8, v0: 0, v1: 2.2 }, { thick: 0.35, leaves: 2, look: { frame: 0xe9e7e0 } });
 ```
+
+## The small things of a student residence, a hostel or a boarding house
+
+`residenceDressing` of `geometry/premises/residence-dressing.js` ([Groups and places](place.md)). What hangs on the walls of a house where many live: curtains and radiators at every window, a plate beside each door, notices and extinguishers along the corridors.
+
+```js
+import { residenceDressing } from 'roamwright/geometry/premises/residence-dressing.js';
+
+const style = { dressing: residenceDressing({ curtain: 0x9c2f2a, notices: ['Quiet hours\n23.00 - 07.00'] }) };
+```
+
+**Gives back:** For `style.dressing`. **Shown by:** [bilkent/dorms/inside/finishes.js](../../examples/bilkent/dorms/inside/finishes.js).
 
 ## The span across a vault or a ridge, even one turned across the shorter side
 

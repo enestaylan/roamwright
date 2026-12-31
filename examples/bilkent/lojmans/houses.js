@@ -1,6 +1,6 @@
 /**
  * The houses of the staff's quarter as they look from outside: rough white plaster under broad eaves and red tiles, brown windows on pale sills, loggias and balconies with what people keep on them,
- * the open stairs, the number on a blank flank, the porch with its bells, rain pipes and slack cables; and at 1600. Cadde the four in travertine under dark roofs on slanting timbers.
+ * the open stairs, the number on a blank flank, the porch with its bells, rain pipes and slack cables. The four of stone are in `stone-houses.js`.
  * Nobody goes in. Which wall is what stands in `data/lojman-kinds.js`.
  * @module
  */
@@ -54,11 +54,6 @@ const LOOKS = {
   },
   roundLeft: { windows: null, balconies: { ...BOWED, round: [1.5, 0], columns: { at: [-1.35], radius: 0.075 } } },
   roundRight: { windows: null, balconies: { ...BOWED, round: [0, 1.5], columns: { at: [1.35], radius: 0.075 } } },
-  // the four in stone: rows of windows over panels of brown wood, white boxes for balconies at one end
-  boxes: {
-    windows: { ...WINDOW, every: 2.75, width: 1.35 },
-    balconies: { at: [2.1], wide: 3.4, depth: 1.45, from: 0, wear: 0.2, colour: 0xe6e3da, things: KEPT, door: { wide: 1.6, off: -0.5 } },
-  },
 };
 
 const DOOR = { wide: 1.55, high: 2.2, leaves: 2, look: { frame: 0x3d3a36 } },
@@ -69,14 +64,6 @@ const DOOR = { wide: 1.55, high: 2.2, leaves: 2, look: { frame: 0x3d3a36 } },
         ...{ kind: 'pitched', parts: 'wings', least: 1, slope: 0.36, eave: EAVE, surface: 'pantiles', colour: 0xb08468, wear: 0.5 },
         ...{ soffit: { surface: 'wood', colour: 0x6b4a35, wear: 0.4 }, gutter: { surface: 'metal', colour: 0xc9c6bd, wear: 0.4 } },
         stack: { wide: 0.95, deep: 0.8, high: 1.05, colour: 0xdedad0, cap: 0xb9b4a8, pots: null, aerial: { high: 2.3, dish: true } },
-      },
-    },
-    travertine: {
-      ...{ colour: 0xcfc2a8, wall: { surface: 'stone', wear: 0.3 }, storeys: 4, struts: { every: 2.7, out: 0.8, colour: 0x4d3222 } },
-      roof: {
-        ...{ kind: 'pitched', parts: 'wings', least: 1, slope: 0.24, eave: 0.95, surface: 'metal', colour: 0x4b443f, wear: 0.4 },
-        soffit: { surface: 'wood', colour: 0x5a3b28, wear: 0.4 },
-        stack: { wide: 0.9, deep: 0.9, high: 0.9, colour: 0xd9d4c8, cap: 0xb9b4a8, pots: null },
       },
     },
     villa: {
@@ -99,9 +86,6 @@ const DOOR = { wide: 1.55, high: 2.2, leaves: 2, look: { frame: 0x3d3a36 } },
   PLINTH = { high: 0.24, out: 0.04, surface: 'concrete', colour: 0x9f9b92, wear: 0.5 },
   NUMBER = 0xcf5a34,
   BELLS = 0xffb45a;
-
-/** What the four houses in travertine are of: `colour`, `wall` and `roof`. */
-export const { travertine: TRAVERTINE } = MADE;
 
 // The looks with the bars its windows have.
 const looksIn = ({ bars }) =>
@@ -215,7 +199,6 @@ export function lojmanPlan({ way, name = 'Lojman', points }, place, heights) {
     const foot = Math.min(groundAt(...onWall(wall, 0.4, 0.3)), y);
     if (random() < 0.75 && !(door.i === i && door.u < 2.6))
       fittings.push(row(wall, 0.28, { kind: 'rainPipe', y: foot + 0.04, high: underEave - foot - 0.1, reach: roof.eave - 0.05 }));
-    if (made.struts) fittings.push(row(wall, 0, { kind: 'eaveStruts', y: underEave - 0.16, long: wall.far, ...made.struts }));
     if (looks[i] === 'blank' && random() < 0.6 && kind.made === 'plaster')
       fittings.push(row(wall, 0.4, { kind: 'wallCables', y: y + STOREY + 0.1, long: wall.far * 0.8, down: 2 }));
   });
