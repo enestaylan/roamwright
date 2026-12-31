@@ -17,6 +17,7 @@
  */
 import { attributeStore } from '../../geometry/meshes/geometry-view.js';
 import { createPreShow } from './pre-show.js';
+import { watchWaiting } from './pre-show-collect.js';
 
 const AT_ONCE = 48, // meshes chosen together, before it is asked again what is nearest
   EACH = 6, // of them to a frame, as far as its bytes go
@@ -102,12 +103,17 @@ export function createSentAhead({ renderer, scene, camera, root = scene, bytesPe
     left: () => left,
     send(meshes) {
       for (const { geometry } of meshes) tried.add(geometry);
-      const sent = before
-        .then(() => !isOver && asked.prepare(meshes, { warmPipelines: false, signal: stop.signal }))
-        .then(
-          () => {},
-          () => {}, // the frame that shows them sends them
-        );
+      const waiting = watchWaiting(meshes), // for their turn may be some frames away
+        sent = before
+          .then(() => {
+            const here = meshes.filter(({ geometry }) => !waiting.isGone(geometry));
+            waiting.end();
+            return !isOver && asked.prepare(here, { warmPipelines: false, signal: stop.signal });
+          })
+          .then(
+            () => {},
+            () => {}, // the frame that shows them sends them
+          );
       before = sent;
       return sent;
     },

@@ -4,7 +4,8 @@
  * views of 2020 and the satellite of 2026 show it where the map of 2016 still draws four houses. No picture shows its southern front: the windows there are as those of the northern one.
  * @module
  */
-const STONE = { surface: 'stone', colour: 0xdccfb6, wear: 0.22 },
+/** What the long houses of the staff are made of, and their windows: this one's, and those of its younger sister (east-block.js). */
+export const STONE = { surface: 'stone', colour: 0xdccfb6, wear: 0.22 },
   PLASTER = { surface: 'render', colour: 0xe8eaec, wear: 0.12 },
   DARK = 0x33363a,
   STEEL = 0x59636b,
@@ -26,8 +27,7 @@ const STONE = { surface: 'stone', colour: 0xdccfb6, wear: 0.22 },
   },
   BROAD = { width: 2, panes: [2, 1], guard: { ...WINDOW.guard, bars: 16 } },
   NARROW = { width: 1.05 },
-  // stone as far as the third storey
-  FACED = { wall: STONE, upper: { from: 3, wall: PLASTER } };
+  FACED = { wall: STONE, upper: { from: 3, wall: PLASTER } }; // stone as far as the third storey
 
 /** What its walls are, as the `looks` of `houseBody`: windows by metres from the left end of a wall as it is seen from outside, below nought from its right one. */
 export const LONG_BLOCK_LOOKS = {

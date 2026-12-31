@@ -5,6 +5,7 @@
 import { TEACHERS } from 'roamwright/geometry/people/looks-staff.js';
 import { rows as ankuvaRows, staff as ankuvaStaff } from '../ankuva/people.js';
 import { CENTER, CENTER_STAFF, families } from './center.js';
+import { DORMS_INDOORS, DORMS_MOST, DORMS_STAFF } from '../dorms/life-inside.js';
 import { rows as coffeeHouseRows, staff as coffeeHouseStaff } from '../coffee-house/people.js';
 import { WAITING } from './hours.js';
 import { SOUTH_INDOORS, USUALLY } from './indoors-south.js';
@@ -102,6 +103,7 @@ const alongAll = many => many.map((each, storey) => passes(each, storey));
  * @type {Object<string, object[]>}
  */
 export const INDOORS_HERE = {
+  ...DORMS_INDOORS,
   ankuva: ankuvaRows,
   marmara: [
     { storey: 1, room: 'lowerHall', does: 'eat', many: 76, hours: MEALS },
@@ -326,6 +328,7 @@ const counterShift = (from, to) => [[from - 0.2, 0], [from, 1], [to, 1], [to + 0
 
 /** Who works in a house that has a page of its own (`building.html`), as {@link HOUSES_WITH_PEOPLE} tells it: by house. */
 export const STAFF_HERE = {
+  ...DORMS_STAFF,
  ankuva: ankuvaStaff,
   'coffee-house': coffeeHouseStaff,
   marmara: [counterShift(7.6, 21), counterShift(11.5, 19.5)].flatMap((hours, i) => [
@@ -442,4 +445,5 @@ export const HOUSES_WITH_PEOPLE = [
   all('eb', { most: 430, teachers: 8 }),
   all('ee', { most: 660, teachers: 16 }),
   { name: 'mosque', most: 140, rows: IN_MOSQUE },
+  ...Object.entries(DORMS_MOST).map(([name, most]) => all(name, { most, staff: STAFF_HERE[name] })),
 ];
