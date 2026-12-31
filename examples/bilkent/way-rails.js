@@ -37,14 +37,20 @@ export const RAIL_WIRES = [
   { ...YARD.wire, line: insetPolygon(YARD_OUTLINE, INSET), closed: true, gates: [YARD.gate], heightAt: () => YARD.y },
 ];
 
-/** The yard's ground and its wall, for `layGround`. */
+/**
+ * The yard's ground and its wall.
+ * @returns {object} One level patch, as `layGround` takes its paving.
+ */
 export const yardGround = () => ({
   ...{ surface: 'concrete', colour: YARD.concrete, wear: 0.55, seed: 7 },
   ...{ points: YARD_OUTLINE, y: YARD.y },
   edge: { width: 0.22, y: YARD.y + 0.03, surface: 'concrete', colour: YARD.wall, wear: 0.65 },
 });
 
-/** The two flights that go with them, for `layGround`. */
+/**
+ * The two flights that go with them: down to the car park and up to the yard.
+ * @returns {object[]} Flights with their cheeks and rails, as `layGround` takes them.
+ */
 export const railFlights = () => [
   guardFlight({
     ...{ from: LOT_STEPS.from, to: LOT_STEPS.to, steps: LOT_STEPS.count, width: LOT_STEPS.width },
@@ -61,9 +67,10 @@ export const railFlights = () => [
 ];
 
 /**
- * @param {object} faces What they are added to.
+ * Builds the tube railings and the low wall; the wire is `RAIL_WIRES`, for `buildMeshFence`.
+ * @param {import('roamwright/geometry/builder/city-surface.js').CityFaces} faces What they are added to.
  * @param {(x: number, z: number) => number} groundAt The laid ground.
- * @returns {{ points: number[][], y0: number, y1: number }[]} What one cannot walk through.
+ * @returns {{ points: number[][], y0: number, y1: number }[]} What one cannot walk through, metres.
  */
 export const buildWayRails = (faces, groundAt) => [
   ...buildIronFence(faces, { ...IRON_FENCES.bent, stuff: 'paint', runs: tubes, heightAt: groundAt }).solids,
