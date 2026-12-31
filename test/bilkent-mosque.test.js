@@ -12,6 +12,9 @@ import { garden, onMap, rise, SITE } from '../examples/bilkent/mosque/site.js';
 import { standingOn } from '../examples/bilkent/standing.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { fitRoom } from '../geometry/premises/room-fittings.js';
+import { rectangleCorners, rectanglesOverlap } from '../math/plane/rectangles.js';
 import { readIndoors } from '../motion/towns/people-indoors.js';
 
 const ground = campusGround(plans),
@@ -92,4 +95,108 @@ test('every group crosses between the court beds and straight through the splaye
     assert.ok(approach.some(({ line }) => line.some(([x, z]) => x === door.x && z === door.z)));
     for (const { line, width } of approach) for (const [x] of line) assert.ok(Math.abs(x - door.x) + width / 2 < door.wide / 2);
   }
+});
+
+test('eight ridges carry the ceiling and the chandelier meets the glass crown', () => {
+  const house = readBuilding(mosque),
+    { lantern } = house.rooms.find(room => room.name === 'high hall'),
+    hall = house.rooms.find(room => room.name === 'hall'),
+    fittings = hall.told.things,
+    chandelier = fittings.find(row => row.thing === 'ringChandelier'),
+    ridges = fittings
+      .filter(row => row.thing === 'foldedPier' && row.fold > 0)
+      .flatMap(({ places, deep, high }) =>
+        places.map(([x, z, yaw]) => [x + (Math.sin(yaw) * deep) / 2, hall.y + high, z + (Math.cos(yaw) * deep) / 2]),
+      );
+  assert.equal(ridges.length, 8);
+  for (const [x, y, z] of lantern.rings[0])
+    assert.ok(
+      ridges.some(([a, b, c]) => Math.hypot(a - x, b - y, c - z) < 0.01),
+      `no pier under ${x},${y},${z}`,
+    );
+  assert.ok(lantern.at.every((value, axis) => Math.abs(chandelier.places[0][axis] - value) < 0.001));
+  assert.ok(Math.abs(chandelier.y + hall.y - lantern.top) < 0.01);
+  assert.ok(chandelier.narrows < 0 && chandelier.rings === 3);
+});
+
+test('the prayer walls are solid behind the slots and their stone panels carry both reliefs', () => {
+  const house = readBuilding(mosque),
+    walls = house.walls.filter(wall => ['hall', 'high hall'].includes(house.rooms[wall.a].name) && wall.kind === 'outer'),
+    things = house.rooms.find(room => room.name === 'hall').told.things,
+    panels = things.find(row => row.thing === 'foldedPier' && row.fold === 0),
+    frames = things.find(row => row.thing === 'shopSign'),
+    reliefs = things.find(row => row.thing === 'starRoundel');
+  assert.ok(walls.some(wall => wall.front.holes.some(hole => hole.backed)));
+  assert.ok(walls.every(wall => !wall.holes.some(hole => hole.kind === 'window')));
+  assert.equal(reliefs.places.length, 2);
+  for (const [i, [x, z, yaw]] of panels.places.entries()) {
+    const [u, v, turn] = frames.places[i],
+      [a, b, angle] = reliefs.places[i];
+    assert.equal(turn, yaw);
+    assert.equal(angle, yaw);
+    assert.ok(Math.hypot(u - x, v - z) <= panels.deep / 2);
+    assert.ok(Math.abs(Math.hypot(a - u, b - v) - frames.deep) < 0.001);
+    assert.ok(Math.abs(reliefs.y - frames.y - frames.high / 2) < 0.001);
+    assert.ok(reliefs.wide < Math.min(frames.wide, frames.high) - 2 * frames.frame);
+  }
+});
+
+test('the prayer rows follow the carpet and leave room for a full bow downstairs and in the gallery', () => {
+  const house = readBuilding({ ...mosque, at: [0, 0], turn: 0, y: 0 }),
+    carpet = house.rooms.find(room => room.name === 'hall').told.floor,
+    [field, stripe] = carpet.stripes.wide,
+    pitch = field + stripe,
+    stays = readIndoors(house, IN_MOSQUE)
+      .flatMap(group => group.stays)
+      .filter(stay => stay.rite?.name === 'prostrations');
+  assert.equal(carpet.stripes.along, 'x');
+  assert.ok(Math.abs(pitch - 1.2) < 1e-6);
+  for (const room of house.rooms.filter(room => ['hall', 'back', 'gallery', "women's room"].includes(room.name))) {
+    assert.deepEqual(room.told.floor, carpet);
+    const rows = IN_MOSQUE.filter(row => row.room === room.name && row.stays);
+    if (!rows.length) continue;
+    const spots = stays.flatMap(stay => stay.spots).filter(spot => spot.y === room.y),
+      count = rows.flatMap(row => row.stays).flatMap(stay => stay.spots).length,
+      within = buildCell(
+        house,
+        house.cells.find(cell => cell.id === room.cell),
+      ).floors.get(room.id),
+      { solids } = fitRoom(house, room, within, { detail: 2 }),
+      niche = room.told.things.find(row => row.thing === 'wallNiche');
+    assert.equal(spots.length, count);
+    assert.ok(count >= rows.reduce((total, row) => total + (row.many ?? 1), 0));
+    for (const { x, z, yaw } of spots) {
+      assert.ok(Math.abs(z / pitch - Math.round(z / pitch)) < 1e-6 && yaw === 0);
+      // Allow 30 cm to either side, 25 behind the ankles and 105 ahead for the forehead.
+      const place = rectangleCorners(x, z + 0.4, 0.6, 1.3, yaw);
+      for (const { points, y0, y1 } of solids) {
+        if (y0 > room.y + 2 || y1 <= room.y + 0.04 || !rectanglesOverlap(place, points)) continue;
+        // The collision box spans the opening. The imam bows into its clear centre.
+        assert.ok(
+          niche &&
+            Math.abs(x) + 0.3 < niche.wide / 2 &&
+            points.every(([u]) => Math.abs(Math.abs(u) - niche.wide / 2 - niche.margin) < 0.001),
+          `blocked at ${x},${z}`,
+        );
+        assert.ok(z + 1.05 < niche.places[0][1] - niche.hollow - 0.05);
+      }
+    }
+  }
+});
+
+test('the gallery looks down the clear centre of the hall between the minbar and reading desk', () => {
+  const rooms = mosque.storeys.flatMap(storey => storey.rooms),
+    hall = rooms.find(room => room.name === 'hall'),
+    gallery = rooms.find(room => room.name === 'gallery'),
+    fitting = name => hall.things.find(row => row.thing === name),
+    niche = fitting('wallNiche'),
+    steps = fitting('speakingSteps'),
+    rings = fitting('ringChandelier'),
+    lattice = gallery.things.find(row => row.thing === 'frettedScreen');
+  assert.equal(niche.arch, 'flat');
+  assert.ok(niche.head > 0 && niche.tiers && niche.splay > 0);
+  assert.ok(lattice.places.every(([x]) => Math.abs(x) > lattice.wide / 2));
+  assert.ok(steps.places[0][0] < -niche.wide / 2 - niche.margin);
+  assert.ok(fitting('lectern').places[0][0] > niche.wide / 2 + niche.margin);
+  assert.ok(rings.y - rings.drop > niche.high && rings.y - rings.drop > steps.steps * 0.2 + steps.canopy);
 });

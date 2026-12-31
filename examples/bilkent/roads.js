@@ -12,7 +12,7 @@ import { roundCorners } from 'roamwright/geometry/ground/smooth-roads.js';
 import { roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { disabledBay } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
-import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { HOUSES } from './data/houses.js';
 import { HOME_CAR } from './data/lojman-life.js';
 import { STAFF_ROWS } from './data/staff-houses.js';
@@ -22,6 +22,9 @@ import {
   COMMITTEE_PARK,
   LOWER_PARK,
   MARKET_PARK,
+  BLOCK_PARK,
+  BLOCK_ROW,
+  CHARGING_PARK,
   PARKING,
   RESEARCH_ROWS,
   RIDGE_ROWS,
@@ -82,12 +85,20 @@ const KEPT = readMapLine(
   ),
   isKept = ({ x, z }) => KEPT.some(([kx, kz]) => Math.hypot(kx - x, kz - z) < 1);
 // Cars turn straight in from the lane. With no aisle inside these short strips, a lengthwise row loses half the places (dorms/01, 06, 10).
+const BLOCK_ROWS = new Map([
+  // in from the street west of the island with the plane tree; two bays beside the way in, the others with their noses to the house
+  [BLOCK_PARK, { aisles: ['50.1,-675 50.1,-663.4', '42,-663.3 79,-663.3'], width: 6 }],
+  [BLOCK_ROW, { aisles: ['1.3,-622.9 31,-664.8'], width: 6 }],
+  [CHARGING_PARK, { aisles: ['106.7,-647 106.7,-629', '118,-629.2 106.7,-629.2'], width: 5.6 }],
+]);
 const DORM_ROWS = new Map([
   [PARKING[62], { line: readMapLine('-81.7,585 -82.55,595'), width: 6.6 }],
   [PARKING[74], { line: readMapLine('46.2,433.3 48.7,447.3'), width: 10 }],
   [PARKING[76], { line: readMapLine('-20.7,553.1 -21.94,563.1'), width: 6.7 }],
 ]);
 function markingsOf(lot, isFree, aisles) {
+  const byBlock = BLOCK_ROWS.get(lot);
+  if (byBlock) return { aisles: byBlock.aisles.map(line => ({ line: readMapLine(line), width: byBlock.width })), arrows: 0 };
   if (DORM_ROWS.has(lot)) return { aisles: [DORM_ROWS.get(lot)], bay: [2.5, 4.85], arrows: 0 };
   // The mapped aisle follows 7. Cadde. The short north row, the return beside the fence and the ranks before the sheds
   // have their own aisles. Leave room to turn in at either end of the return and drive through the south gate (around/43).
@@ -177,7 +188,7 @@ const layLots = isAnew => {
         ? [...ROUND_ROADS, ...(kerb || isSingle ? [] : paths)].filter(road => !aisles.includes(road) && isBy(points, road))
         : [],
       near = isAnew ? blocksBy(points) : [],
-      beside = kerb || row ? 0 : 0.2,
+      beside = kerb || row || BLOCK_ROWS.has(PARKING[lot]) ? 0 : 0.2,
       isFree = (x, z) =>
         (!kerb || STOPS.every(stop => Math.hypot(stop.x - x, stop.z - z) > 3.5)) &&
         !near.some(block => insidePolygon(block, x, z)) &&
@@ -189,11 +200,12 @@ const layLots = isAnew => {
       isFree,
       ...(row?.slant && { slant: row.slant }),
       isUsable,
+      ...{ paint: 0.12, wear: 0.24 }, // the lines are plain to see, from above too (north/51)
       ...(kerb && { kerb, bay: [5.8, 2.3], paint: 0 }),
+      arrows: 23,
       ...markingsOf(PARKING[lot], isFree, aisles),
       rise: -KERB,
       under: PAINT.under,
-      arrows: 23,
       isKept,
       fits: isAnew ? null : fitting[lot],
     });
@@ -221,7 +233,7 @@ const isInBay = (x, z) =>
       [wx, wz] = bay.way;
     return Math.abs(dx * wx + dz * wz) < CAR[0] + 0.2 && Math.abs(dz * wx - dx * wz) < CAR[1] + 0.25;
   });
-const STRIPS = new Set(PARKING.flatMap((line, lot) => (RESEARCH_ROWS.has(line) ? [rowOf(lot)] : []))); // whose cars stand along the road, with no tree between
+const STRIPS = new Set(PARKING.flatMap((line, lot) => (RESEARCH_ROWS.has(line) || BLOCK_ROWS.has(line) ? [rowOf(lot)] : []))); // whose cars stand along the road, with no tree between
 const between = [];
 for (const { x, z, way, directed, lot } of BAYS) {
   // The north and west edges at the arts faculties have their own barberry, birches and clusters of globes.
@@ -249,35 +261,6 @@ const withIslands = PARKING.map(readMapLine).filter(points => LOT_ISLANDS.some((
 /** The young trees of the car parks, and the lamps that stand between them, `way` the one the bays are driven into. */
 export const LOT_TREES = between.filter(([x, z], i) => !isLamp(i) && !hasIslands(x, z) && !isByHouse(x, z)).map(([x, z]) => ({ x, z })),
   LOT_LAMPS = between.filter((_, i) => isLamp(i)).map(([x, z, way]) => ({ x, z, way }));
-
-// Where a lane comes into a big car park, `[x, z]` and the way it runs there.
-function gateOf(points) {
-  for (const { line, isLane } of roads) {
-    if (!isLane) continue;
-    for (let i = 0; i + 1 < line.length; i++) {
-      const [a, b] = [line[i], line[i + 1]],
-        isIn = [a, b].map(point => insidePolygon(points, ...point));
-      if (isIn[0] === isIn[1]) continue;
-      let [out, within] = isIn[0] ? [b, a] : [a, b];
-      const long = Math.hypot(within[0] - out[0], within[1] - out[1]),
-        way = [(within[0] - out[0]) / long, (within[1] - out[1]) / long];
-      for (let k = 0; k < 12; k++) {
-        const middle = [(out[0] + within[0]) / 2, (out[1] + within[1]) / 2];
-        if (insidePolygon(points, ...middle)) within = middle;
-        else out = middle;
-      }
-      return { x: within[0] + way[0], z: within[1] + way[1], way };
-    }
-  }
-  return null;
-}
-/** The booms before the big car parks: where the box of each stands, and which way its bar lies over the lane. */
-export const BOOMS = PARKING.map(readMapLine)
-  .filter(points => points.some(point => isNear(point)) && Math.abs(polygonArea(points)) > 1800)
-  .map(gateOf)
-  .filter(Boolean)
-  .map(({ x, z, way: [wx, wz] }, i) => ({ x: x - wz * 2.6, z: z + wx * 2.6, ax: wz, az: -wx, open: i % 3 === 1 ? 1.35 : 0 }))
-  .concat({ x: -188.45, z: 175.9, ax: 0.999, az: -0.045, long: 4.8, open: 0, box: 0xd96035 });
 
 /** Those that are free for anybody's car: all but the two that the car which comes home drives to. */
 export const FREE_BAYS = BAYS.filter(({ x, z }) => !HOME_CAR.bays.some(bay => Math.hypot(bay.x - x, bay.z - z) < 1));

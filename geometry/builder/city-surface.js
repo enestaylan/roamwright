@@ -10,6 +10,7 @@
  * faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
  * faces.panel(0, 0, length, 3); // three metres high
  * faces.use(SURFACE.mottledTravertine, [0.8, 0.74, 0.68], 0.1).panel(0, 3, length, 6); // long staggered slabs with open pores
+ * faces.use(SURFACE.terrazzo, [0.22, 0.22, 0.23], 0.12); // continuous polished stone chips, dulled by foot traffic
  * faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pine wood's floor
  * ```
  *
@@ -53,6 +54,7 @@ export const SURFACE = Object.freeze({
   flags: 7, // slabs of stone in rows; square tiles with seed 3 or 4, mixed grey slabs with 5, paired light and dark half-metre squares with 6; from a seed of ten on square ones, as many centimetres a side, a floor's stoneware in dark joints. Damp, worn joints gather moss
   setts: 8, // in rows; small cubes in arcs where the seed is 2, in plain rows where it is 3, in configurable patterns where it is 4 to 8 (`SETT_FANS`)
   granite: 9,
+  terrazzo: 39, // ground and polished chips in a continuous bed
   marking: 10, // paint on a road; its seed says how bright the road under it is (`markSeed`)
   felt: 11,
   slate: 12,
@@ -456,34 +458,37 @@ export class CityFaces {
    * @param {number[]} across The hole's left and right.
    * @param {number[]} up Its foot and top.
    * @param {number[]} deep Its back and its front, metres out of the wall.
-   * @param {boolean} [hasSill=true] Whether its lower face is wanted: not where a slab of its own lies on it, in the same plane.
+   * @param {number} [sides] Which of them are wanted ({@link SIDE}), `left` the jamb on the left: not the sill where a slab of its own lies on it, in the same plane, nor one where the hole goes on.
    */
-  recess([u0, u1], [v0, v1], [rear, front], hasSill = true) {
-    this.face([
-      [u0, v0, front],
-      [u0, v0, rear],
-      [u0, v1, front],
-      [u0, v1, rear],
-    ]);
-    this.face([
-      [u1, v0, rear],
-      [u1, v0, front],
-      [u1, v1, rear],
-      [u1, v1, front],
-    ]);
-    if (hasSill)
+  recess([u0, u1], [v0, v1], [rear, front], sides = SIDE.all) {
+    if (sides & SIDE.left)
+      this.face([
+        [u0, v0, front],
+        [u0, v0, rear],
+        [u0, v1, front],
+        [u0, v1, rear],
+      ]);
+    if (sides & SIDE.right)
+      this.face([
+        [u1, v0, rear],
+        [u1, v0, front],
+        [u1, v1, rear],
+        [u1, v1, front],
+      ]);
+    if (sides & SIDE.bottom)
       this.face([
         [u0, v0, front],
         [u1, v0, front],
         [u0, v0, rear],
         [u1, v0, rear],
       ]);
-    this.face([
-      [u0, v1, rear],
-      [u1, v1, rear],
-      [u0, v1, front],
-      [u1, v1, front],
-    ]);
+    if (sides & SIDE.top)
+      this.face([
+        [u0, v1, rear],
+        [u1, v1, rear],
+        [u0, v1, front],
+        [u1, v1, front],
+      ]);
   }
 
   /**

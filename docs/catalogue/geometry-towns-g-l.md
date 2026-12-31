@@ -212,9 +212,9 @@ const { fireSite } = buildLonghouseHearth({ stone, wood }, { x: 2, z: -1 }); // 
 
 **Gives back:** `bounds`, `fireSite`. **Shown by:** [camps-longhouse.js](../../examples/camps-longhouse.js).
 
-## A house number, steps to a raised door, struts under an eave, a rain pipe, loose cables or an aerial on a house of flats
+## A house number, steps to a raised door, struts under an eave, a rain pipe, loose cables, an aerial or solar panels on a house of flats
 
-`stepFloors` of `geometry/towns/house-fittings.js` ([Parts](part.md)). What hangs on the walls of a house of flats and stands at its door, once the house itself is built: its number, steps with a railing up to a raised door, a tiled porch on columns, struts under a broad eave, rain pipes with a bend at the gutter, cables gone slack, an aerial or a dish on the roof. `buildFitting` (street-fittings.js) makes each by its name, in the frame of its wall. Worker-safe.
+`stepFloors` of `geometry/towns/house-fittings.js` ([Parts](part.md)). What hangs on the walls of a house of flats and stands at its door, once the house itself is built: its number, steps with a railing up to a raised door, a tiled porch on columns, struts under a broad eave, rain pipes with a bend at the gutter, cables gone slack, an aerial or a dish on the roof, rows of solar panels on its slope. `buildFitting` (street-fittings.js) makes each by its name, in the frame of its wall. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -228,6 +228,7 @@ const steps = { ...wall, kind: 'doorSteps', y: 1.2, x: 4, drop: 1.2 };
 buildFitting(faces, steps);
 stepFloors(steps); // the prisms one stands on, for `heightOnFloors`
 buildFitting(faces, { ...wall, kind: 'rainPipe', y: 0.2, x: 6, high: 8, reach: 0.7 });
+buildFitting(faces, { ...wall, kind: 'slopePanels', y: 9, slope: 0.4, rows: [{ along: 1, up: 0.3, count: 9 }, { along: 2, up: 2, count: 7 }] });
 ```
 
 **Gives back:** Prisms, the landing first, then each step. **Shown by:** [bilkent/bodies.js](../../examples/bilkent/bodies.js).
@@ -605,7 +606,7 @@ buildIronFence(faces, { ...IRON_FENCES.park, heads: 'ringedPoints', line: [[0, 3
 buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
 ```
 
-**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/dorms/things.js](../../examples/bilkent/dorms/things.js), [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+**Gives back:** What one cannot walk through, for `addHouses`. **Shown by:** [bilkent/dorms/things.js](../../examples/bilkent/dorms/things.js), [bilkent/gates.js](../../examples/bilkent/gates.js).
 
 **In `IRON_FENCES`:** `bed`, `park`, `tube`, `hoops`.
 

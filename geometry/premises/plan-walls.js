@@ -391,7 +391,8 @@ function partedBy(holes, walls, front, { thick, inner }) {
         ])
         .filter(({ u0, u1 }) => u1 - u0 > LEAST_PANE);
     }
-    return pieces;
+    // each piece of a window that stays one, with a post before the wall, knows the whole of it
+    return hole.post && pieces.length > 1 ? pieces.map(piece => ({ ...piece, whole: [hole.u0, hole.u1] })) : pieces;
   });
 }
 
@@ -455,6 +456,7 @@ export function wallsOf({ storeys, style, fronts, landAt, who }) {
     // each wall has what of a hole lies in it
     for (const wall of own)
       for (const hole of front.holes) {
+        if (hole.kind === 'window' && hole.backed) continue;
         const [u0, u1] = [Math.max(hole.u0 - wall.u0, 0), Math.min(hole.u1 - wall.u0, wall.length)],
           [v0, v1] = [Math.max(hole.v0, wall.y), Math.min(hole.v1, wall.y + wall.height)];
         if (u1 - u0 > 0.05 && v1 - v0 > 0.05)

@@ -18,6 +18,7 @@ import { OPEN_SKY, SIDE, SURFACE, stuffSeed, wallFrame } from '../builder/city-s
 import { C } from '../builder/primitives.js';
 import { buildFrontBalconies } from './front-balconies.js';
 import { buildLoggia } from './front-loggias.js';
+import { buildLights, infillsOf, revealSides } from './front-lights.js';
 import { isInnerCorner, layMitred, neighbourOf } from './front-corners.js';
 import { FRONT_DEFAULTS, crownOver } from './front-plan.js';
 import { buildRelief } from './front-relief.js';
@@ -28,6 +29,7 @@ const PARAPET = { high: 0.9, thick: 0.25, cap: 0.08 }, // metres
   IN_SHADE = 0.62; // the share of the sky that the sides of a hole see
 
 const SLIT = 0.006,
+  HAND_RAIL = 0.04, // metres that of a railing before a window is high
   OVER_DOOR = 0.08, // metres a pier begins over a door
   PROUD = 0.02, // metres an eave goes on past a wall that has none
   NEAR = 0.02, // metres at which two are at one place
@@ -67,13 +69,15 @@ function buildSlits(faces, hole, { holes, length, floor, seed }) {
  * @param {object} wall The wall's stuff.
  * @param {number} seed
  * @param {boolean} closed Whether the painted pane always stays.
+ * @param {object[]} [infills=[]] What goes on from it in the plane of its glass (`infillsOf`).
  */
-function buildWindow(faces, hole, wall, seed, closed) {
-  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], bar = 0.05, frame = 0x4a4642, hood, ledge, surround, guard } = hole,
+function buildWindow(faces, hole, wall, seed, closed, infills = []) {
+  const { u0, u1, v0, v1, sunk = 0.18, panes = [2, 1], lights, bar = 0.05, frame = 0x4a4642, hood, ledge, surround, guard } = hole,
+    reveal = revealSides(hole, infills),
     { shade } = faces;
   faces.shade = shade * IN_SHADE;
   paintedWith(faces, wall, seed);
-  faces.recess([u0, u1], [v0, v1], [-sunk, 0], !ledge); // the ledge is its floor
+  faces.recess([u0, u1], [v0, v1], [-sunk, 0], ledge ? reveal & ~SIDE.bottom : reveal); // the ledge is its floor
   faces.shade = shade;
   if (bar > 0) {
     paintedWith(faces, { surface: 'paint', colour: frame, wear: 0.2 }, seed);
@@ -88,20 +92,24 @@ function buildWindow(faces, hole, wall, seed, closed) {
     post(u1 - bar, u1, recessed ? SIDE.right : 0);
     rail(v0, v0 + bar, recessed ? SIDE.bottom : 0);
     rail(v1 - bar, v1, recessed ? SIDE.top : 0);
-    for (let i = 1; i < panes[0]; i++) post(u0 + ((u1 - u0) * i) / panes[0] - half, u0 + ((u1 - u0) * i) / panes[0] + half);
-    for (let i = 1; i < panes[1]; i++) rail(v0 + ((v1 - v0) * i) / panes[1] - half, v0 + ((v1 - v0) * i) / panes[1] + half);
+    if (lights) buildLights(faces, lights, hole, { bar, deep, sunk });
+    for (let i = 1; !lights && i < panes[0]; i++) post(u0 + ((u1 - u0) * i) / panes[0] - half, u0 + ((u1 - u0) * i) / panes[0] + half);
+    for (let i = 1; !lights && i < panes[1]; i++) rail(v0 + ((v1 - v0) * i) / panes[1] - half, v0 + ((v1 - v0) * i) / panes[1] + half);
   }
   if (guard) {
-    const { bars, thick = 0.022, out = 0.07, upright = false, colour = frame } = guard,
-      [from, to] = upright ? [u0 + bar, u1 - bar] : [v0 + bar, v1 - bar],
+    const { bars, thick = 0.022, out = 0.07, upright = false, colour = frame, high } = guard,
+      top = high ? Math.min(v1, v0 + high) : v1,
+      [from, to] = upright ? [u0 + bar, u1 - bar] : [v0 + bar, top - bar],
       deep = [out - sunk - thick / 2, out - sunk + thick / 2];
     paintedWith(faces, { surface: 'paint', colour, wear: 0.2 }, seed);
     for (let i = 1; i <= bars; i++) {
       const at = from + ((to - from) * i) / (bars + 1),
         across = [at - thick / 2, at + thick / 2];
-      if (upright) faces.slab(across, [v0, v1], deep, SIDE.front + SIDE.back + SIDE.left + SIDE.right);
+      if (upright) faces.slab(across, [v0, top], deep, SIDE.front + SIDE.back + SIDE.left + SIDE.right);
       else faces.slab([u0, u1], across, deep, SIDE.front + SIDE.back + SIDE.top + SIDE.bottom);
     }
+    // what ends before the head of the window has a hand rail
+    if (high) faces.slab([u0, u1], [top - HAND_RAIL, top], [deep[0] - 0.01, deep[1] + 0.01], SIDE.all);
   }
   if (ledge) {
     const { out = 0.08, high = 0.06, colour = 0xb7b1a5 } = ledge;
@@ -171,7 +179,9 @@ export function buildFront(faces, front, { foot, closed = false, crowned = true,
     isFree = free.length === 1 && free[0].to - free[0].from > length - NEAR,
     crown = crownOf(front),
     eave = crowned && crown.kind === 'eave' && bare.length === 1 && bare[0].to - bare[0].from > length - NEAR ? crown.out : 0,
-    rows = [isFree ? foot : levels[0], ...levels.slice(1)];
+    rows = [isFree ? foot : levels[0], ...levels.slice(1)],
+    infills = infillsOf(holes, levels),
+    openings = infills.length ? [...holes, ...infills] : holes;
   rows.slice(1).forEach((high, k) => {
     const stuff = { ...wall, ...front.own?.[k].wall };
     paintedWith(faces, stuff, own);
@@ -179,7 +189,7 @@ export function buildFront(faces, front, { foot, closed = false, crowned = true,
       across: [0, length],
       up: [rows[k], high],
       floor: levels[k],
-      holes,
+      holes: openings,
       eave: high === top ? eave : 0,
       drip: STREAKED[0] + STREAKED[1] * (stuff.wear ?? 0.35),
     });
@@ -205,16 +215,24 @@ export function buildFront(faces, front, { foot, closed = false, crowned = true,
       faces.shade = 1;
       continue;
     }
-    buildWindow(faces, hole, wall, own, closed);
+    buildWindow(faces, hole, wall, own, closed, infills);
     if (hole.slits) buildSlits(faces, hole, { holes, length, floor: levels[hole.storey], seed: own });
     for (const [panel, low, high] of [
-      [hole.under, levels[hole.storey] + 0.02, hole.v0],
+      [hole.under?.sunk ? null : hole.under, levels[hole.storey] + 0.02, hole.v0],
       [hole.over, hole.v1, levels[hole.storey + 1] - 0.02],
     ]) {
       if (!panel) continue;
       paintedWith(faces, panel, own);
       faces.panel(hole.u0 - 0.02, low, hole.u1 + 0.02, high, panel.out ?? 0.02);
     }
+  }
+  for (const { u0, u1, v0, v1, deep, front: face, stuff, sides } of infills) {
+    faces.shade = IN_SHADE;
+    paintedWith(faces, wall, own);
+    faces.recess([u0, u1], [v0, v1], [-deep, 0], sides);
+    faces.shade = 1;
+    paintedWith(faces, stuff, own);
+    faces.panel(u0, v0, u1, v1, face);
   }
   const met = neighbourOf(front, fronts, front.storeys?.at(-1), false),
     isInner = Boolean(met?.at) && isInnerCorner(met.at),

@@ -9,6 +9,7 @@
 
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { buildBalcony } from './city-balconies.js';
+import { wallFoot } from './city-footing.js';
 import { pierceWall, roomAt, standOut, useTrim } from './city-walling.js';
 import { LEVEL, buildWindow } from './city-window.js';
 
@@ -104,7 +105,7 @@ function carry(work, { foot, depth, windows }, [u0, u1], floor, pitch) {
   }
 }
 
-const FIELD = { foot: 1.2, rise: 0.42, over: 0.5, trim: 0.14 }; // metres under the ground; a gable's steepness; metres over the wall's top; the band along its rake
+const FIELD = { foot: 1.2, rise: 0.42, over: 0.5, trim: 0.14 }; // metres under the ground where the street is not told; a gable's steepness; metres over the wall's top; the band along its rake
 
 // A field: a shallow part of the front that runs from the ground over all storeys, its windows those of the house.
 function buildField(work, wall, plan, { first, windows, depth, timber, stuff, gable, to }) {
@@ -114,7 +115,7 @@ function buildField(work, wall, plan, { first, windows, depth, timber, stuff, ga
     broad = u1 - u0,
     top = to < floors.length - 1 ? floors[to] : wall.top + (gable ? FIELD.over : 0),
     parts = standOut(wall, u0, u1, depth),
-    foot = floors[0] - style.ground - FIELD.foot,
+    foot = floors[0] - style.ground + (wall.falls ? wallFoot(wall, [u0, u1]) : -FIELD.foot),
     pitch = broad / windows,
     high = storey * style.window.height,
     wide = Math.min(pitch - 0.5, pitch * dress.share);

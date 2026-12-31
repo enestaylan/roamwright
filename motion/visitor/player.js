@@ -49,7 +49,7 @@ const WALKER_DEPTH = 0.6; // how far within a solid, in clearances, a walker's e
  * they had (`airEase` is how much of it they can change), and lands in knees that give (`motion/visitor/walker-drop.js`): `onLand(speed)`
  * is called as their feet meet the ground, and `falling()` tells the speed of the fall till then. Steps down of up to `dropHeight`
  * metres are taken on foot, no faster than a fall. A floor `slopeScan` metres and more over their feet a little way ahead is the storey above,
- * as beside the landing of a stair, and no slope that is too steep.
+ * as beside the landing of a stair, and no slope that is too steep; and to the face of a ledge or a plinth they walk all the way.
  * @param spatial - Registry returned by `createSpaces`.
  * @param options - Movement, collision and camera settings, with optional initial player state in `start`.
  */
@@ -158,8 +158,13 @@ export function createPlayer(spatial, options = {}) {
     }
     const x2 = nx + dirx * slopeProbe,
       z2 = nz + dirz * slopeProbe;
-    const g2 = Math.max(space.ground(x2, z2), overhead.ground(x2, z2, feet + slopeScan));
-    return (g2 - groundHeight) / slopeProbe <= maxSlope;
+    const most = maxSlope * slopeProbe,
+      raised = overhead.ground(x2, z2, feet + slopeScan) - groundHeight;
+    if (space.ground(x2, z2) - groundHeight > most) return false;
+    if (!(raised > most)) return true;
+    // A slope rises all the way. What rises at one place alone is the face of a ledge, a plinth or a low eave: they may walk up to it.
+    const halfway = overhead.ground(nx + (dirx * slopeProbe) / 2, nz + (dirz * slopeProbe) / 2, feet + slopeScan) - groundHeight;
+    return Math.min(halfway, raised - halfway) <= most / 2;
   }
 
   // whoever walks or flies toward the end of a land that has a soft border slackens before it

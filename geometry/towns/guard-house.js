@@ -38,6 +38,7 @@ const SHIELD = [
  * @typedef {object} GuardPlatform What it stands on, higher than its drive.
  * @property {number} high Metres. @property {number[]} [out=[0.3, 0.3, 0.3, 0.3]] How far it stands out before the front, the right, the back and the left. @property {number} [colour=0xa9a59b] sRGB.
  * @property {{ side: 'front' | 'right' | 'back' | 'left', at: number, wide: number, count?: number, tread?: number } | null} [steps] A flight down from its edge: `at` its middle along that side, metres from the side's middle to the right of who looks at it.
+ * @property {{ high?: number, colour?: number, gap?: number, thick?: number } | null} [rail] A railing of upright bars, `gap` from one to the next and `thick` half of one, along its edge, wherever one could step off it: not at the steps, nor where the wall stands close behind.
  */
 
 // A side of the house as whoever stands before it sees it: `lay` sets a block from `u` left to right, `v` up and `out` of the wall.
@@ -114,9 +115,44 @@ function layBoard(faces, { half, front, floor, low, top }, board) {
   layWriting(faces, text, { u: start + sign * scale * 1.2, v: middle - size * scale * 0.42, high: size * scale, out: front + out + 0.012, pen: 0.17 }); // prettier-ignore
 }
 
+const CLOSE = 0.5; // metres before a wall that nobody can stand on
+
+// The railing of a platform: a post at the ends of each stretch, a rail on top and one over the floor, bars between.
+function layRailing(
+  faces,
+  { half, front, high: floor, out: [before, right, behind, left], steps },
+  { high = 1, colour = 0xe9e8e4, gap = 0.13, thick = 0.009 },
+) {
+  faces.use(SURFACE.paint, C(colour), 0.2, GLOSS);
+  const walls = wallsOf(faces, half, front, floor),
+    // a side, how far the floor goes before it, and to its left and right past the house's corners
+    edges = [['front', before, left, right], ['right', right, before, behind], ['back', behind, right, left], ['left', left, behind, before]]; // prettier-ignore
+  for (const [side, away, low, more] of edges) {
+    const { long, lay } = walls[side],
+      line = away - 0.08,
+      whole = [-long / 2 - low + 0.05, long / 2 + more - 0.05],
+      open = [
+        ...(away < CLOSE ? [[-long / 2, long / 2]] : []),
+        ...(steps?.side === side ? [[steps.at - steps.wide / 2, steps.at + steps.wide / 2]] : []),
+      ];
+    let from = whole[0];
+    for (const [a, b] of [...open.sort((one, two) => one[0] - two[0]), [whole[1], whole[1]]]) {
+      if (a - from > CLOSE) {
+        const bar = (u, thick, top) => lay([u - thick, u + thick], [0, top], [line - thick, line + thick]),
+          count = Math.round((a - from) / gap);
+        for (let i = 1; i < count; i++) bar(from + ((a - from) * i) / count, thick, high - 0.02);
+        for (const u of [from + 0.025, a - 0.025]) bar(u, 0.025, high + 0.03);
+        for (const up of [0.1, high - 0.04]) lay([from, a], [up, up + 0.04], [line - 0.018, line + 0.018]);
+      }
+      from = Math.max(from, b);
+    }
+  }
+}
+
 // What it stands on, with its flight down: whole blocks one before the other, each a riser lower.
-function layPlatform(faces, half, front, { high, out = [0.3, 0.3, 0.3, 0.3], colour = 0xa9a59b, steps = null }) {
+function layPlatform(faces, half, front, { high, out = [0.3, 0.3, 0.3, 0.3], colour = 0xa9a59b, steps = null, rail = null }) {
   const [before, right, behind, left] = out;
+  if (rail) layRailing(faces, { half, front, high, out, steps }, rail);
   faces.use(SURFACE.concrete, C(colour), 0.55);
   faces.slab([-half - left, half + right], [-0.5, high], [-front - behind, front + before], SIDE.all);
   if (!steps) return;
