@@ -23,7 +23,8 @@ const CASEMENT = { group: 1, width: 2.05, every: 4.4, sill: 1.02, head: 2.72, pa
 const EXIT = { wide: 1, leaves: 1, barred: true, look: { color: DARK, closer: true } };
 const SLOT = { group: 1, width: 1.16, sill: 0.45, head: 3.1, panes: [2, 2], under: SPANDREL, over: SPANDREL };
 
-const SLABS = { surface: 'stone', colour: 0x999899, wear: 0.15 },
+// The chips continue across the landings without paving joints (inside 173 and 174).
+const TERRAZZO = { surface: 'terrazzo', colour: 0x858589, wear: 0.14 },
   LINO = { surface: 'paint', colour: 0x86796a, wear: 0.4 };
 
 const STAIRS = [
@@ -43,11 +44,11 @@ const WALLS = {
       at: [18.4, 33.2],
       parts: [
         { name: 'northWest', doors: door('spine', { along: 0.55, wide: 1.6, leaves: 2 }) },
-        { name: 'hall', sides: { spine: 'open' }, floor: SLABS },
+        { name: 'hall', sides: { spine: 'open' }, floor: TERRAZZO },
         { name: 'southWest', doors: door('spine', { wide: 1.6, leaves: 2 }) },
       ],
     },
-    { name: 'spine', use: 'studyCorridor', floor: SLABS },
+    { name: 'spine', use: 'studyCorridor', floor: TERRAZZO },
     {
       cut: 'z',
       at: [1.4, 4.2, 9.7, 30.5, 35.4, 38.2],
@@ -60,13 +61,13 @@ const WALLS = {
             { name: 'north2', doors: door('corridorNorth') },
           ],
         },
-        { name: 'corridorNorth', use: 'studyCorridor', sides: { spine: 'open' }, floor: SLABS },
+        { name: 'corridorNorth', use: 'studyCorridor', sides: { spine: 'open' }, floor: TERRAZZO },
         {
           cut: 'x',
           at: [77, 85, 91],
           parts: [
             ...[1, 2, 3].map(i => ({ name: `inner${i}`, doors: door('corridorNorth') })),
-            { name: 'eastStairs', sides: { corridorNorth: 'open' }, floor: SLABS },
+            { name: 'eastStairs', sides: { corridorNorth: 'open' }, floor: TERRAZZO },
           ],
         },
         {
@@ -75,7 +76,7 @@ const WALLS = {
           parts: [1, 2].map(i => ({ name: `middle${i}`, doors: TO_SPINE })),
         },
         { cut: 'x', at: [77, 85], parts: [4, 5, 6].map(i => ({ name: `inner${i}`, doors: door('corridorSouth') })) },
-        { name: 'corridorSouth', use: 'studyCorridor', sides: { spine: 'open' }, floor: SLABS },
+        { name: 'corridorSouth', use: 'studyCorridor', sides: { spine: 'open' }, floor: TERRAZZO },
         {
           cut: 'x',
           at: [77, 86],

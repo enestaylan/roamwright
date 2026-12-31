@@ -327,6 +327,11 @@ const grounds = /* glsl */ `
     float crown = 1.0 - pow(max(abs(f.x - 0.5), abs(f.y - 0.5)) * 2.0, 4.0);
     tone *= mix(0.68 + 0.6 * h, 0.98, far) * (0.8 + 0.4 * broad.r) * (1.0 - 0.62 * joint); relief = (1.0 - joint) * mix(crown, 1.0, far); cityRough = 0.72; cityStands = 0.02;
     }
+  } else if (${is('terrazzo')}) {
+    // The chips are ground flush. Their edges break up the colour, never the reflection or the silhouette.
+    float chips = smoothstep(0.34, 0.66, fine.g * 0.7 + mid.g * 0.3) - 0.5;
+    tone *= (1.0 + chips * 1.36 * (1.0 - smoothstep(0.003, 0.016, pixel))) * (0.89 + 0.22 * mid.r);
+    cityRough = 0.2 + 0.5 * wear + 0.16 * mid.r;
   } else if (${is('granite')}) {
     bool coping = seed == ${COPING}.0;
     float c = coping ? q.x : max(q.x, q.y) / 0.92, toJoint = min(fract(c), 1.0 - fract(c)) * (coping ? 0.24 : 0.92), worn = step(${KERB_STONES - 0.5}, seed),
