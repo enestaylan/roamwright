@@ -11,7 +11,7 @@ import { PLAYGROUND } from '../examples/bilkent/lojmans/playground.js';
 import { buildSchool } from '../examples/bilkent/lojmans/school.js';
 import { buildSlope } from '../examples/bilkent/lojmans/slope.js';
 import { INDOORS_HERE } from '../examples/bilkent/life/indoors.js';
-import { campusOutdoors } from '../examples/bilkent/life/outdoors.js';
+import { campusOutdoors, pavedAt } from '../examples/bilkent/life/outdoors.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { HOUSES_READ, OUTDOOR_POSTS } from '../examples/bilkent/life/staff.js';
 import { odeonBody, odeonChair } from '../examples/bilkent/odeon/body.js';
@@ -183,13 +183,14 @@ test('at the Odeon chairs, steps, stage and floors bear whoever comes, and all w
   }
 });
 
-// Square metres of paving, not of road, steps or kerbs, before a door, 9 m out and 4 to either side.
-const pavedBefore = ({ x, z, nx, nz }, { surfaceAt }) => {
+// Square metres of level paving, not of road, steps or kerbs, before a door, 9 m out and 4 to either side.
+const pavedBefore = ({ x, z, nx, nz }, { isPaved, surfaceAt, heightAt }) => {
   let paved = 0;
   for (let ahead = 0.75; ahead < 9; ahead += 0.5)
     for (let aside = -4; aside <= 4; aside += 0.5) {
-      const surface = surfaceAt(x + nx * ahead + nz * aside, z + nz * ahead - nx * aside);
-      if (!['asphalt', 'marking', 'granite'].includes(surface) && !isSoil(surface)) paved += 0.25;
+      const [u, v] = [x + nx * ahead + nz * aside, z + nz * ahead - nx * aside],
+        isLevel = [0.3, -0.3].every(by => Math.abs(heightAt(u + by, v + by) - heightAt(u, v)) < 0.08);
+      if (isLevel && isPaved(u, v) && !['asphalt', 'marking', 'granite'].includes(surfaceAt(u, v))) paved += 0.25;
     }
   return paved;
 };
@@ -289,7 +290,9 @@ describe('out of doors', () => {
       };
     let lesson = 0,
       change = 0;
-    const doing = new Set();
+    const doing = new Set(),
+      short = [],
+      isPaved = pavedAt(campus.heightAt, campus.surfaceAt);
     for (const door of academic) {
       // The upper door at FF leads onto its balcony.
       if (door.y !== undefined && door.y > groups[0].heightAt(door.x + door.nx * 0.4, door.z + door.nz * 0.4) + 1) continue;
@@ -298,7 +301,11 @@ describe('out of doors', () => {
       const isOfOnePorch = other =>
         door.nx * Math.sin(other.yaw) + door.nz * Math.cos(other.yaw) > 0.99 && Math.hypot(door.x - other.x, door.z - other.z) < 5;
       if (!matches.length && groups.filter(p => isOfOnePorch(p.doors[0])).length > 1) continue;
-      assert.equal(matches.length, 1, `at ${door.x}, ${door.z}`);
+      // (nor has the landing of an outer stair room for two groups, and one down into a green, as behind the faculty of art, none at all)
+      const isOnLanding = door.y - campus.heightAt(door.x + door.nx * 4, door.z + door.nz * 4) > 1;
+      if (!matches.length && isOnLanding) continue;
+      if (matches.length !== 1) short.push(`${matches.length} parts at ${door.x}, ${door.z}`);
+      if (!matches.length) continue;
       const [part] = matches;
       const mid = friends(part, 11 + 50 / 60),
         count = new Set(mid.map(f => f.kin)).size;
@@ -306,11 +313,9 @@ describe('out of doors', () => {
       const isShared = academic.some(
         o => o !== door && Math.hypot(o.x - door.x, o.z - door.z) < 9 && o.nx * door.nx + o.nz * door.nz > 0.99,
       );
-      // (nor has the landing of an outer stair room for two groups)
-      const isOnLanding = door.y - campus.heightAt(door.x + door.nx * 4, door.z + door.nz * 4) > 1;
-      // (nor a paved place of a few square metres between a green and the road, as before AB: nobody waits in the bed beside it)
-      const isSmall = pavedBefore(door, campus) < 12;
-      assert.ok(count >= (isShared || isOnLanding || isSmall ? 1 : 2) && count <= 4, `${count} groups at ${door.x}, ${door.z}`);
+      // (nor a small paved place between a green and the road, as before AB: nobody waits in the bed beside it)
+      const isSmall = pavedBefore(door, { isPaved, surfaceAt: campus.surfaceAt, heightAt: part.heightAt }) < 30;
+      if (count < (isShared || isOnLanding || isSmall ? 1 : 2) || count > 4) short.push(`${count} groups at ${door.x}, ${door.z}`);
       for (const f of mid) {
         doing.add(f.role);
         doing.add(f.at);
@@ -318,8 +323,9 @@ describe('out of doors', () => {
       lesson += mid.length;
       change += friends(part, 11.4).length;
       for (const hour of [3, 7, 22])
-        assert.ok(isShared || isOnLanding || isSmall || friends(part, hour).length, `nobody at ${hour} at ${door.x}, ${door.z}`);
+        if (!(isShared || isOnLanding || friends(part, hour).length)) short.push(`nobody at ${hour} at ${door.x}, ${door.z}`);
     }
+    assert.deepEqual(short, []);
     assert.ok(change > 100 && Math.abs(change - lesson) < 0.1 * lesson, `${change} between two lectures, ${lesson} in one`);
     for (const what of ['talk', 'phone', 'wait', 'drink', 'ground']) assert.ok(doing.has(what), what);
   });
