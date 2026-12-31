@@ -154,7 +154,7 @@ export const park = {
   ],
   lamps: [
     // The bent green standard to the right of the arch in road/56.
-    { kind: 'roadLamp', x: 633.8, z: -1579.6, ax: 0, az: 1, up: 5.2, bend: 'neck', arm: 1.3, arms: 1, colour: GREEN, headColour: 0x28473a },
+    { kind: 'roadLamp', x: 633.8, z: -1575.8, ax: 0, az: 1, up: 5.2, bend: 'neck', arm: 1.3, arms: 1, colour: GREEN, headColour: 0x28473a },
     ...read(
       '522,-1564 521.9,-1543 528,-1522 516,-1503 506,-1535 486,-1534 459,-1540 467,-1588 499,-1578 516.5,-1585 569,-1669 597,-1671 613,-1557 642,-1557 615,-1515 661,-1497',
     ).map(([x, z]) => ({
