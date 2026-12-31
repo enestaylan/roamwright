@@ -147,8 +147,8 @@ function arrowsAlong({ line, isOneWay }, { points, every, ...look }) {
  * @param {number[]} [o.bay] @param {number} [o.aisle] @param {number} [o.paint] Divider width in metres, zero for unmarked bays. @param {number} [o.colour] @param {number} [o.wear] @param {number} [o.arrows] @param {number} [o.arrowColour] As {@link CAR_PARK}.
  * @param {number} [o.slant=0] Radians from perpendicular towards the end of the aisle, strictly between -π/2 and π/2. Bays along an aisle or a border stay parallel.
  * @param {number} [o.under] How bright the asphalt under the paint is, as `roadMarks` takes it. @param {(bay: { x: number, z: number }) => boolean} [o.isKept] Whether a bay is kept for the disabled, painted blue. @param {number} [o.rise] How much higher than the land the lot lies, metres, so that its lines lie on it. @param {string} [o.fits] What it gave as `fits` of the same lot before: nothing is asked again then.
- * @returns {{ bays: { x: number, z: number, yaw: number, way: number[], directed?: boolean, lot?: string | number, isKept?: true }[], fits: string, marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
- *   of a car that did, its nose along +z at 0; a directed bay fixes which end is the front; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: which way of laying it out was kept, and whether there is room for each bay that was tried, a 0 or a 1.
+ * @returns {{ bays: { x: number, z: number, yaw: number, way: number[], deep: number, directed?: boolean, lot?: string | number, isKept?: true }[], fits: string, marks: object[] }} `bays`: the middle of each, `way` how one drives into it and `yaw` the turn
+ *   of a car that did, its nose along +z at 0; `deep` how long it is, metres, as the car stands; a directed bay fixes which end is the front; `marks`: the lines between them, areas for `layGround` that come after the lot's own; `fits`: which way of laying it out was kept, and whether there is room for each bay that was tried, a 0 or a 1.
  */
 export function carPark({
   points,
@@ -263,7 +263,7 @@ function layBays({ ways, bay, isStrip = false, isDirected = false, slant, points
           const u = first + (i + 0.5) * pitch,
             [x, z] = at(u),
             yaw = isDirected ? Math.atan2(ux, uz) : Math.atan2(way[0], way[1]) + (isStrip ? Math.PI / 2 : 0),
-            spot = { x, z, way, yaw, ...(isDirected && { directed: true }) };
+            spot = { x, z, way, yaw, deep: isStrip ? wide : deep, ...(isDirected && { directed: true }) };
           const fits = told ? told[noted.length] === '1' : holds(spot);
           noted += +fits;
           if (fits) bays.push(spot);
