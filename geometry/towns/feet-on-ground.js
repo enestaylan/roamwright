@@ -34,20 +34,21 @@ const FOOT = 0.04, // metres over its foot up to which a corner stands on the gr
 const LEVEL = new Set([
   ...['cabinet', 'transformer', 'binCage', 'recyclingPoint', 'chargingPost', 'cashMachine', 'returnBox', 'vendingMachine', 'parcelLockers'],
   ...['stop', 'kiosk', 'pillar', 'tallSign', 'noticeBoard', 'wayBoard', 'wordPanel', 'binNiche'],
-  ...['planter', 'swings', 'slide', 'sandpit', 'carpetBeam', 'porterHut', 'guardHouse', 'barrierCabinet'],
+  ...['planter', 'swings', 'slide', 'sandpit', 'carpetBeam', 'porterHut', 'guardHouse', 'barrierCabinet', 'boom'],
 ]);
-/** Those one sits on: level as well, as high as the ground lies under their middle, where whoever sits there is. */
+/** Seats stay at the height of the sitter. */
 const SEATS = new Set(['bench', 'wedgeBench', 'tables', 'stool']);
 /** Those that would roll: where the ground falls they stand on a level slab. */
 const ROLLS = new Set(['container']);
 
 // How far the feet of a thing reach along it and out of it, metres; nothing if it touches the ground nowhere.
-function feetOf({ position, faces }, from, { x, y, z, ax, az }) {
+function feetOf({ position, faces }, from, { x, y, z, ax, az }, leftOf = Infinity, rightOf = -Infinity) {
   let [left, right, back, front] = [Infinity, -Infinity, Infinity, -Infinity];
   for (let at = from * 12; at < faces * 12; at += 3) {
     if (position[at + 1] > y + FOOT) continue;
     const [dx, dz] = [position[at] - x, position[at + 2] - z],
       [u, out] = [dx * ax + dz * az, dz * ax - dx * az];
+    if (u > leftOf || u < rightOf) continue;
     [left, right, back, front] = [Math.min(left, u), Math.max(right, u), Math.min(back, out), Math.max(front, out)];
   }
   return right >= left ? [left, right, back, front] : null;
@@ -91,11 +92,16 @@ export function groundBearing({ heightAt, reach = 3 }) {
       if (!measured.has(key)) {
         const [faces, row] = [new CityFaces(), { ...kind, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.5 }];
         buildFitting(faces, row);
-        measured.set(key, feetOf(faces, 0, row));
+        const feet = feetOf(faces, 0, row);
+        // The kerbs between a cabinet and its fork do not support either foot.
+        if (feet && row.kind === 'boom' && (row.rest ?? !row.open)) {
+          const middle = (feet[0] + feet[1]) / 2;
+          measured.set(key, [feetOf(faces, 0, row, middle), feetOf(faces, 0, row, Infinity, middle)]);
+        } else measured.set(key, feet ? [feet] : null);
       }
       return measured.get(key);
     },
-    bears = (feet, row, x, z) => !groundUnder(feet, { ...row, x, y: 0, z }, heightAt).isBroken;
+    bears = (feet, row, x, z) => feet.every(foot => !groundUnder(foot, { ...row, x, y: 0, z }, heightAt).isBroken);
   return (row, isFree = () => true) => {
     const feet = row.y === undefined && feetFor(row);
     if (!feet || bears(feet, row, row.x, row.z)) return row;
@@ -122,8 +128,14 @@ export function groundBearing({ heightAt, reach = 3 }) {
 export function feetOnGround(faces, from, row, { heightAt, level = LEVEL.has(row.kind) || SEATS.has(row.kind) }) {
   const { position } = faces,
     { x, y, z, ax, az } = row,
-    [first, last] = [from * 12, faces.faces * 12],
-    feet = feetOf(faces, from, row);
+    [first, last] = [from * 12, faces.faces * 12];
+  if (row.kind === 'boom' && level) {
+    // Keep the arm at pin height. Only the buried base and the foot of the far post meet the ground.
+    for (let at = first; at < last; at += 3)
+      if (position[at + 1] <= y + 1e-5) position[at + 1] += heightAt(position[at], position[at + 2]) - y;
+    return;
+  }
+  const feet = feetOf(faces, from, row);
   if (!feet) return;
   const [left, right, back, front] = feet,
     { columns, rows, wide, deep, rise, isBroken } = groundUnder(feet, row, heightAt);

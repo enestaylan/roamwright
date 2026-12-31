@@ -25,7 +25,7 @@ import { STAFF_HOUSES, staffAreas } from '../examples/bilkent/staff-quarter.js';
 import { SLOPE } from '../examples/bilkent/dorms/crossings.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { kerbSides } from '../examples/bilkent/road-looks.js';
-import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
+import { PLAIN, roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { BAYS } from '../examples/bilkent/roads.js';
 import { solidBox } from '../motion/solids/solid-field.js';
@@ -155,6 +155,25 @@ test('the pavements of the staff quarter go clear of every house', () => {
       }
     }
   }
+});
+
+test('no path to a door of the staff runs through a house', () => {
+  const houses = [...STAFF_HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)],
+    through = STAFF_HOUSES.filter(({ path }) =>
+      readMapLine(path)
+        .slice(1)
+        .some(([x, z], i, all) => {
+          const [x0, z0] = i ? all[i - 1] : readMapLine(path)[0],
+            steps = Math.ceil(Math.hypot(x - x0, z - z0) * 2);
+          return Array.from({ length: steps }, (_, k) => (k + 1) / steps).some(share =>
+            houses.some(points => insidePolygon(points, x0 + (x - x0) * share, z0 + (z - z0) * share)),
+          );
+        }),
+    );
+  assert.deepEqual(
+    through.map(({ door }) => door),
+    [],
+  );
 });
 
 test('the concrete footways follow the paved side through the northern bends', () => {
@@ -791,4 +810,28 @@ test('the walks to the dormitories and sports ground meet the road across their 
     check(x, z, dx, dz, 1.15, -n, n);
   }
   t.diagnostic(`${count} approaches plus ${marked.length} marked lines, greatest change over 2 cm ${(worst * 1000).toFixed(2)} mm`);
+});
+
+test('northern verges change from cut grass to straw and bare needles at the actual walk edges', () => {
+  for (const [x, z, rough] of [
+    [104.02, -352.06, true], // 1609, before the house drive
+    [152.33, -420.56, true], // market scrub
+    [143.47, -440.03, false], // opposite, under ash
+    [114.66, -547.1, false], // 1610 staff gardens
+    [34.17, -476.32, false], // fork under pine
+    [52.58, -475.38, false],
+  ]) {
+    const area = land.areaAt(x, z),
+      at = told([x, z]);
+    assert.equal(area.surface, 'grass', at);
+    assert.ok(area.covered && ground.cover.at(x, z, [])[0] > 0.85, at);
+    assert.equal(ground.cover.unmownAt(x, z) > 0.4, rough, at);
+  }
+  // At the back of the walk the paving must not cover the granite rim.
+  assert.equal(land.areaAt(104.36, -349.6).edge.surface, 'granite');
+  const lawn = land.areaAt(93.85, -345.69);
+  assert.equal(lawn.surface, 'grass');
+  assert.ok(!lawn.covered && ground.cover.unmownAt(93.85, -345.69) === 0);
+  assert.equal(land.surfaceAt(99.03, -358.91), 'asphalt');
+  assert.equal(land.surfaceAt(105.04, -536.74), 'unpaved');
 });

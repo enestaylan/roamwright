@@ -8,6 +8,7 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { GLOSS, SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
+import { parkingBoom } from './parking-boom.js';
 
 const IRON = 0x24272a,
   LIT = [1, 0.93, 0.8],
@@ -178,24 +179,7 @@ function floodlamp(faces, { wide, lean, colour }, middle, aside, base) {
 
 /** Their makers by name, each told `faces`, its frame set, and the row it was asked for by. */
 export const SQUARE_FITTINGS = Object.freeze({
-  /** The boom before a car park, down across the way: `long` metres from its box, lifted by `open` radians, in bands of `stripeColour` and `colour`. `box` is the colour of what it turns on. */
-  boom(faces, { long = 4.2, open = 0, colour = 0xb23428, stripeColour = 0xe8e6e0, box = 0xd9a92e }) {
-    const at = 0.92, // metres over the ground
-      along = s => [0.24 + s * Math.cos(open), at + s * Math.sin(open), 0],
-      bands = Math.max(2, Math.round(long / 0.5));
-    faces.use(SURFACE.metal, C(box), 0.35, GLOSS);
-    faces.slab([-0.18, 0.18], [0, 1.08], [-0.15, 0.15], SIDE.all);
-    faces.use(SURFACE.metal, C(IRON), 0.4);
-    faces.slab([-0.2, 0.2], [1.08, 1.12], [-0.17, 0.17], SIDE.all);
-    faces.bar([-0.5, at - 0.26 * Math.sin(open), 0], along(0), 0.05); // the weight at its short end
-    for (let i = 0; i < bands; i++) {
-      faces.use(SURFACE.metal, C(i % 2 ? colour : stripeColour), 0.3, GLOSS);
-      faces.bar(along((i * long) / bands), along(((i + 1) * long) / bands), 0.035);
-    }
-    if (open) return;
-    faces.use(SURFACE.metal, C(IRON), 0.4);
-    faces.slab([long + 0.1, long + 0.17], [0, at + 0.04], [-0.05, 0.05], SIDE.all); // the fork it lies in
-  },
+  boom: parkingBoom,
   /** `globes` in a ring or one on the post, `up` metres to their middle, `round` one's radius, `colour` of the post. */
   globe(faces, { globes = 1, up = 3.12, round = 0.24, colour = IRON }) {
     const reach = globes > 1 ? Math.max(round + 0.2, (round + 0.03) / Math.sin(Math.PI / globes)) : 0,

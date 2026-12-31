@@ -306,6 +306,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `catenaryCanvas` of `geometry/cloth/catenary-canvas.js`: [its smallest example](geometry-cloth.md#a-canvas-roof-or-an-awning-that-sags-between-four-corners).
 
+## A car park barrier with a cabinet, reflectors and a rest, and room to pass under a raised arm
+
+`boomSolids` of `geometry/towns/parking-boom.js`: [its smallest example](geometry-towns-m-r.md#a-car-park-barrier-with-a-cabinet-reflectors-and-a-rest-and-room-to-pass-under-a-raised-arm).
+
 ## A car park: bays painted in rows, and where the cars stand in them
 
 `carPark` of `geometry/ground/car-park.js`: [its smallest example](geometry-ground.md#a-car-park-bays-painted-in-rows-and-where-the-cars-stand-in-them).
@@ -1070,6 +1074,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `glazedFront` of `geometry/props/glazed-front.js`: [its smallest example](geometry-props-g-l.md#a-glass-front-with-doors-in-it-straight-or-curved-for-a-hall-a-shop-or-a-station).
 
+## A glass lean-to, a winter garden, a conservatory or a glazed shop front built out from a wall
+
+`glazedLeanTo` of `geometry/props/glazed-lean-to.js`: [its smallest example](geometry-props-g-l.md#a-glass-lean-to-a-winter-garden-a-conservatory-or-a-glazed-shop-front-built-out-from-a-wall).
+
 ## A glasshouse, a greenhouse, a hothouse or a nursery one sees into
 
 `buildGlasshouse` of `geometry/towns/glasshouse.js`: [its smallest example](geometry-towns-g-l.md#a-glasshouse-a-greenhouse-a-hothouse-or-a-nursery-one-sees-into).
@@ -1334,9 +1342,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `hallOnlyPlan` of `geometry/premises/hall-only-plan.js`: [its smallest example](geometry-premises.md#a-house-among-others-of-which-only-the-entrance-hall-is-worth-walking-into).
 
-## A house number, steps to a raised door, struts under an eave, a rain pipe, loose cables or an aerial on a house of flats
+## A house number, steps to a raised door, struts under an eave, a rain pipe, loose cables, an aerial or solar panels on a house of flats
 
-`stepFloors` of `geometry/towns/house-fittings.js`: [its smallest example](geometry-towns-g-l.md#a-house-number-steps-to-a-raised-door-struts-under-an-eave-a-rain-pipe-loose-cables-or-an-aerial-on-a-house-of-flats).
+`stepFloors` of `geometry/towns/house-fittings.js`: [its smallest example](geometry-towns-g-l.md#a-house-number-steps-to-a-raised-door-struts-under-an-eave-a-rain-pipe-loose-cables-an-aerial-or-solar-panels-on-a-house-of-flats).
 
 ## A house on uneven ground whose door is neither buried nor in the air
 
@@ -2082,6 +2090,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createRenderContext` of `rendering/gpu/context.js`: [its smallest example](rendering-gpu.md#a-renderer-a-scene-and-a-camera-to-begin-a-world-with).
 
+## A restaurant or a bar laid out as I remember it, not in even rows
+
+`fromFront` of `geometry/rooms/dining-sets.js`: [its smallest example](geometry-rooms.md#a-restaurant-or-a-bar-laid-out-as-i-remember-it-not-in-even-rows).
+
 ## A ribbed barrel vault with a strip of glass and half domes at the ends
 
 `buildBarrel` of `geometry/premises/barrel-lantern.js`: [its smallest example](geometry-premises.md#a-ribbed-barrel-vault-with-a-strip-of-glass-and-half-domes-at-the-ends).
@@ -2185,6 +2197,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## A rope, a line for washing or pennants, a coil, a net
 
 `rope` of `geometry/props/rope-parts.js`: [its smallest example](geometry-props-m-r.md#a-rope-a-line-for-washing-or-pennants-a-coil-a-net).
+
+## A round booth, bottles and glasses over a bar, a round open kitchen with a hood
+
+`roundBooth` of `geometry/props/dining-parts.js`: [its smallest example](geometry-props-a-f.md#a-round-booth-bottles-and-glasses-over-a-bar-a-round-open-kitchen-with-a-hood).
 
 ## A round fence of posts and rails for horses
 
@@ -2950,6 +2966,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `trestles` of `geometry/machines/gear-parts.js`: [its smallest example](geometry-machines.md#a-windlass-a-rope-a-hook-with-its-load-or-a-counterweight-for-a-machine-of-my-own).
 
+## A window with a casement, a transom or a glass door beside a fixed pane, and a glazed strip over many storeys with panels between
+
+`lightsOf` of `geometry/premises/front-lights.js`: [its smallest example](geometry-premises.md#a-window-with-a-casement-a-transom-or-a-glass-door-beside-a-fixed-pane-and-a-glazed-strip-over-many-storeys-with-panels-between).
+
 ## A windowless palace, a jumbled keep: blind masses of stone with thrust-out upper walls, ledges and broken roofs
 
 `blindMass` of `geometry/towns/blind-parts.js`: [its smallest example](geometry-towns-a-f.md#a-windowless-palace-a-jumbled-keep-blind-masses-of-stone-with-thrust-out-upper-walls-ledges-and-broken-roofs).
@@ -2989,6 +3009,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## All the textures and shapes a part of the scene will send to the card
 
 `collectSubtreeTextures` of `rendering/loading/pre-show-collect.js`: [its smallest example](rendering-loading.md#all-the-textures-and-shapes-a-part-of-the-scene-will-send-to-the-card).
+
+## An abstract sculpture, a great draped or winged mass cut in flat planes
+
+`facetedCast` of `geometry/props/faceted-cast.js`: [its smallest example](geometry-props-a-f.md#an-abstract-sculpture-a-great-draped-or-winged-mass-cut-in-flat-planes).
 
 ## An anchor, a grapnel or a load let down on a rope while one looks
 

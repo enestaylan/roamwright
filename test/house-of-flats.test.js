@@ -68,6 +68,7 @@ test('what hangs on the walls of a house is built with it, each thing in its pla
     ['wallCables', { long: 8, down: 2 }, 0.05],
     ['tiledPorch', {}, 3],
     ['roofAerial', { dish: true }, 0.8],
+    ['slopePanels', { slope: 0.4, rows: [{ along: 1, up: 0.2, count: 6 }] }, 0],
   ]) {
     const faces = new CityFaces();
     buildFitting(faces, { kind, x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.4, ...more });
@@ -79,4 +80,43 @@ test('what hangs on the walls of a house is built with it, each thing in its pla
     [bare] = closedSquares([plan]),
     [dressed] = closedSquares([{ ...plan, fittings: [{ kind: 'houseNumber', text: '7', x: 9, y: 4, z: 12, ax: 1, az: 0, pick: 0.1 }] }]);
   assert.ok(dressed.walls.faces > bare.walls.faces);
+});
+
+test('panels to the sun lie along the slope of a roof, each row farther up, as many as told', () => {
+  const faces = new CityFaces(),
+    slope = 0.4,
+    rows = [
+      { along: 1, up: 0.2, count: 6 },
+      { along: 2, up: 2, count: 4 },
+    ];
+  buildFitting(faces, { kind: 'slopePanels', x: 5, y: 9, z: 0, ax: 1, az: 0, pick: 0.1, slope, rows });
+  const { position } = faces.parts(),
+    [xs, ys, zs] = reachOf(faces.parts());
+  assert.ok(Math.abs(xs[0] - 6) < 0.05 && Math.abs(xs[1] - 12) < 0.05, `${xs}`);
+  assert.ok(zs[1] <= -0.19 && zs[0] < -3 && ys[1] > 10.3, 'up the slope behind the wall');
+  for (let i = 0; i < position.length; i += 3) {
+    const over = position[i + 1] - 9 + slope * position[i + 2];
+    assert.ok(over > 0.01 && over < 0.12, `${over.toFixed(3)} m over the tiles`);
+  }
+  const glass = Array.from({ length: faces.faces }, (_, f) => position.slice(f * 12, f * 12 + 12)).filter(
+    corners =>
+      Math.max(...[0, 3, 6, 9].map(k => corners[k])) - Math.min(...[0, 3, 6, 9].map(k => corners[k])) > 0.9 &&
+      corners[7] - corners[1] > 0.4,
+  );
+  assert.equal(glass.length, 10);
+});
+
+test('a railing before a window that goes down to the floor ends at its height under a hand rail', () => {
+  const highest = high => {
+    const guard = { upright: true, bars: 7, out: 0.4, high },
+      plain = buildOutside(readBuilding(flats({ windows: WINDOWS }))).faces.parts().position,
+      { position } = buildOutside(readBuilding(flats({ windows: { ...WINDOWS, guard } }))).faces.parts(),
+      kept = new Set(Array.from({ length: plain.length / 3 }, (_, i) => plain.slice(i * 3, i * 3 + 3).join())),
+      own = Array.from({ length: position.length / 3 }, (_, i) => position.slice(i * 3, i * 3 + 3)).filter(
+        point => !kept.has(point.join()),
+      );
+    return Math.max(...own.filter(([, y]) => y < 3).map(([, y]) => y));
+  };
+  assert.ok(Math.abs(highest() - WINDOWS.head) < 0.01, 'a grille goes up to the head of the window');
+  assert.ok(Math.abs(highest(1) - WINDOWS.sill - 1) < 0.01, `${highest(1)}`);
 });

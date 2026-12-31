@@ -139,6 +139,13 @@ test('two pieces go together over a whole side they share, where the two are con
     assert.equal(joinedPiece(left, other), null, name);
 });
 
+test('of two corners a hair apart one stays, or a wedge of the ground would be gone', () => {
+  const upper = [[-94, 288], [-94, 289.014139685], [-92.476621632, 289.080099214], [-92.413531882, 288]], // prettier-ignore
+    sliver = [[-94, 289.014139685], [-94, 289.014201663], [-92.476622192, 289.080108806], [-92.476621632, 289.080099214]], // prettier-ignore
+    whole = joinedPiece(upper, sliver);
+  near(polygonArea(whole), polygonArea(upper) + polygonArea(sliver), 1e-3);
+});
+
 test('pieces of one area are joined, never those of two areas or of two ways of lying', () => {
   const strip = (x, area, lies) => ({ part: [[x, 0], [x, 4], [x + 1, 4], [x + 1, 0]], area, lies }), // prettier-ignore
     [lawn, road, east, north] = [{}, {}, {}, {}];
@@ -626,4 +633,31 @@ test('a raised or a sunken way that ends on the open ground ends in a step, and 
         );
       }
   }
+});
+
+test('a tile is the same, whichever tile was built or place asked for before it', () => {
+  // two kerbs lie over each other along one lawn, and the upper one alone reaches into the next tile too
+  const kerb = { group: 'lawn', closed: false, width: 0.3, surface: 'concrete', colour: 0x9a9a92 },
+    lay = () =>
+      layGround({
+        heightAt: () => 0,
+        rect: { x0: -48, z0: -48, x1: 48, z1: 48 },
+        areas: [{ group: 'lawn', points: square(0, 0, 20), y: 0.1, surface: 'grass', colour: 0x7a8052, edge: false }],
+        kerbs: [
+          { ...kerb, line: [[20, 20], [20, 4]], y: 0.2 },
+          { ...kerb, line: [[20, 20], [20, -20]], y: 0.4 },
+        ], // prettier-ignore
+      }),
+    told = faces => JSON.stringify(Object.values(faces).map(part => (ArrayBuffer.isView(part) ? [...part] : part))),
+    first = lay(),
+    boxes = first.boxes(),
+    inTurn = boxes.map(box => told(first.buildBox(box)));
+  near(first.heightAt(19.9, 10), 0.4);
+  const asked = lay();
+  near(asked.heightAt(19.9, -10), 0.4); // where the upper kerb lies alone
+  near(asked.heightAt(19.9, 10), 0.4);
+  boxes.forEach((box, i) => {
+    assert.ok(told(lay().buildBox(box)) === inTurn[i], `tile ${i} alone is another than after the others`);
+    assert.ok(told(asked.buildBox(box)) === inTurn[i], `tile ${i} is another once somebody has walked about`);
+  });
 });

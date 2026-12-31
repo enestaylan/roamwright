@@ -24,7 +24,7 @@ const RAKES = { at: { rake: 1 }, minutes: [0.5, 1.4], hours: WORKING, look: 'gar
 /** `[x, z, yaw]` by turns. */
 const OUTDOORS = [
   { ...RAKES, spots: [[-58.6, 20, 1.2], [-58.9, 22.4, 0.4], [-58.4, 25, 2.2], [-58.6, 23.4, 3.9]] },
-  { ...RAKES, spots: [[2.6, 40, -1.2], [3.6, 42.4, 0.2], [2.8, 45, 1.7]] },
+  { ...RAKES, spots: [[1.7, 41, -1.2], [3.6, 42.4, 0.2], [2.8, 45, 1.7]] },
   { ...SWEEPS, spots: [[-52, 22, 2.8], [-52.1, 24.6, 0.3], [-51.8, 27.4, 0], [-52.2, 30.2, 0.2], [-51.9, 26, 3]] },
   { ...SWEEPS, spots: [[-20, 71, 0.4], [-19.6, 74, 0], [-19.9, 77, 0.3], [-19.6, 73, 2.9]] },
 ]; // prettier-ignore
@@ -42,8 +42,8 @@ function guards() {
 const KEEPS_GATE = { look: 'guard', minutes: [1.5, 5], at: { '': 7, phone: 0.6 } };
 /** The guards of the main gate, for `createPosts`: more than a kilometre from the square. */
 export const GATE_POSTS = [
-  { ...KEEPS_GATE, spots: [[479.8, -1298.8, 0.2], [482.2, -1300.2, 0.7], [477, -1299, -0.4]] },
-  { ...KEEPS_GATE, spots: [[479.2, -1303.4, 2.9], [482, -1303, 3.4]] },
+  { ...KEEPS_GATE, spots: [[482.3, -1299.9, 0.7], [477.6, -1297.6, -0.4], [479.8, -1298.8, 0.2]] },
+  { ...KEEPS_GATE, spots: [[478.5, -1304.9, 2.9], [481, -1306.2, 3.4]] },
 ]; // prettier-ignore
 
 /** Those out of doors, for `createPosts`. */

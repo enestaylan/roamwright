@@ -458,34 +458,37 @@ export class CityFaces {
    * @param {number[]} across The hole's left and right.
    * @param {number[]} up Its foot and top.
    * @param {number[]} deep Its back and its front, metres out of the wall.
-   * @param {boolean} [hasSill=true] Whether its lower face is wanted: not where a slab of its own lies on it, in the same plane.
+   * @param {number} [sides] Which of them are wanted ({@link SIDE}), `left` the jamb on the left: not the sill where a slab of its own lies on it, in the same plane, nor one where the hole goes on.
    */
-  recess([u0, u1], [v0, v1], [rear, front], hasSill = true) {
-    this.face([
-      [u0, v0, front],
-      [u0, v0, rear],
-      [u0, v1, front],
-      [u0, v1, rear],
-    ]);
-    this.face([
-      [u1, v0, rear],
-      [u1, v0, front],
-      [u1, v1, rear],
-      [u1, v1, front],
-    ]);
-    if (hasSill)
+  recess([u0, u1], [v0, v1], [rear, front], sides = SIDE.all) {
+    if (sides & SIDE.left)
+      this.face([
+        [u0, v0, front],
+        [u0, v0, rear],
+        [u0, v1, front],
+        [u0, v1, rear],
+      ]);
+    if (sides & SIDE.right)
+      this.face([
+        [u1, v0, rear],
+        [u1, v0, front],
+        [u1, v1, rear],
+        [u1, v1, front],
+      ]);
+    if (sides & SIDE.bottom)
       this.face([
         [u0, v0, front],
         [u1, v0, front],
         [u0, v0, rear],
         [u1, v0, rear],
       ]);
-    this.face([
-      [u0, v1, rear],
-      [u1, v1, rear],
-      [u0, v1, front],
-      [u1, v1, front],
-    ]);
+    if (sides & SIDE.top)
+      this.face([
+        [u0, v1, rear],
+        [u1, v1, rear],
+        [u0, v1, front],
+        [u1, v1, front],
+      ]);
   }
 
   /**

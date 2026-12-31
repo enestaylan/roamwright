@@ -55,16 +55,21 @@ function giveManner(list, { pace, apart }) {
     for (const member of list) member.apart = inside('apart', typeof apart === 'function' ? apart(member) : apart, ROOMS);
 }
 
-function initCrowdMembers(list, tones, from, to, { space, groundAt, hash, beasts, shift }) {
-  const coats = beasts?.coats,
-    apart = createApart(),
+// Keep the same deal and kin between slices, including a family split by a yield.
+function dyesFor(tones, hash, shift) {
+  const apart = createApart(),
     deal = createDeal(hash, 31 + shift),
     dyes = tones.map((_, n) => n);
+  return (i, kin) => tones[apart(kin, again => deal(i + again, dyes))];
+}
+
+function initCrowdMembers(list, from, to, { space, groundAt, hash, beasts, shift, draw }) {
+  const coats = beasts?.coats;
   for (let i = from; i < to; i++) {
     Object.assign(list[i], GROUND_UNKNOWN);
     // a beast's own coat is its colour; a soldier's is the number of the horse he may ride, and no colour of his clothes
     const own = beasts ? list[i].coat : undefined,
-      t = own ?? tones[apart(list[i].kin, again => deal(i + again, dyes))],
+      t = own ?? draw(i, list[i].kin),
       k = 0.75 + hash(i + shift, 9, 32) * 0.45;
     const dye = _tint.setHex(t);
     if (coats)
@@ -87,9 +92,11 @@ function initCrowdMembers(list, tones, from, to, { space, groundAt, hash, beasts
   }
 }
 
-function makeCrowdEntry(list, cx, cz, range, kind, { beasts, space, press, pressShadow, uniform, without }) {
+function makeCrowdEntry(list, tones, cx, cz, range, kind, { beasts, space, press, pressShadow, uniform, without }) {
   return {
     list,
+    // Only the first row plan may draw a different dye, once the cut of the clothes is known.
+    tones: !beasts && tones.length > 1 ? tones : null,
     beasts,
     herd: null,
     lastDistance: 0,
@@ -153,8 +160,9 @@ export function registerCrowd(
 ) {
   if (!beasts) joinTalks(list);
   if (people) giveManner(list, people);
-  initCrowdMembers(list, tones, 0, list.length, { space, groundAt, hash, beasts, shift: beasts ? 0 : crowdShift(hash, { cx: x, cz: z }) });
-  const crowd = makeCrowdEntry(list, x, z, range, kind, { beasts, space, press, pressShadow, uniform, without });
+  const shift = beasts ? 0 : crowdShift(hash, { cx: x, cz: z });
+  initCrowdMembers(list, 0, list.length, { space, groundAt, hash, beasts, shift, draw: dyesFor(tones, hash, shift) });
+  const crowd = makeCrowdEntry(list, tones, x, z, range, kind, { beasts, space, press, pressShadow, uniform, without });
   crowds.push(crowd);
   return crowd;
 }
@@ -195,11 +203,12 @@ export async function registerCrowdPaced(
     shift = beasts ? 0 : crowdShift(hash, { cx: x, cz: z });
   if (!beasts) joinTalks(list);
   if (people) giveManner(list, people);
+  const init = { space, groundAt, hash, beasts, shift, draw: dyesFor(tones, hash, shift) };
   for (let i = 0; i < list.length; i += step) {
-    initCrowdMembers(list, tones, i, Math.min(list.length, i + step), { space, groundAt, hash, beasts, shift });
+    initCrowdMembers(list, i, Math.min(list.length, i + step), init);
     if (i + step < list.length) await breathe();
   }
-  const crowd = makeCrowdEntry(list, x, z, range, kind, { beasts, space, press, pressShadow, uniform, without });
+  const crowd = makeCrowdEntry(list, tones, x, z, range, kind, { beasts, space, press, pressShadow, uniform, without });
   crowds.push(crowd);
   return crowd;
 }

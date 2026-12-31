@@ -32,6 +32,7 @@ import { buildFitting } from '../geometry/towns/street-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { createFootLayer } from '../motion/towns/foot-net.js';
 import { keptBefore } from '../motion/towns/kept-free.js';
+import { layPlaces } from '../motion/towns/place-layout.js';
 import { queueSpots } from '../motion/towns/place-settling.js';
 import { STANDING } from '../motion/towns/seat-measures.js';
 import { createPlacePeople, PLACE_PEOPLE } from '../motion/towns/place-people.js';
@@ -270,6 +271,7 @@ test('standing parties leave room across the campus and face the people or count
     ways = parts.filter(part => !part.roundTrips).flatMap(part => part.ways),
     problems = [],
     places = [],
+    pairGaps = new Set(),
     visitors = new Map(),
     counters = EXTRA_ROWS.filter(row => row.kind === 'clubStand' || row.kind === 'cart'),
     describe = ({ x, z }, name) => `${name} (${x.toFixed(2)}, ${z.toFixed(2)})`,
@@ -290,6 +292,19 @@ test('standing parties leave room across the campus and face the people or count
     if (upright && ways.some(({ line }) => nearLine(line, spot.x, spot.z) < 0.85)) problems.push(`${here} in a through walk`);
   }
   for (const part of parts) {
+    // A stretch cut off from all doors can hold an empty reservation. Judge the formations that can actually fill.
+    if (part.stays.some(stay => stay.rest === 'talk')) {
+      const { stayPlaces } = layPlaces({ ...part, manners: PLACE_PEOPLE });
+      for (const { told } of stayPlaces) {
+        if (told.rest !== 'talk' || told.hours) continue; // customers face the counter
+        const { spots } = told,
+          gaps = spots.map((spot, i) => distance(spot, spots[(i + 1) % spots.length]));
+        if (spots.length === 2 && !part.roundTrips) pairGaps.add(gaps[0].toFixed(2));
+        if (spots.length === 3 && Math.max(...gaps) - Math.min(...gaps) < 0.03) problems.push(describe(spots[0], 'regular triangle'));
+        // Two friends may take any adjacent pair in a group of three.
+        for (const spot of spots) for (const friend of spots) if (friend !== spot) faces(spot, friend, 'friend');
+      }
+    }
     for (const stay of part.stays) {
       const { rest, spots } = stay;
       for (const spot of spots) {
@@ -316,6 +331,7 @@ test('standing parties leave room across the campus and face the people or count
       }
     }
   }
+  assert.ok(pairGaps.size >= 8, 'friends away from entrances always stand the same distance apart');
   for (const post of posts)
     for (const [x, z, yaw] of post.spots) {
       const spot = { x, z, yaw };

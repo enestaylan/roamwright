@@ -24,6 +24,8 @@ export const RESEARCH_FURNITURE = [
     [-126.8, 193.1],
   ].map(([x, z]) => ({ kind: 'bollardLamp', x, z, ax: 1, az: 0, colour: 0x323639, up: 0.82 })),
   { kind: 'postBin', scale: BIN_SCALE, colour: 0x395737, x: -182.5, z: 216.3, ax: 0.12, az: 0.993 },
+  // beside the shelter at the grass field (south-middle/106)
+  { kind: 'postBin', scale: BIN_SCALE, colour: 0x2f5a3c, x: 197, z: 141.7, ax: 1, az: 0 },
   { kind: 'postBin', scale: BIN_SCALE, colour: 0x395737, x: -194.25, z: 136.2, ax: -0.14, az: -0.99 },
   { kind: 'roadLamp', up: 8, arms: 1, bend: 'neck', arm: 1.45, colour: 0xa59f95, x: -180.95, z: 225.1, ax: 0.14, az: -0.99 },
 ];
