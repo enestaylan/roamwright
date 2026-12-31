@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { repainted } from '../geometry/builder/roofed-faces.js';
-import { sealPrint } from '../geometry/towns/flag-prints.js';
+import { raysBadge, sealPrint } from '../geometry/towns/flag-prints.js';
 import { layPrint } from '../geometry/towns/printed-face.js';
 
 const SHEET = { wide: 3, high: 4 },
@@ -47,4 +47,12 @@ test('only the side told of is painted anew, and only what is of that stuff', ()
   );
   const [near, far, wood] = [0, 1, 2].map(face => faces.paint[face * 16]);
   assert.ok(Math.abs(near * 2 - far) <= 1 && wood === far);
+});
+
+test('a badge of rays has as many as asked for, the same on both sides, all within its seal', () => {
+  const badge = raysBadge({ rays: 1, band: 2, waves: 3, many: 5, swell: 1 });
+  assert.deepEqual(badge.map(({ colour }) => colour), [1, 1, 1, 1, 1, 2, 3]); // prettier-ignore
+  const points = badge.flatMap(shape => shape.points);
+  assert.ok(points.every(([x, y]) => Math.hypot(x, y) < 0.64));
+  assert.ok(Math.abs(points.reduce((sum, [x]) => sum + x, 0)) < 1e-9);
 });
