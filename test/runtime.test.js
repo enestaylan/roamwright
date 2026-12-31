@@ -79,6 +79,43 @@ test('what somebody waits for goes before all that waits, but never before what 
   assert.deepEqual(done, ['first', 'near', 'nearer', 'a', 'b', 'set up', 'needs']);
 });
 
+test('long work done in steps is put aside for somebody in a hurry, and goes on after', async t => {
+  const done = [],
+    worker = endpoint(t, {
+      *long() {
+        for (const until = performance.now() + 200; performance.now() < until; ) yield;
+        done.push('long');
+      },
+      short: () => done.push('short'),
+    }),
+    pool = createPool({ startWorkers: () => [worker], idleMs: 1 }),
+    long = pool.run('long');
+  await new Promise(resolve => setTimeout(resolve, 20));
+  await Promise.all([long, pool.hurry(() => pool.run('short'))]);
+  assert.deepEqual(done, ['short', 'long']);
+});
+
+test('once somebody goes about, long jobs made ahead leave a worker to whoever is in a hurry', async t => {
+  const by = [[], [], []],
+    lasting = { long: 160, short: 1 },
+    jobs = took =>
+      Object.fromEntries(
+        Object.entries(lasting).map(([job, ms]) => [job, () => (took.push(job), new Promise(resolve => setTimeout(resolve, ms)))]),
+      ),
+    workers = by.map(took => endpoint(t, jobs(took))),
+    pool = createPool({ createWorker: () => workers.shift(), maxWorkers: 3, idleMs: 1 });
+  pool.keepFewer(3);
+  const ahead = Array.from({ length: 5 }, () => pool.run('long')),
+    began = performance.now();
+  await pool.hurry(() => pool.run('short'));
+  assert.ok(performance.now() - began < 100, 'it waited behind what is made ahead');
+  await Promise.all(ahead);
+  assert.deepEqual(
+    by.map(took => took.includes('long')),
+    [true, true, false],
+  );
+});
+
 test('a rested pool keeps as many workers of a preparation as are to stay warm', async t => {
   const ended = [];
   const workers = [0, 1, 2].map(index => {
