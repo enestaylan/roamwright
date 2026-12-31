@@ -24,7 +24,7 @@ import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
 import { SWALLOWS, flags } from './dressing.js';
 import { banks } from './ends.js';
 import { brink, overhang } from './behind.js';
-import { AT, CHAIR, FOYER, HOUSE, LEVELS, UNDER_CLOTH, VEINED } from './figures.js';
+import { AMONG_CLOTHS, AT, CHAIR, FOYER, HOUSE, LEVELS, UNDER_CLOTH, VEINED } from './figures.js';
 import { COURT_PAVING, flowerBoxes, planted } from './forecourt.js';
 
 const BESIDE = 420, // metres from it within which whoever begins there waits for it
@@ -135,8 +135,10 @@ export function standOdeon(world, { kit, after }) {
       group.add(mesh);
     }
     panes.castShadow = slender.castShadow = false;
-    const cloth = createSailclothMaterial({ seed: 9, wind: sky?.wind?.uniforms ?? null, time });
-    sheets = sheetMesh(roof.sheets, cloth);
+    const [cloth, hung] = [null, AMONG_CLOTHS].map(over =>
+      createSailclothMaterial({ seed: 9, wind: sky?.wind?.uniforms ?? null, time, cloth: over }),
+    );
+    sheets = sheetMesh(roof.sheets, hung);
     const glass = sheetMesh(roof.net, createPaneNet({ glass: 0xa3aaa4, solid: 0.42 }), { shadows: false });
     glass.renderOrder = 2;
     group.add(sheetMesh(roof.skin, cloth), sheets);

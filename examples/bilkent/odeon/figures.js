@@ -39,6 +39,9 @@ export const METAL = Object.freeze({ steel: 0xb9c0c4, drum: 0xbfcbd8, bars: 0xe2
 /** What the cream cloth overhead lets through and its open sides let in, of the light out of doors: linear. */
 export const UNDER_CLOTH = Object.freeze([1.37, 1.33, 1.25]);
 
+/** The same for the strips and swags that hang close below that cloth, one before the other: less of it, and warmer, for it has been through more than one. */
+export const AMONG_CLOTHS = Object.freeze([1.12, 1.02, 0.86]);
+
 /** The same white enamel on the perforated sheet and its rolled tubes. */
 export const CHAIR = Object.freeze({ wide: 0.55, colour: 0xe1dfd9 });
 
