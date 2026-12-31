@@ -5,19 +5,50 @@
  */
 import { fromFront } from 'roamwright/geometry/rooms/dining-sets.js';
 
-export const RIGHT = Math.PI / 2,
-  LEFT = -Math.PI / 2,
-  BACK = Math.PI,
-  /** The height of their ceilings. */
-  UP = 4.2;
+/** The way the front of a thing looks, radians: from the left wall to the right. */
+export const RIGHT = Math.PI / 2;
+/** From the right wall to the left. */
+export const LEFT = -Math.PI / 2;
+/** To the far end of the room. */
+export const BACK = Math.PI;
+/** The height of their ceilings, metres. */
+export const UP = 4.2;
 
-export const wood = (colour, wear = 0.25) => ({ surface: 'wood', colour, wear }),
-  paint = colour => ({ surface: 'paint', colour }),
-  brick = (colour, wear = 0.3) => ({ surface: 'brick', colour, wear }),
-  /** Little lamps let into a dark ceiling, `every` so many metres. */
-  spots = (every, power, colour = 0xffe6c4) => ({ every, power, colour, size: 0.15 });
+/**
+ * Boards for a floor.
+ *
+ * @param {number} colour @param {number} [wear=0.25] 0 to 1.
+ * @returns {object} A stuff, as a plan tells it.
+ */
+export const wood = (colour, wear = 0.25) => ({ surface: 'wood', colour, wear });
+/**
+ * Paint on a wall.
+ *
+ * @param {number} colour
+ * @returns {object} A stuff.
+ */
+export const paint = colour => ({ surface: 'paint', colour });
+/**
+ * Bare brick.
+ *
+ * @param {number} colour @param {number} [wear=0.3] 0 to 1.
+ * @returns {object} A stuff.
+ */
+export const brick = (colour, wear = 0.3) => ({ surface: 'brick', colour, wear });
+/**
+ * Little lamps let into a dark ceiling.
+ *
+ * @param {number} every Metres from one to the next. @param {number} power Of each. @param {number} [colour=0xffe6c4]
+ * @returns {object} The lamps of a room.
+ */
+export const spots = (every, power, colour = 0xffe6c4) => ({ every, power, colour, size: 0.15 });
 
-/** A chair with a buttoned back, on wooden legs: a dining chair in cloth. */
+/**
+ * A chair with a buttoned back, on wooden legs: a dining chair in cloth.
+ *
+ * @param {number} cloth Its colour. @param {object} [more] What else it is told.
+ * @returns {object} A row without its places.
+ */
 export const buttoned = (cloth, more) => ({
   ...{
     thing: 'sofa',
@@ -35,33 +66,90 @@ export const buttoned = (cloth, more) => ({
   },
   ...more,
 });
-/** A shell with arms, deeper, for coffee. */
+/**
+ * A shell with arms, deeper, for coffee.
+ *
+ * @param {number} cloth Its colour. @param {object} [more] What else it is told.
+ * @returns {object} A row without its places.
+ */
 export const armchair = (cloth, more) => ({ thing: 'tubChair', cloth, back: 0.36, metal: 0x2a221c, ...more });
+/**
+ * A chair with a pad on its seat and at its back.
+ *
+ * @param {number} cloth The pads' colour. @param {number} [wooden=0x2e211a] The frame's. @param {object} [more] What else it is told.
+ * @returns {object} A row without its places.
+ */
 export const padded = (cloth, wooden = 0x2e211a, more) => ({ thing: 'paddedChair', cloth, wood: wooden, ...more });
+/**
+ * A chair of wood alone.
+ *
+ * @param {number} colour @param {object} [more] What else it is told.
+ * @returns {object} A row without its places.
+ */
 export const plain = (colour, more) => ({ thing: 'chair', wood: colour, ...more });
-/** A chair to sit at a bar on. */
+/**
+ * A chair to sit at a bar on.
+ *
+ * @param {number} cloth The pads' colour. @param {number} wooden The frame's.
+ * @returns {object} A row without its places.
+ */
 export const barChair = (cloth, wooden) => padded(cloth, wooden, { high: 0.72, wide: 0.42, deep: 0.42 });
 
-/** A square top on one foot. */
+/**
+ * A square top on one foot.
+ *
+ * @param {number} top Its colour. @param {number} [metal=0x1d1e20] The foot's.
+ * @returns {object} A row without its places.
+ */
 export const footed = (top, metal = 0x1d1e20) => ({ thing: 'footTable', round: false, top, metal });
+/**
+ * A table of wood on four legs.
+ *
+ * @param {number} colour
+ * @returns {object} A row without its places.
+ */
 export const board = colour => ({ thing: 'table', wood: colour });
 
-/** A bulb on its cord, and a shade. */
+/**
+ * A bulb on its cord.
+ *
+ * @param {number} [color=0x8a6a34] Its holder's colour.
+ * @returns {object} A row without its places.
+ */
 export const bulb = (color = 0x8a6a34) => ({ thing: 'shadeLamp', shape: 'cone', wide: 0.07, high: 0.07, bulb: 0.11, color });
+/**
+ * A shade on its cord.
+ *
+ * @param {number} color @param {object} [more] What else it is told: its shape, size and `drop`.
+ * @returns {object} A row without its places.
+ */
 export const shade = (color, more) => ({ thing: 'shadeLamp', shape: 'bell', wide: 0.42, high: 0.3, bulb: 0.11, color, ...more });
 
 const TOP = 0.76;
-/** What a table is laid with: a glass and the box of napkins; or plates and glasses, as for a meal. */
-export const LAID = [[{ thing: 'napkinBox', y: TOP }, { thing: 'teaGlass', y: TOP }], [{ thing: 'napkinBox', y: TOP }], []], // prettier-ignore
-  SET = [[{ thing: 'platePile', piles: 1, y: TOP }, { thing: 'napkinBox', y: TOP }], [{ thing: 'waterBottle', y: TOP }]]; // prettier-ignore
+/** What tables are laid with by turns: a glass and the box of napkins. */
+export const LAID = [[{ thing: 'napkinBox', y: TOP }, { thing: 'teaGlass', y: TOP }], [{ thing: 'napkinBox', y: TOP }], []]; // prettier-ignore
+/** The same for a meal: plates and water. */
+export const SET = [[{ thing: 'platePile', piles: 1, y: TOP }, { thing: 'napkinBox', y: TOP }], [{ thing: 'waterBottle', y: TOP }]]; // prettier-ignore
 
 /** Paper cups beside the machine. */
 export const CUPS = { thing: 'cupStacks', stacks: 2, lids: 1 };
 
-/** A pipe for the air under the ceiling, in the length of the room or across it. */
+/**
+ * A pipe for the air under the ceiling.
+ *
+ * @param {number} long Metres. @param {number[]} place Its middle, `[across, in, turn]`. @param {object} [more] What else it is told.
+ * @returns {object} A row.
+ */
 export const pipe = (long, place, more) => ({ thing: 'airDuct', y: UP, long, wide: 0.42, round: true, drop: 0.12, mouths: 3.2, of: 'iron', color: 0x66676b, places: [place], ...more }); // prettier-ignore
 
-/** The wall before a kitchen, with a hatch over a sill to see the cooks by, what stands behind it, and the door the plates come out of. `at` metres in from the front, `wide` from wall to wall. */
+/**
+ * The wall before a kitchen, with a hatch over a sill to see the cooks by, what stands behind it, and at its right end the way for the plates.
+ *
+ * @param {object} o
+ * @param {number} o.at Metres in from the front. @param {number} o.wide From wall to wall, metres.
+ * @param {number[]} [o.hatch=[1.05, 1.15]] Its sill and its height, metres. @param {number} [o.color=0x3a3431] The wall's. @param {number} [o.across=3] How many openings.
+ * @returns {object[]} Rows for `fromFront`.
+ */
 export function kitchenBehind({ at, wide, hatch = [1.05, 1.15], color = 0x3a3431, across = 3 }) {
   const long = wide - 1.75,
     side = 0.1 + long / 2;
