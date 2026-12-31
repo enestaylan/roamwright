@@ -32,6 +32,7 @@ export { createWorldGarden } from './world-garden.js';
 export { raiseShips } from './world-harbour.js';
 export { WORLD_TREES, standWorldTrees } from './world-trees.js';
 export { worldJobs } from './world-jobs.js';
+export { createWorldTextures } from './world-textures.js';
 export { createWorldWorkers } from './world-workers.js';
 export { createLaidLand } from './laid-land.js';
 export { standWorldPremises } from './world-premises.js';

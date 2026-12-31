@@ -18,10 +18,11 @@
  * @module
  */
 import * as THREE from 'three';
-import { plantModels } from '../../geometry/plants/plant-models.js';
+import { growingPlant } from '../../geometry/plants/plant-models.js';
+import { atOnce, overFrames } from '../../runtime/frames/in-steps.js';
 import { ANY_WORLD, putUnderLamps } from '../light/lamp-light.js';
 import { createSmallPlants } from './plant-material.js';
-import { standPlants } from './plant-stand.js';
+import { standPlants, standingPlants } from './plant-stand.js';
 
 const ANOTHER = 101, // what parts the seeds of two plants of one kind
   FLAT = 8, // numbers of a plant in one array of them all
@@ -35,12 +36,13 @@ const ANOTHER = 101, // what parts the seeds of two plants of one kind
  * @param {((uniforms: object) => THREE.Material) | null} [options.casts=null] - `createSmallPlants`'s `castMaterial`: what a garden's plants
  *   shade the ground with.
  * @param {number} [options.seed=5] - What its plants are grown from.
- * @returns {{ modelsOf: Function, standRows: Function, plantsMesh: Function }}
+ * @returns {{ modelsOf: Function, standRows: Function, standSoon: Function, plantsMesh: Function }}
  *   - `modelsOf(names)`: the models of kinds that grow together, the commonest named more than once: each time another plant of it;
  *   - `standRows(group, beds, options)`: stands beds of `{ names, rows }` in `group`, the kinds of one mixed at its rows of
  *     `[x, y, z, size, turn, shade = 1]`, `y` the ground's, `shade` a number or, for a plant whose place gives it its colour (`bush`, `clipped`, `blossom`), a linear
  *     colour; or `rows` one `Float32Array` as a worker sends it, eight numbers a plant, the last three its shade; with `standPlants`'s options and `foot`, how far their roots are set into the
  *     ground, metres; returns the one batch of them all, or null;
+ *   - `standSoon(group, beds, options)`: the same over some frames, for beds that come while somebody looks about already: a promise of the batch, in `group` when it is whole;
  *   - `plantsMesh(plants, options)`: the garden a list of `{ name, matrices, colours }` makes (`createPlantList`), as a group.
  */
 export function createPlantBeds({ material, casts = null, seed = 5 }) {
@@ -50,14 +52,19 @@ export function createPlantBeds({ material, casts = null, seed = 5 }) {
     place = new THREE.Vector3(),
     scale = new THREE.Vector3(),
     matrix = new THREE.Matrix4();
-  function modelOf(name, variant) {
-    const key = `${name}:${variant}`;
-    if (!grown.has(key)) grown.set(key, plantModels(name, seed + variant * ANOTHER));
-    return grown.get(key);
+  function* growing(names) {
+    const models = [];
+    for (const [k, name] of names.entries()) {
+      const variant = names.slice(0, k).filter(one => one === name).length,
+        key = `${name}:${variant}`;
+      if (!grown.has(key)) grown.set(key, yield* growingPlant(name, seed + variant * ANOTHER));
+      models.push(grown.get(key));
+    }
+    return models;
   }
-  const modelsOf = names => names.map((name, k) => modelOf(name, names.slice(0, k).filter(one => one === name).length));
+  const modelsOf = names => atOnce(growing(names));
 
-  function bedOf({ names, rows }, foot) {
+  function* bedOf({ names, rows }, foot) {
     const isFlat = ArrayBuffer.isView(rows),
       count = isFlat ? rows.length / FLAT : rows.length,
       matrices = new Float32Array(count * 16),
@@ -69,13 +76,16 @@ export function createPlantBeds({ material, casts = null, seed = 5 }) {
       else if (typeof shade === 'number') colours.fill(shade, i * 3, i * 3 + 3);
       else colours.set(shade, i * 3);
     }
-    return { matrices, colours, models: modelsOf(names) };
+    yield;
+    return { matrices, colours, models: yield* growing(names) };
   }
-  const standRows = (group, beds, { foot = 0.02, ...options } = {}) =>
-    standPlants(
-      beds.map(bed => bedOf(bed, foot)),
-      { material, group, ...options },
-    );
+  function* standing(group, beds, { foot = 0.02, ...options } = {}) {
+    const stood = [];
+    for (const bed of beds) stood.push(yield* bedOf(bed, foot));
+    return yield* standingPlants(stood, { material, group, ...options });
+  }
+  const standRows = (...how) => atOnce(standing(...how)),
+    standSoon = (...how) => overFrames(standing(...how));
 
   function plantsMesh(plants, options) {
     const group = new THREE.Group();
@@ -85,7 +95,7 @@ export function createPlantBeds({ material, casts = null, seed = 5 }) {
     );
     return group;
   }
-  return { modelsOf, standRows, plantsMesh };
+  return { modelsOf, standRows, standSoon, plantsMesh };
 }
 
 /**
