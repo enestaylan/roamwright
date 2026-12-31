@@ -108,6 +108,7 @@ const GARDEN = {
   ),
 };
 const BED_WAY = [0.99, 0.13]; // the beds lie along it
+/** The clearing of those gardens and the beds in it, as areas of the ground, the later over the earlier. */
 export const HILL_BEDS = [
   GARDEN,
   ...[
