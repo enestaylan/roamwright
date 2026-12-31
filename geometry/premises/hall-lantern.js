@@ -192,19 +192,33 @@ function facet(faces, [startPoint, endPoint, apex], lining) {
 
 // A low relief with eight leaves inside a raised rim. The rim returns into the lining.
 function rosette(faces, centre, along, up, normal, radius, colour) {
-  const steps = 32,
+  const petal = [0.8, 0.55, 0.27, 0.55],
+    steps = petal.length * 8,
     point = (i, scale, out) => {
       const angle = (i * 2 * Math.PI) / steps;
       return centre.map((v, k) => v + radius * scale * (along[k] * Math.cos(angle) + up[k] * Math.sin(angle)) + normal[k] * out);
     },
-    heart = point(0, 0, 0.038),
-    rim = Array.from({ length: steps }, (_, i) => [point(i, 0.84, i % 4 === 0 ? 0.055 : 0.018), point(i, 0.94, 0.045), point(i, 1, 0)]);
-  faces.use(SURFACE.metal, C(colour), 0.1, 7);
+    heart = point(0, 0, 0.048),
+    metal = C(colour),
+    // Sink the field between the petals and the lip. The petal tips catch light even seen from the floor.
+    field = metal.map(channel => channel * 0.34),
+    rim = Array.from({ length: steps }, (_, i) => [
+      point(i, petal[i % petal.length], i % petal.length === 0 ? 0.055 : 0.018),
+      point(i, 0.87, 0.032),
+      point(i, 1, 0),
+    ]);
+  faces.use(SURFACE.metal, metal, 0.1, 7);
   for (let i = 0; i < steps; i++) {
     const a = rim[i],
       b = rim[(i + 1) % steps];
     faces.face([heart, a[0], b[0], b[0]]);
-    for (let j = 0; j < 2; j++) faces.face([a[j], a[j + 1], b[j], b[j + 1]]);
+    faces.face([a[1], a[2], b[1], b[2]]);
+  }
+  faces.use(SURFACE.metal, field, 0.1, 7);
+  for (let i = 0; i < steps; i++) {
+    const a = rim[i],
+      b = rim[(i + 1) % steps];
+    faces.face([a[0], a[1], b[0], b[1]]);
   }
 }
 

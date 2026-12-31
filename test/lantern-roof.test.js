@@ -400,6 +400,8 @@ test('courses, a border and raised rosettes follow the lining alone', () => {
     };
   assert.ok(count(0x733820) >= 16);
   assert.ok(count(0x824022) >= 32);
+  const ground = C(0x824022).map(c => Math.round(255 * c * 0.34));
+  assert.ok(paints.some((_, i) => i % 16 === 0 && ground.every((c, j) => paints[i + j] === c)));
   agree(lined.inside, 'inlaid lantern');
   assert.deepEqual(lined.outside, plain.outside);
   assert.deepEqual(hall({ course: 0, border: null, rosette: null }).inside.parts(), plain.inside.parts());

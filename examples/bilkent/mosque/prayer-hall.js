@@ -15,7 +15,7 @@ export const LINING = { surface: 'veneer', colour: 0x8b6249, wear: 0.06 };
 /** Blue and white glass seen from below under the bronze roof. */
 export const LANTERN = {
   ...{ foot: 11.2, eye: 5.25, rise: 5.2, drum: 1.3, tiers: 1, star: 2 },
-  lining: { ...LINING, course: 0.85, border: 0x67432f, rosette: 0x704128 },
+  lining: { ...LINING, course: 0.85, border: 0x805235, rosette: 0xd3a56a },
   beams: { surface: 'veneer', colour: 0x966f51, broad: 0.16 },
   roof: { colour: BRONZE, bands: 22, wear: 0.1 },
   steel: { colour: 0x4a4744 },
@@ -93,7 +93,7 @@ export const FITTINGS = [
     color: MARBLE.colour,
     core: 0xc6bbaa,
   }),
-  at('ringChandelier', [[0, MIDDLE, Math.PI / 24]], { y: SOFFIT + LANTERN.rise + LANTERN.drum + LANTERN.dome.high, wide: 7.4, rings: 3, apart: 0.78, narrows: -0.2, drop: 13.8, gather: 0.18, hangers: 8, lights: 40, thick: 0.05, tall: 0.095, color: 0x343944, light: 6, siteLight: 1.6 }), // prettier-ignore
+  at('ringChandelier', [[0, MIDDLE, Math.PI / 24]], { y: SOFFIT + LANTERN.rise + LANTERN.drum + LANTERN.dome.high, wide: 7.4, rings: 3, apart: 0.78, narrows: -0.2, drop: 13.8, gather: 0.18, hangers: 8, lights: 40, thick: 0.05, tall: 0.095, color: 0x495262, light: 6, siteLight: 1.6 }), // prettier-ignore
   at(
     'wallSconce',
     mirrorPlaces([
@@ -139,7 +139,7 @@ export const FITTINGS = [
     trim: 0.024,
     of: 'stone',
     color: TRAVERTINE,
-    inner: 0xa47148,
+    inner: 0x99603a,
     band: 0xcdb89a,
   }),
   at('frettedScreen', mirrorPlaces([[2.71, 13.48, NORTH]]), { ...GRILLE, wide: 0.82, high: 5.9, each: 0.29 }),
