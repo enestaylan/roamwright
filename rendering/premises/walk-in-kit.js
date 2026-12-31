@@ -16,6 +16,7 @@ import { createRoomMirror } from '../materials/room-mirror.js';
 import { createIndoorKit } from '../rooms/indoor-kit.js';
 import { createRoomLightRuntime, lampsOpen, updateRoomLight } from '../rooms/room-light.js';
 import { footShadeMaterial } from '../shadows/foot-shades.js';
+import { gleamMaterial } from './gleam-material.js';
 import { cityGlassUniforms, createCityGlass } from '../towns/city-glass.js';
 import { createSharedTurns } from '../../runtime/frames/shared-turns.js';
 import { askOfHouse } from '../../geometry/premises/held-plans.js';
@@ -106,6 +107,7 @@ export function createWalkInKit({
     flame = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(BURNS, BURNS, BURNS) }),
     flameOpen = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(BURNS, BURNS, BURNS) }), // of a lamp out of doors, which is out by day
     footShade = footShadeMaterial(),
+    gleam = gleamMaterial({ light: lampLight }),
     outside = createCityMaterial(uniforms),
     painted = createCityGlass(glass),
     window = createCityGlass(glass, { clear: true }),
@@ -131,7 +133,7 @@ export function createWalkInKit({
       ? ({ plan, isAwaited, ...input }) =>
           ask(() => (plan ? askOfHouse(workers, 'room furniture', plan, input) : workers.run('room furniture', input)), isAwaited)
       : undefined,
-    inside: { ...indoors.materials, clear, tinted, flame, flameOpen, footShade },
+    inside: { ...indoors.materials, clear, tinted, flame, flameOpen, footShade, gleam },
     lampLight,
     update(dt, sky) {
       updateRoomLight(light, dt, sky);
@@ -142,7 +144,18 @@ export function createWalkInKit({
       tinted.opacity = COATED.night + (COATED.day - COATED.night) * sky.day;
     },
     dispose() {
-      for (const material of [outside, painted, window, clear, tinted, flame, flameOpen, footShade, ...Object.values(indoors.materials)])
+      for (const material of [
+        outside,
+        painted,
+        window,
+        clear,
+        tinted,
+        flame,
+        flameOpen,
+        footShade,
+        gleam,
+        ...Object.values(indoors.materials),
+      ])
         material.dispose();
       stock?.dispose();
     },

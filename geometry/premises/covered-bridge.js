@@ -13,7 +13,8 @@
  * @need a covered bridge between two houses, storey to storey
  * @module
  */
-import { OPEN_SKY, SIDE, SURFACE, stuffSeed, wallFrame } from '../builder/city-surface.js';
+import { OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { stuffOver, stuffSeed } from '../builder/stuff-seeds.js';
 import { C } from '../builder/primitives.js';
 import { buildFront } from './front-faces.js';
 import { planFront } from './front-plan.js';
@@ -148,7 +149,7 @@ export function layBridge({
           holes = planFront(words, { length, levels: [y, lid] });
         buildFront(
           faces,
-          { from: begins, to: ends, levels: [y, lid], holes, words: { ...words, wall: { ...OUTER, ...wall } } },
+          { from: begins, to: ends, levels: [y, lid], holes, words: { ...words, wall: stuffOver(OUTER, wall) } },
           { foot: y, crowned: false },
         );
         panes.place(outer, OPEN_SKY);
