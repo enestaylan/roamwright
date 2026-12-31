@@ -200,8 +200,15 @@ const grassOfCampus = () =>
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
     areas: [
       ...dryCover(),
-      // the same straw as on the hills it runs out into, trodden through here and there
-      { points: SOUTH_FIELD.straw, soft: 28, dry: 0.95, damp: 0, worn: 0.24, tones: { grass: 0x74734f, straw: 0x897d65, earth: 0xa39478 } },
+      // the straw of the open field it runs out into without a seam, trodden through here and there
+      {
+        points: SOUTH_FIELD.straw,
+        soft: 28,
+        dry: 0.95,
+        damp: 0,
+        worn: 0.24,
+        tones: { grass: 0x74734f, straw: STEPPE.colour, earth: 0xa39478 },
+      },
       ...WOODS.map(line => ({
         points: readMapLine(line),
         soft: 2.5,
