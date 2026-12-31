@@ -24,7 +24,8 @@ test('every light burns where its own flame joints are, and gives the room and t
   for (const name of Object.keys(LIGHTS).filter(name => LIGHTS[name].flame)) {
     const { room, sites, joints } = lit(name, { x: 1, y: 0.5, z: 2, lit: true, light: 0.7 }),
       flames = flamesOf(joints),
-      many = name === 'candelabra' ? 4 : 1; // what has arms burns at each of them, everything else once
+      many = { candelabra: 4, twinSpot: 2 }[name] ?? 1; // what has arms or heads burns at each of them, everything else once
+    assert.equal(new Set(flames.map(String)).size, many, `${name}: no two of its lights at one place`);
     assert.deepEqual([flames.length, room.lamps.length, sites.length, room.occluders.length], [many, many, many, 0], name);
     flames.forEach(([x, y, z], i) => {
       assert.deepEqual([room.lamps[i].x, room.lamps[i].y, room.lamps[i].z], [x, y, z], name);
@@ -34,6 +35,8 @@ test('every light burns where its own flame joints are, and gives the room and t
       assert.equal(sites[i].light, 0.7);
       const low = name === 'ringChandelier' ? -LIGHTS[name].takesRoom({}).high : UNDER.includes(name) ? -0.7 : 0.5; // its rings hang far down a hall
       if (name === 'exitSign' || name === 'wordSign') near(y, 0.5);
+      else if (name === 'twinSpot')
+        near(y, 0.65 + (i ? -0.16 : 0.16)); // one can over its arm and one under it
       else assert.ok(y > low, name);
       assert.ok(Math.hypot(x - 41, z + 8) < 0.6, name);
     });
