@@ -220,6 +220,18 @@ import { hoodedStove } from 'roamwright/geometry/props/tiled-stove.js';
 hoodedStove(into, { wide: 1.1, flue: 2.6, lit: true });
 ```
 
+## A garden pavilion over tables, a shade sail over a terrace
+
+`roundPavilion` of `geometry/props/shade-parts.js` ([Parts](part.md)). Shade before a café or in a garden, that stands by itself: a round pavilion of iron under a pointed cloth with a scalloped hem, and a sail of taut cloth between masts, high at two corners and low at the other two.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { roundPavilion, shadeSail } from 'roamwright/geometry/props/shade-parts.js';
+
+roundPavilion(new GeometryBuilder(), { wide: 3.6, color: 0x1d7a68 });
+shadeSail(new GeometryBuilder(), { wide: 5, deep: 5, color: 0xf0ede4 }); // one of a row
+```
+
 ## A garden table, a heater for a terrace
 
 `slatTable` of `geometry/props/terrace-parts.js` ([Parts](part.md)). What stands on the terrace of a café beside its parasols: a table with a top of slats that lets the rain through, a heater on a post, and one that glows under the roof.
@@ -897,6 +909,18 @@ const { mouth } = openSatchel(into, { wide: 0.36 });
 scroll(into, { at: mouth.at, long: 0.3 });
 ```
 
+## Bars before the windows of a ground floor
+
+`windowGrille` of `geometry/props/window-grille.js` ([Parts](part.md)). Bars before a window of a ground floor: upright rods between two rungs, flat or bulging out below as where a box of flowers stands behind them.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { windowGrille } from 'roamwright/geometry/props/window-grille.js';
+
+windowGrille(new GeometryBuilder(), { wide: 2, high: 1.6 }); // white, bulging
+windowGrille(new GeometryBuilder(), { wide: 1, high: 1.4, bulge: 0, color: 0x1b1c1d });
+```
+
 ## Bones, splinters or spent arrows flying through the air
 
 `stickShower` of `geometry/props/stick-shower.js` ([Parts](part.md)). A sheet of short sticks with knobs at their ends, thrown every way through the air: bones, splinters, spent arrows, a storm's litter. One sheet is one geometry, to be drawn many times over, staggered, as it falls.
@@ -1134,6 +1158,18 @@ import { shelving } from 'roamwright/geometry/props/shelf-parts.js';
 
 const { boards } = shelving({ wood: new GeometryBuilder() }, { wide: 3, high: 2.2, shelves: 5, bays: 2, back: false });
 console.log(boards.length); // where what stands on them goes
+```
+
+## Solar panels on a roof or in a field
+
+`sunPanels` of `geometry/props/sun-panels.js` ([Parts](part.md)). Panels that make current of the sun, on a flat roof or in a field: rows of dark glass in frames of metal, tilted a little on low feet.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { sunPanels } from 'roamwright/geometry/props/sun-panels.js';
+
+sunPanels(new GeometryBuilder(), { across: 6, rows: 2 });
+sunPanels(new GeometryBuilder(), { across: 12, rows: 5, tilt: 0.5, apart: 2.4 }); // in a field
 ```
 
 ## Something for sale: scent, a watch, headphones, a shoe, a cup, an ice cream, glasses, a handbag, a ring, a burger

@@ -429,7 +429,7 @@ over(5, 5); // 0: the first of them
 over(20, 5); // -1: none
 ```
 
-**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js), [bilkent/green/planting.js](../../examples/bilkent/green/planting.js).
+**Gives back:** The number of the first outline that the place lies in, -1 for none. **Shown by:** [bilkent/dorms/sports-ground.js](../../examples/bilkent/dorms/sports-ground.js), [bilkent/estates/streets.js](../../examples/bilkent/estates/streets.js).
 
 ## Inner parts that several share
 

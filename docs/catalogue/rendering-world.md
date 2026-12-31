@@ -149,7 +149,7 @@ nearby.follow(1 / 60, camera.position); // once a frame
 await nearby.laidBefore({ x: 1010, z: -1662 }); // before somebody is set down there
 ```
 
-**Gives back:** `laidBefore` gives null where all lies already; `settled`: when what was near at first lies; `waiting`: the numbers of those that still lie plainly. **Ends:** `dispose()`.
+**Gives back:** `laidBefore` gives null where all lies already; `foresee` has the workers begin with a place one may be set down at soon; `settled`: when what was near at first lies; `waiting`: the numbers of those that still lie plainly. **Ends:** `dispose()`.
 
 ## A lit square of a city of today with its people, cars, things and screens, by one call
 
@@ -381,7 +381,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`; `bareAt` and `map.ground` sample the surface without raised rims for the relief and plants; `farther`: when what of `round.later` was near the visitor at first lies finely; `laidBefore`: lays it finely round a place before somebody is set down there, null where it lies so already; `update` needs their `eye` and the `seconds` since the last frame for it. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** What `createWorldLand` gives, and `solids`, the steps' rails for `spaces.addSolids`; `strikes`, where the fountains fall, for their sound; `pools`, its basins as `basinArea` gives them, for `createBasinMirror`; `bareAt` and `map.ground` sample the surface without raised rims for the relief and plants; `farther`: when what of `round.later` was near the visitor at first lies finely; `laidBefore`: lays it finely round a place before somebody is set down there, null where it lies so already; `foresee` has the workers begin with a place somebody may go to in a moment; `update` needs their `eye` and the `seconds` since the last frame for it. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## A world whose steps of quality can be measured
 
@@ -463,7 +463,7 @@ await createWorld({
 });
 ```
 
-**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's map. `home` gives the plan around the visitor or a fixed camera, null outside. For the map use `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and says whether there was any to leave; `doorOf` is the main door (one of `doorsOut`) of the house a place of the world is, null for one that is none of them, and `isOf` whether the visitor is in that house just now: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`. Whoever comes out, by a door or by `leave`, goes on in flight close over the ground, in a world whose visitor can fly. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `update` once a frame, with whoever else may come to a door (`{ x, y, z, vx, vz, radius }`, `y` at their feet); `floor` is the floor the visitor stands on, null out of doors, for the world's map. `home` gives the plan around the visitor or a fixed camera, null outside. `furnished` tells a plan with `peopleAtDoors` when its first rooms are ready for their occupants. For the map use `map: { sheet: { floor: () => premises?.floor() } }`; `isIn` says whether the visitor is in one of them, and `leave` sets them before the door they came in by, and says whether there was any to leave; `doorOf` is the main door (one of `doorsOut`) of the house a place of the world is, null for one that is none of them, and `isOf` whether the visitor is in that house just now: Esc and the button of the world's page ask for it, for the world keeps this as `world.premises`. Whoever comes out, by a door or by `leave`, goes on in flight close over the ground, in a world whose visitor can fly. **Ends:** `dispose()`. **Shown by:** [bilkent/building.js](../../examples/bilkent/building.js), [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Doors one can enter by, told from the others by light
 

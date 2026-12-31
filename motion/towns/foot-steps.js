@@ -24,8 +24,6 @@ const SLOPE = 0.5, // up to which rise by the metre their own height is the grou
   WIDE = 0.56, //   what is kept between two shoulders,
   HIP = 0.16, // metres from a shelf even when turned sideways in a narrow aisle
   DODGES = 0.6, //   how far one goes aside for them at most
-  CLOSEST = 0.46, // between two middles, inside which they are pushed apart,
-  PARTS = 4, //   by how much of it in a second
   SPARE = 0.08, // how much nearer than their line they may come to what stands beside it
   CREEPS = 0.8, // metres a second, over the last steps to a place
   HELD = 0.3, // the share of their pace below which something holds them,
@@ -73,6 +71,7 @@ export const roomToStand =
 /**
  * @param {object} o
  * @param {(x: number, z: number) => number} o.heightAt The ground's height, metres.
+ * @param {object[]} [o.traffic] A list shared by groups on the same ground. Each adds its own grid.
  * @param {object[]} o.figures All who are about, those who stay where they are among them; one with `out` 0 is not there.
  * @param {ReturnType<typeof import('../solids/prism-field.js').createPrismField>} [o.obstacles] The large things a walker cannot step through, in three dimensions.
  * @param {(at: { x: number, z: number }, spare: number) => void} [o.clear] Moves a point out of what stands there (`createFootLayer`), for whoever is pushed aside by others.
@@ -80,12 +79,15 @@ export const roomToStand =
  *   walker (`way`, `gone`, `slowed`, `dodge`, `party`: who shares it walk together) on along their way; `creep` leads a figure the last steps to a place, true once it
  *   is there; `putAlong` sets it down where `gone` says.
  */
-export function createFootSteps({ heightAt, figures, obstacles, clear = null }) {
+export function createFootSteps({ heightAt, figures, obstacles, traffic = [], clear = null }) {
   const heads = new Int32Array(CELLS),
-    nexts = new Int32Array(figures.length + 4096),
+    nexts = new Int32Array(figures.length),
     spot = { x: 0, y: 0, z: 0 },
     hit = { x: 0, z: 0 },
     cellOf = (i, k) => (Math.imul(i, 73856093) ^ Math.imul(k, 19349663)) & (CELLS - 1);
+
+  heads.fill(-1);
+  traffic.push({ figures, heads, nexts });
 
   function begin() {
     heads.fill(-1);
@@ -98,52 +100,58 @@ export function createFootSteps({ heightAt, figures, obstacles, clear = null }) 
     }
   }
 
-  // Who is in the way, and to which side of it one goes: sets `room`, the share of their pace that is left, and `push`, away from whoever is too close.
+  // A companion does not make us dodge, but still needs shoulder room in a tight turn.
   let room = 1,
-    pushX = 0,
-    pushZ = 0;
+    nearest = null;
+  function together(members, n) {
+    for (let i = 0; i < members.length; i++) if (members[i].n === n) return true;
+    return false;
+  }
   function asideFor(walker, figure, ux, uz, ahead) {
     const { ax, az } = figure,
-      [i0, k0] = [Math.floor(ax / CELL), Math.floor(az / CELL)];
+      column = Math.floor(ax / CELL),
+      row = Math.floor(az / CELL);
     let most = 0,
       width = DODGES,
       side = 0;
     room = 1;
-    pushX = pushZ = 0;
+    nearest = null;
+    let least = AHEAD * AHEAD;
     if (figure.pushesOn > 0 || figure.isFreed) return 0;
-    for (let i = i0 - 1; i <= i0 + 1; i++)
-      for (let k = k0 - 1; k <= k0 + 1; k++)
-        for (let n = heads[cellOf(i, k)]; n >= 0; n = nexts[n]) {
-          const other = figures[n];
-          if (other === figure || Math.abs((other.ground ?? 0) - figure.ground) > 1.2) continue; // (or on another floor)
-          const [dx, dz] = [other.ax - ax, other.az - az],
-            apart = Math.hypot(dx, dz);
-          if (apart < CLOSEST) {
-            // (two on one spot part to either side)
-            const isOne = apart < 1e-3,
-              by = isOne ? (other.ph > figure.ph ? CLOSEST : -CLOSEST) : (CLOSEST - apart) / apart;
-            pushX -= by * (isOne ? uz : dx);
-            pushZ -= by * (isOne ? -ux : dz);
+    for (let g = 0; g < traffic.length; g++) {
+      const grid = traffic[g];
+      for (let i = column - 1; i <= column + 1; i++)
+        for (let k = row - 1; k <= row + 1; k++)
+          for (let n = grid.heads[cellOf(i, k)]; n >= 0; n = grid.nexts[n]) {
+            const other = grid.figures[n];
+            if (other === figure || other.out === 0 || Math.abs((other.ground ?? 0) - figure.ground) > 1.2) continue;
+            const dx = other.ax - ax,
+              dz = other.az - az,
+              apart = dx * dx + dz * dz;
+            if (apart < least) {
+              least = apart;
+              nearest = other;
+            }
+            if (grid.figures === figures && together(walker.party.members, n)) continue;
+            const on = dx * ux + dz * uz,
+              off = dz * ux - dx * uz; // (to their right)
+            if (on < -0.35 || on > SEES || Math.abs(off) > WIDE) continue;
+            const near = 1 - Math.max(0, on) / SEES;
+            if (near <= most) continue;
+            most = near;
+            // who comes towards one is passed on the right; who stands or goes the same way, on the side that is open
+            const meets = other.speed > 0.2 && Math.cos(other.yaw - figure.yaw) < -0.3;
+            side = meets || Math.abs(off) < 0.06 ? 1 : -Math.sign(off);
+            if (on > 0 && on < 0.75 && !meets) {
+              // Two neighbours in a row of seats can otherwise send the walker first one way, then the other.
+              if (other.role === 'sit') {
+                if (Math.abs(walker.dodge) > 0.2) side = Math.sign(walker.dodge);
+                width = Math.max(DODGES, ahead * 1.6);
+                room = 0.7;
+              } else room = clamp((on - 0.2) / 0.5, 0.12, 1);
+            }
           }
-          if (walker.party.members.some(member => member.n === n)) continue;
-          const on = dx * ux + dz * uz,
-            off = dz * ux - dx * uz; // (to their right)
-          if (on < -0.35 || on > SEES || Math.abs(off) > WIDE) continue;
-          const near = 1 - Math.max(0, on) / SEES;
-          if (near <= most) continue;
-          most = near;
-          // who comes towards one is passed on the right; who stands or goes the same way, on the side that is open
-          const meets = other.speed > 0.2 && Math.cos(other.yaw - figure.yaw) < -0.3;
-          side = meets || Math.abs(off) < 0.06 ? 1 : -Math.sign(off);
-          if (on > 0 && on < 0.75 && !meets) {
-            // Two neighbours in a row of seats can otherwise send the walker first one way, then the other.
-            if (other.role === 'sit') {
-              if (Math.abs(walker.dodge) > 0.2) side = Math.sign(walker.dodge);
-              width = Math.max(DODGES, ahead * 1.6);
-              room = 0.7;
-            } else room = clamp((on - 0.2) / 0.5, 0.12, 1);
-          }
-        }
+    }
     return side * Math.min(1, most * 1.8) * width;
   }
 
@@ -158,13 +166,15 @@ export function createFootSteps({ heightAt, figures, obstacles, clear = null }) 
     figure.speed = Math.min(pace, gets);
     figure.pushesOn = Math.max(0, (figure.pushesOn ?? 0) - Math.max(went, pace * dt * HELD));
     if (figure.isFreed) {
-      figure.isFreed = !!obstacles && !obstacles.clear(figure.ax, figure.az, figure.ground, HIP);
+      // (`obstacles` knows the large things only: what is small enough to be missing there is stepped over within `PAST`)
+      figure.freedFor -= went;
+      figure.isFreed = figure.freedFor > 0 || (!!obstacles && !obstacles.clear(figure.ax, figure.az, figure.ground, HIP));
       return went;
     }
     figure.stoodFor = Math.min(gets, went / dt) < pace * HELD ? (figure.stoodFor ?? 0) + dt : Math.max(0, (figure.stoodFor ?? 0) - dt);
     if (figure.stoodFor > PATIENCE && !figure.pushesOn) figure.pushesOn = PAST;
     if (figure.stoodFor > PATIENCE + (figure.goesRound ? FREES * 2 : FREES))
-      Object.assign(figure, { stoodFor: 0, isFreed: true, goesRound: null });
+      Object.assign(figure, { stoodFor: 0, isFreed: true, freedFor: PAST, goesRound: null });
     return went;
   }
 
@@ -228,8 +238,27 @@ export function createFootSteps({ heightAt, figures, obstacles, clear = null }) 
     const paced = pace * walker.slowed * room * dt,
       moved = Math.min(paced, off),
       { ax, az } = figure;
-    const parts = Math.min(1, dt * PARTS);
-    advance(figure, figure.ax + (dx / off) * moved + pushX * parts, figure.az + (dz / off) * moved + pushZ * parts);
+    let x = ax + (dx / off) * moved,
+      z = az + (dz / off) * moved;
+    // Slide the proposed step along the nearest shoulder before testing the walls.
+    if (nearest && moved > 0) {
+      const nx = x - nearest.ax,
+        nz = z - nearest.az,
+        gap = Math.hypot(nx, nz);
+      if (gap < WIDE) {
+        const by = (WIDE - gap) / (gap || off);
+        x += (gap ? nx : -dz) * by;
+        z += (gap ? nz : dx) * by;
+        // Two routes can start together. Step apart at walking pace.
+        const stride = Math.hypot(x - ax, z - az),
+          limit = pace * dt;
+        if (stride > limit) {
+          x = ax + (x - ax) * (limit / stride);
+          z = az + (z - az) * (limit / stride);
+        }
+      }
+    }
+    advance(figure, x, z);
     const went = tell(figure, ax, az, pace * walker.slowed, dt);
     walker.gone += far < AHEAD * 1.35 ? paced : Math.min(paced, went) * 0.35; // (their line waits for who is held)
     const steep = stepOver(figure, went, heightAt);

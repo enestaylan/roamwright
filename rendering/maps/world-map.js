@@ -187,6 +187,7 @@ const namesOver = ({ low }) => (low && (low[0] + low[1] + low[2]) / 3 > PALE ? D
  * @param {{ name: string, x: number, z: number, kind?: string, desc?: string, enter?: boolean, group?: string }[]} [options.places=[]]
  *   `kind` one of {@link rendering/maps/place-kinds!PLACE_KINDS | PLACE_KINDS}, a landmark unless given; `enter` lights it as a door; `group` its heading in the list.
  * @param {object | (() => { x: number, z: number, yaw: number })} [options.visitor] Where the visitor is, or what `createWalkAndFly` gave.
+ * @param {(at: { x: number, z: number }) => void} [options.foresee] Told what was picked: the visitor may go there in a moment.
  * @param {(to: { x: number, z: number, name: string, place: object | null }) => void} [options.travel] Takes the visitor there; the visitor's
  *   own `arrive` unless given. Without either, nothing offers a way.
  * @param {(place: object) => void} [options.read] Opens a place's article; without it there is no such button.
@@ -234,6 +235,7 @@ export function createWorldMap({
   places = [],
   visitor = null,
   travel = null,
+  foresee = null,
   read = null,
   hasArticle = () => true,
   atlas = null,
@@ -366,8 +368,12 @@ export function createWorldMap({
       view !== 'world' && isOnLand(at, x, z)
         ? formatSpotCard({ land: at, x, z, at: { x, z, land: at.id }, namedPlaces: at.locations.filter(isNamedSpot) })
         : null,
-    selectionOf: hit =>
-      hit.at ? pickOfMark(hit.at, (x, y) => rules.spot('world', state.land, x, y)) : hit.loc ? subjectOf(hit.loc) : null,
+    selectionOf(hit) {
+      const picked = hit.at ? pickOfMark(hit.at, (x, y) => rules.spot('world', state.land, x, y)) : hit.loc ? subjectOf(hit.loc) : null,
+        at = picked?.spot ?? picked;
+      if (foresee && Number.isFinite(at?.x) && !picked.world) foresee({ x: at.x, z: at.z }); // its card has the way there
+      return picked;
+    },
     canGo: picked => leads !== null && (!picked.world || leadsThere(picked)),
     goLabel: picked => wayWords(picked, { go: say.go, fly: say.fly ?? say.go, scene: say.scene }),
     go: picked => goTo(picked, picked.spot ?? picked),

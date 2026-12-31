@@ -21,8 +21,9 @@
  */
 import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { createPosts } from './at-posts.js';
+import { createBowlingGame } from './bowling-game.js';
 import { createCourtGame } from './court-game.js';
-import { housePosts, standHousePeople } from './house-people.js';
+import { housePosts, houseVisibility, standHousePeople } from './house-people.js';
 import { restOfHouse } from './rest-of-house.js';
 
 const GAME_SEEN = 60; // metres from which a game is drawn: the length of the hall it is in
@@ -31,40 +32,51 @@ const GAME_SEEN = 60; // metres from which a game is drawn: the length of the ha
  * The games in a house's halls by themselves, where its other people come from elsewhere (`createHousePeople`).
  *
  * @param {object} plan The house's plan, with its `at`, `y` and `turn`.
- * @param {object[]} games The words of `createCourtGame` for each, its `court` in the plan's metres.
+ * @param {object[]} games Options for `createCourtGame` or `createBowlingGame`, the `court` or `lane` in the plan's metres.
  * @param {number} hour The hour it begins at.
  * @returns {object[]} Movers, each with its `ball`, `seen` and `inRooms`.
  */
-export function houseGames({ at: [x0, z0] = [0, 0], y: ground = 0, turn = 0 }, games, hour) {
+export function houseGames(plan, games, hour) {
+  if (!games.length) return [];
+  const { at: [x0, z0] = [0, 0], y: ground = 0, turn = 0 } = plan,
+    gate = houseVisibility(plan);
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  return games.map(({ court: { x, z, y = 0, yaw = 0, ...court }, ...game }) => ({
-    ...createCourtGame({
-      ...game,
-      court: { ...court, x: x0 + x * cos + z * sin, z: z0 - x * sin + z * cos, y: ground + y, yaw: yaw + turn },
-      hour,
-    }),
-    ...{ seen: GAME_SEEN, inRooms: true }, // the hall's lamps light them
-  }));
+  return games.map(({ court, lane, ...game }) => {
+    const { x, z, y = 0, yaw = 0, ...size } = lane ?? court,
+      at = { ...size, x: x0 + x * cos + z * sin, z: z0 - x * sin + z * cos, y: ground + y, yaw: yaw + turn };
+    return {
+      ...(lane ? createBowlingGame({ ...game, lane: at, hour }) : createCourtGame({ ...game, court: at, hour })),
+      ...gate,
+      ...{ seen: GAME_SEEN, inRooms: true }, // the hall's lamps light them
+    };
+  });
 }
 
 /**
  * @param {object} o
  * @param {object} o.plan The house's plan, with its `at`, `y` and `turn`.
- * @param {object[]} o.rows As `peopleIndoors` takes them; one with `game` holds the words of `createCourtGame`, its `court` in the plan's metres.
+ * @param {object[]} o.rows As `peopleIndoors` takes them; one with `game` holds a game from `houseGames`.
  * @param {Parameters<typeof restOfHouse>[2]} [o.usual] Who is in the rooms no row tells of, by their use (`restOfHouse`); without it those are empty.
  * @param {object[]} [o.staff] Who works in it at a place of their own, as `housePosts` takes them.
  * @param {string[]} [o.without] Looks, by name, that nobody in it has.
  * @param {number} o.hour The hour it begins at.
+ * @param {Map<number, object[]>} [o.floors] Share an empty map across separate groups on the same plan so their walkers pass each other.
  * @param {number} [o.seed=1]
  * @returns {object[]} Movers, including staff at fitted counters and tills, each with `seen`, how far off it is drawn, and `inRooms`, that its rooms' lamps light them.
  */
-export function houseMovers({ plan, rows, usual, staff, without, hour, seed = 1 }) {
+export function houseMovers({ plan, rows, usual, staff, without, hour, floors, seed = 1 }) {
   const seated = rows.filter(({ game }) => !game),
     games = rows.flatMap(({ game }) => game ?? []);
   const everybody = [
-    ...standHousePeople(plan, usual ? [...seated, ...restOfHouse(readBuilding(plan), seated, usual, seed)] : seated, { hour, seed }),
+    ...standHousePeople(plan, usual ? [...seated, ...restOfHouse(readBuilding(plan), seated, usual, seed)] : seated, {
+      hour,
+      seed,
+      floors,
+    }),
     ...houseGames(plan, games, hour),
-    ...(staff ? [createPosts({ posts: housePosts([{ plan, staff }]), heightAt: () => plan.y ?? 0, hour, seed })] : []),
+    ...(staff?.length
+      ? [{ ...createPosts({ posts: housePosts([{ plan, staff }]), heightAt: () => plan.y ?? 0, hour, seed }), ...houseVisibility(plan) }]
+      : []),
   ];
   return everybody.map(mover => ({ ...mover, ...(without && { without }), inRooms: true })); // the rooms' lamps light them
 }

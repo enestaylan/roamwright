@@ -7,12 +7,13 @@ import { DISHES } from './around/west-bank.js';
 import { groundBearing } from 'roamwright/geometry/towns/feet-on-ground.js';
 import { furnishWays } from 'roamwright/geometry/towns/furnished-ways.js';
 import { besideWay } from 'roamwright/geometry/towns/way-places.js';
+import { signsAstray } from 'roamwright/geometry/towns/stands-right.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { placesAlong } from 'roamwright/math/plane/along-line.js';
-import { GUARD_RAIL } from './data/dry-ground.js';
+import { GUARD_RAIL, WORKS_ENTRIES } from './data/dry-ground.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { SAPLINGS } from './center/library-bed.js';
-import { isSwept } from './ground.js';
+import { isSoil, isSwept } from './ground.js';
 import { RESEARCH_PATHS } from './data/map.js';
 import { PRECINCT } from './levels.js';
 import { TERRACE_FITTINGS } from './data/food-terrace.js';
@@ -53,6 +54,7 @@ const isNear = line => line.some(([x, z]) => Math.hypot(x + 30, z - 60) < SEEN |
 export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = null }) {
   const { isOnRoad } = roadSheet(),
     bearing = heightAt ? groundBearing({ heightAt }) : row => row,
+    isWay = (x, z) => isOnRoad(x, z) || !isSoil(surfaceAt(x, z)),
     isGround = (x, z) => !isOnRoad(x, z) && isFree(x, z),
     onGround = rows => rows.map(row => bearing(row, isGround)).filter(Boolean),
     lots = LOT_LAMPS.filter(({ x, z }) => !isSwept(surfaceAt(x, z))).map(({ x, z, way: [wx, wz] }) => ({
@@ -66,7 +68,7 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
       const spot = besideWay(ROUND_ROADS, at, { back: 3, isOnRoad });
       return spot && isFree(spot.x, spot.z) ? [{ kind: 'stop', pick: 0.5, ...SHELTER, ...spot }] : [];
     }),
-    known = campusSigns({ isFree, isOnRoad, crossings }),
+    known = campusSigns({ isFree, isOnRoad, isWay, crossings }),
     // The short stop by the lawn has a paved base and a twin-arm mast to its right.
     mast = { ...LOT_LAMP, x: 201.6, z: 145.2, ax: MESCIT.ax, az: MESCIT.az, up: 9.6 },
     // One silver three-arm mast at the centre of the small roundabout (south-middle/118).
@@ -92,6 +94,7 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
     // The adjoining road can put a mast in the same island. Its staked trees stand before any more furniture.
     occupied = [...standing, ...placed, ...SAPLINGS],
     clear = [
+      ...WORKS_ENTRIES.flatMap(({ points }) => points.map(([x, z]) => ({ x, z, r: 2 }))),
       ...placesAlong(GUARD_RAIL.line, 2).map(({ x, z }) => ({ x, z, r: 1.5 })),
       ...crossings.map(({ x, z }) => ({ x, z, r: 6 })),
       ...[...stops, MESCIT, island].map(({ x, z }) => ({ x, z, r: 5 })),
@@ -100,7 +103,7 @@ export function furniture({ standing, crossings, isFree, surfaceAt, heightAt = n
     byRoads = furnishWays({
       ways: roads.map(road => ({ ...road, things: BY_ROADS[classOf(road)] })),
       ...{ isOnRoad, isFree, clear, heightAt, standing: occupied, seed: 31 },
-    }),
+    }).filter(row => !signsAstray([row], { isWay }).length),
     // the broad roads have their masts in the island; where there is none they stand behind the pavement
     byKerb = furnishWays({
       ways: roads

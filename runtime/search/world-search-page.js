@@ -32,6 +32,7 @@ import { createWorldSearchBox } from './world-search-box.js';
 import { addWorldSearchStyle } from './world-search-style.js';
 import { createSpotPicker } from './world-search-spot.js';
 
+const RESTS = 250; // milliseconds without a further letter after which somebody is taken to have found the name
 const GLASS = 'M10.5 4.5a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15.2 15.2L20 20';
 
 /** What the search says over the words of its box, each to be replaced by a world's own. */
@@ -75,6 +76,7 @@ function keepSeen(host, name, picker) {
  * @param {(to: { name: string, x: number, z: number, place: string, visit: number, total: number, entry: object, spot: object }) => any}
  *   [options.travel] Takes the visitor there instead. The line is shown when its promise has come true; one that comes to `false` says the
  *   arrival later by `arrived` (after a page of its own was loaded, say).
+ * @param {(spot: { x: number, z: number }) => void} [options.foresee] Told where the first of what was found lies once the visitor stops typing: most press Enter then, and may find the place ready.
  * @param {string|null} [options.key='/'] The sign that opens it, as `KeyboardEvent.key` writes it.
  * @param {{ code: string, label: string }|null} [options.anotherKey] The key for another place of the same name; R unless given.
  * @param {HTMLElement|boolean} [options.button=true] The page's own button; `true` makes one at the top left, `false` none.
@@ -101,6 +103,7 @@ export function createWorldSearch({
   entries,
   visitor = null,
   travel = null,
+  foresee = null,
   key = '/',
   anotherKey = { code: 'KeyR', label: 'R' },
   button = true,
@@ -127,8 +130,17 @@ export function createWorldSearch({
     index = createWorldSearchIndex(rows),
     picker = createSpotPicker({ random }),
     saveSeen = keepSeen(host, keep, picker);
-  let current = null, // the entry whose places "Another" goes through
+  let resting = 0, // the timer that runs out once nobody types
+    current = null, // the entry whose places "Another" goes through
     journeys = 0;
+
+  function find(query) {
+    const found = index.search(query, { limit }),
+      spots = found.matches[0]?.spots ?? [];
+    clearTimeout(resting);
+    if (foresee && query.trim() && spots.length === 1) resting = setTimeout(foresee, RESTS, spots[0]);
+    return found;
+  }
 
   addWorldSearchStyle(doc);
   const own = button === true ? glassButton(doc, say.button) : null,
@@ -137,7 +149,7 @@ export function createWorldSearch({
   const box = createWorldSearchBox({
     mount,
     button: opener,
-    search: query => index.search(query, { limit }),
+    search: find,
     onPick: entry => void pick(entry),
     onAnother: () => another(),
     anotherKey,
@@ -192,6 +204,7 @@ export function createWorldSearch({
     isBannerShown: () => !box.banner.hidden,
     hideBanner: box.hideBanner,
     dispose() {
+      clearTimeout(resting);
       journeys++;
       box.close(false);
       host.removeEventListener('keydown', onPageKey);

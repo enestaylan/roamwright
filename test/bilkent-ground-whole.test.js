@@ -14,12 +14,15 @@ import { doorsOut } from '../geometry/premises/doors-out.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { closedBody, closedPlans } from '../examples/bilkent/bodies.js';
-import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
 import { DEAN_PARK, PARKING } from '../examples/bilkent/data/map.js';
 import { UPPER_COURT } from '../examples/bilkent/data/food-terrace.js';
+import { BENCHES } from '../examples/bilkent/things.js';
+import { WALK_POSTS } from '../examples/bilkent/data/promenade.js';
 import { LEVELS, bareLand } from '../examples/bilkent/levels.js';
 import { STAFF_HOUSES, staffAreas } from '../examples/bilkent/staff-quarter.js';
+import { kerbSides } from '../examples/bilkent/road-looks.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
@@ -27,7 +30,7 @@ import { BAYS } from '../examples/bilkent/roads.js';
 import { solidBox } from '../motion/solids/solid-field.js';
 import { createSight } from './seen-ground.js';
 
-const ground = campusGround(plans),
+const ground = campusGround(laidPlans),
   land = layCountry(ground),
   { kerbs, isOnRoad } = roadSheet(),
   told = ([x, z]) => `${x.toFixed(1)},${z.toFixed(1)}`;
@@ -136,8 +139,9 @@ test('the bank clears the ground floor glazing of the two houses by the market',
 });
 
 test('the pavements of the staff quarter go clear of every house', () => {
-  const pavements = staffAreas().filter(area => area.surface === 'setts');
-  assert.ok(pavements.length);
+  const drives = staffAreas().filter(area => area.surface === 'setts'),
+    pavements = [...drives, ...kerbSides().walks];
+  assert.ok(drives.length && pavements.length > drives.length);
   for (const { line } of STAFF_HOUSES) {
     const ring = readMapLine(line);
     for (const [i, [x, z]] of ring.entries()) {
@@ -150,6 +154,40 @@ test('the pavements of the staff quarter go clear of every house', () => {
       }
     }
   }
+});
+
+test('the concrete footways follow the paved side through the northern bends', () => {
+  // Ask the finished land. The staff drives used to cover these walks and the opposite verges alike.
+  for (const [x, z] of [
+    [118.06, -466.72],
+    [144.52, -436.49], // 1598 by the shed and the turn to the market
+    [60.35, -380.68],
+    [96.2, -345.99],
+    [102.73, -350.07], // 1609 from the grove to both sides of the junction
+    [37.86, -474.19],
+    [90.26, -672.28], // 1610 under the pines and by the parking terrace
+  ]) {
+    const walk = land.areaAt(x, z);
+    assert.equal(walk.surface, 'flags', told([x, z]));
+    assert.equal(walk.seed, 4, told([x, z]));
+    assert.ok(walk.width >= 1.5 && walk.width < 2, told([x, z]));
+  }
+  for (const [x, z] of [
+    [111.38, -462.9],
+    [63.75, -387.59],
+    [43.45, -468.89],
+  ])
+    assert.equal(land.surfaceAt(x, z), 'grass', told([x, z]));
+  // The side street meets only the far kerb. Its end cannot cut the walk on this side.
+  for (let d = -2; d <= 2; d += 0.25) {
+    const x = 58.52 - 0.69 * d,
+      z = -495.94 + 0.725 * d;
+    assert.equal(land.surfaceAt(x, z), 'flags', told([x, z]));
+  }
+  assert.equal(land.surfaceAt(87.65, -665.04), 'asphalt');
+  assert.equal(land.areaAt(-23, -470).seed, 7); // the western median
+  assert.equal(land.surfaceAt(75.24, -455.74), 'setts');
+  assert.equal(land.surfaceAt(109.42, -337.01), 'setts');
 });
 
 test('the car park opposite the market holds the road level to its eastern edge', () => {
@@ -308,15 +346,16 @@ test('wherever one stands and looks down on the campus, something is there', () 
       sight.add(land.buildTile(i), 'the ground');
   });
   const doors = [];
-  for (const plan of plans) {
+  for (const plan of laidPlans) {
     const building = readBuilding(plan),
+      isOpen = plans.includes(plan), // the walls of one that is shut stand among the closed ones
       [cos, sin] = [Math.cos(building.turn), Math.sin(building.turn)],
       { at, y } = building,
       toWorld = ([u, up, v]) => [at[0] + u * cos + v * sin, y + up, at[1] - u * sin + v * cos],
-      { faces, painted } = buildOutside(building),
+      { faces, painted } = isOpen ? buildOutside(building) : {},
       [stone, paint] = [new CityFaces(), new CityFaces()];
     layAround(building, plan.around ?? {}).build(stone, paint);
-    for (const part of [faces, painted, stone, paint]) sight.add(part.parts?.() ?? part, building.name, toWorld);
+    for (const part of [faces, painted, stone, paint].filter(Boolean)) sight.add(part.parts?.() ?? part, building.name, toWorld);
     for (const door of building.doors.filter(({ isOuter }) => isOuter)) {
       const [x, , z] = toWorld([door.x, 0, door.z]);
       doors.push({
@@ -385,12 +424,66 @@ test('the grid runs down the promenade and turns below the statue, with cast cov
   for (const {
     line: [[ax, az], [bx, bz]],
   } of drains) {
+    for (const [x, z, out, high] of [
+      [ax, az, -1, 0.15],
+      [bx, bz, 1, 0.6],
+    ]) {
+      const beside = x + out * 0.09,
+        rise = land.heightAt(beside, z) - land.bareAt(x - out * 0.03, z);
+      assert.equal(land.surfaceAt(beside, z), 'grass', told([x, z]));
+      assert.ok(Math.abs(rise - high) < 0.05, `${told([x, z])}: ${rise}`);
+    }
     for (const t of [0.03, 0.25, 0.5, 0.75, 0.97]) {
       const x = ax + (bx - ax) * t,
         z = az + (bz - az) * t;
       assert.equal(land.surfaceAt(x, z), 'drain', told([x, z]));
       for (const side of [-0.18, 0.18]) assert.ok(Math.abs(land.heightAt(x, z + side) - land.heightAt(x, z)) < 0.025, told([x, z]));
     }
+  }
+});
+
+test('the four bench recesses beside the rill open flush onto the paving', () => {
+  const recesses = BENCHES.filter(({ x, z }) => x > -40 && x < -26 && z > 68 && z < 95);
+  assert.equal(recesses.length, 4);
+  const walk = LEVELS.find(({ name }) => name === 'walk');
+  for (const { x, z } of recesses)
+    for (const dz of [-0.7, 0, 0.7])
+      for (let i = -2; i <= 11; i++) {
+        const u = x + (x < -33 ? 1 : -1) * i * 0.1;
+        assert.equal(land.surfaceAt(u, z + dz), 'setts', told([u, z + dz]));
+        assert.equal(land.heightAt(u, z + dz), walk.y, told([u, z + dz]));
+      }
+});
+
+test('the promenade keeps every lamp clear of the coping and the side paths open', () => {
+  const posts = readMapLine(WALK_POSTS);
+  assert.equal(posts.length, 6);
+  for (const [x, z] of posts) {
+    assert.equal(land.surfaceAt(x, z), 'concrete', told([x, z]));
+    for (const dx of [-0.3, 0.3]) {
+      assert.equal(land.surfaceAt(x + dx, z), 'grass', told([x, z]));
+      assert.ok(Math.abs(land.heightAt(x + dx, z) - land.bareAt(x + dx, z)) < 0.02, told([x, z]));
+    }
+  }
+  for (const [ax, az, bx, bz] of [
+    [-34, 190.6, -25.4, 191],
+    [-25.8, 200.4, -17, 200.8],
+    [-35, 234.55, -27.2, 234.8],
+  ]) {
+    for (let i = 0; i <= 32; i++) {
+      const x = ax + ((bx - ax) * i) / 32,
+        z = az + ((bz - az) * i) / 32;
+      assert.equal(land.surfaceAt(x, z), 'setts', told([x, z]));
+      assert.equal(land.heightAt(x, z), land.bareAt(x, z), told([x, z]));
+    }
+  }
+  assert.equal(land.areaAt(-23, 132).seed, 4);
+  assert.equal(land.surfaceAt(-33.3, 92.4), 'drain');
+  const flights = ground.flights.filter(flight => flight.cheeks?.cap);
+  assert.equal(flights.length, 12);
+  for (const { cheeks, treadColour, colour, rail } of flights) {
+    assert.ok(cheeks.cap.high < cheeks.rise && cheeks.cap.out > 0);
+    assert.ok(treadColour > colour && rail.at.includes(0.5));
   }
 });
 

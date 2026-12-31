@@ -6,7 +6,9 @@ import { COPING } from 'roamwright/geometry/builder/city-surface.js';
 import { roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { bentOutline } from 'roamwright/math/plane/curve.js';
+import { RILL_BANKS } from './data/promenade.js';
 import { WATERS } from './data/map.js';
+import { CHEEK, LAWNS, TREADS } from './data/statue-ground.js';
 import { LEVELS } from './levels.js';
 
 /** Where the statue stands: the middle of its plinth, metres. */
@@ -57,7 +59,10 @@ export function squareAreas() {
       y: terrace.y,
       edge: { width: 0.35, rise: 0.02, colour: 0x96938c },
     },
-    { ...PANELS, points: walk.points, y: walk.y, edge: { width: 0.2, colour: 0xb09d92 } },
+    { ...PANELS, points: walk.points, y: walk.y },
+    ...RILL_BANKS,
+    // Unframed fans run out from the seats as far as the plane trees (south-middle 14–16).
+    { ...FANS, points: readMapLine('-35,120 -17.5,120.8 -16.2,145 -27.6,150 -36,144') },
     ...bowl(),
     // the floor of the bowl lies over its rows, which are cut from the middle out
     { ...PAVING, points: roundOutline(BOWL.x, BOWL.z, BOWL.first), y: science.y },
@@ -65,13 +70,25 @@ export function squareAreas() {
     ...apse(),
   ];
 }
+
+const COPING_STONE = { ...GREY, width: 0.23, seed: COPING, nose: 0.009, y: 0.47, colour: 0x747881 },
+  RIBS = { ...PAVING, y: 0.42, colour: 0xb2b3b5, edge: COPING_STONE },
+  TURF = { surface: 'grass', y: 0.404, colour: 0x404f27, wear: 0.32 },
+  LANDING = { ...PAVING, colour: 0x999b99 };
+
 function apse() {
   const { x, z, y } = STATUE,
-    slab = (half, back, up) => ({
-      ...{ surface: 'granite', colour: 0xa9a39a, wear: 0.35, y: up },
-      points: [[x - half, z - back], [x - half, z + 2], [x + half, z + 2], [x + half, z - back]], // prettier-ignore
+    side = (line, sign) => readMapLine(line).map(([d, at]) => [x + sign * d, at + (at - 26.6) * sign * d * 0.03]),
+    // The back is cut by the pool, including at its two returns.
+    flank = sign => [...side(CHEEK, sign), [x + sign * 3.3, z + 2]],
+    bank = { ...RIBS, points: [...flank(-1), ...flank(1).reverse(), [x + 1.48, 26.57], [x - 1.48, 26.57]] },
+    beds = LAWNS.flatMap(line => [-1, 1].map(sign => ({ ...TURF, points: side(line, sign) }))),
+    steps = TREADS.map(({ step, profile }) => {
+      const half = readMapLine(profile),
+        edge = sign => half.map(([d, along]) => [x + sign * d, z + along]);
+      return { ...LANDING, y: (y * step) / 3, points: [...edge(-1), ...edge(1).reverse()] };
     });
-  return [3, 2, 1].map(step => slab(1.6, 1.7 + step * 0.34 - 0.34, (y / 3) * (4 - step)));
+  return [bank, ...beds, ...steps];
 }
 
 /** @returns {object[]} Pools, as `basinArea` takes them. */
@@ -102,7 +119,13 @@ export function squareBasins() {
       rim: { ...GREY, width: 0.2, colour: 0x83817f, seed: COPING, nose: 0.009 },
       jets: [{ x: -30.8, z: 49.8, high: 0.45, thick: 0.16, drops: 320 }],
     },
-    { points: readMapLine(WATERS.channel), y: level('walk').y, rise: 0.1, depth: 0.25, rim: { ...GREY, width: 0.25 } },
+    {
+      points: readMapLine(WATERS.channel),
+      y: level('walk').y,
+      rise: 0.1,
+      depth: 0.25,
+      rim: { ...GREY, width: 0.25, nose: 0.012, colour: 0x808088 },
+    },
     {
       ...{ points: roundOutline(x, z, 6.1), y: level('science').y, rise: 0.03, depth: 0.55, rim: GREY },
       floor: BASIN_FLOOR,

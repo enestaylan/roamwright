@@ -53,3 +53,18 @@ test('in the library and the bookshop everybody who walks gets on', () => {
     }
   }
 });
+
+test('who is held by a small thing beside the large ones still comes to their place', () => {
+  // a post's rail across the way, 0.6 m deep, which only the layer of small things knows
+  const clear = at => {
+      if (Math.abs(at.x) < 2 && at.z > 1 && at.z < 1.6) at.z = 1;
+    },
+    figure = { ax: 0, az: 0, ground: 0, yaw: 0, out: 1, travel: 0, ph: 0 },
+    steps = createFootSteps({ heightAt: () => 0, figures: [figure], obstacles: { clear: () => true, push: () => false }, clear });
+  let isThere = false;
+  for (let i = 0; i < 60 * 12 && !isThere; i++) {
+    steps.begin();
+    isThere = steps.creep(figure, 0, 3, 1 / 60);
+  }
+  assert.ok(isThere, `held at ${figure.az.toFixed(2)} m of 3`);
+});

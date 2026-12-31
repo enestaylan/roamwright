@@ -65,6 +65,87 @@ test('createDayCycle runs with defaults alone and shifts light smoothly between 
   assert.equal(scene.children.length, 0);
 });
 
+test('clear high sun deepens the sky and its shade without dimming the sun or replacing a chosen day colour', () => {
+  const { cycle, space } = makeFixture();
+  const { env } = cycle;
+  env.flow = false;
+  env.time = 0.5;
+  function skyAt(cloud) {
+    env.cloud = cloud;
+    cycle.update(0.05);
+    return luminanceOf(env.zenith);
+  }
+  const deck = skyAt(0.1);
+  const diffuse = cycle.hemi.intensity;
+  const paleHorizon = luminanceOf(env.horizon);
+  const sun = cycle.sun.intensity;
+  const broken = skyAt(0.28);
+  const open = skyAt(0.5);
+  assert.ok(open < broken && broken < deck);
+  assert.ok(open < luminanceOf(env.horizon) && luminanceOf(env.horizon) < paleHorizon);
+  assert.ok(cycle.hemi.intensity > diffuse, 'lit surroundings still scatter light into shade');
+  const bare = makeFixture({ lighting: { clearBounce: 0 } }).cycle;
+  bare.env.flow = false;
+  bare.env.time = env.time;
+  bare.update(0.05);
+  assert.equal(bare.hemi.intensity, diffuse);
+  assert.equal(luminanceOf(bare.env.zenith), open, 'diffuse light leaves the sky itself alone');
+  bare.dispose();
+  assert.equal(cycle.sun.intensity, sun);
+  for (const conditions of [{ time: 0 }, { time: 0.25 }, { wet: 1 }, { dust: 1 }]) {
+    Object.assign(env, { time: 0.5, wet: 0, dust: 0 }, conditions);
+    assert.equal(skyAt(0.5), skyAt(0.1));
+  }
+  env.dust = 0;
+  space.env = { indoor: 0.6 };
+  assert.equal(skyAt(0.5), skyAt(0.1));
+  cycle.dispose();
+
+  const chosen = new THREE.Color(0.2, 0.4, 0.6);
+  const palette = resolveSkyPalette({ dayZen: chosen });
+  assert.ok(palette.clearZen.equals(chosen));
+  assert.ok(!resolveSkyPalette({ dayZen: chosen, clearZen: [0.1, 0.2, 0.4] }).clearZen.equals(chosen));
+});
+
+test('clear sky and haze can brighten without colouring the probe, glass or diffuse light', () => {
+  const hazeZenith = new THREE.Color();
+  const pane = new THREE.Color();
+  let probe;
+  const { scene, cycle, space } = makeFixture({
+    skyPMREM: {
+      update: params => {
+        probe = params;
+      },
+    },
+    haze: { setHaze: (_sun, _base, _land, zenith) => hazeZenith.copy(zenith) },
+    surfaceUniforms: { uSky: { value: pane } },
+  });
+  const { env } = cycle;
+  const sky = resolveSkyPalette();
+  Object.assign(env, { flow: false, time: 0.5, cloud: 0.5 });
+  cycle.update(0.05);
+  const close = (actual, expected) => assert.ok(Math.hypot(actual.r - expected.r, actual.g - expected.g, actual.b - expected.b) < 1e-8);
+  close(hazeZenith, sky.viewZen);
+  close(scene.fog.color, sky.viewHor);
+  assert.ok(hazeZenith.b > 2 * hazeZenith.g && luminanceOf(scene.fog.color) > luminanceOf(hazeZenith));
+  close(probe.zenith, sky.clearZen);
+  close(probe.horizon, sky.clearHor);
+  const diffuse = cycle.hemi.intensity;
+  const glass = pane.clone();
+  space.env = { sky: { zenith: [0.23, 0.15, 0.12], horizon: [0.7, 0.5, 0.25] } };
+  cycle.update(0.05);
+  close(hazeZenith, probe.zenith);
+  close(scene.fog.color, probe.horizon);
+  cycle.dispose();
+
+  const other = makeFixture({ palette: { viewZen: sky.clearZen, viewHor: sky.clearHor }, surfaceUniforms: { uSky: { value: pane } } });
+  Object.assign(other.cycle.env, { flow: false, time: 0.5, cloud: 0.5 });
+  other.cycle.update(0.05);
+  assert.equal(other.cycle.hemi.intensity, diffuse);
+  close(pane, glass);
+  other.cycle.dispose();
+});
+
 test('overcast, dust, interiors, under-glow, focus shadow quantization, and cadence behave as configured', () => {
   const { space, state, cycle } = makeFixture();
   cycle.env.flow = false;

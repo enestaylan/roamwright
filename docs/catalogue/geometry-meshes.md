@@ -353,9 +353,10 @@ numbersOf(geometry.attributes.position) === array; // while the page has them; a
 `quadIndices` of `geometry/meshes/quad-parts.js` ([Matter and motion](matter.md)). The triangles of shapes built of four-cornered faces only.
 
 ```js
-import { quadIndices } from 'roamwright/geometry/meshes/quad-parts.js';
+import { indexQuadParts, quadIndices } from 'roamwright/geometry/meshes/quad-parts.js';
 
 const index = quadIndices(2); // of two faces with four corners each
+const shared = indexQuadParts({ position: Float32Array.of(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0) }); // one triangle
 ```
 
 **Gives back:** Six indices per face, with no vertex shared between faces.

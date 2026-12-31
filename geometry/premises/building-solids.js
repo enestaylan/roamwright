@@ -17,7 +17,9 @@
  * @need the floors, walls and stairs of a building with rooms, to walk on and be stopped by
  * @module
  */
-import { convexParts, cutBy } from '../../math/plane/polygon-cut.js';
+import { cutBy } from '../../math/plane/polygon-cut.js';
+import { barrelHeight } from './barrel-roof.js';
+import { roofSpan } from './roof-span.js';
 import { barrelSolids } from './barrel-lantern.js';
 import { roundHallLantern } from './hall-lantern.js';
 import { roundRoofLights } from './roof-lights.js';
@@ -203,20 +205,33 @@ function flightSolids(flight, add, moving) {
 }
 
 // A roof that slopes from the edges of a convex outline, or from its two long ones alone, as layers that may be stood on.
-function pitchedSolids(outline, { slope, y, isGabled }, add) {
-  let left = outline;
+function pitchedSolids(outline, roof, y, add) {
+  if (roof.kind === 'gabled' || roof.kind === 'barrel') {
+    const {
+        corners: [from, to],
+        long: length,
+        wide,
+      } = roofSpan(outline, roof.along),
+      curved = roof.kind === 'barrel',
+      rise = roof.rise ?? (curved ? 1.5 : (wide * roof.slope) / 2),
+      count = Math.max(1, Math.ceil(rise / ROOF_STEP));
+    for (let i = 0; i < count; i++) {
+      const off = (wide * i) / (2 * count),
+        middle = off + wide / (4 * count),
+        up = curved ? barrelHeight(middle, wide, rise) : (2 * middle * rise) / wide;
+      add({ points: strip({ from, to, length }, 0, length, off - wide, -off), y0: y - SLAB, y1: y + up, floor: true });
+    }
+    return;
+  }
   const sides = outline.map((from, i) => {
     const to = outline[(i + 1) % outline.length],
       length = Math.hypot(to[0] - from[0], to[1] - from[1]);
     return { from, to, length };
   });
-  const long = Math.max(...sides.map(({ length }) => length)),
-    first = sides.findIndex(({ length }) => length > long - 0.01),
-    sloping = isGabled ? [sides[first], sides[first + 2] ?? sides[first - 2]] : sides;
   for (let layer = 0; layer < 60; layer++) {
-    const inwards = ((layer + 0.5) * ROOF_STEP) / slope;
-    left = outline;
-    for (const side of sloping) {
+    const inwards = ((layer + 0.5) * ROOF_STEP) / roof.slope;
+    let left = outline;
+    for (const side of sides) {
       // the half of the plan that lies so far within this side
       const far = strip(side, -1e3, side.length + 1e3, -1e3, -inwards);
       left = left && cutBy(left, far).inside;
@@ -339,9 +354,8 @@ export function buildingSolids(building) {
     for (const { lantern } of storey.rooms) if (lantern?.barrel) barrelSolids(lantern, add);
     const top = storey.y + storey.height,
       over = storeys[storey.index + 1],
-      isPitched = roof.kind !== 'flat' && !over;
-    const pitches = isPitched ? (roof.parts ?? [storey.outline]).flatMap(convexParts) : [];
-    for (const piece of pitches) pitchedSolids(piece, { slope: roof.slope, y: top, isGabled: roof.kind === 'gabled' }, add);
+      pitches = roof.hasPitches && !over ? roof.parts : [];
+    for (const piece of pitches) pitchedSolids(piece, roof, top, add);
     for (const points of pitches.reduce((list, by) => list.flatMap(part => cutBy(part, by).outside), openTop(storey, over)))
       add({ points, y0: top - SLAB, y1: top, floor: true });
   }
@@ -351,11 +365,8 @@ export function buildingSolids(building) {
       raised = raisedWalls(roof, front);
     for (const { from, to, high: under } of raised) add({ points: strip(front, from, to, -0.25, 0), y0: front.levels.at(-1), y1: under });
     if (raised.length) continue;
-    if (
-      kind !== 'parapet' ||
-      (roof.kind !== 'flat' && front.storeys.includes(storeys.length - 1) && !(roof.kind === 'pitched' && standsOverRoof(front)))
-    )
-      continue;
+    const isUnderRoof = !roof.parapet && (roof.hasPitches || isSloped) && !(roof.kind === 'pitched' && standsOverRoof(front));
+    if (kind !== 'parapet' || (isUnderRoof && front.storeys.includes(storeys.length - 1))) continue;
     for (const { from, to } of front.bare)
       add({ points: strip(front, from, to, -0.25, 0), y0: front.levels.at(-1), y1: front.levels.at(-1) + high });
   }

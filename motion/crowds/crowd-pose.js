@@ -31,7 +31,7 @@ import { GAIT_STYLES } from '../walking/gait-styles.js';
 import { idleLife, idleSway, standsIdle } from '../people/crowd-idle.js';
 import { CROWD_POSE_WIDTH } from '../../geometry/people/crowd-own.js';
 import { bindBody } from '../../geometry/bodies/skeleton.js';
-import { CROWD_BONES } from '../../geometry/people/crowd-weld.js';
+import { CROWD_BONES, CROWD_HAIR } from '../../geometry/people/crowd-weld.js';
 import {
   WELL_ARM,
   WELL_CRANK,
@@ -348,7 +348,7 @@ export function createCrowdPoser({
       idleLife(body, member, _ease);
     }
     if (cloak) cloak.rotation.set(-0.07 * walking - 0.05 * walk.shares.eased, 0.035 * rest, 0.04 * walk.shares.over);
-    else if (variant.hairSwings) bones[CLOAK].rotation.set(0.05 * walking * (1 + Math.abs(walk.shares.eased)), 0, 0.05 * walk.shares.over);
+    if (variant.hairSwings) bones[CROWD_HAIR].rotation.set(0.05 * walking * (1 + Math.abs(walk.shares.eased)), 0, 0.05 * walk.shares.over);
     if (focus === 'crank' && crankPose(body, windlass(t, member.ph), well, scale) && cloak) cloak.rotation.set(0.15, 0, 0);
     const isResting = AT_REST.has(focus);
     if (isResting || member.at) {
@@ -433,12 +433,13 @@ export function createCrowdPoser({
     }
     if (Math.abs(member.fall || 0) > 0.08) fallenPose(body, member, sstep(0.08, 0.9, Math.abs(member.fall)));
     if (member.fall && !member.mounted) bucklePose(body, Math.abs(member.fall));
-    if (member.held) holdPose(body, 1 - Math.abs(member.fall || 0));
-    if (motion.wind && (cloak || variant.hairSwings)) blow(bones[CLOAK].rotation, member, motion, !!cloak);
+    if (member.held && !member.play?.grip) holdPose(body, 1 - Math.abs(member.fall || 0));
+    if (motion.wind && cloak) blow(bones[CLOAK].rotation, member, motion, true);
+    if (motion.wind && variant.hairSwings) blow(bones[CROWD_HAIR].rotation, member, motion, false);
     foldSkirt(bones[BELT], body, variant.look?.skirt);
     walkBones(rig, _world);
     layThing(member, doing, _world, scale);
-    if (member.held) gripPosed(member.held, variant.grip, _world);
+    if (member.held) gripPosed(member.held, member.play?.grip ?? variant.grip, _world);
     if (holds?.name) placeThing(_world, rig, holds, _now, member.leash?.at);
     if (rig.more.length) poseMoreArms(rig, _world, row, data);
     let dst = row * CROWD_POSE_WIDTH * 4;

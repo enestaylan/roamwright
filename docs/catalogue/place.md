@@ -362,6 +362,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `plantBed` of `geometry/plants/planted-bed.js`: [its smallest example](geometry-plants.md#a-planted-bed-a-gardens-shrubs-and-flowers-a-border-behind-a-hedge-growth-round-the-rim-of-anything).
 
+## A player taking a ball from a return, bowling and knocking down pins
+
+`createBowlingGame` of `motion/towns/bowling-game.js`: [its smallest example](motion-towns.md#a-player-taking-a-ball-from-a-return-bowling-and-knocking-down-pins).
+
 ## A playground or a children's park in a quarter, a park or a school's yard
 
 `playYardLand` of `geometry/towns/play-yard.js`: [its smallest example](geometry-towns-m-r.md#a-playground-or-a-childrens-park-in-a-quarter-a-park-or-a-schools-yard).
@@ -485,6 +489,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## A round room: a tower's chamber, a cave, a well house
 
 `roundWalls` of `geometry/rooms/room-round.js`: [its smallest example](geometry-rooms.md#a-round-room-a-towers-chamber-a-cave-a-well-house).
+
+## A row of houses with staggered windows and stepped approaches
+
+`steppedHouses` of `geometry/premises/stepped-houses.js`: [its smallest example](geometry-premises.md#a-row-of-houses-with-staggered-windows-and-stepped-approaches).
 
 ## A running herd's look, shared by several herds
 
@@ -820,7 +828,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## Bicycles, stands, carts and cabinets that stand on a slope without a foot in the air
 
-`feetOnGround` of `geometry/towns/feet-on-ground.js`: [its smallest example](geometry-towns-a-f.md#bicycles-stands-carts-and-cabinets-that-stand-on-a-slope-without-a-foot-in-the-air).
+`standFitting` of `geometry/towns/feet-on-ground.js`: [its smallest example](geometry-towns-a-f.md#bicycles-stands-carts-and-cabinets-that-stand-on-a-slope-without-a-foot-in-the-air).
 
 ## Birds over a harbour or a field
 
@@ -1074,6 +1082,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `terrainChunks` of `geometry/land/terrain-chunks.js`: [its smallest example](geometry-land-s-z.md#ground-many-kilometres-wide-fine-underfoot-and-coarse-far-off).
 
+## Groves, individual trees, clipped hedges and mixed planting along building walls
+
+`plantedBeds` of `geometry/land/planted-beds.js`: [its smallest example](geometry-land-m-r.md#groves-individual-trees-clipped-hedges-and-mixed-planting-along-building-walls).
+
 ## Gulls over a harbour or crows over a field that come down on the roofs
 
 `createBirdFlight` of `motion/animals/bird-flight.js`: [its smallest example](motion-animals.md#gulls-over-a-harbour-or-crows-over-a-field-that-come-down-on-the-roofs).
@@ -1301,6 +1313,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## People who run from an explosion, or crowd round a fight
 
 `createCrowdAlarms` of `motion/crowds/crowd-alarms.js`: [its smallest example](motion-crowds.md#people-who-run-from-an-explosion-or-crowd-round-a-fight).
+
+## People who stop in a corridor to talk or to look at a telephone, away from its stair
+
+`corridorStops` of `motion/towns/corridor-stops.js`: [its smallest example](motion-towns.md#people-who-stop-in-a-corridor-to-talk-or-to-look-at-a-telephone-away-from-its-stair).
 
 ## People who wait in line before a narrow stair or a gate
 

@@ -172,9 +172,6 @@ export {
   UPPER_ARM,
 };
 
-/** What a crowd carries on the cloak's bone (motion/crowds/held-things.js): the hanging hair of who has one of these cannot swing on it. */
-export const STANDS_APART = Object.freeze(['stick', 'pram', 'lead']);
-
 /** How many pairs of arms a person may have beside the first (people/more-arms.js). */
 export const MOST_PAIRS = 2;
 /** The bones of one further arm that carries no fingers of its own: the upper arm, the forearm and the hand. */

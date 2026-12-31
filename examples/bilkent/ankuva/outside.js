@@ -5,6 +5,7 @@
  * @module
  */
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
+import { gardenSteps } from './park.js';
 import { LETTERING } from '../data/ankuva.js';
 import { EAST, LOWER, SOUTH, UPPER, WEST } from './shape.js';
 
@@ -277,6 +278,7 @@ const bands = [
 
 /** The outside read by the house and the ground. */
 export const around = {
+  flights: gardenSteps.flights,
   porches: [eaves, ...terraces],
   things: [...front, ...names, ...tables.flat(), ...planters, ...water],
   parasols: [
@@ -284,17 +286,20 @@ export const around = {
     { ...claret, open: 0.08, places: shaded.slice(2, 3) },
     { ...parasol, colours: [0xddd4bc, 0xd1c8b4], places: shaded.slice(3) },
   ],
-  aprons: bands.map(([from, to, stone]) => ({
-    ...stone,
-    outline: [
-      [-0.6, from],
-      [130.7, from],
-      [130.7, to],
-      [-0.6, to],
-    ],
-    y: PAVING,
-    wear: 0.49,
-    edge: false,
-    blend: 7,
-  })),
+  aprons: [
+    ...gardenSteps.aprons,
+    ...bands.map(([from, to, stone]) => ({
+      ...stone,
+      outline: [
+        [-0.6, from],
+        [130.7, from],
+        [130.7, to],
+        [-0.6, to],
+      ],
+      y: PAVING,
+      wear: 0.49,
+      edge: false,
+      blend: 7,
+    })),
+  ],
 };

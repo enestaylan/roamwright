@@ -329,7 +329,7 @@ town.build(scene);
 
 ## Bicycles, market carts or hydrants that are fine near by and cost little from afar
 
-`nearFarMesh` of `rendering/towns/near-far-mesh.js` ([Parts](part.md)). The things of one square of a town as one mesh that draws those with two forms in full while one stands by, and plainly from farther off: both lie in the same geometry, so it costs one draw either way and nothing is loaded or built when they change.
+`nearFarMesh` of `rendering/towns/near-far-mesh.js` ([Parts](part.md)). The things of one square of a town as a mesh that draws those with two forms in full while one stands by, and plainly from farther off. Those in full are built as somebody comes near and let go behind them, by whoever keeps what is near in the world the mesh is added to (`comersOf`); outside a world they are built once an eye is near.
 
 ```js
 import * as THREE from 'three';
@@ -966,3 +966,4 @@ glassUniforms.uAwake.value = awakeAt(21.5); // how many rooms are alight at half
 - `rendering/towns/city-sun-shade-read.js`: How the materials of a town read the wide shadow of its houses (`city-sun-shade.js`): beyond the sharp shadow round the visitor a tower's shadow goes on over streets, roofs and the towers behind it.
 - `rendering/towns/city-surface-shader.js`: The shader text that tells the surfaces of a town of today apart: brick, stone, concrete, render, metal, asphalt, slabs, setts, paint and the rest, each worked out in metres from the numbers its corners carry (`geometry/builder/city-surface.js`).
 - `rendering/towns/city-travertine.js`: Sawn travertine in the surface shader of a town: slabs of one shade with beds that run through each and break at its joint, and long mottled ones honeycombed in patches.
+- `rendering/towns/city-wall-shader.js`: Brick, stone, plaster and sheet finishes of a town.
