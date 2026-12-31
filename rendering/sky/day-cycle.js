@@ -23,10 +23,11 @@ import { createDayHaze, createSunMoonCycle, moonShine } from './daylight.js';
 import { layOwnLight, layOwnSky } from './own-sky.js';
 import { createFogFarClipper, flightFogDensity } from './fog-far.js';
 import { horizonDip, layRidges, spaceRidges } from './far-ridges.js';
-import { layGroundGlow, setReturnedLight } from '../materials/returned-light.js';
+import { SKY_MEAN, setReturnedLight } from '../materials/returned-light.js';
 import { createDayShadowController } from '../shadows/shadow-alignment.js';
 import { updateMatteEnvironment } from '../materials/surface-light.js';
 import { createFireGlow } from './fire-glow.js';
+import { createGroundRadiance } from './ground-radiance.js';
 import { createTwilight } from './twilight.js';
 
 const wrapped = value => value - Math.floor(value);
@@ -148,9 +149,20 @@ export function createDayCycle({
   // Pre-allocated scratch objects reused every frame.
   const _ov = new THREE.Color();
   const _bounce = new THREE.Color();
-  const _pmremBounce = new THREE.Color();
+  const _height = new THREE.Color(); // the sky overhead as windows have it
   const _returned = new THREE.Vector4();
-  const _matteNow = { scale: 1, day: 0, indoor: null, returned: _returned, glow: _pmremBounce };
+  const ground = createGroundRadiance(lightCfg);
+  const _groundNow = {
+    laid: hemi.groundColor,
+    returned: _returned,
+    colour: _bounce,
+    horizon: env.horizon,
+    zenith: env.zenith,
+    light: 0,
+    openSun: 0,
+    high: 0,
+  };
+  const _matteNow = { scale: 1, day: 0, indoor: null, returned: _returned, glow: ground.sunlit };
   const _lookDir = new THREE.Vector3();
   const _atmosParams = {
     sunDir: env.sunDir,
@@ -181,7 +193,8 @@ export function createDayCycle({
     cloud: 0,
     wet: 0,
     dust: 0,
-    bounceColor: _pmremBounce,
+    bounceColor: ground.sunlit,
+    shadeColor: ground.shaded,
     returnedLight: _returned,
     indoorColor: null,
     indoorBlend: 0,
@@ -190,9 +203,11 @@ export function createDayCycle({
   function veilSky(night, zenith, horizon, day, above, across, strength) {
     _ov.copy(night).lerp(zenith, day).multiplyScalar(strength);
     env.zenith.lerp(_ov, above);
+    _height.lerp(_ov, above);
     _atmosParams.zenith.lerp(_ov, above);
     _ov.copy(night).lerp(horizon, day).multiplyScalar(strength);
     env.horizon.lerp(_ov, across);
+    env.window.lerp(_ov, across);
     _atmosParams.horizon.lerp(_ov, across);
   }
 
@@ -267,10 +282,13 @@ export function createDayCycle({
     const closed = sstep(cloudCfg.closedSky[0], cloudCfg.closedSky[1], threshold);
     // Shade also receives light from sunlit walls and ground. Keep that softer colour in the probe
     // and on surfaces while the view looks straight into blue air.
-    const clear = indoorRoom ? 0 : sstep(0.35, 0.7, sy) * (1 - closed) * (1 - wet) * (1 - dust);
+    const high = sstep(0.35, 0.7, sy);
+    const clear = indoorRoom ? 0 : high * (1 - closed) * (1 - wet) * (1 - dust);
     const own = space.env?.sky;
     _atmosParams.zenith.copy(env.zenith).lerp(sky.viewZen, clear);
     _atmosParams.horizon.copy(env.horizon).lerp(sky.viewHor, clear);
+    _height.copy(env.zenith);
+    env.window.copy(env.horizon);
     env.zenith.lerp(sky.clearZen, clear);
     env.horizon.lerp(sky.clearHor, clear);
     if (wet > 0) {
@@ -283,9 +301,13 @@ export function createDayCycle({
     }
     if (own) {
       layOwnSky(env, own, day);
+      _height.copy(env.zenith);
+      env.window.copy(env.horizon);
       _atmosParams.zenith.copy(env.zenith);
       _atmosParams.horizon.copy(env.horizon);
     }
+
+    env.window.lerp(_height, SKY_MEAN);
 
     const ownLight = own?.followHour ? lerp(1, own.light ?? 1, day) : (own?.light ?? 1);
     const sunI = lightCfg.sunStrength * sstep(-0.04, 0.3, sy) * (1 - 0.8 * wet) * (1 - 0.62 * dust) * ownLight;
@@ -471,21 +493,16 @@ export function createDayCycle({
     // ground less, and the walls still
     const openSun = own || indoorRoom ? 0 : day * (1 - wet) * (1 - dust);
     setReturnedLight(_returned, _bounce, lightCfg.groundReturn * openSun * (1 - 0.4 * low));
-    _pmremBounce.copy(hemi.groundColor).multiplyScalar(0.65);
-    layGroundGlow(
-      _pmremBounce,
-      _returned,
-      Math.min(0.6, lightCfg.groundGives * luminanceOf(_bounce)),
-      openLight() / Math.max(scene.environmentIntensity, 0.05),
-      openSun,
-    );
+    _groundNow.light = openLight() / Math.max(scene.environmentIntensity, 0.05);
+    _groundNow.openSun = openSun;
+    _groundNow.high = high;
+    ground.lay(_groundNow);
     if (skyPMREM) {
       _pmremParams.elapsedSeconds = elapsed;
       _pmremParams.sunDir = env.sunDir;
       _pmremParams.cloud = u ? u.uCloud.value : cloudThreshold;
       _pmremParams.wet = wet;
       _pmremParams.dust = dust;
-      _pmremParams.bounceColor = _pmremBounce;
       _pmremParams.indoorColor = indoorRoom ? hemi.color : null;
       _pmremParams.indoorBlend = indoorRoom ? (space.env?.amb ? 0.92 : 1 - 0.75 * day) : 0;
       skyPMREM.update(_pmremParams);
