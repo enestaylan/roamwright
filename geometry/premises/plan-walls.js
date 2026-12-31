@@ -391,7 +391,8 @@ function partedBy(holes, walls, front, { thick, inner }) {
         ])
         .filter(({ u0, u1 }) => u1 - u0 > LEAST_PANE);
     }
-    return pieces;
+    // each piece of a window that stays one, with a post before the wall, knows the whole of it
+    return hole.post && pieces.length > 1 ? pieces.map(piece => ({ ...piece, whole: [hole.u0, hole.u1] })) : pieces;
   });
 }
 

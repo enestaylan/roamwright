@@ -2958,6 +2958,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `trestles` of `geometry/machines/gear-parts.js`: [its smallest example](geometry-machines.md#a-windlass-a-rope-a-hook-with-its-load-or-a-counterweight-for-a-machine-of-my-own).
 
+## A window with a casement, a transom or a glass door beside a fixed pane, and a glazed strip over many storeys with panels between
+
+`lightsOf` of `geometry/premises/front-lights.js`: [its smallest example](geometry-premises.md#a-window-with-a-casement-a-transom-or-a-glass-door-beside-a-fixed-pane-and-a-glazed-strip-over-many-storeys-with-panels-between).
+
 ## A windowless palace, a jumbled keep: blind masses of stone with thrust-out upper walls, ledges and broken roofs
 
 `blindMass` of `geometry/towns/blind-parts.js`: [its smallest example](geometry-towns-a-f.md#a-windowless-palace-a-jumbled-keep-blind-masses-of-stone-with-thrust-out-upper-walls-ledges-and-broken-roofs).

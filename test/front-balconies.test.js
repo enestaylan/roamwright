@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildOutside } from '../geometry/premises/building-outside.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
-import { balconyBays, balconyPlaces } from '../geometry/premises/front-balconies.js';
+import { CityFaces, wallFrame } from '../geometry/builder/city-surface.js';
+import { balconyBays, balconyDoors, balconyPlaces, buildFrontBalconies } from '../geometry/premises/front-balconies.js';
 import { houseBody } from '../geometry/premises/house-body.js';
 
 const flats = balconies =>
@@ -55,4 +56,61 @@ test('those side by side and over one another are one bay, with one frame round 
   const more = count({ surround: { thick: 0.25 } }) - count();
   assert.ok(more >= 2 * 2 * (2 * 5 + 2 * 3) && more < 120, `${more}`);
   assert.throws(() => count({ kinds: 'rail' }), /of the kind "rail"/);
+});
+
+test('one open screen per shared side, supported from the slab to the next slab or frame', () => {
+  const balconies = {
+      at: [9, 3, 6, 12.1],
+      wide: 3,
+      kinds: 'tubes',
+      dividers: { every: 0.2 },
+      surround: { thick: 0.25 },
+      downlight: { colour: 0xcecece },
+    },
+    wall = { length: 16, levels: [0, 3, 6.16, 8.91] },
+    holes = balconyDoors(balconies, balconyPlaces(balconies, wall), wall.levels, {}),
+    front = { from: [0, 0], to: [16, 0], ...wall, words: { balconies }, holes },
+    blocks = [],
+    faces = new CityFaces().place(wallFrame(front.from, front.to, 0).frame),
+    slab = faces.slab.bind(faces);
+  faces.slab = (width, up, out, sides) => {
+    const span = width[1] - width[0];
+    blocks.push({ at: (width[0] + width[1]) / 2, span, up, out });
+    slab(width, up, out, sides);
+  };
+  const count = () => {
+    blocks.length = 0;
+    buildFrontBalconies(faces, null, front, { colour: 0xededed });
+    return blocks.filter(b => Math.abs(b.span - 0.05) < 1e-6);
+  };
+  const posts = count();
+  assert.equal(posts.length, 8);
+  for (const at of [4.5, 7.5])
+    for (const [floor, top] of [
+      [3, 6],
+      [6.16, 8.66],
+    ]) {
+      const pair = posts.filter(p => p.at === at && p.up[0] === floor);
+      assert.equal(pair.length, 2);
+      assert.ok(pair.every(p => p.up[1] === top && p.out[0] >= 0 && p.out[1] < 1.17));
+      const blades = blocks.filter(b => b.at === at && b.span < 0.04 && b.up[0] > floor && b.up[1] < top);
+      assert.ok(blades.length >= 12);
+      blades.forEach((blade, i) => {
+        assert.ok(!i || blades[i - 1].up[1] < blade.up[0]);
+        assert.deepEqual(blade.out, [pair[0].out[1], pair[1].out[0]]);
+      });
+    }
+  assert.equal(blocks.filter(b => Math.abs(b.span - 0.2) < 1e-6).length, 8);
+  front.holes = holes.filter(h => h.storey !== 1 || h.u0 > 6 || h.u1 < 6);
+  assert.deepEqual(
+    count().map(p => p.up[0]),
+    [6.16, 6.16, 6.16, 6.16],
+  );
+});
+
+test('a solid cheek or round parapet takes precedence over shared screens', () => {
+  for (const shape of [{ cheeks: 0.12 }, { round: [0.4, 0.4] }]) {
+    const build = dividers => buildOutside(flats({ at: [3, 6], wide: 3, kinds: 'tubes', ...shape, dividers })).faces.parts().position;
+    assert.deepEqual(build({}), build());
+  }
 });
