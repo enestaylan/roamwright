@@ -28,7 +28,9 @@ const NORTH = linesBetween(windowsOf([8.75, -30], 0), -15.6, 37.5),
   ROAD = linesBetween(windowsOf([-38.2, 12.7], 0), -55.4, -21),
   COURT = [-8.7, -4.2, 0.2, 4.55, 8.9, 14.4];
 
-const inner = lines => lines.slice(1, -1),
+// three to a room, but where the house has its corner and a second window takes a wall
+const CORNER = last => Array.from({ length: last + 1 }, (_, i) => (i < last ? 3 : 1)),
+  inner = lines => lines.slice(1, -1),
   wet = (name, use, to, more) => ({ name, use, doors: [{ to, ...more }], sign: null, ...WET }),
   way = (name, sides) => ({ name, sides }),
   opens = (...names) => Object.fromEntries(names.map(name => [name, OPEN]));
@@ -36,8 +38,8 @@ const inner = lines => lines.slice(1, -1),
 /** @param {number} floor 0 to 4. @returns {object} Its rooms. */
 function roomsOf(floor) {
   const hasKitchen = floor % 2 === 1,
-    row = (along, lines, window, walk, to, first) =>
-      bedroomsAlong({ ...{ along, lines, window, walk, to, wood: WOOD, seed: 78 + floor }, first: floor * 100 + 100 + first }),
+    row = (along, lines, window, walk, to, first, ends, most) =>
+      bedroomsAlong({ ...{ along, lines, window, walk, to, ends, most, wood: WOOD, seed: 78 + floor }, first: floor * 100 + 100 + first }),
     shared = (name, uses, to, more) => ({
       name,
       use: uses[hasKitchen ? 0 : 1],
@@ -67,7 +69,11 @@ function roomsOf(floor) {
                 {
                   ...{ cut: 'z', at: [-24.9, -23.1, -16] },
                   parts: [
-                    { cut: 'x', at: inner(NORTH), parts: row('x', NORTH, -30, -24.9, 'wayNorth', 11) },
+                    {
+                      cut: 'x',
+                      at: inner(NORTH),
+                      parts: row('x', NORTH, -30, -24.9, 'wayNorth', 11, [0.075, 0.35], CORNER(NORTH.length - 2)),
+                    },
                     way('wayNorth', opens('wayLink', 'wayCross')),
                     {
                       ...{ cut: 'x', at: [-13.8, -6, 0, 6, 12, 13.8, 21, 29] },
@@ -99,7 +105,7 @@ function roomsOf(floor) {
             {
               ...{ cut: 'x', at: [-13.8, -7.1, -5.3, ...LAWN.slice(0, -1)] },
               parts: [
-                { name: 'wayLinkEnd', sides: opens('wayLink') },
+                { name: 'wayLinkEnd', sides: opens('wayLawn') },
                 wet('wc3', 'washroom', 'wayLawn'),
                 way('wayMiddle', opens('wayLawn', 'wayCourt')),
                 wet('shower3', 'showerRoom', 'wayMiddle'),
@@ -109,6 +115,8 @@ function roomsOf(floor) {
                   window: -8.6,
                   walk: -14.3,
                   to: 'wayLawn',
+                  ends: [0.075, 0.35],
+                  most: CORNER(LAWN.length - 2),
                   first: floor * 100 + 131,
                   wood: WOOD,
                   seed: 78 + floor,
@@ -161,7 +169,7 @@ function roomsOf(floor) {
               ],
             },
             way('wayRoad', opens('wayHall')),
-            { cut: 'x', at: inner(ROAD), parts: row('x', ROAD, 12.7, 7.6, 'wayRoad', 61) },
+            { cut: 'x', at: inner(ROAD), parts: row('x', ROAD, 12.7, 7.6, 'wayRoad', 61, [0.35, 0.075]) },
           ],
         },
       ],
@@ -194,7 +202,7 @@ function roomsOf(floor) {
           ],
         },
         way('wayCourt'),
-        { cut: 'z', at: inner(COURT), parts: row('z', COURT, 0, -5.3, 'wayCourt', 71) },
+        { cut: 'z', at: inner(COURT), parts: row('z', COURT, 0, -5.3, 'wayCourt', 71, [0.25, 0.075], [3, 2, 3, 3, 3]) },
       ],
     },
     ground = {
@@ -212,7 +220,7 @@ function roomsOf(floor) {
               ],
             },
             way('wayCourt', opens('hall')),
-            { cut: 'z', at: [-4.2], parts: row('z', COURT.slice(0, 3), 0, -5.3, 'wayCourt', 71) },
+            { cut: 'z', at: [-4.2], parts: row('z', COURT.slice(0, 3), 0, -5.3, 'wayCourt', 71, [0.25, 0.075], [3, 2, 3, 3, 3]) },
           ],
         },
         {

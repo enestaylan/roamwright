@@ -69,6 +69,23 @@ const HALL = {
   ],
 }; // prettier-ignore
 
+// Bilka, as it is within: a wall of cabinets and shelves beside the way in, dark woven chairs at square tables, pictures between the windows
+const DARK_CHAIR = { shell: 0x2b2625 },
+  BILKA = [
+    { thing: 'drinksCabinet', against: 'front', along: 0.02, off: 0.02 },
+    { thing: 'drinksCabinet', next: 0.03 },
+    { thing: 'displayShelves', against: 'front', along: 0.2, off: 0.02 },
+    { thing: 'cakeCounter', against: 'front', along: 0.12, off: 1.5 },
+    { thing: 'menuBoard', against: 'front', anyway: true, along: 0.1, off: 0, up: 2.2, told: { panels: 4 } },
+    {
+      ...{ thing: 'footTable', told: { wide: 0.85, deep: 0.85, round: false, top: 0x9a7350 }, along: [0.5, 0.45], rows: [6, 4], beside: 0.9, aisle: 1.6, strewn: 0.1 },
+      ...{ seats: ['shellChair', DARK_CHAIR], sides: 2, many: 1, askew: 0.6 },
+      left: { many: 0.7, of: [['teaGlass'], ['paperCup'], ['plate'], ['napkinBox']] },
+    },
+    { thing: 'framedPicture', against: ['left', 'right'], along: 0.5, off: 0, up: 1.5, every: 4, flat: true },
+    { thing: 'sortingBins', against: 'front', along: 0.95 },
+  ]; // prettier-ignore
+
 const GROUND = {
   ...{ cut: 'x', at: [LONG] },
   parts: [
@@ -105,7 +122,7 @@ const GROUND = {
         },
       ],
     },
-    { name: 'canteen', use: 'refectory', doors: [{ to: 'hall', at: [LONG, -22.4], wide: 1.8, leaves: 2, look: { panes: [1, 1] } }], sign: 'Bilka' },
+    { name: 'canteen', use: BILKA, serves: 'cafe', doors: [{ to: 'hall', at: [LONG, -22.4], wide: 1.8, leaves: 2, look: { panes: [1, 1] } }], sign: 'Bilka' },
   ],
 }; // prettier-ignore
 

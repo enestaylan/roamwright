@@ -139,7 +139,7 @@ export const drawerBase = definePart(
     high: [0.34, 0.1, 1, 'm'], // to what the mattress lies on
     drawers: [2, 0, 6], // along a side
     open: [0, 0, 1], // how far the first is drawn out
-    headboard: [0.5, 0, 2, 'm'], // over the box; 0 for none
+    headboard: [0.4, 0, 2, 'm'], // over the box; 0 for none
     sideboard: [0.3, 0, 2, 'm'], // the board along the wall, likewise
     side: [1, -1, 1], // on which side its drawers are: 1 to +x, -1 to -x, 0 on both
     head: [0, -1, 1], // 0: its head to the wall behind it; -1 or 1: it lies along that wall, its head to the left or to the right, its drawers to the room

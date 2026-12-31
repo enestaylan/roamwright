@@ -27,6 +27,20 @@ test('every room of theirs has what it is for', () => {
     }
 });
 
+test('whoever lives in a room of theirs has a bed, a desk, a chair and a wardrobe there', () => {
+  for (const { file, building } of HOUSES)
+    for (const cell of building.cells) {
+      const { floors } = buildCell(building, cell);
+      for (const room of cell.rooms.filter(({ told }) => told.serves === 'bedroom')) {
+        const { fits } = fitRoom(building, room, floors.get(room.id), { detail: 2, isMarked: true }),
+          names = fits.flatMap(({ marks }) => marks.map(({ name }) => name)),
+          sleepers = room.told.use.filter(({ thing }) => thing === 'drawerBed').length;
+        for (const thing of ['drawerBed', 'deskRun', 'swivelChair', 'wardrobe'])
+          assert.equal(names.filter(name => name === thing).length, sleepers, `${file} ${room.name}: ${thing}`);
+      }
+    }
+});
+
 test('one comes from the front door into every room of every floor', () => {
   for (const { file, building } of HOUSES) {
     const { rooms, doors, walls, stairs } = building,

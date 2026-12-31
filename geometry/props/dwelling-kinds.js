@@ -53,7 +53,7 @@ export const DWELLING = {
   drawerBed: {
     title: 'Bed with drawers under it',
     takesRoom: ({ wide = 0.95, long = 2, high = 0.34, head = 0 }) =>
-      head ? { wide: long, deep: wide, high: high + 0.5, back: wide / 2 } : { wide, deep: long, high: high + 0.5, back: long / 2 },
+      head ? { wide: long, deep: wide, high: high + 0.4, back: wide / 2 } : { wide, deep: long, high: high + 0.4, back: long / 2 },
     usual: { wide: 0.95, long: 2, wood: BIRCH },
     recipe: {
       base: { part: drawerBase },

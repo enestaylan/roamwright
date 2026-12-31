@@ -481,7 +481,8 @@ export function* furnishingSteps(room, use, options) {
         ].map(footprint);
       const moved = mulberry32(seed * 6151 + placed.length),
         { strewn = 0, joined = 0 } = row;
-      let left = null; // the one at its left, while that stands alone
+      let left = null, // the one at its left, while that stands alone
+        many = 0;
       for (const { along, column } of rowsIn(row, size, areas, wide, deep)) {
         const near = placeIn({ ...row, along }, size, wide, deep).slice(0, strewn ? NEAR : 1), // the next may have been moved into its place
           [spot] = near,
@@ -494,8 +495,10 @@ export function* furnishingSteps(room, use, options) {
           isPushed = column > 0 && left && pairs < joined,
           at = put(row, [...(isPushed ? [beside(left, [size.wide + GAP * 1.01, 0, 0])] : []), ...(strewn ? [strayed] : []), ...near]);
         left = isPushed ? null : at;
+        if (at) many++;
         yield;
       }
+      if (!many && row.needed) missing.push(row.thing);
       continue;
     }
     if (row.every) {

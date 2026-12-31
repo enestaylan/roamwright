@@ -22,7 +22,8 @@
 import { mulberry32 } from '../../math/numbers/random.js';
 import { bedroom, doorOfBedroom, sleepersIn } from '../rooms/dwelling-uses.js';
 
-const COVERS = [0x8c9bb0, 0xa8584c, 0xd9d3c4, 0x6f8a78, 0x3f4c63, 0xc9a45c, 0x9a7f99, 0xe6e4df],
+const INNER = 0.075, // metres of a wall between two rooms on each side of its line
+  COVERS = [0x8c9bb0, 0xa8584c, 0xd9d3c4, 0x6f8a78, 0x3f4c63, 0xc9a45c, 0x9a7f99, 0xe6e4df],
   CHAIRS = [0x23262b, 0x3c4a57, 0x6b2f33];
 
 /**
@@ -43,8 +44,9 @@ export function linesBetween(middles, from, to) {
  * @param {number} o.window Where their outer wall is on the other axis. @param {number} o.walk Where the wall of their doors is.
  * @param {string} o.to The room their doors lead to. @param {number} o.first The number of the first one.
  * @param {number} [o.step=1] From one number to the next. @param {number} [o.seed=1]
- * @param {number} [o.most=3] No more than so many sleep in one. @param {number} [o.wood] Of their furniture. @param {number[]} [o.covers]
- * @param {number} [o.outer=0.35] How thick the outer wall is, metres. @param {object} [o.door] More words of each door. @param {object} [o.more] More words of each room.
+ * @param {number | number[]} [o.most=3] No more than so many sleep in one, or in each by its place in the row. @param {number} [o.wood] Of their furniture. @param {number[]} [o.covers]
+ * @param {number} [o.outer=0.35] How thick the outer wall is, metres.
+ * @param {number[]} [o.ends] How much of the walls at the row's two ends is within it: half an inner wall, or `outer`. @param {object} [o.door] More words of each door. @param {object} [o.more] More words of each room.
  * @returns {object[]} The rooms, as the `parts` of a cut.
  */
 export function bedroomsAlong({
@@ -60,6 +62,7 @@ export function bedroomsAlong({
   wood,
   covers = COVERS,
   outer = 0.35,
+  ends = [INNER, INNER],
   door = {},
   more = {},
 }) {
@@ -68,16 +71,17 @@ export function bedroomsAlong({
     rightward = along === 'x' ? out : -out, // which way along the row its right side lies, for one who looks at its window with the door behind him
     chance = mulberry32(seed * 7907 + first);
   return lines.slice(1).map((end, i) => {
-    const wide = end - lines[i] - 0.15,
-      sleepers = Math.min(most, sleepersIn(wide, deep)),
+    const [low, high] = [lines[i] + (i ? INNER : ends[0]), end - (i < lines.length - 2 ? INNER : ends[1])],
+      wide = high - low,
+      sleepers = Math.min([most].flat()[i] ?? most, sleepersIn(wide, deep)),
       isMirrored = i % 2 === 1,
-      off = doorOfBedroom(sleepers, isMirrored) * rightward,
-      place = (lines[i] + end) / 2 + off,
+      off = doorOfBedroom(sleepers, wide, isMirrored) * rightward,
+      place = (low + high) / 2 + off,
       from = Math.floor(chance() * covers.length);
     return {
       name: String(first + i * step),
       use: bedroom({
-        ...{ sleepers, isMirrored, ...(wood !== undefined && { wood }) },
+        ...{ sleepers, deep, isMirrored, ...(wood !== undefined && { wood }) },
         covers: [0, 1, 2].map(j => covers[(from + j * 3) % covers.length]),
         cloth: CHAIRS[Math.floor(chance() * CHAIRS.length)],
         left: 0.6 + chance() * 2.2,
