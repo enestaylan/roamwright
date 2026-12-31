@@ -81,6 +81,25 @@ test('a chandelier hangs down as far as it is told, and a broad one burns in sev
   assert.throws(() => ringChandelier(new GB(), { rings: 6, apart: 1, drop: 4 }), /more `drop`/);
 });
 
+test('a chandelier fits its span and carries the same lights with either ring uppermost', () => {
+  const counts = [];
+  for (const narrows of [0.2, -0.25, 0]) {
+    const { high, joints, faces } = made(ringChandelier, { wide: 8, rings: 3, drop: 6, lights: 40, narrows });
+    const widths = joints.rings.map(r => r.wide);
+    assert.ok(near(high[0], 4, 0.1));
+    assert.equal(Math.max(...widths), 8);
+    assert.equal(Math.sign(widths[2] - widths[0]), Math.sign(narrows));
+    for (const joint of joints.flame) {
+      const { x, z } = at(joint);
+      assert.ok(near(Math.hypot(x, z), widths[2] * 0.4));
+    }
+    counts.push(faces);
+  }
+  assert.equal(counts[0], counts[1]);
+  assert.ok(counts[2] > counts[0]);
+  assert.equal(made(ringChandelier, { wide: 5, rings: 1, narrows: -0.3 }).joints.rings[0].wide, 5);
+});
+
 test('a niche of small cells keeps its size, and says when it has no arch to build them under', () => {
   const plain = made(wallNiche, { wide: 1.3, high: 3 }),
     cells = made(wallNiche, { wide: 1.3, high: 3, tiers: 5, taper: 0.12 });
