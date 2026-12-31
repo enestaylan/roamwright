@@ -357,8 +357,8 @@ export const lampsOpen = day => 1 - sstep(0.3, 0.62, day);
  * @param {object} runtime - As `createRoomLightRuntime` makes it.
  * @param {number} dt - Seconds since the last frame.
  * @param {object} sky - The world's light now: `day` (0 night to 1 day), `dusk` (0 to 1), `wet` and `dust` (how much rain and
- * blown dust dim the sun, 0 to 1), `nightSky` (the light of the night sky as a share of a clear moonlit night's), `horizon` and
- * `zenith` (the sky's colours), `sunColor`, `sunDir` (a unit vector towards the sun) and `time` (the page's clock, seconds).
+ * blown dust dim the sun, 0 to 1), `nightSky` (the light of the night sky as a share of a clear moonlit night's), `window`
+ * (the colour of the daylight a window lets in, the day cycle's `env.window`), `sunColor`, `sunDir` (a unit vector towards the sun) and `time` (the page's clock, seconds).
  * @param {(runtime: object) => void} [stir] - Called before the dust moves, for the world to part it with its walkers
  * (`stirRoomDust`, or `runtime.motes.disturbAt`).
  */
@@ -367,11 +367,8 @@ export function updateRoomLight(runtime, dt, sky, stir) {
   const day = sky.day,
     nightShare = 1 - day;
 
-  // the sky's light by the windows: the horizon's colour towards the zenith by day, a faint blue moonlight by night
-  _skyTint
-    .copy(sky.horizon)
-    .lerp(sky.zenith, 0.38)
-    .multiplyScalar(dayWindow * day);
+  // the sky's light by the windows by day, a faint blue moonlight by night
+  _skyTint.copy(sky.window).multiplyScalar(dayWindow * day);
   const moonFill = nightWindow * nightShare * sky.nightSky;
   _skyTint.r += 0.11 * moonFill;
   _skyTint.g += 0.15 * moonFill;
