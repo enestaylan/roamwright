@@ -6,8 +6,8 @@
  * @module
  */
 import * as THREE from 'three';
-import { CityFaces } from '../../geometry/builder/city-surface.js';
-import { layAround } from '../../geometry/premises/around-house.js';
+import { cardOnly } from '../../geometry/rooms/card-only.js';
+import { laidRound } from '../../geometry/premises/house-shell.js';
 import { furnitureMeshes, openSteps } from '../../geometry/premises/room-furniture.js';
 import { geometryOf } from '../../geometry/meshes/geometry-view.js';
 import { nextFrameOrTurn } from '../../runtime/frames/frame-yield.js';
@@ -22,8 +22,9 @@ export const AROUND_AWAITED = 60;
  * Draws it.
  *
  * @param {object} o
- * @param {ReturnType<import('../../geometry/premises/building-plan.js').readBuilding>} o.building
- * @param {object} o.around Its words, as docs/walk-in-buildings.md has them ("Around a house").
+ * @param {ReturnType<import('../../geometry/premises/building-plan.js').readBuilding>} [o.building]
+ * @param {object} [o.around] Its words, as docs/walk-in-buildings.md has them ("Around a house").
+ * @param {ReturnType<typeof laidRound>} [o.laid] What a worker has built of both (`houseShell`), in their place.
  * @param {object} o.kit Of `createWalkInKit`.
  * @param {THREE.Matrix4} o.matrix Lays the plan's frame in the world.
  * @param {object} [o.list] The world's own kinds of things.
@@ -32,26 +33,34 @@ export const AROUND_AWAITED = 60;
  * @returns {{ group: THREE.Group, solids: object[], make: () => Promise<object | null>, bring: (made: object, place?: object, isAwaited?: boolean) => Promise<void>, isFurnished: boolean, stands: (onSolids: (solids: object[]) => void) => Promise<void>, dispose: () => void }} `group` stands in the world; `solids` are prisms of the plan's
  *   frame; `stands` builds the things and tells what of them bars the way: `make` and then `bring`, for who does each at its time; `isAwaited` has them there whole, for one who sees none of it yet.
  */
-export function drawAround({ building, around, kit, matrix, list, yieldFrame = nextFrameOrTurn, places = null, place = null }) {
+export function drawAround({
+  building,
+  around,
+  laid = laidRound(building, around),
+  kit,
+  matrix,
+  list,
+  yieldFrame = nextFrameOrTurn,
+  places = null,
+  place = null,
+}) {
   const { furnisher } = kit,
     group = new THREE.Group(),
-    { solids, things, build } = layAround(building, around),
-    [faces, panes] = [new CityFaces(), new CityFaces({ panes: true })];
+    { name, style, solids, things } = laid;
   let isGone = false;
-  group.name = `around ${building.name}`;
-  function drawn(geometry, lies, material, isSolid) {
-    const mesh = new THREE.Mesh(geometry.applyMatrix4(lies), material);
+  group.name = `around ${name}`;
+  function drawn(parts, material, isSolid) {
+    const mesh = cityMesh(parts, material);
+    cardOnly(mesh.geometry, { isOwn: true });
     mesh.castShadow = isSolid;
-    mesh.receiveShadow = true;
     mesh.matrixAutoUpdate = false;
     if (!isSolid) mesh.renderOrder = 2;
     return mesh;
   }
-  build(faces, panes);
-  if (faces.faces) group.add(drawn(cityMesh(faces, kit.outside).geometry, matrix, kit.outside, true));
-  if (panes.faces) group.add(drawn(cityMesh(panes, kit.clear).geometry, matrix, kit.clear, false));
+  if (laid.walls) group.add(drawn(laid.walls, kit.outside, true));
+  if (laid.panes) group.add(drawn(laid.panes, kit.clear, false));
 
-  const open = { name: building.name, style: building.style, things };
+  const open = { name, style, things };
   async function asked() {
     try {
       return await furnisher({ open });

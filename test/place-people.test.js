@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { tableWithChairs } from '../geometry/rooms/cafe-tables.js';
+import { createPosts } from '../motion/towns/at-posts.js';
 import { terraceGuests } from '../motion/towns/terrace-guests.js';
 import { createFootRoutes, footNet, joinWays, ledToStreets } from '../motion/towns/foot-net.js';
 import { layPlaces } from '../motion/towns/place-layout.js';
@@ -255,7 +256,7 @@ test('who comes to the open end of a way while somebody looks turns round there,
     }), // prettier-ignore
     at = people.figures.map(({ ax, az }) => [ax, az]);
   const trail = []; // where each was in the last second
-  let [most, all, turned] = [0, 0, 0];
+  let [most, all, turned, knots] = [0, 0, 0, 0];
   for (let i = 0; i < 3000; i++) {
     const was = people.figures.map(({ out, home }) => out === 1 && home < 0);
     people.update(0.1, 12); // `out` stays 1 at an open end as long as it is in view
@@ -271,10 +272,59 @@ test('who comes to the open end of a way while somebody looks turns round there,
       stand = people.figures.filter(({ out }, n) => out === 1 && Math.hypot(at[n][0] - before[n][0], at[n][1] - before[n][1]) < 0.1).length;
     most = Math.max(most, stand);
     all += stand / 2800;
+    const ends = people.figures.filter(({ out, home }) => out === 1 && home < 0);
+    for (const [n, a] of ends.entries())
+      for (const b of ends.slice(n + 1)) if (a.kin !== b.kin && Math.hypot(a.ax - b.ax, a.az - b.az) < 0.5) knots++;
   }
   assert.ok(turned > 40, `${turned} turned round`);
   assert.ok(most <= 16, `${most} stand at the two ends`);
   assert.ok(all < 2.5, `${all} stand there as a rule`);
+  assert.ok(knots < 150, `${knots} times two strangers stood in one spot there`);
+});
+
+test('who stands at the open end of a way in full view does not go off by bus', () => {
+  const people = createPlacePeople({
+    ways: [{ line: [[-30, 0], [0, 0], [30, 0]], width: 3 }, { line: [[0, 0], [0, 60]], width: 3 }], // prettier-ignore
+    doors: [{ x: -30, z: 0 }, { x: 30, z: 0 }, { x: 0, z: 60, yaw: Math.PI, isOpen: () => true, comers: 0 }], // prettier-ignore
+    ...{ heightAt: () => 0, count: 16, hour: 12, seed: 4, manners: { ...PLACE_PEOPLE, rides: 1 } },
+  });
+  const were = people.figures.map(({ ax, az, out }) => [ax, az, out]);
+  for (let i = 0; i < 30 * 200; i++) {
+    people.update(1 / 30, 12);
+    for (const [n, { ax, az, out }] of people.figures.entries()) {
+      const [x, z, was] = were[n];
+      if (out === 1 && was === 1)
+        assert.ok(Math.hypot(ax - x, az - z) < 0.5, `number ${n} went ${Math.hypot(ax - x, az - z).toFixed(0)} m at once`);
+      were[n] = [ax, az, out];
+    }
+  }
+});
+
+test('two groups on one walk go round each other, and round whoever keeps a post there', () => {
+  const through = isShared => {
+    const traffic = isShared ? [] : undefined,
+      group = (doors, seed) =>
+        createPlacePeople({
+          ways: [{ line: [[-24, 0], [24, 0]], width: 4 }],
+          ...{ doors, heightAt: () => 0, count: 14, hour: 12, seed, traffic },
+        }), // prettier-ignore
+      doors = [{ x: -24, z: 0, yaw: Math.PI / 2 }, { x: 24, z: 0, yaw: -Math.PI / 2 }], // prettier-ignore
+      groups = [group(doors, 5), group(doors.toReversed(), 6)],
+      post = createPosts({ posts: [{ look: 'gardener', spots: [[2, 0.4, 0]] }], heightAt: () => 0, hour: 12, traffic });
+    let met = 0;
+    for (let i = 0; i < 30 * 240; i++) {
+      for (const mover of [...groups, post]) mover.update(1 / 30, 12);
+      if (i % 6) continue;
+      const [one, other] = groups.map(({ figures }) => figures.filter(({ out }) => out === 1));
+      for (const a of [...one, ...other])
+        for (const b of one.includes(a) ? [...other, ...post.figures] : post.figures)
+          if (Math.abs(a.ax) < 20 && Math.hypot(a.ax - b.ax, a.az - b.az) < 0.35) met++;
+    }
+    return met;
+  };
+  const [apart, together] = [through(false), through(true)];
+  assert.ok(apart > 40, `${apart} times one was in another before they knew of each other`);
+  assert.ok(together < 0.08 * apart, `${together} times, against ${apart} apart`);
 });
 
 test('whoever is pushed back as far as they step does not move their legs', () => {
@@ -594,4 +644,27 @@ test('set down a few at a time they come to the same places as at once', () => {
   later.update(1 / 30, 9);
   for (let i = 0; i < 200; i++) later.update(1 / 30, 9);
   assert.ok(later.told().out > 0);
+});
+
+test('whoever is set down in pieces of their way is seen only once they are where they belong', () => {
+  const people = createPlacePeople({
+      ways: [{ line: [[0, 0], [30, 0]] }], // prettier-ignore
+      doors: [{ x: 0, z: 0, yaw: Math.PI / 2 }, { x: 30, z: 0, yaw: -Math.PI / 2 }], // prettier-ignore
+      stays: [6, 12, 18, 24].map(x => ({ spots: [{ x, z: 3, yaw: Math.PI }], by: [[x, 0]], rest: 'wait' })), // prettier-ignore
+      heightAt: () => 0,
+      count: 12,
+      isAtOnce: false,
+    }),
+    placeOf = ({ ax, az }) => `${ax} ${az}`,
+    seen = new Map();
+  let pieces = 0;
+  for (let goesOn = true; goesOn; pieces++) {
+    goesOn = people.putSome(0);
+    for (const figure of people.figures) {
+      if (figure.out !== 1) continue;
+      if (!seen.has(figure)) seen.set(figure, placeOf(figure));
+      assert.equal(placeOf(figure), seen.get(figure));
+    }
+  }
+  assert.ok(seen.size > 3 && pieces > seen.size, `${seen.size} in ${pieces} pieces`);
 });

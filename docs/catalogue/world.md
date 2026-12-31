@@ -110,6 +110,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 `createProbeFilm` of `runtime/frames/probe-world.js`: [its smallest example](runtime-frames.md#a-page-that-measures-itself-wound-on-to-a-second-of-a-film-and-held-there).
 
+## A page's textures painted by its workers while it starts
+
+`createWorldTextures` of `rendering/world/world-textures.js`: [its smallest example](rendering-world.md#a-pages-textures-painted-by-its-workers-while-it-starts).
+
 ## A pool or a basin that mirrors the trees, houses and people about it
 
 `createBasinMirror` of `rendering/water/basin-mirror.js`: [its smallest example](rendering-water.md#a-pool-or-a-basin-that-mirrors-the-trees-houses-and-people-about-it).
@@ -304,7 +308,7 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 
 ## Many houses that stay shut, built away from the page
 
-`closedSquares` of `geometry/premises/closed-squares.js`: [its smallest example](geometry-premises.md#many-houses-that-stay-shut-built-away-from-the-page).
+`closedSquares` of `geometry/premises/closed-squares.js`: [its smallest example](geometry-premises-a-f.md#many-houses-that-stay-shut-built-away-from-the-page).
 
 ## Named people, each with a home, who are at hand in every scene
 
@@ -349,6 +353,10 @@ Level 5 of 6; made of: [Groups and places](place.md); goes into: [A page](page.m
 ## Shade under roofs, arches and trees
 
 `createSkyOcclusionShader` of `rendering/light/sky-occlusion.js`: [its smallest example](rendering-light.md#shade-under-roofs-arches-and-trees).
+
+## Shaded walls lit by the ground before them, sunlit or in their own shadow
+
+`createGroundRadiance` of `rendering/sky/ground-radiance.js`: [its smallest example](rendering-sky.md#shaded-walls-lit-by-the-ground-before-them-sunlit-or-in-their-own-shadow).
 
 ## Shadows of hills and woods a kilometre off
 

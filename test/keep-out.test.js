@@ -245,3 +245,33 @@ test('rocks run into one another are joined: what lies deep within is dropped', 
   assert.ok(joined.position.length <= rock.position.length * 2);
   assert.equal(joined.normal.length, (joined.position.length / 3) * 4);
 });
+
+test('among a town of solids the one that is near is found, whether it stands, moves, is wide or was taken away', () => {
+  const solids = createKeepOut(),
+    ball = (x, z, r, more = {}) => ({
+      distance: (px, py, pz) => Math.hypot(px - x, py, pz - z) - r,
+      bounds: { x, y: 0, z, r },
+      grain: 0.1,
+      ...more,
+    }),
+    ship = { position: { x: 300, y: 0, z: 0 }, quaternion: { x: 0, y: 0, z: 0, w: 1 } };
+  let asked = 0;
+  for (let i = 0; i < 900; i++) {
+    const house = ball((i % 30) * 60 - 900, Math.floor(i / 30) * 60 - 900, 10);
+    solids.add({ ...house, get bounds() { asked++; return house.bounds; } }); // prettier-ignore
+  }
+  const takeAway = solids.add(ball(30, 30, 5));
+  solids.add(ball(4000, 0, 1000));
+  solids.add(ball(0, 0, 4, { pose: ship }));
+  asked = 0;
+  assert.equal(solids.distance(30, 0, 30, 4), -5);
+  assert.ok(asked < 40, `${asked} of 900 houses were asked`);
+  takeAway();
+  takeAway();
+  assert.equal(solids.distance(30, 0, 30, 4), Infinity);
+  assert.equal(solids.distance(2995, 0, 0, 24), 5);
+  assert.equal(solids.distance(300, 0, 30, 30), 20, 'the house it lies at is nearer than the ship');
+  ship.position.x = -2000;
+  assert.equal(solids.distance(-2000, 0, 6, 4), 2);
+  assert.equal(solids.distance(-2000, 0, 6, 9000), 2);
+});

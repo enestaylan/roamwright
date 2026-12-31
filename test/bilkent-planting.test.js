@@ -6,6 +6,7 @@ import { GRASS_LITTER } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
+import { lowDecks } from '../geometry/premises/around-house.js';
 import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
 import { nearestOnLine, placesAlong } from '../math/plane/along-line.js';
 import { PARK_WIRE } from '../examples/bilkent/around/boulevard.js';
@@ -17,6 +18,7 @@ import { buildRockOutcrop } from '../geometry/towns/rock-outcrop.js';
 import { DISHES, LEDGES, VALLEY_TRACK, WEST_CUT } from '../examples/bilkent/around/west-bank.js';
 import { DRY_DITCH } from '../examples/bilkent/around/eastern-verge.js';
 import { HILL_TRACKS } from '../examples/bilkent/around/east-hill.js';
+import { SCREENS } from '../examples/bilkent/lojmans/wood.js';
 import { CLEARING, LOWER_WALL } from '../examples/bilkent/around/lower-bank.js';
 import { GARDEN_TRACKS } from '../examples/bilkent/around/market-bank.js';
 
@@ -48,7 +50,7 @@ import { isOdeon } from '../examples/bilkent/odeon/figures.js';
 import { FORMS } from '../examples/bilkent/planting-places.js';
 import { views } from '../examples/bilkent/place.js';
 import { KERB_WIDTH } from '../examples/bilkent/road-looks.js';
-import { BAYS, LOT_TREES, PARKED_SHARE, weedsByRoads } from '../examples/bilkent/roads.js';
+import { BAYS, PARKED_SHARE, weedsByRoads } from '../examples/bilkent/roads.js';
 import { MESCIT } from '../examples/bilkent/stops.js';
 import { BENCHES, ROUNDED } from '../examples/bilkent/things.js';
 import { carsInBays } from '../rendering/vehicles/street-traffic-view.js';
@@ -166,12 +168,9 @@ test('no shrub, sign or post stands on a stair, a landing or the slabs before a 
     say = ({ x, z }) => `${land.surfaceAt(x, z)} at ${x.toFixed(1)}, ${z.toFixed(1)}`;
   assert.deepEqual(shrubs.filter(onStairs).map(say), []);
   assert.deepEqual(furnished.filter(onStairs).map(say), []);
-  // the trees seen one by one in the photographs and those of the car parks stand where they are told
-  const paved = stems.filter(
-    tree => !isOpen(tree.x, tree.z) && !isInPit(tree) && !LOT_TREES.some(({ x, z }) => Math.hypot(tree.x - x, tree.z - z) < 0.1),
-  );
-  assert.ok(paved.length < 60, `${paved.length} trees on paving`);
-  assert.deepEqual(paved.filter(({ x, z }) => ['asphalt', 'paint', 'tile'].includes(land.surfaceAt(x, z))).map(say), []);
+  // and no tree at all on anything laid but gravel, unless in its own square of earth: neither between the bays of a car park nor on a walk
+  const paved = stems.filter(tree => !isOpen(tree.x, tree.z) && !isInPit(tree) && land.surfaceAt(tree.x, tree.z) !== 'gravel');
+  assert.deepEqual(paved.map(say), []);
   // and the woods and the greens are as thick as they were
   assert.ok(stems.length > 21000 && shrubs.length > 10000, `${stems.length} trees, ${shrubs.length} shrubs`);
 });
@@ -315,11 +314,15 @@ test('the dry ditch stays open above the road and the falling verge shelters the
   assert.ok(ground.cover.at(225, -178, [])[0] > 0.85 && ground.cover.unmownAt(225, -178) > 0.4);
 });
 
-test('the eastern hill has planted shoulders and rough grass beside two clear paths to the car park', () => {
-  const north = stems.filter(({ x, z }) => Math.hypot(x - 376, z - 76) < 18),
+test('the eastern hill has pines in the north and singly in the open, bare earth in the fork, and two clear paths to the car park', () => {
+  const north = stems.filter(({ x, z }) => Math.hypot(x - 388, z - 76) < 24),
+    alone = stems.filter(({ x, z }) => x > 345 && x < 400 && z > 125 && z < 200),
     south = stems.filter(({ x, z }) => Math.hypot(x - 340, z - 275) < 32),
     hollow = shrubs.filter(({ x, z }) => Math.hypot(x - 313, z - 215) < 30);
-  assert.ok(north.length >= 20 && south.length >= 25);
+  // As on the satellite's picture: a wood that thins out into open ground (north/51).
+  assert.ok(north.length >= 12 && south.length >= 25, `${north.length}, ${south.length}`);
+  assert.ok(alone.length > 2 && alone.length < 24, `${alone.length}`);
+  assert.ok(ground.cover.at(324, 144, [])[3] > 0.7 && land.surfaceAt(321, 135) === 'soil');
   assert.ok(['thistle', 'bunchGrass', 'bush'].every(kind => hollow.some(({ name }) => name === kind)));
   const [dry, , stony] = ground.cover.at(358, 199, []);
   assert.ok(dry > 0.85 && stony > 0.2 && ground.cover.unmownAt(266, 317) > 0.4);
@@ -329,7 +332,7 @@ test('the eastern hill has planted shoulders and rough grass beside two clear pa
   for (const { line, width } of HILL_TRACKS) {
     assert.equal(land.surfaceAt(...line.at(-1)), 'asphalt');
     for (const [x, z] of line.slice(1, -1)) {
-      assert.equal(land.surfaceAt(x, z), 'grass');
+      assert.ok(['grass', 'soil'].includes(land.surfaceAt(x, z)), `${x}, ${z}`);
       assert.ok(ground.cover.at(x, z, [])[3] > 0.8);
     }
     for (const { x, z } of near) assert.ok(lineDistance(line, x, z) > width / 2 + 0.45, `blocked at ${x},${z}`);
@@ -352,8 +355,8 @@ test('the market bank, wood and dry shoulder continue across the eastern edge of
     );
     assert.ok(Math.abs(ground.cover.at(edge, z, [])[3] - ground.round.cover.at(edge, z, [])[3]) < 0.04);
   }
-  // Two metres from the middle of the fork the grass is holding, even where the ground changes slope.
-  for (const x of [324, 328]) assert.ok(ground.cover.at(x, 197, [])[3] < 0.45);
+  // Three metres from the middle of the path the grass is holding, even where the ground changes slope.
+  for (const x of [327, 333]) assert.ok(ground.cover.at(x, 197, [])[3] < 0.45);
 });
 
 test('the gate woods screen both sides of the boulevard and the wire follows the hedge clear of both entrances', () => {
@@ -532,8 +535,9 @@ test('the valley track climbs out of the bays clear of planting and the ledges a
   assert.ok(cut.length > 60 && !cut.some(({ name }) => name === 'broom'));
   assert.ok(shoots.some(({ size }) => size < 0.5) && shoots.some(({ size }) => size > 1));
   assert.ok(shoots.every(({ x, z }) => isOpen(x, z) && DISHES.every(post => Math.hypot(x - post.x, z - post.z) > 0.7)));
-  // Equally far from the old round patch's centre, along the ledge and across the wash.
-  assert.ok(ground.cover.at(192, -144, [])[2] > ground.cover.at(199, -151, [])[2] + 0.2);
+  // Broken stone under the ledge, fine earth down the fan beside it, and both worn bare.
+  const [shoulder, fan] = [[203, -141], [197, -154.5]].map(at => ground.cover.at(...at, [])); // prettier-ignore
+  assert.ok(shoulder[2] > fan[2] + 0.12 && Math.min(shoulder[3], fan[3]) > 0.6, `${shoulder} | ${fan}`);
   for (const post of DISHES) {
     assert.ok(furnished.some(({ kind, x, z }) => kind === post.kind && Math.hypot(x - post.x, z - post.z) < 0.5));
     assert.ok(isOpen(post.x, post.z));
@@ -617,4 +621,17 @@ test('northern verges have open ash rows, young pines and brush clear of the wal
     );
     if (name === 'saltbush') assert.ok(z - spread > -357);
   }
+});
+
+test('nothing grows under a deck that lies low over the land', () => {
+  const decks = laidPlans.flatMap(plan => lowDecks(plan, land.heightAt));
+  assert.ok(decks.length > 2);
+  const under = [...stems, ...shrubs].filter(({ x, z }) => decks.some(points => insidePolygon(points, x, z)));
+  assert.deepEqual(under.map(({ name = "tree", x, z }) => `${name} at ${x.toFixed(1)}, ${z.toFixed(1)}`), []); // prettier-ignore
+});
+
+test('a closed green screen stands before the houses of stone', () => {
+  const near = (plants, { x, z }, within) => plants.filter(plant => Math.hypot(plant.x - x, plant.z - z) < within).length,
+    bare = SCREENS.flatMap(line => placesAlong(line, 2)).filter(at => near(stems, at, 4.5) < 2 || near(shrubs, at, 2.6) < 3);
+  assert.deepEqual(bare.map(at => `${at.x.toFixed(1)}, ${at.z.toFixed(1)}: ${near(stems, at, 4.5)} trees, ${near(shrubs, at, 2.6)} shrubs`), []); // prettier-ignore
 });

@@ -14,7 +14,7 @@
 import { Color } from 'three';
 
 import { withoutPointLightShadows } from './land-variants.js';
-import { layReturnedLight } from './returned-light.js';
+import { SKY_MEAN, layReturnedLight } from './returned-light.js';
 
 /**
  * GLSL snippet declaring `leanShadowTap` and `leanSunShadow` for a single hardware-filtered comparison of the
@@ -383,7 +383,7 @@ export function updateMatteEnvironment(uniforms, sky, hemi, { scale, day, indoor
   if (uniforms.uEnvSky) {
     uniforms.uEnvSky.value
       .copy(sky.horizon)
-      .lerp(sky.zenith, 0.38)
+      .lerp(sky.zenith, SKY_MEAN)
       .multiplyScalar(scale * (1 + 0.15 * day));
     if (returned) layReturnedLight(uniforms.uEnvSky.value, returned);
     if (indoor !== null) uniforms.uEnvSky.value.lerp(_indoorEnv.copy(hemi.color).multiplyScalar(scale), indoor);

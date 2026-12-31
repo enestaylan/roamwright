@@ -4,10 +4,14 @@ import test from 'node:test';
 import { HOUSES_READ } from '../examples/bilkent/life/staff.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
+import { corridorStops } from '../motion/towns/corridor-stops.js';
 import { createFootSteps } from '../motion/towns/foot-steps.js';
+import { createFootLayer } from '../motion/towns/foot-net.js';
 import { wayRound } from '../motion/towns/go-round.js';
+import { isOpenBetween, walkedTo } from '../motion/towns/open-between.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
+import { spaceStays } from '../motion/towns/standing-room.js';
 
 const HIP = 0.16, // metres round a walker that stay free of a counter
   way = { x: [0, 10], y: [0, 0], z: [0, 0], at: [0, 10] },
@@ -67,4 +71,121 @@ test('who is held by a small thing beside the large ones still comes to their pl
     isThere = steps.creep(figure, 0, 3, 1 / 60);
   }
   assert.ok(isThere, `held at ${figure.az.toFixed(2)} m of 3`);
+});
+
+// A net 2 cm thick, hung across a hall from wall to wall.
+const net = createPrismField([{ points: [[2, -9], [2, 9], [2.02, 9], [2.02, -9]], y0: 0, y1: 2.2 }]), // prettier-ignore
+  standing = extra => ({ ax: 1.6, az: 0, ground: 0, yaw: Math.PI / 2, out: 1, speed: 0, ph: 0, n: 0, ...extra });
+
+test('nobody comes through a net on foot, whatever the rate of frames, nor by a push aside or once they lose patience', () => {
+  for (const dt of [1 / 60, 1 / 30, 0.1, 0.25]) {
+    const line = { x: [0, 10], y: [0, 0], z: [0, 0], at: [0, 10] },
+      walks = standing(),
+      creeps = standing({ n: 1, az: 1.5 }),
+      by = standing({ n: 2, ax: 1.7, az: 0.1, speed: 0 }),
+      walker = { way: line, gone: 1.6, slowed: 1, dodge: 0, party: { members: [walks] } },
+      steps = createFootSteps({ heightAt: () => 0, figures: [walks, creeps, by], obstacles: net });
+    for (let i = 0; i < 40 / dt; i++) {
+      steps.begin();
+      steps.go(walker, walks, 2.2, dt);
+      steps.creep(creeps, 4, 1.5, dt);
+      assert.ok(
+        walks.ax < 2 && creeps.ax < 2,
+        `${dt} s a frame: at ${walks.ax.toFixed(2)} and ${creeps.ax.toFixed(2)} after ${(i * dt).toFixed(1)} s`,
+      );
+    }
+    assert.ok(walks.isBarred && creeps.isBarred, 'whoever is held for good is told of');
+  }
+});
+
+test('out of doors nobody is pushed through a rail of small round things, however long the frame', () => {
+  const posts = Array.from({ length: 41 }, (_, i) => ({ x: 2, z: (i - 20) * 0.1, r: 0.16 })),
+    { clear } = createFootLayer({ heightAt: () => 0, blocks: posts }),
+    figure = standing(),
+    walker = { way: { x: [0, 10], y: [0, 0], z: [0, 0], at: [0, 10] }, gone: 1.6, slowed: 1, dodge: 0, party: { members: [figure] } },
+    steps = createFootSteps({ heightAt: () => 0, figures: [figure], clear });
+  for (let i = 0; i < 6; i++) {
+    steps.begin();
+    steps.go(walker, figure, 2.2, 0.25);
+    assert.ok(figure.ax < 2, `at ${figure.ax.toFixed(2)}`);
+  }
+});
+
+test('whoever is set down along a way is there, whatever stands between it and where they were', () => {
+  const figure = standing(),
+    steps = createFootSteps({ heightAt: () => 0, figures: [figure], obstacles: net });
+  steps.putAlong({ way, gone: 6 }, figure);
+  assert.ok(Math.abs(figure.ax - 6) < 1e-6, `at ${figure.ax}`);
+});
+
+test('a place to stop lies on this side of a net, and friends who are moved stay on theirs', () => {
+  const isFree = (x, z) => net.clear(x, z, 0, 0.12);
+  assert.ok(isFree(1.6, 0) && isFree(2.4, 0) && !isOpenBetween({ x: 1.6, z: 0 }, { x: 2.4, z: 0 }, isFree));
+  assert.ok(isOpenBetween({ x: 0, z: 0 }, { x: 1.6, z: 2 }, isFree) && isOpenBetween({ x: 2, z: 0 }, { x: 3, z: 0 }, isFree));
+  // the net hangs between the middle of a corridor along z and its right side
+  const stops = corridorStops({ ways: [{ line: [[1.5, -3], [1.5, 3]], width: 2.6 }], from: { x: 1.5, z: -9 }, many: 9, isFree }); // prettier-ignore
+  assert.ok(stops.length > 0 && stops.every(({ spots }) => spots.every(({ x }) => x < 2)));
+  const friends = { rest: 'talk', spots: [{ x: 1.5, z: 0, yaw: -Math.PI / 2 }, { x: 1.5, z: 0.6, yaw: -Math.PI / 2 }] }, // prettier-ignore
+    [{ stays }] = spaceStays([{ ways: [{ line: [[1.1, -3], [1.1, 3]] }], stays: [friends], heightAt: () => 0, isFree }]); // prettier-ignore
+  assert.ok(
+    stays[0].spots.every(({ x }) => x < 2),
+    JSON.stringify(stays[0].spots),
+  );
+});
+
+test('friends on a way between two rails are led out past the end of them, but not farther than they may be moved', () => {
+  const rails = createPrismField([-1, 1].map(x => ({ points: [[x, -9], [x, 1.5], [x + 0.04, 1.5], [x + 0.04, -9]], y0: 0, y1: 1 }))), // prettier-ignore
+    isFree = (x, z) => rails.clear(x, z, 0, 0.12),
+    beside = { x: 2, z: 0 };
+  assert.ok(!isOpenBetween({ x: 0, z: 0 }, beside, isFree));
+  assert.ok(walkedTo({ x: 0, z: 0 }, 5, isFree)(beside) && !walkedTo({ x: 0, z: 0 }, 2.5, isFree)(beside));
+  const friends = { rest: 'talk', spots: [{ x: 0, z: 0, yaw: 0 }, { x: 0, z: 0.6, yaw: Math.PI }] }, // prettier-ignore
+    ways = [{ line: [[0, -9], [0, 9]] }], // prettier-ignore
+    spread = reach => spaceStays([{ ways, stays: [friends], heightAt: () => 0, isFree }], { reach })[0].stays[0].spots;
+  assert.ok(spread(5).every(({ x }) => Math.abs(x) > 0.85));
+  assert.deepEqual(spread(1), friends.spots, 'nowhere near enough: they stay');
+});
+
+test('where there is no room beside their way, along a row of seats, people keep to it whomever they meet', () => {
+  const most = narrow => {
+    const people = createPlacePeople({
+      ways: [{ line: [[0, -8], [0, 0], [-8, 0]], width: 1.2 }], // prettier-ignore
+      doors: [{ x: 0, z: -8, yaw: 0 }, { x: -8, z: 0, yaw: Math.PI / 2 }], // prettier-ignore
+      // seats along x, and one way to all of them
+      stays: [3, 4.5, 6, 7.5].map(x => ({ spots: [{ x, z: -0.35, yaw: 0, y: 0 }], by: [[0, 0], [x, 0]], rest: 'sit', minutes: [0.05, 0.1], narrow })), // prettier-ignore
+      ...{ heightAt: () => 0, count: 8, hour: 12, seed: 5 },
+    });
+    let off = 0;
+    for (let i = 0; i < 30 * 200; i++) {
+      people.update(1 / 30, 12);
+      for (const { ax, az, out, role, speed } of people.figures)
+        if (out === 1 && role === 'walk' && speed > 0.2 && ax > 1.5 && Math.min(...[3, 4.5, 6, 7.5].map(x => Math.abs(ax - x))) > 0.5)
+          off = Math.max(off, Math.abs(az));
+    }
+    return off;
+  };
+  const [wide, narrow] = [most(false), most(true)];
+  assert.ok(wide > 0.3 && narrow < 0.12, `${wide.toFixed(2)} m aside with room, ${narrow.toFixed(2)} without`);
+});
+
+test('in a hall parted by a net everybody finds somewhere to go, and nobody is ever on its other side', () => {
+  const people = createPlacePeople({
+    ways: [{ line: [[-8, 0], [1.4, 0]], width: 2 }, { line: [[-8, 0], [-8, 5]], width: 2 }], // prettier-ignore
+    doors: [{ x: -8, z: 5, yaw: Math.PI }, { x: -8, z: 0, yaw: Math.PI / 2 }], // prettier-ignore
+    stays: [[4, 0], [4, 1.6], [-3, 1.8], [-5, -1.8]].map(([x, z]) => ({ spots: [{ x, z, yaw: 0 }], rest: 'wait', minutes: [0.1, 0.2] })), // prettier-ignore
+    ...{ heightAt: () => 0, isFree: (x, z) => net.clear(x, z, 0, 0), obstacles: net, count: 6, hour: 12, seed: 3 },
+  });
+  const held = people.figures.map(() => 0),
+    began = people.figures.map(({ ax }) => ax < 2);
+  let most = 0;
+  for (let i = 0; i < 30 * 400; i++) {
+    people.update(1 / 30, 12);
+    for (const [n, { ax, out, isBarred }] of people.figures.entries()) {
+      if (out === 1 && began[n]) assert.ok(ax < 2.01, `number ${n} at ${ax.toFixed(2)}`);
+      if (ax < 2) began[n] = true;
+      held[n] = isBarred ? held[n] + 1 : 0;
+      most = Math.max(most, held[n]);
+    }
+  }
+  assert.ok(most < 5, `somebody stood before the net for ${most} frames after they were told of`);
 });

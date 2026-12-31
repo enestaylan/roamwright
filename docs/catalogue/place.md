@@ -114,6 +114,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `standingParty` of `motion/towns/standing-parties.js`: [its smallest example](motion-towns.md#a-crowd-that-stands-before-a-sight-in-small-parties-not-in-rows-that-all-face-it).
 
+## A crowd that thins out and grows simpler as the visitor chooses a lower quality
+
+`crowdQuality` of `rendering/people/crowd-quality.js`: [its smallest example](rendering-people.md#a-crowd-that-thins-out-and-grows-simpler-as-the-visitor-chooses-a-lower-quality).
+
 ## A crowd that walks about, startles and is drawn by how near it is, each frame
 
 `createCrowdUpdater` of `rendering/people/crowd-update.js`: [its smallest example](rendering-people.md#a-crowd-that-walks-about-startles-and-is-drawn-by-how-near-it-is-each-frame).
@@ -136,7 +140,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## A dormitory, a hostel or a barracks with all its floors, told as a table and not as code
 
-`residenceHouse` of `geometry/premises/residence-plan.js`: [its smallest example](geometry-premises.md#a-dormitory-a-hostel-or-a-barracks-with-all-its-floors-told-as-a-table-and-not-as-code).
+`residenceHouse` of `geometry/premises/residence-plan.js`: [its smallest example](geometry-premises-m-r.md#a-dormitory-a-hostel-or-a-barracks-with-all-its-floors-told-as-a-table-and-not-as-code).
 
 ## A far shore or skyline of roofs, domes and towers
 
@@ -456,7 +460,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## A room furnished without holding a frame
 
-`furnishedRoom` of `geometry/premises/room-furniture.js`: [its smallest example](geometry-premises.md#a-room-furnished-without-holding-a-frame).
+`furnishedRoom` of `geometry/premises/room-furniture.js`: [its smallest example](geometry-premises-m-r.md#a-room-furnished-without-holding-a-frame).
 
 ## A room indoors with walls, a floor, a ceiling, lamps and furniture
 
@@ -492,7 +496,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## A round porch, a rotunda before a door, a bandstand, or steps that bend round a corner
 
-`roundPieces` of `geometry/premises/round-loggia.js`: [its smallest example](geometry-premises.md#a-round-porch-a-rotunda-before-a-door-a-bandstand-or-steps-that-bend-round-a-corner).
+`roundPieces` of `geometry/premises/round-loggia.js`: [its smallest example](geometry-premises-m-r.md#a-round-porch-a-rotunda-before-a-door-a-bandstand-or-steps-that-bend-round-a-corner).
 
 ## A round room: a tower's chamber, a cave, a well house
 
@@ -500,7 +504,11 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## A row of houses with staggered windows and stepped approaches
 
-`steppedHouses` of `geometry/premises/stepped-houses.js`: [its smallest example](geometry-premises.md#a-row-of-houses-with-staggered-windows-and-stepped-approaches).
+`steppedHouses` of `geometry/premises/stepped-houses.js`: [its smallest example](geometry-premises-s-z.md#a-row-of-houses-with-staggered-windows-and-stepped-approaches).
+
+## A row of shops of which each is itself, told by what it sells and its colours
+
+`clothesHouse` of `geometry/rooms/shop-fitouts.js`: [its smallest example](geometry-rooms.md#a-row-of-shops-of-which-each-is-itself-told-by-what-it-sells-and-its-colours).
 
 ## A running herd's look, shared by several herds
 
@@ -528,7 +536,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## A shopping mall, an arcade, a station with a row of shops, out of a list of names
 
-`shopArcade` of `geometry/premises/shop-arcade.js`: [its smallest example](geometry-premises.md#a-shopping-mall-an-arcade-a-station-with-a-row-of-shops-out-of-a-list-of-names).
+`shopArcade` of `geometry/premises/shop-arcade.js`: [its smallest example](geometry-premises-s-z.md#a-shopping-mall-an-arcade-a-station-with-a-row-of-shops-out-of-a-list-of-names).
 
 ## A sky, a storm on the horizon, a bank of cloud or a gateway of a realm unlike the land
 
@@ -680,7 +688,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## A very large hall in a building one walks into: a supermarket, a factory floor, an exhibition hall
 
-`openHall` of `geometry/premises/open-hall.js`: [its smallest example](geometry-premises.md#a-very-large-hall-in-a-building-one-walks-into-a-supermarket-a-factory-floor-an-exhibition-hall).
+`openHall` of `geometry/premises/open-hall.js`: [its smallest example](geometry-premises-m-r.md#a-very-large-hall-in-a-building-one-walks-into-a-supermarket-a-factory-floor-an-exhibition-hall).
 
 ## A village or a fort built on a worker as one piece of work
 
@@ -764,7 +772,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## An amphitheatre, an odeon, a Greek or Roman theatre, a stand of rows in the round before a stage
 
-`roundTheatre` of `geometry/premises/round-theatre.js`: [its smallest example](geometry-premises.md#an-amphitheatre-an-odeon-a-greek-or-roman-theatre-a-stand-of-rows-in-the-round-before-a-stage).
+`roundTheatre` of `geometry/premises/round-theatre.js`: [its smallest example](geometry-premises-m-r.md#an-amphitheatre-an-odeon-a-greek-or-roman-theatre-a-stand-of-rows-in-the-round-before-a-stage).
 
 ## An arena with its rows of stone seats and gates
 
@@ -1121,6 +1129,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## Houses along my roads without saying where each stands
 
 `planHomes` of `geometry/towns/home-rows.js`: [its smallest example](geometry-towns-g-l.md#houses-along-my-roads-without-saying-where-each-stands).
+
+## Houses one can walk into that cost a page nothing until somebody comes near
+
+`houseShell` of `geometry/premises/house-shell.js`: [its smallest example](geometry-premises-g-l.md#houses-one-can-walk-into-that-cost-a-page-nothing-until-somebody-comes-near).
 
 ## Houses with gabled roofs that keep their look far away
 
@@ -1524,7 +1536,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## The bedrooms of a dormitory, a hostel or a barracks along their corridor; a closed house opened with rooms
 
-`linesBetween` of `geometry/premises/residence-floor.js`: [its smallest example](geometry-premises.md#the-bedrooms-of-a-dormitory-a-hostel-or-a-barracks-along-their-corridor-a-closed-house-opened-with-rooms).
+`linesBetween` of `geometry/premises/residence-floor.js`: [its smallest example](geometry-premises-m-r.md#the-bedrooms-of-a-dormitory-a-hostel-or-a-barracks-along-their-corridor-a-closed-house-opened-with-rooms).
 
 ## The bodies of my people and beasts made on a worker, not in a frame
 
@@ -1548,11 +1560,11 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## The corridors, halls and stairs of a school of art hung with work, with no long bare wall in the house
 
-`artSchoolDressing` of `geometry/premises/art-school-dressing.js`: [its smallest example](geometry-premises.md#the-corridors-halls-and-stairs-of-a-school-of-art-hung-with-work-with-no-long-bare-wall-in-the-house).
+`artSchoolDressing` of `geometry/premises/art-school-dressing.js`: [its smallest example](geometry-premises-a-f.md#the-corridors-halls-and-stairs-of-a-school-of-art-hung-with-work-with-no-long-bare-wall-in-the-house).
 
 ## The corridors, stair houses and lecture halls of a school or a university, hung and furnished as those of a house in use
 
-`schoolDressing` of `geometry/premises/school-dressing.js`: [its smallest example](geometry-premises.md#the-corridors-stair-houses-and-lecture-halls-of-a-school-or-a-university-hung-and-furnished-as-those-of-a-house-in-use).
+`schoolDressing` of `geometry/premises/school-dressing.js`: [its smallest example](geometry-premises-s-z.md#the-corridors-stair-houses-and-lecture-halls-of-a-school-or-a-university-hung-and-furnished-as-those-of-a-house-in-use).
 
 ## The country round a land running on to the horizon as the land's own ground does
 
@@ -1584,7 +1596,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## The furniture of a room told in a plan
 
-`fitRoom` of `geometry/premises/room-fittings.js`: [its smallest example](geometry-premises.md#the-furniture-of-a-room-told-in-a-plan).
+`fitRoom` of `geometry/premises/room-fittings.js`: [its smallest example](geometry-premises-m-r.md#the-furniture-of-a-room-told-in-a-plan).
 
 ## The glow on the ground round a camp fire where no real light is to spare
 
@@ -1648,7 +1660,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## The light of a house's door lamps and glazed entrance on the ground by night
 
-`glowsOutside` of `geometry/premises/glows-outside.js`: [its smallest example](geometry-premises.md#the-light-of-a-houses-door-lamps-and-glazed-entrance-on-the-ground-by-night).
+`glowsOutside` of `geometry/premises/glows-outside.js`: [its smallest example](geometry-premises-g-l.md#the-light-of-a-houses-door-lamps-and-glazed-entrance-on-the-ground-by-night).
 
 ## The lights of a far town, a shore or a road at night
 
@@ -1668,7 +1680,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## The long street of a large shopping centre, an airport's pier, a station's hall, with shops along it
 
-`longArcade` of `geometry/premises/long-arcade.js`: [its smallest example](geometry-premises.md#the-long-street-of-a-large-shopping-centre-an-airports-pier-a-stations-hall-with-shops-along-it).
+`longArcade` of `geometry/premises/long-arcade.js`: [its smallest example](geometry-premises-g-l.md#the-long-street-of-a-large-shopping-centre-an-airports-pier-a-stations-hall-with-shops-along-it).
 
 ## The lush, the parched and the shaded reaches of open country in the ground's own colours
 
@@ -1696,7 +1708,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## The porch, the steps, the colonnade and the canopy of a house told beside its plan
 
-`layAround` of `geometry/premises/around-house.js`: [its smallest example](geometry-premises.md#the-porch-the-steps-the-colonnade-and-the-canopy-of-a-house-told-beside-its-plan).
+`layAround` of `geometry/premises/around-house.js`: [its smallest example](geometry-premises-a-f.md#the-porch-the-steps-the-colonnade-and-the-canopy-of-a-house-told-beside-its-plan).
 
 ## The poses of a grazing beast baked on another core for a herd of hundreds
 
@@ -1728,7 +1740,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## The shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles
 
-`marketAisles` of `geometry/premises/market-aisles.js`: [its smallest example](geometry-premises.md#the-shelves-and-tills-of-a-supermarket-a-hardware-store-a-librarys-stacks-with-boards-over-the-aisles).
+`marketAisles` of `geometry/premises/market-aisles.js`: [its smallest example](geometry-premises-m-r.md#the-shelves-and-tills-of-a-supermarket-a-hardware-store-a-librarys-stacks-with-boards-over-the-aisles).
 
 ## The small rooms down both sides of a hallway, one behind each door
 
@@ -1736,7 +1748,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## The small things of a student residence, a hostel or a boarding house
 
-`residenceDressing` of `geometry/premises/residence-dressing.js`: [its smallest example](geometry-premises.md#the-small-things-of-a-student-residence-a-hostel-or-a-boarding-house).
+`residenceDressing` of `geometry/premises/residence-dressing.js`: [its smallest example](geometry-premises-m-r.md#the-small-things-of-a-student-residence-a-hostel-or-a-boarding-house).
 
 ## The stone quays of a place from its map, and the water of its rivers
 
@@ -1748,7 +1760,7 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 ## The switches, sockets, blinds, radiators, signs and detectors of every room of a house, without naming their places
 
-`dressRoom` of `geometry/premises/room-dressing.js`: [its smallest example](geometry-premises.md#the-switches-sockets-blinds-radiators-signs-and-detectors-of-every-room-of-a-house-without-naming-their-places).
+`dressRoom` of `geometry/premises/room-dressing.js`: [its smallest example](geometry-premises-m-r.md#the-switches-sockets-blinds-radiators-signs-and-detectors-of-every-room-of-a-house-without-naming-their-places).
 
 ## The traffic lights of a town, lit
 

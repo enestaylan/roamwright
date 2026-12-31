@@ -489,3 +489,6 @@ export function bakeTreeImpostorRow(prototype, options = {}) {
     },
   };
 }
+
+/** A worker's share of an atlas (`treeImpostorAtlasBy`), for `attachWorker`: one row, from the tree's arrays and the settings of the sheet. */
+export const jobs = { 'tree picture row': ({ prototype, options }) => bakeTreeImpostorRow(prototype, options) };

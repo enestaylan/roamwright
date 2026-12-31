@@ -23,6 +23,7 @@ const PAVED = { surface: 'asphalt', colour: 0xa09d9a, wear: 0.24, group: 'paving
     { x0: 1265, z0: -635, size: 60 },
     { x0: 1335, z0: -45, size: 95 },
     { x0: 615, z0: -1625, size: 85 },
+    { x0: 610, z0: -1770, size: 80 },
   ],
   ISLAND = 9; // metres from kerb to middle: a deeper piece of land is a lawn
 

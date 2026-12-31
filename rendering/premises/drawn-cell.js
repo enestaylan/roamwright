@@ -18,7 +18,7 @@ import { bakeInteriorLightAsync } from '../light/interior-bake.js';
 import { footShades, wornWays } from '../shadows/foot-shades.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { comeIn } from './coming-in.js';
-import { cornersOf, turnLight } from './late-light.js';
+import { cornersOf, turnLight, lightEvenly } from './late-light.js';
 import { createSunlitThings } from './sunlit-things.js';
 import { thinWithDistance } from './thin-with-distance.js';
 
@@ -26,7 +26,6 @@ const CORNERS = { aoRadius: 1.1, aoStrength: 0.4, aoMin: 0.5 }; // how the bare 
 const WORN = { each: 0.8, least: 0.05, most: 0.26 }; // of a floor's wear: how much light its busiest path takes for it, from where on, and at the most
 const UNLIT = ['clear', 'tinted', 'flame']; // stuffs that take no light worked out beforehand
 const SLICE = 3; // milliseconds of a frame that furnishing may take
-const EVEN = { sky: [0.8, 0.06, 0, 0], lamp: [0.32, 0.3, 0.26] }; // what a room is lit by until its own light is worked out
 
 // What says of a thing that it stands in the open (`createInteriorLightUniforms`).
 function openTo(geometry) {
@@ -49,17 +48,6 @@ const courtOf = ({ rooms }) => ({
   floors: new Map(rooms.map(room => [room.id, room.parts])),
 });
 
-function lightEvenly(geometry) {
-  const count = geometry.getAttribute('position').count,
-    [sky, lamp] = [new Float32Array(count * 4), new Float32Array(count * 3)];
-  for (let i = 0; i < count; i++) {
-    sky.set(EVEN.sky, i * 4);
-    lamp.set(EVEN.lamp, i * 3);
-  }
-  geometry.setAttribute('aInteriorSky', new THREE.BufferAttribute(sky, 4));
-  geometry.setAttribute('aInteriorLamp', new THREE.BufferAttribute(lamp, 3));
-}
-
 /**
  * Builds the walls, and goes on with the rest by itself.
  *
@@ -77,6 +65,7 @@ function lightEvenly(geometry) {
  * @param {((meshes: THREE.Mesh[]) => Promise<void> | undefined) | null} [o.toCard] Sends furniture to the card, which stays hidden until it is there: that of a hall is a hundred megabytes, too much for the frame that shows it.
  * @param {(id: number, within: number[][][], own: { isStocked: boolean }) => Promise<object>} [o.furnisher] Furnishes a room off the page (`furnishedRoom`); without one, or where it fails, the page does it, a thing at a time. Not asked where a world
  *   has its own kinds of things.
+ * @param {() => boolean} [o.isAwaited] Whether somebody waits for it who sees none of it yet: its furniture need not come little by little.
  * @returns {{ group: THREE.Group, light: { context: object, bounds: object }, ready: Promise<void>, follow: (to: THREE.Vector3) => void, dispose: () => void }} `light` is what its baked light is worked out from; `follow` is told
  *   where the sun or the moon stands, a unit in the building's frame: only what that reaches throws a shadow.
  */
@@ -94,6 +83,7 @@ export function drawCell({
   yieldFrame = nextFrameOrTurn,
   bakeWorker,
   furnisher,
+  isAwaited = () => false,
   toCard = null,
 }) {
   const group = new THREE.Group(),
@@ -142,7 +132,7 @@ export function drawCell({
   async function furnished(room) {
     const within = floors.get(room.id),
       isStocked = Boolean(stock),
-      made = furnisher && !list ? await furnisher(room.id, within, { isStocked }).catch(() => null) : null;
+      made = furnisher && !list ? await furnisher(room.id, within, { isStocked, isAwaited: isAwaited() }).catch(() => null) : null;
     if (made) return made;
     if (isGone) return null;
     const fitted = await inTurns(fittingSteps(building, room, within, { list, isStocked }));
@@ -152,7 +142,7 @@ export function drawCell({
   async function goOn() {
     for (const room of cell.rooms) {
       if (!isFitted(building, room)) continue;
-      await yieldFrame();
+      if (!isAwaited()) await yieldFrame();
       if (isGone) return;
       const fitted = await furnished(room);
       if (isGone || !fitted) return;
@@ -169,6 +159,7 @@ export function drawCell({
         add(set.mesh, false);
       }
       const brought = [];
+      let began = performance.now();
       for (const { stuff, thins, parts, geometry = geometryOf(parts) } of fitted.meshes) {
         const isBaked = !UNLIT.includes(stuff);
         if (isBaked) {
@@ -188,15 +179,18 @@ export function drawCell({
             holdAlone([each], !isBaked || (name !== 'position' && name !== 'normal'));
         const mesh = new THREE.Mesh(geometry, materials[stuff === 'flame' && cell.isSky ? 'flameOpen' : stuff]);
         if (thins && stuff === 'leaf') thinWithDistance(mesh, { whole });
-        mesh.userData.casts = isBaked;
+        mesh.castShadow = isBaked;
+        if (isBaked) sunlit?.add(mesh); // (which may find that no sun reaches it)
         brought.push(mesh);
+        // a full room is tens of thousands of corners: a frame between two of its meshes, unless somebody waits for it
+        if (isAwaited() || performance.now() - began <= SLICE) continue;
+        await yieldFrame();
+        if (isGone) return;
+        began = performance.now();
       }
       await comeIn(brought, {
-        ...{ toCard, places, isGone: () => isGone },
-        add(mesh) {
-          add(mesh, !!mesh.userData.casts);
-          if (mesh.userData.casts) sunlit?.add(mesh);
-        },
+        ...{ toCard, places, isAwaited: isAwaited(), isGone: () => isGone },
+        add: mesh => add(mesh, mesh.castShadow),
         come: share => onFurnished(room.id, share),
       });
       if (isGone) return;

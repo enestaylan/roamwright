@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { CITY_AIR, GLOW_OVER_TOWN, createCityAir } from '../rendering/towns/city-air.js';
 import { awakeAt, cityGlassUniforms } from '../rendering/towns/city-glass.js';
 import { resolveSkyPalette } from '../rendering/sky/day-cycle-defaults.js';
-import { cityUniforms } from '../rendering/towns/city-material.js';
+import { OPEN_PLACE, backLight, cityUniforms } from '../rendering/towns/city-material.js';
 
 const picture = new THREE.Texture();
 /** A sky with no more of it than the town reads. */
@@ -121,4 +121,15 @@ test('a town that does not sleep has rooms alight at four in the morning, and by
   assert.ok(Math.max(...alight(4, 0)) < 0.2);
   assert.ok(Math.min(...alight(4, 0.42)) >= 0.42);
   assert.deepEqual([...alight(12, 0.42)], [...alight(12, 0)]);
+});
+
+test("in an open place the shade has the colour of its sky, and by night both have a street's light", () => {
+  const [street, open] = [cityUniforms(), cityUniforms(OPEN_PLACE)];
+  const [r, g, b] = open.uSkylight.value.toArray();
+  assert.ok(r === g && g === b, 'the sky lights it in its own colour');
+  assert.ok(street.uSkylight.value.x > 1.3 * street.uSkylight.value.z, 'and is warm between fronts');
+  assert.ok(open.uCovered.value.x > 1.3 * open.uCovered.value.z, 'deep under leaves the light is that of the sunlit ground');
+  const brightness = ({ x, y, z }) => 0.2126 * x + 0.7152 * y + 0.0722 * z;
+  assert.ok(Math.abs(brightness(open.uCovered.value) - brightness(street.uCovered.value)) < 0.01, "as deep as a street's");
+  assert.match(backLight('citySky'), /mix\(uCovered, vec3\(0\.6200,0\.5300,0\.4400\), uNight\)/);
 });

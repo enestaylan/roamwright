@@ -9,7 +9,7 @@ import { roomAround, standWithSolids } from 'roamwright/geometry/towns/drive-thi
 import { DRIVE_STUFF, DRIVE_THINGS, GARDEN_WALK, GARDEN_WIRE, LAID_WITH, STRIP_STUFF, WALK_STUFF } from '../data/side-drives.js';
 import { FAR_ROADS, ROUND_ROADS } from '../outskirts.js';
 
-const drives = ROUND_ROADS.filter(({ isDrive }) => isDrive),
+const drives = ROUND_ROADS.filter(({ isDrive, isOfMosque }) => isDrive && !isOfMosque), // (the mosque's: mosque/way.js)
   legs = ROUND_ROADS.filter(({ leg }) => leg === 'south' || leg === 'north');
 
 /**

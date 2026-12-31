@@ -57,8 +57,8 @@ const HALL = {
   opens: ['lobby'],
   columns: { at: [[21.2, -19.6], [21.2, -24.6], [26.2, -19.6], [26.2, -24.6]], wide: 0.42, surface: 'paint', colour: 0xefede7 },
   things: [
-    { thing: 'receptionDesk', wide: 2.6, places: [[19.5, -21.6, EAST]] },
-    { thing: 'swivelChair', places: [[18.75, -21.6, EAST]] },
+    { thing: 'receptionDesk', wide: 2.6, places: [[19.5, -18.8, EAST]] },
+    { thing: 'swivelChair', places: [[18.75, -18.8, EAST]] },
     { thing: 'sofa', places: [[27.9, -17.6, -EAST], [25.4, -16.6, Math.PI]] },
     { thing: 'pottedPlant', places: [[19, -28.4, 0], [28, -29.6, 0]] },
     { thing: 'doormat', wide: 2, deep: 1.4, cloth: RED_CARPET, places: [[23.6, -27.8, 0]] },

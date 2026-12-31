@@ -338,7 +338,7 @@ plants[0]; // { kind: 'blackPine', x, z, size, stand: 0 }
 terraceTrees([{ x: 1, z: 0 }], { rise: () => 1, heightAt: x => x / 4 }); // a tree on the nearest metre contour
 ```
 
-**Gives back:** Each plant; `stand` is the number of its row. **Shown by:** [bilkent/estates/wood.js](../../examples/bilkent/estates/wood.js), [bilkent/planting-places.js](../../examples/bilkent/planting-places.js).
+**Gives back:** Each plant; `stand` is the number of its row. **Shown by:** [bilkent/estates/wood.js](../../examples/bilkent/estates/wood.js), [bilkent/mosque/way.js](../../examples/bilkent/mosque/way.js).
 
 ## An oak for woods and meadows, near and far
 

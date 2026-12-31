@@ -1,6 +1,6 @@
 /**
  * A fence of iron bars round a garden, a yard or a monument in a town of today, as the town's own faces: posts with their knobs, two rails, upright bars between them with
- * points, rings, both or nothing on their heads, on a low wall or on the ground. It follows its line round any corner and over any slope, and leaves open what it is told to.
+ * points, rings, both or nothing on their heads, on a low wall, closed at its bends, or on the ground. It follows its line round any corner and over any slope, and leaves open what it is told to.
  * Worker-safe.
  *
  * ```js
@@ -9,6 +9,9 @@
  * buildIronFence(faces, { ...IRON_FENCES.park, line: [[0, 20], [30, 20]], open: [[13, 16]] }); // tall and pointed on a low wall, with a way in
  * buildIronFence(faces, { ...IRON_FENCES.park, heads: 'ringedPoints', line: [[0, 30], [9, 30]] }); // rings between the pointed bars
  * buildIronFence(faces, { ...IRON_FENCES.hoops, line: [[0, 40], [14, 40]], heightAt: x => x * 0.06 }); // bent hoops along a lawn, up a slope
+ * // one railing of green tube on both sides of a path, bent down into the ground at each end
+ * buildIronFence(faces, { ...IRON_FENCES.bent, colour: 0x2f5b45, runs: [{ line: [[0, 50], [8, 50]] }, { line: [[11, 50], [20, 52]] }] });
+ * buildIronFence(faces, { heads: 'none', rails: 0, wall: { high: 0.9, thick: 0.2, stuff: ['concrete', 0xb5b2a6, 0.5] }, line: [[0, 60], [30, 60]] }); // a low wall and no iron
  * ```
  *
  * @level part
@@ -19,6 +22,7 @@ import { leaningSlab } from '../builder/city-lean.js';
 import { SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layRound } from '../builder/city-round.js';
+import { layTube, roundLine } from '../builder/city-tube.js';
 
 const POST = 0.028, // metres, half of a post
   BAR = 0.008, // half of a bar
@@ -33,7 +37,9 @@ const POST = 0.028, // metres, half of a post
  *   no bars, but `rails`.
  * @property {boolean} [joinedStart=false] The previous piece continues into this one. Leave the plinth open at the joint.
  * @property {boolean} [joinedEnd=false] Another piece follows. It supplies the shared post.
- * @property {number} [rails=2] How many rails a fence without bars has, evenly up to its height. @property {number} [rail=0.012] Half of a rail; its posts are no thinner.
+ * @property {number} [rails=2] How many rails a fence without bars has, evenly up to its height; 0 leaves the wall alone, without posts. @property {number} [rail=0.012] Half of a rail; its posts are no thinner.
+ * @property {'knobs' | 'bent'} [ends='knobs'] For a fence without bars: square posts with a knob each, or all of round tube, the upper rail running over the posts and bending down into the
+ *   ground where the railing ends.
  * @property {number} [thick=0.008] Half of a bar: 0.02 for the flat pickets of a painted railing.
  * @property {string} [stuff='metal'] What it looks like, a name of `SURFACE`: `paint` where the coat is thick and new. @property {number} [colour=0x1b1f1d] sRGB. @property {number} [wear=0.35] 0 to 1.
  * @property {{ high: number, thick: number, stuff: [string, number, number] } | null} [wall] The low wall it stands on: a name of `SURFACE`, its sRGB colour, how worn it is.
@@ -46,6 +52,7 @@ const USUAL = {
   heads: 'plain',
   rails: 2,
   rail: RAIL,
+  ends: 'knobs',
   thick: BAR,
   stuff: 'metal',
   colour: 0x1b1f1d,
@@ -53,27 +60,33 @@ const USUAL = {
   wall: null,
 };
 
-/** Some to begin from: low round a bed, tall round a park, two rails of tube over a bank, hoops along a lawn. @type {Readonly<Record<string, IronFenceForm>>} */
+/** Some to begin from: low round a bed, tall round a park, two rails of tube over a bank, the same with bent ends beside a walk, hoops along a lawn. @type {Readonly<Record<string, IronFenceForm>>} */
 export const IRON_FENCES = Object.freeze({
   bed: {},
   park: { high: 1.7, post: 2.4, bar: 0.14, heads: 'points', wall: { high: 0.45, thick: 0.32, stuff: ['stone', 0xa29a8a, 0.6] } },
   tube: { high: 0.95, post: 1.8, heads: 'none', rail: 0.022, colour: 0x8fae8c }, // two rails along a stair or over a bank
+  bent: { high: 1, post: 2.4, heads: 'none', ends: 'bent', rail: 0.022, colour: 0x3c5a49 }, // beside a walk, nothing sharp at its ends
   hoops: { high: 0.42, post: 1.5, bar: 0.1, heads: 'hoops', colour: 0x24402c },
 });
 
 /**
- * Builds it.
+ * Builds it: one line, or several `runs` of the same form, each of which may vary any part of it.
  *
  * @param {import('../builder/city-surface.js').CityFaces} faces What it is added to; its frame is changed.
- * @param {IronFenceForm & { line: number[][], open?: number[][], heightAt?: (x: number, z: number) => number }} form Its form; `line` is its middle, `[x, z]`; `open` the stretches
- *   `[from, to]` left out, metres along it; `heightAt` what it stands on, 0 if not given.
+ * @param {IronFenceForm & { line?: number[][], open?: number[][], runs?: object[], heightAt?: (x: number, z: number) => number }} form Its form; `line` is its middle, `[x, z]`; `open` the
+ *   stretches `[from, to]` left out, metres along it; `runs` instead of `line` several, each with a `line` of its own; `heightAt` what it stands on, 0 if not given.
  * @returns {{ solids: { points: number[][], y0: number, y1: number }[] }} What one cannot walk through, for `addHouses`.
  */
-export function buildIronFence(faces, form) {
+export function buildIronFence(faces, { runs, ...form }) {
+  if (runs) return { solids: runs.flatMap(run => buildIronFence(faces, { ...form, ...run }).solids) };
   const { line, open = [], heightAt = () => 0 } = form,
-    { high, post, bar, heads, rails, rail, thick, stuff, colour, wear, wall } = { ...USUAL, ...form },
+    { high, post, bar, heads, rails, rail, thick, stuff, colour, wear, wall, ends: endsIn } = { ...USUAL, ...form },
+    isBare = heads === 'none' && !rails,
+    isTube = heads === 'none' && endsIn === 'bent' && !isBare,
     iron = () => faces.use(SURFACE[stuff], C(colour), wear),
     solids = [];
+  if (isTube) layRailings();
+  if (wall) closeBends();
   let at = 0;
   for (let i = 0; i + 1 < line.length; i++) {
     const [[ax, az], [bx, bz]] = [line[i], line[i + 1]],
@@ -89,6 +102,30 @@ export function buildIronFence(faces, form) {
       }
     }
     at += long;
+  }
+  // Where the line turns, two pieces of the low wall leave a wedge open on the outer side: its face and its top close it.
+  function closeBends() {
+    let along = 0;
+    faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+    faces.use(SURFACE[wall.stuff[0]], C(wall.stuff[1]), wall.stuff[2]);
+    for (let i = 1; i + 1 < line.length; i++) {
+      const [x, z] = line[i],
+        ways = [line[i - 1], line[i]].map(([ax, az], k) => {
+          const [bx, bz] = line[i + k],
+            long = Math.hypot(bx - ax, bz - az);
+          if (!k) along += long;
+          return [(bx - ax) / long, (bz - az) / long];
+        }),
+        turn = ways[0][0] * ways[1][1] - ways[0][1] * ways[1][0];
+      if (Math.abs(turn) < 0.02 || open.some(([from, to]) => along >= from && along <= to)) continue;
+      // on the left of a bend to the right and the other way round, always from right to left as one stands before it
+      const out = (-Math.sign(turn) * wall.thick) / 2,
+        corners = ways.map(([ax, az]) => [x - az * out, z + ax * out]),
+        [a, b] = turn > 0 ? corners : corners.toReversed(),
+        y = heightAt(x, z);
+      faces.face([[b[0], y - SUNK, b[1]], [a[0], y - SUNK, a[1]], [b[0], y + wall.high, b[1]], [a[0], y + wall.high, a[1]]]); // prettier-ignore
+      faces.face([[b[0], y + wall.high, b[1]], [a[0], y + wall.high, a[1]], [x, y + wall.high, z], [x, y + wall.high, z]]); // prettier-ignore
+    }
   }
   // from one post to the next: they stand upright, and what runs between them leans with the ground
   function panel([[x0, z0], [x1, z1]], isFirst, isLast) {
@@ -106,6 +143,9 @@ export function buildIronFence(faces, form) {
       if (isFirst) faces.slab([0, long], [-SUNK, lift], [-half, half], SIDE.left);
       if (isLast) faces.slab([0, long], [rise - SUNK, rise + lift], [-half, half], SIDE.right);
     }
+    const [sx, sz] = [-az * 0.1, ax * 0.1];
+    solids.push({ points: [[x0 - sx, z0 - sz], [x1 - sx, z1 - sz], [x1 + sx, z1 + sz], [x0 + sx, z0 + sz]], y0: Math.min(foot, foot + rise) - SUNK, y1: Math.max(foot, foot + rise) + lift + (isBare ? 0 : high) }); // prettier-ignore
+    if (isBare || isTube) return;
     iron();
     const heights =
       heads === 'hoops'
@@ -138,8 +178,6 @@ export function buildIronFence(faces, form) {
       }
       if (isHoop && n % 2 && n + 1 < bars) faces.slab([u, u + long / bars], [top - 2 * BAR, top], [-BAR, BAR]);
     }
-    const [sx, sz] = [-az * 0.1, ax * 0.1];
-    solids.push({ points: [[x0 - sx, z0 - sz], [x1 - sx, z1 - sz], [x1 + sx, z1 + sz], [x0 + sx, z0 + sz]], y0: Math.min(foot, foot + rise) - SUNK, y1: Math.max(foot, foot + rise) + lift + high }); // prettier-ignore
 
     function tip(u, v, tall) {
       for (const [across, out] of [
@@ -162,6 +200,46 @@ export function buildIronFence(faces, form) {
           const [a, b] = side > 0 ? [k + 1, k] : [k, k + 1];
           faces.face([[...round(a, inner), side * BAR], [...round(b, inner), side * BAR], [...round(a, radius), side * BAR], [...round(b, radius), side * BAR]]); // prettier-ignore
         }
+    }
+  }
+  // Every stretch between two openings is one railing: its tubes go on round the corners of the line.
+  function layRailings() {
+    const marks = [0];
+    for (let i = 1; i < line.length; i++) marks.push(marks[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
+    const whole = marks.at(-1),
+      placeAt = along => {
+        const i = Math.max(
+            1,
+            marks.findIndex((mark, k) => k && mark >= along - 1e-9),
+          ),
+          t = (along - marks[i - 1]) / (marks[i] - marks[i - 1]),
+          [x, z] = [0, 1].map(k => line[i - 1][k] + (line[i][k] - line[i - 1][k]) * t);
+        return [x, heightAt(x, z) + (wall?.high ?? 0), z];
+      },
+      over = ([x, y, z], up) => [x, y + up, z],
+      round = { sides: 6, closed: false };
+    faces.place({ x: 0, y: 0, z: 0, ax: 1, az: 0, nx: 0, nz: 1 });
+    iron();
+    for (const [from, to] of leftOf([0, whole], open)) {
+      const turns = [from, ...marks.filter(mark => mark > from + 0.05 && mark < to - 0.05), to],
+        posts = turns.slice(1).flatMap((end, i) => {
+          const many = Math.max(1, Math.round((end - turns[i]) / post));
+          return Array.from({ length: many }, (_, k) => placeAt(turns[i] + ((end - turns[i]) * k) / many));
+        });
+      posts.push(placeAt(to));
+      const upper = high - rail,
+        into = wall ? -0.02 : -SUNK;
+      layTube(
+        faces,
+        roundLine([over(posts[0], into), ...posts.map(foot => over(foot, upper)), over(posts.at(-1), into)], 0.1, 0.5),
+        rail,
+        round,
+      );
+      for (let n = 1; n < rails; n++) {
+        const up = (high * n) / rails - rail;
+        layTube(faces, posts.map(foot => over(foot, up)), rail * 0.85, round); // prettier-ignore
+      }
+      for (const foot of posts.slice(1, -1)) layTube(faces, [over(foot, into), over(foot, upper)], rail, round);
     }
   }
   return { solids };

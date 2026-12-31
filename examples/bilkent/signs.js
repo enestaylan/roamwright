@@ -58,6 +58,7 @@ const KNOWN = [
   { at: [157.5, -419.5], from: [141, -436], kind: 'roadSign', face: 'noParking', up: 1.7, colour: 0x2b3036 },
   { at: [139, 158], from: [150, 158], kind: 'roadSign', face: 'giveWay', isPaved: true },
   { at: [108, -128], from: [103, -132], kind: 'roadSign', face: 'noEntry' },
+  { at: [112.4, -331], from: [116, -323], kind: 'roadSign', face: 'noParking', up: 2.1, inBed: true }, // at the nose of the bed before EE (north/25)
   ...QUARTER_SIGNS,
 ]; // prettier-ignore
 

@@ -155,6 +155,13 @@ ${cityTravertine}
     vec4 grain = texture2D(uDetail, vec2(q.x * 2.3, q.y * 0.16) + own), figure = texture2D(uDetail, vec2(q.x * 0.5, q.y * 0.045) + own);
     tone *= (0.95 + 0.1 * cityHash(vec2(floor(c), seed))) * (0.93 + 0.14 * grain.g) * (0.91 + 0.18 * figure.r) * (1.0 - 0.5 * joint) * (1.0 - 0.12 * wear * mid.r);
     relief = 1.0 - joint; cityRough = 0.46 + 0.2 * wear; cityStands = 0.001;
+  } else if (kind == ${SURFACE.parquet}) {
+    // sorted boards, hardly a shade between them, each strip begun elsewhere: hair joints, a quiet grain, lacquer that feet dull
+    float wide = seed < 2.0 ? 0.07 : seed * 0.01, row = floor(q.x / wide), board = 0.9 + wide * 3.0, at = q.y / board + cityHash(vec2(row, 5.0)), far = smoothstep(0.4, 1.3, pixel / wide);
+    float joint = cityJoints(vec2(fract(q.x / wide), fract(at)), vec2(wide, board), 0.0011, pixel) * (1.0 - far);
+    vec4 grain = texture2D(uDetail, vec2(q.x * 2.7, q.y * 0.19 + row * 0.37) + own);
+    tone *= mix(0.92 + 0.16 * cityHash(vec2(row, floor(at) + 3.0)), 1.0, far) * (0.93 + 0.14 * grain.g) * (1.0 - 0.32 * joint) * (1.0 - 0.14 * wear * mid.r);
+    relief = 1.0 - joint; cityRough = 0.3 + 0.36 * wear + 0.08 * mid.r; cityStands = 0.0004;
   } else if (kind == ${SURFACE.quay}) {
     // great blocks in courses, their height counted from the water: slime under it, weed at its edge, a dark band as high as the waves wet
     float high = level ? 0.41 : 0.56, row = floor(q.y / high), wide = level ? 0.56 + 0.22 * cityHash(vec2(row, seed)) : 1.15 + 0.5 * cityHash(vec2(row, seed)), h, ragged = 0.32 * (broad.g - 0.5) + 0.3 * (mid.r - 0.5) + 0.42 * (streak.r - 0.5);
@@ -185,8 +192,8 @@ ${cityTravertine}
     body = mix(body, vec3(0.13, 0.13, 0.1), smoothstep(0.52, 0.85, streak.r * 0.6 + broad.b * 0.4) * wear * 0.55);
     cityRough = 0.95; cityStands = 0.0; relief = 0.5;
   } else if (kind == ${SURFACE.tile}) {
-    // each fired a shade of its own and set a hair out of true, in pale grout
+    // each fired a shade of its own and set a hair out of true, in pale grout; large ones of a floor are pressed and nearly alike
     vec2 size = vec2(seed < 2.0 ? 0.1 : seed * 0.01), c = q / size, id = floor(c); float joint = cityJoints(fract(c), size, 0.0022, pixel), far = smoothstep(0.3, 1.1, pixel / size.y);
-    tone *= mix(0.86 + 0.24 * cityHash(id), 0.98, far) * (0.95 + 0.1 * mid.r); body = mix(body * tone, vec3(0.5, 0.5, 0.47) * (0.8 + 0.3 * mid.g - 0.4 * wear), joint * 0.85); tone = vec3(1.0);
+    tone *= mix(0.98 + (seed > 29.0 ? 0.07 : 0.24) * (cityHash(id) - 0.5), 0.98, far) * (0.95 + 0.1 * mid.r); body = mix(body * tone, vec3(0.5, 0.5, 0.47) * (0.8 + 0.3 * mid.g - 0.4 * wear), joint * 0.85); tone = vec3(1.0);
     relief = 1.0 - joint; cityRough = mix(0.16 + 0.1 * cityHash(id * 1.3), 0.9, joint); cityStands = 0.003;
   }`;

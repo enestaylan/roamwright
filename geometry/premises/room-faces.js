@@ -17,7 +17,7 @@
  * @module
  */
 import { sidesFor } from '../meshes/round-sides.js';
-import { CityFaces, OPEN_SKY, SIDE, SURFACE, wallFrame } from '../builder/city-surface.js';
+import { CityFaces, OPEN_SKY, SIDE, SURFACE, tileSeed, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { layFlight } from '../ground/outdoor-flight.js';
 import { lampsOnLevel } from '../../math/light/interior-bake.js';
@@ -59,7 +59,8 @@ const FIELD = 1.3, // metres: the longest side of a face that carries light
   LAMP_CASE = 0xdadad6,
   SILL = Object.freeze({ surface: 'paint', colour: 0xd9d5ca, wear: 0.2 });
 
-const use = (faces, { surface = 'paint', colour = 0xe6e2d8, wear = 0.2, seed = 0 }) => faces.use(SURFACE[surface], C(colour), wear, seed),
+const use = (faces, { surface = 'paint', colour = 0xe6e2d8, wear = 0.2, seed = 0, tile }) =>
+    faces.use(SURFACE[surface], C(colour), wear, tile === undefined ? seed : tileSeed(tile)),
   farFrom = ([ax, az], [bx, bz]) => Math.hypot(bx - ax, bz - az);
 
 // The light that comes in by an opening, for the bake.
@@ -166,9 +167,9 @@ const midOf = ([[ax, az], [bx, bz]]) => [(ax + bx) / 2, (az + bz) / 2],
   // the holes of a wall as one side sees them, from left to right
   holesSeen = ({ holes, length }, isB) => holes.map(hole => ({ ...hole, ...(isB ? {} : { u0: length - hole.u1, u1: length - hole.u0 }) }));
 
-// What a wall is painted with, from its foot to its top. What rises through a floor has its band below, and none half way up.
+// What a wall is painted with, from its foot to its top. What rises through a floor has its band below, and half way up only one it is told itself.
 function coatsOf(room, stuff, foot, top) {
-  const dado = room.over ? null : stuff.dado,
+  const dado = room.over && !room.told.wall?.dado ? null : stuff.dado,
     band = dado ? Math.min(top, room.y + (dado.high ?? 1.1)) : foot;
   const coats = [];
   // Cut the seams into the finish itself so they follow the returns and never fight a second face.
@@ -325,13 +326,15 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
   }
 
   // A wall of the room below stands out half its breadth before the edge of the floor over it. Its top is closed, or one who looks down past the edge sees into it.
-  function capUnder(under, [u0, u1], top, uOf, frame) {
+  // Where the wall over it stands out farther, by `out`, as an outer one does over an inner one, that is closed from below.
+  function capUnder(under, [u0, u1], top, uOf, frame, out = 0) {
     for (const { wall, inner, offset } of innerWalls(building, under).flat()) {
-      if (wall.kind === 'open' || wall.kind === 'arches' || !(offset > 0.005)) continue;
+      if (wall.kind === 'open' || wall.kind === 'arches' || Math.abs(offset - out) < 0.005) continue;
       const [a, b] = inner.map(uOf).sort((one, other) => one - other),
         [from, to] = [Math.max(a - offset, u0), Math.min(b + offset, u1)], // round the corner too, where it ends in the open
         isUnder = inner.every(([x, z]) => Math.abs((x - frame.x) * frame.nx + (z - frame.z) * frame.nz - offset) < 0.01);
-      if (isUnder && to - from > 0.005) faces.face([[from, top, offset], [to, top, offset], [from, top, 0], [to, top, 0]]); // prettier-ignore
+      const [left, right] = offset > out ? [from, to] : [to, from];
+      if (isUnder && to - from > 0.005) faces.face([[left, top, Math.max(offset, out)], [right, top, Math.max(offset, out)], [left, top, Math.min(offset, out)], [right, top, Math.min(offset, out)]]); // prettier-ignore
     }
   }
 
@@ -404,7 +407,8 @@ export function buildCell(building, cell, { bars = 0x33363a } = {}) {
       wallRound(faces, { across, up, holes: holes.map(hole => (isSoft(hole) ? widerBy(hole, BEAD) : hole)), out: offset, step: FIELD });
     }
     faces.seen = null;
-    if (!room.over)
+    if (room.over) capUnder(room.under, across, foot, uOf, frame, offset);
+    else
       trimWall(faces, {
         ...{ across: ends, foot: room.y, holes, out: offset, step: FIELD, wall: stuff }, // up to the bars of a wall of glass
         ...{ skirting: stuff.skirting, casing: stuff.casing, lines: stuff.lines, line: dado?.line && { at: band - room.y, ...dado.line } },

@@ -174,6 +174,19 @@ import { graveMound } from 'roamwright/geometry/props/grave-parts.js';
 const { head } = graveMound(into, { long: 2, wide: 0.9, earth: 0x5d4a35 });
 ```
 
+## A gym machine with a weight stack, a cross trainer
+
+`stackMachine` of `geometry/props/gym-machines.js` ([Parts](part.md)). The machines of a conditioning room, one for each muscle: a seat of pads in a braced frame before a stack of plates, its cam and its arms, and the trainer one strides on with a flywheel in its case.
+
+```js
+import { stackMachine, strideTrainer } from 'roamwright/geometry/props/gym-machines.js';
+
+stackMachine(into, { metal: 0xe9e8e4, pad: 0x9e2c32 }); // arms to push away, from the breast
+stackMachine(into, { arms: 'down', high: 2.1 }); // to pull down from over the head
+stackMachine(into, { arms: 'legs', lean: 0.7 }); // a roll before the shins
+strideTrainer(into, { shown: null }); // switched off
+```
+
 ## A hand that takes a thing where a hand would
 
 `holdOf` of `geometry/props/hold-of.js` ([Matter and motion](matter.md)). How a thing is taken in the hand, read off its shape, for one that nobody told it of: by its middle where a hand goes round it there, by its neck, its stem or its ring where that is the narrower, and in both arms where no hand goes round it at all.
