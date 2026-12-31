@@ -272,6 +272,19 @@ export const entrances = {
     { from: [83.25, 51], to: [83.25, 46.6], width: 1.6, y0: 3.6, y1: 3.9, rail: { colour: 0xc3c3c4 }, ...STEP },
   ],
   flights: [
+    // The land lies a storey under MA's lowest floor at the kerb, so the way in from the avenue climbs. Told first: the two steps at the door lie on its landing.
+    {
+      from: [92, 43.1],
+      to: [87.6, 43.1],
+      y0: 1.1,
+      y1: 3.6,
+      meets: true, // the pavement falls along its foot
+      width: 5.8,
+      steps: 17,
+      ...EDGE,
+      ...PAVED,
+      rail: { at: [0, 1], colour: 0xc3c3c4 },
+    },
     {
       from: [-8.15, -33],
       to: [-3.35, -33],
@@ -297,19 +310,6 @@ export const entrances = {
       ...STEP,
       colour: 0xb6b4b5,
       rail: { at: [1], colour: 0xc3c3c4 },
-    },
-    // The land lies a storey under MA's lowest floor at the kerb, so the way in from the avenue climbs.
-    {
-      from: [92, 43.1],
-      to: [87.6, 43.1],
-      y0: 1.1,
-      y1: 3.6,
-      meets: true, // the pavement falls along its foot
-      width: 5.8,
-      steps: 16,
-      ...EDGE,
-      ...PAVED,
-      rail: { at: [0, 1], colour: 0xc3c3c4 },
     },
   ],
 };
