@@ -258,6 +258,7 @@ function build(world) {
     drawn = 0;
   const near = Promise.all([campusStands, odeon.first]).then(() => (stands = true)),
     country = createFarCountry({ parent: group, workers, after: near, trees: AROUND_TREES, uniforms: { uNight: kit.uniforms.uNight, uAwake: kit.glass.uAwake }, renderer, camera }); // prettier-ignore
+  world.farLand = country;
   world.followLevel({ houses: true }, country.setLevel);
   frame = (seconds, people) => {
     const others = people?.movers.flatMap(({ bodies }) => bodies);

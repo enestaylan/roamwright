@@ -11,7 +11,7 @@ import { hangDoor } from '../geometry/premises/hung-ways.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { EYE, goTo, visit } from './visit-building.js';
 
-test('the four faculty approaches and the return to T meet their treads at both ends', () => {
+test('the faculty approaches and the return to T meet their treads at both ends', () => {
   const ground = campusGround(plans),
     land = layCountry(ground),
     faults = [],
@@ -22,8 +22,8 @@ test('the four faculty approaches and the return to T meet their treads at both 
     approaches = groundAround(plan, around).flights,
     fronts = approaches.filter(f => !f.isRamp),
     west = fronts.find(f => f.steps === 16);
-  assert.equal(fronts.length, 4);
-  assert.equal(approaches.length, 6);
+  assert.equal(fronts.length, 5);
+  assert.equal(approaches.length, 7);
   assert.ok(fronts.every(flight => flight.rail && flight.cheeks));
   assert.equal(west.width, 10);
   assert.deepEqual(west.rail.at, [0.5]);
@@ -35,6 +35,7 @@ test('the four faculty approaches and the return to T meet their treads at both 
     y1,
     steps,
     isRamp,
+    meets,
   } of [...approaches, corner]) {
     const length = Math.hypot(a - x, b - z),
       dx = (a - x) / length,
@@ -45,9 +46,11 @@ test('the four faculty approaches and the return to T meet their treads at both 
     );
     for (const side of [-0.75, 0.75]) {
       const sample = (d, y) => near(x + dx * d - dz * side, z + dz * d + dx * side, y);
-      sample(-0.22, y0);
+      if (!meets) sample(-0.22, y0);
       if (isRamp) for (const u of [0.1, 0.5, 0.9]) sample(length * u, y0 + (y1 - y0) * u);
-      else for (let step = 1; step <= steps; step++) sample(((step - 0.5) * length) / steps, y0 + ((y1 - y0) * step) / steps);
+      else
+        // (the lowest steps of one that meets a sloping street run out in its paving)
+        for (let step = meets ? 5 : 1; step <= steps; step++) sample(((step - 0.5) * length) / steps, y0 + ((y1 - y0) * step) / steps);
       sample(length + 0.22, y1);
     }
   }

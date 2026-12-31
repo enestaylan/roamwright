@@ -221,6 +221,7 @@ const jobs = farCountryJobs(() => ({ hole: { x0: -600, z0: -600, x1: 600, z1: 60
   workers = { run: async (job, input) => jobs[job](input) },
   uniforms = { uNight: { value: 0 }, uAwake: { value: new THREE.Vector2(0.6, 0.2) } },
   country = createFarCountry({ parent: worldGroup, workers, uniforms, renderer, camera, size: 256 });
+world.farLand = country; // for `createWorld`: names of what lies out there wait until it stands
 country.setLevel({ reach: 0.7 }); // `world.followLevel({ houses: true }, country.setLevel)`
 country.update(1 / 60); // every frame
 ```
