@@ -29,7 +29,7 @@ import { beginLandTiles, layCountry, takeLandTiles } from '../../geometry/ground
 import { createLaidCover } from '../../geometry/ground/laid-cover.js';
 import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
-import { cityUniforms, createCityMaterial } from '../towns/city-material.js';
+import { cityUniforms, coverUnderSky, createCityMaterial } from '../towns/city-material.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { createBasinWater } from '../water/basin-water.js';
 import { createSimpleWater } from '../water/water-simple.js';
@@ -208,6 +208,7 @@ export async function createLaidLand({
       if (!air) return;
       uniforms.uNight.value = 1 - Math.min(1, Math.max(0, air.day));
       uniforms.uWet.value = air.wet ?? 0;
+      if (air.zenith) coverUnderSky(uniforms, air.zenith);
     },
     dispose() {
       nearby?.dispose();
