@@ -188,6 +188,23 @@ function wayToHouse(outline, [x, z], [ux, uz]) {
 }
 
 /**
+ * The decks of a house under which nothing can stand: no bush, no tree and nobody.
+ *
+ * @param {object} plan As `readBuilding` takes it, with its `decks` in `around`.
+ * @param {(x: number, z: number) => number} heightAt The land, metres.
+ * @param {number} [room=3] Metres between the land and a deck's underside from which on it counts as open.
+ * @returns {number[][][]} Their outlines in the world.
+ */
+export function lowDecks({ at: [x0, z0] = [0, 0], y = 0, turn = 0, around }, heightAt, room = 3) {
+  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+  return (around?.decks ?? []).flatMap(({ outline, y: top = 0, thick = 0.2 }) => {
+    const points = outline.map(([x, z]) => [x0 + x * cos + z * sin, z0 - x * sin + z * cos]),
+      land = Math.max(...points.map(([x, z]) => heightAt(x, z)));
+    return y + top - thick < land + room ? [points] : [];
+  });
+}
+
+/**
  * What a house needs of the ground: its steps, its ramps, its paving, and the levels the land comes to before them.
  *
  * An apron with `meet: [1, 0, 4, 0]` stays at its own level to local x = 1 and slopes into the existing land by x = 4.

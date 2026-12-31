@@ -71,6 +71,8 @@ export const entrances = {
     ...atDoor([34.2, -22.7, 0], { lamps: false }),
     ...atDoor([22.1, 53.05, 0], { wide: 5, y: 3.9, lamps: false }),
     ...atDoor([82.7, 43.1, EAST], { wide: 2.5, lamps: false }),
+    // three pale lights round the column before MA (inside/101)
+    { thing: 'twinSpot', color: 0xe6e7e6, y: 2.15, places: [[84.56, 46.3, 0], [84.91, 45.95, EAST], [84.56, 45.6, Math.PI]] }, // prettier-ignore
     // The two plates over the west steps are much paler than the pair on the terrace (south-middle 83 and 84).
     faculty(HUMANITIES, [-3.35, -35.65, WEST], 3.83, 3, 1, 0xa2adb5, BRONZE),
     faculty(ECONOMICS, [-3.35, -30.93, WEST], 3.83, 3, 1, 0xa5bfd7, 0xffffff),
@@ -255,9 +257,8 @@ export const entrances = {
     // From the avenue one goes down to MA. Told first: the paving of its forecourt lies at their foot.
     {
       ...{ from: [89.3, 44.9], to: [92.2, 44.9], y0: 0, y1: 1.2, width: 7, steps: 9 },
-      ...EDGE,
-      ...PAVED,
-      rail: { at: [1], colour: 0xc3c3c4 },
+      ...{ ...EDGE, ...PAVED, asBuilt: 'south-middle/49' }, // one pale rail, on the side of the windows
+      rail: { at: [0], colour: 0xc3c3c4 },
     },
     // From V's higher ground two flights come down to it. The map draws the path without steps; the photograph has a dark rail there (south-middle 49), their number is ours.
     ...[

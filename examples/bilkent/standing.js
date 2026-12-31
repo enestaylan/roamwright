@@ -3,8 +3,9 @@
  * asked at every step: a worker that has laid the ground does it (`worker.js`).
  * @module
  */
-import { solidsAround } from 'roamwright/geometry/premises/around-house.js';
+import { lowDecks, solidsAround } from 'roamwright/geometry/premises/around-house.js';
 import { clearOfSigns, treeStems } from 'roamwright/geometry/maps/map-woods.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
 import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
@@ -96,8 +97,14 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z) && !isPlayedO
 export function standingOn({ surfaceAt, groundAt }, roads) {
   const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
     isSoft = (x, z) => !isOdeon(x, z) && isSoil(surfaceAt(x, z)),
+    roofed = plans.flatMap(plan => lowDecks(plan, groundAt)),
     isOpen = (x, z) =>
-      isOutside(x, z) && !isPlayedOn(x, z) && isSoft(x, z) && !isPlantedHere(x, z) && Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
+      isOutside(x, z) &&
+      !roofed.some(points => insidePolygon(points, x, z)) &&
+      !isPlayedOn(x, z) &&
+      isSoft(x, z) &&
+      !isPlantedHere(x, z) &&
+      Math.hypot(x - DRUM.x, z - DRUM.z) > DRUM.r,
     crossed = everyCrossing(),
     placed = [...known, ...EXTRA_BLOCKS],
     byWays = furniture({ standing: [...placed, ...yardPlaces], crossings: crossed, isFree: isOpen, surfaceAt, heightAt: groundAt }),

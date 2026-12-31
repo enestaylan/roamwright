@@ -116,13 +116,22 @@ const AT_BENCH = { before: 1.1, half: 0.9 }; // metres: the feet at most, and it
 // the two that face each other in the porch of the Health Centre (south-middle/133)
 const HEALTH_PORCH = [{ x: -5.63, z: 82.45, looks: -0.05 }, { x: -5.85, z: 86.45, looks: Math.PI - 0.05 }]; // prettier-ignore
 
+// Before MA two benches stand against the wall in green, in line with the front (south-middle/49, inside/101).
+const BUSINESS_FORECOURT = [{ x: 95.76, z: 200.7, looks: Math.PI / 2 - 0.05 }, { x: 95.68, z: 202.4, looks: Math.PI / 2 - 0.05 }]; // prettier-ignore
+
 const SQUARE_BENCHES = readMapLine(POINTS.benches)
   .map(([x, z]) => {
     const isByPool = Math.abs(x + 30) < 14 && z > 20 && z < 56;
     const looks = isByPool ? Math.atan2(POOL[0] - x, POOL[1] - z) : Math.PI / 2;
     return { ...offBrink(level('terrace').points, { x, z, yaw: looks }, AT_BENCH), looks };
   })
-  .concat({ x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 }, HEALTH_PORCH, libraryBenches, centerGrounds.benches);
+  .concat(
+    { x: DRUM.x + DRUM.r + 1.07, z: DRUM.z - 1.1, looks: Math.PI - 0.28 },
+    HEALTH_PORCH,
+    BUSINESS_FORECOURT,
+    libraryBenches,
+    centerGrounds.benches,
+  );
 
 /** The benches: where each stands and `looks`, radians, 0 to the south: to the pool or to the walk before it, and those by the dormitories. */
 export const BENCHES = [...SQUARE_BENCHES, ...BENCHES_HERE];

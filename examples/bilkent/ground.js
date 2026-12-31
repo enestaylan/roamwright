@@ -58,6 +58,7 @@ import { LEVEL_HERE, groundsHere } from './dorms/sports-ground.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
 import { courtGround } from './lojmans/courts.js';
 import { CLEARING, LOWER_COVER, LOWER_GRASS, LOWER_WALL } from './around/lower-bank.js';
+import { SLOT } from './around/slot-path.js';
 import { DRY_DITCH, VERGE_COVER, VERGE_GRASS } from './around/eastern-verge.js';
 import { HILL_COVER, HILL_GRASS, HILL_TRACKS } from './around/east-hill.js';
 import { GARDEN_TRACKS } from './around/market-bank.js';
@@ -337,6 +338,7 @@ export function campusGround(plans) {
         bank: 2,
       },
       LOWER_WALL.grade,
+      SLOT,
       DRY_DITCH,
       ...LEVELS.filter(level => !level.firm).map(({ name, ...level }) => ({ blend: 3, ...level })),
       ...staffGrades(),

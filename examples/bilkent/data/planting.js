@@ -388,6 +388,9 @@ export const BY_EE = {
 
 /** Measured separately from the rows along the roads. Each group shares a size relative to its mature tree. */
 export const RESEARCH_TREES = [
+  // Three broad dark conifers and a small tree before the blind east wall of V.
+  ['blueSpruce', 0.62, '102.2,243.4 102.6,239.6 102.7,235.4'],
+  ['ash', 0.4, '102.8,231.9'],
   // The west verge and the planted pocket below the pylon; south of them stands the row of `DRY_GROUND`.
   ['blackPine', 0.67, '-193.8,139.1'],
   ['ash', 0.56, '-193,145.7 -192.1,152.6 -191.2,159.1 -190.35,165.8 -189.6,171.6'],
@@ -621,6 +624,8 @@ export const TREELESS = [
   ...OPEN_GRASS,
   // Between the plums at 78 the low junipers leave its numbered canopy in view from the steps.
   '-249,442 -227,439.8 -227,448.4 -249,451.4',
+  // From the street one looks in between V and MA.
+  '98,203 108.5,203 107.5,229 101,229',
 ];
 
 /** Only the surveyed trees of BY_EE stand between the east front and the car park. */
