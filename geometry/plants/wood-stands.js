@@ -8,7 +8,7 @@
  * const hill = [[0, 0], [60, 0], [60, 40], [0, 40]],
  *   plants = standWoods(
  *     [
- *       { points: hill, kinds: { blackPine: 4, ash: 1 }, apart: 5, size: [0.8, 1.2] },
+ *       { points: hill, kinds: { blackPine: 4, ash: 1 }, apart: 5, ageSpan: 24, size: [0.8, 1.2] },
  *       { points: hill, kinds: { bush: 1 }, apart: 2.4, size: [0.5, 1], kept: 0.4 }, // its undergrowth, between the stems of what is told before it
  *     ],
  *     { isOpen: (x, z) => x > 6, seed: 3 },
@@ -21,6 +21,7 @@
  * @need a wood, a grove, a planted slope or undergrowth within an outline
  * @module
  */
+import { createNoise } from '../../math/numbers/noise.js';
 import { mulberry32 } from '../../math/numbers/random.js';
 import { insidePolygon } from '../../math/plane/polygon.js';
 import { checkWholeRows } from '../../runtime/kinds/check-rows.js';
@@ -34,6 +35,7 @@ export const STAND_FIELDS = Object.freeze({
   kinds: 'object', // each kind and its share of the stand, in any measure
   apart: 'number', // metres from one to the next, about
   size: 'numbers', // from and up to, times the kind as grown
+  'ageSpan?': 'number', // metres across a patch of similarly grown trees, 0 for independent sizes
   'kept?': 'number', // the share of the places that are taken, 0 to 1; all
   'rows?': 'number', // radians the rows run at from x towards z, for what was planted by a line; without it, by chance
   'loose?': 'number', // how far each stands from its place in the pattern, as a share of `apart`
@@ -69,9 +71,10 @@ const ownOf = (i, j, seed) => mulberry32((i * 73856093) ^ (j * 19349663) ^ (seed
 export function standWoods(stands, { isOpen = () => true, seed = 1 } = {}) {
   checkWholeRows('standWoods', 'stands', stands, STAND_FIELDS);
   const plants = [],
-    stood = new PointBuckets(plants, 6);
+    stood = new PointBuckets(plants, 6),
+    { vnoise } = createNoise(seed);
   stands.forEach((stand, number) => {
-    const { points, holes = [], kinds, apart, size, kept = 1, rows, clear = apart / 2 } = stand,
+    const { points, holes = [], kinds, apart, size, ageSpan = 0, kept = 1, rows, clear = apart / 2 } = stand,
       isInRows = rows !== undefined,
       { loose = isInRows ? LOOSE.rows : LOOSE.chance, groups = isInRows ? 0 : 0.6 } = stand;
     if (!(apart > 0)) throw new RangeError(`standWoods: stands[${number}] has the apart ${apart}, which is not over 0`);
@@ -97,7 +100,9 @@ export function standWoods(stands, { isOpen = () => true, seed = 1 } = {}) {
         const kind = kindOf(
           pick < groups ? ownOf(Math.floor(x / far), Math.floor(z / far), seed + number) : (pick - groups) / (1 - groups),
         );
-        plants.push({ kind, x, z, size: size[0] + (size[1] - size[0]) * grown, stand: number });
+        // Adjacent years of planting meet gradually. Keep some individual variation even inside a single cohort.
+        const age = ageSpan > 0 ? 0.34 * grown + 0.66 * vnoise(x / ageSpan, z / ageSpan, number) : grown;
+        plants.push({ kind, x, z, size: size[0] + (size[1] - size[0]) * age, stand: number });
       }
   });
   return plants;

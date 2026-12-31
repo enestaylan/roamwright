@@ -66,6 +66,7 @@ export function createFarCountry({
   let reach = 1,
     lamps = null,
     traffic = null,
+    scatter,
     stands = false,
     gone = false;
   group.name = 'far country';
@@ -97,8 +98,9 @@ export function createFarCountry({
     const painted = paintedLand({ ...net, dots, size, uniforms: { uNight, uShown } });
     group.add(painted.mesh);
     parts.push(painted);
+    scatter = hills.horizon.scatter;
     if (!hills.index.length) return;
-    const horizon = horizonHills({ ...hills, uniforms: { uShown } });
+    const horizon = horizonHills({ ...hills, ...hills.horizon, uniforms: { uShown } });
     group.add(horizon.mesh);
     parts.push(horizon);
   }
@@ -131,6 +133,13 @@ export function createFarCountry({
       parts.push(traffic);
     }),
   ]).then(() => {
+    // All parts first appear together. Set the air on their shared materials before the first compile.
+    if (scatter && !gone) {
+      const gain = `vec3(${scatter.map(channel => channel.toFixed(4)).join(',')})`;
+      group.traverse(({ material }) => {
+        if (material?.fog && !material.defines?.HAZE_SCATTER) material.defines = { ...material.defines, HAZE_SCATTER: gain };
+      });
+    }
     drop();
     stands = true;
   });

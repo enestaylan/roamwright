@@ -44,7 +44,7 @@ export const gardenSteps = {
       from: [131.02, 75.29],
       to: [134.62, 75.35],
       y0: TERRACE,
-      y1: 1.53,
+      y1: 1.505,
       width: 3.6,
       steps: 10,
       surface: 'granite',
@@ -56,7 +56,7 @@ export const gardenSteps = {
   aprons: [
     // Hold both ends level all the way to the court and the lowered kerb.
     {...STONE,y:TERRACE,outline:[[130.6,73.49],[130.6,77.09],[131.02,77.09],[131.02,73.49]]}, // prettier-ignore
-    {...STONE,y:1.53,outline:[[134.62,73.55],[134.62,77.15],[136.6,77.15],[136.6,73.55]]}, // prettier-ignore
+    {...STONE,y:1.505,outline:[[134.62,73.55],[134.62,77.15],[136.6,77.15],[136.6,73.55]]}, // prettier-ignore
     ...runs.map(([a, b], i) => ({
       ...STONE,
       edge: EDGE,

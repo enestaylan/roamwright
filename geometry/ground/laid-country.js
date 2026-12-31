@@ -143,7 +143,7 @@ function roundOf(
     plain: () =>
       (plain ??= layGround({
         ...laid,
-        areas: [...[...areas, ...ways].map(area => ({ ...area, edge: false })), ...pools],
+        areas: [...[...areas, ...ways].map(area => ({ ...area, edge: null })), ...pools], // (no stones, but the step between two levels: else one sees the sky there)
         cell,
         within: (x, z) => isInner(x, z) || !has(x, z),
         tile: side,

@@ -3850,6 +3850,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `choicesOf` of `geometry/people/crowd-own.js`: [its smallest example](geometry-people-a-f.md#no-two-people-of-a-crowd-with-the-same-face-build-hair-and-clothes).
 
+## Nobody ever seen sitting on a chair that is not there yet
+
+`createPlacesLaid` of `motion/visitor/places-laid.js`: [its smallest example](motion-visitor.md#nobody-ever-seen-sitting-on-a-chair-that-is-not-there-yet).
+
 ## Nobody who walks or stands before the eye as a world opens
 
 `keptBefore` of `motion/towns/kept-free.js`: [its smallest example](motion-towns.md#nobody-who-walks-or-stands-before-the-eye-as-a-world-opens).
