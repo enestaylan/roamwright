@@ -20,6 +20,7 @@ import {
   ARTS_PARK,
   BEDS,
   COMMITTEE_PARK,
+  EE_PARK,
   LOWER_PARK,
   MARKET_PARK,
   BLOCK_PARK,
@@ -176,6 +177,15 @@ function markingsOf(lot, isFree, aisles) {
     };
   // One bay, nose to the bank, clear of the white wall of the stair: the asphalt runs on under it (north/89).
   if (lot === STAIR_PARK) return { aisles: [{ line: readMapLine('192.6,-337.2 192.6,-334.65'), width: 3 }] };
+  // two rows with their noses to the hedge and to the island, open where one drives in (north/90)
+  if (lot === EE_PARK)
+    return {
+      aisles: [{ line: readMapLine('189.3,-319 189.3,-297.4'), width: 4.6 }],
+      isFree: (x, z) => (x < 190 || z < -310.2 || z > -304.8) && isFree(x, z),
+      bay: [2.5, 4.9],
+      arrows: 0,
+      wear: 0.2,
+    };
   if (lot === COMMITTEE_PARK) return { parallel: true, colour: YELLOW };
   if (lot !== MARKET_PARK) return {};
   // Cars face the bank on the north and east edges. Keep the turn in from the road clear (north/26).
@@ -349,7 +359,7 @@ export function onRoads(crossings) {
       edge: { width: 0.19, surface: 'granite', colour: 0xb6afa3 },
     },
     ...LOT_ISLANDS.map(({ points }) => ({
-      ...{ points, surface: 'soil', colour: 0x7d6a52, wear: 0.6, rise: -KERB + 0.05 },
+      ...{ points, surface: 'soil', colour: 0x9c8a70, wear: 0.6, rise: -KERB + 0.05 },
       edge: { width: 0.24, rise: 0.13, surface: 'granite', colour: 0xb3aa9a },
     })),
     ...roads.flatMap((road, i) => {

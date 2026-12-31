@@ -10,6 +10,7 @@ import { markSeed, roadMarks } from 'roamwright/geometry/ground/road-marks.js';
 import { hatchedCorner, roadHump } from 'roamwright/geometry/ground/road-symbols.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { createOutlineField } from 'roamwright/math/plane/outline-field.js';
+import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { hasPaintedRing, isReservation } from './center/avenue.js';
 import { HOUSES } from './data/houses.js';
 import { CHARGING_BAYS } from './data/map.js';
@@ -21,11 +22,11 @@ export const KERB = 0.13;
 /** Metres across the stone along it, which lies behind the asphalt's edge. */
 export const KERB_WIDTH = 0.18;
 /** The asphalt: old, paled by sun and dust, and how bright it shows through worn paint. */
-export const ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.85, seed: 0, colour: 0xb0ada6, group: 'road' };
+export const ASPHALT = { surface: 'asphalt', rise: -KERB, wear: 0.85, seed: 0, colour: 0xc2bfb7, group: 'road' };
 /** How every line and symbol on that asphalt lies and looks: on the road, not on the land, half worn off, the pale asphalt showing through. */
-export const PAINT = { rise: -KERB, under: 0.4, wear: 0.5 };
+export const PAINT = { rise: -KERB, under: 0.6, wear: 0.24, colour: 0xfbf9f2 };
 /** The yellow of kerb lines and humps, sRGB, as the sun has bleached it on the photographs. */
-export const YELLOW = 0xf0ca5e;
+export const YELLOW = 0xffd88a;
 
 // The island at the west car park has an asphalt footway edged with a grey strip and a planted half.
 // The dry earth beside the southern lot runs up to its first bays.
@@ -45,29 +46,46 @@ export const RESEARCH_VERGES = [
 
 /** The six-sided pavers of the medians and of the walks along 8. Cadde: the row of `fans` the setts of seed 8 are laid by. */
 export const HEXAGONS = { pattern: 'hexagons', sett: 0.23, joint: 0.007, dark: 0.42, relief: 0.003, spread: 0.2, hues: 0.35, moss: 0.5 };
-const PAVERS = { surface: 'setts', seed: 8, colour: 0xb3aea3, wear: 0.6, group: 'paving' },
+/** Cast pavers of 11 by 22 cm that hold one another by a step in their long sides: the row of `fans` for seed 9. */
+export const INTERLOCKED = {
+  pattern: 'interlocked',
+  sett: 0.112,
+  joint: 0.006,
+  dark: 0.36,
+  relief: 0.003,
+  spread: 0.16,
+  hues: 0.25,
+  moss: 0.35,
+};
+const PAVERS = { surface: 'setts', seed: 8, colour: 0xd0ccbf, wear: 0.6, group: 'paving' },
+  /** The cast pavers that hold one another, on the island where the way from A to V crosses 8. Cadde (south-middle/57): the row of `fans` for seed 9. */
+  LOCKED = { ...PAVERS, seed: 9, colour: 0xb8ab98, wear: 0.7 },
+  LOCKED_AT = readMapLine('125,167'), // a place on each of them
+  /** The island before the west door of EE is a bed (north/25). */
+  PLANTED = { surface: 'soil', colour: 0x6b5642, wear: 0.5, seed: 0 },
+  PLANTED_AT = readMapLine('110.8,-335'),
   STONE = { width: 0.1, colour: 0x8d857b },
   WALKS = {
     // white and grey marble-like slabs, west of the west road
     marble: { surface: 'flags', colour: 0xcfccc4, wear: 0.4, seed: 5, group: 'paving', width: 2, edge: { width: 0.12, colour: 0xc2beb5 } },
     // grey ones, with a row of pale ribbed tiles for who cannot see
     led: { surface: 'flags', colour: 0xa7a49c, wear: 0.4, seed: 2, group: 'paving', width: 2, edge: STONE, strip: { surface: 'flags', seed: 3, colour: 0xd2cec3, wear: 0.4, width: 0.32 } }, // prettier-ignore
-    dark: { surface: 'asphalt', colour: 0x908d86, wear: 0.5, seed: 0, group: 'paving', width: 1.6, edge: STONE },
+    dark: { surface: 'asphalt', colour: 0xa19e95, wear: 0.5, seed: 0, group: 'paving', width: 1.6, edge: STONE },
     hexagons: { ...PAVERS, width: 2, edge: STONE },
     slabs: { surface: 'flags', colour: 0xa29c92, seed: 1, wear: 0.55, group: 'paving', width: 1.7, edge: STONE },
   },
-  WHITE_EDGE = { width: 0.17, inset: 0.2, wear: 0.4 },
+  WHITE_EDGE = { width: 0.17, inset: 0.2, wear: 0.26, colour: PAINT.colour },
   YELLOW_EDGE = { width: 0.24, inset: 0.18, colour: YELLOW, wear: 0.24 },
   // along the kerbs where nobody may stop
   YELLOW_BAND = { width: 0.3, inset: 0.12, colour: YELLOW, wear: 0.24 },
   // grit and dust that the rain leaves at the kerb's foot
-  GUTTER = { width: 0.19, colour: 0xc2b69d, wear: 0.66 };
+  GUTTER = { width: 0.19, colour: 0xd2c6ae, wear: 0.66 };
 
 /** @param {number[]} at `[x, z]`, metres. @returns {boolean} Whether it lies among the houses of the staff in the north. */
 export const isOfStaff = ([x, z]) => x > -60 && x < 330 && z < -555 && z > -960;
 const STAFF_STREETS = ['1,-623', '60,-681', '161,-693']; // where the two that have pavements begin on the map, and the one behind the school
 
-const DASHES = { width: 0.13, dash: [2.4, 4.2], wear: 0.36 },
+const DASHES = { width: 0.13, dash: [2.4, 4.2], wear: 0.26 },
   YELLOW_DASHES = { width: 0.15, dash: [2.2, 3.1], colour: YELLOW, wear: 0.2 },
   /** What each kind of road has: `right` and `left` at its kerbs as its line runs, `middle` between its lanes. */
   LOOKS = {
@@ -186,8 +204,10 @@ let dressed = null;
  * @param {(x: number, z: number) => number} [heightAt] The ground as it is levelled, metres; asked for the first time alone.
  * @returns {ReturnType<typeof dressKerbs>}
  */
-export const kerbSides = heightAt =>
-  (dressed ??= dressKerbs({
+export const kerbSides = heightAt => (dressed ??= dressRoads(heightAt));
+
+function dressRoads(heightAt) {
+  const sides = dressKerbs({
     ...{
       kerbs: roadSheet().kerbs.filter(line => !hasPaintedRing(line) && !isReservation(line)),
       roads: through.flatMap(road => NORTHERN_WALKS.get(road) ?? [road]),
@@ -201,7 +221,15 @@ export const kerbSides = heightAt =>
       const slope = Math.hypot(heightAt(x + 0.8, z) - heightAt(x - 0.8, z), heightAt(x, z + 0.8) - heightAt(x, z - 0.8)) / 1.6;
       return slope < STEEP;
     },
-  }));
+  });
+  for (const island of sides.islands)
+    for (const [look, places] of [
+      [LOCKED, LOCKED_AT],
+      [PLANTED, PLANTED_AT],
+    ])
+      if (places.some(([x, z]) => insidePolygon(island.points, x, z))) Object.assign(island, look);
+  return sides;
+}
 
 /**
  * The road nearest to a place, and how it runs there.
