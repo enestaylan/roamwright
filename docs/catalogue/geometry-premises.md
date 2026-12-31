@@ -152,7 +152,7 @@ buildHallLanternOutside(faces, room.lantern); // as `buildOutside` does for the 
 
 ## A dormitory, a hostel or a barracks with all its floors, told as a table and not as code
 
-`residenceHouse` of `geometry/premises/residence-plan.js` ([Parts](part.md)). A whole residence told as data: the cuts of each floor, with rows of bedrooms that find their own walls between the windows, rooms whose use changes from floor to floor, passages open to one another, and the finish of a room by what it is for. Worker-safe.
+`residenceHouse` of `geometry/premises/residence-plan.js` ([Groups and places](place.md)). A whole residence told as data: the cuts of each floor, with rows of bedrooms that find their own walls between the windows, rooms whose use changes from floor to floor, passages open to one another, and the finish of a room by what it is for. Worker-safe.
 
 ```js
 import { residenceHouse } from 'roamwright/geometry/premises/residence-plan.js';
@@ -1087,7 +1087,7 @@ build(new CityFaces(), new CityFaces()); // the small ones and the roof's, into 
 
 ## The bedrooms of a dormitory, a hostel or a barracks along their corridor; a closed house opened with rooms
 
-`linesBetween` of `geometry/premises/residence-floor.js` ([Parts](part.md)). The floors of a house where many live: bedrooms in a row along a corridor, each with its own window, its bed on the other side than the next one's, and a closed shell opened to them without a change to its fronts. All of it is data for `readBuilding`. Worker-safe.
+`linesBetween` of `geometry/premises/residence-floor.js` ([Groups and places](place.md)). The floors of a house where many live: bedrooms in a row along a corridor, each with its own window, its bed on the other side than the next one's, and a closed shell opened to them without a change to its fronts. All of it is data for `readBuilding`. Worker-safe.
 
 ```js
 import { bedroomsAlong, linesBetween, openShell } from 'roamwright/geometry/premises/residence-floor.js';
@@ -1479,7 +1479,7 @@ buildShutDoor(faces, { u0: 5, u1: 6.8, v0: 0, v1: 2.2 }, { thick: 0.35, leaves: 
 
 ## The small things of a student residence, a hostel or a boarding house
 
-`residenceDressing` of `geometry/premises/residence-dressing.js` ([Parts](part.md)). What hangs on the walls of a house where many live: curtains and radiators at every window, a plate beside each door, notices and extinguishers along the corridors.
+`residenceDressing` of `geometry/premises/residence-dressing.js` ([Groups and places](place.md)). What hangs on the walls of a house where many live: curtains and radiators at every window, a plate beside each door, notices and extinguishers along the corridors.
 
 ```js
 import { residenceDressing } from 'roamwright/geometry/premises/residence-dressing.js';

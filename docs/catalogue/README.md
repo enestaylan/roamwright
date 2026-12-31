@@ -713,7 +713,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a door that slides open for whoever comes, as a shop's or a station's](motion-rooms.md#a-door-that-slides-open-for-whoever-comes-as-a-shops-or-a-stations): `createDoorSliding`
 - [a door, a gate or a shutter that opens and shuts on a cue](motion-rooms.md#a-door-a-gate-or-a-shutter-that-opens-and-shuts-on-a-cue): `createCalledDoor`
 - [a door, a lift or a drawbridge that moves through set places](motion-machines.md#a-door-a-lift-or-a-drawbridge-that-moves-through-set-places): `createSetMotion`
-- [a dormitory, a hostel or a barracks with all its floors, told as a table and not as code](geometry-premises.md#a-dormitory-a-hostel-or-a-barracks-with-all-its-floors-told-as-a-table-and-not-as-code): `residenceHouse`
 - [a double-deck bus, open or closed](geometry-vehicles.md#a-double-deck-bus-open-or-closed): `upperDeck`
 - [a dragon far off that costs next to nothing](rendering-animals.md#a-dragon-far-off-that-costs-next-to-nothing): `wearRemoteSkin`
 - [a dragon on four legs with wings, in numbers I can change](geometry-animals.md#a-dragon-on-four-legs-with-wings-in-numbers-i-can-change): `DRAKE`
@@ -1670,7 +1669,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the back and the roof of a large house that do not look new from the box](geometry-premises.md#the-back-and-the-roof-of-a-large-house-that-do-not-look-new-from-the-box): `houseServices`
 - [the beasts of my world shaded by its own noise, or its own breeds given to a builder](geometry-animals.md#the-beasts-of-my-world-shaded-by-its-own-noise-or-its-own-breeds-given-to-a-builder): `animalNoise`
 - [the bed of a dried sea, its old shorelines, salt pans and dunes](geometry-land-g-l.md#the-bed-of-a-dried-sea-its-old-shorelines-salt-pans-and-dunes): `createDryBasin`
-- [the bedrooms of a dormitory, a hostel or a barracks along their corridor; a closed house opened with rooms](geometry-premises.md#the-bedrooms-of-a-dormitory-a-hostel-or-a-barracks-along-their-corridor-a-closed-house-opened-with-rooms): `linesBetween`
 - [the bend a running herd takes to get from one place to another](motion-herds.md#the-bend-a-running-herd-takes-to-get-from-one-place-to-another): `bezier`
 - [the blade of a scythe or a sickle; the pegs on a scythe's shaft](geometry-props-m-r.md#the-blade-of-a-scythe-or-a-sickle-the-pegs-on-a-scythes-shaft): `sweptBlade`
 - [the body of a car, a van or a bus, or a closed box to carry goods in](geometry-vehicles.md#the-body-of-a-car-a-van-or-a-bus-or-a-closed-box-to-carry-goods-in): `cargoBox`
@@ -1773,7 +1771,6 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [the shut glass door of a house nobody goes into, with its frame and its leaves](geometry-premises.md#the-shut-glass-door-of-a-house-nobody-goes-into-with-its-frame-and-its-leaves): `buildShutDoor`
 - [the skeleton of a great beast or a dragon, standing](geometry-props-s-z.md#the-skeleton-of-a-great-beast-or-a-dragon-standing): `standingBones`
 - [the skull of a great bird or a beaked lizard, the bones of a wing or a tail on the ground](geometry-props-a-f.md#the-skull-of-a-great-bird-or-a-beaked-lizard-the-bones-of-a-wing-or-a-tail-on-the-ground): `beakedSkull`
-- [the small things of a student residence, a hostel or a boarding house](geometry-premises.md#the-small-things-of-a-student-residence-a-hostel-or-a-boarding-house): `residenceDressing`
 - [the small tools of a studio of drawing, model making or painting, on its tables and walls](geometry-props-a-f.md#the-small-tools-of-a-studio-of-drawing-model-making-or-painting-on-its-tables-and-walls): `toolBoard`
 - [the span across a vault or a ridge, even one turned across the shorter side](geometry-premises.md#the-span-across-a-vault-or-a-ridge-even-one-turned-across-the-shorter-side): `roofSpan`
 - [the strips of a grid that lie in one outline and not in another](math-plane.md#the-strips-of-a-grid-that-lie-in-one-outline-and-not-in-another): `cellRuns`
@@ -2151,6 +2148,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [a dense crowd round a stage or in deep ranks that is cheap where nobody looks](motion-crowds.md#a-dense-crowd-round-a-stage-or-in-deep-ranks-that-is-cheap-where-nobody-looks): `markCrowdPress`
 - [a domed temple on broad steps, or a cluster of domes and spires](geometry-towns-s-z.md#a-domed-temple-on-broad-steps-or-a-cluster-of-domes-and-spires): `createTownTemple`
 - [a door that lets me in as I walk to it, and puts me outside again on clear ground](runtime-visitor.md#a-door-that-lets-me-in-as-i-walk-to-it-and-puts-me-outside-again-on-clear-ground): `findClearExit`
+- [a dormitory, a hostel or a barracks with all its floors, told as a table and not as code](geometry-premises.md#a-dormitory-a-hostel-or-a-barracks-with-all-its-floors-told-as-a-table-and-not-as-code): `residenceHouse`
 - [a far shore or skyline of roofs, domes and towers](geometry-towns-a-f.md#a-far-shore-or-skyline-of-roofs-domes-and-towers): `buildFarShore`
 - [a farmhouse and its barn about a walled yard](geometry-towns-a-f.md#a-farmhouse-and-its-barn-about-a-walled-yard): `planFarmyard`
 - [a fence of tall sharpened logs round a village, with its gate](geometry-towns-a-f.md#a-fence-of-tall-sharpened-logs-round-a-village-with-its-gate): `buildLogPalisade`
@@ -2496,6 +2494,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [students in the rooms of a building, people in an office, a waiting room, a canteen](motion-towns.md#students-in-the-rooms-of-a-building-people-in-an-office-a-waiting-room-a-canteen): `peopleIndoors`
 - [talk where people meet, quiet rooms, the sound of a court, a bus line and fountains](runtime-sound.md#talk-where-people-meet-quiet-rooms-the-sound-of-a-court-a-bus-line-and-fountains): `createLifeSounds`
 - [the ball of a match somebody watches](rendering-people.md#the-ball-of-a-match-somebody-watches): `createGameBall`
+- [the bedrooms of a dormitory, a hostel or a barracks along their corridor; a closed house opened with rooms](geometry-premises.md#the-bedrooms-of-a-dormitory-a-hostel-or-a-barracks-along-their-corridor-a-closed-house-opened-with-rooms): `linesBetween`
 - [the bodies of my people and beasts made on a worker, not in a frame](geometry-people-a-f.md#the-bodies-of-my-people-and-beasts-made-on-a-worker-not-in-a-frame): `crowdJobs`
 - [the city beyond a quarter: a skyline of towers on a grid, with the known ones in their places](geometry-towns-s-z.md#the-city-beyond-a-quarter-a-skyline-of-towers-on-a-grid-with-the-known-ones-in-their-places): `planSkyline`
 - [the coast and country round a harbour or a beach, seen from the air](geometry-land-s-z.md#the-coast-and-country-round-a-harbour-or-a-beach-seen-from-the-air): `createShoreOutland`
@@ -2548,6 +2547,7 @@ Many together, and where they are: a crowd, a herd, a street, a quarter, a harbo
 - [the same face for somebody in all their clothes and years, and faces for everybody else](geometry-people-g-l.md#the-same-face-for-somebody-in-all-their-clothes-and-years-and-faces-for-everybody-else): `giveKnownPeople`
 - [the shelves and tills of a supermarket, a hardware store, a library's stacks with boards over the aisles](geometry-premises.md#the-shelves-and-tills-of-a-supermarket-a-hardware-store-a-librarys-stacks-with-boards-over-the-aisles): `marketAisles`
 - [the small rooms down both sides of a hallway, one behind each door](geometry-rooms.md#the-small-rooms-down-both-sides-of-a-hallway-one-behind-each-door): `hallwayRooms`
+- [the small things of a student residence, a hostel or a boarding house](geometry-premises.md#the-small-things-of-a-student-residence-a-hostel-or-a-boarding-house): `residenceDressing`
 - [the stone quays of a place from its map, and the water of its rivers](geometry-maps.md#the-stone-quays-of-a-place-from-its-map-and-the-water-of-its-rivers): `buildMapQuays`
 - [the sun's shadows in a hall of many things without drawing every one of them](rendering-premises.md#the-suns-shadows-in-a-hall-of-many-things-without-drawing-every-one-of-them): `isLitBy`
 - [the switches, sockets, blinds, radiators, signs and detectors of every room of a house, without naming their places](geometry-premises.md#the-switches-sockets-blinds-radiators-signs-and-detectors-of-every-room-of-a-house-without-naming-their-places): `dressRoom`

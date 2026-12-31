@@ -714,10 +714,6 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createSetMotion` of `motion/machines/set-motion.js`: [its smallest example](motion-machines.md#a-door-a-lift-or-a-drawbridge-that-moves-through-set-places).
 
-## A dormitory, a hostel or a barracks with all its floors, told as a table and not as code
-
-`residenceHouse` of `geometry/premises/residence-plan.js`: [its smallest example](geometry-premises.md#a-dormitory-a-hostel-or-a-barracks-with-all-its-floors-told-as-a-table-and-not-as-code).
-
 ## A double-deck bus, open or closed
 
 `upperDeck` of `geometry/vehicles/upper-deck.js`: [its smallest example](geometry-vehicles.md#a-double-deck-bus-open-or-closed).
@@ -4542,10 +4538,6 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `createDryBasin` of `geometry/land/land-dry-basin.js`: [its smallest example](geometry-land-g-l.md#the-bed-of-a-dried-sea-its-old-shorelines-salt-pans-and-dunes).
 
-## The bedrooms of a dormitory, a hostel or a barracks along their corridor; a closed house opened with rooms
-
-`linesBetween` of `geometry/premises/residence-floor.js`: [its smallest example](geometry-premises.md#the-bedrooms-of-a-dormitory-a-hostel-or-a-barracks-along-their-corridor-a-closed-house-opened-with-rooms).
-
 ## The bend a running herd takes to get from one place to another
 
 `bezier` of `motion/herds/herd-run-path.js`: [its smallest example](motion-herds.md#the-bend-a-running-herd-takes-to-get-from-one-place-to-another).
@@ -4953,10 +4945,6 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## The skull of a great bird or a beaked lizard, the bones of a wing or a tail on the ground
 
 `beakedSkull` of `geometry/props/beast-bones.js`: [its smallest example](geometry-props-a-f.md#the-skull-of-a-great-bird-or-a-beaked-lizard-the-bones-of-a-wing-or-a-tail-on-the-ground).
-
-## The small things of a student residence, a hostel or a boarding house
-
-`residenceDressing` of `geometry/premises/residence-dressing.js`: [its smallest example](geometry-premises.md#the-small-things-of-a-student-residence-a-hostel-or-a-boarding-house).
 
 ## The small tools of a studio of drawing, model making or painting, on its tables and walls
 

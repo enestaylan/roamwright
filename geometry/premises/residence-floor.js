@@ -15,7 +15,7 @@
  * export const hostel = openShell(shell, { 0: { rooms } });
  * ```
  *
- * @level part
+ * @level place
  * @need the bedrooms of a dormitory, a hostel or a barracks along their corridor; a closed house opened with rooms
  * @module
  */

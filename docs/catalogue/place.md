@@ -134,6 +134,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `findClearExit` of `runtime/visitor/doorways.js`: [its smallest example](runtime-visitor.md#a-door-that-lets-me-in-as-i-walk-to-it-and-puts-me-outside-again-on-clear-ground).
 
+## A dormitory, a hostel or a barracks with all its floors, told as a table and not as code
+
+`residenceHouse` of `geometry/premises/residence-plan.js`: [its smallest example](geometry-premises.md#a-dormitory-a-hostel-or-a-barracks-with-all-its-floors-told-as-a-table-and-not-as-code).
+
 ## A far shore or skyline of roofs, domes and towers
 
 `buildFarShore` of `geometry/towns/far-shore.js`: [its smallest example](geometry-towns-a-f.md#a-far-shore-or-skyline-of-roofs-domes-and-towers).
@@ -1514,6 +1518,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createGameBall` of `rendering/people/game-ball.js`: [its smallest example](rendering-people.md#the-ball-of-a-match-somebody-watches).
 
+## The bedrooms of a dormitory, a hostel or a barracks along their corridor; a closed house opened with rooms
+
+`linesBetween` of `geometry/premises/residence-floor.js`: [its smallest example](geometry-premises.md#the-bedrooms-of-a-dormitory-a-hostel-or-a-barracks-along-their-corridor-a-closed-house-opened-with-rooms).
+
 ## The bodies of my people and beasts made on a worker, not in a frame
 
 `crowdJobs` of `geometry/people/crowd-jobs.js`: [its smallest example](geometry-people-a-f.md#the-bodies-of-my-people-and-beasts-made-on-a-worker-not-in-a-frame).
@@ -1721,6 +1729,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 ## The small rooms down both sides of a hallway, one behind each door
 
 `hallwayRooms` of `geometry/rooms/hallway-rooms.js`: [its smallest example](geometry-rooms.md#the-small-rooms-down-both-sides-of-a-hallway-one-behind-each-door).
+
+## The small things of a student residence, a hostel or a boarding house
+
+`residenceDressing` of `geometry/premises/residence-dressing.js`: [its smallest example](geometry-premises.md#the-small-things-of-a-student-residence-a-hostel-or-a-boarding-house).
 
 ## The stone quays of a place from its map, and the water of its rivers
 

@@ -18,7 +18,7 @@
  * export const hostel = residenceHouse(shell, { floors: [ground] }); // rooms 101 to 104
  * ```
  *
- * @level part
+ * @level place
  * @need a dormitory, a hostel or a barracks with all its floors, told as a table and not as code
  * @module
  */

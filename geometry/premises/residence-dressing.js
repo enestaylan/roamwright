@@ -7,7 +7,7 @@
  * const style = { dressing: residenceDressing({ curtain: 0x9c2f2a, notices: ['Quiet hours\n23.00 - 07.00'] }) };
  * ```
  *
- * @level part
+ * @level place
  * @need the small things of a student residence, a hostel or a boarding house
  * @module
  */
