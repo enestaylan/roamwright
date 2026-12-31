@@ -82,7 +82,7 @@ const LAWN = {
         parts: [
           { row: 'z', lines: [-8.8, -1.45], window: -63.5, walk: -59.3, to: 'lobby', first: 41, last: { doors: [{ to: 'lobby', wide: 0.9, at: [-59.3, -2.4] }] } },
           { row: 'z', lines: [-1.45, 3.9], window: -63.5, walk: -59.3, to: 'lobby', first: 42 },
-          { name: 'stairsWest', doors: [{ to: 'lobby', wide: 1.2, at: [-59.3, 4.9] }] },
+          { name: 'stairsWest', doors: [{ to: 'lobby', wide: 0.95, at: [-59.3, 4.6] }] },
         ],
       },
       {
@@ -182,9 +182,9 @@ const BATHS = [{ name: 'wc6', use: 'washroom', doors: ['wayFlat'] }, { name: 'sh
   SOUTH = {
     ...{ cut: 'x', at: [-13, -5.3] },
     parts: [
-      { name: 'stairsSouth', doors: [{ to: 'waySouth', wide: 1.2 }] },
+      { name: 'stairsSouth', doors: [{ to: 'waySouth', wide: 1.1, at: [-13, 16.7] }] },
       {
-        ground: { ...LANDING, doors: [{ to: 'hall', at: [-6.2, 14.4], wide: 1.2 }] },
+        ground: { ...LANDING, doors: [{ to: 'hall', at: [-11.4, 14.4], wide: 1.2 }] },
         above: { ...LANDING, doors: [{ to: 'wayCourt', at: [-6.2, 14.4], wide: 1.2 }] },
       },
       { name: 'lounge', use: 'televisionRoom', doors: ['waySouth'] },
