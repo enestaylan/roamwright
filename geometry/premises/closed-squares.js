@@ -28,6 +28,7 @@ import { buildPlainHouse } from '../towns/plain-house.js';
 import { buildFitting } from '../towns/street-fittings.js';
 import { buildOutside } from './building-outside.js';
 import { readBuilding } from './building-plan.js';
+import { setDown } from './set-down.js';
 import { buildShutDoor } from './shut-doors.js';
 
 const LINED = { off: 0.35, colour: 0x17181a }, // metres behind the face of the walls
@@ -59,26 +60,6 @@ function line(faces, { outline, base, top, fronts }) {
     faces.place(frame);
     faces.panel(0, base, length, top);
   });
-}
-
-// Sets a house's faces where it stands in the world.
-function setDown(body, { at: [x, z], y, turn }) {
-  const { position, normal, faces } = body,
-    corners = faces * 4;
-  const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-  for (let i = 0; i < corners * 3; i += 3) {
-    const [u, w] = [position[i], position[i + 2]];
-    position[i] = x + u * cos + w * sin;
-    position[i + 1] += y;
-    position[i + 2] = z - u * sin + w * cos;
-  }
-  if (turn)
-    for (let i = 0; i < corners * 4; i += 4) {
-      const [u, w] = [normal[i], normal[i + 2]];
-      normal[i] = Math.round(u * cos + w * sin);
-      normal[i + 2] = Math.round(w * cos - u * sin);
-    }
-  return body;
 }
 
 // A body in two: all that is broad, and the faces of bars and beads.
