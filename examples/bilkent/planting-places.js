@@ -65,6 +65,7 @@ import {
   TREES_BY_WALKS,
   WOOD,
 } from './data/planting.js';
+import { LAWN_PLANTS } from './data/side-drives.js';
 import { OPEN_HERE, plantsHere } from './dorms/planting.js';
 import { trees as mosqueTrees } from './mosque/gardens.js';
 import { onMap, TERRACE, west } from './mosque/site.js';
@@ -236,7 +237,8 @@ function firstPlaces(isOpen, seed, clear) {
       for (const [x, z] of spread(points, apart, random))
         if (isOpen(x, z) && lineDistance(rim, x, z) > inside) stand(kinds[Math.floor(pick() * kinds.length)], x, z, sizedBy(pick, size));
   for (const { x, z } of LOT_TREES) stand(LOT_KINDS[Math.floor(pick() * LOT_KINDS.length)], x, z, 0.46 + 0.2 * pick());
-  for (const [name, size, line] of RESEARCH_TREES) for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
+  for (const [name, size, line] of [...RESEARCH_TREES, ...LAWN_PLANTS])
+    for (const [x, z] of readMapLine(line)) stand(name, x, z, size * (0.9 + 0.2 * pick()));
   stand('goldenCypress', 123.56, -432.39, 0.41);
   stand('goldenCypress', 117.33, -426.91, 0.57);
   for (const [name, [line, size]] of Object.entries(BY_EE)) for (const [x, z] of readMapLine(line)) stand(name, x, z, size, true);

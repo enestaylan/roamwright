@@ -50,3 +50,21 @@ test('a mesh fence on a low wall stands on its coping and both follow the slope'
   assert.ok(solids.every(({ points, y0 }) => y0 < 0.9 && points.some(([, z]) => Math.abs(z) > 0.19)));
   assert.throws(() => buildMeshFence(new CityFaces(), { line: [[0, 0], [12, 0]], wall, gates: [{ at: 3 }] }), /no gates/); // prettier-ignore
 });
+
+test('a guide pylon has its head on one side only, and the broad faces of the head look out', () => {
+  const faces = new CityFaces();
+  buildFitting(faces, { kind: 'guidePylon', x: 0, y: 0, z: 0, ax: 1, az: 0, pick: 0.5, high: 6, wide: 1.4, head: [2.3, 1.2], text: 'B' });
+  const corners = cornersOf(faces),
+    [left, right] = span(corners, 0);
+  assert.ok(Math.abs(left + 3) < 1e-3 && right < 0.9);
+  assert.ok(Math.abs(span(corners, 1)[1] - 6) < 1e-6);
+  const { normal } = faces.parts();
+  let broad = 0;
+  for (let i = 0; i < corners.length; i += 4) {
+    const quad = corners.slice(i, i + 4);
+    if (quad.some(([x, , z]) => x > -0.71 || Math.abs(z - quad[0][2]) > 1e-6)) continue;
+    broad++;
+    assert.ok(normal[i * 4 + 2] * quad[0][2] > 0, `a face at ${quad[0]} looks inwards`);
+  }
+  assert.ok(broad >= 14);
+});

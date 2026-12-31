@@ -1039,7 +1039,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a pot, a tankard or a carved cup](geometry-shapes.md#a-pot-a-tankard-or-a-carved-cup): `revolveProfile`
 - [a pouch or a satchel at a belt](geometry-people-a-f.md#a-pouch-or-a-satchel-at-a-belt): `pouch`
 - [a prayer room or a hall of assembly: a rowed carpet, a niche, steps to speak from](geometry-props-a-f.md#a-prayer-room-or-a-hall-of-assembly-a-rowed-carpet-a-niche-steps-to-speak-from): `rowedCarpet`
-- [a prefabricated security cabin at a side gate, and red and white flexible posts along a kerb](geometry-towns-a-f.md#a-prefabricated-security-cabin-at-a-side-gate-and-red-and-white-flexible-posts-along-a-kerb): `DRIVE_THINGS`
+- [a prefabricated security cabin at a side gate, red and white flexible posts along a kerb, a guide pylon at an entrance](geometry-towns-a-f.md#a-prefabricated-security-cabin-at-a-side-gate-red-and-white-flexible-posts-along-a-kerb-a-guide-pylon-at-an-entrance): `DRIVE_THINGS`
 - [a pressure regulator, a round inspection window or a chamber with supply lines](geometry-props-m-r.md#a-pressure-regulator-a-round-inspection-window-or-a-chamber-with-supply-lines): `regulator`
 - [a print shop's machines: etching press, screen printing table, drying rack, plotter, laser cutter](geometry-props-m-r.md#a-print-shops-machines-etching-press-screen-printing-table-drying-rack-plotter-laser-cutter): `etchingPress`
 - [a printed study for a corridor of a faculty, a fair or a laboratory](geometry-props-a-f.md#a-printed-study-for-a-corridor-of-a-faculty-a-fair-or-a-laboratory): `drawStudy`

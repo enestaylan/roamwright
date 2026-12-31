@@ -1,5 +1,5 @@
 /**
- * What stands where a side drive leaves a street of today: the moulded cabin its guard sits in, brought whole on a lorry, and the flexible posts that keep a mouth free. The guard house that is
+ * What stands where a side drive leaves a street of today: the moulded cabin its guard sits in, brought whole on a lorry, the flexible posts that keep a mouth free, and the guide sign of those behind it. The guard house that is
  * built on the spot is `guardHouse` (guard-house.js), the barrier `boom` (parking-boom.js), the cones `cones`. Each is a fitting, made by its name with `buildFitting` (street-fittings.js). Worker-safe.
  *
  * ```js
@@ -12,7 +12,7 @@
  * ```
  *
  * @level part
- * @need a prefabricated security cabin at a side gate, and red and white flexible posts along a kerb
+ * @need a prefabricated security cabin at a side gate, red and white flexible posts along a kerb, a guide pylon at an entrance
  * @module
  */
 import { softBox } from '../builder/city-soft.js';
@@ -110,6 +110,51 @@ export const DRIVE_THINGS = Object.freeze({
     board(0.12, leaf - 0.12, SKID + sill, SKID + head, -0.004, 0.039);
     faces.use(SURFACE.metal, C(STEEL), 0.3);
     board(leaf - 0.1, leaf - 0.05, SKID + 1, SKID + 1.04, -0.03, 0.065);
+  },
+  /**
+   * The guide sign at an entrance: a broad stem that is read along the road, a long head standing out from it to the left with a round end, and the panels of the houses behind it under one another.
+   * @param {import('../builder/city-surface.js').CityFaces} faces
+   * @param {object} [row]
+   * @param {number} [row.high=6] @param {number} [row.wide=1.4] The stem, metres. @param {number} [row.deep=0.42] @param {number} [row.colour=0xf0f0ed] @param {number} [row.wear=0.25] 0 to 1.
+   * @param {number[]} [row.head=[2.3, 1.25]] How far the head stands out from the stem and how high it is. @param {string} [row.text] The mark at its free end. @param {number} [row.ink=0xc2453f]
+   * @param {number} [row.panels=4] @param {number} [row.panel=0xdfe1e0] The panels' colour.
+   */
+  guidePylon(faces, form = {}) {
+    const { high = 6, wide = 1.4, deep = 0.42, colour = 0xf0f0ed, wear = 0.25, head: [out, tall] = [2.3, 1.25] } = form,
+      { text = '', ink = 0xc2453f, panels = 4, panel = 0xdfe1e0 } = form,
+      [half, front] = [wide / 2, deep / 2],
+      [low, over] = [high - 0.35 - tall, high - 0.35],
+      [bend, thick, end] = [Math.min(0.3, tall / 3), front * 0.86, -half - out];
+    faces.use(SURFACE.concrete, C(0x8d8a84), 0.6);
+    faces.slab([-half - 0.12, half + 0.12], [-0.3, 0.06], [-front - 0.12, front + 0.12], SIDE.all);
+    faces.use(SURFACE.paint, C(colour), wear);
+    softBox(faces, { wide, deep, from: 0.06, to: high, round: 0.03 });
+    faces.slab([end + bend, -half], [low, over], [-thick, thick], SIDE.all - SIDE.left - SIDE.right);
+    // its round end, in upright strips from the tip inwards
+    const steps = 6,
+      strip = Array.from({ length: steps + 1 }, (_, i) => {
+        const angle = (i / steps) * (Math.PI / 2);
+        return [end + bend - Math.cos(angle) * bend, Math.sin(angle) * bend];
+      });
+    faces.slab([end, end], [low + bend, over - bend], [-thick, thick], SIDE.left);
+    for (let i = 0; i < steps; i++) {
+      const [[u0, r0], [u1, r1]] = [strip[i], strip[i + 1]],
+        [foot0, foot1, top0, top1] = [low + bend - r0, low + bend - r1, over - bend + r0, over - bend + r1];
+      faces.face([[u0, foot0, thick], [u1, foot1, thick], [u0, top0, thick], [u1, top1, thick]]); // prettier-ignore
+      faces.face([[u1, foot1, -thick], [u0, foot0, -thick], [u1, top1, -thick], [u0, top0, -thick]]); // prettier-ignore
+      faces.face([[u0, top0, thick], [u1, top1, thick], [u0, top0, -thick], [u1, top1, -thick]]); // prettier-ignore
+      faces.face([[u0, foot0, -thick], [u1, foot1, -thick], [u0, foot0, thick], [u1, foot1, thick]]); // prettier-ignore
+    }
+    if (text) {
+      const letters = tall * 0.56;
+      faces.use(SURFACE.paint, C(ink), 0.3);
+      layWriting(faces, text, { u: end + 0.36, v: low + (tall - letters) / 2, high: letters, out: thick + 0.006 });
+    }
+    const room = (low - 1.5) / Math.max(panels, 1);
+    faces.use(SURFACE.paint, C(panel), 0.3);
+    for (let i = 0; i < panels; i++)
+      for (const lies of [[front, front + 0.012], [-front - 0.012, -front]]) // prettier-ignore
+        faces.slab([-half + 0.16, half - 0.16], [1.4 + i * room, 1.4 + (i + 1) * room - 0.12], lies, SIDE.all);
   },
   /**
    * A row of posts that give way to a wheel: a broad foot screwed to the asphalt, a round red stem with white bands.

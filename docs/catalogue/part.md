@@ -2010,9 +2010,9 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `rowedCarpet` of `geometry/props/devotion-parts.js`: [its smallest example](geometry-props-a-f.md#a-prayer-room-or-a-hall-of-assembly-a-rowed-carpet-a-niche-steps-to-speak-from).
 
-## A prefabricated security cabin at a side gate, and red and white flexible posts along a kerb
+## A prefabricated security cabin at a side gate, red and white flexible posts along a kerb, a guide pylon at an entrance
 
-`DRIVE_THINGS` of `geometry/towns/drive-things.js`: [its smallest example](geometry-towns-a-f.md#a-prefabricated-security-cabin-at-a-side-gate-and-red-and-white-flexible-posts-along-a-kerb).
+`DRIVE_THINGS` of `geometry/towns/drive-things.js`: [its smallest example](geometry-towns-a-f.md#a-prefabricated-security-cabin-at-a-side-gate-red-and-white-flexible-posts-along-a-kerb-a-guide-pylon-at-an-entrance).
 
 ## A pressure regulator, a round inspection window or a chamber with supply lines
 

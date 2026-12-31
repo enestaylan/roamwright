@@ -699,9 +699,9 @@ buildClayKiln({ rubble }, { radius: 2, height: 2.5 });
 buildClayOven({ clay: rubble, soot }, { x: 6, z: 2, colour: [0.5, 0.36, 0.22] });
 ```
 
-## A prefabricated security cabin at a side gate, and red and white flexible posts along a kerb
+## A prefabricated security cabin at a side gate, red and white flexible posts along a kerb, a guide pylon at an entrance
 
-`DRIVE_THINGS` of `geometry/towns/drive-things.js` ([Parts](part.md)). What stands where a side drive leaves a street of today: the moulded cabin its guard sits in, brought whole on a lorry, and the flexible posts that keep a mouth free. The guard house that is built on the spot is `guardHouse` (guard-house.js), the barrier `boom` (parking-boom.js), the cones `cones`. Each is a fitting, made by its name with `buildFitting` (street-fittings.js). Worker-safe.
+`DRIVE_THINGS` of `geometry/towns/drive-things.js` ([Parts](part.md)). What stands where a side drive leaves a street of today: the moulded cabin its guard sits in, brought whole on a lorry, the flexible posts that keep a mouth free, and the guide sign of those behind it. The guard house that is built on the spot is `guardHouse` (guard-house.js), the barrier `boom` (parking-boom.js), the cones `cones`. Each is a fitting, made by its name with `buildFitting` (street-fittings.js). Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
@@ -712,7 +712,7 @@ DRIVE_THINGS.guardCabin(faces, { text: 'SECURITY', door: 1.9 }); // its door sta
 // or by its name, where it stands: buildFitting(faces, { kind: 'flexPosts', x: 6, y: 0, z: 0, ax: 1, az: 0, pick: 0.5, count: 5, apart: 1.5 });
 ```
 
-**In `DRIVE_THINGS`:** `guardCabin`, `flexPosts`.
+**In `DRIVE_THINGS`:** `guardCabin`, `guidePylon`, `flexPosts`.
 
 ## A quarter of a town on fire, seen from above it
 

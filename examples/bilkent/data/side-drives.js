@@ -34,6 +34,9 @@ export const DRIVE_THINGS = [
   { ...BAR, x: 1223.2, z: -1156.9, ax: -0.36, az: -0.93, long: 7, size: [0.34, 0.34, 1.05], box: RED, colour: WHITE, stripe: 0.3, stripeColour: RED },
   { kind: 'flexPosts', count: 9, apart: 3.1, x: 1235.2, z: -1189, ax: 0.255, az: 0.967, pick: 0.6 },
   { kind: 'flexPosts', count: 4, apart: 2.2, x: 1279.6, z: -592.6, ax: 0.99, az: -0.09, pick: 0.2 }, // at the hotel's lawn (road/23)
+  // the hotel's sign, read by who comes from the north, and the stop sign for who leaves (road/23)
+  { kind: 'guidePylon', text: 'B', high: 5.8, wide: 1.4, head: [2.2, 1.15], x: 1288, z: -573, ax: -0.98, az: 0.2, pick: 0.5, solid: [0.7, 0.21, 5.8] },
+  { kind: 'roadSign', face: 'stop', text: 'DUR', up: 2.1, x: 1279.7, z: -588, ax: 0.1, az: 0.995, pick: 0.5, solid: [0.06, 0.06, 2.4] },
 ]; // prettier-ignore
 
 /** The garden between both drives of the offices: green mesh on a low wall of stone (road/17). */
@@ -44,3 +47,6 @@ export const GARDEN_WIRE = {
 
 /** The two stone posts beside that bar, `[x, z]` each. */
 export const GATEPOSTS = [[1229.8, -845.5], [1231.4, -846.4]]; // prettier-ignore
+
+/** What is planted on the hotel's lawn, `[kind, size, 'x,z ...']`: a broad clipped conifer with low ones before it (road/23). */
+export const LAWN_PLANTS = [['goldenCypress', 0.48, '1281,-575.5'], ['creepingJuniper', 0.5, '1284.4,-579 1282.6,-579.6 1280.8,-579.9 1279,-579.6 1277.4,-578.8']]; // prettier-ignore
