@@ -584,6 +584,7 @@ export const GARMENTS_TODAY = Object.freeze({
   // what of a foot is under a shoe is not drawn: a foot is broader than a shoe that fits
   shoes: { lay: addShoes, shod: true },
   ...Object.fromEntries(Object.entries({ ...BAGS_TODAY, ...SCARVES_TODAY }).map(([name, lay]) => [name, { lay, overAll: true }])),
+  tie: { lay: SCARVES_TODAY.tie, overAll: true, closes: ['buttoned shirt'] },
 });
 
 /**
