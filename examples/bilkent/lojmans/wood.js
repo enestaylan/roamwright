@@ -7,7 +7,7 @@ import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js'
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { mulberry32 } from 'roamwright/math/numbers/random.js';
-import { ASH_VERGES } from '../data/northern-verges.js';
+import { ASH_VERGES, PINE_FLOOR } from '../data/northern-verges.js';
 import { BOUGHS } from '../data/planting.js';
 import { PLAYGROUND } from './playground.js';
 import { LOT_ISLANDS, SLOPE_BEDS } from './slope.js';
@@ -111,7 +111,7 @@ export const isOfQuarter = (x, z) => PARTS.some(({ points }) => insidePolygon(po
 const SHRUBS = { kinds: { bush: 1 }, size: [0.5, 1.25] };
 const UNDER = [
   ...PARTS.filter(({ cover }) => cover === 'litter' || cover === 'green').map(({ points }) => ({ ...SHRUBS, points, apart: 2.7, kept: 0.5 })), // prettier-ignore
-  { ...SHRUBS, points: QUARTER, holes: GLADES, apart: 3.2, kept: 0.42 },
+  { ...SHRUBS, points: QUARTER, holes: [...GLADES, read(PINE_FLOOR.line)], apart: 3.2, kept: 0.42 },
   { ...SHRUBS, points: read('318,-668 386,-668 384,-590 340,-480 320,-470'), apart: 4.4, kept: 0.3, size: [0.3, 0.8] },
 ];
 

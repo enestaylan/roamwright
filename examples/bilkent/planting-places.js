@@ -170,7 +170,8 @@ const pineBend = readMapLine(PINE_BEND),
   // The garden and woodland mixes can both reach the same street. North/64, 83 and 121 show green crowns here.
   northernRoads = roads.filter(({ name, isLane }) => !isLane && ['1598. Cadde', '1609. Sokak', '1610. Sokak'].includes(name)),
   fork = readMapLine('10,-455 54,-501 58,-497 14,-451'),
-  openGrass = createOutlineField(OPEN_GRASS.map(readMapLine)),
+  // North/60 looks back across the mown grass between the Engineering trees.
+  openGrass = createOutlineField([...OPEN_GRASS, '99,-335 94,-345 81,-361 75,-357 88,-333'].map(readMapLine)),
   eastBank = readMapLine(EAST_BANK),
   // The map stops at the dining room wall. On the slope below the projecting deck, crowns reach the tables.
   onBank = turnedAbout(...marmara.at, marmara.turn ?? 0),

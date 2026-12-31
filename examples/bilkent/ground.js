@@ -33,6 +33,7 @@ import { DRY, LAND, SOUTH_FIELD, countryAreas, countryCover, dryCover, isBeyond 
 import { DRY_GROUND, PALE_ASPHALT, WORKS_GROUND } from './data/dry-ground.js';
 import {
   BEDS,
+  BEND_BED,
   COMMITTEE_PARK,
   LAWNS,
   LOWER_PARK,
@@ -443,7 +444,7 @@ export function campusGround(plans) {
         ...(line === PINE_BEND ? { seed: GRASS_LITTER.needles, covered: true } : { seed: GRASS_LITTER.leaves }),
       })),
       ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
-      ...DRY_GROUND.map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
+      ...DRY_GROUND.map(({ line, turf }) => ({ ...(line === BEND_BED ? BED : {}), ...turf, points: readMapLine(line) })),
       { ...STEPPE, points: CLEARING },
       { ...STEPPE, points: WEST_CUT },
       VALLEY_TRACK,

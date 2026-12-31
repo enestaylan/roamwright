@@ -87,6 +87,25 @@ export const LOW = {
   bramble: { plant: 'bramble', size: 0.9 },
   // the brush before the southern faculties, silver among the green
   silverBrush: { plant: 'thicket', size: 1.9, tones: [[2.9, 2.6, 2.8], [2.5, 2.3, 2.2], [2.1, 2, 1.7]] }, // prettier-ignore
+  // Loose thorn and grey-green foliage above the dry northern walks (north/60, 83, 121).
+  greyOleaster: {
+    plant: 'saltbush',
+    size: 1.5,
+    tones: [
+      [0.56, 0.57, 0.6],
+      [0.5, 0.52, 0.55],
+    ],
+  },
+  thorn: { plant: 'thorn', size: 1.25 },
+  bankBrush: {
+    plant: 'thicket',
+    size: 1.2,
+    tones: [
+      [2.15, 1.95, 2.12],
+      [1.9, 1.78, 1.95],
+      [2.28, 2.02, 2.35],
+    ],
+  },
   oleaster: { plant: 'saltbush', size: 1.5 },
   santolina: { plant: 'saltbush', size: 0.8 },
   broom: { plant: 'broom', size: 1.05 },

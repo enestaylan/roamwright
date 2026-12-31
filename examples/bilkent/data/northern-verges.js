@@ -4,8 +4,10 @@
  * Outlines and heights are estimates from the kerbs, posts and storeys.
  * @module
  */
+import { BEND_BED } from './map.js';
+
 const straw = { surface: 'grass', colour: 0xb69b77, wear: 0.55, seed: 4, covered: true },
-  rough = { soft: 1.25, dry: 0.97, damp: 0, stony: 0.12, worn: 0.34, tones: { straw: 0xc8ad88, earth: 0xb49a80 } },
+  rough = { soft: 1.25, dry: 0.97, damp: 0, stony: 0.12, worn: 0.34, tones: { straw: 0xb39c90, earth: 0xab9385 } },
   cut = { soft: 1.6, dry: 0.92, damp: 0, stony: 0.05, worn: 0.16, tones: { straw: 0xd3be8c, earth: 0xb8a380 } },
   tufts = {
     kinds: ['bunchGrass', 'bunchGrass', 'thistle', 'yarrow'],
@@ -48,7 +50,7 @@ export const ASH_VERGES = [
 export const NORTHERN_VERGES = [
   ...ASH_VERGES,
   {
-    line: '99,-357 105,-347 111.1,-345.8 118.9,-339.4 126.8,-339.2 126.8,-347.5 117.7,-347.5 117.7,-354.7 111,-357.7',
+    line: BEND_BED,
     turf: straw,
     cover: rough,
     unmown: { line: '103,-355 106,-351 110,-347', width: 4, soft: 1.2, tall: 0.55 },
@@ -83,21 +85,24 @@ export const NORTHERN_VERGES = [
 /** North/64, 53 and 62. Bare needles under both sides of the pine fork. */
 export const PINE_FLOOR = {
   line: '4,-451 52,-501 65,-493 73,-480 46,-455 20,-434',
-  cover: { soft: 3, dry: 0.97, damp: 0, worn: 0.49, stony: 0.08, tones: { straw: 0xbda481, earth: 0xb59578 } },
+  cover: { soft: 3, dry: 0.97, damp: 0, worn: 0.49, stony: 0.08, tones: { straw: 0xbdaea3, earth: 0xb6a18e } },
 };
 
 /** Loose groups in front of the dry bank, then a greener screen beyond the drive (north/121, 60, 54). */
 export const NORTHERN_SHRUBS = [
-  { at: '106.9,-353.5 111.4,-352', kind: 'oleaster', reach: 0.18, count: 1, size: [2.1, 2.32] },
+  { at: '106.9,-353.5 111.4,-352', kind: 'greyOleaster', reach: 0.18, count: 1, size: [2.1, 2.32] },
   { at: '108.7,-350.6 106,-354.8', kind: 'silverBrush', reach: 0.23, count: 1, size: [1, 1.32] },
-  { at: '103.7,-354.7 105.5,-351.6 109,-348.6', kind: 'oleaster', reach: 0.32, count: 2, size: [0.73, 1.08] },
+  { at: '103.7,-354.7 105.5,-351.6 109,-348.6', kind: 'greyOleaster', reach: 0.32, count: 2, size: [0.73, 1.08] },
   { at: '96.7,-365.3 95,-368.7 91.7,-372.2', kind: 'lilac', reach: 0.91, count: 3, size: [0.89, 1.65] },
   {
-    at: '148,-422.7 153,-420.5 156.2,-418.3 160.1,-416.4 165,-414.6 172,-413.3',
-    kind: 'thicket',
+    at: '147.5,-420.8 152,-419 155.3,-417.2 160.1,-416.4 165,-414.6 172,-413.3',
+    kind: 'bankBrush',
     reach: 1.1,
     count: 3,
     size: [1.15, 1.92],
   },
-  { at: '28,-470 34,-476 41,-482 47.2,-488.8 53,-495', kind: 'lilac', reach: 0.95, count: 2, size: [0.58, 1.04] },
+  { at: '28,-470 34,-476 41,-482 47.2,-488.8 53,-495', kind: 'bankBrush', reach: 0.95, count: 2, size: [0.58, 1.04] },
+  { at: '104.6,-353.9 107.7,-352.3 109.8,-354.3', kind: 'bankBrush', reach: 0.35, count: 1, size: [1.6, 1.95] },
+  { at: '103.2,-355.2 105.7,-353.4 108.2,-350.3', kind: 'thorn', reach: 0.42, count: 2, size: [1.3, 1.8] },
+  { at: '149.3,-423.1 153,-421.2 156.3,-418.7', kind: 'bramble', reach: 0.65, count: 2, size: [0.48, 0.91] },
 ];

@@ -138,6 +138,8 @@ export const DRY_GROUND = [
 export const DRY_TREES = {
   // Young pines behind the roadside mesh, around/43 and 47.
   blackPine: ['-200.98,248.6 -201.86,242.5', 0.37],
+  // Young trees rise through the oleasters to about four metres (north/60 and 121).
+  youngBirch: ['103.1,-355.4 104.8,-353.15 107.2,-354.6 108.2,-351.4', 0.46],
   locust: ['-109.5,266.5 -114.6,259.4', 0.62],
   ash: ['-111.8,273.4 -101.5,262 -100.8,281', 0.46],
 };

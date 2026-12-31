@@ -601,6 +601,12 @@ test('northern verges have open ash rows, young pines and brush clear of the wal
     bank = shrubs.filter(({ name, x, z }) => name === 'thicket' && x > 146 && x < 167 && z < -412 && z > -425);
   assert.ok(byDrive.length >= 6 && Math.max(...heights) <= 4 && Math.max(...heights) > 3.5 && Math.min(...heights) < 1.6);
   assert.ok(bank.length >= 10);
+  assert.ok(
+    bank.every(({ x, z, size }) => Math.hypot(x - 157.5, z + 420) > size + 0.4),
+    'parking sign',
+  );
+  assert.ok(treesHere.filter(({ name, x, z }) => name === 'youngBirch' && x > 102 && x < 110 && z > -357 && z < -350).length >= 3);
+  assert.ok(shrubs.some(({ name, x, z }) => name === 'thorn' && x > 102 && x < 106 && z > -357 && z < -352));
   for (const { x, z, size, name } of [...byDrive, ...bank]) {
     const spread = size * SHRUBS[name].crown[0];
     assert.ok(isOpen(x, z));
