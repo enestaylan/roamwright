@@ -35,7 +35,8 @@ export const DRIVE_THINGS = [
     ...{ colour: 0x7d4a3d, wear: 0.3, roof: 0x4c3833, windows: { front: [[0.12, 0.88]], left: [[0.2, 0.8]] }, doors: { right: [[0.3, 0.7]] } },
   },
   { ...BAR, x: 1223.2, z: -1156.9, ax: -0.36, az: -0.93, long: 7, size: [0.34, 0.34, 1.05], box: RED, colour: WHITE, stripe: 0.3, stripeColour: RED },
-  { kind: 'flexPosts', colour: 0xb8624a, count: 9, apart: 3.1, x: 1235.2, z: -1189, ax: 0.255, az: 0.967, pick: 0.6 },
+  // the gore falls away: each stands on its own ground
+  ...Array.from({ length: 9 }, (_, i) => ({ kind: 'flexPosts', colour: 0xb8624a, x: 1235.2 + 0.79 * (i - 4), z: -1189 + 3 * (i - 4), ax: 1, az: 0, pick: (i * 0.37) % 1 })),
   { kind: 'flexPosts', colour: 0xb8624a, count: 4, apart: 2.2, x: 1279.6, z: -592.6, ax: 0.99, az: -0.09, pick: 0.2 }, // at the hotel's lawn (road/23)
   // the hotel's sign, read by who comes from the north, and the stop sign for who leaves (road/23)
   { kind: 'guidePylon', text: 'B', colour: 0xf8f8f6, wear: 0.08, high: 5.8, wide: 1.4, head: [2.2, 1.15], x: 1288, z: -573, ax: -0.98, az: 0.2, pick: 0.5, solid: [0.7, 0.21, 5.8] },
