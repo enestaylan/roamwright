@@ -68,7 +68,7 @@ export const hall = {
   serves: 'readingRoom',
   use: undefined,
   floor: { surface: 'paint', colour: 0xf0ebda, wear: 0.14 },
-  lamps: { bounce: 1.9, size: [1.22, 0.18], every: 2.55, colour: 0xfff3d6, power: 1.8 },
+  lamps: { bounce: 1.7, size: [1.22, 0.18], every: 2.55, colour: 0xfff3d6, power: 1.45 },
   wall: { surface: 'paint', colour: 0xece6d9, dado: null },
 };
 
@@ -76,7 +76,7 @@ export const hall = {
 export const upper = {
   ...hall,
   floor: { ...hall.floor, colour: 0xeeeadb },
-  lamps: { ...hall.lamps, colour: 0xfff3d2, bounce: 1.7, power: 1.45 },
+  lamps: { ...hall.lamps, colour: 0xfff3d2, power: 1.4 },
   wall: { ...hall.wall, dado: { surface: 'paint', high: 1.25, colour: 0xcac4b4 } },
 };
 
