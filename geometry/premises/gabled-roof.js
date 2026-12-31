@@ -65,7 +65,7 @@ export function gabledRoof(faces, outline, { top, roof }) {
   dress(gable);
   for (const end of [1, 3]) {
     faces.place(wallFrame(corners[end], corners[(end + 1) % 4], 0).frame, OPEN_SKY);
-    faces.face([[0, top - 0.02, 0], [wide, top - 0.02, 0], [wide / 2, ridge - EDGE / 2, 0], [wide / 2, ridge - EDGE / 2, 0]]); // prettier-ignore
+    faces.face([[0, top, 0], [wide, top, 0], [wide / 2, ridge - EDGE / 2, 0], [wide / 2, ridge - EDGE / 2, 0]]); // prettier-ignore
   }
   return { ridge };
 }

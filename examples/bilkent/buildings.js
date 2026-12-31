@@ -5,7 +5,7 @@
  * @module
  */
 import { withApproach } from './approach.js';
-import { DORMITORIES } from './dorms/index.js';
+import { SHUT_DORMITORIES } from './dorms/index.js';
 import * as faculties from './buildings/a-h-ma.js';
 import * as ab from './buildings/ab.js';
 import * as ankuva from './buildings/ankuva.js';
@@ -37,6 +37,8 @@ import * as laboratories from './buildings/sn-sl.js';
 import * as sportsHall from './buildings/sports-hall.js';
 import * as t from './buildings/t.js';
 import * as v from './buildings/v.js';
+import * as yurt76 from './buildings/yurt-76.js';
+import * as yurt78 from './buildings/yurt-78.js';
 import { HALL_BINS } from './bins.js';
 
 /** The files by their names: what makes a closed body give way to a building with rooms. */
@@ -72,6 +74,8 @@ export const BUILDINGS = {
   'sports-hall': sportsHall,
   t,
   v,
+  'yurt-76': yurt76,
+  'yurt-78': yurt78,
 };
 
 /** The plan of every one of them, each with what stands round it: for the ground (`campusGround`) and for `standWorldPremises`. */
@@ -86,4 +90,4 @@ export const plans = Object.values(BUILDINGS).flatMap(file =>
 );
 
 /** With them the houses that are shut but told in full: every plan that the ground lies round. */
-export const laidPlans = [...plans, ...DORMITORIES];
+export const laidPlans = [...plans, ...SHUT_DORMITORIES];
