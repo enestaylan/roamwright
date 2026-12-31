@@ -86,7 +86,20 @@ export const gardens = {
     under: { surface: 'metal', colour: 0x9d9483 },
   })),
   things: [
-    { thing: 'plinth', wide: 2.85, deep: 1.6, high: 0.16, foot: 0.045, ease: 0.012, of: 'stone', color: 0xd5cfc0, places: STONES },
+    { thing: 'plinth', wide: 2.85, deep: 3.7, high: 0.16, foot: 0.045, ease: 0.012, of: 'stone', color: 0xd5cfc0, places: STONES },
+    // brass letters on the slab, to be read from the walk (around/90); the dates under them cannot be read there
+    {
+      thing: 'floorName',
+      text: 'PROF. DR.\nİHSAN DOĞRAMACI',
+      high: 0.115,
+      out: 0.014,
+      stroke: 0.17,
+      lead: 1.75,
+      of: 'polished',
+      color: 0xa8842f,
+      y: 0.16,
+      places: STONES.map(([x, z]) => [x + 0.05, z, -Math.PI / 2]),
+    },
     { ...BLOOM, y: 0.16, places: STONES.map(([x, z]) => [x - 0.92, z]) },
     ...[59.4, 64.2, 69, 73.8].map((x, i) => ({
       ...HEDGE,

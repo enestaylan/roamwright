@@ -8,6 +8,20 @@ title: geometry/towns, g-l
 
 Every module of `geometry/towns/` whose name begins with g to l, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A bare pergola or a slatted roof over a walk that bends or climbs, from a car park to a door
+
+`buildLathWalk` of `geometry/towns/lath-walk.js` ([Parts](part.md)). A walk under laths: two rows of slender posts along any line, a beam over each row and thin laths across, bare or for a climber to come. It follows the ground, up a slope or beside steps, and turns with its line. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildLathWalk } from 'roamwright/geometry/towns/lath-walk.js';
+
+const faces = new CityFaces();
+const { solids } = buildLathWalk(faces, { line: [[0, 0], [12, 0], [12, 9]], heightAt: (x, z) => z * 0.1 });
+```
+
+**Gives back:** Its posts, for whoever walks there. **Shown by:** [bilkent/lojmans/show.js](../../examples/bilkent/lojmans/show.js).
+
 ## A cabin, a store or a shrine of logs or driftwood, and a walk of branches laid over mud
 
 `logWalls` of `geometry/towns/log-parts.js` ([Parts](part.md)). What is laid up of round logs and branches: the walls of a cabin, crossed at their corners, with an opening cut through them, and the beams over it; and a walk of branches side by side over mud. Both are parts of a recipe. Worker-safe.

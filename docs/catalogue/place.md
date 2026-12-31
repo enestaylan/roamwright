@@ -1502,6 +1502,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `createCrawlerMill` of `rendering/animals/crawler-pack.js`: [its smallest example](rendering-animals.md#spiders-ants-or-beetles-that-swarm-over-the-ground-and-up-the-walls).
 
+## Spread the people of a wide place over all its paths instead of crowding one of them
+
+`placesApart` of `motion/towns/places-apart.js`: [its smallest example](motion-towns.md#spread-the-people-of-a-wide-place-over-all-its-paths-instead-of-crowding-one-of-them).
+
 ## Still pools lying about on ice, rock or mud
 
 `createOpenPools` of `rendering/water/open-pools.js`: [its smallest example](rendering-water.md#still-pools-lying-about-on-ice-rock-or-mud).
