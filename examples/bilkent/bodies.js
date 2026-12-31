@@ -6,7 +6,7 @@ import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { floorOnSlope, houseBody } from 'roamwright/geometry/premises/house-body.js';
 import { stepFloors } from 'roamwright/geometry/towns/house-fittings.js';
 import { HOUSES } from './data/houses.js';
-import { DORMITORIES } from './dorms/index.js';
+import { DORMITORIES, SHUT_DORMITORIES } from './dorms/index.js';
 import { RESEARCH } from './data/research.js';
 import { schoolPlans } from './lojmans/school.js';
 import { slopePlans } from './lojmans/slope.js';
@@ -265,6 +265,6 @@ export const closedPlans = open => [
   ...longBlocks(),
   ...slopePlans(bareLand),
   ...schoolPlans(bareLand),
-  ...DORMITORIES,
+  ...SHUT_DORMITORIES,
   ...plainOnes(),
 ];
