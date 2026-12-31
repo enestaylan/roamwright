@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SURFACE, stuffSeed } from '../geometry/builder/city-surface.js';
+import { GRASS_LITTER, OWN_EARTH, SURFACE, stuffSeed } from '../geometry/builder/city-surface.js';
 import { cityColour, cityDeclarations } from '../rendering/towns/city-surface-shader.js';
 import { cityWalls } from '../rendering/towns/city-wall-shader.js';
 
@@ -25,4 +25,9 @@ test('parquet is told the breadth of its boards, and every surface has a number 
   assert.equal(stuffSeed({ surface: 'parquet', tile: 0.19 }), 19);
   assert.match(cityWalls, new RegExp(`kind == ${SURFACE.parquet}\\b`));
   assert.equal(new Set(Object.values(SURFACE)).size, Object.keys(SURFACE).length);
+});
+
+test('turf with the seed of its own earth is told from every other in the shader, and shares it with no litter', () => {
+  assert.ok(!Object.values(GRASS_LITTER).includes(OWN_EARTH));
+  assert.match(cityColour, new RegExp(`seed == ${OWN_EARTH}\\.0 \\? smoothstep`));
 });

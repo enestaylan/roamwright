@@ -70,6 +70,15 @@ test('an area brings the tones of its own soil, and they go over into the countr
   assert.throws(() => createNaturalCover({ areas: [{ x: 0, z: 0, radius: 3, tones: 0x8a5a3c }] }), /tones/);
 });
 
+test('a way brings the tone of its own earth, and leaves the ground beside it as it is', () => {
+  const way = { line: [[-20, 0], [20, 0]], width: 2, soft: 1 }, // prettier-ignore
+    [plain, pale] = [{}, { tones: { earth: 0xe0c8a0 } }].map(own => createNaturalCover({ country: 'steppe', ways: [{ ...way, ...own }] })),
+    toneAt = (cover, z) => cover.colorAt(3, z, [0, 0, 0]).slice(0, 3);
+  toneAt(pale, 0).forEach((share, i) => assert.ok(Math.abs(share - [0xe0, 0xc8, 0xa0][i]) < 3, `${toneAt(pale, 0)}`)); // a few stones lie in it
+  assert.notDeepEqual(toneAt(plain, 0), toneAt(pale, 0));
+  assert.deepEqual(toneAt(plain, 9), toneAt(pale, 9));
+});
+
 test('what a worker paints is what the sampler says, and the tone follows it', () => {
   const data = { country: 'steppe', areas: [{ x: 0, z: 0, radius: 6, worn: 1, stony: 0 }], seed: 4 },
     map = paintNaturalCover({ cover: data, span: 32, texels: 16 }),

@@ -34,3 +34,19 @@ test('blocks of flats stand on the ground, as high as their storeys, and none wh
   assert.ok(Math.abs(Math.max(...ups) - 40 - 16.4) < 0.01);
   assert.equal(build(() => NaN).faces, 0);
 });
+
+test('a plot where many died has gaps and stands off its rows, and one that is told nothing is planted as before', () => {
+  const points = [[0, 0], [200, 0], [200, 200], [0, 200]], // prettier-ignore
+    plant = how => countryTrees({ seed: 5, reach: 900, inside: () => false, planted: [{ points, apart: 8, ...how }], alone: 0 }),
+    even = plant({}),
+    thin = plant({ stray: 0.9, gaps: 40 }),
+    // the most trees and the fewest in any square of 40 m
+    crowds = trees => {
+      const all = Array.from({ length: 25 }, (_, i) => trees.filter(({ x, z }) => Math.floor(x / 40) === i % 5 && Math.floor(z / 40) === Math.floor(i / 5)).length); // prettier-ignore
+      return [Math.min(...all), Math.max(...all)];
+    },
+    offRow = trees => trees.reduce((sum, { x }) => sum + (x % 8), 0) / trees.length;
+  assert.deepEqual(even, plant({ stray: 0.2, kept: 0.8, gaps: 0 }));
+  assert.ok(crowds(even)[0] > 12 && crowds(thin)[0] < 6 && crowds(thin)[1] > 14, `${crowds(even)} | ${crowds(thin)}`);
+  assert.ok(offRow(thin) > 3 * offRow(even));
+});

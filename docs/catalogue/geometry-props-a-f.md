@@ -884,7 +884,6 @@ bale(yard, { round: true, long: 1.2 });
 `facetedCast` of `geometry/props/faceted-cast.js` ([Parts](part.md)). A sculpture cut in flat planes: limbs, a cloak, a wing or a wave as angular masses that run into each other, as the abstract bronzes before halls and on squares of the last century have them. Each mass goes along a line, broad and thick as each of its places says, its corners set off by chance so that no two of its planes are alike.
 
 ```js
-import * as THREE from 'three';
 import { facetedCast } from 'roamwright/geometry/props/faceted-cast.js';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
 
@@ -895,10 +894,10 @@ const wave = facetedCast({
     { line: [[-2, 0.2, 0, 0.8, 0.6], [2, 0.2, 0, 0.8, 0.6]], sides: 4, rough: 0 }, // the block under it
   ],
 });
-const statue = createStatue({ figure: new THREE.Mesh(wave), tall: 3, base: null });
+const statue = createStatue({ figure: wave, tall: 3, base: null });
 ```
 
-**Gives back:** Every plane with corners of its own, so that it is lit as a plane.
+**Gives back:** Every plane with corners of its own, so that it is lit as a plane. **Shown by:** [bilkent/gate-circle.js](../../examples/bilkent/gate-circle.js).
 
 ## An arch or a gate of bones, bundles of them twisted round one another
 

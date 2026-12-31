@@ -115,6 +115,16 @@ export const LOW = {
   broom: { plant: 'broom', size: 1.05 },
   ailanthus: { plant: 'ailanthusShoot', size: 0.94 },
   bunchGrass: { plant: 'bunchGrass', size: 0.62 },
+  // the same on the open slopes in July: bleached, but as dull as the earth it stands in (around/42, 96)
+  dryGrass: {
+    plant: 'bunchGrass',
+    size: 0.5,
+    tones: [
+      [0.62, 0.56, 0.46],
+      [0.72, 0.64, 0.5],
+      [0.54, 0.5, 0.4],
+    ],
+  },
   thistle: { plant: 'thistle', size: 0.6 },
   yarrow: { plant: 'yarrow', size: 0.8 },
 };

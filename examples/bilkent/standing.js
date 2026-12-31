@@ -7,9 +7,11 @@ import { lowDecks, solidsAround } from 'roamwright/geometry/premises/around-hous
 import { clearOfSigns, treeStems } from 'roamwright/geometry/maps/map-woods.js';
 import { insidePolygon } from 'roamwright/math/plane/polygon.js';
 import { PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
+import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { plantWays } from 'roamwright/geometry/plants/planted-ways.js';
 import { standWoodsAmong } from 'roamwright/geometry/towns/wood-among-houses.js';
 import { solidsOfRows } from 'roamwright/geometry/towns/furnished-ways.js';
+import { cutBySeats, plantsOfBed } from 'roamwright/geometry/plants/bed-rows.js';
 import { SHRUBS } from 'roamwright/geometry/plants/shrub-kinds.js';
 import { blocksOf } from 'roamwright/motion/towns/foot-blocks.js';
 import { blocksOfPlants } from 'roamwright/motion/towns/plant-blocks.js';
@@ -20,6 +22,7 @@ import { WEST_BANK } from './around/west-bank.js';
 import { GATE_WOOD } from './around/boulevard.js';
 import { OFFICE_WOOD, WALK_WOOD } from './around/dogramaci.js';
 import { LOWER_BANK } from './around/lower-bank.js';
+import { DORM_SLOPE } from './around/dorm-slope.js';
 import { EAST_HILL } from './around/east-hill.js';
 import { MARKET_BANK } from './around/market-bank.js';
 import { BOUGHS, DRUM } from './data/planting.js';
@@ -61,25 +64,7 @@ const GROUND_COVER = new Set(['bunchGrass', 'thistle', 'yarrow', 'ivyMat']), // 
     'tallSign',
   ]), // no tree hides these
   TRUNK = 0.5, // metres about a tree's middle which nobody walks through
-  POST = 0.45,
-  LOW_NUMBERS = 8; // of each in a bed's rows
-
-const LAP = 0.9; // metres about the middle of a bench where whoever sits there has their knees and elbows
-
-// The shrubs of a bed, those beside a bench cut back until nobody on it sits in them. A bench told since the bed was drawn moves no plant.
-function cutBySeats({ names, rows }) {
-  const crown = SHRUBS[names[0]]?.crown;
-  if (!crown) return { names, rows };
-  const reach = (crown[0] + crown[2]) / 2,
-    cut = Float32Array.from(rows);
-  for (let i = 0; i < cut.length; i += LOW_NUMBERS)
-    for (const { x, z } of BENCHES) {
-      const [dx, dz] = [cut[i] - x, cut[i + 2] - z];
-      if (Math.abs(dx) > 5 || Math.abs(dz) > 5) continue;
-      cut[i + 3] = Math.min(cut[i + 3], Math.max(0.2, (Math.hypot(dx, dz) - LAP) / reach));
-    }
-  return { names, rows: cut };
-}
+  POST = 0.45;
 
 // how far a tree's boughs reach at the height of a sign, by its fifth number; the junipers creep below it
 const boughsOf = form => {
@@ -144,7 +129,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
     place = { isSoft, roads, houses: [...outlines, ...BARE], things: clear },
     more = quarterPlants(place),
     fillSlopes = (stems, beds) =>
-      [MARKET_BANK, EAST_HILL, GATE_WOOD, OFFICE_WOOD, WALK_WOOD, LOWER_BANK, WEST_BANK, EASTERN_VERGE].map(
+      [MARKET_BANK, EAST_HILL, GATE_WOOD, OFFICE_WOOD, WALK_WOOD, LOWER_BANK, WEST_BANK, EASTERN_VERGE, DORM_SLOPE].map(
         ({ rect, tracks = [], ways, ...stand }) => {
           const hedges = beds.filter(({ x, z }) => x >= rect.x0 && x <= rect.x1 && z >= rect.z0 && z <= rect.z1);
           const wood = standWoodsAmong({
@@ -155,7 +140,8 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
             things: [...clear, ...treeStems(stems, { rect, r: 2.6 }), ...hedges.map(({ x, z }) => ({ x, z, r: 1.3 }))],
           });
           // Keep each hedge with its wood so planting another hillside cannot change its colours.
-          if (ways) wood.shrubs.push(...plantWays({ ways, isFree: isOpen, clear, seed: SEED }));
+          const offTracks = (x, z) => tracks.every(({ line, width }) => lineDistance(line, x, z) > width / 2 + 0.5);
+          if (ways) wood.shrubs.push(...plantWays({ ways, isFree: (x, z) => isOpen(x, z) && offTracks(x, z), clear, seed: SEED }));
           return wood;
         },
       ),
@@ -165,22 +151,15 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
       low: planted,
     } = plantedPlaces({ surfaceAt, heightAt: groundAt }, { isOpen, seed: SEED, clear, more, fillSlopes }),
     trees = clearOfSigns(grown, furnished.filter(({ kind }) => SIGNS.has(kind)), boughsOf), // prettier-ignore
-    low = [...planted, ...gardenShrubs(groundAt, isOpen)].map(cutBySeats),
-    solids = solidsOfRows(furnished, { heightAt: groundAt }),
-    bedBlocks = ({ names: [name], rows }) =>
-      blocksOfPlants(
-        Array.from({ length: rows.length / LOW_NUMBERS }, (_, i) => {
-          const [x, , z, size, turn] = rows.subarray(i * LOW_NUMBERS);
-          return { name, x, z, size, turn };
-        }),
-      );
+    low = [...planted, ...gardenShrubs(groundAt, isOpen)].map(bed => cutBySeats(bed, BENCHES)),
+    solids = solidsOfRows(furnished, { heightAt: groundAt });
   return {
     ...{ furnished, trees, pits, low, solids },
     climbing: creepersOnWalls(groundAt, SEED),
     blocks: [
       ...treeStems(trees, { r: TRUNK }),
       ...known.slice(ROUNDED.length).map(({ x, z }) => ({ x, z, r: POST })),
-      ...low.filter(({ names: [plant] }) => !GROUND_COVER.has(plant)).flatMap(bedBlocks),
+      ...low.filter(({ names: [plant] }) => !GROUND_COVER.has(plant)).flatMap(bed => blocksOfPlants(plantsOfBed(bed), { kinds: SHRUBS })),
       ...blocksOf(solidsOfRows(byWays, { heightAt: groundAt }), { heightAt: groundAt }),
       ...EXTRA_BLOCKS, // (which keep the banners and tents of a stand free too)
     ],

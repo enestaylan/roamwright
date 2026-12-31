@@ -2,7 +2,6 @@
  * The monument's island inside the main gate, set into the land: its ground, its lamps, and the two bronzes on it, of which the man is cast by a worker when somebody comes near.
  * @module
  */
-import * as THREE from 'three';
 import { facetedCast } from 'roamwright/geometry/props/faceted-cast.js';
 import { rectangleCorners } from 'roamwright/math/plane/rectangles.js';
 import { createStatue } from 'roamwright/rendering/people/statue.js';
@@ -20,7 +19,7 @@ export function standGateCircle(world, group) {
   const { yaw } = GATE_CIRCLE,
     y = GATE_CIRCLE.y + SLAB,
     on = ([u, v, up]) => ({ ...placeOnIsland(u, v), y: y + up, yaw, base: null }),
-    cloth = createStatue({ ...CLOTH, ...on([0, 0, 0]), figure: new THREE.Mesh(facetedCast(DRAPERY)) }),
+    cloth = createStatue({ ...CLOTH, ...on([0, 0, 0]), figure: facetedCast(DRAPERY) }),
     { x, z } = placeOnIsland(-1.9, 0);
   group.add(cloth.group);
   let man = null;

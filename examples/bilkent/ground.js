@@ -2,7 +2,7 @@
  * The ground of the campus as `createLaidLand` takes it: lawns, woods, roads with their kerbs, car parks, paving, beds and steps, by the map's outlines.
  * @module
  */
-import { GRASS_LITTER, KERB_STONES } from 'roamwright/geometry/builder/city-surface.js';
+import { GRASS_LITTER, KERB_STONES, OWN_EARTH } from 'roamwright/geometry/builder/city-surface.js';
 import { groundAround } from 'roamwright/geometry/premises/around-house.js';
 import { groundUnder } from 'roamwright/geometry/premises/building-plan.js';
 import { doorsOut, laidBefore, placeBefore } from 'roamwright/geometry/premises/doors-out.js';
@@ -21,7 +21,7 @@ import { turnedAbout } from 'roamwright/math/plane/turned.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GREEN_UNMOWN, GREEN_WAYS, greenAreas, greenLevels, greenTable, tableSlopes } from './green/ground.js';
 import { GREEN } from './green/layout.js';
-import { VALLEY_TRACK, WEST_COVER, WEST_CUT, WEST_GRASS } from './around/west-bank.js';
+import { BARE_FACES, VALLEY_TRACK, WEST_COVER, WEST_CUT, WEST_GRASS } from './around/west-bank.js';
 import { COUNTRY } from './around/hold.js';
 import { TERRACE, west } from './mosque/site.js';
 import { forecourtMouths, gardenCover, lotGrade, overWays, underWays } from './mosque/way.js';
@@ -64,7 +64,8 @@ import { courtGround } from './lojmans/courts.js';
 import { CLEARING, LOWER_COVER, LOWER_GRASS, LOWER_WALL } from './around/lower-bank.js';
 import { SLOT } from './around/slot-path.js';
 import { DRY_DITCH, VERGE_COVER, VERGE_GRASS } from './around/eastern-verge.js';
-import { HILL_COVER, HILL_GRASS, HILL_TRACKS } from './around/east-hill.js';
+import { DORM_SLOPE_COVER } from './around/dorm-slope.js';
+import { HILL_BARE, HILL_COVER, HILL_GRASS, HILL_TRACKS, OLD_TRACE } from './around/east-hill.js';
 import { GARDEN_TRACKS } from './around/market-bank.js';
 import { coveredGround, quarterCover } from './lojmans/cover.js';
 import { PLAYGROUND } from './lojmans/playground.js';
@@ -103,7 +104,7 @@ import { thingsInPaving } from './things.js';
 import { WALKS } from './walks.js';
 
 const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0.52, moss: 0.6 },
-  STEPPE = { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: 4, covered: true }, // brown earth through dry grass, measured in photographs from the boulevard
+  STEPPE = { surface: 'grass', colour: 0x93866f, wear: 0.65, seed: OWN_EARTH, covered: true }, // brown earth through dry grass, measured in photographs from the boulevard
   SLOPE = 2, // which of the map's greens is no lawn but the dry hills to the south-east, set with pines
   KERBSTONE = { width: KERB_WIDTH, surface: 'granite', colour: 0xae9d89, wear: 0.5, seed: KERB_STONES },
   LAWN = { surface: 'grass', colour: 0x586046, wear: 0.45, seed: GRASS_LITTER.leaves },
@@ -189,6 +190,7 @@ const LEAF_BED = { grass: 0x606646 };
 // Both grids sample the same soil where a slope crosses their common edge.
 const banks = [
   ...quarterCover(),
+  ...DORM_SLOPE_COVER,
   ...HILL_COVER,
   ...[CLEARING, WEST_CUT].map(points => ({ points, soft: 3, dry: 0.3, tones: LEAF_BED })),
   LOWER_COVER,
@@ -199,7 +201,8 @@ const grassOfCampus = () =>
     ...{ country: 'lawn', seed: 7, held: CELL, tones: { grass: 0x586046, straw: 0x94895c } },
     areas: [
       ...dryCover(),
-      { points: SOUTH_FIELD.straw, soft: 18, dry: 0.95, damp: 0, worn: 0, tones: { straw: STEPPE.colour } },
+      // the same straw as on the hills it runs out into, trodden through here and there
+      { points: SOUTH_FIELD.straw, soft: 28, dry: 0.95, damp: 0, worn: 0.24, tones: { grass: 0x74734f, straw: 0x897d65, earth: 0xa39478 } },
       ...WOODS.map(line => ({
         points: readMapLine(line),
         soft: 3.5,
@@ -242,6 +245,7 @@ const grassOfCampus = () =>
       ...GARDEN_TRACKS,
       ...HILL_TRACKS,
       ...SINCE_TRACKS,
+      OLD_TRACE,
     ],
   });
 
@@ -461,7 +465,8 @@ export function campusGround(plans) {
       ...each(LAWNS.toSpliced(SLOPE, 1), LAWN),
       ...DRY_GROUND.filter(({ turf }) => turf).map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
       { ...STEPPE, points: CLEARING },
-      { ...STEPPE, points: WEST_CUT },
+      { ...STEPPE, seed: 4, points: WEST_CUT },
+      ...BARE_FACES.areas,
       ...WORKS_GROUND,
       coveredGround(),
       ...slope.areas,
@@ -475,6 +480,7 @@ export function campusGround(plans) {
       ...beside.walks,
       { ...STONES.paleFlags, points: SOUTH_CORNER },
       ...LAID_BARE.areas,
+      ...HILL_BARE,
       VALLEY_TRACK,
       ...ways,
       ...staffAreas(),
@@ -571,7 +577,9 @@ export function campusGround(plans) {
               worn: 0.3,
               tones: LEAF_BED,
             })),
-          ...banks.filter(({ points, soft }) => points.some(([x, z]) => x + soft >= LAND.x1 || z - soft <= LAND.z0)),
+          ...banks.filter(({ x: cx, z: cz, radius, soft, points = [[cx + radius, cz - radius]] }) =>
+            points.some(([x, z]) => x + soft >= LAND.x1 || z - soft <= LAND.z0),
+          ),
           ...estateCover(),
           ...gardenCover,
           wedgeCover,
