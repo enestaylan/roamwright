@@ -126,6 +126,7 @@ export function tieredHall(
       return { x: spot.x - room.O.x, y: spot.y, z: spot.z - room.O.z, yaw: Math.atan2(ahead.x, ahead.z) };
     };
   if (around) {
+    room.occluders.length = shut; // no block that shades what lies beside it: the floor goes on there
     const { floor: colour, riser, edge, nosing } = { ...row, ...floor },
       words = Object.fromEntries(
         Object.entries({ floor: colour, riser, edge, nosing, detail, ...rails }).filter(([, value]) => value !== undefined),

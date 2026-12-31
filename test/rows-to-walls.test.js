@@ -217,4 +217,7 @@ test('a hall without a room round it, or with rows open underneath, is laid as b
     round: { walls: ROOM },
   });
   assert.ok(terraces.length > 5 && heightAt(5.5, -3) > 0.5 && rowsAt(5.5, -3) === 0);
+  const room = startRoom('hall', { x: 0, z: 0 });
+  tieredHall(room, { rows: 5, wide: 8, boards: null, round: { walls: ROOM } });
+  assert.equal(room.occluders.length, 0, 'the rows shade the floor beside them as if they stood on it');
 });

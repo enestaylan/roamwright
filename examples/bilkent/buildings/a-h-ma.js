@@ -215,12 +215,12 @@ const AUDITORIUM = {
   ...{ towards: '+z', serves: 'lectureRoom', dressing: AUDIENCE },
   hall: {
     ...{ foot: [48.6, 56.2], yaw: 0, kind: 'auditorium', rows: 7, wide: 7.6, deep: 0.92, rise: 0.12, gap: 1.6, radius: 16 },
-    floor: { floor: 0x6d7076 },
+    floor: { floor: 0x676b98 },
     seats: { cloth: 0x8a4a28 },
     stage: { deep: 5, high: 0.5, wood: 0xcdbfa4 }, // back to the wall
     boards: { thing: 'rollScreen', wide: 3.8, high: 2.1, y: 0, from: 1.1, color: DARK },
   },
-  floor: { surface: 'cloth', colour: 0x6d7076 },
+  floor: { surface: 'cloth', colour: 0x676b98 },
   wall: { surface: 'panel', colour: 0xe2d9c6, dado: null, skirting: null },
   lamps: { size: 0.18, every: 2.6, power: 0.5 },
   doors: [{ to: 'corridorMA', at: [42, 45.2], wide: 1.6, leaves: 2, look: { color: OAK } }],
