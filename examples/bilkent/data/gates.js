@@ -69,7 +69,7 @@ export const GATE_RAIL = {
 }; // prettier-ignore
 
 const PAVERS = { surface: 'flags', colour: 0xb9aaa2, wear: 0.5, seed: 6 }, // greyish pink (road/02)
-  TURF = { surface: 'grass', colour: 0x4d6b35, wear: 0.15, seed: 4 };
+  TURF = { surface: 'grass', colour: 0x5b6540, wear: 0.3, seed: 4 };
 
 /** What the islands are laid with. They reach under the road, whose kerbs cut them. */
 export const GATE_GROUND = [

@@ -63,7 +63,7 @@ import { coveredGround, quarterCover } from './lojmans/cover.js';
 import { PLAYGROUND } from './lojmans/playground.js';
 import { schoolGround, schoolSteps } from './lojmans/school.js';
 import { slopeGround } from './lojmans/slope.js';
-import { FAR_ROADS, PAVED_LOTS, ROUND_ROADS, courts, farWoods, lakes, roadSheet } from './outskirts.js';
+import { BOULEVARD_SOUTH, FAR_ROADS, PAVED_LOTS, ROUND_ROADS, courts, farWoods, lakes, roadSheet } from './outskirts.js';
 import { clubAreas } from './estates/club.js';
 import { estateCourts } from './estates/courts.js';
 import { pathAreas } from './estates/paths.js';
@@ -497,7 +497,9 @@ export function campusGround(plans) {
         ...ofHouses.filter(isOver),
         ...coffeeGrounds.areas, // its drive ends under the avenue
         ...streetAreas(),
+        ...loweredKerbs(isOnRoad).filter(isOver),
         ...asphalt.filter(isOver),
+        ...ROUND_ROADS.filter(({ way }) => BOULEVARD_SOUTH.includes(way)).map(({ line, width }) => ({ ...boulevard, line, width })),
         ...junctions.corners,
         ...pavement.filter(pastCampus),
         ...marked.filter(isOver),
