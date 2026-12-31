@@ -6,6 +6,7 @@ import { GRASS_LITTER } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { lineDistance } from '../geometry/ground/path-field.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
+import { lowDecks } from '../geometry/premises/around-house.js';
 import { insidePolygon, polygonCentre } from '../math/plane/polygon.js';
 import { nearestOnLine, placesAlong } from '../math/plane/along-line.js';
 import { PARK_WIRE } from '../examples/bilkent/around/boulevard.js';
@@ -17,6 +18,7 @@ import { buildRockOutcrop } from '../geometry/towns/rock-outcrop.js';
 import { DISHES, LEDGES, VALLEY_TRACK, WEST_CUT } from '../examples/bilkent/around/west-bank.js';
 import { DRY_DITCH } from '../examples/bilkent/around/eastern-verge.js';
 import { HILL_TRACKS } from '../examples/bilkent/around/east-hill.js';
+import { SCREENS } from '../examples/bilkent/lojmans/wood.js';
 import { CLEARING, LOWER_WALL } from '../examples/bilkent/around/lower-bank.js';
 import { GARDEN_TRACKS } from '../examples/bilkent/around/market-bank.js';
 
@@ -614,4 +616,17 @@ test('northern verges have open ash rows, young pines and brush clear of the wal
     );
     if (name === 'saltbush') assert.ok(z - spread > -357);
   }
+});
+
+test('nothing grows under a deck that lies low over the land', () => {
+  const decks = laidPlans.flatMap(plan => lowDecks(plan, land.heightAt));
+  assert.ok(decks.length > 2);
+  const under = [...stems, ...shrubs].filter(({ x, z }) => decks.some(points => insidePolygon(points, x, z)));
+  assert.deepEqual(under.map(({ name = "tree", x, z }) => `${name} at ${x.toFixed(1)}, ${z.toFixed(1)}`), []); // prettier-ignore
+});
+
+test('a closed green screen stands before the houses of stone', () => {
+  const near = (plants, { x, z }, within) => plants.filter(plant => Math.hypot(plant.x - x, plant.z - z) < within).length,
+    bare = SCREENS.flatMap(line => placesAlong(line, 2)).filter(at => near(stems, at, 4.5) < 2 || near(shrubs, at, 2.6) < 3);
+  assert.deepEqual(bare.map(at => `${at.x.toFixed(1)}, ${at.z.toFixed(1)}: ${near(stems, at, 4.5)} trees, ${near(shrubs, at, 2.6)} shrubs`), []); // prettier-ignore
 });

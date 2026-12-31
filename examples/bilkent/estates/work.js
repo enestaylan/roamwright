@@ -10,6 +10,7 @@ import { LEDGES } from '../around/west-bank.js';
 import { LOWER_WALL } from '../around/lower-bank.js';
 import { officeRailings, WALK_WIRE } from '../around/dogramaci.js';
 import { fitBoulevardMasts } from '../around/masts.js';
+import { LOOSE_STONES } from '../data/since-the-map.js';
 import { bareLand } from '../levels.js';
 import { coffeeGrounds } from '../coffee-house/grounds.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -49,7 +50,11 @@ function freeGround() {
 }
 
 // The opposite banks of the two parking aisles on 1598.
-const banks = heightAt => [LOWER_WALL.build(), buildRockOutcrop({ ...LEDGES, heightAt })];
+const banks = heightAt => [
+  LOWER_WALL.build(),
+  buildRockOutcrop({ ...LEDGES, heightAt }),
+  buildRockOutcrop({ seams: LOOSE_STONES, heightAt }),
+];
 
 // Keep the club and the boulevard on the same weave, with a separate mesh for the metalwork.
 const grounds = land => ({

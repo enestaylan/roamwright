@@ -223,6 +223,16 @@ export const LIGHTS = {
       globe: { part: glowGlobe, on: 'bracket.hung', wide: 0.2 },
     },
   },
+  twinSpot: {
+    title: 'Wall light that shines up and down',
+    bars: false,
+    flame: { size: 0.02, light: 0.5, tint: [1, 0.86, 0.66] },
+    recipe: {
+      bracket: { part: bracket, low: 0.1, high: 0.1, wide: 0.08, reach: 0.12, arm: 0.5, thick: 0.03, hangs: 0 },
+      over: { part: spotCan, on: 'bracket.hold', wide: 0.11, out: 0.14, up: true },
+      under: { part: spotCan, on: 'bracket.hold', wide: 0.11, out: 0.14 },
+    },
+  },
   pathLamp: {
     title: 'Low lamp beside a path',
     flame: { size: 0.02, light: 0.4, tint: [1, 0.82, 0.58] },

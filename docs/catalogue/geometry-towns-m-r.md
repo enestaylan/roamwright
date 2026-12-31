@@ -893,7 +893,7 @@ const roof = carportRoof(row), bays = carportBays(row);
 const solids = buildRoofs(new CityFaces(), [hall, roof]);
 ```
 
-**Gives back:** A hall for `buildRoofs`, its ridge along the longer side. **Shown by:** [bilkent/estates/club.js](../../examples/bilkent/estates/club.js).
+**Gives back:** A hall for `buildRoofs`, its ridge along the longer side. **Shown by:** [bilkent/estates/club.js](../../examples/bilkent/estates/club.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## Gulls, pigeons or crows that stand on the roofs of a town
 
