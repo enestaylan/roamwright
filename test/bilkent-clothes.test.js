@@ -108,7 +108,7 @@ test('all wearers of a student outfit are young adults, in every season', () => 
     const wardrobe = wardrobeOf({ city: 'turkish', season, looks: STUDENT_LOOKS, most: STUDENT_LOOKS.length });
     const { looks, byRole } = todaysCrowd({ ...CAMPUS_DRESS, looks: wardrobe });
     for (const [name, outfit] of looks) {
-      if (STAFF_LOOKS.some(staff => staff.name === name)) continue;
+      if (!STUDENT_LOOKS.some(student => student.name === name)) continue; // staff, and the families of the houses and the shops
       if (byRole.teach.includes(name)) {
         assert.ok(outfit.age > 0.25 && !byRole.sit.includes(name));
         continue;
