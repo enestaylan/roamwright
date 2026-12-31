@@ -47,7 +47,8 @@ const petunia = (petal, tip, throat) => ({
  *   the upright, radians; `girth`: a stalk's half-width; `stem`: its colour;
  * - `basal`: the leaves at its root; `up`: those on its stalks, `order` of them at a joint (1: by turns round it, 2: in pairs
  *   crossing the last), `from` and `to` the shares of the stalk between which they stand, `taper` the size of the last beside the
- *   first, `lift` how far they stand up, `parts` the leaflets one is made of (a feather of them, or three for a clover);
+ *   first, `lift` how far they stand up, `parts` the leaflets one is made of (a feather of them, or three for a clover), `feather` how many
+ *   of them a long feather keeps in the middle ring, where others are drawn whole;
  * - `head`: `petals`, `length` and `width` of one, `cup` how far they stand up (radians), `heart` its half-width, `rows` of
  *   petals; or `flat` heads crowded in a level head `across` metres wide; or `spike` metres of florets along the stalk; or `globe`,
  *   a ball of petals; or `raceme`: so many heads of `petals` along the stalk from the share `from` of it up, hanging `nod` radians from
@@ -426,11 +427,21 @@ export const HERBS = Object.freeze({
   // A young tree of heaven sends up a few green stems from one root before it branches.
   ailanthusShoot: {
     high: [0.84, 1.36],
-    stalks: 3,
-    lean: 0.51,
+    stalks: 4,
+    lean: 0.44,
     girth: 0.006,
     stem: linear(0x706345),
-    up: leaves(13, 0.78, 0.092, { order: 1, from: 0.12, to: 1, taper: 0.9, lift: 0.74, droop: 0.69, parts: 15, colour: linear(0x52691e) }),
+    up: leaves(13, 0.7, 0.045, {
+      order: 1,
+      from: 0.1,
+      to: 1,
+      taper: 0.85,
+      lift: 0.7,
+      droop: 0.6,
+      parts: 23,
+      feather: 7,
+      colour: linear(0x52691e),
+    }),
     clump: [1, 1, 1],
   },
   petunia: petunia(0x55206f, 0x6f3190, 0x2a1038),

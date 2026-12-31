@@ -531,8 +531,9 @@ test('the valley track climbs out of the bays clear of planting and the ledges a
   assert.ok(cut.length > 60 && !cut.some(({ name }) => name === 'broom'));
   assert.ok(shoots.some(({ size }) => size < 0.5) && shoots.some(({ size }) => size > 1));
   assert.ok(shoots.every(({ x, z }) => isOpen(x, z) && DISHES.every(post => Math.hypot(x - post.x, z - post.z) > 0.7)));
-  // Equally far from the old round patch's centre, along the ledge and across the wash.
-  assert.ok(ground.cover.at(192, -144, [])[2] > ground.cover.at(199, -151, [])[2] + 0.2);
+  // Broken stone under the ledge, fine earth down the fan beside it, and both worn bare.
+  const [shoulder, fan] = [[203, -141], [197, -154.5]].map(at => ground.cover.at(...at, [])); // prettier-ignore
+  assert.ok(shoulder[2] > fan[2] + 0.12 && Math.min(shoulder[3], fan[3]) > 0.6, `${shoulder} | ${fan}`);
   for (const post of DISHES) {
     assert.ok(furnished.some(({ kind, x, z }) => kind === post.kind && Math.hypot(x - post.x, z - post.z) < 0.5));
     assert.ok(isOpen(post.x, post.z));

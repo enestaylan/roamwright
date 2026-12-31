@@ -21,7 +21,7 @@ import { turnedAbout } from 'roamwright/math/plane/turned.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { GREEN_UNMOWN, GREEN_WAYS, greenAreas, greenLevels, greenTable, tableSlopes } from './green/ground.js';
 import { GREEN } from './green/layout.js';
-import { VALLEY_TRACK, WEST_COVER, WEST_CUT, WEST_GRASS } from './around/west-bank.js';
+import { BARE_FACES, VALLEY_TRACK, WEST_COVER, WEST_CUT, WEST_GRASS } from './around/west-bank.js';
 import { COUNTRY } from './around/hold.js';
 import { TERRACE, west } from './mosque/site.js';
 import { forecourtMouths, gardenCover, lotGrade, overWays, underWays } from './mosque/way.js';
@@ -458,6 +458,7 @@ export function campusGround(plans) {
       ...DRY_GROUND.filter(({ turf }) => turf).map(({ line, turf }) => ({ ...turf, points: readMapLine(line) })),
       { ...STEPPE, points: CLEARING },
       { ...STEPPE, points: WEST_CUT },
+      ...BARE_FACES.areas,
       ...WORKS_GROUND,
       coveredGround(),
       ...slope.areas,

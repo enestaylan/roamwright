@@ -3,25 +3,71 @@
  * The track climbing south is visible only to the first bend. Its course under the trees to the lawn is an estimate.
  * @module
  */
+import { bareLot, brokenRelief } from 'roamwright/geometry/ground/bare-lot.js';
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 
-// Only the outcrop holds back the planting. Clods on the loose shoulders lie in among the stems.
-const ribs = [
-  { line: read('196,-147 198,-144 201,-143'), count: 16, size: [0.27, 1.38], spread: 1.35, colour: 0x817960 },
-  { line: read('201,-142 204,-138 204,-134'), count: 11, size: [0.19, 0.88], spread: 1.4, colour: 0x978570 },
-  { line: read('199,-149 203,-143 207,-139'), count: 22, size: [0.08, 0.43], spread: 1.8, colour: 0x938572 },
-];
+// What feet, rain and sun leave of the ground here: straw, grit, broken stone.
+const TONES = { grass: 0x74744a, straw: 0xa3936c, earth: 0xcdbb9c, stones: 0xc4b8a2 },
+  // The dark shoulder under the ridge, and the pale fan of fine earth between the lamps and the young wood (around/96).
+  SHOULDER = bareLot({
+    outline: read('203.5,-148 208,-146.5 212.5,-140.5 214.5,-134 209,-127.5 201,-128 195.5,-134 194,-143 198,-148.5'),
+    ...{ turf: null, weeds: [], earth: 0x978a74, seed: 3 },
+    cover: { soft: 2.6, stony: 0.62, worn: 0.86, tones: TONES },
+    patches: [
+      [208, -141, 4, 0.86],
+      [203, -133, 5, 1.1],
+      [199, -141, 4, 0.8],
+      [210, -133, 3, 1.12],
+    ],
+    grown: [
+      [205, -137, 2.6],
+      [198, -132, 2.4],
+      [209, -130, 2],
+    ],
+    runs: [
+      { line: read('200,-134 205,-140 209,-143'), width: 4.6, light: 1.14 },
+      { line: read('203,-130 209,-133 213,-136'), width: 4, light: 1.1 },
+    ],
+    scree: { foot: read('201,-149.5 207.5,-148 213,-141 215.5,-134'), many: 2.6, size: [0.07, 0.4], light: 0.95, seed: 5 },
+  }),
+  FAN = bareLot({
+    outline: read('190,-151 195,-150 201,-150.5 205,-154.5 204,-159.5 198.5,-159.5 193,-157 188.5,-154'),
+    ...{ turf: null, weeds: [], earth: 0xb3a48b, seed: 8 },
+    cover: { soft: 2.2, stony: 0.34, worn: 0.94, tones: TONES },
+    patches: [
+      [194, -153.5, 3, 0.9],
+      [201, -156, 3, 1.08],
+    ],
+    runs: [{ line: read('190,-152.5 197,-154 203,-157'), width: 7, light: 1.12 }],
+    scree: { foot: read('201,-150 205.5,-154.5 204.5,-160'), many: 2.4, size: [0.06, 0.3], bands: 3, light: 0.98, seed: 9 },
+  }),
+  // The ragged ledge that comes out of the shoulder, and what broke off it.
+  ledge = [
+    { line: read('196,-146 199,-144.5 202,-143.5'), count: 26, size: [0.35, 1.5], spread: 1.3, colour: 0x6b6862 },
+    { line: read('200,-142.5 203.5,-140 205,-137'), count: 17, size: [0.22, 1], spread: 1.2, colour: 0x77736a },
+    { line: read('199,-147.5 203.5,-145 207.5,-142'), count: 34, size: [0.08, 0.5], spread: 1.7, colour: 0x857e71 },
+  ];
+
+/** The two bare faces beside the bays: `areas` of the laid ground, and `cover` of `createNaturalCover`. */
+export const BARE_FACES = { areas: [...SHOULDER.areas, ...FAN.areas], cover: [...SHOULDER.cover, ...FAN.cover] };
 
 /** The broken ledge, scree at its foot and clods washed down the two shoulders (around/95–97). */
-export const LEDGES = {
-  seed: 196,
-  seams: [
-    ...ribs,
-    { line: read('194,-145 198,-143 201,-144 203,-139'), count: 26, seed: 35, size: [0.17, 0.42], spread: 1.7, colour: 0x79746a },
-    { line: read('193,-155 197,-155 201,-153 204,-155'), count: 24, seed: 18, size: [0.16, 0.39], spread: 2.6, colour: 0x99866f },
-    { line: read('201,-137 206,-136 210,-134'), count: 18, size: [0.16, 0.42], spread: 2.1, colour: 0x948269 },
+export const LEDGES = { seed: 196, seams: [...ledge, ...SHOULDER.seams, ...FAN.seams] };
+
+/** The cut is no plane: two shoulders, the gully between them where the brush stands, and lumps. Metres over the land of the map. */
+export const cutRelief = brokenRelief({
+  outline: read('182,-166 196,-168 203.5,-160 210,-149 217,-138.5 215,-130 208,-123 196,-122 186,-130 180,-146'),
+  humps: [
+    [203, -138, 9, 1.5],
+    [195, -154, 7, 1.1],
+    [207, -131, 6, 0.6],
   ],
-};
+  gullies: [
+    { line: read('188,-146 197,-149 205,-152'), width: 6, deep: 0.7 },
+    { line: read('199,-130 206,-135.5 212,-138'), width: 3.6, deep: 0.45 },
+  ],
+  ...{ rough: 0.5, lump: 5, fade: 4.5, seed: 41 },
+});
 
 /** The short grey lamps behind the kerb. */
 export const DISHES = read('202.7,-193 203.1,-173 207.6,-154.5 224,-139.6').map(([x, z]) => ({
@@ -57,30 +103,10 @@ const face = read('184,-164 195,-169 206,-163 218,-142 211,-127 197,-126 190,-13
   saplings = read('189,-157 201,-160 208,-152 214,-142 210,-135 204,-127 197,-132 194,-143'),
   edge = read('203.8,-161.6 216.6,-141.7');
 
-/** Pale wash down the right shoulder and exposed strata running across the slope. */
+/** Straw and litter over the rest of the slope, thinner towards the bare faces, which are laid last. */
 export const WEST_COVER = [
-  { points: face, soft: 5, dry: 0.96, damp: 0, worn: 0.45, stony: 0.24, tones: { earth: 0x9f9181, straw: 0x978a71, stones: 0xab9e89 } },
-  {
-    points: read('190,-155 194,-158 199,-156 205,-158 203,-154 199,-151 197,-153 193,-152'),
-    soft: 3,
-    worn: 0.73,
-    stony: 0.4,
-    tones: { earth: 0xb5a68e },
-  },
-  {
-    points: read('191,-143 196,-149 198,-147 200,-149 200,-145 205,-143 203,-141 208,-138 208,-132 204,-136 200,-136 199,-142'),
-    soft: 2.8,
-    worn: 0.69,
-    stony: 0.83,
-    tones: { stones: 0x736b60 },
-  },
-  {
-    points: read('197,-136 200,-138 202,-134 208,-133 213,-136 212,-130 205,-128 201,-130'),
-    soft: 3,
-    dry: 0.87,
-    worn: 0.29,
-    tones: { straw: 0x827659 },
-  },
+  { points: face, soft: 5, dry: 0.96, damp: 0, worn: 0.4, stony: 0.2, tones: { ...TONES, earth: 0xb5a384 } },
+  ...BARE_FACES.cover,
 ];
 
 /** A ragged fringe at the bays. */
@@ -90,7 +116,7 @@ export const WEST_GRASS = { line: edge, width: 3.1, soft: 1.7, tall: 0.45 };
 export const WEST_BANK = {
   rect: { x0: 166, x1: 234, z0: -211, z1: -96 },
   seed: 196,
-  tracks: [VALLEY_TRACK, ...ribs.map(({ line, spread }) => ({ line, width: 2 * spread }))],
+  tracks: [VALLEY_TRACK, ...ledge.map(({ line, spread }) => ({ line, width: 2 * spread }))],
   trees: [
     { points: crest, kinds: { ridgeSpruce: 8, blackPine: 1, greenCedar: 1 }, apart: 3.4, rows: 1.08, size: [0.38, 0.65], kept: 0.88 },
     { points: scrub, kinds: { ash: 4, locust: 4, cedar: 1 }, apart: 3.6, size: [0.24, 0.51], kept: 0.85 },
