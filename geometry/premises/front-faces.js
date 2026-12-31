@@ -370,6 +370,31 @@ const bandsOf = ({ bands }) =>
 // Whether a band runs along the floor of a level.
 const isBanded = ({ storeys, under }, level, lowest) => level >= lowest - under && (!storeys || storeys.includes(level - lowest));
 
+/**
+ * How far a continuous band brings the mounting face of a wall fitting forward.
+ * A hole cuts through the whole height of the band, even where the fitting would clear the hole itself.
+ *
+ * @param {object} front As for `buildFront`.
+ * @param {object} place The fitting's bounds along the wall and up it, as from `wallServiceRoom`.
+ * @returns {number} Metres out from the wall, zero where no band backs the whole fitting.
+ */
+export function bandBehind({ words, levels, lowest = 0, holes }, { u0, u1, v0, v1 }) {
+  let depth = 0;
+  for (const band of bandsOf(words)) {
+    if (band.out <= depth || band.pieces) continue;
+    for (let k = 0; k < levels.length; k++) {
+      if (!isBanded(band, k, lowest)) continue;
+      const low = levels[k] + band.low,
+        high = levels[k] + band.high;
+      if (v0 < low || v1 > high) continue;
+      if (!band.back && holes.some(h => h.u1 > u0 && h.u0 < u1 && h.v1 > low && h.v0 < high)) continue;
+      depth = band.out;
+      break;
+    }
+  }
+  return depth;
+}
+
 const crownOf = front => ({ kind: 'parapet', high: PARAPET.high, out: 0.06, ...crownOver(front) });
 
 // The top of a wall, along one stretch of it that nothing stands on.

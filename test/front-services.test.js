@@ -85,6 +85,24 @@ test('at each door hang a lamp and a camera, all on the outside, clear of window
   }
 });
 
+test('an alarm sits on the face of the band behind it and stays against the wall on unbanded storeys', () => {
+  const alarmFront = storeys => {
+    const front = { windows: null, bands: { low: 3.1, high: 4.3, out: 0.08, storeys } },
+      rooms = { name: 'hall', doors: [{ at: [9, 0], wide: 1.8, high: 2.4 }] },
+      building = readBuilding(plan({ front, storeys: [{ height: 4.6, rooms }] })),
+      faces = new CityFaces();
+    houseServices(building, { pipes: 0, networks: false, lights: 0, aerials: 0 }).build(faces, new CityFaces());
+    const depths = [];
+    for (let i = 0; i < faces.faces * 12; i += 3) {
+      const [, y, z] = faces.position.slice(i, i + 3);
+      if (y > 3.2 && y < 3.8) depths.push(-z);
+    }
+    return Math.max(...depths);
+  };
+  assert.ok(Math.abs(alarmFront([1]) - 0.08) < 1e-5);
+  assert.ok(Math.abs(alarmFront([0]) - 0.16) < 1e-5);
+});
+
 test('a fitting at roof height reserves the same space by row or by place', () => {
   const house = readBuilding(plan()),
     units = beside => of(houseServices(house, told, beside).things, 'roofUnit')[0].places,
