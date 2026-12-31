@@ -6,6 +6,7 @@
  * const lantern = { foot: 7, eye: 3.4, rise: 4, dome: { high: 3.4 } }, // a hall of prayer, a reading room
  *   chapel = { sides: 4, foot: 5, eye: 1.8, rise: 5, tiers: 1, dome: { high: 4.5, point: 0.6, ribs: 8 } },
  *   market = { sides: 12, foot: 9, eye: 5, rise: 3, tiers: 3, dome: null }; // a round light of glass in the roof
+ * lantern.lining = { surface: 'veneer', course: 0.8, border: 0x825739, rosette: 0x674127 };
  * const building = readBuilding({
  *   name: 'Reading room',
  *   outline: [[0, 0], [0, 18], [18, 18], [18, 0]],
@@ -38,7 +39,7 @@ export const HALL_LANTERN = Object.freeze({
   turn: 0, // radians it is turned about its middle, a corner first lying half a side from the south
   drum: 0.9, // how high the ring stands before the dome begins
   star: 0, // beams across the ring, each from one corner to the corner so many further; 0 for none
-  lining: Object.freeze({ surface: 'wood', colour: 0xa9763f, wear: 0.08 }),
+  lining: Object.freeze({ surface: 'wood', colour: 0xa9763f, wear: 0.08, course: 0, border: null, rosette: null }),
   beams: Object.freeze({ surface: 'wood', colour: 0x7c5128, wear: 0.1, broad: 0.2 }),
   steel: Object.freeze({ surface: 'metal', colour: 0x6f7376, wear: 0.05 }),
   roof: Object.freeze({ surface: 'metal', colour: 0x7a6248, wear: 0.25, gutter: 0.7, bands: 9 }),
@@ -101,6 +102,9 @@ export function readHallLantern(told, room, over = []) {
   if (words.barrel && typeof words.barrel !== 'object') throw new TypeError(`${where}: give the dimensions of the barrel`);
   if (words.barrel && told.dome) throw new TypeError(`${where}: choose a barrel or a dome for the lantern`);
   words.dome = words.barrel || told.dome === null ? null : { ...HALL_LANTERN.dome, ...told.dome };
+  const { course } = words.lining;
+  if (course !== 0 && (!Number.isFinite(course) || course < 0.15))
+    throw new RangeError(`${where}: lining.course is zero or at least 0.15 m`);
   const panes = words.dome?.panes;
   if (
     panes != null &&
@@ -155,23 +159,67 @@ export function readHallLantern(told, room, over = []) {
 export const roundHallLantern = (pieces, lantern) => (lantern ? pieces.flatMap(piece => cutBy(piece, lantern.hole).outside) : pieces);
 
 // A three-cornered face cut into small ones, so that light can run over it; its boards along its first side.
-function facet(faces, [a, b, c]) {
-  const long = Math.max(...[[a, b], [b, c], [c, a]].map(([p, q]) => Math.hypot(...p.map((value, i) => value - q[i])))), // prettier-ignore
-    cuts = Math.max(1, Math.ceil(long / FACET)),
-    [first, second] = [b.map((v, i) => v - a[i]), c.map((v, i) => v - a[i])],
+function facet(faces, [startPoint, endPoint, apex], lining) {
+  const long = Math.max(...[[startPoint, endPoint], [endPoint, apex], [apex, startPoint]].map(([p, q]) => Math.hypot(...p.map((value, i) => value - q[i])))), // prettier-ignore
+    [first, second] = [endPoint.map((v, i) => v - startPoint[i]), apex.map((v, i) => v - startPoint[i])],
     normal = [first[1] * second[2] - first[2] * second[1], first[2] * second[0] - first[0] * second[2], first[0] * second[1] - first[1] * second[0]],
     size = Math.hypot(...normal) || 1,
     unit = normal.map(value => value / size),
     broad = Math.hypot(...first),
     lean = second.reduce((sum, value, i) => sum + (value * first[i]) / broad, 0),
     tall = Math.sqrt(Math.max(0, Math.hypot(...second) ** 2 - lean * lean)),
-    put = (corner, i, j) => faces.corner(corner, a.map((v, k) => v + (first[k] * i + second[k] * j) / cuts), unit, [(broad * i + lean * j) / cuts, (tall * j) / cuts], [0, 1]); // prettier-ignore
-  for (let j = 0; j < cuts; j++)
+    cuts = Math.max(1, Math.ceil(long / FACET), lining.course ? Math.round(tall / lining.course) : 0),
+    put = (corner, i, j) => faces.corner(corner, startPoint.map((v, k) => v + (first[k] * i + second[k] * j) / cuts), unit, [(broad * i + lean * j) / cuts, (tall * j) / cuts], [0, 1]); // prettier-ignore
+  for (let j = 0; j < cuts; j++) {
+    // One shared edge at each change of finish. The broad band runs along the foot of upright triangles only.
+    if (!j && startPoint[1] < apex[1] && lining.border != null) faces.use(SURFACE[lining.surface], C(lining.border), lining.wear, 7);
+    else if (!j || lining.course || (j === 1 && lining.border != null)) use(faces, lining, lining.course ? 7 + j : 7);
     for (let i = 0; i + j < cuts; i++) {
       const start = faces.claim(),
         isLast = i + j + 1 === cuts;
       [[i, j], [i + 1, j], [i, j + 1], isLast ? [i, j + 1] : [i + 1, j + 1]].forEach(([p, q], k) => put(start + k, p, q)); // prettier-ignore
     }
+  }
+  if (lining.rosette != null && tall > 0) {
+    // The incircle keeps the relief clear of all three beams, even on the narrow inverted panels.
+    const radius = (broad * tall) / (broad + Math.hypot(lean, tall) + Math.hypot(broad - lean, tall)),
+      centre = startPoint.map((v, i) => v + first[i] / 2 + ((second[i] - (first[i] * lean) / broad) * radius) / tall),
+      along = first.map(v => v / broad),
+      up = second.map((v, i) => (v - along[i] * lean) / tall);
+    rosette(faces, centre, along, up, unit, radius * 0.32, lining.rosette);
+  }
+}
+
+// A low relief with eight leaves inside a raised rim. The rim returns into the lining.
+function rosette(faces, centre, along, up, normal, radius, colour) {
+  const petal = [0.8, 0.55, 0.27, 0.55],
+    steps = petal.length * 8,
+    point = (i, scale, out) => {
+      const angle = (i * 2 * Math.PI) / steps;
+      return centre.map((v, k) => v + radius * scale * (along[k] * Math.cos(angle) + up[k] * Math.sin(angle)) + normal[k] * out);
+    },
+    heart = point(0, 0, 0.048),
+    metal = C(colour),
+    // Sink the field between the petals and the lip. The petal tips catch light even seen from the floor.
+    field = metal.map(channel => channel * 0.34),
+    rim = Array.from({ length: steps }, (_, i) => [
+      point(i, petal[i % petal.length], i % petal.length === 0 ? 0.055 : 0.018),
+      point(i, 0.87, 0.032),
+      point(i, 1, 0),
+    ]);
+  faces.use(SURFACE.metal, metal, 0.1, 7);
+  for (let i = 0; i < steps; i++) {
+    const a = rim[i],
+      b = rim[(i + 1) % steps];
+    faces.face([heart, a[0], b[0], b[0]]);
+    faces.face([a[1], a[2], b[1], b[2]]);
+  }
+  faces.use(SURFACE.metal, field, 0.1, 7);
+  for (let i = 0; i < steps; i++) {
+    const a = rim[i],
+      b = rim[(i + 1) % steps];
+    faces.face([a[0], a[1], b[0], b[1]]);
+  }
 }
 
 // The profile of the dome from its spring to its top, `[radius, height]`; `point` draws it up into a point.
@@ -202,7 +250,6 @@ export function buildHallLanternInside(faces, lantern) {
   if (lantern.barrel) return buildBarrel(faces, lantern, true);
   const { rings, lining, beams, steel, sides, at, eye, ring, drum, dome, star } = lantern;
   roundAt(faces, [0, 0]);
-  use(faces, lining);
   const edges = [];
   rings.slice(1).forEach((upper, k) => {
     const lower = rings[k],
@@ -212,8 +259,8 @@ export function buildHallLanternInside(faces, lantern) {
         [a, b] = [lower[i], lower[next]],
         apex = upper[isOdd ? next : i],
         after = upper[isOdd ? (i + 2) % sides : next];
-      facet(faces, [b, a, apex]);
-      facet(faces, [apex, after, b]);
+      facet(faces, [b, a, apex], lining);
+      facet(faces, [apex, after, b], lining);
       edges.push([a, b], [a, apex], [apex, b]);
     }
   });

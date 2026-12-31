@@ -146,7 +146,7 @@ export function buildOutside(building, { closed = false } = {}) {
         },
         colour: C(CURTAIN),
       });
-      panes.push({ cells: [...new Set(behind.map(wall => rooms[wall.a].cell))], isDoor, first: panes.length });
+      panes.push({ cells: hole.backed ? [] : [...new Set(behind.map(wall => rooms[wall.a].cell))], isDoor, first: panes.length });
     }
     if (isSloped && isTop) {
       endUnder(faces, begins, underRoof, seams);
