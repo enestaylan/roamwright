@@ -180,14 +180,14 @@ export const SIDE_STREETS = [
   [[8.1,-406.2],[6.6,-401.2]],
 ]; // prettier-ignore
 
-/** Where one crosses: both halves face the same point in the reservation. Estimated from the drives, the hotel sign and the security cabin. */
-export const ON_EAST = [[1242, -850], [1280, -671], [1300, -585]]; // prettier-ignore
+/** Where one crosses: both halves face the same point in the reservation. Read off the pictures from above (road/61, 62, 63, 69, 71). */
+export const ON_EAST = [[1207, -1282], [1248, -1172], [1240, -833], [1280, -675], [1300, -590]]; // prettier-ignore
 /** The same at the main gate, on each carriageway. */
 export const AT_GATE = { out: [[480, -1294]], back: [[474.5, -1307.5]] };
-/** The bars on the hill above the library, going up. */
-export const BARS_UPHILL = [[-13,-443],[-4,-236],[-5,-133]]; // prettier-ignore
+/** The bars on the hill above the library, going up: before the stops, above the streets of the staff, by the way to UMRAM, below and above the circle (road/80, 72, 58, north/46). */
+export const BARS_UPHILL = [[-3.6,-231],[-14.2,-451],[-23.3,-515.6],[-38.2,-665],[-21.1,-726.2]]; // prettier-ignore
 /** The bars there, going down. */
-export const BARS_DOWNHILL = [[-13,-236],[-16,-133]]; // prettier-ignore
+export const BARS_DOWNHILL = [[-12.8,-231],[-25.6,-451],[-34.5,-515.8],[-53.1,-665],[-34.5,-731.8]]; // prettier-ignore
 
 /** The rubber hump before the main gate, metres and colour. */
 export const HUMP = { high: 0.055, deep: 0.46, panel: 0.44, alternate: 0x77705e };
