@@ -348,9 +348,10 @@ export const terrace = {
 export const around = {
   services: { pipes: 0, boxes: 0, units: 0, hoods: 0, seed: 43 },
   decks: [
-    { outline: across(-1, EAST, BED.from, 0), y: 0, thick: 0.4, surface: 'flags', colour: 0xa39c90, wear: 0.35 },
+    // solid down to the lower way
+    { outline: across(-1, EAST, BED.from, 0), y: 0, thick: FOOT, surface: 'flags', colour: 0xa39c90, wear: 0.35 },
     // the earth of the bed, and the rail over the drop behind it
-    { outline: across(-1, 40.3, BED.to, BED.from), y: BED.high - 0.08, thick: 0.9, surface: 'soil', colour: 0x5d4d3b, rail: { high: 0.6, colour: DARK, hand: DARK }, open: [[20, BED.from], [-1, -6], [40.3, -6]] },
+    { outline: across(-1, 40.3, BED.to, BED.from), y: BED.high - 0.08, thick: FOOT, surface: 'soil', colour: 0x5d4d3b, rail: { high: 0.6, colour: DARK, hand: DARK }, open: [[20, BED.from], [-1, -6], [40.3, -6]] },
     // the gallery of steel before the upper windows
     { outline: BALCONY, y: STOREY * 2 - 0.15, thick: 0.12, ...STEELWORK, rail: { high: 1.05, colour: STEEL, hand: STEEL }, open: [[27, 0]] },
   ],
