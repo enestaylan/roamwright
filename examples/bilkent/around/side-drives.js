@@ -18,8 +18,9 @@ const drives = ROUND_ROADS.filter(({ isDrive }) => isDrive),
   atBoulevard = ([x, z]) => legs.some(({ line }) => nearestOnLine(line, x, z).away < 1),
   WIDE = 45, // metres along the boulevard to either side of a drive's end: the narrowest mouth runs out within them
   HOTEL = new Set([227268457, 227268495, 227268534, 'hotel']), // laid with grey pavers up to the boulevard's asphalt (road/23)
-  PAVERS = { surface: 'setts', seed: 6, colour: 0x9c978d, wear: 0.62 },
+  PAVERS = { surface: 'setts', seed: 6, colour: 0xc7b8ac, wear: 0.62 },
   WORN = { colour: 0x8a867f, wear: 0.66 }, // older than the boulevard's and patched, of the same grey (road/21, 35)
+  BLEACHED = { colour: 0xc3bbae, wear: 0.7 }, // the forecourt by the cabin, far paler than the carriageway beside it (road/35)
   FRESH = { colour: 0x6d6c6b, wear: 0.4 }; // 1600. Cadde was laid anew
 
 /**
@@ -42,7 +43,7 @@ export const sideDriveAreas = asphalt => [
     ),
   ),
   ...drives.flatMap(({ way, name, line, width }) => {
-    const stuff = { ...asphalt, ...(HOTEL.has(way) ? PAVERS : name ? FRESH : WORN) };
+    const stuff = { ...asphalt, ...(HOTEL.has(way) ? PAVERS : way === 'cabin' ? BLEACHED : name ? FRESH : WORN) };
     return [
       { ...stuff, line, width: width + 1 },
       ...[line[0], line.at(-1)].filter(atBoulevard).map(([x, z]) => ({ ...stuff, points: roundOutline(x, z, width / 2 + 9) })),
@@ -58,7 +59,7 @@ export const sideDriveAreas = asphalt => [
  * @returns {object[]} The kerbs lowered before every strip that ends on a laid road, in the strip's own asphalt, and the walk by the garden's wall.
  */
 export const stripMouths = (isOnRoad, rise) => [
-  { surface: 'asphalt', colour: 0x77746e, wear: 0.8, group: 'paving', line: readMapLine(GARDEN_WALK), width: 2.2 },
+  { surface: 'asphalt', colour: 0x77746e, wear: 0.8, group: 'paving', line: readMapLine(GARDEN_WALK), width: 3.1 },
   ...mouthKerbs(FAR_ROADS, isOnRoad, { rise, run: 2, paving: { surface: 'asphalt', colour: 0xb0ada6, wear: 0.85, group: 'paving' } }),
 ];
 

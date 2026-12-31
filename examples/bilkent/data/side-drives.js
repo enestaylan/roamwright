@@ -26,15 +26,15 @@ export const DRIVE_THINGS = [
   { kind: 'cones', count: 5, x: 1228.4, z: -851.4, ax: 0.88, az: 0.475, pick: 0.3 },
   // behind the hotel: the cabin with its door open, the bar down across the drive (road/35)
   { kind: 'guardCabin', text: 'GÜVENLİK', door: 1.75, x: 1254.6, z: -687.9, ax: 0.78, az: -0.626, pick: 0.5, solid: [1.3, 0.9, 2.5] },
-  { ...BAR, x: 1251.9, z: -685.7, ax: -0.05, az: 0.9987, long: 8.6, size: [0.34, 0.34, 1], box: 0xb8583c, colour: WHITE, stripe: 0 },
+  { ...BAR, x: 1251.9, z: -685.7, ax: -0.05, az: 0.9987, long: 8.6, size: [0.34, 0.34, 1], box: 0xb06a52, colour: WHITE, stripe: 0 },
   // the offices' gate, and the posts down the gore between its lane and the boulevard (road/14)
   {
     ...{ kind: 'guardHouse', x: 1229.4, z: -1155.6, ax: -0.93, az: 0.36, pick: 0.5, wide: 3, deep: 2.4, high: 2.9, eave: 0.12, solid: [1.5, 1.2, 2.9] },
     ...{ colour: 0x7d4a3d, wear: 0.3, roof: 0x4c3833, windows: { front: [[0.12, 0.88]], left: [[0.2, 0.8]] }, doors: { right: [[0.3, 0.7]] } },
   },
   { ...BAR, x: 1223.2, z: -1156.9, ax: -0.36, az: -0.93, long: 7, size: [0.34, 0.34, 1.05], box: RED, colour: WHITE, stripe: 0.3, stripeColour: RED },
-  { kind: 'flexPosts', count: 9, apart: 3.1, x: 1235.2, z: -1189, ax: 0.255, az: 0.967, pick: 0.6 },
-  { kind: 'flexPosts', count: 4, apart: 2.2, x: 1279.6, z: -592.6, ax: 0.99, az: -0.09, pick: 0.2 }, // at the hotel's lawn (road/23)
+  { kind: 'flexPosts', colour: 0xb8624a, count: 9, apart: 3.1, x: 1235.2, z: -1189, ax: 0.255, az: 0.967, pick: 0.6 },
+  { kind: 'flexPosts', colour: 0xb8624a, count: 4, apart: 2.2, x: 1279.6, z: -592.6, ax: 0.99, az: -0.09, pick: 0.2 }, // at the hotel's lawn (road/23)
   // the hotel's sign, read by who comes from the north, and the stop sign for who leaves (road/23)
   { kind: 'guidePylon', text: 'B', colour: 0xf8f8f6, wear: 0.08, high: 5.8, wide: 1.4, head: [2.2, 1.15], x: 1288, z: -573, ax: -0.98, az: 0.2, pick: 0.5, solid: [0.7, 0.21, 5.8] },
   { kind: 'roadSign', face: 'stop', text: 'DUR', up: 2.1, x: 1279.7, z: -588, ax: 0.1, az: 0.995, pick: 0.5, solid: [0.06, 0.06, 2.4] },
@@ -47,7 +47,7 @@ export const GARDEN_WIRE = {
 }; // prettier-ignore
 
 /** The trodden asphalt between that wall and the kerb. */
-export const GARDEN_WALK = '1229.4,-863.4 1227,-859.1 1221.7,-849.1 1216.3,-839.1';
+export const GARDEN_WALK = '1232.6,-869.2 1229.7,-863.6 1227.3,-859.2 1222,-849.2 1216.6,-839.2';
 
 /** The two stone posts beside that bar, `[x, z]` each. */
 export const GATEPOSTS = [[1229.8, -845.5], [1231.4, -846.4]]; // prettier-ignore
