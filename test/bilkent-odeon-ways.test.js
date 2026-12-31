@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { behindRows } from '../examples/bilkent/odeon/behind.js';
+import { odeonBody } from '../examples/bilkent/odeon/body.js';
+import { AT, BEHIND, LEVELS, STAIRS } from '../examples/bilkent/odeon/figures.js';
+import { createPrismField } from '../motion/solids/prism-field.js';
+
+const SIDES = [1, -1],
+  BODY = 0.28, // metres to each side of whoever walks
+  STEP = 0.24, // the highest step one takes
+  field = createPrismField(odeonBody().solids),
+  placeAt = (angle, radius) => [-Math.cos(angle) * radius, Math.sin(angle) * radius];
+
+// Walks a line and tells each fault: where something bars it, where a step is too high or there is no floor.
+function walk(line, from) {
+  const faults = [];
+  let feet = from;
+  line.slice(1).forEach(([x1, z1], i) => {
+    const [x0, z0] = line[i],
+      many = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.06));
+    for (let k = 0; k <= many; k++) {
+      const [x, z] = [x0 + ((x1 - x0) * k) / many, z0 + ((z1 - z0) * k) / many],
+        level = field.ground(x + AT.x, z + AT.z, feet + 0.45 + AT.y) - AT.y,
+        at = `${x.toFixed(2)}, ${z.toFixed(2)} at ${feet.toFixed(2)}`;
+      if (Math.abs(level - feet) > STEP) faults.push(`a step of ${(level - feet).toFixed(2)} at ${at}`);
+      feet = level;
+      if (!field.clear(x + AT.x, z + AT.z, feet + AT.y, BODY)) faults.push(`barred at ${at}`);
+    }
+  });
+  return { faults, feet };
+}
+
+// from the forecourt up the narrow stair, round behind the rows and in at the gallery's door
+const upBehind = side => {
+  const { line, door, start } = behindRows(side),
+    centre = (door.from + door.to) / 2;
+  return [[12, 45.55 * side], [4.9, 45.55 * side], [4.4, 46.9 * side], placeAt(start, BEHIND.radius + BEHIND.wide / 2), ...line(0).map(([x, , z]) => [x, z]).slice(0, -1), placeAt(centre, 46.9), placeAt(centre, 43.8)]; // prettier-ignore
+};
+
+for (const side of SIDES)
+  test(`one walks from the forecourt up behind the rows, along the gallery and down to the round, and back, ${side > 0 ? 'south' : 'north'}`, () => {
+    const up = upBehind(side),
+      { door } = behindRows(side),
+      centre = (door.from + door.to) / 2,
+      stair = STAIRS.find(at => typeof at === 'number' && Math.abs(at - side * 0.93) < 0.01),
+      along = Array.from({ length: 12 }, (_, i) => placeAt(centre + ((stair - centre) * i) / 11, 43.8)),
+      down = Array.from({ length: 32 }, (_, i) => placeAt(stair, 43.8 - i)),
+      whole = [...up, ...along, ...down],
+      there = walk(whole, LEVELS.plaza);
+    assert.deepEqual(there.faults.slice(0, 5), []);
+    assert.ok(Math.abs(there.feet) < 0.5, `down on ${there.feet}`);
+    assert.deepEqual(walk(whole.toReversed(), there.feet).faults.slice(0, 5), []);
+  });
+
+test('the stairs behind the rows have a rail to each hand and no drop beside them', () => {
+  for (const side of SIDES) {
+    const { line } = behindRows(side);
+    for (const across of [-1.6, 1.6])
+      for (const [x, y, z] of line(across))
+        assert.ok(field.distance(x + AT.x, y + 0.6 + AT.y, z + AT.z) < 0.5, `nothing beside one at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+  }
+});

@@ -17,6 +17,8 @@ const STEEL = { surface: 'metal', colour: METAL.steel, wear: 0.35 },
   RIG = { x0: -15, x1: 1.5, half: 14.5, y: 15.2 }, // the square of girders
   FLAP = 45.3; // where the skin's end meets the arch
 
+const CLOTH = { skin: 0xe4dac8, strips: 0xdcc8a2, panels: 0xd8c7a6 }; // sRGB
+
 const mix = (a, b, share) => a + (b - a) * share;
 
 // From its foot a rib climbs steeply and then lies flatter towards the arch.
@@ -91,26 +93,29 @@ export function buildCloth() {
     lines = [end(RIBS[0].foot, 1), ...RIBS.map(rib => ribLine(rib)), end(RIBS.at(-1).foot, -1)],
     bays = lines.length - 1;
   ribbedRoof(skin, {
-    ...{ ribs: lines, colour: 0xe4dac8, dip: 1.3, over: 0.25, bow: 3.4, bowEnd: 1.4, seed: 7 },
+    ...{ ribs: lines, colour: CLOTH.skin, dip: 1.3, over: 0.25, bow: 3.4, bowEnd: 1.4, seed: 7 },
     bows: Array.from({ length: bays }, (_, i) => (i === 0 || i === bays - 1 ? 0 : 3.6)),
   });
   ribbedRoof(sheets, {
     ...{ ribs: lines.slice(1, -1), dip: 1.3, over: 0.25, bow: 3.4, seed: 11, skin: false },
     sheets: [
-      // long strips in rows by the arch, loops of cloth behind them
-      { rows: 6, from: 0.74, to: 0.985, wide: 0.8, long: 2.3, ragged: 0.4, gap: 0.55, under: 0.5, colour: 0xe3cc9e, missing: 0.12 },
+      // by the arch long strips hang down past its lower chord, each by its own; behind them panels in loops, row on row, as they have hung since 2021 (24, 27, 28)
       {
-        kind: 'swags',
-        rows: 19,
-        from: 0.2,
-        to: 0.73,
-        wide: 2.5,
-        long: 1.9,
-        sag: 1.3,
-        gap: 0.1,
-        under: 0.7,
-        colour: 0xe6d1a6,
-        missing: 0.04,
+        rows: 5,
+        from: 0.77,
+        to: 0.985,
+        wide: 0.75,
+        long: 3.1,
+        ragged: 0.5,
+        gap: 0.45,
+        under: 0.4,
+        colour: CLOTH.strips,
+        missing: 0.14,
+        askew: 0.16,
+      },
+      {
+        ...{ kind: 'festoons', rows: 10, from: 0.2, to: 0.78, wide: 2.5, long: 2.2, ragged: 0.3, gap: 0.15, under: 0.6 },
+        ...{ sag: 0.5, pleats: 4, tails: 1.1, askew: 0.1, colour: CLOTH.panels, missing: 0.03 },
       },
     ],
   });

@@ -22,7 +22,7 @@ import { createBirdFlock } from 'roamwright/rendering/animals/bird-flock.js';
 import { createFrontFlags } from 'roamwright/rendering/towns/front-flags.js';
 import { SWALLOWS, flags } from './dressing.js';
 import { banks } from './ends.js';
-import { AT, CHAIR, FOYER, HOUSE, LEVELS, VEINED } from './figures.js';
+import { AT, CHAIR, FOYER, HOUSE, LEVELS, UNDER_CLOTH, VEINED } from './figures.js';
 import { COURT_PAVING, planted } from './forecourt.js';
 
 const BESIDE = 420, // metres from it within which whoever begins there waits for it
@@ -59,7 +59,7 @@ function released(geometry) {
 
 // The chairs, each whole or in few faces by how near one is.
 function standChairs(seats, { near, far }, group, frameMaterial) {
-  const shell = createPiercedSheet({ color: CHAIR.colour, sky: CHAIR.sky }),
+  const shell = createPiercedSheet({ color: CHAIR.colour, cloth: UNDER_CLOTH }),
     models = {
       whole: [
         { geometry: sheetGeometry(near.shell), material: shell },
@@ -119,7 +119,10 @@ export function standOdeon(world, { kit, after }) {
 
   async function raise() {
     const [body, roof, chair] = await Promise.all(['odeon body', 'odeon roof', 'odeon chair'].map(job => workers.run(job)));
-    const outside = createCityMaterial({ ...kit.uniforms, ...settUniforms([COURT_PAVING]), ...travertineUniforms(VEINED) });
+    const outside = createCityMaterial(
+      { ...kit.uniforms, ...settUniforms([COURT_PAVING]), ...travertineUniforms(VEINED) },
+      { cloth: UNDER_CLOTH },
+    );
     const [stone, panes, slender] = [[body.faces, outside], [body.panes, kit.painted], [body.slender, kit.outside]].map(([faces, material]) => cityMesh(faces, material)); // prettier-ignore
     for (const mesh of [stone, panes, slender]) {
       released(mesh.geometry);
@@ -132,7 +135,7 @@ export function standOdeon(world, { kit, after }) {
     glass.renderOrder = 2;
     group.add(sheetMesh(roof.skin, cloth), sheets);
     group.add(glass);
-    show = standChairs(body.seats, chair, group, kit.outside);
+    show = standChairs(body.seats, chair, group, outside);
     group.updateMatrixWorld(true);
     const field = createPrismField(body.solids);
     spaces.addOverhead(field);
