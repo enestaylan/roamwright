@@ -32,6 +32,7 @@ const BOXES = [0xe6e4de, 0xb9bcbd, 0x8f8a80, 0xc9b28c, 0x55606b, 0xd8c9c0],
   TINS = [0xc4402f, 0x2f5a86, 0xe8e6e0, 0x3f7a4f, 0xd8a93c, 0x26282c],
   SHOES = [0xe9e7e1, 0x24262a, 0x6b4a34, 0x3d4b60, 0x8b8f92],
   PLUSH = [0xb08a5e, 0xd9cbb4, 0x6f8fae, 0x9a9da0, 0xc58f98],
+  PAPER = 0xf0ece0,
   EDGE = 0.012; // metres a thing keeps from the edges of its shelf
 
 /** A box with a lid that goes over it, for what is not needed now. Joint: `top`. */
