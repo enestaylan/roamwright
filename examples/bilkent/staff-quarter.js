@@ -178,15 +178,6 @@ export const staffAreas = () => [
     ...{ ...PAVED, colour: 0xa8a49b, seed: 30, wear: 0.35 },
     ...{ points: readMapLine(line), edge: { width: 0.16, surface: 'granite', colour: 0xc9c4b8 } },
   })),
-  // the bed: grass in a pale ring
-  {
-    ...PAVED,
-    surface: 'concrete',
-    colour: 0xc4bfb2,
-    line: readMapLine('145.3,-574 146.2,-576 148,-576.7 150,-576 151,-574 150,-572 148,-571.3 146.2,-572 145.3,-574'),
-    width: 0.4,
-    edge: null,
-  },
   { ...PAVED, colour: 0xd1d0c4, line: [HOUSE_STEPS.to, [119.14, -431.15]], width: 6.2 },
   {
     points: SAND,
