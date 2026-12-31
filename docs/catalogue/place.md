@@ -1326,6 +1326,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `streetCrowd` of `motion/crowds/street-crowd.js`: [its smallest example](motion-crowds.md#people-walking-up-and-down-a-street-thick-along-its-market-and-buyers-standing-at-the-stalls).
 
+## People who come to their seats in a raked hall by its aisles, not over a rail or a brink
+
+`createBrinkWays` of `motion/towns/round-brinks.js`: [its smallest example](motion-towns.md#people-who-come-to-their-seats-in-a-raked-hall-by-its-aisles-not-over-a-rail-or-a-brink).
+
 ## People who keep to the footway when carts go down the street
 
 `cartway` of `motion/towns/crowd-cartway.js`: [its smallest example](motion-towns.md#people-who-keep-to-the-footway-when-carts-go-down-the-street).
