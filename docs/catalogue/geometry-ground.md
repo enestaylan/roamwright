@@ -285,6 +285,24 @@ console.log(mends.length > 3, mends[0].surface); // true 'asphalt'
 
 **Gives back:** Areas for `layGround`. **Shown by:** [bilkent/roads.js](../../examples/bilkent/roads.js).
 
+## Bare earth where something was torn down, with a ragged edge, patches, wheel marks and weeds
+
+`bareLot` of `geometry/ground/bare-lot.js` ([Parts](part.md)). Ground laid bare: the lot where a house was torn down, a yard that lorries turn in, a field kept for parking. Nothing about it is drawn with a ruler: the earth ends in tongues over each other, each a shade darker and farther out, it is lighter here and darker there, wheels have left their marks, grass has come back in places, and weeds stand along the rim. It gives the rows for what lays the ground, for its cover and for its plants. Worker-safe.
+
+```js
+import { bareLot } from 'roamwright/geometry/ground/bare-lot.js';
+
+const lot = bareLot({
+  outline: [[0, 0], [2, 24], [31, 26], [34, 3]],
+  patches: [[12, 10, 6, 0.86]],
+  grown: [[27, 20, 3]],
+  wheels: [[[4, 3], [14, 9], [18, 22]]],
+});
+console.log(lot.areas.length, lot.cover.length, lot.rows.length); // for createLaidLand, createNaturalCover and plantWays
+```
+
+**Gives back:** `areas` of the laid ground, `cover` for `areas` of `createNaturalCover`, `rows` for `ways` of `plantWays`, and `within`, the outline of the part where nothing stands. **Shown by:** [bilkent/data/since-the-map.js](../../examples/bilkent/data/since-the-map.js).
+
 ## Car parks laid nearly level on a slope, at one height with their lanes and with the road beside them
 
 `levelLots` of `geometry/ground/level-lots.js` ([Matter and motion](matter.md)). The heights of car parks on a slope: each an even ground that falls no more than a car park may, meets the roads that run through it and past it, and leaves the rest of the slope to a bank outside its kerb. Worker-safe.
@@ -787,6 +805,19 @@ for (const { x, y, z, halfWide, halfDeep } of standingGround(steps).treads) cons
 ```
 
 **Gives back:** In the order they were built.
+
+## Vegetable beds or allotments with uneven edges and rows of plants
+
+`gardenPlots` of `geometry/ground/garden-plots.js` ([Parts](part.md)). Small gardens side by side, as gardeners dig them on spare ground: beds of a few metres that lie along one direction, none quite square, some green and some turned over not long ago, each with its plants in lines. It gives the rows for what lays the ground, for its cover and for its plants. Worker-safe.
+
+```js
+import { gardenPlots } from 'roamwright/geometry/ground/garden-plots.js';
+
+const plots = gardenPlots({ beds: [[0, 0, 9, 6, 0], [11, 1, 8, 6, 1]], turn: 0.13 });
+console.log(plots.areas.length, plots.rows.length); // for createLaidLand and plantWays
+```
+
+**Gives back:** As `bareLot` gives them. **Shown by:** [bilkent/data/since-the-map.js](../../examples/bilkent/data/since-the-map.js).
 
 ## What stands near a place, among thousands of things
 

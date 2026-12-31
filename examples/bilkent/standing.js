@@ -21,7 +21,7 @@ import { LOWER_BANK } from './around/lower-bank.js';
 import { EAST_HILL } from './around/east-hill.js';
 import { MARKET_BANK } from './around/market-bank.js';
 import { BOUGHS, DRUM } from './data/planting.js';
-import { BARE_SINCE } from './data/since-the-map.js';
+import { BARE_SINCE, BARE_WITHIN } from './data/since-the-map.js';
 import { centerGrounds } from './center/grounds.js';
 import { avenueLamps, junctionPosts } from './center/roadside.js';
 import { builtAt, outlines } from './country.js';
@@ -99,7 +99,7 @@ export const isGrown = (x, z) => isOutside(x, z) && !isOdeon(x, z) && !isPlayedO
 export function standingOn({ surfaceAt, groundAt }, roads) {
   const known = [...ROUNDED, ...avenueLamps(() => 0), ...centerGrounds.lamps, ...junctionPosts(() => 0)], // where they stand: how high nobody asks here
     isSoft = (x, z) => !isOdeon(x, z) && isSoil(surfaceAt(x, z)),
-    barred = [...plans.flatMap(plan => lowDecks(plan, groundAt)), ...BARE_SINCE],
+    barred = [...plans.flatMap(plan => lowDecks(plan, groundAt)), ...BARE_WITHIN],
     isOpen = (x, z) =>
       isOutside(x, z) &&
       !barred.some(points => insidePolygon(points, x, z)) &&

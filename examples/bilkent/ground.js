@@ -33,7 +33,7 @@ import { centerGrounds } from './center/grounds.js';
 import { LIBRARY_PASSAGE } from './center/library-bed.js';
 import { DRY, LAND, SOUTH_FIELD, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT, WORKS_GROUND } from './data/dry-ground.js';
-import { CLEARED, HILL_BEDS, SITES } from './data/since-the-map.js';
+import { LAID_BARE, SITE_COVER } from './data/since-the-map.js';
 import {
   BEDS,
   BEND_BED,
@@ -210,7 +210,9 @@ const grassOfCampus = () =>
       ...banks,
       ...WEST_COVER,
       ...VERGE_COVER,
+      ...SITE_COVER,
       ...DRY_GROUND.map(({ line, cover }) => ({ points: readMapLine(line), ...cover })),
+      ...LAID_BARE.cover,
     ],
     unmown: [
       ...GREEN_UNMOWN,
@@ -455,9 +457,6 @@ export function campusGround(plans) {
       { ...STEPPE, points: CLEARING },
       { ...STEPPE, points: WEST_CUT },
       ...WORKS_GROUND,
-      ...SITES,
-      ...HILL_BEDS,
-      VALLEY_TRACK,
       coveredGround(),
       ...slope.areas,
       ...school.areas,
@@ -469,7 +468,8 @@ export function campusGround(plans) {
       { ...SLABS, colour: 0xb9b4aa, points: CAFE_CORNER },
       ...beside.walks,
       { ...STONES.paleFlags, points: SOUTH_CORNER },
-      ...CLEARED,
+      ...LAID_BARE.areas,
+      VALLEY_TRACK,
       ...ways,
       ...staffAreas(),
       ...slabs.filter(slab => !isInSquare(slab)),

@@ -3,6 +3,8 @@
  * torn down (62. and 63. Yurt with their tennis court, 5. and 10. Lojman and the houses joined to these two). Outlines read off the picture to about two metres, storeys judged by the shadows.
  * @module
  */
+import { bareLot } from 'roamwright/geometry/ground/bare-lot.js';
+import { gardenPlots } from 'roamwright/geometry/ground/garden-plots.js';
 import { lineDistance } from 'roamwright/geometry/ground/path-field.js';
 import { readMapLine as read } from 'roamwright/geometry/maps/map-features.js';
 
@@ -39,18 +41,6 @@ export const NEW_HOUSES = [
     line: '-122.5,667.4 -117,667 -117.2,663.4 -109,663.3 -108.7,666.7 -103,666.8 -102.4,679.8 -121.7,680',
   },
   { way: 72, storeys: 1, kind: 'works', line: '-118.8,645 -105,645 -105,649.5 -118.8,649.5' },
-  // on the first of the building sites past the dormitories two towers rise as bare frames of concrete, with the long office of the site and the two white houses in which the flats are sold
-  { way: 73, storeys: 19, kind: 'shell', line: '-68,656 -44,653 -41,684 -65,689' },
-  { way: 74, storeys: 19, kind: 'shell', line: '-60,712 -50,702 -8,738 -18,750' },
-  { way: 75, storeys: 1, kind: 'shell', line: '-10,706 18,684 40,697 12,725' },
-  { way: 76, storeys: 1, kind: 'works', line: '-102,734 -96,727 -64,752 -70,760' },
-  { way: 77, storeys: 1, kind: 'plaza', line: '16,765 31,773 22,787 7,777' },
-  { way: 78, storeys: 1, kind: 'plaza', line: '5.5,779.5 21,789 10,805 -3,796' },
-  // and on the second, farther south
-  { way: 79, storeys: 14, kind: 'shell', line: '-180,915 -141,903 -138,932 -176,942' },
-  { way: 80, storeys: 14, kind: 'shell', line: '-160,960 -134,952 -124,985 -148,995' },
-  { way: 81, storeys: 1, kind: 'shell', line: '-134,915 -108,907 -82,1000 -116,1005' },
-  { way: 82, storeys: 1, kind: 'works', line: '-83,878 -62,871 -59,879 -80,886' },
   // the gardeners' hut on the hill over the great car park
   { way: 83, storeys: 1, kind: 'works', line: '215,-93 224.5,-93 224.5,-86.5 215,-86.5' },
 ];
@@ -81,44 +71,88 @@ export const SUN_ROOFS = ROWS.flatMap(({ ends, ...row }) => {
   return Array.from({ length: STEPS }, (_, i) => ({ ...row, line: [at(i / STEPS), at((i + 0.985) / STEPS)] }));
 });
 
-/** The ground where houses stood, as areas: rolled grit south of 61. Yurt, turned earth in the staff's quarter. */
-export const CLEARED = [
+// What feet and wheels leave of dry ground here: straw, grit, small stones.
+const TONES = { grass: 0x6f7446, straw: 0x978d5e, earth: 0xdbcbae, stones: 0xe6dbc6 };
+
+// The ground of the torn-down houses, for `bareLot`.
+const LOTS = [
   {
-    colour: 0xb7ab93,
-    wear: 0.55,
-    line: '36.2,600 47.7,590.7 60,583 76,585 82,592 77.5,599 77.5,639 74,655 63,662 53.4,665 32.8,656 26,650 26,636.6 13.3,623',
+    // rolled grit south of 61. Yurt
+    outline: read('36.2,600 47.7,590.7 60,583 76,585 82,592 77.5,599 77.5,639 74,655 63,662 53.4,665 32.8,656 26,650 26,636.6 13.3,623'),
+    cover: { soft: 3.2, dry: 0.98, damp: 0, stony: 0.42, worn: 0.93, tones: TONES },
+    earth: 0xb3a58e,
+    patches: [[60, 596, 7, 1.1], [40, 612, 9, 0.86], [66, 618, 8, 1.06], [50, 632, 10, 0.84], [68, 640, 6, 1.12], [36, 645, 7, 1.07], [56, 652, 6, 0.88]],
+    grown: [[58, 655, 5], [71, 652, 6], [30, 640, 3], [74, 604, 3], [44, 622, 2.4]],
+    wheels: ['24,625 36,618 48,607 60,598 71,594', '30,648 38,640 44,628 54,618 66,612 73,602', '58,590 62,602 60,616 52,630 48,644 52,655', '34,606 46,612 56,624 60,638 55,650'].map(read),
   },
-  { colour: 0xa08a6c, wear: 0.8, line: '31,-538 54,-535 71,-529 73,-521 63,-515 61,-503 52,-497 45,-512 29,-515 27.5,-525' },
-  { colour: 0x9c7a5a, wear: 0.85, line: '112,-535 130,-544 138,-543 139,-529 153,-520 151,-513 127,-500 111,-500 101,-504 108,-520' },
-].map(({ line, ...look }) => ({ ...look, surface: 'soil', points: read(line) }));
+  {
+    // turned earth in the staff's quarter, with what the digger left
+    outline: read('31,-538 54,-535 71,-529 73,-521 63,-515 61,-503 52,-497 45,-512 29,-515 27.5,-525'),
+    cover: { soft: 2.8, dry: 0.95, damp: 0, stony: 0.5, worn: 0.95, tones: { ...TONES, earth: 0xcfae8b } },
+    earth: 0xb09779,
+    patches: [[40, -528, 6, 1.1], [54, -520, 7, 0.84], [56, -506, 5, 0.9], [64, -524, 5, 1.08]],
+    grown: [[31, -520, 3], [68, -518, 2.6], [47, -533, 2.4]],
+    wheels: ['57,-501 56,-511 50,-520 41,-524 34,-526', '60,-505 60,-515 55,-525 46,-530'].map(read),
+  },
+  {
+    outline: read('112,-535 130,-544 138,-543 139,-529 153,-520 151,-513 127,-500 111,-500 101,-504 108,-520'),
+    cover: { soft: 2.8, dry: 0.95, damp: 0, stony: 0.45, worn: 0.96, tones: { ...TONES, earth: 0xc79b74 } },
+    earth: 0xaa835f,
+    patches: [[120, -530, 7, 0.9], [130, -518, 7, 0.82], [114, -510, 6, 1.12], [142, -518, 5, 1.06]],
+    grown: [[106, -506, 3], [148, -515, 3], [134, -540, 3]],
+    wheels: ['112,-503 117,-513 126,-521 131,-532', '106,-508 112,-520 121,-528 127,-538'].map(read),
+  },
+].map((lot, seed) => bareLot({ ...lot, seed })); // prettier-ignore
 
-/** Two building sites past the dormitories, bare earth to their fences. They reach past the campus's own land: `cityAreas` lays them there. */
-export const SITES = [
-  '-116,722 -82,680 -72,648 -40,646 -22,662 20,663 62,682 70,710 88,722 75,745 40,775 30,800 0,808 -40,795 -75,762 -110,740',
-  '-190,940 -186,905 -112,868 -100,880 -88,930 -62,1000 -70,1015 -190,1015',
-].map(line => ({ surface: 'soil', colour: 0xb09c80, wear: 0.8, points: read(line) }));
-
-/** The gardens on the hill over the great car park: one worn clearing, and in it the beds, some green and some turned over. */
-const GARDEN = {
-  surface: 'soil',
-  colour: 0x8d7656,
-  wear: 0.7,
-  points: read(
+// The gardens on the hill over the great car park, for `gardenPlots`: one worn clearing, and in it the beds, some of them green and some turned over.
+const CLEARING = read(
     '194.7,-101 203.9,-101 216.5,-94 253,-91 262,-101 276,-123 306,-156 315,-149 276,-106 251,-76 244,-69 230,-49.5 205,-60 202.7,-71 194.7,-85',
   ),
-};
-const BED_WAY = [0.99, 0.13]; // the beds lie along it
-/** The clearing of those gardens and the beds in it, as areas of the ground, the later over the earlier. */
-export const HILL_BEDS = [
-  GARDEN,
-  ...[
+  GARDENS = gardenPlots({
+    clearing: CLEARING,
+    cover: { tones: { ...TONES, earth: 0xb1956c, straw: 0x9c8a5c } },
+    turn: 0.13,
+    // prettier-ignore
+    beds: [
     [213, -79, 9, 6, 0], [224, -79, 8, 6, 1], [234.5, -81, 9, 7, 0], [243, -83, 5, 6, 1], [212, -69, 8, 6, 1], [222, -69, 9, 6, 0], [233, -69, 7, 6, 1],
     [214, -60, 8, 5, 0], [226, -58, 9, 6, 1], [234, -90, 8, 4, 1], [262, -96, 5, 7, 0], [270, -106, 6, 7, 1], [279, -117, 6, 7, 0], [289, -128, 6, 7, 1], [299, -140, 6, 7, 0],
-  ].map(([x, z, wide, deep, isGreen]) => ({
-    ...(isGreen ? { surface: 'grass', colour: 0x57693a, wear: 0.4 } : { surface: 'soil', colour: 0x6b543b, wear: 0.6 }),
-    points: [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([u, v]) => [x + (u * wide * BED_WAY[0]) / 2 - (v * deep * BED_WAY[1]) / 2, z + (u * wide * BED_WAY[1]) / 2 + (v * deep * BED_WAY[0]) / 2]),
-  })),
-]; // prettier-ignore
+    ],
+  });
 
-/** Where of itself nothing grows: the lots, the sites and the gardens. */
-export const BARE_SINCE = [...CLEARED, ...SITES, GARDEN].map(({ points }) => points);
+/** The lots and the gardens together: `areas` of the ground, over any lawn of the map, `cover` for `createNaturalCover`, and `rows` of plants for `plantWays`. */
+export const LAID_BARE = {
+  areas: [...LOTS, GARDENS].flatMap(({ areas }) => areas),
+  cover: [...LOTS, GARDENS].flatMap(({ cover }) => cover),
+  rows: [...LOTS, GARDENS].flatMap(({ rows }) => rows),
+};
+/** The outlines of the lots alone. */
+export const CLEARED = LOTS.map(({ cover: [{ points }] }) => points);
+/** Where of itself no tree grows: the lots and the gardens, their rims left to the weeds. */
+export const BARE_SINCE = [...CLEARED, CLEARING];
+/** The middles of the lots, where nothing at all is planted. */
+export const BARE_WITHIN = LOTS.map(({ within }) => within);
+
+/** Stones that the clearing left, thrown together at the rims, as `seams` of `buildRockOutcrop`. */
+export const LOOSE_STONES = [
+  { line: read('30,652 36,652 44,659'), count: 20, seed: 11, size: [0.12, 0.36], spread: 1.6, colour: 0xb3a892 },
+  { line: read('75,632 74,645 71,653'), count: 18, seed: 23, size: [0.12, 0.42], spread: 1.8, colour: 0xa99f8b },
+  { line: read('64,-519 60,-508 56,-501'), count: 16, seed: 31, size: [0.12, 0.38], spread: 1.7, colour: 0xa8957c },
+  { line: read('112,-524 106,-512 110,-503'), count: 18, seed: 47, size: [0.12, 0.4], spread: 1.8, colour: 0xa48a70 },
+];
+
+/** Two building sites past the dormitories: earth laid open, seen from afar. What is being built on them is left out on purpose: outside the campus nothing is built but what the owner named. */
+const SITES = [
+  '-116,722 -82,680 -72,648 -40,646 -22,662 20,663 62,682 70,710 88,722 75,745 40,775 30,800 0,808 -40,795 -75,762 -110,740',
+  '-190,940 -186,905 -112,868 -100,880 -88,930 -62,1000 -70,1015 -190,1015',
+];
+
+/** The open earth of the building sites, for the cover of the campus's land and of the country behind it. */
+export const SITE_COVER = SITES.map(line => ({
+  points: read(line),
+  soft: 14,
+  dry: 0.97,
+  damp: 0,
+  stony: 0.3,
+  worn: 0.88,
+  tones: { ...TONES, earth: 0xd2bf9f },
+}));

@@ -1339,6 +1339,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [balconies and loggias on the front of a house of flats told as data, some glazed in, lived in](geometry-premises-a-f.md#balconies-and-loggias-on-the-front-of-a-house-of-flats-told-as-data-some-glazed-in-lived-in): `balconyPlaces`
 - [balconies of iron, stone or glass on a house front, with flowers, washing and air conditioners](geometry-towns-a-f.md#balconies-of-iron-stone-or-glass-on-a-house-front-with-flowers-washing-and-air-conditioners): `buildBalcony`
 - [banks, ramps and fords that go under as the water rises](geometry-land-a-f.md#banks-ramps-and-fords-that-go-under-as-the-water-rises): `drowning`
+- [bare earth where something was torn down, with a ragged edge, patches, wheel marks and weeds](geometry-ground.md#bare-earth-where-something-was-torn-down-with-a-ragged-edge-patches-wheel-marks-and-weeds): `bareLot`
 - [bare rock, scree and old snow where a slope is too steep for grass](geometry-land-g-l.md#bare-rock-scree-and-old-snow-where-a-slope-is-too-steep-for-grass): `SLOPE_PAINT`
 - [barnacles on a beast, a hull or a rock](geometry-animals.md#barnacles-on-a-beast-a-hull-or-a-rock): `barnacle`
 - [barnacles, mussels or other growth on the hull of a ship that has long been at sea](geometry-props-g-l.md#barnacles-mussels-or-other-growth-on-the-hull-of-a-ship-that-has-long-been-at-sea): `hullShells`
@@ -1860,6 +1861,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [two suns, a ringed planet or a huge moon in the sky by day](rendering-sky.md#two-suns-a-ringed-planet-or-a-huge-moon-in-the-sky-by-day): `createSkyBodies`
 - [two swordsmen who circle, close in and trade blows for as long as I like](motion-fights.md#two-swordsmen-who-circle-close-in-and-trade-blows-for-as-long-as-i-like): `createMeleeDuels`
 - [umbrellas in a stand by a door on a day of rain](geometry-props-s-z.md#umbrellas-in-a-stand-by-a-door-on-a-day-of-rain): `rolledUmbrella`
+- [vegetable beds or allotments with uneven edges and rows of plants](geometry-ground.md#vegetable-beds-or-allotments-with-uneven-edges-and-rows-of-plants): `gardenPlots`
 - [walkers who slow down before a corner and speed up after it](motion-crowds.md#walkers-who-slow-down-before-a-corner-and-speed-up-after-it): `PACING`
 - [walls along both sides of a river through a town](geometry-towns-m-r.md#walls-along-both-sides-of-a-river-through-a-town): `riverWalls`
 - [walls of dust that whirl round a place](rendering-sky.md#walls-of-dust-that-whirl-round-a-place): `createDustCurtain`
@@ -2954,7 +2956,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [geometry/bodies](geometry-bodies.md): 7 components, 0 other modules
 - [geometry/builder](geometry-builder.md): 28 components, 2 other modules
 - [geometry/cloth](geometry-cloth.md): 5 components, 0 other modules
-- [geometry/ground](geometry-ground.md): 50 components, 2 other modules
+- [geometry/ground](geometry-ground.md): 52 components, 2 other modules
 - [geometry/land, a-f](geometry-land-a-f.md): 31 components, 5 other modules
 - [geometry/land, s-z](geometry-land-s-z.md): 38 components, 5 other modules
 - [geometry/land, g-l](geometry-land-g-l.md): 58 components, 1 other module

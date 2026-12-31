@@ -7,22 +7,26 @@ import { PITCHES } from '../examples/bilkent/data/beyond.js';
 import { STAFF_ROWS } from '../examples/bilkent/data/staff-houses.js';
 import { PLAIN } from '../examples/bilkent/outskirts.js';
 import { plans } from '../examples/bilkent/buildings.js';
-import { campusGround } from '../examples/bilkent/ground.js';
+import { campusGround, isSoil } from '../examples/bilkent/ground.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { BAYS, LOT_LAMPS } from '../examples/bilkent/roads.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 
-const { surfaceAt } = layCountry(campusGround(plans));
+const ground = campusGround(plans),
+  { surfaceAt } = layCountry(ground);
 const middle = points => points.reduce(([x, z], point) => [x + point[0] / points.length, z + point[1] / points.length], [0, 0]);
 const mids = points => points.map((point, i) => middle([point, points[(i + 1) % points.length]]));
 
 test('no house and no court stands where the satellite of 2026 shows bare ground', () => {
   const standing = [...PLAIN.map(({ points }) => points), ...[...STAFF_ROWS, ...PITCHES].map(({ line }) => readMapLine(line))];
   assert.ok(standing.length > 200);
-  const wrong = standing.map(middle).filter(place => CLEARED.some(({ points }) => insidePolygon(points, ...place)));
+  const wrong = standing.map(middle).filter(place => CLEARED.some(points => insidePolygon(points, ...place)));
   assert.deepEqual(wrong, []);
-  for (const { points } of CLEARED)
-    assert.equal(surfaceAt(...middle(points)), 'soil', `the lot at ${middle(points).map(Math.round)} is bare`);
+  for (const points of CLEARED) {
+    const [x, z] = middle(points),
+      [, , , worn] = ground.cover.at(x, z, []);
+    assert.ok(isSoil(surfaceAt(x, z)) && worn > 0.6, `the lot at ${Math.round(x)}, ${Math.round(z)} is trodden bare: ${worn.toFixed(2)}`);
+  }
 });
 
 test('the houses the map has not yet stand clear of all others', () => {

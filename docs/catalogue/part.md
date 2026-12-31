@@ -3198,6 +3198,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `drowning` of `geometry/land/earth-drowning.js`: [its smallest example](geometry-land-a-f.md#banks-ramps-and-fords-that-go-under-as-the-water-rises).
 
+## Bare earth where something was torn down, with a ragged edge, patches, wheel marks and weeds
+
+`bareLot` of `geometry/ground/bare-lot.js`: [its smallest example](geometry-ground.md#bare-earth-where-something-was-torn-down-with-a-ragged-edge-patches-wheel-marks-and-weeds).
+
 ## Bare rock, scree and old snow where a slope is too steep for grass
 
 `SLOPE_PAINT` of `geometry/land/land-paint-slope.js`: [its smallest example](geometry-land-g-l.md#bare-rock-scree-and-old-snow-where-a-slope-is-too-steep-for-grass).
@@ -5281,6 +5285,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Umbrellas in a stand by a door on a day of rain
 
 `rolledUmbrella` of `geometry/props/umbrella-parts.js`: [its smallest example](geometry-props-s-z.md#umbrellas-in-a-stand-by-a-door-on-a-day-of-rain).
+
+## Vegetable beds or allotments with uneven edges and rows of plants
+
+`gardenPlots` of `geometry/ground/garden-plots.js`: [its smallest example](geometry-ground.md#vegetable-beds-or-allotments-with-uneven-edges-and-rows-of-plants).
 
 ## Walkers who slow down before a corner and speed up after it
 
