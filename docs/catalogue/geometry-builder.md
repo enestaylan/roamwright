@@ -185,23 +185,24 @@ scene.add(stones);
 
 ## A wall of brick, granite, slate, setts, pantiles or any other stuff of a town
 
-`CityFaces` of `geometry/builder/city-surface.js` ([Matter and motion](matter.md)). Builds the faces of a town of today: walls, panes, kerbs, roads. Every face has four corners and says what it is made of, how many metres along and up it each corner lies, how worn it is and how much of the sky it sees, and the materials that draw them (`rendering/towns/city-material.js`, `rendering/towns/city-glass.js`) work out bricks, joints, dirt, rooms and reflections from that. So one draw holds brick, stone, concrete, render, metal and asphalt together. Worker-safe.
+`tileSeed` of `geometry/builder/city-surface.js` ([Matter and motion](matter.md)). Builds the faces of a town of today: walls, panes, kerbs, roads. Every face has four corners and says what it is made of, how many metres along and up it each corner lies, how worn it is and how much of the sky it sees, and the materials that draw them (`rendering/towns/city-material.js`, `rendering/towns/city-glass.js`) work out bricks, joints, dirt, rooms and reflections from that. So one draw holds brick, stone, concrete, render, metal and asphalt together. Worker-safe.
 
 ```js
-import { CityFaces, GRASS_LITTER, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { CityFaces, GRASS_LITTER, SURFACE, tileSeed, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
 
 const faces = new CityFaces(),
   { frame, length } = wallFrame([0, 0], [8, 0], 0); // from one corner of the house to the next
 faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
 faces.panel(0, 0, length, 3); // three metres high
 faces.use(SURFACE.mottledTravertine, [0.8, 0.74, 0.68], 0.1).panel(0, 3, length, 6); // long staggered slabs with open pores
+faces.use(SURFACE.parquet, [0.55, 0.38, 0.22], 0.15, tileSeed(0.19)); // a floor of lacquered boards 19 cm broad
 faces.use(SURFACE.terrazzo, [0.22, 0.22, 0.23], 0.12); // continuous polished stone chips, dulled by foot traffic
 faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pine wood's floor
 ```
 
-**Shown by:** [bilkent/ankuva/hall.js](../../examples/bilkent/ankuva/hall.js), [bilkent/around/masts.js](../../examples/bilkent/around/masts.js).
+**Gives back:** Centimetres in one byte, as `faces.use(SURFACE.tile, colour, wear, tileSeed(0.15))` takes them. **Shown by:** [bilkent/ankuva/hall.js](../../examples/bilkent/ankuva/hall.js), [bilkent/around/masts.js](../../examples/bilkent/around/masts.js).
 
-**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `terrazzo`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `cladding`, `veneer`, `travertine`, `mottledTravertine`, `tactile`, `seamed`, `gutter`, `slabPanels`.
+**In `SURFACE`:** `paint`, `brick`, `stone`, `concrete`, `render`, `metal`, `asphalt`, `flags`, `setts`, `granite`, `terrazzo`, `marking`, `felt`, `slate`, `wood`, `soil`, `panel`, `grass`, `gravel`, `lamp`, `signal`, `quay`, `cloth`, `tile`, `steel`, `pantiles`, `rubble`, `precast`, `grate`, `chequer`, `drain`, `travertinePanels`, `cladding`, `parquet`, `veneer`, `travertine`, `mottledTravertine`, `tactile`, `seamed`, `gutter`, `slabPanels`.
 
 **In `GRASS_LITTER`:** `leaves`, `needles`.
 
