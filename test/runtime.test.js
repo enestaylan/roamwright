@@ -116,6 +116,22 @@ test('once somebody goes about, long jobs made ahead leave a worker to whoever i
   );
 });
 
+test('who is in a hurry is sent to a worker that has done such a job, not to an idle one that has everything to read first', async t => {
+  const by = [[], []],
+    wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
+    workers = by.map(took =>
+      endpoint(t, { tile: () => (took.push('tile'), wait(took.length > 1 ? 2 : 150)), other: () => (took.push('other'), wait(30)) }),
+    ),
+    pool = createPool({ startWorkers: () => workers, idleMs: 1 });
+  for (const job of ['tile', 'tile', 'other']) await pool.run(job);
+  const other = pool.run('other'), // the first has this to do, the second nothing
+    began = performance.now();
+  await pool.hurry(() => pool.run('tile'));
+  assert.ok(performance.now() - began < 100);
+  await other;
+  assert.deepEqual(by, [['tile', 'tile', 'other', 'other', 'tile'], []]);
+});
+
 test('a rested pool keeps as many workers of a preparation as are to stay warm', async t => {
   const ended = [];
   const workers = [0, 1, 2].map(index => {

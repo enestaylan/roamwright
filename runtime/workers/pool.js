@@ -51,7 +51,7 @@ export function workersWhileMoving(cores = coresToUse()) {
 /**
  * Route weighted jobs to FIFO workers. Each worker receives { job, input } and
  * replies with { result } or { error }, in order but for what is asked for in a `hurry`: that goes before all that waits, to the worker that will be free for it
- * first, and once there are to be fewer workers (`keepFewer`) one of them is kept free of long jobs that nobody is in a hurry for. How long a job lasts it learns by its name; and
+ * first, and once there are to be fewer workers (`keepFewer`) one of them is kept free of long jobs that nobody is in a hurry for. How long a job lasts it learns by its name, the first of a worker, which may have much to read, apart from those after it; and
  * each answer tells the `number` of its request. Supply prestarted workers to
  * adopt them immediately. Supply startWorkers for a fixed pool, or createWorker
  * for a pool that grows with concurrent work up to maxWorkers. A broadcast
@@ -82,7 +82,7 @@ export function createPool({
   const slots = [];
   const pageLoaders = new Map();
   const preparations = new Map();
-  const lasts = new Map(); // by a job's name: about how many milliseconds it takes, 0 for one done in steps, that makes way at once
+  const lasts = new Map(); // by a job's name: about how many milliseconds the `first` of a worker takes, and one `later`; whether it `makesWay`, being done in steps
   const warm = new Map(); // by preparation: how many of the workers that hold it stay when the pool rests
   const elastic = typeof createWorker === 'function';
   let capacity = Number.isFinite(maxWorkers) ? Math.max(1, Math.floor(maxWorkers)) : 1;
@@ -250,6 +250,7 @@ export function createPool({
       worker,
       tasks: [],
       holds: new Set(),
+      did: new Set(), // the names of the jobs it was given
       worked: 0,
       since: 0,
       answered: false,
@@ -312,7 +313,7 @@ export function createPool({
       [task] = slot.tasks.splice(Math.max(0, at), 1), // (a worker that tells no number answers in order)
       now = performance.now();
     slot.answered = true;
-    lasts.set(task.job, answer.yields ? 0 : (lasts.get(task.job) ?? now - slot.since) * 0.7 + (now - slot.since) * 0.3);
+    learn(task, now - slot.since, answer.yields);
     slot.worked += now - slot.since;
     slot.since = now;
     if (slot.worked >= wornAfter && !slot.told) slot.worn = true;
@@ -346,10 +347,12 @@ export function createPool({
         cost,
         needs,
         prepares,
+        isFirst: !slot.did.has(job),
         spoiled: null,
         number,
         isUrgent,
       });
+      slot.did.add(job);
       clearTimeout(idle);
     });
   }
@@ -367,16 +370,25 @@ export function createPool({
   const UNNAMED = { input: undefined, cost: 1 };
   const noWorkers = () => Promise.reject(new Error('pool: no workers'));
   const unheard = () => {};
-  const lastsFor = ({ job, cost }) => lasts.get(job) ?? cost * ORDINARY,
-    isLong = task => !task.isUrgent && lastsFor(task) > LONG;
-  // How much lies before a job that is given to it now, by what the jobs cost; for one in a hurry the milliseconds until it is begun.
-  function load(slot) {
+  function learn({ job, isFirst }, took, makesWay = false) {
+    const known = lasts.get(job) ?? {},
+      which = isFirst ? 'first' : 'later';
+    lasts.set(job, { ...known, makesWay, [which]: (known[which] ?? took) * 0.7 + took * 0.3 });
+  }
+  function lastsFor({ job, cost }, isFirst) {
+    const { first, later } = lasts.get(job) ?? {};
+    return (isFirst ? (first ?? later) : (later ?? first)) ?? cost * ORDINARY;
+  }
+  const isLong = task => !task.isUrgent && !lasts.get(task.job)?.makesWay && lastsFor(task, false) > LONG;
+  // How much lies before `next` if it is given to it now, by what the jobs cost; for one in a hurry the milliseconds until it is done.
+  function load(slot, next) {
     if (!isHurrying) return slot.tasks.reduce((sum, task) => sum + task.cost, 0);
-    const [first, ...others] = slot.tasks;
-    if (!first) return 0;
-    const most = lastsFor(first),
+    const [first, ...others] = slot.tasks,
+      own = lastsFor(next, !slot.did.has(next.job));
+    if (!first) return own;
+    const most = lasts.get(first.job)?.makesWay && !first.isUrgent ? STEP : lastsFor(first, first.isFirst),
       left = Math.max(most - (performance.now() - slot.since), most / 4, STEP); // (one that takes longer than usual may take longer still)
-    return others.reduce((sum, task) => (task.isUrgent ? sum + lastsFor(task) : sum), left);
+    return others.reduce((sum, task) => (task.isUrgent ? sum + lastsFor(task, task.isFirst) : sum), left + own);
   }
   // Long jobs leave one worker to whoever comes in a hurry.
   function sparing(taking, job, cost) {
@@ -404,7 +416,8 @@ export function createPool({
     const unworn = slots.filter(slot => !slot.worn && !slot.ahead);
     return unworn.length ? unworn : slots;
   };
-  const leastBusy = list => list.reduce((leastLoaded, candidate) => (load(candidate) < load(leastLoaded) ? candidate : leastLoaded));
+  const leastBusy = (list, next) =>
+    list.reduce((leastLoaded, candidate) => (load(candidate, next) < load(leastLoaded, next) ? candidate : leastLoaded));
   // Register the input to send once per worker before a job that names this preparation.
   // One that `passes` is let go of when the pool comes to rest, or is to have fewer workers: one that is started after that is sent none.
   function prepare(name, input, cost = 1, passes = false) {
@@ -441,12 +454,13 @@ export function createPool({
     if (!awake().length) return noWorkers();
     if (elastic && slots.every(slot => slot.tasks.length || slot.worn || slot.ahead)) grow();
     const taking = sparing(fresh(), job, cost);
-    let least = leastBusy(taking);
+    const next = { job, cost };
+    let least = leastBusy(taking, next);
     if (needs && !least.holds.has(needs)) {
       const holding = taking.filter(slot => slot.holds.has(needs)),
         preparation = preparations.get(needs) ?? UNNAMED;
-      if (holding.length && load(leastBusy(holding)) <= load(least) + preparation.cost * (isHurrying ? ORDINARY : 1))
-        least = leastBusy(holding);
+      if (holding.length && load(leastBusy(holding, next), next) <= load(least, next) + preparation.cost * (isHurrying ? ORDINARY : 1))
+        least = leastBusy(holding, next);
       else {
         least.holds.add(needs);
         send(least, needs, preparation.input, [], preparation.cost, null, needs).catch(unheard);
@@ -466,7 +480,8 @@ export function createPool({
     while (elastic && slots.length < Math.min(count, capacity)) grow();
     const others = slots.filter(slot => !slot.holds.has(name)),
       more = Math.min(count, slots.length) - (slots.length - others.length);
-    for (const slot of others.sort((firstSlot, secondSlot) => load(firstSlot) - load(secondSlot)).slice(0, Math.max(0, more))) {
+    const told = { job: name, cost: preparation.cost };
+    for (const slot of others.sort((firstSlot, secondSlot) => load(firstSlot, told) - load(secondSlot, told)).slice(0, Math.max(0, more))) {
       slot.holds.add(name);
       send(slot, name, preparation.input, [], preparation.cost, null, name).catch(unheard);
     }
