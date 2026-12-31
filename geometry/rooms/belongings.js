@@ -17,7 +17,14 @@ import { mulberry32, pickR } from '../../math/numbers/random.js';
 
 const CARTON = 0xb08d62,
   LIDDED = [0xe6e4de, 0x8f8a80, 0x55606b, 0xc9b28c],
-  RUGGED = [0x6d7f8f, 0xa35c4a, 0xd8cdb8, 0x51604f],
+  THROWS = [
+    { cloth: 0x5d7088, stripes: [0xd8d4c8, 0x5d7088, 0xd8d4c8] },
+    { cloth: 0xa35c4a },
+    { cloth: 0xd8cdb8, stripes: [0xa89878] },
+    { cloth: 0x51604f, stripes: [0x51604f, 0xc9bd98] },
+    { cloth: 0x9a8296 },
+    { cloth: 0xc9a660, stripes: [0x7d5a3a, 0xe8e0cc, 0x7d5a3a] },
+  ],
   RUGS = [
     { border: 0x4a2a24, cloth: 0x7a3f30 },
     { border: 0x2f3d4d, cloth: 0x51677d, yarn: 0xd6d2c6 },
@@ -66,9 +73,7 @@ export function belongings({ seed = 1, left = 1.6, desk = 1.2, press = 0.8, over
     bed: {
       bears: [
         ...(toy ? [['softToy', 0.55, -0.5, { high: 0.2 + 0.1 * chance() }]] : []),
-        ...(blanket
-          ? [['foldedCloth', 0, 0.74, { wide: 0.5, deep: 0.32, high: 0.1, lengths: 5, turned: 0.03, colors: [pickR(chance, RUGGED)] }]]
-          : []),
+        ...(blanket ? [['bedThrow', 0, 0.5 + 0.16 * chance(), { deep: 0.45 + 0.25 * chance(), ...pickR(chance, THROWS) }]] : []),
       ],
       down: {
         many: much,

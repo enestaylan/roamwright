@@ -4,7 +4,7 @@
  * @level whole
  * @module
  */
-import { clothesHorse, pinnedPrints, shoePair, softToy, storageBox, wallLights } from './lived-parts.js';
+import { bedThrow, clothesHorse, pinnedPrints, shoePair, softToy, storageBox, wallLights } from './lived-parts.js';
 
 /**
  * The recipes of the things of one who lives there, by name, as `buildThing` takes them.
@@ -40,6 +40,12 @@ export const LIVED = {
     bars: false,
     takesRoom: ({ wide = 0.8, high = 0.5 }) => ({ wide, deep: 0.01, high, back: 0 }),
     recipe: { prints: { part: pinnedPrints } },
+  },
+  bedThrow: {
+    title: 'Blanket across a bed',
+    bars: false,
+    takesRoom: ({ wide = 0.88, deep = 0.58, lifts = 0.03 }) => ({ wide, deep, high: lifts + 0.01 }),
+    recipe: { cloth: { part: bedThrow } },
   },
   softToy: {
     title: 'Soft toy',

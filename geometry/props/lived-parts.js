@@ -19,6 +19,7 @@ import { definePart } from '../builder/assemble.js';
 import { C } from '../builder/primitives.js';
 import { bookRow } from './book-parts.js';
 import { boot } from './boot-part.js';
+import { clothSheet } from './cloth-sheet.js';
 import { OVER, UNDER, standAt, within } from './craft.js';
 import { drawnSheet } from './drawn-sheet.js';
 import { foldedCloth } from './sacking.js';
@@ -297,6 +298,47 @@ export const pinnedPrints = definePart(
           curls: 0,
         });
       }
+    return {};
+  },
+);
+
+/** A blanket laid across the foot of a bed, creased where somebody sat, along x over the breadth of the bed. No joints. */
+export const bedThrow = definePart(
+  'bedThrow',
+  {
+    wide: [0.88, 0.2, 3, 'm'], // across the bed
+    deep: [0.58, 0.15, 2.5, 'm'], // how much of its length it covers
+    lifts: [0.03, 0.005, 0.2, 'm'], // how high it lies over the cover under it
+    cloth: [COVERS[1]],
+    stripes: [null], // colours of the bands at its two ends, from the edge inward; none if not said
+  },
+  (into, own) => {
+    const { wide, deep, lifts, cloth, stripes, seed, detail } = own,
+      chance = mulberry32(seed * 683 + 5),
+      [first, second] = [chance() * 6, chance() * 6],
+      skew = (chance() - 0.5) * 0.05,
+      plain = C(cloth),
+      bands = (stripes ?? []).map(one => C(one)),
+      edge = share => Math.min(1, share * 14, (1 - share) * 14), // it comes down to the cover at its hems
+      at = (u, v) => {
+        const crease = Math.sin(u * 9 + first + v * 4) * Math.sin(v * 7 + second) + 0.5 * Math.sin(u * 21 + v * 9 + second);
+        return [
+          (u - 0.5) * wide + skew * (v - 0.5),
+          Math.min(edge(u), edge(v)) * (lifts + crease * lifts * 0.22),
+          (v - 0.5) * deep + 0.012 * Math.sin(u * 6 + first),
+        ];
+      },
+      steps = (many, coarse) => Array.from({ length: [many, coarse, 3][detail] + 1 }, (_, i) => i / [many, coarse, 3][detail]),
+      hem = [0.04, 0.96];
+    within(into, 'cloth', own, builder =>
+      clothSheet(builder, {
+        across: [...new Set([...steps(16, 6), ...hem])].sort((a, b) => a - b),
+        down: [...new Set([...steps(12, 5), ...hem])].sort((a, b) => a - b),
+        at,
+        color: (u, v) => bands[Math.floor(Math.min(v, 1 - v) * 12)] ?? plain,
+        tone: (u, v) => 0.94 + 0.08 * Math.sin(u * 9 + first + v * 4),
+      }),
+    );
     return {};
   },
 );
