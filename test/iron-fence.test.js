@@ -16,7 +16,7 @@ test('an iron fence is as long and as high as told, in each of its forms', () =>
     const { x, y, z, solids } = built({ ...form, line: [[0, 0], [10, 0], [10, 6]] }), // prettier-ignore
       top = (form.high ?? 0.75) + (form.wall?.high ?? 0);
     assert.ok(Math.abs(Math.max(...x) - 10) < 0.2 && Math.abs(Math.max(...z) - 6) < 0.2, name);
-    assert.ok(Math.max(...y) > top && Math.max(...y) < top + 0.2, `${name}: ${Math.max(...y)}`);
+    assert.ok(Math.max(...y) > top - (form.ends === 'bent' ? 0.01 : 0) && Math.max(...y) < top + 0.2, `${name}: ${Math.max(...y)}`);
     assert.ok(solids.length >= 7 && solids.every(({ y1 }) => Math.abs(y1 - top) < 1e-9), name);
   }
 });
@@ -69,4 +69,31 @@ test('ringed points sit above linked circles and the plinth closes at gates only
   );
   const caps = shape => shape.x.filter((x, i) => Math.abs(shape.z[i]) > 0.15 && Number.isInteger(x)).length;
   assert.equal(caps(fence) - caps(joined), 4 * 4);
+});
+
+test('a railing of tube bends down at its open ends, has a post at each corner and goes over the slope in one', () => {
+  const form = { ...IRON_FENCES.bent, heightAt: x => x / 10 },
+    { x, y, z, solids } = built({ ...form, line: [[0, 0], [12, 0], [12, 6]], open: [[5, 7]] }); // prettier-ignore
+  assert.ok(x.every((at, i) => z[i] > 0.05 || at < 5.05 || at > 6.95));
+  const near = (u, w) => y.filter((_, i) => Math.hypot(x[i] - u, z[i] - w) < 0.05);
+  for (const [u, w] of [
+    [0, 0],
+    [5, 0],
+    [7, 0],
+    [12, 0],
+    [12, 6],
+  ]) {
+    assert.ok(Math.min(...near(u, w)) < u / 10 - 0.2, `it stands in the ground at ${u} ${w}`);
+    assert.ok(Math.max(...near(u, w)) <= u / 10 + form.high + 0.02, `nothing stands over the rail at ${u} ${w}`);
+  }
+  assert.ok(solids.length >= 6 && solids.every(({ points }) => points.every(([at, on]) => on > 0.2 || at < 5.2 || at > 6.8)));
+});
+
+test('several runs share a form, and a wall may stand without iron on it', () => {
+  const wall = { high: 0.9, thick: 0.2, stuff: ['concrete', 0xb5b2a6, 0.5] },
+    bare = built({ wall, heads: 'none', rails: 0, runs: [{ line: [[0, 0], [6, 0]] }, { line: [[9, 0], [15, 0]], wall: { ...wall, high: 0.5 } }] }), // prettier-ignore
+    topOver = (from, to) => Math.max(...bare.y.filter((_, i) => bare.x[i] >= from && bare.x[i] <= to));
+  assert.ok(Math.abs(topOver(0, 6) - 0.9) < 1e-6 && Math.abs(topOver(9, 15) - 0.5) < 1e-6);
+  assert.ok(bare.x.every(at => at < 6.01 || at > 8.99));
+  assert.ok(bare.solids.every(({ y1 }) => y1 <= 0.9 + 1e-9));
 });

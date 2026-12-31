@@ -32,6 +32,7 @@ import { isOdeon } from './odeon/figures.js';
 import { gardenShrubs, yardPlaces } from './staff-quarter.js';
 import { SLOPE_SHEDS } from './lojmans/slope.js';
 import { PLAY_CLEAR } from './lojmans/playground.js';
+import { RAIL_ROOM, YARD_OUTLINE } from './way-rails.js';
 import { quarterPlants } from './lojmans/wood.js';
 import { FORMS, plantedPlaces } from './planting-places.js';
 import { STOPS } from './stops.js';
@@ -66,7 +67,7 @@ const boughsOf = form => {
 };
 
 // outlines beside the map's houses in which nothing grows
-const BARE = [...SLOPE_SHEDS, ...PLAY_CLEAR];
+const BARE = [...SLOPE_SHEDS, ...PLAY_CLEAR, YARD_OUTLINE];
 
 // Where the low branches can reach a chair or a table on the terraces of the southern faculties.
 // Include space for the person at it. Overhead fittings and upper balconies stay clear by height.
@@ -111,6 +112,7 @@ export function standingOn({ surfaceAt, groundAt }, roads) {
       ...doorsOfCampus().map(({ x, z, nx, nz }) => ({ x: x + nx * 2.2, z: z + nz * 2.2, r: 3.6 })),
       ...thingsByHouses(),
       ...yardPlaces,
+      ...RAIL_ROOM,
     ],
     place = { isSoft, roads, houses: [...outlines, ...BARE], things: clear },
     more = quarterPlants(place),
