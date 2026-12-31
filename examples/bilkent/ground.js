@@ -48,6 +48,7 @@ import {
 import { coffeeGrounds } from './coffee-house/grounds.js';
 import { RESEARCH } from './data/research.js';
 import { VERGES } from './data/planting.js';
+import { aboveCrossing, slopeAprons } from './dorms/crossings.js';
 import { CAFE_CORNER, SOUTH_CORNER } from './dorms/new.js';
 import { LEVEL_HERE, groundsHere } from './dorms/sports-ground.js';
 import { LEVELS, PRECINCT, bareLand, gradeCampus } from './levels.js';
@@ -96,6 +97,7 @@ const BASALT = { sett: 0.095, joint: 0.005, dark: 0.53, relief: 0.004, spread: 0
   LANDING = { surface: 'granite', colour: 0x9a958c, wear: 0.5, group: 'paving' },
   STONES = {
     flags: { ...SLABS, colour: 0xd0c9b9 },
+    paleFlags: { ...SLABS, colour: 0xd8d0c2 }, // the walks at Çatı (dorms/50, 28)
     sett: { surface: 'setts', colour: 0xb0afaa, seed: 4 },
     concrete: { surface: 'concrete', colour: 0xa29e96 },
     red: { surface: 'setts', colour: 0xb99a92, seed: 4 }, // small square ones with a pattern, faded
@@ -306,7 +308,7 @@ export function campusGround(plans) {
     { roads, lots, paths, flights: drawn } = gradeCampus(asked),
     // roads and car parks are one sheet of asphalt with one kerb round it, and steps end beside it
     { areas: sheet, kerbs, isOnRoad } = roadSheet(),
-    flights = flightsBeside(drawn, isOnRoad, { most: 2, trim: true }),
+    flights = flightsBeside(drawn, isOnRoad, { most: 2, trim: true }).map(aboveCrossing),
     graded = (rows, spare, blend) => rows.map(({ line, width }) => ({ line, width: width + spare, blend, bank: 2 })),
     // the paths of the map end at the paving, over which the ground runs from step to step, and at a court dug down, whose floor is no land
     apart = [PRECINCT, ...rounds.flatMap(({ sunk }) => sunk)],
@@ -462,8 +464,8 @@ export function campusGround(plans) {
       ...aprons,
       ...tennis.areas,
       { ...SLABS, colour: 0xb9b4aa, points: CAFE_CORNER },
-      { ...SLABS, points: SOUTH_CORNER },
       ...beside.walks,
+      { ...STONES.paleFlags, points: SOUTH_CORNER },
       ...ways,
       ...staffAreas(),
       ...slabs.filter(slab => !isInSquare(slab)),
@@ -476,8 +478,9 @@ export function campusGround(plans) {
       ...beside.islands,
       ...RESEARCH_VERGES,
       ...walks.filter(onCampus),
-      ...loweredKerbs(kerbs, isOnRoad),
+      ...loweredKerbs(kerbs, isOnRoad), // where a path of the dormitories comes to one, its own apron lies over it
       ...shelterPads(laid, LAWN),
+      ...slopeAprons(isOnRoad, ASPHALT.rise, PANELS, STONES),
       ...asphalt, // and with it the roads, over all that is told before them
       ...pavement.filter(onCampus),
       ...marked,

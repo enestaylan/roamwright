@@ -1138,6 +1138,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 
 `growTownGroves` of `geometry/towns/town-groves.js`: [its smallest example](geometry-towns-s-z.md#a-grove-of-old-trees-by-a-town-or-a-nursery-of-young-ones-in-rows-palms-leaning-over-a-beach).
 
+## A guard house with a name board at the gate of a campus or a works, and the cabinets of its barriers
+
+`GUARD_HOUSE` of `geometry/towns/guard-house.js`: [its smallest example](geometry-towns-g-l.md#a-guard-house-with-a-name-board-at-the-gate-of-a-campus-or-a-works-and-the-cabinets-of-its-barriers).
+
 ## A haircut with clipped sides, a parting and a front line of one's own
 
 `cutOf` of `geometry/people/hair-choice.js`: [its smallest example](geometry-people-g-l.md#a-haircut-with-clipped-sides-a-parting-and-a-front-line-of-ones-own).
@@ -3757,6 +3761,10 @@ Level 2 of 6; made of: [Matter and motion](matter.md); goes into: [Wholes](whole
 ## Loggias cut into the wall of a house of flats, or its open staircase, one over another
 
 `loggiaHoles` of `geometry/premises/front-loggias.js`: [its smallest example](geometry-premises.md#loggias-cut-into-the-wall-of-a-house-of-flats-or-its-open-staircase-one-over-another).
+
+## Lowered kerbs where walks cross a street or end at a car park
+
+`pathAprons` of `geometry/ground/path-aprons.js`: [its smallest example](geometry-ground.md#lowered-kerbs-where-walks-cross-a-street-or-end-at-a-car-park).
 
 ## Many dead or sleeping beasts over hilly ground
 

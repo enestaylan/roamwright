@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SURFACE } from '../geometry/builder/city-surface.js';
+import { pathAprons } from '../geometry/ground/path-aprons.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { roadBrightness, acrossRoad, crossingApron, roadGaps, roadMarks } from '../geometry/ground/road-marks.js';
 
@@ -42,7 +43,8 @@ test('a crossing apron lowers the actual kerb, folding into a sloping walk witho
       areas: [...structuredClone(ramp), street],
       kerbs: [kerb],
     });
-  const topOf = (x, z) => land(x, z) - 0.15 * Math.max(0, Math.min(1, 2 - Math.abs(z))), // of the kerb: lowered at the crossing, folding back up beside it
+  // The standing stone clears the walk by 5 mm. Each flared wing falls from there to the flush crossing.
+  const topOf = (x, z) => land(x, z) + 0.005 - 0.155 * Math.max(0, Math.min(1, 2 - Math.abs(z))),
     stones = ground.edgesOf(kerb).filter(beam => !beam.from[0] && !beam.to[0]);
   assert.ok(Math.abs(stones.reduce((sum, beam) => sum + beam.length, 0) - 12) < 1e-6);
   for (const beam of stones) {
@@ -332,4 +334,41 @@ test('a short leg inside a bend leaves no loop in the offset walk or gap at its 
   const tolerance = 0.5 / 32;
   assert.ok(Math.abs(before.line.at(-1)[0] + 1) < tolerance);
   assert.ok(Math.abs(after.line[0][0] - 1) < tolerance);
+});
+
+test('a skew walk lowers both curved kerbs on a hill, leaving the foot of a parallel walk and a thin refuge alone', () => {
+  const path = {
+      line: [
+        [-8, -1.6],
+        [8, 1.6],
+      ],
+      width: 2.4,
+    },
+    edge = z => 3 - (z * z) / 24,
+    roadAt = (x, z) => Math.abs(x) < edge(z),
+    ramps = pathAprons(path, roadAt),
+    grade = (x, z) => 0.04 * x + 0.03 * z,
+    ground = layGround({ heightAt: grade, rect: { x0: -10, z0: -10, x1: 10, z1: 10 }, areas: ramps, base: road });
+  assert.equal(ramps.length, 8);
+  for (const sign of [-1, 1])
+    for (const off of [-0.9, 0, 0.9]) {
+      const z = sign * 0.6 + off,
+        foot = edge(z);
+      let last = -0.13;
+      for (let i = 0; i <= 150; i++) {
+        const x = sign * (foot + i / 50),
+          rise = ground.heightAt(x, z) - grade(x, z);
+        assert.ok(Math.abs(rise - last) < 0.006, `step at ${x},${z}`);
+        last = rise;
+      }
+      assert.ok(Math.abs(last) < 0.001);
+    }
+  assert.deepEqual(
+    pathAprons(path, (x, z) => z < x * 0.18),
+    [],
+  );
+  assert.deepEqual(
+    pathAprons(path, x => Math.abs(x) > 0.7),
+    [],
+  );
 });
