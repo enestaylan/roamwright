@@ -52,7 +52,7 @@ const road = { line: [[-24, -2], [24, -2]], width: 6, surface: 'asphalt', colour
 layGround({ areas: [paving, road, ...kerbIron(road), ...slotDrain([[-20, 4], [20, 4]], { y: 0 }), ...ironCover(3, 8, { y: 0 })], rect: { x0: -24, z0: -8, x1: 24, z1: 16 } });
 ```
 
-**Gives back:** Areas, the slot after its slabs or one strip of slotted covers. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/roads.js](../../examples/bilkent/roads.js).
+**Gives back:** Areas, the slot after its slabs or one strip of slotted covers. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/odeon/forecourt.js](../../examples/bilkent/odeon/forecourt.js).
 
 ## A kerb, a bed's edge or a path's border that runs round its corners as stones are laid
 
