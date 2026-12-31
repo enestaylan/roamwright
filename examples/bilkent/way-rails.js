@@ -55,6 +55,17 @@ export const yardGround = () => ({
 });
 
 /**
+ * The paving at the foot of the wall beside EE's portal; it follows the ground.
+ * @returns {object} One area, as `layGround` takes its paving.
+ */
+export const portalWalk = () => ({
+  surface: 'concrete',
+  colour: PORTAL_WALLS.walk.colour,
+  wear: 0.5,
+  points: readMapLine(PORTAL_WALLS.walk.line),
+});
+
+/**
  * The two flights that go with them: down to the car park and up to the yard.
  * @returns {object[]} Flights with their cheeks and rails, as `layGround` takes them.
  */

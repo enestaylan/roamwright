@@ -25,7 +25,7 @@ import { VALLEY_TRACK, WEST_COVER, WEST_CUT, WEST_GRASS } from './around/west-ba
 import { COUNTRY } from './around/hold.js';
 import { TERRACE, west } from './mosque/site.js';
 import { sideDriveAreas, stripMouths } from './around/side-drives.js';
-import { railFlights, yardGround } from './way-rails.js';
+import { portalWalk, railFlights, yardGround } from './way-rails.js';
 import { avenueAreas } from './center/avenue.js';
 import { BARS_DOWNHILL, BARS_UPHILL } from './data/avenue.js';
 import { junctionAreas } from './center/junctions.js';
@@ -489,6 +489,7 @@ export function campusGround(plans) {
       ...squareAreas(),
       ...thingsInPaving(),
       yardGround(),
+      portalWalk(),
       ...ofHouses.filter(({ line }) => !line),
     ],
     kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: ASPHALT })),
