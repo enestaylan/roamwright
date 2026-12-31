@@ -367,7 +367,7 @@ export const GROUPS = [
   { at: '64,150.5 55.5,170.5 70,169 60,178', kind: 'spreadingJuniper', reach: 1.2, count: 4, size: [0.85, 1.2] },
   { at: '127.6,147.2', kind: 'spreadingJuniper', reach: 3.2, count: 13, size: [0.9, 1.3] },
   // the bank north of the road between H and G, grown over up to the bays: tall brush before the walls, junipers over the slope, blossom beside the stair (south-middle/61)
-  { at: '27.5,63.6 30.6,65.4 34.2,66.2 38.6,66 42.6,65.6 46.8,66.4 51.4,67.4 57,66.6', kind: 'lilac', reach: 1.3, count: 3, size: [1.15, 1.6] },
+  { at: '24.4,67 30.6,65.4 34.2,66.2 38.6,66 42.6,65.6 57,66.6', kind: 'lilac', reach: 1.3, count: 3, size: [1.15, 1.6] },
   { at: '36.6,69.4 40.4,69.6 43.6,71.6 47,72.4 53.4,72 57.4,74.4', kind: 'spreadingJuniper', reach: 1.5, count: 4, size: [1.1, 1.5] },
   { at: '35,71.6 38.4,73.4 41.6,75.2 45,75.8', kind: 'thicket', reach: 1.1, count: 4, size: [1.05, 1.45] },
   { at: '42,77.4 45,77.2 48,77 51,76.8', kind: 'rose', reach: 0.7, count: 4, size: [0.8, 1.1] },
