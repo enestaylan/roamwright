@@ -38,6 +38,9 @@ test('laid stone loses sky gradually under a crown and more where crowns meet', 
     both = run(open, pair),
     kind = tile.geometry.attributes.aKind;
   assert.ok(both < single && single < 255 && both > 0);
+  // Two neighbours of equal spread also cut off the light returned from the open sides.
+  const twins = run(pavement('setts'), [-2, 0, 0, 1, 0.5, 2, 0, 0, 1, 0.5]);
+  assert.ok(255 - twins > 2 * (255 - kind.getW(1)));
   assert.ok(single < kind.getW(1) && kind.getW(1) < kind.getW(2));
   assert.equal(kind.getX(0), SURFACE.setts);
   assert.ok(Math.abs(run(under, one) - single / 2) <= 1);

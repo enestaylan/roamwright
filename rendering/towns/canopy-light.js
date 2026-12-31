@@ -45,17 +45,25 @@ function skyBelow(trees, crowns, opacity) {
   return (x, z) => {
     const near = cells.get(cellKey(cell(x), cell(z)));
     if (!near) return 1;
-    let open = 1;
+    let open = 1,
+      largest = 0,
+      sum = 0;
     for (const tree of near) {
       const d2 = (x - tree.x) ** 2 + (z - tree.z) ** 2,
         h2 = tree.height ** 2;
       if (d2 < 4 * h2) {
         const r2 = d2 + h2,
           projected = (tree.area / r2) * (tree.height / Math.sqrt(r2));
-        open *= 1 - opacity * Math.min(1, projected) * Math.min(1, (4 - d2 / h2) / 3);
+        const hidden = opacity * Math.min(1, projected) * Math.min(1, (4 - d2 / h2) / 3);
+        open *= 1 - hidden;
+        sum += hidden;
+        largest = Math.max(largest, hidden);
       }
     }
-    return open;
+    // In the open, sunlit surroundings return much of the light lost to the nearest crown. Fade that
+    // allowance away as neighbouring crowns intercept a quarter of the sky around it.
+    const sides = Math.max(0, 1 - 4 * (sum - largest));
+    return open + (1 - open) * 0.7 * sides;
   };
 }
 
