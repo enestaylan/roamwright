@@ -405,8 +405,8 @@ export const SOUTH_INDOORS = {
     ],
   ],
   'sports-hall': [
-    { game: { court: { x: 13, z: 20.6, yaw: WEST }, many: 5, seed: 4, hours: [[9.6, 0], [9.7, 1], [12.4, 1], [12.5, 0], [13.6, 0], [13.7, 1], [21.4, 1], [21.5, 0]] } }, // prettier-ignore
-    { room: 'court', does: { chat: 4, phone: 2, listen: 6 }, minutes: [10, 60], share: 0.14, hours: open(11, 21.4) },
+    { game: { court: { x: 9.2, z: 16.15, yaw: WEST }, many: 5, seed: 4, hours: [[9.6, 0], [9.7, 1], [12.4, 1], [12.5, 0], [13.6, 0], [13.7, 1], [21.4, 1], [21.5, 0]] } }, // prettier-ignore
+    { room: 'court', does: { chat: 4, phone: 2, listen: 6 }, minutes: [10, 60], share: 0.05, hours: open(11, 21.4) },
     { room: 'entrance', does: 'work', many: 1, seats: ['swivelChair'], hours: open(8, 22) },
     { room: 'entrance', does: 'wait', share: 0.4, seats: ['paddedBench', 'tubChair'], hours: open(8.3, 21.6) },
     { does: 'pass', many: 8, hours: WAITING },

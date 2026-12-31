@@ -10,6 +10,7 @@
  * faces.place(frame).use(SURFACE.travertinePanels, [0.72, 0.64, 0.51], 0.15); // aligned panels of vein-cut stone, their colour and wear
  * faces.panel(0, 0, length, 3); // three metres high
  * faces.use(SURFACE.mottledTravertine, [0.8, 0.74, 0.68], 0.1).panel(0, 3, length, 6); // long staggered slabs with open pores
+ * faces.use(SURFACE.parquet, [0.55, 0.38, 0.22], 0.15, tileSeed(0.19)); // a floor of lacquered boards 19 cm broad
  * faces.use(SURFACE.terrazzo, [0.22, 0.22, 0.23], 0.12); // continuous polished stone chips, dulled by foot traffic
  * faces.use(SURFACE.grass, [0.22, 0.16, 0.09], 0.5, GRASS_LITTER.needles); // a pine wood's floor
  * ```
@@ -77,6 +78,7 @@ export const SURFACE = Object.freeze({
   drain: 30, // cast slabs with cross slots: seed is width in centimetres, metres along are across the drain
   travertinePanels: 34, // vein-cut panels a metre wide, shallow and deep courses with flush joints
   cladding: 35, // smooth sheets hung on a wall in line with dark open joints, of three breadths and two heights; its seed is their module in centimetres, 60 to 180
+  parquet: 40, // narrow boards end to end under a lacquer, a gymnasium's floor or laminate: metres up run along them; its seed is the breadth of one in centimetres, seven where it is under two
   veneer: 31, // sheets of thin wood on board, varnished: wainscots, cupboards, doors; metres up run along its grain
   travertine: 32, // sawn slabs in courses, hardly a shade between them, the stone's level beds and pits in each; on a floor the same slabs, larger
   mottledTravertine: 36, // long slabs with dark, porous beds interleaved with tight, pale ones
@@ -101,14 +103,20 @@ export function slabSeed(size) {
 }
 
 /**
- * The seed of a stuff told in words: of `slabPanels` it is the size of its slabs, which it must have, of tile the width of one tile, of anything else what it was given.
+ * The seed of a stuff told in words: of `slabPanels` it is the size of its slabs, which it must have, of tile the width of one tile, of parquet that of one board (`tile`, 7 cm unless told), of anything else what it was given.
  *
  * @param {{ surface?: string, slab?: number[] | null, tile?: number }} stuff Its name in {@link SURFACE}, and `[wide, high]` of its slabs, 1.2 by 0.6 metres unless told, or the side of a tile in metres.
  * @param {number} [seed=0] 0 to 255.
  * @returns {number} 0 to 255.
  */
 export const stuffSeed = ({ surface, slab, tile }, seed = 0) =>
-  surface === 'tile' ? tileSeed(tile) : surface === 'slabPanels' ? slabSeed(slab ?? [1.2, 0.6]) : seed;
+  surface === 'tile'
+    ? tileSeed(tile)
+    : surface === 'parquet'
+      ? tileSeed(tile ?? 0.07)
+      : surface === 'slabPanels'
+        ? slabSeed(slab ?? [1.2, 0.6])
+        : seed;
 /** A solid corner carries its surface in six bits and its two worn sides (`wornSides`) in the remaining bits. */
 export const SURFACES = 64;
 

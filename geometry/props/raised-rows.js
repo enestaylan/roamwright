@@ -83,7 +83,7 @@ function sheet(builder, list, color) {
 
 /**
  * The floor. Joints: `rows`, the middle of each stretch of a row between two aisles, `wide` and `deep` as there is room, `row` its number from the
- * front, and `radius` how far off the middle is that it is bent round (0 for straight); `ends`, the top of each aisle; `behind`, the middle of the back.
+ * front, `stretch` its number in that row from -x, and `radius` how far off the middle is that it is bent round (0 for straight); `ends`, the top of each aisle; `behind`, the middle of the back.
  */
 export const raisedRows = definePart(
   'raisedRows',
@@ -98,7 +98,7 @@ export const raisedRows = definePart(
     steps: [2, 1, 6], // from one row to the next, in the aisles
     nosing: [0.04, 0, 0.3, 'm'], // the strip along each edge; 0 for none
     stepLight: [null], // colour of the luminous strip in place of each aisle nosing, null for ordinary edges
-    open: [false], // a stand of boards: nothing under the rows but the frames that carry them
+    open: [false], // a stand of boards: nothing under the rows but the frames that carry them; 'shell' for treads and risers alone, which `standShell` closes from below
     thick: [0.12, 0.01, 1, 'm'], // of a row that is open underneath
     frames: [2.4, 0, 20, 'm'], // under open rows, from one frame that carries them to the next; 0 for rows that something else carries
     of: ['iron'], // what those are of; 'wood'
@@ -111,6 +111,7 @@ export const raisedRows = definePart(
     const { rows, deep, rise, base, steps, radius, nosing, open, thick, floor, riser, edge, detail } = own,
       { stretches, ways, place } = rowsPlan(own),
       half = own.wide / 2,
+      isShell = open === 'shell',
       tread = C(floor),
       upright = C(riser ?? floor),
       strip = C(edge),
@@ -174,16 +175,21 @@ export const raisedRows = definePart(
       };
       for (const { row, from, to, level } of stretches) {
         if (!level) continue; // it is the floor
-        const under = open ? level - Math.min(thick, level) : 0;
-        length(from, to, row * deep, (row + 1) * deep, under, level, { back: open || row === rows - 1 });
+        const under = isShell ? Math.max(0, level - rise) : open ? level - Math.min(thick, level) : 0;
+        length(from, to, row * deep, (row + 1) * deep, under, level, {
+          back: !isShell && (open || row === rows - 1),
+          ends: [!isShell, !isShell], // the cheeks close them
+        });
       }
       for (const { row, from, to, level } of ways)
         for (let step = 0; step < (row < rows - 1 ? steps : 1); step++) {
           const high = level + (step * rise) / steps,
             each = row < rows - 1 ? deep / steps : deep;
           if (!high) continue;
-          length(from, to, row * deep + step * each, row * deep + (step + 1) * each, open ? high - Math.min(thick, high) : 0, high, {
-            back: row === rows - 1 || open,
+          const low = isShell ? Math.max(0, high - rise / steps) : open ? high - Math.min(thick, high) : 0;
+          length(from, to, row * deep + step * each, row * deep + (step + 1) * each, low, high, {
+            back: !isShell && (row === rows - 1 || open),
+            ends: isShell && row === rows - 1 ? [false, false] : [true, true], // the last lies level with its row
             lip: nosing * 0.8,
             lit: lights !== null,
           });
@@ -191,7 +197,7 @@ export const raisedRows = definePart(
     });
     // Replace the strip itself. A second face on the same tread would flicker.
     if (lights?.length) within(into, 'glow', own, builder => sheet(builder, lights, C(own.stepLight)));
-    if (open && own.frames)
+    if (open && !isShell && own.frames)
       within(into, own.of, own, builder => {
         const count = Math.max(1, Math.round(own.wide / own.frames)),
           color = C(own.frame),
@@ -219,9 +225,12 @@ export const raisedRows = definePart(
       return { ...standAt(own, [x, y, z], broad, deep, { turn }), ...extra };
     };
     return {
-      rows: stretches.map(({ row, from, to, level, reach }) => {
+      rows: stretches.map(({ row, from, to, level, reach }, i) => {
         const bent = radius ? radius + reach : 0;
-        return jointOf((from + to) / 2, reach, level, (to - from) * half * (radius ? bent / radius : 1), { row, radius: bent });
+        return jointOf((from + to) / 2, reach, level, (to - from) * half * (radius ? bent / radius : 1), {
+          ...{ row, radius: bent },
+          stretch: i - stretches.findIndex(each => each.row === row),
+        });
       }),
       ends: ways
         .filter(({ row }) => row === rows - 1)

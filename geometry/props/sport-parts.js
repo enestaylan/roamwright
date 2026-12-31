@@ -46,6 +46,7 @@ export const ballHoop = definePart(
     ring: [0.225, 0.05, 2, 'm'], // its radius
     reach: [1.2, 0.05, 6, 'm'], // from the wall or the post to the board's face
     held: ['wall'], // or 'post'
+    bays: [0, 0, 24], // on a wall: crosses in each side frame of its arm, for one that reaches far into a court; 0 for a single stay
     board: [1.8, 0.2, 6, 'm'], // its breadth
     tall: [null, 0.1, 5, 'm'], // null, by the board's breadth
     net: [true],
@@ -56,7 +57,7 @@ export const ballHoop = definePart(
     cord: [0xe9e6dc],
   },
   (into, own) => {
-    const { high, ring, reach, held, board, net, of, face, mark, metal, cord, detail } = own,
+    const { high, ring, reach, held, bays, board, net, of, face, mark, metal, cord, detail } = own,
       tall = own.tall ?? board * 0.583,
       low = high - 0.15,
       middle = low + tall / 2,
@@ -116,13 +117,18 @@ export const ballHoop = definePart(
               ],
               { thick: arm, sunk: true },
             );
-          tube(
-            [
-              [x, low + tall - 0.12, 0],
-              [x, low + 0.12, back],
-            ],
-            { thick: arm * 0.7, sunk: true },
-          );
+          // one stay from its upper corner, or as many as the frame has bays
+          const many = Math.max(1, Math.round(bays));
+          for (let i = 0; i < many; i++)
+            for (const way of bays ? [0, 1] : [0])
+              tube(
+                [
+                  [x, low + (way ? 0.12 : tall - 0.12), (back * i) / many],
+                  [x, low + (way ? tall - 0.12 : 0.12), (back * (i + 1)) / many],
+                ],
+                { thick: arm * (bays ? 0.45 : 0.7), sunk: true },
+              );
+          for (let i = 1; i < many; i++) tube([[x, low + 0.12, (back * i) / many], [x, low + tall - 0.12, (back * i) / many]], { thick: arm * 0.6, sunk: true }); // prettier-ignore
         }
     });
     within(into, 'iron', own, builder => {
