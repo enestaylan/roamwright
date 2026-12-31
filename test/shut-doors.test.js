@@ -1,7 +1,7 @@
 // What a closed house shows at its door: a case and leaves before the glass, and over it a porch with its lettered board and lamps.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CityFaces, SURFACE, SURFACES, wallFrame } from '../geometry/builder/city-surface.js';
+import { CityFaces, slabSeed, SURFACE, SURFACES, wallFrame } from '../geometry/builder/city-surface.js';
 import { closedSquares } from '../geometry/premises/closed-squares.js';
 import { houseBody } from '../geometry/premises/house-body.js';
 import { layPorch } from '../geometry/premises/level-decks.js';
@@ -97,4 +97,13 @@ test('letters too large for a board are made as large as fits', () => {
   const lines = ['A LINE THAT IS LONG'],
     { letter } = layFascia(new CityFaces(), { from: [0, 0], to: [2, 0], low: 0, high: 1, lines, letter: 0.5 });
   assert.ok(letter < 0.5 && textWidth(lines[0]) * letter <= 2);
+});
+
+test('a porch fascia uses the joint spacing of its own panels', () => {
+  const faces = new CityFaces(),
+    slab = [1.2, 2.1];
+  layFascia(faces, { from: [0, 0], to: [8, 0], low: 4, high: 6.1, surface: 'slabPanels', slab });
+  const { kind } = faces.parts();
+  assert.equal(kind[0] % SURFACES, SURFACE.slabPanels);
+  assert.equal(kind[1], slabSeed(slab));
 });

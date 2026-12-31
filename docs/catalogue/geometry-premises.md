@@ -388,7 +388,7 @@ import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { layFascia, layFlushLamps } from 'roamwright/geometry/premises/porch-fittings.js';
 
 const faces = new CityFaces();
-layFascia(faces, { from: [0, 4], to: [6, 4], low: 2.6, high: 3.4, lines: ['CONCERT HALL', 'ENTRANCE'], letter: 0.22 });
+layFascia(faces, { from: [0, 4], to: [6, 4], low: 2.6, high: 3.4, surface: 'slabPanels', slab: [0.6, 0.9], lines: ['CONCERT HALL'], letter: 0.22 });
 layFlushLamps(faces, { places: [[1.5, 3], [4.5, 3]], y: 2.6 });
 ```
 

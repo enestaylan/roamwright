@@ -182,3 +182,38 @@ test('a sign lamp turns with its wall and the box lights both its letters and th
   assert.ok(Math.min(...z) < -0.5 && Math.max(...z) > 2.5);
   assert.throws(() => signBoard(into, { frame: 0.5 }), /frame/);
 });
+
+test('a glazed front reads its tint design from the foot and keeps the doorway and unbacked row clear', () => {
+  const draw = layout => {
+    const into = Object.fromEntries(['metal', 'tinted', 'clear', 'flame'].map(stuff => [stuff, new GB()]));
+    glazedFront(into, {
+      wide: 6,
+      high: 6,
+      across: 3,
+      up: 3,
+      doors: [{ column: 1, high: 2 }],
+      tints: { colours: [0xff0000, 0x0000ff], from: 1, layout, unbacked: [1] },
+    });
+    return into;
+  };
+  const front = draw([
+    [1, 1, 0],
+    [0, null, 1],
+  ]);
+  const panes = builder => {
+    const { position, color } = builder.parts(false),
+      seen = new Set();
+    for (let i = 0; i < position.length; i += 3) {
+      const column = Math.floor((position[i] + 3) / 2),
+        row = Math.floor(position[i + 1] / 2);
+      seen.add([column, row, color[i] > color[i + 2] ? 'red' : 'blue'].join('/'));
+    }
+    return [...seen].sort();
+  };
+  assert.deepEqual(panes(front.tinted), ['0/1/blue', '0/2/red', '1/1/blue', '2/1/red', '2/2/blue']);
+  assert.deepEqual(panes(front.flame), ['0/2/red', '2/2/blue']);
+  assert.equal(front.clear.count * 5, front.tinted.count * 3);
+  const seeded = panes(draw().tinted);
+  assert.equal(seeded.length, 6);
+  assert.deepEqual(panes(draw().tinted), seeded);
+});
