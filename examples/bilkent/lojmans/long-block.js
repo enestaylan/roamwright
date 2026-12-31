@@ -14,8 +14,8 @@ const STOREY = 3, // metres
   SLOPE = 0.27,
   EAVE = 0.9,
   WHITE = 0xe6e5e1,
-  STONE = { surface: 'stone', colour: 0xc9bfae, wear: 0.25 },
-  PLASTER = { surface: 'render', colour: 0xe9e8e4, wear: 0.16 },
+  STONE = { surface: 'stone', colour: 0xdccfb6, wear: 0.22 },
+  PLASTER = { surface: 'render', colour: 0xe8eaec, wear: 0.12 },
   DARK = 0x33363a,
   STEEL = 0x59636b,
   WINDOW = {
@@ -79,7 +79,8 @@ export const BLOCK_FLOOR = -40.2;
 
 // Its corners from the north-west one on, eastward first: of each wall from there on what it is, and how far from its left end a rain pipe goes down.
 const CORNERS = [
-    ['32,-650.2', 'faced'],
+    ['32,-650.28', 'faced'], // the slabs stand a little before the plaster
+    ['34.6,-650.28', 'made'],
     ['34.6,-650.2', 'northWest', 3.05],
     ['42.3,-650.2', 'made'],
     ['42.3,-648.7', 'stair'],
@@ -93,8 +94,9 @@ const CORNERS = [
     ['82.4,-648.7', 'stair'],
     ['85,-648.7', 'made'],
     ['85,-650.2', 'northEast', 2.1],
-    ['91.4,-650.2', 'faced'],
-    ['95.3,-650.2', 'east', 11.3],
+    ['91.4,-650.2', 'made'],
+    ['91.4,-650.28', 'faced'],
+    ['95.3,-650.28', 'east', 11.3],
     ['95.3,-630.6', 'garden', 4.45],
     ['74.4,-630.6', 'made'],
     ['74.4,-629.2', 'south'],

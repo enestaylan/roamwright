@@ -316,7 +316,7 @@ const heightAt = (x, z) => -0.12 * z, // the finished ground, as `layCountry(...
 console.log(stepsDrop(before, floor, 1.5)); // metres from the door down to where its steps end
 ```
 
-**Gives back:** The walls as one sees them from outside: each `from` its left end `to` its right one, `ax` and `az` the way along it, `far` its length. **Shown by:** [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js), [bilkent/worked.js](../../examples/bilkent/worked.js).
+**Gives back:** The walls as one sees them from outside: each `from` its left end `to` its right one, `ax` and `az` the way along it, `far` its length. **Shown by:** [bilkent/lojmans/houses.js](../../examples/bilkent/lojmans/houses.js), [bilkent/lojmans/long-block.js](../../examples/bilkent/lojmans/long-block.js).
 
 ## A house whose walls lie under creeper, up to the eaves and round its windows
 

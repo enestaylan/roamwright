@@ -42,6 +42,25 @@ test('a stretch of its wall has a front of its own, on the storeys it is told', 
   assert.throws(() => houseBody({ ...row, fronts: [{ from: [1, 1], to: [130, 32], look: 'grid' }] }, { looks, groundAt }), /no corner/);
 });
 
+test('a wall can be of another stuff from one storey up', () => {
+  const [stone, plaster] = [0x998877, 0xffffff],
+    faced = { windows, wall: { surface: 'stone', colour: stone }, upper: { from: 2, wall: { surface: 'render', colour: plaster } } },
+    { fronts } = readBuilding(
+      houseBody(
+        { ...row, cellars: 1, storeys: [3, 3, 3, 3], fronts: [{ from: [100, 32], to: [130, 32], look: 'faced' }] },
+        { looks: { ...looks, faced }, groundAt },
+      ),
+    ),
+    front = fronts.find(({ from, to }) => from[1] === 12 && to[1] === 12);
+  // under it the foot in the ground and a cellar
+  assert.deepEqual(front.own.map(({ wall }) => wall.colour), [stone, stone, stone, stone, plaster]); // prettier-ignore
+  assert.equal(
+    new Set(front.holes.filter(({ kind }) => kind === 'window').map(({ storey }) => storey)).size,
+    4,
+    'its windows go on up from the cellar',
+  );
+});
+
 test('the glazed frame of a shut entrance fits its opening and leaves the door barred', () => {
   const entrance = { wide: 3.2, high: 2.55, panes: [4, 1], bar: 0.1, frame: 0x432715 },
     plan = houseBody(row, { looks: { flats: { ...looks.flats, entrance } }, groundAt }),

@@ -25,7 +25,7 @@ import { STAFF_HOUSES, staffAreas } from '../examples/bilkent/staff-quarter.js';
 import { SLOPE } from '../examples/bilkent/dorms/crossings.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { kerbSides } from '../examples/bilkent/road-looks.js';
-import { roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
+import { PLAIN, roadSheet, ROUND_ROADS } from '../examples/bilkent/outskirts.js';
 import { startRoads } from '../examples/bilkent/life/roads.js';
 import { BAYS } from '../examples/bilkent/roads.js';
 import { solidBox } from '../motion/solids/solid-field.js';
@@ -155,6 +155,25 @@ test('the pavements of the staff quarter go clear of every house', () => {
       }
     }
   }
+});
+
+test('no path to a door of the staff runs through a house', () => {
+  const houses = [...STAFF_HOUSES.map(({ line }) => readMapLine(line)), ...PLAIN.map(({ points }) => points)],
+    through = STAFF_HOUSES.filter(({ path }) =>
+      readMapLine(path)
+        .slice(1)
+        .some(([x, z], i, all) => {
+          const [x0, z0] = i ? all[i - 1] : readMapLine(path)[0],
+            steps = Math.ceil(Math.hypot(x - x0, z - z0) * 2);
+          return Array.from({ length: steps }, (_, k) => (k + 1) / steps).some(share =>
+            houses.some(points => insidePolygon(points, x0 + (x - x0) * share, z0 + (z - z0) * share)),
+          );
+        }),
+    );
+  assert.deepEqual(
+    through.map(({ door }) => door),
+    [],
+  );
 });
 
 test('the concrete footways follow the paved side through the northern bends', () => {

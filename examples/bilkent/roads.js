@@ -188,7 +188,7 @@ const layLots = isAnew => {
         ? [...ROUND_ROADS, ...(kerb || isSingle ? [] : paths)].filter(road => !aisles.includes(road) && isBy(points, road))
         : [],
       near = isAnew ? blocksBy(points) : [],
-      beside = kerb || row ? 0 : 0.2,
+      beside = kerb || row || BLOCK_ROWS.has(PARKING[lot]) ? 0 : 0.2,
       isFree = (x, z) =>
         (!kerb || STOPS.every(stop => Math.hypot(stop.x - x, stop.z - z) > 3.5)) &&
         !near.some(block => insidePolygon(block, x, z)) &&
@@ -202,10 +202,10 @@ const layLots = isAnew => {
       isUsable,
       ...{ paint: 0.12, wear: 0.24 }, // the lines are plain to see, from above too (north/51)
       ...(kerb && { kerb, bay: [5.8, 2.3], paint: 0 }),
+      arrows: 23,
       ...markingsOf(PARKING[lot], isFree, aisles),
       rise: -KERB,
       under: PAINT.under,
-      arrows: 23,
       isKept,
       fits: isAnew ? null : fitting[lot],
     });

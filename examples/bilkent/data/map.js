@@ -1173,8 +1173,11 @@ export const WORKS_PARK =
 
 /** Round the long house of 12. and 13. Lojman (lojmans/06, 19, 21, 50): the car park before its doors, the bays along 2. Sokak, and those at its east end, three of them for electric cars. */
 export const BLOCK_PARK = '41.7,-655.3 79.1,-655.3 79.1,-666.2 59.3,-666.9 59.3,-671.8 53.6,-672.2 53,-676 46.5,-674.4 47,-667 41.7,-663.5',
-  BLOCK_ROW = '4.4,-623.2 24.1,-651 28.6,-647.7 8.9,-620',
+  BLOCK_ROW = '4.2,-623.3 24,-651.2 28.9,-647.6 9.2,-619.8',
   CHARGING_PARK = '98.7,-647 107,-647.4 112.6,-638.6 113,-633.2 118,-632.6 118,-625.6 108,-625.9 98.7,-627.6';
+
+/** The bays there painted green (lojmans/07). */
+export const CHARGING_BAYS = '98.95,-646.2 103.9,-646.2 103.9,-638.6 98.95,-638.6';
 
 /** Where cars stand. */
 export const PARKING = [
