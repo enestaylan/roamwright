@@ -12,7 +12,7 @@ import { schoolPlans } from './lojmans/school.js';
 import { slopePlans } from './lojmans/slope.js';
 import { longBlocks } from './lojmans/blocks.js';
 import { STAFF_HOUSES } from './staff-quarter.js';
-import { TRAVERTINE } from './lojmans/houses.js';
+import { stoneHouse } from './lojmans/stone-houses.js';
 import { plainPlans } from './outskirts.js';
 import { bareLand } from './levels.js';
 import { entrances } from './life/entrances.js';
@@ -119,7 +119,6 @@ LOOKS.staff = {
   },
   base: { high: 0.55, out: 0.05, ...STONE },
 };
-LOOKS.travertine = { ...LOOKS.staff, wall: TRAVERTINE.wall };
 // The committee house has white paired casements over the dark ground-floor glazing.
 LOOKS.cottage = {
   margin: 0.5,
@@ -262,7 +261,7 @@ export const closedPlans = open => [
       ({ file, name, onSlope, ofSchool }) => !open.includes(file) && !onSlope && !ofSchool && !DORMITORIES.some(plan => plan.name === name),
     ),
     ...STAFF_HOUSES.filter(({ block }) => !block),
-  ].map(house => RESEARCH[house.file] ?? closedBody(house, bareLand)),
+  ].map(house => RESEARCH[house.file] ?? stoneHouse(house, bareLand) ?? closedBody(house, bareLand)),
   ...longBlocks(),
   ...slopePlans(bareLand),
   ...schoolPlans(bareLand),
