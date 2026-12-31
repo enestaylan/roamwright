@@ -364,7 +364,7 @@ import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
 const looks = wardrobeOf({ city: 'turkish', season: 'warm', looks: STUDENT_LOOKS });
 ```
 
-**Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js).
+**Shown by:** [bilkent/life/people.js](../../examples/bilkent/life/people.js), [bilkent/lojmans/people.js](../../examples/bilkent/lojmans/people.js).
 
 ## The engine's hair and beards on a head I made myself
 
