@@ -354,6 +354,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `standGroves` of `rendering/world/world-groves.js`: [its smallest example](rendering-world.md#a-park-a-wood-or-an-orchard-inside-an-outline-or-trees-among-a-far-towns-houses).
 
+## A passenger who walks to a lift, rides it, then steps out and continues walking
+
+`createLiftPassenger` of `motion/towns/lift-passengers.js`: [its smallest example](motion-towns.md#a-passenger-who-walks-to-a-lift-rides-it-then-steps-out-and-continues-walking).
+
 ## A paved highway with its milestones and an avenue of trees
 
 `layPavedRoad` of `rendering/towns/paved-road.js`: [its smallest example](rendering-towns.md#a-paved-highway-with-its-milestones-and-an-avenue-of-trees).
