@@ -57,7 +57,7 @@ import {
   PATHS,
 } from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
-import { RESEARCH } from './data/research.js';
+import { RESEARCH_COURTS } from './data/research-courts.js';
 import { VERGES } from './data/planting.js';
 import { aboveCrossing, slopeAprons } from './dorms/crossings.js';
 import { WALKED_INTO } from './dorms/index.js';
@@ -295,7 +295,7 @@ export function askedOfWays(plans) {
     doors = plans.map((plan, i) =>
       doorsOut(plan, { leaveOut: rounds[i].sunk, onDecks: false, houses: plans }).filter(({ x, z, y }) => y - bareLand(x, z) < UP),
     );
-  for (const plan of Object.values(RESEARCH)) rounds.push(groundAround(plan, plan.around));
+  for (const plan of RESEARCH_COURTS) rounds.push(groundAround(plan, plan.around));
   led = doors.flat();
   beside = plans.flatMap(standingBy);
   rounds.push(schoolSteps()); // a closed house, whose doors lead nowhere
