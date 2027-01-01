@@ -167,6 +167,18 @@ test('out of doors nobody is pushed through a rail of small round things, howeve
   }
 });
 
+test('a detour checks between neighbouring points and across its last short step', () => {
+  for (const gone of [1.71, 2.05]) {
+    const rail = (u, z) => Math.abs(u - 2) >= 0.07 || Math.abs(z) > 1,
+      round = wayRound({ way, gone, x: 1.92, z: 0, isClear: rail });
+    assert.ok(
+      round?.points.some(([, z]) => Math.abs(z) > 1),
+      'walk around an end',
+    );
+    assert.equal(wayRound({ way, gone, x: 1.92, z: 0, isClear: u => Math.abs(u - 2) >= 0.07 }), null);
+  }
+});
+
 test('whoever is set down along a way is there, whatever stands between it and where they were', () => {
   const figure = standing(),
     steps = createFootSteps({ heightAt: () => 0, figures: [figure], obstacles: net });
@@ -244,4 +256,19 @@ test('in a hall parted by a net everybody finds somewhere to go, and nobody is e
     }
   }
   assert.ok(most < 5, `somebody stood before the net for ${most} frames after they were told of`);
+});
+
+test('a solid wall ends a step over small obstacles before the walker chooses another route', () => {
+  const figure = standing({ ax: 1.87, isFreed: true, freedFor: 2 }),
+    steps = createFootSteps({ heightAt: () => 0, figures: [figure], obstacles: net });
+  steps.begin();
+  steps.creep(figure, 4, 0, 0.25);
+  assert.ok(figure.ax < 2);
+  assert.ok(figure.isBarred);
+  assert.equal(figure.isFreed, false);
+  figure.isBarred = false;
+  steps.begin();
+  steps.creep(figure, 4, 0, 0.1);
+  assert.ok(figure.ax < 2);
+  assert.equal(figure.isBarred, false);
 });
