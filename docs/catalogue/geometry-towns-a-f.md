@@ -1242,7 +1242,7 @@ standFitting(faces, { kind: 'bicycles', x: 0, z: 0, ax: 1, az: 0, pick: 0.4, cou
 standFitting(faces, { kind: 'container', x: 6, z: 0, ax: 1, az: 0, pick: 0.4 }, { heightAt }); // it does not roll away
 ```
 
-**Gives back:** The row with its `y`. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/green/things.js](../../examples/bilkent/green/things.js).
+**Gives back:** The row with its `y` at the base of the fitting, including any lift above the slope. **Shown by:** [bilkent/furnished.js](../../examples/bilkent/furnished.js), [bilkent/green/things.js](../../examples/bilkent/green/things.js).
 
 ## Bread, fruit, nuts, cans, bottles or cut flowers set out on a shelf in a street
 
