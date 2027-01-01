@@ -96,7 +96,7 @@ change.now({ post: true }, { name: 'medium' }); // cancel the change and draw im
 
 ## A town or a campus where most of what lies in the view stands behind something else
 
-`createBehindOthers` of `rendering/picture/behind-others.js` ([A world](world.md)). Leaves out of a picture what stands wholly behind other things: a house behind a wood, the rooms of a library seen from its yard. The card itself is asked, by the box of each thing against the depth of the picture just drawn, and answers a frame or two later; so a thing is drawn until it has been hidden for a whole second, and its box is taken larger by what the next steps of the viewer may uncover. Somebody who flies or is set down elsewhere has everything drawn. Shadows are not touched: what is behind a wall still casts its own. `createWorld` does this for its camera and its mirrors.
+`createBehindOthers` of `rendering/picture/behind-others.js` ([A world](world.md)). Leaves out of a picture what stands wholly behind other things: a house behind a wood, the rooms of a library seen from its yard. The card itself is asked, by the box of each thing against the depth of the picture just drawn, and answers a frame or two later; so a thing is drawn until it has been hidden for a whole second, and its box is taken larger by what the next steps of the viewer may uncover. Somebody who flies or is set down elsewhere has everything drawn, and what goes about, people and cars, always is. Shadows are not touched: what is behind a wall still casts its own. `createWorld` does this for its camera and its mirrors.
 
 ```js
 import { createBehindOthers } from 'roamwright/rendering/picture/behind-others.js';
