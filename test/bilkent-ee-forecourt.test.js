@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { plans } from '../examples/bilkent/buildings.js';
-import { FORECOURT_EARTH, FORECOURT_TREES, PLUG_BAYS } from '../examples/bilkent/data/ee-forecourt.js';
+import { FORECOURT_EARTH, FORECOURT_SHRUBS, FORECOURT_TREES, ISLAND_STONES, PLUG_BAYS } from '../examples/bilkent/data/ee-forecourt.js';
 import { PARKING, STAIR_PARK } from '../examples/bilkent/data/map.js';
 import { FORECOURT_RACK, FORECOURT_WIRE, forecourtCreeper, forecourtMarks } from '../examples/bilkent/ee-forecourt.js';
 import { campusGround } from '../examples/bilkent/ground.js';
@@ -9,8 +9,10 @@ import { roadSheet } from '../examples/bilkent/outskirts.js';
 import { PAINT, YELLOW } from '../examples/bilkent/road-looks.js';
 import { BAYS } from '../examples/bilkent/roads.js';
 import { standingOn } from '../examples/bilkent/standing.js';
+import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
+import { layStone } from '../geometry/towns/rock-outcrop.js';
 import { placesAlong } from '../math/plane/along-line.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
@@ -53,6 +55,35 @@ test('what is planted and put up there stands on its island and its bank, never 
     }
   const signs = furnished.filter(({ kind, x, z }) => kind === 'roadSign' && insidePolygon(island, x, z));
   assert.deepEqual(signs.map(({ face }) => `${face}`).sort(), ['assembly', 'hump,right']);
+});
+
+test('the low stones sit in soil clear of the kerb, signposts and plant stems', () => {
+  const stems = [
+    ...Object.values(FORECOURT_TREES).flatMap(([line]) => readMapLine(line)),
+    ...FORECOURT_SHRUBS.flatMap(({ at }) => readMapLine(at)),
+    ...furnished.filter(({ x, z }) => insidePolygon(island, x, z)).map(({ x, z }) => [x, z]),
+  ];
+  assert.ok(ISLAND_STONES.length >= 2);
+  for (const stone of ISLAND_STONES) {
+    const faces = new CityFaces();
+    assert.equal(layStone(faces, { ...stone, heightAt: land.heightAt }), null);
+    const { position } = faces.parts();
+    let lowest = Infinity,
+      highest = -Infinity,
+      radius = 0;
+    for (let i = 0; i < position.length; i += 3) {
+      const x = position[i],
+        z = position[i + 2],
+        above = position[i + 1] - land.heightAt(x, z);
+      assert.ok(insidePolygon(island, x, z) && !isOnRoad(x, z));
+      assert.equal(land.surfaceAt(x, z), 'soil');
+      lowest = Math.min(lowest, above);
+      highest = Math.max(highest, above);
+      radius = Math.max(radius, Math.hypot(x - stone.x, z - stone.z));
+    }
+    assert.ok(lowest < 0 && highest > 0 && highest < 0.25);
+    for (const [x, z] of stems) assert.ok(Math.hypot(x - stone.x, z - stone.z) > radius + 0.1, `clear of ${x}, ${z}`);
+  }
 });
 
 test('the paint lies on the asphalt, and no other car stands in the bays for electric ones', () => {
