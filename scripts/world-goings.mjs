@@ -68,6 +68,8 @@ export async function doorsFlownAt({ many, seed }) {
         .filter(({ isOuter, barred, b }) => isOuter && !barred && b === null)
         .map(door => ({
           house: name,
+          high: door.high,
+          wide: door.wide,
           x: at[0] + door.x * cos + door.z * sin,
           z: at[1] - door.x * sin + door.z * cos,
           y: y + door.y,
@@ -78,33 +80,37 @@ export async function doorsFlownAt({ many, seed }) {
     shut = [],
     key = type => window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyW', key: 'w', bubbles: true }));
   visitor.begin(true);
-  key('keydown');
-  for (let n = 0, at = seed; n < many && doors.length; n++) {
-    at = (at * 48271 + 11) % 2147483647;
-    const [door] = doors.splice(at % doors.length, 1);
-    let isIn = false;
-    // (from whichever side is the outer one)
-    for (const side of [1, -1]) {
-      if (isIn) break;
+  try {
+    key('keydown');
+    for (let n = 0, at = seed; n < many && doors.length; n++) {
+      at = (at * 48271 + 11) % 2147483647;
+      const [door] = doors.splice(at % doors.length, 1);
+      // The outward normal may point into another room. Start just outside the sill, clear of the lintel.
+      const reach = 1.2;
       Object.assign(player, {
-        x: door.x + side * door.nx * 7,
-        y: door.y + 2.6,
-        z: door.z + side * door.nz * 7,
+        x: door.x + door.nx * reach,
+        y: door.y + Math.min(1.7, door.high - 0.4),
+        z: door.z + door.nz * reach,
         vx: 0,
         vy: 0,
         vz: 0,
-        pitch: -0.05,
+        pitch: 0,
+        yaw: Math.atan2(door.nx, door.nz),
       });
-      player.yaw = Math.atan2(player.x - door.x, player.z - door.z);
       const began = performance.now();
+      let isIn = false;
       while (!isIn && performance.now() - began < WITHIN) {
         await new Promise(requestAnimationFrame);
-        isIn = side * ((player.x - door.x) * door.nx + (player.z - door.z) * door.nz) < -0.8;
+        const x = player.x - door.x,
+          z = player.z - door.z;
+        if (Math.abs(x * door.nz - z * door.nx) > door.wide / 2 || player.y < door.y || player.y > door.y + door.high) break;
+        isIn = x * door.nx + z * door.nz < -0.8;
       }
+      if (!isIn) shut.push(`${door.house} (${door.x.toFixed(1)}, ${door.z.toFixed(1)})`);
     }
-    if (!isIn) shut.push(`${door.house} (${door.x.toFixed(1)}, ${door.z.toFixed(1)})`);
+  } finally {
+    key('keyup');
+    visitor.end();
   }
-  key('keyup');
-  visitor.end();
   return shut;
 }
