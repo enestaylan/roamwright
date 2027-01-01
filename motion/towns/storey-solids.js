@@ -18,8 +18,11 @@
  * @module
  */
 import { buildingSolids } from '../../geometry/premises/building-solids.js';
+import { insidePolygon } from '../../math/plane/polygon.js';
+import { createPrismField } from '../solids/prism-field.js';
 
-const LOW = 0.25, // metres up to which one steps over a thing
+const UP_TO = 0.3, // highest step in metres from the gallery onto the top row
+  LOW = 0.25, // metres up to which one steps over a thing
   RIM = 0.1, // metres from the corners of a hole in the floor to where it is barred: one may stand at its edge
   BEFORE = 0.45; // metres before the first step of a stair, or past its last, at which one comes from it
 
@@ -40,12 +43,33 @@ function awayFrom([x, z], [bx, bz], metres) {
   return [x + (x - bx) * share, z + (z - bz) * share];
 }
 
+// Where a gate in the rail of a gallery opens on to the top of the rows of the hall below: a way between the storeys, as a stair is. `at` is its middle and `into` the way into the hall, in plan metres.
+function landingsOf(building, solidsOf, tread) {
+  const roomOf = id => building.rooms.find(room => room.id === id);
+  return building.walls.flatMap(({ kind, falls, gates, a, b }) => {
+    if (kind !== 'open' || !falls || !gates?.length) return [];
+    const [over, gallery] = roomOf(a)?.over ? [roomOf(a), roomOf(b)] : [roomOf(b), roomOf(a)],
+      hall = over && gallery && building.rooms.find(({ storey, name }) => storey === over.storey - 1 && name === over.over);
+    if (!hall) return [];
+    const rows = solidsOf(hall).filter(({ floor }) => floor),
+      top = rows.length ? createPrismField(rows.map(({ points, y1 }) => ({ points, y0: hall.y, y1, floor: true }))) : null;
+    return gates.flatMap(([[px, pz], [qx, qz]]) => {
+      const at = [(px + qx) / 2, (pz + qz) / 2],
+        long = Math.hypot(qx - px, qz - pz) || 1,
+        aside = [-(qz - pz) / long, (qx - px) / long],
+        into = over.parts.some(part => insidePolygon(part, at[0] + aside[0] * tread, at[1] + aside[1] * tread)) ? aside : [-aside[0], -aside[1]], // prettier-ignore
+        high = top?.ground(at[0] + into[0] * tread, at[1] + into[1] * tread, Infinity) ?? -Infinity;
+      return Math.abs(high - gallery.y) <= UP_TO ? [{ hall, gallery, at, into }] : [];
+    });
+  });
+}
+
 /**
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
  * @param {{ put: (x: number, z: number) => number[] }} o From plan metres to world metres.
- * @returns {{ solidsOf: (storey: number) => { points: number[][], y0: number, y1: number }[], comesBy: (stair: object, storey: number) => number[] }}
+ * @returns {{ gatesTo: (solids: (room: object) => object[], tread: number) => { hall: object, gallery: object, at: number[], into: number[] }[], solidsOf: (storey: number) => { points: number[][], y0: number, y1: number }[], comesBy: (stair: object, storey: number) => number[] }}
  *   `solidsOf` gives the prisms of a storey in the world, for `createPrismField`; `comesBy` where one stands who comes by a stair of the building, `[x, z]` in plan metres: before its first step on the
- *   storey it begins on, past its last on the one it leads to.
+ *   storey it begins on, past its last on the one it leads to. `gatesTo` finds the gates that open onto the top of a stand within one step of the gallery. Give it the solids of each room and the distance in metres to probe into the aisle.
  */
 export function createStoreySolids(building, { put }) {
   const solids = buildingSolids(building).filter(({ floor }) => !floor);
@@ -78,5 +102,5 @@ export function createStoreySolids(building, { put }) {
       end = isFoot ? middleOf(lanes.map(lane => lane[near])) : middleOf(gate);
     return end.map((v, axis) => v + ahead[axis] - lanes[0][near][axis]);
   }
-  return { solidsOf, comesBy };
+  return { solidsOf, comesBy, gatesTo: (solids, tread) => landingsOf(building, solids, tread) };
 }
