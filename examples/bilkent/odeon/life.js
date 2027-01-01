@@ -3,6 +3,7 @@
  * threes with a book, a sandwich or a telephone; and who keeps it swept.
  * @module
  */
+import { solidsAround } from 'roamwright/geometry/premises/around-house.js';
 import { heightOnFloors } from 'roamwright/motion/towns/foot-blocks.js';
 import { joinWays } from 'roamwright/motion/towns/foot-net.js';
 import { ringOf, rowAlong } from 'roamwright/motion/towns/place-spots.js';
@@ -15,6 +16,7 @@ import { dressOdeon, dressStage } from './dressing.js';
 import { buildBooths, buildFoyer, buildStage } from './house.js';
 import { createMason } from './mason.js';
 import { buildTowers } from './towers.js';
+import { pianist, rehearsal } from './rehearsal.js';
 
 const SIDES = [1, -1],
   ROUND = 12.02, // metres from the middle that one goes round the stage: halfway between it and the first row, whose chairs stand close to the edge
@@ -43,10 +45,13 @@ const inPlace = ({ points, y0, y1, floor }) => ({ points: points.map(put), y0: y
 
 /** What stands on the forecourt, and what within, for the heights people walk at and for whoever steps aside: they keep clear of its walls, columns, rails and parapets. */
 function standing(theatre) {
+  const instruments = solidsAround({ at: [AT.x, AT.z], y: FLOOR }, rehearsal, { grandPiano: ({ wide, long }) => [wide, long] });
+  // Even a low stool is occupied. Passers-by cannot step over the seated player.
+  for (const solid of instruments) solid.y1 = Math.max(solid.y1, solid.y0 + 0.8);
   const court = built(buildFoyer, buildForecourt, dressOdeon),
     towers = built(buildTowers),
     within = [...built(buildStage, mason => buildBooths(mason, theatre), dressStage), ...theatre.solids.map(inPlace)];
-  return { court, towers, within, obstacles: createPrismField([...court, ...towers, ...within]) };
+  return { court, towers, within, obstacles: createPrismField([...court, ...towers, ...within, ...instruments]) };
 }
 
 /** The height within, from the foyer's level up to the last row: nobody walks under the rows or the stage, so what lies beneath them is not asked for. */
@@ -210,11 +215,11 @@ const WORKING = [[7.4, 0], [7.5, 1], [16.9, 1], [17, 0]], // prettier-ignore
   setsUp = spots => ({ y: AT.y + LEVELS.stage + 0.004, at: { carry: 3, point: 1, phone: 1, '': 1 }, minutes: [0.3, 1], hours: SETTING_UP, look: 'technician', spots: spots.map(([x, z, ...rest]) => [...put([x, z]), ...rest]) }), // prettier-ignore
   swept = (y, spots) => ({ y: AT.y + y, at: { sweep: 1 }, minutes: [0.3, 0.9], hours: WORKING, look: 'sweeper', spots: spots.map(([x, z, yaw]) => [...put([x, z]), yaw]) }); // prettier-ignore
 
-/** Who works there, for `createPosts`: one sweeps the stage, one before the doors, and three in black set the stage up. */
+/** Two sweepers, two technicians and a student rehearsing on stage, for `createPosts`. */
 export const ODEON_POSTS = [
   swept(LEVELS.stage + 0.004, [[-9.6, -2, 1.2], [-9.7, 0.4, 1.6], [-9.5, 2.6, 1.9], [-9.4, 1.2, 4.4]]), // prettier-ignore
   setsUp([[2.6, 9.3, 1.5, 'pick'], [1.2, 9.2, -2.2], [2.2, 7.4, 1.2, 'point'], [-0.4, 9.7, 0.4]]), // prettier-ignore
   setsUp([[2.7, -9.2, 1.7, 'write'], [1.1, -8.4, -2.6], [-1.6, -9.3, -0.6]]), // prettier-ignore
-  setsUp([[-6.9, 6.9, 0.8, 'point'], [-8.1, 5.9, 0.5], [-8.9, 3.3, 0.1, 'phone']]), // prettier-ignore
+  { ...pianist, hours: SETTING_UP },
   swept(LEVELS.plaza, [[33, -3, 1], [34.4, -5.2, 0.4], [33.6, -7.6, 2.2], [35.4, -6, 3.6]]), // prettier-ignore
 ];
