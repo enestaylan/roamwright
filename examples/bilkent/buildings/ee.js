@@ -57,11 +57,12 @@ const OPEN_OFFICE = [
 const EAST_STAIRS = { area: [41.4, -19.7, 47.4, -16.6], up: '+x', turns: 1, wide: 1.4 },
   STAIRS = [{ area: [14.3, -3.2, 17.9, 2.8], up: '+z', turns: 1, wide: 1.6 }, EAST_STAIRS];
 
-// The corridors: grey as high as a shoulder, where bags and trolleys rub along, and a ceiling that hangs lower than the rooms'.
+// The smooth white ceiling and small recessed lights of the glazed corridors (inside/46 and inside-north/84).
 const way = {
-    floor: { surface: 'tile', colour: 0xb1a58f, wear: 0.3 },
-    wall: { surface: 'paint', colour: 0xe4dccb, wear: 0.16, dado: { high: 1.15, surface: 'paint', colour: 0x9d9685 }, skirting: { colour: 0x7d7a72, surface: 'granite' } }, // prettier-ignore
-    ceiling: { high: 3 },
+    floor: { surface: 'granite', colour: 0x9d9082, wear: 0.12 },
+    wall: { surface: 'paint', colour: 0xf5f4ed, wear: 0.11, skirting: { colour: 0x625851, surface: 'granite' } },
+    ceiling: { surface: 'paint', colour: 0xf1f0e9, high: 3 },
+    lamps: { every: 2.85, size: 0.2, rim: { out: 0.025, deep: 0.018, colour: 0x716e69 }, power: 0.64 },
   },
   hallFloor = { floor: { surface: 'granite', colour: 0x988a75, wear: 0.26 } },
   shopFloor = {
