@@ -21,12 +21,12 @@ for (const [key, { default: plan, around }] of [
       shaft = building.lifts.find(lift => lift.name === ride.lift),
       materials = Object.fromEntries(DOOR_STUFFS.map(stuff => [stuff, new MeshBasicMaterial()])),
       car = drawLift({ lift: shaft, materials, base: 0, toWorld: point => point }),
-      [people] = createHousePeople([{ name: key, plan, rows, most: 1, middle: [0, 0], reach: 50 }]);
+      [people] = createHousePeople([{ name: key, plan, rows, most: 2, middle: [0, 0], reach: 50 }]);
     await people.ready;
     const [single] = houseMovers({ plan, rows, hour: 11 });
     single.update(1 / 60, 11);
     assert.equal(single.bodies[0].ride.lift, ride.lift);
-    assert.equal(people.figures.length, 1);
+    assert.equal(people.figures.length, 2);
     const [figure] = people.figures,
       [cx, cz] = shaft.middle,
       [nx, nz] = shaft.way,
@@ -38,7 +38,10 @@ for (const [key, { default: plan, around }] of [
       exits = 0,
       wasIn = false,
       moving = false,
-      arrived = false;
+      arrived = false,
+      walkedOn = false,
+      called = false,
+      served = false;
     for (let i = 0; i < 110 / dt; i++) {
       people.update(dt, 11);
       const [body] = people.bodies;
@@ -55,8 +58,13 @@ for (const [key, { default: plan, around }] of [
       if (aboard.length && rose) {
         assert.ok(Math.abs(body.y - plan.y - car.run.y) < 1e-6);
         if (!moving) rides++;
+        if (key === 'ee' && !called) {
+          car.run.call(2); // another visitor at the intermediate landing
+          called = true;
+        }
         moving = true;
       }
+      if (called && car.run.at === 2 && car.run.open > 0.9 && aboard.length) served = true;
       if (wasIn && !aboard.length) {
         exits++;
         moving = false;
@@ -68,10 +76,12 @@ for (const [key, { default: plan, around }] of [
           arrived = true;
           break;
         }
+        walkedOn = true;
         assert.ok(figure.travel > 4);
       }
     }
-    assert.deepEqual([rides, exits, arrived], [2, 2, true]);
+    assert.deepEqual([rides, exits, walkedOn, arrived], [2, 2, true, true]);
+    if (key === 'ee') assert.ok(served);
     car.dispose();
     for (const material of Object.values(materials)) material.dispose();
   });

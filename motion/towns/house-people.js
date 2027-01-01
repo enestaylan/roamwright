@@ -129,7 +129,8 @@ export function createHousePeople(houses, { workers = null, hour = 12, seed = 7,
     // Reserve their places before the worker dresses the rest. The house remains one crowd.
     if (passengers.length) {
       const { update } = people;
-      for (const rider of passengers) people.figures.push(...rider.figures);
+      // Presets show a prefix of the crowd. Keep whoever operates a car in sight at every level.
+      people.figures = [...passengers.flatMap(rider => rider.figures), ...people.figures];
       people.update = (dt, hour, eye) => {
         update(dt, hour, eye);
         for (const rider of passengers) {
