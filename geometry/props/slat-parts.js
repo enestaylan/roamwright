@@ -33,8 +33,8 @@ export const slatPanel = definePart(
     deep: [0.035, 0.005, 0.6, 'm'],
     gap: [0.045, 0, 1, 'm'], // between two
     lying: [false], // slats from side to side in place of upright ones
-    run: [0, 0, 60, 'm'], // the mean length of one bar, each of its own from half to one and a half of it, in rows that start apart; 0 for slats whole
-    pause: [1, 0, 30, 'm'], // the mean bare length between two bars of a row, when `run` breaks them
+    run: [0, 0, 60, 'm'], // mean length of bars fixed to the board, varied by half. Without a board the slats span both rails.
+    pause: [1, 0, 30, 'm'], // mean gap along a slat. Zero gap or run leaves the slat whole
     metal: [null], // paint on metal slats and rails, null for wood
     board: [0x2a2623], // the colour of what is behind them; false, and one sees through, with two rails to hold them
     ...WOODEN,
@@ -47,19 +47,7 @@ export const slatPanel = definePart(
       back = board === false ? 0.03 : 0.012,
       // a place told along the row and along a slat, as x and y
       place = (u, v, z) => (lying ? [v - wide / 2, u, z] : [u - wide / 2, v, z]),
-      chance = mulberry32(own.seed),
-      // the stretches of one slat that are filled, as [from, to] along it
-      bars = () => {
-        if (!run) return [[0, tall]];
-        const got = [];
-        for (let v = -chance() * (run + pause); v < tall; ) {
-          const end = v + run * (0.5 + chance());
-          if (end > 0.05 && v < tall - 0.05) got.push([Math.max(0, v), Math.min(tall, end)]);
-          v = end + pause * (0.5 + chance());
-        }
-        return got;
-      },
-      filled = run ? run / (run + pause) : 1;
+      broken = board !== false && run > 0 && pause > 0;
     if (board !== false)
       within(into, 'cloth', own, builder =>
         metalBench(builder, own, board).casing([-wide / 2, 0, 0], [wide / 2, high, back], { against: BEHIND, ease: 0 }),
@@ -68,16 +56,28 @@ export const slatPanel = definePart(
       const lay = metal === null ? joinersBench(builder, own, wood).board : metalBench(builder, own, metal).plate;
       if (detail === 2 && board !== false) {
         // so far off that no gap is seen: one sheet as bright as slats and gaps together
+        const filled = broken ? run / (run + pause) : 1;
         lay([0, 0, back + deep / 2], [0, high, back + deep / 2], wide, deep, { tone: 0.55 + (0.4 * broad * filled) / (broad + gap) });
         return;
       }
+      const chance = broken && mulberry32(own.seed),
+        face = back + deep / 2,
+        cut = { step: Infinity, across: lying ? [0, 1, 0] : [1, 0, 0] };
       for (let i = 0; i < many; i++) {
         const u = many > 1 ? broad / 2 + i * step : along / 2;
-        for (const [from, to] of bars())
-          lay(place(u, from, back + deep / 2), place(u, to, back + deep / 2), broad, deep, {
-            step: Infinity,
-            across: lying ? [0, 1, 0] : [1, 0, 0],
-          });
+        if (!broken) {
+          lay(place(u, 0, face), place(u, tall, face), broad, deep, cut);
+          continue;
+        }
+        // Start each row before the edge and trim it flush. Omit scraps shorter than the plate is thick.
+        const length = Math.max(run, deep);
+        for (let v = -chance() * (length + pause); v < tall; ) {
+          const end = v + length * (0.5 + chance()),
+            from = Math.max(0, v),
+            to = Math.min(tall, end);
+          if (to - from >= deep) lay(place(u, from, face), place(u, to, face), broad, deep, cut);
+          v = end + pause * (0.5 + chance());
+        }
       }
       if (board === false)
         for (const share of [0.15, 0.85])
