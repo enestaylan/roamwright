@@ -113,7 +113,8 @@ const piers = Array.from({ length: 11 }, (_, i) => 35.25 + 6 * i),
   }),
   fascia = { every: 3, trim: 0xd1cabb, frame: 0xb1aca4, dark: 0x28282d },
   squares = hallBays({
-    x: piers.flatMap((x, i) => (i ? [x - 3, x] : [x])),
+    // One more square beyond the last pier at each end of the well.
+    x: Array.from({ length: 23 }, (_, i) => 32.25 + 3 * i),
     z: [29.25, 32.25, 35.25, 38.25, 41.25],
     gap: [0.5, 0.5],
   }).bays,

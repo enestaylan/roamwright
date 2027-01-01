@@ -142,6 +142,10 @@ test('steel piers line both walks, the square tiles fill the street without over
   assert.deepEqual(tile(33.72), tile(32.7));
   assert.deepEqual(tile(33.16), [hall.floor.colour]);
   assert.equal(new Set([...tile(33.72), ...tile(33.16), ...tile(35.28)]).size, 3);
+  const middle = tile(33.72);
+  for (let x = 36.75; x < 98; x += 3) {
+    assert.deepEqual(tile(x), middle, `missing court square at ${x}`);
+  }
   for (const name of ['northLights', 'southLights']) {
     const room = named(name),
       lamps = lampPlaces(room, ceilingParts(building, room));
