@@ -12,11 +12,11 @@ const WALL = {
     width: 0.24,
     rise: 0.46,
     surface: 'stone',
-    colour: 0xc3b49e,
+    colour: 0xf4e7d2,
     cap: { high: 0.055, out: 0.018, colour: 0xd8cebc },
   },
   STONE = { surface: 'granite', colour: 0x979699 },
-  PAVING = { surface: 'flags', colour: 0xd9d3c6, y: 3.3 };
+  PAVING = { surface: 'flags', colour: 0xd9d3c6 };
 
 /** The raised walk turns south beside the red screen. The forecourt meets the slope to the west. */
 const RED_CORNER = approach({
@@ -24,6 +24,7 @@ const RED_CORNER = approach({
   aprons: [
     {
       ...PAVING,
+      y: 3.3,
       outline: [
         [-24, 7.6],
         [-24, 22.4],
@@ -32,7 +33,9 @@ const RED_CORNER = approach({
       ],
     },
     {
+      // Away from the level landing, follow the crossfall of the verge all the way to the lane.
       ...PAVING,
+      follows: true,
       outline: [
         [-32, 12.25],
         // The outside of the rounded one-way lane, with the kerb left exposed.
@@ -47,7 +50,6 @@ const RED_CORNER = approach({
         [-24, 17.05],
         [-24, 12.25],
       ],
-      meet: [-24, 14.65, -28.7, 14.65],
     },
     {
       ...STONE,
