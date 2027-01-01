@@ -1,5 +1,5 @@
 /**
- * Level rails between the side posts of two flights at a turn. The middle stays open, even when both flights have middle rails.
+ * Level rails between the side posts of adjoining flights at a turn or junction. The middle stays open, even when both flights have middle rails.
  * The same runs stop a walker at the edge. Worker-safe.
  *
  * ```js
@@ -96,19 +96,34 @@ function acrossLanding(first, second, side) {
  * @returns {{ middle: object, solids: object[], build: Function }[]} Guards as `layGround` takes them, one for each side with posts at both ends.
  */
 export function layLandingRails(stairs) {
-  const waiting = new Map(),
+  const turns = new Map(),
     rails = [];
   for (const stair of stairs) {
     if (!stair.turns) continue;
     for (const end of stair.turns) {
       const key = end.turn.join(','),
-        first = waiting.get(key);
-      if (!first) waiting.set(key, end);
-      else if (Math.abs(first.y - end.y) < 0.01) {
-        for (const side of [-1, 1]) rails.push(...acrossLanding(first, end, side));
-        waiting.delete(key);
-      }
+        levels = turns.get(key) ?? turns.set(key, []).get(key);
+      let same = levels.find(group => Math.abs(group[0].y - end.y) < 0.01);
+      if (!same) levels.push((same = []));
+      same.push(end);
     }
   }
+  for (const levels of turns.values())
+    for (const ends of levels) {
+      if (ends.length < 2) continue;
+      if (ends.length === 2 && !ends[0].walks?.length) {
+        for (const side of [-1, 1]) rails.push(...acrossLanding(ends[0], ends[1], side));
+        continue;
+      }
+      // Around a junction only neighbouring posts meet. An approach at walking level occupies an opening of its own.
+      const { turn, walks = [] } = ends[0],
+        mouths = [...ends, ...walks.map(([x, z]) => ({ out: [turn[0] - x, turn[1] - z] }))],
+        angle = ({ out: [x, z] }) => Math.atan2(z, x);
+      mouths.sort((left, right) => angle(left) - angle(right));
+      mouths.forEach((first, index) => {
+        const second = mouths[(index + 1) % mouths.length];
+        if (first.posts && second.posts) rails.push(...acrossLanding(first, second, -1));
+      });
+    }
   return rails;
 }

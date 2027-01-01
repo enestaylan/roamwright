@@ -8,7 +8,7 @@ import { solidBox } from '../motion/solids/solid-field.js';
 import { layLandingRails } from '../geometry/ground/landing-rails.js';
 import { layGround } from '../geometry/ground/laid-ground.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
-import { flightsAlong, flightsBeside, flightsRound, guardFlight, layFlight } from '../geometry/ground/outdoor-flight.js';
+import { flightsAlong, flightsBeside, flightsRound, guardFlight, layFlight, stairJunctions } from '../geometry/ground/outdoor-flight.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 
 const run = { from: [0, 0], to: [0, 4], width: 3, steps: 8, y0: 0, y1: 1.2 };
@@ -225,4 +225,41 @@ test('a capped garden wall meets the first cheek over the first riser', () => {
   const end = ground.edgesOf(area).find(({ from, to }) => from[0] === 1.5 && to[0] === 1.5 && (from[1] === 0 || to[1] === 0));
   assert.equal(end.top[end.from[1] === 0 ? 0 : 1], 0.75);
   assert.equal(ground.heightAt(1.65, -3), 0.6);
+});
+
+test('a straight stair meeting a side flight keeps one level landing and opens only onto the ways at that height', () => {
+  const stairs = [
+      { line: [[0, 0, -9], [0, 1, 0], [0, 2, 9]] },
+      { line: [[9, 2, 0], [0, 1, 0]] },
+    ], // prettier-ignore
+    rail = { at: [0, 1], bars: 1 },
+    through = flightsAlong(stairs[0].line, { width: 2.4, landing: 2.8, rail });
+  assert.equal(through.length, 1, 'a straight run stays whole without a junction');
+  for (const y of [1, 5]) {
+    const junctions = stairJunctions(stairs, [{ line: [[-8, y, 0], [0, y, 0]] }]), // prettier-ignore
+      runs = stairs.flatMap(({ line }) => flightsAlong(line, { width: 2.4, landing: 2.8, junctions, rail })),
+      laid = runs.map(row => layFlight(row)),
+      turns = layLandingRails(laid),
+      slabs = landingSlabs(runs, { heightAt: () => 1 }).filter(slab => slab.y === 1),
+      solids = [...laid, ...turns].flatMap(row => row.solids).map(row => solidBox({ ...row, angle: row.rot, y0: 1, y1: 2 })),
+      gap = (x, z) => Math.min(...solids.map(box => box.distance(x, 1.5, z)));
+    assert.equal(runs.length, 3);
+    const [branch] = flightsBeside([runs[2]], x => x > 8, { most: 2, trim: true });
+    assert.ok(branch.from[0] <= 8);
+    assert.deepEqual(branch.to, runs[2].to, 'fitting the street end leaves the shared landing clear');
+    assert.equal(branch.steps, runs[2].steps);
+    assert.equal(slabs.length, 1);
+    assert.ok(insidePolygon(slabs[0].points, 0, 0));
+    for (let i = 0; i <= 20; i++) {
+      const along = i / 10;
+      assert.ok(Math.min(gap(along, 0), gap(0, along), gap(0, -along)) > 0.85);
+      if (y === 1) assert.ok(gap(-along, 0) > 0.85);
+    }
+    if (y !== 1) assert.ok(gap(-1.14, 0) < 0, 'a path overhead leaves the guard across the exposed edge');
+    assert.ok(gap(1.14, 5) < 0 && gap(4, 1.14) < 0, 'straight runs keep both rails');
+    const faces = new CityFaces();
+    for (const guard of turns) guard.build(faces);
+    const { position } = faces.parts();
+    assert.ok(position.length && position.every(Number.isFinite));
+  }
 });

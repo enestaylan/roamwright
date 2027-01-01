@@ -4,7 +4,7 @@
  *
  * ```js
  * import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
- * import { flightsAlong, layFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
+ * import { flightsAlong, layFlight, stairJunctions } from 'roamwright/geometry/ground/outdoor-flight.js';
  *
  * const faces = new CityFaces();
  * // before a door
@@ -16,6 +16,10 @@
  * }).build(faces);
  * // a lane that climbs between houses, in as many steps as it takes
  * for (const flight of flightsAlong([[20, 0, 20], [21, 2, 12], [24, 5, 0]], { width: 2.2, surface: 'stone' })) layFlight(flight).build(faces);
+ * // a stair from the side meets the straight flight at a common landing
+ * const stairs = [{ line: [[0, 0, 0], [0, 1, 8], [0, 2, 16]] }, { line: [[8, 0, 8], [0, 1, 8]] }];
+ * const junctions = stairJunctions(stairs);
+ * stairs.flatMap(({ line }) => flightsAlong(line, { width: 2.2, landing: 2.5, junctions, rail: {} }));
  * ```
  *
  * @level part
@@ -40,6 +44,7 @@ const FOOT = 0.4, // metres below its foot or the lowest adjoining ground
 /**
  * @typedef {object} OutdoorFlight
  * @property {number[]} [turnFrom] Centre of the landing at a turn before this run. @property {number[]} [turnTo] And after it.
+ * @property {number[][]} [walksFrom] Points `[x, z]` on paths joining the first landing. @property {number[][]} [walksTo] Likewise at the last.
  * @property {number[]} from `[x, z]`, the middle of its edge at one end. @property {number[]} to And at the other; either may be the higher.
  * @property {number} y0 The height at `from`, metres. @property {number} y1 And at `to`. In a ground both are the land's unless given.
  * @property {number} width Metres. @property {number} [widthTo] Its width at `to`, for one that spreads or narrows on its way. @property {number} steps How many risers.
@@ -177,6 +182,7 @@ export function layFlight(flight) {
       for (const side of rails) if (Math.abs(side) === 1) posts.set(sign * side, across(railAt(side, along), along));
       turns.push({
         turn,
+        walks: sign > 0 === climbs ? flight.walksTo : flight.walksFrom,
         posts,
         out: [sign * ux, sign * uz],
         half: railAt(1, along),
@@ -356,8 +362,35 @@ export function layFlight(flight) {
   };
 }
 
+/**
+ * Find the landings where three or more stair runs meet. A path at the same height opens onto the landing too.
+ * Only a surveyed point shared by the lines joins them. A crossing above or below the steps has no effect.
+ *
+ * @param {{ line: number[][] }[]} stairs Graded lines of `[x, y, z]` points, metres.
+ * @param {{ line: number[][] }[]} [paths=[]] Paths on foot, likewise.
+ * @returns {Map<string, number[][]>} Pass this as `junctions` to {@link flightsAlong} for each stair. Each junction has the nearest points on paths leading to it.
+ */
+export function stairJunctions(stairs, paths = []) {
+  const arms = new Map(),
+    junctions = new Map();
+  for (const { line } of stairs)
+    line.forEach((point, index) => {
+      const key = point.join(','),
+        count = (arms.get(key) ?? 0) + (index && index < line.length - 1 ? 2 : 1);
+      arms.set(key, count);
+      if (count >= 3) junctions.set(key, []);
+    });
+  for (const { line } of paths)
+    line.forEach((point, index) => {
+      const walks = junctions.get(point.join(','));
+      if (!walks) return;
+      for (const neighbour of [line[index - 1], line[index + 1]]) if (neighbour) walks.push([neighbour[0], neighbour[2]]);
+    });
+  return junctions;
+}
+
 // A survey may follow each paving joint around a turn. Keep only bends with room on both arms for a landing and a run of treads.
-function stairLine(line, landing, tread) {
+function stairLine(line, landing, tread, junctions) {
   const points = [...line],
     distance = ([x, , z], [u, , v]) => Math.hypot(u - x, v - z);
   for (let i = 1; i < points.length - 1; ) {
@@ -369,7 +402,10 @@ function stairLine(line, landing, tread) {
       off = Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])) / (direct || 1),
       shortBefore = i === 1 ? landing / 2 : landing,
       shortAfter = i === points.length - 2 ? landing / 2 : landing;
-    if ((off < 0.15 && direct >= Math.max(before, after)) || Math.min(before - shortBefore, after - shortAfter) < tread * 2) {
+    if (
+      (off < 0.15 && direct >= Math.max(before, after) && !junctions?.has(b.join(','))) ||
+      Math.min(before - shortBefore, after - shortAfter) < tread * 2
+    ) {
       points.splice(i, 1);
       i = Math.max(1, i - 1);
     } else i++;
@@ -384,17 +420,20 @@ function stairLine(line, landing, tread) {
  * @param {object} o What each flight has besides (`width`, `surface`, `cheeks`, `rail` ...), and
  * @param {number} [o.riser=0.16] How high a step is, about. @param {number} [o.tread=0.32] How deep, where there is ground enough.
  * @param {number} [o.landing=0] Width in metres set aside at a turn, including its cheeks. `landingSlabs` fills the space between runs.
+ * @param {Map<string, number[][]>} [o.junctions] Shared landings from {@link stairJunctions}. Keep even a straight junction and stop each run at its edge.
  * @param {number} [o.together=12] How many steps follow one another at the most before a landing.
  * @returns {OutdoorFlight[]} None for a piece that climbs less than half a step.
  */
-export function flightsAlong(line, { riser = RISER, tread = TREAD, together = 12, landing = 0, ...rest }) {
+export function flightsAlong(line, { riser = RISER, tread = TREAD, together = 12, landing = 0, junctions, ...rest }) {
   const flights = [];
-  if (landing) line = stairLine(line, landing, tread);
+  if (landing) line = stairLine(line, landing, tread, junctions);
   for (let i = 0; i + 1 < line.length; i++) {
     const [[x0, y0, z0], [x1, y1, z1]] = [line[i], line[i + 1]],
       length = Math.hypot(x1 - x0, z1 - z0),
-      start = i ? landing / 2 : 0,
-      finish = i + 2 < line.length ? landing / 2 : 0,
+      walksFrom = junctions?.get(line[i].join(',')),
+      walksTo = junctions?.get(line[i + 1].join(',')),
+      start = i || walksFrom ? landing / 2 : 0,
+      finish = i + 2 < line.length || walksTo ? landing / 2 : 0,
       run = length - start - finish,
       climb = Math.abs(y1 - y0);
     if (climb < riser / 2 || run < 1e-3) continue;
@@ -414,6 +453,8 @@ export function flightsAlong(line, { riser = RISER, tread = TREAD, together = 12
       y1,
       steps,
       landings,
+      ...(walksFrom && { walksFrom }),
+      ...(walksTo && { walksTo }),
       ...(start && { turnFrom: [x0, z0] }),
       ...(finish && { turnTo: [x1, z1] }),
     });
@@ -477,7 +518,9 @@ export function flightsBeside(flights, isTaken, { most = 5, trim = false } = {})
     for (let aside = -most / 2; aside <= most / 2; aside += MOVED) tries.push([along, aside]);
   const costOf = ([along, aside]) => Math.abs(along) + 1.5 * Math.abs(aside);
   tries.sort((a, b) => costOf(a) - costOf(b));
-  return flights.flatMap(flight => {
+  return flights.flatMap(flight => fitFlight(flight, tries));
+
+  function fitFlight(flight, shifts) {
     const { from, to, width, widthTo = width, cheeks } = flight,
       long = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1,
       [dx, dz] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long],
@@ -506,7 +549,24 @@ export function flightsBeside(flights, isTaken, { most = 5, trim = false } = {})
       };
     let found = fit(0, 0);
     if (found && !found[0] && !found[1]) return [flight];
-    for (let i = 0; !found && i < tries.length; i++) found = fit(...tries[i]);
+    if (!shifts) return [];
+    // Sliding an entire branch off a kerb pushes its rails into the landing. Keep the landing end fixed and check the new angle.
+    if (trim && (flight.walksFrom || flight.walksTo)) {
+      if (!flight.walksFrom || !flight.walksTo) {
+        const start = !flight.walksFrom,
+          key = start ? 'from' : 'to',
+          [x, z] = flight[key];
+        for (const [along, aside] of shifts) {
+          if (!clearAcross((start ? 0 : long) + along, aside)) continue;
+          const left = Math.hypot(long + (start ? -along : along), aside);
+          if (left < flight.steps * 0.26) continue;
+          const adjusted = { ...flight, [key]: [x + dx * along - dz * aside, z + dz * along + dx * aside] };
+          const result = fitFlight(adjusted, null);
+          if (result.length) return result;
+        }
+      }
+      found = null;
+    } else for (let i = 0; !found && i < shifts.length; i++) found = fit(...shifts[i]);
     if (!found) {
       if (!trim) return [];
       // Trimming moves the lip to the new downhill end. Leave room for it there too.
@@ -539,5 +599,5 @@ export function flightsBeside(flights, isTaken, { most = 5, trim = false } = {})
     const [along, aside] = found,
       moved = ([x, z]) => [x + dx * along - dz * aside, z + dz * along + dx * aside];
     return [{ ...flight, from: moved(from), to: moved(to) }];
-  });
+  }
 }

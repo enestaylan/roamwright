@@ -117,3 +117,10 @@ test('a door with room for one of its two groups has that one out by night too, 
   assert.ok(createPlacePeople({ ...group, hour: 0 }).told().staying > 0);
   assert.ok(createPlacePeople({ ...whole, hour: 0 }).told().staying > 0);
 });
+
+test('a strip of paving to one side of a wide approach comes before the grass', () => {
+  const rather = (x, z) => Math.abs(x - 5.5) < 0.16 && Math.abs(z - 3.5) < 0.16,
+    [group] = doorGroups({ doors: [front], heightAt, rather });
+  assert.ok(group.stays.length);
+  assert.ok(group.stays.every(stay => stay.spots.every(({ x, z }) => rather(x, z))));
+});

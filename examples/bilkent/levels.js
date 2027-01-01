@@ -11,7 +11,7 @@ import { gradeRoads, roadHeights } from 'roamwright/geometry/ground/graded-roads
 import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { gradeWays } from 'roamwright/geometry/ground/graded-ways.js';
 import { evenedLand, levelLots, lotHeights } from 'roamwright/geometry/ground/level-lots.js';
-import { flightsAlong, guardFlight } from 'roamwright/geometry/ground/outdoor-flight.js';
+import { flightsAlong, guardFlight, stairJunctions } from 'roamwright/geometry/ground/outdoor-flight.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 import { holdHeights } from 'roamwright/geometry/maps/held-heights.js';
 import { createRasterGround } from 'roamwright/geometry/maps/map-heights.js';
@@ -417,17 +417,20 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
     ),
     steepLegs = approaches.steps.filter(({ line }) => !isOnRoad(...middleOf(...line.map(([x, , z]) => [x, z])))),
     // the map has steps where none are
-    flights = [...steps, ...steepLegs].flatMap(flightsOf).filter(({ y0, y1 }) => Math.abs(y1 - y0) > 0.05),
+    gradedStairs = [...steps, ...steepLegs],
+    paths = [...graded.filter(({ isFlight, isDoors }) => !isFlight && !isDoors), ...approaches.paths],
+    junctions = stairJunctions(gradedStairs, paths),
+    flights = gradedStairs.flatMap(row => flightsOf(row, junctions)).filter(({ y0, y1 }) => Math.abs(y1 - y0) > 0.05),
     isInPaving = ({ from, to }) => isPaved(middleOf(from, to));
   return {
     ...{ roads, levelled, lots },
-    paths: [...graded.filter(({ isFlight, isDoors }) => !isFlight && !isDoors), ...approaches.paths],
-    steps: [...steps, ...steepLegs],
+    paths,
+    steps: gradedStairs,
     flights: [...flights.filter(flight => !isInPaving(flight)), ...inOneFall(flights.filter(isInPaving), { heightAt: bareLand })],
   };
 }
 
-function flightsOf({ line, count, width, rail, cheeks, promenade, colour = 0x9a958c }) {
+function flightsOf({ line, count, width, rail, cheeks, promenade, colour = 0x9a958c }, junctions) {
   const look = guardFlight({
     ...{ width, surface: 'granite', colour, wear: 0.5 },
     ...(width > 4 && { cheeks: { width: 0.3, rise: 0.08, colour: 0xb4aea3 } }),
@@ -436,7 +439,7 @@ function flightsOf({ line, count, width, rail, cheeks, promenade, colour = 0x9a9
     rail,
   });
   if (!count || line.length > 2 || lengthOf(line.map(([x, , z]) => [x, z])) > LONG)
-    return flightsAlong(line, { riser: RISER, landing: width + 2 * look.cheeks.width, ...look });
+    return flightsAlong(line, { riser: RISER, landing: width + 2 * look.cheeks.width, junctions, ...look });
   const [[x0, y0, z0], [x1, y1, z1]] = line;
   return [{ from: [x0, z0], to: [x1, z1], y0, y1, steps: Math.max(1, Math.round(Math.abs(y1 - y0) / RISER)), ...look }];
 }
