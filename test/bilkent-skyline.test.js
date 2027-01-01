@@ -1,6 +1,8 @@
 /** The far places are seen from inside the border, by the same address on the map and on their own pages. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { aroundCampus } from '../examples/bilkent/around/country.js';
+import { LOOKOUTS } from '../examples/bilkent/around/skyline.js';
 import { BORDER } from '../examples/bilkent/around/hold.js';
 import { LANDMARKS } from '../examples/bilkent/around/landmarks.js';
 import { groups, places, views } from '../examples/bilkent/place.js';
@@ -63,4 +65,26 @@ test('passing a lookout leaves the skyline address alone, travelling to it and r
   again.begin();
   assert.deepEqual(visits, [view, view]);
   again.dispose();
+});
+
+test('the skyline views clear the intervening ridges down to the lower roofs', () => {
+  const { heightAt } = aroundCampus(),
+    hidden = [];
+  for (const {
+    name,
+    eye: [x, y, z],
+    look: [tx, top, tz],
+  } of LOOKOUTS) {
+    // A summit can clear a ridge while the whole district below it is still hidden.
+    const roof = Math.min(top, heightAt(tx, tz) + 10),
+      distance = Math.hypot(tx - x, tz - z);
+    for (let r = 0; r < distance - 100; r += 20) {
+      const t = r / distance;
+      if (y + t * (roof - y) <= heightAt(x + t * (tx - x), z + t * (tz - z))) {
+        hidden.push(name);
+        break;
+      }
+    }
+  }
+  assert.deepEqual(hidden, []);
 });
