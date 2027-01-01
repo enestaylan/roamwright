@@ -12,9 +12,9 @@ const STILL = 0.15, // metres a second: a hand slower than this is at rest,
 const person = people();
 
 /** The fastest a hand goes in the frame after it was still, as `change` comes over someone in a pose. */
-function quickestStart(fps, pose, change, ease = true) {
+function quickestStart(fps, pose, change) {
   const { motion, clock } = pipeline(),
-    limbs = ease ? createLimbEase() : null,
+    limbs = createLimbEase(),
     dt = 1 / fps,
     a = person(LOOK, { seed: 0.37 }),
     hands = ['handL', 'handR'].map(joint => ({ joint, last: new Vector3(), now: new Vector3(), pace: 0 }));
@@ -22,13 +22,13 @@ function quickestStart(fps, pose, change, ease = true) {
   let most = 0;
   for (let s = 0; s < 4.5 * fps; s++) {
     clock.t += dt;
-    limbs?.begin(dt);
+    limbs.begin(dt);
     if (s === 2.5 * fps) change(a);
     motion.travel(a, dt);
     motion.poseActor(a, 0, dt, clock.t);
     motion.applyActorLinks(dt);
-    limbs?.posed(a);
-    limbs?.ease(a, dt);
+    limbs.posed(a);
+    limbs.ease(a, dt);
     for (const hand of hands) {
       const pace = world(a[hand.joint], hand.now).distanceTo(hand.last) / dt;
       if (s > 2.3 * fps && hand.pace < STILL) most = Math.max(most, pace);
@@ -65,8 +65,25 @@ test('the hands of someone who has searched low down come away easily, the trunk
 
 for (const fps of [60, 30])
   test(`a discharge gathers speed through the caster's arms at ${fps} frames a second`, () => {
-    const most = quickestStart(fps, 'cast', a => (a.recoil = 1), false);
-    assert.ok(most < ABRUPT, `from rest to ${most.toFixed(2)} m/s in a frame`);
+    const { motion, clock } = pipeline(),
+      dt = 1 / fps,
+      casters = [person(LOOK, { seed: 0.37 }), person(LOOK, { seed: 0.37 })];
+    for (const a of casters) Object.assign(a, { active: true, pose: 'cast' });
+    // The casting gesture is already moving. Compare it with the same figure and pose without the kick.
+    for (let frame = 0; frame <= fps; frame++) {
+      clock.t += dt;
+      if (frame === fps) casters[1].recoil = 1;
+      for (const a of casters) {
+        motion.travel(a, dt);
+        motion.poseActor(a, 0, dt, clock.t);
+      }
+    }
+    const gains = ['handL', 'handR'].map(hand => {
+      const [without, withRecoil] = casters.map(a => world(a[hand], new Vector3()));
+      return [hand, without.distanceTo(withRecoil) / dt];
+    });
+    for (const a of casters) a.group.removeFromParent();
+    for (const [hand, added] of gains) assert.ok(added < ABRUPT, `${hand} gains ${added.toFixed(2)} m/s from the kick in one frame`);
   });
 
 test('a limb gathers speed with the speed it has, brakes freely, and turns back only from standstill', () => {
