@@ -116,7 +116,7 @@ export async function doorsFlownAt({ many, seed }) {
 }
 
 /**
- * Lay a sample at the world's own view or between two views, clear of buildings and water.
+ * Lay a sample at the world's own view or between two views, clear of buildings and water. Only interpolated ground views seek a gap in the planting.
  * @param {object} view The named view or an interpolated spot.
  * @param {string} view.name Name for reporting a timeout.
  * @param {string} [view.place] Which place to prepare, including its skyline.
@@ -153,9 +153,54 @@ export async function standForSample(view) {
       }
       return [bx, ground(bx, bz) + over, bz];
     };
-  const at = banks ? overWater(outOfHouses(stand.eye)) : stand.eye,
-    [x, y, z] = at,
-    [lx, ly, lz] = stand.look;
+  const [lx, ly, lz] = stand.look;
+  async function groundSpot(origin) {
+    const { addresses, land } = window.world,
+      { blocks = [] } = (await land?.told) ?? {},
+      [ox, oy, oz] = origin,
+      height = oy - ground(ox, oz),
+      step = 0.6, // metres: closer than the diameter of the smallest gap a sight line needs
+      room = 1.5;
+    function clear(x, y, z) {
+      const dx = lx - x,
+        dz = lz - z,
+        distance = Math.hypot(dx, dz);
+      // Close leaves obscure the lens even when a trunk or a shrub has no solid.
+      for (let n = 0; n <= 5; n++) {
+        const gone = n * step;
+        if (gone > distance) break;
+        const share = gone / (distance || 1),
+          px = x + dx * share,
+          pz = z + dz * share,
+          py = y + (ly - y) * share;
+        if (
+          spaces?.solids?.distance(px, py, pz) < (n ? step : room) ||
+          addresses?.isFree(px, pz, n ? step : 2.6, gone) === false ||
+          blocks.some(b => (b.x - px) ** 2 + (b.z - pz) ** 2 < (b.r + step) ** 2)
+        )
+          return false;
+      }
+      return true;
+    }
+    if (clear(...origin)) return origin;
+    // Stay in the same patch and keep looking at the same place.
+    for (let radius = 2; radius <= 12; radius += 2) {
+      for (let side = 0; side < 8; side++) {
+        const angle = (side * Math.PI) / 4,
+          x = ox + radius * Math.cos(angle),
+          z = oz + radius * Math.sin(angle);
+        const at = overWater([x, ground(x, z) + height, z]);
+        if (clear(...at)) return at;
+      }
+    }
+    throw new Error(`${name}: no clear ground within 12 m`);
+  }
+  let at = stand.eye;
+  if (banks) {
+    at = overWater(outOfHouses(at));
+    if (eye[1] <= 3) at = await groundSpot(at);
+  }
+  const [x, y, z] = at;
   // A lookout needs its distant land and linked materials even when the ground here is ready.
   const ready = window.world.readyBefore?.({ x, y, z, place, look: { x: lx, y: ly, z: lz } });
   if (ready) {
@@ -174,4 +219,30 @@ export async function standForSample(view) {
   camera.updateProjectionMatrix();
   camera.position.set(...at);
   camera.lookAt(...stand.look);
+}
+
+/**
+ * A passer-by can cross the lens while the sample watches the walkers. Wait at the original eye without moving anyone.
+ * @param {{within: number}} how Milliseconds to wait for a clear frame.
+ * @returns {Promise<boolean>} False if the view stayed blocked.
+ */
+export async function clearSample({ within }) {
+  const { camera, people, nearby } = window.world,
+    lens = camera.position,
+    end = performance.now() + within,
+    close = (x, y, z, high) => Math.hypot(x - lens.x, z - lens.z) < 0.9 && y <= lens.y && lens.y <= y + high;
+  function blocked() {
+    for (const crowd of nearby ?? []) for (const { x, y, z, high } of crowd.list) if (close(x, y, z, high)) return true;
+    // Those standing still are absent from the renderer’s list of nearby walkers.
+    for (const mover of people?.movers ?? [])
+      for (const person of mover.figures ?? []) {
+        if (person.out > 0 && close(person.ax, person.ground, person.az, 2.1 * (person.s ?? 1))) return true;
+      }
+    return false;
+  }
+  while (blocked()) {
+    if (performance.now() >= end) return false;
+    await new Promise(done => setTimeout(done, 80));
+  }
+  return true;
 }

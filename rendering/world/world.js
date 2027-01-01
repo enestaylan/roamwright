@@ -102,7 +102,8 @@ const breath = () => new Promise(done => setTimeout(done)); // the page draws an
  *   metres before either over which whoever goes on out slackens; if it does not lie round the origin, `extent`, `{ cx, cz, bx, bz }`, the middle and
  *   half the sides of what one can reach; and `map`, what the world's map is told of it over the usual (`streets`, `houses`, `reach` ...);
  *   `told`, a promise kept once it is known what stands there, if that is still worked out: page and `build` go on meanwhile, and people come then;
- *   it is told a `breathe` to wait for between two parts of it, which gives a frame back only after a long slice, as none shows anything yet.
+ *   its result may include the round `blocks` of `createPlacePeople` so ground samples also avoid beds and hedges. The land function
+ *   is told a `breathe` to wait for between two parts of it, which gives a frame back only after a long slice, as none shows anything yet.
  * @param {{ line: number[][], name?: string, width?: number, surface?: 'earth' | 'cobbles' | 'fieldstones' | 'ruts', riser?: number }[]} [options.roads=[]]
  * @param {number | object[] | object | false | Function} [options.houses] How many, along the roads; or rows of `HOME_FIELDS`; or the options of
  *   `planHomes`, with `houses` and `materials`. None unless given.

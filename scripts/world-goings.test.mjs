@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createWorldArrivals } from '../rendering/world/world-arrivals.js';
-import { doorsFlownAt, heldWalkers, standForSample } from './world-goings.mjs';
+import { clearSample, doorsFlownAt, heldWalkers, standForSample } from './world-goings.mjs';
 
 test('who goes on the spot is told, but nobody on a page that stutters', async t => {
   const own = ['window', 'requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout'].map(name => [name, globalThis[name]]);
@@ -109,4 +109,62 @@ test('a sample waits for the named lookout’s country and then its materials, b
   world.readyBefore = () => new Promise(() => {});
   await assert.rejects(standForSample({ ...view, within: 1 }), /ridge.*1 ms/);
   assert.equal(seen.length, 3);
+});
+
+test('a ground sample clears branches and beds without moving an authored or high view', async t => {
+  const previous = globalThis.window;
+  t.after(() => (globalThis.window = previous));
+  const seen = [],
+    prepared = [],
+    eye = [0, 1.8, 0],
+    look = [0, 2, 15],
+    spot = { name: 'path', eye, look, banks: [[10, 0]], usual: 65, within: 1000 },
+    world = {
+      camera: {
+        position: { set: (...at) => seen.push(at) },
+        updateProjectionMatrix() {},
+        lookAt(...to) {
+          assert.deepEqual(to, look);
+        },
+      },
+      ground: () => 0,
+      views: { standAt: row => row },
+      readyBefore: ({ x, y, z }) => {
+        prepared.push([x, y, z]);
+      },
+      spaces: { solids: { distance: () => Infinity } },
+    };
+  globalThis.window = { world };
+  await standForSample(spot);
+  assert.deepEqual(seen.at(-1), eye);
+  world.addresses = { isFree: (x, z, room, gone) => gone === 0 || Math.hypot(x, z - 2) >= room };
+  await standForSample(spot);
+  assert.notDeepEqual(seen.at(-1), eye);
+  world.addresses.isFree = () => true;
+  world.land = { told: Promise.resolve({ blocks: [{ x: 0, z: 1.8, r: 1.4 }] }) };
+  await standForSample(spot);
+  assert.notDeepEqual(seen.at(-1), eye);
+  world.addresses.isFree = () => false;
+  await standForSample({ ...spot, banks: undefined });
+  await standForSample({ ...spot, eye: [0, 24, 0] });
+  assert.deepEqual(seen.slice(-2), [eye, [0, 24, 0]]);
+  assert.deepEqual(seen, prepared);
+  await assert.rejects(standForSample(spot), /path.*clear/);
+});
+
+test('a sample lets a passer-by get out of frame and reports a lasting obstruction', async t => {
+  const before = globalThis.window;
+  t.after(() => (globalThis.window = before));
+  const person = { ax: 3, az: 4, ground: 1, out: 1 },
+    camera = { position: { x: 3, y: 2.7, z: 4 } };
+  globalThis.window = { world: { camera, people: { movers: [{ figures: [person] }] } } };
+  assert.equal(await clearSample({ within: 0 }), false);
+  setTimeout(() => (person.ax += 2), 1);
+  assert.equal(await clearSample({ within: 500 }), true);
+  person.ax = 3;
+  person.ground = 6;
+  assert.equal(await clearSample({ within: 0 }), true);
+  person.ground = 1;
+  person.out = 0;
+  assert.equal(await clearSample({ within: 0 }), true);
 });

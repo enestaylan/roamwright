@@ -15,6 +15,7 @@
  *     host: { location: { pathname: '/valley.html' } }, // the browser's window
  *   });
  * addresses.list.pathOf(addresses.list.rows[0]); // 'location/the-old-mill'
+ * addresses.isFree(26, -12, 2.6, 0); // no tree about the eye
  * addresses.goTo(mill); // before it, just over the ground, and the bar says so
  * ```
  *
@@ -50,8 +51,8 @@ export const ADDRESS_OPTIONS = Object.freeze(['isFree', 'plans', 'words']);
  * @param {object} [options.words] Over `ADDRESS_WORDS`.
  * @param {object} options.host The browser's window.
  * @returns {{ list: ReturnType<typeof createPlaceAddresses>, bar: ReturnType<typeof createAddressBar> | null, goTo: (to: { name: string, x: number, z: number }) => void,
- *   view: () => string | null, free: () => ReturnType<typeof keptBefore>, begin: () => void, seen: (view: { place?: string } | null) => void, start: () => void, dispose: () => void }} `goTo` leads to whatever was found or picked, a place or not; `view`: the name of the view the page opens at,
- *   where the place its address says has one; `free`: the ground before a place the page opens at, kept free of people for its first seconds as the
+ *   isFree: (x: number, z: number, room: number, gone: number) => boolean, view: () => string | null, free: () => ReturnType<typeof keptBefore>, begin: () => void, seen: (view: { place?: string } | null) => void, start: () => void, dispose: () => void }} `goTo` leads to whatever was found or picked, a place or not; `view`: the name of the view the page opens at,
+ *   where the place its address says has one; `isFree` checks a point along another view against the same trees as an arrival; `free`: the ground before a place the page opens at, kept free of people for its first seconds as the
  *   people are about to come, null where its view keeps it or there is no such place; `begin` sets the visitor
  *   down where the page's address says, once by the bare land and again when all stands; `seen` is told of a view gone to by its key; `start` lets the bar follow. `bar` is
  *   null for a page behind which no address can stand (`worldFolder`).
@@ -140,6 +141,7 @@ export function createWorldAddresses(world, { given, name, start, isIn, host, ..
   return {
     list,
     bar,
+    isFree,
     goTo(to) {
       const place = (to.place?.name ? list.rowOf(to.place) : null) ?? list.rowOf(to); // the map hands the place itself, the search what it is of
       if (place) return travel(place, () => bar?.travelled(place));
