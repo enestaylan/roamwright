@@ -104,18 +104,24 @@ test('a walker who ducks on a steep stair keeps the high knee from folding under
     a = walker(),
     dt = 1 / 30;
   let bent = 0,
-    transfers = 0;
+    transfers = 0,
+    depthAt = 0;
   for (let i = 0; i < 115; i++) {
     a.fwd = Math.min(1.35, i * dt * 2);
     a.z += a.fwd * dt;
     a.slope = a.z < 9 * tread ? -riser / tread : 0;
     const { kneeL, kneeR } = stride(a, dt, 1.33, 0.17, -0.26, 0, 0, 0, true, 0);
-    if (a.feet[4] > 0.004 || a.feet[5] > 0.004 || Math.abs(a.feet[11] - a.feet[12]) < riser * 0.9) continue;
-    bent = Math.max(bent, Math.abs(kneeL), Math.abs(kneeR));
+    const upperLeft = a.feet[11] > a.feet[12];
+    if (a.feet[upperLeft ? 5 : 4] > 0.004 || Math.abs(a.feet[11] - a.feet[12]) < riser * 0.9) continue;
+    const knee = Math.abs(upperLeft ? kneeL : kneeR);
+    if (knee > bent) {
+      bent = knee;
+      depthAt = a.z;
+    }
     transfers++;
   }
   assert.ok(transfers >= 4, 'the sample includes transferring weight across two treads');
-  assert.ok(bent < 2.14, `a bearing knee folds ${((bent * 180) / Math.PI).toFixed(1)}°`);
+  assert.ok(bent < 2.14, `the higher knee folds ${((bent * 180) / Math.PI).toFixed(1)}° at ${depthAt.toFixed(2)} m`);
 });
 
 test('mixed backward and sideways steps keep cadence and release one foot at a time', () => {

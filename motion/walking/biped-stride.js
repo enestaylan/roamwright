@@ -442,13 +442,19 @@ export function createBipedStride({ rig, foot, pace, ground }) {
       dzR = ankleZR - hipAt + jointZ,
       spanL = dzL * dzL + dxL * dxL,
       spanR = dzR * dzR + dxR * dxR;
-    if (free && striding && downhill > 0 && bearsL && bearsR && (feet[13] > 0.01 || feet[15] > 0)) {
-      // The upper foot still bears while the lower one lands. Keep the hips over both until the trailing foot lifts.
+    if (
+      free &&
+      striding &&
+      (groundL - groundR) * (alongL - alongR) * onward < 0 &&
+      ((groundL > groundR && bearsR) || (groundR > groundL && bearsL)) &&
+      (feet[13] > 0.01 || feet[15] > 0)
+    ) {
+      // Keep room above the trailing foot through push-off, even after the body reaches level ground.
       const upperLeft = groundL > groundR,
         short = bentLegLength(rig, DESCENT_KNEE),
         above = Math.sqrt(Math.max(0, short * short - (upperLeft ? spanL : spanR))),
         lowest = (upperLeft ? ankleYL + jointY : ankleYR - jointY) + above,
-        stepDown = sstep(0.08, 0.24, Math.abs(groundL - groundR));
+        stepDown = sstep(0.04, 0.15, Math.abs(groundL - groundR));
       hip += Math.max(0, lowest - hip) * stepDown;
     }
     if (bearsL) hip = Math.min(hip, ankleYL + jointY + overLeg(reach, spanL));
