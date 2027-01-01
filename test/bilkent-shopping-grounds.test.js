@@ -303,3 +303,27 @@ test('the two sunken car parks meet the bank even while the adjoining tile is st
       }
   }
 });
+
+test('both flares of the shopping crossing close against the asphalt, even before the tile refines', () => {
+  const land = layCountry({
+      size: 128,
+      heightAt: () => 0,
+      round: { size: 4096, later: 200, cell: 16, fine: 4, ways: centerGrounds.areas },
+    }),
+    tile = land.tiles.findIndex(({ x0, x1, z0, z1 }, i) => i >= land.first && x0 <= 803 && x1 > 803 && z0 <= -1562 && z1 > -1562);
+  for (const mesh of [land.buildPlain(tile), land.buildTile(tile)]) {
+    const sight = createSight();
+    sight.add(mesh, 'crossing');
+    for (const [z, direction, half, flare] of [
+      [-1562, 1, 1.6, 0.7],
+      [-1572.8, -1, 2, 1],
+    ]) {
+      for (const side of [-1, 1]) {
+        for (const t of [0.25, 0.5, 0.75]) {
+          const x = 803 + side * (half + flare * t);
+          assert.ok(sight.look([x, -0.115, z - direction * 0.1], [0, 0, direction], 0.2), `open crossing at ${x}, ${z}`);
+        }
+      }
+    }
+  }
+});

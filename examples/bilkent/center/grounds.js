@@ -20,7 +20,7 @@ export const WAYS_HERE = [1498152780, ...park.ways, ...service.ways];
 const LINE = { colour: 0xd9d8d2, wear: 0.55, rise: PARKING_RISE },
   ASPHALT = { surface: 'asphalt', colour: 0x8b8a86, wear: 0.5, seed: 0, rise: PARKING_RISE },
   RIM = { width: 0.16, surface: 'granite', colour: 0x9b978f, wear: 0.45 },
-  SETTS = { surface: 'setts', colour: 0x9a958b, seed: 3, wear: 0.5 },
+  SETTS = { surface: 'setts', colour: 0x9a958b, seed: 3, wear: 0.5, edge: null },
   BED = { surface: 'grass', colour: 0x66763f, wear: 0.4, seed: 4, rise: 0.02, edge: { width: 0.18, surface: 'granite', colour: 0xb3aa9a } },
   LOT = [
     ...[[690, -1566.7], [706.6, -1566.6], [706.6, -1570.3], [734.9, -1570.8], [734.9, -1573.2], [870.1, -1575.4]], // prettier-ignore
