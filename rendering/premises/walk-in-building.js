@@ -69,6 +69,7 @@ export const WALK_IN = Object.freeze({
  *   cannot wait. `update` takes who is near its doors as `bodies` (`{ x, y, z, vx, vz, radius }`, y
  *   their feet), and as `visitor` the one of them whose `vx` and `vz` a revolving door may turn, whose `y` a lift raises, as it does that of all who stand in it, and whose look the camera's is, and as `lightDir` where the sun or moon stands, a unit; `soon` tells where the eye will be in a moment (`createForesight`), and what one is making for is built before they are there; `settle` waits for the rooms begun; `told` counts the rooms drawn now, those built,
  *   those whose walls had to be built in the frame that showed them, whether the eye is in one of them and whether the first rooms seen on this approach have been furnished.
+ *   An arrival waits for the furniture and baked light of the rooms in sight. From outside, painted panes cover unfinished rooms. From inside, the view out stays clear.
  */
 export function createWalkInBuilding({ plan, around = plan.around, kit, parent, spaces = null, list, reach = {}, yieldFrame }) {
   const { at = [0, 0], y = 0, turn = 0 } = plan,

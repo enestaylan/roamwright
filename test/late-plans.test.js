@@ -7,6 +7,9 @@ import { setDown } from '../geometry/premises/set-down.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createWorldComers, keepWith } from '../motion/visitor/world-comers.js';
 import { drawDoor } from '../rendering/premises/drawn-door.js';
+import { WALK_IN } from '../rendering/premises/walk-in-building.js';
+import { createWalkInKit } from '../rendering/premises/walk-in-kit.js';
+import { createWalkInRooms } from '../rendering/premises/walk-in-rooms.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 import { worldJobs } from '../rendering/world/world-jobs.js';
 import { standWorldPremises } from '../rendering/world/world-premises.js';
@@ -146,6 +149,116 @@ test('who jumps into a house stands in a furnished room, on whatever floor and h
   const { id } = house.whole().rooms.find(({ name }) => name === 'office');
   assert.ok(furnished.includes(id), `furnished are ${furnished}, one stands in ${id}`);
   premises.dispose();
+});
+
+test('the first view waits for its own light, even without seats, and never for its neighbour or an earlier visit', async t => {
+  const { workers, camera, worldGroup } = worldOf(t),
+    plan = {
+      ...SMALL_HOUSE,
+      cellars: 0,
+      storeys: [
+        {
+          height: 3,
+          rooms: {
+            cut: 'x',
+            at: [10],
+            parts: [
+              { name: 'empty', doors: [{ at: [5, 12] }] },
+              { name: 'office', use: 'office', doors: [{ at: [15, 12] }] },
+            ],
+          },
+        },
+      ],
+    },
+    building = readBuilding(plan),
+    kit = createWalkInKit({ workers, mirrored: null }),
+    stands = new THREE.Group(),
+    seated = Promise.withResolvers(),
+    shown = new Set(),
+    rooms = createWalkInRooms({
+      building,
+      plan,
+      kit,
+      stands,
+      parent: worldGroup,
+      far: WALK_IN,
+      yieldFrame: async () => {},
+      house: {
+        frame: { cos: 1, sin: 0 },
+        told: {},
+        hold() {},
+        prismsOf: solids => solids,
+        onSeats: { come: seated.resolve, changed() {} },
+        glaze(canSee) {
+          shown.clear();
+          for (const { id } of building.cells) if (canSee(id)) shown.add(id);
+        },
+      },
+    });
+  t.after(() => {
+    rooms.dispose();
+    kit.dispose();
+  });
+  function holdLight() {
+    const started = Promise.withResolvers(),
+      release = Promise.withResolvers();
+    const bake = kit.bakeWorker;
+    kit.bakeWorker = async (...args) => {
+      kit.bakeWorker = bake;
+      const made = await bake(...args);
+      started.resolve();
+      await release.promise;
+      return made;
+    };
+    t.after(release.resolve);
+    return { started: started.promise, finish: release.resolve };
+  }
+  function face(eye) {
+    camera.position.set(...eye);
+    camera.lookAt(eye[0], eye[1], 0);
+    camera.updateMatrixWorld();
+  }
+  function ready(eye) {
+    face(eye);
+    return rooms.readyFor(camera, eye);
+  }
+  function draw(eye, away) {
+    face(eye);
+    rooms.update(4, { camera, bodies: [] }, { eye, away, isNear: away < 50, coming: null, hasLeapt: true });
+  }
+  const empty = [5, 1.6, 8],
+    office = [15, 1.6, 8],
+    window = [5, 1.6, 14],
+    first = holdLight();
+  assert.equal(ready(empty), false);
+  await first.started;
+  draw(window, 2);
+  assert.equal(shown.size, 0, 'the pane stays painted while the bare walls wait for light');
+  assert.equal(ready(empty), false, 'an empty room also needs light');
+  draw([10, 1.6, 300], 288);
+  const next = holdLight();
+  ready(empty);
+  await next.started;
+  first.finish();
+  await new Promise(setImmediate); // let the first visit's completion run
+  assert.equal(ready(empty), false, 'the former room cannot open its replacement');
+  next.finish();
+  await rooms.settle();
+  const adjacent = holdLight();
+  ready(office);
+  await Promise.all([adjacent.started, seated.promise]);
+  assert.equal(ready(office), false, 'the chairs alone are not enough');
+  assert.ok(ready(empty), 'the hidden neighbour does not hold the visitor');
+  adjacent.finish();
+  await rooms.settle();
+  assert.ok(ready(office));
+  draw(window, 2);
+  assert.ok(shown.has(building.rooms[0].cell));
+  const officeMeshes = stands.getObjectByName('office').children.filter(mesh => mesh.geometry.attributes.aInteriorSky);
+  assert.ok(officeMeshes.length > 1);
+  for (const { geometry } of officeMeshes) {
+    for (const name of ['aInteriorSky', 'aInteriorLamp']) assert.ok(geometry.attributes[name].version > 0, name);
+  }
 });
 
 test('a door is lit over some frames as it would be at once, and what comes later than the next light is let go', async () => {
