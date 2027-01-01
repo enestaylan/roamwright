@@ -183,7 +183,7 @@ test('the final beds leave room around service fittings, including the hydrant a
           kind.build === 'box'
             ? Math.hypot(Math.max(0, along - wide * size), Math.max(0, across - deep * size))
             : Math.hypot(dx, dz) - Math.max(wide, deep) * size;
-      if (gap < post.r - 1e-5) intrusions.push({ name, x, z, post });
+      if (gap < post.r + 0.23) intrusions.push({ name, x, z, post });
     }
   }
   assert.deepEqual(intrusions, []);

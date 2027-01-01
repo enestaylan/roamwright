@@ -66,7 +66,9 @@ const GROUND_COVER = new Set(['bunchGrass', 'thistle', 'yarrow', 'ivyMat']), // 
   ]), // no tree hides these
   TRUNK = 0.5, // metres about a tree's middle which nobody walks through
   POST = 0.45,
-  LAP = 0.9; // metres kept clear at each seat, including room for knees
+  LAP = 0.9, // metres kept clear at each seat, including room for knees
+  TABLE = 1.5, // broadest of the fixed fittings, short of the round beds and planters
+  HAND = 0.24; // room to reach past the tips of the shoots to a tap, a handle or a lock
 
 // how far a tree's boughs reach at the height of a sign, by its fifth number; the junipers creep below it
 const boughsOf = form => {
@@ -185,8 +187,8 @@ export function standingPlaces(land, roads) {
       [...planted, ...gardenShrubs(() => 0, isOpen)],
       [
         ...BENCHES.map(({ x, z }) => ({ x, z, r: LAP })),
-        ...ROUNDED.filter(({ r }) => r <= 1.5),
-        ...EXTRA_BLOCKS,
+        ...ROUNDED.filter(({ r }) => r <= TABLE),
+        ...EXTRA_BLOCKS.map(({ x, z, r }) => ({ x, z, r: r + HAND })),
         ...byWays.map(({ x, z, kind }) => ({ x, z, r: kind === 'bench' ? LAP : POST })),
       ],
     );
