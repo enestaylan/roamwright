@@ -2,8 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { behindRows } from '../examples/bilkent/odeon/behind.js';
 import { odeonBody } from '../examples/bilkent/odeon/body.js';
-import { AT, BEHIND, LEVELS, STAIRS } from '../examples/bilkent/odeon/figures.js';
+import { CATS, SWALLOWS } from '../examples/bilkent/odeon/dressing.js';
+import { AT, BEHIND, HOUSE, LEVELS, STAIRS } from '../examples/bilkent/odeon/figures.js';
 import { ODEON_POSTS, odeonPeople } from '../examples/bilkent/odeon/life.js';
+import { birdKind } from '../geometry/animals/bird-breeds.js';
+import { mulberry32 } from '../math/numbers/random.js';
+import { createBirdFlight } from '../motion/animals/bird-flight.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 import { spacePosts, spaceStays } from '../motion/towns/standing-room.js';
@@ -81,5 +85,26 @@ test('nobody about at the Odeon walks through a tower, a rail or the steps', () 
             );
       }
     });
+  }
+});
+
+test('both cats cross level paving and even the outermost swallow clears the towers', () => {
+  for (const { places } of CATS) {
+    const { faults, feet } = walk(
+      places.map(({ x, z }) => [x - AT.x, z - AT.z]),
+      LEVELS.plaza,
+    );
+    assert.deepEqual(faults.slice(0, 3), []);
+    assert.ok(Math.abs(feet - LEVELS.plaza) < 0.01);
+  }
+  const { x1, z0, z1 } = HOUSE.tower,
+    kind = birdKind('swallow'),
+    random = mulberry32(83);
+  for (const { count, x, y, z, wide, deep } of SWALLOWS) {
+    const flight = createBirdFlight({ count, kind, size: 1, random }),
+      across = Math.abs(z - AT.z),
+      toTower = Math.hypot(x - AT.x - x1, Math.max(0, z0 - across, across - z1));
+    assert.ok(toTower > flight.wide(wide) + kind.span / 2);
+    assert.ok(y - deep - flight.bobOf(deep) > AT.y + LEVELS.plaza + 2);
   }
 });
