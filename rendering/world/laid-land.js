@@ -300,6 +300,9 @@ export async function createLaidLand({
       if (!air) return;
       uniforms.uNight.value = 1 - Math.min(1, Math.max(0, air.day));
       uniforms.uWet.value = air.wet ?? 0;
+      if (air.sunDir) uniforms.uShadeSun.value.copy(air.sunDir);
+      if (air.groundLoss && air.sunDir) uniforms.uGroundLoss.value.copy(air.groundLoss);
+      else uniforms.uGroundLoss.value.setRGB(0, 0, 0);
       if (air.zenith) coverUnderSky(uniforms, air.zenith);
     },
     dispose() {
