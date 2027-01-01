@@ -267,7 +267,7 @@ path.into(2, 2); // from the path to a seat
 const ways = finish();
 ```
 
-**Gives back:** Call `linesFor` once per room, with its `boxesOfRoom`. It returns lines and approaches in plan metres. A passage uses the middle, a hall with `praying` the back of the rows (yaw in radians). `along` gives the lines outright, wider for a shop. Call `finish` once to connect the aisles and return the ways in world metres, joined (`joinWays`).
+**Gives back:** Call `linesFor` once per room, with its `boxesOfRoom`. It returns lines and approaches in plan metres. A passage uses the middle, a hall with `praying` the back of the rows (yaw in radians). `along` gives the lines outright, wider for a shop. `heads`, `[[x, z], [nx, nz]]` in plan metres, are where one comes on to the rows of a room with brinks from elsewhere, a gate in a gallery's rail, and the way in, into the room: a short way leads on from each, and whoever sits higher up than the floor's own way reaches comes from there. Call `finish` once to connect the aisles and return the ways in world metres, joined (`joinWays`).
 
 ## Nobody who walks or stands before the eye as a world opens
 
@@ -366,7 +366,7 @@ createPrismField(solidsOf(1)); // upstairs: the walls of the attic, the rails ro
 comesBy(building.stairs[0], 0); // the place before its lowest step
 ```
 
-**Gives back:** `solidsOf` gives the prisms of a storey in the world, for `createPrismField`; `comesBy` where one stands who comes by a stair of the building, `[x, z]` in plan metres: before its first step on the storey it begins on, past its last on the one it leads to.
+**Gives back:** `solidsOf` gives the prisms of a storey in the world, for `createPrismField`; `comesBy` where one stands who comes by a stair of the building, `[x, z]` in plan metres: before its first step on the storey it begins on, past its last on the one it leads to. `gatesTo` finds the gates that open onto the top of a stand within one step of the gallery. Give it the solids of each room and the distance in metres to probe into the aisle.
 
 ## People meeting outside the doors of a school, theatre or office
 
@@ -516,7 +516,7 @@ floor.isOpen([[1, 3], [5, 3]]); // false: there is a brink between
 floor.between([1, 3], [5, 3]); // by the ramp
 ```
 
-**Gives back:** `isOpen` says whether a line goes over no brink and through no wall, `isWalled` whether it goes through one; `standAt` gives a place back, or where a wall or a well is there the nearest one can come to it; `between` gives the points of the way from one place to another; `upTo` the points of the way from the nearest place of a line to where the row of a seat begins, from where one goes along that row. Null where there is no way.
+**Gives back:** `isOpen` says whether a line goes over no brink and through no wall, `isWalled` whether it goes through one; `standAt` gives a place back, or where a wall or a well is there the nearest one can come to it; `between` gives the points of the way from one place to another; `upTo` the points of the way from the nearest place of any of the lines to where the row of a seat begins, from where one goes along that row. Null where there is no way.
 
 ## People who go round posts, walls, rails and benches
 
