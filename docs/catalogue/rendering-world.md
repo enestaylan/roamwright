@@ -235,6 +235,18 @@ groves.update(seconds); // each frame
 
 **Gives back:** `update`, once a frame; `follow`, for `world.followLevel`, takes a level of quality; `ready`, with how many stand; `places`, where. **Shown by:** [istanbul-1580/world.js](../../examples/istanbul-1580/world.js).
 
+## A scene of thousands of things that stand still
+
+`settlePlaces` of `rendering/world/settled-places.js` ([A world](world.md)). Brings the places of a scene up to date where something has moved, and goes past what stands still. Three.js works the place of every object out anew for every picture, and with a mirror there are two pictures a frame, while of the thousands of things in a town a few dozen move. Nothing else changes: an object is moved, turned, sized and hung under another as ever. One whose place is given by hand (`matrixAutoUpdate = false`) or that has an `updateMatrixWorld` of its own is left to three.js, with all it holds. `createWorld` has it for its scene.
+
+```js
+import { settlePlaces } from 'roamwright/rendering/world/settled-places.js';
+
+settlePlaces(scene); // from now on, whenever it is drawn
+```
+
+**Gives back:** Gives three.js's own back. **Costs:** ten numbers kept of each object and compared for each picture
+
 ## A sky with its day and night, clouds, haze, wind and rain in one call
 
 `createWorldSky` of `rendering/world/world-sky.js` ([A world](world.md)). The whole sky of a world as one part: sun, moon and stars, drifting clouds, the haze over the land, wind, weather and the rain it brings, all by one clock. Made of `createDayCycle`, `createSky`, `createCloudDome`, `installHeightHaze`, `createWeather` and `createRainStreaks`, each of which can be had by itself.
