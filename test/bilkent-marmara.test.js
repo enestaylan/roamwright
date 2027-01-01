@@ -148,3 +148,33 @@ test('the clean-tray landing keeps a route between the kitchen stair, serving li
   // The trolley operators in the lower hall stand in front of the two ends of the bank.
   for (const z of [4.15, 6.01]) assert.ok(field.clear(19.95, z, 0, 0.3), `no space at the tray return at ${z}`);
 });
+
+test('the window stair and both kitchen stairs connect all their landings in both directions', () => {
+  const { actor } = visit(plan, around),
+    { player } = actor;
+  function thereAndBack(name, route) {
+    const [[x, z, floor]] = route;
+    actor.place(x, z, 0);
+    player.y = EYE + floor;
+    for (const [x, z, y] of [...route.slice(1), ...route.slice(0, -1).reverse()]) {
+      assert.ok(goTo(actor, [x, z]), `${name} to ${x}, ${z} blocked at ${player.x}, ${player.y - EYE}, ${player.z}`);
+      assert.ok(Math.abs(player.y - EYE - y) < 0.1, `${name} at ${x}, ${z} reached ${player.y - EYE} instead of ${y}`);
+    }
+  }
+  thereAndBack('east window', [
+    [19.85, -22.4, 0],
+    [19.85, -28, 2],
+    [18.15, -28, 2],
+    [18.15, -22.4, 4],
+  ]);
+  thereAndBack('kitchen', [
+    [4.35, -32.55, -3.6],
+    [4.35, -36.95, -1.8],
+    [2.65, -36.95, -1.8],
+    [2.65, -32.55, 0],
+    [4.35, -32.55, 0],
+    [4.35, -36.95, 2],
+    [2.65, -36.95, 2],
+    [2.65, -32.55, 4],
+  ]);
+});
