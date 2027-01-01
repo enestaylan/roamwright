@@ -4,6 +4,7 @@
  */
 import { STAFF_LOOKS } from 'roamwright/geometry/people/looks-staff.js';
 import { STUDENT_LOOKS, STUDENT_SECONDS } from 'roamwright/geometry/people/looks-students.js';
+import { TODAY_LOOKS } from 'roamwright/geometry/people/looks-today.js';
 import { TODAY_CUTS } from 'roamwright/geometry/people/persons-today.js';
 import { wardrobeOf } from 'roamwright/geometry/people/peoples-today.js';
 import { spaceStays, spacePosts } from 'roamwright/motion/towns/standing-room.js';
@@ -12,6 +13,7 @@ import { EXTRA_POSTS } from '../extras/index.js';
 import { HOME_LOOKS, childrenAtPlay } from '../lojmans/people.js';
 import { HEADSCARVES, campusOutdoors } from './outdoors.js';
 import { ODEON_POSTS, odeonPeople } from '../odeon/life.js';
+import { pianist } from '../odeon/rehearsal.js';
 import { startRoads } from './roads.js';
 import { SEASON } from './season.js';
 import { showShuttle } from './shuttle.js';
@@ -41,7 +43,11 @@ export const CAMPUS_DRESS = {
     woman: { ...TODAY_CUTS.woman, young: ['long straight', 'ponytail', 'long curls', 'half up', 'high bun', 'plait'] },
   },
   looks: studentLooks(SEASON),
-  ...{ characters: [...STAFF_LOOKS, ...HOME_LOOKS], city: PEOPLES, seconds: STUDENT_SECONDS },
+  ...{
+    characters: [...STAFF_LOOKS, ...HOME_LOOKS, TODAY_LOOKS.find(({ name }) => name === pianist.look)],
+    city: PEOPLES,
+    seconds: STUDENT_SECONDS,
+  },
 };
 
 /**

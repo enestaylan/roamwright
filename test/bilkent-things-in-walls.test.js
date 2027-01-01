@@ -27,6 +27,7 @@ const HANGS = new Set([
     'lightSwitch',
     'menuBoard',
     'noticeBoard',
+    'roundSpeaker',
     'wallClock',
     'wallName',
     'wallScreen',

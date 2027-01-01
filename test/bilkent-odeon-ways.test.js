@@ -1,17 +1,30 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import towers from '../examples/bilkent/buildings/odeon-backstage.js';
+import foyer, { around } from '../examples/bilkent/buildings/odeon.js';
+import { CAMPUS_DRESS } from '../examples/bilkent/life/people.js';
 import { behindRows } from '../examples/bilkent/odeon/behind.js';
 import { odeonBody } from '../examples/bilkent/odeon/body.js';
-import { AT, BEHIND, LEVELS, STAIRS } from '../examples/bilkent/odeon/figures.js';
+import { CATS, SWALLOWS } from '../examples/bilkent/odeon/dressing.js';
+import { AT, BEHIND, HOUSE, LEVELS, STAIRS } from '../examples/bilkent/odeon/figures.js';
 import { ODEON_POSTS, odeonPeople } from '../examples/bilkent/odeon/life.js';
+import { birdKind } from '../geometry/animals/bird-breeds.js';
+import { placePrism } from '../geometry/premises/building-solids.js';
+import { furnishedRoom } from '../geometry/premises/room-furniture.js';
+import { mulberry32 } from '../math/numbers/random.js';
+import { createBirdFlight } from '../motion/animals/bird-flight.js';
 import { createPrismField } from '../motion/solids/prism-field.js';
+import { createPosts } from '../motion/towns/at-posts.js';
 import { createPlacePeople } from '../motion/towns/place-people.js';
 import { spacePosts, spaceStays } from '../motion/towns/standing-room.js';
+import { atOnce } from '../runtime/frames/in-steps.js';
+import { EYE, fittedPlan, goTo, visit } from './visit-building.js';
 
 const SIDES = [1, -1],
   BODY = 0.28, // metres to each side of whoever walks
   STEP = 0.24, // the highest step one takes
-  field = createPrismField(odeonBody().solids),
+  theatre = odeonBody().solids,
+  field = createPrismField(theatre),
   placeAt = (angle, radius) => [-Math.cos(angle) * radius, Math.sin(angle) * radius];
 
 // Walks a line and tells each fault: where something bars it, where a step is too high or there is no floor.
@@ -64,6 +77,60 @@ test('the stairs behind the rows have a rail to each hand and no drop beside the
   }
 });
 
+test('the furnished theatre admits walkers and flyers at all nine thresholds and walkers up and down both backstage stairs', () => {
+  // The lower pairs of facing doors join the foyer to the stairwells. The stage doors are one floor higher.
+  const wings = towers.map(plan => {
+      assert.deepEqual([plan.at, plan.y, plan.turn], [foyer.at, foyer.y, foyer.turn]);
+      return fittedPlan(plan);
+    }),
+    local = placePrism({ at: foyer.at.map(v => -v), y: -foyer.y, turn: 0 }),
+    { building, actor, land } = visit(foyer, around, [...theatre.map(local), ...wings.flatMap(w => w.solids)]),
+    { player } = actor,
+    doors = [building, ...wings.map(w => w.building)].flatMap(b => b.doors.filter(d => d.isOuter && !d.barred && d.b === null)),
+    point = (d, out) => [d.x + out * d.nx, d.z + out * d.nz, d.y],
+    reach = 1.1,
+    tolerance = 0.08;
+  land.y = LEVELS.under - LEVELS.foyer;
+  function start([x, z, y], fly) {
+    actor.input.fly = fly;
+    actor.place(x, z, 0);
+    player.y = y + EYE;
+  }
+  function cross([x, z, y], fly) {
+    const reached = goTo(actor, [x, z], { fly, tolerance });
+    assert.ok(
+      reached && Math.abs(player.y - EYE - y) < 0.2,
+      `${fly ? 'flying' : 'walking'} towards ${[x, z, y]}, stopped at ${[player.x, player.z, player.y - EYE]}`,
+    );
+  }
+  assert.equal(doors.length, 9);
+  assert.equal(doors.filter(d => d.name === 'stage').length, 2);
+  for (const d of doors)
+    for (const fly of [false, true])
+      for (const side of SIDES) {
+        start(point(d, side * reach), fly);
+        cross(point(d, -side * (reach + tolerance)), fly);
+      }
+  for (const { building: wing } of wings) {
+    const lower = wing.doors.find(d => d.name === 'foyer'),
+      upper = wing.doors.find(d => d.name === 'stage'),
+      { from, to, y1 } = wing.stairs[0].flights[0],
+      // Turn back between the rail of the well and the cases along the long wall.
+      beside = Math.sign(upper.z) * 9.55,
+      route = [
+        point(lower, reach),
+        [from[0] - 0.5, from[1], lower.y],
+        [to[0] + 0.52, to[1], y1],
+        [to[0] + 0.52, beside, y1],
+        [from[0] - 0.7, beside, y1],
+        [7.6, upper.z, y1],
+        point(upper, reach),
+      ];
+    start(route[0], false);
+    for (const step of [...route.slice(1), ...route.toReversed().slice(1)]) cross(step, false);
+  }
+});
+
 test('nobody about at the Odeon walks through a tower, a rail or the steps', () => {
   for (const seed of [0, 404]) {
     const parts = odeonPeople(() => AT.y - 3.8),
@@ -81,5 +148,77 @@ test('nobody about at the Odeon walks through a tower, a rail or the steps', () 
             );
       }
     });
+  }
+});
+
+test('both cats cross level paving and even the outermost swallow clears the towers', () => {
+  for (const { places } of CATS) {
+    const { faults, feet } = walk(
+      places.map(({ x, z }) => [x - AT.x, z - AT.z]),
+      LEVELS.plaza,
+    );
+    assert.deepEqual(faults.slice(0, 3), []);
+    assert.ok(Math.abs(feet - LEVELS.plaza) < 0.01);
+  }
+  const { x1, z0, z1 } = HOUSE.tower,
+    kind = birdKind('swallow'),
+    random = mulberry32(83);
+  for (const { count, x, y, z, wide, deep } of SWALLOWS) {
+    const flight = createBirdFlight({ count, kind, size: 1, random }),
+      across = Math.abs(z - AT.z),
+      toTower = Math.hypot(x - AT.x - x1, Math.max(0, z0 - across, across - z1));
+    assert.ok(toTower > flight.wide(wide) + kind.span / 2);
+    assert.ok(y - deep - flight.bobOf(deep) > AT.y + LEVELS.plaza + 2);
+  }
+});
+
+test('the student rehearses on the stool at the keys, with both crews clear of the grand', () => {
+  const [, hall] = odeonPeople(() => AT.y + LEVELS.plaza),
+    posts = spacePosts(ODEON_POSTS, hall),
+    staff = createPosts({ posts, seed: 9, hour: 11, heightAt: hall.heightAt }),
+    player = staff.figures.find(f => f.at === 'piano'),
+    { solids } = atOnce(furnishedRoom({ open: { ...foyer, ...around } })),
+    stage = AT.y + LEVELS.stage,
+    furniture = createPrismField(solids);
+  assert.equal(staff.figures.length, 5);
+  assert.ok(CAMPUS_DRESS.characters.some(({ name }) => name === player.look));
+  assert.equal(player.role, 'sit');
+  assert.equal(player.ground, stage);
+  const x = player.ax - AT.x,
+    z = player.az - AT.z,
+    floor = stage - foyer.y;
+  assert.equal(player.yaw, 0);
+  assert.ok(Math.abs(furniture.distance(x, floor + 0.35, z + 0.17)) < 0.025, 'cushion');
+  assert.ok(Math.abs(furniture.distance(x, floor + 0.72, z + player.table)) < 0.04, 'key edge');
+  for (const solid of solids) {
+    assert.ok(Math.abs(solid.y0 - floor) < 0.001);
+    for (const [u, v] of solid.points) {
+      assert.ok(field.clear(AT.x + u, AT.z + v, stage + 0.04, BODY), 'no other furniture');
+      assert.ok(!hall.obstacles.clear(AT.x + u, AT.z + v, stage + 0.04, 0.06), 'walkers see it too');
+    }
+  }
+  for (const { spots, rest, y } of posts) {
+    if (rest === 'sit') continue;
+    for (const [a, b] of spots)
+      for (const [c, d] of spots)
+        for (let i = 0; i <= 20; i++) {
+          const u = a + ((c - a) * i) / 20,
+            v = b + ((d - b) * i) / 20;
+          assert.ok(furniture.clear(u - AT.x, v - AT.z, y - foyer.y, BODY));
+          assert.ok(Math.abs(field.ground(u, v, y + 0.1) - y) < 0.02, 'crew on the floor');
+        }
+  }
+  for (const [hour, count] of [
+    [8, 2],
+    [9, 5],
+    [17, 3],
+    [18, 0],
+    [10, 5],
+  ]) {
+    staff.update(1 / 30, hour);
+    assert.equal(staff.figures.filter(f => f.home > 0).length, count);
+    assert.equal(player.home > 0, hour >= 9 && hour < 18);
+    assert.equal(player.role, 'sit');
+    assert.equal(player.at, 'piano');
   }
 });

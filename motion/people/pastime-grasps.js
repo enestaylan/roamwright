@@ -27,6 +27,9 @@ const UNDER = 0.0165, // from the arm's middle to the back of a flat thing that 
 /** How far each half of a book that is held open stands up from flat, radians. */
 export const HELD_OPEN = 0.42;
 
+/** Forward bend in radians with both hands on a long handle. Its head lies flat when the chest bends this far. */
+export const SHAFT_LEAN = 0.15;
+
 /**
  * A flat thing held by its edge: that lies in the fold of the thumb, the fingers under it and the thumb upon it.
  *

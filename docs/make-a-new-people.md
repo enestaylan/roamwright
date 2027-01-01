@@ -206,6 +206,28 @@ With workers that also do `todayJobs()` ([a world's own worker](make-a-world.md)
 
 `createStreetLife` (`rendering/towns/street-life.js`) takes them as `people`: a name for all, or how many of each there are beside the others, as `{ city: 4, weavers: 1 }`. They wear the clothes of the town. The example town shows it: `examples/modern-town/?meet=weavers`, whose people are told in `examples/modern-town/peoples.js`.
 
+## A seated keyboard player
+
+The `piano` action moves both hands independently, pauses and glances up. It is silent. Place the stool at the instrument's `sits` joint and the person a little behind its centre. Both face the keys. For a rotated instrument, transform the post with the same frame and add the turn to its yaw. The same placement works for `form: 'upright'` and `form: 'crossed'`.
+
+```js
+import { GeometryBuilder } from 'roamwright';
+import { keyed, keyboardPlaces } from 'roamwright/geometry/props/music-parts.js';
+import { buildThing } from 'roamwright/geometry/props/thing-kinds.js';
+import { createPosts } from 'roamwright/motion/towns/at-posts.js';
+
+const into = new GeometryBuilder();
+const piano = { long: 2.4, sheet: false };
+const { sits } = keyed(into, piano);
+buildThing(into, 'pianoStool', { at: sits.at });
+const { player, edge } = keyboardPlaces(piano);
+const players = createPosts({
+  posts: [{ look: 'tee', spots: [[0, player, Math.PI]], rest: 'sit', table: player - edge, at: { piano: 1 } }],
+  heightAt: () => 0,
+});
+players.update(1 / 60);
+```
+
 ## Faces, hair and hands of their own
 
 One look is worn by up to four people. Each has a face, an age, a cut of hair and a beard of their own, and some of them wear glasses, so nobody stands beside their double. `personsOf` (`geometry/people/persons-today.js`) tells who they are, `persons: 1` keeps to one, and `cuts` gives the barber of a place his own list. A look's `age` gives the first wearer's age, from 0 at 18 to 1 at 80. Use `ageRange` on that scale for the others when the clothes belong to a particular age group. For example, `personsOf({ ...STUDENT_LOOKS[0], age: 0.05, ageRange: [0, 6 / 62] }, 7)` keeps all four between 18 and 24. Rows that belong to no wardrobe of today keep their own hair and beard: there only faces and ages differ.
