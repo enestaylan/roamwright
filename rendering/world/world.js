@@ -46,6 +46,7 @@ import { createViewportSizer } from '../gpu/viewport.js';
 import { GRASS_WHOLE, growGrass } from '../plants/grass-about.js';
 import { createNewcomers } from '../loading/newcomers.js';
 import { createSentAhead } from '../loading/sent-ahead.js';
+import { createBehindOthers } from '../picture/behind-others.js';
 import { createShaderWarmup } from '../loading/shader-warmup.js';
 import { sightRanges } from './world-places.js';
 import { freeBefore, offRoads, openGround, openingView } from './open-ground.js';
@@ -213,6 +214,11 @@ export async function createWorld(options = {}) {
     { renderer, scene, camera, worldGroup, fxScene } = world,
     device = readDevice(host),
     undo = [];
+  if (renderer.renderLists) {
+    const behind = (world.behindOthers = createBehindOthers({ renderer, scene }));
+    behind.watch(camera);
+    undo.push(behind.dispose);
+  }
   for (const each of Object.keys(WORLD_PARTS)) world[each] ??= null;
   world.addresses =
     given.addresses === false

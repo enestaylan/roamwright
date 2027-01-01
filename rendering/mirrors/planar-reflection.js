@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { hasVisibleChild, normalizePairArray, resolvePlanarReflectionOptions } from './planar-reflection-options.js';
 import { createMatchedRenderTarget } from '../gpu/target-format.js';
 import { createHiddenMaterials } from './hidden-materials.js';
+import { behindOthersOf } from '../picture/behind-others.js';
 import { createWaterCellClipper } from './water-cell-clip.js';
 import { createWaterFit } from './planar-water-fit.js';
 import { createWaterRegistry } from './planar-water-registry.js';
@@ -372,6 +373,7 @@ export function createPlanarReflection(options) {
         maskLaid ? clipMatrix.multiplyMatrices(reflectionCamera.projectionMatrix, reflectionCamera.matrixWorldInverse) : null,
         waterLevel,
       );
+      behindOthersOf(scene)?.watch(reflectionCamera);
       const cameraHeightAboveWater = Math.max(0, eye.y - waterLevel);
       const executeRender = () => {
         renderer.render(scene, reflectionCamera);
