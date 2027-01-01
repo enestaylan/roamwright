@@ -293,7 +293,7 @@ test('whoever comes out of a house, by its door or by the key, flies on close ov
   premises.dispose();
 });
 
-test('its panes are clear for whoever is near and painted again when they have gone, though the page lets go of what is drawn', () => {
+test('its panes are clear for whoever is near and painted again when they have gone, though the page lets go of what is drawn', async () => {
   const world = worldBy(12, 1),
     glazed = { wide: 6, high: 2.8, across: 6, doors: [0.25, 0.75] },
     doors = [{ at: [4, 6], wide: 1, glazed }],
@@ -319,6 +319,11 @@ test('its panes are clear for whoever is near and painted again when they have g
       walker.applyCamera(world.camera);
       premises.update(1 / 60);
       isDrawn();
+      if (seen.length === 1 && i === 0) {
+        // first near view, before the page can finish the light
+        assert.equal(clear(premises.kit.window), 0, 'the windows stay painted until the bare room has its light');
+        await premises.buildings[0].settle();
+      }
     }
     seen.push(clear(premises.kit.clear) > 0);
     windows.push(clear(premises.kit.window) > 0);

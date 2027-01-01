@@ -7,6 +7,9 @@ import { setDown } from '../geometry/premises/set-down.js';
 import { createSpaces } from '../motion/solids/spaces.js';
 import { createWorldComers, keepWith } from '../motion/visitor/world-comers.js';
 import { drawDoor } from '../rendering/premises/drawn-door.js';
+import { WALK_IN } from '../rendering/premises/walk-in-building.js';
+import { createWalkInKit } from '../rendering/premises/walk-in-kit.js';
+import { createWalkInRooms } from '../rendering/premises/walk-in-rooms.js';
 import { cityUniforms } from '../rendering/towns/city-material.js';
 import { worldJobs } from '../rendering/world/world-jobs.js';
 import { standWorldPremises } from '../rendering/world/world-premises.js';
@@ -146,6 +149,178 @@ test('who jumps into a house stands in a furnished room, on whatever floor and h
   const { id } = house.whole().rooms.find(({ name }) => name === 'office');
   assert.ok(furnished.includes(id), `furnished are ${furnished}, one stands in ${id}`);
   premises.dispose();
+});
+
+test('an opening upstairs starts the light during loading and uses it again in the first frame', async t => {
+  const world = worldOf(t);
+  world.camera.position.set(3, 5.1, 10);
+  world.camera.lookAt(0, 5.1, 10);
+  const premises = standWorldPremises(world, { plans: [SMALL_HOUSE, { ...SMALL_HOUSE, at: [300, 0] }] }),
+    [house, other] = premises.buildings,
+    jobs = () => world.asked.filter(job => job === 'room light').length;
+  t.after(() => premises.dispose());
+  await premises.ready;
+  await house.settle();
+  const first = jobs();
+  assert.ok(first > 0, 'the room starts before the first draw');
+  assert.ok(!('walls' in other.building), 'a distant house stays closed');
+  await world.comers.readyBefore({ x: 3, y: 5.1, z: 10, look: { x: 0, y: 5.1, z: 10 } });
+  await house.settle();
+  assert.equal(jobs(), first, 'the same view needs no further bake');
+});
+
+test('the first view waits for its own light, even without seats, and never for its neighbour or an earlier visit', async t => {
+  const { workers, camera, worldGroup } = worldOf(t),
+    plan = {
+      ...SMALL_HOUSE,
+      cellars: 0,
+      storeys: [
+        {
+          height: 3,
+          rooms: {
+            cut: 'x',
+            at: [10],
+            parts: [
+              { name: 'empty', doors: [{ at: [5, 12] }] },
+              { name: 'office', use: 'office', doors: [{ at: [15, 12] }] },
+            ],
+          },
+        },
+      ],
+    },
+    building = readBuilding(plan),
+    upload = Promise.withResolvers(),
+    sent = Promise.withResolvers(),
+    kit = createWalkInKit({
+      workers,
+      mirrored: null,
+      toCard() {
+        sent.resolve();
+        return upload.promise;
+      },
+    }),
+    stands = new THREE.Group(),
+    seated = Promise.withResolvers(),
+    shown = new Set(),
+    rooms = createWalkInRooms({
+      building,
+      plan,
+      kit,
+      stands,
+      parent: worldGroup,
+      far: WALK_IN,
+      yieldFrame: async () => {},
+      house: {
+        frame: { cos: 1, sin: 0 },
+        told: {},
+        hold() {},
+        prismsOf: solids => solids,
+        onSeats: { come: seated.resolve, changed() {} },
+        glaze(canSee) {
+          shown.clear();
+          for (const { id } of building.cells) if (canSee(id)) shown.add(id);
+        },
+      },
+    });
+  t.after(() => {
+    rooms.dispose();
+    kit.dispose();
+  });
+  t.after(upload.resolve);
+  function holdLight() {
+    const started = Promise.withResolvers(),
+      release = Promise.withResolvers();
+    const bake = kit.bakeWorker;
+    kit.bakeWorker = async (...args) => {
+      kit.bakeWorker = bake;
+      const made = await bake(...args);
+      started.resolve();
+      await release.promise;
+      return made;
+    };
+    t.after(release.resolve);
+    return { started: started.promise, finish: release.resolve };
+  }
+  function face(eye) {
+    camera.position.set(...eye);
+    camera.lookAt(eye[0], eye[1], 0);
+    camera.updateMatrixWorld();
+  }
+  function ready(eye) {
+    face(eye);
+    return rooms.readyFor(camera, eye);
+  }
+  function draw(eye, away) {
+    face(eye);
+    rooms.update(4, { camera, bodies: [] }, { eye, away, isNear: away < 50, coming: null, hasLeapt: true });
+  }
+  const empty = [5, 1.6, 8],
+    office = [15, 1.6, 8],
+    window = [5, 1.6, 14],
+    first = holdLight();
+  assert.equal(ready(empty), false);
+  await first.started;
+  draw(window, 2);
+  assert.equal(shown.size, 0, 'the pane stays painted while the bare walls wait for light');
+  assert.equal(ready(empty), false, 'an empty room also needs light');
+  draw([10, 1.6, 300], 288);
+  const next = holdLight();
+  ready(empty);
+  await next.started;
+  first.finish();
+  await new Promise(setImmediate); // let the first visit's completion run
+  assert.equal(ready(empty), false, 'the former room cannot open its replacement');
+  next.finish();
+  await rooms.settle();
+  const adjacent = holdLight(),
+    hurry = workers.hurry,
+    run = workers.run;
+  let urgent = false,
+    priority = false,
+    uploaded = false,
+    refused = false;
+  workers.hurry = ask =>
+    hurry(() => {
+      urgent = true;
+      try {
+        return ask();
+      } finally {
+        urgent = false;
+      }
+    });
+  workers.run = (job, ...args) => {
+    if (job === 'room light') {
+      priority ||= urgent;
+      if (uploaded && !refused) {
+        refused = true;
+        return Promise.reject(new Error('work declined'));
+      }
+    }
+    return run(job, ...args);
+  };
+  ready(office);
+  await sent.promise;
+  await new Promise(setImmediate);
+  assert.ok(priority, 'the walls go first on the workers while the chairs are sent to the card');
+  assert.equal(ready(office), false);
+  await adjacent.started;
+  uploaded = true;
+  upload.resolve();
+  await seated.promise;
+  await new Promise(setImmediate);
+  assert.ok(refused, 'the fittings start before the walls finish, with the page taking a refused job');
+  assert.equal(ready(office), false, 'the chairs alone are not enough');
+  assert.ok(ready(empty), 'the hidden neighbour does not hold the visitor');
+  adjacent.finish();
+  await rooms.settle();
+  assert.ok(ready(office));
+  draw(window, 2);
+  assert.ok(shown.has(building.rooms[0].cell));
+  const officeMeshes = stands.getObjectByName('office').children.filter(mesh => mesh.geometry.attributes.aInteriorSky);
+  assert.ok(officeMeshes.length > 1);
+  for (const { geometry } of officeMeshes) {
+    for (const name of ['aInteriorSky', 'aInteriorLamp']) assert.ok(geometry.attributes[name].version > 0, name);
+  }
 });
 
 test('a door is lit over some frames as it would be at once, and what comes later than the next light is let go', async () => {

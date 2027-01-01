@@ -49,7 +49,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     begun = null; // the room whose walls are being made: `{ id, steps }`, and its `shell` once they are
   const cellOf = id => cells.find(each => each.id === id),
     fitted = new Set(building.rooms.filter(room => isFitted(building, room)).map(({ id }) => id)),
-    isLaid = id => cellOf(id).rooms.every(room => !fitted.has(room.id) || laid.has(room.id));
+    isLit = id => built.get(id)?.isLit;
   // How much is seen of whoever is at a place of the plan: they come with the furniture of their room, and not before.
   function shareAt(u, v, foot) {
     const room = building.rooms.find(
@@ -65,7 +65,8 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     if (own === begun) begun = null;
     const drawn = drawCell({
       ...{ building, cell, shell, materials: kit.inside, whole: kit.whole, stock: kit.stock, frame: stands.matrix, list },
-      ...{ yieldFrame: yieldFrame ?? kit.turns.join(), bakeWorker: kit.bakeWorker, toCard: kit.toCard },
+      ...{ yieldFrame: yieldFrame ?? kit.turns.join(), toCard: kit.toCard },
+      bakeWorker: kit.bakeWorker && ((input, transfer) => kit.bakeWorker(input, transfer, kit.awaited.has(told))),
       furnisher: kit.furnisher && ((room, within, own) => kit.furnisher({ ...own, plan, id: room, within })),
       onSolids(solids) {
         if (solids.length) hold(prismsOf(solids), removals);
@@ -81,9 +82,12 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     if (kit.stock && !kit.stock.near.parent) parent.add(kit.stock.near);
     drawn.group.visible = false;
     stands.add(drawn.group);
-    built.set(id, { ...drawn, removals });
+    const room = { ...drawn, removals, isLit: false };
+    built.set(id, room);
     const work = drawn.ready
       .then(() => {
+        if (built.get(id) !== room) return; // it may already be another visit to the same room
+        room.isLit = true;
         for (const each of hung.values()) if (sidesOf(each.door).includes(id)) lightSoon(each);
       })
       .finally(() => works.delete(work));
@@ -155,7 +159,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     if (most === 1 && !hasWalls(missing)) return;
     buildRoom(missing);
   }
-  // Goes on with the walls of a room, a few milliseconds of this frame; whether they are done. Whoever sees it from out of doors sees its painted panes until its furniture stands too.
+  // Build a few milliseconds of the walls in this frame. The painted panes still cover them.
   function hasWalls(id) {
     begun ??= { id, steps: shellInSteps(building, cellOf(id)), shell: null };
     const began = performance.now(),
@@ -181,10 +185,10 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
   function readyFor(camera, from) {
     expect(EXPECTED);
     beforehand.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(stands.matrix);
-    const seen = sight.look({ ...ask, eye: from, matrix: beforehand.elements }),
-      isWhole = [...seen].every(id => built.has(id));
+    const seen = sight.look({ ...ask, eye: from, matrix: beforehand.elements });
     for (let i = 0; i < SHELLS && [...seen].some(id => !built.has(id)); i++) buildNext(seen, sight.cellAt(...from), from, null, AWAITED);
-    return isWhole && [...seen].every(isLaid);
+    for (const id of seen) if (!isLit(id)) return false;
+    return true;
   }
   /**
    * Once a frame.
@@ -240,8 +244,8 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
       if (lightDir && each.group.visible) each.follow(sun);
     }
     // a pane is clear once the rooms one sees by it stand, those behind an open side too: else the sky would show through the house
-    // (from outside, once its furniture does too: nobody sees a hall fill up. From within one looks out by them at once)
-    const isReady = id => built.has(id) && (home !== null || isLaid(id)),
+    // (from outside, once its furniture and light are there: nobody sees a hall fill up. From within one looks out by them at once)
+    const isReady = id => (home !== null ? built.has(id) : isLit(id)),
       isThere = id => isReady(id) || !seen.has(id);
     const isSoft = home === null && !hasLeapt;
     glaze(
