@@ -31,6 +31,26 @@ test('the people on a terrace turn with it, sit at its level and stay at their o
   assert.equal(seen.size, 11);
 });
 
+test('a terrace can seat different parties and leave a table free without moving its shade', () => {
+  const centres = [
+    [0, 0],
+    [4, 0],
+    [8, 0],
+    [12, 0],
+    [16, 0],
+    [20, 0],
+  ];
+  const { things, parasols } = terrace(centres, { chairs: [2, 0, 2, 3] });
+  const rows = things.filter(row => row.thing === 'shellChair');
+  assert.deepEqual(
+    rows.map(row => row.places.length),
+    [2, 0, 2, 3, 4, 3],
+  );
+  assert.deepEqual(parasols.places, centres);
+  assert.deepEqual(things.find(row => row.thing === 'roundTable').places, centres);
+  assert.equal(atChairs(rows, { table: 0.74 }).flatMap(group => group.spots).length, 14);
+});
+
 test('a row of low stools without a table and a ring of high seats', () => {
   const stools = atChairs(
     [
