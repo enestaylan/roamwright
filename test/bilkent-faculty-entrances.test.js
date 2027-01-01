@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { plans } from '../examples/bilkent/buildings.js';
+import { BUILDINGS, plans } from '../examples/bilkent/buildings.js';
 import plan, { around } from '../examples/bilkent/buildings/a-h-ma.js';
 import tower, { around as adjoining } from '../examples/bilkent/buildings/t.js';
+import { FACULTY_WALL, HOUSES } from '../examples/bilkent/data/houses.js';
 import { STEPS } from '../examples/bilkent/data/map.js';
 import { campusGround } from '../examples/bilkent/ground.js';
 import { ownOf } from '../examples/bilkent/levels.js';
@@ -14,6 +15,13 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { hangDoor } from '../geometry/premises/hung-ways.js';
 import { buildThing } from '../geometry/props/thing-kinds.js';
 import { EYE, goTo, visit } from './visit-building.js';
+
+test('each faculty keeps its main wall colour from the map to the detailed front', () => {
+  for (const letter of Object.keys(FACULTY_WALL)) {
+    const { file, colour } = HOUSES.find(house => house.letter === letter);
+    assert.equal(BUILDINGS[file].default.front.wall.colour, colour, letter);
+  }
+});
 
 // The points of a line, so many metres apart at most.
 const bentAt = (points, apart) =>
