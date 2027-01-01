@@ -38,6 +38,12 @@ import * as laboratories from './buildings/sn-sl.js';
 import * as sportsHall from './buildings/sports-hall.js';
 import * as t from './buildings/t.js';
 import * as v from './buildings/v.js';
+import * as yurt69 from './buildings/yurt-69.js';
+import * as canteen from './buildings/yurt-kantini.js';
+import * as yurt71 from './buildings/yurt-71.js';
+import * as yurt72 from './buildings/yurt-72.js';
+import * as yurt73 from './buildings/yurt-73.js';
+import * as yurt74 from './buildings/yurt-74.js';
 import * as yurt75 from './buildings/yurt-75.js';
 import * as yurt76 from './buildings/yurt-76.js';
 import * as yurt77 from './buildings/yurt-77.js';
@@ -78,6 +84,12 @@ export const BUILDINGS = {
   'sports-hall': sportsHall,
   t,
   v,
+  'yurt-69': yurt69,
+  'yurt-kantini': canteen,
+  'yurt-71': yurt71,
+  'yurt-72': yurt72,
+  'yurt-73': yurt73,
+  'yurt-74': yurt74,
   'yurt-75': yurt75,
   'yurt-76': yurt76,
   'yurt-77': yurt77,
