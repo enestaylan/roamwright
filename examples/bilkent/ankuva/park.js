@@ -14,7 +14,7 @@ import { BIN_SCALE } from '../bins.js';
 
 const GREEN = 0x335e48,
   STONE = { surface: 'setts', seed: 4, colour: 0x7d7f7e, wear: 0.54, group: 'paving' },
-  EDGE = { surface: 'granite', colour: 0xaaa69d, width: 0.4, wear: 0.44 },
+  EDGE = { surface: 'granite', colour: 0x9a9ea0, width: 0.4, wear: 0.44 },
   BAND = { ...EDGE, colour: 0xdcd8cc, width: 0.8 },
   TERRACE = -0.025,
   CROSSING = 1.505,

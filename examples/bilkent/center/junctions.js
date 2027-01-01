@@ -11,7 +11,7 @@ import { nearestOnLine } from 'roamwright/math/plane/along-line.js';
 import { roadSheet } from '../outskirts.js';
 import { APPROACHES, AT_LIGHTS, MIDDLES } from '../data/avenue.js';
 
-const PAVED = { surface: 'asphalt', colour: 0xa09d9a, wear: 0.24, group: 'paving' },
+const PAVED = { surface: 'asphalt', colour: 0x8b8985, wear: 0.24, group: 'paving' },
   LIGHTS = [
     { x0: 650, z0: -1510, size: 165 },
     { x0: 935, z0: -1765, size: 165 },
@@ -83,24 +83,21 @@ export const linesAtLights = roads =>
  */
 export function junctionAreas(roads, asphalt) {
   const all = [...roads, ...MIDDLES],
-    turns = box => junctionKerbs(all, box, { corner: 8, nose: 0.7, open: 10 }),
-    breaks = BREAKS.flatMap(turns),
+    sweeps = [...LIGHTS, ...BREAKS].flatMap(box => junctionKerbs(all, box, { corner: 8, nose: 0.7, open: 10 })),
+    kerbs = splitterKerbs(),
     // two arms go on as one road: the square ends are covered
     joints = roads.flatMap(({ leg, line, width }) => (leg ? [] : [line[0], line.at(-1)].map(([x, z]) => roundOutline(x, z, width / 2))));
   return {
-    sweeps: [...LIGHTS.flatMap(turns), ...breaks],
-    islands: splitterKerbs().map(points => ({ ...PAVED, points })),
+    sweeps,
+    islands: kerbs.map(points => ({ ...PAVED, points })),
     corners: [
-      // One resurfaced junction under the arms. The road sheet cuts it back to the final kerb, even at a rounded nose beyond both strips.
-      ...LIGHTS.map(({ x0, z0, size }) => [
-        [x0, z0],
-        [x0 + size, z0],
-        [x0 + size, z0 + size],
-        [x0, z0 + size],
-      ]),
-      ...breaks.map(({ points }) => points),
-      ...joints,
-      ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2)),
-    ].map(points => ({ ...asphalt, points })),
+      // The drawn verge can extend beyond the road mask. Only fill the shoulder next to the closed kerb.
+      ...kerbs.map(line => ({ ...asphalt, line: [...line, line[0]], width: 1.4 })),
+      ...[
+        ...sweeps.map(({ points }) => points),
+        ...joints,
+        ...MIDDLES.map(({ line: [[x, z]], width }) => roundOutline(x, z, width / 2)),
+      ].map(points => ({ ...asphalt, points })),
+    ],
   };
 }
