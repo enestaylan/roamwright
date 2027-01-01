@@ -1,5 +1,5 @@
 /**
- * West of AB, looking across the verge of 1598 (south-middle/107 and nanotam-unam/06).
+ * West of AB, looking across the bend into the car park (south-middle/107 and nanotam-unam/06).
  * The seven steps and the pale walls are visible. The tree hides the north end and the return
  * of the landing behind the cypress. Their lengths are estimates in the building's frame.
  * @module
@@ -35,11 +35,19 @@ const RED_CORNER = approach({
       ...PAVING,
       outline: [
         [-32, 12.25],
-        [-32, 17.05],
+        // The outside of the rounded one-way lane, with the kerb left exposed.
+        [-32, 13.24],
+        [-31.2, 13.67],
+        [-30.51, 14.13],
+        [-29.94, 14.67],
+        [-29.47, 15.28],
+        [-29.12, 15.88],
+        [-28.86, 16.49],
+        [-28.7, 17.05],
         [-24, 17.05],
         [-24, 12.25],
       ],
-      meet: [-24, 14.65, -32, 14.65],
+      meet: [-24, 14.65, -28.7, 14.65],
     },
     {
       ...STONE,

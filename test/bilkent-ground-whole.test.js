@@ -17,7 +17,7 @@ import { insidePolygon, stretchCrossing } from '../math/plane/polygon.js';
 import { closedBody, closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
-import { DEAN_PARK, PARKING, PATHS } from '../examples/bilkent/data/map.js';
+import { DEAN_PARK, PARKING, PATHS, STEPS } from '../examples/bilkent/data/map.js';
 import { UPPER_COURT } from '../examples/bilkent/data/food-terrace.js';
 import { BENCHES } from '../examples/bilkent/things.js';
 import { WALK_POSTS } from '../examples/bilkent/data/promenade.js';
@@ -507,7 +507,8 @@ test('the promenade keeps every lamp clear of the coping and the side paths open
     assert.equal(land.areaAt(x, 132).seed, 4, told([x, 132]));
   }
   assert.equal(land.surfaceAt(-33.3, 92.4), 'drain');
-  const flights = ground.flights.filter(flight => flight.cheeks?.cap);
+  const walk = STEPS.filter(row => row.promenade).map(row => readMapLine(row.line)),
+    flights = ground.flights.filter(({ from: [x, z] }) => walk.some(line => lineDistance(line, x, z) < 0.2));
   assert.equal(flights.length, 12);
   for (const { cheeks, treadColour, colour, rail } of flights) {
     assert.ok(cheeks.cap.high < cheeks.rise && cheeks.cap.out > 0);
