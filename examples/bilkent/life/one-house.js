@@ -2,8 +2,9 @@
  * Whoever is in one house of the place, for the page that shows it by itself (`building.html`).
  * @module
  */
-import { createPlacePeople } from 'roamwright/motion/towns/place-people.js';
-import { houseMovers } from 'roamwright/motion/towns/house-movers.js';
+import { atOnce } from 'roamwright/runtime/frames/in-steps.js';
+import { createPlacePeopleInSteps } from 'roamwright/motion/towns/place-people.js';
+import { houseMoversInSteps } from 'roamwright/motion/towns/house-movers.js';
 import { dressedPeople } from 'roamwright/rendering/world/dressed-people.js';
 import { guestsInCourt } from '../center/people.js';
 import { guestsOutside } from '../coffee-house/people.js';
@@ -33,13 +34,20 @@ const partsOf = (told, which) => told && [Array.isArray(told[0]) ? told[which] :
 export function peopleOf(name, plan, hour, which = 0) {
   const parts = PARTS[name] ?? partsOf(INDOORS_HERE[name], which),
     all = { plan, hour, without: HEADSCARVES, usual: name in SOUTH_INDOORS ? USUALLY : USUALLY_TAUGHT },
-    movers = () => {
-      const floors = new Map();
-      return [
-        ...parts.flatMap((rows, i) => houseMovers({ ...all, rows, floors, staff: i ? undefined : STAFF[name], seed: 7 })),
-        ...families.filter(({ file }) => file === name).flatMap(({ rows }) => houseMovers({ plan, rows, hour, floors, seed: 7 })),
-        ...(OUTSIDE[name] ? [{ ...createPlacePeople({ ...OUTSIDE[name](), hour }), without: HEADSCARVES }] : []),
-      ];
+    moversInSteps = function* () {
+      const floors = new Map(),
+        movers = [];
+      for (const [i, rows] of parts.entries())
+        movers.push(...(yield* houseMoversInSteps({ ...all, rows, floors, staff: i ? undefined : STAFF[name], seed: 7 })));
+      for (const { file, rows } of families)
+        if (file === name) movers.push(...(yield* houseMoversInSteps({ plan, rows, hour, floors, seed: 7 })));
+      if (OUTSIDE[name]) {
+        const guests = yield* createPlacePeopleInSteps({ ...OUTSIDE[name](), hour });
+        movers.push({ ...guests, without: HEADSCARVES });
+      }
+      return movers;
     };
-  return parts ? { clothes: CLOTHES, createCrowds: dressedPeople(CAMPUS_DRESS), movers } : false;
+  return parts
+    ? { clothes: CLOTHES, createCrowds: dressedPeople(CAMPUS_DRESS), moversInSteps, movers: () => atOnce(moversInSteps()) }
+    : false;
 }

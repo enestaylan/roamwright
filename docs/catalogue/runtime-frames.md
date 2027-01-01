@@ -269,7 +269,7 @@ await overFrames(paintHouses(houses));
 atOnce(paintHouses(houses)); // the same work, for a test or a build
 ```
 
-**Gives back:** What it returns. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
+**Gives back:** What it returns. **Shown by:** [bilkent/estates/stand.js](../../examples/bilkent/estates/stand.js), [bilkent/life/one-house.js](../../examples/bilkent/life/one-house.js).
 
 ## Small jobs done in what a frame has to spare
 
