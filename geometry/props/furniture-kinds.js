@@ -175,6 +175,11 @@ export const FURNITURE = {
     },
   },
   bookcase: {
+    takesRoom: ({ wide, deep, high, case: frame = {} }) => {
+      const lip = frame.cornice ?? 0.03,
+        body = frame.deep ?? deep;
+      return { wide: (frame.wide ?? wide) + 2 * lip, deep: body + lip, high: frame.high ?? high, back: body / 2 };
+    },
     title: 'Bookcase',
     usual: { wide: 1.3, deep: 0.32, high: 2.1 },
     recipe: {
@@ -183,6 +188,11 @@ export const FURNITURE = {
     },
   },
   cupboard: {
+    takesRoom: ({ wide, deep, high, case: frame = {} }) => {
+      const lip = frame.cornice ?? 0.04,
+        body = frame.deep ?? deep;
+      return { wide: (frame.wide ?? wide) + 2 * lip, deep: body + lip, high: frame.high ?? high, back: body / 2 };
+    },
     title: 'Cupboard',
     usual: { wide: 1.1, deep: 0.45, high: 1.7 },
     recipe: {

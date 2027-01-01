@@ -127,7 +127,15 @@ SMALL.fruitBowl = {
 };
 
 SMALL.droppedCloth = { title: 'Dropped cloth', recipe: { heap: { part: heapedCloth } } };
-SMALL.rug = { title: 'Rug', recipe: { rug: { part: rug } } };
+SMALL.rug = {
+  takesRoom: ({ wide = 2.2, deep = 1.4, fringe = 0.05, round = false }) => ({
+    wide: wide + (round ? 0 : 2.2 * fringe),
+    deep,
+    high: 0.01,
+  }),
+  title: 'Rug',
+  recipe: { rug: { part: rug } },
+};
 SMALL.tableCloth = { title: 'Table cloth', usual: { wide: 1.4, deep: 0.8 }, recipe: { cloth: { part: tableCloth, drop: 0 } } };
 SMALL.pitBoard = { title: 'Board of cups', recipe: { board: { part: pitBoard } } };
 SMALL.counters = { title: 'Counters', recipe: { pile: { part: counters } } };

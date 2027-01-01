@@ -11,7 +11,7 @@ import { pedalBike, pileOfMats, pullTower, wallMirror, wonCup } from './gym-part
 import { stackMachine, strideTrainer } from './gym-machines.js';
 import { ballHoop, courtNet, playTable, pressBench, runningBelt, wallBars, weightRack } from './sport-parts.js';
 import { pointsBoard } from './telling-parts.js';
-import { changingBench, lockers, shoeRack, showerRow, tapRow } from './washroom-parts.js';
+import { changingBench, lockerRoom, lockers, shoeRack, showerRow, tapRow } from './washroom-parts.js';
 
 const rackSize = ({ across = 5, down = 3, ball = 0.24, caged = false, wheels = true }) => ({
   wide: across * ball * 1.08 + 0.1,
@@ -26,7 +26,12 @@ const rackSize = ({ across = 5, down = 3, ball = 0.24, caged = false, wheels = t
 export const SPORT = {
   courtLines: { title: 'Lines of a playing court', bars: false, recipe: { lines: { part: courtLines } } },
   wallHoop: {
-    takesRoom: ({ reach = 1.8, high = 1.05 }) => ({ wide: 1.8, deep: reach + 0.05, high, back: 0 }),
+    takesRoom: ({ reach = 1.2, high = 3.05, board = 1.8, tall, ring = 0.225 }) => ({
+      wide: Math.max(board, 2 * ring),
+      deep: reach + 0.16 + 2 * ring,
+      high: high - 0.15 + (tall ?? 0.583 * board),
+      back: 0,
+    }),
     title: 'Basketball hoop on a wall',
     hangs: true,
     bars: false,
@@ -96,10 +101,10 @@ export const SPORT = {
   },
   pressBench: {
     takesRoom: ({ wide = 0.3, long = 1.25, high = 0.44, forks = 1.02 }) => ({
-      wide: forks ? 2.2 : wide,
-      deep: long + 0.28,
+      wide: forks ? 2.2 : Math.max(wide, 0.6),
+      deep: forks ? long + 0.28 : long,
       high: Math.max(high, forks),
-      back: long / 2 + 0.27,
+      back: long / 2 + (forks ? 0.27 : 0),
     }),
     title: 'Bench with a bar of weights',
     recipe: { bench: { part: pressBench } },
@@ -110,7 +115,7 @@ export const SPORT = {
     recipe: { belt: { part: runningBelt } },
   },
   lockers: {
-    takesRoom: ({ across = 6, each = 0.3, deep = 0.48, high = 1.8 }) => ({ wide: across * each, deep: deep + 0.02, high, back: 0 }),
+    takesRoom: lockerRoom,
     title: 'Lockers',
     recipe: { lockers: { part: lockers } },
   },
@@ -160,7 +165,10 @@ export const SPORT = {
     recipe: { tower: { part: pullTower } },
   },
   stackMachine: {
-    takesRoom: ({ wide = 1.35, deep = 1.35, high = 1.65 }) => ({ wide, deep, high }),
+    takesRoom: ({ wide = 1.35, deep = 1.35, high = 1.65, lean = 0.22, arms = 'push' }) => {
+      const back = Math.max(deep / 2, deep * 0.16 + 0.15 + Math.sin(lean) * 0.72);
+      return { wide, deep: back + Math.max(deep / 2, (arms === 'legs' ? 0.68 : 0.39) - deep * 0.16), high, back };
+    },
     title: 'Machine with a stack of weights',
     recipe: { machine: { part: stackMachine } },
   },

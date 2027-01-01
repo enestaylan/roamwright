@@ -10,6 +10,24 @@ const road = { surface: 'asphalt', colour: 0x4a4a4c },
   groundOf = (areas, before = []) =>
     layGround({ heightAt: () => 0, rect: { x0: -20, z0: -20, x1: 20, z1: 60 }, areas: [...before, ...areas], base: road });
 
+test('closed stripes follow the full kerb of a rounded island and a pointed one, including their first corner', () => {
+  const ring = Array.from({length:32},(_,i)=>[4*Math.cos(i*Math.PI/16),4*Math.sin(i*Math.PI/16)]),
+    wedge = [[-8,-4],[5,-3],[7,0],[-8,6]]; // prettier-ignore
+  for (const points of [ring, wedge]) {
+    const marks = roadMarks([{ line: [...points, points[0]], at: [-0.25] }]),
+      ground = groundOf(marks, [{ points, surface: 'flags' }]);
+    assert.equal(marks.length, 1);
+    const { line } = marks[0];
+    assert.ok(Math.hypot(line[0][0] - line.at(-1)[0], line[0][1] - line.at(-1)[1]) < 1e-8);
+    for (const [i, [x, z]] of points.entries()) {
+      const [u, v] = points.at(i - 1),
+        length = Math.hypot(x - u, z - v),
+        across = d => ground.surfaceAt((x + u) / 2 + (d * (z - v)) / length, (z + v) / 2 - (d * (x - u)) / length);
+      assert.deepEqual([across(-0.15), across(0.25), across(0.45)], ['flags', 'marking', 'asphalt']);
+    }
+  }
+});
+
 test('a crossing is bars with road between them, evenly spread from kerb to kerb', () => {
   const marks = roadMarks([{ line: [[-6, 0], [6, 0]], bars: { long: 3, wide: 0.5, gap: 0.5 } }]), // prettier-ignore
     ground = groundOf(marks);

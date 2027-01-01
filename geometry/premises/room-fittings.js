@@ -24,10 +24,9 @@ import { piercedWall } from '../props/hall-parts.js';
 import { offTop } from '../props/furniture-tops.js';
 import { movingStair } from '../props/moving-stair.js';
 import { roundStair } from '../props/round-stair.js';
-import { roomOf } from '../props/spread.js';
 import { gatherStock } from '../props/stock-rows.js';
 import { THINGS, styled } from '../props/thing-kinds.js';
-import { furnish, furnishRows } from '../rooms/furnish.js';
+import { fittingFloor, furnish, furnishRows } from '../rooms/furnish.js';
 import { createRoomFlames } from '../rooms/room-flames.js';
 import { startRoom } from '../rooms/room-frame.js';
 import { furnishingSteps } from '../rooms/room-uses.js';
@@ -117,27 +116,25 @@ function toFloor(stands, from, y) {
 }
 
 // The floor under the things a plan has put down itself, and what whoever comes to them stands on.
-function* putDown({ things = [] }, list) {
-  for (const { thing, places = [], y = 0, ...told } of things) {
-    const kind = kindOf('thing', thing, { builtIn: THINGS, list });
-    if (kind.hangs || kind.bars === false || y > 0.5) continue;
-    for (const place of places) {
-      const [x, z, yaw = 0] = Array.isArray(place) ? place : [place.x, place.z, place.yaw],
-        { wide, deep } = roomOf(kind, told),
-        [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
-        [half, back, front] = [wide / 2, -deep / 2, deep / 2 + BEFORE];
-      yield [[-half, back], [-half, front], [half, front], [half, back]].map(([u, v]) => [x + u * cos + v * sin, z - u * sin + v * cos]); // prettier-ignore
-    }
+function* putDown(building, room, list, style) {
+  for (const row of room.told.things ?? []) {
+    const kind = kindOf('thing', row.thing, { builtIn: THINGS, list });
+    if (kind.hangs || kind.bars === false) continue;
+    const positions = offWalls(building, room, row, list);
+    for (const floor of furnishRows(room, [positions], (_, name, told) =>
+      (told.y ?? 0) > 0.5 ? null : fittingFloor(kind, { ...styled(name, style, list), ...told }, BEFORE),
+    ))
+      if (floor) yield floor;
   }
 }
 
 // What of a room's floor is to stay free: its stairs, its columns, the way in at each door and over each open side, and the things that have their own places, as boxes of the frame it
 // is furnished in.
-function takenIn({ doors, walls }, room, { x, z, yaw }, list) {
+function takenIn({ doors, walls }, room, { x, z, yaw }, placed) {
   const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)],
     isOwn = ({ a, b }) => a === room.id || b === room.id,
     open = walls.filter(each => each.kind === 'open' && !each.falls && isOwn(each)).map(overOpen),
-    kept = [...room.taken, ...columnsOf(room).map(({ points }) => points), ...doors.filter(isOwn).map(wayOf), ...putDown(room.told, list)];
+    kept = [...room.taken, ...columnsOf(room).map(({ points }) => points), ...doors.filter(isOwn).map(wayOf), ...placed];
   return [...open, ...kept].map((outline, i) => {
     const corners = outline.map(([px, pz]) => [(px - x) * cos - (pz - z) * sin, (px - x) * sin + (pz - z) * cos]),
       [us, vs] = [corners.map(([u]) => u), corners.map(([, v]) => v)],
@@ -376,7 +373,8 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
     add(made, at, { heightAt });
     found.solids.push(...floorOfHall(laid, box, at));
   } else if (use && Math.min(frame.wide, frame.deep) > LEAST) {
-    const beyond = [], // what a box took of the others, before a wall of theirs
+    const placed = [...putDown(building, room, list, style)],
+      beyond = [], // what a box took of the others, before a wall of theirs
       stood = new Set();
     for (const [i, box] of boxes.entries()) {
       const made = start(),
@@ -388,7 +386,7 @@ export function* fittingSteps(building, room, within, { list, detail = 0, isStoc
           deep,
           doors,
           taken: [
-            ...takenIn(building, room, box, list),
+            ...takenIn(building, room, box, placed),
             ...beyond.map(({ x, z, ...each }) => ({
               ...each,
               x: (x - box.x) * cos - (z - box.z) * sin,
