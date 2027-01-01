@@ -89,9 +89,9 @@ test('a metal shade starts at its recessed pane and spans only its own opening',
       holes = [{ kind: 'window', u0: 2, u1: 4, v0: 0.5, v1: 2.5, sunk: 0.42, blade }],
       extents = [[], [], []];
     buildFront(faces, { from: [0, 0], to: [6, 0], levels: [0, 3], holes, words: { thick: 0.5 } }, { foot: 0, crowned: false });
-    for (let i = 0; i < faces.faces; i++) {
+    for (let i = 0; i < faces.faces * 4; i++) {
       if (faces.kind[4 * i] !== SURFACE.metal) continue;
-      for (let j = 0; j < 12; j++) extents[j % 3].push(Math.round(faces.position[i * 12 + j] * 100));
+      for (let j = 0; j < 3; j++) extents[j].push(Math.round(faces.position[i * 3 + j] * 100));
     }
     assert.deepEqual(
       extents.map(values => [Math.min(...values), Math.max(...values)]),
