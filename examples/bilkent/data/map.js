@@ -994,7 +994,7 @@ export const STEPS = [
   },
   GARDEN_STAIR,
   // The trees hide the bank beside 36. Lojman. Keep the upper landing west of the hedge on 2. Sokak.
-  { width: 2.4, line: '37.3,-685.9 40.1,-680.5' },
+  { count: 17, climbs: 1, width: 2.4, line: '37.3,-685.9 40.1,-680.5' },
   { count: 17, width: 2.4, line: '90.3,-224.9 85,-228' },
   { width: 2.4, line: '28.6,-64.8 36.1,-37.6' },
   {

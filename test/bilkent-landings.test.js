@@ -142,6 +142,16 @@ test('the woodland walk passes 36. Lojman and climbs the bank to the pavement on
       [41 + side, -675.8],
       [37.3, -673.7],
     ]);
+    // The last steps take the rise of the bank. A player can also scale a steep slope, so test the grade beyond them.
+    const heights = [];
+    for (let i = 0; i <= 16; i++) {
+      const x = 40.66 + side + 0.34 * (i / 16),
+        z = -679.42 + 3.62 * (i / 16);
+      assert.equal(land.surfaceAt(x, z), 'flags', String([x, z]));
+      heights.push(land.heightAt(x, z));
+    }
+    assert.ok(Math.abs(heights[0] - land.heightAt(37.3, -686.4)) > 2.3, String(heights));
+    assert.ok(Math.max(...heights) - Math.min(...heights) < 0.3, String(heights));
     for (let i = 0; i <= 40; i++) {
       const x = 37.3 + side + 2.8 * (i / 40),
         z = -685.9 + 5.4 * (i / 40);
