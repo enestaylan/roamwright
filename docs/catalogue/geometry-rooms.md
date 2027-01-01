@@ -221,7 +221,7 @@ const room = startRoom('hall', { x: 0, z: 0 });
 furnishRoom(room, 'diningHall', { wide: 6, deep: 5, style: { wood: 0x5a4030 } });
 ```
 
-**Gives back:** What stands where, where in the world a flame burns, `[x, y, z]`, for the page's lamps; and `beyond`, what a bay is to leave free (its `taken`): the places before what hangs on the wall behind it; and `missing`, what the use needs (`needed`) and found no place here. **Shown by:** [bilkent/buildings/sn-sl.js](../../examples/bilkent/buildings/sn-sl.js), [scenes-room.js](../../examples/scenes-room.js).
+**Gives back:** What stands where, where in the world a flame burns, `[x, y, z]`, for the page's lamps; and `beyond`, what a bay is to leave free (its `taken`): the places before what hangs on the wall behind it; and `missing`, what the use needs (`needed`) and found no place here. **Shown by:** [bilkent/buildings/sn-sl.js](../../examples/bilkent/buildings/sn-sl.js), [bilkent/marmara-dining.js](../../examples/bilkent/marmara-dining.js).
 
 **Made of:**
 
