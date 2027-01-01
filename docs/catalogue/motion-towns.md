@@ -267,7 +267,7 @@ path.into(2, 2); // from the path to a seat
 const ways = finish();
 ```
 
-**Gives back:** Call `linesFor` once per room, with its `boxesOfRoom`. It returns lines and approaches in plan metres. A passage uses the middle, a hall with `praying` the back of the rows (yaw in radians). `along` gives the lines outright, wider for a shop. Call `finish` once to connect the aisles and return the ways in world metres.
+**Gives back:** Call `linesFor` once per room, with its `boxesOfRoom`. It returns lines and approaches in plan metres. A passage uses the middle, a hall with `praying` the back of the rows (yaw in radians). `along` gives the lines outright, wider for a shop. Call `finish` once to connect the aisles and return the ways in world metres, joined (`joinWays`).
 
 ## Nobody who walks or stands before the eye as a world opens
 
@@ -345,6 +345,28 @@ const storeys = peopleIndoors(building, [...told, ...restOfHouse(building, told,
 ```
 
 **Gives back:** More rows.
+
+## People indoors who come through no wall, over no rail and into no stair well
+
+`createStoreySolids` of `motion/towns/storey-solids.js` ([Parts](part.md)). What holds whoever is on one storey of a house: its walls, columns and rails, the holes its stairs climb through, the shafts and high halls it has no floor over, and where one steps onto a stair and off it.
+
+```js
+import { readBuilding } from 'roamwright/geometry/premises/building-plan.js';
+import { createPrismField } from 'roamwright/motion/solids/prism-field.js';
+import { createStoreySolids } from 'roamwright/motion/towns/storey-solids.js';
+
+const rooms = { name: 'hall', doors: [{ at: [6, 8] }] },
+  storeys = [
+    { height: 3, rooms, stairs: [{ area: [1, 1, 3, 6], up: '+z' }] },
+    { height: 3, rooms: { name: 'attic' } },
+  ],
+  building = readBuilding({ name: 'House', outline: [[0, 0], [0, 8], [12, 8], [12, 0]], storeys }); // prettier-ignore
+const { solidsOf, comesBy } = createStoreySolids(building, { put: (x, z) => [x, z] });
+createPrismField(solidsOf(1)); // upstairs: the walls of the attic, the rails round the stair and its hole
+comesBy(building.stairs[0], 0); // the place before its lowest step
+```
+
+**Gives back:** `solidsOf` gives the prisms of a storey in the world, for `createPrismField`; `comesBy` where one stands who comes by a stair of the building, `[x, z]` in plan metres: before its first step on the storey it begins on, past its last on the one it leads to.
 
 ## People meeting outside the doors of a school, theatre or office
 
@@ -483,7 +505,7 @@ const stays = atChairs([{ places: [[0, 0, 0], [0, 1.5, Math.PI]] }], { table: 0.
 
 ## People who come to their seats in a raked hall by its aisles, not over a rail or a brink
 
-`createBrinkWays` of `motion/towns/round-brinks.js` ([Parts](part.md)). Ways through a room whose floor has brinks: raised rows, a stage, a sunken court. A straight way that would go over one goes round it instead, by the steps and aisles there are.
+`createBrinkWays` of `motion/towns/round-brinks.js` ([Parts](part.md)). Ways through a room whose floor has brinks, raised rows, a stage, a sunken court, or whose walls stand between two places of it. A straight way that would go over a brink or through a wall goes round it instead, by the steps, aisles and doors there are.
 
 ```js
 import { createBrinkWays } from 'roamwright/motion/towns/round-brinks.js';
@@ -494,7 +516,7 @@ floor.isOpen([[1, 3], [5, 3]]); // false: there is a brink between
 floor.between([1, 3], [5, 3]); // by the ramp
 ```
 
-**Gives back:** `isOpen` says whether a line goes over no brink; `between` gives the points of the way from one place to another; `upTo` the points of the way from the nearest place of a line to where the row of a seat begins, from where one goes along that row. Null where there is no way.
+**Gives back:** `isOpen` says whether a line goes over no brink and through no wall, `isWalled` whether it goes through one; `standAt` gives a place back, or where a wall or a well is there the nearest one can come to it; `between` gives the points of the way from one place to another; `upTo` the points of the way from the nearest place of a line to where the row of a seat begins, from where one goes along that row. Null where there is no way.
 
 ## People who go round posts, walls, rails and benches
 

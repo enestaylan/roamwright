@@ -1134,6 +1134,10 @@ Level 4 of 6; made of: [Wholes](whole.md); goes into: [A world](world.md). [All 
 
 `planHomes` of `geometry/towns/home-rows.js`: [its smallest example](geometry-towns-g-l.md#houses-along-my-roads-without-saying-where-each-stands).
 
+## Houses in two halves half a storey apart, as a slope takes them
+
+`splitHouses` of `geometry/premises/split-houses.js`: [its smallest example](geometry-premises-s-z.md#houses-in-two-halves-half-a-storey-apart-as-a-slope-takes-them).
+
 ## Houses one can walk into that cost a page nothing until somebody comes near
 
 `houseShell` of `geometry/premises/house-shell.js`: [its smallest example](geometry-premises-g-l.md#houses-one-can-walk-into-that-cost-a-page-nothing-until-somebody-comes-near).

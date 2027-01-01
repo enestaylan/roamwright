@@ -4,6 +4,10 @@ import { shellPlan, baysOf } from '../geometry/premises/shell-plan.js';
 import { plantedBeds } from '../geometry/land/planted-beds.js';
 import { rowHouses } from '../examples/bilkent/dorms/row.js';
 import { bars, yurt75, yurt76 } from '../examples/bilkent/dorms/single.js';
+import { DORMITORIES } from '../examples/bilkent/dorms/index.js';
+import { worldOf } from '../examples/bilkent/dorms/clear.js';
+import { PLAIN, RAISED } from '../examples/bilkent/outskirts.js';
+import { insidePolygon } from '../math/plane/polygon.js';
 
 test('a footing and a cellar shift door and bay storeys together', () => {
   const house = shellPlan({
@@ -75,4 +79,15 @@ test('a bent hedge leaves the path open and plants the corner once', () => {
       [2, 1],
     ],
   );
+});
+
+test('no plain house of the map still stands where a dormitory is built', () => {
+  const middle = points => [0, 1].map(axis => points.reduce((sum, point) => sum + point[axis] / points.length, 0)),
+    built = DORMITORIES.map(plan => ({ name: plan.name, points: plan.outline.map(point => worldOf(plan, point).slice(0, 2)) })),
+    twice = PLAIN.filter(({ way }) => !RAISED.has(way)).flatMap(({ name = 'a house', points }) =>
+      built
+        .filter(plan => insidePolygon(plan.points, ...middle(points)) || insidePolygon(points, ...middle(plan.points)))
+        .map(plan => `${name} in ${plan.name}`),
+    );
+  assert.deepEqual(twice, []);
 });
