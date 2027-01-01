@@ -39,6 +39,11 @@ export const CLOTH = {
   },
   // indoors, on a block of stone; a hall's banners beside its throne
   standingBanner: {
+    takesRoom: ({ foot = {}, pole = {} }) => ({
+      wide: Math.max(foot.wide ?? 0.36, pole.yard ?? 0.9),
+      deep: foot.deep ?? 0.36,
+      high: (foot.high ?? 0.12) + (pole.high ?? 3.6),
+    }),
     title: 'Banner on a stone foot',
     recipe: {
       foot: { part: dressed, wide: 0.36, deep: 0.36, high: 0.12 },
@@ -95,11 +100,19 @@ export const CLOTH = {
     },
   },
   doorCurtain: {
+    takesRoom: ({ wide, long, rod = {}, thick = 0.03, out = 0.08 }) => {
+      const end = (rod.over ?? 0.06) + (rod.thick ?? thick) * 1.1;
+      return { wide: (rod.wide ?? wide) + 2 * end, high: long, deep: (rod.out ?? out) + 0.07, back: 0 };
+    },
     title: 'Curtain across a doorway',
     usual: { wide: 1.1, long: 2 },
     recipe: { rod: { part: curtainRod, over: 0.06 }, cloth: { part: hanging, on: 'rod.rod', deep: 0.05 } },
   },
   wallBanner: {
+    takesRoom: ({ wide, long, rod = {}, thick = 0.03, out = 0.04 }) => {
+      const end = (rod.over ?? 0.05) + (rod.thick ?? thick) * 1.1;
+      return { wide: (rod.wide ?? wide) + 2 * end, high: long, deep: (rod.out ?? out) + 0.07, back: 0 };
+    },
     title: 'Banner flat on a wall',
     usual: { wide: 1.9, long: 3.4 },
     recipe: {
