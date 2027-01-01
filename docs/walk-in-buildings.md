@@ -210,7 +210,7 @@ import { seatedRound, terrace } from 'roamwright/geometry/rooms/furniture-groups
 import { atChairs, placesOf } from 'roamwright/motion/towns/chair-parties.js';
 
 const plan = { at: [40, 5], y: 3, turn: Math.PI / 2 };
-const patio = terrace([[0, 0], [4, 0]], { y: -2 });
+const patio = terrace([[0, 0], [4, 0]], { y: -2, chairs: [2, 3] });
 const put = placesOf(plan); // the same frame for the obstacles the crowd walks round
 const blocks = patio.parasols.places.map(([u, v]) => {
   const [x, z] = put(u, v);
@@ -225,6 +225,8 @@ const stays = [
   ...atChairs([bar], { plan, height: 0.7, table: 1.05 }),
 ];
 ```
+
+`terrace` takes one count in `chairs` per table, in the order of the centres. Zero leaves the table clear. Omitted counts give four seats, three at every third table.
 
 Measure both the seat (`height`, normally 0.45 m) and the tabletop (`table`) from the floor. Leave out `table` for a seat without one.
 
