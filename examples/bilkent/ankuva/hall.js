@@ -15,7 +15,7 @@ import { EAST, entrances, WEST } from './shape.js';
 const BRIDGE = 98,
   PAINT = { surface: 'paint', colour: 0xe4e3df, wear: 0.06 },
   TILE = { surface: 'tile', colour: 0xd1ccc2, wear: 0.14, seed: tileSeed(0.5) },
-  SLATE = 0x535855,
+  SLATE = 0x5f6763,
   BLACK = 0x232327,
   spots = { size: 0.18, every: 2.4, power: 0.82, rim: { out: 0.015, deep: 0.024, colour: 0xc6c3b9 }, colour: 0xfff3dc };
 
@@ -95,8 +95,8 @@ const lantern = {
   roof: { colour: 0xb6bec4 },
 };
 
-// Two squares between successive piers. The black crosses and the edge of every square
-// follow the half-metre tile joints on the ground floor.
+// Inside/121: two large squares across the street between successive piers, each a dark band, a pale ring and a dark heart,
+// with plain tile round them. The black crosses and the edge of every square follow the half-metre tile joints on the ground floor.
 const piers = Array.from({ length: 11 }, (_, i) => 35.25 + 6 * i),
   columns = every => ({
     at: piers.flatMap(x => [
@@ -107,16 +107,12 @@ const piers = Array.from({ length: 11 }, (_, i) => 35.25 + 6 * i),
     wide: 0.68,
     surface: 'metal',
     seed: GLOSS,
-    colour: 0xffe6be,
+    colour: 0xb4b7b9,
     wear: 0.12,
     joints: { every, colour: 0x514a43, high: 0.018 },
   }),
   fascia = { every: 3, trim: 0xd1cabb, frame: 0xb1aca4, dark: 0x28282d },
-  squares = hallBays({
-    x: Array.from({ length: 23 }, (_, i) => 32.25 + 3 * i),
-    z: [29.25, 32.25, 35.25, 38.25, 41.25],
-    gap: [0.5, 0.5],
-  }).bays,
+  squares = hallBays({ x: piers, z: [29, 35, 41], gap: [2, 2] }).bays,
   street = {
     ...TILE,
     patches: squares.flatMap(({ x, z, wide }) =>

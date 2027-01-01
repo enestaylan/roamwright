@@ -51,6 +51,17 @@ for (const [part, ...forms] of FORMS)
     }
   });
 
+test('slats broken into bars keep to the panel, leave bare stretches and vary from seed to seed', () => {
+  const told = { wide: 12, high: 1.2, lying: true, broad: 0.2, gap: 0.12, metal: 0x585d65 },
+    whole = built(slatPanel, told),
+    [one, two] = [1, 2].map(seed => built(slatPanel, { ...told, run: 2.5, pause: 1, seed }));
+  for (const bars of [one, two]) {
+    assert.ok(bars.faces > whole.faces, 'a row of bars has more ends than one whole slat');
+    assert.ok(bars.wide <= 12 + 1e-6 && bars.high <= 1.2 + 1e-6, 'no bar runs past the panel');
+  }
+  assert.notEqual(one.faces, two.faces, 'another seed, other lengths');
+});
+
 test('the weave turns at each tile and the tree pit stays open, even from afar', () => {
   for (const detail of [0, 1, 2]) {
     const into = new GB(),
