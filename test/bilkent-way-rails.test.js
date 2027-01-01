@@ -49,9 +49,59 @@ test('no path of the campus runs into one', () => {
       for (const rail of lines) assert.ok(!crosses(way, rail), `${JSON.stringify(way)} is barred by ${JSON.stringify(rail)}`);
 });
 
+const { furnished, trees, low } = standingOn({ surfaceAt: land.surfaceAt, groundAt: land.heightAt }, ground.roads);
+
+test('the parking plates face their approaches on the verge, clear of the green rail and the hedge', () => {
+  const signs = furnished.filter(row => row.kind === 'roadSign'),
+    limits = signs.filter(row => Array.isArray(row.drawing) && row.drawing.some(sign => sign.text === 'P')),
+    access = signs.filter(row => row.face === 'wheelchair');
+  assert.equal(limits.length, 2);
+  assert.equal(access.length, 3);
+  const approach = (group, [x, z], [fromX, fromZ]) => {
+    const post = group.find(row => Math.hypot(row.x - x, row.z - z) < 1.6);
+    assert.ok(post, JSON.stringify(group.map(({ x, z }) => [x, z])));
+    const dx = fromX - post.x,
+      dz = fromZ - post.z;
+    assert.ok(post.ax * dz - post.az * dx > 0.95 * Math.hypot(dx, dz));
+    assert.ok(!isOnRoad(post.x, post.z) && !builtAt(post.x, post.z));
+    assert.ok(RAIL_LINES.every(line => lineDistance(line, post.x, post.z) > 0.3));
+    assert.ok(furnished.every(other => other === post || Math.hypot(post.x - other.x, post.z - other.z) > 0.6));
+    return post;
+  };
+  for (const { drawing } of limits) {
+    assert.deepEqual(
+      drawing.map(sign => sign.plateArrow),
+      ['right', 'left'],
+    );
+    assert.deepEqual(drawing[1].plate, ['PARK', 'YAPILMAZ']);
+  }
+  const west = approach(limits, [-30.4, 409.6], [-30, 416]);
+  const [rail] = RAIL_LINES;
+  assert.ok(lineDistance(rail, west.x, west.z) < 0.9);
+  assert.ok(
+    pieces(rail).some(side =>
+      crosses(side, [
+        [west.x, west.z],
+        [-30, 416],
+      ]),
+    ),
+  );
+  const hedge = low.find(({ names }) => names[0] === 'clipped').rows;
+  let kept = 0;
+  for (let i = 0; i < hedge.length; i += 8) {
+    if (Math.hypot(hedge[i] - west.x, hedge[i + 2] - west.z) > 5) continue;
+    assert.ok(hedge[i + 2] < west.z + 1.5 && lineDistance(rail, hedge[i], hedge[i + 2]) > 0.6);
+    kept++;
+  }
+  assert.ok(kept >= 4);
+  approach(limits, [102.7, 321.5], [118, 317]);
+  approach(access, [109.55, 147.9], [113.1, 147.9]);
+  approach(access, [110.6, -336.5], [112, -340]);
+  approach(access, [98, -204.6], [104, -210]);
+});
+
 test('nothing grows or stands in one', () => {
-  const { furnished, trees, low } = standingOn({ surfaceAt: land.surfaceAt, groundAt: land.heightAt }, ground.roads),
-    near = (x, z) => places.some(place => Math.hypot(place.x - x, place.z - z) < 0.3);
+  const near = (x, z) => places.some(place => Math.hypot(place.x - x, place.z - z) < 0.3);
   for (const { x, z, kind } of furnished) assert.ok(!near(x, z), `${kind} at ${x} ${z}`);
   for (let i = 0; i < trees.length; i += 5) assert.ok(!near(trees[i], trees[i + 2]), `a tree at ${trees[i]} ${trees[i + 2]}`);
   for (const { rows } of low)

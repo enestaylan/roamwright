@@ -3,6 +3,7 @@
  * read is left out. What each looks like is the engine's (`road-signs.js`).
  * @module
  */
+import { signFace } from 'roamwright/geometry/towns/road-signs.js';
 import { farFromWay } from 'roamwright/geometry/towns/stands-right.js';
 import { roomNear } from 'roamwright/geometry/towns/way-places.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
@@ -16,6 +17,26 @@ const OF_ROADS = new Set(['roadSign', 'streetPlate']),
   LIGHT = 0x3b6fc4, // the newer boards by the lodgings
   RED = 0xb23232,
   EMERGENCY = ['ACİL BİR DURUMDA', 'IN CASE OF AN', 'EMERGENCY', '0 312 290 6666'];
+
+// Both ends of the marked stretch show which side of the post each rule applies to (south-middle/53, 117, 124).
+const PANEL = { wide: 0.6, colour: 0xf3f2ea },
+  PARKING_LIMIT = {
+    kind: 'roadSign',
+    up: 3.85,
+    scale: 0.64,
+    drawing: [
+      signFace('parking', { size: 0.34, ground: LIGHT, panel: PANEL, plateArrow: 'right', plateColour: PANEL.colour, plateInk: LIGHT }),
+      signFace('noParking', {
+        size: 0.17,
+        panel: PANEL,
+        plate: ['PARK', 'YAPILMAZ'],
+        plateArrow: 'left',
+        plateColour: PANEL.colour,
+        plateInk: RED,
+      }),
+    ],
+  },
+  WHEELCHAIR = { kind: 'roadSign', face: 'wheelchair', up: 1.75 };
 
 const NAMELESS = { inBed: true, kind: 'nameBoard', wide: 2, up: 0.95, post: 0.04, thick: 0.03, size: 0.14, colour: 0x3a5cb4, lines: [] };
 
@@ -52,7 +73,11 @@ const KNOWN = [
   { at: [96, -367], from: [85, -372], kind: 'lotBoard', name: 'U2', over: 'OTOPARK / LOT', words: EMERGENCY },
   { at: [93.4, -368.6], from: [85, -372], kind: 'streetPlate', text: '1609. SOKAK', under: 'ÜNİVERSİTELER MAH.' },
   { at: [92, -366.4], from: [85, -372], kind: 'roadSign', face: 'stop', text: 'DUR', up: 2.1 },
-  { at: [105, 326], from: [118, 317], kind: 'roadSign', face: ['parking', 'noParking'], plate: ['PARK', 'YAPILMAZ', 'NO PARKING'], plateArrow: 'left', plateColour: 0xe9e8e2, plateInk: RED, up: 2.5 },
+  { at: [105, 326], from: [118, 317], ...PARKING_LIMIT },
+  { at: [-30.4, 409.6], from: [-30, 416], ...PARKING_LIMIT }, // behind the green railing, in front of the privet
+  { at: [109.55, 147.9], from: [113.1, 147.9], ...WHEELCHAIR, colour: 0x272832 }, // south-middle/110
+  { at: [110.6, -336.5], from: [112, -340], ...WHEELCHAIR, inBed: true }, // north/36, across the flowers from the restriction in north/25
+  { at: [98, -204.6], from: [104, -210], ...WHEELCHAIR, colour: 0x272832 }, // north/115, the far side of the entrance drive
   { at: [200.6, -342.3], from: [203.4, -334], kind: 'roadSign', face: ['hump', 'right'], up: 2.1, inBed: true },
   { at: [198.5, -342.1], from: [203.4, -334], kind: 'roadSign', face: 'assembly', up: 2.3, inBed: true },
   { at: [-163, 207], from: [-187, 208], kind: 'roadSign', face: 'assembly', up: 2.3 },
