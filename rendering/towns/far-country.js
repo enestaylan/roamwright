@@ -149,7 +149,7 @@ export function createFarCountry({
   }
   function* planting(files, grown, names) {
     const rowsOf = kinds => kinds.map(name => grown[names.indexOf(name)].row),
-      pictured = trees && (yield* farTreesWork({ parent: group, conifers: rowsOf(trees.conifers), leafy: rowsOf(trees.leafy), tint: trees.tint, uniforms: { uShown } })); // prettier-ignore
+      pictured = trees && (yield* farTreesWork({ workers, parent: group, conifers: rowsOf(trees.conifers), leafy: rowsOf(trees.leafy), tint: trees.tint, uniforms: { uShown } })); // prettier-ignore
     if (gone) return pictured?.dispose();
     if (pictured) parts.push(pictured);
     for (const file of files) {

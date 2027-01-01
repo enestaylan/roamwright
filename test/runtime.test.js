@@ -108,6 +108,36 @@ test('long work done in steps is put aside for somebody in a hurry, and goes on 
   assert.deepEqual(done, ['short', 'long']);
 });
 
+test('hurried work that waits with what it needs, behind other jobs, is shared among the workers', async t => {
+  const by = [[], []],
+    wait = ms => new Promise(resolve => setTimeout(resolve, ms)),
+    workers = by.map(took => endpoint(t, { kit() {}, look: () => (took.push('look'), wait(20)), other: () => wait(20) })),
+    pool = createPool({ startWorkers: () => workers, idleMs: 1 }),
+    first = Array.from({ length: 4 }, () => pool.run('other'));
+  pool.prepare('kit');
+  pool.spread('kit', 2);
+  await Promise.all([...pool.hurry(() => Array.from({ length: 6 }, () => pool.run('look', null, [], 'kit'))), ...first]);
+  assert.deepEqual(
+    by.map(took => took.length),
+    [3, 3],
+  );
+});
+
+test('a page that hears late of jobs done takes them for as long as they were, and does not give one worker all the next', async () => {
+  const sent = [[], []],
+    workers = sent.map(jobs => ({ postMessage: ({ number }) => jobs.push(number), terminate() {} })),
+    pool = createPool({ startWorkers: () => workers, idleMs: 1 }),
+    began = performance.timeOrigin + performance.now();
+  for (let i = 0; i < 4; i++) void pool.run('tile');
+  await new Promise(resolve => setTimeout(resolve, 90));
+  sent[0].forEach((number, i) => workers[0].onmessage({ data: { number, doneAt: began + 40 * (i + 1) } }));
+  pool.hurry(() => Array.from({ length: 4 }, () => pool.run('tile')));
+  assert.deepEqual(
+    sent.map(jobs => jobs.length),
+    [4, 4],
+  );
+});
+
 test('once somebody goes about, long jobs made ahead leave a worker to whoever is in a hurry', async t => {
   const by = [[], [], []],
     lasting = { long: 160, short: 1 },

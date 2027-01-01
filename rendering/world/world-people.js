@@ -169,7 +169,7 @@ export function standWorldPeople({
       ...((beasts || moved.some(({ owners }) => owners?.length)) &&
         workers?.pooled() && { herdSkins: createHerdSkins({ run: (job, input) => workers.run(job, input) }) }),
       ...more,
-      kinds: own.kinds,
+      ...{ kinds: own.kinds, isOpening },
     });
   for (const { figures, middle, reach, inRooms, visibleFrom, seen = SEEN_WITHIN, without, ball } of moved) {
     if (inRooms) for (const figure of figures) figure.inRoom = true;

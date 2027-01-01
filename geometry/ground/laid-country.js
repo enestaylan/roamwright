@@ -276,6 +276,7 @@ const TILES = 'land tiles',
   LAYERS = 4, // workers that lay it at most: each more has it ready hardly sooner and lays all of it for a few tiles
   HELD = 10000, // milliseconds after the last job that asked for it, for which a worker holds the land it laid
   SHARES = 6, // jobs to a worker, so that one with easy tiles gets more of them
+  IN_HAND = 3, //   and so many it is given at once: a page that is opening hears late that a worker is done, which would stand idle until then
   PLAIN_SHARES = 3; // and into so many the plain tiles are parted, for each worker of them lays their ground as well
 
 // The tiles of one share, with their numbers: of those laid finely at once, or the plain ones that lie in the place of the others until somebody comes near.
@@ -342,14 +343,14 @@ export function readyForLand(pool) {
 }
 
 /**
- * Has workers begin to build all tiles of a land; `takeLandTiles` waits for them. A worker is given the next share when it has built one, so that none waits behind another's work.
+ * Has workers begin to build all tiles of a land; `takeLandTiles` waits for them. A worker has a few shares in hand and is given another when it has built one, so that it neither stands idle nor waits behind another's work.
  *
  * @param {object} pool A `createPool` whose workers do {@link landJobs}.
  * @param {number} [workers] For how many workers the work is shared out; all but one of the pool's, and no more than a few, unless given.
  * @param {boolean} [isPlain=false] Whether the plain tiles are meant that lie in the place of those `round.later` puts off, and not the fine ones that are laid at once: they are few and quickly built,
  *   and go to a few workers, which alone lay the ground they are cut from.
  * @returns {{ of: number, isPlain: boolean, first: object[], ask: () => object | null, takeLast: () => number | null }} The first orders, a way to order
- *   another, and a way for the page to take an unclaimed share from the other end.
+ *   another, and a way for the page to take an unclaimed share from the other end: null where the workers will have begun on all that is left before it is done.
  */
 export function beginLandTiles(pool, workers = Math.min(LAYERS, Math.max(1, (pool.mostWorkers?.() ?? 7) - 1)), isPlain = false) {
   // The plain ones are few orders, all given at once: one after another, a long job would come between them while all wait for the last.
@@ -360,11 +361,21 @@ export function beginLandTiles(pool, workers = Math.min(LAYERS, Math.max(1, (poo
     end = of;
   function ask() {
     if (next >= end) return null;
-    const share = next++;
-    return { share, tiles: pool.run(TILES, { share, of, isPlain }, [], needs).catch(() => null) };
+    const share = next++,
+      order = () => pool.run(TILES, { share, of, isPlain }, [], needs).catch(() => null);
+    return { share, tiles: pool.hurry ? pool.hurry(order) : order() }; // (nothing of the place is shown before its ground lies: no share waits behind what comes later)
   }
-  return { of, isPlain, first: Array.from({ length: atOnce }, ask), ask, takeLast: () => (next < end ? --end : null) };
+  return {
+    of,
+    isPlain,
+    first: Array.from({ length: isPlain ? atOnce : atOnce * IN_HAND }, ask),
+    ask,
+    takeLast: () => (next < end && end - next >= atOnce ? --end : null),
+  };
 }
+
+// A page that was busy hears of many shares at once. Who ordered the next at the first of them would give all to that one worker, for the others still seem to be at theirs.
+const repliesHeard = () => new Promise(resolve => setTimeout(resolve, 0));
 
 /**
  * Takes the tiles as they come, and builds here what no worker could, and meanwhile what none has begun.
@@ -389,6 +400,7 @@ export function takeLandTiles(work, take, country, breathe = async () => {}, isI
     while (order) {
       const { share, tiles } = order,
         built = await tiles;
+      await repliesHeard();
       order = work.ask();
       if (built) for (const { tile, ...faces } of built) take(faces, tile);
       else await buildHere(share);

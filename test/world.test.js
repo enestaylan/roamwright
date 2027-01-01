@@ -488,6 +488,28 @@ test('the author adds what is the world’s own, and is told of each frame', asy
   world.dispose();
 });
 
+test('where what stands on a land is still worked out, its people come once that is told, and the builder makes way for them', async () => {
+  const seen = [];
+  let tell;
+  const world = await createWorld({
+    ...small,
+    land: given => Object.assign(createWorldLand({ ...given, size: 160 }), { told: new Promise(resolve => (tell = resolve)) }),
+    async build(world) {
+      const { position } = world.camera,
+        at = position.toArray();
+      seen.push(world.people ? 'people' : 'nobody yet');
+      tell();
+      await world.land.told;
+      await world.breathe();
+      seen.push(world.people ? 'people' : 'nobody yet');
+      assert.deepEqual(position.toArray(), at, 'the camera is where it was');
+    },
+  });
+  assert.deepEqual(seen, ['nobody yet', 'people']);
+  assert.equal(world.people.people.length, 2);
+  world.dispose();
+});
+
 test('a land made in parts does not wait for frames that show nothing', async () => {
   let now = 0,
     asked;

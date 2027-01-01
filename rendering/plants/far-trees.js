@@ -15,7 +15,7 @@
 import * as THREE from 'three';
 import { createTreeImpostorBatch, createTreeImpostorMaterial } from '../batches/tree-impostor.js';
 import { atOnce } from '../../runtime/frames/in-steps.js';
-import { treeImpostorAtlasWork } from '../batches/tree-impostor-atlas.js';
+import { treeImpostorAtlasOn } from '../batches/tree-impostor-atlas.js';
 
 // They come dot by dot and not out of the haze's colour: before ground that stands already they would be pale ghosts.
 const COMING = 'if (fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) > uShown) discard;';
@@ -35,14 +35,14 @@ export const createFarTrees = options => atOnce(farTreesWork(options));
 /**
  * The same as work in steps (runtime/frames/in-steps.js): their pictures take a page a good ten milliseconds.
  *
- * @param {Parameters<typeof createFarTrees>[0]} options As `createFarTrees`.
+ * @param {Parameters<typeof createFarTrees>[0] & { workers?: object | null }} options As `createFarTrees`; with the world's `workers` one of them makes the pictures, and only `overFrames` can go through the steps.
  * @returns {Generator<unknown, ReturnType<typeof createFarTrees>>} For `overFrames`.
  */
-export function* farTreesWork({ parent, conifers, leafy, uniforms: { uShown = { value: 1 } } = {}, tint = [1, 1, 1] }) {
+export function* farTreesWork({ workers = null, parent, conifers, leafy, uniforms: { uShown = { value: 1 } } = {}, tint = [1, 1, 1] }) {
   const group = new THREE.Group(),
     kinds = [...new Set([...conifers, ...leafy])],
     [needles, leaves] = [conifers, leafy].map(rows => rows.map(row => kinds.indexOf(row))),
-    atlas = yield* treeImpostorAtlasWork(kinds),
+    atlas = yield* treeImpostorAtlasOn(workers, kinds),
     material = createTreeImpostorMaterial(atlas),
     { onBeforeCompile, customProgramCacheKey } = material,
     batches = [];

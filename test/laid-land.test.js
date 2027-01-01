@@ -206,6 +206,15 @@ test('a land whose tiles workers build is the same land, and the page builds wha
   assert.equal(shared.groundAt(200, 40), own.groundAt(200, 40));
 });
 
+test('the next shares are ordered once all that came meanwhile is heard, so that they are not all given to the first who seems free', async () => {
+  let heard = 0;
+  const seen = [],
+    later = share => ({ share, tiles: new Promise(resolve => setTimeout(() => (heard++, resolve([])), 0)) }),
+    work = { of: 3, isPlain: false, first: [0, 1, 2].map(later), ask: () => void seen.push(heard), takeLast: () => null };
+  await takeLandTiles(work, () => {}, null).done;
+  assert.deepEqual(seen, [3, 3, 3]);
+});
+
 test('a worker lets go of a land that no more tiles are asked of, and lays it again for the next', t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   let laid = 0;
@@ -657,7 +666,7 @@ test('workers begin with a land the page does not know yet, and only those who h
       },
     };
   const begun = await beginLand(pool, { hasLater: true });
-  assert.deepEqual(asked, [false, false]);
+  assert.deepEqual(asked, Array(6).fill(false), 'two workers, each with a few shares in hand');
   const laying = createLaidLand({ parent: new THREE.Group(), breathe: async () => {}, ...options, builders: pool, begun });
   begin();
   const land = await laying;

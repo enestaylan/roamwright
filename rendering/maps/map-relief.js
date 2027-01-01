@@ -19,6 +19,7 @@
  * @need coasts, mountains and woods on the sheet of a whole world
  * @module
  */
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { buildAtlasMarks, shadeTerrainPixel } from '../../runtime/maps/map-relief.js';
 import { MAP_COLORS } from './map-glyphs.js';
 import { atlasWorkerMain, paintAtlasLayer } from './map-relief-paint.js';
@@ -369,11 +370,16 @@ const DEFAULT_SPACE_TINT = Object.freeze([156, 144, 118]);
  * @param {object} [options.host=globalThis]
  * @returns {HTMLCanvasElement}
  */
-export function paintSpaceSheet(
-  space,
-  shaded,
-  { x0, z0, size, stride = 128, tint = space.mapTint, waterLevel, noise, parchment, water, waterPlain, host = globalThis },
-) {
+export const paintSpaceSheet = (space, shaded, options) => atOnce(spaceSheetWork(space, shaded, options));
+
+/**
+ * The same as work in steps, a row of its points at a time, for a page that is drawing.
+ *
+ * @param {object} space @param {boolean} shaded @param {object} options As {@link paintSpaceSheet} takes them.
+ * @returns {Generator<unknown, HTMLCanvasElement>} For `overFrames`.
+ */
+export function* spaceSheetWork(space, shaded, options) {
+  const { x0, z0, size, stride = 128, tint = space.mapTint, waterLevel, noise, parchment, water, waterPlain, host = globalThis } = options;
   const n = Math.max(8, stride | 0);
   const step = size / (n - 1);
   const heights = new Float32Array(n * n);
@@ -393,6 +399,7 @@ export function paintSpaceSheet(
       colors[colourAt + 1] = Math.max(0, Math.min(255, rgb[1] | 0));
       colors[colourAt + 2] = Math.max(0, Math.min(255, rgb[2] | 0));
     }
+    yield;
   }
 
   const twoStep = step * 2;

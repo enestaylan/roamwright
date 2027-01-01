@@ -53,14 +53,48 @@ function layPits({ worldGroup: group }, pits, stuff) {
 }
 
 /**
+ * Has the workers grow the trees and paint their leaves, before it is known where each stands.
+ *
+ * @param {object} world What `createWorld` hands to `build`: its `workers` and the `seed` of it all.
+ * @returns {{ leaves: Promise<unknown>, kinds: (() => Promise<object> | object)[] }} For {@link plantCampus}.
+ */
+export function orderCampusTrees({ workers, seed }) {
+  // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
+  paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
+  leafCardTexture();
+  const leaves = plantTexturesPainted(),
+    species = Object.values(KINDS).flatMap(({ park }) => park ?? []),
+    grown = orderStreetTrees(workers, { species, kinds: PARK_TREES, seed, picture: true }),
+    ofPark = async (park, index) => {
+      const { near, far, row } = (await grown)[park][index];
+      return { near: geometryOfParts(near), far: geometryOfParts(far), row };
+    },
+    // (a page without workers grows one after another, as they are stood)
+    asked = kind => {
+      if (!workers.pooled()) return kind;
+      const growing = kind();
+      growing.catch(() => {}); // (told where it is waited for)
+      return () => growing;
+    };
+  return {
+    leaves,
+    kinds: FORMS.map(({ name, index }) => {
+      const { park, tree, whorls, greens } = KINDS[name];
+      return asked(park ? () => ofPark(park, index) : grownTreeKind(workers, tree, { form: index, seed, whorls, greens }));
+    }),
+  };
+}
+
+/**
  * @param {object} world What `createWorld` hands to `build`: the group the trees go into (`worldGroup`), who looks (`camera`), the ground they stand on (`land`),
  *   who takes their pictures (`workers`), the air they stand in (`sky`), the `seed` of it all, and `followLevel` to keep full trees farther away on Ultra.
  * @param {{ trees: Float32Array, pits: object[], low: object[], climbing: object[] }} places What grows where, as `plantedPlaces` tells it (`standing.js` has it).
  * @param {import('three').Material} stuff What the edges of the earth round the trees in the paving are drawn with, as the ground is.
+ * @param {ReturnType<typeof orderCampusTrees>} ordered The trees themselves.
  * @param {() => Promise<object[]>} more Orders the trees that are set elsewhere, `{ kind, x, z, size }`, when the campus's own stand.
  * @returns {{ update: (seconds: number) => void, ready: Promise<number> }}
  */
-export function plantCampus(world, places, stuff, more) {
+export function plantCampus(world, places, stuff, { leaves, kinds }, more) {
   const { worldGroup: parent, camera, land, workers, sky, seed, followLevel } = world,
     { ready, sway } = plantLow(world, places),
     { material, update } = createTreeMaterial({ wind: sky.wind });
@@ -74,32 +108,19 @@ export function plantCampus(world, places, stuff, more) {
     }),
   });
   layPits(world, places.pits, stuff);
-  // the leaves are waited for; the bark is asked for as the first tree is drawn, and comes when nothing else is left to do
-  paintPlantTexturesBy(workers.pooled() ? what => workers.run('plant texture', what) : null, { fine: true, sharp: 8 });
-  leafCardTexture();
-  const leaves = plantTexturesPainted(),
-    species = Object.values(KINDS).flatMap(({ park }) => park ?? []),
-    grown = orderStreetTrees(workers, { species, kinds: PARK_TREES, seed, picture: true }),
-    ofPark = (park, index) => async () => {
-      const { near, far, row } = (await grown)[park][index];
-      return { near: geometryOfParts(near), far: geometryOfParts(far), row };
+  const trees = standPlaceTrees(
+    {
+      ...{ heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }] },
+      treesOf: async () => (await leaves, places.trees),
+      later: async () => [treeRows(await more(), seed)],
     },
-    trees = standPlaceTrees(
-      {
-        ...{ heightAt: land.bareAt, trees: [], tiles: [{ index: 0 }] },
-        treesOf: async () => (await leaves, places.trees),
-        later: async () => [treeRows(await more(), seed)],
-      },
-      {
-        ...{ parent, camera, seed, workers, sun: () => sky.sun },
-        material: putPlantsUnderLamps(material, land.uniforms),
-        kinds: FORMS.map(({ name, index }) => {
-          const { park, tree, whorls, greens } = KINDS[name];
-          return park ? ofPark(park, index) : grownTreeKind(workers, tree, { form: index, seed, whorls, greens });
-        }),
-        reach: { whole: 60, light: 150 },
-      },
-    );
+    {
+      ...{ parent, camera, seed, workers, sun: () => sky.sun },
+      material: putPlantsUnderLamps(material, land.uniforms),
+      kinds,
+      reach: { whole: 60, light: 150 },
+    },
+  );
   followLevel({}, ({ reach }) => trees.setReach(reach));
   return {
     ready: Promise.all([trees.ready, ready]).then(([count]) => count),

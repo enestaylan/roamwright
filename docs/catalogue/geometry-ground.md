@@ -361,7 +361,7 @@ const { things, films } = strewPaving({
 });
 ```
 
-**Gives back:** `things` lie on the paving, their colours linear; `films` are in it, their colours with a fourth number, how much they cover.
+**Gives back:** `things` lie on the paving, their colours linear; `films` are in it, their colours with a fourth number, how much they cover. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Grass on the lawns and in the woods of a square, a campus, a park or streets
 

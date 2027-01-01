@@ -90,7 +90,7 @@ export function dressedPeople({
     const needs = readyForPeople(workers);
     createBodyOrders(workers, { lookJob: TODAY_JOBS.look, needs, after: kitOfPeople(workers) }).orderAhead(...walkerAsked(table, kinds));
   }
-  function createCrowds({ workers = null, kinds, ...options }) {
+  function createCrowds({ workers = null, kinds, isOpening = () => false, ...options }) {
     const { fars, pickSkinHair, ...dressed } = todaysCrowd({ looks, characters, city, persons, cuts, kinds }),
       pooled = !!workers?.pooled(),
       needs = pooled ? readyForPeople(workers) : null,
@@ -115,8 +115,9 @@ export function dressedPeople({
             : pickSkinHair,
         kinds,
         ...(pooled && {
-          orderCrowdLook: createBodyOrders(workers, { lookJob: TODAY_JOBS.look, needs, after }).orderCrowdLook,
-          looksAtOnce: () => looksBesideHeads(workers),
+          // the first picture waits for whoever stands in it: they go before all else, a second one to each worker, for a page that is opening hears late that one is done
+          orderCrowdLook: createBodyOrders(workers, { lookJob: TODAY_JOBS.look, needs, after, isInHurry: isOpening }).orderCrowdLook,
+          looksAtOnce: () => looksBesideHeads(workers) * (isOpening() ? 2 : 1),
         }),
         // (a head of one's own comes from a worker: without workers the option is not given at all, and the crowd has none)
         ...(pooled &&
