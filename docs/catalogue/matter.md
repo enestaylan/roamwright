@@ -482,6 +482,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `stoneBody` of `geometry/stones/stone-body.js`: [its smallest example](geometry-stones.md#a-stone-broken-from-a-cliff-rolled-by-a-river-or-lying-in-a-field).
 
+## A surface wider than what one sees at once, with few triangles drawn for what lies out of sight
+
+`facesInSquares` of `geometry/builder/faces-in-squares.js`: [its smallest example](geometry-builder.md#a-surface-wider-than-what-one-sees-at-once-with-few-triangles-drawn-for-what-lies-out-of-sight).
+
 ## A table of whole numbers small enough to keep in a script
 
 `numbersAsText` of `geometry/meshes/number-text.js`: [its smallest example](geometry-meshes.md#a-table-of-whole-numbers-small-enough-to-keep-in-a-script).
@@ -1262,6 +1266,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 
 `rushOfAir` of `runtime/sound/sound-falls.js`: [its smallest example](runtime-sound.md#the-air-rushing-past-somebody-who-falls).
 
+## The answers a place worked out beforehand kept in a data file
+
+`createNotedAnswers` of `math/numbers/noted-answers.js`: [its smallest example](math-numbers.md#the-answers-a-place-worked-out-beforehand-kept-in-a-data-file).
+
 ## The bark of an oak, a birch, a pine or a palm on a trunk of my own
 
 `BARKS` of `geometry/plants/bark-atlas.js`: [its smallest example](geometry-plants.md#the-bark-of-an-oak-a-birch-a-pine-or-a-palm-on-a-trunk-of-my-own).
@@ -1461,6 +1469,10 @@ Level 1 of 6; goes into: [Parts](part.md). [All needs](README.md).
 ## Things that each happen once, at their second: a bell, a line, a door
 
 `CueCursor` of `runtime/films/cue-cursor.js`: [its smallest example](runtime-films.md#things-that-each-happen-once-at-their-second-a-bell-a-line-a-door).
+
+## Things under an awning, a tent or a membrane roof that are not to look blue
+
+`throughCloth` of `rendering/materials/light-through-cloth.js`: [its smallest example](rendering-materials.md#things-under-an-awning-a-tent-or-a-membrane-roof-that-are-not-to-look-blue).
 
 ## Thousands of still things whose places are worked out once
 

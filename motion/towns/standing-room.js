@@ -16,7 +16,7 @@
  */
 import { PointBuckets } from '../../geometry/ground/point-buckets.js';
 import { TAU, clamp } from '../../math/numbers/scalar.js';
-import { walkedTo } from './open-between.js';
+import { isOpenBetween, walkedTo } from './open-between.js';
 import { ringOf } from './place-spots.js';
 import { spotOnGround } from './spots-on-ground.js';
 
@@ -123,6 +123,10 @@ export function spaceStays(parts, { reserved = [], apart = 1.2, reach = 3, clear
           if (!walks.has(from)) walks.set(from, walkedTo(from, reach, isOpen));
           return walks.get(from)(spot);
         };
+      // (one goes the last metres straight: a new place round the end of a wall, or on the far side of one they lean on, would lead through it. It is asked
+      // from the new place, which is free: whoever stands in something may come out of it on any side)
+      const comes = stay.by?.length ? { x: stay.by.at(-1)[0], z: stay.by.at(-1)[1] } : null,
+        isStraight = spot => !comes || isOpenBetween(spot, comes, isOpen);
       const fits = (spot, from, own) => {
         const { x, z } = spot;
         if (!clear(x, z) || near.some(x, z, apart, p => !own?.includes(p) && (p.x - x) ** 2 + (p.z - z) ** 2 < apart ** 2)) return false;
@@ -132,6 +136,7 @@ export function spaceStays(parts, { reserved = [], apart = 1.2, reach = 3, clear
           isOpen(x, z) &&
           Math.abs(heightAt(x, z) - heightAt(from.x, from.z)) < 0.18 + 0.18 * Math.hypot(x - from.x, z - from.z) &&
           spotOnGround(spot, stay.rest, { heightAt, isFree }) &&
+          isStraight(spot) &&
           isReached(from, spot)
         );
       };

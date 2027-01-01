@@ -10,10 +10,13 @@ import { insidePolygon, polygonArea } from 'roamwright/math/plane/polygon.js';
 export const AT = Object.freeze({ x: 265.5, y: -56, z: -712.6 });
 
 /** The travertine that nearly all of it is of: a stuff as the faces take it, its colour sRGB. A pale cream: the paint itself, read against a white that stood in the same light. */
-export const STONE = Object.freeze({ surface: 'travertine', colour: 0xe6ddce, wear: 0.3 });
+export const STONE = Object.freeze({ surface: 'travertine', colour: 0xe8d9c0, wear: 0.3 });
+
+/** The same stone on the walls that look into the round, where no rain bleaches it: tan as it came from the quarry; what the walls' colour is multiplied by, linear. */
+export const TAN = Object.freeze([0.68, 0.62, 0.58]);
 
 /** The columns' drums, a little warmer than the walls. */
-export const COLUMN = Object.freeze({ ...STONE, colour: 0xe6dac6 });
+export const COLUMN = Object.freeze({ ...STONE, colour: 0xe8d6b9 });
 
 /** All of it is of one quarry: hardly a slab warmer than the next, with soft veins that wander over many. */
 export const VEINED = Object.freeze({ hues: 0.15, veins: 0.45 });
@@ -21,8 +24,8 @@ export const VEINED = Object.freeze({ hues: 0.15, veins: 0.45 });
 /** What of it is trodden more, or bleached: its floors, the steps out of doors, the round before the stage, the rows. */
 export const TRODDEN = Object.freeze({
   deck: Object.freeze({ ...STONE, wear: 0.5 }),
-  steps: Object.freeze({ ...STONE, colour: 0xd0c9bc, wear: 0.55 }),
-  yard: Object.freeze({ ...STONE, colour: 0xc8c2b8, wear: 0.45, seed: 3 }), // the large slabs before the end stairs, bleached and trodden
+  steps: Object.freeze({ ...STONE, colour: 0xd3c7b1, wear: 0.55 }),
+  yard: Object.freeze({ ...STONE, colour: 0xcac0ae, wear: 0.45, seed: 3 }), // the large slabs before the end stairs, bleached and trodden
   round: Object.freeze({ ...STONE, colour: 0xb9ae9b, wear: 0.7 }), // (the round and its rows were matched under the cloth, whose light is another)
   booth: Object.freeze({ ...STONE, colour: 0xcbbfa9, wear: 0.4 }),
 });
@@ -33,8 +36,14 @@ export const PLASTER = Object.freeze({ surface: 'render', colour: 0xe8eaee, wear
 /** Its metal, sRGB: the arch and its ribs, the drum over the door, the bars of the glass, the hand rails, the gates of slats. */
 export const METAL = Object.freeze({ steel: 0xb9c0c4, drum: 0xbfcbd8, bars: 0xe2e4e2, rails: 0xa9adaf, gates: 0x78828d });
 
-/** The same white enamel on the perforated sheet and its rolled tubes. The open sides admit cool daylight under the cloth. */
-export const CHAIR = Object.freeze({ wide: 0.55, colour: 0xded9d0, sky: [0.64, 0.555, 0.48] });
+/** What the cream cloth overhead lets through and its open sides let in, of the light out of doors: linear. */
+export const UNDER_CLOTH = Object.freeze([1.37, 1.33, 1.25]);
+
+/** The same for the strips and swags that hang close below that cloth, one before the other: less of it, and warmer, for it has been through more than one. */
+export const AMONG_CLOTHS = Object.freeze([1.12, 1.02, 0.86]);
+
+/** The same white enamel on the perforated sheet and its rolled tubes. */
+export const CHAIR = Object.freeze({ wide: 0.55, colour: 0xe1dfd9 });
 
 /** How high one stands: on the stage, on the upper and the lower forecourt, in the foyer and the loggias; `under`, how deep its walls go. */
 export const LEVELS = Object.freeze({ stage: 1, plaza: -3.8, court: -5, foyer: -2.3, loggia: 0, under: -5.4 });
@@ -62,10 +71,26 @@ export const PLACE = {
 };
 
 /** The hall behind the glass, under the floor of the stage (`buildings/odeon.js`): how far west it goes, the line of its walls beside the axis, how far its two ways out go under the towers and between which x they lie, how high it is, and its glass. */
-export const FOYER = Object.freeze({ back: 5, wall: 4.9, reach: HOUSE.tower.aside, ways: Object.freeze([6.6, 9]), high: 3.25, glass: 3.1 });
+export const FOYER = Object.freeze({ back: 5, wall: 4.9, reach: HOUSE.tower.aside, ways: Object.freeze([6.6, 9]), high: 3.2, glass: 3.1 });
 
 /** Those ways come out on a floor dug down beside the towers, from which steps climb west to the floor of the round: how far it goes from the axis, where the steps begin and how deep each is. */
 export const SUNK = Object.freeze({ z1: 14.45, foot: 7.4, steps: 14, tread: 0.3 });
+
+const [ROOM, WELL, STAGE_DOOR] = [[4.72, 6.95, 17.3, 12.35], [9, 6.95, 16.1, 9.15], [7.25, 8.35]]; // prettier-ignore
+/**
+ * The rooms behind the stage, one in each tower, on the stage's level, with a stair down to the foyer's way out: a guess (`buildings/odeon-backstage.js`). `room` and `well`, the outlines `[x0, z0, x1, z1]` of both
+ * floors, for the south; `door`, from the stage, and `foyer`, from below: how far along the wall and how wide. `hollows`, what the towers leave open for them, `[x0, x1, z0, z1, y0, y1]`.
+ */
+export const BACKSTAGE = Object.freeze({
+  ...{ room: ROOM, well: WELL, high: 3.1 },
+  door: { at: (STAGE_DOOR[0] + STAGE_DOOR[1]) / 2, wide: 0.95, high: 2.1 },
+  foyer: { at: 8.05, wide: 0.9, high: 2.05 },
+  hollows: [
+    [ROOM[0], ROOM[2], ROOM[1], ROOM[3], LEVELS.stage - 0.4, LEVELS.stage + 3.7],
+    [WELL[0], WELL[2], WELL[1], WELL[3], LEVELS.foyer - 0.5, LEVELS.stage],
+    [HOUSE.tower.x0, ROOM[0], ...STAGE_DOOR, LEVELS.stage, LEVELS.stage + 2.2],
+  ],
+});
 
 /** Its stairs, radians from the axis: three to each side, and one up its middle that the booth of the sound parts in two. */
 export const STAIRS = [-1.36, -0.93, -0.36, { at: 0, rows: [0, 2] }, { at: 0, rows: [11, 28] }, 0.36, 0.93, 1.36];
@@ -87,7 +112,8 @@ export const THEATRE = Object.freeze({
   ],
   stairs: STAIRS,
   stairWide: 1.3,
-  stone: { ...STONE, colour: 0xcdc1ab, wear: 0.6 },
+  stone: { ...STONE, colour: 0xb9ad9b, wear: 0.6 },
+  foot: { tint: [0.34, 0.3, 0.24], deep: 0.66 }, // brown under the chairs, where nobody sweeps
   rails: { rows: 7, high: 0.9, surface: 'paint', colour: 0xb4b7b6 },
   gallery: {
     deep: 4.2,
@@ -101,10 +127,11 @@ export const THEATRE = Object.freeze({
     lintel: 0.85,
     inside: 0xa98f6a,
     outside: STONE.colour,
+    doors: [-1, 1], // where the stairs behind the rows come up to it
   },
   open: [
     ...[-1, 1].flatMap(side => [
-      span(side, 1.38, 1.95, [0, 3]), // the ways in to the floor
+      span(side, 1.41, 1.95, [0, 3]), // the ways in to the floor
       span(side, 0.64, 0.715, [19, 25]), // stairs that come up out of the bank
     ]),
     { from: -0.195, to: 0.195, rows: BOOTH }, // where the sound is mixed
@@ -149,14 +176,14 @@ export function archAt(z) {
   return [foot + ((crown - foot) * up) / rise, y + up, z];
 }
 
-/** The feet of the ribs on the rear wall, `[x, z]`, from the south round to the north, and at which z each meets the arch. */
+/** The feet of the ribs on the rear wall, `[x, z]`, from the south round to the north, at which z each meets the arch, and how high the slope lies where its stay is held behind the wall. */
 export const RIBS = [
-  { foot: [-22.3, 44.3], meets: 36.1 },
-  { foot: [-36.3, 29], meets: 24.6 },
-  { foot: [-44.8, 10.7], meets: 11.2 },
-  { foot: [-45.4, -10.9], meets: -3.6 },
-  { foot: [-36, -29.3], meets: -17.6 },
-  { foot: [-21.2, -43.6], meets: -32 },
+  { foot: [-22.3, 44.3], meets: 36.1, ground: 7.3 },
+  { foot: [-36.3, 29], meets: 24.6, ground: 7.1 },
+  { foot: [-44.8, 10.7], meets: 11.2, ground: 9.6 },
+  { foot: [-45.4, -10.9], meets: -3.6, ground: 8.4 },
+  { foot: [-36, -29.3], meets: -17.6, ground: 8 },
+  { foot: [-21.2, -43.6], meets: -32, ground: 5.3 },
 ];
 
 /** The forecourt: what is paved with small setts in squares, and what with large slabs, `[x0, z0, x1, z1]`, and its steps down. */
@@ -173,14 +200,30 @@ export const COURT = Object.freeze({
   poles: { from: [62.1, -50], to: [61.6, -36.5], count: 14, high: 9 }, // for flags, in a row
   fountain: { x: 51.4, z: -2.8, radius: 7.3 },
   planters: [[44.6, -34.3, 50.4, -17.5], [44.6, 10, 50.4, 26.6]], // prettier-ignore
+  flowers: { box: [13.9, -55.6, 15.6, -51.6], high: 0.72, wall: 0.24, stuff: { ...STONE, colour: 0xcbb197, wear: 0.4 } }, // the box of tan stone with yellow flowers before the northern bank (13)
 });
 
-const round = Array.from({ length: 25 }, (_, i) => {
-    const angle = -1.65 + (3.3 * i) / 24;
-    return [-Math.cos(angle) * 46.4, Math.sin(angle) * 46.4];
+/** The stairs up behind the rows, between their last wall and the bank: from the landing at the head of the narrow stair to the gallery's doors, four flights round the wall. For the south; mirrored in the north. */
+export const BEHIND = Object.freeze({
+  radius: 46.015,
+  wide: 1.9,
+  from: LEVELS.loggia,
+  flights: 4,
+  landing: 1.4,
+  last: 2.6,
+  wall: 0.4,
+  over: 2.3,
+  parapet: 1.1,
+});
+const PAST = 0.9; // radians from which on the ground is held down for them
+
+const round = Array.from({ length: 37 }, (_, i) => {
+    const angle = -1.65 + (3.3 * i) / 36,
+      radius = Math.abs(angle) > PAST ? BEHIND.radius + BEHIND.wide + BEHIND.wall : 46.4;
+    return [-Math.cos(angle) * radius, Math.sin(angle) * radius];
   }),
   /** All it stands on, `[x, z]` in its own frame. */
-  FOOT = [[COURT.east, COURT.north], [9, COURT.north], [9, -47], ...round, [9, 47], [9, COURT.south], [COURT.east, COURT.south]]; // prettier-ignore
+  FOOT = [[COURT.east, COURT.north], [9, COURT.north], [9, -48.4], ...round, [9, 48.4], [9, COURT.south], [COURT.east, COURT.south]]; // prettier-ignore
 
 /** @type {number[][]} The same in the campus, counter-clockwise. */
 export const FOOTPRINT = (polygonArea(FOOT) < 0 ? [...FOOT].reverse() : FOOT).map(([x, z]) => [x + AT.x, z + AT.z]);
@@ -193,10 +236,10 @@ export const shelfAt = x => {
   return AT.y + LEVELS.plaza - 0.03 + (LEVELS.court - LEVELS.plaza) * share;
 };
 
-/** The planted banks past both ends of its front, for the south: behind the rows from `x0`, out to `x1` beyond `step`; they fall from `bend` to the forecourt. */
-export const BANKS = Object.freeze({ x0: -4.5, x1: 14, bend: 3, step: 50, z1: 56 });
+/** The planted banks past both ends of its front, for the south: behind the rows from `x0`, out to `x1` beyond `step`; from `knee`, where the stair behind the rows begins, they climb with it to the west, and from `bend` they fall to the forecourt. */
+export const BANKS = Object.freeze({ x0: -4.5, x1: 14, knee: 1.2, bend: 3, step: 50, z1: 56 });
 /** @param {number} x In its own frame. @returns {number} How high their earth lies there. */
-export const bankTop = x => 0.8 - 1.3 * Math.min(1, Math.max(0, (x - BANKS.bend) / (11 - BANKS.bend)));
+export const bankTop = x => 0.8 + 0.5 * Math.max(0, BANKS.knee - x) - 1.3 * Math.min(1, Math.max(0, (x - BANKS.bend) / (11 - BANKS.bend)));
 
 const place = (x0, z0, x1, z1) => [[x0, z0], [x0, z1], [x1, z1], [x1, z0]].map(([x, z]) => [x + AT.x, z + AT.z]); // prettier-ignore
 /** Where ways of the map come up to its forecourt, and how high it lies there: they end on it. */
@@ -206,9 +249,17 @@ export const APPROACHES = [
   { name: 'odeon south', y: AT.y + LEVELS.plaza - 0.03, points: place(20, COURT.south - 6, 46, COURT.south + 10) },
 ];
 
+/** The earth heaped against the wall of the stairs behind the rows: from which angle to which, and how far out, for the south. */
+export const HEAP = Object.freeze({ from: 0.93, to: 1.48, out: 53.4 });
+const isBehindRows = (x, z) => {
+  const angle = Math.abs(Math.atan2(z, -x));
+  return angle > HEAP.from && angle < HEAP.to && Math.hypot(x, z) < HEAP.out;
+};
+
 /** @param {number} x @param {number} z Of the campus. @returns {boolean} Whether it is the Odeon's ground, its banks with it. */
 export const isOdeon = (x, z) =>
   insidePolygon(FOOTPRINT, x, z) ||
+  isBehindRows(x - AT.x, z - AT.z) ||
   (x - AT.x > BANKS.x0 && x - AT.x < BANKS.x1 && Math.abs(z - AT.z) > 44 && Math.abs(z - AT.z) < BANKS.z1);
 
 /**

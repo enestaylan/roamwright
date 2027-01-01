@@ -26,7 +26,7 @@ export const COURT_PAVING = {
   moss: 0.65,
 };
 
-const SETTS = { surface: 'setts', seed: 4, colour: 0x8b8f94, wear: 0.5 },
+const SETTS = { surface: 'setts', seed: 4, colour: 0xaaa6a0, wear: 0.5 },
   SLABS = TRODDEN.yard,
   STEPS = 8,
   TREAD = 0.37,
@@ -85,6 +85,7 @@ export function buildForecourt(mason) {
   for (const part of setts) field(mason, part, LEVELS.plaza, SETTS);
   for (const part of slabs) field(mason, part, LEVELS.plaza, SLABS);
   southYard(mason);
+  flowerBox(mason);
   // it steps down in three stretches: beside the planters farther out than between them, where the fountain lies
   const [[px, outNorth, , inNorth], [, inSouth, , outSouth]] = planters,
     run = STEPS * TREAD,
@@ -156,6 +157,22 @@ export function buildForecourt(mason) {
     },
     jets: jets.map(jet => ({ ...jet, x: jet.x + AT.x, y: jet.y + AT.y, z: jet.z + AT.z })),
   }));
+}
+
+// A low box of stone, open above, with earth in it.
+function flowerBox({ box }) {
+  const { box: [x0, z0, x1, z1], high, wall, stuff } = COURT.flowers, // prettier-ignore
+    up = [LEVELS.plaza - 0.4, LEVELS.plaza + high];
+  box(x1 - wall, x1, z0, z1, ...up, { stuff });
+  for (const z of [z0, z1 - wall]) box(x0, x1 - wall, z, z + wall, ...up, { stuff });
+  box(x0, x1 - wall, z0 + wall, z1 - wall, LEVELS.plaza - 0.4, LEVELS.plaza + high - 0.08, { stuff: { surface: 'soil', colour: 0x5e5038, wear: 0.5 }, worn: 0 }); // prettier-ignore
+}
+
+/** @returns {object[]} The flowers in that box, for `createFlowerBeds`: marigolds, by their colour in the photograph. */
+export function flowerBoxes() {
+  const { box: [x0, z0, x1, z1], high, wall } = COURT.flowers, // prettier-ignore
+    y = AT.y + LEVELS.plaza + high - 0.08;
+  return [{ points: rect(x0 + 0.2 + AT.x, z0 + wall + 0.05 + AT.z, x1 - wall - 0.05 + AT.x, z1 - wall - 0.05 + AT.z), groundAt: () => y, blossoms: [0xe3b21f, 0xd99a1c, 0xeac445], apart: 0.2, high: 0.24, head: 0.034, layers: 3, seed: 13 }]; // prettier-ignore
 }
 
 /** @returns {{ points: number[][], y: number }[]} The planters' earth, in the campus's metres. */

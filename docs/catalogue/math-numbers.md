@@ -112,6 +112,24 @@ barrier.visible = isInReach(barrier.visible, camera.position.distanceTo(barrier.
 
 **Shown by:** [bilkent/odeon/stand.js](../../examples/bilkent/odeon/stand.js).
 
+## The answers a place worked out beforehand kept in a data file
+
+`createNotedAnswers` of `math/numbers/noted-answers.js` ([Matter and motion](matter.md)). The answers to thousands of questions of yes or no that are always asked in the same order, noted down once: whether another road comes near, half metre by half metre; whether a pavement may lie there. What asks goes on asking, and is told without anybody working it out. Pure arithmetic, worker-safe.
+
+```js
+import { createNotedAnswers } from 'roamwright/math/numbers/noted-answers.js';
+
+const first = createNotedAnswers(),
+  isOpen = x => x < 40 || x > 43; // (something that takes long)
+for (let x = 0; x < 100; x++) first.ask(() => isOpen(x));
+const text = first.text(); // '14 4 1k', for a data file
+
+const later = createNotedAnswers(text);
+later.ask(() => isOpen(0)); // true, read and not worked out
+```
+
+**Gives back:** `ask` gives the answer to the next question; `text` writes down all that were given so far: how many alike, one run after another, the first of them yes. **Shown by:** [bilkent/ground.js](../../examples/bilkent/ground.js), [bilkent/road-looks.js](../../examples/bilkent/road-looks.js).
+
 ## The short way round from one angle, hour or phase to another
 
 `wrapRadians` of `math/numbers/periodic.js` ([Matter and motion](matter.md)). Sums on a circle: phases that run from 0 to 1 and start again, and angles, always by the shorter way round.

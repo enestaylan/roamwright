@@ -9,7 +9,8 @@
  * @level place
  * @module
  */
-const SILL = 0.2, // metres before a wall up to which the floor behind it reaches
+const SILL = 0.2, // metres before a wall up to which the floor behind it reaches,
+  LEAF = 1.5, // and to either side of its middle: whoever brushes along the wall beside a door stands on what lies there
   ELBOWS = 1; // how near to a stranger who stands at an open end nobody stays there, metres
 
 /**
@@ -26,7 +27,10 @@ export function createAtDoors({ figures, heightAt }) {
   function onSill(figure, place) {
     const { x, z, yaw, isOpen } = place?.told ?? {};
     figure.footing = footing;
-    if (yaw === undefined || isOpen || (figure.ax - x) * Math.sin(yaw) + (figure.az - z) * Math.cos(yaw) > SILL) return;
+    if (yaw === undefined || isOpen) return;
+    const [dx, dz] = [figure.ax - x, figure.az - z],
+      before = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+    if (before > SILL || (before > 0 && Math.abs(dx * Math.cos(yaw) - dz * Math.sin(yaw)) > LEAF)) return;
     figure.ground = heightAt(x + Math.sin(yaw) * 2 * SILL, z + Math.cos(yaw) * 2 * SILL);
     figure.footing = null;
   }

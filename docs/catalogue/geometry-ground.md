@@ -361,7 +361,7 @@ const { things, films } = strewPaving({
 });
 ```
 
-**Gives back:** `things` lie on the paving, their colours linear; `films` are in it, their colours with a fourth number, how much they cover.
+**Gives back:** `things` lie on the paving, their colours linear; `films` are in it, their colours with a fourth number, how much they cover. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## Grass on the lawns and in the woods of a square, a campus, a park or streets
 
@@ -848,13 +848,15 @@ console.log(plots.areas.length, plots.rows.length); // for createLaidLand and pl
 `PointBuckets` of `geometry/ground/point-buckets.js` ([Matter and motion](matter.md)). Finds what stands near a place among thousands of things, without looking at them all.
 
 ```js
-import { PointBuckets, insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
+import { PointBuckets, insideFootprints, onWays } from 'roamwright/geometry/ground/point-buckets.js';
 
 const trees = [{ x: 3, z: 1, r: 0.4 }, { x: 40, z: 9, r: 0.6 }],
   near = new PointBuckets(trees, 4, tree => tree.r); // cells of four metres
 near.some(2, 1, 1, () => true); // whether one stands within a metre
 const built = insideFootprints([[[0, 0], [3, 0], [1, 3]]]);
 built(1, 1); // inside a house
+const driven = onWays([{ line: [[0, 9], [80, 9]], width: 6 }], 2);
+driven(40, 13.5); // on the road or less than two metres past its edge
 ```
 
 **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/country.js](../../examples/bilkent/country.js).

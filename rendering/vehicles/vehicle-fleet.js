@@ -83,6 +83,7 @@ function vehicleGeometry(parts, copies, plainer = null) {
 // (`planar-reflection.js`, whose camera knows the water's level): ripples leave nothing to be seen of a door's seam or a wheel's bolts.
 function drawPlainer(mesh, own, plainer) {
   const ownForm = () => mesh.geometry.setDrawRange(0, own);
+  mesh.userData.isDrawnAtOnce = true; // (what follows its drawing draws nothing more)
   mesh.onBeforeShadow = () => mesh.geometry.setDrawRange(own, plainer);
   mesh.onBeforeRender = (_renderer, _scene, camera) => {
     if (camera.waterLevel !== undefined) mesh.geometry.setDrawRange(own, plainer);

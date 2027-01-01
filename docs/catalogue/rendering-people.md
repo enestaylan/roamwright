@@ -623,7 +623,7 @@ const jobs = personJobs(people);
 const smith = createPerson(people.smith.person, { bodies: jobs['person bodies']({ name: 'smith' }) });
 ```
 
-**Gives back:** The jobs, for `attachWorker`. The first gives `{ near, far }`, the `bodies` `createPerson` takes. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Gives back:** The jobs, for `attachWorker`. The first gives `{ near, far }`, the `bodies` `createPerson` takes. **Shown by:** [bilkent/own-jobs.js](../../examples/bilkent/own-jobs.js).
 
 ## Somebody of my own making who stands in a place of my world and turns to whoever comes near
 
@@ -701,7 +701,7 @@ const statue = createStatue({ ...statues.sage, shape: Promise.resolve(jobs['stat
 await statue.ready;
 ```
 
-**Gives back:** The job, for `attachWorker`. **Shown by:** [bilkent/worker.js](../../examples/bilkent/worker.js).
+**Gives back:** The job, for `attachWorker`. **Shown by:** [bilkent/own-jobs.js](../../examples/bilkent/own-jobs.js).
 
 ## Thousands of people in one draw, each in a pose of its own
 

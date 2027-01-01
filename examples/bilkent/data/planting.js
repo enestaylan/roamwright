@@ -86,7 +86,7 @@ export const LOW = {
   underwood: { plant: 'bush', size: 1, tones: [[0.075, 0.115, 0.04], [0.1, 0.13, 0.05], [0.065, 0.095, 0.055], [0.13, 0.13, 0.06]] }, // prettier-ignore
   privet: { plant: 'clipped', size: 0.95, tones: [[0.075, 0.13, 0.04], [0.085, 0.14, 0.045], [0.07, 0.12, 0.042]] }, // prettier-ignore
   tallHedge: { plant: 'clipped', size: 1.35, tones: [[0.1, 0.155, 0.045], [0.115, 0.17, 0.05], [0.09, 0.14, 0.045]] }, // prettier-ignore
-  barberry: { plant: 'bush', size: 1.15, tones: [[0.19, 0.045, 0.05], [0.16, 0.05, 0.045]] }, // prettier-ignore
+  barberry: { plant: 'bush', size: 1.15, tones: [[0.075, 0.027, 0.028], [0.06, 0.029, 0.025]] }, // prettier-ignore
   lowJuniper: { plant: 'bush', size: 1.35, tones: [[0.07, 0.115, 0.07], [0.08, 0.125, 0.085], [0.06, 0.1, 0.058]] }, // prettier-ignore
   // the one that lies over the rim of its bed, wide and in tiers
   spreadingJuniper: { plant: 'spreadingJuniper', size: 1, room: 0.3 },
@@ -477,6 +477,10 @@ export const BY_ODEON = {
   cedar: ['336.5,-738 337,-727 336.8,-705 337.4,-691 336.2,-679.5', 1.05],
   birch: ['331,-764.5 332.6,-768.5 330.4,-772 334,-761', 1],
   redPlum: ['281.4,-762.4 282.1,-665.6', 1.05],
+  // over the wall of its northern bank (16), whose earth lies up to three metres over the ground they stand on
+  spruce: ['269.7,-762.6 276.6,-766.6 266.4,-766.4', 0.62],
+  maple: ['272.4,-765.2', 0.9],
+  cypress: ['275,-764.6 278,-767.4', 0.85],
 };
 
 /** Before the pierced piers of the Faculty of Law: dark spruces as tall as its first floor, one at each bay and pier. */

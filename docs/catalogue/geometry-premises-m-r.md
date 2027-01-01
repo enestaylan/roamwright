@@ -8,6 +8,22 @@ title: geometry/premises, m-r
 
 Every module of `geometry/premises/` whose name begins with m to r, each once: what a world can take, with its smallest example and the parts that only it is made of; then the others. [All needs](README.md).
 
+## A curved outside stair along a round wall, the way up behind the rows of an open-air theatre or a stand
+
+`roundFlights` of `geometry/premises/round-flights.js` ([Parts](part.md)). A long stair that climbs round something round: behind the rows of a theatre, about a tower or a tank, along a curved quay. Straight flights of `blockFlight` follow one another on a circle with a landing at each bend. It tells the steps, the landings, the wall along its outer side and the lines of its rails; what all that is of is the caller's. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildBlock } from 'roamwright/geometry/premises/level-faces.js';
+import { roundFlights } from 'roamwright/geometry/premises/round-flights.js';
+
+const faces = new CityFaces(),
+  stair = roundFlights({ radius: 12, wide: 1.6, start: 0, to: 6, flights: 2 });
+for (const { points, up, cuts } of [...stair.steps, ...stair.landings, ...stair.wall({ high: 1 })]) buildBlock(faces, points, up, { cuts });
+```
+
+**Gives back:** `steps` and `landings` as blocks: `points` counter-clockwise from above, `up` their foot and top, `cuts` the sides at which the next goes on. `ends`, where each landing ends and how high it lies; `rises`, how many steps. `wall`, the blocks of a wall along the outer side, `high` over the edges of the steps, a number or by how far up one is, 0 to 1; `line`, `[x, y, z]` along the edges of all steps and over the landings, `across` metres from the middle, outward over 0. **Shown by:** [bilkent/odeon/behind.js](../../examples/bilkent/odeon/behind.js).
+
 ## A dormitory, a hostel or a barracks with all its floors, told as a table and not as code
 
 `residenceHouse` of `geometry/premises/residence-plan.js` ([Groups and places](place.md)). A whole residence told as data: the cuts of each floor, with rows of bedrooms that find their own walls between the windows, rooms whose use changes from floor to floor, passages open to one another, and the finish of a room by what it is for. Worker-safe.
@@ -28,7 +44,7 @@ const ground = {
 export const hostel = residenceHouse(shell, { floors: [ground] }); // rooms 101 to 104
 ```
 
-**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/dorms/inside/yurt-76.js](../../examples/bilkent/dorms/inside/yurt-76.js), [bilkent/dorms/inside/yurt-78.js](../../examples/bilkent/dorms/inside/yurt-78.js).
+**Gives back:** A plan for `readBuilding`. **Shown by:** [bilkent/dorms/inside/singles.js](../../examples/bilkent/dorms/inside/singles.js), [bilkent/dorms/inside/yurt-77.js](../../examples/bilkent/dorms/inside/yurt-77.js).
 
 ## A floor a few steps up within a room, with a low wall along its edge
 
@@ -230,7 +246,7 @@ theatre.build(faces);
 theatre.seats[0]; // { x, y, z, yaw }: where one sits, looking at the middle
 ```
 
-**Gives back:** `rows` from the lowest up, `y` what one stands on; `top` where the highest thing ends outward and the level there; `solids` for `createPrismField`. **Shown by:** [bilkent/odeon/figures.js](../../examples/bilkent/odeon/figures.js).
+**Gives back:** `rows` from the lowest up, `y` what one stands on; `entries`, the gallery's doors clear of their piers; `top` where the highest thing ends outward and the level there; `solids` for `createPrismField`. **Shown by:** [bilkent/odeon/figures.js](../../examples/bilkent/odeon/figures.js).
 
 ## Daylight from above in a room under a flat roof
 
@@ -304,7 +320,7 @@ const rooms = {
 export const hostel = openShell(shell, { 0: { rooms } });
 ```
 
-**Gives back:** From the smaller to the larger, both ends among them. **Shown by:** [bilkent/data/yurt-76.js](../../examples/bilkent/data/yurt-76.js).
+**Gives back:** From the smaller to the larger, both ends among them. **Shown by:** [bilkent/data/single-rooms.js](../../examples/bilkent/data/single-rooms.js), [bilkent/data/yurt-75.js](../../examples/bilkent/data/yurt-75.js).
 
 ## The floor, walls, ceiling and stairs of a room told in a plan
 
@@ -330,7 +346,7 @@ scene.add(cityMesh(faces, createCityMaterial(cityUniforms())));
 **Made of:**
 
 - `geometry/premises/partition-faces.js`: What parts two rooms and is looked through: a wall of glass between posts, with solid panels at its foot if it is told some, and a row of framed windows in a plain wall.
-- `geometry/premises/stair-rail-faces.js`: A rail of a stair as faces: its round hand, the bars that run under it round every bend, and its posts; a closed sheet or panes in their place; or the hand alone, on brackets along a wall.
+- `geometry/premises/stair-rail-faces.js`: A rail of a stair as faces: its round hand, the straight bars between posts under it, and its posts; a closed sheet or panes in their place; or the hand alone, on brackets along a wall.
 
 ## The furniture of a room told in a plan
 

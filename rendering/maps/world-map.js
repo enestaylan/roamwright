@@ -175,7 +175,7 @@ const PALE = 170, // of 255: ground this light takes dark names
 const namesOver = ({ low }) => (low && (low[0] + low[1] + low[2]) / 3 > PALE ? DARK_NAMES : null);
 
 /**
- * Makes a world's map. Call it while the world loads: the land's sheet is painted here.
+ * Makes a world's map. Call it while the world loads: the land's sheet is painted here, unless it is to be painted later.
  *
  * @param {object} options
  * @param {object} [options.land] The land, as {@link rendering/maps/map-land!makeMapLand | makeMapLand} takes it: its name, its height function
@@ -217,6 +217,7 @@ const namesOver = ({ low }) => (low && (low[0] + low[1] + low[2]) / 3 > PALE ? D
  * @param {object} [options.frame] A panel of the page's own, in place of `createPanelFrame`'s: `{ element, body, title, sub, isOpen, open,
  *   close }`.
  * @param {() => boolean} [options.mayOpen] Whether the key and the small map open it just now.
+ * @param {boolean} [options.paintsLater=false] Whether the land's sheet waits for `paintAhead`, as on a page with more urgent things to do; it is painted at once where the map is drawn before.
  * @param {() => boolean} [options.mayWarm] Whether an atlas may be readied just now.
  * @param {object} [options.state] The map's record (`createMapState`) and `panel` (`createMapPanel`), where other modules share them.
  * @param {object} [options.panel]
@@ -226,7 +227,7 @@ const namesOver = ({ low }) => (low && (low[0] + low[1] + low[2]) / 3 > PALE ? D
  * @returns {{ element: HTMLElement, elements: object, state: object, panel: object, list: object, isOpen: () => boolean, open: () => void,
  *   close: () => void, toggle: () => void, opened: () => void, update: (seconds: number) => void, show: (place: object) => void, setDay: (day: number) => void,
  *   key: (event: KeyboardEvent) => boolean, resized: () => void, dispose: () => void }} `show` picks a place on its sheet; `setDay` tells it how light the day is, 0 to 1; `opened` is called
- *   by a page that opens a frame of its own; `key` works a key pressed while it is open, for a page that hears them itself.
+ *   by a page that opens a frame of its own; `paintAhead(breathe)` paints the land's sheet a step at a time, `breathe` waited for between two; `key` works a key pressed while it is open, for a page that hears them itself.
  */
 export function createWorldMap({
   land = null,
@@ -254,6 +255,7 @@ export function createWorldMap({
   credits = [],
   mayOpen = () => true,
   mayWarm = () => true,
+  paintsLater = false,
   host = globalThis,
   stage = createStageView(host),
   mount = host.document.body,
@@ -271,6 +273,7 @@ export function createWorldMap({
     const landmarks = places.filter(({ kind = 'landmark' }) => kind === 'landmark').length,
       known = places.map(place => ({ kind: 'landmark', ...(landmarks <= NAMED_WHOLE && { iso: true }), ...place })); // `iso`: named at every zoom
     state.land = makeMapLand(land, { places: known, spaces, colours, host });
+    if (!paintsLater) void state.land.base;
   }
   const where = typeof visitor === 'function' ? visitor : () => visitor?.where() ?? null,
     leads = travel ?? (visitor?.arrive ? to => visitor.arrive(to) : null),
@@ -488,6 +491,7 @@ export function createWorldMap({
     panel,
     list,
     warmer,
+    paintAhead: async breathe => state.land?.paintAhead?.(breathe),
     isOpen: frame.isOpen,
     open: frame.open,
     close: frame.close,
