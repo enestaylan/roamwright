@@ -20,6 +20,7 @@ import { GLOSS, SIDE, SURFACE } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { rectangleCorners } from '../../math/plane/rectangles.js';
 import { roundOutline } from '../ground/basin.js';
+import { guardHouseSolids } from './guard-house.js';
 import { boomSolids } from './parking-boom.js';
 import { layWriting, textWidth } from './sign-letters.js';
 
@@ -190,7 +191,7 @@ export const DRIVE_THINGS = Object.freeze({
 });
 
 /**
- * Stands the things of a gate and tells what one cannot walk through: what its row's `solid` says, and of a barrier without one its cabinet and its arm.
+ * Stands the things of a gate and tells what one cannot walk through: what its row's `solid` says, and of a barrier without one its cabinet and its arm. A guardHouse without one uses guardHouseSolids for the house and its platform.
  *
  * @param {object[]} rows Rows of `buildFitting`; `solid` is half its breadth, half its depth and its height, metres, where it stops one.
  * @param {(row: object) => object} stand Stands one and gives it back with its height, as `standFitting` does.
@@ -199,6 +200,7 @@ export const DRIVE_THINGS = Object.freeze({
 export const standWithSolids = (rows, stand) =>
   rows.flatMap(({ solid, ...row }) => {
     const stood = stand(row);
+    if (!solid && row.kind === 'guardHouse') return guardHouseSolids(stood);
     if (!solid) return row.kind === 'boom' ? boomSolids(stood) : [];
     const [wide, deep, high] = solid,
       points = rectangleCorners(stood.x, stood.z, wide * 2, deep * 2, Math.atan2(-row.az, row.ax));
@@ -213,5 +215,5 @@ export const standWithSolids = (rows, stand) =>
  */
 export const roomAround = (rows, room = 4) =>
   rows
-    .filter(({ kind, solid }) => solid || kind === 'boom')
+    .filter(({ kind, solid }) => solid || kind === 'boom' || kind === 'guardHouse')
     .map(({ x, z, ax, az, long = 0, room: own = room }) => roundOutline(x + (ax * long) / 2, z + (az * long) / 2, long / 2 + own));

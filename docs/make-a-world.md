@@ -850,6 +850,24 @@ A `floodlight` looks towards the road. Its `wide` is the width of one head in me
 
 At the entrance, give `standFitting` a `boom` with its cabinet at `x, z` and its arm pointing along `ax, az`. Set `size` to the cabinet width, depth and height in metres, `long` to the arm length and `open` to its angle above horizontal in radians. A `stripe` of 0.2 gives short reflectors. Set `beacon` and `pad` to colours for a lamp and concrete foot, and `rest: true` to keep the fork when raised. Pass the returned row to `boomSolids(row)` from `geometry/towns/parking-boom.js` for the obstacles. Use the moving barrier machine on a drive where cars have to pass.
 
+At a staffed gate, `standFitting` keeps the floor of a prefabricated `guardCabin` level while the skids meet the slope. For a masonry `guardHouse`, set `platform: { high: 0.45, steps: { side: 'front', at: 0, wide: 1.4 }, rail: {} }` for a raised landing with a centred stair. Its height is measured from the drive at the centre of the bottom riser. Choose enough height to clear the uphill ground. `guardStairFoot(house)` gives the point on the drive as `[x, z]` in metres. Pass the returned row to `guardHouseSolids` from `geometry/towns/guard-house.js`. It gives the walls, landing, treads and railing in world metres, leaving the stair opening clear. The place helper `standWithSolids` does this for each house unless its row supplies a `solid`.
+
+A `barrierCabinet` can carry two cameras. Set `cameras: { side: -1, apart: 0.36, reach: 0.21 }` on its row for a left-facing pair, or use `side: 1` for the right. Spacing and projection are in metres. Set `colour` and `lens` inside `cameras` for the hood and glass in sRGB.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { standFitting } from 'roamwright/geometry/towns/feet-on-ground.js';
+import { guardHouseSolids, guardStairFoot } from 'roamwright/geometry/towns/guard-house.js';
+
+const faces = new CityFaces(),
+  ground = { heightAt: x => 0.01 * x },
+  platform = { high: 0.45, steps: { side: 'front', at: 0, wide: 1.4 }, rail: {} },
+  house = standFitting(faces, { kind: 'guardHouse', x: 0, z: 0, ax: 1, az: 0, pick: 0.5, platform, doors: { front: [[0.4, 0.6]] } }, ground),
+  solids = guardHouseSolids(house),
+  [x, z] = guardStairFoot(house);
+standFitting(faces, { kind: 'barrierCabinet', x: 4, z: 0, ax: 1, az: 0, pick: 0.5, beacon: 0xd8281c, cameras: { side: -1, apart: 0.36 } }, ground);
+```
+
 For a narrow lot, `carPark({ points, aisles, parallel: true })` parks cars in line along each aisle. The optional `bay: [5.6, 2.4]` gives metres along the aisle and out from it. The returned `way` points along the parked car.
 
 Pass `carsInBays(bays, { heightAt })` as `standing` to `createLineRoad`. It samples the ground under the tyres once, so the car and its shadow follow the slope both along the bay (`pitch`) and across it (`look.bank`, radians uphill towards local +x).
