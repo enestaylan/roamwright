@@ -29,7 +29,11 @@ const HIDDEN_FOR = 1000, // milliseconds a thing must have been hidden for befor
 
 const systems = new WeakMap();
 
-/** What watches over a scene, if anything does: a mirror has its own camera watched by it. @param {THREE.Scene} scene */
+/**
+ * A mirror has its own camera watched by what watches over the scene it mirrors.
+ * @param {THREE.Scene} scene
+ * @returns {ReturnType<typeof createBehindOthers> | null} What watches over it, if anything does.
+ */
 export const behindOthersOf = scene => systems.get(scene) ?? null;
 
 const _box = new THREE.Box3(),
@@ -37,13 +41,15 @@ const _box = new THREE.Box3(),
 
 // The box a thing stands in, in the world; null where nobody can say, or where its stuff is drawn whatever stands before it.
 function boxOf(object, material) {
-  if (!object.isMesh || object.isSkinnedMesh || !object.frustumCulled || !material.depthTest || material.depthFunc === THREE.GreaterDepth)
-    return null;
-  const { geometry } = object,
-    box = object.boundingBox ?? (object.boundingSphere || object.isInstancedMesh ? null : geometry.boundingBox);
-  if (box) return box.isEmpty() ? null : _box.copy(box).applyMatrix4(object.matrixWorld);
-  const sphere = object.isInstancedMesh ? object.boundingSphere : geometry.boundingSphere; // (a batch's may grow)
-  return sphere?.radius > 0 ? sphere.getBoundingBox(_box).applyMatrix4(object.matrixWorld) : null;
+  if (!object.isMesh || object.isSkinnedMesh || !material.depthTest || material.depthFunc === THREE.GreaterDepth) return null;
+  const { geometry, matrixWorld } = object,
+    { mirrorBounds } = object.userData;
+  if (mirrorBounds) return mirrorBounds.radius > 0 ? mirrorBounds.getBoundingBox(_box) : null; // (copies that change, in the world)
+  if (!object.frustumCulled) return null;
+  const box = object.boundingBox ?? (object.isInstancedMesh ? null : geometry.boundingBox);
+  if (box) return box.isEmpty() ? null : _box.copy(box).applyMatrix4(matrixWorld);
+  const sphere = object.isInstancedMesh ? object.boundingSphere : geometry.boundingSphere;
+  return sphere?.radius > 0 ? sphere.getBoundingBox(_box).applyMatrix4(matrixWorld) : null;
 }
 
 /**
@@ -142,7 +148,7 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
     if (view?.camera !== camera || !view.ask.length) return;
     const { program } = renderer.properties.get(material).currentProgram,
       at = places.get(program) ?? places.set(program, gl.getUniformLocation(program, 'uCorners')).get(program),
-      { elements: e } = camera.matrixWorldInverse,
+      { elements: into } = camera.matrixWorldInverse, // the third row: how far before the eye
       { from, grow, growUp, asked } = view;
     for (const thing of view.ask) {
       const box = boxOf(thing.object, thing.material);
@@ -153,7 +159,11 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
         more = ROOM + grow * off,
         [hx, hy, hz] = [max.x - x + more, max.y - y + ROOM + growUp * off, max.z - z + more];
       // one that reaches up to the eye is in view
-      if (-(e[2] * x + e[6] * y + e[10] * z + e[14]) - (Math.abs(e[2]) * hx + Math.abs(e[6]) * hy + Math.abs(e[10]) * hz) < camera.near) {
+      if (
+        -(into[2] * x + into[6] * y + into[10] * z + into[14]) -
+          (Math.abs(into[2]) * hx + Math.abs(into[6]) * hy + Math.abs(into[10]) * hz) <
+        camera.near
+      ) {
         thing.since = Infinity;
         continue;
       }
