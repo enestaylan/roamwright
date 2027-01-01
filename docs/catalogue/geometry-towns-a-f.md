@@ -1826,9 +1826,9 @@ strewBeside(kerb, { kind: 'bags', every: 14, back: [0.4, 0.6], turns: 0.2, taken
 
 **Gives back:** `[x, z, yaw]` of each: it looks over the line. **Shown by:** [istanbul-1580/quay.js](../../examples/istanbul-1580/quay.js), [istanbul-today/birds.js](../../examples/istanbul-today/birds.js).
 
-## To know whether a place is clear of streets and houses
+## To know whether a place is clear of streets, houses and isolated objects
 
-`clearGround` of `geometry/towns/clear-ground.js` ([Parts](part.md)). Where there is still room between a town's streets and houses, for whatever is planned round them: a skyline, trees, stalls. Worker-safe.
+`clearGround` of `geometry/towns/clear-ground.js` ([Parts](part.md)). Where there is still room between a town's streets, houses and individual trees or posts. Worker-safe.
 
 ```js
 import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
@@ -1836,8 +1836,10 @@ import { clearGround } from 'roamwright/geometry/towns/clear-ground.js';
 const isFree = clearGround({
   roads: [{ width: 20, line: [[-50, 0], [50, 0]] }],
   houses: [{ footprint: [[0, 40], [20, 40], [20, 20], [0, 20]] }],
+  points: [{ x: -20, z: 30 }], pointRoom: 2,
 });
 isFree(0, 8); // false: on the road
+isFree(-19, 30); // false: within two metres of the tree
 isFree(-2, 30, 1); // a narrow object needs only a metre beside the house
 isFree(-40, 60); // true
 ```

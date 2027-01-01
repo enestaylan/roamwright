@@ -3,7 +3,7 @@
  * read this.
  * @module
  */
-import { insideFootprints, PointBuckets } from 'roamwright/geometry/ground/point-buckets.js';
+import { insideFootprints } from 'roamwright/geometry/ground/point-buckets.js';
 import { countryTrees } from 'roamwright/geometry/land/country-patches.js';
 import { createNaturalCover } from 'roamwright/geometry/land/natural-cover.js';
 import { LAND_COVERS } from 'roamwright/geometry/land/land-cover-picture.js';
@@ -36,24 +36,17 @@ const LOOKS = ['villa', 'flats', 'tower', 'office', 'public', 'works', 'mosque']
 const lines = (text, axes = 2, unit = 2) => readPackedLines(text, axes, 1).map(line => line.map(at => at.map(value => value * unit))),
   rows = (text, axes) => readPackedLines(text, axes, 1)[0];
 
-// Within the campus's own land, past where one can go: the open slopes among its roads and houses are planted too.
-function openSlopes(onSite) {
-  const { away, reach } = BORDER.border,
-    outlines = [...PLAIN.map(({ points }) => points), ...openPlaces(), ...PLANTATIONS.map(({ points }) => points)],
-    // The verge has its own row four metres off the asphalt. Leave two metres round those trees and the lone ones.
-    singles = new PointBuckets(countryTrees({ ...SCATTER, inside: () => false }), 32),
-    isClear = clearGround({
-      verge: 4 + TREE_ROOM,
-      roads: [...ROUND_ROADS, ...FAR_ROADS],
-      houses: outlines.map(footprint => ({ footprint })),
-    });
-  return (x, z, kind) =>
-    kind !== 'wood' &&
-    away(x, z) > reach + NEAREST &&
-    !onSite(x, z) &&
-    isClear(x, z) &&
-    !singles.some(x, z, TREE_ROOM, tree => Math.hypot(x - tree.x, z - tree.z) < TREE_ROOM);
-}
+// The avenue trees stand four metres off the asphalt. Keep the same room round them as round the lone pines.
+const openSlopes = () =>
+  clearGround({
+    verge: 4 + TREE_ROOM,
+    roads: [...ROUND_ROADS, ...FAR_ROADS],
+    houses: [...PLAIN.map(({ points }) => points), ...openPlaces(), ...PLANTATIONS.map(({ points }) => points)].map(footprint => ({
+      footprint,
+    })),
+    points: countryTrees({ ...SCATTER, inside: () => false }),
+    pointRoom: TREE_ROOM,
+  });
 
 /**
  * Reads the packed data and gives the hills, the ground's cover, the roads, the houses and the horizon, in metres from the main square.
@@ -63,6 +56,8 @@ function openSlopes(onSite) {
 export function aroundCampus() {
   const { hole, reach, colour } = COUNTRY,
     onSite = insideFootprints(SITE_COVER.map(({ points }) => points)),
+    isClear = openSlopes(),
+    { away, reach: border } = BORDER.border,
     wide = nestedHeights(
       RELIEF.map(({ step, values, ...grid }) => ({ ...grid, values: Float32Array.from(readPackedLines(values, 1, 1).flat(2), value => value * step) })), // prettier-ignore
     ),
@@ -101,7 +96,7 @@ export function aroundCampus() {
       })),
     },
     woods: {
-      inside: openSlopes(onSite),
+      inside: (x, z, kind) => kind !== 'wood' && away(x, z) > border + NEAREST && !onSite(x, z) && isClear(x, z),
       growth: { ...FAR_GROWTH, green: 0.05 },
       // young black pines, knee-high to some six metres, in the plantings of many years (around/42, 44, 53)
       planted: { ...FAR_PLANTED, share: 0.62, from: 0, on: ['scrub', 'green'], ages: [1.6, 6.5], broken: 0.3 },

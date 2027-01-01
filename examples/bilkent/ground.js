@@ -36,7 +36,7 @@ import { junctionAreas } from './center/junctions.js';
 import { centerGrounds } from './center/grounds.js';
 import { islandAreas, wedgeCover } from './gate-circle-ground.js';
 import { LIBRARY_PASSAGE } from './center/library-bed.js';
-import { DRY, LAND, MOWN, SOUTH_FIELD, countryAreas, countryCover, dryCover, isBeyond } from './country.js';
+import { DRY, DRY_COVER, LAND, MOWN, SOUTH_FIELD, countryAreas, countryCover, isBeyond } from './country.js';
 import { DRY_GROUND, PALE_ASPHALT, WORKS_GROUND } from './data/dry-ground.js';
 import { LAID_BARE, SINCE_TRACKS, SITE_COVER } from './data/since-the-map.js';
 import {
@@ -222,7 +222,7 @@ const grassOfCampus = () =>
   createNaturalCover({
     ...{ country: 'lawn', seed: 7, held: CELL, tones: MOWN },
     areas: [
-      ...dryCover(),
+      ...DRY_COVER,
       ...woodBeds,
       // The verge is worn to earth under the ash trees behind the uphill stop.
       { x: 5, z: -224, radius: 8, soft: 4, dry: 0.94, damp: 0.02, worn: 0.8 },
