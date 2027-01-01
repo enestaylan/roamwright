@@ -115,9 +115,24 @@ export async function doorsFlownAt({ many, seed }) {
   return shut;
 }
 
-/** Lay a sample at the world's own view or between two views, clear of buildings and water. */
-export async function standForSample({ name, place, eye, look, level, hour, fov, usual, banks, within }) {
-  const { camera, ground, sky, views, spaces } = window.world,
+/**
+ * Lay a sample at the world's own view or between two views, clear of buildings and water.
+ * @param {object} view The named view or an interpolated spot.
+ * @param {string} view.name Name for reporting a timeout.
+ * @param {string} [view.place] Which place to prepare, including its skyline.
+ * @param {number[]} view.eye Camera position in metres.
+ * @param {number[]} view.look Target in metres.
+ * @param {number} [view.level] Height in metres from which both elevations are measured.
+ * @param {number} [view.hour] Local hour.
+ * @param {number} [view.fov] Vertical angle in degrees.
+ * @param {number} view.usual Default vertical angle in degrees.
+ * @param {number[][]} [view.banks] Nearby dry positions in metres for an interpolated spot.
+ * @param {number} view.within Milliseconds allowed to prepare the view.
+ * @returns {Promise<void>} Resolves when the camera is in place.
+ */
+export async function standForSample(view) {
+  const { name, place, eye, look, level, hour, fov, usual, banks, within } = view,
+    { camera, ground, sky, views, spaces } = window.world,
     stand = views.standAt({ eye, look, level }), // as the world itself lays its views, over the sea where there is one
     overWater = ([x, y, z]) => {
       // a flat bed well below the nearest view on dry land is a river's or a sea's: the eye stands over the water, as high as that bank
