@@ -222,7 +222,7 @@ await wait(new Promise(resolve => setTimeout(resolve, 10))); // too soon for a b
 wait(null); // null: all stands there already
 ```
 
-**Gives back:** Takes what is waited for and gives it back; the last asked for alone is told.
+**Gives back:** Null for an immediate arrival. A wait resolves to true on arrival, false when another destination supersedes it or the page closes.
 
 ## An arrival whose first view is whole when the dark lifts
 

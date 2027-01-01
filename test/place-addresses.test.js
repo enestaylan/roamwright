@@ -306,3 +306,16 @@ test('where the ground is still to be laid finely, one is set down when it lies,
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.deepEqual(seen.slice(1), [300]);
 });
+
+test('tree clearance counts metres from each candidate eye along the view', () => {
+  const seen = [];
+  const isFree = (x, z, room, gone) => {
+    seen.push(gone);
+    return !(x > 10 && gone > 1 && gone <= 3);
+  };
+  const stand = createPlaceStands({ spaces: land(), towards: { x: 100, z: 0 }, isFree })(MILL);
+  assert.ok(stand.eye[0] < 14, 'low branches in the first steps hide the mill');
+  assert.equal(seen[0], 0);
+  assert.ok(seen.filter(distance => distance === 0).length > 1);
+  assert.ok(seen.some(distance => distance > 3));
+});

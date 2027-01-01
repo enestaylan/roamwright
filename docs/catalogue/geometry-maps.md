@@ -53,6 +53,23 @@ place.faults; // what in the map cannot be so, each in words
 - `geometry/maps/map-land.js`: The ground of a real place as a land that can be baked, drawn, walked on and mapped: `createMapGround` read once into a sheet of heights and colours (`createLand`).
 - `geometry/maps/map-place-jobs.js`: The long work of a place made from map data, as jobs for a worker.
 
+## A view clear of low branches when arriving in a wood
+
+`treeStems` of `geometry/maps/map-woods.js` ([Groups and places](place.md)). Trees where a map has open ground: woods that thicken and thin out, and a tree here and there between them, never in a street, in the water or in a house. Open map data knows a wood, if at all, as an outline; where each tree stands is made up here, a square of the place at a time, so that workers can share the work and a square asked for alone is the same as in its row. Worker-safe.
+
+```js
+import { clearOfSigns, treeClearance, treeRows, treeStems } from 'roamwright/geometry/maps/map-woods.js';
+
+treeStems([0, 2, 8, 1, 0.4], { r: 3 }); // [{ x: 0, z: 8, r: 3 }] for standWoodsAmong's things
+clearOfSigns([0, 2, 8, 1, 0.4], [{ x: 2, z: 8, ax: 1, az: 0 }]); // empty: its leaves would grow through the plate
+const isFree = treeClearance([0, 2, 8, 1, 0.4], { reachOf: () => 4 });
+isFree(3, 8, 2.6, 0); // false: the trunk is clear but the eye is in the leaves
+const line = [[0, 0], [0, -50], [20, -80]];
+treeRows([{ line, aside: 6, apart: 5, kinds: ['ash', 'poplar'] }]); // on the right, round the bend
+```
+
+**Gives back:** Circles for the `things` list of `standWoodsAmong`. **Shown by:** [bilkent/center/hill-trees.js](../../examples/bilkent/center/hill-trees.js), [bilkent/standing.js](../../examples/bilkent/standing.js).
+
 ## Cars on the roads of a real map, one-way carriageways and scraps of road among them
 
 `planRoads` of `geometry/maps/road-plan.js` ([Groups and places](place.md)). The roads of a real map as a plan that is driven on: where they meet, which carriageway goes which way, how many lanes each has, and the places at which one slows: bends, humps and crossings. `streetLanes` (motion/towns/street-lanes.js) makes the lanes of it, as of the plan of an invented town. A map breaks a road wherever anything changes and joins two carriageways by scraps of a few metres: here the pieces of a road are one again, and what lies within a few metres is one junction. Worker-safe.
@@ -91,21 +108,6 @@ const [house] = planMapBuildings({ footprints: data.footprints, place }); // its
 ```
 
 **Gives back:** One for each footprint, in their order.
-
-## Plant rows of trees and shrubs along a road through existing woods
-
-`treeStems` of `geometry/maps/map-woods.js` ([Groups and places](place.md)). Trees where a map has open ground: woods that thicken and thin out, and a tree here and there between them, never in a street, in the water or in a house. Open map data knows a wood, if at all, as an outline; where each tree stands is made up here, a square of the place at a time, so that workers can share the work and a square asked for alone is the same as in its row. Worker-safe.
-
-```js
-import { clearOfSigns, treeRows, treeStems } from 'roamwright/geometry/maps/map-woods.js';
-
-treeStems([0, 2, 8, 1, 0.4], { r: 3 }); // [{ x: 0, z: 8, r: 3 }] for standWoodsAmong's things
-clearOfSigns([0, 2, 8, 1, 0.4], [{ x: 2, z: 8, ax: 1, az: 0 }]); // empty: its leaves would grow through the plate
-const line = [[0, 0], [0, -50], [20, -80]];
-treeRows([{ line, aside: 6, apart: 5, kinds: ['ash', 'poplar'] }]); // on the right, round the bend
-```
-
-**Gives back:** Circles for the `things` list of `standWoodsAmong`. **Shown by:** [bilkent/center/hill-trees.js](../../examples/bilkent/center/hill-trees.js), [bilkent/standing.js](../../examples/bilkent/standing.js).
 
 ## Smooth ground out of a coarse grid of measured heights
 

@@ -131,6 +131,7 @@ export const grownTreeKind = (workers, name, told) =>
  * @param {object} options
  * @param {THREE.Object3D} options.parent - Where the meshes are added.
  * @param {THREE.PerspectiveCamera} options.camera - The viewer.
+ * @param {(rows: Float32Array[]) => void} [options.onTrees] Receives the measured rows followed by the generated tiles once, before they stand. For shade on the things among them.
  * @param {(TreeKind | (() => TreeKind | Promise<TreeKind>))[]} options.kinds - The trees of the country, or functions that grow them, called a frame apart, or have a worker do it (`grownTreeKind`).
  *   A wood is mostly of one kind, those that stand beside each other in this list mixing most; a measured tree is of the first.
  * @param {THREE.Material} options.material - What they are drawn with.
@@ -151,6 +152,7 @@ export function standPlaceTrees(
     parent,
     camera,
     kinds,
+    onTrees,
     material,
     seed = 0,
     reach = {},
@@ -227,7 +229,9 @@ export function standPlaceTrees(
   async function standAll() {
     const measured = Float32Array.from(place.trees.flatMap(({ x, z }) => [x, 0, z, 1.1, 0])),
       asked = await Promise.all(place.tiles.map(({ index }) => place.treesOf(index)));
-    return overFrames(stand(await growing, [measured, ...asked]));
+    const rows = [measured, ...asked];
+    onTrees?.(rows);
+    return overFrames(stand(await growing, rows));
   }
   const ready = standAll();
   async function standFarther() {
