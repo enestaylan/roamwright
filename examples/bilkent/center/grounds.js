@@ -164,7 +164,7 @@ export const centerGrounds = {
     ...park.lots.flatMap(lot => lot.marks),
     ...service.staff.marks,
   ],
-  grades: [...service.grades, { points: PLOT, y: FLOOR - 0.12, blend: 13 }, { points: BAY, y: FLOOR - 0.22, blend: 4 }],
+  grades: [...park.grades, ...service.grades, { points: PLOT, y: FLOOR - 0.12, blend: 13 }, { points: BAY, y: FLOOR - 0.22, blend: 4 }],
   // Moving the cars between the four lots leaves each a quarter full.
   taken: [0.25, 0.25],
   bays: [...rows.flatMap(row => row.bays), ...service.staff.bays, ...park.lots.flatMap(lot => lot.bays)],
