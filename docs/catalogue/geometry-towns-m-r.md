@@ -939,7 +939,7 @@ const rock = layStone(near, { x: 3, z: 4, wide: 1.5, kind: 'field', heightAt: x 
 if (rock) solids.push(rock);
 ```
 
-**Gives back:** Near and distant parts for buildQuarterGrounds and the stones that bar the way. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js).
+**Gives back:** Near and distant parts for buildQuarterGrounds and the stones that bar the way. **Shown by:** [bilkent/estates/work.js](../../examples/bilkent/estates/work.js), [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## Old graves in the open: leaning headstones, sunken mounds, cairns
 
