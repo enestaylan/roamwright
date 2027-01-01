@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MeshStandardMaterial, ShaderLib } from 'three';
+import { createCityMaterial } from '../rendering/towns/city-material.js';
 import { createPaneNet } from '../rendering/materials/pane-net.js';
 import { floodShader, floodsRound, floodWash } from '../rendering/light/flood-light.js';
 
@@ -50,4 +51,19 @@ test('a wash follows the hour across moving bodies and thin glass without replac
   assert.notEqual(key, solid.customProgramCacheKey());
   assert.doesNotMatch(compile(solid).fragmentShader, /uFloodThrough|uFloodMin/);
   assert.notEqual(solid.customProgramCacheKey(), floodWash([...lamps, ...lamps])(createPaneNet()).customProgramCacheKey());
+});
+
+test('a flood washes each copy in the surrounding mesh while its grain stays local', () => {
+  const compile = floods => {
+    const shader = { ...ShaderLib.standard, uniforms: {} };
+    createCityMaterial({}, { floods }).onBeforeCompile(shader);
+    return shader;
+  };
+  const lit = compile([{ at: [4, 6, 1], to: [2, 1, -1] }]);
+  assert.match(lit.vertexShader, /vL = position \* iS/);
+  assert.match(lit.vertexShader, /vFloodPosition = \(instanceMatrix \* vec4\(transformed, 1.0\)\).xyz/);
+  assert.match(lit.vertexShader, /vFloodNormal = mat3\(instanceMatrix\) \* \(vLN \/ \(iS \* iS\)\)/);
+  assert.match(lit.fragmentShader, /floodsOn\(vFloodPosition, normalize\(vFloodNormal\)\)/);
+  const plain = compile();
+  assert.doesNotMatch(plain.vertexShader + plain.fragmentShader, /vFlood/);
 });

@@ -298,6 +298,26 @@ export const backLight = (sky, cloth = null) => /* glsl */ `{
     reflectedLight.indirectDiffuse *= mix(mix(${cloth ? throughCloth(cloth) : 'uCovered'}, vec3(${STREET.map(glslOf)}), uNight), vec3(1.0), open) * mix(uSkylight, vec3(1.1, 1.0, 0.88), uNight) * unglow(normalize(vLN));
   }`;
 
+// The grain stays on each piece. A flood stands in the frame shared by all
+// copies, so rotate the face and undo its stretch before measuring incidence.
+const floodVaryings = /* glsl */ `
+varying vec3 vFloodPosition, vFloodNormal;
+`;
+const floodVertex = {
+  declarations: cityVertex.declarations + floodVaryings,
+  assign:
+    cityVertex.assign +
+    /* glsl */ `
+#ifdef USE_INSTANCING
+  vFloodPosition = (instanceMatrix * vec4(transformed, 1.0)).xyz;
+  vFloodNormal = mat3(instanceMatrix) * (vLN / (iS * iS));
+#else
+  vFloodPosition = vL;
+  vFloodNormal = vLN;
+#endif
+`,
+};
+
 // The light: less of the sky where houses hide it, what they throw back instead, and the lamps' by night; `floods`: the floodlights' besides.
 const lightOf = (floods, cloth) => /* glsl */ `
 #include <lights_fragment_end>
@@ -339,7 +359,7 @@ const lightOf = (floods, cloth) => /* glsl */ `
           shone += (vec3(2.6, 2.5, 2.25) * beam.r + vec3(3.4, 0.11, 0.06) * beam.g + vec3(2.4, 0.9, 0.06) * beam.b) * uLampColour.g * ${glslOf(1 / LAMPS[1])} * exp(-height * 0.9) * mix(0.7, 1.0, up) * ends;
         }
       }
-      ${floods ? `shone += ${floods.light('vL', 'way')};` : ''}
+      ${floods ? `shone += ${floods.light('vFloodPosition', 'normalize(vFloodNormal)')};` : ''}
       shone *= uNight;
       reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * (1.0 - 0.7 * cityPool) * (1.0 - 0.35 * cityWetness) * (shone + (vec3(0.13, 0.14, 0.2) * mix(0.5, 1.0, citySky) + lampSpillAt(vL, height, way)) * uNight);
       reflectedLight.directSpecular += shone * 0.012 * (1.0 - roughnessFactor);
@@ -352,7 +372,7 @@ const lightOf = (floods, cloth) => /* glsl */ `
  * @param {ReturnType<typeof cityUniforms>} uniforms What the town's materials share.
  * @param {object} [options]
  * @param {boolean} [options.over=false] For faces that lie on others, as paint on a road: drawn a hair nearer to the eye.
- * @param {readonly import('../light/flood-light.js').Flood[]} [options.floods] The floodlights that wash what is made of it by night, as a tower's.
+ * @param {readonly import('../light/flood-light.js').Flood[]} [options.floods] The floodlights that wash the surface by night. Place them in mesh coordinates. Each instance catches the light at its own position and angle.
  * @param {readonly number[] | null} [options.cloth=null] For what stands under a stretched, light cloth: red, green and blue, linear, that the cloth lets through or throws back of the
  *   light that falls on it. What is laid with `roofed` (geometry/builder/roofed-faces.js) then has the cloth's own even light in place of the sky it cannot see, whatever the sky's colour is.
  * @returns {THREE.MeshStandardMaterial} The material, for geometry with `aPaint`, `aAlong` and `aKind`.
@@ -365,8 +385,9 @@ export function createCityMaterial(uniforms, { over = false, floods, cloth = nul
   const material = createProjectedMaterial(parameters, {
     cacheKey: `city-surface${flooded ? `-flooded-${floods.length}` : ''}${cloth ? `-cloth-${cloth}` : ''}`,
     uniforms: flooded ? { ...uniforms, ...flooded.uniforms } : uniforms,
-    vertex: cityVertex,
-    declarations: projectedVaryings + cityDeclarations + screenLightRead + sunShadeRead + (flooded ? flooded.declarations : ''),
+    vertex: flooded ? floodVertex : cityVertex,
+    declarations:
+      projectedVaryings + cityDeclarations + screenLightRead + sunShadeRead + (flooded ? floodVaryings + flooded.declarations : ''),
     color: cityColour,
     normal: `float cityHeight = gH * cityStands * (1.0 - cityPool);${relief}${wornNormal}`,
     finish(shader) {
