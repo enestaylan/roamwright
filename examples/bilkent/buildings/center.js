@@ -33,8 +33,9 @@ const SIDEWAYS = Math.PI / 2,
   ],
   WALNUT = 0x6d4a30;
 
-const TILES = { surface: 'flags', seed: 60, colour: 0x968d80, wear: 0.3 }, // grey-beige stoneware, 60 cm
-  STRIPED = { surface: 'granite', colour: 0xd9cfbd, wear: 0.2, stripes: { surface: 'granite', colour: 0x43332b, wide: [1.5, 1.5], along: 'x' } }, // prettier-ignore
+const TILES = { surface: 'flags', seed: 60, colour: 0x8f8e8c, wear: 0.3 }, // grey stoneware, 60 cm (inside/117)
+  // Inside/118: eleven bands across the nine-metre walk.
+  STRIPED = { surface: 'granite', colour: 0xd9cfbd, wear: 0.2, stripes: { surface: 'granite', colour: 0x7a6056, wide: (NEW[1] - NEW[0]) / 11, along: 'x' } }, // prettier-ignore
   paint = (colour, more) => ({ surface: 'paint', colour, ...more }),
   // the glazed street: white steel under the roof, boards over the shops
   STREET_ROOM = {
@@ -239,7 +240,9 @@ const PLAIN = { ...STREET_ROOM, dress: null },
       },
     ],
     things: [
-      ...[[GABLE.from, SIDEWAYS], [GABLE.to, -SIDEWAYS]].map(([x, yaw]) => ({ thing: 'slatPanel', lying: true, broad: 0.1, gap: 0.13, wide: 35.6, high: 4, y: 4.4, wood: WALNUT, places: [[x + Math.sign(yaw) * 0.08, 98, yaw]] })), // prettier-ignore
+      // inside/117: lying boards over Arabica's side, deep upright fins of darker wood over the other
+      { thing: 'slatPanel', lying: true, broad: 0.1, gap: 0.13, wide: 35.6, high: 4, y: 4.4, wood: 0x502f1b, places: [[GABLE.from + 0.08, 98, SIDEWAYS]] }, // prettier-ignore
+      { thing: 'slatPanel', broad: 0.08, deep: 0.3, gap: 0.42, wide: 35.6, high: 4, y: 4.4, wood: 0x5a3426, places: [[GABLE.to - 0.08, 98, -SIDEWAYS]] }, // prettier-ignore
       { thing: 'shopFront', wide: 13.8, high: 4.2, door: 2.6, along: 0.7, color: 0x141414, name: { text: 'THE BODY SHOP', high: 0.4 }, browColor: 0x14351f, places: [[GABLE.from, 87, SIDEWAYS]] }, // prettier-ignore
       { thing: 'shopFront', wide: 13.6, high: 4.4, brow: 1, door: 2.8, along: 0.35, browColor: 0x141414, name: { text: 'ARABICA', high: 0.6, color: 0xf0c870 }, places: [[GABLE.from, 109, SIDEWAYS]] }, // prettier-ignore
       { thing: 'shopFront', wide: 21.6, high: 4.2, door: 2.4, along: 0.5, browColor: 0xa3281c, name: { text: 'QUICK CHINA', high: 0.5, color: 0xffe6a8 }, places: [[GABLE.to, 105, -SIDEWAYS]] }, // prettier-ignore
@@ -440,9 +443,10 @@ export default {
   outline: OUTLINE,
   cellars: 1,
   grounded: true,
+  roof: { kind: 'flat', surface: 'felt', colour: 0x6d6562 }, // around/58: brown-grey
   style: { rail: { glass: true, colour: 0x6c7174, hand: 0x2c3032 }, dressing: null },
   front: {
-    ...{ wall: { surface: 'render', colour: 0xc9c4b8, wear: 0.35 }, windows: null },
+    ...{ wall: { surface: 'render', colour: 0xbfc0c3, wear: 0.35 }, windows: null },
     crown: { high: 1.1, out: 0.12, surface: 'metal', colour: 0x3d4246 },
     base: { high: 0.7, out: 0.04, surface: 'stone', colour: 0x8f8a80 },
   },
@@ -471,27 +475,4 @@ export { around, place };
 /** What its goods wear. */
 export const labels = LABELS;
 
-const eye = 1.65;
-/** What lies in the middle of its page's land. */
-export const middle = [115, 77];
-
-/** Where to stand for a look at each part of the house, for its page (`building.html?name=center`). */
-export const views = [
-  { name: 'gable', eye: [122, 1.7, 146], look: [135, 5, 116] },
-  { name: 'nave', eye: [131, eye, 114], look: [135, 4, 82] },
-  { name: 'street', eye: [122, eye, 74.4], look: [80, 3, 73] },
-  { name: 'west street', eye: [54, eye, 75], look: [20, 1.8, 72] },
-  { name: 'tills', eye: [70.5, eye, 62.6], look: [58, 1.1, 53] },
-  { name: 'market', eye: [34, eye, 62], look: [38, 1.4, 30] },
-  { name: 'fruit', eye: [29.4, eye, 31.6], look: [36, 0.8, 21] },
-  { name: 'aisle', eye: [57.95, eye, 46.6], look: [57.95, 1.3, 30] },
-  { name: 'counters', eye: [47, eye, 14.6], look: [34, 1.2, 10] },
-  { name: 'food', eye: [30, eye, 81], look: [8, 1.4, 98] },
-  { name: 'new walk', eye: [112, eye, 41.6], look: [150, 2, 40] },
-  { name: 'glass walk', eye: [66, eye, 99.6], look: [96, 2.2, 99] },
-  { name: 'bookshop', eye: [88, eye, 80], look: [82, 1.3, 91] },
-  { name: 'station', eye: [208, eye, 124.6], look: [170, 3, 121] },
-  { name: 'travelators', eye: [54.5, -1.75, 115.65], look: [55.4, 1.4, 100] },
-  { name: 'station front', eye: [124, 1.7, 132], look: [153, 4, 126] },
-  { name: 'south front', eye: [92, 6, 172], look: [112, 5, 122] },
-];
+export { middle, views } from '../center/views.js';
