@@ -3,7 +3,9 @@
  * every picture, for the shadows and for a pool.
  *
  * ```js
- * scene.add(cityBatch([walls, yards], createCityMaterial(uniforms), { renderer, camera })); // each a `CityFaces`
+ * const walls = new CityFaces(),
+ *   fences = new CityFaces(); // … with all that the place has of them
+ * scene.add(cityBatch([walls, fences], createCityMaterial(uniforms), { renderer, camera }));
  * ```
  *
  * @level place

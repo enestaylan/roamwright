@@ -846,10 +846,13 @@ trees.update(camera.position); // each frame
 `cityBatch` of `rendering/towns/city-batch.js` ([Groups and places](place.md)). Draws wide things of one stuff, all the walls, kerbs and fences of a campus, as one: in one draw, and of them only the squares that are in view. As a mesh they would be drawn whole for every picture, for the shadows and for a pool.
 
 ```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
 import { cityBatch } from 'roamwright/rendering/towns/city-batch.js';
 import { createCityMaterial } from 'roamwright/rendering/towns/city-material.js';
 
-scene.add(cityBatch([walls, yards], createCityMaterial(uniforms), { renderer, camera })); // each a `CityFaces`
+const walls = new CityFaces(),
+  fences = new CityFaces(); // … with all that the place has of them
+scene.add(cityBatch([walls, fences], createCityMaterial(uniforms), { renderer, camera }));
 ```
 
 **Gives back:** It throws a shadow and takes one. Its `free()` gives the card its memory back. **Costs:** one draw, and the boxes of its squares looked through for each picture **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
