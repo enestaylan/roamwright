@@ -63,7 +63,10 @@ function search([x, z], [toX, toZ], isClear, isStep) {
     let best = 0;
     for (let n = 1; n < open.length; n++) if (open[n].whole < open[best].whole) best = n;
     const [here] = open.splice(best, 1);
-    if (left(here.i, here.k) < STEP) return straightened(here, [x, z], [toX, toZ], isClear, isStep);
+    // The samples can straddle a thin barrier. Check every edge, including the last short one back to the line.
+    const from = [x + here.i * STEP, z + here.k * STEP];
+    if (left(here.i, here.k) < STEP && isOpen(from, [toX, toZ], isClear, isStep))
+      return straightened(here, [x, z], [toX, toZ], isClear, isStep);
     here.isDone = true;
     for (const [di, dk] of AROUND) {
       const [i, k] = [here.i + di, here.k + dk],
@@ -72,7 +75,8 @@ function search([x, z], [toX, toZ], isClear, isStep) {
         known = seen.get(key);
       if (known ? known.isDone || known.long <= long : Math.max(Math.abs(i), Math.abs(k)) > most || !isClear(x + i * STEP, z + k * STEP))
         continue;
-      if (!isStep([x + here.i * STEP, z + here.k * STEP], [x + i * STEP, z + k * STEP])) continue;
+      const to = [x + i * STEP, z + k * STEP];
+      if (!isStep(from, to) || !isOpen(from, to, isClear, isStep)) continue;
       const next = known ?? { i, k };
       Object.assign(next, { long, whole: long + left(i, k), from: here });
       if (!known) {
