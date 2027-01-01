@@ -130,16 +130,33 @@ test('the air of a basin reaches every part together without moving any ridge', 
   assert.deepEqual(hills.positions, plain.positions);
   assert.deepEqual(plain.horizon, {});
   assert.deepEqual(hills.horizon, horizon);
+  const linkedWith = [],
+    watch = one =>
+      one.addEventListener('childadded', ({ child }) => {
+        child.traverse(watch);
+        child.traverse(({ material }) => material?.fog && setTimeout(() => linkedWith.push(material.defines?.HAZE_SCATTER)));
+      });
   const country = createFarCountry({
     parent: new Group(),
-    workers: { run: async (name, input) => jobs[name](input) },
+    workers: {
+      run: async (name, input) => {
+        if (input.part === 'crests') await new Promise(resolve => setTimeout(resolve, 20));
+        return jobs[name](input);
+      },
+    },
     uniforms: { uNight: { value: 0 }, uAwake: { value: new Vector2() } },
     size: 32,
-    renderer: { domElement: { height: 720 } },
+    renderer: { domElement: { height: 720 }, initTexture() {}, properties: { get: () => ({}) } },
     camera: { fov: 58 },
   });
+  country.group.traverse(watch);
   try {
     await country.ready;
+    await new Promise(resolve => setTimeout(resolve, 5));
+    assert.ok(
+      linkedWith.length && linkedWith.every(Boolean),
+      'each part has it in the turn in which it is hung: given later, it is linked once more in a draw',
+    );
     const materials = [];
     country.group.traverse(({ material }) => {
       if (material?.fog) materials.push(material);

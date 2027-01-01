@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { MIDWARD_GLSL } from '../../math/land/drawn-in-picture.js';
 import { createNoise } from '../../math/numbers/noise.js';
-import { onCardOnly } from '../gpu/textures.js';
+import { createTextureBandUploader, onCardOnly } from '../gpu/textures.js';
 
 const GRAIN = 128; // dots of the grain's side
 
@@ -42,6 +42,8 @@ function grainTexture() {
   grain.needsUpdate = true;
   return grain;
 }
+
+const BAND = 128; // rows of the picture that go to the card at a time
 
 const landColour = /* glsl */ `
   vec4 painted = texture2D(uPainted, midwardAt(vLand, uSheet));
@@ -71,7 +73,8 @@ const landColour = /* glsl */ `
  * @param {number[]} o.sheet The picture's `near`, `log(1 + reach / near)` and middle.
  * @param {{ uNight: { value: number }, uShown: { value: number } }} o.uniforms 0 by day to 1 at night, and how far the land has come out of the haze, 0 to 1.
  * @param {number} [o.anisotropy=8] How often the picture is looked up along the way of the eye.
- * @returns {{ mesh: THREE.Mesh, dispose: () => void }}
+ * @returns {{ mesh: THREE.Mesh, sending: (renderer: THREE.WebGLRenderer) => Generator, dispose: () => void }} `sending` is the work of bringing the picture to the card band by band, for
+ *   `overFrames`: 2048 dots a side hold a frame for 30 ms where the draw that first shows them has to send them.
  */
 export function paintedLand({ positions, normals, index, dots, size, sheet, uniforms, anisotropy = 8 }) {
   const picture = new THREE.DataTexture(new Uint8Array(dots.buffer), size, size);
@@ -113,9 +116,22 @@ export function paintedLand({ positions, normals, index, dots, size, sheet, unif
   const mesh = new THREE.Mesh(geometry, material);
   mesh.matrixAutoUpdate = false;
   mesh.renderOrder = 3; // whatever stands on it hides most of it
+  function* sending(renderer) {
+    const upload = createTextureBandUploader(renderer),
+      letDotsGo = picture.onUpdate;
+    picture.onUpdate = null; // only after the last of them
+    for (let y = 0; y < size && !isGone; y += BAND) {
+      upload(picture, y, Math.min(BAND, size - y));
+      yield;
+    }
+    letDotsGo();
+  }
+  let isGone = false;
   return {
     mesh,
+    sending,
     dispose() {
+      isGone = true;
       geometry.dispose();
       picture.dispose();
       material.dispose();
