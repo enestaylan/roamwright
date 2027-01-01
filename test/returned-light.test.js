@@ -97,6 +97,11 @@ test('only under a high open sun does whatever is turned from it look on its own
   cycle.env.flow = false;
   const [shade, sunlit] = at(12);
   assert.ok(level(shade) < level(sunlit) / 2 && blueOf(shade) > blueOf(sunlit), 'noon');
+  const { groundLoss } = cycle.env;
+  assert.ok(groundLoss.r > groundLoss.g && groundLoss.g > groundLoss.b && groundLoss.r < 1, 'the foot loses more warm light');
+  at(12, { cloud: 0 });
+  assert.equal(level(groundLoss), 0, 'thick cloud casts no local shadow');
+  cycle.env.cloud = 0.5;
   for (const [name, hour, state] of [
     ['evening', 17.2, {}],
     ['dusk', 18.4, {}],
@@ -106,10 +111,12 @@ test('only under a high open sun does whatever is turned from it look on its own
   ]) {
     const [dark, lit] = at(hour, state);
     assert.deepEqual(dark.toArray(), lit.toArray(), name);
+    assert.equal(level(groundLoss), 0, name);
   }
   space.env.indoor = 0.6;
   const [dark, lit] = at(12);
   assert.deepEqual(dark.toArray(), lit.toArray(), 'a room');
+  assert.equal(level(groundLoss), 0, 'a room');
 });
 
 test('a window lets in the whole bright day, not the blue of open shade', () => {

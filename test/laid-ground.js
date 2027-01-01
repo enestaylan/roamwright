@@ -1,6 +1,9 @@
 // Ground laid out in areas, in forms that share nothing but the calls: a town's square with a fountain, a park on a slope, a villa's garden with a
 // pool; and setts side by side, in arcs, in flat fans, and in broad ones of dark stone. `?form=square|park|garden|fans`; `looks` of each are in FORMS.
 import * as THREE from 'three';
+import { CityFaces, SURFACE, wallFrame } from 'roamwright/geometry/builder/city-surface.js';
+import { laySlopingStreets } from 'roamwright/rendering/towns/street-heights.js';
+import { createLaidLand } from 'roamwright/rendering/world/laid-land.js';
 import { basinArea, roundOutline } from 'roamwright/geometry/ground/basin.js';
 import { workedHeights } from 'roamwright/geometry/ground/ground-heights.js';
 import { layGround } from 'roamwright/geometry/ground/laid-ground.js';
@@ -193,6 +196,71 @@ export const FORMS = {
   },
 };
 
+// Compare the same texels with the sun behind the wall, over its end and in front.
+// The narrow strip at the left sees no sky. Both ends share one sloping street.
+async function checkWall(renderer) {
+  const scene = new THREE.Scene(),
+    camera = new THREE.OrthographicCamera(-6, 6, 12, 0, 0.1, 30),
+    target = new THREE.WebGLRenderTarget(120, 120),
+    land = await createLaidLand({ parent: new THREE.Group(), size: 24, breathe: async () => {} }),
+    { uniforms } = land,
+    material = createCityMaterial(uniforms),
+    faces = new CityFaces();
+  faces.use(SURFACE.render, [0.6, 0.6, 0.6], 0);
+  for (const base of [0, 80]) {
+    faces.place(wallFrame([-6, 0], [6, 0], base).frame);
+    faces.shade = 0;
+    faces.panel(0, 0, 2, 12);
+    faces.shade = 1;
+    faces.panel(2, 0, 12, 12);
+  }
+  const wall = cityMesh(faces, material),
+    sun = new THREE.DirectionalLight(0xffffff, 1);
+  scene.add(wall, new THREE.AmbientLight(0xffffff, 2), sun);
+  laySlopingStreets(uniforms, { heightAt: x => x * 0.25, x: -8, z: -8, width: 16, depth: 16 });
+  const pixel = new Uint8Array(4),
+    dark = new THREE.Color(0, 0, 0),
+    clear = new THREE.Color(0.46, 0.32, 0.17);
+  function read(x, y, loss, side = -1, base = 0) {
+    uniforms.uStreet.value = base;
+    camera.position.set(0, base, 10);
+    sun.position.set(side === 0 ? 0.6 : 0, 0.8, 0.6 * side);
+    land.update(0, { day: 1, sunDir: sun.position, groundLoss: loss });
+    renderer.setRenderTarget(target);
+    renderer.render(scene, camera);
+    renderer.readRenderTargetPixels(target, x, y, 1, 1, pixel);
+    if (!pixel[0]) throw new Error(`missed wall at ${x},${y}`);
+    return [...pixel];
+  }
+  function fall(x, y, side, base) {
+    const a = read(x, y, dark, side, base),
+      b = read(x, y, clear, side, base);
+    return a.slice(0, 3).map((v, i) => v - b[i]);
+  }
+  const low = fall(100, 30),
+    high = fall(100, 100),
+    downhill = fall(25, 30),
+    moved = fall(100, 30, -1, 80),
+    controls = [high, fall(10, 30), fall(100, 30, 0), fall(100, 30, 1)];
+  uniforms.uIndoors.value = 1;
+  controls.push(fall(100, 30));
+  renderer.setRenderTarget(null);
+  target.dispose();
+  wall.geometry.dispose();
+  material.dispose();
+  land.dispose();
+  if (
+    low[0] < 20 ||
+    low[0] <= low[2] ||
+    downhill[0] < 5 ||
+    low[0] <= downhill[0] + 4 ||
+    Math.abs(moved[0] - low[0]) > 1 ||
+    controls.flat().some(v => Math.abs(v) > 1)
+  )
+    throw new Error(`wall loss (linear bytes) low ${low}, across slope ${downhill}, moved ${moved}, controls ${controls}`);
+  return low;
+}
+
 if (typeof document !== 'undefined') {
   const form = FORMS[new URLSearchParams(location.search).get('form') ?? 'square'](),
     canvas = document.querySelector('#view'),
@@ -230,6 +298,9 @@ if (typeof document !== 'undefined') {
   water.update(3);
   camera.position.set(...form.eye);
   camera.lookAt(...form.aim);
+  const loss = await checkWall(renderer).catch(error => {
+    result.textContent = `FAIL: ${error.message}`;
+  });
   renderer.setAnimationLoop(() => {
     water.update(1 / 60);
     renderer.render(scene, camera);
@@ -237,6 +308,6 @@ if (typeof document !== 'undefined') {
     if (result.textContent) return;
     const { triangles } = renderer.info.render,
       isDrawn = triangles > 1000 && renderer.getContext().getError() === 0;
-    result.textContent = `${isDrawn ? 'PASS' : 'FAIL'}: ${triangles} triangles of ground and water drawn`;
+    result.textContent = `${isDrawn ? 'PASS' : 'FAIL'}: ${triangles} triangles of ground and water drawn, wall loss ${loss}`;
   });
 }
