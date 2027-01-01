@@ -242,6 +242,7 @@ export function* readIndoorsInSteps(...args) {
   // Those of a storey who are dressed out of one list are a crowd.
   const crowds = new Map();
   for (const row of rows) {
+    if (row.ride) continue; // lift passengers travel between storeys
     const { storey = 0, looks = [] } = row,
       key = `${storey} ${looks.join()}`;
     if (!crowds.has(key)) crowds.set(key, { storey, looks, here: [] });

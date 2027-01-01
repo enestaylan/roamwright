@@ -116,7 +116,7 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
         drawn = drawLift({ lift, materials: kit.inside, base: y, toWorld });
       stands.add(drawn.group);
       for (const each of drawn.fields) hold(each, takeAway);
-      raised.set(name, { ...drawn, cell: building.rooms.find(room => room.name === name).cell });
+      raised.set(name, { ...drawn, lift, cell: building.rooms.find(room => room.name === name).cell });
     }
     return raised.get(name);
   }
@@ -124,6 +124,12 @@ export function createWalkInRooms({ building, plan, kit, parent, stands, list, p
     ahead = new THREE.Vector3();
   // The lifts run, and bear up whoever stands in them.
   function runLifts(dt, bodies, visitor, camera) {
+    // A passenger sees the same open doorway and moving cabin as the visitor.
+    for (const { ride } of bodies) {
+      if (!ride || ride.house !== building.name) continue;
+      const car = raised.get(ride.lift);
+      if (car) ride.step(dt, car.lift, car.run);
+    }
     const people = bodies.map(({ x, y: up, z, vx, vz, radius }) => {
       const [px, pz] = toPlan([x, z]);
       return { x: px, y: up - y, z: pz, vx: vx * cos - vz * sin, vz: vx * sin + vz * cos, radius };

@@ -225,8 +225,9 @@ export const INDOORS_HERE = {
     { storey: 1, room: 'lobby', does: 'work', many: 1, seats: ['swivelChair'], busy: 20, minutes: [30, 90], hours: OPEN_LATE },
     { storey: 1, room: 'lobby', does: 'wait', share: 0.7, seats: ['tubChair'], hours: WAITING },
     { storey: 1, room: 'lobby', does: 'wait', rest: 'talk', share: 0.8, minutes: [2, 8], hours: WAITING, spots: [[-8.4, 2.6, 0.6], [-7.9, 3.4, -2.6], [-9, 5.6, 1.4], [-8.2, 5.7, -1.7]] },
-    // before the lifts
-    { storey: 1, room: 'lobby', does: 'wait', isAlone: true, share: 0.75, minutes: [0.4, 1.5], hours: WAITING, spots: [[-10.6, -6.3, WEST], [-10.9, -4.4, WEST], [-10.3, -2.2, WEST], [-9.6, -5.1, WEST]] },
+    // One leaves the queue and takes the centre car to the upper landing.
+    { ride: { lift: 'lift2', from: [1, -8.6, -5.8], to: [2, -9.9, -1.25], hours: WAITING } },
+    { storey: 1, room: 'lobby', does: 'wait', isAlone: true, share: 0.75, minutes: [0.4, 1.5], hours: WAITING, spots: [[-10.6, -6.3, WEST], [-10.3, -2.2, WEST], [-9.6, -6.6, WEST]] },
     ...[2, 3, 4, 5, 6, 7].map(storey => ({ storey, room: 'liftHall', does: 'wait', many: 2, hours: WAITING })),
     ...alongAll([4, 14, 8, 6, 12, 8, 10, 4]),
   ], // prettier-ignore
@@ -317,7 +318,8 @@ export const INDOORS_HERE = {
     { storey: 1, room: 'studyHall', does: 'study', share: 0.65, hours: LATE },
     ...storeyOf(1, 14),
     ...storeyOf(2, 10),
-    ...storeyOf(3, 14),
+    ...storeyOf(3, 13),
+    { ride: { lift: 'lift2', from: [3, 14.7, -16], to: [1, 14.65, -9.2], hours: WAITING, pause: 24 } },
     { storey: 3, room: 'entrance', does: 'work', many: 1, seats: ['swivelChair'], hours: OFFICES },
     { storey: 3, room: 'entrance', does: 'wait', share: 0.6, seats: ['tubChair', 'beamSeats'], hours: WAITING },
     ...storeyOf(4, 6),
