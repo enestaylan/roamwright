@@ -72,7 +72,7 @@ const groups = [
 ];
 ```
 
-A row with a `teacher`, the name of a look, has somebody before those who sit: `{ room: 'one', does: 'lecture', share: 0.4, teacher: 'teacher in a shirt' }`. They talk to the class with their hands, go a step, and write on the board the seats look at (`beforeClass`, `motion/towns/before-class.js`, finds both places from the seats, in a hall as in a small room). `TEACHERS` (`geometry/people/looks-staff.js`) are four of them; in a house of `createHousePeople` say how many by its `teachers`: `{ 'teacher in a shirt': 6 }`.
+A row with a `teacher`, the name of a look, has somebody before those who sit: `{ room: 'one', does: 'lecture', share: 0.4, teacher: 'teacher in a shirt' }`. They talk to the class with their hands, go a step, and write on the board the seats look at (`beforeClass`, `motion/towns/before-class.js`, finds both places from the seats, in a hall as in a small room). In a hall with a raised stage, for example `hall: { rows: 5, wide: 8, stage: { deep: 2.4, high: 0.15 } }`, the teacher stays on the stage to speak and write. `fitRoom` gives its outline and top as `stage.points` and `stage.y` in the building’s frame. `TEACHERS` (`geometry/people/looks-staff.js`) are four of them; in a house of `createHousePeople` say how many by its `teachers`: `{ 'teacher in a shirt': 6 }`.
 
 ```js
 import { STUDENT_LOOKS } from 'roamwright/geometry/people/looks-students.js';
@@ -227,7 +227,7 @@ import { seatedRound, terrace } from 'roamwright/geometry/rooms/furniture-groups
 import { atChairs, placesOf } from 'roamwright/motion/towns/chair-parties.js';
 
 const plan = { at: [40, 5], y: 3, turn: Math.PI / 2 };
-const patio = terrace([[0, 0], [4, 0]], { y: -2 });
+const patio = terrace([[0, 0], [4, 0]], { y: -2, chairs: [2, 3] });
 const put = placesOf(plan); // the same frame for the obstacles the crowd walks round
 const blocks = patio.parasols.places.map(([u, v]) => {
   const [x, z] = put(u, v);
@@ -242,6 +242,8 @@ const stays = [
   ...atChairs([bar], { plan, height: 0.7, table: 1.05 }),
 ];
 ```
+
+`terrace` takes one count in `chairs` per table, in the order of the centres. Zero leaves the table clear. Omitted counts give four seats, three at every third table.
 
 Measure both the seat (`height`, normally 0.45 m) and the tabletop (`table`) from the floor. Leave out `table` for a seat without one.
 
@@ -628,7 +630,7 @@ const style = {
 
 A projector aimed at a wall, `{ thing: 'hungProjector', at: 'ceiling', before: 'back', beside: 2.8 }`, hangs from the ceiling over that spot. Under a gallery it hangs low. Beyond the gallery it reaches the upper storey. A lamp, roof light or open sky leaves no fixing there. To find the solid pieces of one ceiling, use `ceilingParts(building, room)` from `geometry/premises/room-faces.js`.
 
-What people leave behind is told the same way: `{ thing: 'coatOver', at: 'seat', of: ['shellChair'], over: true, chance: 0.12 }` hangs a jacket over one chair in eight, `oneOf: { text: [...] }` gives each notice or poster one of a list of texts, and `joint: 'top'` hangs a thing by its top instead of standing it on its foot. In a hall that rises in rows (`hall`) what hangs `at: 'wall'` climbs with them.
+What people leave behind is told the same way: `{ thing: 'coatOver', at: 'seat', of: ['shellChair'], over: true, chance: 0.12 }` hangs a jacket over one chair in eight, `oneOf: { text: [...] }` gives each notice or poster one of a list of texts, and `joint: 'top'` hangs a thing by its top instead of standing it on its foot. In a hall that rises in rows (`hall`) what hangs `at: 'wall'` climbs with them; where the hall goes up through the storey above (a room `over` it), it climbs on past its own storey, on the wall of the room above and never over a window there.
 
 A department shows what it does: `{ thing: 'showcase', at: 'wall', in: 'ways', every: 14, most: 2, lies: true, told: { wide: 1.3, deep: 0.42, holds: ['globe', 'microscope', 'wonCup'] } }` fills the shelves of a case (or of a rack) with things by chance, none higher than its shelf.
 

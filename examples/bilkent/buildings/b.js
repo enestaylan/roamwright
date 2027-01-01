@@ -12,6 +12,8 @@ import { roundEnd, steppedLine } from 'roamwright/geometry/premises/plan-lines.j
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, lounge, seatedRound, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { FACULTY_WALL } from '../data/houses.js';
+import { CAFE, COFFEE_BAR } from '../data/law-cafe.js';
+import { SHALLOW_HALL } from '../data/law-halls.js';
 import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { USES } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
@@ -129,14 +131,6 @@ const WOODEN = { top: { color: OAK } },
   BOOKS = [
     { thing: 'tubeTable', told: { wide: 2.4, deep: 1, ...WOODEN }, along: [0.5, 0.5], rows: [3, 3], beside: 1, aisle: 1.5, seats: 'shellChair', sides: 2, many: 3, bears: [['shadeLamp', 0, 0], ['openBook', 0.5, 0.4], ['books', -0.6, -0.3]] }, // prettier-ignore
     ...['left', 'back'].flatMap(against => [0.12, 0.31, 0.5, 0.69, 0.88].map(along => ({ thing: 'bookcase', against, along }))),
-  ],
-  CAFE = [
-    { thing: 'cakeCounter', against: 'back', along: 0.36, off: 1.1 },
-    { thing: 'coffeeCounter', against: 'back', along: 0.55, off: 1.1 },
-    { thing: 'menuBoard', against: 'back', along: 0.46, off: 0, up: 1.9 },
-    { thing: 'drinksCabinet', against: 'back', along: 0.12 },
-    { thing: 'tubeTable', told: { wide: 2.2, deep: 0.8, ...WOODEN }, along: [0.5, 0.75], rows: [3, 4], beside: 1.1, aisle: 1.3, seats: ['shellChair', { shell: 0xf2f1ec }], sides: 2, many: 3, bears: [['cup', -0.5, 0.3], ['cup', 0.4, -0.4]] }, // prettier-ignore
-    { thing: 'sortingBins', against: 'left', along: 0.95 },
   ];
 
 // One floor: the rooms along the west wing's north side, its south side and in the arm; `roundNorth` and `roundEast` stand before the well's gallery, behind glass
@@ -174,6 +168,36 @@ const ROOMS = { ...USES, classroom: { ...USES.classroom, use: LECTURE, serves: '
   floor = (told, texts = LAW) => storeyRooms(FLOOR, { ...dress(texts), ...told }, { uses: ROOMS, use: 'classroom' });
 const OPEN_WELL = { well: { over: 'well' } };
 
+// The steep hall, two storeys high in the two west rooms of the north side: its stage at the east end before the boards, its eleven rows of long cream
+// desks climbing west to a landing at the door from the ground floor's corridor. Ochre panels hang along its walls, square and far apart.
+const STYLE = dressedAs(LAW, ['book', 'openBook', 'wonCup', 'books', 'scroll']),
+  HALL_OUTLINE = [...roadFront(-28.94, -45.6), [-45.5, -27.7], [-49.1, -27.6], [-49.1, -25], [-28.94, -25]],
+  AMPHITHEATRE = {
+    name: 'amphitheatre',
+    outline: HALL_OUTLINE,
+    serves: 'lectureRoom',
+    ...{ floor: { surface: 'granite', colour: 0xbab2a5, wear: 0.2 }, wall: { surface: 'paint', colour: 0xeae4d6, wear: 0.1 } },
+    hall: {
+      ...{ foot: [-30.5, -29.72], yaw: Math.PI / 2, gap: 2.2, stage: { deep: 2.4, high: 0.15, wood: 0xb3a58c } },
+      ...{ rows: 11, deep: 0.92, rise: 0.34, wide: 8.8, aisles: [[-1, 1.2], [0.1, 1]] }, // the top row as high as the storey, 3.4 m
+      desks: { wood: 0xd8d2bc, paint: 0x1e1e20 },
+      seats: { wood: 0x2a2a2c, metal: 0x2a2a2c },
+    },
+    dressing: STYLE.dressing.map(rule =>
+      rule.thing === 'paddedPanel' ? { ...rule, every: 3.6, up: 1.1, told: { wide: 2, high: 2.2, thick: 0.04, round: 0.01, soft: 0.004, cloth: 0x9a6a2a } } : rule, // prettier-ignore
+    ),
+    // on the stage the teacher's white desk with its computer, at the left as one looks down, and the black case of the sound at the right
+    things: [
+      { thing: 'computerPlace', places: [[-30.9, -32.6, -Math.PI / 2]], y: 0.15, wide: 1.6, color: 0xe6e2d8 },
+      { thing: 'equipmentRack', places: [[-29.7, -25.75, -Math.PI / 2]], y: 0.15 },
+    ],
+    doors: [{ to: 'corridorWest', at: [-32.25, -25], wide: 1, sign: 'B10' }],
+  },
+  AMPHITHEATRE_ABOVE = { name: 'amphitheatreAbove', over: 'amphitheatre', outline: HALL_OUTLINE, doors: [{ to: 'corridorWest', at: [-47.3, -25], wide: 1.1 }] }; // prettier-ignore
+// The two low floors, whose north side has the hall in place of its two west rooms.
+const LOW_FLOOR = FLOOR.map(part => (part.slot === 'north' ? { ...part, outlines: [HALL_OUTLINE, ...GROUND.north.slice(2)] } : part)),
+  lowFloor = (told, texts = LAW) => storeyRooms(LOW_FLOOR, { ...dress(texts), ...told }, { uses: ROOMS, use: 'classroom' });
+
 const outlineWith = roundEnd => [
   ...[[-26.5, 0], [5.5, 0], [16.7, 0], [16.7, -9.7], [8, -9.7], [8, -12.5], [9.9, -12.5]], // prettier-ignore
   ...roundEnd,
@@ -184,6 +208,13 @@ const outlineWith = roundEnd => [
 // The two low floors, whose bays are twice as broad.
 const LOW_NORTH = [[-12.3, -25], ...corners(BROAD, PARTED), ...GROUND.roundNorth.slice(-3)], // prettier-ignore
   LOW_EAST = [...GROUND.roundEast.slice(0, 3), ...corners(BROAD, 0, PARTED)];
+
+// The arch crosses from the gallery wall to the joint between the two broad window bays beyond the stair.
+const ARCH_END = [LOW_EAST[1][0], LOW_EAST[4][1]],
+  MOZART = [
+    { ...CAFE, outline: [LOW_EAST[0], ARCH_END, ...LOW_EAST.slice(4)] },
+    { ...COFFEE_BAR, outline: [ARCH_END, ...LOW_EAST.slice(1, 5)] },
+  ];
 
 // Only the lowest floor reaches out under the awning. The two glass doors face one another, from the parasols through to the counter.
 const TERRACE = -3.4,
@@ -374,7 +405,7 @@ export default {
   cellars: 1,
   outline: outlineWith([...corners(BROAD, 0, PARTED), ...GARDEN_FACE, ...corners(BROAD, GLASS_ENDS)]),
   style: {
-    ...dressedAs(LAW, ['book', 'openBook', 'wonCup', 'books', 'scroll']),
+    ...STYLE,
     wall: {
       surface: 'paint',
       colour: CREAM,
@@ -417,8 +448,8 @@ export default {
         stairs: [...STAIRS, CAFE_STAIR],
         front: { wall: SMOOTH, windows: { group: 2, sill: 1.6, head: 2.6, panes: [1, 1] } },
       },
-      rooms: floor({
-        north: ['B10', 'B11', ['archive', 'store'], ['plant', 'plant']],
+      rooms: lowFloor({
+        north: [AMPHITHEATRE, ['archive', 'store'], ['plant', 'plant']],
         south: [['women', 'washroom'], ['men', 'washroom'], ['storeC', 'store']], // prettier-ignore
         arm: [['storeD', 'store'], ['boilers', 'plant']], // prettier-ignore
         armEast: [['storeF', 'store', 0.87]],
@@ -442,18 +473,13 @@ export default {
     {
       outline: outlineWith(corners(BROAD)),
       ...{ height: 3.6, stairs: STAIRS, front: { wall: SMOOTH, windows: { group: 2, sill: 0.9, head: 2.4, panes: [1, 1] } } },
-      rooms: floor({
-        north: ['Z01', 'Z02', 'Z03', 'Z04'],
+      rooms: lowFloor({
+        north: [AMPHITHEATRE_ABOVE, SHALLOW_HALL, 'Z04'],
         south: ['Z05', 'Z06', 'Z07'],
         arm: ['Z08', ['studentAffairs', 'office']],
         armEast: [['porter', 'office', 0.87]],
         roundNorth: { name: 'freeLab', outline: LOW_NORTH, ...WEST_LAB },
-        roundEast: {
-          outline: LOW_EAST,
-          ...{ name: 'cafe', floor: { surface: 'wood', colour: 0x9a7448 }, wall: { surface: 'paint', colour: 0xe9dcc0 } },
-          ...{ use: CAFE, serves: 'café', sign: 'MOZART CAFE', towards: '+z', lamps: { every: 3.2, power: 0.8 } },
-          doors: [{ to: 'galleryEast', along: 0.35, wide: 1.7, leaves: 2, high: 2.3, look: { panes: true, color: 0xa8602c } }],
-        },
+        roundEast: MOZART,
         hall: {
           doors: [{ at: [0, 0], wide: 1.7, high: 2.3, leaves: 2, name: 'main', look: { panes: true, color: DARK, of: 'iron' } }],
           things: [
@@ -532,9 +558,11 @@ export default {
   },
 };
 
-// The café's tables at the foot of the half round.
-const WHITE = terrace([[5.15, -33.9], [9.32, -30.48], [7.56, -36.39]], { y: TERRACE, color: 0x906942, cloth: [0xe9e4da] }); // prettier-ignore
-const RED = terrace([[11.23, -33.49]], { y: TERRACE, color: 0x845c38, cloth: [0xa33732] });
+// Three on either side of the line from the walk to the door. The end tables stand farther out to clear the cloth on both sides.
+const WHITE = terrace([[5.59, -33.56], [8.9, -30.88], [11.94, -30.91], [8.12, -36.74], [11.52, -33.96]], {
+  y: TERRACE, reach: 1.46, color: 0x906942, cloth: [0xe4e4e2], chairs: [3, 2, 3, 2, 3],
+}); // prettier-ignore
+const RED = terrace([[5.05, -36.56]], { y: TERRACE, reach: 1.46, color: 0x845c38, cloth: [0x943e3f], chairs: [2] });
 /** What stands outside it, in the plan's frame, heights over its ground floor: `things` as a room has them, `flights` as `layFlight` takes them (each foot is the
  *  land's level there), `colonnades` and `bridges` as the questions on the form of a plan have them. */
 export const around = {
@@ -557,9 +585,7 @@ export const around = {
 
 // The rooms where law is taught.
 const TAUGHT = [
-  'B10',
-  'B11',
-  ...Array.from({ length: 8 }, (_, i) => `Z0${i + 1}`),
+  ...Array.from({ length: 5 }, (_, i) => `Z0${i + 4}`),
   ...Array.from({ length: 9 }, (_, i) => `10${i + 1}`),
   ...Array.from({ length: 7 }, (_, i) => `20${i + 1}`),
   ...Array.from({ length: 6 }, (_, i) => `30${i + 2}`),
@@ -578,7 +604,7 @@ export const people = [
   { rooms: ['winterGarden'], use: 'wovenChair', does: 'sit', with: ['coffee', 'phone'], share: 0.7, hours: DAY },
   { rooms: ['lawBooks'], use: 'shellChair', does: 'read', share: 0.4, hours: [...DAY, ...EVENING] },
   { rooms: ['cafe', 'lowerCafe'], use: 'shellChair', does: 'sit', with: ['coffee', 'phone', 'laptop'], share: 0.45, hours: DAY },
-  { rooms: ['cafe', 'lowerCafe'], use: 'coffeeCounter', does: 'serve', many: 2, hours: DAY },
+  { rooms: ['coffeeBar', 'lowerCafe'], use: 'coffeeCounter', does: 'serve', many: 2, hours: DAY },
   { use: 'beamSeats', does: 'sit', with: ['book', 'phone'], share: 0.4, hours: DAY },
   { use: 'swivelChair', does: 'write', share: 0.55, hours: OFFICE },
   { use: 'computerPlace', does: 'type', share: 0.6, hours: DAY },
@@ -592,8 +618,9 @@ export const views = [
   { name: 'hall', eye: [-3.7, 1.7, -0.9], look: [3, 1.5, -9], fov: 68 },
   { name: 'well', eye: [-2.6, 5.3, -14.3], look: [-9, 4, -21.5], fov: 68 },
   { name: 'corridor', eye: [-13.2, 1.7, -23.6], look: [-40, 1.4, -23.5] },
-  { name: 'classroom', eye: [-29.7, 1.7, -25.6], look: [-36, 1.2, -33], fov: 68 },
-  { name: 'cafe', eye: [0.8, 1.7, -21.2], look: [6, 1.1, -14], fov: 68 },
+  { name: 'amphitheatre', eye: [-44.2, 1.6, -26.1], look: [-31, -2.4, -31.5], fov: 68 },
+  { name: 'classroom', eye: [-21.5, 1.7, -25.6], look: [-27.8, 1.2, -33], fov: 68 },
+  { name: 'cafe', eye: [1.3, 1.65, -22.14], look: [3.64, 1.32, -14.23], fov: 63 },
   { name: 'court', eye: [4.2, 5.3, -25.5], look: [-9, 4.6, -29], fov: 68 },
   { name: 'books', eye: [-2.2, -1.7, -25.7], look: [-9, -2.3, -29.5], fov: 68 },
   { name: 'laboratory', eye: [4.2, 1.7, -25.5], look: [-8, 1.2, -29], fov: 68 },

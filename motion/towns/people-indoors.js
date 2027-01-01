@@ -412,10 +412,11 @@ export function* readIndoorsInSteps(...args) {
           [frame] = lines;
         if (isApart(row)) for (const seat of seats) kept.add(seat);
         if (row.teacher) {
-          const spots = beforeClass({ seats: free, solids: fitted.solids, floor: within, y });
+          const top = fitted.stage?.y ?? y,
+            spots = beforeClass({ seats: free, solids: fitted.solids, floor: within, stage: fitted.stage?.points, y: top });
           if (spots.length)
             posts.push({
-              ...{ look: row.teacher, hours: row.hours, ...TEACHES, y: building.y + y },
+              ...{ look: row.teacher, hours: row.hours, ...TEACHES, y: building.y + top },
               spots: spots.map(([px, pz, yaw, ...at]) => [...put(px, pz), yaw + building.turn, ...at]),
             });
         }
