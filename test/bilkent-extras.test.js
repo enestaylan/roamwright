@@ -24,6 +24,7 @@ import { CityFaces } from '../geometry/builder/city-surface.js';
 import { layCountry } from '../geometry/ground/laid-country.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { createPlaneFinder } from '../geometry/meshes/one-plane.js';
+import { doorsOut, mainDoor } from '../geometry/premises/doors-out.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { boxesOf, roundPlacesOf } from '../geometry/towns/fitting-room.js';
 import { groundBearing } from '../geometry/towns/feet-on-ground.js';
@@ -265,6 +266,20 @@ function outside() {
   return gatherings;
 }
 
+test('the approach to V stays on the raised platform and the walk by the square stays east of the planting', () => {
+  const { parts } = outside(),
+    door = entrances.find(entry => entry.house?.name === 'V'),
+    front = mainDoor(doorsOut(plans.find(plan => plan.name === 'V')));
+  // The outline is the outside face of the wall. The door is set 16 cm back from that face.
+  assert.ok(Math.hypot(door.x - front.x, door.z - front.z) < 0.2, 'the street door under the porch');
+  const arts = parts.find(part => part.doors?.some(entry => entry.house?.name === 'V')),
+    { doorPlaces } = layPlaces({ ...arts, manners: PLACE_PEOPLE }),
+    approach = doorPlaces.find(place => place.told.house?.name === 'V').on;
+  assert.ok(approach.off < 3 && Math.abs(arts.heightAt(approach.x, approach.z) - front.y) < 0.2, 'no shortcut down the retaining wall');
+  const east = parts.flatMap(part => part.ways).filter(({ line }) => line.some(([x, z]) => Math.hypot(x - 0.3, z + 62) < 0.1));
+  assert.ok(east.length && east.every(({ line }) => line.every(([x]) => x > -3)), 'the two strips are continuous');
+});
+
 // Test all districts together. An entrance can stand beside another district's table or across its path.
 test('standing parties leave room across the campus and face the people or counter they attend', t => {
   const { parts, posts } = outside(),
@@ -498,5 +513,33 @@ test('the waiting cab is entirely inside the kerb and clear of the through lanes
     assert.ok(roadSheet().isOnRoad(x, z));
     assert.ok(['asphalt', 'marking'].includes(campus.surfaceAt(x, z)));
     assert.ok(Math.hypot(road.x - x, road.z - z) > road.half + 0.2);
+  }
+});
+
+test('the spur to the dormitory lawn starts below the last stair and clears its rails', () => {
+  const part = outside().parts.find(row => row.ways.some(({ line }) => line.some(([x, z]) => x === -66.5 && z === 520))),
+    [start, finish] = part.ways.find(({ line }) => line.some(([x, z]) => x === -66.5 && z === 520) && line.some(([x]) => x < -75)).line;
+  const landing = [-76, 512.7],
+    meets = point => point && Math.hypot(point[0] - landing[0], point[1] - landing[1]) < 0.01,
+    stairs = campusGround(plans).flights.filter(({ turnFrom, turnTo }) => meets(turnFrom) || meets(turnTo)),
+    top = stairs.find(({ turnFrom }) => meets(turnFrom)),
+    rails = part.blocks.filter(block => Math.abs(block.r - 0.32) < 1e-6),
+    clearOfRails = (x, z) => rails.every(block => Math.hypot(x - block.x, z - block.z) >= block.r);
+  assert.equal(stairs.length, 3);
+  assert.ok(Math.hypot(top.to[0] - start[0], top.to[1] - start[1]) < 2, 'the path meets the top of the flight before the road');
+  assert.ok(Math.abs(top.y1 - part.heightAt(...start)) < 0.22, 'the path starts level with the landing');
+  for (const end of [start, [-81.6, 511.88], [-70, 513.18], [-75, 507.4]]) {
+    for (let i = 0; i <= 30; i++) {
+      const [x, z] = landing.map((value, k) => value + ((end[k] - value) * i) / 30);
+      assert.ok(clearOfRails(x, z), `rail at ${x}, ${z}`);
+    }
+  }
+  let last = part.heightAt(...start);
+  for (let i = 0; i <= 40; i++) {
+    const [x, z] = start.map((value, k) => value + ((finish[k] - value) * i) / 40),
+      height = part.heightAt(x, z);
+    assert.ok(Math.abs(height - last) < 0.22, `rise at ${x}, ${z}: ${height - last}`);
+    assert.ok(clearOfRails(x, z), 'before the rail');
+    last = height;
   }
 });

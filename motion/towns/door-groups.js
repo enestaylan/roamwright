@@ -151,6 +151,12 @@ export function doorGroups({
       const plane = planeUnder(heightAt, spot, [-0.18, 0.22], 0.18);
       return plane.off < 0.025 && Math.hypot(plane.ahead, plane.aside) < 0.16;
     }
+    function waitBeside(d, across, preferred = false) {
+      const u = x + nx * d + nz * across,
+        v = z + nz * d - nx * across;
+      if (preferred && !rather(u, v)) return null;
+      return visit(ringOf({ x: u, z: v, turn: yaw + random() - 0.5, count: 1, wide: 0, rest: 'wait' }));
+    }
     const side = random() < 0.5 ? 1 : -1;
     for (let n = 0; n < groups; n++) {
       let group, ring;
@@ -178,18 +184,18 @@ export function doorGroups({
         least = Math.min(near, LANDING[0]); // one alone may stand nearer than the others
         for (let d = least; !group && d < far; d += 0.5)
           for (const across of [1.45, -1.45, 1.9, -1.9, 2.4, -2.4, 3, -3]) {
-            group = visit(
-              ringOf({
-                x: x + nx * d + nz * across,
-                z: z + nz * d - nx * across,
-                turn: yaw + random() - 0.5,
-                count: 1,
-                wide: 0,
-                rest: 'wait',
-              }),
-            );
+            group = waitBeside(d, across);
             if (group) break;
           }
+      }
+      // Before giving up the paving, look farther to either side of a broad entrance. Keep the same clear walk from the sill.
+      if (!group && !stays.length && isLiked === rather) {
+        for (let d = least; !group && d < far; d += 0.5)
+          for (let offset = 3.5; !group && Math.hypot(d, offset) <= far; offset += 0.5)
+            for (const across of [offset, -offset]) {
+              group = waitBeside(d, across, true);
+              if (group) break;
+            }
       }
       if (!group) break;
       const outside = keeps && STANDING.has(group.rest);
