@@ -100,15 +100,24 @@ const red = 0xb33632,
         { from: 0.965, to: 1, colour: red },
       ],
       shapes: [
-        ...[0, 0.95].map(x => ({
+        {
           points: [
-            [x, 0.035],
-            [x + 0.05, 0.035],
-            [x + 0.05, 0.965],
-            [x, 0.965],
+            [0, 0.035],
+            [0.05, 0.035],
+            [0.05, 0.965],
+            [0, 0.965],
           ],
           colour: red,
-        })),
+        },
+        {
+          points: [
+            [0.95, 0.035],
+            [1, 0.035],
+            [1, 0.965],
+            [0.95, 0.965],
+          ],
+          colour: red,
+        },
         {
           points: [
             [0.26, 0.58],
@@ -123,12 +132,7 @@ const red = 0xb33632,
     },
   };
 
-/** Both sides of the western bend (around/49–50). The posts lean in towards the road. */
-export const WEST_WIRE = [
-  { line: '-503.8,-421 -495.4,-455 -476.75,-510 -472.7,-520 -467.5,-530 -463.65,-535 -454,-555', notices: [warning] },
-  { line: '-439.8,-555 -452.25,-530 -456.4,-510 -468,-469' },
-].map(row => ({
-  ...row,
+const perimeter = {
   post: 3.1,
   high: 1.7,
   half: 0.062,
@@ -137,4 +141,10 @@ export const WEST_WIRE = [
   colour: 0x868684,
   postStuff: ['concrete', 0xb5b2ae, 0.59],
   strands: { rise: 0.34, reach: 0.24, count: 3, half: 0.005 },
-}));
+};
+
+/** Both sides of the western bend (around/49–50). The posts lean in towards the road. */
+export const WEST_WIRE = [
+  { ...perimeter, line: '-503.8,-421 -495.4,-455 -476.75,-510 -472.7,-520 -467.5,-530 -463.65,-535 -454,-555', notices: [warning] },
+  { ...perimeter, line: '-439.8,-555 -452.25,-530 -456.4,-510 -468,-469' },
+];
