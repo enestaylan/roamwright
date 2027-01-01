@@ -111,6 +111,11 @@ export const MACHINES = {
       [16.6, 18.7, 20.8, 22.9].map(z => [31, z, LEFT]),
       2,
     ),
+    // A second bank faces the window machines across the aisle to the landing (inside 185).
+    ...machines(
+      [19, 21, 23].map(z => [36.8, z, LEFT]),
+      1,
+    ),
     { thing: 'pullTower', metal: WHITE, pad: RED, places: [[38.6, 16.3, 0], [36.2, 16.3, 0]] }, // prettier-ignore
     { thing: 'lockers', across: 4, each: 0.6, tiers: 2, high: 2.3, deep: 0.5, foot: 0.08, ajar: 0, vents: false, metal: WOOD, doors: [WOOD, 0xcd865e], places: [[42.7, 25.12, Math.PI]] }, // prettier-ignore
     { thing: 'wallMirror', y: 0.35, wide: 7.6, high: 1.9, panes: 5, places: [[29.276, 20.2, LEFT]] },
