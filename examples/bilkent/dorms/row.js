@@ -5,22 +5,22 @@
  */
 import { steppedHouses } from 'roamwright/geometry/premises/stepped-houses.js';
 import { leavesAt } from 'roamwright/geometry/premises/shell-plan.js';
+import { STREET_DOOR } from '../data/stepped-rooms.js';
 
-const YELLOW = 0xd4b56b,
+const YELLOW = 0xd6b875,
   CREAM = 0xefe3c4,
-  TEAK = 0x7c3f1e,
+  TEAK = 0x795e4b,
   RAIL = 0x1f5f4c,
   LEVELS = [3.3, 2.65, 2.75, 2.75, 2.75, 2.75, 2.75, 2.75],
   OUTLINE = [[0, -13.7], [0, 0], [6.65, 0], [6.65, 3.8], [16.1, 3.8], [16.1, 0], [22.8, 0], [22.8, -13.7], [19.3, -13.7], [19.3, -15], [15.2, -15], [15.2, -13.7], [7.6, -13.7], [7.6, -15], [3.5, -15], [3.5, -13.7]], // prettier-ignore
-  DOOR = [11.375, 3.8],
+  DOOR = STREET_DOOR.at,
   STEPS = 6,
   RISE = 0.93;
 
 const PIERS = { surface: 'render', colour: YELLOW, wear: 0.22, out: 0.16, over: true },
   PANE = { every: 3.2, width: 0.74, sill: 0.8, head: 2.15, panes: [1, 1], bar: 0.09, frame: TEAK, room: 'home', sunk: 0.16 };
 
-const MAGENTA = 0xa3195b,
-  WINE = 0x6b1a1e;
+const BROWN = 0x73503c;
 /** The four, the lowest first. */
 export const rowHouses = steppedHouses(
   {
@@ -28,9 +28,9 @@ export const rowHouses = steppedHouses(
     levels: LEVELS,
     piers: PIERS,
     window: PANE,
-    sign: { place: [DOOR[0], 3.97, 0], y: 3.35, high: 0.72 },
+    sign: { place: [DOOR[0], DOOR[1] - PIERS.out - 0.01, Math.PI], y: 2.65, high: 0.56 },
     way: { from: [DOOR[0], 7.3 + STEPS * 0.33], width: 4.4, surface: 'flags', colour: 0xb3aca0 },
-    doors: [{ at: DOOR, wide: 3.3, high: 2.95 }],
+    doors: [{ at: DOOR, wide: STREET_DOOR.glazed.wide, high: STREET_DOOR.high }],
     front: {
       wall: { surface: 'render', colour: CREAM, wear: 0.22 },
       windows: null,
@@ -58,10 +58,13 @@ export const rowHouses = steppedHouses(
     around: {
       services: { pipes: 0, boxes: 0.04, units: 0, hoods: 5, colour: YELLOW },
       things: [
-        leavesAt([DOOR[0], DOOR[1] - 0.1, 0], { wide: 3.3, high: 2.95, color: 0x8b4a20, side: 1 }),
-        { thing: 'wallGlobe', y: 2.4, places: [-2.35, 2.35].map(off => [DOOR[0] + off, 3.98, 0]) },
+        leavesAt([DOOR[0], DOOR[1] + 0.1, Math.PI], {
+          wide: STREET_DOOR.glazed.wide,
+          high: STREET_DOOR.high,
+          color: STREET_DOOR.look.color,
+          side: 1,
+        }),
         { thing: 'planter', wide: 1.1, high: 0.5, places: [[8.7, 5.3], [14.05, 5.3]] }, // prettier-ignore
-        { thing: 'doormat', wide: 1.8, deep: 1, places: [[DOOR[0], 4.8, 0]] },
       ],
       aprons: [
         { outline: [[3.2, 8], [3.2, 9.9], [5.6, 9.9], [5.6, 8]], y: -RISE, surface: 'flags', colour: 0xb3aca0 },
@@ -71,9 +74,9 @@ export const rowHouses = steppedHouses(
     },
   },
   [
-    { name: '71. Yurt', number: 71, at: [-47.4, 523.8], turn: -1.6718, y: 31.55, ink: MAGENTA, out: 19.4 },
-    { name: '72. Yurt', number: 72, at: [-49.7, 546.5], turn: -1.6766, y: 34.15, ink: WINE, out: 17.6 },
-    { name: '73. Yurt', number: 73, at: [-52.1, 569.1], turn: -1.6766, y: 38.35, ink: WINE, out: 15.8 },
-    { name: '74. Yurt', number: 74, at: [-54.4, 591.8], turn: -1.6766, y: 41.35, ink: MAGENTA, out: 13.4 },
+    { name: '71. Yurt', number: 71, at: [-47.4, 523.8], turn: -1.6718, y: 31.55, ink: BROWN, out: 19.4 },
+    { name: '72. Yurt', number: 72, at: [-49.7, 546.5], turn: -1.6766, y: 34.15, ink: BROWN, out: 17.6 },
+    { name: '73. Yurt', number: 73, at: [-52.1, 569.1], turn: -1.6766, y: 38.35, ink: BROWN, out: 15.8 },
+    { name: '74. Yurt', number: 74, at: [-54.4, 591.8], turn: -1.6766, y: 41.35, ink: BROWN, out: 13.4 },
   ],
 );

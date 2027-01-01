@@ -12,17 +12,23 @@ const SIDE = [6.65, 16.1],
   STUDY = { name: 'study', use: 'studyHall', doors: [DOOR] },
   TELEVISION = { name: 'tv', use: 'televisionRoom', doors: [DOOR] },
   EATING = { name: 'cafeteria', use: 'eatingRoom', doors: [DOOR] },
-  GLASS = { color: 0x894929, panes: [1, 1], handle: 'pull' };
+  GLASS = { color: 0xa97750, panes: [1, 2], handle: 'pull' };
+
+/** Four equal lights below the hanging number panel, the central pair opening into the hall. */
+export const STREET_DOOR = {
+  name: 'main', at: [11.4,-13.7], wide: 1.8, high: 2.3, leaves: 2, look: GLASS,
+  glazed: { wide: 3.6, high: 2.3, across: 4, up: 2, bar: 0.085, frame: GLASS.color },
+}; // prettier-ignore
+
 const ENTRY = {
   ...HALL,
-  doors: [{ name: 'main', at: [11.375,3.8], wide: 1.7, high: 2.2, leaves: 2, look: GLASS,
-    glazed: { wide: 3.3, high: 2.95, across: [0.8,1.7,0.8], up: [2.2,0.75], frame: GLASS.color } }],
+  doors: [STREET_DOOR],
   things: [
-    { thing: 'receptionDesk', wide: 2.35, places: [[8.35,0.9,Math.PI/2]] },
-    { thing: 'swivelChair', places: [[7.6,0.9,Math.PI/2]] },
-    { thing: 'pottedPlant', places: [[15.3,2.95,0]] },
-    { thing: 'sofa', places: [[15.2,1,-Math.PI/2]] },
-    { thing: 'doormat', wide: 2.1, deep: 1.3, places: [[11.375,2.55,0]] },
+    { thing: 'receptionDesk', wide: 2.1, places: [[8.55,-9.2,Math.PI/2]] },
+    { thing: 'swivelChair', places: [[7.7,-9.65,Math.PI/2]] },
+    { thing: 'pottedPlant', places: [[14.55,-12.85,0]] },
+    { thing: 'sofa', places: [[15.2,-9.2,-Math.PI/2]] },
+    { thing: 'doormat', wide: 2.1, deep: 1.3, places: [[11.4,-12.45,0]] },
   ],
 }; // prettier-ignore
 const WEST = {
@@ -45,7 +51,7 @@ export const BASEMENT = { cut: 'x', at: SIDE, parts: [WEST, HALL, EAST] };
 export const ENTRANCE = {
   cut: 'x', at: SIDE,
   parts: [
-    { cut: 'z', at: [-7.8], parts: [CORNER, STUDY] },
+    { cut: 'z', at: [-7.8], parts: [STUDY, CORNER] },
     ENTRY,
     { cut: 'z', at: [-7.8], parts: [{ name: 'laundry', use: 'laundry', doors: [DOOR] }, TELEVISION] },
   ],
@@ -53,7 +59,11 @@ export const ENTRANCE = {
 /** 73. Yurt has the office just behind the front door. */
 export const WITH_OFFICE = {
   ...ENTRANCE,
-  parts: [ENTRANCE.parts[0], ENTRY, { cut: 'z', at: [-7.8], parts: [ENTRANCE.parts[2].parts[0], { name: 'office', use: 'office', doors: [DOOR] }] }],
+  parts: [
+    { cut: 'z', at: [-7.8], parts: [{ name: 'office', use: 'office', doors: [DOOR] }, CORNER] },
+    ENTRY,
+    { cut: 'z', at: [-7.8], parts: [ENTRANCE.parts[2].parts[0], STUDY] },
+  ],
 }; // prettier-ignore
 
 /** Kitchen and cafeteria on one side. Study hall and television room on the other. */
@@ -67,33 +77,33 @@ export const MEZZANINE = {
 }; // prettier-ignore
 
 // A bedroom looks out across the street or into the garden. A gable can be a party wall.
-const BACK = { row: 'x', window: -15, walk: -8.48 },
-  FRONT = { row: 'x', window: 0, walk: -6.52 },
+const STREET = { row: 'x', window: -15, walk: -8.48 },
+  GARDEN = { row: 'x', window: 0, walk: -6.52 },
   WEST_HALL = { name: 'west', opens: ['hall'] },
   EAST_HALL = { name: 'east', opens: ['hall'] };
 
-/** The garden bays are set in from the ends, opposite the two bedroom windows on the street. */
+/** The street bays are set in from the ends, opposite the two bedroom windows on the garden side. */
 export const BED_FLOOR = {
-  cut: 'z', at: [BACK.walk],
+  cut: 'z', at: [STREET.walk],
   parts: [
     { cut: 'x', at: [3.6,7,15.8,19.3], parts: [
       { ...CORNER, doors: ['west'] },
-      { ...BACK, lines: [3.6,7], first: 1, to: 'west' },
-      { name: 'reading', uses: ['studyHall','televisionRoom'], doors: [{ to: 'hall', at: [14.95, BACK.walk] }] },
-      { ...BACK, lines: [15.8,19.3], first: 3, to: 'east' },
+      { ...STREET, lines: [3.6,7], first: 1, to: 'west' },
+      { name: 'reading', uses: ['studyHall','televisionRoom'], doors: [{ to: 'hall', at: [14.95, STREET.walk] }] },
+      { ...STREET, lines: [15.8,19.3], first: 3, to: 'east' },
       { name: 'showers', use: 'showerRoom', doors: ['east'] },
     ] },
     { cut: 'x', at: SIDE, parts: [
-      { cut: 'z', at: [FRONT.walk], parts: [WEST_HALL,
+      { cut: 'z', at: [GARDEN.walk], parts: [WEST_HALL,
         { cut: 'x', at: [3.25], parts: [
           { name: 'study', use:'studyHall', doors:['west'] },
-          { ...FRONT, lines: [3.25, SIDE[0]], first: 2, to: 'west' },
+          { ...GARDEN, lines: [3.25, SIDE[0]], first: 2, to: 'west' },
         ] },
       ] },
       { cut: 'z', at: [-2.1], parts: [HALL, {name:'lounge', uses:['televisionRoom','studyHall'], doors:['hall']}] },
-      { cut: 'z', at: [FRONT.walk], parts: [EAST_HALL,
+      { cut: 'z', at: [GARDEN.walk], parts: [EAST_HALL,
         { cut: 'x', at: [19.5], parts: [
-          { ...FRONT, lines: [SIDE[1],19.5], first: 4, to: 'east' },
+          { ...GARDEN, lines: [SIDE[1],19.5], first: 4, to: 'east' },
           { name: 'linen', use:'store', doors:['east'] },
         ] },
       ] },

@@ -68,7 +68,7 @@ export const DORMS_INDOORS = {
 
 /** Whoever looks after the door sits behind the desk of the hall. */
 export const DORMS_STAFF = {
-  ...Object.fromEntries(STEPPED.map(file => [file, [{ look: 'guard', at: { '': 4, phone: 1 }, storey: 1, spots: [[7.55, 1.8]], yaw: Math.PI / 2, hours: DOOR }]])),
+  ...Object.fromEntries(STEPPED.map(file => [file, [{ look: 'guard', at: { '': 4, phone: 1 }, storey: 1, spots: [[7.65, -8.65]], yaw: Math.PI / 2, hours: DOOR }]])),
   'yurt-69': [{ look: 'guard', at: { '': 4, phone: 1 }, storey: 2, spots: [[27.1, -0.6]], yaw: Math.PI / 2, hours: DOOR }],
   'yurt-kantini': [{ look: 'server', storey: 2, spots: [[19.1, -13.3]], yaw: 0, hours: MEALS }],
   'yurt-75': [{ look: 'guard', at: { '': 4, phone: 1 }, storey: 1, spots: [[18.72, -20.7]], yaw: Math.PI / 2, hours: DOOR }],
