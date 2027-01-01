@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Matrix4, Vector3 } from 'three';
+import { GB } from '../geometry/builder/builder.js';
+import { keyed, keyboardPlaces } from '../geometry/props/music-parts.js';
 import { BELT, HAND_L, HAND_R, LEG_L, LEG_R } from '../geometry/bodies/figure-bones.js';
 import { bindBody } from '../geometry/bodies/skeleton.js';
 import { todaysBodies } from '../geometry/people/crowd-today.js';
@@ -165,4 +168,65 @@ test('among books: a hand goes to the backs on a shelf, and whoever bends over a
       const [, y, z] = middleOf(person.pose({ focus: 'bend', at: 'leaf', ph, t: 3 }), hand);
       assert.ok(y > 0.73 && y < 0.92 && z > 0.2 && z < 0.65, `a hand is ${y.toFixed(2)} m up, ${z.toFixed(2)} m ahead`);
     }
+});
+
+test('a seated player reaches the keys of a turned grand, upright or band keyboard with both hands', () => {
+  const { aWeight, aJoints } = person.near,
+    hands = [HAND_L, HAND_R].map(bone => [...aWeight.keys()].filter(i => aJoints[2 * i] === bone && aWeight[i] > 200).map(i => 3 * i));
+  for (const [form, s, yaw] of [
+    ['winged', 1, 0.4],
+    ['upright', 0.94, -1.2],
+    ['crossed', 1.06, Math.PI],
+  ]) {
+    const at = new Matrix4().makeRotationY(yaw).setPosition(3, 1, -2),
+      { sits } = keyed(new GB(), { form, at, sheet: false }),
+      { player, stool, edge, high } = keyboardPlaces({ form }),
+      seat = new Vector3().setFromMatrixPosition(sits.at),
+      forward = new Vector3(0, 0, 1).transformDirection(sits.at),
+      pose = { focus: 'sit', at: 'piano', table: player - edge, s };
+    assert.ok(seat.distanceTo(new Vector3(0, 0, stool).applyMatrix4(at)) < 1e-6);
+    assert.ok(seat.addScaledVector(forward, stool - edge).distanceTo(new Vector3(0, 0, edge).applyMatrix4(at)) < 1e-6);
+    const samples = [[], []];
+    for (let t = 0; t < 12; t += 0.49) {
+      const points = person.pose({ ...pose, t });
+      assert.equal(person.held(), null);
+      hands.forEach((hand, side) => {
+        const over = hand.filter(i => points[i + 2] * s >= pose.table && points[i + 2] * s <= pose.table + 0.15),
+          low = over.reduce((a, b) => (points[a + 1] < points[b + 1] ? a : b), over[0]);
+        assert.ok(over.length, form);
+        const height = points[low + 1] * s - high;
+        assert.ok(height > -0.005 && height < 0.03, `${form} hand ${side} misses by ${height} m at ${t}`);
+        samples[side].push([points[low] * s, height]);
+      });
+    }
+    for (const sample of samples) {
+      const xs = sample.map(([x]) => x);
+      assert.ok(Math.max(...xs) - Math.min(...xs) > 0.12);
+      assert.ok(
+        sample.some(([, y]) => y < 0.006),
+        `${form} never touches`,
+      );
+    }
+    for (const doing of [0.75, 0.5, 0.25, 0]) {
+      const points = person.pose({ ...pose, doing, t: 5 });
+      for (const hand of hands) {
+        const gap = Math.min(...hand.map(i => points[i + 1] * s)) - high;
+        assert.ok(gap > (doing ? -0.005 : 0.01), `${form} releases at ${gap} m`);
+      }
+    }
+  }
+});
+
+test('the broom brushes the floor throughout a stroke and its return', () => {
+  const sweeper = personToday(todaysBodies(), 'sweeper'),
+    [broom] = pastimeThing('broom'),
+    { array: points } = broom.attributes.position;
+  for (let t = 0; t < 3; t += 0.18) {
+    const soles = lowest(sweeper.pose({ focus: 'wait', at: 'sweep', t }));
+    const { kind, m } = sweeper.held();
+    assert.equal(kind, 'broom');
+    let low = Infinity;
+    for (let i = 0; i < points.length; i += 3) low = Math.min(low, points[i] * m[1] + points[i + 1] * m[4] + points[i + 2] * m[7] + m[10]);
+    assert.ok(Math.abs(low - soles) < 0.015, 'brush above the soles by ' + (low - soles));
+  }
 });
