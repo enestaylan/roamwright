@@ -323,7 +323,7 @@ const FRONT = 116.4, // its wall to the court
   spans = [100.4, 103.8, 107.2, 110.6, 114],
   hallAbove = {
     ...{ ...PLAIN, name: 'overHall', over: 'travelators', sides: { wayWest: 'open' }, wall: paint(0xa2998d, { wear: 0.25 }) },
-    lamps: { ...PLAIN.lamps, power: 0.86 }, // one hangs a hand from a girder
+    lamps: { ...PLAIN.lamps, power: 0.8 }, // one hangs a hand from a girder
     ceiling: paint(0xaaa7a0, {
       beams: [
         ...spans.map(z => ({

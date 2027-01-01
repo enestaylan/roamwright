@@ -4,6 +4,7 @@
  * @module
  */
 
+import { FORECOURT_EARTH } from './ee-forecourt.js';
 import { NORTHERN_SHRUBS, NORTHERN_VERGES } from './northern-verges.js';
 import { readMapLine } from 'roamwright/geometry/maps/map-features.js';
 
@@ -145,6 +146,7 @@ export const DRY_GROUND = [
     ],
   },
   ...NORTHERN_VERGES,
+  ...FORECOURT_EARTH,
 ]; // prettier-ignore
 
 /** Single trees on them, `x,z` each and how tall: round locusts and an ash on the crest of the slope. */

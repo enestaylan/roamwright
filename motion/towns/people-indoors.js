@@ -116,6 +116,19 @@ function fieldOf(walls, floor) {
   return walls.length ? createPrismField(walls.map(points => ({ points, y0: floor, y1: floor + HIGH }))) : null;
 }
 
+// What one stands on over the floor of a storey, wherever something rises or sinks there.
+const groundOf = (raised, floor) => {
+  if (!raised.length) return () => floor;
+  const steps = createPrismField(
+    raised.map(({ points, high }) => ({ points, y0: floor + Math.min(0, high), y1: floor + high, floor: true })),
+  );
+  return (x, z) => {
+    // The court and its steps can lie below the storey. Only bare ground takes the storey's height.
+    const ground = steps.ground(x, z, Infinity);
+    return ground === -Infinity ? floor : ground;
+  };
+};
+
 // A room with a stair in it through which one goes to another, no shaft of a stair by itself.
 const isThrough = ({ doors, walls }, { id }, routedRooms) =>
   [...doors, ...walls.filter(({ kind, falls }) => kind === 'open' && !falls)].filter(
@@ -302,13 +315,21 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       }
     }
     const floor = building.y + base,
-      { linesFor, finish } = createRoomWays({ building, put, field: fieldOf(walls, floor), floor });
+      { linesFor, finish } = createRoomWays({ building, put, field: fieldOf(walls, floor), floor, heightAt: groundOf(raised, floor) });
     for (const { room, within, boxes, isPassage, praying, fitted } of fittedRooms) {
       const { y } = room,
         led = here.filter(row => row.room === room.name && row.along),
         along = led.length ? led.flatMap(row => row.along) : null,
         isShop = led.some(({ does }) => doings[does]?.at === null),
-        lines = linesFor({ room, boxes, isPassage, praying, along, isShop });
+        lines = linesFor({
+          room,
+          boxes,
+          isPassage,
+          praying,
+          along,
+          isShop,
+          within: fitted.solids.some(solid => solid.floor) ? within : undefined,
+        });
       const staffed = here.find(({ room: name, does, staff }) => name === room.name && does !== 'pass' && staff !== false);
       if (staffed) posts.push(...postsOf(fitted.stands, staffed));
       // (what stands against a wall has a side nobody can come to)
@@ -515,10 +536,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
  */
 export function indoorsOf({ floor, walls, raised = [], wells = [], stops = 0, ...storey }) {
   // All these outlines already passed the height check. One index serves the route and the steps that stray from it.
-  const obstacles = fieldOf(walls, floor),
-    steps =
-      raised.length &&
-      createPrismField(raised.map(({ points, high }) => ({ points, y0: floor + Math.min(0, high), y1: floor + high, floor: true })));
+  const obstacles = fieldOf(walls, floor);
   const { ways, doors, stays, count, manners } = storey,
     isFree = (x, z) => !obstacles || obstacles.clear(x, z, floor, 0),
     well = createOutlineField(wells),
@@ -538,11 +556,7 @@ export function indoorsOf({ floor, walls, raised = [], wells = [], stops = 0, ..
   return {
     ...storey,
     ...(stops && goingAlong()),
-    heightAt(x, z) {
-      // The court and its steps can lie below the storey. Only bare ground takes the storey's height.
-      const ground = steps ? steps.ground(x, z, Infinity) : -Infinity;
-      return ground === -Infinity ? floor : ground;
-    },
+    heightAt: groundOf(raised, floor),
     isFree,
     obstacles,
   };

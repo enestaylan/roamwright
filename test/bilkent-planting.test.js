@@ -42,6 +42,7 @@ import {
 } from '../examples/bilkent/data/planting.js';
 import { ARTS_PARK, BEDS, PARKING } from '../examples/bilkent/data/map.js';
 import { GUARD_RAIL } from '../examples/bilkent/data/dry-ground.js';
+import { FORECOURT_TREES } from '../examples/bilkent/data/ee-forecourt.js';
 import { worldOf } from '../examples/bilkent/dorms/clear.js';
 import { isPlayedOn } from '../examples/bilkent/dorms/sports-ground.js';
 import { campusGround, isSoil, isSwept, thingsByHouses } from '../examples/bilkent/ground.js';
@@ -152,6 +153,25 @@ test('each group of shrubs and each single tree told one by one stands', () => {
     for (const [x, z] of readMapLine(line)) assert.ok(stems.some(tree => Math.hypot(tree.x - x, tree.z - z) < 0.01), `none at ${x},${z}`); // prettier-ignore
 });
 
+test('nobody on a bench sits in a shrub, and nobody waits or walks in one', () => {
+  const stands = low.flatMap(({ names: [name], rows }) => {
+      const crown = SHRUBS[name]?.crown;
+      return !crown || crown[1] < 0.35 ? [] : Array.from({ length: rows.length / 8 }, (_, i) => ({ name, x: rows[i * 8], z: rows[i * 8 + 2], reach: ((crown[0] + crown[2]) / 2) * rows[i * 8 + 3] }));
+    }), // prettier-ignore
+    told = BENCHES.flatMap(({ x, z }) =>
+      stands
+        .filter(one => Math.hypot(one.x - x, one.z - z) < one.reach + 0.85)
+        .map(({ name }) => `${name} at the bench ${x.toFixed(1)}, ${z.toFixed(1)}`),
+    );
+  assert.deepEqual(told, []);
+  // what bars the way is as broad as what grows there
+  const near = new Map();
+  for (const { x, z, r } of blocks) if (r > 0.6) near.set(`${x.toFixed(2)},${z.toFixed(2)}`, r);
+  const broad = stands.filter(({ name, reach }) => name === 'thicket' && reach > 1);
+  assert.ok(broad.length > 100);
+  assert.ok(broad.every(({ x, z, reach }) => near.get(`${x.toFixed(2)},${z.toFixed(2)}`) > reach * 0.85));
+});
+
 test('all that stands there can come from a worker, and whoever walks goes round every trunk', () => {
   assert.deepEqual(structuredClone(standing), standing);
   const barred = new Set(blocks.map(({ x, z }) => `${x},${z}`));
@@ -228,7 +248,7 @@ test('trees stand all over the campus, and none on a pitch', () => {
 });
 
 test("on the bank before EE's east front only the few trees told one by one stand", () => {
-  const told = Object.values(BY_EE).flatMap(([line]) => readMapLine(line)),
+  const told = [BY_EE, FORECOURT_TREES].flatMap(Object.values).flatMap(([line]) => readMapLine(line)),
     bank = readMapLine(EAST_BANK),
     there = stems.filter(({ x, z }) => insidePolygon(bank, x, z));
   assert.equal(there.length, told.length);

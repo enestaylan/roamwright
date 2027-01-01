@@ -325,13 +325,13 @@ buildFerryHall(faces, glass, { ...quay, x: 110, up: 1.5 }, FERRY_HALLS.stop); //
 
 **In `FERRY_HALLS`:** `hall`, `pavilion`, `stop`.
 
-## A flag with a crescent and a star, a university's banner with its seal, a star on a cloth
+## A flag with a crescent and a star, a university's banner with its seal, a star on a cloth, a badge of rays over waves
 
 `crescentPrint` of `geometry/towns/flag-prints.js` ([Parts](part.md)). What is printed on flags and long banners, as `layPrint` (printed-face.js) takes it: a star of five points, a crescent with its star, a seal on two halves. Colours are the caller's. Worker-safe.
 
 ```js
 import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
-import { crescentPrint, sealPrint } from 'roamwright/geometry/towns/flag-prints.js';
+import { crescentPrint, raysBadge, sealPrint } from 'roamwright/geometry/towns/flag-prints.js';
 import { layPrint } from 'roamwright/geometry/towns/printed-face.js';
 
 const faces = new CityFaces(),
@@ -606,7 +606,7 @@ import { LEVEL } from 'roamwright/geometry/towns/city-window.js';
 const near = LEVEL.near; // one of three, each with fewer parts
 ```
 
-**Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js), [bilkent/odeon/wings.js](../../examples/bilkent/odeon/wings.js).
+**Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js), [bilkent/odeon/towers.js](../../examples/bilkent/odeon/towers.js).
 
 **In `LEVEL`:** `near`, `middle`, `far`.
 
@@ -869,6 +869,20 @@ acousticCanopy(faces, { at: [0, 9, 0], radius: 6 }); // its back is towards +x
 ```
 
 **Gives back:** The edge of each ring from the rim's foot in, and `[x, y, z]` of each lamp. **Shown by:** [bilkent/odeon/house.js](../../examples/bilkent/odeon/house.js).
+
+## A steep bank faced with concrete or stone, below a street or behind a yard
+
+`buildBankFacing` of `geometry/towns/bank-facing.js` ([Parts](part.md)). The facing of a steep bank between two levels: a sheet of concrete or stone cast on the slope from its upper edge down to a low toe, in bays with open joints. Held land is a net of squares, and where it falls by metres within one of them its triangles stand up as teeth along any bend; let the land fall short behind the sheet and it is the sheet one sees. Worker-safe.
+
+```js
+import { CityFaces } from 'roamwright/geometry/builder/city-surface.js';
+import { buildBankFacing } from 'roamwright/geometry/towns/bank-facing.js';
+
+const faces = new CityFaces();
+buildBankFacing(faces, { top: [[0, 0], [20, 0], [38, 6]], foot: [[0, 3], [19.4, 3], [36.8, 8.8]], heightAt: (x, z) => (z > 9 ? 0 : 5) });
+```
+
+**Gives back:** Its outline as seen from above. **Shown by:** [bilkent/things.js](../../examples/bilkent/things.js).
 
 ## A stone bridge of one arch over a stream or a gorge
 

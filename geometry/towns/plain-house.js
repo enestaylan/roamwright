@@ -20,6 +20,7 @@ import { convexParts } from '../../math/plane/polygon-cut.js';
 import { OPEN_SKY, SURFACE, wallFrame } from '../builder/city-surface.js';
 import { C } from '../builder/primitives.js';
 import { OFFICE_FRONT, addRoomGrid, frontKind } from './city-far-front.js';
+import { sunFields } from './sun-fields.js';
 
 const FOOT = 4, // metres its walls go down into the ground
   BASE = 0.7, // of blind wall under the lowest windows
@@ -76,6 +77,7 @@ function hipped(faces, points, y, { slope, eave }, round) {
  *   1 a wall of it.
  * @param {number} [house.bay=3.4] How broad a bay is. @param {boolean} [house.isOffice=false] Lit by storeys till evening, not by rooms.
  * @param {Partial<typeof PLAIN_ROOF>} [house.roof] `form` 'flat' or 'hipped'. `plantColour` sets the colour of the rooftop equipment.
+ *   With `panels: true` a flat one carries rows of panels to the sun instead.
  * @param {boolean} [house.door=false] A shut door in the middle of its longest wall. @param {number} [house.seed=1]
  * @returns {{ points: number[][], y0: number, y1: number }} The house as a solid, for `addHouses`.
  */
@@ -127,7 +129,8 @@ export function buildPlainHouse(
   if (isFlat) {
     walls.use(SURFACE.felt, C(roof.colour), 0.45, seed & 7);
     lid(walls, points, y + top - 0.4);
-    if (Math.abs(polygonArea(points)) > PLANT) {
+    if (roof.panels) sunFields(walls, { points, y: y + top - 0.4 });
+    else if (Math.abs(polygonArea(points)) > PLANT) {
       const { frame, length } = longest,
         middle = length * (0.3 + 0.05 * (seed % 8));
       walls.place(frame, OPEN_SKY);

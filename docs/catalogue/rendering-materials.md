@@ -535,6 +535,18 @@ const { fragment } = hideStages(); // what `surfaceMaterial({ skin: true, hide: 
 
 - `rendering/materials/hide-leather.js`: The hide of a great beast without hair, reptile or mammal, near and far (the `pebbles` of geometry/animals/hide-tags.js), as GLSL for rendering/materials/creature-hide.js.
 
+## Things under an awning, a tent or a membrane roof that are not to look blue
+
+`throughCloth` of `rendering/materials/light-through-cloth.js` ([Matter and motion](matter.md)). The light under a stretched cloth, a tent, an awning or a stadium's skin: the cloth takes in what falls on it from every side and gives it off below, evenly and in its own colour. So the shade under it is neither the blue of a clear sky on what looks up nor the brown of the ground on what looks down.
+
+```js
+import { throughCloth } from 'roamwright/rendering/materials/light-through-cloth.js';
+
+const statement = `reflectedLight.indirectDiffuse *= ${throughCloth([0.9, 0.8, 0.66])};`; // after `#include <lights_fragment_end>` of a standard material
+```
+
+**Gives back:** A shader's `vec3`: what the light of the sky at a point, `irradiance` of a standard material, is multiplied by to be the cloth's instead.
+
 ## Windows with rooms behind them at night
 
 `createFacadeGlassMaterial` of `rendering/materials/facade-glass-material.js` ([Matter and motion](matter.md)). Exterior building glass, doorway lamp, and live-flame material with Fresnel sky reflection and procedural interior-mapped rooms visible behind lit panes at night.

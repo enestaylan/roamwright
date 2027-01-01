@@ -51,7 +51,8 @@ function draw(into, own, shelf, { x: left, front, deep, colors, seed }) {
         lay([middle, y, z], [middle, y + high * 0.96, z], { wide, thick: back, end: 1 }, cloths[cloth]);
         continue;
       }
-      lay([middle, 0, z], [middle - lean * high, high, z], { wide: wide - 0.0006, thick: back, end: PAGES }, cloths[cloth]);
+      const foot = (Math.abs(lean) * wide) / 2; // a leaning book stands on one corner
+      lay([middle, foot, z], [middle - lean * high, high, z], { wide: wide - 0.0006, thick: back, end: PAGES }, cloths[cloth]);
       if (!labelled || detail) continue;
       const [low, top] = [LABEL.low, LABEL.low + LABEL.high];
       lay(

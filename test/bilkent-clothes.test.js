@@ -61,7 +61,7 @@ test('every look with a headscarf is one of those that nobody has by chance', ()
     .filter(({ wears }) => wears?.some(({ cut }) => cut === 'headscarf'))
     .map(({ name }) => name);
   assert.deepEqual(worn, [...HEADSCARVES]);
-  const { people } = campusLife(12, told.flights, () => standing.blocks);
+  const { people } = campusLife(12, told.flights, () => ({ ...standing, surfaceAt: campus.surfaceAt }));
   for (const { without } of people.movers({ groundAt: campus.heightAt }, told.roads)) assert.deepEqual(without, HEADSCARVES);
   for (const { without } of peopleOf(
     'sa',
@@ -76,7 +76,7 @@ test('a few women wear one, three to six by day, and none of them comes to the m
       campus.heightAt,
       startRoads(campus.heightAt, () => []),
       told.flights,
-      standing.blocks,
+      { ...standing, surfaceAt: campus.surfaceAt },
     ),
     MIDDLE = { x0: -118, z0: -134, x1: 60, z1: 348 }; // the square, the library, the steps of the houses, the canteens and the ways between them
   for (const hour of [9.4, 10.42, 12.7, 16.4, 18.6, 22]) {

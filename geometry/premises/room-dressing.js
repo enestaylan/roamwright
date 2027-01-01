@@ -134,6 +134,7 @@ const PLACES = ['door', 'window', 'wall', 'corner', 'ceiling', 'stair', 'seat'],
   BESIDE = 0.2, // and beside it, for the shoulders of who comes through
   SHIFTS = [0, 0.3, -0.3, 0.6, -0.6, 1, -1], // metres it is moved along the wall to find room
   CORNERS = [[-1, 0], [1, 0], [1, 1], [-1, 1]], // prettier-ignore
+  FOOT_LEAST = 0.9, // metres over a floor that climbs that the foot of what hangs lower than told is, at the least
   STEP = 0.4, // metres before a wall where one stands who looks at it
   LAMP = 0.75; // metres kept clear round the middle of even a small lamp
 
@@ -414,11 +415,21 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
       count++;
       return true;
     };
+    // How high a climbing floor is before a wall, `u` metres along it.
+    const floorBefore = ({ frame, offset }, u) =>
+      floorAt(frame.x + frame.ax * u + frame.nx * (offset + STEP), frame.z + frame.az * u + frame.nz * (offset + STEP));
+    // How high it hangs where the floor has climbed: as far over it as elsewhere, or lower, just under the ceiling, while its foot stays over one's hand.
+    const underLid = (x, z, y, climbs, words) => {
+      const { high } = sizeOf(words),
+        [below, above] = joint === 'top' ? [high, 0] : joint === 'middle' ? [high / 2, high / 2] : [0, high],
+        most = lidAt(x, z) - above - HAIR;
+      return y + climbs > most && most - below >= climbs + Math.min(y - below, FOOT_LEAST) ? most : y + climbs;
+    };
     // Its joint in the face of a wall, `u` metres along it.
     const onWall = ({ frame, offset }, u, y, words, { out = 0, ...tests } = {}) => {
       const [x, z] = [frame.x + frame.ax * u + frame.nx * (offset + out), frame.z + frame.az * u + frame.nz * (offset + out)],
-        climbs = at === 'wall' && rule.below === undefined ? floorAt(x + frame.nx * STEP, z + frame.nz * STEP) : 0;
-      return put(x, z, Math.atan2(frame.nx, frame.nz), y + climbs, words, tests);
+        climbs = at === 'wall' && rule.below === undefined ? floorBefore({ frame, offset: offset + out }, u) : 0;
+      return put(x, z, Math.atan2(frame.nx, frame.nz), climbs ? underLid(x, z, y, climbs, words) : y, words, tests);
     };
     const height = rule.below === undefined ? (rule.up ?? 0) : lid - rule.below;
 
@@ -464,11 +475,13 @@ export function dressRoom(building, room, within, { rules, taken = [], frame: bo
             wide = Math.min(share * (many > 1 ? Math.min(0.985, fits ?? 1) : (fits ?? 1)), share - HEADS + (many > 1 ? 0 : clear));
           if (u1 - u0 < 0.3 || (fits && wide < least)) continue;
           if (top - low < SEEN_LEAST) continue; // it stands over the dropped ceiling, or all but a strip of it
-          if (rule.under && low < SILL_LEAST) continue;
           for (let i = 0; i < many; i++) {
             const u = u0 + ((i + 0.5) * (u1 - u0)) / many;
-            if (rule.under) onWall(stretch, u, 0, fits ? { wide, [tall]: Math.min(0.6, low - 0.2) } : {});
-            else onWall(stretch, u, top + (rule.up ?? 0), fits ? { wide, [tall]: top - low + (rule.up ?? 0) } : {}, { hangs: true });
+            if (rule.under) {
+              // on the higher step where the floor climbs below it, if enough of the wall is left there
+              const foot = Math.max(...[-1, 0, 1].map(side => floorBefore(stretch, u + (side * wide) / 2)));
+              if (low - foot >= SILL_LEAST) onWall(stretch, u, foot, fits ? { wide, [tall]: Math.min(0.6, low - foot - 0.2) } : {});
+            } else onWall(stretch, u, top + (rule.up ?? 0), fits ? { wide, [tall]: top - low + (rule.up ?? 0) } : {}, { hangs: true });
           }
         }
       }
