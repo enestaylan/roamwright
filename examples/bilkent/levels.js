@@ -69,8 +69,10 @@ export const LEVELS = [
   { name: 'science', y: 3.5, firm: true, points: readMapLine('-46.5,121 -20,121 -18.4,135 -20,150 -28,150 -46,143') },
   // Dug as deep as the foot of the walls about it: its driveway comes down to it, and the sills of the ground floor stay clear.
   { name: 'dean', y: -22.5, points: readMapLine(DEAN_PARK), first: true, flat: 2.4, blend: 5, bank: 1.6 },
-  // the landing over the wide steps by the road, before EE's east stair (north/89, road/84)
-  { name: 'stairHead', y: -28.64, points: readMapLine('183,-331.9 192.3,-332.1 192.3,-325.4 183,-325.4'), first: true, blend: 1.4 },
+  // The bottom tread shares its grade with both parking aisles. Hold the grid points on either side of its toe.
+  { name: 'stairFoot', y: -29.72, points: readMapLine('189.9,-334.1 192.1,-334.1 192.1,-319.9 189.9,-319.9'), first: true, blend: 2 },
+  { name: 'stairApron', y: -29.83, points: readMapLine('193,-334.1 195,-334.1 195,-319.9 193,-319.9'), first: true, blend: 2 },
+  { name: 'stairApproach', y: -29.94, points: readMapLine('195,-334.1 197,-334.1 197,-319.9 195,-319.9'), first: true, blend: 2 },
   // The few bays by the foot of EE's east stair lie as low as the road, under the planted bank (north/89).
   { name: 'stairPark', y: -29.95, points: readMapLine('186.2,-341.6 192,-341.8 192,-333.6 186.2,-333.6'), blend: 1.6 },
   // The bank behind the ivied fence rises at once, so that its shrubs are seen over it (north/89).

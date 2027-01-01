@@ -86,6 +86,37 @@ test('the rail between two flights is one piece, and goes on into that of the st
   assert.equal(ends.filter(end => end.every((value, axis) => close(value, inner[0].body.at(-1)[axis]))).length, 2);
 });
 
+test('the bars of each flight stop on its posts even where the hand turns back above the landing', () => {
+  for (const up of ['+z', '-z']) {
+    const building = house({ wide: 8, deep: 9, stair: { up } }),
+      inner = railsOfStairs(building).filter(({ body, posts }) => posts.length && body.at(-1)[1] - body[0][1] > 3);
+    assert.equal(inner.length, 2);
+    for (const rail of inner) {
+      const facesOf = bars => {
+        const faces = new CityFaces();
+        buildStairRail(faces, { ...rail, look: { ...rail.look, bars } });
+        return faces;
+      };
+      // Only the bar faces follow the posts. A bend would take these ends past the supports.
+      const bare = facesOf(0),
+        full = facesOf(5),
+        points = full.position.subarray(bare.faces * 12, full.faces * 12),
+        zs = rail.posts.map(({ at }) => at[1]);
+      assert.equal(points.length, 2 * 5 * 5 * 12, 'two flights of five straight five-sided bars');
+      for (let k = 0; k < points.length; k += 3) {
+        assert.ok(
+          points[k + 2] >= Math.min(...zs) - 0.008 && points[k + 2] <= Math.max(...zs) + 0.008,
+          `bar beyond its post at ${points[k + 2]}`,
+        );
+        assert.ok(
+          rail.posts.some(({ at }) => close(at[0], points[k], 0.008)),
+          'a bar curls across the landing',
+        );
+      }
+    }
+  }
+});
+
 // The metres of two lines that lie in one another.
 function sharedBy(one, other) {
   let shared = 0;
