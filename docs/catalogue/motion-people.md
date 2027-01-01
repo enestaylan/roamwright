@@ -646,6 +646,9 @@ const body = bindBody(),
   now = { t: 12, own: 0.4, rest: 0, shift: 0 };
 restPose(body, 'prone', now); // on the front, up on the elbows
 poseHands(body, 'prone', 'read', now);
+const seated = { ...now, table: true, at: 'piano' }; // at keyboardPlaces().player, facing the instrument
+restPose(body, 'sit', seated);
+poseHands(body, 'sit', 'piano', seated);
 ```
 
 **Made of:**

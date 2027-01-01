@@ -14,7 +14,7 @@
 import { BufferAttribute, BufferGeometry, Color } from 'three';
 import { cross } from '../../math/numbers/vectors.js';
 import { TAU } from '../../math/numbers/scalar.js';
-import { HELD_OPEN } from '../../motion/people/pastime-grasps.js';
+import { HELD_OPEN, SHAFT_LEAN } from '../../motion/people/pastime-grasps.js';
 
 /** What their other parts are made of, whatever a thing's own colours, sRGB hex. */
 export const THING_PARTS = Object.freeze({
@@ -267,8 +267,13 @@ const MAKERS = {
   // in two hands, its end on the ground before whoever holds it (`withShaft`, pastime-places.js)
   broom(into, [shaft, bristles]) {
     into.box([0, -0.27, 0], [0.012, 0.71, 0.012], shaft, onShaft);
-    into.box([0, -1.0, 0], [0.13, 0.025, 0.02], shaft, onShaft);
-    into.box([0, -1.05, 0], [0.145, 0.04, 0.026], bristles, onShaft);
+    // Across the boards, square to the sweeper's lean. A head square to the slanting shaft buries one end.
+    const [u, v, w] = onShaft([0, -0.99, 0]),
+      c = Math.cos(SHAFT_LEAN),
+      s = Math.sin(SHAFT_LEAN),
+      brush = ([x, y, z]) => [u + x, v + c * y + s * z, w - s * y + c * z];
+    into.box([0, 0, 0], [0.13, 0.025, 0.02], shaft, brush);
+    into.box([0, -0.05, 0], [0.145, 0.04, 0.026], bristles, brush);
   },
   rake(into, [shaft, teeth]) {
     into.box([0, -0.27, 0], [0.012, 0.73, 0.012], shaft, onShaft);

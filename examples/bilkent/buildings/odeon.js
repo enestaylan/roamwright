@@ -6,6 +6,7 @@
  * @module
  */
 import { COMMON } from '../notices.js';
+import { rehearsal } from '../odeon/rehearsal.js';
 import { AT, BACKSTAGE, FOYER, HOUSE, LEVELS, STONE } from '../odeon/figures.js';
 
 const { back, wall, reach, ways } = FOYER,
@@ -107,8 +108,8 @@ export default {
   ],
 };
 
-/** Nothing: what stands round it is the theatre's own (`odeon/`). */
-export const around = {};
+/** The rehearsal on the stage above the foyer. */
+export const around = rehearsal;
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its floor, z]` in the plan's frame. */
 export const views = [
