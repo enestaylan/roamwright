@@ -4,6 +4,7 @@
  *
  * @module
  */
+import { dining, diningFittings, serviceLanding } from '../marmara-dining.js';
 import { hallOutline, landings, northDoor, perimeter, westFronts, westPipes } from '../marmara-west.js';
 import { BOARDS, LEAF, southGallery, southHall, southStair } from '../marmara-south.js';
 import { tableWithChairs } from 'roamwright/geometry/rooms/cafe-tables.js';
@@ -410,12 +411,12 @@ export default {
           },
           {
             name: 'lowerHall',
-            use: 'refectory',
-            style: TABLES,
+            ...dining,
             doors: [{ at: TERRACE_DOOR, wide: 1.8, high: 2.3, leaves: 2, look: LEAF, name: 'terrace' }],
             columns: { every: [7, 8], wide: 0.45 },
             // where one washes one's hands before the counters, under the mirrors
             things: [
+              ...diningFittings,
               { thing: 'washbasins', places: [[8.4, -5.6, Math.PI / 2]] },
               { thing: 'towelBox', y: 1.1, up: 0, places: [[8.14, -3.9, Math.PI / 2]] },
               { thing: 'noticeBoard', y: 1.1, wide: 2.4, glazed: true, places: [[8.14, 6.4, Math.PI / 2]] },
@@ -468,6 +469,9 @@ export default {
               { name: 'northVoid', over: 'northHall', ceiling: BOARDS, sides: { quietRoom: 'glass' } },
               {
                 name: 'service',
+                floor: KITCHEN_FLOOR,
+                wall: TILED,
+                ...serviceLanding,
                 doors: [
                   { to: 'upperRoom', at: [8, -34.75] },
                   { to: 'servery', at: [6.7, -31.75] },
@@ -787,7 +791,7 @@ export const views = [
  * (`[from, to, share of the places taken]`), and by which doors they come. Between two of the hours it fills or empties.
  */
 export const life = [
-  { room: 'lowerHall', does: 'eat', on: 'chair', by: ['main', 'north'], hours: [[11.75, 12.25, 0.6], [12.25, 13.25, 0.95], [13.25, 13.75, 0.5], [17.5, 19.25, 0.55]] }, // prettier-ignore
+  { room: 'lowerHall', does: 'eat', on: 'shellChair', by: ['main', 'north'], hours: [[11.75, 12.25, 0.6], [12.25, 13.25, 0.95], [13.25, 13.75, 0.5], [17.5, 19.25, 0.55]] }, // prettier-ignore
   {
     room: 'upperRoom',
     does: 'eat',
