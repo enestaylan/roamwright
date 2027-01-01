@@ -45,6 +45,7 @@ export const CAMPUS_HOUSES = [
   },
   {
     way: 194717600,
+    file: 'yurt-69',
     name: '69. Yurt',
     storeys: 5,
     kind: 'dormitory',
@@ -61,6 +62,7 @@ export const CAMPUS_HOUSES = [
   },
   {
     way: 194717602,
+    file: 'yurt-kantini',
     name: 'Yurt Kantini',
     storeys: 2,
     kind: 'dormitory',
@@ -250,6 +252,7 @@ export const CAMPUS_HOUSES = [
   },
   {
     way: 423211433,
+    file: 'yurt-71',
     name: '71. Yurt',
     storeys: 5,
     kind: 'dormitory',
@@ -258,6 +261,7 @@ export const CAMPUS_HOUSES = [
   },
   {
     way: 423211434,
+    file: 'yurt-72',
     name: '72. Yurt',
     storeys: 5,
     kind: 'dormitory',
@@ -266,6 +270,7 @@ export const CAMPUS_HOUSES = [
   },
   {
     way: 423211435,
+    file: 'yurt-73',
     name: '73. Yurt',
     storeys: 5,
     kind: 'dormitory',
@@ -274,6 +279,7 @@ export const CAMPUS_HOUSES = [
   },
   {
     way: 423211436,
+    file: 'yurt-74',
     name: '74. Yurt',
     storeys: 5,
     kind: 'dormitory',

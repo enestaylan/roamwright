@@ -1,0 +1,28 @@
+/**
+ * The row seen in dorms/86, 91–95 and 149. Each house has its own residents and rooms behind
+ * the same outline. We use the triple rooms of 78 for the materials inside.
+ * @module
+ */
+import { openShell } from 'roamwright/geometry/premises/residence-floor.js';
+import { residenceHouse } from 'roamwright/geometry/premises/residence-plan.js';
+import { BASEMENT, BED_FLOOR, ENTRANCE, MEZZANINE, STAIRS, WITH_OFFICE } from '../../data/stepped-rooms.js';
+import { rowHouses } from '../row.js';
+import { BEDROOMS, LOOKS, residenceStyle } from './finishes.js';
+
+const STYLE = residenceStyle({ floor: 0xd4cbbb, curtain: 0xbf747f, door: 0xe4d9c0, frame: 0x775a37, skirting: 0x5a4034 });
+const ROOMS = { ...BEDROOMS, most: 3, wood: 0xd4c9b6 };
+
+/** From 71 to 74, uphill. */
+export const stepped = rowHouses.map((shell, i) => {
+  const floors = [shell.name === '73. Yurt' ? WITH_OFFICE : ENTRANCE, MEZZANINE, ...Array(6).fill(BED_FLOOR)];
+  const house = residenceHouse(shell, { floors, stairs: STAIRS, bedrooms: ROOMS, seed: 71 + i, looks: LOOKS, more: { style: STYLE } });
+  return openShell(house, { '-1': { rooms: BASEMENT, stairs: STAIRS } });
+});
+
+/** Views from the doors, from the mezzanine and from one of the triple rooms. */
+export const steppedViews = [
+  { name: 'front', eye: [11.375, 1.65, 14.5], look: [11.375, 3, 3.8] },
+  { name: 'hall', eye: [11.375, 1.65, 2.7], look: [10.5, 1.15, -6] },
+  { name: 'kitchen', eye: [6, 4.95, -9.5], look: [1, 4.2, -13] },
+  { name: 'room', eye: [6.05, 7.6, -8.55], look: [0, 7, -8.55] },
+];
