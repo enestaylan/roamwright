@@ -320,7 +320,7 @@ const PLACES = [
     text: [
       'The dormitories stand at the upper, southern end of the main campus, round a great open lawn. Each house goes by its number: 69 and 70 bend round a small court, 71 to 74 are the four tall yellow ones that climb the hill in a row, and 75 to 78 lie long and pale among trees.',
       'The newest, 81 and 82, are of pale stone with narrow windows and a dark glazed front between them; cream sails shade the tables at their foot. Beside them lie the students’ own sports hall, a pool, and below on the slope a running track with its field.',
-      'In the 3D campus follow the green railings up over the lawn, or come by the road past the bus stop, and stop at one of the cafés where the students of the houses sit. The doors of 75 to 78 stand open. Past the desk in the hall lie the study halls, the shared kitchens and the students’ own rooms.',
+      'In the 3D campus follow the green railings up over the lawn, or come by the road past the bus stop, and stop at one of the cafés where the students of the houses sit. Enter 69 through the lower arcade of Sofa Cafe or take the stairs up to the restaurant. The four yellow houses have a games room downstairs and study tables on the mezzanine. The doors of 75 to 78 also stand open. Past the desk in the hall lie the study halls, the shared kitchens and the students’ own rooms.',
     ],
   },
   {

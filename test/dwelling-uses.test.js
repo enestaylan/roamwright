@@ -19,11 +19,11 @@ test('a bedroom has a bed, a desk, a chair and a wardrobe for each who sleeps th
     sleepers,
     wide,
     deep,
-  ] of [[1, 2.7, 3.2], [1, 2.8, 3.5], [2, 2.85, 4.9], [2, 3.4, 4.65], [2, 3.8, 5.2], [3, 4.27, 4.67], [3, 4.35, 4.9]]) // prettier-ignore
+  ] of [[1, 2.7, 3.2], [1, 2.8, 3.5], [2, 2.85, 4.9], [2, 3.4, 4.65], [2, 3.8, 5.2], [3, 4.27, 4.67], [3, 4.35, 4.9], [3, 3.4, 6.1], [3, 3.12, 6.0]]) // prettier-ignore
     for (const isMirrored of [false, true])
       for (let seed = 1; seed < 6; seed++) {
         assert.equal(sleepersIn(wide, deep), sleepers);
-        const { placed, missing } = fit(bedroom({ sleepers, isMirrored }), wide, deep, {
+        const { placed, missing } = fit(bedroom({ sleepers, deep, isMirrored }), wide, deep, {
             door: doorOfBedroom(sleepers, wide, isMirrored),
             seed,
           }),

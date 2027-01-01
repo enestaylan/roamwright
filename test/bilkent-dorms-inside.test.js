@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BUILDINGS } from '../examples/bilkent/buildings.js';
 import { DORMS_INDOORS, DORMS_MOST, DORMS_STAFF } from '../examples/bilkent/dorms/life-inside.js';
+import { DORM_PART } from '../examples/bilkent/dorms/life.js';
 import { readBuilding } from '../geometry/premises/building-plan.js';
 import { buildCell } from '../geometry/premises/room-faces.js';
 import { fitRoom } from '../geometry/premises/room-fittings.js';
@@ -11,11 +12,11 @@ const HOUSES = Object.entries(BUILDINGS)
   .filter(([file]) => file.startsWith('yurt-'))
   .map(([file, plan]) => ({ file, building: readBuilding(plan.default) }));
 
-test('all open dormitories share the original 49 indoor places, including the four guards', () => {
+test('the dormitories share the same number of places indoors and out', () => {
   assert.deepEqual(HOUSES.map(({ file }) => file).sort(), Object.keys(DORMS_MOST).sort());
   assert.equal(
-    Object.values(DORMS_MOST).reduce((sum, count) => sum + count, 0),
-    49,
+    Object.values(DORMS_MOST).reduce((sum, count) => sum + count, DORM_PART.count),
+    210,
   );
 });
 
@@ -70,7 +71,8 @@ test('whoever is in them is told a room that is there', () => {
         building.storeys[storey].rooms.some(({ name }) => name === room),
         `${file} ${storey} ${room}`,
       );
-    for (const { storey } of DORMS_STAFF[file]) assert.ok(building.storeys[storey].rooms.some(({ name }) => name === 'hall'));
+    for (const { storey, look } of DORMS_STAFF[file])
+      assert.ok(building.storeys[storey].rooms.some(({ name }) => name === (look === 'server' ? 'counter' : 'hall')));
   }
 });
 
@@ -81,4 +83,68 @@ test('no washing dries in any room of theirs', () => {
         !JSON.stringify([told.use, told.things]).includes('clothesHorse'),
         `${file}, storey ${storey}, ${name}: a rack with washing`,
       );
+});
+
+test('the entrance of 69 and the passage in the café meet in the same place', () => {
+  const across = (file, entrance) => {
+    const { building } = HOUSES.find(house => house.file === file),
+      { at, turn, y } = building,
+      door = building.doors.find(way => way.name === entrance),
+      x = door.x + (door.nx * door.wall.thick) / 2,
+      z = door.z + (door.nz * door.wall.thick) / 2;
+    assert.ok(!door.barred && door.wide >= 1.9);
+    return [at[0] + x * Math.cos(turn) + z * Math.sin(turn), y + door.y, at[1] - x * Math.sin(turn) + z * Math.cos(turn)];
+  };
+  const a = across('yurt-69', 'main'),
+    b = across('yurt-kantini', 'residence');
+  assert.ok(Math.hypot(...a.map((n, i) => n - b[i])) < 0.04);
+});
+
+test('the yellow dormitories have a basement, a mezzanine and six floors of four triple rooms each', () => {
+  const row = HOUSES.filter(({ file }) => /^yurt-7[1-4]$/.test(file));
+  assert.equal(row.length, 4);
+  for (const { file, building } of row) {
+    assert.ok(building.storeys[0].rooms.some(room => room.name === 'games'));
+    assert.equal(
+      building.storeys[1].rooms.some(room => room.name === 'office'),
+      file === 'yurt-73',
+    );
+    for (const use of ['study', 'tv', 'cafeteria', 'kitchen']) assert.ok(building.storeys[2].rooms.some(room => room.name === use));
+    const floors = building.storeys.slice(3);
+    assert.equal(floors.length, 6);
+    for (const { rooms } of floors) {
+      const bedrooms = rooms.filter(({ told }) => told.serves === 'bedroom');
+      assert.equal(bedrooms.length, 4, file);
+      for (const room of bedrooms) {
+        assert.equal(room.told.use.filter(({ thing }) => thing === 'drawerBed').length, 3, room.name);
+        const windows = building.walls.filter(wall => wall.a === room.id && wall.b === null && wall.holes.length);
+        assert.equal(windows.length, 1, room.where);
+        const [wall] = windows;
+        assert.ok(wall.from[1] === wall.to[1] && [-15, 0].includes(wall.from[1]), room.where);
+        assert.ok(wall.holes[0].u1 - wall.holes[0].u0 > 0.7, room.where);
+      }
+    }
+  }
+});
+
+test('the cafe serves meals from its own kitchen and the cleaner takes clothes at a counter', () => {
+  for (const [file, uses] of Object.entries({
+    'yurt-69': { cleaner: ['plainCounter', 'laundryTower', 'clothesRail'] },
+    'yurt-kantini': {
+      dining: ['footTable', 'shellChair'],
+      counter: ['warmCounter', 'cakeCounter', 'drinksCabinet', 'till', 'shadeLamp'],
+      kitchen: ['busyStove', 'extractHood', 'steelTable', 'steelSink', 'refrigerator'],
+      scullery: ['hoodWasher', 'trayTrolley'],
+    },
+  })) {
+    const { building } = HOUSES.find(house => house.file === file);
+    for (const [name, things] of Object.entries(uses)) {
+      const room = building.rooms.find(part => part.name === name),
+        cell = building.cells.find(part => part.rooms.includes(room)),
+        { floors } = buildCell(building, cell),
+        { fits } = fitRoom(building, room, floors.get(room.id), { detail: 2, isMarked: true }),
+        names = new Set(fits.flatMap(({ marks }) => marks.map(mark => mark.name)));
+      for (const thing of things) assert.ok(names.has(thing), `${file} ${name} needs ${thing}`);
+    }
+  }
 });
