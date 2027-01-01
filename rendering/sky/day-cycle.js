@@ -52,6 +52,7 @@ const wrapped = value => value - Math.floor(value);
  *   Under a high sun, shade and reflections blend toward `clearZen` and `clearHor`, the visible sky and haze toward `viewZen` and `viewHor`.
  *   A chosen day colour covers both unless given a separate clear or view colour.
  * @param {object} [options.lighting] Light intensities and indoor scaling (`sunStrength`, `moonStrength`, `moonDark`, `moonBlue`, `twilightFill`, `noonLight`, `fullMoonNight`, `roomNight`, `roomBounce`, `roomUnshadedSun`, `sceneNightAmbient`, `groundReturn`: the share of the skylight that comes back under a high sun from the sunlit ground; `groundGives`: the share of its own light a sunlit ground gives back, against the brightness of its bounce colour).
+ * @param {number} [options.lighting.groundShade=0.6] How much of the high sun the ground loses in shadow. Sets the shade in the probe and the local loss of reflected light on walls (`env.groundLoss`).
  * @param {number} [options.lighting.clearBounce=0.42] Fraction of the drop in sky radiance under a clear sun returned as diffuse light from lit surroundings. Set to zero in open country with no bounce.
  * @param {object} [options.twilight] Twilight shaping after sunset and before sunrise (twilight.js `DEFAULT_TWILIGHT`).
  * @param {object} [options.shadow] Directional shadow frustum settings (`range`, `near`, `far`, `distance`, `mapSize`, `bias`, `normalBias`, `focusStep`, `every`, `dirStep`, `stillness`).
@@ -152,7 +153,9 @@ export function createDayCycle({
   const _height = new THREE.Color(); // the sky overhead as windows have it
   const _returned = new THREE.Vector4();
   const ground = createGroundRadiance(lightCfg);
+  env.groundLoss = ground.loss;
   const _groundNow = {
+    closed: 0,
     laid: hemi.groundColor,
     returned: _returned,
     colour: _bounce,
@@ -496,6 +499,7 @@ export function createDayCycle({
     _groundNow.light = openLight() / Math.max(scene.environmentIntensity, 0.05);
     _groundNow.openSun = openSun;
     _groundNow.high = high;
+    _groundNow.closed = closed;
     ground.lay(_groundNow);
     if (skyPMREM) {
       _pmremParams.elapsedSeconds = elapsed;

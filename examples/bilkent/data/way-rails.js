@@ -10,8 +10,13 @@ export const RAIL_GREEN = 0x606e64;
 /** Railings of painted tube, as `buildIronFence` takes them over its `bent` form. */
 export const TUBES = [
   // at the back of the walk along FF, open where the path comes down to it (south-middle/117)
-  { colour: RAIL_GREEN, line: '-50.4,415.2 -48,414.75 -44,414.25 -40,413.6 -36,412.25 -32,410.85 -24,407.52 -11.6,401.5' },
-  { colour: RAIL_GREEN, line: '-8.5,399.98 11.2,390.2' },
+  {
+    colour: RAIL_GREEN,
+    high: 0.86,
+    post: 1.9,
+    line: '-50.4,415.2 -48,414.75 -44,414.25 -40,413.6 -36,412.25 -32,410.85 -24,407.52 -11.6,401.5',
+  },
+  { colour: RAIL_GREEN, high: 0.86, post: 1.9, line: '-8.5,399.98 11.2,390.2' },
   // from the plane tree at the zebra to the bus shelter on 1598 (north/66, road/82)
   { colour: 0x34443d, post: 2.9, line: '-17,-516.6 -14.68,-503' },
   // on the stone edge of the bed beside the way up to the Health Centre (south-middle/131)

@@ -308,11 +308,15 @@ function stepRig(rig, placement, deltaSeconds, pose = _free) {
     leg.gx = placement.x + (leg.fx * cos + leg.fz * sin) * scale;
     leg.gz = placement.z + (-leg.fx * sin + leg.fz * cos) * scale;
     if (wheeling && absYawRate > 0.7 && !carried) {
-      const diag = DIAGONAL_PARTNER[worst];
-      if (!rig.legs[diag].air && !(pose.legs && pose.legs[diag] && pose.legs[diag].w > 0.5)) {
-        rig.legs[diag].air = 1;
-        rig.legs[diag].s = 0.18;
-        rig.legs[diag].slow = rig.legs[diag].tall = 1;
+      const diag = DIAGONAL_PARTNER[worst],
+        partner = rig.legs[diag];
+      if (!partner.air && !(pose.legs && pose.legs[diag] && pose.legs[diag].w > 0.5)) {
+        partner.air = 1;
+        partner.s = 0.18;
+        partner.slow = partner.tall = 1;
+        // The body may set off on the next frame, when a moving foot only eases toward its new landing.
+        partner.gx = placement.x + (partner.fx * cos + partner.fz * sin) * scale;
+        partner.gz = placement.z + (-partner.fx * sin + partner.fz * cos) * scale;
       }
     }
     rig.wait = wheeling ? 0.03 : IDLE_STEP * 1.5;

@@ -35,6 +35,7 @@ const LEAST_LIFT = 0.5, // of the walk's own lift, in the slowest step: any lowe
   ROLLS = 60, // a second, how closely a striding sole keeps to the roll of its stride
   HIPS_RISE = 3.2, // figure units a second the legs lift the hips at most, and let them down
   HIPS_FALL = 6,
+  DESCENT_KNEE = 2, // radians: a trailing knee gives on a stair but does not fold under the hips
   STANDS = 0.03, // metres a second under which a body has stopped, whatever its eased speed still says,
   STALLS = 0.12, // once it has for so many seconds: held up for a frame or two in a walk, it goes on with its step
   HEEL_TURNS = [13, 16], // radians a second a heel comes up with at the most, walking and running
@@ -345,10 +346,13 @@ export function createBipedStride({ rig, foot, pace, ground }) {
       actor.y = (feet[11] + feet[12]) / 2;
       groundL = clamp((feet[11] - actor.y) / size, -0.3, 0.3);
       groundR = -groundL;
-      const activeLift = Math.max(lift * SWING_HIGH + over, pivotLift);
+      const activeLift = Math.max(lift * SWING_HIGH + over, pivotLift),
+        stair = feet[13] + (feet[15] > 0 ? 1 : 0),
+        descends = stair > 0.01 && (underL - underR) * (alongL - alongR) * onward < 0;
       // a slope walked without stairs has one foot higher than the other anyway, and its foot has nothing to clear
-      const edge = Math.abs((underL - underR) / size - slopeVal * (alongL - alongR) * (1 - Math.min(1, feet[13] + (feet[15] > 0 ? 1 : 0))));
-      higher = activeLift > 0.01 ? Math.min(foot.stepClearance[1], edge * foot.stepClearance[0]) / activeLift : 0;
+      const edge = Math.abs((underL - underR) / size - slopeVal * (alongL - alongR) * (1 - Math.min(1, stair)));
+      // The swing already clears a tread below the one it left; boosting the lift would drop the ankle when it crosses the lip.
+      higher = activeLift > 0.01 && !descends ? Math.min(foot.stepClearance[1], edge * foot.stepClearance[0]) / activeLift : 0;
       // a planted sole lies along the ground under it: the slope from the ankle's line to the toes, unless that is a step's
       // edge; a foot in the air keeps the slope it left
       slopeL = feet[8];
@@ -438,9 +442,26 @@ export function createBipedStride({ rig, foot, pace, ground }) {
       standsR = groundR + _ankle[1],
       ankleYR = groundR + airR * (1 + higher) + _ankle[1];
     const dzL = ankleZL - hipAt - jointZ,
-      dzR = ankleZR - hipAt + jointZ;
-    if (bearsL) hip = Math.min(hip, ankleYL + jointY + overLeg(reach, dzL * dzL + dxL * dxL));
-    if (bearsR) hip = Math.min(hip, ankleYR - jointY + overLeg(reach, dzR * dzR + dxR * dxR));
+      dzR = ankleZR - hipAt + jointZ,
+      spanL = dzL * dzL + dxL * dxL,
+      spanR = dzR * dzR + dxR * dxR;
+    if (
+      free &&
+      striding &&
+      (groundL - groundR) * (alongL - alongR) * onward < 0 &&
+      ((groundL > groundR && bearsR) || (groundR > groundL && bearsL)) &&
+      (feet[13] > 0.01 || feet[15] > 0)
+    ) {
+      // Keep room above the trailing foot through push-off, even after the body reaches level ground.
+      const upperLeft = groundL > groundR,
+        short = bentLegLength(rig, DESCENT_KNEE),
+        above = Math.sqrt(Math.max(0, short * short - (upperLeft ? spanL : spanR))),
+        lowest = (upperLeft ? ankleYL + jointY : ankleYR - jointY) + above,
+        stepDown = sstep(0.04, 0.15, Math.abs(groundL - groundR));
+      hip += Math.max(0, lowest - hip) * stepDown;
+    }
+    if (bearsL) hip = Math.min(hip, ankleYL + jointY + overLeg(reach, spanL));
+    if (bearsR) hip = Math.min(hip, ankleYR - jointY + overLeg(reach, spanR));
     actor.hip = Number.isNaN(actor.hip)
       ? hip
       : actor.hip +

@@ -11,6 +11,7 @@
  * - 'travois': the subject lies on its back on a travois drawn behind the host (and a partner abreast of the host) from
  *   shoulder slings, head foremost, the frame's tail on the ground; setDown rests its head end against a wall instead.
  * - 'rideBack' seats a rider on the host's backSeat bone, easing onto it over duration seconds (zero starts aboard).
+ * - 'jaw' fixes a creature's carry point inside the carrier's mouth while the carrier moves.
  * - 'pillion': `subject` rides astride the croup behind a mounted `host`, holding `host`'s waist.
  * - 'acrossBack': `subject` lies limp across the horse behind a mounted `host`, belly down, its arms and legs hanging.
  * - 'holdBack': `host` braces behind or beside `subject`, gripping `subject`'s shoulders or arms.
@@ -27,6 +28,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { placeJawHold, releaseJawHold, startJawHold } from '../bodies/jaw-hold.js';
 import { hangArms, placeBodyLink } from './figure-body-links.js';
 import { COUPLINGS, comeToHold } from './figure-couplings.js';
 import { ONE_HAND_DRAGS as ONE_HAND_DRAG, ankleDragLeft, handToward, partnerLeft } from './figure-limb-drags.js';
@@ -126,6 +128,7 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
     }
     subject.link = link;
     host.hosting = link;
+    if (kind === 'jaw') startJawHold(link, duration);
     if (kind === 'carry' || kind === 'shoulderCarry' || kind === 'drag') {
       closeHand(host, CARRY_GRIP, false, true);
       closeHand(host, CARRY_GRIP, false, false);
@@ -151,6 +154,7 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
     for (let i = activeLinks.length - 1; i >= 0; i--) {
       const link = activeLinks[i];
       if (link.subject !== actor && link.host !== actor) continue;
+      if (link.kind === 'jaw') releaseJawHold(link);
       if (link.kind === 'carry' || COUPLINGS[link.kind].standing || link.kind === 'shoulderCarry' || link.kind === 'drag') {
         openHand(link.host, true);
         openHand(link.host, false);
@@ -464,6 +468,7 @@ function createFigureLinks({ reachArm, hands, ground = () => 0 }) {
       if (!subject.active || !host.active || !subject.built || !host.built || subject.space !== host.space) continue;
       link.elapsed += dt;
       if (link.kind === 'carry') applyCarry(link);
+      else if (link.kind === 'jaw') placeJawHold(link, dt);
       else if (
         link.kind === 'shoulderCarry' ||
         link.kind === 'drag' ||
