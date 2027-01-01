@@ -68,20 +68,20 @@ const LAWN = {
 
 // along the road, before the corner
 const ROAD = {
-  ...{ cut: 'z', at: [-61.56] },
+  ...{ cut: 'z', at: [-60.86] },
   parts: [
     {
       ...{ cut: 'x', at: [43, 49.2] },
       parts: [
-        { name: 'cornerNorth', uses: STUDIES, doors: [{ to: 'wayWest', wide: 0.95, at: [41.7, -61.56] }] },
+        { name: 'cornerNorth', uses: STUDIES, doors: [{ to: 'wayWest', wide: 0.95, at: [41.7, -60.86] }] },
         { name: 'loungeNorth', use: 'televisionRoom', doors: ['wayCross'] },
-        { name: 'stairsNorth', doors: [{ to: 'wayCross', wide: 1, at: [50.1, -61.56] }] },
+        { name: 'stairsNorth', doors: [{ to: 'wayCross', wide: 1, at: [50.1, -60.86] }] },
       ],
     },
     {
       ...{ cut: 'x', at: [40.8] },
       parts: [
-        { row: 'z', lines: { wall: [35.7, -43.4], from: -61.56, to: -20.7 }, window: 35.7, walk: 40.8, to: 'wayWest', first: 31, last: { most: 1 } },
+        { row: 'z', lines: { wall: [35.7, -43.4], from: -60.86, to: -20.7 }, window: 35.7, walk: 40.8, to: 'wayWest', first: 31, last: { most: 1 } },
         {
           ...{ cut: 'z', at: [-23.6] },
           parts: [
@@ -90,7 +90,7 @@ const ROAD = {
               parts: [
                 { name: 'wayWest', opens: ['wayCross', 'wayReturn', 'wayMiddle'] },
                 {
-                  ...{ cut: 'z', at: [-59.76, -25.4] },
+                  ...{ cut: 'z', at: [-59.06, -25.4] },
                   parts: [
                     { name: 'wayCross', opens: ['wayEast', 'wayEnd'] },
                     { cut: 'x', at: [49.6], parts: [{ cut: 'z', at: [-54, -48.4, -41.4, -37.4, -31.4], parts: shared('wayWest', 'wayEast', 3) }, { name: 'wayEast', opens: ['wayReturn', 'wayEnd'] }] },
@@ -180,8 +180,8 @@ const GRANITE = { rise: 0.18, surface: 'granite', colour: 0xc9c4b8, turns: 1 };
 /** One by the hall, one at each end of the wings, and one by the door to the lawn. */
 export const STAIRS = [
   { ...GRANITE, area: [49.3, -23.4, 54.1, -20.85], up: '+x', wide: 1.2, rise: 0.17 },
-  { ...GRANITE, area: [38, 0.6, 42.3, 3.5], up: '-x', wide: 1.3 },
+  { ...GRANITE, area: [38, 0.6, 41.95, 3.5], up: '-x', wide: 1.3 },
   { ...GRANITE, area: [50.9, -65.7, 53.5, -61.9], up: '-z', wide: 1.2 },
-  { ...GRANITE, area: [-7.12, -7.2, -4.87, -3.45], up: '-z', wide: 1.05 },
+  { ...GRANITE, area: [-7.12, -7.2, -4.87, -3.82], up: '-z', wide: 1.05 },
   { ...GRANITE, area: [0.15, -20.3, 2.65, -16.6], up: '-z', wide: 1.15 },
 ];

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createHousePeople } from '../motion/towns/house-people.js';
 import { createLatePeople } from '../motion/towns/late-people.js';
-import { PLACE_PEOPLE } from '../motion/towns/place-people.js';
+import { createPlacePeople, PLACE_PEOPLE } from '../motion/towns/place-people.js';
 
 const PLACE = { ways: [{ line: [[0, 0], [20, 0]] }], doors: [{ x: 0, z: 0, yaw: 1.6 }, { x: 20, z: 0, yaw: -1.6 }], heightAt: () => 3, count: 8 }; // prettier-ignore
 
@@ -67,6 +67,10 @@ test('of figures that a crowd has dressed already only those in kit run on a bel
   for (let i = 0; i < 1200; i++) {
     people.update(0.1, 12);
     const running = people.figures.filter(({ out, az, speed }) => out === 1 && Math.abs(az - 2) < 0.2 && speed > 1.9);
+    assert.deepEqual(
+      people.figures.filter(person => person.onBelt),
+      running,
+    );
     ran = Math.max(ran, running.length);
     assert.ok(running.every(({ dressedFor }) => dressedFor === 'sport'));
   }
@@ -76,6 +80,21 @@ test('of figures that a crowd has dressed already only those in kit run on a bel
     kits,
     'and nobody is dressed anew',
   );
+});
+
+test('a runner is marked on the belt only until the first step off it', () => {
+  const belt = { spots: [{ x: 5, z: 0, yaw: 0 }], rest: 'run', minutes: [0.1, 0.1] },
+    people = createPlacePeople({ ...PLACE, doors: [PLACE.doors[0]], stays: [belt], roundTrips: true }),
+    [runner] = people.figures;
+  people.update(0.1);
+  assert.ok(runner.onBelt);
+  const first = runner.travel;
+  for (let i = 0; i < 30; i++) people.update(0.1);
+  assert.equal(runner.ax, 5);
+  assert.ok(runner.travel - first >= 5.9);
+  for (let i = 0; i < 100 && runner.ax === 5; i++) people.update(0.1);
+  assert.ok(runner.ax < 5);
+  assert.equal(runner.onBelt, false);
 });
 
 test('upper floors get their share of the house and each station gets its own uniform', async () => {

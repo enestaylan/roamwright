@@ -94,6 +94,20 @@ tour.update(1 / 60, 11); // each frame, at eleven
 
 **Gives back:** `figures`, the guide's first; `told` the number of the stop they are at or going to. **Shown by:** [bilkent/life/tour.js](../../examples/bilkent/life/tour.js).
 
+## A passenger who walks to a lift, rides it, then steps out and continues walking
+
+`createLiftPassenger` of `motion/towns/lift-passengers.js` ([Groups and places](place.md)). One passenger walking between two places on different floors by the same lift a visitor uses.
+
+```js
+import { createLiftPassenger } from 'roamwright/motion/towns/lift-passengers.js';
+
+const plan = { name: 'Library', at: [0, 0], y: 0, storeys: [{ height: 3.6 }, { height: 3.6 }],
+  lifts: [{ area: [0, 0, 2, 2], door: '+x' }] };
+const mover = createLiftPassenger(plan, { lift: 'lift1', from: [0, 5, 1], to: [1, 5, 2] });
+```
+
+**Gives back:** A mover. Give its bodies to the house's update. Only the actual car advances the journey.
+
 ## A place that is busy at the change of a lesson, at noon and when offices close
 
 `shareAt` of `motion/towns/place-hours.js` ([Parts](part.md)). The hours a place keeps: how much of something there is by the clock, as a table of hours and shares; such a table for a place that is run by a timetable of lessons or shifts, whose ways fill when one ends and the next begins; and one for a hall where people gather at set hours, a prayer, a service or a concert, and that is quiet between.
@@ -406,7 +420,7 @@ const people = createPlacePeople({
 people.update(1 / 60, 12.5); // each frame, at half past twelve
 ```
 
-**Gives back:** `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. Told where the `eye` is, `update` moves those far from it in every other frame, two frames' way at once. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js), [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js).
+**Gives back:** `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it (`standWorldPremises`); `middle` and `reach` the ground they are on. Told where the `eye` is, `update` moves those far from it in every other frame, two frames' way at once. While a figure runs on a treadmill, `onBelt` is true and its `travel` records belt distance. **Shown by:** [bilkent/center/people.js](../../examples/bilkent/center/people.js), [bilkent/coffee-house/people.js](../../examples/bilkent/coffee-house/people.js).
 
 **Made of:**
 
@@ -600,7 +614,7 @@ blocksOfPlants([{ name: 'clipped', x: 4, z: 2, size: 1.1, turn: 0.4 }, { name: '
 
 ## People who stop in a corridor to talk or to look at a telephone, away from its stair
 
-`corridorStops` of `motion/towns/corridor-stops.js` ([Groups and places](place.md)). Where those stop for a moment who only go along a corridor: by the wall, one alone with a telephone or two who talk, spread over its ways and away from the door. On a storey with one stair they give whoever comes up it somewhere to go.
+`corridorStops` of `motion/towns/corridor-stops.js` ([Groups and places](place.md)). Where those stop for a moment who only go along a corridor: by the wall, one alone with a telephone or two who talk, spread over its ways and away from the door. On a storey with one stair they give whoever comes up it somewhere to go. In a hall whose doors share one short frontage, passers can stop beyond the entrance, clear of the queues.
 
 ```js
 import { corridorStops } from 'roamwright/motion/towns/corridor-stops.js';

@@ -8,7 +8,8 @@ import { mappedQuarterJobs } from 'roamwright/geometry/towns/mapped-quarter-jobs
 import { buildRockOutcrop } from 'roamwright/geometry/towns/rock-outcrop.js';
 import { LEDGES } from '../around/west-bank.js';
 import { LOWER_WALL } from '../around/lower-bank.js';
-import { officeRailings, WALK_WIRE } from '../around/dogramaci.js';
+import { WALK_WIRE } from '../around/boulevard.js';
+import { officeRailings } from '../around/dogramaci.js';
 import { fitBoulevardMasts } from '../around/masts.js';
 import { LOOSE_STONES } from '../data/since-the-map.js';
 import { bareLand } from '../levels.js';

@@ -303,10 +303,8 @@ export function createFootSteps({ heightAt, figures, obstacles, traffic = [], cl
   const isClearTo = ({ ax, az, ground }, to) => isOpenBetween({ x: ax, z: az }, to, (px, pz) => obstacles.clear(px, pz, ground, THIN));
   // Out from between a table and a chair, and over what is small; into a large thing nobody steps, and whoever stands before one has to go elsewhere.
   function passSmall(figure, x, z) {
-    if (obstacles && !isClearTo(figure, { x, z })) {
-      figure.isBarred = true;
-      return;
-    }
+    // A new route must start with an ordinary step. Staying freed here would reject it against the same wall every other frame.
+    if (obstacles && !isClearTo(figure, { x, z })) return barred(figure);
     figure.ax = x;
     figure.az = z;
   }

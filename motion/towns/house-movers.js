@@ -19,11 +19,13 @@
  * @need people in a building's rooms, and a match in its hall
  * @module
  */
+import { atOnce } from '../../runtime/frames/in-steps.js';
 import { readBuilding } from '../../geometry/premises/building-plan.js';
 import { createPosts } from './at-posts.js';
 import { createBowlingGame } from './bowling-game.js';
 import { createCourtGame } from './court-game.js';
-import { housePosts, houseVisibility, standHousePeople } from './house-people.js';
+import { housePosts, houseVisibility, standHousePeopleInSteps } from './house-people.js';
+import { createLiftPassenger } from './lift-passengers.js';
 import { restOfHouse } from './rest-of-house.js';
 
 const GAME_SEEN = 60; // metres from which a game is drawn: the length of the hall it is in
@@ -55,7 +57,7 @@ export function houseGames(plan, games, hour) {
 /**
  * @param {object} o
  * @param {object} o.plan The house's plan, with its `at`, `y` and `turn`.
- * @param {object[]} o.rows As `peopleIndoors` takes them; one with `game` holds a game from `houseGames`.
+ * @param {object[]} o.rows As `peopleIndoors` takes them; one with `game` holds a game from `houseGames`, one with `ride` a trip from `createLiftPassenger`.
  * @param {Parameters<typeof restOfHouse>[2]} [o.usual] Who is in the rooms no row tells of, by their use (`restOfHouse`); without it those are empty.
  * @param {object[]} [o.staff] Who works in it at a place of their own, as `housePosts` takes them.
  * @param {string[]} [o.without] Looks, by name, that nobody in it has.
@@ -64,16 +66,31 @@ export function houseGames(plan, games, hour) {
  * @param {number} [o.seed=1]
  * @returns {object[]} Movers, including staff at fitted counters and tills, each with `seen`, how far off it is drawn, and `inRooms`, that its rooms' lamps light them.
  */
-export function houseMovers({ plan, rows, usual, staff, without, hour, floors, seed = 1 }) {
+export function houseMovers(o) {
+  return atOnce(houseMoversInSteps(o));
+}
+
+/** As `houseMovers`, in steps for the world's `moversInSteps` so the loading page can keep drawing.
+ * @param {Parameters<typeof houseMovers>[0]} options
+ * @returns {Generator<void, object[]>}
+ */
+export function* houseMoversInSteps({ plan, rows, usual, staff, without, hour, floors, seed = 1 }) {
   const seated = rows.filter(({ game }) => !game),
     games = rows.flatMap(({ game }) => game ?? []);
-  const everybody = [
-    ...standHousePeople(plan, usual ? [...seated, ...restOfHouse(readBuilding(plan), seated, usual, seed)] : seated, {
+  const people = yield* standHousePeopleInSteps(
+    plan,
+    usual ? [...seated, ...restOfHouse(readBuilding(plan), seated, usual, seed)] : seated,
+    {
       hour,
       seed,
       floors,
-    }),
+    },
+  );
+  yield;
+  const everybody = [
+    ...people,
     ...houseGames(plan, games, hour),
+    ...rows.filter(row => row.ride).map(row => ({ ...createLiftPassenger(plan, row.ride), ...houseVisibility(plan) })),
     ...(staff?.length
       ? [{ ...createPosts({ posts: housePosts([{ plan, staff }]), heightAt: () => plan.y ?? 0, hour, seed }), ...houseVisibility(plan) }]
       : []),

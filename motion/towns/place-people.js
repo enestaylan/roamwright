@@ -30,9 +30,9 @@ import { createFootSteps } from './foot-steps.js';
 
 import { createPlaceChoice } from './place-choice.js';
 import { shareAt } from './place-hours.js';
-import { isDressed, partiesOf } from './place-parties.js';
+import { createPartyPlacement, isDressed, partiesOf } from './place-parties.js';
 import { footPlace } from './pavement-ways.js';
-import { alongShelf, createSettling, standsAt } from './place-settling.js';
+import { alongShelf, createSettling, endActivity, standsAt } from './place-settling.js';
 import { STANDING } from './seat-measures.js';
 import { lookBeside } from './street-gaze.js';
 
@@ -115,9 +115,17 @@ const INSIDE = 0,
  * @returns {{ figures: object[], putSome: (ms?: number) => boolean, owners: number[], walkers: object[], bodies: { x: number, y: number, z: number, vx: number, vz: number, radius: number }[], middle: { x: number, z: number }, reach: number, on: () => number,
  *   told: () => { out: number, staying: number, queueing: number }, update: (dt: number, hour?: number, eye?: { x: number, z: number }) => void }} `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it
  *   (`standWorldPremises`); `middle` and `reach` the ground they are on. Told where the `eye` is, `update` moves
- *   those far from it in every other frame, two frames' way at once.
+ *   those far from it in every other frame, two frames' way at once. While a figure runs on a treadmill, `onBelt` is true and its `travel` records belt distance.
  */
-export function createPlacePeople({
+export function createPlacePeople(o) {
+  return atOnce(createPlacePeopleInSteps(o));
+}
+
+/** Build the same crowd, yielding between short batches of initial routes. Later changes of hour still follow `isAtOnce`.
+ * @param {Parameters<typeof createPlacePeople>[0]} options
+ * @returns {Generator<void, object>}
+ */
+export function* createPlacePeopleInSteps({
   ways,
   doors,
   stays = [],
@@ -291,7 +299,7 @@ export function createPlacePeople({
       const figure = figures[n];
       figure.home = isOut ? 1 : -1;
       if (isOut || isHidden) figure.out = isOut ? 1 : 0;
-      figure.speed = 0;
+      endActivity(figure);
       if (!isOut) figure.role = figure.role === 'phone' ? 'phone' : 'wait';
     }
   }
@@ -458,7 +466,7 @@ export function createPlacePeople({
   function rise(party, rest, dt) {
     let all = true;
     for (const member of party.members) {
-      if (figures[member.n].play) figures[member.n].play = null;
+      endActivity(figures[member.n]);
       if (member.settled <= 0 || STANDING.has(rest)) continue;
       all = now >= member.until && getUp(member, rest, dt) && all;
     }
@@ -470,41 +478,22 @@ export function createPlacePeople({
 
   // ── Set down as they are at this hour, wherever that is ──
   const kept = party => isInKept(party.at) || (roundTrips && (isInKept(party.visit) || !isDry(party.visit)));
-  let put = 0, // how many of the parties are set down
-    wanted = 0;
-  function putAnew() {
-    put = 0;
-    putting = null;
-    for (const place of [...stayPlaces, ...queuePlaces]) {
-      place.taken = 0;
-      if (place.waits) place.waits.length = 0;
-    }
-    wanted = allowed();
-    about.out = 0; // (whoever was out at the hour before does not count)
-  }
+  let frames = 0;
+  const placement = createPartyPlacement({
+    parties,
+    stayPlaces,
+    queuePlaces,
+    about,
+    allowed,
+    isRaining,
+    puttingDown,
+    onPlaced: traffic ? () => steps.begin() : null,
+  });
+  const { putSome } = placement;
   function hide({ members }, isHidden) {
     for (const { n } of members) Object.assign(figures[n], isHidden ? { home: -1, out: 0 } : { home: 1, out: 1 });
   }
-  let frames = 0,
-    putting = null; // who is being set down
-  // Party after party for so many milliseconds; true while some are left.
-  function putSome(ms = Infinity) {
-    about.isWet = !!isRaining();
-    const until = performance.now() + ms;
-    about.isPlacing = true;
-    while (put < parties.length) {
-      putting ??= puttingDown(parties[put], put);
-      if (putting.next().done) {
-        putting = null;
-        put++;
-      }
-      if (performance.now() >= until) break;
-    }
-    about.isPlacing = false;
-    if (traffic && put === parties.length) steps.begin();
-    return put < parties.length;
-  }
-  function* puttingDown(party, i) {
+  function* puttingDown(party, i, wanted) {
     const isAboard = alights.length && i % ABOARD === 1;
     party.at = isAboard ? alights[i % alights.length] : doorways[Math.floor(random() * doorways.length)];
     if (isAboard || kept(party) || (roundTrips ? i >= wanted : (i * 0.618034) % 1 >= wanted / parties.length)) {
@@ -594,8 +583,8 @@ export function createPlacePeople({
       isTurned = Math.min(gone, 24 - gone) > TURNED;
     about.hour = at;
     now += dt;
-    if (isTurned) putAnew();
-    const isPutting = put < parties.length && putSome(isAtOnce ? Infinity : SET_DOWN);
+    if (isTurned) placement.reset();
+    const isPutting = placement.count < parties.length && putSome(isAtOnce ? Infinity : SET_DOWN);
     bodies.length = 0;
     if (!isPutting && (thinks -= dt) <= 0) {
       thinks = THINK;
@@ -603,7 +592,7 @@ export function createPlacePeople({
     }
     steps.begin();
     frames++;
-    for (let i = 0; i < put; i++) {
+    for (let i = 0; i < placement.count; i++) {
       const party = parties[i];
       if (party.isIn || (eye && isPassedOver(party, i, eye, dt))) continue;
       step(party, party.owed || dt);
@@ -611,8 +600,11 @@ export function createPlacePeople({
     }
   }
 
-  putAnew();
-  if (isAtOnce) putSome();
+  placement.reset();
+  if (isAtOnce) {
+    yield;
+    while (putSome(2)) yield;
+  }
   return {
     ...{ figures, putSome },
     owners: parties.filter(({ dog }) => dog).map(({ members: [{ n }] }) => n),

@@ -6,8 +6,9 @@ test('who goes on the spot is told, but nobody on a page that stutters', async t
   const own = ['window', 'requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout'].map(name => [name, globalThis[name]]);
   t.after(() => own.forEach(([name, was]) => (globalThis[name] = was)));
   const held = { ax: 4, az: 2, out: 1, speed: 1.2 },
+    runner = { ...held, ax: 7, onBelt: true, speed: 2.4 },
     goes = { ax: 0, az: 0, out: 1, speed: 1.2 };
-  globalThis.window = { world: { people: { movers: [{ figures: [held, goes] }] } } };
+  globalThis.window = { world: { people: { movers: [{ figures: [held, runner, goes] }] } } };
   let draw = null;
   globalThis.requestAnimationFrame = next => ((draw = next), 1);
   globalThis.cancelAnimationFrame = () => (draw = null);
@@ -21,6 +22,8 @@ test('who goes on the spot is told, but nobody on a page that stutters', async t
   };
   pictures(60);
   assert.deepEqual(await heldWalkers({ seconds: 3 }), ['4.0, 2.0']);
+  runner.onBelt = false;
+  assert.deepEqual(await heldWalkers({ seconds: 3 }), ['4.0, 2.0', '7.0, 2.0']);
   pictures(5);
   assert.deepEqual(await heldWalkers({ seconds: 3 }), []);
   assert.equal(draw, null, 'it counts on after its end');

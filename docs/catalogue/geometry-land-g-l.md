@@ -728,6 +728,7 @@ import { midwardSheet } from 'roamwright/math/land/drawn-in-picture.js';
 const sheet = midwardSheet({ size: 512, reach: 9000 }),
   picture = landCoverPicture({
     sheet,
+    meets: { hole: { x0: -100, z0: -100, x1: 100, z1: 100 }, colour: 0x988962 },
     heightAt: (x, z) => Math.sin(x / 700) * 50,
     covers: { wood: [[[500, 0], [2500, 200], [900, 2400]]], homes: [[[-2000, 0], [-900, 0], [-900, 900]]] },
     roads: [{ width: 11, lines: [[[-9000, 300], [9000, -200]]] }],

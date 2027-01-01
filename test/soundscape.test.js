@@ -74,7 +74,7 @@ function fakeHost({ state = 'running' } = {}) {
       return { length, sampleRate, getChannelData: () => data };
     }
   }
-  return { AudioContext: FakeContext, made, listeners, addEventListener: (type, fn, options) => listeners.push([type, options]) };
+  return { AudioContext: FakeContext, made, listeners, addEventListener: (type, fn, options) => listeners.push([type, options, fn]) };
 }
 
 function sounding(options = {}) {
@@ -634,4 +634,31 @@ test('live voices follow their floor and group, while water and a passing bus st
   plain.mute(false);
   plain.update(0.3);
   assert.ok(!plain.beds.motor && plain.beds.crowd.gain.gain.events.at(-1)[1] > 0);
+});
+
+test('a touch during loading prepares a single silent device, even when the page closes before the picture', async () => {
+  for (const leaveEarly of [false, true]) {
+    const host = fakeHost();
+    host.removeEventListener = () => {};
+    const sound = createSoundscape({ host });
+    let shown;
+    const after = new Promise(resolve => (shown = resolve));
+    const end = soundFromFirstTouch(sound, host, { after });
+    assert.equal(sound.ctx, null);
+    host.listeners.find(([type]) => type === 'pointerup')[2]();
+    const device = sound.ctx;
+    assert.ok(device);
+    assert.equal(host.made.length, 0);
+    assert.equal(sound.ready(), false);
+    let closed = 0;
+    device.close = () => closed++;
+    if (leaveEarly) end();
+    shown();
+    await after;
+    assert.equal(sound.ctx, device);
+    assert.equal(sound.ready(), !leaveEarly);
+    if (leaveEarly) assert.equal(host.made.length, 0);
+    else end();
+    assert.equal(closed, 1);
+  }
 });
