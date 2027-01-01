@@ -1,6 +1,6 @@
 /**
  * Where those stop for a moment who only go along a corridor: by the wall, one alone with a telephone or two who talk, spread over its ways and away from the door.
- * On a storey with one stair they give whoever comes up it somewhere to go.
+ * On a storey with one stair they give whoever comes up it somewhere to go. In a hall whose doors share one short frontage, passers can stop beyond the entrance, clear of the queues.
  *
  * ```js
  * import { corridorStops } from 'roamwright/motion/towns/corridor-stops.js';
@@ -14,8 +14,10 @@
  * @module
  */
 import { isOpenBetween } from './open-between.js';
+import { besideWays } from './standing-room.js';
 
-const EVERY = 1.7, // metres from one possible stop to the next,
+const FRONT = 8, // metres at most between doors to the same lobby
+  EVERY = 1.7, // metres from one possible stop to the next,
   NEAR = [4.5, 2], // how far from the door they begin, and how far where the corridor is too short for that,
   WALL = 0.42, // metres from the edge of the way at which they stand,
   FACES = 0.4, // half the way between two who talk
@@ -63,4 +65,35 @@ export function corridorStops({ ways, from, many, isFree = () => true }) {
       yaw = Math.atan2(bx - ax, bz - az);
     return { ...common, spots: [{ x: ax, z: az, yaw }, { x: bx, z: bz, yaw: yaw + Math.PI }], rest: 'talk', at: { chat: 1 } }; // prettier-ignore
   });
+}
+
+/**
+ * Extra stopping places in a busy hall with adjacent doors. A passage between opposite doors still has through traffic.
+ * @param {object} hall The hall's ways, doors, stays and queues.
+ * @param {number} many Number of passers.
+ * @param {(x: number, z: number) => boolean} canStand False inside furniture and stairwells.
+ * @returns {object} Changes to the hall's stays, if any.
+ */
+export function lobbyStops({ ways, doors, stays, queues }, many, canStand) {
+  const [first] = doors;
+  if (doors.length < 2 || first.yaw === undefined) return {};
+  const along = Math.cos(first.yaw),
+    across = Math.sin(first.yaw);
+  let left = 0,
+    right = 0;
+  for (const door of doors) {
+    const dx = door.x - first.x,
+      dz = door.z - first.z;
+    if (door.yaw !== first.yaw || !(door.behind < 0) || Math.abs(dx * across + dz * along) > 0.5) return {};
+    const offset = dx * along - dz * across;
+    left = Math.min(left, offset);
+    right = Math.max(right, offset);
+  }
+  const span = right - left;
+  // Leave a true passage alone when there is a metre of route per passer.
+  if (span > FRONT || span >= many) return {};
+  const clear = besideWays(queues),
+    isFree = (x, z) => canStand(x, z) && clear(x, z) && doors.every(door => isFar(x, z, door, NEAR[0])),
+    extra = corridorStops({ ways, from: first, many, isFree });
+  return { stays: [...stays, ...extra] };
 }

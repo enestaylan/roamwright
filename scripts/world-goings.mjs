@@ -33,7 +33,8 @@ export async function heldWalkers({ seconds }) {
     drawn = 0;
     for (let part = 0; part < 5; part++) {
       await rest(200);
-      figures.forEach(({ out, speed }, n) => (legs[n] &&= out === 1 && speed > LEAST));
+      // A treadmill moves under the runner for the duration of the exercise.
+      figures.forEach(({ out, speed, onBelt }, n) => (legs[n] &&= out === 1 && speed > LEAST && !onBelt));
     }
     if (drawn >= SMOOTH) {
       second++;
