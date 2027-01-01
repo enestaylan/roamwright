@@ -36,7 +36,7 @@ import { beforeClass } from './before-class.js';
 import { placesOf, seatedAt, seatParties } from './chair-parties.js';
 import { corridorStops } from './corridor-stops.js';
 import { blocksOf } from './foot-blocks.js';
-import { createFootRoutes, footNet, islandsOf, joinWays } from './foot-net.js';
+import { createFootRoutes, footNet, islandsOf, joinWays, waysOnFoot } from './foot-net.js';
 import { shareAt } from './place-hours.js';
 import { PLACE_PEOPLE } from './place-people.js';
 import { createRoomWays, passagesOf, WALK_CLEARANCE } from './room-ways.js';
@@ -81,6 +81,8 @@ const SMALL = 1.1, // half the size up to which a thing is gone round, metres
   DOORWAY = 0.7, // metres inside a door at which one has come in
   AT_TILL = 1.35, // metres from one to the next in a line with trolleys
   CLEAR = 0.12, // metres from a thing within which nobody stands
+  TREAD = 0.3, // metres into a hall from a gate in a gallery's rail, where the top of its rows is looked for,
+  UP_TO = 0.3, // and how much lower or higher than the gallery it may be to be stepped on to
   PASSAGES = new Set(['corridor', 'studyCorridor']), // of the uses of a room, those one goes through
   KEPT_OUT = new Set(['toilet', 'squatToilet', 'urinal', 'cubicles', 'pressBench', 'pullTower', 'bulbHoop', 'candleHoop']);
 
@@ -172,9 +174,32 @@ function dayOf(seated, passes) {
   };
 }
 
-// The parts of a storey no way leads between, a clinic beside a café: each has its own ways, doors, seats and hours. Where only one way leads in, one goes out by it too.
-function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
-  const net = footNet(ways),
+// Where a gate in the rail of a gallery opens on to the top of the rows of the hall below: a way between the storeys, as a stair is. `at` is its middle and `into` the way into the hall, in plan metres.
+function landingsOf(building, solidsOf) {
+  const roomOf = id => building.rooms.find(room => room.id === id);
+  return building.walls.flatMap(({ kind, falls, gates, a, b }) => {
+    if (kind !== 'open' || !falls || !gates?.length) return [];
+    const [over, gallery] = roomOf(a)?.over ? [roomOf(a), roomOf(b)] : [roomOf(b), roomOf(a)],
+      hall = over && gallery && building.rooms.find(({ storey, name }) => storey === over.storey - 1 && name === over.over);
+    if (!hall) return [];
+    const rows = solidsOf(hall).filter(({ floor }) => floor),
+      top = rows.length ? createPrismField(rows.map(({ points, y1 }) => ({ points, y0: hall.y, y1, floor: true }))) : null;
+    return gates.flatMap(([[px, pz], [qx, qz]]) => {
+      const at = [(px + qx) / 2, (pz + qz) / 2],
+        long = Math.hypot(qx - px, qz - pz) || 1,
+        aside = [-(qz - pz) / long, (qx - px) / long],
+        into = over.parts.some(part => insidePolygon(part, at[0] + aside[0] * TREAD, at[1] + aside[1] * TREAD)) ? aside : [-aside[0], -aside[1]], // prettier-ignore
+        high = top?.ground(at[0] + into[0] * TREAD, at[1] + into[1] * TREAD, Infinity) ?? -Infinity;
+      return Math.abs(high - gallery.y) <= UP_TO ? [{ hall, gallery, at, into }] : [];
+    });
+  });
+}
+
+// The parts of a storey no way leads between, as one walks them, a clinic beside a café, or the floor of a hall and the top of its stand: each has its own ways, doors, seats and hours.
+// Where only one way leads in, one goes out by it too.
+function partsOf(joined, heightAt, { doors, stays, seated, passes, queues, posts }) {
+  const ways = waysOnFoot(joined, heightAt),
+    net = footNet(ways),
     { nearest } = createFootRoutes(net),
     islands = islandsOf(net),
     onIsland = (x, z) => islands.of[nearest(x, z).link],
@@ -204,7 +229,8 @@ function partsOf(ways, { doors, stays, seated, passes, queues, posts }) {
 
 /**
  * Finds where people are in a house, as plain data that a worker can hand over: reading its rooms takes some tenths of a second, which no page that is drawn has the time for.
- * People enter and leave by stairs and unbarred outer doors.
+ * People enter and leave by stairs, unbarred outer doors and the gates of a gallery's rail (`sides: { hall: { open: { gates } } }`) that open on to the top of a stand below:
+ * whoever sits higher up than the floor's own ways reach comes down its aisles from there, and is counted with the part of the storey that way leads to.
  *
  * @param {ReturnType<typeof import('../../geometry/premises/building-plan.js').readBuilding>} building
  * @param {{ storey?: number, room?: string, does?: string | Record<string, number>, line?: number[][], serves?: number, spots?: number[][], rest?: string, busy?: number, dressedFor?: string, isAlone?: boolean, isApart?: boolean, works?: string, share?: number, many?: number, minutes?: number[], hours?: number | [number, number][], seats?: string[], along?: number[][][], stays?: import('./place-spots.js').Stay[], rite?: { name: string, hours?: number | [number, number][] }, looks?: string[], teacher?: string, staff?: boolean | number, together?: number[] }[]} rows Each a `room` by its name on a
@@ -251,6 +277,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
     if (!crowds.has(key)) crowds.set(key, { storey, looks, here: [] });
     crowds.get(key).here.push(row);
   }
+  const landings = landingsOf(building, room => fittingsOf(room, floorOf(room)).solids);
   return [...crowds.values()].flatMap(({ storey, looks, here }, nth) => {
     const others = rows.filter(row => (row.storey ?? 0) === storey),
       // Balance short visits at shelves against long meals on the same floor.
@@ -300,7 +327,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       }
       routed.add(room.id);
       const fitted = fittingsOf(room, within);
-      fittedRooms.push({ room, within, boxes, isPassage, praying, fitted });
+      if (within.length) fittedRooms.push({ room, within, boxes, isPassage, praying, fitted }); // (a yard open to the sky has no floor to walk: its ground is outside)
       for (const steps of [room.court, ...(room.approaches ?? [])])
         if (steps) for (const rail of steps.rails) walls.push(rail.points.map(([px, pz]) => put(px, pz)));
       for (const { points, y0, y1, floor } of fitted.solids) {
@@ -315,7 +342,10 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
       }
     }
     const floor = building.y + base,
-      { linesFor, finish } = createRoomWays({ building, put, field: fieldOf(walls, floor), floor, heightAt: groundOf(raised, floor) });
+      heightAt = groundOf(raised, floor),
+      { linesFor, finish } = createRoomWays({ building, put, field: fieldOf(walls, floor), floor, heightAt }),
+      // (a bench under the high end of a stand: what one walks on there is its rows, and no way leads under them)
+      isUnder = (px, pz, high) => heightAt(...put(px, pz)) > building.y + high + BODY;
     for (const { room, within, boxes, isPassage, praying, fitted } of fittedRooms) {
       const { y } = room,
         led = here.filter(row => row.room === room.name && row.along),
@@ -329,6 +359,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
           along,
           isShop,
           within: fitted.solids.some(solid => solid.floor) ? within : undefined,
+          heads: landings.filter(({ hall }) => hall === room).map(({ at, into }) => [at, into]),
         });
       const staffed = here.find(({ room: name, does, staff }) => name === room.name && does !== 'pass' && staff !== false);
       if (staffed) posts.push(...postsOf(fitted.stands, staffed));
@@ -342,11 +373,10 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         if (!own) throw new Error(`peopleIndoors: nobody knows how to "${row.does}"; there are ${Object.keys(doings).join(', ')}`);
         if (row.stays) {
           const laid = row.stays
-              .map(stay => ({ ...stay, spots: stay.spots.filter(spot => within.some(piece => insidePolygon(piece, spot.x, spot.z)) && isClear(spot, fitted.solids, y)) }))
+              .map(stay => ({ ...stay, spots: stay.spots.filter(spot => within.some(piece => insidePolygon(piece, spot.x, spot.z)) && isClear(spot, fitted.solids, y) && !isUnder(spot.x, spot.z, y + (spot.y ?? 0))) }))
               .filter(({ spots }) => spots.length),
             all = laid.reduce((sum, { spots }) => sum + spots.length, 0),
             many = Math.min(all, row.many ?? Math.round(all * (row.share ?? 1)));
-          seated.push({ many, hours: row.hours, at: put(...(lines[0]?.line[0] ?? middleOf(within[0]))) });
           for (const { spots, by = [], ...stay } of laid) {
             const [mx, mz] = middleOf(spots.map(({ x, z }) => [x, z])),
               { yaw = 0 } = spots[0];
@@ -359,6 +389,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
               by: (by.length || !lines.length ? by : lines[0].into(mx - Math.sin(yaw) * BEHIND, mz - Math.cos(yaw) * BEHIND)).map(point => put(...point)),
             });
             wantedOf.set(stays.at(-1), (spots.length * many) / all);
+            seatedOn(stays.at(-1), row.hours);
           }
           continue;
         } // prettier-ignore
@@ -382,6 +413,7 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
               (seat.isStation ?? false) === (rest !== 'sit') &&
               !seat.tipped &&
               !kept.has(seat) &&
+              !isUnder(seat.x, seat.z, seat.y) &&
               !KEPT_OUT.has(seat.thing) &&
               (!row.seats || row.seats.includes(seat.thing)),
           ),
@@ -399,7 +431,6 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
               spots: spots.map(([px, pz, yaw, ...at]) => [...put(px, pz), yaw + building.turn, ...at]),
             });
         }
-        seated.push({ many: wanted, hours: row.hours, at: put(...(frame?.line[0] ?? middleOf(within[0]))) });
         for (const party of seatParties(seats, random, rest === 'sit', dressedFor ? true : (row.isAlone ?? own.isAlone))) {
           const spots = seatedAt(party, put, building, y);
           stays.push({
@@ -410,8 +441,13 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
             by: frame ? frame.into(party[0].x, party[0].z).map(point => put(...point)) : [],
           });
           wantedOf.set(stays.at(-1), (party.length * wanted) / Math.max(1, seats.length));
+          seatedOn(stays.at(-1), row.hours);
         }
       }
+    }
+    // How many sit, counted where their seats are come to: those of the rows of a stand, come to down its aisles, are on another part of the storey than those on its floor.
+    function seatedOn(stay, hours) {
+      seated.push({ many: wantedOf.get(stay), hours, at: stay.by[0] ?? [stay.spots[0].x, stay.spots[0].z] });
     }
     // Who works behind the counters and at the tills of a room, as long as anyone comes there.
     function postsOf(stands, { hours, staff }) {
@@ -495,8 +531,22 @@ export function readIndoors(building, rows, { seed = 0, doings = INDOORS, kinds 
         [x, z] = put(mx, mz);
       if (!doors.some(door => Math.hypot(door.x - x, door.z - z) < 1)) doors.push({ x, z, busy: 1 });
     } // prettier-ignore
-    return partsOf(joinWays(finish()), { doors, stays, seated, passes, queues, posts }).map((part, i) => {
-      const [count, passing] = [part.seated, part.passes].map(own => own.reduce((sum, { many }) => sum + many, 0)),
+    // through the gates of a gallery on to the top of the rows below it, and up from there
+    for (const {
+      hall,
+      gallery,
+      at: [mx, mz],
+      into: [nx, nz],
+    } of landings)
+      if (hall.storey === storey && routed.has(hall.id)) {
+        const [x, z] = put(mx + nx * LANE, mz + nz * LANE);
+        doors.push({ x, z, yaw: Math.atan2(nx, nz) + building.turn, behind: LANE - TREAD, busy: 1 });
+      } else if (gallery.storey === storey) {
+        const [x, z] = put(mx - nx * LANE, mz - nz * LANE);
+        if (!doors.some(door => Math.hypot(door.x - x, door.z - z) < 1)) doors.push({ x, z, busy: 1 });
+      }
+    return partsOf(joinWays(finish()), heightAt, { doors, stays, seated, passes, queues, posts }).map((part, i) => {
+      const [count, passing] = [part.seated, part.passes].map(own => Math.round(own.reduce((sum, { many }) => sum + many, 0))),
         shares = part.stays.map(stay => ({ ...stay, wanted: wantedOf.get(stay) }));
       return {
         ...{ ways: part.ways, doors: part.doors, stays: part.stays, queues: part.queues, posts: part.posts, blocks },

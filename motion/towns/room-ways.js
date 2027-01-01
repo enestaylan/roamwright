@@ -20,7 +20,8 @@ import { createBrinkWays } from './round-brinks.js';
 export const WALK_CLEARANCE = 0.32;
 const WALL = 0.5, // metres from a wall along which one walks
   AISLE = 1.5, // metres broad a line told for a shop is, for two with trolleys
-  ON_IT = 0.05; // metres from a line within which a door lies on it
+  ON_IT = 0.05, // metres from a line within which a door lies on it
+  [HEAD_FROM, HEAD_TO] = [0.15, 1.35]; // metres into a room from the head of its rows over which the way from there goes, longer than two places at which ways meet
 
 // The same gap for both rooms. A fitted front across an open side can put its door well off centre.
 function gapOf({ from, to }, field, put, floor) {
@@ -126,18 +127,19 @@ function isOpenAlong([[ax, az], [bx, bz]], isOpen) {
   return Array.from({ length: count + 1 }, (_, i) => i / Math.max(1, count)).every(t => isOpen(ax + (bx - ax) * t, az + (bz - az) * t));
 }
 
-// The same lines where the floor has brinks: what would go over one goes round it, and one comes to a seat by an aisle. What no way leads to stays as it is.
-const roundBrinks = (lines, brinks) =>
+// The same lines where the floor has brinks: what would go over one goes round it, and one comes to a seat by an aisle, from the floor or down from the head of one. What no way leads to stays as it is.
+const roundBrinks = (lines, brinks, heads) =>
   lines.map(({ line, taps, into, ...more }) => {
     const round = way => (brinks.isOpen(way) ? way : (brinks.between(way[0], way.at(-1)) ?? way)),
-      own = line.slice(1).flatMap((point, i) => round([line[i], point]).slice(i ? 1 : 0));
+      own = line.slice(1).flatMap((point, i) => round([line[i], point]).slice(i ? 1 : 0)),
+      from = [own, ...heads];
     return {
       ...more,
       line: own,
       taps: taps.map(round),
       into(x, z) {
         const points = into(x, z);
-        return brinks.isOpen([...points, [x, z]]) ? points : (brinks.upTo(own, [x, z]) ?? points);
+        return brinks.isOpen([...points, [x, z]]) ? points : (brinks.upTo(from, [x, z]) ?? points);
       },
     };
   });
@@ -149,16 +151,18 @@ const roundBrinks = (lines, brinks) =>
  * @param {ReturnType<typeof import('../solids/prism-field.js').createPrismField> | null} [o.field] Obstacles in world metres.
  * @param {number} [o.floor=0] Storey height in world metres.
  * @param {((x: number, z: number) => number) | null} [o.heightAt] What one walks on, in world metres, for rooms told with the pieces of their floor as `within`: ways there go round every brink.
- * @returns {{linesFor: (room: {room: {id: number}, boxes: object[], isPassage?: boolean, praying?: {yaw: number}, along?: number[][][] | null, isShop?: boolean, within?: number[][][]}) => {line: number[][], width: number, taps: number[][][], into: (x: number, z: number) => number[][]}[], finish: () => {line: number[][], width: number}[]}}
+ * @returns {{linesFor: (room: {room: {id: number}, boxes: object[], isPassage?: boolean, praying?: {yaw: number}, along?: number[][][] | null, isShop?: boolean, within?: number[][][], heads?: number[][][]}) => {line: number[][], width: number, taps: number[][][], into: (x: number, z: number) => number[][]}[], finish: () => {line: number[][], width: number}[]}}
  *   Call `linesFor` once per room, with its `boxesOfRoom`. It returns lines and approaches in plan metres. A passage uses the middle, a hall with `praying` the back of the rows (yaw in radians).
- *   `along` gives the lines outright, wider for a shop. Call `finish` once to connect the aisles and return the ways in world metres.
+ *   `along` gives the lines outright, wider for a shop. `heads`, `[[x, z], [nx, nz]]` in plan metres, are where one comes on to the rows of a room with brinks from elsewhere, a gate in a gallery's
+ *   rail, and the way in, into the room: a short way leads on from each, and whoever sits higher up than the floor's own way reaches comes from there. Call `finish` once to connect the aisles and
+ *   return the ways in world metres.
  */
 export function createRoomWays({ building, put = (x, z) => [x, z], field = null, floor = 0, heightAt = null }) {
   const ways = [],
     toldLines = [],
     openings = new Map();
   const isClear = (x, z) => !field || field.clear(...put(x, z), floor, WALK_CLEARANCE);
-  function linesFor({ room, boxes, isPassage, praying, along, isShop, within }) {
+  function linesFor({ room, boxes, isPassage, praying, along, isShop, within, heads = [] }) {
     const open = [];
     for (const wall of building.walls) {
       if (wall.kind !== 'open' || wall.falls || (wall.a !== room.id && wall.b !== room.id)) continue;
@@ -170,7 +174,12 @@ export function createRoomWays({ building, put = (x, z) => [x, z], field = null,
       level = along
         ? waysAlong(along, [...hung, ...open], isShop ? AISLE : 1)
         : boxes.slice(0, isPassage ? 3 : 1).map((box, i) => waysOfBox(box, !isPassage, i ? [] : open, praying)),
-      lines = within && heightAt ? roundBrinks(level, createBrinkWays({ within, heightAt: (x, z) => heightAt(...put(x, z)), isFree: isClear })) : level; // prettier-ignore
+      brinks = within && heightAt ? createBrinkWays({ within, heightAt: (x, z) => heightAt(...put(x, z)), isFree: isClear }) : null,
+      comings = heads
+        .map(([[x, z], [nx, nz]]) => [HEAD_FROM, HEAD_TO].map(t => [x + nx * t, z + nz * t]))
+        .filter(line => !brinks || brinks.isOpen(line)),
+      lines = brinks ? roundBrinks(level, brinks, comings) : level;
+    for (const line of comings) ways.push({ line: line.map(([px, pz]) => put(px, pz)), width: 1 });
     if (along) toldLines.push(lines.map(({ line }) => line.map(([px, pz]) => put(px, pz))));
     lines.forEach(({ line, width, taps }, i) => {
       ways.push({ line: line.map(([px, pz]) => put(px, pz)), width });
