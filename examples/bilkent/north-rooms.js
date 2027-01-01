@@ -54,7 +54,17 @@ export const offices = (name, corridor, into) => ({
 const [desk, ...teachingWall] = ROOM_USES.deskClassroom;
 const desks = {
   use: [
-    { ...desk, told: { ...desk.told, wide: 3.32 }, rows: [3, 6], beside: 0.66, way: 0.76, aisle: 0.18, seats: 'swivelChair', many: 5 },
+    {
+      ...desk,
+      told: { ...desk.told, wide: 3.44 },
+      rows: [3, 4],
+      along: [0.5, 0.55],
+      beside: 0.64,
+      way: 0.65,
+      seats: 'swivelChair',
+      many: 5,
+      tuck: 0.08, // the front of each seat slides eight centimetres under the top
+    },
     ...teachingWall,
   ],
   serves: 'classroom',
