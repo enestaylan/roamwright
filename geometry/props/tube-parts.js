@@ -16,6 +16,7 @@
  * @module
  */
 import { Matrix4 } from 'three';
+import { mulberry32 } from '../../math/numbers/random.js';
 import { TAU } from '../../math/numbers/scalar.js';
 import { cross, unit } from '../../math/numbers/vectors.js';
 import { definePart } from '../builder/assemble.js';
@@ -193,19 +194,24 @@ export const shellSeat = definePart(
     rolled: [0.03, 0, 0.15, 'm'], // how far its front edge falls
     parted: [false], // a seat and a back by themselves, with a gap between, as of plywood
     of: ['polished'],
-    shell: [0x3c4a57],
+    shell: [0x3c4a57], // one colour or a list to choose from by seed
+    grip: [false], // handhold through a one-piece back
     pad: [null], // the cloth of a thin pad on it, 0xrrggbb
     bare: [false], // whether the back of a parted one has none: one sees the seat's colour alone, from behind through the gap
     stays: [0xa9adaf], // the steel that carries the back of a parted one
   },
   (into, own) => {
-    const { fits, tall, thick, lean, dished, waist, corners, rolled, parted, of, shell, pad, bare, stays, detail } = own,
+    const { fits, tall, thick, lean, dished, waist, corners, rolled, parted, of, shell, grip, pad, bare, stays, detail } = own,
       wide = own.wide ?? fits?.wide ?? 0.46,
       deep = own.deep ?? fits?.deep ?? 0.42,
+      paint = Array.isArray(shell) ? shell[Math.floor(mulberry32(own.seed)() * shell.length)] : shell,
       sheet = shellSheet({ wide, deep, tall, lean, dished, waist, corners, rolled, thick }),
       pieces = !tall ? [[0, 1]] : parted ? [[0, LOUNGE - 0.05], [LOUNGE + 0.2, 1]] : [[0, 1]]; // prettier-ignore
+    if (grip && (parted || tall < 0.2 || pad !== null))
+      throw new RangeError('A carrying grip needs a one-piece unpadded back at least 20 cm tall');
+    if (paint === undefined) throw new RangeError('A shell needs at least one colour');
     for (const [from, to] of pieces) {
-      within(into, of, own, builder => mouldedSheet(builder, sheet, { from, to, over: 0, under: -thick, detail }, C(shell)));
+      within(into, of, own, builder => mouldedSheet(builder, sheet, { from, to, over: 0, under: -thick, detail, grip }, C(paint)));
       if (pad !== null && detail < 2 && !(bare && from > 0))
         within(into, 'cloth', own, builder =>
           mouldedSheet(builder, sheet, { from: from + 0.04, to: to - 0.04, over: 0.016, under: 0, narrower: 0.9, detail }, C(pad)),
@@ -277,9 +283,11 @@ function shellSheet({ wide, deep, tall, lean, dished, waist, corners, rolled, th
 }
 
 // A sheet of some thickness between two shares of its length: its two faces with the light running smoothly over them, and the edge round it.
-function mouldedSheet(builder, sheet, { from, to, over, under, narrower = 1, detail }, color) {
-  const columns = [8, 4, 2][detail],
-    rows = Math.max(1, Math.round([16, 8, 4][detail] * (to - from))),
+function mouldedSheet(builder, sheet, { from, to, over, under, narrower = 1, detail, grip }, color) {
+  const columns = grip ? [8, 4, 4][detail] : [8, 4, 2][detail],
+    rows = Math.max(grip ? 6 : 1, Math.round([16, 8, 4][detail] * (to - from))),
+    middle = columns / 2,
+    slot = grip ? Math.round(rows * 0.69) : -1,
     corners = [],
     triangles = [],
     near = 0.012,
@@ -298,14 +306,21 @@ function mouldedSheet(builder, sheet, { from, to, over, under, narrower = 1, det
     // prettier-ignore
     for (let j = 0; j <= rows; j++)
       for (let i = 0; i <= columns; i++) {
-        const [x, y, z] = at(i / columns, j / rows),
-          [nx, ny, nz] = facing(i / columns, j / rows);
+        let u = i / columns, v = j / rows;
+        // Draw the six corners of the handhold to the same places on even the coarsest grid.
+        if (grip && Math.abs(i - middle) <= 1 && (j === slot || j === slot + 1)) {
+          u = 0.5 + (i - middle) * (j === slot ? 0.115 : 0.19);
+          v = j === slot ? (i === middle ? 0.66 : 0.68) : (i === middle ? 0.75 : 0.74);
+        }
+        const [x, y, z] = at(u, v),
+          [nx, ny, nz] = facing(u, v);
         corners.push([x + nx * off, y + ny * off, z + nz * off, nx * face, ny * face, nz * face, face > 0 ? 1 : 0.82]);
       }
   const line = columns + 1,
     second = line * (rows + 1);
   for (let j = 0; j < rows; j++)
     for (let i = 0; i < columns; i++) {
+      if (j === slot && (i === middle - 1 || i === middle)) continue;
       const a = j * line + i;
       triangles.push(a, a + 1, a + line + 1, a, a + line + 1, a + line);
       triangles.push(second + a, second + a + line + 1, second + a + 1, second + a, second + a + line, second + a + line + 1);
@@ -317,21 +332,31 @@ function mouldedSheet(builder, sheet, { from, to, over, under, narrower = 1, det
     for (let j = 0; j < rows; j++) rim.push(j * line + columns);
     for (let i = columns; i > 0; i--) rim.push(rows * line + i);
     for (let j = rows; j > 0; j--) rim.push(j * line);
-    const outs = rim.map((a, k) => {
-        const [p, q, r] = [corners[a], corners[rim[(k + 1) % rim.length]], corners[second + a]];
-        return unit(cross([0, 1, 2].map(axis => r[axis] - p[axis]), [0, 1, 2].map(axis => q[axis] - p[axis]))); // prettier-ignore
-      }),
-      // the light runs on from one stretch of the edge to the next, but breaks at a true corner
-      between = (k, l) => {
-        const [one, two] = [outs[k], outs[(l + rim.length) % rim.length]],
-          alike = one[0] * two[0] + one[1] * two[1] + one[2] * two[2];
-        return alike > 0.5 ? unit([0, 1, 2].map(axis => one[axis] + two[axis])) : one;
-      };
-    for (const [k, a] of rim.entries()) {
-      const b = rim[(k + 1) % rim.length],
-        [before, after] = [between(k, k - 1), between(k, k + 1)],
-        first = corners.length;
-      for (const [corner, out] of [
+    edgeOfSheet(rim, corners, triangles, second);
+  }
+  if (grip) {
+    const a = slot * line + middle; // the inner edge goes clockwise
+    edgeOfSheet([a + 1, a, a - 1, a - 1 + line, a + line, a + 1 + line], corners, triangles, second);
+  }
+  writeShared(builder, corners, triangles, color);
+}
+
+function edgeOfSheet(rim, corners, triangles, second) {
+  const outs = rim.map((a, k) => {
+      const [p, q, r] = [corners[a], corners[rim[(k + 1) % rim.length]], corners[second + a]];
+      return unit(cross([0, 1, 2].map(axis => r[axis] - p[axis]), [0, 1, 2].map(axis => q[axis] - p[axis]))); // prettier-ignore
+    }),
+    // the light runs on from one stretch of the edge to the next, but breaks at a true corner
+    between = (k, l) => {
+      const [one, two] = [outs[k], outs[(l + rim.length) % rim.length]],
+        alike = one[0] * two[0] + one[1] * two[1] + one[2] * two[2];
+      return alike > 0.5 ? unit([0, 1, 2].map(axis => one[axis] + two[axis])) : one;
+    };
+  for (const [k, a] of rim.entries()) {
+    const b = rim[(k + 1) % rim.length],
+      [before, after] = [between(k, k - 1), between(k, k + 1)],
+      first = corners.length;
+    for (const [corner, out] of [
         [a, before],
         [b, after],
         [second + b, after],
@@ -339,10 +364,8 @@ function mouldedSheet(builder, sheet, { from, to, over, under, narrower = 1, det
       ])
         // prettier-ignore
         corners.push([...corners[corner].slice(0, 3), ...out, 1.08]);
-      triangles.push(first, first + 3, first + 2, first, first + 2, first + 1);
-    }
+    triangles.push(first, first + 3, first + 2, first, first + 2, first + 1);
   }
-  writeShared(builder, corners, triangles, color);
 }
 
 /**
