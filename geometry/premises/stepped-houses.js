@@ -17,9 +17,14 @@
  * @need a row of houses with staggered windows and stepped approaches
  * @module
  */
+import { FRONT_DEFAULTS } from './front-plan.js';
 import { letters, shellPlan, wallsOf } from './shell-plan.js';
+
+const CLEAR = 0.02; // metres of wall between frame and pier
+
 /**
  * Alternate window positions along a wall and up its storeys between full-height piers.
+ * The end piers stand wholly on the wall. Where necessary the piers narrow to leave room for the frames.
  * @param {object} wall Wall with near and long.
  * @param {object} o Levels, piers and window, with spacing, narrow and wide pier widths in metres.
  * @param {number[]} o.levels Floor heights in metres. @param {object} o.window Pane pattern. @param {object} o.piers Pier finish.
@@ -28,18 +33,24 @@ import { letters, shellPlan, wallsOf } from './shell-plan.js';
  * @returns {object[]} Front rows.
  */
 export function pierWindows({ near, long }, { levels, piers, window, spacing = 3.15, narrow = 1.05, wide = 1.75 }) {
-  const many = long < 5 ? 1 : long < 10 ? 2 : Math.round(long / spacing),
-    width = long < 5 ? narrow : wide,
-    free = long / many - width,
-    middles = Array.from({ length: many }, (_, i) => ((i + 0.5) * (long - width)) / many + width / 2),
-    off = Math.max(0, (free - window.width) / 2 - 0.02),
+  const frame = window.width ?? FRONT_DEFAULTS.windows.width,
+    bay = frame + 2 * CLEAR,
+    wanted = long < 5 ? 1 : long < 10 ? 2 : Math.round(long / spacing),
+    many = Math.max(1, Math.min(wanted, Math.ceil(long / bay) - 1));
+  if (long <= bay) return [];
+  // There is one more full pier than there are bays. Use the same pitch for both.
+  const width = Math.min(long < 5 ? narrow : wide, (long - many * bay) / (many + 1)),
+    pitch = (long - width) / many,
+    at = Array.from({ length: many + 1 }, (_, i) => width / 2 + i * pitch),
+    middles = Array.from({ length: many }, (_, i) => at[i] + pitch / 2),
+    off = Math.max(0, (pitch - width - bay) / 2),
     rows = levels.map((_, k) => ({
       near,
       storeys: [k],
       windows: { ...window, at: middles.map((u, i) => u + ((k * 3 + i * 2) % 4 < 2 ? off : -off)) },
       margin: 0.1,
     }));
-  return [{ near, piers: { ...piers, every: long / many, width } }, ...rows];
+  return [{ near, piers: { ...piers, at, width } }, ...rows];
 }
 
 /**

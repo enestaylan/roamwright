@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { groundAround } from '../geometry/premises/around-house.js';
-import { steppedHouses } from '../geometry/premises/stepped-houses.js';
+import { pierWindows, steppedHouses } from '../geometry/premises/stepped-houses.js';
 
 test('each house meets its own street level without changing the shared entrance', () => {
   const door = [5, 0],
@@ -112,4 +112,22 @@ test('each house meets its own street level without changing the shared entrance
   );
   assert.deepEqual(row[4].around.things, [signs[4]]);
   assert.deepEqual(plan.around.flights, [stair]);
+});
+
+test('the full window frame fits between piers at both ends of a wall and through its middle', () => {
+  for (const long of [3.45, 4.1, 6.58, 7.6, 9.45, 13.7, 18]) {
+    const width = 0.86,
+      [{ piers }, ...rows] = pierWindows({ near: [0, 0], long }, { levels: [3, 3, 3, 3], window: { width }, piers: { out: 0.2 } });
+    const centres = piers.at;
+    assert.equal(centres[0], piers.width / 2);
+    assert.ok(Math.abs(centres.at(-1) + piers.width / 2 - long) < 1e-8);
+    for (const { windows } of rows) {
+      assert.equal(windows.at.length, centres.length - 1);
+      for (const [i, middle] of windows.at.entries()) {
+        const clearance = Math.min(middle - centres[i], centres[i + 1] - middle) - (width + piers.width) / 2;
+        assert.ok(clearance >= 0.0199, `wall ${long}, window ${i}, clearance ${clearance}`);
+      }
+    }
+    if (long === 7.6) assert.notDeepEqual(rows[0].windows.at, rows[1].windows.at);
+  }
 });
