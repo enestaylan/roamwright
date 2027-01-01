@@ -16,6 +16,7 @@
  * @module
  */
 import { createCastKinds } from '../bodies/cast-kinds.js';
+import { rideFromJaw, takeJawRelease } from '../acting/held-by-beast.js';
 import { FIGURE_STRIDE } from './figure-stride.js';
 import { crawlAlongMove } from './crawl-contacts.js';
 import { createCloakState, resetCloakState } from '../bodies/action-dynamics.js';
@@ -262,9 +263,7 @@ function createFigureLocomotion({
       targetZ = z - ms.carriedZ,
       metres = Math.hypot(x - a.x, z - a.z),
       ride = !!(how && how.ride),
-      // Nobody is carried over the ground faster than their legs, or their horse's, could take them: a script that allows too
-      // little time for the way is given the time the way takes at a hard run or a gallop, and its mover arrives late. (Asked for
-      // 150 m in 4 s, a rider crossed the picture at 40 m/s.)
+      // A walk that asks for more than the actor's top pace takes longer; a ride follows its own timing.
       most = ride ? Infinity : a.kind === 'human' ? (a.mount ? topPace.mounted : topPace.afoot) : (castKind(a.kind).pace ?? Infinity),
       span = Math.max(0.01, dur, metres / most),
       far = metres > 0.2,
@@ -313,6 +312,7 @@ function createFigureLocomotion({
       wait,
       walk,
       ride,
+      fromJaw: takeJawRelease(a, ride),
       back,
       customFace: false,
       into: rolling ? 0 : ramp,
@@ -411,7 +411,8 @@ function createFigureLocomotion({
       move.t += dt;
       const k = clamp((move.t - move.wait) / (move.dur - move.wait), 0, 1),
         eased = move.walk ? paced(k, move.into, move.out) : flier(a) && a.pose === 'dead' ? k * k : k * k * (3 - 2 * k); // a flier killed in the air falls faster and faster
-      if (move.walk && !move.ride && !move.back && ms) {
+      if (move.fromJaw) rideFromJaw(a, move, eased, k, ground);
+      else if (move.walk && !move.ride && !move.back && ms) {
         _sampleOpts.seed = a.seed;
         const sample = sampleCurvedPath(ms.path, eased, a.mount || carrier ? null : knownActors, a, dt, _sampleOpts);
         a.x = sample.x;
@@ -425,7 +426,7 @@ function createFigureLocomotion({
         a.x += ms.carriedX;
         a.z += ms.carriedZ;
       }
-      if (move.y1 !== null && move.y1 !== undefined) {
+      if (move.y1 != null && !move.fromJaw) {
         const from = move.y0 ?? ground(move.x0, move.z0);
         a.fixY = from + (move.y1 - from) * eased;
       }

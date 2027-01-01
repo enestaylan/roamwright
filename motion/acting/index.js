@@ -10,5 +10,5 @@ export { createScorpionActing } from './scorpion-acting.js';
 export { createSwarmActing } from './swarm-acting.js';
 export { createSwimmerActing } from './swimmer-acting.js';
 export { WINGED_WORDS, createWingedActing } from './winged-acting.js';
-export { createClawHold, createJawHang } from './held-by-beast.js';
+export { createClawHold } from './held-by-beast.js';
 export { breatheBound, createBoundActing, createDollActing } from './stirring.js';

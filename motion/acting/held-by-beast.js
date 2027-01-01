@@ -1,6 +1,6 @@
 /**
- * Somebody in the grip of a beast of a film's cast: hanging from the claw of one that carries him, or limp in the jaws of one that bears him off. Given to
- * `createLimbedActing` as `holds` and `hangs`.
+ * Somebody in the grip of a beast of a film's cast. A claw hold is given to `createLimbedActing` as `holds`. A jaw link goes
+ * through the cast's couples and aligns the held body's contact point after both creatures have posed.
  *
  * ```js
  * import { createClawHold } from 'roamwright/motion/acting/held-by-beast.js';
@@ -49,26 +49,60 @@ export function createClawHold({ whom, palm, pose = 'suspended', waist = 0.8, cl
   };
 }
 
-/**
- * How far one in the jaws of another is lifted, so that it rises and falls with the bite.
- *
- * @param {object} options
- * @param {(limp: object) => ?object} options.bearer The actor whose jaws it is in.
- * @param {(bearer: object) => THREE.Object3D} options.jaw The bone of that one's jaw.
- * @param {(limp: object) => THREE.Object3D} options.trunk The bone of the limp one's own trunk that the teeth close on.
- * @param {number} [options.bite=0.1] Metres from the hinge of the jaw down to where the teeth meet.
- * @param {[number, number]} [options.letsGo=[1.8, 2.6]] Metres between the two at which it is held whole, and no more.
- * @returns {(limp: object) => number} Metres it is lifted in this frame; 0 where the other is not there.
- */
-export function createJawHang({ bearer, jaw, trunk, bite = 0.1, letsGo = [1.8, 2.6] }) {
-  const at = new THREE.Vector3();
-  return limp => {
-    const by = bearer(limp),
-      mouth = by?.inScene && by.space === limp.space && by.rig ? jaw(by) : null;
-    if (!mouth) return 0;
-    const teeth = mouth.getWorldPosition(at).y - bite,
-      middle = trunk(limp).getWorldPosition(at).y - limp.group.position.y, // over its feet
-      held = 1 - sstep(...letsGo, Math.hypot(by.x - limp.x, by.z - limp.z));
-    return held * (teeth - middle - limp.y);
-  };
+/** Prepare a `jaw` coupling, with `duration` seconds to take hold. Zero begins already attached. */
+export function startJawHold(link, duration) {
+  const { subject, host } = link;
+  link.duration = Math.max(0, duration);
+  link.jaw = { yaw: subject.yaw - host.yaw, from: subject.group.position.clone(), last: null, velocity: new THREE.Vector3() };
+  subject.move = subject.jawRelease = null;
+}
+
+const mouthAt = new THREE.Vector3(),
+  gripAt = new THREE.Vector3();
+
+/** Align the held actor's `carryPoint` with the host's `carrySocket` in three dimensions after both have posed. */
+export function placeJawHold({ subject, host, jaw, elapsed, duration }, dt) {
+  if (!subject.carryPoint || !host.carrySocket) return;
+  const { group } = subject,
+    yaw = host.yaw + jaw.yaw,
+    amount = elapsed < duration ? sstep(0, duration, elapsed) : 1;
+  group.rotation.set(0, yaw, 0);
+  host.carrySocket.getWorldPosition(mouthAt);
+  subject.carryPoint.getWorldPosition(gripAt);
+  // Remove the currently posed contact offset, so the point stays in the teeth even as the body hangs and sways.
+  group.position.add(mouthAt.sub(gripAt));
+  if (amount < 1) group.position.lerp(jaw.from, 1 - amount);
+  group.updateWorldMatrix(true, true);
+  if (!jaw.last) jaw.last = group.position.clone();
+  if (dt > 0) jaw.velocity.subVectors(group.position, jaw.last).divideScalar(dt);
+  jaw.last.copy(group.position);
+  subject.x = subject.px = group.position.x;
+  subject.z = subject.pz = group.position.z;
+  subject.y = subject.fixY = group.position.y;
+  subject.yaw = yaw;
+  subject.turn = NaN;
+}
+
+/** Leave a released actor at the last held transform, with its velocity available to the immediately following move. */
+export function releaseJawHold({ subject, jaw }) {
+  if (jaw.last) subject.jawRelease = jaw.velocity;
+}
+
+/** Consume the last jaw velocity at the next move. Only an authored ride continues a release in the air. */
+export function takeJawRelease(actor, ride) {
+  const velocity = actor.jawRelease;
+  actor.jawRelease = null;
+  return ride ? velocity : null;
+}
+
+/** A released ride starts with its held velocity and settles into the scene's authored landing. */
+export function rideFromJaw(actor, move, eased, progress, ground) {
+  const inherited = move.fromJaw,
+    carry = inherited ? progress * (1 - progress) ** 2 * (move.dur - move.wait) : 0;
+  actor.x = move.x0 + (move.x1 - move.x0) * eased + (inherited ? inherited.x * carry : 0);
+  actor.z = move.z0 + (move.z1 - move.z0) * eased + (inherited ? inherited.z * carry : 0);
+  if (move.y1 != null) {
+    const from = move.y0 ?? ground(move.x0, move.z0);
+    actor.fixY = from + (move.y1 - from) * eased + (inherited ? inherited.y * carry : 0);
+  }
 }

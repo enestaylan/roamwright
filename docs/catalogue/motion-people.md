@@ -500,7 +500,7 @@ import { COUPLINGS } from 'roamwright/motion/people/figure-couplings.js';
 const ways = Object.keys(COUPLINGS);
 ```
 
-**In `COUPLINGS`:** `carry`, `shoulderCarry`, `drag`, `ankleDrag`, `armDrag`, `wristsDrag`, `travois`, `rideBack`, `pillion`, `acrossBack`, `holdBack`, `holdWrists`, `hoist`, `climbArm`, `cradle`.
+**In `COUPLINGS`:** `carry`, `jaw`, `shoulderCarry`, `drag`, `ankleDrag`, `armDrag`, `wristsDrag`, `travois`, `rideBack`, `pillion`, `acrossBack`, `holdBack`, `holdWrists`, `hoist`, `climbArm`, `cradle`.
 
 ## My own skeleton to nod, bow, wave, throw or do an act of my own
 

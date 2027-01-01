@@ -60,7 +60,7 @@ There is no camera in it: the engine finds one (part 4).
 | `walks`, `lame` | Their gait, and the leg it spares                                                                                                                                                                                                                                                                                                            |
 | `hide`          | `true` for somebody who comes later: a `show` brings them in                                                                                                                                                                                                                                                                                 |
 | `afoot`         | `true` for a rider who stands beside the horse                                                                                                                                                                                                                                                                                               |
-| `couple`        | `['whom', how]`: carried, led or held from the start (see `couple` below)                                                                                                                                                                                                                                                                    |
+| `couple`        | `['whom', how, seconds]`: carried, led or held from the start (see `couple` below)                                                                                                                                                                                                                                                           |
 
 Somebody told once is the same person in every film of the world: another film gives them a `p` and no `look`.
 
@@ -181,7 +181,9 @@ const steps = [
 ];
 ```
 
-How one goes with another: `carry`, `shoulderCarry`, `cradle`, `acrossBack`, `rideBack`, `pillion` (behind a rider), `drag`, `ankleDrag`, `armDrag`, `wristsDrag`, `travois`, `holdBack`, `holdWrists`, `hoist`, `climbArm`.
+How one goes with another: `carry`, `jaw`, `shoulderCarry`, `cradle`, `acrossBack`, `rideBack`, `pillion` (behind a rider), `drag`, `ankleDrag`, `armDrag`, `wristsDrag`, `travois`, `holdBack`, `holdWrists`, `hoist`, `climbArm`.
+
+A `jaw` coupling joins a carrier and a limbed subject at their fitted sockets. See [Jaw holds and release](catalogue/motion-acting.md#a-beast-of-a-film-that-carries-somebody-in-its-claw-or-its-jaws).
 
 ### They ride
 

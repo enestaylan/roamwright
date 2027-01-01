@@ -10,7 +10,7 @@ Every module of `motion/acting/`, each once: what a world can take, with its sma
 
 ## A beast of a film that carries somebody in its claw or its jaws
 
-`createClawHold` of `motion/acting/held-by-beast.js` ([Parts](part.md)). Somebody in the grip of a beast of a film's cast: hanging from the claw of one that carries him, or limp in the jaws of one that bears him off. Given to `createLimbedActing` as `holds` and `hangs`.
+`createClawHold` of `motion/acting/held-by-beast.js` ([Parts](part.md)) places somebody in a beast's claw. Give it to `createLimbedActing` as `holds`.
 
 ```js
 import { createClawHold } from 'roamwright/motion/acting/held-by-beast.js';
@@ -20,6 +20,16 @@ const caught = new Map(); // whom each beast holds
 const holds = createClawHold({ whom: beast => caught.get(beast), palm: beast => beast.rig.bones.forePalmR });
 const acting = createLimbedActing({ ground: (x, z) => 0, holds });
 ```
+
+For a jaw hold, give the carrier's built figure a `carrySocket` on its jaw and the subject's built figure a `carryPoint` at the part its teeth hold. The `jaw` coupling keeps these points together after both figures pose. The subject keeps its initial heading relative to the carrier and stays awake. A limbed subject takes its hanging pose from the coupling.
+
+```js
+const hold = [12, 'couple', 'prey', 'carrier', 'jaw', 0.2];
+const release = [16, 'uncouple', 'prey'];
+const land = [16, 'move', 'prey', 5, 3, 0.6, ['ground', 0.02], 'ride'];
+```
+
+The final `couple` parameter is the number of seconds to close the hold. On release the subject keeps its last body transform. An immediate `ride` takes its velocity from the hold and eases to the authored landing.
 
 **Gives back:** Called each frame before the beast moves: puts him in his place, and tells whether it holds him.
 
