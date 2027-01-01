@@ -3,8 +3,10 @@
  * @module
  */
 import { readOuterDoors } from 'roamwright/geometry/premises/building-plan.js';
+import { STREET_DOOR } from '../data/stepped-rooms.js';
 import { worldOf } from './clear.js';
 import { DORMITORIES } from './index.js';
+import { KERB_WALK, PARK_WALKS, STREET } from './street.js';
 import { WAYS_THERE } from './sports-ground.js';
 
 // Out in the morning, back at noon and from five on; the last ones after midnight.
@@ -47,7 +49,15 @@ export const WAYS_HERE = [
   ...WAYS_THERE,
   { width: 2.4, line: `-66.5,520 -66.4,534 -67.2,557 -68,580 -68.6,602 -71.1,622.8` },
   { width: 2, line: '-77.1,518.6 -66.5,520' },
-  ...['71', '72', '73', '74'].map((number, i) => ({ width: 3, line: `${at(`${number}. Yurt`, [11.375, 4.6], [11.375, 9.4], [11.375, [18.2, 16.4, 14.6, 12.4][i]])}` })),
+  ...PARK_WALKS.map(({ line, width }) => ({ width, line: at('72. Yurt', ...line) })),
+  { width: KERB_WALK.width, line: at('73. Yurt', ...KERB_WALK.line) },
+  ...STREET.slice(0,3).map(({ number, way, out }) => {
+    const [x,z] = STREET_DOOR.at, parked = number === 72;
+    return { width: parked ? 1.4 : 2.5, line: at(`${number}. Yurt`, [x,z-0.55],way.from,[x, parked ? out : out+1.5]) };
+  }),
+  // Both lines start and end together, well clear of the ends of the centre handrail.
+  ...[10.25,12.55].map(x => ({ width: 1.45, line: at('74. Yurt', [11.4,-14.25],[x,-16.35],[x,-21.55],[11.4,-23.5]) })),
+  { width: 2.5, line: at('74. Yurt', [11.4,-23.5],[11.4,-31.2]) },
   { width: 3, line: `${at('Yurt Kantini', [5.6, 3], [5.6, 9.6], [5.6, 14.6])} -31.4,516.3` },
   { width: 3, line: `${at('Yurt Kantini', [40.9, -1.4], [41.9, 1.4], [40, 6.4], [24, 8], [5.6, 9.6])}` },
   { width: 2.4, line: `${at('Yurt Kantini', [40, 6.4])} -14.6,560.4 -13,585 -18,604` },
@@ -100,7 +110,7 @@ export const POSTS_HERE = [
   { at: { sweep: 1 }, minutes: [0.3, 0.9], hours: WORKING, look: 'sweeper', spots: [[-65.6, 546, 0.2], [-65.8, 550, 0], [-66, 554, 0.3]] },
 ]; // prettier-ignore
 
-/** Cats, as every dormitory has them: by the canteen's tables, on the steps of 73 and at the door of 78. */
+/** Cats, as every dormitory has them: by the canteen's tables, in the garden behind 73 and at the door of 78. */
 export const CATS_HERE = [
   { kind: 'cat', coat: 0xe0a060, places: [{ x: -18.4, z: 519.4, yaw: 1.2, rest: 'sit', seconds: 70 }, { x: -20, z: 511, yaw: 2.4, rest: 'lie', seconds: 220 }] },
   { kind: 'cat', coat: 0x3a3836, places: [{ x: -62, z: 576.4, yaw: -1.4, rest: 'lie', seconds: 200 }, { x: -64.8, z: 574, yaw: 0.6, rest: 'sit', seconds: 80 }] },
