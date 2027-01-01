@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { BoxGeometry, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial } from 'three';
 import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { buildNearAndFar } from '../geometry/towns/furnished-ways.js';
 import { atOnce } from '../runtime/frames/in-steps.js';
 import { cityMesh } from '../rendering/towns/city-mesh.js';
-import { shadeUnderTrees } from '../rendering/towns/canopy-light.js';
+import { shadeStandardMesh, shadeUnderTrees } from '../rendering/towns/canopy-light.js';
 
 const MUCH = (255 * 2) / 3; // what is left of a face's sky when a third or more is gone
 const crown = { foot: 3, top: 9, reach: 4 };
@@ -125,4 +126,22 @@ test('one canopy reaches unbatched faces, late ground and both forms of furnitur
   compare(open.faces, shaded.faces, 0, open.plain);
   compare(open.faces, shaded.faces, open.plain);
   compare(atOnce(open.inFull()), atOnce(shaded.inFull()));
+});
+
+test('the measured and planted trees shade masonry and individual posts without changing their paint', () => {
+  const trees = [Float32Array.of(-2, 0, 0, 1, 0), Float32Array.of(2, 0, 0, 1, 0)],
+    skyAt = shadeUnderTrees([], { trees, crowns: [crown] }),
+    posts = new InstancedMesh(new BoxGeometry(), new MeshStandardMaterial(), 2),
+    wall = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+  posts.setMatrixAt(0, new Matrix4());
+  posts.setMatrixAt(1, new Matrix4().makeTranslation(60, 0, 0));
+  shadeStandardMesh(posts, skyAt);
+  shadeStandardMesh(wall, skyAt);
+  const light = posts.geometry.attributes.aSkyOpen;
+  assert.ok(light.isInstancedBufferAttribute && light.getX(0) < 1 && light.getX(1) === 1);
+  assert.ok(wall.geometry.attributes.aSkyOpen.array.some(v => v < 255));
+  assert.equal(posts.instanceColor, null);
+  const far = new Mesh(new BoxGeometry().translate(60, 0, 0), new MeshStandardMaterial());
+  shadeStandardMesh(far, skyAt);
+  assert.equal(far.geometry.attributes.aSkyOpen, undefined);
 });

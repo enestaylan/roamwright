@@ -223,6 +223,11 @@ export function buildInSquares(rows, { heightAt, square = 130 }) {
   });
 }
 
+// The fine form outlives the canopy. Keep the page's tree index out of its closure.
+function detailedFittings(two, heightAt) {
+  return () => standEach(new CityFaces(), two, heightAt);
+}
+
 /**
  * The same, with those that have a plain form ({@link geometry/towns/street-fittings!PLAIN_KINDS}) in both: the faces hold first the plain ones, then what has one form, and those in full are built by `inFull`, a thing
  * at a time (`overFrames`), for whoever comes near (`nearFarMesh`, rendering/towns/near-far-mesh.js).
@@ -256,7 +261,7 @@ export function buildNearAndFar(rows, { heightAt, square = 130, skyAt }) {
     return {
       ...{ faces, plain, shared: faces.faces - plain },
       fine: two.map(({ row: { x, y, z } }) => ({ x, y, z })),
-      inFull: () => standEach(new CityFaces(), two, heightAt),
+      inFull: detailedFittings(two, heightAt),
     };
   });
 }

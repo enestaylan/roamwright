@@ -813,7 +813,8 @@ river.draw(seconds); // each frame
 ```js
 import { CityFaces, SURFACE } from 'roamwright/geometry/builder/city-surface.js';
 import { cityMesh } from 'roamwright/rendering/towns/city-mesh.js';
-import { shadeUnderTrees } from 'roamwright/rendering/towns/canopy-light.js';
+import { BoxGeometry, Mesh, MeshStandardMaterial } from 'three';
+import { shadeStandardMesh, shadeUnderTrees } from 'roamwright/rendering/towns/canopy-light.js';
 
 const faces = new CityFaces();
 faces.use(SURFACE.setts, [0.32, 0.33, 0.34]);
@@ -821,10 +822,11 @@ faces.ground([[2,0,8], [4,0,8], [2,0,6], [4,0,6]], [[0,0], [2,0], [0,2], [2,2]])
 const tile = cityMesh(faces);
 const trees = new Float32Array([3, 0, 7, 1, 0.5]); // one tree at 3,7
 const skyAt = shadeUnderTrees([tile], { trees, crowns: [{ foot: 3, top: 10, reach: 4 }] });
-skyAt(3, 1, 7); // the share seen just over the paving
+const stone = new Mesh(new BoxGeometry().translate(3, 0.5, 7), new MeshStandardMaterial());
+shadeStandardMesh(stone, skyAt);
 ```
 
-**Gives back:** The open share at a point, looking up unless given a unit normal. Pass it to `buildNearAndFar` while furnishing the place, then let it go. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js).
+**Gives back:** The open share at a point, looking up unless given a unit normal. Pass it to `buildNearAndFar` while furnishing the place, then let it go. **Shown by:** [bilkent/planting.js](../../examples/bilkent/planting.js), [from-map-town.js](../../examples/from-map-town.js).
 
 ## The trees along the pavements of a town of today, or a few unlike trees in its gardens
 
