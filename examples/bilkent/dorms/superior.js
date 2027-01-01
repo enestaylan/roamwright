@@ -136,7 +136,7 @@ const LOWER = 3.9, // metres from the floor of 69 up to that of 70
   // where the land comes up to: the lower windows are over it only as far as here
   BURIED = 5,
   DOORS = { 69: 1, 70: walls.length - 2 },
-  bay = { ...PANE, every: 20, width: 2.9, panes: [2, 1], sunk: 0.85, frame: 0x4a3426, room: 'hall' };
+  bay = { ...PANE, every: 20, width: 2.9, panes: [2, 1], frame: 0x4a3426, room: 'hall' };
 
 const [low, high] = [walls[DOORS[69]], walls[DOORS[70]]],
   PURPLE = 0x6d2354,
