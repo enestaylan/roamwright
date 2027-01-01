@@ -6,6 +6,7 @@ import { CityFaces, SURFACE } from '../geometry/builder/city-surface.js';
 import { tileSeed } from '../geometry/builder/stuff-seeds.js';
 import { groundAround } from '../geometry/premises/around-house.js';
 import { buildFront } from '../geometry/premises/front-faces.js';
+import { offsetWindows } from '../geometry/premises/slab-house.js';
 import { standing } from '../geometry/props/craft.js';
 import { roomOf } from '../geometry/props/spread.js';
 import { buildThing, THINGS } from '../geometry/props/thing-kinds.js';
@@ -79,6 +80,37 @@ test('a shade splays at its free ends but never over the opening through it', ()
     [...edge].sort((a, b) => a - b),
     [-3, 20, 40, 63],
   );
+});
+
+test('a metal shade starts at its recessed pane and spans only its own opening', () => {
+  for (const upright of [false, true]) {
+    const faces = new CityFaces(),
+      blade = { upright, at: 0.3, thick: 0.06, out: 0.17 },
+      holes = [{ kind: 'window', u0: 2, u1: 4, v0: 0.5, v1: 2.5, sunk: 0.42, blade }],
+      extents = [[], [], []];
+    buildFront(faces, { from: [0, 0], to: [6, 0], levels: [0, 3], holes, words: { thick: 0.5 } }, { foot: 0, crowned: false });
+    for (let i = 0; i < faces.faces * 4; i++) {
+      if (faces.kind[4 * i] !== SURFACE.metal) continue;
+      for (let j = 0; j < 3; j++) extents[j].push(Math.round(faces.position[i * 3 + j] * 100));
+    }
+    assert.deepEqual(
+      extents.map(values => [Math.min(...values), Math.max(...values)]),
+      [upright ? [257, 263] : [200, 400], upright ? [50, 250] : [107, 113], [-42, 17]],
+    );
+  }
+});
+
+test('staggered windows keep a given pane pattern and leave space between adjacent openings', () => {
+  const window = { width: 1.8, panes: [1, 3], head: 2.6, blade: { at: 0.3, upright: true } },
+    [{ windows }] = offsetWindows({ near: [0, 0], long: 6.6 }, 1, i => i % 2, 0, { window, spacing: 2.2 });
+  assert.equal(windows.at.length, 3);
+  assert.deepEqual(windows.blade, window.blade);
+  for (const [i, opening] of windows.at.entries()) {
+    assert.deepEqual(opening.panes, window.panes);
+    assert.equal(opening.width, window.width);
+    assert.deepEqual(opening.slits.at, []);
+    assert.ok(Math.abs(opening.at - (i + 0.5) * 2.2) < 0.051);
+  }
 });
 
 test('a surround stands proud all round its window and leaves the hole itself open', () => {

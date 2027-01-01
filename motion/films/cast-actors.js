@@ -108,6 +108,7 @@ export function extractFigureParts(figure) {
     group: source.group,
     backSeat: source.backSeat ?? null,
     carrySocket: source.carrySocket ?? null,
+    carryPoint: source.carryPoint ?? null,
     armL: source.armL,
     armR: source.armR,
     height: source.height,
@@ -210,6 +211,7 @@ export function atRest(actor) {
  * @param {object} actor - Cast actor record.
  */
 export function standStill(actor) {
+  actor.jawRelease = null;
   actor.px = actor.x;
   actor.pz = actor.z;
   actor.settled = false;

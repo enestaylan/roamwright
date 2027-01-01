@@ -58,7 +58,7 @@ import {
   PATHS,
 } from './data/map.js';
 import { coffeeGrounds } from './coffee-house/grounds.js';
-import { RESEARCH_COURTS } from './data/research-courts.js';
+import { CYPRESS_RETURN, RESEARCH_COURTS } from './data/research-courts.js';
 import { VERGES } from './data/planting.js';
 import { aboveCrossing, slopeAprons } from './dorms/crossings.js';
 import { WALKED_INTO } from './dorms/index.js';
@@ -402,6 +402,7 @@ export function campusGround(plans, isAnew = false) {
       ...landingsOf(flights, { cell: CELL, blend: 5 }),
       ...school.grades,
       ...fixed,
+      CYPRESS_RETURN,
       ...open.grades,
       { points: SHELF, y: shelfAt, blend: 26 },
       { points: FOOTPRINT, y: (x, z) => Math.min(landUnder(x, z), x < OUTSIDE ? bareLand(x, z) : Infinity), blend: 1.5, firm: true },
@@ -539,7 +540,7 @@ export function campusGround(plans, isAnew = false) {
     ],
     kerbs: kerbs.map(line => ({ ...KERBSTONE, line, group: 'road', holds: ASPHALT })),
     flights: [...flights, HOUSE_STEPS, ...railFlights(), ...tableSlopes(laid, KERB), ...rounds.flatMap(round => round.flights)],
-    holes: plans.map(groundUnder),
+    holes: [...rounds.flatMap(round => round.holes), ...plans.map(groundUnder)],
     basins: [...squareBasins(), ...open.basins],
     fans: FANS,
     water: { color: 0x777043, clear: 0.18, skyShare: 0.16, around: 0.2, foam: 1, dapple: 0.5, wind: 0.85 },

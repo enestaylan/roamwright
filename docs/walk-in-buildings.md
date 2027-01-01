@@ -325,6 +325,10 @@ Between the two lies a house of which only the entrance hall is walked into: `ha
 
 **A closed house is opened** by `openShell(plan, floors, { style, lifts })` (`geometry/premises/residence-floor.js`): `floors` has the `rooms` and `stairs` of each floor by its number, 0 the ground floor, -1 the cellar. Its fronts stay as they were; painted leaves go where a door of its own stands now. A floor that is not told keeps its one empty room.
 
+For a tower with staggered windows, `slabHouse` in `geometry/premises/slab-house.js` varies their widths and panes with the seed. Give it
+`window: { width: 1.75, panes: [1, 3], head: 2.6, blade: { upright: true, at: 0.36 } }` for one size and pattern with a vertical shade.
+The centres still vary and leave at least 15 cm of stone to either side in each bay.
+
 ### Stepped houses
 
 At the place level, `steppedHouses` repeats a shell with staggered windows and a number over each door. Give each house the local `out` coordinate of its street edge. The path runs from `way.from` to that z on either side of the house. A house can change individual fields of `sign`, `way` and `around`. Each list in `around` replaces the shared list, so `flights: []` leaves a level approach. Heights in `around` are relative to the house floor. Use `ramps` for a continuous slope.
@@ -869,6 +873,10 @@ Each shared side gets one metal screen with horizontal blades 18 cm apart. The f
 A window whose panes are not alike has `lights` in place of `panes`, its columns from left to right: `lights: [{ wide: 2 }, { wide: 1, rows: [1, 1, 1], sash: 1 }]` is a broad fixed pane beside
 three over one another, the middle one in a sash. The same words put a leaf and a fixed pane in one frame as a balcony's `door`.
 
+For a shade across a recessed window, give it `windows: { sunk: 0.42, blade: { at: 0.75 } }`. A metal blade starts at the pane three quarters of the way up from the sill.
+Use `blade: { upright: true, at: 0.3 }` for a fin 30 percent of the way across from the left. Set its thickness and projection past the wall in metres with `thick` and `out`
+(0.05 and 0.15 by default). Its `colour` defaults to the frame's. Set `lining: { surface: 'metal', colour: 0x333638 }` on the window to face the recess in metal.
+
 Windows one over another become a single strip of glazing with `under: { surface: 'paint', colour: 0xb6c8ce, sunk: true }`: the panel lies in the plane of the glass and goes down to the window
 below. With `span: 2` such a window stands across a floor, as at the landings of a stair. `post: true` keeps a window whole where an inner wall meets it, with a post before the wall's end.
 The same window in several places is told once, with a list for its place: `at: [{ at: [2.1, 6.5, 10.9], width: 0.95 }, 14]`.
@@ -886,6 +894,8 @@ For a shop window with bars and a smaller window above, set `windows: { width: 3
 The holes are true ones: whoever stands outside sees the room behind, whoever stands within sees the land.
 
 ## Around a house
+
+Give a solid terrace `foundation: true` on its deck. Include the holes returned by `groundAround` with the house in `layGround`. This cuts the earth under the paving and retains the bank at its edge. Leave a balcony or a bridge free where the ground continues beneath it.
 
 For exposed steps use `guardFlight(flight, { wide: 5, width: 0.2, rise: 0.12 })` from `geometry/ground/outdoor-flight.js`. The cheeks are 20 cm thick and stand 12 cm above the steps. Both edges get a handrail. With `returns: true` the rails follow the sides of the top landing and the wrapped treads stay open without cheeks. Over 5 m a middle rail joins them. Call it once on a round stair before dividing it with `flightsRound`. The arc of its outer edge determines the width. A photograph or a survey may show fewer: a flight with `asBuilt`, which names it, keeps the rails and cheeks it tells and gets no others.
 
@@ -970,9 +980,9 @@ const around = {
   flights: [guardFlight({ from: [6, 11], to: [6, 9.8], y0: -0.6, y1: 0, width: 3, steps: 4 })],
   things: [{ thing: 'doorCanopy', wide: 3, places: [[6, 8, 0]] }],
 };
-const { areas, flights, grades } = groundAround(plan, around),
+const { areas, flights, grades, holes } = groundAround(plan, around),
   ground = layGround({
-    ...{ rect: { x0: -40, z0: -40, x1: 40, z1: 40 }, areas, flights, holes: [groundUnder(plan)] },
+    ...{ rect: { x0: -40, z0: -40, x1: 40, z1: 40 }, areas, flights, holes: [...holes, groundUnder(plan)] },
     heightAt: workedHeights({ heightAt: (x, z) => -0.6 - z * 0.01, grades }), // the land comes to the foot of the steps and to the paving
   });
 ```

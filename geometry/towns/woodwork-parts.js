@@ -31,7 +31,7 @@ import { shaded } from './stonework-parts.js';
 const GOLDEN = Math.PI * (3 - Math.sqrt(5)); // from one stick to the next, so that they lie all round
 const WOOD = { wood: [null], vary: [0, 0, 1], stuff: ['wood'] };
 
-/** One squared timber: a post, or a beam where it is told a length `long`, from its joint forward. Its joints: `top` and, of a post, `solids`. */
+/** One upright timber. Its joints: `top`, `solids` when solid, and `treads` when its square top is walked on. */
 export const post = placedPart(
   'post',
   {
@@ -43,6 +43,7 @@ export const post = placedPart(
     tapered: [false], // a round one that narrows as it rises, to three fifths
     ...WOOD,
     solid: [false],
+    walked: [false], // whether the square top carries a walker
   },
   (into, own) => {
     const { wide, high, sunk } = own,
@@ -50,9 +51,11 @@ export const post = placedPart(
       color = shaded(woodOf(into, own.wood), own.vary, mulberry32(own.seed)),
       shape = own.tapered ? into.shapes.taper : own.round ? into.shapes.cyl : into.shapes.box;
     inFrame(into, own, () => into[own.stuff].add(shape, color, TRS(0, -sunk, 0, wide, high + sunk, deep)));
+    const top = uprightJoint(own, [0, high, 0], { wide, deep });
     return {
-      top: uprightJoint(own, [0, high, 0], { wide, deep }),
+      top,
       solids: own.solid ? [uprightJoint(own, [0, 0, 0], { wide, deep })] : [],
+      treads: own.walked && !own.round && !own.tapered ? [top] : [],
     };
   },
 );

@@ -80,10 +80,10 @@ const REAR = {
   ],
 }; // prettier-ignore
 
-// The two entrance centres and dark door frames, dorms/77 for 75 and dorms/71 for 76.
 const STUDY = { name: 'study', use: 'studyHall', doors: [{ to: 'hall', wide: 1.6, leaves: 2, look: PORCH }] };
-const FRAME_75 = 0x33211b,
-  FRAME_76 = 0x44291f;
+/** The glazed frames inside and outside the two entrances (dorms/77, 15, 53). */
+export const FRAME_75 = 0x33211b,
+  FRAME_76 = 0x744d36;
 const MAIN = { wide: 1.9, high: 2.15, leaves: 2, name: 'main' };
 const GLAZED = { wide: 3.2, high: 2.7, across: [0.6, 2, 0.6], up: [2.2, 0.5] };
 const HALL = {

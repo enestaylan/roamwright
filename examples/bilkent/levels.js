@@ -401,6 +401,17 @@ export function gradeCampus({ own = [], feet = [], level = [], isAnew = false } 
       // Continue the 2. Sokak verge to the head of the flight. The coarse relief spreads the bank across this landing.
       { x: 40.1, z: -680.5, y: -39.82 },
       { x: 40.66, z: -679.42, y: -39.8 },
+      // Below the FF bridge. Fit the counted four and twelve rises with a level landing between and room for a walker below the slab.
+      { x: -8.6, z: 370.5, y: 17.12 },
+      { x: -4.7, z: 370.6, y: 14.94 },
+      { x: -3.2, z: 370.6, y: 14.94 },
+      { x: -0.9, z: 370.7, y: 15.56 },
+      { x: 3.2, z: 370.8, y: 15.56 },
+      { x: 8.2, z: 371, y: 17.42 },
+      // The apron beside FF meets the next flight a metre above the smoothed bank. Take that rise on the stairs.
+      { x: -10.6, z: 386.9, y: 18.72 },
+      { x: -10.6, z: 388.5, y: 18.72 },
+      { x: -10.6, z: 392.6, y: 20.26 },
       ...SLOT_PINS,
     ],
     pins = [...paving, ...ends.filter(({ x, z }) => onRoad(x, z) === null), ...kerbs, ...feet, ...pinsOf(ways, level)],

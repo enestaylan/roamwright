@@ -567,7 +567,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [a beach of small stones, a river's gravel bar](geometry-land-s-z.md#a-beach-of-small-stones-a-rivers-gravel-bar): `planShingle`
 - [a beam of magic between two people](rendering-effects.md#a-beam-of-magic-between-two-people): `createEnergyStreamPool`
 - [a bear skin or a fur over a bed, a bench or a floor](geometry-animals.md#a-bear-skin-or-a-fur-over-a-bed-a-bench-or-a-floor): `peltGeometry`
-- [a beast of a film that carries somebody in its claw or its jaws](motion-acting.md#a-beast-of-a-film-that-carries-somebody-in-its-claw-or-its-jaws): `createClawHold`
+- [a beast of a film that carries somebody in its claw](motion-acting.md#a-beast-of-a-film-that-carries-somebody-in-its-claw): `createClawHold`
 - [a beast of my own build made ready to walk](motion-animals.md#a-beast-of-my-own-build-made-ready-to-walk): `bindLimbed`
 - [a beast that blinks and looks from one thing to the next](motion-animals.md#a-beast-that-blinks-and-looks-from-one-thing-to-the-next): `blinkAt`
 - [a beast that wears straps and weapons, or holds an axe](geometry-animals.md#a-beast-that-wears-straps-and-weapons-or-holds-an-axe): `strapTrunk`
@@ -1881,6 +1881,7 @@ What a whole is put together from: a hand, a garment, a wall, a floor, a wheel. 
 - [trodden ground about a town that ends in tongues and not in a square](geometry-towns-s-z.md#trodden-ground-about-a-town-that-ends-in-tongues-and-not-in-a-square): `createTownFray`
 - [two houses wall to wall, with no eave of the one in the rooms of the other](geometry-premises-g-l.md#two-houses-wall-to-wall-with-no-eave-of-the-one-in-the-rooms-of-the-other): `withNeighbours`
 - [two people who fight: blows, parries, dust and blood on them as it goes on](motion-fights.md#two-people-who-fight-blows-parries-dust-and-blood-on-them-as-it-goes-on): `createSceneCombat`
+- [two posed bodies joined by a jaw coupling](motion-bodies.md#two-posed-bodies-joined-by-a-jaw-coupling): `startJawHold`
 - [two suns, a ringed planet or a huge moon in the sky by day](rendering-sky.md#two-suns-a-ringed-planet-or-a-huge-moon-in-the-sky-by-day): `createSkyBodies`
 - [two swordsmen who circle, close in and trade blows for as long as I like](motion-fights.md#two-swordsmen-who-circle-close-in-and-trade-blows-for-as-long-as-i-like): `createMeleeDuels`
 - [umbrellas in a stand by a door on a day of rain](geometry-props-s-z.md#umbrellas-in-a-stand-by-a-door-on-a-day-of-rain): `rolledUmbrella`
@@ -3031,7 +3032,7 @@ What stands round the world on the screen: its keys, its search, its panels.
 - [math/textures](math-textures.md): 12 components, 1 other module
 - [motion/acting](motion-acting.md): 12 components, 0 other modules
 - [motion/animals](motion-animals.md): 48 components, 17 other modules
-- [motion/bodies](motion-bodies.md): 21 components, 0 other modules
+- [motion/bodies](motion-bodies.md): 22 components, 0 other modules
 - [motion/crowds](motion-crowds.md): 24 components, 6 other modules
 - [motion/fights](motion-fights.md): 11 components, 2 other modules
 - [motion/films](motion-films.md): 12 components, 5 other modules

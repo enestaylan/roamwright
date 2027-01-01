@@ -14,6 +14,7 @@ import { closedSquares } from '../geometry/premises/closed-squares.js';
 import { doorsOut } from '../geometry/premises/doors-out.js';
 import { readMapLine } from '../geometry/maps/map-features.js';
 import { insidePolygon, stretchCrossing } from '../math/plane/polygon.js';
+import { turnedAbout } from '../math/plane/turned.js';
 import { closedBody, closedPlans } from '../examples/bilkent/bodies.js';
 import { BUILDINGS, laidPlans, plans } from '../examples/bilkent/buildings.js';
 import { HOUSES } from '../examples/bilkent/data/houses.js';
@@ -23,6 +24,7 @@ import { BENCHES } from '../examples/bilkent/things.js';
 import { WALK_POSTS } from '../examples/bilkent/data/promenade.js';
 import { LEVELS, bareLand } from '../examples/bilkent/levels.js';
 import { STAFF_HOUSES, staffAreas } from '../examples/bilkent/staff-quarter.js';
+import { poolHouse } from '../examples/bilkent/dorms/sports-hall.js';
 import { SLOPE } from '../examples/bilkent/dorms/crossings.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { kerbSides } from '../examples/bilkent/road-looks.js';
@@ -302,6 +304,24 @@ test('every road lies level from kerb to kerb, and none has a hump', () => {
   assert.deepEqual([tilted, humps], [[], []]);
 });
 
+test('the pool landing clears the bend across the full width of the steps', () => {
+  const at = turnedAbout(...poolHouse.at, poolHouse.turn),
+    {
+      aprons,
+      flights: [stair],
+    } = poolHouse.around,
+    landing = aprons.find(a => a.y === stair.y0),
+    [, [x0, z0], [x1, z1]] = landing.outline;
+  assert.ok(stair.from[0] - Math.max(x0, x1) >= 1);
+  assert.ok(z1 - z0 >= stair.width - 1e-6);
+  for (let i = 0; i <= 30; i++) {
+    const x = x0 + (i / 30) * (x1 - x0),
+      z = z0 + (i / 30) * (z1 - z0);
+    assert.ok(!isOnRoad(...at(x, z)), told(at(x, z)));
+    assert.ok(isOnRoad(...at(x - 0.15, z)), 'the landing must meet the kerb');
+  }
+});
+
 test('no steps, no path, no bed and no house lies on a road', () => {
   const found = new Map(),
     ONE = 0.5; // metres from look to look
@@ -576,6 +596,23 @@ test('Marmara’s two flights keep every tread and both cheeks clear of the pavi
       }
     }
   }
+});
+
+test('both edges of the flags at AB meet the bank all the way from the granite to the flue', () => {
+  const ab = plans.find(plan => plan.name === 'AB'),
+    at = turnedAbout(...ab.at, ab.turn),
+    y = (x, z) => land.heightAt(...at(x, z));
+  for (const [start, end] of [
+    [-22.32, -22.58],
+    [-20.69, -21.58],
+  ]) {
+    for (let z = 23; z < 34.3; z += 0.25) {
+      const x = start + ((end - start) * (z - 22.95)) / (34.3 - 22.95),
+        drop = Math.abs(y(x - 0.01, z) - y(x + 0.01, z));
+      assert.ok(drop < 0.01, `${drop} m across the edge at ${told(at(x, z))}`);
+    }
+  }
+  for (const x of [-22.25, -21.5, -20.75]) assert.ok(Math.abs(y(x, 22.94) - y(x, 22.96)) < 0.005, told(at(x, 22.95)));
 });
 
 test('a stone bed flanks each end of the seven grey steps at the red corner of AB', () => {
@@ -918,5 +955,43 @@ test('the litter under uncut woods takes the colour of its soft margin', () => {
     const [[x, z]] = readMapLine(line),
       bed = ground.areas.find(area => area.surface === 'grass' && area.points?.[0][0] === x && area.points[0][1] === z);
     assert.ok(bed?.covered, told([x, z]));
+  }
+});
+
+test('Solid terraces keep clear of grass, stair cheeks and banks across their whole footprint', () => {
+  let tested = 0;
+  for (const { points, y, open } of ground.holes) {
+    if (open) continue;
+    const xs = points.map(([x]) => x),
+      zs = points.map(([, z]) => z);
+    const right = Math.max(...xs),
+      end = Math.max(...zs);
+    for (let x = Math.min(...xs) + 0.04; x < right; x += 0.13) {
+      for (let z = Math.min(...zs) + 0.04; z < end; z += 0.13) {
+        if (!insidePolygon(points, x, z)) continue;
+        const high = land.heightAt(x, z);
+        if (high > y + 0.01 || land.growsAt(x, z))
+          assert.fail(`terrace at ${told([x, z])} has land at ${high}, expected at most ${y + 0.01}`);
+        tested++;
+      }
+    }
+  }
+  assert.ok(tested > 20000, `only ${tested} terrace samples`);
+});
+
+test('the way under the coffee house landing stays open from stair to stair', () => {
+  const ff = laidPlans.find(plan => plan.name.endsWith('(FF)')),
+    bridge = ff.around.decks.find(deck => deck.open?.some(([x, z]) => x === 18 && z === 23.6)),
+    underside = ff.y + bridge.y - bridge.thick;
+  const countAt = x => ground.flights.find(({ from }) => from[0] === x && Math.abs(from[1] - 370.7) < 0.2)?.steps;
+  assert.equal(countAt(-3.2), 4);
+  assert.equal(countAt(3.2), 12);
+  // Include the radius of a walker on the last tread before the overhang.
+  for (let x = -5.98; x <= 3.1; x += 0.05) {
+    for (const offset of [-0.8, 0, 0.8]) {
+      const z = 370.69 + x * 0.03 + offset,
+        clear = underside - land.heightAt(x, z);
+      assert.ok(clear >= 2, `only ${clear} m under the landing at ${told([x, z])}`);
+    }
   }
 });

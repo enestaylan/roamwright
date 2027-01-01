@@ -57,6 +57,9 @@ export const crownOver = ({ words, own }) => own?.at(-1)?.crown ?? words?.crown;
  * @property {{ surface?: string, colour: number }} [over] And one over it.
  * @property {boolean | { colour?: number, surface?: string }} [post] Where an inner wall meets the window from behind it stays one, with a post before the wall's end in the plane of the glass, in the colour
  *   of its frame unless told. Otherwise it becomes two, with the wall's own stuff between them.
+ * @property {{ surface?: string, colour: number, wear?: number }} [lining] The finish inside the recess, otherwise the wall's.
+ * @property {{ at: number, upright?: boolean, thick?: number, out?: number, colour?: number }} [blade] A metal shade from the pane out past the wall. Its centre is a fraction of the height from
+ *   the sill, or of the width from the left for an upright. By default 5 cm thick, 15 cm proud, in the colour of the frame.
  * @property {{ out: number, high?: number, colour?: number }} [hood] A ledge over it.
  * @property {{ wide?: number, out?: number, colour?: number, surface?: string, wear?: number }} [surround] A raised frame all round its hole on the wall, 16 cm broad and 10 cm proud, in the colour of `frame` unless told.
  * @property {{ out?: number, high?: number, colour?: number }} [ledge] The slab of its sill, that throws the rain off the wall.
