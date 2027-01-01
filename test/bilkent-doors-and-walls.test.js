@@ -59,7 +59,10 @@ for (const file of readdirSync(FOLDER).filter(name => name.endsWith('.js'))) {
         });
       assert.ok(outside.faces.faces > 0 && ground.tiles().some(tile => tile.faces.faces > 0));
       for (const cell of building.cells) if (!cell.isSky) assert.ok(buildCell(building, cell).floors.size > 0);
-      for (const door of building.doors) assert.ok(hangDoor(door, building));
+      for (const door of building.doors) {
+        assert.equal(door.glazed?.color, undefined, `${door.name}: use glazed.frame for bars or look.color for the whole entrance`);
+        assert.ok(hangDoor(door, building));
+      }
       for (const door of doorsOut(plan))
         for (const { x, z, wide, high } of door.leaves)
           assert.ok([x, z, wide, high].every(Number.isFinite), 'entrance lights have a position and size');
