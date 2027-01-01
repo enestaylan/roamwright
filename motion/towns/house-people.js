@@ -122,16 +122,15 @@ export function createHousePeople(houses, { workers = null, hour = 12, seed = 7,
     const floors = traffic.get(plan);
     const [mx, mz] = placesOf(plan)(x, z),
       read = () => Promise.resolve(workers).then(pool => (pool?.pooled() ? pool.run(JOB, name) : here[JOB](name)));
-    const passengers = rows.filter(row => row.ride).map(row => createLiftPassenger(plan, row.ride));
+    // Register one list. The renderer replaces each entry, so the walkers and riders must share that list.
+    const figures = [],
+      passengers = rows.filter(row => row.ride).map(row => createLiftPassenger(plan, row.ride, figures));
     const people = createLatePeople({
-      ...{ most: most - passengers.length, dressed, looks, keepers: teachers, reach, hour, seen, middle: { x: mx, z: mz } },
+      ...{ figures, most: most - passengers.length, dressed, looks, keepers: teachers, reach, hour, seen, middle: { x: mx, z: mz } },
       told: () => read().then(storeys => storeys.map(storey => floorPeople(floors, storey))),
     });
-    // Reserve their places before the worker dresses the rest. The house remains one crowd.
     if (passengers.length) {
       const { update } = people;
-      // Presets show a prefix of the crowd. Keep whoever operates a car in sight at every level.
-      people.figures = [...passengers.flatMap(rider => rider.figures), ...people.figures];
       people.update = (dt, hour, eye) => {
         update(dt, hour, eye);
         for (const rider of passengers) {

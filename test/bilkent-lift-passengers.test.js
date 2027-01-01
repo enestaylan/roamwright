@@ -7,6 +7,7 @@ import { INDOORS_HERE } from '../examples/bilkent/life/indoors.js';
 import { DOOR_STUFFS } from '../geometry/premises/hung-ways.js';
 import { createHousePeople } from '../motion/towns/house-people.js';
 import { houseMovers } from '../motion/towns/house-movers.js';
+import { registerCrowd } from '../rendering/people/crowd-register.js';
 import { drawLift } from '../rendering/premises/drawn-lift.js';
 import { visit } from './visit-building.js';
 
@@ -22,6 +23,8 @@ for (const [key, { default: plan, around }] of [
       materials = Object.fromEntries(DOOR_STUFFS.map(stuff => [stuff, new MeshBasicMaterial()])),
       car = drawLift({ lift: shaft, materials, base: 0, toWorld: point => point }),
       [people] = createHousePeople([{ name: key, plan, rows, most: 2, middle: [0, 0], reach: 50 }]);
+    // Register as the world does. It replaces each list entry with a dressed figure.
+    registerCrowd([], people.figures, { tones: [0x586887], x: 0, z: 0, range: 50 });
     await people.ready;
     const [single] = houseMovers({ plan, rows, hour: 11 });
     single.update(1 / 60, 11);
@@ -55,6 +58,8 @@ for (const [key, { default: plan, around }] of [
       const { rose, aboard } = car.step(dt, [person], null);
       if (aboard.length) body.y += rose;
       assert.equal(figure.ground, body.y);
+      assert.equal(figure.ax, body.x);
+      assert.equal(figure.az, body.z);
       if (aboard.length && rose) {
         assert.ok(Math.abs(body.y - plan.y - car.run.y) < 1e-6);
         if (!moving) rides++;

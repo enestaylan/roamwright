@@ -787,6 +787,8 @@ A `ride` row in `createHousePeople` or `houseMovers` sends one person from a poi
 const rows = [{ ride: { lift: 'lift1', from: [0, 5, 1], to: [1, 5, 2], pause: 20 } }];
 ```
 
+For a custom crowd, pass the same list to `createLiftPassenger(plan, row, figures)` and `createLatePeople({ figures, ...rooms })`. Register it once. The room people follow the passengers so even a small visible share includes the person using the moving car.
+
 A shaft normally closes the windows of its front. Set `blind: false` on a lift to keep them. For example, `lifts: [{ area: [2, 0, 4, 2.2], blind: false, cabin: { walls: 'glass' } }]` lets a rider look out through the windows of a front along z = 0. A display lift can keep its metal cabin behind the same glass. Use `windows: null` on a front that should stay shut. The shaft can project into an open court. Its cabin and doors fit the thickest wall on each side across all the floors it serves.
 
 For the parts in `geometry/premises/plan-lifts.js`, read each shaft with `readLift`, cut each storey with `withShafts` and find the fronts with `atOnce(frontSteps({ storeys, front, fronts, cellars }))`. Then `fitLift(shaft, { storeys, fronts, thick: 0.15 })` places the landing doors and gives the cabin measurements before `wallsOf` hangs the doors.
