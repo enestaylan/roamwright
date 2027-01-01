@@ -125,7 +125,7 @@ const red = 0xb33632,
 
 /** Both sides of the western bend (around/49–50). The posts lean in towards the road. */
 export const WEST_WIRE = [
-  { line: '-503.8,-421 -495.4,-455 -476.75,-510 -463.5,-535 -454,-555', notices: [warning] },
+  { line: '-503.8,-421 -495.4,-455 -476.75,-510 -472.7,-520 -467.5,-530 -463.65,-535 -454,-555', notices: [warning] },
   { line: '-439.8,-555 -452.25,-530 -456.4,-510 -468,-469' },
 ].map(row => ({
   ...row,
