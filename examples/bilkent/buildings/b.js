@@ -12,6 +12,7 @@ import { roundEnd, steppedLine } from 'roamwright/geometry/premises/plan-lines.j
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, lounge, seatedRound, studyTables, terrace } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { FACULTY_WALL } from '../data/houses.js';
+import { SHALLOW_HALL } from '../data/law-halls.js';
 import { board, dressedAs, hose, picture, pots, seats, standing } from '../dress.js';
 import { USES } from '../house-uses.js';
 import { CHANGES, DAY, EVENING, LECTURES, OFFICE } from '../hours.js';
@@ -473,7 +474,7 @@ export default {
       outline: outlineWith(corners(BROAD)),
       ...{ height: 3.6, stairs: STAIRS, front: { wall: SMOOTH, windows: { group: 2, sill: 0.9, head: 2.4, panes: [1, 1] } } },
       rooms: lowFloor({
-        north: [AMPHITHEATRE_ABOVE, 'Z03', 'Z04'],
+        north: [AMPHITHEATRE_ABOVE, SHALLOW_HALL, 'Z04'],
         south: ['Z05', 'Z06', 'Z07'],
         arm: ['Z08', ['studentAffairs', 'office']],
         armEast: [['porter', 'office', 0.87]],
@@ -587,7 +588,7 @@ export const around = {
 
 // The rooms where law is taught.
 const TAUGHT = [
-  ...Array.from({ length: 6 }, (_, i) => `Z0${i + 3}`),
+  ...Array.from({ length: 5 }, (_, i) => `Z0${i + 4}`),
   ...Array.from({ length: 9 }, (_, i) => `10${i + 1}`),
   ...Array.from({ length: 7 }, (_, i) => `20${i + 1}`),
   ...Array.from({ length: 6 }, (_, i) => `30${i + 2}`),
