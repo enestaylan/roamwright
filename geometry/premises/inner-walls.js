@@ -8,7 +8,7 @@ import { lineCrossing } from '../../math/plane/polygon.js';
 import { overlapsOf } from '../../math/plane/shared-edges.js';
 import { wallFrame } from '../builder/city-surface.js';
 
-const PANES_IN = 0.0405, // the distance to the pane and a hair, where the same wall continues beyond the glass
+const PANE_LAP = 0.0005, // metres beyond the pane, where the same wall continues behind the frame
   FAR_MET = 1, // metres: farther from a corner of the plan two walls' faces do not meet, if they go on the same way
   FAR_POINT = 5; // and if they come back beside each other, in the point of a sharp corner
 
@@ -93,7 +93,8 @@ export function innerWalls({ walls }, room) {
  * between from the other side: else one sees into it past its end.
  *
  * @param {object} building Of `readBuilding`.
- * @param {object} piece One of `innerWalls`. @param {object} next The one after it.
+ * @param {object} piece One of `innerWalls`.
+ * @param {object} next The one after it.
  * @returns {number[][]} None where the two meet.
  */
 export function stepBetween(building, piece, next) {
@@ -150,7 +151,8 @@ function endBetween(walls, { a: start, b: end, wall: opening }, next) {
 /** How far to extend a partition behind a glass frame. Where the far side opens onto a hall
  * there is no opposite face to meet at the pane. Close the return to the far side of the frame.
  * @param {object} building Of `readBuilding`.
- * @param {object} piece A stretch of `innerWalls`. @param {object} next Its neighbour.
+ * @param {object} piece A stretch of `innerWalls`.
+ * @param {object} next Its neighbour.
  * @param {number[]} at The end they have in common.
  * @returns {number} Metres beyond the visible face of the frame.
  */
@@ -161,7 +163,7 @@ export function pastGlass(building, piece, next, at) {
       ({ kind, a, b, from, to }) =>
         kind === 'open' && (a === other || b === other) && (farFrom(from, at) < 0.005 || farFrom(to, at) < 0.005),
     );
-  return ends ? next.wall.thick : PANES_IN;
+  return ends ? next.wall.thick : next.wall.thick / 2 + PANE_LAP;
 }
 
 /**
