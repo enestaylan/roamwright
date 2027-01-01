@@ -10,6 +10,8 @@ import { readBuilding } from '../geometry/premises/building-plan.js';
 import { doorsOut } from '../geometry/premises/doors-out.js';
 import { glowsOutside } from '../geometry/premises/glows-outside.js';
 import { hangDoor } from '../geometry/premises/hung-ways.js';
+import { buildCell } from '../geometry/premises/room-faces.js';
+import { fitRoom } from '../geometry/premises/room-fittings.js';
 import { insidePolygon } from '../math/plane/polygon.js';
 import { placesOf } from '../motion/towns/chair-parties.js';
 import { peopleIndoors } from '../motion/towns/people-indoors.js';
@@ -101,7 +103,7 @@ test('from between the parasols through both moving leaves, up to the café and 
   assert.ok(Math.abs(player.y - EYE - land.y) < 0.1);
 });
 
-test('the garden and café share a lunchtime route to the terrace, with a place on each fitted chair', () => {
+test('the garden and café share a lunchtime route to the terrace, with a place on each free chair', () => {
   const { rows, most } = HOUSES_WITH_PEOPLE.find(house => house.name === 'b'),
     building = readBuilding(plan),
     parts = peopleIndoors(building, rows, { seed: 7 }),
@@ -117,8 +119,19 @@ test('the garden and café share a lunchtime route to the terrace, with a place 
     ['lawBooks', 30],
   ]) {
     const room = building.rooms.find(room => room.name === name),
-      polygons = room.parts.map(part => part.map(([x, z]) => put(x, z)));
-    assert.equal(seats.filter(({ x, z }) => polygons.some(polygon => insidePolygon(polygon, x, z))).length, count, name);
+      polygons = room.parts.map(part => part.map(([x, z]) => put(x, z))),
+      here = seats.filter(({ x, z }) => polygons.some(polygon => insidePolygon(polygon, x, z))),
+      cell = building.cells.find(each => each.rooms.includes(room)),
+      within = buildCell(building, cell).floors.get(room.id),
+      { seats: free, fits } = fitRoom(building, room, within, { detail: 2, isMarked: true }),
+      packs = fits.flatMap(fit => fit.marks).filter(mark => mark.name === 'dayPack');
+    // A pack takes a chair. Which seats have one changes with the room's number in the plan.
+    assert.equal(free.length + packs.length, count, name);
+    assert.equal(here.length, free.length, name);
+    for (const seat of free) {
+      const [x, z] = put(seat.x, seat.z);
+      assert.equal(here.filter(spot => Math.hypot(spot.x - x, spot.z - z) < 0.15).length, 1, name);
+    }
   }
   assert.ok(parts.reduce((sum, part) => sum + part.count, 0) <= most);
   assert.ok(createPlacePeople({ ...atGarden, hour: 12.5 }).told().staying > 0);
