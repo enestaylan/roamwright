@@ -18,8 +18,16 @@ import { sstep } from '../../math/numbers/scalar.js';
 /** How thick the trees of each kind of ground stand, 0 to 1. */
 export const FAR_GROWTH = Object.freeze({ wood: 1, scrub: 0.1, homes: 0.34, green: 0.2, paved: 0.05 });
 
-/** Young trees in rows on slopes: on what `share` of the open ones, `from` how many metres from the middle (where the woods begin unless given), `to` how many, `every` so many metres in a row, `row` metres between two rows, and `on` which kinds of ground they stand nearly everywhere. */
-export const FAR_PLANTED = Object.freeze({ share: 0.5, to: 2400, every: 5.5, row: 9, on: Object.freeze(['scrub']) });
+/**
+ * Young trees in rows on slopes: on what `share` of the open ones, `from` how many metres from the middle (where the woods begin unless given), `to` how many, `every` so many metres in a row,
+ * `row` metres between two rows, and `on` which kinds of ground they stand nearly everywhere. Each planting of `ageSpan` metres across came up in the same years, from `ages` metres high for
+ * the youngest to the oldest; survivors keep together in `clump` metres (`clumps`, 0 to 1, how much), a `broken` share of each row died in stretches, and `hollows` (0 to 1) draws them into
+ * the folds of the ground, where there is water.
+ */
+export const FAR_PLANTED = Object.freeze({
+  ...{ share: 0.5, to: 2400, every: 5.5, row: 9, on: Object.freeze(['scrub']) },
+  ...{ ageSpan: 170, ages: Object.freeze([2.2, 8]), clump: 26, clumps: 0.7, broken: 0.25, hollows: 0.5 },
+});
 
 /**
  * @param {object} o
@@ -80,19 +88,36 @@ export function planFarWoods({
     far += apart * 0.92;
   }
   // rows of young pines, set along the slope
-  const { share, from: begin = from, to: end, every, row, on } = planted,
+  const {
+      share,
+      from: begin = from,
+      to: end,
+      every,
+      row,
+      on,
+      ageSpan,
+      ages: [young, grown],
+      clump,
+      clumps,
+      broken,
+      hollows,
+    } = { ...FAR_PLANTED, ...planted },
     side = 90;
   for (let i = Math.floor((mx - end) / side); i * side < mx + end; i++)
     for (let j = Math.floor((mz - end) / side); j * side < mz + end; j++) {
       const [cx, cz] = [(i + 0.5) * side, (j + 0.5) * side],
-        gx = heightAt(cx + 40, cz) - heightAt(cx - 40, cz),
-        gz = heightAt(cx, cz + 40) - heightAt(cx, cz - 40),
+        [east, west, south, north] = [heightAt(cx + 40, cz), heightAt(cx - 40, cz), heightAt(cx, cz + 40), heightAt(cx, cz - 40)],
+        [gx, gz] = [east - west, south - north],
         steep = Math.hypot(gx, gz) / 80,
-        turn = Math.atan2(gx, -gz);
+        turn = Math.atan2(gx, -gz),
+        // how far the middle lies below its four sides, metres: a fold of the ground
+        fold = sstep(0, 3, (east + west + south + north) / 4 - heightAt(cx, cz)),
+        // so many more stand in a fold, and so many fewer on the open slopes
+        hollow = 1 + hollows * (2 * fold - 1);
       if (steep < 0.03) continue;
       const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
       for (let u = -side * 0.7; u < side * 0.7; u += every)
-        for (let v = -side * 0.7; v < side * 0.7; v += row) {
+        for (let v = -side * 0.7, line = 0; v < side * 0.7; v += row, line++) {
           const [pu, pv] = [u + (random() - 0.5) * 2.4, v + (random() - 0.5) * 2],
             [x, z] = [cx + pu * cos - pv * sin, cz + pu * sin + pv * cos];
           if (Math.floor(x / side) !== i || Math.floor(z / side) !== j) continue;
@@ -101,14 +126,24 @@ export function planFarWoods({
           const kind = kindAt(x, z);
           if (kind && kind !== 'open' && !on.includes(kind)) continue;
           // the farther off, the fewer and the larger, for one crown then has to do for its neighbours
-          const patch = vnoise(x / 230, z / 230, seed + 8) * 0.7 + vnoise(x / 60, z / 60, seed + 9) * 0.3 + (on.includes(kind) ? 0.3 : 0),
-            stout = 1 + 1.3 * sstep(near + 700, Math.max(near + 701, end), far);
+          const patch =
+              vnoise(x / 230, z / 230, seed + 8) * 0.7 +
+              vnoise(x / 60, z / 60, seed + 9) * 0.3 +
+              (on.includes(kind) ? 0.3 : 0) +
+              fold * hollows * 0.3,
+            stout = 1 + 1.3 * sstep(near + 700, Math.max(near + 701, end), far),
+            together = 1 + clumps * (2 * sstep(0.2, 0.8, vnoise(x / (clump * stout), z / (clump * stout), seed + 11)) - 1),
+            isDead = broken > 0 && vnoise(u / 16 + i * 7.1, line * 1.37 + j * 3.3, seed + 12) < broken;
           if (
-            random() > (sstep(1 - share, 1.1 - share, patch) * 0.92 * sstep(begin - 30, begin + 90, far)) / stout ** 2 ||
+            isDead ||
+            random() >
+              (hollow * together * sstep(1 - share, 1.1 - share, patch) * 0.92 * sstep(begin - 30, begin + 90, far)) / stout ** 2 ||
             !isFree(x, z, kind)
           )
             continue;
-          stand(x, z, (2 + random() * 1.7) * stout, (2.6 + random() * 2.8) * stout ** 0.5, random() < 0.05);
+          const age = ageSpan > 0 ? 0.75 * sstep(0.2, 0.8, vnoise(x / ageSpan, z / ageSpan, seed + 10)) + 0.25 * random() : random(),
+            high = young + (grown - young) * age;
+          stand(x, z, high * (0.45 + random() * 0.2) * stout, high * stout ** 0.5, random() < 0.05 + 0.3 * fold * hollows);
         }
     }
   return [...files].map(([file, { places, looks }]) => ({ file, places: Float32Array.from(places), looks: Uint8Array.from(looks) }));

@@ -16,6 +16,7 @@ import { clubAreas } from './estates/club.js';
 import { estateGround, isInEstates } from './estates/wood.js';
 import { SITE_COVER } from './data/since-the-map.js';
 import { FAR_ROADS, PLAIN, ROUND_ROADS, cityAreas, farWoods, openPlaces } from './outskirts.js';
+import { bareLand } from './levels.js';
 
 /** The campus's own land, metres: laid finely, from the staff quarter down to past the dormitories and out to past their sports ground. Its sides lie on the lines of the coarse land's squares. */
 export const LAND = { x0: -608, z0: -960, x1: 416, z1: 736 };
@@ -51,15 +52,18 @@ const HILLS = [
       points: readMapLine('424,86 446,60 470,-15 570,60 566,180 520,240 462,214 432,142 420,118'),
       apart: 5,
       sizes: [0.2, 0.5],
-      stray: 0.45,
+      stray: 0.3,
       gaps: 0,
+      clumps: 0.3,
     },
     {
       points: readMapLine('446,216 520,244 570,190 570,700 122,700 130,690 215,560 282,385 318,330 348,304 382,240'),
       apart: 8,
       sizes: [0.2, 0.6],
-      stray: 0.95,
+      stray: 0.6,
+      kept: 0.7,
       gaps: 46,
+      clumps: 0.7,
     },
   ],
   VALLEY = readMapLine('1200,-1330 1236,-1275 1268,-1168 1264,-850 1412,-190 1560,-190 1430,-850 1420,-1200 1330,-1420');
@@ -114,11 +118,12 @@ export const treesAround = () => (around ??= standAround());
 function standAround() {
   const bare = [...openPlaces(), ...clubAreas().flatMap(({ points }) => (points ? [points] : []))];
   return countryTrees({
-    ...{ seed: 17, reach: OUTER, roads, alone: 420 },
+    ...{ seed: 17, reach: OUTER, roads, alone: 420, heightAt: bareLand },
     planted: [
       ...patches.filter(({ cover }) => cover === DRY_COVERS.pines),
       ...farWoods().map(points => ({ points })),
-      ...[...HILLS, { points: VALLEY, apart: 9, sizes: [0.22, 0.6] }], // low and thick on the ground, some no taller than a bush
+      // the valley's in clumps of several heights, knee-high to twice a man, with bare tongues between (around/53)
+      ...[...HILLS, { points: VALLEY, apart: 8, sizes: [0.15, 0.7], stray: 0.35, kept: 0.6, gaps: 55, clumps: 0.8 }],
     ],
     inside: (x, z) =>
       !isHere([x, z]) ||

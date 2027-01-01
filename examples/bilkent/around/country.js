@@ -79,7 +79,8 @@ export function aroundCampus() {
     woods: {
       inside: openSlopes(),
       growth: { ...FAR_GROWTH, green: 0.05 },
-      planted: { ...FAR_PLANTED, share: 0.62, from: 0, on: ['scrub', 'green'] },
+      // young black pines, knee-high to some six metres, in the plantings of many years (around/42, 44, 53)
+      planted: { ...FAR_PLANTED, share: 0.62, from: 0, on: ['scrub', 'green'], ages: [1.6, 6.5], broken: 0.3 },
     },
     // Dust over the basin leaves a grey-violet succession of ridges against the blue sky.
     horizon: { colour: 0x897668, clear: 0.28, scatter: [0.85, 0.68, 0.55] },

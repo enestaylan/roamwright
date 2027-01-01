@@ -85,3 +85,27 @@ test('far houses and crowns are drawn a file at a time, so that those behind the
   crowns.dispose();
   assert.equal(parent.children.length, 0);
 });
+
+test('planted slopes far off stand in plantings of different ages, and gather in the folds of the ground', () => {
+  const heightAt = (x, z) => 0.25 * Math.abs(x - 45) + 0.05 * z, // a fold running north and south
+    [{ places, looks }] = planFarWoods({
+      kindAt: () => 'scrub',
+      heightAt,
+      from: 0,
+      to: 900,
+      growth: {},
+      planted: { share: 0.5, on: ['scrub'] },
+    }),
+    squares = new Map(),
+    counts = [0, 0];
+  for (let i = 0; i < places.length / 4; i++) {
+    const [x, z] = [places[i * 4], places[i * 4 + 2]],
+      key = `${Math.floor(x / 60)},${Math.floor(z / 60)}`;
+    if (Math.abs(x - 45) < 45) counts[0]++;
+    else if (Math.abs(x - 45) > 200 && Math.abs(x - 45) < 380) counts[1]++;
+    squares.set(key, [...(squares.get(key) ?? []), (looks[i * 4] * 24) / 255]);
+  }
+  const means = [...squares.values()].filter(list => list.length > 20).map(list => list.reduce((sum, high) => sum + high, 0) / list.length);
+  assert.ok(Math.max(...means) - Math.min(...means) > 2.5, `heights of plantings ${Math.min(...means)} to ${Math.max(...means)}`);
+  assert.ok(counts[0] / 90 > 1.2 * (counts[1] / 360), `${counts} in the fold and on its sides`);
+});

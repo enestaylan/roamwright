@@ -35,18 +35,35 @@ test('blocks of flats stand on the ground, as high as their storeys, and none wh
   assert.equal(build(() => NaN).faces, 0);
 });
 
-test('a plot where many died has gaps and stands off its rows, and one that is told nothing is planted as before', () => {
-  const points = [[0, 0], [200, 0], [200, 200], [0, 200]], // prettier-ignore
-    plant = how => countryTrees({ seed: 5, reach: 900, inside: () => false, planted: [{ points, apart: 8, ...how }], alone: 0 }),
-    even = plant({}),
-    thin = plant({ stray: 0.9, gaps: 40 }),
-    // the most trees and the fewest in any square of 40 m
-    crowds = trees => {
-      const all = Array.from({ length: 25 }, (_, i) => trees.filter(({ x, z }) => Math.floor(x / 40) === i % 5 && Math.floor(z / 40) === Math.floor(i / 5)).length); // prettier-ignore
-      return [Math.min(...all), Math.max(...all)];
+test('a planted plot runs along its slope on lines of one height, never square to the map, in plantings of one age, thinner at its edge and where many died', () => {
+  const points = [[0, 0], [300, 0], [300, 300], [0, 300]], // prettier-ignore
+    heightAt = (x, z) => 0.12 * x + 0.16 * z, // a slope rising to the south-east
+    plant = (how, given = {}) =>
+      countryTrees({ seed: 5, reach: 900, inside: () => false, planted: [{ points, apart: 8, ...how }], alone: 0, ...given }),
+    onSlope = plant({ stray: 0, clumps: 0, edge: 0 }, { heightAt }),
+    step = 8 * 0.2, // its fall from one row to the next
+    offLine = ({ x, z }) => {
+      const height = heightAt(x, z) / step;
+      return Math.abs(height - Math.round(height));
+    };
+  assert.ok(onSlope.filter(tree => offLine(tree) < 0.12).length > 0.9 * onSlope.length, 'on the lines of one height');
+  const flat = plant({ stray: 0, clumps: 0, edge: 0 }),
+    squared = flat.filter(({ x, z }) => Math.abs(x / 8 - Math.round(x / 8)) < 0.05 && Math.abs(z / 8 - Math.round(z / 8)) < 0.05);
+  assert.ok(squared.length < 0.05 * flat.length, `${squared.length} of ${flat.length} on the map's squares`);
+  // within a square of 20 m the sizes are alike; across the plot they are not
+  const sized = plant({ sizes: [0.2, 1], ageSpan: 110 }),
+    spread = list => {
+      const mean = list.reduce((sum, { size }) => sum + size, 0) / list.length;
+      return list.reduce((sum, { size }) => sum + (size - mean) ** 2, 0) / list.length;
     },
-    offRow = trees => trees.reduce((sum, { x }) => sum + (x % 8), 0) / trees.length;
-  assert.deepEqual(even, plant({ stray: 0.2, kept: 0.8, gaps: 0 }));
-  assert.ok(crowds(even)[0] > 12 && crowds(thin)[0] < 6 && crowds(thin)[1] > 14, `${crowds(even)} | ${crowds(thin)}`);
-  assert.ok(offRow(thin) > 3 * offRow(even));
+    squares = Map.groupBy(sized, ({ x, z }) => `${Math.floor(x / 20)},${Math.floor(z / 20)}`),
+    within = [...squares.values()].filter(list => list.length > 3);
+  assert.ok(within.reduce((sum, list) => sum + spread(list), 0) / within.length < 0.5 * spread(sized), 'plantings of one age');
+  const edged = plant({ stray: 0.2, edge: 24 }),
+    density = (from, to) => edged.filter(({ x, z }) => Math.min(x, z, 300 - x, 300 - z) >= from && Math.min(x, z, 300 - x, 300 - z) < to).length / ((300 - 2 * from) ** 2 - (300 - 2 * to) ** 2); // prettier-ignore
+  assert.ok(density(0, 8) < 0.6 * density(60, 150), 'thinner at its edge');
+  const dense = plant({}),
+    thin = plant({ stray: 0.9, gaps: 40, kept: 0.5 });
+  assert.ok(thin.length < 0.6 * dense.length);
+  assert.deepEqual(dense, plant({ stray: 0.2, kept: 0.8, gaps: 0 }), 'the same each time');
 });
