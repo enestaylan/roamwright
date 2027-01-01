@@ -17,7 +17,12 @@ const INNER = 416,
   { hole } = COUNTRY,
   GROUNDS = Object.values(DRY_COVERS).map(cover => ({ cover }));
 
-/** Whether a point is inside the country laid with the campus. */
+/**
+ * Whether a point is inside the country laid with the campus.
+ * @param {number[]} point East and south coordinates in metres.
+ * @param {number} [room=0] Clearance inside each edge in metres.
+ * @returns {boolean} Whether the point clears all four edges.
+ */
 export const isHere = ([x, z], room = 0) => x > hole.x0 + room && x < hole.x1 - room && z > hole.z0 + room && z < hole.z1 - room;
 
 /** Clearance between a local stem and the first distant tree, in metres. */
