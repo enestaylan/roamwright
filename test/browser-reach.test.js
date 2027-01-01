@@ -66,3 +66,24 @@ test('the changed files come from BROWSER_TEST_CHANGED before any git read, and 
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('a world reaches its title and the place data read when its pages are staged', t => {
+  const root = tree({
+    'examples/town/index.html': '<script type="module" data-title="./title.js"></script><script src="./world.js"></script>',
+    'examples/town/world.js': '',
+    'examples/town/title.js': '',
+    'examples/town/pages.js': "import { places } from './places.js';",
+    'examples/town/places.js': '',
+    'examples/other/index.html': '',
+    'examples/other/pages.js': '',
+  });
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const pages = ['examples/town/index.html', 'examples/other/index.html'];
+  for (const part of ['pages', 'places', 'title']) {
+    assert.deepEqual(pagesToRun(root, pages, ['examples/town/' + part + '.js']).pages, [pages[0]]);
+  }
+  assert.deepEqual(pagesToRun(root, pages, ['examples/other/pages.js']).pages, pages);
+  for (const helper of ['kept-quality', 'page-edges']) {
+    assert.deepEqual(pagesToRun(root, pages, ['test/' + helper + '.mjs']).pages, pages);
+  }
+});
