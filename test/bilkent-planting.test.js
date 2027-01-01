@@ -175,15 +175,17 @@ test('the final beds leave room around service fittings, including the hydrant a
     const [wide, , deep] = kind.crown;
     for (const post of EXTRA_BLOCKS) {
       const dx = post.x - x,
-        dz = post.z - z;
-      if (Math.abs(dx) > post.r + (wide + deep) * size || Math.abs(dz) > post.r + (wide + deep) * size) continue;
+        dz = post.z - z,
+        clear = post.r + 0.23,
+        reach = clear + (wide + deep) * size;
+      if (Math.abs(dx) > reach || Math.abs(dz) > reach) continue;
       const along = Math.abs(dx * Math.cos(turn) - dz * Math.sin(turn)),
         across = Math.abs(dx * Math.sin(turn) + dz * Math.cos(turn)),
         gap =
           kind.build === 'box'
             ? Math.hypot(Math.max(0, along - wide * size), Math.max(0, across - deep * size))
             : Math.hypot(dx, dz) - Math.max(wide, deep) * size;
-      if (gap < post.r + 0.23) intrusions.push({ name, x, z, post });
+      if (gap < clear) intrusions.push({ name, x, z, post });
     }
   }
   assert.deepEqual(intrusions, []);
