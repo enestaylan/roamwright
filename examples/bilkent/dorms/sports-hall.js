@@ -29,14 +29,14 @@ export const poolHouse = shellPlan({
   around: {
     services: { pipes: 0, boxes: 0, units: 2, hoods: 3, colour: 0x8f9394, seed: 80 },
     // The terrace stands 1.59 m above the verge. Cut the flight back into it to leave the lower landing off the road.
-    flights: [{ from: [-19.2, -46], to: [-16.2, -46], y0: -1.59, y1: 0, width: 2.6, steps: 10, surface: 'granite', colour: 0xb9ad97 }], // prettier-ignore
+    flights: [{ from: [-18.3, -46], to: [-15.3, -46], y0: -1.59, y1: 0, width: 2.6, steps: 10, surface: 'granite', colour: 0xb9ad97 }], // prettier-ignore
     aprons: [
-      { outline: [[-13.6, -50], [-17.6, -50], [-17.6, -47.5], [-16.2, -47.5], [-16.2, -44.5], [-17.6, -44.5], [-17.6, -14], [-13.6, -14]], y: 0, surface: 'flags', colour: 0xb9ad97 },
-      { outline: [[-19.2, -47.3], [-20, -47.3], [-20, -44.7], [-19.2, -44.7]], y: -1.59, surface: 'flags', colour: 0xb9ad97 },
+      { outline: [[-13.6, -50], [-17.6, -50], [-17.6, -47.5], [-15.3, -47.5], [-15.3, -44.5], [-17.6, -44.5], [-17.6, -14], [-13.6, -14]], y: 0, surface: 'flags', colour: 0xb9ad97 },
+      { outline: [[-18.3, -47.3], [-19.65, -47.3], [-19.99, -44.7], [-18.3, -44.7]], y: -1.59, surface: 'flags', colour: 0xb9ad97 },
     ], // prettier-ignore
     things: [
       leavesAt([-13.45, -46, -Math.PI / 2], { wide: 2.4, high: 2.5, color: DARK, side: 0 }),
-      letters('KAPALI YÜZME HAVUZU', [-13.6, -41.6, -Math.PI / 2], 3.1, { high: 0.3, color: 0x3c4a52 }),
+      letters('KAPALI YÜZME HAVUZU', [-13.6, -46, -Math.PI / 2], 3.1, { high: 0.3, color: 0x3c4a52 }),
     ],
   },
 }); // prettier-ignore

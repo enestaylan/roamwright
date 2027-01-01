@@ -24,6 +24,7 @@ import { BENCHES } from '../examples/bilkent/things.js';
 import { WALK_POSTS } from '../examples/bilkent/data/promenade.js';
 import { LEVELS, bareLand } from '../examples/bilkent/levels.js';
 import { STAFF_HOUSES, staffAreas } from '../examples/bilkent/staff-quarter.js';
+import { poolHouse } from '../examples/bilkent/dorms/sports-hall.js';
 import { SLOPE } from '../examples/bilkent/dorms/crossings.js';
 import { campusGround, crossings } from '../examples/bilkent/ground.js';
 import { kerbSides } from '../examples/bilkent/road-looks.js';
@@ -301,6 +302,24 @@ test('every road lies level from kerb to kerb, and none has a hump', () => {
     });
   }
   assert.deepEqual([tilted, humps], [[], []]);
+});
+
+test('the pool landing clears the bend across the full width of the steps', () => {
+  const at = turnedAbout(...poolHouse.at, poolHouse.turn),
+    {
+      aprons,
+      flights: [stair],
+    } = poolHouse.around,
+    landing = aprons.find(a => a.y === stair.y0),
+    [, [x0, z0], [x1, z1]] = landing.outline;
+  assert.ok(stair.from[0] - Math.max(x0, x1) >= 1);
+  assert.ok(z1 - z0 >= stair.width - 1e-6);
+  for (let i = 0; i <= 30; i++) {
+    const x = x0 + (i / 30) * (x1 - x0),
+      z = z0 + (i / 30) * (z1 - z0);
+    assert.ok(!isOnRoad(...at(x, z)), told(at(x, z)));
+    assert.ok(isOnRoad(...at(x - 0.15, z)), 'the landing must meet the kerb');
+  }
 });
 
 test('no steps, no path, no bed and no house lies on a road', () => {

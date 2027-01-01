@@ -78,7 +78,7 @@ export const WAYS_HERE = [
   CAFE_WALK,
   { width: 3, line: `${at('81. Yurt', [6, -2], [6, 3], [-1.6, 6])} -204.7,613.3` },
   { width: 3, line: `${at('Yurtlar Spor Salonu', [0, -1.1], [0, 4.8])}` },
-  { width: 2, line: `${at('Kapalı Yüzme Havuzu', [-14, -46], [-20.1, -46])}` },
+  { width: 2, line: `${at('Kapalı Yüzme Havuzu', [-14, -46], [-19.1, -46])}` },
   { width: 3, line: `${at('81. - 82. Yurt', [57, -1.6], [57, 6])} -204.4,608.9` },
 ]; // prettier-ignore
 

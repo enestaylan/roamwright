@@ -100,7 +100,8 @@ const FENCES = [
   { house: '75. Yurt', ...RAILED, line: [[18.2, -31.4], [18.2, -34.7], [21.4, -34.7]] },
   { house: '77. Yurt', ...RAILED, line: [[2.7, -21.4], [2.7, -17.8]] },
   { house: '77. Yurt', ...RAILED, colour: BLACK, line: [[62.2, -4], [62.2, 3.6], [70, 3.6]].slice(0, 2) },
-  { house: 'Kapalı Yüzme Havuzu', ...RAILED, line: [[-17.6, -43.6], [-17.6, -14], [-13.8, -14]] },
+  { house: 'Kapalı Yüzme Havuzu', ...RAILED, line: [[-13.8, -49.9], [-17.5, -49.9], [-17.5, -47.6], [-15.3, -47.6]] },
+  { house: 'Kapalı Yüzme Havuzu', ...RAILED, line: [[-15.3, -44.4], [-17.5, -44.4], [-17.6, -14], [-13.8, -14]] },
   { house: 'Yurt Kantini', high: 0.62, post: 9, bar: 9, colour: 0x8f8a7c, wall: { high: 0.55, thick: 0.4, stuff: ['stone', 0xcabd9f, 0.4] }, line: [[-0.4, 1], [-0.4, 7.8]] },
 ]; // prettier-ignore
 
