@@ -119,7 +119,7 @@ export const GREEN_WAYS = [
 /** The grass here that no mower reaches, as rows of `unmown`: at the library's long wall, on both sides of the red hedge, and at Marmara's bare end. */
 export const GREEN_UNMOWN = [
   { line: readMapLine('73.5,-88.3 98.1,-130.2'), width: 0.9, soft: 0.6, tall: 0.8 },
-  { line: readMapLine('70.4,-156.2 79.4,-150 90.5,-144.4 103.2,-139.6'), width: 0.7, soft: 0.5, tall: 0.7 },
-  { line: readMapLine('71.4,-158.6 80.6,-152.4 91.5,-146.8 104,-142'), width: 0.4, soft: 0.4, tall: 0.6 },
+  { line: readMapLine('70.4,-156.2 79.4,-150 90.5,-144.4 102.1,-140.02'), width: 0.7, soft: 0.5, tall: 0.7 },
+  { line: readMapLine('71.4,-158.6 80.6,-152.4 91.5,-146.8 102.9,-142.42'), width: 0.4, soft: 0.4, tall: 0.6 },
   { line: readMapLine('127.6,-126.2 137.6,-128.8'), width: 1.1, soft: 0.8, tall: 0.9 },
 ];

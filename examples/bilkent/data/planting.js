@@ -424,7 +424,7 @@ export const PICTURED_SHRUBS = [
   { at: '110.2,-336.4 111.3,-334.8 110.9,-333.2 111.8,-332', kind: 'rose', reach: 0.3, count: 2, size: [0.4, 0.55] },
   { at: '180.8,-318.4 180.8,-317.4 180.8,-316.5 180.8,-315.5 180.8,-314.6 180.8,-313.6 180.8,-312.7 180.8,-311.8 180.8,-310.8 180.8,-309.8 180.8,-308.9 180.8,-307.9 180.8,-307.0 180.8,-306.0 180.8,-305.1 180.8,-304.1 180.8,-303.2 180.8,-302.2 180.8,-301.3 180.8,-300.3 180.8,-299.4', kind: 'ivyScreen', reach: 0.08, count: 1, size: [0.85, 1.05] },
   // The two beds beside AB’s red screen, away from the coping (south-middle/107).
-  { at: '-182.59,123.50 -182.48,124.45 -182.37,125.44 -182.28,126.29 -181.54,132.95 -181.44,133.89 -181.34,134.83 -181.24,135.73 -181.15,136.52', kind: 'ball', reach: 0.12, count: 1, size: [0.77, 0.95] },
+  { at: '-182.59,123.50 -182.48,124.45 -182.37,125.44 -182.28,126.29 -181.54,132.95 -181.44,133.89 -181.34,134.83 -180.70,132.81 -180.51,134.73', kind: 'ball', reach: 0.12, count: 1, size: [0.77, 0.95] },
 ]; // prettier-ignore
 
 /** Single trees, `x,z` each: the birches on the lawn before B, four crimson maples behind the pool, purple plums along the planted walk, planes before A, maples and limes on the library's lawn. */
