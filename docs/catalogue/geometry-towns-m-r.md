@@ -669,6 +669,7 @@ const faces = new CityFaces(),
 buildFitting(faces, { ...here, kind: 'roadSign', face: 'giveWay', x: 0 });
 buildFitting(faces, { ...here, kind: 'roadSign', face: ['hump', 'keepRight'], plate: 'SLOW', x: 2 }); // one over the other
 buildFitting(faces, { ...here, kind: 'roadSign', drawing: signFace('stop', { text: 'HALT' }), x: 3.5 }); // a face of the world's own
+buildFitting(faces, { ...here, kind: 'roadSign', drawing: [signFace('wheelchair', { plateArrow: 'right' }), signFace('parking', { panel: { wide: 0.65, colour: 0xf2f3f4 }, plateArrow: 'left' })], x: 4.3 });
 buildFitting(faces, { ...here, kind: 'wayBoard', x: 5, rows: [{ text: 'Library', arrow: 'left' }, { text: 'Garden Market', arrow: 'ahead', colour: 0x2c7a52 }] });
 buildFitting(faces, { ...here, kind: 'wordPanel', x: 9, lines: [{ text: 'STOP', high: 0.2, colour: 0xb02a2a, boxed: true }, { text: 'People on foot go first.' }] });
 buildFitting(faces, { ...here, kind: 'lotBoard', x: 12, name: 'B2', over: 'CAR PARK', words: ['IN AN EMERGENCY', '555 0100'] });
@@ -676,7 +677,7 @@ buildFitting(faces, { ...here, kind: 'streetPlate', x: 15, text: '14. STREET', u
 buildFitting(faces, { ...here, kind: 'nameStone', x: 18, text: 'ARCHIVES', rim: 0xd6cab4 });
 ```
 
-**Gives back:** For a `roadSign`'s `drawing`.
+**Gives back:** For a `roadSign`'s `drawing`. **Shown by:** [bilkent/signs.js](../../examples/bilkent/signs.js).
 
 ## A trench that goes down into a tunnel, to walk or crawl through
 
