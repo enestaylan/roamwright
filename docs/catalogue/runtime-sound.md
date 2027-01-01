@@ -147,7 +147,7 @@ sound.update(1 / 60); // each frame
 
 ## Sound: wind, water, a crowd, footsteps, with no recordings
 
-`createSoundscape` of `runtime/sound/soundscape.js` ([A world](world.md)). A world's sound, synthesised with the Web Audio API (nothing is loaded): an audio context made on the first unmute, a master gain whose mute fades, looping beds of filtered noise (wind, water, a crowd, talk, rain, a distant battle) whose levels the world sets, sounds placed in the world or somewhere round the listener, the listener carried with the camera, the walker's footfalls by stride, and the synthesised voices of `sound-voices.js`, `sound-impacts.js`, `sound-powers.js` and `sound-calls.js`.
+`createSoundscape` of `runtime/sound/soundscape.js` ([A world](world.md)). A world's sound, synthesised with the Web Audio API (nothing is loaded): a context prepared on demand, a master gain whose mute fades, looping beds of filtered noise (wind, water, a crowd, talk, rain, a distant battle) whose levels the world sets, sounds placed in the world or somewhere round the listener, the listener carried with the camera, the walker's footfalls by stride, and the synthesised voices of `sound-voices.js`, `sound-impacts.js`, `sound-powers.js` and `sound-calls.js`.
 
 ```js
 import { createSoundscape } from 'roamwright/runtime/sound/soundscape.js';
