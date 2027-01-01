@@ -8,7 +8,7 @@
 import { storeyRooms } from 'roamwright/geometry/premises/storey-pattern.js';
 import { atDoor, coffeeHouse, lounge, porterDesk, studyTables } from 'roamwright/geometry/rooms/furniture-groups.js';
 import { DRESSED, board, hose, picture, posters, pots, seats, standing } from '../dress.js';
-import { EASTERN_FRONT, EASTERN_NAME } from '../ee-east.js';
+import { EASTERN_FRONT, EASTERN_NAME, EAST_STAIR } from '../ee-east.js';
 import { COURT, COURT_LIFTS, TOWER, WINDOW_SEATS } from '../ee-court.js';
 import { USES, forUse } from '../house-uses.js';
 import { ENGINEERING, STUDIES } from '../notices.js';
@@ -828,10 +828,7 @@ export const around = {
     { outline: [[-10, PORTAL - 6.7], [-10, PORTAL - 3], [-10.15, PORTAL - 0.5], [-10.15, PORTAL + 4.5], [-10.1, PORTAL + 6.8], [-7.6, PORTAL + 6.8], [-7.6, PORTAL - 6.7]], y: -0.1, surface: 'granite', colour: 0xa7a298 }, // prettier-ignore
     // where the bicycles stand, by the road
     { outline: [[-8.6, 6.8], [-3.4, 6.8], [-3.4, 11.8], [-8.2, 11.8]], y: -0.02, surface: 'setts', colour: 0x8b8781, wear: 0.5 }, // prettier-ignore
-    // the landing before the east door
-    { outline: [[48, -19.3], [52.4, -19.3], [52.4, -5.3], [48, -5.3]], y: -12.62, surface: 'granite', colour: 0xb0aca2 }, // prettier-ignore
-    // and the one between it and the wide steps by the road
-    { outline: [[54.6, -17.6], [57.6, -17.6], [57.6, -15.3], [61.8, -13.3], [61.8, -7], [54.6, -7]], y: -13.6, surface: 'granite', colour: 0xa9a59b }, // prettier-ignore
+    ...EAST_STAIR.aprons,
   ],
   porches: [
     // the wall over the portal, and the beams under it, each lower than the one before it
@@ -854,19 +851,10 @@ export const around = {
     ...EASTERN_NAME,
     { thing: 'wallGlobe', y: -10.5, places: [[48.04, -14.1, Math.PI / 2], [48.04, -10.45, Math.PI / 2]] }, // prettier-ignore
     { thing: 'bench', y: -12.62, places: [[49, -6.6, Math.PI / 2], [49, -17.8, Math.PI / 2]] }, // prettier-ignore
+    ...EAST_STAIR.things,
   ],
-  // down to the landing over the wide steps by the road (north/89, road/84)
-  flights: [
-    {
-      ...{ from: [54.6, -12.3], to: [52.4, -12.3], y0: -13.58, y1: -12.62 },
-      width: 6.4,
-      steps: 7,
-      cheeks: { width: 0.3, rise: 0.75, surface: 'render', colour: 0xe4e2dc },
-      rail: { at: [0, 1] },
-      surface: 'granite',
-      colour: 0xa9a59b,
-    },
-  ],
+  walls: EAST_STAIR.walls,
+  flights: EAST_STAIR.flights,
 };
 
 /** Where one sees it best: `eye` and `look` as `[x, height over its ground floor, z]` in the plan's frame. */

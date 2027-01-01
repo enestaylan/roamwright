@@ -718,8 +718,6 @@ export const PATHS = [
   { width: 6, line: '-11.8,62.4 -25.1,61.7 -31.7,61.4 -37.8,61.1 -51.6,60.5 -78.7,59.2 -114.6,57.5' },
   { width: 2.4, surface: 'red', line: SLOT_WAY },
   { width: 2.4, line: '126.8,-330.2 116.8,-329.5' },
-  { width: 2.4, line: '204.4,-330.9 192.3,-331' },
-  { width: 2.4, line: '179.6,-331.1 174.8,-331.1' },
   { width: 6, line: '101.2,219.6 112.5,219.9' },
   {
     width: 2.4,
@@ -1008,7 +1006,6 @@ export const STEPS = [
   { width: 2.4, line: '23.5,-201.5 45.1,-189.4' },
   // The bottom step meets the back of the pavement, clear of the parallel bays.
   { width: 2.4, line: '3.7,-181.1 22.6,-184 45.1,-189.4' },
-  { width: 2.4, line: '192.3,-331 179.6,-331.1' },
   { count: 17, width: 2.4, line: '-78.7,59.2 -78.2,53.1' },
   { count: 14, width: 2.4, climbs: 1, line: '-39,283 -44.3,282.8' },
   { count: 14, width: 2.4, climbs: 1, line: '-38.3,265 -43.3,264.8' },
