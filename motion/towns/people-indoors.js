@@ -38,7 +38,7 @@ import { placesOf, seatedAt, seatParties } from './chair-parties.js';
 import { corridorStops } from './corridor-stops.js';
 import { blocksOf } from './foot-blocks.js';
 import { createFootRoutes, footNet, islandsOf, waysOnFoot } from './foot-net.js';
-import { occupancyHours } from './place-hours.js';
+import { occupancyHours, shiftRoster } from './place-hours.js';
 import { PLACE_PEOPLE } from './place-people.js';
 import { createRoomWays, passagesOf, WALK_CLEARANCE } from './room-ways.js';
 import { createStoreySolids } from './storey-solids.js';
@@ -155,20 +155,6 @@ function dressedOf(stays) {
   return kitted.length
     ? { dressed: { for: kitted[0].dressedFor, count: Math.round(many(kitted)), share: many(kitted) / Math.max(1e-6, many(alone)) } }
     : {};
-}
-
-// A room used in shifts needs enough figures for its busiest moment. Linear schedules peak at one of their knots.
-// Pool only after the route split. People on different islands cannot reach one another's seats.
-function roster(seated) {
-  if (!seated.some(row => row.inShifts)) return seated;
-  const shifts = seated.filter(row => row.inShifts),
-    others = seated.filter(row => !row.inShifts),
-    total = shifts.reduce((sum, row) => sum + row.many, 0);
-  if (!total) return others;
-  const { out } = occupancyHours(shifts, []),
-    peak = Math.max(...out.map(([, share]) => share));
-  if (peak) others.push({ many: Math.max(1, total) * peak, hours: out.map(([hour, share]) => [hour, share / peak]) });
-  return others;
 }
 
 // The parts of a storey no way leads between, as one walks them, a clinic beside a café, or the floor of a hall and the top of its stand: each has its own ways, doors, seats and hours.
@@ -548,7 +534,8 @@ export function* readIndoorsInSteps(...args) {
     const ways = finish();
     const parts = partsOf(entries.length ? waysOnFoot(ways, heightAt) : ways, { doors, stays, seated, passes, queues, posts }).map(
       (part, i) => {
-        const reserved = roster(part.seated),
+        // Groups on separate routes cannot reach one another's seats.
+        const reserved = shiftRoster(part.seated),
           [count, passing] = [reserved, part.passes].map(own => Math.round(own.reduce((sum, { many }) => sum + many, 0))),
           shares = part.stays.map(stay => ({ ...stay, wanted: wantedOf.get(stay) }));
         return {

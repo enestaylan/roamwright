@@ -160,3 +160,21 @@ export function occupancyHours(seated, passes) {
     stay: times.map((hour, i) => [hour, sitting[i] > 0 ? (going[i] > 0 ? 0.97 : 1) : 0]),
   };
 }
+
+/**
+ * Reserve the peak attendance of groups sharing seats in shifts. Linear schedules peak at one of their knots.
+ *
+ * @param {object[]} seated Groups in one connected space, as for `occupancyHours`. Mark the groups sharing seats with `inShifts: true`.
+ * @returns {object[]} The ordinary groups and their shared neighbours as a single timetable with the same attendance by hour.
+ */
+export function shiftRoster(seated) {
+  if (!seated.some(row => row.inShifts)) return seated;
+  const shifts = seated.filter(row => row.inShifts),
+    others = seated.filter(row => !row.inShifts),
+    total = shifts.reduce((sum, row) => sum + row.many, 0);
+  if (!total) return others;
+  const { out } = occupancyHours(shifts, []),
+    peak = Math.max(...out.map(([, share]) => share));
+  if (peak) others.push({ many: Math.max(1, total) * peak, hours: out.map(([hour, share]) => [hour, share / peak]) });
+  return others;
+}
