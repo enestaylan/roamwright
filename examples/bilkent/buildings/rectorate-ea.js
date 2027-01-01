@@ -8,6 +8,7 @@
 import { porches } from '../ea-porch.js';
 import { flown, hung } from '../flags.js';
 import { lounge, porterDesk } from 'roamwright/geometry/rooms/furniture-groups.js';
+import { eaClassroom, offices } from '../north-rooms.js';
 import { DRESSED, board, hose, picture, pots, seats, standing } from '../dress.js';
 import { forUse } from '../house-uses.js';
 import { COMPUTING, ENGINEERING } from '../notices.js';
@@ -135,7 +136,6 @@ const withTowers = main => ({
   at: [-40.6, 40.8],
   parts: [{ name: 'northStair', doors: ['crossNorth'] }, main, { name: 'southStair', doors: ['crossSouth'] }],
 });
-const offices = (name, corridor, into) => ({ cut: 'z', into, part: { name, use: 'office', doors: [corridor] } });
 const SHELVED = [{ thing: 'steelShelves', rows: [5, 3], along: [0.5, 0.5], aisle: 1.1 }];
 // three rooms in a row between the corridors, on one side of the lifts
 const inner = (at, ...rooms) => ({
@@ -146,8 +146,6 @@ const inner = (at, ...rooms) => ({
 const NORTH = [-28, -18],
   SOUTH = [18, 28];
 const upper = main => ({ height: 3.5, outline: BAR, rooms: withTowers(ring(main)), stairs: [...STAIR_TOWERS, MAIN_STAIR] });
-const numbered = (name, sign, corridor) => ({ name, use: 'classroom', doors: [{ to: corridor, along: 0.12, sign }] });
-
 // The first floor is a gallery round the upper half of the entrance hall.
 const overTheHall = {
   cut: 'z',
@@ -175,12 +173,12 @@ const ofClasses = floor =>
     west: {
       cut: 'z',
       at: NINE_CUTS,
-      parts: TEN.map(i => numbered(`class${i * 2 + 1}`, `EA-${floor}${twoDigits(i * 2 + 1)}`, 'corridorWest')),
+      parts: TEN.map(i => eaClassroom(`class${i * 2 + 1}`, `EA-${floor}${twoDigits(i * 2 + 1)}`, 'corridorWest', i)),
     },
     east: {
       cut: 'z',
       at: NINE_CUTS,
-      parts: TEN.map(i => numbered(`class${i * 2 + 2}`, `EA-${floor}${twoDigits(i * 2 + 2)}`, 'corridorEast')),
+      parts: TEN.map(i => eaClassroom(`class${i * 2 + 2}`, `EA-${floor}${twoDigits(i * 2 + 2)}`, 'corridorEast', i + 1)),
     },
     north: inner(NORTH, ['computersOne', 'computerRoom'], ['washroom', 'washroom'], ['computersTwo', 'computerRoom']),
     south: inner(SOUTH, ['waiting', 'waitingRoom'], ['assistants', 'office'], ['seminar', 'seminarRoom']),
@@ -373,7 +371,7 @@ export default {
                   {
                     cut: 'z',
                     at: [...bayLines(2), -23.7, -16.9],
-                    parts: ['01', '03', '05', '07'].map(n => numbered(`z${n}`, `EA-Z${n}`, 'corridorWestN')),
+                    parts: ['01', '03', '05', '07'].map((n, i) => eaClassroom(`z${n}`, `EA-Z${n}`, 'corridorWestN', i)),
                   },
                   { name: 'corridorWestN', sides: { corridorWest2: 'open' } },
                   {
@@ -393,7 +391,7 @@ export default {
                     ],
                   },
                   { name: 'corridorEastN', sides: { lobby: 'open' } },
-                  { cut: 'z', into: 6, part: { name: 'registry', use: 'office', doors: ['corridorEastN'] } },
+                  offices('registry', 'corridorEastN', 6),
                 ],
               },
               {
@@ -449,7 +447,7 @@ export default {
                 cut: 'x',
                 at: [-17.2, -14.8, -8.4, -6],
                 parts: [
-                  { cut: 'z', into: 6, part: { name: 'accounts', use: 'office', doors: ['corridorWestS'] } },
+                  offices('accounts', 'corridorWestS', 6),
                   { name: 'corridorWestS', sides: { corridorWest2: 'open' } },
                   {
                     cut: 'z',
@@ -468,7 +466,7 @@ export default {
                     ],
                   },
                   { name: 'corridorEastS', sides: { lobby: 'open' } },
-                  { cut: 'z', into: 6, part: { name: 'bursar', use: 'office', doors: ['corridorEastS'] } },
+                  offices('bursar', 'corridorEastS', 6),
                 ],
               },
             ],
@@ -496,7 +494,7 @@ export default {
           },
           { name: 'control', use: 'soundStudio', doors: [{ to: 'corridorWest', along: 0.15 }] },
           { name: 'records', use: [{ thing: 'steelShelves', rows: [4, 6], along: [0.5, 0.5], aisle: 1.1 }], doors: ['corridorWest'] },
-          { cut: 'z', into: 6, part: { name: 'west', use: 'office', doors: ['corridorWest'] } },
+          offices('west', 'corridorWest', 6),
         ],
       },
       east: {

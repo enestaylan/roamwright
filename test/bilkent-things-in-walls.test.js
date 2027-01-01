@@ -19,7 +19,7 @@ import { createPrismField } from '../motion/solids/prism-field.js';
 import { createSight } from './seen-ground.js';
 
 const FOLDER = new URL('../examples/bilkent/buildings/', import.meta.url),
-  ALLOWED = { 'a-h-ma.js': 7, 'marmara.js': 2, 'sb.js': 1 }; // how many a file still has; may only fall
+  ALLOWED = { 'a-h-ma.js': 7, 'sb.js': 1 }; // how many a file still has; may only fall
 const HANGS = new Set([
     'extinguisher',
     'framedPicture',
