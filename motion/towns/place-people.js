@@ -32,7 +32,7 @@ import { createPlaceChoice } from './place-choice.js';
 import { shareAt } from './place-hours.js';
 import { createPartyPlacement, isDressed, partiesOf } from './place-parties.js';
 import { footPlace } from './pavement-ways.js';
-import { alongShelf, createSettling, standsAt } from './place-settling.js';
+import { alongShelf, createSettling, endActivity, standsAt } from './place-settling.js';
 import { STANDING } from './seat-measures.js';
 import { lookBeside } from './street-gaze.js';
 
@@ -115,7 +115,7 @@ const INSIDE = 0,
  * @returns {{ figures: object[], putSome: (ms?: number) => boolean, owners: number[], walkers: object[], bodies: { x: number, y: number, z: number, vx: number, vz: number, radius: number }[], middle: { x: number, z: number }, reach: number, on: () => number,
  *   told: () => { out: number, staying: number, queueing: number }, update: (dt: number, hour?: number, eye?: { x: number, z: number }) => void }} `figures` for a crowd, `owners` the numbers of those with a dog; `bodies` those before a door, for whatever opens it
  *   (`standWorldPremises`); `middle` and `reach` the ground they are on. Told where the `eye` is, `update` moves
- *   those far from it in every other frame, two frames' way at once.
+ *   those far from it in every other frame, two frames' way at once. While a figure runs on a treadmill, `onBelt` is true and its `travel` records belt distance.
  */
 export function createPlacePeople(o) {
   return atOnce(createPlacePeopleInSteps(o));
@@ -299,7 +299,7 @@ export function* createPlacePeopleInSteps({
       const figure = figures[n];
       figure.home = isOut ? 1 : -1;
       if (isOut || isHidden) figure.out = isOut ? 1 : 0;
-      figure.speed = 0;
+      endActivity(figure);
       if (!isOut) figure.role = figure.role === 'phone' ? 'phone' : 'wait';
     }
   }
@@ -466,7 +466,7 @@ export function* createPlacePeopleInSteps({
   function rise(party, rest, dt) {
     let all = true;
     for (const member of party.members) {
-      if (figures[member.n].play) figures[member.n].play = null;
+      endActivity(figures[member.n]);
       if (member.settled <= 0 || STANDING.has(rest)) continue;
       all = now >= member.until && getUp(member, rest, dt) && all;
     }
