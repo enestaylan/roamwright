@@ -527,6 +527,7 @@ const island = [[8, 21], [18, 21], [18, 25], [8, 25]];
 marks.push(...roadMarks([{ line: [...island, island[0]], at: [-0.25] }]));
 const ground = layGround({ heightAt: () => 0, rect: { x0: -8, z0: -8, x1: 24, z1: 96 }, areas: marks, base: { surface: 'asphalt', colour: 0x4a4a4c } });
 const ramp = crossingApron({ from: [13.5, 0], to: [15.7, 0], run: 1.5 }); // before a road ending at x = 14
+const exposed = crossingApron({ from: [0, 0], to: [0, 3], paving: { edge: null } }); // no kerb across its foot
 ```
 
 **Gives back:** Areas for `layGround`; they come after the road's and the pavement's own, which they lie on. **Shown by:** [bilkent/center/avenue.js](../../examples/bilkent/center/avenue.js), [bilkent/center/grounds.js](../../examples/bilkent/center/grounds.js).
