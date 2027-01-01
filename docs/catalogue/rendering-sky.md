@@ -312,7 +312,7 @@ const now = { returned: new THREE.Vector4(1, 1, 1, 0.3), colour: new THREE.Color
 ground.lay({ ...now, laid: new THREE.Color(0.3, 0.3, 0.25), horizon: new THREE.Color(0.2, 0.3, 0.4), zenith: new THREE.Color(0.05, 0.1, 0.2) });
 ```
 
-**Gives back:** `lay` takes the hemisphere light's ground colour (`laid`), what the ground returns (`setReturnedLight`), its colour, the light of the sky, the light that falls on open ground, and how open (0 to 1) and how high (0 to 1) the sun stands.
+**Gives back:** `lay` takes the hemisphere light's ground colour (`laid`), what the ground returns (`setReturnedLight`), its colour, the light of the sky, the light that falls on open ground, and how open (0 to 1) and how high (0 to 1) the sun stands. `loss` gives the fractional loss of diffuse light at the foot of a shaded wall, per channel. It vanishes as cloud closes the sky (`closed`, 0 to 1).
 
 ## Shafts of sunlight, and the dazzle of looking into the sun
 

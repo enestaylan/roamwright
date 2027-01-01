@@ -146,6 +146,8 @@ export function createCityAir({ sky, uniforms, late = 0, awake = awakeWith(late)
     water.colour.copy(sun.color).multiplyScalar(sun.intensity * SUN_ON_WATER);
     water.rain = env.rain;
     uniforms.uShadeSun.value.copy(env.lightDir);
+    if (env.groundLoss) uniforms.uGroundLoss.value.copy(env.groundLoss);
+    else uniforms.uGroundLoss.value.setRGB(0, 0, 0);
     // by day the sky is blue all round: there is a glow to take out while the sun is low
     const glows = 1 - clamp((up - LOW[0]) / (LOW[1] - LOW[0]), 0, 1);
     // the sky's light as a wall has it from all round, against the same strength of what comes from overhead
