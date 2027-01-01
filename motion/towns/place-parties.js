@@ -140,3 +140,50 @@ export function partiesOf({ count, from, manners, random, visits, figures = [], 
   }
   return { figures: made, parties };
 }
+
+/**
+ * Set down parties in short batches, completing a route before counting its party.
+ * Start again when the visitor changes the hour.
+ *
+ * @param {object} o Parties, seats, queues and the callbacks for one place.
+ * @returns {{reset: Function, putSome: (ms?: number) => boolean, readonly count: number}}
+ */
+export function createPartyPlacement({ parties, stayPlaces, queuePlaces, about, allowed, isRaining, puttingDown, onPlaced }) {
+  let put = 0, // how many of the parties are set down
+    wanted = 0;
+  function reset() {
+    put = 0;
+    putting = null;
+    for (const place of [...stayPlaces, ...queuePlaces]) {
+      place.taken = 0;
+      if (place.waits) place.waits.length = 0;
+    }
+    wanted = allowed();
+    about.out = 0; // (whoever was out at the hour before does not count)
+  }
+  let putting = null;
+  // Party after party for so many milliseconds; true while some are left.
+  function putSome(ms = Infinity) {
+    about.isWet = !!isRaining();
+    const until = performance.now() + ms;
+    about.isPlacing = true;
+    while (put < parties.length) {
+      putting ??= puttingDown(parties[put], put, wanted);
+      if (putting.next().done) {
+        putting = null;
+        put++;
+      }
+      if (performance.now() >= until) break;
+    }
+    about.isPlacing = false;
+    if (put === parties.length) onPlaced?.();
+    return put < parties.length;
+  }
+  return {
+    reset,
+    putSome,
+    get count() {
+      return put;
+    },
+  };
+}

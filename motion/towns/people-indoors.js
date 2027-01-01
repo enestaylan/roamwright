@@ -38,7 +38,7 @@ import { placesOf, seatedAt, seatParties } from './chair-parties.js';
 import { corridorStops } from './corridor-stops.js';
 import { blocksOf } from './foot-blocks.js';
 import { createFootRoutes, footNet, islandsOf, waysOnFoot } from './foot-net.js';
-import { shareAt } from './place-hours.js';
+import { occupancyHours } from './place-hours.js';
 import { PLACE_PEOPLE } from './place-people.js';
 import { createRoomWays, passagesOf, WALK_CLEARANCE } from './room-ways.js';
 import { createStoreySolids } from './storey-solids.js';
@@ -155,25 +155,6 @@ function dressedOf(stays) {
   return kitted.length
     ? { dressed: { for: kitted[0].dressedFor, count: Math.round(many(kitted)), share: many(kitted) / Math.max(1e-6, many(alone)) } }
     : {};
-}
-
-// How many of all are there by the hour, and how many of those sit: as full as the rooms are, and those who pass.
-function dayOf(seated, passes) {
-  const whole = Math.max(
-      1,
-      [...seated, ...passes].reduce((sum, { many }) => sum + many, 0),
-    ),
-    times = [
-      ...new Set([0, ...[...seated, ...passes].flatMap(({ hours }) => (Array.isArray(hours) ? hours.map(([hour]) => hour) : []))]),
-    ].sort((a, b) => a - b),
-    [sitting, going] = [seated, passes].map(rows =>
-      times.map(hour => rows.reduce((sum, { many, hours = 1 }) => sum + many * shareAt(hours, hour), 0)),
-    );
-  return {
-    out: times.map((hour, i) => [hour, (sitting[i] + going[i]) / whole]),
-    // (whoever only passes finds no seat for them, and goes on)
-    stay: times.map((hour, i) => [hour, sitting[i] > 0 ? (going[i] > 0 ? 0.97 : 1) : 0]),
-  };
 }
 
 // The parts of a storey no way leads between, as one walks them, a clinic beside a café, or the floor of a hall and the top of its stand: each has its own ways, doors, seats and hours.
@@ -566,7 +547,7 @@ export function* readIndoorsInSteps(...args) {
               .map(({ hole }) => hole.map(point => put(...point))),
             ...(looks.length && { looks }),
           },
-          day: dayOf(part.seated, part.passes),
+          day: occupancyHours(part.seated, part.passes),
           manners: {
             ...{
               ...PLACE_PEOPLE,
