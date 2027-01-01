@@ -96,6 +96,28 @@ test('a walker in soft ground treads its sinkIn under the surface, standing and 
   assert.ok(Math.abs(a.y - (2 + a.z * 0.1 - 0.3)) < 0.05);
 });
 
+test('a walker who ducks on a steep stair keeps the high knee from folding under their hips', () => {
+  const tread = 0.33,
+    riser = 0.25,
+    height = (_x, z) => -riser * Math.max(0, Math.min(9, Math.floor(z / tread))),
+    stride = createBipedStride({ rig, foot, pace, ground: height }),
+    a = walker(),
+    dt = 1 / 30;
+  let bent = 0,
+    transfers = 0;
+  for (let i = 0; i < 115; i++) {
+    a.fwd = Math.min(1.35, i * dt * 2);
+    a.z += a.fwd * dt;
+    a.slope = a.z < 9 * tread ? -riser / tread : 0;
+    const { kneeL, kneeR } = stride(a, dt, 1.33, 0.17, -0.26, 0, 0, 0, true, 0);
+    if (a.feet[4] > 0.004 || a.feet[5] > 0.004 || Math.abs(a.feet[11] - a.feet[12]) < riser * 0.9) continue;
+    bent = Math.max(bent, Math.abs(kneeL), Math.abs(kneeR));
+    transfers++;
+  }
+  assert.ok(transfers >= 4, 'the sample includes transferring weight across two treads');
+  assert.ok(bent < 2.14, `a bearing knee folds ${((bent * 180) / Math.PI).toFixed(1)}°`);
+});
+
 test('mixed backward and sideways steps keep cadence and release one foot at a time', () => {
   const solve = createBipedStride({ rig, foot, pace, ground: () => 0 });
   const dt = 1 / 60;

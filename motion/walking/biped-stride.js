@@ -35,6 +35,7 @@ const LEAST_LIFT = 0.5, // of the walk's own lift, in the slowest step: any lowe
   ROLLS = 60, // a second, how closely a striding sole keeps to the roll of its stride
   HIPS_RISE = 3.2, // figure units a second the legs lift the hips at most, and let them down
   HIPS_FALL = 6,
+  DESCENT_KNEE = 2, // radians: a trailing knee gives on a stair but does not fold under the hips
   STANDS = 0.03, // metres a second under which a body has stopped, whatever its eased speed still says,
   STALLS = 0.12, // once it has for so many seconds: held up for a frame or two in a walk, it goes on with its step
   HEEL_TURNS = [13, 16], // radians a second a heel comes up with at the most, walking and running
@@ -438,9 +439,20 @@ export function createBipedStride({ rig, foot, pace, ground }) {
       standsR = groundR + _ankle[1],
       ankleYR = groundR + airR * (1 + higher) + _ankle[1];
     const dzL = ankleZL - hipAt - jointZ,
-      dzR = ankleZR - hipAt + jointZ;
-    if (bearsL) hip = Math.min(hip, ankleYL + jointY + overLeg(reach, dzL * dzL + dxL * dxL));
-    if (bearsR) hip = Math.min(hip, ankleYR - jointY + overLeg(reach, dzR * dzR + dxR * dxR));
+      dzR = ankleZR - hipAt + jointZ,
+      spanL = dzL * dzL + dxL * dxL,
+      spanR = dzR * dzR + dxR * dxR;
+    if (free && striding && downhill > 0 && bearsL && bearsR && (feet[13] > 0.01 || feet[15] > 0)) {
+      // The upper foot still bears while the lower one lands. Keep the hips over both until the trailing foot lifts.
+      const upperLeft = groundL > groundR,
+        short = bentLegLength(rig, DESCENT_KNEE),
+        above = Math.sqrt(Math.max(0, short * short - (upperLeft ? spanL : spanR))),
+        lowest = (upperLeft ? ankleYL + jointY : ankleYR - jointY) + above,
+        stepDown = sstep(0.08, 0.24, Math.abs(groundL - groundR));
+      hip += Math.max(0, lowest - hip) * stepDown;
+    }
+    if (bearsL) hip = Math.min(hip, ankleYL + jointY + overLeg(reach, spanL));
+    if (bearsR) hip = Math.min(hip, ankleYR - jointY + overLeg(reach, spanR));
     actor.hip = Number.isNaN(actor.hip)
       ? hip
       : actor.hip +
