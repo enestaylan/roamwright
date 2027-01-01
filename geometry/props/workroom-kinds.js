@@ -105,12 +105,21 @@ export const WORKROOM = {
     recipe: { case: { part: instrumentCase, shows: 'figures', screen: 0.45, knobs: [2, 2], sockets: 3 } },
   },
   equipmentRack: {
+    takesRoom: ({ wide = 0.6, deep = 0.6, high = 1.9 }) => ({
+      wide,
+      deep: deep + 0.1,
+      high,
+      back: deep / 2,
+    }),
     title: 'Rack of machines',
     recipe: { frame: { part: equipmentFrame }, machines: { part: rackUnit, on: 'frame.bays', ...FITTED, high: null, color: null } },
   },
   mixingDesk: { title: 'Desk of sliders', recipe: { desk: { part: sliderDesk } } },
   microphone: {
-    takesRoom: ({ reach = 0.5, high = 0.42 }) => ({ wide: 0.13, deep: reach + 0.1, high }),
+    takesRoom: ({ reach = 0.5, high = 0.42, foot = 0.12 }) => {
+      const back = reach * 0.45 + Math.max(foot / 2, reach ? 0.05 : 0);
+      return { wide: Math.max(foot, 0.06), deep: back + Math.max(foot / 2 - reach * 0.45, reach * 0.55 + 0.03), high, back };
+    },
     title: 'Microphone on an arm',
     recipe: { arm: { part: armMicrophone } },
   },

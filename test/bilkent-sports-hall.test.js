@@ -243,3 +243,30 @@ test('a net hangs between the tables and the passage, and leaves room to pass an
   assert.ok(tables.some(([, at]) => at > z - net.wide / 2 && at < z + net.wide / 2));
   assert.ok(z + net.wide / 2 < Math.max(...tables.map(([, at]) => at)), 'one comes in past its end');
 });
+
+test('the machine room has a bank on each side of the full approach from the landing', () => {
+  const room = hall.rooms.find(r => r.name === 'machines'),
+    entry = hall.doors.find(d => [d.a, d.b].includes(room.id) && d.glazed),
+    banks = room.told.things.filter(t => t.thing === 'stackMachine').flatMap(t => t.places),
+    { solids } = fitRoom(
+      hall,
+      room,
+      buildCell(
+        hall,
+        hall.cells.find(c => c.id === room.cell),
+      ).floors.get(room.id),
+    );
+  for (const side of [-1, 1]) {
+    const beside = banks.filter(([x]) => (x - entry.x) * side > 0 && Math.abs(x - entry.x) <= 4);
+    for (const z of [19, 21, 23])
+      assert.ok(
+        beside.some(([, at]) => Math.abs(at - z) <= 1),
+        `bank ${side} at ${z}`,
+      );
+  }
+  for (let z = 18; z < entry.z - 0.2; z += 0.15) {
+    for (let dx = -1.2; dx <= 1.2; dx += 0.15) {
+      assert.ok(!solids.some(({ points, y0 }) => y0 < room.y + 1.9 && insidePolygon(points, entry.x + dx, z)), `aisle ${dx}, ${z}`);
+    }
+  }
+});
