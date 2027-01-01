@@ -137,9 +137,22 @@ export const ROAD_SIGNS = Object.freeze({
   /** One sign or several on a post: `face` a name of {@link SIGN_FACES} or a row of them from the top down, `text` what stands in the middle of one that has words (another tongue's word for stop), `plate` what a small board under them says, a line or several, with `plateArrow` 'left' or 'right' under that, `up` metres to the middle of the first; `drawing` a face of the world's own. */
   roadSign(
     faces,
-    { face = 'noParking', drawing, text, plate = '', plateArrow = null, up = 2.35, colour = STEEL, plateColour = BLUE, plateInk = WHITE },
+    {
+      face = 'noParking',
+      drawing,
+      text,
+      plate = '',
+      plateArrow = null,
+      up = 2.35,
+      scale = 1,
+      colour = STEEL,
+      plateColour = BLUE,
+      plateInk = WHITE,
+    },
   ) {
-    const shown = drawing ? [drawing] : [face].flat().map(name => signFace(name));
+    const shown = drawing ? [drawing] : [face].flat().map(name => signFace(name)),
+      // Even on a reduced sign the depth buffer needs the full gap between coats of paint.
+      coat = 0.003 / Math.min(1, scale || 1);
     let at = up;
     shown.forEach((sign, i) => {
       const { shape, size, ground, layers, ink = BLACK, high = 0.6, text: own } = sign,
@@ -151,12 +164,12 @@ export const ROAD_SIGNS = Object.freeze({
       plateOf(faces, sized(outline, size, [0, at]), 0);
       layers.forEach(({ colour: tone, share = 1, pieces }, k) => {
         faces.use(SURFACE.paint, C(tone), 0.2);
-        for (const piece of pieces ?? [outline.map(([u, v]) => [u * share, v * share])]) plateOf(faces, sized(piece, size, [0, at]), 0.003 * (k + 1)); // prettier-ignore
+        for (const piece of pieces ?? [outline.map(([u, v]) => [u * share, v * share])]) plateOf(faces, sized(piece, size, [0, at]), coat * (k + 1)); // prettier-ignore
       });
       const words = own ? (text ?? own) : text;
       if (words) {
         faces.use(SURFACE.paint, C(ink), 0.2);
-        wordsIn(faces, `${words}`, [-size * 0.72, size * 0.72], [at - size * 0.62, at + size * 0.62], 0.003 * (layers.length + 1), high);
+        wordsIn(faces, `${words}`, [-size * 0.72, size * 0.72], [at - size * 0.62, at + size * 0.62], coat * (layers.length + 1), high);
       }
       at -= shape === 'square' ? size * Math.SQRT1_2 : shape === 'triangle' ? size / 2 : size;
     });
@@ -169,11 +182,11 @@ export const ROAD_SIGNS = Object.freeze({
       faces.slab([-wide, wide], [low, low + high], [-0.004, 0.002], SIDE.all);
       faces.use(SURFACE.paint, C(plateInk), 0.2);
       said.forEach((words, i) =>
-        wordsIn(faces, words, [-wide, wide], [low + high - 0.015 - each * (i + 1), low + high - 0.015 - each * i], 0.005, 0.62),
+        wordsIn(faces, words, [-wide, wide], [low + high - 0.015 - each * (i + 1), low + high - 0.015 - each * i], 0.002 + coat, 0.62),
       );
       if (plateArrow)
         for (const piece of arrowTo(plateArrow === 'left' ? Math.PI : 0, 1, 0.12))
-          plateOf(faces, sized(piece, 0.15, [0, low + 0.07]), 0.005);
+          plateOf(faces, sized(piece, 0.15, [0, low + 0.07]), 0.002 + coat);
     }
     post(faces, 0, up + 0.12, colour);
   },
