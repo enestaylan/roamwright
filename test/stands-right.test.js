@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { PointBuckets } from '../geometry/ground/point-buckets.js';
 import { CityFaces } from '../geometry/builder/city-surface.js';
-import { clearOfSigns } from '../geometry/maps/map-woods.js';
+import { clearOfSigns, treeClearance } from '../geometry/maps/map-woods.js';
 import { standFitting } from '../geometry/towns/feet-on-ground.js';
 import { farFromWay, signsAstray, thingBefore, thingsInAir } from '../geometry/towns/stands-right.js';
 import { buildFitting } from '../geometry/towns/street-fittings.js';
@@ -78,4 +79,50 @@ test('a lamp on a bank and a stand with a wheel over a kerb have every foot on t
   assert.deepEqual(set({ kind: 'lamp', up: 8 }, bank), []);
   assert.deepEqual(set({ kind: 'bicycles', count: 4, parked: 1 }, kerb), []);
   assert.equal(set({ kind: 'bench' }, x => (x > 0.3 ? -2 : 0)).length, 1, 'it is told, not stretched');
+});
+
+test('sized branches reach across bucket boundaries and ground cover still leaves a clear view', () => {
+  const trees = new Float32Array([8.1, 0, 0, 1.5, 0.5, -10, 0, 0, 2, 0]),
+    reachOf = form => form * 8,
+    free = treeClearance(trees, { reachOf, near: 2, margin: 0.25 });
+  assert.equal(free(2, 0, 0.7, 2), false);
+  assert.equal(free(2, 0, 0.7, 2.1), true);
+  assert.equal(free(1, 0, 2.6, 0), true);
+  assert.equal(free(-9.8, 0, 0.1, 0), true);
+  assert.equal(free(-9.8, 0, 0.7, 4), false);
+});
+
+test('packed positions give offsets, including zero, and widen by the largest radius', () => {
+  const positions = [8, 0, -2, 4, 20, 0, 0, 2],
+    near = PointBuckets.fromPositions(positions, 4, 4, i => positions[i + 3]);
+  assert.equal(
+    near.find(5, -2, 0, () => true, true),
+    0,
+  );
+  assert.equal(
+    near.find(20, 0, 1, () => true),
+    4,
+  );
+  assert.equal(
+    near.some(8, -2, 1, () => true),
+    true,
+  );
+  assert.throws(() => PointBuckets.fromPositions(positions, 4, 0), RangeError);
+  assert.throws(() => PointBuckets.fromPositions(positions, 4), RangeError);
+});
+
+test('the form table is read once per kind and scaled for each tree', () => {
+  const asked = [],
+    trees = [0, 0, 0, 0.5, 0.1, 10, 0, 0, 1, 0.4, 20, 0, 0, 2, 0.9],
+    free = treeClearance(trees, {
+      forms: 2,
+      reachOf: form => {
+        asked.push(form);
+        return form < 0.5 ? 4 : 0;
+      },
+    });
+  assert.equal(free(3, 0, 1, 0), true);
+  assert.equal(free(13, 0, 1, 0), false);
+  assert.equal(free(22, 0, 1, 0), true);
+  assert.deepEqual(asked, [0.25, 0.75]);
 });

@@ -8,8 +8,8 @@
  * const jobs = farCountryJobs(() => ({ hole: { x0: -600, z0: -600, x1: 600, z1: 600 }, reach: 5000, heightAt: x => Math.sin(x / 900) * 40 })),
  *   workers = { run: async (job, input) => jobs[job](input) },
  *   uniforms = { uNight: { value: 0 }, uAwake: { value: new THREE.Vector2(0.6, 0.2) } },
- *   country = createFarCountry({ parent: worldGroup, workers, uniforms, renderer, camera, size: 256 });
- * world.farLand = country; // for `createWorld`: names of what lies out there wait until it stands
+ *   country = createFarCountry({ parent: worldGroup, workers, uniforms, renderer, camera, size: 256, localTrees: new Float32Array([3, 0, 5, 1, 0.4]), treeRoom: 2 });
+ * world.farLand = country; // for `createWorld`: a lookout and the names beyond it wait until the country stands
  * country.setLevel({ reach: 0.7 }); // `world.followLevel({ houses: true }, country.setLevel)`
  * country.update(1 / 60); // every frame
  * ```
@@ -19,6 +19,8 @@
  * @module
  */
 import * as THREE from 'three';
+import { farGroundOf } from '../../geometry/land/ring-land.js';
+import { TREE_NUMBERS } from '../../geometry/maps/map-woods.js';
 import { letGo } from '../../math/numbers/array-room.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
 import { perspectivePointScale } from '../gpu/viewport.js';
@@ -35,16 +37,20 @@ const LAMP = 0xffb877, // sodium lamps and warm LEDs, seen together
 /**
  * @param {object} o
  * @param {THREE.Object3D} o.parent
- * @param {{ run: (job: string, input: object) => Promise<object> }} o.workers The world's, whose script has `farCountryJobs` among its jobs.
+ * @param {{ run: (job: string, input: object, transfer?: ArrayBuffer[]) => Promise<object>, pooled?: () => boolean }} o.workers The world's, whose script has `farCountryJobs` among its jobs.
  * @param {{ uNight: { value: number }, uAwake: { value: THREE.Vector2 } }} o.uniforms Shared with whoever turns the hours: 0 by day to 1 at night, and the share of the homes and of the works whose lamps burn.
  * @param {THREE.WebGLRenderer} o.renderer @param {THREE.PerspectiveCamera} o.camera How large a lamp is drawn follows from them.
  * @param {{ conifers: string[], leafy: string[], tint?: number[] } | null} [o.trees=null] Kinds of trees (`growKind`), as often in the list as they are common: of those within the first of the country's `tiers` the
  *   workers then take pictures, which hold from nearer than plain crowns. Their script needs `worldJobs` for it.
+ * @param {Float32Array} [o.localTrees] The five numbers per tree from `mapTrees`. Only trunk positions travel to the woods worker, after the near land is ready.
+ * @param {number} [o.treeRoom=2] Minimum separation from a local trunk, metres. Trees farther away keep their positions and appearance.
  * @param {number} [o.size=2048] Dots of the side of the ground's picture; 1024 for a phone.
  * @param {number} [o.shares=4] In how many parts the workers paint it.
  * @param {Promise<unknown> | null} [o.after=null] What the workers are to finish first: the place itself, which nobody shall wait for longer.
  * @param {number} [o.fade=2.5] Seconds in which it comes out of the haze.
- * @returns {{ group: THREE.Group, ready: Promise<void>, setLevel: (level: { reach?: number }) => void, update: (seconds: number) => void, stands: () => boolean, dispose: () => void }} `ready` is kept when all of it is there. `setLevel`: at a `reach` under 1
+ * @returns {{ group: THREE.Group, ready: Promise<void>, setLevel: (level: { reach?: number }) => void, update: (seconds: number) => void, stands: () => boolean, heightAt: (x: number, z: number) => number | null, beforeView: (opening?: boolean) => Promise<void> | null, dispose: () => void }} `ready` is kept when all of it is there.
+ *   `heightAt(x, z)` reads the relief for distant names, null on local ground or before the land arrives.
+ *   `beforeView()` waits until the country has faded in, null when already clear. With `true` the title still covers the view and the next frame can show the country in full. `setLevel`: at a `reach` under 1
  *   the small houses past the last of the country's `tiers` go, under 0.6 the trees there, the lamps and the traffic too.
  */
 export function createFarCountry({
@@ -54,6 +60,8 @@ export function createFarCountry({
   renderer,
   camera,
   trees = null,
+  localTrees,
+  treeRoom = 2,
   size = 2048,
   shares = 4,
   fade = 2.5,
@@ -71,6 +79,9 @@ export function createFarCountry({
   let reach = 1,
     lamps = null,
     traffic = null,
+    farGround = null,
+    finishFade = null,
+    fadeDone = null,
     stands = false,
     gone = false;
   group.name = 'far country';
@@ -119,6 +130,7 @@ export function createFarCountry({
         ...rows.slice(1).map((to, i) => ask('picture', { size, from: rows[i], to })),
       ]);
     if (gone) return;
+    farGround = farGroundOf(net.relief);
     const dots = new Uint8Array(size * size * 4);
     strips.forEach((strip, i) => {
       dots.set(strip.dots, rows[i] * size * 4);
@@ -136,10 +148,30 @@ export function createFarCountry({
     await overFrames(painted.sending(renderer));
   }
 
+  async function distantTrees() {
+    await after;
+    if (!localTrees?.length) return workers.run('far country', { part: 'woods' });
+    // The visitor still needs the original trees for arrivals. Send only their footprint.
+    const trunks = new Float32Array((2 * localTrees.length) / TREE_NUMBERS);
+    for (let i = 0, j = 0; i < localTrees.length; i += TREE_NUMBERS) {
+      trunks[j++] = localTrees[i];
+      trunks[j++] = localTrees[i + 2];
+    }
+    const input = { part: 'woods', trunks, treeRoom };
+    if (!workers.pooled?.()) return workers.run('far country', input);
+    try {
+      return await workers.run('far country', input, [trunks.buffer]);
+    } catch (error) {
+      // A broken pool can run the job on the page, but its transferred input is detached.
+      if (workers.pooled()) throw error;
+      return distantTrees();
+    }
+  }
+
   async function woods() {
     const names = trees ? [...new Set([...trees.conifers, ...trees.leafy])] : [],
       [{ files }, ...grown] = await Promise.all([
-        ask('woods'),
+        distantTrees(),
         ...names.map(name => Promise.resolve(after).then(() => workers.run('grown tree', { name }))),
       ]);
     for (const { near, far } of grown) letGo(...Object.values(near), ...Object.values(far)); // only their pictures are drawn
@@ -186,9 +218,23 @@ export function createFarCountry({
       reach = to;
       drop();
     },
+    heightAt: (x, z) => farGround?.(x, z) ?? null,
     stands: () => uShown.value > PLAIN,
+    beforeView(opening = false) {
+      if (uShown.value === 1) return null;
+      // Only behind the title can we skip the transition. In flight the old view stays in sight during travel.
+      if (opening)
+        return ready.then(() => {
+          uShown.value = 1;
+        });
+      return (fadeDone ??= ready.then(() => (uShown.value === 1 ? undefined : new Promise(resolve => (finishFade = resolve)))));
+    },
     update(seconds) {
       if (stands && uShown.value < 1) uShown.value = Math.min(1, uShown.value + seconds / fade);
+      if (finishFade && uShown.value === 1) {
+        finishFade();
+        finishFade = null;
+      }
       uGlow.value = uNight.value * uShown.value;
       if (lamps) lamps.visible = uGlow.value > 0.01 && reach >= 0.6;
       pointScale.value = perspectivePointScale(renderer.domElement.height, camera.fov);
@@ -197,6 +243,7 @@ export function createFarCountry({
     },
     dispose() {
       gone = true;
+      farGround = null;
       for (const part of parts) part.dispose();
       lamps?.geometry.dispose();
       lamps?.material.dispose();

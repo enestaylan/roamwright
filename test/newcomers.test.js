@@ -95,3 +95,27 @@ test('nobody is kept out by a link that fails, nor by the end of the watch', asy
   root.add(third);
   assert.ok(isSeen(second) && isSeen(third));
 });
+
+test('an arrival waits for the materials under its own group, including a shared one', async () => {
+  const { root, newcomers, finish } = aScene(),
+    hillside = new THREE.Group(),
+    first = aMesh(),
+    shared = aMesh(first.material),
+    last = aMesh();
+  root.add(first, hillside);
+  hillside.add(shared);
+  root.add(last);
+  let seen = false;
+  const ready = newcomers.whenLinked(hillside).then(() => (seen = true)),
+    all = newcomers.whenLinked(root);
+  newcomers.step();
+  await finish();
+  assert.equal(seen, false, 'a link alone does not admit a mesh');
+  newcomers.step();
+  await ready;
+  assert.ok(isSeen(shared) && !isSeen(last));
+  assert.equal(newcomers.whenLinked(hillside), null);
+  newcomers.dispose();
+  await all;
+  assert.ok(isSeen(last));
+});
