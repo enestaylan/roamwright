@@ -43,7 +43,7 @@ function grainTexture() {
   return grain;
 }
 
-const BAND = 128; // rows of the picture that go to the card at a time
+const BAND = 256; // rows of the picture that go to the card in one frame
 
 const landColour = /* glsl */ `
   vec4 painted = texture2D(uPainted, midwardAt(vLand, uSheet));
@@ -122,7 +122,7 @@ export function paintedLand({ positions, normals, index, dots, size, sheet, unif
     picture.onUpdate = null; // only after the last of them
     for (let y = 0; y < size && !isGone; y += BAND) {
       upload(picture, y, Math.min(BAND, size - y));
-      yield;
+      yield Promise.resolve(); // a frame for each: handed over in no time, several at once fill what the card reads from, and whatever is sent next waits for it
     }
     letDotsGo();
   }
