@@ -241,7 +241,10 @@ test('a covered lookout opens in full while travel waits for the visible fade', 
       const arrival = country.beforeView(opening).then(() => (seen = true));
       country.update(0.1);
       assert.equal(country.group.visible, false);
+      assert.equal(country.heightAt(-800, 0), null);
       await country.ready;
+      assert.equal(country.heightAt(-300, 0), null);
+      assert.ok(Math.abs(country.heightAt(-800, 0) - hill(-800, 0)) < 1);
       await Promise.resolve();
       country.update(0.1);
       assert.equal(country.group.visible, true);

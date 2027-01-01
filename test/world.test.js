@@ -187,7 +187,7 @@ test('only a skyline arrival needs the distant country, with the loop running be
     const ready = new Promise(resolve => (finish = resolve));
     return {
       build(world) {
-        world.farLand = { stands: () => visible, beforeView: () => (visible ? null : ready) };
+        world.farLand = { heightAt: () => null, stands: () => visible, beforeView: () => (visible ? null : ready) };
       },
       show() {
         visible = true;

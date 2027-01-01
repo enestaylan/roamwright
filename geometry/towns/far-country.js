@@ -30,7 +30,7 @@ import { clearGround } from './clear-ground.js';
 import { buildFarHouses } from './far-houses.js';
 import { planFarTraffic } from './far-traffic.js';
 import { landCoverPicture } from '../land/land-cover-picture.js';
-import { ringLand } from '../land/ring-land.js';
+import { ringLand, sightRelief } from '../land/ring-land.js';
 
 const TIERS = [1050, 3200],
   SECTORS = 8,
@@ -42,6 +42,7 @@ const TIERS = [1050, 3200],
  * @typedef {object} FarCountry
  * @property {{ x0: number, z0: number, x1: number, z1: number }} hole Where the finer land lies, metres. @property {number} reach Metres from its middle to the end of the far land.
  * @property {(x: number, z: number) => number} heightAt
+ * @property {number} [sightSize=128] Samples to a side of the relief used to check the visibility of distant landmarks.
  * @property {number} [colour] The finer land's base colour at the hole's edge, `0xrrggbb`.
  * @property {() => object} [edgeCover] With `colour`, make the adjoining cover as `createNaturalCover` gives it, only in workers painting the picture. Its fields cross the edge and fade to the base colour.
  * @property {Record<string, number[][][]>} [covers] @property {object[]} [roads] As `landCoverPicture` takes them; a road with `lamps`, metres from one to the next, is lit by them, and one with `cars`, so many on a kilometre, has traffic.
@@ -147,9 +148,14 @@ export function farCountryJobs(told) {
     },
     parts = {
       land() {
-        const { hole, reach, heightAt } = read();
-        return { ...ringLand({ hole, reach, heightAt }), sheet: [NEAR, Math.log(1 + (reach * 1.01) / NEAR), (hole.x0 + hole.x1) / 2, (hole.z0 + hole.z1) / 2] };
-      }, // prettier-ignore
+        const { hole, reach, heightAt, sightSize } = read(),
+          relief = sightRelief({ hole, reach, heightAt, size: sightSize, near: NEAR });
+        return {
+          ...ringLand({ hole, reach, heightAt }),
+          relief,
+          sheet: [NEAR, Math.log(1 + (reach * 1.01) / NEAR), ...relief.sheet.middle],
+        };
+      },
       picture: ({ size, from, to }) => ({ dots: pictureOf(size, builtHouses().stands).paint(from, to) }),
       houses() {
         const { copies, walls, stands } = builtHouses();

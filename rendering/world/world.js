@@ -703,6 +703,7 @@ export async function createWorld(options = {}) {
           ...{ renderer, camera, canvas, spaces, places, host, stage: stage.view },
           ...(land.bareAt && { groundAt: land.bareAt }),
           mayShow: () => !world.page.element.hidden && !world.map?.isOpen?.(),
+          farGround: (x, z) => world.farLand?.heightAt(x, z) ?? null,
           farStands: () => world.farLand?.stands() ?? true,
           getNight: () => (sky ? 1 - sky.env.day : 0),
           keepClear: () => ['compass', 'locname', 'btns', 'minimap', 'quality', 'debug', 'keys'].map(world.page.edges.at),

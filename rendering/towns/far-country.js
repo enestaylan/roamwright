@@ -19,6 +19,7 @@
  * @module
  */
 import * as THREE from 'three';
+import { farGroundOf } from '../../geometry/land/ring-land.js';
 import { TREE_NUMBERS } from '../../geometry/maps/map-woods.js';
 import { letGo } from '../../math/numbers/array-room.js';
 import { overFrames } from '../../runtime/frames/in-steps.js';
@@ -47,7 +48,8 @@ const LAMP = 0xffb877, // sodium lamps and warm LEDs, seen together
  * @param {number} [o.shares=4] In how many parts the workers paint it.
  * @param {Promise<unknown> | null} [o.after=null] What the workers are to finish first: the place itself, which nobody shall wait for longer.
  * @param {number} [o.fade=2.5] Seconds in which it comes out of the haze.
- * @returns {{ group: THREE.Group, ready: Promise<void>, setLevel: (level: { reach?: number }) => void, update: (seconds: number) => void, stands: () => boolean, beforeView: (opening?: boolean) => Promise<void> | null, dispose: () => void }} `ready` is kept when all of it is there.
+ * @returns {{ group: THREE.Group, ready: Promise<void>, setLevel: (level: { reach?: number }) => void, update: (seconds: number) => void, stands: () => boolean, heightAt: (x: number, z: number) => number | null, beforeView: (opening?: boolean) => Promise<void> | null, dispose: () => void }} `ready` is kept when all of it is there.
+ *   `heightAt(x, z)` reads the relief for distant names, null on local ground or before the land arrives.
  *   `beforeView()` waits until the country has faded in, null when already clear. With `true` the title still covers the view and the next frame can show the country in full. `setLevel`: at a `reach` under 1
  *   the small houses past the last of the country's `tiers` go, under 0.6 the trees there, the lamps and the traffic too.
  */
@@ -77,6 +79,7 @@ export function createFarCountry({
   let reach = 1,
     lamps = null,
     traffic = null,
+    farGround = null,
     finishFade = null,
     fadeDone = null,
     stands = false,
@@ -127,6 +130,7 @@ export function createFarCountry({
         ...rows.slice(1).map((to, i) => ask('picture', { size, from: rows[i], to })),
       ]);
     if (gone) return;
+    farGround = farGroundOf(net.relief);
     const dots = new Uint8Array(size * size * 4);
     strips.forEach((strip, i) => {
       dots.set(strip.dots, rows[i] * size * 4);
@@ -214,6 +218,7 @@ export function createFarCountry({
       reach = to;
       drop();
     },
+    heightAt: (x, z) => farGround?.(x, z) ?? null,
     stands: () => uShown.value > PLAIN,
     beforeView(opening = false) {
       if (uShown.value === 1) return null;
@@ -238,6 +243,7 @@ export function createFarCountry({
     },
     dispose() {
       gone = true;
+      farGround = null;
       for (const part of parts) part.dispose();
       lamps?.geometry.dispose();
       lamps?.material.dispose();

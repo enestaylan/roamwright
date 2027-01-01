@@ -92,6 +92,7 @@ export function streetNameRows(streets, { apart = 80 } = {}) {
  * @param {number} [options.most=6] How many are read at once.
  * @param {string} [options.font] As `createPlaceNames` takes it.
  * @param {() => boolean} [options.mayShow] Whether any may be read just now (not in a film, nor under a map).
+ * @param {(x: number, z: number) => number | null} [options.farGround] The relief for sight lines beyond the local land, null where `groundAt` holds.
  * @param {() => boolean} [options.farStands] Whether the far land that the `sight`s lie in is drawn yet: until then none of them is named, for the name would hang over nothing.
  * @param {() => number} [options.getNight] 0 by day, 1 at night.
  * @param {() => Array<HTMLElement | null | undefined>} [options.keepClear] What of the page they keep off.
@@ -112,6 +113,7 @@ export function createWorldNames({
   most = 6,
   font,
   mayShow = () => true,
+  farGround,
   farStands = () => true,
   getNight = () => 0,
   keepClear = () => [],
@@ -122,6 +124,7 @@ export function createWorldNames({
   const { solids } = spaces,
     along = streetNameRows(streets),
     firstOf = createSightRay({ groundAt, solids, far: FROM_AFAR.most }),
+    skylineRay = farGround ? createSightRay({ groundAt: (x, z) => farGround(x, z) ?? groundAt(x, z), solids }) : firstOf,
     roofRay = createSightRay({ groundAt, solids, far: ROOF }),
     from = new THREE.Vector3(),
     way = new THREE.Vector3(),
@@ -163,10 +166,10 @@ export function createWorldNames({
     return over.is;
   }
   // Whether something stands before a point; what stands within the place's own reach is the place, and hides nothing if that `counts`.
-  function isHidden({ reach = REACH }, x, y, z, counts) {
+  function isHidden({ reach = REACH, sight }, x, y, z, counts) {
     from.copy(camera.position);
     const far = way.set(x, y, z).sub(from).length(),
-      on = firstOf(from, way.divideScalar(far), met);
+      on = (sight ? skylineRay : firstOf)(from, way.divideScalar(far), met, far);
     return !!on && met.distanceTo(from) < far && !(counts && Math.hypot(met.x - x, met.z - z) <= reach * OWN);
   }
   function isUnseen(place, x, y, z) {

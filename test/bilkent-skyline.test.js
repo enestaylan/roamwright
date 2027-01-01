@@ -1,7 +1,11 @@
 /** The far places are seen from inside the border, by the same address on the map and on their own pages. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PerspectiveCamera } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
+import { farGroundOf } from '../geometry/land/ring-land.js';
+import { farCountryJobs } from '../geometry/towns/far-country.js';
+import { createSightRay } from '../rendering/world/world-tells.js';
+import { bareLand } from '../examples/bilkent/levels.js';
 import { createNamedViews } from '../runtime/visitor/named-views.js';
 import { aroundCampus } from '../examples/bilkent/around/country.js';
 import { LOOKOUTS } from '../examples/bilkent/around/skyline.js';
@@ -154,4 +158,19 @@ test('the skyline views clear the intervening ridges down to the lower roofs', (
     }
   }
   assert.deepEqual(hidden, []);
+});
+
+test('each skyline name has an open ray across the local and distant land', () => {
+  const { relief } = farCountryJobs(aroundCampus)['far country']({ part: 'land' }),
+    farGround = farGroundOf(relief),
+    ray = createSightRay({ groundAt: (x, z) => farGround(x, z) ?? bareLand(x, z) }),
+    met = new Vector3();
+  for (const { name, eye, look } of LOOKOUTS) {
+    const from = new Vector3(...eye),
+      way = new Vector3(...look).sub(from),
+      distance = way.length();
+    assert.equal(farGround(from.x, from.z), null);
+    assert.ok(Number.isFinite(farGround(look[0], look[2])));
+    assert.equal(ray(from, way.normalize(), met, distance), null, name);
+  }
 });

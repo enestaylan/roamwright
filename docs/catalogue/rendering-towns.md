@@ -226,7 +226,7 @@ country.setLevel({ reach: 0.7 }); // `world.followLevel({ houses: true }, countr
 country.update(1 / 60); // every frame
 ```
 
-**Gives back:** `ready` is kept when all of it is there. `beforeView()` waits until the country has faded in, null when already clear. With `true` the title still covers the view and the next frame can show the country in full. `setLevel`: at a `reach` under 1 the small houses past the last of the country's `tiers` go, under 0.6 the trees there, the lamps and the traffic too. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
+**Gives back:** `ready` is kept when all of it is there. `heightAt(x, z)` reads the relief for distant names, null on local ground or before the land arrives. `beforeView()` waits until the country has faded in, null when already clear. With `true` the title still covers the view and the next frame can show the country in full. `setLevel`: at a `reach` under 1 the small houses past the last of the country's `tiers` go, under 0.6 the trees there, the lamps and the traffic too. **Ends:** `dispose()`. **Shown by:** [bilkent/world.js](../../examples/bilkent/world.js).
 
 ## A town of today on a hill lit by its street lamps
 

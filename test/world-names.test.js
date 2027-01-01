@@ -7,14 +7,14 @@ import { nameLines } from '../rendering/marks/place-names.js';
 import { createWorldNames } from '../rendering/world/world-names.js';
 
 // A square with a tower of 40 m behind a long wall, as `createWorld` hands them over.
-function square({ wall = false, roof = false, high = 60, places, ...more } = {}) {
+function square({ wall = false, roof = false, high = 60, places, far = 4000, ...more } = {}) {
   const context = new Proxy(
       { measureText: text => ({ width: text.length * 18 }) },
       { get: (own, key) => own[key] ?? (() => {}), set: () => true },
     ),
     host = { document: { createElement: () => ({ getContext: () => context }) } },
     canvas = { clientWidth: 1200, clientHeight: 700, getBoundingClientRect: () => ({ left: 0, top: 0 }) },
-    camera = new THREE.PerspectiveCamera(60, 1200 / 700, 0.1, 4000),
+    camera = new THREE.PerspectiveCamera(60, 1200 / 700, 0.1, far),
     spaces = createSpaces({ id: 'square', flyable: true, ground: () => 0, bound: 2000 });
   const block = (z, halfWide, halfDeep, y1) => ({
     points: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, d]) => [x * halfWide, z + d * halfDeep]), // prettier-ignore
@@ -111,6 +111,19 @@ test('a distant summit has a small name at its own height and a wall before the 
   assert.deepEqual([tag.x, tag.z], [300, -3000]);
   assert.ok(tag.y > 200 && tag.y < 210 && tag.T[3] < 0.9);
   assert.deepEqual(square({ wall: true, places }).after(2), []);
+});
+
+test('a summit below the local plateau is seen over a valley but not through the next ridge', () => {
+  const places = [{ name: 'The summit', x: 0, z: 0, sight: [600, -40, -6000] }],
+    valley = (_, z) => (z < -180 ? -100 : null),
+    ridge = (x, z) => (z < -5100 && z > -5700 ? 100 : valley(x, z)),
+    look = farGround => square({ places, far: 8000, farGround }).after(2);
+  assert.deepEqual(look(valley), ['The summit']);
+  assert.deepEqual(look(ridge), []);
+  assert.deepEqual(
+    look((x, z) => (z < -6100 ? 100 : valley(x, z))),
+    ['The summit'],
+  );
 });
 
 test('a distant summit has no name before the land it stands in is drawn', () => {
