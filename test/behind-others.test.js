@@ -20,11 +20,14 @@ function stage(seenOf) {
     getQueryParameter: (query, what) => (what === gl.QUERY_RESULT ? query.seen : true),
     ...{ QUERY_RESULT: 1, QUERY_RESULT_AVAILABLE: 2 },
   };
-  const renderer = {
-    getContext: () => gl,
-    renderLists: { get: () => lists },
-    properties: { get: () => ({ currentProgram: { program: {} } }) },
-  };
+  const buffer = { setMask() {}, setLocked() {} },
+    renderer = {
+      getContext: () => gl,
+      renderLists: { get: () => lists },
+      renderBufferDirect() {},
+      state: { buffers: { color: buffer, depth: buffer } },
+      properties: { get: () => ({ currentProgram: { program: {} } }) },
+    };
   return { renderer, lists, asked };
 }
 

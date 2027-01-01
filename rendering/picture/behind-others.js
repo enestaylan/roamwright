@@ -4,8 +4,8 @@
  * hidden for a whole second, and its box is taken larger by what the next steps of the viewer may uncover. Somebody who flies or is set down elsewhere
  * has everything drawn, and what goes about, people and cars, always is. Shadows are not touched: what is behind a wall still casts its own. `createWorld` does this for its camera and its mirrors.
  *
- * In a mirror a thing is asked about by its own drawing too, for most of what its box reaches over the rim of a pool is not seen in the water: what has put no dot
- * into it for a second is drawn in every sixth frame only, to ask again.
+ * A box reaches farther than what stands in it: over the rim of a pool, above the roof before it. So a thing is asked about by its own drawing too, in a mirror
+ * and, while the viewer stands still, in the view: what has put no dot into the picture for a second is drawn in every few frames only, without colour, to ask again.
  *
  * ```js
  * const behind = createBehindOthers({ renderer, scene });
@@ -29,8 +29,8 @@ const HIDDEN_FOR = 1000, // milliseconds a thing must have been hidden for befor
   MOST = 0.2, // and the most: from there on all is drawn
   MOVED = 0.01, // metres between two questions from which on a thing goes about
   ROOM = 0.3, // metres a box is larger by in any case
-  ASKS_MIRRORED = 6, // frames from one drawing to the next of what puts no dot into a mirror
-  TURNED = Math.cos(THREE.MathUtils.degToRad(1)), // what a mirror does not show is asked anew once it has turned by so much
+  MIRROR = { asks: 6, turn: Math.cos(THREE.MathUtils.degToRad(1)), way: Infinity }, // frames from one drawing to the next of what puts no dot into it, and how far it turns and goes before all is asked anew
+  VIEW = { asks: 4, turn: Math.cos(THREE.MathUtils.degToRad(0.2)), way: 0.02 },
   LAST = 1e9; // in the order of drawing: after all that hides
 
 const systems = new WeakMap();
@@ -62,7 +62,9 @@ function boxOf({ object, material, batch }) {
 // Whether one call draws the whole of a thing, so that one question asks about all of it.
 const isDrawnAtOnce = (object, material) =>
   !Array.isArray(object.material) &&
-  object.onAfterRender === THREE.Object3D.prototype.onAfterRender &&
+  (object.onAfterRender === THREE.Object3D.prototype.onAfterRender || object.userData.isDrawnAtOnce) &&
+  material.depthTest &&
+  material.depthWrite && // (the sky behind everything is always there)
   !(material.transparent && material.side === THREE.DoubleSide && !material.forceSinglePass);
 
 /**
@@ -121,7 +123,7 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
     asked.splice(0, heard);
   }
 
-  // Whether a thing has put no dot into a mirror for long enough. Notes whether its drawing is to ask again.
+  // Whether a thing has put no dot into the picture for long enough. Notes whether its drawing is to ask again.
   function isBlank(thing) {
     const { frame, time, turned } = view;
     if (thing.own !== turned) {
@@ -129,8 +131,8 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
       thing.blank = Infinity;
     }
     const isLeftOut = time - thing.blank > HIDDEN_FOR,
-      isDue = !thing.isDrawnToAsk && !((frame + thing.turn) % (thing.blank < Infinity ? ASKS_MIRRORED : ASKS_SEEN));
-    if (isDue) view.drawn.add(thing.object);
+      isDue = !thing.isDrawnToAsk && !((frame + thing.turn) % (thing.blank < Infinity ? view.kind.asks : ASKS_SEEN));
+    if (isDue) view.drawn.set(thing.object, isLeftOut);
     return isLeftOut && !isDue;
   }
   // Whether a thing is left out of the picture being drawn: a mesh, or a piece of a `batch`. Notes whether it is to be asked about.
@@ -165,7 +167,7 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
     if (thing.drawn !== frame && !thing.isAsked && !((frame + thing.turn) % (thing.since < Infinity ? ASKS_HIDDEN : ASKS_SEEN)))
       ask.push(thing);
     thing.drawn = frame;
-    return time - thing.since > HIDDEN_FOR || (view.isMirror && !batch && isDrawnAtOnce(object, material) && isBlank(thing));
+    return time - thing.since > HIDDEN_FOR || (!batch && isDrawnAtOnce(object, material) && isBlank(thing));
   }
   // Takes what is hidden out of a list of things to be drawn.
   function sift(list) {
@@ -190,12 +192,12 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
     view.ask.length = 0;
     view.drawn.clear();
     hear(view);
-    if (view.isMirror) {
-      const [, , , , , , , , bx, by, bz] = camera.matrixWorld.elements;
-      if (bx * view.back.x + by * view.back.y + bz * view.back.z < TURNED) {
-        view.back.set(bx, by, bz);
-        view.turned++;
-      }
+    const { kind, back, stood } = view,
+      [, , , , , , , , bx, by, bz] = camera.matrixWorld.elements;
+    if (bx * back.x + by * back.y + bz * back.z < kind.turn || stood.distanceTo(view.from) > kind.way) {
+      back.set(bx, by, bz);
+      stood.copy(view.from);
+      view.turned++;
     }
     view.isFast = Math.max(view.grow, view.growUp) > MOST;
     if (view.isFast) view.frame++; // as if all had been out of the picture
@@ -240,16 +242,26 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
     }
   };
 
-  // Draws a thing in a mirror between the two ends of a question.
-  let direct = null; // how the renderer draws by itself, while it draws a mirror
+  // Draws a thing between the two ends of a question; what is left out, without a trace.
+  let direct = null; // how the renderer draws by itself, while it draws what is watched
+  function tracesNothing(isOn) {
+    const { color, depth } = renderer.state.buffers;
+    for (const buffer of [color, depth]) {
+      if (isOn) buffer.setMask(false);
+      buffer.setLocked(isOn);
+    }
+  }
   function drawAsking(camera, drawn, shape, stuff, object, group) {
-    const isAsking = view?.camera === camera && view.drawn.delete(object);
-    if (!isAsking) return direct.call(renderer, camera, drawn, shape, stuff, object, group);
+    const isLeftOut = view?.camera === camera ? view.drawn.get(object) : undefined;
+    if (isLeftOut === undefined) return direct.call(renderer, camera, drawn, shape, stuff, object, group);
+    view.drawn.delete(object);
+    if (isLeftOut) tracesNothing(true);
     const thing = view.things.get(object),
       query = spare.pop() ?? gl.createQuery();
     gl.beginQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE, query);
     direct.call(renderer, camera, drawn, shape, stuff, object, group);
     gl.endQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE);
+    if (isLeftOut) tracesNothing(false);
     thing.isDrawnToAsk = true;
     view.asked.push({ query, thing, own: thing.own });
   }
@@ -262,7 +274,7 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
     const list = renderer.renderLists.get(scene, inside++);
     view = inside === 1 && !scene.overrideMaterial ? (views.get(camera) ?? null) : null;
     asker.visible = !!view;
-    if (view?.isMirror) {
+    if (view) {
       direct = renderer.renderBufferDirect;
       renderer.renderBufferDirect = drawAsking;
     }
@@ -290,7 +302,8 @@ void main() { gl_Position = projectionMatrix * viewMatrix * vec4(mix(uCorners[0]
       camera.hides = (piece, batch) => view?.camera === camera && isHidden(piece, batch.material, batch);
       views.set(camera, {
         ...{ camera, from: new THREE.Vector3(), pace: 1, climb: 1, grow: 1, growUp: 1, frame: 0, time: 0, isFast: true, out: [] },
-        ...{ isMirror, back: new THREE.Vector3(), turned: 1, drawn: new Set() }, // `drawn`: whose drawing asks
+        ...{ kind: isMirror ? MIRROR : VIEW, back: new THREE.Vector3(), stood: new THREE.Vector3(), turned: 1 },
+        drawn: new Map(), // whose drawing asks, and whether it is left out
         things: new WeakMap(),
         ask: [],
         asked: [],
