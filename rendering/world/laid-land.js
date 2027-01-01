@@ -29,6 +29,7 @@ import { beginLandTiles, layCountry, takeLandTiles } from '../../geometry/ground
 import { createLaidCover } from '../../geometry/ground/laid-cover.js';
 import { cardOnly } from '../../geometry/rooms/card-only.js';
 import { createBreather } from '../../runtime/loading/lazy-sets.js';
+import { createPieceBatch, TIGHT } from '../batches/piece-batch.js';
 import { cityUniforms, coverUnderSky, createCityMaterial } from '../towns/city-material.js';
 import { cityMesh } from '../towns/city-mesh.js';
 import { createBasinWater } from '../water/basin-water.js';
@@ -89,6 +90,8 @@ export async function beginLand(builders, { hasLater = false } = {}) {
  * @param {object | false} [o.turf] Changes to `LAID_TURF`, how the grass of its areas of `grass` stands (`createLaidCover`), which a world with a sky grows about the visitor; false for none.
  * @param {number} [o.seed=0] Other patches in it; the world's own unless given.
  * @param {object | null} [o.builders] A pool whose workers do `landJobs` of these same options: a large land then stands in a share of the time. The page builds the tiles itself unless given.
+ * @param {THREE.WebGLRenderer} [o.renderer] What draws it, seen by `camera`: its tiles are then one draw, each of them still left out where it is out of sight. `createWorld` gives both.
+ * @param {THREE.Camera} [o.camera]
  * @param {boolean} [o.whole=false] Whether the page was opened on a level that holds nothing back: all is laid finely then, the nearest first.
  * @param {object | null} [o.begun] What `beginLand` gave, where the workers began before these options were known to the page.
  * @param {() => Promise<void>} [o.breathe] Waited for between two tiles of the ground, so that the page goes on.
@@ -134,11 +137,14 @@ export async function createLaidLand({
   whole: isWhole = false,
   breathe = createBreather(),
   isIdle = null,
+  renderer = null,
+  camera = null,
 }) {
   const mesh = new THREE.Group(),
     plain = new Map(), // what lies where a road is far away, by the number of its tile: hidden while it lies finely
     fine = new Map();
-  let isGone = false;
+  let isGone = false,
+    batch = null; // of all tiles that stay
   function lay(faces) {
     const tile = Object.assign(
       cityMesh(typeof faces.parts === 'function' ? sharedCorners(faces.parts(), { isOwn: true }) : faces, material),
@@ -201,6 +207,34 @@ export async function createLaidLand({
   const lies = layAll();
   lies.catch(() => {}); // (told to whoever waits for it)
   if (!isIdle || !taken) await lies;
+  // A frame goes through a third of the meshes it did when all tiles are one. Those laid finely as somebody comes stay by themselves, for they come and go.
+  async function gather() {
+    if (!renderer || batch || isGone) return;
+    const apart = new Set(fine.values()),
+      tiles = mesh.children.filter(tile => tile.name === TILE_NAME && !apart.has(tile) && tile.geometry.attributes.position.array.length),
+      count = of => tiles.reduce((sum, { geometry }) => sum + of(geometry), 0),
+      numbers = new Map(Array.from(plain, ([number, tile]) => [tile, number])),
+      Batch = createPieceBatch({ renderer, camera });
+    if (!tiles.length) return;
+    batch = new Batch(
+      material,
+      count(({ attributes }) => attributes.position.count),
+      count(({ index }) => index.count),
+      TIGHT,
+    );
+    Object.assign(batch, { name: TILE_NAME, castShadow: true, receiveShadow: true });
+    mesh.add(batch);
+    for (const tile of tiles) {
+      const piece = batch.add(tile.geometry),
+        show = isShown => batch.show(piece, isShown);
+      show(tile.visible);
+      mesh.remove(tile);
+      tile.geometry.dispose();
+      if (numbers.has(tile)) plain.set(numbers.get(tile), { set visible(isShown) { show(isShown); } }); // prettier-ignore
+      await breathe();
+      if (isGone) return;
+    }
+  }
   const nearby = isPutOff
     ? createLandNearby({
         country: laid,
@@ -233,11 +267,12 @@ export async function createLaidLand({
     async stands() {
       for (const { help } of taken || []) await help?.();
       await lies;
+      await gather();
     },
     /** Does something to each of those tiles while its numbers are still the page's: to all that lie there, and to the others as they come. */
     eachTile(tend) {
       tended?.push(tend);
-      mesh.children.filter(({ name }) => name === TILE_NAME).forEach(tend);
+      mesh.children.filter(tile => tile.name === TILE_NAME && tile !== batch).forEach(tend);
     },
     laidBefore: at => nearby?.laidBefore(at) ?? null,
     foresee: at => nearby?.foresee(at),
@@ -272,6 +307,7 @@ export async function createLaidLand({
       nearby?.dispose();
       water.dispose();
       waves?.dispose();
+      batch?.free();
       for (const tile of mesh.children) tile.geometry?.dispose();
       mesh.removeFromParent();
     },

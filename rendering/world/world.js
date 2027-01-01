@@ -348,6 +348,7 @@ export async function createWorld(options = {}) {
         whole: isWhole,
         breathe: world.breathe,
         isIdle: () => hasNothingElse,
+        ...{ renderer, camera },
       })),
       waterLevel = land.seaLevel ?? undefined,
       spaces = (world.spaces = createSpaces({
