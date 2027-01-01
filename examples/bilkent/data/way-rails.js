@@ -18,6 +18,22 @@ export const TUBES = [
   { colour: 0x8c454e, post: 1.05, high: 0.8, line: '-8.8,71.5 -9.02,75 -9.2,78 -9.36,80.9' },
 ];
 
+/** AB west. A rail at each bank of the upper landing and one on the retaining wall down on the forecourt. */
+export const LANDING_RAILS = [
+  { colour: 0x626668, line: '-180.494,127.156 -177.641,126.841' },
+  { colour: 0x626668, line: '-177.142,136.736 -177.074,137.352 -179.688,137.641' },
+  {
+    colour: 0x626668,
+    line: '-182.292,135.654 -182.105,137.344 -183.546,137.503',
+    wall: {
+      high: 1.14,
+      thick: 0.4,
+      stuff: ['stone', 0xf4e7d2, 0.45],
+      cope: { high: 0.055, over: 0.018, stuff: ['granite', 0xd8cebc, 0.4] },
+    },
+  },
+];
+
 /** The low wall of cast concrete along the drive between G and H, under its shrubs (south-middle/122). */
 export const DRIVE_WALL = {
   ...{ heads: 'none', rails: 0, wall: { high: 0.95, thick: 0.24, stuff: ['concrete', 0xcbc2ba, 0.7] } },
