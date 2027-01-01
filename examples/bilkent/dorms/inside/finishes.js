@@ -11,15 +11,15 @@ export const CALLED = {
   ...{ studyHall: 'Etüt Salonu', televisionRoom: 'TV Salonu', office: 'Yurt Yönetimi' },
 };
 
-const RED_BROWN = 0x632d1e,
+const RED_BROWN = 0x632d18,
   CUPBOARDS = {
     kitchenCounter: { color: RED_BROWN, top: { color: 0xeae7d3 } },
     hungCupboards: { color: 0x954431 },
     ovenColumn: { color: RED_BROWN, ovens: { casing: RED_BROWN } },
   };
 // The low, white tables in 78 have mostly red chairs, with blue ones among them (dorms/43 and 137).
-const RED_CHAIR = { cloth: 0xac352c, wood: 0x9a9692 },
-  STUDY_CHAIRS = [RED_CHAIR, RED_CHAIR, { cloth: 0x223064, wood: 0x9a9692 }];
+const RED_CHAIR = { cloth: 0x8b2720, wood: 0x9a9692 },
+  STUDY_CHAIRS = [{ cloth: 0x223064, wood: 0x9a9692 }, RED_CHAIR, RED_CHAIR];
 const NOTICES = [
   'Sessizlik saatleri\n23.00 - 07.00',
   'Oda kontrolü\nPazartesi 10.00',
